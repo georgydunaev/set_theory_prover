@@ -11,10 +11,7 @@
 \newcommand{\modellink}[2]{\href{https://obeliskproofassistant.github.io/MKTD1/#1}{#2}}
 \newcommand{\proofctor}[1]{\modellink{proofs/rule_P#1_prf.html}{\mathsf{#1}}}
 \newcommand{\proofaxiom}[1]{\modellink{proofs/rule_PA#1_prf.html}{A_{#1}}}
-% \indexentry{name}: the number of an MKTD1 entry, linked to it; the number comes from
-% entry_numbers.tex (tools/entry_numbers.py --write-tex), so a renumbering needs no edit here.
-\input{entry_numbers.tex}
-\newcommand{\indexentry}[1]{\ifcsname entrynum@#1\endcsname\modellink{entries.html\##1}{\csname entrynum@#1\endcsname}\else\errmessage{unknown MKTD1 entry #1 (program/types/order_sec*.txt)}\fi}
+\newcommand{\indexentry}[1]{\modellink{entries.html\##1}{\ifmmode\text{\nolinkurl{#1}}\else\nolinkurl{#1}\fi}}
 \newcommand{\sourcefile}[2]{\href{https://github.com/georgydunaev/set_theory_prover/blob/main/#1}{\code{#2}}}
 
 \newtheorem{definition}{Definition}

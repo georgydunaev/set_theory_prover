@@ -5,8 +5,8 @@
 This specification documents the `MKTD1-framework`, `MKTD1-system` (`MKTD1-prover`), and `MKTD1-theory` formalization of:
 
 - **Executable Syntactic Side-Condition Evaluators**: `Fm.IFV`, `Ctx.IFV`, and `Fm.FFI` in `program/newchecker/04_subst.ML`, `program/newchecker/05_rules.ML`, and `program/newchecker/08_tactics.ML`.
-- **Section 4 Metalogical Laws (`4.01` `axm_meta_instantiation` through `4.06` `axm_meta_class_comprehension`)**: Registered via `KernelDefinitions.new_general_definition` in `program/types/universe_definitions.ML` (`4.01` `axm_meta_instantiation` through `4.05` `def_exists_unique_binder`) and `program/types/foundations.ML` (`4.06` `axm_meta_class_comprehension`).
-- **Section 5 Incompleteness-Related Statements (`5.01` `thm_loeb` and `5.02` `thm_second_incompleteness`)**: Formalized in `program/types/foundations.ML` and `program/types/entries.ML`.
+- **Section 4 Metalogical Laws (`axm_meta_instantiation` through `axm_meta_class_comprehension`)**: Registered via `KernelDefinitions.new_general_definition` in `program/types/universe_definitions.ML` (`axm_meta_instantiation` through `def_exists_unique_binder`) and `program/types/foundations.ML` (`axm_meta_class_comprehension`).
+- **Section 5 Incompleteness-Related Statements (`thm_loeb` and `thm_second_incompleteness`)**: Formalized in `program/types/foundations.ML` and `program/types/entries.ML`.
 
 ### 1.1 Hierarchy of Theories (`Theory.Expression`)
 
@@ -14,8 +14,8 @@ In `program/types/typetheory.ML` (`Small_Ind_p`) and `program/newchecker/02_glob
 
 1. **`Wau` (`EVar vW`)**: An arbitrary theory variable of type `TTheory` (`OpTheory`).
 2. **`Tau` (`EInject (HI IpTau)`)**: The recursively enumerable (`r.e.`) base theory of classes of `MKTD1-system`.
-3. **`Fau` (`EInject (HI IpFau)`)**: The non-r.e. theory of the intended model (a complete extension of `Tau`; its witness constants denote classes of the model), admitting reflection and negation completeness (`3.77` `rul_soundness_of_full_theory` through `3.80` `stm_base_subtheory_of_full`).
-4. **`Eau` (`EInject (HI IpEau)`)**: An unspecified elementary metatheory selected from `{I Sigma_1, PA, Tau, NBG, MK}` capable of proving the Hilbert-Bernays-Loeb derivability conditions `D1`, `D2`, and `D3` (specifically `Sigma_1`-completeness `D3`, which requires `Sigma_1`-induction and fails in Robinson's arithmetic `Q`). Since 2026-12-05 no entry uses it: 5.01 `thm_loeb` and 5.02 `thm_second_incompleteness` are stated in `Fau` (#8194, docs/decisions.txt "loeb-in-f").
+3. **`Fau` (`EInject (HI IpFau)`)**: The non-r.e. theory of the intended model (a complete extension of `Tau`; its witness constants denote classes of the model), admitting reflection and negation completeness (`rul_soundness_of_full_theory` through `stm_base_subtheory_of_full`).
+4. **`Eau` (`EInject (HI IpEau)`)**: An unspecified elementary metatheory selected from `{I Sigma_1, PA, Tau, NBG, MK}` capable of proving the Hilbert-Bernays-Loeb derivability conditions `D1`, `D2`, and `D3` (specifically `Sigma_1`-completeness `D3`, which requires `Sigma_1`-induction and fails in Robinson's arithmetic `Q`). Since 2026-12-05 no entry uses it: `thm_loeb` and `thm_second_incompleteness` are stated in `Fau` (#8194, docs/decisions.txt "loeb-in-f").
 
 ### 1.2 Statement Reflection (`ApStmt` and `TpHolds`)
 
@@ -68,9 +68,9 @@ The formula functor `Truth_p` provides three decidable syntactic side-condition 
 
 ---
 
-## 3. Section 4 Metalogical Laws (`4.01` `axm_meta_instantiation` through `4.06` `axm_meta_class_comprehension`)
+## 3. Section 4 Metalogical Laws (`axm_meta_instantiation` through `axm_meta_class_comprehension`)
 
-### 3.1 `4.01 axm_meta_instantiation` (`def_meta_instantiation_cert`, `universe_definitions.ML:1447-1485`)
+### 3.1 `axm_meta_instantiation` (`def_meta_instantiation_cert`, `universe_definitions.ML:1447-1485`)
 
 - **Registry Name**: `"axm_meta_instantiation"` (`KernelDefinitions.new_general_definition`)
 - **Bound Variables**: `[vA : TType, vG : TCtx_Expression, vphi : TTruth_Expression, vt : EEval(vA).Expression, vv : TVariable]`
@@ -91,9 +91,9 @@ The formula functor `Truth_p` provides three decidable syntactic side-condition 
     )
   ))))
   ```
-- **Metalogical Meaning**: Internalizes the universal instantiation schema (`2.02 rul_forall_instantiation`) inside an arbitrary theory `W` and context `G`.
+- **Metalogical Meaning**: Internalizes the universal instantiation schema (`rul_forall_instantiation`) inside an arbitrary theory `W` and context `G`.
 
-### 3.2 `4.02 axm_meta_generalisation` (`def_meta_generalisation_cert`, `universe_definitions.ML:1489-1525`)
+### 3.2 `axm_meta_generalisation` (`def_meta_generalisation_cert`, `universe_definitions.ML:1489-1525`)
 
 - **Registry Name**: `"axm_meta_generalisation"` (`KernelDefinitions.new_general_definition`)
 - **Bound Variables**: `[vA : TType, vGamma : TCtx, vphi : TTruth_Expression, vv : TVariable]`
@@ -110,9 +110,9 @@ The formula functor `Truth_p` provides three decidable syntactic side-condition 
   - Premise sequent `f001`: `Holds (EInject (HA (ApStmt (Wau, EVar gGamma, EVar gphi))))`
   - Conclusion sequent `f002`: `Holds (EInject (HA (ApStmt (Wau, EVar gGamma, Fm_EQuote (Fora (TyVariable_id (IVariable_t (EVar gv), EVar gA)) (EAnti (EVar gphi)))))))`
   - Body: `Impl f000 (Impl f001 f002)` wrapped in `Fora` binders for `gA`, `gGamma`, `gphi`, `gv`.
-- **Metalogical Meaning**: Context-indexed generalisation rule on the metalevel (`W, Gamma |- phi` yields `W, Gamma |- forall (v:A), phi` provided `not Ctx.IFV(v, Gamma)`), complementing the empty-context object-level rule `2.06 rul_generalisation`.
+- **Metalogical Meaning**: Context-indexed generalisation rule on the metalevel (`W, Gamma |- phi` yields `W, Gamma |- forall (v:A), phi` provided `not Ctx.IFV(v, Gamma)`), complementing the empty-context object-level rule `rul_generalisation`.
 
-### 3.3 `4.03 axm_meta_conecessitation` (`def_meta_conecessitation_cert`, `universe_definitions.ML:1546-1575`)
+### 3.3 `axm_meta_conecessitation` (`def_meta_conecessitation_cert`, `universe_definitions.ML:1546-1575`)
 
 - **Registry Name**: `"axm_meta_conecessitation"` (`KernelDefinitions.new_general_definition`)
 - **Bound Variables**: `[vGamma : TCtx, vphi : TTruth_Expression]`
@@ -123,7 +123,7 @@ The formula functor `Truth_p` provides three decidable syntactic side-condition 
   - Body: `Fora (TyVariable_id (gGamma, TCtx)) (Fora (TyVariable_id (gphi, TTruth_Expression)) (EInject (HP (TpImpl (ant, kon)))))`
 - **Metalogical Meaning**: Internalizes the co-necessitation rule (`Omnis_Stmt_Expression` / `POmnis_prf` in `05_rules.ML:399-413`) for the complete theory `Fau`: if `Fau, [] |- (Fau, Gamma |- phi)` holds, then `Fau, Gamma |- phi` holds.
 
-### 3.4 `4.04 def_at_most_one_binder` (`def_uniq_binder_cert`, `universe_definitions.ML:1596-1637`)
+### 3.4 `def_at_most_one_binder` (`def_uniq_binder_cert`, `universe_definitions.ML:1596-1637`)
 
 - **Registry Name**: `"def_at_most_one_binder"` (`KernelDefinitions.new_general_definition`)
 - **Bound Variables**: `[vphi : TTruth_Expression, vz : TClass, vx : TClass, vy : TClass]`
@@ -139,7 +139,7 @@ The formula functor `Truth_p` provides three decidable syntactic side-condition 
   ```
   where `su1` and `su2` substitute `gx` and `gy` for `gz` in `gphi`.
 
-### 3.5 `4.05 def_exists_unique_binder` (`def_exis_uniq_binder_cert`, `universe_definitions.ML:1641-1675`)
+### 3.5 `def_exists_unique_binder` (`def_exis_uniq_binder_cert`, `universe_definitions.ML:1641-1675`)
 
 - **Registry Name**: `"def_exists_unique_binder"` (`KernelDefinitions.new_general_definition`)
 - **Bound Variables**: `[vphi : TTruth_Expression, vx : TClass]`
@@ -153,7 +153,7 @@ The formula functor `Truth_p` provides three decidable syntactic side-condition 
   - Kernel-checked sequent derivations (`Thm.checkPipeline` and `Thm.slow_check`):
     `at_most_one_member_def_thm`, `exists_unique_member_def_thm`, `exists_unique_member_ctx_exists_thm`, `exists_unique_member_ctx_uniqueness_unfolded_thm`, `exists_unique_member_ctx_at_most_one_thm`, `forall_exists_unique_to_exists_thm`, `forall_exists_unique_to_uniqueness_unfolded_thm`, and `forall_exists_unique_to_at_most_one_thm`.
 
-### 3.6 `4.06 axm_meta_class_comprehension` (`class_comprehension_meta_axm_fm`, `foundations.ML:1356-1585`)
+### 3.6 `axm_meta_class_comprehension` (`class_comprehension_meta_axm_fm`, `foundations.ML:1356-1585`)
 
 - **Registry Name**: `"axm_meta_class_comprehension"` (`YAxm` entry in `entries.ML:1589`)
 - **Quantified Metavariables**: `[vphi : TTruth_Expression, vx : TName, vk : TClass_Expression]`
@@ -177,22 +177,22 @@ The formula functor `Truth_p` provides three decidable syntactic side-condition 
     where:
     - `lhs` is `TpIn (EAnti (EVar vk), EInject (HC (CpKappa (Fm_LBound_id (LBound_id (LVariable_id locavari, EAnti (EVar vphi)))))))`
     - `rhs` is `TpAnd (TpSet (EAnti (EVar vk)), ESubst (EAnti (EVar vphi), k_classterm001, IVariable_t (EVar vx)))`
-- **Metalogical Meaning**: Internalizes the general class comprehension schema (`3.01 axm_class_comprehension` / `ComprAx_Stmt_Expression` in `06_definitions.ML:315-336`) inside the base theory `Tau` guarded by the explicit substitutability condition `Fm.FFI(phi, k, x)`.
+- **Metalogical Meaning**: Internalizes the general class comprehension schema (`axm_class_comprehension` / `ComprAx_Stmt_Expression` in `06_definitions.ML:315-336`) inside the base theory `Tau` guarded by the explicit substitutability condition `Fm.FFI(phi, k, x)`.
 
 ---
 
-## 4. Section 5 Incompleteness-Related Statements (`5.01` `thm_loeb` and `5.02` `thm_second_incompleteness`)
+## 4. Section 5 Incompleteness-Related Statements (`thm_loeb` and `thm_second_incompleteness`)
 
 **Kernel status (audit 2026-11-24).** Both statements are *postulated*, not derived. Each is
 registered with `KernelDefinitions.new_general_definition`, whose closed body the kernel emits
 as a theorem without any check (an axiom schema; the allowed names are fixed in
-`general_definition_allowlist`, `newchecker/06_definitions.ML`). `5.02` `thm_second_incompleteness` is postulated on its
-own; it is not obtained from `5.01` `thm_loeb` inside the kernel. The "sequent" values
+`general_definition_allowlist`, `newchecker/06_definitions.ML`). `thm_second_incompleteness` is postulated on its
+own; it is not obtained from `thm_loeb` inside the kernel. The "sequent" values
 `build_sequent_5_01/5_02` only conjoin (`AndR`) the postulate with unrelated propositional
-axiom instances, so they add no evidence. The derivation of `5.02` `thm_second_incompleteness` from `5.01` `thm_loeb` described in
+axiom instances, so they add no evidence. The derivation of `thm_second_incompleteness` from `thm_loeb` described in
 section 4.2 is the intended proof, not a checked one.
 
-### 4.1 `5.01 thm_loeb` (`loeb_thm_entry_fm`, `foundations.ML:6806-6825`, `entries.ML:1405-1416`)
+### 4.1 `thm_loeb` (`loeb_thm_entry_fm`, `foundations.ML:6806-6825`, `entries.ML:1405-1416`)
 
 - **Registry Name**: `"thm_loeb"`
 - **Theory of the statement**: `Fau` since 2026-12-05 (#8194; before: `Eau`, `\mathcal{E} \in \{\mathrm{I}\Sigma_1, \mathrm{PA}, \mathcal{T}, \mathrm{NBG}, \mathrm{MK}\}`)
@@ -214,7 +214,7 @@ section 4.2 is the intended proof, not a checked one.
   - **D3 (`Sigma_1`-Completeness / Internalized Necessitation)**: `Eau` proves that `<(Tau, [] |- psi)>` implies `<(Tau, [] |- <(Tau, [] |- psi)>)>` (requires `Sigma_1`-induction in `Eau`, which holds in `I Sigma_1, PA, Tau, NBG, MK` and fails in Robinson's `Q`).
   - **Diagonal Lemma (Fixed-Point Construction)**: Constructs a sentence `psi : Fm` such that `Tau, [] |- psi iff (<(Tau, [] |- psi)> implies [|phi|])`, from which `D1`, `D2`, and `D3` yield `Eau, [] |- (<(Tau, [] |- (<(Tau, [] |- [|phi|])> implies [|phi|]))> implies <(Tau, [] |- [|phi|])>)`.
 
-### 4.2 `5.02 thm_second_incompleteness` (`second_incompleteness_thm_entry_fm`, `foundations.ML:6827-6839`, `entries.ML:1419-1430`)
+### 4.2 `thm_second_incompleteness` (`second_incompleteness_thm_entry_fm`, `foundations.ML:6827-6839`, `entries.ML:1419-1430`)
 
 - **Registry Name**: `"thm_second_incompleteness"`
 - **Metatheory**: `Eau` (`\mathcal{E} \in \{\mathrm{I}\Sigma_1, \mathrm{PA}, \mathcal{T}, \mathrm{NBG}, \mathrm{MK}\}`)
@@ -226,8 +226,8 @@ section 4.2 is the intended proof, not a checked one.
   4. `f004 = Holds (Stmt_Expression Tau ectx (Fm_EQuote Bot))` (`<(Tau, [] |- Bot)>`)
   5. `f005 = Impl (Neg f004) (Neg f003)` (`(not <(Tau, [] |- Bot)>) implies (not <(Tau, [] |- not <(Tau, [] |- Bot)>)>)`)
   6. `f006 = Holds (Stmt_Expression Fau ectx (Fm_EQuote f005))`
-- **Formal Derivation Structure from `5.01 thm_loeb`**:
-  1. Instantiate `5.01 thm_loeb` (`forall (phi : Fm), ...`) at `phi := Fm_EQuote Bot` using `ForaL` / `inst` inside `Eau`:
+- **Formal Derivation Structure from `thm_loeb`**:
+  1. Instantiate `thm_loeb` (`forall (phi : Fm), ...`) at `phi := Fm_EQuote Bot` using `ForaL` / `inst` inside `Eau`:
      `Eau, [] |- (<(Tau, [] |- (<(Tau, [] |- Bot)> implies Bot))> implies <(Tau, [] |- Bot)>)`.
   2. Since `(psi implies Bot)` is propositionally equivalent to `not psi` (`A9`, `A10`, `A11` in `05_rules.ML`), internalizing the equivalence inside `Tau` via `D1` and `D2` identifies `<(Tau, [] |- (<(Tau, [] |- Bot)> implies Bot))>` with `f003 = <(Tau, [] |- not <(Tau, [] |- Bot)>)>`.
-  3. Taking the contrapositive inside `Eau` yields `f005 = Impl (Neg f004) (Neg f003)`, completing the reduction of `5.02 thm_second_incompleteness` to `5.01 thm_loeb`.
+  3. Taking the contrapositive inside `Eau` yields `f005 = Impl (Neg f004) (Neg f003)`, completing the reduction of `thm_second_incompleteness` to `thm_loeb`.

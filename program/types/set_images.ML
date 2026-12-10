@@ -244,10 +244,11 @@ fun setOfRange setI D operation representatives =
 (* Dependent sum and product over a set of indices and set fibres. *)
 val typeSizes =
   let
-    val B = EVar vB and x = EVar vx
+    val B = EVar vB
     val D = dom B
-    val fibres = Fa vx (Impl (In x D) (Set (app B x)))
+    val fibres = EInject (HPSetValued B)
     val gl = [fibres, Set D]
+    val fibreSets = fwd (unf def_set_valued_cert [B]) (hyp gl fibres)
     val element = DefGen.fresh_var () and index = DefGen.fresh_var ()
     val w = EVar element and i = EVar index
     fun rangeOf D expression =
@@ -262,7 +263,7 @@ val typeSizes =
     val a = EVar av
     val ga = In a D :: gl
     val setOfFibre = allI av (impI (setOfRange
-      (use (allE (hyp ga fibres) [a]) (hyp ga (In a D)))
+      (use (allE fibreSets [a]) (hyp ga (In a D)))
       (fibre a) (fn b => pr (a,b)) (reps (fibre a))))
     val setFamily = setOfRange (hyp gl (Set D)) family fibre (reps family)
     val cover = EInject (CHUnion family)

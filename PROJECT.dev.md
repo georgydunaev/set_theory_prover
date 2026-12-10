@@ -23,21 +23,11 @@ large Poly/ML jobs at once (4 GiB container limit).
 | Build the model articles `docs/models/mktd{1,2}_model.tex`; `--publish` copies the PDFs to `../obeliskproofassistant.github.io/articles/`; `--lean` also builds the Lean aid `formal/lean/` | `bash tools/build_models.sh [--publish] [--lean]` | <1 min |
 | One Python test (each drives Poly/ML, run one at a time); every test is in the gate except those under "Tests outside the gate" | `python3 -m unittest tests/test_<name>.py` | seconds to ~4 min each |
 | Check that the book, both sites and these docs name entries, numbers and statuses as the generated report does (run after regeneration) | `python3 tools/check_references.py` | seconds |
-| Renumber MKTD1 entries (insert, move or split entries anywhere): edit `program/types/order_secN.txt`, then rewrite every hand-written entry number from its name in this repository, the site and the book; commit each repository it touched. Without options it only checks (quick gate: `tests/test_entry_numbers.py`) | `python3 tools/entry_numbers.py --fix` | seconds |
 | Check website links after regeneration | `python3 ../obeliskproofassistant.github.io/tools/check_html_links.py` | <1 min |
 
 After regenerating, commit the website repository separately.
 
-**Entry numbers are derived** (operator, 2026-12-10). An MKTD1 entry number is the position of
-the entry in `program/types/order_secN.txt` (3.23 `thm_simple_conditional_true` is the 23rd line of
-`order_sec3.txt`), so the entry name is its identity and the number may change. Every hand-written
-entry number therefore sits next to its name, in one of the forms listed in
-`tools/entry_numbers.py`: 3.81 `def_dunaev_ordered_pair`, `thm_union` (3.110),
-`<<thm_union|3.110>>` (`docs/plain_words.txt` starts an entry with `@ name | number`). `tools/entry_numbers.py --fix` rewrites the numbers
-after a reordering. Code refers to entries by name and asks for the number (`entry_num "thm_union"`
-and `ref_entry` in the generators; `\indexentry{thm_union}` in the model articles, whose numbers
-come from the generated `docs/models/entry_numbers.tex`). Files whose numbers are history or another
-numbering are listed with their reason in `tools/entry_numbers_ignore.txt`.
+Use stable theorem and definition names in prose, links, tests and model articles. Entry and outline displays derive their positions from `program/types/order_secN.txt`. A header in `docs/plain_words.txt` takes the form `@ thm_union`. In TeX, `\indexentry{thm_union}` links the name to its proof page.
 
 **Tests outside the gate** (#8189, 2026-12-05). Every `tests/test_*.py` runs in
 `tools/verify_kernels.sh` (its own step, step 5j, or step 7 in `--full`), except

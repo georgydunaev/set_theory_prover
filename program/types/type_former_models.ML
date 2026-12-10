@@ -5,7 +5,7 @@
   Foundations book: foundations/130_classes_as_types.tex (subsections "Implementing Sigma-types",
   "Implementing Pi-types", "Implementing W-types") and 131_class_polynomial_trees.tex.
 
-  [WHY] Before this file the library had only 3.40 thm_sigma_model (the membership law of an unnamed comprehension
+  [WHY] Before this file the library had only thm_sigma_model (the membership law of an unnamed comprehension
   class). It did not name the carrier class of a type former,
   and neither states introduction, elimination, beta or eta.  Here every carrier is a conservative
   kernel definition and every rule is a theorem whose proof term the MKTD1 kernel checks
@@ -13,16 +13,16 @@
   index entry formula at load time.
 
   Definitions (all conservative, KernelDefinitions; no axiom, no allowlist entry):
-    pr1(L)   = { a | {{{{a}}}, {0}}    in L }   first projection of a Dunaev pair (3.82 thm_dunaev_first_projection form)
-    pr2(L)   = { b | {{{{b}}}, {0,{0}}} in L }  second projection (3.83 thm_dunaev_second_projection form)
-               [WHY] the symbols pr1/pr2 were used (3.97 def_domain_restriction Restrict) but had no definition;
-               this gives them the meaning the display and 3.82 thm_dunaev_first_projection/3.78 already describe.
+    pr1(L)   = { a | {{{{a}}}, {0}}    in L }   first projection of a Dunaev pair (thm_dunaev_first_projection form)
+    pr2(L)   = { b | {{{{b}}}, {0,{0}}} in L }  second projection (thm_dunaev_second_projection form)
+               [WHY] the symbols pr1/pr2 were used (def_domain_restriction Restrict) but had no definition;
+               this gives them the meaning the display and thm_dunaev_first_projection/3.78 already describe.
     Sigma(B) = { s | exists a b. s = (a, b) /\ a in Dom(B) /\ b in B(a) }
     Pi(B)    = { f | f function /\ Dom(f) = Dom(B) /\ every element of f is a pair
                      /\ forall x. x in Dom(B) -> f(x) in B(x) }
     WClosed(B, X) <-> forall a f. (a in Dom(B) /\ f function /\ Dom(f) = B(a)
                                     /\ forall b. b in B(a) -> f(b) in X) -> (a, f) in X
-    WType(B)     = { w | forall X. WClosed(B, X) -> w in X }     (least WClosed class; like 3.61 def_omega omega)
+    WType(B)     = { w | forall X. WClosed(B, X) -> w in X }     (least WClosed class; like def_omega omega)
 
   Set-image bounds, dependent sum/product sethood and abstraction for a set domain are in
   set_images.ML. W recursion with its computation rule still needs founded class recursion.
@@ -259,7 +259,7 @@ in
     end
   val thm_pure_graph_rejects_nonpair = DefGen.verify "lem_pure_graph_rejects_nonpair" thm_pure_graph_rejects_nonpair  (* #8221: named where defined, so later uses cite it *)
 
-  (* |- forall A B. pr1((A, B)) = A  /\  pr2((A, B)) = B      (from 3.82 thm_dunaev_first_projection, 3.83 thm_dunaev_second_projection) *)
+  (* |- forall A B. pr1((A, B)) = A  /\  pr2((A, B)) = B      (from thm_dunaev_first_projection, thm_dunaev_second_projection) *)
   val thm_projections_of_pair : Thm =
     let
       val A = EVar vA
@@ -308,7 +308,7 @@ in
         in exE_as w2 (hyp g1 h1) (fn h2 => k (hyp (h2 :: g1) h2)) end)
     end
 
-  (* |- forall B x y. ((x in Dom(B)) /\ (y in B(x))) <-> ((x, y) in Sigma(B))   (3.40 thm_sigma_model orientation) *)
+  (* |- forall B x y. ((x in Dom(B)) /\ (y in B(x))) <-> ((x, y) in Sigma(B))   (thm_sigma_model orientation) *)
   val thm_sigma_pair : Thm =
     let
       val B = EVar vB
@@ -1044,12 +1044,8 @@ in
   val thm_pi_app = DefGen.verify "lem_pi_app" thm_pi_app  (* #8221: named where defined, so later uses cite it *)
   val pi_app_l = EqSubst.freshen thm_pi_app
 
-  (* lambda and beta.  For a set t that assigns to each x in Dom(B) exactly one value,
-     and that value lies in B(x), the cut-down graph t n Sigma(B) is in Pi(B), and it has the
-     same values as t on Dom(B):
-     |- forall B t. ((t set) /\ ((forall x. (x in Dom(B)) -> exists y. (((x, y) in t) /\ (y in B(x))))
-                                 /\ single_valued t))
-                    -> (((t n Sigma(B)) in Pi(B)) /\ forall x. (x in Dom(B)) -> ((t n Sigma(B))(x) = t(x))) *)
+  (* Lambda and beta for L = t intersect Sigma(B). TotalOn(L, Dom(B))
+     supplies a pair in t with its second component in the required fibre. *)
   val thm_pi_lambda : Thm =
     let
       val B = EVar vB
@@ -1057,13 +1053,13 @@ in
       val x = EVar vx
       val S = CSigma B
       val L = EInject (CHBinInter (t, S))
-      val totB = Fa vx (Impl (In x (dom B)) (Ex vy (And (In (pr (x, EVar vy)) t) (In (EVar vy) (app (B, x))))))
-      val H = And (EInject (HPSet t)) (And totB (single_valued t vx vy vz))
+      val total = totalOnP (L, dom B)
+      val H = And (Set t) (And total (singleValuedP t))
       val gl = [H]
       val thH = hyp gl H
       val th_ts = andE1 thH
-      val th_tot = andE1 (andE2 thH)
-      val th_sv = andE2 (andE2 thH)
+      val th_totL = fwd (unf def_total_on_cert [L, dom B]) (andE1 (andE2 thH))
+      val th_sv = fwd (unf def_single_valued_cert [t]) (andE2 (andE2 thH))
       fun inter_parts th_uL =
         let val (uu, _) = dest_in (concl th_uL)
         in andE2 (fwd (elem def_bininter_cert [t, S] uu) th_uL) end
@@ -1077,36 +1073,6 @@ in
       val th_Lt = subL_part andE1 t
       val th_LS = subL_part andE2 S
       val th_Lset = use (allE hered_l [L, t]) (andI th_Lt th_ts)
-      (* for x in Dom(B): a witness y with (x, y) in L, y in B(x), and (x, y) in t *)
-      fun with_witness gx th_xdom k =
-        let
-          val th_ex = use (allE th_tot [#1 (dest_in (concl th_xdom))]) th_xdom
-          val y' = DefGen.fresh_var ()
-        in
-          exE_as y' th_ex (fn h =>
-            let
-              val g2 = h :: gx
-              val th_h = hyp g2 h
-              val th_xyt = andE1 th_h
-              val th_yB = andE2 th_h
-              val (pxy, _) = dest_in (concl th_xyt)
-              val (xx, yy) = dest_pair pxy
-              val th_xyS = fwd (allE sigma_pair_l [B, xx, yy]) (andI (lift g2 th_xdom) th_yB)
-              val th_xyL = bwd (elem def_bininter_cert [t, S] pxy) (andI (in_set th_xyt) (andI th_xyt th_xyS))
-            in
-              k g2 (th_xyt, th_yB, th_xyL)
-            end)
-        end
-      val th_totL =
-        let
-          val g1 = In x (dom B) :: gl
-          val th = with_witness g1 (hyp g1 (In x (dom B))) (fn _ => fn (_, _, th_xyL) =>
-                     let val (pxy, _) = dest_in (concl th_xyL)
-                         val (_, yy) = dest_pair pxy
-                     in exI (Ex vy (In (pr (x, EVar vy)) L)) yy th_xyL end)
-        in
-          allI vx (impI th)
-        end
       val th_svL =
         let
           val y = EVar vy
@@ -1123,27 +1089,24 @@ in
       val th_beta =
         let
           val g1 = In x (dom B) :: gl
-          val th = with_witness g1 (hyp g1 (In x (dom B))) (fn g2 => fn (th_xyt, th_yB, th_xyL) =>
-                     let
-                       val th_ys = in_set th_yB
-                       val th_Lx = eval_by_sv th_xyL th_ys (lift g2 th_svL)
-                       val th_tx = eval_by_sv th_xyt th_ys (lift g2 th_sv)
-                     in
-                       eqTrans th_Lx (eqSym th_tx)
-                     end)
+          val pairExists = use (allE th_totL [x]) (hyp g1 (In x (dom B)))
+          val y = DefGen.fresh_var ()
+          val th = exE_as y pairExists (fn member =>
+            let
+              val g2 = member :: g1
+              val inL = hyp g2 member
+              val parts = inter_parts inL
+              val typed = bwd (allE sigma_pair_l [B, x, EVar y]) (andE2 parts)
+              val setY = in_set (andE2 typed)
+              val lx = eval_by_sv inL setY (lift g2 th_svL)
+              val tx = eval_by_sv (andE1 parts) setY (lift g2 th_sv)
+            in eqTrans lx (eqSym tx) end)
         in
           allI vx (impI th)
         end
     in
-      allI vB (allI vt (impI (andI th_LPi th_beta)))
+      allI vB (allI vt (impI (andI th_LPi (bwd (unf def_family_equality_cert [L,t,dom B]) th_beta))))
     end
-  (* [WHY] Operator 2026-12-10: SingleValued and FamEq folded into statement *)
-  val thm_pi_lambda =
-    let val B = EVar vB and t = EVar vt and x = EVar vx
-        val L = EInject (CHBinInter (t, CSigma B))
-    in EqSubst.fold_into (single_valued t vx vy vz, singleValuedP t)
-         (EqSubst.fold_into (Fa vx (Impl (In x (dom B)) (Eq (app (L, x)) (app (t, x)))),
-                             fmFamEq (L, t, dom B)) thm_pi_lambda) end
   val thm_pi_lambda = DefGen.verify "lem_pi_lambda" thm_pi_lambda  (* #8221: named where defined, so later uses cite it *)
 
   (* eta / extensionality:

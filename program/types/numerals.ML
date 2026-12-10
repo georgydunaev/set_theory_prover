@@ -2,9 +2,9 @@
   program/types/numerals.ML
 
   set0 = emptyset, set1 = Succ(set0), set2 = Succ(set1) (newchecker/06_definitions.ML) and
-  their spelled-out forms:
-    thm_set1_singleton   set1 = {emptyset}
-    thm_set2_pair        set2 = {emptyset, {emptyset}}
+  their singleton and unordered-pair forms:
+    thm_set1_singleton   set1 = {set0}
+    thm_set2_pair        set2 = {set0, set1}
   [WHY] Operator 2026-12-10: the tags of mark and of the Dunaev pair are set0, set1, set2. The
   proofs about pairs work with the spelled-out tags; registering these equations as proof forms
   (EqSubst.register_proof_form) lets DefGen.unfold give them, so those proofs are unchanged.
@@ -100,13 +100,18 @@ local
     in
       eqTrans th_def (eqTrans th_succ (eqTrans th_subst lemma))
     end
+  val oneExpanded = step def_set1_cert set0 th_set0 th_lemma1
+  val twoExpanded = step def_set2_cert set1 oneExpanded th_lemma2
 in
-  val thm_set1_singleton = step def_set1_cert set0 th_set0 th_lemma1
-  val thm_set2_pair = step def_set2_cert set1 thm_set1_singleton th_lemma2
+  val thm_set1_singleton = DefGen.verify "thm_set1_singleton"
+    (eqTrans oneExpanded (EqSubst.eq_subst_tm [th_set0] (sng emp) (sng set0)))
+  val thm_set2_pair = DefGen.verify "thm_set2_pair"
+    (eqTrans twoExpanded (EqSubst.eq_subst_tm [th_set0, oneExpanded]
+      (up (emp, sng emp)) (up (set0, set1))))
 
   val _ = EqSubst.register_abbreviation def_set0_cert
   val _ = EqSubst.register_abbreviation def_class_lists_cert
-  val _ = List.app EqSubst.register_proof_form [thm_set1_singleton, thm_set2_pair]
+  val _ = List.app EqSubst.register_proof_form [oneExpanded, twoExpanded]
   val _ = EqSubst.expand_on_unfold def_dunaev_opair_cert
 
   (* {emptyset} ~> set1,  {emptyset, {emptyset}} ~> set2   (for EqSubst.fold_terms) *)

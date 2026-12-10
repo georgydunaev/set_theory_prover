@@ -151,7 +151,7 @@ if grep -q "NAMED_DERIVE_OK" "${TMP}/named.log" && grep -q "NAMED_FOOTPRINT_OK" 
    && grep -q "NAMED_TAKEN_REJECTED" "${TMP}/named.log"; then ok; else bad "${TMP}/named.log"; fi
 
 # 2c. a formula is not a proof: binding one as a Prf must be a type error (2026-11-28: the
-#     site showed the formula constructor "TpProper (X)" as the proof term of 3.03 def_is_proper_class)
+#     site showed the formula constructor "TpProper (X)" as the proof term of def_is_proper_class)
 step "2c. a formula in place of a proof term is a type error"
 cp "${TMP}/k07.ML" "${TMP}/notprf.ML"
 echo 'val not_a_proof : Prf = EInject (HP (TpProper (EVar GlobVar.vK)));' >> "${TMP}/notprf.ML"

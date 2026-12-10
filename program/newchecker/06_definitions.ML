@@ -777,14 +777,14 @@ struct
      effect of loading a theory file.  Every name below is an UNCHECKED POSTULATE of the
      MKTD1-theory; reports must not call the corresponding entries "verified". *)
   val general_definition_allowlist : string list =
-    [ (* conditional 3.22 def_class_conditional; the conditionals over types left this list on 2026-12-05 (#8183): they are theorems
+    [ (* conditional def_class_conditional; the conditionals over types left this list on 2026-12-05 (#8183): they are theorems
          derived from rule IfDef (types/type_conditionals.ML) *)
       "def_class_conditional",
-      (* 3.40 thm_sigma_model left this list on 2026-11-28: it is an object-level theorem (types/family_models.ML). *)
-      (* reflective principles 4.01 axm_meta_instantiation-4.06 axm_meta_class_comprehension *)
+      (* thm_sigma_model left this list on 2026-11-28: it is an object-level theorem (types/family_models.ML). *)
+      (* reflective principles axm_meta_instantiation-axm_meta_class_comprehension *)
       "axm_meta_instantiation", "axm_meta_generalisation", "axm_meta_conecessitation",
       "def_at_most_one_binder", "def_exists_unique_binder", "axm_meta_class_comprehension",
-      (* 5.01 thm_loeb / 5.02 thm_second_incompleteness are POSTULATED here, not derived (2026-11-24 audit) *)
+      (* thm_loeb / thm_second_incompleteness are POSTULATED here, not derived (2026-11-24 audit) *)
       "thm_loeb", "thm_second_incompleteness" ]
 
   fun new_general_definition {name, bound_vars, body} : def_cert =
@@ -1235,7 +1235,7 @@ end;
 
 (* [WHY] D11 option 2 (docs/PLAN_4_BINDERS.md): the defined binders of the kernel.  P is the body,
    P[y/x] its substitution instance; the statements are those of the retired rules UniqDef,
-   ExisUniqDef (ticket #8094) and IotaDef (3.135 def_description_binder, Quine's definite description: the unique class
+   ExisUniqDef (ticket #8094) and IotaDef (def_description_binder, Quine's definite description: the unique class
    satisfying the body, proper classes included, otherwise the empty class; no choice used).
      def_at_most_one     at-most-one x.P  <->  forall x y ((P /\ P[y/x]) --> x = y)
      def_exists_unique  exists! x.P      <->  (exists x.P) /\ at-most-one x.P
@@ -1378,7 +1378,7 @@ val eOn : Class.Expression = EInject (CHOn);
 val eSets : Class.Expression = EInject (CHSets);
 val eEmptySet : Class.Expression = EInject (CHEmptySet);
 
-(* 3.03 def_is_proper_class:
+(* def_is_proper_class:
    forall (K:Class), (K proper) <-> ~(K set) *)
 val def_proper_class_cert : KernelDefinitions.def_cert =
   let
@@ -1396,7 +1396,7 @@ val def_proper_class_cert : KernelDefinitions.def_cert =
     }
   end;
 
-(* 3.04 def_empty_set:
+(* def_empty_set:
    emptyset = {x | Bot} *)
 val def_empty_set_cert : KernelDefinitions.def_cert =
   let
@@ -1413,7 +1413,7 @@ val def_empty_set_cert : KernelDefinitions.def_cert =
     }
   end;
 
-(* 3.05 def_universal_class:
+(* def_universal_class:
    V = {x | Top} *)
 val def_universal_class_cert : KernelDefinitions.def_cert =
   let
@@ -1430,7 +1430,7 @@ val def_universal_class_cert : KernelDefinitions.def_cert =
     }
   end;
 
-(* 3.15 def_transitive_class:
+(* def_transitive_class:
    forall (A:Class), (A transitive) <-> forall (B:Class), ((B in A) -> (B c= A)) *)
 val def_transitive_class_cert : KernelDefinitions.def_cert =
   let
@@ -1453,7 +1453,7 @@ val def_transitive_class_cert : KernelDefinitions.def_cert =
     }
   end;
 
-(* 3.16 def_ordinal_class:
+(* def_ordinal_class:
    forall (A:Class), (A ordinal) <-> ((A transitive) /\ forall (B:Class), ((B in A) -> (B transitive))) *)
 val def_ordinal_class_cert : KernelDefinitions.def_cert =
   let
@@ -1479,7 +1479,7 @@ val def_ordinal_class_cert : KernelDefinitions.def_cert =
     }
   end;
 
-(* 3.17 def_class_of_ordinals:
+(* def_class_of_ordinals:
    On = {w | (w ordinal)} *)
 val def_class_of_ordinals_cert : KernelDefinitions.def_cert =
   let
@@ -1496,7 +1496,7 @@ val def_class_of_ordinals_cert : KernelDefinitions.def_cert =
     }
   end;
 
-(* 3.19 def_unary_union:
+(* def_unary_union:
    forall (K:Class), U(K) = {x | exists (y:Class), ((y in K) /\ (x in y))} *)
 val def_unary_union_cert : KernelDefinitions.def_cert =
   let
@@ -1521,7 +1521,7 @@ val def_unary_union_cert : KernelDefinitions.def_cert =
     }
   end;
 
-(* 3.20 def_unary_intersection:
+(* def_unary_intersection:
    forall (K:Class), Inter(K) = {x | forall (y:Class), ((y in K) -> (x in y))} *)
 val def_unary_intersection_cert : KernelDefinitions.def_cert =
   let
@@ -1546,7 +1546,7 @@ val def_unary_intersection_cert : KernelDefinitions.def_cert =
     }
   end;
 
-(* 3.21 def_big_domain:
+(* def_big_domain:
    forall (F:Class), Dom(F) = {x | exists (b:Class), ((x, b) in F)} *)
 val def_big_domain_cert : KernelDefinitions.def_cert =
   let
@@ -1568,7 +1568,7 @@ val def_big_domain_cert : KernelDefinitions.def_cert =
     }
   end;
 
-(* 3.27 def_value_at_arg:
+(* def_value_at_arg:
    forall (F:Class) (a:Class),
      F(a) = (if exists (s:Class), ((a, s) in F) then U {s | (a, s) in F} else V fi) *)
 val def_value_at_arg_cert : KernelDefinitions.def_cert =
@@ -1598,7 +1598,7 @@ val def_value_at_arg_cert : KernelDefinitions.def_cert =
     }
   end;
 
-(* 3.28 def_relational_image:
+(* def_relational_image:
    forall (f:Class) (A:Class), f[A] = {b | exists (a:Class), ((a in A) /\ (f(a) = b))} *)
 val def_relational_image_cert : KernelDefinitions.def_cert =
   let
@@ -1621,7 +1621,7 @@ val def_relational_image_cert : KernelDefinitions.def_cert =
     }
   end;
 
-(* 3.29 def_is_singleton:
+(* def_is_singleton:
    forall (s:Class), (s singleton) <-> exists! (x:Class), (x in s) *)
 val def_is_singleton_cert : KernelDefinitions.def_cert =
   let
@@ -1643,7 +1643,7 @@ val def_is_singleton_cert : KernelDefinitions.def_cert =
     }
   end;
 
-(* 3.30 def_is_set_valued (with backward-compatible alias "def_set_valued"):
+(* def_is_set_valued (with backward-compatible alias "def_set_valued"):
    forall (F:Class), (F set-valued) <-> forall (x:Class), ((x in Dom(F)) -> (F(x) set)) *)
 val def_set_valued_cert : KernelDefinitions.def_cert =
   let
@@ -1666,7 +1666,7 @@ val def_set_valued_cert : KernelDefinitions.def_cert =
     }
   end;
 
-(* 3.31 def_has_concentrated_values:
+(* def_has_concentrated_values:
    forall (F:Class), (F concentrated set values) <->
      forall (x:Class), ((x in Dom(F)) -> ((F(x) set) -> exists! (y:Class), ((x, y) in F))) *)
 val def_has_concentrated_cert : KernelDefinitions.def_cert =
@@ -1696,7 +1696,7 @@ val def_has_concentrated_cert : KernelDefinitions.def_cert =
     }
   end;
 
-(* 3.32 def_flat_values (with backward-compatible alias "def_flat"):
+(* def_flat_values (with backward-compatible alias "def_flat"):
    forall (F:Class), (F flat proper values) <->
      forall (x:Class), ((x in Dom(F)) -> ((F(x) proper) -> forall (b:Class), (((x, b) in F) -> (b singleton)))) *)
 val def_flat_cert : KernelDefinitions.def_cert =
@@ -1755,7 +1755,7 @@ val def_pure_graph_cert : KernelDefinitions.def_cert =
     }
   end;
 
-(* 3.33 def_family:
+(* def_family:
    forall (F:Class), (F family) <->
      ((F concentrated set values) /\ ((F flat proper values) /\ PureGraph(F)))
    [WHY] PureGraph added (operator 2026-12-05): with it, a family is determined by its domain
@@ -1782,7 +1782,7 @@ val def_family_cert : KernelDefinitions.def_cert =
     }
   end;
 
-(* 3.34 def_class_function:
+(* def_class_function:
    forall (F:Class), (F class-function) <-> ((F family) /\ (F set-valued)) *)
 val def_class_function_cert : KernelDefinitions.def_cert =
   let
@@ -1803,7 +1803,7 @@ val def_class_function_cert : KernelDefinitions.def_cert =
     }
   end;
 
-(* 3.35 def_injective_class_function (with backward-compatible aliases "def_injective_function" and "def_injective"):
+(* def_injective_class_function (with backward-compatible aliases "def_injective_function" and "def_injective"):
    forall (F:Class), (F injective) <->
      ((F class-function) /\
       forall (x:Class) (y:Class), ((((x in Dom(F)) /\ (y in Dom(F))) /\ (F(x) = F(y))) -> (x = y))) *)
@@ -1844,7 +1844,7 @@ val def_injective_cert : KernelDefinitions.def_cert =
     }
   end;
 
-(* 3.41 def_card_less_eq:
+(* def_card_less_eq:
    forall (A:Class) (B:Class),
      (A <= B) <-> exists (f:Class), ((((f class-function) /\ (A c= Dom(f))) /\ (f[A] c= B)) /\ (f injective)) *)
 val def_card_lesseq_cert : KernelDefinitions.def_cert =
@@ -1877,7 +1877,7 @@ val def_card_lesseq_cert : KernelDefinitions.def_cert =
     }
   end;
 
-(* 3.42 def_cardinality:
+(* def_cardinality:
    forall (K:Class), |K| = (On n Inter({a | (a in On) /\ (K <= a)})) *)
 val def_cardinality_cert : KernelDefinitions.def_cert =
   let
@@ -1904,7 +1904,7 @@ val def_cardinality_cert : KernelDefinitions.def_cert =
     }
   end;
 
-(* 3.43 def_card_less:
+(* def_card_less:
    forall (A:Class) (B:Class), (A < B) <-> ~(B <= A) *)
 val def_card_less_cert : KernelDefinitions.def_cert =
   let
@@ -1922,7 +1922,7 @@ val def_card_less_cert : KernelDefinitions.def_cert =
     }
   end;
 
-(* 3.45 def_hereditary_class:
+(* def_hereditary_class:
    forall (A:Class), (A Hereditary) <-> forall (B:Class), ((B in A) -> forall (X:Class), ((X c= B) -> (X in A))) *)
 val def_hereditary_class_cert : KernelDefinitions.def_cert =
   let
@@ -1949,7 +1949,7 @@ val def_hereditary_class_cert : KernelDefinitions.def_cert =
     }
   end;
 
-(* 3.46 def_powerful_class:
+(* def_powerful_class:
    forall (U:Class), (U Powerful) <-> forall (B:Class), ((B in U) -> (Pow(B) in U)) *)
 val def_powerful_class_cert : KernelDefinitions.def_cert =
   let
@@ -1972,7 +1972,7 @@ val def_powerful_class_cert : KernelDefinitions.def_cert =
     }
   end;
 
-(* 3.47 def_pairful_class:
+(* def_pairful_class:
    forall (U:Class), (U Pairful) <-> forall (A:Class) (B:Class), (((A in U) /\ (B in U)) -> ({A,B} in U)) *)
 val def_pairful_class_cert : KernelDefinitions.def_cert =
   let
@@ -1999,7 +1999,7 @@ val def_pairful_class_cert : KernelDefinitions.def_cert =
     }
   end;
 
-(* 3.48 def_tight_class:
+(* def_tight_class:
    forall (U:Class), (U Tight) <-> forall (B:Class), ((B c= U) -> ((B < U) <-> (B in U))) *)
 val def_tight_class_cert : KernelDefinitions.def_cert =
   let
@@ -2025,7 +2025,7 @@ val def_tight_class_cert : KernelDefinitions.def_cert =
     }
   end;
 
-(* 3.49 def_singleton_set (with backward-compatible alias "def_singleton"):
+(* def_singleton_set (with backward-compatible alias "def_singleton"):
    forall (a:Class), {a} = {x | x = a} *)
 val def_singleton_cert : KernelDefinitions.def_cert =
   let
@@ -2044,7 +2044,7 @@ val def_singleton_cert : KernelDefinitions.def_cert =
     }
   end;
 
-(* 3.50 def_unordered_pair:
+(* def_unordered_pair:
    forall (a:Class) (b:Class), {a, b} = {x | (x = a) \/ (x = b)} *)
 val def_upair_cert : KernelDefinitions.def_cert =
   let
@@ -2066,7 +2066,7 @@ val def_upair_cert : KernelDefinitions.def_cert =
     }
   end;
 
-(* 3.52 def_binary_union:
+(* def_binary_union:
    forall (A:Class) (B:Class), (A u B) = {x | (x in A) \/ (x in B)} *)
 val def_binunion_cert : KernelDefinitions.def_cert =
   let
@@ -2088,7 +2088,7 @@ val def_binunion_cert : KernelDefinitions.def_cert =
     }
   end;
 
-(* 3.58 def_binary_intersection (with backward-compatible alias "def_binary_inter"):
+(* def_binary_intersection (with backward-compatible alias "def_binary_inter"):
    forall (A:Class) (B:Class), (A n B) = {x | (x in A) /\ (x in B)} *)
 val def_bininter_cert : KernelDefinitions.def_cert =
   let
@@ -2151,7 +2151,7 @@ val def_set0_cert : KernelDefinitions.def_cert = numeral_definition 0 (EInject C
 val def_set1_cert : KernelDefinitions.def_cert = numeral_definition 1 (ord_succ_of (set_numeral 0));
 val def_set2_cert : KernelDefinitions.def_cert = numeral_definition 2 (ord_succ_of (set_numeral 1));
 
-(* 3.60 def_inductive_class:
+(* def_inductive_class:
    forall (X:Class), (X Ind) <-> ((emptyset in X) /\ forall (a:Class), ((a in X) -> (Succ(a) in X))) *)
 val def_inductive_class_cert : KernelDefinitions.def_cert =
   let
@@ -2177,7 +2177,7 @@ val def_inductive_class_cert : KernelDefinitions.def_cert =
     }
   end;
 
-(* 3.61 def_omega:
+(* def_omega:
    forall (x:Class), ((x in omega) <-> forall (Q:Class), ((Q Ind) -> (x in Q))) *)
 val def_omega_cert : KernelDefinitions.def_cert =
   let
@@ -2199,7 +2199,7 @@ val def_omega_cert : KernelDefinitions.def_cert =
     }
   end;
 
-(* 3.73 def_class_universe:
+(* def_class_universe:
    forall (U:Class), (U class-universe) <->
      (((omega in U) /\ (((U transitive) /\ (U Hereditary)) /\ ((U Powerful) /\ (U Tight)))) /\ (U Pairful)) *)
 val def_class_universe_cert : KernelDefinitions.def_cert =
@@ -2301,7 +2301,7 @@ val def_dunaev_opair_cert : KernelDefinitions.def_cert =
 (* ---------------- end of the definitions of axiom symbols (TKT-8105) ---------------- *)
 
 
-(** Rule: LeftInSoundAx (3.08 axm_left_in_sound: forall X Y, (X = Y) -> forall Z, ((Z in X) <-> (Z in Y))) **)
+(** Rule: LeftInSoundAx (axm_left_in_sound: forall X Y, (X = Y) -> forall Z, ((Z in X) <-> (Z in Y))) **)
 fun LeftInSoundAx_Stmt_Expression (LVariable_id X': LVariable) (LVariable_id Y': LVariable) (LVariable_id Z': LVariable) : Stmt.Expression =
   if (Z' = X') orelse (Z' = Y') orelse (X' = Y') then
     ERROR "LeftInSoundAx: bound variables must be distinct"
@@ -2316,7 +2316,7 @@ fun LeftInSoundAx_Stmt_Expression (LVariable_id X': LVariable) (LVariable_id Y':
           (Impl (Eq X Y) (Fora (TyVariable_id (Z', TClass)) (Iff (In Z X) (In Z Y)))))))
     end;
 
-(** Rule: RightInSoundAx (3.09 axm_right_in_sound: forall X Y, (X = Y) -> forall W, ((X in W) <-> (Y in W))) **)
+(** Rule: RightInSoundAx (axm_right_in_sound: forall X Y, (X = Y) -> forall W, ((X in W) <-> (Y in W))) **)
 fun RightInSoundAx_Stmt_Expression (LVariable_id X': LVariable) (LVariable_id Y': LVariable) (LVariable_id W': LVariable) : Stmt.Expression =
   if (W' = X') orelse (W' = Y') orelse (X' = Y') then
     ERROR "RightInSoundAx: bound variables must be distinct"
@@ -2331,7 +2331,7 @@ fun RightInSoundAx_Stmt_Expression (LVariable_id X': LVariable) (LVariable_id Y'
           (Impl (Eq X Y) (Fora (TyVariable_id (W', TClass)) (Iff (In X W) (In Y W)))))))
     end;
 
-(** Rule: HeredityAx (3.12 axm_heredity: forall A B, ((A C B) /\ (B set)) -> (A set)) **)
+(** Rule: HeredityAx (axm_heredity: forall A B, ((A C B) /\ (B set)) -> (A set)) **)
 fun HeredityAx_Stmt_Expression (LVariable_id A': LVariable) (LVariable_id B': LVariable) : Stmt.Expression =
   if A' = B' then
     ERROR "HeredityAx: bound variables must be distinct"
@@ -2346,7 +2346,7 @@ fun HeredityAx_Stmt_Expression (LVariable_id A': LVariable) (LVariable_id B': LV
     end;
 
 
-(** Rule: SizeLimAx (3.44 axm_size_limitation: forall X, (X in V) <-> (|X| < |V|)) **)
+(** Rule: SizeLimAx (axm_size_limitation: forall X, (X in V) <-> (|X| < |V|)) **)
 fun SizeLimAx_Stmt_Expression (LVariable_id X': LVariable) : Stmt.Expression =
   let
     val X = CEVar X'
@@ -2356,7 +2356,7 @@ fun SizeLimAx_Stmt_Expression (LVariable_id X': LVariable) : Stmt.Expression =
         (Iff (In X Sets) (EInject (HPLess (CCard X, CCard Sets))))))
   end;
 
-(** Rule: CardLessOrderAx (3.42 def_cardinality/3.42/def_card_less: forall A B, (|A| < |B|) <-> (A < B)) **)
+(** Rule: CardLessOrderAx (def_cardinality/3.42/def_card_less: forall A B, (|A| < |B|) <-> (A < B)) **)
 fun CardLessOrderAx_Stmt_Expression (LVariable_id A': LVariable) (LVariable_id B': LVariable) : Stmt.Expression =
   if A' = B' then
     ERROR "CardLessOrderAx: bound variables must be distinct"
@@ -2371,7 +2371,7 @@ fun CardLessOrderAx_Stmt_Expression (LVariable_id A': LVariable) (LVariable_id B
     end;
 
 
-(** Rule: PairSetAx (3.50 def_unordered_pair Unordered pair sethood: forall A B, ((A set) /\ (B set)) -> ({A,B} set)) **)
+(** Rule: PairSetAx (def_unordered_pair Unordered pair sethood: forall A B, ((A set) /\ (B set)) -> ({A,B} set)) **)
 fun PairSetAx_Stmt_Expression (LVariable_id A': LVariable) (LVariable_id B': LVariable) : Stmt.Expression =
   if A' = B' then
     ERROR "PairSetAx: bound variables must be distinct"
@@ -2386,7 +2386,7 @@ fun PairSetAx_Stmt_Expression (LVariable_id A': LVariable) (LVariable_id B': LVa
     end;
 
 
-(** Rule: OmegaSetAx (3.62 axm_omega_is_set: (omega set)) **)
+(** Rule: OmegaSetAx (axm_omega_is_set: (omega set)) **)
 fun OmegaSetAx_Stmt_Expression () : Stmt.Expression =
   Stmt_Expression Fau (Ctx_EQuote (XCtx [])) ((Set (EInject (CHOmega))));
 
@@ -2400,7 +2400,7 @@ fun if_ax_guard (rule: string) (phi: Truth.Expression) (A: Class.Expression) (B:
   then ()
   else ERROR (rule ^ ": phi, A, B must be object-level (Fm_0 / Class_0)");
 
-(** Rule: TarskiAx (3.75 axm_tarski_universes, part of MKTD1 by definition, FACTBOOK section 1):
+(** Rule: TarskiAx (axm_tarski_universes, part of MKTD1 by definition, FACTBOOK section 1):
     forall (x:Class), (x set) --> exists (u:Class), ((u universe) /\ (x in u)) **)
 fun TarskiAx_Stmt_Expression () : Stmt.Expression =
   let
@@ -2418,7 +2418,7 @@ fun TarskiAx_Stmt_Expression () : Stmt.Expression =
   end;
 
 
-(** Rule: EpsChoiceAx (3.133 axm_global_choice), a schema over object-level phi:
+(** Rule: EpsChoiceAx (axm_global_choice), a schema over object-level phi:
       (exists (x:Class), (x set) /\ phi) --> (eps x. phi) in {x | phi}
     [WHY] operator 2026-12-03 (decisions.txt, "global-choice"): eps is a primitive binder (D3)
     and had no axiom, so nothing could be proved about it. This axiom makes eps a global choice
@@ -2507,7 +2507,7 @@ fun ZetaClassAx_Stmt_Expression (A: Class.Expression) (t: Class.Expression) (x: 
      end);
 
 (* [WHY] RETIRED 2026-12-03 (D11 option 2, docs/PLAN_4_BINDERS.md): the defining-axiom rules
-   UniqDef (at most one, ticket #8094), ExisUniqDef (exists unique, #8094) and IotaDef (3.135 def_description_binder,
+   UniqDef (at most one, ticket #8094), ExisUniqDef (exists unique, #8094) and IotaDef (def_description_binder,
    Quine's definite description) are replaced by the binder definitions def_at_most_one,
    def_exists_unique and def_description below and the one rule BinderDef; the statements are the same. *)
 

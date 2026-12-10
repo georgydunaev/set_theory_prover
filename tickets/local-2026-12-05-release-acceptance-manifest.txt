@@ -31,7 +31,7 @@ missing-evidence regression tests passed. The book suite ran 317 tests with
 one optional pdfLaTeX check skipped.
 
 Open work
-Entry 3.122 now supplies the combined unordered-set-pair theorem. Discharge the cardinal-order
+Entry thm_unordered_set_pair now supplies the combined unordered-set-pair theorem. Discharge the cardinal-order
 dependency (#8114), construct the canonical recursion graph (#8159, #8162)
 and discharge the set-universe premises (#8168, #8143, #8165). Review the
 selected exact statements and allowed dependencies independently. The proposed

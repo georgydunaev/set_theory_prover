@@ -577,7 +577,7 @@ struct
 
   (* [WHY] #8231, docs/models/mktd2_model.tex (approved 2026-12-09): a type is set-elemented when
      every element of it is a set. Data function types of the strict MKTD2 need such a domain,
-     because their elements are families (3.33 def_family), whose domain is a class of sets. *)
+     because their elements are families (def_family), whose domain is a class of sets. *)
   fun setElementedIn (signatureCtx: Context) (ctx: Context) (a0: Term) : bool =
     case smallLevelOf signatureCtx ctx a0 of
       SOME _ => true

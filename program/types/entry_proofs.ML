@@ -4,7 +4,7 @@
   [WHY] Until 2026-11-28 the "Proof Term" column of the generated pages was a hand-written
   string per entry (prf_constructor_table in MKTD1_html_generator.ML). A string is not type-checked:
   about forty rows named the formula or class constructor being defined instead of a proof
-  (3.03 def_is_proper_class showed "TpProper (X)", the predicate itself) or proof constructors the kernel had
+  (def_is_proper_class showed "TpProper (X)", the predicate itself) or proof constructors the kernel had
   retired (PTransDef_prf, PUniverseDef_prf, ...). Here every proof is a value of type Thm, so a
   formula constructor in its place is a compile-time type error, and check_all (run when this
   file is loaded) compares every statement with the entry formula. The generators only print
@@ -93,6 +93,9 @@ struct
     | "thm_dependent_product_abstraction" => SOME thm_dependent_product_abstraction
     | "thm_empty_recursion_approximation" => SOME thm_empty_recursion_approximation
     | "thm_successor_recursion_approximation" => SOME thm_successor_recursion_approximation
+    | "thm_set1_singleton" => SOME thm_set1_singleton
+    | "thm_set2_pair" => SOME thm_set2_pair
+    | "thm_numeral_tags_distinct" => SOME thm_numeral_tags_distinct
     | "thm_limit_recursion_approximation" => SOME thm_limit_recursion_approximation
     | "thm_ordinal_recursion_approximation" => SOME thm_ordinal_recursion_approximation
     | "thm_transfinite_recursion" => SOME thm_transfinite_recursion
@@ -143,7 +146,7 @@ struct
     | "thm_transfinite_recursion_uniqueness" => SOME thm_transfinite_recursion_uniqueness
     | "thm_von_neumann_hierarchy_by_transfinite_recursion" => SOME thm_von_neumann_hierarchy_by_recursion
     | "thm_reduced_var_subst_laws"       => SOME thm_reduced_var_subst_laws
-    (* [WHY] the 5.01 thm_loeb / 5.02 thm_second_incompleteness sequents are bundles (entry formula) /\ (lemmas used by the
+    (* [WHY] the thm_loeb / thm_second_incompleteness sequents are bundles (entry formula) /\ (lemmas used by the
        incompleteness development); the entry's proof is the first conjunct. They rest on the
        unchecked postulates thm_loeb and thm_second_incompleteness (kernel allowlist). *)
     | "thm_loeb"                      => SOME (SeqKit.andE1 IncompletenessMKTD1Kernel.sequent_5_01_loeb)

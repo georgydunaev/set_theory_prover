@@ -76,7 +76,7 @@ Known architectural debt (tracked in GitLab):
 |---|---|---|
 | `IpTau` | 𝘛 | the base theory: consistent, recursively axiomatizable |
 | `IpFau` | 𝘍 | the theory of the intended model M (all statements true in M; M is defined below): a complete extension of 𝘛; not recursively axiomatizable |
-| `IpEau` | 𝘌 | an unspecified elementary metatheory 𝘌 ∈ {IΣ₁, PA, 𝘛, NBG, MK}; strong enough for the Hilbert–Bernays–Löb conditions, so **not** Robinson's Q. No entry uses it since 2026-12-05: 5.01 `thm_loeb` and 5.02 `thm_second_incompleteness` are stated in 𝘍 (decisions.txt, "loeb-in-f"; 𝘌 has no clause in the model) |
+| `IpEau` | 𝘌 | an unspecified elementary metatheory 𝘌 ∈ {IΣ₁, PA, 𝘛, NBG, MK}; strong enough for the Hilbert–Bernays–Löb conditions, so **not** Robinson's Q. No entry uses it since 2026-12-05: `thm_loeb` and `thm_second_incompleteness` are stated in 𝘍 (decisions.txt, "loeb-in-f"; 𝘌 has no clause in the model) |
 | `IpWau` | 𝘞 | an arbitrary MKTD1 theory (a parameter) |
 
 **The intended model, and what is assumed and proved about it** (details:
@@ -112,7 +112,7 @@ axioms, definitions and logical rules belong to 𝘛; only the reflection rules 
 (operator, 2026-12-03, departure D7):
 - `Omnis`: from a derivation of `(W, Γ ⊢ φ)` infer `(𝘍, [] ⊢ Holds(W, Γ ⊢ φ))`.
 - `Credo`: from `(𝘍, [] ⊢ Holds(S))` infer `S`.
-- `InT` (3.134 `rul_in_t`): from `(𝘍, Γ ⊢ φ)`, derived without `Omnis`, `Credo` and unchecked general
+- `InT` (`rul_in_t`): from `(𝘍, Γ ⊢ φ)`, derived without `Omnis`, `Credo` and unchecked general
   definitions, infer `(𝘛, Γ ⊢ φ)`. The kernel states the axioms in 𝘍 and checks the whole proof
   of the premise; so every axiom and definition is available in 𝘛 as well.
 
@@ -123,11 +123,11 @@ axioms, definitions and logical rules belong to 𝘛; only the reflection rules 
   propositional axioms `A0`–`A13` (A12 is excluded middle).
 - Class axioms: `ComprAx` (class comprehension), `EpsIndAx`, `PowSetAx`, `HeredityAx`,
   `LeftInSoundAx`, `RightInSoundAx`, `PairSetAx`, `SizeLimAx`, `OmegaSetAx`, `TarskiAx`
-  (3.75 `axm_tarski_universes`: every set is an element of a set-sized Grothendieck universe; the "universes" of MKTD1),
+  (`axm_tarski_universes`: every set is an element of a set-sized Grothendieck universe; the "universes" of MKTD1),
   `SigmaAx`, `SigmaClassAx`, `ZetaAx`, `ZetaClassAx` (explicit substitution and let, §4),
-  `EpsChoiceAx` (3.133 `axm_global_choice`, global choice: for object-level φ,
+  `EpsChoiceAx` (`axm_global_choice`, global choice: for object-level φ,
   `(∃x. x set ∧ φ) ⟶ εx.φ ∈ {x | φ}`, so ε chooses a set satisfying φ when there is one),
-  The union axiom is not a primitive: entry 3.110 `thm_union` proves it from `TarskiAx`,
+  The union axiom is not a primitive: entry `thm_union` proves it from `TarskiAx`,
   transitivity of universes and `HeredityAx` (`types/union_from_tarski.ML`). Levy derives it even without Tarski's
   axiom (`foundations/080_azriel_levi_union_thm.tex`, `thm:unionisset`).
 - Defined binders (D11 option 2, 2026-12-03, `docs/PLAN_4_BINDERS.md`). Besides the primitive
@@ -137,7 +137,7 @@ axioms, definitions and logical rules belong to 𝘛; only the reflection rules 
   a binder of x) or as `P⦇t/x⦈`. The one kernel rule `BinderDef` gives `(𝘍, [] ⊢ B x.φ ⟺ δ[φ/P])`
   (or `=` for a class binder) for object-level φ, capturing only x. The definitions are
   `def_at_most_one` (`∃≤1x.P ⟺ ∀x ∀y ((P ∧ P⦇y/x⦈) ⟶ x = y)`), `def_exists_unique`
-  (`∃!x.P ⟺ ∃x.P ∧ ∃≤1x.P`) and `def_description` (3.135 `def_description_binder`, `ιx.P = {z | ∃!x.P ∧ ∃x (P ∧ z ∈ x)}`,
+  (`∃!x.P ⟺ ∃x.P ∧ ∃≤1x.P`) and `def_description` (`def_description_binder`, `ιx.P = {z | ∃!x.P ∧ ∃x (P ∧ z ∈ x)}`,
   Quine: the unique class satisfying the body, otherwise ∅; no choice). They replace the retired
   rules `UniqDef`, `ExisUniqDef` (#8094) and `IotaDef`. Every binder carries the same payload,
   a typed variable `(x : A)` and a body (D4); comprehension, ε and the defined binders accept only
@@ -158,13 +158,13 @@ axioms, definitions and logical rules belong to 𝘛; only the reflection rules 
   - `CardLessOrderAx` (`PCardLessOrderAx_prf`, `|A| ≺ |B|` iff `A ≺ B`), a theorem of MK with
     global choice that is currently assumed as an intentional primitive axiom (global choice
     itself is now `EpsChoiceAx`, so it can in principle be derived); it is in the axiom
-    footprint of `3.71` (`thm_ordinals_cardinal`), `3.74` (`thm_universal_class_is_class_universe` via
+    footprint of (`thm_ordinals_cardinal`), (`thm_universal_class_is_class_universe` via
     `v_universe_thm_proof`), and the `V` closure and universe-stage lemmas.
 - **Unchecked postulates.** `KernelDefinitions.new_general_definition` emits a closed body as a
   theorem without any conservativity check, so it is an axiom in all but name. Only the names in
-  `general_definition_allowlist` (`06_definitions.ML`) may use it: the reflective conditional schema 3.22 `def_class_conditional`,
-  the reflective principles 4.01 `axm_meta_instantiation`–4.06 `axm_meta_class_comprehension`, and `thm_loeb` and
-  `thm_second_incompleteness` (5.01 `thm_loeb`, 5.02 `thm_second_incompleteness`, postulated, not derived). Generated reports mark them
+  `general_definition_allowlist` (`06_definitions.ML`) may use it: the reflective conditional schema `def_class_conditional`,
+  the reflective principles `axm_meta_instantiation`–`axm_meta_class_comprehension`, and `thm_loeb` and
+  `thm_second_incompleteness` (`thm_loeb`, `thm_second_incompleteness`, postulated, not derived). Generated reports mark them
   "Postulated (Unchecked Kernel Schema, Not Derived)". Each certificate retains its canonical
   unchecked-postulate origin through aliases (`def_unchecked_assumption`); an alias name
   cannot remove that dependency from `Thm.unchecked_assumptions`.
@@ -308,7 +308,7 @@ Decided by the operator on 2026-12-09: the four meanings are named and kept apar
 
 | # | Name | What it is | Model |
 |---|---|---|---|
-| 1 | **small type**; sorts `SmallType n` | a type whose carrier is a set; in MKTD1 the sort `SmallType` (`Small_Col`), entering type annotations through `small(a)` | `⟦SmallType n⟧ = U_n`, the n-th Tarski universe of M: `U_0` is the least universe, `U_{n+1}` the least universe containing `U_n`. A universe contains ω (3.73 `def_class_universe`), so `U_n = V_{μ_n}` with `μ_n` the n-th inaccessible |
+| 1 | **small type**; sorts `SmallType n` | a type whose carrier is a set; in MKTD1 the sort `SmallType` (`Small_Col`), entering type annotations through `small(a)` | `⟦SmallType n⟧ = U_n`, the n-th Tarski universe of M: `U_0` is the least universe, `U_{n+1}` the least universe containing `U_n`. A universe contains ω (`def_class_universe`), so `U_n = V_{μ_n}` with `μ_n` the n-th inaccessible |
 | 2 | **large type**; MKTD3 sorts `LargeType i` (SML `Universe i`) | a type over the domain of discourse: `Class`, `Set`, `Class → Class`, `Class → Prop`; in MKTD1 every type annotation (`Huge_Col`) | `⟦LargeType i⟧ = V_{λ_i}`, external universes above κ (`docs/models/mktd3_model.tex`) |
 | 3 | **`Type`** | the sort of all types; not itself a type, so `Type : Type` never holds | none inside the calculi (metalevel 0, §6) |
 | 4 | **`Type.Expression`** | syntax of type expressions | none (metalevel 1); MKTD1 `Huge_Col_Expression` |
@@ -328,14 +328,14 @@ reads them and the printers write them.
 ## 7. Pairs and equality
 
 - **Dunaev tagged pair** `(A, B) = mark(A, 1) ∪ mark(B, 2)` with tags `1 = {∅}` and
-  `2 = {∅, {∅}}` (3.81 `def_dunaev_ordered_pair`, `types/universe_definitions.ML`; its only AST node is
+  `2 = {∅, {∅}}` (`def_dunaev_ordered_pair`, `types/universe_definitions.ML`; its only AST node is
   `CpOPair`) works for
   arbitrary classes, including proper classes. Projections and injectivity: `thm_3_77_dunaev_pr1_sub`,
   `thm_3_78_dunaev_pr2_sub`, `thm_dunaev_opair_injective`. The projection symbols `pr1`, `pr2`
   (`CpSymbol ("pr1", …)`) are defined by `def_first_projection`, `def_second_projection`
   (`types/type_former_models.ML`); `thm_projections_of_pair` gives `pr1((A, B)) = A`, `pr2((A, B)) = B`.
 - **Kuratowski pair** `opairK(a, b) = {{a}, {a, b}}` is only meaningful for sets; it collapses on
-  proper classes (AST node `CpSymbol ("opairK", …)`, 3.51 `def_kuratowski_pair`). The two pairs are
+  proper classes (AST node `CpSymbol ("opairK", …)`, `def_kuratowski_pair`). The two pairs are
   different symbols and are never identified.
 - Class equality is extensional with elements on the right: `A = B ⟺ ∀Y (Y ∈ A ⟺ Y ∈ B)` for all
   classes. The membership-profile characterisation `∀Y (A ∈ Y ⟺ B ∈ Y)` holds only for sets.
@@ -499,7 +499,7 @@ Trusted:
   `VerifiedTheorems.globalTheoremContext` (`program/verified_theorems.ML`); every postulate in
   it is an assumption. Some modules check against an extended context, and their results are
   relative to the extra postulates too: `ordinalContext` (`program/ordinal_theorems.ML`, adds
-  `pst_reg_irreflexive`, `pst_ord_heredity` and further `ax_` witnesses), `demoContext`
+  `pst_reg_irreflexive`, `pst_ord_inter` and other ordinal postulates), `demoContext`
   (`program/demo_types.ML`), `crossCheckContext` (`program/nbg_kernel_bridge.ML`).
 
 **Both systems** trust the compiler and runtime: Poly/ML and its SML Basis Library.

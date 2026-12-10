@@ -1694,116 +1694,75 @@ struct
                   end))))))
   }
 
-  (* 82. Family Value Evaluation via Semi-Singleton Subsets (Foundations ch. 110):
-         forall F x z. (Set(z) /\ (forall u. (u in ValOf(F, x)) <-> (exists s. (s c= z) /\ ((u in s) /\ (OPair(x, s) in F)))))
-           -> (forall u. (u in ValOf(F, x)) -> (u in z))
-         Lambda-term proof showing that any element of F(x) = U{s | (x,s) in F} belongs to the target fiber z. *)
-  val thm_82_family_value_eval : TheoremRecord = {
-    id = 82,
-    name = "thm_family_value_eval",
-    statement =
-      Forall "F" TClass (
-        Forall "x" TClass (
-          Forall "z" TClass (
-            Forall "s" TClass (
-              Forall "u" TClass (
-                Impl
-                  (And (Subset (Var "s") (Var "z"))
-                       (Impl (In (Var "u") (App (App (Const "ValOf", Var "F"), Var "x")))
-                             (In (Var "u") (Var "s"))))
-                  (Impl (In (Var "u") (App (App (Const "ValOf", Var "F"), Var "x")))
-                        (In (Var "u") (Var "z")))))))),
-    proofProgram =
-      Lam ("F", TClass,
-        Lam ("x", TClass,
-          Lam ("z", TClass,
-            Lam ("s", TClass,
-              Lam ("u", TClass,
-                Lam ("hFam",
-                  And (Subset (Var "s") (Var "z"))
-                      (Impl (In (Var "u") (App (App (Const "ValOf", Var "F"), Var "x")))
-                            (In (Var "u") (Var "s"))),
-                  Lam ("hUinVal", In (Var "u") (App (App (Const "ValOf", Var "F"), Var "x")),
-                    let
-                      val hSubDef = Fst (App (App (#proofProgram def_25_subclass, Var "s"), Var "z"))
-                      val hSinZ = App (App (hSubDef, Fst (Var "hFam")), Var "u")
-                      val hUinS = App (Snd (Var "hFam"), Var "hUinVal")
-                    in
-                      App (hSinZ, hUinS)
-                    end)))))))
-  }
+  (* 82. On the domain, ValOf(F,x) is bounded by any class containing
+     every fibre member s with (x,s) in F. Dom(F) supplies a witness that
+     rules out the off-domain branch of ValOf. *)
+  val thm_82_family_value_eval : TheoremRecord =
+    let
+      val f = Var "F" and x = Var "x" and z = Var "z"
+      val s = Var "s" and u = Var "u"
+      val value = App (App (Const "ValOf", f), x)
+      val inDomain = In x (App (Const "Dom", f))
+      val represented = In (App (App (Const "DOPair", x), s)) f
+      val hasValue = Exists "s" TClass represented
+      val bound = Forall "s" TClass (Impl represented (Subset s z))
+      val target = In u z
+      val witness = And represented (In u s)
+      val inFibre = Exists "s" TClass witness
+      val absent = Impl hasValue (Const "False")
+      val member = Let ("m", And (IsSet u) (Or inFibre absent), Var "hu", Var "m")
+      val domain = Let ("d", And (IsSet x) hasValue, Var "hx", Var "d")
+      val sub = App (App (Var "bound", s), Fst (Var "hs"))
+      val below = App (Fst (App (App (#proofProgram def_25_subclass, s), z)), sub)
+      val fromFibre = Lam ("e", inFibre, ExElim (Var "e") target ("s", TClass, witness) "hs"
+                        (App (App (below, u), Snd (Var "hs"))))
+      val contradiction = App (Var "absent", Snd domain)
+      val fromAbsent = Lam ("absent", absent,
+        Let ("bottom", Pi ("P", TProp, Var "P"), contradiction, App (Var "bottom", target)))
+      val intoZ = Lam ("u", TClass, Lam ("hu", In u value,
+                    App (App (App (Snd member, target), fromFibre), fromAbsent)))
+    in {
+      id = 82, name = "thm_family_value_eval",
+      statement = Forall "F" TClass (Forall "x" TClass (Forall "z" TClass
+        (Impl inDomain (Impl bound (Subset value z))))),
+      proofProgram = Lam ("F", TClass, Lam ("x", TClass, Lam ("z", TClass,
+        Lam ("hx", inDomain, Lam ("bound", bound,
+          App (Snd (App (App (#proofProgram def_25_subclass, value), z)), intoZ))))))
+    } end
 
-  val thm_83_sigma_model_proj : TheoremRecord = {
-    id = 83,
-    name = "thm_sigma_model_proj",
-    statement =
-      Forall "B" TClass (
-        Forall "x" TClass (
-          Forall "y" TClass (
-            let
-              val pairXY = App (App (Const "DOPair", Var "x"), Var "y")
-              val sigB = App (Const "SigmaModel", Var "B")
-              val domB = App (Const "Dom", Var "B")
-              val valBx = App (App (Const "ValOf", Var "B"), Var "x")
-              val memCond = And (In (Var "x") domB) (In (Var "y") valBx)
-            in
-              Impl
-                (And (Impl (In pairXY sigB) memCond)
-                     (In pairXY sigB))
-                memCond
-            end))),
-    proofProgram =
-      Lam ("B", TClass,
-        Lam ("x", TClass,
-          Lam ("y", TClass,
-            let
-              val pairXY = App (App (Const "DOPair", Var "x"), Var "y")
-              val sigB = App (Const "SigmaModel", Var "B")
-              val domB = App (Const "Dom", Var "B")
-              val valBx = App (App (Const "ValOf", Var "B"), Var "x")
-              val memCond = And (In (Var "x") domB) (In (Var "y") valBx)
-            in
-              Lam ("h", And (Impl (In pairXY sigB) memCond) (In pairXY sigB),
-                App (Fst (Var "h"), Snd (Var "h")))
-            end)))
-  }
+  (* 83. Membership of a Dunaev pair in SigmaModel(B) computes to the two
+     component conditions by the dependent-sum membership definition. *)
+  val thm_83_sigma_model_proj : TheoremRecord =
+    let
+      val b = Var "B" and x = Var "x" and y = Var "y"
+      val member = In (App (App (Const "DOPair", x), y)) (App (Const "SigmaModel", b))
+      val components = And (In x (App (Const "Dom", b)))
+                           (In y (App (App (Const "ValOf", b), x)))
+    in {
+      id = 83, name = "thm_sigma_model_proj",
+      statement = Forall "B" TClass (Forall "x" TClass (Forall "y" TClass (Impl member components))),
+      proofProgram = Lam ("B", TClass, Lam ("x", TClass, Lam ("y", TClass,
+        Lam ("p", member, Var "p"))))
+    } end
 
-  val thm_84_pi_model_elim : TheoremRecord = {
-    id = 84,
-    name = "thm_pi_model_elim",
-    statement =
-      Forall "B" TClass (
-        Forall "f" TClass (
-          Forall "x" TClass (
-            let
-              val domB = App (Const "Dom", Var "B")
-              val secProp = Forall "u" TClass (
-                Impl (In (Var "u") domB)
-                     (In (App (App (Const "ValOf", Var "f"), Var "u"))
-                         (App (App (Const "ValOf", Var "B"), Var "u"))))
-            in
-              Impl
-                (And secProp (In (Var "x") domB))
-                (In (App (App (Const "ValOf", Var "f"), Var "x"))
-                    (App (App (Const "ValOf", Var "B"), Var "x")))
-            end))),
-    proofProgram =
-      Lam ("B", TClass,
-        Lam ("f", TClass,
-          Lam ("x", TClass,
-            let
-              val domB = App (Const "Dom", Var "B")
-              val secProp = Forall "u" TClass (
-                Impl (In (Var "u") domB)
-                     (In (App (App (Const "ValOf", Var "f"), Var "u"))
-                         (App (App (Const "ValOf", Var "B"), Var "u"))))
-            in
-              Lam ("hPi", And secProp (In (Var "x") domB),
-                App (App (Fst (Var "hPi"), Var "x"), Snd (Var "hPi")))
-            end)))
-  }
+  (* 84. Apply the section supplied by membership in the pointwise PiModel. *)
+  val thm_84_pi_model_elim : TheoremRecord =
+    let
+      val b = Var "B" and f = Var "f" and x = Var "x"
+      val domain = App (Const "Dom", b)
+      fun fibreAt t = In (App (App (Const "ValOf", f), t)) (App (App (Const "ValOf", b), t))
+      val member = In f (App (Const "PiModel", b))
+      val section = Forall "u" TClass (Impl (In (Var "u") domain) (fibreAt (Var "u")))
+      val parts = Let ("p", And (IsSet f) section, Var "hf", Var "p")
+    in {
+      id = 84, name = "thm_pi_model_elim",
+      statement = Forall "B" TClass (Forall "f" TClass (Forall "x" TClass
+        (Impl member (Impl (In x domain) (fibreAt x))))),
+      proofProgram = Lam ("B", TClass, Lam ("f", TClass, Lam ("x", TClass,
+        Lam ("hf", member, App (Snd parts, x)))))
+    } end
 
-  (* 85. Dependent Conditional True-Branch Elimination (if_dep, Entry 3.25 thm_dependent_conditional_true):
+  (* 85. Dependent Conditional True-Branch Elimination (if_dep, Entry thm_dependent_conditional_true):
          forall (Phi : Prop) (T1 : Phi -> Prop) (T2 : (Phi -> False) -> Prop).
            ((forall (h : Phi). T1(h)) /\ (forall (nh : Phi -> False). T2(nh)))
              -> forall (h : Phi). T1(h) *)
@@ -1829,7 +1788,7 @@ struct
                 App (Fst (Var "branches"), Var "h"))))))
   }
 
-  (* 86. Dependent Conditional False-Branch Elimination (if_dep, Entry 3.25 thm_dependent_conditional_true):
+  (* 86. Dependent Conditional False-Branch Elimination (if_dep, Entry thm_dependent_conditional_true):
          forall (Phi : Prop) (T1 : Phi -> Prop) (T2 : (Phi -> False) -> Prop).
            ((forall (h : Phi). T1(h)) /\ (forall (nh : Phi -> False). T2(nh)))
              -> forall (nh : Phi -> False). T2(nh) *)
@@ -2174,7 +2133,7 @@ struct
                 App (App (#proofProgram thm_75_inter_subset_right, Var "A"), Var "B"))))
   }
 
-  (* 101. def_semi_singleton (3.37) Elimination / Characterization:
+  (* 101. def_semi_singleton Elimination / Characterization:
           forall s x y.
             (forall u v. u in s -> v in s -> u = v) ->
             x in s -> y in s -> x = y *)
@@ -2208,7 +2167,7 @@ struct
                   App (App (App (App (Var "hSemi", Var "x"), Var "y"), Var "hx"), Var "hy")))))))
   }
 
-  (* 102. def_semi_singleton_subclass (3.38) Projection:
+  (* 102. def_semi_singleton_subclass Projection:
           forall s A.
             (Subset(s, A) /\ (forall u v. u in s -> v in s -> u = v)) ->
             (Subset(s, A) /\ (forall u v. u in s -> v in s -> u = v)) *)
@@ -2243,7 +2202,7 @@ struct
             Pair (Fst (Var "hSss"), Snd (Var "hSss")))))
   }
 
-  (* 103. def_class_lists (3.57) Closure Step over Dunaev Tagged Ordered Pairs:
+  (* 103. def_class_lists Closure Step over Dunaev Tagged Ordered Pairs:
           forall A L x xs.
             (forall a l. a in A -> l in L -> [a, l]_D in L) ->
             (x in A /\ xs in L) ->
@@ -2278,8 +2237,8 @@ struct
                   App (App (App (App (Var "hStep", Var "x"), Var "xs"), Fst (Var "hPair")), Snd (Var "hPair"))))))))
   }
 
-  (* 104. Relationship between def_value_at_arg (3.27) and def_relational_image (3.28)
-          on Canonical Family Records (def_family 3.33):
+  (* 104. Relationship between def_value_at_arg and def_relational_image
+          on Canonical Family Records (def_family):
           forall F G x.
             F = [I, G]_D ->
             ValOf(G, x) = Union(Image(G, Singleton(x))) ->
@@ -2308,7 +2267,7 @@ struct
                 Var "hValImg")))))
   }
 
-  (* 105. Indexed-Union Closure of Tight Grothendieck Universes (3.73 def_class_universe, 3.74 thm_universal_class_is_class_universe):
+  (* 105. Indexed-Union Closure of Tight Grothendieck Universes (def_class_universe, thm_universal_class_is_class_universe):
           forall U I G.
             (forall A B. A in U -> Subset(B, U) -> Subset(Image(B, A), U) -> Union(Image(B, A)) in U) ->
             I in U ->
@@ -3550,7 +3509,7 @@ struct
       Lam ("p1", TProp, Lam ("p2", TProp, Lam ("h", And (Impl (Var "p1") (Var "p2")) (Var "p1"), App (Fst (Var "h"), Snd (Var "h")))))
   }
 
-  (* 221. Limit Ordinal Membership and Successor Closure Projection (MKTD3-theory mirror of Entry 3.84 def_limit_ordinal):
+  (* 221. Limit Ordinal Membership and Successor Closure Projection (MKTD3-theory mirror of Entry def_limit_ordinal):
           forall kap b.
             ((Ord(kap) /\ (EmptySet in kap /\ (forall a. a in kap -> SuccOrd(a) in kap))) /\ b in kap) ->
             (Ord(kap) /\ (EmptySet in kap /\ SuccOrd(b) in kap)) *)
@@ -3614,7 +3573,7 @@ struct
           end))
   }
 
-  (* 223. Universe Intersection with Ordinals Limit Irreflexivity Contradiction Step (MKTD3-theory mirror of Entry 3.93 thm_universe_inter_on_is_limit_ordinal):
+  (* 223. Universe Intersection with Ordinals Limit Irreflexivity Contradiction Step (MKTD3-theory mirror of Entry thm_universe_inter_on_is_limit_ordinal):
           forall U kap a.
             (((a in kap -> SuccOrd(a) in U) /\
               (SuccOrd(a) in U -> kap in kap)) /\
@@ -3653,7 +3612,7 @@ struct
             end)))
   }
 
-  (* 224. Von Neumann Cumulative Stage Subclass Inclusion in a Transitive Universe (MKTD3-theory mirror of Entry 3.94 thm_von_neumann_stage_sub_universe):
+  (* 224. Von Neumann Cumulative Stage Subclass Inclusion in a Transitive Universe (MKTD3-theory mirror of Entry thm_von_neumann_stage_sub_universe):
           forall U Vstage kap a x.
             (((a in kap -> ValOf(Vstage, a) in U) /\
               (ValOf(Vstage, a) in U -> (x in ValOf(Vstage, a) -> x in U))) /\
@@ -4061,7 +4020,7 @@ struct
         end)
   }
 
-  (* 232. Pointwise section predicate bridge (Foundations ch. 130, Entry thm_pi_predicate_model).
+  (* Pointwise section predicate bridge for the dependent-product model.
           [WHY] PiModel here is the historical pointwise predicate on sets,
           not MKTD1 def_dependent_product's pure function-graph carrier:
 
@@ -4284,7 +4243,7 @@ struct
             end)))
   }
 
-  (* 237. Intensionality via Singleton Witness (3.11 thm_intensionality Bridge):
+  (* 237. Intensionality via Singleton Witness (thm_intensionality Bridge):
           forall x y.
             (x in {x} /\ (forall z. z in {x} -> z in {y}) /\ (forall z. z in {y} -> z = y)) ->
             x = y
@@ -4383,7 +4342,7 @@ struct
   }
 
   (* [WHY] #8157: Fst/Snd do not unfold a membership definition; a hypothesis
-     h : f in PiGraph(B) is first ascribed its unfolded type by a typed let (as record 24 does
+     h : f in PiGraph(B) is first ascribed its unfolded type by a typed let (as def_universal_class does
      for V), after which its four components can be projected. *)
   fun piGraphUnfolded (b : Term) (f : Term) : Term =
     let
@@ -4402,17 +4361,17 @@ struct
   fun asPiGraph (b : Term) (f : Term) (h : Term) : Term =
     Let ("_pg", piGraphUnfolded b f, h, Var "_pg")
 
-  (* 315. #8157 empty-domain regression for the function-graph product PiGraph:
-          forall B. (forall x. x in Dom(B) -> False) -> EmptySet in PiGraph(B).
-          (The pointwise PiModel admits every set on an empty domain; PiGraph admits the empty
-          graph, which is pure, total and single-valued vacuously.) *)
+  (* The empty graph is a section exactly when the index domain is empty.
+     Totality forces a graph entry for every index, even on an empty fibre. *)
   val thm_315_pigraph_empty_domain : TheoremRecord =
     let
       val b = Var "B"
       fun dom t = App (Const "Dom", t)
       fun valOf f x = App (App (Const "ValOf", f), x)
       fun dp x y = App (App (Const "DOPair", x), y)
-      val noDom = Forall "x" TClass (Impl (In (Var "x") (dom b)) (Const "False"))
+      val domain = dom b
+      val emptyDomain = Eq domain EmptySet
+      val section = In EmptySet (App (Const "PiGraph", b))
       fun noElem z h = App (App (Const "pst_empty_no_elements", z), h)
       fun exFalso prop h = App (App (Const "pst_false_elim", prop), h)
       val pureGoal =
@@ -4420,25 +4379,35 @@ struct
           (And (Id (TClass, Var "p", dp (Var "x") (Var "y")))
                (And (In (Var "x") (dom b)) (In (Var "y") (valOf b (Var "x"))))))
       val totalGoal = Exists "y" TClass (In (dp (Var "x") (Var "y")) EmptySet)
-    in {
-      id = 315,
-      name = "thm_pigraph_empty_domain",
-      statement =
-        Forall "B" TClass (Impl noDom (In EmptySet (App (Const "PiGraph", b)))),
-      proofProgram =
-        Lam ("B", TClass,
-          Lam ("hNoDom", noDom,
+      val x = Var "x"
+      val impossiblePair = ExElim (App (App (Var "total", x), Var "hx"))
+        (In x EmptySet) ("y", TClass, In (dp x (Var "y")) EmptySet) "entry"
+        (exFalso (In x EmptySet) (noElem (dp x (Var "y")) (Var "entry")))
+      val totalType = Forall "x" TClass (Impl (In x domain) totalGoal)
+      val forward = Lam ("section", section,
+        Let ("total", totalType, Fst (Snd (Snd (asPiGraph b EmptySet (Var "section")))),
+          App (App (App (Const "axm_extensionality", domain), EmptySet),
+            Lam ("x", TClass, Pair (Lam ("hx", In x domain, impossiblePair),
+              Lam ("hx", In x EmptySet, exFalso (In x domain) (noElem x (Var "hx"))))))))
+      val inEmpty = Transport (TClass, Lam ("D", TClass, In x (Var "D")),
+                               domain, EmptySet, Var "empty", Var "hx")
+      val backward = Lam ("empty", emptyDomain,
             Pair (Const "pst_empty_set",
               Pair (Lam ("p", TClass, Lam ("hp", In (Var "p") EmptySet,
                       exFalso pureGoal (noElem (Var "p") (Var "hp")))),
                 Pair (Lam ("x", TClass, Lam ("hx", In (Var "x") (dom b),
-                        exFalso totalGoal (App (App (Var "hNoDom", Var "x"), Var "hx")))),
+                        exFalso totalGoal (noElem x inEmpty))),
                   (* Func(EmptySet): forall x y z. ((x,y) in 0 /\ (x,z) in 0) -> y = z *)
                   Lam ("x", TClass, Lam ("y", TClass, Lam ("z", TClass,
                     Lam ("h", And (In (dp (Var "x") (Var "y")) EmptySet)
                                   (In (dp (Var "x") (Var "z")) EmptySet),
                       exFalso (Id (TClass, Var "y", Var "z"))
-                        (noElem (dp (Var "x") (Var "y")) (Fst (Var "h"))))))))))))
+                        (noElem (dp (Var "x") (Var "y")) (Fst (Var "h")))))))))))
+    in {
+      id = 315,
+      name = "thm_pigraph_empty_domain",
+      statement = Forall "B" TClass (Iff section emptyDomain),
+      proofProgram = Lam ("B", TClass, Pair (forward, backward))
     } end
 
   (* 316. #8157 PiGraph elimination: a member of PiGraph(B) is a set and single-valued.
@@ -4510,7 +4479,7 @@ struct
 
   (* 319. #8157 PiGraph value law: a pair (a, b)_D in a member f of PiGraph(B) has a in Dom(B)
           and b in B(a).  Purity gives (a, b)_D = (x1, y1)_D with x1 in Dom(B), y1 in B(x1);
-          injectivity (record 64) and transport carry this back to a and b. *)
+          injectivity (thm_dunaev_pair_injectivity) and transport carry this back to a and b. *)
   val thm_319_pigraph_value : TheoremRecord =
     let
       val hPG = asPiGraph (Var "B") (Var "f") (Var "h")
@@ -4558,8 +4527,8 @@ struct
   (* 320. #8157 bridge: the function-graph product lies in the pointwise product,
           forall B f. f in PiGraph(B) -> f in PiModel(B).
           For u in Dom(B), totality gives y with (u, y)_D in f; single-valuedness and
-          extensionality give ValOf(f, u) = y; record 244 gives y in B(u). (The converse fails:
-          on an empty domain PiModel admits every set, record 240's remark.) *)
+          extensionality give ValOf(f, u) = y; thm_pigraph_value gives y in B(u). (The converse fails:
+          on an empty domain PiModel admits every set, thm_pigraph_empty_domain's remark.) *)
   val thm_320_pigraph_sub_pimodel : TheoremRecord =
     let
       val hPG = asPiGraph (Var "B") (Var "f") (Var "h")
@@ -4698,7 +4667,7 @@ struct
 
   (* ------------------------------------------------------------------------ *)
   (* #8114: the Dunaev projections derived from the MKTD3 definitions of       *)
-  (* DOPair (MKTD1 3.81 def_dunaev_ordered_pair) and DunaevPr1/DunaevPr2 (dependent_eval.ML).      *)
+  (* DOPair (MKTD1 def_dunaev_ordered_pair) and DunaevPr1/DunaevPr2 (dependent_eval.ML).      *)
   (* z in pr_i((A, B)) is Set(z) /\ {{{{z}}}, tag_i} in (A, B); of the four     *)
   (* kinds of member of (A, B) only the tagged elements of the i-th component   *)
   (* fit, by the small facts f1-f8 below and injectivity of singletons.        *)
@@ -4852,14 +4821,14 @@ struct
         Lam ("A", TClass, Lam ("B", TClass, ext p ownCls (Lam ("z", TClass, Pair (dirF, dirB)))))
       end
   in
-    (* 322. #8114 MKTD1 3.82 thm_dunaev_first_projection in MKTD3: pr1((A, B)) = A, from the definitions (was pst_dunaev_pr1). *)
+    (* 322. #8114 MKTD1 thm_dunaev_first_projection in MKTD3: pr1((A, B)) = A, from the definitions (was pst_dunaev_pr1). *)
     val thm_322_dunaev_pr1_derived : TheoremRecord = {
       id = 322,
       name = "thm_dunaev_pr1_derived",
       statement = statementFor "DunaevPr1" vA,
       proofProgram = proofFor "DunaevPr1" tag1 tag2 vA vB true
     }
-    (* 323. #8114 MKTD1 3.83 thm_dunaev_second_projection in MKTD3: pr2((A, B)) = B, from the definitions (was pst_dunaev_pr2). *)
+    (* 323. #8114 MKTD1 thm_dunaev_second_projection in MKTD3: pr2((A, B)) = B, from the definitions (was pst_dunaev_pr2). *)
     val thm_323_dunaev_pr2_derived : TheoremRecord = {
       id = 323,
       name = "thm_dunaev_pr2_derived",
@@ -5591,7 +5560,7 @@ struct
     def_universe
   ]
 
-  (* #8213: a record number names one record (links like #NBG-240 must not be ambiguous) *)
+  (* #8213: a record number names one record (entry and outline enumeration must be unambiguous) *)
   val _ =
     let
       fun dup [] = NONE
@@ -5653,15 +5622,15 @@ struct
      facts about particular classes (pst_cardof_*, pst_on_*, pst_ind_*, ...) are not in this table;
      they are classified by the footprint report (docs/MKTD3_AXIOM_FOOTPRINT.txt). *)
   val mktdAxiomTable : (string * string * string) list = [
-    ("axm_extensionality", "thm_extensionality (3.10)", (nameMKTD1 ^ " proves it; " ^ nameMKTD3 ^ " postulates it")),
-    ("axm_heredity", "axm_heredity (3.12)", "axiom in both"),
-    ("axm_exponent", "axm_exponent (3.13)", "axiom in both"),
-    ("axm_regularity", "axm_regularity (3.14)", "axiom in both"),
-    ("axm_omega_set", "axm_omega_is_set (3.62)", "axiom in both"),
-    ("axm_pair_set", "axm_pair_set (3.163)", "axiom in both"),
-    ("axm_union_set", "thm_union (3.110)", (nameMKTD3 ^ " postulates it; " ^ nameMKTD1 ^ " proves it from TarskiAx")),
-    ("axm_tarski_universes", "axm_tarski_universes (3.75)", "axiom in both"),
-    ("axm_global_choice", "axm_global_choice (3.133)", (nameMKTD1 ^ " states it for the binder epsilon, " ^ nameMKTD3 ^ " for the constant choice"))
+    ("axm_extensionality", "thm_extensionality", (nameMKTD1 ^ " proves it; " ^ nameMKTD3 ^ " postulates it")),
+    ("axm_heredity", "axm_heredity", "axiom in both"),
+    ("axm_exponent", "axm_exponent", "axiom in both"),
+    ("axm_regularity", "axm_regularity", "axiom in both"),
+    ("axm_omega_set", "axm_omega_is_set", "axiom in both"),
+    ("axm_pair_set", "axm_pair_set", "axiom in both"),
+    ("axm_union_set", "thm_union", (nameMKTD3 ^ " postulates it; " ^ nameMKTD1 ^ " proves it from TarskiAx")),
+    ("axm_tarski_universes", "axm_tarski_universes", "axiom in both"),
+    ("axm_global_choice", "axm_global_choice", (nameMKTD1 ^ " states it for the binder epsilon, " ^ nameMKTD3 ^ " for the constant choice"))
   ]
 
   val axiomaticWitnessNames : string list = List.map #1 mktdAxiomTable
@@ -6041,7 +6010,7 @@ struct
           asT (Trans Omega) (Lam ("B", TClass, Lam ("hB%", In (Var "B") Omega,
             Snd (Snd (asT (qTy (Var "B")) (App (App (asT (omegaTy (Var "B")) (Var "hB%"), q), indQ)))))))))
       end
-    (* [WHY] #8114: records 247/248 derive pst_dunaev_pr1/pr2 but cite the eliminable postulates
+    (* [WHY] #8114: thm_dunaev_pr1_derived and thm_dunaev_pr2_derived derive pst_dunaev_pr1/pr2 but cite the eliminable postulates
        pst_empty_set / pst_empty_no_elements; a justification is checked without the eliminable
        postulates, so those constants are replaced by their (closed) justification terms. *)
     fun inlineConsts (binds : (string * Term) list) (t : Term) : Term =
@@ -6067,6 +6036,9 @@ struct
     val inlineEmpty = inlineConsts [("pst_empty_set", emptySetProof),
                                     ("pst_empty_no_elements", emptyNoElements)]
   in
+    val successorTransitivityProof = Lam ("a", TClass, Lam ("h", Trans (Var "a"),
+      transSucc (Var "a") (Var "h")))
+
     (* [WHY] ex falso is eliminable and its justification uses no postulate, so the other
        justifications may cite it: it is replaced by its proof before they are checked *)
     (* [WHY] #8226: NatRec eliminates into Type, so IsZero and Pred are definable on the primitive
@@ -6115,13 +6087,13 @@ struct
      Together with mktdAxiomTable and eliminablePostulates this covers every pst_ and axm_ postulate of
      globalTheoremContext; the load-time check below refuses an unclassified one. *)
   val mktd3PostulateTable : (string * string * string) list = [
-    ("pst_dneg_elim", "logic", ("double negation elimination (" ^ nameMKTD1 ^ " A12, excluded middle)")),
+    ("pst_dneg_elim", "logic", ("double negation elimination (" ^ nameMKTD1 ^ " axm_prop_excluded_middle)")),
     ("pst_peirce", "logic", "Peirce's law"),
     ("pst_funext", "type theory", "function extensionality (" ^ DependentSyntax.largeTypeWord ^ "_0); holds in the set model, where a function is its graph"),
     ("pst_funext_small", "type theory", "function extensionality for a domain in " ^ DependentSyntax.smallTypeWord ^ "_0, the strict form of pst_funext used by " ^ nameMKTD2 ^ "; holds in the model of " ^ nameMKTD2 ^ ", where such a function is a family with a set domain"),
     ("pst_proof_irrelevance", "type theory", "any two proofs of a proposition are equal; holds in the set model, where Prop = {false, true}"),
-    ("pst_cardof_omega", "theorem", ("|omega| = omega under " ^ nameMKTD1 ^ " 3.42 def_cardinality; the " ^ nameMKTD1 ^ " core proves this equality (lem_omega_card_eq); in " ^ nameMKTD3 ^ " CardOf (3.42 def_cardinality) and the order CardLessEq (3.41 def_card_less_eq) are defined; the derivation is open")),
-    ("pst_cardof_on", "theorem", ("|On| = On under " ^ nameMKTD1 ^ " 3.42 def_cardinality (no ordinal dominates On); in " ^ nameMKTD3 ^ " the equality is open; theorem 53 proves Card(On) separately using V as its witness"))
+    ("pst_cardof_omega", "theorem", ("|omega| = omega under " ^ nameMKTD1 ^ " def_cardinality; the " ^ nameMKTD1 ^ " core proves this equality (lem_omega_card_eq); in " ^ nameMKTD3 ^ " CardOf (def_cardinality) and the order CardLessEq (def_card_less_eq) are defined; the derivation is open")),
+    ("pst_cardof_on", "theorem", ("|On| = On under " ^ nameMKTD1 ^ " def_cardinality (no ordinal dominates On); in " ^ nameMKTD3 ^ " the equality is open; thm_on_card proves Card(On) separately using V as its witness"))
   ]
 
   fun postulateClass (c : string) : string option =

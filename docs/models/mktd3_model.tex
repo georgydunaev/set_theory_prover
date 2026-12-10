@@ -9,10 +9,7 @@
 \usepackage{amsmath,amssymb,amsthm,stmaryrd,mathpartir,booktabs,enumitem}
 \usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
 \newcommand{\modellink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
-% \indexentry{name}: the number of an MKTD1 entry, linked to it; the number comes from
-% entry_numbers.tex (tools/entry_numbers.py --write-tex), so a renumbering needs no edit here.
-\input{entry_numbers.tex}
-\newcommand{\indexentry}[1]{\ifcsname entrynum@#1\endcsname\modellink{MKTD1/entries.html\##1}{\csname entrynum@#1\endcsname}\else\errmessage{unknown MKTD1 entry #1 (program/types/order_sec*.txt)}\fi}
+\newcommand{\indexentry}[1]{\modellink{MKTD1/entries.html\##1}{\ifmmode\text{\nolinkurl{#1}}\else\nolinkurl{#1}\fi}}
 \newcommand{\sourcefile}[2]{\href{https://github.com/georgydunaev/set_theory_prover/blob/main/#1}{\code{#2}}}
 
 \newtheorem{definition}{Definition}
@@ -761,25 +758,23 @@ It is not the graph-based dependent product \code{Pi(B)} of MKTD1's
 single-valuedness. In particular, when $\operatorname{Dom}(B)=\emptyset$,
 the pointwise class admits every set, whereas the ordinary product on an
 empty domain contains only the empty function graph.
-Record 232 is an elimination of the pointwise condition, not an equivalence
+\code{thm\_pi\_family\_model\_dependent\_product\_bridge} is an elimination of the pointwise condition, not an equivalence
 between these two carriers. A shared type-former interpretation would need
 the stronger graph conditions and separate bridge proofs.
 The graph product is now a registered definition, \code{PiGraph(B)} (\#8157): its members are
 set graphs consisting only of Dunaev pairs $(x,y)_D$ with $x\in\operatorname{Dom}(B)$,
 $y\in B(x)$, total on $\operatorname{Dom}(B)$ and single-valued; on an empty domain only the
 empty graph belongs to it. Introduction, elimination (a member is a set and single-valued) and
-totality are records 243, 241 and 242, the empty-domain case is record 240 (written 2026-12-05,
-not yet loaded); the value law ($(a,b)_D\in f$ gives $a\in\operatorname{Dom}(B)$, $b\in B(a)$) is
-record 244; the bridge $\modellink{MKTD3/symbols/PiGraph.html}{\code{PiGraph}}(B)\subseteq\modellink{MKTD3/symbols/PiModel.html}{\code{PiModel}}(B)$ is record 245 (the converse
+totality are \code{thm\_pigraph\_intro}, \code{thm\_pigraph\_set\_func} and \code{thm\_pigraph\_total}, the empty-domain case is \code{thm\_pigraph\_empty\_domain}; the value law ($(a,b)_D\in f$ gives $a\in\operatorname{Dom}(B)$, $b\in B(a)$) is
+\code{thm\_pigraph\_value}; the bridge $\modellink{MKTD3/symbols/PiGraph.html}{\code{PiGraph}}(B)\subseteq\modellink{MKTD3/symbols/PiModel.html}{\code{PiModel}}(B)$ is \code{thm\_pigraph\_sub\_pimodel} (the converse
 fails on an empty domain); graph extensionality (two members with the same values on
-$\operatorname{Dom}(B)$ are equal) is record 246.
+$\operatorname{Dom}(B)$ are equal) is \code{thm\_pigraph\_ext}.
 Comparison with MKTD1 (on paper): \code{def\_dependent\_product} asks that $f$ be a function, that
 every element of $f$ be a pair, that $\operatorname{Dom}(f)=\operatorname{Dom}(B)$, and that
 $f(x)\in B(x)$ for $x\in\operatorname{Dom}(B)$. For a set $f$ these are the clauses of
 \modellink{MKTD3/symbols/PiGraph.html}{\code{PiGraph}}: purity gives ``every element is a pair'' and $\operatorname{Dom}(f)\subseteq
 \operatorname{Dom}(B)$, totality the other inclusion, \modellink{MKTD3/symbols/func-pred.html}{\code{Func}} single-valuedness, and for a
-single-valued $f$ the value $f(x)$ is the unique $y$ with $(x,y)_D\in f$ (the argument of record
-245), so $f(x)\in B(x)$ is the purity clause $y\in B(x)$. The two systems state this in their own
+single-valued $f$ the value $f(x)$ is the unique $y$ with $(x,y)_D\in f$ (the argument of \code{thm\_pigraph\_sub\_pimodel}), so $f(x)\in B(x)$ is the purity clause $y\in B(x)$. The two systems state this in their own
 words; no proof object passes between them.
 
 \section{Where the implementation departs from the model}\label{sec:gaps}

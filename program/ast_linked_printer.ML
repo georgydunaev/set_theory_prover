@@ -230,26 +230,48 @@ struct
           | NONE => ("../../foundations/generated", "../../foundations/generated/latex")
       val _ = (OS.FileSys.mkDir gen_dir handle _ => ())
       val _ = (OS.FileSys.mkDir ltx_dir handle _ => ())
-      fun emit_one (((num, title, status, formula, _, _), proof_status), (_, ename, _, _, _)) =
+      fun emit_one (((_, title, status, formula, _, _), proof_status), (_, ename, _, _, _)) =
         let
-          val c_num = clean_plain_text num
           val c_title = clean_plain_text title
           val c_status = clean_plain_text status
           val c_proof = clean_plain_text proof_status
           val ltx_stmt = format_latex_plain formula
           val tex_content =
             "% AUTO-GENERATED FILE -- DO NOT EDIT BY HAND (GitLab #8088)\n" ^
-            "% Entry: " ^ ename ^ " (" ^ c_num ^ " -- " ^ c_title ^ ")\n" ^
+            "% Entry: " ^ ename ^ " (" ^ c_title ^ ")\n" ^
             "% Kind: " ^ c_status ^ " | Verification: " ^ c_proof ^ "\n" ^
             "% Generator: set_theory_prover/program/ast_linked_printer.ML via export_MKTD1.ML\n" ^
             "\\ensuremath{" ^ ltx_stmt ^ "}%\n"
-          val filename = "/" ^ ename ^ ".tex"
+          val filename = ename ^ ".tex"
         in
-          write_file (ltx_dir ^ filename) tex_content handle _ => ()
+          write_file (ltx_dir ^ "/" ^ filename) tex_content;
+          filename
         end
-      val _ = List.app emit_one entries_and_asts
+      val written = map emit_one entries_and_asts
+      val dir = OS.FileSys.openDir ltx_dir
+      fun collect acc =
+        case OS.FileSys.readDir dir of
+            NONE => acc
+          | SOME name => collect (name :: acc)
+      val files = collect []
+      val _ = OS.FileSys.closeDir dir
+      fun retire name =
+        if String.isSuffix ".tex" name andalso not (List.exists (fn f => f = name) written) then
+          let
+            val path = ltx_dir ^ "/" ^ name
+            val input = TextIO.openIn path
+            val first = TextIO.inputLine input
+            val _ = TextIO.closeIn input
+          in
+            case first of
+                SOME line => if String.isPrefix "% AUTO-GENERATED FILE -- DO NOT EDIT BY HAND" line
+                             then OS.FileSys.remove path else ()
+              | NONE => ()
+          end
+        else ()
+      val _ = List.app retire files
     in
-      List.length entries_and_asts
+      List.length written
     end
 
   (* Build-time verification of AST printer across all 4 TargetFormats (#8077, #8088) *)

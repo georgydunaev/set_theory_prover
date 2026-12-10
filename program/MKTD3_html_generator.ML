@@ -36,9 +36,9 @@ val _ =
         val num_str = "NBG-" ^ pad3 (#id th)
         val (sid, _, _) = nbg_section_for_id (#id th)
       in
-        (sid, "      " ^ htLiA [htAttr "id" ("item-" ^ num_str), htAttr "class" "index-item"]
+        (sid, "      " ^ htLiA [htAttr "id" (#name th), htAttr "class" "index-item"]
                 (htCode num_str ^ " " ^
-                 htAA [htAttr "href" (section_page sid ^ "#item-" ^ num_str)] (htCode (html_escape (#name th))) ^ " " ^
+                 htAA [htAttr "href" (section_page sid ^ "#" ^ #name th)] (htCode (html_escape (#name th))) ^ " " ^
                  html_escape (VerifiedTheorems.proofKindName (VerifiedTheorems.proofKind th))) ^ "\n")
       end
     val items = List.map index_item VerifiedTheorems.allTheorems

@@ -60,8 +60,8 @@ struct
             if String.isPrefix "#" l then go (rest, st, cur, ps, acc)
             else if String.isPrefix "@" l then
               (case split_bar (String.extract (l, 1, NONE)) of
-                   (id, SOME term) => go (rest, SOME (id, term), [], [], finish (st, cur, ps, acc))
-                 | _ => err ("bad header line: " ^ l))
+                   ("", _) => err ("empty entry name: " ^ l)
+                 | (id, label) => go (rest, SOME (id, Option.getOpt (label, id)), [], [], finish (st, cur, ps, acc)))
             else if l = "" then
               (if cur = [] then go (rest, st, cur, ps, acc)
                else go (rest, st, [], String.concatWith " " (List.rev cur) :: ps, acc))

@@ -59,9 +59,7 @@ Give each published resource one URL. When moving or replacing it, update caller
   paired delimiters (`( )`, `[ ]`, `{ | }`, `‹ ›`, `⟦ ⟧`, `⦃ ⦄`, `⟨ ⟩`, `let … in`,
   `IF … THEN … ELSE … FI`), which share one page, and letters used as variables
   (`symbols/variables.html`, `symbols/formula-metavariables.html`).
-- An MKTD1 entry number written by hand stands next to the entry name ("3.81 `def_dunaev_ordered_pair`"),
-  never alone: numbers are positions and change when entries are inserted; `tools/entry_numbers.py`
-  rewrites them from the names and its check runs in the quick gate (PROJECT.dev.md).
+- Refer to theorems and definitions by their stable names. Generate positional numbers only for outlines and entry displays.
 - Status words such as "Verified" are printed only when they come from a kernel check during
   generation, never from hand-written strings. A theorem is "Verified" only when its linked kernel
   witness proves exactly `(𝘍, [] ⊢ formula)` of the entry (`check_witness` in `MKTD1_html_generator.ML`);

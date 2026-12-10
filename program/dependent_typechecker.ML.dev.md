@@ -92,7 +92,7 @@ indices; it does not assert completeness of numeral conversion.
 `ValOf` definitions against both guarded-evaluation branches. It checks
 represented empty values separately from absent fibres and requires the
 membership sethood guard. Projection of an opaque predicate proof uses an
-explicit let-ascription to its unfolded conjunction, as in record 232.
+explicit let-ascription to its unfolded conjunction, as in `thm_pi_family_model_dependent_product_bridge`.
 
 ## Executable natural-number fragment (2026-12-03)
 

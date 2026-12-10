@@ -697,7 +697,7 @@ struct
       is_infix = false,
       params = ["x"],
       rhs = PFExists ("Y", PFIn (PVar "x", PVar "Y")),
-      description = "3.02 def_is_set: Being a set (element of some class): set(x) <-> exists(Y:Class), (x in Y)"
+      description = "def_is_set: Being a set (element of some class): set(x) <-> exists(Y:Class), (x in Y)"
     }
 
   val (store_2, def_proper) =
@@ -706,7 +706,7 @@ struct
       is_infix = false,
       params = ["X"],
       rhs = PFNot (mk_pred_formula store_1 "set" [PVar "X"]),
-      description = "3.03 def_is_proper_class: Being a proper class: proper(X) <-> ~set(X)"
+      description = "def_is_proper_class: Being a proper class: proper(X) <-> ~set(X)"
     }
 
   val (store_3, def_empty_set) =
@@ -714,7 +714,7 @@ struct
       name = g_empty_set,
       params = [],
       rhs = PCompr ("x", PFBot),
-      description = "3.04 def_empty_set: Empty set: EmptySet = {x:Class | False}"
+      description = "def_empty_set: Empty set: EmptySet = {x:Class | False}"
     }
 
   val (store_4, def_universal_class) =
@@ -722,7 +722,7 @@ struct
       name = "V",
       params = [],
       rhs = PCompr ("x", PFTop),
-      description = "3.05 def_universal_class: Universal class: V = {x:Class | True}"
+      description = "def_universal_class: Universal class: V = {x:Class | True}"
     }
 
   val (store_5, def_subclass) =
@@ -731,7 +731,7 @@ struct
       is_infix = true,
       params = ["A", "B"],
       rhs = PFForall ("z", PFImp (PFIn (PVar "z", PVar "A"), PFIn (PVar "z", PVar "B"))),
-      description = "3.06 def_subclass: Subclass relation: (A <= B) <-> forall(z:Class), ((z in A) -> (z in B))"
+      description = "def_subclass: Subclass relation: (A <= B) <-> forall(z:Class), ((z in A) -> (z in B))"
     }
 
   val (store_6, def_bin_union) =
@@ -739,7 +739,7 @@ struct
       name = g_union,
       params = ["A", "B"],
       rhs = PCompr ("z", PFOr (PFIn (PVar "z", PVar "A"), PFIn (PVar "z", PVar "B"))),
-      description = "3.52 def_binary_union: Binary union of classes: (A U B) = {z:Class | (z in A) \\/ (z in B)}"
+      description = "def_binary_union: Binary union of classes: (A U B) = {z:Class | (z in A) \\/ (z in B)}"
     }
 
   val (store_7, def_transitive) =
@@ -749,7 +749,7 @@ struct
       params = ["A"],
       rhs = PFForall ("x", PFImp (PFIn (PVar "x", PVar "A"),
                                   mk_pred_formula store_6 g_subset_of_or_equal_to [PVar "x", PVar "A"])),
-      description = "3.15 def_transitive_class: Transitive class predicate: Tr(A) <-> forall(x:Class), ((x in A) -> (x <= A))"
+      description = "def_transitive_class: Transitive class predicate: Tr(A) <-> forall(x:Class), ((x in A) -> (x <= A))"
     }
 
   val (store_8, def_ordinal) =
@@ -760,7 +760,7 @@ struct
       rhs = PFAnd (mk_pred_formula store_7 "Tr" [PVar "A"],
                    mk_bounded_forall ("x", PVar "A",
                                       mk_pred_formula store_7 "Tr" [PVar "x"])),
-      description = "3.16 def_ordinal_class: Ordinal class predicate: Ord(A) <-> (Tr(A) /\\ forall(x:Class), ((x in A) -> Tr(x)))"
+      description = "def_ordinal_class: Ordinal class predicate: Ord(A) <-> (Tr(A) /\\ forall(x:Class), ((x in A) -> Tr(x)))"
     }
 
   val (store_9, def_singleton) =
@@ -768,7 +768,7 @@ struct
       name = "Singleton",
       params = ["a"],
       rhs = PCompr ("x", PFEq (PVar "x", PVar "a")),
-      description = "3.49 def_singleton_set: Singleton class: Singleton(a) = {x:Class | (x = a)}"
+      description = "def_singleton_set: Singleton class: Singleton(a) = {x:Class | (x = a)}"
     }
 
   val (store_10, def_ind) =
@@ -781,7 +781,7 @@ struct
                      PFIn (mk_const_term store_9 g_union
                              [PVar "a", mk_const_term store_9 "Singleton" [PVar "a"]],
                            PVar "X"))),
-      description = "3.60 def_inductive_class: Is successor-inductive (Peano 0-successor-inductive) class predicate: Ind(X) <-> (EmptySet in X) /\\ forall(a:Class), ((a in X) -> ((a U Singleton(a)) in X))"
+      description = "def_inductive_class: Is successor-inductive (Peano 0-successor-inductive) class predicate: Ind(X) <-> (EmptySet in X) /\\ forall(a:Class), ((a in X) -> ((a U Singleton(a)) in X))"
     }
 
   val (store_11, def_omega) =
@@ -792,7 +792,7 @@ struct
               PFForall ("Q",
                 PFImp (mk_pred_formula store_10 "Ind" [PVar "Q"],
                        PFIn (PVar "x", PVar "Q")))),
-      description = "3.61 def_omega: Smallest successor-inductive ordinal and subseteq-minimal successor-inductive (Peano-inductive) class: omega = {x:Class | forall(Q:Class), (Ind(Q) -> (x in Q))}"
+      description = "def_omega: Smallest successor-inductive ordinal and subseteq-minimal successor-inductive (Peano-inductive) class: omega = {x:Class | forall(Q:Class), (Ind(Q) -> (x in Q))}"
     }
 
   val standard_store : theory_store = store_11

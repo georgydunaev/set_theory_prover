@@ -10,7 +10,7 @@ be missing).
 
 The core is Morse-Kelley class theory (MK) with global choice and Tarski's axiom of universes,
 in classical first-order logic. Global choice is the axiom EpsChoiceAx for the binder epsilon
-(entry 3.133 axm_global_choice, operator 2026-12-03), as in Kelley's and Morse's own systems. Implementing the core correctly is the minimal programme of Obelisk.
+(entry axm_global_choice, operator 2026-12-03), as in Kelley's and Morse's own systems. Implementing the core correctly is the minimal programme of Obelisk.
 
 Everything else that Obelisk adds is an extension of the core. In software terms these are the
 features of Obelisk. They are called extensions here because the logical classification below
@@ -78,8 +78,8 @@ for the new principles are not yet written. Entry names refer to the index
 Cardinal order axiom
   CardLessOrderAx: |A| ≺ |B| ⟺ A ≺ B. A theorem of MK with global choice, assumed as a kernel
   primitive until it is derived (docs/PLAN_6_UNION_AND_CARD_ORDER.md). Until then the kernel
-  reports it as an extension, so that no proof using it is marked as core only. Used by 3.71 thm_ordinals_cardinal
-  and 3.74 thm_universal_class_is_class_universe. Index entry: axm_card_less_order. Status: experimental.
+  reports it as an extension, so that no proof using it is marked as core only. Used by thm_ordinals_cardinal
+  and thm_universal_class_is_class_universe. Index entry: axm_card_less_order. Status: experimental.
 
 3.1 Formulas about formulas (reflection). Kind P unless stated.
 
@@ -141,28 +141,28 @@ Four let and substitution constructs
 Conditionals
   IF φ THEN A ELSE B FI on classes (def_class_conditional), a polymorphic conditional over types
   (thm_simple_conditional_true/_false) and a dependent conditional
-  (thm_dependent_conditional_true/_false). Kind N. Status: experimental for the reflective schema 3.22 def_class_conditional, which
+  (thm_dependent_conditional_true/_false). Kind N. Status: experimental for the reflective schema def_class_conditional, which
   is an unchecked postulate. The class conditional with object-level arguments is part of the core since
   2026-12-04 (D12): the kernel rule IfDef defines it as {x | (φ ∧ x ∈ A) ∨ (¬φ ∧ x ∈ B)} (kind D),
   and the library derives the two laws from it (types/conditional_from_comprehension.ML;
   docs/models/mktd1_model.tex, "Conditionals are eliminable"). The conditionals over types are core theorems since
-  2026-12-05 (#8183): in MKTD1 a type is a class and Bool is {⊤, ⊥}, so 3.23 thm_simple_conditional_true and 3.24 thm_simple_conditional_false state the
-  two computation rules IF ⊤/⊥ THEN A ELSE B FI = A/B and 3.25 thm_dependent_conditional_true and 3.26 thm_dependent_conditional_false that the selected
+  2026-12-05 (#8183): in MKTD1 a type is a class and Bool is {⊤, ⊥}, so thm_simple_conditional_true and thm_simple_conditional_false state the
+  two computation rules IF ⊤/⊥ THEN A ELSE B FI = A/B and thm_dependent_conditional_true and thm_dependent_conditional_false that the selected
   element lies in the selected type (one theorem per truth value since 2026-12-10); all are
   derived from IfDef (types/type_conditionals.ML). Still
-  experimental: the reflective schema 3.22 def_class_conditional.
+  experimental: the reflective schema def_class_conditional.
 
 Binders "at most one" and "exactly one"
   ∃≤1x. φ and ∃!x. φ as defined binders: binder definitions def_at_most_one and def_exists_unique,
   used through the kernel rule BinderDef (2026-12-03). Kind D (definitional, conservative). The
-  reflective schemata 4.04 def_at_most_one_binder and 4.05 def_exists_unique_binder about quoted
+  reflective schemata def_at_most_one_binder and def_exists_unique_binder about quoted
   formulas remain unchecked postulates (kind N).
 
 Descriptions
   The binders ι (definite description) and ε (indefinite description) on classes. Kernel:
-  CpBinder "Description", CpEps. ε is part of the core: EpsChoiceAx (3.133 axm_global_choice) says that εx.φ is a
+  CpBinder "Description", CpEps. ε is part of the core: EpsChoiceAx (axm_global_choice) says that εx.φ is a
   set satisfying φ when some set does; nothing is said otherwise. ι is the defined binder of the
-  binder definition def_description (3.135 def_description_binder, Quine, rule BinderDef): ιx.φ = {z | ∃!x.φ ∧ ∃x (φ ∧ z ∈ x)}, the unique class satisfying φ, otherwise
+  binder definition def_description (def_description_binder, Quine, rule BinderDef): ιx.φ = {z | ∃!x.φ ∧ ∃x (φ ∧ z ∈ x)}, the unique class satisfying φ, otherwise
   the empty class. Kind D (definitional); no choice is used.
 
 3.3 Types.

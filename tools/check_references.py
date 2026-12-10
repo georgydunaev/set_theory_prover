@@ -3,7 +3,7 @@
 tools/check_references.py -- cross-repository consistency of references to index entries.
 
 [WHY] The book (foundations), the Obelisk site's hand-written pages, the author's site and the
-set_theory_prover docs all mention index entries (e.g. "3.70 thm_omega_cardinal") and their
+set_theory_prover docs all mention index entries (e.g. "thm_omega_cardinal") and their
 status ("machine-checked", "not proved").  The only source of these facts is the generated
 report obeliskproofassistant.github.io/generated/theory_db.json.  This script reads that report
 and flags text that disagrees with it, so no repository repeats the facts by hand.
@@ -11,8 +11,7 @@ and flags text that disagrees with it, so no repository repeats the facts by han
 Checks, for every file scanned:
   1. a name that looks like an entry name (def_/axm_/thm_/rul_/stm_ + snake_case, or a former
      Def/Axm/Thm/Rul + CamelCase name) exists in the report;
-  2. an entry number written next to a name (either order, e.g. "3.70 thm_omega_cardinal ThmX" or "ThmX (3.70 thm_omega_cardinal)")
-     is the number the report gives;
+  2. a cross-reference uses the entry name alone;
   3. a claim word next to a name ("machine-checked", "verified", "proved", "not proved", ...)
      agrees with the entry's status (Verified or not);
   4. (book chapters only, foundations #8123) every index entry named in a chapter shows its
@@ -37,7 +36,7 @@ DB = os.path.join(WS, "obeliskproofassistant.github.io/generated/theory_db.json"
 # [WHY] Operator 2026-12-05: entry names are lowercase snake_case (thm_omega_cardinal); the
 # CamelCase names used until then (ThmOmegaCardinal) stay valid as former names of the report.
 NAME = r"(?:(?:Def|Axm|Thm|Rul)[A-Z][A-Za-z0-9]+|(?:def|axm|thm|rul|stm)_[a-z0-9]+(?:_[a-z0-9]+)*)"
-NUM = r"[1-5]\.\d\d"
+NUM = r"[1-5]\.\d{2,}(?!\d)"
 # a number and a name at most a few separator characters apart, either order
 SEP = r"(?:[\s~,:()]|\\,|\\texttt\{|\\allowbreak\s*|\}|\{|\\_|-){0,6}"
 NUM_NAME = re.compile(r"(?<![\d.])(" + NUM + r")" + SEP + r"(" + NAME + r")")
@@ -140,8 +139,8 @@ def check_file(path, byname, known, book_chapter=False):
     pairs += [(m.group(2), m.group(1), m.start()) for m in NAME_NUM.finditer(text)]
     for num, n, pos in pairs:
         e = byname.get(n)
-        if e and e.get("num") and e["num"] != num:
-            issues.append((line_of(pos), "%s is entry %s, text says %s" % (n, e["num"], num)))
+        if e:
+            issues.append((line_of(pos), "refer to %s by name" % n))
     for m in BARE.finditer(text):
         e = byname.get(m.group(1))
         if not e:

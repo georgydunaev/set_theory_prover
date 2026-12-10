@@ -1,20 +1,20 @@
 (**
   program/types/family_models.ML
 
-  3.40 thm_sigma_model, proved in MKTD1.
+  thm_sigma_model, proved in MKTD1.
 
-  [WHY] 3.40 thm_sigma_model used to be a closed body emitted by KernelDefinitions.new_general_definition,
+  [WHY] thm_sigma_model used to be a closed body emitted by KernelDefinitions.new_general_definition,
   i.e. an unchecked postulate (allowlist in newchecker/06_definitions.ML). It is an object-level
   statement, so since 2026-11-28 it is a plain entry formula and its name is no longer in the allowlist:
 
-    3.40 thm_sigma_model  forall B x y. Fam(B) --> ((x in Dom B /\ y in B(x)) <-> (x, y) in Sigma(B)),
+    thm_sigma_model  forall B x y. Fam(B) --> ((x in Dom B /\ y in B(x)) <-> (x, y) in Sigma(B)),
           Sigma(B) = {s | exists a b. s = (a, b) /\ a in Dom B /\ b in B(a)}.
           (->) x, y are sets (members), so (x, y) is a set (thm_dunaev_pair_set) and
                comprehension applies with a := x, b := y.
           (<-) comprehension gives a, b with (x, y) = (a, b); Dunaev pair injectivity
                (thm_dunaev_opair_injective) gives x = a, y = b.
 
-  The 3.40 thm_sigma_model statement is taken from the entry formula, so the proved statement and the entry
+  The thm_sigma_model statement is taken from the entry formula, so the proved statement and the entry
   formula are the same expression; both are checked again below.
 **)
 
@@ -39,7 +39,7 @@ local
   val opair_inj_l = EqSubst.freshen thm_dunaev_opair_injective
   val pair_set_l = EqSubst.freshen thm_dunaev_pair_set
 
-  (* ---------------- 3.40 thm_sigma_model ---------------- *)
+  (* ---------------- thm_sigma_model ---------------- *)
   val tgt_38 = sigma_model_def_entry_fm ()
   val th_3_38 =
     let
@@ -71,8 +71,8 @@ local
           val th_body =
             case phi_xy of
                 EInject (HP (TpAnd (_, _))) => andI (eqRefl g1 pxy) th_L
-              | _ => err "3.40 thm_sigma_model body"
-          val _ = if concl th_body = phi_xy then () else err "3.40 thm_sigma_model witness shape"
+              | _ => err "thm_sigma_model body"
+          val _ = if concl th_body = phi_xy then () else err "thm_sigma_model witness shape"
           val th_ex = exI phi_s x (exI phi_x y th_body)
         in
           impI (bwd th_k (andI th_pset th_ex))
@@ -98,7 +98,7 @@ local
                      val th_a = andE1 (andE2 th_h)
                      val th_b = andE2 (andE2 th_h)
                      val (_, pab) = dest_eq (concl th_eq)
-                     val (ta, tb) = case pab of EInject h__ => (case destCHOPair h__ of SOME (p, q) => (p, q) | NONE => err "3.40 thm_sigma_model pair") | _ => err "3.40 thm_sigma_model pair"
+                     val (ta, tb) = case pab of EInject h__ => (case destCHOPair h__ of SOME (p, q) => (p, q) | NONE => err "thm_sigma_model pair") | _ => err "thm_sigma_model pair"
                      val th_inj = use (allE opair_inj_l [x, y, ta, tb]) th_eq
                      val th_xa = andE1 th_inj
                      val th_yb = andE2 th_inj

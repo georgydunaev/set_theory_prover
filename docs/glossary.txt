@@ -36,7 +36,7 @@ The only kind of object in the class theory of [[mktd1]]. Every object is a clas
 In ∀(V:Class), the quantifier introduces a variable named V. Each use of that variable in its scope refers to this declaration. A nested quantifier can introduce a new variable with the same spelling. A variable occurrence with no enclosing declaration for it is free. The universal class also prints as V and has its own <<def_universal_class|definition>>.
 
 @ application | Application
-In MKTD1, F(a) is the value of the class F at the argument a, as specified by <<def_value_at_arg|entry 3.27>>. In VStageLaws(V), the parentheses instead enclose the argument of a named predicate. The whole expression is a formula. In MKTD3, applying a term f of type Π(x:A), B(x) to an argument a of type A gives a term of type B(a).
+In MKTD1, F(a) is the value of the class F at the argument a, as specified by <<def_value_at_arg>>. In VStageLaws(V), the parentheses instead enclose the argument of a named predicate. The whole expression is a formula. In MKTD3, applying a term f of type Π(x:A), B(x) to an argument a of type A gives a term of type B(a).
 
 @ set | Set
 A [[class]] that is an element of some class: X is a set if and only if X ∈ Y for some class Y (<<def_is_set|definition>>).
@@ -155,7 +155,7 @@ The index i in Typeᵢ. Each universe has type Typeᵢ₊₁. For example, Class
 @ metalevel | Metalevel
 How many layers of syntax a sort has. Values are at metalevel 0: classes, truth values, types. Expressions are at metalevel 1: class terms, and formulas (sort Fm, which is Bool.Expression; the kernel calls it Truth.Expression). A quoted formula ‹φ› is at metalevel 2 (sort Fm.Expression): it is an expression that names a formula. [[quotation|Quotation]] raises the metalevel by one, [[quotation|antiquotation]] lowers it by one, and on closed expressions they are inverse: ⟦‹φ›⟧ is φ.
 
-A letter has two sorts, one metalevel apart. In <<axm_prop_frege|entry 1.02>>, (⟦𝛂⟧ ⟶ (⟦𝛃⟧ ⟶ ⟦𝛄⟧)) ⟶ ((⟦𝛂⟧ ⟶ ⟦𝛃⟧) ⟶ (⟦𝛂⟧ ⟶ ⟦𝛄⟧)), the letter 𝛂 stands for a formula (judgement (𝛂 : Fm)); written inside the formula it is an expression of sort Fm.Expression, and ⟦𝛂⟧ is the formula it stands for. This is how an axiom schema takes formulas as its input.
+A letter has two sorts, one metalevel apart. In <<axm_prop_frege>>, (⟦𝛂⟧ ⟶ (⟦𝛃⟧ ⟶ ⟦𝛄⟧)) ⟶ ((⟦𝛂⟧ ⟶ ⟦𝛃⟧) ⟶ (⟦𝛂⟧ ⟶ ⟦𝛄⟧)), the letter 𝛂 stands for a formula (judgement (𝛂 : Fm)); written inside the formula it is an expression of sort Fm.Expression, and ⟦𝛂⟧ is the formula it stands for. This is how an axiom schema takes formulas as its input.
 
 Not to be confused with the [[object-level|stratum]] of a formula: every formula has metalevel 1, whether it speaks about classes or about syntax.
 
@@ -171,15 +171,15 @@ An object-level formula speaks only about classes: it contains no [[holds|Holds]
 @ stratification | Stratification
 The kernel rule that class comprehension {x | φ} and definitions accept only [[object-level|object-level formulas]] φ (stratum 0): no [[holds|Holds]], no evaluation, no [[quotation|antiquotation]] and no other symbol about syntax. Quantifier instances follow the same rule.
 
-Why: 𝘍 is the theory of the [[intended-model|intended model]], so it decides every sentence (<<stm_negation_completeness_of_full_theory|entry 3.79>>). Suppose the language could form a sentence G that says of itself "G is not provable in 𝘍", by the usual diagonal construction, which needs classes defined by formulas about syntax and provability. If 𝘍 proves G, the rule Omnis (<<rul_omnis|entry 3.111>>) gives "G is provable in 𝘍", while G says the opposite. If 𝘍 proves not-G, then "G is provable in 𝘍" follows, and the rule Credo (<<rul_soundness_of_full_theory|entry 3.77>>) gives G. Either way 𝘍 would be inconsistent, so the intended model could not exist.
+Why: 𝘍 is the theory of the [[intended-model|intended model]], so it decides every sentence (<<stm_negation_completeness_of_full_theory>>). Suppose the language could form a sentence G that says of itself "G is not provable in 𝘍", by the usual diagonal construction, which needs classes defined by formulas about syntax and provability. If 𝘍 proves G, the rule Omnis (<<rul_omnis>>) gives "G is provable in 𝘍", while G says the opposite. If 𝘍 proves not-G, then "G is provable in 𝘍" follows, and the rule Credo (<<rul_soundness_of_full_theory>>) gives G. Either way 𝘍 would be inconsistent, so the intended model could not exist.
 
-This is an argument about 𝘍, not a derivation inside the kernel: the kernel has no rule for 3.79 stm_negation_completeness_of_full_theory, so it would not derive the contradiction itself. The restriction is one sufficient way to block the diagonal construction; a weaker one, with numbered strata, is the proposal under review.
+This is an argument about 𝘍, not a derivation inside the kernel: the kernel has no rule for stm_negation_completeness_of_full_theory, so it would not derive the contradiction itself. The restriction is one sufficient way to block the diagonal construction; a weaker one, with numbered strata, is the proposal under review.
 
 @ postulate | Unchecked postulate
 A statement the MKTD1 [[kernel]] accepts as an [[axiom]] through its general definition mechanism. The kernel checks that the name is permitted and the statement is closed. It accepts the statement without requiring a [[derivation]]. Proofs that use the statement depend on the postulate, including proofs that use an alias or an earlier theorem proved from it. The verification [[status]] lists these dependencies.
 
 @ entry | Entry
-One numbered item of the Obelisk index: a definition, an axiom, a rule or a theorem. The number has the form section.position, for example 3.70 thm_omega_cardinal. Every entry has its own page ([[entry-page|how to read it]]).
+One numbered item of the Obelisk index: a definition, an axiom, a rule or a theorem. The number has the form section.position, for example thm_omega_cardinal. Every entry has its own page ([[entry-page|how to read it]]).
 
 @ symbol | Symbol
 The word is used in several senses. Each symbol page states which ones apply (row "Kind of Symbol") and the formal system the symbol belongs to (row "Theory": MKTD1, MKTD3 or both).

@@ -592,7 +592,7 @@ fun raw_kernel_metadata slug =
          ("No " ^ g_em_dash ^ " Binary Mixfix Functional Symbol (A, B) (Syntactic Signature: Class.Expression " ^ g_multiplication_sign ^ " Class.Expression " ^ g_rightwards_arrow ^ " Class.Expression)"),
          ["def_dunaev_ordered_pair"])
     | "ordered-pair.html" =>
-        ("opairK_def_entry  [Defined Binary Functional Symbol, entries.ML (3.51 def_kuratowski_pair)]",
+        ("opairK_def_entry  [Defined Binary Functional Symbol, entries.ML (def_kuratowski_pair)]",
          "1. First set term a : Class.Expression; 2. Second set term b : Class.Expression",
          ("No " ^ g_em_dash ^ " Binary Functional Symbol opairK(a, b) (Syntactic Signature: Class.Expression " ^ g_multiplication_sign ^ " Class.Expression " ^ g_rightwards_arrow ^ " Class.Expression)"),
          ["def_kuratowski_pair"])
@@ -632,12 +632,12 @@ fun raw_kernel_metadata slug =
          ("No " ^ g_em_dash ^ " Unary Postfix Predicate Symbol (Set-Sized Function, Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
          ["def_set_function"])
     | "semi-singleton-pred.html" =>
-        ("SemiSingleton_def_entry  [Defined Unary Postfix Predicate Symbol, entries.ML (3.37 def_semi_singleton)]",
+        ("SemiSingleton_def_entry  [Defined Unary Postfix Predicate Symbol, entries.ML (def_semi_singleton)]",
          "1. Class term s : Class.Expression",
          ("No " ^ g_em_dash ^ " Unary Hyphenated Postfix Predicate Symbol (Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
          ["def_semi_singleton"])
     | "sss-pred.html" =>
-        ("Sss_def_entry  [Defined Binary Infix Predicate Symbol, entries.ML (3.38 def_semi_singleton_subclass)]",
+        ("Sss_def_entry  [Defined Binary Infix Predicate Symbol, entries.ML (def_semi_singleton_subclass)]",
          "1. Subclass term s : Class.Expression; 2. Target class term A : Class.Expression",
          ("No " ^ g_em_dash ^ " Binary Infix Predicate Symbol (Syntactic Signature: Class.Expression " ^ g_multiplication_sign ^ " Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
          ["def_semi_singleton_subclass"])
@@ -692,17 +692,17 @@ fun raw_kernel_metadata slug =
          ("No " ^ g_em_dash ^ " Unary Postfix Predicate Symbol (Grothendieck-Tarski Universe, Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
          ["def_universe"])
     | "mark-op.html" =>
-        ("Mark_def_entry  [Defined Binary Functional Symbol, entries.ML (3.57 def_class_lists & 3.81 def_dunaev_ordered_pair)]",
+        ("Mark_def_entry  [Defined Binary Functional Symbol, entries.ML (def_class_lists & def_dunaev_ordered_pair)]",
          "1. Class term A : Class.Expression; 2. Index ordinal term n : Class.Expression",
          ("No " ^ g_em_dash ^ " Binary Functional Symbol (Dunaev Class-List Tagging, Syntactic Signature: Class.Expression " ^ g_multiplication_sign ^ " Class.Expression " ^ g_rightwards_arrow ^ " Class.Expression)"),
          ["def_class_lists"])
     | "pr1-op.html" =>
-        ("Pr1_def_entry  [Defined Unary Functional Symbol, entries.ML (3.57 def_class_lists & 3.82 thm_dunaev_first_projection)]",
+        ("Pr1_def_entry  [Defined Unary Functional Symbol, entries.ML (def_class_lists & thm_dunaev_first_projection)]",
          "1. Dunaev class-pair term L : Class.Expression",
          ("No " ^ g_em_dash ^ " Unary Functional Symbol (First Class-Pair Projection, Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Class.Expression)"),
          ["def_class_lists"])
     | "pr2-op.html" =>
-        ("Pr2_def_entry  [Defined Unary Functional Symbol, entries.ML (3.57 def_class_lists & 3.83 thm_dunaev_second_projection)]",
+        ("Pr2_def_entry  [Defined Unary Functional Symbol, entries.ML (def_class_lists & thm_dunaev_second_projection)]",
          "1. Dunaev class-pair term L : Class.Expression",
          ("No " ^ g_em_dash ^ " Unary Functional Symbol (Second Class-Pair Projection, Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Class.Expression)"),
          ["def_class_lists"])
@@ -852,7 +852,7 @@ fun raw_kernel_metadata slug =
          ("No " ^ g_em_dash ^ " Type-to-predicate embedding (Syntactic Signature: Type.Expression " ^ g_rightwards_arrow ^ " Predicate)"),
          ["axm_meta_instantiation"])
     | "mu-interpretation.html" =>
-        ((g_greek_small_mu ^ "_A : A.Expression " ^ g_rightwards_arrow ^ " Class.Expression  [Type-Indexed Expression Translation, 4.02 axm_meta_generalisation]"),
+        ((g_greek_small_mu ^ "_A : A.Expression " ^ g_rightwards_arrow ^ " Class.Expression  [Type-Indexed Expression Translation, axm_meta_generalisation]"),
          "1. Sort A : Type; 2. Syntactic expression e : A.Expression",
          ("No " ^ g_em_dash ^ " Type-Indexed Expression Translation & Semantic Valuation Functional Symbol"),
          ["axm_meta_generalisation"])

@@ -1,17 +1,17 @@
 (**
   program/types/union_from_tarski.ML
 
-  3.110 thm_union:  forall x. (x set) --> (U(x) set).
+  thm_union:  forall x. (x set) --> (U(x) set).
 
   [WHY] Plan 6 (docs/PLAN_6_UNION_AND_CARD_ORDER.md), operator 2026-12-03.  Levy's argument
-  derives union from limitation of size, but the core also has Tarski's axiom (3.75 axm_tarski_universes), which
+  derives union from limitation of size, but the core also has Tarski's axiom (axm_tarski_universes), which
   gives the short proof used here:
     x set  ==>  some set u is a universe with x in u            (TarskiAx)
            ==>  u is transitive, so x c= u and every y in x has y c= u
-           ==>  U(x) c= u                                       (3.15 def_transitive_class, 3.73 def_class_universe, def_unary_union)
+           ==>  U(x) c= u                                       (def_transitive_class, def_class_universe, def_unary_union)
            ==>  U(x) set                                        (HeredityAx)
   Loaded before
-  types/universe_definitions.ML (which uses it for 3.110 thm_union and the closure of V under union), so it
+  types/universe_definitions.ML (which uses it for thm_union and the closure of V under union), so it
   uses only SeqKitBase.
 **)
 

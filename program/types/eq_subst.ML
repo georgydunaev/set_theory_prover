@@ -17,7 +17,7 @@
 
     connectives  /\ \/ --> ~ <->      propositional sequent steps (AndR, OrL, NegL/NegR, ImplR)
     forall / exists                   ForaR / ExisR + ExisL (binder must not occur free in G)
-    s in t                            RightInSoundAx (3.09 axm_right_in_sound) for s, LeftInSoundAx (3.08 axm_left_in_sound) for t
+    s in t                            RightInSoundAx (axm_right_in_sound) for s, LeftInSoundAx (axm_left_in_sound) for t
     { w : Class | phi }               ComprAx + def_subclass + def_class_eq (extensionality)
     defined predicate / operator      DefGen.unfold on both sides, then recurse on the definiens
                                       (def_class_eq, def_subclass, def_is_set, ... are handled this way)

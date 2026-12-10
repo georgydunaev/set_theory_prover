@@ -1,10 +1,5 @@
-"""tools/entry_numbers.py: hand-written MKTD1 entry numbers follow the entry order.
-
-[WHY] Operator 2026-12-10: renumbering entries must be safe. Every hand-written entry number sits
-next to its entry name, and tools/entry_numbers.py --fix rewrites the numbers from the names after
-a change of program/types/order_sec*.txt. This test checks the pairing rules on samples and runs
-the check over set_theory_prover, obeliskproofassistant.github.io and foundations.
-"""
+"""Stable references for MKTD1 entries across the prover, book and website."""
+import re
 import subprocess
 import sys
 import unittest
@@ -72,9 +67,13 @@ class Table(unittest.TestCase):
         t = E.parse_order([(3, "def_a\n\nthm_b\n"), (5, "axm_c\n")])
         self.assertEqual(t, {"def_a": "3.01", "thm_b": "3.02", "axm_c": "5.01"})
 
-    def test_tex_is_current(self):
-        self.assertEqual(E.TEX.read_text(), E.tex_text(E.table()),
-                         "run python3 tools/entry_numbers.py --write-tex")
+    def test_model_links_use_known_names(self):
+        names = E.table()
+        for paper in (ROOT / "docs/models").glob("*_model.tex"):
+            text = paper.read_text()
+            for name in re.findall(r"\\indexentry\{([a-z][a-z0-9_]+)\}", text):
+                self.assertIn(name, names, paper)
+            self.assertIn(r"\nolinkurl{#1}", text)
 
 
 class Tree(unittest.TestCase):

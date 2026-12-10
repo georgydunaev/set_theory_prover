@@ -8,15 +8,15 @@ Derived theorems using no postulate at all: 158 of 202
 Postulates (ax_/def_) declared in context: 33
 
 Class-theory axioms postulated in MKTD3 (mktdAxiomTable; all in the core, docs/extensions.txt):
-  axm_extensionality = MKTD1 thm_extensionality (3.10): MKTD1 proves it; MKTD3 postulates it
-  axm_heredity = MKTD1 axm_heredity (3.12): axiom in both
-  axm_exponent = MKTD1 axm_exponent (3.13): axiom in both
-  axm_regularity = MKTD1 axm_regularity (3.14): axiom in both
-  axm_omega_set = MKTD1 axm_omega_is_set (3.59): axiom in both
-  axm_pair_set = MKTD1 axm_pair_set (3.149): axiom in both
-  axm_union_set = MKTD1 thm_union (3.104): axiom in both (kernel rule UnionSetAx); MKTD1 proves it from TarskiAx
-  axm_tarski_universes = MKTD1 axm_tarski_universes (3.72): axiom in both
-  axm_global_choice = MKTD1 axm_global_choice (3.123): MKTD1 states it for the binder epsilon, MKTD3 for the constant choice
+  axm_extensionality = MKTD1 thm_extensionality: MKTD1 proves it; MKTD3 postulates it
+  axm_heredity = MKTD1 axm_heredity: axiom in both
+  axm_exponent = MKTD1 axm_exponent: axiom in both
+  axm_regularity = MKTD1 axm_regularity: axiom in both
+  axm_omega_set = MKTD1 axm_omega_is_set: axiom in both
+  axm_pair_set = MKTD1 axm_pair_set: axiom in both
+  axm_union_set = MKTD1 thm_union: MKTD3 postulates it; MKTD1 proves it from TarskiAx
+  axm_tarski_universes = MKTD1 axm_tarski_universes: axiom in both
+  axm_global_choice = MKTD1 axm_global_choice: MKTD1 states it for the binder epsilon, MKTD3 for the constant choice
 
 MKTD1 kernel axiom rules and their MKTD3 counterparts (mktd1AxiomRules):
   ComprAx -> definition: In_Kappa of DependentEval.definitionTable (members of {x | phi} are the sets satisfying phi)
@@ -30,11 +30,7 @@ MKTD1 kernel axiom rules and their MKTD3 counterparts (mktd1AxiomRules):
   RightInSoundAx -> logic: the identity type Id and its transport
   SizeLimAx -> none: MKTD3 does not postulate limitation of size; no MKTD3 theorem needs it
   PairSetAx -> axm_pair_set
-  UnionSetAx -> axm_union_set
-  VUniverseAx -> none: backup only, MKTD1 proves it as 3.71 thm_universal_class_is_class_universe
   CardLessOrderAx -> none: extension 'Cardinal order axiom' (docs/extensions.txt 3.0; MKTD1 entry axm_card_less_order)
-  IfTrueAx -> none: extension 'Conditionals'; kept unused, the library derives it from the definition IfDef (D12)
-  IfFalseAx -> none: extension 'Conditionals'; kept unused, the library derives it from the definition IfDef (D12)
   SigmaAx -> none: extension 'Four let and substitution constructs'
   SigmaClassAx -> none: extension 'Four let and substitution constructs'
   ZetaAx -> none: extension 'Four let and substitution constructs'
@@ -60,18 +56,18 @@ Eliminable postulates (closed proof from the remaining context, re-checked at lo
   pst_dunaev_pr2
 
 Other postulates of MKTD3 (mktd3PostulateTable; kind, then note):
-  pst_dneg_elim [logic]: double negation elimination (MKTD1 A12, excluded middle)
+  pst_dneg_elim [logic]: double negation elimination (MKTD1 axm_prop_excluded_middle)
   pst_peirce [logic]: Peirce's law
   pst_funext [type theory]: function extensionality (LargeType_0); holds in the set model, where a function is its graph
   pst_funext_small [type theory]: function extensionality for a domain in SmallType_0, the strict form of pst_funext used by MKTD2; holds in the model of MKTD2, where such a function is a family with a set domain
   pst_proof_irrelevance [type theory]: any two proofs of a proposition are equal; holds in the set model, where Prop = {false, true}
-  pst_cardof_omega [theorem]: |omega| = omega under MKTD1 3.43 def_cardinality; the MKTD1 core proves this equality (lem_omega_card_eq); in MKTD3 CardOf (3.43 def_cardinality) and the order CardLessEq (3.42 def_card_less_eq) are defined; the derivation is open
-  pst_cardof_on [theorem]: |On| = On under MKTD1 3.43 def_cardinality (no ordinal dominates On); in MKTD3 the equality is open; theorem 53 proves Card(On) separately using V as its witness
+  pst_cardof_omega [theorem]: |omega| = omega under MKTD1 def_cardinality; the MKTD1 core proves this equality (lem_omega_card_eq); in MKTD3 CardOf (def_cardinality) and the order CardLessEq (def_card_less_eq) are defined; the derivation is open
+  pst_cardof_on [theorem]: |On| = On under MKTD1 def_cardinality (no ordinal dominates On); in MKTD3 the equality is open; thm_on_card proves Card(On) separately using V as its witness
 
 Irreducible postulates used by Derived theorems (kind, count, then theorem names):
   pst_dneg_elim [logic] (1): thm_a10
   pst_peirce [logic] (1): thm_a12
-  axm_extensionality [class-theory axiom] (22): thm_v_ind, thm_on_card, thm_dunaev_tagged_pair_proj, thm_dunaev_pair_injectivity, thm_empty_set_elim, thm_every_set_in_v, thm_in_v_is_set, thm_emptyset_in_v, thm_omega_in_v, thm_dunaev_pair_fst_beta, thm_dunaev_pair_snd_beta, thm_subset_antisym, thm_every_set_subset_v, thm_singleton_in_v_if_set, thm_power_omega_in_v, thm_family_value_vs_image, thm_dunaev_pair_fst_snd_eq, thm_pigraph_value, thm_pigraph_sub_pimodel, thm_pigraph_ext, thm_dunaev_pr1_derived, thm_dunaev_pr2_derived
+  axm_extensionality [class-theory axiom] (23): thm_v_ind, thm_on_card, thm_dunaev_tagged_pair_proj, thm_dunaev_pair_injectivity, thm_empty_set_elim, thm_every_set_in_v, thm_in_v_is_set, thm_emptyset_in_v, thm_omega_in_v, thm_dunaev_pair_fst_beta, thm_dunaev_pair_snd_beta, thm_subset_antisym, thm_every_set_subset_v, thm_singleton_in_v_if_set, thm_power_omega_in_v, thm_family_value_vs_image, thm_dunaev_pair_fst_snd_eq, thm_pigraph_empty_domain, thm_pigraph_value, thm_pigraph_sub_pimodel, thm_pigraph_ext, thm_dunaev_pr1_derived, thm_dunaev_pr2_derived
   axm_heredity [class-theory axiom] (21): thm_v_ind, thm_tr_omega, thm_ord_omega, thm_omega_in_on, thm_on_ind, thm_on_card, thm_v_not_card, thm_dunaev_tagged_pair_proj, thm_dunaev_pair_injectivity, thm_emptyset_in_v, thm_inter_set_left, thm_dunaev_pair_fst_beta, thm_dunaev_pair_snd_beta, thm_inter_set_right, thm_family_value_vs_image, thm_dunaev_pair_fst_snd_eq, thm_pigraph_empty_domain, thm_pigraph_value, thm_pigraph_sub_pimodel, thm_dunaev_pr1_derived, thm_dunaev_pr2_derived
   axm_omega_set [class-theory axiom] (21): thm_v_ind, thm_tr_omega, thm_ord_omega, thm_omega_in_on, thm_on_ind, thm_v_not_card, thm_dunaev_tagged_pair_proj, thm_dunaev_pair_injectivity, thm_emptyset_in_v, thm_omega_in_v, thm_power_omega_is_set, thm_dunaev_pair_fst_beta, thm_dunaev_pair_snd_beta, thm_power_omega_in_v, thm_family_value_vs_image, thm_dunaev_pair_fst_snd_eq, thm_pigraph_empty_domain, thm_pigraph_value, thm_pigraph_sub_pimodel, thm_dunaev_pr1_derived, thm_dunaev_pr2_derived
   axm_pair_set [class-theory axiom] (16): thm_v_ind, thm_tr_omega, thm_ord_omega, thm_omega_in_on, thm_on_ind, thm_v_not_card, thm_dunaev_tagged_pair_proj, thm_dunaev_pair_injectivity, thm_dunaev_pair_fst_beta, thm_dunaev_pair_snd_beta, thm_family_value_vs_image, thm_dunaev_pair_fst_snd_eq, thm_pigraph_value, thm_pigraph_sub_pimodel, thm_dunaev_pr1_derived, thm_dunaev_pr2_derived
@@ -92,7 +88,7 @@ with the theorem records whose check unfolds them:
   In_DOPair (2): thm_dunaev_pr1_derived, thm_dunaev_pr2_derived
   In_DunaevPr1 (1): thm_dunaev_pr1_derived
   In_DunaevPr2 (1): thm_dunaev_pr2_derived
-  Iff (38): def_is_set, def_is_proper, def_empty_set, def_universal_class, def_subclass, def_ord, def_relational_func, thm_v_ind, def_omega, def_is_card, thm_on_card, def_binary_union, def_binary_inter, def_unary_union, def_unary_inter, def_singleton, def_upair, thm_russell_class_not_set, thm_empty_set_elim, thm_every_set_in_v, thm_in_v_is_set, thm_emptyset_in_v, thm_omega_in_v, thm_subset_antisym, thm_every_set_subset_v, thm_singleton_in_v_if_set, thm_power_omega_in_v, thm_dunaev_rel_inverse_involutive, thm_cantor_no_surjection_power, thm_domain_restriction_elem_iff, thm_forall_iff_split, thm_forall_iff_join, thm_pigraph_sub_pimodel, thm_pigraph_ext, thm_dunaev_pr1_derived, thm_dunaev_pr2_derived, def_class_universe, def_universe
+  Iff (39): def_is_set, def_is_proper, def_empty_set, def_universal_class, def_subclass, def_ord, def_relational_func, thm_v_ind, def_omega, def_is_card, thm_on_card, def_binary_union, def_binary_inter, def_unary_union, def_unary_inter, def_singleton, def_upair, thm_russell_class_not_set, thm_empty_set_elim, thm_every_set_in_v, thm_in_v_is_set, thm_emptyset_in_v, thm_omega_in_v, thm_subset_antisym, thm_every_set_subset_v, thm_singleton_in_v_if_set, thm_power_omega_in_v, thm_dunaev_rel_inverse_involutive, thm_cantor_no_surjection_power, thm_domain_restriction_elem_iff, thm_forall_iff_split, thm_forall_iff_join, thm_pigraph_empty_domain, thm_pigraph_sub_pimodel, thm_pigraph_ext, thm_dunaev_pr1_derived, thm_dunaev_pr2_derived, def_class_universe, def_universe
   Set (7): def_is_set, thm_on_card, thm_singleton_subset_upair_left, thm_singleton_subset_upair_right, thm_pigraph_sub_pimodel, thm_dunaev_pr1_derived, thm_dunaev_pr2_derived
   Universe (1): def_universe
   ClassUniverse (1): def_class_universe
@@ -113,7 +109,7 @@ with the theorem records whose check unfolds them:
   Func (3): def_relational_func, thm_pigraph_empty_domain, thm_pigraph_sub_pimodel
   Card (4): def_is_card, thm_omega_card, thm_on_card, thm_v_not_card
   True (23): def_universal_class, thm_v_ind, thm_on_card, thm_every_set_in_v, thm_in_v_is_set, thm_emptyset_in_v, thm_omega_in_v, thm_every_set_subset_v, thm_singleton_in_v_if_set, thm_power_omega_in_v, thm_unit_eta, thm_natw_zero_not_succ, thm_natw_induction, thm_listw_cons_not_nil, thm_listw_induction, thm_treew_leaf_not_branch, thm_treew_induction, thm_natw_to_nat_round_trip, thm_listw_to_list_round_trip, thm_treew_to_tree_round_trip, thm_natws_induction, thm_listws_induction, thm_treews_induction
-  False (13): thm_unit_eta, thm_natw_zero_not_succ, thm_natw_induction, thm_listw_cons_not_nil, thm_listw_induction, thm_treew_leaf_not_branch, thm_treew_induction, thm_natw_to_nat_round_trip, thm_listw_to_list_round_trip, thm_treew_to_tree_round_trip, thm_natws_induction, thm_listws_induction, thm_treews_induction
+  False (14): thm_family_value_eval, thm_unit_eta, thm_natw_zero_not_succ, thm_natw_induction, thm_listw_cons_not_nil, thm_listw_induction, thm_treew_leaf_not_branch, thm_treew_induction, thm_natw_to_nat_round_trip, thm_listw_to_list_round_trip, thm_treew_to_tree_round_trip, thm_natws_induction, thm_listws_induction, thm_treews_induction
   EmptySet (0):
   V (10): def_universal_class, thm_v_ind, thm_on_card, thm_every_set_in_v, thm_in_v_is_set, thm_emptyset_in_v, thm_omega_in_v, thm_every_set_subset_v, thm_singleton_in_v_if_set, thm_power_omega_in_v
   In_Power (0):
@@ -125,10 +121,10 @@ with the theorem records whose check unfolds them:
   In_Singleton (7): def_singleton, thm_singleton_self_in, thm_singleton_elem_eq, thm_singleton_subset_upair_left, thm_singleton_subset_upair_right, thm_dunaev_pr1_derived, thm_dunaev_pr2_derived
   In_UPair (7): def_upair, thm_upair_left_in, thm_upair_right_in, thm_singleton_subset_upair_left, thm_singleton_subset_upair_right, thm_dunaev_pr1_derived, thm_dunaev_pr2_derived
   In_Restrict (1): thm_domain_restriction_elem_iff
-  In_Dom (0):
-  In_ValOf (1): thm_pigraph_sub_pimodel
-  InPair_SigmaModel (1): thm_sigma_family_model_dependent_pair_bridge
-  In_PiModel (2): thm_pi_family_model_dependent_product_bridge, thm_pigraph_sub_pimodel
+  In_Dom (1): thm_family_value_eval
+  In_ValOf (2): thm_family_value_eval, thm_pigraph_sub_pimodel
+  InPair_SigmaModel (2): thm_sigma_model_proj, thm_sigma_family_model_dependent_pair_bridge
+  In_PiModel (3): thm_pi_model_elim, thm_pi_family_model_dependent_product_bridge, thm_pigraph_sub_pimodel
   In_PiGraph (7): thm_pigraph_empty_domain, thm_pigraph_set_func, thm_pigraph_total, thm_pigraph_intro, thm_pigraph_value, thm_pigraph_sub_pimodel, thm_pigraph_ext
   In_Kappa (10): def_universal_class, thm_v_ind, thm_on_card, thm_every_set_in_v, thm_in_v_is_set, thm_emptyset_in_v, thm_omega_in_v, thm_every_set_subset_v, thm_singleton_in_v_if_set, thm_power_omega_in_v
   In_SubstVar (3): thm_reduced_var_subst_hit_and_miss, thm_reduced_var_subst_diagonal_eval, thm_reduced_var_subst_idempotent_self

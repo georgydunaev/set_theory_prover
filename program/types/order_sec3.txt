@@ -162,3 +162,6 @@ def_m_coalgebra_hom
 thm_m_corecursion_unique
 axm_pair_set
 axm_card_less_order
+thm_set1_singleton
+thm_set2_pair
+thm_numeral_tags_distinct

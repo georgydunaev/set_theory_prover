@@ -911,11 +911,11 @@ struct
     fun dp a b = App (App (Const "DOPair", a), b)
   in
     val definitionTable : Definition list = [
-      (* [WHY] M1: the class pair is the Dunaev pair, as in MKTD1 (3.81 def_dunaev_ordered_pair); before 2026-12-03 eval
+      (* [WHY] M1: the class pair is the Dunaev pair, as in MKTD1 (def_dunaev_ordered_pair); before 2026-12-03 eval
          rewrote it silently. *)
       DefOperator ("Pair", 2, dp (v 1) (v 2)),
-      (* [WHY] #8114: the Dunaev pair of MKTD1 3.81 def_dunaev_ordered_pair, (A, B) = mark(A, 1) u mark(B, 2), with
-         mark(A, n) = {{0, n}} u {{{{{a}}}, n} | a in A} (3.57 def_class_lists) and tags 1 = {0}, 2 = {0, {0}}.
+      (* [WHY] #8114: the Dunaev pair of MKTD1 def_dunaev_ordered_pair, (A, B) = mark(A, 1) u mark(B, 2), with
+         mark(A, n) = {{0, n}} u {{{{{a}}}, n} | a in A} (def_class_lists) and tags 1 = {0}, 2 = {0, {0}}.
          Its members are the two headers and the tagged elements of A and of B. *)
       DefMember ("DOPair", 2,
         let
@@ -967,20 +967,20 @@ struct
       DefPred ("Subset", 2, Pi ("z", TClass, impl (inT (Var "z") (v 1), inT (Var "z") (v 2)))),
       DefPred ("Ord", 1, andP (App (Const "Trans", v 1),
                                Pi ("B", TClass, impl (inT (Var "B") (v 1), App (Const "Trans", Var "B"))))),
-      (* [WHY] #8114: Trans, Ind and On as in MKTD1 3.15 def_transitive_class, 3.60 def_inductive_class and 3.17 def_class_of_ordinals (On = {w | Ord(w)}, so its
+      (* [WHY] #8114: Trans, Ind and On as in MKTD1 def_transitive_class, def_inductive_class and def_class_of_ordinals (On = {w | Ord(w)}, so its
          members are the sets that are ordinals); the successor stays the constant SuccOrd. *)
       DefPred ("Trans", 1, Pi ("B", TClass, impl (inT (Var "B") (v 1), App (App (Const "Subset", Var "B"), v 1)))),
       DefPred ("Ind", 1, andP (inT (Const "EmptySet") (v 1),
                                Pi ("y", TClass, impl (inT (Var "y") (v 1), inT (App (Const "SuccOrd", Var "y")) (v 1))))),
       DefMember ("On", 0, andP (App (Const "Set", m), App (Const "Ord", m))),
-      (* [WHY] #8114: the successor a u {a}, as in MKTD1 3.60 def_inductive_class. *)
+      (* [WHY] #8114: the successor a u {a}, as in MKTD1 def_inductive_class. *)
       DefOperator ("SuccOrd", 1, App (App (Const "BinUnion", v 1), App (Const "Singleton", v 1))),
-      (* [WHY] #8114: |K| = On n Inter{a | a in On and K <= a}, as MKTD1 3.42 def_cardinality; the
-         order CardLessEq is MKTD1 3.41 def_card_less_eq, defined below. *)
+      (* [WHY] #8114: |K| = On n Inter{a | a in On and K <= a}, as MKTD1 def_cardinality; the
+         order CardLessEq is MKTD1 def_card_less_eq, defined below. *)
       DefOperator ("CardOf", 1, App (App (Const "BinInter", Const "On"),
         App (Const "Inter", App (Const "Kappa", Lam ("a", TClass,
           andP (inT (Var "a") (Const "On"), App (App (Const "CardLessEq", v 1), Var "a"))))))),
-      (* [WHY] #8114: the injection order A <= B of MKTD1 3.41 def_card_less_eq: some class f is single-valued on
+      (* [WHY] #8114: the injection order A <= B of MKTD1 def_card_less_eq: some class f is single-valued on
          Dunaev pairs, sends every member of A to a member of B, and is one-to-one. *)
       DefPred ("CardLessEq", 2, existsP ("f", TClass,
         andP (App (Const "Func", Var "f"),

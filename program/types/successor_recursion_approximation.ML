@@ -167,10 +167,12 @@ local
       val gs2 = [stage, total, cf G]
       val thEx = use (use (use atG (hyp gs2 (cf G))) (hyp gs2 total)) (hyp gs2 stage)
       val (hv, phi) = dest_ex (concl thEx)
-      val (pFm, _) = conj phi
       val wv = DefGen.fresh_var ()
-      val amoP = fwd (lift gs2 (Thm.BinderDef "def_at_most_one" hv pFm [wv]))
-                   (lift gs2 (allE thm_approximation_unique [G, ord_succ_of A]))
+      (* Unfold the uniqueness theorem with its own binder f. Instantiate
+         the resulting universal statement at the extension witness h below. *)
+      val approx = fmApproxOn (G, EVar vf, ord_succ_of A)
+      val amoP = fwd (Thm.BinderDef "def_at_most_one" vf approx [wv])
+                     (lift gs2 (allE thm_approximation_unique [G, ord_succ_of A]))
       val amoDefPQ = Thm.BinderDef "def_at_most_one" hv phi [wv]
       val hboth = #1 (dest_impl (#2 (dest_fora (#2 (dest_fora (#2 (iff (concl amoDefPQ))))))))
       val gb = hboth :: gs2

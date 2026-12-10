@@ -134,6 +134,9 @@ def_successor
 def_set0
 def_set1
 def_set2
+thm_set1_singleton
+thm_set2_pair
+thm_numeral_tags_distinct
 def_class_lists
 def_natural_number_models
 def_inductive_class

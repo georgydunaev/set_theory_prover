@@ -22,8 +22,8 @@ While planning Levy's argument it turned out that the core makes it unnecessary:
 (3.70) puts every set x into a universe u that is a set; u is transitive, so the union of x is a
 subclass of u, and HeredityAx makes it a set. `program/types/union_from_tarski.ML` proves this
 in about thirty lines, checks that the statement is exactly that of `Thm.UnionSetAx`, and that
-its footprint has no `axm_union`. Entry 3.100 is now the theorem `thm_union` (former name
-`axm_union`); the two library proofs that used the primitive (3.58 Ind(V), the sethood of the
+its footprint has no `AxmUnion`. Entry 3.100 is now the theorem `thm_union` (former name
+`AxmUnion`); the two library proofs that used the primitive (3.58 Ind(V), the sethood of the
 Dunaev pair in `omega_cardinal.ML`) use the theorem, so no entry depends on the primitive.
 The primitive stays in the kernel (AGENTS.md principle 5). Levy's argument (milestones below)
 remains of interest only for a core without Tarski's axiom; it is not scheduled.
@@ -43,7 +43,7 @@ done when `Thm.axioms_used` of entries 3.66 and 3.69 no longer contains `CardLes
 
 Each milestone is one commit, with its lemmas in a new library file
 `program/types/levy_union.ML`, checked by the gate (`--full`), and none of them may use
-`Thm.UnionSetAx` (checked by a slice: `Thm.axioms_used` of the final proof has no `axm_union`).
+`Thm.UnionSetAx` (checked by a slice: `Thm.axioms_used` of the final proof has no `AxmUnion`).
 
 1. **Size lemmas.** X ≼ y and y a set ⟹ X is a set; X proper ⟹ V ≼ X. (Short: from
    SizeLimAx, CardLessOrderAx and composition of injections.)
@@ -59,9 +59,9 @@ Each milestone is one commit, with its lemmas in a new library file
 
 ## How to tell it is done
 
-- `Thm.axioms_used` of the new theorem "⋃a is a set" does not contain `axm_union`; a gate slice
+- `Thm.axioms_used` of the new theorem "⋃a is a set" does not contain `AxmUnion`; a gate slice
   checks this.
-- Entry 3.100 is a theorem with that proof; the nine entries that used `axm_union` (3.38, 3.58,
+- Entry 3.100 is a theorem with that proof; the nine entries that used `AxmUnion` (3.38, 3.58,
   3.106, 3.110–3.112, 3.116, 3.118 and 3.100 itself) use the theorem instead; then
   `PUnionSetAx_prf` is retired (commented, kept in the history) if no proof uses it.
 - CardLessOrderAx: the same, after a transfinite-recursion theorem exists; tracked separately.

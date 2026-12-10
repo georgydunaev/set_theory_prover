@@ -77,7 +77,7 @@ Independent examples and evidence
 
   Follow-up on typed binders: the bound variable scopes over the body.
   The domain is in the enclosing scope and can itself contain a free
-  occurrence. Entry 4.01, for example, constructs a domain with
+  occurrence. Entry axm_meta_instantiation, for example, constructs a domain with
   addexpr (EEval (EVar gA)). The installed freeness and substitution
   operations now visit the domain before applying body shadowing.
   Huge.Col uses the shared constructor traversal for list, product,

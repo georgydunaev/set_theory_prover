@@ -11,8 +11,8 @@ Verifies:
 - O3: Trans(a) -> Trans(a^+)
 - O4: isSet(a) /\ Ord(a) -> Ord(a^+)
 - O5: Ord(a) -> b in a -> Ord(b)
-- O6: isSet(a) -> ~ (a in a) (Irreflexivity from Regularity 3.14 axm_regularity)
-- O7: a in b -> ~ (b in a) (Asymmetry from Regularity 3.14 axm_regularity)
+- O6: isSet(a) -> ~ (a in a) (Irreflexivity from Regularity axm_regularity)
+- O7: a in b -> ~ (b in a) (Asymmetry from Regularity axm_regularity)
 - O8: Ord(a) /\ Ord(b) -> Ord(a cap b)
 - L1 (lem_ord_elem_linearity): Independent founded comparability of set ordinals
 - O9: Ord(a) /\ Ord(b) /\ (a ssub b) -> a in b (acyclic: proved from O5 + L1)
@@ -20,8 +20,8 @@ Verifies:
 - O9b (thm_o9_proper_on_instance): Proper ordinal-class (On) instance of O9
 - O10: isSet(a) /\ isSet(b) /\ Ord(a) /\ Ord(b) -> (a in b \/ a = b \/ b in a)
        (acyclic: proved from O8 + O9 + O6)
-- O11: Trans(On) /\ forall a in On. Ord(a)
-- O12: ~ isSet(On) /\ isProper(On) (Burali-Forti)
+- O11: Ord(On)
+- O12: Proper(On) (Burali-Forti)
 
 Mathematical Proofs: formal/ORDINAL_THEOREMS_PROOFS.md
 Typed Proof Programs: program/ordinal_theorems.ML

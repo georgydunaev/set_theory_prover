@@ -60,14 +60,14 @@ substitution of class terms.
 
 \paragraph{Contexts and context extension.} A context
 $\Gamma=(x_1:A_1,\ldots,x_n:A_n)$ is read as the predicate on nested Dunaev pairs
-(entry 3.81~\texttt{def\_dunaev\_ordered\_pair})
+(entry \texttt{def\_dunaev\_ordered\_pair})
 \[
  \sem{\Gamma}(z)\iff\exists a_1\ldots a_n\,\bigl(z=(\ldots(a_1,a_2),\ldots,a_n)\wedge
  \textstyle\bigwedge_i\sem{A_i}(a_1,\ldots,a_{i-1};a_i)\bigr),
 \]
 and the extension $\Gamma.A$ by the predicate of pairs $(\gamma,a)$ with $\sem\Gamma(\gamma)$ and
 $\sem A(\gamma;a)$. The projection $p$ is the first projection $\mathrm{pr}_1$ and the last
-variable $q$ is $\mathrm{pr}_2$ (entry 3.114~\texttt{thm\_projections\_of\_pair}). Because a Dunaev pair pairs arbitrary classes,
+variable $q$ is $\mathrm{pr}_2$ (entry \texttt{thm\_projections\_of\_pair}). Because a Dunaev pair pairs arbitrary classes,
 extension works for every type, also $\Class$: no size condition is needed here.
 
 \paragraph{Terms are sections.} A strict term $\Gamma\vdash t:A$ is read as a class term
@@ -79,11 +79,11 @@ is read as $\emptyset$, so all sections of a proposition are equal.
 A dependent sum is a predicate on pairs, as above. A data function type is the place where
 MKTD2 differs from MKTD3. In MKTD2 its interpretation at $\gamma$ is
 \[
- \sem{\Pi(x{:}A).B}(\gamma;f)\iff f\text{ is a family (entry 3.33~\texttt{def\_family})},\
+ \sem{\Pi(x{:}A).B}(\gamma;f)\iff f\text{ is a family (entry \texttt{def\_family})},\
  \Dom(f)=\{a\mid\sem A(\gamma;a)\},\
  \forall a\,\bigl(\sem A(\gamma;a)\to\sem B(\gamma,a;f(a))\bigr),
 \]
-with $f(a)$ the evaluation of the family (entry 3.39~\texttt{thm\_family\_evaluation}). A family is a class, so this is again a
+with $f(a)$ the evaluation of the family (entry \texttt{thm\_family\_evaluation}). A family is a class, so this is again a
 predicate on classes. It needs $\{a\mid\sem A(\gamma;a)\}$ to be a class of \emph{sets}: a class
 contains only sets, and a family is coded by its graph, which contains the pairs
 $(a,f(a))$ only when $a$ is a set. Hence rule R1. For $A=\Class$ the would-be elements of
@@ -97,7 +97,7 @@ $A$ (rule R2). A symbol such as $\Set:\Class\to\Prop$ (rule R7) is not an object
 a predicate symbol of MKTD1, used only applied.
 
 \paragraph{Small types.} $\Small n$ is read as $\{z\mid z\in U_n\}$ for the $n$-th Tarski
-universe (entries 3.75~\texttt{axm\_tarski\_universes}, 3.155~\texttt{def\_universe}). An element of it is a set, so a small type is set-elemented
+universe (entries \texttt{axm\_tarski\_universes}, \texttt{def\_universe}). An element of it is a set, so a small type is set-elemented
 and can be the domain of a data function.
 
 \section{Status}

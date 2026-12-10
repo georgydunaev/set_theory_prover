@@ -1,5 +1,5 @@
 # Paths tools/entry_numbers.py does not scan (fnmatch patterns on <repository>/<path>), each with
-# its reason. Everything else that holds an MKTD1 entry number writes the entry name next to it.
+# its reason. Maintained cross-references use entry names.
 
 # History: numbers as of the date written; rewriting them would falsify the record.
 */tickets/*                                        # ticket records
@@ -25,7 +25,8 @@ obeliskproofassistant.github.io/glossary/full.html   # generated (glossary of al
 obeliskproofassistant.github.io/decisions/full.html  # generated (decisions of all systems)
 *_REPORT.txt
 *_FOOTPRINT.txt
-set_theory_prover/docs/models/entry_numbers.tex    # written by this tool (--write-tex)
+set_theory_prover/Nemotron_opinion.txt             # dated external handoff records earlier numbering
+set_theory_prover/books/*                          # externally authored books with their own section numbers
 
 # This tool and its tests (their examples are not references).
 set_theory_prover/tools/entry_numbers.py

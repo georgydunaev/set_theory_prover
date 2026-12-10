@@ -92,8 +92,11 @@ local
   val law = #2 (conjunct (#2 (conjunct (#2 (iff (concl rule))))))
   val (bv,zquant) = dest_fora law
   val (zv,body) = dest_fora zquant
-  val b = EVar bv and z = EVar zv
-  val premise = #1 (dest_impl body)
+  (* The chosen approximation contains its index free. Use a fresh index
+     while unfolding its law, then quantify with the binder of the goal. *)
+  val point = DefGen.fresh_var ()
+  val b = EVar point and z = EVar zv
+  val premise = valOf (Truth_Expression_subst (lo b) Nat.zero bv (#1 (dest_impl body)))
   val hh = hyp (premise :: ctx) premise
   val bL = rw hDom (In b L) (andE1 hh)
   val (ap,bd) = localAt bL
@@ -105,7 +108,7 @@ local
                     (use (allE (trans (dom t) ordD) [b]) bd))
   val equation = rw (eqSym zrt) (Eq (value h b) (value G z)) (eqTrans (evalH bL) localLaw)
   val result = bwd rule (andI (andE1 info) (andI
-    (rw (eqSym hDom) (In (dom h) on) (hyp ctx (In L on))) (allI bv (allI zv (impI equation)))))
+    (rw (eqSym hDom) (In (dom h) on) (hyp ctx (In L on))) (allI bv (allE (allI point (allI zv (impI equation))) [EVar bv]))))
   (* Recover every entire earlier graph, including the empty one. *)
   val stage = atStage x f
   val gl = stage :: In x L :: ctx
@@ -191,10 +194,12 @@ local
   val limitUnique =
     let
       val (hv, phi) = dest_ex (concl limitProof)
-      val (pFm, _) = conjunct phi
       val wv = DefGen.fresh_var ()
-      val amoP = fwd (lift limCtx (Thm.BinderDef "def_at_most_one" hv pFm [wv]))
-                   (lift limCtx (allE thm_approximation_unique [G, L]))
+      (* Unfold the uniqueness theorem with its own binder f. Instantiate
+         the resulting universal statement at the extension witness h below. *)
+      val approx = fmApproxOn (G, EVar vf, L)
+      val amoP = fwd (Thm.BinderDef "def_at_most_one" vf approx [wv])
+                     (lift limCtx (allE thm_approximation_unique [G, L]))
       val amoDefPQ = Thm.BinderDef "def_at_most_one" hv phi [wv]
       val hboth = #1 (dest_impl (#2 (dest_fora (#2 (dest_fora (#2 (iff (concl amoDefPQ))))))))
       val gb = hboth :: limCtx
@@ -316,8 +321,9 @@ val thm_transfinite_recursion =
     val (_, lawFm) = iff (concl lawRule)
     val (bv, zquant) = dest_fora lawFm
     val (zv, body) = dest_fora zquant
-    val b = EVar bv and z = EVar zv
-    val prem = #1 (dest_impl body)
+    val point = DefGen.fresh_var ()
+    val b = EVar point and z = EVar zv
+    val prem = valOf (Truth_Expression_subst (lo b) Nat.zero bv (#1 (dest_impl body)))
     val gp = prem :: base
     val hh = hyp gp prem
     val bOn = andE1 hh
@@ -330,7 +336,7 @@ val thm_transfinite_recursion =
                 (restriction t ap b (use (allE (lift gp transOn) [b]) bOn)
                    (use (allE (trans (dom t) ordD) [b]) bd))
     val equation = rw (eqSym zrt) (Eq (value graph b) (value G z)) (eqTrans (evalGraph bOn) localLaw)
-    val recLaw = bwd (lift base lawRule) (allI bv (allI zv (impI equation)))
+    val recLaw = bwd (lift base lawRule) (allI bv (allE (allI point (allI zv (impI equation))) [EVar bv]))
     val solGraph = bwd (lift base (unf def_recursion_solution_cert [G, graph]))
                      (andI (andI cf domEq) recLaw)
     val phi = fmRecSolution (G, F)
