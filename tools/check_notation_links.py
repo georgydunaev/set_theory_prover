@@ -57,7 +57,12 @@ class Outline(HTMLParser):
         self.seen = set()
         self.numbers = []
         self.in_number = False
+        self.uses = []
         self.feed(source)
+        # [WHY] 2026-12-11: explicit substitution phi(|t/x|) declares x after the body that uses it,
+        # so a use need only resolve to a declaration somewhere on the page, not an earlier one.
+        for href in self.uses:
+            assert href.startswith("#") and href[1:] in self.seen, ("undeclared outline occurrence", href)
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
@@ -66,8 +71,7 @@ class Outline(HTMLParser):
         if tag == "span" and attrs.get("class") == "ol-num":
             self.in_number = True
         if tag == "a" and attrs.get("class") == "sym-link":
-            href = attrs["href"]
-            assert href.startswith("#") and href[1:] in self.seen, ("undeclared outline occurrence", href)
+            self.uses.append(attrs["href"])
 
     def handle_data(self, data):
         if self.in_number and data.strip():
