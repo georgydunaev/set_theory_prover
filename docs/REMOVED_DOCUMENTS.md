@@ -239,7 +239,7 @@ theorems of `examples/cognitive_synthesis_theorems.nbg` that used them were remo
 - `docs/REFLECTION_RULES_SOUNDNESS.md` renamed to `docs/REFLECTION_RULES_SIDE_CONDITIONS.md` and
   rewritten: it gave source line numbers, described the conclusion as a quoted formula (before D1),
   used the retired wording "metalevel +1" for strata, and called the rules sound on the ground that
-  𝘍 is the theory of the intended model. No soundness argument exists yet (QUARANTINED_CLAIMS.md).
+  ℱ is the theory of the intended model. No soundness argument exists yet (QUARANTINED_CLAIMS.md).
 - `docs/obelisk_language_specification.md` (November 2026): an early description of the ODL language,
   linked from nowhere. Its examples used `Vec` and `vcons`, which the language does not have, and it
   said that a successful compilation "constitutes machine-checked mathematical proof". The language

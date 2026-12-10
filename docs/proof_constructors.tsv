@@ -1,47 +1,47 @@
 # Constructor stem	Title	Rule schema or defining property	Reading	Optional worked instance (backticks mark inline mathematics)
-Weakening	Add one assumption	Γ ⊢ B ⇒ A, Γ ⊢ B	Prepend a formula to the assumption list of an existing proof.	Start with `P ⊢ P`. Prepending `Q` gives `Q, P ⊢ P`.
-Weak	Prepend a context	Γ ⊢ B ⇒ Δ, Γ ⊢ B	Reuse the proof with a list of extra assumptions before its original context.
-InCtx	Append a context	Γ ⊢ B ⇒ Γ, Δ ⊢ B	Reuse the proof after appending assumptions in order.
-Ident	Identity	A ⊢ A	Start a proof by taking its sole assumption as its conclusion. For example, `P ∧ Q ⊢ P ∧ Q` needs no earlier step.
-Cut	Cut	Γ ⊢ A and Δ ⊢ B ⇒ Γ, (Δ minus A) ⊢ B	Use the first proof to discharge `A` wherever it occurs in the second context. The kernel requires at least one match and removes all matching occurrences.	Cut `P ⊢ P` with `P, Q ⊢ Q`. The cut removes `P` from the second context and prepends the first, giving `P, Q ⊢ Q`.
-MP	Modus ponens	Γ ⊢ A and Γ ⊢ A → B ⇒ Γ ⊢ B	Apply a proved implication to a proof of its antecedent in the same theory and context.
-ImplL	Implication on the left	Γ ⊢ A and B, Γ ⊢ C ⇒ (A → B), Γ ⊢ C	Use an implication as an assumption. Prove its antecedent, then use its consequent to obtain the desired conclusion.	Take `[P]` for `Γ`. From `P ⊢ P` and `Q, P ⊢ Q` obtain `(P → Q), P ⊢ Q`.
-ImplR	Implication on the right	A, Γ ⊢ B ⇒ Γ ⊢ A → B	Discharge the first assumption, `A`. For example, applying this rule to `P ⊢ P` gives `⊢ P → P`.
-And1L	Use the first conjunct	A, Γ ⊢ C ⇒ (A ∧ B), Γ ⊢ C	Replace the first assumption by a conjunction whose first conjunct supplies it.
-And2L	Use the second conjunct	B, Γ ⊢ C ⇒ (A ∧ B), Γ ⊢ C	Replace the first assumption by a conjunction whose second conjunct supplies it.
-AndR	Prove a conjunction	Γ ⊢ A and Γ ⊢ B ⇒ Γ ⊢ A ∧ B	Combine two proofs with the same theory and assumptions.
-Or1R	Introduce a disjunction from the left	Γ ⊢ A ⇒ Γ ⊢ A ∨ B	A proof of the first disjunct suffices for the disjunction.
-Or2R	Introduce a disjunction from the right	Γ ⊢ B ⇒ Γ ⊢ A ∨ B	A proof of the second disjunct suffices for the disjunction.
-OrL	Reason by cases	A, Γ ⊢ C and B, Γ ⊢ C ⇒ (A ∨ B), Γ ⊢ C	Prove the same conclusion in both cases, with the remaining assumptions shared.
-NegL	Use a negated assumption	Γ ⊢ A ⇒ ¬A, Γ ⊢ B	Add the negation of the proved formula as an assumption. The contradiction allows any chosen conclusion `B`.
-NegR	Prove a negation	A, Γ ⊢ ⊥ ⇒ Γ ⊢ ¬A	Discharge an assumption after deriving falsity from it.
-ForaL	Use a universal assumption	Γ, A[t/x], Δ ⊢ B ⇒ Γ, ∀x A, Δ ⊢ B	Replace the first matching instance by the universal assumption at the same position. The kernel checks the instantiating term and capture-free substitution.
-ExisR	Give an existential witness	Γ ⊢ A[t/x] ⇒ Γ ⊢ ∃x A	The term `t` supplies the witness. The kernel checks the instance and that substituting `t` for `x` avoids capture.
-ForaR	Prove a universal statement	Γ ⊢ A[y/x] ⇒ Γ ⊢ ∀x A	Generalize from an eigenvariable `y` of the bound sort. It must be free for `x` in `A` and absent from the free variables of the context and quantified conclusion.
-ExisL	Use an existential assumption	Γ, A[y/x], Δ ⊢ B ⇒ Γ, ∃x A, Δ ⊢ B	Replace the first matching instance. The eigenvariable `y` must be fresh for the conclusion, the quantified formula and the other assumptions.
-Omnis	Record a derivation inside 𝓕	S ⇒ 𝓕, [] ⊢ Holds(S)	Take a proof of a statement `S` and form a theorem of the full theory asserting its derivability.	Apply the rule to identity in `𝓣` to obtain `𝓕, [] ⊢ Holds(𝓣, [P] ⊢ P)`.
-Credo	Recover a reflected statement	𝓕, [] ⊢ Holds(S) ⇒ S	Use an empty-context proof in the full theory to recover the statement inside `Holds`.	From `𝓕, [] ⊢ Holds(𝓣, [P] ⊢ P)`, recover `𝓣, [P] ⊢ P`.
-InT	Transfer a derivation to the base theory	𝓕, Γ ⊢ A ⇒ 𝓣, Γ ⊢ A	Replay a derivation in the effective base theory when it uses neither reflection rule nor an unchecked postulate.	An identity proof `𝓕, [P] ⊢ P` satisfies the transfer condition and gives `𝓣, [P] ⊢ P`.
-A0	Nonempty domain	⊢ ∃x:Class. ⊤	Assert that the class domain has an inhabitant.	Choosing `x` as the bound variable yields the closed formula `∃x:Class. ⊤`.
-A1	Retain the first hypothesis	Γ ⊢ A → (B → A)	An additional hypothesis `B` still permits the conclusion `A`.
-A2	Distribute implication	Γ ⊢ (A → (B → C)) → ((A → B) → (A → C))	Combine two implications that depend on the same assumption `A`.
-A3	First projection of a conjunction	Γ ⊢ (A ∧ B) → A	Extract the left conjunct.	With `P` for `A` and `¬Q` for `B`, the instance is `(P ∧ ¬Q) → P`.
-A4	Second projection of a conjunction	Γ ⊢ (A ∧ B) → B	Extract the right conjunct.	With `P` for `A` and `¬Q` for `B`, the instance is `(P ∧ ¬Q) → ¬Q`.
-A5	Conjunction introduction as an implication	Γ ⊢ A → (B → (A ∧ B))	Supply the two conjuncts in succession.	From this instance and proofs of `P` and `¬Q`, two uses of modus ponens give `P ∧ ¬Q`.
-A6	Left injection into a disjunction	Γ ⊢ A → (A ∨ B)	Introduce a disjunction using its first alternative.	Take `P` for `A` and `¬P` for `B` to obtain `P → (P ∨ ¬P)`.
-A7	Right injection into a disjunction	Γ ⊢ B → (A ∨ B)	Introduce a disjunction using its second alternative.	Take `P` for `A` and `¬P` for `B` to obtain `¬P → (P ∨ ¬P)`.
-A8	Disjunction elimination as an implication	Γ ⊢ (A → C) → ((B → C) → ((A ∨ B) → C))	Give an implication to `C` for each alternative.
-A9	Contradiction from a formula and its negation	Γ ⊢ ¬A → (A → ⊥)	Use `A` together with its negation to obtain falsity.
-A10	Negation by contradictory consequences	Γ ⊢ (A → B) → ((A → ¬B) → ¬A)	If `A` implies both `B` and its negation, conclude that `A` is false.
-A11	Eliminate falsity	Γ ⊢ ⊥ → A	From falsity one can derive any formula.
-A12	Excluded middle	Γ ⊢ A ∨ ¬A	Introduce the classical alternative for a chosen formula.
-A13	Truth	Γ ⊢ ⊤	Assert truth in the supplied context.
+Weakening	Add one assumption	𝒲, C ⊢ B ⇒ 𝒲, A, C ⊢ B	Prepend a formula to the assumption list of an existing proof.	Start with `𝒲, P ⊢ P`. Prepending `Q` gives `𝒲, Q, P ⊢ P`.
+Weak	Prepend a context	𝒲, C ⊢ B ⇒ 𝒲, D, C ⊢ B	Reuse the proof with a list of extra assumptions before its original context.
+InCtx	Append a context	𝒲, C ⊢ B ⇒ 𝒲, C, D ⊢ B	Reuse the proof after appending assumptions in order.
+Ident	Identity	𝒲, A ⊢ A	Start a proof by taking its sole assumption as its conclusion. For example, `𝒲, P ∧ Q ⊢ P ∧ Q` needs no earlier step.
+Cut	Cut	𝒲, C ⊢ A and 𝒲, D ⊢ B ⇒ 𝒲, C, (D minus A) ⊢ B	Use the first proof to discharge `A` wherever it occurs in the second context. The kernel requires at least one match and removes all matching occurrences.	Cut `𝒲, P ⊢ P` with `𝒲, P, Q ⊢ Q`. The cut removes `P` from the second context and prepends the first, giving `𝒲, P, Q ⊢ Q`.
+MP	Modus ponens	𝒲, C ⊢ A and 𝒲, C ⊢ A → B ⇒ 𝒲, C ⊢ B	Apply a proved implication to a proof of its antecedent in the same theory and context.
+ImplL	Implication on the left	𝒲, C ⊢ A and 𝒲, B, C ⊢ R ⇒ 𝒲, (A → B), C ⊢ R	Use an implication as an assumption. Prove its antecedent, then use its consequent to obtain the desired conclusion.	Take `[P]` for `C`. From `𝒲, P ⊢ P` and `𝒲, Q, P ⊢ Q` obtain `𝒲, (P → Q), P ⊢ Q`.
+ImplR	Implication on the right	𝒲, A, C ⊢ B ⇒ 𝒲, C ⊢ A → B	Discharge the first assumption, `A`. For example, applying this rule to `𝒲, P ⊢ P` gives `𝒲, [] ⊢ P → P`.
+And1L	Use the first conjunct	𝒲, A, C ⊢ R ⇒ 𝒲, (A ∧ B), C ⊢ R	Replace the first assumption by a conjunction whose first conjunct supplies it.
+And2L	Use the second conjunct	𝒲, B, C ⊢ R ⇒ 𝒲, (A ∧ B), C ⊢ R	Replace the first assumption by a conjunction whose second conjunct supplies it.
+AndR	Prove a conjunction	𝒲, C ⊢ A and 𝒲, C ⊢ B ⇒ 𝒲, C ⊢ A ∧ B	Combine two proofs with the same theory and assumptions.
+Or1R	Introduce a disjunction from the left	𝒲, C ⊢ A ⇒ 𝒲, C ⊢ A ∨ B	A proof of the first disjunct suffices for the disjunction.
+Or2R	Introduce a disjunction from the right	𝒲, C ⊢ B ⇒ 𝒲, C ⊢ A ∨ B	A proof of the second disjunct suffices for the disjunction.
+OrL	Reason by cases	𝒲, A, C ⊢ R and 𝒲, B, C ⊢ R ⇒ 𝒲, (A ∨ B), C ⊢ R	Prove the same conclusion in both cases, with the remaining assumptions shared.
+NegL	Use a negated assumption	𝒲, C ⊢ A ⇒ 𝒲, ¬A, C ⊢ B	Add the negation of the proved formula as an assumption. The contradiction allows any chosen conclusion `B`.
+NegR	Prove a negation	𝒲, A, C ⊢ ⊥ ⇒ 𝒲, C ⊢ ¬A	Discharge an assumption after deriving falsity from it.
+ForaL	Use a universal assumption	𝒲, C, A[t/x], D ⊢ B ⇒ 𝒲, C, ∀x A, D ⊢ B	Replace the first matching instance by the universal assumption at the same position. The kernel checks the instantiating term and capture-free substitution.
+ExisR	Give an existential witness	𝒲, C ⊢ A[t/x] ⇒ 𝒲, C ⊢ ∃x A	The term `t` supplies the witness. The kernel checks the instance and that substituting `t` for `x` avoids capture.
+ForaR	Prove a universal statement	𝒲, C ⊢ A[y/x] ⇒ 𝒲, C ⊢ ∀x A	Generalize from an eigenvariable `y` of the bound sort. It must be free for `x` in `A` and absent from the free variables of the context and quantified conclusion.
+ExisL	Use an existential assumption	𝒲, C, A[y/x], D ⊢ B ⇒ 𝒲, C, ∃x A, D ⊢ B	Replace the first matching instance. The eigenvariable `y` must be fresh for the conclusion, the quantified formula and the other assumptions.
+Omnis	Record a derivation inside ℱ	S ⇒ ℱ, [] ⊢ Holds(S)	Take a proof of a statement `S` and form a theorem of the full theory asserting its derivability.	Apply the rule to identity in `𝒯` to obtain `ℱ, [] ⊢ Holds(𝒯, [P] ⊢ P)`.
+Credo	Recover a reflected statement	ℱ, [] ⊢ Holds(S) ⇒ S	Use an empty-context proof in the full theory to recover the statement inside `Holds`.	From `ℱ, [] ⊢ Holds(𝒯, [P] ⊢ P)`, recover `𝒯, [P] ⊢ P`.
+InT	Transfer a derivation to the base theory	ℱ, C ⊢ A ⇒ 𝒯, C ⊢ A	Replay a derivation in the effective base theory when it uses neither reflection rule nor an unchecked postulate.	An identity proof `ℱ, [P] ⊢ P` satisfies the transfer condition and gives `𝒯, [P] ⊢ P`.
+A0	Nonempty domain	ℱ, [] ⊢ ∃x:Class. ⊤	Assert that the class domain has an inhabitant.	Choosing `x` as the bound variable yields the closed formula `∃x:Class. ⊤`.
+A1	Retain the first hypothesis	ℱ, C ⊢ A → (B → A)	An additional hypothesis `B` still permits the conclusion `A`.
+A2	Distribute implication	ℱ, C ⊢ (A → (B → R)) → ((A → B) → (A → R))	Combine two implications that depend on the same assumption `A`.
+A3	First projection of a conjunction	ℱ, C ⊢ (A ∧ B) → A	Extract the left conjunct.	With `P` for `A` and `¬Q` for `B`, the instance is `(P ∧ ¬Q) → P`.
+A4	Second projection of a conjunction	ℱ, C ⊢ (A ∧ B) → B	Extract the right conjunct.	With `P` for `A` and `¬Q` for `B`, the instance is `(P ∧ ¬Q) → ¬Q`.
+A5	Conjunction introduction as an implication	ℱ, C ⊢ A → (B → (A ∧ B))	Supply the two conjuncts in succession.	From this instance and proofs of `P` and `¬Q`, two uses of modus ponens give `P ∧ ¬Q`.
+A6	Left injection into a disjunction	ℱ, C ⊢ A → (A ∨ B)	Introduce a disjunction using its first alternative.	Take `P` for `A` and `¬P` for `B` to obtain `P → (P ∨ ¬P)`.
+A7	Right injection into a disjunction	ℱ, C ⊢ B → (A ∨ B)	Introduce a disjunction using its second alternative.	Take `P` for `A` and `¬P` for `B` to obtain `¬P → (P ∨ ¬P)`.
+A8	Disjunction elimination as an implication	ℱ, C ⊢ (A → R) → ((B → R) → ((A ∨ B) → R))	Give an implication to `R` for each alternative.
+A9	Contradiction from a formula and its negation	ℱ, C ⊢ ¬A → (A → ⊥)	Use `A` together with its negation to obtain falsity.
+A10	Negation by contradictory consequences	ℱ, C ⊢ (A → B) → ((A → ¬B) → ¬A)	If `A` implies both `B` and its negation, conclude that `A` is false.
+A11	Eliminate falsity	ℱ, C ⊢ ⊥ → A	From falsity one can derive any formula.
+A12	Excluded middle	ℱ, C ⊢ A ∨ ¬A	Introduce the classical alternative for a chosen formula.
+A13	Truth	ℱ, C ⊢ ⊤	Assert truth in the supplied context.
 ComprAx	Class comprehension	x ∈ {x | φ} ↔ (Set(x) ∧ φ)	Unfold membership in a class defined by an object-level predicate on classes.
 EpsIndAx	Membership induction	𝒫(K) ⊆ K → V ⊆ K	If `K` contains every member of its power class, membership induction gives that `K` contains every set.
 PowSetAx	Power set	Set(A) → Set(𝒫(A))	Use closure of sets under the power-set operation.
-IffFwd	Biconditional elimination, forward	⊢ (A ↔ B) → (A → B)	From a biconditional, its left side implies its right side.
-IffBwd	Biconditional elimination, backward	⊢ (A ↔ B) → (B → A)	From a biconditional, its right side implies its left side.
-IffIntro	Biconditional introduction	⊢ (A → B) → ((B → A) → (A ↔ B))	Two implications in opposite directions give the biconditional.
+IffFwd	Biconditional elimination, forward	ℱ, [] ⊢ (A ↔ B) → (A → B)	From a biconditional, its left side implies its right side.
+IffBwd	Biconditional elimination, backward	ℱ, [] ⊢ (A ↔ B) → (B → A)	From a biconditional, its right side implies its left side.
+IffIntro	Biconditional introduction	ℱ, [] ⊢ (A → B) → ((B → A) → (A ↔ B))	Two implications in opposite directions give the biconditional.
 KernelDef	Instantiate a registered definition	Look up the defining statement by name and instantiate its parameters.	The name printed after the constructor selects the definition. Its assumption status depends on the named entry.
 Thm	Cite a named theorem	Look up the statement checked under the name.	The name printed after the constructor selects a theorem the kernel checked earlier (Thm.name_theorem). The citation concludes exactly its statement, and its axioms, definitions and assumptions are those of the named proof.
 BinderDef	Instantiate a binder definition	Instantiate the named binder schema at its variable, body and auxiliary variables.	Use the defining statement of a registered binding operator with the variables chosen for this occurrence.

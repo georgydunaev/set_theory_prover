@@ -62,9 +62,9 @@
 
 1. **Bernays Rules (`правила Бернайса`, p. 135)**:
    $$\frac{\psi \to \varphi}{\psi \to \forall \xi\,\varphi} \qquad \frac{\varphi \to \psi}{\exists \xi\,\varphi \to \psi} \qquad (\text{provided }\xi\text{ is not a parameter of }\psi\text{, i.e. }\neg \mathrm{Fm.IFV}(\xi, \psi)).$$
-2. **Why Premise Hygiene (`¬Ctx.IFV(ξ, Γ)`) Is Mandatory for Deduction (p. 142)**:
+2. **Why Premise Hygiene (`¬Ctx.IFV(ξ, C)`) Is Mandatory for Deduction (p. 142)**:
    - From open premise $A(x)$ one can derive $\forall x\,A(x)$ by Generalization, yet $A(x) \to \forall x\,A(x)$ is not valid.
-   - Hence in sequent form $\Gamma \vdash \varphi$, generalizing on $\xi$ requires that $\xi$ is not free in $\Gamma$ (`¬Ctx.IFV(ξ, Γ)` in `FACTBOOK.md` Fact 8).
+   - Hence in sequent form $(W,C \vdash \varphi)$, generalizing on $\xi$ requires that $\xi$ is not free in $C$ (`¬Ctx.IFV(ξ, C)` in `FACTBOOK.md` Fact 8).
 
 ---
 

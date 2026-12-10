@@ -16,7 +16,7 @@ foundation of mathematics). \textbf{MKTD1} is its classical sequent calculus. Yo
 proof as a short Standard ML program that calls the \emph{kernel}:
 \begin{itemize}[nosep]
 \item a theorem is a value of the abstract type \texttt{Thm}, a sequent
-$\Gamma \vdash \varphi$ (hypotheses $\Gamma$, conclusion $\varphi$);
+$(\mathcal W,C \vdash \varphi)$ (theory $\mathcal W$, hypotheses $C$, conclusion $\varphi$);
 \item the only way to make a \texttt{Thm} is to apply an inference rule of the kernel, so a
 value of type \texttt{Thm} is proved by construction (the ``LCF'' design of HOL4 and
 Isabelle);
@@ -51,15 +51,15 @@ in
 val t_and_swap =
   let
     val h = And (In z A) (In z B)    (* a formula *)
-    val th = hyp [h] h               (* the sequent  h |- h *)
+    val th = hyp [h] h               (* the sequent  F, [h] |- h *)
   in
     DefGen.verify "t_and_swap"
       (allI vz (allI vA (allI vB (impI (andI (andE2 th) (andE1 th))))))
   end
 end;
 \end{lstlisting}
-Read the proof from the inside out: \texttt{hyp [h] h} is $h \vdash h$;
-\texttt{andE2}/\texttt{andE1} give $h \vdash z \in B$ and $h \vdash z \in A$;
+Read the proof from the inside out: \texttt{hyp [h] h} is $\mathcal F,[h] \vdash h$;
+\texttt{andE2}/\texttt{andE1} give $\mathcal F,[h] \vdash z \in B$ and $\mathcal F,[h] \vdash z \in A$;
 \texttt{andI} joins them; \texttt{impI} moves $h$ from the hypotheses into an implication;
 each \texttt{allI} generalises a variable. Check the file:
 \begin{lstlisting}[style=shell]
@@ -105,7 +105,7 @@ $P \vee Q$ & \texttt{orI1 Q thP}, \texttt{orI2 P thQ} & \texttt{orE th thA thB}\
 $P \to Q$ & \texttt{impI th} ($P$ first in hypotheses) & \texttt{use th thP}\\
 $\forall v\,P$ & \texttt{allI v th} & \texttt{allE th [t1, t2, ...]}\\
 $\exists v\,P$ & \texttt{exI fm t thP} & \texttt{exE\_as w th (fn h => ...)}\\
-$\neg P$ & \texttt{negI th} ($th : P,\Gamma \vdash \bot$) & \texttt{negE thNeg thP} gives $\bot$\\
+$\neg P$ & \texttt{negI th} ($th : \mathcal W,(P,C) \vdash \bot$) & \texttt{negE thNeg thP} gives $\bot$\\
 any $R$ from $\bot$ & \texttt{botE th R} & \\
 case split on $P$ & \texttt{cases g P thIfP thIfNotP} & (classical)\\
 $a \in \{x \mid P\}$ & \multicolumn{2}{l}{\texttt{kappa\_iff K a} proves $a \in K \leftrightarrow \mathrm{Set}(a) \wedge P(a)$;

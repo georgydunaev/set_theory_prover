@@ -36,7 +36,7 @@ Kernel check at registration: `δ` is object-level apart from `P`; its free vari
 `x` (only through `P`) and none other; `B` is a new name and does not occur in `δ` (no recursion).
 
 Use (the one kernel rule `BinderDef`): given a body `φ` (object-level), produce
-`(𝘍, [] ⊢ B x.φ ⟺ δ[φ/P])`, where `P⦇t/x⦈` becomes the capture-avoiding substitution `φ[t/x]`.
+`(ℱ, [] ⊢ B x.φ ⟺ δ[φ/P])`, where `P⦇t/x⦈` becomes the capture-avoiding substitution `φ[t/x]`.
 The rule refuses when an auxiliary bound variable of `δ` occurs free in `φ` (no silent capture;
 the caller renames), exactly as `UniqDef` does today.
 

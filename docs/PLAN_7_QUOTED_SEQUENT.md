@@ -9,7 +9,7 @@ FACTBOOK section 6, "a letter has two sorts, one metalevel apart": `:` says what
 stands for, `@` says how it is stored, one `.Expression` layer higher. A thing stored as
 `Bool.Expression.Expression` is displayed as having type `: Bool.Expression` (= `Fm`) and stored
 type `@ Bool.Expression.Expression`. A sequent is a judgement about formulas (section 6: judgements
-speak about expressions of metalevel 1). So every slot of `(T, Γ ⊢ φ)`, each hypothesis and the
+speak about expressions of metalevel 1). So every slot of `(T, C ⊢ φ)`, each hypothesis and the
 conclusion, holds an object of type `: Fm`, stored `@ Fm.Expression`.
 
 Letters follow from this. `b : Bool` stands for a truth value, and `(x ∈ y)` with `x, y : Class`
@@ -25,8 +25,8 @@ as `: Bool`. A formula letter `𝛗 : Fm` put into such a slot changes its store
 `EVar` is polymorphic. The generated report shows this in five entries, where the same
 letter is stored at two sorts within one statement (`theory_db.json`, `schema_of_types_unicode`):
 
-    3.73  eval([𝛗@Fm.Expression]) ⟶ (𝘍,[]⊢[𝛗@Fm])
-    3.72, 3.75, 3.120 (𝘛 / 𝘍, … ⊢ [𝛗@Fm]),  3.101 Omnis  ⟦[𝛂@Fm.Expression]⟧ ─── (𝘍,[]⊢[𝛂@Fm])
+    3.73  eval([𝛗@Fm.Expression]) ⟶ (ℱ,[]⊢[𝛗@Fm])
+    3.72, 3.75, 3.120 (𝒯 / ℱ, … ⊢ [𝛗@Fm]),  3.101 Omnis  ⟦[𝛂@Fm.Expression]⟧ ─── (ℱ,[]⊢[𝛂@Fm])
 
 9100c43 repaired three other entries by writing `⟦𝛗⟧` in the slot. That keeps the sorts
 right, but it is the symptom: the slot has the wrong sort. Raising the context instead of lowering
@@ -36,10 +36,10 @@ the conclusion removes both the asymmetry and the mismatch.
 
 | entry | now (all plain) | new (all quoted) |
 |---|---|---|
-| concrete | `𝘍,[(x∈y)] ⊢ (x∈y)` | `𝘍,[‹(x∈y)›] ⊢ ‹(x∈y)›` |
-| 3.73 | `eval(𝛗) ⟶ (𝘍,[]⊢𝛗)`, slot `[𝛗@Fm]` | the same text, slot `[𝛗@Fm.Expression]` |
-| 3.101 Omnis | `⟦𝛂⟧ ─── (𝘍,[]⊢𝛂)`, slot `[𝛂@Fm]` | slot `[𝛂@Fm.Expression]` |
-| 5.01 Löb | `𝘌,[]⊢((𝘛,[]⊢((𝘛,[]⊢⟦𝛗⟧)⟶⟦𝛗⟧))⟶(𝘛,[]⊢⟦𝛗⟧))` | `𝘌,[]⊢‹(𝘛,[]⊢‹(𝘛,[]⊢𝛗)⟶⟦𝛗⟧›)⟶(𝘛,[]⊢𝛗)›` |
+| concrete | `ℱ,[(x∈y)] ⊢ (x∈y)` | `ℱ,[‹(x∈y)›] ⊢ ‹(x∈y)›` |
+| 3.73 | `eval(𝛗) ⟶ (ℱ,[]⊢𝛗)`, slot `[𝛗@Fm]` | the same text, slot `[𝛗@Fm.Expression]` |
+| 3.101 Omnis | `⟦𝛂⟧ ─── (ℱ,[]⊢𝛂)`, slot `[𝛂@Fm]` | slot `[𝛂@Fm.Expression]` |
+| 5.01 Löb | `ℰ,[]⊢((𝒯,[]⊢((𝒯,[]⊢⟦𝛗⟧)⟶⟦𝛗⟧))⟶(𝒯,[]⊢⟦𝛗⟧))` | `ℰ,[]⊢‹(𝒯,[]⊢‹(𝒯,[]⊢𝛗)⟶⟦𝛗⟧›)⟶(𝒯,[]⊢𝛗)›` |
 
 The 5.01 row is the shape it had before D1. Inside a quotation, a formula letter is antiquoted
 (`⟦𝛗⟧`); in a slot it stands bare. A02 and the other axioms are SML-level schemata instantiated
