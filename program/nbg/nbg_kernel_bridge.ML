@@ -114,7 +114,7 @@ struct
       | NBGCompiler.TClassUniverse a => App (Const "ClassUniverse", trTm a)
       | NBGCompiler.TUniverse a => App (Const "Universe", trTm a)
       | NBGCompiler.TFunc (f, a, b) => pred3 "ClassMap" f a b
-      | NBGCompiler.TInjective (f, a, b) => conj (pred3 "ClassMap" f a b) (pred1 "Injective" f)
+      | NBGCompiler.TInjective (f, a, b) => conj (pred3 "ClassMap" f a b) (pred1 "ClassInjection" f)
       | NBGCompiler.TArrow (a, b) => impl (trTy a) (trTy b)
       | NBGCompiler.TProd (a, b) => conj (trTy a) (trTy b)
       | NBGCompiler.TOr (a, b) => disj (trTy a) (trTy b)

@@ -32,11 +32,13 @@ def_tagged_projection
 def_first_projection
 def_second_projection
 def_relational_func
+def_at_most_one
+def_class_injection
 def_class_map
 def_class_function
 def_identity_class_function
 def_indexed_union_closed
-def_injective_class_function
+def_injective
 def_card_less_eq
 def_ord
 def_limit_ordinal

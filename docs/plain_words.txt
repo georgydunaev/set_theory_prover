@@ -177,8 +177,11 @@ A family is a class that has concentrated set values and flat proper values and 
 @ def_class_function
 A class function is a family all of whose values are sets.
 
-@ def_injective_class_function
-An injective class function never gives the same value at two different points of its domain.
+@ def_injective
+A class is injective when each value is taken at most once on its domain.
+
+@ def_class_injection
+A class injection is an injective class function: it never gives the same value at two different points of its domain.
 
 @ def_set_function
 A function is a class function that is itself a set.

@@ -30,7 +30,7 @@
     * Application to $V_\alpha$ (`thm_von_neumann_hierarchy_by_recursion`): Combines `thm_von_neumann_step_g_empty` and `thm_von_neumann_step_g_on_stage` (via `thm_power_cong`).
 - **Section 13 — Reduced Object-Level Variable Substitution Inside `MKTD1-theory` & Set-Operation Lemmas**:
   - Certificate: `def_reduced_var_subst_cert` (`def_reduced_var_subst`: `SubstVar(t, x, v) = { u : Class | ((v = x /\ u in t) \/ (~(v = x) /\ u in v)) }`).
-  - Theorems: `thm_def_reduced_var_subst`, `thm_reduced_var_subst_hit`, `thm_reduced_var_subst_miss`, `thm_reduced_var_subst_laws`, `thm_reduced_var_subst_idempotent_self`, `thm_reduced_var_subst_chain_same_var`, `thm_injective_class_function_to_family`, `thm_unary_inter_subclass_bininter`.
+  - Theorems: `thm_def_reduced_var_subst`, `thm_reduced_var_subst_hit`, `thm_reduced_var_subst_miss`, `thm_reduced_var_subst_laws`, `thm_reduced_var_subst_idempotent_self`, `thm_reduced_var_subst_chain_same_var`, `thm_unary_inter_subclass_bininter`.
 - **Section 14 — Genuine Kernel Proofs for Section 3 Ordinal, Induction, and Transitive Class Induction Theorems**:
   - Theorems: `thm_3_59_omega_inductive` (`thm_omega_inductive`), `thm_3_61_omega_transitive` (`thm_omega_transitive`), `thm_3_62_omega_ordinal` (`thm_omega_ordinal`), `thm_3_63_omega_in_on` (`thm_omega_in_ordinals`), `thm_3_71_transitive_class_induction` (`thm_transitive_class_induction` via `EpsIndAx`).
 

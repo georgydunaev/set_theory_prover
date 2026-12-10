@@ -470,7 +470,7 @@ val hyphenated_words = [
   "ClassTerm.FFI", "Fm.FFI",
   "ClassTerm.IFV", "Ctx.IFV", "Fm.IFV",
   "ClassTerm.FV", "Ctx.FV", "Fm.FV",
-  s_if_dep, "class-universe", "class-function", "semi-singleton", "set-valued", s_te, st1, st2, s_i_sigma_1, s_sigma_1
+  s_if_dep, "class-universe", "class-function", "class-injection", "semi-singleton", "set-valued", s_te, st1, st2, s_i_sigma_1, s_sigma_1
 ];
 
 fun resolve_sym_href base_href href =
@@ -2508,7 +2508,7 @@ fun render_occurrences view base name schema fallback =
       fun latex text =
         if text = "{" then "\\{" else if text = "}" then "\\}"
         else if text = "pr(" then "\\mathrm{pr}(" else if text = "Dom(" then "\\mathrm{Dom}(" else if text = s_exis ^ "!" then "\\exists!"
-        else if text = s_exis ^ g_less_than_or_equal_to ^ "1" then "\\exists_{\\leq 1}"
+        else if text = s_at_most_one_counting then "\\exists_{\\leq 1}"
         else if text = g_math_script_cap_p ^ "(" then "\\mathcal{P}(" else if text = "V" then "V"
         else case lookup_word_symbol text of SOME (_,_,tex) => tex
           | NONE => (case List.find (fn (glyph,_,_,_) => glyph = text) utf8_operators of
@@ -3063,7 +3063,7 @@ val personal_sym_count_str = Int.toString (List.length personal_symbol_pages);
 
 val registry_tokens =
   List.map (fn item as (_, href, _, _) =>
-    (item, if href = "symbols/typing-colon.html" then "Typing notation"
+    (item, if href = "symbols/typing-colon.html" then "Judgement symbol"
            else "Operator / Connective / Constant")) utf8_operators @
   List.map (fn item => (item, "Type / Predicate / Function / Variable")) word_symbols;
 
@@ -3073,7 +3073,7 @@ fun render_symbols_page () =
     fun render_sym_row (idx, (sym, href, desc, ltx), cat_label) =
       let
         val target_num =
-          if href = "symbols/typing-colon.html" then "Notation"
+          if href = "symbols/typing-colon.html" then judgementWord
           else if String.isPrefix "symbols/" href then "SYM"
           else if String.isPrefix "#" href then String.extract (href, 1, NONE)
           else href
@@ -3602,8 +3602,10 @@ fun write_outline () : int =
     fun declaration_shown kind shown (name, slug, metaType, notation, gloss) =
       let val typed = if metaType = "" then "" else " : " ^ metaType
           val typedHtml = if metaType = "" then "" else " " ^ outline_typing_colon ^ " " ^ html_escape metaType
-          val form = if kind = notationWord then "   " ^ notation else ""
-          val hasNotation = notation <> "" andalso kind <> notationWord
+          (* a notation or judgement row shows its glyph itself; it has no separate Notation row *)
+          val inline = kind = notationWord orelse kind = judgementWord
+          val form = if inline then "   " ^ notation else ""
+          val hasNotation = notation <> "" andalso not inline
       in
       {name = name, kind = shown,
        html = htSpanA [htAttr "class" "ol-num"] (outline_pad 7 "") ^
@@ -3672,7 +3674,7 @@ fun write_outline () : int =
               "formula-metavariables.html" => "Metavar"
             | "variables.html" => "Var"
             | "theory-wau.html" => "Param"
-            | "typing-colon.html" => notationWord
+            | "typing-colon.html" => judgementWord
             | _ => symbolWord
       in if Option.isSome (HashArray.sub (paths, href)) andalso
             not (List.exists (fn (path,_) => path = href) aliases) andalso

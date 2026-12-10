@@ -708,7 +708,7 @@ fun injective_def_entry () : Entry =
 {
   field_title       = (
       (*"Predicate "*)""
-      ^ (strquote "Is an injective class-function")
+      ^ (strquote "Is injective")
       ^ " predicate"
     ),
   field_yty         = YDef,
@@ -2123,7 +2123,7 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("def_flat_values",                flat_def_entry),
   ("def_family",                    family_def_entry),
   ("def_class_function",             class_function_def_entry),
-  ("def_injective_class_function",    injective_def_entry),
+  ("def_injective",    injective_def_entry),
   ("def_set_function",               function_def_entry),
   ("def_semi_singleton",             semi_singleton_def_entry),
   ("def_semi_singleton_subclass",     sss_def_entry),
@@ -2167,6 +2167,7 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("def_tagged_element", named_definition "Tagged element at a coordinate" def_tagged_element_cert),
   ("def_mark", mark_entry),
   ("def_class_lists", named_definition "Finite lists of classes encoded by coordinate markers" def_class_lists_cert),
+  ("def_class_injection", named_definition "Class injection: an injective class-function" def_class_injection_cert),
   ("def_class_map", named_definition "Class function from A to B" def_class_map_cert),
   ("thm_card_less_eq_iff_injection_on_superdomain", checked_class_law "Equivalence of exact-domain and extended injection witnesses" thm_card_less_eq_iff_injection_on_superdomain),
   ("def_kuratowski_pair",            kuratowsky_opair_def_entry),
@@ -2316,7 +2317,7 @@ val former_entry_names : (string * string) list = [
   ("AxmNegationCompletenessOfFullTheory", "stm_negation_completeness_of_full_theory"),
   ("AxmBaseSubtheoryOfFull", "stm_base_subtheory_of_full"),
   ("AxmCompletenessOfFullTheory", "stm_semantic_completeness_of_full_theory"),
-  ("DefInjectiveFunction", "def_injective_class_function"),
+  ("DefInjectiveFunction", "def_injective"),
   ("AxmPropWeakening", "axm_prop_weakening"),
   ("AxmPropFrege", "axm_prop_frege"),
   ("AxmPropConjLeft", "axm_prop_conj_left"),
@@ -2371,7 +2372,7 @@ val former_entry_names : (string * string) list = [
   ("DefFlatValues", "def_flat_values"),
   ("DefFamily", "def_family"),
   ("DefClassFunction", "def_class_function"),
-  ("DefInjectiveClassFunction", "def_injective_class_function"),
+  ("DefInjectiveClassFunction", "def_injective"),
   ("DefSetFunction", "def_set_function"),
   ("DefSemiSingleton", "def_semi_singleton"),
   ("DefSemiSingletonSubclass", "def_semi_singleton_subclass"),

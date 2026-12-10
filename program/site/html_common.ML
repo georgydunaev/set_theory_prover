@@ -71,7 +71,7 @@ val pages_css = (("\n    :root {\n      --bg-primary: #0b0f19;\n      --bg-secon
 
 (* [WHY] MKTD1_outline.html and MKTD3_outline.html (MKTD1_html_generator.ML, MKTD3_html_generator.ML): the look of the old terminal demo, black background,
    monospace, formulas coloured by the .ansi-* classes above. *)
-val pages_css = pages_css ^ "\n    .outline {\n      background: #000000;\n      color: #e5e5e5;\n      font-family: 'DejaVu Sans Mono', 'JetBrains Mono', monospace;\n      font-size: 0.92rem;\n      line-height: 1.35;\n      padding: 1rem 1.25rem;\n      border-radius: 0.5rem;\n      white-space: pre-wrap;\n      overflow-wrap: anywhere;\n    }\n    .outline a.ol-num { color: #9ca3af; text-decoration: none; }\n    .outline a.ol-num:hover { text-decoration: underline; }\n    .outline .ol-name { color: #ffffff; font-weight: 700; text-decoration: underline; text-underline-offset: .15em; }\n    .outline .ol-kind { font-weight: 700; }\n    .outline .ol-Typ, .ol-Sort { color: #f0abfc; }\n    .outline .ol-Symb { color: #a78bfa; }\n    .outline .ol-Notation { color: #c4b5fd; }\n    .outline .ol-comment { color: #73c097; color: color-mix(in srgb, #4ade80 50%, #9ca3af 50%); }\n    .outline .ol-Axm { color: #f87171; }\n    .outline .ol-Pst { color: #fb923c; }\n    .outline .ol-Def { color: #38bdf8; }\n    .outline .ol-Thm { color: #4ade80; }\n    .outline .ol-Lem { color: #86efac; }\n    .outline .ol-Rul { color: #fbbf24; }\n    .outline .ol-Stm { color: #c084fc; }\n    .outline .ol-side { color: #fde68a; }\n    .outline .ol-head { color: #60a5fa; font-weight: 700; }\n    .outline summary.ol-head { cursor: pointer; margin: 0.35rem 0; }\n    .outline details.ol-sec details.ol-sec { margin-left: 2ch; padding-left: 1ch; border-left: 1px solid #374151; }\n    .outline details.ol-lemmas { margin-left: 7ch; }\n    .outline details.ol-lemmas > summary.ol-head { color: #86efac; font-weight: 400; margin: 0; }\n  ";
+val pages_css = pages_css ^ "\n    .outline {\n      background: #000000;\n      color: #e5e5e5;\n      font-family: 'DejaVu Sans Mono', 'JetBrains Mono', monospace;\n      font-size: 0.92rem;\n      line-height: 1.35;\n      padding: 1rem 1.25rem;\n      border-radius: 0.5rem;\n      white-space: pre-wrap;\n      overflow-wrap: anywhere;\n    }\n    .outline a.ol-num { color: #9ca3af; text-decoration: none; }\n    .outline a.ol-num:hover { text-decoration: underline; }\n    .outline .ol-name { color: #ffffff; font-weight: 700; text-decoration: underline; text-underline-offset: .15em; }\n    .outline .ol-kind { font-weight: 700; }\n    .outline .ol-Typ, .ol-Sort { color: #f0abfc; }\n    .outline .ol-Symb { color: #a78bfa; }\n    .outline .ol-Notation, .ol-Judgement { color: #c4b5fd; }\n    .outline .ol-comment { color: #73c097; color: color-mix(in srgb, #4ade80 50%, #9ca3af 50%); }\n    .outline .ol-Axm { color: #f87171; }\n    .outline .ol-Pst { color: #fb923c; }\n    .outline .ol-Def { color: #38bdf8; }\n    .outline .ol-Thm { color: #4ade80; }\n    .outline .ol-Lem { color: #86efac; }\n    .outline .ol-Rul { color: #fbbf24; }\n    .outline .ol-Stm { color: #c084fc; }\n    .outline .ol-side { color: #fde68a; }\n    .outline .ol-head { color: #60a5fa; font-weight: 700; }\n    .outline summary.ol-head { cursor: pointer; margin: 0.35rem 0; }\n    .outline details.ol-sec details.ol-sec { margin-left: 2ch; padding-left: 1ch; border-left: 1px solid #374151; }\n    .outline details.ol-lemmas { margin-left: 7ch; }\n    .outline details.ol-lemmas > summary.ol-head { color: #86efac; font-weight: 400; margin: 0; }\n  ";
 
 fun str_replace target replacement s =
   let
@@ -262,6 +262,9 @@ val schemaWord = "Schema";
    #4ade80) and its gray (.ol-num, #9ca3af): .ol-comment, #73c097 = color-mix of the two. *)
 val symbolWord = "Symb";
 val notationWord = "Notation";
+(* [WHY] Operator 2026-12-10: the typing colon is not a notation. It is the punctuation of a
+   judgement (p : A) or of a binder declaration (x : A), so its outline row has its own kind. *)
+val judgementWord = "Judgement";
 val commentMark = "#";
 fun outline_comment_text s = if s = "" then "" else commentMark ^ " " ^ s;
 fun outline_comment_html s =
@@ -333,6 +336,7 @@ val shared_word_symbols : (string * string * string * string) list = [
   ("Family",         "symbols/family-pred.html", "Family predicate / sort", "\\mathsf{Family}"),
   ("class-function", "symbols/class-func-pred.html", "Is a class-function unary predicate symbol", "\\mathsf{class\\text{-}function}"),
   ("injective",      "symbols/injective-pred.html", "Is injective unary predicate symbol", "\\mathsf{injective}"),
+  ("class-injection", "symbols/class-injection-pred.html", "Is a class-injection unary predicate symbol", "\\mathsf{class\\text{-}injection}"),
   ("function",       "symbols/func-pred.html", "Is a set-sized function unary predicate symbol", "\\mathsf{function}"),
   ("Func",           "symbols/func-pred.html", "Function predicate / sort", "\\mathsf{Func}"),
   ("semi-singleton", "symbols/semi-singleton-pred.html", "Has at most one element unary predicate symbol", "\\mathsf{semi\\text{-}singleton}"),
@@ -866,8 +870,9 @@ fun outline_tree {spec : outline_spec_line list,
     val variables = List.filter isVariable unplaced
     val unplacedConstants = List.filter (fn r => #kind r = symbolWord) unplaced
     val notations = List.filter (fn r => #kind r = notationWord) unplaced
+    val judgements = List.filter (fn r => #kind r = judgementWord) unplaced
     val unplacedOthers = List.filter (fn r => not (isType r orelse isVariable r) andalso
-      #kind r <> symbolWord andalso #kind r <> notationWord) unplaced
+      #kind r <> symbolWord andalso #kind r <> notationWord andalso #kind r <> judgementWord) unplaced
     val orphanLemmas = List.filter (fn r =>
       case ownerOf (#name r) of SOME e => not (isPlaced e) | NONE => true) lemmas
     fun extraName l = case extra l of SOME n => n | NONE => "Other lemmas"
@@ -881,7 +886,7 @@ fun outline_tree {spec : outline_spec_line list,
     fun leading (title, rs) = if List.null rs then [] else [section (title, true, NONE, List.map item rs)]
     val unsorted = if List.null unplacedOthers then []
                    else [section ("Not yet sorted", true, NONE, List.map item unplacedOthers)]
-  in leading ("Types", unplacedTypes) @ leading ("Notation", notations) @ leading ("Variables and parameters", variables) @ leading ("Constants", unplacedConstants) @
+  in leading ("Types", unplacedTypes) @ leading ("Judgements", judgements) @ leading ("Notation", notations) @ leading ("Variables and parameters", variables) @ leading ("Constants", unplacedConstants) @
      tree @ unsorted @ extraSections end;
 
 fun outline_count (OlSection {children, ...}) = List.foldl (fn (c, n) => n + outline_count c) 0 children

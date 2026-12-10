@@ -132,16 +132,15 @@ fun injection base D C term range injective =
     val nv = DefGen.fresh_var ()
     val n = EVar nv
     val nD = hyp (In n D :: base) (In n D)
-    val inject = unf def_injective_cert [graph]
-    val quantified = #2 (conjunction (rhs inject))
-    val (v1,r1) = dest_fora quantified
-    val (v2,r2) = dest_fora r1
-    val condition = #1 (dest_impl r2)
+    val v1 = DefGen.fresh_var ()
+    val v2 = DefGen.fresh_var ()
+    val condition = And (And (In (EVar v1) (dom graph)) (In (EVar v2) (dom graph)))
+                        (Eq (EInject (CHValOf (graph,EVar v1))) (EInject (CHValOf (graph,EVar v2))))
     val hh = hyp (condition :: base) condition
     val one = fromDomain (andE1 (andE1 hh))
     val two = fromDomain (andE2 (andE1 hh))
     val termsEqual = eqTrans (eqSym (value one)) (eqTrans (andE2 hh) (value two))
-    val inj = bwd inject (andI cf (allI v1 (allI v2 (impI (injective one two termsEqual)))))
+    val inj = class_injection_intro graph cf (allI v1 (allI v2 (impI (injective one two termsEqual))))
 
     val exactDomain = eqI (subI (dom graph) D nv (fromDomain (hyp (In n (dom graph) :: base) (In n (dom graph)))))
                           (subI D (dom graph) nv (inDomain nD))
@@ -166,7 +165,8 @@ val comparisonByExtension =
     val forward = choose (fwd order (hyp [le] le)) (fn g => fn pair =>
       let val mapping = fwd (unf def_class_map_cert [g,a,b]) (andE1 pair)
           val facts = andE1 mapping
-      in exI extended g (andI (andI (andI (andE1 facts) (eq_sub2 (andE2 facts))) (andE2 mapping)) (andE2 pair)) end)
+      in exI extended g (andI (andI (andI (andE1 facts) (eq_sub2 (andE2 facts))) (andE2 mapping))
+                              (andE2 (class_injection_parts g (andE2 pair)))) end)
     val reverse = choose (hyp [extended] extended) (fn g => fn contract =>
       let val base = gl_of contract
           val bounds = andE1 contract
@@ -174,7 +174,7 @@ val comparisonByExtension =
           val range = andE2 bounds
           val cf = andE1 (andE1 bounds)
           val sets = fwd (unf def_set_valued_cert [g]) (andE2 (fwd (unf def_class_function_cert [g]) cf))
-          val oneToOne = andE2 (fwd (unf def_injective_cert [g]) (andE2 contract))
+          val oneToOne = injective_values g (andE2 contract)
           fun inDom m = subE (lift (gl_of m) domain) m
           fun image m =
             let val x = #1 (dest_in (concl m))
@@ -209,7 +209,7 @@ fun setOfRange setI D operation representatives =
         val cf = andE1 (andE1 mapping)
         val domIncludes = eq_sub2 (andE2 (andE1 mapping))
         val imageBound = andE2 mapping
-        val oneToOne = andE2 (fwd (unf def_injective_cert [j]) (andE2 contract))
+        val oneToOne = class_injection_values j (andE2 contract)
         val sets = fwd (unf def_set_valued_cert [j])
                        (andE2 (fwd (unf def_class_function_cert [j]) cf))
         val uv = DefGen.fresh_var ()

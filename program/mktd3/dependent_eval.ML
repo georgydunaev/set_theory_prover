@@ -937,14 +937,26 @@ struct
       in Pi (d,TClass,Pi (f,TClass,impl (indexedUnionPremises u (Var d) (Var f),
                                         inT (App (Const "Union",image)) u))) end
 
+    (* [WHY] Operator 2026-12-10: "at most one" is a defined quantifier, AtMostOne P, on a
+       predicate P : Class -> Prop; Injective says that every y has at most one preimage, and
+       a class-injection is a class-function that is injective. *)
+    fun atMostOneBody p =
+      let val avoid = freeVars p
+          val x = fresh "x" avoid
+          val u = fresh "u" (x :: avoid)
+      in Pi (x, TClass, Pi (u, TClass, impl (App (p, Var x), impl (App (p, Var u), Id (TClass, Var x, Var u))))) end
+    fun atMostOne (x, body) = App (Const "AtMostOne", Lam (x, TClass, body))
+
     fun injectiveBody f =
-      let val x = Var "x" and u = Var "u" and y = Var "y"
-          val oneToOne = Pi ("x", TClass, Pi ("u", TClass, Pi ("y", TClass,
-            impl (edge x y f, impl (edge u y f, Id (TClass, x, u))))))
-      in andP (App (Const "ClassFunction",f), oneToOne) end
+      let val avoid = freeVars f
+          val y = fresh "y" avoid and x = fresh "x" avoid
+      in Pi (y, TClass, atMostOne (x, edge (Var x) (Var y) f)) end
+
+    fun classInjectionBody f = andP (App (Const "ClassFunction", f), App (Const "Injective", f))
 
     fun cardLessEqBody a b =
-      existsP ("G", TClass, andP (classMap (Var "G") a b, App (Const "Injective", Var "G")))
+      let val g = fresh "G" (freeVars a @ freeVars b)
+      in existsP (g, TClass, andP (classMap (Var g) a b, App (Const "ClassInjection", Var g))) end
 
     fun familyOver name f g domain = App (App (App (Const name, f), g), domain)
     fun familyComparisonOver relation f g domain =
@@ -1050,7 +1062,9 @@ struct
       DefPred ("ClassFunction", 1, classFunctionBody (v 1)),
       DefClass ("IdentityClassFunction", identityClassBody),
       DefPred ("IndexedUnionClosed", 1, indexedUnionBody (v 1)),
+      DefType ("AtMostOne", [Pi ("_", TClass, TProp)], atMostOneBody (v 1)),
       DefPred ("Injective", 1, injectiveBody (v 1)),
+      DefPred ("ClassInjection", 1, classInjectionBody (v 1)),
       DefPred ("CardLessEq", 2, cardLessEqBody (v 1) (v 2)),
       DefPred ("Func", 1, Pi ("x", TClass, Pi ("y", TClass, Pi ("z", TClass,
                  impl (andP (inT (dp (Var "x") (Var "y")) (v 1), inT (dp (Var "x") (Var "z")) (v 1)),

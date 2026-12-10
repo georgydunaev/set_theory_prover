@@ -684,7 +684,7 @@ struct
         else if s = "THEN" orelse s = "ELSE" orelse s = "FI"
            orelse s = "set" orelse s = "proper" orelse s = "universe" orelse s = "class-universe"
            orelse s = "singleton" orelse s = "family" orelse s = "function"
-           orelse s = "class-function" orelse s = "injective" orelse s = "set-valued"
+           orelse s = "class-function" orelse s = "class-injection" orelse s = "injective" orelse s = "set-valued"
            orelse s = "concentrated" orelse s = "flat" orelse s = "transitive" then
           raise AnsiiParseError ("Reserved keyword '" ^ s ^ "' cannot be a class variable")
         else
@@ -795,6 +795,8 @@ struct
           (EInject (HPClassFunc t1), rest2)
       | TOK_IDENT "injective" :: rest2 =>
           (EInject (HPInjective t1), rest2)
+      | TOK_IDENT "class-injection" :: rest2 =>
+          (EInject (HPClassInjection t1), rest2)
       | TOK_IDENT "set-valued" :: rest2 =>
           (EInject (HPSetValued t1), rest2)
       | TOK_IDENT "transitive" :: rest2 =>
@@ -1101,8 +1103,9 @@ struct
     ((g_greek_small_mu ^ "_" ^ g_greek_small_rho), "mu_rho"),
     ((g_greek_small_mu ^ "^val_" ^ g_greek_small_rho), "mu_val_rho"),
     (("Val_" ^ g_greek_small_rho), "Val_rho"),
-    (* [WHY] AtMostOne prints as exists-<=-1 (libs/notation.ML); its ASCII form is the "!" binder. *)
-    ((g_there_exists ^ g_less_than_or_equal_to ^ "1"), "!"),
+    (* [WHY] The alternative display of AtMostOne (s_at_most_one_counting, libs/notation.ML)
+       is still read; its ASCII form is the "!" binder. *)
+    (s_at_most_one_counting, "!"),
     ((g_there_exists ^ "! "), "exists! "),
     ((g_there_exists ^ "!"), "exists! "),
     ((g_em_dash ^ g_rightwards_arrow), " --> "),

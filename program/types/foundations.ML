@@ -2565,6 +2565,7 @@ val _ = CheckSelection.useIfNeeded "types/conditional_from_comprehension.ML";
 val _ = CheckSelection.useIfNeeded "types/class_equality.ML";
 val _ = CheckSelection.useIfNeeded "types/eq_subst.ML";
 val _ = CheckSelection.useIfNeeded "types/numerals.ML";
+val _ = CheckSelection.useIfNeeded "types/class_injections.ML";
 val _ = CheckSelection.useIfNeeded "types/universal_class_size.ML";
 val _ = CheckSelection.useIfNeeded "types/universe_definitions.ML";
 val _ = CheckSelection.useIfNeeded "types/type_conditionals.ML";
@@ -2590,7 +2591,6 @@ val _ = CheckSelection.useIfNeeded "types/empty_recursion_approximation.ML";
 val _ = CheckSelection.useIfNeeded "types/successor_recursion_approximation.ML";
 val _ = CheckSelection.useIfNeeded "types/limit_recursion_approximation.ML";
 val _ = CheckSelection.useIfNeeded "types/def_generators_apply.ML";
-val _ = CheckSelection.useIfNeeded "types/former_definition_names.ML";
 
 (** All 52 conservative definitions in entries.ML are certified and registered
     in program/newchecker/06_definitions.ML and program/types/universe_definitions.ML

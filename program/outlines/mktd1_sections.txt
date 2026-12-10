@@ -48,7 +48,7 @@ def_has_concentrated_values
 def_flat_values
 def_family
 def_class_function
-def_injective_class_function
+def_injective
 def_set_function
 def_semi_singleton
 def_semi_singleton_subclass
@@ -72,6 +72,7 @@ def_inductive_class
 def_omega
 def_class_lists
 == Cardinals
+def_class_injection
 def_class_map
 def_card_less_eq
 def_cardinality

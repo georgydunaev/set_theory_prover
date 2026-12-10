@@ -50,12 +50,13 @@ def_has_concentrated_values
 def_flat_values
 def_family
 def_class_function
-def_injective_class_function
+def_injective
 def_set_function
 def_semi_singleton
 def_semi_singleton_subclass
 thm_family_evaluation
 thm_sigma_model
+def_class_injection
 def_class_map
 def_card_less_eq
 thm_card_less_eq_iff_injection_on_superdomain

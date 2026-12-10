@@ -48,8 +48,6 @@ sig
   val register_alias : string -> def_cert -> def_cert
   (* true for a name registered by register_alias (a second name of an existing definition) *)
   val is_alias : string -> bool
-  (* register_former_name old new: lookups of old resolve to new (renamed definitions) *)
-  val register_former_name : string -> string -> unit
   val lookup_cert : string -> def_cert
   val def_unchecked_assumption : def_cert -> string option
   val def_name : def_cert -> string
@@ -578,24 +576,8 @@ struct
       | _ =>
           raise KernelDefinitionError ("Class definition '" ^ name ^ "' LHS must be a class constant/operator head, not a bare variable.")
 
-  (* [WHY] Operator 2026-12-05: definition names became lowercase snake_case
-     (DefVonNeumannStageLaws -> def_von_neumann_stage_laws). A former name is not a second
-     registry entry (unlike an alias, it is not listed by list_registered_names, so no generator
-     runs over it twice); it only makes a lookup of the old name find the renamed definition. *)
-  val former_names : (string * string) list ref = ref []
-  fun register_former_name (old: string) (new: string) : unit =
-    former_names := (old, new) :: !former_names
-
   fun lookup_raw (name: string) : def_cert option =
-    case List.find (fn (nm, _) => nm = name) (!registry) of
-        SOME (_, c) => SOME c
-      | NONE =>
-          (case List.find (fn (old, _) => old = name) (!former_names) of
-               SOME (_, new) =>
-                 (case List.find (fn (nm, _) => nm = new) (!registry) of
-                      SOME (_, c) => SOME c
-                    | NONE => NONE)
-             | NONE => NONE)
+    Option.map #2 (List.find (fn (nm, _) => nm = name) (!registry))
 
   fun is_registered (name: string) : bool =
     Option.isSome (lookup_raw name)
@@ -1803,44 +1785,44 @@ val def_class_function_cert : KernelDefinitions.def_cert =
     }
   end;
 
-(* def_injective_class_function (with backward-compatible aliases "def_injective_function" and "def_injective"):
-   forall (F:Class), (F injective) <->
-     ((F class-function) /\
-      forall (x:Class) (y:Class), ((((x in Dom(F)) /\ (y in Dom(F))) /\ (F(x) = F(y))) -> (x = y))) *)
+(* def_injective (operator 2026-12-10: defined with the at-most-one quantifier):
+   forall (F:Class), (F injective) <-> forall (y:Class), !(x:Class). ((x in Dom(F)) /\ (F(x) = y))
+   Every value has at most one argument in the domain; F need not be a class-function. *)
 val def_injective_cert : KernelDefinitions.def_cert =
   let
     open GlobVar
   in
     KernelDefinitions.new_pred_definition {
-      name = "def_injective_class_function",
+      name = "def_injective",
       params = [LVariable_id vF],
       extra_bound = [LVariable_id vx, LVariable_id vy],
       lhs = fn [F] => EInject (HPInjective F)
-             | _ => raise (excErr "def_injective_class_function: arity mismatch"),
+             | _ => raise (excErr "def_injective: arity mismatch"),
       rhs = fn [F] => (fn [LVariable_id x, LVariable_id y] =>
         let
-          val kon = EInject (HPClassFunc F)
-          val con3 =
-            Fora (TyVariable_id (x, TClass))
-              (Fora (TyVariable_id (y, TClass))
-                (EInject (HP (TpImpl (
-                  EInject (HP (TpAnd (
-                    EInject (HP (TpAnd (
-                      EInject (HP (TpIn (EVar x, EInject (CHDom F)))),
-                      EInject (HP (TpIn (EVar y, EInject (CHDom F))))
-                    ))),
-                    EInject (HPEq (
-                      EInject (CHValOf (F, EVar x)),
-                      EInject (CHValOf (F, EVar y))
-                    ))
-                  ))),
-                  EInject (HPEq (EVar x, EVar y))
-                )))))
+          val preimage =
+            EInject (HP (TpAnd (
+              EInject (HP (TpIn (EVar x, EInject (CHDom F)))),
+              EInject (HPEq (EInject (CHValOf (F, EVar x)), EVar y)))))
         in
-          EInject (HP (TpAnd (kon, con3)))
+          Fora (TyVariable_id (y, TClass))
+            (EInject (HP (TpBinder ("AtMostOne",
+               Fm_TyBound_id (TyBound_id (TyVariable_id (x, TClass), preimage))))))
         end
-       | _ => raise (excErr "def_injective_class_function: extra_bound mismatch"))
-       | _ => raise (excErr "def_injective_class_function: params mismatch")
+       | _ => raise (excErr "def_injective: extra_bound mismatch"))
+       | _ => raise (excErr "def_injective: params mismatch")
+    }
+  end;
+
+(* def_class_injection: forall (F:Class), (F class-injection) <-> ((F class-function) /\ (F injective)) *)
+val def_class_injection_cert : KernelDefinitions.def_cert =
+  let open GlobVar in
+    KernelDefinitions.new_pred_definition {
+      name = "def_class_injection", params = [LVariable_id vF], extra_bound = [],
+      lhs = fn [F] => EInject (HPClassInjection F) | _ => raise Fail "def_class_injection: arity",
+      rhs = fn [F] => (fn [] => And (EInject (HPClassFunc F)) (EInject (HPInjective F))
+                         | _ => raise Fail "def_class_injection: binders")
+             | _ => raise Fail "def_class_injection: arguments"
     }
   end;
 
@@ -1865,7 +1847,7 @@ val def_card_lesseq_cert = let open GlobVar in
     name = "def_card_less_eq", params = List.map LVariable_id [vA,vB], extra_bound = [LVariable_id vG],
     lhs = fn [a,b] => EInject (HPLessEq (a,b)) | _ => raise Fail "cardinal comparison arity",
     rhs = fn [a,b] => (fn [LVariable_id g] => Exis (TyVariable_id (g,TClass))
-      (And (fmClassMap (EVar g,a,b)) (EInject (HPInjective (EVar g))))
+      (And (fmClassMap (EVar g,a,b)) (EInject (HPClassInjection (EVar g))))
       | _ => raise Fail "cardinal comparison binder") | _ => raise Fail "cardinal comparison arguments"
   }
 end;

@@ -16,7 +16,7 @@
     thm_omega_cardinal thm_3_65_omega_cardinal  Card(omega)
 
   L3 avoids building new functions.  It proves by induction on n:
-    P(n) = forall f X. ~(f injective /\ X c= Dom(f) /\ f[X] c= n /\ Inf(X)),
+    P(n) = forall f X. ~(f class-injection /\ X c= Dom(f) /\ f[X] c= n /\ Inf(X)),
     Inf(X) = (exists x. x in X) /\ X c= On /\ forall x in X. exists y in X. x in y.
   In the step, X' = {x | x in X /\ ~(f(x) = n)} keeps Inf, because at most one element of X has
   the value n (f is injective) and members of On are transitive.  omega satisfies Inf
@@ -231,7 +231,7 @@ local
   val w = EVar vw
   val p = EVar vp
   val q = EVar vq
-  fun injP t = EInject (HPInjective t)
+  fun injP t = EInject (HPClassInjection t)
   fun dom t = EInject (CHDom t)
   fun img t A = EInject (CHImage (t, A))
   fun vof t c = EInject (CHValOf (t, c))
@@ -241,31 +241,31 @@ local
   fun hP g S m = And (And (And (injP g) (Sub S (dom g))) (Sub (img g S) m)) (infP S)
   fun phi3 m = Fa vf (Fa vX (Neg (hP f X m)))
 
-  (* |- forall F P R. (F injective) --> ((((P in Dom F) /\ (R in Dom F)) /\ (F(P) = F(R))) --> (P = R)),
+  (* |- forall F P R. (F class-injection) --> ((((P in Dom F) /\ (R in Dom F)) /\ (F(P) = F(R))) --> (P = R)),
      with fresh bound names, so any terms can be substituted *)
   val th_inj_l =
     let
       val vF' = DefGen.fresh_var () val vP' = DefGen.fresh_var () val vR' = DefGen.fresh_var ()
       val F' = EVar vF' val P' = EVar vP' val R' = EVar vR'
       val gl = [injP F']
-      val th_all = andE2 (fwd (unf def_injective_cert [F']) (hyp gl (injP F')))
+      val th_all = class_injection_values F' (hyp gl (injP F'))
     in
       allI vF' (allI vP' (allI vR' (impI (allE th_all [P', R']))))
     end
-  (* gl |- f injective, gl |- s in Dom f, gl |- t in Dom f, gl |- f(s) = f(t)  ==>  gl |- s = t *)
+  (* gl |- f class-injection, gl |- s in Dom f, gl |- t in Dom f, gl |- f(s) = f(t)  ==>  gl |- s = t *)
   fun inj_apply thInj thS thT thEq =
     let
-      val g = case concl thInj of EInject f => (case destHPInjective f of SOME g => g | NONE => err "inj_apply") | _ => err "inj_apply"
+      val g = case concl thInj of EInject f => (case destHPClassInjection f of SOME g => g | NONE => err "inj_apply") | _ => err "inj_apply"
       val (s, _) = dest_in (concl thS)
       val (t, _) = dest_in (concl thT)
     in
       mp (use (allE th_inj_l [g, s, t]) thInj) (andI (andI thS thT) thEq)
     end
-  (* gl |- f injective  ==>  gl |- forall x. (x in Dom f --> f(x) set) *)
+  (* gl |- f class-injection  ==>  gl |- forall x. (x in Dom f --> f(x) set) *)
   fun inj_sv thInj =
     let
-      val g = case concl thInj of EInject f => (case destHPInjective f of SOME g => g | NONE => err "inj_sv") | _ => err "inj_sv"
-      val th_cf = andE1 (fwd (unf def_injective_cert [g]) thInj)
+      val g = case concl thInj of EInject f => (case destHPClassInjection f of SOME g => g | NONE => err "inj_sv") | _ => err "inj_sv"
+      val th_cf = class_injection_function g thInj
       val th_sv = andE2 (fwd (unf def_class_function_cert [g]) th_cf)
     in
       fwd (unf def_set_valued_cert [g]) th_sv
@@ -856,7 +856,7 @@ local
       val vy_ = val_I th_y
       val th_xy = eqTrans (eqSym vx_) (eqTrans (andE2 th_h) vy_)
     in
-      bwd (unf def_injective_cert [eI]) (andI th_I_cf (allI vx (allI vy (impI th_xy))))
+      class_injection_intro eI th_I_cf (allI vx (allI vy (impI th_xy)))
     end
   val th_om_sub_dom = subI om (dom eI) vx (dom_I_intro (hyp [In x om] (In x om)))
   val th_img_sub =

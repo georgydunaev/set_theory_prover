@@ -228,7 +228,9 @@ struct
     ("Card", Pi ("_", TClass, TProp)),
     ("CardOf", Pi ("_", TClass, TClass)),
     ("ClassMap", Pi ("_", TClass, Pi ("_", TClass, Pi ("_", TClass, TProp)))),
+    ("AtMostOne", Pi ("_", Pi ("_", TClass, TProp), TProp)),
     ("Injective", Pi ("_", TClass, TProp)),
+    ("ClassInjection", Pi ("_", TClass, TProp)),
     ("CardLessEq", Pi ("_", TClass, Pi ("_", TClass, TProp))),
     ("ClassPreuniverse", Pi ("_", TClass, TProp)),
     ("LimitOrd", Pi ("_", TClass, TProp)),
@@ -1164,7 +1166,7 @@ struct
       fun edge u v = In (apps (Const "DOPair") [u,v]) f
       fun totalAt u v = And (In v a) (edge u v)
       val mapF = apps (Const "ClassMap") [f,UnivV,a]
-      val graph = And mapF (App (Const "Injective", f))
+      val graph = And mapF (App (Const "ClassInjection", f))
       val le = apps (Const "CardLessEq") [UnivV,a]
       val eligible = comprehension "a%" (And (In a on) le)
       fun omitted u v = And (edge u v) (neg (In v u))
@@ -1179,7 +1181,10 @@ struct
       val output = Var "output%"
       val zInA = Fst output
       val edgeDZ = Snd output
-      val sourceEq = apps (Snd (asType (injectiveBody f) (Snd (Var "graph%")))) [diagonal,s,z,edgeDZ,Fst (Var "omits%")]
+      val injective = asType (injectiveBody f) (Snd (asType (classInjectionBody f) (Snd (Var "graph%"))))
+      val preimages = Pi ("x%", TClass, Pi ("u%", TClass,
+                        Impl (edge (Var "x%") z) (Impl (edge (Var "u%") z) (Eq (Var "x%") (Var "u%")))))
+      val sourceEq = apps (asType preimages (App (injective, z))) [diagonal,s,edgeDZ,Fst (Var "omits%")]
       val zInS = Transport (TClass, Lam ("w%", TClass, In z (Var "w%")),
                            diagonal, s, sourceEq, Var "inside%")
       val outside = Lam ("inside%", In z diagonal,
@@ -5433,7 +5438,13 @@ struct
     val def_first_projection = projection 338 "def_first_projection" "DunaevPr1" (Const "set1")
     val def_second_projection = projection 339 "def_second_projection" "DunaevPr2" (Const "set2")
     val def_class_map = definition 334 "def_class_map" ["F","A","B"] "ClassMap" (classMapBody f a b)
-    val def_injective_class_function = definition 335 "def_injective_class_function" ["F"] "Injective" (injectiveBody f)
+    val def_at_most_one : TheoremRecord =
+      let val p = Var "P" and pTy = Pi ("_", TClass, TProp)
+          val lhs = App (Const "AtMostOne", p) and rhs = atMostOneBody p
+      in {id = 365, name = "def_at_most_one", statement = Pi ("P", pTy, Iff lhs rhs),
+          proofProgram = Lam ("P", pTy, DefIff lhs rhs)} end
+    val def_injective = definition 335 "def_injective" ["F"] "Injective" (injectiveBody f)
+    val def_class_injection = definition 366 "def_class_injection" ["F"] "ClassInjection" (classInjectionBody f)
     val def_card_less_eq = definition 336 "def_card_less_eq" ["A","B"] "CardLessEq" (cardLessEqBody a b)
   end
 
@@ -5774,7 +5785,9 @@ struct
     def_first_projection,
     def_second_projection,
     def_class_map,
-    def_injective_class_function,
+    def_at_most_one,
+    def_injective,
+    def_class_injection,
     def_card_less_eq
   ]
 
@@ -5825,7 +5838,9 @@ struct
     "def_first_projection",
     "def_second_projection",
     "def_class_map",
-    "def_injective_class_function",
+    "def_at_most_one",
+    "def_injective",
+    "def_class_injection",
     "def_card_less_eq",
     "def_is_set",
     "def_is_proper",

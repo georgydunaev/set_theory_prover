@@ -172,13 +172,13 @@ fun class_function_def_fm () : Truth.Expression =
 val class_function_def_entry_fm = class_function_def_fm;
 
 
-val _ = KernelDefinitions.register_alias "def_injective_function" def_injective_cert;
-val _ = KernelDefinitions.register_alias "def_injective" def_injective_cert;
-
 fun injective_def_fm () : Truth.Expression =
   KernelDefinitions.def_formula def_injective_cert;
 
 val injective_def_entry_fm = injective_def_fm;
+
+fun class_injection_def_fm () : Truth.Expression =
+  KernelDefinitions.def_formula def_class_injection_cert;
 
 (* def_set_function (with backward-compatible alias "def_function"):
    forall (f:Class), (f function) <-> ((f class-function) /\ (f set)) *)
@@ -6942,7 +6942,6 @@ val (
   thm_reduced_var_subst_laws,
   thm_reduced_var_subst_idempotent_self,
   thm_reduced_var_subst_chain_same_var,
-  thm_injective_class_function_to_family,
   thm_unary_inter_subclass_bininter
 ) =
   let
@@ -7169,20 +7168,6 @@ val (
     val th_sv_laws_full =
       AndR th_sv_laws (AndR th_sv_idemp_self th_sv_chain_same)
 
-    (* Adaptation lemma for def_injective_class_function:
-       forall F, (F injective) -> ((F class-function) /\ ((F family) /\ (F set-valued))) *)
-    val fm_F_inj = EInject (HPInjective ctF)
-    val c_F_inj = ctx1 fm_F_inj
-    val th_def_inj = Thm.KernelDef def_injective_cert [lvF, lvx, lvy]
-    val th_def_cf = Thm.KernelDef def_class_function_cert [lvF]
-    val th_F_inj_unf =
-      def_to_elim (Weak c_F_inj (inst (lo_class ctF) th_def_inj)) (Ident Fau fm_F_inj)
-    val th_F_cf = and_elim1_I th_F_inj_unf
-    val th_F_fam_sv =
-      def_to_elim (Weak c_F_inj (inst (lo_class ctF) th_def_cf)) th_F_cf
-    val th_inj_to_cf_and_fam =
-      close_forall vF (AndR th_F_cf th_F_fam_sv)
-
     (* Unary vs. Binary Intersection Inclusion Lemma:
        forall K A B, ((A in K) /\ (B in K)) -> (Inter(K) c= (A n B))
        Proves in MKTD1-system that the unary intersection Inter(K) of a class K
@@ -7236,7 +7221,6 @@ val (
      th_sv_laws_full,
      th_sv_idemp_self,
      th_sv_chain_same,
-     th_inj_to_cf_and_fam,
      th_uinter_sub_bininter)
   end;
 val thm_reduced_var_subst_laws = Thm.name_theorem "thm_reduced_var_subst_laws" thm_reduced_var_subst_laws;  (* #8220: cited by name *)
@@ -7250,7 +7234,6 @@ val _ =
      thm_reduced_var_subst_laws,
      thm_reduced_var_subst_idempotent_self,
      thm_reduced_var_subst_chain_same_var,
-     thm_injective_class_function_to_family,
      thm_unary_inter_subclass_bininter];
 
 fun reduced_var_subst_def_entry_fm () : Truth.Expression =

@@ -195,7 +195,7 @@ The ordered pair of Dunaev
 Class-functions and families
   Functions and families whose values may be proper classes, with evaluation and domain
   (def_class_function, def_family, def_value_at_arg, def_big_domain, def_relational_image,
-  def_injective_class_function), and predicates on their values (def_is_set_valued,
+  def_injective), and predicates on their values (def_is_set_valued,
   def_has_concentrated_values, def_flat_values). Status: experimental.
 
 Semi-singletons and family evaluation

@@ -626,9 +626,14 @@ fun raw_kernel_metadata slug =
          ["def_class_function"])
     | "injective-pred.html" =>
         ("HP (TpSymbol (\"injective\", true, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPInjective]",
-         "1. Class-function term F : Class.Expression",
+         "1. Class term F : Class.Expression",
          ("No " ^ g_em_dash ^ " Unary Postfix Predicate Symbol (Injectivity, Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
-         ["def_injective_class_function"])
+         ["def_injective"])
+    | "class-injection-pred.html" =>
+        ("HP (TpSymbol (\"class-injection\", true, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPClassInjection]",
+         "1. Class term F : Class.Expression",
+         ("No " ^ g_em_dash ^ " Unary Hyphenated Postfix Predicate Symbol (Injective Class-Function, Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
+         ["def_class_injection"])
     | "func-pred.html" =>
         ("HP (TpSymbol (\"function\", true, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPFunc]",
          "1. Class-function term f : Class.Expression",
@@ -1216,6 +1221,8 @@ fun raw_formation_rule_info lookup_formation_index slug =
             ("FormUnaryClassPred", mk_form_unary (("F", "Class.Expression"), "(F class-function)", "Fm"))
         | "injective-pred.html" =>
             ("FormUnaryClassPred", mk_form_unary (("F", "Class.Expression"), "(F injective)", "Fm"))
+        | "class-injection-pred.html" =>
+            ("FormUnaryClassPred", mk_form_unary (("F", "Class.Expression"), "(F class-injection)", "Fm"))
         | "func-pred.html" =>
             ("FormUnaryClassPred", mk_form_unary (("f", "Class.Expression"), "(f function)", "Fm"))
         | "semi-singleton-pred.html" =>

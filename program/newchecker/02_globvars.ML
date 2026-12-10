@@ -258,6 +258,8 @@ val HPSetValued    : Class.Expression -> Truth.Expre = HPSymClass1Post "set-valu
 val HPClassFunc    : Class.Expression -> Truth.Expre = HPSymClass1Post "class-function";
 val HPInjective    : Class.Expression -> Truth.Expre = HPSymClass1Post "injective";
 val destHPInjective = destHPSymClass1 "injective";
+val HPClassInjection : Class.Expression -> Truth.Expre = HPSymClass1Post "class-injection";
+val destHPClassInjection = destHPSymClass1 "class-injection";
 val HPFunc         : Class.Expression -> Truth.Expre = HPSymClass1Post "function";
 
 val HPFora     : Fm_TyBound_t -> Truth.Expre = HP o TpFora ;

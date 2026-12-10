@@ -17,7 +17,7 @@ local
            val domain = eq_sub2 (andE2 (andE1 mapping))
            val setValue = fwd (unf def_set_valued_cert [f])
              (andE2 (fwd (unf def_class_function_cert [f]) (andE1 (andE1 mapping))))
-           val single = andE2 (fwd (unf def_injective_cert [f]) (andE2 witness))
+           val single = class_injection_values f (andE2 witness)
            fun inDomain m = subE (lift (gl_of m) domain) m
            fun valueIn m =
              let

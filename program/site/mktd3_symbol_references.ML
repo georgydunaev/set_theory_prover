@@ -5,6 +5,7 @@ struct
   datatype role = Primary of {name: string, definition: string option}
                 | NotationFor of string
                 | Standalone
+                | Judgement  (* punctuation of a judgement or binder declaration, not a notation *)
   type reference = {slug: string, title: string, explanation: string, role: role,
                     related: (string * string) list}
   fun primary name = Primary {name = name, definition = NONE}
@@ -50,7 +51,7 @@ struct
     {slug = "type-sort", title = "Type and the large levels", role = Standalone,
      explanation = ("Type alone is the sort of all types; it is not itself a type. The large sorts are " ^ DependentSyntax.largeTypeWord ^ "_i : " ^ DependentSyntax.largeTypeWord ^ "_(i+1); for example " ^ DependentSyntax.largeTypeWord ^ "_0 : " ^ DependentSyntax.largeTypeWord ^ "_1 is a typing judgement. Small types, whose model is a set, form the separate hierarchy " ^ DependentSyntax.smallTypeWord ^ "_n (#8228)."),
      related = []},
-    {slug = "typing-colon", title = "Typing colon (:)", role = Standalone,
+    {slug = "typing-colon", title = "Typing colon (:)", role = Judgement,
      explanation = ("The colon is punctuation in a binder declaration or a typing judgement. In " ^ g_greek_cap_pi ^ "(x : A) B and " ^ g_greek_small_lamda ^ "(x : A) e, the colon declares the type of the bound variable x. In the framework judgement p : A, the checker verifies that p has type A. When A is a proposition, p is a proof of A."),
      related = []},
     {slug = "binders", title = "Binders", role = Standalone,
@@ -159,10 +160,14 @@ struct
      explanation = "Mark(A,n) tags the elements of A with n and includes a header carrying that tag.", related = []},
     {slug = "ClassMap", title = "Class map with specified domain and codomain", role = defined "ClassMap" "def_class_map",
      explanation = "A class map from A to B is a single-valued graph of pairs in A by B with an output for every member of A.", related = []},
-    {slug = "Injective", title = "Injective class function", role = defined "Injective" "def_injective_class_function",
-     explanation = "Two inputs of an injective class function agree whenever they have the same output.", related = []},
+    {slug = "AtMostOne", title = "At most one", role = defined "AtMostOne" "def_at_most_one",
+     explanation = "AtMostOne P holds when any two classes satisfying P are equal.", related = []},
+    {slug = "Injective", title = "Injective class", role = defined "Injective" "def_injective",
+     explanation = "F is injective when, for every y, at most one x has its edge (x,y) in F.", related = []},
+    {slug = "ClassInjection", title = "Class injection", role = defined "ClassInjection" "def_class_injection",
+     explanation = "A class injection is a class function that is injective.", related = []},
     {slug = "CardLessEq", title = "Cardinal comparison by injection", role = defined "CardLessEq" "def_card_less_eq",
-     explanation = "A compares below B when an injective class function with domain A takes its values in B.", related = []},
+     explanation = "A compares below B when a class injection with domain A takes its values in B.", related = []},
     {slug = "card-op", title = "Cardinality", role = primary "CardOf",
      explanation = "CardOf maps a class to its cardinality in the intended class model.",
      related = []},
@@ -281,7 +286,8 @@ struct
       fun validate ({slug, role, related, ...}: reference) =
         (case role of Primary {name, ...} => requireConstant slug name
                     | NotationFor name => requireConstant slug name
-                    | Standalone => ();
+                    | Standalone => ()
+                    | Judgement => ();
          List.app (fn (id, _) => if Option.isSome (record id) then ()
                          else raise Fail (slug ^ ": unknown related record " ^ id)) related)
       val _ = List.app validate references
@@ -327,16 +333,20 @@ struct
       val notation = List.mapPartial (fn r =>
         let fun entry target = SOME {href = symbolPage (#slug r), title = #title r,
               explanation = #explanation r, target = target, related = #related r}
-        in case #role r of Primary _ => NONE | Standalone => entry NONE
+        in case #role r of Primary _ => NONE | Judgement => NONE | Standalone => entry NONE
                          | NotationFor name => entry (SOME name) end) references
+      val judgements = List.mapPartial (fn r => case #role r of
+          Judgement => SOME {href = symbolPage (#slug r), title = #title r,
+                             explanation = #explanation r, target = NONE, related = #related r}
+        | _ => NONE) references
       val shared = List.mapPartial (fn (slug, _, sys) =>
         if sys = InNeither orelse slug = "mktd3-application.html" then
           SOME (OS.Path.base slug) else NONE) symbol_roles
       val _ = requireUnique "Duplicate page destination: "
         (symbolPage "index" :: map symbolPage shared @ map #href declarationPages @
-         map #href notation @ map (recordPage o #name) records)
+         map #href notation @ map #href judgements @ map (recordPage o #name) records)
     in {declarations = declarations, declarationPages = declarationPages, symbols = symbols,
-        notation = notation, shared = shared, records = records} end
+        notation = notation, judgements = judgements, shared = shared, records = records} end
 
   val index = build registry
   fun lookup name = List.find (fn d => #name d = name) (#declarations index)

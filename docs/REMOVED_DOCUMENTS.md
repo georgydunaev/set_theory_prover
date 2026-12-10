@@ -251,3 +251,6 @@ theorems of `examples/cognitive_synthesis_theorems.nbg` that used them were remo
   read by nothing; FACTBOOK.md defines the entities.
 - `program/code_examples/` (`delayed_comp.ML`, `stlc.ML`, `universal.ML`, `void.ML`; 2026-12-10):
   SML snippets from 2025, loaded by nothing; `stlc.ML` did not parse.
+- `program/types/former_definition_names.ML` (2026-12-10): map from the KindCamelCase definition
+  names used until 2026-12-05 to their snake_case names, with `register_former_name` in
+  `newchecker/06_definitions.ML`; nothing used a former name, and principle 5 forbids such maps.
