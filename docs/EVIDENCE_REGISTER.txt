@@ -178,7 +178,7 @@ Ident  [core]
   Recheck: none yet
   Self:    none yet
   Tests:   slices aa, ao, d, f, g, h, i, l, n, t, v, z
-  Library: class_equality.ML, class_preuniverses.ML, def_generators.ML, eq_subst.ML, foundations.ML, guarded_definitions.ML, let_subst.ML, proper_universe.ML, seq_kit_base.ML, universal_class_tightness.ML, universe_definitions.ML
+  Library: class_equality.ML, class_injection_bounds.ML, class_preuniverses.ML, def_generators.ML, eq_subst.ML, foundations.ML, guarded_definitions.ML, let_subst.ML, proper_universe.ML, seq_kit_base.ML, universal_class_tightness.ML, universe_definitions.ML
 Cut  [core]
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.cut
   Recheck: none yet
