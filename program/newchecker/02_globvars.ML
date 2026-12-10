@@ -672,6 +672,7 @@ fun OmegaSetAx_prf () = Prf_id POmegaSetAx_prf;
 fun IfDef_prf phi A B z = Prf_id (PIfDef_prf (phi, A, B, z));
 fun TarskiAx_prf () = Prf_id PTarskiAx_prf;
 fun EpsChoiceAx_prf bphi = Prf_id (PEpsChoiceAx_prf bphi);
+fun EpsClassAx_prf bphi = Prf_id (PEpsClassAx_prf bphi);
 fun SigmaAx_prf phi t x = Prf_id (PSigmaAx_prf (phi, t, x));
 fun SigmaClassAx_prf a t x = Prf_id (PSigmaClassAx_prf (a, t, x));
 fun ZetaAx_prf phi t x = Prf_id (PZetaAx_prf (phi, t, x));

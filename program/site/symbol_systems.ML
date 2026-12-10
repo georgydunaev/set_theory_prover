@@ -66,6 +66,7 @@ val symbol_roles : (string * symbol_role list * symbol_system) list = [
   ("exists-uniq-binder.html", [RoleLogic], InMKTD1),
   ("iota-binder.html", [RoleLogic], InMKTD1),
   ("eps-binder.html", [RoleLogic], InMKTD1),
+  ("eps-class-binder.html", [RoleLogic], InMKTD1),
   ("lambda-binder.html", [RoleLogic], InMKTD3),
   ("sigma-binder.html", [RoleTheory, RoleLogic], InBoth),
   ("pi-binder.html", [RoleTheory, RoleLogic], InBoth),

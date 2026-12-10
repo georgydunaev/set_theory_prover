@@ -695,3 +695,12 @@ Some set lies in P exactly when the set chosen by epsilon from P is a set in P.
 
 @ thm_forall_via_epsilon
 Every set lies in P exactly when the epsilon choice of a set outside P, if it is a set, still lies in P.
+
+@ axm_class_epsilon
+If some class has a property, the class epsilon names a class that has it; no set is required.
+
+@ thm_exists_via_class_epsilon
+Some class is a subclass of P exactly when the class chosen by the class epsilon is.
+
+@ thm_forall_via_class_epsilon
+Every class is a subclass of P exactly when the class epsilon's choice of a counterexample is still a subclass of P.

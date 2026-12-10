@@ -1264,6 +1264,7 @@ fun ClassBound (x : Variable) (phi : Truth.Expression) : Fm_TyBound_t =
 
 val CHKappa    : Fm_TyBound_t -> Class.Expre = HC o CpKappa;
 val CHEps      : Fm_TyBound_t -> Class.Expre = HC o CpEps;
+val CHEpsClass : Fm_TyBound_t -> Class.Expre = HC o CpEpsClass;
 (* D11 option 2: iota is the binder symbol Description, defined by def_description *)
 val CHIota     : Fm_TyBound_t -> Class.Expre = fn b => HC (CpBinder ("Description", b));
 fun CHBinder (name : string) (b : Fm_TyBound_t) : Class.Expre = HC (CpBinder (name, b));
@@ -1305,6 +1306,7 @@ val COmega    : Class.Expression = CEInject ( CHOmega   );
 (* Functional & Binder symbols (Level 1: Class.Expression): *)
 val CKappa     : Fm_TyBound_t -> Class.Expression = CEInject o CHKappa;
 val CEps       : Fm_TyBound_t -> Class.Expression = CEInject o CHEps  ;
+val CEpsClass  : Fm_TyBound_t -> Class.Expression = CEInject o CHEpsClass;
 val CIota      : Fm_TyBound_t -> Class.Expression = CEInject o CHIota ;
 val CPower     : Class.Expression -> Class.Expression = CEInject o CHPower;
 val CDom       : Class.Expression -> Class.Expression = CEInject o CHDom;

@@ -315,6 +315,7 @@ datatype
   | PZetaClassAx_prf of 'Class_Expression_EXPRESSION * 'Class_Expression_EXPRESSION * 'VARIABLE * 'VARIABLE  (* let x = t in A = {z | exists x (x = t /\ z in A)} *)
   | PBinderDef_prf of string * 'VARIABLE * 'Truth_EXPRESSION * 'VARIABLE list  (* rule BinderDef: the definition of a binder symbol, instantiated at variable x, body phi and auxiliary variables *)
   | PEpsChoiceAx_prf of 'Truth_Expression_LBound  (* axm_global_choice: (exists set x, phi) --> eps x.phi in {x | phi} *)
+  | PEpsClassAx_prf of 'Truth_Expression_LBound  (* axm_class_epsilon: (exists x, phi) --> phi(|epsC x.phi / x|) *)
   (* #8220 (operator 2026-12-09): a theorem already checked by the kernel, cited by its name.
      Only Thm.name_theorem (07_theorems.ML) enters a name, together with the checked statement and its
      proof; the citation concludes exactly that statement. *)
@@ -529,6 +530,10 @@ datatype
   (* in this case, it is automatically assumed that type of the binding variable is OpClass *)
   (** Indefinite description: **)
   | CpEps   of 'Class_Truth_FUNEX
+  (** Choice among classes (operator 2026-12-10): epsilon_C x. phi is a class satisfying phi if
+      some class does. Not a class-theoretic operation: its "domain" is the conglomerate of all
+      classes. **)
+  | CpEpsClass of 'Class_Truth_FUNEX
 (************)
   (** Explicit typed term interpretation / valuation homomorphism \mu_A : A.Expression -> Class.Expression under a fixed model and variable valuation **)
   | CpEnc   of 'Large_Obj_EXPRESSION(*no _Expression*) (* === 'SetTerm? NO *)

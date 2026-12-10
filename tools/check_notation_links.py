@@ -140,7 +140,8 @@ def check(root, inventory):
             assert {text for href, text in page.links if href == application} == {"(", ")"}
             uses = [i for i, part in enumerate(page.parts[:-1]) if part == ("V", variables[0])
                     and page.parts[i + 1][0].startswith("(")]
-            assert len(uses) == 5 and all(page.parts[i + 1] == ("(", application) for i in uses), name
+            # V(A) and V(B) in V(A) = U {Y | exists B. B in A /\ Y = P(V(B))}
+            assert len(uses) == 2 and all(page.parts[i + 1] == ("(", application) for i in uses), name
             assert any("(" in label and href is None for label, href in page.parts), name
         latex = rows[name]["formula_latex_linked"]
         declaration = re.findall(r"\\cssId\{([^}]+)\}\{V\}", latex)
@@ -214,7 +215,7 @@ def check(root, inventory):
         assert "pr1(L) = pr(set1)(L)" in by_name["def_first_projection"], system
         assert "pr2(L) = pr(set2)(L)" in by_name["def_second_projection"], system
         assert "(G : A → B)" in by_name["def_card_less_eq"], system
-        assert "Injective(G)" in by_name["def_card_less_eq"], system
+        assert "ClassInjection(G)" in by_name["def_card_less_eq"], system
     empty_definition = next(record for record in records if record["name"] == "def_empty_set")
     assert "EmptySet : Class" in empty_text and empty_definition["statement_unicode"] in empty_text
     assert ["symbols/emptyset-const.html", "EmptySet"] in Page((mktd3 / "outline.html").read_text()).links

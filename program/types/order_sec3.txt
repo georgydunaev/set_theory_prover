@@ -155,8 +155,11 @@ thm_w_type_introduction
 thm_w_type_induction
 thm_w_type_inversion
 axm_global_choice
+axm_class_epsilon
 thm_exists_via_epsilon
 thm_forall_via_epsilon
+thm_exists_via_class_epsilon
+thm_forall_via_class_epsilon
 rul_in_t
 def_description_binder
 thm_unordered_set_pair

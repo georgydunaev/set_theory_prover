@@ -462,8 +462,11 @@ val s_derives  = addws g_right_tack;
 val s_pi       =       g_n_ary_product; (*\226\136\143*)
 val s_maps     = addws g_rightwards_arrow_from_bar; (*\226\134\166*)
 
-val s_eps      =       g_greek_small_epsilon;  (* Greek epsilon U+03B5, the glyph of NOTATION.txt and the symbol pages *)
-(** s_eps small epsilon: https://symbl.cc/en/025B/ **)
+(* [WHY] Operator 2026-12-10: two epsilons. s_eps_set (U+03B5, LaTeX \varepsilon) is the
+   choice binder of MKTD1, which chooses among sets (EpsChoiceAx). s_eps_class (U+03F5, LaTeX
+   \epsilon) is kept for a binder choosing among classes; no system has one yet. *)
+val s_eps_set   =       g_greek_small_epsilon;
+val s_eps_class =       g_greek_lunate_epsilon_symbol;
 val s_sub      = addws g_subset_of_or_equal_to;
 val s_pow      = addws g_math_script_cap_p; (*https://symbl.cc/en/1D4AB/*)
 

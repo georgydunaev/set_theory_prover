@@ -1187,7 +1187,19 @@ fun Class_Expre_dStr (dsz:dStr.state) ((HC X):Class.Expre) : string =
     val vty3 = (TyVariable_id (v,ty3))
     val new_dsz = (addbind vty3 dsz)
   in
-      (Colorise (ref IPurple) s_eps)
+      (Colorise (ref IPurple) s_eps_set)
+    ^ (declare (fn () => Class.Expression.dStr (mkbound new_dsz) (EVar v)))
+    ^ (Colorise (ref IRed) ".")
+    ^ (Truth.Expression.dStr (flagoff (innerflagoff new_dsz)) f)
+  end)
+  | CpEpsClass (Fm_TyBound_id (TyBound_id (TyVariable_id (v, _), f))) =>
+  PrintOccurrence.binding v (fn declare =>
+  let
+    val ty3 = (TClass_Expression)
+    val vty3 = (TyVariable_id (v,ty3))
+    val new_dsz = (addbind vty3 dsz)
+  in
+      (Colorise (ref IPurple) s_eps_class)
     ^ (declare (fn () => Class.Expression.dStr (mkbound new_dsz) (EVar v)))
     ^ (Colorise (ref IRed) ".")
     ^ (Truth.Expression.dStr (flagoff (innerflagoff new_dsz)) f)

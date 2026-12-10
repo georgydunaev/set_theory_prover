@@ -873,6 +873,8 @@ struct
                    CpKappa (Fm_TyBound_id (TyBound_id (tv, map_terms_truth hooks phi)))
                | CpEps (Fm_TyBound_id (TyBound_id (tv, phi))) =>
                    CpEps (Fm_TyBound_id (TyBound_id (tv, map_terms_truth hooks phi)))
+               | CpEpsClass (Fm_TyBound_id (TyBound_id (tv, phi))) =>
+                   CpEpsClass (Fm_TyBound_id (TyBound_id (tv, map_terms_truth hooks phi)))
                | CpSymbol (name, flag, args) => CpSymbol (name, flag, List.map (map_terms_value hooks) args)
                | CpBinder (name, Fm_TyBound_id (TyBound_id (tv, phi))) =>
                    CpBinder (name, Fm_TyBound_id (TyBound_id (tv, map_terms_truth hooks phi)))

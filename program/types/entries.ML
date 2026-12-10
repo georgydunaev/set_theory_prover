@@ -1797,10 +1797,20 @@ fun omnis_rul_entry () : Entry =
 (* [WHY] axm_global_choice and rul_in_t, operator 2026-12-03 (docs/decisions.txt, "global-choice" and "D7"). *)
 fun global_choice_rul_entry () : Entry =
 {
-  field_title       = ("Global choice: " ^ s_eps ^ " chooses a set"),
+  field_title       = ("Global choice: " ^ s_eps_set ^ " chooses a set"),
   field_yty         = YAxm,
   field_data        = DRul (global_choice_rul),
-  field_opt_comment = SOME ("Kernel rule EpsChoiceAx (PEpsChoiceAx_prf), a schema over object-level formulas " ^ g_greek_small_phi ^ ": if some set satisfies " ^ g_greek_small_phi ^ ", then " ^ s_eps ^ "x." ^ g_greek_small_phi ^ " is such a set (a member of {x | " ^ g_greek_small_phi ^ "} is a set satisfying " ^ g_greek_small_phi ^ ", by axm_class_comprehension). Nothing is said when no set satisfies " ^ g_greek_small_phi ^ ". This is global choice for sets, as in Kelley's and Morse's systems; it gives a well-ordering of all sets. It is part of the core."),
+  field_opt_comment = SOME ("Kernel rule EpsChoiceAx (PEpsChoiceAx_prf), a schema over object-level formulas " ^ g_greek_small_phi ^ ": if some set satisfies " ^ g_greek_small_phi ^ ", then " ^ s_eps_set ^ "x." ^ g_greek_small_phi ^ " is such a set (a member of {x | " ^ g_greek_small_phi ^ "} is a set satisfying " ^ g_greek_small_phi ^ ", by axm_class_comprehension). Nothing is said when no set satisfies " ^ g_greek_small_phi ^ ". This is global choice for sets, as in Kelley's and Morse's systems; it gives a well-ordering of all sets. It is part of the core."),
+  field_cmd         = Unit_id
+};
+
+(* [WHY] operator 2026-12-10: choice among classes, with no sethood condition. *)
+fun class_epsilon_rul_entry () : Entry =
+{
+  field_title       = ("Class choice: " ^ s_eps_class ^ " chooses a class"),
+  field_yty         = YAxm,
+  field_data        = DRul (class_epsilon_rul),
+  field_opt_comment = SOME ("Kernel rule EpsClassAx (PEpsClassAx_prf), a schema over object-level formulas " ^ g_greek_small_phi ^ ": if some class satisfies " ^ g_greek_small_phi ^ ", then " ^ s_eps_class ^ "x." ^ g_greek_small_phi ^ " satisfies it, written with the explicit substitution that axm_sigma unfolds. Unlike " ^ s_eps_set ^ " of axm_global_choice it asks for no set: " ^ s_eps_class ^ " is a symbol of the language whose range is the conglomerate of all classes, not an operation of class theory. In the model of mktd1_model.tex it is a choice function of the metatheory on the nonempty collections of classes. An extension, not part of the core (docs/extensions.txt)."),
   field_cmd         = Unit_id
 };
 
@@ -2265,8 +2275,11 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_union",                     union_thm_entry),
   ("rul_omnis",                     omnis_rul_entry),
   ("axm_global_choice",              global_choice_rul_entry),
+  ("axm_class_epsilon",              class_epsilon_rul_entry),
   ("thm_exists_via_epsilon", checked_class_law "Existential quantifier over sets through epsilon" thm_exists_via_epsilon),
   ("thm_forall_via_epsilon", checked_class_law "Universal quantifier over sets through epsilon" thm_forall_via_epsilon),
+  ("thm_exists_via_class_epsilon", checked_class_law "Existential quantifier over classes through the class epsilon" thm_exists_via_class_epsilon),
+  ("thm_forall_via_class_epsilon", checked_class_law "Universal quantifier over classes through the class epsilon" thm_forall_via_class_epsilon),
   ("rul_in_t",                       in_t_rul_entry),
   ("def_description_binder",         description_binder_rul_entry),
   ("def_recursion_law",              recursion_law_def_entry),

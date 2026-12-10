@@ -2115,6 +2115,19 @@ fun global_choice_rul () : Rule = (
   end
 );
 
+(* ClassEpsilon (kernel rule PEpsClassAx_prf, Thm.EpsClassAx), shown for the formula variable phi. *)
+fun class_epsilon_rul () : Rule = (
+  let
+    open GlobVar;
+    val concl =
+      case EpsClassAx_Stmt_Expression (ClassBound vx (EAnti (EVar vphi))) of
+        EInject (HA (ApStmt (_, _, f))) => Fm_Unquote f
+      | _ => raise (excErr "class_epsilon_rul: unexpected statement shape")
+  in
+    ("ClassEpsilon", [], [], concl)
+  end
+);
+
 (* DescriptionBinder (rule BinderDef with the binder definition def_description, D11 option 2):
    the conclusion is the registered definition, shown with its body variable P. *)
 fun description_binder_rul () : Rule = (

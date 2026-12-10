@@ -254,6 +254,8 @@ val ast_ctor_word_symbols : (string * string * string * string) list = [
   ("CKappa_FmLBound_Class_Expression", "symbols/class-comprehension.html", "Canonical type-postfixed constructor CKappa_FmLBound_Class_Expression : Fm_LBound_t ==> Class.Expression (01_core_ast.ML:2172)", "\\mathtt{CKappa\\_FmLBound\\_Class\\_Expression}"),
   ("CpEps",          "symbols/eps-binder.html", "Pattern binder constructor CpEps : Class_Truth_FUNEX ==> Class_p (typetheory.ML:623)", "\\mathtt{CpEps}"),
   ("CHEps",          "symbols/eps-binder.html", "Head binder constructor CHEps = HC o CpEps : Fm_LBound_t ==> Class.Expre (01_core_ast.ML:2107)", "\\mathtt{CHEps}"),
+  ("CpEpsClass",     "symbols/eps-class-binder.html", "Pattern binder constructor CpEpsClass : Class_Truth_FUNEX ==> Class_p (typetheory.ML)", "\\mathtt{CpEpsClass}"),
+  ("CEpsClass",      "symbols/eps-class-binder.html", "Class expression binder constructor CEpsClass = EInject o CHEpsClass (01_core_ast.ML)", "\\mathtt{CEpsClass}"),
   ("CEps",           "symbols/eps-binder.html", "Class expression binder constructor CEps = EInject o CHEps : Fm_LBound_t ==> Class.Expression (01_core_ast.ML:2137)", "\\mathtt{CEps}"),
   ("CEps_FmLBound_Class_Expression", "symbols/eps-binder.html", "Canonical type-postfixed constructor CEps_FmLBound_Class_Expression : Fm_LBound_t ==> Class.Expression (01_core_ast.ML:2173)", "\\mathtt{CEps\\_FmLBound\\_Class\\_Expression}"),
   ("CpBinder",       "symbols/iota-binder.html", "Pattern constructor of a defined class binder CpBinder : string * Class_Truth_FUNEX ==> Class_p (typetheory.ML); iota is CpBinder (Description, _)", "\\mathtt{CpBinder}"),

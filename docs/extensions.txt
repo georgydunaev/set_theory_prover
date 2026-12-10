@@ -154,7 +154,7 @@ Conditionals
   experimental: the reflective schema def_class_conditional.
 
 Binders "at most one" and "exactly one"
-  ∃≤1x. φ and ∃!x. φ as defined binders: binder definitions def_at_most_one and def_exists_unique,
+  !x. φ and ∃!x. φ as defined binders: binder definitions def_at_most_one and def_exists_unique,
   used through the kernel rule BinderDef (2026-12-03). Kind D (definitional, conservative). The
   reflective schemata def_at_most_one_binder and def_exists_unique_binder about quoted
   formulas remain unchecked postulates (kind N).
@@ -165,6 +165,18 @@ Descriptions
   set satisfying φ when some set does; nothing is said otherwise. ι is the defined binder of the
   binder definition def_description (def_description_binder, Quine, rule BinderDef): ιx.φ = {z | ∃!x.φ ∧ ∃x (φ ∧ z ∈ x)}, the unique class satisfying φ, otherwise
   the empty class. Kind D (definitional); no choice is used.
+
+Class epsilon
+  ϵx.φ (lunate epsilon, kernel CpEpsClass, operator 2026-12-10) chooses among all classes:
+  EpsClassAx (axm_class_epsilon) says (∃x φ) → φ⦇ϵx.φ/x⦈ for object-level φ, with no sethood
+  condition. It is a symbol of the language, not an operation of class theory: its range is
+  the conglomerate of all classes. With it the quantifiers over classes satisfy Hilbert's
+  equivalences (thm_exists_via_class_epsilon, thm_forall_via_class_epsilon); the set epsilon ε
+  gives them for quantifiers over sets (thm_exists_via_epsilon, thm_forall_via_epsilon). The
+  quantifiers stay primitive. Kind P: comprehension accepts formulas containing ϵ. Intended
+  meaning: in the structure (V_κ, V_{κ+1}) of mktd1_model.tex, a choice function of the
+  metatheory on the nonempty sets of classes; comprehension stays true there because every
+  subset of V_κ is a class. Not yet written in the model article. Status: experimental.
 
 3.3 Types.
 

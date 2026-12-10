@@ -146,8 +146,11 @@ axm_size_limitation
 axm_omega_is_set
 axm_tarski_universes
 axm_global_choice
+axm_class_epsilon
 thm_exists_via_epsilon
 thm_forall_via_epsilon
+thm_exists_via_class_epsilon
+thm_forall_via_class_epsilon
 axm_pair_set
 axm_card_less_order
 == Metalevel

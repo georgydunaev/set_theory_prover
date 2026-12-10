@@ -1258,6 +1258,9 @@ struct
          | (CpEps (Fm_TyBound_id (TyBound_id (TyVariable_id (v1, t1), f1))),
             CpEps (Fm_TyBound_id (TyBound_id (TyVariable_id (v2, t2), f2)))) =>
              t1 = t2 andalso alphaEqTruthEnv ((v1, v2) :: env) (f1, f2)
+         | (CpEpsClass (Fm_TyBound_id (TyBound_id (TyVariable_id (v1, t1), f1))),
+            CpEpsClass (Fm_TyBound_id (TyBound_id (TyVariable_id (v2, t2), f2)))) =>
+             t1 = t2 andalso alphaEqTruthEnv ((v1, v2) :: env) (f1, f2)
          | (CpBinder (n1, Fm_TyBound_id (TyBound_id (TyVariable_id (v1, t1), f1))),
             CpBinder (n2, Fm_TyBound_id (TyBound_id (TyVariable_id (v2, t2), f2)))) =>
              n1 = n2 andalso t1 = t2 andalso alphaEqTruthEnv ((v1, v2) :: env) (f1, f2)

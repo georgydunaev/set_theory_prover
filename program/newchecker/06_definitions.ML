@@ -188,6 +188,8 @@ struct
                  free_vars_truth (b :: bound) phi
              | CpEps (Fm_TyBound_id (TyBound_id (TyVariable_id (b, _), phi))) =>
                  free_vars_truth (b :: bound) phi
+             | CpEpsClass (Fm_TyBound_id (TyBound_id (TyVariable_id (b, _), phi))) =>
+                 free_vars_truth (b :: bound) phi
              | CpBinder (_, Fm_TyBound_id (TyBound_id (TyVariable_id (b, _), phi))) =>
                  free_vars_truth (b :: bound) phi
              | CpSymbol (_, _, vals) =>
@@ -295,6 +297,7 @@ struct
                 for type Class (PLAN_4_BINDERS.md), so another type is not object-level. *)
                CpKappa (Fm_TyBound_id (TyBound_id (TyVariable_id (_, bty), phi))) => bty = TClass andalso is_object_level_fm0 phi
              | CpEps (Fm_TyBound_id (TyBound_id (TyVariable_id (_, bty), phi))) => bty = TClass andalso is_object_level_fm0 phi
+             | CpEpsClass (Fm_TyBound_id (TyBound_id (TyVariable_id (_, bty), phi))) => bty = TClass andalso is_object_level_fm0 phi
              (* a defined binder is object-level when it is registered (D11 option 2) *)
              | CpBinder (name, Fm_TyBound_id (TyBound_id (TyVariable_id (_, bty), phi))) =>
                  bty = TClass andalso is_binder_symbol name andalso is_object_level_fm0 phi
@@ -372,6 +375,7 @@ struct
             (case hc of
                  CpKappa (Fm_TyBound_id (TyBound_id (_, phi))) => truth_contains_class target phi
                | CpEps (Fm_TyBound_id (TyBound_id (_, phi))) => truth_contains_class target phi
+               | CpEpsClass (Fm_TyBound_id (TyBound_id (_, phi))) => truth_contains_class target phi
                | CpBinder (_, Fm_TyBound_id (TyBound_id (_, phi))) => truth_contains_class target phi
                | CpSymbol (_, _, vals) =>
                    List.exists
@@ -448,6 +452,7 @@ struct
           (case hc of
                CpKappa (Fm_TyBound_id (TyBound_id (_, phi))) => truth_contains_pred_head lhs_sample phi
              | CpEps (Fm_TyBound_id (TyBound_id (_, phi))) => truth_contains_pred_head lhs_sample phi
+             | CpEpsClass (Fm_TyBound_id (TyBound_id (_, phi))) => truth_contains_pred_head lhs_sample phi
              | CpBinder (_, Fm_TyBound_id (TyBound_id (_, phi))) => truth_contains_pred_head lhs_sample phi
              | CpSymbol (_, _, vals) =>
                  List.exists
@@ -891,6 +896,8 @@ struct
                  CpKappa (Fm_TyBound_id (TyBound_id (TyVariable_id (rv v, bty), rename_truth rv phi)))
              | CpEps (Fm_TyBound_id (TyBound_id (TyVariable_id (v, bty), phi))) =>
                  CpEps (Fm_TyBound_id (TyBound_id (TyVariable_id (rv v, bty), rename_truth rv phi)))
+             | CpEpsClass (Fm_TyBound_id (TyBound_id (TyVariable_id (v, bty), phi))) =>
+                 CpEpsClass (Fm_TyBound_id (TyBound_id (TyVariable_id (rv v, bty), rename_truth rv phi)))
              | CpSymbol (name, flag, args) => CpSymbol (name, flag, List.map (rename_value rv) args)
              | CpBinder (name, bound) => CpBinder (name, rename_bound rv bound)
              | _ => raise KernelDefinitionError "Unsupported class syntax in definition instantiation."))
@@ -1083,6 +1090,7 @@ struct
               (case hc of
                    CpKappa b => CpKappa (ibound bnd b)
                  | CpEps b => CpEps (ibound bnd b)
+                 | CpEpsClass b => CpEpsClass (ibound bnd b)
                  | CpBinder (n, b) => CpBinder (n, ibound bnd b)
                  | CpSymbol (n, flag, args) => CpSymbol (n, flag, List.map (ivalue bnd) args)
                  | _ => err "unsupported class syntax"))
@@ -2449,6 +2457,23 @@ fun EpsChoiceAx_Stmt_Expression (bphi : Fm_TyBound_t) : Stmt.Expression =
         Stmt_Expression Fau (Ctx_EQuote (XCtx []))
           (Impl (Exis (TyVariable_id (x', TClass)) (And (Set x) phi)) (In e k))
       end;
+
+(** Rule: EpsClassAx (axm_class_epsilon), a schema over object-level phi:
+      (exists (x:Class), phi) --> phi(|epsC x. phi / x|)
+    [WHY] operator 2026-12-10: epsC (glyph s_eps_class) chooses among all classes, with no
+    sethood condition. It is a symbol of the language, not an operation of class theory: its
+    "domain" is the conglomerate of all classes. The statement uses the explicit substitution
+    node (ESubst), which SigmaAx turns into phi[epsC x. phi / x], so the rule needs no
+    substitution of its own. True in the structure of mktd1_model.tex with epsC read as a
+    choice function on the nonempty collections of classes of the metatheory; comprehension
+    stays true for formulas containing epsC there, since every subclass of V_kappa is a class. **)
+fun EpsClassAx_Stmt_Expression (bphi : Fm_TyBound_t) : Stmt.Expression =
+  case bphi of
+    Fm_TyBound_id (TyBound_id (TyVariable_id (x', ty), phi)) =>
+      if ty <> TClass then ERROR "EpsClassAx: epsC binds a variable of type Class" else
+        Stmt_Expression Fau (Ctx_EQuote (XCtx []))
+          (Impl (Exis (TyVariable_id (x', TClass)) phi)
+                (ESubst (phi, EInject (HLO (VClass (CEpsClass bphi))), x')));
 
 (** Rules for the explicit substitution e(|t/x|) (ESubst) and the explicit let-binder
     (let x = t in e) (ELet), operator decision 2026-11-26 (four constructs: explicit/implicit

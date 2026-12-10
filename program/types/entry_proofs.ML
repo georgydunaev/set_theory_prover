@@ -153,6 +153,8 @@ struct
     | "thm_transitive_successor_sub_power" => SOME thm_transitive_successor_sub_power
     | "thm_exists_via_epsilon" => SOME thm_exists_via_epsilon
     | "thm_forall_via_epsilon" => SOME thm_forall_via_epsilon
+    | "thm_exists_via_class_epsilon" => SOME thm_exists_via_class_epsilon
+    | "thm_forall_via_class_epsilon" => SOME thm_forall_via_class_epsilon
     | "thm_von_neumann_stage_zero" => SOME thm_von_neumann_stage_zero
     | "thm_von_neumann_stage_successor" => SOME thm_von_neumann_stage_successor
     | "thm_von_neumann_stage_limit" => SOME thm_von_neumann_stage_limit
@@ -219,6 +221,7 @@ struct
         | "rul_soundness_of_full_theory"    => SOME (Thm.Credo (Thm.Omnis (Thm.A13 c0)))
         | "rul_omnis"                    => SOME (Thm.Omnis (Thm.A13 c0))
         | "axm_global_choice"             => SOME (Thm.EpsChoiceAx (ClassBound vx top))
+        | "axm_class_epsilon"             => SOME (Thm.EpsClassAx (ClassBound vx top))
         (* #8219: its node also cites def_unordered_pair (the statement speaks of {A, B}), so it is
            a premise-free rule instance, like the comprehension and choice axioms *)
         | "axm_pair_set"                  => SOME (Thm.PairSetAx (lv vA) (lv vB))

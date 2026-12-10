@@ -276,6 +276,7 @@ fun Prf_isFree (ifz:isFree.state) (Prf_id p : Prf) : bool =
           orelse isV y orelse isV x orelse recPrf p
     | PComprAx_prf bphi => Fm_TyBound_isFree ifz bphi
     | PEpsChoiceAx_prf bphi => Fm_TyBound_isFree ifz bphi
+    | PEpsClassAx_prf bphi => Fm_TyBound_isFree ifz bphi
     | PEpsIndAx_prf K => Class.Expression.isFree ifz K
     | PPowSetAx_prf A => Class.Expression.isFree ifz A
     | PIffFwd_prf (A, B) =>
@@ -492,6 +493,7 @@ fun Class_Expre_isFree
 (*  | CKappa B => LBoundTruth.Expression.isFree bovar x B *)
       CpKappa B => (Fm_TyBound_isFree ifz B)
     | CpEps B   => (Fm_TyBound_isFree ifz B)
+    | CpEpsClass B => (Fm_TyBound_isFree ifz B)
 
 
 (**LBound_isFree Truth.Expression.isFree (ifz:isFree.state) B**)
@@ -1218,6 +1220,9 @@ in
       )
     | CpEps B => (
         Option.map CpEps (Fm_TyBound_simSubst (ssz:simSubst.state) B)
+      )
+    | CpEpsClass B => (
+        Option.map CpEpsClass (Fm_TyBound_simSubst (ssz:simSubst.state) B)
       )
 
 (*CLam

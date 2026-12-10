@@ -27,6 +27,7 @@ val g_greek_small_alpha                          = "\206\177"; (* U+03B1 GREEK S
 val g_greek_small_beta                           = "\206\178"; (* U+03B2 GREEK SMALL LETTER BETA *)
 val g_greek_small_gamma                          = "\206\179"; (* U+03B3 GREEK SMALL LETTER GAMMA *)
 val g_greek_small_epsilon                        = "\206\181"; (* U+03B5 GREEK SMALL LETTER EPSILON *)
+val g_greek_lunate_epsilon_symbol                = "\207\181"; (* U+03F5 GREEK LUNATE EPSILON SYMBOL *)
 val g_greek_small_eta                            = "\206\183"; (* U+03B7 GREEK SMALL LETTER ETA *)
 val g_greek_small_iota                           = "\206\185"; (* U+03B9 GREEK SMALL LETTER IOTA *)
 val g_greek_small_kappa                          = "\206\186"; (* U+03BA GREEK SMALL LETTER KAPPA *)

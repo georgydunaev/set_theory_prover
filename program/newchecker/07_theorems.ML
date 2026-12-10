@@ -119,6 +119,7 @@ sig
   (* MK/NBG axioms *)
   val ComprAx : Fm_TyBound_t -> Thm
   val EpsChoiceAx : Fm_TyBound_t -> Thm
+  val EpsClassAx : Fm_TyBound_t -> Thm
   val EpsIndAx : Class.Expression -> Thm
   val PowSetAx : Class.Expression -> Thm
   val HeredityAx : LVariable -> LVariable -> Thm
@@ -472,6 +473,7 @@ struct
   | PIfDef_prf _ => []
   | PTarskiAx_prf => []
   | PEpsChoiceAx_prf _ => []
+  | PEpsClassAx_prf _ => []
   | PSigmaAx_prf _ => []
   | PSigmaClassAx_prf _ => []
   | PZetaAx_prf _ => []
@@ -549,6 +551,7 @@ struct
      | PZetaClassAx_prf _ => ()
      | PBinderDef_prf _ => ()
      | PEpsChoiceAx_prf _ => ()
+     | PEpsClassAx_prf _ => ()
      | POmegaSetAx_prf => ()
      | PThm_prf nm =>
          let val e = named_entry nm
@@ -620,6 +623,7 @@ struct
      | PSizeLimAx_prf _ => NONE
      | PPairSetAx_prf _ => NONE
      | PEpsChoiceAx_prf _ => NONE
+     | PEpsClassAx_prf _ => NONE
      | PCardLessOrderAx_prf _ => SOME "Cardinal order axiom"
      | PIffFwd_prf _ => NONE
      | PIffBwd_prf _ => NONE
@@ -657,6 +661,12 @@ struct
       (EpsChoiceAx_Stmt_Expression bphi, EpsChoiceAx_prf bphi)
     else
       raise (excErr "EpsChoiceAx: requires object-level formula phi in Fm_0 (no TpHolds/EEval/FFI/IFV)");
+
+  fun EpsClassAx (bphi as Fm_TyBound_id (TyBound_id (_, phi)) : Fm_TyBound_t) : Thm =
+    if KernelDefinitions.is_object_level_fm0 phi then
+      (EpsClassAx_Stmt_Expression bphi, EpsClassAx_prf bphi)
+    else
+      raise (excErr "EpsClassAx: requires object-level formula phi in Fm_0 (no TpHolds/EEval/FFI/IFV)");
 
   (** Derivation of the statement using only proof class. **)
   
@@ -730,6 +740,7 @@ struct
     | PIfDef_prf (phi, A, B, z) => IfDef_Stmt_Expression phi A B z
     | PTarskiAx_prf => TarskiAx_Stmt_Expression ()
     | PEpsChoiceAx_prf bphi => #1 (EpsChoiceAx bphi)
+    | PEpsClassAx_prf bphi => #1 (EpsClassAx bphi)
     | PSigmaAx_prf (phi, t, x) => SigmaAx_Stmt_Expression phi t x
     | PSigmaClassAx_prf (a, t, x) => SigmaClassAx_Stmt_Expression a t x
     | PZetaAx_prf (phi, t, x) => ZetaAx_Stmt_Expression phi t x
@@ -814,6 +825,7 @@ struct
     | PIfDef_prf (phi, A, B, z) => IfDef phi A B z
     | PTarskiAx_prf => TarskiAx ()
     | PEpsChoiceAx_prf bphi => EpsChoiceAx bphi
+    | PEpsClassAx_prf bphi => EpsClassAx bphi
     | PSigmaAx_prf (phi, t, x) => SigmaAx phi t x
     | PSigmaClassAx_prf (a, t, x) => SigmaClassAx a t x
     | PZetaAx_prf (phi, t, x) => ZetaAx phi t x
@@ -1077,6 +1089,7 @@ struct
   | PIfDef_prf (phi, A, B, z) => (IfDef phi A B z, [])
   | PTarskiAx_prf => (TarskiAx (), [])
   | PEpsChoiceAx_prf bphi => (EpsChoiceAx bphi, [])
+  | PEpsClassAx_prf bphi => (EpsClassAx bphi, [])
   | PSigmaAx_prf (phi, t, x) => (SigmaAx phi t x, [])
   | PSigmaClassAx_prf (a, t, x) => (SigmaClassAx a t x, [])
   | PZetaAx_prf (phi, t, x) => (ZetaAx phi t x, [])
@@ -1148,6 +1161,7 @@ struct
           andalso KernelDefinitions.is_object_level_class0 B
       | PTarskiAx_prf => true
       | PEpsChoiceAx_prf (Fm_TyBound_id (TyBound_id (_, phi))) => KernelDefinitions.is_object_level_fm0 phi
+      | PEpsClassAx_prf (Fm_TyBound_id (TyBound_id (_, phi))) => KernelDefinitions.is_object_level_fm0 phi
       | PSigmaAx_prf (phi, t, _) =>
           KernelDefinitions.is_object_level_fm0 phi andalso KernelDefinitions.is_object_level_class0 t
       | PSigmaClassAx_prf (a, t, _) =>
@@ -1249,6 +1263,7 @@ struct
       | PIfDef_prf _ => []
       | PTarskiAx_prf => ["axm_tarski_universes"]
       | PEpsChoiceAx_prf _ => ["axm_global_choice"]
+      | PEpsClassAx_prf _ => ["axm_class_epsilon"]
       | PSigmaAx_prf _ => ["axm_sigma"]
       | PSigmaClassAx_prf _ => ["axm_sigma_class"]
       | PZetaAx_prf _ => ["axm_zeta"]
@@ -1405,6 +1420,7 @@ struct
             | PIfDef_prf _ => leaf "PIfDef_prf"
             | PTarskiAx_prf => leaf "PTarskiAx_prf"
             | PEpsChoiceAx_prf _ => leaf "PEpsChoiceAx_prf"
+            | PEpsClassAx_prf _ => leaf "PEpsClassAx_prf"
             | PSigmaAx_prf _ => leaf "PSigmaAx_prf"
             | PSigmaClassAx_prf _ => leaf "PSigmaClassAx_prf"
             | PZetaAx_prf _ => leaf "PZetaAx_prf"

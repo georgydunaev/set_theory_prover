@@ -458,7 +458,12 @@ fun raw_kernel_metadata slug =
         ("HC (CpEps of 'Class_Truth_FUNEX)  [in datatype Class_p, typetheory.ML]",
          ("1. Bound variable x : Variable (type Class); 2. Matrix formula " ^ g_math_bold_small_phi ^ " : Fm"),
          ("YES " ^ g_em_dash ^ " Hilbert Indefinite Choice / Tau Term-Forming Binder (Syntactic Signature: (Variable : Class) " ^ g_multiplication_sign ^ " Fm " ^ g_rightwards_arrow ^ " Class.Expression)"),
-         ["axm_size_limitation"])
+         ["axm_global_choice"])
+    | "eps-class-binder.html" =>
+        ("HC (CpEpsClass of 'Class_Truth_FUNEX)  [in datatype Class_p, typetheory.ML]",
+         ("1. Bound variable x : Variable (type Class); 2. Matrix formula " ^ g_math_bold_small_phi ^ " : Fm"),
+         ("YES " ^ g_em_dash ^ " Hilbert Choice over Classes, Term-Forming Binder (Syntactic Signature: (Variable : Class) " ^ g_multiplication_sign ^ " Fm " ^ g_rightwards_arrow ^ " Class.Expression)"),
+         ["axm_class_epsilon"])
     | "lambda-binder.html" =>
         ((nameMKTD3 ^ ": Lam of string * Term * Term  [DependentSyntax.Term, dependent_syntax.ML]; " ^ nameMKTD1 ^ " has no lambda"),
          "1. Domain type A : UCol; 2. Bound variable x : Variable; 3. Body term t(x)",
@@ -1103,6 +1108,8 @@ fun raw_formation_rule_info lookup_formation_index slug =
             ("FormDescriptionBinder", mk_form_class_binder ("x", g_math_bold_small_phi, "Fm", ("(" ^ g_greek_small_iota ^ "(x : Class)" ^ g_math_bold_small_phi ^ ")"), "Class.Expression"))
         | "eps-binder.html" =>
             ("FormDescriptionBinder", mk_form_class_binder ("x", g_math_bold_small_phi, "Fm", ("(" ^ g_greek_small_epsilon ^ "(x : Class)" ^ g_math_bold_small_phi ^ ")"), "Class.Expression"))
+        | "eps-class-binder.html" =>
+            ("FormDescriptionBinder", mk_form_class_binder ("x", g_math_bold_small_phi, "Fm", ("(" ^ g_greek_lunate_epsilon_symbol ^ "(x : Class)" ^ g_math_bold_small_phi ^ ")"), "Class.Expression"))
         | "lambda-binder.html" =>
             ("FormDependentBinder", mk_form_typed_binder ("A", "Type", "x", "t", "B", ("(" ^ g_greek_small_lamda ^ "(x : A). t)"), ("(" ^ g_greek_cap_pi ^ "(x : A), B)")))
         | "sigma-binder.html" =>
