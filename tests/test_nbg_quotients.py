@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Unit test suite verifying NBGQuotients (program/nbg_quotients.ML).
+Unit test suite verifying NBGQuotients (program/nbg/nbg_quotients.ML).
 Created for TKT-038, TKT-039, and TKT-040.
 Verifies Morse-Kelley class equivalence relations, equivalence classes [x]_R,
 canonical quotient class A/R, canonical projection pi_R : A -> A/R,
@@ -21,12 +21,12 @@ class TestNBGQuotients(unittest.TestCase):
         sml_script = f"""
         use "{os.path.join(PROGRAM_DIR, 'libs', 'unicodedefs.ML')}";
         use "{os.path.join(PROGRAM_DIR, 'libs', 'system_names.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'nbg_compiler.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'nbg_tactics.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'nbg_functions.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'nbg_relational_algebra.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'nbg_function_spaces.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'nbg_quotients.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'nbg/nbg_compiler.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'nbg/nbg_tactics.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'nbg/nbg_functions.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'nbg/nbg_relational_algebra.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'nbg/nbg_function_spaces.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'nbg/nbg_quotients.ML')}";
         open NBGCompiler;
         open NBGTactics;
         open NBGFunctions;

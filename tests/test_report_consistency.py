@@ -55,7 +55,7 @@ class ReportConsistency(unittest.TestCase):
         commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=worktree, text=True).strip()
         result = subprocess.run(
             ["poly", "-q"], cwd=ROOT / "program", input=(
-                'use "html_common.ML";\n'
+                'use "site/html_common.ML";\n'
                 f'OS.FileSys.chDir {json.dumps(str(worktree))};\n'
                 'val (rev, date, _, _) = get_git_build_info ();\n'
                 'print (rev ^ " " ^ date ^ "\\n");\n'
@@ -86,13 +86,13 @@ class ReportConsistency(unittest.TestCase):
         self.assertEqual(names, {"TNat", "Succ"})
 
     def test_recursion_release_preserves_conditional_scope(self):
-        source = (ROOT / 'program/MKTD1_html_generator.ML').read_text()
+        source = (ROOT / 'program/site/MKTD1_html_generator.ML').read_text()
         self.assertNotIn('Formalized and verified the NBG/MK Transfinite Recursion Theorem', source)
         self.assertIn('These results do not construct a global recursion witness.', source)
         self.assertIn('Entries thm_approx_coherence_on_overlap and thm_recursion_graph_unique derive approximation coherence and uniqueness for class functions with domain On.', source)
 
     def test_sequent_slot_letters_are_quoted(self):
-        # D1 (docs/PLAN_7_QUOTED_SEQUENT.md): a letter in a sequent slot is stored @Fm.Expression.
+        # D1 (docs/plans/PLAN_7_QUOTED_SEQUENT.md): a letter in a sequent slot is stored @Fm.Expression.
         slots = checker.plain_slot_letters
         self.assertEqual(slots('(\U0001d618,[]⊢[\U0001d6d7@Fm])'), ['[\U0001d6d7@Fm]'])
         self.assertEqual(slots('(\U0001d618,[[a@Fm],⟦[b@Fm.Expression]⟧]⊢[c@Fm.Expression])'),

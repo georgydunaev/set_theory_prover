@@ -354,30 +354,30 @@ def build_nbg_load_preamble() -> str:
     modules = [
         "libs/unicodedefs.ML",
         "libs/system_names.ML",
-        "dependent_syntax.ML",
-        "dependent_eval.ML",
-        "dependent_typechecker.ML",
-        "verified_theorems.ML",
-        "mktd2_classification.ML",
-        "nbg_compiler.ML",
-        "nbg_tactics.ML",
-        "nbg_set_algebra.ML",
-        "nbg_quat_stage3.ML",
-        "nbg_surface_compiler.ML",
-        "nbg_dedukti_exporter.ML",
-        "nbg_functions.ML",
-        "nbg_relational_algebra.ML",
-        "nbg_function_spaces.ML",
-        "nbg_power_theorems.ML",
-        "nbg_quotients.ML",
-        "nbg_orders.ML",
-        "nbg_regularity.ML",
-        "nbg_choice_theorems.ML",
-        "nbg_limitation_of_size.ML",
-        "nbg_ordinal_properties.ML",
-        "nbg_ordinals.ML",
-        "nbg_quat_ext.ML",
-        "nbg_kernel_bridge.ML",
+        "mktd3/dependent_syntax.ML",
+        "mktd3/dependent_eval.ML",
+        "mktd3/dependent_typechecker.ML",
+        "mktd3/verified_theorems.ML",
+        "mktd3/mktd2_classification.ML",
+        "nbg/nbg_compiler.ML",
+        "nbg/nbg_tactics.ML",
+        "nbg/nbg_set_algebra.ML",
+        "nbg/nbg_quat_stage3.ML",
+        "nbg/nbg_surface_compiler.ML",
+        "nbg/nbg_dedukti_exporter.ML",
+        "nbg/nbg_functions.ML",
+        "nbg/nbg_relational_algebra.ML",
+        "nbg/nbg_function_spaces.ML",
+        "nbg/nbg_power_theorems.ML",
+        "nbg/nbg_quotients.ML",
+        "nbg/nbg_orders.ML",
+        "nbg/nbg_regularity.ML",
+        "nbg/nbg_choice_theorems.ML",
+        "nbg/nbg_limitation_of_size.ML",
+        "nbg/nbg_ordinal_properties.ML",
+        "nbg/nbg_ordinals.ML",
+        "nbg/nbg_quat_ext.ML",
+        "nbg/nbg_kernel_bridge.ML",
     ]
     lines = []
     for m in modules:
@@ -444,8 +444,8 @@ def cmd_list(category: str = "all", as_json: bool = False) -> int:
         print("\n[Dependent MK & Ordinal Arithmetic Suites]")
         # [WHY] no hand-written counts (AGENTS.md section 1): they went stale; the generated
         # report obeliskproofassistant.github.io/generated/theory_db.json has the numbers.
-        print("  - program/verified_theorems.ML : MKTD3 records (Morse-Kelley, Dunaev pairs)")
-        print("  - program/ordinal_theorems.ML  : ordinal arithmetic theorems")
+        print("  - program/mktd3/verified_theorems.ML : MKTD3 records (Morse-Kelley, Dunaev pairs)")
+        print("  - program/mktd3/ordinal_theorems.ML  : ordinal arithmetic theorems")
         print("  - examples/nbg_verified_programs.nbg : surface .nbg theorem programs")
         print("  Counts: obeliskproofassistant.github.io/generated/theory_db.json")
     return 0
@@ -455,10 +455,10 @@ def check_mktd3_record(name, stage, normalize, show_term, emit_lp, as_json) -> O
     """Return None only when the checked record index has no such name."""
     sml_code = f"""
     PolyML.use {sml_string(os.path.join(PROGRAM_DIR, 'libs', 'unicodedefs.ML'))};
-    PolyML.use {sml_string(os.path.join(PROGRAM_DIR, 'dependent_syntax.ML'))};
-    PolyML.use {sml_string(os.path.join(PROGRAM_DIR, 'dependent_eval.ML'))};
-    PolyML.use {sml_string(os.path.join(PROGRAM_DIR, 'dependent_typechecker.ML'))};
-    PolyML.use {sml_string(os.path.join(PROGRAM_DIR, 'verified_theorems.ML'))};
+    PolyML.use {sml_string(os.path.join(PROGRAM_DIR, 'mktd3/dependent_syntax.ML'))};
+    PolyML.use {sml_string(os.path.join(PROGRAM_DIR, 'mktd3/dependent_eval.ML'))};
+    PolyML.use {sml_string(os.path.join(PROGRAM_DIR, 'mktd3/dependent_typechecker.ML'))};
+    PolyML.use {sml_string(os.path.join(PROGRAM_DIR, 'mktd3/verified_theorems.ML'))};
     open DependentSyntax;
     open DependentTypeChecker;
     open VerifiedTheorems;
@@ -696,9 +696,9 @@ def run_lp_export(sml_code: str, output: str) -> Tuple[int, str, str]:
 
 
 def cmd_strict(names) -> int:
-    """#8231: the MKTD2 membership of library records (program/mktd2_classification.ML)."""
-    modules = ["libs/unicodedefs.ML", "libs/system_names.ML", "dependent_syntax.ML", "dependent_eval.ML",
-               "dependent_typechecker.ML", "verified_theorems.ML", "mktd2_classification.ML"]
+    """#8231: the MKTD2 membership of library records (program/mktd3/mktd2_classification.ML)."""
+    modules = ["libs/unicodedefs.ML", "libs/system_names.ML", "mktd3/dependent_syntax.ML", "mktd3/dependent_eval.ML",
+               "mktd3/dependent_typechecker.ML", "mktd3/verified_theorems.ML", "mktd3/mktd2_classification.ML"]
     uses = "\n".join(f"PolyML.use {sml_string(os.path.join(PROGRAM_DIR, m))};" for m in modules)
     queries = "\n".join(f"val _ = show {sml_string(n)};" for n in names)
     sml_code = f"""
@@ -953,7 +953,7 @@ def cmd_export_lp(input_nbg: Optional[str] = None, output_lp: Optional[str] = No
 def cmd_bundle() -> int:
     # [WHY] The bundle has one producer, the SML exporter; it writes generated/export/obelisk_unfolded.ML.
     proc = subprocess.run([find_poly_binary(), "-q", "--maxheap", "3300", "--use",
-                           "export_certificates_and_bundles.ML"],
+                           "site/export_certificates_and_bundles.ML"],
                           cwd=os.path.join(REPO_DIR, "program"), stdin=subprocess.DEVNULL, text=True)
     return proc.returncode
 

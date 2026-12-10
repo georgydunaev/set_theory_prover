@@ -1,7 +1,7 @@
 (* Class membership cannot introduce proper classes as members. *)
-use "program/libs/unicodedefs.ML"; use "program/libs/system_names.ML"; use "program/dependent_syntax.ML";
-use "program/dependent_eval.ML";
-use "program/dependent_typechecker.ML";
+use "program/libs/unicodedefs.ML"; use "program/libs/system_names.ML"; use "program/mktd3/dependent_syntax.ML";
+use "program/mktd3/dependent_eval.ML";
+use "program/mktd3/dependent_typechecker.ML";
 structure SliceS =
 struct
   open DependentSyntax

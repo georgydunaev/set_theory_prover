@@ -27,7 +27,7 @@ REPO_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REQUIRED_SIDECARS = [
     "program/newchecker.ML.dev.md",
     "program/types/typetheory.ML.dev.md",
-    "program/nbg_compiler.ML.dev.md",
+    "program/nbg/nbg_compiler.ML.dev.md",
     "ai_playground/README.dev.md",
 ]
 

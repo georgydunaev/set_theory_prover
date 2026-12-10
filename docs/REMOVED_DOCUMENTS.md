@@ -41,7 +41,7 @@ linter, and their tests were removed.
 `docs/glossary.md` defined the Dunaev pair as (A, B) = ({1} x A) u ({2} x B), which is not the
 definition (3.76), and cited entry 3.39 as `def_class_lists` (3.39 is the Pi model). The glossary
 page was hand-coded in `html_generator.ML` while claiming to be built from that file. Now
-`docs/glossary.txt` is the single source, and `program/glossary_page.ML` builds the page and
+`docs/glossary.txt` is the single source, and `program/site/glossary_page.ML` builds the page and
 rejects links to unknown terms or entries.
 
 ## 2026-11-28: Python tools and tests retired (moved to `archive/python_2026-11-28/`)
@@ -68,7 +68,7 @@ hand-maintained numbers).
 
 ## 2026-11-26: MKTD2 records 115-220 replaced by general lemmas (#8096)
 
-Records 115-220 of `program/verified_theorems.ML` were named after unrelated theories (forcing,
+Records 115-220 of `program/mktd3/verified_theorems.ML` were named after unrelated theories (forcing,
 Yoneda, monads, sheaves, PDE, ...) but proved logic tautologies, mostly about 36 uninterpreted
 constants (`MonadT`, `YonedaMap`, `PasteCanon`, ...). Each statement and proof was generalised by
 abstracting its atomic propositions to proposition/predicate variables; the results were
@@ -199,7 +199,7 @@ theorems of `examples/cognitive_synthesis_theorems.nbg` that used them were remo
 | `BUGREPORT.md` | October 2026 report of already-resolved items | git history; current issues are in GitLab |
 | `question_from_another_ai_process/`, `uncertain_bugs/` | inter-agent notes and unconfirmed bug notes from October 2026 | GitLab issues |
 | `probably-outdated/` | files the previous owner marked outdated; not loaded by anything | none |
-| `variants/variant2_higher_order/verified_theorems.ML` | stale 93-record copy of `program/verified_theorems.ML` (239 records); loaded by nothing | `program/verified_theorems.ML` |
+| `variants/variant2_higher_order/verified_theorems.ML` | stale 93-record copy of `program/mktd3/verified_theorems.ML` (239 records); loaded by nothing | `program/mktd3/verified_theorems.ML` |
 | `devsessions/session*.txt` | old session transcripts | none (`devsessions/proof_telemetry.jsonl` is kept) |
 | `docs/LOGICAL_VULNERABILITIES_AND_WEAK_PLACES.md`, `docs/MATHEMATICAL_ANALYSIS_AND_OPEN_QUESTIONS.md`, `docs/UNFINISHED_IMPORTANT_TASKS.md`, `docs/CRITICAL_TICKETS_AUDIT_REPORT.md` | October-November 2026 reports with no status tracking. Items verified as fixed were dropped (e.g. the non-injective cardinal order: `def_card_less_eq` now requires `f injective`); unverified items moved to a GitLab carry-over issue | GitLab #8091 (project 3) |
 | `docs/STEP_BY_STEP_PROOF_DERIVATIONS_TKT_601.md`, `docs/MKTD1_KERNEL_AUDIT.md` | point-in-time audits with hand-written counts; parts became false (e.g. the V closure lemmas no longer use `VUniverseAx`) | `program/types/*.ML` and the generated `theory_db.json` |
@@ -224,9 +224,9 @@ theorems of `examples/cognitive_synthesis_theorems.nbg` that used them were remo
 - `tools/unfold_obelisk_to_polyml.py` (now `archive/tools/`), `tests/test_unfolding.py` and
   `tests/test_unfold_runner.py` (now `archive/tests/`), `dist/` (`obelisk_unfolded.ML`,
   `obelisk_index.html`, `nbg_compiler_certificates.lp`): the Python producer of the unfolded SML bundle. The
-  bundle has one producer, `program/export_certificates_and_bundles.ML`, which writes
+  bundle has one producer, `program/site/export_certificates_and_bundles.ML`, which writes
   `generated/export/obelisk_unfolded.ML` and now runs in every regeneration (operator 2026-12-04).
-- From `program/certificate_exporter.ML`: the copies of the Lambdapi, Lean, bundle and README renderers
+- From `program/site/certificate_exporter.ML`: the copies of the Lambdapi, Lean, bundle and README renderers
   and the unused `exportAllToDir`; the file keeps the recursion check report only.
 - To `archive/`: `export/cantor_conjecture.p`, `export/morse_kelley.p`, `export/nbg_finite_axioms.p`
   (October TPTP files without readers), `data/sml_kernel_export.json` (read only by the retired Python
@@ -243,9 +243,11 @@ theorems of `examples/cognitive_synthesis_theorems.nbg` that used them were remo
 - `docs/obelisk_language_specification.md` (November 2026): an early description of the ODL language,
   linked from nowhere. Its examples used `Vec` and `vcons`, which the language does not have, and it
   said that a successful compilation "constitutes machine-checked mathematical proof". The language
-  as implemented is described in `docs/BOOTSTRAP.md` and `docs/COMPUTATION_CONTRACT.md`.
+  as implemented is described in `docs/bootstrap/BOOTSTRAP.md` and `docs/bootstrap/COMPUTATION_CONTRACT.md`.
 - `program/types/entries.ML.prev`, `foundations.ML.prev`, `typetheory.ML.prev` (2026-12-04, #8185):
   untracked copies from 2026-11-06, byte-identical to committed versions (4ec8345, c73ab31); no
   process read them.
 - `program/explanation1.txt` (2026-12-10): notes on set-theoretic modelling from March 2024,
   read by nothing; FACTBOOK.md defines the entities.
+- `program/code_examples/` (`delayed_comp.ML`, `stlc.ML`, `universal.ML`, `void.ML`; 2026-12-10):
+  SML snippets from 2025, loaded by nothing; `stlc.ML` did not parse.

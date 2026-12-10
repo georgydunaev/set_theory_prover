@@ -33,7 +33,7 @@ The union axiom is proved from the core (thm_union). The class conditional is a 
 for every entry with a kernel proof. MKTD3 assumes a different set of postulates (goal 4).
 
 Next steps. The cardinal order axiom is to be derived from global choice
-(docs/PLAN_6_UNION_AND_CARD_ORDER.md, #8114); the verified theorems that are not core-only use it
+(docs/plans/PLAN_6_UNION_AND_CARD_ORDER.md, #8114); the verified theorems that are not core-only use it
 (see the field core_only).
 
 How to tell it is achieved.

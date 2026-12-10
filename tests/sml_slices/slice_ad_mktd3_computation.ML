@@ -1,9 +1,9 @@
 use "program/libs/unicodedefs.ML"; use "program/libs/system_names.ML";
-use "program/dependent_syntax.ML";
-use "program/dependent_eval.ML";
-use "program/dependent_typechecker.ML";
-use "program/dependent_lexer.ML";
-use "program/dependent_parser.ML";
+use "program/mktd3/dependent_syntax.ML";
+use "program/mktd3/dependent_eval.ML";
+use "program/mktd3/dependent_typechecker.ML";
+use "program/odl/dependent_lexer.ML";
+use "program/odl/dependent_parser.ML";
 
 structure SliceAD =
 struct

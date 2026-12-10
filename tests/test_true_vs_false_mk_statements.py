@@ -47,8 +47,8 @@ def compile_surface_in_polyml(surface_code: str, timeout: int = 20) -> tuple[boo
     sml_script = f"""
 PolyML.use "{os.path.join(PROGRAM_DIR, 'libs', 'unicodedefs.ML')}";
 PolyML.use "{os.path.join(PROGRAM_DIR, 'libs', 'system_names.ML')}";
-PolyML.use "{os.path.join(PROGRAM_DIR, 'nbg_compiler.ML')}";
-PolyML.use "{os.path.join(PROGRAM_DIR, 'nbg_surface_compiler.ML')}";
+PolyML.use "{os.path.join(PROGRAM_DIR, 'nbg/nbg_compiler.ML')}";
+PolyML.use "{os.path.join(PROGRAM_DIR, 'nbg/nbg_surface_compiler.ML')}";
 val res = NBGSurfaceCompiler.compileSurfaceString "{escaped}";
 val _ = case res of
     NBGSurfaceCompiler.SurfaceCompileSuccess {{ verifiedTheorems, ... }} =>

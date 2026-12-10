@@ -2,7 +2,7 @@ Title: Turn the lemma-input design into a measurable user acceptance trial
 Status: open local requirement ticket; external tracker status unverified
 Priority: P2
 Requirements: R06 R09
-Related work: Implementation follow-up to #8122 / docs/PLAN_8_LEMMA_INPUT.md
+Related work: Implementation follow-up to #8122 / docs/plans/PLAN_8_LEMMA_INPUT.md
 Owner: role named by the linked requirements; no person assigned
 
 Evidence / problem

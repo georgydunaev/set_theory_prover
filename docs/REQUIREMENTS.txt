@@ -1,7 +1,7 @@
 OBELISK: PROPOSED END STATE AND ACCEPTANCE REQUIREMENTS
 Review date: 2026-12-05
 Basis: GOALS.txt, GOALS_DETAILED.txt, FACTBOOK.md, the model articles,
-COMPUTATION_CONTRACT.md, BOOTSTRAP_CORRECTNESS.md and the local evidence register.
+bootstrap/COMPUTATION_CONTRACT.md, bootstrap/BOOTSTRAP_CORRECTNESS.md and the local evidence register.
 Status: requirements proposal requested by the user; not a claim of completion,
 not a replacement for recorded operator decisions. See GOAL_ASSESSMENT.txt for
 current evidence and PHENOMENA_RESEARCH.txt for the reasoning and sources.
@@ -145,7 +145,7 @@ real-kernel execution, statement echo and useful step-local diagnostics.
 Acceptance: an outside mathematician, unfamiliar with SML, states and checks a
 new lemma from the manual; corrects a deliberate error; inspects assumptions;
 saves and replays the proof. Record the session, difficulties and exact revision.
-Begin with PLAN_8_LEMMA_INPUT.md, respecting its design-review prerequisite.
+Begin with plans/PLAN_8_LEMMA_INPUT.md, respecting its design-review prerequisite.
 Owner: interface maintainer and outside reader. Required for E2, not E1.
 
 R10 — Finite core library target. MUST select the basic results required by the

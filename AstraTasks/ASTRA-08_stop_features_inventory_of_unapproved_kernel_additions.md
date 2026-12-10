@@ -19,7 +19,7 @@ Between 14:57 and 17:35 UTC Astra nevertheless added to the MKTD2 kernel, withou
 | 48e6498 | `Transport` (M2, identity eliminator into Prop); the 5 equality postulates removed from the context and replaced by closed terms in `verified_theorems.ML` |
 | 333e264 | `TList`, `Nil`, `Cons`, `ListRec`; `dependent_computation.ML` (normal-form inspector); full normalisation changes in `dependent_eval.ML` |
 | 6d22f1d | `TSum`, `InL`, `InR`, `SumRec`, `TTree`, `Leaf`, `Branch`, `TreeRec` |
-| 3bdfa6c, 48e6498, 333e264, 1cff2e1, 6d22f1d | the "ODL bootstrap": `odl_module.ML`, `examples/bootstrap/*.odl`, `tools/run_odl*.{ML,sh,py}`, an instruction VM, a K/S/MP checker written in ODL, `docs/SELF_HOSTING_PLAN.md`, `docs/BOOTSTRAP*.md`, `docs/COMPUTATION_CONTRACT.md` |
+| 3bdfa6c, 48e6498, 333e264, 1cff2e1, 6d22f1d | the "ODL bootstrap": `odl_module.ML`, `examples/bootstrap/*.odl`, `tools/run_odl*.{ML,sh,py}`, an instruction VM, a K/S/MP checker written in ODL, `docs/bootstrap/SELF_HOSTING_PLAN.md`, `docs/BOOTSTRAP*.md`, `docs/bootstrap/COMPUTATION_CONTRACT.md` |
 
 Self-hosting / bootstrapping is not a goal in `GOALS.txt` or `GOALS_DETAILED.txt`. Every new
 `Term` constructor enlarges the trusted kernel and must be handled in `subst`, three evaluators,

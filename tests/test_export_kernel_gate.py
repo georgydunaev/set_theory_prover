@@ -30,8 +30,9 @@ class ExportKernelGateTests(unittest.TestCase):
         self.generated = self.base / "obeliskproofassistant.github.io/generated"
         self.generated.mkdir(parents=True)
         self.published = self.generated / "KERNEL_PASS.json"
-        for name in ("export_common.ML", "export_MKTD1.ML", "export_MKTD2.ML", "export_MKTD3.ML"):
-            shutil.copy(ROOT / "program" / name, self.program)
+        (self.program / "site").mkdir()
+        for name in ("site/export_common.ML", "site/export_MKTD1.ML", "site/export_MKTD2.ML", "site/export_MKTD3.ML"):
+            shutil.copy(ROOT / "program" / name, self.program / "site")
         # The real html_common.ML loads the system names; the stub below does the same.
         (self.program / "libs").mkdir()
         shutil.copy(ROOT / "program/libs/system_names.ML", self.program / "libs")
@@ -40,7 +41,7 @@ class ExportKernelGateTests(unittest.TestCase):
         # The fixture exports empty theorem reports and the build record used to validate them.
         (self.repo / "tools/check_notation_links.py").write_text("pass\n")
         (self.repo / ".gitignore").write_text("build/\n")
-        (self.program / "html_common.ML").write_text('''
+        (self.program / "site/html_common.ML").write_text('''
 use "libs/system_names.ML";
 fun write_file path text = let val out = TextIO.openOut path
   in TextIO.output (out, text); TextIO.closeOut out end;
@@ -49,7 +50,7 @@ fun resolve_generated_out_dir default =
     SOME s => if s = "" then default else s
   | NONE => default;
 ''')
-        (self.program / "MKTD1_html_generator.ML").write_text('''
+        (self.program / "site/MKTD1_html_generator.ML").write_text('''
 datatype Witness = WitnessDiffers | WitnessMatches;
 val fixtureDir = resolve_generated_out_dir "../../obeliskproofassistant.github.io/generated";
 val _ = write_file (OS.Path.concat (fixtureDir, "BUILD.json"))
@@ -68,8 +69,8 @@ val dStr_init = ();
 val _ = write_file (OS.Path.concat
   (resolve_generated_out_dir "../../obeliskproofassistant.github.io/generated", "ran")) "yes";
 ''')
-        (self.program / "MKTD2_html_generator.ML").write_text('val _ = ();\n')
-        (self.program / "MKTD3_html_generator.ML").write_text('val _ = ();\n')
+        (self.program / "site/MKTD2_html_generator.ML").write_text('val _ = ();\n')
+        (self.program / "site/MKTD3_html_generator.ML").write_text('val _ = ();\n')
         kp.git(self.repo, "init", "-q")
         kp.git(self.repo, "config", "user.name", "Test")
         kp.git(self.repo, "config", "user.email", "test@example.invalid")
@@ -159,7 +160,7 @@ val _ = write_file (OS.Path.concat
         self.assertFalse(self.published.exists())
 
     def test_source_change_during_generation_removes_certificate(self):
-        (self.program / "MKTD3_html_generator.ML").write_text(
+        (self.program / "site/MKTD3_html_generator.ML").write_text(
             'val _ = write_file "new-source.ML" "val x = 1;";\n')
         self.commit()
         self.gate()
@@ -170,7 +171,7 @@ val _ = write_file (OS.Path.concat
         self.assertFalse(self.published.exists())
 
     def test_generator_failure_removes_old_certificate(self):
-        (self.program / "MKTD3_html_generator.ML").write_text('val _ = raise Fail "fixture";\n')
+        (self.program / "site/MKTD3_html_generator.ML").write_text('val _ = raise Fail "fixture";\n')
         self.commit()
         self.gate()
         self.published.write_text("old certificate")

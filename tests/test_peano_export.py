@@ -19,7 +19,7 @@ class PeanoExportTests(unittest.TestCase):
         cls.output = Path(cls.tmp.name)
         env = dict(os.environ, OBELISK_GEN_DIR=str(cls.output))
         cls.export = subprocess.run(
-            ["poly", "-q", "--maxheap", "2000", "--use", "export_certificates_and_bundles.ML"],
+            ["poly", "-q", "--maxheap", "2000", "--use", "site/export_certificates_and_bundles.ML"],
             cwd=ROOT / "program", env=env, stdin=subprocess.DEVNULL,
             capture_output=True, text=True, timeout=90)
         if cls.export.returncode:

@@ -8,24 +8,24 @@
 **)
 
 val _ =
-  if OS.FileSys.access ("program/dependent_syntax.ML", []) then
-    (PolyML.use "program/libs/unicodedefs.ML"; PolyML.use "program/libs/system_names.ML"; PolyML.use "program/dependent_syntax.ML";
-     PolyML.use "program/dependent_eval.ML";
-     PolyML.use "program/dependent_typechecker.ML";
-     PolyML.use "program/verified_theorems.ML";
-     PolyML.use "program/nbg_compiler.ML";
-     PolyML.use "program/nbg_surface_compiler.ML";
+  if OS.FileSys.access ("program/mktd3/dependent_syntax.ML", []) then
+    (PolyML.use "program/libs/unicodedefs.ML"; PolyML.use "program/libs/system_names.ML"; PolyML.use "program/mktd3/dependent_syntax.ML";
+     PolyML.use "program/mktd3/dependent_eval.ML";
+     PolyML.use "program/mktd3/dependent_typechecker.ML";
+     PolyML.use "program/mktd3/verified_theorems.ML";
+     PolyML.use "program/nbg/nbg_compiler.ML";
+     PolyML.use "program/nbg/nbg_surface_compiler.ML";
      PolyML.use "program/variant_bridge.ML";
-     PolyML.use "program/nbg_kernel_bridge.ML")
+     PolyML.use "program/nbg/nbg_kernel_bridge.ML")
   else
-    (PolyML.use "/botworkspace/set_theory_prover/program/libs/unicodedefs.ML"; PolyML.use "/botworkspace/set_theory_prover/program/libs/system_names.ML"; PolyML.use "/botworkspace/set_theory_prover/program/dependent_syntax.ML";
-     PolyML.use "/botworkspace/set_theory_prover/program/dependent_eval.ML";
-     PolyML.use "/botworkspace/set_theory_prover/program/dependent_typechecker.ML";
-     PolyML.use "/botworkspace/set_theory_prover/program/verified_theorems.ML";
-     PolyML.use "/botworkspace/set_theory_prover/program/nbg_compiler.ML";
-     PolyML.use "/botworkspace/set_theory_prover/program/nbg_surface_compiler.ML";
+    (PolyML.use "/botworkspace/set_theory_prover/program/libs/unicodedefs.ML"; PolyML.use "/botworkspace/set_theory_prover/program/libs/system_names.ML"; PolyML.use "/botworkspace/set_theory_prover/program/mktd3/dependent_syntax.ML";
+     PolyML.use "/botworkspace/set_theory_prover/program/mktd3/dependent_eval.ML";
+     PolyML.use "/botworkspace/set_theory_prover/program/mktd3/dependent_typechecker.ML";
+     PolyML.use "/botworkspace/set_theory_prover/program/mktd3/verified_theorems.ML";
+     PolyML.use "/botworkspace/set_theory_prover/program/nbg/nbg_compiler.ML";
+     PolyML.use "/botworkspace/set_theory_prover/program/nbg/nbg_surface_compiler.ML";
      PolyML.use "/botworkspace/set_theory_prover/program/variant_bridge.ML";
-     PolyML.use "/botworkspace/set_theory_prover/program/nbg_kernel_bridge.ML");
+     PolyML.use "/botworkspace/set_theory_prover/program/nbg/nbg_kernel_bridge.ML");
 
 structure HigherOrderAssistantMain =
 struct
@@ -40,7 +40,7 @@ struct
       val _ = print "======================================================================\n"
       val _ = print ("[" ^ nameMKTD3 ^ "-system SESSION]\n")
       val _ = print "  Core: Propositions-as-Types (Pi, Sigma, Arrow, Product, Sum)\n"
-      val _ = print "  Primary Kernel: DependentTypeChecker.check (program/verified_theorems.ML)\n"
+      val _ = print "  Primary Kernel: DependentTypeChecker.check (program/mktd3/verified_theorems.ML)\n"
       val _ = print "  Surface & Bridge Checker: NBGCompiler.typeCheck (.nbg + VariantBridge)\n"
       val _ = print ("  Bridge: translation of statements to " ^ nameMKTD1 ^ " (Stmt, Enc, ProofsOf)\n")
       val _ = print "======================================================================\n\n"
@@ -54,7 +54,7 @@ struct
       (* [WHY] Use the same checkout selection as the module loader above: a
          repository-root invocation must not read examples from another checkout. *)
       val surfacePath =
-        if OS.FileSys.access ("program/dependent_syntax.ML", []) then
+        if OS.FileSys.access ("program/mktd3/dependent_syntax.ML", []) then
           "variants/variant2_higher_order/verified_proofs_of.nbg"
         else
           "/botworkspace/set_theory_prover/variants/variant2_higher_order/verified_proofs_of.nbg"

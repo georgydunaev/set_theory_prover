@@ -9,8 +9,8 @@ Status: open: complete subject-reduction proof for the reference calculus or cou
 proof in `docs/models/mktd2_model.tex`.
 
 Read: `docs/models/mktd2_model.tex` (sorts, typing, conversion, signature),
-`program/dependent_eval.ML` (what δ-reduction actually unfolds: `definitionTable`),
-`program/dependent_typechecker.ML.dev.md`.
+`program/mktd3/dependent_eval.ML` (what δ-reduction actually unfolds: `definitionTable`),
+`program/mktd3/dependent_typechecker.ML.dev.md`.
 
 ## Task
 

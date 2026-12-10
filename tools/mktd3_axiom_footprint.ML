@@ -8,10 +8,10 @@
     poly -q --maxheap 1500 --use tools/mktd3_axiom_footprint.ML </dev/null
 **)
 
-val _ = PolyML.use "program/libs/unicodedefs.ML"; PolyML.use "program/libs/system_names.ML"; val _ = PolyML.use "program/dependent_syntax.ML";
-val _ = PolyML.use "program/dependent_eval.ML";
-val _ = PolyML.use "program/dependent_typechecker.ML";
-val _ = PolyML.use "program/verified_theorems.ML";
+val _ = PolyML.use "program/libs/unicodedefs.ML"; PolyML.use "program/libs/system_names.ML"; val _ = PolyML.use "program/mktd3/dependent_syntax.ML";
+val _ = PolyML.use "program/mktd3/dependent_eval.ML";
+val _ = PolyML.use "program/mktd3/dependent_typechecker.ML";
+val _ = PolyML.use "program/mktd3/verified_theorems.ML";
 
 local
   open VerifiedTheorems
@@ -28,7 +28,7 @@ local
                             globalTheoremContext
 in
   val _ = w "GENERATED FILE - do not edit by hand."
-  val _ = w "Source: program/verified_theorems.ML (globalTheoremContext, eliminablePostulates, allTheorems)"
+  val _ = w "Source: program/mktd3/verified_theorems.ML (globalTheoremContext, eliminablePostulates, allTheorems)"
   val _ = w "Generator: tools/mktd3_axiom_footprint.ML"
   val _ = w "Regenerate: cd /botworkspace/set_theory_prover && poly -q --maxheap 1500 --use tools/mktd3_axiom_footprint.ML </dev/null"
   val _ = w ""

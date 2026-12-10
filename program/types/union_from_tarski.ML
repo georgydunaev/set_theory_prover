@@ -3,7 +3,7 @@
 
   thm_union:  forall x. (x set) --> (U(x) set).
 
-  [WHY] Plan 6 (docs/PLAN_6_UNION_AND_CARD_ORDER.md), operator 2026-12-03.  Levy's argument
+  [WHY] Plan 6 (docs/plans/PLAN_6_UNION_AND_CARD_ORDER.md), operator 2026-12-03.  Levy's argument
   derives union from limitation of size, but the core also has Tarski's axiom (axm_tarski_universes), which
   gives the short proof used here:
     x set  ==>  some set u is a universe with x in u            (TarskiAx)

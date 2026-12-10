@@ -162,9 +162,9 @@ elif grep -q "Pattern and expression have incompatible types" "${TMP}/notprf.log
 # 3. MKTD3 chain
 step "3. MKTD3 chain (all records, context, postulates, bridge)"
 cat > "${TMP}/m2.ML" <<'EOF'
-use "libs/unicodedefs.ML"; use "libs/system_names.ML"; use "dependent_syntax.ML"; use "dependent_eval.ML"; use "dependent_typechecker.ML";
-use "verified_theorems.ML"; use "nbg_compiler.ML"; use "variant_bridge.ML";
-use "demo_types.ML";
+use "libs/unicodedefs.ML"; use "libs/system_names.ML"; use "mktd3/dependent_syntax.ML"; use "mktd3/dependent_eval.ML"; use "mktd3/dependent_typechecker.ML";
+use "mktd3/verified_theorems.ML"; use "nbg/nbg_compiler.ML"; use "variant_bridge.ML";
+use "mktd3/demo_types.ML";
 val _ = case DemoTypes.illTypedStatements VerifiedTheorems.globalTheoremContext of
           [] => print "DEMO_TYPES_OK\n"
         | bad => raise Fail ("demo_types.ML statements are not propositions: " ^ String.concatWith "; " bad);

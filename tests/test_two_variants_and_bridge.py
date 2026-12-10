@@ -140,11 +140,11 @@ class TestTwoVariantsAndBridge(unittest.TestCase):
     def test_strict_mktd1_mktd3_nomenclature_in_generators(self):
         """Issue #58: Verify active SML generators use strict MKTD1 and MKTD3 taxonomy."""
         gen_files = [
-            os.path.join(REPO_DIR, "program", "export_MKTD1.ML"),
-            os.path.join(REPO_DIR, "program", "MKTD1_html_generator.ML"),
-            os.path.join(REPO_DIR, "program", "nbg_compiler.ML"),
+            os.path.join(REPO_DIR, "program", "site/export_MKTD1.ML"),
+            os.path.join(REPO_DIR, "program", "site/MKTD1_html_generator.ML"),
+            os.path.join(REPO_DIR, "program", "nbg/nbg_compiler.ML"),
             os.path.join(REPO_DIR, "program", "newchecker.ML"),
-            os.path.join(REPO_DIR, "program", "symbol_pages.ML"),
+            os.path.join(REPO_DIR, "program", "site/symbol_pages.ML"),
             BRIDGE_ML,
         ]
         for path in gen_files:
@@ -157,7 +157,7 @@ class TestTwoVariantsAndBridge(unittest.TestCase):
 
     def test_sml_certificate_and_unfolded_bundle_exporter(self):
         """Issue #60: Verify SML exporter for Dedukti/Lambdapi proof certificates and unfolded bundle."""
-        exporter_ml = os.path.join(REPO_DIR, "program", "export_certificates_and_bundles.ML")
+        exporter_ml = os.path.join(REPO_DIR, "program", "site/export_certificates_and_bundles.ML")
         self.assertTrue(os.path.isfile(exporter_ml), f"Missing {exporter_ml}")
         with open(exporter_ml, "rb") as f:
             raw = f.read()

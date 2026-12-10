@@ -134,20 +134,20 @@ normal form; it does not prevent every program containing classical declarations
 from computing. The inert-extension argument applies to a calculus already
 known to normalize for open terms. It is not a normalization theorem for the
 whole current checker. Unrestricted mathematical definition exposure can repeat
-even without choice or LEM; see [COMPUTATION_CONTRACT.md](COMPUTATION_CONTRACT.md).
+even without choice or LEM; see [bootstrap/COMPUTATION_CONTRACT.md](bootstrap/COMPUTATION_CONTRACT.md).
 
 Neither omitting code generation from the reporting facade nor using explicit
 syntax makes dependent conversion polynomial-time. The current bounded
 `DependentEval.convFuel` performs computational normalization and controlled
 definition exposure. Exhaustion does not count as equality or acceptance.
-[BOOTSTRAP.md](BOOTSTRAP.md) documents the executable path and its limits;
+[bootstrap/BOOTSTRAP.md](bootstrap/BOOTSTRAP.md) documents the executable path and its limits;
 MKTD1 reflection is not thereby implemented in the hosted implicational pilot.
 
 ---
 
 ## 6. Concrete Example of Level-Explicit Verification
 
-Consider `thm_o11_on_ord_class` (in `program/ordinal_theorems.ML`: $\operatorname{Ord}(\mathrm{On})$):
+Consider `thm_o11_on_ord_class` (in `program/mktd3/ordinal_theorems.ML`: $\operatorname{Ord}(\mathrm{On})$):
 ```sml
 (* Level 1: Syntactic statement in Truth.Expression / Term *)
 val stmt_O11 = Ord (Const "On");

@@ -36,7 +36,7 @@ not prevent every other program from computing.
 In particular, excluding choice and excluded middle does not guarantee
 unrestricted mathematical definition normalization. The comprehension
 presentation admits a self-exposing proposition whose delta expansion repeats
-beneath conjunction. [COMPUTATION_CONTRACT.md](COMPUTATION_CONTRACT.md) gives the
+beneath conjunction. [bootstrap/COMPUTATION_CONTRACT.md](bootstrap/COMPUTATION_CONTRACT.md) gives the
 counterexample and distinguishes full computational normalization from bounded
 mathematical definition exposure. Exhaustion is an explicit failure.
 
@@ -51,12 +51,12 @@ projection. A strong Sigma carries a witness and its certificate.
 The certified propositional checker returns an error or a proof of its exact
 requested formula under every atom valuation. The finite-tree arithmetic
 compiler has a checked theorem preserving every initial stack beneath the
-computed result. [BOOTSTRAP_CORRECTNESS.md](BOOTSTRAP_CORRECTNESS.md) states the
-precise types and their relative meaning; [BOOTSTRAP.md](BOOTSTRAP.md) gives
+computed result. [bootstrap/BOOTSTRAP_CORRECTNESS.md](bootstrap/BOOTSTRAP_CORRECTNESS.md) states the
+precise types and their relative meaning; [bootstrap/BOOTSTRAP.md](bootstrap/BOOTSTRAP.md) gives
 executable commands and the JSON proof format.
 
 These are hosted fragments running under SML. The full MKTD1 and MKTD3 kernels
 are not yet written in ODL, and no compiler has compiled itself. Global typing
 soundness, the full reflective model, general normalization and runtime
-correctness remain distinct obligations in the [self-hosting plan](SELF_HOSTING_PLAN.md).
+correctness remain distinct obligations in the [self-hosting plan](bootstrap/SELF_HOSTING_PLAN.md).
 Native execution of extracted entries and proof-checking complexity are separate questions. Conversion cost and resource limits must be accounted for explicitly.

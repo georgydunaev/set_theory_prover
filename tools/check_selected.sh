@@ -43,11 +43,11 @@ if [ "${MODE}" = --mktd3 ]; then
   (cd "${REPO}" && OBELISK_CHECK_ONLY="${NAMES}" timeout "${TIMEOUT}" poly -q --maxheap 1500 > "${LOG}" 2>&1 <<'EOF'
 use "program/libs/unicodedefs.ML"; use "program/libs/system_names.ML";
 use "program/libs/check_selection.ML";
-use "program/dependent_syntax.ML";
-use "program/dependent_eval.ML";
-use "program/dependent_typechecker.ML";
+use "program/mktd3/dependent_syntax.ML";
+use "program/mktd3/dependent_eval.ML";
+use "program/mktd3/dependent_typechecker.ML";
 mktd3CheckSelection := SOME CheckSelection.wants;
-use "program/verified_theorems.ML";
+use "program/mktd3/verified_theorems.ML";
 EOF
   )
   RC=$?

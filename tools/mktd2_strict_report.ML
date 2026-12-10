@@ -2,18 +2,18 @@
   set_theory_prover/tools/mktd2_strict_report.ML
   Generates docs/MKTD2_STRICT_REPORT.txt: which records and signature constants of the shared
   kernel belong to MKTD2 (docs/models/mktd2_model.tex, GitLab #8231). The classification is
-  program/mktd2_classification.ML; the site places the MKTD2 records under MKTD2/.
+  program/mktd3/mktd2_classification.ML; the site places the MKTD2 records under MKTD2/.
 
   Regenerate (from the repository root):
     poly -q --maxheap 1500 --use tools/mktd2_strict_report.ML </dev/null
 **)
 
 val _ = PolyML.use "program/libs/unicodedefs.ML"; PolyML.use "program/libs/system_names.ML";
-val _ = PolyML.use "program/dependent_syntax.ML";
-val _ = PolyML.use "program/dependent_eval.ML";
-val _ = PolyML.use "program/dependent_typechecker.ML";
-val _ = PolyML.use "program/verified_theorems.ML";
-val _ = PolyML.use "program/mktd2_classification.ML";
+val _ = PolyML.use "program/mktd3/dependent_syntax.ML";
+val _ = PolyML.use "program/mktd3/dependent_eval.ML";
+val _ = PolyML.use "program/mktd3/dependent_typechecker.ML";
+val _ = PolyML.use "program/mktd3/verified_theorems.ML";
+val _ = PolyML.use "program/mktd3/mktd2_classification.ML";
 
 local
   open MKTD2Classification VerifiedTheorems
@@ -29,7 +29,7 @@ local
     | label (MKTD3Only why) = nameMKTD3 ^ " only -- " ^ firstLine why
 in
   val _ = w "GENERATED FILE - do not edit by hand."
-  val _ = w "Source: program/verified_theorems.ML; classification: program/mktd2_classification.ML; rules: docs/models/mktd2_model.tex"
+  val _ = w "Source: program/mktd3/verified_theorems.ML; classification: program/mktd3/mktd2_classification.ML; rules: docs/models/mktd2_model.tex"
   val _ = w "Generator: tools/mktd2_strict_report.ML"
   val _ = w "Regenerate: cd /botworkspace/set_theory_prover && poly -q --maxheap 1500 --use tools/mktd2_strict_report.ML </dev/null"
   val _ = w ""

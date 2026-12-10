@@ -69,7 +69,7 @@ fi
 
 echo -e "\n${BOLD}Compiling the list of all MKTD1 entries (Pure SML)...${RESET}"
 cd "${REPO_DIR}/program"
-POLY_GEN_OUTPUT=$("$POLY_BIN" -q --use MKTD1_html_generator.ML </dev/null 2>&1 || true)
+POLY_GEN_OUTPUT=$("$POLY_BIN" -q --use site/MKTD1_html_generator.ML </dev/null 2>&1 || true)
 if echo "$POLY_GEN_OUTPUT" | grep -q "Static Errors"; then
     echo -e "  ${RED}[FAIL] Error: PolyML encountered static errors in MKTD1_html_generator.ML:${RESET}" >&2
     echo "$POLY_GEN_OUTPUT" | grep -E "error:|Static Errors" >&2
@@ -90,7 +90,7 @@ fi
 echo -e "\n${BOLD}Compiling MKTD3-system Library & Verifying Artifacts...${RESET}"
 
 cd "${REPO_DIR}/program"
-POLY_NBG_OUTPUT=$("$POLY_BIN" -q --use MKTD3_html_generator.ML </dev/null 2>&1 || true)
+POLY_NBG_OUTPUT=$("$POLY_BIN" -q --use site/MKTD3_html_generator.ML </dev/null 2>&1 || true)
 if echo "$POLY_NBG_OUTPUT" | grep -q "Static Errors"; then
     echo -e "  ${RED}[FAIL] Error: PolyML encountered static errors in MKTD3_html_generator.ML:${RESET}" >&2
     echo "$POLY_NBG_OUTPUT" | grep -E "error:|Static Errors" >&2
@@ -98,7 +98,7 @@ if echo "$POLY_NBG_OUTPUT" | grep -q "Static Errors"; then
 else
     echo -e "  [PASS] MKTD3-system pure SML library generated: ${GREEN}PASS${RESET}"
 fi
-POLY_STRICT_OUTPUT=$("$POLY_BIN" -q --use MKTD2_html_generator.ML </dev/null 2>&1 || true)
+POLY_STRICT_OUTPUT=$("$POLY_BIN" -q --use site/MKTD2_html_generator.ML </dev/null 2>&1 || true)
 if echo "$POLY_STRICT_OUTPUT" | grep -q "Static Errors"; then
     echo -e "  ${RED}[FAIL] Error: PolyML encountered static errors in MKTD2_html_generator.ML:${RESET}" >&2
     echo "$POLY_STRICT_OUTPUT" | grep -E "error:|Static Errors" >&2
@@ -194,12 +194,12 @@ SECURITY_FILES=(
     "${REPO_DIR}/program/types/universe_definitions.ML"
     "${REPO_DIR}/program/experiments/hol_universe_definitions.ML"
     "${REPO_DIR}/program/types/entries.ML"
-    "${REPO_DIR}/program/MKTD1_html_generator.ML"
-    "${REPO_DIR}/program/MKTD3_html_generator.ML"
-    "${REPO_DIR}/program/symbol_pages.ML"
-    "${REPO_DIR}/program/export_MKTD1.ML"
-    "${REPO_DIR}/program/MKTD2_html_generator.ML"
-    "${REPO_DIR}/program/dependent_html_common.ML"
+    "${REPO_DIR}/program/site/MKTD1_html_generator.ML"
+    "${REPO_DIR}/program/site/MKTD3_html_generator.ML"
+    "${REPO_DIR}/program/site/symbol_pages.ML"
+    "${REPO_DIR}/program/site/export_MKTD1.ML"
+    "${REPO_DIR}/program/site/MKTD2_html_generator.ML"
+    "${REPO_DIR}/program/site/dependent_html_common.ML"
     "${REPO_DIR}/CAKEML_POLYML_GUIDE.md"
     "${SITE_DIR}/MKTD1/entries.html"
     "${SITE_DIR}/MKTD1/metatheory.html"

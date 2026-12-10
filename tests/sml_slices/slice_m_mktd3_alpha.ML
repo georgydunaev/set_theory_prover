@@ -11,8 +11,8 @@
 **)
 
 val _ = OS.FileSys.chDir "program";
-use "libs/unicodedefs.ML"; use "libs/system_names.ML"; use "dependent_syntax.ML"; use "dependent_eval.ML"; use "dependent_typechecker.ML";
-use "verified_theorems.ML";
+use "libs/unicodedefs.ML"; use "libs/system_names.ML"; use "mktd3/dependent_syntax.ML"; use "mktd3/dependent_eval.ML"; use "mktd3/dependent_typechecker.ML";
+use "mktd3/verified_theorems.ML";
 val _ = OS.FileSys.chDir "..";
 
 structure SliceM_Mktd3Alpha =

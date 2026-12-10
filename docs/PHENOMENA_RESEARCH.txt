@@ -62,7 +62,7 @@ Project counterexample: R = In K K, K = Kappa (lambda x. In x x), expands by the
 registered comprehension rule into Sigma (_ : Set K). R. Repeated unrestricted
 delta exposure can continue beneath constructors. Acyclic named definitions do
 not prevent substitution from recreating an exposure. This is not a proof of R.
-Source: docs/COMPUTATION_CONTRACT.md and #8156. Consequence: R08 needs a pure
+Source: docs/bootstrap/COMPUTATION_CONTRACT.md and #8156. Consequence: R08 needs a pure
 reduction relation, not the slogan "without choice/LEM everything computes".
 
 8. Preservation can fail at a namespace boundary.

@@ -62,7 +62,7 @@ L|-A
 fun AStmt_Expression (th, tGamma, tB)
   = (EInject (HA (ApStmt (th, tGamma, tB))));
 
-(* [WHY] D1 (operator 2026-12-05, docs/PLAN_7_QUOTED_SEQUENT.md): every slot of a statement is a
+(* [WHY] D1 (operator 2026-12-05, docs/plans/PLAN_7_QUOTED_SEQUENT.md): every slot of a statement is a
    formula object (type Fm, stored @ Fm.Expression).  A rule reads a slot it must inspect with
    Fm_Unquote, which accepts only a literal quotation <phi> (a variable phi : Fm is refused, as it
    was before 62f32b9), and passes the other slots on unchanged (AStmt_Expression).  Stmt_Expression

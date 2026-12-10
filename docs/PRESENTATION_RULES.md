@@ -48,7 +48,7 @@ Give each published resource one URL. When moving or replacing it, update caller
 - On a page, the first symbol link with a given tooltip carries it as `title`; later links with
   the same tooltip carry `data-tip="k"`, an index into one hidden table at the end of the page,
   and a short script copies the tooltip back when the page loads (`htCompactSymTips` in
-  `program/htmltags.ML`, applied to every page by `write_file`; #8184).
+  `program/site/htmltags.ML`, applied to every page by `write_file`; #8184).
 
 ## Pages
 

@@ -61,8 +61,8 @@ class TestNBGKernelSoundnessBounds(unittest.TestCase):
         script = f"""
 use "{os.path.join(PROGRAM_DIR, 'libs', 'unicodedefs.ML')}";
 use "{os.path.join(PROGRAM_DIR, 'libs', 'system_names.ML')}";
-use "{os.path.join(PROGRAM_DIR, 'nbg_compiler.ML')}";
-use "{os.path.join(PROGRAM_DIR, 'nbg_tactics.ML')}";
+use "{os.path.join(PROGRAM_DIR, 'nbg/nbg_compiler.ML')}";
+use "{os.path.join(PROGRAM_DIR, 'nbg/nbg_tactics.ML')}";
 open NBGCompiler;
 open NBGTactics;
 
@@ -92,7 +92,7 @@ OS.Process.exit OS.Process.success;
         script = f"""
 use "{os.path.join(PROGRAM_DIR, 'libs', 'unicodedefs.ML')}";
 use "{os.path.join(PROGRAM_DIR, 'libs', 'system_names.ML')}";
-use "{os.path.join(PROGRAM_DIR, 'nbg_compiler.ML')}";
+use "{os.path.join(PROGRAM_DIR, 'nbg/nbg_compiler.ML')}";
 open NBGCompiler;
 
 (* ETApp: (forall (x:Set). x = x) cannot be instantiated with On. *)
@@ -135,8 +135,8 @@ OS.Process.exit OS.Process.success;
             script = f"""
 use "{os.path.join(PROGRAM_DIR, 'libs', 'unicodedefs.ML')}";
 use "{os.path.join(PROGRAM_DIR, 'libs', 'system_names.ML')}";
-use "{os.path.join(PROGRAM_DIR, 'nbg_compiler.ML')}";
-use "{os.path.join(PROGRAM_DIR, 'nbg_surface_compiler.ML')}";
+use "{os.path.join(PROGRAM_DIR, 'nbg/nbg_compiler.ML')}";
+use "{os.path.join(PROGRAM_DIR, 'nbg/nbg_surface_compiler.ML')}";
 open NBGCompiler;
 open NBGSurfaceCompiler;
 
@@ -189,7 +189,7 @@ theorem bad_free_class : Y = Y =
         script = f"""
 use "{os.path.join(PROGRAM_DIR, 'libs', 'unicodedefs.ML')}";
 use "{os.path.join(PROGRAM_DIR, 'libs', 'system_names.ML')}";
-use "{os.path.join(PROGRAM_DIR, 'nbg_compiler.ML')}";
+use "{os.path.join(PROGRAM_DIR, 'nbg/nbg_compiler.ML')}";
 open NBGCompiler;
 
 (* ETApp with unclassified free variable Y *)
@@ -217,7 +217,7 @@ OS.Process.exit OS.Process.success;
         script = f"""
 use "{os.path.join(PROGRAM_DIR, 'libs', 'unicodedefs.ML')}";
 use "{os.path.join(PROGRAM_DIR, 'libs', 'system_names.ML')}";
-use "{os.path.join(PROGRAM_DIR, 'nbg_compiler.ML')}";
+use "{os.path.join(PROGRAM_DIR, 'nbg/nbg_compiler.ML')}";
 open NBGCompiler;
 
 val phiSet = TPi ("z", SetSort, TIn (FVar "z", FVar "A"));

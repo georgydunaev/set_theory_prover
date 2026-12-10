@@ -4,13 +4,13 @@ val _ = List.app PolyML.use (List.map (fn name => "newchecker/" ^ name ^ ".ML")
   ["00_preamble", "01_core_ast", "02_globvars", "03_printers",
    "04_subst", "05_rules", "06_definitions", "07_theorems"]);
 val _ = OS.FileSys.chDir "..";
-use "program/dependent_syntax.ML";
-use "program/dependent_eval.ML";
-use "program/dependent_typechecker.ML";
-use "program/dependent_computation.ML";
-use "program/dependent_lexer.ML";
-use "program/dependent_parser.ML";
-use "program/odl_module.ML";
+use "program/mktd3/dependent_syntax.ML";
+use "program/mktd3/dependent_eval.ML";
+use "program/mktd3/dependent_typechecker.ML";
+use "program/odl/dependent_computation.ML";
+use "program/odl/dependent_lexer.ML";
+use "program/odl/dependent_parser.ML";
+use "program/odl/odl_module.ML";
 structure SliceAJ =
 struct
   datatype Formula = Atom of int | Imp of Formula * Formula

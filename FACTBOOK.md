@@ -23,7 +23,7 @@ that it can be modelled inside MKTD1. It shares the MKTD3 kernel: a record is in
 MKTD3 checker accepts it, the strict pass finds no violation of the rules R1–R7
 (`docs/models/mktd2_model.tex`, `DependentTypeChecker.strictViolations`), and every declaration and
 record its proof uses is in MKTD2 (#8233: MKTD2 uses `pst_funext_small`, not `pst_funext`). Membership is decided
-once, in `program/mktd2_classification.ML`; a record with metavariables for types, predicates or operations is a schema
+once, in `program/mktd3/mktd2_classification.ML`; a record with metavariables for types, predicates or operations is a schema
 ("Thm Schema", a label of MKTD2 only: in MKTD3 the parameters are ordinary bound variables). Every
 MKTD2 record is also an MKTD3 record, so it has two pages: under `MKTD3/` with all MKTD3 records and
 under `MKTD2/` with the MKTD2 records (operator, 2026-12-09; `docs/MKTD2_STRICT_REPORT.txt` lists
@@ -42,17 +42,17 @@ The systems share a mathematical domain and differ in their primitive judgment.
 | Primitive judgment | sequent derivability `(T, Γ ⊢ φ)` | typing `p : A` |
 | Logic | classical sequent calculus | dependent type theory, propositions as types; **classical** (the context postulates `pst_dneg_elim` and `pst_peirce`); `True` and `False` are defined (`False` := Π(P:Prop). P, so ex falso `pst_false_elim` is eliminable); W-types, with `pst_funext` and `pst_proof_irrelevance` (both true in the set model) |
 | Proof objects | derivation trees `Prf` | λ-terms |
-| Trusted checker | `program/newchecker/` (`structure ThmWithPrf :> THM_KERNEL`, `Thm` abstract) | `program/dependent_typechecker.ML` + `program/dependent_eval.ML` |
-| Theorem library | `program/types/` (`foundations.ML`, `universe_definitions.ML`, `entries.ML`) | `program/verified_theorems.ML` (checked at load time) |
+| Trusted checker | `program/newchecker/` (`structure ThmWithPrf :> THM_KERNEL`, `Thm` abstract) | `program/mktd3/dependent_typechecker.ML` + `program/mktd3/dependent_eval.ML` |
+| Theorem library | `program/types/` (`foundations.ML`, `universe_definitions.ML`, `entries.ML`) | `program/mktd3/verified_theorems.ML` (checked at load time) |
 
 Names: `MKTD1-theory` / `MKTD3-theory` (the theories), `MKTD1-system` / `MKTD3-system` (the
 implementations; `-prover` is a synonym), `MKTD1-framework` / `MKTD3-framework` (the logical
 frameworks). The older labels "Variant 1" and "Variant 2" are obsolete.
 
 Known architectural debt (tracked in GitLab):
-- MKTD3 has one kernel, `DependentTypeChecker.check` (`program/dependent_typechecker.ML` +
-  `program/dependent_eval.ML`); it checks `program/verified_theorems.ML`. `NBGCompiler`
-  (`program/nbg_compiler.ML`, `nbg_surface_compiler.ML`) is the front end of the `.nbg` language:
+- MKTD3 has one kernel, `DependentTypeChecker.check` (`program/mktd3/dependent_typechecker.ML` +
+  `program/mktd3/dependent_eval.ML`); it checks `program/mktd3/verified_theorems.ML`. `NBGCompiler`
+  (`program/nbg/nbg_compiler.ML`, `nbg_surface_compiler.ML`) is the front end of the `.nbg` language:
   every `.nbg` and bridge proof is elaborated into a `DependentSyntax` term (Set-sorted binders
   become Class binders with a `Set` hypothesis, set-witnesses get explicit proofs) and checked by
   the kernel (`higher_order_assistant.ML`, gate step 3b, #8096). `NBGCompiler.typeCheck` is
@@ -130,7 +130,7 @@ axioms, definitions and logical rules belong to 𝒯; only the reflection rules 
   The union axiom is not a primitive: entry `thm_union` proves it from `TarskiAx`,
   transitivity of universes and `HeredityAx` (`types/union_from_tarski.ML`). Levy derives it even without Tarski's
   axiom (`foundations/080_azriel_levi_union_thm.tex`, `thm:unionisset`).
-- Defined binders (D11 option 2, 2026-12-03, `docs/PLAN_4_BINDERS.md`). Besides the primitive
+- Defined binders (D11 option 2, 2026-12-03, `docs/plans/PLAN_4_BINDERS.md`). Besides the primitive
   binders ∀, ∃, `{x | ·}` and ε, a binder is a *binder symbol* (`TpBinder` for a formula binder,
   `CpBinder` for a class binder) with a *binder definition* in `KernelDefinitions`: a bound
   variable x, a body variable P and an object-level right-hand side δ in which P occurs as P (under
@@ -287,7 +287,7 @@ Two different notions with two different names (operator, 2026-11-28; GitLab #81
   about syntax or derivability. Every formula, object-level or reflective, has metalevel 1. The
   same holds for class terms (`Class₀`). Comprehension, definitions and quantifier instances take
   only stratum 0 (section 3); the proposal #8104 numbers the strata `Fm₀, Fm₁, …`.
-- **Sequent slots** (D1, operator 2026-12-05, `docs/PLAN_7_QUOTED_SEQUENT.md`). In an MKTD1
+- **Sequent slots** (D1, operator 2026-12-05, `docs/plans/PLAN_7_QUOTED_SEQUENT.md`). In an MKTD1
   sequent `(T, Γ ⊢ φ)` every slot, each hypothesis of `Γ` and the conclusion, holds an object
   `: Fm`, stored `@ Fm.Expression` (SML `Truth.Expression.Expression`). A concrete formula is
   written quoted, `(ℱ, [‹x ∈ y›] ⊢ ‹x ∈ y›)`; a letter `𝛙 : Fm` stands bare, `(ℱ, [𝛙] ⊢ 𝛙)`; a
@@ -317,13 +317,13 @@ Decided by the operator on 2026-12-09: the four meanings are named and kept apar
 Some large types are modelled by a class (`Class → Prop`: a subclass predicate), others are not
 (`Class → Class`). This is noted, not a separate sort. `Set`, whose carrier `V_κ` is not a set of
 M, is large, not small. MKTD3 has the small sorts as `SmallUniverse n` (#8228,
-`program/dependent_typechecker.ML`, `smallLevelOf`): `SmallType n : SmallType (n+1)`; `Nat`,
+`program/mktd3/dependent_typechecker.ML`, `smallLevelOf`): `SmallType n : SmallType (n+1)`; `Nat`,
 `Prop`, propositions and Π, Σ, Sum, List, Tree, W of small parts are small (defined types unfolded
 first); `Set`, `Class`, `LargeType i` and variables of a large sort are not. A small type is
 accepted where a large sort is expected (U_n ⊆ V_κ), never the other way; `infer Nat` stays
 `LargeType 0`, so every earlier record is unchanged. Tests: slice ao; records `thm_small_identity`,
 `thm_small_identity_by_large`. The words `LargeType` and `SmallType` are written once,
-`DependentSyntax.largeTypeWord` / `smallTypeWord` (`program/dependent_syntax.ML`): the ODL lexer
+`DependentSyntax.largeTypeWord` / `smallTypeWord` (`program/mktd3/dependent_syntax.ML`): the ODL lexer
 reads them and the printers write them.
 
 ## 7. Pairs and equality
@@ -434,14 +434,14 @@ or the law premises of `thm_universe_eq_von_neumann_stage_inter_on`.
 `W a b` (`TW`) is the type of well-founded trees whose nodes carry a label `x : a` and have
 children indexed by `b x`; `sup a b x s` builds a node, `wrec a b p e t` is its dependent
 recursor, with the computation rule `wrec … (sup x s) ≡ e x s (λy. wrec … (s y))`
-(`program/dependent_eval.ML`). The rules are those of foundations, `130_classes_as_types.tex`
+(`program/mktd3/dependent_eval.ML`). The rules are those of foundations, `130_classes_as_types.tex`
 ("Rules of W-types and M-types"), and the set model is the union of the stages W_n. Empty, Bool
 and Nat built from W are tested in `tests/sml_slices/slice_ak_mktd3_w_types.ML`.
 
 The library defines data constants by `DefTerm (c, type, body)` (closed, checked against the
 type, declared in the context, unfolded by conversion): `Unit` := Sum True False with `Tt`,
 `Empty` := W Unit (λ_. Unit) with `EmptyElim`, `Bool` := Sum Unit Unit, and `NatW` := W Bool
-NatArity with `ZeroW`, `SuccW`, `IsZeroW`, `PredW` (`program/dependent_eval.ML`,
+NatArity with `ZeroW`, `SuccW`, `IsZeroW`, `PredW` (`program/mktd3/dependent_eval.ML`,
 `wDefinitions`). Proved records: `thm_natw_zero_not_succ` and `thm_natw_succ_inj` (no
 postulate), `thm_unit_eta` (proof irrelevance) and `thm_natw_induction` (also funext: the
 gap between W-types and inductive types in intensional type theory). `ListW A` := W (Unit + A)
@@ -474,7 +474,7 @@ stack-preservation theorem for its typed Push/Add instruction target. These
 are relative MKTD3 results for specific ODL programs, not a proof of the SML
 runtime or global semantic consistency. The full MKTD1 and MKTD3 kernels are
 still implemented in SML; no self-compilation or retired trusted component is
-claimed. See docs/SELF_HOSTING_PLAN.md and docs/BOOTSTRAP_CORRECTNESS.md.
+claimed. See docs/bootstrap/SELF_HOSTING_PLAN.md and docs/bootstrap/BOOTSTRAP_CORRECTNESS.md.
 
 ## 13. Trusted computing base
 
@@ -494,14 +494,14 @@ cannot make a wrong statement accepted.
 
 **MKTD3.** A statement is accepted when `DependentTypeChecker.check ctx term stmt` succeeds.
 Trusted:
-- `program/dependent_syntax.ML`, `program/dependent_eval.ML` (with its `definitionTable`) and
-  `program/dependent_typechecker.ML`;
+- `program/mktd3/dependent_syntax.ML`, `program/mktd3/dependent_eval.ML` (with its `definitionTable`) and
+  `program/mktd3/dependent_typechecker.ML`;
 - the context `ctx` the check runs in. For the library this is
-  `VerifiedTheorems.globalTheoremContext` (`program/verified_theorems.ML`); every postulate in
+  `VerifiedTheorems.globalTheoremContext` (`program/mktd3/verified_theorems.ML`); every postulate in
   it is an assumption. Some modules check against an extended context, and their results are
-  relative to the extra postulates too: `ordinalContext` (`program/ordinal_theorems.ML`, adds
+  relative to the extra postulates too: `ordinalContext` (`program/mktd3/ordinal_theorems.ML`, adds
   `pst_reg_irreflexive`, `pst_ord_inter` and other ordinal postulates), `demoContext`
-  (`program/demo_types.ML`), `crossCheckContext` (`program/nbg_kernel_bridge.ML`).
+  (`program/mktd3/demo_types.ML`), `crossCheckContext` (`program/nbg/nbg_kernel_bridge.ML`).
 
 **Both systems** trust the compiler and runtime: Poly/ML and its SML Basis Library.
 

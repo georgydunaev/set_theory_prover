@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """HTML tags in SML string literals: detect and report.
 
-Rule (operator, 2026-12-02): HTML is not hard-coded. program/htmltags.ML is the only SML file
+Rule (operator, 2026-12-02): HTML is not hard-coded. program/site/htmltags.ML is the only SML file
 that spells tags; generators call its functions (htCode body, htAA [htAttr "href" url] body,
 htDivOpenA ..., htDoctype, htComment ...). "Style needs to be changed? Then one change in one
 file is enough to change it everywhere."
@@ -23,7 +23,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import test_unicode_in_source as U  # noqa: E402  (shared scanner of one-line string literals)
 
 ROOT = U.ROOT
-ALLOWED = {os.path.join('program', 'htmltags.ML')}
+ALLOWED = {os.path.join('program', 'site/htmltags.ML')}
 
 HTML_TAGS = set('''a abbr address article aside b blockquote body br button caption cite code col
 colgroup dd del details dfn div dl dt em fieldset figcaption figure footer form h1 h2 h3 h4 h5 h6
@@ -79,7 +79,7 @@ class HtmlInSourceTest(unittest.TestCase):
         if found:
             buf = io.StringIO()
             report(found, stream=buf)
-            self.fail('Produce HTML with the functions of program/htmltags.ML.\n' + buf.getvalue()
+            self.fail('Produce HTML with the functions of program/site/htmltags.ML.\n' + buf.getvalue()
                       + 'Details: python3 tests/test_html_in_source.py --list')
 
 

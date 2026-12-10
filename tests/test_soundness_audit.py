@@ -18,8 +18,8 @@ class TestSoundnessAudit(unittest.TestCase):
     def test_sml_capture_avoidance_and_fuel_in_polyml(self):
         """Executes deep soundness tests in PolyML to verify capture-avoidance and fuel guards."""
         sml_test_script = """
-PolyML.use "libs/unicodedefs.ML"; PolyML.use "libs/system_names.ML"; PolyML.use "dependent_syntax.ML";
-PolyML.use "dependent_eval.ML";
+PolyML.use "libs/unicodedefs.ML"; PolyML.use "libs/system_names.ML"; PolyML.use "mktd3/dependent_syntax.ML";
+PolyML.use "mktd3/dependent_eval.ML";
 open DependentSyntax;
 open DependentEval;
 
@@ -82,15 +82,15 @@ val _ = print "[SOUNDNESS AUDIT TEST: ALL 3 VERIFICATION GATES PASSED SOUNDLY]\\
         poly_bin = get_poly_bin()
 
         sml_test_script = """
-PolyML.use "libs/unicodedefs.ML"; PolyML.use "libs/system_names.ML"; PolyML.use "dependent_syntax.ML";
-PolyML.use "dependent_lexer.ML";
-PolyML.use "dependent_parser.ML";
-PolyML.use "dependent_eval.ML";
-PolyML.use "dependent_typechecker.ML";
-PolyML.use "dependent_computation.ML";
-PolyML.use "odl_module.ML";
-PolyML.use "obelisk_compiler.ML";
-PolyML.use "verified_theorems.ML";
+PolyML.use "libs/unicodedefs.ML"; PolyML.use "libs/system_names.ML"; PolyML.use "mktd3/dependent_syntax.ML";
+PolyML.use "odl/dependent_lexer.ML";
+PolyML.use "odl/dependent_parser.ML";
+PolyML.use "mktd3/dependent_eval.ML";
+PolyML.use "mktd3/dependent_typechecker.ML";
+PolyML.use "odl/dependent_computation.ML";
+PolyML.use "odl/odl_module.ML";
+PolyML.use "odl/obelisk_compiler.ML";
+PolyML.use "mktd3/verified_theorems.ML";
 
 open DependentSyntax;
 open DependentTypeChecker;
@@ -135,8 +135,8 @@ val _ = print "[CLASSICAL SIGNATURE AND MODULE REPORTING: PASSED]\\n";
         poly_bin = get_poly_bin()
 
         sml_test_script = """
-PolyML.use "libs/unicodedefs.ML"; PolyML.use "libs/system_names.ML"; PolyML.use "nbg_compiler.ML";
-PolyML.use "nbg_quat_stage3.ML";
+PolyML.use "libs/unicodedefs.ML"; PolyML.use "libs/system_names.ML"; PolyML.use "nbg/nbg_compiler.ML";
+PolyML.use "nbg/nbg_quat_stage3.ML";
 
 open NBGCompiler;
 open NBGQuatStage3;

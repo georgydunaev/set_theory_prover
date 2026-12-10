@@ -5,7 +5,7 @@ Reviewer: operator's local agent, 2026-12-03
 
 ## Evidence
 
-1. `program/dependent_eval.ML` has three evaluators (`step` near line 240, the head reducer `h`
+1. `program/mktd3/dependent_eval.ML` has three evaluators (`step` near line 240, the head reducer `h`
    near line 355, the normaliser `n` near line 410). Each new recursor was copied into all three:
    `ListRec`, `SumRec`, `TreeRec`, `Transport` (and `NatRec` before). A change to one reduction
    rule now needs three edits, which breaks AGENTS.md principle 7 ("one change in one file")
@@ -15,11 +15,11 @@ Reviewer: operator's local agent, 2026-12-03
    `NBGCompiler.TSum` (used in `nbg_kernel_bridge.ML`, `nbg_regularity.ML`,
    `nbg_dedukti_exporter.ML`) is a disjunction of formulas. Same name, different entities
    (principle 3: distinguish what differs).
-3. New files without the required `.dev.md`: `program/dependent_computation.ML`,
-   `program/odl_module.ML`.
+3. New files without the required `.dev.md`: `program/odl/dependent_computation.ML`,
+   `program/odl/odl_module.ML`.
 4. Four new documents outside the single-source table of AGENTS.md section 1:
-   `docs/BOOTSTRAP.md`, `docs/BOOTSTRAP_CORRECTNESS.md`, `docs/COMPUTATION_CONTRACT.md`,
-   `docs/SELF_HOSTING_PLAN.md`. FACTBOOK.md section 11 (added in 211b7da) is written as a
+   `docs/bootstrap/BOOTSTRAP.md`, `docs/bootstrap/BOOTSTRAP_CORRECTNESS.md`, `docs/bootstrap/COMPUTATION_CONTRACT.md`,
+   `docs/bootstrap/SELF_HOSTING_PLAN.md`. FACTBOOK.md section 11 (added in 211b7da) is written as a
    change log ("MKTD2 now defines ...") and uses internal labels a reader cannot resolve
    ("Record 232", "slice ac").
 

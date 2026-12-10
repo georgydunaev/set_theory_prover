@@ -26,7 +26,7 @@ REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 P="${REPO}/program"
 H="${REPO}/build/heap"
 mkdir -p "${H}"
-GENERATORS='^program/(MKTD[123]_html_generator|dependent_html_common|symbol_pages|ast_linked_printer|glossary_page|export_[A-Za-z0-9_]+)\.ML$'
+GENERATORS='^program/site/(MKTD[123]_html_generator|dependent_html_common|symbol_pages|ast_linked_printer|glossary_page|export_[A-Za-z0-9_]+)\.ML$'
 
 # [WHY] 2026-12-08: the site export also loads from this heap, so everything the library load
 # reads is fingerprinted: the .ML sources, the entry order files program/types/*.txt
@@ -63,7 +63,7 @@ case "${1:-}" in
     take_locks
     rm -f "${H}"/mktd1.*.state
     (cd "${P}" && poly -q --maxheap 3300 </dev/null --eval '
-      (use "html_common.ML"; use "newchecker.ML";
+      (use "site/html_common.ML"; use "newchecker.ML";
        PolyML.SaveState.saveState "'"${f}.tmp"'"; OS.Process.exit OS.Process.success)
       handle e => (print ("heap_debug save failed: " ^ exnMessage e ^ "\n");
                    OS.Process.exit OS.Process.failure)')
@@ -73,7 +73,7 @@ case "${1:-}" in
     shift
     f="$(state_file)"
     [ -f "${f}" ] || { echo "no current state; run: bash tools/heap_debug.sh save" >&2; exit 1; }
-    [ $# -gt 0 ] || set -- MKTD1_html_generator.ML
+    [ $# -gt 0 ] || set -- site/MKTD1_html_generator.ML
     take_locks
     export OBELISK_GEN_DIR="${OBELISK_GEN_DIR:-${H}/gen}"
     mkdir -p "${OBELISK_GEN_DIR}"

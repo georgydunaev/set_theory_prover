@@ -19,7 +19,7 @@
 # The worker, detached (order since 2026-12-05: publish first, test afterwards):
 #   1. waits for its turn (one run at a time; see POLY_LOCK below for memory);
 #   2. resets each clone to the newest gitlab/main;
-#   3. runs tools/export_site.sh (program/export_MKTD{1,2,3}.ML) and program/export_certificates_and_bundles.ML;
+#   3. runs tools/export_site.sh (program/site/export_MKTD{1,2,3}.ML) and program/site/export_certificates_and_bundles.ML;
 #   4. runs tools/check_references.py and the site's link checker (a failure blocks publishing);
 #   5. commits the generated outputs (site generated/, foundations generated/) as "Regenerate
 #      site from set_theory_prover <sha>" and pushes them to gitlab (rebasing over newer
@@ -268,11 +268,11 @@ esac
 HEAP_STATE="${HEAP_STATUS#current: }"
 [ -f "${HEAP_STATE}" ] || fail_publish "library heap missing after save"
 status "RUNNING export on ${SHORT}${EXPORT_ENV:+ (kernel pass after the gate)}"
-# [WHY] Operator 2026-12-09: one export per system (program/export_MKTD{1,2,3}.ML); the
+# [WHY] Operator 2026-12-09: one export per system (program/site/export_MKTD{1,2,3}.ML); the
 # certificate steps around them are in tools/export_site.sh.
 env ${EXPORT_ENV} timeout "${EXPORT_LIMIT}" bash "${S}/tools/export_site.sh" --heap "${HEAP_STATE}" \
   || fail_publish "export"
-(cd "${S}/program" && timeout 600 poly -q --maxheap 3300 --use export_certificates_and_bundles.ML </dev/null) \
+(cd "${S}/program" && timeout 600 poly -q --maxheap 3300 --use site/export_certificates_and_bundles.ML </dev/null) \
   || fail_publish "bundle export"
 
 status "RUNNING checks"

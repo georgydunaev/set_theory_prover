@@ -35,7 +35,7 @@ To ensure 100% cross-compilation between CakeML and Poly/ML, adhere to the follo
 
 ### Rule 3: Monolithic Source Unfolding for CakeML (`generated/export/obelisk_unfolded.ML`)
 - CakeML compilers process self-contained source units without relying on filesystem-dependent `use` directives.
-- `program/export_certificates_and_bundles.ML` concatenates the modules of `ordered_unfolded_modules` into the site's `generated/export/obelisk_unfolded.ML`; the regeneration run (`tools/regen_site_detached.sh`) runs it.
+- `program/site/export_certificates_and_bundles.ML` concatenates the modules of `ordered_unfolded_modules` into the site's `generated/export/obelisk_unfolded.ML`; the regeneration run (`tools/regen_site_detached.sh`) runs it.
 - Both CakeML and Poly/ML compile the bundle without external dependencies.
 
 ### Rule 4: Disciplined Basis Library Subset
@@ -86,7 +86,7 @@ When analyzing formulas, side-conditions, and types, never rely on superficial n
   - These conditions are easily tested by executing CakeML or Poly/ML directly.
 
 ### 3. Web Presentation: Pure ML-Driven Formula Generation & 100% Clickable Tokens
-- HTML shows formulas beautifully, and **all information about a formula** (regardless of whether it is displayed in Unicode, LaTeX, or any other format) **must be provided directly by the Standard ML scripts** (`program/MKTD1_html_generator.ML`, `program/MKTD3_html_generator.ML`, `program/newchecker.ML`).
+- HTML shows formulas beautifully, and **all information about a formula** (regardless of whether it is displayed in Unicode, LaTeX, or any other format) **must be provided directly by the Standard ML scripts** (`program/site/MKTD1_html_generator.ML`, `program/site/MKTD3_html_generator.ML`, `program/newchecker.ML`).
 - **No CSS/UI Logic Hacks**: Never use CSS or JavaScript toggles to hide or swap `:` vs `∈` (such as `.mode-membership` / `.mode-typing`). Typed binders always use `(x:Class)` / `(A:Prop)` with `:`, and bounded quantifiers use `∀(x ∈ Y)` / `∃(x ∈ Y)` as syntactic sugar for `∀(x:Class), (x ∈ Y) → ...` and `∃(x:Class), (x ∈ Y) ∧ ...`.
 - **100% Token Clickability**: Every variable, constant, Greek metavariable (`𝛂`, `𝛃`, `𝛄`, `𝛗`, `𝛙`, `𝛘`, `Γ`), binder symbol (`∀`, `∃`, `∃!`, `!`, `ι`, `τ`, `ε`, `κ`, `λ`, `Π`, `Σ`), operator, and parenthesis/delimiter (`⟦`, `⟧`, `⦃`, `⦄`, `‹`, `›`, `⦇`, `⦈`, `⟨`, `⟩`, `{`, `}`, `|`, `(`, `)`, `[`, `]`, `:`, `,`, `.`, `!`, `/`, `=`) is algorithmically hyperlinked by the ML generators in both Unicode and LaTeX views.
 

@@ -9,8 +9,8 @@ Status: done (2026-12-03, aaaa45e; M2 review subsection and successful model bui
 and `pst_eq_trans` are postulated in the signature (for `Class` only). The reference calculus has one
 eliminator, and the three postulates become theorems.
 
-Read: `docs/models/mktd2_model.tex` (whole file), `program/dependent_typechecker.ML.dev.md`,
-`program/dependent_syntax.ML` (`datatype Term`), `docs/MKTD2_AXIOM_FOOTPRINT.txt`.
+Read: `docs/models/mktd2_model.tex` (whole file), `program/mktd3/dependent_typechecker.ML.dev.md`,
+`program/mktd3/dependent_syntax.ML` (`datatype Term`), `docs/MKTD2_AXIOM_FOOTPRINT.txt`.
 
 ## Task
 

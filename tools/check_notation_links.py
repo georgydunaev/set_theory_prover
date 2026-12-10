@@ -197,7 +197,7 @@ def check(root, inventory):
     assert not (mktd3 / "context").exists()
     empty = Page((mktd3 / "symbols/emptyset-const.html").read_text())
     # every record has its MKTD3 page; def_empty_set is also an MKTD2 record with its own MKTD2
-    # page (operator 2026-12-09; program/mktd2_classification.ML)
+    # page (operator 2026-12-09; program/mktd3/mktd2_classification.ML)
     assert any(href == "../definitions/def_empty_set.html" for href, _ in empty.links)
     assert (mktd3 / "definitions/def_empty_set.html").is_file()
     assert (site / "MKTD2/definitions/def_empty_set.html").is_file()

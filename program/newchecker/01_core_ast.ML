@@ -1257,7 +1257,7 @@ val CHOn : Class.Expre = CHSymClass "On" [];
 val CHOmega : Class.Expre = CHSymClass "Omega" [];
 
 (* Functional & Binder symbols (Stage 1b: Class.Expre): *)
-(* [WHY] D4 (docs/PLAN_4_BINDERS.md): every binder carries the same payload, a typed variable and
+(* [WHY] D4 (docs/plans/PLAN_4_BINDERS.md): every binder carries the same payload, a typed variable and
    a body; an untyped binder is the case of type Class.  ClassBound x phi builds it. *)
 fun ClassBound (x : Variable) (phi : Truth.Expression) : Fm_TyBound_t =
   Fm_TyBound_id (TyBound_id (TyVariable_id (x, TClass), phi));

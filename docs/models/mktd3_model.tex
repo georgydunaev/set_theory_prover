@@ -1,6 +1,6 @@
 % set_theory_prover/docs/models/mktd3_model.tex
 % The MKTD3 reference calculus and its semantics, compared with the
-% implementation (program/dependent_syntax.ML, dependent_eval.ML, dependent_typechecker.ML,
+% implementation (program/mktd3/dependent_syntax.ML, dependent_eval.ML, dependent_typechecker.ML,
 % verified_theorems.ML). Build through tools/build_models.sh for revision metadata.
 \documentclass[11pt,a4paper]{article}
 \usepackage[margin=2.3cm]{geometry}
@@ -54,10 +54,10 @@ as a work plan, not as criticism.
 
 \section{Scope and sources}
 The trusted base of MKTD3 (FACTBOOK~\S13) is
-\sourcefile{program/dependent_syntax.ML}{dependent\_syntax.ML} (the term grammar), \sourcefile{program/dependent_eval.ML}{dependent\_eval.ML} (substitution,
-evaluation, conversion, the table of definitions) and \sourcefile{program/dependent_typechecker.ML}{dependent\_typechecker.ML}
+\sourcefile{program/mktd3/dependent_syntax.ML}{dependent\_syntax.ML} (the term grammar), \sourcefile{program/mktd3/dependent_eval.ML}{dependent\_eval.ML} (substitution,
+evaluation, conversion, the table of definitions) and \sourcefile{program/mktd3/dependent_typechecker.ML}{dependent\_typechecker.ML}
 (bidirectional checking), together with the context a check runs in. For the library this is the
-global context of postulated constants in \sourcefile{program/verified_theorems.ML}{verified\_theorems.ML}, which also holds the
+global context of postulated constants in \sourcefile{program/mktd3/verified_theorems.ML}{verified\_theorems.ML}, which also holds the
 records checked against it. MKTD3 and MKTD1 share a domain (classes of a Morse--Kelley model with
 universes) but are separate systems; this note does not touch MKTD1.
 
@@ -249,7 +249,7 @@ not an impredicative Prop existential, and introduces no unrestricted
 elimination of identity proofs into Type.
 
 These data types are used by the ODL bootstrap, which is kept but paused and is not part of
-this model (\code{docs/BOOTSTRAP.md}).
+this model (\code{docs/bootstrap/BOOTSTRAP.md}).
 
 \paragraph{Propositional equality transport.}
 For a well-formed carrier $A$, $P:\Pi z{:}A.\Prop$, $x,y:A$,
@@ -333,9 +333,9 @@ capture avoidance. It is not a confluence or normalization proof for all
 registered definitions, eta, recursors, or the fuel-bounded SML implementation.
 
 \paragraph{Implementation correspondence.}
-\sourcefile{program/dependent_syntax.ML}{dependent\_syntax.ML} contains \code{Transport};
-\sourcefile{program/dependent_typechecker.ML}{dependent\_typechecker.ML} checks every premise, and
-\sourcefile{program/dependent_eval.ML}{dependent\_eval.ML} implements substitution, traversal and computation.
+\sourcefile{program/mktd3/dependent_syntax.ML}{dependent\_syntax.ML} contains \code{Transport};
+\sourcefile{program/mktd3/dependent_typechecker.ML}{dependent\_typechecker.ML} checks every premise, and
+\sourcefile{program/mktd3/dependent_eval.ML}{dependent\_eval.ML} implements substitution, traversal and computation.
 The library's \code{derivedEqualityTypes} and \code{derivedEqualityProofs}
 contain the class-specialized terms (substitution, symmetry, transitivity and the two
 projection congruences). Historical \code{ax\_eq\_*} names
@@ -359,7 +359,7 @@ proposition: proof irrelevance holds in the intended semantics, not in the check
 
 \subsection{Signature and classical logic}\label{sec:sig}
 The theory is fixed by a global signature $\Sigma_0$ of postulated constants $c : A$
-(the list \code{globalTheoremContext} in \sourcefile{program/verified_theorems.ML}{verified\_theorems.ML}). $\Sigma_0$ is a
+(the list \code{globalTheoremContext} in \sourcefile{program/mktd3/verified_theorems.ML}{verified\_theorems.ML}). $\Sigma_0$ is a
 \emph{telescope}: each $A_k$ is a type over $c_1{:}A_1,\dots,c_{k-1}{:}A_{k-1}$, and no name is
 declared twice (\code{illFormedContextEntries}). Atomic formulas are $\Prop$-valued
 applications, e.g.\ $\modellink{MKTD3/symbols/in-pred.html}{\code{In}}:\Class\to\Class\to\Prop$ and $\modellink{MKTD3/symbols/in-pred.html}{\code{In}}\,x\,y:\Prop$; the only
@@ -690,7 +690,7 @@ of \code{globalTheoremContext} as of this commit; GitLab \#8114 will replace som
 class-theory axioms of MKTD3, and each change must be checked again.
 \item \textbf{Soundness of the typing rules (on paper, above).} Every term that checks against a
 type denotes an element of that type's interpretation. This is a proof about the typing rules of
-the reference calculus; that \sourcefile{program/dependent_typechecker.ML}{dependent\_typechecker.ML} implements exactly these rules is not proved
+the reference calculus; that \sourcefile{program/mktd3/dependent_typechecker.ML}{dependent\_typechecker.ML} implements exactly these rules is not proved
 (Section~\ref{sec:gaps}).
 \item \textbf{Normalization: a delimited programme (\#8156).} With the membership rewrites
 ($\mathsf{DefMember}$, $\mathsf{DefMemberTyped}$, $\mathsf{DefPairMember}$) conversion does not
@@ -802,7 +802,7 @@ is gone, and the bridge translates the Kuratowski pair by its definition.
 \item[\textsf{let} scope escape (old M6) and telescope (old M7, \code{0b58eb2}).] See the rules above.
 \item[Trusted dead code.] \code{In\,t\,V} rewrote to the undeclared \code{isSet}, and four
 truth-table rules applied to undeclared \code{And}/\code{Or}; removed.
-\item[Unchecked demonstration (\code{0ac84fd}).] \sourcefile{program/demo_types.ML}{demo\_types.ML} now type-checks all its
+\item[Unchecked demonstration (\code{0ac84fd}).] \sourcefile{program/mktd3/demo_types.ML}{demo\_types.ML} now type-checks all its
 statements; some were not propositions (strong $\exists$ over $\Class$; a symbol \code{Sem} on
 both $\Prop$ and $\Class$; \code{Refine} used as comprehension).
 \end{description}
@@ -886,7 +886,7 @@ choosing universe levels.
 
 
 \paragraph{Bootstrap.} The ODL loader, lexer and serialized adapters, and their resource bounds,
-are untrusted code outside this model; they are described in \code{docs/BOOTSTRAP.md}.
+are untrusted code outside this model; they are described in \code{docs/bootstrap/BOOTSTRAP.md}.
 
 \section{Remaining proof obligations}
 The reference calculus and the executable checker leave three distinct questions.

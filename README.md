@@ -16,7 +16,7 @@ The two systems use different judgments (see `FACTBOOK.md` §1):
 - **MKTD1**: a classical sequent calculus with explicit derivation trees. Kernel:
   `program/newchecker/`.
 - **MKTD3**: a dependent type theory with propositions as types, made classical by postulates.
-  Kernel: `program/dependent_typechecker.ML` and `program/dependent_eval.ML`.
+  Kernel: `program/mktd3/dependent_typechecker.ML` and `program/mktd3/dependent_eval.ML`.
 
 ## Tutorials
 
@@ -62,7 +62,7 @@ To validate the reports against this checkout and its kernel pass receipt, run
 ./certifiedAdd 4 9
 ```
 
-Both commands that execute the program print `13`. The [extraction walkthrough](docs/BOOTSTRAP.md)
+Both commands that execute the program print `13`. The [extraction walkthrough](docs/bootstrap/BOOTSTRAP.md)
 also shows how to export the standalone Standard ML source.
 
 ### Command-line proof checking
@@ -155,10 +155,10 @@ use "../examples/guarded_definitions.ML";
 |---|---|
 | `program/newchecker/` | MKTD1 kernel: syntax (`01_core_ast.ML`), substitution, rules, definition store, sealed `Thm` (`07_theorems.ML`), tactics, entry loader (`all.ML` loads everything) |
 | `program/types/` | MKTD1 theory library: `typetheory.ML` (datatypes), `foundations.ML`, `universe_definitions.ML`, `def_generators*.ML`, `eq_subst.ML`, `entries.ML` (the numbered index) |
-| `program/dependent_*.ML`, `program/verified_theorems.ML` | MKTD3 kernel and its theorem library |
-| `program/nbg_compiler.ML`, `program/nbg_surface_compiler.ML` | the `.nbg` front end: the assistant elaborates its proofs into MKTD3 terms checked by `DependentTypeChecker` |
+| `program/dependent_*.ML`, `program/mktd3/verified_theorems.ML` | MKTD3 kernel and its theorem library |
+| `program/nbg/nbg_compiler.ML`, `program/nbg/nbg_surface_compiler.ML` | the `.nbg` front end: the assistant elaborates its proofs into MKTD3 terms checked by `DependentTypeChecker` |
 | `program/variant_bridge.ML` | translation of statements between MKTD1 and MKTD3 |
-| `program/MKTD1_html_generator.ML`, `symbol_pages.ML`, `MKTD3_html_generator.ML`, `export_MKTD{1,2,3}.ML` | generators for the website's `generated/` directory |
+| `program/site/MKTD1_html_generator.ML`, `symbol_pages.ML`, `MKTD3_html_generator.ML`, `export_MKTD{1,2,3}.ML` | generators for the website's `generated/` directory |
 | `program/` (other files) | experiments and exporters (Dedukti, TPTP, tableaux, resolution); not part of either kernel |
 | `tests/sml_slices/` | SML regression slices; `tests/*.py` are Python tests around the SML code |
 | `tools/` | `verify_kernels.sh`, `mktd3_axiom_footprint.ML` and helper scripts |
@@ -170,7 +170,7 @@ use "../examples/guarded_definitions.ML";
 - `FACTBOOK.md`: what the entities are (normative).
 - `NOTATION.txt`: concrete notation in LaTeX, Unicode and ASCII (published on the website).
 - `docs/PRESENTATION_RULES.md`: how the website displays formulas and symbols.
-- `docs/glossary.txt`: the glossary (source of `generated/glossary.html`, built by `program/glossary_page.ML`).
+- `docs/glossary.txt`: the glossary (source of `generated/glossary.html`, built by `program/site/glossary_page.ML`).
 - `docs/MATHEMATICAL_POINTS_OF_VIEW.md`, `docs/DECLARATION_OF_PRINCIPLES.md`: design rationale.
 - `PROJECT.dev.md`: workflow and commands for contributors and agents.
 - `docs/REMOVED_DOCUMENTS.md`: what was removed and how to restore it.

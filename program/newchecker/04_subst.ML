@@ -184,7 +184,7 @@ Stmt.Expression.isFree_ref := Stmt_Expression_isFree;
    cannot be inspected at rank 1; report it conservatively as free (TKT-006). *)
 fun Prf_Expre_isFree (_:isFree.state) (_:Prf_Expre sion) : bool = true;
 
-(* [WHY] D4 (docs/PLAN_4_BINDERS.md): one binder payload for every binder. The untyped
+(* [WHY] D4 (docs/plans/PLAN_4_BINDERS.md): one binder payload for every binder. The untyped
    Fm_LBound_isFree and Fm_LBound_simSubst are replaced by these typed versions, defined here so
    that the proof and class functions below can use them. *)
 fun Fm_TyBound_isFree (ifz:isFree.state) (b_vty_B:Fm_TyBound_t) : bool =
@@ -1003,7 +1003,7 @@ fun
       Option.mymap3 (fn e1 => fn e2 => fn e3 => (e1,e2,e3))
       (    Theory.Expression.simSubst  (ssz:simSubst.state) th )
       (       Ctx.Expression.simSubst  (ssz:simSubst.state) tc )
-      (* [WHY] D1 (operator 2026-12-05, docs/PLAN_7_QUOTED_SEQUENT.md): every slot is a formula
+      (* [WHY] D1 (operator 2026-12-05, docs/plans/PLAN_7_QUOTED_SEQUENT.md): every slot is a formula
          object, so substitution into a statement treats each hypothesis like the conclusion: it is
          refused (NONE) when a substituted variable occurs free in a quotation, and is the identity
          otherwise (a statement inside Holds is a code; slice_f test 6). *)

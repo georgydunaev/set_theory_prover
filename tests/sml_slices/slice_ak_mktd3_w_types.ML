@@ -1,7 +1,7 @@
 use "program/libs/unicodedefs.ML"; use "program/libs/system_names.ML";
-use "program/dependent_syntax.ML";
-use "program/dependent_eval.ML";
-use "program/dependent_typechecker.ML";
+use "program/mktd3/dependent_syntax.ML";
+use "program/mktd3/dependent_eval.ML";
+use "program/mktd3/dependent_typechecker.ML";
 (* W-types in MKTD3 (operator 2026-12-09, #8226): formation, introduction, recursion and its
    computation rule (foundations, 130_classes_as_types.tex, "Rules of W-types and M-types").
    Empty, Bool and Nat are built from W over a unit type U with tt : U. *)

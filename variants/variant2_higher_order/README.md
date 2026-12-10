@@ -2,13 +2,13 @@
 
 > **Location**: `/botworkspace/set_theory_prover/variants/variant2_higher_order/`
 > **Core Kernel & Compiler Modules**:
-> - `../../program/nbg_compiler.ML` (NBG/MK Propositions-as-Types Compiler & Dependent Type Checker)
-> - `../../program/nbg_surface_compiler.ML` (Surface `.nbg` Parser, Elaborator & Type Checker)
-> - `../../program/dependent_syntax.ML`, `../../program/dependent_eval.ML`, `../../program/dependent_typechecker.ML` (Rocq-style Dependent Type Kernel with NbE)
-> - `../../program/verified_theorems.ML` (80 Verified Theorems as Proof Programs)
-> - `../../program/ordinal_theorems.ML`, `../../program/peano_inductive_recursion.ML`
-> - `../../program/nbg_set_algebra.ML`, `../../program/nbg_functions.ML`, `../../program/nbg_power_theorems.ML`, `../../program/nbg_regularity.ML`, `../../program/nbg_choice_theorems.ML`, `../../program/nbg_limitation_of_size.ML`, `../../program/nbg_ordinal_properties.ML`
-> - `../../program/nbg_quat_stage3.ML`, `../../program/nbg_quat_ext.ML` (2-Stage Stabilized Quotation & Tarski Stratification)
+> - `../../program/nbg/nbg_compiler.ML` (NBG/MK Propositions-as-Types Compiler & Dependent Type Checker)
+> - `../../program/nbg/nbg_surface_compiler.ML` (Surface `.nbg` Parser, Elaborator & Type Checker)
+> - `../../program/mktd3/dependent_syntax.ML`, `../../program/mktd3/dependent_eval.ML`, `../../program/mktd3/dependent_typechecker.ML` (Rocq-style Dependent Type Kernel with NbE)
+> - `../../program/mktd3/verified_theorems.ML` (80 Verified Theorems as Proof Programs)
+> - `../../program/mktd3/ordinal_theorems.ML`, `../../program/mktd3/peano_inductive_recursion.ML`
+> - `../../program/nbg/nbg_set_algebra.ML`, `../../program/nbg/nbg_functions.ML`, `../../program/nbg/nbg_power_theorems.ML`, `../../program/nbg/nbg_regularity.ML`, `../../program/nbg/nbg_choice_theorems.ML`, `../../program/nbg/nbg_limitation_of_size.ML`, `../../program/nbg/nbg_ordinal_properties.ML`
+> - `../../program/nbg/nbg_quat_stage3.ML`, `../../program/nbg/nbg_quat_ext.ML` (2-Stage Stabilized Quotation & Tarski Stratification)
 > - `../../program/variant_bridge.ML` (Bidirectional Translation Bridge between MKTD3 and MKTD1)
 > - `higher_order_assistant.ML` (Executable Entry Point for MKTD3)
 

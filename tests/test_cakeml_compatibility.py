@@ -14,7 +14,7 @@ import unittest
 REPO_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 PROGRAM_DIR = os.path.join(REPO_DIR, "program")
 SITE_GENERATED = os.path.join(REPO_DIR, "..", "obeliskproofassistant.github.io", "generated")
-# Written by program/export_certificates_and_bundles.ML (tools/regen_site_detached.sh).
+# Written by program/site/export_certificates_and_bundles.ML (tools/regen_site_detached.sh).
 UNFOLDED_ML = os.path.join(SITE_GENERATED, "export", "obelisk_unfolded.ML")
 sys.path.insert(0, os.path.join(REPO_DIR, "tools"))
 from run_ml_safe import get_poly_bin, run_ml_safe
@@ -25,11 +25,11 @@ class TestCakeMLPolyMLCompatibility(unittest.TestCase):
     def test_zero_raw_non_ascii_in_core_ml(self):
         """Enforces that core ML modules have zero raw non-ASCII bytes in strings."""
         core_files = [
-            os.path.join(PROGRAM_DIR, "dependent_syntax.ML"),
-            os.path.join(PROGRAM_DIR, "dependent_typechecker.ML"),
-            os.path.join(PROGRAM_DIR, "nbg_compiler.ML"),
-            os.path.join(PROGRAM_DIR, "nbg_surface_compiler.ML"),
-            os.path.join(PROGRAM_DIR, "MKTD1_html_generator.ML")
+            os.path.join(PROGRAM_DIR, "mktd3/dependent_syntax.ML"),
+            os.path.join(PROGRAM_DIR, "mktd3/dependent_typechecker.ML"),
+            os.path.join(PROGRAM_DIR, "nbg/nbg_compiler.ML"),
+            os.path.join(PROGRAM_DIR, "nbg/nbg_surface_compiler.ML"),
+            os.path.join(PROGRAM_DIR, "site/MKTD1_html_generator.ML")
         ]
         for fpath in core_files:
             if not os.path.exists(fpath):

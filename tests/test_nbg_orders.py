@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Unit test suite verifying NBGOrders (program/nbg_orders.ML).
+Unit test suite verifying NBGOrders (program/nbg/nbg_orders.ML).
 Created for TKT-041, TKT-042, and TKT-043.
 Verifies Morse-Kelley class partial orders, strict partial orders, linear orders,
 chains, upper/lower bounds, extremal elements, supremum, infimum, well-founded
@@ -25,13 +25,13 @@ class TestNBGOrders(unittest.TestCase):
         sml_script = f"""
         use "{os.path.join(PROGRAM_DIR, 'libs', 'unicodedefs.ML')}";
         use "{os.path.join(PROGRAM_DIR, 'libs', 'system_names.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'nbg_compiler.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'nbg_tactics.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'nbg_functions.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'nbg_relational_algebra.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'nbg_function_spaces.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'nbg_quotients.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'nbg_orders.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'nbg/nbg_compiler.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'nbg/nbg_tactics.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'nbg/nbg_functions.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'nbg/nbg_relational_algebra.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'nbg/nbg_function_spaces.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'nbg/nbg_quotients.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'nbg/nbg_orders.ML')}";
         open NBGCompiler;
         open NBGTactics;
         open NBGFunctions;

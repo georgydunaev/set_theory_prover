@@ -10,7 +10,7 @@ Goal 3 of set_theory_prover/GOALS.txt: MKTD1 and MKTD2 formalise the same theory
 
 ## Problem
 The MKTD1 kernel axioms are listed in FACTBOOK section 3. The MKTD2 context
-(`program/verified_theorems.ML`, `globalTheoremContext`; report `docs/MKTD2_AXIOM_FOOTPRINT.txt`)
+(`program/mktd3/verified_theorems.ML`, `globalTheoremContext`; report `docs/MKTD2_AXIOM_FOOTPRINT.txt`)
 declares postulates of three other kinds:
 - results that MKTD1 proves, assumed here: `pst_dunaev_pr1`, `pst_dunaev_pr2` (MKTD1 3.77, 3.78),
   `axm_extensionality` (MKTD1 3.10);

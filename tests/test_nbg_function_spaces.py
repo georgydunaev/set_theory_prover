@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Unit test suite verifying NBGFunctionSpaces (program/nbg_function_spaces.ML)
+Unit test suite verifying NBGFunctionSpaces (program/nbg/nbg_function_spaces.ML)
 Created for TKT-035, TKT-036, and TKT-037.
 Verifies Morse-Kelley class function spaces, identity maps, function application,
 composition, injectivity, surjectivity, bijections, and left/right inverse identities.
@@ -19,11 +19,11 @@ class TestNBGFunctionSpaces(unittest.TestCase):
         sml_script = f"""
         use "{os.path.join(PROGRAM_DIR, 'libs', 'unicodedefs.ML')}";
         use "{os.path.join(PROGRAM_DIR, 'libs', 'system_names.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'nbg_compiler.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'nbg_tactics.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'nbg_functions.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'nbg_relational_algebra.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'nbg_function_spaces.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'nbg/nbg_compiler.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'nbg/nbg_tactics.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'nbg/nbg_functions.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'nbg/nbg_relational_algebra.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'nbg/nbg_function_spaces.ML')}";
         open NBGCompiler;
         open NBGTactics;
         open NBGFunctions;

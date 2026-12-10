@@ -559,7 +559,7 @@ struct
   (* [WHY] Goal 1 (#8114, docs/extensions.txt).  No catch-all: a new rule must be classified
      here.  Core: the logical and structural rules and the axioms of MK with global choice and
      Tarski's axiom.  CardLessOrderAx is a theorem of the core on paper but not yet derived, so it is
-     reported as an extension until it is (docs/PLAN_6_UNION_AND_CARD_ORDER.md).  Definitions (KernelDef with a checked
+     reported as an extension until it is (docs/plans/PLAN_6_UNION_AND_CARD_ORDER.md).  Definitions (KernelDef with a checked
      definition, BinderDef, IfDef) are kind D and count as core; an unchecked general
      definition is an unchecked postulate and is reported by name.  The strings are the item
      headings of docs/extensions.txt. *)
@@ -645,7 +645,7 @@ struct
   fun InT ((s1, p1) : Thm) : Thm = (InT_guard p1; (InT_Stmt_Expression s1, InT_prf p1));
 
 
-  (* [WHY] D11 option 2 (docs/PLAN_4_BINDERS.md): one rule for every binder definition of the
+  (* [WHY] D11 option 2 (docs/plans/PLAN_4_BINDERS.md): one rule for every binder definition of the
      registry.  The statement is computed and checked by KernelDefinitions.binder_formula (the
      body is object-level, the instance captures no variable); it is a defining axiom of F, and
      of T as well, since a definition is part of T (D7). *)

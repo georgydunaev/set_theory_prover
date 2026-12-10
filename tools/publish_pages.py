@@ -32,7 +32,7 @@ STRICT = "MKTD2"
 SYSTEMS = (ONE, STRICT, TWO)
 KINDS = {"thm": "theorems", "def": "definitions", "axm": "axioms",
          "rul": "rules", "stm": "statements"}
-ROLES = Path(__file__).resolve().parents[1] / "program/symbol_systems.ML"
+ROLES = Path(__file__).resolve().parents[1] / "program/site/symbol_systems.ML"
 SYMBOLS = dict(re.findall(r'\("([^"]+\.html)", \[[^\]]+\], (In\w+)\)', ROLES.read_text()))
 ATTR = re.compile(r'(?P<prefix>\b(?:href|src)="|\\href\{)(?P<url>[^"{}\s<>]+)(?=["}])')
 MARKDOWN = re.compile(r'(\]\()([^()\s]+)(?=\))')

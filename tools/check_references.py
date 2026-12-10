@@ -17,7 +17,7 @@ Checks, for every file scanned:
   4. (book chapters only, foundations #8123) every index entry named in a chapter shows its
      exported statement there with \\kernelstmt{Name}, unless the chapter says why not in a
      comment line "% no-kernelstmt: Name -- reason".
-  5. (the report itself, D1, docs/PLAN_7_QUOTED_SEQUENT.md) no slot of a sequent, hypothesis or
+  5. (the report itself, D1, docs/plans/PLAN_7_QUOTED_SEQUENT.md) no slot of a sequent, hypothesis or
      conclusion, holds a letter stored @Fm in an entry's kernel_ast_unicode: every slot holds an
      object of type Fm, so a letter there is stored @Fm.Expression.
 

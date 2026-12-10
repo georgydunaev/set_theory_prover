@@ -6,11 +6,11 @@ This specification documents the dual-compiler portability architecture (User Di
 
 All foundational kernel structures, proof checkers, bidirectional bridges, and certificate exporters are engineered in the strict intersection of:
 - **CakeML (`v2000+` / CakeML 2.1+)**: Formally verified end-to-end Standard ML compiler targeting verified machine code (`generated/export/obelisk_unfolded.ML`).
-- **Poly/ML (`v5.7.1+` / `v5.8+`)**: High-speed interactive Standard ML compiler used for rapid theorem evaluation, batch certificate emission, and native HTML manual generation (`program/certificate_exporter.ML`, `program/export_certificates_and_bundles.ML`, `program/MKTD1_html_generator.ML`, `program/MKTD3_html_generator.ML`).
+- **Poly/ML (`v5.7.1+` / `v5.8+`)**: High-speed interactive Standard ML compiler used for rapid theorem evaluation, batch certificate emission, and native HTML manual generation (`program/site/certificate_exporter.ML`, `program/site/export_certificates_and_bundles.ML`, `program/site/MKTD1_html_generator.ML`, `program/site/MKTD3_html_generator.ML`).
 
 Across both compilers, the codebase strictly preserves the two co-existing Obelisk proof assistant variants (User Directives #15 & #19):
 1. **`MKTD1-system` / `MKTD1-prover`** (`MKTD1-framework`, `MKTD1-theory`): Sequent calculus and typed AST architecture implemented in `program/newchecker/00_preamble.ML`..`11_meta_and_main.ML`, `program/types/typetheory.ML`, and `program/types/foundations.ML`.
-2. **`MKTD3-system` / `MKTD3-prover`** (`MKTD3-framework`, `MKTD3-theory`): Propositions-as-types and lambda-term architecture implemented in `program/nbg_compiler.ML`, `program/nbg_surface_compiler.ML`, `program/dependent_eval.ML`, `program/dependent_typechecker.ML`, `program/experiments/lcf.ML`, and `program/verified_theorems.ML`.
+2. **`MKTD3-system` / `MKTD3-prover`** (`MKTD3-framework`, `MKTD3-theory`): Propositions-as-types and lambda-term architecture implemented in `program/nbg/nbg_compiler.ML`, `program/nbg/nbg_surface_compiler.ML`, `program/mktd3/dependent_eval.ML`, `program/mktd3/dependent_typechecker.ML`, `program/experiments/lcf.ML`, and `program/mktd3/verified_theorems.ML`.
 
 ---
 
@@ -22,8 +22,8 @@ Across both compilers, the codebase strictly preserves the two co-existing Obeli
    - Every `.ML` file under `program/` and `generated/export/obelisk_unfolded.ML` contains strictly `0` raw bytes above `127` (7-bit ASCII invariant).
    - Mathematical Unicode symbols are written as 3-digit SML decimal escapes (`\ddd`) only in `program/libs/unicodedefs.ML`, one named constant per glyph (`g_for_all`, `g_element_of`, `g_right_tack`, ...); every other file uses the names, and `program/libs/notation.ML` says which glyph each role uses (`s_derives = g_right_tack`). `tests/test_unicode_in_source.py` (quick gate) checks that no other string contains a raw character or a code.
 2. **Strict Separation of `PolyML.use` and Compiler Pragmas**:
-   - Core library and kernel modules (`program/certificate_exporter.ML`, `program/nbg_compiler.ML`, `program/variant_bridge.ML`, `program/types/ast_formatter.ML`, `program/newchecker/02_globvars.ML`..`10_pdf_generator.ML`) contain zero `PolyML.use` calls.
-   - Multi-file session loaders (`program/newchecker.ML`, `program/newchecker/all.ML`, `program/all_obelisk_modules.ML`, `program/export_certificates_and_bundles.ML`) isolate file-loading directives at top-level entrypoints.
+   - Core library and kernel modules (`program/site/certificate_exporter.ML`, `program/nbg/nbg_compiler.ML`, `program/variant_bridge.ML`, `program/types/ast_formatter.ML`, `program/newchecker/02_globvars.ML`..`10_pdf_generator.ML`) contain zero `PolyML.use` calls.
+   - Multi-file session loaders (`program/newchecker.ML`, `program/newchecker/all.ML`, `program/all_obelisk_modules.ML`, `program/site/export_certificates_and_bundles.ML`) isolate file-loading directives at top-level entrypoints.
    - When constructing the CakeML monolithic compilation unit (`generated/export/obelisk_unfolded.ML`), both `tools/unfold_obelisk_to_polyml.py` and `CertificateExporter.filterModuleLines` strip all `PolyML.use` and `OS.Process.exit` calls so the unfolded bundle is 100% self-contained.
 3. **Pure Verified Basis Library Subset**:
    - Restricted to pure SML'97 Basis structures supported identically by CakeML and Poly/ML: `Int`, `String`, `Char`, `List`, `Option`, `Vector`, and isolated `TextIO` in batch exporters.
@@ -38,22 +38,22 @@ Across both compilers, the codebase strictly preserves the two co-existing Obeli
 |:---|:---|:---|
 | **`MKTD1-system` Modular Kernel (`newchecker/`)** | `program/newchecker/00_preamble.ML` .. `09_entries.ML` | `00_preamble.ML` isolates compiler flags (`PolyML.Compiler.*`) and loads `libs/000_use_all_libs.ML`. `01_core_ast.ML` defines `Variable`, `Class.Expression`, `Truth.Expression`, `Ctx`, `Theory`, and `Stmt` using pure algebraic `datatype` and `structure` declarations. `02_globvars.ML` defines global metavariables (`vA`, `vB`, `vx`, `vphi`, `vpsi`). `03_printers.ML` renders ASCII, Unicode (via `unicodedefs.ML`), and LaTeX representations. `04_subst.ML` implements pure functional `isFree`, `isFreeFor`, and `simSubst`. `05_rules.ML` encodes axioms A01-A13 and inference rules. `06_definitions.ML` manages conservative `KernelDefinitions`. `07_theorems.ML` enforces LCF-style `ThmWithPrf` encapsulation. `08_tactics.ML` provides pure backward proof tree transformations. `09_entries.ML` constructs index entries while preserving historical commented-out blocks intact. |
 | **Foundational Type Hierarchy (`program/types/`)** | `Bool.ML`, `Nat.ML`, `PreChar.ML`, `PreString.ML`, `Unit.ML`, `Void.ML`, `termtypes.ML`, `typetheory.ML`, `foundations.ML`, `universe_definitions.ML`, `entries.ML`, `lense.ML`, `ast_formatter.ML`, `demo.ML` | Enforces the Off-by-One level distinction (`Nonstored.t` vs `*_Expre`). `ast_formatter.ML` (`structure ASTFormatter :> AST_FORMATTER`) implements pure SML'97 AST-to-Unicode and AST-to-LaTeX formatting with zero raw non-ASCII bytes and zero external Python dependencies. |
-| **`MKTD3-system` Propositions-as-Types Compiler** | `program/nbg_compiler.ML` | Defines `structure NBGCompiler` over `ClassSort` (default) and `SetSort`, Dunaev tagged ordered pairs `CDOPair (a, b)` with projections `CPr1` / `CPr2` (avoiding Kuratowski pair collapse on proper classes), binders (`CKappa`, `CEps`, `CIota`, `TPi`, `TSigma`), and pure functional proof checking `typeCheckWithTheory`. Supports all 12+6 canonical variants (`MKTD1`, `MKTD3`, `MKTD*`, etc.). |
+| **`MKTD3-system` Propositions-as-Types Compiler** | `program/nbg/nbg_compiler.ML` | Defines `structure NBGCompiler` over `ClassSort` (default) and `SetSort`, Dunaev tagged ordered pairs `CDOPair (a, b)` with projections `CPr1` / `CPr2` (avoiding Kuratowski pair collapse on proper classes), binders (`CKappa`, `CEps`, `CIota`, `TPi`, `TSigma`), and pure functional proof checking `typeCheckWithTheory`. Supports all 12+6 canonical variants (`MKTD1`, `MKTD3`, `MKTD*`, etc.). |
 | **Bidirectional Variant Bridge** | `program/variant_bridge.ML` | Defines `structure VariantBridge` connecting `MKTD1-system` (`V1TyClass`, `V1TyFm`, `V1TyCtx`, `V1TyTheory`, `V1TyStmt`, `V1TyPrf`, `V1TyProofsOf`, `V1TyTheorems`) and `MKTD3-system` (`NBGCompiler.Term`, `Type`, `Expr`). Decouples syntactic coding (`Enc`, `Dec`, `Emb`) from semantic valuation brackets and verifies bridged theorems across both variants in pure SML'97. |
-| **Proof Certificate & Bundle Exporter** | `program/certificate_exporter.ML`, `program/export_certificates_and_bundles.ML`, `program/nbg_dedukti_exporter.ML`, `program/export_dedukti.ML` | Defines `structure CertificateExporter :> CERTIFICATE_EXPORTER` in pure SML'97 with zero `PolyML.use` directives and zero raw non-ASCII bytes. Invoked by the batch runner `program/export_certificates_and_bundles.ML` and included in `generated/export/obelisk_unfolded.ML`. |
+| **Proof Certificate & Bundle Exporter** | `program/site/certificate_exporter.ML`, `program/site/export_certificates_and_bundles.ML`, `program/nbg/nbg_dedukti_exporter.ML`, `program/site/export_dedukti.ML` | Defines `structure CertificateExporter :> CERTIFICATE_EXPORTER` in pure SML'97 with zero `PolyML.use` directives and zero raw non-ASCII bytes. Invoked by the batch runner `program/site/export_certificates_and_bundles.ML` and included in `generated/export/obelisk_unfolded.ML`. |
 
 ---
 
 ## 3. `CertificateExporter` Architecture & User Directive #6 Provenance Headers
 
-`CertificateExporter` (`program/certificate_exporter.ML`) and its batch runner `program/export_certificates_and_bundles.ML` generate machine-checkable proof certificates and monolithic source bundles directly from the Standard ML kernel into `obeliskproofassistant.github.io/generated/` (User Directives #6 & #17, Issue #60).
+`CertificateExporter` (`program/site/certificate_exporter.ML`) and its batch runner `program/site/export_certificates_and_bundles.ML` generate machine-checkable proof certificates and monolithic source bundles directly from the Standard ML kernel into `obeliskproofassistant.github.io/generated/` (User Directives #6 & #17, Issue #60).
 
 ### 3.1 Mandatory User Directive #6 Provenance Header Standard
 
 Every exported artifact begins with a provenance header generated by `CertificateExporter.provenanceHeaderComment`, declaring:
 1. **Auto-generation notice**: `AUTO-GENERATED FILE -- DO NOT EDIT BY HAND (User Directives #6 & #17).`
 2. **Source `.ML` file(s)**: Explicit paths in `set_theory_prover/program/`.
-3. **Generator script/structure**: `CertificateExporter (set_theory_prover/program/certificate_exporter.ML & export_certificates_and_bundles.ML)`.
+3. **Generator script/structure**: `CertificateExporter (set_theory_prover/program/site/certificate_exporter.ML & export_certificates_and_bundles.ML)`.
 4. **Exact regeneration command**:
    ```bash
    cd /botworkspace/set_theory_prover/program && poly -q --use export_certificates_and_bundles.ML </dev/null
@@ -74,7 +74,7 @@ Every exported artifact begins with a provenance header generated by `Certificat
    - Cross-checks `VerifiedTheorems.countVerified ()` (requiring 100% pass across all 90+ kernel theorems) and `NBGDeduktiExporter.verifyAll ()` (20/20 NBG certificates) before emitting `namespace Obelisk.Export` containing propositional combinators, dependent quantifier laws (`MKTD3-system`), and Morse-Kelley / NBG class algebra theorems (`MKTD1-theory` / `MKTD3-theory`).
    - Prepends `--` provenance comments at the top of the `.lean` file.
 4. **Monolithic Unfolded SML'97 Bundle (`generated/export/obelisk_unfolded.ML`)**:
-   - Produced only by `program/export_certificates_and_bundles.ML` (`render_unfolded_sml_bundle`), which the regeneration run executes.
+   - Produced only by `program/site/export_certificates_and_bundles.ML` (`render_unfolded_sml_bundle`), which the regeneration run executes.
    - Concatenates the pure SML'97 modules of `ordered_unfolded_modules` in dependency order, drops loader pragmas and appends `structure ObeliskMonolithicMain`.
    - Compiles under Poly/ML (`poly -q --use generated/export/obelisk_unfolded.ML </dev/null`) and is meant for CakeML.
 
@@ -113,24 +113,20 @@ The following audit covers all **128** `.ML` files under `/botworkspace/set_theo
 | `program/approaches/lambda_calculus_strings/program.ML` | 908 | 20526 | `0` | Isolated Loader Pragma (Subproject Loader) |
 | `program/approaches/lambda_calculus_strings/untyped_lam.ML` | 210 | 5079 | `0` | 0 Pragmas (Pure SML97 Module) |
 | `program/approaches/newchecker/entry.ML` | 7 | 325 | `0` | Session Loader / Batch Entrypoint Only |
-| `program/certificate_exporter.ML` | 354 | 21050 | `0` | 0 Pragmas (Pure SML97 Module) |
-| `program/code_examples/delayed_comp.ML` | 18 | 278 | `0` | Isolated Loader Pragma (Code Example) |
-| `program/code_examples/stlc.ML` | 15 | 555 | `0` | 0 Pragmas (Pure SML97 Module) |
-| `program/code_examples/universal.ML` | 8 | 133 | `0` | 0 Pragmas (Pure SML97 Module) |
-| `program/code_examples/void.ML` | 10 | 187 | `0` | 0 Pragmas (Pure SML97 Module) |
+| `program/site/certificate_exporter.ML` | 354 | 21050 | `0` | 0 Pragmas (Pure SML97 Module) |
 | `program/experiments/demo_newchecker.ML` | 8048 | 243179 | `0` | Session Loader / Demo Entrypoint Only |
-| `program/demo_types.ML` | 323 | 13143 | `0` | Isolated Loader Pragma (Stripped by Unfolder) |
-| `program/dependent_eval.ML` | 354 | 13257 | `0` | 0 Pragmas (Pure SML97 Module) |
-| `program/dependent_lexer.ML` | 114 | 4578 | `0` | 0 Pragmas (Pure SML97 Module) |
-| `program/dependent_parser.ML` | 305 | 8482 | `0` | 0 Pragmas (Pure SML97 Module) |
-| `program/dependent_syntax.ML` | 83 | 3908 | `0` | 0 Pragmas (Pure SML97 Module) |
-| `program/dependent_typechecker.ML` | 271 | 8200 | `0` | 0 Pragmas (Pure SML97 Module) |
-| `program/export_certificates_and_bundles.ML` | 350 | 20016 | `0` | Session Loader / Batch Entrypoint Only |
-| `program/export_dedukti.ML` | 160 | 6595 | `0` | 0 Pragmas (Pure SML97 Module) |
-| `program/export_MKTD{1,2,3}.ML` | 49 | 4105 | `0` | Session Loader / Batch Entrypoint Only |
+| `program/mktd3/demo_types.ML` | 323 | 13143 | `0` | Isolated Loader Pragma (Stripped by Unfolder) |
+| `program/mktd3/dependent_eval.ML` | 354 | 13257 | `0` | 0 Pragmas (Pure SML97 Module) |
+| `program/odl/dependent_lexer.ML` | 114 | 4578 | `0` | 0 Pragmas (Pure SML97 Module) |
+| `program/odl/dependent_parser.ML` | 305 | 8482 | `0` | 0 Pragmas (Pure SML97 Module) |
+| `program/mktd3/dependent_syntax.ML` | 83 | 3908 | `0` | 0 Pragmas (Pure SML97 Module) |
+| `program/mktd3/dependent_typechecker.ML` | 271 | 8200 | `0` | 0 Pragmas (Pure SML97 Module) |
+| `program/site/export_certificates_and_bundles.ML` | 350 | 20016 | `0` | Session Loader / Batch Entrypoint Only |
+| `program/site/export_dedukti.ML` | 160 | 6595 | `0` | 0 Pragmas (Pure SML97 Module) |
+| `program/site/export_MKTD{1,2,3}.ML` | 49 | 4105 | `0` | Session Loader / Batch Entrypoint Only |
 | `program/experiments/hol_definitions.ML` | 904 | 37368 | `0` | Isolated Loader Pragma (Stripped by Unfolder) |
 | `program/experiments/hol_universe_definitions.ML` | 169 | 7639 | `0` | 0 Pragmas (Pure SML97 Module) |
-| `program/MKTD1_html_generator.ML` | 3727 | 197736 | `0` | Session Loader / Batch Entrypoint Only |
+| `program/site/MKTD1_html_generator.ML` | 3727 | 197736 | `0` | Session Loader / Batch Entrypoint Only |
 | `program/incompleteness.ML` | 951 | 37440 | `0` | 0 Pragmas (Pure SML97 Module) |
 | `program/experiments/lcf.ML` | 185 | 6937 | `0` | 0 Pragmas (Pure SML97 Module) |
 | `program/libs/000_use_all_libs.ML` | 19 | 408 | `0` | Session Loader / Batch Entrypoint Only |
@@ -149,25 +145,25 @@ The following audit covers all **128** `.ML` files under `/botworkspace/set_theo
 | `program/libs/topological.ML` | 60 | 2226 | `0` | 0 Pragmas (Pure SML97 Module) |
 | `program/libs/unicodedefs.ML` | 674 | 24667 | `0` | 0 Pragmas (Pure SML97 Module) |
 | `program/experiments/nat_prover.ML` | 344 | 15658 | `0` | 0 Pragmas (Pure SML97 Module) |
-| `program/nbg_choice_theorems.ML` | 34 | 1245 | `0` | 0 Pragmas (Pure SML97 Module) |
-| `program/nbg_compiler.ML` | 2480 | 115479 | `0` | 0 Pragmas (Pure SML97 Module) |
-| `program/nbg_dedukti_exporter.ML` | 344 | 17885 | `0` | 0 Pragmas (Pure SML97 Module) |
-| `program/nbg_function_spaces.ML` | 679 | 31843 | `0` | 0 Pragmas (Pure SML97 Module) |
-| `program/nbg_functions.ML` | 194 | 8976 | `0` | 0 Pragmas (Pure SML97 Module) |
-| `program/MKTD3_html_generator.ML` | 1240 | 73922 | `0` | Session Loader / Batch Entrypoint Only |
-| `program/nbg_limitation_of_size.ML` | 47 | 1877 | `0` | 0 Pragmas (Pure SML97 Module) |
-| `program/nbg_orders.ML` | 855 | 35134 | `0` | 0 Pragmas (Pure SML97 Module) |
-| `program/nbg_ordinal_properties.ML` | 114 | 4177 | `0` | 0 Pragmas (Pure SML97 Module) |
-| `program/nbg_ordinals.ML` | 1594 | 67020 | `0` | 0 Pragmas (Pure SML97 Module) |
-| `program/nbg_power_theorems.ML` | 99 | 4161 | `0` | 0 Pragmas (Pure SML97 Module) |
-| `program/nbg_quat_ext.ML` | 80 | 2935 | `0` | 0 Pragmas (Pure SML97 Module) |
-| `program/nbg_quat_stage3.ML` | 463 | 20998 | `0` | 0 Pragmas (Pure SML97 Module) |
-| `program/nbg_quotients.ML` | 973 | 51510 | `0` | 0 Pragmas (Pure SML97 Module) |
-| `program/nbg_regularity.ML` | 114 | 5444 | `0` | 0 Pragmas (Pure SML97 Module) |
-| `program/nbg_relational_algebra.ML` | 605 | 28274 | `0` | 0 Pragmas (Pure SML97 Module) |
-| `program/nbg_set_algebra.ML` | 535 | 26186 | `0` | 0 Pragmas (Pure SML97 Module) |
-| `program/nbg_surface_compiler.ML` | 1459 | 53738 | `0` | 0 Pragmas (Pure SML97 Module) |
-| `program/nbg_tactics.ML` | 248 | 10518 | `0` | 0 Pragmas (Pure SML97 Module) |
+| `program/nbg/nbg_choice_theorems.ML` | 34 | 1245 | `0` | 0 Pragmas (Pure SML97 Module) |
+| `program/nbg/nbg_compiler.ML` | 2480 | 115479 | `0` | 0 Pragmas (Pure SML97 Module) |
+| `program/nbg/nbg_dedukti_exporter.ML` | 344 | 17885 | `0` | 0 Pragmas (Pure SML97 Module) |
+| `program/nbg/nbg_function_spaces.ML` | 679 | 31843 | `0` | 0 Pragmas (Pure SML97 Module) |
+| `program/nbg/nbg_functions.ML` | 194 | 8976 | `0` | 0 Pragmas (Pure SML97 Module) |
+| `program/site/MKTD3_html_generator.ML` | 1240 | 73922 | `0` | Session Loader / Batch Entrypoint Only |
+| `program/nbg/nbg_limitation_of_size.ML` | 47 | 1877 | `0` | 0 Pragmas (Pure SML97 Module) |
+| `program/nbg/nbg_orders.ML` | 855 | 35134 | `0` | 0 Pragmas (Pure SML97 Module) |
+| `program/nbg/nbg_ordinal_properties.ML` | 114 | 4177 | `0` | 0 Pragmas (Pure SML97 Module) |
+| `program/nbg/nbg_ordinals.ML` | 1594 | 67020 | `0` | 0 Pragmas (Pure SML97 Module) |
+| `program/nbg/nbg_power_theorems.ML` | 99 | 4161 | `0` | 0 Pragmas (Pure SML97 Module) |
+| `program/nbg/nbg_quat_ext.ML` | 80 | 2935 | `0` | 0 Pragmas (Pure SML97 Module) |
+| `program/nbg/nbg_quat_stage3.ML` | 463 | 20998 | `0` | 0 Pragmas (Pure SML97 Module) |
+| `program/nbg/nbg_quotients.ML` | 973 | 51510 | `0` | 0 Pragmas (Pure SML97 Module) |
+| `program/nbg/nbg_regularity.ML` | 114 | 5444 | `0` | 0 Pragmas (Pure SML97 Module) |
+| `program/nbg/nbg_relational_algebra.ML` | 605 | 28274 | `0` | 0 Pragmas (Pure SML97 Module) |
+| `program/nbg/nbg_set_algebra.ML` | 535 | 26186 | `0` | 0 Pragmas (Pure SML97 Module) |
+| `program/nbg/nbg_surface_compiler.ML` | 1459 | 53738 | `0` | 0 Pragmas (Pure SML97 Module) |
+| `program/nbg/nbg_tactics.ML` | 248 | 10518 | `0` | 0 Pragmas (Pure SML97 Module) |
 | `program/newchecker.ML` | 42 | 2357 | `0` | Session Loader / Batch Entrypoint Only |
 | `program/newchecker/00_preamble.ML` | 167 | 5038 | `0` | Isolated Loader Pragma (`000_use_all_libs.ML`) |
 | `program/newchecker/01_core_ast.ML` | 2372 | 60463 | `0` | Isolated Loader Pragma (`types/Nat.ML`) |
@@ -182,12 +178,12 @@ The following audit covers all **128** `.ML` files under `/botworkspace/set_theo
 | `program/newchecker/10_pdf_generator.ML` | 33 | 1008 | `0` | 0 Pragmas (Pure SML97 Module) |
 | `program/newchecker/11_meta_and_main.ML` | 72 | 1453 | `0` | Isolated Loader Pragma (`types/demo.ML`) |
 | `program/newchecker/all.ML` | 17 | 669 | `0` | Session Loader / Batch Entrypoint Only |
-| `program/obelisk_compiler.ML` | 96 | 3539 | `0` | 0 Pragmas (Pure SML97 Module) |
-| `program/ordinal_theorems.ML` | 385 | 18130 | `0` | 0 Pragmas (Pure SML97 Module) |
-| `program/peano_inductive_recursion.ML` | 277 | 11617 | `0` | 0 Pragmas (Pure SML97 Module) |
+| `program/odl/obelisk_compiler.ML` | 96 | 3539 | `0` | 0 Pragmas (Pure SML97 Module) |
+| `program/mktd3/ordinal_theorems.ML` | 385 | 18130 | `0` | 0 Pragmas (Pure SML97 Module) |
+| `program/mktd3/peano_inductive_recursion.ML` | 277 | 11617 | `0` | 0 Pragmas (Pure SML97 Module) |
 | `program/experiments/resolution_prover.ML` | 157 | 5451 | `0` | 0 Pragmas (Pure SML97 Module) |
 | `program/experiments/subsumption.ML` | 112 | 3628 | `0` | 0 Pragmas (Pure SML97 Module) |
-| `program/symbol_pages.ML` | 2431 | 276189 | `0` | 0 Pragmas (Pure SML97 Module) |
+| `program/site/symbol_pages.ML` | 2431 | 276189 | `0` | 0 Pragmas (Pure SML97 Module) |
 | `program/experiments/tableaux_prover.ML` | 165 | 6309 | `0` | 0 Pragmas (Pure SML97 Module) |
 | `program/tmp/generated_getters.ML` | 40 | 1991 | `0` | 0 Pragmas (Pure SML97 Module) |
 | `program/tmpTEST.ML` | 1 | 220 | `0` | 0 Pragmas (Pure SML97 Module) |
@@ -208,7 +204,7 @@ The following audit covers all **128** `.ML` files under `/botworkspace/set_theo
 | `program/types/universe_definitions.ML` | 3119 | 119273 | `0` | 0 Pragmas (Pure SML97 Module) |
 | `program/experiments/unification.ML` | 89 | 2910 | `0` | 0 Pragmas (Pure SML97 Module) |
 | `program/variant_bridge.ML` | 2046 | 94507 | `0` | 0 Pragmas (Pure SML97 Module) |
-| `program/verified_theorems.ML` | 2163 | 94859 | `0` | 0 Pragmas (Pure SML97 Module) |
+| `program/mktd3/verified_theorems.ML` | 2163 | 94859 | `0` | 0 Pragmas (Pure SML97 Module) |
 
 ---
 

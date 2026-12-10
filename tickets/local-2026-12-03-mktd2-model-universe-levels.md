@@ -18,7 +18,7 @@ those unfinished proofs. It also distinguishes truth values from their decoded
 empty/singleton proof sets.
 
 The refinement formation rule contradicted the raw syntax and the retired
-constructor in program/dependent_syntax.ML. It is removed. M4 and the work-order
+constructor in program/mktd3/dependent_syntax.ML. It is removed. M4 and the work-order
 paragraph now acknowledge verified_theorems.ML's Exists helper already calling
 DependentEval.existsP; explicit strong sums remain data.
 

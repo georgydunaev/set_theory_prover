@@ -1,6 +1,6 @@
 # Obelisk glossary: the single source of the glossary page (generated/glossary.html).
 #
-# Format (read by program/glossary_page.ML):
+# Format (read by program/site/glossary_page.ML):
 #   @ id | Term            starts an entry; id is the anchor (lower case, digits, '-')
 #   other lines            text of the entry; an empty line starts a new paragraph
 #   [[id]] [[id|text]]     link to another glossary entry (must exist)
@@ -106,7 +106,7 @@ MKTD3-framework: the rules of logic of MKTD3, a classical dependent type theory 
 
 MKTD3-theory: all propositions that have a proof term in the MKTD3-framework from the MKTD3 axioms.
 
-MKTD3-system: the program that checks such proof terms: the [[kernel]] in program/dependent_typechecker.ML and program/dependent_eval.ML, with the library program/verified_theorems.ML. Synonym: MKTD3-prover.
+MKTD3-system: the program that checks such proof terms: the [[kernel]] in program/mktd3/dependent_typechecker.ML and program/mktd3/dependent_eval.ML, with the library program/mktd3/verified_theorems.ML. Synonym: MKTD3-prover.
 
 MKTD1 and MKTD3 (with MKTD2) are never merged. A translation program compares their statements; it does not transfer proofs.
 

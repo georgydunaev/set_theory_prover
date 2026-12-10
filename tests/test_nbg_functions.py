@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Unit test suite verifying NBGFunctions (program/nbg_functions.ML)
+Unit test suite verifying NBGFunctions (program/nbg/nbg_functions.ML)
 Architected by Gemini 4 Argon; Implemented by Gemini 3.8 Flash (TKT-627).
 """
 
@@ -17,9 +17,9 @@ class TestNBGFunctions(unittest.TestCase):
         sml_script = f"""
         use "{os.path.join(PROGRAM_DIR, 'libs', 'unicodedefs.ML')}";
         use "{os.path.join(PROGRAM_DIR, 'libs', 'system_names.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'nbg_compiler.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'nbg_tactics.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'nbg_functions.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'nbg/nbg_compiler.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'nbg/nbg_tactics.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'nbg/nbg_functions.ML')}";
         open NBGCompiler;
         open NBGTactics;
         open NBGFunctions;
@@ -62,9 +62,9 @@ class TestNBGFunctions(unittest.TestCase):
         sml_script = f"""
         use "{os.path.join(PROGRAM_DIR, 'libs', 'unicodedefs.ML')}";
         use "{os.path.join(PROGRAM_DIR, 'libs', 'system_names.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'nbg_compiler.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'nbg_tactics.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'nbg_surface_compiler.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'nbg/nbg_compiler.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'nbg/nbg_tactics.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'nbg/nbg_surface_compiler.ML')}";
         open NBGCompiler;
         open NBGSurfaceCompiler;
 

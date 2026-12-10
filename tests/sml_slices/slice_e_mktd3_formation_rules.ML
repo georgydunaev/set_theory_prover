@@ -10,9 +10,9 @@
   substring matching.  ASCII-only string literals (User Directive #16).
 **)
 
-val _ = PolyML.use "program/libs/unicodedefs.ML"; PolyML.use "program/libs/system_names.ML"; val _ = PolyML.use "program/dependent_syntax.ML";
-val _ = PolyML.use "program/dependent_eval.ML";
-val _ = PolyML.use "program/dependent_typechecker.ML";
+val _ = PolyML.use "program/libs/unicodedefs.ML"; PolyML.use "program/libs/system_names.ML"; val _ = PolyML.use "program/mktd3/dependent_syntax.ML";
+val _ = PolyML.use "program/mktd3/dependent_eval.ML";
+val _ = PolyML.use "program/mktd3/dependent_typechecker.ML";
 
 structure SliceE_MKTD3Formation =
 struct

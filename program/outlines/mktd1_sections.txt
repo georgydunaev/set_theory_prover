@@ -1,4 +1,4 @@
-# MKTD1 outline sections (read by program/MKTD1_html_generator.ML, write_outline; format in
+# MKTD1 outline sections (read by program/site/MKTD1_html_generator.ML, write_outline; format in
 # program/outlines/README.md). One "=" per level; every section is expanded on the page unless
 # marked "[closed]"; "{Name}" marks a structure. An entry name at the start of a line places that
 # entry; an indented lemma name below it lists a lemma proved for that entry. Positions follow the final outline order.

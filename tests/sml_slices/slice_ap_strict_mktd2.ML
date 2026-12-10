@@ -1,7 +1,7 @@
 use "program/libs/unicodedefs.ML"; use "program/libs/system_names.ML";
-use "program/dependent_syntax.ML";
-use "program/dependent_eval.ML";
-use "program/dependent_typechecker.ML";
+use "program/mktd3/dependent_syntax.ML";
+use "program/mktd3/dependent_eval.ML";
+use "program/mktd3/dependent_typechecker.ML";
 (* The strict rules of MKTD2 (#8231, docs/models/mktd2_model.tex, approved 2026-12-09): every type
    is a predicate on classes. Each term is first accepted by the liberal (MKTD3) checker; the strict
    pass then must find no violation (accept) or at least one (reject). *)

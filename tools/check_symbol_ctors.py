@@ -12,10 +12,10 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
-REGISTRY = REPO / "program" / "symbol_ontology_registry.ML"
+REGISTRY = REPO / "program" / "site/symbol_ontology_registry.ML"
 SOURCES = [
     "program/types/typetheory.ML",
-    "program/dependent_syntax.ML",
+    "program/mktd3/dependent_syntax.ML",
     "program/newchecker/01_core_ast.ML",
     "program/newchecker/02_globvars.ML",
 ]
@@ -52,7 +52,7 @@ def main() -> int:
             defined.update(pat.findall(src))
     strings = re.findall(r'"((?:[^"\\]|\\.)*)"', REGISTRY.read_text(encoding="utf-8"))
     cited = {t for s in strings for t in CITED.findall(s)} - PROSE
-    pages = strip_comments((REPO / "program/symbol_pages.ML").read_text(encoding="utf-8"))
+    pages = strip_comments((REPO / "program/site/symbol_pages.ML").read_text(encoding="utf-8"))
     literals = re.findall(r'"((?:[^"\\]|\\.)*)"', pages)
     cited.update(name for literal in literals for name in re.findall(r"\b(?:CH|Cp|Tp)[A-Z]\w*", literal))
     missing = sorted(cited - defined)

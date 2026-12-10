@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Unit test suite verifying NBGChoiceTheorems (program/nbg_choice_theorems.ML)
+Unit test suite verifying NBGChoiceTheorems (program/nbg/nbg_choice_theorems.ML)
 Architected by Gemini 4 Argon; Implemented by Gemini 3.8 Flash (TKT-636).
 """
 
@@ -17,9 +17,9 @@ class TestNBGChoiceTheorems(unittest.TestCase):
         sml_script = f"""
         use "{os.path.join(PROGRAM_DIR, 'libs', 'unicodedefs.ML')}";
         use "{os.path.join(PROGRAM_DIR, 'libs', 'system_names.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'nbg_compiler.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'nbg_tactics.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'nbg_choice_theorems.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'nbg/nbg_compiler.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'nbg/nbg_tactics.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'nbg/nbg_choice_theorems.ML')}";
         open NBGCompiler;
         open NBGTactics;
         open NBGChoiceTheorems;

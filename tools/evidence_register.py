@@ -4,7 +4,7 @@ correctly (GitLab #8125, goal 2 of GOALS.txt).
 
 Rows are taken from the kernels themselves, so a new rule gets a row without editing this file:
   MKTD1: every constructor of Thm.rule_extension (program/newchecker/07_theorems.ML);
-  MKTD3: every constructor of the Term datatype (program/dependent_syntax.ML).
+  MKTD3: every constructor of the Term datatype (program/mktd3/dependent_syntax.ML).
 Kinds of evidence (issue #8125):
   1 Lean   - a rule of the hand-written Lean 4 model (formal/lean/) with a soundness proof about
              the model; the gap between model and SML code is stated in formal/lean/README.md;
@@ -30,10 +30,10 @@ else:
 
 ROOT = Path(__file__).resolve().parents[1]
 THEOREMS = ROOT / "program" / "newchecker" / "07_theorems.ML"
-SYNTAX = ROOT / "program" / "dependent_syntax.ML"
+SYNTAX = ROOT / "program" / "mktd3/dependent_syntax.ML"
 SLICES = ROOT / "tests" / "sml_slices"
 LIB1 = ROOT / "program" / "types"
-LIB2 = [ROOT / "program" / "verified_theorems.ML"]
+LIB2 = [ROOT / "program" / "mktd3/verified_theorems.ML"]
 OUT = ROOT / "docs" / "EVIDENCE_REGISTER.txt"
 
 LEAN1 = "formal/lean/ObeliskModels/MKTD1/"

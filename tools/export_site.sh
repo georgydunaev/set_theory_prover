@@ -9,7 +9,7 @@
 # Output: OBELISK_GEN_DIR (default ../obeliskproofassistant.github.io/generated) for the data
 # files; the pages of each system go to MKTD1/, MKTD2/, MKTD3/ next to it (tools/publish_pages.py).
 #
-# [WHY] Operator 2026-12-09: one export script per system (program/export_MKTD1.ML,
+# [WHY] Operator 2026-12-09: one export script per system (program/site/export_MKTD1.ML,
 # export_MKTD2.ML, export_MKTD3.ML), so that each can be run and debugged alone; MKTD2 and MKTD3
 # load only the dependent-type kernel (seconds), MKTD1 the full library. They run one after the
 # other (4 GiB container: one Poly/ML at a time). The certificate steps that the former single
@@ -40,8 +40,8 @@ poly_run() {
           --eval 'fun use f = if f = "newchecker.ML" then () else PolyML.use f;')
   fi
   (cd "${P}" && poly -q --maxheap "${maxheap}" </dev/null "${load[@]}" \
-     --eval "val () = (use \"export_${system}.ML\"; OS.Process.exit OS.Process.success)
-               handle e => (print (\"export_${system}.ML failed: \" ^ exnMessage e ^ \"\\n\");
+     --eval "val () = (use \"site/export_${system}.ML\"; OS.Process.exit OS.Process.success)
+               handle e => (print (\"site/export_${system}.ML failed: \" ^ exnMessage e ^ \"\\n\");
                             OS.Process.exit OS.Process.failure);")
 }
 

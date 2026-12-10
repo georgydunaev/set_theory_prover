@@ -501,7 +501,7 @@ val symbol_notation : (string * symbol_shape) list = [
   ("Union",       Around [s_union, ""]),
   ("Cardinality", Around ["|", "|"])
 ];
-(* [WHY] D11 option 2 (docs/PLAN_4_BINDERS.md): the glyph of each defined binder symbol, printed
+(* [WHY] D11 option 2 (docs/plans/PLAN_4_BINDERS.md): the glyph of each defined binder symbol, printed
    as  glyph x. body.  A binder without a row is printed with its name. *)
 val binder_notation : (string * string) list = [
   ("AtMostOne",    s_exis ^ g_less_than_or_equal_to ^ "1"),

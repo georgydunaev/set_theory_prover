@@ -105,7 +105,7 @@ Entry `thm_universe_eq_von_neumann_stage_inter_on` (proved in `MKTD1-system`) st
 
 ## 5. View 4: The Propositions-as-Types View (`MKTD3-system` / `MKTD3-theory`, classical)
 
-In **View 4**, checked by the MKTD3 kernel (`program/dependent_typechecker.ML` and `program/dependent_eval.ML`); `.nbg` programs are elaborated into kernel terms by the untrusted front end `program/nbg_compiler.ML` (FACTBOOK §1):
+In **View 4**, checked by the MKTD3 kernel (`program/mktd3/dependent_typechecker.ML` and `program/mktd3/dependent_eval.ML`); `.nbg` programs are elaborated into kernel terms by the untrusted front end `program/nbg/nbg_compiler.ML` (FACTBOOK §1):
 - **Formulas Are Types (`Fm : Type`) and Proofs Are $\lambda$-Terms (`p : A`)**:
   - Instead of a sequent $(W,C \vdash \varphi)$ separated from its derivation tree, a theorem is a typing judgement $C \vdash p : A$.
   - Universal quantification $\forall(x : A)\varphi(x)$ and material implication $\varphi \longrightarrow \psi$ are unified as the dependent product $\Pi(x : A), B(x)$ (with non-dependent special case $A \to B$), introduced by $\lambda$-abstraction `Lam(x, A, body)` and eliminated by application `App(f, a)`.

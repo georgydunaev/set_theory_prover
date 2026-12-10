@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Unit test suite verifying NBGOrdinalProperties (program/nbg_ordinal_properties.ML)
+Unit test suite verifying NBGOrdinalProperties (program/nbg/nbg_ordinal_properties.ML)
 Architected by Gemini 4 Argon; Implemented by Gemini 3.8 Flash (TKT-638).
 """
 
@@ -17,9 +17,9 @@ class TestNBGOrdinalProperties(unittest.TestCase):
         sml_script = f"""
         use "{os.path.join(PROGRAM_DIR, 'libs', 'unicodedefs.ML')}";
         use "{os.path.join(PROGRAM_DIR, 'libs', 'system_names.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'nbg_compiler.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'nbg_tactics.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'nbg_ordinal_properties.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'nbg/nbg_compiler.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'nbg/nbg_tactics.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'nbg/nbg_ordinal_properties.ML')}";
         open NBGCompiler;
         open NBGTactics;
         open NBGOrdinalProperties;

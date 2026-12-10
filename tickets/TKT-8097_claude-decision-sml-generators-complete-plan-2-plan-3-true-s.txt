@@ -7,10 +7,10 @@
 
 ## Description
 ## Context & Problem Statement
-Recent commits (`15bed9f`) created `program/ast_linked_printer.ML` (for Plan 2, #8077) and `program/symbol_ontology_registry.ML` (for Plan 1, #8076). However, inspecting the implementation reveals several half-finished bridges and large code duplications:
+Recent commits (`15bed9f`) created `program/site/ast_linked_printer.ML` (for Plan 2, #8077) and `program/site/symbol_ontology_registry.ML` (for Plan 1, #8076). However, inspecting the implementation reveals several half-finished bridges and large code duplications:
 
 1. **`ast_linked_printer.ML` is still a string re-parser, not a structural AST printer (`ast_linked_printer.ML:177-219`):**
-   - `docs/PLAN_2_AST_DIRECT_PRINTER_LINKIFIER.md` specifies walking `Class.Expression`, `Truth.Expression`, `Stmt.Expression`, and `SideCond` directly by recursion over AST constructors (`CpKappa`, `CpSingleton`, `CpUPair`, `TpFora`, etc.) so that bracket kinds and binder/bound/free variable roles are known without string heuristics.
+   - `docs/plans/PLAN_2_AST_DIRECT_PRINTER_LINKIFIER.md` specifies walking `Class.Expression`, `Truth.Expression`, `Stmt.Expression`, and `SideCond` directly by recursion over AST constructors (`CpKappa`, `CpSingleton`, `CpUPair`, `TpFora`, etc.) so that bracket kinds and binder/bound/free variable roles are known without string heuristics.
    - Instead, `AstLinkedPrinter.render_class_expr`, `render_fm_expr`, and `render_stmt_expr` (`ast_linked_printer.ML:177-208`) simply call `Class.Expression.dStr dStr_init ce` to flatten the AST into an ANSI string and pass that string back to the heuristic character-by-character scanners `format_unicode_html_base`, `format_latex_linked_base`, and `format_ansii_html_base` in `html_generator.ML`!
    - Furthermore, `html_generator.ML` never even calls `AstLinkedPrinter.render_class_expr` / `render_fm_expr` for its table rows—it only calls `AstLinkedPrinter.verify_ast_printer_consistency` and `emit_latex_statement_files`.
 

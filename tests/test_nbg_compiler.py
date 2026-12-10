@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Unit test verifying the structural integrity, soundness, and real Poly/ML execution
-of the Stage I & II NBG Propositions-as-Types Compiler in program/nbg_compiler.ML.
+of the Stage I & II NBG Propositions-as-Types Compiler in program/nbg/nbg_compiler.ML.
 Architected & Verified by Gemini 4 Argon.
 """
 
@@ -10,7 +10,7 @@ import subprocess
 import unittest
 
 REPO_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-NBG_COMPILER_PATH = os.path.join(REPO_DIR, "program", "nbg_compiler.ML")
+NBG_COMPILER_PATH = os.path.join(REPO_DIR, "program", "nbg/nbg_compiler.ML")
 UNICODEDEFS_PATH = os.path.join(REPO_DIR, "program", "libs", "unicodedefs.ML")
 SYSTEM_NAMES_PATH = os.path.join(REPO_DIR, "program", "libs", "system_names.ML")
 
@@ -126,7 +126,7 @@ class TestNBGCompiler(unittest.TestCase):
 
     def test_nbg_surface_compiler_and_verified_programs_in_polyml(self):
         """Verifies NBGSurfaceCompiler compiles all 35 source-code NBG programs in examples/nbg_verified_programs.nbg."""
-        surface_compiler_path = os.path.join(REPO_DIR, "program", "nbg_surface_compiler.ML")
+        surface_compiler_path = os.path.join(REPO_DIR, "program", "nbg/nbg_surface_compiler.ML")
         programs_path = os.path.join(REPO_DIR, "examples", "nbg_verified_programs.nbg")
         self.assertTrue(os.path.isfile(surface_compiler_path))
         self.assertTrue(os.path.isfile(programs_path))
