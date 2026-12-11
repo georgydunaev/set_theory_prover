@@ -66,7 +66,7 @@ current entry.
 - Antiquotation `⟦u⟧` stays and becomes the only way down one metalevel. **`eval` is deleted.**
   Outside a quotation, `⟦u⟧` and `eval(u)` have the same meaning (model §1, item 3). Two
   constructors for one meaning go against principle 5. `EEval`, every match on it and the
-  `eval` symbol page go away. Entries 3.72, 3.73, 3.75, 3.120 that use `eval(𝛗)` are rewritten
+  `eval` symbol page go away. Entries `def_natural_number_models`, `def_inductive_class`, `def_class_lists`, `thm_von_neumann_stage_successor` that use `eval(𝛗)` are rewritten
   with `⟦𝛗⟧`.
 - **Normal form.** Smart constructors in `01_core_ast.ML` keep every expression in normal form:
   `⟦‹e›⟧ ↦ e` and `‹⟦v⟧› ↦ v`. These are the only two rewrites. They do not overlap except on

@@ -3,7 +3,7 @@
 Operator, 2026-12-03: step 3 of the plan ("derive UnionSetAx (Levy) and CardLessOrderAx").
 Both are kernel primitives that are theorems of the core (FACTBOOK section 3). When derived,
 the primitive stays in the kernel only as long as some proof still uses it (principle 5: no
-proved theorem is weakened); entry 3.100 becomes a theorem, and the footprints change.
+proved theorem is weakened); entry `thm_union` becomes a theorem, and the footprints change.
 
 ## What the kernel has (2026-12-03)
 
@@ -22,7 +22,7 @@ While planning Levy's argument it turned out that the core makes it unnecessary:
 (3.70) puts every set x into a universe u that is a set; u is transitive, so the union of x is a
 subclass of u, and HeredityAx makes it a set. `program/types/union_from_tarski.ML` proves this
 in about thirty lines, checks that the statement is exactly that of `Thm.UnionSetAx`, and that
-its footprint has no `AxmUnion`. Entry 3.100 is now the theorem `thm_union` (former name
+its footprint has no `AxmUnion`. Entry `thm_union` is now a theorem (former name
 `AxmUnion`); the two library proofs that used the primitive (3.58 Ind(V), the sethood of the
 Dunaev pair in `omega_cardinal.ML`) use the theorem, so no entry depends on the primitive.
 The primitive stays in the kernel (AGENTS.md principle 5). Levy's argument (milestones below)
@@ -65,8 +65,8 @@ Each milestone is one commit, with its lemmas in a new library file
 
 - `Thm.axioms_used` of the new theorem "⋃a is a set" does not contain `AxmUnion`; a gate slice
   checks this.
-- Entry 3.100 is a theorem with that proof; the nine entries that used `AxmUnion` (3.38, 3.58,
-  3.106, 3.110–3.112, 3.116, 3.118 and 3.100 itself) use the theorem instead; then
+- Entry `thm_union` is a theorem with that proof; the nine entries that used `AxmUnion` (3.38, 3.58,
+  3.106, 3.110–3.112, 3.116, 3.118 and `thm_union` itself) use the theorem instead; then
   `PUnionSetAx_prf` is retired (commented, kept in the history) if no proof uses it.
 - CardLessOrderAx: the same, after a transfinite-recursion theorem exists; tracked separately.
 

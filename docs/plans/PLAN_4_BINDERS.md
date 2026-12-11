@@ -16,7 +16,7 @@ appendix, D4 and D11.
    `ExisUniqDef`, `IotaDef`) are replaced by one rule for all binder definitions.
 
 How to tell it is reached: `Class_p` and `Truth_p` have no `LBound` payload; `Prf_p` has no
-`PUniqDef_prf`, `PExisUniqDef_prf`, `PIotaDef_prf`; entries 4.04, 4.05 and 3.121 are proved by the
+`PUniqDef_prf`, `PExisUniqDef_prf`, `PIotaDef_prf`; entries `axm_meta_class_comprehension`, `def_reduced_var_subst` and `def_description_binder` are proved by the
 general binder-definition rule; the gate passes; the model article lists D4 and D11 as fixed.
 
 ## Design of defined binders
@@ -58,7 +58,7 @@ Examples: `∃≤1 x.P ⟺ ∀x ∀y ((P ∧ P⦇y/x⦈) → x = y)`; `∃! x.P 
   handle them once, generically.
 - **C. Binder definitions.** Registry certificates and the rule `BinderDef` as above.
 - **D. Migration.** ∃≤1, ∃!, ι become binder symbols defined in the registry; the old constructors
-  and rules are retired (commented, per AGENTS.md principle 5); entries 4.04, 4.05, 3.121 point to
+  and rules are retired (commented, per AGENTS.md principle 5); entries `axm_meta_class_comprehension`, `def_reduced_var_subst`, `def_description_binder` point to
   the new definitions (former names kept).
 - **E. Variable wrappers.** `LVariable` stays only for definition parameters; the model article and
   FACTBOOK are updated; D4 and D11 move to "fixed".
@@ -72,8 +72,8 @@ Examples: `∃≤1 x.P ⟺ ∀x ∀y ((P ∧ P⦇y/x⦈) → x = y)`; `∃! x.P 
 - D done 2026-12-03: `def_at_most_one`, `def_exists_unique`, `def_description` registered in
   `06_definitions.ML`; `TpUniq`, `TpExisUniq`, `CpIota` and `PUniqDef_prf`, `PExisUniqDef_prf`,
   `PIotaDef_prf` retired (commented in `typetheory.ML`); `eq_subst.ML` unfolds every defined
-  formula binder generically. Entry 3.121 keeps its name `def_description_binder` (a rule entry whose
-  witness is `BinderDef "def_description"`); the reflective schemata 4.04 and 4.05 are unchanged.
+  formula binder generically. Entry `def_description_binder` keeps its name (a rule entry whose
+  witness is `BinderDef "def_description"`); the reflective schemata `axm_meta_class_comprehension` and `def_reduced_var_subst` are unchanged.
 - E done 2026-12-03: `FmClassBound`/`LBoundOfFm` removed; `ComprAx`, `EpsChoiceAx` and their
   proof terms take the binder payload `Fm_TyBound_t` (built with `ClassBound x phi`) and refuse a
   bound variable not of type Class. `LVariable` remains only for definition parameters
