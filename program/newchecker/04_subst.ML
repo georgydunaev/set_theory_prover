@@ -1173,6 +1173,14 @@ fun Fm_TyBound_simSubst (ssz:simSubst.state)
         (Truth.Expression.simSubst (LBound_state vty ssz) f);
 
 
+(* [WHY] PLAN_9 step 3 (#8236): which quoted formulas and class terms may be spliced for a code
+   variable (06_definitions.ML sets the object-level tests; until then nothing is). *)
+val fm_code_splice_ok_ref : (Truth.Expression -> bool) ref = ref (fn _ => false);
+val class_code_splice_ok_ref : (Class.Expression -> bool) ref = ref (fn _ => false);
+
+fun bound_here (ssz:simSubst.state) (v:Variable) : bool =
+  List.exists (fn TyVariable_id (b, _) => Variable_eq b v) (#field_acc ssz);
+
 fun Class_Expression_simSubst
   (ssz:simSubst.state)
   (u:Class.Expression)
@@ -1194,6 +1202,19 @@ in
      antiquotation or evaluation (rank 1). Returning it unchanged silently dropped the
      substitution when the variable occurs inside, as at rank 1 before #8090. Refuse (NONE)
      when a substituted variable may occur inside; otherwise the unchanged node is exact. *)
+  (* [WHY] PLAN_9 (#8236): splice a class-term code, as Truth_Expression_simSubst does for
+     formula codes: [[<t>]] = t (t object-level, its object variables captured), [[k]] = [[k']]. *)
+  | EAnti (EVar k) =>
+      (case List.find (fn RSubst (v, _) => Variable_eq v k) rl of
+         SOME (RSubst (_, EInject (HLO (VClass_Expression c)))) =>
+           if not (aqtcnt = Nat.zero) then NONE
+           else if bound_here ssz k then SOME u
+           else
+             (case c of
+                EInject (HQuote t) => if (!class_code_splice_ok_ref) t then SOME t else NONE
+              | EVar k' => if bound_here ssz k' then NONE else SOME (EAnti (EVar k'))
+              | _ => NONE)
+       | _ => if class_may_occur u then NONE else SOME u)
   | EAnti _ => if class_may_occur u then NONE else SOME u
   | EEval _ => if class_may_occur u then NONE else SOME u
   | ELOS        va => Option.map ELOS  (Large.Obj.Expression.simSubst   (ssz:simSubst.state) va)
@@ -1298,13 +1319,6 @@ fun Huge_Col_Expression_simSubst
 (********)
 
 
-
-(* [WHY] PLAN_9 step 3 (#8236): which quoted formulas may be spliced for a formula variable
-   (06_definitions.ML sets KernelDefinitions.is_object_level_fm0; until then nothing is). *)
-val fm_code_splice_ok_ref : (Truth.Expression -> bool) ref = ref (fn _ => false);
-
-fun bound_here (ssz:simSubst.state) (v:Variable) : bool =
-  List.exists (fn TyVariable_id (b, _) => Variable_eq b v) (#field_acc ssz);
 
 fun
  Truth_Expression_simSubst (ssz:simSubst.state) (at:Truth.Expression) : Truth.Expression option =

@@ -288,7 +288,7 @@ display changes (steps 7, 10, 11).
    instead of a separate `subst_code`; `sion_isFree` at rank 0 counts only α among code
    variables of `⟦α⟧`; Fm/ClassTerm eigenvariables in `mk_tyvar_large_obj`; the guard for
    formula variables; `tests/kernel_fm_code_splice.ML`. Open: `VTheory`/`TTheory`, smart
-   constructors, splice of class-term codes, the eigenvariable name space.
+   constructors, the eigenvariable name space. Class-term codes splice the same way (`Class_Expression_simSubst`).
 3. Substitution: `subst_code`, two FV functions (§2.2).
 4. Quantifier rules and the instance guard for code sorts, eigenvariable name space (§2.3, §2.4).
 5. `ReflDec` (§2.6).

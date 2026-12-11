@@ -3,7 +3,7 @@
      (for f in 00_preamble 01_core_ast 02_globvars 03_printers 04_subst 05_rules \
        06_definitions 07_theorems; do echo "val _ = PolyML.use \"newchecker/$f.ML\";"; done; \
       echo 'val _ = PolyML.use "../tests/kernel_fm_code_splice.ML";') | poly -q --maxheap 3300
-   Expected: four lines @@ok and no @@FAIL. *)
+   Expected: five lines @@ok and no @@FAIL. *)
 local open ThmWithPrf in
 fun ok s = print ("@@ok " ^ s ^ "\n")
 fun fail s = print ("@@FAIL " ^ s ^ "\n")
@@ -30,4 +30,14 @@ val _ = (case Truth_Expression_subst (code xin) Nat.zero vp allx of
            SOME r => if Truth.Expression.eq r target then ok "capturing splice" else fail "capturing splice: wrong result"
          | NONE => fail "capturing splice refused")
         handle e => fail ("capturing splice: " ^ exnMessage e)
+end;
+(* 5. class-term splice: (forall x. x in [[k]]) at <x> is forall x. x in x *)
+local open ThmWithPrf in
+val vk = zero_name "k"
+val ink = Fora (TyVariable_id (vx, TClass)) (EInject (HP (TpIn (CEVar vx, EAnti (EVar vk)))))
+val inx = Fora (TyVariable_id (vx, TClass)) (EInject (HP (TpIn (CEVar vx, CEVar vx))))
+val _ = (case Truth_Expression_subst (EInject (HLO (VClass_Expression (EInject (HQuote (CEVar vx)))))) Nat.zero vk ink of
+           SOME r => if Truth.Expression.eq r inx then print "@@ok class-term splice\n" else print "@@FAIL class-term splice: wrong result\n"
+         | NONE => print "@@FAIL class-term splice refused\n")
+        handle e => print ("@@FAIL class-term splice: " ^ exnMessage e ^ "\n")
 end;
