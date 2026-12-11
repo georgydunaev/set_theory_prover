@@ -3715,7 +3715,6 @@ val def_v_stage_laws_cert : KernelDefinitions.def_cert =
        | _ => raise (excErr "def_von_neumann_stage_laws: params mismatch")
     }
   end;
-val _ = EqSubst.expand_on_unfold def_v_stage_laws_cert;
 
 (* The recursion equations of the hierarchy follow from the single law without induction:
    for ordinals B c= C, V(B) c= V(C), because every P(V(D)) with D in B also occurs for C.
