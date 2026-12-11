@@ -117,9 +117,10 @@ Tickets: #8124, #8125, #8116, #8180, #8181, #8182; AstraTasks ASTRA-02, ASTRA-03
 
 3. A CLEAR AND SMALL TYPE THEORY
 
-Meaning. docs/models/mktd1_model.tex and mktd3_model.tex are the specification. They state the syntax,
-rules and intended semantics of each system. The code departs from them only where the section "Where the
-implementation departs from the model" says so, with a reason.
+Meaning. The papers docs/syntaxes/mktdN_syntax.tex, docs/rules/mktdN_rules.tex and
+docs/models/mktdN_model.tex (N = 1, 2, 3) are the specification: the syntax, the rules and the intended
+semantics of each system, each stated once. The code departs from them only where a numbered departure
+(D1-D9 for MKTD1, M1-M7 for MKTD3) in those papers says so, with a reason.
 
 Where we are. MKTD1 article: open departures D4 (in progress) and D8 (first step done); intended differences, with reasons, D2, D5 and D7.
 MKTD3 article: M2, M3, M4 and M5 are fixed and the decided step of M1 is done; open are the
@@ -185,8 +186,8 @@ liar paradox, and stratification exists to prevent exactly that.
 
 Where we are (2026-12-05). The definitional extensions (the Dunaev pair, class-functions and
 families, semi-singletons, lists of classes, the models of dependent types) are justified on
-paper by the general argument about definitions (docs/models/mktd1_model.tex, "Conservativity
-of definitions", ASTRA-04). The reflective principles are justified on paper under restriction R
+paper by the general argument about definitions (docs/rules/mktd1_rules.tex, "Definitions,
+conditionals, citations, and conservativity", ASTRA-04). The reflective principles are justified on paper under restriction R
 ("Soundness of the full calculus under R", #8161), which the kernel enforces for instances. The description binders ι and ε
 exist only as syntax. Since 2026-12-03 the models of dependent types are named classes with
 their rules as kernel theorems (Sigma, Pi, function space, W-type: entries def_dependent_sum to

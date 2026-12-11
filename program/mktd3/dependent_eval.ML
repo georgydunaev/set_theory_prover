@@ -865,7 +865,7 @@ struct
 
   (* [WHY] #8231 (operator 2026-12-09: "add strict variants"): the W data of MKTD3 computes its
      arities by large elimination (motives into LargeType 0), which breaks R4 of the strict MKTD2
-     (docs/models/mktd2_model.tex). The strict variants are derived from the same definitions:
+     (docs/rules/mktd2_rules.tex). The strict variants are derived from the same definitions:
      every W constant c becomes c ^ strictWSuffix, the arity motives go into SmallType 0 (a type
      parameter w_A stays large), and NatWS is a small type. Unit, Tt, Empty, EmptyElim and Bool are
      shared; the bridges to the primitive formers are not derived. *)

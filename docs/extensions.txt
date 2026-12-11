@@ -146,7 +146,7 @@ Conditionals
   is an unchecked postulate. The class conditional with object-level arguments is part of the core since
   2026-12-04 (D12): the kernel rule IfDef defines it as {x | (φ ∧ x ∈ A) ∨ (¬φ ∧ x ∈ B)} (kind D),
   and the library derives the two laws from it (types/conditional_from_comprehension.ML;
-  docs/models/mktd1_model.tex, "Conditionals are eliminable"). The conditionals over types are core theorems since
+  docs/rules/mktd1_rules.tex, "Definitions, conditionals, citations, and conservativity"). The conditionals over types are core theorems since
   2026-12-05 (#8183): in MKTD1 a type is a class and Bool is {⊤, ⊥}, so thm_simple_conditional_true and thm_simple_conditional_false state the
   two computation rules IF ⊤/⊥ THEN A ELSE B FI = A/B and thm_dependent_conditional_true and thm_dependent_conditional_false that the selected
   element lies in the selected type (one theorem per truth value since 2026-12-10); all are

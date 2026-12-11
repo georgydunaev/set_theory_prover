@@ -8,7 +8,7 @@
 
   [WHY] The kernel rule IfDef (newchecker/06_definitions.ML) defines the conditional as the class
   c = {z | (phi /\ z in A) \/ (~phi /\ z in B)}.  The proof is the lemma of
-  docs/models/mktd1_model.tex, "Conditionals are eliminable":
+  docs/rules/mktd1_rules.tex, "Definitions, conditionals, citations, and conservativity":
     under phi, a member w of c satisfies phi /\ w in A (the other disjunct contradicts phi),
     so w in A; and a member w of A is a set (def_is_set) with phi /\ w in A, so w in c;
     hence c and A have the same members, and IF phi THEN A ELSE B FI = c = A (EqDef).

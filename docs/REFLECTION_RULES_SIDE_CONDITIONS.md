@@ -2,7 +2,7 @@
 
 What the MKTD1 kernel (`program/newchecker/`) checks when it applies the reflection rules, and why
 each check is there. The rules themselves, and what they mean, are in
-`docs/models/mktd1_model.tex` (section "Reflection"); the stratification is in FACTBOOK section 3.
+`docs/rules/mktd1_rules.tex` (section "Reflection, theory transfer, and unchecked postulates"); the stratification is in FACTBOOK section 3.
 No soundness argument for these rules is written yet (`docs/QUARANTINED_CLAIMS.md`, claim 5);
 this note records only the implementation.
 
