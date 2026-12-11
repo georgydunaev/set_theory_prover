@@ -586,6 +586,12 @@ fun ExisR_Stmt_Expression
 fun mk_tyvar_large_obj (ty:Huge.Col.Expression) (y:Variable) : Large.Obj.Expression =
   if ty = TTruth then
     (EInject (HLO (VTruth (EVar y))))
+  (* [WHY] PLAN_9 (#8236): an eigenvariable of sort Fm or ClassTerm is a code variable; as
+     VClass it had sort Class, so ForaR/ExisL refused every formula or class-term binder. *)
+  else if ty = TTruth_Expression then
+    (EInject (HLO (VTruth_Expression (EVar y))))
+  else if ty = TClass_Expression then
+    (EInject (HLO (VClass_Expression (EVar y))))
   else
     (EInject (HLO (VClass (CEVar y))))
 ;

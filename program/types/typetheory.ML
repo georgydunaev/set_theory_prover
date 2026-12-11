@@ -403,9 +403,8 @@ datatype
     'Huge_Col_EXPRESSION,
     'TyVa__Huge_Col_EXPRESSION, 
     'Small_Obj_EXPRESSION
-(***)
   , 'Class_Expression_EXPRESSION
-(***)
+  , 'Truth_Expression_EXPRESSION
   ) Large_Obj_p =  (** it is used twice **)
   (**** Arbitrary, potentially large objects: ****)
   (** Large types: **)
@@ -416,10 +415,12 @@ datatype
   | VX of 'Large_Term_EXPRESSION
 
 **)
-(** commented, because it has two expressions(?) **)
   | VClass_Expression      
                 of  'Class_Expression_EXPRESSION
-(** **)
+  (* [WHY] PLAN_9 step 2 (#8235): an object of sort Fm (TTruth_Expression), so that ForaL can
+     instantiate a formula variable (forall (phi : Fm). ...) by a variable or a quotation. *)
+  | VTruth_Expression
+                of  'Truth_Expression_EXPRESSION
 
   (** Small types: **)
   | VSmall_Obj  of  'Small_Obj_EXPRESSION
@@ -1120,9 +1121,8 @@ and Large_Obj_Expre = (* = Half of Value*)
          Huge_Col_Expre sion,
          Huge_Col_Expre sion,
         Small_Obj_Expre sion
-(***)
           , Class_Expre sion expre sion
-(***)
+          , Truth_Expre sion expre sion
       ) Large_Obj_p 
 (**** No need!? ("EAnti" works instead? NO) 
 and Large_Obj_Expression_Expre = (* = Half of Value_Expression*) (** VERY NEW **)
@@ -1153,9 +1153,8 @@ and Large_Term_Expre =
          Huge_Col_Expre sion expre sion,
          Huge_Col_Expre sion           , (**for TyVa *)
         Small_Term_Expre sion 
-(***)
 , Class_Expre sion expre sion expre sion
-(***)
+, Truth_Expre sion expre sion expre sion
       ) Large_Obj_p
 and
   Small_Obj_Expre =
@@ -1328,12 +1327,14 @@ val TFm = TTruth_Expression;
 val VFm : Truth_Expre sion expre sion ->
   (Variable_Expre sion, Class_Expre sion expre sion, Truth_Expre sion expre sion,
    Family_Expre sion expre sion, Huge_Col_Expre sion expre sion, Huge_Col_Expre sion,
-   Small_Term_Expre sion, Class_Expre sion expre sion expre sion) Large_Obj_p = VTruth;
+   Small_Term_Expre sion, Class_Expre sion expre sion expre sion,
+   Truth_Expre sion expre sion expre sion) Large_Obj_p = VTruth;
 
 val VClass_Expr : Class_Expre sion expre sion ->
   (Variable_Expre sion, Class_Expre sion expre sion, Truth_Expre sion expre sion,
    Family_Expre sion expre sion, Huge_Col_Expre sion expre sion, Huge_Col_Expre sion,
-   Small_Term_Expre sion, Class_Expre sion expre sion expre sion) Large_Obj_p = VClass;
+   Small_Term_Expre sion, Class_Expre sion expre sion expre sion,
+   Truth_Expre sion expre sion expre sion) Large_Obj_p = VClass;
 
 
 (*****)

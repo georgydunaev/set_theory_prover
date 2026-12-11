@@ -371,7 +371,7 @@ fun
 
   (***)
   | VClass_Expression _ => TClass_Expression
-  (***)
+  | VTruth_Expression _ => TTruth_Expression
   (** Small types: **)
   | VSmall_Obj s => 
     
@@ -872,7 +872,12 @@ fun Large_Term_Expre_dStr (dsz:dStr.state) ((HLT va):Large_Term_Expre) : string 
         ((hco "Class") ^ "." ^ (sco "Expression") ^ "." ^ (sco "Expression")) (*"VCE"*) (*"VClass_Expression"*)
         (Class.Expression.Expression.Expression.dStr (dsz:dStr.state) ce)
       )
-(***)
+  | VTruth_Expression    fe =>
+      (
+        print_constructor
+        ((hco "Truth") ^ "." ^ (sco "Expression") ^ "." ^ (sco "Expression"))
+        (Truth.Expression.Expression.Expression.dStr (dsz:dStr.state) fe)
+      )
   | VSmall_Obj sva =>
       (
         (**
@@ -938,6 +943,8 @@ fun lte_sort_prefix_and_body (dsz:dStr.state) (lme:Large.Term.Expre sion) : (str
                end
            | VClass_Expression ce =>
                ("ClassTerm.Expression", Class.Expression.Expression.Expression.dStr (flagon dsz) ce)
+           | VTruth_Expression fe =>
+               ("Fm.Expression", Truth.Expression.Expression.Expression.dStr (flagon dsz) fe)
            | VSmall_Obj (EInject (HST sva)) =>
                (case sva of
                     SDpCtx c => ("Ctx", Ctx.Expression.Expression.dStr (flagon dsz) c)
@@ -974,7 +981,8 @@ fun Large_Obj_Expre_dStr (dsz:dStr.state) ((HLO va):Large.Obj.Expre) : string = 
         "VCE" (*"VClass_Expression"*)*)
         (Class.Expression.Expression.dStr (dsz:dStr.state) ce)
       )
-(***)
+  | VTruth_Expression    fe =>
+      (Truth.Expression.Expression.dStr (dsz:dStr.state) fe)
   | VSmall_Obj sva =>
       (
         (Small.Obj.Expression.dStr (dsz:dStr.state) sva)

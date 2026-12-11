@@ -89,6 +89,13 @@ in
          (Variable_eq v w)
   | EInject (ha:''a_expre) =>
          (a_Expre_isFree ifz ha)
+  (* [WHY] PLAN_9 (#8236): at rank 0, [[v]] at rho is Holds(rho(v), rho): it depends on v and on
+     object variables, never on another code variable (sort Fm or ClassTerm). Needed by
+     ForaR/ExisL with a code eigenvariable, whose body always contains antiquotations. *)
+  | EAnti   (EVar v) =>
+         if (aqtcnt = Nat.zero) andalso (ty = TTruth_Expression orelse ty = TClass_Expression)
+         then Variable_eq v w
+         else true
   | EAnti   (att) =>
          (* Nested quotation: free variables inside the antiquotation
             cannot be inspected with this rank-1 traversal.  Report a
@@ -361,6 +368,7 @@ in
       (* Rank-1 traversal cannot inspect the embedded class-expression
          level; conservatively report a possible occurrence. *)
       true
+  | VTruth_Expression _ => true (* the same over-approximation as VClass_Expression *)
   (** andalso (Large_Type_isFree (isFree_cons bovar x ((Nat.succ aqtcnt):Nat.t)) ty) **)
 end
 ;
@@ -1291,11 +1299,41 @@ fun Huge_Col_Expression_simSubst
 
 
 
+(* [WHY] PLAN_9 step 3 (#8236): which quoted formulas may be spliced for a formula variable
+   (06_definitions.ML sets KernelDefinitions.is_object_level_fm0; until then nothing is). *)
+val fm_code_splice_ok_ref : (Truth.Expression -> bool) ref = ref (fn _ => false);
+
+fun bound_here (ssz:simSubst.state) (v:Variable) : bool =
+  List.exists (fn TyVariable_id (b, _) => Variable_eq b v) (#field_acc ssz);
+
 fun
  Truth_Expression_simSubst (ssz:simSubst.state) (at:Truth.Expression) : Truth.Expression option =
   case at of
     EVar v => Variable_simSubst Truth_Expression_spec ssz v
   | ELOS va => Option.map ELOS (Large.Obj.Expression.simSubst ssz va)
+  (* [WHY] PLAN_9 step 3 (#8236): splice a formula code for a formula variable phi : Fm.
+     [[phi]] at an assignment rho is Holds(rho(phi), rho), so [[<f>]] = f, and the object
+     variables of f are captured by the binders around the antiquotation: that is the meaning,
+     not a clash. A code variable inside a quotation denotes its outer value (quasi-quotation,
+     #8194) and must not be captured, so the code is a variable not bound here, or the
+     quotation of an object-level formula (restriction R, #8161). Only at rank 0. *)
+  | EAnti (EVar phi) =>
+      (case List.find (fn RSubst (v, _) => Variable_eq v phi) (#field_rl ssz) of
+         SOME (RSubst (_, EInject (HLO (VTruth_Expression c)))) =>
+           if not ((#field_aqtcnt ssz) = Nat.zero) then NONE
+           else if bound_here ssz phi then SOME at
+           else
+             (case c of
+                EInject (HQuote f) => if (!fm_code_splice_ok_ref) f then SOME f else NONE
+              | EVar psi => if bound_here ssz psi then NONE else SOME (EAnti (EVar psi))
+              | _ => NONE)
+       | _ =>
+           if List.exists
+                (fn RSubst (v, va) =>
+                   Truth_Expression_isFree
+                     (isFree_cons (#field_acc ssz) (TyVariable_id (v, typeof va)) (#field_aqtcnt ssz)) at)
+                (#field_rl ssz)
+           then NONE else SOME at)
   (* [WHY] SOUNDNESS (#8111, external report 2026-11-28): substitution does not enter an
      antiquotation or evaluation (rank 1). Returning it unchanged silently dropped the
      substitution when the variable occurs inside, as at rank 1 before #8090. Refuse (NONE)

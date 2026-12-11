@@ -263,12 +263,20 @@ struct
              if KernelDefinitions.is_object_level_class0 t then ()
              else raise (excErr (rule ^ ": an instance of a class-term variable must quote an object-level class term (restriction R, #8161)"))
          | _ => raise (excErr (rule ^ ": an instance of a class-term variable must be a variable or a quotation (restriction R, #8161)")))
+    (* [WHY] PLAN_9 step 4 (#8237): a formula variable (sort Fm) takes a variable or the
+       quotation of an object-level formula, as a class-term variable does (restriction R). *)
+    | (_, EInject (HLO (VTruth_Expression fe))) =>
+        (case fe of
+           EVar _ => ()
+         | EInject (HQuote f) =>
+             if KernelDefinitions.is_object_level_fm0 f then ()
+             else raise (excErr (rule ^ ": an instance of a formula variable must quote an object-level formula (restriction R, #8161)"))
+         | _ => raise (excErr (rule ^ ": an instance of a formula variable must be a variable or a quotation (restriction R, #8161)")))
     (* [WHY] Restriction R for contexts (2026-12-05, #8161): a context is a list of formula codes
        (mktd1_model.tex, signature), so a context variable is a syntax variable; assigned a
        reflective formula it brings back the circularity of the clause for Holds(F, .). The
        instance must be a variable or a literal list of variables and quotations of
-       object-level formulas. No library proof instantiates a context variable (2026-12-05).
-       Formula variables need no case: no instance has sort Fm. *)
+       object-level formulas. No library proof instantiates a context variable (2026-12-05). *)
     | (_, EInject (HLO (VSmall_Obj (EInject (HSO (SDpCtx c)))))) =>
         let
           fun code_ok (EVar _) = true

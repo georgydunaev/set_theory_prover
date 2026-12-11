@@ -1223,6 +1223,9 @@ struct
     end
 end;
 
+(* [WHY] PLAN_9 step 3 (#8236): 04_subst.ML splices only quotations of object-level formulas. *)
+val _ = fm_code_splice_ok_ref := KernelDefinitions.is_object_level_fm0;
+
 (* [WHY] D11 option 2 (docs/plans/PLAN_4_BINDERS.md): the defined binders of the kernel.  P is the body,
    P[y/x] its substitution instance; the statements are those of the retired rules UniqDef,
    ExisUniqDef (ticket #8094) and IotaDef (def_description_binder, Quine's definite description: the unique class
