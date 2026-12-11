@@ -1,0 +1,217 @@
+% set_theory_prover/docs/syntaxes/mktd3_syntax.tex
+% Rigorous syntax specification of MKTD3 (syntax only; derivation rules are in
+% docs/rules/mktd3_rules.tex and semantic models in docs/models/mktd3_model.tex).
+% Build and publish: bash tools/build_models.sh --publish
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,stmaryrd,booktabs,enumitem,array}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
+\newcommand{\sitelink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
+\newcommand{\modellink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
+\newcommand{\sourcefile}[2]{\href{https://github.com/georgydunaev/set_theory_prover/blob/main/#1}{\code{#2}}}
+
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\LargeType}[1]{\mathsf{LargeType}_{#1}}
+\newcommand{\Small}[1]{\mathsf{SmallType}_{#1}}
+\newcommand{\Prop}{\modellink{MKTD3/symbols/prop-sort.html}{\mathsf{Prop}}}
+\newcommand{\Set}{\modellink{MKTD3/symbols/SetSort.html}{\mathsf{Set}}}
+\newcommand{\Class}{\modellink{MKTD3/symbols/class-type.html}{\mathsf{Class}}}
+\newcommand{\Nat}{\modellink{MKTD3/symbols/Nat.html}{\mathsf{Nat}}}
+\newcommand{\Id}{\mathsf{Id}}
+\newcommand{\refl}{\mathsf{refl}}
+\newcommand{\fst}{\mathsf{fst}}
+\newcommand{\snd}{\mathsf{snd}}
+\newcommand{\natrec}{\mathsf{natrec}}
+
+\title{Syntax of MKTD3}
+\author{Obelisk project (set\_theory\_prover)}
+\providecommand{\modelcommit}{(unknown)}
+\providecommand{\modeldate}{\today}
+\date{Describes the code at commit \code{\modelcommit}, \modeldate}
+
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{abstract}
+This document specifies the formal syntax of MKTD3 (the liberal dependent-type system of Obelisk,
+formerly called MKTD2 until 2026-12-09): its lexical namespaces, the unified term and type grammar
+incorporating both $\LargeType{i}$ and $\Small{n}$ universe hierarchies, binding and
+capture-avoiding substitution, logical connective encodings in $\Prop$, context telescopes,
+program declarations, definition-table forms, and untrusted front-end elaboration boundaries.
+Typing and conversion rules are specified in
+\sitelink{rules/mktd3_rules.pdf}{\emph{Derivation Rules of MKTD3}}, and set-theoretic models are
+presented in \sitelink{models/mktd3_model.pdf}{\emph{Models of MKTD3}}.
+\end{abstract}
+
+\noindent\modellink{MKTD3/outline.html}{MKTD3 theorem outline} \quad
+\sitelink{rules/mktd3_rules.pdf}{MKTD3 rules (PDF)} \quad
+\sitelink{models/mktd3_model.pdf}{MKTD3 models (PDF)}
+
+\section{Lexical namespaces and identifiers}
+
+The abstract syntax of MKTD3 is defined once in
+\sourcefile{program/mktd3/dependent_syntax.ML}{program/mktd3/dependent\_syntax.ML}
+(\code{structure DependentSyntax}).
+\begin{itemize}[nosep]
+\item \emph{Variables versus constants.} A countable set $\mathcal V$ of variable identifiers and a
+      set $\mathcal C$ of constant identifiers are represented by the distinct AST constructors
+      \code{Var of string} and \code{Const of string}. Because the constructors differ, local
+      variables and signature constants inhabit separate syntactic namespaces.
+\item \emph{Reserved projection names.} The strings \code{"fst"} and \code{"snd"} are reserved
+      constant names representing checking-directed projection shorthands and cannot be bound as
+      declared signature constants; they remain legal as local \code{Var} names.
+\item \emph{Canonical sort words.} The keywords \code{"LargeType"}
+      (\code{DependentSyntax.largeTypeWord}) and \code{"SmallType"}
+      (\code{DependentSyntax.smallTypeWord}) are defined once and shared across lexers and printers;
+      bare \code{"Type"} is the meta-level name for all types (FACTBOOK~\S6a) and is not a token of
+      the MKTD3 grammar.
+\item \emph{Integer indices.} Universe levels and natural-number literals are stored as Standard ML
+      \code{int} values in the raw datatype; well-formed syntax restricts all universe indices
+      $i,n$ and numeral literals $\underline k$ to nonnegative integers $\mathbb N$.
+\end{itemize}
+
+\section{Unified grammar of raw terms and types}
+
+As a pure-type-system-style calculus, MKTD3 places sorts, types, data values, propositions, and
+proof objects in one syntactic category \code{Term}:
+
+\begin{definition}[Raw terms of MKTD3]
+Let $x\in\mathcal V$, $c\in\mathcal C$, and $i,n,k\in\mathbb N$. The set of raw terms is generated
+by the grammar:
+\[
+\begin{array}{rcl}
+s & ::= & \Prop \mid \LargeType{i} \mid \Small{n} \\[2pt]
+b & ::= & \Nat \mid \Set \mid \Class \\[2pt]
+t,u,A,B & ::= & s \mid b \mid x \mid c \mid \underline k \mid \mathsf{succ}\,t \\
+ & \mid & \Pi x{:}A.\,B \mid \Sigma x{:}A.\,B \mid \Id_A(t,u) \\
+ & \mid & \lambda x{:}A.\,t \mid t\,u \mid (t,u) \mid \fst\,t \mid \snd\,t \mid \refl\,t \\
+ & \mid & \mathsf{transport}(A,P,x,y,e,p) \mid \natrec(P,b_0,s_0,t) \\
+ & \mid & \mathsf{Sum}(A,B) \mid \mathsf{inl}(A,B,t) \mid \mathsf{inr}(A,B,t)
+          \mid \mathsf{sumrec}(A,B,P,l,r,t) \\
+ & \mid & \mathsf{List}(A) \mid \mathsf{nil}(A) \mid \mathsf{cons}(A,h,t)
+          \mid \mathsf{listrec}(A,P,b_0,s_0,t) \\
+ & \mid & \mathsf{Tree}(A) \mid \mathsf{leaf}(A,t) \mid \mathsf{branch}(A,l,r)
+          \mid \mathsf{treerec}(A,P,l,b_0,t) \\
+ & \mid & \mathsf{W}(A,B) \mid \mathsf{sup}(A,B,x_0,s_0) \mid \mathsf{wrec}(A,B,P,e,t) \\
+ & \mid & \mathsf{let}\ x{:}A = t\ \mathsf{in}\ u
+\end{array}
+\]
+Non-dependent products $\Pi x{:}A.\,B$ with $x\notin\mathrm{FV}(B)$ are written $A\to B$, and
+non-dependent sums $\Sigma x{:}A.\,B$ with $x\notin\mathrm{FV}(B)$ are written $A\times B$.
+\end{definition}
+
+\paragraph{Syntactic distinctions.}
+The primitive base type $\Set$ (constructor \code{TSet}) is distinct from the library predicate
+constant $\modellink{MKTD3/symbols/set-pred.html}{\code{Const "Set"}} : \Class\to\Prop$. A binder
+$\Pi x{:}\Class.\,(\code{Set}\,x \to B)$ and a binder $\Pi x{:}\Set.\,B$ are distinct ASTs.
+Likewise, a typing annotation $x{:}\Class$ is a binder domain, whereas class membership is the
+binary $\Prop$-valued constant application $\modellink{MKTD3/symbols/in-pred.html}{\code{In}}\,x\,y$.
+
+\paragraph{AST constructor table.}
+Every clause of the grammar corresponds bijectively to a constructor of
+\code{DependentSyntax.Term}:
+\begin{center}\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.28\textwidth}>{\raggedright\arraybackslash}p{0.31\textwidth}>{\raggedright\arraybackslash}p{0.34\textwidth}@{}}
+\toprule
+Group & Mathematical syntax & \code{DependentSyntax.Term} \\
+\midrule
+Sorts \& base types & $\LargeType i$, $\Small n$, $\Prop$, $\Set$, $\Class$, $\Nat$
+  & \code{Universe i}, \code{SmallUniverse n}, \code{TProp}, \code{TSet}, \code{TClass}, \code{TNat} \\
+Identifiers \& numerals & $x$, $c$, $\underline k$, $\mathsf{succ}\,t$
+  & \code{Var x}, \code{Const c}, \code{NatLit k}, \code{Succ t} \\
+Core type formers & $\Pi x{:}A.\,B$, $\Sigma x{:}A.\,B$, $\Id_A(t,u)$
+  & \code{Pi (x,A,B)}, \code{Sigma (x,A,B)}, \code{Id (A,t,u)} \\
+Functions, pairs, let & $\lambda x{:}A.\,t$, $t\,u$, $(t,u)$, $\fst\,t$, $\snd\,t$, $\mathsf{let}\ x{:}A=t\ \mathsf{in}\ u$
+  & \code{Lam (x,A,t)}, \code{App (t,u)}, \code{Pair (t,u)}, \code{Fst t}, \code{Snd t}, \code{Let (x,A,t,u)} \\
+Equality \& Peano rec. & $\refl\,t$, $\mathsf{transport}(A,P,x,y,e,p)$, $\natrec(P,b_0,s_0,t)$
+  & \code{Refl t}, \code{Transport (A,P,x,y,e,p)}, \code{NatRec (P,b0,s0,t)} \\
+Disjoint sums & $\mathsf{Sum}(A,B)$, $\mathsf{inl}$, $\mathsf{inr}$, $\mathsf{sumrec}$
+  & \code{TSum}, \code{InL}, \code{InR}, \code{SumRec} \\
+Lists \& binary trees & $\mathsf{List}(A)$, $\mathsf{nil}$, $\mathsf{cons}$, $\mathsf{listrec}$; $\mathsf{Tree}(A)$, $\mathsf{leaf}$, $\mathsf{branch}$, $\mathsf{treerec}$
+  & \code{TList}, \code{Nil}, \code{Cons}, \code{ListRec}; \code{TTree}, \code{Leaf}, \code{Branch}, \code{TreeRec} \\
+W-types & $\mathsf{W}(A,B)$, $\mathsf{sup}(A,B,x_0,s_0)$, $\mathsf{wrec}(A,B,P,e,t)$
+  & \code{TW (A,B)}, \code{Sup (A,B,x0,s0)}, \code{WRec (A,B,P,e,t)} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Binders, free variables, and substitution}
+
+Exactly four constructors bind a local variable $x\in\mathcal V$:
+\begin{enumerate}[nosep]
+\item $\Pi x{:}A.\,B$, $\Sigma x{:}A.\,B$, and $\lambda x{:}A.\,t$ bind $x$ in $B$ (respectively
+      $t$), leaving occurrences of $x$ in $A$ free;
+\item $\mathsf{let}\ x{:}A = t\ \mathsf{in}\ u$ binds $x$ in $u$ only, leaving occurrences of $x$
+      in both $A$ and $t$ free.
+\end{enumerate}
+The free-variable set $\mathrm{FV}(t)\subset\mathcal V$ (\code{DependentEval.freeVars}) is defined
+by structural recursion on $t$, collecting \code{Var} occurrences outside enclosing binding scopes
+for the same identifier and ignoring \code{Const} nodes. Terms are identified up to
+$\alpha$-equivalence (\code{alphaEq}). Capture-avoiding substitution $t[u/x]$
+(\code{DependentEval.subst}) replaces free \code{Var x} occurrences in $t$ by $u$, freshening any
+enclosing binder $y$ of $t$ whenever $y\in\mathrm{FV}(u)$. When the checker traverses beneath a
+binder $(x{:}A)$ in context $C$, \code{openBinder} renames $x$ to $x'\notin\mathrm{dom}(C)\cup\mathrm{FV}(A)$
+so that extending $C$ with $(x'{:}A)$ never shadows earlier context variables.
+
+\section{Logical encodings, declarations, and definition forms}
+
+\paragraph{Propositions-as-types encodings.}
+Formulas are terms of sort $\Prop$. Connectives and quantifiers are syntactic encodings in
+\sourcefile{program/mktd3/dependent_eval.ML}{program/mktd3/dependent\_eval.ML}:
+\begin{gather*}
+\top := \modellink{MKTD3/symbols/True.html}{\code{True}},\qquad
+\bot := \modellink{MKTD3/symbols/False.html}{\code{False}} := \Pi P{:}\Prop.\,P,\qquad
+\neg A := A\to\bot,\\
+A\to B := \Pi\_{:}A.\,B,\qquad A\wedge B := \Sigma\_{:}A.\,B,\qquad
+\modellink{MKTD3/symbols/type-iff.html}{\code{Iff}}\,A\,B := (A\to B)\times(B\to A),\\
+A\vee B := \Pi C{:}\Prop.\,(A\to C)\to(B\to C)\to C\quad(C\text{ fresh}),\\
+\forall x{:}A.\,B := \Pi x{:}A.\,B,\qquad
+\exists x{:}A.\,B := \Pi C{:}\Prop.\,(\Pi x{:}A.\,B\to C)\to C\quad(C\text{ fresh}).
+\end{gather*}
+Note the syntactic distinction between the impredicative existential $\exists x{:}A.\,B$
+(\code{DependentEval.existsP}), which always forms a $\Prop$-expression even when $A=\Class$, and
+the strong dependent sum $\Sigma x{:}A.\,B$, which is reserved for data pairs and binary
+propositional conjunction.
+
+\paragraph{Contexts, declarations, and definition table.}
+\begin{itemize}[nosep]
+\item \emph{Contexts and signatures:} a \code{Context} is an ordered list of pairs
+      $(x_1{:}A_1,\dots,x_m{:}A_m)$ (for local variables) or $(c_1{:}A_1,\dots,c_m{:}A_m)$ (for a
+      signature telescope $\Sigma_0$, such as \code{VerifiedTheorems.globalTheoremContext}).
+\item \emph{Program declarations (\code{DependentSyntax.Decl}):}
+      \code{ValDecl} ($\mathsf{val}\ x : A = t$), non-recursive \code{FunDecl}
+      ($\mathsf{fun}\ f\,(x_1{:}A_1)\dots(x_k{:}A_k) : B = t$, where $f\notin\mathrm{FV}(t)$ is
+      desugared to nested $\Pi$ and $\lambda$), and \code{TypeDecl}
+      ($\mathsf{type}\ T\,(x_1{:}A_1)\dots(x_k{:}A_k) = B$).
+\item \emph{Registered definitions (\code{DependentEval.definitionTable}):}
+      explicit abbreviation entries \code{DefPred}, \code{DefType}, \code{DefOperator},
+      \code{DefClass} ($c\,\vec x := \delta$), closed data definitions \code{DefTerm} ($c : A := t$,
+      including W-encoded \code{Unit}, \code{Empty}, \code{Bool}, \code{NatW}, \code{ListW},
+      \code{TreeW}), membership-comprehension definitions \code{DefMember} and
+      \code{DefMemberTyped} ($\code{In}\,z\,(c\,\vec x) := \delta(z,\vec x)$), and pair-membership
+      definitions \code{DefPairMember}
+      ($\code{In}\,(\code{DOPair}\,x\,y)\,(c\,\vec a) := \delta(x,y,\vec a)$).
+\end{itemize}
+
+\section{Surface languages and front-end boundary}
+
+Two untrusted front-end surface syntaxes compile into \code{DependentSyntax.Term}:
+\begin{enumerate}[nosep]
+\item \emph{The \code{.nbg} surface language}
+      (\sourcefile{program/nbg/nbg_compiler.ML}{program/nbg/nbg\_compiler.ML},
+      \sourcefile{program/nbg/nbg_kernel_bridge.ML}{nbg\_kernel\_bridge.ML}): surface binders written
+      over sets elaborate into $\Class$-binders accompanied by explicit
+      $\modellink{MKTD3/symbols/set-pred.html}{\code{Set}}\,x$ hypotheses and sethood proof terms.
+\item \emph{ODL modules} (\sourcefile{program/odl/}{program/odl/},
+      \code{docs/bootstrap/BOOTSTRAP.md}): executable Standard-ML-like module files parsed into pure
+      \code{Decl list} programs over the computational fragment.
+\end{enumerate}
+Neither surface grammar belongs to the trusted kernel syntax; only elaborated
+\code{DependentSyntax.Term} trees are accepted by the checker.
+
+\end{document}

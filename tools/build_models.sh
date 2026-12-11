@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# Build the papers on the reference calculi and semantics of MKTD1, MKTD2 (design) and MKTD3 (docs/models/mktd{1,2,3}_model.tex)
-# and the categorical semantics notes (docs/models/mktd{1,2,3}_categorical_semantics.tex).
-#   --publish  copy the model PDFs to ../obeliskproofassistant.github.io/articles/ and the categorical
-#              ones to ../obeliskproofassistant.github.io/catmodels/ (the PDF lane,
-#              tools/publish_pdfs_detached.sh, commits both directories)
+# Build the papers on the syntaxes (docs/syntaxes/mktd{1,2,3}_syntax.tex), derivation rules
+# (docs/rules/mktd{1,2,3}_rules.tex), semantic models (docs/models/mktd{1,2,3}_model.tex) and
+# categorical semantics notes (docs/models/mktd{1,2,3}_categorical_semantics.tex) of MKTD1, MKTD2, MKTD3.
+#   --publish  copy the PDFs to ../obeliskproofassistant.github.io/{syntaxes,rules,models,catmodels}/
+#              and remove the retired ../obeliskproofassistant.github.io/articles/ copies (the PDF lane,
+#              tools/publish_pdfs_detached.sh, commits these directories)
 #   --lean     also build the Lean development aid formal/lean (fails on any warning or `sorry`);
 #              Lean is expected at ~/.local/opt/lean-4.36.0-linux or on PATH.
 # Usage: bash tools/build_models.sh [--publish] [--lean]
@@ -25,26 +26,40 @@ fi
 echo "$out" | tail -1
 fi
 
-echo "== LaTeX: docs/models"
-cd "$ROOT/docs/models"
 # [WHY] The stamp "describes the code at commit X, date D" is generated here, never typed into
 # the .tex files, so it cannot go stale. The .tex files read it as \modelcommit and \modeldate.
 COMMIT="$(git -C "$ROOT" rev-parse --short HEAD)"
 CDATE="$(git -C "$ROOT" log -1 --format=%cs HEAD)"
-if [ -n "$(git -C "$ROOT" status --porcelain -- docs/models program)" ]; then COMMIT="$COMMIT+"; fi
-for m in mktd1_model mktd2_model mktd3_model mktd1_categorical_semantics mktd2_categorical_semantics mktd3_categorical_semantics; do
-  for _ in 1 2; do
-    timeout 100 pdflatex -interaction=nonstopmode -halt-on-error -jobname="$m" \
-      "\\def\\modelcommit{$COMMIT}\\def\\modeldate{$CDATE}\\input{$m.tex}" >/dev/null \
-      || { tail -30 "$m.log"; exit 1; }
+if [ -n "$(git -C "$ROOT" status --porcelain -- docs/syntaxes docs/rules docs/models program)" ]; then COMMIT="$COMMIT+"; fi
+
+build_dir() {
+  local dir="$1"; shift
+  echo "== LaTeX: $dir"
+  cd "$ROOT/$dir"
+  for m in "$@"; do
+    for _ in 1 2; do
+      timeout 100 pdflatex -interaction=nonstopmode -halt-on-error -jobname="$m" \
+        "\\def\\modelcommit{$COMMIT}\\def\\modeldate{$CDATE}\\input{$m.tex}" >/dev/null \
+        || { tail -30 "$m.log"; exit 1; }
+    done
+    echo "built $dir/$m.pdf"
   done
-  echo "built $m.pdf"
-done
-rm -f ./*.aux ./*.log ./*.out
+  rm -f ./*.aux ./*.log ./*.out
+}
+
+build_dir docs/syntaxes mktd1_syntax mktd2_syntax mktd3_syntax
+build_dir docs/rules mktd1_rules mktd2_rules mktd3_rules
+build_dir docs/models mktd1_model mktd2_model mktd3_model \
+  mktd1_categorical_semantics mktd2_categorical_semantics mktd3_categorical_semantics
 
 if [ "$PUBLISH" = 1 ]; then
   SITE="$ROOT/../obeliskproofassistant.github.io"
-  cp mktd1_model.pdf mktd2_model.pdf mktd3_model.pdf "$SITE/articles/"
-  cp mktd1_categorical_semantics.pdf mktd2_categorical_semantics.pdf mktd3_categorical_semantics.pdf "$SITE/catmodels/"
-  echo "copied PDFs to $SITE/articles and $SITE/catmodels"
+  mkdir -p "$SITE/syntaxes" "$SITE/rules" "$SITE/models" "$SITE/catmodels"
+  cp "$ROOT"/docs/syntaxes/mktd{1,2,3}_syntax.pdf "$SITE/syntaxes/"
+  cp "$ROOT"/docs/rules/mktd{1,2,3}_rules.pdf "$SITE/rules/"
+  cp "$ROOT"/docs/models/mktd{1,2,3}_model.pdf "$SITE/models/"
+  cp "$ROOT"/docs/models/mktd{1,2,3}_categorical_semantics.pdf "$SITE/catmodels/"
+  rm -f "$SITE"/articles/mktd{1,2,3}_model.pdf
+  rmdir "$SITE/articles" 2>/dev/null || true
+  echo "copied PDFs to $SITE/{syntaxes,rules,models,catmodels}"
 fi

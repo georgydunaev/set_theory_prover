@@ -92,7 +92,9 @@ val _ =
       htUl (String.concat (map (fn (href, label) => htLi (htAA [htAttr "href" href] label))
         [(outline_mktd2_stem ^ ".html", nameMKTD2 ^ " outline"), (mktd2_entries_page, nameMKTD2 ^ " entries"),
          (mktd2_library_stem ^ ".json", nameMKTD2 ^ " records (JSON)"), (outline_mktd3_stem ^ ".html", nameMKTD3 ^ " outline"),
-         ("../articles/mktd2_model.pdf", nameMKTD2 ^ " model and rules (PDF)")]))))
+         ("../syntaxes/mktd2_syntax.pdf", nameMKTD2 ^ " syntax (PDF)"),
+         ("../rules/mktd2_rules.pdf", nameMKTD2 ^ " rules (PDF)"),
+         ("../models/mktd2_model.pdf", nameMKTD2 ^ " model (PDF)")]))))
     val _ = print ("Successfully generated the " ^ nameMKTD2 ^ " pages (" ^ Int.toString (List.length records2) ^ " records)\n")
   in
     ()

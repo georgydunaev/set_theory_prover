@@ -2284,7 +2284,7 @@ fun model_proof ename =
     case argument of NONE => ""
     | SOME proof => htTr (htThA [htAttr "class" "field-name"] "Proof in the intended model" ^
         htTdA [htAttr "class" "field-value"] (htP proof ^
-          htAA [htAttr "href" "../../articles/mktd1_model.pdf"] (nameMKTD1 ^ " model and its admissibility conditions")))
+          htAA [htAttr "href" "../../models/mktd1_model.pdf"] (nameMKTD1 ^ " model and its admissibility conditions")))
   end;
 
 (* Explanatory copy is authored here; the examples below use actual kernel values. *)
@@ -3789,7 +3789,10 @@ val _ =
       htUl (String.concat (map (fn (href, label) => htLi (htAA [htAttr "href" href] label))
         [(outline_mktd1_stem ^ ".html", "Outline"), (entries_page, "Index entries"),
          ("symbols/index.html", "Symbol index"), ("proofs/defined_symbols.html", "Registered definitions"),
-         ("proofs/constructors.html", "Proof constructors")])) ^ html_footer)
+         ("proofs/constructors.html", "Proof constructors"),
+         ("../syntaxes/mktd1_syntax.pdf", nameMKTD1 ^ " syntax (PDF)"),
+         ("../rules/mktd1_rules.pdf", nameMKTD1 ^ " rules (PDF)"),
+         ("../models/mktd1_model.pdf", nameMKTD1 ^ " model (PDF)")])) ^ html_footer)
 
     (* 0. Directory Index (generated/index.html), Build Metadata (generated/BUILD.json, #8086) & LaTeX Statements (#8088) *)
     val _ = write_both "index.html" (render_generated_index_page ())

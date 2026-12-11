@@ -1,18 +1,20 @@
-% MKTD2: the strict dependent type theory, designed to be modelled inside MKTD1.
-% Design document of phase B1 (GitLab #8230, operator decision 2026-12-09). The checker does not
-% implement these rules yet; phase B2 (#8231) starts after the operator approves this design.
+% set_theory_prover/docs/models/mktd2_model.tex
+% Semantic interpretation of MKTD2 inside MKTD1 (models only; syntax is in
+% docs/syntaxes/mktd2_syntax.tex and derivation rules in docs/rules/mktd2_rules.tex).
+% Build and publish: bash tools/build_models.sh --publish
 \documentclass[11pt,a4paper]{article}
 \usepackage[margin=2.3cm]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
-\usepackage{amsmath,amssymb,amsthm,stmaryrd,mathpartir,booktabs,enumitem}
+\usepackage{amsmath,amssymb,amsthm,stmaryrd,booktabs,enumitem,array}
 \usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
-\newcommand{\modellink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
-\newcommand{\indexentry}[1]{\modellink{MKTD1/entries.html\##1}{\ifmmode\text{\nolinkurl{#1}}\else\nolinkurl{#1}\fi}}
-\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\sitelink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
+\newcommand{\indexentry}[1]{\sitelink{MKTD1/entries.html\##1}{\ifmmode\text{\nolinkurl{#1}}\else\nolinkurl{#1}\fi}}
+\newcommand{\sourcefile}[2]{\href{https://github.com/georgydunaev/set_theory_prover/blob/main/#1}{\code{#2}}}
 
 \newtheorem{definition}{Definition}
 \newtheorem{remark}{Remark}
+\newcommand{\code}[1]{\texttt{#1}}
 \newcommand{\Prop}{\mathsf{Prop}}
 \newcommand{\Set}{\mathsf{Set}}
 \newcommand{\Class}{\mathsf{Class}}
@@ -20,189 +22,186 @@
 \newcommand{\Small}[1]{\mathsf{SmallType}_{#1}}
 \newcommand{\W}{\mathsf W}
 \newcommand{\Id}{\mathsf{Id}}
-\newcommand{\setel}{\ \mathsf{setel}}
-\newcommand{\type}{\ \mathsf{type}}
+\newcommand{\fst}{\mathsf{fst}}
+\newcommand{\snd}{\mathsf{snd}}
+\newcommand{\natrec}{\mathsf{natrec}}
 \newcommand{\sem}[1]{\llbracket #1\rrbracket}
 
-\title{MKTD2: a dependent type theory whose types are predicates on classes\\
-\large Design for approval (phase B1)}
+\title{Models of MKTD2}
 \author{Obelisk project (set\_theory\_prover)}
 \providecommand{\modelcommit}{(unknown)}
 \providecommand{\modeldate}{\today}
-\date{Describes the design at commit \code{\modelcommit}, \modeldate}
+\date{Describes the code at commit \code{\modelcommit}, \modeldate}
 
 \begin{document}
 \sloppy
 \maketitle
 
 \begin{abstract}
-Obelisk has three proof assistants (operator decision 2026-12-09). MKTD1 is the sequent-calculus
-system. MKTD3, called MKTD2 until that day, is a liberal dependent type theory with $\Class\to\Class$
-and a large hierarchy of sorts. The new MKTD2 obeys one principle: \emph{every type is a predicate on
-classes, and nothing goes beyond families} (\indexentry{def_family}). This note states its rules R1--R7
-and interprets every type, term and judgement in MKTD1, so that MKTD2 can be modelled inside MKTD1.
-MKTD2 and MKTD3 share one kernel: a term is strict when the liberal (MKTD3) checker accepts it and
-the strict pass (\code{DependentTypeChecker.strictViolations}, GitLab \#8231) finds no violation of
-R1, R4, R5 and R7. A checked translation into MKTD1 is planned (\#8232).
+This document presents the semantic model of MKTD2 inside MKTD1: every strict MKTD2 type is
+interpreted as a unary predicate on the classes of a model of MKTD1 (an MKTD1 formula with one free
+class variable), every term as a class term, every data function as a class-coded family
+(\indexentry{def_family}), and every typing judgement or schema as a statement or schema of MKTD1.
+Unlike MKTD3, modelling MKTD2 requires no external cardinals above a model of MKTD1. The syntax of
+MKTD2 is specified in \sitelink{syntaxes/mktd2_syntax.pdf}{\emph{Syntax of MKTD2}} and its
+derivation rules R1--R7 in \sitelink{rules/mktd2_rules.pdf}{\emph{Derivation Rules of MKTD2}}.
 \end{abstract}
 
-\section{The principle}
-A type of MKTD2 denotes a predicate on the classes of a model of MKTD1, that is, an MKTD1 type
-annotation (FACTBOOK \S6a, meaning 2). Its elements are classes. Two consequences decide the rules.
-\begin{itemize}
-\item A function is an element only if it is a class. A class-function is a class of pairs, and pairs
- have set components, so its arguments are sets. Families (\indexentry{def_family}) are the largest such
- objects: a pure graph whose domain is a class of sets and whose values may be proper classes. So a
- data function type needs a domain whose elements are sets.
-\item A type of large types would be a predicate on predicates. There is none. ``$A$ is a type'' is
- a judgement (meaning 3 of FACTBOOK \S6a); only the small universes, which are sets, are types of
- types.
+\noindent\sitelink{MKTD2/outline.html}{MKTD2 theorem outline} \quad
+\sitelink{syntaxes/mktd2_syntax.pdf}{MKTD2 syntax (PDF)} \quad
+\sitelink{rules/mktd2_rules.pdf}{MKTD2 rules (PDF)} \quad
+\sitelink{models/mktd1_model.pdf}{MKTD1 models (PDF)}
+
+\section{The class-predicate semantic principle}
+
+MKTD2 is designed around a single semantic invariant: \emph{every type denotes a definable predicate
+on the domain of classes of an MKTD1 model, and every inhabitant of a type is a class}. Unlike
+MKTD3 (\sitelink{models/mktd3_model.pdf}{\emph{Models of MKTD3}}), which interprets $\Class\to\Class$
+and $\mathsf{LargeType}_i$ using external inaccessible universes above the class domain, MKTD2 lives
+entirely inside the ontology of MKTD1:
+\begin{itemize}[nosep]
+\item \emph{Why data functions are families.} An inhabitant of a function type can be a class only
+      when it is encoded as a class of ordered pairs. Because members of a class are sets, the
+      argument coordinates in a graph of pairs must be sets, while fibre values may be arbitrary
+      (even proper) classes encoded via tagged unions. In MKTD1 these objects are \emph{families}
+      (\indexentry{def_family}): pure graphs whose domain is a class of sets and whose values are
+      classes. This semantic constraint explains rule~R1 ($C\vdash A\ \mathsf{setel}$ on data
+      function domains).
+\item \emph{Why large types have no universe of types.} A type whose elements were arbitrary large
+      types would denote a predicate on class-predicates (third-order over sets), exceeding MKTD1
+      classes. Consequently ``$A$ is a type'' is interpreted at the judgement level rather than as
+      membership in a class (rule~R5). By contrast, each small universe $\Small n$ has a set-sized
+      carrier---the $n$-th Tarski universe $U_n$ inside the MKTD1 model---and is therefore itself a
+      class predicate $z\in U_n$ (rule~R6).
+\item \emph{Why pairs, sums, lists, trees, and W-types admit proper-class payloads.} The Dunaev
+      ordered pair $(A,B)$ (\indexentry{def_dunaev_ordered_pair}) pairs arbitrary classes (proper
+      classes included) and recovers both components via projections
+      (\indexentry{thm_projections_of_pair}, \indexentry{thm_dunaev_first_projection},
+      \indexentry{thm_dunaev_second_projection}). Finite sequences, finite binary trees, and
+      well-founded trees whose branching arities are sets (rule~R4) are coded as families indexed by
+      sets of finite positions or paths.
 \end{itemize}
-Pairs of classes are classes: the Dunaev pair (\indexentry{def_dunaev_ordered_pair}) pairs arbitrary classes, with
-projections (\indexentry{thm_projections_of_pair}). So $\Sigma$, sums, lists and trees may contain proper classes.
-
-\section{Judgements}
-The following judgements use the MKTD2 signature and a local context $C$.
-\begin{itemize}
-\item $C\vdash A\type$: $A$ is a type. This is not membership in a sort.
-\item $C\vdash t:A$ and $C\vdash t\equiv u:A$, as in MKTD3.
-\item $C\vdash A\setel$: every element of $A$ is a set (Definition~\ref{def:setel}).
-\item A context lists $x:A$ with $C\vdash A\type$. A \emph{schema} (a record or definition) may
- begin with type parameters $X_1\type,\dots,X_k\type$; they occur nowhere else (R5).
-\end{itemize}
-
-\begin{definition}[set-elemented types]\label{def:setel}
-$C\vdash A\setel$ holds for: $\Set$, $\Nat$, $\Prop$, every proposition ($P:\Prop$),
-$\Small n$, every $A:\Small n$; $\Sigma(x{:}A).B$, $A+B$, $\mathsf{List}\,A$, $\mathsf{Tree}\,A$ with
-set-elemented parts; $\Pi(x{:}A).B$ with $A:\Small n$ and $B$ set-elemented (a function from a set
-into sets is a set); $\W\,a\,b$ with $a$ set-elemented and small arities (R4). It does not hold for
-$\Class$, nor for $\Pi(x{:}\Set).\Set$, which is a type (R1) whose elements are proper
-class-functions.
-\end{definition}
-
-\section{Rules}
-Rules not mentioned are those of MKTD3 (\code{dependent\_typechecker.ML}): $\beta$, $\Id$ with
-transport into $\Prop$, the recursors and their computation rules, the postulates
-\code{pst\_proof\_irrelevance}, \code{pst\_dneg\_elim}, \code{pst\_peirce}. In place of
-\code{pst\_funext}, which is stated over large domains and is not strict, MKTD2 has
-\code{pst\_funext\_small}: function extensionality for a domain $A:\Small 0$ and values in a family
-$B:A\to\mathsf{LargeType}_0$ (2026-12-10, \#8233).
-\begin{description}[style=nextline]
-\item[R1 Data function types.]
- $\dfrac{C\vdash A\setel\qquad C,x{:}A\vdash B\type\qquad B\ \text{not a proposition}}
- {C\vdash \Pi(x{:}A).B\type}$. Its elements are families with domain $\sem A$.
-\item[R2 Statements over any type.]
- $\dfrac{C\vdash A\type\qquad C,x{:}A\vdash P:\Prop}{C\vdash \Pi(x{:}A).P:\Prop}$,
- in particular for $A=\Class$. $\Prop$ stays impredicative.
-\item[R3 Pairs, sums, lists, trees.] $\Sigma(x{:}A).B$, $A+B$, $\mathsf{List}\,A$,
- $\mathsf{Tree}\,A$ are types for all types $A,B$.
-\item[R4 W-types.] $\W\,a\,b$ is a type when $a$ is a type and $b:\Pi(x{:}a).\Small n$ for some
- $n$: labels are arbitrary classes, every arity is a set. (The plan allowed set-elemented arities;
- the recursor needs the tree relation to be set-like, so arities must be small.)
-\item[R5 Large types are not elements.] There is no $\mathsf{LargeType}_i$. $\Class$, $\Set$,
- $\Pi(x{:}\Set).\Class$ are types but elements of no type. Polymorphism over arbitrary types is
- schematic: a schema's parameters $X\type$ are instantiated by types when it is used. There is no
- $\Pi(X\type)\ldots$.
-\item[R6 Small universes.] $\Small n:\Small{n+1}$; $\Nat,\Prop:\Small 0$; every proposition is in
- $\Small 0$; $\Small n$ is closed under $\Pi$, $\Sigma$, $+$, $\mathsf{List}$, $\mathsf{Tree}$,
- $\W$ with small parts; $A:\Small m$ gives $A:\Small n$ for $m\le n$. Since every type is a type,
- the subsumption ``small into large'' of MKTD3 becomes trivial.
-\item[R7 Symbols (operator, 2026-12-09).] A \emph{symbol type} is
- $\Pi(x_1{:}A_1)\dots\Pi(x_n{:}A_n).B$, $n\ge1$, with $B$ strict and each $A_i$ strict or itself a
- symbol type, e.g.\ $\Class\to\Prop$. A constant of a symbol type (\code{Set}, \code{In}) is an
- MKTD1 symbol with class arguments. A term of a symbol type is never a value: it is applied until
- its type is strict, it stands as the motive of a former, or it instantiates a symbol parameter. A
- schema may have symbol parameters $P:\Class\to\Prop$ (predicate metavariables); one may follow
- data binders its type does not mention, since then the quantifiers commute. Type parameters
- (R5) come first; a small type parameter $A:\Small i$ and a type-family parameter
- $B:\Pi(x{:}A).\mathsf{LargeType}_i$ over strict $A$ are type parameters too (2026-12-10, \#8233). A $\lambda$ applied to arguments (an inlined lemma or abbreviation) is
- instantiated: the binders the arguments consume are not values.
-\end{description}
-Excluded, though MKTD3 has them: $\Class\to\Class$ and $\Class\to\Prop$ as data types, the sorts
-$\mathsf{LargeType}_i$, and $\Pi(R{:}\mathsf{LargeType}_0)\ldots$ (used by the ODL bootstrap, which
-stays in MKTD3).
 
 \section{Interpretation in MKTD1}
-Work in a model $M$ of MKTD1 with domain $D$ of classes. An assignment $\rho$ maps the variables
-of $C$ to classes. A type $A$ is interpreted by an MKTD1 formula $\sem A_\rho(z)$ with one free
-class variable $z$; a term $t$ by an MKTD1 class term $\sem t_\rho$.
-\begin{center}
-\begin{tabular}{@{}ll@{}}
+
+Fix an admissible model $M$ of MKTD1 (\sitelink{models/mktd1_model.pdf}{\emph{Models of MKTD1}})
+with class domain $D = M$'s classes, and let $\rho$ map local variables of a strict context $C$ to
+classes in $D$. Each well-formed MKTD2 type $A$ is interpreted by an MKTD1 formula
+$\sem{A}_\rho(z)$ with one distinguished free class variable $z$, each proposition $P:\Prop$
+additionally by its truth formula $\sem{P}^{\mathrm{tr}}_\rho$, and each term $t$ by a class
+denotation $\sem{t}_\rho\in D$.
+
+\paragraph{Interpretation of types.}
+Let $U_0$ denote the least Tarski universe in $M$ and $U_{n+1}$ the least Tarski universe containing
+$U_n$ (guaranteed by \indexentry{axm_tarski_universes} and \indexentry{def_universe}; in the
+set-theoretic model $M_\kappa$, $U_n = V_{\mu_n}$ where $\mu_n<\kappa$ is the $n$-th inaccessible
+cardinal).
+\begin{center}\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.26\textwidth}>{\raggedright\arraybackslash}p{0.69\textwidth}@{}}
 \toprule
-type & $\sem{\cdot}_\rho(z)$ \\
+MKTD2 type $A$ & MKTD1 predicate $\sem{A}_\rho(z)$ \\
 \midrule
-$\Class$ & $\top$ \\
-$\Set$ & $z$ is a set \\
-$\Nat$ & $z\in\omega$ \\
+$\Class$ & $\top$ (every class satisfies $\Class$) \\
+$\Set$ & $z\ \mathsf{set}$ (\indexentry{def_is_set}) \\
+$\Nat$ & $z\in\omega$ (\indexentry{def_omega}) \\
 $\Prop$ & $z\in\{\emptyset,\{\emptyset\}\}$ \\
-a proposition $P$ & $z=\emptyset\wedge\sem P^{\mathrm{tr}}_\rho$ (its truth, an MKTD1 formula) \\
-$\Small n$ & $z\in U_n$, the $n$-th Tarski universe (\indexentry{axm_tarski_universes}, \indexentry{def_universe}) \\
-$\Pi(x{:}A).B$ (R1) & $z$ is a family (\indexentry{def_family}), $\mathrm{Dom}(z)=\{a\mid\sem A_\rho(a)\}$,
- $\forall a\,(\sem A_\rho(a)\to\sem B_{\rho[x\mapsto a]}(z(a)))$ \\
-$\Pi(x{:}A).P$ (R2) & $z=\emptyset\wedge\forall x\,(\sem A_\rho(x)\to\sem P^{\mathrm{tr}}_{\rho[x\mapsto x]})$ \\
-$\Sigma(x{:}A).B$ & $\exists a\,b\,(z=(a,b)\wedge\sem A_\rho(a)\wedge\sem B_{\rho[x\mapsto a]}(b))$,
- Dunaev pair \indexentry{def_dunaev_ordered_pair} \\
-$A+B$ & $z=(\emptyset,a)$ with $\sem A(a)$, or $z=(\{\emptyset\},b)$ with $\sem B(b)$ \\
-$\mathsf{List}\,A$, $\mathsf{Tree}\,A$ & families on finite index sets with values in $\sem A$ \\
-$\W\,a\,b$ & families on a set of finite paths, closed under prefixes, without infinite branch,
- labels in $\sem a$, \\
- & the children of a node labelled $l$ indexed by $\sem{b\,l}$ (a set, R4) \\
+Proposition $P:\Prop$ & $z=\emptyset \wedge \sem{P}^{\mathrm{tr}}_\rho$ \\
+$\Small n$ & $z\in U_n$ (decoded for $a\in U_n$ as $z\in a$, with truth values decoded as subsets of $\{\emptyset\}$) \\
+$\Pi x{:}A.\,B$ (data, R1) & $\mathsf{Family}(z)\ \wedge\ \mathrm{Dom}(z)=\{a\mid\sem{A}_\rho(a)\}\ \wedge\ \forall a\,(\sem{A}_\rho(a)\to\sem{B}_{\rho[x\mapsto a]}(z(a)))$ (\indexentry{def_family}) \\
+$\Pi x{:}A.\,P$ ($\Prop$, R2) & $z=\emptyset \wedge \forall x\,(\sem{A}_\rho(x)\to\sem{P}^{\mathrm{tr}}_{\rho[x\mapsto x]})$ \\
+$\Sigma x{:}A.\,B$ (data, R3) & $\exists a\,\exists b\,(z=(a,b)\wedge\sem{A}_\rho(a)\wedge\sem{B}_{\rho[x\mapsto a]}(b))$, Dunaev pair (\indexentry{def_dunaev_ordered_pair}) \\
+$\Sigma x{:}P.\,Q$ ($\Prop$, R3) & $z=\emptyset \wedge \sem{P}^{\mathrm{tr}}_\rho \wedge \sem{Q}^{\mathrm{tr}}_{\rho[x\mapsto\emptyset]}$ \\
+$\mathsf{Sum}(A,B)$ (R3) & $(\exists a\,(z=(\emptyset,a)\wedge\sem{A}_\rho(a)))\ \vee\ (\exists b\,(z=(\{\emptyset\},b)\wedge\sem{B}_\rho(b)))$ \\
+$\mathsf{List}(A)$, $\mathsf{Tree}(A)$ (R3) & Families $z$ indexed by a finite ordinal $k\in\omega$ (resp.\ a prefix-closed finite binary tree domain in $\omega^{<\omega}$) with fibre values satisfying $\sem{A}_\rho$ \\
+$\W(a,b)$ (R4) & Pair/family encodings over a prefix-closed well-founded set $T$ of finite paths: each node $p\in T$ carries a label $l_p$ satisfying $\sem{a}_\rho$ and children indexed bijectively by the set $\{i\mid\sem{b\,l_p}_\rho(i)\}$ \\
+$\Id_A(t,u)$ & $z=\emptyset \wedge (\sem{t}_\rho = \sem{u}_\rho)$ \\
 \bottomrule
 \end{tabular}
 \end{center}
-By R1 the domain $\{a\mid\sem A(a)\}$ is a class of sets, as \indexentry{def_family} requires; this is
-where the principle enters. Terms: a variable is $\rho(x)$; a data $\lambda$ is the family
-$a\mapsto\sem t_{\rho[x\mapsto a]}$ on that domain; application is family evaluation
-(\indexentry{thm_family_evaluation}); every proof term of a proposition is $\emptyset$; pairs and projections are the
-Dunaev pair and $\mathrm{pr}_1,\mathrm{pr}_2$ (\indexentry{thm_projections_of_pair}); $\mathsf{natrec}$ and
-$\mathsf{wrec}$ are class recursions on $\omega$ and on the (set-like, by R4) path order, with
-values coded as families. A judgement $C\vdash t:A$ becomes the MKTD1 statement
-$\forall\vec x\,(\bigwedge\sem{C}\to\sem A(\sem t))$; a schema becomes an MKTD1 schema whose
-type parameters are type metavariables $X:\mathsf{Type}$. A symbol (R7) of type
-$\Pi(\vec x{:}\vec A).B$ is an MKTD1 operation or predicate symbol, and its applications are
-interpreted pointwise: $\sem{c\,\vec t}=c^M(\sem{\vec t})$ when $B$ is a data type, the formula
-$c^M(\sem{\vec t})$ when $B$ is $\Prop$; a symbol parameter is a formula (or operation)
-metavariable of the MKTD1 schema. Nothing of a symbol type is ever an element, so the principle
-is not touched.
+Whenever $C\vdash A\ \mathsf{setel}$, structural induction on the set-elementedness derivation
+shows that $\sem{A}_\rho(z)$ entails $z\ \mathsf{set}$ in MKTD1 (using sethood of Dunaev pairs of
+sets, closure of sets under small-indexed function spaces, and smallness of $\W$-path trees over
+set-elemented labels and small arities). Thus $\{a\mid\sem{A}_\rho(a)\}$ collects all semantic
+inhabitants of $A$ without losing proper classes, validating the domain condition of
+\indexentry{def_family} in the R1 row.
 
-\section{Soundness obligations}
-Each item is an argument to be written out in full before B2 is closed; none is claimed proved here.
-\begin{enumerate}[label=(\arabic*)]
-\item $\beta$ for data functions: family evaluation \indexentry{thm_family_evaluation}; $\eta$ and \code{pst\_funext\_small}:
- extensionality of families (\code{lem\_family\_ext}).
-\item Proof irrelevance: all proofs of a proposition are $\emptyset$. \code{pst\_dneg\_elim},
- \code{pst\_peirce}: MKTD1 is classical.
-\item R2: $\sem{\Pi(x{:}A).P}^{\mathrm{tr}}$ is an MKTD1 formula quantifying over classes; it
- needs no comprehension over proper classes.
-\item $\Sigma$ and sums: the projection laws \indexentry{thm_projections_of_pair} for the Dunaev pair.
-\item R4 and $\mathsf{wrec}$: the path order of a tree is set-like because arities are sets; class
- recursion along a set-like well-founded relation with family-coded values (compare
- \indexentry{def_w_type}--\indexentry{thm_w_type_induction} for set signatures).
-\item R6: $U_n\in U_{n+1}$, closure of $U_n$ under the formers (inaccessibility), $\omega\in U_0$.
-\item Conversion: definitionally equal terms denote equal classes (substitution lemma).
-\item R7: instantiating a symbol parameter by a $\lambda$-abstraction is substitution of a
- formula (or term) for a metavariable of an MKTD1 schema; a $\beta$-redex with a $\lambda$ head is
- the same substitution. Moving a symbol quantifier past a data binder it does not depend on is
- the prenex law for metavariables.
+\paragraph{Interpretation of terms.}
+\begin{itemize}[nosep]
+\item \emph{Variables and proofs:} $\sem{x}_\rho = \rho(x)$; every term $p$ of propositional type
+      ($C\vdash P:\Prop$) denotes $\sem{p}_\rho = \emptyset$ (proof irrelevance).
+\item \emph{Data functions:} for a non-propositional $\lambda x{:}A.\,t$ (R1), $\sem{\lambda x{:}A.\,t}_\rho$
+      is the family on $\{a\mid\sem{A}_\rho(a)\}$ assigning $\sem{t}_{\rho[x\mapsto a]}$ to $a$;
+      application $\sem{f\,u}_\rho$ is family evaluation $\sem{f}_\rho(\sem{u}_\rho)$
+      (\indexentry{thm_family_evaluation}).
+\item \emph{Pairs, sums, and numbers:} $\sem{(t,u)}_\rho = (\sem{t}_\rho,\sem{u}_\rho)$ (Dunaev
+      pair), $\sem{\fst\,p}_\rho = \mathrm{pr}_1(\sem{p}_\rho)$ and
+      $\sem{\snd\,p}_\rho = \mathrm{pr}_2(\sem{p}_\rho)$ (\indexentry{def_first_projection},
+      \indexentry{def_second_projection}); $\mathsf{inl},\mathsf{inr}$ tag by $\emptyset$ and
+      $\{\emptyset\}$; $\underline n$ denotes the $n$-th von Neumann natural number and
+      $\mathsf{succ}\,t$ denotes $\sem{t}_\rho\cup\{\sem{t}_\rho\}$.
+\item \emph{Recursors and local binding:} $\natrec$, $\mathsf{listrec}$, $\mathsf{treerec}$ and
+      $\mathsf{wrec}$ denote class-level recursion along $\omega$, finite lengths/depths, and the
+      well-founded set-like subtree relation of $\W(a,b)$ (packing intermediate class results as
+      families); $\sem{\mathsf{let}\ x{:}A=t\ \mathsf{in}\ u}_\rho = \sem{u}_{\rho[x\mapsto\sem{t}_\rho]}$.
+\end{itemize}
+
+\paragraph{Judgements, schemata, and R7 symbols.}
+\begin{enumerate}[nosep]
+\item A typing judgement $x_1{:}A_1,\dots,x_k{:}A_k \vdash t : B$ translates to the MKTD1 formula
+      \[
+      \forall x_1\dots\forall x_k\,\Bigl(\bigl(\sem{A_1}(x_1)\wedge\cdots\wedge\sem{A_k}(x_k)\bigr)
+      \longrightarrow \sem{B}(\sem{t})\Bigr),
+      \]
+      and definitional equality $C\vdash t\equiv u : B$ translates to $\sem{t}=\sem{u}$ under the
+      same context hypotheses.
+\item A constant symbol $c : \Pi(\vec x{:}\vec A).\,B$ (rule~R7, e.g.\ $\code{In}$, $\code{Set}$,
+      $\code{DOPair}$) is not interpreted as a class value; instead, each saturated application
+      $c\,\vec t$ translates directly to the corresponding MKTD1 predicate formula
+      $c^M(\sem{\vec t})$ (when $B=\Prop$) or class-operator term $c^M(\sem{\vec t})$ (when $B$ is
+      a data type).
+\item A top-level MKTD2 \emph{schema} with type parameters $X\ \mathsf{type}$ and symbol parameters
+      $P : \Class\to\Prop$ translates to an MKTD1 schema parameterized by type-annotation
+      metavariables $X{:}\mathsf{Type}$ and formula/term metavariables. Because no symbol-typed
+      expression ever occurs as an unapplied value, no third-order object is ever formed in $M$.
 \end{enumerate}
 
-\section{Decisions and open questions}
-Decided by the operator on 2026-12-09: the design is approved (phase B2 started); W arities are
-small (R4); lists and trees over proper classes are families on finite index sets (R3); symbols
-(R7) are adopted; strict variants of the W data are added. The W data of MKTD3
-(\code{NatW}, \code{ListW}, \code{TreeW}) computes its arities by large elimination, a motive into
-$\mathsf{LargeType}_0$, and breaks R4. Its strict variants (\code{NatWS}, \code{ListWS},
-\code{TreeWS} with their operations, \code{DependentEval.strictWDefinitions}) are derived from the
-same definitions with arity motives into $\Small 0$; \code{NatWS} is itself a small type. Their
-induction theorems \code{thm\_natws\_induction}, \code{thm\_listws\_induction},
-\code{thm\_treews\_induction} are the MKTD3 proofs with the constants renamed. A record with type
-parameters (R5) or symbol parameters (R7) is an MKTD2 record and is labelled a schema
-(\emph{Thm Schema}, \emph{Axm Schema}); membership is decided in
-\code{program/mktd2\_classification.ML}, and the site shows the MKTD2 records under
-\code{MKTD2/}. Resolved on 2026-12-10 (\#8233): \code{pst\_funext} is replaced in MKTD2 by the strict
-\code{pst\_funext\_small}; the three induction proofs use it, and a record that uses a declaration or
-record outside MKTD2 is MKTD3 only.
-The generated report \code{docs/MKTD2\_STRICT\_REPORT.txt} lists, for every record, whether it is
-strict, a schema over symbols, a schema with type parameters, or MKTD3 only, and classifies the
-signature constants as strict, types, symbols or not strict.
+\section{Soundness obligations in MKTD1}
+
+Establishing a fully checked translation from MKTD2 into MKTD1 (\#8232) reduces to writing out the
+following eight MKTD1 verification arguments (stated here as the explicit semantic obligations of
+the model; none is claimed as already mechanically translated):
+\begin{enumerate}[label=(\arabic*),nosep]
+\item \emph{Data $\beta$, $\eta$, and \code{pst\_funext\_small}:} $\beta$-conversion holds by
+      \indexentry{thm_family_evaluation}; $\eta$-conversion and small-domain function extensionality
+      hold by extensionality of families over equal domains and pointwise equal fibres.
+\item \emph{Classical logic and proof irrelevance:} \code{pst\_proof\_irrelevance} holds because
+      every proof term denotes $\emptyset$; \code{pst\_dneg\_elim} and \code{pst\_peirce} hold
+      because MKTD1's sequent calculus is classical.
+\item \emph{Impredicative $\Pi$ into $\Prop$ (R2):} $\sem{\Pi x{:}A.\,P}^{\mathrm{tr}}$ is a
+      first-order MKTD1 universal quantification over classes $\forall x\,(\sem{A}(x)\to\sem{P}^{\mathrm{tr}})$,
+      requiring no class comprehension over proper classes.
+\item \emph{Dependent sums and disjoint sums (R3):} $\fst(a,b)=a$, $\snd(a,b)=b$, and disjointness
+      of tags $\emptyset\ne\{\emptyset\}$ follow for all classes (proper classes included) from
+      \indexentry{thm_projections_of_pair}, \indexentry{thm_dunaev_first_projection} and
+      \indexentry{thm_dunaev_second_projection}.
+\item \emph{W-types and $\mathsf{wrec}$ (R4):} because every arity $\sem{b\,l}$ is a small set in
+      $U_n$, the set of paths of a well-founded tree is a set, so the immediate-subtree relation is
+      set-like and well-founded; class-valued transfinite/well-founded recursion via family graphs
+      validates the $\mathsf{wrec}$ computation equation (extending
+      \indexentry{def_w_type}--\indexentry{thm_w_type_induction} from set labels to class labels),
+      and validates the strict W-encodings \code{NatWS}, \code{ListWS} and \code{TreeWS} whose
+      arity motives target $\Small 0$.
+\item \emph{Small universes (R6):} $U_n\in U_{n+1}$, $\omega\in U_0$, $\{\emptyset,\{\emptyset\}\}\in U_0$,
+      and closure of each Grothendieck--Tarski universe $U_n$ under set-indexed dependent products,
+      sums, lists, trees and W-types (\indexentry{def_class_universe}).
+\item \emph{Conversion and substitution:} capture-avoiding substitution satisfies
+      $\sem{t[u/x]}_\rho = \sem{t}_{\rho[x\mapsto\sem{u}_\rho]}$, so definitionally equal MKTD2
+      terms denote equal classes in $M$ and definitionally equal types define logically equivalent
+      MKTD1 predicates.
+\item \emph{Symbol instantiation and schema prenexing (R7):} instantiating a symbol parameter or an
+      inlined $\lambda$-head by a predicate/operator abstraction corresponds to metavariable
+      substitution in the translated MKTD1 schema, and commuting a symbol parameter past a data
+      binder not free in its domain is valid by the prenex quantifier law in MKTD1.
+\end{enumerate}
+
 \end{document}

@@ -1,0 +1,315 @@
+% set_theory_prover/docs/rules/mktd2_rules.tex
+% Rigorous specification of the derivation rules of MKTD2 (rules only; syntax is in
+% docs/syntaxes/mktd2_syntax.tex and semantic models in docs/models/mktd2_model.tex).
+% Build and publish: bash tools/build_models.sh --publish
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,stmaryrd,mathpartir,booktabs,enumitem,array}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
+\newcommand{\sitelink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
+\newcommand{\indexentry}[1]{\sitelink{MKTD1/entries.html\##1}{\ifmmode\text{\nolinkurl{#1}}\else\nolinkurl{#1}\fi}}
+\newcommand{\sourcefile}[2]{\href{https://github.com/georgydunaev/set_theory_prover/blob/main/#1}{\code{#2}}}
+
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\Prop}{\mathsf{Prop}}
+\newcommand{\Set}{\mathsf{Set}}
+\newcommand{\Class}{\mathsf{Class}}
+\newcommand{\Nat}{\mathsf{Nat}}
+\newcommand{\Small}[1]{\mathsf{SmallType}_{#1}}
+\newcommand{\LargeType}[1]{\mathsf{LargeType}_{#1}}
+\newcommand{\W}{\mathsf W}
+\newcommand{\Id}{\mathsf{Id}}
+\newcommand{\refl}{\mathsf{refl}}
+\newcommand{\fst}{\mathsf{fst}}
+\newcommand{\snd}{\mathsf{snd}}
+\newcommand{\natrec}{\mathsf{natrec}}
+\newcommand{\setel}{\ \mathsf{setel}}
+\newcommand{\type}{\ \mathsf{type}}
+\newcommand{\conv}{\equiv}
+
+\title{Derivation Rules of MKTD2}
+\author{Obelisk project (set\_theory\_prover)}
+\providecommand{\modelcommit}{(unknown)}
+\providecommand{\modeldate}{\today}
+\date{Describes the code at commit \code{\modelcommit}, \modeldate}
+
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{abstract}
+This document specifies the judgements and derivation rules of MKTD2: the type-formation,
+set-elementedness, typing, conversion and schema judgements, the strict rules R1--R7 distinguishing
+MKTD2 from MKTD3, the inherited term introduction, elimination and computation rules, the strict
+postulated signature (with small-domain function extensionality), and the dependency-closed
+strictness classification implemented in the shared Standard ML kernel. The raw term and schema
+grammar is specified in \sitelink{syntaxes/mktd2_syntax.pdf}{\emph{Syntax of MKTD2}}, and the
+semantic interpretation inside MKTD1 in \sitelink{models/mktd2_model.pdf}{\emph{Models of MKTD2}}.
+\end{abstract}
+
+\noindent\sitelink{MKTD2/outline.html}{MKTD2 theorem outline} \quad
+\sitelink{syntaxes/mktd2_syntax.pdf}{MKTD2 syntax (PDF)} \quad
+\sitelink{models/mktd2_model.pdf}{MKTD2 models (PDF)}
+
+\section{Judgements and shared-kernel discipline}
+
+Terms, small sorts, application spines and schema prefixes are those of
+\sitelink{syntaxes/mktd2_syntax.pdf}{\emph{Syntax of MKTD2}}. Relative to the MKTD2 signature
+$\Sigma_2$ and a local context $C = (x_1{:}A_1,\dots,x_k{:}A_k)$, the calculus derives four forms
+of judgement:
+\begin{itemize}[nosep]
+\item $C\vdash\mathsf{ctx}$: $C$ is a well-formed local context;
+\item $C\vdash A\type$: $A$ is a well-formed type (a judgement, not membership in a universe of
+      large types);
+\item $C\vdash A\setel$: $A$ is a \emph{set-elemented} type;
+\item $C\vdash t : A$ and $C\vdash t \conv u : A$: term typing and definitional equality.
+\end{itemize}
+Context formation is inductive: $\cdot\vdash\mathsf{ctx}$, and $C,x{:}A\vdash\mathsf{ctx}$ whenever
+$C\vdash A\type$ and $x$ is fresh for $C$. Top-level \emph{schemata} (records or definitions) carry
+an outer prefix $\Theta$ of schematic type parameters ($X\type$, or type families
+$F(x_1{:}D_1)\dots\type$ over strict domains) and symbol parameters ($P : S_{\mathrm{sym}}$) above
+the local context $C$.
+
+\paragraph{Two-pass kernel enforcement.}
+MKTD2 and MKTD3 share one trusted checker
+(\sourcefile{program/mktd3/dependent_typechecker.ML}{program/mktd3/dependent\_typechecker.ML}). A
+term or record is accepted in MKTD2 iff:
+\begin{enumerate}[nosep]
+\item the bidirectional checker (\code{DependentTypeChecker.check} / \code{infer}) accepts it;
+\item the strictness pass (\code{strictViolations} for closed strict terms, \code{strictSchema} for
+      schemata) returns no violation of R1, R4, R5 or R7; and
+\item every signature constant and library record referenced in its statement or proof belongs to
+      MKTD2 (\code{MKTD2Classification}, \#8233).
+\end{enumerate}
+
+\section{Set-elemented types and smallness levels}
+
+\paragraph{Smallness levels (R6).}
+Define the partial smallness level $\ell_{\mathrm{sm}}(C,A)\in\mathbb N$ (unfolding defined type
+abbreviations first, \code{smallLevelOf}) by the rules:
+\begin{mathpar}
+\inferrule{ }{\ell_{\mathrm{sm}}(C,\Nat)=0}
+\and
+\inferrule{ }{\ell_{\mathrm{sm}}(C,\Prop)=0}
+\and
+\inferrule{C\vdash P:\Prop}{\ell_{\mathrm{sm}}(C,P)=0}
+\and
+\inferrule{ }{\ell_{\mathrm{sm}}(C,\Small m)=m+1}
+\and
+\inferrule{C\vdash A:\Small m}{\ell_{\mathrm{sm}}(C,A)=m}
+\and
+\inferrule{\ell_{\mathrm{sm}}(C,A)=m \\ \ell_{\mathrm{sm}}(C,x{:}A,\,B)=n}
+  {\ell_{\mathrm{sm}}(C,\Pi x{:}A.B)=\max(m,n)}
+\and
+\inferrule{\ell_{\mathrm{sm}}(C,A)=m \\ \ell_{\mathrm{sm}}(C,x{:}A,\,B)=n}
+  {\ell_{\mathrm{sm}}(C,\Sigma x{:}A.B)=\max(m,n)}
+\end{mathpar}
+and likewise $\max(m,n)$ for $\mathsf{Sum}(A,B)$ and $\W(A,B)$ (with $x{:}A$ for the arity body
+$B\,x$), and $\ell_{\mathrm{sm}}(C,A)$ for $\mathsf{List}(A)$ and $\mathsf{Tree}(A)$. Neither
+$\Class$ nor $\Set$ has a smallness level. Small universe typing is governed by:
+\begin{mathpar}
+\inferrule{n\in\mathbb N}{C\vdash \Small n : \Small{n+1}}\ \text{(R6-sort)}
+\and
+\inferrule{C\vdash A\type \\ \ell_{\mathrm{sm}}(C,A)\le n}{C\vdash A : \Small n}\ \text{(R6-level)}
+\and
+\inferrule{C\vdash A : \Small n}{C\vdash A\type}\ \text{(R6-type)}
+\end{mathpar}
+In particular, $C\vdash A:\Small m$ with $m\le n$ implies $C\vdash A:\Small n$.
+
+\paragraph{Set-elementedness rules (\code{setElementedIn}).}
+The judgement $C\vdash A\setel$ (after unfolding type definitions) is derived inductively by:
+\begin{mathpar}
+\inferrule{ }{C\vdash\Set\setel}
+\and
+\inferrule{ }{C\vdash\Nat\setel}
+\and
+\inferrule{ }{C\vdash\Prop\setel}
+\and
+\inferrule{n\in\mathbb N}{C\vdash\Small n\setel}
+\and
+\inferrule{C\vdash A:\Small n}{C\vdash A\setel}
+\and
+\inferrule{C\vdash P:\Prop}{C\vdash P\setel}
+\and
+\inferrule{C\vdash A\setel \\ C,x{:}A\vdash B\setel}{C\vdash\Sigma x{:}A.B\setel}
+\and
+\inferrule{C\vdash A\setel \\ C\vdash B\setel}{C\vdash\mathsf{Sum}(A,B)\setel}
+\and
+\inferrule{C\vdash A\setel}{C\vdash\mathsf{List}(A)\setel}
+\and
+\inferrule{C\vdash A\setel}{C\vdash\mathsf{Tree}(A)\setel}
+\and
+\inferrule{C\vdash A:\Small n \\ C,x{:}A\vdash B\setel}{C\vdash\Pi x{:}A.B\setel}
+\and
+\inferrule{C\vdash a\setel \\ C,x{:}a\vdash b\,x:\Small n}{C\vdash\W(a,b)\setel}
+\end{mathpar}
+Crucially, $\Class$ is \emph{not} set-elemented, and $\Pi x{:}\Set.\,\Set$ is a well-formed type
+(by R1 below) that is \emph{not} set-elemented because $\Set$ is not small.
+
+\section{Strict type-formation and symbol rules (R1--R7)}
+
+Base types satisfy $C\vdash\Class\type$, $C\vdash\Set\type$, $C\vdash\Nat\type$, and
+$C\vdash\Prop\type$, with $C\vdash P\type$ whenever $C\vdash P:\Prop$. Compound types and symbol
+usages obey rules R1--R7:
+
+\begin{description}[style=nextline]
+\item[R1. Data function types and abstractions.]
+\begin{mathpar}
+\inferrule{C\vdash A\setel \\ C,x{:}A\vdash B\type \\ C,x{:}A\nvdash B:\Prop}
+  {C\vdash \Pi x{:}A.B\type}\ \text{(R1-$\Pi$)}
+\and
+\inferrule{C\vdash A\setel \\ C,x{:}A\vdash t:B \\ C,x{:}A\vdash B\type \\ C,x{:}A\nvdash B:\Prop}
+  {C\vdash \lambda x{:}A.t : \Pi x{:}A.B}\ \text{(R1-$\lambda$)}
+\end{mathpar}
+Non-propositional functions and $\Pi$-types require a set-elemented domain $A$
+(\code{piOwnIn}, \code{lamOwnIn}). In particular, $\Class\to\Class$ and data functions over
+$\Class$ are rejected.
+
+\item[R2. Impredicative universal propositions over arbitrary types.]
+\begin{mathpar}
+\inferrule{C\vdash A\type \\ C,x{:}A\vdash P:\Prop}{C\vdash \Pi x{:}A.P : \Prop}\ \text{(R2-$\Pi$)}
+\and
+\inferrule{C\vdash A\type \\ C,x{:}A\vdash p:P \\ C,x{:}A\vdash P:\Prop}
+  {C\vdash \lambda x{:}A.p : \Pi x{:}A.P}\ \text{(R2-$\lambda$)}
+\end{mathpar}
+Universal quantification into $\Prop$ is permitted over any type $A$, including $A=\Class$.
+
+\item[R3. Dependent sums, disjoint sums, lists, and binary trees.]
+\begin{mathpar}
+\inferrule{C\vdash A\type \\ C,x{:}A\vdash B\type}{C\vdash \Sigma x{:}A.B\type}
+\and
+\inferrule{C\vdash A\type \\ C\vdash B\type}{C\vdash \mathsf{Sum}(A,B)\type}
+\and
+\inferrule{C\vdash A\type}{C\vdash \mathsf{List}(A)\type}
+\and
+\inferrule{C\vdash A\type}{C\vdash \mathsf{Tree}(A)\type}
+\end{mathpar}
+When both $C\vdash A:\Prop$ and $C,x{:}A\vdash B:\Prop$, $\Sigma x{:}A.B : \Prop$ acts as
+conjunction; if either $A$ or $B$ is non-propositional, $\Sigma x{:}A.B$ is a data type (never in
+$\Prop$). $\mathsf{Sum}$, $\mathsf{List}$ and $\mathsf{Tree}$ are always non-propositional types,
+and accept arbitrary types $A,B$ including $\Class$.
+
+\item[R4. W-types with small arities.]
+\begin{mathpar}
+\inferrule{C\vdash a\type \\ C,x{:}a\vdash b\,x:\Small n}{C\vdash \W(a,b)\type}
+\and
+\inferrule{C\vdash a\type \\ C,x{:}a\vdash b\,x:\Small n \\ C\vdash x_0:a \\ C\vdash s_0:\Pi y{:}b\,x_0.\,\W(a,b)}
+  {C\vdash \mathsf{sup}(a,b,x_0,s_0) : \W(a,b)}
+\end{mathpar}
+Labels $a$ may be arbitrary types (including $\Class$), whereas every arity $b\,x$ must be a small
+type (\code{smallArities}; propositions count as level~$0$ in $\Small 0$).
+
+\item[R5. Large types are not values; schematic type polymorphism.]
+No term of a strict derivation contains $\LargeType i$, and no $\lambda$-abstraction computes a
+large type ($\lambda x{:}A.\,B$ with $B$ a non-small type is rejected). Polymorphism over arbitrary
+types is purely schematic: a top-level schema may declare leading type parameters $X\type$ (or
+type-family parameters over strict domains), which are instantiated by strict type expressions at
+each use; internal quantification $\Pi(X\type)\dots$ inside terms does not exist.
+
+\item[R6. Small universes.]
+Governed by the smallness rules (R6-sort), (R6-level), and (R6-type) of Section~2.
+
+\item[R7. Symbol discipline and symbol parameters.]
+Call $S = \Pi x_1{:}A_1.\,\cdots\,\Pi x_k{:}A_k.\,B$ ($k\ge 1$) a \emph{symbol type}
+(\code{symbolTypeIn}) when $B$ is strict and each $A_j$ is strict or a symbol type, while $S$
+itself fails R1 (e.g.\ $\Class\to\Prop$ or $\Class\to\Class\to\Class$). Expressions of symbol type
+obey four rules:
+\begin{enumerate}[nosep]
+\item \emph{No symbol values:} a standalone subterm used as a value (\code{valueOk}) must have a
+      strict type (not a symbol type).
+\item \emph{Full application:} a constant $c:S$, symbol parameter $P:S$, or inlined
+      $\lambda$-head $h$ applied along a spine $h\,u_1\dots u_m$ is permitted provided the residual
+      result type of the whole spine is strict (or a sort/proposition) and every strict argument
+      $u_j$ is strict (\code{headViolations}, \code{spineArgs}).
+\item \emph{Motives, arities, and symbol instantiation:} in a designated motive or arity slot
+      (\code{family}) or in an argument position expecting a symbol/type-family parameter
+      (\code{symbolArg}), a constant, symbol variable, $\lambda$-abstraction over strict domains,
+      or valid spine application is permitted.
+\item \emph{Commuting symbol parameters in schemata:} a top-level schema may quantify over symbol
+      parameters $P:S$; a symbol parameter may appear after leading data binders $d_1,\dots,d_p$
+      provided $\mathrm{FV}(S)\cap\{d_1,\dots,d_p\}=\emptyset$ (\code{schemaPrefixIn}).
+\end{enumerate}
+\end{description}
+
+\section{Term typing, identity transport, and conversion}
+
+\paragraph{Introduction, elimination, and recursor rules.}
+Within the type-formation bounds R1--R7, term typing and conversion coincide with the rules checked
+by \code{DependentTypeChecker} (detailed in \sitelink{rules/mktd3_rules.pdf}{\emph{Derivation Rules
+of MKTD3}}):
+\begin{itemize}[nosep]
+\item \emph{Functions and local bindings:} application $f\,u : B[u/x]$ for $f:\Pi x{:}A.B$ and
+      $u:A$; typed local binding $\mathsf{let}\ x{:}A = t\ \mathsf{in}\ u : B$ checked via
+      $t:A$ and $u[((\lambda z{:}A.z)\,t)/x] : B$.
+\item \emph{Pairs:} $(t,u) : \Sigma x{:}A.B$ for $t:A$ and $u:B[t/x]$, with projections
+      $\fst\,p : A$ and $\snd\,p : B[\fst\,p/x]$.
+\item \emph{Identity and $\Prop$-only transport:} $\Id_A(t,u):\Prop$ for $C\vdash A\type$ and
+      $t,u:A$; $\refl\,t : \Id_A(u,v)$ when $u\conv t\conv v$; and propositional transport
+      \[
+      \inferrule{C\vdash A\type \\ C,z{:}A\vdash P\,z:\Prop \\ C\vdash x:A \\ C\vdash y:A \\
+                 C\vdash e:\Id_A(x,y) \\ C\vdash p:P\,x}
+                {C\vdash \mathsf{transport}(A,P,x,y,e,p) : P\,y}
+      \]
+      Note that the motive $P$ (for instance $\lambda z{:}\Class.\,\Id_{\Class}(x,z)$) stands in a
+      family slot and is admitted by R7 even when $A=\Class$.
+\item \emph{Recursors:} $\natrec$, $\mathsf{sumrec}$, $\mathsf{listrec}$, $\mathsf{treerec}$, and
+      $\mathsf{wrec}$, where for $C,w{:}\W(a,b)\vdash P\,w\type$ (either a strict data type or a
+      proposition),
+      \[
+      \inferrule{C\vdash \W(a,b)\type \\ C,w{:}\W(a,b)\vdash P\,w\type \\ C\vdash t:\W(a,b) \\
+                 C\vdash e:\Pi x{:}a.\,\Pi s{:}(\Pi y{:}b\,x.\,\W(a,b)).\,(\Pi y{:}b\,x.\,P(s\,y))\to P(\mathsf{sup}(a,b,x,s))}
+                {C\vdash \mathsf{wrec}(a,b,P,e,t) : P\,t}
+      \]
+\item \emph{Conversion ($C\vdash t\conv u:A$) and type conversion:} generated by $\beta$, $\eta$
+      for $\Pi$, $\zeta$ for $\mathsf{let}$, $\fst/\snd$ projections, the computation rules of
+      $\natrec$, $\mathsf{sumrec}$, $\mathsf{listrec}$, $\mathsf{treerec}$ and $\mathsf{wrec}$,
+      $\mathsf{transport}(A,P,x,x,\refl\,x,p)\to p$, and unfolding of strict definitions in
+      \code{DependentEval.definitionTable}. If $C\vdash t:A$, $C\vdash B\type$, and $A\conv B$,
+      then $C\vdash t:B$.
+\end{itemize}
+
+\paragraph{Strict W-encoded data types.}
+The MKTD3 definitions \code{NatW}, \code{ListW} and \code{TreeW} compute their arities by
+eliminating into $\LargeType 0$, violating R4 and R5. MKTD2 instead provides strict definitions
+\code{NatWS}, \code{ListWS} and \code{TreeWS} (\code{DependentEval.strictWDefinitions}) whose arity
+eliminators carry motives into $\Small 0$; in particular $\code{NatWS} : \Small 0$.
+
+\section{Postulated signature and dependency-closed classification}
+
+\paragraph{Strict signature $\Sigma_2$.}
+Every constant in \code{globalTheoremContext} is classified by
+\code{MKTD2Classification.classifyConstant}
+(\sourcefile{program/mktd3/mktd2_classification.ML}{mktd2\_classification.ML}) as a strict
+constant/schema, a type former, an R7 symbol, or non-strict:
+\begin{itemize}[nosep]
+\item Classical logic and proof irrelevance: \code{pst\_dneg\_elim}, \code{pst\_peirce}, and
+      \code{pst\_proof\_irrelevance} are strict schemata in MKTD2.
+\item Small function extensionality: MKTD3's unrestricted \code{pst\_funext} quantifies over
+      arbitrary large domains $A:\LargeType 0$ and violates R1 (a function space over $\Class$ is
+      not a strict type). MKTD2 excludes \code{pst\_funext} and instead includes the strict schema
+      \code{pst\_funext\_small} (\#8233):
+      \[
+      \Pi A{:}\Small 0.\,\Pi B{:}(A\to\LargeType 0).\,\Pi f\,g{:}(\Pi x{:}A.\,B\,x).\,
+      (\Pi x{:}A.\,\Id_{B\,x}(f\,x,g\,x))\to \Id_{\Pi x{:}A.\,B\,x}(f,g),
+      \]
+      where $A:\Small 0$ and $B:A\to\LargeType 0$ form a valid leading type-parameter prefix (R5)
+      and $A\setel$ holds by R6, so $\Pi x{:}A.\,B\,x$ satisfies R1.
+\item Class-theory axioms and symbols: $\code{In}:\Class\to\Class\to\Prop$,
+      $\code{DOPair}:\Class\to\Class\to\Class$, $\code{DunaevPr1}$, $\code{DunaevPr2}$, etc.\ are
+      R7 symbols, and the Morse--Kelley, Tarski universe, global choice, ordinal, cardinal and
+      Dunaev-pair axioms in \code{globalTheoremContext} are strict propositions in $\Sigma_2$.
+\end{itemize}
+
+\paragraph{Dependency closure.}
+A library record whose statement and proof pass \code{strictSchema} with an empty parameter prefix
+is classified \code{Strict}; one with a nonempty type/symbol parameter prefix is classified
+\code{Schema} (displayed as \emph{Thm Schema}, \emph{Axm Schema}, etc.); and by fixed-point closure
+(\code{MKTD2Classification.all}), any record whose statement or proof references a non-strict
+constant (such as \code{pst\_funext}) or an \code{MKTD3Only} record is itself classified
+\code{MKTD3Only} (listed in \code{docs/MKTD2\_STRICT\_REPORT.txt}).
+
+\end{document}

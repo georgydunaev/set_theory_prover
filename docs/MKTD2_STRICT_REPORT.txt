@@ -1,10 +1,10 @@
 GENERATED FILE - do not edit by hand.
-Source: program/mktd3/verified_theorems.ML; classification: program/mktd3/mktd2_classification.ML; rules: docs/models/mktd2_model.tex
+Source: program/mktd3/verified_theorems.ML; classification: program/mktd3/mktd2_classification.ML; rules: docs/rules/mktd2_rules.tex
 Generator: tools/mktd2_strict_report.ML
 Regenerate: cd /botworkspace/set_theory_prover && poly -q --maxheap 1500 --use tools/mktd2_strict_report.ML </dev/null
 
-Records: 253; MKTD2 records: 245 (ordinary: 213; schemata with type, predicate or operation metavariables: 32); MKTD3 only: 8
-Signature constants: 157; strict: 54; types and type formers: 15; symbols (R7): 87; not strict: 1
+Records: 260; MKTD2 records: 252 (ordinary: 219; schemata with type, predicate or operation metavariables: 33); MKTD3 only: 8
+Signature constants: 162; strict: 56; types and type formers: 15; symbols (R7): 90; not strict: 1
 
 == Records
 1 thm_a01: MKTD2
@@ -113,7 +113,7 @@ Signature constants: 157; strict: 54; types and type formers: 15; symbols (R7): 
 347 thm_image_of_singleton: MKTD2
 348 thm_union_singleton: MKTD2
 104 thm_family_value_vs_image: MKTD2
-105 thm_tight_universe_indexed_union: MKTD2
+105 thm_indexed_union_closed_elim: MKTD2
 106 thm_dunaev_rel_inverse_involutive: MKTD2
 107 thm_inter_assoc: MKTD2
 108 thm_union_distrib_inter: MKTD2
@@ -133,7 +133,6 @@ Signature constants: 157; strict: 54; types and type formers: 15; symbols (R7): 
 129 thm_closed_under_composite_value: MKTD2
 150 thm_reflexive_pair_on_members: MKTD2
 221 thm_limit_ordinal_successor_closure_proj: MKTD2
-222 thm_universe_indexed_union_identity_union_step: MKTD2
 223 thm_universe_inter_on_limit_irreflexivity_step: MKTD2
 224 thm_von_neumann_stage_sub_universe_step: MKTD2
 225 thm_universe_sub_von_neumann_stage_rank_step: MKTD2
@@ -209,6 +208,9 @@ Signature constants: 157; strict: 54; types and type formers: 15; symbols (R7): 
 319 thm_pigraph_value: MKTD2
 320 thm_pigraph_sub_pimodel: MKTD2
 321 thm_pigraph_ext: MKTD2
+359 thm_binary_union_set: MKTD2
+360 thm_mark_set: MKTD2
+361 thm_dunaev_pair_set: MKTD2
 322 thm_dunaev_pr1_derived: MKTD2
 323 thm_dunaev_pr2_derived: MKTD2
 300 thm_unit_eta: MKTD2
@@ -235,6 +237,9 @@ Signature constants: 157; strict: 54; types and type formers: 15; symbols (R7): 
 330 thm_natws_induction: MKTD2
 331 thm_listws_induction: MKTD2 schema
 332 thm_treews_induction: MKTD2 schema
+362 def_class_function: MKTD2
+363 def_identity_class_function: MKTD2
+364 def_indexed_union_closed: MKTD2
 353 def_family_equality_over: MKTD2
 354 def_family_membership_over: MKTD2
 355 def_family_equality: MKTD2
@@ -258,7 +263,9 @@ Signature constants: 157; strict: 54; types and type formers: 15; symbols (R7): 
 338 def_first_projection: MKTD2
 339 def_second_projection: MKTD2
 334 def_class_map: MKTD2
-335 def_injective_class_function: MKTD2
+365 def_at_most_one: MKTD2 schema
+335 def_injective: MKTD2
+366 def_class_injection: MKTD2
 336 def_card_less_eq: MKTD2
 
 == Signature constants that are symbols (R7)
@@ -285,6 +292,7 @@ Card
 CardOf
 ClassMap
 Injective
+ClassInjection
 CardLessEq
 ClassPreuniverse
 LimitOrd
@@ -304,6 +312,8 @@ Singleton
 Model
 mu_A
 ValOf
+ClassFunction
+IndexedUnionClosed
 FamEqOver
 FamInOver
 FamEq

@@ -1,14 +1,15 @@
 % set_theory_prover/docs/models/mktd1_model.tex
-% The MKTD1 reference calculus and its semantics. The appendix relates it to the
-% implementation (program/types/typetheory.ML, program/newchecker/01_core_ast.ML .. 07_theorems.ML).
+% Semantic models, restriction-R valuation, and soundness of MKTD1 (models only; syntax is in
+% docs/syntaxes/mktd1_syntax.tex and derivation rules in docs/rules/mktd1_rules.tex).
 % Build and publish: bash tools/build_models.sh --publish
 \documentclass[11pt,a4paper]{article}
 \usepackage[margin=2.3cm]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
-\usepackage{amsmath,amssymb,amsthm,stmaryrd,mathpartir,booktabs,enumitem,array}
+\usepackage{amsmath,amssymb,amsthm,stmaryrd,booktabs,enumitem,array}
 \usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
 \newcommand{\modellink}[2]{\href{https://obeliskproofassistant.github.io/MKTD1/#1}{#2}}
+\newcommand{\sitelink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
 \newcommand{\proofctor}[1]{\modellink{proofs/rule_P#1_prf.html}{\mathsf{#1}}}
 \newcommand{\proofaxiom}[1]{\modellink{proofs/rule_PA#1_prf.html}{A_{#1}}}
 \newcommand{\indexentry}[1]{\modellink{entries.html\##1}{\ifmmode\text{\nolinkurl{#1}}\else\nolinkurl{#1}\fi}}
@@ -16,20 +17,18 @@
 
 \newtheorem{definition}{Definition}
 \newtheorem{proposition}{Proposition}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}
 \newcommand{\code}[1]{\texttt{#1}}
 \newcommand{\Class}{\modellink{symbols/class-type.html}{\mathsf{Class}}}
 \newcommand{\Fm}{\modellink{symbols/fm-sort.html}{\mathsf{Fm}}}
 \newcommand{\Ty}{\modellink{symbols/type-sort.html}{\mathsf{Type}}}
-\newcommand{\STy}{\mathsf{SmallType}}
 \newcommand{\Ctx}{\modellink{symbols/ctx-sort.html}{\mathsf{Ctx}}}
 \newcommand{\Stmt}{\modellink{symbols/stmt-sort.html}{\mathsf{Stmt}}}
-\newcommand{\Th}{\modellink{symbols/theory-sort.html}{\mathsf{Theory}}}
-\newcommand{\Obj}{\mathsf{Obj}}
-\newcommand{\Var}{\modellink{symbols/variable-sort.html}{\mathsf{Var}}}
 \newcommand{\Expr}[1]{#1.\mathsf{Expression}}
-\newcommand{\q}[1]{\langle #1\rangle}          % quotation (NOTATION.txt: angle brackets)
-\newcommand{\aq}[1]{\llbracket #1\rrbracket}    % antiquotation (EAnti) only
-\newcommand{\sem}[1]{{#1}^{M}}                    % interpretation in the structure M
+\newcommand{\q}[1]{\langle #1\rangle}
+\newcommand{\aq}[1]{\llbracket #1\rrbracket}
+\newcommand{\sem}[1]{{#1}^{M}}
 \newcommand{\T}{\mathcal T}
 \newcommand{\F}{\mathcal F}
 \newcommand{\E}{\mathcal E}
@@ -37,7 +36,7 @@
 \newcommand{\Holds}{\modellink{symbols/turnstile-derivability.html}{\mathsf{Holds}}}
 \newcommand{\set}{\ \mathsf{set}}
 
-\title{MKTD1: the reference calculus and its semantics}
+\title{Models of MKTD1}
 \author{Obelisk project (set\_theory\_prover)}
 \providecommand{\modelcommit}{(unknown)}
 \providecommand{\modeldate}{\today}
@@ -48,967 +47,312 @@
 \maketitle
 
 \begin{abstract}
-MKTD1 is the first formal system of the Obelisk project: a classical sequent calculus for
-Morse--Kelley class theory with global choice and Tarski's axiom of universes, extended by typed
-quantifiers and a reflection layer (quotation, antiquotation, evaluation, derivability
-$\Holds$). The reference calculus presented here has a many-sorted language closed
-under a sort constructor $s\mapsto\Expr{s}$, a calculus on statements $(T,C\vdash\varphi)$,
-and rules for deriving those statements. The semantics specifies a class of structures in which the rules are meant to be sound. For derivations satisfying restriction R, the model gives a relative consistency
-argument in ZFC assuming an inaccessible limit of inaccessible cardinals.
-Section~\ref{sec:gaps} identifies the remaining correspondence questions for the SML kernel.
+This document specifies the semantic models of MKTD1: admissible structures, well-definedness of
+reflective valuation under restriction~R, a concrete set-theoretic model $(V_\kappa,\mathcal P(V_\kappa))$
+in ZFC assuming an inaccessible cardinal that is a limit of inaccessible cardinals, soundness of
+derivations in the admissible fragment, and the resulting conditional relative-consistency
+argument. The expression grammar of MKTD1 is defined in
+\sitelink{syntaxes/mktd1_syntax.pdf}{\emph{Syntax of MKTD1}} and its derivation rules (together
+with syntactic conservativity of definitions) in
+\sitelink{rules/mktd1_rules.pdf}{\emph{Derivation Rules of MKTD1}}.
 \end{abstract}
 
-\noindent\modellink{outline.html}{MKTD1 theorem outline} \quad \modellink{proofs/constructors.html}{Proof constructors} \quad \href{https://obeliskproofassistant.github.io/articles/mktd3_model.pdf}{MKTD3 reference calculus}
+\noindent\modellink{outline.html}{MKTD1 theorem outline} \quad
+\sitelink{syntaxes/mktd1_syntax.pdf}{MKTD1 syntax (PDF)} \quad
+\sitelink{rules/mktd1_rules.pdf}{MKTD1 rules (PDF)}
 
-\section{Syntax}
+\section{Admissible structures}\label{sec:semantics}
 
-\subsection{Class terms, type annotations and syntax}
-In a bounded quantifier $\forall(x{:}A)\,\varphi$, the valuation assigns a
-class to $x$. The annotation $A$ selects which classes the quantifier ranges
-over. If the class domain is $D$ and $A$ denotes the predicate $P_A$ on $D$,
-the quantifier asks whether $\varphi$ holds for every $d\in D$ satisfying
-$P_A(d)$. With the annotation $\Class$, every $d\in D$ qualifies.
-Membership $x\in y$, on the other hand, relates two class terms.
+We interpret the language of \sitelink{syntaxes/mktd1_syntax.pdf}{\emph{Syntax of MKTD1}} and check
+validity of the rules of \sitelink{rules/mktd1_rules.pdf}{\emph{Derivation Rules of MKTD1}}.
 
-\begin{definition}[Sorts of the expression grammar]
-The grammar distinguishes expressions by the values they denote. Its base
-sorts are
-\[
-B=\{\Class,\ \mathsf{Bool},\ \Ty,\ \STy,\ \Ctx,\ \Stmt,\ \Th,\ \Var\}.
-\]
-In this list $\Class$ labels class-valued expressions and $\Ty$ labels
-type annotations. In the model their values belong respectively to $D$ and
-to predicates on $D$. The sort $\STy$ is reserved for set-sized (\emph{small}) types; the values of $\Ty$
-are \emph{large} types, and $\Ty$ itself is the sort of all types, not a type
-(FACTBOOK~\S6a, ``Four meanings of Type'').
-The set $S$ of grammar sorts is the closure of $B$ under $s\mapsto\Expr{s}$.
-The \emph{metalevel} of an expression sort counts these applications.
+\begin{definition}[Admissible structure]
+An \emph{admissible structure} $M$ consists of four semantic components satisfying every axiom of
+the base theory $\T$:
+\begin{enumerate}
+\item \textbf{Classes, truth values, and predicates.} A non-empty domain $\sem{\Class}$ of classes
+      equipped with a binary membership relation; sets are the classes that belong to at least one
+      class. Truth values are $\sem{\mathsf{Bool}}=\{0,1\}$, and $\sem{\Ty}$ is the collection of
+      predicates on $\sem{\Class}$ (with $\Class$ denoting the constant-true predicate). A
+      \emph{typed assignment} $\rho$ maps each variable of sort $\Class$ to an element of
+      $\sem{\Class}$, each variable of sort $\mathsf{Bool}$ to $0$ or $1$, and each variable of
+      type annotation $A$ to an object satisfying $\sem{A}$. Quantifiers $\forall(x{:}A)$ and
+      $\exists(x{:}A)$ range over the values satisfying $\sem{A}$.
+\item \textbf{Choice and description.} A set-choice function $c$ selecting an element from every
+      non-empty collection of sets in $M$, and (when the class-choice extension
+      $\proofctor{EpsClassAx}$ is included) a metatheoretic class-choice function $c_{\mathrm{cl}}$
+      selecting a class from every non-empty subcollection of $\sem{\Class}$. Then:
+      \begin{itemize}[nosep]
+      \item $\varepsilon x.\varphi$ denotes $c(\{a\in\sem{\Class}\mid a\text{ a set},\ \sem{\varphi}_{\rho[x:=a]}=1\})$
+            when non-empty, and $\emptyset$ otherwise;
+      \item $\epsilon x.\varphi$ denotes $c_{\mathrm{cl}}(\{a\in\sem{\Class}\mid \sem{\varphi}_{\rho[x:=a]}=1\})$
+            when non-empty, and $\emptyset$ otherwise;
+      \item $\iota x.\varphi$ denotes the unique class $a\in\sem{\Class}$ with
+            $\sem{\varphi}_{\rho[x:=a]}=1$ when exactly one exists, and $\emptyset$ otherwise;
+      \item $\mathsf{if}\ \varphi\ \mathsf{then}\ e_1\ \mathsf{else}\ e_2$ denotes the value of
+            $e_1$ when $\varphi$ evaluates to $1$ and of $e_2$ otherwise.
+      \end{itemize}
+\item \textbf{Denotation of syntax expressions.} A syntax variable (such as $p{:}\Fm$) receives an
+      expression tree from $\rho$. Quotation $\q{\cdot}$ constructs a tree from its template by
+      quasi-quotation: free syntax letters contribute their $\rho$-assigned trees, whereas class and
+      Boolean letters remain literal syntax variables inside the tree. Antiquotation $\aq{u}$
+      splices the tree denoted by $u$. Evaluation $\mathsf{eval}(u)$ interprets the tree denoted by
+      $u$ in $M$ under the current assignment $\rho$.
+
+      For example, with $p{:}\Fm$, $x,y{:}\Class$, and $\rho(p)=(x\in y)$, the bare slot $p$ and
+      the quoted slot $\q{x\in y}$ supply the same formula tree; $\q{\neg\aq{p}}$ supplies the tree
+      $\neg(x\in y)$ with $x,y$ still literal; and $\mathsf{eval}(p)=1$ iff $\rho(x)$ belongs to
+      $\rho(y)$ in $M$. Assigning trees via $\rho$ rather than rewriting inside quotations matches
+      the syntactic rule that substitution refuses to cross a quotation containing a free target
+      variable (\#8194).
+\item \textbf{Semantics of $\Holds$.} Given $(T,C\vdash u)$, read the slots of $C$ and $u$ under
+      $\rho$ to obtain formula trees $\gamma_1,\dots,\gamma_n$ and $\varphi$.
+      \begin{itemize}[nosep]
+      \item For $T=\T$, $\Holds(\T,C\vdash u)=1$ iff there exists a plain derivation of
+            $(\T,[\q{\gamma_1},\dots,\q{\gamma_n}]\vdash\q{\varphi})$ in the calculus of $\T$
+            (without $\proofctor{Omnis}$, $\proofctor{Credo}$ or unchecked postulates).
+      \item For $T=\F$, $\Holds(\F,C\vdash u)=1$ iff every admissible assignment making all
+            $\gamma_i$ true in $M$ also makes $\varphi$ true in $M$.
+      \end{itemize}
+      Parameters $\W$ and $\E$ are read by specializing them to a theory in $\{\T,\F\}$.
+\end{enumerate}
 \end{definition}
 
-The symbol $\Class$ thus has two uses. As a grammar label it specifies the
-result of a class term. As the annotation in $x{:}\Class$ it denotes the
-constant-true predicate on $D$. Listing $\Ty$ in $B$ supplies no judgement
-$\Ty:\Ty$ and requires no class whose elements are all predicates on $D$.
+\paragraph{The intended model and why $\F=\mathrm{Th}(M)$.}
+The intended model $M$ is one fixed but arbitrary admissible structure, and $\F$ is its complete
+theory $\mathrm{Th}(M)$ on the admissible fragment below. Mere consistency of $\T$ cannot replace a
+structure: by G\"odel's second incompleteness theorem, $\T$ admits consistent completions
+containing $\Holds(\T,[\,]\vdash\q{\bot})$, from which $\proofctor{Credo}$ would derive
+$(\T,[\,]\vdash\q{\bot})$. In an admissible structure, $\Holds(\T,\cdot)$ has its literal
+derivability meaning, so $\Holds(\T,[\,]\vdash\q{\bot})$ holds in $M$ only if $\T$ actually derives
+$\bot$.
 
-Write $E_s$ for the set of raw expression trees for values of sort $s$.
-The language has a sort for those trees, named $\Expr{s}$. For example,
-$x\in y$ is a tree in $E_{\mathsf{Bool}}$. As syntax it has sort
-$\Fm:=\Expr{\mathsf{Bool}}$, and evaluating it gives a truth value.
-Its quotation $\q{x\in y}$ belongs to $E_{\Fm}$ and denotes a formula tree.
+\section{Well-definedness: a construction under restriction R}
 
-The auxiliary sort $\Obj$ collects the different kinds of object that the
-syntax can refer to uniformly, for example as the argument of $\mathsf{Enc}$.
-Tags distinguish class terms, formulas, types, contexts and statements.
-There is also a raw object constructor $\mathsf{Dec}_A(t)$ (SML \code{VDec}).
-The signature includes it because the implementation can construct and print
-this node. It records a request to read a class term $t$ as an object of type $A$.
-The annotation supplies no evidence that $t$ encodes such an object.
-Consequently $\proofctor{ForaL}$ and $\proofctor{ExisR}$ reject this constructor as
-a quantifier instance. The calculus gives no law for cancelling $\mathsf{Dec}$
-against $\mathsf{Enc}$ (decision \#8182).
+Structural recursion on AST size $|e|$ defines object-level truth, but fails on $\mathsf{eval}(p)$
+when $\rho(p)$ may be arbitrarily large and itself mention $\Holds(\F,\cdot)$. To prevent semantic
+circularity, valuation is constructed on a restricted fragment $\mathcal L_R$ under
+\emph{R-assignments}.
 
-\subsection{Signature}
-Here $x\in\Var$, $t$ ranges over class terms, $\varphi,\psi$ over formula
-trees, $A$ over type expressions, $C$ over context expressions, $T$ over
-theory expressions and $o$ over objects. These are metavariables of the grammar.
-\begin{align*}
-E_{\Class}\ \ni\ t ::={}& \{(x{:}A)\mid\varphi\} \mid \varepsilon(x{:}A).\varphi \mid C(x{:}A).\varphi
- \mid f(\vec t)\\
- &\mid \mathsf{Enc}(o) \mid \mathsf{FV}(o) \mid \mathsf{CtxFV}(C)\\
-E_{\mathsf{Bool}}\ \ni\ \varphi ::={}& \bot\mid\top\mid\neg\varphi\mid\varphi\to\psi\mid\varphi\leftrightarrow\psi
- \mid\varphi\wedge\psi\mid\varphi\vee\psi\\
- &\mid \forall(x{:}A).\varphi \mid \exists(x{:}A).\varphi \mid B(x{:}A).\varphi\\
- &\mid t\in t \mid P(\vec t)\\
- &\mid \Holds(S) \mid \mathsf{FFI}(o,o,x) \mid \mathsf{IFV}(x,o)\mid\mathsf{CtxIFV}(x,C)\\
-E_{\Ty}\ \ni\ A ::={}& \Class\mid\mathsf{Set}\mid\mathsf{Family}\mid \mathsf{small}(a)\mid \kappa(\vec A)\\
- &\qquad(a\in E_{\STy},\ \kappa\ \text{a type constructor})\\
-E_{\Ctx}\ \ni\ C ::={}& [u_1,\dots,u_n]\qquad(u_i\in E_{\Fm})\\
-E_{\Stmt}\ \ni\ S ::={}& (T,\ C\vdash u)\qquad(u\in E_{\Fm})\\
-E_{\Th}\ \ni\ T ::={}& \T\mid\F\mid\E\mid\W
-\end{align*}
-$f$ and $P$ range over \emph{defined symbols}: each has a name and a defining formula in a registry
-(the definitions of FACTBOOK~\S3), for example $=$, $\mathsf{set}$, $\subseteq$, $\emptyset$, $V$,
-$\omega$, $\mathcal P$, $\{a,b\}$, $(a,b)$, $\bigcup$, $|A|$, $\mathsf{Ord}$. Likewise $B$
-ranges over \emph{defined formula binders} and $C$ over \emph{defined class binders}, for example
-$\exists^{\le1}$, $\exists!$ (formula binders) and the description binder $\iota$ (a class
-binder); each has a name and a binder definition (Section~\ref{sec:axioms}). The
-\emph{primitive} symbols are therefore only membership $\in$, comprehension $\{x\mid\cdot\}$, the
-choice binder $\varepsilon$ and the quantifiers $\forall,\exists$, together with the logical and
-reflective symbols. We write $\Holds(T,C\vdash\varphi)$ for
-$\Holds((T,C\vdash\varphi))$.
+\paragraph{Restriction R and the fragment $\mathcal L_R$.}
+An \emph{R-assignment} $\rho$ assigns to every formula variable $p{:}\Fm$ an object-level formula
+tree $\rho(p)\in\Fm_0$, to every class-expression variable an object-level class term in
+$\Class_0$, and to every context variable a finite list of object-level formula codes (class and
+Boolean variables receive ordinary semantic values). Note that R constrains assignments to syntax
+\emph{variables} of the language; literal quotations in $\mathcal L_R$ may still contain $\Holds$.
 
-\emph{Slots} (decision D1, 2026-12-05). A hypothesis or conclusion is
-written as $u\in E_{\Fm}$: what fills the slot must denote a formula tree.
-To put the concrete formula $x\in y$ in a slot, write its quotation,
-$(\F,[\q{x\in y}]\vdash\q{x\in y})$. If $p{:}\Fm$ is a letter of
-MKTD1, its assignment already supplies a formula tree, so write
-$(\F,[p]\vdash p)$. In both examples the slots have stored sort $\Expr{\Fm}$.
-In a rule schema a metavariable $\varphi$ in a slot abbreviates
-$\q{\varphi}$ for the indicated formula. A rule such as $\proofctor{ImplR}$
-reads a slot back as a formula with $\aq{\cdot}$.
-
-Every binder has the same form: it binds a typed variable $x{:}A$ in a formula, and an untyped
-binder $\forall x.\varphi$, $\{x\mid\varphi\}$, \dots\ is the case $A=\Class$. Comprehension,
-$\varepsilon$ and the defined binders are admitted only for $A=\Class$. Of the theories, $\T$ is the base theory, $\F$ its completion by the theory of a fixed
-structure (Section~\ref{sec:semantics}), $\E$ an unspecified elementary metatheory (a parameter),
-and $\W$ an arbitrary theory (a parameter).
-
-\subsection{The expression closure}
-\begin{definition}[Expressions]
-The sets $E_s$ introduced above form the least family of sets
-closed under
+An expression belongs to $\mathcal L_R$ when every subexpression and literal template obeys:
 \begin{enumerate}[nosep]
-\item variables: a letter declared $x{:}s$ has a variable tree in $E_s$;
-\item the constructors and binders in the signature row for $E_s$;
-\item antiquotation $\aq{u}\in E_s$ and evaluation $\mathsf{eval}(u)\in E_s$ for $u\in E_{\Expr{s}}$;
-\item explicit substitution $e\llparenthesis o/x\rrparenthesis\in E_s$ and the explicit let
-      $\mathsf{let}\ x=o\ \mathsf{in}\ e\in E_s$ for $e\in E_s$, $o\in E_{\Obj}$; both bind $x$
-      in $e$ and not in $o$;
-\item the conditional $\mathsf{if}\ \varphi\ \mathsf{then}\ e\ \mathsf{else}\ e'\in E_s$ for
-      $\varphi\in E_{\mathsf{Bool}}$ and $e,e'\in E_s$;
-\item at sort $\Expr{s}$: quotation $\q{e}\in E_{\Expr{s}}$ for $e\in E_s$, and quoted
-      substitution.
+\item Syntax-valued expressions are built from R-variables, finite literal quotation templates,
+      finite context lists, conditionals, and certified local bindings. Inside any quotation
+      template, every antiquotation splice is an R-variable or a literal quotation of an
+      object-level tree.
+\item Evaluation $\mathsf{eval}(u)$ targets semantic sorts ($\Class$ or $\mathsf{Bool}$);
+      syntax-returning $\mathsf{eval}$ and arbitrary computed antiquotations are excluded.
+\item In any binding $x:=o$ (via $\mathsf{let}\ x=o\ \mathsf{in}\ e$ or explicit substitution
+      $e\llparenthesis o/x\rrparenthesis$), if $x$ is a syntax variable then $o$ carries an
+      inductive \emph{object-level code certificate} (an R-variable, literal object-level
+      quotation, context list of certified codes, or conditional/let of certified codes), and
+      explicit substitution does not cross a quotation containing a free occurrence of $x$.
 \end{enumerate}
-\end{definition}
-Quotation raises the metalevel by one and antiquotation lowers it by one; on closed expressions
-$\aq{\q{e}}=e$. Antiquotation splices the expression $u$ denotes into a quotation and is not
-evaluated there. Evaluation is typed by
-\[
-  \frac{u : \Expr{A}}{\mathsf{eval}(u) : A}
-\]
-and denotes the value of the expression that $u$ denotes; so $\mathsf{eval}(\q{e})$ and $e$
-have the same sort and the same value.
+\emph{Environment closure.} By induction on the code certificate, if $\rho$ is an R-assignment and
+an $\mathcal L_R$-admitted binding $x:=o$ evaluates $o$ to $a$, then $\rho[x:=a]$ is again an
+R-assignment.
 
-\paragraph{Let and substitution.} There are four constructs. Two are nodes of the syntax:
-$e\llparenthesis t/x\rrparenthesis$ and $\mathsf{let}\ x=t\ \mathsf{in}\ e$. Two are operations
-on syntax and leave no node: the capture-avoiding substitution $e[t/x]$, and
-$e\ \mathsf{where}\ x=t$, which abbreviates $\exists(x{:}\Class)\,(x=t\wedge e)$. They are related
-by the axioms
-\[
-\varphi\llparenthesis t/x\rrparenthesis\leftrightarrow\varphi[t/x]\ (\sigma),\qquad
-(\mathsf{let}\ x=t\ \mathsf{in}\ \varphi)\leftrightarrow\exists(x{:}\Class)\,(x=t\wedge\varphi)
-\ (\zeta,\ x\notin\mathrm{FV}(t)),
-\]
-and their class versions, for object-level arguments. Substitution changes the syntax; let binds
-$x$ to the value of $t$. They agree on object-level formulas; inside quotations $e[t/x]$ is
-refused, so only the let form applies there.
+\emph{Boundary example.} Let $H=\Holds(\F,[\,]\vdash\q{\top})$ and $r=\{z\mid H\wedge H\wedge H\}$.
+Both $\mathsf{let}\ x=\q{r}\ \mathsf{in}\ \mathsf{eval}(x)$ and
+$\mathsf{let}\ x=\q{r}\ \mathsf{in}\ \q{( \aq{x},\aq{x} )}$ lie outside $\mathcal L_R$ because
+$\q{r}$ is not object-level code (the latter has three $\Holds$ nodes syntactically but would build
+a tree with six). By contrast, $\mathsf{let}\ x=\q{\emptyset}\ \mathsf{in}\ \mathsf{eval}(x)\in\mathcal L_R$.
 
-\subsection{Object-level and reflective formulas}
-The \emph{object-level} formulas $\Fm_0\subset E_{\mathsf{Bool}}$ are those without $\Holds$, $\mathsf{FFI}$,
-$\mathsf{IFV}$, $\mathsf{CtxIFV}$, antiquotation, evaluation, $\mathsf{FV}$, $\mathsf{CtxFV}$ and
-$\mathsf{Enc}$; the object-level class terms are defined in the same way. The other formulas are
-\emph{reflective}. Object-level and reflective formulas alike have sort $\Fm$ and metalevel 1:
-being object-level is a predicate, checked by an algorithm, not a sort.
-
-Comprehension, the choice axiom, definitions and quantifier instances accept only object-level
-formulas and terms. Without this restriction the diagonal sentence could be formed: if a sentence
-$G$ with $G\leftrightarrow\neg\Holds(\F,[\,]\vdash\q{G})$ were derivable, then, since $\F$ decides
-every sentence, $\F$ would derive $G$ or $\neg G$, and with $\proofctor{Omnis}$ and $\proofctor{Credo}$
-it would be inconsistent. A finer alternative (numbered strata, Tarski's hierarchy of truth
-predicates) was considered and rejected to keep the kernel small (decisions page, ``strata'').
-
-\section{The calculus}\label{sec:calculus}
-The judgement is the statement $(T,C\vdash\varphi)$. A derivation is a finite tree of rule
-applications.
-
-\subsection{Logical and structural rules}
-The following rules hold in every theory $T$.
-\begin{mathpar}
-\inferrule{ }{(T,[\varphi]\vdash\varphi)}\ \proofctor{Ident}
-\and
-\inferrule{(T,C_1\vdash\varphi)\\ (T,C_2\vdash\psi)}{(T,C_1,(C_2\setminus\varphi)\vdash\psi)}\ \proofctor{Cut}
-\and
-\inferrule{(T,C\vdash\psi)}{(T,\varphi,C\vdash\psi)}\ \proofctor{Weakening}
-\and
-\inferrule{(T,C\vdash\varphi[o/x])}{(T,C\vdash\exists(x{:}A_o).\varphi)}\ \proofctor{ExisR}
-\and
-\inferrule{(T,\varphi[o/x],C\vdash\psi)}{(T,\forall(x{:}A_o).\varphi,C\vdash\psi)}\ \proofctor{ForaL}
-\and
-\inferrule{(T,C\vdash\varphi[y/x])\\ y\notin\mathrm{FV}(C,\forall(x{:}A).\varphi)}{(T,C\vdash\forall(x{:}A).\varphi)}\ \proofctor{ForaR}
-\end{mathpar}
-Here $A_o$ is the type of the object $o$. Further: the propositional sequent rules
-($\proofctor{ImplL}/\proofctor{ImplR}$, $\proofctor{AndR}$, $\proofctor{And1L}/\proofctor{And2L}$, $\proofctor{Or1R}/\proofctor{Or2R}$, $\proofctor{OrL}$,
-$\proofctor{NegL}/\proofctor{NegR}$, $\proofctor{ExisL}$, $\proofctor{MP}$), the structural rules $\proofctor{Weak}$ and
-$\modellink{proofs/rule_in_context.html}{\mathsf{InCtx}}$ (add a list of hypotheses in front or at the end), and the logical axioms:
-$\proofaxiom{1}$--$\proofaxiom{13}$ (a Hilbert basis of classical propositional logic, $\proofaxiom{12}$ excluded middle,
-$\proofaxiom{13}=\top$), the three biconditional axioms, which use implication only,
-$\proofctor{IffFwd}$: $(\varphi\leftrightarrow\psi)\to(\varphi\to\psi)$, $\proofctor{IffBwd}$:
-$(\varphi\leftrightarrow\psi)\to(\psi\to\varphi)$, $\proofctor{IffIntro}$:
-$(\varphi\to\psi)\to((\psi\to\varphi)\to(\varphi\leftrightarrow\psi))$, from which the library proves
-\indexentry{thm_iff_conjunction}, $(\varphi\leftrightarrow\psi)\leftrightarrow((\varphi\to\psi)\wedge(\psi\to\varphi))$
-and $\proofaxiom{0}$, the domain of classes is not empty.
-
-\subsection{Axioms of the base theory $\T$}\label{sec:axioms}
-The following axioms hold in $\T$ (and therefore in $\F$, Section~\ref{sec:reflection}). The
-first group is the \emph{core} of MKTD1: Morse--Kelley class theory with global choice and Tarski's
-axiom. Numbers are entry numbers of the index.
-\begin{center}\small
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.68\textwidth}@{}}
-\toprule
-axiom & statement\\
-\midrule
-\multicolumn{2}{@{}l}{\emph{Core}}\\
-comprehension (\indexentry{axm_class_comprehension}) & $t\in\{x\mid\varphi\}\leftrightarrow t\set\wedge\varphi[t/x]$, $\varphi$ object-level (impredicative)\\
-extensionality (\indexentry{axm_left_in_sound}, \indexentry{axm_right_in_sound}) & equal classes have the same elements and belong to the same classes; $=$ is defined by $\subseteq$ both ways\\
-heredity (\indexentry{axm_heredity}) & a subclass of a set is a set\\
-power set (\indexentry{axm_exponent}) & $X\set\to\mathcal P(X)\set$\\
-$\in$-induction (\indexentry{axm_regularity}) & $\mathcal P(K)\subseteq K\to V\subseteq K$\\
-limitation of size (\indexentry{axm_size_limitation}) & $X\in V\leftrightarrow |X|\prec|V|$\\
-pairing & $a\set\wedge b\set\to\{a,b\}\set$\\
-infinity (\indexentry{axm_omega_is_set}) & $\omega\set$\\
-Tarski's axiom (\indexentry{axm_tarski_universes}) & every set is an element of a set-sized universe\\
-global choice (\indexentry{axm_global_choice}) & $\exists(x{:}\Class)\,(x\set\wedge\varphi)\to\varepsilon x.\varphi\in\{x\mid\varphi\}$, $\varphi$ object-level\\
-\midrule
-\multicolumn{2}{@{}l}{\emph{Further primitives (extensions; each to be derived or justified)}}\\
-cardinal order & $|A|\prec|B|\leftrightarrow A\prec B$ (a theorem of the core, assumed for now)\\
-$V$ is a universe & proved as \indexentry{thm_universal_class_is_class_universe}; kept as a backup axiom, used by no proof\\
-union & $x\set\to\bigcup x\set$: proved as \indexentry{thm_union} from Tarski's axiom and heredity; kept, used by no proof\\
-$\sigma$, $\zeta$ & the substitution and let axioms of Section~1.3 (eliminable notation)\\
-\midrule
-\multicolumn{2}{@{}l}{\emph{Definitions (counted as core; conservative, Section~\ref{sec:conservativity})}}\\
-definitions & $\forall\vec v\,(P(\vec v)\leftrightarrow\delta_P)$ and $\forall\vec v\,\forall y\,(y\in f(\vec v)\leftrightarrow\delta_f)$, $\delta$ object-level\\
-binder definitions & $Bx.\varphi\leftrightarrow\delta_B[\varphi/P]$ and $Cx.\varphi=\delta_C[\varphi/P]$, $\varphi$ object-level (below)\\
-conditional & $(\mathsf{if}\ \varphi\ \mathsf{then}\ A\ \mathsf{else}\ B)=c(\varphi,A,B)$, $\varphi,A,B$ object-level (rule $\proofctor{IfDef}$; below)\\
-\bottomrule
-\end{tabular}
-\end{center}
-Global choice says: if some set satisfies $\varphi$, then $\varepsilon x.\varphi$ is such a set,
-because a member of $\{x\mid\varphi\}$ is a set satisfying $\varphi$. Nothing is said when no set
-satisfies $\varphi$.
-
-\paragraph{Binder definitions.} A binder definition of $B$ (or $C$) gives an object-level formula
-$\delta_B$ (or class term $\delta_C$) with no free variable except a \emph{body variable} $P$,
-which occurs only as $P$ itself under a binder of $x$, or as $P[t/x]$. Its instance at a body
-$\varphi$, written $\delta[\varphi/P]$, replaces $P$ by $\varphi$ and $P[t/x]$ by
-$\varphi[t/x]$; the $x$ of $\varphi$ is bound by the binder of $x$ at that place, and no other
-variable of $\varphi$ may be captured (the auxiliary bound variables of $\delta$ are renamed
-instead). One rule, $\proofctor{BinderDef}$, gives every instance. Each definition is meant to be
-conservative, because replacing $Bx.\varphi$ by $\delta_B[\varphi/P]$ from the inside out removes $B$. The definitions
-of the index are
-\begin{align*}
-\exists^{\le1}x.P&\leftrightarrow\forall x\,\forall y\,((P\wedge P[y/x])\to x=y)
- &&(\mathsf{def_at_most_one})\\
-\exists!x.P&\leftrightarrow\exists x.P\wedge\exists^{\le1}x.P &&(\mathsf{def_exists_unique})\\
-\iota x.P&=\{z\mid\exists!x.P\wedge\exists x\,(P\wedge z\in x)\} &&(\mathsf{def_description},\ \indexentry{def_description_binder})
-\end{align*}
-The last is Quine's definition: if exactly one class satisfies $\varphi$, then $\iota x.\varphi$
-is that class (also when it is a proper class), otherwise it is $\emptyset$; it does not use
-choice. Bounded quantifiers, $\{f(x)\mid x\in A\}$ and indexed unions are further binders of
-this kind once binder definitions take parameters.
-
-\paragraph{Conditionals are eliminable.} For object-level $\varphi$ and class terms $A,B$ put
-\[
-c(\varphi,A,B)=\{x\mid(\varphi\wedge x\in A)\vee(\neg\varphi\wedge x\in B)\},
-\qquad x\notin\mathrm{FV}(\varphi)\cup\mathrm{FV}(A)\cup\mathrm{FV}(B).
-\]
-\emph{Lemma.} The core derives $\varphi\to c(\varphi,A,B)=A$ and $\neg\varphi\to c(\varphi,A,B)=B$.
-\emph{Proof.} Assume $\varphi$ and let $t$ be a class. By comprehension, $t\in c(\varphi,A,B)$ iff
-$t\set$ and $(\varphi\wedge t\in A)\vee(\neg\varphi\wedge t\in B)$, since $x$ is not free in
-$\varphi$, $A$, $B$; under $\varphi$ this is $t\set\wedge t\in A$, which is $t\in A$ because a
-member of a class is a set ($t\set$ is $\exists u\,(t\in u)$). So $c(\varphi,A,B)$ and $A$ have
-the same elements, and by extensionality they are equal. The case $\neg\varphi$ is the same with
-$B$. \qed
-
-Hence replacing every conditional at sort $\Class$ outside quotations by $c$, from the inside
-out, turns the two conditional axioms into theorems of the core; the other rules are schematic in
-class terms and are preserved, because $c$ commutes with substitution once its bound $x$ is
-renamed away. So on object-level statements the conditional adds nothing to the core. Inside a
-quotation the conditional is a node of syntax and is not replaced; its value under $\mathsf{eval}$
-is given by the clause: $\mathsf{if}\ \varphi\ \mathsf{then}\ e\ \mathsf{else}\ e'$ denotes the
-value of $e$ when $\varphi$ is true and the value of $e'$ otherwise, and $c(\varphi,A,B)$ has the
-same value. The conditionals over types are instances: a type is a class and
-$\mathsf{Bool}=\{\top,\bot\}$, so \indexentry{thm_simple_conditional_true} and \indexentry{thm_simple_conditional_false}
-are the laws for $\varphi=\top$ and $\varphi=\bot$, and \indexentry{thm_dependent_conditional_true} and
-\indexentry{thm_dependent_conditional_false} say that $\mathsf{if}\ \top\ \mathsf{then}\ x\ \mathsf{else}\ y\in\mathsf{if}\ \top\
-\mathsf{then}\ X\ \mathsf{else}\ Y$ when $x\in X$, and likewise for $\bot$ (kernel proofs since
-2026-12-05, \sourcefile{program/types/type_conditionals.ML}{types/type\_conditionals.ML}).
-
-The kernel follows this exactly (decided 2026-12-04, former departure D12). Its rule
-$\proofctor{IfDef}$ gives $(\mathsf{if}\ \varphi\ \mathsf{then}\ A\ \mathsf{else}\ B)=c(\varphi,A,B)$
-for object-level $\varphi,A,B$ and a fresh $x$; it is a definition and counts as core. The
-library derives the two laws from it by the proof above
-(\sourcefile{program/types/conditional_from_comprehension.ML}{types/conditional\_from\_comprehension.ML}), and every library proof uses these derived
-laws. The lemma is thus checked by the kernel; that
-$\proofctor{IfDef}$, like every definition, adds nothing new is the general argument about
-definitions, Section~\ref{sec:conservativity}.
-
-Some statements are postulated without a kernel derivation and are marked so on every entry that
-depends on them: the reflective schemata \indexentry{axm_meta_instantiation}--\indexentry{axm_meta_class_comprehension}, the reflective conditional schema \indexentry{def_class_conditional}, and the theorems
-of L\"ob (\indexentry{thm_loeb}) and G\"odel (\indexentry{thm_second_incompleteness}).
-
-\subsection{Reflection}\label{sec:reflection}
-$\T$ is recursively axiomatised and incomplete; $\F$ is complete and not recursively axiomatised.
-The axioms above belong to $\T$; three rules connect the theories, and only they are specific
-to $\F$:
-\begin{mathpar}
-\inferrule{(\T,C\vdash\varphi)}{(\F,C\vdash\varphi)}\ \mathsf{Ext}
-\and
-\inferrule{(W,C\vdash\varphi)}{(\F,[\,]\vdash\Holds(W,C\vdash\varphi))}\ \proofctor{Omnis}
-\and
-\inferrule{(\F,[\,]\vdash\Holds(S))}{S}\ \proofctor{Credo}
-\end{mathpar}
-$\mathsf{Ext}$ says that $\F$ extends $\T$. $\proofctor{Omnis}$ records a derivation as a theorem of
-$\F$ about it; $\proofctor{Credo}$ (\indexentry{rul_soundness_of_full_theory}) is its converse. No axiom is stated in $\W$ or $\E$: there
-only the logical and structural rules apply.
-
-\subsection{Dual pairs}
-Several constructors go in opposite directions. Each pair needs an inverse law, matching typing
-and a matching display.
-\begin{center}\small
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.31\textwidth}>{\raggedright\arraybackslash}p{0.33\textwidth}>{\raggedright\arraybackslash}p{0.30\textwidth}@{}}
-\toprule
-up / in & down / out & law\\
-\midrule
-quotation $\q{e}$ & antiquotation $\aq{u}$ & $\aq{\q{e}}=e$\\
-$\mathsf{Enc}:\Obj\to\Class$ & $\mathsf{Dec}:\Class\times\Ty\to\Obj$ & no inverse law; $A$ is an unchecked annotation\\
-$\proofctor{Omnis}$: derivation $\to$ $\Holds$ & $\proofctor{Credo}$: $\Holds\to$ statement & reflection\\
-comprehension $\{x\mid\varphi\}$ & membership $t\in\cdot$ & $t\in\{x\mid\varphi\}\leftrightarrow t\set\wedge\varphi[t/x]$\\
-$\varepsilon x.\varphi$ (term binder) & $\exists x.\varphi$ (formula binder) & $\exists x\,(x\set\wedge\varphi)\to\varepsilon x.\varphi\in\{x\mid\varphi\}$\\
-$\mathsf{small}:\STy\to\Ty$ & --- & set-sized types are types\\
-\bottomrule
-\end{tabular}
-\end{center}
-
-\section{Semantics}\label{sec:semantics}
-\subsection{Admissible structures}
-An \emph{admissible structure} $M$ consists of four parts.
-\begin{enumerate}
-\item \textbf{Classes.} A collection $\sem{\Class}$ of classes with a membership relation; sets
-are the classes that are elements. $\sem{\mathsf{Bool}}=\{0,1\}$, and $\sem{\Ty}$ is the
-predicates on $\sem{\Class}$ ($\Class$ is the constant-true predicate). Object-level formulas
-are evaluated under \emph{typed} assignments $\rho$: every variable carries its sort, and $\rho$
-sends a variable of sort $\Class$ to a class, one of sort $\mathsf{Bool}$ to $0$ or $1$, and one
-of a type $A$ to a value satisfying $A$. A typed quantifier $\forall(x{:}A)$ ranges over the
-values satisfying $A$, which are exactly the values that typed assignments give to $x$.
-\item \textbf{Choice.} A function $c$ that picks an element of every nonempty class of sets.
-$\varepsilon x.\varphi$ denotes $c(\{a\mid a\text{ a set},\ \sem{\varphi}_{\rho[x:=a]}=1\})$ when
-this class is nonempty, and $\emptyset$ otherwise. $\iota x.\varphi$ denotes the unique class
-satisfying $\varphi$ if there is one, and $\emptyset$ otherwise.
-\item \textbf{What a syntax expression denotes.} A syntax variable receives
-a tree from the assignment $\rho$. Quotation builds a tree from a template:
-free syntax letters contribute their assigned trees (quasi-quotation), while
-letters denoting classes or truth values remain literal. Antiquotation $\aq{u}$ splices the tree supplied by $u$.
-Evaluation $\mathsf{eval}(u)$ takes the further step of interpreting that
-tree in $M$ under the current assignment.
-
-For example, declare $p{:}\Fm$ and $x,y{:}\Class$. Suppose $\rho(p)$ is
-the formula tree $x\in y$. The bare slot $p$ and the concrete slot
-$\q{x\in y}$ now supply the same tree. The quotation
-$\q{\neg\aq{p}}$ supplies the tree $\neg(x\in y)$, with the letters $x,y$
-still in it. Only when we ask for $\mathsf{eval}(p)$ do the class values
-matter: the result is $1$ exactly when $\rho(x)$ belongs to $\rho(y)$ in $M$.
-Here $\rho$ gives a meaning to the original slot without rewriting it.
-This distinction matters because the kernel's substitution operation refuses
-to replace a free occurrence inside a quotation (D1 and \#8194).
-
-\item \textbf{What $\Holds$ asks of a statement.} First read the context
-and conclusion slots under $\rho$. This gives a list of formula trees
-$\gamma_1,\ldots,\gamma_n$ and a conclusion tree $\varphi$. For $T=\T$,
-$\Holds$ asks whether there is a derivation of $\varphi$ from those
-hypotheses in the calculus of $\T$ without $\proofctor{Omnis}$ and
-$\proofctor{Credo}$. For $T=\F$, it asks whether every admissible assignment
-that makes all the $\gamma_i$ true also makes $\varphi$ true. These cases
-use external derivability and truth in $M$, respectively. Statements about
-the parameters $\W$ and $\E$ are read for each theory in their place.
-\end{enumerate}
-Every axiom of Section~\ref{sec:axioms} must be true in $M$. The construction
-below specifies the fragment and assignments for which the truth clause
-defines $\F=\mathrm{Th}(M)$. The intended $\F$ is the complete theory of the chosen structure in that
-fragment, extending $\T$ as in Section~\ref{sec:reflection}.
-
-\paragraph{Well-definedness: a construction under restriction R.}
-Structural recursion on expression size suffices for $x\in y$. It does
-not justify $\mathsf{eval}(p)$: its argument is a single letter, but the
-tree assigned to that letter can be arbitrarily large. If the assigned
-tree can itself ask whether a statement holds in $\F$, the truth clause
-can lead back to the same question. The construction below restricts which
-trees assignments may supply, then proves a decrease in reflective nodes
-whenever evaluation or truth follows a denoted tree.
-
-\emph{Restriction R.} In the fragment treated here, a formula variable such
-as $p{:}\Fm$ receives an object-level formula tree ($\rho(p)\in\Fm_0$).
-A class-term variable receives an object-level class-term tree, and a
-context variable receives a finite list of object-level formulas. A Boolean
-variable still receives $0$ or $1$. A grammar metavariable $\varphi$ can
-range over reflective formulas as well: R constrains assignments to letters
-of the language. In particular a literal quotation may contain $\Holds$.
-
-To instantiate a syntax variable in $\proofctor{ForaL}$ or $\proofctor{ExisR}$,
-its instance must supply a value allowed by R. The kernel checks class-term
-and context instances at these two rules (\hyperref[par:r-guards]{implementation details}). The restrictions on bindings and computed syntax in the following
-construction are hypotheses of the model argument. Whether all kernel uses
-of reflection fall within it remains open (\#8161).
-
-\paragraph{Admissible expressions and environment closure.}
-R is an assignment condition, not by itself a grammar restriction. The
-following construction concerns a restricted fragment $\mathcal L_R$ of the
-raw language. Its syntax-valued expressions are variables, finite literal
-quotation templates, finite context lists, conditionals, and the guarded
-bindings described below. A template can contain reflective formulas and
-nested literal quotations, but every splice is a syntax variable with an
-R-assignment or a literal quotation of an object-level tree. Splices do not
-execute arbitrary syntax-producing programs. Evaluation may return a class
-or a truth value; evaluation returning syntax, and arbitrary computed
-antiquotation, are outside this fragment. Every subexpression and every
-literal template must obey these restrictions recursively. Defined symbols
-are expanded through their finite acyclic definitions before measuring an
-expression. This restriction does not identify the entire raw sort tower
-with the class-term, formula and context code carriers used here.
-
-For an update $x:=o$, require that the value of $o$ have the declared sort
-of $x$. If $x$ is a syntax variable, additionally require an object-level
-code certificate: $o$ is an R-variable, a literal object-level quotation,
-a context list of such codes, a conditional with certified branches, or a
-let of certified codes with a certified body. This is an inductively defined
-syntactic condition, not an appeal to the evaluation being constructed.
-For contexts, ``object-level'' means that every formula entry is object-level.
-A class or Boolean variable needs only its ordinary typed value; in a
-quotation its occurrences remain literal and do not splice reflective code.
-
-A let $\mathsf{let}\ x=o\ \mathsf{in}\ e$ belongs to $\mathcal L_R$ only
-with this update condition and an admissible body under the declaration of
-$x$. An explicit substitution is admitted here only with an object-level
-replacement (or certified object-level code at a syntax sort) and where the
-capture-avoiding substitution operation is defined; in particular it cannot
-cross a quotation containing a free occurrence of the substituted variable.
-It is interpreted by that substitution. These are restrictions of the model
-fragment, not new claims about kernel rejection of every other raw term.
-
-\emph{Closure lemma.} If $\rho$ is an R-assignment and an admitted binding
-has value $a$ for its right side, then $\rho[x:=a]$ is an R-assignment.
-For a syntax variable, induction on the code certificate proves that $a$
-is an object-level tree: variables use R, literals and lists use their
-formation conditions, a conditional selects a certified branch, and a let
-uses the induction hypothesis first for its binding and then for its body.
-For a class or Boolean variable the typed-value condition suffices and
-all syntax assignments are unchanged. Renaming a binder fresh before
-substitution preserves these conditions. Thus every environment update used
-in this fragment preserves R, including the updates inside nested bindings.
-
-\emph{Boundary examples.} Put $H=\Holds(\F,[\,]\vdash\q{\top})$ and
-$r=\{z\mid H\wedge H\wedge H\}$. In the raw grammar, $\q r$ is class-term
-code, so a let binding it to a class-expression variable $x$ is sort-correct.
-Nevertheless both $\mathsf{let}\ x=\q r\ \mathsf{in}\ \mathsf{eval}(x)$
-and $\mathsf{let}\ x=\q r\ \mathsf{in}\ \q{\mathsf{pair}(\aq x,\aq x)}$
-are excluded from $\mathcal L_R$: the right side is not object-level code.
-Their raw result sorts are respectively class and class-term code. Without
-this exclusion, the latter expression has three $\Holds$ and two
-antiquotation nodes, but denotes a tree with six $\Holds$ nodes. In contrast,
-$\mathsf{let}\ x=\q{\emptyset}\ \mathsf{in}\ \mathsf{eval}(x)$ is admitted.
-Nested literal quotations do not waive the binding or splice restrictions.
-
-\emph{Stage 1.} Object-level trees have their usual Tarski truth and
-denotation, by structural recursion in the set-sized structure described
-below. Substitution of an object-level tree for an admissible code splice
-introduces no reflective node.
-
-\emph{Stage 2.} Count the nodes $\Holds$, $\mathsf{eval}$, antiquotation,
-$\mathsf{FFI}$, $\mathsf{IFV}$, $\mathsf{CtxIFV}$, $\mathsf{FV}$,
-$\mathsf{CtxFV}$ and $\mathsf{Enc}$, including those inside quotations;
-write the count as $m(e)$. The code grammar and the closure lemma give
-$m(t)\leq m(u)$ whenever an admissible syntax expression $u$ denotes $t$:
-variables contribute object-level trees, literal templates only splice such
-trees, conditionals select one branch, and guarded lets evaluate their body
-under an R-assignment. The permitted explicit substitutions introduce no
-counted nodes. Lists add the counts of their entries. This structural
-argument applies inside nested literal templates as well.
-
-Order expressions lexicographically by $(m(e),|e|)$, where $|e|$ is the
-number of nodes in the expanded expression. An immediate child has at most
-its parent's reflective count and strictly smaller size. A denoted tree can
-be larger than its parent expression; for that call the reflective count
-must strictly decrease. Define $V(e,\rho)$ by recursion in this order:
+\paragraph{Lexicographic valuation $V(e,\rho)$.}
+Expand acyclic defined symbols first. Recall from \sitelink{syntaxes/mktd1_syntax.pdf}{\emph{Syntax
+of MKTD1}} that $m(e)$ counts occurrences of the nine reflective nodes ($\Holds$, $\mathsf{eval}$,
+$\aq{\cdot}$, $\mathsf{FFI}$, $\mathsf{IFV}$, $\mathsf{CtxIFV}$, $\mathsf{FV}$, $\mathsf{CtxFV}$,
+$\mathsf{Enc}$), including those inside quotations, and $|e|$ counts total AST nodes. For every
+syntax-valued $u\in\mathcal L_R$ denoting a tree $t$ under an R-assignment $\rho$, environment
+closure implies $m(t)\le m(u)$ because splices inject only object-level trees ($m=0$). Ordering
+expressions lexicographically by $(m(e),|e|)\in\mathbb N\times\mathbb N$ makes $V(e,\rho)$
+well-defined by transfinite recursion on $\omega^2$:
 \begin{itemize}[nosep]
-\item Ordinary constructors use immediate subexpressions. Quantifiers over
- syntax range over object-level trees (or their finite context lists).
-\item A let first evaluates its right side, then its body under the updated
- assignment. Both are smaller subexpressions; the closure lemma makes the
- second recursive call legitimate. An admitted explicit substitution uses
- its body under the typed updated assignment, by the capture-avoiding
- substitution lemma; the quotation restriction is essential to that lemma.
-\item Quotation and admissible splicing construct finite trees as above.
- For $\mathsf{eval}(u)$, evaluating the denoted tree $t$ decreases the first
- coordinate: $m(t)\leq m(u)<m(\mathsf{eval}(u))$.
-\item $\Holds(\F,C\vdash\varphi)$ uses validity of the denoted
- formulas under all R-assignments. The context and slot supply trees
- bounded by the reflective count of their respective code expressions.
- The enclosing $\Holds$ adds one node, so each call on a formula decreases
- the first coordinate, even under a different assignment. Boolean
- combination of their values does not require constructing a larger input.
-\item $\Holds(\T,S)$ consults derivability of the denoted statement in
- the restricted calculus of $\T$, independently of $V$.
-\item The free-variable, freeness and encoding operations act on finite
- denoted trees; they do not evaluate those trees.
+\item Object-level connectives, membership, comprehension, choice and quantifiers recurse on
+      immediate children (same or smaller $m$, strictly smaller $|e|$); quantifiers over syntax
+      sorts range over object-level trees ($\Fm_0$, $\Class_0$, object-level contexts).
+\item Guarded $\mathsf{let}$ and explicit substitution evaluate on strictly smaller subexpressions
+      under R-preserving environment updates.
+\item $\mathsf{eval}(u)$ evaluates its denoted tree $t$ with $m(t)\le m(u) < m(\mathsf{eval}(u))$,
+      strictly decreasing the first coordinate.
+\item $\Holds(\F,C\vdash u)$ checks validity of the denoted trees $\gamma_i,\varphi$ across all
+      R-assignments; since the outer $\Holds$ contributes $+1$ to $m$, every recursive call has
+      $m(\gamma_i),m(\varphi) < m(\Holds(\F,C\vdash u))$.
+\item $\Holds(\T,S)$ consults plain $\T$-derivability of the denoted statement independently of
+      $V$, and $\mathsf{FV},\mathsf{CtxFV},\mathsf{IFV},\mathsf{CtxIFV},\mathsf{FFI},\mathsf{Enc}$
+      inspect finite denoted trees syntactically without invoking $V$.
 \end{itemize}
-Thus every admitted expression has a value. Here $\F=\mathrm{Th}(M)$
-means the theory of this fragment, not a theory of all raw expressions.
-Closure of the full implementation under these conditions has not been
-established by this construction.
+Without restriction~R, assigning a syntax variable $\psi$ the tree $L=\neg\Holds(\F,[\,]\vdash\psi)$
+makes $V(L,\rho)$ depend on itself with no decreasing measure.
 
-\emph{Without R it fails.} If a syntax variable $\psi$ may be assigned the tree
-$L=\neg\Holds(\F,[\,]\vdash\psi)$, the clause for $\Holds(\F,\cdot)$ makes the value of $L$
-depend on the values of all trees, $L$ among them; the recursion above has no measure to
-decrease, and whether some other semantics (a Kripke-style fixed point, for instance) suits
-the rules is open.
-
-\emph{Soundness of the reflective rules in the admissible fragment} (the full induction is
-Section~\ref{sec:soundness-refl}; in short:) First the non-reflective induction for derivations without
-$\proofctor{Omnis}$ and $\proofctor{Credo}$: every $\T$-derivable statement is valid. Then the full
-induction: $\proofctor{Omnis}$ from a derivation of $(\F,C\vdash\varphi)$ gives
-$\Holds(\F,C\vdash\varphi)=1$ by the induction hypothesis (validity is the $\Holds(\F)$
-clause), and from a derivation of $(\T,C\vdash\varphi)$ gives $\Holds(\T,\cdot)=1$ by the
-derivation itself; $\proofctor{Credo}$ takes $\Holds(S)=1$ to the validity of $S$, for $S$ about
-$\F$ by the clause and for $S$ about $\T$ by the first induction. The quantifier cases need R
-exactly where they assign the value of an instance to a syntax variable.
-
-\emph{The postulated schemata under R.} Statements about the parameters $\W$ and $\E$ are read
-with $\T$ or $\F$ in their place. Two facts about $\T$ are used. (i) $\T$-derivations use no rule
-or axiom that inspects $\Holds(\T,\cdot)$ (axioms and definitions are object-level; $\proofctor{Omnis}$,
-$\proofctor{Credo}$ and the general definitions belong to $\F$), so they are sound in every
-structure that agrees with $M$ except that $\Holds(\T,\cdot)$ is an arbitrary predicate on
-statements. (ii) Replacing every node $\Holds(\T,\cdot)$ by $\top$ commutes with substitution,
-because the replacement does not look at the argument; so it maps $\T$-derivations to
-$\T$-derivations, and leaves object-level formulas unchanged.
+\paragraph{Truth of the postulated schemata under R.}
+Two properties of plain $\T$-derivations hold: (i) no rule or axiom of $\T$ inspects
+$\Holds(\T,\cdot)$, so $\T$-derivations remain sound when $\Holds(\T,\cdot)$ is reinterpreted by an
+arbitrary predicate on statements; (ii) replacing every node $\Holds(\T,\cdot)$ by $\top$ commutes
+with object-level substitution and maps plain $\T$-derivations to plain $\T$-derivations while
+leaving $\Fm_0$ formulas unchanged. Under R-assignments:
 \begin{itemize}[nosep]
-\item \indexentry{axm_meta_instantiation} (instantiation) and \indexentry{axm_meta_generalisation} (generalisation) hold for $\W\in\{\T,\F\}$: for $\F$ by the
- substitution lemma and the eigenvariable argument, for $\T$ because $\proofctor{ForaL}$ with
- $\sigma$, and $\proofctor{ForaR}$ under the stated freshness condition, derive the instances (the
- formula variable ranges over object-level trees by R).
-\item \indexentry{axm_meta_conecessitation} (co-necessitation) holds under R, by the clause for $\Holds(\F,\cdot)$: by the reading
- of quotation above, $C$ and $\varphi$ inside the quotation of the antecedent denote their
- values, so the antecedent says that $\F$ derives the statement $\Holds(\F,C\vdash\varphi)$
- for the given $C$ and $\varphi$. (Under a literal reading of quotation it would be vacuous;
- that reading is not used, \#8194.)
-\item \indexentry{def_at_most_one_binder}, \indexentry{def_exists_unique_binder}: binder definitions, true by the meaning of the binders, under their side
- conditions ($v\ne w$, neither free in $\varphi$).
-\item \indexentry{thm_loeb} (L\"ob) and \indexentry{thm_second_incompleteness} (second incompleteness) are stated as $\Holds(\F,\dots)$ (until
- 2026-12-05 as $\Holds(\E,\dots)$, \#8194; $\E$ has no clause in this model). They are true: if $\T\vdash\Holds(\T,\varphi)\to\varphi$ then by (ii) $\T\vdash\top\to\varphi$,
- so $\T\vdash\varphi$ ($\varphi$ object-level by R); if $\T\vdash\neg\Holds(\T,\bot)$ then by (ii)
- $\T\vdash\neg\top$, so $\T$ is inconsistent. Read with $\T$ in place of $\F$ they would be false: by (i), $\T$ does
- not derive them, since $\Holds(\T,\cdot)$ may be read as true exactly at
- $\Holds(\T,\bot)\to\bot$ (\indexentry{thm_loeb}), or at $\neg\Holds(\T,\bot)$ (\indexentry{thm_second_incompleteness}). So they do not hold
- for every reading of $\E$, and the reason they hold for $\F$ is (ii), not L\"ob's argument: $\T$
- has no derivability conditions for $\Holds(\T,\cdot)$ (item 1).
-\item \indexentry{axm_meta_class_comprehension} (class comprehension as a schema about $\T$) holds: for an object-level $\varphi$ and an
- object-level class term $k$ (by R) with $\mathsf{FFI}(k,x,\varphi)$, $\T$ derives the quoted
- instance by $\proofctor{ComprAx}$, $\proofctor{ForaR}$ and $\proofctor{ForaL}$ with the class term $k$ (object-level, so the guard accepts it), and
- $\sigma$ identifies $\varphi\llparenthesis k/x\rrparenthesis$ with $\varphi[k/x]$. Its statement uses no
- $\mathsf{Dec}$ (an earlier version of this article said it did). The object-level conditional equation is supplied by the checked rule $\proofctor{IfDef}$.
- Entry \indexentry{def_class_conditional} postulates a reflective schema about that equation.
+\item \indexentry{axm_meta_instantiation} and \indexentry{axm_meta_generalisation} hold for
+      $\W\in\{\T,\F\}$: for $\F$ by the substitution lemma and eigenvariable variation; for $\T$
+      via $\proofctor{ForaL}$ with $\proofctor{SigmaAx}$ and $\proofctor{ForaR}$ (since the formula
+      parameter ranges over $\Fm_0$ by R).
+\item \indexentry{axm_meta_conecessitation} holds by quasi-quotation and the $\Holds(\F,\cdot)$
+      clause: the outer $C$ and $\varphi$ contribute their denoted trees inside the antecedent's
+      quotation.
+\item \indexentry{axm_meta_class_comprehension} and \indexentry{def_class_conditional} hold because
+      for R-assigned object-level parameters their quoted instances are derived in $\T$ by
+      $\proofctor{ComprAx}$ (with $\proofctor{SigmaAx}$) and $\proofctor{IfDef}$, respectively.
+\item \indexentry{thm_loeb} and \indexentry{thm_second_incompleteness} (stated in $\F$) evaluate to
+      $1$: if $\T\vdash\Holds(\T,\varphi)\to\varphi$ for $\varphi\in\Fm_0$, applying~(ii) yields
+      $\T\vdash\top\to\varphi$, hence $\T\vdash\varphi$; if $\T\vdash\neg\Holds(\T,\bot)$,
+      applying~(ii) yields $\T\vdash\neg\top$, so $\T$ is inconsistent. (Stated with $\T$ in place
+      of $\F$ they would fail by~(i), because $\T$ postulates no derivability conditions for
+      $\Holds(\T,\cdot)$.)
 \end{itemize}
 
-\phantomsection\label{par:r-guards}\emph{Implementation.} \code{quant\_inst\_guard} in \sourcefile{program/newchecker/07_theorems.ML}{newchecker/07\_theorems.ML} enforces
-R for instances of class-term variables (\code{VClass\_Expression}): the instance must be a
-variable or a quotation of an object-level class term (added 2026-12-05; every full load and site export since includes it). Formula variables need no
-check: $\proofctor{ForaL}$ and $\proofctor{ExisR}$ give the quantified variable the sort of the instance,
-and no instance has sort $\Fm$ (the instances are classes, class terms, small objects such as
-contexts and names, and truth values of sort $\mathsf{Bool}$, which need no restriction), so a
-quantifier over $\Fm$ is never instantiated by these rules. A context is a list of formula codes, so a context variable is a syntax variable as well: an
-instance of it must be a variable or a literal list of variables and quotations of object-level
-formulas (same function, 2026-12-05). Regression tests:
-\sourcefile{tests/sml_slices/slice_l_soundness_report.ML}{tests/sml\_slices/slice\_l\_soundness\_report.ML}.
+\paragraph{Scope of kernel guards versus $\mathcal L_R$.}
+In \sourcefile{program/newchecker/07_theorems.ML}{07\_theorems.ML}, \code{quant\_inst\_guard}
+enforces restriction~R on quantifier instances of class-term and context variables and rejects
+\code{VDec}. Proving that every raw let, explicit substitution and evaluation accepted by the full
+SML kernel remains inside $\mathcal L_R$ (or extending the semantic valuation beyond $\mathcal L_R$)
+remains an open proof obligation (\#8161).
 
-The guards just described check quantifier instances. The kernel's
-$\proofctor{SigmaAx}$/$\proofctor{ZetaAx}$ interfaces take class-term replacements;
-object-level classification is recorded by the checks in
-\sourcefile{program/newchecker/07_theorems.ML}{newchecker/07\_theorems.ML}. These facts do not constitute a recursive
-admissibility check for every raw let, substitution or syntax-valued evaluation.
-The extra restrictions defining $\mathcal L_R$ above are therefore explicit
-hypotheses of the paper argument. A kernel-wide correspondence remains work
-under \#8161, and is not established by the quantifier guards alone.
+\section{The set-theoretic model \texorpdfstring{$(V_\kappa,\mathcal P(V_\kappa))$}{(V\_kappa, P(V\_kappa))}}\label{sec:set-model}
 
-\paragraph{The intended model.} $\F$ is the theory of one admissible structure $M$, fixed but
-arbitrary; informally, $M$ is the universe of classes that the axioms are meant to describe.
-The proposed soundness theorem would say that every derivable statement
-holds in every admissible structure. Both that theorem and existence of
-such structures remain proof obligations below.
-
-\paragraph{Why $\F$ must be the theory of a structure.} Consistency of $\T$ alone is not enough.
-By G\"odel's second theorem $\T+\neg\mathrm{Con}(\T)$ is consistent, so some consistent complete
-extension of $\T$ contains $\Holds(\T,[\,]\vdash\bot)$; if $\F$ were that extension,
-$\proofctor{Credo}$ would derive $(\T,[\,]\vdash\bot)$. In an admissible structure $\Holds$ has its
-literal reading, so $\F$ contains $\Holds(\T,[\,]\vdash\bot)$ only if $\T$ really derives $\bot$.
-
-\subsection{What is proved, and relative to what}\label{sec:relative}
-\begin{enumerate}
-\item \textbf{Soundness (non-reflective part written, Section~\ref{sec:soundness-nonrefl}; the
-admissible fragment under restriction R in Section~\ref{sec:soundness-refl}; quantifier-instance guards are implemented, but closure of all kernel expressions under the fragment restrictions remains open; definitions are conservative by Section~\ref{sec:conservativity}).} Every derivation staying in the stated admissible fragment is valid in every such
-structure. The proof is an induction on derivations in an ordinary metatheory (ZFC is enough).
-Two cases are immediate from the definitions: a derivation in $\T$ is, by part 4, exactly what
-makes a statement about $\T$ hold; and $\proofctor{Omnis}$ and $\proofctor{Credo}$ are sound by the
-literal reading of $\Holds$. The postulated schemata \indexentry{axm_meta_instantiation}--\indexentry{def_exists_unique_binder} and the statements \indexentry{thm_loeb} and \indexentry{thm_second_incompleteness}
-hold under that reading, and so does \indexentry{axm_meta_class_comprehension} (Section~\ref{sec:semantics}, ``The postulated
-schemata under R''). \indexentry{thm_loeb} and \indexentry{thm_second_incompleteness} are stated in $\F$: they say that L\"ob's and G\"odel's theorems hold for
-$\T$, not that $\T$ derives them, which would need axioms about $\Holds(\T,\cdot)$ in $\T$ (today none).
-\item \textbf{The axioms hold in the proposed structure (checked on paper below; the
-reflective part is item 1 and GitLab \#8161).} Work in ZFC. Let $\kappa$ be an
-inaccessible cardinal such that the inaccessible cardinals below $\kappa$ are unbounded in
-$\kappa$. Take the subsets of $V_\kappa$ as classes, the elements of $V_\kappa$ as sets, and
-membership as membership; $c$ is a choice function on the nonempty subsets of $V_\kappa$ (AC).
-The classes form a set, $\mathcal P(V_\kappa)$, so truth of object-level formulas, whose
-quantifiers range over classes, is defined in ZFC by Tarski's clauses. Three facts are used
-throughout. (a) $V_\kappa$ is transitive and closed under subsets, pairs, unions and power sets,
-since $\kappa$ is a limit ordinal; hence a Dunaev pair of two sets is a set, and the class
-functions of $M$ with set arguments are the real functions between subsets of $V_\kappa$.
-(b) For $X\subseteq V_\kappa$: $X\in V_\kappa$ iff $|X|<\kappa$ (real cardinality), because
-$\kappa$ is regular (the ranks of the elements are bounded) and a strong limit
-($|V_\alpha|<\kappa$ for $\alpha<\kappa$). (c) The defined order (\indexentry{def_card_less_eq}, \indexentry{def_card_less}) is the real
-injection order between subsets of $V_\kappa$, by (a); the defined cardinality (\indexentry{def_cardinality}) of
-$K\subseteq V_\kappa$ is the real cardinal of $K$ if it is below $\kappa$, and otherwise
-$\mathrm{On}\cap\bigcap\emptyset=\mathrm{On}=\kappa$. In both cases $|K|$ is in bijection with $K$, because
-$|V_\kappa|=\kappa$. One line per row of the table of Section~\ref{sec:axioms}:
+Work in ZFC and assume there exists a strongly inaccessible cardinal $\kappa$ such that the
+inaccessible cardinals below $\kappa$ are unbounded in $\kappa$. Define a structure $M_\kappa$:
 \begin{itemize}[nosep]
-\item \emph{Comprehension} (\indexentry{axm_class_comprehension}): $\{x\mid\varphi\}$ denotes $\{a\in V_\kappa\mid\varphi(a)\}$,
- a subset of $V_\kappa$, hence a class; its members are exactly the sets satisfying $\varphi$.
-\item \emph{Extensionality} (\indexentry{axm_left_in_sound}, \indexentry{axm_right_in_sound}): $=$ is $\subseteq$ both ways, which on subsets of
- $V_\kappa$ is real equality; equal classes then have the same elements and the same memberships.
-\item \emph{Heredity} (\indexentry{axm_heredity}): a subset of an element of $V_\kappa$ is in $V_\kappa$, by (a).
-\item \emph{Power set} (\indexentry{axm_exponent}): $\mathcal P(X)$ of $M$ is $\{y\in V_\kappa\mid y\subseteq X\}$, the
- real power set of $X$ by (a); it lies in $V_\kappa$ for $X\in V_\kappa$.
-\item \emph{$\in$-induction} (\indexentry{axm_regularity}): if every set that is a subset of $K$ belongs to $K$, a set of
- least rank outside $K$ would be a subset of $K$, so none exists, and $V_\kappa\subseteq K$.
-\item \emph{Limitation of size} (\indexentry{axm_size_limitation}): $|V|=\kappa$ by (c), so $|X|\prec|V|$ says $|X|<\kappa$,
- which is $X\in V_\kappa$ by (b).
-\item \emph{Pairing}: $\{a,b\}\in V_\kappa$ for $a,b\in V_\kappa$, by (a).
-\item \emph{Infinity} (\indexentry{axm_omega_is_set}): $\mathsf{Ind}$ (\indexentry{def_inductive_class}) has its real meaning, so $\omega$ of $M$ (\indexentry{def_omega}, the sets in
- every inductive class) is the real $\omega$: the real $\omega$ is an inductive class, and every
- inductive class contains every natural number. And $\omega\in V_\kappa$, as $\kappa>\omega$.
-\item \emph{Tarski's axiom} (\indexentry{axm_tarski_universes}): every $x\in V_\kappa$ lies in $V_\mu$ for an inaccessible
- $\mu$ with $\operatorname{rank}(x)<\mu<\kappa$, which exists by the hypothesis on $\kappa$, and
- $V_\mu\in V_\kappa$. $V_\mu$ is a universe (\indexentry{def_class_universe}): $\omega\in V_\mu$; it is transitive,
- hereditary, powerful and pairful, as in (a); and it is tight (\indexentry{def_tight_class}), because for
- $B\subseteq V_\mu$, $B\prec V_\mu$ says $|B|<\mu$ by (c), which is $B\in V_\mu$ as in (b) with $\mu$
- for $\kappa$. Only this row uses the inaccessibles below $\kappa$.
-\item \emph{Global choice} (\indexentry{axm_global_choice}): if some set satisfies $\varphi$, the class of such sets is a
- nonempty subset of $V_\kappa$, and $\varepsilon x.\varphi$ denotes its element chosen by $c$.
-\item \emph{Cardinal order} ($|A|\prec|B|\leftrightarrow A\prec B$): $|A|$ and $A$ are in bijection,
- and so are $|B|$ and $B$, by (c); the injection order does not change under bijections.
-\item \emph{$V$ is a universe}: the argument of the Tarski row with $\kappa$ in place of $\mu$.
-\item \emph{Union}: $\bigcup x\in V_\kappa$ for $x\in V_\kappa$, by (a).
-\item \emph{$\sigma$, $\zeta$}: an explicit substitution or let with object-level arguments denotes
- its body under the assignment $\rho[x:=\sem{t}_\rho]$; so does $\varphi[t/x]$, by the substitution
- lemma (induction on $\varphi$; capture is avoided by renaming), and so does
- $\exists(x{:}\Class)(x=t\wedge\varphi)$ when $x\notin\mathrm{FV}(t)$, because $x$ ranges over all
- classes, including the value of $t$.
-\item \emph{Definitions}: each defined symbol is interpreted by its defining formula, which is
- object-level, so the definitional axiom is true. For an operation the axiom is
- $\forall y\,(y\in f(\vec v)\leftrightarrow\delta_f)$, and it can hold only if $\delta_f$ implies
- that $y$ is a set; the kernel requires $y\set$ as a conjunct of $\delta_f$. The one exception,
- $\omega$ (\indexentry{def_omega}), still holds: a proper class $y$ belongs to no class, and $V$ is an inductive class, so
- both sides are false for it.
-\item \emph{Binder definitions}: the same, for $\exists^{\le1}$, $\exists!$ and $\iota$. $\iota$
- then denotes the class of $\mathsf{def_description}$, which is the clause of part~2 of the
- definition of admissible structures.
-\item \emph{Conditional} ($\proofctor{IfDef}$): the conditional denotes the value of $A$ if $\varphi$
- is true and of $B$ otherwise, and so does $c(\varphi,A,B)$, by the lemma of
- Section~\ref{sec:axioms}, whose proof uses only comprehension and extensionality.
-\item \emph{Logical axioms}: $\proofaxiom{1}$--$\proofaxiom{13}$, $\proofctor{IffFwd}$, $\proofctor{IffBwd}$ and $\proofctor{IffIntro}$ are propositional tautologies, true under the
- two-valued reading; $\proofaxiom{0}$ holds because $\mathcal P(V_\kappa)$ is not empty.
+\item $\sem{\Class} = \mathcal P(V_\kappa)$, with membership $X\in^{M_\kappa} Y$ defined as
+      $X\in V_\kappa\wedge X\in Y$; thus the sets of $M_\kappa$ are precisely the elements of
+      $V_\kappa$.
+\item By AC in ZFC, fix a set-choice function $c : \mathcal P(V_\kappa)\setminus\{\emptyset\}\to V_\kappa$
+      with $c(A)\in A$, and a class-choice function
+      $c_{\mathrm{cl}} : \mathcal P(\mathcal P(V_\kappa))\setminus\{\emptyset\}\to\mathcal P(V_\kappa)$
+      with $c_{\mathrm{cl}}(\mathcal A)\in\mathcal A$.
 \end{itemize}
-No row needs a further hypothesis. Limitation of size and the universe rows use that $\kappa$
-(or $\mu$) is regular and a strong limit; the Tarski row also needs the inaccessibles below
-$\kappa$; the other rows need only that $\kappa$ is a limit ordinal above $\omega$. Limitation of size,
-cardinal order and global choice use AC in the metatheory. The postulated statements outside the table (the reflective
-conditional schema \indexentry{def_class_conditional}, the reflective schemata \indexentry{axm_meta_instantiation}--\indexentry{axm_meta_class_comprehension}, \indexentry{thm_loeb} and \indexentry{thm_second_incompleteness}) are not axioms of
-$\T$ and belong to item 1.
-\item \textbf{Conditional relative consistency (Section~\ref{sec:soundness-refl}, corollary).}
-By 1 and 2, consistency of the stated metatheory implies that the restricted calculus does not derive
-$(\F,[\,]\vdash\bot)$, for $\T$ with its definitions, by Section~\ref{sec:conservativity} also for $\T$
-without them. Admissibility for the
-reflective language rests on the construction under R in Section~\ref{sec:semantics}.
-\item \textbf{Limits of internal consistency proofs.} G\"odel's second incompleteness theorem
-applies to a consistent, effectively axiomatised theory with sufficient arithmetic and a
-standard arithmetised provability predicate satisfying the derivability conditions: such a
-theory cannot prove its own associated consistency sentence. This is not a theorem about
-all recursively axiomatised theories, nor a prohibition on external consistency proofs.
-Applying it to a particular encoding of MKTD1 requires establishing those hypotheses;
-the relative consistency argument above instead states its metatheoretic assumptions explicitly.
-Correctness of the SML program relative to a precise specification could
-be a mathematical theorem, but has not been proved here. Current evidence
-consists of kernel checks, tests and partial models (GitLab \#8125).
-\end{enumerate}
+Because $\mathcal P(V_\kappa)$ is a set in ZFC, Tarski truth for all $\Fm_0$ formulas (whose class
+quantifiers range over $\mathcal P(V_\kappa)$) and the Stage-2 valuation $V(e,\rho)$ on
+$\mathcal L_R$ are ordinary set-level definitions in ZFC.
 
-\appendix
-\subsection{Soundness of the non-reflective rules}\label{sec:soundness-nonrefl}
-Fix an admissible structure $M$. A statement $(T,C\vdash u)$ whose slots are quotations of
-object-level formulas, $C=[\q{\gamma_1},\dots,\q{\gamma_n}]$ and $u=\q{\varphi}$, is
-\emph{valid in $M$} if for every assignment $\rho$ with $\sem{\gamma_i}_\rho=1$ for all $i$ also
-$\sem{\varphi}_\rho=1$. We show: every rule below takes valid premises to a valid conclusion,
-and every axiom instance is valid. By induction on derivations, every derivation that uses only
-these rules ends in a valid statement. The theory $T$ plays no role in these cases. The rules are
-those of the proof constructors in \sourcefile{program/types/typetheory.ML}{program/types/typetheory.ML} except $\proofctor{Omnis}$,
-$\proofctor{Credo}$ and the postulated schemata; those are the reflective part (\#8161).
+Three standard properties of $V_\kappa$ govern $M_\kappa$:
+(a)~$V_\kappa$ is transitive and closed under subsets, unordered and Dunaev pairs, unions and power
+sets, so internal class functions on set domains coincide with set-theoretic functions between
+subsets of $V_\kappa$;
+(b)~for $X\subseteq V_\kappa$, $X\in V_\kappa$ iff $|X|<\kappa$ (since $\kappa$ is regular and a
+strong limit);
+(c)~the defined injection order (\indexentry{def_card_less_eq}, \indexentry{def_card_less}) is
+set-theoretic injection on $\mathcal P(V_\kappa)$, and the defined cardinality
+(\indexentry{def_cardinality}) $|K|^{M_\kappa}$ equals the ZFC cardinal $|K|$ when $|K|<\kappa$ and
+$\mathrm{On}^{M_\kappa}=\kappa$ when $|K|=\kappa$; in both cases $|K|^{M_\kappa}$ is in bijection
+with $K$ because $|V_\kappa|=\kappa$.
 
-\paragraph{Substitution lemma.} If $o$ is free for $x$ in $\varphi$ (no free variable of $o$ is
-captured), then $\sem{\varphi[o/x]}_\rho=\sem{\varphi}_{\rho[x:=\sem{o}_\rho]}$, and likewise for
-class terms. In the mathematical proof by induction on $\varphi$, the binder
-case may choose a fresh bound variable. The implementation in
-\sourcefile{program/newchecker/04_subst.ML}{newchecker/04\_subst.ML} is partial. When inserting a replacement
-would capture a free variable, the variable-substitution clause returns
-\code{NONE}. For example, substituting $y$ for $x$ in
-$\exists(y:\Class)\,(x\in y)$ is refused. A formula-code slot in a
-literal sequent also refuses substitution when its occurrence check finds a
-possible target. These checks cover particular clauses; extending the lemma
-to all reflective expressions requires the closure conditions of restriction R.
-
-\paragraph{Typing lemma.} For every object $o$ and every typed assignment $\rho$, $\sem{o}_\rho$
-satisfies the type $A_o$ of $o$. \emph{Proof.} Induction on $o$: a variable by the typing of
-$\rho$; a class term denotes a class and a formula a truth value, by the clauses of part~1;
-$\sigma$ and $\zeta$ have the type of their body, whose value is taken under the typed assignment
-$\rho[x:=\sem{t}_\rho]$. The kernel computes $A_o$ from the syntax of $o$ (\code{typeof} in
-\sourcefile{program/newchecker/03_printers.ML}{newchecker/03\_printers.ML}) and refuses objects whose type it cannot compute, such as
-$\mathsf{eval}(u)$ for $u$ not a literal quotation. \qed
-
-\paragraph{Cases.}
-\begin{itemize}
-\item $\proofctor{Ident}$, $\modellink{proofs/rule_in_context.html}{\mathsf{InCtx}}$, $\proofctor{Weak}$, $\proofctor{Weakening}$: adding
-hypotheses only shrinks the set of assignments to check; $\varphi$ from $[\varphi]$ is trivial.
-\item $\proofctor{Cut}$, $\proofctor{MP}$: if every $\rho$ satisfying $C_1$ makes $\varphi$ true
-and every $\rho$ satisfying $C_2$ makes $\psi$ true, then every $\rho$ satisfying
-$C_1,C_2\setminus\varphi$ makes $\psi$ true; $\proofctor{MP}$ is the case
-$\varphi\to\psi$.
-\item Propositional rules $\proofctor{ImplL}/\proofctor{ImplR}$, $\proofctor{AndR}$, $\proofctor{And1L}/\proofctor{And2L}$,
-$\proofctor{Or1R}/\proofctor{Or2R}$, $\proofctor{OrL}$, $\proofctor{NegL}/\proofctor{NegR}$: each is the truth table of its
-connective applied pointwise in $\rho$; $\proofctor{NegR}$ uses that $\bot$ is false under every
-$\rho$.
-\item $\proofaxiom{1}$--$\proofaxiom{11}$, $\proofaxiom{13}$, $\proofctor{IffFwd}$, $\proofctor{IffBwd}$, $\proofctor{IffIntro}$: tautologies, valid under every $\rho$; $\proofaxiom{12}$ (excluded middle)
-because $\sem{\cdot}_\rho$ is two-valued. $\proofaxiom{0}$: $\sem{\Class}$ is not empty.
-\item $\proofctor{ForaL}$, $\proofctor{ExisR}$: by the substitution lemma
-$\sem{\varphi[o/x]}_\rho=\sem{\varphi}_{\rho[x:=\sem{o}_\rho]}$, and by the typing lemma
-$\sem{o}_\rho$ satisfies the type $A_o$ over which the quantifier ranges (the kernel builds the
-quantifier at exactly $A_o$, \code{typeof va} in \sourcefile{program/newchecker/05_rules.ML}{newchecker/05\_rules.ML}), so
-$\rho[x:=\sem{o}_\rho]$ is again a typed assignment.
-\item $\proofctor{ForaR}$, $\proofctor{ExisL}$: the eigenvariable $y$ is not free in $C$ or the
-conclusion (checked by the kernel rule), so every $\rho$ satisfying $C$ can be varied at $y$
-freely among the values of its type. The kernel gives $y$ the sort of the bound variable $x$
-(\code{mk\_tyvar\_large\_obj} in \sourcefile{program/newchecker/05_rules.ML}{newchecker/05\_rules.ML}), so these are exactly the values
-the quantifier ranges over; with the substitution lemma for the variable $y$ the premise gives the
-conclusion for every value of the bound variable.
-\item Axioms of the table ($\proofctor{ComprAx}$, $\proofctor{LeftInSoundAx}$, $\proofctor{RightInSoundAx}$,
-$\proofctor{HeredityAx}$, $\proofctor{PowSetAx}$, $\proofctor{EpsIndAx}$, $\proofctor{SizeLimAx}$,
-$\proofctor{PairSetAx}$, $\proofctor{OmegaSetAx}$, $\proofctor{CardLessOrderAx}$,
-$\proofctor{TarskiAx}$, $\proofctor{EpsChoiceAx}$, $\proofctor{SigmaAx}$,
-$\proofctor{ZetaAx}$ and their class versions): valid
-because an admissible structure makes every axiom of Section~\ref{sec:axioms} true; for the
-structure of item 2 this is checked row by row there.
-$\proofctor{SigmaAx}$/$\proofctor{ZetaAx}$ are the substitution lemma read as equations.
-\item Definition rules $\proofctor{KernelDef}$, $\proofctor{BinderDef}$,
-$\proofctor{IfDef}$: a defined symbol denotes, by the clause of its definition, exactly the value of
-its defining body, so the defining equation or equivalence is valid. The kernel checks that the
-body is object-level and closed apart from the parameters, which is what makes this clause
-well-defined.
-\item $\proofctor{InT}$: see Section~\ref{sec:soundness-refl}.
-\end{itemize}
-Statements whose slots are letters of sort $\Fm$ or contain $\Holds$, $\mathsf{eval}$,
-$\mathsf{FFI}$, $\mathsf{IFV}$, and the rules $\proofctor{Omnis}$, $\proofctor{Credo}$ and the postulated
-schemata, are covered in Section~\ref{sec:soundness-refl}, under restriction R.
-
-\subsection{Soundness of the admissible fragment under R}\label{sec:soundness-refl}
-Fix an admissible structure $M$ and read every expression by the values $V(e,\rho)$ of
-Section~\ref{sec:semantics} (``Well-definedness: a construction under restriction R''), for
-R-assignments $\rho$ (syntax variables, contexts included, receive object-level trees).
-A statement $(W,C\vdash u)$ with $W\in\{\T,\F\}$ is \emph{valid} if for every R-assignment
-$\rho$, when every formula of the context that $C$ denotes has value $1$, the formula that $u$
-denotes has value $1$. By the clause for $\Holds(\F,\cdot)$, $S$ is valid exactly when
-$\Holds(\F,S)$ has value $1$. A derivation is \emph{plain} if it uses no $\proofctor{Omnis}$, no
-$\proofctor{Credo}$ and no unchecked postulate.
-
-\paragraph{Theorem (restricted scope).} Every statement with a derivation
-whose expressions, substitutions, instances and intermediate statements all
-belong to $\mathcal L_R$ is valid. The calculus consulted by $\Holds(\T,\cdot)$
-is this same restricted calculus, so its derivations obey these conditions
-as well. Moreover, the conclusion of a plain
-derivation of a $\T$-statement is derivable in the calculus of $\T$, the calculus that the clause
-for $\Holds(\T,\cdot)$ consults.
-
-\emph{Proof.} Induction on the height of derivations, for both claims together.
+\begin{proposition}[Satisfaction of MKTD1 axioms in $M_\kappa$]
+Every axiom and checked definition rule of MKTD1 holds in $M_\kappa$:
+\end{proposition}
 \begin{itemize}[nosep]
-\item The rules of Section~\ref{sec:soundness-nonrefl}: the cases there hold verbatim with $V$ in
- place of $\sem{\cdot}$, because the clauses for connectives, quantifiers and definitions are the
- same. Let and explicit substitution use the environment-closure lemma above;
- no reflective code is assigned to a syntax variable. The quantifier cases with an instance of a syntax variable need the instance to denote an
- object-level tree, so that $\rho[x:=\text{tree}]$ is again an R-assignment: this is restriction R,
- enforced by \code{quant\_inst\_guard} for class terms and contexts (formula variables are never
- instantiated by these rules). The substitution lemma applies because the kernel refuses to
- substitute where the variable is free in a quoted slot. A plain $\T$-derivation uses only rules
- of $\T$, so its conclusion is $\T$-derivable.
-\item $\mathsf{Ext}$: validity does not depend on the theory symbol.
-\item $\proofctor{Omnis}$, premise $(W,C\vdash\varphi)$ derived, conclusion
- $(\F,[\,]\vdash\Holds(W,C\vdash\varphi))$. For $W=\F$ the premise is valid by the
- induction hypothesis, so the $\Holds(\F)$ clause gives value $1$ under every $\rho$. For $W=\T$
- the formula $\Holds(\T,\cdot)$ has value $1$ when the statement is $\T$-derivable. A derivation of
- a $\T$-statement can contain $\proofctor{Omnis}$ or $\proofctor{Credo}$ only above a $\proofctor{Credo}$
- whose conclusion is that $\T$-statement (the only other rule that turns an $\F$-statement into a
- $\T$-statement is $\proofctor{InT}$, whose premise is plain); by the $\proofctor{Credo}$ case below,
- the statement is then $\T$-derivable; otherwise the derivation is plain and the second claim
- applies.
-\item $\proofctor{Credo}$, premise $(\F,[\,]\vdash\Holds(S))$ valid by the induction hypothesis, so
- $\Holds(S)$ has value $1$. If $S$ is about $\F$, the clause says that $S$ is valid. If $S$ is
- about $\T$, the clause says that $S$ is $\T$-derivable (in particular the second claim holds), and
- a $\T$-derivation is plain, so $S$ is valid by the induction hypothesis applied to that
- derivation; its height is not bounded by the current one, so the claim for plain
- $\T$-derivations is proved first, by its own induction (the cases above without
- $\proofctor{Omnis}$ and $\proofctor{Credo}$), and used here.
-\item $\mathsf{eval}$ and $\Holds$ inside formulas need no rule: their values are given by their
- clauses, and the rules above treat them as atoms.
-\item The postulated schemata \indexentry{axm_meta_instantiation}--\indexentry{axm_meta_class_comprehension} and \indexentry{thm_loeb}, \indexentry{thm_second_incompleteness}: each instance is valid by
- Section~\ref{sec:semantics}, ``The postulated schemata under R''. \indexentry{def_class_conditional}, the remaining unchecked general
- definition, is valid by Section~\ref{sec:conservativity}, ``Unchecked general definitions''.
-\item $\proofctor{InT}$, premise $(\F,C\vdash\varphi)$ derived plainly, conclusion
- $(\T,C\vdash\varphi)$. Validity does not depend on the theory symbol. For the second claim:
- translate the supplied plain proof by induction on its tree. Each axiom leaf uses its
- counterpart in the calculus of $\T$. A checked defining equation uses the same definition
- with the same arguments. At a logical or structural inference, apply the same rule to the
- translated premises: it keeps their common theory and its conditions on expressions,
- contexts and variables are unchanged. At an $\proofctor{InT}$ node use the translation
- of its premise directly. This changes only the outer theory of each judgement;
- $C$, $\varphi$ and every theory symbol quoted inside them are preserved.
- This argument concerns the supplied proof within the stated fragment. For instance,
- $\proofctor{Credo}(\proofctor{Omnis}(p))$ proves the same statement as $p$ but fails the
- kernel's proof condition even when $p$ passes.
+\item \emph{Comprehension} ($\proofctor{ComprAx}$, \indexentry{axm_class_comprehension}):
+      $\{x\mid\varphi\}$ denotes $\{a\in V_\kappa\mid\sem{\varphi}_{\rho[x:=a]}=1\}\subseteq V_\kappa$,
+      whose members in $M_\kappa$ are the elements of $V_\kappa$ satisfying $\varphi$.
+\item \emph{Extensionality} ($\proofctor{LeftInSoundAx}$, $\proofctor{RightInSoundAx}$,
+      \indexentry{axm_left_in_sound}, \indexentry{axm_right_in_sound}): mutual inclusion
+      $X\subseteq Y\wedge Y\subseteq X$ on subsets of $V_\kappa$ is set-theoretic equality.
+\item \emph{Heredity, power set, pairing, union} (\indexentry{axm_heredity},
+      \indexentry{axm_exponent}, \indexentry{axm_pair_set}, \indexentry{thm_union}): immediate from~(a).
+\item \emph{$\in$-induction} ($\proofctor{EpsIndAx}$, \indexentry{axm_regularity}): if every
+      $x\in V_\kappa$ with $x\subseteq K$ satisfies $x\in K$, an element of $V_\kappa\setminus K$
+      of minimal rank cannot exist, so $V_\kappa\subseteq K$.
+\item \emph{Limitation of size and cardinal order} ($\proofctor{SizeLimAx}$,
+      $\proofctor{CardLessOrderAx}$, \indexentry{axm_size_limitation},
+      \indexentry{axm_card_less_order}): $|V|^{M_\kappa}=\kappa$ by~(c), so
+      $|X|\prec|V|$ iff $|X|<\kappa$ iff $X\in V_\kappa$ by~(b); bijections $K\cong|K|^{M_\kappa}$
+      give $|A|\prec|B|\leftrightarrow A\prec B$.
+\item \emph{Infinity} ($\proofctor{OmegaSetAx}$, \indexentry{axm_omega_is_set}):
+      $\omega^{M_\kappa}$ (\indexentry{def_omega}) equals the von Neumann $\omega\in V_\kappa$ since
+      $\kappa>\omega$.
+\item \emph{Tarski's axiom} ($\proofctor{TarskiAx}$, \indexentry{axm_tarski_universes}): each
+      $x\in V_\kappa$ satisfies $x\in V_\mu\in V_\kappa$ for some inaccessible $\mu$ with
+      $\max(\omega,\operatorname{rank}(x))<\mu<\kappa$; $V_\mu$ satisfies
+      \indexentry{def_class_universe} (including tightness \indexentry{def_tight_class}) by (a)--(c)
+      at $\mu$.
+\item \emph{Set choice and class choice} ($\proofctor{EpsChoiceAx}$, $\proofctor{EpsClassAx}$,
+      \indexentry{axm_global_choice}, \indexentry{axm_class_epsilon}): selected directly by $c$ on
+      non-empty subsets of $V_\kappa$ and by $c_{\mathrm{cl}}$ on non-empty subcollections of
+      $\mathcal P(V_\kappa)$.
+\item \emph{Explicit substitution, let, definitions, and logical axioms}
+      ($\proofctor{SigmaAx}$, $\proofctor{ZetaAx}$, $\proofctor{KernelDef}$,
+      $\proofctor{BinderDef}$, $\proofctor{IfDef}$, $\proofaxiom{0}$--$\proofaxiom{13}$,
+      $\proofctor{IffFwd}$, $\proofctor{IffBwd}$, $\proofctor{IffIntro}$): $\sigma$ and $\zeta$
+      hold by the semantic substitution lemma; defined symbols and binders denote their object-level
+      definiens (whose $z\set$ guard matches $z\in V_\kappa$, with $q=V_\kappa$ covering $\omega$);
+      and two-valued truth validates $\proofaxiom{1}$--$\proofaxiom{13}$ while
+      $\emptyset\in\mathcal P(V_\kappa)$ witnesses $\proofaxiom{0}$.
 \end{itemize}
-\qed
 
-\paragraph{Corollary (conditional relative consistency).} If an admissible structure exists (item 2
-of Section~\ref{sec:relative}, in ZFC with the inaccessibles stated there), then in the restricted calculus
-$(\F,[\,]\vdash\bot)$ is not derivable, since it is not valid; and $(\T,[\,]\vdash\bot)$ is not
-derivable either, by $\mathsf{Ext}$. Hence the consistency of ZFC plus those inaccessibles implies
-that this restricted calculus does not derive $\bot$. Transferring this conclusion
-to the full SML kernel requires proving that its admitted derivations stay in
-$\mathcal L_R$, or extending the semantic construction. The proof here is the
-induction above, carried out in that theory. \qed
+\section{Soundness and conditional relative consistency}\label{sec:soundness}
 
-\subsection{Conservativity of definitions}\label{sec:conservativity}
-(AstraTasks ASTRA-04.) Let $\T_0$ be $\T$ without defined symbols and $\T_1$ its extension by the
-definitions accepted by the store \code{KernelDefinitions} (\sourcefile{program/newchecker/06_definitions.ML}{newchecker/06\_definitions.ML}).
-The store accepts five forms:
-\begin{enumerate}[nosep]
-\item predicate symbols, $P(\bar x):\leftrightarrow\varphi(\bar x)$;
-\item class symbols, $c(\bar x):=t(\bar x)$;
-\item membership class symbols, $z\in c(\bar x):\leftrightarrow \mathrm{Set}(z)\wedge\varphi(z,\bar x)$;
-\item binder symbols (rule $\proofctor{BinderDef}$: $!$, $\exists!$, $\iota$), whose definiens has a
- formula parameter;
-\item the class conditional (rule $\proofctor{IfDef}$, D12), $\mathrm{if}\ \varphi\ \mathrm{then}\ A\
- \mathrm{else}\ B:=\{z\mid(\varphi\wedge z\in A)\vee(\neg\varphi\wedge z\in B)\}$.
-\end{enumerate}
-The store checks for each: the head is new; the arguments of the head are distinct variables; the
-definiens is object-level and has no free variable outside the parameters; the definiens does not
-mention the symbol being defined (so the definitions are well ordered by registration); for form
-3, $\mathrm{Set}(z)$ is a top-level conjunct (the only exception is the built-in $\omega$,
-$z\in\omega:\leftrightarrow\forall q\,(\mathrm{Ind}(q)\to z\in q)$, whose members are sets because
-the universal class is inductive); for form 4, the side conditions of the binder (the bound names
-are distinct and not free in the body).
+Fix any admissible structure $M$. A statement $(W,C\vdash u)$ with $W\in\{\T,\F\}$ in $\mathcal L_R$
+is \emph{valid in $M$} if for every R-assignment $\rho$, whenever every formula tree denoted by $C$
+under $\rho$ evaluates to $1$ under $V(\cdot,\rho)$, the formula tree denoted by $u$ evaluates to
+$1$. By structural induction on $\mathcal L_R$-expressions, two auxiliary facts hold:
+(1)~\emph{Substitution lemma:} when $e[o/x]$ is defined and $o$ satisfies the binding condition of
+$\mathcal L_R$, $V(e[o/x],\rho) = V(e,\rho[x:=V(o,\rho)])$;
+(2)~\emph{Typing lemma:} for every object $o$ whose annotation $A_o$ is accepted by \code{typeof},
+$V(o,\rho)$ satisfies $\sem{A_o}$.
 
-\paragraph{Theorem.} $\T_1$ is a conservative extension of $\T_0$, and every formula of $\T_1$ is
-equivalent in $\T_1$ to its translation into $\T_0$.
+\begin{theorem}[Soundness on the admissible fragment $\mathcal L_R$]
+Every statement $(W,C\vdash u)$ ($W\in\{\T,\F\}$) with a derivation whose expressions,
+substitutions, quantifier instances, and intermediate statements all lie in $\mathcal L_R$ is valid
+in $M$. Furthermore, every plain derivation of a $\T$-statement yields a statement derivable in the
+plain calculus consulted by $\Holds(\T,\cdot)$.
+\end{theorem}
+\begin{proof}
+First, induction on plain derivations (without $\proofctor{Omnis}$, $\proofctor{Credo}$ or unchecked
+postulates) establishes validity of every plain derivation: structural rules shrink or preserve
+satisfying R-assignments; propositional rules and logical axioms hold by two-valued truth tables;
+$\proofctor{ForaL}$ and $\proofctor{ExisR}$ preserve R-assignments by the quantifier instance
+guards, the substitution lemma, and the typing lemma; $\proofctor{ForaR}$ and $\proofctor{ExisL}$
+vary the fresh eigenvariable across the semantic carrier of its bound annotation; axioms and
+checked definitions hold in $M$ by definition of an admissible structure; and expanding
+$\proofctor{Thm}$ citations preserves plainness.
 
-\emph{Proof.} Form 3 is form 2 with $t=\{z\mid\mathrm{Set}(z)\wedge\varphi\}$: by
-$\proofctor{ComprAx}$ (impredicative, $\varphi$ object-level) this term satisfies the defining
-equivalence, and by extensionality it is the only class that does; the conjunct $\mathrm{Set}(z)$
-is what makes the equivalence consistent with ``only sets are elements'' (without it,
-$z\in c:\leftrightarrow\top$ would make every class a set). Forms 4 and 5 are forms 1 and 2 with a
-parameter. Define the translation $e^*$ by replacing, innermost first, every defined symbol by its
-definiens with the arguments substituted; it terminates because the definitions are well
-ordered, and it is capture-free because the definiens is closed apart from its parameters and
-substitution renames bound variables (Section~\ref{sec:soundness-nonrefl}, substitution lemma;
-for form 4 the binder's side conditions are exactly what the renaming needs). Then (a) $e^*=e$
-for $e$ in the language of $\T_0$; (b) $*$ commutes with substitution; (c) the translation of a
-defining axiom is a logical truth or an instance of $\proofctor{ComprAx}$; (d) the translation of
-every other axiom or rule instance of $\T_1$ is an axiom or rule instance of $\T_0$, by (b) and
-because the axioms of $\T$ are schemata closed under substitution. By induction on derivations,
-$\T_1\vdash S$ implies $\T_0\vdash S^*$, and with (a) conservativity follows; the equivalence
-$e\leftrightarrow e^*$ is proved in $\T_1$ by unfolding the defining axioms. \qed
+Second, induction on general $\mathcal L_R$-derivations handles the remaining rules:
+\begin{itemize}[nosep]
+\item $\proofctor{InT}$: its premise $(\F,C\vdash u)$ has a plain derivation; relabelling the outer
+      theory $\F$ to $\T$ at every node translates it into a plain $\T$-derivation, and validity is
+      independent of the outer theory label.
+\item $\proofctor{Omnis}$ from $(W,C\vdash u)$: for $W=\F$, the induction hypothesis gives validity
+      of $(\F,C\vdash u)$, so $\Holds(\F,C\vdash u)=1$; for $W=\T$, any derivation of a
+      $\T$-statement either is plain or ends above a $\proofctor{Credo}$ concluding a
+      $\T$-statement, both of which yield plain $\T$-derivability, so $\Holds(\T,C\vdash u)=1$.
+\item $\proofctor{Credo}$ from $(\F,[\,]\vdash\Holds(S))$: the induction hypothesis gives
+      $\Holds(S)=1$; for $S$ in $\F$ this is validity of $S$ directly, and for $S$ in $\T$ it gives
+      a plain $\T$-derivation of $S$, which is valid by the first induction.
+\item Allow-listed postulated schemata: valid under R by Section~2.
+\end{itemize}
+\end{proof}
 
-\paragraph{Unchecked general definitions.} \code{new\_general\_definition} emits its statement
-without any check, so each of its names is an axiom, not a definition. The allow-list contains
-exactly \indexentry{def_class_conditional} (\modellink{definitions/def_class_conditional.html}{\code{def\_class\_conditional}}, the defining equation of form 5 lifted to a schema
-about $\W$), \indexentry{axm_meta_instantiation}--\indexentry{axm_meta_class_comprehension} and \indexentry{thm_loeb}, \indexentry{thm_second_incompleteness}. Each is shown valid under R in
-Section~\ref{sec:semantics} (``The postulated schemata under R''); \indexentry{def_class_conditional} because for object-level
-$\psi$, $A$, $B$ (R) its quoted equation is an instance of $\proofctor{IfDef}$, derivable in $\T$
-and so in $\F$. They are therefore sound, but they are axioms: the soundness theorem
-(Section~\ref{sec:soundness-refl}) covers them through these arguments, not through this section.
+\begin{corollary}[Conditional relative consistency]
+If ZFC with a strongly inaccessible limit of inaccessible cardinals is consistent, then no
+$\mathcal L_R$-derivation of MKTD1 derives $(\F,[\,]\vdash\q{\bot})$ or $(\T,[\,]\vdash\q{\bot})$.
+\end{corollary}
+\begin{proof}
+Under that hypothesis Section~\ref{sec:set-model} constructs the admissible structure $M_\kappa$, in
+which $V(\bot,\rho)=0$, so neither $(\F,[\,]\vdash\q{\bot})$ nor $(\T,[\,]\vdash\q{\bot})$ is valid.
+\end{proof}
 
-\paragraph{Scope of the kernel checks.}
-The proof above assumes that its derivation stays in $\mathcal L_R$.
-The \hyperref[par:r-guards]{quantifier guards} check particular instances.
-In particular they reject \code{VDec} explicitly. The object-level tests
-\code{is\_object\_level\_fm0} and \code{is\_object\_level\_class0} inspect
-formulas and class terms; a decoded object belongs to a different syntactic
-category. A correspondence proof must also account for the other ways that
-syntax can enter a derivation (\#8161).
-
-\section{The implementation}\label{sec:gaps}
-\subsection{Correspondence}
-The syntax is in \sourcefile{program/types/typetheory.ML}{program/types/typetheory.ML} and \sourcefile{program/newchecker/01_core_ast.ML}{program/newchecker/01\_core\_ast.ML};
-substitution and freeness in \sourcefile{program/newchecker/04_subst.ML}{04\_subst.ML}; rules and axioms in \sourcefile{program/newchecker/05_rules.ML}{05\_rules.ML} and
-\sourcefile{program/newchecker/06_definitions.ML}{06\_definitions.ML}; the kernel in \sourcefile{program/newchecker/07_theorems.ML}{07\_theorems.ML}, where a statement is accepted only
-as the result of a rule (abstract type \code{Thm}).
-\begin{center}\small
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.3\textwidth}>{\raggedright\arraybackslash}p{0.65\textwidth}@{}}
-\toprule
-model & SML\\
-\midrule
-$E_s$ (trees of syntax sort $\Expr{s}$) & \code{'a expression}, with \code{EVar}, \code{EInject}, \code{EAnti}, \code{EEval}, \code{ESubst}, \code{ELet}, \code{EIf}, \code{HQuote}\\
-class terms, formulas & \code{Class\_p}, \code{Truth\_p}; defined symbols \code{CpSymbol}, \code{TpSymbol}\\
-$\varepsilon$, $\{x\mid\cdot\}$; binder payload $(x{:}A).\varphi$ & \code{CpEps}, \code{CpKappa}; \code{Fm\_TyBound\_t}\\
-defined binders $B$, $C$ & \code{TpBinder}, \code{CpBinder}; definitions in \code{KernelDefinitions}; rule \code{BinderDef}\\
-types, objects & \code{Huge\_Col}, \code{Small\_Col}; \code{Large\_Obj}, \code{Small\_Obj}\\
-$\Fm_0$ & \code{KernelDefinitions.is\_object\_level\_fm0}\\
-derivation & \code{Prf}, a datatype with one constructor per rule\\
-\bottomrule
-\end{tabular}
-\end{center}
-SML has only parametric polymorphism, so the family $(E_s)_{s\in S}$, a nested inductive type,
-is written as \code{'a expression} with \code{EAnti} at type \code{'a expression expression}.
-Functions over all metalevels would need polymorphic recursion; the kernel therefore unrolls a
-fixed number of metalevels (up to $\Expr{\Expr{\Expr{\Fm}}}$) and writes one function per
-metalevel. Each sort is a polymorphic pattern datatype (\code{Class\_p}, \code{Truth\_p}, \dots)
-tied with the others in one mutual recursion; mathematically this is the initial algebra of the
-signature.
-
-\subsection{Differences from the model}
-\begin{enumerate}[label=\textbf{D\arabic*.},leftmargin=*]
-\item[\textbf{D4.}] \textbf{Three variable wrappers.} Since 2026-12-03 every binder carries the
-same payload $(x{:}A).\varphi$ (\code{Fm\_TyBound\_t}); the second binder form is gone. Still
-left: besides \code{Variable\_t} and \code{TyVariable}$=(x,A)$, the wrapper \code{LVariable}
-remains only for the parameters of definitions; comprehension and $\varepsilon$ take the binder
-payload directly. \emph{Model:} one kind of variable. In progress (definition parameters).
-
-\item[\textbf{D8.}] \textbf{Two size scales.} \code{Small\_Col}/\code{Huge\_Col} (types) and
-\code{Small\_Obj}/\code{Large\_Obj} (objects) implement the set/class distinction twice.
-\emph{Model:} one sort of types with a size predicate. \emph{Decided (2026-12-03):} the single
-sort of types comes after the axiom table (\code{docs/PLAN\_5\_AXIOM\_TABLE.md}). The first step
-is done (2026-12-04): there is one truth-value type, \code{UTruth} (\code{Bool} is its second
-name).
-
-\end{enumerate}
-
-\paragraph{Intended difference D2: object-level formulas.} The kernel recognizes the subset
-$\Fm_0\subset E_{\mathsf{Bool}}$ by the predicate \code{is\_object\_level\_fm0}.
-This keeps the sort system small (operator, 2026-11-28 and 2026-12-03); the gate tests the checking algorithm.
-
-\paragraph{Intended difference D5: substitution and let are eliminated in one step.} The axioms $\sigma$
-and $\zeta$ rewrite a whole node through the implicit substitution, and only for object-level
-arguments. A calculus of explicit substitutions would have stepwise rules (through connectives and
-binders) that also cover reflective bodies. Kept on purpose for a smaller kernel (operator, 2026-12-03); stepwise rules only if a proof needs substitution
-through reflective bodies.
-
-\paragraph{Intended difference D7: where the axioms are stated.} The kernel states every axiom in $\F$,
-not in $\T$, and has the rule $\proofctor{InT}$ (\indexentry{rul_in_t}) instead of $\mathsf{Ext}$: from
-$(\F,C\vdash\varphi)$, derived without $\proofctor{Omnis}$, $\proofctor{Credo}$ and the unchecked
-postulates, it derives $(\T,C\vdash\varphi)$. The kernel checks the whole proof of the
-premise against an explicit list of the rules that belong to $\T$. \emph{Why the two formulations
-agree} (an argument, not checked by a program): in both, every rule other than $\proofctor{Omnis}$,
-$\proofctor{Credo}$, $\mathsf{Ext}$ and $\proofctor{InT}$ keeps the theory of its premises, and the
-kernel's axioms are the axioms of $\T$; so writing $\T$ for $\F$ in a derivation accepted by
-$\proofctor{InT}$ gives a derivation in $\T$, and a derivation in $\T$ followed by $\mathsf{Ext}$ is,
-in the kernel, the same derivation in $\F$. The argument depends on the kernel implementing
-these rules as described. $\proofctor{InT}$ is needed only for statements \emph{about} $\T$: with
-$\proofctor{Omnis}$ it gives $\Holds(\T,C\vdash\varphi)$, as used in the incompleteness
-statements \indexentry{thm_loeb} and \indexentry{thm_second_incompleteness}; ordinary mathematics in $\F$ does not use it, and no proof of the
-library uses it yet. Decided by the operator on 2026-12-03.
-
-The departures fixed so far (D1, D3, D6, D9, D10, D11, D12 and earlier ones; on 2026-12-04 D12 made the class conditional a definition (rule IfDef); on 2026-12-03 D10 removed the constructors \code{TpClosure}, \code{TpCF} and \code{Cpc}, and D6 made contexts sets: rules compare them up to order and repetition and find their principal formula anywhere) are recorded in \code{docs/decisions.txt}
-and in the git history.
+\paragraph{Scope and limits.}
+G\"odel's second incompleteness theorem forbids internal self-consistency proofs within a
+sufficiently strong, consistent, effectively axiomatized theory equipped with a provability
+predicate satisfying the Hilbert--Bernays--L\"ob conditions; it does not preclude relative
+consistency proofs in a stronger external metatheory such as ZFC with inaccessible cardinals. This
+paper does not claim a machine-checked verification of the Standard ML implementation or closure of
+all raw kernel terms under $\mathcal L_R$ (\#8161; \code{docs/EVIDENCE\_REGISTER.txt}).
 
 \end{document}

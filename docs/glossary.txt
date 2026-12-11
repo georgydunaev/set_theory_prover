@@ -97,7 +97,7 @@ MKTD1-theory: all statements that can be derived in the MKTD1-framework from the
 MKTD1-system: the program that checks such derivations: the [[kernel]] in program/newchecker/ and the theorem library in program/types/, written in Standard ML. Synonym: MKTD1-prover.
 
 @ mktd2 | MKTD2
-The second of Obelisk's three formal systems for class theory: a classical dependent type theory in which every type is a predicate on classes, so that it can be modelled inside [[mktd1]]. A data function is a family on a class of sets; there is no type of large types. It shares the [[kernel]] of [[mktd3]]: a record is in MKTD2 when the MKTD3 kernel accepts it and a further strict check finds no violation of the MKTD2 rules (set_theory_prover/docs/models/mktd2_model.tex). A record with type or predicate parameters is a schema. Every MKTD2 record is also an MKTD3 record.
+The second of Obelisk's three formal systems for class theory: a classical dependent type theory in which every type is a predicate on classes, so that it can be modelled inside [[mktd1]] (set_theory_prover/docs/models/mktd2_model.tex). A data function is a family on a class of sets; there is no type of large types. It shares the [[kernel]] of [[mktd3]]: a record is in MKTD2 when the MKTD3 kernel accepts it and a further strict check finds no violation of the MKTD2 rules (set_theory_prover/docs/rules/mktd2_rules.tex). A record with type or predicate parameters is a schema. Every MKTD2 record is also an MKTD3 record.
 
 @ mktd3 | MKTD3
 The third of Obelisk's three formal systems for class theory, called MKTD2 until 2026-12-09. It goes beyond "every type is a predicate on classes" on purpose: it has Class -> Class and the large hierarchy LargeType i. The name is used in three precise forms:

@@ -21,7 +21,7 @@ sequent-calculus system. **MKTD3** is the dependent-type system that was called 
 `Class → Class` and the large hierarchy `LargeType i`). The new **MKTD2** obeys that principle, so
 that it can be modelled inside MKTD1. It shares the MKTD3 kernel: a record is in MKTD2 when the
 MKTD3 checker accepts it, the strict pass finds no violation of the rules R1–R7
-(`docs/models/mktd2_model.tex`, `DependentTypeChecker.strictViolations`), and every declaration and
+(`docs/rules/mktd2_rules.tex`, `DependentTypeChecker.strictViolations`), and every declaration and
 record its proof uses is in MKTD2 (#8233: MKTD2 uses `pst_funext_small`, not `pst_funext`). Membership is decided
 once, in `program/mktd3/mktd2_classification.ML`; a record with metavariables for types, predicates or operations is a schema
 ("Thm Schema", a label of MKTD2 only: in MKTD3 the parameters are ordinary bound variables). Every
@@ -80,7 +80,7 @@ Known architectural debt (tracked in GitLab):
 | `IpWau` | 𝒲 | an arbitrary MKTD1 theory (a parameter) |
 
 **The intended model, and what is assumed and proved about it** (details:
-`docs/models/mktd1_model.tex`, section "Semantics"; decided 2026-11-30, GitLab #8124).
+`docs/models/mktd1_model.tex`, section "Admissible structures"; decided 2026-11-30, GitLab #8124).
 - *Admissible structures.* An admissible structure is a model of the object-level axioms of the
   kernel (classes, sets, membership) in which the reflective vocabulary has its literal meaning:
   quotation, antiquotation, `eval`, `FV`, `IFV`, `FFI`, `NFV` mean what they say about syntax, and
@@ -216,8 +216,7 @@ axioms, definitions and logical rules belong to 𝒯; only the reflection rules 
   `tests/sml_slices/slice_h_adversarial.ML`, gate step 4d).
   This rules out both a Tarski liar sentence and a Löb fixed point.
   Numbered strata are not adopted (operator, 2026-11-28): the kernel stays small; formulas that
-  cannot be meant are rejected by a checking algorithm that raises an exception. The written
-  alternative is in `docs/models/mktd1_model.tex`, "Proposal: numbered strata" (GitLab #8104).
+  cannot be meant are rejected by a checking algorithm that raises an exception (`docs/syntaxes/mktd1_syntax.tex`, GitLab #8104).
 
 ## 4. Syntax versus semantics
 

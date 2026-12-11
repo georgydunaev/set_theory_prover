@@ -20,7 +20,7 @@ large Poly/ML jobs at once (4 GiB container limit).
 | Test and regenerate without waiting: gate + export + checks in clones under `/botworkspace/testing/` reset to the latest `gitlab/main`, then commit and push the generated files | `bash tools/regen_site_detached.sh [--full]`; result: `bash tools/regen_site_detached.sh --status`; progress page `/botworkspace/testing/progress.html` (bars, steps, log; refreshes every 5 s); wait: `bash tools/regen_site_detached.sh --wait` (in the background; one waiter in total, on the newest run: runs are sequential). Order: export, checks, publish, then the gate (final status PASS or `PUBLISHED …, gate FAIL`). Each launch also starts the PDF lane `tools/publish_pdfs_detached.sh [--force]` (models and book rebuilt when their sources changed, pushed to the site in minutes; `testing/progress_pdf.html`) | returns at once; ~5-20 min in the background |
 | Regenerate the evidence register (docs/EVIDENCE_REGISTER.txt, #8125) | `python3 tools/evidence_register.py` (`--check` in the gate) | <1 s |
 | Regenerate the MKTD3 axiom footprint | `poly -q --maxheap 1500 --use tools/mktd3_axiom_footprint.ML </dev/null` | <1 min |
-| Build the model articles `docs/models/mktd{1,2}_model.tex`; `--publish` copies the PDFs to `../obeliskproofassistant.github.io/articles/`; `--lean` also builds the Lean aid `formal/lean/` | `bash tools/build_models.sh [--publish] [--lean]` | <1 min |
+| Build the syntax, rule, model and categorical-semantics articles `docs/{syntaxes,rules,models}/*.tex`; `--publish` copies the PDFs to `../obeliskproofassistant.github.io/{syntaxes,rules,models,catmodels}/`; `--lean` also builds the Lean aid `formal/lean/` | `bash tools/build_models.sh [--publish] [--lean]` | <1 min |
 | One Python test (each drives Poly/ML, run one at a time); every test is in the gate except those under "Tests outside the gate" | `python3 -m unittest tests/test_<name>.py` | seconds to ~4 min each |
 | Check that the book, both sites and these docs name entries, numbers and statuses as the generated report does (run after regeneration) | `python3 tools/check_references.py` | seconds |
 | Check website links after regeneration | `python3 ../obeliskproofassistant.github.io/tools/check_html_links.py` | <1 min |
@@ -85,8 +85,8 @@ becomes a report in `GlobalTickets/`. To keep conflicts away:
 
 ## Documentation ownership
 
-`FACTBOOK.md` owns current definitions; `docs/models/` owns mathematical rules,
-proposals and proof obligations. This file owns development commands, and module
+`FACTBOOK.md` owns current definitions; `docs/syntaxes/`, `docs/rules/` and `docs/models/` own the
+reference syntaxes, derivation rules and semantic models (with proposals and proof obligations). This file owns development commands, and module
 `.dev.md` sidecars own implementation invariants. Preserve the existing bootstrap
 documents with distinct purposes: `BOOTSTRAP.md` is the executable walkthrough,
 `BOOTSTRAP_CORRECTNESS.md` states the pilot's correctness contract,
@@ -127,8 +127,8 @@ paths are relative to it: `use "mktd3/dependent_eval.ML"`):
   `DependentTypeChecker`. Surface extraction retains resolved aliases, the
   declared formula and the theory level of each declaration. Unsupported
   constructs fail; the CLI index is not a certification report.
-- **Reference calculi:** the articles in `docs/models/` specify the syntax, rules and semantics of MKTD1 and MKTD3
-  (each with a list of where the code departs). `formal/lean/` is an optional development aid for
+- **Reference calculi:** the articles in `docs/syntaxes/`, `docs/rules/` and `docs/models/` specify the syntax, derivation rules and semantic models of MKTD1, MKTD2 and MKTD3
+  (with a list of where the code departs). `formal/lean/` is an optional development aid for
   checking ideas in those articles; it is not part of them and not a project goal.
 - **Generators** read the libraries and write HTML, JSON and text only. They must not define
   mathematics. One per system: `MKTD1_html_generator.ML`, `MKTD2_html_generator.ML`,

@@ -69,11 +69,16 @@ class Table(unittest.TestCase):
 
     def test_model_links_use_known_names(self):
         names = E.table()
-        for paper in (ROOT / "docs/models").glob("*_model.tex"):
+        papers = (
+            list((ROOT / "docs/syntaxes").glob("*_syntax.tex"))
+            + list((ROOT / "docs/rules").glob("*_rules.tex"))
+            + list((ROOT / "docs/models").glob("*_model.tex"))
+        )
+        for paper in papers:
             text = paper.read_text()
             for name in re.findall(r"\\indexentry\{([a-z][a-z0-9_]+)\}", text):
                 self.assertIn(name, names, paper)
-            self.assertIn(r"\nolinkurl{#1}", text)
+                self.assertIn(r"\nolinkurl{#1}", text, paper)
 
 
 class Tree(unittest.TestCase):

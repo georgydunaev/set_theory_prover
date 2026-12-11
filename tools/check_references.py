@@ -105,7 +105,7 @@ def site_files(repo):
 def stp_docs():
     root = os.path.join(WS, "set_theory_prover")
     out = [os.path.join(root, f) for f in ("README.md", "FACTBOOK.md", "PROJECT.dev.md", "NOTATION.txt")]
-    for d in ("docs", "docs/models"):
+    for d in ("docs", "docs/syntaxes", "docs/rules", "docs/models"):
         p = os.path.join(root, d)
         out += [os.path.join(p, f) for f in sorted(os.listdir(p)) if f.endswith((".md", ".tex", ".txt"))
                 and f not in ("REMOVED_DOCUMENTS.md", "QUARANTINED_CLAIMS.md", "MKTD3_AXIOM_FOOTPRINT.txt")]

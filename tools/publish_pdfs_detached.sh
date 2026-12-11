@@ -6,7 +6,7 @@
 #   bash tools/publish_pdfs_detached.sh --force    # rebuild all PDFs even if no source changed
 #
 # Builds, in its own clones under /botworkspace/testing/pdf/ (never edit there):
-#   set_theory_prover/docs/models/mktd{1,2,3}_model.tex -> site articles/, catmodels/ (tools/build_models.sh)
+#   set_theory_prover/docs/{syntaxes,rules,models}/*.tex -> site syntaxes/, rules/, models/, catmodels/ (tools/build_models.sh)
 #   docs/tutorials/mktd{1,2,3}_tutorial.tex           -> site tutorials/    (tools/build_tutorials.sh --no-run)
 #   foundations/001_foundations.tex                   -> site foundations.pdf (pdflatex, biber)
 # only when its sources changed since the last published build (testing/pdf/stamps), then
@@ -98,9 +98,9 @@ F_SHA="$(git -C "${P}/foundations" rev-parse --short HEAD)"
 SITE="${P}/${SITE_NAME}"
 BUILT=""; NEW_STAMPS=()
 
-if changed models set_theory_prover docs/models tools/build_models.sh; then
-  status "RUNNING build model articles (set_theory_prover ${S_SHA})"
-  timeout 300 bash "${P}/set_theory_prover/tools/build_models.sh" --publish || finish "FAIL build model articles" 1
+if changed models set_theory_prover docs/syntaxes docs/rules docs/models tools/build_models.sh; then
+  status "RUNNING build syntax, rule and model articles (set_theory_prover ${S_SHA})"
+  timeout 300 bash "${P}/set_theory_prover/tools/build_models.sh" --publish || finish "FAIL build syntax, rule and model articles" 1
   BUILT="${BUILT} models@${S_SHA}"; NEW_STAMPS+=("models ${S_SHA}")
 fi
 
@@ -147,7 +147,8 @@ status "RUNNING commit PDFs"
 MSG="PDFs rebuilt:${BUILT} (PDF lane)"
 # [WHY] catmodels/ was missing here: build_models.sh copied the categorical semantics notes but
 # they were never committed (mktd2_categorical_semantics.pdf, linked from catmodels/index.html).
-git -C "${SITE}" add -A -- foundations.pdf articles catmodels tutorials || finish "FAIL commit PDFs" 1
+git -C "${SITE}" add -A -- foundations.pdf syntaxes rules models catmodels tutorials || finish "FAIL commit PDFs" 1
+git -C "${SITE}" rm -rf --ignore-unmatch --quiet articles >/dev/null 2>&1 || true
 if ! git -C "${SITE}" diff --cached --quiet; then
   git -c commit.gpgsign=false -C "${SITE}" commit -q -m "${MSG}" || finish "FAIL commit PDFs" 1
   ok=""
