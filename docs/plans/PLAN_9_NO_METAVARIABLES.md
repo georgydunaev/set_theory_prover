@@ -283,6 +283,12 @@ display changes (steps 7, 10, 11).
 
 1. decisions.txt entry and this plan; tickets #8235–#8242 for steps 2–12 (done 2026-12-11).
 2. AST: `VTruth_Expression`, `VTheory`, `TTheory`, normalising smart constructors (§2.1.1, .2, .4).
+   Done 2026-12-11 (e57743c), with parts of steps 3–4: `VTruth_Expression`; the splice
+   `⟦α⟧[‹ψ›/α] = ψ` (capturing, ψ ∈ Fm₀) and `⟦α⟧[β/α] = ⟦β⟧` in `Truth_Expression_simSubst`
+   instead of a separate `subst_code`; `sion_isFree` at rank 0 counts only α among code
+   variables of `⟦α⟧`; Fm/ClassTerm eigenvariables in `mk_tyvar_large_obj`; the guard for
+   formula variables; `tests/kernel_fm_code_splice.ML`. Open: `VTheory`/`TTheory`, smart
+   constructors, splice of class-term codes, the eigenvariable name space.
 3. Substitution: `subst_code`, two FV functions (§2.2).
 4. Quantifier rules and the instance guard for code sorts, eigenvariable name space (§2.3, §2.4).
 5. `ReflDec` (§2.6).
