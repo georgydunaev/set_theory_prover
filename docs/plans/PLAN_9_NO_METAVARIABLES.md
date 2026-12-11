@@ -7,7 +7,8 @@ quantifier rules. Its use as a formula, class or theory is written with antiquot
 MKTD3 already works this way ("in MKTD3 the parameters are ordinary bound variables",
 FACTBOOK §1). This plan brings MKTD1 to the same shape.
 
-Status: plan only. Nothing below has been implemented, and no step has been checked.
+Status: in progress since 2026-12-11. Q1: no (operator). Q5: closed by the operator, MKTD2 is not
+changed. Q2, Q3, Q4, Q6: the recommended options (agent, on the operator's instruction).
 
 ## 0. Where we start (measured on 6b8a3f1, 2026-12-11)
 
@@ -246,7 +247,7 @@ it is open; nothing is called "proved" before then (principle 4).
 |---|---|
 | `docs/syntaxes/mktd1_syntax.tex` | Add `E_Obj` formula-code and theory objects. Delete `eval`, `Dec`, `ℰ`, the constant `𝒲`. Add a section on normal form and the capturing splice. Define `Fm₀⁺`. Reflective constructors: nine become eight (`eval` is deleted; recount from `is_object_level_fm0` after step 11). Fix `'a\_expre sion`. |
 | `docs/rules/mktd1_rules.tex` | Axioms as closed statements; `ForaL` instances of syntax sorts; name spaces; `ReflDec`; `Omnis` on open premises; the shorter allow-list. Remove "formula variables are never instantiated by these rules". |
-| `docs/models/mktd1_model.tex` | S1–S8; quotation as literal templates with explicit `⟦·⟧` holes (replace the "free syntax letters contribute their ρ-assigned trees" sentence); semantics of `TTheory`; delete the `ℰ`/`𝒲` sentence; the derived meta-schemata leave the "postulated" list. |
+| `docs/models/mktd1_model.tex` | S1–S8; quasi-quotation stays (decisions.txt `quasi-quotation`, #8194): a syntax letter inside a quotation denotes its value, so code substitution acts inside quotations too; semantics of `TTheory`; delete the `ℰ`/`𝒲` sentence; the derived meta-schemata leave the "postulated" list. |
 | `docs/models/mktd1_categorical_semantics.tex` | Add a section "Code sorts". An object `Code_Fm₀` (a countable discrete object). `⟦𝛗⟧` is the generic predicate `Tr ⊆ Code_Fm₀ × C^X`, `{(c, ρ) | M ⊨ c[ρ]}`. Instantiation by `‹φ›` is pullback along the point `1 → Code_Fm₀` named by `φ`; S1 is its functoriality. `∀(𝛗 : Fm)` is the right adjoint to reindexing along `Code_Fm₀ × X → X`. Replace "Boundary at reflection" by this for the `Fm₀⁺` fragment. |
 | `FACTBOOK.md` §6 | "A letter has two sorts" stays, but a letter is now always bound. Delete the metavariable wording and the `ℰ` row; `𝒲` becomes a variable of sort `Theory`. |
 | `docs/QUOTATION_AND_ANTIQUOTATION_IN_OBELISK.md` | Delete `eval` and `Dec`. The summary table's "⟨u⟩" for antiquotation and its type `A.Expression → A.Expression` are wrong; correct them. Better: replace the whole file with a short section in the syntax paper, and list it in `docs/REMOVED_DOCUMENTS.md`. |
@@ -280,7 +281,7 @@ it is open; nothing is called "proved" before then (principle 4).
 Each line is one commit and push. After each one, start `regen_site_detached.sh` only when the
 display changes (steps 7, 10, 11).
 
-1. decisions.txt entry and this plan; tickets for steps 2–12 (`tools/ticket_chunker.py create-batch`).
+1. decisions.txt entry and this plan; tickets #8235–#8242 for steps 2–12 (done 2026-12-11).
 2. AST: `VTruth_Expression`, `VTheory`, `TTheory`, normalising smart constructors (§2.1.1, .2, .4).
 3. Substitution: `subst_code`, two FV functions (§2.2).
 4. Quantifier rules and the instance guard for code sorts, eigenvariable name space (§2.3, §2.4).
