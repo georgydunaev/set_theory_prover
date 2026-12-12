@@ -8,3 +8,4 @@ import ObeliskModels.MKTD3.Preservation
 import ObeliskModels.MKTD3.Check
 import ObeliskModels.MKTD3.Examples
 import ObeliskModels.MKTD3.Logic
+import ObeliskModels.TypeTheory
