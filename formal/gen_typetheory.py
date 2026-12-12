@@ -10,10 +10,12 @@ Spec syntax, one constructor per line:  Name {params} arg:Type ... : Sort
   Type    Tm[S] | Name | String | Bool | Nat | Char
   Sort S  [*][n:|n+1:] ^...^ atom,  where * is SList, n: is "up n", ^ is SExpr (one metalevel
           up), atom is a base sort (Fm, Cls, ...), s (the sort parameter) or k (col k).
-Usage: python3 formal/gen_typetheory.py
+Usage: python3 formal/gen_typetheory.py [--check]
+  --check  compare the spec with the constructors of typetheory.ML instead of writing files
 """
 import os
 import re
+import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -472,8 +474,8 @@ theorem lvl_up : ∀ n s, lvl (up n s) = n + lvl s := by
   | zero => simp [up]
   | succ n ih => simp [up, lvl, ih]; omega
 
-theorem occurs_quote (x : Name) {s : Srt} (e : Tm s) : occurs x (.HQuote e) = occurs x e := by
-  simp [occurs]
+theorem occurs_quote (x : Name) {s : Srt} (e : Tm s) : occurs x (.HQuote e) = occurs x e :=
+  rfl
 
 -- One constructor serves both levels.
 example : LargeObj := Tm.VClass (n := 0) (.CEnc (.EVar "v"))
@@ -492,8 +494,75 @@ example : occurs "y" seq = false := by decide
 example : lvl (.SExpr (.SExpr .SFm)) = 2 := rfl"""
 
 
+SML = os.path.join(HERE, "..", "program", "types", "typetheory.ML")
+SML_TYPES = ["sion", "expre", "Constructors", "Huge_Col_p", "Small_Col_p", "Truth_p", "Class_p",
+             "Large_Obj_p", "Small_Obj_p", "Stmt_p", "Theory_p", "Prf_p"]
+# SML constructors with no model constructor, and why.
+SML_ONLY = {
+    "U_WIP": "a debugging placeholder",
+    "EInject": "a constructor of sort S is already a Tm S; injection is implicit",
+    "OpConstructor": "the U constructors are constructors of Tm (col k)",
+    "SYpConstructor": "the U constructors are constructors of Tm (col k)",
+}
+# Model constructors for SML types outside the _p datatypes (Enumeration_Expre, Nat_p,
+# String_Expre, Name, 'a TyBound_t, Family_Expre, Ctx, Restr_Expre, 'A List).
+MODEL_ONLY = {"KUnit", "KBool", "KChar", "KZ", "KS", "KStr", "KName", "Bnd", "FId", "XCtx",
+              "RSubst", "LNil", "LCons"}
+
+
+def strip_comments(text):
+    out, depth, i = [], 0, 0
+    while i < len(text):
+        if text.startswith("(*", i):
+            depth, i = depth + 1, i + 2
+        elif depth and text.startswith("*)", i):
+            depth, i = depth - 1, i + 2
+        else:
+            if not depth:
+                out.append(text[i])
+            i += 1
+    return "".join(out)
+
+
+def sml_constructors():
+    text = strip_comments(open(SML, encoding="utf-8").read())
+    names = []
+    for ty in SML_TYPES:
+        m = re.search(r"(?:\)|\b|')\s*%s\s*=" % re.escape(ty), text)
+        rest = text[m.end():]
+        body = rest[:re.search(r";|\n\s*and\b|\ndatatype\b", rest).start()]
+        names += re.findall(r"(?:^|\|)\s*([A-Za-z_]\w*)", body)
+    return names
+
+
+def model_name(sml):
+    """The model's name for an SML constructor: P..._prf -> P..., Tp/Cp/Op/SDp/Ip/Ap prefixes
+    -> T/C/O/SD/Th/A, underscores dropped."""
+    n = re.sub(r"_prf$", "", sml)
+    for old, new in [("SDp", "SD"), ("Tp", "T"), ("Cp", "C"), ("Op", "O"), ("Ip", "Th"),
+                     ("Ap", "A")]:
+        if n.startswith(old):
+            n = new + n[len(old):]
+            break
+    return n.replace("_", "")
+
+
+def check(cons):
+    model = {c[0] for kind, c in cons if kind == "con"}
+    sml = [n for n in sml_constructors() if n not in SML_ONLY]
+    missing = sorted(model_name(n) + " (SML " + n + ")" for n in sml if model_name(n) not in model)
+    extra = sorted(model - {model_name(n) for n in sml} - MODEL_ONLY)
+    for label, xs in [("missing in the model", missing), ("not in typetheory.ML", extra)]:
+        if xs:
+            print(label + ": " + ", ".join(xs))
+    print("checked %d SML constructors against %d model constructors" % (len(sml), len(model)))
+    return not (missing or extra)
+
+
 def main():
     cons = parse_spec()
+    if "--check" in sys.argv:
+        sys.exit(0 if check(cons) else 1)
     for path, text in [("rocq/TypeTheory.v", coq_file(cons)),
                        ("lean/ObeliskModels/TypeTheory.lean", lean_file(cons))]:
         with open(os.path.join(HERE, path), "w", encoding="utf-8") as f:

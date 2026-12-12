@@ -6,15 +6,30 @@
 #              and remove the retired ../obeliskproofassistant.github.io/articles/ copies (the PDF lane,
 #              tools/publish_pdfs_detached.sh, commits these directories)
 #   --lean     also build the Lean development aid formal/lean (fails on any warning or `sorry`);
-#              Lean is expected at ~/.local/opt/lean-4.36.0-linux or on PATH.
-# Usage: bash tools/build_models.sh [--publish] [--lean]
+#              Lean is expected at ~/.local/opt/lean-4.36.0-linux, ~/.elan/bin or on PATH.
+#   --rocq     also build the Rocq development aid formal/rocq with coqc.
+#   With --lean or --rocq, formal/gen_typetheory.py --check first compares the generated
+#   TypeTheory model with the constructors of program/types/typetheory.ML.
+# Usage: bash tools/build_models.sh [--publish] [--lean] [--rocq]
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 LEAN_HOME="${LEAN_HOME:-$HOME/.local/opt/lean-4.36.0-linux}"
 [ -x "$LEAN_HOME/bin/lake" ] && export PATH="$LEAN_HOME/bin:$PATH"
+[ -x "$HOME/.elan/bin/lake" ] && export PATH="$HOME/.elan/bin:$PATH"
 
-PUBLISH=0; LEAN=0
-for a in "$@"; do case "$a" in --publish) PUBLISH=1;; --lean) LEAN=1;; *) echo "unknown option $a"; exit 2;; esac; done
+PUBLISH=0; LEAN=0; ROCQ=0
+for a in "$@"; do case "$a" in --publish) PUBLISH=1;; --lean) LEAN=1;; --rocq) ROCQ=1;; *) echo "unknown option $a"; exit 2;; esac; done
+
+if [ "$LEAN" = 1 ] || [ "$ROCQ" = 1 ]; then
+echo "== formal/gen_typetheory.py --check"
+python3 "$ROOT/formal/gen_typetheory.py" --check
+fi
+
+if [ "$ROCQ" = 1 ]; then
+echo "== Rocq: formal/rocq"
+(cd "$ROOT/formal/rocq" && timeout 300 coqc TypeTheory.v && rm -f .*.aux *.glob *.vo *.vok *.vos)
+echo "Rocq build completed"
+fi
 
 if [ "$LEAN" = 1 ]; then
 echo "== Lean: formal/lean"

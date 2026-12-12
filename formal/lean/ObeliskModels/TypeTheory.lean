@@ -408,8 +408,8 @@ theorem lvl_up : ∀ n s, lvl (up n s) = n + lvl s := by
   | zero => simp [up]
   | succ n ih => simp [up, lvl, ih]; omega
 
-theorem occurs_quote (x : Name) {s : Srt} (e : Tm s) : occurs x (.HQuote e) = occurs x e := by
-  simp [occurs]
+theorem occurs_quote (x : Name) {s : Srt} (e : Tm s) : occurs x (.HQuote e) = occurs x e :=
+  rfl
 
 -- One constructor serves both levels.
 example : LargeObj := Tm.VClass (n := 0) (.CEnc (.EVar "v"))
