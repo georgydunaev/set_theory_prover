@@ -1620,7 +1620,6 @@ Todo: maybe make sth like
 (**
 ****)
 
-fun FAntiquote x = EAnti x;
 
 
 fun

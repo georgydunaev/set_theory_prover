@@ -1231,7 +1231,18 @@ Principle:
 
 (*#$#$%$#$%$#$%*)
 val CEInject = EInject;
-val CEAnti   = EAnti;
+(* [WHY] PLAN_9 section 1.3, #8235: expressions are kept in quote/antiquote normal form, so that
+   one formula has one representation (the kernel compares statements structurally).
+   [[<e>]] is e, and <[[c]]> is c. Build antiquotations and quotations only with these two;
+   the constructors EAnti and HQuote are used directly only in patterns. *)
+fun mk_anti (c : 'a sion expre sion) : 'a sion =
+  case c of
+      EInject (HQuote e) => e
+    | _ => EAnti c;
+fun mk_quote (e : 'a sion) : 'a sion expre sion =
+  case e of
+      EAnti c => c
+    | _ => EInject (HQuote e);
 val CEEval   = EEval;
 
 (* Constants (Stage 1b: Class.Expre): *)

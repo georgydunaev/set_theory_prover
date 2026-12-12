@@ -44,7 +44,7 @@ It, if not prevents them from depending on other types, but makes it very verbos
 (It is good, because naively making a (forbidden) structural induction
 on them leads to contradictions.)
 
-3) if "(\226\159\166\240\157\155\151\226\159\167:Truth)" is in theory, then '((FAntiquote (EyVar vphi)):Truth.Expression)' is in memory/implementation/sml-code/here.
+3) if "(\226\159\166\240\157\155\151\226\159\167:Truth)" is in theory, then '((mk_anti (EVar vphi)):Truth.Expression)' is in memory/implementation/sml-code/here.
 
 Compare it with: (everything in Theory_Expression)
    Inference of the judgement "(\240\157\155\151:Truth.Expression)" allows to infere "(\226\159\166\240\157\155\151\226\159\167:Truth)".

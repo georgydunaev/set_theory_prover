@@ -64,14 +64,11 @@ fun AStmt_Expression (th, tGamma, tB)
 
 (* [WHY] D1 (operator 2026-12-05, docs/plans/PLAN_7_QUOTED_SEQUENT.md): every slot of a statement is a
    formula object (type Fm, stored @ Fm.Expression).  A rule reads a slot it must inspect with
-   Fm_Unquote, which accepts only a literal quotation <phi> (a variable phi : Fm is refused, as it
-   was before 62f32b9), and passes the other slots on unchanged (AStmt_Expression).  Stmt_Expression
-   takes a plain formula phi and stores <phi>. *)
-fun Fm_EQuote pe = EInject (HQuote pe);
-fun Fm_Unquote (e : Truth.Expression.Expression) : Truth.Expression =
-  case e of
-      EInject (HQuote f) => f
-    | _ => raise (excErr "Fm_Unquote: expected a quoted formula <phi>");
+   Fm_Unquote and passes the other slots on unchanged (AStmt_Expression).  Stmt_Expression takes a
+   plain formula phi and stores <phi>.  Slots are in normal form (mk_quote, #8235): the slot of
+   [[phi]] is the variable phi itself, and Fm_Unquote turns it back into [[phi]]. *)
+val Fm_EQuote : Truth.Expression -> Truth.Expression.Expression = mk_quote;
+val Fm_Unquote : Truth.Expression.Expression -> Truth.Expression = mk_anti;
 fun Stmt_Expression th tGamma tB = (EInject (HA (ApStmt (th,tGamma,Fm_EQuote tB))));
 fun XCtx_of_formulas (l : Truth.Expression list) : Ctx = XCtx (List.map Fm_EQuote l);
 
@@ -184,20 +181,13 @@ fun Cut_Stmt_Expression
 
 
 
-fun liftNullary consta : Truth.Expression expression =
-  EInject (HQuote consta);
+fun liftNullary consta : Truth.Expression expression = mk_quote consta;
 
 fun liftUnaryTerm oper (tA:Truth.Expression expression) : Truth.Expression expression =
-  case tA of
-    EInject (HQuote fA) => EInject (HQuote (oper fA))
-  | _         => raise (excErr "liftUnaryTerm: expected HQuote truth expression")
-;
+  mk_quote (oper (mk_anti tA));
 
 fun liftBinaryTerm oper (tA:Truth.Expression expression) (tB:Truth.Expression expression) : Truth.Expression expression =
-  case (tA,tB) of
-    (EInject (HQuote fA), EInject (HQuote fB)) => EInject (HQuote (oper fA fB))
-  | (_,_)                  => raise (excErr "liftBinaryTerm: expected pair of HQuote truth expressions")
-;
+  mk_quote (oper (mk_anti tA) (mk_anti tB));
 val  NegTerm = liftUnaryTerm Neg;
 
 val ImplTerm = liftBinaryTerm Impl;
@@ -208,10 +198,7 @@ fun ForaTerm vty = liftUnaryTerm (Fora vty);
 fun ExisTerm vty = liftUnaryTerm (Exis vty);
 
 fun Truth_Expression_Expression_subst (va:Large.Obj.Expression) (lvl:Nat.t) (xm:Variable) x =
-  case x of
-    EInject (HQuote fA) =>  Option.map (EInject o HQuote) (Truth_Expression_subst va lvl xm fA)
-  | _         => raise (excErr "Truth_Expression_Expression_subst: expected HQuote truth expression")
-;
+  Option.map mk_quote (Truth_Expression_subst va lvl xm (mk_anti x));
 
 (** Rule: Implication Left **) (* kinda transitivity of implication *)
 (**
@@ -370,7 +357,7 @@ fun OrL_Stmt_Expression
 ((A /\ B), l |- C)
 **)
 fun And1L_Stmt_Expression
-  ((EInject (HQuote tB)):Truth.Expression.Expression)
+  (tBe:Truth.Expression.Expression)
   (s:Stmt.Expression)
   : Stmt.Expression =
   (case s of
@@ -381,7 +368,7 @@ fun And1L_Stmt_Expression
             [] => ERROR "And1L: There are no assumptions in the Ctx."
           | tA :: l =>
               AStmt_Expression (wau,
-                Ctx_EQuote (XCtx (Fm_EQuote (And (Fm_Unquote tA) tB) :: l)), tKon))
+                Ctx_EQuote (XCtx (Fm_EQuote (And (Fm_Unquote tA) (Fm_Unquote tBe)) :: l)), tKon))
       | _ => ERROR "And1L: malformed context (expected active XCtx list)")
   | _ => ERROR "And1L: malformed statement")
 ;
@@ -392,7 +379,7 @@ fun And1L_Stmt_Expression
 ((A /\ B), l |- C)
 **)
 fun And2L_Stmt_Expression
-  ((EInject (HQuote tA)):Truth.Expression.Expression)
+  (tAe:Truth.Expression.Expression)
   (s:Stmt.Expression)
   : Stmt.Expression =
   (case s of
@@ -403,7 +390,7 @@ fun And2L_Stmt_Expression
             [] => ERROR "And2L: There are no assumptions in the Ctx."
           | tB :: l =>
               AStmt_Expression (wau,
-                Ctx_EQuote (XCtx (Fm_EQuote (And tA (Fm_Unquote tB)) :: l)), tKon))
+                Ctx_EQuote (XCtx (Fm_EQuote (And (Fm_Unquote tAe) (Fm_Unquote tB)) :: l)), tKon))
       | _ => ERROR "And2L: malformed context (expected active XCtx list)")
   | _ => ERROR "And2L: malformed statement")
 ;
@@ -519,8 +506,8 @@ fun ForaL_Stmt_Expression
     (wau, tGamma, tBe) =>
   (case tGamma of
     (EInject (HX (XCtx Atxl))) =>
-  (case tAe of
-    (EInject (HQuote tA)) =>
+  (case Fm_Unquote tAe of
+    tA =>
   (case Truth_Expression_subst va Nat.zero x tA of
     NONE => ERROR eClassSubst
   | SOME Atx' =>
@@ -561,8 +548,8 @@ fun ExisR_Stmt_Expression
   (case tGamma of
     (EInject (HX (XCtx l))) =>
   (let val Atx = tBe in
-  (case tAe of
-    (EInject (HQuote tA)) =>
+  (case Fm_Unquote tAe of
+    tA =>
   (case Truth_Expression_subst va Nat.zero x tA of
     NONE => ERROR ("ExisR: " ^ eClassSubst)
   | SOME Atx' => (
@@ -609,8 +596,8 @@ fun ForaR_Stmt_Expression
   (case tGamma of
     (EInject (HX (XCtx l))) =>
   (let val Ayx = tAyxe in
-  (case tAe of
-    (EInject (HQuote tA)) =>
+  (case Fm_Unquote tAe of
+    tA =>
   let
     val rhs = (Fora (TyVariable_id (x,ty)) tA)
     val local_isFree_state = (isFree_cons [] (TyVariable_id  (y,ty)) Nat.zero)
@@ -655,8 +642,8 @@ fun ExisL_Stmt_Expression
   (case tGamma of
     (EInject (HX (XCtx tAyxl))) =>
   (let val tB = tBe in
-  (case tAe of
-    (EInject (HQuote tA)) =>
+  (case Fm_Unquote tAe of
+    tA =>
     (case Truth_Expression_subst (mk_tyvar_large_obj ty y) (*(EInject (HLO (VClass(*VClass*) (CEVar y))))*) Nat.zero x tA of  (** double check it! *)
        NONE      => ERROR ("ExisL: " ^ eClassSubst) 
      | SOME tAyx' =>

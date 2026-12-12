@@ -287,8 +287,12 @@ display changes (steps 7, 10, 11).
    `⟦α⟧[‹ψ›/α] = ψ` (capturing, ψ ∈ Fm₀) and `⟦α⟧[β/α] = ⟦β⟧` in `Truth_Expression_simSubst`
    instead of a separate `subst_code`; `sion_isFree` at rank 0 counts only α among code
    variables of `⟦α⟧`; Fm/ClassTerm eigenvariables in `mk_tyvar_large_obj`; the guard for
-   formula variables; `tests/kernel_fm_code_splice.ML`. Open: `VTheory`/`TTheory`, smart
-   constructors, the eigenvariable name space. Class-term codes splice the same way (`Class_Expression_simSubst`).
+   formula variables; `tests/kernel_fm_code_splice.ML`. Smart constructors `mk_anti`/`mk_quote`
+   (`01_core_ast.ML`) done 2026-12-12: `Fm_EQuote`/`Fm_Unquote` are these two, so a statement slot
+   holding `⟦φ⟧` is the variable `φ`, and the rules (`ForaL`, `ExisR`, `ForaR`, `ExisL`, `And1L`,
+   `And2L`, the `lift*Term` helpers) unquote through `Fm_Unquote`; patterns that look for a
+   connective are unchanged. Open: `VTheory`/`TTheory` (moved to step 9, where `𝒲` becomes a
+   variable), the eigenvariable name space (step 4). Class-term codes splice the same way (`Class_Expression_simSubst`).
 3. Substitution: `subst_code`, two FV functions (§2.2).
 4. Quantifier rules and the instance guard for code sorts, eigenvariable name space (§2.3, §2.4).
 5. `ReflDec` (§2.6).
@@ -298,7 +302,7 @@ display changes (steps 7, 10, 11).
    `PairSet`) and `Fm₀⁺` (§1.4).
 8. Library functions to closed theorems: `eq_subst.ML`, `let_subst.ML`, then the rest (§2.7).
    Several commits.
-9. `𝒲` as a variable, delete `ℰ`, `Omnis` on open premises (§2.8, §2.9.1).
+9. `VTheory`/`TTheory` (§2.1.2), `𝒲` as a variable, delete `ℰ`, `Omnis` on open premises (§2.8, §2.9.1).
 10. Meta-schemata as theorems; shorter allow-list (§2.9.2).
 11. Delete `EEval`, `VDec`, `CF`, `CondFm` and the remaining letters (§2.1.3, §3.3).
 12. Documents and generators (§5, §6), with the lemmas S1–S8 written in the model paper.
