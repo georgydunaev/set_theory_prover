@@ -523,8 +523,8 @@ fun Class_Expre_isFree
   end;
 
 (* Free variables of a class expression.  [EVar] denotes a class-typed
-   variable, so both the name and the class type must agree.  Antiquoted and
-   evaluated subexpressions are traversed one quotation level. *)
+   variable, and only its name is compared.  Antiquoted and evaluated
+   subexpressions are treated as in sion_isFree. *)
 fun Class_Expression_isFree
   (ifz:isFree.state)
   (t:Class.Expression)
@@ -539,8 +539,11 @@ fun Class_Expression_isFree
          ty = TSet, and (F, [] |- Bot) was derivable. *)
       EVar v          => Variable_eq v w
     | EInject ht      => Class_Expre_isFree ifz ht
-    | EAnti ct        => Expression_isFree Class_Expression_isFree ifz ct
-    | EEval ct        => Expression_isFree Class_Expression_isFree ifz ct
+    (* [WHY] SOUNDNESS (#8206): the value of a code may contain any object variable, as in
+       sion_isFree. Comparing only the name of k in [[k]] allowed ForaR over y with [[k]] in the
+       context, and then y in W |- forall y. y in W. *)
+    | EAnti _         => sion_isFree (fn _ => fn _ => true) ifz t
+    | EEval _         => sion_isFree (fn _ => fn _ => true) ifz t
     | ELOS va         => Large.Obj.Expression.isFree ifz va
     | ESubst (ct, va, v) =>
         (Large.Obj.Expression.isFree ifz va)
@@ -1209,6 +1212,10 @@ fun Fm_TyBound_simSubst (ssz:simSubst.state)
 val fm_code_splice_ok_ref : (Truth.Expression -> bool) ref = ref (fn _ => false);
 val class_code_splice_ok_ref : (Class.Expression -> bool) ref = ref (fn _ => false);
 
+(* [WHY] SOUNDNESS (#8206): LBound_state has already removed the substitution for a variable bound
+   with the same name and sort. If the variable of an active substitution is bound here, the binder
+   has another sort and the substituted variable is still free, so the antiquotation cases refuse.
+   Returning the term unchanged dropped the substitution, and |- Bot was derivable. *)
 fun bound_here (ssz:simSubst.state) (v:Variable) : bool =
   List.exists (fn TyVariable_id (b, _) => Variable_eq b v) (#field_acc ssz);
 
@@ -1239,7 +1246,7 @@ in
       (case List.find (fn RSubst (v, _) => Variable_eq v k) rl of
          SOME (RSubst (_, EInject (HLO (VClass_Expression c)))) =>
            if not (aqtcnt = Nat.zero) then NONE
-           else if bound_here ssz k then SOME u
+           else if bound_here ssz k then NONE
            else
              (case c of
                 EInject (HQuote t) => if (!class_code_splice_ok_ref) t then SOME t else NONE
@@ -1366,7 +1373,7 @@ fun
       (case List.find (fn RSubst (v, _) => Variable_eq v phi) (#field_rl ssz) of
          SOME (RSubst (_, EInject (HLO (VTruth_Expression c)))) =>
            if not ((#field_aqtcnt ssz) = Nat.zero) then NONE
-           else if bound_here ssz phi then SOME at
+           else if bound_here ssz phi then NONE
            else
              (case c of
                 EInject (HQuote f) => if (!fm_code_splice_ok_ref) f then SOME f else NONE
@@ -1523,12 +1530,14 @@ fun
 
 fun
   Restr_Expression_simSubst  (ssz:simSubst.state) (tR:Restr.Expression) : Restr.Expression option =
-    SOME tR
+    (* [WHY] #8206: substitution is not implemented here, so an active one is refused, not dropped *)
+    if null (#field_rl ssz) then SOME tR else NONE
 ;
 
 fun
   Stmt_Expression_Expression_simSubst  (ssz:simSubst.state) (tS:Stmt.Expression.Expression) : Stmt.Expression.Expression option =
-    SOME tS
+    (* [WHY] #8206: substitution is not implemented here, so an active one is refused, not dropped *)
+    if null (#field_rl ssz) then SOME tS else NONE
 ;
 
 fun

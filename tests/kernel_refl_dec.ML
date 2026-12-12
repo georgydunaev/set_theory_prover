@@ -1,7 +1,7 @@
 (* tests/kernel_refl_dec.ML -- PLAN_9 section 2.6 (#8238): ReflDec decides IFV, CtxIFV and FFI on
    literal codes; IFV and FFI take part in free variables and substitution.  Run from program/
    after the kernel files 00-07:
-     (for f in 00_preamble 01_core_ast 02_globvars 03_printers 04_subst 05_rules \
+     (echo "val _ = PolyML.use \"libs/node_memo.ML\";"; for f in 00_preamble 01_core_ast 02_globvars 03_printers 04_subst 05_rules \
        06_definitions 07_theorems; do echo "val _ = PolyML.use \"newchecker/$f.ML\";"; done; \
       echo 'val _ = PolyML.use "../tests/kernel_refl_dec.ML";') | poly -q --maxheap 3300
    Expected: 28 lines @@ok and no @@FAIL. *)
