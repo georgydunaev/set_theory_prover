@@ -28,6 +28,9 @@ The best use is to instantiate 'a with some primitive type.
 
 
 PolyML.use "types/typetheory.ML";
+PolyML.use "types/sexp.ML";
+PolyML.use "types/unordered_list.ML";
+PolyML.use "types/codec.ML";
 
 
 val  Zero : Nat            = Nat_id pZ;

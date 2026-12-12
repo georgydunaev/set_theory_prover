@@ -1220,6 +1220,32 @@ and
     HRSubst of (            Variable_Expre sion)
              * (Large_Obj_Expre sion expre sion)
 ;
+
+(** UnorderedList: a list whose order carries no meaning (a finite multiset; the name
+avoids confusion with sets as objects). It is for arguments that should be given as a
+collection, such as the conjuncts of a conjunction.
+
+[WHY sorted] Values are kept in one canonical form: the elements sorted by the global
+syntactic order Sexp.compareBy Codec.enc_T (types/codec.ML). So two unordered lists with
+the same elements are the same SML value whatever order they were built in, structural
+equality is the right identity, and every fold sees the same sequence, so computations
+on them do not depend on the input order. Duplicates are kept.
+
+Build them only with UnorderedList.fromList / UnorderedList.normExpre
+(types/unordered_list.ML); Codec decoders reject non-canonical values.
+
+The Expre level is List_Expre's shape: elements, then a tail that is LpNil or a
+non-injected sion (a variable standing for the remaining elements). Canonical: the
+injected cells form one chain, the elements along it are sorted. **)
+datatype 'a UnorderedList_t = UnorderedList_id of 'a list ;
+datatype
+ 'a_Expre erpxE_UnorderedList_Expre =
+  HUL of
+    (
+      'a_Expre sion,
+      'a_Expre erpxE_UnorderedList_Expre sion
+    ) List_p
+;
 (*
   Value === Large.Obj.Expression
 
