@@ -232,6 +232,7 @@ inductive Tm : Srt → Type where
   | PEpsChoiceAx {n : Nat} (bnd : Tm (up n .SBnd)) : Tm (up n .SPrf)
   | PEpsClassAx {n : Nat} (bnd : Tm (up n .SBnd)) : Tm (up n .SPrf)
   | PThm {n : Nat} (thm : String) : Tm (up n .SPrf)
+  | PReflDec {n : Nat} (a : Tm (up n .SFm)) : Tm (up n .SPrf)  -- IFV, CtxIFV or FFI on literal codes, or its negation
 
 /-- Does the name needle occur in t (as a variable or a variable name)? -/
 def occurs (needle : Name) : {s : Srt} → Tm s → Bool
@@ -392,6 +393,7 @@ def occurs (needle : Name) : {s : Srt} → Tm s → Bool
   | _, .PEpsChoiceAx bnd => (occurs needle bnd)
   | _, .PEpsClassAx bnd => (occurs needle bnd)
   | _, .PThm _ => false
+  | _, .PReflDec a => (occurs needle a)
 
 -- The SML names, as abbreviations.
 abbrev Fm := Tm (.SExpr .SFm)        -- Truth_Expre sion expre sion

@@ -166,7 +166,7 @@ A13  [core]
   Recheck: none yet
   Self:    none yet
   Tests:   slices f, h, k, l, n, v, z
-  Library: card_order_choice.ML, cardinal_bounds.ML, class_injection_bounds.ML, entry_proofs.ML, omega_cardinal.ML, type_conditionals.ML, universal_class_size.ML, universal_class_tightness.ML, universe_definitions.ML
+  Library: card_order_choice.ML, cardinal_bounds.ML, class_injection_bounds.ML, entry_proofs.ML, omega_cardinal.ML, type_conditionals.ML, universal_class_size.ML, universal_class_tightness.ML, universe_definitions.ML, von_neumann_stages.ML
 MP  [core]
   Lean:    none yet
   Recheck: slice aj: the ODL K/S/MP checker re-checks the same finite proof trees
@@ -280,7 +280,7 @@ EpsIndAx  [core]
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
-  Library: card_order_choice.ML, entry_proofs.ML, omega_cardinal.ML, universe_definitions.ML
+  Library: card_order_choice.ML, entry_proofs.ML, omega_cardinal.ML, set_rank.ML, universe_definitions.ML, von_neumann_stages.ML
 PowSetAx  [core]
   Lean:    none yet
   Recheck: none yet
@@ -304,7 +304,7 @@ HeredityAx  [core]
   Recheck: none yet
   Self:    none yet
   Tests:   slices h
-  Library: card_order_choice.ML, entry_proofs.ML, omega_cardinal.ML, projection_sets.ML, set_images.ML, successor_recursion_approximation.ML, type_former_models.ML, union_from_tarski.ML, universal_class_size.ML, universe_definitions.ML
+  Library: card_order_choice.ML, entry_proofs.ML, omega_cardinal.ML, projection_sets.ML, set_images.ML, successor_recursion_approximation.ML, type_former_models.ML, union_from_tarski.ML, universal_class_size.ML, universe_definitions.ML, von_neumann_stages.ML
 SizeLimAx  [core]
   Lean:    none yet
   Recheck: none yet
@@ -322,7 +322,7 @@ EpsChoiceAx  [core]
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
-  Library: card_order_choice.ML, entry_proofs.ML, epsilon_quantifiers.ML, limit_recursion_approximation.ML, m_type_corecursion.ML, set_images.ML
+  Library: card_order_choice.ML, entry_proofs.ML, epsilon_quantifiers.ML, limit_recursion_approximation.ML, m_type_corecursion.ML, set_images.ML, von_neumann_stages.ML
 EpsClassAx  [extension: Class epsilon]
   Lean:    none yet
   Recheck: none yet
@@ -383,6 +383,12 @@ Slot  [core]
   Self:    none yet
   Tests:   none yet
   Library: none
+ReflDec  [extension: Syntactic predicates inside formulas]
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   none yet
+  Library: none
 TarskiAx  [core]
   Lean:    none yet
   Recheck: none yet
@@ -390,7 +396,7 @@ TarskiAx  [core]
   Tests:   slices k, z
   Library: entry_proofs.ML, foundations.ML, union_from_tarski.ML
 
-Rows: 62; with Lean 25, Recheck 3, Self 0, Tests 34, Library 55.
+Rows: 63; with Lean 25, Recheck 3, Self 0, Tests 34, Library 55.
 
 MKTD3 term formers and their typing rules (DependentSyntax.Term)
 ================================================================

@@ -224,7 +224,8 @@ Inductive Tm : Srt -> Type :=
   | PBinderDef {n : nat} (f : string) (x : Tm (up n SVar)) (a : Tm (up n SFm)) (xs : Tm (SList (up n SVar))) : Tm (up n SPrf)
   | PEpsChoiceAx {n : nat} (bnd : Tm (up n SBnd)) : Tm (up n SPrf)
   | PEpsClassAx {n : nat} (bnd : Tm (up n SBnd)) : Tm (up n SPrf)
-  | PThm {n : nat} (thm : string) : Tm (up n SPrf).
+  | PThm {n : nat} (thm : string) : Tm (up n SPrf)
+  | PReflDec {n : nat} (a : Tm (up n SFm)) : Tm (up n SPrf)  (* IFV, CtxIFV or FFI on literal codes, or its negation *).
 
 (* Does the name needle occur in t (as a variable or a variable name)? *)
 Fixpoint occurs (needle : Name) {s : Srt} (t : Tm s) {struct t} : bool :=
@@ -386,6 +387,7 @@ Fixpoint occurs (needle : Name) {s : Srt} (t : Tm s) {struct t} : bool :=
   | PEpsChoiceAx bnd => occurs needle bnd
   | PEpsClassAx bnd => occurs needle bnd
   | PThm _ => false
+  | PReflDec a => occurs needle a
   end.
 
 (* The SML names, as abbreviations. *)
