@@ -46,6 +46,23 @@ class PublishPagesTests(unittest.TestCase):
         self.assertTrue((self.root / "MKTD2_library.json").is_file())
         self.assertFalse(stage.exists())
 
+    def test_links_to_entries_lead_to_the_page_of_their_section(self):
+        report = '{"entries": [{"name": "thm_a", "num": "3.07", "former_names": []}]}'
+        link = '<body><a href="MKTD1_entries.html#thm_a">a</a><a href="MKTD1_entries.html">all</a></body>'
+        stage = self.stage({"theory_db.json": report, "MKTD1_entries.html": "<body>index</body>",
+                            "sections/sec-3.html": '<body><a href="../MKTD1_entries.html#thm_a">a</a></body>',
+                            "metatheory.html": link})
+        result = self.publish("MKTD1", stage)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        tree = self.site / "MKTD1"
+        self.assertIn('href="sections/sec-3.html#thm_a"', (tree / "metatheory.html").read_text())
+        self.assertIn('href="entries.html"', (tree / "metatheory.html").read_text())
+        self.assertIn('href="sec-3.html#thm_a"', (tree / "sections/sec-3.html").read_text())
+        # the other systems use the published report
+        other = self.publish("MKTD2", self.stage({"MKTD2_index.html": link}))
+        self.assertEqual(other.returncode, 0, other.stderr)
+        self.assertIn('href="../MKTD1/sections/sec-3.html#thm_a"', (self.site / "MKTD2/index.html").read_text())
+
     def test_failure_keeps_the_stage_and_names_a_retry_command(self):
         stage = self.stage({"MKTD3_index.html": "<body>index</body>"})
         self.site.chmod(stat.S_IRUSR | stat.S_IXUSR)  # no space to prepare the pages

@@ -66,6 +66,11 @@ class Layout:
     def __init__(self, report):
         self.aliases = {old: row["name"] for row in report.get("entries", [])
                         for old in row.get("former_names", [])}
+        # [WHY] #8217: MKTD1/entries.html is an index of names; the row of an entry is on the page
+        # of its section (the first number of "num"). The generators write the logical address
+        # MKTD1_entries.html#<entry>, and only this table knows the page.
+        self.sections = {row["name"]: f"sections/sec-{row['num'].partition('.')[0]}.html"
+                         for row in report.get("entries", [])}
 
     @cache
     def route(self, logical, assistant):
@@ -128,6 +133,8 @@ class Layout:
             return url
         path, fragment = re.match(r'^([^?#]*)(.*)$', url).groups()
         logical = posixpath.normpath(posixpath.join(posixpath.dirname(source), path))
+        if logical == f"{ONE}_entries.html":
+            logical = self.sections.get(fragment.removeprefix("#"), logical)
         target = physical(self.route(logical, assistant))
         return posixpath.relpath(target, posixpath.dirname(destination) or ".") + fragment
 
@@ -150,8 +157,9 @@ class Layout:
 def publish(owner, stage, root):
     root.mkdir(exist_ok=True, parents=True)
     site = root.parent
-    report = stage / "theory_db.json"
-    layout = Layout(json.loads(report.read_text()) if report.exists() else {})
+    # MKTD2 and MKTD3 pages link to MKTD1 entries too; their stages use the published report.
+    report = next((p for p in (stage / "theory_db.json", root / "theory_db.json") if p.exists()), None)
+    layout = Layout(json.loads(report.read_text()) if report else {})
     written = set()
     links = {}  # short name -> stored file (both relative to the site root)
     with tempfile.TemporaryDirectory(dir=site) as temp:

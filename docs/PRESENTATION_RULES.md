@@ -52,7 +52,9 @@ Give each published resource one URL. When moving or replacing it, update caller
 
 ## Pages
 
-- List pages (`MKTD1/entries.html`, `sections/sec-<n>.html`) show formulas and a "Schema of Types" row. The
+- Index pages (`MKTD1/entries.html`, `proofs.html`, `dependent_types.html`, `proofs/index.html`) list names
+  by section and link to the entries' own pages. The rows with formulas and "Schema of Types" are on the
+  section pages `MKTD1/sections/sec-<n>.html`, and a link to an entry in a formula leads there. The
   "Proof Term" and "SML Kernel AST" rows appear only on an entry's own page
   (`MKTD1/proofs/<Name>.html`).
 - Every distinct symbol has its own page `MKTD1/symbols/<slug>.html` or `MKTD3/symbols/<slug>.html`. The two exceptions are

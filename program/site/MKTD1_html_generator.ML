@@ -2211,14 +2211,13 @@ fun render_axioms_used_html_row (base_href: string) (ename: string) : string =
           val nodes = #3 (proof_walks ename th)
           fun link_item nm =
             let
-              val href_prefix = if base_href = "" then "" else base_href
               val has_entry =
                 (let val _ = lookup_num_by_entry_name nm in true end) handle _ => false
             in
               (* [WHY] an axiom is proved by itself, a definition by its own defining rule:
                  the list then names the entry itself, marked as such *)
               if has_entry then
-                htAA [htAttr "href" (href_prefix ^ "#" ^ nm), htAttr "class" "sym-link", htAttr "title" (html_escape (ref_entry nm))] (htCode (html_escape nm)) ^ (if nm = ename then " (this entry)" else "")
+                htAA [htAttr "href" (base_href ^ "#" ^ nm), htAttr "class" "sym-link", htAttr "title" (html_escape (ref_entry nm))] (htCode (html_escape nm)) ^ (if nm = ename then " (this entry)" else "")
               else htCode (html_escape nm)
             end
           val axm_html =
@@ -2426,7 +2425,7 @@ fun verification_cell (base_href: string) (proof_status: string) : string =
   if String.isPrefix "Verified" proof_status then
     let
       val rest = String.extract (proof_status, String.size "Verified", NONE)
-      (* rows under generated/proofs/ get base_href ("../" ^ entries_page), rows of the list of entries "" *)
+      (* rows on proofs/ and sections/ get base_href ("../" ^ entries_page), rows of metatheory.html entries_page *)
       val glossary = (if String.isPrefix "../" base_href then "../" else "") ^ "glossary.html#status"
     in
       ("Kernel-checked in " ^ nameMKTD1 ^ ": the proof term is a kernel ") ^ htCode "Thm" ^ " (" ^
@@ -2594,7 +2593,7 @@ fun render_entry_row_ctx is_standalone base_href ((num, title, status, formula, 
     val html_comment = ansi_to_html comment_str
     val rel_root = if String.isPrefix "../" base_href then "../" else ""
     val cert_href = rel_root ^ entry_proof_page ename
-    val name_href = (if base_href = "" then "" else base_href) ^ "#" ^ ename
+    val name_href = base_href ^ "#" ^ ename
     (* [WHY] the badge is the metalevel of what the row shows (FACTBOOK section 6, values at 0):
        a formula and its schema are expressions (1); a side condition is a reflective formula (1);
        judgements speak about expressions (2). Until 2026-11-28 the rows were numbered 0 and 1. *)
@@ -2664,14 +2663,49 @@ fun group_by_section_base base_href entries =
     loop entries []
   end;
 
-val group_by_section = group_by_section_base "";
-
 fun render_sections grouped =
   let
     fun render_one (sec_id, sec_title, sec_desc, rows) =
       "  " ^ htSectionA [htAttr "class" "entries-section", htAttr "id" sec_id] ("\n    " ^ htDivA [htAttr "class" "section-header"] ("\n      " ^ htH2 sec_title ^ "\n      " ^ htPA [htAttr "class" "section-desc"] sec_desc ^ "\n    ") ^ "\n    " ^ htDivA [htAttr "class" "table-container"] ("\n      " ^ htTableA [htAttr "class" "section-external-table"] ("\n        " ^ htThead ("\n          " ^ htTr ("\n            " ^ htThA [htAttr "class" "col-entity"] "Entry" ^ "\n          ") ^ "\n        ") ^ "\n        " ^ htTbody ("\n" ^ String.concat rows ^ "        ") ^ "\n      ") ^ "\n    ") ^ "\n  ") ^ "\n"
   in
     String.concat (List.map render_one grouped)
+  end;
+
+(* Names only, grouped by section: the body of every index page (all entries, theorems and rules,
+   dependent types, proofs/index.html).
+   [WHY] #8086, #8217: the rows with formulas are written once, on sections/<section>.html and on
+   each entry's own page; an index links to them. Until 2026-12-12 three of the indexes repeated
+   the rows (7 MB, 3 MB and 2 MB). *)
+fun section_page sid = "sections/" ^ sid ^ ".html";
+
+fun render_entry_index rel_root entries =
+  let
+    fun index_item (((num, title, status, _, _, _), _)) =
+      let
+        val clean_num = clean_plain_text num
+        val ename = lookup_entry_name clean_num
+        val clean_status = clean_plain_text status
+      in
+        (section_info clean_num,
+         "      " ^ htLiA [htAttr "id" ename, htAttr "class" "index-item"]
+           (htSpanA [htAttr "class" ("badge " ^ badge_class clean_status)] (html_escape clean_status) ^ " " ^
+            htCode clean_num ^ " " ^ htAA [htAttr "href" (rel_root ^ entry_proof_page ename)] (htCode ename) ^ " " ^
+            html_escape (clean_plain_text title)) ^ "\n")
+      end
+    (* sections in first-appearance order; items of a section in entry order *)
+    fun add_item (sid, stitle) item [] = [(sid, stitle, [item])]
+      | add_item (sid, stitle) item ((id, t, items) :: rest) =
+          if id = sid then (id, t, item :: items) :: rest
+          else (id, t, items) :: add_item (sid, stitle) item rest
+    val sections =
+      List.foldl (fn (e, acc) =>
+        let val ((sid, stitle, _), item) = index_item e in add_item (sid, stitle) item acc end) [] entries
+  in
+    String.concat (List.map (fn (sid, stitle, items) =>
+      "  " ^ htSectionA [htAttr "class" "entries-section", htAttr "id" sid]
+        ("\n    " ^ htH2 (stitle ^ " " ^ htAA [htAttr "href" (rel_root ^ section_page sid)] "(with formulas)") ^
+         "\n    " ^ htUlA [htAttr "class" "entry-index"] ("\n" ^ String.concat (List.rev items) ^ "    ") ^ "\n  ") ^ "\n")
+      sections)
   end;
 
 fun make_html_head (page_title: string, rel_root: string) =
@@ -2685,12 +2719,7 @@ fun provenance_html (rel_root: string) =
 
 fun make_header_content (page_title: string, subtitle_html: string, rel_root: string, show_toc: bool) =
 "  " ^ htHeader ("\n    " ^ htDivA [htAttr "class" "header-inner"] ("\n      " ^ provenance_html rel_root ^ "\n      " ^ htNavA [htAttr "class" "nav-bar"] ("\n        " ^ htAA [htAttr "class" "nav-link obelisk-portal-link", htAttr "href" (rel_root ^ "../index.html")] ("Obelisk Portal") ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" (rel_root ^ entries_page)] ("All Entries (" ^ full_range_html ^ ")") ^ "\n        " ^ String.concat (map (fn (href, label) => htAA [htAttr "class" "nav-link", htAttr "href" (rel_root ^ href)] label ^ "\n        ") (other_systems_nav nameMKTD1)) ^ htAA [htAttr "class" "nav-link", htAttr "href" (rel_root ^ "proofs.html")] ("Theorems &amp; Rules") ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" (rel_root ^ "symbols.html")] ("Symbol &amp; Type Index") ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" (rel_root ^ "dependent_types.html")] ("Dependent Types") ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" (rel_root ^ "metatheory.html")] "Metatheory" ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" (rel_root ^ "theory_db.json")] ("JSON DB") ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" (rel_root ^ "../repl.html")] ("Interactive REPL") ^ "\n      ") ^ "\n      " ^ htH1 page_title ^ "\n      " ^ htPA [htAttr "class" "subtitle"] subtitle_html ^ "\n      " ^ htDivA [htAttr "class" "controls-bar"] ("\n        " ^ htDivA [htAttr "class" "control-group"] ("\n          " ^ htSpanA [htAttr "class" "control-label"] ("Formula Display:") ^ "\n          " ^ formula_toggle_button ("latex", "Hide LaTeX", false) ^ "\n          " ^ formula_toggle_button ("unicode", "Hide Unicode", false) ^ "\n          " ^ formula_toggle_button ("ansii", "Hide ASCII", true) ^ "\n          " ^ formula_toggle_button ("schemata", "Hide Schemata of Types", false) ^ "\n        ") ^ "\n        " ^ htDivA [htAttr "class" "control-group"] ("\n          " ^ htSpanA [htAttr "class" "control-label"] ("Proof Trees:") ^ "\n          " ^ htButtonA [htAttr "class" "toggle-btn", htAttr "onclick" "if(window.ProofTreeCollapse)ProofTreeCollapse.expandAll()"] ("Expand All") ^ "\n          " ^ htButtonA [htAttr "class" "toggle-btn", htAttr "onclick" "if(window.ProofTreeCollapse)ProofTreeCollapse.collapseAll()"] ("Collapse All") ^ "\n        ") ^ "\n      ") ^ "\n" ^ (if show_toc then
-  (* [WHY] The top-header page has no section bodies of its own. Explicitly
-     target the full list of entries, including when this header is rendered at its root. *)
-  let val toc_base = rel_root ^ entries_page
-  in
-"      " ^ htNavA [htAttr "class" "toc-nav"] ("\n        " ^ htAA [htAttr "class" "toc-link", htAttr "href" (toc_base ^ "#sec-1")] ("1. Propositional Logic (" ^ sec1_range_html ^ ")") ^ "\n        " ^ htAA [htAttr "class" "toc-link", htAttr "href" (toc_base ^ "#sec-2")] ("2. Predicate Logic (" ^ sec2_range_html ^ ")") ^ "\n        " ^ htAA [htAttr "class" "toc-link", htAttr "href" (toc_base ^ "#sec-3")] ("3. Set/Class Foundations (" ^ sec3_range_html ^ ")") ^ "\n        " ^ htAA [htAttr "class" "toc-link", htAttr "href" (toc_base ^ "#sec-4")] ("4. Metalogical Laws (" ^ sec4_range_html ^ ")") ^ "\n        " ^ htAA [htAttr "class" "toc-link", htAttr "href" (toc_base ^ "#sec-5")] ("5. Incompleteness Statements (" ^ sec5_range_html ^ ")") ^ "\n      ") ^ "\n"
-  end
+"      " ^ htNavA [htAttr "class" "toc-nav"] ("\n        " ^ htAA [htAttr "class" "toc-link", htAttr "href" (rel_root ^ section_page "sec-1")] ("1. Propositional Logic (" ^ sec1_range_html ^ ")") ^ "\n        " ^ htAA [htAttr "class" "toc-link", htAttr "href" (rel_root ^ section_page "sec-2")] ("2. Predicate Logic (" ^ sec2_range_html ^ ")") ^ "\n        " ^ htAA [htAttr "class" "toc-link", htAttr "href" (rel_root ^ section_page "sec-3")] ("3. Set/Class Foundations (" ^ sec3_range_html ^ ")") ^ "\n        " ^ htAA [htAttr "class" "toc-link", htAttr "href" (rel_root ^ section_page "sec-4")] ("4. Metalogical Laws (" ^ sec4_range_html ^ ")") ^ "\n        " ^ htAA [htAttr "class" "toc-link", htAttr "href" (rel_root ^ section_page "sec-5")] ("5. Incompleteness Statements (" ^ sec5_range_html ^ ")") ^ "\n      ") ^ "\n"
 else "") ^ "    ") ^ "\n  ") ^ "\n";
 
 fun make_html_header (page_title: string, subtitle_html: string, rel_root: string, show_toc: bool) =
@@ -3314,9 +3343,15 @@ fun write_outline () : int =
        export (#8214), and a sequent derived twice in different ways was printed twice with its
        whole subderivation. *)
     type derivation_step = {page: string, line: int, statement: Stmt.Expression}
-    type node = {statement: Stmt.Expression, step: derivation_step option ref}
+    type node = {statement: Stmt.Expression, key: string option ref}
     val buckets : (string * (Prf * node) list ref) list ref = ref []
     val printed : derivation_step HashArray.hash = HashArray.hash 65536
+    (* one string per distinct sequent, however many proof nodes state it *)
+    val keys : string HashArray.hash = HashArray.hash 65536
+    fun intern text =
+      case HashArray.sub (keys, text) of
+          SOME key => key
+        | NONE => (HashArray.update (keys, text, text); text)
     fun bucket rule =
       case List.find (fn (label, _) => label = rule) (!buckets) of
           SOME (_, entries) => entries
@@ -3339,7 +3374,13 @@ fun write_outline () : int =
         (with_show_types false (fn () => Ctx.Expression.dStr dStr_init added)))))) ^
       htP "Conclusion" ^ htPre (sequent afterStmt)
     fun plain show = strip_ansi (with_show_types false show)
-    (* The conclusion of an inference, computed once per shared proof object. *)
+    (* The conclusion of an inference, computed once per shared proof object.
+       [WHY] #8214: PolyML.pointerEq is only a cache here and cannot influence the pages. A node
+       holds nothing but the conclusion and its text, which are functions of the proof alone; a
+       missed hit computes them again with the same result. Which step a reference names is
+       decided in visit from that text. Only proofs outside alias bodies come here (visit passes
+       the premises of an alias, never its body), so every key is derived in the empty
+       environment; bodies go through Thm.derive_in with their own premises. *)
     fun node_of (p : Prf) : node =
       let val entries = bucket (rule_name p)
       in case List.find (fn (old, _) => PolyML.pointerEq (p, old)) (!entries) of
@@ -3352,7 +3393,7 @@ fun write_outline () : int =
                     Prf_id (PAlias_prf (_, ps, body)) =>
                       Thm.derive_in (List.map (fn q => #statement (node_of q)) ps) body
                   | _ => Thm.inference_conclusion (fn q => #statement (node_of q)) p
-              val nd = {statement = statement, step = ref NONE}
+              val nd = {statement = statement, key = ref NONE}
           in entries := (p, nd) :: !entries; nd end
       end
     fun sequent_parts st =
@@ -3513,39 +3554,37 @@ fun write_outline () : int =
         val at_root = ref true
         fun visit (p : Prf) : derivation_step =
           let val nd = node_of p
+              val conclusion = #statement nd
               val is_root = !at_root
               val _ = at_root := false
-          in case (if is_root then NONE else !(#step nd)) of
-              (* [WHY] the root of a page is always derived here: the node may be memoised as
-                 a citation from another page that names this result *)
-              SOME step => step
-            | NONE =>
-              if is_root then let val conclusion = #statement nd
-                                  val (key, show) = render conclusion
-                              in visit_new p nd conclusion key show end
-              else
-              let val conclusion = #statement nd
-                  val (key, show) = render conclusion
-                  (* [WHY] #8220: a kernel citation PThm_prf nm is shown as a link to the
-                     derivation of nm, like a sequent that states a named result *)
-                  val cited = case p of
-                                  (* the page of the result with this statement: a lemma
-                                     label that names an index entry has the entry's page *)
-                                  Prf_id (PThm_prf nm) =>
-                                    (case HashArray.sub (named, key) of
-                                         SOME page_name => SOME page_name
-                                       | NONE => SOME nm)
-                                | _ => if is_root then NONE else HashArray.sub (named, key)
-              in case (cited, HashArray.sub (printed, key)) of
-                  (SOME other, _) =>
-                    if other = name then visit_new p nd conclusion key show
-                    else let val step = {page = derivation_page other, line = 0, statement = conclusion}
-                         in #step nd := SOME step; step end
-                | (NONE, SOME step) => (#step nd := SOME step; step)
-                | (NONE, NONE) => visit_new p nd conclusion key show
-              end
+              val (key, show) =
+                case !(#key nd) of
+                    SOME key => (key, fn () => #2 (render conclusion) ())
+                  | NONE => let val (text, show) = render conclusion
+                                val key = intern text
+                                val _ = #key nd := SOME key
+                            in (key, show) end
+              fun derive () = visit_new p conclusion key show
+              (* [WHY] #8220: a kernel citation PThm_prf nm is shown as a link to the
+                 derivation of nm, like a sequent that states a named result *)
+              val cited = case (HashArray.sub (named, key), p) of
+                              (* the page of the result with this statement: a lemma
+                                 label that names an index entry has the entry's page *)
+                              (SOME page_name, _) => SOME page_name
+                            | (NONE, Prf_id (PThm_prf nm)) => SOME nm
+                            | _ => NONE
+          in if is_root then derive () else
+             case (cited, HashArray.sub (printed, key)) of
+                 (SOME other, earlier) =>
+                   if other <> name then {page = derivation_page other, line = 0, statement = conclusion}
+                   else (* the result's own statement inside its proof: derived once on its page *)
+                     (case earlier of
+                          SOME step => if #page step = page then step else derive ()
+                        | NONE => derive ())
+               | (NONE, SOME step) => step
+               | (NONE, NONE) => derive ()
           end
-        and visit_new (p as Prf_id raw) nd conclusion key show : derivation_step =
+        and visit_new (p as Prf_id raw) conclusion key show : derivation_step =
                   let
                     (* a proof alias is one step citing its premises; its body is on its page *)
                     val premises = List.map visit (case raw of PAlias_prf (_, ps, _) => ps
@@ -3578,7 +3617,6 @@ fun write_outline () : int =
                                                         List.map (fn q => #statement (node_of q)) ps, body)
                               | _ => record_example (rule, String.size key, step, premises)
                     val _ = HashArray.update (printed, key, step)
-                    val _ = #step nd := SOME step
                     val _ = lines := row :: !lines
                   in step end
         val root = visit (Thm.prf th)
@@ -3817,13 +3855,13 @@ fun write_outline () : int =
 fun render_generated_index_page () =
   let
     val files = [
-      ("01", entries_page, "All Entries (" ^ full_range_plain ^ ")", "HTML Index", "MKTD1_html_generator.ML from newchecker.ML", "All " ^ total_entry_count_str ^ (" " ^ nameMKTD1 ^ "-system (" ^ nameMKTD1 ^ "-theory) kernel axioms, inference rules, definitions, and theorems with clickable Unicode & LaTeX formulas.")),
+      ("01", entries_page, "All Entries (" ^ full_range_plain ^ ")", "HTML Index", "MKTD1_html_generator.ML from newchecker.ML", "All " ^ total_entry_count_str ^ (" " ^ nameMKTD1 ^ "-system (" ^ nameMKTD1 ^ "-theory) kernel axioms, inference rules, definitions, and theorems by name; the section pages show the formulas.")),
       ("01b", outline_mktd1_stem ^ ".html", (nameMKTD1 ^ " Outline"), "HTML Index", "MKTD1_html_generator.ML from entries.ML and the library lemmas", "One line per index entry and checked library lemma: number, kind, name, statement, side condition (plain text: " ^ outline_mktd1_stem ^ ".txt)."),
       ("01c", outline_mktd3_stem ^ ".html", (nameMKTD3 ^ " Outline"), "HTML Index", "MKTD3_html_generator.ML from verified_theorems.ML", ("One line per " ^ nameMKTD3 ^ " record and context postulate: number, kind, name, statement (plain text: ") ^ outline_mktd3_stem ^ ".txt)."),
       ("01d", outline_mktd2_stem ^ ".html", (nameMKTD2 ^ " Outline"), "HTML Index", "MKTD2_html_generator.ML from verified_theorems.ML and mktd2_classification.ML", ("One line per " ^ nameMKTD2 ^ " record: the " ^ nameMKTD3 ^ " records that pass the strict check (plain text: ") ^ outline_mktd2_stem ^ ".txt)."),
       ("01a", entries_header_page, "Decoupled Entity Database Top Navigation & Header Component", "HTML Component", "MKTD1_html_generator.ML from newchecker.ML", "Top header component of the list of all entries (title, subtitle, quick navigation, formula display controls, and TOC)."),
       ("04", mktd3_library_stem ^ ".html", (nameMKTD3 ^ "-system Library Index (" ^ nameMKTD3 ^ "-theory)"), "HTML Index", "MKTD3_html_generator.ML from verified_theorems.ML", ("Complete " ^ nameMKTD3 ^ "-system lambda-term library with proof term sizes and clickable formulas.")),
-      ("05", "proofs.html", "Theorems & Inference Rules Gallery", "HTML Index", "MKTD1_html_generator.ML from newchecker.ML", "Filtered gallery of all theorems and primitive/derived inference rules; each entry shows its own status (Verified, or Postulated / Depends on Unchecked)."),
+      ("05", "proofs.html", "Theorems & Inference Rules Gallery", "HTML Index", "MKTD1_html_generator.ML from newchecker.ML", "Index of all theorems and primitive/derived inference rules by name; each entry shows its own status (Verified, or Postulated / Depends on Unchecked)."),
       ("06", "dependent_types.html", "Dependent Types, Families, Sigma/Pi & Universes", "HTML Index", "MKTD1_html_generator.ML from newchecker.ML", "Dependent types, families, Sigma/Pi, cardinals, and Grothendieck-Tarski universes ordered via types/order_dependent_types.txt."),
       ("07", "metatheory.html", "Metatheory, Explicit Substitution & Incompleteness", "HTML Index", "MKTD1_html_generator.ML from newchecker.ML", "Reflection, explicit substitution, and incompleteness entries ordered via types/order_metatheory.txt (" ^ sec4_range_plain ^ " and " ^ sec5_range_plain ^ ")."),
       ("08", "symbols.html", "Algorithmic Symbol, Operator & Type Registry", "HTML Index", "site/MKTD1_html_generator.ML", "Complete registry of hyperlinked symbols, operators, connectives, predicates, and kernel types."),
@@ -3900,9 +3938,7 @@ val _ =
                    Int.toString (AstLinkedPrinter.emit_latex_statement_files all_kernel_entries_and_asts) ^ "\n")
 
     (* 1. List of all entries (entries_page, .md, .txt), JSON (theory_db.json) *)
-    val grouped = group_by_section all_kernel_entries
-    val body_html = render_sections grouped
-    val full_html = html_header ^ body_html ^ html_footer
+    val full_html = html_header ^ render_entry_index "" all_kernel_entries ^ html_footer
     val full_md = render_markdown_index (
       entries_title_plain,
       ("Every definition, axiom, inference rule and theorem of " ^ nameMKTD1 ^ ", generated by `MKTD1_html_generator.ML` from the kernel (`program/newchecker/`) and its library (`program/types/`), without the HTML page layout."),
@@ -3938,14 +3974,13 @@ val _ =
     (* 3. Theorems & Inference Rules Gallery (generated/proofs.html) *)
     val theorems_and_rules = List.filter (fn ((_, _, st, _, _, _), _) =>
       st = "Theorem" orelse st = "Inference Rule") all_kernel_entries
-    val proofs_grouped = group_by_section_base entries_page theorems_and_rules
     val proofs_hdr = make_html_header (
       "Obelisk Proof Assistant &mdash; Theorems &amp; Inference Rules Gallery",
       "Generated directly from " ^ htCode "set_theory_prover/program/newchecker.ML" ^ " via " ^ htCode "site/MKTD1_html_generator.ML" ^ " (" ^ Int.toString (List.length theorems_and_rules) ^ " theorems and inference rules; the Verification line of each entry says whether it is kernel-checked or rests on an unchecked postulate).",
       "",
       false
     )
-    val _ = write_both "proofs.html" (proofs_hdr ^ render_sections proofs_grouped ^ html_footer)
+    val _ = write_both "proofs.html" (proofs_hdr ^ render_entry_index "" theorems_and_rules ^ html_footer)
     val _ = write_both "proofs.md" (render_markdown_index (
       ("Obelisk Proof Assistant " ^ g_em_dash ^ (" Theorems & Inference Rules Gallery (" ^ nameMKTD1 ^ "-system)")),
       "Agent-friendly Markdown edition of all " ^ Int.toString (List.length theorems_and_rules) ^ (" kernel theorems and inference rules in `" ^ nameMKTD1 ^ "-system`."),
@@ -3960,14 +3995,13 @@ val _ =
         List.exists (fn w => w = ename) dep_order_names
       end
     val dep_entries = List.filter is_dep_entry all_kernel_entries
-    val dep_grouped = group_by_section_base entries_page dep_entries
     val dep_hdr = make_html_header (
       ("Obelisk Proof Assistant &mdash; Dependent Types, Families, " ^ g_greek_cap_sigma ^ "/" ^ g_greek_cap_pi ^ " &amp; Universes"),
       ("Directly generated from " ^ htCode "newchecker.ML" ^ " via " ^ htCode "types/order_dependent_types.txt" ^ "."),
       "",
       false
     )
-    val _ = write_both "dependent_types.html" (dep_hdr ^ render_sections dep_grouped ^ html_footer)
+    val _ = write_both "dependent_types.html" (dep_hdr ^ render_entry_index "" dep_entries ^ html_footer)
     val _ = write_both "dependent_types.md" (render_markdown_index (
       ("Obelisk Proof Assistant " ^ g_em_dash ^ " Dependent Types, Families, " ^ g_greek_cap_sigma ^ "/" ^ g_greek_cap_pi ^ " & Universes"),
       "Directly generated from `newchecker.ML` via `types/order_dependent_types.txt`.",
@@ -4017,7 +4051,7 @@ val _ =
         )
         val sec_body = render_sections [(sec_id, sec_title, sec_desc, rows)]
       in
-        write_both ("sections/" ^ sec_id ^ ".html") (sec_hdr ^ sec_body ^ html_footer_sub)
+        write_both (section_page sec_id) (sec_hdr ^ sec_body ^ html_footer_sub)
       end) grouped_for_subpages
 
     (* 8. Individual Standalone Entry Pages (generated/proofs/<ename>.html & generated/proofs/index.html) *)
@@ -4028,34 +4062,8 @@ val _ =
       "../",
       true
     )
-    (* [WHY] #8086 (operator 2026-12-04): the index lists names and links to each entry's page;
-       the full linked formulas are on those pages, on sections/ and on the list of all entries. *)
-    fun index_item e =
-      let
-        val ((num, title, status, _, _, _), _) = e
-        val clean_num = clean_plain_text num
-        val ename = lookup_entry_name clean_num
-        val clean_status = clean_plain_text status
-      in
-        (section_info clean_num,
-         "      " ^ htLiA [htAttr "id" ename, htAttr "class" "index-item"]
-           (htSpanA [htAttr "class" ("badge " ^ badge_class clean_status)] (html_escape clean_status) ^ " " ^
-            htCode clean_num ^ " " ^ htAA [htAttr "href" (ename ^ ".html")] (htCode ename) ^ " " ^
-            html_escape (clean_plain_text title)) ^ "\n")
-      end
-    (* sections in first-appearance order; items of a section in entry order *)
-    fun add_item (sid, stitle) item [] = [(sid, stitle, [item])]
-      | add_item (sid, stitle) item ((id, t, items) :: rest) =
-          if id = sid then (id, t, item :: items) :: rest
-          else (id, t, items) :: add_item (sid, stitle) item rest
-    fun index_sections es =
-      List.foldl (fn (e, acc) =>
-        let val ((sid, stitle, _), item) = index_item e in add_item (sid, stitle) item acc end) [] es
-    val proofs_idx_body = htP (htAA [htAttr "href" "defined_symbols.html"] "Defined symbols") ^ String.concat (List.map (fn (sid, stitle, items) =>
-        "  " ^ htSectionA [htAttr "class" "entries-section", htAttr "id" sid]
-          ("\n    " ^ htH2 (stitle ^ " " ^ htAA [htAttr "href" ("../sections/" ^ sid ^ ".html")] "(with formulas)") ^
-           "\n    " ^ htUlA [htAttr "class" "entry-index"] ("\n" ^ String.concat (List.rev items) ^ "    ") ^ "\n  ") ^ "\n")
-      (index_sections all_kernel_entries))
+    val proofs_idx_body = htP (htAA [htAttr "href" "defined_symbols.html"] "Defined symbols") ^
+                          render_entry_index "../" all_kernel_entries
     val _ = write_both "proofs/index.html" (proofs_idx_hdr ^ proofs_idx_body ^ html_footer_sub)
 
     val _ = List.app (fn e =>
@@ -4069,7 +4077,7 @@ val _ =
         val row_html = render_entry_row_ctx true ("../" ^ entries_page) e
         val item_hdr = make_html_header (
           outline_position ename ^ " " ^ clean_title,
-          clean_status ^ " " ^ htCode ename ^ " in section " ^ sec_title ^ " &mdash; " ^ htAA [htAttr "href" (("../" ^ entries_page ^ "#") ^ ename), htAttr "style" "color: #38bdf8;"] ("see it in the list of all entries"),
+          clean_status ^ " " ^ htCode ename ^ " in section " ^ sec_title ^ " &mdash; " ^ htAA [htAttr "href" (("../" ^ entries_page ^ "#") ^ ename), htAttr "style" "color: #38bdf8;"] ("see it in its section"),
           "../",
           false
         )

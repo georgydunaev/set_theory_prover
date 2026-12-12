@@ -7,7 +7,7 @@
 #
 #   1. PolyML Kernel & Foundations Evaluation (Syntax & Proof Verification)
 #   3. Systematic Multi-Target Compilation:
-#      - entries.html (Interactive Index with Semantic/Syntax decoupling)
+#      - entries.html (index of all entries; formulas are on sections/sec-N.html)
 #      - metatheory.html (Reflected side conditions & side-side conditions)
 #      - MKTD1_entries.md (Markdown view)
 #   4. Bidirectional Anchor Consistency & HTML5 Integrity Verification
@@ -139,31 +139,35 @@ done
 # ------------------------------------------------------------------------------
 # Stage 4: Bidirectional Anchor Consistency & HTML Integrity
 # ------------------------------------------------------------------------------
-# Ensures every side condition link in entries.html points to a valid ID in
-# metatheory.html, and every origin link in metatheory.html points to entries.html.
+# Ensures every side condition link on the section pages (sections/sec-N.html, the rows of all
+# entries) points to a valid ID in metatheory.html, and every link from metatheory.html to a
+# section page points to an entry there.
 echo -e "\n${BOLD}Verifying Bidirectional HTML Links & Anchors...${RESET}"
 
 python3 -c "
-import re, os
+import re, glob
 
-entries_path = '${SITE_DIR}/MKTD1/entries.html'
+section_paths = sorted(glob.glob('${SITE_DIR}/MKTD1/sections/sec-*.html'))
+assert section_paths, 'No section pages'
 meta_path = '${SITE_DIR}/MKTD1/metatheory.html'
 
-with open(entries_path, 'r', encoding='utf-8') as f:
-    entries = f.read()
+sections = {}
+for path in section_paths:
+    with open(path, 'r', encoding='utf-8') as f:
+        sections[path.rsplit('/', 1)[1]] = f.read()
 
 with open(meta_path, 'r', encoding='utf-8') as f:
     meta = f.read()
 
-# Forward links: entries.html -> metatheory.html#<anchor>
-forward = re.findall(r'href=\"metatheory\.html#([^\"]+)\"', entries)
+# Forward links: sections/sec-N.html -> metatheory.html#<anchor>
+forward = [t for text in sections.values() for t in re.findall(r'href=\"\.\./metatheory\.html#([^\"]+)\"', text)]
 for target in forward:
     assert f'id=\"{target}\"' in meta, f'Missing anchor in metatheory: {target}'
 
-# Back links: metatheory.html -> entries.html#<anchor>
-backward = re.findall(r'href=\"entries\.html#([^\"]+)\"', meta)
-for target in backward:
-    assert f'id=\"{target}\"' in entries, f'Missing anchor in the list of entries: {target}'
+# Back links: metatheory.html -> sections/sec-N.html#<anchor>
+backward = re.findall(r'href=\"sections/(sec-[0-9]+\.html)#([^\"]+)\"', meta)
+for page, target in backward:
+    assert f'id=\"{target}\"' in sections[page], f'Missing anchor in {page}: {target}'
 
 print(f'  [PASS] Bidirectional integrity verified: {len(forward)} forward links, {len(backward)} back links sound.')
 "
