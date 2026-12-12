@@ -87,8 +87,13 @@ struct
   fun subst_x_by_empty f = Truth_Expression_subst (EInject (HLO (VClass emp))) Nat.zero vx f
   val subst_cases = [
     ("#8111: substituting x in (x = [[x]]) is refused", not (Option.isSome (subst_x_by_empty (eqf (x, aq_x))))),
-    ("#8111: substituting x in (x = [[y]]) still works",
-     (case subst_x_by_empty (eqf (x, aq_y)) of SOME g => Truth.Expression.eq g (eqf (emp, aq_y)) | NONE => false))
+    (* #8206: the code y may mention x, so leaving [[y]] unchanged would drop the substitution. Only a
+       reserved eigenvariable name occurs in no code (#8237). *)
+    ("#8206: substituting x in (x = [[y]]) is refused", not (Option.isSome (subst_x_by_empty (eqf (x, aq_y))))),
+    ("#8237: substituting an eigenvariable z in (z = [[y]]) works",
+     let val z = zero_name (s_eigen_prefix ^ "z")
+     in case Truth_Expression_subst (EInject (HLO (VClass emp))) Nat.zero z (eqf (EVar z, aq_y)) of
+          SOME g => Truth.Expression.eq g (eqf (emp, aq_y)) | NONE => false end)
   ]
 
   fun run () =

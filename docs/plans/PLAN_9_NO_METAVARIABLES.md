@@ -308,12 +308,12 @@ display changes (steps 7, 10, 11).
    `simSubst` (`04_subst.ML`); before, both ignored them. Open: `CondFm` is still in `08_tactics.ML`;
    a variable of sort `Variable` cannot yet be instantiated by a literal name.
 6. Propositional axioms closed (`PA0`–`PA13`, `PIff*`) with tactics A1… (§2.5); `foundations.ML`.
-   Not started; needs a decision first (#8239). The guard of §1.2 takes as an instance only a
-   variable or `‹φ›` with `φ ∈ Fm₀`, so the tactics would refuse (a) composites of letters such as
-   `⟦𝛂⟧ ⟷ ⟦𝛃⟧` (used by `iff_def_derived`, `entry_proofs.ML`) and (b) `Holds(…)` (used by
-   `build_sequent_5_01`/`5_02`, `universe_definitions.ML`). Recommended: accept `‹φ›` with
-   `φ ∈ Fm₀⁺` (§1.4) for (a), after S1 is written for it; rewrite or drop (b). `PA0` also needs
-   instances of sort `Variable`, or one fixed bound name.
+   Not started. Decided 2026-12-12 (#8239): (a) the guard of §1.2 accepts `‹φ›` with `φ ∈ Fm₀⁺`
+   (§1.4), needed for composites of letters such as `⟦𝛂⟧ ⟷ ⟦𝛃⟧` (`iff_def_derived`,
+   `entry_proofs.ML`); S1 is written for `Fm₀⁺` before the guard changes, and the refused cases get
+   tests in `tests/kernel_*.ML`; (b) `build_sequent_5_01`/`5_02` (`universe_definitions.ML`) drop
+   their conjuncts that are axiom instances at `Holds(…)`; (c) `PA0` has one fixed bound name;
+   (d) this step is one change of its own, without the class axioms of step 7.
 7. Class axioms and definitions closed (`ComprAx`, `EpsInd`, `PowSet`, `Sigma*`, `Zeta*`, `IfDef`,
    `BinderDef`, `KernelDef`, `Eps*`, `LeftIn/RightIn`, `Heredity`, `SizeLim`,
    `PairSet`) and `Fm₀⁺` (§1.4).
