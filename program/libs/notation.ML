@@ -680,4 +680,8 @@ print "\027[0;33;42mI am a Banana.\027[0m\n";
 print '\\u2200';
 *)
 
-
+(* [WHY] PLAN_9 section 2.4 (#8237): eigenvariable names. A variable whose name starts with this
+   prefix is reserved: no formula, class-term or context code may contain it free (instance guard,
+   07_theorems.ML), so [[phi]] never depends on it and ForaR/ExisL may use it beside [[phi]].
+   User names never start with it. *)
+val s_eigen_prefix = "_";

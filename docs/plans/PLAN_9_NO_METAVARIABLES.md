@@ -295,6 +295,12 @@ display changes (steps 7, 10, 11).
    variable), the eigenvariable name space (step 4). Class-term codes splice the same way (`Class_Expression_simSubst`).
 3. Substitution: `subst_code`, two FV functions (§2.2).
 4. Quantifier rules and the instance guard for code sorts, eigenvariable name space (§2.3, §2.4).
+   Eigenvariable name space done 2026-12-12: prefix `s_eigen_prefix = "_"` (`libs/notation.ML`),
+   `eigen_name`/`is_eigen_name` (`01_core_ast.ML`); `sion_isFree` says an eigen-named object
+   variable is not free in `⟦v⟧` at rank 0; `quant_inst_guard` refuses formula, class-term and
+   context codes with a free eigen name (`KernelDefinitions.free_vars_fm/_cl`). Rules paper
+   updated. Model obligation: `Fm` and `ClassTerm` range over codes with no free reserved name
+   (§4). Open in step 4: `¬IFV(x, 𝛗)` hypotheses read from the context for user names.
 5. `ReflDec` (§2.6).
 6. Propositional axioms closed (`PA0`–`PA13`, `PIff*`) with tactics A1… (§2.5); `foundations.ML`.
 7. Class axioms and definitions closed (`ComprAx`, `EpsInd`, `PowSet`, `Sigma*`, `Zeta*`, `IfDef`,

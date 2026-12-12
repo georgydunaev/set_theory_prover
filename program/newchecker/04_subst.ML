@@ -91,11 +91,13 @@ in
          (a_Expre_isFree ifz ha)
   (* [WHY] PLAN_9 (#8236): at rank 0, [[v]] at rho is Holds(rho(v), rho): it depends on v and on
      object variables, never on another code variable (sort Fm or ClassTerm). Needed by
-     ForaR/ExisL with a code eigenvariable, whose body always contains antiquotations. *)
+     ForaR/ExisL with a code eigenvariable, whose body always contains antiquotations.
+     PLAN_9 section 2.4 (#8237): nor on an object variable with a reserved eigenvariable name,
+     because no code may contain one free (instance guard, 07_theorems.ML). *)
   | EAnti   (EVar v) =>
          if (aqtcnt = Nat.zero) andalso (ty = TTruth_Expression orelse ty = TClass_Expression)
          then Variable_eq v w
-         else true
+         else not ((aqtcnt = Nat.zero) andalso is_eigen_name w)
   | EAnti   (att) =>
          (* Nested quotation: free variables inside the antiquotation
             cannot be inspected with this rank-1 traversal.  Report a

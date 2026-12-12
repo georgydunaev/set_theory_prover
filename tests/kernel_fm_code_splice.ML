@@ -3,7 +3,7 @@
      (for f in 00_preamble 01_core_ast 02_globvars 03_printers 04_subst 05_rules \
        06_definitions 07_theorems; do echo "val _ = PolyML.use \"newchecker/$f.ML\";"; done; \
       echo 'val _ = PolyML.use "../tests/kernel_fm_code_splice.ML";') | poly -q --maxheap 3300
-   Expected: six lines @@ok and no @@FAIL. *)
+   Expected: nine lines @@ok and no @@FAIL. *)
 local open ThmWithPrf in
 fun ok s = print ("@@ok " ^ s ^ "\n")
 fun fail s = print ("@@FAIL " ^ s ^ "\n")
@@ -50,4 +50,20 @@ val _ = if Truth.Expression.Expression.eq (mk_quote (EAnti (EVar vq6))) (EVar vq
            andalso Truth.Expression.eq (mk_anti (mk_quote xin6)) xin6
            andalso Truth.Expression.eq (mk_anti (EVar vq6)) (EAnti (EVar vq6))
         then print "@@ok normal form\n" else print "@@FAIL normal form\n"
+end;
+(* 7-9. eigenvariable names (#8237): [[phi]] does not depend on _y, but may depend on user y *)
+local open ThmWithPrf in
+val vp7 = zero_name "phi"
+val ap7 : Truth.Expression = EAnti (EVar vp7)
+val body7 = Impl ap7 ap7
+val ey = eigen_name "y"
+val pr7 = ImplR (Ident Wau ap7)
+val _ = (ok ("ForaR over _y beside [[phi]]: " ^ Stmt.Expression.dStr dStr_init (Stmt_Expression (ForaR (Fm_EQuote body7) ey ey TClass pr7))))
+        handle e => fail ("ForaR over _y: " ^ exnMessage e)
+val _ = (ForaR (Fm_EQuote body7) (zero_name "y") (zero_name "y") TClass pr7; fail "ForaR over user y beside [[phi]] accepted")
+        handle _ => ok "ForaR over user y beside [[phi]] refused"
+val xey = EInject (HP (TpIn (CEVar ey, CEVar ey)))
+val _ = (ForaL (Fm_EQuote body7) (EInject (HLO (VTruth_Expression (Fm_EQuote xey)))) vp7 (Ident Wau (Impl xey xey)); fail "code with _y accepted")
+        handle e => if String.isSubstring "eigenvariable" (exnMessage e) then ok "code with _y refused"
+                     else fail ("code with _y: other error " ^ exnMessage e)
 end;

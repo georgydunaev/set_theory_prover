@@ -106,6 +106,13 @@ val vx : Variable = vari "x";
 
 
 fun name (s:string) : Variable  = vari s;
+
+(* [WHY] PLAN_9 section 2.4 (#8237): reserved eigenvariable names (libs/notation.ML). *)
+fun eigen_name (s:string) : Variable = vari (s_eigen_prefix ^ s);
+fun is_eigen_name (v:Variable) : bool =
+  case v of
+      IVariable_t (EInject (IName_Expre (HS s))) => String.isPrefix s_eigen_prefix s
+    | _ => false;
 (*  vari (MyString_to_Expre (MyString.of_string s));*)
 
 
