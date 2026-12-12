@@ -41,6 +41,16 @@ in
     val branch = negE (lift gg (allE thm_not_in_emptyset [emp])) impossible
   in DefGen.verify "thm_omega_not_class_preuniverse" (negI (orE disj branch branch)) end
 
+  (* HF = V_omega = VStageGraph(omega), the class of hereditarily finite sets.
+     Defined here as a class expression. The two facts
+       thm_hf_is_class_preuniverse  (HF is a class-preuniverse)
+       thm_hf_not_class_universe    (HF is not a class-universe, since omega not in HF)
+     both require VStageGraph to be a total stage function at omega
+     (VStageLaws(VStageGraph)), which is not yet a theorem -- thm_v_stage_graph_sub_witness
+     only gives VStageGraph c= every qualifying V, not that VStageGraph itself qualifies.
+     Until then both HF statements are open; documented in mktd3/verified_theorems.ML. *)
+  val hf = EInject (CHValOf (eVStageGraph, eOmega));
+
   val identityClass = EInject (HC (CpSymbol ("IdentityClassFunction", false, [])))
   val def_identity_class_function_cert = KernelDefinitions.new_class_definition {
     name = "def_identity_class_function", params = [], extra_bound = [LVariable_id vp,LVariable_id vx],
