@@ -29,6 +29,14 @@ class TestCodec(unittest.TestCase):
                                capture_output=True, text=True, timeout=600)
         self.assertIn("UCONJ_OK", r.stdout, r.stdout[-3000:] + r.stderr[-2000:])
 
+    def test_thm_store(self):
+        env = dict(os.environ, OBELISK_CHECK_ONLY="none", OBELISK_CHECK_UPTO="types/class_injections.ML")
+        with open(os.path.join(ROOT, "tests", "test_thm_store.ML")) as f:
+            r = subprocess.run(["poly", "-q", "--maxheap", "3300", "--use", "newchecker/all.ML"], stdin=f,
+                               cwd=os.path.join(ROOT, "program"), env=env,
+                               capture_output=True, text=True, timeout=600)
+        self.assertIn("THMSTORE_OK", r.stdout, r.stdout[-3000:] + r.stderr[-2000:])
+
 
 if __name__ == "__main__":
     unittest.main()

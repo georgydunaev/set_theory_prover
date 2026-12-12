@@ -39,3 +39,11 @@ connective), with introduction from theorems in any order and elimination of a c
 **Not yet.** No kernel datatype contains an UnorderedList, so substitution never meets
 one; code that rewrites the elements of an Expre-level list must call
 `UnorderedList.normExpre` afterwards.
+
+## ThmStore (types/thm_store.ML)
+
+Theorems are saved as the canonical text of their proof terms, never of their statements:
+loading runs `ThmWithPrf.check`, so a file cannot introduce an unchecked theorem. A named
+theorem's proof is a citation `PThm_prf "name"`, so `saveTheory` writes the citation closure,
+one `(Theorem "name" proof)` per line in entry order, and `loadTheory` re-checks and re-enters
+each line. Test: `tests/test_thm_store.ML` (round trip; a changed symbol is rejected).

@@ -2572,6 +2572,7 @@ val _ = CheckSelection.useIfNeeded "incompleteness.ML";
 val _ = CheckSelection.useIfNeeded "types/def_generators.ML";
 val _ = CheckSelection.useIfNeeded "types/seq_kit_base.ML";
 val _ = CheckSelection.useIfNeeded "types/unordered_conj.ML";
+val _ = CheckSelection.useIfNeeded "types/thm_store.ML";
 val _ = CheckSelection.useIfNeeded "types/union_from_tarski.ML";
 val _ = CheckSelection.useIfNeeded "types/conditional_from_comprehension.ML";
 (* [WHY] eq_subst.ML before universe_definitions.ML (2026-12-10): definitions there use Succ,
