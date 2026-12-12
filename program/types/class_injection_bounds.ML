@@ -72,6 +72,19 @@ in
   in DefGen.verify "lem_strict_cardinal_comparison_implies_class_comparison"
        (allI vX (allI vD (impI result))) end
 
+  (* One direction of the non-strict cardinal order axiom:
+     (A <~ B) -> (|A| <~ |B|).  Reuses lem_injection_implies_cardinality_inclusion
+     (class comparison implies cardinal inclusion) and
+     thm_subclass_implies_card_less_eq (inclusion implies comparison), exactly as the
+     strict lemma above, so no proof is repeated.  The converse needs global choice
+     and is left to axm_card_less_order. *)
+  val lem_card_le_implies_cardinal_le = let
+    val g = [le x d]
+    val inclusion = use (allE (EqSubst.freshen lem_injection_implies_cardinality_inclusion) [x,d]) (hyp g (le x d))
+    val injection = use (allE (EqSubst.freshen thm_subclass_implies_card_less_eq) [CCard x,CCard d]) inclusion
+  in DefGen.verify "thm_card_le_implies_cardinal_le"
+       (allI vX (allI vD (impI injection))) end
+
   val thm_set_from_injection_into_set = let
     val transfer = use (allE (EqSubst.freshen thm_set_by_ordinal_injection_bounds) [x,d])
                        (hyp [Set d,le x d] (Set d))

@@ -78,7 +78,9 @@ for the new principles are not yet written. Entry names refer to the index
 Cardinal order axiom
   CardLessOrderAx: |A| ≺ |B| ⟺ A ≺ B. A theorem of MK with global choice, assumed as a kernel
   primitive until it is derived (docs/plans/PLAN_6_UNION_AND_CARD_ORDER.md). Until then the kernel
-  reports it as an extension. The proof of thm_universal_class_is_class_universe uses it for the
+  reports it as an extension. One direction of each inequality is already derived as a theorem:
+  |A| < |B| implies A < B (thm_card_less_order_one_direction) and A <~ B implies |A| <~ |B|
+  (thm_card_le_implies_cardinal_le). The proof of thm_universal_class_is_class_universe uses it for the
   proper-class direction of tightness. The set direction follows by diagonalization in
   thm_set_less_than_universal_class. Index entry: axm_card_less_order. Status: experimental.
 
