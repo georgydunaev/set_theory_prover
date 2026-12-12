@@ -1729,7 +1729,7 @@ fun card_less_order_axm_entry () : Entry =
   field_title       = (strquote "Cardinal order") ^ "(|A| < |B| exactly when A < B)",
   field_yty         = YAxm,
   field_data        = DFm (thm_to_entry_fm (Thm.CardLessOrderAx (LVariable_id GlobVar.vA) (LVariable_id GlobVar.vB))),
-  field_opt_comment = SOME "The kernel rule CardLessOrderAx. A theorem of MK with global choice, assumed as a kernel primitive until it is derived; proofs that use it are reported as using the extension 'Cardinal order axiom' (docs/extensions.txt 3.0).",
+  field_opt_comment = SOME "The kernel rule CardLessOrderAx. One direction (|A| < |B| implies A < B) is now derived as thm_card_less_order_one_direction; the full biconditional remains a kernel primitive (extension 'Cardinal order axiom', docs/extensions.txt 3.0) pending the converse, which needs global choice.",
   field_cmd         = Unit_id
 };
 
@@ -2198,6 +2198,7 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_omega_cardinal",             omega_card_thm_entry),
   ("thm_subclass_implies_card_less_eq", checked_class_law "Class inclusion gives a cardinal comparison" thm_subclass_implies_card_less_eq),
   ("thm_card_less_eq_transitive", checked_class_law "Transitivity of cardinal comparison" thm_card_less_eq_transitive),
+  ("thm_card_less_order_one_direction", checked_class_law "Strict cardinal order: |A| < |B| implies A < B" lem_strict_cardinal_comparison_implies_class_comparison),
   ("thm_set_from_injection_into_set", checked_class_law "Sethood from an injection into a set" thm_set_from_injection_into_set),
   ("thm_proper_class_iff_cardinality_ordinals", checked_class_law "Proper classes have exactly the default ordinal cardinal" thm_proper_class_iff_cardinality_ordinals),
   ("thm_cardinality_of_universal_class", checked_class_law "The cardinality of the universal class" thm_cardinality_of_universal_class),
