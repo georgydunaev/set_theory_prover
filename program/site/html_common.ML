@@ -31,7 +31,9 @@ val all_systems = [nameMKTD1, nameMKTD2, nameMKTD3];
 fun other_systems_nav current =
   List.map (fn s => (system_index_page s, s)) (List.filter (fn s => s <> current) all_systems);
 
-(* [WHY] The list of all MKTD1 entries is named here once; every link and file name uses these. *)
+(* [WHY] The list of all MKTD1 entries is named here once; every link and file name uses these.
+   The page is an index of names (#8217). The logical address entries_page ^ "#" ^ name stands for
+   the entry itself: tools/publish_pages.py resolves it to the section page that shows its row. *)
 val entries_stem = system_file nameMKTD1 "entries";
 val entries_page = entries_stem ^ ".html";
 val entries_header_page = entries_stem ^ "_header.html";
