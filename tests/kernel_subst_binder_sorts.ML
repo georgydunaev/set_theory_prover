@@ -4,7 +4,7 @@
      (echo "val _ = PolyML.use \"libs/node_memo.ML\";"; for f in 00_preamble 01_core_ast 02_globvars 03_printers 04_subst 05_rules \
        06_definitions 07_theorems; do echo "val _ = PolyML.use \"newchecker/$f.ML\";"; done; \
       echo 'val _ = PolyML.use "../tests/kernel_subst_binder_sorts.ML";') | poly -q --maxheap 3300
-   Expected: ten lines @@ok and no @@FAIL. *)
+   Expected: only lines @@ok and no @@FAIL. *)
 local open ThmWithPrf in
 fun ok s = print ("@@ok " ^ s ^ "\n")
 fun fail s = print ("@@FAIL " ^ s ^ "\n")
@@ -75,4 +75,16 @@ val th_var : Theory.Expression = EVar (zero_name "th")
 val _ = (case under f th_var of SOME _ => ok "slot variable beside another name" | NONE => fail "slot variable beside another name: refused")
 val _ = (case under (zero_name "th") th_var of NONE => ok "slot variable that is substituted: refused"
                                              | SOME _ => fail "slot variable that is substituted: dropped")
+
+(* 11-12. a variable in the domain of a binder lies outside the scope of that binder, also when it
+   has the name of the bound variable; substituting it is done or refused, not dropped *)
+val dom : Huge.Col.Expression = EVar f
+fun free_f e = Truth.Expression.isFree (isFree_cons [] (TyVariable_id (f, TClass)) Nat.zero) e
+fun domain_case name b =
+  (if free_f b then ok (name ^ ": free") else fail (name ^ ": reported not free");
+   case Truth_Expression_subst (EInject (HLO (VClass emp))) Nat.zero f b of
+     NONE => ok (name ^ ": refused")
+   | SOME b' => if free_f b' then fail (name ^ ": substitution dropped") else ok (name ^ ": substituted"))
+val _ = domain_case "variable in the domain of another binder" (forall (g, dom) Bot)
+val _ = domain_case "variable in the domain of the binder of its own name" (forall (f, dom) Bot)
 end;
