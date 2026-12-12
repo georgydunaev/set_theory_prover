@@ -1166,7 +1166,7 @@ struct
       fun edge u v = In (apps (Const "DOPair") [u,v]) f
       fun totalAt u v = And (In v a) (edge u v)
       val mapF = apps (Const "ClassMap") [f,UnivV,a]
-      val graph = And mapF (App (Const "ClassInjection", f))
+      val graph = And mapF (App (Const "Injective", f))
       val le = apps (Const "CardLessEq") [UnivV,a]
       val eligible = comprehension "a%" (And (In a on) le)
       fun omitted u v = And (edge u v) (neg (In v u))
@@ -1181,7 +1181,7 @@ struct
       val output = Var "output%"
       val zInA = Fst output
       val edgeDZ = Snd output
-      val injective = asType (injectiveBody f) (Snd (asType (classInjectionBody f) (Snd (Var "graph%"))))
+      val injective = asType (injectiveBody f) (Snd (Var "graph%"))
       val preimages = Pi ("x%", TClass, Pi ("u%", TClass,
                         Impl (edge (Var "x%") z) (Impl (edge (Var "u%") z) (Eq (Var "x%") (Var "u%")))))
       val sourceEq = apps (asType preimages (App (injective, z))) [diagonal,s,edgeDZ,Fst (Var "omits%")]
