@@ -3,8 +3,8 @@
   Standalone polyc Test Entrypoint -- Slice D (00_preamble .. 08_tactics)
   Verifies:
     - Core MKTD1-system sequent rules (Ident, ImplR, Cut, AndR)
-    - 3-Pass Proof Verification Pipeline (Thm.checkPipeline: syntacticVerifyPass,
-      typingVerifyPass, axiomDischargePass)
+    - Proof verification pipeline (Thm.checkPipeline: syntacticVerifyPass,
+      axiomDischargePass)
     - Backward tactics (Ident_tac, ImplR_tac) and Validation reconstruction
 **)
 
