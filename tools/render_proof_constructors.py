@@ -179,7 +179,7 @@ def render(directory):
             continue  # Its two worked examples come directly from write_outline.
         stem = name[1:-4]
         body = f'<p><code>{name}</code> · <a href="{INDEX}">All proof constructors</a></p>'
-        schema_html = escape(schema) if stem in {"KernelDef", "BinderDef", "Thm", "Alias", "Slot"} else notation.formula(schema, stem)
+        schema_html = escape(schema) if stem in {"KernelDef", "BinderDef", "Thm", "Alias", "Slot", "ReflDec"} else notation.formula(schema, stem)
         body += f"<p>{notation.inline(reading, stem)}</p><h2>Rule</h2><pre>{schema_html}</pre>"
         if name in examples:
             example = examples[name]

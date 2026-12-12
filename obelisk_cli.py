@@ -455,6 +455,7 @@ def check_mktd3_record(name, stage, normalize, show_term, emit_lp, as_json) -> O
     """Return None only when the checked record index has no such name."""
     sml_code = f"""
     PolyML.use {sml_string(os.path.join(PROGRAM_DIR, 'libs', 'unicodedefs.ML'))};
+    PolyML.use {sml_string(os.path.join(PROGRAM_DIR, 'libs', 'system_names.ML'))};
     PolyML.use {sml_string(os.path.join(PROGRAM_DIR, 'mktd3/dependent_syntax.ML'))};
     PolyML.use {sml_string(os.path.join(PROGRAM_DIR, 'mktd3/dependent_eval.ML'))};
     PolyML.use {sml_string(os.path.join(PROGRAM_DIR, 'mktd3/dependent_typechecker.ML'))};

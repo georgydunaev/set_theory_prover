@@ -301,8 +301,19 @@ display changes (steps 7, 10, 11).
    context codes with a free eigen name (`KernelDefinitions.free_vars_fm/_cl`). Rules paper
    updated. Model obligation: `Fm` and `ClassTerm` range over codes with no free reserved name
    (§4). Open in step 4: `¬IFV(x, 𝛗)` hypotheses read from the context for user names.
-5. `ReflDec` (§2.6).
+5. `ReflDec` (§2.6). Written 2026-12-12 (#8238): `PReflDec_prf p` (`ReflDec_Stmt_Expression`,
+   `06_definitions.ML`) for `IFV`, `CtxIFV`, `FFI`; `tests/kernel_refl_dec.ML`. `FV` and `CtxFV` are
+   class terms, not formulas, so the rule does not apply to them: "v ∈ FV(𝛗)" is written
+   `IFV(v, 𝛗)` (FACTBOOK §6). The arguments of these judgements now take part in `isFree` and
+   `simSubst` (`04_subst.ML`); before, both ignored them. Open: `CondFm` is still in `08_tactics.ML`;
+   a variable of sort `Variable` cannot yet be instantiated by a literal name.
 6. Propositional axioms closed (`PA0`–`PA13`, `PIff*`) with tactics A1… (§2.5); `foundations.ML`.
+   Not started; needs a decision first (#8239). The guard of §1.2 takes as an instance only a
+   variable or `‹φ›` with `φ ∈ Fm₀`, so the tactics would refuse (a) composites of letters such as
+   `⟦𝛂⟧ ⟷ ⟦𝛃⟧` (used by `iff_def_derived`, `entry_proofs.ML`) and (b) `Holds(…)` (used by
+   `build_sequent_5_01`/`5_02`, `universe_definitions.ML`). Recommended: accept `‹φ›` with
+   `φ ∈ Fm₀⁺` (§1.4) for (a), after S1 is written for it; rewrite or drop (b). `PA0` also needs
+   instances of sort `Variable`, or one fixed bound name.
 7. Class axioms and definitions closed (`ComprAx`, `EpsInd`, `PowSet`, `Sigma*`, `Zeta*`, `IfDef`,
    `BinderDef`, `KernelDef`, `Eps*`, `LeftIn/RightIn`, `Heredity`, `SizeLim`,
    `PairSet`) and `Fm₀⁺` (§1.4).

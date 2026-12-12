@@ -326,6 +326,9 @@ datatype
      of premise i; the kernel checks the body at every use.  Displays show the use as one step. *)
   | PAlias_prf of string * 'Prf_EXPRESSION list * 'Prf_EXPRESSION
   | PSlot_prf of int
+  (* PLAN_9 section 2.6 (#8238): the atom IFV, FFI or CtxIFV with literal arguments. The kernel
+     computes it on the quoted trees and concludes the atom or its negation. *)
+  | PReflDec_prf of 'Truth_EXPRESSION
 ;
 
 

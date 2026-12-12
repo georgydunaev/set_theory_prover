@@ -2590,6 +2590,115 @@ fun IfDef_Stmt_Expression (phi: Truth.Expression) (A: Class.Expression) (B: Clas
        Stmt_Expression Fau (Ctx_EQuote (XCtx [])) ((Eq (EIf (phi, A, B)) rhs))
      end);
 
+(** Rule: ReflDec (PLAN_9 section 2.6, #8238), a syntactic judgement on literal codes:
+      |- p  or  |- ~p,  for p one of IFV(v, <e>), CtxIFV(v, [<f1>, ..., <fn>]), FFI (<e>, <t>, x)
+    where v, x are literal names and e, t, f1.. are object-level.  The kernel computes the sign with
+    isFree and simSubst (04_subst.ML); an argument that is not literal is refused.
+    [WHY] FV and CtxFV are class terms, not formulas, so they have no truth value to decide.
+    [WHY] isFree reports an occurrence too many below a binder whose type is not Class (it compares
+    name and type there), so its answer can be wrong: such codes are refused. **)
+fun class_binders_fm (f: Truth.Expression) : bool =
+  case f of
+      EInject (HP hp) =>
+        (case hp of
+             TpNeg p => class_binders_fm p
+           | TpImpl (p, q) => class_binders_fm p andalso class_binders_fm q
+           | TpIff (p, q) => class_binders_fm p andalso class_binders_fm q
+           | TpAnd (p, q) => class_binders_fm p andalso class_binders_fm q
+           | TpOr (p, q) => class_binders_fm p andalso class_binders_fm q
+           | TpFora b => class_binder b
+           | TpExis b => class_binder b
+           | TpBinder (_, b) => class_binder b
+           | TpIn (a, b) => class_binders_cl a andalso class_binders_cl b
+           | TpSymbol (_, _, vals) => List.all class_binders_obj vals
+           | _ => true)
+    | EIf (p, q, r) => class_binders_fm p andalso class_binders_fm q andalso class_binders_fm r
+    | ESubst (p, va, _) => class_binders_fm p andalso class_binders_obj va
+    | ELet (p, va, _) => class_binders_fm p andalso class_binders_obj va
+    | _ => true
+
+and class_binders_cl (t: Class.Expression) : bool =
+  case t of
+      EInject (HC hc) =>
+        (case hc of
+             CpKappa b => class_binder b
+           | CpEps b => class_binder b
+           | CpEpsClass b => class_binder b
+           | CpBinder (_, b) => class_binder b
+           | CpSymbol (_, _, vals) => List.all class_binders_obj vals
+           | _ => true)
+    | EIf (p, a, b) => class_binders_fm p andalso class_binders_cl a andalso class_binders_cl b
+    | ESubst (a, va, _) => class_binders_cl a andalso class_binders_obj va
+    | ELet (a, va, _) => class_binders_cl a andalso class_binders_obj va
+    | _ => true
+
+and class_binder (Fm_TyBound_id (TyBound_id (TyVariable_id (_, ty), p)) : Fm_TyBound_t) : bool =
+  ty = TClass andalso class_binders_fm p
+
+and class_binders_obj (va: Large.Obj.Expression) : bool =
+  case va of
+      EInject (HLO (VClass t)) => class_binders_cl t
+    | EInject (HLO (VTruth p)) => class_binders_fm p
+    | _ => false;
+
+fun ReflDec_Stmt_Expression (p: Truth.Expression) : Stmt.Expression =
+  let
+    fun refuse why = ERROR ("ReflDec: " ^ why)
+    fun literal_name (ve: Variable.Expression) : Variable =
+      case ve of
+          EInject (IVariable_Expre (HQuote (ne as EInject (IName_Expre (HS _))))) => IVariable_t ne
+        | _ => refuse "the variable name must be literal"
+    fun literal_fm (f: Truth.Expression) : Truth.Expression =
+      if KernelDefinitions.is_object_level_fm0 f andalso class_binders_fm f then f
+      else refuse "a quoted formula must be object-level, with binders of type Class"
+    fun literal_cl (t: Class.Expression) : Class.Expression =
+      if KernelDefinitions.is_object_level_class0 t andalso class_binders_cl t then t
+      else refuse "a quoted class term must be object-level, with binders of type Class"
+    fun at_name (v: Variable) = isFree_cons [] (TyVariable_id (v, TClass)) Nat.zero
+    fun literal_hyp u =
+      case u of
+          EInject (HQuote f) => literal_fm f
+        | _ => refuse "every formula of the context must be a quoted formula"
+    (* where[t/x], defined when t is free for x in where *)
+    fun defined_for (subst: simSubst.state -> bool) (x: Variable) (t: Class.Expression) : bool =
+      subst (ssz_cons [] [RSubst (x, EInject (HLO (VClass t)))] Nat.zero)
+    fun free_for subst x t =
+      if defined_for subst x t then true
+      (* A closed class term is captured by no binder. If it cannot be substituted either, the
+         refusal has another cause (x is a formula variable there), which decides nothing. *)
+      else if defined_for subst x (EInject (HC (CpKappa (ClassBound x Top)))) then false
+      else refuse "the substituted variable is not a class variable"
+    val holds : bool =
+      case p of
+          EInject (HP (TpIFV (ve, EInject (HLT (VTruth (EInject (HQuote f))))))) =>
+            Truth.Expression.isFree (at_name (literal_name ve)) (literal_fm f)
+        | EInject (HP (TpIFV (ve, EInject (HLT (VClass (EInject (HQuote t))))))) =>
+            Class.Expression.isFree (at_name (literal_name ve)) (literal_cl t)
+        | EInject (HP (TpCtxIFV (ve,
+            EInject (HLO (VSmall_Obj (EInject (HSO (SDpCtx (EInject (HX (XCtx l))))))))))) =>
+            let
+              val ifz = at_name (literal_name ve)
+              val hyps = List.map literal_hyp l
+            in
+              List.exists (Truth.Expression.isFree ifz) hyps
+            end
+        | EInject (HP (TpFFI (EInject (HLT (VTruth (EInject (HQuote f)))),
+                              EInject (HLT (VClass (EInject (HQuote t)))), ve))) =>
+            let val f' = literal_fm f in
+              free_for (fn ssz => Option.isSome (Truth.Expression.simSubst ssz f'))
+                (literal_name ve) (literal_cl t)
+            end
+        | EInject (HP (TpFFI (EInject (HLT (VClass (EInject (HQuote a)))),
+                              EInject (HLT (VClass (EInject (HQuote t)))), ve))) =>
+            let val a' = literal_cl a in
+              free_for (fn ssz => Option.isSome (Class.Expression.simSubst ssz a'))
+                (literal_name ve) (literal_cl t)
+            end
+        | _ => refuse "the formula must be IFV, CtxIFV or FFI with quoted arguments"
+  in
+    Stmt_Expression Fau (Ctx_EQuote (XCtx [])) (if holds then p else Neg p)
+  end;
+
 (*** END OF RULES ***)
 
 

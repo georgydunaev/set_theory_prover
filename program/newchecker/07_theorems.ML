@@ -39,7 +39,6 @@ sig
   val checkPipeline : Prf -> Thm * (int * Thm * int) list
   val axiomDischargePass : int -> Prf -> int -> Thm * (int * Thm * int) list
   val syntacticVerifyPass : Prf -> bool
-  val typingVerifyPass : Prf -> bool
   val solveTrivialSubgoal : Theory.Expression -> Truth.Expression list -> Truth.Expression -> Thm option
 
   (* proof inspection *)
@@ -134,6 +133,8 @@ sig
   val PairSetAx : LVariable -> LVariable -> Thm
   val SizeLimAx : LVariable -> Thm
   val OmegaSetAx : unit -> Thm
+  (* the judgement IFV, FFI or CtxIFV on literal codes, or its negation (PLAN_9 section 2.6) *)
+  val ReflDec : Truth.Expression -> Thm
   (* D12: IfDef phi A B z = (F, [] |- (IF phi THEN A ELSE B FI) = {z | (phi /\ z in A) \/ (~phi /\ z in B)}) *)
   val IfDef : Truth.Expression -> Class.Expression -> Class.Expression -> Variable -> Thm
   val TarskiAx : unit -> Thm
@@ -359,6 +360,7 @@ struct
   fun PairSetAx (A': LVariable) (B': LVariable) : Thm = (PairSetAx_Stmt_Expression A' B', PairSetAx_prf A' B');
   fun TightDef (U': LVariable) (B': LVariable) : Thm = KernelDefByName "def_tight_class" [U', B'];
   fun OmegaSetAx () : Thm = (OmegaSetAx_Stmt_Expression (), OmegaSetAx_prf ());
+  fun ReflDec (p: Truth.Expression) : Thm = (ReflDec_Stmt_Expression p, ReflDec_prf p);
   fun IfDef (phi: Truth.Expression) (A: Class.Expression) (B: Class.Expression) (z: Variable) : Thm =
     (IfDef_Stmt_Expression phi A B z, IfDef_prf phi A B z);
   fun ClassPreuniverseDef (U': LVariable) : Thm = KernelDefByName "def_class_preuniverse" [U'];
@@ -408,29 +410,8 @@ struct
     case List.find (fn (n, _) => n = nm) (!named_table) of
         SOME (_, e) => e
       | NONE => raise (excErr ("PThm_prf: no theorem is named " ^ nm))
-  fun name_theorem (nm : string) ((st, pr) : Thm) : Thm =
-    ((case List.find (fn (n, _) => n = nm) (!named_table) of
-          SOME (_, e) =>
-            if #stmt e = st then ()
-            else raise (excErr ("Thm.name_theorem: " ^ nm ^ " already names another statement"))
-        | NONE =>
-            named_table := (nm, {stmt = st, proof = pr, axioms = ref NONE, defs = ref NONE,
-                                 exts = ref NONE, in_t = ref false, size = ref NONE}) :: !named_table);
-     (st, Prf_id (PThm_prf nm)))
   fun named_theorem (nm : string) : Thm = let val e = named_entry nm in (#stmt e, #proof e) end
   fun named_theorems () : string list = List.rev (List.map #1 (!named_table))
-  (* [WHY] operator 2026-12-12: a derived rule (an SML function building kernel steps) was inlined at
-     every use, so derivation pages listed hundreds of steps per script line, and a premise proof
-     stored next to an expansion containing it would double the size at every nesting level.  The
-     rule is therefore run on slot theorems: slot i states the statement of premise i, with proof
-     PSlot_prf i.  Soundness: every slot states a theorem already proved (premise i), and derive
-     checks the body with slot i bound to the conclusion of premise i; a slot outside its alias
-     is rejected. *)
-  fun alias (nm : string) (rule : Thm list -> Thm) (premises : Thm list) : Thm =
-    let val slots = List.tabulate (List.length premises,
-                                   fn i => (#1 (List.nth (premises, i)), Prf_id (PSlot_prf i)))
-        val (st, body) = rule slots
-    in (st, Prf_id (PAlias_prf (nm, List.map #2 premises, body))) end
   (* the footprint of a citation: computed from the stored proof on first use *)
   fun cached (cell : 'a option ref) (compute : unit -> 'a) : 'a =
     case !cell of
@@ -504,6 +485,7 @@ struct
   | PThm_prf _ => []
   | PAlias_prf (_, ps, b) => ps @ [b]
   | PSlot_prf _ => []
+  | PReflDec_prf _ => []
   | PIfDef_prf _ => []
   | PTarskiAx_prf => []
   | PEpsChoiceAx_prf _ => []
@@ -515,12 +497,66 @@ struct
   | PBinderDef_prf _ => []
  );
 
+  (* [WHY] #8222: the bucket of a proof node in NodeMemo, from the rules and context sizes of its
+     first few nodes.  The hash is never trusted, so the catch-all is harmless. *)
+  fun node_hash (p : Prf) : int =
+    let
+      fun mark (Prf_id q) =
+        case q of
+            PWeak_prf _ => 1 | PImplR_prf _ => 2 | PImplL_prf _ => 3 | PCut_prf _ => 4
+          | PForaL_prf _ => 5 | PForaR_prf _ => 6 | PExisL_prf _ => 7 | PExisR_prf _ => 8
+          | PMP_prf _ => 9 | PIdent_prf _ => 10 | PAnd1L_prf _ => 11 | PAnd2L_prf _ => 12
+          | PAndR_prf _ => 13 | POr1R_prf _ => 14 | POr2R_prf _ => 15 | POrL_prf _ => 16
+          | PNegR_prf _ => 17 | PNegL_prf _ => 18 | PInCtx_prf _ => 19 | PWeakening_prf _ => 20
+          | PKernelDef_prf (nm, _) => 100 + String.size nm | PThm_prf nm => 200 + String.size nm
+          | PAlias_prf (nm, _, _) => 300 + String.size nm | PSlot_prf i => 400 + i
+          | PComprAx_prf _ => 25 | _ => 26
+      fun go (0, _, h) = h
+        | go (_, [], h) = h
+        | go (n, q :: qs, h) = go (n - 1, qs @ prev_proofs q, (h * 31 + mark q) mod 1000003)
+    in go (24, [p], 7) end
+
+  (* the distinct nodes of a proof, each once, in the order of the first visit *)
+  fun distinct_nodes (p : Prf) : Prf list =
+    let
+      val seen = NodeMemo.new node_hash : (Prf, unit) NodeMemo.table
+      val nodes = ref ([] : Prf list)
+      fun go q = NodeMemo.lookup seen q (fn () => (nodes := q :: !nodes; List.app go (prev_proofs q)))
+    in go p; List.rev (!nodes) end
+
+  (* [WHY] SOUNDNESS (#8206): a slot stands for a premise of the enclosing alias, whose proof is not
+     visible here: it may use Omnis or an assumption.  InT and name_theorem refuse a proof with a
+     slot outside an alias.  The body of an alias inside p is skipped: its slots are bound, and
+     alias has checked them. *)
+  fun closed_proof (who : string) (p : Prf) : unit =
+    let
+      val seen = NodeMemo.new node_hash : (Prf, unit) NodeMemo.table
+      fun go (q as Prf_id r) = NodeMemo.lookup seen q (fn () =>
+        case r of
+            PSlot_prf _ => raise (excErr (who ^ ": the proof uses a premise of an enclosing proof alias"))
+          | PAlias_prf (_, ps, _) => List.app go ps
+          | _ => List.app go (prev_proofs q))
+    in go p end
+
+  fun name_theorem (nm : string) ((st, pr) : Thm) : Thm =
+    (closed_proof ("Thm.name_theorem: " ^ nm) pr;
+     (case List.find (fn (n, _) => n = nm) (!named_table) of
+          SOME (_, e) =>
+            if #stmt e = st then ()
+            else raise (excErr ("Thm.name_theorem: " ^ nm ^ " already names another statement"))
+        | NONE =>
+            named_table := (nm, {stmt = st, proof = pr, axioms = ref NONE, defs = ref NONE,
+                                 exts = ref NONE, in_t = ref false, size = ref NONE}) :: !named_table);
+     (st, Prf_id (PThm_prf nm)))
+
   (* [WHY] D7 (operator 2026-12-03): T is the r.e., incomplete theory and F = Th(M) its complete,
      non-r.e. extension. The axioms, definitions and logical rules belong to T; only Omnis and
      Credo, and the general definitions that are unchecked assumptions (thm_loeb, thm_second_incompleteness, ...), are
      specific to F. A derivation of (F, G |- phi) that uses none of them is a derivation from the
      axioms of T, and InT records it as (T, G |- phi). *)
-  fun InT_guard (pp as Prf_id p : Prf) : unit =
+  fun InT_guard (pp : Prf) : unit =
+    (closed_proof "InT" pp; List.app InT_guard_rule (distinct_nodes pp))
+  and InT_guard_rule (Prf_id p : Prf) : unit =
     (case p of
        POmnis_prf _ => raise (excErr "InT: this proof uses Omnis")
      | PCredo_prf _ => raise (excErr "InT: this proof uses Credo")
@@ -589,10 +625,10 @@ struct
      | PThm_prf nm =>
          let val e = named_entry nm
          in if !(#in_t e) then () else (InT_guard (#proof e); #in_t e := true) end
-     | PAlias_prf _ => ()  (* premises and body are guarded through prev_proofs *)
-     | PSlot_prf _ => ()
-     | PTarskiAx_prf => ()
-    ; List.app InT_guard (prev_proofs pp));
+     | PAlias_prf _ => ()  (* premises and body are guarded through distinct_nodes *)
+     | PSlot_prf _ => ()   (* bound by an alias inside the proof: closed_proof *)
+     | PReflDec_prf _ => ()
+     | PTarskiAx_prf => ());
 
   (* [WHY] Goal 1 (#8114, docs/extensions.txt).  No catch-all: a new rule must be classified
      here.  Core: the logical and structural rules and the axioms of MK with global choice and
@@ -667,18 +703,18 @@ struct
      | PThm_prf _ => NONE  (* extensions_used reads the stored proof *)
      | PAlias_prf _ => NONE
      | PSlot_prf _ => NONE
+     | PReflDec_prf _ => SOME "Syntactic predicates inside formulas"
      | PTarskiAx_prf => NONE
 
   fun extensions_used (pp : Prf) : string list =
     let
       fun add (e, acc) = if List.exists (fn x => x = e) acc then acc else acc @ [e]
-      fun go (q as Prf_id (PThm_prf nm), acc) =
+      fun rule (Prf_id (PThm_prf nm), acc) =
             let val e = named_entry nm
             in List.foldl add acc (cached (#exts e) (fn () => extensions_used (#proof e))) end
-        | go (q, acc) =
-            List.foldl go (case rule_extension q of SOME e => add (e, acc) | NONE => acc) (prev_proofs q)
+        | rule (q, acc) = (case rule_extension q of SOME e => add (e, acc) | NONE => acc)
     in
-      go (pp, [])
+      List.foldl rule [] (distinct_nodes pp)
     end;
 
   fun InT ((s1, p1) : Thm) : Thm = (InT_guard p1; (InT_Stmt_Expression s1, InT_prf p1));
@@ -773,6 +809,7 @@ struct
     | PThm_prf nm => #stmt (named_entry nm)
     | PAlias_prf _ => raise (excErr "inference_conclusion: PAlias_prf is derived by derive")
     | PSlot_prf _ => raise (excErr "inference_conclusion: PSlot_prf outside a proof alias")
+    | PReflDec_prf p => ReflDec_Stmt_Expression p
     | PIfDef_prf (phi, A, B, z) => IfDef_Stmt_Expression phi A B z
     | PTarskiAx_prf => TarskiAx_Stmt_Expression ()
     | PEpsChoiceAx_prf bphi => #1 (EpsChoiceAx bphi)
@@ -786,14 +823,35 @@ struct
 
 
   (* env: the conclusions of the premises of the nearest enclosing alias, read by its slots *)
-  fun derive_in (env : Stmt.Expression list) (pp as Prf_id p : Prf) : Stmt.Expression =
-    case p of
-        PSlot_prf i =>
-          if i >= 0 andalso i < List.length env then List.nth (env, i)
-          else raise (excErr "derive: PSlot_prf outside a proof alias")
-      | PAlias_prf (_, ps, b) => derive_in (List.map (derive_in env) ps) b
-      | _ => inference_conclusion (derive_in env) pp
+  fun derive_in (env : Stmt.Expression list) (pp : Prf) : Stmt.Expression =
+    let
+      (* [WHY] one table per env: the conclusion of a slot depends on the enclosing alias *)
+      val conclusions = NodeMemo.new node_hash : (Prf, Stmt.Expression) NodeMemo.table
+      fun go (q as Prf_id p) = NodeMemo.lookup conclusions q (fn () =>
+        case p of
+            PSlot_prf i =>
+              if i >= 0 andalso i < List.length env then List.nth (env, i)
+              else raise (excErr "derive: PSlot_prf outside a proof alias")
+          | PAlias_prf (_, ps, b) => derive_in (List.map go ps) b
+          | _ => inference_conclusion go q)
+    in go pp end
   fun derive p = derive_in [] p;
+
+  (* [WHY] operator 2026-12-12: a derived rule (an SML function building kernel steps) was inlined at
+     every use, so derivation pages listed hundreds of steps per script line, and a premise proof
+     stored next to an expansion containing it would double the size at every nesting level.  The
+     rule is therefore run on slot theorems: slot i states the statement of premise i, with proof
+     PSlot_prf i.  Soundness: every slot states a theorem already proved (premise i), and the
+     body must derive the stated conclusion with slot i bound to the statement of premise i (#8206:
+     a slot kept from another alias would be read as a premise of this one). *)
+  fun alias (nm : string) (rule : Thm list -> Thm) (premises : Thm list) : Thm =
+    let val slots = List.tabulate (List.length premises,
+                                   fn i => (#1 (List.nth (premises, i)), Prf_id (PSlot_prf i)))
+        val (st, body) = rule slots
+    in if derive_in (List.map #1 premises) body = st then ()
+       else raise (excErr ("Thm.alias: the body of " ^ nm ^ " derives another statement"));
+       (st, Prf_id (PAlias_prf (nm, List.map #2 premises, body)))
+    end
 
   (** NEW DEFINITION OF "check": **)
   fun check (p:Prf) : Thm = (derive p, p);
@@ -867,6 +925,7 @@ struct
     | PThm_prf nm => (#stmt (named_entry nm), Prf_id (PThm_prf nm))
     | PAlias_prf _ => (derive (Prf_id p), Prf_id p)
     | PSlot_prf _ => raise (excErr "slow_check: PSlot_prf outside a proof alias")
+    | PReflDec_prf p => ReflDec p
     | PIfDef_prf (phi, A, B, z) => IfDef phi A B z
     | PTarskiAx_prf => TarskiAx ()
     | PEpsChoiceAx_prf bphi => EpsChoiceAx bphi
@@ -1132,6 +1191,7 @@ struct
   | PThm_prf nm => ((#stmt (named_entry nm), Prf_id (PThm_prf nm)), [])
   | PAlias_prf _ => ((derive (Prf_id p), Prf_id p), [])
   | PSlot_prf _ => raise (excErr "checkPlus: PSlot_prf outside a proof alias")
+  | PReflDec_prf p => (ReflDec p, [])
   | PIfDef_prf (phi, A, B, z) => (IfDef phi A B z, [])
   | PTarskiAx_prf => (TarskiAx (), [])
   | PEpsChoiceAx_prf bphi => (EpsChoiceAx bphi, [])
@@ -1144,7 +1204,7 @@ struct
 ;
 
   (* Ticket 7511: Modular 3-Pass Proof Checking Pipeline & Fast Subgoal Solver *)
-  fun syntacticVerifyPass (Prf_id p : Prf) : bool =
+  fun syntacticVerifyRule (Prf_id p : Prf) : bool =
     case p of
         PA0_prf _ => true
       | PA1_prf _ => true
@@ -1161,28 +1221,28 @@ struct
       | PA12_prf _ => true
       | PA13_prf _ => true
       | PIdent_prf _ => true
-      | PImplR_prf p1 => syntacticVerifyPass p1
-      | PAnd1L_prf (_, p1) => syntacticVerifyPass p1
-      | PAnd2L_prf (_, p1) => syntacticVerifyPass p1
-      | PAndR_prf (p1, p2) => syntacticVerifyPass p1 andalso syntacticVerifyPass p2
-      | POr1R_prf (_, p1) => syntacticVerifyPass p1
-      | POr2R_prf (_, p1) => syntacticVerifyPass p1
-      | POrL_prf (p1, p2) => syntacticVerifyPass p1 andalso syntacticVerifyPass p2
-      | PNegR_prf p1 => syntacticVerifyPass p1
-      | PNegL_prf (_, p1) => syntacticVerifyPass p1
-      | PForaL_prf (_, _, _, p1) => syntacticVerifyPass p1
-      | PExisR_prf (_, _, _, p1) => syntacticVerifyPass p1
-      | PForaR_prf (_, _, _, _, p1) => syntacticVerifyPass p1
-      | PExisL_prf (_, _, _, _, p1) => syntacticVerifyPass p1
-      | PWeakening_prf (_, p1) => syntacticVerifyPass p1
-      | PWeak_prf (_, p1) => syntacticVerifyPass p1
-      | PInCtx_prf (_, p1) => syntacticVerifyPass p1
-      | POmnis_prf p1 => syntacticVerifyPass p1
-      | PInT_prf p1 => syntacticVerifyPass p1
-      | PCredo_prf p1 => syntacticVerifyPass p1
-      | PMP_prf (p1, p2) => syntacticVerifyPass p1 andalso syntacticVerifyPass p2
-      | PCut_prf (p1, p2) => syntacticVerifyPass p1 andalso syntacticVerifyPass p2
-      | PImplL_prf (p1, p2) => syntacticVerifyPass p1 andalso syntacticVerifyPass p2
+      | PImplR_prf _ => true
+      | PAnd1L_prf _ => true
+      | PAnd2L_prf _ => true
+      | PAndR_prf _ => true
+      | POr1R_prf _ => true
+      | POr2R_prf _ => true
+      | POrL_prf _ => true
+      | PNegR_prf _ => true
+      | PNegL_prf _ => true
+      | PForaL_prf _ => true
+      | PExisR_prf _ => true
+      | PForaR_prf _ => true
+      | PExisL_prf _ => true
+      | PWeakening_prf _ => true
+      | PWeak_prf _ => true
+      | PInCtx_prf _ => true
+      | POmnis_prf _ => true
+      | PInT_prf _ => true
+      | PCredo_prf _ => true
+      | PMP_prf _ => true
+      | PCut_prf _ => true
+      | PImplL_prf _ => true
       | PComprAx_prf (Fm_TyBound_id (TyBound_id (_, phi))) =>
           if KernelDefinitions.is_object_level_fm0 phi then true
           else raise (excErr "syntacticVerifyPass: PComprAx_prf requires object-level formula phi in Fm_0 (no TpHolds/EEval/FFI/IFV)")
@@ -1201,8 +1261,9 @@ struct
       | PPairSetAx_prf _ => true
       | POmegaSetAx_prf => true
       | PThm_prf nm => (named_entry nm; true)
-      | PAlias_prf (_, ps, b) => List.all syntacticVerifyPass ps andalso syntacticVerifyPass b
+      | PAlias_prf _ => true
       | PSlot_prf _ => true
+      | PReflDec_prf _ => true
       | PIfDef_prf (phi, A, B, _) =>
           KernelDefinitions.is_object_level_fm0 phi andalso KernelDefinitions.is_object_level_class0 A
           andalso KernelDefinitions.is_object_level_class0 B
@@ -1218,50 +1279,17 @@ struct
       | PZetaClassAx_prf (a, t, _, _) =>
           KernelDefinitions.is_object_level_class0 a andalso KernelDefinitions.is_object_level_class0 t
       | PBinderDef_prf (n, _, phi, _) => KernelDefinitions.is_binder_definition n andalso KernelDefinitions.is_object_level_fm0 phi
-;
-
-  fun typingVerifyPass (Prf_id p : Prf) : bool =
-    case p of
-        PForaR_prf (_, y, x, ty, p1) =>
-          let val _ = TyVariable_id (x, ty)
-              val _ = TyVariable_id (y, ty)
-          in typingVerifyPass p1 end
-      | PExisL_prf (_, y, x, ty, p1) =>
-          let val _ = TyVariable_id (x, ty)
-              val _ = TyVariable_id (y, ty)
-          in typingVerifyPass p1 end
-      | PForaL_prf (_, _, _, p1) => typingVerifyPass p1
-      | PExisR_prf (_, _, _, p1) => typingVerifyPass p1
-      | PImplR_prf p1 => typingVerifyPass p1
-      | PAnd1L_prf (_, p1) => typingVerifyPass p1
-      | PAnd2L_prf (_, p1) => typingVerifyPass p1
-      | PAndR_prf (p1, p2) => typingVerifyPass p1 andalso typingVerifyPass p2
-      | POr1R_prf (_, p1) => typingVerifyPass p1
-      | POr2R_prf (_, p1) => typingVerifyPass p1
-      | POrL_prf (p1, p2) => typingVerifyPass p1 andalso typingVerifyPass p2
-      | PNegR_prf p1 => typingVerifyPass p1
-      | PNegL_prf (_, p1) => typingVerifyPass p1
-      | PWeakening_prf (_, p1) => typingVerifyPass p1
-      | PWeak_prf (_, p1) => typingVerifyPass p1
-      | PInCtx_prf (_, p1) => typingVerifyPass p1
-      | POmnis_prf p1 => typingVerifyPass p1
-      | PInT_prf p1 => typingVerifyPass p1
-      | PCredo_prf p1 => typingVerifyPass p1
-      | PMP_prf (p1, p2) => typingVerifyPass p1 andalso typingVerifyPass p2
-      | PCut_prf (p1, p2) => typingVerifyPass p1 andalso typingVerifyPass p2
-      | PImplL_prf (p1, p2) => typingVerifyPass p1 andalso typingVerifyPass p2
-      | PAlias_prf (_, ps, b) => List.all typingVerifyPass ps andalso typingVerifyPass b
-      | _ => true;
+  fun syntacticVerifyPass (p : Prf) : bool = List.all syntacticVerifyRule (distinct_nodes p);
 
   fun axiomDischargePass (acc: int) (p: Prf) (ln: int) : Thm * ((int * Thm * int) list) =
     checkPlus acc p ln;
 
-  (* [WHY] #8082: checkPipeline verifies syntacticVerifyPass, typingVerifyPass, and
+  (* [WHY] #8082: checkPipeline verifies syntacticVerifyPass and
      bottom-up rule derivation (derive) in O(N) time without building the O(N^2)
      intermediate (int * Thm * int) list trace of checkPlus (which caused 25,000-node
      congruence proofs in eq_subst.ML to allocate 300M+ list cells). *)
   fun checkPipeline (p: Prf) : Thm * ((int * Thm * int) list) =
-    if syntacticVerifyPass p andalso typingVerifyPass p then
+    if syntacticVerifyPass p then
       (check p, [])
     else
       raise (excErr "checkPipeline: verification pass failed");
@@ -1278,7 +1306,9 @@ struct
   fun merge_unique_strs (l1: string list) (l2: string list) : string list =
     List.foldl (fn (s, acc) => add_unique_str s acc) l1 l2;
 
-  fun axioms_used (Prf_id p : Prf) : string list =
+  fun axioms_used (p : Prf) : string list =
+    List.foldl (fn (q, acc) => merge_unique_strs acc (axioms_used_by_rule q)) [] (distinct_nodes p)
+  and axioms_used_by_rule (Prf_id p : Prf) : string list =
     case p of
         PA0_prf _ => ["axm_discourse_non_empty"]
       | PA1_prf _ => ["axm_prop_weakening"]
@@ -1307,7 +1337,6 @@ struct
       | PPairSetAx_prf _ => ["axm_pair_set"]
       | POmegaSetAx_prf => ["axm_omega_is_set"]
       | PThm_prf nm => let val e = named_entry nm in cached (#axioms e) (fn () => axioms_used (#proof e)) end
-      | PAlias_prf (_, ps, b) => List.foldl (fn (q, acc) => merge_unique_strs acc (axioms_used q)) (axioms_used b) ps
       | PIfDef_prf _ => []
       | PTarskiAx_prf => ["axm_tarski_universes"]
       | PEpsChoiceAx_prf _ => ["axm_global_choice"]
@@ -1317,59 +1346,16 @@ struct
       | PZetaAx_prf _ => ["axm_zeta"]
       | PZetaClassAx_prf _ => ["axm_zeta_class"]
       | PBinderDef_prf _ => []
-      | PImplR_prf p1 => axioms_used p1
-      | PAnd1L_prf (_, p1) => axioms_used p1
-      | PAnd2L_prf (_, p1) => axioms_used p1
-      | PAndR_prf (p1, p2) => merge_unique_strs (axioms_used p1) (axioms_used p2)
-      | POr1R_prf (_, p1) => axioms_used p1
-      | POr2R_prf (_, p1) => axioms_used p1
-      | POrL_prf (p1, p2) => merge_unique_strs (axioms_used p1) (axioms_used p2)
-      | PNegR_prf p1 => axioms_used p1
-      | PNegL_prf (_, p1) => axioms_used p1
-      | PForaL_prf (_, _, _, p1) => axioms_used p1
-      | PExisR_prf (_, _, _, p1) => axioms_used p1
-      | PForaR_prf (_, _, _, _, p1) => axioms_used p1
-      | PExisL_prf (_, _, _, _, p1) => axioms_used p1
-      | PWeakening_prf (_, p1) => axioms_used p1
-      | PWeak_prf (_, p1) => axioms_used p1
-      | PInCtx_prf (_, p1) => axioms_used p1
-      | POmnis_prf p1 => axioms_used p1
-      | PInT_prf p1 => axioms_used p1
-      | PCredo_prf p1 => axioms_used p1
-      | PMP_prf (p1, p2) => merge_unique_strs (axioms_used p1) (axioms_used p2)
-      | PCut_prf (p1, p2) => merge_unique_strs (axioms_used p1) (axioms_used p2)
-      | PImplL_prf (p1, p2) => merge_unique_strs (axioms_used p1) (axioms_used p2)
       | _ => [];
 
-  fun defs_used (Prf_id p : Prf) : string list =
+  fun defs_used (p : Prf) : string list =
+    List.foldl (fn (q, acc) => merge_unique_strs acc (defs_used_by_rule q)) [] (distinct_nodes p)
+  and defs_used_by_rule (Prf_id p : Prf) : string list =
     case p of
         PKernelDef_prf (nm, _) => [nm]
       | PThm_prf nm => let val e = named_entry nm in cached (#defs e) (fn () => defs_used (#proof e)) end
-      | PAlias_prf (_, ps, b) => List.foldl (fn (q, acc) => merge_unique_strs acc (defs_used q)) (defs_used b) ps
       | PBinderDef_prf (nm, _, _, _) => [nm]
       | PPairSetAx_prf _ => ["def_unordered_pair"]
-      | PImplR_prf p1 => defs_used p1
-      | PAnd1L_prf (_, p1) => defs_used p1
-      | PAnd2L_prf (_, p1) => defs_used p1
-      | PAndR_prf (p1, p2) => merge_unique_strs (defs_used p1) (defs_used p2)
-      | POr1R_prf (_, p1) => defs_used p1
-      | POr2R_prf (_, p1) => defs_used p1
-      | POrL_prf (p1, p2) => merge_unique_strs (defs_used p1) (defs_used p2)
-      | PNegR_prf p1 => defs_used p1
-      | PNegL_prf (_, p1) => defs_used p1
-      | PForaL_prf (_, _, _, p1) => defs_used p1
-      | PExisR_prf (_, _, _, p1) => defs_used p1
-      | PForaR_prf (_, _, _, _, p1) => defs_used p1
-      | PExisL_prf (_, _, _, _, p1) => defs_used p1
-      | PWeakening_prf (_, p1) => defs_used p1
-      | PWeak_prf (_, p1) => defs_used p1
-      | PInCtx_prf (_, p1) => defs_used p1
-      | POmnis_prf p1 => defs_used p1
-      | PInT_prf p1 => defs_used p1
-      | PCredo_prf p1 => defs_used p1
-      | PMP_prf (p1, p2) => merge_unique_strs (defs_used p1) (defs_used p2)
-      | PCut_prf (p1, p2) => merge_unique_strs (defs_used p1) (defs_used p2)
-      | PImplL_prf (p1, p2) => merge_unique_strs (defs_used p1) (defs_used p2)
       | _ => [];
 
 
@@ -1387,35 +1373,16 @@ struct
 
   (* [WHY] #8225: a citation counts 1 in the proof as written; expanded, it counts the size of the
      proof it stands for, computed once per name *)
-  fun prf_count (cite : string -> int) (Prf_id p : Prf) : int =
-    let val prf_node_count = prf_count cite in
-    case p of
-        PThm_prf nm => cite nm
-      | PAlias_prf (_, ps, b) => List.foldl (fn (q, n) => n + prf_node_count q) (prf_node_count b) ps
-      | PImplR_prf p1 => 1 + prf_node_count p1
-      | PAnd1L_prf (_, p1) => 1 + prf_node_count p1
-      | PAnd2L_prf (_, p1) => 1 + prf_node_count p1
-      | PAndR_prf (p1, p2) => 1 + prf_node_count p1 + prf_node_count p2
-      | POr1R_prf (_, p1) => 1 + prf_node_count p1
-      | POr2R_prf (_, p1) => 1 + prf_node_count p1
-      | POrL_prf (p1, p2) => 1 + prf_node_count p1 + prf_node_count p2
-      | PNegR_prf p1 => 1 + prf_node_count p1
-      | PNegL_prf (_, p1) => 1 + prf_node_count p1
-      | PForaL_prf (_, _, _, p1) => 1 + prf_node_count p1
-      | PExisR_prf (_, _, _, p1) => 1 + prf_node_count p1
-      | PForaR_prf (_, _, _, _, p1) => 1 + prf_node_count p1
-      | PExisL_prf (_, _, _, _, p1) => 1 + prf_node_count p1
-      | PWeakening_prf (_, p1) => 1 + prf_node_count p1
-      | PWeak_prf (_, p1) => 1 + prf_node_count p1
-      | PInCtx_prf (_, p1) => 1 + prf_node_count p1
-      | POmnis_prf p1 => 1 + prf_node_count p1
-      | PInT_prf p1 => 1 + prf_node_count p1
-      | PCredo_prf p1 => 1 + prf_node_count p1
-      | PMP_prf (p1, p2) => 1 + prf_node_count p1 + prf_node_count p2
-      | PCut_prf (p1, p2) => 1 + prf_node_count p1 + prf_node_count p2
-      | PImplL_prf (p1, p2) => 1 + prf_node_count p1 + prf_node_count p2
-      | _ => 1
-    end
+  fun prf_count (cite : string -> int) (root : Prf) : int =
+    let
+      val counts = NodeMemo.new node_hash : (Prf, int) NodeMemo.table
+      fun sum ps = List.foldl (fn (q, n) => n + go q) 0 ps
+      and go (q as Prf_id p) = NodeMemo.lookup counts q (fn () =>
+        case p of
+            PThm_prf nm => cite nm
+          | PAlias_prf _ => sum (prev_proofs q)
+          | _ => 1 + sum (prev_proofs q))
+    in go root end
   fun prf_node_count p = prf_count (fn _ => 1) p
   fun prf_expanded_node_count p =
     prf_count (fn nm => let val e = named_entry nm in cached (#size e) (fn () => prf_expanded_node_count (#proof e)) end) p;
@@ -1467,6 +1434,7 @@ struct
             | PThm_prf nm => leaf ("PThm_prf (\"" ^ nm ^ "\")")
             | PAlias_prf (nm, _, b) => unary ("PAlias_prf (\"" ^ nm ^ "\")") b
             | PSlot_prf i => leaf ("PSlot_prf " ^ Int.toString i)
+            | PReflDec_prf _ => leaf "PReflDec_prf"
             | PIfDef_prf _ => leaf "PIfDef_prf"
             | PTarskiAx_prf => leaf "PTarskiAx_prf"
             | PEpsChoiceAx_prf _ => leaf "PEpsChoiceAx_prf"

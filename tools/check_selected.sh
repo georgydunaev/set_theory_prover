@@ -83,7 +83,7 @@ for n in names:
         hit = len(chain) - 1          # definitions are checked by def_generators_apply.ML
     last = max(last, hit)
 if need_index:
-    print("")                          # load everything, check the selected entries
+    print("types/entry_proofs.ML")     # the whole library, then the selected entries (types/demo.ML)
 else:
     print(chain[last] if last >= 0 else "")
 PY
