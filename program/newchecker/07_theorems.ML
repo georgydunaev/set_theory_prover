@@ -407,29 +407,8 @@ struct
     case List.find (fn (n, _) => n = nm) (!named_table) of
         SOME (_, e) => e
       | NONE => raise (excErr ("PThm_prf: no theorem is named " ^ nm))
-  fun name_theorem (nm : string) ((st, pr) : Thm) : Thm =
-    ((case List.find (fn (n, _) => n = nm) (!named_table) of
-          SOME (_, e) =>
-            if #stmt e = st then ()
-            else raise (excErr ("Thm.name_theorem: " ^ nm ^ " already names another statement"))
-        | NONE =>
-            named_table := (nm, {stmt = st, proof = pr, axioms = ref NONE, defs = ref NONE,
-                                 exts = ref NONE, in_t = ref false, size = ref NONE}) :: !named_table);
-     (st, Prf_id (PThm_prf nm)))
   fun named_theorem (nm : string) : Thm = let val e = named_entry nm in (#stmt e, #proof e) end
   fun named_theorems () : string list = List.rev (List.map #1 (!named_table))
-  (* [WHY] operator 2026-12-12: a derived rule (an SML function building kernel steps) was inlined at
-     every use, so derivation pages listed hundreds of steps per script line, and a premise proof
-     stored next to an expansion containing it would double the size at every nesting level.  The
-     rule is therefore run on slot theorems: slot i states the statement of premise i, with proof
-     PSlot_prf i.  Soundness: every slot states a theorem already proved (premise i), and derive
-     checks the body with slot i bound to the conclusion of premise i; a slot outside its alias
-     is rejected. *)
-  fun alias (nm : string) (rule : Thm list -> Thm) (premises : Thm list) : Thm =
-    let val slots = List.tabulate (List.length premises,
-                                   fn i => (#1 (List.nth (premises, i)), Prf_id (PSlot_prf i)))
-        val (st, body) = rule slots
-    in (st, Prf_id (PAlias_prf (nm, List.map #2 premises, body))) end
   (* the footprint of a citation: computed from the stored proof on first use *)
   fun cached (cell : 'a option ref) (compute : unit -> 'a) : 'a =
     case !cell of
@@ -541,12 +520,38 @@ struct
       fun go q = NodeMemo.lookup seen q (fn () => (nodes := q :: !nodes; List.app go (prev_proofs q)))
     in go p; List.rev (!nodes) end
 
+  (* [WHY] SOUNDNESS (#8206): a slot stands for a premise of the enclosing alias, whose proof is not
+     visible here: it may use Omnis or an assumption.  InT and name_theorem refuse a proof with a
+     slot outside an alias.  The body of an alias inside p is skipped: its slots are bound, and
+     alias has checked them. *)
+  fun closed_proof (who : string) (p : Prf) : unit =
+    let
+      val seen = NodeMemo.new node_hash : (Prf, unit) NodeMemo.table
+      fun go (q as Prf_id r) = NodeMemo.lookup seen q (fn () =>
+        case r of
+            PSlot_prf _ => raise (excErr (who ^ ": the proof uses a premise of an enclosing proof alias"))
+          | PAlias_prf (_, ps, _) => List.app go ps
+          | _ => List.app go (prev_proofs q))
+    in go p end
+
+  fun name_theorem (nm : string) ((st, pr) : Thm) : Thm =
+    (closed_proof ("Thm.name_theorem: " ^ nm) pr;
+     (case List.find (fn (n, _) => n = nm) (!named_table) of
+          SOME (_, e) =>
+            if #stmt e = st then ()
+            else raise (excErr ("Thm.name_theorem: " ^ nm ^ " already names another statement"))
+        | NONE =>
+            named_table := (nm, {stmt = st, proof = pr, axioms = ref NONE, defs = ref NONE,
+                                 exts = ref NONE, in_t = ref false, size = ref NONE}) :: !named_table);
+     (st, Prf_id (PThm_prf nm)))
+
   (* [WHY] D7 (operator 2026-12-03): T is the r.e., incomplete theory and F = Th(M) its complete,
      non-r.e. extension. The axioms, definitions and logical rules belong to T; only Omnis and
      Credo, and the general definitions that are unchecked assumptions (thm_loeb, thm_second_incompleteness, ...), are
      specific to F. A derivation of (F, G |- phi) that uses none of them is a derivation from the
      axioms of T, and InT records it as (T, G |- phi). *)
-  fun InT_guard (pp : Prf) : unit = List.app InT_guard_rule (distinct_nodes pp)
+  fun InT_guard (pp : Prf) : unit =
+    (closed_proof "InT" pp; List.app InT_guard_rule (distinct_nodes pp))
   and InT_guard_rule (Prf_id p : Prf) : unit =
     (case p of
        POmnis_prf _ => raise (excErr "InT: this proof uses Omnis")
@@ -617,7 +622,7 @@ struct
          let val e = named_entry nm
          in if !(#in_t e) then () else (InT_guard (#proof e); #in_t e := true) end
      | PAlias_prf _ => ()  (* premises and body are guarded through distinct_nodes *)
-     | PSlot_prf _ => ()
+     | PSlot_prf _ => ()   (* bound by an alias inside the proof: closed_proof *)
      | PTarskiAx_prf => ());
 
   (* [WHY] Goal 1 (#8114, docs/extensions.txt).  No catch-all: a new rule must be classified
@@ -824,6 +829,22 @@ struct
           | _ => inference_conclusion go q)
     in go pp end
   fun derive p = derive_in [] p;
+
+  (* [WHY] operator 2026-12-12: a derived rule (an SML function building kernel steps) was inlined at
+     every use, so derivation pages listed hundreds of steps per script line, and a premise proof
+     stored next to an expansion containing it would double the size at every nesting level.  The
+     rule is therefore run on slot theorems: slot i states the statement of premise i, with proof
+     PSlot_prf i.  Soundness: every slot states a theorem already proved (premise i), and the
+     body must derive the stated conclusion with slot i bound to the statement of premise i (#8206:
+     a slot kept from another alias would be read as a premise of this one). *)
+  fun alias (nm : string) (rule : Thm list -> Thm) (premises : Thm list) : Thm =
+    let val slots = List.tabulate (List.length premises,
+                                   fn i => (#1 (List.nth (premises, i)), Prf_id (PSlot_prf i)))
+        val (st, body) = rule slots
+    in if derive_in (List.map #1 premises) body = st then ()
+       else raise (excErr ("Thm.alias: the body of " ^ nm ^ " derives another statement"));
+       (st, Prf_id (PAlias_prf (nm, List.map #2 premises, body)))
+    end
 
   (** NEW DEFINITION OF "check": **)
   fun check (p:Prf) : Thm = (derive p, p);
