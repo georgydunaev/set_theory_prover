@@ -302,7 +302,6 @@ datatype
   | PRightInSoundAx_prf of 'LVariable * 'LVariable * 'LVariable
   | PHeredityAx_prf of   'LVariable * 'LVariable
   | PSizeLimAx_prf  of   'LVariable
-  | PCardLessOrderAx_prf of 'LVariable * 'LVariable
   | PPairSetAx_prf  of   'LVariable * 'LVariable
   | POmegaSetAx_prf
   (* D12 (operator 2026-12-04): rule IfDef, the definition of the class conditional:

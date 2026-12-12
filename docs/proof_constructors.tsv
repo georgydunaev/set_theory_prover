@@ -49,7 +49,6 @@ LeftInSoundAx	Substitute equal containers	X = Y → ∀Z (Z ∈ X ↔ Z ∈ Y)	R
 RightInSoundAx	Substitute equal elements	X = Y → ∀W (X ∈ W ↔ Y ∈ W)	Replace the class on the left of a membership sign by an equal class.
 HeredityAx	Subclasses of sets are sets	(A ⊆ B ∧ Set(B)) → Set(A)	Deduce sethood by bounding a class inside a set.
 SizeLimAx	Limitation of size	X ∈ V ↔ |X| < |V|	Characterize the sets among classes by comparing their cardinality with that of `V`.
-CardLessOrderAx	Compare cardinalities	|A| < |B| ↔ A < B	Relate the strict comparison of cardinalities to the strict comparison of their representative classes.
 PairSetAx	Sethood of an unordered pair	(Set(A) ∧ Set(B)) → Set({A,B})	Build a set containing the two supplied sets as its elements.
 OmegaSetAx	Sethood of the natural numbers	Set(ω)	Use the axiom that the class of natural numbers is a set.
 IfDef	Define a class conditional	(if φ then A else B) = {z | (φ ∧ z ∈ A) ∨ (¬φ ∧ z ∈ B)}	Expand the conditional into class comprehension using a fresh bound variable `z`.

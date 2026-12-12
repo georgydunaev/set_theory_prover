@@ -134,7 +134,6 @@ sig
   val PairSetAx : LVariable -> LVariable -> Thm
   val SizeLimAx : LVariable -> Thm
   val OmegaSetAx : unit -> Thm
-  val CardLessOrderAx : LVariable -> LVariable -> Thm
   (* D12: IfDef phi A B z = (F, [] |- (IF phi THEN A ELSE B FI) = {z | (phi /\ z in A) \/ (~phi /\ z in B)}) *)
   val IfDef : Truth.Expression -> Class.Expression -> Class.Expression -> Variable -> Thm
   val TarskiAx : unit -> Thm
@@ -354,7 +353,6 @@ struct
   fun HeredityAx (A': LVariable) (B': LVariable) : Thm = (HeredityAx_Stmt_Expression A' B', HeredityAx_prf A' B');
   fun TransDef (A': LVariable) (B': LVariable) : Thm = KernelDefByName "def_transitive_class" [A', B'];
   fun SizeLimAx (X': LVariable) : Thm = (SizeLimAx_Stmt_Expression X', SizeLimAx_prf X');
-  fun CardLessOrderAx (A': LVariable) (B': LVariable) : Thm = (CardLessOrderAx_Stmt_Expression A' B', CardLessOrderAx_prf A' B');
   fun HereditaryDef (A': LVariable) (B': LVariable) (X': LVariable) : Thm = KernelDefByName "def_hereditary_class" [A', B', X'];
   fun PowerfulDef (U': LVariable) (B': LVariable) : Thm = KernelDefByName "def_powerful_class" [U', B'];
   fun PairfulDef (U': LVariable) (A': LVariable) (B': LVariable) : Thm = KernelDefByName "def_pairful_class" [U', A', B'];
@@ -501,7 +499,6 @@ struct
   | PRightInSoundAx_prf _ => []
   | PHeredityAx_prf _ => []
   | PSizeLimAx_prf _ => []
-  | PCardLessOrderAx_prf _ => []
   | PPairSetAx_prf _ => []
   | POmegaSetAx_prf => []
   | PThm_prf _ => []
@@ -579,7 +576,6 @@ struct
      | PRightInSoundAx_prf _ => ()
      | PHeredityAx_prf _ => ()
      | PSizeLimAx_prf _ => ()
-     | PCardLessOrderAx_prf _ => ()
      | PPairSetAx_prf _ => ()
      | PIfDef_prf _ => ()
      | PSigmaAx_prf _ => ()
@@ -600,8 +596,7 @@ struct
 
   (* [WHY] Goal 1 (#8114, docs/extensions.txt).  No catch-all: a new rule must be classified
      here.  Core: the logical and structural rules and the axioms of MK with global choice and
-     Tarski's axiom.  CardLessOrderAx is a theorem of the core on paper but not yet derived, so it is
-     reported as an extension until it is (docs/plans/PLAN_6_UNION_AND_CARD_ORDER.md).  Definitions (KernelDef with a checked
+     Tarski's axiom.  Definitions (KernelDef with a checked
      definition, BinderDef, IfDef) are kind D and count as core; an unchecked general
      definition is an unchecked postulate and is reported by name.  The strings are the item
      headings of docs/extensions.txt. *)
@@ -663,7 +658,6 @@ struct
      | PPairSetAx_prf _ => NONE
      | PEpsChoiceAx_prf _ => NONE
      | PEpsClassAx_prf _ => SOME "Class epsilon"
-     | PCardLessOrderAx_prf _ => SOME "Cardinal order axiom"
      | PIffFwd_prf _ => NONE
      | PIffBwd_prf _ => NONE
      | PIffIntro_prf _ => NONE
@@ -774,7 +768,6 @@ struct
     | PRightInSoundAx_prf (X,Y,W) => RightInSoundAx_Stmt_Expression X Y W
     | PHeredityAx_prf (A,B) => HeredityAx_Stmt_Expression A B
     | PSizeLimAx_prf X => SizeLimAx_Stmt_Expression X
-    | PCardLessOrderAx_prf (A,B) => CardLessOrderAx_Stmt_Expression A B
     | PPairSetAx_prf (A,B) => PairSetAx_Stmt_Expression A B
     | POmegaSetAx_prf => OmegaSetAx_Stmt_Expression ()
     | PThm_prf nm => #stmt (named_entry nm)
@@ -869,7 +862,6 @@ struct
     | PRightInSoundAx_prf (X,Y,W) => RightInSoundAx X Y W
     | PHeredityAx_prf (A,B) => HeredityAx A B
     | PSizeLimAx_prf X => SizeLimAx X
-    | PCardLessOrderAx_prf (A,B) => CardLessOrderAx A B
     | PPairSetAx_prf (A,B) => PairSetAx A B
     | POmegaSetAx_prf => OmegaSetAx ()
     | PThm_prf nm => (#stmt (named_entry nm), Prf_id (PThm_prf nm))
@@ -1135,7 +1127,6 @@ struct
   | PRightInSoundAx_prf (X, Y, W) => (RightInSoundAx X Y W, [])
   | PHeredityAx_prf (A, B) => (HeredityAx A B, [])
   | PSizeLimAx_prf X => (SizeLimAx X, [])
-  | PCardLessOrderAx_prf (A, B) => (CardLessOrderAx A B, [])
   | PPairSetAx_prf (A, B) => (PairSetAx A B, [])
   | POmegaSetAx_prf => (OmegaSetAx (), [])
   | PThm_prf nm => ((#stmt (named_entry nm), Prf_id (PThm_prf nm)), [])
@@ -1207,7 +1198,6 @@ struct
       | PRightInSoundAx_prf _ => true
       | PHeredityAx_prf _ => true
       | PSizeLimAx_prf _ => true
-      | PCardLessOrderAx_prf _ => true
       | PPairSetAx_prf _ => true
       | POmegaSetAx_prf => true
       | PThm_prf nm => (named_entry nm; true)
@@ -1314,7 +1304,6 @@ struct
       | PRightInSoundAx_prf _ => ["axm_right_in_sound"]
       | PHeredityAx_prf _ => ["axm_heredity"]
       | PSizeLimAx_prf _ => ["axm_size_limitation"]
-      | PCardLessOrderAx_prf _ => ["axm_card_less_order"]
       | PPairSetAx_prf _ => ["axm_pair_set"]
       | POmegaSetAx_prf => ["axm_omega_is_set"]
       | PThm_prf nm => let val e = named_entry nm in cached (#axioms e) (fn () => axioms_used (#proof e)) end
@@ -1358,7 +1347,6 @@ struct
       | PThm_prf nm => let val e = named_entry nm in cached (#defs e) (fn () => defs_used (#proof e)) end
       | PAlias_prf (_, ps, b) => List.foldl (fn (q, acc) => merge_unique_strs acc (defs_used q)) (defs_used b) ps
       | PBinderDef_prf (nm, _, _, _) => [nm]
-      | PCardLessOrderAx_prf _ => ["def_card_less"]
       | PPairSetAx_prf _ => ["def_unordered_pair"]
       | PImplR_prf p1 => defs_used p1
       | PAnd1L_prf (_, p1) => defs_used p1
@@ -1474,7 +1462,6 @@ struct
             | PRightInSoundAx_prf _ => leaf "PRightInSoundAx_prf"
             | PHeredityAx_prf _ => leaf "PHeredityAx_prf"
             | PSizeLimAx_prf _ => leaf "PSizeLimAx_prf"
-            | PCardLessOrderAx_prf _ => leaf "PCardLessOrderAx_prf"
             | PPairSetAx_prf _ => leaf "PPairSetAx_prf"
             | POmegaSetAx_prf => leaf "POmegaSetAx_prf"
             | PThm_prf nm => leaf ("PThm_prf (\"" ^ nm ^ "\")")

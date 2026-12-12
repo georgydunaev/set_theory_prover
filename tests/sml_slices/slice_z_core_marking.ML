@@ -54,9 +54,7 @@ struct
        Thm.Stmt_Expression identity = Thm.Stmt_Expression (Thm.Ident Tau held) andalso replays identity),
     ("InT accepts the checked conditional rule",
        replays (Thm.InT (Thm.IfDef (mem vx va) (EVar vA) (EVar vB) vz))),
-    ("each extension is listed once", exts (Thm.Omnis (Thm.Omnis verum)) = [refl]),
-    ("CardLessOrderAx, not yet derived, is not core",
-       exts (Thm.CardLessOrderAx (LVariable_id vA) (LVariable_id vB)) = ["Cardinal order axiom"])
+    ("each extension is listed once", exts (Thm.Omnis (Thm.Omnis verum)) = [refl])
   ]
   val passed = List.length (List.filter #2 checks)
   val _ = List.app (fn (n, ok) => if ok then () else print ("slice_z FAILED: " ^ n ^ "\n")) checks

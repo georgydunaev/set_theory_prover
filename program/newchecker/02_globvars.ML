@@ -671,7 +671,6 @@ fun LeftInSoundAx_prf X Y Z = Prf_id (PLeftInSoundAx_prf (X, Y, Z));
 fun RightInSoundAx_prf X Y W = Prf_id (PRightInSoundAx_prf (X, Y, W));
 fun HeredityAx_prf A B = Prf_id (PHeredityAx_prf (A, B));
 fun SizeLimAx_prf X = Prf_id (PSizeLimAx_prf X);
-fun CardLessOrderAx_prf A B = Prf_id (PCardLessOrderAx_prf (A, B));
 fun PairSetAx_prf A B = Prf_id (PPairSetAx_prf (A, B));
 fun OmegaSetAx_prf () = Prf_id POmegaSetAx_prf;
 fun IfDef_prf phi A B z = Prf_id (PIfDef_prf (phi, A, B, z));

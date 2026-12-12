@@ -190,7 +190,6 @@ PLeftInSoundAx {n} x:Tm[n:Var] y:Tm[n:Var] z:Tm[n:Var] : n:Prf
 PRightInSoundAx {n} x:Tm[n:Var] y:Tm[n:Var] z:Tm[n:Var] : n:Prf
 PHeredityAx {n} x:Tm[n:Var] y:Tm[n:Var] : n:Prf
 PSizeLimAx {n} x:Tm[n:Var] : n:Prf
-PCardLessOrderAx {n} x:Tm[n:Var] y:Tm[n:Var] : n:Prf
 PPairSetAx {n} x:Tm[n:Var] y:Tm[n:Var] : n:Prf
 POmegaSetAx {n} : n:Prf
 PIfDef {n} a:Tm[n:Fm] c:Tm[n:Cls] d:Tm[n:Cls] x:Tm[n:Var] : n:Prf

@@ -154,13 +154,10 @@ axioms, definitions and logical rules belong to 𝒯; only the reflection rules 
   `PairSetAx`, `OmegaSetAx`, `TarskiAx`, `EpsChoiceAx`; checked definitions (`KernelDef`, `BinderDef`, and `IfDef`, the definition of the class conditional, D12). Every other rule belongs to an extension (`docs/extensions.txt`).
   The MKTD3 counterpart of each kernel axiom is listed in `VerifiedTheorems.mktd1AxiomRules`
   and shown in `docs/MKTD3_AXIOM_FOOTPRINT.txt`; gate step 5e fails on a kernel axiom without a row.
-- Additional primitives that are not standard MK axioms:
-  - `CardLessOrderAx` (`PCardLessOrderAx_prf`, `|A| ≺ |B|` iff `A ≺ B`), a theorem of MK with
-    global choice that is currently assumed as an intentional primitive axiom (global choice
-    itself is available through `EpsChoiceAx`). The universal tightness argument in
-    `thm_universal_class_is_class_universe` uses this rule for the proper-class direction.
-    The core diagonal argument in `thm_set_less_than_universal_class` supplies the set
-    direction and proves `thm_ordinals_cardinal` by ruling out every ordinal injection target for V.
+- The cardinal order `|A| ≺ |B|` iff `A ≺ B` is a theorem (`thm_card_less_order`), derived with
+  global choice (`EpsChoiceAx`): ε-recursion on the ordinals enumerates V
+  (`thm_universe_injects_into_ordinals`), which also gives the tightness of V
+  (`thm_universal_class_is_tight`).
 - **Unchecked postulates.** `KernelDefinitions.new_general_definition` emits a closed body as a
   theorem without any conservativity check, so it is an axiom in all but name. Only the names in
   `general_definition_allowlist` (`06_definitions.ML`) may use it: the reflective conditional schema `def_class_conditional`,

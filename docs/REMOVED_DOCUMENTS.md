@@ -254,3 +254,7 @@ theorems of `examples/cognitive_synthesis_theorems.nbg` that used them were remo
 - `program/types/former_definition_names.ML` (2026-12-10): map from the KindCamelCase definition
   names used until 2026-12-05 to their snake_case names, with `register_former_name` in
   `newchecker/06_definitions.ML`; nothing used a former name, and principle 5 forbids such maps.
+- `docs/plans/PLAN_6_UNION_AND_CARD_ORDER.md` (2026-12-12): plan to derive UnionSetAx and
+  CardLessOrderAx; both are done (`thm_union`; `thm_card_less_order` in
+  `program/types/card_order_choice.ML`, the kernel rule is deleted). Levy's union argument, which
+  it sketched as unscheduled, is in the git history.

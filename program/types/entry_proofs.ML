@@ -99,6 +99,10 @@ struct
     | "thm_limit_recursion_approximation" => SOME thm_limit_recursion_approximation
     | "thm_ordinal_recursion_approximation" => SOME thm_ordinal_recursion_approximation
     | "thm_transfinite_recursion" => SOME thm_transfinite_recursion
+    | "thm_cardinality_injects" => SOME thm_cardinality_injects
+    | "thm_universe_injects_into_ordinals" => SOME thm_universe_injects_into_ordinals
+    | "thm_card_less_order" => SOME thm_card_less_order
+    | "thm_universal_class_is_tight" => SOME thm_universal_class_is_tight
     | "thm_union"                     => SOME thm_union_set_from_tarski
     | "thm_simple_conditional_true"     => SOME TypeConditionals.thm_simple_true
     | "thm_simple_conditional_false"    => SOME TypeConditionals.thm_simple_false
@@ -139,7 +143,7 @@ struct
     | "thm_universal_tightness_implies_ordinal_injection" => SOME thm_universal_tightness_implies_ordinal_injection
     | "thm_ordinals_cardinal"          => SOME thm_3_66_on_card_sub_on
     | "thm_universal_class_not_cardinal" => SOME thm_3_67_v_not_cardinal
-    | "thm_universal_class_is_class_universe"  => SOME (v_universe_thm ())
+    | "thm_universal_class_is_class_universe"  => SOME thm_universal_class_is_class_universe
     | "thm_transitive_class_induction"  => SOME thm_3_71_transitive_class_induction
     | "thm_dunaev_first_projection"     => SOME thm_dunaev_first_projection
     | "thm_dunaev_second_projection"    => SOME thm_dunaev_second_projection
@@ -224,7 +228,6 @@ struct
         (* #8219: its node also cites def_unordered_pair (the statement speaks of {A, B}), so it is
            a premise-free rule instance, like the comprehension and choice axioms *)
         | "axm_pair_set"                  => SOME (Thm.PairSetAx (lv vA) (lv vB))
-        | "axm_card_less_order"           => SOME (Thm.CardLessOrderAx (lv vA) (lv vB))
         | "rul_in_t"                      => SOME (Thm.InT (Thm.A13 c0))
         | "def_description_binder"        => SOME (Thm.BinderDef "def_description" vx top [vz])
         | _ => NONE
@@ -426,7 +429,7 @@ struct
          "axm_omega_is_set", "axm_tarski_universes",
          "rul_modus_ponens", "rul_forall_instantiation", "rul_exists_instantiation",
          "rul_forall_abstraction", "rul_exists_abstraction", "rul_generalisation",
-         "axm_class_comprehension", "axm_pair_set", "axm_card_less_order", "rul_soundness_of_full_theory", "rul_omnis"]
+         "axm_class_comprehension", "axm_pair_set", "rul_soundness_of_full_theory", "rul_omnis"]
       val unknown =
         List.map (fn n => n ^ ": table row for an unknown entry")
           (List.filter (fn n => not (List.exists (fn m => m = n) names)) table_names)

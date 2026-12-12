@@ -1364,8 +1364,8 @@ val def_power_class_cert : KernelDefinitions.def_cert =
 
 (* ------------------------------------------------------------------------------------------
    Symbols mentioned by the primitive axioms, and everything their definitions use (TKT-8105).
-   [WHY] OmegaSetAx speaks about omega, PairSetAx about {a, b}, SizeLimAx and
-   CardLessOrderAx about |.| and <, TarskiAx about "universe", EpsIndAx about V.  The meaning of
+   [WHY] OmegaSetAx speaks about omega, PairSetAx about {a, b}, SizeLimAx about
+   |.| and <, TarskiAx about "universe", EpsIndAx about V.  The meaning of
    such an axiom is fixed by the definition of the symbol, so that definition is part of the
    trusted theory: it is registered here, at kernel load time, and the "already defined" check in
    KernelDefinitions refuses any later definition of the same head (e.g. omega := V).  The list is
@@ -2403,21 +2403,6 @@ fun SizeLimAx_Stmt_Expression (LVariable_id X': LVariable) : Stmt.Expression =
       ((Fora (TyVariable_id (X', TClass))
         (Iff (In X Sets) (EInject (HPLess (CCard X, CCard Sets))))))
   end;
-
-(** Rule: CardLessOrderAx (def_cardinality/3.42/def_card_less: forall A B, (|A| < |B|) <-> (A < B)) **)
-fun CardLessOrderAx_Stmt_Expression (LVariable_id A': LVariable) (LVariable_id B': LVariable) : Stmt.Expression =
-  if A' = B' then
-    ERROR "CardLessOrderAx: bound variables must be distinct"
-  else
-    let
-      val A = CEVar A'
-      val B = CEVar B'
-    in
-      Stmt_Expression Fau (Ctx_EQuote (XCtx []))
-        ((Fora (TyVariable_id (A', TClass)) (Fora (TyVariable_id (B', TClass))
-          (Iff (EInject (HPLess (CCard A, CCard B))) (EInject (HPLess (A, B)))))))
-    end;
-
 
 (** Rule: PairSetAx (def_unordered_pair Unordered pair sethood: forall A B, ((A set) /\ (B set)) -> ({A,B} set)) **)
 fun PairSetAx_Stmt_Expression (LVariable_id A': LVariable) (LVariable_id B': LVariable) : Stmt.Expression =

@@ -13,9 +13,11 @@ gate and source-matched export at prover 20c8554. Its checker accepted seven
 of ten proposed library targets (foundations 705c798, PROJECT.dev.md). Three
 specific mathematical obligations block R10:
 
-  * Universal class: the proof at thm_universal_class_is_class_universe uses CardLessOrderAx outside the profile.
-  * Transfinite recursion: uniqueness and the empty approximation are proved.
-    Existence of a coherent solution on all ordinals remains open.
+  * Universal class: the proof at thm_universal_class_is_class_universe used CardLessOrderAx
+    outside the profile. Since 2026-12-12 tightness is derived with global choice
+    (thm_universal_class_is_tight) and the kernel rule is deleted.
+  * Transfinite recursion: uniqueness and the empty approximation were proved; existence on
+    all ordinals has since been added as thm_transfinite_recursion.
   * Set universes: the rank and stage premises for the claimed characterization
     of a wellorderable set universe remain to be derived.
 

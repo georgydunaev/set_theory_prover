@@ -304,7 +304,7 @@ display changes (steps 7, 10, 11).
 5. `ReflDec` (§2.6).
 6. Propositional axioms closed (`PA0`–`PA13`, `PIff*`) with tactics A1… (§2.5); `foundations.ML`.
 7. Class axioms and definitions closed (`ComprAx`, `EpsInd`, `PowSet`, `Sigma*`, `Zeta*`, `IfDef`,
-   `BinderDef`, `KernelDef`, `Eps*`, `LeftIn/RightIn`, `Heredity`, `SizeLim`, `CardLessOrder`,
+   `BinderDef`, `KernelDef`, `Eps*`, `LeftIn/RightIn`, `Heredity`, `SizeLim`,
    `PairSet`) and `Fm₀⁺` (§1.4).
 8. Library functions to closed theorems: `eq_subst.ML`, `let_subst.ML`, then the rest (§2.7).
    Several commits.

@@ -220,7 +220,6 @@ inductive Tm : Srt → Type where
   | PRightInSoundAx {n : Nat} (x : Tm (up n .SVar)) (y : Tm (up n .SVar)) (z : Tm (up n .SVar)) : Tm (up n .SPrf)
   | PHeredityAx {n : Nat} (x : Tm (up n .SVar)) (y : Tm (up n .SVar)) : Tm (up n .SPrf)
   | PSizeLimAx {n : Nat} (x : Tm (up n .SVar)) : Tm (up n .SPrf)
-  | PCardLessOrderAx {n : Nat} (x : Tm (up n .SVar)) (y : Tm (up n .SVar)) : Tm (up n .SPrf)
   | PPairSetAx {n : Nat} (x : Tm (up n .SVar)) (y : Tm (up n .SVar)) : Tm (up n .SPrf)
   | POmegaSetAx {n : Nat} : Tm (up n .SPrf)
   | PIfDef {n : Nat} (a : Tm (up n .SFm)) (c : Tm (up n .SCls)) (d : Tm (up n .SCls)) (x : Tm (up n .SVar)) : Tm (up n .SPrf)
@@ -381,7 +380,6 @@ def occurs (needle : Name) : {s : Srt} → Tm s → Bool
   | _, .PRightInSoundAx x y z => (occurs needle x) || (occurs needle y) || (occurs needle z)
   | _, .PHeredityAx x y => (occurs needle x) || (occurs needle y)
   | _, .PSizeLimAx x => (occurs needle x)
-  | _, .PCardLessOrderAx x y => (occurs needle x) || (occurs needle y)
   | _, .PPairSetAx x y => (occurs needle x) || (occurs needle y)
   | _, .POmegaSetAx => false
   | _, .PIfDef a c d x => (occurs needle a) || (occurs needle c) || (occurs needle d) || (occurs needle x)

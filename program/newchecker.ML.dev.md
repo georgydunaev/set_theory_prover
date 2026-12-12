@@ -14,8 +14,6 @@
 - `newchecker/07_theorems.ML`: `structure ThmWithPrf :> THM_KERNEL`. `Thm` is abstract; a tuple
   `(stmt, prf)` no longer type-checks as `Thm`. New rules must be added to `signature THM_KERNEL`
   (defined just above the structure), never by making `Thm` transparent again.
-- The 11 V closure lemmas (`v_from_ax_*_thm`, `universe_definitions.ML` 7b) use the proved
-  `v_universe_thm_proof ()`.
 
 ## Definition identity and provenance (2026-11-29)
 

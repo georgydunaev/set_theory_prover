@@ -302,7 +302,6 @@ fun Prf_isFree (ifz:isFree.state) (Prf_id p : Prf) : bool =
     | PRightInSoundAx_prf (X, Y, W) => isLV X orelse isLV Y orelse isLV W
     | PHeredityAx_prf (A, B) => isLV A orelse isLV B
     | PSizeLimAx_prf X => isLV X
-    | PCardLessOrderAx_prf (A, B) => isLV A orelse isLV B
     | PPairSetAx_prf (A, B) => isLV A orelse isLV B
     | POmegaSetAx_prf => false
     | PTarskiAx_prf => false

@@ -133,8 +133,6 @@ struct
        fn () => Thm.HeredityAx lvx lvx),
     ("PairSetAx with a repeated variable",
        fn () => Thm.PairSetAx lvx lvx),
-    ("CardLessOrderAx with a repeated variable",
-       fn () => Thm.CardLessOrderAx lvx lvx),
     ("SubDef with colliding variables",
        fn () => Thm.SubDef lvx lvy lvx),
     ("EqDef with colliding variables",

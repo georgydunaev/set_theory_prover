@@ -666,8 +666,17 @@ A conditional whose two branches may have different types gives, when the truth 
 @ axm_pair_set
 If A and B are sets, their unordered pair {A, B} is a set.
 
-@ axm_card_less_order
+@ thm_card_less_order
 The cardinality of A precedes the cardinality of B exactly when A precedes B.
+
+@ thm_cardinality_injects
+Every class injects its cardinality into itself.
+
+@ thm_universe_injects_into_ordinals
+The class of all sets injects into the class of ordinals.
+
+@ thm_universal_class_is_tight
+A subclass of the class of all sets is a set exactly when it is smaller than that class.
 
 @ thm_set1_singleton
 The only member of set1 is the empty set.

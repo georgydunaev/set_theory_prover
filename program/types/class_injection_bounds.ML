@@ -76,8 +76,8 @@ in
      (A <~ B) -> (|A| <~ |B|).  Reuses lem_injection_implies_cardinality_inclusion
      (class comparison implies cardinal inclusion) and
      thm_subclass_implies_card_less_eq (inclusion implies comparison), exactly as the
-     strict lemma above, so no proof is repeated.  The converse needs global choice
-     and is left to axm_card_less_order. *)
+     strict lemma above, so no proof is repeated.  The converses need global choice
+     (card_order_choice.ML, thm_card_less_order). *)
   val lem_card_le_implies_cardinal_le = let
     val g = [le x d]
     val inclusion = use (allE (EqSubst.freshen lem_injection_implies_cardinality_inclusion) [x,d]) (hyp g (le x d))

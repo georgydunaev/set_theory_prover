@@ -13,7 +13,7 @@
 - Library definitions: the class conditional `def_class_conditional` (its type-level laws
   `thm_simple_conditional_true`/`_false`, `thm_dependent_conditional_true`/`_false` are theorems in `type_conditionals.ML`, #8183), `def_semi_singleton`, `thm_sigma_model`,
   natural-number models, lists, `def_kuratowski_pair`, `def_is_cardinal`, ordinal arithmetic graphs.
-- Dunaev projections (`thm_3_77_dunaev_pr1`, `thm_3_78_dunaev_pr2`) and `v_universe_thm_proof` (`V class-universe`).
+- Dunaev projections (`thm_3_77_dunaev_pr1`, `thm_3_78_dunaev_pr2`) and the closure facts of V (`v_universe_lemma_*`); tightness and the assembled `V class-universe` are in `card_order_choice.ML`, since they need global choice.
 - **Section 11 — Grothendieck Universe $U = V_{U \cap \mathrm{On}}$, 45 Theorems**:
   - `thm_not_in_emptyset`, `thm_emptyset_subclass_all`, `thm_subclass_emptyset_to_eq_emptyset`, `thm_emptyset_is_ordinal`
   - `thm_in_imp_set`, `thm_in_on_iff`, `thm_in_on_to_set`, `thm_in_on_to_ordinal`, `thm_set_ord_to_in_on`

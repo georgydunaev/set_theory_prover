@@ -5901,7 +5901,6 @@ struct
     ("RightInSoundAx", "logic: the identity type Id and its transport"),
     ("SizeLimAx", ("none: " ^ nameMKTD3 ^ " does not postulate limitation of size; no " ^ nameMKTD3 ^ " theorem needs it")),
     ("PairSetAx", "axm_pair_set"),
-    ("CardLessOrderAx", ("none: extension 'Cardinal order axiom' (docs/extensions.txt 3.0; " ^ nameMKTD1 ^ " entry axm_card_less_order)")),
     ("SigmaAx", "none: extension 'Four let and substitution constructs'"),
     ("SigmaClassAx", "none: extension 'Four let and substitution constructs'"),
     ("ZetaAx", "none: extension 'Four let and substitution constructs'"),

@@ -1002,7 +1002,7 @@ fun less_def_entry () : Entry =
     ),
   field_yty         = YDef,
   field_data        = DFm (less_def_entry_fm),
-  field_opt_comment = SOME (("The kernel rule CardLessOrderAx, (|A| " ^ g_precedes ^ " |B|) " ^ g_long_left_right_arrow ^ " (A " ^ g_precedes ^ " B), connects this order with cardinalities (def_cardinality) and is used with size limitation (axm_size_limitation); it reflects global choice.")),
+  field_opt_comment = SOME (("With global choice, thm_card_less_order connects this order with cardinalities (def_cardinality): (|A| " ^ g_precedes ^ " |B|) " ^ g_long_left_right_arrow ^ " (A " ^ g_precedes ^ " B).")),
   field_cmd         = Unit_id
 };
 
@@ -1015,7 +1015,7 @@ fun size_limitation_axm_entry () : Entry =
     ),
   field_yty         = YAxm,
   field_data        = DFm (size_limitation_axm_entry_fm),
-  field_opt_comment = SOME (("Here |V| = On (thm_ordinals_cardinal). With the kernel rule CardLessOrderAx, (|A| " ^ g_precedes ^ " |B|) " ^ g_long_left_right_arrow ^ " (A " ^ g_precedes ^ " B), it gives (X " ^ g_element_of ^ " V) " ^ g_long_left_right_arrow ^ " (X " ^ g_precedes ^ " V), which thm_universal_class_is_class_universe uses to show that V is tight.")),
+  field_opt_comment = SOME (("Here |V| = On (thm_ordinals_cardinal).")),
   field_cmd         = Unit_id
 };
 
@@ -1459,7 +1459,7 @@ fun card_def_entry () : Entry =
     ),
   field_yty         = YDef,
   field_data        = DFm (card_def_entry_fm),
-  field_opt_comment = SOME (("|K| is the least ordinal a with K " ^ g_precedes_or_equal_to ^ " a when such an ordinal exists (K a well-orderable set). When there is none (K a proper class), the intersection is taken over the empty class and |K| = On " ^ g_intersection ^ " V = On. The kernel rule CardLessOrderAx relates the two orders: (|A| " ^ g_precedes ^ " |B|) " ^ g_long_left_right_arrow ^ " (A " ^ g_precedes ^ " B).")),
+  field_opt_comment = SOME (("|K| is the least ordinal a with K " ^ g_precedes_or_equal_to ^ " a when such an ordinal exists (K a well-orderable set). When there is none (K a proper class), the intersection is taken over the empty class and |K| = On " ^ g_intersection ^ " V = On. With global choice the two orders agree (thm_card_less_order): (|A| " ^ g_precedes ^ " |B|) " ^ g_long_left_right_arrow ^ " (A " ^ g_precedes ^ " B).")),
   field_cmd         = Unit_id
 };
 
@@ -1723,16 +1723,6 @@ fun pair_set_axm_entry () : Entry =
   field_cmd         = Unit_id
 };
 
-(* #8219: the extension 'Cardinal order axiom' (docs/extensions.txt 3.0), read from its kernel rule *)
-fun card_less_order_axm_entry () : Entry =
-{
-  field_title       = (strquote "Cardinal order") ^ "(|A| < |B| exactly when A < B)",
-  field_yty         = YAxm,
-  field_data        = DFm (thm_to_entry_fm (Thm.CardLessOrderAx (LVariable_id GlobVar.vA) (LVariable_id GlobVar.vB))),
-  field_opt_comment = SOME "The kernel rule CardLessOrderAx. One direction of each inequality is now derived as a theorem: |A| < |B| implies A < B (thm_card_less_order_one_direction) and A <~ B implies |A| <~ |B| (thm_card_le_implies_cardinal_le). The full biconditional remains a kernel primitive (extension 'Cardinal order axiom', docs/extensions.txt 3.0) pending the converses, which need global choice.",
-  field_cmd         = Unit_id
-};
-
 fun tarski_axm_entry () : Entry =
 {
   field_title       = (
@@ -1881,7 +1871,7 @@ fun v_universe_thm_entry () : Entry =
     ),
   field_yty         = YThm,
   field_data        = DFm (v_universe_thm_entry_fm),
-  field_opt_comment = SOME (("The proof unfolds def_class_universe into " ^ g_greek_small_omega ^ " " ^ g_element_of ^ " V (axm_omega_is_set) and (V class-preuniverse) (def_class_preuniverse), proving each closure part: V is transitive; hereditary (axm_heredity); powerful (axm_exponent); tight (thm_set_less_than_universal_class gives the set direction, and axm_size_limitation with CardLessOrderAx supplies the converse, reflecting global choice V " ^ g_almost_equal_to ^ " On); pairful (pair sets, def_unordered_pair).")),
+  field_opt_comment = SOME (("The proof unfolds def_class_universe into " ^ g_greek_small_omega ^ " " ^ g_element_of ^ " V (axm_omega_is_set) and (V class-preuniverse) (def_class_preuniverse), proving each closure part: V is transitive; hereditary (axm_heredity); powerful (axm_exponent); tight (thm_universal_class_is_tight: global choice enumerates V by the ordinals, thm_universe_injects_into_ordinals); pairful (pair sets, def_unordered_pair).")),
   field_cmd         = Unit_id
 };
 
@@ -2187,7 +2177,6 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("def_omega",                     omega_def_entry),
   ("axm_omega_is_set",                omega_set_axm_entry),
   ("axm_pair_set",                    pair_set_axm_entry),
-  ("axm_card_less_order",             card_less_order_axm_entry),
   ("thm_universal_class_inductive",   v_ind_thm_entry),
   ("thm_omega_inductive",            omega_ind_thm_entry),
   ("thm_ordinals_inductive",         on_ind_thm_entry),
@@ -2198,7 +2187,6 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_omega_cardinal",             omega_card_thm_entry),
   ("thm_subclass_implies_card_less_eq", checked_class_law "Class inclusion gives a cardinal comparison" thm_subclass_implies_card_less_eq),
   ("thm_card_less_eq_transitive", checked_class_law "Transitivity of cardinal comparison" thm_card_less_eq_transitive),
-  ("thm_card_less_order_one_direction", checked_class_law "Strict cardinal order: |A| < |B| implies A < B" lem_strict_cardinal_comparison_implies_class_comparison),
   ("thm_card_le_implies_cardinal_le", checked_class_law "Non-strict cardinal order: A <~ B implies |A| <~ |B|" lem_card_le_implies_cardinal_le),
   ("thm_set_from_injection_into_set", checked_class_law "Sethood from an injection into a set" thm_set_from_injection_into_set),
   ("thm_proper_class_iff_cardinality_ordinals", checked_class_law "Proper classes have exactly the default ordinal cardinal" thm_proper_class_iff_cardinality_ordinals),
@@ -2268,6 +2256,10 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_limit_recursion_approximation", checked_class_law "Unique recursion approximation on a set limit ordinal" thm_limit_recursion_approximation),
   ("thm_ordinal_recursion_approximation", checked_class_law "Unique recursion approximation on every set ordinal" thm_ordinal_recursion_approximation),
   ("thm_transfinite_recursion", checked_class_law "Existence and uniqueness of transfinite recursion on the ordinals" thm_transfinite_recursion),
+  ("thm_cardinality_injects", checked_class_law "Every cardinality injects into its class (global choice)" thm_cardinality_injects),
+  ("thm_universe_injects_into_ordinals", checked_class_law "The universal class injects into the ordinals (global choice)" thm_universe_injects_into_ordinals),
+  ("thm_card_less_order", checked_class_law "Cardinal order: |A| < |B| exactly when A < B" thm_card_less_order),
+  ("thm_universal_class_is_tight", checked_class_law "The universal class is tight" thm_universal_class_is_tight),
   ("thm_m_bisimulation", checked_class_law "Coinduction: a bisimulation on an M-type relates only equal trees" thm_m_bisimulation),
   ("thm_m_corecursion_unique", checked_class_law "Uniqueness of corecursion into an M-type" thm_m_corecursion_unique),
   ("thm_set1_singleton", checked_class_law "The ordinal one is the singleton of the empty set" thm_set1_singleton),

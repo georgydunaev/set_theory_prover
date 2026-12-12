@@ -733,10 +733,7 @@ val (
   v_universe_lemma_2_transitive,
   v_universe_lemma_3_hereditary,
   v_universe_lemma_4_powerful,
-  v_universe_lemma_5_tight,
-  v_universe_lemma_6_pairful,
-  v_universe_def_inst,
-  v_universe_thm
+  v_universe_lemma_6_pairful
 ) =
   let
     open GlobVar
@@ -824,21 +821,6 @@ val (
     val p4 = ForaR (Fm_EQuote (Impl fm_B_in_V fm_powB_in_V)) vB vB TClass (ImplR p3)
     val th_4_powerful = def_to_intro (inst (lo_class eSets) (Thm.KernelDef def_powerful_class_cert [lvU, lvB])) p4
 
-    (* 5. (V Tight) *)
-    val fm_B_less_V = EInject (HPLess (ctB, eSets))
-    val th_sl_B = inst (lo_class ctB) (SizeLimAx lvX)
-    val th_co_BV = inst (lo_class eSets) (inst (lo_class ctB) (CardLessOrderAx lvX lvY))
-    val c_B_less_V = ctx1 fm_B_less_V
-    val tg1 = def_to_intro (Weak c_B_less_V th_co_BV) (Ident Fau fm_B_less_V)
-    val tg2 = def_to_intro (Weak c_B_less_V th_sl_B) tg1
-    val th_less_to_in = ImplR tg2
-    val th_in_to_less = inst (lo_class ctB) thm_set_less_than_universal_class
-    val th_less_iff_in = iff_intro_empty fm_B_less_V fm_B_in_V th_less_to_in th_in_to_less
-    val tg5 = ImplR (Weak (ctx1 fm_B_sub_V) th_less_iff_in)
-    val fm_tight_B = Impl fm_B_sub_V (Iff fm_B_less_V fm_B_in_V)
-    val tg6 = ForaR (Fm_EQuote fm_tight_B) vB vB TClass tg5
-    val th_5_tight = def_to_intro (inst (lo_class eSets) (Thm.KernelDef def_tight_class_cert [lvU, lvB])) tg6
-
     (* 6. (V Pairful) *)
     val upair_AB = EInject (CHUPair (ctA, ctB))
     val fm_A_in_V = In ctA eSets
@@ -861,25 +843,6 @@ val (
     val pf_fora_AB = ForaR (Fm_EQuote fm_pf_AB) vA vA TClass pf_fora_B
     val th_6_pairful = def_to_intro (inst (lo_class eSets) (Thm.KernelDef def_pairful_class_cert [lvU, lvA, lvB])) pf_fora_AB
 
-    (* Combine the 6 conjuncts into (V class-universe) via def_class_preuniverse and def_class_universe *)
-    val th_23 = AndR th_2_transitive th_3_hereditary
-    val th_45 = AndR th_4_powerful th_5_tight
-    val th_2345 = AndR th_23 th_45
-    val th_pre5 = AndR th_2345 th_6_pairful
-    val th_preuniv_def_V = inst (lo_class eSets) (Thm.KernelDef def_class_preuniverse_cert [lvU])
-    val th_v_preuniv = def_to_intro th_preuniv_def_V th_pre5
-    val th_all6 = AndR th_1_omega_in_v th_v_preuniv
-    val th_univ_def_V = inst (lo_class eSets) (Thm.KernelDef def_class_universe_cert [lvU])
-    val th_v_univ = def_to_intro th_univ_def_V th_all6
-
-    (* Verify through the 3-pass proof pipeline & slow_check at load time *)
-    val (checked_thm, _) = Thm.checkPipeline (Thm.prf th_v_univ)
-    val slow_checked_thm = Thm.slow_check (Thm.prf th_v_univ)
-    val expected_stmt = Stmt_Expression Fau ectx ((v_universe_thm_entry_fm ()))
-    val _ =
-      if Thm.Stmt_Expression checked_thm = expected_stmt andalso
-         Thm.Stmt_Expression slow_checked_thm = expected_stmt then ()
-      else raise Fail "Kernel proof check failed for thm_universal_class_is_class_universe"
     val _ = unmute ()
   in
     (fn () => th_in_v_to_set,
@@ -888,13 +851,8 @@ val (
      fn () => th_2_transitive,
      fn () => th_3_hereditary,
      fn () => th_4_powerful,
-     fn () => th_5_tight,
-     fn () => th_6_pairful,
-     fn () => th_univ_def_V,
-     fn () => th_v_univ)
+     fn () => th_6_pairful)
   end;
-
-fun v_universe_thm_proof () : Thm = v_universe_thm ();
 
 (* -------------------------------------------------------------------------- *)
 (* 5. General Grothendieck Universe Introduction & Projection Helpers         *)
@@ -1203,18 +1161,7 @@ val (
   cardinality_def_thm,
   card_less_def_thm,
   is_cardinal_def_thm,
-  dunaev_opair_def_thm,
-  v_from_ax_omega_in_thm,
-  v_from_ax_transitive_thm,
-  v_from_ax_hereditary_thm,
-  v_from_ax_powerful_thm,
-  v_from_ax_tight_thm,
-  v_from_ax_pairful_thm,
-  v_from_ax_transitive_unfolded_thm,
-  v_from_ax_hereditary_unfolded_thm,
-  v_from_ax_powerful_unfolded_thm,
-  v_from_ax_tight_unfolded_thm,
-  v_from_ax_pairful_unfolded_thm
+  dunaev_opair_def_thm
 ) =
   let
     open GlobVar
@@ -1240,24 +1187,7 @@ val (
     val th_iscard_def = Thm.IsCardinalDef (LVariable_id vC) (LVariable_id vK)
     val th_dopair_def = EqSubst.expanded_cached def_dunaev_opair_cert [LVariable_id vA, LVariable_id vB]
 
-    (* 7b. Derive structural closure lemmas for V by instantiating universal
-           Grothendieck Universe theorems at V and applying MP with the PROVED
-           theorem (V class-universe) = v_universe_thm_proof () (thm_universal_class_is_class_universe). *)
-    val th_v_ax = v_universe_thm_proof ()
-    val lo_V = EInject (HLO (VClass eSets))
-    val th_v_omega = MP th_v_ax (inst lo_V (forall_u_universe_omega_in_thm ()))
-    val th_v_trans = MP th_v_ax (inst lo_V (forall_u_universe_transitive_thm ()))
-    val th_v_hered = MP th_v_ax (inst lo_V (forall_u_universe_hereditary_thm ()))
-    val th_v_power = MP th_v_ax (inst lo_V (forall_u_universe_powerful_thm ()))
-    val th_v_tight = MP th_v_ax (inst lo_V (forall_u_universe_tight_thm ()))
-    val th_v_pairf = MP th_v_ax (inst lo_V (forall_u_universe_pairful_thm ()))
-    val th_v_trans_unf = MP th_v_ax (inst lo_V (forall_u_universe_transitive_unfolded_thm ()))
-    val th_v_hered_unf = MP th_v_ax (inst lo_V (forall_u_universe_hereditary_unfolded_thm ()))
-    val th_v_power_unf = MP th_v_ax (inst lo_V (forall_u_universe_powerful_unfolded_thm ()))
-    val th_v_tight_unf = MP th_v_ax (inst lo_V (forall_u_universe_tight_unfolded_thm ()))
-    val th_v_pairf_unf = MP th_v_ax (inst lo_V (forall_u_universe_pairful_unfolded_thm ()))
-
-    (* 7c. Verify all 29 theorems (18 conservative definition witnesses + 11 V lemmas)
+    (* 7b. Verify the 18 conservative definition witnesses
            at load time via both Thm.checkPipeline and Thm.slow_check *)
     fun verify_thm (th : Thm) : unit =
       let
@@ -1266,7 +1196,7 @@ val (
       in
         if Thm.Stmt_Expression checked = Thm.Stmt_Expression th andalso
            Thm.Stmt_Expression slow_checked = Thm.Stmt_Expression th then ()
-        else raise Fail "Conservative definition witness or V structural lemma verification failed"
+        else raise Fail "Conservative definition witness verification failed"
       end
 
     val _ = List.app verify_thm [
@@ -1287,18 +1217,7 @@ val (
       th_card_def,
       th_clt_def,
       th_iscard_def,
-      th_dopair_def,
-      th_v_omega,
-      th_v_trans,
-      th_v_hered,
-      th_v_power,
-      th_v_tight,
-      th_v_pairf,
-      th_v_trans_unf,
-      th_v_hered_unf,
-      th_v_power_unf,
-      th_v_tight_unf,
-      th_v_pairf_unf
+      th_dopair_def
     ]
     val _ = unmute ()
   in
@@ -1319,18 +1238,7 @@ val (
      fn () => th_card_def,
      fn () => th_clt_def,
      fn () => th_iscard_def,
-     fn () => th_dopair_def,
-     fn () => th_v_omega,
-     fn () => th_v_trans,
-     fn () => th_v_hered,
-     fn () => th_v_power,
-     fn () => th_v_tight,
-     fn () => th_v_pairf,
-     fn () => th_v_trans_unf,
-     fn () => th_v_hered_unf,
-     fn () => th_v_power_unf,
-     fn () => th_v_tight_unf,
-     fn () => th_v_pairf_unf)
+     fn () => th_dopair_def)
   end;
 
 (* -------------------------------------------------------------------------- *)

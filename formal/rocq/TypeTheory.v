@@ -213,7 +213,6 @@ Inductive Tm : Srt -> Type :=
   | PRightInSoundAx {n : nat} (x : Tm (up n SVar)) (y : Tm (up n SVar)) (z : Tm (up n SVar)) : Tm (up n SPrf)
   | PHeredityAx {n : nat} (x : Tm (up n SVar)) (y : Tm (up n SVar)) : Tm (up n SPrf)
   | PSizeLimAx {n : nat} (x : Tm (up n SVar)) : Tm (up n SPrf)
-  | PCardLessOrderAx {n : nat} (x : Tm (up n SVar)) (y : Tm (up n SVar)) : Tm (up n SPrf)
   | PPairSetAx {n : nat} (x : Tm (up n SVar)) (y : Tm (up n SVar)) : Tm (up n SPrf)
   | POmegaSetAx {n : nat} : Tm (up n SPrf)
   | PIfDef {n : nat} (a : Tm (up n SFm)) (c : Tm (up n SCls)) (d : Tm (up n SCls)) (x : Tm (up n SVar)) : Tm (up n SPrf)
@@ -375,7 +374,6 @@ Fixpoint occurs (needle : Name) {s : Srt} (t : Tm s) {struct t} : bool :=
   | PRightInSoundAx x y z => orb (occurs needle x) (orb (occurs needle y) (occurs needle z))
   | PHeredityAx x y => orb (occurs needle x) (occurs needle y)
   | PSizeLimAx x => occurs needle x
-  | PCardLessOrderAx x y => orb (occurs needle x) (occurs needle y)
   | PPairSetAx x y => orb (occurs needle x) (occurs needle y)
   | POmegaSetAx => false
   | PIfDef a c d x => orb (occurs needle a) (orb (occurs needle c) (orb (occurs needle d) (occurs needle x)))

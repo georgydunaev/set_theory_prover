@@ -152,7 +152,6 @@ thm_forall_via_epsilon
 thm_exists_via_class_epsilon
 thm_forall_via_class_epsilon
 axm_pair_set
-axm_card_less_order
 == Metalevel
 axm_meta_instantiation
 axm_meta_generalisation
@@ -234,10 +233,14 @@ thm_card_less_eq_iff_injection_on_superdomain
 thm_set_by_ordinal_injection_bounds
 thm_subclass_implies_card_less_eq
 thm_card_less_eq_transitive
-thm_card_less_order_one_direction
 thm_card_le_implies_cardinal_le
 thm_set_from_injection_into_set
 thm_proper_class_iff_cardinality_ordinals
+thm_cardinality_injects
+thm_universe_injects_into_ordinals
+  lem_class_injects_into_cardinality
+thm_card_less_order
+thm_universal_class_is_tight
 thm_omega_cardinal
   lem_omega_finite_sub
   lem_on_omega_compare
