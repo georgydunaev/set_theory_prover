@@ -909,7 +909,8 @@ struct
           val (t1, rest1) = parseTerm toks
         in
           case rest1 of
-            TokIdent "class-universe" :: rest2 => (TClassUniverse t1, rest2)
+            TokIdent "class-preuniverse" :: rest2 => (TClassPreuniverse t1, rest2)
+          | TokIdent "class-universe" :: rest2 => (TClassUniverse t1, rest2)
           | TokIdent "universe" :: rest2 => (TUniverse t1, rest2)
           | TokIdent "set" :: rest2 => (TSet t1, rest2)
           | TokInRel :: rest2 =>

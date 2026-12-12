@@ -694,6 +694,11 @@ fun raw_kernel_metadata slug =
          "1. Class term U : Class.Expression",
          ("No " ^ g_em_dash ^ " Unary Prefix Predicate Symbol (Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
          ["def_tight_class"])
+    | "class-preuniverse-pred.html" =>
+        ("HP (TpSymbol (\"class-preuniverse\", true, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPClassPreuniverse]",
+         "1. Class term U : Class.Expression",
+         ("No " ^ g_em_dash ^ " Unary Postfix Predicate Symbol (Class-Preuniverse Closure Conditions, Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
+         ["def_class_preuniverse"])
     | "class-universe-pred.html" =>
         ("HP (TpSymbol (\"class-universe\", true, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPClassUniverse]",
          "1. Class term U : Class.Expression",
@@ -1244,6 +1249,8 @@ fun raw_formation_rule_info lookup_formation_index slug =
             ("FormUnaryClassPred", mk_form_unary (("U", "Class.Expression"), "Pairful(U)", "Fm"))
         | "tight-pred.html" =>
             ("FormUnaryClassPred", mk_form_unary (("U", "Class.Expression"), "Tight(U)", "Fm"))
+        | "class-preuniverse-pred.html" =>
+            ("FormUnaryClassPred", mk_form_unary (("U", "Class.Expression"), "(U class-preuniverse)", "Fm"))
         | "class-universe-pred.html" =>
             ("FormUnaryClassPred", mk_form_unary (("U", "Class.Expression"), "(U class-universe)", "Fm"))
         | "universe-pred.html" =>

@@ -761,6 +761,7 @@ in
   print_endl "";
   print_endl "Definitions: ";
 
+  Truth.Expression.show (KernelDefinitions.def_formula def_class_preuniverse_cert);
   Truth.Expression.show (KernelDefinitions.def_formula def_class_universe_cert);
   Truth.Expression.show (KernelDefinitions.def_formula def_universe_cert);
   print_endl "(A transitive) <-> (forall (B in A): (B C A))";

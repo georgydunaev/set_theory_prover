@@ -200,6 +200,10 @@ $\proofctor{ForaL}$ and $\proofctor{ExisR}$ enforce four syntactic side conditio
 \item \emph{Restriction R on formula variables:} if $o$ instantiates a variable of sort $\Fm$
       (\code{VTruth\_Expression fe}), then \code{fe} must be either a variable or a literal
       quotation $\q{\psi}$ with $\psi\in\Fm_0$ (PLAN\_9, \#8237).
+\item \emph{Reserved eigenvariable names:} a quotation $\q{\psi}$ or $\q{t}$ in an instance of a
+      formula, class-term or context variable has no free variable whose name starts with the
+      reserved prefix (\code{s\_eigen\_prefix} in \code{libs/notation.ML}; \code{is\_eigen\_name}),
+      \#8237. User names never start with it.
 \end{enumerate}
 
 \paragraph{Splice of a formula code (\code{Truth\_Expression\_simSubst}, \#8236).}
@@ -213,7 +217,12 @@ of $\aq{\alpha}$ at $\rho$ is $\mathrm{Holds}(\rho(\alpha),\rho)$, so $(\forall 
 y}/\alpha] = \forall x.(x\in y)$. A code variable inside a quotation denotes its outer value
 (quasi-quotation, \#8194) and must not be captured; this is why a code is a variable or the
 quotation of an object-level formula. For the eigenvariable conditions, $\aq{\alpha}$ at rank~0 has
-$\alpha$ as its only free code variable, and every object variable counts as free in it (\code{sion\_isFree}).
+$\alpha$ as its only free code variable; every object variable with a user name counts as free in
+it, and an object variable with a reserved eigenvariable name does not (\code{sion\_isFree}). The
+last clause is sound because, by the instance condition above, the sorts $\Fm$ and
+$\mathsf{ClassTerm}$ range over object-level codes with no free reserved name; the model paper must
+state this range (PLAN\_9 \S4). So $\mathrm{ForaR}$ and $\mathrm{ExisL}$ may use a reserved
+eigenvariable beside $\aq{\alpha}$.
 An eigenvariable of sort $\Fm$ or $\mathsf{ClassTerm}$ is injected as a code variable (\code{VTruth\_Expression},
 \code{VClass\_Expression}). Kernel test: \code{tests/kernel\_fm\_code\_splice.ML}.
 
@@ -222,7 +231,7 @@ An eigenvariable of sort $\Fm$ or $\mathsf{ClassTerm}$ is injected as a code var
 Every axiom schema below concludes $(\F, [\,] \vdash \psi)$ (with distinct formal variable
 parameters where universally closed). Predefined symbols ($\mathsf{set}$, $\subseteq$, $=$,
 $\mathcal P$, $V$, $\emptyset$, $\omega$, $\{a,b\}$, $\bigcup$, $|A|$, $\prec$,
-$\mathsf{class\text{-}universe}$, $\mathsf{universe}$) are fixed at kernel load time in
+$\mathsf{class\text{-}preuniverse}$, $\mathsf{class\text{-}universe}$, $\mathsf{universe}$) are fixed at kernel load time in
 \sourcefile{program/newchecker/06_definitions.ML}{program/newchecker/06\_definitions.ML} and cannot
 be redefined.
 

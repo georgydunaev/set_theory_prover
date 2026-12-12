@@ -356,10 +356,13 @@ val ast_ctor_word_symbols : (string * string * string * string) list = [
   ("HPProper",       "symbols/proper-pred.html", "Head symbol constructor HPProper = HPSymClass1Post \"proper\" (02_globvars.ML)", "\\mathtt{HPProper}"),
   ("FProper",        "symbols/proper-pred.html", "Formula constructor FProper : Class.Expression ==> Truth.Expression (02_globvars.ML:348)", "\\mathtt{FProper}"),
   ("FProper_Class_Truth_Expression", "symbols/proper-pred.html", "Canonical type-postfixed constructor FProper_Class_Truth_Expression : Class.Expression ==> Truth.Expression (02_globvars.ML:390)", "\\mathtt{FProper\\_Class\\_Truth\\_Expression}"),
+  ("HPClassPreuniverse",  "symbols/class-preuniverse-pred.html", "Head symbol constructor HPClassPreuniverse = HPSymClass1Post \"class-preuniverse\" (02_globvars.ML)", "\\mathtt{HPClassPreuniverse}"),
   ("HPClassUniverse",     "symbols/class-universe-pred.html", "Head symbol constructor HPClassUniverse = HPSymClass1Post \"class-universe\" (02_globvars.ML)", "\\mathtt{HPClassUniverse}"),
   ("HPUniverse",     "symbols/universe-pred.html", "Head symbol constructor HPUniverse = HPSymClass1Post \"universe\" (02_globvars.ML)", "\\mathtt{HPUniverse}"),
+  ("FClassPreuniverse",   "symbols/class-preuniverse-pred.html", "Formula constructor FClassPreuniverse : Class.Expression ==> Truth.Expression (02_globvars.ML)", "\\mathtt{FClassPreuniverse}"),
   ("FClassUniverse",      "symbols/class-universe-pred.html", "Formula constructor FClassUniverse : Class.Expression ==> Truth.Expression (02_globvars.ML:349)", "\\mathtt{FClassUniverse}"),
   ("FUniverse",      "symbols/universe-pred.html", "Formula constructor FUniverse : Class.Expression ==> Truth.Expression (02_globvars.ML:349)", "\\mathtt{FUniverse}"),
+  ("FClassPreuniverse_Class_Truth_Expression", "symbols/class-preuniverse-pred.html", "Canonical type-postfixed constructor FClassPreuniverse_Class_Truth_Expression : Class.Expression ==> Truth.Expression (02_globvars.ML)", "\\mathtt{FClassPreuniverse\\_Class\\_Truth\\_Expression}"),
   ("FClassUniverse_Class_Truth_Expression", "symbols/class-universe-pred.html", "Canonical type-postfixed constructor FClassUniverse_Class_Truth_Expression : Class.Expression ==> Truth.Expression (02_globvars.ML:391)", "\\mathtt{FClassUniverse\\_Class\\_Truth\\_Expression}"),
   ("FUniverse_Class_Truth_Expression", "symbols/universe-pred.html", "Canonical type-postfixed constructor FUniverse_Class_Truth_Expression : Class.Expression ==> Truth.Expression (02_globvars.ML:391)", "\\mathtt{FUniverse\\_Class\\_Truth\\_Expression}"),
   ("HPTrans",        "symbols/trans-pred.html", "Head symbol constructor HPTrans = HPSymClass1 \"Tr\" (02_globvars.ML)", "\\mathtt{HPTrans}"),
@@ -472,7 +475,7 @@ val hyphenated_words = [
   "ClassTerm.FFI", "Fm.FFI",
   "ClassTerm.IFV", "Ctx.IFV", "Fm.IFV",
   "ClassTerm.FV", "Ctx.FV", "Fm.FV",
-  s_if_dep, "class-universe", "class-function", "class-injection", "semi-singleton", "set-valued", s_te, st1, st2, s_i_sigma_1, s_sigma_1
+  s_if_dep, "class-preuniverse", "class-universe", "class-function", "class-injection", "semi-singleton", "set-valued", s_te, st1, st2, s_i_sigma_1, s_sigma_1
 ];
 
 fun resolve_sym_href base_href href =

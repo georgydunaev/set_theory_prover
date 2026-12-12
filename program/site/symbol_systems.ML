@@ -112,6 +112,7 @@ val symbol_roles : (string * symbol_role list * symbol_system) list = [
   ("powerful-pred.html", [RoleTheory], InMKTD1),
   ("pairful-pred.html", [RoleTheory], InMKTD1),
   ("tight-pred.html", [RoleTheory], InMKTD1),
+  ("class-preuniverse-pred.html", [RoleTheory], InBoth),
   ("class-universe-pred.html", [RoleTheory], InBoth),
   ("universe-pred.html", [RoleTheory], InBoth),
   ("mark-op.html", [RoleTheory], InMKTD1),

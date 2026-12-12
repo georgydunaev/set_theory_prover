@@ -1881,7 +1881,7 @@ fun v_universe_thm_entry () : Entry =
     ),
   field_yty         = YThm,
   field_data        = DFm (v_universe_thm_entry_fm),
-  field_opt_comment = SOME (("The proof unfolds def_class_universe into six parts and proves each: " ^ g_greek_small_omega ^ " " ^ g_element_of ^ " V (axm_omega_is_set); V is transitive; hereditary (axm_heredity); powerful (axm_exponent); tight (thm_set_less_than_universal_class gives the set direction, and axm_size_limitation with CardLessOrderAx supplies the converse, reflecting global choice V " ^ g_almost_equal_to ^ " On); pairful (pair sets, def_unordered_pair).")),
+  field_opt_comment = SOME (("The proof unfolds def_class_universe into " ^ g_greek_small_omega ^ " " ^ g_element_of ^ " V (axm_omega_is_set) and (V class-preuniverse) (def_class_preuniverse), proving each closure part: V is transitive; hereditary (axm_heredity); powerful (axm_exponent); tight (thm_set_less_than_universal_class gives the set direction, and axm_size_limitation with CardLessOrderAx supplies the converse, reflecting global choice V " ^ g_almost_equal_to ^ " On); pairful (pair sets, def_unordered_pair).")),
   field_cmd         = Unit_id
 };
 
@@ -2207,7 +2207,6 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_ordinals_cardinal",          on_card_thm_entry),
   ("thm_universal_class_not_cardinal", v_not_card_thm_entry),
   ("def_class_preuniverse", named_definition "Class-preuniverse closure conditions" def_class_preuniverse_cert),
-  ("thm_class_universe_iff_preuniverse", checked_class_law "A class-universe is a class-preuniverse containing omega" thm_class_universe_iff_preuniverse),
   ("thm_omega_not_class_preuniverse", checked_class_law "Omega fails pair closure" thm_omega_not_class_preuniverse),
   ("def_identity_class_function", named_definition "The identity graph on all sets" def_identity_class_function_cert),
   ("thm_identity_class_function", checked_class_law "The identity is a class function with domain V fixing every set" thm_identity_class_function),

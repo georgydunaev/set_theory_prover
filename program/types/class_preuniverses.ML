@@ -1,33 +1,8 @@
-(* Ordinal boundary cases and the class-universe closure conditions. *)
+(* Ordinal boundary cases and the class-preuniverse closure conditions. *)
 local
   open GlobVar ThmWithPrf SeqKit
-  fun pre u = EInject (HP (TpSymbol ("ClassPreuniverse", false, [lo u])))
-  fun preBody u =
-    And (And (And (EInject (HPTrans u)) (EInject (HPHereditary u)))
-             (And (EInject (HPPowerful u)) (EInject (HPTight u))))
-        (EInject (HPPairful u))
+  fun pre u = EInject (HPClassPreuniverse u)
 in
-  val def_class_preuniverse_cert = KernelDefinitions.new_pred_definition {
-    name = "def_class_preuniverse", params = [LVariable_id vU], extra_bound = [],
-    lhs = fn [u] => pre u | _ => err "ClassPreuniverse arity",
-    rhs = fn [u] => (fn [] => preBody u | _ => err "ClassPreuniverse binders")
-           | _ => err "ClassPreuniverse argument"
-  }
-  val thm_class_universe_iff_preuniverse = let
-    val u = EVar vU
-    val universe = EInject (HPClassUniverse u)
-    val smaller = And (In om u) (pre u)
-    val un = unf def_class_universe_cert [u]
-    val pr = unf def_class_preuniverse_cert [u]
-    val parts = fwd un (hyp [universe] universe)
-    val l = andE1 parts
-    val forward = andI (andE1 l) (bwd pr (andI (andE2 l) (andE2 parts)))
-    val both = hyp [smaller] smaller
-    val closure = fwd pr (andE2 both)
-    val reverse = bwd un (andI (andI (andE1 both) (andE1 closure)) (andE2 closure))
-  in DefGen.verify "thm_class_universe_iff_preuniverse"
-       (allI vU (DefGen.iff_intro (impI forward) (impI reverse))) end
-
   val thm_empty_limit_ordinal = let
     val x = EVar vB
     val h = In x emp

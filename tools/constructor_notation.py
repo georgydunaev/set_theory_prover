@@ -45,6 +45,7 @@ GROUPS = {
     "forall-binder": "∀", "exists-binder": "∃", "exists-uniq-binder": "∃!",
     "uniq-binder": "!", "eps-binder": "ε",
     "class-type": "Class", "set-pred": "set Set", "universe-pred": "universe Universe",
+    "class-preuniverse-pred": "class-preuniverse ClassPreuniverse",
     "class-universe-pred": "class-universe ClassUniverse",
     "class-if-then-else": "if then else IF THEN ELSE FI",
     "let-binder": "let in", "eq-pred": "=", "in-pred": "∈", "sub-pred": "⊆",
@@ -59,7 +60,7 @@ GROUPS = {
 }
 ROLES = {word: role for role, words in GROUPS.items() for word in words.split()}
 ROLES["is equivalent to"] = "iff-conn"
-TOKENS = re.compile(r"is equivalent to|—→|←→|—{2,}|∃≤1|∃!|\[\]|\+\+|[A-Za-z][A-Za-z0-9_]*|\s+|.", re.S)
+TOKENS = re.compile(r"is equivalent to|class-preuniverse|class-universe|—→|←→|—{2,}|∃≤1|∃!|\[\]|\+\+|[A-Za-z][A-Za-z0-9_]*|\s+|.", re.S)
 FORMULA_RULES = set("""
     Weakening Weak InCtx Ident Cut MP ImplL ImplR And1L And2L AndR Or1R Or2R OrL
     NegL NegR ForaL ExisR ForaR ExisL Omnis Credo InT IffFwd IffBwd IffIntro

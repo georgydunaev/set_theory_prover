@@ -143,7 +143,7 @@ struct
     | TTight of Term                         (* Tight(U) <-> forall B:Class. (B c= U -> ((B notin U) <-> (|U| <= |B|))) *)
     | TCardLess of Term * Term               (* |A| < |B| *)
     | TCardLessEq of Term * Term             (* |A| <= |B| *)
-    | TClassUniverse of Term                      (* class-universe(U) <-> omega in U /\ ClassPreuniverse(U) *)
+    | TClassUniverse of Term                      (* (U class-universe) <-> (omega in U) /\ (U class-preuniverse) *)
     | TUniverse of Term                      (* (U class-universe) /\ (U set) *)
     | TFunc of Term * Term * Term            (* Func(F, A, B) *)
     | TInjective of Term * Term * Term       (* Injective(F, A, B) *)
@@ -260,7 +260,7 @@ struct
     | TOrd x => "Ord(" ^ termToString x ^ ")"
     | TLimitOrd x => "LimitOrd(" ^ termToString x ^ ")"
     | TNonemptyLimitOrd x => "NonemptyLimitOrd(" ^ termToString x ^ ")"
-    | TClassPreuniverse x => "ClassPreuniverse(" ^ termToString x ^ ")"
+    | TClassPreuniverse x => "(" ^ termToString x ^ " class-preuniverse)"
     | TFamily parts => showFamily termToString parts
     | TInd x => "Ind(" ^ termToString x ^ ")"
     | THereditary x => "Hereditary(" ^ termToString x ^ ")"
@@ -395,7 +395,7 @@ struct
     | (_, TOrd x) => "Ord(" ^ termToStrategy st x ^ ")"
     | (_, TLimitOrd x) => "LimitOrd(" ^ termToStrategy st x ^ ")"
     | (_, TNonemptyLimitOrd x) => "NonemptyLimitOrd(" ^ termToStrategy st x ^ ")"
-    | (_, TClassPreuniverse x) => "ClassPreuniverse(" ^ termToStrategy st x ^ ")"
+    | (_, TClassPreuniverse x) => "(" ^ termToStrategy st x ^ " class-preuniverse)"
     | (_, TFamily parts) => showFamily (termToStrategy st) parts
     | (_, TInd x) => "Ind(" ^ termToStrategy st x ^ ")"
     | (_, THereditary x) => "Hereditary(" ^ termToStrategy st x ^ ")"

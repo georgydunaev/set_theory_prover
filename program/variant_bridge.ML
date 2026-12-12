@@ -256,7 +256,7 @@ struct
     | V1FOrd x => "Ord(" ^ v1ClassToString x ^ ")"
     | V1FLimitOrd x => "LimitOrd(" ^ v1ClassToString x ^ ")"
     | V1FNonemptyLimitOrd x => "NonemptyLimitOrd(" ^ v1ClassToString x ^ ")"
-    | V1FClassPreuniverse x => "ClassPreuniverse(" ^ v1ClassToString x ^ ")"
+    | V1FClassPreuniverse x => "(" ^ v1ClassToString x ^ " class-preuniverse)"
     | V1FFamily parts => showFamily v1ClassToString parts
     | V1FInd x => "Ind(" ^ v1ClassToString x ^ ")"
     | V1FHereditary x => "Hereditary(" ^ v1ClassToString x ^ ")"
@@ -381,7 +381,7 @@ struct
     | (_, V1FOrd x) => "Ord(" ^ v1ClassToStrategy st x ^ ")"
     | (_, V1FLimitOrd x) => "LimitOrd(" ^ v1ClassToStrategy st x ^ ")"
     | (_, V1FNonemptyLimitOrd x) => "NonemptyLimitOrd(" ^ v1ClassToStrategy st x ^ ")"
-    | (_, V1FClassPreuniverse x) => "ClassPreuniverse(" ^ v1ClassToStrategy st x ^ ")"
+    | (_, V1FClassPreuniverse x) => "(" ^ v1ClassToStrategy st x ^ " class-preuniverse)"
     | (_, V1FFamily parts) => showFamily (v1ClassToStrategy st) parts
     | (_, V1FInd x) => "Ind(" ^ v1ClassToStrategy st x ^ ")"
     | (_, V1FHereditary x) => "Hereditary(" ^ v1ClassToStrategy st x ^ ")"

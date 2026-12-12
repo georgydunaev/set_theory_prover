@@ -173,6 +173,7 @@ sig
   val PowerfulDef : LVariable -> LVariable -> Thm
   val PairfulDef : LVariable -> LVariable -> LVariable -> Thm
   val TightDef : LVariable -> LVariable -> Thm
+  val ClassPreuniverseDef : LVariable -> Thm
   val ClassUniverseDef : LVariable -> Thm
   val UniverseDef : LVariable -> Thm
   val NatModelDef : LVariable -> LVariable -> Thm
@@ -240,6 +241,11 @@ struct
      produced object-level statements such as (z) in y outside any quotation. As for ComprAx,
      an object-level body takes only an object-level (Class_0) term. Reflective bodies are
      unrestricted. *)
+  (* [WHY] PLAN_9 section 2.4 (#8237): a code instance may not contain a reserved eigenvariable
+     name free; then [[phi]] never depends on one, which 04_subst.ML (isFree of EAnti) relies on. *)
+  fun no_eigen_fm f = not (List.exists is_eigen_name (KernelDefinitions.free_vars_fm f))
+  fun no_eigen_cl t = not (List.exists is_eigen_name (KernelDefinitions.free_vars_cl t))
+  fun eigen_err rule = excErr (rule ^ ": a code instance may not contain a reserved eigenvariable name (#8237)")
   fun quant_inst_guard (rule: string) (A: Truth.Expression expression) (va: Large.Obj.Expression) : unit =
     case (A, va) of
       (EInject (HQuote f), EInject (HLO (VClass t))) =>
@@ -260,7 +266,8 @@ struct
         (case ce of
            EVar _ => ()
          | EInject (HQuote t) =>
-             if KernelDefinitions.is_object_level_class0 t then ()
+             if not (no_eigen_cl t) then raise (eigen_err rule)
+             else if KernelDefinitions.is_object_level_class0 t then ()
              else raise (excErr (rule ^ ": an instance of a class-term variable must quote an object-level class term (restriction R, #8161)"))
          | _ => raise (excErr (rule ^ ": an instance of a class-term variable must be a variable or a quotation (restriction R, #8161)")))
     (* [WHY] PLAN_9 step 4 (#8237): a formula variable (sort Fm) takes a variable or the
@@ -269,7 +276,8 @@ struct
         (case fe of
            EVar _ => ()
          | EInject (HQuote f) =>
-             if KernelDefinitions.is_object_level_fm0 f then ()
+             if not (no_eigen_fm f) then raise (eigen_err rule)
+             else if KernelDefinitions.is_object_level_fm0 f then ()
              else raise (excErr (rule ^ ": an instance of a formula variable must quote an object-level formula (restriction R, #8161)"))
          | _ => raise (excErr (rule ^ ": an instance of a formula variable must be a variable or a quotation (restriction R, #8161)")))
     (* [WHY] Restriction R for contexts (2026-12-05, #8161): a context is a list of formula codes
@@ -280,7 +288,7 @@ struct
     | (_, EInject (HLO (VSmall_Obj (EInject (HSO (SDpCtx c)))))) =>
         let
           fun code_ok (EVar _) = true
-            | code_ok (EInject (HQuote f)) = KernelDefinitions.is_object_level_fm0 f
+            | code_ok (EInject (HQuote f)) = KernelDefinitions.is_object_level_fm0 f andalso no_eigen_fm f
             | code_ok _ = false
         in
           case c of
@@ -349,6 +357,7 @@ struct
   fun OmegaSetAx () : Thm = (OmegaSetAx_Stmt_Expression (), OmegaSetAx_prf ());
   fun IfDef (phi: Truth.Expression) (A: Class.Expression) (B: Class.Expression) (z: Variable) : Thm =
     (IfDef_Stmt_Expression phi A B z, IfDef_prf phi A B z);
+  fun ClassPreuniverseDef (U': LVariable) : Thm = KernelDefByName "def_class_preuniverse" [U'];
   fun ClassUniverseDef (U': LVariable) : Thm = KernelDefByName "def_class_universe" [U'];
   fun UniverseDef (U': LVariable) : Thm = KernelDefByName "def_universe" [U'];
   fun ProperClassDef (K': LVariable) : Thm = KernelDefByName "def_is_proper_class" [K'];

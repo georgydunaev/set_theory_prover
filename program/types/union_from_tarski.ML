@@ -49,14 +49,15 @@ local
       val th_x_u = andE2 th_h
       val th_u_set = andE2 th_parts
       val th_univ_unf = fwd (unf def_class_universe_cert [U]) th_univ
-      (* ((omega in u) /\ ((Tr(u) /\ Hereditary(u)) /\ ...)) /\ Pairful(u) *)
-      val th_tr = andE1 (andE1 (andE2 (andE1 th_univ_unf)))
+      val th_pre_unf = fwd (unf def_class_preuniverse_cert [U]) (andE2 th_univ_unf)
+      (* (((Tr(u) /\ Hereditary(u)) /\ (Powerful(u) /\ Tight(u))) /\ Pairful(u)) *)
+      val th_tr = andE1 (andE1 (andE1 th_pre_unf))
       val th_tr_unf = fwd (unf def_transitive_class_cert [U]) th_tr
       (* forall B. (B in u --> B c= u) *)
       fun sub_u th_in = let val (t, _) = dest_in (concl th_in) in use (allE th_tr_unf [t]) th_in end
       fun hered t th_sub = use (allE (Thm.HeredityAx (LVariable_id vA) (LVariable_id vB)) [t, U])
                                (andI th_sub th_u_set)
-      val th_powerful = fwd (unf def_powerful_class_cert [U]) (andE1 (andE2 (andE2 (andE1 th_univ_unf))))
+      val th_powerful = fwd (unf def_powerful_class_cert [U]) (andE1 (andE2 (andE1 th_pre_unf)))
       val th_px_u = use (allE th_powerful [x]) th_x_u
     in
       if power_case then hered (power x) (sub_u th_px_u) else

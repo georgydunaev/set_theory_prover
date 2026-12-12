@@ -71,6 +71,10 @@ sig
   val is_registered : string -> bool
   val is_object_level_class0 : Class.Expression -> bool
   val is_object_level_fm0 : Truth.Expression -> bool
+  (* free variables of a formula / class term (complete on Fm_0 / Class_0); used by the
+     instance guard for eigenvariable names (07_theorems.ML, #8237) *)
+  val free_vars_fm : Truth.Expression -> Variable list
+  val free_vars_cl : Class.Expression -> Variable list
   val def_count : unit -> int
   val list_registered_names : unit -> string list
 
@@ -281,6 +285,9 @@ struct
         EVar v => if mem_var v bound then [] else [v]
       | EInject (HQuote f) => free_vars_truth bound f
       | _ => []
+
+  fun free_vars_fm (f: Truth.Expression) : Variable list = free_vars_truth [] f
+  fun free_vars_cl (t: Class.Expression) : Variable list = free_vars_class [] t
 
   (* Two-level stratification guard (FACTBOOK section 6, strata):
      Verifies that an object-level class term or formula in Fm_0 (the pure
@@ -2187,9 +2194,40 @@ val def_omega_cert : KernelDefinitions.def_cert =
     }
   end;
 
+(* def_class_preuniverse:
+   forall (U:Class), (U class-preuniverse) <->
+     ((((U transitive) /\ (U Hereditary)) /\ ((U Powerful) /\ (U Tight))) /\ (U Pairful)) *)
+val def_class_preuniverse_cert : KernelDefinitions.def_cert =
+  let
+    open GlobVar
+  in
+    KernelDefinitions.new_pred_definition {
+      name = "def_class_preuniverse",
+      params = [LVariable_id vU],
+      extra_bound = [],
+      lhs = fn [U] => EInject (HPClassPreuniverse U)
+             | _ => raise (excErr "def_class_preuniverse: arity mismatch"),
+      rhs = fn [U] => (fn _ =>
+        EInject (HP (TpAnd (
+          EInject (HP (TpAnd (
+            EInject (HP (TpAnd (
+              EInject (HPTrans U),
+              EInject (HPHereditary U)
+            ))),
+            EInject (HP (TpAnd (
+              EInject (HPPowerful U),
+              EInject (HPTight U)
+            )))
+          ))),
+          EInject (HPPairful U)
+        ))))
+       | _ => raise (excErr "def_class_preuniverse: params mismatch")
+    }
+  end;
+
 (* def_class_universe:
    forall (U:Class), (U class-universe) <->
-     (((omega in U) /\ (((U transitive) /\ (U Hereditary)) /\ ((U Powerful) /\ (U Tight)))) /\ (U Pairful)) *)
+     ((omega in U) /\ (U class-preuniverse)) *)
 val def_class_universe_cert : KernelDefinitions.def_cert =
   let
     open GlobVar
@@ -2201,24 +2239,10 @@ val def_class_universe_cert : KernelDefinitions.def_cert =
       lhs = fn [U] => EInject (HPClassUniverse U)
              | _ => raise (excErr "def_class_universe: arity mismatch"),
       rhs = fn [U] => (fn _ =>
-        let
-          val kon =
-            EInject (HP (TpAnd (
-              EInject (HP (TpIn (eOmega, U))),
-              EInject (HP (TpAnd (
-                EInject (HP (TpAnd (
-                  EInject (HPTrans U),
-                  EInject (HPHereditary U)
-                ))),
-                EInject (HP (TpAnd (
-                  EInject (HPPowerful U),
-                  EInject (HPTight U)
-                )))
-              )))
-            )))
-        in
-          EInject (HP (TpAnd (kon, EInject (HPPairful U))))
-        end)
+        EInject (HP (TpAnd (
+          EInject (HP (TpIn (eOmega, U))),
+          EInject (HPClassPreuniverse U)
+        ))))
        | _ => raise (excErr "def_class_universe: params mismatch")
     }
   end;

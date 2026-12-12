@@ -465,6 +465,10 @@ fun isCard_def_entry_fm () : Truth.Expression =
   KernelDefinitions.def_formula def_is_cardinal_cert;
 
 
+fun class_preuniverse_def_entry_fm () : Truth.Expression =
+  KernelDefinitions.def_formula def_class_preuniverse_cert;
+
+
 fun class_universe_def_entry_fm () : Truth.Expression =
   KernelDefinitions.def_formula def_class_universe_cert;
 
@@ -857,12 +861,14 @@ val (
     val pf_fora_AB = ForaR (Fm_EQuote fm_pf_AB) vA vA TClass pf_fora_B
     val th_6_pairful = def_to_intro (inst (lo_class eSets) (Thm.KernelDef def_pairful_class_cert [lvU, lvA, lvB])) pf_fora_AB
 
-    (* Combine the 6 conjuncts into Universe(V) via def_class_universe *)
+    (* Combine the 6 conjuncts into (V class-universe) via def_class_preuniverse and def_class_universe *)
     val th_23 = AndR th_2_transitive th_3_hereditary
     val th_45 = AndR th_4_powerful th_5_tight
     val th_2345 = AndR th_23 th_45
-    val th_12345 = AndR th_1_omega_in_v th_2345
-    val th_all6 = AndR th_12345 th_6_pairful
+    val th_pre5 = AndR th_2345 th_6_pairful
+    val th_preuniv_def_V = inst (lo_class eSets) (Thm.KernelDef def_class_preuniverse_cert [lvU])
+    val th_v_preuniv = def_to_intro th_preuniv_def_V th_pre5
+    val th_all6 = AndR th_1_omega_in_v th_v_preuniv
     val th_univ_def_V = inst (lo_class eSets) (Thm.KernelDef def_class_universe_cert [lvU])
     val th_v_univ = def_to_intro th_univ_def_V th_all6
 
@@ -898,6 +904,15 @@ fun v_universe_thm_proof () : Thm = v_universe_thm ();
 fun def_to_elim (th_iff : Thm) : Thm -> Thm =
   impl_to_infer (iff_elim_right_I th_iff);
 
+fun preuniverse_def_at (U : Class.Expression) : Thm =
+  let
+    open GlobVar
+    val lvU = LVariable_id vU
+    val loU = EInject (HLO (VClass U))
+  in
+    inst loU (Thm.ClassPreuniverseDef lvU)
+  end;
+
 fun universe_def_at (U : Class.Expression) : Thm =
   let
     open GlobVar
@@ -911,22 +926,31 @@ fun universe_elim_all6 (U : Class.Expression) (th_univ : Thm) : Thm =
   def_to_elim (Weak (ctx_of th_univ) (universe_def_at U)) th_univ;
 
 fun universe_elim_omega_in (U : Class.Expression) (th_univ : Thm) : Thm =
-  and_elim1_I (and_elim1_I (universe_elim_all6 U th_univ));
+  and_elim1_I (universe_elim_all6 U th_univ);
+
+fun universe_elim_preuniverse (U : Class.Expression) (th_univ : Thm) : Thm =
+  and_elim2_I (universe_elim_all6 U th_univ);
+
+fun preuniverse_elim_all5 (U : Class.Expression) (th_pre : Thm) : Thm =
+  def_to_elim (Weak (ctx_of th_pre) (preuniverse_def_at U)) th_pre;
+
+fun universe_elim_all5 (U : Class.Expression) (th_univ : Thm) : Thm =
+  preuniverse_elim_all5 U (universe_elim_preuniverse U th_univ);
 
 fun universe_elim_transitive (U : Class.Expression) (th_univ : Thm) : Thm =
-  and_elim1_I (and_elim1_I (and_elim2_I (and_elim1_I (universe_elim_all6 U th_univ))));
+  and_elim1_I (and_elim1_I (and_elim1_I (universe_elim_all5 U th_univ)));
 
 fun universe_elim_hereditary (U : Class.Expression) (th_univ : Thm) : Thm =
-  and_elim2_I (and_elim1_I (and_elim2_I (and_elim1_I (universe_elim_all6 U th_univ))));
+  and_elim2_I (and_elim1_I (and_elim1_I (universe_elim_all5 U th_univ)));
 
 fun universe_elim_powerful (U : Class.Expression) (th_univ : Thm) : Thm =
-  and_elim1_I (and_elim2_I (and_elim2_I (and_elim1_I (universe_elim_all6 U th_univ))));
+  and_elim1_I (and_elim2_I (and_elim1_I (universe_elim_all5 U th_univ)));
 
 fun universe_elim_tight (U : Class.Expression) (th_univ : Thm) : Thm =
-  and_elim2_I (and_elim2_I (and_elim2_I (and_elim1_I (universe_elim_all6 U th_univ))));
+  and_elim2_I (and_elim2_I (and_elim1_I (universe_elim_all5 U th_univ)));
 
 fun universe_elim_pairful (U : Class.Expression) (th_univ : Thm) : Thm =
-  and_elim2_I (universe_elim_all6 U th_univ);
+  and_elim2_I (universe_elim_all5 U th_univ);
 
 fun universe_elim_transitive_unfolded (U : Class.Expression) (th_univ : Thm) : Thm =
   let
@@ -1002,8 +1026,9 @@ fun universe_intro
     val th_23 = AndR th_transitive th_hereditary
     val th_45 = AndR th_powerful th_tight
     val th_2345 = AndR th_23 th_45
-    val th_12345 = AndR th_omega_in th_2345
-    val th_all6 = AndR th_12345 th_pairful
+    val th_pre5 = AndR th_2345 th_pairful
+    val th_pre = def_to_intro (Weak (ctx_of th_pre5) (preuniverse_def_at U)) th_pre5
+    val th_all6 = AndR th_omega_in th_pre
   in
     def_to_intro (Weak (ctx_of th_all6) (universe_def_at U)) th_all6
   end;

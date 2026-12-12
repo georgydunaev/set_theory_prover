@@ -13,7 +13,8 @@
 (*   - Pairful(U) <-> forall(A:Class) forall(B:Class), (((A in U) /\ (B in U)) -> (UPair(A, B) in U)) *)
 (*   - CardLess(B, U) <-> ((B <= U) /\ ~(U <= B))                             *)
 (*   - Tight(U) <-> forall(B:Class), ((B <= U) -> (CardLess(B, U) <-> (B in U))) *)
-(*   - class-universe(U) <-> (((omega in U) /\ (((Tr(U) /\ Hereditary(U)) /\ (Powerful(U) /\ Tight(U))))) /\ Pairful(U)) *)
+(*   - class-preuniverse(U) <-> (((Tr(U) /\ Hereditary(U)) /\ (Powerful(U) /\ Tight(U))) /\ Pairful(U)) *)
+(*   - class-universe(U) <-> ((omega in U) /\ class-preuniverse(U))           *)
 (* ========================================================================== *)
 
 signature HOL_UNIVERSE_DEFINITIONS =
@@ -27,6 +28,7 @@ sig
   val def_pairful : HOLDefinitions.def_thm
   val def_card_less : HOLDefinitions.def_thm
   val def_tight : HOLDefinitions.def_thm
+  val def_class_preuniverse : HOLDefinitions.def_thm
   val def_universe : HOLDefinitions.def_thm
   val def_class_universe : HOLDefinitions.def_thm
   val runUniverseSelfTests : unit -> bool
@@ -125,44 +127,55 @@ struct
       description = "def_tight_class: Tight class predicate: Tight(U) <-> forall(B:Class), ((B <= U) -> (CardLess(B, U) <-> (B in U)))"
     }
 
-  (* 8. def_class_universe:
-        class-universe(U) <-> (((omega in U) /\ (((Tr(U) /\ Hereditary(U)) /\ (Powerful(U) /\ Tight(U))))) /\ Pairful(U)) *)
-  val (u_store_8, def_class_universe) =
+  (* 8. def_class_preuniverse:
+        class-preuniverse(U) <-> (((Tr(U) /\ Hereditary(U)) /\ (Powerful(U) /\ Tight(U))) /\ Pairful(U)) *)
+  val (u_store_8, def_class_preuniverse) =
     new_pred_definition u_store_7 {
-      name = "class-universe",
+      name = "class-preuniverse",
       is_infix = false,
       params = ["U"],
       rhs = PFAnd (
               PFAnd (
-                PFIn (mk_const_term u_store_7 s_omega [], PVar "U"),
                 PFAnd (
-                  PFAnd (
-                    mk_pred_formula u_store_7 "Tr" [PVar "U"],
-                    mk_pred_formula u_store_7 "Hereditary" [PVar "U"]
-                  ),
-                  PFAnd (
-                    mk_pred_formula u_store_7 "Powerful" [PVar "U"],
-                    mk_pred_formula u_store_7 "Tight" [PVar "U"]
-                  )
+                  mk_pred_formula u_store_7 "Tr" [PVar "U"],
+                  mk_pred_formula u_store_7 "Hereditary" [PVar "U"]
+                ),
+                PFAnd (
+                  mk_pred_formula u_store_7 "Powerful" [PVar "U"],
+                  mk_pred_formula u_store_7 "Tight" [PVar "U"]
                 )
               ),
               mk_pred_formula u_store_7 "Pairful" [PVar "U"]
             ),
-      description = "def_class_universe: Grothendieck Universe class predicate: class-universe(U) <-> (((omega in U) /\\ (((Tr(U) /\\ Hereditary(U)) /\\ (Powerful(U) /\\ Tight(U))))) /\\ Pairful(U))"
+      description = "def_class_preuniverse: Class-preuniverse closure conditions: class-preuniverse(U) <-> (((Tr(U) /\\ Hereditary(U)) /\\ (Powerful(U) /\\ Tight(U))) /\\ Pairful(U))"
+    }
+
+  (* 9. def_class_universe:
+        class-universe(U) <-> ((omega in U) /\ class-preuniverse(U)) *)
+  val (u_store_9, def_class_universe) =
+    new_pred_definition u_store_8 {
+      name = "class-universe",
+      is_infix = false,
+      params = ["U"],
+      rhs = PFAnd (
+              PFIn (mk_const_term u_store_8 s_omega [], PVar "U"),
+              mk_pred_formula u_store_8 "class-preuniverse" [PVar "U"]
+            ),
+      description = "def_class_universe: Grothendieck Universe class predicate: class-universe(U) <-> ((omega in U) /\\ class-preuniverse(U))"
     }
 
   val (universe_store, def_universe) =
-    new_pred_definition u_store_8 {
+    new_pred_definition u_store_9 {
       name = "universe", is_infix = false, params = ["U"],
-      rhs = PFAnd (mk_pred_formula u_store_8 "class-universe" [PVar "U"],
-                   mk_pred_formula u_store_8 "set" [PVar "U"]),
+      rhs = PFAnd (mk_pred_formula u_store_9 "class-universe" [PVar "U"],
+                   mk_pred_formula u_store_9 "set" [PVar "U"]),
       description = "A universe is a class-universe that is a set."
     }
   val universe_definitions : def_thm list = list_definitions universe_store
 
   fun runUniverseSelfTests () : bool =
     let
-      val ok_count = (def_count universe_store = 20)
+      val ok_count = (def_count universe_store = 21)
       val univ_V = mk_pred_formula universe_store "class-universe" [mk_const_term universe_store "V" []]
       val unfolded_univ_V = unfold_all_formula universe_store univ_V
       val ok_closed = (List.length (free_vars_formula unfolded_univ_V) = 0)

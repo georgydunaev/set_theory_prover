@@ -235,7 +235,7 @@ class TestHOLDefinitionsAndEta(unittest.TestCase):
         )
         self.assertEqual(proc.returncode, 0, f"Poly/ML failed: {proc.stderr}")
         self.assertIn("HOL_UNIV_OK", proc.stdout)
-        self.assertIn("UNIV_STORE_COUNT=20", proc.stdout)
+        self.assertIn("UNIV_STORE_COUNT=21", proc.stdout)
         # [WHY] No fixed count: the kernel-predefined symbols (TKT-8105) changed it; counts live in
         # the generated reports (AGENTS.md section 1).
         self.assertRegex(proc.stdout, r"KERNEL_DEF_COUNT=[1-9][0-9]*")
@@ -262,6 +262,7 @@ class TestHOLDefinitionsAndEta(unittest.TestCase):
             "def_natural_number_models",
             "def_inductive_class",
             "def_omega",
+            "def_class_preuniverse",
             "def_class_universe",
             "def_universe",
             "def_semi_singleton",

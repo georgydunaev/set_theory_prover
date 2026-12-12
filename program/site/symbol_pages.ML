@@ -768,11 +768,17 @@ val personal_symbol_pages : (string * string * string * string * string * string
    (g_for_all ^ "(U:Class)(Tight(U) " ^ g_long_left_right_arrow ^ " " ^ g_for_all ^ "(B:Class)((B " ^ g_subset_of_or_equal_to ^ " U) " ^ g_long_rightwards_arrow ^ " ((B " ^ s_less ^ " U) " ^ g_long_left_right_arrow ^ " (B " ^ g_element_of ^ " U))))"),
    [rel_entry "def_tight_class", ("class-universe-pred.html", "Class-universe predicate")]),
 
+  ("class-preuniverse-pred.html", "class-preuniverse", "\\text{class-preuniverse}", "Class-preuniverse predicate", kind_unary_pred, sig_unary_pred,
+   "A class-preuniverse is transitive, hereditary, powerful, tight and pairful.",
+   htP (htCode "HPClassPreuniverse" ^ " constructs the postfix predicate " ^ htCode "(U class-preuniverse)" ^ "."),
+   ("(" ^ g_empty_set ^ " class-preuniverse)"),
+   [rel_entry "def_class_preuniverse", rel_entry "thm_omega_not_class_preuniverse", ("class-universe-pred.html", "Class-universe predicate")]),
+
   ("class-universe-pred.html", "class-universe", "\\text{class-universe}", "Class-universe predicate", kind_unary_pred, sig_unary_pred,
-   "A class-universe contains omega and is transitive, hereditary, powerful, tight and pairful.",
+   "A class-universe is a class-preuniverse that contains omega.",
    htP (htCode "HPClassUniverse" ^ " constructs the postfix predicate " ^ htCode "(U class-universe)" ^ "."),
-   "(V class-universe)",
-   [rel_entry "def_class_universe", rel_entry "thm_universal_class_is_class_universe", ("universe-pred.html", "Universe predicate")]),
+   ("(U class-universe) " ^ g_long_left_right_arrow ^ " ((" ^ g_greek_small_omega ^ " " ^ g_element_of ^ " U) " ^ g_logical_and ^ " (U class-preuniverse))"),
+   [rel_entry "def_class_universe", rel_entry "def_class_preuniverse", rel_entry "thm_universal_class_is_class_universe", ("class-preuniverse-pred.html", "Class-preuniverse predicate"), ("universe-pred.html", "Universe predicate")]),
 
   ("universe-pred.html", "universe", "\\mathrm{universe}", "Universe predicate", kind_unary_pred, sig_unary_pred,
    "A universe is a class-universe that is a set.",
@@ -1752,8 +1758,10 @@ fun symbol_formal_or_natural_def (sym: string, href: string, desc: string) : str
     ) else if sym = "Tight" then (
         "For each subclass B of U, B belongs to U exactly when B is strictly smaller than U. See " ^
         ref_entry "def_tight_class" ^ "."
+    ) else if sym = "class-preuniverse" then (
+        "The five class-preuniverse closure conditions are defined in " ^ ref_entry "def_class_preuniverse" ^ "."
     ) else if sym = "class-universe" then (
-        "The six class-universe conditions are defined in " ^ ref_entry "def_class_universe" ^ "."
+        "The conjunction of omega membership and class-preuniverse is defined in " ^ ref_entry "def_class_universe" ^ "."
     ) else if sym = "universe" then (
         "The conjunction of class-universe and sethood is defined in " ^ ref_entry "def_universe" ^ "."
     ) else if sym = "mark" then (

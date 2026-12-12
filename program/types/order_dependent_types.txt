@@ -29,9 +29,8 @@ def_hereditary_class
 def_powerful_class
 def_pairful_class
 def_tight_class
-def_class_universe
 def_class_preuniverse
-thm_class_universe_iff_preuniverse
+def_class_universe
 thm_omega_not_class_preuniverse
 thm_universal_class_is_class_universe
 def_universe

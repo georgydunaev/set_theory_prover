@@ -202,7 +202,7 @@ axioms, definitions and logical rules belong to 𝒯; only the reflection rules 
   Prf Nodes"); `Thm.prf_expanded_node_count` counts the proof it stands for (row "Expanded Prf
   Nodes", shown when the two differ, #8225).
 - **Predefined symbols.** A symbol mentioned by a primitive axiom (`set`, `⊆`, `=`, `𝒫`, `V`, `∅`,
-  `ω`, `{a, b}`, `⋃`, `|·|`, `≺`, `class-universe`, `universe`) is predefined by the kernel, together with every
+  `ω`, `{a, b}`, `⋃`, `|·|`, `≺`, `class-preuniverse`, `class-universe`, `universe`) is predefined by the kernel, together with every
   definition its definition uses (TKT-8105). These definitions are registered in
   `06_definitions.ML` at kernel load time. They are part of the trusted theory, because they
   fix what the axioms mean. A later definition of the same head is refused ("already defined"),

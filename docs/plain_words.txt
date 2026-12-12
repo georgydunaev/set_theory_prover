@@ -321,11 +321,8 @@ The class V of all sets is not a cardinal.
 @ def_class_preuniverse
 A class-preuniverse is transitive, hereditary, powerful, tight, and closed under unordered pairs.
 
-@ thm_class_universe_iff_preuniverse
-A class-preuniverse is a class-universe exactly when it contains omega.
-
 @ thm_omega_not_class_preuniverse
-Omega contains 1 but does not contain its singleton, so it fails pair closure.
+Unlike the hereditarily finite stage V_ω, the ordinal ω contains 1 = {∅} but not its singleton {1} = {{∅}} (which is not transitive and hence not an ordinal), so ω fails pair closure.
 
 @ def_identity_class_function
 The identity graph consists of the ordered pairs (x, x) for sets x.
@@ -334,7 +331,7 @@ The identity graph consists of the ordered pairs (x, x) for sets x.
 The identity graph is a class function with domain V and sends each set to itself.
 
 @ def_class_universe
-A class-universe is a class that contains ω and is closed under the operations listed in the formula.
+A class-universe is a class-preuniverse that contains ω.
 
 @ thm_universal_class_is_class_universe
 The class V of all sets is a class-universe.

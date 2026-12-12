@@ -70,6 +70,7 @@ val nbg_extra_word_symbols : (string * string * string * string) list = [
   ("CardOf", declaration_page "CardOf", "Cardinality assignment operator (CardOf, AST constructor: CpSymbol Cardinality)", "\\mathsf{CardOf}"),
   ("SymDiff", declaration_page "BinUnion", "Symmetric difference operator A \\triangle B (SymDiff)", "\\mathrm{SymDiff}"),
   ("IdMor", declaration_page "IdMor", ("IdMor in the " ^ nameMKTD3 ^ " context"), "\\mathrm{IdMor}"),
+  ("ClassPreuniverse", declaration_page "ClassPreuniverse", "Grothendieck/Tarski class-preuniverse predicate", "\\text{class-preuniverse}"),
   ("ClassUniverse", declaration_page "ClassUniverse", "Grothendieck/Tarski class-universe predicate", "\\mathsf{ClassUniverse}"),
   ("Universe", declaration_page "Universe", "Grothendieck/Tarski universe predicate", "\\mathsf{Universe}"),
   ("True", declaration_page "True", ("True in the " ^ nameMKTD3 ^ " context"), "\\top"),
@@ -137,7 +138,7 @@ val hyphenated_words = [
   st1,
   st2,
   "semi-singleton",
-  "class-universe", "class-function", "class-injection",
+  "class-preuniverse", "class-universe", "class-function", "class-injection",
   "set-valued"
 ];
 
@@ -524,6 +525,7 @@ in
       | App (Const "DunaevPr2", x) => named_application "DunaevPr2" "pr2" (term_to_unicode x)
       | App (Const "Card", x) => named_application "Card" "Card" (term_to_unicode x)
       | App (Const "CardOf", x) => named_application "CardOf" "CardOf" (term_to_unicode x)
+      | App (Const "ClassPreuniverse", x) => named_application "ClassPreuniverse" "class-preuniverse" (term_to_unicode x)
       | App (Const "ClassUniverse", x) => named_application "ClassUniverse" "class-universe" (term_to_unicode x)
       | App (Const "Universe", x) => named_application "Universe" "universe" (term_to_unicode x)
       | App (Const "SuccOrd", x) => named_application "SuccOrd" "SuccOrd" (term_to_unicode x)
@@ -632,6 +634,7 @@ in
       | App (Const "DunaevPr2", x) => named_application "DunaevPr2" "pr2" (term_to_ansii x)
       | App (Const "Card", x) => named_application "Card" "Card" (term_to_ansii x)
       | App (Const "CardOf", x) => named_application "CardOf" "CardOf" (term_to_ansii x)
+      | App (Const "ClassPreuniverse", x) => named_application "ClassPreuniverse" "class-preuniverse" (term_to_ansii x)
       | App (Const "ClassUniverse", x) => named_application "ClassUniverse" "class-universe" (term_to_ansii x)
       | App (Const "Universe", x) => named_application "Universe" "universe" (term_to_ansii x)
       | App (Const "SuccOrd", x) => named_application "SuccOrd" "SuccOrd" (term_to_ansii x)
