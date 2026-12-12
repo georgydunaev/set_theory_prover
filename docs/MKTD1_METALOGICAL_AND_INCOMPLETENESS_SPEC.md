@@ -28,7 +28,7 @@ In `program/types/typetheory.ML` (`Small_Ind_p`) and `program/newchecker/02_glob
   ```sml
   EInject (HP (TpHolds stmt))
   ```
-- Under the "Off-by-One" level invariant (Fact 1 and Fact 2 of `FACTBOOK.md`), `MKTD1-system` stores *expressions* (`Truth.Expression`, `Class.Expression`, `Ctx.Expression`, `Theory.Expression`), using `EInject (HQuote ...)` (`Fm_EQuote`, `Ctx_EQuote`) and `EAnti (...)` (`FAntiquote`) to mediate between metalevels without explicit Goedel numbering.
+- Under the "Off-by-One" level invariant (Fact 1 and Fact 2 of `FACTBOOK.md`), `MKTD1-system` stores *expressions* (`Truth.Expression`, `Class.Expression`, `Ctx.Expression`, `Theory.Expression`), using `EInject (HQuote ...)` (`Fm_EQuote`, `Ctx_EQuote`) and `EAnti (...)` (`mk_anti`; normal form, `program/newchecker/01_core_ast.ML.dev.md`) to mediate between metalevels without explicit Goedel numbering.
 
 ---
 
@@ -201,7 +201,7 @@ section 4.2 is the intended proof, not a checked one.
   For `efphi = EVar vphi : Truth.Expression expression` quantified by `Fora (TyVariable_id (vphi, TFm))`:
   1. `stm1 = Stmt_Expression Tau ectx efphi` (`Tau, [] |- [|phi|]`)
   2. `f001 = Holds stm1` (`<(Tau, [] |- [|phi|])>`)
-  3. `fphi = FAntiquote efphi` (`[|phi|]`)
+  3. `fphi = mk_anti efphi` (`[|phi|]`)
   4. `f002 = Impl f001 fphi` (`<(Tau, [] |- [|phi|])> implies [|phi|]`)
   5. `f003 = Holds (Stmt_Expression Tau ectx (Fm_EQuote f002))` (`<(Tau, [] |- (<(Tau, [] |- [|phi|])> implies [|phi|]))>`)
   6. `f004 = Holds (Stmt_Expression Tau ectx efphi)` (`<(Tau, [] |- [|phi|])>`)

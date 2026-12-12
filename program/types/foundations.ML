@@ -2464,12 +2464,12 @@ fun loeb_thm_entry_fm () : Truth.Expression =
     val newefphi = (EVar vphi) : Truth.Expression expression
     fun Loeb (efphi:Truth.Expression expression) : Truth.Expression =
       let
-        val stm1 = Stmt_Expression Tau ectx (FAntiquote efphi)
+        val stm1 = Stmt_Expression Tau ectx (mk_anti efphi)
         val f001 = Holds stm1
-        val fphi : Truth.Expression = FAntiquote (efphi)
+        val fphi : Truth.Expression = mk_anti (efphi)
         val f002 = Impl f001 fphi
         val f003 = Holds (Stmt_Expression Tau ectx (f002))
-        val f004 = Holds (Stmt_Expression Tau ectx (FAntiquote efphi))
+        val f004 = Holds (Stmt_Expression Tau ectx (mk_anti efphi))
         val f005 = Impl f003 f004
         (* [WHY] #8194, 2026-12-05: stated in F, not in the parameter E. E has no clause in the
            model (docs/models/mktd1_model.tex), and read as T the statement is false, since T has
@@ -2511,11 +2511,11 @@ fun example_Loeb () = (
 
     fun Loeb (efphi:Truth.Expression expression) : Truth.Expression = (  (*(fphi:Truth.Expression)*)
       let
-        val stm1 = Stmt_Expression Tau ectx (FAntiquote efphi) (* D1: plain conclusion *);
+        val stm1 = Stmt_Expression Tau ectx (mk_anti efphi) (* D1: plain conclusion *);
         val _ = Stmt.Expression.dStr dStr_init stm1;
         val f001 = Holds stm1;
 
-        val fphi : Truth.Expression = FAntiquote (efphi);
+        val fphi : Truth.Expression = mk_anti (efphi);
         val f002 = Impl f001 fphi;
         val f003 = Holds (Stmt_Expression Tau ectx (f002));
         (**
@@ -2523,7 +2523,7 @@ fun example_Loeb () = (
         type depends on metalevel
         every type of every variable(?) becomes a class,
         **)
-        val f004 = Holds (Stmt_Expression Tau ectx (FAntiquote efphi)) ; (*(CMetaTruth_Expression tphi)*)
+        val f004 = Holds (Stmt_Expression Tau ectx (mk_anti efphi)) ; (*(CMetaTruth_Expression tphi)*)
         val f005 = Impl f003 f004;
 
         val f006 = Holds (Stmt_Expression Fau ectx (f005));
