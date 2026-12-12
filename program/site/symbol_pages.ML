@@ -1744,7 +1744,7 @@ fun symbol_formal_or_natural_def (sym: string, href: string, desc: string) : str
     ) else if sym = g_greek_small_lamda then (
         htStrongOpen ^ "[Defined / Primitive Binder] Formal Definition (" ^ ref_entry "thm_sigma_model" ^ ("):" ^ htStrongClose ^ " Function / family abstraction " ^ htCode ("(" ^ g_greek_small_lamda ^ "(x:A). t(x))") ^ "; on classes, " ^ htCode ("(" ^ g_greek_small_lamda ^ "x. t) = {(x,s) | s sss t}") ^ " satisfying " ^ htCode ("(" ^ g_greek_small_lamda ^ "x. t)(x) = t") ^ " (") ^ ref_entry "thm_family_evaluation" ^ ")."
     ) else if sym = s_less_eq then (
-        htStrong ("Cardinality injection order") ^ " " ^ ref_entry "def_card_less_eq" ^ ". A class-injection (an injective class-function) maps A into B."
+        htStrong ("Cardinality injection order") ^ " " ^ ref_entry "def_card_less_eq" ^ ". An injective class-map maps A into B."
     ) else if sym = g_precedes then (
         htStrongOpen ^ "[Defined Relation] Formal Definition (" ^ ref_entry "def_card_less" ^ ("):" ^ htStrongClose ^ " Strict cardinality order: " ^ htCode ("(A " ^ g_precedes ^ " B) " ^ g_long_left_right_arrow ^ " " ^ g_not_sign ^ "(B " ^ s_less_eq ^ " A)") ^ ".")
     ) else if sym = "Card" then (

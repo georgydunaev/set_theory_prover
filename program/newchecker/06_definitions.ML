@@ -1867,7 +1867,7 @@ val def_card_lesseq_cert = let open GlobVar in
     name = "def_card_less_eq", params = List.map LVariable_id [vA,vB], extra_bound = [LVariable_id vG],
     lhs = fn [a,b] => EInject (HPLessEq (a,b)) | _ => raise Fail "cardinal comparison arity",
     rhs = fn [a,b] => (fn [LVariable_id g] => Exis (TyVariable_id (g,TClass))
-      (And (fmClassMap (EVar g,a,b)) (EInject (HPClassInjection (EVar g))))
+      (And (fmClassMap (EVar g,a,b)) (EInject (HPInjective (EVar g))))
       | _ => raise Fail "cardinal comparison binder") | _ => raise Fail "cardinal comparison arguments"
   }
 end;

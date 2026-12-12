@@ -956,7 +956,7 @@ struct
 
     fun cardLessEqBody a b =
       let val g = fresh "G" (freeVars a @ freeVars b)
-      in existsP (g, TClass, andP (classMap (Var g) a b, App (Const "ClassInjection", Var g))) end
+      in existsP (g, TClass, andP (classMap (Var g) a b, App (Const "Injective", Var g))) end
 
     fun familyOver name f g domain = App (App (App (Const name, f), g), domain)
     fun familyComparisonOver relation f g domain =
