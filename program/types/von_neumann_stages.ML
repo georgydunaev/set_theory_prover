@@ -434,7 +434,8 @@ local
       fun operation y = succ (chosen y)
       val tv = DefGen.fresh_var () and yv = DefGen.fresh_var ()
       val t = EVar tv and y = EVar yv
-      val T = CKappa (ClassBound tv (Ex yv (And (In y x) (Eq (operation y) t))))
+      val uv = DefGen.fresh_var ()   (* not yv: succ (chosen y) is substituted for t below *)
+      val T = CKappa (ClassBound tv (Ex uv (And (In (EVar uv) x) (Eq (operation (EVar uv)) t))))
       fun representatives m = andE2 (fwd (kappa_iff T (#1 (dest_in (concl m)))) m)
       val setT = setOfRange (andE1 parts) T operation representatives
       val ordinalsT = subI T on tv
