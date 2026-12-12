@@ -1115,7 +1115,7 @@ fun v_stage_graph_def_entry () : Entry =
   field_title       = "Canonical von Neumann cumulative hierarchy graph",
   field_yty         = YDef,
   field_data        = DFm (v_stage_graph_def_entry_fm),
-  field_opt_comment = SOME (("VStageGraph is the intersection of all class functions V with VStageLaws(V). For A in the domain, the class-function hypothesis (def_class_function) makes V(A) a set and ensures a unique y with (A, y) " ^ g_element_of ^ " V (def_is_set_valued-def_has_concentrated_values). Evaluate V(A) by def_value_at_arg. thm_von_neumann_stage_sub_universe-thm_universe_eq_von_neumann_stage_inter_on assume VStageLaws(VStageGraph) as a hypothesis; def_domain_restriction-thm_von_neumann_hierarchy_by_transfinite_recursion construct the hierarchy by transfinite recursion.")),
+  field_opt_comment = SOME (("VStageGraph is the intersection of all class functions V with VStageLaws(V). For A in the domain, the class-function hypothesis (def_class_function) makes V(A) a set and ensures a unique y with (A, y) " ^ g_element_of ^ " V (def_is_set_valued-def_has_concentrated_values). Evaluate V(A) by def_value_at_arg. thm_von_neumann_stage_sub_universe-thm_universe_eq_von_neumann_stage_inter_on assume VStageLaws(VStageGraph) as a hypothesis, and thm_von_neumann_stage_graph_laws states it without one; def_domain_restriction-thm_von_neumann_hierarchy_by_transfinite_recursion construct the hierarchy by transfinite recursion.")),
   field_cmd         = Unit_id
 };
 
@@ -2256,6 +2256,15 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_limit_recursion_approximation", checked_class_law "Unique recursion approximation on a set limit ordinal" thm_limit_recursion_approximation),
   ("thm_ordinal_recursion_approximation", checked_class_law "Unique recursion approximation on every set ordinal" thm_ordinal_recursion_approximation),
   ("thm_transfinite_recursion", checked_class_law "Existence and uniqueness of transfinite recursion on the ordinals" thm_transfinite_recursion),
+  ("thm_von_neumann_stage_graph_is_class_function", checked_class_law "The canonical stage graph is a class function on the ordinals" thm_von_neumann_stage_graph_is_class_function),
+  ("thm_von_neumann_stage_graph_laws", checked_class_law "The canonical stage graph satisfies the stage laws" thm_von_neumann_stage_graph_laws),
+  ("thm_every_set_in_von_neumann_stage", checked_class_law "Every set is included in a stage of the cumulative hierarchy" thm_every_set_in_von_neumann_stage),
+  ("thm_set_rank_graph_is_class_function", checked_class_law "The canonical rank graph is a class function on all sets" thm_set_rank_graph_is_class_function),
+  ("thm_set_rank_is_least_stage", checked_class_law "The rank of a set is the least ordinal whose stage includes the set" thm_set_rank_is_least_stage),
+  ("thm_set_rank_graph_laws", checked_class_law "The canonical rank graph satisfies the rank laws" thm_set_rank_graph_laws),
+  ("thm_class_universe_indexed_union_closed", checked_class_law "Every class-universe is closed under indexed unions" thm_class_universe_indexed_union_closed),
+  ("thm_class_universe_eq_von_neumann_stage", checked_class_law "Every class-universe is the stage at its class of ordinals" thm_class_universe_eq_von_neumann_stage),
+  ("thm_hf_not_class_universe", checked_class_law "The stage at omega is not a class-universe" thm_hf_not_class_universe),
   ("thm_cardinality_injects", checked_class_law "Every cardinality injects into its class (global choice)" thm_cardinality_injects),
   ("thm_universe_injects_into_ordinals", checked_class_law "The universal class injects into the ordinals (global choice)" thm_universe_injects_into_ordinals),
   ("thm_card_less_order", checked_class_law "Cardinal order: |A| < |B| exactly when A < B" thm_card_less_order),

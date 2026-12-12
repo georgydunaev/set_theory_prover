@@ -657,6 +657,33 @@ For any generator G and any domain A, at most one set approximation of G has dom
 @ thm_transfinite_recursion
 For every total class function G on V, there exists a unique class function on On satisfying the recursion law of G.
 
+@ thm_von_neumann_stage_graph_is_class_function
+VStageGraph is a class function whose domain is the class of ordinals.
+
+@ thm_von_neumann_stage_graph_laws
+VStageGraph satisfies the stage laws: its value at each ordinal class is the union of the power classes of its values at the members of that class.
+
+@ thm_every_set_in_von_neumann_stage
+Every set is a subclass of the stage at some member of On.
+
+@ thm_set_rank_graph_is_class_function
+SetRankGraph is a class function whose domain is the class of all sets.
+
+@ thm_set_rank_is_least_stage
+The rank of a set x is the least ordinal whose stage includes x.
+
+@ thm_set_rank_graph_laws
+SetRankGraph satisfies the rank laws for the stages given by VStageGraph.
+
+@ thm_class_universe_indexed_union_closed
+If U is a class-universe, I is a member of U, and f sends each member of I to a member of U, then the union of the values of f on I is a member of U.
+
+@ thm_class_universe_eq_von_neumann_stage
+Every class-universe U equals the value of VStageGraph at the intersection of U and On.
+
+@ thm_hf_not_class_universe
+The stage at ω, the class of hereditarily finite sets, is not a class-universe, because ω is not a member of it.
+
 @ thm_simple_conditional_false
 A conditional that chooses between two values of the same type selects the second when the truth value is false.
 

@@ -950,18 +950,6 @@ fun universe_elim_tight_unfolded (U : Class.Expression) (th_univ : Thm) : Thm =
     def_to_elim (Weak (ctx_of th_tg) th_def) th_tg
   end;
 
-fun universe_tight_indexed_union_closure
-  (U : Class.Expression)
-  (I : Class.Expression)
-  (F : Class.Expression)
-  (th_univ : Thm) : Thm =
-  let
-    val indexed_union = EInject (CHUnion (EInject (CHImage (F, I))))
-    val lo_indexed_union = EInject (HLO (VClass indexed_union))
-  in
-    inst lo_indexed_union (universe_elim_tight_unfolded U th_univ)
-  end;
-
 fun universe_elim_pairful_unfolded (U : Class.Expression) (th_univ : Thm) : Thm =
   let
     open GlobVar
@@ -3929,8 +3917,8 @@ val eSetRankGraph : Class.Expression =
 
 (* [WHY] As for VStageGraph, class quantification must occur inside the
    comprehension.  The family of all global rank graphs is not a class of
-   sets.  The definition still requires existence/uniqueness proofs before
-   its SetRankLaws may be used without a hypothesis. *)
+   sets.  Existence and uniqueness of the rank function, hence SetRankLaws
+   without a hypothesis, are the subject of types/set_rank.ML. *)
 val def_rank_graph_cert : KernelDefinitions.def_cert =
   let
     open GlobVar

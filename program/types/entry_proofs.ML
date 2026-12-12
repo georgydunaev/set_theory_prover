@@ -99,6 +99,15 @@ struct
     | "thm_limit_recursion_approximation" => SOME thm_limit_recursion_approximation
     | "thm_ordinal_recursion_approximation" => SOME thm_ordinal_recursion_approximation
     | "thm_transfinite_recursion" => SOME thm_transfinite_recursion
+    | "thm_von_neumann_stage_graph_is_class_function" => SOME thm_von_neumann_stage_graph_is_class_function
+    | "thm_von_neumann_stage_graph_laws" => SOME thm_von_neumann_stage_graph_laws
+    | "thm_every_set_in_von_neumann_stage" => SOME thm_every_set_in_von_neumann_stage
+    | "thm_set_rank_graph_is_class_function" => SOME thm_set_rank_graph_is_class_function
+    | "thm_set_rank_is_least_stage" => SOME thm_set_rank_is_least_stage
+    | "thm_set_rank_graph_laws" => SOME thm_set_rank_graph_laws
+    | "thm_class_universe_indexed_union_closed" => SOME thm_class_universe_indexed_union_closed
+    | "thm_class_universe_eq_von_neumann_stage" => SOME thm_class_universe_eq_von_neumann_stage
+    | "thm_hf_not_class_universe" => SOME thm_hf_not_class_universe
     | "thm_cardinality_injects" => SOME thm_cardinality_injects
     | "thm_universe_injects_into_ordinals" => SOME thm_universe_injects_into_ordinals
     | "thm_card_less_order" => SOME thm_card_less_order

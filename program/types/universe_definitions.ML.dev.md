@@ -53,12 +53,15 @@ with an internal universal class quantifier, not `Inter({graph | laws})`.
 The latter collects only set graphs and excludes the global witnesses.
 The two certificate argument lists include the graph variable and member
 variable (`[lvV, lvz]` and `[lvR, lvz]`). This is MK impredicative comprehension;
-it is not an elementary NBG construction. The universe characterization still
-retains its stage/rank laws and closure premises. Registering a corrected
+it is not an elementary NBG construction. `thm_universe_eq_von_neumann_stage_inter_on`
+retains its stage/rank laws and closure premises; registering a corrected
 conservative definition is not a derivation of those premises.
 
 The derived lemmas `thm_v_stage_graph_sub_witness` and
 `thm_set_rank_graph_sub_witness` prove containment in any qualifying class
 function, without a sethood premise on that witness. They are in
 `all_universe_v_kappa_theorems` and were included in the passing full load.
-They do not supply existence of a qualifying witness.
+They do not supply existence of a qualifying witness; `types/von_neumann_stages.ML` and
+`types/set_rank.ML` construct the witnesses by transfinite recursion and state the laws of both
+graphs without hypotheses. `types/class_universe_stages.ML` then removes the stage, rank and
+indexed-union premises from the universe characterization.

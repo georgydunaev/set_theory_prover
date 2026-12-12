@@ -2606,6 +2606,9 @@ val _ = CheckSelection.useIfNeeded "types/class_preuniverses.ML";
 val _ = CheckSelection.useIfNeeded "types/empty_recursion_approximation.ML";
 val _ = CheckSelection.useIfNeeded "types/successor_recursion_approximation.ML";
 val _ = CheckSelection.useIfNeeded "types/limit_recursion_approximation.ML";
+val _ = CheckSelection.useIfNeeded "types/von_neumann_stages.ML";
+val _ = CheckSelection.useIfNeeded "types/set_rank.ML";
+val _ = CheckSelection.useIfNeeded "types/class_universe_stages.ML";
 val _ = CheckSelection.useIfNeeded "types/card_order_choice.ML";
 val _ = CheckSelection.useIfNeeded "types/def_generators_apply.ML";
 

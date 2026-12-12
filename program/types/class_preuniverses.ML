@@ -42,13 +42,10 @@ in
   in DefGen.verify "thm_omega_not_class_preuniverse" (negI (orE disj branch branch)) end
 
   (* HF = V_omega = VStageGraph(omega), the class of hereditarily finite sets.
-     Defined here as a class expression. The two facts
-       thm_hf_is_class_preuniverse  (HF is a class-preuniverse)
-       thm_hf_not_class_universe    (HF is not a class-universe, since omega not in HF)
-     both require VStageGraph to be a total stage function at omega
-     (VStageLaws(VStageGraph)), which is not yet a theorem -- thm_v_stage_graph_sub_witness
-     only gives VStageGraph c= every qualifying V, not that VStageGraph itself qualifies.
-     Until then both HF statements are open; documented in mktd3/verified_theorems.ML. *)
+     That it is not a class-universe, since omega is not in it, is thm_hf_not_class_universe
+     (types/class_universe_stages.ML).  That it is a class-preuniverse is open here: tightness
+     of HF needs that a subclass of HF smaller than HF is finite, and that finite subclasses
+     of HF are members of HF. *)
   val hf = EInject (CHValOf (eVStageGraph, eOmega));
 
   val identityClass = EInject (HC (CpSymbol ("IdentityClassFunction", false, [])))
