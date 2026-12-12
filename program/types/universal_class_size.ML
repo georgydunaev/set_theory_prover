@@ -19,7 +19,7 @@ local
       val mapping = fwd (unf def_class_map_cert [f,eSets,B]) (andE1 (hyp g witness))
       val domain = eq_sub2 (andE2 (andE1 mapping))
       val range = andE2 mapping
-      val single = class_injection_values f (andE2 (hyp g witness))
+      val single = injective_values f (andE2 (hyp g witness))
       val setValues = fwd (unf def_set_valued_cert [f])
         (andE2 (fwd (unf def_class_function_cert [f]) (andE1 (andE1 mapping))))
 

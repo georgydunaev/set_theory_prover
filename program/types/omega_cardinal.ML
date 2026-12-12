@@ -464,8 +464,10 @@ local
           let
             val g = h :: gl
             val hh = hyp g h
-            val th_inj = andE2 hh
             val mapping = fwd (unf def_class_map_cert [f,om,n]) (andE1 hh)
+            (* def_card_less_eq gives a class-map (so a class-function) and injectivity;
+               the local invariant hP uses their conjunction, a class-injection *)
+            val th_inj = bwd (unf def_class_injection_cert [f]) (andI (andE1 (andE1 mapping)) (andE2 hh))
             val th_dom = eq_sub2 (andE2 (andE1 mapping))
             val th_img = andE2 mapping
             val th_ne = exI (Ex vu (In u om)) emp (lift g th_emp_in_omega)
@@ -856,7 +858,7 @@ local
       val vy_ = val_I th_y
       val th_xy = eqTrans (eqSym vx_) (eqTrans (andE2 th_h) vy_)
     in
-      class_injection_intro eI th_I_cf (allI vx (allI vy (impI th_xy)))
+      injective_from_values eI (allI vx (allI vy (impI th_xy)))
     end
   val th_om_sub_dom = subI om (dom eI) vx (dom_I_intro (hyp [In x om] (In x om)))
   val th_img_sub =
