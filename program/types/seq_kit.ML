@@ -24,16 +24,28 @@ struct
 
   val eq_sym_l = EqSubst.freshen thm_eq_sym
   val eq_trans_l = EqSubst.freshen thm_eq_trans
-  fun eqSym th = let val (a, b) = dest_eq (concl th) in use (allE eq_sym_l [a, b]) th end
+  val eqSym_alias = alias_rule "eq_sym" "gl |- a = b  ==>  gl |- b = a"
+  fun eqSym th =
+    eqSym_alias (fn [e] => let val (a, b) = dest_eq (concl e) in use (allE eq_sym_l [a, b]) e end
+                  | _ => bad "eq_sym") [th]
+  val eqTrans_alias = alias_rule "eq_trans" "gl |- a = b,  gl |- b = c  ==>  gl |- a = c"
   fun eqTrans th1 th2 =
-    let val (a, b) = dest_eq (concl th1) val (_, c) = dest_eq (concl th2)
-    in use (allE eq_trans_l [a, b, c]) (andI th1 th2) end
-  fun eqRefl gl t = lift gl (allE thm_eq_refl [t])
+    eqTrans_alias (fn [e1, e2] =>
+                     let val (a, b) = dest_eq (concl e1) val (_, c) = dest_eq (concl e2)
+                     in use (allE eq_trans_l [a, b, c]) (andI e1 e2) end
+                   | _ => bad "eq_trans") [th1, th2]
+  val eqRefl_alias = alias_rule "eq_refl" "gl |- t = t"
+  fun eqRefl gl t = eqRefl_alias (fn [] => lift gl (allE thm_eq_refl [t]) | _ => bad "eq_refl") []
   (* gl |- a = b,  gl |- p  ==>  gl |- q   (q is p with some occurrences of a replaced by b) *)
-  fun rw thEq q th = fwd (EqSubst.eq_subst_fm [thEq] (concl th) q) th
+  val rw_alias = alias_rule "rewrite" "gl |- a = b,  gl |- p  ==>  gl |- q   (q: p with some a replaced by b)"
+  fun rw thEq q th =
+    rw_alias (fn [e, a] => fwd (EqSubst.eq_subst_fm [e] (concl a) q) a | _ => bad "rewrite") [thEq, th]
 
   val in_imp_set_l = EqSubst.freshen thm_in_imp_set
-  fun in_set thIn = let val (t, X) = dest_in (concl thIn) in use (allE in_imp_set_l [t, X]) thIn end
+  val in_set_alias = alias_rule "in_set" "gl |- t in X  ==>  gl |- t set"
+  fun in_set thIn =
+    in_set_alias (fn [i] => let val (t, X) = dest_in (concl i) in use (allE in_imp_set_l [t, X]) i end
+                   | _ => bad "in_set") [thIn]
 
   (* ---------------- terms ---------------- *)
   val om = eOmega

@@ -194,7 +194,9 @@ structure Codec = struct
     | PBinderDef_prf (a0, a1, a2, a3) => Sexp.SNode ("PBinderDef_prf", [Sexp.string a0, enc_Variable_t a1, enc_Truth_Expre_sion a2, Sexp.list (fn y => enc_Variable_t y) a3])
     | PEpsChoiceAx_prf a0 => Sexp.SNode ("PEpsChoiceAx_prf", [enc_Fm_TyBound_t a0])
     | PEpsClassAx_prf a0 => Sexp.SNode ("PEpsClassAx_prf", [enc_Fm_TyBound_t a0])
-    | PThm_prf a0 => Sexp.SNode ("PThm_prf", [Sexp.string a0]))
+    | PThm_prf a0 => Sexp.SNode ("PThm_prf", [Sexp.string a0])
+    | PAlias_prf (a0, a1, a2) => Sexp.SNode ("PAlias_prf", [Sexp.string a0, Sexp.list (fn y => enc_Prf y) a1, enc_Prf a2])
+    | PSlot_prf a0 => Sexp.SNode ("PSlot_prf", [Sexp.int a0]))
   and enc_Variable_t (x : Variable_t) : Sexp.t = (case x of
       IVariable_t a0 => Sexp.SNode ("IVariable_t", [enc_Name_Expre_sion a0]))
   and enc_Prf_Expre (x : Prf_Expre) : Sexp.t = (case x of
@@ -423,7 +425,9 @@ structure Codec = struct
     | PBinderDef_prf (a0, a1, a2, a3) => Sexp.SNode ("PBinderDef_prf", [Sexp.string a0, enc_Variable_Expre_sion a1, enc_Truth_Expre_sion_expre_sion a2, Sexp.list (fn y => enc_Variable_Expre_sion y) a3])
     | PEpsChoiceAx_prf a0 => Sexp.SNode ("PEpsChoiceAx_prf", [enc_Truth_Expre_sion_expre_sion_expre_erpxE_LBound_Expre_sion a0])
     | PEpsClassAx_prf a0 => Sexp.SNode ("PEpsClassAx_prf", [enc_Truth_Expre_sion_expre_sion_expre_erpxE_LBound_Expre_sion a0])
-    | PThm_prf a0 => Sexp.SNode ("PThm_prf", [Sexp.string a0]))
+    | PThm_prf a0 => Sexp.SNode ("PThm_prf", [Sexp.string a0])
+    | PAlias_prf (a0, a1, a2) => Sexp.SNode ("PAlias_prf", [Sexp.string a0, Sexp.list (fn y => enc_Prf_Expre_sion y) a1, enc_Prf_Expre_sion a2])
+    | PSlot_prf a0 => Sexp.SNode ("PSlot_prf", [Sexp.int a0]))
   and enc_Prf_Expre_sion_expre (x : Prf_Expre sion expre) : Sexp.t = (case x of
       HQuote a0 => Sexp.SNode ("HQuote", [enc_Prf_Expre_sion a0])
     | HSubst (a0, a1, a2) => Sexp.SNode ("HSubst", [enc_Prf_Expre_sion_expre_sion a0, enc_Large_Term_Expre_sion a1, enc_Variable_Expre_sion a2]))
@@ -1561,6 +1565,8 @@ structure Codec = struct
     | Sexp.SNode ("PEpsChoiceAx_prf", [a0]) => PEpsChoiceAx_prf (dec_Fm_TyBound_t a0)
     | Sexp.SNode ("PEpsClassAx_prf", [a0]) => PEpsClassAx_prf (dec_Fm_TyBound_t a0)
     | Sexp.SNode ("PThm_prf", [a0]) => PThm_prf (Sexp.to_string a0)
+    | Sexp.SNode ("PAlias_prf", [a0, a1, a2]) => PAlias_prf (Sexp.to_string a0, Sexp.to_list (fn y => dec_Prf y) a1, dec_Prf a2)
+    | Sexp.SNode ("PSlot_prf", [a0]) => PSlot_prf (Sexp.to_int a0)
     | _ => raise Sexp.Codec "t19")
   and dec_Variable_t (s : Sexp.t) : Variable_t =
     (case s of
@@ -1858,6 +1864,8 @@ structure Codec = struct
     | Sexp.SNode ("PEpsChoiceAx_prf", [a0]) => PEpsChoiceAx_prf (dec_Truth_Expre_sion_expre_sion_expre_erpxE_LBound_Expre_sion a0)
     | Sexp.SNode ("PEpsClassAx_prf", [a0]) => PEpsClassAx_prf (dec_Truth_Expre_sion_expre_sion_expre_erpxE_LBound_Expre_sion a0)
     | Sexp.SNode ("PThm_prf", [a0]) => PThm_prf (Sexp.to_string a0)
+    | Sexp.SNode ("PAlias_prf", [a0, a1, a2]) => PAlias_prf (Sexp.to_string a0, Sexp.to_list (fn y => dec_Prf_Expre_sion y) a1, dec_Prf_Expre_sion a2)
+    | Sexp.SNode ("PSlot_prf", [a0]) => PSlot_prf (Sexp.to_int a0)
     | _ => raise Sexp.Codec "t53")
   and dec_Prf_Expre_sion_expre (s : Sexp.t) : Prf_Expre sion expre =
     (case s of

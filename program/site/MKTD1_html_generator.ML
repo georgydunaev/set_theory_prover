@@ -2244,6 +2244,7 @@ fun render_axioms_used_html_row (base_href: string) (ename: string) : string =
         end;
 
 fun derivation_page name = name ^ "_derivation.html";
+fun alias_page name = "alias_" ^ name ^ ".html";
 
 fun model_proof ename =
   let
@@ -3344,8 +3345,14 @@ fun write_outline () : int =
       in case List.find (fn (old, _) => PolyML.pointerEq (p, old)) (!entries) of
           SOME (_, nd) => nd
         | NONE =>
-          let val nd = {statement = Thm.inference_conclusion (fn q => #statement (node_of q)) p,
-                        step = ref NONE}
+          let val statement =
+                case p of
+                    (* [WHY] an alias body reads its premises through slots, so it is derived with
+                       the premises' conclusions bound to them *)
+                    Prf_id (PAlias_prf (_, ps, body)) =>
+                      Thm.derive_in (List.map (fn q => #statement (node_of q)) ps) body
+                  | _ => Thm.inference_conclusion (fn q => #statement (node_of q)) p
+              val nd = {statement = statement, step = ref NONE}
           in entries := (p, nd) :: !entries; nd end
       end
     fun sequent_parts st =
@@ -3401,6 +3408,67 @@ fun write_outline () : int =
           String.concatWith ", " (List.map stepJson premises) ^ "]}"
       (* the order of first use, which the fixed order of the derivation pages makes stable *)
       in "{\n" ^ String.concatWith ",\n" (List.map entry (List.rev (!constructor_examples))) ^ "\n}\n" end
+    (* Proof aliases (operator 2026-12-12): the page of an alias shows its rule and the body of
+       its shortest use on the derivation pages, with that use's premises as the slots. *)
+    type alias_example = {size: int, step: derivation_step, premises: Stmt.Expression list, body: Prf}
+    val alias_examples : (string * alias_example) list ref = ref []
+    fun record_alias_example (nm, size, step, premises, body) =
+      let val better = case List.find (fn (r, _) => r = nm) (!alias_examples) of
+                           NONE => true
+                         | SOME (_, old : alias_example) => size < #size old
+      in if better then
+           alias_examples := (nm, {size = size, step = step, premises = premises, body = body}) ::
+                             List.filter (fn (r, _) => r <> nm) (!alias_examples)
+         else ()
+      end
+    fun alias_body_html (env : Stmt.Expression list, body : Prf) : string =
+      let
+        val lines = ref ([] : string list)
+        val count = ref 0
+        val slots = Array.array (List.length env, 0)
+        fun emit rule_html refs st =
+          let val _ = count := !count + 1
+              val n = Int.toString (!count)
+              val refs_html = case refs of [] => ""
+                    | _ => " (" ^ String.concatWith ", " (List.map (fn k =>
+                             htAA [htAttr "href" ("#step-" ^ Int.toString k)] (Int.toString k)) refs) ^ ")"
+              val _ = lines := htElemA "li" [htAttr "id" ("step-" ^ n)]
+                                 (htCode rule_html ^ refs_html ^ htPre (html_escape (sequent_text st))) :: !lines
+          in !count end
+        fun go (q as Prf_id raw) : int =
+          case raw of
+              PSlot_prf i =>
+                if Array.sub (slots, i) > 0 then Array.sub (slots, i)
+                else let val k = emit ("premise " ^ Int.toString (i + 1)) [] (List.nth (env, i))
+                     in Array.update (slots, i, k); k end
+            | PAlias_prf (nm, ps, _) =>
+                let val refs = List.map go ps
+                in emit (htAA [htAttr "href" (alias_page nm)] (html_escape nm)) refs (Thm.derive_in env q) end
+            | _ =>
+                let val refs = List.map go (Thm.prev_proofs q)
+                in emit (html_escape (rule_name q)) refs (Thm.derive_in env q) end
+        val _ = go body
+      in htOl (String.concat (List.rev (!lines))) end
+    fun write_alias_page (nm, note) =
+      let
+        val header = make_html_header ("Proof alias " ^ nm, htAA [htAttr "href" "aliases.html"] "All proof aliases", "../", false)
+        val example = case List.find (fn (r, _) => r = nm) (!alias_examples) of
+            NONE => htP "Not used on any derivation page."
+          | SOME (_, {step, premises, body, ...}) =>
+              htH2 "Body at its shortest use" ^
+              htP ("Used at " ^ htAA [htAttr "href" (#page step ^ "#" ^ step_anchor step)]
+                     (html_escape (String.substring (#page step, 0, String.size (#page step) - String.size "_derivation.html")) ^
+                      " / " ^ Int.toString (#line step)) ^
+                   ". Each premise of that use fills a slot; the kernel checks this body at every use.") ^
+              alias_body_html (premises, body)
+      in write_both ("proofs/" ^ alias_page nm)
+           (header ^ htH2 "Rule" ^ htPre (html_escape note) ^ example ^ html_footer_sub) end
+    fun write_alias_index () =
+      let val header = make_html_header ("Proof aliases", "Derived rules shown as one step on the derivation pages", "../", false)
+          fun item (nm, note) = htLiA [] (htAA [htAttr "href" (alias_page nm)] (htCode (html_escape nm)) ^
+                                          " &middot; " ^ html_escape note)
+      in write_both "proofs/aliases.html"
+           (header ^ htUl (String.concat (List.map item (List.rev (!SeqKitBase.alias_notes)))) ^ html_footer_sub) end
     fun write_derivation (name, th) =
       let
         val page = derivation_page name
@@ -3479,7 +3547,9 @@ fun write_outline () : int =
           end
         and visit_new (p as Prf_id raw) nd conclusion key show : derivation_step =
                   let
-                    val premises = List.map visit (Thm.prev_proofs p)
+                    (* a proof alias is one step citing its premises; its body is on its page *)
+                    val premises = List.map visit (case raw of PAlias_prf (_, ps, _) => ps
+                                                             | _ => Thm.prev_proofs p)
                     val _ = count := !count + 1
                     val n = Int.toString (!count)
                     val step = {page=page, line= !count, statement=conclusion}
@@ -3490,6 +3560,8 @@ fun write_outline () : int =
                     val refs = case premises of [] => ""
                              | _ => " (" ^ String.concatWith ", " (List.map reference premises) ^ ")"
                     val rule_html = case raw of PInCtx_prf _ => in_context_link ()
+                                              | PAlias_prf (nm, _, _) =>
+                                                  htAA [htAttr "href" (alias_page nm)] (html_escape nm)
                                               | _ => html_escape label
                     val _ = case (!library_example, raw) of
                         (NONE, PInCtx_prf (added as EInject (HX (XCtx (_ :: _))), child)) =>
@@ -3500,7 +3572,11 @@ fun write_outline () : int =
                       | _ => ()
                     val row = htElemA "li" [htAttr "id" ("step-" ^ n)]
                                 (htCode rule_html ^ refs ^ htPre (show ()))
-                    val _ = record_example (rule, String.size key, step, premises)
+                    val _ = case raw of
+                                PAlias_prf (nm, ps, body) =>
+                                  record_alias_example (nm, String.size key, step,
+                                                        List.map (fn q => #statement (node_of q)) ps, body)
+                              | _ => record_example (rule, String.size key, step, premises)
                     val _ = HashArray.update (printed, key, step)
                     val _ = #step nd := SOME step
                     val _ = lines := row :: !lines
@@ -3529,6 +3605,8 @@ fun write_outline () : int =
     val _ = List.app index_proof rows
     val _ = List.app write_derivation lemmas
     val _ = write_both (system_file nameMKTD1 "constructor_examples.json") (constructor_examples_json ())
+    val _ = List.app write_alias_page (List.rev (!SeqKitBase.alias_notes))
+    val _ = write_alias_index ()
     val _ =
       let
         val initial = Thm.Ident Fau (EAnti (EVar GlobVar.valpha))
@@ -3945,7 +4023,8 @@ val _ =
     (* 8. Individual Standalone Entry Pages (generated/proofs/<ename>.html & generated/proofs/index.html) *)
     val proofs_idx_hdr = make_html_header (
       "Obelisk Proof Assistant &mdash; Standalone Entity &amp; Certificate Pages (" ^ full_range_html ^ ")",
-      "All " ^ total_entry_count_str ^ " kernel entries generated directly from " ^ htCode "set_theory_prover/program/newchecker.ML" ^ ".",
+      "All " ^ total_entry_count_str ^ " kernel entries generated directly from " ^ htCode "set_theory_prover/program/newchecker.ML" ^ ". " ^
+        htAA [htAttr "href" "aliases.html"] "Proof aliases" ^ " are the derived rules shown as one step in derivations.",
       "../",
       true
     )

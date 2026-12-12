@@ -320,6 +320,13 @@ datatype
      Only Thm.name_theorem (07_theorems.ML) enters a name, together with the checked statement and its
      proof; the citation concludes exactly that statement. *)
   | PThm_prf of string
+  (* Proof aliases (operator 2026-12-12): PAlias_prf (name, premises, body) is one use of the derived
+     rule name (a proof abbreviation, defined once by an SML function, Thm.alias).  The body is the
+     rule's proof with its premises left as slots: PSlot_prf i stands for premise i of the nearest
+     enclosing alias.  The use concludes what the body concludes once slot i is given the conclusion
+     of premise i; the kernel checks the body at every use.  Displays show the use as one step. *)
+  | PAlias_prf of string * 'Prf_EXPRESSION list * 'Prf_EXPRESSION
+  | PSlot_prf of int
 ;
 
 

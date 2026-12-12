@@ -82,7 +82,7 @@ in
     val g = [le x d]
     val inclusion = use (allE (EqSubst.freshen lem_injection_implies_cardinality_inclusion) [x,d]) (hyp g (le x d))
     val injection = use (allE (EqSubst.freshen thm_subclass_implies_card_less_eq) [CCard x,CCard d]) inclusion
-  in DefGen.verify "thm_card_le_implies_cardinal_le"
+  in DefGen.verify "lem_card_le_implies_cardinal_le"
        (allI vX (allI vD (impI injection))) end
 
   val thm_set_from_injection_into_set = let

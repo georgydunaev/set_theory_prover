@@ -41,6 +41,39 @@ The full system includes global choice and the checked recursion theorem
 a construction identifying each class with its ordinal-valued cardinal, including
 an ordinal enumeration for proper classes.
 
+### Milestones (operator 2026-12-12: derive both converses with global ε-choice)
+
+Already derived: |A| < |B| → A < B (`thm_card_less_order_one_direction`) and
+A ⪯ B → |A| ⪯ |B| (`lem_card_le_implies_cardinal_le`, both `class_injection_bounds.ML`). Open:
+A < B → |A| < |B|, the contrapositive of (C) |B| ⪯ |A| → B ⪯ A. So (C) is the only missing
+lemma, and it follows from (A) X ⪯ |X| and (B) |X| ⪯ X by transitivity
+(`thm_card_less_eq_transitive`) together with `thm_subclass_implies_card_less_eq`.
+
+1. **Enumeration by ε (sets).** For a set X, transfinite recursion (`thm_transfinite_recursion`)
+   with F(γ) = εx. (x ∈ X ∖ F[γ]) as long as X ∖ F[γ] ≠ ∅ (`PEpsChoiceAx_prf`;
+   `thm_exists_via_epsilon` turns ∃ into ε). The least γ with X ⊆ F[γ] exists because
+   otherwise F injects On into the set X, and `thm_set_from_injection_into_set` would make On a
+   set (`lem_nonempty_ordinal_subclass_has_least_element`). F↾γ: γ → X is a bijection.
+   This gives X ⪯ γ and γ ⪯ X with γ ∈ On.
+2. **(A) and (B) for sets.** Here |X| is the least ordinal δ with X ⪯ δ
+   (`lem_set_injects_into_ordinal_cardinal`, `lem_nonempty_ordinal_subclass_contains_intersection`),
+   so δ ⊆ γ (`lem_ordinal_trichotomy`, minimality). Then |X| ⪯ γ ⪯ X by `thm_subclass_implies_card_less_eq`
+   and the inverse of F↾γ.
+3. **(A) and (B) for proper classes.** In this case |X| = On (`thm_proper_class_iff_cardinality_ordinals`).
+   - On ⪯ X: G(γ) = εx. (x ∈ X ∖ G[γ]). Each G[γ] is a set (the image of a set), so X ∖ G[γ] ≠ ∅.
+   - X ⪯ On: enumerate V by H(γ) = εx. (x ∈ V_α ∖ H[γ]) for the least α with V_α ⊄ H[γ]
+     (`thm_von_neumann_hierarchy_by_transfinite_recursion`, MK foundation: V = ⋃ V_α). If some
+     x ∈ V_α were never reached, H would inject On into the set V_α, which is impossible, so H is
+     onto V. Then X ⪯ V ⪯ On via the inverse x ↦ least γ with H(γ) = x, which is definable without choice.
+4. **Combine.** Prove (C), then the converse of `lem_strict_cardinal_comparison_implies_class_comparison`.
+   Derive CardLessOrderAx as `thm_card_less_order` (an iff) and repoint its two users:
+   `thm_universal_class_is_class_universe` and `thm_universal_tightness_iff_proper_class_injections`.
+   Then delete `CardLessOrderAx` from the kernel (principle 5) and remove section 3.0 of
+   `docs/extensions.txt`.
+
+Size: milestones 1 and 3 are the large ones (H needs the hierarchy), several hundred lines
+each. Use the proof aliases (`Thm.alias`, `seq_kit_base.ML`) so that the derivation pages stay short.
+
 ## Levy's argument (not scheduled)
 
 ### Milestones (foundations/080_azriel_levi_union_thm.tex)
@@ -68,7 +101,8 @@ Each milestone is one commit, with its lemmas in a new library file
 - Entry `thm_union` is a theorem with that proof; the nine entries that used `AxmUnion` (3.38, 3.58,
   3.106, 3.110–3.112, 3.116, 3.118 and `thm_union` itself) use the theorem instead; then
   `PUnionSetAx_prf` is retired (commented, kept in the history) if no proof uses it.
-- CardLessOrderAx: the same, after a transfinite-recursion theorem exists; tracked separately.
+- CardLessOrderAx: `Thm.axioms_used` of `thm_universal_class_is_class_universe` no longer lists it,
+  and the kernel rule is gone (milestones above).
 
 ## Size
 

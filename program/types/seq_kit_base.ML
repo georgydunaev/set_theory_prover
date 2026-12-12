@@ -17,6 +17,15 @@ struct
   exception SeqKitError of string
   fun err s = raise SeqKitError s
 
+  (* ---------------- proof aliases ---------------- *)
+  (* [WHY] operator 2026-12-12: each derived rule below is a proof alias (Thm.alias, PAlias_prf),
+     so a derivation page shows one use as one step citing its premises, and the alias page shows
+     its body once.  alias_notes: the name and the rule of each alias, read by the site generator. *)
+  val alias_notes : (string * string) list ref = ref []
+  fun alias_rule (nm : string) (note : string) : (Thm list -> Thm) -> Thm list -> Thm =
+    (alias_notes := (nm, note) :: !alias_notes; fn rule => fn ths => Thm.alias nm rule ths)
+  fun bad nm = err ("alias " ^ nm ^ ": wrong number of premises")
+
   (* ---------------- toolkit ---------------- *)
   fun lo c = EInject (HLO (VClass c))
   fun cx gl = Ctx_EQuote (XCtx_of_formulas gl)
@@ -63,27 +72,40 @@ struct
       | _ => err "dest_ex"
 
   fun mp thAB thA = MP thA thAB
-  fun allE th ts = List.foldl (fn (t, th) => inst (lo t) th) th ts
+  fun allE_raw th ts = List.foldl (fn (t, th) => inst (lo t) th) th ts
+  val allE_alias = alias_rule "all_elim" "gl |- forall x1..xn. A  ==>  gl |- A[t1..tn/x1..xn]"
+  fun allE th [] = th
+    | allE th ts = allE_alias (fn [a] => allE_raw a ts | _ => bad "all_elim") [th]
   fun allI v th = DefGen.close_forall_direct v th
   fun impI th = ImplR th
   (* closed or outer-context iff / implication applied in the context of the argument *)
-  fun fwd thIff thA = mp (lift (gl_of thA) (iff_elim_right_I thIff)) thA
-  fun bwd thIff thB = mp (lift (gl_of thB) (iff_elim_left_I thIff)) thB
-  fun use thImp thA = mp (lift (gl_of thA) thImp) thA
+  val fwd_alias = alias_rule "fwd" "l |- A <-> B,  gl |- A  ==>  gl |- B   (l a suffix of gl)"
+  fun fwd thIff thA =
+    fwd_alias (fn [i, a] => mp (lift (gl_of a) (iff_elim_right_I i)) a | _ => bad "fwd") [thIff, thA]
+  val bwd_alias = alias_rule "bwd" "l |- A <-> B,  gl |- B  ==>  gl |- A   (l a suffix of gl)"
+  fun bwd thIff thB =
+    bwd_alias (fn [i, b] => mp (lift (gl_of b) (iff_elim_left_I i)) b | _ => bad "bwd") [thIff, thB]
+  val use_alias = alias_rule "use" "l |- A --> B,  gl |- A  ==>  gl |- B   (l a suffix of gl)"
+  fun use thImp thA = use_alias (fn [i, a] => mp (lift (gl_of a) i) a | _ => bad "use") [thImp, thA]
   fun andI a b = AndR a b
-  val andE1 = and_elim1_I
-  val andE2 = and_elim2_I
+  val andE1_alias = alias_rule "and_elim1" "gl |- A /\\ B  ==>  gl |- A"
+  fun andE1 th = andE1_alias (fn [a] => and_elim1_I a | _ => bad "and_elim1") [th]
+  val andE2_alias = alias_rule "and_elim2" "gl |- A /\\ B  ==>  gl |- B"
+  fun andE2 th = andE2_alias (fn [a] => and_elim2_I a | _ => bad "and_elim2") [th]
   fun orI1 b th = Or1R (Fm_EQuote b) th
   fun orI2 a th = Or2R (Fm_EQuote a) th
   (* gl |- A \/ B,  A :: gl |- C,  B :: gl |- C  ==>  gl |- C *)
+  val orE_alias = alias_rule "or_elim" "gl |- A \\/ B,  A :: gl |- C,  B :: gl |- C  ==>  gl |- C"
   fun orE thOr thA thB =
-    let
-      val gl = gl_of thOr
-      val (a, b) = dest_or (concl thOr)
-      val c = concl thA
-    in
-      mp (mp (mp (A8 (cx gl) a b c) (impI thA)) (impI thB)) thOr
-    end
+    orE_alias (fn [o', ta, tb] =>
+                 let
+                   val gl = gl_of o'
+                   val (a, b) = dest_or (concl o')
+                   val c = concl ta
+                 in
+                   mp (mp (mp (A8 (cx gl) a b c) (impI ta)) (impI tb)) o'
+                 end
+               | _ => bad "or_elim") [thOr, thA, thB]
   (* gl |- exists v. phi,  phi :: gl |- C  (v not free in gl, C)  ==>  gl |- C *)
   fun exE thEx thC =
     let val (v, phi) = dest_ex (concl thEx)
@@ -103,17 +125,26 @@ struct
     in
       mp (impI (ExisL (Fm_EQuote phi) w v TClass (k h))) thEx
     end
-  fun botE th c = mp (A11 (cx (gl_of th)) c) th
+  val botE_alias = alias_rule "bot_elim" "gl |- Bot  ==>  gl |- C"
+  fun botE th c = botE_alias (fn [a] => mp (A11 (cx (gl_of a)) c) a | _ => bad "bot_elim") [th]
   (* gl |- ~A,  gl |- A  ==>  gl |- Bot *)
-  fun negE thN thA = mp (mp (A9 (cx (gl_of thN)) (dest_neg (concl thN))) thN) thA
+  val negE_alias = alias_rule "neg_elim" "gl |- ~A,  gl |- A  ==>  gl |- Bot"
+  fun negE thN thA =
+    negE_alias (fn [n, a] => mp (mp (A9 (cx (gl_of n)) (dest_neg (concl n))) n) a
+                 | _ => bad "neg_elim") [thN, thA]
   fun negI th = NegR th
   (* A :: gl |- C,  ~A :: gl |- C  ==>  gl |- C *)
   fun cases gl a thA thNA = orE (A12 (cx gl) a) thA thNA
 
 
-  fun unf cert args = DefGen.unfold cert args
-  fun elem cert args z = DefGen.elem_iff cert args z
-  fun sub_iff X Y v = allE (Thm.SubDef (DefGen.fresh_lvar ()) (DefGen.fresh_lvar ()) (LVariable_id v)) [X, Y]
+  val unf_alias = alias_rule "unfold" "|- D(a1..an) <-> body of the definition D at a1..an"
+  fun unf cert args = unf_alias (fn [] => DefGen.unfold cert args | _ => bad "unfold") []
+  val elem_alias = alias_rule "elem_iff" "|- z in K(a1..an) <-> (z set /\\ membership condition of K at a1..an)"
+  fun elem cert args z = elem_alias (fn [] => DefGen.elem_iff cert args z | _ => bad "elem_iff") []
+  val sub_iff_alias = alias_rule "sub_iff" "|- X c= Y <-> forall v. (v in X --> v in Y)"
+  fun sub_iff X Y v =
+    sub_iff_alias (fn [] => allE_raw (Thm.SubDef (DefGen.fresh_lvar ()) (DefGen.fresh_lvar ()) (LVariable_id v)) [X, Y]
+                    | _ => bad "sub_iff") []
   (* (v in X) :: gl |- v in Y  ==>  gl |- X c= Y *)
   fun subI X Y v th = bwd (sub_iff X Y v) (allI v (impI th))
   fun subE thSub thIn =

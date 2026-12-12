@@ -31,6 +31,8 @@ sig
      This operation produces a statement, never a theorem certificate. *)
   val inference_conclusion : (Prf -> Stmt.Expression) -> Prf -> Stmt.Expression
   val derive : Prf -> Stmt.Expression
+  (* derive_in env p: derive with slot i bound to the i-th statement of env (a proof alias body) *)
+  val derive_in : Stmt.Expression list -> Prf -> Stmt.Expression
   val check : Prf -> Thm
   val slow_check : Prf -> Thm
   val checkPlus : int -> Prf -> int -> Thm * (int * Thm * int) list
@@ -61,6 +63,10 @@ sig
   val name_theorem : string -> Thm -> Thm
   val named_theorem : string -> Thm
   val named_theorems : unit -> string list
+  (* Proof aliases (operator 2026-12-12): alias nm rule premises is rule premises, with its proof
+     recorded as one use of the derived rule nm (PAlias_prf): the body is rule applied to the
+     premises' statements as slots, and the premises' proofs are kept once, beside it. *)
+  val alias : string -> (Thm list -> Thm) -> Thm list -> Thm
   val linearize : int -> Prf -> (int * Prf) list
   val prf_node_count : Prf -> int
   val prf_expanded_node_count : Prf -> int
@@ -415,6 +421,18 @@ struct
      (st, Prf_id (PThm_prf nm)))
   fun named_theorem (nm : string) : Thm = let val e = named_entry nm in (#stmt e, #proof e) end
   fun named_theorems () : string list = List.rev (List.map #1 (!named_table))
+  (* [WHY] operator 2026-12-12: a derived rule (an SML function building kernel steps) was inlined at
+     every use, so derivation pages listed hundreds of steps per script line, and a premise proof
+     stored next to an expansion containing it would double the size at every nesting level.  The
+     rule is therefore run on slot theorems: slot i states the statement of premise i, with proof
+     PSlot_prf i.  Soundness: every slot states a theorem already proved (premise i), and derive
+     checks the body with slot i bound to the conclusion of premise i; a slot outside its alias
+     is rejected. *)
+  fun alias (nm : string) (rule : Thm list -> Thm) (premises : Thm list) : Thm =
+    let val slots = List.tabulate (List.length premises,
+                                   fn i => (#1 (List.nth (premises, i)), Prf_id (PSlot_prf i)))
+        val (st, body) = rule slots
+    in (st, Prf_id (PAlias_prf (nm, List.map #2 premises, body))) end
   (* the footprint of a citation: computed from the stored proof on first use *)
   fun cached (cell : 'a option ref) (compute : unit -> 'a) : 'a =
     case !cell of
@@ -487,6 +505,8 @@ struct
   | PPairSetAx_prf _ => []
   | POmegaSetAx_prf => []
   | PThm_prf _ => []
+  | PAlias_prf (_, ps, b) => ps @ [b]
+  | PSlot_prf _ => []
   | PIfDef_prf _ => []
   | PTarskiAx_prf => []
   | PEpsChoiceAx_prf _ => []
@@ -573,6 +593,8 @@ struct
      | PThm_prf nm =>
          let val e = named_entry nm
          in if !(#in_t e) then () else (InT_guard (#proof e); #in_t e := true) end
+     | PAlias_prf _ => ()  (* premises and body are guarded through prev_proofs *)
+     | PSlot_prf _ => ()
      | PTarskiAx_prf => ()
     ; List.app InT_guard (prev_proofs pp));
 
@@ -649,6 +671,8 @@ struct
      | PIfDef_prf _ => NONE
      | POmegaSetAx_prf => NONE
      | PThm_prf _ => NONE  (* extensions_used reads the stored proof *)
+     | PAlias_prf _ => NONE
+     | PSlot_prf _ => NONE
      | PTarskiAx_prf => NONE
 
   fun extensions_used (pp : Prf) : string list =
@@ -754,6 +778,8 @@ struct
     | PPairSetAx_prf (A,B) => PairSetAx_Stmt_Expression A B
     | POmegaSetAx_prf => OmegaSetAx_Stmt_Expression ()
     | PThm_prf nm => #stmt (named_entry nm)
+    | PAlias_prf _ => raise (excErr "inference_conclusion: PAlias_prf is derived by derive")
+    | PSlot_prf _ => raise (excErr "inference_conclusion: PSlot_prf outside a proof alias")
     | PIfDef_prf (phi, A, B, z) => IfDef_Stmt_Expression phi A B z
     | PTarskiAx_prf => TarskiAx_Stmt_Expression ()
     | PEpsChoiceAx_prf bphi => #1 (EpsChoiceAx bphi)
@@ -766,7 +792,15 @@ struct
   ;
 
 
-  fun derive p = inference_conclusion derive p;
+  (* env: the conclusions of the premises of the nearest enclosing alias, read by its slots *)
+  fun derive_in (env : Stmt.Expression list) (pp as Prf_id p : Prf) : Stmt.Expression =
+    case p of
+        PSlot_prf i =>
+          if i >= 0 andalso i < List.length env then List.nth (env, i)
+          else raise (excErr "derive: PSlot_prf outside a proof alias")
+      | PAlias_prf (_, ps, b) => derive_in (List.map (derive_in env) ps) b
+      | _ => inference_conclusion (derive_in env) pp
+  fun derive p = derive_in [] p;
 
   (** NEW DEFINITION OF "check": **)
   fun check (p:Prf) : Thm = (derive p, p);
@@ -839,6 +873,8 @@ struct
     | PPairSetAx_prf (A,B) => PairSetAx A B
     | POmegaSetAx_prf => OmegaSetAx ()
     | PThm_prf nm => (#stmt (named_entry nm), Prf_id (PThm_prf nm))
+    | PAlias_prf _ => (derive (Prf_id p), Prf_id p)
+    | PSlot_prf _ => raise (excErr "slow_check: PSlot_prf outside a proof alias")
     | PIfDef_prf (phi, A, B, z) => IfDef phi A B z
     | PTarskiAx_prf => TarskiAx ()
     | PEpsChoiceAx_prf bphi => EpsChoiceAx bphi
@@ -1103,6 +1139,8 @@ struct
   | PPairSetAx_prf (A, B) => (PairSetAx A B, [])
   | POmegaSetAx_prf => (OmegaSetAx (), [])
   | PThm_prf nm => ((#stmt (named_entry nm), Prf_id (PThm_prf nm)), [])
+  | PAlias_prf _ => ((derive (Prf_id p), Prf_id p), [])
+  | PSlot_prf _ => raise (excErr "checkPlus: PSlot_prf outside a proof alias")
   | PIfDef_prf (phi, A, B, z) => (IfDef phi A B z, [])
   | PTarskiAx_prf => (TarskiAx (), [])
   | PEpsChoiceAx_prf bphi => (EpsChoiceAx bphi, [])
@@ -1173,6 +1211,8 @@ struct
       | PPairSetAx_prf _ => true
       | POmegaSetAx_prf => true
       | PThm_prf nm => (named_entry nm; true)
+      | PAlias_prf (_, ps, b) => List.all syntacticVerifyPass ps andalso syntacticVerifyPass b
+      | PSlot_prf _ => true
       | PIfDef_prf (phi, A, B, _) =>
           KernelDefinitions.is_object_level_fm0 phi andalso KernelDefinitions.is_object_level_class0 A
           andalso KernelDefinitions.is_object_level_class0 B
@@ -1220,6 +1260,7 @@ struct
       | PMP_prf (p1, p2) => typingVerifyPass p1 andalso typingVerifyPass p2
       | PCut_prf (p1, p2) => typingVerifyPass p1 andalso typingVerifyPass p2
       | PImplL_prf (p1, p2) => typingVerifyPass p1 andalso typingVerifyPass p2
+      | PAlias_prf (_, ps, b) => List.all typingVerifyPass ps andalso typingVerifyPass b
       | _ => true;
 
   fun axiomDischargePass (acc: int) (p: Prf) (ln: int) : Thm * ((int * Thm * int) list) =
@@ -1277,6 +1318,7 @@ struct
       | PPairSetAx_prf _ => ["axm_pair_set"]
       | POmegaSetAx_prf => ["axm_omega_is_set"]
       | PThm_prf nm => let val e = named_entry nm in cached (#axioms e) (fn () => axioms_used (#proof e)) end
+      | PAlias_prf (_, ps, b) => List.foldl (fn (q, acc) => merge_unique_strs acc (axioms_used q)) (axioms_used b) ps
       | PIfDef_prf _ => []
       | PTarskiAx_prf => ["axm_tarski_universes"]
       | PEpsChoiceAx_prf _ => ["axm_global_choice"]
@@ -1314,6 +1356,7 @@ struct
     case p of
         PKernelDef_prf (nm, _) => [nm]
       | PThm_prf nm => let val e = named_entry nm in cached (#defs e) (fn () => defs_used (#proof e)) end
+      | PAlias_prf (_, ps, b) => List.foldl (fn (q, acc) => merge_unique_strs acc (defs_used q)) (defs_used b) ps
       | PBinderDef_prf (nm, _, _, _) => [nm]
       | PCardLessOrderAx_prf _ => ["def_card_less"]
       | PPairSetAx_prf _ => ["def_unordered_pair"]
@@ -1360,6 +1403,7 @@ struct
     let val prf_node_count = prf_count cite in
     case p of
         PThm_prf nm => cite nm
+      | PAlias_prf (_, ps, b) => List.foldl (fn (q, n) => n + prf_node_count q) (prf_node_count b) ps
       | PImplR_prf p1 => 1 + prf_node_count p1
       | PAnd1L_prf (_, p1) => 1 + prf_node_count p1
       | PAnd2L_prf (_, p1) => 1 + prf_node_count p1
@@ -1434,6 +1478,8 @@ struct
             | PPairSetAx_prf _ => leaf "PPairSetAx_prf"
             | POmegaSetAx_prf => leaf "POmegaSetAx_prf"
             | PThm_prf nm => leaf ("PThm_prf (\"" ^ nm ^ "\")")
+            | PAlias_prf (nm, _, b) => unary ("PAlias_prf (\"" ^ nm ^ "\")") b
+            | PSlot_prf i => leaf ("PSlot_prf " ^ Int.toString i)
             | PIfDef_prf _ => leaf "PIfDef_prf"
             | PTarskiAx_prf => leaf "PTarskiAx_prf"
             | PEpsChoiceAx_prf _ => leaf "PEpsChoiceAx_prf"

@@ -201,6 +201,16 @@ axioms, definitions and logical rules belong to 𝒯; only the reflection rules 
   `DefGen.verify` checks them. A citation counts one node in `Thm.prf_node_count` (entry row "Kernel
   Prf Nodes"); `Thm.prf_expanded_node_count` counts the proof it stands for (row "Expanded Prf
   Nodes", shown when the two differ, #8225).
+- **Proof aliases** (operator 2026-12-12). A derived rule (an SML function that builds kernel
+  steps, e.g. `SeqKit.fwd`, `use`, `unf`, `rw`) is a proof alias: `Thm.alias nm rule premises`
+  runs `rule` on slot theorems (slot `i` states the statement of premise `i`, with proof
+  `PSlot_prf i`) and returns its statement proved by `PAlias_prf (nm, proofs of premises, body)`.
+  `Thm.derive` checks the body at every use, with slot `i` bound to the conclusion of premise
+  `i`; a slot outside its alias is rejected. Footprints are those of the premises and the body.
+  Each slot states a theorem already proved, so an alias is an abbreviation, not a new rule.
+  Aliases take parameters (classes, formulas, contexts), unlike named theorems, which are closed.
+  Derivation pages show a use as one step that cites its premises, and link it to
+  `proofs/alias_<nm>.html`, which shows the body once (`proofs/aliases.html` lists them all).
 - **Predefined symbols.** A symbol mentioned by a primitive axiom (`set`, `⊆`, `=`, `𝒫`, `V`, `∅`,
   `ω`, `{a, b}`, `⋃`, `|·|`, `≺`, `class-preuniverse`, `class-universe`, `universe`) is predefined by the kernel, together with every
   definition its definition uses (TKT-8105). These definitions are registered in
