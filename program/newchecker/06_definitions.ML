@@ -71,6 +71,7 @@ sig
   val is_registered : string -> bool
   val is_object_level_class0 : Class.Expression -> bool
   val is_object_level_fm0 : Truth.Expression -> bool
+  val is_schematic_level_fm0 : (Variable -> bool) -> Truth.Expression -> bool
   (* free variables of a formula / class term (complete on Fm_0 / Class_0); used by the
      instance guard for eigenvariable names (07_theorems.ML, #8237) *)
   val free_vars_fm : Truth.Expression -> Variable list
@@ -199,7 +200,9 @@ struct
              | CpSymbol (_, _, vals) =>
                  List.concat
                    (List.map
-                      (fn EInject (HLO (VClass c)) => free_vars_class bound c | _ => [])
+                      (fn EInject (HLO (VClass c)) => free_vars_class bound c
+                        | EInject (HLO (VTruth p)) => free_vars_truth bound p
+                        | _ => [])
                       vals)
              | _ => [])
       | EIf (p, a, b) =>
@@ -295,59 +298,60 @@ struct
      valuation, or syntactic side-condition nodes (TpHolds, TpFFI, TpIFV,
      TpCtxIFV, EEval, EAnti, CpFV, CpCtxFV, CpEnc). Enforced on all
      object-level definitions and on PComprAx_prf class comprehension. *)
-  fun is_object_level_class0 (t: Class.Expression) : bool =
+  fun level_class (code_ok: Variable -> bool) (bound: Variable list) (t: Class.Expression) : bool =
     case t of
         EVar _ => true
       | EInject (HC hc) =>
           (case hc of
              (* [WHY] D4: the binder payload is typed; comprehension, eps and iota are defined only
                 for type Class (PLAN_4_BINDERS.md), so another type is not object-level. *)
-               CpKappa (Fm_TyBound_id (TyBound_id (TyVariable_id (_, bty), phi))) => bty = TClass andalso is_object_level_fm0 phi
-             | CpEps (Fm_TyBound_id (TyBound_id (TyVariable_id (_, bty), phi))) => bty = TClass andalso is_object_level_fm0 phi
-             | CpEpsClass (Fm_TyBound_id (TyBound_id (TyVariable_id (_, bty), phi))) => bty = TClass andalso is_object_level_fm0 phi
+               CpKappa (Fm_TyBound_id (TyBound_id (TyVariable_id (w, bty), phi))) => bty = TClass andalso level_fm code_ok (w :: bound) phi
+             | CpEps (Fm_TyBound_id (TyBound_id (TyVariable_id (w, bty), phi))) => bty = TClass andalso level_fm code_ok (w :: bound) phi
+             | CpEpsClass (Fm_TyBound_id (TyBound_id (TyVariable_id (w, bty), phi))) => bty = TClass andalso level_fm code_ok (w :: bound) phi
              (* a defined binder is object-level when it is registered (D11 option 2) *)
-             | CpBinder (name, Fm_TyBound_id (TyBound_id (TyVariable_id (_, bty), phi))) =>
-                 bty = TClass andalso is_binder_symbol name andalso is_object_level_fm0 phi
+             | CpBinder (name, Fm_TyBound_id (TyBound_id (TyVariable_id (w, bty), phi))) =>
+                 bty = TClass andalso is_binder_symbol name andalso level_fm code_ok (w :: bound) phi
              | CpSymbol (_, _, vals) =>
                  List.all
-                   (fn EInject (HLO (VClass c)) => is_object_level_class0 c
-                     | EInject (HLO (VTruth p)) => is_object_level_fm0 p
+                   (fn EInject (HLO (VClass c)) => level_class code_ok bound c
+                     | EInject (HLO (VTruth p)) => level_fm code_ok bound p
                      | _ => false)
                    vals
              | _ => false)
       | EIf (p, a, b) =>
-          is_object_level_fm0 p andalso is_object_level_class0 a andalso is_object_level_class0 b
-      | ESubst (ct, EInject (HLO (VClass repl_c)), _) =>
-          is_object_level_class0 repl_c andalso is_object_level_class0 ct
-      | ESubst (ct, EInject (HLO (VTruth repl_f)), _) =>
-          is_object_level_fm0 repl_f andalso is_object_level_class0 ct
-      | ELet (ct, EInject (HLO (VClass repl_c)), _) =>
-          is_object_level_class0 repl_c andalso is_object_level_class0 ct
-      | ELet (ct, EInject (HLO (VTruth repl_f)), _) =>
-          is_object_level_fm0 repl_f andalso is_object_level_class0 ct
+          level_fm code_ok bound p andalso level_class code_ok bound a andalso level_class code_ok bound b
+      | ESubst (ct, EInject (HLO (VClass repl_c)), w) =>
+          level_class code_ok bound repl_c andalso level_class code_ok (w :: bound) ct
+      | ESubst (ct, EInject (HLO (VTruth repl_f)), w) =>
+          level_fm code_ok bound repl_f andalso level_class code_ok (w :: bound) ct
+      | ELet (ct, EInject (HLO (VClass repl_c)), w) =>
+          level_class code_ok bound repl_c andalso level_class code_ok (w :: bound) ct
+      | ELet (ct, EInject (HLO (VTruth repl_f)), w) =>
+          level_fm code_ok bound repl_f andalso level_class code_ok (w :: bound) ct
+      | EAnti (EVar v) => code_ok v andalso not (mem_var v bound)
       | _ => false
 
-  and is_object_level_fm0 (f: Truth.Expression) : bool =
+  and level_fm (code_ok: Variable -> bool) (bound: Variable list) (f: Truth.Expression) : bool =
     case f of
         EVar _ => true
       | EInject (HP hp) =>
           (case hp of
                TpBot => true
              | TpTop => true
-             | TpNeg p => is_object_level_fm0 p
-             | TpImpl (p, q) => is_object_level_fm0 p andalso is_object_level_fm0 q
-             | TpIff (p, q) => is_object_level_fm0 p andalso is_object_level_fm0 q
-             | TpAnd (p, q) => is_object_level_fm0 p andalso is_object_level_fm0 q
-             | TpOr (p, q) => is_object_level_fm0 p andalso is_object_level_fm0 q
-             | TpFora (Fm_TyBound_id (TyBound_id (_, p))) => is_object_level_fm0 p
-             | TpExis (Fm_TyBound_id (TyBound_id (_, p))) => is_object_level_fm0 p
-             | TpBinder (name, Fm_TyBound_id (TyBound_id (TyVariable_id (_, bty), p))) =>
-                 bty = TClass andalso is_binder_symbol name andalso is_object_level_fm0 p
-             | TpIn (a, b) => is_object_level_class0 a andalso is_object_level_class0 b
+             | TpNeg p => level_fm code_ok bound p
+             | TpImpl (p, q) => level_fm code_ok bound p andalso level_fm code_ok bound q
+             | TpIff (p, q) => level_fm code_ok bound p andalso level_fm code_ok bound q
+             | TpAnd (p, q) => level_fm code_ok bound p andalso level_fm code_ok bound q
+             | TpOr (p, q) => level_fm code_ok bound p andalso level_fm code_ok bound q
+             | TpFora (Fm_TyBound_id (TyBound_id (TyVariable_id (w, _), p))) => level_fm code_ok (w :: bound) p
+             | TpExis (Fm_TyBound_id (TyBound_id (TyVariable_id (w, _), p))) => level_fm code_ok (w :: bound) p
+             | TpBinder (name, Fm_TyBound_id (TyBound_id (TyVariable_id (w, bty), p))) =>
+                 bty = TClass andalso is_binder_symbol name andalso level_fm code_ok (w :: bound) p
+             | TpIn (a, b) => level_class code_ok bound a andalso level_class code_ok bound b
              | TpSymbol (_, _, vals) =>
                  List.all
-                   (fn EInject (HLO (VClass c)) => is_object_level_class0 c
-                     | EInject (HLO (VTruth p)) => is_object_level_fm0 p
+                   (fn EInject (HLO (VClass c)) => level_class code_ok bound c
+                     | EInject (HLO (VTruth p)) => level_fm code_ok bound p
                      | _ => false)
                    vals
              | TpHolds _ => false
@@ -355,16 +359,26 @@ struct
              | TpIFV _ => false
              | TpCtxIFV _ => false)
       | EIf (p, q, r) =>
-          is_object_level_fm0 p andalso is_object_level_fm0 q andalso is_object_level_fm0 r
-      | ESubst (p, EInject (HLO (VClass repl_c)), _) =>
-          is_object_level_class0 repl_c andalso is_object_level_fm0 p
-      | ESubst (p, EInject (HLO (VTruth repl_f)), _) =>
-          is_object_level_fm0 repl_f andalso is_object_level_fm0 p
-      | ELet (p, EInject (HLO (VClass repl_c)), _) =>
-          is_object_level_class0 repl_c andalso is_object_level_fm0 p
-      | ELet (p, EInject (HLO (VTruth repl_f)), _) =>
-          is_object_level_fm0 repl_f andalso is_object_level_fm0 p
+          level_fm code_ok bound p andalso level_fm code_ok bound q andalso level_fm code_ok bound r
+      | ESubst (p, EInject (HLO (VClass repl_c)), w) =>
+          level_class code_ok bound repl_c andalso level_fm code_ok (w :: bound) p
+      | ESubst (p, EInject (HLO (VTruth repl_f)), w) =>
+          level_fm code_ok bound repl_f andalso level_fm code_ok (w :: bound) p
+      | ELet (p, EInject (HLO (VClass repl_c)), w) =>
+          level_class code_ok bound repl_c andalso level_fm code_ok (w :: bound) p
+      | ELet (p, EInject (HLO (VTruth repl_f)), w) =>
+          level_fm code_ok bound repl_f andalso level_fm code_ok (w :: bound) p
+      | EAnti (EVar v) => code_ok v andalso not (mem_var v bound)
       | _ => false
+
+  val is_object_level_class0 : Class.Expression -> bool = level_class (fn _ => false) []
+  val is_object_level_fm0 : Truth.Expression -> bool = level_fm (fn _ => false) []
+  (* [WHY] Fm_0+ (PLAN_9 section 1.4, #8239; mktd1_model.tex, "Schematic formulas"): the only
+     reflective nodes are [[v]] with v free: no binder around it has the name v, whatever its sort.
+     Then the value of the quotation at an R-assignment is a formula of Fm_0. With v bound inside,
+     as in forall (psi : Fm). [[psi]], the value would keep the reflective node. The first
+     argument says which v are admitted at the place where the formula is spliced (04_subst.ML). *)
+  fun is_schematic_level_fm0 (code_ok: Variable -> bool) : Truth.Expression -> bool = level_fm code_ok []
 
   fun same_class_head (lhs_sample: Class.Expression) (t: Class.Expression) : bool =
     case (lhs_sample, t) of
@@ -1232,7 +1246,7 @@ end;
 
 (* [WHY] PLAN_9 step 3 (#8236): 04_subst.ML splices only quotations of object-level formulas
    and class terms. *)
-val _ = fm_code_splice_ok_ref := KernelDefinitions.is_object_level_fm0;
+val _ = fm_code_splice_ok_ref := KernelDefinitions.is_schematic_level_fm0;
 val _ = class_code_splice_ok_ref := KernelDefinitions.is_object_level_class0;
 
 (* [WHY] D11 option 2 (docs/plans/PLAN_4_BINDERS.md): the defined binders of the kernel.  P is the body,

@@ -128,32 +128,36 @@ The left and right propositional sequent rules are:
 
 \section{Logical and domain axioms}
 
-The kernel states its axiom schemata in $\F$ (and transfers plain derivations to $\T$ via
+The kernel states its axioms in $\F$ (and transfers plain derivations to $\T$ via
 $\proofctor{InT}$, Section~\ref{sec:reflection}). Classical propositional logic and non-emptiness of
 the class domain are given by $\proofaxiom{0}$--$\proofaxiom{13}$ and three implication-only
-biconditional axioms:
+biconditional axioms. Each of them is one closed sequent $(\F, [\,] \vdash \forall(\alpha{:}\mathrm{Fm})\ldots)$
+whose letters are bound variables of sort $\mathrm{Fm}$; the table omits the empty context and the
+quantifiers over $\varphi$, $\psi$, $\chi$. An instance is obtained with $\proofctor{ForaL}$ and
+$\proofctor{Cut}$, so its formulas pass the guard of $\proofctor{ForaL}$, and a context is added by
+weakening:
 \begin{center}\footnotesize
 \begin{tabular}{@{}ll@{\quad}ll@{}}
 \toprule
-Rule & Derived sequent & Rule & Derived sequent \\
+Rule & Formula & Rule & Formula \\
 \midrule
-$\proofaxiom{0}$ & $(\F, [\,] \vdash \exists(x{:}\Class)\,\top)$ &
-$\proofaxiom{9}$ & $(\F, C \vdash \neg\varphi\to(\varphi\to\bot))$ \\
-$\proofaxiom{1}$ & $(\F, C \vdash \varphi\to(\psi\to\varphi))$ &
-$\proofaxiom{10}$ & $(\F, C \vdash (\varphi\to\psi)\to((\varphi\to\neg\psi)\to\neg\varphi))$ \\
-$\proofaxiom{2}$ & $(\F, C \vdash (\varphi\to(\psi\to\chi))\to((\varphi\to\psi)\to(\varphi\to\chi)))$ &
-$\proofaxiom{11}$ & $(\F, C \vdash \bot\to\varphi)$ \\
-$\proofaxiom{3}$ & $(\F, C \vdash (\varphi\wedge\psi)\to\varphi)$ &
-$\proofaxiom{12}$ & $(\F, C \vdash \varphi\vee\neg\varphi)$ \\
-$\proofaxiom{4}$ & $(\F, C \vdash (\varphi\wedge\psi)\to\psi)$ &
-$\proofaxiom{13}$ & $(\F, C \vdash \top)$ \\
-$\proofaxiom{5}$ & $(\F, C \vdash \varphi\to(\psi\to(\varphi\wedge\psi)))$ &
-$\proofctor{IffFwd}$ & $(\F, [\,] \vdash (\varphi\leftrightarrow\psi)\to(\varphi\to\psi))$ \\
-$\proofaxiom{6}$ & $(\F, C \vdash \varphi\to(\varphi\vee\psi))$ &
-$\proofctor{IffBwd}$ & $(\F, [\,] \vdash (\varphi\leftrightarrow\psi)\to(\psi\to\varphi))$ \\
-$\proofaxiom{7}$ & $(\F, C \vdash \psi\to(\varphi\vee\psi))$ &
-$\proofctor{IffIntro}$ & $(\F, [\,] \vdash (\varphi\to\psi)\to((\psi\to\varphi)\to(\varphi\leftrightarrow\psi)))$ \\
-$\proofaxiom{8}$ & $(\F, C \vdash (\varphi\to\chi)\to((\psi\to\chi)\to((\varphi\vee\psi)\to\chi)))$ & & \\
+$\proofaxiom{0}$ & $\exists(x{:}\Class)\,\top$ &
+$\proofaxiom{9}$ & $\neg\varphi\to(\varphi\to\bot)$ \\
+$\proofaxiom{1}$ & $\varphi\to(\psi\to\varphi)$ &
+$\proofaxiom{10}$ & $(\varphi\to\psi)\to((\varphi\to\neg\psi)\to\neg\varphi)$ \\
+$\proofaxiom{2}$ & $(\varphi\to(\psi\to\chi))\to((\varphi\to\psi)\to(\varphi\to\chi))$ &
+$\proofaxiom{11}$ & $\bot\to\varphi$ \\
+$\proofaxiom{3}$ & $(\varphi\wedge\psi)\to\varphi$ &
+$\proofaxiom{12}$ & $\varphi\vee\neg\varphi$ \\
+$\proofaxiom{4}$ & $(\varphi\wedge\psi)\to\psi$ &
+$\proofaxiom{13}$ & $\top$ \\
+$\proofaxiom{5}$ & $\varphi\to(\psi\to(\varphi\wedge\psi))$ &
+$\proofctor{IffFwd}$ & $(\varphi\leftrightarrow\psi)\to(\varphi\to\psi)$ \\
+$\proofaxiom{6}$ & $\varphi\to(\varphi\vee\psi)$ &
+$\proofctor{IffBwd}$ & $(\varphi\leftrightarrow\psi)\to(\psi\to\varphi)$ \\
+$\proofaxiom{7}$ & $\psi\to(\varphi\vee\psi)$ &
+$\proofctor{IffIntro}$ & $(\varphi\to\psi)\to((\psi\to\varphi)\to(\varphi\leftrightarrow\psi))$ \\
+$\proofaxiom{8}$ & $(\varphi\to\chi)\to((\psi\to\chi)\to((\varphi\vee\psi)\to\chi))$ & & \\
 \bottomrule
 \end{tabular}
 \end{center}

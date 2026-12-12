@@ -3,7 +3,7 @@
 val _ = OS.FileSys.chDir "program";
 val _ = List.app PolyML.use (List.map (fn name => "newchecker/" ^ name ^ ".ML")
   ["00_preamble", "01_core_ast", "02_globvars", "03_printers",
-   "04_subst", "05_rules", "06_definitions", "07_theorems"]);
+   "04_subst", "05_rules", "06_definitions", "07_theorems", "08_tactics"]);
 val _ = OS.FileSys.chDir "..";
 structure SliceZ =
 struct
@@ -14,7 +14,7 @@ struct
   fun exts th = Thm.extensions_used (Thm.prf th)
   val refl = "Reflection rules Omnis and Credo"
   val theo = "Theories as part of the language, and Holds"
-  val verum = Thm.A13 ctx0
+  val verum = A13 ctx0
   val reflected = Thm.Omnis verum
   val nestedReflected = Thm.ImplR (Thm.Weakening (hp TpTop) reflected)
   fun refuses reason f = (f (); false) handle excErr msg => msg = "InT: " ^ reason

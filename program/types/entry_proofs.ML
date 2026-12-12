@@ -50,7 +50,7 @@ struct
         val I = fiff (A, B)
         val R = fand (fimp (A, B), fimp (B, A))
       in
-        SeqKit.mp (SeqKit.mp (Thm.IffIntro I R) (iff_elim2 A B)) (iff_elim1 A B)
+        SeqKit.mp (SeqKit.mp (IffIntro I R) (iff_elim2 A B)) (iff_elim1 A B)
       end
 
     (* Extensionality, forall X Y ((forall z (z in X <-> z in Y)) -> X = Y): the kernel has no
@@ -179,35 +179,34 @@ struct
     | "thm_transfinite_recursion_uniqueness" => SOME thm_transfinite_recursion_uniqueness
     | "thm_von_neumann_hierarchy_by_transfinite_recursion" => SOME thm_von_neumann_hierarchy_by_recursion
     | "thm_reduced_var_subst_laws"       => SOME thm_reduced_var_subst_laws
-    (* [WHY] the thm_loeb / thm_second_incompleteness sequents are bundles (entry formula) /\ (lemmas used by the
-       incompleteness development); the entry's proof is the first conjunct. They rest on the
-       unchecked postulates thm_loeb and thm_second_incompleteness (kernel allowlist). *)
-    | "thm_loeb"                      => SOME (SeqKit.andE1 IncompletenessMKTD1Kernel.sequent_5_01_loeb)
-    | "thm_second_incompleteness"      => SOME (SeqKit.andE1 IncompletenessMKTD1Kernel.sequent_5_02_second_incompleteness)
+    (* [WHY] these two rest on the unchecked postulates thm_loeb and thm_second_incompleteness
+       (kernel allowlist). *)
+    | "thm_loeb"                      => SOME IncompletenessMKTD1Kernel.thm_5_01_loeb
+    | "thm_second_incompleteness"      => SOME IncompletenessMKTD1Kernel.thm_5_02_second_incompleteness
       | _ => NONE
 
     (* Axioms: the kernel axiom constructor, closed by generalisation where the entry states the
        closed formula; and the derivations above. *)
     fun axiom_witness (ename: string) : Thm option =
       case ename of
-          "axm_prop_weakening"      => SOME (Thm.A1 c0 A B)
-        | "axm_prop_frege"          => SOME (Thm.A2 c0 A B C)
-        | "axm_prop_conj_left"       => SOME (Thm.A3 c0 A B)
-        | "axm_prop_conj_right"      => SOME (Thm.A4 c0 A B)
-        | "axm_prop_conj_intro"      => SOME (Thm.A5 c0 A B)
-        | "axm_prop_disj_left"       => SOME (Thm.A6 c0 A B)
-        | "axm_prop_disj_right"      => SOME (Thm.A7 c0 A B)
-        | "axm_prop_disj_elim"       => SOME (Thm.A8 c0 A B C)
-        | "axm_prop_neg_elim"        => SOME (Thm.A9 c0 A)
-        | "axm_prop_neg_intro"       => SOME (Thm.A10 c0 A B)
-        | "axm_prop_ex_falso"        => SOME (Thm.A11 c0 A)
-        | "axm_prop_excluded_middle" => SOME (Thm.A12 c0 A)
-        | "axm_prop_verum"          => SOME (Thm.A13 c0)
-        | "axm_prop_iff_forward"   => SOME (Thm.IffFwd A B)
-        | "axm_prop_iff_backward"  => SOME (Thm.IffBwd A B)
-        | "axm_prop_iff_intro"     => SOME (Thm.IffIntro A B)
+          "axm_prop_weakening"      => SOME Thm.A1_closed
+        | "axm_prop_frege"          => SOME Thm.A2_closed
+        | "axm_prop_conj_left"       => SOME Thm.A3_closed
+        | "axm_prop_conj_right"      => SOME Thm.A4_closed
+        | "axm_prop_conj_intro"      => SOME Thm.A5_closed
+        | "axm_prop_disj_left"       => SOME Thm.A6_closed
+        | "axm_prop_disj_right"      => SOME Thm.A7_closed
+        | "axm_prop_disj_elim"       => SOME Thm.A8_closed
+        | "axm_prop_neg_elim"        => SOME Thm.A9_closed
+        | "axm_prop_neg_intro"       => SOME Thm.A10_closed
+        | "axm_prop_ex_falso"        => SOME Thm.A11_closed
+        | "axm_prop_excluded_middle" => SOME Thm.A12_closed
+        | "axm_prop_verum"          => SOME Thm.A13_closed
+        | "axm_prop_iff_forward"   => SOME Thm.IffFwd_closed
+        | "axm_prop_iff_backward"  => SOME Thm.IffBwd_closed
+        | "axm_prop_iff_intro"     => SOME Thm.IffIntro_closed
         | "thm_iff_conjunction"    => SOME (iff_def_derived ())
-        | "axm_discourse_non_empty"  => SOME (Thm.A0 vK)
+        | "axm_discourse_non_empty"  => SOME Thm.A0_closed
         | "axm_left_in_sound"        => SOME (Thm.LeftInSoundAx (lv vX) (lv vY) (lv vz_lower))
         | "axm_right_in_sound"       => SOME (Thm.RightInSoundAx (lv vX) (lv vY) (lv vW))
         | "thm_extensionality"     => SOME (extensionality_derived ())
@@ -223,21 +222,21 @@ struct
        shown; the premises are an arbitrary example. *)
     fun rule_instance (ename: string) : Thm option =
       case ename of
-          "rul_modus_ponens"         => SOME (Thm.MP (Thm.A13 c0) (Thm.A1 c0 top top))
+          "rul_modus_ponens"         => SOME (Thm.MP (A13 c0) (A1 c0 top top))
         | "rul_forall_instantiation" => SOME (Thm.ForaL (Fm_EQuote top) (SeqKit.lo (EVar vY)) vX (SeqKit.hyp [top] top))
-        | "rul_exists_instantiation" => SOME (SeqKit.exI (SeqKit.Ex vX top) (EVar vY) (Thm.A13 c0))
+        | "rul_exists_instantiation" => SOME (SeqKit.exI (SeqKit.Ex vX top) (EVar vY) (A13 c0))
         | "rul_forall_abstraction"   => SOME (SeqKit.allI vX (Thm.PowSetAx (EVar vX)))
         | "rul_exists_abstraction"   => SOME (Thm.ExisL (Fm_EQuote top) vX vX TClass (SeqKit.hyp [top] top))
         | "rul_generalisation"      => SOME (SeqKit.allI vX (Thm.PowSetAx (EVar vX)))
         | "axm_class_comprehension"  => SOME (Thm.ComprAx (ClassBound vx top))
-        | "rul_soundness_of_full_theory"    => SOME (Thm.Credo (Thm.Omnis (Thm.A13 c0)))
-        | "rul_omnis"                    => SOME (Thm.Omnis (Thm.A13 c0))
+        | "rul_soundness_of_full_theory"    => SOME (Thm.Credo (Thm.Omnis (A13 c0)))
+        | "rul_omnis"                    => SOME (Thm.Omnis (A13 c0))
         | "axm_global_choice"             => SOME (Thm.EpsChoiceAx (ClassBound vx top))
         | "axm_class_epsilon"             => SOME (Thm.EpsClassAx (ClassBound vx top))
         (* #8219: its node also cites def_unordered_pair (the statement speaks of {A, B}), so it is
            a premise-free rule instance, like the comprehension and choice axioms *)
         | "axm_pair_set"                  => SOME (Thm.PairSetAx (lv vA) (lv vB))
-        | "rul_in_t"                      => SOME (Thm.InT (Thm.A13 c0))
+        | "rul_in_t"                      => SOME (Thm.InT (A13 c0))
         | "def_description_binder"        => SOME (Thm.BinderDef "def_description" vx top [vz])
         | _ => NONE
   end

@@ -3,7 +3,7 @@
      (for f in 00_preamble 01_core_ast 02_globvars 03_printers 04_subst 05_rules \
        06_definitions 07_theorems; do echo "val _ = PolyML.use \"newchecker/$f.ML\";"; done; \
       echo 'val _ = PolyML.use "../tests/kernel_fm_code_splice.ML";') | poly -q --maxheap 3300
-   Expected: nine lines @@ok and no @@FAIL. *)
+   Expected: only lines @@ok. *)
 local open ThmWithPrf in
 fun ok s = print ("@@ok " ^ s ^ "\n")
 fun fail s = print ("@@FAIL " ^ s ^ "\n")
@@ -20,10 +20,38 @@ val _ = ok ("ForaR over Fm: " ^ stmt t2)
 (* 2. ForaL splices <x in x>: |- (x in x) -> (x in x) *)
 val _ = (ok ("ForaL splice: " ^ stmt (Cut t2 (ForaL (Fm_EQuote body) (code xin) vp (Ident Wau (Impl xin xin))))))
         handle e => fail ("ForaL splice: " ^ exnMessage e)
-(* 3. a reflective code <[[psi]] -> [[psi]]> is refused (restriction R, quasi-quotation) *)
+(* 3. a code of Fm_0+ is accepted: <[[psi]] -> [[psi]]>; a code with another reflective node, or
+   with [[psi]] bound inside the code, is refused (#8239) *)
 val aq : Truth.Expression = EAnti (EVar vq)
-val _ = (ForaL (Fm_EQuote body) (code (Impl aq aq)) vp (Ident Wau (Impl (Impl aq aq) (Impl aq aq))); fail "reflective code accepted")
-        handle _ => ok "reflective code refused"
+fun instance f = Cut t2 (ForaL (Fm_EQuote body) (code f) vp (Ident Wau (Impl f f)))
+val _ = ok ("schematic code: " ^ stmt (instance (Impl aq aq))) handle e => fail ("schematic code: " ^ exnMessage e)
+fun refused name f = (ignore (instance f); fail (name ^ ": accepted"))
+                     handle e => if String.isSubstring "reflective" (exnMessage e) then ok (name ^ ": refused")
+                                 else fail (name ^ ": other error " ^ exnMessage e)
+val _ = refused "code with Holds"
+          (EInject (HP (TpHolds (EInject (HA (ApStmt (Wau, Ctx_EQuote (XCtx []), Fm_EQuote Top)))))))
+val _ = refused "code with eval" (EEval (EVar vq))
+val _ = refused "code forall (psi : Fm). [[psi]]" (Fora (TyVariable_id (vq, TTruth_Expression)) aq)
+val _ = refused "code forall (psi : Class). [[psi]]" (Fora (TyVariable_id (vq, TClass)) aq)
+val _ = refused "code forall (psi : Fm). x in [[psi]]"
+          (Fora (TyVariable_id (vq, TTruth_Expression)) (EInject (HP (TpIn (CEVar vx, EAnti (EVar vq))))))
+(* 3a. the code variable psi may not be captured: forall (psi : s). [[phi]] at <[[psi]] -> [[psi]]> *)
+fun subst_under ty = Truth_Expression_subst (code (Impl aq aq)) Nat.zero vp (Fora (TyVariable_id (vq, ty)) ap)
+val _ = (case subst_under TTruth_Expression of NONE => ok "capture of a code variable refused"
+                                             | SOME _ => fail "capture of a code variable accepted")
+val _ = (case subst_under TClass of NONE => ok "capture under a class binder of that name refused"
+                                  | SOME _ => fail "capture under a class binder of that name accepted")
+(* 3b. the same for the argument of IFV *)
+val ifv = EInject (HP (TpIFV (EVar vx, EInject (HLT (VTruth (EVar vp))))))
+fun ifv_under v = Truth_Expression_subst (code (Impl aq aq)) Nat.zero vp (Fora (TyVariable_id (v, TTruth_Expression)) ifv)
+val _ = (case ifv_under vq of NONE => ok "capture in an IFV argument refused" | SOME _ => fail "capture in an IFV argument accepted")
+val _ = (case ifv_under (zero_name "chi") of SOME _ => ok "IFV argument" | NONE => fail "IFV argument refused")
+(* 3c. [[_a]] is admitted in a code, the object variable _a is not *)
+val ea = eigen_name "a"
+val aea : Truth.Expression = EAnti (EVar ea)
+val _ = (ignore (instance (Impl aea aea)); ok "eigenvariable as a code variable") handle e => fail ("eigenvariable as a code variable: " ^ exnMessage e)
+val _ = (ignore (instance (Impl aea (EInject (HP (TpIn (CEVar ea, CEVar ea)))))); fail "eigenvariable as an object variable accepted")
+        handle _ => ok "eigenvariable as an object variable refused"
 (* 4. capture is the meaning of [[.]]: forall x. [[phi]] at <x in x> is forall x. (x in x) *)
 val allx = Fora (TyVariable_id (vx, TClass)) ap
 val target = Fora (TyVariable_id (vx, TClass)) xin

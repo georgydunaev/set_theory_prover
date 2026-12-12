@@ -243,20 +243,20 @@ datatype
   'Truth_EXPRESSION * 'Prf_EXPRESSION
   |      PWeak_prf  of    ('Ctx_Expression_EXPRESSION) * 'Prf_EXPRESSION
   |     PInCtx_prf  of    ('Ctx_Expression_EXPRESSION) * 'Prf_EXPRESSION
-  |        PA0_prf  of 'VARIABLE
-  |        PA1_prf  of ('Ctx_Expression_EXPRESSION) * 'Truth_EXPRESSION * 'Truth_EXPRESSION
-  |        PA2_prf  of ('Ctx_Expression_EXPRESSION) * 'Truth_EXPRESSION * 'Truth_EXPRESSION * 'Truth_EXPRESSION
-  |        PA3_prf  of ('Ctx_Expression_EXPRESSION) * 'Truth_EXPRESSION * 'Truth_EXPRESSION
-  |        PA4_prf  of ('Ctx_Expression_EXPRESSION) * 'Truth_EXPRESSION * 'Truth_EXPRESSION
-  |        PA5_prf  of ('Ctx_Expression_EXPRESSION) * 'Truth_EXPRESSION * 'Truth_EXPRESSION
-  |        PA6_prf  of ('Ctx_Expression_EXPRESSION) * 'Truth_EXPRESSION * 'Truth_EXPRESSION
-  |        PA7_prf  of ('Ctx_Expression_EXPRESSION) * 'Truth_EXPRESSION * 'Truth_EXPRESSION
-  |        PA8_prf  of ('Ctx_Expression_EXPRESSION) * 'Truth_EXPRESSION * 'Truth_EXPRESSION * 'Truth_EXPRESSION
-  |        PA9_prf  of ('Ctx_Expression_EXPRESSION) * 'Truth_EXPRESSION
-  |       PA10_prf  of ('Ctx_Expression_EXPRESSION) * 'Truth_EXPRESSION * 'Truth_EXPRESSION
-  |       PA11_prf  of ('Ctx_Expression_EXPRESSION) * 'Truth_EXPRESSION
-  |       PA12_prf  of ('Ctx_Expression_EXPRESSION) * 'Truth_EXPRESSION
-  |       PA13_prf  of ('Ctx_Expression_EXPRESSION)
+  |        PA0_prf
+  |        PA1_prf
+  |        PA2_prf
+  |        PA3_prf
+  |        PA4_prf
+  |        PA5_prf
+  |        PA6_prf
+  |        PA7_prf
+  |        PA8_prf
+  |        PA9_prf
+  |       PA10_prf
+  |       PA11_prf
+  |       PA12_prf
+  |       PA13_prf
   |     PCredo_prf  of 'Prf_EXPRESSION
   |     POmnis_prf  of 'Prf_EXPRESSION
   (* rul_in_t (D7, operator 2026-12-03): a derivation in F that uses neither Omnis nor Credo
@@ -294,9 +294,9 @@ datatype
   |  PPowSetAx_prf  of  'Class_Expression_EXPRESSION
   (* [WHY] Operator 2026-12-10: the biconditional is introduced and eliminated by three axioms
      that use implication only; (A<->B) <-> ((A->B) /\ (B->A)) is the theorem thm_iff_conjunction. *)
-  |    PIffFwd_prf  of  'Truth_EXPRESSION * 'Truth_EXPRESSION
-  |    PIffBwd_prf  of  'Truth_EXPRESSION * 'Truth_EXPRESSION
-  |    PIffIntro_prf  of  'Truth_EXPRESSION * 'Truth_EXPRESSION
+  |    PIffFwd_prf
+  |    PIffBwd_prf
+  |    PIffIntro_prf
   | PKernelDef_prf  of   string * 'LVariable list
   | PLeftInSoundAx_prf of 'LVariable * 'LVariable * 'LVariable
   | PRightInSoundAx_prf of 'LVariable * 'LVariable * 'LVariable

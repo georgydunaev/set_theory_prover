@@ -49,7 +49,7 @@ It is discharged on an instance by the decision rules of §2.6.
 
 | Letter | Annotation (`E_Ty`) | Ranges over (restriction R, model §2) | `ForaL` instance |
 |---|---|---|---|
-| `𝛗 : Fm` | `TTruth_Expression` (exists) | object-level formula trees `Fm₀` | a variable of that sort, or a literal `‹φ›` with `φ ∈ Fm₀` |
+| `𝛗 : Fm` | `TTruth_Expression` (exists) | object-level formula trees `Fm₀` | a variable of that sort, or a literal `‹φ›` with `φ ∈ Fm₀⁺` (§1.4) |
 | `X : Class.Expression` | `TClass_Expression` | `Class₀` trees | a variable, or `‹t›` with `t ∈ Class₀` (already guarded, `07_theorems.ML:259`) |
 | `Γ : Ctx` | `TCtx_Expression` (exists) | lists of `Fm₀` codes | already guarded (`07_theorems.ML:272`) |
 | `v : Variable` | `TVariable` (exists) | user variable names (§2.4) | a literal name `⦃x⦄` |
@@ -87,7 +87,8 @@ current entry.
 
 Today `⟦·⟧` is a reflective constructor, so every schema counts as reflective. Define
 **`Fm₀⁺`**: the formulas whose only reflective nodes are `⟦v⟧` for a variable `v` of sort
-`Fm` or `Class.Expression`. Every R-instance of an `Fm₀⁺` formula lies in `Fm₀`.
+`Fm` or `Class.Expression` that no binder inside the formula binds (compared by name, any sort).
+Every R-instance of an `Fm₀⁺` formula lies in `Fm₀`; for `∀(𝛙 : Fm). ⟦𝛙⟧` this would be false.
 
 - Comprehension, definitions and quantifier instances accept `Fm₀⁺` bodies, for example
   `{z | ⟦𝛗⟧}` under `∀(𝛗 : Fm)`. Valid in `M_κ`: for each R-assignment the body is an
@@ -131,8 +132,8 @@ Every step keeps the kernel loadable. Each one is committed and pushed on its ow
 ### 2.3 Quantifier rules (`05_rules.ML`, `07_theorems.ML`)
 1. `ForaL`/`ExisR`: accept `VTruth_Expression ‹φ›`, `VTheory`, `Variable` and `Type` objects.
    Extend `quant_inst_guard` (`07_theorems.ML:238`): a formula-code instance must be a variable
-   or `‹φ›` with `φ ∈ Fm₀` and no eigenvariable name in it. A class-code instance has the same
-   rule; it exists already.
+   or `‹φ›` with `φ ∈ Fm₀⁺` and no eigenvariable name as an object variable in it. The splice is
+   refused under a binder of a code variable of `φ`. A class-code instance stays in `Class₀`.
 2. `ForaR`/`ExisL` over a code variable: the eigenvariable is a fresh code variable; no change
    beyond accepting the annotation.
 3. After every instantiation, normalise the result (§2.1.4).
@@ -229,7 +230,7 @@ discharges.
 
 | | Lemma | Where it is used |
 |---|---|---|
-| S1 | Substitution lemma for code variables with capturing splice: `V(e[‹φ›/𝛗], ρ) = V(e, ρ[𝛗 := φ])` for `φ ∈ Fm₀`. | `ForaL` with a code instance |
+| S1 | Substitution lemma for code variables with capturing splice: `V(e[‹φ›/𝛗], ρ) = V(e, ρ[𝛗 := t])` for `φ ∈ Fm₀⁺` with value `t` at `ρ`, no code variable of `φ` captured. Written: model paper, lemma "Splicing a code". | `ForaL` with a code instance |
 | S2 | `ForaR`/`ExisL` over a syntax sort: the quantifier ranges over R-values (`Fm₀`, `Class₀`, `{𝒯, ℱ}`, user names, annotations). | `ForaR` over codes |
 | S3 | Name spaces: no R-value contains an eigenvariable name, so `y ∉ FV(ρ(𝛗))`. | eigenvariable condition with `⟦𝛗⟧` in the context |
 | S4 | Instantiation closure of plain derivations: if `D` derives `S` with free code variables, then `D[σ]` derives `S[σ]` for every R-substitution `σ`. Induction on `D`, using S1 and S3. | `Omnis` on open premises; the clause `Holds(𝒯, ·)`; deriving `axm_meta_instantiation` |
@@ -308,12 +309,12 @@ display changes (steps 7, 10, 11).
    `simSubst` (`04_subst.ML`); before, both ignored them. Open: `CondFm` is still in `08_tactics.ML`;
    a variable of sort `Variable` cannot yet be instantiated by a literal name.
 6. Propositional axioms closed (`PA0`–`PA13`, `PIff*`) with tactics A1… (§2.5); `foundations.ML`.
-   Not started. Decided 2026-12-12 (#8239): (a) the guard of §1.2 accepts `‹φ›` with `φ ∈ Fm₀⁺`
-   (§1.4), needed for composites of letters such as `⟦𝛂⟧ ⟷ ⟦𝛃⟧` (`iff_def_derived`,
-   `entry_proofs.ML`); S1 is written for `Fm₀⁺` before the guard changes, and the refused cases get
-   tests in `tests/kernel_*.ML`; (b) `build_sequent_5_01`/`5_02` (`universe_definitions.ML`) drop
-   their conjuncts that are axiom instances at `Holds(…)`; (c) `PA0` has one fixed bound name;
-   (d) this step is one change of its own, without the class axioms of step 7.
+   Written 2026-12-12 (#8239): the kernel theorems are `Thm.A0_closed` … `Thm.IffIntro_closed`; the
+   tactics `A1 c f g`, … (`08_tactics.ML`) make the instances with `ForaL` and `Cut`, and first
+   rename the bound letters when an argument contains one of them. The guard of §1.2 accepts `‹φ›`
+   with `φ ∈ Fm₀⁺` (§1.4; S1 is `lem:splice` in `docs/models/mktd1_model.tex`). `PA0` has the one
+   bound name `K`. The entry formulas are read from the kernel theorems. Tests:
+   `tests/kernel_closed_axioms.ML`, `tests/kernel_fm_code_splice.ML`.
 7. Class axioms and definitions closed (`ComprAx`, `EpsInd`, `PowSet`, `Sigma*`, `Zeta*`, `IfDef`,
    `BinderDef`, `KernelDef`, `Eps*`, `LeftIn/RightIn`, `Heredity`, `SizeLim`,
    `PairSet`) and `Fm₀⁺` (§1.4).

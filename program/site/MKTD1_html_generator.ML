@@ -2116,7 +2116,7 @@ val _ = verify_kernel_entries_consistency ();
 
 fun section_info num_str =
   if String.isPrefix "1." num_str then
-    ("sec-1", "1. Propositional Logic (" ^ sec1_range_html ^ ")", "Classical propositional calculus axiom schemas (A01&ndash;A13) and Modus Ponens.")
+    ("sec-1", "1. Propositional Logic (" ^ sec1_range_html ^ ")", "Classical propositional calculus axioms (A01&ndash;A13), each one closed statement over formulas, and Modus Ponens.")
   else if String.isPrefix "2." num_str then
     ("sec-2", "2. Predicate Logic (" ^ sec2_range_html ^ ")", ("Quantifier instantiation, uniqueness quantifiers, variable-binding abstraction rules, and non-empty discourse domain over Classes in " ^ nameMKTD1 ^ "-theory."))
   else if String.isPrefix "3." num_str then
@@ -2312,9 +2312,9 @@ fun render_proof_term_row base_href ename =
       let
         val premise_note =
           if ename = "thm_loeb" then
-            ("(* " ^ nameMKTD1 ^ " kernel proof: first conjunct of Incompleteness" ^ nameMKTD1 ^ "Kernel.sequent_5_01_loeb, which rests on the unchecked postulate thm_loeb: *)\n")
+            ("(* " ^ nameMKTD1 ^ " kernel proof: Incompleteness" ^ nameMKTD1 ^ "Kernel.thm_5_01_loeb, which rests on the unchecked postulate thm_loeb: *)\n")
           else if ename = "thm_second_incompleteness" then
-            ("(* " ^ nameMKTD1 ^ " kernel proof: first conjunct of Incompleteness" ^ nameMKTD1 ^ "Kernel.sequent_5_02_second_incompleteness, which rests on the unchecked postulates thm_second_incompleteness and thm_loeb: *)\n")
+            ("(* " ^ nameMKTD1 ^ " kernel proof: Incompleteness" ^ nameMKTD1 ^ "Kernel.thm_5_02_second_incompleteness, which rests on the unchecked postulates thm_second_incompleteness and thm_loeb: *)\n")
           else ""
       in
         case lookup_thm_kernel_witness ename of

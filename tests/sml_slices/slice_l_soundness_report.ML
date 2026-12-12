@@ -27,6 +27,7 @@ val _ = PolyML.use "newchecker/04_subst.ML";
 val _ = PolyML.use "newchecker/05_rules.ML";
 val _ = PolyML.use "newchecker/06_definitions.ML";
 val _ = PolyML.use "newchecker/07_theorems.ML";
+val _ = PolyML.use "newchecker/08_tactics.ML";
 val _ = OS.FileSys.chDir "..";
 
 structure SliceL_SoundnessReport =
@@ -53,13 +54,13 @@ struct
      fn () => Thm.ForaL (Fm_EQuote (eqf (x, emp))) (EInject (HLO (VDec (emp, TSet)))) vx
                 (Thm.Ident Fau (eqf (x, emp)))),
     ("report: ExisR with VDec (0, Void) inhabits Void",
-     fn () => Thm.ExisR (Fm_EQuote top) (EInject (HLO (VDec (emp, hugf UVoid)))) vx (Thm.A13 c0)),
+     fn () => Thm.ExisR (Fm_EQuote top) (EInject (HLO (VDec (emp, hugf UVoid)))) vx (A13 c0)),
     ("restriction R: ExisR instantiating a class-term variable with <{x | Holds(F, [] |- T)}>",
-     fn () => Thm.ExisR (Fm_EQuote top) (cexpr (EInject (HQuote reflective_class))) vx (Thm.A13 c0)),
+     fn () => Thm.ExisR (Fm_EQuote top) (cexpr (EInject (HQuote reflective_class))) vx (A13 c0)),
     ("restriction R: ExisR instantiating a class-term variable with an antiquotation",
-     fn () => Thm.ExisR (Fm_EQuote top) (cexpr (EAnti (EVar vy))) vx (Thm.A13 c0)),
+     fn () => Thm.ExisR (Fm_EQuote top) (cexpr (EAnti (EVar vy))) vx (A13 c0)),
     ("restriction R: ExisR instantiating a context variable with [<Holds(F, [] |- T)>]",
-     fn () => Thm.ExisR (Fm_EQuote top) (ctxinst [Fm_EQuote holdsF]) vx (Thm.A13 c0))
+     fn () => Thm.ExisR (Fm_EQuote top) (ctxinst [Fm_EQuote holdsF]) vx (A13 c0))
   ]
 
   val accept = [
@@ -73,11 +74,11 @@ struct
      fn () => Thm.ForaL (Fm_EQuote (eqf (x, emp))) (EInject (HLO (VClass emp))) vx
                 (Thm.Ident Fau (eqf (emp, emp)))),
     ("restriction R: ExisR instantiating a class-term variable with the object-level <0>",
-     fn () => Thm.ExisR (Fm_EQuote top) (cexpr (EInject (HQuote emp))) vx (Thm.A13 c0)),
+     fn () => Thm.ExisR (Fm_EQuote top) (cexpr (EInject (HQuote emp))) vx (A13 c0)),
     ("restriction R: ExisR instantiating a class-term variable with a variable",
-     fn () => Thm.ExisR (Fm_EQuote top) (cexpr (EVar vy)) vx (Thm.A13 c0)),
+     fn () => Thm.ExisR (Fm_EQuote top) (cexpr (EVar vy)) vx (A13 c0)),
     ("restriction R: ExisR instantiating a context variable with [<T>]",
-     fn () => Thm.ExisR (Fm_EQuote top) (ctxinst [Fm_EQuote top]) vx (Thm.A13 c0))
+     fn () => Thm.ExisR (Fm_EQuote top) (ctxinst [Fm_EQuote top]) vx (A13 c0))
   ]
 
   (* #8111: rank-0 substitution must refuse when the variable occurs under an antiquotation,

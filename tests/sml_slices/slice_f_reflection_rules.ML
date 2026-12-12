@@ -16,6 +16,7 @@ val _ = PolyML.use "newchecker/04_subst.ML";
 val _ = PolyML.use "newchecker/05_rules.ML";
 val _ = PolyML.use "newchecker/06_definitions.ML";
 val _ = PolyML.use "newchecker/07_theorems.ML";
+val _ = PolyML.use "newchecker/08_tactics.ML";
 val _ = OS.FileSys.chDir "..";
 
 structure SliceF_ReflectionRules =
@@ -32,7 +33,7 @@ struct
 
   (* 1. Positive: Omnis reflects (F, [] |- Top) into (F, [] |- Holds(F, [] |- Top)),
         and Credo recovers (F, [] |- Top) when the outer theory is F and outer context is []. *)
-  val th_top = Thm.A13 ectx
+  val th_top = A13 ectx
   val th_omnis = Thm.Omnis th_top
   val th_credo = Thm.Credo th_omnis
   val ok1 = (Thm.Stmt_Expression th_credo = Thm.Stmt_Expression th_top)

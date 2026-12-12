@@ -112,7 +112,7 @@ elif grep -q "(PCheat_prf) has not been declared" "${TMP}/retired.log" \
 # 2. forging must fail
 step "2. forging (stmt, prf) : Thm is rejected"
 cp "${TMP}/k07.ML" "${TMP}/forge.ML"
-echo 'val forged : Thm = (Thm.Stmt_Expression (Thm.A13 (Ctx_EQuote (XCtx []))), Thm.prf (Thm.A13 (Ctx_EQuote (XCtx []))));' >> "${TMP}/forge.ML"
+echo 'val forged : Thm = (Thm.Stmt_Expression Thm.A13_closed, Thm.prf Thm.A13_closed);' >> "${TMP}/forge.ML"
 if (cd "${PROG}" && timeout 110 poly -q --maxheap 2000 --use "${TMP}/forge.ML" </dev/null > "${TMP}/forge.log" 2>&1); then
   bad "${TMP}/forge.log"
 elif grep -q "Pattern and expression have incompatible types" "${TMP}/forge.log"; then ok; else bad "${TMP}/forge.log"; fi
@@ -133,7 +133,7 @@ if grep -q "GDEF_REJECTED.*allowlist" "${TMP}/gdef.log"; then ok; else bad "${TM
 step "2e. named theorems: citation, footprint, unknown and taken names"
 cp "${TMP}/k07.ML" "${TMP}/named.ML"
 cat >> "${TMP}/named.ML" <<'EOF2'
-val verum = Thm.A13 (Ctx_EQuote (XCtx []));
+val verum = Thm.A13_closed;
 val cited = Thm.name_theorem "gate_verum" verum;
 val _ = if Thm.derive (Thm.prf cited) = Thm.Stmt_Expression verum
         then print "NAMED_DERIVE_OK\n" else print "NAMED_DERIVE_WRONG\n";
@@ -142,7 +142,7 @@ val _ = if Thm.axioms_used (Thm.prf cited) = ["axm_prop_verum"]
 val _ = (Thm.name_theorem "gate_verum" verum; print "NAMED_SAME_OK\n");
 val _ = (Thm.check (Prf_id (PThm_prf "gate_no_such_name")); print "NAMED_UNKNOWN_ACCEPTED\n")
         handle _ => print "NAMED_UNKNOWN_REJECTED\n";
-val _ = (Thm.name_theorem "gate_verum" (Thm.A0 GlobVar.vx); print "NAMED_TAKEN_ACCEPTED\n")
+val _ = (Thm.name_theorem "gate_verum" Thm.A0_closed; print "NAMED_TAKEN_ACCEPTED\n")
         handle _ => print "NAMED_TAKEN_REJECTED\n";
 EOF2
 (cd "${PROG}" && timeout 110 poly -q --maxheap 2000 --use "${TMP}/named.ML" </dev/null > "${TMP}/named.log" 2>&1)

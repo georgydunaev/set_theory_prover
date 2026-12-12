@@ -710,42 +710,45 @@ Other rules
 **)
 
 val Top = FTop;
-(** Rule: A0 **)
-fun A0_Stmt_Expression
-  (x:Variable)
-  : Stmt.Expression =
-  Stmt_Expression
-    Fau
-    (Ctx_EQuote (XCtx []))
-    ((Exis (TyVariable_id (x,TClass)) Top));
+(* [WHY] PLAN_9 section 2.5 (#8239): each propositional axiom is one closed statement. Its letters
+   alpha, beta, gamma are bound variables of sort Fm, so [[alpha]] ranges over the object-level
+   formulas; instances are made by ForaL (08_tactics.ML). *)
+fun closed_axiom (vs:Variable list) (f:Truth.Expression) : Stmt.Expression =
+  Stmt_Expression Fau (Ctx_EQuote (XCtx []))
+    (List.foldr (fn (v, g) => Fora (TyVariable_id (v, TTruth_Expression)) g) f vs);
 
+(** The class domain is not empty **)
+val A0_Stmt_Expression : Stmt.Expression =
+  closed_axiom [] (Exis (TyVariable_id (GlobVar.vK, TClass)) Top);
+
+local
+  val A : Truth.Expression = EAnti (EVar GlobVar.valpha)
+  val B : Truth.Expression = EAnti (EVar GlobVar.vbeta)
+  val C : Truth.Expression = EAnti (EVar GlobVar.vgamma)
+  val all1 = closed_axiom [GlobVar.valpha]
+  val all2 = closed_axiom [GlobVar.valpha, GlobVar.vbeta]
+  val all3 = closed_axiom [GlobVar.valpha, GlobVar.vbeta, GlobVar.vgamma]
+in
 (** Propositional Hilbert Axioms A1..A13 **)
-fun A1_Stmt_Expression (l:Ctx.Expression) (A:Truth.Expression) (B:Truth.Expression) : Stmt.Expression =
-  Stmt_Expression Fau l ((A --> (B --> A)));
-fun A2_Stmt_Expression (l:Ctx.Expression) (A:Truth.Expression) (B:Truth.Expression) (C:Truth.Expression) : Stmt.Expression =
-  Stmt_Expression Fau l (((A --> (B --> C)) --> ((A --> B) --> (A --> C))));
-fun A3_Stmt_Expression (l:Ctx.Expression) (A:Truth.Expression) (B:Truth.Expression) : Stmt.Expression =
-  Stmt_Expression Fau l (((A /\ B) --> A));
-fun A4_Stmt_Expression (l:Ctx.Expression) (A:Truth.Expression) (B:Truth.Expression) : Stmt.Expression =
-  Stmt_Expression Fau l (((A /\ B) --> B));
-fun A5_Stmt_Expression (l:Ctx.Expression) (A:Truth.Expression) (B:Truth.Expression) : Stmt.Expression =
-  Stmt_Expression Fau l ((A --> (B --> (A /\ B))));
-fun A6_Stmt_Expression (l:Ctx.Expression) (A:Truth.Expression) (B:Truth.Expression) : Stmt.Expression =
-  Stmt_Expression Fau l ((A --> (A \/ B)));
-fun A7_Stmt_Expression (l:Ctx.Expression) (A:Truth.Expression) (B:Truth.Expression) : Stmt.Expression =
-  Stmt_Expression Fau l ((B --> (A \/ B)));
-fun A8_Stmt_Expression (l:Ctx.Expression) (A:Truth.Expression) (B:Truth.Expression) (C:Truth.Expression) : Stmt.Expression =
-  Stmt_Expression Fau l (((A --> C) --> ((B --> C) --> ((A \/ B) --> C))));
-fun A9_Stmt_Expression (l:Ctx.Expression) (A:Truth.Expression) : Stmt.Expression =
-  Stmt_Expression Fau l (((Neg A) --> (A --> Bot)));
-fun A10_Stmt_Expression (l:Ctx.Expression) (A:Truth.Expression) (B:Truth.Expression) : Stmt.Expression =
-  Stmt_Expression Fau l (((A --> B) --> ((A --> (Neg B)) --> (Neg A))));
-fun A11_Stmt_Expression (l:Ctx.Expression) (A:Truth.Expression) : Stmt.Expression =
-  Stmt_Expression Fau l ((Bot --> A));
-fun A12_Stmt_Expression (l:Ctx.Expression) (A:Truth.Expression) : Stmt.Expression =
-  Stmt_Expression Fau l ((A \/ (Neg A)));
-fun A13_Stmt_Expression (l:Ctx.Expression) : Stmt.Expression =
-  Stmt_Expression Fau l (Top);
+val A1_Stmt_Expression = all2 (A --> (B --> A))
+val A2_Stmt_Expression = all3 ((A --> (B --> C)) --> ((A --> B) --> (A --> C)))
+val A3_Stmt_Expression = all2 ((A /\ B) --> A)
+val A4_Stmt_Expression = all2 ((A /\ B) --> B)
+val A5_Stmt_Expression = all2 (A --> (B --> (A /\ B)))
+val A6_Stmt_Expression = all2 (A --> (A \/ B))
+val A7_Stmt_Expression = all2 (B --> (A \/ B))
+val A8_Stmt_Expression = all3 ((A --> C) --> ((B --> C) --> ((A \/ B) --> C)))
+val A9_Stmt_Expression = all1 ((Neg A) --> (A --> Bot))
+val A10_Stmt_Expression = all2 ((A --> B) --> ((A --> (Neg B)) --> (Neg A)))
+val A11_Stmt_Expression = all1 (Bot --> A)
+val A12_Stmt_Expression = all1 (A \/ (Neg A))
+val A13_Stmt_Expression = closed_axiom [] Top
+(** The biconditional by implication only (operator 2026-12-10); the equivalence
+    (A<->B) <-> ((A-->B)/\(B-->A)) is the theorem thm_iff_conjunction, proved from these. **)
+val IffFwd_Stmt_Expression = all2 ((A<->B)-->(A-->B))
+val IffBwd_Stmt_Expression = all2 ((A<->B)-->(B-->A))
+val IffIntro_Stmt_Expression = all2 ((A-->B)-->((B-->A)-->(A<->B)))
+end;
 
 
 (** Co-Necessitation holds in F **)
@@ -832,20 +835,6 @@ fun MP_Stmt_Expression
   | _ => ERROR("MP: not even an implication.")
   else ERROR("MP: different theories.")
 ;
-
-(** The biconditional by implication only (operator 2026-12-10); the equivalence
-(A<->B) <-> ((A-->B)/\(B-->A)) is the theorem thm_iff_conjunction, proved from these.
-|- (A<->B) --> (A-->B)                      IffFwd
-|- (A<->B) --> (B-->A)                      IffBwd
-|- (A-->B) --> ((B-->A) --> (A<->B))        IffIntro
-**)
-fun IffFwd_Stmt_Expression (A:Truth.Expression) (B:Truth.Expression) : Stmt.Expression =
-  Stmt_Expression Fau (Ctx_EQuote (XCtx [])) ((A<->B)-->(A-->B));
-fun IffBwd_Stmt_Expression (A:Truth.Expression) (B:Truth.Expression) : Stmt.Expression =
-  Stmt_Expression Fau (Ctx_EQuote (XCtx [])) ((A<->B)-->(B-->A));
-fun IffIntro_Stmt_Expression (A:Truth.Expression) (B:Truth.Expression) : Stmt.Expression =
-  Stmt_Expression Fau (Ctx_EQuote (XCtx [])) ((A-->B)-->((B-->A)-->(A<->B)));
-
 
 (* forall A: forall B: (A=B <-> ((A \226\138\134 B)/\(B \226\138\134 A)) ) *)
 fun EqDef_Stmt_Expression

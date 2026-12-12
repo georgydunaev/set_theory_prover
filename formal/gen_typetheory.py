@@ -145,20 +145,20 @@ RSubst x:Tm[^Var] t:Tm[^LO] : Restr
 PWeakening {n} a:Tm[n:Fm] p:Tm[n:Prf] : n:Prf
 PWeak {n} g:Tm[n:Ctx] p:Tm[n:Prf] : n:Prf
 PInCtx {n} g:Tm[n:Ctx] p:Tm[n:Prf] : n:Prf
-PA0 {n} x:Tm[n:Var] : n:Prf
-PA1 {n} g:Tm[n:Ctx] a:Tm[n:Fm] b:Tm[n:Fm] : n:Prf
-PA2 {n} g:Tm[n:Ctx] a:Tm[n:Fm] b:Tm[n:Fm] c:Tm[n:Fm] : n:Prf
-PA3 {n} g:Tm[n:Ctx] a:Tm[n:Fm] b:Tm[n:Fm] : n:Prf
-PA4 {n} g:Tm[n:Ctx] a:Tm[n:Fm] b:Tm[n:Fm] : n:Prf
-PA5 {n} g:Tm[n:Ctx] a:Tm[n:Fm] b:Tm[n:Fm] : n:Prf
-PA6 {n} g:Tm[n:Ctx] a:Tm[n:Fm] b:Tm[n:Fm] : n:Prf
-PA7 {n} g:Tm[n:Ctx] a:Tm[n:Fm] b:Tm[n:Fm] : n:Prf
-PA8 {n} g:Tm[n:Ctx] a:Tm[n:Fm] b:Tm[n:Fm] c:Tm[n:Fm] : n:Prf
-PA9 {n} g:Tm[n:Ctx] a:Tm[n:Fm] : n:Prf
-PA10 {n} g:Tm[n:Ctx] a:Tm[n:Fm] b:Tm[n:Fm] : n:Prf
-PA11 {n} g:Tm[n:Ctx] a:Tm[n:Fm] : n:Prf
-PA12 {n} g:Tm[n:Ctx] a:Tm[n:Fm] : n:Prf
-PA13 {n} g:Tm[n:Ctx] : n:Prf
+PA0 {n} : n:Prf
+PA1 {n} : n:Prf
+PA2 {n} : n:Prf
+PA3 {n} : n:Prf
+PA4 {n} : n:Prf
+PA5 {n} : n:Prf
+PA6 {n} : n:Prf
+PA7 {n} : n:Prf
+PA8 {n} : n:Prf
+PA9 {n} : n:Prf
+PA10 {n} : n:Prf
+PA11 {n} : n:Prf
+PA12 {n} : n:Prf
+PA13 {n} : n:Prf
 PCredo {n} p:Tm[n:Prf] : n:Prf
 POmnis {n} p:Tm[n:Prf] : n:Prf
 PInT {n} p:Tm[n:Prf] : n:Prf
@@ -182,9 +182,9 @@ PExisL {n} a:Tm[n+1:Fm] x:Tm[n:Var] y:Tm[n:Var] ty:Tm[Huge] p:Tm[n:Prf] : n:Prf
 PComprAx {n} bnd:Tm[n:Bnd] : n:Prf
 PEpsIndAx {n} c:Tm[n:Cls] : n:Prf
 PPowSetAx {n} c:Tm[n:Cls] : n:Prf
-PIffFwd {n} a:Tm[n:Fm] b:Tm[n:Fm] : n:Prf
-PIffBwd {n} a:Tm[n:Fm] b:Tm[n:Fm] : n:Prf
-PIffIntro {n} a:Tm[n:Fm] b:Tm[n:Fm] : n:Prf
+PIffFwd {n} : n:Prf
+PIffBwd {n} : n:Prf
+PIffIntro {n} : n:Prf
 PKernelDef {n} f:String xs:Tm[*n:Var] : n:Prf
 PLeftInSoundAx {n} x:Tm[n:Var] y:Tm[n:Var] z:Tm[n:Var] : n:Prf
 PRightInSoundAx {n} x:Tm[n:Var] y:Tm[n:Var] z:Tm[n:Var] : n:Prf

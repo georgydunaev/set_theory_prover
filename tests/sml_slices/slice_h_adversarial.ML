@@ -18,6 +18,7 @@ val _ = PolyML.use "newchecker/04_subst.ML";
 val _ = PolyML.use "newchecker/05_rules.ML";
 val _ = PolyML.use "newchecker/06_definitions.ML";
 val _ = PolyML.use "newchecker/07_theorems.ML";
+val _ = PolyML.use "newchecker/08_tactics.ML";
 val _ = OS.FileSys.chDir "..";
 
 structure SliceH_Adversarial =
@@ -71,7 +72,7 @@ struct
        fn () => Thm.MP (Thm.Ident Tau (inF x y))
                   (Thm.Weak (ctx1 (inF x y)) (Thm.ImplR (Thm.Ident Fau (inF x y))))),
     ("Credo on a statement that is not (F, [] |- Holds(S))",
-       fn () => Thm.Credo (Thm.A13 ectx)),
+       fn () => Thm.Credo (A13 ectx)),
     ("ComprAx with a reflective formula",
        fn () => Thm.ComprAx (ClassBound vx metaFm)),
     ("IfDef with a reflective condition (D12)",

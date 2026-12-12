@@ -2343,32 +2343,6 @@ structure IncompletenessMKTD1Kernel = IncompletenessMKTD1KernelFn(
         ForaR (Fm_EQuote fm_compr) vx vx TClass th_compr
       end
 
-    fun build_sequent_5_01 () =
-      let
-        val pr_bot = Holds (Stmt_Expression Tau ectx (Bot))
-        val pr_pr_bot = Holds (Stmt_Expression Tau ectx (pr_bot))
-        val th_s = A2 ectx pr_bot pr_pr_bot pr_bot
-        val th_k = A1 ectx pr_bot pr_pr_bot
-        val th_top = A13 ectx
-        val th_loeb_cert = build_thm_5_01 ()
-      in
-        AndR th_loeb_cert (AndR th_s (AndR th_k (AndR th_top (AndR th_k th_s))))
-      end
-
-    fun build_sequent_5_02 () =
-      let
-        val pr_bot = Holds (Stmt_Expression Tau ectx (Bot))
-        val neg_pr_bot = Neg pr_bot
-        val pr_con = Holds (Stmt_Expression Tau ectx (neg_pr_bot))
-        val th_a9 = A9 ectx pr_bot
-        val th_a10 = A10 ectx pr_con pr_bot
-        val th_a1 = A1 ectx neg_pr_bot pr_con
-        val th_a2 = A2 ectx pr_con pr_bot Bot
-        val th_g2_cert = build_thm_5_02 ()
-        val th_loeb_cert = build_thm_5_01 ()
-      in
-        AndR th_g2_cert (AndR th_loeb_cert (AndR th_a9 (AndR th_a10 (AndR th_a1 th_a2))))
-      end
   end
 );
 

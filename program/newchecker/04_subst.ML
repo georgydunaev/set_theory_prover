@@ -217,33 +217,20 @@ fun Prf_isFree (ifz:isFree.state) (Prf_id p : Prf) : bool =
         (Ctx.Expression.isFree ifz c) orelse recPrf p
     | PInCtx_prf (c, p) =>
         (Ctx.Expression.isFree ifz c) orelse recPrf p
-    | PA0_prf v => isV v
-    | PA1_prf (c, f1, f2) =>
-        (Ctx.Expression.isFree ifz c) orelse (Truth.Expression.isFree ifz f1) orelse (Truth.Expression.isFree ifz f2)
-    | PA2_prf (c, f1, f2, f3) =>
-        (Ctx.Expression.isFree ifz c) orelse (Truth.Expression.isFree ifz f1) orelse (Truth.Expression.isFree ifz f2) orelse (Truth.Expression.isFree ifz f3)
-    | PA3_prf (c, f1, f2) =>
-        (Ctx.Expression.isFree ifz c) orelse (Truth.Expression.isFree ifz f1) orelse (Truth.Expression.isFree ifz f2)
-    | PA4_prf (c, f1, f2) =>
-        (Ctx.Expression.isFree ifz c) orelse (Truth.Expression.isFree ifz f1) orelse (Truth.Expression.isFree ifz f2)
-    | PA5_prf (c, f1, f2) =>
-        (Ctx.Expression.isFree ifz c) orelse (Truth.Expression.isFree ifz f1) orelse (Truth.Expression.isFree ifz f2)
-    | PA6_prf (c, f1, f2) =>
-        (Ctx.Expression.isFree ifz c) orelse (Truth.Expression.isFree ifz f1) orelse (Truth.Expression.isFree ifz f2)
-    | PA7_prf (c, f1, f2) =>
-        (Ctx.Expression.isFree ifz c) orelse (Truth.Expression.isFree ifz f1) orelse (Truth.Expression.isFree ifz f2)
-    | PA8_prf (c, f1, f2, f3) =>
-        (Ctx.Expression.isFree ifz c) orelse (Truth.Expression.isFree ifz f1) orelse (Truth.Expression.isFree ifz f2) orelse (Truth.Expression.isFree ifz f3)
-    | PA9_prf (c, f1) =>
-        (Ctx.Expression.isFree ifz c) orelse (Truth.Expression.isFree ifz f1)
-    | PA10_prf (c, f1, f2) =>
-        (Ctx.Expression.isFree ifz c) orelse (Truth.Expression.isFree ifz f1) orelse (Truth.Expression.isFree ifz f2)
-    | PA11_prf (c, f1) =>
-        (Ctx.Expression.isFree ifz c) orelse (Truth.Expression.isFree ifz f1)
-    | PA12_prf (c, f1) =>
-        (Ctx.Expression.isFree ifz c) orelse (Truth.Expression.isFree ifz f1)
-    | PA13_prf c =>
-        (Ctx.Expression.isFree ifz c)
+    | PA0_prf => false
+    | PA1_prf => false
+    | PA2_prf => false
+    | PA3_prf => false
+    | PA4_prf => false
+    | PA5_prf => false
+    | PA6_prf => false
+    | PA7_prf => false
+    | PA8_prf => false
+    | PA9_prf => false
+    | PA10_prf => false
+    | PA11_prf => false
+    | PA12_prf => false
+    | PA13_prf => false
     | PCredo_prf p => recPrf p
     | POmnis_prf p => recPrf p
     | PInT_prf p => recPrf p
@@ -288,15 +275,9 @@ fun Prf_isFree (ifz:isFree.state) (Prf_id p : Prf) : bool =
     | PEpsClassAx_prf bphi => Fm_TyBound_isFree ifz bphi
     | PEpsIndAx_prf K => Class.Expression.isFree ifz K
     | PPowSetAx_prf A => Class.Expression.isFree ifz A
-    | PIffFwd_prf (A, B) =>
-        (Truth.Expression.isFree ifz A)
-          orelse (Truth.Expression.isFree ifz B)
-    | PIffBwd_prf (A, B) =>
-        (Truth.Expression.isFree ifz A)
-          orelse (Truth.Expression.isFree ifz B)
-    | PIffIntro_prf (A, B) =>
-        (Truth.Expression.isFree ifz A)
-          orelse (Truth.Expression.isFree ifz B)
+    | PIffFwd_prf => false
+    | PIffBwd_prf => false
+    | PIffIntro_prf => false
     | PKernelDef_prf (_, lvs) => List.exists isLV lvs
     | PLeftInSoundAx_prf (X, Y, Z) => isLV X orelse isLV Y orelse isLV Z
     | PRightInSoundAx_prf (X, Y, W) => isLV X orelse isLV Y orelse isLV W
@@ -1208,8 +1189,10 @@ fun Fm_TyBound_simSubst (ssz:simSubst.state)
 
 
 (* [WHY] PLAN_9 step 3 (#8236): which quoted formulas and class terms may be spliced for a code
-   variable (06_definitions.ML sets the object-level tests; until then nothing is). *)
-val fm_code_splice_ok_ref : (Truth.Expression -> bool) ref = ref (fn _ => false);
+   variable (06_definitions.ML sets the tests; until then nothing is). A formula may
+   contain [[v]] for the code variables v that the first argument admits (Fm_0+, #8239). *)
+val fm_code_splice_ok_ref : ((Variable -> bool) -> Truth.Expression -> bool) ref =
+  ref (fn _ => fn _ => false);
 val class_code_splice_ok_ref : (Class.Expression -> bool) ref = ref (fn _ => false);
 
 (* [WHY] SOUNDNESS (#8206): LBound_state has already removed the substitution for a variable bound
@@ -1218,6 +1201,12 @@ val class_code_splice_ok_ref : (Class.Expression -> bool) ref = ref (fn _ => fal
    Returning the term unchanged dropped the substitution, and |- Bot was derivable. *)
 fun bound_here (ssz:simSubst.state) (v:Variable) : bool =
   List.exists (fn TyVariable_id (b, _) => Variable_eq b v) (#field_acc ssz);
+
+(* [WHY] SOUNDNESS (#8239, mktd1_model.tex, lemma "Splicing a code"): the object variables of a
+   spliced formula are captured on purpose, but its code variables denote their outer values, so
+   the splice is refused where a binder of that name, of any sort, stands around it. *)
+fun fm_code_enters (ssz:simSubst.state) (f:Truth.Expression) : bool =
+  (!fm_code_splice_ok_ref) (fn v => not (bound_here ssz v)) f;
 
 fun Class_Expression_simSubst
   (ssz:simSubst.state)
@@ -1368,7 +1357,7 @@ fun
      variables of f are captured by the binders around the antiquotation: that is the meaning,
      not a clash. A code variable inside a quotation denotes its outer value (quasi-quotation,
      #8194) and must not be captured, so the code is a variable not bound here, or the
-     quotation of an object-level formula (restriction R, #8161). Only at rank 0. *)
+     quotation of a formula of Fm_0+ (restriction R, #8161, #8239). Only at rank 0. *)
   | EAnti (EVar phi) =>
       (case List.find (fn RSubst (v, _) => Variable_eq v phi) (#field_rl ssz) of
          SOME (RSubst (_, EInject (HLO (VTruth_Expression c)))) =>
@@ -1376,7 +1365,7 @@ fun
            else if bound_here ssz phi then NONE
            else
              (case c of
-                EInject (HQuote f) => if (!fm_code_splice_ok_ref) f then SOME f else NONE
+                EInject (HQuote f) => if fm_code_enters ssz f then SOME f else NONE
               | EVar psi => if bound_here ssz psi then NONE else SOME (EAnti (EVar psi))
               | _ => NONE)
        | _ =>
@@ -1580,10 +1569,10 @@ fun refuse_if_occurs
   else SOME e;
 
 (* a code that may replace a code variable here: a quotation, or a variable that is not captured *)
-fun code_enters (ssz:simSubst.state) c : bool =
+fun code_enters quote_enters (ssz:simSubst.state) c : bool =
   #field_aqtcnt ssz = Nat.zero andalso
   (case c of
-     EInject (HQuote _) => true
+     EInject (HQuote e) => quote_enters e
    | EVar k => not (bound_here ssz k)
    | _ => false);
 
@@ -1596,12 +1585,12 @@ fun Large_Term_Expression_simSubst
       EInject (HLT (VTruth (EVar v))) =>
         (case active_subst ssz v of
            SOME (EInject (HLO (VTruth_Expression c))) =>
-             if code_enters ssz c then SOME (EInject (HLT (VTruth c))) else NONE
+             if code_enters (fm_code_enters ssz) ssz c then SOME (EInject (HLT (VTruth c))) else NONE
          | _ => other ())
     | EInject (HLT (VClass (EVar v))) =>
         (case active_subst ssz v of
            SOME (EInject (HLO (VClass_Expression c))) =>
-             if code_enters ssz c then SOME (EInject (HLT (VClass c))) else NONE
+             if code_enters (!class_code_splice_ok_ref) ssz c then SOME (EInject (HLT (VClass c))) else NONE
          | _ => other ())
     | _ => other ()
   end;

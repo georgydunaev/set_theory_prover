@@ -2,12 +2,12 @@
 val _ = OS.FileSys.chDir "program";
 val _ = List.app PolyML.use (List.map (fn name => "newchecker/" ^ name ^ ".ML")
   ["00_preamble", "01_core_ast", "02_globvars", "03_printers",
-   "04_subst", "05_rules", "06_definitions", "07_theorems"]);
+   "04_subst", "05_rules", "06_definitions", "07_theorems", "08_tactics"]);
 val _ = OS.FileSys.chDir "..";
 structure SliceV =
 struct
   fun rejected f = (f (); false) handle _ => true
-  val top = Thm.A13 (Ctx_EQuote (XCtx []))
+  val top = A13 (Ctx_EQuote (XCtx []))
   val top_hyp = Thm.Ident Fau Top
   val bot_hyp = Thm.Ident Fau Bot
   val top_id = Thm.ImplR top_hyp

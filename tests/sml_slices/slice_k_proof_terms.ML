@@ -29,6 +29,7 @@ val _ = PolyML.use "newchecker/04_subst.ML";
 val _ = PolyML.use "newchecker/05_rules.ML";
 val _ = PolyML.use "newchecker/06_definitions.ML";
 val _ = PolyML.use "newchecker/07_theorems.ML";
+val _ = PolyML.use "newchecker/08_tactics.ML";
 val _ = OS.FileSys.chDir "..";
 
 structure SliceK_ProofTerms =
@@ -48,24 +49,24 @@ struct
   val p_3_03 : Prf = Thm.prf (Thm.ProperClassDef (lv vK))
   val p_set_def : Prf = Thm.prf (Thm.SetDef (lv vB) (lv vx))
   val p_sub_def : Prf = Thm.prf (Thm.SubDef (lv vA) (lv vB) (lv vx))
-  val p_a1 : Prf = Thm.prf (Thm.A1 c0 A B)
-  val p_a13 : Prf = Thm.prf (Thm.A13 c0)
-  val p_mp : Prf = Thm.prf (Thm.MP (Thm.A13 c0) (Thm.A1 c0 top top))
+  val p_a1 : Prf = Thm.prf (A1 c0 A B)
+  val p_a13 : Prf = Thm.prf (A13 c0)
+  val p_mp : Prf = Thm.prf (Thm.MP (A13 c0) (A1 c0 top top))
   val p_left_in_sound : Prf = Thm.prf (Thm.LeftInSoundAx (lv vX) (lv vY) (lv vZ))
   val p_tarski : Prf = Thm.prf (Thm.TarskiAx ())
-  val p_omnis : Prf = Thm.prf (Thm.Omnis (Thm.A13 c0))
+  val p_omnis : Prf = Thm.prf (Thm.Omnis (A13 c0))
 
   (* 2. The kernel accepts each one and states what the theorem function says. *)
   val typed_cases : (string * Prf * Stmt.Expression) list = [
     ("def_is_proper_class ProperClassDef", p_3_03, Thm.Stmt_Expression (Thm.ProperClassDef (lv vK))),
     ("SetDef", p_set_def, Thm.Stmt_Expression (Thm.SetDef (lv vB) (lv vx))),
     ("SubDef", p_sub_def, Thm.Stmt_Expression (Thm.SubDef (lv vA) (lv vB) (lv vx))),
-    ("A1", p_a1, Thm.Stmt_Expression (Thm.A1 c0 A B)),
-    ("A13", p_a13, Thm.Stmt_Expression (Thm.A13 c0)),
-    ("MP", p_mp, Thm.Stmt_Expression (Thm.MP (Thm.A13 c0) (Thm.A1 c0 top top))),
+    ("A1", p_a1, Thm.Stmt_Expression (A1 c0 A B)),
+    ("A13", p_a13, Thm.Stmt_Expression (A13 c0)),
+    ("MP", p_mp, Thm.Stmt_Expression (Thm.MP (A13 c0) (A1 c0 top top))),
     ("LeftInSoundAx", p_left_in_sound, Thm.Stmt_Expression (Thm.LeftInSoundAx (lv vX) (lv vY) (lv vZ))),
     ("TarskiAx", p_tarski, Thm.Stmt_Expression (Thm.TarskiAx ())),
-    ("Omnis", p_omnis, Thm.Stmt_Expression (Thm.Omnis (Thm.A13 c0)))
+    ("Omnis", p_omnis, Thm.Stmt_Expression (Thm.Omnis (A13 c0)))
   ]
 
   fun derives (p, st) = (Thm.derive p = st) handle _ => false
@@ -83,7 +84,7 @@ struct
   val _ = KernelDefinitions.new_general_definition
             {name = "thm_loeb", bound_vars = [], body = fn _ => top}
   val th_unchecked = Thm.KernelDefByName "thm_loeb" []
-  val th_derived = Thm.MP th_unchecked (Thm.A1 c0 top top)
+  val th_derived = Thm.MP th_unchecked (A1 c0 top top)
   val flag_cases = [
     ("unchecked statement flags itself", Thm.unchecked_assumptions (Thm.prf th_unchecked) = ["thm_loeb"]),
     ("a theorem derived from it carries the flag", Thm.unchecked_assumptions (Thm.prf th_derived) = ["thm_loeb"]),

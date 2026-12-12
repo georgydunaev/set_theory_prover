@@ -187,9 +187,7 @@ The formula functor `Truth_p` provides three decidable syntactic side-condition 
 registered with `KernelDefinitions.new_general_definition`, whose closed body the kernel emits
 as a theorem without any check (an axiom schema; the allowed names are fixed in
 `general_definition_allowlist`, `newchecker/06_definitions.ML`). `thm_second_incompleteness` is postulated on its
-own; it is not obtained from `thm_loeb` inside the kernel. The "sequent" values
-`build_sequent_5_01/5_02` only conjoin (`AndR`) the postulate with unrelated propositional
-axiom instances, so they add no evidence. The derivation of `thm_second_incompleteness` from `thm_loeb` described in
+own; it is not obtained from `thm_loeb` inside the kernel. The derivation of `thm_second_incompleteness` from `thm_loeb` described in
 section 4.2 is the intended proof, not a checked one.
 
 ### 4.1 `thm_loeb` (`loeb_thm_entry_fm`, `foundations.ML:6806-6825`, `entries.ML:1405-1416`)

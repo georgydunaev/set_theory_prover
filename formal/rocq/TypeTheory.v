@@ -168,20 +168,20 @@ Inductive Tm : Srt -> Type :=
   | PWeakening {n : nat} (a : Tm (up n SFm)) (p : Tm (up n SPrf)) : Tm (up n SPrf)
   | PWeak {n : nat} (g : Tm (up n SCtx)) (p : Tm (up n SPrf)) : Tm (up n SPrf)
   | PInCtx {n : nat} (g : Tm (up n SCtx)) (p : Tm (up n SPrf)) : Tm (up n SPrf)
-  | PA0 {n : nat} (x : Tm (up n SVar)) : Tm (up n SPrf)
-  | PA1 {n : nat} (g : Tm (up n SCtx)) (a : Tm (up n SFm)) (b : Tm (up n SFm)) : Tm (up n SPrf)
-  | PA2 {n : nat} (g : Tm (up n SCtx)) (a : Tm (up n SFm)) (b : Tm (up n SFm)) (c : Tm (up n SFm)) : Tm (up n SPrf)
-  | PA3 {n : nat} (g : Tm (up n SCtx)) (a : Tm (up n SFm)) (b : Tm (up n SFm)) : Tm (up n SPrf)
-  | PA4 {n : nat} (g : Tm (up n SCtx)) (a : Tm (up n SFm)) (b : Tm (up n SFm)) : Tm (up n SPrf)
-  | PA5 {n : nat} (g : Tm (up n SCtx)) (a : Tm (up n SFm)) (b : Tm (up n SFm)) : Tm (up n SPrf)
-  | PA6 {n : nat} (g : Tm (up n SCtx)) (a : Tm (up n SFm)) (b : Tm (up n SFm)) : Tm (up n SPrf)
-  | PA7 {n : nat} (g : Tm (up n SCtx)) (a : Tm (up n SFm)) (b : Tm (up n SFm)) : Tm (up n SPrf)
-  | PA8 {n : nat} (g : Tm (up n SCtx)) (a : Tm (up n SFm)) (b : Tm (up n SFm)) (c : Tm (up n SFm)) : Tm (up n SPrf)
-  | PA9 {n : nat} (g : Tm (up n SCtx)) (a : Tm (up n SFm)) : Tm (up n SPrf)
-  | PA10 {n : nat} (g : Tm (up n SCtx)) (a : Tm (up n SFm)) (b : Tm (up n SFm)) : Tm (up n SPrf)
-  | PA11 {n : nat} (g : Tm (up n SCtx)) (a : Tm (up n SFm)) : Tm (up n SPrf)
-  | PA12 {n : nat} (g : Tm (up n SCtx)) (a : Tm (up n SFm)) : Tm (up n SPrf)
-  | PA13 {n : nat} (g : Tm (up n SCtx)) : Tm (up n SPrf)
+  | PA0 {n : nat} : Tm (up n SPrf)
+  | PA1 {n : nat} : Tm (up n SPrf)
+  | PA2 {n : nat} : Tm (up n SPrf)
+  | PA3 {n : nat} : Tm (up n SPrf)
+  | PA4 {n : nat} : Tm (up n SPrf)
+  | PA5 {n : nat} : Tm (up n SPrf)
+  | PA6 {n : nat} : Tm (up n SPrf)
+  | PA7 {n : nat} : Tm (up n SPrf)
+  | PA8 {n : nat} : Tm (up n SPrf)
+  | PA9 {n : nat} : Tm (up n SPrf)
+  | PA10 {n : nat} : Tm (up n SPrf)
+  | PA11 {n : nat} : Tm (up n SPrf)
+  | PA12 {n : nat} : Tm (up n SPrf)
+  | PA13 {n : nat} : Tm (up n SPrf)
   | PCredo {n : nat} (p : Tm (up n SPrf)) : Tm (up n SPrf)
   | POmnis {n : nat} (p : Tm (up n SPrf)) : Tm (up n SPrf)
   | PInT {n : nat} (p : Tm (up n SPrf)) : Tm (up n SPrf)
@@ -205,9 +205,9 @@ Inductive Tm : Srt -> Type :=
   | PComprAx {n : nat} (bnd : Tm (up n SBnd)) : Tm (up n SPrf)
   | PEpsIndAx {n : nat} (c : Tm (up n SCls)) : Tm (up n SPrf)
   | PPowSetAx {n : nat} (c : Tm (up n SCls)) : Tm (up n SPrf)
-  | PIffFwd {n : nat} (a : Tm (up n SFm)) (b : Tm (up n SFm)) : Tm (up n SPrf)
-  | PIffBwd {n : nat} (a : Tm (up n SFm)) (b : Tm (up n SFm)) : Tm (up n SPrf)
-  | PIffIntro {n : nat} (a : Tm (up n SFm)) (b : Tm (up n SFm)) : Tm (up n SPrf)
+  | PIffFwd {n : nat} : Tm (up n SPrf)
+  | PIffBwd {n : nat} : Tm (up n SPrf)
+  | PIffIntro {n : nat} : Tm (up n SPrf)
   | PKernelDef {n : nat} (f : string) (xs : Tm (SList (up n SVar))) : Tm (up n SPrf)
   | PLeftInSoundAx {n : nat} (x : Tm (up n SVar)) (y : Tm (up n SVar)) (z : Tm (up n SVar)) : Tm (up n SPrf)
   | PRightInSoundAx {n : nat} (x : Tm (up n SVar)) (y : Tm (up n SVar)) (z : Tm (up n SVar)) : Tm (up n SPrf)
@@ -330,20 +330,20 @@ Fixpoint occurs (needle : Name) {s : Srt} (t : Tm s) {struct t} : bool :=
   | PWeakening a p => orb (occurs needle a) (occurs needle p)
   | PWeak g p => orb (occurs needle g) (occurs needle p)
   | PInCtx g p => orb (occurs needle g) (occurs needle p)
-  | PA0 x => occurs needle x
-  | PA1 g a b => orb (occurs needle g) (orb (occurs needle a) (occurs needle b))
-  | PA2 g a b c => orb (occurs needle g) (orb (occurs needle a) (orb (occurs needle b) (occurs needle c)))
-  | PA3 g a b => orb (occurs needle g) (orb (occurs needle a) (occurs needle b))
-  | PA4 g a b => orb (occurs needle g) (orb (occurs needle a) (occurs needle b))
-  | PA5 g a b => orb (occurs needle g) (orb (occurs needle a) (occurs needle b))
-  | PA6 g a b => orb (occurs needle g) (orb (occurs needle a) (occurs needle b))
-  | PA7 g a b => orb (occurs needle g) (orb (occurs needle a) (occurs needle b))
-  | PA8 g a b c => orb (occurs needle g) (orb (occurs needle a) (orb (occurs needle b) (occurs needle c)))
-  | PA9 g a => orb (occurs needle g) (occurs needle a)
-  | PA10 g a b => orb (occurs needle g) (orb (occurs needle a) (occurs needle b))
-  | PA11 g a => orb (occurs needle g) (occurs needle a)
-  | PA12 g a => orb (occurs needle g) (occurs needle a)
-  | PA13 g => occurs needle g
+  | PA0 => false
+  | PA1 => false
+  | PA2 => false
+  | PA3 => false
+  | PA4 => false
+  | PA5 => false
+  | PA6 => false
+  | PA7 => false
+  | PA8 => false
+  | PA9 => false
+  | PA10 => false
+  | PA11 => false
+  | PA12 => false
+  | PA13 => false
   | PCredo p => occurs needle p
   | POmnis p => occurs needle p
   | PInT p => occurs needle p
@@ -367,9 +367,9 @@ Fixpoint occurs (needle : Name) {s : Srt} (t : Tm s) {struct t} : bool :=
   | PComprAx bnd => occurs needle bnd
   | PEpsIndAx c => occurs needle c
   | PPowSetAx c => occurs needle c
-  | PIffFwd a b => orb (occurs needle a) (occurs needle b)
-  | PIffBwd a b => orb (occurs needle a) (occurs needle b)
-  | PIffIntro a b => orb (occurs needle a) (occurs needle b)
+  | PIffFwd => false
+  | PIffBwd => false
+  | PIffIntro => false
   | PKernelDef _ xs => occurs needle xs
   | PLeftInSoundAx x y z => orb (occurs needle x) (orb (occurs needle y) (occurs needle z))
   | PRightInSoundAx x y z => orb (occurs needle x) (orb (occurs needle y) (occurs needle z))

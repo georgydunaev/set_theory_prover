@@ -43,8 +43,6 @@ sig
   val build_sequent_4_04 : unit -> kernel_thm
   val build_sequent_4_05 : unit -> kernel_thm
   val build_sequent_4_06 : unit -> kernel_thm
-  val build_sequent_5_01 : unit -> kernel_thm
-  val build_sequent_5_02 : unit -> kernel_thm
 end;
 
 functor IncompletenessMKTD1KernelFn (K : INCOMPLETENESS_MKTD1_KERNEL_INPUT) =
@@ -71,8 +69,6 @@ struct
   val sequent_4_04_at_most_one : kernel_thm = K.build_sequent_4_04 ()
   val sequent_4_05_exists_unique : kernel_thm = K.build_sequent_4_05 ()
   val sequent_4_06_comprehension : kernel_thm = K.build_sequent_4_06 ()
-  val sequent_5_01_loeb : kernel_thm = K.build_sequent_5_01 ()
-  val sequent_5_02_second_incompleteness : kernel_thm = K.build_sequent_5_02 ()
 
   val all_kernel_theorems : kernel_thm list = [
     thm_4_01_finiteness,
@@ -89,9 +85,7 @@ struct
     sequent_4_03_conecessitation,
     sequent_4_04_at_most_one,
     sequent_4_05_exists_unique,
-    sequent_4_06_comprehension,
-    sequent_5_01_loeb,
-    sequent_5_02_second_incompleteness
+    sequent_4_06_comprehension
   ]
 
   val _ =

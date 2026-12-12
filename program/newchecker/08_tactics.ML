@@ -16,6 +16,61 @@ type Tactic       = Goal -> Goal list * Validation
 (** definitions of formulas **)
 
 
+(** Instances of the propositional axioms **)
+(* [WHY] PLAN_9 section 2.5 (#8239): the axioms are closed statements. axiom_at [f, g] ax c proves
+   c |- B[f/alpha, g/beta] from ax = |- forall (alpha : Fm) (beta : Fm). B by ForaL and Cut, so every
+   instance passes quant_inst_guard: f and g are formulas of Fm_0+. *)
+local
+  val c0 = Ctx_EQuote (XCtx [])
+  fun at_formula (f : Truth.Expression, th : Thm) : Thm option =
+    case Thm.Stmt_Expression th of
+      EInject (HA (ApStmt (_, _, EInject (HQuote (EInject (HP (TpFora (Fm_TyBound_id (TyBound_id (TyVariable_id (v, _), B)))))))))) =>
+        let val code = EInject (HLO (VTruth_Expression (EInject (HQuote f))))
+        in Option.map (fn Bf => Cut th (ForaL (Fm_EQuote B) code v (Ident Fau Bf)))
+                      (Truth_Expression_subst code Nat.zero v B)
+        end
+    | _ => raise (excErr "instance of a propositional axiom: not a universal statement")
+  fun at_formulas fs th = List.foldl (fn (f, SOME t) => at_formula (f, t) | (_, NONE) => NONE) (SOME th) fs
+  fun conclusion th =
+    case Thm.Stmt_Expression th of
+      EInject (HA (ApStmt (_, _, EInject (HQuote f)))) => f
+    | _ => raise (excErr "instance of a propositional axiom: not a formula")
+  (* [WHY] alpha := [[beta]] -> [[alpha]] is refused under "forall (beta : Fm)": the code variable
+     would be captured. The axiom is then first renamed to the bound letters _1, _2, _3, which are
+     eigenvariable names and therefore occur in no library formula. *)
+  fun renamed n ax =
+    let val letters = List.tabulate (n, fn k => eigen_name (Int.toString (k + 1)))
+        fun close (v, th) = ForaR (Fm_EQuote (conclusion th)) v v TTruth_Expression th
+    in Option.map (fn th => List.foldr close th letters)
+                  (at_formulas (List.map (fn v => EAnti (EVar v)) letters) ax)
+    end
+  fun axiom_at (fs : Truth.Expression list) (ax : Thm) (c : Ctx.Expression) : Thm =
+    let val th = case at_formulas fs ax of
+                   SOME th => th
+                 | NONE => (case Option.mapPartial (at_formulas fs) (renamed (List.length fs) ax) of
+                              SOME th => th
+                            | NONE => raise (excErr "instance of a propositional axiom: not a formula of Fm_0+"))
+    in if c = c0 then th else Weak c th end
+in
+fun A1 c f g = axiom_at [f, g] A1_closed c
+fun A2 c f g h = axiom_at [f, g, h] A2_closed c
+fun A3 c f g = axiom_at [f, g] A3_closed c
+fun A4 c f g = axiom_at [f, g] A4_closed c
+fun A5 c f g = axiom_at [f, g] A5_closed c
+fun A6 c f g = axiom_at [f, g] A6_closed c
+fun A7 c f g = axiom_at [f, g] A7_closed c
+fun A8 c f g h = axiom_at [f, g, h] A8_closed c
+fun A9 c f = axiom_at [f] A9_closed c
+fun A10 c f g = axiom_at [f, g] A10_closed c
+fun A11 c f = axiom_at [f] A11_closed c
+fun A12 c f = axiom_at [f] A12_closed c
+fun A13 c = axiom_at [] A13_closed c
+fun IffFwd f g = axiom_at [f, g] IffFwd_closed c0
+fun IffBwd f g = axiom_at [f, g] IffBwd_closed c0
+fun IffIntro f g = axiom_at [f, g] IffIntro_closed c0
+end;
+
+
 (** Basic tactics **)
 (*
 type Goal         = Stmt_Expression (*Truth.Expression list * Truth_Expression*)

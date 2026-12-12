@@ -105,21 +105,22 @@ sig
   val ExisL : Truth.Expression.Expression -> Variable -> Variable -> Huge.Col.Expression -> Thm -> Thm
   val ExisR : Truth.Expression expression -> Large.Obj.Expression -> Variable -> Thm -> Thm
 
-  (* Hilbert-style propositional axioms in the Henkin theory *)
-  val A0 : Variable -> Thm
-  val A1 : Ctx.Expression -> Truth.Expression -> Truth.Expression -> Thm
-  val A2 : Ctx.Expression -> Truth.Expression -> Truth.Expression -> Truth.Expression -> Thm
-  val A3 : Ctx.Expression -> Truth.Expression -> Truth.Expression -> Thm
-  val A4 : Ctx.Expression -> Truth.Expression -> Truth.Expression -> Thm
-  val A5 : Ctx.Expression -> Truth.Expression -> Truth.Expression -> Thm
-  val A6 : Ctx.Expression -> Truth.Expression -> Truth.Expression -> Thm
-  val A7 : Ctx.Expression -> Truth.Expression -> Truth.Expression -> Thm
-  val A8 : Ctx.Expression -> Truth.Expression -> Truth.Expression -> Truth.Expression -> Thm
-  val A9 : Ctx.Expression -> Truth.Expression -> Thm
-  val A10 : Ctx.Expression -> Truth.Expression -> Truth.Expression -> Thm
-  val A11 : Ctx.Expression -> Truth.Expression -> Thm
-  val A12 : Ctx.Expression -> Truth.Expression -> Thm
-  val A13 : Ctx.Expression -> Thm
+  (* Hilbert-style propositional axioms in the Henkin theory, closed: forall (alpha : Fm) ... .
+     Instances: A1 c f g, ... in 08_tactics.ML (PLAN_9 section 2.5, #8239) *)
+  val A0_closed : Thm
+  val A1_closed : Thm
+  val A2_closed : Thm
+  val A3_closed : Thm
+  val A4_closed : Thm
+  val A5_closed : Thm
+  val A6_closed : Thm
+  val A7_closed : Thm
+  val A8_closed : Thm
+  val A9_closed : Thm
+  val A10_closed : Thm
+  val A11_closed : Thm
+  val A12_closed : Thm
+  val A13_closed : Thm
 
   (* MK/NBG axioms *)
   val ComprAx : Fm_TyBound_t -> Thm
@@ -148,9 +149,9 @@ sig
   (* conservative definitions *)
   val KernelDef : KernelDefinitions.def_cert -> LVariable list -> Thm
   val KernelDefByName : string -> LVariable list -> Thm
-  val IffFwd : Truth.Expression -> Truth.Expression -> Thm
-  val IffBwd : Truth.Expression -> Truth.Expression -> Thm
-  val IffIntro : Truth.Expression -> Truth.Expression -> Thm
+  val IffFwd_closed : Thm
+  val IffBwd_closed : Thm
+  val IffIntro_closed : Thm
   val EqDef : LVariable -> LVariable -> Thm
   val SubDef : LVariable -> LVariable -> LVariable -> Thm
   val SetDef : LVariable -> LVariable -> Thm
@@ -249,7 +250,14 @@ struct
      unrestricted. *)
   (* [WHY] PLAN_9 section 2.4 (#8237): a code instance may not contain a reserved eigenvariable
      name free; then [[phi]] never depends on one, which 04_subst.ML (isFree of EAnti) relies on. *)
-  fun no_eigen_fm f = not (List.exists is_eigen_name (KernelDefinitions.free_vars_fm f))
+  (* [WHY] #8239: the code variable _a of ForaR may stand as [[_a]] in a code: it is no object
+     variable, and its values contain no eigenvariable name. isFree for type Class says exactly
+     whether an eigenvariable name occurs outside an antiquotation. *)
+  fun no_eigen_fm f =
+    not (List.exists
+           (fn w => is_eigen_name w andalso
+                    Truth.Expression.isFree (isFree_cons [] (TyVariable_id (w, TClass)) Nat.zero) f)
+           (KernelDefinitions.free_vars_fm f))
   fun no_eigen_cl t = not (List.exists is_eigen_name (KernelDefinitions.free_vars_cl t))
   fun eigen_err rule = excErr (rule ^ ": a code instance may not contain a reserved eigenvariable name (#8237)")
   fun quant_inst_guard (rule: string) (A: Truth.Expression expression) (va: Large.Obj.Expression) : unit =
@@ -277,14 +285,15 @@ struct
              else raise (excErr (rule ^ ": an instance of a class-term variable must quote an object-level class term (restriction R, #8161)"))
          | _ => raise (excErr (rule ^ ": an instance of a class-term variable must be a variable or a quotation (restriction R, #8161)")))
     (* [WHY] PLAN_9 step 4 (#8237): a formula variable (sort Fm) takes a variable or the
-       quotation of an object-level formula, as a class-term variable does (restriction R). *)
+       quotation of a formula of Fm_0+ (#8239): its value at an R-assignment is in Fm_0
+       (restriction R; mktd1_model.tex, lemma "Splicing a code"). *)
     | (_, EInject (HLO (VTruth_Expression fe))) =>
         (case fe of
            EVar _ => ()
          | EInject (HQuote f) =>
              if not (no_eigen_fm f) then raise (eigen_err rule)
-             else if KernelDefinitions.is_object_level_fm0 f then ()
-             else raise (excErr (rule ^ ": an instance of a formula variable must quote an object-level formula (restriction R, #8161)"))
+             else if KernelDefinitions.is_schematic_level_fm0 (fn _ => true) f then ()
+             else raise (excErr (rule ^ ": an instance of a formula variable must quote a formula whose only reflective parts are free code variables (restriction R, #8161, #8239)"))
          | _ => raise (excErr (rule ^ ": an instance of a formula variable must be a variable or a quotation (restriction R, #8161)")))
     (* [WHY] Restriction R for contexts (2026-12-05, #8161): a context is a list of formula codes
        (mktd1_model.tex, signature), so a context variable is a syntax variable; assigned a
@@ -314,24 +323,24 @@ struct
   fun SubDef A' B' x' : Thm = (KernelDefinitions.lookup_stmt "def_subclass" [A', B', x'], SubDef_prf A' B' x');
   fun SetDef B' x' : Thm = (KernelDefinitions.lookup_stmt "def_is_set" [B', x'], SetDef_prf B' x');
 
-  fun A0 (x:Variable) : Thm = (A0_Stmt_Expression x, A0_prf x);
-  fun A1 (l:Ctx.Expression) (A:Truth.Expression) (B:Truth.Expression) : Thm = (A1_Stmt_Expression l A B, A1_prf l A B);
-  fun A2 (l:Ctx.Expression) (A:Truth.Expression) (B:Truth.Expression) (C:Truth.Expression) : Thm = (A2_Stmt_Expression l A B C, A2_prf l A B C);
-  fun A3 (l:Ctx.Expression) (A:Truth.Expression) (B:Truth.Expression) : Thm = (A3_Stmt_Expression l A B, A3_prf l A B);
-  fun A4 (l:Ctx.Expression) (A:Truth.Expression) (B:Truth.Expression) : Thm = (A4_Stmt_Expression l A B, A4_prf l A B);
-  fun A5 (l:Ctx.Expression) (A:Truth.Expression) (B:Truth.Expression) : Thm = (A5_Stmt_Expression l A B, A5_prf l A B);
-  fun A6 (l:Ctx.Expression) (A:Truth.Expression) (B:Truth.Expression) : Thm = (A6_Stmt_Expression l A B, A6_prf l A B);
-  fun A7 (l:Ctx.Expression) (A:Truth.Expression) (B:Truth.Expression) : Thm = (A7_Stmt_Expression l A B, A7_prf l A B);
-  fun A8 (l:Ctx.Expression) (A:Truth.Expression) (B:Truth.Expression) (C:Truth.Expression) : Thm = (A8_Stmt_Expression l A B C, A8_prf l A B C);
-  fun A9 (l:Ctx.Expression) (A:Truth.Expression) : Thm = (A9_Stmt_Expression l A, A9_prf l A);
-  fun A10 (l:Ctx.Expression) (A:Truth.Expression) (B:Truth.Expression) : Thm = (A10_Stmt_Expression l A B, A10_prf l A B);
-  fun A11 (l:Ctx.Expression) (A:Truth.Expression) : Thm = (A11_Stmt_Expression l A, A11_prf l A);
-  fun A12 (l:Ctx.Expression) (A:Truth.Expression) : Thm = (A12_Stmt_Expression l A, A12_prf l A);
-  fun A13 (l:Ctx.Expression) : Thm = (A13_Stmt_Expression l, A13_prf l);
+  val A0_closed : Thm = (A0_Stmt_Expression, A0_prf);
+  val A1_closed : Thm = (A1_Stmt_Expression, A1_prf);
+  val A2_closed : Thm = (A2_Stmt_Expression, A2_prf);
+  val A3_closed : Thm = (A3_Stmt_Expression, A3_prf);
+  val A4_closed : Thm = (A4_Stmt_Expression, A4_prf);
+  val A5_closed : Thm = (A5_Stmt_Expression, A5_prf);
+  val A6_closed : Thm = (A6_Stmt_Expression, A6_prf);
+  val A7_closed : Thm = (A7_Stmt_Expression, A7_prf);
+  val A8_closed : Thm = (A8_Stmt_Expression, A8_prf);
+  val A9_closed : Thm = (A9_Stmt_Expression, A9_prf);
+  val A10_closed : Thm = (A10_Stmt_Expression, A10_prf);
+  val A11_closed : Thm = (A11_Stmt_Expression, A11_prf);
+  val A12_closed : Thm = (A12_Stmt_Expression, A12_prf);
+  val A13_closed : Thm = (A13_Stmt_Expression, A13_prf);
   val MP = app o app (MP_Stmt_Expression,MP_prf);
-  fun IffFwd (A:Truth.Expression) (B:Truth.Expression) : Thm = (IffFwd_Stmt_Expression A B, IffFwd_prf A B);
-  fun IffBwd (A:Truth.Expression) (B:Truth.Expression) : Thm = (IffBwd_Stmt_Expression A B, IffBwd_prf A B);
-  fun IffIntro (A:Truth.Expression) (B:Truth.Expression) : Thm = (IffIntro_Stmt_Expression A B, IffIntro_prf A B);
+  val IffFwd_closed : Thm = (IffFwd_Stmt_Expression, IffFwd_prf);
+  val IffBwd_closed : Thm = (IffBwd_Stmt_Expression, IffBwd_prf);
+  val IffIntro_closed : Thm = (IffIntro_Stmt_Expression, IffIntro_prf);
   fun EqDef (A':LVariable) (B':LVariable) : Thm = (KernelDefinitions.lookup_stmt "def_class_eq" [A', B'], EqDef_prf A' B');
   fun ComprAx (bphi as Fm_TyBound_id (TyBound_id (_, phi)) : Fm_TyBound_t) : Thm =
     if KernelDefinitions.is_object_level_fm0 phi then
@@ -431,20 +440,20 @@ struct
   | POmnis_prf     (p1) => [p1]
   | PInT_prf       (p1) => [p1]
 
-  | PA0_prf v => []
-  | PA1_prf _ => []
-  | PA2_prf _ => []
-  | PA3_prf _ => []
-  | PA4_prf _ => []
-  | PA5_prf _ => []
-  | PA6_prf _ => []
-  | PA7_prf _ => []
-  | PA8_prf _ => []
-  | PA9_prf _ => []
-  | PA10_prf _ => []
-  | PA11_prf _ => []
-  | PA12_prf _ => []
-  | PA13_prf _ => []
+  | PA0_prf => []
+  | PA1_prf => []
+  | PA2_prf => []
+  | PA3_prf => []
+  | PA4_prf => []
+  | PA5_prf => []
+  | PA6_prf => []
+  | PA7_prf => []
+  | PA8_prf => []
+  | PA9_prf => []
+  | PA10_prf => []
+  | PA11_prf => []
+  | PA12_prf => []
+  | PA13_prf => []
   | PMP_prf (p1,p2) => [p1, p2]
   | PIdent_prf a => []
   | PCut_prf (p1, p2) => [p1, p2]
@@ -472,9 +481,9 @@ struct
   | PPowSetAx_prf A        => []
 
   
-  | PIffFwd_prf   (A,B) => []
-  | PIffBwd_prf   (A,B) => []
-  | PIffIntro_prf   (A,B) => []
+  | PIffFwd_prf => []
+  | PIffBwd_prf => []
+  | PIffIntro_prf => []
   | PKernelDef_prf _ => []
   | PLeftInSoundAx_prf _ => []
   | PRightInSoundAx_prf _ => []
@@ -570,20 +579,20 @@ struct
      | PWeakening_prf _ => ()
      | PWeak_prf _ => ()
      | PInCtx_prf _ => ()
-     | PA0_prf _ => ()
-     | PA1_prf _ => ()
-     | PA2_prf _ => ()
-     | PA3_prf _ => ()
-     | PA4_prf _ => ()
-     | PA5_prf _ => ()
-     | PA6_prf _ => ()
-     | PA7_prf _ => ()
-     | PA8_prf _ => ()
-     | PA9_prf _ => ()
-     | PA10_prf _ => ()
-     | PA11_prf _ => ()
-     | PA12_prf _ => ()
-     | PA13_prf _ => ()
+     | PA0_prf => ()
+     | PA1_prf => ()
+     | PA2_prf => ()
+     | PA3_prf => ()
+     | PA4_prf => ()
+     | PA5_prf => ()
+     | PA6_prf => ()
+     | PA7_prf => ()
+     | PA8_prf => ()
+     | PA9_prf => ()
+     | PA10_prf => ()
+     | PA11_prf => ()
+     | PA12_prf => ()
+     | PA13_prf => ()
      | PInT_prf _ => ()
      | PMP_prf _ => ()
      | PIdent_prf _ => ()
@@ -605,9 +614,9 @@ struct
      | PComprAx_prf _ => ()
      | PEpsIndAx_prf _ => ()
      | PPowSetAx_prf _ => ()
-     | PIffFwd_prf _ => ()
-     | PIffBwd_prf _ => ()
-     | PIffIntro_prf _ => ()
+     | PIffFwd_prf => ()
+     | PIffBwd_prf => ()
+     | PIffIntro_prf => ()
      | PLeftInSoundAx_prf _ => ()
      | PRightInSoundAx_prf _ => ()
      | PHeredityAx_prf _ => ()
@@ -653,20 +662,20 @@ struct
      | PWeakening_prf _ => NONE
      | PWeak_prf _ => NONE
      | PInCtx_prf _ => NONE
-     | PA0_prf _ => NONE
-     | PA1_prf _ => NONE
-     | PA2_prf _ => NONE
-     | PA3_prf _ => NONE
-     | PA4_prf _ => NONE
-     | PA5_prf _ => NONE
-     | PA6_prf _ => NONE
-     | PA7_prf _ => NONE
-     | PA8_prf _ => NONE
-     | PA9_prf _ => NONE
-     | PA10_prf _ => NONE
-     | PA11_prf _ => NONE
-     | PA12_prf _ => NONE
-     | PA13_prf _ => NONE
+     | PA0_prf => NONE
+     | PA1_prf => NONE
+     | PA2_prf => NONE
+     | PA3_prf => NONE
+     | PA4_prf => NONE
+     | PA5_prf => NONE
+     | PA6_prf => NONE
+     | PA7_prf => NONE
+     | PA8_prf => NONE
+     | PA9_prf => NONE
+     | PA10_prf => NONE
+     | PA11_prf => NONE
+     | PA12_prf => NONE
+     | PA13_prf => NONE
      | PMP_prf _ => NONE
      | PIdent_prf _ => NONE
      | PCut_prf _ => NONE
@@ -694,9 +703,9 @@ struct
      | PPairSetAx_prf _ => NONE
      | PEpsChoiceAx_prf _ => NONE
      | PEpsClassAx_prf _ => SOME "Class epsilon"
-     | PIffFwd_prf _ => NONE
-     | PIffBwd_prf _ => NONE
-     | PIffIntro_prf _ => NONE
+     | PIffFwd_prf => NONE
+     | PIffBwd_prf => NONE
+     | PIffIntro_prf => NONE
      | PBinderDef_prf _ => NONE
      | PIfDef_prf _ => NONE
      | POmegaSetAx_prf => NONE
@@ -746,20 +755,20 @@ struct
       PWeakening_prf (A,p1) => Weakening_Stmt_Expression A (premise p1)
     | PWeak_prf      (l,p1) => Weak_Stmt_Expression      l (premise p1)
     | PInCtx_prf     (l,p1) => InCtx_Stmt_Expression     l (premise p1)
-    | PA0_prf v => A0_Stmt_Expression v
-    | PA1_prf (c,f1,f2) => A1_Stmt_Expression c f1 f2
-    | PA2_prf (c,f1,f2,f3) => A2_Stmt_Expression c f1 f2 f3
-    | PA3_prf (c,f1,f2) => A3_Stmt_Expression c f1 f2
-    | PA4_prf (c,f1,f2) => A4_Stmt_Expression c f1 f2
-    | PA5_prf (c,f1,f2) => A5_Stmt_Expression c f1 f2
-    | PA6_prf (c,f1,f2) => A6_Stmt_Expression c f1 f2
-    | PA7_prf (c,f1,f2) => A7_Stmt_Expression c f1 f2
-    | PA8_prf (c,f1,f2,f3) => A8_Stmt_Expression c f1 f2 f3
-    | PA9_prf (c,f1) => A9_Stmt_Expression c f1
-    | PA10_prf (c,f1,f2) => A10_Stmt_Expression c f1 f2
-    | PA11_prf (c,f1) => A11_Stmt_Expression c f1
-    | PA12_prf (c,f1) => A12_Stmt_Expression c f1
-    | PA13_prf c => A13_Stmt_Expression c
+    | PA0_prf => A0_Stmt_Expression
+    | PA1_prf => A1_Stmt_Expression
+    | PA2_prf => A2_Stmt_Expression
+    | PA3_prf => A3_Stmt_Expression
+    | PA4_prf => A4_Stmt_Expression
+    | PA5_prf => A5_Stmt_Expression
+    | PA6_prf => A6_Stmt_Expression
+    | PA7_prf => A7_Stmt_Expression
+    | PA8_prf => A8_Stmt_Expression
+    | PA9_prf => A9_Stmt_Expression
+    | PA10_prf => A10_Stmt_Expression
+    | PA11_prf => A11_Stmt_Expression
+    | PA12_prf => A12_Stmt_Expression
+    | PA13_prf => A13_Stmt_Expression
     | _ => case p of
       PCredo_prf     (p1) => Credo_Stmt_Expression (premise p1)
     | POmnis_prf     (p1) => Omnis_Stmt_Expression (premise p1)
@@ -796,9 +805,9 @@ struct
     | _ => case p of PPowSetAx_prf A        => PowSetAx_Stmt_Expression A
 
     
-    | _ => case p of PIffFwd_prf  (A,B) => IffFwd_Stmt_Expression A B
-    | _ => case p of PIffBwd_prf  (A,B) => IffBwd_Stmt_Expression A B
-    | _ => case p of PIffIntro_prf  (A,B) => IffIntro_Stmt_Expression A B
+    | _ => case p of PIffFwd_prf => IffFwd_Stmt_Expression
+    | _ => case p of PIffBwd_prf => IffBwd_Stmt_Expression
+    | _ => case p of PIffIntro_prf => IffIntro_Stmt_Expression
     | PKernelDef_prf (nm, vars) => KernelDefinitions.lookup_stmt nm vars
     | PLeftInSoundAx_prf (X,Y,Z) => LeftInSoundAx_Stmt_Expression X Y Z
     | PRightInSoundAx_prf (X,Y,W) => RightInSoundAx_Stmt_Expression X Y W
@@ -862,25 +871,25 @@ struct
       PWeakening_prf (A,p1) => Weakening A (check p1)
     | PWeak_prf      (l,p1) => Weak      l (check p1)
     | PInCtx_prf     (l,p1) => InCtx     l (check p1)
-    | PA0_prf v => A0 v
+    | PA0_prf => A0_closed
 
     | POmnis_prf p1 => Omnis (check p1)
     | PInT_prf p1 => InT (check p1)
     | PCredo_prf p1 => Credo (check p1)
 
-    | PA1_prf (c,f1,f2) => A1 c f1 f2
-    | PA2_prf (c,f1,f2,f3) => A2 c f1 f2 f3
-    | PA3_prf (c,f1,f2) => A3 c f1 f2
-    | PA4_prf (c,f1,f2) => A4 c f1 f2
-    | PA5_prf (c,f1,f2) => A5 c f1 f2
-    | PA6_prf (c,f1,f2) => A6 c f1 f2
-    | PA7_prf (c,f1,f2) => A7 c f1 f2
-    | PA8_prf (c,f1,f2,f3) => A8 c f1 f2 f3
-    | PA9_prf (c,f1) => A9 c f1
-    | PA10_prf (c,f1,f2) => A10 c f1 f2
-    | PA11_prf (c,f1) => A11 c f1
-    | PA12_prf (c,f1) => A12 c f1
-    | PA13_prf c => A13 c
+    | PA1_prf => A1_closed
+    | PA2_prf => A2_closed
+    | PA3_prf => A3_closed
+    | PA4_prf => A4_closed
+    | PA5_prf => A5_closed
+    | PA6_prf => A6_closed
+    | PA7_prf => A7_closed
+    | PA8_prf => A8_closed
+    | PA9_prf => A9_closed
+    | PA10_prf => A10_closed
+    | PA11_prf => A11_closed
+    | PA12_prf => A12_closed
+    | PA13_prf => A13_closed
     | PMP_prf (p1,p2) => MP (check p1) (check p2)
     | PIdent_prf (th,a) => Ident th a
     | PCut_prf (p1, p2) => Cut (check p1) (check p2)
@@ -912,9 +921,9 @@ struct
     | PPowSetAx_prf A        => PowSetAx A
 
     
-    | PIffFwd_prf  (A,B) => IffFwd A B
-    | PIffBwd_prf  (A,B) => IffBwd A B
-    | PIffIntro_prf  (A,B) => IffIntro A B
+    | PIffFwd_prf => IffFwd_closed
+    | PIffBwd_prf => IffBwd_closed
+    | PIffIntro_prf => IffIntro_closed
     | PKernelDef_prf (nm, vars) => KernelDefByName nm vars
     | PLeftInSoundAx_prf (X,Y,Z) => LeftInSoundAx X Y Z
     | PRightInSoundAx_prf (X,Y,W) => RightInSoundAx X Y W
@@ -990,20 +999,20 @@ struct
     in (newthm, (acc,oldthm,oldln+ln+1)::h) end
   and checkPlus (acc:int) (Prf_id p:Prf) (ln:int): Thm * ((int * Thm * int) list) =
   case p of
-    PA0_prf v => (A0 v, [])
-  | PA1_prf (c,f1,f2) => (A1 c f1 f2, [])
-  | PA2_prf (c,f1,f2,f3) => (A2 c f1 f2 f3, [])
-  | PA3_prf (c,f1,f2) => (A3 c f1 f2, [])
-  | PA4_prf (c,f1,f2) => (A4 c f1 f2, [])
-  | PA5_prf (c,f1,f2) => (A5 c f1 f2, [])
-  | PA6_prf (c,f1,f2) => (A6 c f1 f2, [])
-  | PA7_prf (c,f1,f2) => (A7 c f1 f2, [])
-  | PA8_prf (c,f1,f2,f3) => (A8 c f1 f2 f3, [])
-  | PA9_prf (c,f1) => (A9 c f1, [])
-  | PA10_prf (c,f1,f2) => (A10 c f1 f2, [])
-  | PA11_prf (c,f1) => (A11 c f1, [])
-  | PA12_prf (c,f1) => (A12 c f1, [])
-  | PA13_prf c => (A13 c, [])
+    PA0_prf => (A0_closed, [])
+  | PA1_prf => (A1_closed, [])
+  | PA2_prf => (A2_closed, [])
+  | PA3_prf => (A3_closed, [])
+  | PA4_prf => (A4_closed, [])
+  | PA5_prf => (A5_closed, [])
+  | PA6_prf => (A6_closed, [])
+  | PA7_prf => (A7_closed, [])
+  | PA8_prf => (A8_closed, [])
+  | PA9_prf => (A9_closed, [])
+  | PA10_prf => (A10_closed, [])
+  | PA11_prf => (A11_closed, [])
+  | PA12_prf => (A12_closed, [])
+  | PA13_prf => (A13_closed, [])
   | PIdent_prf (th,a) => (Ident th a, [])
   | PImplR_prf p => (
     let
@@ -1178,9 +1187,9 @@ struct
         raise (excErr "checkPlus: PComprAx_prf requires object-level formula phi in Fm_0 (no TpHolds/EEval/FFI/IFV)")
   | PEpsIndAx_prf K => (EpsIndAx K, [])
   | PPowSetAx_prf A => (PowSetAx A, [])
-  | PIffFwd_prf (A, B) => (IffFwd A B, [])
-  | PIffBwd_prf (A, B) => (IffBwd A B, [])
-  | PIffIntro_prf (A, B) => (IffIntro A B, [])
+  | PIffFwd_prf => (IffFwd_closed, [])
+  | PIffBwd_prf => (IffBwd_closed, [])
+  | PIffIntro_prf => (IffIntro_closed, [])
   | PKernelDef_prf (nm, vars) => (KernelDefByName nm vars, [])
   | PLeftInSoundAx_prf (X, Y, Z) => (LeftInSoundAx X Y Z, [])
   | PRightInSoundAx_prf (X, Y, W) => (RightInSoundAx X Y W, [])
@@ -1206,20 +1215,20 @@ struct
   (* Ticket 7511: Modular 3-Pass Proof Checking Pipeline & Fast Subgoal Solver *)
   fun syntacticVerifyRule (Prf_id p : Prf) : bool =
     case p of
-        PA0_prf _ => true
-      | PA1_prf _ => true
-      | PA2_prf _ => true
-      | PA3_prf _ => true
-      | PA4_prf _ => true
-      | PA5_prf _ => true
-      | PA6_prf _ => true
-      | PA7_prf _ => true
-      | PA8_prf _ => true
-      | PA9_prf _ => true
-      | PA10_prf _ => true
-      | PA11_prf _ => true
-      | PA12_prf _ => true
-      | PA13_prf _ => true
+        PA0_prf => true
+      | PA1_prf => true
+      | PA2_prf => true
+      | PA3_prf => true
+      | PA4_prf => true
+      | PA5_prf => true
+      | PA6_prf => true
+      | PA7_prf => true
+      | PA8_prf => true
+      | PA9_prf => true
+      | PA10_prf => true
+      | PA11_prf => true
+      | PA12_prf => true
+      | PA13_prf => true
       | PIdent_prf _ => true
       | PImplR_prf _ => true
       | PAnd1L_prf _ => true
@@ -1248,9 +1257,9 @@ struct
           else raise (excErr "syntacticVerifyPass: PComprAx_prf requires object-level formula phi in Fm_0 (no TpHolds/EEval/FFI/IFV)")
       | PEpsIndAx_prf _ => true
       | PPowSetAx_prf _ => true
-      | PIffFwd_prf _ => true
-      | PIffBwd_prf _ => true
-      | PIffIntro_prf _ => true
+      | PIffFwd_prf => true
+      | PIffBwd_prf => true
+      | PIffIntro_prf => true
       | PKernelDef_prf (nm, _) =>
           if KernelDefinitions.is_registered nm then true
           else raise (excErr ("syntacticVerifyPass: unregistered kernel definition " ^ nm))
@@ -1310,23 +1319,23 @@ struct
     List.foldl (fn (q, acc) => merge_unique_strs acc (axioms_used_by_rule q)) [] (distinct_nodes p)
   and axioms_used_by_rule (Prf_id p : Prf) : string list =
     case p of
-        PA0_prf _ => ["axm_discourse_non_empty"]
-      | PA1_prf _ => ["axm_prop_weakening"]
-      | PA2_prf _ => ["axm_prop_frege"]
-      | PA3_prf _ => ["axm_prop_conj_left"]
-      | PA4_prf _ => ["axm_prop_conj_right"]
-      | PA5_prf _ => ["axm_prop_conj_intro"]
-      | PA6_prf _ => ["axm_prop_disj_left"]
-      | PA7_prf _ => ["axm_prop_disj_right"]
-      | PA8_prf _ => ["axm_prop_disj_elim"]
-      | PA9_prf _ => ["axm_prop_neg_elim"]
-      | PA10_prf _ => ["axm_prop_neg_intro"]
-      | PA11_prf _ => ["axm_prop_ex_falso"]
-      | PA12_prf _ => ["axm_prop_excluded_middle"]
-      | PA13_prf _ => ["axm_prop_verum"]
-      | PIffFwd_prf _ => ["axm_prop_iff_forward"]
-      | PIffBwd_prf _ => ["axm_prop_iff_backward"]
-      | PIffIntro_prf _ => ["axm_prop_iff_intro"]
+        PA0_prf => ["axm_discourse_non_empty"]
+      | PA1_prf => ["axm_prop_weakening"]
+      | PA2_prf => ["axm_prop_frege"]
+      | PA3_prf => ["axm_prop_conj_left"]
+      | PA4_prf => ["axm_prop_conj_right"]
+      | PA5_prf => ["axm_prop_conj_intro"]
+      | PA6_prf => ["axm_prop_disj_left"]
+      | PA7_prf => ["axm_prop_disj_right"]
+      | PA8_prf => ["axm_prop_disj_elim"]
+      | PA9_prf => ["axm_prop_neg_elim"]
+      | PA10_prf => ["axm_prop_neg_intro"]
+      | PA11_prf => ["axm_prop_ex_falso"]
+      | PA12_prf => ["axm_prop_excluded_middle"]
+      | PA13_prf => ["axm_prop_verum"]
+      | PIffFwd_prf => ["axm_prop_iff_forward"]
+      | PIffBwd_prf => ["axm_prop_iff_backward"]
+      | PIffIntro_prf => ["axm_prop_iff_intro"]
       | PComprAx_prf _ => ["axm_class_comprehension"]
       | PEpsIndAx_prf _ => ["axm_regularity"]
       | PPowSetAx_prf _ => ["axm_exponent"]
@@ -1403,27 +1412,27 @@ struct
             else pad ^ ctor ^ " (\n" ^ go (d + 1) p1 ^ ",\n" ^ go (d + 1) p2 ^ "\n" ^ pad ^ ")"
         in
           case p of
-              PA0_prf _ => leaf "PA0_prf"
-            | PA1_prf _ => leaf "PA1_prf"
-            | PA2_prf _ => leaf "PA2_prf"
-            | PA3_prf _ => leaf "PA3_prf"
-            | PA4_prf _ => leaf "PA4_prf"
-            | PA5_prf _ => leaf "PA5_prf"
-            | PA6_prf _ => leaf "PA6_prf"
-            | PA7_prf _ => leaf "PA7_prf"
-            | PA8_prf _ => leaf "PA8_prf"
-            | PA9_prf _ => leaf "PA9_prf"
-            | PA10_prf _ => leaf "PA10_prf"
-            | PA11_prf _ => leaf "PA11_prf"
-            | PA12_prf _ => leaf "PA12_prf"
-            | PA13_prf _ => leaf "PA13_prf"
+              PA0_prf => leaf "PA0_prf"
+            | PA1_prf => leaf "PA1_prf"
+            | PA2_prf => leaf "PA2_prf"
+            | PA3_prf => leaf "PA3_prf"
+            | PA4_prf => leaf "PA4_prf"
+            | PA5_prf => leaf "PA5_prf"
+            | PA6_prf => leaf "PA6_prf"
+            | PA7_prf => leaf "PA7_prf"
+            | PA8_prf => leaf "PA8_prf"
+            | PA9_prf => leaf "PA9_prf"
+            | PA10_prf => leaf "PA10_prf"
+            | PA11_prf => leaf "PA11_prf"
+            | PA12_prf => leaf "PA12_prf"
+            | PA13_prf => leaf "PA13_prf"
             | PIdent_prf _ => leaf "PIdent_prf"
             | PComprAx_prf _ => leaf "PComprAx_prf"
             | PEpsIndAx_prf _ => leaf "PEpsIndAx_prf"
             | PPowSetAx_prf _ => leaf "PPowSetAx_prf"
-            | PIffFwd_prf _ => leaf "PIffFwd_prf"
-            | PIffBwd_prf _ => leaf "PIffBwd_prf"
-            | PIffIntro_prf _ => leaf "PIffIntro_prf"
+            | PIffFwd_prf => leaf "PIffFwd_prf"
+            | PIffBwd_prf => leaf "PIffBwd_prf"
+            | PIffIntro_prf => leaf "PIffIntro_prf"
             | PKernelDef_prf (nm, _) => leaf ("PKernelDef_prf (\"" ^ nm ^ "\")")
             | PLeftInSoundAx_prf _ => leaf "PLeftInSoundAx_prf"
             | PRightInSoundAx_prf _ => leaf "PRightInSoundAx_prf"

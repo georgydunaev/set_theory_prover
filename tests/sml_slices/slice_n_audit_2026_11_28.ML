@@ -23,6 +23,7 @@ val _ = PolyML.use "newchecker/04_subst.ML";
 val _ = PolyML.use "newchecker/05_rules.ML";
 val _ = PolyML.use "newchecker/06_definitions.ML";
 val _ = PolyML.use "newchecker/07_theorems.ML";
+val _ = PolyML.use "newchecker/08_tactics.ML";
 val _ = OS.FileSys.chDir "..";
 
 structure SliceN_Audit =
@@ -48,7 +49,7 @@ struct
         fn () => Thm.ForaL (Fm_EQuote (eqf (EVar vx, emp))) (EInject (HLO (VTruth (EInject (HP TpTop))))) vx
                    (Thm.Ident Fau (eqf (EVar vx, emp)))),
        ("Credo with a non-empty context",
-        fn () => Thm.Credo (Thm.Weakening (eqf (emp, emp)) (Thm.Omnis (Thm.A13 c0)))),
+        fn () => Thm.Credo (Thm.Weakening (eqf (emp, emp)) (Thm.Omnis (A13 c0)))),
        ("def_subclass instantiated with colliding names [X, Y, X]",
         fn () => Thm.KernelDefByName "def_subclass" [lv vX, lv vY, lv vX]),
        ("def_subclass instantiated with equal parameters [X, X, a]",
@@ -61,7 +62,7 @@ struct
          (Exis (TyVariable_id (vy, TClass)) (inf (EVar vy, EVar vz)))))
 
   val accept = [
-    ("Credo (Omnis s) gives s", fn () => Thm.Credo (Thm.Omnis (Thm.A13 c0))),
+    ("Credo (Omnis s) gives s", fn () => Thm.Credo (Thm.Omnis (A13 c0))),
     ("def_subclass with distinct names [X, Y, a]", fn () => Thm.KernelDefByName "def_subclass" [lv vX, lv vY, lv va])
   ]
 

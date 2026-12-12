@@ -2,7 +2,7 @@
 val _ = OS.FileSys.chDir "program";
 val _ = List.app PolyML.use (List.map (fn name => "newchecker/" ^ name ^ ".ML")
   ["00_preamble", "01_core_ast", "02_globvars", "03_printers",
-   "04_subst", "05_rules", "06_definitions", "07_theorems"]);
+   "04_subst", "05_rules", "06_definitions", "07_theorems", "08_tactics"]);
 val _ = OS.FileSys.chDir "..";
 use "program/mktd3/dependent_syntax.ML";
 use "program/mktd3/dependent_eval.ML";
@@ -26,8 +26,8 @@ struct
   val empty = Ctx_EQuote (XCtx [])
   fun kernelFormula (Atom 0) = Top | kernelFormula (Atom _) = Bot
     | kernelFormula (Imp (x,y)) = kernelFormula x --> kernelFormula y
-  fun kernel (K (x,y)) = Thm.A1 empty (kernelFormula x) (kernelFormula y)
-    | kernel (S (x,y,z)) = Thm.A2 empty (kernelFormula x) (kernelFormula y) (kernelFormula z)
+  fun kernel (K (x,y)) = A1 empty (kernelFormula x) (kernelFormula y)
+    | kernel (S (x,y,z)) = A2 empty (kernelFormula x) (kernelFormula y) (kernelFormula z)
     | kernel (MP (x,y)) = Thm.MP (kernel x) (kernel y)
   fun sourceFormula (Atom n) = "(atom " ^ Int.toString n ^ ")"
     | sourceFormula (Imp (x,y)) = "(implies " ^ sourceFormula x ^ " " ^ sourceFormula y ^ ")"
