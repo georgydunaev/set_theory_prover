@@ -1,6 +1,7 @@
 """Codec (program/types/codec.ML) is up to date with typetheory.ML, and tests/test_codec.ML
 passes: unordered lists do not depend on input order, save and load round-trips, and
-non-canonical or malformed text is rejected."""
+non-canonical or malformed text is rejected; tests/test_unordered_conj.ML checks the
+conjunction of an unordered list in the kernel."""
 import os
 import subprocess
 import unittest
@@ -19,6 +20,14 @@ class TestCodec(unittest.TestCase):
             r = subprocess.run(["poly", "-q", "--maxheap", "3300"], stdin=f, cwd=os.path.join(ROOT, "program"),
                                capture_output=True, text=True, timeout=300)
         self.assertIn("CODEC_OK", r.stdout, r.stdout[-3000:] + r.stderr[-2000:])
+
+    def test_unordered_conj(self):
+        env = dict(os.environ, OBELISK_CHECK_ONLY="none", OBELISK_CHECK_UPTO="types/unordered_conj.ML")
+        with open(os.path.join(ROOT, "tests", "test_unordered_conj.ML")) as f:
+            r = subprocess.run(["poly", "-q", "--maxheap", "3300", "--use", "newchecker/all.ML"], stdin=f,
+                               cwd=os.path.join(ROOT, "program"), env=env,
+                               capture_output=True, text=True, timeout=600)
+        self.assertIn("UCONJ_OK", r.stdout, r.stdout[-3000:] + r.stderr[-2000:])
 
 
 if __name__ == "__main__":

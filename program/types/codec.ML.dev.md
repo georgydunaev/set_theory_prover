@@ -32,6 +32,10 @@
 **Change.** After a datatype change in `typetheory.ML`, run `python3 tools/gen_codec.py`;
 `tests/test_codec.py` runs `--check` and `tests/test_codec.ML`.
 
-**Not yet.** Nothing in the kernel uses an UnorderedList yet (for example an n-ary
-conjunction), there is no `Constructors` type former for it, and substitution does not
-re-normalise them; such code must call `UnorderedList.normExpre` after rewriting elements.
+**Users.** `types/unordered_conj.ML`: the conjunction of an unordered list of formulas
+(right-nested binary conjunction of the sorted conjuncts, so the kernel has no new
+connective), with introduction from theorems in any order and elimination of a conjunct.
+
+**Not yet.** No kernel datatype contains an UnorderedList, so substitution never meets
+one; code that rewrites the elements of an Expre-level list must call
+`UnorderedList.normExpre` afterwards.
