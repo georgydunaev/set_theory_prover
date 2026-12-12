@@ -11,4 +11,5 @@ The kernel compares statements structurally, so one formula must have one repres
   that holds `⟦φ⟧` is therefore the variable `φ`; a rule that needs the formula reads it with
   `Fm_Unquote`, never by matching `EInject (HQuote _)`.
 - The capturing splices in `04_subst.ML` (`⟦φ⟧[‹ψ›/φ] = ψ`, `⟦κ⟧[‹t›/κ] = t`) return normal forms.
-- Check: `tests/kernel_fm_code_splice.ML`, item 6.
+- Check: `tests/kernel_fm_code_splice.ML`, item 6. Codes as arguments of `IFV`, `CtxIFV`, `FFI`:
+  `tests/kernel_refl_dec.ML`.

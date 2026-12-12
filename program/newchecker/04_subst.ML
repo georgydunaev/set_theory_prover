@@ -308,6 +308,7 @@ fun Prf_isFree (ifz:isFree.state) (Prf_id p : Prf) : bool =
     | PThm_prf _ => false  (* a citation contains no expression *)
     | PAlias_prf (_, ps, b) => List.exists recPrf ps orelse recPrf b
     | PSlot_prf _ => false
+    | PReflDec_prf p => Truth.Expression.isFree ifz p
     | PSigmaAx_prf (phi, t, _) => (Truth.Expression.isFree ifz phi) orelse (Class.Expression.isFree ifz t)
     | PSigmaClassAx_prf (a, t, _) => (Class.Expression.isFree ifz a) orelse (Class.Expression.isFree ifz t)
     | PZetaAx_prf (phi, t, _) => (Truth.Expression.isFree ifz phi) orelse (Class.Expression.isFree ifz t)
@@ -648,6 +649,33 @@ fun Truth_Expression_Expression_isFree
 
 Truth.Expression.Expression.isFree_ref :=
   Truth_Expression_Expression_isFree;
+
+(* [WHY] SOUNDNESS (#8238): the arguments of FFI, IFV, CtxIFV and FV. Without these assignments
+   they kept the generated default [false], so IFV(v, psi) had no free variable: ForaR could bind
+   a psi that is free in a hypothesis IFV(v, psi), and ForaL left psi uninstantiated (simSubst
+   below). Any argument that is not a variable, a formula code or a class code is reported as a
+   possible occurrence. *)
+fun Large_Term_Expression_isFree (ifz:isFree.state) (e:Large.Term.Expression) : bool =
+  let val TyVariable_id (w, _) = #field_x ifz in
+    case e of
+      EVar v => Variable_eq v w
+    | EInject (HLT (VTruth c)) => Truth.Expression.Expression.isFree ifz c
+    | EInject (HLT (VClass c)) => Expression_isFree Class.Expression.isFree ifz c
+    | _ => true
+  end;
+
+Large.Term.Expression.isFree_ref := Large_Term_Expression_isFree;
+
+(* A literal variable name is a constant: it contains no variable occurrence. *)
+fun Variable_Expression_isFree (ifz:isFree.state) (e:Variable.Expression) : bool =
+  let val TyVariable_id (w, _) = #field_x ifz in
+    case e of
+      EVar v => Variable_eq v w
+    | EInject (IVariable_Expre (HQuote (EInject (IName_Expre (HS _))))) => false
+    | _ => true
+  end;
+
+Variable.Expression.isFree_ref := Variable_Expression_isFree;
 
 
 
@@ -1523,6 +1551,63 @@ fun
     else SOME ttp
 ;
 
+(* [WHY] SOUNDNESS (#8238): the arguments of FFI, IFV, CtxIFV and FV kept the generated default,
+   the identity, so a substitution into them was silently dropped. A code variable is replaced by
+   the code; in every other case the substitution is refused (NONE) when a substituted variable
+   may occur. *)
+fun active_subst (ssz:simSubst.state) (v:Variable) : Large.Obj.Expression option =
+  if bound_here ssz v then NONE
+  else Option.map (fn RSubst (_, va) => va)
+         (List.find (fn RSubst (w, _) => Variable_eq w v) (#field_rl ssz));
+
+fun refuse_if_occurs
+  (a_isFree : isFree.state -> 'a -> bool) (ssz:simSubst.state) (e:'a) : 'a option =
+  if List.exists
+       (fn RSubst (v, va) =>
+          a_isFree
+            (isFree_cons (#field_acc ssz) (TyVariable_id (v, typeof va)) (#field_aqtcnt ssz)) e)
+       (#field_rl ssz)
+  then NONE
+  else SOME e;
+
+(* a code that may replace a code variable here: a quotation, or a variable that is not captured *)
+fun code_enters (ssz:simSubst.state) c : bool =
+  #field_aqtcnt ssz = Nat.zero andalso
+  (case c of
+     EInject (HQuote _) => true
+   | EVar k => not (bound_here ssz k)
+   | _ => false);
+
+fun Large_Term_Expression_simSubst
+  (ssz:simSubst.state) (e:Large.Term.Expression) : Large.Term.Expression option =
+  let
+    fun other () = refuse_if_occurs Large_Term_Expression_isFree ssz e
+  in
+    case e of
+      EInject (HLT (VTruth (EVar v))) =>
+        (case active_subst ssz v of
+           SOME (EInject (HLO (VTruth_Expression c))) =>
+             if code_enters ssz c then SOME (EInject (HLT (VTruth c))) else NONE
+         | _ => other ())
+    | EInject (HLT (VClass (EVar v))) =>
+        (case active_subst ssz v of
+           SOME (EInject (HLO (VClass_Expression c))) =>
+             if code_enters ssz c then SOME (EInject (HLT (VClass c))) else NONE
+         | _ => other ())
+    | _ => other ()
+  end;
+
+(* A variable of sort Variable is only renamed: the replacement object is VClass (EVar y). *)
+fun Variable_Expression_simSubst
+  (ssz:simSubst.state) (e:Variable.Expression) : Variable.Expression option =
+  case e of
+    EVar v =>
+      (case active_subst ssz v of
+         SOME (EInject (HLO (VClass (EVar y)))) =>
+           if bound_here ssz y then NONE else SOME (EVar y)
+       | _ => refuse_if_occurs Variable_Expression_isFree ssz e)
+  | _ => refuse_if_occurs Variable_Expression_isFree ssz e;
+
 (** Install the simultaneous-substitution implementations.  The generated
     type structures keep them in references so that the mutually recursive
     truth/class/context traversals can be defined without forward references.
@@ -1542,5 +1627,7 @@ val _ =  Small.Obj.Expression.simSubst_ref :=  Small_Obj_Expression_simSubst;
 val _ =  Small.Col.Expression.simSubst_ref :=  Small_Col_Expression_simSubst;
 val _ =  Huge.Col.Expression.simSubst_ref  :=  Huge_Col_Expression_simSubst;
 val _ =      Restr.Expression.simSubst_ref :=      Restr_Expression_simSubst;
+val _ = Large.Term.Expression.simSubst_ref := Large_Term_Expression_simSubst;
+val _ =   Variable.Expression.simSubst_ref :=   Variable_Expression_simSubst;
 
 

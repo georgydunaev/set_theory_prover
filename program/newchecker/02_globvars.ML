@@ -673,6 +673,7 @@ fun HeredityAx_prf A B = Prf_id (PHeredityAx_prf (A, B));
 fun SizeLimAx_prf X = Prf_id (PSizeLimAx_prf X);
 fun PairSetAx_prf A B = Prf_id (PPairSetAx_prf (A, B));
 fun OmegaSetAx_prf () = Prf_id POmegaSetAx_prf;
+fun ReflDec_prf p = Prf_id (PReflDec_prf p);
 fun IfDef_prf phi A B z = Prf_id (PIfDef_prf (phi, A, B, z));
 fun TarskiAx_prf () = Prf_id PTarskiAx_prf;
 fun EpsChoiceAx_prf bphi = Prf_id (PEpsChoiceAx_prf bphi);

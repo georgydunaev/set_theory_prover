@@ -134,6 +134,8 @@ sig
   val PairSetAx : LVariable -> LVariable -> Thm
   val SizeLimAx : LVariable -> Thm
   val OmegaSetAx : unit -> Thm
+  (* the judgement IFV, FFI or CtxIFV on literal codes, or its negation (PLAN_9 section 2.6) *)
+  val ReflDec : Truth.Expression -> Thm
   (* D12: IfDef phi A B z = (F, [] |- (IF phi THEN A ELSE B FI) = {z | (phi /\ z in A) \/ (~phi /\ z in B)}) *)
   val IfDef : Truth.Expression -> Class.Expression -> Class.Expression -> Variable -> Thm
   val TarskiAx : unit -> Thm
@@ -359,6 +361,7 @@ struct
   fun PairSetAx (A': LVariable) (B': LVariable) : Thm = (PairSetAx_Stmt_Expression A' B', PairSetAx_prf A' B');
   fun TightDef (U': LVariable) (B': LVariable) : Thm = KernelDefByName "def_tight_class" [U', B'];
   fun OmegaSetAx () : Thm = (OmegaSetAx_Stmt_Expression (), OmegaSetAx_prf ());
+  fun ReflDec (p: Truth.Expression) : Thm = (ReflDec_Stmt_Expression p, ReflDec_prf p);
   fun IfDef (phi: Truth.Expression) (A: Class.Expression) (B: Class.Expression) (z: Variable) : Thm =
     (IfDef_Stmt_Expression phi A B z, IfDef_prf phi A B z);
   fun ClassPreuniverseDef (U': LVariable) : Thm = KernelDefByName "def_class_preuniverse" [U'];
@@ -504,6 +507,7 @@ struct
   | PThm_prf _ => []
   | PAlias_prf (_, ps, b) => ps @ [b]
   | PSlot_prf _ => []
+  | PReflDec_prf _ => []
   | PIfDef_prf _ => []
   | PTarskiAx_prf => []
   | PEpsChoiceAx_prf _ => []
@@ -591,6 +595,7 @@ struct
          in if !(#in_t e) then () else (InT_guard (#proof e); #in_t e := true) end
      | PAlias_prf _ => ()  (* premises and body are guarded through prev_proofs *)
      | PSlot_prf _ => ()
+     | PReflDec_prf _ => ()
      | PTarskiAx_prf => ()
     ; List.app InT_guard (prev_proofs pp));
 
@@ -667,6 +672,7 @@ struct
      | PThm_prf _ => NONE  (* extensions_used reads the stored proof *)
      | PAlias_prf _ => NONE
      | PSlot_prf _ => NONE
+     | PReflDec_prf _ => SOME "Syntactic predicates inside formulas"
      | PTarskiAx_prf => NONE
 
   fun extensions_used (pp : Prf) : string list =
@@ -773,6 +779,7 @@ struct
     | PThm_prf nm => #stmt (named_entry nm)
     | PAlias_prf _ => raise (excErr "inference_conclusion: PAlias_prf is derived by derive")
     | PSlot_prf _ => raise (excErr "inference_conclusion: PSlot_prf outside a proof alias")
+    | PReflDec_prf p => ReflDec_Stmt_Expression p
     | PIfDef_prf (phi, A, B, z) => IfDef_Stmt_Expression phi A B z
     | PTarskiAx_prf => TarskiAx_Stmt_Expression ()
     | PEpsChoiceAx_prf bphi => #1 (EpsChoiceAx bphi)
@@ -867,6 +874,7 @@ struct
     | PThm_prf nm => (#stmt (named_entry nm), Prf_id (PThm_prf nm))
     | PAlias_prf _ => (derive (Prf_id p), Prf_id p)
     | PSlot_prf _ => raise (excErr "slow_check: PSlot_prf outside a proof alias")
+    | PReflDec_prf p => ReflDec p
     | PIfDef_prf (phi, A, B, z) => IfDef phi A B z
     | PTarskiAx_prf => TarskiAx ()
     | PEpsChoiceAx_prf bphi => EpsChoiceAx bphi
@@ -1132,6 +1140,7 @@ struct
   | PThm_prf nm => ((#stmt (named_entry nm), Prf_id (PThm_prf nm)), [])
   | PAlias_prf _ => ((derive (Prf_id p), Prf_id p), [])
   | PSlot_prf _ => raise (excErr "checkPlus: PSlot_prf outside a proof alias")
+  | PReflDec_prf p => (ReflDec p, [])
   | PIfDef_prf (phi, A, B, z) => (IfDef phi A B z, [])
   | PTarskiAx_prf => (TarskiAx (), [])
   | PEpsChoiceAx_prf bphi => (EpsChoiceAx bphi, [])
@@ -1203,6 +1212,7 @@ struct
       | PThm_prf nm => (named_entry nm; true)
       | PAlias_prf (_, ps, b) => List.all syntacticVerifyPass ps andalso syntacticVerifyPass b
       | PSlot_prf _ => true
+      | PReflDec_prf _ => true
       | PIfDef_prf (phi, A, B, _) =>
           KernelDefinitions.is_object_level_fm0 phi andalso KernelDefinitions.is_object_level_class0 A
           andalso KernelDefinitions.is_object_level_class0 B
@@ -1467,6 +1477,7 @@ struct
             | PThm_prf nm => leaf ("PThm_prf (\"" ^ nm ^ "\")")
             | PAlias_prf (nm, _, b) => unary ("PAlias_prf (\"" ^ nm ^ "\")") b
             | PSlot_prf i => leaf ("PSlot_prf " ^ Int.toString i)
+            | PReflDec_prf _ => leaf "PReflDec_prf"
             | PIfDef_prf _ => leaf "PIfDef_prf"
             | PTarskiAx_prf => leaf "PTarskiAx_prf"
             | PEpsChoiceAx_prf _ => leaf "PEpsChoiceAx_prf"

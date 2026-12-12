@@ -202,6 +202,7 @@ PBinderDef {n} f:String x:Tm[n:Var] a:Tm[n:Fm] xs:Tm[*n:Var] : n:Prf
 PEpsChoiceAx {n} bnd:Tm[n:Bnd] : n:Prf
 PEpsClassAx {n} bnd:Tm[n:Bnd] : n:Prf
 PThm {n} thm:String : n:Prf
+PReflDec {n} a:Tm[n:Fm] : n:Prf  -- IFV, CtxIFV or FFI on literal codes, or its negation
 """
 
 SORT_RE = re.compile(r"^(\*?)(?:(n|n\+1):)?(\^*)(\w+)$")

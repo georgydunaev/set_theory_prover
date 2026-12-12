@@ -259,6 +259,7 @@ $\proofctor{SigmaAx}$ & $\varphi\llparenthesis t/x\rrparenthesis \leftrightarrow
 $\proofctor{SigmaClassAx}$ & $A\llparenthesis t/x\rrparenthesis = A[t/x]$, for $A,t\in\Class_0$ \\
 $\proofctor{ZetaAx}$ & $(\mathsf{let}\ x=t\ \mathsf{in}\ \varphi)\leftrightarrow \exists(x{:}\Class)\,(x=t\wedge\varphi)$, for $\varphi\in\Fm_0$, $t\in\Class_0$, $x\notin\mathrm{FV}(t)$ \\
 $\proofctor{ZetaClassAx}$ & $(\mathsf{let}\ x=t\ \mathsf{in}\ A) = \{z\mid \exists(x{:}\Class)\,(x=t\wedge z\in A)\}$, $A,t\in\Class_0$, $x\notin\mathrm{FV}(t)$, $z$ fresh \\
+$\proofctor{ReflDec}$ & $p$ or $\neg p$, for $p$ one of $\mathsf{IFV}(v,\q{e})$, $\mathsf{CtxIFV}(v,[\q{\varphi_1},\dots,\q{\varphi_n}])$, $\mathsf{FFI}(\q{t},x,\q{e})$ with literal names and literal object-level codes (see below) \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -268,6 +269,18 @@ $\proofctor{TarskiAx}$, universe transitivity, and $\proofctor{HeredityAx}$. Lik
 $\proofctor{SigmaAx}$ and $\proofctor{ZetaAx}$ in one step on object-level arguments rather than
 adding stepwise explicit-substitution propagation rules through connectives is an intentional
 design choice (D5).
+
+\paragraph{Syntactic judgements ($\proofctor{ReflDec}$, \#8238).}
+The proof term carries only $p$; the kernel computes its truth value with \code{isFree} and
+\code{simSubst} (\code{ReflDec\_Stmt\_Expression}) and concludes $p$ or $\neg p$. Here
+$\mathsf{IFV}(v,\q{e})$ says that $v$ occurs free in the formula or class term $e$,
+$\mathsf{CtxIFV}(v,C)$ that it occurs free in some hypothesis of $C$, and
+$\mathsf{FFI}(\q{t},x,\q{e})$ that the class term $t$ is free for $x$ in $e$. Every argument must be
+literal: a concrete variable name, a quotation of an object-level expression, a list of such
+quotations. A variable, a splice, a reflective code and a code with a binder whose type is not
+$\Class$ are refused. $\mathsf{FV}$ and $\mathsf{CtxFV}$ are class terms, so they have no truth value;
+occurrence is stated with $\mathsf{IFV}$. The rule may be used in plain derivations ($\T$).
+Kernel test: \code{tests/kernel\_refl\_dec.ML}.
 
 \section{Definitions, conditionals, citations, and conservativity}\label{sec:conservativity}
 

@@ -94,7 +94,9 @@ Reflection rules Omnis and Credo
 
 Syntactic predicates inside formulas
   FV, IFV, CtxIFV, FFI and NFV state facts about free variables and substitution as formulas,
-  so that side conditions of rules can be written in the language. Status: experimental.
+  so that side conditions of rules can be written in the language. The rule ReflDec
+  (PLAN_9 section 2.6) decides IFV, CtxIFV and FFI on literal object-level codes; it is a plain
+  rule (allowed in 𝒯). Status: experimental.
 
 Stratification (a restriction that guards the extensions above)
   Comprehension, definitions and quantifier instances accept only object-level formulas, which
