@@ -20,7 +20,7 @@ PROG = os.path.join(REPO, "program")
 OUT = os.path.join(REPO, "docs", "PROGRAM_FILES.md")
 # [WHY] Role folders of program/ (2026-12-10). The MKTD1 kernel (newchecker/) and library
 # (types/) are described in PROJECT.dev.md; libs/ holds shared glyph and name tables.
-FOLDERS = ("nbgt", "base", "mktd3", "odl", "nbg", "site", "experiments")
+FOLDERS = ("nbgt", "base", "mktd3", "odl", "compiler", "nbg", "site", "experiments")
 
 # [WHY] One place for the role of every top-level program file; the table is generated.
 ROLES = {
@@ -69,7 +69,12 @@ ROLES = {
     "odl/dependent_parser.ML": ("front end", "ODL parser"),
     "odl/dependent_computation.ML": ("front end", "inspection of computational normal forms (ODL bootstrap, paused)"),
     "odl/odl_module.ML": ("front end", "Checked ODL module loader, entry inspection and numeric interpretation"),
-    "odl/obelisk_compiler.ML": ("front end", "ODL declaration reports and Standard ML extraction"),
+    "odl/obelisk_compiler.ML": ("front end", "ODL declaration reports and extraction of one numeric entry by normalisation"),
+    "compiler/compiler_ir.ML": ("compiler", "typed intermediate language of the ODL compiler"),
+    "compiler/compiler_erasure.ML": ("compiler", "erases the types and proofs of checked ODL definitions"),
+    "compiler/compiler_lifting.ML": ("compiler", "recursors become recursive functions; removes dead code"),
+    "compiler/compiler_printer.ML": ("compiler", "prints Standard ML or CakeML"),
+    "compiler/compiler_driver.ML": ("compiler", "runs the passes of the ODL compiler"),
     # generators: read the libraries, write HTML / JSON / text
     "site/export_common.ML": ("generator", "kernel-pass gate and timer of the site exports"),
     "site/export_NBGT.ML": ("generator", "NBGT site export entry point (tools/export_site.sh)"),

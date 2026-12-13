@@ -44,7 +44,10 @@ struct
 
   fun reject msg = raise I.Unsupported msg
   fun show t =
-    let val s = termToString t in if size s <= 90 then s else String.substring (s, 0, 90) ^ " ..." end
+    let
+      (* A use of an earlier definition is stored as let _module : type = value in _module. *)
+      val s = termToString (case t of Let ("_module", _, v, _) => v | _ => t)
+    in if size s <= 90 then s else String.substring (s, 0, 90) ^ " ..." end
 
   (* ---- Names ---- *)
 

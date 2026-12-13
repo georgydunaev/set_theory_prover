@@ -119,7 +119,7 @@ struct
       val new = ref ([] : Def list)
       fun fresh x = let val y = freshName x (!used) in (used := y :: !used; y) end
       val tys = List.map TyVar tyvars
-      fun noCall _ = raise Internal "unused recursive result"
+      fun noCall _ = Unit                    (* for a step that does not use the result *)
 
       (* env: the variables in scope, outermost first. *)
       fun go env e =

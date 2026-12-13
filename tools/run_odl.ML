@@ -8,6 +8,11 @@ use "program/odl/dependent_parser.ML";
 use "program/odl/dependent_computation.ML";
 use "program/odl/odl_module.ML";
 use "program/odl/obelisk_compiler.ML";
+use "program/compiler/compiler_ir.ML";
+use "program/compiler/compiler_erasure.ML";
+use "program/compiler/compiler_lifting.ML";
+use "program/compiler/compiler_printer.ML";
+use "program/compiler/compiler_driver.ML";
 
 local
   open DependentSyntax
@@ -41,6 +46,13 @@ local
        else raise Fail "emit-nats expects List Nat"
     end
 
+  (* Without an entry the whole module is compiled. *)
+  fun compile m (target, withMain) entry =
+    let val entry = case entry of [] => NONE | [name] => SOME name
+                                | _ => raise Fail "Expected at most one entry name"
+    in print (OdlCompiler.compile {fuel = fuel (), target = target, withMain = withMain} m entry)
+       handle ex => raise Fail (OdlCompiler.message ex) end
+
   fun dispatch m ("check", []) =
         (List.app (fn (name, ty) => print ("ODL_DECL=" ^ name ^ "|" ^ termToString ty ^ "\n"))
            (ODLModule.declarations m);
@@ -48,6 +60,9 @@ local
     | dispatch m ("inspect", [entry]) = printReport entry (ODLModule.inspect (fuel ()) m entry)
     | dispatch m ("emit-nats", [entry]) = emitNats (ODLModule.inspect (fuel ()) m entry)
     | dispatch m ("extract-sml", [entry]) = print (ObeliskCompiler.extractSML (fuel ()) m entry)
+    | dispatch m ("compile-sml", entry) = compile m (CompilerPrinter.StandardML, false) entry
+    | dispatch m ("compile-cakeml", entry) = compile m (CompilerPrinter.CakeML, false) entry
+    | dispatch m ("compile-program", [entry]) = compile m (CompilerPrinter.StandardML, true) [entry]
     | dispatch m ("interpret", entry :: args) =
         print (IntInf.toString (ODLModule.interpretNats (fuel ()) m entry (List.map (decimal "Nat argument") args)) ^ "\n")
     | dispatch m ("run", [entry]) =
@@ -69,6 +84,6 @@ local
     | run _ = raise Fail "Expected an ODL operation and source path"
 in
   val _ = run (scriptArgs (CommandLine.arguments ()))
-          handle ex => (TextIO.output (TextIO.stdErr, "ODL: " ^ General.exnMessage ex ^ "\n");
+          handle ex => (TextIO.output (TextIO.stdErr, "ODL: " ^ (case ex of Fail s => s | _ => General.exnMessage ex) ^ "\n");
                         OS.Process.exit OS.Process.failure)
 end;

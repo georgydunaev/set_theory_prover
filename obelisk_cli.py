@@ -10,7 +10,7 @@ Subcommands:
   obelisk interpret <file.odl> <entry> [NAT ...]
   obelisk inspect <file.odl> <entry>
   obelisk extract <file.odl> <entry> [-o <output.sml>]
-  obelisk compile <file.odl> <entry> -o <executable>
+  obelisk compile <file.odl> [<entry>] [--target sml|cakeml] [-o <out.sml|out.cml|executable>]
   obelisk check   <file_or_theorem>           [--stage nbg|mk|tarski] [--normalize]
   obelisk theorem <name>                      [--normalize] [--show-term] [--emit-lp] [--json]
   obelisk list                                [--category all|nbg|mk|ordinals|stage3] [--json]
@@ -654,22 +654,23 @@ def cmd_odl_entry(target, entry, operation, arguments=(), output=None):
     if not source or not source.endswith(".odl"):
         print(f"Expected an existing .odl source file: {target}", file=sys.stderr)
         return 2
-    mode = "extract-sml" if operation in ("extract", "compile") else operation
+    mode = "extract-sml" if operation == "extract" else operation
+    names = [] if entry is None else [entry]
     try:
         if output is None:
-            return run_odl(source, mode, [entry, *arguments]).returncode
+            return run_odl(source, mode, names + list(arguments)).returncode
         destination = os.path.abspath(output)
         if os.path.exists(destination) and os.path.samefile(source, destination):
             print("Output would overwrite the ODL source", file=sys.stderr)
             return 2
-        # Both artifacts are installed only after their final writer succeeds.
+        # The artifact is installed only after its last writer succeeds.
         with tempfile.TemporaryDirectory(dir=os.path.dirname(destination)) as work:
             artifact = os.path.join(work, "entry.sml")
             with open(artifact, "wb") as stream:
-                status = run_odl(source, mode, [entry], stdout=stream).returncode
+                status = run_odl(source, mode, names, stdout=stream).returncode
             if status:
                 return status
-            if operation == "compile":
+            if mode == "compile-program":
                 compiler = shutil.which(os.environ.get("POLYC_BIN") or "polyc")
                 if compiler is None:
                     raise FileNotFoundError("native compilation requires polyc (or POLYC_BIN)")
@@ -680,6 +681,19 @@ def cmd_odl_entry(target, entry, operation, arguments=(), output=None):
     except (OSError, RuntimeError, subprocess.CalledProcessError) as error:
         print(f"ODL {operation}: {error}", file=sys.stderr)
         return 1
+
+
+def cmd_odl_compile(target, entry=None, language="sml", output=None):
+    """Compile an ODL module, or what one entry needs, with program/compiler/compiler_driver.ML."""
+    extension = os.path.splitext(output)[1] if output else ".sml"
+    if extension == ".cml":
+        language = "cakeml"
+    elif extension not in (".sml", ".ML"):
+        if entry is None or language != "sml":
+            print("An executable needs an entry name and the target sml", file=sys.stderr)
+            return 2
+        return cmd_odl_entry(target, entry, "compile-program", output=output)
+    return cmd_odl_entry(target, entry, "compile-" + language, output=output)
 
 
 def run_lp_export(sml_code: str, output: str) -> Tuple[int, str, str]:
@@ -1165,9 +1179,11 @@ def build_arg_parser() -> argparse.ArgumentParser:
 
     p_compile = sub.add_parser("compile", help="Compile a .nbg, .odl, or .ML source file in Poly/ML")
     p_compile.add_argument("target", help="Path to .nbg, .odl, or .ML file")
-    p_compile.add_argument("entry", nargs="?", help="Numeric ODL declaration to build")
+    p_compile.add_argument("entry", nargs="?", help="ODL definition to compile; without it the whole module is compiled")
     p_compile.add_argument("--entry", dest="named_entry", help="Alternative spelling of the positional ODL entry")
-    p_compile.add_argument("-o", "--output", help="Native executable path for the selected ODL entry")
+    p_compile.add_argument("-o", "--output", help="Output for ODL: a source file (.sml, .ML, .cml) or, with an entry, an executable")
+    p_compile.add_argument("--target", dest="language", choices=["sml", "cakeml"], default="sml",
+                           help="Language generated from ODL")
     p_compile.add_argument("--stage", default=None, choices=["nbg", "mk", "tarski"], help="NBG theory stage")
     p_compile.add_argument("--normalize", action="store_true", help="Normalize proof terms and check subject reduction")
     p_compile.add_argument("--emit-lp", default=None, help="Output path for Dedukti / LambdaPi (.lp) certificate")
@@ -1299,12 +1315,13 @@ def main(argv: Optional[List[str]] = None) -> int:
         if args.entry is not None and args.named_entry is not None:
             parser.error("supply the entry name only once, either as ENTRY or with --entry")
         entry = args.entry if args.entry is not None else args.named_entry
+        # `check FILE.odl` and --json report the declarations; `compile` generates code.
+        if args.target.endswith(".odl") and not args.json:
+            if args.stage or args.normalize or args.emit_lp or args.strict:
+                parser.error("--stage, --normalize, --emit-lp and --strict do not apply to ODL")
+            return cmd_odl_compile(args.target, entry, args.language, args.output)
         if entry is not None or args.output is not None:
-            if not (entry and args.output):
-                parser.error("native compilation requires an entry name and -o PATH")
-            if args.stage or args.normalize or args.emit_lp or args.json or args.strict:
-                parser.error("native compilation accepts an entry name and -o PATH")
-            return cmd_odl_entry(args.target, entry, "compile", output=args.output)
+            parser.error("an entry name and -o apply only to ODL sources")
         return cmd_compile(
             args.target,
             stage=args.stage,

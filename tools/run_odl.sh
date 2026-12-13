@@ -3,10 +3,10 @@ set -euo pipefail
 
 mode=run
 case ${1:-} in
-  --check|--inspect|--emit-nats|--interpret|--extract-sml) mode=${1#--}; shift ;;
+  --check|--inspect|--emit-nats|--interpret|--extract-sml|--compile-sml|--compile-cakeml|--compile-program) mode=${1#--}; shift ;;
 esac
 if [[ $# -lt 1 ]]; then
-  echo 'Usage: run_odl.sh [--check|--inspect|--emit-nats|--interpret|--extract-sml] SOURCE.odl [ENTRY [NAT ...]]' >&2
+  echo 'Usage: run_odl.sh [--check|--inspect|--emit-nats|--interpret|--extract-sml|--compile-sml|--compile-cakeml|--compile-program] SOURCE.odl [ENTRY [NAT ...]]' >&2
   exit 2
 fi
 source_path=$(realpath -- "$1")
