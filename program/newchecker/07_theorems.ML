@@ -126,13 +126,13 @@ sig
   val ComprAx : Fm_TyBound_t -> Thm
   val EpsChoiceAx : Fm_TyBound_t -> Thm
   val EpsClassAx : Fm_TyBound_t -> Thm
-  val EpsIndAx : Class.Expression -> Thm
-  val PowSetAx : Class.Expression -> Thm
-  val HeredityAx : LVariable -> LVariable -> Thm
-  val LeftInSoundAx : LVariable -> LVariable -> LVariable -> Thm
-  val RightInSoundAx : LVariable -> LVariable -> LVariable -> Thm
-  val PairSetAx : LVariable -> LVariable -> Thm
-  val SizeLimAx : LVariable -> Thm
+  val EpsIndAx_closed : Thm
+  val PowSetAx_closed : Thm
+  val HeredityAx_closed : Thm
+  val LeftInSoundAx_closed : Thm
+  val RightInSoundAx_closed : Thm
+  val PairSetAx_closed : Thm
+  val SizeLimAx_closed : Thm
   val OmegaSetAx : unit -> Thm
   (* the judgement IFV, FFI or CtxIFV on literal codes, or its negation (PLAN_9 section 2.6) *)
   val ReflDec : Truth.Expression -> Thm
@@ -348,9 +348,8 @@ struct
     else
       raise (excErr "ComprAx: requires object-level formula phi in Fm_0 (no TpHolds/EEval/FFI/IFV)");
 
-  fun EpsIndAx (K:Class.Expression) : Thm = (EpsIndAx_Stmt_Expression K, EpsIndAx_prf K);
-  fun PowSetAx (A:Class.Expression) : Thm = (PowSetAx_Stmt_Expression A, PowSetAx_prf A);
-  (*|  PPowSetAx_prf of Class.Expression (* (A set) -> (Pow(A))*)*)
+  val EpsIndAx_closed : Thm = (EpsIndAx_Stmt_Expression, EpsIndAx_prf);
+  val PowSetAx_closed : Thm = (PowSetAx_Stmt_Expression, PowSetAx_prf);
   fun PowClassDef (K': LVariable) (x': LVariable) : Thm = (KernelDefinitions.lookup_stmt "def_power_class" [K', x'], PowClassDef_prf K' x');
   (** HOL4-Inspired Conservative Kernel Definition Rules **)
   fun KernelDef (cert: KernelDefinitions.def_cert) (vars: LVariable list) : Thm =
@@ -358,15 +357,15 @@ struct
   fun KernelDefByName (nm: string) (vars: LVariable list) : Thm =
     (KernelDefinitions.lookup_stmt nm vars, KernelDef_prf nm vars);
   fun UnivClassDef (x': LVariable) : Thm = KernelDefByName "def_universal_class" [x'];
-  fun LeftInSoundAx (X': LVariable) (Y': LVariable) (Z': LVariable) : Thm = (LeftInSoundAx_Stmt_Expression X' Y' Z', LeftInSoundAx_prf X' Y' Z');
-  fun RightInSoundAx (X': LVariable) (Y': LVariable) (W': LVariable) : Thm = (RightInSoundAx_Stmt_Expression X' Y' W', RightInSoundAx_prf X' Y' W');
-  fun HeredityAx (A': LVariable) (B': LVariable) : Thm = (HeredityAx_Stmt_Expression A' B', HeredityAx_prf A' B');
+  val LeftInSoundAx_closed : Thm = (LeftInSoundAx_Stmt_Expression, LeftInSoundAx_prf);
+  val RightInSoundAx_closed : Thm = (RightInSoundAx_Stmt_Expression, RightInSoundAx_prf);
+  val HeredityAx_closed : Thm = (HeredityAx_Stmt_Expression, HeredityAx_prf);
   fun TransDef (A': LVariable) (B': LVariable) : Thm = KernelDefByName "def_transitive_class" [A', B'];
-  fun SizeLimAx (X': LVariable) : Thm = (SizeLimAx_Stmt_Expression X', SizeLimAx_prf X');
+  val SizeLimAx_closed : Thm = (SizeLimAx_Stmt_Expression, SizeLimAx_prf);
   fun HereditaryDef (A': LVariable) (B': LVariable) (X': LVariable) : Thm = KernelDefByName "def_hereditary_class" [A', B', X'];
   fun PowerfulDef (U': LVariable) (B': LVariable) : Thm = KernelDefByName "def_powerful_class" [U', B'];
   fun PairfulDef (U': LVariable) (A': LVariable) (B': LVariable) : Thm = KernelDefByName "def_pairful_class" [U', A', B'];
-  fun PairSetAx (A': LVariable) (B': LVariable) : Thm = (PairSetAx_Stmt_Expression A' B', PairSetAx_prf A' B');
+  val PairSetAx_closed : Thm = (PairSetAx_Stmt_Expression, PairSetAx_prf);
   fun TightDef (U': LVariable) (B': LVariable) : Thm = KernelDefByName "def_tight_class" [U', B'];
   fun OmegaSetAx () : Thm = (OmegaSetAx_Stmt_Expression (), OmegaSetAx_prf ());
   fun ReflDec (p: Truth.Expression) : Thm = (ReflDec_Stmt_Expression p, ReflDec_prf p);
@@ -477,19 +476,19 @@ struct
   | PExisL_prf (A,y,x,ty,p) => [p]
   
   |  PComprAx_prf bphi => []
-  | PEpsIndAx_prf K        => []
-  | PPowSetAx_prf A        => []
+  | PEpsIndAx_prf => []
+  | PPowSetAx_prf => []
 
   
   | PIffFwd_prf => []
   | PIffBwd_prf => []
   | PIffIntro_prf => []
   | PKernelDef_prf _ => []
-  | PLeftInSoundAx_prf _ => []
-  | PRightInSoundAx_prf _ => []
-  | PHeredityAx_prf _ => []
-  | PSizeLimAx_prf _ => []
-  | PPairSetAx_prf _ => []
+  | PLeftInSoundAx_prf => []
+  | PRightInSoundAx_prf => []
+  | PHeredityAx_prf => []
+  | PSizeLimAx_prf => []
+  | PPairSetAx_prf => []
   | POmegaSetAx_prf => []
   | PThm_prf _ => []
   | PAlias_prf (_, ps, b) => ps @ [b]
@@ -612,16 +611,16 @@ struct
      | PForaR_prf _ => ()
      | PExisL_prf _ => ()
      | PComprAx_prf _ => ()
-     | PEpsIndAx_prf _ => ()
-     | PPowSetAx_prf _ => ()
+     | PEpsIndAx_prf => ()
+     | PPowSetAx_prf => ()
      | PIffFwd_prf => ()
      | PIffBwd_prf => ()
      | PIffIntro_prf => ()
-     | PLeftInSoundAx_prf _ => ()
-     | PRightInSoundAx_prf _ => ()
-     | PHeredityAx_prf _ => ()
-     | PSizeLimAx_prf _ => ()
-     | PPairSetAx_prf _ => ()
+     | PLeftInSoundAx_prf => ()
+     | PRightInSoundAx_prf => ()
+     | PHeredityAx_prf => ()
+     | PSizeLimAx_prf => ()
+     | PPairSetAx_prf => ()
      | PIfDef_prf _ => ()
      | PSigmaAx_prf _ => ()
      | PSigmaClassAx_prf _ => ()
@@ -694,13 +693,13 @@ struct
      | PForaR_prf _ => NONE
      | PExisL_prf _ => NONE
      | PComprAx_prf _ => NONE
-     | PEpsIndAx_prf _ => NONE
-     | PPowSetAx_prf _ => NONE
-     | PLeftInSoundAx_prf _ => NONE
-     | PRightInSoundAx_prf _ => NONE
-     | PHeredityAx_prf _ => NONE
-     | PSizeLimAx_prf _ => NONE
-     | PPairSetAx_prf _ => NONE
+     | PEpsIndAx_prf => NONE
+     | PPowSetAx_prf => NONE
+     | PLeftInSoundAx_prf => NONE
+     | PRightInSoundAx_prf => NONE
+     | PHeredityAx_prf => NONE
+     | PSizeLimAx_prf => NONE
+     | PPairSetAx_prf => NONE
      | PEpsChoiceAx_prf _ => NONE
      | PEpsClassAx_prf _ => SOME "Class epsilon"
      | PIffFwd_prf => NONE
@@ -801,19 +800,19 @@ struct
           ComprAx_Stmt_Expression bphi
         else
           raise (excErr "derive: PComprAx_prf requires object-level formula phi in Fm_0 (no TpHolds/EEval/FFI/IFV)")
-    | _ => case p of PEpsIndAx_prf K        => EpsIndAx_Stmt_Expression K
-    | _ => case p of PPowSetAx_prf A        => PowSetAx_Stmt_Expression A
+    | _ => case p of PEpsIndAx_prf        => EpsIndAx_Stmt_Expression
+    | _ => case p of PPowSetAx_prf        => PowSetAx_Stmt_Expression
 
     
     | _ => case p of PIffFwd_prf => IffFwd_Stmt_Expression
     | _ => case p of PIffBwd_prf => IffBwd_Stmt_Expression
     | _ => case p of PIffIntro_prf => IffIntro_Stmt_Expression
     | PKernelDef_prf (nm, vars) => KernelDefinitions.lookup_stmt nm vars
-    | PLeftInSoundAx_prf (X,Y,Z) => LeftInSoundAx_Stmt_Expression X Y Z
-    | PRightInSoundAx_prf (X,Y,W) => RightInSoundAx_Stmt_Expression X Y W
-    | PHeredityAx_prf (A,B) => HeredityAx_Stmt_Expression A B
-    | PSizeLimAx_prf X => SizeLimAx_Stmt_Expression X
-    | PPairSetAx_prf (A,B) => PairSetAx_Stmt_Expression A B
+    | PLeftInSoundAx_prf => LeftInSoundAx_Stmt_Expression
+    | PRightInSoundAx_prf => RightInSoundAx_Stmt_Expression
+    | PHeredityAx_prf => HeredityAx_Stmt_Expression
+    | PSizeLimAx_prf => SizeLimAx_Stmt_Expression
+    | PPairSetAx_prf => PairSetAx_Stmt_Expression
     | POmegaSetAx_prf => OmegaSetAx_Stmt_Expression ()
     | PThm_prf nm => #stmt (named_entry nm)
     | PAlias_prf _ => raise (excErr "inference_conclusion: PAlias_prf is derived by derive")
@@ -917,19 +916,19 @@ struct
           ComprAx bphi
         else
           raise (excErr "slow_check: PComprAx_prf requires object-level formula phi in Fm_0 (no TpHolds/EEval/FFI/IFV)")
-    | PEpsIndAx_prf K        => EpsIndAx K
-    | PPowSetAx_prf A        => PowSetAx A
+    | PEpsIndAx_prf => EpsIndAx_closed
+    | PPowSetAx_prf => PowSetAx_closed
 
     
     | PIffFwd_prf => IffFwd_closed
     | PIffBwd_prf => IffBwd_closed
     | PIffIntro_prf => IffIntro_closed
     | PKernelDef_prf (nm, vars) => KernelDefByName nm vars
-    | PLeftInSoundAx_prf (X,Y,Z) => LeftInSoundAx X Y Z
-    | PRightInSoundAx_prf (X,Y,W) => RightInSoundAx X Y W
-    | PHeredityAx_prf (A,B) => HeredityAx A B
-    | PSizeLimAx_prf X => SizeLimAx X
-    | PPairSetAx_prf (A,B) => PairSetAx A B
+    | PLeftInSoundAx_prf => LeftInSoundAx_closed
+    | PRightInSoundAx_prf => RightInSoundAx_closed
+    | PHeredityAx_prf => HeredityAx_closed
+    | PSizeLimAx_prf => SizeLimAx_closed
+    | PPairSetAx_prf => PairSetAx_closed
     | POmegaSetAx_prf => OmegaSetAx ()
     | PThm_prf nm => (#stmt (named_entry nm), Prf_id (PThm_prf nm))
     | PAlias_prf _ => (derive (Prf_id p), Prf_id p)
@@ -1185,17 +1184,17 @@ struct
         (ComprAx bphi, [])
       else
         raise (excErr "checkPlus: PComprAx_prf requires object-level formula phi in Fm_0 (no TpHolds/EEval/FFI/IFV)")
-  | PEpsIndAx_prf K => (EpsIndAx K, [])
-  | PPowSetAx_prf A => (PowSetAx A, [])
+  | PEpsIndAx_prf => (EpsIndAx_closed, [])
+  | PPowSetAx_prf => (PowSetAx_closed, [])
   | PIffFwd_prf => (IffFwd_closed, [])
   | PIffBwd_prf => (IffBwd_closed, [])
   | PIffIntro_prf => (IffIntro_closed, [])
   | PKernelDef_prf (nm, vars) => (KernelDefByName nm vars, [])
-  | PLeftInSoundAx_prf (X, Y, Z) => (LeftInSoundAx X Y Z, [])
-  | PRightInSoundAx_prf (X, Y, W) => (RightInSoundAx X Y W, [])
-  | PHeredityAx_prf (A, B) => (HeredityAx A B, [])
-  | PSizeLimAx_prf X => (SizeLimAx X, [])
-  | PPairSetAx_prf (A, B) => (PairSetAx A B, [])
+  | PLeftInSoundAx_prf => (LeftInSoundAx_closed, [])
+  | PRightInSoundAx_prf => (RightInSoundAx_closed, [])
+  | PHeredityAx_prf => (HeredityAx_closed, [])
+  | PSizeLimAx_prf => (SizeLimAx_closed, [])
+  | PPairSetAx_prf => (PairSetAx_closed, [])
   | POmegaSetAx_prf => (OmegaSetAx (), [])
   | PThm_prf nm => ((#stmt (named_entry nm), Prf_id (PThm_prf nm)), [])
   | PAlias_prf _ => ((derive (Prf_id p), Prf_id p), [])
@@ -1255,19 +1254,19 @@ struct
       | PComprAx_prf (Fm_TyBound_id (TyBound_id (_, phi))) =>
           if KernelDefinitions.is_object_level_fm0 phi then true
           else raise (excErr "syntacticVerifyPass: PComprAx_prf requires object-level formula phi in Fm_0 (no TpHolds/EEval/FFI/IFV)")
-      | PEpsIndAx_prf _ => true
-      | PPowSetAx_prf _ => true
+      | PEpsIndAx_prf => true
+      | PPowSetAx_prf => true
       | PIffFwd_prf => true
       | PIffBwd_prf => true
       | PIffIntro_prf => true
       | PKernelDef_prf (nm, _) =>
           if KernelDefinitions.is_registered nm then true
           else raise (excErr ("syntacticVerifyPass: unregistered kernel definition " ^ nm))
-      | PLeftInSoundAx_prf _ => true
-      | PRightInSoundAx_prf _ => true
-      | PHeredityAx_prf _ => true
-      | PSizeLimAx_prf _ => true
-      | PPairSetAx_prf _ => true
+      | PLeftInSoundAx_prf => true
+      | PRightInSoundAx_prf => true
+      | PHeredityAx_prf => true
+      | PSizeLimAx_prf => true
+      | PPairSetAx_prf => true
       | POmegaSetAx_prf => true
       | PThm_prf nm => (named_entry nm; true)
       | PAlias_prf _ => true
@@ -1337,13 +1336,13 @@ struct
       | PIffBwd_prf => ["axm_prop_iff_backward"]
       | PIffIntro_prf => ["axm_prop_iff_intro"]
       | PComprAx_prf _ => ["axm_class_comprehension"]
-      | PEpsIndAx_prf _ => ["axm_regularity"]
-      | PPowSetAx_prf _ => ["axm_exponent"]
-      | PLeftInSoundAx_prf _ => ["axm_left_in_sound"]
-      | PRightInSoundAx_prf _ => ["axm_right_in_sound"]
-      | PHeredityAx_prf _ => ["axm_heredity"]
-      | PSizeLimAx_prf _ => ["axm_size_limitation"]
-      | PPairSetAx_prf _ => ["axm_pair_set"]
+      | PEpsIndAx_prf => ["axm_regularity"]
+      | PPowSetAx_prf => ["axm_exponent"]
+      | PLeftInSoundAx_prf => ["axm_left_in_sound"]
+      | PRightInSoundAx_prf => ["axm_right_in_sound"]
+      | PHeredityAx_prf => ["axm_heredity"]
+      | PSizeLimAx_prf => ["axm_size_limitation"]
+      | PPairSetAx_prf => ["axm_pair_set"]
       | POmegaSetAx_prf => ["axm_omega_is_set"]
       | PThm_prf nm => let val e = named_entry nm in cached (#axioms e) (fn () => axioms_used (#proof e)) end
       | PIfDef_prf _ => []
@@ -1364,7 +1363,7 @@ struct
         PKernelDef_prf (nm, _) => [nm]
       | PThm_prf nm => let val e = named_entry nm in cached (#defs e) (fn () => defs_used (#proof e)) end
       | PBinderDef_prf (nm, _, _, _) => [nm]
-      | PPairSetAx_prf _ => ["def_unordered_pair"]
+      | PPairSetAx_prf => ["def_unordered_pair"]
       | _ => [];
 
 
@@ -1428,17 +1427,17 @@ struct
             | PA13_prf => leaf "PA13_prf"
             | PIdent_prf _ => leaf "PIdent_prf"
             | PComprAx_prf _ => leaf "PComprAx_prf"
-            | PEpsIndAx_prf _ => leaf "PEpsIndAx_prf"
-            | PPowSetAx_prf _ => leaf "PPowSetAx_prf"
+            | PEpsIndAx_prf => leaf "PEpsIndAx_prf"
+            | PPowSetAx_prf => leaf "PPowSetAx_prf"
             | PIffFwd_prf => leaf "PIffFwd_prf"
             | PIffBwd_prf => leaf "PIffBwd_prf"
             | PIffIntro_prf => leaf "PIffIntro_prf"
             | PKernelDef_prf (nm, _) => leaf ("PKernelDef_prf (\"" ^ nm ^ "\")")
-            | PLeftInSoundAx_prf _ => leaf "PLeftInSoundAx_prf"
-            | PRightInSoundAx_prf _ => leaf "PRightInSoundAx_prf"
-            | PHeredityAx_prf _ => leaf "PHeredityAx_prf"
-            | PSizeLimAx_prf _ => leaf "PSizeLimAx_prf"
-            | PPairSetAx_prf _ => leaf "PPairSetAx_prf"
+            | PLeftInSoundAx_prf => leaf "PLeftInSoundAx_prf"
+            | PRightInSoundAx_prf => leaf "PRightInSoundAx_prf"
+            | PHeredityAx_prf => leaf "PHeredityAx_prf"
+            | PSizeLimAx_prf => leaf "PSizeLimAx_prf"
+            | PPairSetAx_prf => leaf "PPairSetAx_prf"
             | POmegaSetAx_prf => leaf "POmegaSetAx_prf"
             | PThm_prf nm => leaf ("PThm_prf (\"" ^ nm ^ "\")")
             | PAlias_prf (nm, _, b) => unary ("PAlias_prf (\"" ^ nm ^ "\")") b

@@ -1713,12 +1713,12 @@ fun checked_class_law title witness () : Entry =
 };
 
 (* [WHY] #8219: every kernel axiom has an index entry; the statement is read from the kernel rule
-   itself, so the entry and Thm.PairSetAx cannot disagree. *)
+   itself, so the entry and PairSetAx cannot disagree. *)
 fun pair_set_axm_entry () : Entry =
 {
   field_title       = (strquote "Pairing") ^ "(the unordered pair of two sets is a set)",
   field_yty         = YAxm,
-  field_data        = DFm (thm_to_entry_fm (Thm.PairSetAx (LVariable_id GlobVar.vA) (LVariable_id GlobVar.vB))),
+  field_data        = DFm (thm_to_entry_fm Thm.PairSetAx_closed),
   field_opt_comment = SOME "The kernel rule PairSetAx. The members of {A, B} are given by the definition of the unordered pair; this axiom gives its sethood.",
   field_cmd         = Unit_id
 };

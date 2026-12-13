@@ -324,7 +324,7 @@ val typeSizes =
         val intoUnion = elem def_unary_union_cert [family] z
         val ex = #2 (conjunction (rhs intoUnion))
       in bwd intoUnion (andI (in_set (lift g member)) (exI ex K (andI kMember zMember))) end)
-    val hered = EqSubst.freshen (Thm.HeredityAx (DefGen.fresh_lvar ()) (DefGen.fresh_lvar ()))
+    val hered = EqSubst.freshen (HeredityAx (DefGen.fresh_lvar ()) (DefGen.fresh_lvar ()))
     val sigmaSet = use (allE hered [S,cover]) (andI (subI S cover zv inCover) setCover)
     val P = CPi B
     val power = EInject (CHPower S)
@@ -332,7 +332,7 @@ val typeSizes =
     val (small,sub,_,_) = TypeFormerModels.pi_parts (hyp gp (In z P))
     val inPower = bwd (allE (EqSubst.freshen thm_in_power_iff) [S,z]) (andI small sub)
     val piSet = use (allE hered [P,power]) (andI (subI P power zv inPower)
-                                                  (use (Thm.PowSetAx S) sigmaSet))
+                                                  (use (PowSetAx S) sigmaSet))
   in allI vF (impI (impI (andI sigmaSet piSet))) end
 
 local

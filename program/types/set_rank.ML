@@ -208,7 +208,7 @@ local
       val families = eqI (side R F old) (side F R (fn my => eqSym (old my)))
       val equal = eqTrans (recursion R (lift gx (andE2 r1)) setX)
                     (eqTrans families (eqSym (recursion F (lift gx (andE2 r2)) setX)))
-      val all = use (Thm.EpsIndAx W) (subI (pow W) W xv (bwd (kappa_iff W x) (andI setX equal)))
+      val all = use (EpsIndAx W) (subI (pow W) W xv (bwd (kappa_iff W x) (andI setX equal)))
       fun same m = andE2 (fwd (kappa_iff W (#1 (dest_in (concl m)))) (into all m))
       val sub = classFnSub R F (andE1 (andE1 r1)) (andE1 r2) eSets (andE2 (andE1 r1)) same
       val everyF = allI vF (allE (allI fv (impI sub)) [EVar vF])
@@ -269,7 +269,7 @@ in
     val setEmpty = in_set (andE1 (fwd (unf def_inductive_class_cert [om]) thm_3_59_omega_inductive))
     fun setSingleton s =
       let val y = valOf (setPart (concl s))
-          val pair = use (allE (EqSubst.freshen (Thm.PairSetAx (LVariable_id vA) (LVariable_id vB))) [y,y]) (andI s s)
+          val pair = use (allE (EqSubst.freshen (PairSetAx (LVariable_id vA) (LVariable_id vB))) [y,y]) (andI s s)
       in rw (lift (gl_of s) (freshAll thm_upair_diag_eq_singleton [y])) (Set (sng y)) pair end
     val zv = DefGen.fresh_var ()
     val z = EVar zv

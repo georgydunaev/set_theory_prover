@@ -301,8 +301,8 @@ local
   fun union t = EInject (CHUnion t)
   fun hereditary sub setY =
     let val (A,Y) = dest_sub (concl sub)
-    in use (allE (Thm.HeredityAx (DefGen.fresh_lvar ()) (DefGen.fresh_lvar ())) [A,Y]) (andI sub setY) end
-  fun powSet setD = use (Thm.PowSetAx (valOf (setPart (concl setD)))) setD
+    in use (allE (HeredityAx (DefGen.fresh_lvar ()) (DefGen.fresh_lvar ())) [A,Y]) (andI sub setY) end
+  fun powSet setD = use (PowSetAx (valOf (setPart (concl setD)))) setD
   fun imageSet F d setD = use (freshAll thm_set_image [F,d]) setD
   fun subTrans s1 s2 =
     let val (A,_) = dest_sub (concl s1) and (_,C) = dest_sub (concl s2)
@@ -401,7 +401,7 @@ local
                            (exI na w (andI (lift gx (andE1 wparts))
                              (andI (subTrans (lift gx (andE2 wparts)) (lift gx toAlpha)) (hyp gx (Neg (In w CR)))))))
                            (In w CR))
-            val vSub = use (Thm.EpsIndAx CR) (subI P CR wv wIn)
+            val vSub = use (EpsIndAx CR) (subI P CR wv wIn)
             val vSet = hereditary vSub (lift gn CRset)
             val alphaNew = cases gl na (hyp (na :: gl) na) (botE (notProper thm_v_is_proper_class vSet) na)
             val alphaInL = bwd (kappa_iff L alpha) (andI (in_set m) (andI m alphaNew))
@@ -590,7 +590,7 @@ local
             val onSet = use (use (allE thm_set_from_injection_into_set [on, pw (img F b)]) onInj) (powSet FbSet)
           in notProper thm_burali_forti_on_proper onSet end)
         val wInK = cases gw (In w K) (hyp (In w K :: gw) (In w K)) (botE bot (In w K))
-        val vSubK = use (Thm.EpsIndAx K) (subI (pw K) K wv wInK)
+        val vSubK = use (EpsIndAx K) (subI (pw K) K wv wInK)
         val vOn = surjection g1 F on eSets vSubK
       in use (impI vOn) stepAll end)
     end

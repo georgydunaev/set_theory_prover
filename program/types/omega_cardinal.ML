@@ -215,7 +215,7 @@ local
           (orI2 (In n x) th_x_sub_n)
       val th_x_in_K = bwd (k_at x) (andI (andE1 th_pk) (impI (allI vn (impI th_R))))
       val th_pk_sub_k = subI (Power eK) eK vx th_x_in_K
-      val th_v_sub_k = mp (Thm.EpsIndAx eK) th_pk_sub_k
+      val th_v_sub_k = mp (EpsIndAx eK) th_pk_sub_k
       val gl = [In a on]
       val th_a_set = in_set (hyp gl (In a on))
       val th_a_v = bwd (elem def_universal_class_cert [] a) (andI th_a_set (A13 (cx gl)))
@@ -506,7 +506,7 @@ local
       val ta = case setPart (concl thA) of SOME t => t | NONE => err "pair_set"
       val tb = case setPart (concl thB) of SOME t => t | NONE => err "pair_set"
     in
-      use (allE (EqSubst.freshen (Thm.PairSetAx (LVariable_id vA) (LVariable_id vB))) [ta, tb]) (andI thA thB)
+      use (allE (EqSubst.freshen (PairSetAx (LVariable_id vA) (LVariable_id vB))) [ta, tb]) (andI thA thB)
     end
   fun sng_set thA =
     let val ta = case setPart (concl thA) of SOME t => t | NONE => err "sng_set"
@@ -566,7 +566,7 @@ local
       val S3 = Power S2
       val S4 = Power S3
       val th_S4_set =
-        List.foldl (fn (S, th) => use (Thm.PowSetAx S) th) (hyp gl (Set k)) [k, S1, S2, S3]
+        List.foldl (fn (S, th) => use (PowSetAx S) th) (hyp gl (Set k)) [k, S1, S2, S3]
       val e1 = emp_in_pow gl k
       val e2 = emp_in_pow gl S1
       val e3 = emp_in_pow gl S2
@@ -599,7 +599,7 @@ local
         end
       val (M1, M2) = case rhs of EInject h__ => (case destCHBinUnion h__ of SOME (m1, m2) => (m1, m2) | NONE => err "opair rhs") | _ => err "opair rhs"
       val th_rhs_sub = union_sub (mark_sub (M1, c1_3)) (mark_sub (M2, c2_3))
-      val th_rhs_set = use (allE (EqSubst.freshen (Thm.HeredityAx (LVariable_id vA) (LVariable_id vB))) [rhs, S4]) (andI th_rhs_sub th_S4_set)
+      val th_rhs_set = use (allE (EqSubst.freshen (HeredityAx (LVariable_id vA) (LVariable_id vB))) [rhs, S4]) (andI th_rhs_sub th_S4_set)
     in
       allI vk (impI (rw (eqSym (lift gl th_opair)) (Set (pr (k, k))) th_rhs_set))
     end
@@ -641,7 +641,7 @@ local
       val S2 = Power S1
       val S3 = Power S2
       val S4 = Power S3
-      val th_S4_set = List.foldl (fn (S, th) => use (Thm.PowSetAx S) th) th_W_set [W, S1, S2, S3]
+      val th_S4_set = List.foldl (fn (S, th) => use (PowSetAx S) th) th_W_set [W, S1, S2, S3]
       val e1 = emp_in_pow gl W
       val e2 = emp_in_pow gl S1
       val e3 = emp_in_pow gl S2
@@ -674,7 +674,7 @@ local
         end
       val (M1, M2) = case rhs of EInject h__ => (case destCHBinUnion h__ of SOME (m1, m2) => (m1, m2) | NONE => err "opair rhs'") | _ => err "opair rhs'"
       val th_rhs_sub = union_sub (mark_sub (M1, c1_3, th_dW)) (mark_sub (M2, c2_3, th_eW))
-      val th_rhs_set = use (allE (EqSubst.freshen (Thm.HeredityAx (LVariable_id vA) (LVariable_id vB))) [rhs, S4]) (andI th_rhs_sub th_S4_set)
+      val th_rhs_set = use (allE (EqSubst.freshen (HeredityAx (LVariable_id vA) (LVariable_id vB))) [rhs, S4]) (andI th_rhs_sub th_S4_set)
     in
       allI vd (allI ve (impI (rw (eqSym (lift gl th_opair)) (Set (pr (d, e))) th_rhs_set)))
     end

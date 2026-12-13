@@ -2363,75 +2363,33 @@ val def_dunaev_opair_cert : KernelDefinitions.def_cert =
 (* ---------------- end of the definitions of axiom symbols (TKT-8105) ---------------- *)
 
 
-(** Rule: LeftInSoundAx (axm_left_in_sound: forall X Y, (X = Y) -> forall Z, ((Z in X) <-> (Z in Y))) **)
-fun LeftInSoundAx_Stmt_Expression (LVariable_id X': LVariable) (LVariable_id Y': LVariable) (LVariable_id Z': LVariable) : Stmt.Expression =
-  if (Z' = X') orelse (Z' = Y') orelse (X' = Y') then
-    ERROR "LeftInSoundAx: bound variables must be distinct"
-  else
-    let
-      val X = CEVar X'
-      val Y = CEVar Y'
-      val Z = CEVar Z'
-    in
-      Stmt_Expression Fau (Ctx_EQuote (XCtx []))
-        ((Fora (TyVariable_id (X', TClass)) (Fora (TyVariable_id (Y', TClass))
-          (Impl (Eq X Y) (Fora (TyVariable_id (Z', TClass)) (Iff (In Z X) (In Z Y)))))))
-    end;
+(** Rule: LeftInSoundAx (axm_left_in_sound: forall X Y, (X = Y) -> forall z, ((z in X) <-> (z in Y))) **)
+val LeftInSoundAx_Stmt_Expression : Stmt.Expression =
+  let val (X, Y, z) = (CEVar GlobVar.vX, CEVar GlobVar.vY, CEVar GlobVar.vz)
+  in closed_class_axiom [GlobVar.vX, GlobVar.vY]
+       (Impl (Eq X Y) (Fora (TyVariable_id (GlobVar.vz, TClass)) (Iff (In z X) (In z Y)))) end;
 
 (** Rule: RightInSoundAx (axm_right_in_sound: forall X Y, (X = Y) -> forall W, ((X in W) <-> (Y in W))) **)
-fun RightInSoundAx_Stmt_Expression (LVariable_id X': LVariable) (LVariable_id Y': LVariable) (LVariable_id W': LVariable) : Stmt.Expression =
-  if (W' = X') orelse (W' = Y') orelse (X' = Y') then
-    ERROR "RightInSoundAx: bound variables must be distinct"
-  else
-    let
-      val X = CEVar X'
-      val Y = CEVar Y'
-      val W = CEVar W'
-    in
-      Stmt_Expression Fau (Ctx_EQuote (XCtx []))
-        ((Fora (TyVariable_id (X', TClass)) (Fora (TyVariable_id (Y', TClass))
-          (Impl (Eq X Y) (Fora (TyVariable_id (W', TClass)) (Iff (In X W) (In Y W)))))))
-    end;
+val RightInSoundAx_Stmt_Expression : Stmt.Expression =
+  let val (X, Y, W) = (CEVar GlobVar.vX, CEVar GlobVar.vY, CEVar GlobVar.vW)
+  in closed_class_axiom [GlobVar.vX, GlobVar.vY]
+       (Impl (Eq X Y) (Fora (TyVariable_id (GlobVar.vW, TClass)) (Iff (In X W) (In Y W)))) end;
 
-(** Rule: HeredityAx (axm_heredity: forall A B, ((A C B) /\ (B set)) -> (A set)) **)
-fun HeredityAx_Stmt_Expression (LVariable_id A': LVariable) (LVariable_id B': LVariable) : Stmt.Expression =
-  if A' = B' then
-    ERROR "HeredityAx: bound variables must be distinct"
-  else
-    let
-      val A = CEVar A'
-      val B = CEVar B'
-    in
-      Stmt_Expression Fau (Ctx_EQuote (XCtx []))
-        ((Fora (TyVariable_id (A', TClass)) (Fora (TyVariable_id (B', TClass))
-          (Impl (And (Sub A B) (Set B)) (Set A)))))
-    end;
-
+(** Rule: HeredityAx (axm_heredity: forall A B, ((A c= B) /\ (B set)) -> (A set)) **)
+val HeredityAx_Stmt_Expression : Stmt.Expression =
+  let val (A, B) = (CEVar GlobVar.vA, CEVar GlobVar.vB)
+  in closed_class_axiom [GlobVar.vA, GlobVar.vB] (Impl (And (Sub A B) (Set B)) (Set A)) end;
 
 (** Rule: SizeLimAx (axm_size_limitation: forall X, (X in V) <-> (|X| < |V|)) **)
-fun SizeLimAx_Stmt_Expression (LVariable_id X': LVariable) : Stmt.Expression =
-  let
-    val X = CEVar X'
-  in
-    Stmt_Expression Fau (Ctx_EQuote (XCtx []))
-      ((Fora (TyVariable_id (X', TClass))
-        (Iff (In X Sets) (EInject (HPLess (CCard X, CCard Sets))))))
-  end;
+val SizeLimAx_Stmt_Expression : Stmt.Expression =
+  let val X = CEVar GlobVar.vX
+  in closed_class_axiom [GlobVar.vX] (Iff (In X Sets) (EInject (HPLess (CCard X, CCard Sets)))) end;
 
-(** Rule: PairSetAx (def_unordered_pair Unordered pair sethood: forall A B, ((A set) /\ (B set)) -> ({A,B} set)) **)
-fun PairSetAx_Stmt_Expression (LVariable_id A': LVariable) (LVariable_id B': LVariable) : Stmt.Expression =
-  if A' = B' then
-    ERROR "PairSetAx: bound variables must be distinct"
-  else
-    let
-      val A = CEVar A'
-      val B = CEVar B'
-    in
-      Stmt_Expression Fau (Ctx_EQuote (XCtx []))
-        ((Fora (TyVariable_id (A', TClass)) (Fora (TyVariable_id (B', TClass))
-          (Impl (And (Set A) (Set B)) (Set (EInject (CHUPair (A, B))))))))
-    end;
-
+(** Rule: PairSetAx (axm_pair_set: forall A B, ((A set) /\ (B set)) -> ({A,B} set)) **)
+val PairSetAx_Stmt_Expression : Stmt.Expression =
+  let val (A, B) = (CEVar GlobVar.vA, CEVar GlobVar.vB)
+  in closed_class_axiom [GlobVar.vA, GlobVar.vB]
+       (Impl (And (Set A) (Set B)) (Set (EInject (CHUPair (A, B))))) end;
 
 (** Rule: OmegaSetAx (axm_omega_is_set: (omega set)) **)
 fun OmegaSetAx_Stmt_Expression () : Stmt.Expression =

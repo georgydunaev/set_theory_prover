@@ -643,8 +643,8 @@ fun ExisL_prf A y x ty p = Prf_id (PExisL_prf (A,y,x,ty,p));
 
 
 fun  ComprAx_prf bphi = Prf_id ( PComprAx_prf bphi);
-fun EpsIndAx_prf K      = Prf_id (PEpsIndAx_prf (K)     );
-fun PowSetAx_prf K      = Prf_id (PPowSetAx_prf (K)     );
+val EpsIndAx_prf = Prf_id PEpsIndAx_prf;
+val PowSetAx_prf = Prf_id PPowSetAx_prf;
 
 
 fun  EqDef_prf x y   = Prf_id (PKernelDef_prf ("def_class_eq", [x, y]));
@@ -667,11 +667,11 @@ fun SemiSingletonDef_prf s x y = Prf_id (PKernelDef_prf ("def_semi_singleton", [
 fun SemiSingletonSubclassDef_prf s A = Prf_id (PKernelDef_prf ("def_semi_singleton_subclass", [s, A]));
 fun NatModelDef_prf M n = Prf_id (PKernelDef_prf ("def_natural_number_models", [M, n]));
 fun KernelDef_prf nm vars = Prf_id (PKernelDef_prf (nm, vars));
-fun LeftInSoundAx_prf X Y Z = Prf_id (PLeftInSoundAx_prf (X, Y, Z));
-fun RightInSoundAx_prf X Y W = Prf_id (PRightInSoundAx_prf (X, Y, W));
-fun HeredityAx_prf A B = Prf_id (PHeredityAx_prf (A, B));
-fun SizeLimAx_prf X = Prf_id (PSizeLimAx_prf X);
-fun PairSetAx_prf A B = Prf_id (PPairSetAx_prf (A, B));
+val LeftInSoundAx_prf = Prf_id PLeftInSoundAx_prf;
+val RightInSoundAx_prf = Prf_id PRightInSoundAx_prf;
+val HeredityAx_prf = Prf_id PHeredityAx_prf;
+val SizeLimAx_prf = Prf_id PSizeLimAx_prf;
+val PairSetAx_prf = Prf_id PPairSetAx_prf;
 fun OmegaSetAx_prf () = Prf_id POmegaSetAx_prf;
 fun ReflDec_prf p = Prf_id (PReflDec_prf p);
 fun IfDef_prf phi A B z = Prf_id (PIfDef_prf (phi, A, B, z));

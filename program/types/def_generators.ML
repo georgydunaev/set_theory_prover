@@ -123,6 +123,9 @@ struct
               end
       end
 
+    (* with fresh bound variables, so that no instance captures *)
+    val left_in_sound_l = LeftInSoundAx (fresh_lvar ()) (fresh_lvar ()) (fresh_lvar ())
+
     (* For F with definiens { w : Class | phi(w, X) }:
          |- (z in F(args)) <-> ((z set) /\ phi(z, args))                       *)
     fun elem_iff (cert: KernelDefinitions.def_cert) (args: Class.Expression list) (z: Class.Expression) : Thm =
@@ -135,8 +138,7 @@ struct
             | _ => raise DefGenError ("elem_iff " ^ name ^ ": definiens is not a class comprehension")
         val Fm_TyBound_id (TyBound_id (TyVariable_id (w, _), _)) = bphi
         (* z in F(args) <-> z in K *)
-        val th_lis = LeftInSoundAx (fresh_lvar ()) (fresh_lvar ()) (fresh_lvar ())
-        val th_in_eq = inst (lo_class z) (MP th_eq (inst_all th_lis [lhs, rhs]))
+        val th_in_eq = inst (lo_class z) (MP th_eq (inst_all left_in_sound_l [lhs, rhs]))
         (* z in K <-> ((z set) /\ phi(z)) *)
         val th_compr = inst (lo_class z) (close_forall_direct w (ComprAx bphi))
       in

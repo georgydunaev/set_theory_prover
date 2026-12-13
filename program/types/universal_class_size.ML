@@ -32,7 +32,7 @@ local
       val subContext = In y d :: g
       val dSubB = subI d B yv (andE1 (andE2 (fwd (allE diagonal [y]) (hyp subContext (In y d)))))
       val setB = andE1 (fwd (elem def_universal_class_cert [] B) (hyp g bInV))
-      val setD = use (allE (Thm.HeredityAx (DefGen.fresh_lvar ()) (DefGen.fresh_lvar ())) [d,B])
+      val setD = use (allE (HeredityAx (DefGen.fresh_lvar ()) (DefGen.fresh_lvar ())) [d,B])
                      (andI dSubB setB)
       val dInV = bwd (elem def_universal_class_cert [] d) (andI setD (lift g (A13 (cx []))))
       val dInDom = subE domain dInV

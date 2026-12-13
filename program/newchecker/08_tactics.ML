@@ -16,42 +16,77 @@ type Tactic       = Goal -> Goal list * Validation
 (** definitions of formulas **)
 
 
-(** Instances of the propositional axioms **)
-(* [WHY] PLAN_9 section 2.5 (#8239): the axioms are closed statements. axiom_at [f, g] ax c proves
-   c |- B[f/alpha, g/beta] from ax = |- forall (alpha : Fm) (beta : Fm). B by ForaL and Cut, so every
-   instance passes quant_inst_guard: f and g are formulas of Fm_0+. *)
+(** Instances of the closed axioms **)
+(* [WHY] PLAN_9 section 2.5 (#8239): the axioms are closed statements. instance ty [s, t] ax proves
+   B[s/x, t/y] from ax = |- forall (x : ty) (y : ty). B by ForaL and Cut, so every instance passes
+   quant_inst_guard (a quoted formula must be in Fm_0+). *)
 local
   val c0 = Ctx_EQuote (XCtx [])
-  fun at_formula (f : Truth.Expression, th : Thm) : Thm option =
-    case Thm.Stmt_Expression th of
-      EInject (HA (ApStmt (_, _, EInject (HQuote (EInject (HP (TpFora (Fm_TyBound_id (TyBound_id (TyVariable_id (v, _), B)))))))))) =>
-        let val code = EInject (HLO (VTruth_Expression (EInject (HQuote f))))
-        in Option.map (fn Bf => Cut th (ForaL (Fm_EQuote B) code v (Ident Fau Bf)))
-                      (Truth_Expression_subst code Nat.zero v B)
-        end
-    | _ => raise (excErr "instance of a propositional axiom: not a universal statement")
-  fun at_formulas fs th = List.foldl (fn (f, SOME t) => at_formula (f, t) | (_, NONE) => NONE) (SOME th) fs
-  fun conclusion th =
+  fun statement th =
     case Thm.Stmt_Expression th of
       EInject (HA (ApStmt (_, _, EInject (HQuote f)))) => f
-    | _ => raise (excErr "instance of a propositional axiom: not a formula")
-  (* [WHY] alpha := [[beta]] -> [[alpha]] is refused under "forall (beta : Fm)": the code variable
-     would be captured. The axiom is then first renamed to the bound letters _1, _2, _3, which are
+    | _ => raise (excErr "instance of an axiom: not a formula")
+  fun at_term (t : Large.Obj.Expression, th : Thm) : Thm option =
+    case statement th of
+      EInject (HP (TpFora (Fm_TyBound_id (TyBound_id (TyVariable_id (v, _), B))))) =>
+        Option.map (fn Bt => Cut th (ForaL (Fm_EQuote B) t v (Ident Fau Bt)))
+                   (Truth_Expression_subst t Nat.zero v B)
+    | _ => raise (excErr "instance of an axiom: not a universal statement")
+  fun at_terms ts th = List.foldl (fn (t, SOME th) => at_term (t, th) | (_, NONE) => NONE) (SOME th) ts
+  fun formula f = EInject (HLO (VTruth_Expression (EInject (HQuote f))))
+  fun class K = EInject (HLO (VClass K))
+  fun variable ty v = if ty = TClass then class (EVar v) else formula (EAnti (EVar v))
+  fun close ty vs th = List.foldr (fn (v, th) => ForaR (Fm_EQuote (statement th)) v v ty th) th vs
+  (* [WHY] alpha := [[beta]] -> [[alpha]] is refused under "forall (beta : Fm)": the variable would
+     be captured. The axiom is then first renamed to the bound letters _1, _2, _3, which are
      eigenvariable names and therefore occur in no library formula. *)
-  fun renamed n ax =
-    let val letters = List.tabulate (n, fn k => eigen_name (Int.toString (k + 1)))
-        fun close (v, th) = ForaR (Fm_EQuote (conclusion th)) v v TTruth_Expression th
-    in Option.map (fn th => List.foldr close th letters)
-                  (at_formulas (List.map (fn v => EAnti (EVar v)) letters) ax)
-    end
+  fun letter k = eigen_name (Int.toString k)
+  fun renamed ty n ax =
+    let val letters = List.tabulate (n, fn k => letter (k + 1))
+    in Option.map (close ty letters) (at_terms (List.map (variable ty) letters) ax) end
+  fun instance ty ts ax : Thm =
+    case at_terms ts ax of
+      SOME th => th
+    | NONE => (case Option.mapPartial (at_terms ts) (renamed ty (List.length ts) ax) of
+                 SOME th => th
+               | NONE => raise (excErr "instance of an axiom: a variable would be captured, or a formula is not in Fm_0+"))
   fun axiom_at (fs : Truth.Expression list) (ax : Thm) (c : Ctx.Expression) : Thm =
-    let val th = case at_formulas fs ax of
-                   SOME th => th
-                 | NONE => (case Option.mapPartial (at_formulas fs) (renamed (List.length fs) ax) of
-                              SOME th => th
-                            | NONE => raise (excErr "instance of a propositional axiom: not a formula of Fm_0+"))
+    let val th = instance TTruth_Expression (List.map formula fs) ax
     in if c = c0 then th else Weak c th end
+  fun binders 0 _ = []
+    | binders n (EInject (HP (TpFora (Fm_TyBound_id (TyBound_id (x, B)))))) = x :: binders (n - 1) B
+    | binders _ _ = []
+  (* the class axiom ax = |- forall X Y. B with the bound variables vs *)
+  fun with_names (lvs : LVariable list) ax =
+    let val vs = List.map (fn LVariable_id v => v) lvs
+        val bound = List.map (fn TyVariable_id (v, _) => v) (binders (List.length vs) (statement ax))
+    in if vs = bound then ax
+       else close TClass vs (instance TClass (List.map (variable TClass) vs) ax) end
+  fun distinct [] = true
+    | distinct (v :: vs) = not (List.exists (fn w => w = v) vs) andalso distinct vs
+  fun named rule lvs ax =
+    if distinct lvs then with_names lvs ax else raise (excErr (rule ^ ": bound variables must be distinct"))
+  (* ax = |- forall X Y. X = Y --> forall z. B with the inner variable z renamed to v first *)
+  fun with_inner_name (LVariable_id v) ax =
+    let
+      val (x, y) = (letter 1, letter 2)
+      val th = instance TClass [variable TClass x, variable TClass y] ax
+      val eq = Eq (EVar x) (EVar y)
+      val hyp = Ident Fau eq
+      val inner = MP hyp (Weak (Ctx_EQuote (XCtx [Fm_EQuote eq])) th)
+    in close TClass [x, y] (ImplR (close TClass [v] (instance TClass [variable TClass v] inner))) end
+  fun in_sound rule z (X, Y, Z) ax =
+    if distinct [X, Y, Z]
+    then with_names [X, Y] (if Z = LVariable_id z then ax else with_inner_name Z ax)
+    else raise (excErr (rule ^ ": bound variables must be distinct"))
 in
+fun EpsIndAx K = instance TClass [class K] EpsIndAx_closed
+fun PowSetAx A = instance TClass [class A] PowSetAx_closed
+fun HeredityAx A B = named "HeredityAx" [A, B] HeredityAx_closed
+fun PairSetAx A B = named "PairSetAx" [A, B] PairSetAx_closed
+fun SizeLimAx X = named "SizeLimAx" [X] SizeLimAx_closed
+fun LeftInSoundAx X Y Z = in_sound "LeftInSoundAx" GlobVar.vz (X, Y, Z) LeftInSoundAx_closed
+fun RightInSoundAx X Y W = in_sound "RightInSoundAx" GlobVar.vW (X, Y, W) RightInSoundAx_closed
 fun A1 c f g = axiom_at [f, g] A1_closed c
 fun A2 c f g h = axiom_at [f, g, h] A2_closed c
 fun A3 c f g = axiom_at [f, g] A3_closed c

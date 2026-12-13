@@ -211,13 +211,13 @@ struct
         | "axm_prop_iff_intro"     => SOME Thm.IffIntro_closed
         | "thm_iff_conjunction"    => SOME (iff_def_derived ())
         | "axm_discourse_non_empty"  => SOME Thm.A0_closed
-        | "axm_left_in_sound"        => SOME (Thm.LeftInSoundAx (lv vX) (lv vY) (lv vz_lower))
-        | "axm_right_in_sound"       => SOME (Thm.RightInSoundAx (lv vX) (lv vY) (lv vW))
+        | "axm_left_in_sound"        => SOME Thm.LeftInSoundAx_closed
+        | "axm_right_in_sound"       => SOME Thm.RightInSoundAx_closed
         | "thm_extensionality"     => SOME (extensionality_derived ())
-        | "axm_heredity"           => SOME (Thm.HeredityAx (lv vA) (lv vB))
-        | "axm_exponent"           => SOME (SeqKit.allI vX (Thm.PowSetAx (EVar vX)))
-        | "axm_regularity"         => SOME (SeqKit.allI vX (Thm.EpsIndAx (EVar vX)))
-        | "axm_size_limitation"     => SOME (Thm.SizeLimAx (lv vX))
+        | "axm_heredity"           => SOME Thm.HeredityAx_closed
+        | "axm_exponent"           => SOME Thm.PowSetAx_closed
+        | "axm_regularity"         => SOME Thm.EpsIndAx_closed
+        | "axm_size_limitation"     => SOME Thm.SizeLimAx_closed
         | "axm_omega_is_set"         => SOME (Thm.OmegaSetAx ())
         | "axm_tarski_universes"    => SOME (Thm.TarskiAx ())
         | _ => NONE
@@ -229,9 +229,9 @@ struct
           "rul_modus_ponens"         => SOME (Thm.MP (A13 c0) (A1 c0 top top))
         | "rul_forall_instantiation" => SOME (Thm.ForaL (Fm_EQuote top) (SeqKit.lo (EVar vY)) vX (SeqKit.hyp [top] top))
         | "rul_exists_instantiation" => SOME (SeqKit.exI (SeqKit.Ex vX top) (EVar vY) (A13 c0))
-        | "rul_forall_abstraction"   => SOME (SeqKit.allI vX (Thm.PowSetAx (EVar vX)))
+        | "rul_forall_abstraction"   => SOME (SeqKit.allI vX (PowSetAx (EVar vX)))
         | "rul_exists_abstraction"   => SOME (Thm.ExisL (Fm_EQuote top) vX vX TClass (SeqKit.hyp [top] top))
-        | "rul_generalisation"      => SOME (SeqKit.allI vX (Thm.PowSetAx (EVar vX)))
+        | "rul_generalisation"      => SOME (SeqKit.allI vX (PowSetAx (EVar vX)))
         | "axm_class_comprehension"  => SOME (Thm.ComprAx (ClassBound vx top))
         | "rul_soundness_of_full_theory"    => SOME (Thm.Credo (Thm.Omnis (A13 c0)))
         | "rul_omnis"                    => SOME (Thm.Omnis (A13 c0))
@@ -239,7 +239,7 @@ struct
         | "axm_class_epsilon"             => SOME (Thm.EpsClassAx (ClassBound vx top))
         (* #8219: its node also cites def_unordered_pair (the statement speaks of {A, B}), so it is
            a premise-free rule instance, like the comprehension and choice axioms *)
-        | "axm_pair_set"                  => SOME (Thm.PairSetAx (lv vA) (lv vB))
+        | "axm_pair_set"                  => SOME Thm.PairSetAx_closed
         | "rul_in_t"                      => SOME (Thm.InT (A13 c0))
         | "def_description_binder"        => SOME (Thm.BinderDef "def_description" vx top [vz])
         | _ => NONE

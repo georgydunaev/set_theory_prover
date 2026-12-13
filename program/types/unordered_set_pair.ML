@@ -8,7 +8,7 @@ local
   val member = In z (up (a, b))
   val alternatives = Or (Eq z a) (Eq z b)
   val premise = hyp [sets] sets
-  val pairSet = use (allE (EqSubst.freshen (Thm.PairSetAx (LVariable_id vA)
+  val pairSet = use (allE (EqSubst.freshen (PairSetAx (LVariable_id vA)
                                                          (LVariable_id vB))) [a,b]) premise
   val definition = elem def_upair_cert [a,b] z
   val forward = impI (andE2 (fwd definition (hyp [member, sets] member)))

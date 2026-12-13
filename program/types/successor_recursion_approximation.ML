@@ -32,7 +32,7 @@ local
     let val (x,_) = dest_in (concl m)
         val r = eRestrict (g,x)
         val subset = allE (EqSubst.freshen thm_restrict_subclass) [g,x]
-        val hereditary = Thm.HeredityAx (DefGen.fresh_lvar ()) (DefGen.fresh_lvar ())
+        val hereditary = HeredityAx (DefGen.fresh_lvar ()) (DefGen.fresh_lvar ())
         val small = use (allE hereditary [r,g]) (andI (lift (gl_of m) subset)
                                                      (lift (gl_of m) (andE2 oldFunction)))
         val inV = use (allE (v_universe_lemma_set_to_in_v ()) [r]) small

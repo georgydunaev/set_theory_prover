@@ -210,17 +210,17 @@ inductive Tm : Srt → Type where
   | PForaR {n : Nat} (a : Tm (up (n + 1) .SFm)) (x : Tm (up n .SVar)) (y : Tm (up n .SVar)) (ty : Tm .SHuge) (p : Tm (up n .SPrf)) : Tm (up n .SPrf)
   | PExisL {n : Nat} (a : Tm (up (n + 1) .SFm)) (x : Tm (up n .SVar)) (y : Tm (up n .SVar)) (ty : Tm .SHuge) (p : Tm (up n .SPrf)) : Tm (up n .SPrf)
   | PComprAx {n : Nat} (bnd : Tm (up n .SBnd)) : Tm (up n .SPrf)
-  | PEpsIndAx {n : Nat} (c : Tm (up n .SCls)) : Tm (up n .SPrf)
-  | PPowSetAx {n : Nat} (c : Tm (up n .SCls)) : Tm (up n .SPrf)
+  | PEpsIndAx {n : Nat} : Tm (up n .SPrf)
+  | PPowSetAx {n : Nat} : Tm (up n .SPrf)
   | PIffFwd {n : Nat} : Tm (up n .SPrf)
   | PIffBwd {n : Nat} : Tm (up n .SPrf)
   | PIffIntro {n : Nat} : Tm (up n .SPrf)
   | PKernelDef {n : Nat} (f : String) (xs : Tm (.SList (up n .SVar))) : Tm (up n .SPrf)
-  | PLeftInSoundAx {n : Nat} (x : Tm (up n .SVar)) (y : Tm (up n .SVar)) (z : Tm (up n .SVar)) : Tm (up n .SPrf)
-  | PRightInSoundAx {n : Nat} (x : Tm (up n .SVar)) (y : Tm (up n .SVar)) (z : Tm (up n .SVar)) : Tm (up n .SPrf)
-  | PHeredityAx {n : Nat} (x : Tm (up n .SVar)) (y : Tm (up n .SVar)) : Tm (up n .SPrf)
-  | PSizeLimAx {n : Nat} (x : Tm (up n .SVar)) : Tm (up n .SPrf)
-  | PPairSetAx {n : Nat} (x : Tm (up n .SVar)) (y : Tm (up n .SVar)) : Tm (up n .SPrf)
+  | PLeftInSoundAx {n : Nat} : Tm (up n .SPrf)
+  | PRightInSoundAx {n : Nat} : Tm (up n .SPrf)
+  | PHeredityAx {n : Nat} : Tm (up n .SPrf)
+  | PSizeLimAx {n : Nat} : Tm (up n .SPrf)
+  | PPairSetAx {n : Nat} : Tm (up n .SPrf)
   | POmegaSetAx {n : Nat} : Tm (up n .SPrf)
   | PIfDef {n : Nat} (a : Tm (up n .SFm)) (c : Tm (up n .SCls)) (d : Tm (up n .SCls)) (x : Tm (up n .SVar)) : Tm (up n .SPrf)
   | PTarskiAx {n : Nat} : Tm (up n .SPrf)
@@ -371,17 +371,17 @@ def occurs (needle : Name) : {s : Srt} → Tm s → Bool
   | _, .PForaR a x y ty p => (occurs needle a) || (occurs needle x) || (occurs needle y) || (occurs needle ty) || (occurs needle p)
   | _, .PExisL a x y ty p => (occurs needle a) || (occurs needle x) || (occurs needle y) || (occurs needle ty) || (occurs needle p)
   | _, .PComprAx bnd => (occurs needle bnd)
-  | _, .PEpsIndAx c => (occurs needle c)
-  | _, .PPowSetAx c => (occurs needle c)
+  | _, .PEpsIndAx => false
+  | _, .PPowSetAx => false
   | _, .PIffFwd => false
   | _, .PIffBwd => false
   | _, .PIffIntro => false
   | _, .PKernelDef _ xs => (occurs needle xs)
-  | _, .PLeftInSoundAx x y z => (occurs needle x) || (occurs needle y) || (occurs needle z)
-  | _, .PRightInSoundAx x y z => (occurs needle x) || (occurs needle y) || (occurs needle z)
-  | _, .PHeredityAx x y => (occurs needle x) || (occurs needle y)
-  | _, .PSizeLimAx x => (occurs needle x)
-  | _, .PPairSetAx x y => (occurs needle x) || (occurs needle y)
+  | _, .PLeftInSoundAx => false
+  | _, .PRightInSoundAx => false
+  | _, .PHeredityAx => false
+  | _, .PSizeLimAx => false
+  | _, .PPairSetAx => false
   | _, .POmegaSetAx => false
   | _, .PIfDef a c d x => (occurs needle a) || (occurs needle c) || (occurs needle d) || (occurs needle x)
   | _, .PTarskiAx => false

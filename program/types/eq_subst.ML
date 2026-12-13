@@ -64,6 +64,7 @@ struct
         DefGen.close_foralls fs (DefGen.inst_all th (List.map EVar fs))
       end
 
+    val right_in_sound_l = RightInSoundAx (DefGen.fresh_lvar ()) (DefGen.fresh_lvar ()) (DefGen.fresh_lvar ())
     val eq_refl_l = freshen thm_eq_refl
     val eq_sym_l = freshen thm_eq_sym
     val eq_trans_l = freshen thm_eq_trans
@@ -645,14 +646,13 @@ struct
     (* (s in t) <-> (s' in t') *)
     and in_cong (env: env) (s, t) (s', t') : Thm * Thm =
       let
-        fun fresh () = DefGen.fresh_lvar ()
         (* s in t <-> s' in t *)
         val th1 =
           if s = s' then NONE
           else
             let
               val e = tcong env s s'
-              val ax = DefGen.inst_all (RightInSoundAx (fresh ()) (fresh ()) (fresh ())) [s, s']
+              val ax = DefGen.inst_all right_in_sound_l [s, s']
             in SOME (split_iff (inst (lo_class t) (MP e (weak_g env ax)))) end
         (* s' in t <-> s' in t' *)
         val th2 =
@@ -660,7 +660,7 @@ struct
           else
             let
               val e = tcong env t t'
-              val ax = DefGen.inst_all (LeftInSoundAx (fresh ()) (fresh ()) (fresh ())) [t, t']
+              val ax = DefGen.inst_all DefGen.left_in_sound_l [t, t']
             in SOME (split_iff (inst (lo_class s') (MP e (weak_g env ax)))) end
       in
         case (th1, th2) of

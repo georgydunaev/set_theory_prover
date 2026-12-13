@@ -1,5 +1,5 @@
 """The kernel-only SML tests tests/kernel_*.ML pass: each is run in a fresh Poly/ML process
-after the kernel files 00-07, must reach its end and must print no FAIL line."""
+after the kernel files 00-08, must reach its end and must print no FAIL line."""
 import glob
 import os
 import subprocess
@@ -8,7 +8,7 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 KERNEL = ["libs/node_memo.ML"] + ["newchecker/%s.ML" % f for f in (
     "00_preamble", "01_core_ast", "02_globvars", "03_printers", "04_subst", "05_rules",
-    "06_definitions", "07_theorems")]
+    "06_definitions", "07_theorems", "08_tactics")]
 
 
 class TestKernelMl(unittest.TestCase):

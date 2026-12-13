@@ -318,6 +318,11 @@ display changes (steps 7, 10, 11).
 7. Class axioms and definitions closed (`ComprAx`, `EpsInd`, `PowSet`, `Sigma*`, `Zeta*`, `IfDef`,
    `BinderDef`, `KernelDef`, `Eps*`, `LeftIn/RightIn`, `Heredity`, `SizeLim`,
    `PairSet`) and `Fm₀⁺` (§1.4).
+   Batch A written 2026-12-13 (#8239): the axioms whose only parameters are classes
+   (`EpsIndAx`, `PowSetAx`, `LeftInSoundAx`, `RightInSoundAx`, `HeredityAx`, `SizeLimAx`,
+   `PairSetAx`) are the kernel theorems `Thm.EpsIndAx_closed`, …, with nullary constructors. The
+   tactics with the old names and arguments (`08_tactics.ML`) make the instances and rename the
+   bound variables.
 8. Library functions to closed theorems: `eq_subst.ML`, `let_subst.ML`, then the rest (§2.7).
    Several commits.
 9. `VTheory`/`TTheory` (§2.1.2), `𝒲` as a variable, delete `ℰ`, `Omnis` on open premises (§2.8, §2.9.1).

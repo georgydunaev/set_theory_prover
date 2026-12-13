@@ -890,15 +890,21 @@ fun ComprAx_Stmt_Expression
 (** ((W in {W|phi}) -> phi) **)
 (** (phi -> (V subset {W|phi}) **)
 
-(** Rule: EpsIndAx **)
-fun EpsIndAx_Stmt_Expression (K:Class.Expression) : Stmt.Expression =
-  Stmt_Expression Fau (Ctx_EQuote (XCtx [])) ((Impl (Sub (Power K) K) (Sub Sets K)))
-;
+(* [WHY] PLAN_9 section 2.5 (#8239): the axioms of this file and of 06_definitions.ML whose only
+   parameters are classes are closed statements: forall (X : Class) ... . *)
+fun closed_class_axiom (vs:Variable list) (f:Truth.Expression) : Stmt.Expression =
+  Stmt_Expression Fau (Ctx_EQuote (XCtx []))
+    (List.foldr (fn (v, g) => Fora (TyVariable_id (v, TClass)) g) f vs);
 
-(** Rule: PowSetAx **)
-fun PowSetAx_Stmt_Expression (A:Class.Expression) : Stmt.Expression =
-  Stmt_Expression Fau (Ctx_EQuote (XCtx [])) ((Impl (Set A) (Set (Power A))))
-;
+(** Rule: EpsIndAx (axm_regularity: forall X, (P(X) c= X) -> (V c= X)) **)
+val EpsIndAx_Stmt_Expression : Stmt.Expression =
+  let val X = CEVar GlobVar.vX
+  in closed_class_axiom [GlobVar.vX] (Impl (Sub (Power X) X) (Sub Sets X)) end;
+
+(** Rule: PowSetAx (axm_exponent: forall X, (X set) -> (P(X) set)) **)
+val PowSetAx_Stmt_Expression : Stmt.Expression =
+  let val X = CEVar GlobVar.vX
+  in closed_class_axiom [GlobVar.vX] (Impl (Set X) (Set (Power X))) end;
 
 (** Rule: PowDef **)
 fun PowDef_Stmt_Expression (LVariable_id v:LVariable)(K:Class.Expression) : Stmt.Expression =

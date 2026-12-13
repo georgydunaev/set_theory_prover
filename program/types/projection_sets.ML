@@ -43,7 +43,7 @@ local
       let val t = valOf (setPart (concl setT))
       in use (allE (EqSubst.freshen thm_union_set_from_tarski) [t]) setT end
     val boundSet = unionSet (unionSet (unionSet (unionSet (hyp [h] h))))
-    val hered = allE (Thm.HeredityAx (DefGen.fresh_lvar ()) (DefGen.fresh_lvar ())) [proj,bound]
+    val hered = allE (HeredityAx (DefGen.fresh_lvar ()) (DefGen.fresh_lvar ())) [proj,bound]
   in allI vs (allI vL (impI (use hered (andI subset boundSet)))) end
 
   val pairSetIff = let

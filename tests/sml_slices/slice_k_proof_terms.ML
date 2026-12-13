@@ -52,7 +52,7 @@ struct
   val p_a1 : Prf = Thm.prf (A1 c0 A B)
   val p_a13 : Prf = Thm.prf (A13 c0)
   val p_mp : Prf = Thm.prf (Thm.MP (A13 c0) (A1 c0 top top))
-  val p_left_in_sound : Prf = Thm.prf (Thm.LeftInSoundAx (lv vX) (lv vY) (lv vZ))
+  val p_left_in_sound : Prf = Thm.prf (LeftInSoundAx (lv vX) (lv vY) (lv vZ))
   val p_tarski : Prf = Thm.prf (Thm.TarskiAx ())
   val p_omnis : Prf = Thm.prf (Thm.Omnis (A13 c0))
 
@@ -64,7 +64,7 @@ struct
     ("A1", p_a1, Thm.Stmt_Expression (A1 c0 A B)),
     ("A13", p_a13, Thm.Stmt_Expression (A13 c0)),
     ("MP", p_mp, Thm.Stmt_Expression (Thm.MP (A13 c0) (A1 c0 top top))),
-    ("LeftInSoundAx", p_left_in_sound, Thm.Stmt_Expression (Thm.LeftInSoundAx (lv vX) (lv vY) (lv vZ))),
+    ("LeftInSoundAx", p_left_in_sound, Thm.Stmt_Expression (LeftInSoundAx (lv vX) (lv vY) (lv vZ))),
     ("TarskiAx", p_tarski, Thm.Stmt_Expression (Thm.TarskiAx ())),
     ("Omnis", p_omnis, Thm.Stmt_Expression (Thm.Omnis (A13 c0)))
   ]

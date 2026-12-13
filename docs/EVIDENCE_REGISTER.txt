@@ -280,7 +280,7 @@ EpsIndAx  [core]
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
-  Library: card_order_choice.ML, entry_proofs.ML, omega_cardinal.ML, set_rank.ML, universe_definitions.ML, von_neumann_stages.ML
+  Library: card_order_choice.ML, omega_cardinal.ML, set_rank.ML, universe_definitions.ML, von_neumann_stages.ML
 PowSetAx  [core]
   Lean:    none yet
   Recheck: none yet
@@ -292,31 +292,31 @@ LeftInSoundAx  [core]
   Recheck: none yet
   Self:    none yet
   Tests:   slices h, k
-  Library: class_equality.ML, def_generators.ML, entry_proofs.ML, eq_subst.ML, universe_definitions.ML
+  Library: class_equality.ML, def_generators.ML, universe_definitions.ML
 RightInSoundAx  [core]
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.eqSubst
   Recheck: none yet
   Self:    none yet
   Tests:   slices h
-  Library: entry_proofs.ML, eq_subst.ML, universe_definitions.ML
+  Library: eq_subst.ML, universe_definitions.ML
 HeredityAx  [core]
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   slices h
-  Library: card_order_choice.ML, entry_proofs.ML, omega_cardinal.ML, projection_sets.ML, set_images.ML, successor_recursion_approximation.ML, type_former_models.ML, union_from_tarski.ML, universal_class_size.ML, universe_definitions.ML, von_neumann_stages.ML
+  Library: card_order_choice.ML, omega_cardinal.ML, projection_sets.ML, set_images.ML, successor_recursion_approximation.ML, type_former_models.ML, union_from_tarski.ML, universal_class_size.ML, universe_definitions.ML, von_neumann_stages.ML
 SizeLimAx  [core]
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
-  Library: cardinal_bounds.ML, class_injection_bounds.ML, entry_proofs.ML
+  Library: cardinal_bounds.ML, class_injection_bounds.ML
 PairSetAx  [core]
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   slices h
-  Library: entries.ML, entry_proofs.ML, m_type_corecursion.ML, omega_cardinal.ML, set_rank.ML, universe_definitions.ML, unordered_set_pair.ML
+  Library: m_type_corecursion.ML, omega_cardinal.ML, set_rank.ML, universe_definitions.ML, unordered_set_pair.ML
 EpsChoiceAx  [core]
   Lean:    none yet
   Recheck: none yet

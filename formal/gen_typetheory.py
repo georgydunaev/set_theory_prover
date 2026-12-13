@@ -180,17 +180,17 @@ PExisR {n} a:Tm[n+1:Fm] t:Tm[LO] x:Tm[n:Var] p:Tm[n:Prf] : n:Prf
 PForaR {n} a:Tm[n+1:Fm] x:Tm[n:Var] y:Tm[n:Var] ty:Tm[Huge] p:Tm[n:Prf] : n:Prf
 PExisL {n} a:Tm[n+1:Fm] x:Tm[n:Var] y:Tm[n:Var] ty:Tm[Huge] p:Tm[n:Prf] : n:Prf
 PComprAx {n} bnd:Tm[n:Bnd] : n:Prf
-PEpsIndAx {n} c:Tm[n:Cls] : n:Prf
-PPowSetAx {n} c:Tm[n:Cls] : n:Prf
+PEpsIndAx {n} : n:Prf
+PPowSetAx {n} : n:Prf
 PIffFwd {n} : n:Prf
 PIffBwd {n} : n:Prf
 PIffIntro {n} : n:Prf
 PKernelDef {n} f:String xs:Tm[*n:Var] : n:Prf
-PLeftInSoundAx {n} x:Tm[n:Var] y:Tm[n:Var] z:Tm[n:Var] : n:Prf
-PRightInSoundAx {n} x:Tm[n:Var] y:Tm[n:Var] z:Tm[n:Var] : n:Prf
-PHeredityAx {n} x:Tm[n:Var] y:Tm[n:Var] : n:Prf
-PSizeLimAx {n} x:Tm[n:Var] : n:Prf
-PPairSetAx {n} x:Tm[n:Var] y:Tm[n:Var] : n:Prf
+PLeftInSoundAx {n} : n:Prf
+PRightInSoundAx {n} : n:Prf
+PHeredityAx {n} : n:Prf
+PSizeLimAx {n} : n:Prf
+PPairSetAx {n} : n:Prf
 POmegaSetAx {n} : n:Prf
 PIfDef {n} a:Tm[n:Fm] c:Tm[n:Cls] d:Tm[n:Cls] x:Tm[n:Var] : n:Prf
 PTarskiAx {n} : n:Prf

@@ -290,19 +290,19 @@ datatype
     'Truth_Expression_LBound
 (*    ('LVariable * 'Truth_EXPRESSION)  *)
 
-  |  PEpsIndAx_prf  of  'Class_Expression_EXPRESSION
-  |  PPowSetAx_prf  of  'Class_Expression_EXPRESSION
+  |  PEpsIndAx_prf
+  |  PPowSetAx_prf
   (* [WHY] Operator 2026-12-10: the biconditional is introduced and eliminated by three axioms
      that use implication only; (A<->B) <-> ((A->B) /\ (B->A)) is the theorem thm_iff_conjunction. *)
   |    PIffFwd_prf
   |    PIffBwd_prf
   |    PIffIntro_prf
   | PKernelDef_prf  of   string * 'LVariable list
-  | PLeftInSoundAx_prf of 'LVariable * 'LVariable * 'LVariable
-  | PRightInSoundAx_prf of 'LVariable * 'LVariable * 'LVariable
-  | PHeredityAx_prf of   'LVariable * 'LVariable
-  | PSizeLimAx_prf  of   'LVariable
-  | PPairSetAx_prf  of   'LVariable * 'LVariable
+  | PLeftInSoundAx_prf
+  | PRightInSoundAx_prf
+  | PHeredityAx_prf
+  | PSizeLimAx_prf
+  | PPairSetAx_prf
   | POmegaSetAx_prf
   (* D12 (operator 2026-12-04): rule IfDef, the definition of the class conditional:
      IF phi THEN A ELSE B FI = {z | (phi /\ z in A) \/ (~phi /\ z in B)}, z fresh *)

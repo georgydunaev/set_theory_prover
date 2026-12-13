@@ -428,7 +428,7 @@ in
   val thm_eval_unique_pair = DefGen.verify "lem_eval_unique_pair" thm_eval_unique_pair  (* #8221: named where defined, so later uses cite it *)
   val eval_l = EqSubst.freshen thm_eval_unique_pair
   val sigma_pair_l = EqSubst.freshen thm_sigma_pair
-  val hered_l = EqSubst.freshen (Thm.HeredityAx (LVariable_id vA) (LVariable_id vB))
+  val hered_l = EqSubst.freshen (HeredityAx (LVariable_id vA) (LVariable_id vB))
 
   (* ================= Pi ================= *)
   fun total_on A f x y = Fa x (Impl (In (EVar x) A) (Ex y (In (pr (EVar x, EVar y)) f)))

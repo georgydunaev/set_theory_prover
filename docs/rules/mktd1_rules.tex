@@ -246,11 +246,11 @@ Kernel rule & Axiom statement (in $\F$ with empty context $[\,]$) \\
 \midrule
 \multicolumn{2}{@{}l}{\emph{Core axioms (Morse--Kelley class theory with global choice and Tarski universes)}}\\
 $\proofctor{ComprAx}$ & $W\in\{(W{:}\Class)\mid\varphi\} \leftrightarrow (W\set\wedge\varphi)$, for $\varphi\in\Fm_0$ (\indexentry{axm_class_comprehension}) \\
-$\proofctor{LeftInSoundAx}$ & $\forall X\,Y\,(X=Y \to \forall Z\,(Z\in X\leftrightarrow Z\in Y))$ (\indexentry{axm_left_in_sound}) \\
+$\proofctor{LeftInSoundAx}$ & $\forall X\,Y\,(X=Y \to \forall z\,(z\in X\leftrightarrow z\in Y))$ (\indexentry{axm_left_in_sound}) \\
 $\proofctor{RightInSoundAx}$ & $\forall X\,Y\,(X=Y \to \forall W\,(X\in W\leftrightarrow Y\in W))$ (\indexentry{axm_right_in_sound}) \\
 $\proofctor{HeredityAx}$ & $\forall A\,B\,((A\subseteq B\wedge B\set)\to A\set)$ (\indexentry{axm_heredity}) \\
-$\proofctor{PowSetAx}$ & $A\set \to \mathcal P(A)\set$ (\indexentry{axm_exponent}) \\
-$\proofctor{EpsIndAx}$ & $\mathcal P(K)\subseteq K \to V\subseteq K$ (\indexentry{axm_regularity}) \\
+$\proofctor{PowSetAx}$ & $\forall X\,(X\set \to \mathcal P(X)\set)$ (\indexentry{axm_exponent}) \\
+$\proofctor{EpsIndAx}$ & $\forall X\,(\mathcal P(X)\subseteq X \to V\subseteq X)$ (\indexentry{axm_regularity}) \\
 $\proofctor{SizeLimAx}$ & $\forall X\,(X\in V \leftrightarrow |X|\prec|V|)$ (\indexentry{axm_size_limitation}) \\
 $\proofctor{PairSetAx}$ & $\forall A\,B\,((A\set\wedge B\set)\to \{A,B\}\set)$ (\indexentry{axm_pair_set}) \\
 $\proofctor{OmegaSetAx}$ & $\omega\set$ (\indexentry{axm_omega_is_set}) \\

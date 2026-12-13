@@ -43,7 +43,7 @@ in
   val properDef = Thm.ProperClassDef (DefGen.fresh_lvar ())
   fun hereditary sub setY =
     let val (A,Y) = dest_sub (concl sub)
-    in use (allE (Thm.HeredityAx (DefGen.fresh_lvar ()) (DefGen.fresh_lvar ())) [A,Y])
+    in use (allE (HeredityAx (DefGen.fresh_lvar ()) (DefGen.fresh_lvar ())) [A,Y])
            (both sub setY) end
 
   (* ex : exists v. body(v) with body(v) = (v in D /\ ...),  pred = the class bound v. body  ==>  body(eps v. body) *)
@@ -456,7 +456,7 @@ local
                       (powSet (stageIsSet H core (andE1 at)))
       val sub = subI x (app H S) yv inStage
       val xW = bwd (kappa_iff W x) (andI (andE1 parts) (exI (someStage x) S (andI onS sub)))
-      val all = use (Thm.EpsIndAx W) (subI (pow W) W xv xW)
+      val all = use (EpsIndAx W) (subI (pow W) W xv xW)
       val X = EVar vx
       val g = Set X :: g0
       val result = andE2 (fwd (kappa_iff W X) (into all (setInV (hyp g (Set X)))))
