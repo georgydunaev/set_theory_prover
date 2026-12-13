@@ -9,28 +9,31 @@ structure K = NBGTKernel;
 open NBGTLanguage NBGTDeduction;
 val show_thm = fn th => print (NBGTPrint.theorem th ^ "\n");
 val show = fn s => print (NBGTPrint.sequent s ^ "\n");
+val (a, b, c) = (v "a", v "b", v "c");
 val _ = print "=====BEGIN\n";
 
 (* a proof in the kernel: |- p --> p *)
 val _ =
   let
-    val p = mem "a" "b"
+    val p = mem a b
     val id = K.mp (K.mp (K.frege p (Imp (p, p)) p) (K.weakening p (Imp (p, p)))) (K.weakening p p)
   in show_thm id end;
 
 (* equality is transitive: rewrite a = a twice *)
 val _ =
   let
-    val ab = assume (eq "a" "b")
-    val bc = assume (eq "b" "c")
-    val ac = subst "x" (eq "a" "x") bc (subst "x" (eq "a" "x") ab (refl "a"))
-    val trans = allI "a" (allI "b" (allI "c" (impI (eq "a" "b") (impI (eq "b" "c") ac))))
+    val ab = assume (eq a b)
+    val bc = assume (eq b c)
+    val ac = subst "x" (eq a (v "x")) bc (subst "x" (eq a (v "x")) ab (refl a))
+    val trans = allI "a" (allI "b" (allI "c" (impI (eq a b) (impI (eq b c) ac))))
   in show ac; show trans end;
 
 (* allI refuses to generalise a variable that is free in a hypothesis *)
-val _ = ignore (allI "a" (assume (eq "a" "b"))) handle NBGT msg => print ("refused: " ^ msg ^ "\n");
+val _ = ignore (allI "a" (assume (eq a b))) handle NBGT msg => print ("refused: " ^ msg ^ "\n");
 
 (* an axiom and a theorem of the library *)
 val _ = show_thm (K.axiom "pairing");
+(* an axiom is about a term: global choice at the term {a, b} *)
+val _ = show (allE (upair a b) (axiom "global_choice"));
 val _ = show_thm (#2 (hd (List.filter (fn (n, _) => n = "no_self_member") NBGTTheorems.theorems)));
 val _ = print "=====END\n";

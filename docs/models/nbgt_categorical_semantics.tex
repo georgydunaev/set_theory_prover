@@ -30,7 +30,8 @@
 
 \begin{abstract}
 NBGT is single-sorted classical first-order logic with equality, so its categorical semantics is
-the classical one: a Boolean hyperdoctrine over the category of finite contexts of names. The
+the classical one: a Boolean hyperdoctrine over the category of finite contexts of names and
+substitutions of terms. The
 kernel rules are exactly what makes the Lindenbaum--Tarski algebras of NBGT such a hyperdoctrine,
 and the models of \sitelink{models/nbgt_model.pdf}{\emph{Models of NBGT}} are the hyperdoctrine
 morphisms into the powerset hyperdoctrine of a set. This note states that correspondence; it is
@@ -46,13 +47,15 @@ standard and is not machine-checked.
 
 \begin{definition}
 $\Ctx$ has as objects the finite sets $\Gamma$ of names, and as morphisms $\sigma:\Delta\to\Gamma$
-the functions $\Gamma\to\Delta$ (a substitution of names of $\Delta$ for the names of $\Gamma$).
+the maps assigning to each name of $\Gamma$ a term whose names are in $\Delta$ (a substitution);
+composition is substitution of terms into terms.
 \end{definition}
 
-There is only one sort, so $\Ctx$ is the opposite of the category of finite sets: it has finite
-products, $\Gamma\times\Delta=\Gamma\sqcup\Delta$, and the projection
-$\pi:\Gamma\cup\{x\}\to\Gamma$ for a fresh $x$ weakens a context by a variable. Terms in context
-$\Gamma$ are the names in $\Gamma$; a term is a morphism $\Gamma\to\{x\}$.
+There is only one sort, so $\Ctx$ is the Lawvere theory of the signature of function symbols
+(without equations): it has finite products, $\Gamma\times\Delta=\Gamma\sqcup\Delta$, and the
+projection $\pi:\Gamma\cup\{x\}\to\Gamma$ for a fresh $x$ weakens a context by a variable. A term
+in context $\Gamma$ is a morphism $\Gamma\to\{x\}$, and a function symbol of arity $n$ is a
+morphism $\{x_1,\dots,x_n\}\to\{x\}$.
 
 \section{The Lindenbaum--Tarski hyperdoctrine}
 
@@ -61,8 +64,8 @@ For a context $\Gamma$ let $\LT(\Gamma)$ be the set of well-formed formulas whos
 in $\Gamma$, preordered by $\varphi\le\psi$ iff the kernel builds a theorem
 $\vdash\alpha_1\to(\dots\to(\alpha_n\to(\varphi\to\psi)))$ with $\alpha_1,\dots,\alpha_n$ axioms,
 quotiented by $\le\cap\ge$. For $\sigma:\Delta\to\Gamma$,
-$\sigma^*:\LT(\Gamma)\to\LT(\Delta)$ is the renaming $\varphi\mapsto\varphi[\sigma]$
-(\code{rename}).
+$\sigma^*:\LT(\Gamma)\to\LT(\Delta)$ is the substitution $\varphi\mapsto\varphi[\sigma]$
+(\code{subst}).
 \end{definition}
 
 \begin{proposition}
@@ -77,8 +80,8 @@ The rules give the structure:
 \begin{itemize}[nosep]
 \item $\le$ is a preorder: $\vdash\varphi\to\varphi$ follows from \rulename{weakening},
 \rulename{frege} and \rulename{mp}, and so does composition of implications (transitivity);
-renaming preserves it because the axiom schemas and rules commute with renaming of free names,
-which is the substitution lemma of the model paper read syntactically.
+substitution preserves it because the axiom schemas and rules commute with substitution of terms
+for free names, which is the substitution lemma of the model paper read syntactically.
 \item $\to$ and $\bot$ make each $\LT(\Gamma)$ a Heyting algebra (\rulename{weakening},
 \rulename{frege}, \rulename{mp}: the deduction theorem); \rulename{double\_negation} makes it
 Boolean, with $\neg\varphi=\varphi\to\bot$.
@@ -86,8 +89,9 @@ Boolean, with $\neg\varphi=\varphi\to\bot$.
 left to right by \rulename{gen} and \rulename{quantified\_implication}, whose side condition is
 exactly that $x$ is not free in $\varphi$; from right to left by \rulename{instantiation} with
 $y=x$. $\exists_x=\neg\forall_x\neg$ is then the left adjoint, by Booleanness.
-\item Beck--Chevalley holds because bound variables are nameless: renaming the free names of
-$\forall\,\varphi$ commutes with the binder without any change of bound names.
+\item Beck--Chevalley holds because bound variables are nameless and substituted terms have no bound
+variables: substituting for the free names of $\forall\,\varphi$ commutes with the binder without
+any change of bound names.
 \item \rulename{refl} and \rulename{leibniz} give the Lawvere characterisation of equality:
 $\top\le(x=x)$, and $(x=y)\wedge\varphi[x]\le\varphi[y]$.\qedhere
 \end{itemize}

@@ -23,7 +23,9 @@ capture() {
     printf '%s\n' "${raw}" | sed 's/\x1b\[[0-9;]*m//g' | python3 -c '
 import sys, unicodedata
 rep = {"✓": "ok", "✗": "x", "→": "->", "—": "--", "–": "-", "⊢": "|-", "⟶": "->", "∀": "all ",
-       "∃": "ex ", "∧": "&", "∨": "|", "¬": "~", "∈": "in", "⊥": "False", "↔": "<->"}
+       "∃": "ex ", "∧": "&", "∨": "|", "¬": "~", "∈": "in", "⊥": "False", "↔": "<->",
+       "ε": "eps", "ω": "omega", "∅": "empty", "∩": "^", "∁": "compl ", "⋃": "Union ",
+       "×": "x", "⟨": "<", "⟩": ">"}
 for line in sys.stdin:
     line = "".join(rep.get(c, c) for c in line)
     line = unicodedata.normalize("NFKD", line).encode("ascii", "replace").decode()

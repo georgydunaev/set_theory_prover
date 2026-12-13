@@ -1,4 +1,4 @@
-(* program/nbgt/nbgt_print.ML: formulas of NBGT as text, with the abbreviations folded back.
+(* program/nbgt/nbgt_print.ML: terms and formulas of NBGT as text, with the abbreviations folded back.
    Load after nbgt_kernel.ML, libs/unicodedefs.ML and libs/notation.ML. Untrusted: display only.
    FROZEN: see nbgt_kernel.ML.dev.md before changing anything. *)
 
@@ -7,17 +7,25 @@ struct
   local open NBGTLanguage in
     (* match pattern formula d binds: the parameters (free names of the pattern) that make the
        pattern equal to the formula. d counts the binders passed; a parameter cannot stand for
-       a variable bound inside the pattern. *)
+       a term with a variable bound inside the pattern. *)
+    fun outside d t =
+      case t of
+        Bound i => if i < d then NONE else SOME (Bound (i - d))
+      | Free _ => SOME t
+      | App (g, ts) =>
+          let val us = List.mapPartial (outside d) ts
+          in if List.length us = List.length ts then SOME (App (g, us)) else NONE end
     fun match_term d (s, t) NONE = NONE
       | match_term d (Bound i, t) (SOME binds) = if t = Bound i then SOME binds else NONE
+      | match_term d (App (f, ps), App (g, ts)) binds =
+          if f = g andalso List.length ps = List.length ts
+          then ListPair.foldl (fn (p, t, b) => match_term d (p, t) b) binds (ps, ts) else NONE
+      | match_term d (App _, _) _ = NONE
       | match_term d (Free x, t) (SOME binds) =
-          let val outside = case t of Bound i => if i < d then NONE else SOME (Bound (i - d))
-                                    | Free y => SOME (Free y)
-          in case (outside, List.find (fn (y, _) => y = x) binds) of
-               (NONE, _) => NONE
-             | (SOME u, NONE) => SOME ((x, u) :: binds)
-             | (SOME u, SOME (_, v)) => if u = v then SOME binds else NONE
-          end
+          case (outside d t, List.find (fn (y, _) => y = x) binds) of
+            (NONE, _) => NONE
+          | (SOME u, NONE) => SOME ((x, u) :: binds)
+          | (SOME u, SOME (_, w)) => if u = w then SOME binds else NONE
     fun match d (p, q) binds =
       case (p, q) of
         (Bot, Bot) => binds
@@ -36,10 +44,49 @@ struct
                        else if k = 0 then name i else pick (i + 1) (k - 1)
       in pick 0 n end
 
+    (* a function symbol or term abbreviation applied to arguments already shown *)
+    fun application name args =
+      case (name, args) of
+        ("upair", [a, b]) => "{" ^ a ^ ", " ^ b ^ "}"
+      | ("singleton", [a]) => "{" ^ a ^ "}"
+      | ("pair", [a, b]) => s_l_math_angle ^ a ^ ", " ^ b ^ s_r_math_angle
+      | ("mem_rel", []) => "E"
+      | ("inter", [a, b]) => "(" ^ a ^ " " ^ s_bin_inter ^ " " ^ b ^ ")"
+      | ("compl", [a]) => s_complement ^ a
+      | ("cross_v", [a]) => "(" ^ a ^ " " ^ s_times ^ " V)"
+      | ("image", [f, a]) => f ^ "[" ^ a ^ "]"
+      | ("union", [a]) => s_union ^ a
+      | ("power", [a]) => s_pow ^ a
+      | ("omega", []) => s_omega
+      | ("choice", [a]) => s_eps_set ^ "(" ^ a ^ ")"
+      | ("universe", [a]) => "U(" ^ a ^ ")"
+      | ("empty_class", []) => s_empty_set
+      | ("universal_class", []) => "V"
+      | _ => name ^ (if List.null args then "" else "(" ^ String.concatWith ", " args ^ ")")
+
+    (* a term, with the term abbreviations tabbrs folded back; env names the bound variables *)
+    fun term_with (tabbrs : term_abbreviation list) env t =
+      let
+        fun args binds params = List.map (fn x =>
+          case List.find (fn (y, _) => y = x) binds of
+            SOME (_, u) => term_with tabbrs env u | NONE => "?") params
+        fun fold [] = NONE
+          | fold ({name, params, body} :: rest) =
+              (case match_term 0 (body, t) (SOME []) of
+                 SOME binds => SOME (application name (args binds params))
+               | NONE => fold rest)
+      in
+        case (fold (List.rev tabbrs), t) of
+          (SOME s, _) => s
+        | (NONE, Bound i) => List.nth (env, i)
+        | (NONE, Free x) => x
+        | (NONE, App (g, ts)) => application g (List.map (term_with tabbrs env) ts)
+      end
+
     fun fold_with (abbrs : abbreviation list) whole =
       let
         val latest_first = List.rev abbrs
-        fun term env t = case t of Bound i => List.nth (env, i) | Free x => x
+        val term = term_with term_abbreviations
         fun folded env p [] = NONE
           | folded env p ({name, params, body} :: rest) =
               (case match 0 (body, p) (SOME []) of
@@ -91,7 +138,14 @@ struct
       in scope [] whole end
 
     val formula = fold_with abbreviations
+    fun show_term t = term_with term_abbreviations [] t
     (* an abbreviation, with its body written by means of the earlier ones: (left, right) side *)
+    val term_definitions =
+      let
+        fun go earlier [] = []
+          | go earlier ((a : term_abbreviation) :: rest) =
+              (application (#name a) (#params a), term_with earlier [] (#body a)) :: go (earlier @ [a]) rest
+      in go [] term_abbreviations end
     val definitions =
       let
         fun go earlier [] = []

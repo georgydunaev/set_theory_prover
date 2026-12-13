@@ -20,15 +20,16 @@ code (`git grep` it before writing it).
 **NBGT** (operator, 2026-12-13) is a minimalistic implementation of the finite axiomatization of NBG
 (von Neumann–Bernays–Gödel class theory) with Tarski's axiom: classical first-order logic with
 equality over classes in Hilbert style (seven axiom schemas of logic, modus ponens and
-generalisation; natural deduction is derived outside the kernel), an abstract type `thm`, and a
-finite list of axioms of the theory without a schema
+generalisation; natural deduction is derived outside the kernel), an abstract type `thm`, function
+symbols for the classes the axioms provide (pair, complement, choice, universe, ...), and a
+finite list of axioms of the theory about terms built from them, without a schema
 (`program/nbgt/nbgt_kernel.ML`: `NBGTLanguage.axioms`, `NBGTKernel`). It is predicative: it has no
 class comprehension for formulas that quantify over classes, so it does not implement the core of
 the MKTD systems, and no equivalence with them is claimed. It shares no code with `program/nbg/`,
 the compiler of the `.nbg` language (below).
 **Development veto: NBGT is frozen.** No new features, theorems or refactoring unless the operator
-explicitly lifts the veto. A soundness error is reported to the operator. Lifted once, 2026-12-13, for the
-change to Hilbert style. Axiom sources and choices:
+explicitly lifts the veto. A soundness error is reported to the operator. Lifted twice, 2026-12-13, for the
+change to Hilbert style and for the function symbols. Axiom sources and choices:
 `program/nbgt/nbgt_kernel.ML.dev.md`.
 
 **The three MKTD systems** (operator decision 2026-12-09, #8229–#8232). **MKTD1** is the

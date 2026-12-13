@@ -29,7 +29,7 @@ class TestNbgtKernel(unittest.TestCase):
 
     def test_kernel_loads_alone(self):
         code, out = poly(["nbgt/nbgt_kernel.ML"],
-                         "val th : NBGTKernel.thm = NBGTKernel.refl \"a\";")
+                         "val th : NBGTKernel.thm = NBGTKernel.refl (NBGTLanguage.Free \"a\");")
         self.assertEqual(code, 0, out[-3000:])
         self.assertIn(END, out)
 

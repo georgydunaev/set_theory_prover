@@ -18,15 +18,19 @@ and shares no code with MKTD1, MKTD2 or MKTD3:
 \item the trusted kernel is one file, \texttt{program/nbgt/nbgt\_kernel.ML}, in Hilbert style:
 seven axiom schemas of logic (\texttt{weakening}, \texttt{frege}, \texttt{double\_negation},
 \texttt{instantiation}, \texttt{quantified\_implication}, \texttt{refl}, \texttt{leibniz}), the
-sixteen axioms of the theory (\texttt{axiom}) and two rules, \texttt{mp} (modus ponens) and
+twenty-four axioms of the theory (\texttt{axiom}) and two rules, \texttt{mp} (modus ponens) and
 \texttt{gen} (generalisation);
 \item a theorem is a value of the abstract type \texttt{thm}, a formula $\vdash \varphi$ without
 hypotheses; the only way to make one is to call these functions (the ``LCF'' design);
 \item proofs are usually written in natural deduction (\texttt{assume}, \texttt{impI},
 \texttt{impE}, \texttt{raa}, \texttt{allI}, \texttt{allE}, \texttt{subst}), which
 \texttt{NBGTDeduction} in \texttt{program/nbgt/nbgt\_theorems.ML} derives from the kernel;
+\item terms are variables and applications of function symbols such as $\{a,b\}$, $a\cap b$,
+$\omega$, $\varepsilon(a)$ (a chosen member) and $U(a)$ (a universe); each axiom is about such a
+term, so no axiom says that some class exists;
 \item formulas are built from $\bot$, $\in$, $=$, $\to$ and $\forall$; everything else
-($\neg$, $\wedge$, $\exists$, $\mathrm{Set}$, pairs, \dots) is an abbreviation.
+($\neg$, $\wedge$, $\exists$, $\mathrm{Set}$, pairs $\langle a,b\rangle$, $\emptyset$, \dots) is
+an abbreviation.
 \end{itemize}
 The precise definitions are in \emph{Syntax of NBGT} and \emph{Derivation Rules of NBGT}
 (\texttt{syntaxes/nbgt\_syntax.pdf}, \texttt{rules/nbgt\_rules.pdf} on the site). NBGT is frozen:
@@ -45,30 +49,33 @@ cd set_theory_prover/program
 \texttt{examples/tutorial/nbgt\_first\_steps.ML} loads the kernel, the theorem library and the
 printer. First a proof in the kernel itself, $\vdash p \to p$ for $p$ the formula $a \in b$:
 \begin{lstlisting}[style=sml]
-val p = mem "a" "b"
+val (a, b, c) = (v "a", v "b", v "c")   (* variables are terms *)
+val p = mem a b
 val id = K.mp (K.mp (K.frege p (Imp (p, p)) p)   (* (p->((p->p)->p)) -> ((p->(p->p)) -> (p->p)) *)
                     (K.weakening p (Imp (p, p))))  (* p -> ((p->p) -> p) *)
               (K.weakening p p)                    (* p -> (p -> p) *)
 \end{lstlisting}
 Then, in natural deduction, that equality is transitive:
 \begin{lstlisting}[style=sml]
-val ab = assume (eq "a" "b")         (* a = b |- a = b *)
-val bc = assume (eq "b" "c")         (* b = c |- b = c *)
-val ac = subst "x" (eq "a" "x") bc   (* rewrite b to c in a = b *)
-           (subst "x" (eq "a" "x") ab (refl "a"))   (* rewrite a to b in a = a *)
+val ab = assume (eq a b)             (* a = b |- a = b *)
+val bc = assume (eq b c)             (* b = c |- b = c *)
+val ac = subst "x" (eq a (v "x")) bc (* rewrite b to c in a = b *)
+           (subst "x" (eq a (v "x")) ab (refl a))   (* rewrite a to b in a = a *)
 val trans = allI "a" (allI "b" (allI "c"
-              (impI (eq "a" "b") (impI (eq "b" "c") ac))))
+              (impI (eq a b) (impI (eq b c) ac))))
 \end{lstlisting}
 \texttt{subst "x" p e th} takes an equation $e$ : $a = b$ and a theorem $th$ whose conclusion is
 $p$ with $a$ for $x$, and gives $p$ with $b$ for $x$. \texttt{impI} discharges a hypothesis,
 \texttt{allI} generalises a name that no hypothesis mentions. The session also tries to
-generalise $a$ while $a = b$ is still a hypothesis, prints one axiom, and one theorem of the
+generalise $a$ while $a = b$ is still a hypothesis, prints the axiom \texttt{pairing}, instantiates
+\texttt{global\_choice} at the term $\{a,b\}$ with \texttt{allE}, and prints one theorem of the
 library. Run it:
 \begin{lstlisting}[style=shell]
 poly -q --use ../examples/tutorial/nbgt_first_steps.ML </dev/null
 \end{lstlisting}
 \input{out_nbgt_session}
-The second line still has its two hypotheses; the third has none, so it is a theorem of NBGT.
+The first line is the kernel proof of $p\to p$. The second line still has its two hypotheses;
+the third has none, so it is a theorem of NBGT.
 The refusal is the side condition of \texttt{allI}: without it, $a = b \vdash
 \forall a.\, a = b$ would follow. In the kernel the same condition belongs to
 \texttt{quantified\_implication}, which \texttt{allI} needs to move $\forall a$ past the
@@ -77,8 +84,8 @@ hypothesis $a = b$.
 \section{What to read next}
 \begin{itemize}[nosep]
 \item \texttt{program/nbgt/nbgt\_theorems.ML}: derived rules for $\wedge$, $\vee$, $\exists$ and
-the proofs of the library theorems, such as $\forall x.\,\neg\, x \in x$ from regularity and
-pairing.
+the proofs of the library theorems, such as $\forall x.\,\neg\, x \in x$ from regularity applied
+to the term $\{x\}$.
 \item The NBGT outline on the site lists the symbols, abbreviations, axioms of logic, axioms of the theory, rules and theorems,
 each with its own page.
 \item \emph{Models of NBGT} proves on paper that every axiom schema and rule is sound and that $V_{\kappa+1}$ is a

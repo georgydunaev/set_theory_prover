@@ -30,8 +30,10 @@
 \begin{abstract}
 The rules of NBGT: a Hilbert-style calculus for classical first-order logic with equality (seven
 axiom schemas of logic and two rules, modus ponens and generalisation, as functions of an abstract
-type of theorems), and the sixteen axioms of finitely axiomatised NBG
-class theory with global choice and Tarski's axiom. The language is specified in
+type of theorems), and the twenty-four axioms of finitely axiomatised NBG
+class theory with global choice and Tarski's axiom. Each axiom speaks about a term built from the
+function symbols of the language (an unordered pair, a complement, a choice, a universe); none
+says that some class exists. The language is specified in
 \sitelink{syntaxes/nbgt_syntax.pdf}{\emph{Syntax of NBGT}}, the soundness of the rules in
 \sitelink{models/nbgt_model.pdf}{\emph{Models of NBGT}}.
 \end{abstract}
@@ -51,8 +53,8 @@ propositional axioms, \rulename{rul\_modus\_ponens} and \rulename{rul\_generalis
 
 \section{Axioms of logic}
 
-Each schema is a kernel function that takes the formulas $\varphi,\psi,\chi$ and the names
-$x,y,a,b$ and returns one instance. Formulas given by the user are checked to be well formed.
+Each schema is a kernel function that takes the formulas $\varphi,\psi,\chi$, a name $x$ and
+the terms $s,t$ and returns one instance. Formulas given by the user are checked to be well formed.
 
 \begin{center}
 \renewcommand{\arraystretch}{1.25}
@@ -61,18 +63,18 @@ $x,y,a,b$ and returns one instance. Formulas given by the user are checked to be
 \code{weakening} & $\vdash\varphi\to(\psi\to\varphi)$ \\
 \code{frege} & $\vdash(\varphi\to(\psi\to\chi))\to((\varphi\to\psi)\to(\varphi\to\chi))$ \\
 \code{double\_negation} & $\vdash((\varphi\to\bot)\to\bot)\to\varphi$ \\
-\code{instantiation} & $\vdash(\forall x.\,\varphi)\to\varphi[y/x]$ \\
+\code{instantiation} & $\vdash(\forall x.\,\varphi)\to\varphi[t/x]$ \\
 \code{quantified\_implication} & $\vdash(\forall x.\,(\varphi\to\psi))\to(\varphi\to\forall x.\,\psi)$, \ $x$ not free in $\varphi$ \\
-\code{refl} & $\vdash x=x$ \\
-\code{leibniz} & $\vdash a=b\to(\varphi[a/x]\to\varphi[b/x])$ \\
+\code{refl} & $\vdash t=t$ \\
+\code{leibniz} & $\vdash s=t\to(\varphi[s/x]\to\varphi[t/x])$ \\
 \code{axiom} & $\vdash\alpha$, \ $\alpha$ one of the axioms of section~\ref{sec:axioms}, by name \\
 \bottomrule
 \end{tabular}
 \end{center}
 
 \begin{itemize}[nosep]
-\item Every term is a name, so $y$, $a$ and $b$ are names. Bound variables are nameless, so
-$\varphi[y/x]$ never captures $y$.
+\item The terms $s$, $t$ are checked to be well formed and without bound variables; bound
+variables are nameless, so $\varphi[t/x]$ never captures a name of $t$.
 \item \code{quantified\_implication} fails if $x$ occurs free in $\varphi$.
 \end{itemize}
 
@@ -101,8 +103,8 @@ $\vdash h_1\to(\dots\to(h_n\to\varphi))$, and each of the rules
 \infer{H\vdash\varphi\to\psi\qquad K\vdash\varphi}{H,K\vdash\psi}{impE} &
 \infer{H\vdash\bot}{H-\neg\varphi\vdash\varphi}{raa} \\[1.6em]
 \infer{H\vdash\varphi}{H\vdash\forall x.\,\varphi}{allI}\ \ (x\text{ not free in }H) &
-\infer{H\vdash\forall x.\,\varphi}{H\vdash\varphi[y/x]}{allE} \\[1.6em]
-\multicolumn{2}{c}{\infer{H\vdash a=b\qquad K\vdash\varphi[a/x]}{H,K\vdash\varphi[b/x]}{subst}}
+\infer{H\vdash\forall x.\,\varphi}{H\vdash\varphi[t/x]}{allE} \\[1.6em]
+\multicolumn{2}{c}{\infer{H\vdash s=t\qquad K\vdash\varphi[s/x]}{H,K\vdash\varphi[t/x]}{subst}}
 \end{array}
 \]
 builds the new kernel theorem from the old ones with \rulename{mp}, \rulename{gen} and the axioms
@@ -116,38 +118,54 @@ theorem.
 \section{Axioms}\label{sec:axioms}
 
 \code{NBGTLanguage.axioms}: a finite axiomatisation in the style of G\"odel and Bernays,
-with Kuratowski pairs, global choice and Tarski's axiom. Abbreviations are those of the
-syntax paper. Every axiom is a closed formula.
+with Kuratowski pairs, global choice and Tarski's axiom. Function symbols and abbreviations are
+those of the syntax paper. Every axiom is a closed formula, and none is a conjunction: a symbol
+with several properties has one axiom for each. Two axioms state one defined property,
+$\ab{Inductive}$ or $\ab{SetUniverse}$; the same definition is used again in the minimality
+axiom of the symbol.
 
 \begin{center}
 \renewcommand{\arraystretch}{1.2}
 \begin{tabular}{@{}l l@{}}
 \toprule
 \code{extensionality} & $\forall a\,\forall b.\,(\forall x.\,(x\in a\leftrightarrow x\in b)\to a=b)$ \\
-\code{pairing} & $\forall_S x\,\forall_S y\,\exists_S p.\,\ab{UPair}(p,x,y)$ \\
-\code{membership} & $\exists e\,\forall_S x\,\forall_S y.\,(\ab{PairIn}(x,y,e)\leftrightarrow x\in y)$ \\
-\code{intersection} & $\forall a\,\forall b\,\exists c\,\forall x.\,(x\in c\leftrightarrow x\in a\wedge x\in b)$ \\
-\code{complement} & $\forall a\,\exists b\,\forall_S x.\,(x\in b\leftrightarrow\neg\,x\in a)$ \\
-\code{domain} & $\forall a\,\exists b\,\forall_S x.\,(x\in b\leftrightarrow\exists y.\,\ab{PairIn}(x,y,a))$ \\
-\code{product\_by\_v} & $\forall a\,\exists b\,\forall_S u.\,(u\in b\leftrightarrow\exists x\,\exists y.\,(\ab{Pair}(u,x,y)\wedge x\in a))$ \\
-\code{circular\_permutation} & $\forall a\,\exists b\,\forall_S x\,\forall_S y\,\forall_S z.\,(\ab{TripleIn}(x,y,z,b)\leftrightarrow\ab{TripleIn}(y,z,x,a))$ \\
-\code{transposition} & $\forall a\,\exists b\,\forall_S x\,\forall_S y\,\forall_S z.\,(\ab{TripleIn}(x,y,z,b)\leftrightarrow\ab{TripleIn}(x,z,y,a))$ \\
-\code{replacement} & $\forall f\,\forall_S a.\,(\ab{SingleValued}(f)\to\exists_S b\,\forall y.\,(y\in b\leftrightarrow\exists x{\in}a.\,\ab{PairIn}(x,y,f)))$ \\
-\code{union} & $\forall_S a\,\exists_S b\,\forall x.\,((\exists y{\in}a.\,x\in y)\to x\in b)$ \\
-\code{power\_set} & $\forall_S a\,\exists_S b\,\forall_S x.\,(\ab{Sub}(x,a)\to x\in b)$ \\
-\code{infinity} & $\exists_S a.\,((\exists u.\,u\in a)\wedge\forall x{\in}a\,\exists y{\in}a.\,(\ab{Sub}(x,y)\wedge\neg\,x=y))$ \\
+\midrule
+\code{upair\_members} & $\forall x\,\forall y\,\forall z.\,(z\in\{x,y\}\leftrightarrow\ab{Set}(z)\wedge(z=x\vee z=y))$ \\
+\code{membership} & $\forall_S x\,\forall_S y.\,(\langle x,y\rangle\in E\leftrightarrow x\in y)$ \\
+\code{intersection} & $\forall a\,\forall b\,\forall x.\,(x\in a\cap b\leftrightarrow x\in a\wedge x\in b)$ \\
+\code{complement} & $\forall a\,\forall_S x.\,(x\in\complement a\leftrightarrow\neg\,x\in a)$ \\
+\code{domain} & $\forall a\,\forall_S x.\,(x\in\mathrm{dom}(a)\leftrightarrow\exists y.\,\langle x,y\rangle\in a)$ \\
+\code{product\_by\_v} & $\forall a\,\forall_S u.\,(u\in a\times V\leftrightarrow\exists x\,\exists y.\,(u=\langle x,y\rangle\wedge x\in a))$ \\
+\code{circular\_permutation} & $\forall a\,\forall_S x\,\forall_S y\,\forall_S z.\,(\langle\langle x,y\rangle,z\rangle\in\mathrm{circ}(a)\leftrightarrow\langle\langle y,z\rangle,x\rangle\in a)$ \\
+\code{transposition} & $\forall a\,\forall_S x\,\forall_S y\,\forall_S z.\,(\langle\langle x,y\rangle,z\rangle\in\mathrm{transp}(a)\leftrightarrow\langle\langle x,z\rangle,y\rangle\in a)$ \\
+\code{image\_members} & $\forall f\,\forall a\,\forall y.\,(y\in f[a]\leftrightarrow\ab{Set}(y)\wedge\exists x{\in}a.\,\langle x,y\rangle\in f)$ \\
+\code{union\_members} & $\forall a\,\forall x.\,(x\in\bigcup a\leftrightarrow\exists y{\in}a.\,x\in y)$ \\
+\code{power\_members} & $\forall a\,\forall x.\,(x\in\mathcal{P}a\leftrightarrow\ab{Set}(x)\wedge\ab{Sub}(x,a))$ \\
+\midrule
+\code{pairing} & $\forall_S x\,\forall_S y.\,\ab{Set}(\{x,y\})$ \\
+\code{replacement} & $\forall f\,\forall_S a.\,(\ab{SingleValued}(f)\to\ab{Set}(f[a]))$ \\
+\code{union} & $\forall_S a.\,\ab{Set}(\bigcup a)$ \\
+\code{power\_set} & $\forall_S a.\,\ab{Set}(\mathcal{P}a)$ \\
+\code{infinity} & $\ab{Set}(\omega)$ \\
+\code{omega\_inductive} & $\ab{Inductive}(\omega)$ \\
+\code{omega\_least} & $\forall a.\,(\ab{Inductive}(a)\to\ab{Sub}(\omega,a))$ \\
 \code{regularity} & $\forall_S a.\,((\exists u.\,u\in a)\to\exists u{\in}a.\,\neg\exists x.\,(x\in u\wedge x\in a))$ \\
-\code{global\_choice} & $\exists g.\,(\ab{SingleValued}(g)\wedge\forall_S x.\,((\exists u.\,u\in x)\to\exists y{\in}x.\,\ab{PairIn}(x,y,g)))$ \\
-\code{tarski} & $\forall_S x\,\exists_S u.\,(x\in u\wedge\ab{ClassUniverse}(u))$ \\
+\code{global\_choice} & $\forall_S x.\,((\exists u.\,u\in x)\to\varepsilon(x)\in x)$ \\
+\code{tarski} & $\forall_S x.\,\ab{SetUniverse}(U(x))$ \\
+\code{universe\_contains} & $\forall_S x.\,x\in U(x)$ \\
+\code{universe\_least} & $\forall_S x\,\forall u.\,(\ab{SetUniverse}(u)\to x\in u\to\ab{Sub}(U(x),u))$ \\
 \bottomrule
 \end{tabular}
 \end{center}
 
 \begin{remark}
-There is no axiom schema. The seven class existence axioms (\code{membership} to
-\code{transposition}) are those from which, in NBG, G\"odel's class existence theorem obtains
+There is no axiom schema. The class-forming symbols of the first group (\code{upair} to
+\code{power}) are the operations from which, in NBG, G\"odel's class existence theorem obtains
 the classes defined by formulas whose quantifiers range over sets only; that metatheorem is not
-proved in NBGT. NBGT does not have the full class comprehension of Morse--Kelley, and no
-equivalence with MKTD1, MKTD2 or MKTD3 is claimed.
+proved in NBGT. The symbols \code{image}, \code{union} and \code{power} give classes for every
+argument (in NBG their existence is a theorem); the axioms \code{replacement}, \code{union} and
+\code{power\_set} say when they are sets. $\omega$ and $U(x)$ are fixed by an existence axiom and
+a minimality axiom, so with \code{extensionality} they are unique. NBGT does not have the full
+class comprehension of Morse--Kelley, and no equivalence with MKTD1, MKTD2 or MKTD3 is claimed.
 \end{remark}
 \end{document}

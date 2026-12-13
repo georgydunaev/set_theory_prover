@@ -34,6 +34,8 @@ val s_inter = g_n_ary_intersection;
 (*\226\139\130,,"intersection", https://symbl.cc/en/22C2/*)
 val s_union = g_n_ary_union;
 (*\226\139\131,,"union", https://symbl.cc/en/22C3/*)
+val s_complement = g_complement;
+(*\226\136\129,\complement,"complement of a class", https://symbl.cc/en/2201/*)
 
 val s_star = addws g_black_star; (*\226\152\133, https://symbl.cc/en/collections/star-symbols/ , https://symbl.cc/en/2605/*)
 

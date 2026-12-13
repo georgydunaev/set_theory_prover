@@ -31,8 +31,9 @@ local
   fun formula_cell text = htDivA (htClass "formula-unicode") (html_escape text)
 
   (* the axioms of logic and the two rules: a schema in letters, and an instance computed by the
-     kernel. p, q, r stand for formulas; x, y, a, b for variables. *)
-  val (p, q, r) = (mem "a" "b", mem "b" "c", mem "a" "c")
+     kernel. p, q, r stand for formulas; x for a variable; s, t for terms. *)
+  val (a, b, c, x) = (v "a", v "b", v "c", v "x")
+  val (p, q, r) = (mem a b, mem b c, mem a c)
   fun imp a b = "(" ^ a ^ " " ^ s_impl ^ " " ^ b ^ ")"
   fun forall x a = g_for_all ^ x ^ ". " ^ a
   val logic_axioms =
@@ -42,19 +43,19 @@ local
         imp (imp "p" (imp "q" "r")) (imp (imp "p" "q") (imp "p" "r")), frege p q r),
        ("double_negation", "classical logic: a formula that is not false is true",
         imp (imp (imp "p" s_bot) s_bot) "p", double_negation p),
-       ("instantiation", "what holds for all classes holds for the class y",
-        imp ("(" ^ forall "x" "p" ^ ")") "p[y/x]", instantiation "x" (mem "x" "b") "c"),
+       ("instantiation", "what holds for all classes holds for the class named by any term t",
+        imp ("(" ^ forall "x" "p" ^ ")") "p[t/x]", instantiation "x" (mem x b) (upair a c)),
        ("quantified_implication", "a premise without x moves out of the quantifier",
         imp (forall "x" (imp "p" "q")) (imp "p" (forall "x" "q")) ^ ", x not free in p",
-        quantified_implication "x" r (mem "x" "b")),
-       ("refl", "equality is reflexive", "x = x", refl "a"),
+        quantified_implication "x" r (mem x b)),
+       ("refl", "equality is reflexive", "t = t", refl (inter a b)),
        ("leibniz", "equal classes satisfy the same formulas",
-        imp "a = b" (imp "p[a/x]" "p[b/x]"), leibniz "x" (mem "x" "c") "a" "b")]
+        imp "s = t" (imp "p[s/x]" "p[t/x]"), leibniz "x" (mem x c) a (compl b))]
     end
   val inference_rules =
     let
       open NBGTKernel
-      val ab_c = refl "a"
+      val ab_c = refl a
       val premise = weakening (concl ab_c) q
     in
       [("mp", "modus ponens", "from p and " ^ imp "p" "q" ^ " infer q", [premise, ab_c], mp premise ab_c),
@@ -63,9 +64,27 @@ local
     end
 
   val primitives =
-    [("falsity", Bot, "falsity"), ("membership", mem "a" "b", "membership, the only predicate"),
-     ("equality", eq "a" "b", "equality"), ("implication", Imp (p, q), "implication"),
-     ("forall", all "x" (mem "x" "a"), "for all classes")]
+    [("falsity", Bot, "falsity"), ("membership", mem a b, "membership, the only predicate"),
+     ("equality", eq a b, "equality"), ("implication", Imp (p, q), "implication"),
+     ("forall", all "x" (mem x a), "for all classes")]
+  (* what each function symbol names; its axioms say it exactly *)
+  fun symbol_meaning g =
+    case g of
+      "upair" => "unordered pair: the sets among a and b"
+    | "mem_rel" => "the membership relation: the pairs of sets (x, y) with x in y"
+    | "inter" => "intersection"
+    | "compl" => "complement: the sets that are not in a"
+    | "dom" => "domain of a relation"
+    | "cross_v" => "the product of a with the universal class"
+    | "circ" => "circular permutation of the triples in a"
+    | "transp" => "transposition of the last two components of the triples in a"
+    | "image" => "the image of the class b under the relation a"
+    | "union" => "the union of the members of a"
+    | "power" => "the class of the subsets of a"
+    | "omega" => "the set of natural numbers: the least inductive class"
+    | "choice" => "global choice: a member of a, for every nonempty set a"
+    | "universe" => "the least set universe that contains the set a (Tarski)"
+    | _ => raise Fail ("symbol_meaning: " ^ g)
 
   fun numbered sec = ListPair.map (fn (i, f) => f (Int.toString sec ^ "." ^ Int.toString i))
   fun upto n = List.tabulate (n, fn i => i + 1)
@@ -74,14 +93,22 @@ local
   val symbol_records = records_of 1 (List.map (fn (name, f, meaning) => fn num =>
     {kind = "Symb", folder = "symbols", badge = ("badge-def", "Primitive formula"), num = num, name = name,
      fields = [("Meaning", html_escape meaning), ("Form", formula_cell (NBGTPrint.formula f))],
-     text = NBGTPrint.formula f}) primitives)
-  val definition_records = records_of 2 (List.map (fn (left, right) => fn num =>
-    let val name = hd (String.tokens (fn c => c = #"(") left) in
-      {kind = "Def", folder = "definitions", badge = ("badge-def", "Abbreviation"), num = num, name = name,
-       fields = [("Abbreviation", formula_cell left), ("Stands for", formula_cell right),
-                 ("Status", "An SML value that expands to a formula; it is not a symbol of the language.")],
-       text = left ^ " := " ^ right}
-    end) NBGTPrint.definitions)
+     text = NBGTPrint.formula f}) primitives @
+    List.map (fn (g, n) => fn num =>
+      let val form = NBGTPrint.show_term (App (g, List.take ([a, b], n))) in
+        {kind = "Symb", folder = "symbols", badge = ("badge-def", "Function symbol"), num = num, name = g,
+         fields = [("Meaning", html_escape (symbol_meaning g)), ("Arity", Int.toString n),
+                   ("Form", formula_cell form)],
+         text = form}
+      end) functions)
+  fun definition kind (name, (left, right)) num =
+    {kind = "Def", folder = "definitions", badge = ("badge-def", "Abbreviation"), num = num, name = name,
+     fields = [("Abbreviation", formula_cell left), ("Stands for", formula_cell right),
+               ("Status", "An SML value that expands to a " ^ kind ^ "; it is not a symbol of the language.")],
+     text = left ^ " := " ^ right}
+  val definition_records = records_of 2
+    (List.map (definition "term") (ListPair.zip (List.map #name term_abbreviations, NBGTPrint.term_definitions)) @
+     List.map (definition "formula") (ListPair.zip (List.map #name abbreviations, NBGTPrint.definitions)))
   fun checked_by name = ("Checked", "The example was computed by the kernel function " ^
                                     shown ("NBGTKernel." ^ name) ^ " when this page was generated.")
   val logic_records = records_of 3 (List.map (fn (name, meaning, schema, instance) => fn num =>
@@ -181,7 +208,9 @@ local
          "in its finite axiomatisation, with the axiom of Tarski. It is the simplest of the four systems: " ^
          "classical first-order logic with equality over one sort, classes, in Hilbert style: seven axiom " ^
          "schemas of logic and two inference rules, modus ponens and generalisation; the only predicate is membership " ^
-         "and the only terms are variables. It shares no code with " ^
+         "and the terms are variables and applications of " ^ Int.toString (List.length functions) ^
+         " function symbols (unordered pair, intersection, complement, global choice, universe, ...), " ^
+         "each specified by axioms about its terms, so no axiom says that some class exists. It shares no code with " ^
          String.concatWith ", " (List.filter (fn s => s <> nameNBGT) all_systems) ^ ".") ^
     htP ("It is predicative: there is no axiom schema, and class existence follows only from the finitely many " ^
          "axioms, so it does not have the full class comprehension of Morse-Kelley. No equivalence with the " ^
