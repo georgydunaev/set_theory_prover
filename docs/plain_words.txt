@@ -807,6 +807,39 @@ A set X is strictly smaller than Y exactly when the successor cardinal of X inje
 @ thm_less_successor_cardinal_iff
 A class Y is strictly smaller than the successor cardinal of a set X exactly when Y injects into X.
 
+@ def_class_product
+The product of A and B is the class of all ordered pairs (a, b) with a in A and b in B.
+
+@ thm_pair_in_class_product
+The pair (a, b) is in the product of A and B exactly when a is in A and b is in B.
+
+@ thm_class_product_set
+If A and B are sets, then their product is a set.
+
+@ thm_class_product_monotone
+If A injects into C and B injects into D, then the product of A and B injects into the product of C and D.
+
+@ thm_class_product_cardinality_cong
+The cardinality of a product depends only on the cardinalities of the factors.
+
+@ thm_class_product_commutative
+The products of A and B and of B and A have the same cardinality.
+
+@ thm_class_product_associative
+The two ways to bracket a product of three classes give the same cardinality.
+
+@ thm_class_injects_into_product
+If B has a member, then A injects into the product of A and B.
+
+@ thm_class_product_singleton
+If b is a set, then the product of A and the singleton of b has the cardinality of A.
+
+@ thm_class_product_empty
+The product of any class and the empty set is the empty set.
+
+@ thm_class_product_proper
+If A is proper and B has a member, then the product of A and B is proper.
+
 @ thm_cardinality_injects
 Every class injects its cardinality into itself.
 

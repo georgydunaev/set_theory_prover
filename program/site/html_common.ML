@@ -373,6 +373,7 @@ val shared_word_symbols : (string * string * string * string) list = [
   ("TaggedElement", "definitions/def_tagged_element.html", "Tagged element at a coordinate", "\\mathrm{TaggedElement}"),
   ("ClassList", "definitions/def_class_lists.html", "Finite marker list of classes", "\\mathrm{ClassList}"),
   ("IdentityClassFunction", "definitions/def_identity_class_function.html", "Identity class function on all sets", "\\mathrm{IdentityClassFunction}"),
+  ("ClassProduct", "definitions/def_class_product.html", "The product of two classes: the pairs (a, b) with a in A and b in B", "\\mathrm{ClassProduct}"),
   ("SuccCard", "definitions/def_successor_cardinal.html", "The successor cardinal of a class: the ordinals that inject into it", "\\mathrm{SuccCard}"),
   ("IndexedUnionClosed", "symbols/indexed-union-closed-pred.html", "Indexed-union closure unary predicate symbol", "\\mathrm{IndexedUnionClosed}"),
   ("VStageLaws",     "symbols/v-stage-laws-pred.html", "Von Neumann cumulative hierarchy recursion laws predicate symbol", "\\mathrm{VStageLaws}"),

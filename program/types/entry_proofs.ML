@@ -147,6 +147,16 @@ struct
     | "thm_successor_cardinal_least" => SOME thm_successor_cardinal_least
     | "thm_less_iff_successor_cardinal_le" => SOME thm_less_iff_successor_cardinal_le
     | "thm_less_successor_cardinal_iff" => SOME thm_less_successor_cardinal_iff
+    | "thm_pair_in_class_product" => SOME thm_pair_in_class_product
+    | "thm_class_product_set" => SOME thm_class_product_set
+    | "thm_class_product_monotone" => SOME thm_class_product_monotone
+    | "thm_class_product_cardinality_cong" => SOME thm_class_product_cardinality_cong
+    | "thm_class_product_commutative" => SOME thm_class_product_commutative
+    | "thm_class_product_associative" => SOME thm_class_product_associative
+    | "thm_class_injects_into_product" => SOME thm_class_injects_into_product
+    | "thm_class_product_singleton" => SOME thm_class_product_singleton
+    | "thm_class_product_empty" => SOME thm_class_product_empty
+    | "thm_class_product_proper" => SOME thm_class_product_proper
     | "thm_universal_class_is_tight" => SOME thm_universal_class_is_tight
     | "thm_union"                     => SOME thm_union_set_from_tarski
     | "thm_simple_conditional_true"     => SOME TypeConditionals.thm_simple_true
