@@ -4,27 +4,6 @@
 **)
 
 
-(*bad naming*)
-fun CMetaTruth_Expression
-    (t:Class.Expression)
-    : Truth.Expression =
-    ELOS (EInject (HLO (VDec (t,TTruth)))); (* == (DecTruth_Expression t) *)
-
-fun CMetaClass
-    (t:Class.Expression)
-    : Class.Expression =
-    ELOS (EInject (HLO (VDec (t,TClass)))); (* == (DecClass t)    *)
-
-fun CMetaTruth_Expression_Expression
-    (t:Class.Expression)
-    : Truth.Expression.Expression =
-    ELOS (EInject (HLO (VDec (t,TTruth_Expression)))); (* == (DecTruth_Expression t) *)
-
-val CDecTruth_Expression_Expression = CMetaTruth_Expression_Expression;
-val CDecTruth_Expression     = CMetaTruth_Expression;
-val CDecClass        = CMetaClass;
-
-
 val constV = (EInject (CHSets));
     
 

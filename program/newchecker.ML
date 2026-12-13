@@ -14,7 +14,7 @@
     - 08_tactics.ML        : Backward proof tactics, tacticals, GoalTree engine
     - 09_entries.ML        : Index entry builders and Sortnames
     - 10_pdf_generator.ML  : PDF / LaTeX extraction engine (copyContentBetweenMarkers)
-    - 11_meta_and_main.ML  : Meta expression helpers, demo loader, structure NewChecker
+    - 11_meta_and_main.ML  : The constant constV, demo loader, structure NewChecker
     - all.ML               : Monolithic loader compiling all 12 units in order.
 
 **)

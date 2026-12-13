@@ -348,7 +348,6 @@ in
     VFamily _ => false (* the only family expression (FE_Id) carries no variables *)
   | VClass t => Class.Expression.isFree (ifz:isFree.state) t
   | VSmall_Obj (soe:Small.Obj.Expression) => Small.Obj.Expression.isFree ifz soe
-  | VDec (t,ty) => (Class.Expression.isFree (isFree_cons bovar x ((Nat.succ aqtcnt):Nat.t)) t)
   | VTruth f => Truth.Expression.isFree ifz f
   | VClass_Expression _ =>
       (* Rank-1 traversal cannot inspect the embedded class-expression
@@ -896,7 +895,7 @@ in
         (* namelvl (xna, xlvl,h) => *)
         (IVariable_t (EInject (IName_Expre (HS xna)))) => (        
       (* [WHY] SOUNDNESS (#8109): the variable matches but the object has another sort (e.g. a
-         VDec object of type Set for a Class variable). Skipping it left the variable in place,
+         context for a Class variable). Skipping it left the variable in place,
          so ForaL/ExisR "instantiated" without substituting. Refuse instead. *)
       if ((Variable_eq v x)) andalso not ((typeof va) = a) then NONE
       else if ((Variable_eq v x)) andalso ((typeof va) = a) then   (*andalso (lvl = Nat.zero) ? no... double check*)
@@ -1109,12 +1108,6 @@ fun
   | VSmall_Obj  sva => Option.map VSmall_Obj   ( Small.Obj.Expression.simSubst  (ssz:simSubst.state) sva) 
   | VTruth     f => Option.map VTruth  ( Truth.Expression.simSubst  (ssz:simSubst.state) f  )
   | VTheory th => Option.map VTheory (Theory.Expression.simSubst ssz th)
-  | VDec (t,ty) =>
-    Option.map VDec (
-    Option.mymap2 (fn e1 => fn e2 => (e1,e2))
-     (Class.Expression.simSubst  (ssz:simSubst.state) t) (*sic!*)
-     (Huge.Col.Expression.simSubst   (ssz:simSubst.state) ty) (*sic! just in case, types should not have free variables *)
-    )
   (* a family or a code as an object: substitution into it is refused, as in the last case below *)
   | _ => if null (#field_rl ssz) then SOME phva else NONE
   )

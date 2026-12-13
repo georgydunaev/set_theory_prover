@@ -21,7 +21,7 @@ Decomposing `newchecker` into specialized files dramatically improves interactiv
 | `08_tactics.ML` | ~1,240 | Backward proof tactics (`Ident_tac`, `Cut_tac`, `ImplR_tac`, `AndR_tac`, etc.), tacticals (`THEN`, `ORELSE`, `REPEAT`), interactive `GoalTree` proof calculus (`set_goal`, `ee`, `ss`, `get_thm`), and computable side-condition evaluator (`exception NoncomputableSideCondition`). |
 | `09_entries.ML` | ~1,470 | Formal entity index definitions (`signature Entry`, `Sortnames`, `structure Entry`). Preserves Category A (Morse-Kelley + Tarski specification). |
 | `10_pdf_generator.ML` | ~40 | PDF / LaTeX listing extraction engine (`copyContentBetweenMarkers`, `CONTENT.ML`). Scans code between `(*** TO PDF PART BEGIN ***)` and `(*** TO PDF PART END ***)` and processes `**L` / `L**` comments into LaTeX documentation. |
-| `11_meta_and_main.ML` | ~70 | Metatheoretic helpers (`CMetaTruth_Expression`), universe constant `constV`, loads `types/demo.ML`, and defines `structure NewChecker = struct val main = ... end`. |
+| `11_meta_and_main.ML` | ~70 | Universe constant `constV`, loads `types/demo.ML`, and defines `structure NewChecker = struct val main = ... end`. |
 | `all.ML` | ~25 | Master loader executing `PolyML.use` on all 12 modules in strict topological sequence. |
 
 ---

@@ -225,8 +225,7 @@ leaving $\Fm_0$ formulas unchanged. Under R-assignments:
 
 \paragraph{Scope of kernel guards versus $\mathcal L_R$.}
 In \sourcefile{program/newchecker/07_theorems.ML}{07\_theorems.ML}, \code{quant\_inst\_guard}
-enforces restriction~R on quantifier instances of formula, class-term and context variables and
-rejects \code{VDec}. An instance of a formula variable is a variable or $\q{f}$ with $f\in\Fmp$
+enforces restriction~R on quantifier instances of formula, class-term and context variables. An instance of a formula variable is a variable or $\q{f}$ with $f\in\Fmp$
 (Section~\ref{sec:soundness}) without a reserved eigenvariable name as an object variable; the
 substitution in \sourcefile{program/newchecker/04_subst.ML}{04\_subst.ML} refuses to place $f$ below a
 binder of one of its code variables, which is the hypothesis of Lemma~\ref{lem:splice}(b).

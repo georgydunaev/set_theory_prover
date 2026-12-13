@@ -379,6 +379,7 @@ display changes (steps 7, 10, 11).
 10. Meta-schemata as theorems; shorter allow-list (§2.9.2). Comprehension done 2026-12-13; open:
     `axm_meta_instantiation` and `axm_meta_generalisation` (the two obstacles of §2.9.2).
 11. Delete `EEval`, `VDec`, `CF`, `CondFm` and the remaining letters (§2.1.3, §3.3).
+    `VDec` done 2026-12-13 (#8242). `EEval` waits for `axm_meta_instantiation` (step 10).
 12. Documents and generators (§5, §6), with the lemmas S1–S8 written in the model paper.
 
 Full MKTD1 loads (about 9 minutes) run only detached: `nohup timeout 900 …`, one at a time,

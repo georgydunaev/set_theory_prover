@@ -119,7 +119,6 @@ inductive Tm : Srt → Type where
   | VSmallObj {n : Nat} (o : Tm (up n .SSO)) : Tm (up n .SLO)
   | VTruth {n : Nat} (a : Tm (up n .SFm)) : Tm (up n .SLO)
   | VTheory {n : Nat} (th : Tm (up n .STheory)) : Tm (up n .SLO)
-  | VDec {n : Nat} (c : Tm (up n .SCls)) (ty : Tm (up n .SHuge)) : Tm (up n .SLO)
   -- small objects (SML Small_Obj_p) at every level n: n = 0 Small_Obj, n = 1 Small_Term
   | SDUnit {n : Nat} (u : Tm (up n .SUnit)) : Tm (up n .SSO)
   | SDBool {n : Nat} (b : Tm (up n .SBool)) : Tm (up n .SSO)
@@ -284,7 +283,6 @@ def occurs (needle : Name) : {s : Srt} → Tm s → Bool
   | _, .VSmallObj o => (occurs needle o)
   | _, .VTruth a => (occurs needle a)
   | _, .VTheory th => (occurs needle th)
-  | _, .VDec c ty => (occurs needle c) || (occurs needle ty)
   | _, .SDUnit u => (occurs needle u)
   | _, .SDBool b => (occurs needle b)
   | _, .SDString str => (occurs needle str)

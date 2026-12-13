@@ -24,7 +24,7 @@ foundational assumption instead (FACTBOOK §2).
 
 **What these models do not cover** (external report 2026-11-28, GitLab #8108). The soundness
 results above are about the fragments formalized here, not about the SML kernels. Not modelled: in MKTD1
-the conglomerate types (`Huge_Col`, e.g. `Set`, `Void`), the typed objects `VDec`, the polymorphic
+the conglomerate types (`Huge_Col`, e.g. `Set`, `Void`), the polymorphic
 injection `ELOS`, substitution under antiquotation/evaluation, and the kernel definition store;
 in MKTD3 named binders (the model uses de Bruijn indices, so `alphaEqEnv` is not modelled). The
 two kernel contradictions of that report (#8109, #8110) lay exactly in these parts; the regression

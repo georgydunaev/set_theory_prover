@@ -387,7 +387,6 @@ fun
 (***)
 
 (*  | VFamily   _ => TFamily *)
-  | VDec (t,ty) => ty (* is colored as an expected type *)
   )
 );
 
@@ -884,28 +883,6 @@ fun Large_Term_Expre_dStr (dsz:dStr.state) ((HLT va):Large_Term_Expre) : string 
         *)
         (Small.Term.Expression.dStr (dsz:dStr.state) sva)
       )
-(*
-  | VSet ... => ...
-*)
-  | VDec (t,ty) =>
-  (
-      (* Use print_constructor too ? *)
-      (Colorise (ref ICyan) ("MDec")) 
-    ^ "("
-    ^ (
-        Huge.Col.Expression.Expression.dStr
-        ((flagoff dsz):dStr.state)
-        ty
-      )
-    ^ ")"
-    ^ "("
-    ^ (
-        Class.Expression.Expression.dStr
-        ((flagoff dsz):dStr.state)
-        t
-      )
-    ^ ")"
-  )
   | VFamily _ => "(Family)"
   )
 (*  ^ (optend "")*)
@@ -982,28 +959,6 @@ fun Large_Obj_Expre_dStr (dsz:dStr.state) ((HLO va):Large.Obj.Expre) : string = 
       (
         (Small.Obj.Expression.dStr (dsz:dStr.state) sva)
       )
-(*
-  | VSet ... => ...
-*)
-  | VDec (t,ty) => (*???*)
-  (
-      (* Use print_constructor too ? *)
-      (Colorise (ref ICyan) ("Dec")) 
-    ^ "("
-    ^ (
-        Huge.Col.Expression.dStr
-        ((flagoff dsz):dStr.state)
-        ty
-      )
-    ^ ")"
-    ^ "("
-    ^ (
-        Class.Expression.dStr
-        ((flagoff dsz):dStr.state)
-        t
-      )
-    ^ ")"
-  )
   | VFamily _ => "(Family)"
   )
 (*  ^ (optend "")*)

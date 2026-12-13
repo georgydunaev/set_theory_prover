@@ -1812,7 +1812,7 @@ fun example_Loeb () = (
         type depends on metalevel
         every type of every variable(?) becomes a class,
         **)
-        val f004 = Holds (Stmt_Expression Tau ectx (mk_anti efphi)) ; (*(CMetaTruth_Expression tphi)*)
+        val f004 = Holds (Stmt_Expression Tau ectx (mk_anti efphi)) ;
         val f005 = Impl f003 f004;
 
         val f006 = Holds (Stmt_Expression Fau ectx (f005));

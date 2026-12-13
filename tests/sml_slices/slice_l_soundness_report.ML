@@ -2,11 +2,10 @@
   set_theory_prover/tests/sml_slices/slice_l_soundness_report.ML
   Regression for the external soundness report of 2026-11-28 (GitLab #8108, #8109), MKTD1.
 
-  The report derived (F, [] |- Bot) in the sealed kernel with no unchecked assumption
-  (full script: tests/soundness_report_2026_11_28/bug1_mktd1_bot.ML). Its two wrong steps:
+  The report derived (F, [] |- Bot) in the sealed kernel with no unchecked assumption. Its two wrong steps:
     step 2  ForaR (x : Set) over a context [y = 0] that mentions the eigenvariable y;
-    step 4  ForaL with the object VDec (0, Set), whose substitution was silently skipped;
-  and the inhabitation of Void by ExisR with VDec (0, Void). Each must now be rejected; the
+    step 4  ForaL with an object of another sort, whose substitution was silently skipped.
+  (Its objects VDec (t, A) are no longer in the language, #8242.) Each must be rejected; the
   correct uses of the same rules must still be accepted. Also (#8111): rank-0 substitution under
   an antiquotation refuses instead of silently doing nothing.
 
@@ -50,11 +49,9 @@ struct
   val reject = [
     ("report step 2: ForaR (x : Set) with the eigenvariable y in the context [y = 0]",
      fn () => Thm.ForaR (Fm_EQuote (eqf (x, emp))) vy vx TSet (Thm.Ident Fau (eqf (y, emp)))),
-    ("report step 4: ForaL instantiating x with VDec (0, Set) (substitution was skipped)",
-     fn () => Thm.ForaL (Fm_EQuote (eqf (x, emp))) (EInject (HLO (VDec (emp, TSet)))) vx
+    ("report step 4: ForaL instantiating the class variable x with a context (another sort)",
+     fn () => Thm.ForaL (Fm_EQuote (eqf (x, emp))) (ctxinst []) vx
                 (Thm.Ident Fau (eqf (x, emp)))),
-    ("report: ExisR with VDec (0, Void) inhabits Void",
-     fn () => Thm.ExisR (Fm_EQuote top) (EInject (HLO (VDec (emp, hugf UVoid)))) vx (A13 c0)),
     ("restriction R: ExisR instantiating a class-term variable with <{x | Holds(F, [] |- T)}>",
      fn () => Thm.ExisR (Fm_EQuote top) (cexpr (EInject (HQuote reflective_class))) vx (A13 c0)),
     ("restriction R: ExisR instantiating a class-term variable with an antiquotation",

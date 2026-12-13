@@ -198,8 +198,6 @@ $\proofctor{ForaL}$ and $\proofctor{ExisR}$ enforce these syntactic side conditi
       and may also contain $\aq{v}$ for a code variable $v$ that is free in $t$. The name of $v$ may
       not be a reserved eigenvariable name. The condition covers $\Fm_0^{+}$ and not only $\Fm_0$,
       so that the step stays a step when codes are put for the code variables of $\varphi$ (\#8239).
-\item \emph{Rejection of unchecked decode nodes:} $o$ must never have the form $\mathsf{Dec}_A(t)$
-      (\code{VDec}), whose annotation $A$ is unverified (\#8109).
 \item \emph{Restriction R on class-term variables:} if $o$ instantiates a class-expression variable
       (\code{VClass\_Expression ce}), then \code{ce} must be either a variable or a literal
       quotation $\q{t}$ with $t\in\Class_0$ (\#8161).

@@ -112,7 +112,6 @@ Inductive Tm : Srt -> Type :=
   | VSmallObj {n : nat} (o : Tm (up n SSO)) : Tm (up n SLO)
   | VTruth {n : nat} (a : Tm (up n SFm)) : Tm (up n SLO)
   | VTheory {n : nat} (th : Tm (up n STheory)) : Tm (up n SLO)
-  | VDec {n : nat} (c : Tm (up n SCls)) (ty : Tm (up n SHuge)) : Tm (up n SLO)
   (* small objects (SML Small_Obj_p) at every level n: n = 0 Small_Obj, n = 1 Small_Term *)
   | SDUnit {n : nat} (u : Tm (up n SUnit)) : Tm (up n SSO)
   | SDBool {n : nat} (b : Tm (up n SBool)) : Tm (up n SSO)
@@ -278,7 +277,6 @@ Fixpoint occurs (needle : Name) {s : Srt} (t : Tm s) {struct t} : bool :=
   | VSmallObj o => occurs needle o
   | VTruth a => occurs needle a
   | VTheory th => occurs needle th
-  | VDec c ty => orb (occurs needle c) (occurs needle ty)
   | SDUnit u => occurs needle u
   | SDBool b => occurs needle b
   | SDString str => occurs needle str

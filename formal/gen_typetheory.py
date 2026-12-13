@@ -89,7 +89,6 @@ VTruthExpression {n} a:Tm[n+1:Fm] : n:LO
 VSmallObj {n} o:Tm[n:SO] : n:LO
 VTruth {n} a:Tm[n:Fm] : n:LO
 VTheory {n} th:Tm[n:Theory] : n:LO
-VDec {n} c:Tm[n:Cls] ty:Tm[n:Huge] : n:LO
 -- small objects (SML Small_Obj_p) at every level n: n = 0 Small_Obj, n = 1 Small_Term
 SDUnit {n} u:Tm[n:Unit] : n:SO
 SDBool {n} b:Tm[n:Bool] : n:SO

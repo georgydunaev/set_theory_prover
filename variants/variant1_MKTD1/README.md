@@ -2,7 +2,7 @@
 
 > **Location**: `/botworkspace/set_theory_prover/variants/variant1_MKTD1/`
 > **Core Kernel Modules**:
-> - `../../program/types/typetheory.ML` (Type-Theoretic Enrichment, `CpEnc`, `VDec`, `LTpEmb`, `LTpDef`, `ApStmt`, `ProofsOf`)
+> - `../../program/types/typetheory.ML` (Type-Theoretic Enrichment, `CpEnc`, `LTpEmb`, `LTpDef`, `ApStmt`, `ProofsOf`)
 > - `../../program/types/foundations.ML` (Foundational Axioms & Definitions of NBG/MK Class Theory)
 > - `../../program/newchecker.ML` (1st-Order Sequent Calculus, Quat Stabilization, Computable Side Conditions)
 > - `../../program/checker.ML` (Minimal Hilbert Kernel)
@@ -47,7 +47,6 @@ In `typetheory.ML`:
 | **Quotation** | `<\| ... \|>` | `⟨ ... ⟩` | `HQuote : Bool → Fm` (and on `Prf`) | Freezes a boolean proposition `(φ : Bool)` or proof term into a syntactic AST object of type `Fm` or `Prf`. |
 | **Antiquotation** | `[\| x \|]` | `⟦ x ⟧` | `EAnti` | Splices a meta-parameter (`α : Fm` or `X : Class`) into a quoted syntax tree `⟨ ... ⟩`. Does **not** encode or force set-hood (`Set(⟦V⟧)` is false!). |
 | **Encoding (`Enc`)** | `Enc(s)` | `Enc(s)` | `CpEnc : T → Class` (line 565) | Gödel-encodes / models a syntactic object `s : T` (where `T ∈ {Fm, Ctx, Theory, Stmt, Prf}`) as a 1st-order NBG `Class` (specifically a finite set code in $V_\omega$, so `Set(Enc(s))` holds). |
-| **Decoding (`Dec`)** | `Dec(c, T)` | `Dec(c, T)` | `VDec : Class × Col → T` (line 453) | Unmodels/decodes a class `c : Class` back into collection `T` if `c` is a valid code of `T`, and returns the canonical default element of `T` otherwise. Satisfies `Dec(Enc(s), T) = s`. |
 | **Embedding (`Emb`)** | `Emb(T)` | `Emb(T)` | `LTpEmb` / `TyTpEmb` (lines 819, 1003) | Embeds a type `T` as a semantic **Predicate on Classes** (`LPredicate = Class → Bool`), i.e., `λ(X:Class). φ_T(X)`. |
 
 ---

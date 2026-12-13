@@ -468,18 +468,9 @@ There are two typings:
 1) Typing of a SetTerms with a SetTerms, such that their the valueation of judgment is set-theoretically true. ("(ta:tA)" |-> "for any (v:Variable->Class), F |- < v(ta) in v(tA) >" )
 
 *)
-  | VDec        of ('Class_EXPRESSION) * ('Huge_Col_EXPRESSION)
   (**? No. Via expr. 
   | VValue of
   **)
-(**
-If a class "c" is indeed in the conglomerate "lo".
-Then "VDec (c, li)" is a large object of a collection "li".
-Otherwise, it is a default large object of a collection "li".
-"VDec" "unmodels" "c" w.r.t. the model of a collection "li".
-Therefore all large collections are required to be non-empty.
-
-**)
 ;
 (************)
 

@@ -258,3 +258,6 @@ theorems of `examples/cognitive_synthesis_theorems.nbg` that used them were remo
   CardLessOrderAx; both are done (`thm_union`; `thm_card_less_order` in
   `program/types/card_order_choice.ML`, the kernel rule is deleted). Levy's union argument, which
   it sketched as unscheduled, is in the git history.
+- `tests/soundness_report_2026_11_28/bug1_mktd1_bot.ML`, `bug1_mktd1_void.ML` (2026-12-13): replays of
+  the #8109 derivations through the object `VDec`, which is no longer in the language (#8242); the
+  regression is `tests/sml_slices/slice_l_soundness_report.ML`.

@@ -293,11 +293,6 @@ struct
            not (KernelDefinitions.is_schematic_level_class0 (not o is_eigen_name) t)
         then raise (excErr (rule ^ ": an object-level formula cannot be instantiated with a reflective class term"))
         else ()
-    (* [WHY] SOUNDNESS (#8109, external report 2026-11-28): VDec (t, A) only asserts that t has
-       type A; nothing proves it. ExisR with VDec (0, Void) derived (exists (x : Void) Top).
-       No proof uses VDec as an instance; refuse it until objects carry a checked type (#8105). *)
-    | (_, EInject (HLO (VDec _))) =>
-        raise (excErr (rule ^ ": an instance must be a class or a formula, not an object VDec (t, A) with an unchecked type"))
     (* [WHY] Restriction R (#8161, docs/models/mktd1_model.tex, "Well-definedness: a
        construction under restriction R"): a variable of syntax sort ranges over object-level
        trees, so its instance must denote one. Sufficient: a variable, or a quotation of an
