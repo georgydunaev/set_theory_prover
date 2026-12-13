@@ -232,11 +232,11 @@ struct
         | "rul_forall_abstraction"   => SOME (SeqKit.allI vX (PowSetAx (EVar vX)))
         | "rul_exists_abstraction"   => SOME (Thm.ExisL (Fm_EQuote top) vX vX TClass (SeqKit.hyp [top] top))
         | "rul_generalisation"      => SOME (SeqKit.allI vX (PowSetAx (EVar vX)))
-        | "axm_class_comprehension"  => SOME (Thm.ComprAx (ClassBound vx top))
+        | "axm_class_comprehension"  => SOME (Thm.ComprAx_closed vx)
         | "rul_soundness_of_full_theory"    => SOME (Thm.Credo (Thm.Omnis (A13 c0)))
         | "rul_omnis"                    => SOME (Thm.Omnis (A13 c0))
-        | "axm_global_choice"             => SOME (Thm.EpsChoiceAx (ClassBound vx top))
-        | "axm_class_epsilon"             => SOME (Thm.EpsClassAx (ClassBound vx top))
+        | "axm_global_choice"             => SOME (Thm.EpsChoiceAx_closed vx)
+        | "axm_class_epsilon"             => SOME (Thm.EpsClassAx_closed vx)
         (* #8219: its node also cites def_unordered_pair (the statement speaks of {A, B}), so it is
            a premise-free rule instance, like the comprehension and choice axioms *)
         | "axm_pair_set"                  => SOME Thm.PairSetAx_closed

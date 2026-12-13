@@ -274,7 +274,7 @@ ComprAx  [core]
   Recheck: none yet
   Self:    none yet
   Tests:   slices f, h, z
-  Library: conditional_from_comprehension.ML, def_generators.ML, entry_proofs.ML, eq_subst.ML, omega_cardinal.ML, seq_kit.ML, universal_class_size.ML, universe_definitions.ML
+  Library: conditional_from_comprehension.ML, def_generators.ML, eq_subst.ML, omega_cardinal.ML, seq_kit.ML, universal_class_size.ML, universe_definitions.ML
 EpsIndAx  [core]
   Lean:    none yet
   Recheck: none yet
@@ -322,13 +322,13 @@ EpsChoiceAx  [core]
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
-  Library: card_order_choice.ML, entry_proofs.ML, epsilon_quantifiers.ML, limit_recursion_approximation.ML, m_type_corecursion.ML, set_images.ML, von_neumann_stages.ML
+  Library: card_order_choice.ML, epsilon_quantifiers.ML, limit_recursion_approximation.ML, m_type_corecursion.ML, set_images.ML, von_neumann_stages.ML
 EpsClassAx  [extension: Class epsilon]
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
-  Library: entry_proofs.ML, epsilon_quantifiers.ML
+  Library: epsilon_quantifiers.ML
 IffFwd  [core]
   Lean:    none yet
   Recheck: none yet

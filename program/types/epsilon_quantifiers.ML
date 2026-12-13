@@ -34,7 +34,7 @@ in
       val memb = kappa_iff (CKappa bphi) e
       val lhs = Ex x (And (setP (EVar x)) phi)
       val rhs = iffRight memb
-      val forward = fwd (lift [lhs] memb) (use (lift [lhs] (Thm.EpsChoiceAx bphi)) (hyp [lhs] lhs))
+      val forward = fwd (lift [lhs] memb) (use (lift [lhs] (EpsChoiceAx bphi)) (hyp [lhs] lhs))
       val backward = exI lhs e (hyp [rhs] rhs)
     in DefGen.iff_intro (impI forward) (impI backward) end
 
@@ -53,7 +53,7 @@ in
         let
           val gn = gl_of notPhi
           val witness = exI (Ex x (And xSet (Neg phi))) (EVar x) (andI (lift gn (hyp g xSet)) notPhi)
-          val chosen = fwd (lift gn (kappa_iff (CKappa nb) e)) (use (lift gn (Thm.EpsChoiceAx nb)) witness)
+          val chosen = fwd (lift gn (kappa_iff (CKappa nb) e)) (use (lift gn (EpsChoiceAx nb)) witness)
           val atE = use (lift gn (hyp g rhs)) (andE1 chosen)
         in botE (negE (andE2 chosen) atE) phi end
       val gp = phi :: g and gnp = Neg phi :: g
@@ -99,7 +99,7 @@ in
       val lhs = Ex x phi
       val sigma = Thm.SigmaAx phi t x
       val rhs = case concl sigma of EInject (HP (TpIff (l, _))) => l | _ => err "epsilon: sigma"
-      val forward = use (lift [lhs] (Thm.EpsClassAx bphi)) (hyp [lhs] lhs)
+      val forward = use (lift [lhs] (EpsClassAx bphi)) (hyp [lhs] lhs)
       val backward = exI lhs t (fwd (lift [rhs] sigma) (hyp [rhs] rhs))
     in DefGen.iff_intro (impI forward) (impI backward) end
 
@@ -119,7 +119,7 @@ in
         let
           val gn = gl_of notPhi
           val witness = exI (Ex x (Neg phi)) (EVar x) notPhi
-          val chosen = use (lift gn (Thm.EpsClassAx nb)) witness
+          val chosen = use (lift gn (EpsClassAx nb)) witness
           val notAtT = fwd (lift gn (Thm.SigmaAx (Neg phi) t x)) chosen
         in botE (negE notAtT (lift gn atT)) phi end
       val byCases = cases g phi (hyp (phi :: g) phi) (counter (hyp (Neg phi :: g) (Neg phi)))

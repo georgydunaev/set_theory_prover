@@ -60,7 +60,7 @@ local
           val (u,_) = dest_in (concl m)
           val image = subE (lift (ctxOf m) sub) m
           val reps = andE2 (fwd (elem def_relational_image_cert [f,D] u) image)
-          val choice = Thm.EpsChoiceAx (pred u)
+          val choice = EpsChoiceAx (pred u)
           val wanted = #1 (dest_impl (concl choice))
           val nonempty = choose reps (fn w => fn info => exI wanted w (andI (in_set (andE1 info)) info))
         in andE2 (fwd (kappa_iff (CKappa (pred u)) (inv u)) (use choice nonempty)) end
@@ -84,7 +84,7 @@ local
       fun term g = CEps (cand g)
       fun selected gl g =
         let
-          val choice = Thm.EpsChoiceAx (cand g)
+          val choice = EpsChoiceAx (cand g)
           val wanted = #1 (dest_impl (concl choice))
           val e = exists g
           val yes = choose (hyp (e :: gl) e) (fn w => fn info =>

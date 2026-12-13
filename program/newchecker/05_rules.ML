@@ -868,27 +868,21 @@ It is assumed, that the user knows what he wants.
 ***)
 
 
-(** (W in {W|phi}) <-> ((W set)/\(phi)) **)
-fun ComprAx_Stmt_Expression
-  (bphi:Fm_TyBound_t)
-  : Stmt.Expression =
-  case bphi of
-    Fm_TyBound_id (TyBound_id (TyVariable_id (W', ty), phi)) =>
-  if ty <> TClass then ERROR "ComprAx: comprehension binds a variable of type Class" else
-  let
-    val W = CEVar W';
-    val f = (Iff (In W (CKappa bphi)) (And (Set W) phi))
-  in
-    Stmt_Expression Fau (Ctx_EQuote (XCtx [])) (f)
-  end
-;
+(** Rule: ComprAx (axm_class_comprehension):
+      forall (phi : Fm) (x : Class), x in {x | [[phi]]} <-> ((x set) /\ [[phi]])  **)
+(* [WHY] PLAN_9 section 2.5 (#8239): the axioms with a formula below a class binder are closed
+   statements: forall (phi : Fm). B, where B speaks of {x | [[phi]]}; the object variable x of an
+   instance is captured by the binder, as intended. The bound name x stays an argument: the kernel
+   has no rule that renames bound variables, so {y | f} is not reached from a statement about
+   {x | ...}. The name phi itself would capture the code variable and is refused. *)
+fun formula_below_binder (rule:string) (x:Variable) (body: Fm_TyBound_t -> Truth.Expression -> Truth.Expression) : Stmt.Expression =
+  if x = GlobVar.vphi then ERROR (rule ^ ": the bound variable has the name of the formula variable") else
+  let val phi = EAnti (EVar GlobVar.vphi)
+  in closed_axiom [GlobVar.vphi] (body (ClassBound x phi) phi) end;
 
-(** ((phi) -> ((W set) ->(W in {W|phi})) **)
-
-
-(** ({W|phi} subset V) **)
-(** ((W in {W|phi}) -> phi) **)
-(** (phi -> (V subset {W|phi}) **)
+fun ComprAx_Stmt_Expression (x:Variable) : Stmt.Expression =
+  formula_below_binder "ComprAx" x (fn bphi => fn phi =>
+    Fora (TyVariable_id (x, TClass)) (Iff (In (CEVar x) (CKappa bphi)) (And (Set (CEVar x)) phi)));
 
 (* [WHY] PLAN_9 section 2.5 (#8239): the axioms of this file and of 06_definitions.ML whose only
    parameters are classes are closed statements: forall (X : Class) ... . *)

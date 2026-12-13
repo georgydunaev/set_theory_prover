@@ -209,7 +209,7 @@ inductive Tm : Srt → Type where
   | PExisR {n : Nat} (a : Tm (up (n + 1) .SFm)) (t : Tm .SLO) (x : Tm (up n .SVar)) (p : Tm (up n .SPrf)) : Tm (up n .SPrf)
   | PForaR {n : Nat} (a : Tm (up (n + 1) .SFm)) (x : Tm (up n .SVar)) (y : Tm (up n .SVar)) (ty : Tm .SHuge) (p : Tm (up n .SPrf)) : Tm (up n .SPrf)
   | PExisL {n : Nat} (a : Tm (up (n + 1) .SFm)) (x : Tm (up n .SVar)) (y : Tm (up n .SVar)) (ty : Tm .SHuge) (p : Tm (up n .SPrf)) : Tm (up n .SPrf)
-  | PComprAx {n : Nat} (bnd : Tm (up n .SBnd)) : Tm (up n .SPrf)
+  | PComprAx {n : Nat} (x : Tm (up n .SVar)) : Tm (up n .SPrf)
   | PEpsIndAx {n : Nat} : Tm (up n .SPrf)
   | PPowSetAx {n : Nat} : Tm (up n .SPrf)
   | PIffFwd {n : Nat} : Tm (up n .SPrf)
@@ -229,8 +229,8 @@ inductive Tm : Srt → Type where
   | PZetaAx {n : Nat} (a : Tm (up n .SFm)) (t : Tm (up n .SCls)) (x : Tm (up n .SVar)) : Tm (up n .SPrf)  -- let x = t in phi <-> exists x (x = t /\ phi)
   | PZetaClassAx {n : Nat} (c : Tm (up n .SCls)) (t : Tm (up n .SCls)) (x : Tm (up n .SVar)) (z : Tm (up n .SVar)) : Tm (up n .SPrf)
   | PBinderDef {n : Nat} (f : String) (x : Tm (up n .SVar)) (a : Tm (up n .SFm)) (xs : Tm (.SList (up n .SVar))) : Tm (up n .SPrf)
-  | PEpsChoiceAx {n : Nat} (bnd : Tm (up n .SBnd)) : Tm (up n .SPrf)
-  | PEpsClassAx {n : Nat} (bnd : Tm (up n .SBnd)) : Tm (up n .SPrf)
+  | PEpsChoiceAx {n : Nat} (x : Tm (up n .SVar)) : Tm (up n .SPrf)
+  | PEpsClassAx {n : Nat} (x : Tm (up n .SVar)) : Tm (up n .SPrf)
   | PThm {n : Nat} (thm : String) : Tm (up n .SPrf)
   | PReflDec {n : Nat} (a : Tm (up n .SFm)) : Tm (up n .SPrf)  -- IFV, CtxIFV or FFI on literal codes, or its negation
 
@@ -370,7 +370,7 @@ def occurs (needle : Name) : {s : Srt} → Tm s → Bool
   | _, .PExisR a t x p => (occurs needle a) || (occurs needle t) || (occurs needle x) || (occurs needle p)
   | _, .PForaR a x y ty p => (occurs needle a) || (occurs needle x) || (occurs needle y) || (occurs needle ty) || (occurs needle p)
   | _, .PExisL a x y ty p => (occurs needle a) || (occurs needle x) || (occurs needle y) || (occurs needle ty) || (occurs needle p)
-  | _, .PComprAx bnd => (occurs needle bnd)
+  | _, .PComprAx x => (occurs needle x)
   | _, .PEpsIndAx => false
   | _, .PPowSetAx => false
   | _, .PIffFwd => false
@@ -390,8 +390,8 @@ def occurs (needle : Name) : {s : Srt} → Tm s → Bool
   | _, .PZetaAx a t x => (occurs needle a) || (occurs needle t) || (occurs needle x)
   | _, .PZetaClassAx c t x z => (occurs needle c) || (occurs needle t) || (occurs needle x) || (occurs needle z)
   | _, .PBinderDef _ x a xs => (occurs needle x) || (occurs needle a) || (occurs needle xs)
-  | _, .PEpsChoiceAx bnd => (occurs needle bnd)
-  | _, .PEpsClassAx bnd => (occurs needle bnd)
+  | _, .PEpsChoiceAx x => (occurs needle x)
+  | _, .PEpsClassAx x => (occurs needle x)
   | _, .PThm _ => false
   | _, .PReflDec a => (occurs needle a)
 

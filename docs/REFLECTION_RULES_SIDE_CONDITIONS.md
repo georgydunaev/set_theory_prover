@@ -35,11 +35,16 @@ kept as it is.
 whether a formula or class term is object-level. They reject `TpHolds`, `TpFFI`, `TpIFV`,
 `TpCtxIFV`, `EEval`, `EAnti`, `CpFV`, `CpCtxFV` and `CpEnc`, at any depth. The check is applied by
 
-- class comprehension (`ThmWithPrf.ComprAx`, and the proof checker's case for `PComprAx_prf`);
 - every object-level definition (`KernelDefinitions.new_pred_definition`, `new_class_definition`,
   `new_membership_class_definition`);
 - the quantifier rules `ForaL` and `ExisR`, which instantiate an object-level body only with an
   object-level class term.
+
+Class comprehension and the two choice axioms are closed statements `∀(𝛗 : Fm). …` (#8239). Their
+instances are made by `ForaL`, whose guard (`quant_inst_guard`, `07_theorems.ML`) accepts for `𝛗`
+only a variable or a quotation of a formula accepted by `is_schematic_level_fm0`. That check rejects
+the same nodes, except `⟦v⟧` for a variable `v`, which stands for an object-level formula
+(`docs/models/mktd1_model.tex`, item "Comprehension").
 
 So no class `{x | φ(x)}` can be formed when `φ` contains `Holds`, and the diagonal constructions of
 Tarski's liar sentence and of a Löb fixed point over `(ℱ, [] ⊢ ·)` cannot be carried out.

@@ -286,9 +286,7 @@ datatype
   |     PForaR_prf  of  'Truth_Expression_EXPRESSION * 'VARIABLE * 'VARIABLE * 'Large_Type * 'Prf_EXPRESSION
   |     PExisL_prf  of  'Truth_Expression_EXPRESSION * 'VARIABLE * 'VARIABLE * 'Large_Type * 'Prf_EXPRESSION
 
-  |   PComprAx_prf  of
-    'Truth_Expression_LBound
-(*    ('LVariable * 'Truth_EXPRESSION)  *)
+  |   PComprAx_prf  of 'VARIABLE  (* the bound name; the formula is quantified in the statement (PLAN_9 section 2.5) *)
 
   |  PEpsIndAx_prf
   |  PPowSetAx_prf
@@ -313,8 +311,8 @@ datatype
   | PZetaAx_prf of 'Truth_EXPRESSION * 'Class_Expression_EXPRESSION * 'VARIABLE  (* let x = t in phi <-> exists x (x = t /\ phi) *)
   | PZetaClassAx_prf of 'Class_Expression_EXPRESSION * 'Class_Expression_EXPRESSION * 'VARIABLE * 'VARIABLE  (* let x = t in A = {z | exists x (x = t /\ z in A)} *)
   | PBinderDef_prf of string * 'VARIABLE * 'Truth_EXPRESSION * 'VARIABLE list  (* rule BinderDef: the definition of a binder symbol, instantiated at variable x, body phi and auxiliary variables *)
-  | PEpsChoiceAx_prf of 'Truth_Expression_LBound  (* axm_global_choice: (exists set x, phi) --> eps x.phi in {x | phi} *)
-  | PEpsClassAx_prf of 'Truth_Expression_LBound  (* axm_class_epsilon: (exists x, phi) --> phi(|epsC x.phi / x|) *)
+  | PEpsChoiceAx_prf of 'VARIABLE  (* axm_global_choice: (exists set x, phi) --> eps x.phi in {x | phi} *)
+  | PEpsClassAx_prf of 'VARIABLE  (* axm_class_epsilon: (exists x, phi) --> phi(|epsC x.phi / x|) *)
   (* #8220 (operator 2026-12-09): a theorem already checked by the kernel, cited by its name.
      Only Thm.name_theorem (07_theorems.ML) enters a name, together with the checked statement and its
      proof; the citation concludes exactly that statement. *)

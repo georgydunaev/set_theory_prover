@@ -179,7 +179,7 @@ PForaL {n} a:Tm[n+1:Fm] t:Tm[LO] x:Tm[n:Var] p:Tm[n:Prf] : n:Prf
 PExisR {n} a:Tm[n+1:Fm] t:Tm[LO] x:Tm[n:Var] p:Tm[n:Prf] : n:Prf
 PForaR {n} a:Tm[n+1:Fm] x:Tm[n:Var] y:Tm[n:Var] ty:Tm[Huge] p:Tm[n:Prf] : n:Prf
 PExisL {n} a:Tm[n+1:Fm] x:Tm[n:Var] y:Tm[n:Var] ty:Tm[Huge] p:Tm[n:Prf] : n:Prf
-PComprAx {n} bnd:Tm[n:Bnd] : n:Prf
+PComprAx {n} x:Tm[n:Var] : n:Prf
 PEpsIndAx {n} : n:Prf
 PPowSetAx {n} : n:Prf
 PIffFwd {n} : n:Prf
@@ -199,8 +199,8 @@ PSigmaClassAx {n} c:Tm[n:Cls] t:Tm[n:Cls] x:Tm[n:Var] : n:Prf
 PZetaAx {n} a:Tm[n:Fm] t:Tm[n:Cls] x:Tm[n:Var] : n:Prf  -- let x = t in phi <-> exists x (x = t /\\ phi)
 PZetaClassAx {n} c:Tm[n:Cls] t:Tm[n:Cls] x:Tm[n:Var] z:Tm[n:Var] : n:Prf
 PBinderDef {n} f:String x:Tm[n:Var] a:Tm[n:Fm] xs:Tm[*n:Var] : n:Prf
-PEpsChoiceAx {n} bnd:Tm[n:Bnd] : n:Prf
-PEpsClassAx {n} bnd:Tm[n:Bnd] : n:Prf
+PEpsChoiceAx {n} x:Tm[n:Var] : n:Prf
+PEpsClassAx {n} x:Tm[n:Var] : n:Prf
 PThm {n} thm:String : n:Prf
 PReflDec {n} a:Tm[n:Fm] : n:Prf  -- IFV, CtxIFV or FFI on literal codes, or its negation
 """

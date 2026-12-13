@@ -480,7 +480,7 @@ local
     let
       val (k, _) = dest_in (concl thK)
       val ex = andE2 (fwd (kappa_iff D0 k) thK)
-      val choice = Thm.EpsChoiceAx (stBound k)
+      val choice = EpsChoiceAx (stBound k)
       val exFm = #1 (dest_impl (concl choice))
       val exists = exEn 2 ex (fn [y, n] => fn hw =>
           let val inner = #2 (dest_and (witnessed exFm y))

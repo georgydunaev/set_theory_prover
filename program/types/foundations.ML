@@ -511,68 +511,6 @@ fun Generalisation_rul () : Rule = (
 );
 
 
-fun class_comprehension_rul () = (
-  let
-    open GlobVar
-
-   
-    val xinccxphi : Truth.Expression = (
-      (EInject (HP (TpIn
-      (
-        (EVar
-          locavari
-        )
-      (*
-      (EInject (CHSets))
-      *)
-      ,
-        (EInject (HC (CpKappa ( ( 
-(ClassBound locavari (EAnti (EVar GlobVar.vphi)))
-
-
-        )))))
-      )
-      )))
-    );
-    
-    val anvxset = (
-      (EInject (HPSet (
-        (*(EAnti (EVar GlobVar.vphi))*)
-        (EVar (IVariable_t (EVar 
-          GlobVar.vx
-        )))
-      )))
-    );
-    
-    val con = (
-      (EInject (HP (TpAnd
-      (
-        anvxset
-      ,
-        (EAnti (EVar GlobVar.vphi))
-      )
-      )))
-    );
-
-    val f = (
-      (EInject (HP (TpIff
-      (
-        xinccxphi
-      ,
-        con
-      )
-      )))
-    );
-
-    val ur =
-      ("CCR", [sidconxvar, sidconphifm], [], f);
-  in
-    ur
-  end
-);
-
-
-
 fun class_comprehension_meta_axm_fm () = (
   let
     open GlobVar;
@@ -1628,33 +1566,6 @@ fun credo_rul () : Rule = (
       )))
   in
     ("Credo", [], [prem], EAnti (EVar valpha))
-  end
-);
-
-(* GlobalChoice (kernel rule PEpsChoiceAx_prf, Thm.EpsChoiceAx): the conclusion is read off the
-   kernel statement, shown for the formula variable phi. *)
-fun global_choice_rul () : Rule = (
-  let
-    open GlobVar;
-    val concl =
-      case EpsChoiceAx_Stmt_Expression (ClassBound vx (EAnti (EVar vphi))) of
-        EInject (HA (ApStmt (_, _, f))) => Fm_Unquote f
-      | _ => raise (excErr "global_choice_rul: unexpected statement shape")
-  in
-    ("GlobalChoice", [], [], concl)
-  end
-);
-
-(* ClassEpsilon (kernel rule PEpsClassAx_prf, Thm.EpsClassAx), shown for the formula variable phi. *)
-fun class_epsilon_rul () : Rule = (
-  let
-    open GlobVar;
-    val concl =
-      case EpsClassAx_Stmt_Expression (ClassBound vx (EAnti (EVar vphi))) of
-        EInject (HA (ApStmt (_, _, f))) => Fm_Unquote f
-      | _ => raise (excErr "class_epsilon_rul: unexpected statement shape")
-  in
-    ("ClassEpsilon", [], [], concl)
   end
 );
 

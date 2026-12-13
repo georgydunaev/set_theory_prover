@@ -211,7 +211,7 @@ leaving $\Fm_0$ formulas unchanged. Under R-assignments:
       quotation.
 \item \indexentry{axm_meta_class_comprehension} and \indexentry{def_class_conditional} hold because
       for R-assigned object-level parameters their quoted instances are derived in $\T$ by
-      $\proofctor{ComprAx}$ (with $\proofctor{SigmaAx}$) and $\proofctor{IfDef}$, respectively.
+      $\proofctor{ComprAx}$ (with $\proofctor{ForaL}$ and $\proofctor{SigmaAx}$) and $\proofctor{IfDef}$, respectively.
 \item \indexentry{thm_loeb} and \indexentry{thm_second_incompleteness} (stated in $\F$) evaluate to
       $1$: if $\T\vdash\Holds(\T,\varphi)\to\varphi$ for $\varphi\in\Fm_0$, applying~(ii) yields
       $\T\vdash\top\to\varphi$, hence $\T\vdash\varphi$; if $\T\vdash\neg\Holds(\T,\bot)$,
@@ -266,7 +266,15 @@ Every axiom and checked definition rule of MKTD1 holds in $M_\kappa$:
 \begin{itemize}[nosep]
 \item \emph{Comprehension} ($\proofctor{ComprAx}$, \indexentry{axm_class_comprehension}):
       $\{x\mid\varphi\}$ denotes $\{a\in V_\kappa\mid\sem{\varphi}_{\rho[x:=a]}=1\}\subseteq V_\kappa$,
-      whose members in $M_\kappa$ are the elements of $V_\kappa$ satisfying $\varphi$.
+      whose members in $M_\kappa$ are the elements of $V_\kappa$ satisfying $\varphi$. The axiom is
+      the closed statement $\forall(\varphi{:}\Fm)\,\forall(x{:}\Class)\,(x\in\{x\mid\aq{\varphi}\}
+      \leftrightarrow(x\set\wedge\aq{\varphi}))$, for every bound name $x$ other than $\varphi$.
+      Under an R-assignment $\rho$ with $t=\rho(\varphi)\in\Fm_0$, the name $x$ does not change the
+      value of $\varphi$, so $V(\aq{\varphi},\rho[x:=a])=V(t,\rho[x:=a])$ is defined for each
+      $a\in V_\kappa$, and $\{x\mid\aq{\varphi}\}$ denotes the subset of $V_\kappa$ that $t$ separates.
+      Every subset of $V_\kappa$ is a class of $M_\kappa$, so the axiom holds at $\rho$. An instance
+      at $\q{f}$ with $f\in\Fmp$ is sound by Lemma~\ref{lem:splice}: the value $t$ of $\q{f}$ is again
+      in $\Fm_0$. Thus $\Fmp$ is admissible here, although its members may contain $\aq{v}$.
 \item \emph{Extensionality} ($\proofctor{LeftInSoundAx}$, $\proofctor{RightInSoundAx}$,
       \indexentry{axm_left_in_sound}, \indexentry{axm_right_in_sound}): mutual inclusion
       $X\subseteq Y\wedge Y\subseteq X$ on subsets of $V_\kappa$ is set-theoretic equality.
@@ -289,7 +297,9 @@ Every axiom and checked definition rule of MKTD1 holds in $M_\kappa$:
 \item \emph{Set choice and class choice} ($\proofctor{EpsChoiceAx}$, $\proofctor{EpsClassAx}$,
       \indexentry{axm_global_choice}, \indexentry{axm_class_epsilon}): selected directly by $c$ on
       non-empty subsets of $V_\kappa$ and by $c_{\mathrm{cl}}$ on non-empty subcollections of
-      $\mathcal P(V_\kappa)$.
+      $\mathcal P(V_\kappa)$. Both axioms are closed by $\forall(\varphi{:}\Fm)$. The choice functions
+      are applied to the collection that $\rho(\varphi)\in\Fm_0$ defines, so the argument given for
+      comprehension covers them and their instances at $\q{f}$ with $f\in\Fmp$.
 \item \emph{Explicit substitution, let, definitions, and logical axioms}
       ($\proofctor{SigmaAx}$, $\proofctor{ZetaAx}$, $\proofctor{KernelDef}$,
       $\proofctor{BinderDef}$, $\proofctor{IfDef}$, $\proofaxiom{0}$--$\proofaxiom{13}$,

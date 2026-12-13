@@ -125,8 +125,8 @@ axioms, definitions and logical rules belong to 𝒯; only the reflection rules 
   `LeftInSoundAx`, `RightInSoundAx`, `PairSetAx`, `SizeLimAx`, `OmegaSetAx`, `TarskiAx`
   (`axm_tarski_universes`: every set is an element of a set-sized Grothendieck universe; the "universes" of MKTD1),
   `SigmaAx`, `SigmaClassAx`, `ZetaAx`, `ZetaClassAx` (explicit substitution and let, §4),
-  `EpsChoiceAx` (`axm_global_choice`, global choice: for object-level φ,
-  `(∃x. x set ∧ φ) ⟶ εx.φ ∈ {x | φ}`, so ε chooses a set satisfying φ when there is one),
+  `EpsChoiceAx` (`axm_global_choice`, global choice:
+  `∀(𝛗 : Fm). (∃x. x set ∧ ⟦𝛗⟧) ⟶ εx.⟦𝛗⟧ ∈ {x | ⟦𝛗⟧}`, so ε chooses a set satisfying φ when there is one),
   The union axiom is not a primitive: entry `thm_union` proves it from `TarskiAx`,
   transitivity of universes and `HeredityAx` (`types/union_from_tarski.ML`). Levy derives it even without Tarski's
   axiom (`foundations/080_azriel_levi_union_thm.tex`, `thm:unionisset`).
@@ -214,9 +214,12 @@ axioms, definitions and logical rules belong to 𝒯; only the reflection rules 
   `06_definitions.ML` at kernel load time. They are part of the trusted theory, because they
   fix what the axioms mean. A later definition of the same head is refused ("already defined"),
   so a library cannot redefine, say, `ω := V`. The library uses their certificates (`def_omega_cert`, …).
-- Stratification: class comprehension (`PComprAx_prf`) and kernel definitions accept only
-  object-level formulas (`KernelDefinitions.is_object_level_fm0`). This rejects the nodes
-  `TpHolds`, `TpFFI`, `TpIFV`, `TpCtxIFV`, `EEval`, `EAnti`, `CpFV`, `CpCtxFV` and `CpEnc`, so the
+- Stratification: kernel definitions accept only object-level formulas
+  (`KernelDefinitions.is_object_level_fm0`). This rejects the nodes `TpHolds`, `TpFFI`, `TpIFV`,
+  `TpCtxIFV`, `EEval`, `EAnti`, `CpFV`, `CpCtxFV` and `CpEnc`. Class comprehension, global choice
+  and the class choice axiom are closed statements `∀(𝛗 : Fm). …` (PLAN 9, #8239); `ForaL`
+  instantiates `𝛗` only by a variable or a quoted formula that `is_schematic_level_fm0` accepts,
+  which rejects the same nodes except `⟦v⟧` for a variable `v`. So the
   diagonal lemma cannot be applied to `(ℱ, [] ⊢ ·)`.
   Quantifier instances follow the same stratification: `ForaL`/`ExisR` instantiate an
   object-level body only with an object-level class term (audit 2026-11-26; regression tests in

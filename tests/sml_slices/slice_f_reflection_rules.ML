@@ -55,11 +55,18 @@ struct
   (* 4. Negative: Credo must reject a theorem in Fau with empty context whose conclusion is not TpHolds. *)
   val ok4 = mustFail (fn () => Thm.Credo th_top)
 
-  (* 5. Negative: Direct Thm.ComprAx and Thm.check on PComprAx_prf must reject TpHolds (Fm_0 guard). *)
+  (* 5. Negative: the instance of the comprehension axiom at TpHolds must be refused: by the tactic, and by
+        Thm.check and Thm.slow_check on a proof term that contains the ForaL step. *)
   val bphi_holds = ClassBound vx fm_holds_top
-  val ok5a = mustFail (fn () => Thm.ComprAx bphi_holds)
-  val ok5b = mustFail (fn () => Thm.check (ComprAx_prf bphi_holds))
-  val ok5c = mustFail (fn () => Thm.slow_check (ComprAx_prf bphi_holds))
+  val compr_at_holds =
+    case Thm.Stmt_Expression (Thm.ComprAx_closed vx) of
+      EInject (HA (ApStmt (_, _, EInject (HQuote (EInject (HP (TpFora (Fm_TyBound_id (TyBound_id (TyVariable_id (v, _), B)))))))))) =>
+        Prf_id (PForaL_prf (Fm_EQuote B, EInject (HLO (VTruth_Expression (Fm_EQuote fm_holds_top))), v,
+                            Prf_id (PIdent_prf (Fau, Top))))
+    | _ => raise Fail "ComprAx_closed: shape"
+  val ok5a = mustFail (fn () => ComprAx bphi_holds)
+  val ok5b = mustFail (fn () => Thm.check compr_at_holds)
+  val ok5c = mustFail (fn () => Thm.slow_check compr_at_holds)
 
   (* 6. Negative: ForaR must reject generalizing a variable y that occurs free inside the quoted
         formula of TpHolds, or when TpHolds contains an antiquoted formula EAnti. *)
@@ -137,9 +144,9 @@ struct
     ("Credo rejects non-empty outer context", ok2),
     ("Credo rejects theory Tau <> Fau", ok3),
     ("Credo rejects non-TpHolds conclusion", ok4),
-    ("Thm.ComprAx rejects TpHolds formula", ok5a),
-    ("Thm.check rejects PComprAx_prf with TpHolds", ok5b),
-    ("Thm.slow_check rejects PComprAx_prf with TpHolds", ok5c),
+    ("ComprAx rejects TpHolds formula", ok5a),
+    ("Thm.check rejects ComprAx at TpHolds", ok5b),
+    ("Thm.slow_check rejects ComprAx at TpHolds", ok5c),
     ("ForaR rejects renaming inside quoted TpHolds conclusion", ok6a),
     ("ForaR rejects a formula letter inside TpHolds", ok6b),
     ("ForaL rejects instantiating inside quoted TpHolds conclusion", ok7)

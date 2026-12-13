@@ -202,7 +202,7 @@ Inductive Tm : Srt -> Type :=
   | PExisR {n : nat} (a : Tm (up (S n) SFm)) (t : Tm SLO) (x : Tm (up n SVar)) (p : Tm (up n SPrf)) : Tm (up n SPrf)
   | PForaR {n : nat} (a : Tm (up (S n) SFm)) (x : Tm (up n SVar)) (y : Tm (up n SVar)) (ty : Tm SHuge) (p : Tm (up n SPrf)) : Tm (up n SPrf)
   | PExisL {n : nat} (a : Tm (up (S n) SFm)) (x : Tm (up n SVar)) (y : Tm (up n SVar)) (ty : Tm SHuge) (p : Tm (up n SPrf)) : Tm (up n SPrf)
-  | PComprAx {n : nat} (bnd : Tm (up n SBnd)) : Tm (up n SPrf)
+  | PComprAx {n : nat} (x : Tm (up n SVar)) : Tm (up n SPrf)
   | PEpsIndAx {n : nat} : Tm (up n SPrf)
   | PPowSetAx {n : nat} : Tm (up n SPrf)
   | PIffFwd {n : nat} : Tm (up n SPrf)
@@ -222,8 +222,8 @@ Inductive Tm : Srt -> Type :=
   | PZetaAx {n : nat} (a : Tm (up n SFm)) (t : Tm (up n SCls)) (x : Tm (up n SVar)) : Tm (up n SPrf)  (* let x = t in phi <-> exists x (x = t /\ phi) *)
   | PZetaClassAx {n : nat} (c : Tm (up n SCls)) (t : Tm (up n SCls)) (x : Tm (up n SVar)) (z : Tm (up n SVar)) : Tm (up n SPrf)
   | PBinderDef {n : nat} (f : string) (x : Tm (up n SVar)) (a : Tm (up n SFm)) (xs : Tm (SList (up n SVar))) : Tm (up n SPrf)
-  | PEpsChoiceAx {n : nat} (bnd : Tm (up n SBnd)) : Tm (up n SPrf)
-  | PEpsClassAx {n : nat} (bnd : Tm (up n SBnd)) : Tm (up n SPrf)
+  | PEpsChoiceAx {n : nat} (x : Tm (up n SVar)) : Tm (up n SPrf)
+  | PEpsClassAx {n : nat} (x : Tm (up n SVar)) : Tm (up n SPrf)
   | PThm {n : nat} (thm : string) : Tm (up n SPrf)
   | PReflDec {n : nat} (a : Tm (up n SFm)) : Tm (up n SPrf)  (* IFV, CtxIFV or FFI on literal codes, or its negation *).
 
@@ -364,7 +364,7 @@ Fixpoint occurs (needle : Name) {s : Srt} (t : Tm s) {struct t} : bool :=
   | PExisR a t x p => orb (occurs needle a) (orb (occurs needle t) (orb (occurs needle x) (occurs needle p)))
   | PForaR a x y ty p => orb (occurs needle a) (orb (occurs needle x) (orb (occurs needle y) (orb (occurs needle ty) (occurs needle p))))
   | PExisL a x y ty p => orb (occurs needle a) (orb (occurs needle x) (orb (occurs needle y) (orb (occurs needle ty) (occurs needle p))))
-  | PComprAx bnd => occurs needle bnd
+  | PComprAx x => occurs needle x
   | PEpsIndAx => false
   | PPowSetAx => false
   | PIffFwd => false
@@ -384,8 +384,8 @@ Fixpoint occurs (needle : Name) {s : Srt} (t : Tm s) {struct t} : bool :=
   | PZetaAx a t x => orb (occurs needle a) (orb (occurs needle t) (occurs needle x))
   | PZetaClassAx c t x z => orb (occurs needle c) (orb (occurs needle t) (orb (occurs needle x) (occurs needle z)))
   | PBinderDef _ x a xs => orb (occurs needle x) (orb (occurs needle a) (occurs needle xs))
-  | PEpsChoiceAx bnd => occurs needle bnd
-  | PEpsClassAx bnd => occurs needle bnd
+  | PEpsChoiceAx x => occurs needle x
+  | PEpsClassAx x => occurs needle x
   | PThm _ => false
   | PReflDec a => occurs needle a
   end.

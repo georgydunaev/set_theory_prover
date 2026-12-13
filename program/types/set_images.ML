@@ -221,7 +221,7 @@ fun setOfRange setI D operation representatives =
           let
             val (y,_) = dest_in (concl member)
             val pred = predicate y
-            val choice = Thm.EpsChoiceAx pred
+            val choice = EpsChoiceAx pred
             val wanted = #1 (dest_impl (concl choice))
             val nonempty = choose (representatives member) (fn w => fn info =>
               exI wanted w (andI (in_set (andE1 info)) info))

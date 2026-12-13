@@ -189,7 +189,7 @@ is replaced in place (\code{ctx\_split\_first}). In $\proofctor{ForaR}$ and $\pr
 eigenvariable $y$ is injected at the bound annotation $A$ (\code{mk\_tyvar\_large\_obj}).
 
 \paragraph{Instance guard $\mathsf{inst\_ok}(\varphi,o)$ (\code{quant\_inst\_guard}).}
-$\proofctor{ForaL}$ and $\proofctor{ExisR}$ enforce four syntactic side conditions on $(\varphi,o)$:
+$\proofctor{ForaL}$ and $\proofctor{ExisR}$ enforce these syntactic side conditions on $(\varphi,o)$:
 \begin{enumerate}[nosep]
 \item \emph{Object-level stratification:} if $\varphi\in\Fm_0$ and $o$ is a class term
       (\code{VClass t}), then $t\in\Class_0$ is required.
@@ -203,7 +203,8 @@ $\proofctor{ForaL}$ and $\proofctor{ExisR}$ enforce four syntactic side conditio
       entries are variables or quotations $\q{\gamma}$ with $\gamma\in\Fm_0$.
 \item \emph{Restriction R on formula variables:} if $o$ instantiates a variable of sort $\Fm$
       (\code{VTruth\_Expression fe}), then \code{fe} must be either a variable or a literal
-      quotation $\q{\psi}$ with $\psi\in\Fm_0$ (PLAN\_9, \#8237).
+      quotation $\q{\psi}$ with $\psi\in\Fm_0^{+}$, that is, an object-level formula that may also
+      contain $\aq{v}$ for free variables $v$ of sort $\Fm$ (PLAN\_9, \#8237, \#8239; models paper).
 \item \emph{Reserved eigenvariable names:} a quotation $\q{\psi}$ or $\q{t}$ in an instance of a
       formula, class-term or context variable has no free variable whose name starts with the
       reserved prefix (\code{s\_eigen\_prefix} in \code{libs/notation.ML}; \code{is\_eigen\_name}),
@@ -213,7 +214,7 @@ $\proofctor{ForaL}$ and $\proofctor{ExisR}$ enforce four syntactic side conditio
 \paragraph{Splice of a formula code (\code{Truth\_Expression\_simSubst}, \#8236).}
 For a variable $\alpha$ of sort $\Fm$, substitution enters an antiquotation $\aq{\alpha}$ at rank~0:
 \[
-  \aq{\alpha}[\q{\psi}/\alpha] = \psi \quad(\psi\in\Fm_0),\qquad
+  \aq{\alpha}[\q{\psi}/\alpha] = \psi \quad(\psi\in\Fm_0^{+}),\qquad
   \aq{\alpha}[\beta/\alpha] = \aq{\beta}\quad(\beta \text{ not bound at this occurrence}).
 \]
 The object variables of $\psi$ \emph{are} captured by the binders around the occurrence: the value
@@ -245,7 +246,7 @@ be redefined.
 Kernel rule & Axiom statement (in $\F$ with empty context $[\,]$) \\
 \midrule
 \multicolumn{2}{@{}l}{\emph{Core axioms (Morse--Kelley class theory with global choice and Tarski universes)}}\\
-$\proofctor{ComprAx}$ & $W\in\{(W{:}\Class)\mid\varphi\} \leftrightarrow (W\set\wedge\varphi)$, for $\varphi\in\Fm_0$ (\indexentry{axm_class_comprehension}) \\
+$\proofctor{ComprAx}$ & $\forall(\varphi{:}\Fm)\,\forall(x{:}\Class)\,(x\in\{(x{:}\Class)\mid\aq{\varphi}\} \leftrightarrow (x\set\wedge\aq{\varphi}))$, for each bound name $x$ (\indexentry{axm_class_comprehension}) \\
 $\proofctor{LeftInSoundAx}$ & $\forall X\,Y\,(X=Y \to \forall z\,(z\in X\leftrightarrow z\in Y))$ (\indexentry{axm_left_in_sound}) \\
 $\proofctor{RightInSoundAx}$ & $\forall X\,Y\,(X=Y \to \forall W\,(X\in W\leftrightarrow Y\in W))$ (\indexentry{axm_right_in_sound}) \\
 $\proofctor{HeredityAx}$ & $\forall A\,B\,((A\subseteq B\wedge B\set)\to A\set)$ (\indexentry{axm_heredity}) \\
@@ -255,10 +256,10 @@ $\proofctor{SizeLimAx}$ & $\forall X\,(X\in V \leftrightarrow |X|\prec|V|)$ (\in
 $\proofctor{PairSetAx}$ & $\forall A\,B\,((A\set\wedge B\set)\to \{A,B\}\set)$ (\indexentry{axm_pair_set}) \\
 $\proofctor{OmegaSetAx}$ & $\omega\set$ (\indexentry{axm_omega_is_set}) \\
 $\proofctor{TarskiAx}$ & $\forall x\,(x\set\to\exists u\,(\mathsf{Universe}(u)\wedge x\in u\wedge u\set))$ (\indexentry{axm_tarski_universes}) \\
-$\proofctor{EpsChoiceAx}$ & $(\exists(x{:}\Class)\,(x\set\wedge\varphi))\to \varepsilon x.\varphi\in\{x\mid\varphi\}$, for $\varphi\in\Fm_0$ (\indexentry{axm_global_choice}) \\
+$\proofctor{EpsChoiceAx}$ & $\forall(\varphi{:}\Fm)\,((\exists(x{:}\Class)\,(x\set\wedge\aq{\varphi}))\to \varepsilon x.\aq{\varphi}\in\{x\mid\aq{\varphi}\})$, for each bound name $x$ (\indexentry{axm_global_choice}) \\
 \midrule
 \multicolumn{2}{@{}l}{\emph{Extension rules (\code{Thm.rule\_extension}; classified in \code{docs/extensions.txt})}}\\
-$\proofctor{EpsClassAx}$ & $(\exists(x{:}\Class)\,\varphi)\to \varphi\llparenthesis \epsilon x.\varphi / x\rrparenthesis$, for $\varphi\in\Fm_0$ (\indexentry{axm_class_epsilon}) \\
+$\proofctor{EpsClassAx}$ & $\forall(\varphi{:}\Fm)\,((\exists(x{:}\Class)\,\aq{\varphi})\to \aq{\varphi}\llparenthesis \epsilon x.\aq{\varphi} / x\rrparenthesis)$, for each bound name $x$ (\indexentry{axm_class_epsilon}) \\
 $\proofctor{SigmaAx}$ & $\varphi\llparenthesis t/x\rrparenthesis \leftrightarrow \varphi[t/x]$, for $\varphi\in\Fm_0$, $t\in\Class_0$ \\
 $\proofctor{SigmaClassAx}$ & $A\llparenthesis t/x\rrparenthesis = A[t/x]$, for $A,t\in\Class_0$ \\
 $\proofctor{ZetaAx}$ & $(\mathsf{let}\ x=t\ \mathsf{in}\ \varphi)\leftrightarrow \exists(x{:}\Class)\,(x=t\wedge\varphi)$, for $\varphi\in\Fm_0$, $t\in\Class_0$, $x\notin\mathrm{FV}(t)$ \\

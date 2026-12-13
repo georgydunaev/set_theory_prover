@@ -48,7 +48,7 @@ in
 
   (* ex : exists v. body(v) with body(v) = (v in D /\ ...),  pred = the class bound v. body  ==>  body(eps v. body) *)
   fun epsFact pred ex =
-    let val choice = Thm.EpsChoiceAx pred
+    let val choice = EpsChoiceAx pred
         val wanted = #1 (dest_impl (concl choice))
         val nonempty = choose ex (fn w => fn fact =>
           exI wanted w (andI (in_set (andE1 fact)) fact))

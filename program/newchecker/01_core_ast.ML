@@ -1529,7 +1529,6 @@ sig
   val IffBwd : Truth.Expression -> Truth.Expression -> Thm
   val IffIntro : Truth.Expression -> Truth.Expression -> Thm
   val EqDef : LVariable -> LVariable -> Thm
-  val ComprAx : Fm_TyBound_t -> Thm
   val EpsIndAx : Class.Expression -> Thm
   val PowSetAx : Class.Expression -> Thm
   val PowDef : LVariable -> Class.Expression -> Thm

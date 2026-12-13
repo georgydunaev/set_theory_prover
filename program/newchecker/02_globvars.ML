@@ -642,7 +642,7 @@ fun ForaR_prf A y x ty p = Prf_id (PForaR_prf (A,y,x,ty,p));
 fun ExisL_prf A y x ty p = Prf_id (PExisL_prf (A,y,x,ty,p));
 
 
-fun  ComprAx_prf bphi = Prf_id ( PComprAx_prf bphi);
+fun ComprAx_prf x = Prf_id (PComprAx_prf x);
 val EpsIndAx_prf = Prf_id PEpsIndAx_prf;
 val PowSetAx_prf = Prf_id PPowSetAx_prf;
 
@@ -676,8 +676,8 @@ fun OmegaSetAx_prf () = Prf_id POmegaSetAx_prf;
 fun ReflDec_prf p = Prf_id (PReflDec_prf p);
 fun IfDef_prf phi A B z = Prf_id (PIfDef_prf (phi, A, B, z));
 fun TarskiAx_prf () = Prf_id PTarskiAx_prf;
-fun EpsChoiceAx_prf bphi = Prf_id (PEpsChoiceAx_prf bphi);
-fun EpsClassAx_prf bphi = Prf_id (PEpsClassAx_prf bphi);
+fun EpsChoiceAx_prf x = Prf_id (PEpsChoiceAx_prf x);
+fun EpsClassAx_prf x = Prf_id (PEpsClassAx_prf x);
 fun SigmaAx_prf phi t x = Prf_id (PSigmaAx_prf (phi, t, x));
 fun SigmaClassAx_prf a t x = Prf_id (PSigmaClassAx_prf (a, t, x));
 fun ZetaAx_prf phi t x = Prf_id (PZetaAx_prf (phi, t, x));

@@ -79,7 +79,16 @@ local
     if distinct [X, Y, Z]
     then with_names [X, Y] (if Z = LVariable_id z then ax else with_inner_name Z ax)
     else raise (excErr (rule ^ ": bound variables must be distinct"))
+  (* the axiom ax = |- forall (phi : Fm). B at the body of bphi; B is built for the bound name of bphi *)
+  fun at_body rule ax (Fm_TyBound_id (TyBound_id (TyVariable_id (x, ty), f))) =
+    if ty <> TClass then raise (excErr (rule ^ ": the bound variable must have type Class"))
+    else instance TTruth_Expression [formula f] (ax x)
 in
+(* |- (x in {x | f}) <-> ((x set) /\ f), with x free *)
+fun ComprAx (bphi as Fm_TyBound_id (TyBound_id (TyVariable_id (x, _), _))) =
+  instance TClass [variable TClass x] (at_body "ComprAx" ComprAx_closed bphi)
+val EpsChoiceAx = at_body "EpsChoiceAx" EpsChoiceAx_closed
+val EpsClassAx = at_body "EpsClassAx" EpsClassAx_closed
 fun EpsIndAx K = instance TClass [class K] EpsIndAx_closed
 fun PowSetAx A = instance TClass [class A] PowSetAx_closed
 fun HeredityAx A B = named "HeredityAx" [A, B] HeredityAx_closed

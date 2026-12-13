@@ -123,9 +123,9 @@ sig
   val A13_closed : Thm
 
   (* MK/NBG axioms *)
-  val ComprAx : Fm_TyBound_t -> Thm
-  val EpsChoiceAx : Fm_TyBound_t -> Thm
-  val EpsClassAx : Fm_TyBound_t -> Thm
+  val ComprAx_closed : Variable -> Thm
+  val EpsChoiceAx_closed : Variable -> Thm
+  val EpsClassAx_closed : Variable -> Thm
   val EpsIndAx_closed : Thm
   val PowSetAx_closed : Thm
   val HeredityAx_closed : Thm
@@ -342,11 +342,7 @@ struct
   val IffBwd_closed : Thm = (IffBwd_Stmt_Expression, IffBwd_prf);
   val IffIntro_closed : Thm = (IffIntro_Stmt_Expression, IffIntro_prf);
   fun EqDef (A':LVariable) (B':LVariable) : Thm = (KernelDefinitions.lookup_stmt "def_class_eq" [A', B'], EqDef_prf A' B');
-  fun ComprAx (bphi as Fm_TyBound_id (TyBound_id (_, phi)) : Fm_TyBound_t) : Thm =
-    if KernelDefinitions.is_object_level_fm0 phi then
-      (ComprAx_Stmt_Expression bphi, ComprAx_prf bphi)
-    else
-      raise (excErr "ComprAx: requires object-level formula phi in Fm_0 (no TpHolds/EEval/FFI/IFV)");
+  fun ComprAx_closed (x : Variable) : Thm = (ComprAx_Stmt_Expression x, ComprAx_prf x);
 
   val EpsIndAx_closed : Thm = (EpsIndAx_Stmt_Expression, EpsIndAx_prf);
   val PowSetAx_closed : Thm = (PowSetAx_Stmt_Expression, PowSetAx_prf);
@@ -475,7 +471,7 @@ struct
   | PForaR_prf (A,y,x,ty,p) => [p]
   | PExisL_prf (A,y,x,ty,p) => [p]
   
-  |  PComprAx_prf bphi => []
+  |  PComprAx_prf _ => []
   | PEpsIndAx_prf => []
   | PPowSetAx_prf => []
 
@@ -735,17 +731,9 @@ struct
   fun BinderDef name x phi aux : Thm =
     (BinderDef_Stmt_Expression name x phi aux, BinderDef_prf name x phi aux);
 
-  fun EpsChoiceAx (bphi as Fm_TyBound_id (TyBound_id (_, phi)) : Fm_TyBound_t) : Thm =
-    if KernelDefinitions.is_object_level_fm0 phi then
-      (EpsChoiceAx_Stmt_Expression bphi, EpsChoiceAx_prf bphi)
-    else
-      raise (excErr "EpsChoiceAx: requires object-level formula phi in Fm_0 (no TpHolds/EEval/FFI/IFV)");
+  fun EpsChoiceAx_closed (x : Variable) : Thm = (EpsChoiceAx_Stmt_Expression x, EpsChoiceAx_prf x);
 
-  fun EpsClassAx (bphi as Fm_TyBound_id (TyBound_id (_, phi)) : Fm_TyBound_t) : Thm =
-    if KernelDefinitions.is_object_level_fm0 phi then
-      (EpsClassAx_Stmt_Expression bphi, EpsClassAx_prf bphi)
-    else
-      raise (excErr "EpsClassAx: requires object-level formula phi in Fm_0 (no TpHolds/EEval/FFI/IFV)");
+  fun EpsClassAx_closed (x : Variable) : Thm = (EpsClassAx_Stmt_Expression x, EpsClassAx_prf x);
 
   (** Derivation of the statement using only proof class. **)
   
@@ -795,11 +783,7 @@ struct
     | PForaR_prf (A,y,x,ty,p) => ForaR_Stmt_Expression A y x ty (premise p)
     | PExisL_prf (A,y,x,ty,p) => ExisL_Stmt_Expression A y x ty (premise p)
     
-    | _ => case p of  PComprAx_prf (bphi as Fm_TyBound_id (TyBound_id (_, phi))) =>
-        if KernelDefinitions.is_object_level_fm0 phi then
-          ComprAx_Stmt_Expression bphi
-        else
-          raise (excErr "derive: PComprAx_prf requires object-level formula phi in Fm_0 (no TpHolds/EEval/FFI/IFV)")
+    | _ => case p of  PComprAx_prf x => ComprAx_Stmt_Expression x
     | _ => case p of PEpsIndAx_prf        => EpsIndAx_Stmt_Expression
     | _ => case p of PPowSetAx_prf        => PowSetAx_Stmt_Expression
 
@@ -820,8 +804,8 @@ struct
     | PReflDec_prf p => ReflDec_Stmt_Expression p
     | PIfDef_prf (phi, A, B, z) => IfDef_Stmt_Expression phi A B z
     | PTarskiAx_prf => TarskiAx_Stmt_Expression ()
-    | PEpsChoiceAx_prf bphi => #1 (EpsChoiceAx bphi)
-    | PEpsClassAx_prf bphi => #1 (EpsClassAx bphi)
+    | PEpsChoiceAx_prf x => EpsChoiceAx_Stmt_Expression x
+    | PEpsClassAx_prf x => EpsClassAx_Stmt_Expression x
     | PSigmaAx_prf (phi, t, x) => SigmaAx_Stmt_Expression phi t x
     | PSigmaClassAx_prf (a, t, x) => SigmaClassAx_Stmt_Expression a t x
     | PZetaAx_prf (phi, t, x) => ZetaAx_Stmt_Expression phi t x
@@ -911,11 +895,7 @@ struct
     | PForaR_prf (A,y,x,ty,p) => ForaR A y x ty (check p)
     | PExisL_prf (A,y,x,ty,p) => ExisL A y x ty (check p)
     
-    |  PComprAx_prf (bphi as Fm_TyBound_id (TyBound_id (_, phi))) =>
-        if KernelDefinitions.is_object_level_fm0 phi then
-          ComprAx bphi
-        else
-          raise (excErr "slow_check: PComprAx_prf requires object-level formula phi in Fm_0 (no TpHolds/EEval/FFI/IFV)")
+    |  PComprAx_prf x => ComprAx_closed x
     | PEpsIndAx_prf => EpsIndAx_closed
     | PPowSetAx_prf => PowSetAx_closed
 
@@ -936,8 +916,8 @@ struct
     | PReflDec_prf p => ReflDec p
     | PIfDef_prf (phi, A, B, z) => IfDef phi A B z
     | PTarskiAx_prf => TarskiAx ()
-    | PEpsChoiceAx_prf bphi => EpsChoiceAx bphi
-    | PEpsClassAx_prf bphi => EpsClassAx bphi
+    | PEpsChoiceAx_prf x => EpsChoiceAx_closed x
+    | PEpsClassAx_prf x => EpsClassAx_closed x
     | PSigmaAx_prf (phi, t, x) => SigmaAx phi t x
     | PSigmaClassAx_prf (a, t, x) => SigmaClassAx a t x
     | PZetaAx_prf (phi, t, x) => ZetaAx phi t x
@@ -1179,11 +1159,7 @@ struct
     in
       (newthm, (acc, newthm, maxln+ln+1)::(h1 @ h2))
     end)
-  | PComprAx_prf (bphi as Fm_TyBound_id (TyBound_id (_, phi))) =>
-      if KernelDefinitions.is_object_level_fm0 phi then
-        (ComprAx bphi, [])
-      else
-        raise (excErr "checkPlus: PComprAx_prf requires object-level formula phi in Fm_0 (no TpHolds/EEval/FFI/IFV)")
+  | PComprAx_prf x => (ComprAx_closed x, [])
   | PEpsIndAx_prf => (EpsIndAx_closed, [])
   | PPowSetAx_prf => (PowSetAx_closed, [])
   | PIffFwd_prf => (IffFwd_closed, [])
@@ -1202,8 +1178,8 @@ struct
   | PReflDec_prf p => (ReflDec p, [])
   | PIfDef_prf (phi, A, B, z) => (IfDef phi A B z, [])
   | PTarskiAx_prf => (TarskiAx (), [])
-  | PEpsChoiceAx_prf bphi => (EpsChoiceAx bphi, [])
-  | PEpsClassAx_prf bphi => (EpsClassAx bphi, [])
+  | PEpsChoiceAx_prf x => (EpsChoiceAx_closed x, [])
+  | PEpsClassAx_prf x => (EpsClassAx_closed x, [])
   | PSigmaAx_prf (phi, t, x) => (SigmaAx phi t x, [])
   | PSigmaClassAx_prf (a, t, x) => (SigmaClassAx a t x, [])
   | PZetaAx_prf (phi, t, x) => (ZetaAx phi t x, [])
@@ -1251,9 +1227,7 @@ struct
       | PMP_prf _ => true
       | PCut_prf _ => true
       | PImplL_prf _ => true
-      | PComprAx_prf (Fm_TyBound_id (TyBound_id (_, phi))) =>
-          if KernelDefinitions.is_object_level_fm0 phi then true
-          else raise (excErr "syntacticVerifyPass: PComprAx_prf requires object-level formula phi in Fm_0 (no TpHolds/EEval/FFI/IFV)")
+      | PComprAx_prf x => x <> GlobVar.vphi
       | PEpsIndAx_prf => true
       | PPowSetAx_prf => true
       | PIffFwd_prf => true
@@ -1276,8 +1250,8 @@ struct
           KernelDefinitions.is_object_level_fm0 phi andalso KernelDefinitions.is_object_level_class0 A
           andalso KernelDefinitions.is_object_level_class0 B
       | PTarskiAx_prf => true
-      | PEpsChoiceAx_prf (Fm_TyBound_id (TyBound_id (_, phi))) => KernelDefinitions.is_object_level_fm0 phi
-      | PEpsClassAx_prf (Fm_TyBound_id (TyBound_id (_, phi))) => KernelDefinitions.is_object_level_fm0 phi
+      | PEpsChoiceAx_prf x => x <> GlobVar.vphi
+      | PEpsClassAx_prf x => x <> GlobVar.vphi
       | PSigmaAx_prf (phi, t, _) =>
           KernelDefinitions.is_object_level_fm0 phi andalso KernelDefinitions.is_object_level_class0 t
       | PSigmaClassAx_prf (a, t, _) =>

@@ -40,7 +40,7 @@ local
     let val (b,_) = dest_in (concl member)
         val gl = gl_of member
         val available = use (allE (hyp base cover) [b]) member
-        val choice = Thm.EpsChoiceAx (pred b)
+        val choice = EpsChoiceAx (pred b)
         val ex = #1 (dest_impl (concl choice))
         val w = DefGen.fresh_var ()
         val exists = exE_as w available (fn a =>
@@ -257,7 +257,7 @@ val thm_transfinite_recursion =
         val succInOn = use (allE (lift gl onInd) [b]) member
         val available = use (allE (use (use (allE lem_ordinal_recursion_approximation [G])
                               (lift gl hCF)) (lift gl hTot)) [succ b]) succInOn
-        val choice = Thm.EpsChoiceAx (pred b)
+        val choice = EpsChoiceAx (pred b)
         val ex = #1 (dest_impl (concl choice))
         val w = DefGen.fresh_var ()
         val exists = exE_as w available (fn a =>

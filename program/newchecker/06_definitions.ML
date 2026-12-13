@@ -2423,29 +2423,20 @@ fun TarskiAx_Stmt_Expression () : Stmt.Expression =
   end;
 
 
-(** Rule: EpsChoiceAx (axm_global_choice), a schema over object-level phi:
-      (exists (x:Class), (x set) /\ phi) --> (eps x. phi) in {x | phi}
+(** Rule: EpsChoiceAx (axm_global_choice), closed over the formula phi (PLAN_9 section 2.5):
+      forall (phi : Fm), (exists (x:Class), (x set) /\ [[phi]]) --> (eps x. [[phi]]) in {x | [[phi]]}
     [WHY] operator 2026-12-03 (decisions.txt, "global-choice"): eps is a primitive binder (D3)
     and had no axiom, so nothing could be proved about it. This axiom makes eps a global choice
     operator on sets: if some set satisfies phi, eps x. phi is such a set (a member of {x | phi}
     is a set satisfying phi, by ComprAx). Nothing is said when no set satisfies phi. Stating it
     through comprehension avoids a substitution phi[eps x.phi / x] in the kernel. It is true in
     the structure of mktd1_model.tex (a choice function on the nonempty subsets of V_kappa). **)
-fun EpsChoiceAx_Stmt_Expression (bphi : Fm_TyBound_t) : Stmt.Expression =
-  case bphi of
-    Fm_TyBound_id (TyBound_id (TyVariable_id (x', ty), phi)) =>
-      if ty <> TClass then ERROR "EpsChoiceAx: eps binds a variable of type Class" else
-      let
-        val x = CEVar x'
-        val e = CEps bphi
-        val k = CKappa bphi
-      in
-        Stmt_Expression Fau (Ctx_EQuote (XCtx []))
-          (Impl (Exis (TyVariable_id (x', TClass)) (And (Set x) phi)) (In e k))
-      end;
+fun EpsChoiceAx_Stmt_Expression (x : Variable) : Stmt.Expression =
+  formula_below_binder "EpsChoiceAx" x (fn bphi => fn phi =>
+    Impl (Exis (TyVariable_id (x, TClass)) (And (Set (CEVar x)) phi)) (In (CEps bphi) (CKappa bphi)));
 
-(** Rule: EpsClassAx (axm_class_epsilon), a schema over object-level phi:
-      (exists (x:Class), phi) --> phi(|epsC x. phi / x|)
+(** Rule: EpsClassAx (axm_class_epsilon), closed over the formula phi (PLAN_9 section 2.5):
+      forall (phi : Fm), (exists (x:Class), [[phi]]) --> [[phi]](|epsC x. [[phi]] / x|)
     [WHY] operator 2026-12-10: epsC (glyph s_eps_class) chooses among all classes, with no
     sethood condition. It is a symbol of the language, not an operation of class theory: its
     "domain" is the conglomerate of all classes. The statement uses the explicit substitution
@@ -2453,13 +2444,10 @@ fun EpsChoiceAx_Stmt_Expression (bphi : Fm_TyBound_t) : Stmt.Expression =
     substitution of its own. True in the structure of mktd1_model.tex with epsC read as a
     choice function on the nonempty collections of classes of the metatheory; comprehension
     stays true for formulas containing epsC there, since every subclass of V_kappa is a class. **)
-fun EpsClassAx_Stmt_Expression (bphi : Fm_TyBound_t) : Stmt.Expression =
-  case bphi of
-    Fm_TyBound_id (TyBound_id (TyVariable_id (x', ty), phi)) =>
-      if ty <> TClass then ERROR "EpsClassAx: epsC binds a variable of type Class" else
-        Stmt_Expression Fau (Ctx_EQuote (XCtx []))
-          (Impl (Exis (TyVariable_id (x', TClass)) phi)
-                (ESubst (phi, EInject (HLO (VClass (CEpsClass bphi))), x')));
+fun EpsClassAx_Stmt_Expression (x : Variable) : Stmt.Expression =
+  formula_below_binder "EpsClassAx" x (fn bphi => fn phi =>
+    Impl (Exis (TyVariable_id (x, TClass)) phi)
+         (ESubst (phi, EInject (HLO (VClass (CEpsClass bphi))), x)));
 
 (** Rules for the explicit substitution e(|t/x|) (ESubst) and the explicit let-binder
     (let x = t in e) (ELet), operator decision 2026-11-26 (four constructs: explicit/implicit

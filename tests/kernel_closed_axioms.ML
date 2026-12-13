@@ -61,4 +61,53 @@ fun outer_at v =
   | _ => NONE
 val _ = if outer_at vz = NONE then ok "capture of z in axm_left_in_sound" else fail "capture of z accepted"
 val _ = if outer_at vA <> NONE then ok "A for X in axm_left_in_sound" else fail "A for X refused"
+
+(* ---- the axioms with a formula below a class binder: forall (phi : Fm). B ---- *)
+val (vx, vy, vphi) = (GlobVar.vx, GlobVar.vy, GlobVar.vphi)
+val p : Truth.Expression = EAnti (EVar vphi)
+fun ex v f = Exis (TyVariable_id (v, TClass)) f
+fun fm f = Fora (TyVariable_id (vphi, TTruth_Expression)) f
+fun compr v f = Iff (In (EVar v) (CKappa (ClassBound v f))) (And (Set (EVar v)) f)
+fun choice v f = Impl (ex v (And (Set (EVar v)) f)) (In (CEps (ClassBound v f)) (CKappa (ClassBound v f)))
+fun class_choice v f = Impl (ex v f) (ESubst (f, EInject (HLO (VClass (CEpsClass (ClassBound v f)))), v))
+val _ = check "axm_class_comprehension" (fn () => Thm.ComprAx_closed vx) (fm (all [vx] (compr vx p)))
+val _ = check "axm_class_comprehension, name y" (fn () => Thm.ComprAx_closed vy) (fm (all [vy] (compr vy p)))
+val _ = check "axm_global_choice" (fn () => Thm.EpsChoiceAx_closed vx) (fm (choice vx p))
+val _ = check "axm_class_epsilon" (fn () => Thm.EpsClassAx_closed vx) (fm (class_choice vx p))
+(* bodies: the bound variable is captured on purpose; another free variable; a binder of the same name *)
+val bodies = [("x in x", xin), ("x in Y", In (EVar vx) (EVar vY)), ("exists x. x in Y", ex vx (In (EVar vx) (EVar vY))),
+              ("forall y. y in x", all [vy] (In (EVar vy) (EVar vx)))]
+val _ = List.app (fn (n, f) =>
+  (check ("ComprAx at " ^ n) (fn () => ComprAx (ClassBound vx f)) (compr vx f);
+   check ("EpsChoiceAx at " ^ n) (fn () => EpsChoiceAx (ClassBound vx f)) (choice vx f);
+   check ("EpsClassAx at " ^ n) (fn () => EpsClassAx (ClassBound vx f)) (class_choice vx f))) bodies
+(* a body of Fm_0+ *)
+val _ = check "EpsChoiceAx at [[alpha]] and x in x" (fn () => EpsChoiceAx (ClassBound vx (And a xin))) (choice vx (And a xin))
+(* a body outside Fm_0+ is refused: by the tactic, and by the kernel on a ForaL step *)
+val holds = EInject (HP (TpHolds (EInject (HA (ApStmt (Fau, c0, Fm_EQuote Top))))))
+fun name_of (IVariable_t ne) : Variable.Expression = EInject (IVariable_Expre (HQuote ne))
+val top_quote = EInject (HLT (VTruth (Fm_EQuote Top)))
+val reflective =
+  [("Holds", holds), ("eval", EEval (EVar vx)), ("IFV", EInject (HP (TpIFV (name_of vx, top_quote)))),
+   ("FFI", EInject (HP (TpFFI (top_quote, EInject (HLT (VClass (EInject (HQuote (EVar vY))))), name_of vx)))),
+   ("a bound code variable", Fora (TyVariable_id (GlobVar.valpha, TTruth_Expression)) a)]
+fun kernel_refuses name ax f =
+  case Thm.Stmt_Expression ax of
+    EInject (HA (ApStmt (_, _, EInject (HQuote (EInject (HP (TpFora (Fm_TyBound_id (TyBound_id (TyVariable_id (v, _), B)))))))))) =>
+      let val code = EInject (HLO (VTruth_Expression (Fm_EQuote f)))
+          fun raw () = Thm.ForaL (Fm_EQuote B) code v (Thm.Ident Fau (valOf (Truth_Expression_subst code Nat.zero v B)))
+      in (ignore (raw ()); fail (name ^ ": accepted by ForaL"))
+         handle e => if String.isSubstring "restriction R" (exnMessage e) then ok (name ^ ": refused by ForaL")
+                     else fail (name ^ ": other error " ^ exnMessage e)
+      end
+  | _ => fail (name ^ ": shape")
+val _ = List.app (fn (n, f) =>
+  (raises ("ComprAx at " ^ n) (fn () => ComprAx (ClassBound vx f)); kernel_refuses ("ComprAx at " ^ n) (Thm.ComprAx_closed vx) f;
+   raises ("EpsChoiceAx at " ^ n) (fn () => EpsChoiceAx (ClassBound vx f)); kernel_refuses ("EpsChoiceAx at " ^ n) (Thm.EpsChoiceAx_closed vx) f;
+   raises ("EpsClassAx at " ^ n) (fn () => EpsClassAx (ClassBound vx f)); kernel_refuses ("EpsClassAx at " ^ n) (Thm.EpsClassAx_closed vx) f)) reflective
+(* the bound name must differ from the formula variable: {phi | [[phi]]} would capture it *)
+val _ = raises "ComprAx_closed at the name phi" (fn () => Thm.ComprAx_closed vphi)
+val _ = raises "EpsChoiceAx_closed at the name phi" (fn () => Thm.EpsChoiceAx_closed vphi)
+val _ = raises "EpsClassAx_closed at the name phi" (fn () => Thm.EpsClassAx_closed vphi)
+val _ = raises "checking a proof term ComprAx at the name phi" (fn () => Thm.check (ComprAx_prf vphi))
 end;

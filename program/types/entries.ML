@@ -254,12 +254,12 @@ fun Generalisation_rul_entry () : Entry =
 (*** 3) Set/class-theoretic foundations of mathematics ***)
 
 
-fun class_comprehension_rul_entry2 () : Entry =
+fun class_comprehension_axm_entry () : Entry =
 {
   field_title       = "Class comprehension",
   field_yty         = YAxm,
-  field_data        = DRul (class_comprehension_rul),
-  field_opt_comment = SOME (("Impredicative (Morse-Kelley): " ^ g_math_bold_small_phi ^ " may quantify over classes. Inside {x | " ^ g_math_bold_small_phi ^ "} the binder x binds the x of " ^ g_math_bold_small_phi ^ "; the x on the left of " ^ g_element_of ^ " and in (x set) is free. For a class term k that is free for x in " ^ g_math_bold_small_phi ^ ", axm_meta_class_comprehension gives the instance (k " ^ g_element_of ^ " {x | " ^ g_math_bold_small_phi ^ "}) " ^ g_long_left_right_arrow ^ " ((k set) " ^ g_logical_and ^ " (let x = k in " ^ g_math_bold_small_phi ^ ")).")),
+  field_data        = DFm (thm_to_entry_fm (Thm.ComprAx_closed GlobVar.vx)),
+  field_opt_comment = SOME (("Impredicative (Morse-Kelley): " ^ g_math_bold_small_phi ^ " may quantify over classes. Inside {x | " ^ g_math_bold_small_phi ^ "} the binder x binds the x of " ^ g_math_bold_small_phi ^ ". For a class term k that is free for x in " ^ g_math_bold_small_phi ^ ", axm_meta_class_comprehension gives the instance (k " ^ g_element_of ^ " {x | " ^ g_math_bold_small_phi ^ "}) " ^ g_long_left_right_arrow ^ " ((k set) " ^ g_logical_and ^ " (let x = k in " ^ g_math_bold_small_phi ^ ")).")),
   field_cmd         = Unit_id
 };
 
@@ -1785,22 +1785,22 @@ fun omnis_rul_entry () : Entry =
 };
 
 (* [WHY] axm_global_choice and rul_in_t, operator 2026-12-03 (docs/decisions.txt, "global-choice" and "D7"). *)
-fun global_choice_rul_entry () : Entry =
+fun global_choice_axm_entry () : Entry =
 {
   field_title       = ("Global choice: " ^ s_eps_set ^ " chooses a set"),
   field_yty         = YAxm,
-  field_data        = DRul (global_choice_rul),
-  field_opt_comment = SOME ("Kernel rule EpsChoiceAx (PEpsChoiceAx_prf), a schema over object-level formulas " ^ g_greek_small_phi ^ ": if some set satisfies " ^ g_greek_small_phi ^ ", then " ^ s_eps_set ^ "x." ^ g_greek_small_phi ^ " is such a set (a member of {x | " ^ g_greek_small_phi ^ "} is a set satisfying " ^ g_greek_small_phi ^ ", by axm_class_comprehension). Nothing is said when no set satisfies " ^ g_greek_small_phi ^ ". This is global choice for sets, as in Kelley's and Morse's systems; it gives a well-ordering of all sets. It is part of the core."),
+  field_data        = DFm (thm_to_entry_fm (Thm.EpsChoiceAx_closed GlobVar.vx)),
+  field_opt_comment = SOME ("Kernel rule EpsChoiceAx (PEpsChoiceAx_prf), for every object-level formula " ^ g_greek_small_phi ^ ": if some set satisfies " ^ g_greek_small_phi ^ ", then " ^ s_eps_set ^ "x." ^ g_greek_small_phi ^ " is such a set (a member of {x | " ^ g_greek_small_phi ^ "} is a set satisfying " ^ g_greek_small_phi ^ ", by axm_class_comprehension). Nothing is said when no set satisfies " ^ g_greek_small_phi ^ ". This is global choice for sets, as in Kelley's and Morse's systems; it gives a well-ordering of all sets. It is part of the core."),
   field_cmd         = Unit_id
 };
 
 (* [WHY] operator 2026-12-10: choice among classes, with no sethood condition. *)
-fun class_epsilon_rul_entry () : Entry =
+fun class_epsilon_axm_entry () : Entry =
 {
   field_title       = ("Class choice: " ^ s_eps_class ^ " chooses a class"),
   field_yty         = YAxm,
-  field_data        = DRul (class_epsilon_rul),
-  field_opt_comment = SOME ("Kernel rule EpsClassAx (PEpsClassAx_prf), a schema over object-level formulas " ^ g_greek_small_phi ^ ": if some class satisfies " ^ g_greek_small_phi ^ ", then " ^ s_eps_class ^ "x." ^ g_greek_small_phi ^ " satisfies it, written with the explicit substitution that axm_sigma unfolds. Unlike " ^ s_eps_set ^ " of axm_global_choice it asks for no set: " ^ s_eps_class ^ " is a symbol of the language whose range is the conglomerate of all classes, not an operation of class theory. In the model of mktd1_model.tex it is a choice function of the metatheory on the nonempty collections of classes. An extension, not part of the core (docs/extensions.txt)."),
+  field_data        = DFm (thm_to_entry_fm (Thm.EpsClassAx_closed GlobVar.vx)),
+  field_opt_comment = SOME ("Kernel rule EpsClassAx (PEpsClassAx_prf), for every object-level formula " ^ g_greek_small_phi ^ ": if some class satisfies " ^ g_greek_small_phi ^ ", then " ^ s_eps_class ^ "x." ^ g_greek_small_phi ^ " satisfies it, written with the explicit substitution that axm_sigma unfolds. Unlike " ^ s_eps_set ^ " of axm_global_choice it asks for no set: " ^ s_eps_class ^ " is a symbol of the language whose range is the conglomerate of all classes, not an operation of class theory. In the model of mktd1_model.tex it is a choice function of the metatheory on the nonempty collections of classes. An extension, not part of the core (docs/extensions.txt)."),
   field_cmd         = Unit_id
 };
 
@@ -2091,7 +2091,7 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("rul_generalisation",            Generalisation_rul_entry),
 
   (* Section 3: Set/Class-Theoretic Foundations *)
-  ("axm_class_comprehension",        class_comprehension_rul_entry2),
+  ("axm_class_comprehension",        class_comprehension_axm_entry),
   ("def_is_set",                     isSet_def_entry),
   ("def_is_proper_class",             isProper_def_entry),
   ("def_empty_set",                  empty_set_def_entry),
@@ -2280,8 +2280,8 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_numeral_tags_distinct", checked_class_law "The three Dunaev pair tags are pairwise distinct" thm_numeral_tags_distinct),
   ("thm_union",                     union_thm_entry),
   ("rul_omnis",                     omnis_rul_entry),
-  ("axm_global_choice",              global_choice_rul_entry),
-  ("axm_class_epsilon",              class_epsilon_rul_entry),
+  ("axm_global_choice",              global_choice_axm_entry),
+  ("axm_class_epsilon",              class_epsilon_axm_entry),
   ("thm_exists_via_epsilon", checked_class_law "Existential quantifier over sets through epsilon" thm_exists_via_epsilon),
   ("thm_forall_via_epsilon", checked_class_law "Universal quantifier over sets through epsilon" thm_forall_via_epsilon),
   ("thm_exists_via_class_epsilon", checked_class_law "Existential quantifier over classes through the class epsilon" thm_exists_via_class_epsilon),

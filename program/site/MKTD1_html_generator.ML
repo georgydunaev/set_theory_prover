@@ -2062,9 +2062,7 @@ fun one_kind_marker s =
    Verifies that for every entry in all_kernel_entries:
    1. Its name is lowercase snake_case with at most one kind marker (one_kind_marker).
    2. The rendered formula and the explicit typed SML Kernel AST derive from the exact same kernel term.
-   3. rul_exists_abstraction has conclusion ((exists(x:X)alpha)->beta) and axm_class_comprehension has
-      Judgements [(x:Name), (phi:Fm)] and a trivial Side Condition (since 0101386 a trivial
-      condition is omitted and shows as empty, not as Top; is_trivial_side_condition accepts both). *)
+   3. rul_exists_abstraction has conclusion ((exists(x:X)alpha)->beta). *)
 fun verify_kernel_entries_consistency () =
   let
     (* [WHY] Operator 2026-12-05: lowercase snake_case (until then plain English letters in
@@ -2078,13 +2076,11 @@ fun verify_kernel_entries_consistency () =
         andalso not (String.isSuffix "_" s) andalso not (String.isSubstring "__" s)
         andalso one_kind_marker s
       end
-    fun check_one (((num, title, _, formula, side_cond, _), _), (_, ename, judg_str, c_ast, _)) =
+    fun check_one (((num, title, _, formula, _, _), _), (_, ename, _, c_ast, _)) =
       let
         val c_num = clean_plain_text num
         val c_title = clean_plain_text title
         val c_formula = clean_plain_text formula
-        val c_judg = clean_plain_text judg_str
-        val c_side = clean_plain_text side_cond
         val stripped_ast = strip_redcover_sq c_ast
         val e1 =
           if not (is_snake_case_name ename) then
@@ -2097,8 +2093,6 @@ fun verify_kernel_entries_consistency () =
         val e2 =
           if ename = "rul_exists_abstraction" andalso not (String.isSubstring ("(" ^ g_there_exists ^ "(" ^ g_left_white_curly_bracket ^ "x" ^ g_right_white_curly_bracket ^ ":" ^ g_math_left_white_square_bracket ^ "X" ^ g_math_right_white_square_bracket ^ ")" ^ g_math_left_white_square_bracket ^ g_math_bold_small_alpha ^ g_math_right_white_square_bracket ^ ")" ^ g_long_rightwards_arrow ^ g_math_left_white_square_bracket ^ g_math_bold_small_beta ^ g_math_right_white_square_bracket) c_formula) then
             ["rul_exists_abstraction conclusion mismatch: " ^ c_formula]
-          else if ename = "axm_class_comprehension" andalso (c_judg <> ("[(x:Variable), (" ^ g_math_bold_small_phi ^ ":Fm)]") orelse not (is_trivial_side_condition c_side)) then
-            ["axm_class_comprehension Judgements/Side Condition mismatch: judgements=" ^ c_judg ^ ", side=" ^ c_side]
           else []
       in
         e1 @ e2

@@ -153,7 +153,8 @@ is a structural lookup with no proof search, and it goes in `07_theorems.ML` wit
 For each axiom constructor with formula, class or variable arguments:
 1. Restate its statement closed, with `∀` over syntax sorts (`foundations.ML`,
    `05_rules.ML` `…_Stmt_Expression`).
-2. Make the constructor nullary (`PA1_prf`, `PComprAx_prf`, `PEpsIndAx_prf`, …). `PKernelDef_prf`
+2. Make the constructor nullary (`PA1_prf`, `PEpsIndAx_prf`, …; `PComprAx_prf`, `PEpsChoiceAx_prf`
+   and `PEpsClassAx_prf` keep the bound name until §2.5.5). `PKernelDef_prf`
    keeps only the definition's name: its parameters become `∀`-bound in the definitional axiom.
    `PLeftInSoundAx_prf of LVariable * …` and similar ones lose their variable arguments in the
    same way.
@@ -235,7 +236,7 @@ discharges.
 | S3 | Name spaces: no R-value contains an eigenvariable name, so `y ∉ FV(ρ(𝛗))`. | eigenvariable condition with `⟦𝛗⟧` in the context |
 | S4 | Instantiation closure of plain derivations: if `D` derives `S` with free code variables, then `D[σ]` derives `S[σ]` for every R-substitution `σ`. Induction on `D`, using S1 and S3. | `Omnis` on open premises; the clause `Holds(𝒯, ·)`; deriving `axm_meta_instantiation` |
 | S5 | Normal form: the two rewrites of §1.3 terminate, the normal form is unique, and valuation does not change. | structural equality |
-| S6 | `Fm₀⁺` comprehension holds in `M_κ`. | `ComprAx` with `⟦𝛗⟧` |
+| S6 | `Fm₀⁺` comprehension holds in `M_κ`. Written: model paper, item "Comprehension". | `ComprAx` with `⟦𝛗⟧` |
 | S7 | The measure `(m(e), |e|)` still decreases: `⟦v⟧` with an R-variable splices a tree with `m = 0`; a quantifier over a syntax sort recurses on its body. | well-definedness of `V` |
 | S8 | `ReflDec` is sound: the predicates are decided on the denoted finite trees. | §2.6 |
 
@@ -323,6 +324,13 @@ display changes (steps 7, 10, 11).
    `PairSetAx`) are the kernel theorems `Thm.EpsIndAx_closed`, …, with nullary constructors. The
    tactics with the old names and arguments (`08_tactics.ML`) make the instances and rename the
    bound variables.
+   Batch B done 2026-12-13 (#8239): `Thm.ComprAx_closed x`, `Thm.EpsChoiceAx_closed x` and
+   `Thm.EpsClassAx_closed x` are closed over the formula, `∀(𝛗 : Fm)`. The constructors keep one
+   argument, the bound name `x`: the kernel has no rule that renames bound variables, so a
+   statement about `{x | ⟦𝛗⟧}` does not give one about `{y | ⟦𝛗⟧}`. The argument goes when
+   `∀(v : Variable)` can be instantiated by a literal name (open in step 5), together with
+   `Sigma*`, `Zeta*`, `IfDef` and `BinderDef`. `Fm₀⁺` is sound here (S6, model paper).
+   Remaining: those rules and `KernelDef`.
 8. Library functions to closed theorems: `eq_subst.ML`, `let_subst.ML`, then the rest (§2.7).
    Several commits.
 9. `VTheory`/`TTheory` (§2.1.2), `𝒲` as a variable, delete `ℰ`, `Omnis` on open premises (§2.8, §2.9.1).

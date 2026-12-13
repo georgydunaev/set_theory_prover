@@ -43,7 +43,7 @@ local
   fun kappa_iff K w =
     case K of
         EInject (HC (CpKappa (b as Fm_TyBound_id (TyBound_id (TyVariable_id (zv, _), _))))) =>
-          allE (allI zv (Thm.ComprAx b)) [w]
+          allE (allI zv (ComprAx b)) [w]
       | _ => err "kappa_iff: not a comprehension term"
 
   (* gl |- IF phi THEN A ELSE B FI = C, where C is A (take_true) or B; gl = [phi] or [~phi] *)

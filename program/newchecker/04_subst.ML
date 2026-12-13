@@ -270,9 +270,9 @@ fun Prf_isFree (ifz:isFree.state) (Prf_id p : Prf) : bool =
         (Truth.Expression.Expression.isFree ifz A)
           orelse (Huge.Col.Expression.isFree ifz ty)
           orelse isV y orelse isV x orelse recPrf p
-    | PComprAx_prf bphi => Fm_TyBound_isFree ifz bphi
-    | PEpsChoiceAx_prf bphi => Fm_TyBound_isFree ifz bphi
-    | PEpsClassAx_prf bphi => Fm_TyBound_isFree ifz bphi
+    | PComprAx_prf _ => false
+    | PEpsChoiceAx_prf _ => false
+    | PEpsClassAx_prf _ => false
     | PEpsIndAx_prf => false
     | PPowSetAx_prf => false
     | PIffFwd_prf => false
