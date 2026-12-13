@@ -129,6 +129,15 @@ struct
     | "thm_cardinal_induction" => SOME thm_cardinal_induction
     | "thm_induction_on_set_size" => SOME thm_induction_on_set_size
     | "thm_least_size_member" => SOME thm_least_size_member
+    | "thm_cantor_no_injection" => SOME thm_cantor_no_injection
+    | "thm_cantor" => SOME thm_cantor
+    | "thm_class_injects_into_power_class" => SOME thm_class_injects_into_power_class
+    | "thm_proper_classes_same_cardinality" => SOME thm_proper_classes_same_cardinality
+    | "thm_proper_power_class_same_cardinality" => SOME thm_proper_power_class_same_cardinality
+    | "thm_no_largest_set_size" => SOME thm_no_largest_set_size
+    | "thm_set_cardinals_proper" => SOME thm_set_cardinals_proper
+    | "thm_power_class_monotone" => SOME thm_power_class_monotone
+    | "thm_power_class_cardinality_cong" => SOME thm_power_class_cardinality_cong
     | "thm_universal_class_is_tight" => SOME thm_universal_class_is_tight
     | "thm_union"                     => SOME thm_union_set_from_tarski
     | "thm_simple_conditional_true"     => SOME TypeConditionals.thm_simple_true

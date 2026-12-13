@@ -750,6 +750,33 @@ If a set has a property as soon as all strictly smaller sets have it, then every
 @ thm_least_size_member
 Every nonempty class P has a member that injects into every member of P.
 
+@ thm_cantor_no_injection
+If X is a set, then the power class of X does not inject into X.
+
+@ thm_cantor
+A class is strictly smaller than its power class exactly when it is a set.
+
+@ thm_class_injects_into_power_class
+Every class injects into its power class, by sending x to the singleton of x.
+
+@ thm_proper_classes_same_cardinality
+Any two proper classes have the same cardinality.
+
+@ thm_proper_power_class_same_cardinality
+If X is proper, then the power class of X has the same cardinality as X.
+
+@ thm_no_largest_set_size
+For every set X there is a set that is strictly larger than X.
+
+@ thm_set_cardinals_proper
+The class of all set cardinals is a proper class.
+
+@ thm_power_class_monotone
+If X injects into Y, then the power class of X injects into the power class of Y.
+
+@ thm_power_class_cardinality_cong
+If X and Y have the same cardinality, then their power classes have the same cardinality.
+
 @ thm_cardinality_injects
 Every class injects its cardinality into itself.
 
