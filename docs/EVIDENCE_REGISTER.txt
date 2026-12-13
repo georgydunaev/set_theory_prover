@@ -88,79 +88,79 @@ A0  [core]
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
-  Library: entry_proofs.ML
+  Library: none
 A1  [core]
   Lean:    none yet
   Recheck: slice aj: the ODL K/S/MP checker re-checks the same finite proof trees
   Self:    none yet
   Tests:   slices aj, k
-  Library: entry_proofs.ML, universe_definitions.ML
+  Library: entry_proofs.ML
 A2  [core]
   Lean:    none yet
   Recheck: slice aj: the ODL K/S/MP checker re-checks the same finite proof trees
   Self:    none yet
   Tests:   slices aj
-  Library: entry_proofs.ML, universe_definitions.ML
+  Library: none
 A3  [core]
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
-  Library: entry_proofs.ML
+  Library: none
 A4  [core]
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
-  Library: entry_proofs.ML
+  Library: none
 A5  [core]
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
-  Library: entry_proofs.ML
+  Library: none
 A6  [core]
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
-  Library: entry_proofs.ML
+  Library: none
 A7  [core]
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
-  Library: entry_proofs.ML
+  Library: none
 A8  [core]
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
-  Library: entry_proofs.ML, seq_kit_base.ML
+  Library: seq_kit_base.ML
 A9  [core]
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
-  Library: entry_proofs.ML, seq_kit_base.ML, universe_definitions.ML
+  Library: seq_kit_base.ML, universe_definitions.ML
 A10  [core]
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
-  Library: entry_proofs.ML, universe_definitions.ML
+  Library: none
 A11  [core]
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
-  Library: entry_proofs.ML, seq_kit_base.ML, universe_definitions.ML
+  Library: seq_kit_base.ML, universe_definitions.ML
 A12  [core]
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.em
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
-  Library: entry_proofs.ML, eq_subst.ML, seq_kit_base.ML, universe_definitions.ML
+  Library: eq_subst.ML, seq_kit_base.ML, universe_definitions.ML
 A13  [core]
   Lean:    none yet
   Recheck: none yet
@@ -316,7 +316,7 @@ PairSetAx  [core]
   Recheck: none yet
   Self:    none yet
   Tests:   slices h
-  Library: entries.ML, entry_proofs.ML, m_type_corecursion.ML, omega_cardinal.ML, universe_definitions.ML, unordered_set_pair.ML
+  Library: entries.ML, entry_proofs.ML, m_type_corecursion.ML, omega_cardinal.ML, set_rank.ML, universe_definitions.ML, unordered_set_pair.ML
 EpsChoiceAx  [core]
   Lean:    none yet
   Recheck: none yet
@@ -334,13 +334,13 @@ IffFwd  [core]
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
-  Library: entry_proofs.ML
+  Library: none
 IffBwd  [core]
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
-  Library: entry_proofs.ML
+  Library: none
 IffIntro  [core]
   Lean:    none yet
   Recheck: none yet
@@ -396,7 +396,7 @@ TarskiAx  [core]
   Tests:   slices k, z
   Library: entry_proofs.ML, foundations.ML, union_from_tarski.ML
 
-Rows: 63; with Lean 25, Recheck 3, Self 0, Tests 34, Library 55.
+Rows: 63; with Lean 25, Recheck 3, Self 0, Tests 34, Library 45.
 
 MKTD3 term formers and their typing rules (DependentSyntax.Term)
 ================================================================

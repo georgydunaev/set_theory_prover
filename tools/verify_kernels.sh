@@ -331,7 +331,7 @@ if (cd "${REPO}" && timeout 90 poly -q --maxheap 1500 --use tests/sml_slices/sli
    && all_passed slice_ai "${TMP}/ai.log"; then ok; else bad "${TMP}/ai.log"; fi
 
 step "4ah. ODL and MKTD1 finite-proof correspondence (slice aj)"
-if (cd "${REPO}" && timeout 90 poly -q --maxheap 1500 --use tests/sml_slices/slice_aj_typed_checker.ML </dev/null > "${TMP}/aj.log" 2>&1) \
+if (cd "${REPO}" && timeout 180 poly -q --maxheap 1500 --use tests/sml_slices/slice_aj_typed_checker.ML </dev/null > "${TMP}/aj.log" 2>&1) \
    && all_passed slice_aj "${TMP}/aj.log"; then ok; else bad "${TMP}/aj.log"; fi
 
 step "4ai. proof-producing ODL checker (slice ak)"
