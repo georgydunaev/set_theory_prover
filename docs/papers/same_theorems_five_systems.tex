@@ -161,7 +161,7 @@ classes, and whose proof is the recursor of the type.
 \section{Limitation of size}
 
 \MKTDone{} postulates that a class is a set iff its cardinality is less than that of $V$, and it
-postulates neither union nor replacement. Why is this enough? Write $A\inj B$ if there is an injective class function from $A$
+postulates neither union nor replacement. Why is this enough? We begin with von Neumann's form of the axiom. Write $A\inj B$ if there is an injective class function from $A$
 to $B$, and let $\mathrm{LS}$ be the sentence
 \[
 \text{for every class }X:\quad X\text{ is proper}\iff V\inj X .
@@ -214,9 +214,33 @@ $\bigcup a$ is a set.
 \end{proof}
 
 The proof did not use Tarski's axiom. With Tarski's axiom there is a second way to the union, through
-universes; the proof of \libthm{MKTD1}{thm_union} in the library is of this kind. \MKTDone{} writes its axiom with
-$|X|$ and $|V|$ instead of $V\inj X$. That the two forms agree is the theorem
-\libthm{MKTD1}{thm_proper_class_iff_cardinality_ordinals}.
+universes; the proof of \libthm{MKTD1}{thm_union} in the library is of this kind.
+
+\paragraph{The axiom of \MKTDone{}} is not $\mathrm{LS}$ itself, but
+\[
+\mathrm{LS}':\qquad\text{for every class }X:\quad X\text{ is a set}\iff|X|\prec|V|.
+\]
+Here $|X|$ is the least ordinal $\alpha$ with $X\inj\alpha$, or $\On$ if there is none, and $A\prec B$ means that not
+$B\inj A$. $\mathrm{LS}'$ says that the sets are exactly the classes that have an injection into an ordinal; its form for proper classes is
+\libthm{MKTD1}{thm_proper_class_iff_cardinality_ordinals}: $X$ is proper iff $|X|=\On$. This gives no injection of $V$ into a
+proper class. Global choice is a separate axiom of \MKTDone{}.
+
+\begin{proposition}
+Over $T$ with union and global choice, $\mathrm{LS}$ and $\mathrm{LS}'$ are equivalent.
+\end{proposition}
+\begin{proof}
+First, $\mathrm{LS}'$ implies replacement over $T$. If a class $X$ has no injection into an ordinal, then $|X|=\On$; as $|V|\subseteq\On$, not
+$|X|\prec|V|$, so $X$ is proper. So every set has an injection into an ordinal. No ordinal $\gamma$ has
+$\On\inj\gamma$: $\Pow(\gamma)$ is a set, so $\Pow(\gamma)\inj\delta\subseteq\On\inj\gamma$ for an ordinal $\delta$, against
+Theorem~\ref{thm:cantor}. In the same way $V\inj\delta$ is impossible, so $|V|=\On$. So a class with an injection into an ordinal has $|X|\in\On$ and
+$|X|\prec|V|$, and is a set. Now let $a$ be a set and $F$ a class function. Then $a\inj\alpha$ for an ordinal $\alpha$, and the least preimages
+give $F[a]\inj a\inj\alpha$. So $F[a]$ is a set. With union and global choice, Theorem~\ref{thm:ls} gives $\mathrm{LS}$.
+
+Conversely, assume $\mathrm{LS}$. By the proof of Theorem~\ref{thm:ls} every set is equinumerous to an ordinal. By replacement a class with
+an injection into an ordinal is a set. So $|V|=\On$; if $X$ is a set, then $|X|\in\On$, and $\On\inj|X|$ is false by replacement, so
+$|X|\prec|V|$; if $X$ is proper, then $|X|=\On=|V|$, so not $|X|\prec|V|$.
+\end{proof}
+In \MKTDone{} the union follows from Tarski's axiom, so there the two sentences are equivalent.
 
 \section{\NBGT{} in \BASE{}}\label{sec:nbgt}
 
@@ -288,8 +312,9 @@ classes, are the elements of $V_\lambda$.
 $V_\lambda$ is transitive. \emph{Subclasses, power sets, pairs, unions}: $\lambda$ is a limit ordinal, so $V_\lambda$ is closed
 under subsets, power sets, pairs and unions of its elements. $\omega\in V_{\kappa_0}$, and $M$ defines it
 correctly, since all subsets of $\omega$ are in $M$. \emph{Regularity} holds, since membership is the true one.
-\emph{Global choice}: a choice function on the nonempty elements of $V_\lambda$ is, as a set of Kuratowski pairs of elements
-of $V_\lambda$, a subset of $V_\lambda$.
+\emph{Global choice}: \MKTDthree{} has a constant $\mathsf{choice}$ with $\mathsf{choice}(A)\in A$ for every nonempty \emph{class} $A$, not only for
+sets. In $M$ it is a function on the nonempty subsets of $V_\lambda$ that chooses an element of each. It may occur in
+comprehension, since every subset of $V_\lambda$ is a class of $M$.
 
 \emph{Tarski's axiom.} Let $x\in V_\lambda$. Then $x\in V_{\kappa_n}$ for some $n$, and
 $u=V_{\kappa_n}\in V_\lambda$. This $u$ is a universe (\emph{Cardinal Arithmetic}, Theorem 5.2). It is one in $M$ too: the subsets of $u$
@@ -304,8 +329,9 @@ $\mathrm{LS}$ fails as well.
 
 In this model $\On$ is $\lambda$, and the class $\On$ is the union of $\omega$ many sets. This is one reason why the theorems on
 cardinals and transfinite recursion of \MKTDone{} cannot be copied to \MKTDthree{} without a new axiom.
-Two restrictions. First, the theorem speaks about the nine statements as sentences of a theory of classes
-in first-order logic. \MKTDthree{} has dependent types besides, and we do not prove here that its
+Two restrictions. First, the theorem speaks about the nine axioms as sentences of a theory of classes
+in first-order logic. \MKTDthree{} also postulates some sentences about classes that are meant to be theorems, for example $|\omega|=\omega$ and $|\On|=\On$; the report
+\sourcefile{docs/MKTD3_AXIOM_FOOTPRINT.txt}{docs/MKTD3\_AXIOM\_FOOTPRINT.txt} lists them, and they are not in $A_3$. And \MKTDthree{} has dependent types besides, and we do not prove here that its
 type theory adds nothing. Secondly, the model shows that replacement is not provable from the list, not that it is refutable: the universe of
 \MKTDone{} satisfies the list and replacement together.
 
