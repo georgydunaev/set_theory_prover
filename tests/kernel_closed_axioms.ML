@@ -125,4 +125,47 @@ val _ = List.app (fn (n, f) =>
 val _ = raises "ZetaAx_closed, x = t" (fn () => Thm.ZetaAx_closed vx vx)
 val _ = raises "ZetaAx_closed, x = phi" (fn () => Thm.ZetaAx_closed vphi vt)
 val _ = raises "ZetaAx_closed, t = phi" (fn () => Thm.ZetaAx_closed vx vphi)
+
+(* ---- class instances of Class_0+ in an object-level body (#8239) ---- *)
+fun epsOf v = EInject (HC (CpEps (Fm_TyBound_id (TyBound_id (TyVariable_id (vx, TClass), EAnti (EVar v))))))
+fun lo t = EInject (HLO (VClass t))
+fun at B t = Thm.ForaL (Fm_EQuote B) (lo t) vz (Thm.Ident Fau (In t (EVar vY)))
+fun refusedWith part name th =
+  (ignore (th ()); fail (name ^ ": accepted"))
+  handle e => if String.isSubstring part (exnMessage e) then ok (name ^ ": refused")
+              else fail (name ^ ": other error " ^ exnMessage e)
+val _ = (ignore (at (In (EVar vz) (EVar vY)) (epsOf vphi)); ok "eps x. [[phi]] in an object-level body")
+        handle e => fail ("eps x. [[phi]] in an object-level body: " ^ exnMessage e)
+val _ = refusedWith "reflective class term" "a code variable with a reserved name"
+          (fn () => at (In (EVar vz) (EVar vY)) (epsOf (eigen_name "1")))
+val _ = refusedWith "reflective class term" "a class term that evaluates a code"
+          (fn () => at (In (EVar vz) (EVar vY)) (EEval (EVar vx)))
+val _ = refusedWith "bounded by a quantifier" "eps x. [[phi]] under a binder of an object variable"
+          (fn () => at (all [vW] (In (EVar vz) (EVar vW))) (epsOf vphi))
+val _ = refusedWith "bounded by a quantifier" "eps x. [[phi]] under a binder named phi"
+          (fn () => at (all [vphi] (In (EVar vz) (EVar vphi))) (epsOf vphi))
+
+(* ---- the identity instance [x/x] in a formula with a code (#8239): [[phi]][x/x] is [[phi]] ---- *)
+val _ = refusedWith "bounded by a quantifier" "ForaL phi := phi at [[phi]], phi as a class variable"
+          (fn () => Thm.ForaL (Fm_EQuote p) (lo (EVar vphi)) vphi (Thm.Ident Fau p))
+val _ = check "ForaL x := x at [[phi]]" (fn () => Thm.ImplR (Thm.ForaL (Fm_EQuote p) (lo (EVar vx)) vx (Thm.Ident Fau p)))
+          (Impl (all [vx] p) p)
+val _ = check "ExisR x := x at [[phi]]" (fn () => Thm.ImplR (Thm.ExisR (Fm_EQuote p) (lo (EVar vx)) vx (Thm.Ident Fau p)))
+          (Impl p (ex vx p))
+val _ = refusedWith "bounded by a quantifier" "ForaL x := y at [[phi]]"
+          (fn () => Thm.ForaL (Fm_EQuote p) (lo (EVar vY)) vx (Thm.Ident Fau p))
+val _ = refusedWith "free variable chosen" "ForaR with an eigenvariable that a hypothesis [[phi]] may contain"
+          (fn () => Thm.ForaR (Fm_EQuote p) vx vx TClass (Thm.Ident Fau p))
+val _ = refusedWith "free variable chosen" "ExisL with an eigenvariable that the conclusion [[phi]] may contain"
+          (fn () => Thm.ExisL (Fm_EQuote p) vx vx TClass (Thm.Ident Fau p))
+fun weak g th = Thm.Weak (Ctx_EQuote (XCtx (List.map Fm_EQuote g))) th
+val refl = Eq (EVar vx) (EVar vx)
+val _ = refusedWith "free variable chosen" "ForaR x with the side formula [[phi]]"
+          (fn () => Thm.ForaR (Fm_EQuote Top) vx vx TClass (weak [p] (A13 c0)))
+val _ = refusedWith "free variable chosen" "ExisL x with the side formula [[phi]]"
+          (fn () => Thm.ExisL (Fm_EQuote refl) vx vx TClass (weak [refl, p] (A13 c0)))
+val _ = (ignore (Thm.ForaR (Fm_EQuote Top) (eigen_name "1") vx TClass (weak [p] (A13 c0))); ok "ForaR with a reserved name and the side formula [[phi]]")
+        handle e => fail ("ForaR with a reserved name and the side formula [[phi]]: " ^ exnMessage e)
+val _ = check "ComprAx at [[phi]]" (fn () => ComprAx (ClassBound vx p)) (compr vx p)
+val _ = check "ZetaAx at [[phi]], t = eps x. [[phi]]" (fn () => ZetaAx p (epsOf vphi) vx) (zeta p (epsOf vphi) vx)
 end;

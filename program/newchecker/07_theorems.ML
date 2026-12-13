@@ -243,11 +243,12 @@ struct
   val AndR = app o app (AndR_Stmt_Expression,AndR_prf);
   val NegL = app o par (NegL_Stmt_Expression,NegL_prf);
   val NegR = app (NegR_Stmt_Expression,NegR_prf);
-  (* [WHY] Stratification of quantifier instances (audit 2026-11-26): instantiating an
-     object-level body (Fm_0) with a reflective class term (antiquotation, eval, FV, Enc, ...)
-     produced object-level statements such as (z) in y outside any quotation. As for ComprAx,
-     an object-level body takes only an object-level (Class_0) term. Reflective bodies are
-     unrestricted. *)
+  (* [WHY] Stratification of quantifier instances (audit 2026-11-26): an object-level body (Fm_0)
+     takes no reflective class term (eval, FV, Enc, ...). It takes a term of Class_0+, such as
+     eps x. [[phi]] (#8239): the term has the value of a Class_0 term (mktd1_model.tex, lemma
+     "Splicing a code" (a)). Its code variables may not have a reserved eigenvariable name:
+     isFree takes [[v]] to contain no such name at type Class, so a class binder named v would
+     go unnoticed. Reflective bodies are unrestricted. *)
   (* [WHY] PLAN_9 section 2.4 (#8237): a code instance may not contain a reserved eigenvariable
      name free; then [[phi]] never depends on one, which 04_subst.ML (isFree of EAnti) relies on. *)
   (* [WHY] #8239: the code variable _a of ForaR may stand as [[_a]] in a code: it is no object
@@ -264,7 +265,7 @@ struct
     case (A, va) of
       (EInject (HQuote f), EInject (HLO (VClass t))) =>
         if KernelDefinitions.is_object_level_fm0 f andalso
-           not (KernelDefinitions.is_object_level_class0 t)
+           not (KernelDefinitions.is_schematic_level_class0 (not o is_eigen_name) t)
         then raise (excErr (rule ^ ": an object-level formula cannot be instantiated with a reflective class term"))
         else ()
     (* [WHY] SOUNDNESS (#8109, external report 2026-11-28): VDec (t, A) only asserts that t has

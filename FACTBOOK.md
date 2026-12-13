@@ -295,8 +295,10 @@ Two different notions with two different names (operator, 2026-11-28; GitLab #81
   **object-level** formulas `Fm₀`, contain none of `Holds`, `FFI`, `IFV`, `CtxIFV`, `FV`, `CtxFV`,
   `Enc`, `eval`, antiquotation. A formula that contains one of them is **reflective**: it speaks
   about syntax or derivability. Every formula, object-level or reflective, has metalevel 1. The
-  same holds for class terms (`Class₀`). Comprehension, definitions and quantifier instances take
-  only stratum 0 (section 3); the proposal #8104 numbers the strata `Fm₀, Fm₁, …`.
+  same holds for class terms (`Class₀`). Definitions take only stratum 0 (section 3).
+  Instances of comprehension and of quantifiers over an object-level formula may also contain
+  `⟦𝛗⟧` for a free code variable `𝛗` (`Fm₀⁺`, `Class₀⁺`): its value is an object-level formula
+  (`docs/models/mktd1_model.tex`, "Schematic formulas"). The proposal #8104 numbers the strata `Fm₀, Fm₁, …`.
 - **Sequent slots** (D1, operator 2026-12-05, `docs/plans/PLAN_7_QUOTED_SEQUENT.md`). In an MKTD1
   sequent `(T, Γ ⊢ φ)` every slot, each hypothesis of `Γ` and the conclusion, holds an object
   `: Fm`, stored `@ Fm.Expression` (SML `Truth.Expression.Expression`). A concrete formula is

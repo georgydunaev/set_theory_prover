@@ -72,6 +72,7 @@ sig
   val is_object_level_class0 : Class.Expression -> bool
   val is_object_level_fm0 : Truth.Expression -> bool
   val is_schematic_level_fm0 : (Variable -> bool) -> Truth.Expression -> bool
+  val is_schematic_level_class0 : (Variable -> bool) -> Class.Expression -> bool
   (* free variables of a formula / class term (complete on Fm_0 / Class_0); used by the
      instance guard for eigenvariable names (07_theorems.ML, #8237) *)
   val free_vars_fm : Truth.Expression -> Variable list
@@ -379,6 +380,7 @@ struct
      as in forall (psi : Fm). [[psi]], the value would keep the reflective node. The first
      argument says which v are admitted at the place where the formula is spliced (04_subst.ML). *)
   fun is_schematic_level_fm0 (code_ok: Variable -> bool) : Truth.Expression -> bool = level_fm code_ok []
+  fun is_schematic_level_class0 (code_ok: Variable -> bool) : Class.Expression -> bool = level_class code_ok []
 
   fun same_class_head (lhs_sample: Class.Expression) (t: Class.Expression) : bool =
     case (lhs_sample, t) of

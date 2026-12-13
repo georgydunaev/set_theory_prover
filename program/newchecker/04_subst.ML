@@ -1354,6 +1354,11 @@ fun Huge_Col_Expression_simSubst
 
 
 
+fun is_identity (phi:Variable) (v:Variable, va:Large.Obj.Expression) : bool =
+  case va of
+    EInject (HLO (VClass (EVar w))) => Variable_eq w v andalso not (Variable_eq v phi)
+  | _ => false;
+
 fun
  Truth_Expression_simSubst (ssz:simSubst.state) (at:Truth.Expression) : Truth.Expression option =
   case at of
@@ -1376,8 +1381,12 @@ fun
               | EVar psi => if bound_here ssz psi then NONE else SOME (EAnti (EVar psi))
               | _ => NONE)
        | _ =>
+           (* [WHY] (#8239) [[phi]] may contain every object variable x, but [[phi]][x/x] is
+              [[phi]], exactly. Only here: where x is the name of a code (Holds, phi = x), the
+              instance at type Class stays refused. *)
            if List.exists
                 (fn RSubst (v, va) =>
+                   not (is_identity phi (v, va)) andalso
                    Truth_Expression_isFree
                      (isFree_cons (#field_acc ssz) (TyVariable_id (v, typeof va)) (#field_aqtcnt ssz)) at)
                 (#field_rl ssz)

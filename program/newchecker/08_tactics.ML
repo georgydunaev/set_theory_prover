@@ -93,9 +93,9 @@ val EpsClassAx = at_body "EpsClassAx" EpsClassAx_closed
    for t must not be free in f, or the quantifier over it would capture it. *)
 fun ZetaAx f t x =
   let
+    (* [WHY] a reserved name: a code [[phi]] in f may contain every other object variable *)
     val free = x :: KernelDefinitions.free_vars_fm f
-    (* one more candidate than names to avoid, so one is left *)
-    val names = List.tabulate (List.length free + 1, fn 0 => GlobVar.vt | k => zero_name ("t" ^ Int.toString k))
+    val names = List.tabulate (List.length free + 1, fn k => letter (k + 1))
     val v = valOf (List.find (fn v => not (List.exists (fn w => w = v) free)) names)
   in case at_terms [formula f, class t] (ZetaAx_closed x v) of
        SOME th => th

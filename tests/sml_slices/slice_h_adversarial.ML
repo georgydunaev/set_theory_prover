@@ -47,8 +47,10 @@ struct
   fun foraC v f = Fora (TyVariable_id (v, TClass)) f
   (* a reflective formula: an antiquotation of a formula variable *)
   val metaFm : Truth.Expression = EAnti (EVar vz)
-  (* a reflective class term: antiquotation of a class-expression variable *)
-  val antiC : Class.Expression = EAnti (EVar vz)
+  val evalFm : Truth.Expression = EEval (EVar vz)
+  (* a reflective class term: the evaluation of a class-expression variable. [[z]] is admitted
+     (Class_0+, #8239); tests/kernel_closed_axioms.ML tests it. *)
+  val evalC : Class.Expression = EEval (EVar vz)
   val lvx = LVariable_id vx
   val lvy = LVariable_id vy
 
@@ -74,7 +76,7 @@ struct
     ("Credo on a statement that is not (F, [] |- Holds(S))",
        fn () => Thm.Credo (A13 ectx)),
     ("ComprAx with a reflective formula",
-       fn () => ComprAx (ClassBound vx metaFm)),
+       fn () => ComprAx (ClassBound vx evalFm)),
     ("IfDef with a reflective condition (D12)",
        fn () => Thm.IfDef metaFm x y vz),
     ("IfDef: member variable free in a branch (D12)",
@@ -88,7 +90,7 @@ struct
     ("ZetaClassAx: member variable not fresh",
        fn () => Thm.ZetaClassAx (EInject (CHSingleton z)) y vx vz),
     ("ZetaAx with a reflective body",
-       fn () => ZetaAx metaFm y vx),
+       fn () => ZetaAx evalFm y vx),
     ("redefine omega := V (omega is predefined by the kernel, TKT-8105)",
        fn () => Thm.KernelDef (KernelDefinitions.new_class_definition {
          name = "DefEvilOmega", params = [], extra_bound = [],
@@ -122,10 +124,10 @@ struct
     ("ExisL: eigenvariable free in another hypothesis",
        fn () => Thm.ExisL (Fm_EQuote (inF x x)) vx vx TClass
                   (Thm.Weak (ctx1 (inF x x)) (Thm.Ident Fau (inF x y)))),
-    ("ForaL: object-level body instantiated with an antiquotation",
-       fn () => Thm.ForaL (Fm_EQuote (inF x y)) (lo antiC) vx (Thm.Ident Fau (inF antiC y))),
-    ("ExisR: object-level body with an antiquotation witness",
-       fn () => Thm.ExisR (Fm_EQuote (inF x y)) (lo antiC) vx (Thm.Ident Fau (inF antiC y))),
+    ("ForaL: object-level body instantiated with an evaluation",
+       fn () => Thm.ForaL (Fm_EQuote (inF x y)) (lo evalC) vx (Thm.Ident Fau (inF evalC y))),
+    ("ExisR: object-level body with an evaluation as witness",
+       fn () => Thm.ExisR (Fm_EQuote (inF x y)) (lo evalC) vx (Thm.Ident Fau (inF evalC y))),
     ("RightInSoundAx with a repeated variable (would capture)",
        fn () => RightInSoundAx lvx lvy lvx),
     ("LeftInSoundAx with a repeated variable",
@@ -157,6 +159,10 @@ struct
                   (Thm.ImplR (Thm.Ident Fau (inF x y)))),
     ("SigmaAx on an object-level formula",
        fn () => Thm.SigmaAx (inF x z) y vx),
+    ("ComprAx at a formula variable",
+       fn () => ComprAx (ClassBound vx metaFm)),
+    ("ZetaAx at a formula variable",
+       fn () => ZetaAx metaFm y vx),
     ("ZetaAx with a fresh let-variable",
        fn () => ZetaAx (inF x z) y vx),
     ("BinderDef at most one with a fresh second variable",

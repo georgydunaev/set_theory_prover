@@ -2,19 +2,17 @@
      exists x. A(x)  <->  A(eps x. A)          forall x. A(x)  <->  A(eps x. ~A)
    In MKTD1, eps is global choice on sets (EpsChoiceAx, axm_global_choice): when some set
    satisfies A, eps x. A is such a set; otherwise nothing is said. The laws therefore hold for
-   quantifiers over sets, with the set guard on both sides:
-     (exists x. (x set) /\ A(x))   <->  ((eps x. A) set) /\ A(eps x. A)
-     (forall x. (x set) --> A(x))  <->  (((eps x. ~A) set) --> A(eps x. ~A))
-   eps_exists_iff and eps_forall_iff prove them for any object-level A (the axiom's own
-   restriction). The index entries state them for A(x) = (x in P); by comprehension a class
-   parameter P covers every object-level A over sets.
-   The right-hand sides are B[t/x] for t the eps-term and B the guarded body ((x set) /\ A or
-   (x set) --> A). eps_*_iff_esubst and eps_*_iff_let state them as B(|t/x|) and let x = t in B
-   (types/let_subst.ML): B then occurs once beside t instead of once per occurrence of x.
+   quantifiers over sets, with the set guard on both sides. thm_exists_via_epsilon and
+   thm_forall_via_epsilon state them once, for every formula phi (PLAN_9 step 8, #8239):
+     forall (phi : Fm). (exists x. (x set) /\ [[phi]])  <->  let x = eps x. [[phi]] in (x set) /\ [[phi]]
+     forall (phi : Fm). (forall x. (x set) --> [[phi]])  <->  let x = eps x. ~[[phi]] in (x set) --> [[phi]]
+   [WHY] let, not [[phi]] with the eps-term for x: substitution does not enter [[phi]].
    For the class epsilon epsC (axm_class_epsilon, no sethood anywhere) the laws hold for
    quantifiers over all classes, unguarded:
      (exists x. A)  <->  A(|epsC x. A / x|)        (forall x. A)  <->  A(|epsC x. ~A / x|)
-   (eps_class_exists_iff, eps_class_forall_iff; *_let give let x = epsC x. ... in A).
+   (eps_class_exists_iff, eps_class_forall_iff; *_let give let x = epsC x. ... in A). They are
+   functions of A, because SigmaAx is not yet closed over a formula; the index states them for
+   A(x) = (x c= P).
    [WHY] Operator 2026-12-10. The quantifiers stay primitive: these are theorems, not
    definitions to unfold, since eliminating nested quantifiers into eps-terms copies the
    matrix at each level and grows formulas exponentially. *)
@@ -26,40 +24,83 @@ local
   fun parts bphi = case bphi of
       Fm_TyBound_id (TyBound_id (TyVariable_id (x, _), phi)) => (x, phi)
 in
-  (* |- (exists x. (x set) /\ A) <-> ((eps x. A) set /\ A[eps x. A / x]) *)
-  fun eps_exists_iff bphi =
-    let
-      val (x, phi) = parts bphi
-      val e = CEps bphi
-      val memb = kappa_iff (CKappa bphi) e
-      val lhs = Ex x (And (setP (EVar x)) phi)
-      val rhs = iffRight memb
-      val forward = fwd (lift [lhs] memb) (use (lift [lhs] (EpsChoiceAx bphi)) (hyp [lhs] lhs))
-      val backward = exI lhs e (hyp [rhs] rhs)
-    in DefGen.iff_intro (impI forward) (impI backward) end
-
-  (* |- (forall x. (x set) --> A) <-> ((eps x. ~A) set --> A[eps x. ~A / x]) *)
-  fun eps_forall_iff bphi =
-    let
-      val (x, phi) = parts bphi
-      val nb = bound x (Neg phi)
-      val e = CEps nb
-      val lhs = Fa x (Impl (setP (EVar x)) phi)
-      val forward = allE (hyp [lhs] lhs) [e]
-      val rhs = concl forward
-      val xSet = setP (EVar x)
-      val g = [xSet, rhs]
-      fun counter notPhi =
-        let
-          val gn = gl_of notPhi
-          val witness = exI (Ex x (And xSet (Neg phi))) (EVar x) (andI (lift gn (hyp g xSet)) notPhi)
-          val chosen = fwd (lift gn (kappa_iff (CKappa nb) e)) (use (lift gn (EpsChoiceAx nb)) witness)
-          val atE = use (lift gn (hyp g rhs)) (andE1 chosen)
-        in botE (negE (andE2 chosen) atE) phi end
-      val gp = phi :: g and gnp = Neg phi :: g
-      val byCases = cases g phi (hyp gp phi) (counter (hyp gnp (Neg phi)))
-      val backward = allI x (impI byCases)
-    in DefGen.iff_intro (impI forward) (impI backward) end
+  local
+    val x = vx
+    val X = EVar vx
+    val xSet = setP X
+    val phi : Truth.Expression = EAnti (EVar vphi)
+    (* |- forall a b c. (a = b) --> ((b in c) --> (a in c))
+       [WHY] The bound names are reserved eigenvariable names, which [[phi]] cannot contain:
+       with ordinary names an instance at eps x. [[phi]] is refused as a possible capture. *)
+    val transfer =
+      let
+        val (A, B, C) = (EVar vx, EVar vy, EVar vz)
+        val eq = Eq A B
+        val m = In B C
+        val g = [m, eq]
+        val th = allI vx (allI vy (allI vz (impI (impI
+                   (bwd (EqSubst.eq_subst_fm [hyp g eq] (In A C) m) (hyp g m))))))
+        val (a, b, c) = (eigen_name "1", eigen_name "2", eigen_name "3")
+      in allI a (allI b (allI c (allE th [EVar a, EVar b, EVar c]))) end
+    (* gl |- x = eps x. A  and  gl |- exists x. (x set) /\ A   ==>   gl |- (x set) /\ A *)
+    fun at_choice A thEq thSome =
+      let
+        val b = bound x A
+        val K = CKappa b
+        val inK = use (EpsChoiceAx b) thSome
+        val xInK = use (use (allE transfer [X, CEps b, K]) thEq) inK
+      in fwd (ComprAx b) xInK end
+    (* from  (x = t) :: gl |- B  to  gl |- let x = t in B   (x not free in gl) *)
+    fun let_intro gl body t thBody =
+      let
+        val eq = Eq X t
+        val g = eq :: gl
+        val w = Ex x (And eq body)
+        val some = exI (Ex x eq) t (allE thm_eq_refl [t])
+      in bwd (ZetaAx body t x) (exE (lift gl some) (exI w X (andI (hyp g eq) thBody))) end
+    fun elet body t : Truth.Expression = ELet (body, EInject (HLO (VClass t)), x)
+    (* from  ((x = t) /\ B) :: gl |- C  to  gl |- C, where gl contains  let x = t in B
+       (x not free in gl, C) *)
+    fun let_elim gl body t thC = exE (fwd (ZetaAx body t x) (hyp gl (elet body t))) thC
+    fun close th = ForaR (Fm_EQuote (concl th)) vphi vphi TTruth_Expression th
+    fun proof_exists () =
+      let
+        val t = CEps (bound x phi)
+        val body = And xSet phi
+        val lhs = Ex x body
+        val rhs = elet body t
+        val eq = Eq X t
+        val g = [eq, lhs]
+        val forward = let_intro [lhs] body t (at_choice phi (hyp g eq) (hyp g lhs))
+        val inner = And eq body
+        val backward = let_elim [rhs] body t (exI lhs X (andE2 (hyp [inner, rhs] inner)))
+      in close (DefGen.iff_intro (impI forward) (impI backward)) end
+    fun proof_forall () =
+      let
+        val n = Neg phi
+        val t = CEps (bound x n)
+        val body = Impl xSet phi
+        val lhs = Fa x body
+        val rhs = elet body t
+        val eq = Eq X t
+        val forward = let_intro [lhs] body t (allE (hyp [eq, lhs] lhs) [X])
+        (* a set x with ~phi gives a counterexample at the chosen set *)
+        val some = Ex x (And xSet n)
+        val inner = And eq body
+        val gi = [inner, some, rhs]
+        val hi = hyp gi inner
+        val chosen = at_choice n (andE1 hi) (hyp gi some)
+        val bot = let_elim [some, rhs] body t (negE (andE2 chosen) (use (andE2 hi) (andE1 chosen)))
+        val gn = [n, xSet, rhs]
+        val witness = exI some X (andI (hyp gn xSet) (hyp gn n))
+        val absurd = use (lift gn (impI bot)) witness
+        val g = [xSet, rhs]
+        val backward = allI x (impI (cases g phi (hyp (phi :: g) phi) (botE absurd phi)))
+      in close (DefGen.iff_intro (impI forward) (impI backward)) end
+  in
+    val thm_exists_via_epsilon = DefGen.verify "thm_exists_via_epsilon" (proof_exists ())
+    val thm_forall_via_epsilon = DefGen.verify "thm_forall_via_epsilon" (proof_forall ())
+  end
 
   (* gl |- P <-> Q,  gl |- Q <-> R  ==>  gl |- P <-> R   (closed theorems here) *)
   fun iffTrans pq qr =
@@ -72,24 +113,6 @@ in
   fun iffSym th =
     let val (p, q) = case concl th of EInject (HP (TpIff pair)) => pair | _ => err "epsilon: iff"
     in DefGen.iff_intro (impI (bwd (lift [q] th) (hyp [q] q))) (impI (fwd (lift [p] th) (hyp [p] p))) end
-
-  (* lhs <-> B[t/x]  ==>  lhs <-> B(|t/x|)  and  lhs <-> let x = t in B   (SigmaAx, let_iff_subst) *)
-  fun as_esubst body t x th = iffTrans th (iffSym (Thm.SigmaAx body t x))
-  fun as_let body t x th = iffTrans (as_esubst body t x th) (iffSym (LetSubst.let_iff_subst body t x))
-  fun guarded_exists bphi = let val (x, phi) = parts bphi in (And (setP (EVar x)) phi, CEps bphi, x) end
-  fun guarded_forall bphi = let val (x, phi) = parts bphi
-    in (Impl (setP (EVar x)) phi, CEps (bound x (Neg phi)), x) end
-
-  (* |- (exists x. (x set) /\ A) <-> ((x set) /\ A)(|eps x. A / x|), and with let *)
-  fun eps_exists_iff_esubst bphi = let val (b, t, x) = guarded_exists bphi
-    in as_esubst b t x (eps_exists_iff bphi) end
-  fun eps_exists_iff_let bphi = let val (b, t, x) = guarded_exists bphi
-    in as_let b t x (eps_exists_iff bphi) end
-  (* |- (forall x. (x set) --> A) <-> ((x set) --> A)(|eps x. ~A / x|), and with let *)
-  fun eps_forall_iff_esubst bphi = let val (b, t, x) = guarded_forall bphi
-    in as_esubst b t x (eps_forall_iff bphi) end
-  fun eps_forall_iff_let bphi = let val (b, t, x) = guarded_forall bphi
-    in as_let b t x (eps_forall_iff bphi) end
 
   (* |- (exists x. A) <-> A(|epsC x. A / x|) *)
   fun eps_class_exists_iff bphi =
@@ -134,20 +157,9 @@ in
 
   local
     val P = EVar vP
-    fun inP x = bound x (In (EVar x) P)
-  in
-    val thm_exists_via_epsilon = DefGen.verify "thm_exists_via_epsilon" (allI vP (eps_exists_iff (inP vx)))
-    val thm_forall_via_epsilon = DefGen.verify "thm_forall_via_epsilon" (allI vP (eps_forall_iff (inP vx)))
-    (* the generators on a formula that is not a membership: A(x) = (x c= P) *)
-    val lem_epsilon_generators_on_subclass =
-      DefGen.verify "lem_epsilon_generators_on_subclass"
-        (allI vP (andI (eps_exists_iff (bound vx (Sub (EVar vx) P)))
-                       (eps_forall_iff (bound vx (Sub (EVar vx) P)))))
-    val lem_epsilon_quantifiers_by_explicit_substitution =
-      DefGen.verify "lem_epsilon_quantifiers_by_explicit_substitution"
-        (allI vP (andI (eps_exists_iff_esubst (inP vx)) (eps_forall_iff_esubst (inP vx))))
-    (* over classes: A(x) = (x c= P), a property that proper classes can have *)
+    (* A(x) = (x c= P), a property that proper classes can have *)
     fun subP x = bound x (Sub (EVar x) P)
+  in
     val thm_exists_via_class_epsilon =
       DefGen.verify "thm_exists_via_class_epsilon" (allI vP (eps_class_exists_iff (subP vx)))
     val thm_forall_via_class_epsilon =
@@ -155,8 +167,5 @@ in
     val lem_class_epsilon_quantifiers_by_let =
       DefGen.verify "lem_class_epsilon_quantifiers_by_let"
         (allI vP (andI (eps_class_exists_iff_let (subP vx)) (eps_class_forall_iff_let (subP vx))))
-    val lem_epsilon_quantifiers_by_let =
-      DefGen.verify "lem_epsilon_quantifiers_by_let"
-        (allI vP (andI (eps_exists_iff_let (inP vx)) (eps_forall_iff_let (inP vx))))
   end
 end;
