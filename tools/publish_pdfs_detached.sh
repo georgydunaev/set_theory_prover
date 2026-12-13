@@ -113,6 +113,7 @@ if changed tutorials set_theory_prover docs/tutorials examples/tutorial tools/bu
   mkdir -p "${SITE}/tutorials"
   cp "${P}/set_theory_prover/docs/tutorials/mktd1_tutorial.pdf" "${P}/set_theory_prover/docs/tutorials/mktd2_tutorial.pdf" \
      "${P}/set_theory_prover/docs/tutorials/mktd3_tutorial.pdf" \
+     "${P}/set_theory_prover/docs/tutorials/nbgt_tutorial.pdf" \
      "${SITE}/tutorials/" || finish "FAIL copy tutorials" 1
   BUILT="${BUILT} tutorials@${S_SHA}"; NEW_STAMPS+=("tutorials ${S_SHA}")
 fi

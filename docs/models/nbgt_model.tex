@@ -1,0 +1,155 @@
+% set_theory_prover/docs/models/nbgt_model.tex
+% Models of NBGT: first-order semantics, soundness of the kernel rules, the intended model.
+% Syntax: docs/syntaxes/nbgt_syntax.tex; rules and axioms: docs/rules/nbgt_rules.tex.
+% Build and publish: bash tools/build_models.sh --publish
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,stmaryrd,booktabs,enumitem,array}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
+\newcommand{\sitelink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
+\newcommand{\sourcefile}[2]{\href{https://github.com/georgydunaev/set_theory_prover/blob/main/#1}{\code{#2}}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\ab}[1]{\mathrm{#1}}
+\newcommand{\rulename}[1]{\textsc{#1}}
+\newtheorem{definition}{Definition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}{Theorem}
+\newtheorem{remark}{Remark}
+
+\title{Models of NBGT}
+\author{Obelisk project (set\_theory\_prover)}
+\providecommand{\modelcommit}{(unknown)}
+\providecommand{\modeldate}{\today}
+\date{Describes the code at commit \code{\modelcommit}, \modeldate}
+
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{abstract}
+NBGT is interpreted in the usual first-order structures $(M,E)$ with equality as identity. We
+show that every theorem the kernel can build holds in every model of its axioms, and that, in ZFC
+with an inaccessible cardinal $\kappa$ below which the inaccessible cardinals are unbounded,
+$(V_{\kappa+1},\in)$ is such a model. So NBGT cannot derive $\bot$ unless that extension of ZFC is
+inconsistent. The arguments are standard and are given on paper; they are not machine-checked.
+Syntax: \sitelink{syntaxes/nbgt_syntax.pdf}{\emph{Syntax of NBGT}}; rules and axioms:
+\sitelink{rules/nbgt_rules.pdf}{\emph{Derivation Rules of NBGT}}.
+\end{abstract}
+
+\noindent\sitelink{NBGT/outline.html}{NBGT outline} \quad
+\sitelink{syntaxes/nbgt_syntax.pdf}{NBGT syntax (PDF)} \quad
+\sitelink{rules/nbgt_rules.pdf}{NBGT rules (PDF)}
+
+\section{Structures and satisfaction}
+
+\begin{definition}
+A \emph{structure} is a nonempty set $M$ with a relation $E\subseteq M\times M$. An
+\emph{assignment} $s$ maps names to $M$. For a list $\vec d=d_0,d_1,\dots$ of elements of $M$
+(the values of the bound variables, innermost first) let $[\![x]\!]=s(x)$ and
+$[\![\#i]\!]=d_i$, and define
+\[
+\begin{array}{l@{\quad\text{iff}\quad}l}
+s,\vec d\models t\in t' & ([\![t]\!],[\![t']\!])\in E\\
+s,\vec d\models t=t' & [\![t]\!]=[\![t']\!]\\
+s,\vec d\models\varphi\to\psi & s,\vec d\not\models\varphi\text{ or }s,\vec d\models\psi\\
+s,\vec d\models\forall\,\varphi & s,(m,\vec d)\models\varphi\text{ for every }m\in M
+\end{array}
+\]
+and never $s,\vec d\models\bot$. For a well-formed formula the list is empty and we write
+$s\models\varphi$. A \emph{model} of NBGT is a structure in which every axiom holds.
+\end{definition}
+
+\begin{lemma}[Substitution]\label{lem:subst}
+For well-formed $\varphi$: $s\models\forall x.\,\varphi$ iff $s[x\mapsto m]\models\varphi$ for
+all $m$; $s\models\varphi[y]$ iff $s,(s(y))\models\varphi$ for a quantifier body $\varphi$; and
+$s\models\varphi[b/x]$ iff $s[x\mapsto s(b)]\models\varphi$.
+\end{lemma}
+\begin{proof}
+By induction on $\varphi$. Terms are variables and bound variables are not names, so every
+substitution only replaces one variable occurrence by another and no binder can capture it.
+\end{proof}
+
+\section{Soundness of the kernel}
+
+\begin{theorem}[Soundness]
+Let $H\vdash\varphi$ be a value of type \code{NBGTKernel.thm}. In every model $(M,E)$ of NBGT and
+every assignment $s$ that satisfies all formulas of $H$, $s\models\varphi$.
+\end{theorem}
+\begin{proof}
+The type is abstract, so every value is the result of finitely many applications of the nine
+rules of \sourcefile{program/nbgt/nbgt_kernel.ML}{nbgt\_kernel.ML}. Induction on that
+construction; the hypotheses of every theorem are well formed because each formula from the user
+is checked.
+\begin{itemize}[nosep]
+\item \rulename{axiom}: the axiom holds in the model. \rulename{assume}, \rulename{refl}: immediate.
+\item \rulename{impI}, \rulename{impE}: the classical truth table of $\to$. Removing a
+hypothesis and joining two lists only change which assignments are considered, as in the
+definition.
+\item \rulename{raa}: if $s$ satisfies $H-\neg\varphi$ but not $\varphi$, it satisfies
+$\neg\varphi$ and so all of $H$, hence $\bot$, which is impossible.
+\item \rulename{allI}: $x$ is not free in $H$, so $s[x\mapsto m]$ satisfies $H$ for every $m$;
+by induction it satisfies $\varphi$, and Lemma~\ref{lem:subst} gives $\forall x.\,\varphi$.
+\item \rulename{allE}: Lemma~\ref{lem:subst} with $m=s(y)$.
+\item \rulename{subst}: from $s(a)=s(b)$ and $s\models\varphi[a/x]$,
+Lemma~\ref{lem:subst} gives $s[x\mapsto s(a)]=s[x\mapsto s(b)]\models\varphi$, hence
+$s\models\varphi[b/x]$.\qedhere
+\end{itemize}
+\end{proof}
+
+\begin{remark}
+The theorem is about the SML code as written. It assumes that the compiler (Poly/ML) runs that
+code correctly, and that a value of an opaque type cannot be forged, which Standard ML
+guarantees.
+\end{remark}
+
+\section{The intended model}
+
+Work in ZFC and assume an inaccessible cardinal $\kappa$ such that for every $\alpha<\kappa$
+there is an inaccessible $\lambda$ with $\alpha<\lambda<\kappa$. Let $M=V_{\kappa+1}$ and $E$ be
+membership. The elements of $M$ are the subsets of $V_\kappa$ (the \emph{classes}); an element
+$x$ of $M$ satisfies $\ab{Set}(x)$ iff $x\in V_\kappa$, since $x\in y\subseteq V_\kappa$ gives
+$x\in V_\kappa$, and $x\in V_\kappa$ gives $x\in\{x\}\in M$. Kuratowski pairs of elements of
+$V_\kappa$ are in $V_\kappa$, and in $M$ the abbreviations of the syntax paper mean what their
+names say (for $\ab{Omega}$: the inductive classes of $M$ are subsets of $V_\kappa$ that contain
+$\emptyset$ and are closed under $x\mapsto x\cup\{x\}$, so $\ab{Omega}(w)$ holds exactly for
+$w=\omega$).
+
+\begin{theorem}
+$(V_{\kappa+1},\in)$ is a model of NBGT.
+\end{theorem}
+\begin{proof}
+Axiom by axiom, with the names of the rules paper.
+\begin{itemize}[nosep]
+\item \code{extensionality}: classes are sets of ZFC with the same elements in $V_\kappa$.
+\item \code{pairing}, \code{union}, \code{power\_set}, \code{infinity}: $V_\kappa$ is closed
+under pairs, unions and power sets and contains $\omega$, because $\kappa$ is an uncountable
+strong limit; for \code{power\_set}, $\mathcal P(a)\in V_\kappa$.
+\item The class existence axioms \code{membership}, \code{intersection}, \code{complement}
+(relative to $V_\kappa$), \code{domain}, \code{product\_by\_v}, \code{circular\_permutation},
+\code{transposition}: each asks for a subset of $V_\kappa$ defined from given ones, and every
+subset of $V_\kappa$ is in $M$.
+\item \code{replacement}: the image of $a\in V_\kappa$ under a single-valued class has fewer
+than $\kappa$ elements of $V_\kappa$; as $\kappa$ is regular, their ranks are bounded below
+$\kappa$, so the image is in $V_\kappa$.
+\item \code{regularity}: foundation in ZFC.
+\item \code{global\_choice}: a well-order of $V_\kappa$ (axiom of choice) picks an element of
+every nonempty $x\in V_\kappa$; the set of the pairs $(x,y)$ chosen is a subset of $V_\kappa$.
+\item \code{tarski}: for $x\in V_\kappa$ choose an inaccessible $\lambda<\kappa$ with
+$x\in V_\lambda$ and let $u=V_\lambda\in V_\kappa$. Then $\omega\in u$, $u$ is transitive,
+contains every subclass of its members, the power set and the pair of its members, and is
+$\ab{Tight}$: for $b\subseteq V_\lambda$, $b\in V_\lambda$ iff $|b|<\lambda=|V_\lambda|$ iff
+there is no injection of $V_\lambda$ into $b$; every such injection is a subset of $V_\kappa$,
+so it is in $M$, and $M$ sees the same injections as ZFC.\qedhere
+\end{itemize}
+\end{proof}
+
+\begin{theorem}[Consistency]
+If ZFC with the cardinal $\kappa$ above is consistent, the kernel cannot build a theorem
+$\vdash\bot$.
+\end{theorem}
+\begin{proof}
+Soundness in the model of the previous theorem.
+\end{proof}
+\end{document}

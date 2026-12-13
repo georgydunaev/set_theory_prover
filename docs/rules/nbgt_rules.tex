@@ -1,0 +1,128 @@
+% set_theory_prover/docs/rules/nbgt_rules.tex
+% Derivation rules and axioms of NBGT (syntax: docs/syntaxes/nbgt_syntax.tex; models:
+% docs/models/nbgt_model.tex). Source of truth: program/nbgt/nbgt_kernel.ML.
+% Build and publish: bash tools/build_models.sh --publish
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,stmaryrd,booktabs,enumitem,array}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
+\newcommand{\sitelink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
+\newcommand{\sourcefile}[2]{\href{https://github.com/georgydunaev/set_theory_prover/blob/main/#1}{\code{#2}}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\ab}[1]{\mathrm{#1}}
+\newcommand{\rulename}[1]{\textsc{#1}}
+\newcommand{\infer}[3]{\dfrac{#1}{#2}\;\rulename{#3}}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+
+\title{Derivation Rules of NBGT}
+\author{Obelisk project (set\_theory\_prover)}
+\providecommand{\modelcommit}{(unknown)}
+\providecommand{\modeldate}{\today}
+\date{Describes the code at commit \code{\modelcommit}, \modeldate}
+
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{abstract}
+The rules of NBGT: a natural deduction calculus for classical first-order logic with equality, as
+nine functions of an abstract type of theorems, and the sixteen axioms of finitely axiomatised NBG
+class theory with global choice and Tarski's axiom. The language is specified in
+\sitelink{syntaxes/nbgt_syntax.pdf}{\emph{Syntax of NBGT}}, the soundness of the rules in
+\sitelink{models/nbgt_model.pdf}{\emph{Models of NBGT}}.
+\end{abstract}
+
+\noindent\sitelink{NBGT/outline.html}{NBGT outline} \quad
+\sitelink{syntaxes/nbgt_syntax.pdf}{NBGT syntax (PDF)} \quad
+\sitelink{models/nbgt_model.pdf}{NBGT models (PDF)}
+
+\section{Theorems}
+
+A theorem is a value of the abstract type \code{NBGTKernel.thm} in
+\sourcefile{program/nbgt/nbgt_kernel.ML}{program/nbgt/nbgt\_kernel.ML}: a sequent $H\vdash\varphi$
+with a finite list $H$ of hypotheses (without repetitions) and a conclusion $\varphi$. The
+signature exports no constructor, so the only way to obtain a theorem is to call the rules
+below (the LCF design). The whole file is the trusted base; it loads nothing.
+
+Below, $H-\psi$ is $H$ with every occurrence of $\psi$ removed, and $H,K$ is $H$ followed by the
+members of $K$ that are not in $H$. Formulas given by the user are checked to be well formed.
+
+\section{The rules}
+
+\[
+\begin{array}{c@{\qquad\qquad}c}
+\infer{}{\varphi\vdash\varphi}{assume} &
+\infer{}{\vdash x = x}{refl} \\[1.6em]
+\infer{H\vdash\psi}{H-\varphi\vdash\varphi\to\psi}{impI} &
+\infer{H\vdash\varphi\to\psi\qquad K\vdash\varphi}{H,K\vdash\psi}{impE} \\[1.6em]
+\infer{H\vdash\bot}{H-\neg\varphi\vdash\varphi}{raa} &
+\infer{H\vdash\forall\,\varphi}{H\vdash\varphi[y]}{allE} \\[1.6em]
+\infer{H\vdash\varphi}{H\vdash\forall x.\,\varphi}{allI}\ \ (x\text{ not free in }H) &
+\infer{H\vdash a=b\qquad K\vdash\varphi[a/x]}{H,K\vdash\varphi[b/x]}{subst} \\[1.6em]
+\multicolumn{2}{c}{\infer{}{\vdash\alpha}{axiom}\ \ (\alpha\text{ one of the axioms of section~\ref{sec:axioms}, by name})}
+\end{array}
+\]
+
+\begin{itemize}[nosep]
+\item \rulename{impE} requires the antecedent of the first theorem to be identical to the
+conclusion of the second.
+\item \rulename{allI} fails if $x$ occurs free in a hypothesis.
+\item \rulename{allE} takes any name $y$; since terms are variables, there is nothing else to put
+in.
+\item \rulename{subst} is given $x$ and $\varphi$, and checks that the conclusion of the second
+theorem is exactly $\varphi[a/x]$; both $a$ and $b$ must be names, which is the only form an
+equation between terms can have.
+\end{itemize}
+Each rule raises the exception \code{NBGT} when its condition fails; it never returns a theorem
+it has not checked.
+
+\section{Derived rules}
+
+\sourcefile{program/nbgt/nbgt_theorems.ML}{program/nbgt/nbgt\_theorems.ML} is outside the trusted
+base. It defines introduction and elimination rules for $\wedge$, $\vee$ and $\exists$ as SML
+functions that only call the rules above (for example $\rulename{conjI}$ builds
+$\neg(\varphi\to\neg\psi)$ by \rulename{assume}, \rulename{impE}, \rulename{impI}), and proves
+the theorems listed on the \sitelink{NBGT/outline.html}{outline}. A mistake in this file can only
+make a proof fail, never produce a false theorem.
+
+\section{Axioms}\label{sec:axioms}
+
+\code{NBGTLanguage.axioms}: a finite axiomatisation in the style of G\"odel and Bernays,
+with Kuratowski pairs, global choice and Tarski's axiom. Abbreviations are those of the
+syntax paper. Every axiom is a closed formula.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}l l@{}}
+\toprule
+\code{extensionality} & $\forall a\,\forall b.\,(\forall x.\,(x\in a\leftrightarrow x\in b)\to a=b)$ \\
+\code{pairing} & $\forall_S x\,\forall_S y\,\exists_S p.\,\ab{UPair}(p,x,y)$ \\
+\code{membership} & $\exists e\,\forall_S x\,\forall_S y.\,(\ab{PairIn}(x,y,e)\leftrightarrow x\in y)$ \\
+\code{intersection} & $\forall a\,\forall b\,\exists c\,\forall x.\,(x\in c\leftrightarrow x\in a\wedge x\in b)$ \\
+\code{complement} & $\forall a\,\exists b\,\forall_S x.\,(x\in b\leftrightarrow\neg\,x\in a)$ \\
+\code{domain} & $\forall a\,\exists b\,\forall_S x.\,(x\in b\leftrightarrow\exists y.\,\ab{PairIn}(x,y,a))$ \\
+\code{product\_by\_v} & $\forall a\,\exists b\,\forall_S u.\,(u\in b\leftrightarrow\exists x\,\exists y.\,(\ab{Pair}(u,x,y)\wedge x\in a))$ \\
+\code{circular\_permutation} & $\forall a\,\exists b\,\forall_S x\,\forall_S y\,\forall_S z.\,(\ab{TripleIn}(x,y,z,b)\leftrightarrow\ab{TripleIn}(y,z,x,a))$ \\
+\code{transposition} & $\forall a\,\exists b\,\forall_S x\,\forall_S y\,\forall_S z.\,(\ab{TripleIn}(x,y,z,b)\leftrightarrow\ab{TripleIn}(x,z,y,a))$ \\
+\code{replacement} & $\forall f\,\forall_S a.\,(\ab{SingleValued}(f)\to\exists_S b\,\forall y.\,(y\in b\leftrightarrow\exists x{\in}a.\,\ab{PairIn}(x,y,f)))$ \\
+\code{union} & $\forall_S a\,\exists_S b\,\forall x.\,((\exists y{\in}a.\,x\in y)\to x\in b)$ \\
+\code{power\_set} & $\forall_S a\,\exists_S b\,\forall_S x.\,(\ab{Sub}(x,a)\to x\in b)$ \\
+\code{infinity} & $\exists_S a.\,((\exists u.\,u\in a)\wedge\forall x{\in}a\,\exists y{\in}a.\,(\ab{Sub}(x,y)\wedge\neg\,x=y))$ \\
+\code{regularity} & $\forall_S a.\,((\exists u.\,u\in a)\to\exists u{\in}a.\,\neg\exists x.\,(x\in u\wedge x\in a))$ \\
+\code{global\_choice} & $\exists g.\,(\ab{SingleValued}(g)\wedge\forall_S x.\,((\exists u.\,u\in x)\to\exists y{\in}x.\,\ab{PairIn}(x,y,g)))$ \\
+\code{tarski} & $\forall_S x\,\exists_S u.\,(x\in u\wedge\ab{ClassUniverse}(u))$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{remark}
+There is no axiom schema. The seven class existence axioms (\code{membership} to
+\code{transposition}) are those from which, in NBG, G\"odel's class existence theorem obtains
+the classes defined by formulas whose quantifiers range over sets only; that metatheorem is not
+proved in NBGT. NBGT does not have the full class comprehension of Morse--Kelley, and no
+equivalence with MKTD1, MKTD2 or MKTD3 is claimed.
+\end{remark}
+\end{document}

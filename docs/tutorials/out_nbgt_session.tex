@@ -1,0 +1,8 @@
+\begin{lstlisting}[style=output]
+b = c, a = b |- a = c
+|- all x. all y. all z. (x = y -> (y = z -> x = z))
+refused: allI: a is free in a hypothesis
+|- all x. (Set(x) -> (all y. (Set(y) -> (ex z. (Set(z) & UPair(z, x, y))))))
+|- all x. ~(x in x)
+(exit code 0)
+\end{lstlisting}

@@ -1,0 +1,73 @@
+% docs/tutorials/nbgt_tutorial.tex -- a short practical tutorial for NBGT.
+% Build: bash tools/build_tutorials.sh   (PDF next to this file)
+% The session is examples/tutorial/nbgt_first_steps.ML; the output shown was produced by
+% running it (see the [WHY] note in tools/build_tutorials.sh).
+\documentclass[10pt,a4paper]{article}
+\input{tutorial_preamble}
+\title{NBGT in half an hour\\\large The smallest Obelisk checker}
+\date{}
+\begin{document}
+\maketitle
+\vspace{-2em}
+
+\section*{What you get}
+\textbf{NBGT} checks proofs in von Neumann--Bernays--G\"odel class theory (finitely many axioms,
+global choice) with Tarski's axiom of universes. It is the smallest of the four Obelisk systems
+and shares no code with MKTD1, MKTD2 or MKTD3:
+\begin{itemize}[nosep]
+\item the trusted kernel is one file, \texttt{program/nbgt/nbgt\_kernel.ML}, with nine rules of
+natural deduction (\texttt{axiom}, \texttt{assume}, \texttt{impI}, \texttt{impE}, \texttt{raa},
+\texttt{allI}, \texttt{allE}, \texttt{refl}, \texttt{subst});
+\item a theorem is a value of the abstract type \texttt{thm}, a sequent $H \vdash \varphi$; the
+only way to make one is to call a rule (the ``LCF'' design);
+\item formulas are built from $\bot$, $\in$, $=$, $\to$ and $\forall$; everything else
+($\neg$, $\wedge$, $\exists$, $\mathrm{Set}$, pairs, \dots) is an abbreviation.
+\end{itemize}
+The precise definitions are in \emph{Syntax of NBGT} and \emph{Derivation Rules of NBGT}
+(\texttt{syntaxes/nbgt\_syntax.pdf}, \texttt{rules/nbgt\_rules.pdf} on the site). NBGT is frozen:
+the kernel and its short theorem list are not developed further.
+
+\section{Install}
+You need \texttt{git} and Poly/ML~5.7.1 or later. NBGT loads in a few seconds and needs little
+memory.
+\begin{lstlisting}[style=shell]
+sudo apt install polyml        # Debian/Ubuntu;  macOS: brew install polyml
+git clone https://github.com/georgydunaev/set_theory_prover.git
+cd set_theory_prover/program
+\end{lstlisting}
+
+\section{A first session}
+\texttt{examples/tutorial/nbgt\_first\_steps.ML} loads the kernel, the theorem library and the
+printer, then proves that equality is transitive:
+\begin{lstlisting}[style=sml]
+val ab = assume (eq "a" "b")         (* a = b |- a = b *)
+val bc = assume (eq "b" "c")         (* b = c |- b = c *)
+val ac = subst "x" (eq "a" "x") bc   (* rewrite b to c in a = b *)
+           (subst "x" (eq "a" "x") ab (refl "a"))   (* rewrite a to b in a = a *)
+val trans = allI "a" (allI "b" (allI "c"
+              (impI (eq "a" "b") (impI (eq "b" "c") ac))))
+\end{lstlisting}
+\texttt{subst "x" p e th} takes an equation $e$ : $a = b$ and a theorem $th$ whose conclusion is
+$p$ with $a$ for $x$, and gives $p$ with $b$ for $x$. \texttt{impI} discharges a hypothesis,
+\texttt{allI} generalises a name that no hypothesis mentions. The session also tries to
+generalise $a$ while $a = b$ is still a hypothesis, prints one axiom, and one theorem of the
+library. Run it:
+\begin{lstlisting}[style=shell]
+poly -q --use ../examples/tutorial/nbgt_first_steps.ML </dev/null
+\end{lstlisting}
+\input{out_nbgt_session}
+The first line still has its two hypotheses; the second has none, so it is a theorem of NBGT.
+The refusal is the kernel's side condition of \texttt{allI}: without it, $a = b \vdash
+\forall a.\, a = b$ would follow.
+
+\section{What to read next}
+\begin{itemize}[nosep]
+\item \texttt{program/nbgt/nbgt\_theorems.ML}: derived rules for $\wedge$, $\vee$, $\exists$ and
+the proofs of the library theorems, such as $\forall x.\,\neg\, x \in x$ from regularity and
+pairing.
+\item The NBGT outline on the site lists the symbols, abbreviations, rules, axioms and theorems,
+each with its own page.
+\item \emph{Models of NBGT} proves on paper that every rule is sound and that $V_{\kappa+1}$ is a
+model, for $\kappa$ an inaccessible limit of inaccessibles.
+\end{itemize}
+\end{document}

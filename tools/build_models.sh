@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Build the papers on the syntaxes (docs/syntaxes/mktd{1,2,3}_syntax.tex), derivation rules
-# (docs/rules/mktd{1,2,3}_rules.tex), semantic models (docs/models/mktd{1,2,3}_model.tex) and
-# categorical semantics notes (docs/models/mktd{1,2,3}_categorical_semantics.tex) of MKTD1, MKTD2, MKTD3.
+# Build the papers on the syntaxes (docs/syntaxes/{nbgt,mktd1,mktd2,mktd3}_syntax.tex), derivation
+# rules (docs/rules/*_rules.tex), semantic models (docs/models/*_model.tex) and categorical
+# semantics notes (docs/models/*_categorical_semantics.tex) of NBGT, MKTD1, MKTD2, MKTD3.
 #   --publish  copy the PDFs to ../obeliskproofassistant.github.io/{syntaxes,rules,models,catmodels}/
 #              and remove the retired ../obeliskproofassistant.github.io/articles/ copies (the PDF lane,
 #              tools/publish_pdfs_detached.sh, commits these directories)
@@ -62,18 +62,19 @@ build_dir() {
   rm -f ./*.aux ./*.log ./*.out
 }
 
-build_dir docs/syntaxes mktd1_syntax mktd2_syntax mktd3_syntax
-build_dir docs/rules mktd1_rules mktd2_rules mktd3_rules
-build_dir docs/models mktd1_model mktd2_model mktd3_model \
-  mktd1_categorical_semantics mktd2_categorical_semantics mktd3_categorical_semantics
+build_dir docs/syntaxes nbgt_syntax mktd1_syntax mktd2_syntax mktd3_syntax
+build_dir docs/rules nbgt_rules mktd1_rules mktd2_rules mktd3_rules
+build_dir docs/models nbgt_model mktd1_model mktd2_model mktd3_model \
+  nbgt_categorical_semantics mktd1_categorical_semantics mktd2_categorical_semantics mktd3_categorical_semantics
 
 if [ "$PUBLISH" = 1 ]; then
   SITE="$ROOT/../obeliskproofassistant.github.io"
   mkdir -p "$SITE/syntaxes" "$SITE/rules" "$SITE/models" "$SITE/catmodels"
-  cp "$ROOT"/docs/syntaxes/mktd{1,2,3}_syntax.pdf "$SITE/syntaxes/"
-  cp "$ROOT"/docs/rules/mktd{1,2,3}_rules.pdf "$SITE/rules/"
-  cp "$ROOT"/docs/models/mktd{1,2,3}_model.pdf "$SITE/models/"
-  cp "$ROOT"/docs/models/mktd{1,2,3}_categorical_semantics.pdf "$SITE/catmodels/"
+  cp "$ROOT"/docs/syntaxes/mktd{1,2,3}_syntax.pdf "$ROOT"/docs/syntaxes/nbgt_syntax.pdf "$SITE/syntaxes/"
+  cp "$ROOT"/docs/rules/mktd{1,2,3}_rules.pdf "$ROOT"/docs/rules/nbgt_rules.pdf "$SITE/rules/"
+  cp "$ROOT"/docs/models/mktd{1,2,3}_model.pdf "$ROOT"/docs/models/nbgt_model.pdf "$SITE/models/"
+  cp "$ROOT"/docs/models/mktd{1,2,3}_categorical_semantics.pdf \
+    "$ROOT"/docs/models/nbgt_categorical_semantics.pdf "$SITE/catmodels/"
   rm -f "$SITE"/articles/mktd{1,2,3}_model.pdf
   rmdir "$SITE/articles" 2>/dev/null || true
   echo "copied PDFs to $SITE/{syntaxes,rules,models,catmodels}"
