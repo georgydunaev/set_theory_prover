@@ -31,6 +31,7 @@ PolyML.use "types/typetheory.ML";
 PolyML.use "types/sexp.ML";
 PolyML.use "types/unordered_list.ML";
 PolyML.use "types/codec.ML";
+PolyML.use "types/proof_passes.ML";
 
 
 val  Zero : Nat            = Nat_id pZ;

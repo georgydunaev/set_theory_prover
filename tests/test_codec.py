@@ -11,9 +11,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 class TestCodec(unittest.TestCase):
     def test_generated_up_to_date(self):
-        r = subprocess.run(["python3", os.path.join(ROOT, "tools", "gen_codec.py"), "--check"],
-                           capture_output=True, text=True)
-        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        for tool in ("gen_codec.py", "gen_proof_passes.py"):
+            r = subprocess.run(["python3", os.path.join(ROOT, "tools", tool), "--check"],
+                               capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
     def test_sml(self):
         with open(os.path.join(ROOT, "tests", "test_codec.ML")) as f:

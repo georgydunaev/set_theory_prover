@@ -208,99 +208,32 @@ fun Fm_TyBound_isFree (ifz:isFree.state) (b_vty_B:Fm_TyBound_t) : bool =
 fun Prf_isFree (ifz:isFree.state) (Prf_id p : Prf) : bool =
   let
     val TyVariable_id (w, _) = (#field_x ifz)
-    fun isV (v:Variable) = Variable_eq v w
-    fun isLV (LVariable_id v) = isV v
-    fun recPrf p = Prf_isFree ifz p
+    (* does the variable occur in an argument; names: the test for a bare variable argument *)
+    fun occurs names = ProofPasses.any
+      {truth = Truth.Expression.isFree ifz,
+       prf = Prf_isFree ifz,
+       ctx_expression = Ctx.Expression.isFree ifz,
+       variable = names,
+       theory_expression = Theory.Expression.isFree ifz,
+       large_obj_expression = Large.Obj.Expression.isFree ifz,
+       large = Huge.Col.Expression.isFree ifz,
+       class_expression = Class.Expression.isFree ifz,
+       lvariable = fn LVariable_id v => Variable_eq v w,
+       truth_expression = Truth.Expression.Expression.isFree ifz} p
+    (* the bare variables of these rules are bound in the statement *)
+    fun bound () = occurs (fn _ => false)
   in
     case p of
-      PWeakening_prf (A, p) =>
-        (Truth.Expression.isFree ifz A) orelse recPrf p
-    | PWeak_prf (c, p) =>
-        (Ctx.Expression.isFree ifz c) orelse recPrf p
-    | PInCtx_prf (c, p) =>
-        (Ctx.Expression.isFree ifz c) orelse recPrf p
-    | PA0_prf => false
-    | PA1_prf => false
-    | PA2_prf => false
-    | PA3_prf => false
-    | PA4_prf => false
-    | PA5_prf => false
-    | PA6_prf => false
-    | PA7_prf => false
-    | PA8_prf => false
-    | PA9_prf => false
-    | PA10_prf => false
-    | PA11_prf => false
-    | PA12_prf => false
-    | PA13_prf => false
-    | PCredo_prf p => recPrf p
-    | POmnis_prf p => recPrf p
-    | PInT_prf p => recPrf p
-    | PMP_prf (p1, p2) => recPrf p1 orelse recPrf p2
-    | PIdent_prf (th, f) =>
-        (Theory.Expression.isFree ifz th)
-          orelse (Truth.Expression.isFree ifz f)
-    | PCut_prf (p1, p2) => recPrf p1 orelse recPrf p2
-    | PAnd1L_prf (f, p) =>
-        (Truth.Expression.Expression.isFree ifz f) orelse recPrf p
-    | PAnd2L_prf (f, p) =>
-        (Truth.Expression.Expression.isFree ifz f) orelse recPrf p
-    | PAndR_prf (p1, p2) => recPrf p1 orelse recPrf p2
-    | POr1R_prf (f, p) =>
-        (Truth.Expression.Expression.isFree ifz f) orelse recPrf p
-    | POr2R_prf (f, p) =>
-        (Truth.Expression.Expression.isFree ifz f) orelse recPrf p
-    | POrL_prf (p1, p2) => recPrf p1 orelse recPrf p2
-    | PImplL_prf (p1, p2) => recPrf p1 orelse recPrf p2
-    | PImplR_prf p => recPrf p
-    | PNegL_prf (f, p) =>
-        (Truth.Expression.Expression.isFree ifz f) orelse recPrf p
-    | PNegR_prf p => recPrf p
-    | PForaL_prf (A, va, x, p) =>
-        (Truth.Expression.Expression.isFree ifz A)
-          orelse (Large.Obj.Expression.isFree ifz va)
-          orelse isV x orelse recPrf p
-    | PExisR_prf (A, va, x, p) =>
-        (Truth.Expression.Expression.isFree ifz A)
-          orelse (Large.Obj.Expression.isFree ifz va)
-          orelse isV x orelse recPrf p
-    | PForaR_prf (A, y, x, ty, p) =>
-        (Truth.Expression.Expression.isFree ifz A)
-          orelse (Huge.Col.Expression.isFree ifz ty)
-          orelse isV y orelse isV x orelse recPrf p
-    | PExisL_prf (A, y, x, ty, p) =>
-        (Truth.Expression.Expression.isFree ifz A)
-          orelse (Huge.Col.Expression.isFree ifz ty)
-          orelse isV y orelse isV x orelse recPrf p
-    | PComprAx_prf _ => false
-    | PEpsChoiceAx_prf _ => false
-    | PEpsClassAx_prf _ => false
-    | PEpsIndAx_prf => false
-    | PPowSetAx_prf => false
-    | PIffFwd_prf => false
-    | PIffBwd_prf => false
-    | PIffIntro_prf => false
-    | PKernelDef_prf (_, lvs) => List.exists isLV lvs
-    | PLeftInSoundAx_prf => false
-    | PRightInSoundAx_prf => false
-    | PHeredityAx_prf => false
-    | PSizeLimAx_prf => false
-    | PPairSetAx_prf => false
-    | POmegaSetAx_prf => false
-    | PTarskiAx_prf => false
-    | PThm_prf _ => false  (* a citation contains no expression *)
-    | PAlias_prf (_, ps, b) => List.exists recPrf ps orelse recPrf b
-    | PSlot_prf _ => false
-    | PReflDec_prf p => Truth.Expression.isFree ifz p
-    | PSigmaAx_prf (phi, t, _) => (Truth.Expression.isFree ifz phi) orelse (Class.Expression.isFree ifz t)
-    | PSigmaClassAx_prf (a, t, _) => (Class.Expression.isFree ifz a) orelse (Class.Expression.isFree ifz t)
-    | PZetaAx_prf _ => false
-    | PZetaClassAx_prf (a, t, _, _) => (Class.Expression.isFree ifz a) orelse (Class.Expression.isFree ifz t)
-    | PBinderDef_prf (_, _, phi, _) => Truth.Expression.isFree ifz phi
-    | PIfDef_prf (phi, A, B, _) =>
-        (Truth.Expression.isFree ifz phi)
-          orelse (Class.Expression.isFree ifz A)
-          orelse (Class.Expression.isFree ifz B)
+      PComprAx_prf _ => bound ()
+    | PEpsChoiceAx_prf _ => bound ()
+    | PEpsClassAx_prf _ => bound ()
+    | PSigmaAx_prf _ => bound ()
+    | PSigmaClassAx_prf _ => bound ()
+    | PZetaAx_prf _ => bound ()
+    | PZetaClassAx_prf _ => bound ()
+    | PBinderDef_prf _ => bound ()
+    | PIfDef_prf _ => bound ()
+    | _ => occurs (fn v => Variable_eq v w)
   end
 ;
 

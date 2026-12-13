@@ -601,59 +601,9 @@ fun Truth_Expression_in (x:Truth.Expression) (l:Truth.Expression.List) : bool =
 
 val ctx_map = List.map
 
-fun Weakening_prf A p = Prf_id (PWeakening_prf (A,p));
-fun      Weak_prf l p = Prf_id (     PWeak_prf (l,p));
-fun     InCtx_prf l p = Prf_id (    PInCtx_prf (l,p));
-val A0_prf = Prf_id PA0_prf;
-
-fun        Credo_prf p   = Prf_id (    PCredo_prf (p));
-fun        Omnis_prf p   = Prf_id (    POmnis_prf (p));
-fun          InT_prf p   = Prf_id (      PInT_prf (p));
-val A1_prf = Prf_id PA1_prf;
-val A2_prf = Prf_id PA2_prf;
-val A3_prf = Prf_id PA3_prf;
-val A4_prf = Prf_id PA4_prf;
-val A5_prf = Prf_id PA5_prf;
-val A6_prf = Prf_id PA6_prf;
-val A7_prf = Prf_id PA7_prf;
-val A8_prf = Prf_id PA8_prf;
-val A9_prf = Prf_id PA9_prf;
-val A10_prf = Prf_id PA10_prf;
-val A11_prf = Prf_id PA11_prf;
-val A12_prf = Prf_id PA12_prf;
-val A13_prf = Prf_id PA13_prf;
-fun        MP_prf a b  = Prf_id (   PMP_prf (a,b));
-fun     Ident_prf th f = Prf_id (PIdent_prf (th,f));
-fun     Cut_prf p1 p2  = Prf_id (  PCut_prf (p1, p2));
-fun   ImplL_prf p1 p2  = Prf_id (PImplL_prf (p1, p2));
-fun   ImplR_prf     p  = Prf_id (PImplR_prf p);
-
-fun     And1L_prf f p  = Prf_id (PAnd1L_prf (f,p));
-fun     And2L_prf f p  = Prf_id (PAnd2L_prf (f,p));
-fun    AndR_prf p1 p2  = Prf_id ( PAndR_prf (p1,p2));
-
-fun    Or1R_prf f p    = Prf_id ( POr1R_prf (f,p));
-fun    Or2R_prf f p    = Prf_id ( POr2R_prf (f,p));
-fun     OrL_prf p1 p2  = Prf_id (  POrL_prf (p1,p2));
-
-fun    NegR_prf p      = Prf_id ( PNegR_prf p); (*Delta = Bot*)
-fun    NegL_prf f p    = Prf_id ( PNegL_prf (f,p)); (*Delta = (Any Truth_Expression)*)
-
-fun ForaL_prf A va x p   = Prf_id (PForaL_prf (A,va,x,p));
-fun ExisR_prf A va x p   = Prf_id (PExisR_prf (A,va,x,p));
-fun ForaR_prf A y x ty p = Prf_id (PForaR_prf (A,y,x,ty,p));
-fun ExisL_prf A y x ty p = Prf_id (PExisL_prf (A,y,x,ty,p));
-
-
-fun ComprAx_prf x = Prf_id (PComprAx_prf x);
-val EpsIndAx_prf = Prf_id PEpsIndAx_prf;
-val PowSetAx_prf = Prf_id PPowSetAx_prf;
-
+open ProofTerms;  (* MP_prf, Cut_prf, ...: generated, types/proof_passes.ML *)
 
 fun  EqDef_prf x y   = Prf_id (PKernelDef_prf ("def_class_eq", [x, y]));
-val IffFwd_prf = Prf_id PIffFwd_prf;
-val IffBwd_prf = Prf_id PIffBwd_prf;
-val IffIntro_prf = Prf_id PIffIntro_prf;
 fun SubDef_prf A B x = Prf_id (PKernelDef_prf ("def_subclass", [A, B, x]));
 fun SetDef_prf B x   = Prf_id (PKernelDef_prf ("def_is_set", [B, x]));
 fun PowClassDef_prf K x = Prf_id (PKernelDef_prf ("def_power_class", [K, x]));
@@ -669,23 +619,6 @@ fun UniverseDef_prf U = Prf_id (PKernelDef_prf ("def_universe", [U]));
 fun SemiSingletonDef_prf s x y = Prf_id (PKernelDef_prf ("def_semi_singleton", [s, x, y]));
 fun SemiSingletonSubclassDef_prf s A = Prf_id (PKernelDef_prf ("def_semi_singleton_subclass", [s, A]));
 fun NatModelDef_prf M n = Prf_id (PKernelDef_prf ("def_natural_number_models", [M, n]));
-fun KernelDef_prf nm vars = Prf_id (PKernelDef_prf (nm, vars));
-val LeftInSoundAx_prf = Prf_id PLeftInSoundAx_prf;
-val RightInSoundAx_prf = Prf_id PRightInSoundAx_prf;
-val HeredityAx_prf = Prf_id PHeredityAx_prf;
-val SizeLimAx_prf = Prf_id PSizeLimAx_prf;
-val PairSetAx_prf = Prf_id PPairSetAx_prf;
-fun OmegaSetAx_prf () = Prf_id POmegaSetAx_prf;
-fun ReflDec_prf p = Prf_id (PReflDec_prf p);
-fun IfDef_prf phi A B z = Prf_id (PIfDef_prf (phi, A, B, z));
-fun TarskiAx_prf () = Prf_id PTarskiAx_prf;
-fun EpsChoiceAx_prf x = Prf_id (PEpsChoiceAx_prf x);
-fun EpsClassAx_prf x = Prf_id (PEpsClassAx_prf x);
-fun SigmaAx_prf phi t x = Prf_id (PSigmaAx_prf (phi, t, x));
-fun SigmaClassAx_prf a t x = Prf_id (PSigmaClassAx_prf (a, t, x));
-fun ZetaAx_prf x t = Prf_id (PZetaAx_prf (x, t));
-fun ZetaClassAx_prf a t x z = Prf_id (PZetaClassAx_prf (a, t, x, z));
-fun BinderDef_prf name x phi aux = Prf_id (PBinderDef_prf (name, x, phi, aux));
 (*
 Write a proof
 *)

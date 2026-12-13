@@ -440,84 +440,8 @@ struct
         SOME v => v
       | NONE => let val v = compute () in cell := SOME v; v end
 
-  (* [WHY] prev_proofs is defined before derive because InT_guard needs it. It matches
-     every constructor of Prf_p without a wildcard, so a new constructor that carries a subproof
-     cannot be skipped silently (the compiler reports the missing case). *)
-  fun prev_proofs (Prf_id p:Prf) : Prf list = (
-  case p of
-    PWeakening_prf (A, p1) => [p1]
-  | PWeak_prf      (l, p1) => [p1]
-  | PInCtx_prf     (l, p1) => [p1]
-
-  | PCredo_prf     (p1) => [p1]
-  | POmnis_prf     (p1) => [p1]
-  | PInT_prf       (p1) => [p1]
-
-  | PA0_prf => []
-  | PA1_prf => []
-  | PA2_prf => []
-  | PA3_prf => []
-  | PA4_prf => []
-  | PA5_prf => []
-  | PA6_prf => []
-  | PA7_prf => []
-  | PA8_prf => []
-  | PA9_prf => []
-  | PA10_prf => []
-  | PA11_prf => []
-  | PA12_prf => []
-  | PA13_prf => []
-  | PMP_prf (p1,p2) => [p1, p2]
-  | PIdent_prf a => []
-  | PCut_prf (p1, p2) => [p1, p2]
-  | PImplL_prf (p1, p2) => [p1, p2]
-  | PImplR_prf p => [p]
-
-  | PAnd1L_prf (f,p) => [p]
-  | PAnd2L_prf (f,p) => [p]
-  | PAndR_prf (p1,p2) => [p1, p2]
-
-  | POr1R_prf (f,p)   => [p]
-  | POr2R_prf (f,p)   => [p]
-  | POrL_prf  (p1,p2) => [p1, p2]
-
-  | PNegR_prf  p    => [p]
-  | PNegL_prf (f,p) => [p]
-
-  | PForaL_prf (A,va,x,p) => [p]
-  | PExisR_prf (A,va,x,p) => [p]
-  | PForaR_prf (A,y,x,ty,p) => [p]
-  | PExisL_prf (A,y,x,ty,p) => [p]
-  
-  |  PComprAx_prf _ => []
-  | PEpsIndAx_prf => []
-  | PPowSetAx_prf => []
-
-  
-  | PIffFwd_prf => []
-  | PIffBwd_prf => []
-  | PIffIntro_prf => []
-  | PKernelDef_prf _ => []
-  | PLeftInSoundAx_prf => []
-  | PRightInSoundAx_prf => []
-  | PHeredityAx_prf => []
-  | PSizeLimAx_prf => []
-  | PPairSetAx_prf => []
-  | POmegaSetAx_prf => []
-  | PThm_prf _ => []
-  | PAlias_prf (_, ps, b) => ps @ [b]
-  | PSlot_prf _ => []
-  | PReflDec_prf _ => []
-  | PIfDef_prf _ => []
-  | PTarskiAx_prf => []
-  | PEpsChoiceAx_prf _ => []
-  | PEpsClassAx_prf _ => []
-  | PSigmaAx_prf _ => []
-  | PSigmaClassAx_prf _ => []
-  | PZetaAx_prf _ => []
-  | PZetaClassAx_prf _ => []
-  | PBinderDef_prf _ => []
- );
+  (* the immediate subproofs; generated from the datatype, so no constructor can be forgotten *)
+  fun prev_proofs (Prf_id p : Prf) : Prf list = ProofPasses.subproofs p;
 
   (* [WHY] #8222: the bucket of a proof node in NodeMemo, from the rules and context sizes of its
      first few nodes.  The hash is never trusted, so the catch-all is harmless. *)
@@ -525,14 +449,11 @@ struct
     let
       fun mark (Prf_id q) =
         case q of
-            PWeak_prf _ => 1 | PImplR_prf _ => 2 | PImplL_prf _ => 3 | PCut_prf _ => 4
-          | PForaL_prf _ => 5 | PForaR_prf _ => 6 | PExisL_prf _ => 7 | PExisR_prf _ => 8
-          | PMP_prf _ => 9 | PIdent_prf _ => 10 | PAnd1L_prf _ => 11 | PAnd2L_prf _ => 12
-          | PAndR_prf _ => 13 | POr1R_prf _ => 14 | POr2R_prf _ => 15 | POrL_prf _ => 16
-          | PNegR_prf _ => 17 | PNegL_prf _ => 18 | PInCtx_prf _ => 19 | PWeakening_prf _ => 20
-          | PKernelDef_prf (nm, _) => 100 + String.size nm | PThm_prf nm => 200 + String.size nm
-          | PAlias_prf (nm, _, _) => 300 + String.size nm | PSlot_prf i => 400 + i
-          | PComprAx_prf _ => 25 | _ => 26
+            PKernelDef_prf (nm, _) => 100 + String.size nm
+          | PThm_prf nm => 200 + String.size nm
+          | PAlias_prf (nm, _, _) => 300 + String.size nm
+          | PSlot_prf i => 400 + i
+          | _ => ProofPasses.ctor_index q
       fun go (0, _, h) = h
         | go (_, [], h) = h
         | go (n, q :: qs, h) = go (n - 1, qs @ prev_proofs q, (h * 31 + mark q) mod 1000003)
@@ -1128,82 +1049,22 @@ struct
     let
       fun indent 0 = ""
         | indent n = "  " ^ indent (n - 1)
-      fun go d (Prf_id p) =
+      fun go d (q as Prf_id p) =
         let
           val pad = indent d
-          fun leaf s = pad ^ s
-          fun unary ctor p1 =
-            if d >= max_depth then pad ^ ctor ^ " (...)"
-            else pad ^ ctor ^ " (\n" ^ go (d + 1) p1 ^ "\n" ^ pad ^ ")"
-          fun binary ctor p1 p2 =
-            if d >= max_depth then pad ^ ctor ^ " (..., ...)"
-            else pad ^ ctor ^ " (\n" ^ go (d + 1) p1 ^ ",\n" ^ go (d + 1) p2 ^ "\n" ^ pad ^ ")"
+          fun node ctor [] = pad ^ ctor
+            | node ctor ps =
+                pad ^ ctor ^ " (" ^
+                (if d >= max_depth then String.concatWith ", " (List.map (fn _ => "...") ps) ^ ")"
+                 else "\n" ^ String.concatWith ",\n" (List.map (go (d + 1)) ps) ^ "\n" ^ pad ^ ")")
+          fun named nm = ProofPasses.ctor_name p ^ " (\"" ^ nm ^ "\")"
         in
           case p of
-              PA0_prf => leaf "PA0_prf"
-            | PA1_prf => leaf "PA1_prf"
-            | PA2_prf => leaf "PA2_prf"
-            | PA3_prf => leaf "PA3_prf"
-            | PA4_prf => leaf "PA4_prf"
-            | PA5_prf => leaf "PA5_prf"
-            | PA6_prf => leaf "PA6_prf"
-            | PA7_prf => leaf "PA7_prf"
-            | PA8_prf => leaf "PA8_prf"
-            | PA9_prf => leaf "PA9_prf"
-            | PA10_prf => leaf "PA10_prf"
-            | PA11_prf => leaf "PA11_prf"
-            | PA12_prf => leaf "PA12_prf"
-            | PA13_prf => leaf "PA13_prf"
-            | PIdent_prf _ => leaf "PIdent_prf"
-            | PComprAx_prf _ => leaf "PComprAx_prf"
-            | PEpsIndAx_prf => leaf "PEpsIndAx_prf"
-            | PPowSetAx_prf => leaf "PPowSetAx_prf"
-            | PIffFwd_prf => leaf "PIffFwd_prf"
-            | PIffBwd_prf => leaf "PIffBwd_prf"
-            | PIffIntro_prf => leaf "PIffIntro_prf"
-            | PKernelDef_prf (nm, _) => leaf ("PKernelDef_prf (\"" ^ nm ^ "\")")
-            | PLeftInSoundAx_prf => leaf "PLeftInSoundAx_prf"
-            | PRightInSoundAx_prf => leaf "PRightInSoundAx_prf"
-            | PHeredityAx_prf => leaf "PHeredityAx_prf"
-            | PSizeLimAx_prf => leaf "PSizeLimAx_prf"
-            | PPairSetAx_prf => leaf "PPairSetAx_prf"
-            | POmegaSetAx_prf => leaf "POmegaSetAx_prf"
-            | PThm_prf nm => leaf ("PThm_prf (\"" ^ nm ^ "\")")
-            | PAlias_prf (nm, _, b) => unary ("PAlias_prf (\"" ^ nm ^ "\")") b
-            | PSlot_prf i => leaf ("PSlot_prf " ^ Int.toString i)
-            | PReflDec_prf _ => leaf "PReflDec_prf"
-            | PIfDef_prf _ => leaf "PIfDef_prf"
-            | PTarskiAx_prf => leaf "PTarskiAx_prf"
-            | PEpsChoiceAx_prf _ => leaf "PEpsChoiceAx_prf"
-            | PEpsClassAx_prf _ => leaf "PEpsClassAx_prf"
-            | PSigmaAx_prf _ => leaf "PSigmaAx_prf"
-            | PSigmaClassAx_prf _ => leaf "PSigmaClassAx_prf"
-            | PZetaAx_prf _ => leaf "PZetaAx_prf"
-            | PZetaClassAx_prf _ => leaf "PZetaClassAx_prf"
-            | PBinderDef_prf _ => leaf "PBinderDef_prf"
-            | PImplR_prf p1 => unary "PImplR_prf" p1
-            | PAnd1L_prf (_, p1) => unary "PAnd1L_prf" p1
-            | PAnd2L_prf (_, p1) => unary "PAnd2L_prf" p1
-            | PAndR_prf (p1, p2) => binary "PAndR_prf" p1 p2
-            | POr1R_prf (_, p1) => unary "POr1R_prf" p1
-            | POr2R_prf (_, p1) => unary "POr2R_prf" p1
-            | POrL_prf (p1, p2) => binary "POrL_prf" p1 p2
-            | PNegR_prf p1 => unary "PNegR_prf" p1
-            | PNegL_prf (_, p1) => unary "PNegL_prf" p1
-            | PForaL_prf (_, _, _, p1) => unary "PForaL_prf" p1
-            | PExisR_prf (_, _, _, p1) => unary "PExisR_prf" p1
-            | PForaR_prf (_, _, _, _, p1) => unary "PForaR_prf" p1
-            | PExisL_prf (_, _, _, _, p1) => unary "PExisL_prf" p1
-            | PWeakening_prf (_, p1) => unary "PWeakening_prf" p1
-            | PWeak_prf (_, p1) => unary "PWeak_prf" p1
-            | PInCtx_prf (_, p1) => unary "PInCtx_prf" p1
-            | POmnis_prf p1 => unary "POmnis_prf" p1
-            | PInT_prf p1 => unary "PInT_prf" p1
-            | PCredo_prf p1 => unary "PCredo_prf" p1
-            | PMP_prf (p1, p2) => binary "PMP_prf" p1 p2
-            | PCut_prf (p1, p2) => binary "PCut_prf" p1 p2
-            | PImplL_prf (p1, p2) => binary "PImplL_prf" p1 p2
-            | _ => leaf "Prf"
+              PKernelDef_prf (nm, _) => node (named nm) []
+            | PThm_prf nm => node (named nm) []
+            | PAlias_prf (nm, _, b) => node (named nm) [b]
+            | PSlot_prf i => node ("PSlot_prf " ^ Int.toString i) []
+            | _ => node (ProofPasses.ctor_name p) (prev_proofs q)
         end
     in
       "(* Total kernel Prf nodes: " ^ Int.toString (prf_node_count prf_root) ^ " *)\n" ^

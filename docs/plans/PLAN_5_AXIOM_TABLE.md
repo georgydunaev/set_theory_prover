@@ -14,9 +14,13 @@ backup "V is a class-universe", ...) has
 - a proof builder in `02_globvars.ML`,
 - a statement function `..._Stmt_Expression` in `05_rules.ML` or `06_definitions.ML`,
 - a function in the signature and the body of `ThmWithPrf` (`07_theorems.ML`),
-- a case in each pass over proofs: `derive`, `slow_check`, `checkPlus`, `syntacticVerifyPass`,
-  `prev_proofs`, `is_T_derivation`, `axioms_used`, `defs_used`,
-  `prf_node_count`, `prf_tree_summary`, and in `Prf_isFree` (`04_subst.ML`).
+- a case in each pass over proofs that decides something about the rule: `inference_conclusion`
+  (`derive`), `slow_check`, `syntacticVerifyRule`, `InT_guard_rule`, `rule_extension`,
+  `axioms_used_by_rule`.
+
+Since 2026-12-13 the other passes (`prev_proofs`, `prf_node_count`, `prf_tree_summary`,
+`Prf_isFree`) and the builders `X_prf` need no edit: `tools/gen_proof_passes.py` generates them from
+the datatype `Prf_p` (`program/types/proof_passes.ML`).
 
 So one new axiom is about 12 edits in 6 files (for example `TarskiAx` appears 10 times in
 `07_theorems.ML`). The binder definitions of 2026-12-03 already replaced three such constructors
