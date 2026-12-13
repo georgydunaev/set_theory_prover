@@ -1,0 +1,356 @@
+\documentclass[11pt,a4paper]{article}
+\input{common.tex}
+\newcommand{\Nat}{\mathsf{Nat}}
+\newcommand{\List}{\mathsf{List}}
+\newcommand{\Id}{\mathsf{Id}}
+\newcommand{\nat}{\mathsf{nat}}
+\newcommand{\lst}{\,\mathsf{list}}
+\newcommand{\natrec}{\mathsf{natrec}}
+\newcommand{\listrec}{\mathsf{listrec}}
+\newcommand{\letin}[3]{\mathsf{let}\ #1=#2\ \mathsf{in}\ #3}
+\newcommand{\fst}{\mathsf{fst}}
+\newcommand{\snd}{\mathsf{snd}}
+\newcommand{\er}{\varepsilon}
+\newcommand{\ml}[1]{\lvert #1\rvert}
+\newcommand{\den}[1]{[\![#1]\!]}
+\newcommand{\evals}{\Downarrow}
+\newcommand{\Rel}{\mathrel{R}}
+\title{Compiling ODL to CakeML}
+\papersummary{How checked ODL definitions become CakeML or Standard ML programs, a correctness proof on paper for a core of the translation, and a list of what is not proved.}
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{abstract}
+ODL is the language in which definitions and proofs of \MKTDthree{} are written as terms. The Obelisk compiler
+translates checked ODL definitions into CakeML or Standard ML: it erases types and proofs, turns
+structural recursors into recursive functions, and prints the result. We describe the translation and
+prove on paper, for a core language with dependent functions and pairs, numbers, lists and proofs, that
+the translated program terminates and returns the value of the source term. The program of the compiler
+itself is not verified. The last section lists what is proved, what is only tested, and what is trusted.
+\end{abstract}
+
+\section{The language and the compiler}
+
+\paragraph{ODL.} An ODL file is a sequence of definitions $x:A:=t$. Each one is checked by the type checker of
+\MKTDthree{} (\raw{dependent_typechecker.ML}) and may use the earlier ones. There are no recursive
+definitions and no postulates in a module. The data types are $\Nat$, $\List\,A$, sums and binary trees, each with a
+structural recursor; there are dependent functions $\Pi(x:A).B$, dependent pairs $\Sigma(x:A).B$, the
+identity type $\Id_A(t,u)$ with transport, universes, and $\mathsf{Prop}$. All recursion is structural.
+
+\paragraph{The passes.} The sources are in \raw{program/compiler/}; the design document is
+\sourcefile{program/compiler/compiler.dev.md}{\raw{compiler.dev.md}}.
+\begin{enumerate}[nosep]
+\item \emph{Check.} \raw{ODLModule.definitions} hands over definitions that the type checker has accepted.
+\item \emph{Erase} (\raw{compiler_erasure.ML}). Types, propositions and proofs disappear. The result is a
+program in a simply typed intermediate language (\raw{compiler_ir.ML}) with recursors.
+\item \emph{Lift} (\raw{compiler_lifting.ML}). Each recursor becomes a recursive global function, and unused
+definitions are removed.
+\item \emph{Print} (\raw{compiler_printer.ML}) as CakeML or Standard ML.
+\end{enumerate}
+After every pass the intermediate program is type-checked again. This finds many errors of a pass but does not
+show that the values are right.
+
+\paragraph{An example.} In the notation of Section~\ref{sec:source}, let
+\[
+\mathit{add}=\lambda m.\lambda n.\,\natrec(m;\;k.i.\,\mathsf S\,i;\;n)\ :\ \Nat\to\Nat\to\Nat .
+\]
+The recursor is the whole body, so $\mathit{add}$ itself becomes the recursive function. In Standard ML
+syntax, apart from type annotations and layout:
+\begin{verbatim}
+  fun add m n = if n = 0 then m else add m (n - 1) + 1
+\end{verbatim}
+A definition of type $\Pi(m:\Nat).\Pi(n:\Nat).\Sigma(v:\Nat).\Id_\Nat(v,\mathit{add}\,m\,n)$ returns a value
+together with a proof that the value is right. Its compiled form returns the number only: the type after erasure is
+\raw{nat -> nat -> nat}.
+
+\paragraph{What is rejected.} The compiler stops with an error if a definition needs a polymorphic function as
+an argument, a type that is computed from a value, a type as a component of a pair, a transport between data types, $\mathsf{Set}$,
+$\mathsf{Class}$, W-types, or a constant without a definition. It also rejects a type parameter that is replaced
+by a proposition. The reason is instructive. Let $f=\lambda(R:\mathsf{Type}).\lambda(x:R).\,x$. Inside $f$
+the argument $x$ is data. At the call $f\,P\,p$ with a proposition $P$, the argument $p$ is a proof and
+would be erased. The function would wait for an argument that never comes.
+
+\section{The core language and its meaning}\label{sec:source}
+
+We prove the correctness of the translation for a core of ODL: no universes or type parameters, no sums
+and trees. The reader can treat a polymorphic definition as one definition for each instance.
+All statements about meaning are statements of ordinary set theory, for instance in \MKTDone{}.
+
+\begin{definition}[Source]\label{def:source}
+The \emph{data types} $A$ and the \emph{propositions} $P$ are
+\begin{align*}
+A&::=\Nat\mid\List\,A\mid\Pi(x:A).A'\mid\Pi(p:P).A\mid\Sigma(x:A).A'\mid\Sigma(x:A).P\mid\Sigma(p:P).A\\
+P&::=\Id_A(t,u)\mid\Pi(x:A).P\mid\Pi(p:P).P'\mid\Sigma(p:P).P'
+\end{align*}
+A \emph{type} is a data type or a proposition; $T$ denotes a type. The terms are variables, $\lambda(x:T).t$,
+$t\,u$, $\pair tu$, $\fst\,t$, $\snd\,t$, $\mathsf 0$, $\mathsf S\,t$,
+$\mathsf{nil}$, $\mathsf{cons}\,t\,u$, $\letin xut$, the recursors
+\[
+\natrec(t_0;\,k.i.\,t_1;\,t),\qquad \listrec(t_0;\,h.l.i.\,t_1;\,t),
+\]
+$\mathsf{refl}\,t$, and the transport of a proof of $P[t/x]$ to $P[u/x]$ along a proof of $\Id_A(t,u)$. The typing rules are the usual ones. In
+particular $\natrec$ has a motive $x.T$ and the type $T[t/x]$, if $t:\Nat$, $t_0:T[\mathsf0/x]$ and, for
+$k:\Nat$ and $i:T[k/x]$, $t_1:T[\mathsf S\,k/x]$. A term of type $T$ has also every type
+convertible to $T$ by $\beta$ and the rules of the pairs, recursors and $\mathsf{let}$.
+\end{definition}
+
+Convertible types have the same form; they differ only in terms inside some $\Id$, because in the core no type is
+computed by a recursor. So the question whether a type is data or a proposition is decided by its form. (The real compiler reduces a type before
+it decides, since there definitions can stand for types.)
+
+\begin{definition}[Meaning]
+For an assignment $\gamma$ of values to variables, $\den{\Nat}\gamma=\omega$; $\den{\List\,A}\gamma$ is the
+set of finite sequences in $\den A\gamma$; $\den{\Pi(x:T).T'}\gamma$ is the set of functions $f$ on $\den T\gamma$
+with $f(a)\in\den{T'}(\gamma,x{:}a)$; $\den{\Sigma(x:T).T'}\gamma$ is the set of pairs $\pair ab$ with
+$a\in\den T\gamma$, $b\in\den{T'}(\gamma,x{:}a)$, if $T$ or $T'$ is data. A proposition has at most one
+element, $\bullet$: $\den{\Id_A(t,u)}\gamma$ is $\set\bullet$ if
+$\den t\gamma=\den u\gamma$ and $\emptyset$ otherwise; the other propositions are $\set\bullet$ if for all
+$a\in\den T\gamma$ (for $\Pi$), or for $T$ and for $P'$ (for $\Sigma$), the proposition is true, and $\emptyset$ otherwise.
+Every term that is a proof has the value $\bullet$. The other terms have the obvious values;
+$\den{\natrec(t_0;k.i.t_1;t)}\gamma=r(\den t\gamma)$, where
+\[
+r(0)=\den{t_0}\gamma,\qquad r(n+1)=\den{t_1}(\gamma,k{:}n,i{:}r(n)),
+\]
+and $\listrec$ is defined in the same way along the sequence.
+\end{definition}
+
+\begin{lemma}[Soundness]\label{lem:sound}
+Let $\Gamma\vdash t:T$, and let $\gamma$ satisfy $\Gamma$, that is, $\gamma(x)\in\den{T_x}\gamma$ for each
+$x:T_x$ in $\Gamma$. Then $\den t\gamma\in\den T\gamma$. Convertible terms have the same value and
+convertible types the same meaning. In particular, if a closed $t:\Nat$ reduces to the numeral $n$, then $\den t=n$; and a proposition
+with a closed proof is true.
+\end{lemma}
+\begin{proof}
+First, $\den{t[u/x]}\gamma=\den t(\gamma,x{:}\den u\gamma)$, and the same for types, by induction on $t$.
+This gives the value of both sides of each reduction rule:
+$(\lambda x.t)u$ and $t[u/x]$; $\fst\pair tu$ and $t$; $\natrec(t_0;k.i.t_1;\mathsf S\,t)$ and
+$t_1[t/k,\natrec(t_0;k.i.t_1;t)/i]$, and so on. The first statement is an induction on the derivation. Functions,
+pairs and constructors are immediate. For $\natrec$ with motive $x.T$ one shows
+$r(n)\in\den T(\gamma,x{:}n)$ by induction on $n$. If $T$ is a proposition, this says that $T$ is true for every $n$.
+$\mathsf{refl}$ proves a true equation. Transport: if $\den t\gamma=\den u\gamma$, then $P[t/x]$ and $P[u/x]$
+have the same meaning.
+\end{proof}
+
+\section{Erasure}
+
+The intermediate language has the types $\tau::=\nat\mid\tau\lst\mid\tau\to\tau'\mid\tau\times\tau'$, and the terms of
+Definition~\ref{def:source} without $\mathsf{refl}$ and transport. Here the meaning $\den\tau$ of a type is a set that depends
+on nothing: $\den{\tau\to\tau'}$ is the set of all functions, and so on.
+
+\begin{definition}[Erasure]
+Types: $\ml\Nat=\nat$, $\ml{\List\,A}=\ml A\lst$,
+\begin{gather*}
+\ml{\Pi(x:A).A'}=\ml A\to\ml{A'},\quad \ml{\Pi(p:P).A}=\ml A,\\
+\ml{\Sigma(x:A).A'}=\ml A\times\ml{A'},\quad \ml{\Sigma(x:A).P}=\ml A,\quad \ml{\Sigma(p:P).A}=\ml A .
+\end{gather*}
+Terms whose type is data: $\er$ commutes with variables, numbers, lists, recursors, and with functions and
+pairs both of whose types are data. Otherwise
+\begin{align*}
+\er(\lambda(p:P).t)&=\er(t), & \er(t\,u)&=\er(t)&&\text{if }u\text{ is a proof},\\
+\er(\pair tu)&=\er(t), & \er(\fst\,t)&=\er(t) &&\text{if the second component is a proof},\\
+\er(\pair tu)&=\er(u), & \er(\snd\,t)&=\er(t) &&\text{if the first component is a proof},
+\end{align*}
+and $\er(\letin put)=\er(t)$ if $u$ is a proof.
+\end{definition}
+
+The definition makes sense because of two properties of the core: a variable for a proof occurs only inside proofs, and these are dropped;
+and every recursor whose result is data descends on data. By
+induction, $\Gamma\vdash t:A$ implies $\ml\Gamma\vdash\er(t):\ml A$, where $\ml\Gamma$ contains the variables of
+$\Gamma$ with data types, with erased types. For the conversion rule note that convertible types erase to the same type.
+
+A source value and an erased value cannot simply be equal, since functions that take proofs have lost an
+argument. So we compare them with a relation.
+
+\begin{definition}
+For a data type $A$ and an assignment $\gamma$, the relation $a\Rel_A^\gamma a'$ between $a\in\den A\gamma$
+and $a'\in\den{\ml A}$ is:
+\begin{itemize}[nosep]
+\item $\Nat$: $a=a'$. $\List\,A$: equal length and related elements.
+\item $\Pi(x:A).A'$: for all $b\in\den A\gamma$ and $b'\in\den{\ml A}$, $b\Rel_A^\gamma b'$ implies
+$a(b)\Rel_{A'}^{\gamma,x:b}a'(b')$.
+\item $\Pi(p:P).A$: if $P$ is true, then $a(\bullet)\Rel_A^{\gamma,p:\bullet}a'$.
+\item $\Sigma(x:A).A'$: the first components $b,b'$ satisfy $b\Rel_A^\gamma b'$, and the second components are related
+by $\Rel_{A'}^{\gamma,x:b}$.
+\item $\Sigma(x:A).P$: the first component of $a$ is related to $a'$. $\Sigma(p:P).A$: the second component
+of $a$ is related to $a'$ by $\Rel_A^{\gamma,p:\bullet}$.
+\end{itemize}
+\end{definition}
+
+By induction on $A$, $\Rel_{A[u/x]}^\gamma$ is $\Rel_A^{\gamma,x:\den u\gamma}$, and convertible types have the same
+relation.
+
+\begin{theorem}[Erasure preserves values]\label{thm:erase}
+Let $\Gamma\vdash t:A$ with $A$ a data type, let $\gamma$ satisfy $\Gamma$, and let $\delta$ be an assignment for
+$\ml\Gamma$ with $\gamma(x)\Rel^\gamma_{A_x}\delta(x)$ for every data variable $x:A_x$ of $\Gamma$. Then
+$\den t\gamma\Rel_A^\gamma\den{\er(t)}\delta$.
+\end{theorem}
+\begin{proof}
+By induction on the derivation. Variables hold by assumption; $\mathsf0$, $\mathsf S$, $\mathsf{nil}$,
+$\mathsf{cons}$ and conversion are clear.
+
+\emph{$\lambda(x:B).t:\Pi(x:B).A$.} Let $b\Rel_B^\gamma b'$. The induction hypothesis for
+$(\gamma,x{:}b)$ and $(\delta,x{:}b')$ is the claim. \emph{$\lambda(p:P).t$.} If $P$ is
+true, $(\gamma,p{:}\bullet)$ satisfies $\Gamma,p:P$, and $\delta$ is still an assignment for the data variables. The
+induction hypothesis is the claim. If $P$ is false, nothing has to be shown.
+
+\emph{$t\,u$ with $u:B$ data.} Apply the relation for $t$ to the one for $u$. The result is related by
+$\Rel_A^{\gamma,x:\den u\gamma}=\Rel_{A[u/x]}^\gamma$. \emph{$t\,u$ with $u:P$ a proof.} By
+Lemma~\ref{lem:sound}, $P$ is true, so the relation for $t$ gives
+$\den t\gamma(\bullet)\Rel_A^{\gamma,p:\bullet}\den{\er(t)}\delta$.
+
+\emph{Pairs, projections, $\mathsf{let}$}: directly from the definition. For $\mathsf{let}$ with a proof $u:P$, $P$ is
+true by Lemma~\ref{lem:sound}.
+
+\emph{$\natrec(t_0;k.i.t_1;t)$ with motive $x.A$.} By the induction hypothesis for $t$,
+$\den t\gamma=\den{\er(t)}\delta$. Let $r$ and $r'$ be the two sequences of values. We show
+$r(n)\Rel_A^{\gamma,x:n}r'(n)$ by induction on $n$. For $0$ this is the hypothesis for $t_0$. For
+$n+1$ use the hypothesis for $t_1$ with $k$ equal to $n$ on both sides and $i$ equal to $r(n)$ and $r'(n)$. \emph{$\listrec$}: the same along the two
+sequences, which have equal length and related elements.
+\end{proof}
+
+A proof of a false proposition does no harm: the erased body of $\lambda(p:P).t$ is a typed term of the
+intermediate language, so it has a value even if $P$ is false. This value satisfies no
+specification, but no closed program can reach it with a false $P$.
+
+\section{From recursors to recursive functions}
+
+\begin{definition}[Target]
+A target program is a list of definitions $\mathsf{fun}\ g\,x_1\dots x_m=e$ with $m\ge1$. In $e$ the function $g$ itself and the other
+functions of the list may occur. The expressions are those of the intermediate language without recursors, and in
+addition $g$, $e-1$, $\mathsf{if}\ e=0\ \mathsf{then}\ e_0\ \mathsf{else}\ e_1$, and the case distinction for lists. Values are
+integers, pairs and finite lists of values, closures $\langle\lambda x.e,\rho\rangle$, and partial
+applications $\langle g;v_1,\dots,v_j\rangle$ with $j<m$. $\rho\vdash e\evals v$ is the usual strict big-step evaluation. In
+particular, applying $\langle\lambda x.e,\rho\rangle$ to $w$ evaluates $e$ in $(\rho,x{:}w)$, and
+applying $\langle g;v_1,\dots,v_{m-1}\rangle$ to $w$ evaluates the body of $g$ in $x_1{:}v_1,\dots,x_m{:}w$.
+\end{definition}
+
+\begin{definition}[Lifting]\label{def:lift}
+$c(e)$ replaces each recursor by a call. Let $\natrec(e_0;k.i.e_1;e)$ occur where the variables
+$\vec x$ are in scope. Choose new names $g$ and $n$, add the definition
+\[
+\mathsf{fun}\ g\,\vec x\,n=\mathsf{if}\ n=0\ \mathsf{then}\ c(e_0)\ \mathsf{else}\
+\letin k{n-1}{\letin i{g\,\vec x\,k}{c(e_1)}}
+\]
+and put $g\,\vec x\,c(e)$ for the recursor. For lists the case distinction binds $h$ and $l$, and
+$i$ is $g\,\vec x\,l$. All bound names are different.
+\end{definition}
+
+\begin{definition}
+The relation $v\sim_\tau a$ between closed target values and elements of $\den\tau$: $v\sim_\nat n$ if $v$ is the integer $n$;
+for pairs and lists componentwise; $v\sim_{\tau\to\tau'}f$ if for all $w\sim_\tau a$ the application of
+$v$ to $w$ has a value $u$ with $u\sim_{\tau'}f(a)$. For environments, $\rho\sim\delta$ if
+$\rho(x)\sim\delta(x)$ for every variable of $\delta$; $\rho$ may have more variables.
+\end{definition}
+
+\begin{theorem}[Lifting preserves values]\label{thm:lift}
+Let $\Delta\vdash e:\tau$ in the intermediate language, let $\delta$ be an assignment for $\Delta$ and $\rho\sim\delta$. In every program that
+contains the definitions generated for $e$, there is $v$ with $\rho\vdash c(e)\evals v$ and
+$v\sim_\tau\den e\delta$.
+\end{theorem}
+\begin{proof}
+By induction on $e$. Variables, numbers, pairs, projections, lists and $\mathsf{let}$ are immediate.
+
+\emph{$\lambda x.e$}: the value is the closure $\langle\lambda x.c(e),\rho\rangle$. Applied to $w\sim a$ it evaluates
+$c(e)$ in $(\rho,x{:}w)\sim(\delta,x{:}a)$, and the induction hypothesis applies. \emph{$e\,e'$}: by the
+definition of $\sim_{\tau\to\tau'}$.
+
+\emph{$\natrec(e_0;k.i.e_1;e)$.} Let $r$ be the sequence of values for $\delta$. We show by induction on
+$n$: if $\rho'\sim\delta$, then $g\,\rho'(\vec x)\,n$ has a value $v_n\sim r(n)$. The body is
+evaluated in an environment $\rho''$ that gives to $\vec x$ the values $\rho'(\vec x)$ and to the last parameter the value $n$, so
+$\rho''\sim\delta$. If $n=0$, the test is true, and the induction hypothesis for $e_0$
+gives a value related to $\den{e_0}\delta=r(0)$. For $n+1$ the test is false, $k$ gets the value $n$, the recursive
+call has a value $v_n\sim r(n)$ by the inner induction, and the induction hypothesis for $e_1$ in
+$(\rho'',k{:}n,i{:}v_n)\sim(\delta,k{:}n,i{:}r(n))$ gives a value related to $r(n+1)$. Finally
+$c(e)$ evaluates to the integer $\den e\delta$ by the induction hypothesis, so the call $g\,\vec x\,c(e)$ has a value related to
+$r(\den e\delta)$. \emph{$\listrec$}: the same, by induction on the length of the list.
+\end{proof}
+
+The compiler generates better code than Definition~\ref{def:lift}. Three of its improvements are covered by the same proof.
+
+\begin{proposition}\label{prop:opt}
+Theorem~\ref{thm:lift} stays true with these changes.
+\begin{enumerate}[label=(\alph*),nosep]
+\item If $i$ does not occur in $e_1$, the recursive call is not generated.
+\item In $\letin xa{c(e)}$, where $x$ is the $k$ or $i$ of Definition~\ref{def:lift}, the expression $a$ is substituted for $x$ in $c(e)$, also
+under $\lambda$.
+\item If the result type of the recursor is $\sigma\to\tau$, then $g$ gets one more parameter $y$, and the branches
+are $c(d)$ for a branch $\lambda y.d$, and $c(e_j)\,y$ otherwise.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(a) The value of $e_1$ does not depend on $i$, so the induction hypothesis for $e_1$ can be used without a
+value for $i$.
+
+(b) Let $a$ have the value $w\sim b$ in $\rho$. We repeat the proof of Theorem~\ref{thm:lift} for
+$c(e)[a/x]$ and environments $\rho'$ that extend $\rho$ by variables bound in $e$. These do not occur in $a$, as all bound names are
+different. So $a$ has the value $w$ in each of these environments, and this is the case of the variable $x$. If $x$ occurs in the argument of a lifted recursor
+inside $e$, it is in that argument or one of the parameters $\vec x$ of the generated function; then $a$ is passed there, and has the
+same value. All other cases are unchanged. Evaluation has no effects, so it does not matter how often $a$ is evaluated.
+
+(c) Now $p_n=\langle g;\rho(\vec x),n\rangle$ is a partial application. We show $p_n\sim_{\sigma\to\tau}r(n)$
+by induction on $n$. Let $w\sim_\sigma b$. Applying $p_n$ to $w$ evaluates the body with $y{:}w$. For $n=0$ and
+$e_0=\lambda y.d$, the hypothesis for $d$ gives a value related to
+$\den d(\delta,y{:}b)=r(0)(b)$; if $e_0$ is not a $\lambda$, use the definition of
+$\sim_{\sigma\to\tau}$. For $n+1$, $i$ has the value $p_n\sim r(n)$, and one argues in the same way with $e_1$.
+\end{proof}
+
+Part (b) is about values and not about time: a call that is substituted at two places runs twice. The
+compiler substitutes a recursive call only if it is a partial application or occurs once and not under $\lambda$;
+otherwise it writes $\mathsf{let}$. There is one more improvement, seen in the example $\mathit{add}$: if the whole body
+of a definition $f$ is a recursor on one of its parameters, then $f$ itself takes the role of $g$. Its other parameters do not
+change in the recursive calls, except those of kind (c), so the inductions above apply to it as well.
+
+\section{The result}
+
+\begin{theorem}\label{thm:main}
+Let $t$ be a closed term of the core and $c$, $\er$ as above.
+\begin{enumerate}[label=(\alph*),nosep]
+\item If $t:\Nat$, then $c(\er(t))$ evaluates to the integer $\den t$. If the evaluator of ODL reduces $t$ to a numeral,
+it is the same number.
+\item If $t:\Nat\to\Nat$, then $c(\er(t))$, applied to the integer $n\ge0$, evaluates to $\den t(n)$.
+\item If $t:\Pi(x:\Nat).\Sigma(v:\Nat).P$, then $c(\er(t))$, applied to $n\ge0$, evaluates to a number $m$
+such that $P$ is true for $x=n$ and $v=m$.
+\end{enumerate}
+All these evaluations terminate.
+\end{theorem}
+\begin{proof}
+(a) $\den t=\den{\er(t)}$ by Theorem~\ref{thm:erase} and the definition of $\Rel_\Nat$, and the program evaluates to it by
+Theorem~\ref{thm:lift}. The second sentence is Lemma~\ref{lem:sound}. (b) is the same with the relations for
+$\Nat\to\Nat$ at the argument $n$. (c) The erased type is $\nat\to\nat$. By the relations the program
+returns the first component $m$ of $\den t(n)$. The pair $\den t(n)$ is an element of the meaning of
+$\Sigma(v:\Nat).P$ at $x=n$ by Lemma~\ref{lem:sound}, so $P$ is true for $v=m$.
+\end{proof}
+
+Part (c) is the purpose of the compiler: one writes a function together with the proof of its specification, the kernel
+checks both, and the program that runs contains only the function. Termination was not assumed
+anywhere. It follows because every recursion in the source is structural.
+
+\section{What is proved and what is not}
+
+\begin{center}\small
+\begin{tabular}{@{}p{0.5\textwidth}p{0.44\textwidth}@{}}
+\textbf{statement} & \textbf{status} \\[2pt]
+the source definitions have their types & checked by the kernel of \MKTDthree{} at every compilation \\
+erasure and lifting preserve values, for the core & proved in this paper, on paper \\
+sums and binary trees & the clauses are analogous; not written out \\
+type parameters and the reduction of types by definitions & described; not proved \\
+the passes in Standard ML compute $\er$ and $c$ & not proved \\
+the intermediate program is well typed & checked after every pass \\
+printing, names, precedence & not proved \\
+our target semantics agrees with CakeML on the fragment used & not proved \\
+CakeML code has been compiled and run & no: there is no CakeML compiler in the workspace \\
+\end{tabular}
+\end{center}
+
+\paragraph{Why CakeML.} The CakeML project has a compiler from its source language to machine code that is verified in the
+proof assistant HOL4 with respect to a formal semantics of the source. So a proof about the
+translation to CakeML could be joined to a proof about the machine code. For Standard ML with Poly/ML this last part has to
+be trusted. To join them, Theorem~\ref{thm:main} would have to be stated with the semantics of CakeML, and
+formalised.
+
+\paragraph{Limits of the statement.} The relation $v\sim_\nat n$ needs unbounded integers, which CakeML has and which the Standard ML
+output takes from \raw{IntInf}. Generated functions assume that arguments are not negative: on a
+negative integer the recursion would not reach $0$. The generated main program checks its input, but another caller has to do
+this itself. The theorem does not speak about memory: recursion to depth $n$ needs a stack of this depth.
+\end{document}
