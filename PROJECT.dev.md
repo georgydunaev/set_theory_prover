@@ -120,7 +120,7 @@ paths are relative to it: `use "mktd3/dependent_eval.ML"`):
   `signature THM_KERNEL`.
 - **MKTD1 library:** `program/types/`. Theorems are built only through kernel rules. An index
   entry (`types/entries.ML`) holds a formula; the proof that backs it is linked in
-  `MKTD1_html_generator.ML` (`lookup_thm_kernel_witness`).
+  `site/mktd1_entry_data.ML` (`lookup_thm_kernel_witness`).
 - **MKTD3 trusted base:** `program/mktd3/dependent_syntax.ML`, `dependent_eval.ML`,
   `dependent_typechecker.ML` (invariants in `dependent_typechecker.ML.dev.md`). The library
   `program/mktd3/verified_theorems.ML` checks every record at load time.
@@ -134,7 +134,7 @@ paths are relative to it: `use "mktd3/dependent_eval.ML"`):
   (with a list of where the code departs). `formal/lean/` is an optional development aid for
   checking ideas in those articles; it is not part of them and not a project goal.
 - **Generators** read the libraries and write HTML, JSON and text only. They must not define
-  mathematics. One per system: `MKTD1_html_generator.ML`, `MKTD2_html_generator.ML`,
+  mathematics. One per system: `MKTD1_html_generator.ML` (its parts are `mktd1_*.ML`), `MKTD2_html_generator.ML`,
   `MKTD3_html_generator.ML` (the last two share `dependent_html_common.ML`), each started by
   `export_MKTDn.ML` and published by `tools/publish_pages.py` (owner `MKTDn`).
 - **Names** (operator, 2026-12-09): a file that belongs to one system has the system as a prefix,

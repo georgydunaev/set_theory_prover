@@ -26,7 +26,7 @@ REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 P="${REPO}/program"
 H="${REPO}/build/heap"
 mkdir -p "${H}"
-GENERATORS='^program/site/(MKTD[123]_html_generator|dependent_html_common|symbol_pages|ast_linked_printer|glossary_page|export_[A-Za-z0-9_]+)\.ML$'
+GENERATORS='^program/site/(mktd1_[a-z_]+|MKTD[123]_html_generator|dependent_html_common|symbol_pages|ast_linked_printer|glossary_page|export_[A-Za-z0-9_]+)\.ML$'
 
 # [WHY] 2026-12-08: the site export also loads from this heap, so everything the library load
 # reads is fingerprinted: the .ML sources, the entry order files program/types/*.txt

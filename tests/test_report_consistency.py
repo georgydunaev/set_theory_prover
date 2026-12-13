@@ -86,7 +86,7 @@ class ReportConsistency(unittest.TestCase):
         self.assertEqual(names, {"TNat", "Succ"})
 
     def test_recursion_release_preserves_conditional_scope(self):
-        source = (ROOT / 'program/site/MKTD1_html_generator.ML').read_text()
+        source = (ROOT / 'program/site/mktd1_symbol_index.ML').read_text()
         self.assertNotIn('Formalized and verified the NBG/MK Transfinite Recursion Theorem', source)
         self.assertIn('These results do not construct a global recursion witness.', source)
         self.assertIn('Entries thm_approx_coherence_on_overlap and thm_recursion_graph_unique derive approximation coherence and uniqueness for class functions with domain On.', source)

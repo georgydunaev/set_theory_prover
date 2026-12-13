@@ -88,7 +88,7 @@ def link_text(path, source, proofs, names):
         path.write_text("".join(pieces))
 
 
-# [WHY] #8224: write_derivation (MKTD1_html_generator.ML) records, per proof constructor, the
+# [WHY] #8224: write_derivation (mktd1_outline.ML) records, per proof constructor, the
 # step with the shortest sequent and its premises, and saves them as data. This step reads that
 # file; it does not parse the derivation pages.
 EXAMPLES = "MKTD1_constructor_examples.json"

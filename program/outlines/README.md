@@ -24,7 +24,7 @@ Layout (operator 2026-12-08):
   kernel declarations whose type is a sort or a type family (`ListW : Type_0 -> Type_0`) are Typ,
   the other constants Symb; MKTD1: the sorts (kind Sort; a family of sorts such as Expression is
   Sort Schema), membership, class comprehension, and the primitive logical and syntactic notation,
-  `MKTD1_html_generator.ML`, `write_outline`);
+  `mktd1_outline.ML`, `write_outline`);
 - a symbol (kind Symb, formerly Con) is declared with its type at the metalevel
   (`Symb In : Class × Class → Fm`; MKTD3 `Symb In : Class → Class → Prop`); its notation, if
   any, is the separate command after it (`Notation In   x ∈ y`; in MKTD3 the printer's output
