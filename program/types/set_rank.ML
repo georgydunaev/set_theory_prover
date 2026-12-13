@@ -249,4 +249,60 @@ in
     DefGen.verify "thm_set_rank_is_least_stage" (andE2 lem_canonical)
   val thm_set_rank_graph_laws = DefGen.verify "thm_set_rank_graph_laws"
     (use (freshAll lem_least_rank_laws [eSetRankGraph]) thm_set_rank_is_least_stage)
+
+  (* The ranks of {}, {y} and the first numerals, from the recursion law
+     rank(x) = U {succ(rank(y)) | y in x}. *)
+  local
+    val Q = eSetRankGraph
+    fun rank x = app Q x
+    val recursion = andE1 (andE2 (fwd (unf def_rank_laws_cert [Q,stageGraph]) thm_set_rank_graph_laws))
+    (* s : x set  ==>  rank x = U (successors Q x) *)
+    fun rankEq s = use (allE recursion [valOf (setPart (concl s))]) s
+    (* s : x set  ==>  rank x in On *)
+    fun rankOn s = andE1 (andE1 (use (allE thm_set_rank_is_least_stage [valOf (setPart (concl s))]) s))
+    (* m : z in U (successors Q x)  ==>  k y (y in x) (z in succ(rank y)) *)
+    fun fromRank x m k =
+      let val (z,_) = dest_in (concl m)
+      in unionElim m (fn u => fn info =>
+           choose (andE2 (fwd (kappa_iff (successors Q x) u) (andE1 info))) (fn y => fn yInfo =>
+             k y (andE1 yInfo) (rw (andE2 yInfo) (In z (succ (rank y))) (lift (gl_of yInfo) (andE2 info))))) end
+    val setEmpty = in_set (andE1 (fwd (unf def_inductive_class_cert [om]) thm_3_59_omega_inductive))
+    fun setSingleton s =
+      let val y = valOf (setPart (concl s))
+          val pair = use (allE (EqSubst.freshen (Thm.PairSetAx (LVariable_id vA) (LVariable_id vB))) [y,y]) (andI s s)
+      in rw (lift (gl_of s) (freshAll thm_upair_diag_eq_singleton [y])) (Set (sng y)) pair end
+    val zv = DefGen.fresh_var ()
+    val z = EVar zv
+    val rankEmpty =
+      let
+        val U = cup (successors Q emp)
+        val down = subI U emp zv (fromRank emp (hyp [In z U] (In z U)) (fn y => fn my => fn _ =>
+          botE (negE (lift (gl_of my) (freshAll thm_not_in_emptyset [y])) my) (In z emp)))
+      in eqTrans (rankEq setEmpty) (eqI down (freshAll thm_emptyset_subclass_all [U])) end
+    val rankSingleton = generalize vy (fn y =>
+      let
+        val g = [Set y]
+        val setY = hyp g (Set y)
+        val x = sng y
+        val U = cup (successors Q x)
+        val r = succ (rank y)
+        val down = subI U r zv (fromRank x (hyp (In z U :: g) (In z U)) (fn w => fn mw => fn zIn =>
+          rw (andE2 (fwd (elem def_singleton_cert [y] w) mw)) (In z r) zIn))
+        val my = bwd (elem def_singleton_cert [y] y) (andI setY (eqRefl g y))
+        val up = subI r U zv (unionIntro (successorIn Q my (in_set (succOn (rankOn setY))))
+                                         (hyp (In z r :: g) (In z r)))
+      in impI (eqTrans (rankEq (setSingleton setY)) (eqI down up)) end)
+    (* s : y set,  eq : rank y = a  ==>  rank {y} = succ a *)
+    fun next s eq =
+      let val (_,a) = dest_eq (concl eq)
+          val y = valOf (setPart (concl s))
+          val law = use (allE rankSingleton [y]) s
+      in rw eq (Eq (rank (sng y)) (succ a)) law end
+  in
+    val thm_set_rank_emptyset = DefGen.verify "thm_set_rank_emptyset" rankEmpty
+    val thm_set_rank_singleton = DefGen.verify "thm_set_rank_singleton" rankSingleton
+    val thm_set_rank_one = DefGen.verify "thm_set_rank_one" (next setEmpty rankEmpty)
+    val thm_set_rank_two = DefGen.verify "thm_set_rank_two"
+      (next (setSingleton setEmpty) thm_set_rank_one)
+  end
 end;

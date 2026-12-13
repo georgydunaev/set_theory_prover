@@ -105,6 +105,10 @@ struct
     | "thm_set_rank_graph_is_class_function" => SOME thm_set_rank_graph_is_class_function
     | "thm_set_rank_is_least_stage" => SOME thm_set_rank_is_least_stage
     | "thm_set_rank_graph_laws" => SOME thm_set_rank_graph_laws
+    | "thm_set_rank_emptyset" => SOME thm_set_rank_emptyset
+    | "thm_set_rank_singleton" => SOME thm_set_rank_singleton
+    | "thm_set_rank_one" => SOME thm_set_rank_one
+    | "thm_set_rank_two" => SOME thm_set_rank_two
     | "thm_class_universe_indexed_union_closed" => SOME thm_class_universe_indexed_union_closed
     | "thm_class_universe_eq_von_neumann_stage" => SOME thm_class_universe_eq_von_neumann_stage
     | "thm_hf_not_class_universe" => SOME thm_hf_not_class_universe

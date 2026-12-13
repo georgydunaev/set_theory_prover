@@ -278,6 +278,10 @@ thm_set_rank_is_least_stage
 thm_set_rank_graph_laws
   lem_set_rank_function_exists
   lem_set_rank_function_unique
+thm_set_rank_emptyset
+thm_set_rank_singleton
+thm_set_rank_one
+thm_set_rank_two
 thm_class_universe_indexed_union_closed
 thm_class_universe_eq_von_neumann_stage
   lem_indexed_union_closed_universe_eq_stage

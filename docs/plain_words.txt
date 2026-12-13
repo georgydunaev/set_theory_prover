@@ -675,6 +675,18 @@ The rank of a set x is the least ordinal whose stage includes x.
 @ thm_set_rank_graph_laws
 SetRankGraph satisfies the rank laws for the stages given by VStageGraph.
 
+@ thm_set_rank_emptyset
+The rank of the empty set is the empty set, that is, 0.
+
+@ thm_set_rank_singleton
+For a set y, the rank of {y} is the successor of the rank of y.
+
+@ thm_set_rank_one
+The rank of the singleton of the empty set is 1, the successor of 0.
+
+@ thm_set_rank_two
+The rank of the singleton of the singleton of the empty set is 2, the successor of 1.
+
 @ thm_class_universe_indexed_union_closed
 If U is a class-universe, I is a member of U, and f sends each member of I to a member of U, then the union of the values of f on I is a member of U.
 
