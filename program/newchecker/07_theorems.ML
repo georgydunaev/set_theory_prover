@@ -227,8 +227,31 @@ struct
   val Weak = app o par (Weak_Stmt_Expression,Weak_prf);
   val InCtx = app o par (InCtx_Stmt_Expression,InCtx_prf);
 
-  val Credo : Thm -> Thm = app (Credo_Stmt_Expression, Credo_prf);
-  val Omnis : Thm -> Thm = app (Omnis_Stmt_Expression, Omnis_prf);
+  (* [WHY] SOUNDNESS (#8239, docs/models/mktd1_model.tex, theorem "Soundness on the admissible
+     fragment"): Holds(T, S) says that S has a plain derivation, so Omnis needs two facts.
+     (1) Every derived statement whose theory is not the constant F has a plain derivation. Credo
+         could break this: Holds(T, S) with a free code variable gives a derivation of each
+         instance of S, not of S itself. So for such a theory Credo takes only an S without free
+         code variables, and no theory variable.
+     (2) A plain derivation of S gives one of each instance of S: free_codes_stmt admits only
+         statements for which this is proved, and refuses the others. *)
+  fun syntax_guard (rule: string) (s: Stmt.Expression) : Variable list =
+    KernelDefinitions.free_codes_stmt s
+      handle KernelDefinitions.KernelDefinitionError why => raise (excErr (rule ^ ": " ^ why))
+  fun Omnis_guard (s: Stmt.Expression) : Stmt.Expression =
+    (ignore (syntax_guard "Omnis" s); Omnis_Stmt_Expression s)
+  fun Credo_guard (s: Stmt.Expression) : Stmt.Expression =
+    let val concl = Credo_Stmt_Expression s
+    in
+      case concl of
+        EInject (HA (ApStmt (EInject (HI IpFau), _, _))) => concl
+      | _ =>
+        if List.null (syntax_guard "Credo" concl) then concl
+        else raise (excErr "Credo: a statement of a theory other than F may not have free code variables (#8239)")
+    end
+
+  val Credo : Thm -> Thm = app (Credo_guard, Credo_prf);
+  val Omnis : Thm -> Thm = app (Omnis_guard, Omnis_prf);
 
   val Ident = par2 (Ident_Stmt_Expression , Ident_prf );
 
@@ -766,8 +789,8 @@ struct
     | PA12_prf => A12_Stmt_Expression
     | PA13_prf => A13_Stmt_Expression
     | _ => case p of
-      PCredo_prf     (p1) => Credo_Stmt_Expression (premise p1)
-    | POmnis_prf     (p1) => Omnis_Stmt_Expression (premise p1)
+      PCredo_prf     (p1) => Credo_guard (premise p1)
+    | POmnis_prf     (p1) => Omnis_guard (premise p1)
     | PInT_prf       (p1) => (InT_guard p1; InT_Stmt_Expression (premise p1))
 
     | PMP_prf (p1,p2) => MP_Stmt_Expression (premise p1) (premise p2)

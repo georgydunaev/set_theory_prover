@@ -1522,7 +1522,8 @@ fun soundness_of_F_axm_entry_fm () = (
 );
 
 (* Omnis (kernel rule POmnis_prf, Thm.Omnis): from a derivation of (T, G |- phi) in any theory T,
-   derive (F, [] |- Holds(T, G |- phi)). Displayed for T = F and G = []:
+   derive (F, [] |- Holds(T, G |- phi)). The premise has no free variable of sort Variable or Type
+   (KernelDefinitions.free_codes_stmt, #8239). Displayed for T = F and G = []:
    premise <<alpha>>, conclusion Holds(F, [] |- alpha). *)
 fun omnis_rul () : Rule = (
   let

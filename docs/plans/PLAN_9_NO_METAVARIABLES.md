@@ -212,10 +212,17 @@ discharges.
 ### 2.9 Reflection rules
 1. **`Omnis` on open premises.** `(W, C ⊢ u)` with free code variables gives
    `(ℱ, [] ⊢ Holds(W, C ⊢ u))` with the same free variables; `ForaR` then closes them. Soundness
-   needs lemma S4 (§4). Until S4 is written in the model, `Omnis` on an open premise is marked
-   the same way as an unchecked postulate, so dependent entries show it.
+   needs lemma S4 (§4). Done 2026-12-13, with S4 written, so no marking is needed. S4 is false
+   for free variables of the sorts `Variable` and `Type`, so `Omnis` refuses them, and it refuses
+   every node whose variables it cannot see (`free_codes_stmt`, `06_definitions.ML`). `Credo` on a
+   statement that is not in ℱ needs a statement without free code variables: otherwise
+   `(𝒯, C ⊢ u)` could be derived without a plain derivation, and S4 could not be applied.
+   `ForaR` closes `𝛗` when it is a whole slot of `Holds` (`Holds(W, [𝛗] ⊢ 𝛗)`). **Open:** inside a
+   compound quotation (`Holds(W, [] ⊢ ‹⟦𝛗⟧ ⟶ ⟦𝛗⟧›)`) the substitution is still refused.
 2. With 2.9.1 and S4, `axm_meta_instantiation` and `axm_meta_generalisation` become **theorems**:
    derive the inner sequent once with variables, then apply `Omnis` and `ForaR`.
+   **Two obstacles found in step 9:** both schemas have `v : Variable` and `A : Type` free in the
+   inner sequent, which S4 does not cover; and `ForaR` does not enter a compound quotation.
    `axm_meta_class_comprehension` and `def_class_conditional` become instances of the closed
    `ComprAx` and `IfDef`. Remove them from `general_definition_allowlist`
    (`06_definitions.ML`). Which of `axm_meta_conecessitation`, `thm_loeb`,
@@ -245,7 +252,7 @@ discharges.
 | S1 | Substitution lemma for code variables with capturing splice: `V(e[‹φ›/𝛗], ρ) = V(e, ρ[𝛗 := t])` for `φ ∈ Fm₀⁺` with value `t` at `ρ`, no code variable of `φ` captured. Written: model paper, lemma "Splicing a code". | `ForaL` with a code instance |
 | S2 | `ForaR`/`ExisL` over a syntax sort: the quantifier ranges over R-values (`Fm₀`, `Class₀`, `{𝒯, ℱ}`, user names, annotations). | `ForaR` over codes |
 | S3 | Name spaces: no R-value contains an eigenvariable name, so `y ∉ FV(ρ(𝛗))`. | eigenvariable condition with `⟦𝛗⟧` in the context |
-| S4 | Instantiation closure of plain derivations: if `D` derives `S` with free code variables, then `D[σ]` derives `S[σ]` for every R-substitution `σ`. Induction on `D`, using S1 and S3. | `Omnis` on open premises; the clause `Holds(𝒯, ·)`; deriving `axm_meta_instantiation` |
+| S4 | Instantiation closure of plain derivations: if `D` derives `S` with free code variables, then `D[σ]` derives `S[σ]` for every R-substitution `σ` of the variables of sorts `Fm`, `Class.Expression`, `Ctx` and `Theory` (false for `Variable` and `Type`). Written: model paper, lemma "Instances of a plain derivation". | `Omnis` on open premises; the clause `Holds(𝒯, ·)`; deriving `axm_meta_instantiation` |
 | S5 | Normal form: the two rewrites of §1.3 terminate, the normal form is unique, and valuation does not change. | structural equality |
 | S6 | `Fm₀⁺` comprehension holds in `M_κ`. Written: model paper, item "Comprehension". | `ComprAx` with `⟦𝛗⟧` |
 | S7 | The measure `(m(e), |e|)` still decreases: `⟦v⟧` with an R-variable splices a tree with `m = 0`; a quantifier over a syntax sort recurses on its body. | well-definedness of `V` |
@@ -363,6 +370,7 @@ display changes (steps 7, 10, 11).
    changes were needed: the eigenvariable condition looks at the formulas of the sequent, not at
    their codes (a repair), and `⟦𝛗⟧[x/x]` is `⟦𝛗⟧`. Open: the laws that wait for step 7 (§2.7.5).
 9. `VTheory`/`TTheory` (§2.1.2), `𝒲` as a variable, delete `ℰ`, `Omnis` on open premises (§2.8, §2.9.1).
+   Done 2026-12-13. Also repaired: a body of Fm₀⁺ took a reflective class term in `ForaL`.
 10. Meta-schemata as theorems; shorter allow-list (§2.9.2).
 11. Delete `EEval`, `VDec`, `CF`, `CondFm` and the remaining letters (§2.1.3, §3.3).
 12. Documents and generators (§5, §6), with the lemmas S1–S8 written in the model paper.

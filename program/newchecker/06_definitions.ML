@@ -77,6 +77,9 @@ sig
      instance guard for eigenvariable names (07_theorems.ML, #8237) *)
   val free_vars_fm : Truth.Expression -> Variable list
   val free_vars_cl : Class.Expression -> Variable list
+  (* the free variables of sorts Fm, Class.Expression, Ctx and Theory of a statement; raises
+     KernelDefinitionError outside the fragment admitted by Omnis and Credo (#8239) *)
+  val free_codes_stmt : Stmt.Expression -> Variable list
   val def_count : unit -> int
   val list_registered_names : unit -> string list
 
@@ -295,6 +298,129 @@ struct
       | _ => []
 
   fun free_vars_fm (f: Truth.Expression) : Variable list = free_vars_truth [] f
+
+  (* [WHY] SOUNDNESS (PLAN_9 sections 2.9.1 and 4, #8239): (F, [] |- Holds(S)) speaks about every
+     value of the free code variables of S, so a derivation of S must stay one under every instance
+     (docs/models/mktd1_model.tex, lemma "Instances of a plain derivation"). The lemma covers free
+     variables of sorts Fm, Class.Expression, Ctx and Theory. It fails for the sorts Variable and
+     Type: a step may use that a generic name differs from another name. This traversal is a
+     whitelist. It returns the free variables of the four sorts and raises an error for a free
+     variable of sort Variable or Type, for a node whose variables it cannot see (eval, a computed
+     antiquotation, FV, Enc, FFI, IFV, ...), and for one name used at two sorts: an EVar carries
+     no sort, so a binder of that name would bind both uses. env lists the binders with their
+     types, uses the free occurrences with their sorts; TClass stands for all object sorts. *)
+  fun free_codes_stmt (s: Stmt.Expression) : Variable list =
+    let
+      fun refuse why = raise KernelDefinitionError ("a statement inside Holds " ^ why ^ " (#8239)")
+      val uses = ref []
+      val code_sorts = [TTruth_Expression, TClass_Expression, TCtx, TTheory]
+      val syntax_sorts = TVariable :: TType :: code_sorts
+      fun mem_ty ty tys = List.exists (fn u => u = ty) tys
+      fun bound_type env v = List.find (fn (w, _) => Variable_eq v w) env
+      fun bound_at ty env v =
+        case bound_type env v of SOME (_, u) => u = ty | NONE => false
+      (* a name is literal, or a bound variable of sort Variable *)
+      fun name env (IVariable_t n) =
+        case n of
+          EInject (IName_Expre (HS _)) => ()
+        | EVar v => if bound_at TVariable env v then name env v
+                    else refuse "has a free variable of sort Variable"
+        | _ => refuse "has a computed variable name"
+      fun use ty v =
+        if List.exists (fn (w, u) => Variable_eq v w andalso u <> ty) (!uses)
+        then refuse "uses one name at two sorts"
+        else uses := (v, ty) :: !uses
+      fun object env v =
+        (name env v;
+         case bound_type env v of
+           SOME (_, ty) => if mem_ty ty syntax_sorts then refuse "uses a bound syntax variable as an object" else ()
+         | NONE => use TClass v)
+      fun code ty env v =
+        (name env v;
+         case bound_type env v of
+           SOME (_, u) => if u = ty then () else refuse "uses a bound variable at another sort"
+         | NONE => use ty v)
+      fun annotation env ty =
+        if mem_ty ty (TClass :: TSet :: TFamily :: TTruth :: syntax_sorts) then ()
+        else case ty of
+          EVar a => if bound_at TType env a then () else refuse "has a free variable of sort Type"
+        | EAnti (EVar a) => if bound_at TType env a then () else refuse "has a free variable of sort Type"
+        | _ => refuse "has a type annotation whose variables are not checked"
+      fun bind env (x, ty) = (name env x; annotation env ty; (x, ty) :: env)
+      fun binder env (Fm_TyBound_id (TyBound_id (TyVariable_id b, p))) = fm (bind env b) p
+      (* let and explicit substitution: the bound variable is an object variable *)
+      and local_env env (va, b) =
+        case va of
+          EInject (HLO (VClass c)) => (class env c; bind env (b, TClass))
+        | EInject (HLO (VTruth p)) => (fm env p; bind env (b, TTruth))
+        | _ => refuse "binds a syntax variable by let or substitution"
+      and value env va =
+        case va of
+          EInject (HLO (VClass c)) => class env c
+        | EInject (HLO (VTruth p)) => fm env p
+        | _ => refuse "applies a symbol to an argument that is not a class or a formula"
+      and class env t =
+        case t of
+          EVar v => object env v
+        | EInject (HC hc) =>
+            (case hc of
+               CpKappa b => binder env b
+             | CpEps b => binder env b
+             | CpEpsClass b => binder env b
+             | CpBinder (_, b) => binder env b
+             | CpSymbol (_, _, vals) => List.app (value env) vals
+             | _ => refuse "contains FV, CtxFV or Enc")
+        | EIf (p, a, b) => (fm env p; class env a; class env b)
+        | ESubst (c, va, b) => class (local_env env (va, b)) c
+        | ELet (c, va, b) => class (local_env env (va, b)) c
+        | EAnti (EVar v) => code TClass_Expression env v
+        | _ => refuse "contains a class term whose variables are not checked"
+      and fm env f =
+        case f of
+          EVar v => object env v
+        | EInject (HP hp) =>
+            (case hp of
+               TpBot => ()
+             | TpTop => ()
+             | TpNeg p => fm env p
+             | TpImpl (p, q) => (fm env p; fm env q)
+             | TpIff (p, q) => (fm env p; fm env q)
+             | TpAnd (p, q) => (fm env p; fm env q)
+             | TpOr (p, q) => (fm env p; fm env q)
+             | TpFora b => binder env b
+             | TpExis b => binder env b
+             | TpBinder (_, b) => binder env b
+             | TpIn (a, b) => (class env a; class env b)
+             | TpSymbol (_, _, vals) => List.app (value env) vals
+             | TpHolds st => stmt env st
+             | _ => refuse "contains FFI, IFV or CtxIFV")
+        | EIf (p, q, r) => (fm env p; fm env q; fm env r)
+        | ESubst (p, va, b) => fm (local_env env (va, b)) p
+        | ELet (p, va, b) => fm (local_env env (va, b)) p
+        | EAnti (EVar v) => code TTruth_Expression env v
+        | _ => refuse "contains a formula whose variables are not checked"
+      and slot env u =
+        case u of
+          EVar v => code TTruth_Expression env v
+        | EInject (HQuote f) => fm env f
+        | _ => refuse "contains a computed formula code"
+      and stmt env st =
+        case st of
+          EInject (HA (ApStmt (th, ctx, u))) =>
+            ((case th of
+                EVar v => code TTheory env v
+              | EInject (HI _) => ()
+              | _ => refuse "contains a computed theory");
+             (case ctx of
+                EVar v => code TCtx env v
+              | EInject (HX (XCtx l)) => List.app (slot env) l
+              | _ => refuse "contains a computed context");
+             slot env u)
+        | _ => refuse "is not given literally"
+      val _ = stmt [] s
+    in
+      dedup_vars (List.map #1 (List.filter (fn (_, ty) => mem_ty ty code_sorts) (!uses)))
+    end
   fun free_vars_cl (t: Class.Expression) : Variable list = free_vars_class [] t
 
   (* Two-level stratification guard (FACTBOOK section 6, strata):

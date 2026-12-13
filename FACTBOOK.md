@@ -124,8 +124,11 @@ written `∀(𝒲 : Theory). …`; there is no constant for an arbitrary theory.
 𝒯 is recursively axiomatised and incomplete; ℱ is complete and not recursively axiomatised. The
 axioms, definitions and logical rules belong to 𝒯; only the reflection rules are specific to ℱ
 (operator, 2026-12-03, departure D7):
-- `Omnis`: from a derivation of `(W, Γ ⊢ φ)` infer `(ℱ, [] ⊢ Holds(W, Γ ⊢ φ))`.
-- `Credo`: from `(ℱ, [] ⊢ Holds(S))` infer `S`.
+- `Omnis`: from a derivation of `(W, Γ ⊢ φ)` infer `(ℱ, [] ⊢ Holds(W, Γ ⊢ φ))`. The premise may have
+  free variables of the sorts Fm, Class.Expression, Ctx and Theory, but none of the sorts Variable
+  and Type (docs/models/mktd1_model.tex, lemma "Instances of a plain derivation").
+- `Credo`: from `(ℱ, [] ⊢ Holds(S))` infer `S`. If `S` is not in ℱ, it has no free variable of a
+  syntax sort.
 - `InT` (`rul_in_t`): from `(ℱ, Γ ⊢ φ)`, derived without `Omnis`, `Credo` and unchecked general
   definitions, infer `(𝒯, Γ ⊢ φ)`. The kernel states the axioms in ℱ and checks the whole proof
   of the premise; so every axiom and definition is available in 𝒯 as well.

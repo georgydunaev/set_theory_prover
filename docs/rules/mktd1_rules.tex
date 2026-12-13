@@ -250,6 +250,10 @@ $W[T/W]=T$ for $T\in\{\T,\F\}$, and $W[W'/W]=W'$ unless a binder around the occu
 name $W'$. The splice $\aq{\alpha}$ does not depend on $W$, because a tree of $\Fm_0$ has no theory
 place. An occurrence inside the quoted formula or context of a $\Holds$ is not replaced; the
 substitution is refused.
+A slot of $\Holds$ that is a formula variable $\alpha$ itself is replaced by the code, as in
+$\Holds(\F,[\alpha]\vdash\alpha)[\q{\psi}/\alpha]=\Holds(\F,[\q{\psi}]\vdash\q{\psi})$. If $\alpha$ stands inside a
+larger quotation, as in $\q{\aq{\alpha}\to\aq{\alpha}}$, the substitution is refused; so
+$\proofctor{ForaR}$ cannot bind $\alpha$ there yet.
 
 \section{Class-theory axioms and extension rules}\label{sec:axioms}
 
@@ -392,9 +396,9 @@ the stored proof (\#8220).
 
 Three rules relate theories and internalize derivability via $\Holds$:
 \begin{mathpar}
-\inferrule{(W, C \vdash u)}{(\F, [\,] \vdash \Holds(W, C \vdash u))}\ \proofctor{Omnis}
+\inferrule{(W, C \vdash u) \\ \mathsf{codes}(W, C \vdash u)\ \text{defined}}{(\F, [\,] \vdash \Holds(W, C \vdash u))}\ \proofctor{Omnis}
 \and
-\inferrule{(\F, [\,] \vdash \Holds(S))}{S}\ \proofctor{Credo}
+\inferrule{(\F, [\,] \vdash \Holds(S)) \\ S\text{ in }\F\ \text{or}\ \mathsf{codes}(S)=\emptyset}{S}\ \proofctor{Credo}
 \and
 \inferrule{(\F, C \vdash u) \\ \mathsf{plain}(\mathcal D)}{(\T, C \vdash u)}\ \proofctor{InT}
 \end{mathpar}
@@ -403,6 +407,18 @@ $\mathsf{plain}(\mathcal D)$ (\code{InT\_guard} in
 \sourcefile{program/newchecker/07_theorems.ML}{07\_theorems.ML}) holds iff $\mathcal D$ contains no
 occurrence of $\proofctor{Omnis}$, no occurrence of $\proofctor{Credo}$ (\indexentry{rul_soundness_of_full_theory}),
 and no unchecked general definition (transitively across any $\proofctor{Thm}$ citations).
+
+\paragraph{Open premises (\code{free\_codes\_stmt}, \#8239).}
+$\mathsf{codes}(S)$ is the set of free variables of $S$ of the sorts $\Fm$, $\Expr{\Class}$, context and
+$\mathsf{Theory}$. It is undefined, and the rule is refused, if $S$ has a free variable of sort
+$\mathsf{Variable}$ or $\mathsf{Type}$, if one name is used at two sorts, or if $S$ contains a node
+whose variables the check does not see: $\mathsf{eval}$, a computed antiquotation, context or theory,
+$\mathsf{IFV}$, $\mathsf{CtxIFV}$, $\mathsf{FFI}$, $\mathsf{FV}$, $\mathsf{CtxFV}$, $\mathsf{Enc}$. So
+$\proofctor{Omnis}$ accepts a premise with free code variables, and the conclusion has the same free
+variables. The models paper proves this sound (lemma ``Instances of a plain derivation''). For a
+statement that is not in $\F$, $\proofctor{Credo}$ needs $\mathsf{codes}(S)=\emptyset$: a derivation of
+each instance of $S$ is not a derivation of $S$. Kernel test:
+\code{tests/kernel\_omnis\_open.ML}.
 
 \paragraph{Equivalence of $\proofctor{InT}$ and base-to-full extension (D7).}
 An abstract presentation states the axioms of Section~\ref{sec:axioms} in $\T$ and includes the

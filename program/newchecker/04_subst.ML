@@ -1542,6 +1542,20 @@ fun
     if null (#field_rl ssz) then SOME tS else NONE
 ;
 
+(* The object that replaces the variable v here, if any. *)
+fun active_subst (ssz:simSubst.state) (v:Variable) : Large.Obj.Expression option =
+  if bound_here ssz v then NONE
+  else Option.map (fn RSubst (_, va) => va)
+         (List.find (fn RSubst (w, _) => Variable_eq w v) (#field_rl ssz));
+
+(* a code that may replace a code variable here: a quotation, or a variable that is not captured *)
+fun code_enters quote_enters (ssz:simSubst.state) c : bool =
+  #field_aqtcnt ssz = Nat.zero andalso
+  (case c of
+     EInject (HQuote e) => quote_enters e
+   | EVar k => not (bound_here ssz k)
+   | _ => false);
+
 fun
   Truth_Expression_Expression_simSubst  (ssz:simSubst.state) (ttp:Truth.Expression.Expression) : Truth.Expression.Expression option =
     (* Rank 1 stores its variable payload one level up; the rank-0
@@ -1552,24 +1566,29 @@ fun
        for which Truth.Expression.Expression.isFree conservatively returns true),
        reject the substitution (NONE) rather than silently dropping it and
        allowing ForaR/ForaL to quantify or instantiate across quotation. *)
-    if List.exists
-         (fn RSubst (v, va) =>
-            Truth.Expression.Expression.isFree
-              (isFree_cons (#field_acc ssz) (TyVariable_id (v, typeof va)) (#field_aqtcnt ssz))
-              ttp)
-         (#field_rl ssz)
-    then NONE
-    else SOME ttp
+    let
+      fun other () =
+        if List.exists
+             (fn RSubst (v, va) =>
+                Truth.Expression.Expression.isFree
+                  (isFree_cons (#field_acc ssz) (TyVariable_id (v, typeof va)) (#field_aqtcnt ssz))
+                  ttp)
+             (#field_rl ssz)
+        then NONE
+        else SOME ttp
+    in
+      (* [WHY] (#8239) A slot of Holds that is the code variable phi denotes the value of phi, so
+         the code replaces it, as in lemma "Splicing a code" (docs/models/mktd1_model.tex). A code
+         has no object variable that a binder around Holds could capture. *)
+      case ttp of
+        EVar v =>
+          (case active_subst ssz v of
+             SOME (EInject (HLO (VTruth_Expression c))) =>
+               if code_enters (fm_code_enters ssz) ssz c then SOME c else NONE
+           | _ => other ())
+      | _ => other ()
+    end
 ;
-
-(* [WHY] SOUNDNESS (#8238): the arguments of FFI, IFV, CtxIFV and FV kept the generated default,
-   the identity, so a substitution into them was silently dropped. A code variable is replaced by
-   the code; in every other case the substitution is refused (NONE) when a substituted variable
-   may occur. *)
-fun active_subst (ssz:simSubst.state) (v:Variable) : Large.Obj.Expression option =
-  if bound_here ssz v then NONE
-  else Option.map (fn RSubst (_, va) => va)
-         (List.find (fn RSubst (w, _) => Variable_eq w v) (#field_rl ssz));
 
 (* PLAN_9 step 9 (#8239): a theory variable is replaced by T, by F, or by a theory variable that is
    not captured here. Every other replacement of a variable that stands in the slot is refused. *)
@@ -1593,14 +1612,10 @@ fun refuse_if_occurs
   then NONE
   else SOME e;
 
-(* a code that may replace a code variable here: a quotation, or a variable that is not captured *)
-fun code_enters quote_enters (ssz:simSubst.state) c : bool =
-  #field_aqtcnt ssz = Nat.zero andalso
-  (case c of
-     EInject (HQuote e) => quote_enters e
-   | EVar k => not (bound_here ssz k)
-   | _ => false);
-
+(* [WHY] SOUNDNESS (#8238): the arguments of FFI, IFV, CtxIFV and FV kept the generated default,
+   the identity, so a substitution into them was silently dropped. A code variable is replaced by
+   the code; in every other case the substitution is refused (NONE) when a substituted variable
+   may occur. *)
 fun Large_Term_Expression_simSubst
   (ssz:simSubst.state) (e:Large.Term.Expression) : Large.Term.Expression option =
   let

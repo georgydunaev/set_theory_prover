@@ -113,7 +113,8 @@ the base theory $\T$:
       \begin{itemize}[nosep]
       \item For $T=\T$, $\Holds(\T,C\vdash u)=1$ iff there exists a plain derivation of
             $(\T,[\q{\gamma_1},\dots,\q{\gamma_n}]\vdash\q{\varphi})$ in the calculus of $\T$
-            (without $\proofctor{Omnis}$, $\proofctor{Credo}$ or unchecked postulates).
+            (without $\proofctor{Omnis}$, $\proofctor{Credo}$ or unchecked postulates; the calculus is
+            fixed precisely before Lemma~\ref{lem:instances}).
       \item For $T=\F$, $\Holds(\F,C\vdash u)=1$ iff every admissible assignment making all
             $\gamma_i$ true in $M$ also makes $\varphi$ true in $M$.
       \end{itemize}
@@ -396,11 +397,95 @@ $\q{\aq{\psi}}$ with $\psi$. Without the hypothesis of~(b) the lemma fails: repl
 $\q{\aq{\psi}}$ in $\forall(\psi{:}\Fm)(\aq{\psi}\to\aq{\varphi})$ gives the valid formula
 $\forall(\psi{:}\Fm)(\aq{\psi}\to\aq{\psi})$, but the original at $\rho(\varphi)=\bot$ is false.
 
+\paragraph{The calculus consulted by $\Holds(\T,\cdot)$.}
+It has the plain rules of the rules paper with exact freeness and substitution: variables of
+different sorts are different even when they have the same name; an object variable inside a
+quotation is a literal name, so it is no occurrence, and a substitution for an object variable
+leaves the quotation unchanged; a code replaces every free occurrence of its code variable, also
+inside a quotation. The instance guards of $\proofctor{ForaL}$ and $\proofctor{ExisR}$ belong to the
+rules. The kernel works with names and refuses a substitution when it cannot decide one of these
+questions. So a plain kernel derivation in $\mathcal L_R$ is a derivation of this calculus; the
+converse is not claimed.
+
+Two facts about contexts are used below. In a plain derivation the theory can be any of $\T$, $\F$
+or a variable, because the axioms are available in $\T$ and $\F$, and a sequent of a theory
+variable uses no axiom.
+\emph{Context change:} if $(T,C'\vdash u)$ is derivable and every formula of $C'$ occurs in $C$, then
+$(T,C\vdash u)$ is derivable. Indeed $\proofctor{Weak}$ and $\proofctor{ImplR}$ give
+$(T,C@C'\vdash\theta\to u)$ for $\theta=(u\to u)$, $\proofctor{Ident}$, $\proofctor{ImplR}$ and
+$\proofctor{Weak}$ give $(T,C\vdash\theta)$, and $C=_{\mathsf{set}}C@C'$, so $\proofctor{MP}$ gives
+$(T,C\vdash u)$.
+\emph{Renaming:} a derivation stays one when an eigenvariable is renamed to a fresh variable of the
+same sort; for an object eigenvariable the fresh name is a reserved one if the old name is.
+
+\begin{lemma}[Instances of a plain derivation]\label{lem:instances}
+Let $S=(T,C\vdash u)$ have a plain derivation, and let $\sigma$ assign to finitely many free
+variables of $S$ of the sorts $\Fm$, $\Expr{\Class}$, context and $\mathsf{Theory}$ the values that an
+R-assignment may give them. Let $S\sigma$ be $S$ with each $\aq{v}$ replaced by the tree
+$\sigma(v)$, capturing its object variables, and each other free occurrence of $v$ replaced by the
+code $\q{\sigma(v)}$, the context $\sigma(v)$ or the theory $\sigma(v)$. Then $S\sigma$ has a plain
+derivation.
+\end{lemma}
+\begin{proof}
+Expand citations and aliases, and translate $\proofctor{InT}$ by relabelling the theory of its
+premise. Then use induction on the height of the derivation, for all $\sigma$. Rename the
+eigenvariables first, so that none of them is a variable of $\sigma$. A code variable that is free in
+a premise but not in $S$ is left alone.
+
+\emph{Axioms and checked definitions.} Each is either closed, or is stated only for object-level
+($\Fm_0$, $\Class_0$) or literal arguments, so it has no free code variable, and
+$S\sigma=S$.
+
+\emph{Structural and propositional rules.} $\sigma$ commutes with the connectives, and the rule
+applies to the premises under $\sigma$. Two different formulas may become equal, so
+$\proofctor{Cut}$, which removes all copies of the cut formula, and the rules that replace the first
+copy of a context formula may give another context. Put the active formula first by context change
+and then apply the rule. Each further copy that is removed or left over is the image of
+a formula that also stands in the context of the conclusion, or is the cut formula itself; context
+change restores the context of $S\sigma$.
+
+\emph{$\proofctor{ForaL}$, $\proofctor{ExisR}$.} Let the instance be $A[o/x]$, with $x$ not a variable
+of $\sigma$. We need two facts.
+\begin{itemize}[nosep]
+\item \emph{$A[o/x]\sigma=(A\sigma)[o\sigma/x]$.} Let first $x$ be an object variable. If some
+      $\aq{v}$ with $v$ in $\sigma$ stands free in $A$ in the scope of $x$, the kernel allows the
+      substitution only when $o=x$ or $x$ has a reserved name. For $o=x$ the equation is trivial. In
+      the other case $x$ is not free in $\sigma(v)$, so $[o\sigma/x]$ does not change the spliced tree.
+      An object variable of $o\sigma$ that is not one of $o$ comes from some $\aq{v}$ in $o$. For
+      every binder of $A$ around $x$ with a user name the kernel refuses such an $o$, because
+      $\aq{v}$ counts as containing every user name; a reserved name does not occur in $\sigma(v)$. So
+      nothing is captured on the right side. Let now $x$ be a code variable. Both sides replace
+      each free $\aq{x}$ by the same tree, with object variables captured on both sides, and the code
+      variables of $o$ are not captured, because the substitution is refused otherwise
+      (Lemma~\ref{lem:splice}). For a theory variable the equation is immediate.
+\item \emph{The guard holds for $(A\sigma,o\sigma)$.} Let $o$ be a class term. If $A\in\Fmp$, then
+      $o\in\Classp$ by the guard, hence $o\sigma\in\Classp$. The one exception is $A=\aq{v}$, stored as
+      the code $v$, to which the guard does not apply; then $x$ is not free in $A\sigma$, or $o=x$, and
+      the term $x$ may be taken for $o\sigma$. If $A\notin\Fmp$, then $A$ has a reflective node that is
+      not a free $\aq{v}$. $\sigma$ does not remove it, so $A\sigma\notin\Fmp$ and the guard asks for
+      nothing. If $o$ is a code in $\Fmp$, then $o\sigma$ is one, and it has no free reserved
+      name, since neither $o$ nor the values of $\sigma$ have one. The remaining instances are literal
+      codes, variables, $\T$ and $\F$, and are mapped to objects of the same kinds.
+\end{itemize}
+
+\emph{$\proofctor{ForaR}$, $\proofctor{ExisL}$.} The substitution of the eigenvariable $y$ for $x$
+commutes with $\sigma$ as above. Let $y$ be an object variable. If some $\aq{v}$ with $v$ in $\sigma$ is
+free in a formula where $y$ must not be free, then $y$ has a reserved name, since $\aq{v}$ counts as
+containing every user name. The values of $\sigma$ contain no reserved name free, so $y$ is not free
+in the formulas under $\sigma$. If $y$ is a code variable or a theory variable, it was renamed apart
+from $\sigma$, and the values of $\sigma$ have no free variables of these sorts.
+\end{proof}
+
+The lemma does not hold for free variables of the sorts $\mathsf{Variable}$ and $\mathsf{Type}$. A
+derivation may use that a generic name $v$ is different from a name $x$, for instance to derive
+$\exists(x{:}\Class)\,\neg(x=v)$ for the object variable named by $v$; at $v:=x$ this is
+$\exists(x{:}\Class)\,\neg(x=x)$. The kernel therefore refuses $\proofctor{Omnis}$ for them.
+
 \begin{theorem}[Soundness on the admissible fragment $\mathcal L_R$]
-Every statement $(W,C\vdash u)$ ($W\in\{\T,\F\}$) with a derivation whose expressions,
-substitutions, quantifier instances, and intermediate statements all lie in $\mathcal L_R$ is valid
-in $M$. Furthermore, every plain derivation of a $\T$-statement yields a statement derivable in the
-plain calculus consulted by $\Holds(\T,\cdot)$.
+Every statement $(W,C\vdash u)$ ($W$ is $\T$, $\F$ or a theory variable) with a derivation whose
+expressions, substitutions, quantifier instances, and intermediate statements all lie in
+$\mathcal L_R$ is valid in $M$. Furthermore, if $W$ is not the constant $\F$, the statement has a plain
+derivation.
 \end{theorem}
 \begin{proof}
 First, induction on plain derivations (without $\proofctor{Omnis}$, $\proofctor{Credo}$ or unchecked
@@ -419,13 +504,25 @@ Second, induction on general $\mathcal L_R$-derivations handles the remaining ru
 \item $\proofctor{InT}$: its premise $(\F,C\vdash u)$ has a plain derivation; relabelling the outer
       theory $\F$ to $\T$ at every node translates it into a plain $\T$-derivation, and validity is
       independent of the outer theory label.
-\item $\proofctor{Omnis}$ from $(W,C\vdash u)$: for $W=\F$, the induction hypothesis gives validity
-      of $(\F,C\vdash u)$, so $\Holds(\F,C\vdash u)=1$; for $W=\T$, any derivation of a
-      $\T$-statement either is plain or ends above a $\proofctor{Credo}$ concluding a
-      $\T$-statement, both of which yield plain $\T$-derivability, so $\Holds(\T,C\vdash u)=1$.
+\item The second claim: a statement whose theory is not the constant $\F$ is concluded only by
+      $\proofctor{Ident}$, by $\proofctor{InT}$, by $\proofctor{Credo}$, or by a rule whose premises have
+      the same theory, since axioms, definitions and postulates are stated in $\F$ and
+      $\proofctor{Omnis}$ concludes in $\F$. $\proofctor{Credo}$ is treated below. A rule whose premises
+      have plain derivations gives a plain derivation.
+\item $\proofctor{Omnis}$ from $S=(W,C\vdash u)$: let $\rho$ be an R-assignment and let $\sigma$ be its
+      restriction to the free code and theory variables of $S$. The guard of $\proofctor{Omnis}$
+      admits no other free variable of a syntax sort. So $\Holds(S)$ has at $\rho$ the value of
+      $\Holds(S\sigma)$. If the theory of $S\sigma$ is $\F$, the induction hypothesis gives validity of $S$,
+      and $S\sigma$ is valid by Lemma~\ref{lem:splice}. If it is $\T$, then $W$ is not the constant $\F$,
+      so $S$ has a plain derivation, and $S\sigma$ has one by Lemma~\ref{lem:instances}. In both cases
+      $\Holds(S\sigma)=1$.
 \item $\proofctor{Credo}$ from $(\F,[\,]\vdash\Holds(S))$: the induction hypothesis gives
-      $\Holds(S)=1$; for $S$ in $\F$ this is validity of $S$ directly, and for $S$ in $\T$ it gives
-      a plain $\T$-derivation of $S$, which is valid by the first induction.
+      $\Holds(S)=1$ at every $\rho$. For $S$ in $\F$ this is validity of $S$, by
+      Lemma~\ref{lem:splice} if $S$ has free code variables. For any other theory the guard of
+      $\proofctor{Credo}$ demands that $S$ has no free variable of a syntax sort. So $S$ is in $\T$, it
+      is the denoted statement itself, and it has a plain derivation, which is valid by the first
+      induction. Without this guard $\Holds(S)$ would give a derivation of each instance of $S$, but
+      not of $S$, and the second claim would fail.
 \item Allow-listed postulated schemata: valid under R by Section~2.
 \end{itemize}
 \end{proof}
