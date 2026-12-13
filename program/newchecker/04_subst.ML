@@ -634,6 +634,13 @@ fun Truth_Expression_Expression_isFree
 Truth.Expression.Expression.isFree_ref :=
   Truth_Expression_Expression_isFree;
 
+(* [WHY] SOUNDNESS (#8239): a formula of a sequent is stored as its code, and the code of [[phi]] is
+   the variable phi itself. As a code phi depends on no object variable, but the formula [[phi]]
+   may contain every one: the eigenvariable conditions must look at the formula. With the test
+   above, the context [[phi]] allowed the step from [[phi]] to forall x. [[phi]]. *)
+fun sequent_formula_isFree (ifz:isFree.state) (e:Truth.Expression.Expression) : bool =
+  Truth.Expression.isFree ifz (mk_anti e);
+
 (* [WHY] SOUNDNESS (#8238): the arguments of FFI, IFV, CtxIFV and FV. Without these assignments
    they kept the generated default [false], so IFV(v, psi) had no free variable: ForaR could bind
    a psi that is free in a hypothesis IFV(v, psi), and ForaL left psi uninstantiated (simSubst

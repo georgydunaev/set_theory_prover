@@ -227,7 +227,9 @@ it, and an object variable with a reserved eigenvariable name does not (\code{si
 last clause is sound because, by the instance condition above, the sorts $\Fm$ and
 $\mathsf{ClassTerm}$ range over object-level codes with no free reserved name; the model paper must
 state this range (PLAN\_9 \S4). So $\mathrm{ForaR}$ and $\mathrm{ExisL}$ may use a reserved
-eigenvariable beside $\aq{\alpha}$.
+eigenvariable beside $\aq{\alpha}$. The conditions are tested on the formulas of the sequent, not
+on their codes (\code{sequent\_formula\_isFree}): as a code, $\alpha$ depends on no object
+variable, but the hypothesis $\aq{\alpha}$ may contain each of them.
 An eigenvariable of sort $\Fm$ or $\mathsf{ClassTerm}$ is injected as a code variable (\code{VTruth\_Expression},
 \code{VClass\_Expression}). Kernel test: \code{tests/kernel\_fm\_code\_splice.ML}.
 

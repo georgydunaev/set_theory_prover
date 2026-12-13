@@ -602,7 +602,7 @@ fun ForaR_Stmt_Expression
     val rhs = (Fora (TyVariable_id (x,ty)) tA)
     val local_isFree_state = (isFree_cons [] (TyVariable_id  (y,ty)) Nat.zero)
   in
-  (if (Truth_Expression_isFree local_isFree_state rhs) orelse (disj_list (map (Truth_Expression_Expression_isFree local_isFree_state) l)) then
+  (if (Truth_Expression_isFree local_isFree_state rhs) orelse (disj_list (map (sequent_formula_isFree local_isFree_state) l)) then
     ERROR ("ForaR: " ^ "a free variable chosen.")
   else
     (case Truth_Expression_subst (mk_tyvar_large_obj ty y) (*(EInject (HLO (VClass (CEVar y))))*) Nat.zero x tA of  (* \208\191\208\190 \209\129\209\131\209\130\208\184 \208\191\209\128\208\190\208\178\208\181\209\128\208\186\208\176, \209\135\209\130\208\190 \208\178\209\129\208\181 \208\178\209\133\208\190\208\182\208\180\208\181\208\189\208\184\209\143 \209\133 \209\129\208\178\208\190\208\177\208\190\208\180\208\189\209\139 \208\190\209\130 y  ; used to be VClass*)
@@ -654,7 +654,7 @@ fun ExisL_Stmt_Expression
        NONE => ERROR ("ExisL: the context does not contain the instance A[y/x].")
      | SOME (pre, _, post) =>
           if
-            (disj_list (map (Truth.Expression.Expression.isFree (isFree_cons [] (TyVariable_id (y,ty)) Nat.zero)) (tB::(Fm_EQuote (Exis (TyVariable_id (x,ty)) tA))::(pre @ post))))
+            (disj_list (map (sequent_formula_isFree (isFree_cons [] (TyVariable_id (y,ty)) Nat.zero)) (tB::(Fm_EQuote (Exis (TyVariable_id (x,ty)) tA))::(pre @ post))))
           then
             ERROR ("ExisL: " ^ "a free variable chosen.")
           else
