@@ -308,7 +308,7 @@ datatype
   | PTarskiAx_prf  (* axm_tarski_universes: every set lies in a set-sized universe *)
   | PSigmaAx_prf of 'Truth_EXPRESSION * 'Class_Expression_EXPRESSION * 'VARIABLE  (* phi(|t/x|) <-> phi[t/x] *)
   | PSigmaClassAx_prf of 'Class_Expression_EXPRESSION * 'Class_Expression_EXPRESSION * 'VARIABLE  (* A(|t/x|) = A[t/x] *)
-  | PZetaAx_prf of 'Truth_EXPRESSION * 'Class_Expression_EXPRESSION * 'VARIABLE  (* let x = t in phi <-> exists x (x = t /\ phi) *)
+  | PZetaAx_prf of 'VARIABLE * 'VARIABLE  (* bound names x, t of: forall (phi : Fm) (t : Class), let x = t in [[phi]] <-> exists x (x = t /\ [[phi]]) *)
   | PZetaClassAx_prf of 'Class_Expression_EXPRESSION * 'Class_Expression_EXPRESSION * 'VARIABLE * 'VARIABLE  (* let x = t in A = {z | exists x (x = t /\ z in A)} *)
   | PBinderDef_prf of string * 'VARIABLE * 'Truth_EXPRESSION * 'VARIABLE list  (* rule BinderDef: the definition of a binder symbol, instantiated at variable x, body phi and auxiliary variables *)
   | PEpsChoiceAx_prf of 'VARIABLE  (* axm_global_choice: (exists set x, phi) --> eps x.phi in {x | phi} *)

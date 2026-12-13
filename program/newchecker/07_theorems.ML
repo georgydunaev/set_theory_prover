@@ -141,7 +141,7 @@ sig
   val TarskiAx : unit -> Thm
   val SigmaAx : Truth.Expression -> Class.Expression -> Variable -> Thm
   val SigmaClassAx : Class.Expression -> Class.Expression -> Variable -> Thm
-  val ZetaAx : Truth.Expression -> Class.Expression -> Variable -> Thm
+  val ZetaAx_closed : Variable -> Variable -> Thm
   val ZetaClassAx : Class.Expression -> Class.Expression -> Variable -> Variable -> Thm
   (* D11 option 2: BinderDef name x phi aux = (F, [] |- B x.phi <-> delta[phi/P])  (or = for a class binder) *)
   val BinderDef : string -> Variable -> Truth.Expression -> Variable list -> Thm
@@ -394,7 +394,7 @@ struct
   fun TarskiAx () : Thm = (TarskiAx_Stmt_Expression (), TarskiAx_prf ());
   fun SigmaAx phi t x : Thm = (SigmaAx_Stmt_Expression phi t x, SigmaAx_prf phi t x);
   fun SigmaClassAx a t x : Thm = (SigmaClassAx_Stmt_Expression a t x, SigmaClassAx_prf a t x);
-  fun ZetaAx phi t x : Thm = (ZetaAx_Stmt_Expression phi t x, ZetaAx_prf phi t x);
+  fun ZetaAx_closed x t : Thm = (ZetaAx_Stmt_Expression x t, ZetaAx_prf x t);
   fun ZetaClassAx a t x z : Thm = (ZetaClassAx_Stmt_Expression a t x z, ZetaClassAx_prf a t x z);
 
 
@@ -808,7 +808,7 @@ struct
     | PEpsClassAx_prf x => EpsClassAx_Stmt_Expression x
     | PSigmaAx_prf (phi, t, x) => SigmaAx_Stmt_Expression phi t x
     | PSigmaClassAx_prf (a, t, x) => SigmaClassAx_Stmt_Expression a t x
-    | PZetaAx_prf (phi, t, x) => ZetaAx_Stmt_Expression phi t x
+    | PZetaAx_prf (x, t) => ZetaAx_Stmt_Expression x t
     | PZetaClassAx_prf (a, t, x, z) => ZetaClassAx_Stmt_Expression a t x z
     | PBinderDef_prf (n, x, phi, aux) => #1 (BinderDef n x phi aux)
   ;
@@ -920,7 +920,7 @@ struct
     | PEpsClassAx_prf x => EpsClassAx_closed x
     | PSigmaAx_prf (phi, t, x) => SigmaAx phi t x
     | PSigmaClassAx_prf (a, t, x) => SigmaClassAx a t x
-    | PZetaAx_prf (phi, t, x) => ZetaAx phi t x
+    | PZetaAx_prf (x, t) => ZetaAx_closed x t
     | PZetaClassAx_prf (a, t, x, z) => ZetaClassAx a t x z
     | PBinderDef_prf (n, x, phi, aux) => BinderDef n x phi aux
   ;
@@ -1182,7 +1182,7 @@ struct
   | PEpsClassAx_prf x => (EpsClassAx_closed x, [])
   | PSigmaAx_prf (phi, t, x) => (SigmaAx phi t x, [])
   | PSigmaClassAx_prf (a, t, x) => (SigmaClassAx a t x, [])
-  | PZetaAx_prf (phi, t, x) => (ZetaAx phi t x, [])
+  | PZetaAx_prf (x, t) => (ZetaAx_closed x t, [])
   | PZetaClassAx_prf (a, t, x, z) => (ZetaClassAx a t x z, [])
   | PBinderDef_prf (n, x, phi, aux) => (BinderDef n x phi aux, [])
 ;
@@ -1256,8 +1256,7 @@ struct
           KernelDefinitions.is_object_level_fm0 phi andalso KernelDefinitions.is_object_level_class0 t
       | PSigmaClassAx_prf (a, t, _) =>
           KernelDefinitions.is_object_level_class0 a andalso KernelDefinitions.is_object_level_class0 t
-      | PZetaAx_prf (phi, t, _) =>
-          KernelDefinitions.is_object_level_fm0 phi andalso KernelDefinitions.is_object_level_class0 t
+      | PZetaAx_prf (x, t) => x <> t andalso x <> GlobVar.vphi andalso t <> GlobVar.vphi
       | PZetaClassAx_prf (a, t, _, _) =>
           KernelDefinitions.is_object_level_class0 a andalso KernelDefinitions.is_object_level_class0 t
       | PBinderDef_prf (n, _, phi, _) => KernelDefinitions.is_binder_definition n andalso KernelDefinitions.is_object_level_fm0 phi

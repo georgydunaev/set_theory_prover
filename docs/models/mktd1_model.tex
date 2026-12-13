@@ -304,7 +304,9 @@ Every axiom and checked definition rule of MKTD1 holds in $M_\kappa$:
       ($\proofctor{SigmaAx}$, $\proofctor{ZetaAx}$, $\proofctor{KernelDef}$,
       $\proofctor{BinderDef}$, $\proofctor{IfDef}$, $\proofaxiom{0}$--$\proofaxiom{13}$,
       $\proofctor{IffFwd}$, $\proofctor{IffBwd}$, $\proofctor{IffIntro}$): $\sigma$ and $\zeta$
-      hold by the semantic substitution lemma; defined symbols and binders denote their object-level
+      hold by the semantic substitution lemma ($\proofctor{ZetaAx}$ is closed by
+      $\forall(\varphi{:}\Fm)\,\forall(t{:}\Class)$: with $a=\rho(t)$, both sides have the value
+      $V(\rho(\varphi),\rho[x:=a])$, and the instances are sound by Lemma~\ref{lem:splice}); defined symbols and binders denote their object-level
       definiens (whose $z\set$ guard matches $z\in V_\kappa$, with $q=V_\kappa$ covering $\omega$);
       and two-valued truth validates $\proofaxiom{1}$--$\proofaxiom{13}$ while
       $\emptyset\in\mathcal P(V_\kappa)$ witnesses $\proofaxiom{0}$.

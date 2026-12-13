@@ -2454,15 +2454,15 @@ fun EpsClassAx_Stmt_Expression (x : Variable) : Stmt.Expression =
     let, explicit/implicit substitution; FACTBOOK section 4).
       SigmaAx      |- phi(|t/x|) <-> phi[t/x]
       SigmaClassAx |- A(|t/x|) = A[t/x]
-      ZetaAx       |- (let x = t in phi) <-> exists (x:Class), ((x = t) /\ phi)        x not free in t
+      ZetaAx       |- forall (phi:Fm) (t:Class), (let x = t in [[phi]]) <-> exists (x:Class), ((x = t) /\ [[phi]])
       ZetaClassAx  |- (let x = t in A) = {z | exists (x:Class), ((x = t) /\ (z in A))}
                                               x not free in t; z <> x; z not free in A, t
     Here phi[t/x], A[t/x] is the kernel's implicit capture-avoiding substitution (04_subst.ML);
     the rule is refused when it would capture or reach into a quotation (it returns NONE).
     [WHY] Soundness: sigma only names the implicit substitution; zeta is the semantic clause of
     let (evaluate the body with x bound to the value of t), and x not free in t keeps t outside
-    the scope of the new binder. All arguments must be object-level (Fm_0 / Class_0), as for
-    ComprAx, so no reflection enters through these rules. **)
+    the scope of the new binder. Formula and class arguments must be object-level (Fm_0 / Class_0);
+    ZetaAx has none, its instances are made by ForaL. **)
 fun let_subst_guard (rule: string) (body_ok: bool) (t: Class.Expression) : unit =
   if body_ok andalso KernelDefinitions.is_object_level_class0 t then ()
   else ERROR (rule ^ ": body and t must be object-level (Fm_0 / Class_0)");
@@ -2491,14 +2491,15 @@ fun SigmaClassAx_Stmt_Expression (A: Class.Expression) (t: Class.Expression) (x:
        Stmt_Expression Fau (Ctx_EQuote (XCtx []))
          ((EInject (HPEq (ESubst (A, lo_of_class t, x), A')))));
 
-fun ZetaAx_Stmt_Expression (phi: Truth.Expression) (t: Class.Expression) (x: Variable) : Stmt.Expression =
-  (let_subst_guard "ZetaAx" (KernelDefinitions.is_object_level_fm0 phi) t;
-   if var_free_in_class x t then ERROR "ZetaAx: the let-variable must not occur free in t" else
-   Stmt_Expression Fau (Ctx_EQuote (XCtx []))
-     ((EInject (HP (TpIff (
-       ELet (phi, lo_of_class t, x),
-       Exis (TyVariable_id (x, TClass))
-         (EInject (HP (TpAnd (EInject (HPEq (EVar x, t)), phi))))))))));
+(* [WHY] Closed over phi and t (#8239); the bound names x and t are arguments, as for ComprAx.
+   "x not free in t" needs no check: t is put for a variable below the binder of x, and the
+   substitution refuses a capture. *)
+fun ZetaAx_Stmt_Expression (x: Variable) (t: Variable) : Stmt.Expression =
+  if x = t orelse t = GlobVar.vphi then ERROR "ZetaAx: the bound variables x, t, phi must be distinct" else
+  formula_below_binder "ZetaAx" x (fn _ => fn phi =>
+    Fora (TyVariable_id (t, TClass))
+      (Iff (ELet (phi, lo_of_class (EVar t), x))
+           (Exis (TyVariable_id (x, TClass)) (And (Eq (EVar x) (EVar t)) phi))));
 
 fun ZetaClassAx_Stmt_Expression (A: Class.Expression) (t: Class.Expression) (x: Variable) (z: Variable) : Stmt.Expression =
   (let_subst_guard "ZetaClassAx" (KernelDefinitions.is_object_level_class0 A) t;

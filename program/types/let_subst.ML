@@ -113,10 +113,10 @@ struct
        on object-level formulas (ZetaAx, where_iff_subst, SigmaAx). *)
     fun let_iff_subst (phi: Truth.Expression) (t: Class.Expression) (x: Variable) : Thm =
       let
-        val (z_f, z_b) = iff_parts (Thm.ZetaAx phi t x)          (* let <-> where *)
+        val (z_f, z_b) = iff_parts (ZetaAx phi t x)          (* let <-> where *)
         val (w_f, w_b) = iff_parts (where_iff_subst phi t x)     (* where <-> phi[t/x] *)
         val (s_f, s_b) = iff_parts (Thm.SigmaAx phi t x)         (* phi(|t/x|) <-> phi[t/x] *)
-        val (e_let, _) = iff_lhs_rhs (Thm.ZetaAx phi t x)
+        val (e_let, _) = iff_lhs_rhs (ZetaAx phi t x)
         val (e_sub, e_impl) = iff_lhs_rhs (Thm.SigmaAx phi t x)
         val e_where = where_fm phi t x
         val fwd = imp_trans e_let z_f (imp_trans e_where w_f s_b)
@@ -132,7 +132,7 @@ struct
     (* {x}(|emptyset/x|) = {emptyset} *)
     val thm_sigma_class_example = Thm.SigmaClassAx (EInject (CHSingleton ctx)) eEmptySet vx
     (* (let x = emptyset in x in omega) <-> exists x, ((x = emptyset) /\ (x in omega)) *)
-    val thm_zeta_example = Thm.ZetaAx e_x_in_omega eEmptySet vx
+    val thm_zeta_example = ZetaAx e_x_in_omega eEmptySet vx
     (* (let x = emptyset in {x}) = {z | exists x, ((x = emptyset) /\ (z in {x}))} *)
     val thm_zeta_class_example = Thm.ZetaClassAx (EInject (CHSingleton ctx)) eEmptySet vx vz
     (* (let x = emptyset in x in omega) <-> (x in omega)(|emptyset/x|) *)

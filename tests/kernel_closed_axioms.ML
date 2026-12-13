@@ -110,4 +110,19 @@ val _ = raises "ComprAx_closed at the name phi" (fn () => Thm.ComprAx_closed vph
 val _ = raises "EpsChoiceAx_closed at the name phi" (fn () => Thm.EpsChoiceAx_closed vphi)
 val _ = raises "EpsClassAx_closed at the name phi" (fn () => Thm.EpsClassAx_closed vphi)
 val _ = raises "checking a proof term ComprAx at the name phi" (fn () => Thm.check (ComprAx_prf vphi))
+
+(* ---- ZetaAx: forall (phi : Fm) (t : Class), (let x = t in [[phi]]) <-> exists x, ((x = t) /\ [[phi]]) ---- *)
+val (vt, empty) = (GlobVar.vt, EInject (HC (CpSymbol ("EmptySet", false, []))))
+fun zeta f t x = Iff (ELet (f, EInject (HLO (VClass t)), x)) (ex x (And (Eq (EVar x) t) f))
+val _ = check "axm_zeta" (fn () => Thm.ZetaAx_closed vx vt) (fm (all [vt] (zeta p (EVar vt) vx)))
+val _ = check "axm_zeta, names y and x" (fn () => Thm.ZetaAx_closed vy vx) (fm (all [vx] (zeta p (EVar vx) vy)))
+val _ = check "ZetaAx at x in Y, t = Y" (fn () => ZetaAx (In (EVar vx) (EVar vY)) (EVar vY) vx) (zeta (In (EVar vx) (EVar vY)) (EVar vY) vx)
+val _ = check "ZetaAx, t free in the body" (fn () => ZetaAx (In (EVar vx) (EVar vt)) (EVar vY) vx) (zeta (In (EVar vx) (EVar vt)) (EVar vY) vx)
+val _ = check "ZetaAx, the value is the variable t" (fn () => ZetaAx (In (EVar vx) (EVar vt)) (EVar vt) vx) (zeta (In (EVar vx) (EVar vt)) (EVar vt) vx)
+val _ = raises "ZetaAx: x free in its value" (fn () => ZetaAx xin (EVar vx) vx)
+val _ = List.app (fn (n, f) =>
+  (raises ("ZetaAx at " ^ n) (fn () => ZetaAx f (EVar vY) vx); kernel_refuses ("ZetaAx at " ^ n) (Thm.ZetaAx_closed vx vt) f)) reflective
+val _ = raises "ZetaAx_closed, x = t" (fn () => Thm.ZetaAx_closed vx vx)
+val _ = raises "ZetaAx_closed, x = phi" (fn () => Thm.ZetaAx_closed vphi vt)
+val _ = raises "ZetaAx_closed, t = phi" (fn () => Thm.ZetaAx_closed vx vphi)
 end;

@@ -226,7 +226,7 @@ inductive Tm : Srt → Type where
   | PTarskiAx {n : Nat} : Tm (up n .SPrf)
   | PSigmaAx {n : Nat} (a : Tm (up n .SFm)) (t : Tm (up n .SCls)) (x : Tm (up n .SVar)) : Tm (up n .SPrf)  -- phi(|t/x|) <-> phi[t/x]
   | PSigmaClassAx {n : Nat} (c : Tm (up n .SCls)) (t : Tm (up n .SCls)) (x : Tm (up n .SVar)) : Tm (up n .SPrf)
-  | PZetaAx {n : Nat} (a : Tm (up n .SFm)) (t : Tm (up n .SCls)) (x : Tm (up n .SVar)) : Tm (up n .SPrf)  -- let x = t in phi <-> exists x (x = t /\ phi)
+  | PZetaAx {n : Nat} (x : Tm (up n .SVar)) (t : Tm (up n .SVar)) : Tm (up n .SPrf)  -- let x = t in phi <-> exists x (x = t /\ phi)
   | PZetaClassAx {n : Nat} (c : Tm (up n .SCls)) (t : Tm (up n .SCls)) (x : Tm (up n .SVar)) (z : Tm (up n .SVar)) : Tm (up n .SPrf)
   | PBinderDef {n : Nat} (f : String) (x : Tm (up n .SVar)) (a : Tm (up n .SFm)) (xs : Tm (.SList (up n .SVar))) : Tm (up n .SPrf)
   | PEpsChoiceAx {n : Nat} (x : Tm (up n .SVar)) : Tm (up n .SPrf)
@@ -387,7 +387,7 @@ def occurs (needle : Name) : {s : Srt} → Tm s → Bool
   | _, .PTarskiAx => false
   | _, .PSigmaAx a t x => (occurs needle a) || (occurs needle t) || (occurs needle x)
   | _, .PSigmaClassAx c t x => (occurs needle c) || (occurs needle t) || (occurs needle x)
-  | _, .PZetaAx a t x => (occurs needle a) || (occurs needle t) || (occurs needle x)
+  | _, .PZetaAx x t => (occurs needle x) || (occurs needle t)
   | _, .PZetaClassAx c t x z => (occurs needle c) || (occurs needle t) || (occurs needle x) || (occurs needle z)
   | _, .PBinderDef _ x a xs => (occurs needle x) || (occurs needle a) || (occurs needle xs)
   | _, .PEpsChoiceAx x => (occurs needle x)

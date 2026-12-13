@@ -165,8 +165,8 @@ For each axiom constructor with formula, class or variable arguments:
    `08_tactics.ML` as ordinary tactics that produce checked proofs, so call sites need not
    change in this step. They are derived procedures, not aliases. The old constructor forms
    are deleted in the same commit.
-5. `PIfDef_prf`, `PSigmaAx_prf`, `PZetaAx_prf`, `PBinderDef_prf` take a variable name today. The
-   variable becomes `∀(v : Variable)`, and the body uses `⟦𝛗⟧⦇⟦t⟧/v⦈`.
+5. `PIfDef_prf` and `PBinderDef_prf` stay definition schemata with a formula argument (operator,
+   2026-12-13). `PSigma*_prf` and `PZetaClassAx_prf` are open: section 8 step 7.
 
 ### 2.6 Decision rules for side conditions
 `FV`, `IFV`, `FFI`, `CtxFV`, `CtxIFV` have no kernel rule today: they occur only in side
@@ -332,8 +332,9 @@ display changes (steps 7, 10, 11).
    proof term (§2.5.3), not a metavariable, so it may stay. `Fm₀⁺` is sound here (S6, model paper).
    `KernelDef` needs no change: the statement of every registered definition is closed
    (registration refuses a free variable), and the arguments are only names of bound variables.
-   Remaining, all with a formula or class term as argument:
-   - `ZetaAx`, `ZetaClassAx`: `ZetaAx` can be closed over `𝛗` and `t`, with the name `x` kept.
+   Batch C done 2026-12-13 (#8239): `Thm.ZetaAx_closed x t` is closed over `𝛗` and the value `t`.
+   `IfDef` and `BinderDef` stay rules with a formula argument, as definition schemata (operator,
+   2026-12-13); D11, D12 and the core classification are unchanged. The reasons:
    - `IfDef`: the member variable `z` must not be free in `𝛗`. As a hypothesis `¬Fm.IFV(z, 𝛗)`
      this is discharged by `ReflDec`, which is an extension, and the conditional would leave the
      core. The two laws `⟦𝛗⟧ ⟶ IF = A` and `¬⟦𝛗⟧ ⟶ IF = B` need no `z`.
@@ -341,6 +342,8 @@ display changes (steps 7, 10, 11).
      `def_at_most_one` contains `P⦇y/x⦈`, which the rule computes. In a closed statement it stays
      an explicit substitution, whose rule `SigmaAx` is an extension. The form `∃y ∀x (P ⟶ x = y)`
      needs no substitution, but still needs `y` not free in `P`.
+   Open:
+   - `ZetaClassAx`: its member variable `z` must not be free in the class body, as for `IfDef`.
    - `SigmaAx`, `SigmaClassAx`: the right-hand side is a computed substitution, which has no
      closed form over `𝛗`.
 8. Library functions to closed theorems: `eq_subst.ML`, `let_subst.ML`, then the rest (§2.7).

@@ -262,7 +262,7 @@ $\proofctor{EpsChoiceAx}$ & $\forall(\varphi{:}\Fm)\,((\exists(x{:}\Class)\,(x\s
 $\proofctor{EpsClassAx}$ & $\forall(\varphi{:}\Fm)\,((\exists(x{:}\Class)\,\aq{\varphi})\to \aq{\varphi}\llparenthesis \epsilon x.\aq{\varphi} / x\rrparenthesis)$, for each bound name $x$ (\indexentry{axm_class_epsilon}) \\
 $\proofctor{SigmaAx}$ & $\varphi\llparenthesis t/x\rrparenthesis \leftrightarrow \varphi[t/x]$, for $\varphi\in\Fm_0$, $t\in\Class_0$ \\
 $\proofctor{SigmaClassAx}$ & $A\llparenthesis t/x\rrparenthesis = A[t/x]$, for $A,t\in\Class_0$ \\
-$\proofctor{ZetaAx}$ & $(\mathsf{let}\ x=t\ \mathsf{in}\ \varphi)\leftrightarrow \exists(x{:}\Class)\,(x=t\wedge\varphi)$, for $\varphi\in\Fm_0$, $t\in\Class_0$, $x\notin\mathrm{FV}(t)$ \\
+$\proofctor{ZetaAx}$ & $\forall(\varphi{:}\Fm)\,\forall(t{:}\Class)\,((\mathsf{let}\ x=t\ \mathsf{in}\ \aq{\varphi})\leftrightarrow \exists(x{:}\Class)\,(x=t\wedge\aq{\varphi}))$, for distinct bound names $x$, $t$ \\
 $\proofctor{ZetaClassAx}$ & $(\mathsf{let}\ x=t\ \mathsf{in}\ A) = \{z\mid \exists(x{:}\Class)\,(x=t\wedge z\in A)\}$, $A,t\in\Class_0$, $x\notin\mathrm{FV}(t)$, $z$ fresh \\
 $\proofctor{ReflDec}$ & $p$ or $\neg p$, for $p$ one of $\mathsf{IFV}(v,\q{e})$, $\mathsf{CtxIFV}(v,[\q{\varphi_1},\dots,\q{\varphi_n}])$, $\mathsf{FFI}(\q{t},x,\q{e})$ with literal names and literal object-level codes (see below) \\
 \bottomrule

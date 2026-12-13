@@ -196,7 +196,7 @@ PIfDef {n} a:Tm[n:Fm] c:Tm[n:Cls] d:Tm[n:Cls] x:Tm[n:Var] : n:Prf
 PTarskiAx {n} : n:Prf
 PSigmaAx {n} a:Tm[n:Fm] t:Tm[n:Cls] x:Tm[n:Var] : n:Prf  -- phi(|t/x|) <-> phi[t/x]
 PSigmaClassAx {n} c:Tm[n:Cls] t:Tm[n:Cls] x:Tm[n:Var] : n:Prf
-PZetaAx {n} a:Tm[n:Fm] t:Tm[n:Cls] x:Tm[n:Var] : n:Prf  -- let x = t in phi <-> exists x (x = t /\\ phi)
+PZetaAx {n} x:Tm[n:Var] t:Tm[n:Var] : n:Prf  -- let x = t in phi <-> exists x (x = t /\\ phi)
 PZetaClassAx {n} c:Tm[n:Cls] t:Tm[n:Cls] x:Tm[n:Var] z:Tm[n:Var] : n:Prf
 PBinderDef {n} f:String x:Tm[n:Var] a:Tm[n:Fm] xs:Tm[*n:Var] : n:Prf
 PEpsChoiceAx {n} x:Tm[n:Var] : n:Prf

@@ -680,7 +680,7 @@ fun EpsChoiceAx_prf x = Prf_id (PEpsChoiceAx_prf x);
 fun EpsClassAx_prf x = Prf_id (PEpsClassAx_prf x);
 fun SigmaAx_prf phi t x = Prf_id (PSigmaAx_prf (phi, t, x));
 fun SigmaClassAx_prf a t x = Prf_id (PSigmaClassAx_prf (a, t, x));
-fun ZetaAx_prf phi t x = Prf_id (PZetaAx_prf (phi, t, x));
+fun ZetaAx_prf x t = Prf_id (PZetaAx_prf (x, t));
 fun ZetaClassAx_prf a t x z = Prf_id (PZetaClassAx_prf (a, t, x, z));
 fun BinderDef_prf name x phi aux = Prf_id (PBinderDef_prf (name, x, phi, aux));
 (*

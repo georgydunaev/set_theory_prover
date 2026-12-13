@@ -219,7 +219,7 @@ Inductive Tm : Srt -> Type :=
   | PTarskiAx {n : nat} : Tm (up n SPrf)
   | PSigmaAx {n : nat} (a : Tm (up n SFm)) (t : Tm (up n SCls)) (x : Tm (up n SVar)) : Tm (up n SPrf)  (* phi(|t/x|) <-> phi[t/x] *)
   | PSigmaClassAx {n : nat} (c : Tm (up n SCls)) (t : Tm (up n SCls)) (x : Tm (up n SVar)) : Tm (up n SPrf)
-  | PZetaAx {n : nat} (a : Tm (up n SFm)) (t : Tm (up n SCls)) (x : Tm (up n SVar)) : Tm (up n SPrf)  (* let x = t in phi <-> exists x (x = t /\ phi) *)
+  | PZetaAx {n : nat} (x : Tm (up n SVar)) (t : Tm (up n SVar)) : Tm (up n SPrf)  (* let x = t in phi <-> exists x (x = t /\ phi) *)
   | PZetaClassAx {n : nat} (c : Tm (up n SCls)) (t : Tm (up n SCls)) (x : Tm (up n SVar)) (z : Tm (up n SVar)) : Tm (up n SPrf)
   | PBinderDef {n : nat} (f : string) (x : Tm (up n SVar)) (a : Tm (up n SFm)) (xs : Tm (SList (up n SVar))) : Tm (up n SPrf)
   | PEpsChoiceAx {n : nat} (x : Tm (up n SVar)) : Tm (up n SPrf)
@@ -381,7 +381,7 @@ Fixpoint occurs (needle : Name) {s : Srt} (t : Tm s) {struct t} : bool :=
   | PTarskiAx => false
   | PSigmaAx a t x => orb (occurs needle a) (orb (occurs needle t) (occurs needle x))
   | PSigmaClassAx c t x => orb (occurs needle c) (orb (occurs needle t) (occurs needle x))
-  | PZetaAx a t x => orb (occurs needle a) (orb (occurs needle t) (occurs needle x))
+  | PZetaAx x t => orb (occurs needle x) (occurs needle t)
   | PZetaClassAx c t x z => orb (occurs needle c) (orb (occurs needle t) (orb (occurs needle x) (occurs needle z)))
   | PBinderDef _ x a xs => orb (occurs needle x) (orb (occurs needle a) (occurs needle xs))
   | PEpsChoiceAx x => occurs needle x

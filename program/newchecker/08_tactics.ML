@@ -89,6 +89,18 @@ fun ComprAx (bphi as Fm_TyBound_id (TyBound_id (TyVariable_id (x, _), _))) =
   instance TClass [variable TClass x] (at_body "ComprAx" ComprAx_closed bphi)
 val EpsChoiceAx = at_body "EpsChoiceAx" EpsChoiceAx_closed
 val EpsClassAx = at_body "EpsClassAx" EpsClassAx_closed
+(* |- (let x = t in f) <-> exists x, ((x = t) /\ f), for x not free in t. The bound name that stands
+   for t must not be free in f, or the quantifier over it would capture it. *)
+fun ZetaAx f t x =
+  let
+    val free = x :: KernelDefinitions.free_vars_fm f
+    (* one more candidate than names to avoid, so one is left *)
+    val names = List.tabulate (List.length free + 1, fn 0 => GlobVar.vt | k => zero_name ("t" ^ Int.toString k))
+    val v = valOf (List.find (fn v => not (List.exists (fn w => w = v) free)) names)
+  in case at_terms [formula f, class t] (ZetaAx_closed x v) of
+       SOME th => th
+     | NONE => raise (excErr "ZetaAx: x is free in t, or a variable would be captured")
+  end
 fun EpsIndAx K = instance TClass [class K] EpsIndAx_closed
 fun PowSetAx A = instance TClass [class A] PowSetAx_closed
 fun HeredityAx A B = named "HeredityAx" [A, B] HeredityAx_closed

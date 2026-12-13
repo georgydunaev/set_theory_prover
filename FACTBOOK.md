@@ -239,8 +239,9 @@ axioms, definitions and logical rules belong to 𝒯; only the reflection rules 
 - **Let and substitution are four constructs** (operator decision 2026-11-26,
   `program/types/let_subst.ML`). Explicit substitution `e⦇t/x⦈` (`ESubst`) and the explicit
   let-binder `let x = t in e` (`ELet`) are nodes of the syntax, removed by the kernel rules
-  `SigmaAx` (`φ⦇t/x⦈ ↔ φ[t/x]`) and `ZetaAx` (`(let x = t in φ) ↔ ∃(x:Class)((x = t) ∧ φ)`,
-  `x ∉ FV(t)`) and their class versions. The implicit substitution `e[t/x]` and the implicit let
+  `SigmaAx` (`φ⦇t/x⦈ ↔ φ[t/x]`) and `ZetaAx`
+  (`∀(𝛗 : Fm) ∀(t : Class). (let x = t in ⟦𝛗⟧) ↔ ∃(x:Class)((x = t) ∧ ⟦𝛗⟧)`) and
+  their class versions. The implicit substitution `e[t/x]` and the implicit let
   `e where x = t` are carried out when the term is built and leave no node. Substitution changes
   the syntax and let binds a value; they agree on object-level formulas.
 - **Terms denote classes and types are predicates.** An object term denotes a class. An MKTD1 type
