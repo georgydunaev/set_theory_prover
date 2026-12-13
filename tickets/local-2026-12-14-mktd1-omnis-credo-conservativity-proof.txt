@@ -1,0 +1,91 @@
+# Ticket — MKTD1: the reflection rules Omnis/Credo have no kernel-checked conservativity argument; InT's soundness rests on an unformalised metalevel induction
+
+**Project:** set_theory_prover
+**Importance:** 9/10 (goal 2 "evidence that the kernels check correctly" and goal 5 "extensions justified"; this is the single largest unsoundness risk in the core)
+**State:** opened
+**Labels:** goals-2026-11-30, priority:high, repo:set_theory_prover, MKTD1, reflection, metatheory, soundness
+
+## Description
+
+FACTBOOK §2 describes the reflection layer of MKTD1: the theory ℱ of formulas-about-formulas, with
+rules `Omnis` (from a derivation of `(W, Γ ⊢ φ)` infer `(ℱ, [] ⊢ Holds(W, Γ ⊢ φ))`), `Credo` (from
+`(ℱ, [] ⊢ Holds(S))` infer `S`) and `InT` (`rul_in_t`: from a derivation of `(ℱ, Γ ⊢ φ)` *derived
+without Omnis, Credo and unchecked general definitions*, infer `(𝒯, Γ ⊢ φ)`). The model article
+`docs/models/mktd1_model.tex` contains the intended semantic argument; nothing checks it in a
+kernel, and one step of it is exactly where a circularity could hide.
+
+## Problem
+
+1. **The load-bearing guard is metalevel text, not a kernel invariant.** `InT`'s side condition
+   ("derived without Omnis, Credo") is enforced by scanning the proof term, and FACTBOOK §2 also
+   requires for `Credo` that "If S is not in ℱ, it has no free variable of a syntax sort."
+   `mktd1_model.tex` line ~129 warns about the failure mode explicitly: a derivation
+   containing `Holds(T, [] ⊢ ⊥)` would let `Credo` derive `⊥`. The whole consistency of 𝒯-as-seen-
+   through-ℱ therefore rests on (a) the completeness of the guard check against all rule forms,
+   including future extension rules, and (b) the sorting discipline (syntax sorts Fm,
+   Class.Expression, Ctx, Theory vs. Variable, Type, per the Omnis restriction at FACTBOOK §2).
+   Neither (a) nor (b) is currently exercised by an attack test in `tools/verify_kernels.sh`.
+
+2. **The paper argument is not second-reader cleared and not mirrored in code.** The soundness
+   proof in `mktd1_model.tex` proceeds "First, induction on plain derivations (without Omnis,
+   Credo or unchecked postulates)" (line ~489), then treats Omnis via R-assignments and their
+   restrictions σ (line ~510ff) and Credo via the sort-freeness condition (lines ~517–520). Per
+   goal 2, "every paper argument has been read by a second reader"; there is no record here that
+   this happened for the Omnis/Credo lemmas specifically, and AstraTasks ASTRA-03
+   (`ASTRA-03_mktd1_soundness_intended_model.md`) tracks the intended-model soundness only at the
+   paper level.
+
+3. **Conservativity of ℱ over 𝒯 is claimed nowhere precisely.** For goal 5, a principle counts as
+   justified only with "relative consistency and a check of its interaction with comprehension."
+   The reflection layer interacts with comprehension directly: `Omnis` produces ℱ-theorems whose
+   matrix mentions `Holds`, and comprehension over such formulas yields classes defined by
+   syntactic properties; whether every 𝒴-statement provable using Omnis+Credo+InT in ℱ-frags is
+   already provable in 𝒯 (the direction that matters for "no result of the core may depend on an
+   extension," GOALS.txt minimal programme) has no statement, let alone a proof. Note the asymmetry
+   that makes this subtle: `InT` can only export ℱ-proofs that avoid Omnis/Credo, so any 𝒯-result
+   obtained via Credo must be re-derived in 𝒯 — but nothing mechanically verifies that library
+   entries do not quietly route through Credo-then-InT combinations the guard fails to see.
+
+## Plan
+
+1. **Machine-checkable invariant inventory.** List every place the Omnis/Credo/InT guards are
+   implemented (`program/newchecker/05_rules.ML`, `06_definitions.ML`, `07_theorems.ML`; the
+   `ThmWithPrf` plumbing used by `union_from_tarski.ML` shows the proof-object shape). Write one
+   property per guard clause: what a bypassing derivation looks like, and which existing check
+   rejects it. File the inventory into `EVIDENCE_REGISTER.txt` style rows (rule → evidence → gap).
+2. **Attack suite.** Add gate tests that attempt, and must fail:
+   (a) `Credo` applied to an `Holds(S)` with S containing a free syntax-sort variable;
+   (b) `InT` applied to a derivation with an Omnis or Credo node buried under Cut/MP;
+   (c) an Omnis instance carrying a free Variable/Type-sorted variable (FACTBOOK §2 says the
+   kernel refuses these — mktd1_model.tex line ~480 records a refusal case; make it a test, not a
+   comment);
+   (d) a forged derivation claiming to avoid Omnis while citing an unchecked general definition.
+3. **Second reader + Lean 4 mirror.** Have the Omnis/Credo soundness lemmas of
+   `mktd1_model.tex` reviewed by a second reader (record name/date in the article), and add the
+   missing Lean 4 evidence row per ticket #8125 plan: model the plain-derivation fragment and
+   check the induction step cases for Omnis and Credo there, stating the model/code gap.
+4. **Conservativity statement.** Draft, in `docs/models/`, the precise conjecture: "for every
+   closed 𝒯-sequent S, if ℱ ⊢ Holds(⌜S⌝) is derived [under conditions X], then 𝒯 ⊢ S", with X
+   determined by step 1; mark it experimental until proved (goal 5 wording).
+
+## Done when
+
+- `tools/verify_kernels.sh` contains the four attack tests and they pass (i.e., the kernel rejects).
+- EVIDENCE_REGISTER has a row for Omnis, Credo, InT each, saying exactly what evidence exists.
+- The model article records the second-reader sign-off for the two soundness lemmas.
+- The conservativity conjecture is written down with explicit side conditions, or the ticket
+  posts a counterexample sketch to the operator.
+
+## Needs the operator
+
+- Whether ℱ/reflection is classified core or extension for the website's axioms-used display
+  (FACTBOOK §2 currently presents it inside the core description; GOALS.txt minimal programme
+  says no core result may depend on an extension).
+- Priority relative to #8156 (normalization/canonicity), which shares the trusted-base story.
+
+## References
+
+- FACTBOOK.md §2 (lines ~140–165) and §3; docs/models/mktd1_model.tex lines ~116, 129, 480, 489–520.
+- AstraTasks/ASTRA-03, ASTRA-04 (definition conservativity), ASTRA-08 (unapproved kernel additions).
+- Tickets #8125 (evidence plan), #8156 (normalization core), #8114 (shared axiom list),
+  local-2026-12-05-independent-core-replay.txt (replay must cover these rules eventually).

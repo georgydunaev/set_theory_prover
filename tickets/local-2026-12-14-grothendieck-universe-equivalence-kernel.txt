@@ -1,0 +1,94 @@
+# Ticket — Library: universes defined via def_class_universe have not been identified with textbook Grothendieck universes in the kernel; TarskiAx's exact strength is therefore unreported
+
+**Project:** set_theory_prover
+**Importance:** 8/10 (goal 7 target (c); feeds goal 1 core-boundary marking and the #8114 axiom table)
+**State:** opened
+**Labels:** goals-2026-11-30, priority:high, repo:set_theory_prover, MKTD1, library, universes, TarskiAx
+
+## Description
+
+GOALS_DETAILED.txt §7 target (c): "Prove that Obelisk's universes (`def_class_universe`) are exactly
+the textbook Grothendieck universes (decisions.txt, 'universe')." FACTBOOK §3 states `TarskiAx`
+(`axm_tarski_universes`) as "every set is an element of a set-sized Grothendieck universe." Both
+sentences use the word "universe," but the kernel never proves the dictionary between them. Until
+it does, every report line mentioning TarskiAx is making an informal claim about large-cardinal
+strength ("inaccessible cardinal") that the repository has not earned — and ticket #8114 cannot
+classify `plan_tarski_axm` correctly, because classification requires knowing which formulation the
+axiom actually encodes.
+
+## Problem
+
+1. **Two definitions, one name.** The textbook Grothendieck universe U satisfies: transitive;
+   closed under pairing; closed under power set (of elements); closed under indexed unions for
+   families indexed by elements of U; and ∅ ∈ U (equivalently: U = V_κ for κ strongly inaccessible).
+   Obelisk's `def_class_universe` (program/types/universe_definitions.ML; used in
+   union_from_tarski.ML together with `def_transitive_class`, and referenced from
+   `card_order_choice.ML`, site registries and both kernels' entry tables) bundles its closure
+   conditions in the class-theoretic style of this project (e.g. using `U(x)` unary union, `P(x)`
+   power class, guarded fibres — FACTBOOK line ~471). Whether the two lists of closure conditions
+   are equivalent *over the rest of the core* (not over ZFC!) has never been proved here: the
+   equivalence can fail on non-transitive or proper-class arguments, and the direction that matters
+   (Obelisk-universe ⇒ Grothendieck) may need `HeredityAx` and `PowSetAx` in ways that change the
+   axioms-used footprint reported downstream.
+2. **"Set-sized" is doing unstated work.** FACTBOOK's gloss says "set-sized Grothendieck universe."
+   In class theory, "U is a set" (`x set` / `HPSet` in the kernel terms seen in
+   union_from_tarski.ML) plus the closure list must jointly give the inaccessibility of
+   κ = U ∩ Ord. The map universe ↦ its ordinal height, and back (V_κ), needs three kernel facts:
+   (i) `U ∩ Ord` is a transitive set of ordinals, hence an ordinal κ (needs the existing ordinal
+   machinery whose pieces are still postulates in MKTD2 per #8114: `pst_on_intro/elim`,
+   `pst_ord_succ_*`); (ii) closure conditions on U translate to regularity/strong-limit properties
+   of κ; (iii) `U = V_κ`. None of (i)–(iii) exists as a named entry pair in entries.ML.
+3. **Consequences for honesty of reports (goal 6).** Website and book text describing TarskiAx as
+   Grothendieck universes is currently hand-mapping between systems; tools/check_references.py
+   cannot catch a mismatch because no kernel entry links the names. If the equivalence turns out to
+   need an extra hypothesis (a known subtlety: some formulations require Replacement inside U, i.e.
+   closure under U-indexed unions *with the index family itself in U*, which in class notation is a
+   statement about classes of sets that `def_class_universe` may state differently), then either
+   TarskiAx is weaker than advertised or the gloss is wrong — both unacceptable per GOALS.txt
+   ("Nothing ... is called 'verified' ... without saying relative to what").
+
+## Plan
+
+1. Write both formulations as kernel formulas: `grothendieck_universe(U)` in textbook form (five
+   closure clauses, quantifiers over classes restricted to U-membership) and the current
+   `def_class_universe`; put the definitions side by side in a new file
+   `program/types/universe_equivalence.ML` loaded after universe_definitions.ML.
+2. Prove in MKTD1, bottom-up, the four lemmas:
+   - `lem_gu_of_ob`: def_class_universe(U) ∧ U set → textbook clauses for U; note per-clause which
+     core axioms are consumed (expect HeredityAx, PowSetAx, PairSetAx, thm_union);
+   - `lem_ob_of_gu`: textbook clauses + transitivity → def_class_universe;
+   - `lem_height`: U set ∧ universe → κ := U∩Ord is an ordinal, κ regular and strong limit
+     (relative to sets in U), using card_order_choice.ML machinery;
+   - `lem_Vk`: U = V_κ.
+   Register each as an entry (Thm prefix) with plain_words rows (docs/plain_words.txt rules).
+3. Update FACTBOOK §3's parenthetical for TarskiAx to cite the proven equivalence entry instead of
+   prose; update decisions.txt "universe" record with the entry number.
+4. Feed #8114: classify `plan_tarski_axm` against the now-precise formulation, and mirror the
+   equivalence in MKTD2/MKTD3 once their postulate lists are fixed there.
+5. Gate: add a test that generated/theory_db.json contains the equivalence entries with status
+   Verified before any page may print "Grothendieck" next to TarskiAx (string-level check in the
+   doc generator is acceptable for now).
+
+## Done when
+
+- The two equivalence lemmas exist, pass `bash tools/verify_kernels.sh`, and appear in
+  generated/theory_db.json with accurate axioms-used lists.
+- No hand-written text asserts the universe identification without pointing at the entry (§7
+  acceptance criterion style).
+- #8114's table lists TarskiAx with the kernel-verified formulation; docs/models/*.tex updated if
+  the article gloss differed.
+
+## Needs the operator
+
+- Which textbook clause set to adopt as canonical (union-closure stated for U-indexed families vs.
+  for relations in U) — affects `lem_ob_of_gu`'s hypothesis list.
+- Whether V_κ representation or rank-based representation is preferred for the height lemma, given
+  local-2026-12-03-set-rank-construction.md.
+
+## References
+
+- GOALS_DETAILED.txt §7(c); decisions.txt ("universe", "regularity"); FACTBOOK.md §3 (~156–164).
+- program/types/universe_definitions.ML, union_from_tarski.ML, card_order_choice.ML, entries.ML.
+- Tickets #8114 (axiom list parity), #8122 (how a mathematician states and checks a lemma — use its
+  format for the four lemmas), local-2026-12-03-mktd2-model-universe-levels.md,
+  local-2026-12-03-set-rank-construction.md.
