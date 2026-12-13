@@ -3,16 +3,20 @@
 What the MKTD1 kernel (`program/newchecker/`) checks when it applies the reflection rules, and why
 each check is there. The rules themselves, and what they mean, are in
 `docs/rules/mktd1_rules.tex` (section "Reflection, theory transfer, and unchecked postulates"); the stratification is in FACTBOOK section 3.
-No soundness argument for these rules is written yet (`docs/QUARANTINED_CLAIMS.md`, claim 5);
-this note records only the implementation.
+A soundness argument on paper, not machine-checked, is in `docs/models/mktd1_model.tex` (lemma
+"Instances of a plain derivation" and the induction after it); this note records only the
+implementation.
 
 ## 1. The rules (`05_rules.ML`, exposed by `ThmWithPrf :> THM_KERNEL` in `07_theorems.ML`)
 
 ### `Omnis` (`Omnis_Stmt_Expression`, proof constructor `POmnis_prf`)
 
 From a derived statement `(W, C ⊢ φ)`, for any theory `W`, it derives `(ℱ, [] ⊢ Holds(W, C ⊢ φ))`.
-There is no further side condition: `Thm` is abstract outside `ThmWithPrf`, so `Omnis` can only be
-applied to a statement that the kernel has derived.
+`Thm` is abstract outside `ThmWithPrf`, so `Omnis` can only be applied to a statement that the kernel
+has derived. `Omnis_guard` (`07_theorems.ML`) also requires that `KernelDefinitions.free_codes_stmt`
+(`06_definitions.ML`) accepts the statement: it refuses a free variable of sort Variable or Type, one
+name used at two sorts, and every node whose variables it cannot see (#8239). Such a statement may be
+derivable while one of its instances is not.
 
 ### `Credo` (`Credo_Stmt_Expression`, proof constructor `PCredo_prf`, entry `rul_soundness_of_full_theory`)
 
@@ -20,7 +24,10 @@ From a derived statement `(th, l ⊢ ψ)` it derives `S` only if
 
 1. the theory is `ℱ` (otherwise: `"Credo: the rule works only for a complete theory F."`);
 2. the context is empty, `l = []` (otherwise: `"Credo: the context is not empty."`);
-3. the conclusion is `Holds(S)` (otherwise: `"Credo: the rule is not applicable for this formula."`).
+3. the conclusion is `Holds(S)` (otherwise: `"Credo: the rule is not applicable for this formula."`);
+4. the theory of `S` is `ℱ`, or `free_codes_stmt` accepts `S` and finds no free code variable in it
+   (otherwise: `"Credo: a statement of a theory other than F may not have free code variables
+   (#8239)"`).
 
 Why the context must be empty: the identity rule always gives `(ℱ, [Holds(S)] ⊢ Holds(S))`. If
 `Credo` accepted a non-empty context, it would turn this into a derivation of `S` under the
