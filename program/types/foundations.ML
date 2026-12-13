@@ -1904,6 +1904,7 @@ val _ = CheckSelection.useIfNeeded "types/ordinal_arithmetic_sum.ML";
 val _ = CheckSelection.useIfNeeded "types/ordinal_arithmetic_sum_laws.ML";
 val _ = CheckSelection.useIfNeeded "types/ordinal_arithmetic_product.ML";
 val _ = CheckSelection.useIfNeeded "types/ordinal_arithmetic_product_laws.ML";
+val _ = CheckSelection.useIfNeeded "types/ordinal_arithmetic_power.ML";
 val _ = CheckSelection.useIfNeeded "types/cardinal_induction.ML";
 val _ = CheckSelection.useIfNeeded "types/cardinal_cantor.ML";
 val _ = CheckSelection.useIfNeeded "types/cardinal_successor.ML";

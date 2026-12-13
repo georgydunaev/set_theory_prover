@@ -19,13 +19,13 @@ in
         in List.foldl (fn (x,acc) => andI acc x) t ts end
   fun conjFm [] = err "no hypotheses"
     | conjFm (f::fs) = List.foldl (fn (x,acc) => And acc x) f fs
-  (* law names extra proof:  forall names. (x1 in On /\ ... ) --> extra1 --> ... --> goal,
+  (* lawIf names extra proof:  forall names. (x1 in On /\ ... ) --> extra1 --> ... --> goal,
      proof receives the variables, the facts xi in On and the extra facts. *)
-  fun lawIf names extra proof =
+  fun lawOver domain names extra proof =
     let
       val vs = map (fn _ => DefGen.fresh_var ()) names
       val xs = map EVar vs
-      val h = conjFm (map inOnF xs)
+      val h = conjFm (map (fn x => In x domain) xs)
       val extras = extra xs
       val g = List.foldl (op ::) [h] extras
       fun split 1 th = [th]
@@ -34,6 +34,7 @@ in
       val th = proof xs facts (map (hyp g) extras)
       val closed = List.foldl (fn (_,t) => impI t) (impI th) extras
     in renamed names (List.foldr (fn (v,t) => allI v t) closed vs) end
+  fun lawIf names extra proof = lawOver on names extra proof
   fun law names proof = lawIf names (fn _ => []) (fn xs => fn ms => fn _ => proof xs ms)
   (* Use such a law: ms are the facts xi in On, extras the further premises. *)
   fun by th ms extras =
