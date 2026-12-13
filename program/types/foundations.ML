@@ -1906,6 +1906,7 @@ val _ = CheckSelection.useIfNeeded "types/cardinal_induction.ML";
 val _ = CheckSelection.useIfNeeded "types/cardinal_cantor.ML";
 val _ = CheckSelection.useIfNeeded "types/cardinal_successor.ML";
 val _ = CheckSelection.useIfNeeded "types/cardinal_products.ML";
+val _ = CheckSelection.useIfNeeded "types/cardinal_sums.ML";
 val _ = CheckSelection.useIfNeeded "types/def_generators_apply.ML";
 
 (** All 52 conservative definitions in entries.ML are certified and registered

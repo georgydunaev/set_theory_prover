@@ -157,6 +157,15 @@ struct
     | "thm_class_product_singleton" => SOME thm_class_product_singleton
     | "thm_class_product_empty" => SOME thm_class_product_empty
     | "thm_class_product_proper" => SOME thm_class_product_proper
+    | "thm_class_sum_set" => SOME thm_class_sum_set
+    | "thm_class_sum_monotone" => SOME thm_class_sum_monotone
+    | "thm_class_sum_cardinality_cong" => SOME thm_class_sum_cardinality_cong
+    | "thm_class_sum_commutative" => SOME thm_class_sum_commutative
+    | "thm_class_sum_associative" => SOME thm_class_sum_associative
+    | "thm_class_sum_empty" => SOME thm_class_sum_empty
+    | "thm_class_injects_into_sum" => SOME thm_class_injects_into_sum
+    | "thm_union_injects_into_sum" => SOME thm_union_injects_into_sum
+    | "thm_class_product_distributive" => SOME thm_class_product_distributive
     | "thm_universal_class_is_tight" => SOME thm_universal_class_is_tight
     | "thm_union"                     => SOME thm_union_set_from_tarski
     | "thm_simple_conditional_true"     => SOME TypeConditionals.thm_simple_true

@@ -840,6 +840,36 @@ The product of any class and the empty set is the empty set.
 @ thm_class_product_proper
 If A is proper and B has a member, then the product of A and B is proper.
 
+@ def_class_sum
+The sum of A and B is the union of the pairs (a, 0) with a in A and the pairs (b, {0}) with b in B.
+
+@ thm_class_sum_set
+If A and B are sets, then their disjoint sum is a set.
+
+@ thm_class_sum_monotone
+If A injects into C and B injects into D, then the sum of A and B injects into the sum of C and D.
+
+@ thm_class_sum_cardinality_cong
+The cardinality of a disjoint sum depends only on the cardinalities of the summands.
+
+@ thm_class_sum_commutative
+The sums of A and B and of B and A have the same cardinality.
+
+@ thm_class_sum_associative
+The two ways to bracket a sum of three classes give the same cardinality.
+
+@ thm_class_sum_empty
+The sum of A and the empty set has the cardinality of A.
+
+@ thm_class_injects_into_sum
+Every class injects into its disjoint sum with any class.
+
+@ thm_union_injects_into_sum
+The union of A and B injects into the disjoint sum of A and B.
+
+@ thm_class_product_distributive
+The product of A with the sum of B and C has the cardinality of the sum of the products of A and B and of A and C.
+
 @ thm_cardinality_injects
 Every class injects its cardinality into itself.
 
