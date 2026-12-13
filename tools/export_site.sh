@@ -7,7 +7,7 @@
 #   bash tools/export_site.sh --only MKTD3    # one system, no certificate (development aid)
 #
 # Output: OBELISK_GEN_DIR (default ../obeliskproofassistant.github.io/generated) for the data
-# files; the pages of each system go to NBGT/, MKTD1/, MKTD2/, MKTD3/ next to it (tools/publish_pages.py).
+# files; the pages of each system go to NBGT/, BASE/, MKTD1/, MKTD2/, MKTD3/ next to it (tools/publish_pages.py).
 #
 # [WHY] Operator 2026-12-09: one export script per system (program/site/export_MKTD1.ML,
 # export_MKTD2.ML, export_MKTD3.ML), so that each can be run and debugged alone; MKTD2 and MKTD3
@@ -47,7 +47,7 @@ poly_run() {
 }
 
 if [ -n "${ONLY}" ]; then
-  case "${ONLY}" in NBGT) poly_run NBGT 500 ;; MKTD1) poly_run MKTD1 3300 ;; MKTD2|MKTD3) poly_run "${ONLY}" 1500 ;;
+  case "${ONLY}" in NBGT|BASE) poly_run "${ONLY}" 500 ;; MKTD1) poly_run MKTD1 3300 ;; MKTD2|MKTD3) poly_run "${ONLY}" 1500 ;;
     *) echo "unknown system ${ONLY}" >&2; exit 2 ;; esac
   exit 0
 fi
@@ -64,6 +64,7 @@ trap 'rm -f "${START}"' EXIT
 (cd "${P}" && python3 ../tools/kernel_pass.py export-start "${START}")
 
 poly_run NBGT 500
+poly_run BASE 500
 poly_run MKTD1 3300
 poly_run MKTD3 1500
 poly_run MKTD2 1500
@@ -78,4 +79,4 @@ if [ "${BYPASS}" != 1 ]; then
   (cd "${P}" && python3 ../tools/kernel_pass.py publish-reports "${CERT}") \
     || { rm -f "${CERT}"; echo "export_site: sources changed during export; no certificate" >&2; exit 1; }
 fi
-echo "[STP EXPORT] Site export completed (${GEN}: NBGT, MKTD1, MKTD3, MKTD2)."
+echo "[STP EXPORT] Site export completed (${GEN}: NBGT, BASE, MKTD1, MKTD3, MKTD2)."

@@ -1,14 +1,14 @@
 # Presentation rules
 
-How Obelisk entities are displayed: on the site (`obeliskproofassistant.github.io/NBGT/`, `MKTD1/`, `MKTD2/`, `MKTD3/`; data in `generated/`),
+How Obelisk entities are displayed: on the site (`obeliskproofassistant.github.io/NBGT/`, `BASE/`, `MKTD1/`, `MKTD2/`, `MKTD3/`; data in `generated/`),
 in generated text files and in documentation. These rules are implemented by the SML generators
-in `program/` (`NBGT_html_generator.ML`, `MKTD1_html_generator.ML`, `symbol_pages.ML`, `MKTD2_html_generator.ML`, `MKTD3_html_generator.ML`,
-`export_{NBGT,MKTD1,MKTD2,MKTD3}.ML`). What the entities *are* is defined in `../FACTBOOK.md`; concrete notation
+in `program/` (`NBGT_html_generator.ML`, `BASE_html_generator.ML`, `MKTD1_html_generator.ML`, `symbol_pages.ML`, `MKTD2_html_generator.ML`, `MKTD3_html_generator.ML`,
+`export_{NBGT,BASE,MKTD1,MKTD2,MKTD3}.ML`). What the entities *are* is defined in `../FACTBOOK.md`; concrete notation
 is in `../NOTATION.txt`.
 
 ## System names
 
-Name the system explicitly: NBGT, MKTD1, MKTD2 or MKTD3, in prose, labels, and metadata. When several apply, list them with commas only: “MKTD1, MKTD2, MKTD3”, “MKTD1, MKTD3” (operator, 2026-12-09). The order is always NBGT, MKTD1, MKTD2, MKTD3 (operator, 2026-12-13). NBGT is listed only where the statement is true of it.
+Name the system explicitly: NBGT, BASE, MKTD1, MKTD2 or MKTD3, in prose, labels, and metadata. When several apply, list them with commas only: “MKTD1, MKTD2, MKTD3”, “MKTD1, MKTD3” (operator, 2026-12-09). The order is always NBGT, BASE, MKTD1, MKTD2, MKTD3 (operator, 2026-12-13). NBGT and BASE are listed only where the statement is true of them.
 
 ## Publication URLs
 
@@ -16,7 +16,7 @@ Give each published resource one URL. When moving or replacing it, update caller
 
 ## Generation
 
-- Everything in `NBGT/`, `MKTD1/`, `MKTD2/`, `MKTD3/` and `generated/` of the site is written by the SML generators.
+- Everything in `NBGT/`, `BASE/`, `MKTD1/`, `MKTD2/`, `MKTD3/` and `generated/` of the site is written by the SML generators.
   Never edit it by hand, never post-process it with scripts or regular expressions, and never use
   CSS or JS to hide or swap formula tokens.
 - Regenerate with

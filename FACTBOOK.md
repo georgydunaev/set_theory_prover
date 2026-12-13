@@ -13,9 +13,9 @@ code (`git grep` it before writing it).
 
 ---
 
-## 1. NBGT, MKTD1, MKTD2, MKTD3
+## 1. NBGT, BASE, MKTD1, MKTD2, MKTD3
 
-**Four proof assistants**, listed in this order: NBGT, MKTD1, MKTD2, MKTD3.
+**Five proof assistants**, listed in this order: NBGT, BASE, MKTD1, MKTD2, MKTD3.
 
 **NBGT** (operator, 2026-12-13) is a minimalistic implementation of the finite axiomatization of NBG
 (von Neumann–Bernays–Gödel class theory) with Tarski's axiom: classical first-order logic with
@@ -28,9 +28,20 @@ class comprehension for formulas that quantify over classes, so it does not impl
 the MKTD systems, and no equivalence with them is claimed. It shares no code with `program/nbg/`,
 the compiler of the `.nbg` language (below).
 **Development veto: NBGT is frozen.** No new features, theorems or refactoring unless the operator
-explicitly lifts the veto. A soundness error is reported to the operator. Lifted twice, 2026-12-13, for the
+explicitly lifts the veto. Defects may be repaired (operator, 2026-12-13). Lifted twice, 2026-12-13, for the
 change to Hilbert style and for the function symbols. Axiom sources and choices:
 `program/nbgt/nbgt_kernel.ML.dev.md`.
+
+**BASE** (operator, 2026-12-13) is a minimal checker for the core that the MKTD systems extend:
+Morse–Kelley class theory with global choice and Tarski's axiom. It has no axiom schema: seven
+axioms of logic and seven of the theory, each a single formula, some with metavariables, and four
+rules: modus ponens, generalisation, and instantiation of a free name by a term and of a
+metavariable by a formula (`program/base/base_kernel.ML`: `BaseLanguage.logic_axioms`,
+`BaseLanguage.axioms`, `BaseKernel`). The terms are variables, class terms `{x | p}` and the choice
+term; class comprehension is impredicative. Every other notion is an abbreviation, so a definition
+adds no principle. There is no antiquotation, and no metatheorem about BASE is formalised in BASE.
+No equivalence with MKTD1 is proved. **BASE is frozen** in the same sense as NBGT. Choices:
+`program/base/base_kernel.ML.dev.md`.
 
 **The three MKTD systems** (operator decision 2026-12-09, #8229–#8232). **MKTD1** is the
 sequent-calculus system. **MKTD3** is the dependent-type system that was called MKTD2 until

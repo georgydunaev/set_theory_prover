@@ -26,7 +26,7 @@
 \maketitle
 
 \begin{abstract}
-NBGT is the smallest of the four Obelisk systems: a proof checker for von Neumann--Bernays--G\"odel
+NBGT is one of the two minimal Obelisk systems: a proof checker for von Neumann--Bernays--G\"odel
 class theory in its finite axiomatisation, with Tarski's axiom. This document specifies its
 language: one sort (classes), terms built from variables and fourteen function symbols,
 membership as the only predicate,
@@ -151,10 +151,10 @@ $\mathrm{successor}(x)$ & $\bigcup\{x,\{x\}\}$ \\
 $\ab{Set}(x)$ & $\exists y.\, x\in y$ \\
 $\ab{Sub}(a,b)$ & $\forall x{\in}a.\, x\in b$ \\
 $\ab{Empty}(a)$ & $\forall x.\,\neg\, x\in a$ \\
-$\ab{SingleValued}(f)$ & $\forall x\,\forall y\,\forall z.\,(\langle x,y\rangle\in f\wedge\langle x,z\rangle\in f\to y=z)$ \\
+$\ab{SingleValued}(f)$ & $\forall_S x\,\forall_S y\,\forall_S z.\,(\langle x,y\rangle\in f\wedge\langle x,z\rangle\in f\to y=z)$ \\
 $\ab{Inductive}(a)$ & $\emptyset\in a\wedge\forall x{\in}a.\,\mathrm{successor}(x)\in a$ \\
 $\ab{Injects}(a,b)$ & $\exists g.\,\big(\ab{SingleValued}(g)\wedge
-   \forall x\,\forall y\,\forall z.\,(\langle x,z\rangle\in g\wedge\langle y,z\rangle\in g\to x=y)$ \\
+   \forall_S x\,\forall_S y\,\forall_S z.\,(\langle x,z\rangle\in g\wedge\langle y,z\rangle\in g\to x=y)$ \\
  \multicolumn{1}{l}{} & $\qquad\wedge\,\forall x{\in}a\,\exists y{\in}b.\,\langle x,y\rangle\in g\big)$ \\
 $\ab{Transitive}(u)$ & $\forall x{\in}u.\,\ab{Sub}(x,u)$ \\
 $\ab{Hereditary}(u)$ & $\forall x{\in}u\,\forall y.\,(\ab{Sub}(y,x)\to y\in u)$ \\
@@ -169,7 +169,9 @@ $\ab{SetUniverse}(u)$ & $\ab{Set}(u)\wedge\ab{ClassUniverse}(u)$ \\
 \end{center}
 
 Conjunctions associate to the right. A proper class is an element of nothing, so $\{x,y\}$
-contains only those of $x$, $y$ that are sets.
+contains only those of $x$, $y$ that are sets. For a set $x$ and a proper class $y$ this gives
+$\langle x,y\rangle=\langle x,x\rangle$; this is why $\ab{SingleValued}$ and $\ab{Injects}$ quantify
+over sets.
 
 \section{Display}
 

@@ -12,10 +12,13 @@
 # Obelisk or found in a cited reference. Short sentences.
 
 @ nbgt | NBGT
-The first of Obelisk's four formal systems for class theory: [[nbg|NBG]] with [[global-choice|global choice]] and Tarski's axiom, stated as a finite list of axioms in classical first-order logic with equality, with function symbols for the classes the axioms provide (pairs, complements, a choice function, universes). Its proof checker is minimalistic and frozen: it is not developed further unless the operator explicitly allows it. It has no class comprehension for formulas that quantify over classes, and Obelisk claims no equivalence between it and [[mktd|MKTD1, MKTD2, MKTD3]]. Program: program/nbgt/nbgt_kernel.ML. It is not the compiler of the .nbg language in program/nbg/.
+The first of Obelisk's five formal systems for class theory: [[nbg|NBG]] with [[global-choice|global choice]] and Tarski's axiom, stated as a finite list of axioms in classical first-order logic with equality, with function symbols for the classes the axioms provide (pairs, complements, a choice function, universes). Its proof checker is minimalistic and frozen: it is not developed further unless the operator explicitly allows it. It has no class comprehension for formulas that quantify over classes, and Obelisk claims no equivalence between it and [[mktd|MKTD1, MKTD2, MKTD3]]. Program: program/nbgt/nbgt_kernel.ML. It is not the compiler of the .nbg language in program/nbg/.
+
+@ base | BASE
+The second of Obelisk's five formal systems for class theory: [[mk|Morse–Kelley class theory]] with [[global-choice|global choice]] and Tarski's axiom, with as few principles as possible. Its terms are variables, class terms {x | φ(x)} and a choice term. It has no axiom schema: each axiom is a single formula, and class comprehension for all formulas is one axiom with a metavariable, for which a rule puts any formula. Definitions are abbreviations and add no principle. It is frozen, like [[nbgt]]. Program: program/base/base_kernel.ML.
 
 @ mktd | MKTD1, MKTD2, MKTD3
-The three formal systems developed in Obelisk, next to the small system [[nbgt]] ([[mktd1]], [[mktd2]], [[mktd3]]). Their shared core is [[mk|Morse–Kelley class theory]] with [[global-choice|global choice]] and [[tarski-axiom|Tarski's axiom of universes]]. To the core the project adds [[extension|extensions]] of its own, such as [[quotation|quotation]] and reflection on formulas, class-functions and families, and the [[dunaev-pair|Dunaev pair]]. The letters recall Morse, Kelley, Tarski and Dunaev.
+The three formal systems developed in Obelisk, next to the small systems [[nbgt]] and [[base]] ([[mktd1]], [[mktd2]], [[mktd3]]). Their shared core is [[mk|Morse–Kelley class theory]] with [[global-choice|global choice]] and [[tarski-axiom|Tarski's axiom of universes]]. To the core the project adds [[extension|extensions]] of its own, such as [[quotation|quotation]] and reflection on formulas, class-functions and families, and the [[dunaev-pair|Dunaev pair]]. The letters recall Morse, Kelley, Tarski and Dunaev.
 
 @ extension | Core and extensions
 The core of [[mktd|MKTD1, MKTD2, MKTD3]] is [[mk|Morse–Kelley class theory]] with [[global-choice|global choice]] and [[tarski-axiom|Tarski's axiom]]; the model article of [[mktd1]] lists its axioms. An extension is anything the project adds to the core: a definition (a new symbol defined by a formula, which proves nothing new about the core), notation that can be translated away, or a new principle (for example formulas about derivability). An extension is experimental until it is defined precisely and an argument shows that it adds no inconsistency to the core, together with the other extensions. The list is set_theory_prover/docs/extensions.txt.
@@ -91,7 +94,7 @@ MKTD3-framework: a dependent type theory. Its judgments have the form p : A, rea
 A statement that is accepted without proof. In Obelisk every axiom is built into a [[kernel]]; its entry has a status that begins with "Postulated" ([[status]]).
 
 @ mktd1 | MKTD1
-The second of Obelisk's four formal systems for class theory. The name is used in three precise forms:
+The third of Obelisk's five formal systems for class theory. The name is used in three precise forms:
 
 MKTD1-framework: the rules of logic of MKTD1 (see [[framework]]).
 
@@ -100,10 +103,10 @@ MKTD1-theory: all statements that can be derived in the MKTD1-framework from the
 MKTD1-system: the program that checks such derivations: the [[kernel]] in program/newchecker/ and the theorem library in program/types/, written in Standard ML. Synonym: MKTD1-prover.
 
 @ mktd2 | MKTD2
-The third of Obelisk's four formal systems for class theory: a classical dependent type theory in which every type is a predicate on classes, so that it can be modelled inside [[mktd1]] (set_theory_prover/docs/models/mktd2_model.tex). A data function is a family on a class of sets; there is no type of large types. It shares the [[kernel]] of [[mktd3]]: a record is in MKTD2 when the MKTD3 kernel accepts it and a further strict check finds no violation of the MKTD2 rules (set_theory_prover/docs/rules/mktd2_rules.tex). A record with type or predicate parameters is a schema. Every MKTD2 record is also an MKTD3 record.
+The fourth of Obelisk's five formal systems for class theory: a classical dependent type theory in which every type is a predicate on classes, so that it can be modelled inside [[mktd1]] (set_theory_prover/docs/models/mktd2_model.tex). A data function is a family on a class of sets; there is no type of large types. It shares the [[kernel]] of [[mktd3]]: a record is in MKTD2 when the MKTD3 kernel accepts it and a further strict check finds no violation of the MKTD2 rules (set_theory_prover/docs/rules/mktd2_rules.tex). A record with type or predicate parameters is a schema. Every MKTD2 record is also an MKTD3 record.
 
 @ mktd3 | MKTD3
-The fourth of Obelisk's four formal systems for class theory, called MKTD2 until 2026-12-09. It goes beyond "every type is a predicate on classes" on purpose: it has Class -> Class and the large hierarchy LargeType i. The name is used in three precise forms:
+The fifth of Obelisk's five formal systems for class theory, called MKTD2 until 2026-12-09. It goes beyond "every type is a predicate on classes" on purpose: it has Class -> Class and the large hierarchy LargeType i. The name is used in three precise forms:
 
 MKTD3-framework: the rules of logic of MKTD3, a classical dependent type theory (see [[framework]]).
 

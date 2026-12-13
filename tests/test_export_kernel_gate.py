@@ -31,7 +31,7 @@ class ExportKernelGateTests(unittest.TestCase):
         self.generated.mkdir(parents=True)
         self.published = self.generated / "KERNEL_PASS.json"
         (self.program / "site").mkdir()
-        for name in ("site/export_common.ML", "site/export_NBGT.ML", "site/export_MKTD1.ML", "site/export_MKTD2.ML",
+        for name in ("site/export_common.ML", "site/export_NBGT.ML", "site/export_BASE.ML", "site/export_MKTD1.ML", "site/export_MKTD2.ML",
                      "site/export_MKTD3.ML"):
             shutil.copy(ROOT / "program" / name, self.program / "site")
         # The real html_common.ML loads the system names; the stub below does the same.
@@ -71,6 +71,7 @@ val _ = write_file (OS.Path.concat
   (resolve_generated_out_dir "../../obeliskproofassistant.github.io/generated", "ran")) "yes";
 ''')
         (self.program / "site/NBGT_html_generator.ML").write_text('val _ = ();\n')
+        (self.program / "site/BASE_html_generator.ML").write_text('val _ = ();\n')
         (self.program / "site/MKTD2_html_generator.ML").write_text('val _ = ();\n')
         (self.program / "site/MKTD3_html_generator.ML").write_text('val _ = ();\n')
         kp.git(self.repo, "init", "-q")

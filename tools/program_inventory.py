@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Inventory of program/*.ML and program/{nbgt,mktd3,odl,nbg,site,experiments}/*.ML: the role of each file and what actually loads it (#8119).
+"""Inventory of program/*.ML and program/{nbgt,base,mktd3,odl,nbg,site,experiments}/*.ML: the role of each file and what actually loads it (#8119).
 
 Roles are stated once in ROLES below; "loaded by" is computed by following `use "..."`
 statements (comments skipped) from the real entry points: the gate (tools/verify_kernels.sh),
-the site exports (program/site/export_{NBGT,MKTD1,MKTD2,MKTD3}.ML), the master loader all_obelisk_modules.ML, and
+the site exports (program/site/export_{NBGT,BASE,MKTD1,MKTD2,MKTD3}.ML), the master loader all_obelisk_modules.ML, and
 the Python tests that load a file directly.
 
   python3 tools/program_inventory.py           # write docs/PROGRAM_FILES.md
@@ -20,7 +20,7 @@ PROG = os.path.join(REPO, "program")
 OUT = os.path.join(REPO, "docs", "PROGRAM_FILES.md")
 # [WHY] Role folders of program/ (2026-12-10). The MKTD1 kernel (newchecker/) and library
 # (types/) are described in PROJECT.dev.md; libs/ holds shared glyph and name tables.
-FOLDERS = ("nbgt", "mktd3", "odl", "nbg", "site", "experiments")
+FOLDERS = ("nbgt", "base", "mktd3", "odl", "nbg", "site", "experiments")
 
 # [WHY] One place for the role of every top-level program file; the table is generated.
 ROLES = {
@@ -28,6 +28,10 @@ ROLES = {
     "nbgt/nbgt_kernel.ML": ("kernel", "NBGT kernel: language, axioms and rules of NBG + Tarski"),
     "nbgt/nbgt_theorems.ML": ("library", "NBGT derived rules and the few theorems"),
     "nbgt/nbgt_print.ML": ("generator", "NBGT formulas as text"),
+    # BASE, frozen (program/base/base_kernel.ML.dev.md)
+    "base/base_kernel.ML": ("kernel", "BASE kernel: language, axioms and rules of MK + Tarski with metavariables"),
+    "base/base_theorems.ML": ("library", "BASE derived rules and the few theorems"),
+    "base/base_print.ML": ("generator", "BASE formulas as text"),
     # MKTD3 kernel (trusted base, FACTBOOK section 13)
     "mktd3/dependent_syntax.ML": ("kernel", "MKTD3 kernel: terms and contexts"),
     "mktd3/dependent_eval.ML": ("kernel", "MKTD3 kernel: substitution, normalization, definitional equality"),
@@ -70,6 +74,9 @@ ROLES = {
     "site/export_MKTD1.ML": ("generator", "MKTD1 site export entry point (tools/export_site.sh)"),
     "site/export_MKTD2.ML": ("generator", "MKTD2 site export entry point (tools/export_site.sh)"),
     "site/export_MKTD3.ML": ("generator", "MKTD3 site export entry point (tools/export_site.sh)"),
+    "site/export_BASE.ML": ("generator", "BASE site export entry point (tools/export_site.sh)"),
+    "site/minimal_system_pages.ML": ("generator", "page layout shared by NBGT and BASE"),
+    "site/BASE_html_generator.ML": ("generator", "the BASE pages and data files"),
     "site/NBGT_html_generator.ML": ("generator", "the NBGT pages and data files"),
     "site/MKTD1_html_generator.ML": ("generator", "MKTD1 pages"),
     "site/MKTD2_html_generator.ML": ("generator", "MKTD2 pages"),
@@ -177,7 +184,7 @@ def entry_points():
         "gate": gate,
         "full gate": [os.path.join(PROG, "newchecker", "all.ML")],
         "site export": [os.path.join(PROG, "site/export_%s.ML" % s)
-                        for s in ("NBGT", "MKTD1", "MKTD2", "MKTD3")],
+                        for s in ("NBGT", "BASE", "MKTD1", "MKTD2", "MKTD3")],
         "all_obelisk_modules": [os.path.join(PROG, "all_obelisk_modules.ML")],
     }
     # [WHY] export_certificates_and_bundles.ML reads (not `use`s) the files of its list
@@ -188,7 +195,7 @@ def entry_points():
         os.path.join(PROG, n) for n in re.findall(r'"([^"]+\.ML)"', m.group(1) if m else "")
         if os.path.exists(os.path.join(PROG, n))]
     for t in sorted(glob.glob(os.path.join(REPO, "tests", "*.py"))):
-        names = re.findall(r"""['"/]((?:(?:experiments|nbgt|mktd3|odl|nbg|site)/)?[A-Za-z0-9_]+\.ML)['"]""", open(t, errors="replace").read())
+        names = re.findall(r"""['"/]((?:(?:experiments|nbgt|base|mktd3|odl|nbg|site)/)?[A-Za-z0-9_]+\.ML)['"]""", open(t, errors="replace").read())
         files = [os.path.join(PROG, n) for n in names if os.path.exists(os.path.join(PROG, n))]
         if files:
             roots["tests/" + os.path.basename(t)] = files
@@ -227,7 +234,7 @@ def main():
             "its output is checked by a kernel), **generator** (writes the site), **tool**, "
             "**experiment** (kept, not part of the kernels or the site). \"Loaded by\" follows "
             "`use` statements from the gate (`tools/verify_kernels.sh`), the full gate "
-            "(`newchecker/all.ML`), the site exports (`export_NBGT.ML`, `export_MKTD1.ML`, `export_MKTD2.ML`, `export_MKTD3.ML`), the master loader "
+            "(`newchecker/all.ML`), the site exports (`export_NBGT.ML`, `export_BASE.ML`, `export_MKTD1.ML`, `export_MKTD2.ML`, `export_MKTD3.ML`), the master loader "
             "and the Python tests; \"SML bundle\" means the file is copied into the single-file "
             "bundle `obelisk_unfolded.ML`. The MKTD1 kernel itself is in `program/newchecker/` "
             "(`README.md` there).\n\n"

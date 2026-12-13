@@ -12,7 +12,7 @@ generated/; physical paths here are relative to the site root (the parent of ROO
 (MKTD1/MKTD1_outline.html, unambiguous for tools and agents) and published under its short
 name MKTD1/outline.html, a relative symlink to it in the same directory (so relative links work
 from both). Links always use the short name. GitHub Pages dereferences symlinks inside the
-repository. Each system's generator publishes its own stage (owner NBGT, MKTD1, MKTD2 or MKTD3).
+repository. Each system's generator publishes its own stage (owner NBGT, BASE, MKTD1, MKTD2 or MKTD3).
 """
 import argparse
 from functools import cache
@@ -29,9 +29,9 @@ ONE, TWO = "MKTD1", "MKTD3"
 # [WHY] #8231: the strict MKTD2 shares MKTD3's kernel and symbols; its pages (MKTD2_html_generator.ML)
 # are published under their own tree.
 STRICT = "MKTD2"
-# NBGT writes its record pages at their published addresses NBGT/<kind>/<name>.html; they pass unchanged.
-NBG = "NBGT"
-SYSTEMS = (NBG, ONE, STRICT, TWO)
+# NBGT and BASE write their record pages at their published addresses <system>/<kind>/<name>.html; they pass unchanged.
+MINIMAL = ("NBGT", "BASE")
+SYSTEMS = (*MINIMAL, ONE, STRICT, TWO)
 KINDS = {"thm": "theorems", "def": "definitions", "axm": "axioms",
          "rul": "rules", "stm": "statements"}
 ROLES = Path(__file__).resolve().parents[1] / "program/site/symbol_systems.ML"
@@ -44,7 +44,7 @@ DATA = "generated"
 # glossary/ and decisions/ (no redirect from the former MKTD1/ addresses). The MKTD1 generator
 # renders them (one source, docs/glossary.txt and docs/decisions.txt).
 SHARED_PAGES = {"glossary.html": "../glossary/full.html", "decisions.html": "../decisions/full.html"}
-TOP_PAGE = re.compile(r'^(NBGT|MKTD[123])/([^/]+\.html)$')
+TOP_PAGE = re.compile(r'^(NBGT|BASE|MKTD[123])/([^/]+\.html)$')
 
 
 def stored(target):
@@ -79,7 +79,7 @@ class Layout:
         """Return the physical URL relative to generated/."""
         folder, _, file = logical.rpartition("/")
         stem = file.removesuffix(".html")
-        if not file.endswith(".html") or logical.startswith(("../", "NBGT/", "MKTD1/", "MKTD2/", "MKTD3/")):
+        if not file.endswith(".html") or logical.startswith(("../", "NBGT/", "BASE/", "MKTD1/", "MKTD2/", "MKTD3/")):
             return logical
         system, _, rest = logical.partition("_")
         if not folder and system in SYSTEMS and rest:
@@ -227,7 +227,7 @@ def publish(owner, stage, root):
         if rel in written:
             continue
         tree = rel.split("/")[0]
-        if tree in (NBG, STRICT):
+        if tree in (*MINIMAL, STRICT):
             producer = tree
         elif tree in (ONE, TWO):
             shared_symbol = rel.startswith(TWO + "/symbols/") and (

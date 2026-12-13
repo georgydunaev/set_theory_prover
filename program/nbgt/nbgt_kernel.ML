@@ -136,14 +136,18 @@ struct
     val subclass = abbreviate "Sub" ["a", "b"] (all_in "x" a (mem x b))
     fun sub s t = use_abbr subclass [s, t]
     val is_empty = abbreviate "Empty" ["a"] (all "x" (neg (mem x a)))
+    (* [WHY] The quantifiers range over sets: for a proper class y, {x, y} = {x}, so (x, y) is
+       (x, x); over all classes, no f with some (x, x) in it would be single-valued. *)
     val single_valued = abbreviate "SingleValued" ["f"]
-      (all "x" (all "y" (all "z" (Imp (conj (mem (pair x y) f) (mem (pair x z) f), eq y z)))))
+      (all_set "x" (all_set "y" (all_set "z"
+        (Imp (conj (mem (pair x y) f) (mem (pair x z) f), eq y z)))))
     val inductive = abbreviate "Inductive" ["a"]
       (conj (mem empty a) (all_in "x" a (mem (successor x) a)))
     (* some class is an injection of a into b *)
     val injects = abbreviate "Injects" ["a", "b"]
       (ex "g" (conj (use_abbr single_valued [g])
-              (conj (all "x" (all "y" (all "z" (Imp (conj (mem (pair x z) g) (mem (pair y z) g), eq x y)))))
+              (conj (all_set "x" (all_set "y" (all_set "z"
+                      (Imp (conj (mem (pair x z) g) (mem (pair y z) g), eq x y)))))
                     (all_in "x" a (ex_in "y" b (mem (pair x y) g))))))
     val transitive = abbreviate "Transitive" ["u"] (all_in "x" u (sub x u))
     val hereditary = abbreviate "Hereditary" ["u"] (all_in "x" u (all "y" (Imp (sub y x, mem y u))))

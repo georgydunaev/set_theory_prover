@@ -151,6 +151,11 @@ local
   val _ = check "print, a term abbreviation is folded inside a formula abbreviation"
     (NBGTPrint.formula (set (pair a b)) = "Set(" ^ s_l_math_angle ^ "a, b" ^ s_r_math_angle ^ ")")
 
+  (* (x, y) = (x, x) for a proper class y, so the two conditions must speak about sets only *)
+  val _ = check "SingleValued quantifies over sets"
+    (#body single_valued = all_set "x" (all_set "y" (all_set "z"
+       (Imp (conj (mem (pair (v "x") (v "y")) (v "f")) (mem (pair (v "x") (v "z")) (v "f")), e "y" "z")))))
+
   (* display: folding an abbreviation must not change the formula *)
   val _ = check "print, a parameter is not a bound variable"
     (NBGTPrint.formula (ex "y" (m "y" "y")) <> NBGTPrint.formula (set (v "y")))

@@ -1,0 +1,114 @@
+(* program/site/BASE_html_generator.ML: the pages and data files of BASE, in the layout of
+   site/minimal_system_pages.ML (shared with NBGT). Everything is printed from program/base/; each
+   rule is shown by running it, each theorem is a value of the kernel's abstract type.
+   FROZEN with BASE: see program/base/base_kernel.ML.dev.md (presentation may change).
+   Run through site/export_BASE.ML: bash tools/export_site.sh --only BASE *)
+
+use "libs/000_use_all_libs.ML";
+use "site/html_common.ML";
+use "site/minimal_system_pages.ML";
+use "base/base_kernel.ML";
+use "base/base_theorems.ML";
+use "base/base_print.ML";
+
+local
+  open BaseLanguage MinimalSystemPages
+  val source_url = source_url "program/base/"
+  val (a, b, x) = (v "a", v "b", v "x")
+  fun imp a b = "(" ^ a ^ " " ^ s_impl ^ " " ^ b ^ ")"
+
+  val logic_meaning =
+    [("weakening", "a true formula follows from any formula"),
+     ("frege", "an implication distributes over a common premise"),
+     ("double_negation", "classical logic: a formula that is not false is true"),
+     ("instantiation", "what holds for all classes holds for the class y; a rule puts any term for y"),
+     ("quantified_implication", "a premise moves out of the quantifier; P has no argument, so it cannot contain x"),
+     ("refl", "equality is reflexive"),
+     ("leibniz", "equal classes satisfy the same formulas")]
+  val axiom_meaning =
+    [("extensionality", "classes with the same elements are equal"),
+     ("comprehension", "the elements of {y | F(y)} are the sets x with F(x); F may quantify over all classes"),
+     ("replacement", "the image of a set under a single-valued class is a set"),
+     ("union", "the union of a set is a set"),
+     ("regularity", "a nonempty class has an element disjoint from it"),
+     ("global_choice", "the choice term picks an element of every nonempty set"),
+     ("tarski", "every set is an element of a set that is a universe")]
+  fun meaning table name =
+    case List.find (fn (n, _) => n = name) table of
+      SOME (_, m) => m | NONE => raise Fail ("BASE generator: no meaning of " ^ name)
+
+  val inference_rules =
+    let
+      open BaseKernel
+      val refl = axiom "refl"
+      val premise = inst_meta "P" [] (eq x x) (axiom "weakening")
+    in
+      [("mp", "modus ponens", "from p and " ^ imp "p" "q" ^ " infer q", [premise, refl], mp premise refl),
+       ("gen", "generalisation; a theorem has no hypotheses, so every variable may be generalised",
+        "from p infer " ^ g_for_all ^ "x. p", [refl], gen "x" refl),
+       ("inst_term", "a theorem holds for every value of its free names", "from p infer p[t/x]",
+        [refl], inst_term "x" (upair a b) refl),
+       ("inst_meta", "a theorem holds for every formula in place of a metavariable",
+        "from p infer p with q[t/x] in place of each F(t)",
+        [axiom "comprehension"], BaseKernel.inst_meta "F" ["x"] (neg (mem x x)) (axiom "comprehension"))]
+    end
+
+  val primitives =
+    [("falsity", BasePrint.formula Bot, "falsity"),
+     ("membership", BasePrint.formula (mem a b), "membership, the only predicate"),
+     ("equality", BasePrint.formula (eq a b), "equality"),
+     ("implication", BasePrint.formula (Imp (mP, mQ)), "implication"),
+     ("forall", BasePrint.formula (all "x" (mF x)), "for all classes"),
+     ("class_term", BasePrint.show_term (class "x" (mF x)), "the class of the sets x with F(x)"),
+     ("choice", BasePrint.show_term (choice a), "global choice: an element of a, for every nonempty set a"),
+     ("metavariable", BasePrint.formula (mF a), "a formula that is left open, applied to terms")]
+
+  val symbol_records = records_of 1 (List.map (fn (name, form, meaning) => fn num =>
+    {kind = "Symb", folder = "symbols", badge = ("badge-def", "Primitive"), num = num, name = name,
+     fields = [("Meaning", html_escape meaning), ("Form", formula_cell form)], text = form}) primitives)
+  val definition_records = records_of 2
+    (List.map (definition "term") (ListPair.zip (List.map #name term_abbreviations, BasePrint.term_definitions)) @
+     List.map (definition "formula") (ListPair.zip (List.map #name abbreviations, BasePrint.definitions)))
+  fun axiom_records folder badge table (name, p) num =
+    {kind = "Axm", folder = folder, badge = ("badge-axiom", badge), num = num, name = name,
+     fields = [("Meaning", html_escape (meaning table name)), ("Statement", formula_cell (BasePrint.formula p))],
+     text = BasePrint.formula p}
+  val logic_records = records_of 3 (List.map (axiom_records "logic" "Axiom of logic" logic_meaning) logic_axioms)
+  val theory_records = records_of 4 (List.map
+    (axiom_records "axioms" "Axiom of MK with Tarski's axiom" axiom_meaning) axioms)
+  val rule_records = records_of 5 (List.map (fn (name, meaning, schema, premises, result) => fn num =>
+    {kind = "Rul", folder = "rules", badge = ("badge-def", "Inference rule"), num = num, name = name,
+     fields = [("Meaning", html_escape meaning), ("Rule", formula_cell schema),
+               ("Example premises", String.concatWith htBr (List.map (formula_cell o BasePrint.theorem) premises)),
+               ("Example result", formula_cell (BasePrint.theorem result)),
+               ("Checked", "The example was computed by the kernel function " ^ shown ("BaseKernel." ^ name) ^
+                           " when this page was generated.")],
+     text = schema}) inference_rules)
+  val theorem_records = records_of 6 (List.map (fn (name, th) => fn num =>
+    {kind = "Thm", folder = "theorems", badge = ("badge-theorem", "Theorem"), num = num, name = name,
+     fields = [("Statement", formula_cell (BasePrint.theorem th)),
+               ("Kernel check", "A value of the abstract type " ^ shown "BaseKernel.thm" ^
+                                ", built only by the kernel's axioms and rules when this page was generated."),
+               ("Proof", htAA [htAttr "href" (source_url ^ "base_theorems.ML")] (shown "program/base/base_theorems.ML"))],
+     text = BasePrint.theorem th}) BaseTheorems.theorems)
+
+  val about =
+    htP (nameBASE ^ " is a minimal proof checker for Morse-Kelley class theory with global choice and the axiom of " ^
+         "Tarski, the core that the MKTD systems extend. It has " ^ Int.toString (List.length logic_axioms) ^
+         " axioms of logic, " ^ Int.toString (List.length axioms) ^ " axioms of the theory, " ^
+         Int.toString (List.length inference_rules) ^ " inference rules and no axiom schema: each axiom is a single " ^
+         "formula, and where a schema would vary over formulas it has a metavariable (P, Q, R, F), for which " ^
+         "a rule puts any formula. So class comprehension, over all formulas, is one axiom.") ^
+    htP ("The terms are variables, class terms, and the global choice term. All other notions are abbreviations " ^
+         "that expand to these, so a definition adds no principle. There is no antiquotation. It shares no code " ^
+         "with the kernels of the other systems. " ^ nameBASE ^ " is " ^ htStrong "frozen" ^
+         ": it is not developed further unless the operator asks for it.") ^
+    htP ("Kernel: " ^ htAA [htAttr "href" (source_url ^ "base_kernel.ML")] (shown "program/base/base_kernel.ML") ^ ".")
+in
+  val _ = publish
+    {system = nameBASE, generator = "set_theory_prover/program/site/BASE_html_generator.ML",
+     source = "program/base/", subtitle = "Morse-Kelley class theory with the axiom of Tarski", about = about,
+     sections = [("Language", symbol_records), ("Abbreviations", definition_records),
+                 ("Axioms of logic", logic_records), ("Axioms of MK with Tarski's axiom", theory_records),
+                 ("Inference rules", rule_records), ("Theorems", theorem_records)]}
+end;

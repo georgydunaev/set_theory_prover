@@ -14,8 +14,10 @@ MKTD1-theory: everything derivable in the framework from the MKTD1 axioms.
 
 MKTD1-system: the program that checks the derivations. The same holds for MKTD3. See [[glossary:mktd1|MKTD1]] and [[glossary:framework|framework]] in the glossary.
 
-@ systems | Why are there four systems NBGT, MKTD1, MKTD2, MKTD3?
+@ systems | Why are there five systems NBGT, BASE, MKTD1, MKTD2, MKTD3?
 NBGT: operator decision 2026-12-13. It is only a minimalistic implementation of the finite axiomatization of NBG with Tarski's axiom, and it is frozen: no new features, theorems or refactoring unless the operator explicitly lifts this veto. See [[glossary:nbgt|NBGT]].
+
+BASE: operator decision 2026-12-13. It implements Morse-Kelley class theory with Tarski's axiom with a minimal number of principles: metavariables instead of axiom schemas, class terms and a choice term as the only term formers, no antiquotation, and no metatheorem about itself. It is not developed further. See [[glossary:base|BASE]].
 
 MKTD1, MKTD2, MKTD3: Operator decision 2026-12-09. Large types are predicates on classes, and nothing goes beyond families (def_family). The dependent-type system that was called MKTD2 until that day goes beyond it (Class -> Class, LargeType 0 : LargeType 1) and is kept, renamed MKTD3, as a deliberate exception. A new MKTD2 obeys the principle, so that it can be modelled inside MKTD1; it shares the kernel of MKTD3 with a strict rule set. Texts written before 2026-12-09 that say MKTD2 mean today's MKTD3.
 
