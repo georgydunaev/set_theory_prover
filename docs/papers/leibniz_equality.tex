@@ -1,0 +1,369 @@
+\documentclass[11pt,a4paper]{article}
+\input{common.tex}
+\title{Why Leibniz Equality May Be Added}
+\papersummary{Equality with the principle of Leibniz proves nothing new about membership: it can be replaced by ``has the same members''. Proofs for BASE, NBGT and MKTD1, with the assumptions they need, and the comparison with the identity type of MKTD2 and MKTD3.}
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{abstract}
+The principle of Leibniz says that equal things have the same properties: $a=b\to(\varphi(a)\to\varphi(b))$.
+\BASE{} and \NBGT{} take it as an axiom of logic, \MKTDone{} derives it, \MKTDtwo{} and \MKTDthree{}
+have it as the eliminator of the identity type. We prove that it is harmless: every formula proved with
+it can be translated into a formula about $\in$ alone that is proved without it, and formulas without $=$
+are not changed. The proof shows what is really assumed. Besides extensionality, two
+principles are hidden in the axiom: coextensional classes are members of the same classes, and the
+primitive operations do not distinguish them. The second one is not redundant, as a model shows. The proofs are on paper; none of
+them is machine-checked.
+\end{abstract}
+
+\section{The question}
+
+Write $a\doteq b$ for $\forall x\,(x\in a\leftrightarrow x\in b)$: $a$ and $b$ \emph{have the same members}.
+The systems of Obelisk treat equality in three ways.
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}lll@{}}
+\toprule
+system & equality of classes & the principle of Leibniz \\
+\midrule
+\BASE & primitive $=$ & one axiom, \code{leibniz}: $x=y\to(F(x)\to F(y))$, $F$ a metavariable \\
+\NBGT & primitive $=$ & axiom schema \code{leibniz}, for every formula \\
+\MKTDone & defined: $A\subseteq B\wedge B\subseteq A$ & derived, by recursion on the formula \\
+\MKTDtwo, \MKTDthree & identity type $\ab{Id}$ & rule $\mathsf{transport}$, for properties with values in $\ab{Prop}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+``May be added'' means: if the axiom is added to the theory without equality, nothing new becomes
+provable in the old language, and in particular no contradiction. Section~\ref{sec:logic} is about
+logic alone; the other sections are about the systems.
+
+\section{Equality in first-order logic}\label{sec:logic}
+
+Let $L$ be a first-order language without $=$ and $L^=$ the language with the symbol $=$ added. The \emph{axioms of
+equality} are $\forall x\,(x=x)$ and the universal closures of $x=y\to(\varphi(x)\to\varphi(y))$, for
+all formulas $\varphi$ of $L^=$ ($\varphi$ may have other free variables, and $y$ is free for $x$).
+
+\begin{proposition}[Equality is unique]\label{prop:unique}
+If two binary predicates $=_1$ and $=_2$ satisfy the axioms of equality, each for all formulas that contain either of them,
+then $x=_1y\leftrightarrow x=_2y$.
+\end{proposition}
+\begin{proof}
+Let $\varphi(z)$ be $x=_2z$. From $x=_1y$ follows $\varphi(x)\to\varphi(y)$, that is $x=_2x\to x=_2y$,
+and $x=_2x$ holds. The other direction is symmetric.
+\end{proof}
+
+\begin{theorem}[Adding equality to fixed axioms]\label{thm:logic}
+Let $T$ be a set of sentences of $L$. If $T$ and the axioms of equality prove a sentence $\varphi$
+of $L$, then $T$ proves $\varphi$.
+\end{theorem}
+\begin{proof}
+Suppose $T$ does not prove $\varphi$. By the completeness theorem for logic without equality there is a structure $M$ for
+$L$ with $M\models T$ and $M\not\models\varphi$. Interpret $=$ as identity on $M$. Then the axioms of equality hold,
+$T$ holds and $\varphi$ fails, because these sentences do not mention $=$. So $T$ and the axioms of equality do not prove $\varphi$.
+\end{proof}
+
+This is not enough for set theory. Its axioms contain schemas (comprehension, in \BASE{} as an axiom
+with a metavariable), and when $=$ is added, the schemas are also extended to formulas with $=$. The new
+instances are not sentences of $L$. The next theorem covers them, if equality is definable.
+Let a \emph{schema} be a map $S$ that puts a formula $\varphi(\vec x)$ into fixed places of a fixed
+text of $L$, with terms of $L$ for $\vec x$, and takes the universal closure.
+
+\begin{theorem}[Adding equality to schemas]\label{thm:schemas}
+Let $T$ be given by sentences and schemas of $L$, and let $E(x,y)$ be a formula of $L$ such that $T$
+proves $E(x,x)$ and, for every atomic formula $A(z)$ of $L$, $E(x,y)\to(A(x)\leftrightarrow A(y))$.
+Let $T^=$ be $T$ with the axioms of equality and with the schemas extended to all formulas of $L^=$. For a
+formula $\varphi$ of $L^=$ let $\varphi^E$ be $\varphi$ with each $s=t$ replaced by $E(s,t)$ (bound variables of $E$ renamed).
+If $T^=\proves\varphi$, then $T\proves\varphi^E$. So $T^=$ is conservative over $T$.
+\end{theorem}
+\begin{proof}
+First, $T\proves E(x,y)\to(\varphi(x)\leftrightarrow\varphi(y))$ for \emph{every} formula $\varphi$ of
+$L$, by induction on $\varphi$: atomic formulas are the assumption, the connectives preserve
+equivalences, and for $\forall z\,\psi(x,z)$, with $z$ different from $x$ and $y$, the induction hypothesis
+holds for all $z$.
+
+Now translate a derivation of $\varphi$ in $T^=$ line by line. Axioms and rules of pure logic go to axioms and rules of the
+same form, since the translation commutes with connectives, quantifiers and substitution of terms.
+A sentence of $T$ is unchanged. An instance $S[\varphi]$ goes to $S[\varphi^E]$, an instance in $L$. The axiom
+$x=x$ goes to $E(x,x)$ and $x=y\to(\varphi(x)\to\varphi(y))$ to $E(x,y)\to(\varphi^E(x)\to\varphi^E(y))$,
+which was proved above. If $\varphi$ is in $L$, then $\varphi^E$ is $\varphi$.
+\end{proof}
+
+The proof is an algorithm on derivations and uses no models. In class theory $E$ is $\doteq$.
+Two things remain to be checked in each system: that $\doteq$ is respected by the atomic
+formulas, and, in \BASE, terms that bind variables, which Theorem~\ref{thm:schemas} does not cover.
+
+\input{part_schematic.tex}
+
+\section{BASE: equality can be eliminated}\label{sec:base}
+
+\subsection{The theory without equality}
+
+\begin{definition}
+For a formula or term $e$ of \BASE{} let $e^\circ$ be $e$ with each $s=t$ replaced by
+$s^\circ\doteq t^\circ$, also inside class terms. $\BASE_0$ is the following theory in the language of \BASE{} without $=$. Its logic is that
+of \BASE{} without \code{refl} and \code{leibniz}. Its axioms of class theory are $\alpha^\circ$ for
+\code{comprehension}, \code{replacement}, \code{union}, \code{regularity}, \code{global\_choice} and \code{tarski}, and instead
+of \code{extensionality} the two axioms
+\begin{align*}
+(\mathrm E)&\quad \forall a\,\forall b\,\big(a\doteq b\to\forall w\,(a\in w\to b\in w)\big),\\
+(\mathrm C)&\quad \forall a\,\forall b\,\big(a\doteq b\to\varepsilon(a)\doteq\varepsilon(b)\big).
+\end{align*}
+\end{definition}
+So the abbreviations with $=$ in them are read with $\doteq$: $\{a,b\}$ is
+$\{x\mid x\doteq a\vee x\doteq b\}$, and so on. Lemma~\ref{lem:schematic} holds for $\BASE_0$ with the same proof;
+$\BASE_0^s$ is its schematic form. (E) is extensionality in the
+form in which it is usual in set theory without equality. (C) says that the choice operator depends only on the members of its argument.
+
+\begin{lemma}[Leibniz without equality]\label{lem:leibniz}
+Let $a$, $b$, $z$ be names, $\varphi$ a formula and $t$ a term of $\BASE_0$, both without metavariables. Then $\BASE_0^s$ proves
+\[
+a\doteq b\to(\varphi[a/z]\leftrightarrow\varphi[b/z])\qquad\text{and}\qquad a\doteq b\to t[a/z]\doteq t[b/z].
+\]
+\end{lemma}
+\begin{proof}
+By simultaneous induction on the size of $\varphi$ and $t$, where replacing a bound variable by a
+fresh name does not change the size. Write $\varphi(a)$ for $\varphi[a/z]$. The relation $\doteq$ is reflexive, symmetric and
+transitive by logic. Assume $a\doteq b$.
+\begin{itemize}[nosep]
+\item $t$ is a name: either $t=z$ and the claim is $a\doteq b$, or it is $t\doteq t$.
+\item $t=\{y\mid\psi\}$: let $y'$ be a fresh name. By \code{comprehension},
+$y'\in t(a)\leftrightarrow\ab{Set}(y')\wedge\psi(a)[y'/y]$, and the same for $b$. By the induction
+hypothesis for $\psi[y'/y]$ the right sides are equivalent. Generalise over $y'$.
+\item $t=\varepsilon(s)$: $s(a)\doteq s(b)$ by induction, then (C).
+\item $\varphi=(s\in t)$: if $s(a)\in t(a)$, then $s(b)\in t(a)$ by $s(a)\doteq s(b)$ and (E), and so
+$s(b)\in t(b)$ by $t(a)\doteq t(b)$. The converse is the same, as $\doteq$ is symmetric.
+\item $\bot$ and $\psi\to\chi$: clear. $\forall y.\,\psi$: the induction hypothesis for $\psi[y'/y]$ with a fresh $y'$, generalised
+over $y'$.\qedhere
+\end{itemize}
+\end{proof}
+
+Since $\BASE_0^s$ is closed under substitution of terms for names, $a$ and $b$ may be replaced by any terms.
+
+\begin{theorem}[Equality is eliminable in BASE]\label{thm:base}
+Let $\varphi$ be a formula of \BASE{} without metavariables.
+\begin{enumerate}[nosep]
+\item $\BASE\proves\varphi\leftrightarrow\varphi^\circ$.
+\item $\BASE\proves\varphi$ if and only if $\BASE_0\proves\varphi^\circ$.
+\end{enumerate}
+In particular, if $\varphi$ does not contain $=$, then $\BASE\proves\varphi$ iff $\BASE_0\proves\varphi$;
+and \BASE{} is consistent iff $\BASE_0$ is.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:schematic} we may work with $\BASE^s$ and $\BASE_0^s$.
+
+(1) \BASE{} proves $s=t\leftrightarrow s\doteq t$: from left to right by \code{leibniz} with the formula
+$s\doteq z$, from right to left by \code{extensionality}. By induction on the size, as in the lemma, \BASE{} proves
+$\varphi\leftrightarrow\varphi^\circ$ and $t=t^\circ$: for $\{y\mid\psi\}$ the two classes have the same
+members by \code{comprehension} and induction, so they are equal by \code{extensionality}; for $\varepsilon(s)$, $s\in t$ and
+$s=t$ use \code{leibniz} on the equations for $s$ and $t$, and in the last case $s^\circ=t^\circ\leftrightarrow s^\circ\doteq t^\circ$.
+
+(2) \emph{From left to right.} We show for each line $\chi$ of a derivation in $\BASE^s$ that
+$\BASE_0^s\proves\chi^\circ$. The translation commutes with $\to$, $\forall$ and substitution, so the
+instances of the axioms of pure logic and the rules \textsc{mp} and \textsc{gen} are translated into themselves. An instance $\alpha\theta$ of one of the six
+common axioms of class theory becomes the instance of $\alpha^\circ$ by the translated
+substitution. \code{refl} becomes $t^\circ\doteq t^\circ$, which is provable by logic.
+\code{leibniz} becomes $s^\circ\doteq t^\circ\to(\psi^\circ[s^\circ/x]\to\psi^\circ[t^\circ/x])$, an instance of
+Lemma~\ref{lem:leibniz}. \code{extensionality} becomes $\forall a\,\forall b\,(a\doteq b\to a\doteq b)$.
+
+\emph{From right to left.} \BASE{} proves each axiom of $\BASE_0^s$: (E) and (C) follow from
+\code{extensionality} and \code{leibniz}. For the other six axioms, an instance in the
+language without $=$ is the translation of an instance in \BASE{}, and these are equivalent by~(1). So $\BASE\proves\varphi^\circ$, and
+$\BASE\proves\varphi$ by~(1).
+
+If $\varphi$ is without $=$, then $\varphi^\circ=\varphi$. For the last claim take $\varphi=\bot$.
+\end{proof}
+
+\begin{corollary}
+Adding \code{refl}, \code{leibniz} and \code{extensionality} to $\BASE_0$ cannot
+introduce a contradiction. A derivation of $\bot$ in \BASE{} is transformed, by the steps of the proofs above, into a
+derivation of $\bot$ in $\BASE_0$; no model and no cardinal is used.
+\end{corollary}
+
+\subsection{What the axiom really assumes}
+
+In \BASE{} the axiom \code{leibniz} silently includes (C): equal classes have equal
+chosen elements. The next proposition shows that this is a real assumption, and also what the \emph{metavariable} in
+\code{leibniz} adds.
+
+\begin{proposition}\label{prop:indep}
+Assume in ZFC an inaccessible cardinal $\kappa$ below which the inaccessible cardinals are unbounded.
+\begin{enumerate}[nosep]
+\item (C) is not provable from the other axioms of $\BASE_0$.
+\item $\BASE_0$ does not prove $x\doteq y\to(F(x)\to F(y))$ with a metavariable $F$, although by
+Lemma~\ref{lem:leibniz} it proves this for every formula without metavariables put for $F$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+Let $M=V_{\kappa+1}$ be the model of the paper \sitelink{models/base_model.pdf}{\emph{Models of BASE}}. We double the proper classes: let
+$D$ consist of the pairs $(m,0)$ for $m\in M$ and $(m,1)$ for $m\in M\setminus V_\kappa$. Put $(m,i)\in^D(n,j)$ iff
+$m\in n$. Metavariables range over all relations on $D$. The value of $\{\varphi\}$ is $(c,0)$ with
+$c=\{m\in V_\kappa:\varphi\text{ holds at }(m,0)\}$.
+The value of $\varepsilon$ at $(m,0)$ with $m\in V_\kappa$ is $(\varepsilon^M(m),0)$; at the
+proper classes we choose it later, with values $(m,0)$, $m\in V_\kappa$.
+
+The rules of $\BASE_0$ preserve truth under all assignments, by the substitution lemma of the cited paper, whose proof does not
+use what the domain is. In $D$, $(m,i)\doteq(n,j)$ holds iff $m=n$. Hence a formula without $\varepsilon$ and without metavariables
+holds in $D$ at $(m_1,i_1),\dots$ iff it holds at $m_1,\dots$ in $M$, where $\doteq$ is identity: by induction, with class terms
+having values with the corresponding first component, and quantifiers because each $m\in M$ is
+a first component. So (E), \code{replacement}$^\circ$, \code{union}$^\circ$,
+\code{regularity}$^\circ$ and \code{tarski}$^\circ$ hold in $D$, as they hold in $M$.
+In $D$, $\ab{Set}(m,i)$ holds iff $m\in V_\kappa$, and then $i=0$. So \code{comprehension} holds for every
+relation $F$ on $D$: $(m,i)$ is in $\{y\mid F(y)\}$ iff $m\in V_\kappa$ and $F$ holds at $(m,0)=(m,i)$. \code{global\_choice} speaks only about sets
+and holds by the choice of $\varepsilon^M$.
+
+(1) Choose $\varepsilon(V_\kappa,0)=(\emptyset,0)$ and $\varepsilon(V_\kappa,1)=(\{\emptyset\},0)$, and $(\emptyset,0)$ for all other proper
+classes. All axioms except (C) hold, and (C) fails at $(V_\kappa,0)\doteq(V_\kappa,1)$.
+
+(2) Choose $(\emptyset,0)$ at every proper class. Now (C) holds too: if $(m,i)\doteq(n,j)$, then $m=n$ and the values are equal. Let $F$ be true only at
+$(V_\kappa,0)$. Then $(V_\kappa,0)\doteq(V_\kappa,1)$, $F$ holds at the first and not at the second.
+\end{proof}
+
+So Theorem~\ref{thm:base} cannot be extended to formulas with metavariables: for them the axiom \code{leibniz} says more, namely that a
+metavariable stands only for properties that respect equality. In the models of \BASE, where $=$ is identity, every
+relation does. For sets nothing has to be assumed:
+
+\begin{proposition}\label{prop:sets}
+$\BASE_0$ proves, with the metavariable $F$, $\ab{Set}(x)\to(x\doteq y\to(F(x)\to F(y)))$.
+\end{proposition}
+\begin{proof}
+From $\ab{Set}(x)$ and $F(x)$ follows $x\in\{z\mid F(z)\}$ by \code{comprehension}. By (E),
+$y\in\{z\mid F(z)\}$, so $F(y)$ by \code{comprehension} again.
+\end{proof}
+
+This is the idea of Leibniz inside class theory: the property is a class, and equal sets are members of the same classes.
+
+\section{NBGT}
+
+\NBGT{} has no metavariables and no terms that bind variables; \code{leibniz} is a schema of
+logic, and class theory has no schema. Its terms are built with the function symbols $\{a,b\}$, $E$, $a\cap b$, $\complement a$, $\ab{dom}$, $a\times V$,
+$\ab{circ}$, $\ab{transp}$, $f[a]$, $\bigcup a$, $\Pow a$, $\omega$, $\varepsilon$ and $U$. Let $\NBGT_0$ be the theory without $=$ with the
+axioms $\alpha^\circ$ for all axioms $\alpha$ of \NBGT{} except \code{extensionality}, and with (E) and the
+axiom $a\doteq b\to f(a)\doteq f(b)$ for the four symbols $f=\ab{circ},\ab{transp},\varepsilon,U$.
+
+\begin{theorem}\label{thm:nbgt}
+For every formula $\varphi$ of \NBGT, $\NBGT\proves\varphi\leftrightarrow\varphi^\circ$, and $\NBGT\proves\varphi$ iff
+$\NBGT_0\proves\varphi^\circ$. So for formulas without $=$ the two theories prove the same.
+\end{theorem}
+\begin{proof}
+First, every function symbol $f$ respects $\doteq$ in each argument, provably in $\NBGT_0$. For $\ab{circ}$, $\ab{transp}$, $\varepsilon$ and $U$ this
+is an axiom, for the constants $E$ and $\omega$ there is nothing to show. For the others the translated axiom determines \emph{all} members, recall that every member is a set, by a formula in which the
+argument occurs only on the right of $\in$ or in $\doteq$:
+\begin{align*}
+z\in\{a,b\}&\leftrightarrow\ab{Set}(z)\wedge(z\doteq a\vee z\doteq b), &
+x\in a\cap b&\leftrightarrow x\in a\wedge x\in b,\\
+x\in\complement a&\leftrightarrow\ab{Set}(x)\wedge\neg\,x\in a, &
+x\in\ab{dom}(a)&\leftrightarrow\ab{Set}(x)\wedge\exists y\,(\pair xy\in a),\\
+u\in a\times V&\leftrightarrow\ab{Set}(u)\wedge\exists x\,\exists y\,(u\doteq\pair xy\wedge x\in a), &
+y\in f[a]&\leftrightarrow\ab{Set}(y)\wedge\exists x\,(x\in a\wedge\pair xy\in f),\\
+x\in\bigcup a&\leftrightarrow\exists y\,(y\in a\wedge x\in y), &
+x\in\Pow a&\leftrightarrow\ab{Set}(x)\wedge\ab{Sub}(x,a).
+\end{align*}
+If $a\doteq a'$, the right sides for $a$ and $a'$ are equivalent, by the definition of $\doteq$ and its transitivity.
+By induction on $t$, $a\doteq b\to t[a/z]\doteq t[b/z]$. For an atomic formula $s\in t$ use this and (E) as in
+Lemma~\ref{lem:leibniz}. So the assumption of Theorem~\ref{thm:schemas} holds for $E=\,\doteq$. Its proof translates each
+derivation of \NBGT{} into one of $\NBGT_0$, with \code{extensionality} translated into a tautology. The remaining
+claims follow as in Theorem~\ref{thm:base}; the axioms of $\NBGT_0$ are provable in \NBGT{} with \code{leibniz} and \code{extensionality}.
+\end{proof}
+
+The four exceptions have a reason. The axioms of $\ab{circ}(a)$ and $\ab{transp}(a)$ say which \emph{triples} are members and leave the other
+members open, and the axioms of $\varepsilon(a)$ and $U(a)$ say nothing for a proper class $a$. There \code{leibniz}
+says that the open part depends only on the members of the argument. We do not claim that all four axioms are necessary.
+
+\section{MKTD1: Leibniz as a theorem}
+
+In \MKTDone{} equality is not primitive. \code{def\_class\_eq} defines $A=B$ as
+$A\subseteq B\wedge B\subseteq A$, which is $A\doteq B$ by the definition of $\subseteq$, so by the theorem on extension by definitions it adds nothing. The
+axiom \code{axm\_left\_in\_sound}, $X=Y\to\forall z\,(z\in X\leftrightarrow z\in Y)$, follows from the definition. The
+axiom \code{axm\_right\_in\_sound}, $X=Y\to\forall W\,(X\in W\leftrightarrow Y\in W)$, is (E).
+
+Call an object-level formula or class term \emph{plain} if it is built from class variables with $\in$, the
+connectives, $\forall$ and $\exists$ over classes, class abstraction $\classof z\varphi$, and predicates and class operations
+introduced by checked definitions whose definientia are plain. So $\varepsilon$, explicit substitution and quotation are excluded.
+
+\begin{theorem}\label{thm:mktd1}
+For each plain formula $\varphi$ and plain class term $t$, the core of \MKTDone{} proves
+$X=Y\to(\varphi[X/z]\leftrightarrow\varphi[Y/z])$ and $X=Y\to t[X/z]=t[Y/z]$.
+\end{theorem}
+\begin{proof}
+Every checked definition is acyclic, so unfolding the leftmost outermost defined symbol again and again ends, in an expression $e^*$ without defined
+symbols other than possibly $\omega$, which has no argument. Use induction on the pair (size of $e^*$, number of steps from $e$ to $e^*$), ordered
+lexicographically. If the head of $e$ is a defined symbol, unfold it on both sides by its defining theorem (if this theorem
+describes the members of a class $f(\vec v)$, read it as $f(\vec v)=\classof z{\dots}$; for $\omega$ there is nothing to show);
+$e^*$ stays the same and the number of steps decreases. This includes $=$, $\subseteq$ and $\ab{set}$. Otherwise the immediate parts
+$e'$ of $e$ have a smaller $e'^*$, and the cases are those of Lemma~\ref{lem:leibniz}: the two axioms above for $\in$, and
+\code{axm\_class\_comprehension} for $\classof y\psi$.
+\end{proof}
+
+This is a recipe, not a theorem inside \MKTDone, and \sourcefile{program/types/eq_subst.ML}{types/eq\_subst.ML} carries it out: it walks through the
+formula and builds a derivation from kernel rules, so no new rule is trusted. It refuses $\varepsilon$. For \emph{sets} the argument of Proposition~\ref{prop:sets} needs no recursion and covers $\varepsilon$ too:
+
+\begin{proposition}
+Let $\varphi$ be an object-level formula without quotations, and let the class terms $X$, $Y$ be free for $z$ in it. The core of \MKTDone{} proves
+$X\,\ab{set}\to X=Y\to(\varphi[X/z]\to\varphi[Y/z])$.
+\end{proposition}
+\begin{proof}
+Let $W=\classof z\varphi$. By \code{axm\_class\_comprehension}, $\ab{set}(X)$ and $\varphi[X/z]$ give $X\in W$; by \code{axm\_right\_in\_sound}
+$Y\in W$; by comprehension again $\varphi[Y/z]$.
+\end{proof}
+
+\begin{remark}[Not inside quotations]
+Equality must not rewrite inside a code. \MKTDone{} can talk about occurrence: $\mathsf{IFV}(x,\ulcorner e\urcorner)$ says that the variable
+$x$ occurs free in $e$, and the rule \code{ReflDec} proves $\mathsf{IFV}(x,\ulcorner x\in w\urcorner)$ and
+$\neg\mathsf{IFV}(x,\ulcorner y\in w\urcorner)$. If $x=y$ allowed us to replace $x$ by $y$ inside the quotation, we would get
+$x=y\to\bot$ for variables $x$ and $y$, and, with $x$ and $y$ both instantiated by $V$, a contradiction. Equal classes may have different names, and a quotation is about names.
+\end{remark}
+
+\section{MKTD2 and MKTD3: the identity type}
+
+In \MKTDthree{} the proposition $\ab{Id}_A(x,y):\ab{Prop}$ has the introduction
+$\ab{refl}\,x:\ab{Id}_A(x,x)$ and the eliminator
+$\mathsf{transport}(A,P,x,y,e,p):P\,y$ for $P:A\to\ab{Prop}$, $e:\ab{Id}_A(x,y)$ and $p:P\,x$. Since $\ab{Prop}$ is closed under quantification over every
+sort, the definition of Leibniz can be written down:
+\[
+\ab{L}_A(x,y)\;:=\;\Pi P{:}A\to\ab{Prop}.\;P\,x\to P\,y\;:\;\ab{Prop}.
+\]
+
+\begin{proposition}\label{prop:id}
+In \MKTDthree{}, for a type $A$ and $x,y:A$, there are closed proof terms, uniform in $A$, of $\ab{Id}_A(x,y)\to\ab{L}_A(x,y)$ and $\ab{L}_A(x,y)\to\ab{Id}_A(x,y)$.
+Any $R:A\to A\to\ab{Prop}$ with $\Pi x.\,R\,x\,x$ and $\Pi x\,y.\,R\,x\,y\to\ab{L}_A(x,y)$ is equivalent to $\ab{Id}_A$.
+\end{proposition}
+\begin{proof}
+The terms are
+\[
+\lambda e.\,\lambda P.\,\lambda p.\;\mathsf{transport}(A,P,x,y,e,p)
+\qquad\text{and}\qquad
+\lambda h.\;h\,(\lambda w{:}A.\,\ab{Id}_A(x,w))\,(\ab{refl}\,x).
+\]
+In the second, $h$ applied to $P=\lambda w.\,\ab{Id}_A(x,w)$ has the type $P\,x\to P\,y$, which is convertible to
+$\ab{Id}_A(x,x)\to\ab{Id}_A(x,y)$. If $R$ is as stated, $R\,x\,y$ gives $\ab{L}_A(x,y)$ and so $\ab{Id}_A(x,y)$; from
+$\ab{Id}_A(x,y)$ transport of $\Pi x.\,R\,x\,x$ at $x$ along $P=\lambda w.\,R\,x\,w$ gives $R\,x\,y$.
+\end{proof}
+
+So $\mathsf{transport}$ and $\ab{refl}$ contain exactly the principle of Leibniz for properties in $\ab{Prop}$. Why may the rule be added? In the
+\sitelink{models/mktd3_model.pdf}{model of \MKTDthree} $\ab{Id}_A(x,y)$ is true iff $x$ and $y$ have the same value, and $P:A\to\ab{Prop}$ is a function on values.
+If $e$ proves $\ab{Id}_A(x,y)$, the values of $x$ and $y$ are the same, so the propositions $P\,x$ and $P\,y$ have the same value; if the first is true, so is the second.
+For classes \MKTDthree{} postulates \code{axm\_extensionality} in addition, which connects $\ab{Id}_{\ab{Class}}$ with membership; the converse,
+that identical classes have the same members and belong to the same classes, is an instance of $\mathsf{transport}$.
+
+In \MKTDtwo{} $\ab{Class}\to\ab{Prop}$ is the type of a \emph{symbol}, not a type that may be quantified over freely (rule R7), so
+$\ab{L}_{\ab{Class}}$ is not available as a formula. Therefore \MKTDtwo{} has $\mathsf{transport}$ as a rule with the property $P$ in a family position, as \NBGT{} has a schema.
+
+\section{Summary}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}llp{0.52\textwidth}@{}}
+\toprule
+system & result & what is needed instead of the axiom \\
+\midrule
+\BASE & Theorem~\ref{thm:base} & (E), and (C) for $\varepsilon$; only for formulas without metavariables \\
+\NBGT & Theorem~\ref{thm:nbgt} & (E), and a congruence axiom for $\ab{circ}$, $\ab{transp}$, $\varepsilon$, $U$ \\
+\MKTDone & Theorem~\ref{thm:mktd1} & (E), which is the axiom \code{axm\_right\_in\_sound}; plain formulas only \\
+\MKTDthree & Proposition~\ref{prop:id} & a proof in the model, where $\ab{Id}$ is identity \\
+\bottomrule
+\end{tabular}
+\end{center}
+Adding equality is therefore a matter of convenience for theorems about membership, as long as one also accepts that coextensional
+classes cannot be distinguished by membership and by the primitive operations.
+\end{document}
