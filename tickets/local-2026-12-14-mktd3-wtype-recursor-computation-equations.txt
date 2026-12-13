@@ -1,0 +1,91 @@
+# Ticket — MKTD2/MKTD3: the type-recursion rule (W-types) lacks computation equations and a canonicity proof; the set model W = ⋃ W_n is asserted without an induction principle check
+
+**Project:** set_theory_prover
+**Importance:** 8/10 (goal 3 "a clear and small type theory", goal 4 "one theory in two formal systems"; blocks #8156 normalization evidence for the term system)
+**State:** opened
+**Labels:** goals-2026-11-30, priority:high, repo:set_theory_prover, MKTD2, MKTD3, W-types, recursion, canonicity
+
+## Description
+
+FACTBOOK.md line ~482 ("Rules of W-types and M-types") states that the set model of the type
+universe is the union of the stages `W_n`, with Empty, Bool and the dependent constructors, and
+ticket #8126 (`TKT-8126_mktd1-w-type-recursion-rule-with-computation-equation.txt`) opened the
+MKTD1 side: a recursion rule *with* its computation equation. The term-system side (MKTD2/MKTD3,
+`program/mktd3/`) has the deeper problem, because there the recursor is a term former whose
+reduction behaviour is part of definitional equality — and the current code and model article do
+not agree on what that equality is. This ticket records the precise mathematical gaps so the
+model-article alignment pass (#8115, departures D1–D9) can close them.
+
+## Problem
+
+1. **Computation equations are not rules.** In MKTD3's `verified_theorems.ML` / kernel plumbing,
+   `rec_W`-style constants are introduced with typing premises only: given `f : (x : A) → C(mot(x))
+   → C(x)` the recursor yields `rec(f) : (x : W) → C(x)`. There is no conversion rule stating
+   `rec(f, sup(a, t)) ≡ f a (rec(f ∘ t))` as a *definitional* equality used by the conversion
+   checker. Consequences:
+   - any function defined by W-recursion cannot be *computed* inside the kernel's judgmental
+     equality, so proofs like `pst_peano_zero_not_succ` (currently postulates in MKTD2 per #8114)
+     cannot become genuine computations;
+   - the guarded-domain-value machinery (`local-2026-12-03-guarded-domain-value-definitions.md`,
+     "guarded fibre union with off-domain value V", FACTBOOK line ~471) was built to give functions
+     total denotations; without computation equations for recursors, the graph-agreement lemmas of
+     #8158 hold extensionally but never reduce syntactically, splitting "what the kernel computes"
+     from "what the library proves about it."
+2. **The stage model needs its induction argument written down.** The claim "the set model is the
+   union of the stages W_n" requires: (i) each W_n is a set (pairing/power-set budget per level);
+   (ii) `⋃_n W_n` is closed under `sup`; (iii) every element of the model appears at some finite
+   stage — which is exactly well-foundedness of the interpreted relation, and is the same property
+   the recursion rule claims. `docs/models/mktd2_model.tex` currently lists the model without
+   proving (iii) inside the model construction; if (iii) fails, the recursor is sound for the
+   model but the model contains non-well-founded elements the recursor silently ignores. Related
+   open item: `local-2026-12-03-reflective-model-well-foundedness.md`.
+3. **Cross-system parity (#8114 dependency).** MKTD1 proves Peano facts (3.77, 3.78 —
+   `pst_dunaev_pr1/pr2` assumed in MKTD2); MKTD3 must derive the same via W-recursion computation
+   equations. Until this ticket lands, the shared axiom table requested by #8114 must mark the
+   recursor equations as "rule present in one system only," which goal 4 forbids long-term.
+
+## Plan
+
+1. Write the W-type specification section in `docs/models/mktd3_model.tex` (and mirror in
+   mktd2): formation, introduction (`sup`), elimination (`rec`), and the three computation
+   equations as conversion rules, with side conditions (C motivated by mot, f's domain typing,
+   no equation for ill-typed spines).
+2. Implement the conversion-rule hook in the MKTD3 checker (`program/mktd3/`, and
+   `program/nbgt/` if NGBT shares the reduction engine — see ASTRA-12 "dependent eval: one place
+   for reduction rules"). Ensure the fuel-bounded evaluator (`local-2026-12-03-bounded-conversion.md`)
+   unfolds recursor equations within its budget and reports truncation rather than wrong results.
+3. Prove the model closure: add to `mktd2_model.tex` the lemma "every element of W is in some
+   W_n" by external induction on derivations, and state explicitly which metatheory is used
+   (Lean 4 or paper), feeding the EVIDENCE_REGISTER row required by #8125.
+4. Derive, inside MKTD3, `zero ≠ succ` and injectivity of `succ` from the new equations (Empty/Bool/
+   Nat as W-instances, FACTBOOK line ~482), replacing the MKTD2 postulates `pst_peano_zero_not_succ`,
+   `pst_peano_succ_inj` listed in #8114 — coordinate classification with that ticket's step 2(b).
+5. Gate additions: golden tests that `rec(f, sup(...))` reduces to normal form in bounded time for
+   a fixed battery of numerators, and negative tests that ill-typed recursor applications do not
+   reduce.
+
+## Done when
+
+- The model article's departure list (#8115 process) shows the recursor equations as implemented,
+  not departed.
+- `tools/verify_kernels.sh` passes with the new conversion rules, including attack tests that a
+  bogus equation (e.g. `rec(f,x) ≡ x`) is rejected.
+- The two Peano facts exist as checked MKTD3 theorems and #8114's table marks them derived, not
+  postulated.
+- An EVIDENCE_REGISTER row exists for the W-recursion rule citing either the Lean 4 model or the
+  second-reader-approved paper argument.
+
+## Needs the operator
+
+- Whether the computation equations are definitional (as planned here) or propositional-only with
+  a separate J-style eliminator — this decides how much of the guarded-domain-value design remains
+  necessary.
+- Whether NGBT (#8097 generators) inherits the same recursor semantics or keeps its own.
+
+## References
+
+- FACTBOOK.md lines ~471, ~482; docs/models/mktd2_model.tex, mktd3_model.tex.
+- Tickets #8126 (MKTD1 recursor + computation equation), #8114 (postulate classification),
+  #8115 (model-following kernels), #8156 (normalization/canonicity core), #8158 (graph agreement),
+  local-2026-12-03-{bounded-conversion, full-normalization, recursion-existence,
+  reflective-model-well-foundedness}.md; AstraTasks/ASTRA-12.
