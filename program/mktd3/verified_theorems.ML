@@ -30,7 +30,7 @@
    only this file, and the bundle exporter reads the list. The loader works from the repository
    root and from program/. *)
 val mktd3LibraryParts : string list =
-  ["library_base.ML", "library_sets.ML"];
+  ["library_base.ML", "library_sets.ML", "library_ordinals.ML"];
 fun mktd3LibraryPath part =
   case List.find (fn d => OS.FileSys.access (d ^ part, [])) ["mktd3/", "program/mktd3/", "/botworkspace/set_theory_prover/program/mktd3/"] of
     SOME d => d ^ part
@@ -39,7 +39,7 @@ val _ = List.app (use o mktd3LibraryPath) mktd3LibraryParts;
 
 structure VerifiedTheorems =
 struct
-  open LibrarySets
+  open LibraryOrdinals
 
   (*****************************************************************************)
   (* PART 1: PROPOSITIONAL LOGIC THEOREMS (A01 - A12 & FOUNDATIONAL RULES)     *)
@@ -5525,7 +5525,7 @@ struct
     def_injective,
     def_class_injection,
     def_card_less_eq
-  ] @ setRecords
+  ] @ setRecords @ ordinalRecords
 
   (* #8213: a record number names one record (entry and outline enumeration must be unambiguous) *)
   val _ =
