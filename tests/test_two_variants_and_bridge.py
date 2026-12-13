@@ -2,7 +2,7 @@
 """
 Unit tests for the two proof assistants (MKTD1: classical sequent calculus
 and MKTD3: dependent type theory, formulas as types), the Dual Semantics of typetheory.ML,
-the Decoupled Operators (Enc, Dec, Emb vs <|...|>, [|...|]), and the Bidirectional
+the Decoupled Operators (Enc, Emb vs <|...|>, [|...|]), and the Bidirectional
 Translation Bridge (program/variant_bridge.ML).
 """
 
@@ -31,7 +31,8 @@ class TestTwoVariantsAndBridge(unittest.TestCase):
         with open(v1_readme, "r", encoding="utf-8") as f:
             v1_text = f.read()
         self.assertIn("Enc(s)", v1_text)
-        self.assertIn("Dec(c, T)", v1_text)
+        # The decoding object VDec, and with it the operator Dec(c, T), left the language (#8242).
+        self.assertNotIn("Dec(c, T)", v1_text)
         self.assertIn("Emb(T)", v1_text)
         self.assertIn("ProofsOf", v1_text)
         self.assertIn("Theorems", v1_text)

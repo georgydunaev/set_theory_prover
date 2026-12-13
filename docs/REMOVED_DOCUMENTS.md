@@ -261,3 +261,7 @@ theorems of `examples/cognitive_synthesis_theorems.nbg` that used them were remo
 - `tests/soundness_report_2026_11_28/bug1_mktd1_bot.ML`, `bug1_mktd1_void.ML` (2026-12-13): replays of
   the #8109 derivations through the object `VDec`, which is no longer in the language (#8242); the
   regression is `tests/sml_slices/slice_l_soundness_report.ML`.
+- `program/libs/counter.ML`, `set.ML`, `hide.ML`, `tagless.ML` (2026-12-13): SML exercises that no file
+  loaded; `program/libs/main.ML`: loaded, but nothing called `LibsMain.main`.
+- `program/run_afterwards.sh` (2026-12-13): an exact copy of `program/build.sh`, called by nothing;
+  `program/tmp/`: an empty folder.

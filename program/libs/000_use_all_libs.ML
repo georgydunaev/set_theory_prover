@@ -15,7 +15,6 @@ PolyML.use "libs/check_selection.ML";  (* OBELISK_CHECK_ONLY: selected checking 
 PolyML.use "libs/colors.ML";
 PolyML.use "libs/notation.ML";     (* roles: s_derives, s_impl, ... *)
 PolyML.use "libs/nat.ML";
-PolyML.use "libs/main.ML";
 
 
 

@@ -131,17 +131,12 @@ The following audit covers all **128** `.ML` files under `/botworkspace/set_theo
 | `program/experiments/lcf.ML` | 185 | 6937 | `0` | 0 Pragmas (Pure SML97 Module) |
 | `program/libs/000_use_all_libs.ML` | 19 | 408 | `0` | Session Loader / Batch Entrypoint Only |
 | `program/libs/colors.ML` | 409 | 9504 | `0` | 0 Pragmas (Pure SML97 Module) |
-| `program/libs/counter.ML` | 124 | 1456 | `0` | 0 Pragmas (Pure SML97 Module) |
 | `program/libs/devhelpers.ML` | 122 | 2416 | `0` | 0 Pragmas (Pure SML97 Module) |
 | `program/libs/errorhandling.ML` | 83 | 1668 | `0` | Isolated Loader Pragma (Libs Loader) |
 | `program/libs/extended_option.ML` | 47 | 998 | `0` | 0 Pragmas (Pure SML97 Module) |
 | `program/libs/fun.ML` | 14 | 331 | `0` | 0 Pragmas (Pure SML97 Module) |
-| `program/libs/hide.ML` | 24 | 236 | `0` | 0 Pragmas (Pure SML97 Module) |
-| `program/libs/main.ML` | 14 | 260 | `0` | 0 Pragmas (Pure SML97 Module) |
 | `program/libs/nat.ML` | 34 | 430 | `0` | 0 Pragmas (Pure SML97 Module) |
-| `program/libs/set.ML` | 38 | 811 | `0` | 0 Pragmas (Pure SML97 Module) |
 | `program/libs/sort.ML` | 18 | 544 | `0` | 0 Pragmas (Pure SML97 Module) |
-| `program/libs/tagless.ML` | 174 | 3203 | `0` | 0 Pragmas (Pure SML97 Module) |
 | `program/libs/topological.ML` | 60 | 2226 | `0` | 0 Pragmas (Pure SML97 Module) |
 | `program/libs/unicodedefs.ML` | 674 | 24667 | `0` | 0 Pragmas (Pure SML97 Module) |
 | `program/experiments/nat_prover.ML` | 344 | 15658 | `0` | 0 Pragmas (Pure SML97 Module) |

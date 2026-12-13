@@ -38,7 +38,7 @@ struct
       val _ =
         if dualOk then
           print ("[PASS] Dual Semantics of typetheory.ML verified:\n" ^
-                 "       - Syntactic Semantics: Enc(s), Dec(c, T), ProofsOf(Enc(s)), Theorems\n" ^
+                 "       - Syntactic Semantics: Enc(s), ProofsOf(Enc(s)), Theorems\n" ^
                  "       - Semantic Predicate Semantics: Emb(Class)(V) = \\top, Emb(Set)(x) = Set(x)\n" ^
                  "       - Decoupling Guard: Set(Enc(s)) = true, Set([|X|]) = false (proper-class safe)\n\n")
         else
