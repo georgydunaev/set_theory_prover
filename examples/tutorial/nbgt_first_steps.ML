@@ -5,9 +5,18 @@ use "libs/000_use_all_libs.ML";
 use "nbgt/nbgt_kernel.ML";
 use "nbgt/nbgt_theorems.ML";
 use "nbgt/nbgt_print.ML";
-open NBGTLanguage NBGTKernel;
-val show = fn th => print (NBGTPrint.theorem th ^ "\n");
+structure K = NBGTKernel;
+open NBGTLanguage NBGTDeduction;
+val show_thm = fn th => print (NBGTPrint.theorem th ^ "\n");
+val show = fn s => print (NBGTPrint.sequent s ^ "\n");
 val _ = print "=====BEGIN\n";
+
+(* a proof in the kernel: |- p --> p *)
+val _ =
+  let
+    val p = mem "a" "b"
+    val id = K.mp (K.mp (K.frege p (Imp (p, p)) p) (K.weakening p (Imp (p, p)))) (K.weakening p p)
+  in show_thm id end;
 
 (* equality is transitive: rewrite a = a twice *)
 val _ =
@@ -18,10 +27,10 @@ val _ =
     val trans = allI "a" (allI "b" (allI "c" (impI (eq "a" "b") (impI (eq "b" "c") ac))))
   in show ac; show trans end;
 
-(* the kernel refuses to generalise a variable that is free in a hypothesis *)
+(* allI refuses to generalise a variable that is free in a hypothesis *)
 val _ = ignore (allI "a" (assume (eq "a" "b"))) handle NBGT msg => print ("refused: " ^ msg ^ "\n");
 
 (* an axiom and a theorem of the library *)
-val _ = show (axiom "pairing");
-val _ = show (#2 (hd (List.filter (fn (n, _) => n = "no_self_member") NBGTTheorems.theorems)));
+val _ = show_thm (K.axiom "pairing");
+val _ = show_thm (#2 (hd (List.filter (fn (n, _) => n = "no_self_member") NBGTTheorems.theorems)));
 val _ = print "=====END\n";

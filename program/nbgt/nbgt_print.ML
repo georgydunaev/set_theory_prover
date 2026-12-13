@@ -99,9 +99,11 @@ struct
               (#name a ^ "(" ^ String.concatWith ", " (#params a) ^ ")",
                fold_with earlier (#body a)) :: go (earlier @ [a]) rest
       in go [] abbreviations end
-    fun theorem th =
-      let val h = NBGTKernel.hyps th
+    fun theorem th = s_derives ^ " " ^ formula (NBGTKernel.concl th)
+    (* a derived sequent H |- p *)
+    fun sequent s =
+      let val h = NBGTDeduction.hyps s
       in String.concatWith ", " (List.map formula h) ^ (if List.null h then "" else " ") ^
-         s_derives ^ " " ^ formula (NBGTKernel.concl th) end
+         s_derives ^ " " ^ formula (NBGTDeduction.concl s) end
   end
 end;

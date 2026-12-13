@@ -29,19 +29,19 @@ class TestNbgtKernel(unittest.TestCase):
 
     def test_kernel_loads_alone(self):
         code, out = poly(["nbgt/nbgt_kernel.ML"],
-                         "val th : NBGTKernel.thm = NBGTKernel.assume NBGTLanguage.Bot;")
+                         "val th : NBGTKernel.thm = NBGTKernel.refl \"a\";")
         self.assertEqual(code, 0, out[-3000:])
         self.assertIn(END, out)
 
     def test_thm_is_abstract(self):
         # The message is checked too, so that a misspelt attempt does not count as a refusal.
         for attempt, message in (
-                ("val th = NBGTKernel.Thm ([], NBGTLanguage.Bot);", "has not been declared"),
-                ("val th : NBGTKernel.thm = ([], NBGTLanguage.Bot);", "incompatible types"),
+                ("val th = NBGTKernel.Thm NBGTLanguage.Bot;", "has not been declared"),
+                ("val th : NBGTKernel.thm = NBGTLanguage.Bot;", "incompatible types"),
                 ("fun f (NBGTKernel.Thm x) = x;", "has not been declared"),
-                ("structure Fake = struct datatype thm = Thm of NBGTLanguage.form list * "
+                ("structure Fake = struct datatype thm = Thm of "
                  "NBGTLanguage.form end;\n"
-                 "val h = NBGTKernel.concl (Fake.Thm ([], NBGTLanguage.Bot));", "Type error")):
+                 "val h = NBGTKernel.concl (Fake.Thm NBGTLanguage.Bot);", "Type error")):
             with self.subTest(attempt):
                 code, out = poly(["nbgt/nbgt_kernel.ML"], attempt)
                 self.assertNotEqual(code, 0)

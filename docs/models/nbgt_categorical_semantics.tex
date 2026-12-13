@@ -58,8 +58,9 @@ $\Gamma$ are the names in $\Gamma$; a term is a morphism $\Gamma\to\{x\}$.
 
 \begin{definition}
 For a context $\Gamma$ let $\LT(\Gamma)$ be the set of well-formed formulas whose free names are
-in $\Gamma$, preordered by $\varphi\le\psi$ iff the kernel builds a theorem $H\vdash\varphi\to\psi$
-with $H$ a list of axioms, quotiented by $\le\cap\ge$. For $\sigma:\Delta\to\Gamma$,
+in $\Gamma$, preordered by $\varphi\le\psi$ iff the kernel builds a theorem
+$\vdash\alpha_1\to(\dots\to(\alpha_n\to(\varphi\to\psi)))$ with $\alpha_1,\dots,\alpha_n$ axioms,
+quotiented by $\le\cap\ge$. For $\sigma:\Delta\to\Gamma$,
 $\sigma^*:\LT(\Gamma)\to\LT(\Delta)$ is the renaming $\varphi\mapsto\varphi[\sigma]$
 (\code{rename}).
 \end{definition}
@@ -74,18 +75,20 @@ satisfies Frobenius reciprocity. So $\LT$ is a Boolean hyperdoctrine with equali
 \begin{proof}[Sketch]
 The rules give the structure:
 \begin{itemize}[nosep]
-\item $\le$ is a preorder by \rulename{assume} and \rulename{impI} (reflexivity) and by
-\rulename{impE} (transitivity); renaming preserves it because the kernel's rules commute with
-renaming of free names, which is the substitution lemma of the model paper read syntactically.
-\item $\to$ and $\bot$ make each $\LT(\Gamma)$ a Heyting algebra (\rulename{impI},
-\rulename{impE}); \rulename{raa} makes it Boolean, with $\neg\varphi=\varphi\to\bot$.
+\item $\le$ is a preorder: $\vdash\varphi\to\varphi$ follows from \rulename{weakening},
+\rulename{frege} and \rulename{mp}, and so does composition of implications (transitivity);
+renaming preserves it because the axiom schemas and rules commute with renaming of free names,
+which is the substitution lemma of the model paper read syntactically.
+\item $\to$ and $\bot$ make each $\LT(\Gamma)$ a Heyting algebra (\rulename{weakening},
+\rulename{frege}, \rulename{mp}: the deduction theorem); \rulename{double\_negation} makes it
+Boolean, with $\neg\varphi=\varphi\to\bot$.
 \item $\pi^*\varphi\le\psi$ iff $\varphi\le\forall x.\,\psi$ for $x$ not free in $\varphi$: from
-left to right by \rulename{allI}, whose side condition is exactly that $x$ is not free in the
-hypotheses; from right to left by \rulename{allE} with $y=x$. $\exists_x=\neg\forall_x\neg$ is
-then the left adjoint, by Booleanness.
+left to right by \rulename{gen} and \rulename{quantified\_implication}, whose side condition is
+exactly that $x$ is not free in $\varphi$; from right to left by \rulename{instantiation} with
+$y=x$. $\exists_x=\neg\forall_x\neg$ is then the left adjoint, by Booleanness.
 \item Beck--Chevalley holds because bound variables are nameless: renaming the free names of
 $\forall\,\varphi$ commutes with the binder without any change of bound names.
-\item \rulename{refl} and \rulename{subst} give the Lawvere characterisation of equality:
+\item \rulename{refl} and \rulename{leibniz} give the Lawvere characterisation of equality:
 $\top\le(x=x)$, and $(x=y)\wedge\varphi[x]\le\varphi[y]$.\qedhere
 \end{itemize}
 \end{proof}

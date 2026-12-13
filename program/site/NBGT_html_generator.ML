@@ -1,7 +1,7 @@
 (* program/site/NBGT_html_generator.ML: the pages and data files of NBGT, in the layout of the MKTD
    systems (MKTD2_html_generator.ML): index, outline (.html and .txt), entries, one page per
    primitive, abbreviation, rule, axiom and theorem, and NBGT_library.json. Everything is printed
-   from program/nbgt/; each rule is shown by running it, each theorem is a value of the kernel's
+   from program/nbgt/; each axiom schema and rule is shown by running it, each theorem is a value of the kernel's
    abstract type. Needs no MKTD kernel. Published by tools/publish_pages.py (owner NBGT): the
    record pages are written at their published addresses NBGT/<kind>/<name>.html.
    FROZEN with NBGT: see program/nbgt/nbgt_kernel.ML.dev.md (presentation may change).
@@ -30,24 +30,36 @@ local
   fun record_href (r : record) = nameNBGT ^ "/" ^ #folder r ^ "/" ^ #name r ^ ".html"
   fun formula_cell text = htDivA (htClass "formula-unicode") (html_escape text)
 
-  (* the rules, each applied to small premises *)
+  (* the axioms of logic and the two rules: a schema in letters, and an instance computed by the
+     kernel. p, q, r stand for formulas; x, y, a, b for variables. *)
   val (p, q, r) = (mem "a" "b", mem "b" "c", mem "a" "c")
-  val from = NBGTKernel.assume
-  val contradiction = NBGTKernel.impE (from (neg p)) (from p)
-  val rules =
+  fun imp a b = "(" ^ a ^ " " ^ s_impl ^ " " ^ b ^ ")"
+  fun forall x a = g_for_all ^ x ^ ". " ^ a
+  val logic_axioms =
     let open NBGTKernel in
-      [("assume", "a formula follows from itself", [], assume p),
-       ("impI", "discharge a hypothesis", [from p], impI p (from p)),
-       ("impE", "modus ponens", [from (Imp (p, q)), from p], impE (from (Imp (p, q))) (from p)),
-       ("raa", "classical contradiction: discharge the negation of the new conclusion",
-        [contradiction], raa p contradiction),
-       ("allI", "generalise a variable that is not free in a hypothesis", [refl "a"], allI "a" (refl "a")),
-       ("allE", "put a variable in place of the bound one",
-        [from (all "x" (mem "x" "b"))], allE "c" (from (all "x" (mem "x" "b")))),
-       ("refl", "reflexivity of equality", [], refl "a"),
-       ("subst", "replace a variable by an equal one",
-        [from (eq "a" "b"), from r], subst "x" (mem "x" "c") (from (eq "a" "b")) (from r)),
-       ("axiom", "a member of the list of axioms, by name", [], axiom "extensionality")]
+      [("weakening", "a true formula follows from any formula", imp "p" (imp "q" "p"), weakening p q),
+       ("frege", "an implication distributes over a common premise",
+        imp (imp "p" (imp "q" "r")) (imp (imp "p" "q") (imp "p" "r")), frege p q r),
+       ("double_negation", "classical logic: a formula that is not false is true",
+        imp (imp (imp "p" s_bot) s_bot) "p", double_negation p),
+       ("instantiation", "what holds for all classes holds for the class y",
+        imp ("(" ^ forall "x" "p" ^ ")") "p[y/x]", instantiation "x" (mem "x" "b") "c"),
+       ("quantified_implication", "a premise without x moves out of the quantifier",
+        imp (forall "x" (imp "p" "q")) (imp "p" (forall "x" "q")) ^ ", x not free in p",
+        quantified_implication "x" r (mem "x" "b")),
+       ("refl", "equality is reflexive", "x = x", refl "a"),
+       ("leibniz", "equal classes satisfy the same formulas",
+        imp "a = b" (imp "p[a/x]" "p[b/x]"), leibniz "x" (mem "x" "c") "a" "b")]
+    end
+  val inference_rules =
+    let
+      open NBGTKernel
+      val ab_c = refl "a"
+      val premise = weakening (concl ab_c) q
+    in
+      [("mp", "modus ponens", "from p and " ^ imp "p" "q" ^ " infer q", [premise, ab_c], mp premise ab_c),
+       ("gen", "generalisation; a theorem has no hypotheses, so every variable may be generalised",
+        "from p infer " ^ forall "x" "p", [ab_c], gen "a" ab_c)]
     end
 
   val primitives =
@@ -70,29 +82,34 @@ local
                  ("Status", "An SML value that expands to a formula; it is not a symbol of the language.")],
        text = left ^ " := " ^ right}
     end) NBGTPrint.definitions)
-  val rule_records = records_of 3 (List.map (fn (name, meaning, premises, result) => fn num =>
-    {kind = "Rul", folder = "rules", badge = ("badge-def", "Kernel rule"), num = num, name = name,
-     fields = [("Meaning", html_escape meaning),
-               ("Example premises", if List.null premises then "none"
-                                    else String.concatWith htBr (List.map (formula_cell o NBGTPrint.theorem) premises)),
-               ("Example result", formula_cell (NBGTPrint.theorem result)),
-               ("Checked", "The example was computed by the kernel function " ^ shown ("NBGTKernel." ^ name) ^
-                           " when this page was generated.")],
-     text = meaning}) rules)
+  fun checked_by name = ("Checked", "The example was computed by the kernel function " ^
+                                    shown ("NBGTKernel." ^ name) ^ " when this page was generated.")
+  val logic_records = records_of 3 (List.map (fn (name, meaning, schema, instance) => fn num =>
+    {kind = "Axm", folder = "logic", badge = ("badge-axiom", "Axiom schema of logic"), num = num, name = name,
+     fields = [("Meaning", html_escape meaning), ("Schema", formula_cell schema),
+               ("Example instance", formula_cell (NBGTPrint.theorem instance)), checked_by name],
+     text = schema}) logic_axioms)
   val axiom_records = records_of 4 (List.map (fn (name, a) => fn num =>
     {kind = "Axm", folder = "axioms", badge = ("badge-axiom", "Axiom of NBG with Tarski's axiom"), num = num,
      name = name, fields = [("Statement", formula_cell (NBGTPrint.formula a))],
      text = NBGTPrint.formula a}) axioms)
-  val theorem_records = records_of 5 (List.map (fn (name, th) => fn num =>
+  val rule_records = records_of 5 (List.map (fn (name, meaning, schema, premises, result) => fn num =>
+    {kind = "Rul", folder = "rules", badge = ("badge-def", "Inference rule"), num = num, name = name,
+     fields = [("Meaning", html_escape meaning), ("Rule", formula_cell schema),
+               ("Example premises", String.concatWith htBr (List.map (formula_cell o NBGTPrint.theorem) premises)),
+               ("Example result", formula_cell (NBGTPrint.theorem result)), checked_by name],
+     text = schema}) inference_rules)
+  val theorem_records = records_of 6 (List.map (fn (name, th) => fn num =>
     {kind = "Thm", folder = "theorems", badge = ("badge-theorem", "Theorem"), num = num, name = name,
      fields = [("Statement", formula_cell (NBGTPrint.theorem th)),
                ("Kernel check", "A value of the abstract type " ^ shown "NBGTKernel.thm" ^
-                                ", built only by the kernel rules when this page was generated."),
+                                ", built only by modus ponens and generalisation from the axioms when this page was generated."),
                ("Proof", htAA [htAttr "href" (source_url ^ "nbgt_theorems.ML")] (shown "program/nbgt/nbgt_theorems.ML"))],
      text = NBGTPrint.theorem th}) NBGTTheorems.theorems)
   val sections =
-    [("Language", symbol_records), ("Abbreviations", definition_records), ("Rules", rule_records),
-     ("Axioms", axiom_records), ("Theorems", theorem_records)]
+    [("Language", symbol_records), ("Abbreviations", definition_records), ("Axioms of logic", logic_records),
+     ("Axioms of NBG with Tarski's axiom", axiom_records), ("Inference rules", rule_records),
+     ("Theorems", theorem_records)]
   val all_records = List.concat (List.map #2 sections)
 
   (* the page chrome of the MKTD pages (dependent_html_common.ML: make_page), without the formula
@@ -162,7 +179,8 @@ local
   val about =
     htP (nameNBGT ^ " is a minimal proof checker for von Neumann-Bernays-G&ouml;del class theory " ^
          "in its finite axiomatisation, with the axiom of Tarski. It is the simplest of the four systems: " ^
-         "classical first-order logic with equality over one sort, classes; the only predicate is membership " ^
+         "classical first-order logic with equality over one sort, classes, in Hilbert style: seven axiom " ^
+         "schemas of logic and two inference rules, modus ponens and generalisation; the only predicate is membership " ^
          "and the only terms are variables. It shares no code with " ^
          String.concatWith ", " (List.filter (fn s => s <> nameNBGT) all_systems) ^ ".") ^
     htP ("It is predicative: there is no axiom schema, and class existence follows only from the finitely many " ^

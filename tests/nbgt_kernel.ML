@@ -1,7 +1,10 @@
-(* tests/nbgt_kernel.ML: accepted and refused inferences of program/nbgt/nbgt_kernel.ML.
+(* tests/nbgt_kernel.ML: accepted and refused inferences of program/nbgt/nbgt_kernel.ML (axioms of
+   logic, modus ponens, generalisation) and of the natural deduction derived from it
+   (NBGTDeduction in program/nbgt/nbgt_theorems.ML).
    Run by tests/test_nbgt_kernel.py, after the three files of program/nbgt/. *)
 local
-  open NBGTLanguage NBGTKernel
+  structure K = NBGTKernel
+  open NBGTLanguage NBGTDeduction
   fun check name ok = print ((if ok then "@@ok " else "@@FAIL ") ^ name ^ "\n")
   fun refused name f = check name ((f (); false) handle NBGT _ => true)
   fun is th (h, p) = hyps th = h andalso concl th = p
@@ -10,6 +13,28 @@ local
   val ab = assume a_in_b
   val false_ab = assume (neg a_in_b)
 
+  (* the kernel: axioms of logic and its two rules *)
+  val (p, q) = (mem "a" "b", mem "b" "a")
+  val _ = check "weakening" (K.concl (K.weakening p q) = Imp (p, Imp (q, p)))
+  val _ = check "mp" (K.concl (K.mp (K.weakening (eq "a" "a") q) (K.refl "a")) = Imp (q, eq "a" "a"))
+  val _ = check "frege" (K.concl (K.frege p q p) = Imp (Imp (p, Imp (q, p)), Imp (Imp (p, q), Imp (p, p))))
+  val _ = check "double_negation" (K.concl (K.double_negation p) = Imp (neg (neg p), p))
+  val _ = check "refl" (K.concl (K.refl "a") = eq "a" "a")
+  val _ = check "instantiation" (K.concl (K.instantiation "x" (mem "x" "y") "z") = Imp (all "x" (mem "x" "y"), mem "z" "y"))
+  val _ = check "instantiation does not capture"
+    (K.concl (K.instantiation "x" (ex "y" (mem "x" "y")) "y") = Imp (all "x" (ex "y" (mem "x" "y")), ex "z" (mem "y" "z")))
+  val _ = check "quantified_implication"
+    (K.concl (K.quantified_implication "x" p (mem "x" "a")) = Imp (all "x" (Imp (p, mem "x" "a")), Imp (p, all "x" (mem "x" "a"))))
+  val _ = check "leibniz" (K.concl (K.leibniz "x" (mem "x" "c") "a" "b") = Imp (eq "a" "b", Imp (mem "a" "c", mem "b" "c")))
+  val _ = check "gen" (K.concl (K.gen "a" (K.refl "a")) = all "a" (eq "a" "a"))
+  val _ = refused "mp with another premise" (fn () => K.mp (K.weakening p q) (K.refl "a"))
+  val _ = refused "mp without an implication" (fn () => K.mp (K.refl "a") (K.refl "a"))
+  val _ = refused "quantified_implication, x free in the premise"
+    (fn () => K.quantified_implication "a" p (mem "x" "a"))
+  val _ = refused "weakening, loose bound variable" (fn () => K.weakening (In (Bound 0, Free "a")) p)
+  val _ = refused "instantiation, loose bound variable" (fn () => K.instantiation "x" (In (Bound 0, Free "a")) "y")
+
+  (* natural deduction, derived *)
   (* accepted *)
   val _ = check "assume" (is ab ([a_in_b], a_in_b))
   val _ = check "impI discharges" (is (impI a_in_b ab) ([], Imp (a_in_b, a_in_b)))
@@ -77,10 +102,10 @@ local
       "product_by_v", "circular_permutation", "transposition", "replacement", "union",
       "power_set", "infinity", "regularity", "global_choice", "tarski"])
   val _ = List.app (fn (n, p) => check ("axiom " ^ n) (closed p andalso is (axiom n) ([], p))) axioms
-  val _ = List.app (fn (n, th) => check ("theorem " ^ n) (is th ([], concl th) andalso closed (concl th)))
+  val _ = List.app (fn (n, th) => check ("theorem " ^ n) (closed (K.concl th)))
             NBGTTheorems.theorems
   val _ = check "statement of no_self_member"
-    (concl (#2 (valOf (List.find (fn (n, _) => n = "no_self_member") NBGTTheorems.theorems)))
+    (K.concl (#2 (valOf (List.find (fn (n, _) => n = "no_self_member") NBGTTheorems.theorems)))
      = all "x" (neg (mem "x" "x")))
 
   (* display: folding an abbreviation must not change the formula *)

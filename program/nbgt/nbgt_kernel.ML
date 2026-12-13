@@ -173,54 +173,65 @@ struct
       all_set "x" (ex_set "u" (conj (mem "x" "u") (use_abbr class_universe ["u"]))))]
 end;
 
+(* Hilbert style: a theorem has no hypotheses. Seven logical axiom schemas (each a function from
+   formulas and names to an instance) and two rules, modus ponens and generalisation, after the
+   axioms and rules of logic of the MKTD1 outline. *)
 signature NBGT_KERNEL =
 sig
-  type thm                                          (* hypotheses |- conclusion *)
-  val hyps : thm -> NBGTLanguage.form list
+  type thm                                                  (* |- p *)
   val concl : thm -> NBGTLanguage.form
-  val axiom : string -> thm                         (* a member of NBGTLanguage.axioms *)
-  val assume : NBGTLanguage.form -> thm             (* p |- p *)
-  val impI : NBGTLanguage.form -> thm -> thm        (* H |- q   gives   H - p |- p --> q *)
-  val impE : thm -> thm -> thm                      (* H |- p --> q and K |- p   give   H, K |- q *)
-  val raa : NBGTLanguage.form -> thm -> thm         (* H |- Bot   gives   H - (not p) |- p *)
-  val allI : string -> thm -> thm                   (* H |- p   gives   H |- all x. p, x not free in H *)
-  val allE : string -> thm -> thm                   (* H |- all x. p   gives   H |- p[y/x] *)
-  val refl : string -> thm                          (* |- x = x *)
-  val subst : string -> NBGTLanguage.form -> thm -> thm -> thm
-                      (* subst x p:   H |- a = b and K |- p[a/x]   give   H, K |- p[b/x] *)
+  (* axioms of the theory *)
+  val axiom : string -> thm                                 (* a member of NBGTLanguage.axioms *)
+  (* axioms of logic *)
+  val weakening : NBGTLanguage.form -> NBGTLanguage.form -> thm
+                                          (* p q:     |- p --> (q --> p) *)
+  val frege : NBGTLanguage.form -> NBGTLanguage.form -> NBGTLanguage.form -> thm
+                                          (* p q r:   |- (p --> (q --> r)) --> ((p --> q) --> (p --> r)) *)
+  val double_negation : NBGTLanguage.form -> thm
+                                          (* p:       |- ((p --> Bot) --> Bot) --> p *)
+  val instantiation : string -> NBGTLanguage.form -> string -> thm
+                                          (* x p y:   |- (all x. p) --> p[y/x] *)
+  val quantified_implication : string -> NBGTLanguage.form -> NBGTLanguage.form -> thm
+                                          (* x p q:   |- (all x. p --> q) --> (p --> all x. q), x not free in p *)
+  val refl : string -> thm                (* x:       |- x = x *)
+  val leibniz : string -> NBGTLanguage.form -> string -> string -> thm
+                                          (* x p a b: |- a = b --> (p[a/x] --> p[b/x]) *)
+  (* rules *)
+  val mp : thm -> thm -> thm              (* |- p --> q  and  |- p   give   |- q *)
+  val gen : string -> thm -> thm          (* |- p   gives   |- all x. p *)
 end;
 
 structure NBGTKernel :> NBGT_KERNEL =
 struct
   open NBGTLanguage
-  datatype thm = Thm of form list * form
+  datatype thm = Thm of form
 
-  fun hyps (Thm (h, _)) = h
-  fun concl (Thm (_, p)) = p
-  fun remove p h = List.filter (fn q => q <> p) h
-  fun join h k = h @ List.filter (fn q => not (List.exists (fn r => r = q) h)) k
+  fun concl (Thm p) = p
   (* a formula given by the user is checked before it enters a theorem *)
   fun checked rule p = if well_formed p then p else raise NBGT (rule ^ ": loose bound variable")
 
   fun axiom name =
     case List.find (fn (n, _) => n = name) axioms of
-      SOME (_, p) => Thm ([], p)
+      SOME (_, p) => Thm p
     | NONE => raise NBGT ("axiom: no axiom " ^ name)
-  fun assume p = Thm ([checked "assume" p], p)
-  fun impI p (Thm (h, q)) = Thm (remove p h, Imp (checked "impI" p, q))
-  fun impE (Thm (h, Imp (p, q))) (Thm (k, r)) =
-        if p = r then Thm (join h k, q) else raise NBGT "impE: not the premise"
-    | impE _ _ = raise NBGT "impE: not an implication"
-  fun raa p (Thm (h, Bot)) = Thm (remove (neg p) h, checked "raa" p)
-    | raa _ _ = raise NBGT "raa: not a contradiction"
-  fun allI x (Thm (h, p)) =
-    if List.exists (occurs x) h then raise NBGT ("allI: " ^ x ^ " is free in a hypothesis")
-    else Thm (h, all x p)
-  fun allE y (Thm (h, All p)) = Thm (h, instantiate y p)
-    | allE _ _ = raise NBGT "allE: not a universal formula"
-  fun refl x = Thm ([], eq x x)
-  fun subst x p (Thm (h, Eq (Free a, Free b))) (Thm (k, q)) =
-        if rename [(x, a)] (checked "subst" p) = q then Thm (join h k, rename [(x, b)] p)
-        else raise NBGT "subst: the theorem is not the instance"
-    | subst _ _ _ _ = raise NBGT "subst: not an equation"
+  fun weakening p q = Thm (Imp (checked "weakening" p, Imp (checked "weakening" q, p)))
+  fun frege p q r =
+    let val (p, q, r) = (checked "frege" p, checked "frege" q, checked "frege" r)
+    in Thm (Imp (Imp (p, Imp (q, r)), Imp (Imp (p, q), Imp (p, r)))) end
+  fun double_negation p = Thm (Imp (neg (neg (checked "double_negation" p)), p))
+  (* [WHY] y is a name and bound variables are nameless, so p[y/x] captures nothing. *)
+  fun instantiation x p y = Thm (Imp (all x (checked "instantiation" p), rename [(x, y)] p))
+  fun quantified_implication x p q =
+    if occurs x p then raise NBGT ("quantified_implication: " ^ x ^ " is free in the premise")
+    else Thm (Imp (all x (Imp (checked "quantified_implication" p, checked "quantified_implication" q)),
+                   Imp (p, all x q)))
+  fun refl x = Thm (eq x x)
+  fun leibniz x p a b =
+    Thm (Imp (eq a b, Imp (rename [(x, a)] (checked "leibniz" p), rename [(x, b)] p)))
+
+  fun mp (Thm (Imp (p, q))) (Thm r) = if p = r then Thm q else raise NBGT "mp: not the premise"
+    | mp _ _ = raise NBGT "mp: not an implication"
+  (* [WHY] A theorem has no hypotheses and holds for every value of its free names, so every
+     name may be generalised. *)
+  fun gen x (Thm p) = Thm (all x p)
 end;

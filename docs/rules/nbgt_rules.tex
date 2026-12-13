@@ -28,8 +28,9 @@
 \maketitle
 
 \begin{abstract}
-The rules of NBGT: a natural deduction calculus for classical first-order logic with equality, as
-nine functions of an abstract type of theorems, and the sixteen axioms of finitely axiomatised NBG
+The rules of NBGT: a Hilbert-style calculus for classical first-order logic with equality (seven
+axiom schemas of logic and two rules, modus ponens and generalisation, as functions of an abstract
+type of theorems), and the sixteen axioms of finitely axiomatised NBG
 class theory with global choice and Tarski's axiom. The language is specified in
 \sitelink{syntaxes/nbgt_syntax.pdf}{\emph{Syntax of NBGT}}, the soundness of the rules in
 \sitelink{models/nbgt_model.pdf}{\emph{Models of NBGT}}.
@@ -42,51 +43,75 @@ class theory with global choice and Tarski's axiom. The language is specified in
 \section{Theorems}
 
 A theorem is a value of the abstract type \code{NBGTKernel.thm} in
-\sourcefile{program/nbgt/nbgt_kernel.ML}{program/nbgt/nbgt\_kernel.ML}: a sequent $H\vdash\varphi$
-with a finite list $H$ of hypotheses (without repetitions) and a conclusion $\varphi$. The
-signature exports no constructor, so the only way to obtain a theorem is to call the rules
-below (the LCF design). The whole file is the trusted base; it loads nothing.
+\sourcefile{program/nbgt/nbgt_kernel.ML}{program/nbgt/nbgt\_kernel.ML}: a formula $\varphi$, read
+$\vdash\varphi$; a theorem has no hypotheses. The signature exports no constructor, so the only
+way to obtain a theorem is to call the functions below (the LCF design). The whole file is the
+trusted base; it loads nothing. The calculus follows the logic of the MKTD1 outline (its
+propositional axioms, \rulename{rul\_modus\_ponens} and \rulename{rul\_generalisation}).
 
-Below, $H-\psi$ is $H$ with every occurrence of $\psi$ removed, and $H,K$ is $H$ followed by the
-members of $K$ that are not in $H$. Formulas given by the user are checked to be well formed.
+\section{Axioms of logic}
+
+Each schema is a kernel function that takes the formulas $\varphi,\psi,\chi$ and the names
+$x,y,a,b$ and returns one instance. Formulas given by the user are checked to be well formed.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}l l@{}}
+\toprule
+\code{weakening} & $\vdash\varphi\to(\psi\to\varphi)$ \\
+\code{frege} & $\vdash(\varphi\to(\psi\to\chi))\to((\varphi\to\psi)\to(\varphi\to\chi))$ \\
+\code{double\_negation} & $\vdash((\varphi\to\bot)\to\bot)\to\varphi$ \\
+\code{instantiation} & $\vdash(\forall x.\,\varphi)\to\varphi[y/x]$ \\
+\code{quantified\_implication} & $\vdash(\forall x.\,(\varphi\to\psi))\to(\varphi\to\forall x.\,\psi)$, \ $x$ not free in $\varphi$ \\
+\code{refl} & $\vdash x=x$ \\
+\code{leibniz} & $\vdash a=b\to(\varphi[a/x]\to\varphi[b/x])$ \\
+\code{axiom} & $\vdash\alpha$, \ $\alpha$ one of the axioms of section~\ref{sec:axioms}, by name \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{itemize}[nosep]
+\item Every term is a name, so $y$, $a$ and $b$ are names. Bound variables are nameless, so
+$\varphi[y/x]$ never captures $y$.
+\item \code{quantified\_implication} fails if $x$ occurs free in $\varphi$.
+\end{itemize}
 
 \section{The rules}
 
 \[
-\begin{array}{c@{\qquad\qquad}c}
-\infer{}{\varphi\vdash\varphi}{assume} &
-\infer{}{\vdash x = x}{refl} \\[1.6em]
-\infer{H\vdash\psi}{H-\varphi\vdash\varphi\to\psi}{impI} &
-\infer{H\vdash\varphi\to\psi\qquad K\vdash\varphi}{H,K\vdash\psi}{impE} \\[1.6em]
-\infer{H\vdash\bot}{H-\neg\varphi\vdash\varphi}{raa} &
-\infer{H\vdash\forall\,\varphi}{H\vdash\varphi[y]}{allE} \\[1.6em]
-\infer{H\vdash\varphi}{H\vdash\forall x.\,\varphi}{allI}\ \ (x\text{ not free in }H) &
-\infer{H\vdash a=b\qquad K\vdash\varphi[a/x]}{H,K\vdash\varphi[b/x]}{subst} \\[1.6em]
-\multicolumn{2}{c}{\infer{}{\vdash\alpha}{axiom}\ \ (\alpha\text{ one of the axioms of section~\ref{sec:axioms}, by name})}
-\end{array}
+\infer{\vdash\varphi\to\psi\qquad\vdash\varphi}{\vdash\psi}{mp}
+\qquad\qquad
+\infer{\vdash\varphi}{\vdash\forall x.\,\varphi}{gen}
 \]
-
-\begin{itemize}[nosep]
-\item \rulename{impE} requires the antecedent of the first theorem to be identical to the
-conclusion of the second.
-\item \rulename{allI} fails if $x$ occurs free in a hypothesis.
-\item \rulename{allE} takes any name $y$; since terms are variables, there is nothing else to put
-in.
-\item \rulename{subst} is given $x$ and $\varphi$, and checks that the conclusion of the second
-theorem is exactly $\varphi[a/x]$; both $a$ and $b$ must be names, which is the only form an
-equation between terms can have.
-\end{itemize}
-Each rule raises the exception \code{NBGT} when its condition fails; it never returns a theorem
-it has not checked.
+\rulename{mp} requires the antecedent of the first theorem to be identical to the second
+theorem. \rulename{gen} has no side condition: a theorem has no hypotheses and holds for every
+value of its free names. Each function raises the exception \code{NBGT} when its condition fails;
+it never returns a theorem it has not checked.
 
 \section{Derived rules}
 
 \sourcefile{program/nbgt/nbgt_theorems.ML}{program/nbgt/nbgt\_theorems.ML} is outside the trusted
-base. It defines introduction and elimination rules for $\wedge$, $\vee$ and $\exists$ as SML
-functions that only call the rules above (for example $\rulename{conjI}$ builds
-$\neg(\varphi\to\neg\psi)$ by \rulename{assume}, \rulename{impE}, \rulename{impI}), and proves
-the theorems listed on the \sitelink{NBGT/outline.html}{outline}. A mistake in this file can only
-make a proof fail, never produce a false theorem.
+base. Its structure \code{NBGTDeduction} gives natural deduction on top of the kernel: a sequent
+$H\vdash\varphi$ with hypotheses $h_1,\dots,h_n$ is kept together with the kernel theorem
+$\vdash h_1\to(\dots\to(h_n\to\varphi))$, and each of the rules
+\[
+\begin{array}{c@{\qquad\qquad}c}
+\infer{}{\varphi\vdash\varphi}{assume} &
+\infer{H\vdash\psi}{H-\varphi\vdash\varphi\to\psi}{impI} \\[1.6em]
+\infer{H\vdash\varphi\to\psi\qquad K\vdash\varphi}{H,K\vdash\psi}{impE} &
+\infer{H\vdash\bot}{H-\neg\varphi\vdash\varphi}{raa} \\[1.6em]
+\infer{H\vdash\varphi}{H\vdash\forall x.\,\varphi}{allI}\ \ (x\text{ not free in }H) &
+\infer{H\vdash\forall x.\,\varphi}{H\vdash\varphi[y/x]}{allE} \\[1.6em]
+\multicolumn{2}{c}{\infer{H\vdash a=b\qquad K\vdash\varphi[a/x]}{H,K\vdash\varphi[b/x]}{subst}}
+\end{array}
+\]
+builds the new kernel theorem from the old ones with \rulename{mp}, \rulename{gen} and the axioms
+of logic (the deduction theorem, run on each step). Here $H-\psi$ is $H$ with every occurrence of
+$\psi$ removed, and $H,K$ is $H$ followed by the members of $K$ that are not in $H$. On top of
+them the file defines introduction and elimination rules for $\wedge$, $\vee$ and $\exists$, and
+proves the theorems listed on the \sitelink{NBGT/outline.html}{outline}; a theorem is a sequent
+without hypotheses. A mistake in this file can only make a proof fail, never produce a false
+theorem.
 
 \section{Axioms}\label{sec:axioms}
 

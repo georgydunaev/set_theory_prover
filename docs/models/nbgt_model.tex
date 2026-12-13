@@ -74,29 +74,33 @@ substitution only replaces one variable occurrence by another and no binder can 
 \section{Soundness of the kernel}
 
 \begin{theorem}[Soundness]
-Let $H\vdash\varphi$ be a value of type \code{NBGTKernel.thm}. In every model $(M,E)$ of NBGT and
-every assignment $s$ that satisfies all formulas of $H$, $s\models\varphi$.
+Let $\vdash\varphi$ be a value of type \code{NBGTKernel.thm}. In every model $(M,E)$ of NBGT and
+for every assignment $s$, $s\models\varphi$.
 \end{theorem}
 \begin{proof}
-The type is abstract, so every value is the result of finitely many applications of the nine
-rules of \sourcefile{program/nbgt/nbgt_kernel.ML}{nbgt\_kernel.ML}. Induction on that
-construction; the hypotheses of every theorem are well formed because each formula from the user
-is checked.
+The type is abstract, so every value is the result of finitely many applications of the axiom
+schemas and the two rules of \sourcefile{program/nbgt/nbgt_kernel.ML}{nbgt\_kernel.ML}. Induction
+on that construction; every formula from the user is checked to be well formed.
 \begin{itemize}[nosep]
-\item \rulename{axiom}: the axiom holds in the model. \rulename{assume}, \rulename{refl}: immediate.
-\item \rulename{impI}, \rulename{impE}: the classical truth table of $\to$. Removing a
-hypothesis and joining two lists only change which assignments are considered, as in the
-definition.
-\item \rulename{raa}: if $s$ satisfies $H-\neg\varphi$ but not $\varphi$, it satisfies
-$\neg\varphi$ and so all of $H$, hence $\bot$, which is impossible.
-\item \rulename{allI}: $x$ is not free in $H$, so $s[x\mapsto m]$ satisfies $H$ for every $m$;
-by induction it satisfies $\varphi$, and Lemma~\ref{lem:subst} gives $\forall x.\,\varphi$.
-\item \rulename{allE}: Lemma~\ref{lem:subst} with $m=s(y)$.
-\item \rulename{subst}: from $s(a)=s(b)$ and $s\models\varphi[a/x]$,
+\item \rulename{axiom}: the axiom holds in the model. \rulename{refl}: immediate.
+\item \rulename{weakening}, \rulename{frege}, \rulename{double\_negation}: classical tautologies,
+true under the truth table of $\to$ and $\bot$.
+\item \rulename{instantiation}: if $s\models\forall x.\,\varphi$, then $s[x\mapsto s(y)]\models\varphi$,
+and Lemma~\ref{lem:subst} gives $s\models\varphi[y/x]$.
+\item \rulename{quantified\_implication}: let $s\models\forall x.\,(\varphi\to\psi)$ and
+$s\models\varphi$. For every $m$, $s[x\mapsto m]\models\varphi$ because $x$ is not free in
+$\varphi$, hence $s[x\mapsto m]\models\psi$; so $s\models\forall x.\,\psi$.
+\item \rulename{leibniz}: from $s(a)=s(b)$ and $s\models\varphi[a/x]$,
 Lemma~\ref{lem:subst} gives $s[x\mapsto s(a)]=s[x\mapsto s(b)]\models\varphi$, hence
-$s\models\varphi[b/x]$.\qedhere
+$s\models\varphi[b/x]$.
+\item \rulename{mp}: the truth table of $\to$, for each $s$.
+\item \rulename{gen}: by induction $s[x\mapsto m]\models\varphi$ for every $s$ and $m$, so
+$s\models\forall x.\,\varphi$.\qedhere
 \end{itemize}
 \end{proof}
+
+The natural deduction of \code{NBGTDeduction} (\emph{Derivation Rules of NBGT}) is not part of
+this proof: it is untrusted code that only calls the kernel.
 
 \begin{remark}
 The theorem is about the SML code as written. It assumes that the compiler (Poly/ML) runs that
