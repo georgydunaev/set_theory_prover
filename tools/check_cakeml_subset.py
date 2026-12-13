@@ -13,6 +13,7 @@ Static analyzer inspecting Obelisk kernel .ML files (`dependent_syntax.ML`,
 3. Outputs a structured JSON compatibility report with `--json`.
 """
 
+import glob
 import argparse
 import json
 import os
@@ -26,6 +27,7 @@ PROGRAM_DIR = os.path.join(REPO_DIR, "program")
 DEFAULT_KERNEL_FILES = [
     "mktd3/dependent_syntax.ML",
     "mktd3/dependent_eval.ML",
+    *sorted(os.path.relpath(f, PROGRAM_DIR) for f in glob.glob(os.path.join(PROGRAM_DIR, "mktd3/library_*.ML"))),
     "mktd3/verified_theorems.ML",
     "nbg/nbg_compiler.ML",
     "nbg/nbg_set_algebra.ML",

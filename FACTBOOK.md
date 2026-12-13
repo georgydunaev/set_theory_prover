@@ -71,7 +71,7 @@ The systems share a mathematical domain and differ in their primitive judgment.
 | Logic | classical sequent calculus | dependent type theory, propositions as types; **classical** (the context postulates `pst_dneg_elim` and `pst_peirce`); `True` and `False` are defined (`False` := Π(P:Prop). P, so ex falso `pst_false_elim` is eliminable); W-types, with `pst_funext` and `pst_proof_irrelevance` (both true in the set model) |
 | Proof objects | derivation trees `Prf` | λ-terms |
 | Trusted checker | `program/newchecker/` (`structure ThmWithPrf :> THM_KERNEL`, `Thm` abstract) | `program/mktd3/dependent_typechecker.ML` + `program/mktd3/dependent_eval.ML` |
-| Theorem library | `program/types/` (`foundations.ML`, `universe_definitions.ML`, `entries.ML`) | `program/mktd3/verified_theorems.ML` (checked at load time) |
+| Theorem library | `program/types/` (`foundations.ML`, `universe_definitions.ML`, `entries.ML`) | `program/mktd3/library_*.ML`, loaded and checked by `program/mktd3/verified_theorems.ML` |
 
 Names: `MKTD1-theory` / `MKTD3-theory` (the theories), `MKTD1-system` / `MKTD3-system` (the
 implementations; `-prover` is a synonym), `MKTD1-framework` / `MKTD3-framework` (the logical
@@ -541,7 +541,7 @@ Trusted:
 - `program/mktd3/dependent_syntax.ML`, `program/mktd3/dependent_eval.ML` (with its `definitionTable`) and
   `program/mktd3/dependent_typechecker.ML`;
 - the context `ctx` the check runs in. For the library this is
-  `VerifiedTheorems.globalTheoremContext` (`program/mktd3/verified_theorems.ML`); every postulate in
+  `VerifiedTheorems.globalTheoremContext` (`program/mktd3/library_base.ML`); every postulate in
   it is an assumption. Some modules check against an extended context, and their results are
   relative to the extra postulates too: `ordinalContext` (`program/mktd3/ordinal_theorems.ML`, adds
   `pst_reg_irreflexive`, `pst_ord_inter` and other ordinal postulates), `demoContext`

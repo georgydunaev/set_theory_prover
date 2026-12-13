@@ -166,7 +166,7 @@ use "../examples/guarded_definitions.ML";
 | `program/nbgt/` | NBGT: kernel, a few theorems, display (frozen) |
 | `program/base/` | BASE: kernel, a few theorems, display (frozen) |
 | `program/newchecker/`, `program/types/` | MKTD1 kernel (sealed `Thm`) and its theory library (`types/foundations.ML` is the load chain, `types/entries.ML` the numbered index) |
-| `program/mktd3/` | MKTD3 kernel (`dependent_*.ML`) and its theorem library (`verified_theorems.ML`) |
+| `program/mktd3/` | MKTD3 kernel (`dependent_*.ML`) and its theorem library (`library_*.ML`, loaded by `verified_theorems.ML`) |
 | `program/nbg/` | the `.nbg` front end: proofs are elaborated into MKTD3 terms checked by `DependentTypeChecker` |
 | `program/odl/` | ODL bootstrap (lexer, parser, module loader; paused) |
 | `program/site/` | generators of the website's pages and `generated/` data |

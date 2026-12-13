@@ -1,14 +1,14 @@
 (**
-  set_theory_prover/program/mktd3/library_sets.ML
+  set_theory_prover/program/mktd3/library_class_algebra.ML
   The algebra of classes: union, intersection, complement, difference, power, big union and big
   intersection. Equations are proved by extensionality; `classEquation` and `routine` search for
   the propositional part and return a proof term, which the checker checks like any other.
 **)
 
-structure LibrarySets =
+structure LibraryClassAlgebra =
 struct
 
-  open LibraryBase
+  open LibraryDefinitions
 
   val A = Var "A" and B = Var "B" and C = Var "C" and x = Var "x" and z = Var "z"
   fun Complement a = Kappa "c" (Not (In (Var "c") a))

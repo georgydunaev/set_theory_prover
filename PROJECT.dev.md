@@ -124,7 +124,8 @@ paths are relative to it: `use "mktd3/dependent_eval.ML"`):
   `site/mktd1_entry_data.ML` (`lookup_thm_kernel_witness`).
 - **MKTD3 trusted base:** `program/mktd3/dependent_syntax.ML`, `dependent_eval.ML`,
   `dependent_typechecker.ML` (invariants in `dependent_typechecker.ML.dev.md`). The library
-  `program/mktd3/verified_theorems.ML` checks every record at load time.
+  `program/mktd3/verified_theorems.ML` loads `library_*.ML` (one file per subject, listed in
+  `mktd3LibraryParts`) and checks every record at load time.
 - **MKTD3 front end:** `program/nbg/nbg_kernel_bridge.ML` shares proof elaboration
   between the CLI and `variants/variant2_higher_order/higher_order_assistant.ML`.
   It is untrusted: both the translated statement and its proof must pass

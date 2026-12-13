@@ -33,7 +33,7 @@ THEOREMS = ROOT / "program" / "newchecker" / "07_theorems.ML"
 SYNTAX = ROOT / "program" / "mktd3/dependent_syntax.ML"
 SLICES = ROOT / "tests" / "sml_slices"
 LIB1 = ROOT / "program" / "types"
-LIB2 = [ROOT / "program" / "mktd3/verified_theorems.ML"]
+LIB2 = sorted((ROOT / "program" / "mktd3").glob("library_*.ML"))
 OUT = ROOT / "docs" / "EVIDENCE_REGISTER.txt"
 
 LEAN1 = "formal/lean/ObeliskModels/MKTD1/"

@@ -7,7 +7,7 @@
 structure LibraryOrdinals =
 struct
 
-  open LibrarySets
+  open LibraryClassAlgebra
 
   val a = Var "a" and b = Var "b" and c = Var "c" and m = Var "m" and y = Var "y"
   val h = Var "h" and k = Var "k"

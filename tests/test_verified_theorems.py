@@ -577,7 +577,7 @@ class TestVerifiedTheorems(unittest.TestCase):
     def test_general_pair_and_func_use_dunaev_not_kuratowski(self):
         """The class-level Pair/Func interface must not use Kuratowski pairs."""
         for filename, expected, forbidden in [
-            ("mktd3/verified_theorems.ML", "def_dunaev_opair", "def_kuratowski_opair"),
+            ("mktd3/library_set_axioms.ML", "def_dunaev_opair", "def_kuratowski_opair"),
             ("mktd3/demo_types.ML", "type_dunaev_opair_def", "type_kuratowski_opair_def"),
         ]:
             path = os.path.join(REPO_DIR, "program", filename)
@@ -586,13 +586,12 @@ class TestVerifiedTheorems(unittest.TestCase):
             self.assertIn(expected, content)
             self.assertNotIn(forbidden, content)
 
-        path = os.path.join(REPO_DIR, "program", "mktd3/verified_theorems.ML")
+        path = os.path.join(REPO_DIR, "program", "mktd3/library_set_axioms.ML")
         with open(path, "r", encoding="utf-8") as f:
             content = f.read()
         thm35_start = content.index("val def_35_dunaev_opair")
         thm35_end = content.index("val def_36_relational_func")
-        thm36_end = content.index("PART 4:", thm35_end)
-        class_pair_block = content[thm35_start:thm36_end]
+        class_pair_block = content[thm35_start:content.index("val axm_55_tarski_universes", thm35_end)]
         self.assertIn("DOPair", class_pair_block)
         self.assertNotRegex(class_pair_block, r"\bOPair\b")
 
