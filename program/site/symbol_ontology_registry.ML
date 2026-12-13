@@ -372,6 +372,7 @@ struct
       def_nonempty_limit_ord_cert,
       def_class_preuniverse_cert,
       def_identity_class_function_cert,
+      def_successor_cardinal_cert,
       def_indexed_union_closed_cert,
       def_v_stage_laws_cert,
       def_v_stage_graph_cert,

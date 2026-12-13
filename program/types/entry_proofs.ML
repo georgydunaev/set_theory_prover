@@ -138,6 +138,15 @@ struct
     | "thm_set_cardinals_proper" => SOME thm_set_cardinals_proper
     | "thm_power_class_monotone" => SOME thm_power_class_monotone
     | "thm_power_class_cardinality_cong" => SOME thm_power_class_cardinality_cong
+    | "thm_successor_cardinal_ordinal" => SOME thm_successor_cardinal_ordinal
+    | "thm_successor_cardinal_set" => SOME thm_successor_cardinal_set
+    | "thm_successor_cardinal_in_on" => SOME thm_successor_cardinal_in_on
+    | "thm_successor_cardinal_is_cardinal" => SOME thm_successor_cardinal_is_cardinal
+    | "thm_successor_cardinal_of_proper_class" => SOME thm_successor_cardinal_of_proper_class
+    | "thm_set_less_than_successor_cardinal" => SOME thm_set_less_than_successor_cardinal
+    | "thm_successor_cardinal_least" => SOME thm_successor_cardinal_least
+    | "thm_less_iff_successor_cardinal_le" => SOME thm_less_iff_successor_cardinal_le
+    | "thm_less_successor_cardinal_iff" => SOME thm_less_successor_cardinal_iff
     | "thm_universal_class_is_tight" => SOME thm_universal_class_is_tight
     | "thm_union"                     => SOME thm_union_set_from_tarski
     | "thm_simple_conditional_true"     => SOME TypeConditionals.thm_simple_true

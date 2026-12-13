@@ -78,6 +78,7 @@ def_card_less_eq
 def_cardinality
 def_card_less
 def_is_cardinal
+def_successor_cardinal
 == Closure properties and universes
 def_hereditary_class
 def_powerful_class
@@ -265,6 +266,15 @@ thm_no_largest_set_size
 thm_set_cardinals_proper
 thm_power_class_monotone
 thm_power_class_cardinality_cong
+thm_successor_cardinal_ordinal
+thm_successor_cardinal_set
+thm_successor_cardinal_in_on
+thm_successor_cardinal_is_cardinal
+thm_successor_cardinal_of_proper_class
+thm_set_less_than_successor_cardinal
+thm_successor_cardinal_least
+thm_less_iff_successor_cardinal_le
+thm_less_successor_cardinal_iff
 thm_universal_class_is_tight
 thm_omega_cardinal
   lem_omega_finite_sub
