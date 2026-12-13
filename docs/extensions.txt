@@ -3,7 +3,8 @@ THE SHARED CORE OF MKTD1 AND MKTD3 AND ITS EXTENSIONS
 This file is the single list of what Obelisk adds to standard class theory. FACTBOOK.md defines
 the notions; this file classifies them and records how far each is justified. Written
 2026-11-30 from the code and the index; the author is asked to complete it (some items may
-be missing).
+be missing). It is not about NBGT, which is predicative NBG with Tarski's axiom and has no
+extensions (program/nbgt/nbgt_kernel.ML.dev.md).
 
 
 1. CORE AND EXTENSIONS

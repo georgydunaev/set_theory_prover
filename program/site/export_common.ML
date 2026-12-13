@@ -1,9 +1,9 @@
 (* ========================================================================= *)
 (* set_theory_prover/program/site/export_common.ML                                *)
-(* The kernel-pass gate and the stage timer shared by the three site exports *)
-(* export_MKTD1.ML, export_MKTD2.ML and export_MKTD3.ML. The certificate of  *)
+(* The kernel-pass gate and the stage timer shared by the site exports       *)
+(* export_NBGT.ML and export_MKTD1.ML to export_MKTD3.ML. The certificate of *)
 (* the reports (KERNEL_PASS.json, REPORT_FINGERPRINT.json) covers the output *)
-(* of all three and is handled by tools/export_site.sh, which runs them.     *)
+(* of all of them and is handled by tools/export_site.sh, which runs them.     *)
 (* ========================================================================= *)
 
 val _ =

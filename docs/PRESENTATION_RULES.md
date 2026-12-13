@@ -1,22 +1,22 @@
 # Presentation rules
 
-How Obelisk entities are displayed: on the site (`obeliskproofassistant.github.io/MKTD1/`, `MKTD2/`, `MKTD3/`; data in `generated/`),
+How Obelisk entities are displayed: on the site (`obeliskproofassistant.github.io/NBGT/`, `MKTD1/`, `MKTD2/`, `MKTD3/`; data in `generated/`),
 in generated text files and in documentation. These rules are implemented by the SML generators
-in `program/` (`MKTD1_html_generator.ML`, `symbol_pages.ML`, `MKTD2_html_generator.ML`, `MKTD3_html_generator.ML`,
-`export_MKTD{1,2,3}.ML`). What the entities *are* is defined in `../FACTBOOK.md`; concrete notation
+in `program/` (`NBGT_html_generator.ML`, `MKTD1_html_generator.ML`, `symbol_pages.ML`, `MKTD2_html_generator.ML`, `MKTD3_html_generator.ML`,
+`export_{NBGT,MKTD1,MKTD2,MKTD3}.ML`). What the entities *are* is defined in `../FACTBOOK.md`; concrete notation
 is in `../NOTATION.txt`.
 
 ## System names
 
-Name the system explicitly: MKTD1, MKTD2 or MKTD3, in prose, labels, and metadata. When several apply, list them with commas only: “MKTD1, MKTD2, MKTD3”, “MKTD1, MKTD3” (operator, 2026-12-09).
+Name the system explicitly: NBGT, MKTD1, MKTD2 or MKTD3, in prose, labels, and metadata. When several apply, list them with commas only: “MKTD1, MKTD2, MKTD3”, “MKTD1, MKTD3” (operator, 2026-12-09). The order is always NBGT, MKTD1, MKTD2, MKTD3 (operator, 2026-12-13). NBGT is listed only where the statement is true of it.
 
 ## Publication URLs
 
-Give each published resource one URL. When moving or replacing it, update callers and remove the retired path and its redirects. Old names and addresses are not kept anywhere: no redirects, aliases, fallbacks or old-to-new tables; old links may break (operator, 2026-12-09). The system pages live at the site root: `/MKTD1/entries.html`, `/MKTD2/outline.html`, `/MKTD3/outline.html`; the pages about all systems at `/glossary/full.html` and `/decisions/full.html`; data files in `/generated/`. Move a file with `git mv` in a commit of its own before editing it, so that git follows the rename.
+Give each published resource one URL. When moving or replacing it, update callers and remove the retired path and its redirects. Old names and addresses are not kept anywhere: no redirects, aliases, fallbacks or old-to-new tables; old links may break (operator, 2026-12-09). The system pages live at the site root: `/NBGT/index.html`, `/MKTD1/entries.html`, `/MKTD2/outline.html`, `/MKTD3/outline.html`; the pages about all systems at `/glossary/full.html` and `/decisions/full.html`; data files in `/generated/`. Move a file with `git mv` in a commit of its own before editing it, so that git follows the rename.
 
 ## Generation
 
-- Everything in `MKTD1/`, `MKTD2/`, `MKTD3/` and `generated/` of the site is written by the SML generators.
+- Everything in `NBGT/`, `MKTD1/`, `MKTD2/`, `MKTD3/` and `generated/` of the site is written by the SML generators.
   Never edit it by hand, never post-process it with scripts or regular expressions, and never use
   CSS or JS to hide or swap formula tokens.
 - Regenerate with

@@ -13,9 +13,22 @@ code (`git grep` it before writing it).
 
 ---
 
-## 1. MKTD1, MKTD2, MKTD3
+## 1. NBGT, MKTD1, MKTD2, MKTD3
 
-**Three proof assistants** (operator decision 2026-12-09, #8229–#8232). **MKTD1** is the
+**Four proof assistants**, listed in this order: NBGT, MKTD1, MKTD2, MKTD3.
+
+**NBGT** (operator, 2026-12-13) is a minimalistic implementation of the finite axiomatization of NBG
+(von Neumann–Bernays–Gödel class theory) with Tarski's axiom: classical first-order logic with
+equality over classes, an abstract type `thm`, and a finite list of axioms without a schema
+(`program/nbgt/nbgt_kernel.ML`: `NBGTLanguage.axioms`, `NBGTKernel`). It is predicative: it has no
+class comprehension for formulas that quantify over classes, so it does not implement the core of
+the MKTD systems, and no equivalence with them is claimed. It shares no code with `program/nbg/`,
+the compiler of the `.nbg` language (below).
+**Development veto: NBGT is frozen.** No new features, theorems or refactoring unless the operator
+explicitly lifts the veto. A soundness error is reported to the operator. Axiom sources and choices:
+`program/nbgt/nbgt_kernel.ML.dev.md`.
+
+**The three MKTD systems** (operator decision 2026-12-09, #8229–#8232). **MKTD1** is the
 sequent-calculus system. **MKTD3** is the dependent-type system that was called MKTD2 until
 2026-12-09; it is kept as a deliberate exception to "every type is a predicate on classes" (it has
 `Class → Class` and the large hierarchy `LargeType i`). The new **MKTD2** obeys that principle, so
@@ -30,7 +43,7 @@ under `MKTD2/` with the MKTD2 records (operator, 2026-12-09; `docs/MKTD2_STRICT_
 the classification). The system names are
 written once, `program/libs/system_names.ML`.
 
-**MKTD1 and MKTD3** are the formal systems implemented so far in Obelisk. Their shared **core** is Morse–Kelley class theory with
+**MKTD1 and MKTD3** are the formal systems developed in Obelisk. Their shared **core** is Morse–Kelley class theory with
 Tarski's axiom of universes. To the core the project adds **extensions**: definitions, eliminable
 notation and new principles of its own, listed and classified in `docs/extensions.txt` (the
 Dunaev pair, section 7, is one of them). The letters recall Morse, Kelley, Tarski and Dunaev.

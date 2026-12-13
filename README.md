@@ -6,13 +6,20 @@ universes (the core), together with experimental extensions of the project's own
 CakeML). The project website, generated from this repository, is
 <https://obeliskproofassistant.github.io>.
 
+The repository also contains **NBGT**, a minimalistic proof checker for the finite axiomatization of
+NBG class theory with Tarski's axiom (`program/nbgt/`). It is frozen: it is not developed further
+unless the operator explicitly allows it. The proof assistants are, in order, NBGT, MKTD1, MKTD2,
+MKTD3 (`FACTBOOK.md` §1).
+
 What the project aims at, and how to tell whether each aim is reached: `GOALS.txt` (in
 general) and `GOALS_DETAILED.txt` (in detail).
 The dated gap review is in `docs/GOAL_ASSESSMENT.txt`; proposed release acceptance
 requirements are in `docs/REQUIREMENTS.txt`, with research in
 `docs/PHENOMENA_RESEARCH.txt`.
 
-The two systems use different judgments (see `FACTBOOK.md` §1):
+The systems use different judgments (see `FACTBOOK.md` §1):
+- **NBGT**: classical first-order logic with an abstract type of theorems. Kernel:
+  `program/nbgt/nbgt_kernel.ML`.
 - **MKTD1**: a classical sequent calculus with explicit derivation trees. Kernel:
   `program/newchecker/`.
 - **MKTD3**: a dependent type theory with propositions as types, made classical by postulates.
@@ -153,6 +160,7 @@ use "../examples/guarded_definitions.ML";
 
 | Path | Contents |
 |---|---|
+| `program/nbgt/` | NBGT: kernel, a few theorems, display (frozen) |
 | `program/newchecker/`, `program/types/` | MKTD1 kernel (sealed `Thm`) and its theory library (`types/foundations.ML` is the load chain, `types/entries.ML` the numbered index) |
 | `program/mktd3/` | MKTD3 kernel (`dependent_*.ML`) and its theorem library (`verified_theorems.ML`) |
 | `program/nbg/` | the `.nbg` front end: proofs are elaborated into MKTD3 terms checked by `DependentTypeChecker` |

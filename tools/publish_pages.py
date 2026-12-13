@@ -12,7 +12,7 @@ generated/; physical paths here are relative to the site root (the parent of ROO
 (MKTD1/MKTD1_outline.html, unambiguous for tools and agents) and published under its short
 name MKTD1/outline.html, a relative symlink to it in the same directory (so relative links work
 from both). Links always use the short name. GitHub Pages dereferences symlinks inside the
-repository. Each system's generator publishes its own stage (owner MKTD1, MKTD2 or MKTD3).
+repository. Each system's generator publishes its own stage (owner NBGT, MKTD1, MKTD2 or MKTD3).
 """
 import argparse
 from functools import cache
@@ -29,7 +29,9 @@ ONE, TWO = "MKTD1", "MKTD3"
 # [WHY] #8231: the strict MKTD2 shares MKTD3's kernel and symbols; its pages (MKTD2_html_generator.ML)
 # are published under their own tree.
 STRICT = "MKTD2"
-SYSTEMS = (ONE, STRICT, TWO)
+# NBGT is one page, NBGT/index.html; it has no symbol, record or data files.
+NBG = "NBGT"
+SYSTEMS = (NBG, ONE, STRICT, TWO)
 KINDS = {"thm": "theorems", "def": "definitions", "axm": "axioms",
          "rul": "rules", "stm": "statements"}
 ROLES = Path(__file__).resolve().parents[1] / "program/site/symbol_systems.ML"
@@ -37,12 +39,12 @@ SYMBOLS = dict(re.findall(r'\("([^"]+\.html)", \[[^\]]+\], (In\w+)\)', ROLES.rea
 ATTR = re.compile(r'(?P<prefix>\b(?:href|src)="|\\href\{)(?P<url>[^"{}\s<>]+)(?=["}])')
 MARKDOWN = re.compile(r'(\]\()([^()\s]+)(?=\))')
 DATA = "generated"
-# [WHY] Operator 2026-12-10: the glossary and the design decisions are about all three systems, so
+# [WHY] Operator 2026-12-10: the glossary and the design decisions are about all systems, so
 # they are published outside the system trees, next to the hand-written per-system pages in
 # glossary/ and decisions/ (no redirect from the former MKTD1/ addresses). The MKTD1 generator
 # renders them (one source, docs/glossary.txt and docs/decisions.txt).
 SHARED_PAGES = {"glossary.html": "../glossary/full.html", "decisions.html": "../decisions/full.html"}
-TOP_PAGE = re.compile(r'^(MKTD[123])/([^/]+\.html)$')
+TOP_PAGE = re.compile(r'^(NBGT|MKTD[123])/([^/]+\.html)$')
 
 
 def stored(target):
@@ -57,7 +59,7 @@ def physical(target):
     """A route result (relative to generated/) as a path relative to the site root."""
     if target.startswith("../"):
         return target[3:]
-    if target.split("/")[0] in (ONE, TWO, STRICT):
+    if target.split("/")[0] in SYSTEMS:
         return target
     return f"{DATA}/{target}"
 
@@ -77,7 +79,7 @@ class Layout:
         """Return the physical URL relative to generated/."""
         folder, _, file = logical.rpartition("/")
         stem = file.removesuffix(".html")
-        if not file.endswith(".html") or logical.startswith(("../", "MKTD1/", "MKTD2/", "MKTD3/")):
+        if not file.endswith(".html") or logical.startswith(("../", "NBGT/", "MKTD1/", "MKTD2/", "MKTD3/")):
             return logical
         system, _, rest = logical.partition("_")
         if not folder and system in SYSTEMS and rest:
@@ -217,16 +219,16 @@ def publish(owner, stage, root):
             os.symlink(want, temp_link)
             os.replace(temp_link, dest)
     # MKTD1 also renders the shared notation pages and the application syntax page.
-    # [WHY] Only the three system trees and generated/ are ours: never prune hand-written pages.
-    pages = [p for top in (ONE, TWO, STRICT, DATA) if (site / top).is_dir()
+    # [WHY] Only the system trees and generated/ are ours: never prune hand-written pages.
+    pages = [p for top in (*SYSTEMS, DATA) if (site / top).is_dir()
              for p in (site / top).rglob("*.html")]
     for path in pages:
         rel = path.relative_to(site).as_posix()
         if rel in written:
             continue
         tree = rel.split("/")[0]
-        if tree == STRICT:
-            producer = STRICT
+        if tree in (NBG, STRICT):
+            producer = tree
         elif tree in (ONE, TWO):
             shared_symbol = rel.startswith(TWO + "/symbols/") and (
                 SYMBOLS.get(path.name) == "InNeither" or path.name == "mktd3-application.html")

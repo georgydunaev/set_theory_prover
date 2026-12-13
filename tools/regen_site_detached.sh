@@ -19,7 +19,7 @@
 # The worker, detached (order since 2026-12-05: publish first, test afterwards):
 #   1. waits for its turn (one run at a time; see POLY_LOCK below for memory);
 #   2. resets each clone to the newest gitlab/main;
-#   3. runs tools/export_site.sh (program/site/export_MKTD{1,2,3}.ML) and program/site/export_certificates_and_bundles.ML;
+#   3. runs tools/export_site.sh (program/site/export_{NBGT,MKTD1,MKTD2,MKTD3}.ML) and program/site/export_certificates_and_bundles.ML;
 #   4. runs tools/check_references.py and the site's link checker (a failure blocks publishing);
 #   5. commits the generated outputs (site generated/, foundations generated/) as "Regenerate
 #      site from set_theory_prover <sha>" and pushes them to gitlab (rebasing over newer
@@ -274,7 +274,7 @@ esac
 HEAP_STATE="${HEAP_STATUS#current: }"
 [ -f "${HEAP_STATE}" ] || fail_publish "library heap missing after save"
 status "RUNNING export on ${SHORT}${EXPORT_ENV:+ (kernel pass after the gate)}"
-# [WHY] Operator 2026-12-09: one export per system (program/site/export_MKTD{1,2,3}.ML); the
+# [WHY] Operator 2026-12-09: one export per system (program/site/export_{NBGT,MKTD1,MKTD2,MKTD3}.ML); the
 # certificate steps around them are in tools/export_site.sh.
 env ${EXPORT_ENV} timeout "${EXPORT_LIMIT}" bash "${S}/tools/export_site.sh" --heap "${HEAP_STATE}" \
   || fail_publish "export"
@@ -311,10 +311,10 @@ commit_push() {   # <repo> <paths...>
   done
   COMMITTED="${COMMITTED} $(basename "${d}")@$(git -C "${d}" rev-parse --short HEAD)"
 }
-# [WHY] Operator 2026-12-09: the system pages are published at the site root (MKTD1/, MKTD2/,
-# MKTD3/; tools/publish_pages.py), the data files stay in generated/.
+# [WHY] Operator 2026-12-09: the system pages are published at the site root (NBGT/, MKTD1/,
+# MKTD2/, MKTD3/; tools/publish_pages.py), the data files stay in generated/.
 SITE_TREES="generated"
-for t in MKTD1 MKTD2 MKTD3; do
+for t in NBGT MKTD1 MKTD2 MKTD3; do
   if [ -e "${T}/obeliskproofassistant.github.io/${t}" ] \
      || git -C "${T}/obeliskproofassistant.github.io" ls-files --error-unmatch "${t}" >/dev/null 2>&1; then
     SITE_TREES="${SITE_TREES} ${t}"

@@ -46,6 +46,23 @@ class PublishPagesTests(unittest.TestCase):
         self.assertTrue((self.root / "MKTD2_library.json").is_file())
         self.assertFalse(stage.exists())
 
+    def test_nbgt_page_keeps_the_other_trees_and_links_to_them(self):
+        other = self.site / "MKTD1/MKTD1_index.html"
+        stale = self.site / "NBGT/old.html"
+        for path in (other, stale):
+            path.parent.mkdir()
+            path.write_text("<body></body>")
+        stage = self.stage({"NBGT_index.html": '<body><a href="MKTD1_index.html">1</a>'
+                                               '<a href="glossary.html">g</a></body>'})
+        result = self.publish("NBGT", stage)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        page = (self.site / "NBGT/index.html").read_text()
+        self.assertIn('data-theory="NBGT"', page)
+        self.assertIn('href="../MKTD1/index.html"', page)
+        self.assertIn('href="../glossary/full.html"', page)
+        self.assertTrue(other.is_file())
+        self.assertFalse(stale.exists())
+
     def test_links_to_entries_lead_to_the_page_of_their_section(self):
         report = '{"entries": [{"name": "thm_a", "num": "3.07", "former_names": []}]}'
         link = '<body><a href="MKTD1_entries.html#thm_a">a</a><a href="MKTD1_entries.html">all</a></body>'

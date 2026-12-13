@@ -92,10 +92,10 @@ def site_files(repo):
     out = []
     for dirpath, dirs, files in os.walk(root):
         dirs[:] = [d for d in dirs if d not in (".git", "frozen", "generated", "archive", "node_modules", "tickets")]
-        # [WHY] Since 2026-12-09 the generated system pages are at the site root (MKTD1/, MKTD2/,
-        # MKTD3/); like generated/ they are not hand-written and were flagged by the hundred.
+        # [WHY] Since 2026-12-09 the generated system pages are at the site root (NBGT/, MKTD1/,
+        # MKTD2/, MKTD3/); like generated/ they are not hand-written and were flagged by the hundred.
         if dirpath == root:
-            dirs[:] = [d for d in dirs if d not in ("MKTD1", "MKTD2", "MKTD3")]
+            dirs[:] = [d for d in dirs if d not in ("NBGT", "MKTD1", "MKTD2", "MKTD3")]
         for f in files:
             if f.endswith((".html", ".md")):
                 out.append(os.path.join(dirpath, f))
