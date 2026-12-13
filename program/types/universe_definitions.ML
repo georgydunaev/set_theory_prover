@@ -2247,14 +2247,14 @@ structure IncompletenessMKTD1Kernel = IncompletenessMKTD1KernelFn(
     fun build_thm_4_01 () =
       let open GlobVar in
         Thm.KernelDef def_meta_instantiation_cert [
-          LVariable_id vA, LVariable_id vG, LVariable_id vphi, LVariable_id vt, LVariable_id vv
+          LVariable_id vTheory, LVariable_id vA, LVariable_id vG, LVariable_id vphi, LVariable_id vt, LVariable_id vv
         ]
       end
 
     fun build_thm_4_02 () =
       let open GlobVar in
         Thm.KernelDef def_meta_generalisation_cert [
-          LVariable_id vA, LVariable_id vGamma, LVariable_id vphi, LVariable_id vv
+          LVariable_id vTheory, LVariable_id vA, LVariable_id vGamma, LVariable_id vphi, LVariable_id vv
         ]
       end
 
