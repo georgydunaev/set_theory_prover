@@ -173,7 +173,7 @@ Class epsilon
   quantifiers stay primitive. Kind P: comprehension accepts formulas containing ϵ. Intended
   meaning: in the structure (V_κ, V_{κ+1}) of mktd1_model.tex, a choice function of the
   metatheory on the nonempty sets of classes; comprehension stays true there because every
-  subset of V_κ is a class. Not yet written in the model article. Status: experimental.
+  subset of V_κ is a class (mktd1_model.tex, "Set choice and class choice"). Status: experimental.
 
 3.3 Types.
 
