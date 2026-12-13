@@ -34,18 +34,7 @@ struct
       | _ => raise Fail "LetSubst: unexpected statement shape"
     fun free_in_class (v: Variable) (t: Class.Expression) : bool =
       Class.Expression.isFree (isFree_cons [] (TyVariable_id (v, TClass)) Nat.zero) t
-    (* [a] |- c  from  |- a --> b  and  |- b --> c, discharged to |- a --> c *)
-    fun imp_trans (a: Truth.Expression) (ab: Thm) (bc: Thm) : Thm =
-      let
-        val c = ctx1 a
-      in
-        ImplR (MP (MP (Ident Fau a) (Weak c ab)) (Weak c bc))
-      end
     fun iff_parts (th: Thm) : Thm * Thm = (iff_elim_right_I th, iff_elim_left_I th)
-    fun iff_lhs_rhs (th: Thm) : Truth.Expression * Truth.Expression =
-      case fm_of th of
-        EInject (HP (TpIff (p, q))) => (p, q)
-      | _ => raise Fail "LetSubst: expected an equivalence"
   in
     exception LetSubstError of string
 
@@ -116,11 +105,8 @@ struct
         val (z_f, z_b) = iff_parts (ZetaAx phi t x)          (* let <-> where *)
         val (w_f, w_b) = iff_parts (where_iff_subst phi t x)     (* where <-> phi[t/x] *)
         val (s_f, s_b) = iff_parts (Thm.SigmaAx phi t x)         (* phi(|t/x|) <-> phi[t/x] *)
-        val (e_let, _) = iff_lhs_rhs (ZetaAx phi t x)
-        val (e_sub, e_impl) = iff_lhs_rhs (Thm.SigmaAx phi t x)
-        val e_where = where_fm phi t x
-        val fwd = imp_trans e_let z_f (imp_trans e_where w_f s_b)
-        val bwd = imp_trans e_sub s_f (imp_trans e_impl w_b z_b)
+        val fwd = DefGen.impl_trans z_f (DefGen.impl_trans w_f s_b)
+        val bwd = DefGen.impl_trans s_f (DefGen.impl_trans w_b z_b)
       in
         DefGen.iff_intro fwd bwd
       end

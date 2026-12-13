@@ -579,7 +579,7 @@ l |- (phi --> psi)
 fun iff_elim_right_I (th:Thm) : Thm =
   case (Thm.Stmt_Expression th) of
     (EInject (HA (ApStmt (theor, l, EInject (HQuote (EInject (HP (TpIff (A,B))))))))) =>
-      (and_elim1_I (impl_to_infer (Weak l (iff_elim2 A B)) th))
+      MP th (Weak l (IffFwd A B))
   | _ => raise (excErr "alert")
 ;
 
@@ -614,7 +614,7 @@ l |- (psi --> phi)
 fun iff_elim_left_I (th:Thm) : Thm =
   case (Thm.Stmt_Expression th) of
     (EInject (HA (ApStmt (theor, tga, EInject (HQuote (EInject (HP (TpIff (A,B))))))))) =>
-      (and_elim2_I (impl_to_infer (Weak tga (iff_elim2 A B)) th))
+      MP th (Weak tga (IffBwd A B))
   | _ => raise (excErr "alert")
 ;
 

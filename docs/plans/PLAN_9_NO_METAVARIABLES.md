@@ -188,8 +188,19 @@ discharges.
    instead of by a full copy of the proof.
 2. Order: start with `eq_subst.ML` and `let_subst.ML`, which are used the most. Measure proof size
    before and after with the existing `size` field of `named_entry`.
-3. No SML function that returns a `Thm` for formula arguments stays in `types/`, except tactics
-   in `08_tactics.ML` that only combine citations and rules.
+3. A function that combines a few rules stays a function. It has no schema of its own: its result
+   is a proof by kernel rules. A citation costs one `ForaL` and one `Cut` for each letter, so it is
+   shorter only for long proofs. Measured 2026-12-13 in rule applications beyond the premises:
+   `DefGen.impl_trans` 7, the same step by citation of a closed theorem 13.
+4. `EqSubst.fcong` and `tcong` recurse over the formula, so they remain tactics.
+5. Closed theorems are for laws about an arbitrary formula. Found on 2026-12-13:
+   - `eps_exists_iff`, `eps_forall_iff` (`epsilon_quantifiers.ML`): can be closed over `𝛗` in the
+     `let` form, by `ZetaAx`. The proof needs the class instance `ε x. ⟦𝛗⟧` in an object-level
+     formula. `quant_inst_guard` refuses it; the lemma "Splicing a code" (a) of the model paper
+     covers class terms of Class₀⁺, so the guard can admit them, as it does for Fm₀⁺.
+   - `if_true`, `if_false`: need `IfDef` at a formula variable (section 8, step 7).
+   - `where_iff_subst`, `let_iff_subst`, the laws of the class epsilon: need `SigmaAx` at a formula
+     variable (section 8, step 7).
 
 ### 2.8 Theories (removes M4)
 1. `𝒲` becomes a variable of sort `Theory` (§1.2). Statements "for any theory" become
@@ -346,8 +357,9 @@ display changes (steps 7, 10, 11).
    - `ZetaClassAx`: its member variable `z` must not be free in the class body, as for `IfDef`.
    - `SigmaAx`, `SigmaClassAx`: the right-hand side is a computed substitution, which has no
      closed form over `𝛗`.
-8. Library functions to closed theorems: `eq_subst.ML`, `let_subst.ML`, then the rest (§2.7).
-   Several commits.
+8. Library functions to closed theorems (§2.7). Several commits: first the direct rules for `⟷`
+   (`iff_elim_right_I`, `iff_elim_left_I`, `DefGen.iff_intro`) and the removal of their copies;
+   then the class instances of Class₀⁺ and the two epsilon laws.
 9. `VTheory`/`TTheory` (§2.1.2), `𝒲` as a variable, delete `ℰ`, `Omnis` on open premises (§2.8, §2.9.1).
 10. Meta-schemata as theorems; shorter allow-list (§2.9.2).
 11. Delete `EEval`, `VDec`, `CF`, `CondFm` and the remaining letters (§2.1.3, §3.3).

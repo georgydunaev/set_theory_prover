@@ -14,7 +14,7 @@
   Trust: this file adds NO rules and NO axioms.  Every function only composes existing
   ThmWithPrf rules (KernelDef / PKernelDef_prf, LeftInSoundAx, ComprAx, ForaR, MP, Weak,
   InCtx, Ident, ImplR, AndR) and the shared helpers of newchecker/09_entries.ML
-  (inst, iff_elim_right_I, iff_elim_left_I, iff_elim1, impl_to_infer).  Results are
+  (inst, iff_elim_right_I, iff_elim_left_I, impl_to_infer).  Results are
   re-verified by Thm.checkPipeline and Thm.slow_check in types/def_generators_apply.ML.
 
   Not (yet) provided: congruence (A = B |- F(A) = F(B)).  It needs an equality-substitution
@@ -80,7 +80,7 @@ struct
     fun iff_intro (th_ab: Thm) (th_ba: Thm) : Thm =
       case concl th_ab of
           EInject (HP (TpImpl (a, b))) =>
-            impl_to_infer (Weak (ctx_of th_ab) (iff_elim1 a b)) (AndR th_ab th_ba)
+            MP th_ba (MP th_ab (Weak (ctx_of th_ab) (IffIntro a b)))
         | _ => raise DefGenError "iff_intro: expected an implication"
 
     (* G |- A <-> B,  G |- B <-> C   ==>   G |- A <-> C *)

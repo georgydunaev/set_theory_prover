@@ -745,8 +745,6 @@ val (
     fun ctx1 f = Ctx_EQuote (XCtx_of_formulas [f])
     fun def_to_elim (th_iff: Thm) : Thm -> Thm =
       impl_to_infer (iff_elim_right_I th_iff)
-    fun iff_intro_empty (A: Truth.Expression) (B: Truth.Expression) (th_ab: Thm) (th_ba: Thm) : Thm =
-      impl_to_infer (iff_elim1 A B) (AndR th_ab th_ba)
 
     (* 0. Characterization of V: forall (x:Class), ((x in V) -> (x set)) and forall (x:Class), ((x set) -> (x in V)) *)
     val b_top = (ClassBound vx Top)
@@ -2482,8 +2480,6 @@ val (
     fun ctx1 f = Ctx_EQuote (XCtx_of_formulas [f])
     fun def_to_elim (th_iff: Thm) : Thm -> Thm =
       impl_to_infer (iff_elim_right_I th_iff)
-    fun iff_intro_ctx (c: Ctx.Expression) (A: Truth.Expression) (B: Truth.Expression) (th_ab: Thm) (th_ba: Thm) : Thm =
-      impl_to_infer (Weak c (iff_elim1 A B)) (AndR th_ab th_ba)
     fun close_forall (v: Variable) (th_in_ctx: Thm) : Thm =
       let
         val th_impl = ImplR th_in_ctx
@@ -2613,7 +2609,7 @@ val (
     val th_ctx_set_ord_to_in_on = def_to_intro (Weak c_x_set_and_ord th_x_in_on_iff_kappa) on_s2
 
     val th_x_in_on_iff =
-      iff_intro_ctx ectx fm_x_in_on fm_x_set_and_ord
+      DefGen.iff_intro
         (ImplR th_ctx_in_on_to_set_ord)
         (ImplR th_ctx_set_ord_to_in_on)
     val th_fa_in_on_iff = close_forall_direct vx th_x_in_on_iff
@@ -2729,7 +2725,7 @@ val (
     val th_ctx_conj_to_in_inter =
       def_to_intro (Weak c_w_in_AB_conj th_w_in_inter_iff_kappa) int_s3
     val th_w_in_inter_iff =
-      iff_intro_ctx ectx fm_w_in_inter fm_w_in_AB_conj
+      DefGen.iff_intro
         (ImplR th_ctx_in_inter_to_conj)
         (ImplR th_ctx_conj_to_in_inter)
     val th_fa_in_bininter_iff =
@@ -3968,8 +3964,6 @@ val (
     fun ctx1 f = Ctx_EQuote (XCtx_of_formulas [f])
     fun def_to_elim (th_iff: Thm) : Thm -> Thm =
       impl_to_infer (iff_elim_right_I th_iff)
-    fun iff_intro_ctx (c: Ctx.Expression) (A: Truth.Expression) (B: Truth.Expression) (th_ab: Thm) (th_ba: Thm) : Thm =
-      impl_to_infer (Weak c (iff_elim1 A B)) (AndR th_ab th_ba)
     fun close_forall (v: Variable) (th_in_ctx: Thm) : Thm =
       let
         val th_impl = ImplR th_in_ctx
@@ -4075,7 +4069,7 @@ val (
     val th_ctx_set_sub_to_pow = def_to_intro (Weak c_set_sub_K th_x_in_pow_iff_kappa) pw_s2
 
     val th_x_in_pow_iff =
-      iff_intro_ctx ectx fm_x_in_pow fm_x_set_and_sub_K
+      DefGen.iff_intro
         (ImplR th_ctx_pow_to_set_sub)
         (ImplR th_ctx_set_sub_to_pow)
     val th_pow_iff =
@@ -4108,7 +4102,7 @@ val (
     val th_ctx_set_ex_to_uuk = def_to_intro (Weak c_set_ex_y th_w_in_uuk_iff_kappa) uu_s2
 
     val th_w_in_uuk_iff =
-      iff_intro_ctx ectx fm_w_in_uuk fm_w_set_and_ex_y
+      DefGen.iff_intro
         (ImplR th_ctx_uuk_to_set_ex)
         (ImplR th_ctx_set_ex_to_uuk)
     val th_in_uunion_iff =
@@ -5454,8 +5448,6 @@ val (
     fun ctx1 f = Ctx_EQuote (XCtx_of_formulas [f])
     fun def_to_elim (th_iff: Thm) : Thm -> Thm =
       impl_to_infer (iff_elim_right_I th_iff)
-    fun iff_intro_ctx (c: Ctx.Expression) (A: Truth.Expression) (B: Truth.Expression) (th_ab: Thm) (th_ba: Thm) : Thm =
-      impl_to_infer (Weak c (iff_elim1 A B)) (AndR th_ab th_ba)
     fun close_forall (v: Variable) (th_in_ctx: Thm) : Thm =
       let
         val th_impl = ImplR th_in_ctx
@@ -5540,7 +5532,7 @@ val (
         val r1 = def_to_intro (Weak c_rhs th_z_in_k_iff) (AndR th_z_set th_rhs_id)
         val th_rhs_to_lhs = def_to_intro (Weak c_rhs th_z_in_r_iff_k) r1
       in
-        iff_intro_ctx ectx fm_lhs fm_body (ImplR th_lhs_to_rhs) (ImplR th_rhs_to_lhs)
+        DefGen.iff_intro (ImplR th_lhs_to_rhs) (ImplR th_rhs_to_lhs)
       end
 
     val th_in_restrict_iff =
@@ -5720,7 +5712,7 @@ val (
     val th_in_approx_class_iff =
       close_forall_direct vG
         (close_forall_direct vg
-          (iff_intro_ctx ectx fm_g_in_ApproxCls fm_ap_Gg
+          (DefGen.iff_intro
             (ImplR th_g_in_AC_to_ap) (ImplR th_ap_to_g_in_AC)))
 
     val eTRecG = eTransfiniteRec ctG
