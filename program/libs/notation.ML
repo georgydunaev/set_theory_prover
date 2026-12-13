@@ -556,7 +556,8 @@ fun fTheory s = (TheoryColor^s^Color_Off);
 (*^s_en_quad*)
 val s_fau = fTheory g_script_cap_f;
 val s_tau = fTheory g_math_script_cap_t;
-val s_wau = fTheory g_math_script_cap_w;
+val s_theory_variable = g_math_script_cap_w;
+val s_wau = fTheory s_theory_variable;
 
 
 (* DUPLICATES! *)

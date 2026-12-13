@@ -454,8 +454,7 @@ structure Codec = struct
     | EIf (a0, a1, a2) => Sexp.SNode ("EIf", [enc_Truth_Expre_sion a0, enc_Stmt_Expre_sion_expre_sion_expre_sion a1, enc_Stmt_Expre_sion_expre_sion_expre_sion a2]))
   and enc_Theory_p (x : Theory_p) : Sexp.t = (case x of
       IpTau => Sexp.SNode ("IpTau", [])
-    | IpFau => Sexp.SNode ("IpFau", [])
-    | IpWau => Sexp.SNode ("IpWau", []))
+    | IpFau => Sexp.SNode ("IpFau", []))
   and enc_Theory_Expre_sion_expre (x : Theory_Expre sion expre) : Sexp.t = (case x of
       HQuote a0 => Sexp.SNode ("HQuote", [enc_Theory_Expre_sion a0])
     | HSubst (a0, a1, a2) => Sexp.SNode ("HSubst", [enc_Theory_Expre_sion_expre_sion a0, enc_Large_Term_Expre_sion a1, enc_Variable_Expre_sion a2]))
@@ -1878,7 +1877,6 @@ structure Codec = struct
     (case s of
       Sexp.SNode ("IpTau", []) => IpTau
     | Sexp.SNode ("IpFau", []) => IpFau
-    | Sexp.SNode ("IpWau", []) => IpWau
     | _ => raise Sexp.Codec "Theory_p")
   and dec_Theory_Expre_sion_expre (s : Sexp.t) : Theory_Expre sion expre =
     (case s of

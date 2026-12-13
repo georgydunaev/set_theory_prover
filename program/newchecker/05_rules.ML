@@ -671,7 +671,6 @@ fun ExisL_Stmt_Expression
 
 ) end))))
 ;
-val Wau = EInject (HI IpWau);
 val Fau = EInject (HI IpFau);
 val Tau = EInject (HI IpTau);
 

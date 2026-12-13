@@ -89,7 +89,9 @@ Known architectural debt (tracked in GitLab):
 |---|---|---|
 | `IpTau` | 𝒯 | the base theory: consistent, recursively axiomatizable |
 | `IpFau` | ℱ | the theory of the intended model M (all statements true in M; M is defined below): a complete extension of 𝒯; not recursively axiomatizable |
-| `IpWau` | 𝒲 | an arbitrary MKTD1 theory (a parameter) |
+
+A variable of sort `Theory` (shown as 𝒲) ranges over 𝒯 and ℱ. Statements "for any theory" are
+written `∀(𝒲 : Theory). …`; there is no constant for an arbitrary theory.
 
 **The intended model, and what is assumed and proved about it** (details:
 `docs/models/mktd1_model.tex`, section "Admissible structures"; decided 2026-11-30, GitLab #8124).

@@ -141,7 +141,7 @@ Reference: [https://en.wikipedia.org/wiki/Curry%E2%80%93Howard_correspondence|Wi
 @ theory-symbols | 𝒯, ℱ, 𝒲
 Names of theories that appear inside MKTD1 statements (𝒯, C ⊢ φ):
 
-𝒯 is the base theory: a consistent theory whose axioms a program can list. ℱ is the theory of the [[intended-model|intended model]]: all sentences true in it. 𝒲 is a parameter that stands for any theory.
+𝒯 is the base theory: a consistent theory whose axioms a program can list. ℱ is the theory of the [[intended-model|intended model]]: all sentences true in it. 𝒲 is a variable of sort Theory: it can be bound, as in ∀(𝒲 : Theory), and takes the values 𝒯 and ℱ.
 
 @ intended-model | Intended model
 Informally, the universe of classes that the axioms of [[mktd1]] are meant to describe. Precisely, it is one structure M, fixed but arbitrary, of the kind the model article calls admissible: the axioms about classes are true in M, and formulas about syntax and derivability, such as [[holds|Holds]], mean literally what they say. The theory ℱ is the set of all statements true in M. Nothing Obelisk derives depends on which admissible structure is fixed: soundness, once proved, says that every derivable statement is true in all of them. That such a structure exists is assumed, not proved ([[foundational-assumption]]).

@@ -1886,7 +1886,7 @@ fun example_theories () = (
       "Theories"
     );
     val _ = print ("\r");
-    val _ = print_endl ("Let "^(Theory.Expression.dStr dStr_init Wau)^" be an arbitrary theory.");
+    val _ = print_endl ("Let "^(Theory.Expression.dStr dStr_init (EVar GlobVar.vTheory))^" be an arbitrary theory.");
     val _ = print_endl ("Let "^(Theory.Expression.dStr dStr_init Tau)^" be a recursively axiomatizable theory of classes. (The base theory of the proof assistant.)");
     val _ = print_endl ("Let "^(Theory.Expression.dStr dStr_init Fau)^" be the theory of the intended model: the set of all sentences true in it. It is a complete extension of "^(Theory_Expression_dStr dStr_init Tau)^", not recursively axiomatizable, and admits the reflection rules.");
     val _ = print_endl ("The introducing of the types allows to hide both "^s_goedel^"'s encoding and decoding,"^(*\n*)""^" and to keep all variables on the same metalevel.");

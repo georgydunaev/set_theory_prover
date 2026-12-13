@@ -494,7 +494,7 @@ val shared_utf8_operators : (string * string * string * string) list = [
   ((g_there_exists ^ "!"),     "symbols/exists-uniq-binder.html", "Exists and unique quantifier binder", "\\exists!"),
   (g_math_script_cap_t,  "symbols/theory-tau.html", "Recursively Enumerable Base Class Theory T", "\\mathcal{T}"),
   (g_script_cap_f,  "symbols/theory-fau.html", "Non-r.e. Theory F of the Intended Model", "\\mathcal{F}"),
-  (g_math_script_cap_w,  "symbols/theory-wau.html", "Schematic Formal Theory Variable W (W : Theory)", "\\mathcal{W}"),
+  (g_math_script_cap_w,  "symbols/variables.html", "Theory variable W (W : Theory)", "\\mathcal{W}"),
   (g_math_script_cap_v,  "symbols/universal-class-const.html", "Universal class of all sets V", "\\mathcal{V}"),
   (g_math_script_cap_p,  "symbols/power-op.html", "Powerclass / Exponent unary functional symbol", "\\mathcal{P}"),
   (g_math_bold_small_alpha,  "symbols/formula-metavariables.html", ("Formula variable alpha (" ^ g_math_bold_small_alpha ^ " : Fm)"), "\\boldsymbol{\\alpha}"),

@@ -931,7 +931,7 @@ fun raw_kernel_metadata slug =
          ["axm_meta_generalisation"])
     | "theory-sort.html" =>
         ("OpConstructor UTheory (TTheory)  [in datatype Theory_p, typetheory.ML]",
-         ("Syntactic sort of formal axiomatic theories (" ^ g_math_script_cap_t ^ ", " ^ g_script_cap_f ^ ", " ^ g_math_script_cap_w ^ " : Theory)"),
+         ("Syntactic sort of theories: " ^ g_math_script_cap_t ^ ", " ^ g_script_cap_f ^ " and variables such as " ^ g_math_script_cap_w),
          ("No " ^ g_em_dash ^ " Syntactic Formal Theory Sort (Theory)"),
          ["rul_soundness_of_full_theory", "stm_semantic_completeness_of_full_theory"])
     | "prf-sort.html" =>
@@ -1074,11 +1074,6 @@ fun raw_kernel_metadata slug =
          ("0-ary constant denoting the non-r.e. theory of the intended model " ^ g_script_cap_f),
          ("No " ^ g_em_dash ^ " 0-ary Metatheoretic Theory Constant (Syntactic Signature: Theory.Expression)"),
          ["rul_soundness_of_full_theory", "stm_semantic_completeness_of_full_theory", "stm_negation_completeness_of_full_theory"])
-    | "theory-wau.html" =>
-        (("IpWau (" ^ g_math_script_cap_w ^ " : Theory)  [Theory_p, typetheory.ML]"),
-         ("Arbitrary theory parameter " ^ g_math_script_cap_w ^ " : Theory"),
-         ("No " ^ g_em_dash ^ " Theory parameter (sort Theory)"),
-         ["axm_meta_instantiation", "axm_meta_generalisation", "axm_meta_conecessitation"])
     | "definitional-eq.html" =>
         (("Metatheoretic Definitional / Syntactic Identity Symbol (M " ^ g_identical_to ^ " N)"),
          "1. Left expression or sort M; 2. Right expression or sort N",
@@ -1340,8 +1335,6 @@ fun raw_formation_rule_info lookup_formation_index slug =
             ("FormTypeConstructor", mk_form_nullary (g_math_script_cap_t, "Theory"))
         | "theory-fau.html" =>
             ("FormTypeConstructor", mk_form_nullary (g_script_cap_f, "Theory"))
-        | "theory-wau.html" =>
-            ("FormTypeConstructor", mk_form_nullary (g_math_script_cap_w, "Theory"))
         | "prf-sort.html" =>
             ("FormTypeConstructor", mk_form_nullary ("Prf", "Sort"))
         | "expression-sort.html" =>

@@ -73,17 +73,17 @@ val _ = refused "another formula" (mem (cx, cy))
 val open_ifv : Truth.Expression = EInject (HP (TpIFV (name_of x, EInject (HLT (VTruth phi_code)))))
 fun code f = EInject (HLO (VTruth_Expression (Fm_EQuote f)))
 val ground = ifv (x, fm (mem (cx, cy)))
-val _ = (ForaR (Fm_EQuote open_ifv) phi phi TTruth_Expression (Ident Wau open_ifv);
+val _ = (ForaR (Fm_EQuote open_ifv) phi phi TTruth_Expression (Ident Fau open_ifv);
          fail "ForaR over phi free in the hypothesis IFV(x, phi) accepted")
         handle _ => ok "ForaR over phi free in the hypothesis IFV(x, phi) refused"
 val _ = (case Truth_Expression_subst (code (mem (cx, cy))) Nat.zero phi open_ifv of
            SOME r => if Truth.Expression.eq r ground then ok "code enters IFV" else fail "code enters IFV: wrong result"
          | NONE => fail "code enters IFV: refused")
         handle e => fail ("code enters IFV: " ^ exnMessage e)
-val _ = (ForaL (Fm_EQuote open_ifv) (code (mem (cx, cy))) phi (Ident Wau ground);
+val _ = (ForaL (Fm_EQuote open_ifv) (code (mem (cx, cy))) phi (Ident Fau ground);
          ok "ForaL on forall (phi : Fm). IFV(x, phi)")
         handle e => fail ("ForaL on IFV: " ^ exnMessage e)
-val _ = (ForaL (Fm_EQuote open_ifv) (code (mem (cx, cy))) phi (Ident Wau open_ifv);
+val _ = (ForaL (Fm_EQuote open_ifv) (code (mem (cx, cy))) phi (Ident Fau open_ifv);
          fail "ForaL that leaves phi in IFV(x, phi) accepted")
         handle _ => ok "ForaL that leaves phi in IFV(x, phi) refused"
 val bound_ifv = fora TTruth_Expression phi open_ifv

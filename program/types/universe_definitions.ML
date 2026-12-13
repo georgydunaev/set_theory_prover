@@ -85,7 +85,7 @@ fun big_domain_def_entry_fm () : Truth.Expression =
   KernelDefinitions.def_formula def_big_domain_cert;
 
 (* def_class_conditional:
-   forall (Gamma:Ctx) (v:Variable) (psi:Fm) (A:Class) (B:Class),
+   forall (W:Theory) (Gamma:Ctx) (v:Variable) (psi:Fm) (A:Class) (B:Class),
      ~(v in FV(psi)) -> (W, Gamma |- (if psi then A else B fi) = {v | (psi /\ (v in A)) \/ (~psi /\ (v in B))}) *)
 val def_class_conditional_cert : KernelDefinitions.def_cert =
   let
@@ -93,8 +93,8 @@ val def_class_conditional_cert : KernelDefinitions.def_cert =
   in
     KernelDefinitions.new_general_definition {
       name = "def_class_conditional",
-      bound_vars = [LVariable_id vGamma, LVariable_id vv, LVariable_id vpsi, LVariable_id vA, LVariable_id vB],
-      body = fn [LVariable_id gGamma, LVariable_id gv, LVariable_id gpsi, LVariable_id gA, LVariable_id gB] =>
+      bound_vars = [LVariable_id vTheory, LVariable_id vGamma, LVariable_id vv, LVariable_id vpsi, LVariable_id vA, LVariable_id vB],
+      body = fn [LVariable_id gW, LVariable_id gGamma, LVariable_id gv, LVariable_id gpsi, LVariable_id gA, LVariable_id gB] =>
         let
           val varused = IVariable_t (EVar gv)
           val ant = EIf (EAnti (EVar gpsi), EVar gA, EVar gB)
@@ -104,16 +104,17 @@ val def_class_conditional_cert : KernelDefinitions.def_cert =
           val v_notin_FV_psi = EInject (HP (TpNeg (EInject (HP (TpIFV (EVar gv, EInject (HLT (VFm (EVar gpsi)))))))))
           val eq_stmt = EInject (HPEq (ant, kon))
           val localctx = EVar gGamma
-          val holds_stmt = Holds (EInject (HA (ApStmt (Wau, localctx, Fm_EQuote eq_stmt))))
+          val holds_stmt = Holds (EInject (HA (ApStmt (EVar gW, localctx, Fm_EQuote eq_stmt))))
           val body_fm = Impl v_notin_FV_psi holds_stmt
         in
+          Fora (TyVariable_id (gW, TTheory)) (
           Fora (TyVariable_id (gGamma, TCtx)) (
           Fora (TyVariable_id (gv, TVariable)) (
           Fora (TyVariable_id (gpsi, TTruth_Expression)) (
           Fora (TyVariable_id (gA, TClass)) (
           Fora (TyVariable_id (gB, TClass)) (
             body_fm
-          )))))
+          ))))))
         end
        | _ => raise (excErr "def_class_conditional: bound_vars mismatch")
     }
@@ -488,20 +489,21 @@ val def_meta_instantiation_cert : KernelDefinitions.def_cert =
   in
     KernelDefinitions.new_general_definition {
       name = "axm_meta_instantiation",
-      bound_vars = [LVariable_id vA, LVariable_id vG, LVariable_id vphi, LVariable_id vt, LVariable_id vv],
-      body = fn [LVariable_id gA, LVariable_id gG, LVariable_id gphi, LVariable_id gt, LVariable_id gv] =>
+      bound_vars = [LVariable_id vTheory, LVariable_id vA, LVariable_id vG, LVariable_id vphi, LVariable_id vt, LVariable_id vv],
+      body = fn [LVariable_id gW, LVariable_id gA, LVariable_id gG, LVariable_id gphi, LVariable_id gt, LVariable_id gv] =>
         let
           val quantifiertypeA = EAnti (EVar gA)
           val evaltypeA = EEval (EVar gA)
           val quantifiertypeA_Expression = addexpr evaltypeA
         in
+          Fora (TyVariable_id (gW, TTheory)) (
           Fora (TyVariable_id (gA, TType)) (
           Fora (TyVariable_id (gG, TCtx_Expression)) (
           Fora (TyVariable_id (gphi, TTruth_Expression)) (
           Fora (TyVariable_id (gt, quantifiertypeA_Expression)) (
           Fora (TyVariable_id (gv, TVariable)) (
             Holds (EInject (HA (ApStmt (
-              Wau,
+              EVar gW,
               EAnti (EVar gG),
               Fm_EQuote (
                 Impl
@@ -516,7 +518,7 @@ val def_meta_instantiation_cert : KernelDefinitions.def_cert =
                   ))
               )
             ))))
-          )))))
+          ))))))
         end
        | _ => raise (excErr "axm_meta_instantiation: bound_vars mismatch")
     }
@@ -533,8 +535,8 @@ val def_meta_generalisation_cert : KernelDefinitions.def_cert =
   in
     KernelDefinitions.new_general_definition {
       name = "axm_meta_generalisation",
-      bound_vars = [LVariable_id vA, LVariable_id vGamma, LVariable_id vphi, LVariable_id vv],
-      body = fn [LVariable_id gA, LVariable_id gGamma, LVariable_id gphi, LVariable_id gv] =>
+      bound_vars = [LVariable_id vTheory, LVariable_id vA, LVariable_id vGamma, LVariable_id vphi, LVariable_id vv],
+      body = fn [LVariable_id gW, LVariable_id gA, LVariable_id gGamma, LVariable_id gphi, LVariable_id gv] =>
         let
           val localctx = EVar gGamma
           val f000 =
@@ -545,18 +547,19 @@ val def_meta_generalisation_cert : KernelDefinitions.def_cert =
               )))
             )))
           val f001 =
-            Holds (EInject (HA (ApStmt (Wau, localctx, EVar gphi)))) (* D1 (PLAN_7): 'phi : Fm' stands bare in a slot *)
+            Holds (EInject (HA (ApStmt (EVar gW, localctx, EVar gphi)))) (* D1 (PLAN_7): 'phi : Fm' stands bare in a slot *)
           val f002 =
-            Holds (EInject (HA (ApStmt (Wau, localctx, Fm_EQuote (
+            Holds (EInject (HA (ApStmt (EVar gW, localctx, Fm_EQuote (
               Fora (TyVariable_id (IVariable_t (EVar gv), EAnti (EVar gA))) (EAnti (EVar gphi))
             )))))
         in
+          Fora (TyVariable_id (gW, TTheory)) (
           Fora (TyVariable_id (gA, TType)) (
           Fora (TyVariable_id (gGamma, TCtx)) (
           Fora (TyVariable_id (gphi, TTruth_Expression)) (
           Fora (TyVariable_id (gv, TVariable)) (
             Impl f000 (Impl f001 f002)
-          ))))
+          )))))
         end
        | _ => raise (excErr "axm_meta_generalisation: bound_vars mismatch")
     }

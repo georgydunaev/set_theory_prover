@@ -1024,7 +1024,6 @@ fun Theory_Expre_dStr (dsz:dStr.state) (HI th:Theory.Expre) : string = (
   case th of
     IpFau => s_fau
   | IpTau => s_tau
-  | IpWau => s_wau
 );
 Theory.Expre.dStr_ref := Theory_Expre_dStr;
 

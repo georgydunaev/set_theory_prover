@@ -12,7 +12,7 @@ This specification documents the `MKTD1-framework`, `MKTD1-system` (`MKTD1-prove
 
 In `program/types/typetheory.ML` (`Small_Ind_p`) and `program/newchecker/02_globvars.ML`, object and metatheories are represented as first-class `Theory.Expression` terms:
 
-1. **`Wau` (`EVar vW`)**: An arbitrary theory variable of type `TTheory` (`OpTheory`).
+1. **`EVar vTheory`** (𝒲): a variable of sort `TTheory`, bound by `∀(𝒲 : Theory)`; its values are `Tau` and `Fau`.
 2. **`Tau` (`EInject (HI IpTau)`)**: The recursively enumerable (`r.e.`) base theory of classes of `MKTD1-system`.
 3. **`Fau` (`EInject (HI IpFau)`)**: The non-r.e. theory of the intended model (a complete extension of `Tau`; its witness constants denote classes of the model), admitting reflection and negation completeness (`rul_soundness_of_full_theory` through `stm_base_subtheory_of_full`).
 
@@ -72,12 +72,12 @@ The formula functor `Truth_p` provides three decidable syntactic side-condition 
 ### 3.1 `axm_meta_instantiation` (`def_meta_instantiation_cert`, `universe_definitions.ML:1447-1485`)
 
 - **Registry Name**: `"axm_meta_instantiation"` (`KernelDefinitions.new_general_definition`)
-- **Bound Variables**: `[vA : TType, vG : TCtx_Expression, vphi : TTruth_Expression, vt : EEval(vA).Expression, vv : TVariable]`
+- **Bound Variables**: `[vTheory : TTheory, vA : TType, vG : TCtx_Expression, vphi : TTruth_Expression, vt : EEval(vA).Expression, vv : TVariable]`
 - **AST Structure**:
-  Quantifies over type `A`, context expression `G`, formula expression `phi`, term expression `t` of type `A`, and variable `v`, asserting:
+  Quantifies over theory `W`, type `A`, context expression `G`, formula expression `phi`, term expression `t` of type `A`, and variable `v`, asserting:
   ```sml
   Holds (EInject (HA (ApStmt (
-    Wau,
+    EVar gW,
     EAnti (EVar gG),
     Fm_EQuote (
       Impl
@@ -95,7 +95,7 @@ The formula functor `Truth_p` provides three decidable syntactic side-condition 
 ### 3.2 `axm_meta_generalisation` (`def_meta_generalisation_cert`, `universe_definitions.ML:1489-1525`)
 
 - **Registry Name**: `"axm_meta_generalisation"` (`KernelDefinitions.new_general_definition`)
-- **Bound Variables**: `[vA : TType, vGamma : TCtx, vphi : TTruth_Expression, vv : TVariable]`
+- **Bound Variables**: `[vTheory : TTheory, vA : TType, vGamma : TCtx, vphi : TTruth_Expression, vv : TVariable]`
 - **AST Structure**:
   - Context freshness premise `f000`:
     ```sml
@@ -106,9 +106,9 @@ The formula functor `Truth_p` provides three decidable syntactic side-condition 
       )))
     )))
     ```
-  - Premise sequent `f001`: `Holds (EInject (HA (ApStmt (Wau, EVar gGamma, EVar gphi))))`
-  - Conclusion sequent `f002`: `Holds (EInject (HA (ApStmt (Wau, EVar gGamma, Fm_EQuote (Fora (TyVariable_id (IVariable_t (EVar gv), EVar gA)) (EAnti (EVar gphi)))))))`
-  - Body: `Impl f000 (Impl f001 f002)` wrapped in `Fora` binders for `gA`, `gGamma`, `gphi`, `gv`.
+  - Premise sequent `f001`: `Holds (EInject (HA (ApStmt (EVar gW, EVar gGamma, EVar gphi))))`
+  - Conclusion sequent `f002`: `Holds (EInject (HA (ApStmt (EVar gW, EVar gGamma, Fm_EQuote (Fora (TyVariable_id (IVariable_t (EVar gv), EVar gA)) (EAnti (EVar gphi)))))))`
+  - Body: `Impl f000 (Impl f001 f002)` wrapped in `Fora` binders for `gW`, `gA`, `gGamma`, `gphi`, `gv`.
 - **Metalogical Meaning**: Context-indexed generalisation rule on the metalevel (`W, Gamma |- phi` yields `W, Gamma |- forall (v:A), phi` provided `not Ctx.IFV(v, Gamma)`), complementing the empty-context object-level rule `rul_generalisation`.
 
 ### 3.3 `axm_meta_conecessitation` (`def_meta_conecessitation_cert`, `universe_definitions.ML:1546-1575`)

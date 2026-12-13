@@ -15,21 +15,21 @@ val body = Impl ap ap
 val xin = EInject (HP (TpIn (CEVar vx, CEVar vx)))
 fun code f = EInject (HLO (VTruth_Expression (Fm_EQuote f)))
 (* 1. |- forall (phi : Fm). [[phi]] -> [[phi]] *)
-val t2 = ForaR (Fm_EQuote body) vp vp TTruth_Expression (ImplR (Ident Wau ap))
+val t2 = ForaR (Fm_EQuote body) vp vp TTruth_Expression (ImplR (Ident Fau ap))
 val _ = ok ("ForaR over Fm: " ^ stmt t2)
 (* 2. ForaL splices <x in x>: |- (x in x) -> (x in x) *)
-val _ = (ok ("ForaL splice: " ^ stmt (Cut t2 (ForaL (Fm_EQuote body) (code xin) vp (Ident Wau (Impl xin xin))))))
+val _ = (ok ("ForaL splice: " ^ stmt (Cut t2 (ForaL (Fm_EQuote body) (code xin) vp (Ident Fau (Impl xin xin))))))
         handle e => fail ("ForaL splice: " ^ exnMessage e)
 (* 3. a code of Fm_0+ is accepted: <[[psi]] -> [[psi]]>; a code with another reflective node, or
    with [[psi]] bound inside the code, is refused (#8239) *)
 val aq : Truth.Expression = EAnti (EVar vq)
-fun instance f = Cut t2 (ForaL (Fm_EQuote body) (code f) vp (Ident Wau (Impl f f)))
+fun instance f = Cut t2 (ForaL (Fm_EQuote body) (code f) vp (Ident Fau (Impl f f)))
 val _ = ok ("schematic code: " ^ stmt (instance (Impl aq aq))) handle e => fail ("schematic code: " ^ exnMessage e)
 fun refused name f = (ignore (instance f); fail (name ^ ": accepted"))
                      handle e => if String.isSubstring "reflective" (exnMessage e) then ok (name ^ ": refused")
                                  else fail (name ^ ": other error " ^ exnMessage e)
 val _ = refused "code with Holds"
-          (EInject (HP (TpHolds (EInject (HA (ApStmt (Wau, Ctx_EQuote (XCtx []), Fm_EQuote Top)))))))
+          (EInject (HP (TpHolds (EInject (HA (ApStmt (Fau, Ctx_EQuote (XCtx []), Fm_EQuote Top)))))))
 val _ = refused "code with eval" (EEval (EVar vq))
 val _ = refused "code forall (psi : Fm). [[psi]]" (Fora (TyVariable_id (vq, TTruth_Expression)) aq)
 val _ = refused "code forall (psi : Class). [[psi]]" (Fora (TyVariable_id (vq, TClass)) aq)
@@ -85,13 +85,13 @@ val vp7 = zero_name "phi"
 val ap7 : Truth.Expression = EAnti (EVar vp7)
 val body7 = Impl ap7 ap7
 val ey = eigen_name "y"
-val pr7 = ImplR (Ident Wau ap7)
+val pr7 = ImplR (Ident Fau ap7)
 val _ = (ok ("ForaR over _y beside [[phi]]: " ^ Stmt.Expression.dStr dStr_init (Stmt_Expression (ForaR (Fm_EQuote body7) ey ey TClass pr7))))
         handle e => fail ("ForaR over _y: " ^ exnMessage e)
 (* without hypotheses the step over a user name is sound; with the hypothesis [[phi]] it is not *)
 val _ = (ignore (ForaR (Fm_EQuote body7) (zero_name "y") (zero_name "y") TClass pr7); ok "ForaR over user y, no hypotheses")
         handle e => fail ("ForaR over user y, no hypotheses: " ^ exnMessage e)
-val _ = (ignore (ForaR (Fm_EQuote ap7) (zero_name "y") (zero_name "y") TClass (Ident Wau ap7)); fail "ForaR over user y, hypothesis [[phi]] accepted")
+val _ = (ignore (ForaR (Fm_EQuote ap7) (zero_name "y") (zero_name "y") TClass (Ident Fau ap7)); fail "ForaR over user y, hypothesis [[phi]] accepted")
         handle _ => ok "ForaR over user y, hypothesis [[phi]] refused"
 (* SOUNDNESS (#8239): the side formula [[phi]] of a sequent may contain a user variable. Only the
    eigenvariable condition can refuse these two steps: the main formula does not contain phi. *)
@@ -104,7 +104,7 @@ val _ = side "ExisL over user y, side formula [[phi]]" (fn () => ExisL (Fm_EQuot
 val _ = (ignore (ForaR (Fm_EQuote Top) ey ey TClass (weak7 [ap7])); ok "ForaR over _y, side formula [[phi]]")
         handle e => fail ("ForaR over _y, side formula [[phi]]: " ^ exnMessage e)
 val xey = EInject (HP (TpIn (CEVar ey, CEVar ey)))
-val _ = (ForaL (Fm_EQuote body7) (EInject (HLO (VTruth_Expression (Fm_EQuote xey)))) vp7 (Ident Wau (Impl xey xey)); fail "code with _y accepted")
+val _ = (ForaL (Fm_EQuote body7) (EInject (HLO (VTruth_Expression (Fm_EQuote xey)))) vp7 (Ident Fau (Impl xey xey)); fail "code with _y accepted")
         handle e => if String.isSubstring "eigenvariable" (exnMessage e) then ok "code with _y refused"
                      else fail ("code with _y: other error " ^ exnMessage e)
 end;

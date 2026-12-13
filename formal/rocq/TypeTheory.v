@@ -160,7 +160,6 @@ Inductive Tm : Srt -> Type :=
   | XCtx (hs : Tm (SList (SExpr SFm))) : Tm SCtx
   | ThTau : Tm STheory
   | ThFau : Tm STheory
-  | ThWau : Tm STheory
   | AStmt (th : Tm STheory) (g : Tm SCtx) (c : Tm (SExpr SFm)) : Tm SStmt
   | RSubst (x : Tm (SExpr SVar)) (t : Tm (SExpr SLO)) : Tm SRestr
   (* proof certificates (SML Prf_p) at every level n: n = 0 Prf, n = 1 Prf_Expre *)
@@ -322,7 +321,6 @@ Fixpoint occurs (needle : Name) {s : Srt} (t : Tm s) {struct t} : bool :=
   | XCtx hs => occurs needle hs
   | ThTau => false
   | ThFau => false
-  | ThWau => false
   | AStmt th g c => orb (occurs needle th) (orb (occurs needle g) (occurs needle c))
   | RSubst x t => orb (occurs needle x) (occurs needle t)
   | PWeakening a p => orb (occurs needle a) (occurs needle p)
@@ -412,7 +410,7 @@ Example listnat : Tm SHuge := @UList KHuge (@UNat KHuge).
 
 (* A sequent  |- forall (x : Set), x in x -> x in x  with a quoted conclusion. *)
 Example seq : Tm SStmt :=
-  AStmt ThWau (XCtx LNil)
+  AStmt ThFau (XCtx LNil)
     (HQuote (TFora (@Bnd 0 (KName "x") OSet
        (TImpl (TIn (EVar "x") (EVar "x")) (TIn (EVar "x") (EVar "x")))))).
 

@@ -30,7 +30,6 @@
 \newcommand{\aq}[1]{\llbracket #1\rrbracket}
 \newcommand{\T}{\mathcal T}
 \newcommand{\F}{\mathcal F}
-\newcommand{\W}{\mathcal W}
 \newcommand{\Holds}{\modellink{symbols/turnstile-derivability.html}{\mathsf{Holds}}}
 \newcommand{\set}{\ \mathsf{set}}
 
@@ -66,7 +65,7 @@ Expressions, sorts, slots and stratification predicates ($\Fm_0,\Class_0$) are t
 \sitelink{syntaxes/mktd1_syntax.pdf}{\emph{Syntax of MKTD1}}. The primitive judgement of MKTD1 is
 sequent derivability of a statement
 \[
-(T,\ C \vdash u)\in E_{\Stmt},\qquad T\in\{\T,\F,\W\},\quad C=[u_1,\dots,u_n]\in E_{\Ctx},\quad u,u_i\in E_{\Fm}.
+(T,\ C \vdash u)\in E_{\Stmt},\qquad T\in E_{\mathsf{Theory}},\quad C=[u_1,\dots,u_n]\in E_{\Ctx},\quad u,u_i\in E_{\Fm}.
 \]
 In rule schemata below, writing a formula $\varphi$ in a slot abbreviates its quoted slot
 $\q{\varphi}\in E_{\Fm}$ whenever a rule inspects or constructs its connective head
@@ -412,7 +411,7 @@ every axiom in $\F$ and checks $\proofctor{InT}$ via $\mathsf{plain}(\mathcal D)
 logical, structural, quantifier, axiom and checked-definition rule preserves the outer theory symbol
 and belongs to $\T$, relabelling $\F$ to $\T$ throughout a plain derivation in $\F$ yields a
 derivation in $\T$, while any $\T$-derivation followed by $\mathsf{Ext}$ is already a derivation in
-$\F$. No non-logical axioms are stated in $\W$.
+$\F$. No non-logical axiom is stated in a theory variable.
 
 \paragraph{Allow-listed unchecked postulates.}
 \code{KernelDefinitions.new\_general\_definition} emits a closed statement without a conservativity

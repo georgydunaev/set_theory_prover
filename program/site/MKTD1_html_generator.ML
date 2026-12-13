@@ -435,7 +435,6 @@ val ast_ctor_word_symbols : (string * string * string * string) list = [
   ("Stmt_Expression", "symbols/stmt-sort.html", "Curried statement expression constructor Stmt_Expression (05_rules.ML:55)", "\\mathtt{Stmt\\_Expression}"),
   ("IpTau",          "symbols/theory-tau.html", "Theory constant constructor IpTau : Theory_p (typetheory.ML)", "\\mathtt{IpTau}"),
   ("IpFau",          "symbols/theory-fau.html", "Theory constant constructor IpFau : Theory_p (typetheory.ML)", "\\mathtt{IpFau}"),
-  ("IpWau",          "symbols/theory-wau.html", "Theory constant constructor IpWau : Theory_p (typetheory.ML)", "\\mathtt{IpWau}"),
   ("OpClass",        "symbols/class-type.html", "Conglomerate type constructor OpClass : Huge_Col_p (TClass = EInject(HHI(OpClass)))", "\\mathtt{OpClass}"),
   ("UTruth",         "symbols/bool-sort.html", "Type constructor UTruth (TTruth = hugf UTruth)", "\\mathtt{UTruth}"),
   ("UType",          "symbols/type-sort.html", "Universe of conglomerate types constructor UType (TType = hugf UType)", "\\mathtt{UType}"),
@@ -682,8 +681,7 @@ fun is_binder_operator_pat (pat: string) : bool =
 
 fun is_variable_href (href: string) : bool =
   href = "symbols/variables.html" orelse
-  href = "symbols/formula-metavariables.html" orelse
-  href = "symbols/theory-wau.html";
+  href = "symbols/formula-metavariables.html";
 
 fun compute_var_tooltip (plain: string) (span_stack: string list) (in_binder_head: bool) (w: string) : string =
   let
@@ -3784,7 +3782,6 @@ fun write_outline () : int =
           val kind = case slug of
               "formula-metavariables.html" => "Metavar"
             | "variables.html" => "Var"
-            | "theory-wau.html" => "Param"
             | "typing-colon.html" => judgementWord
             | _ => symbolWord
       in if Option.isSome (HashArray.sub (paths, href)) andalso

@@ -137,7 +137,6 @@ ULOE {k} : k
 XCtx hs:Tm[*^Fm] : Ctx
 ThTau : Theory
 ThFau : Theory
-ThWau : Theory
 AStmt th:Tm[Theory] g:Tm[Ctx] c:Tm[^Fm] : Stmt
 RSubst x:Tm[^Var] t:Tm[^LO] : Restr
 -- proof certificates (SML Prf_p) at every level n: n = 0 Prf, n = 1 Prf_Expre
@@ -429,7 +428,7 @@ Example listnat : Tm SHuge := @UList KHuge (@UNat KHuge).
 
 (* A sequent  |- forall (x : Set), x in x -> x in x  with a quoted conclusion. *)
 Example seq : Tm SStmt :=
-  AStmt ThWau (XCtx LNil)
+  AStmt ThFau (XCtx LNil)
     (HQuote (TFora (@Bnd 0 (KName "x") OSet
        (TImpl (TIn (EVar "x") (EVar "x")) (TIn (EVar "x") (EVar "x")))))).
 
@@ -484,7 +483,7 @@ example : Tm .SHuge := Tm.UList (k := .KHuge) .UNat
 
 -- A sequent  |- forall (x : Set), x in x -> x in x  with a quoted conclusion.
 def seq : Tm .SStmt :=
-  .AStmt .ThWau (.XCtx .LNil)
+  .AStmt .ThFau (.XCtx .LNil)
     (.HQuote (.TFora (Tm.Bnd (n := 0) (.KName "x") .OSet
       (.TImpl (.TIn (.EVar "x") (.EVar "x")) (.TIn (.EVar "x") (.EVar "x"))))))
 

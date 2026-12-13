@@ -150,7 +150,6 @@ val symbol_roles : (string * symbol_role list * symbol_system) list = [
   ("numeral-3.html", [RoleTheory], InMKTD1),
   ("theory-tau.html", [RoleMeta], InMKTD1),
   ("theory-fau.html", [RoleMeta], InMKTD1),
-  ("theory-wau.html", [RoleMeta], InMKTD1),
   ("ordered-pair.html", [RoleTheory], InBoth),
   ("definitional-eq.html", [RoleMetatheory], InNeither),
   ("limit-ord-pred.html", [RoleTheory], InMKTD1),

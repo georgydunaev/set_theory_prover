@@ -28,7 +28,7 @@ fun refused name th = (ignore (th ()); fail (name ^ ": accepted"))
                                   else fail (name ^ ": other error " ^ exnMessage e)
 val _ = refused "A1 at eval" (fn () => A1 c0 (EEval (EVar vx)) Top)
 val _ = refused "A12 at Holds"
-          (fn () => A12 c0 (EInject (HP (TpHolds (EInject (HA (ApStmt (Wau, c0, Fm_EQuote Top))))))))
+          (fn () => A12 c0 (EInject (HP (TpHolds (EInject (HA (ApStmt (Fau, c0, Fm_EQuote Top))))))))
 
 (* ---- the axioms whose only parameters are classes ---- *)
 val (vX, vY, vZ, vW, vA, vB, vz) = (GlobVar.vX, GlobVar.vY, GlobVar.vZ, GlobVar.vW, GlobVar.vA, GlobVar.vB, GlobVar.vz)

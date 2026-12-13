@@ -167,7 +167,6 @@ inductive Tm : Srt → Type where
   | XCtx (hs : Tm (.SList (.SExpr .SFm))) : Tm .SCtx
   | ThTau : Tm .STheory
   | ThFau : Tm .STheory
-  | ThWau : Tm .STheory
   | AStmt (th : Tm .STheory) (g : Tm .SCtx) (c : Tm (.SExpr .SFm)) : Tm .SStmt
   | RSubst (x : Tm (.SExpr .SVar)) (t : Tm (.SExpr .SLO)) : Tm .SRestr
   -- proof certificates (SML Prf_p) at every level n: n = 0 Prf, n = 1 Prf_Expre
@@ -328,7 +327,6 @@ def occurs (needle : Name) : {s : Srt} → Tm s → Bool
   | _, .XCtx hs => (occurs needle hs)
   | _, .ThTau => false
   | _, .ThFau => false
-  | _, .ThWau => false
   | _, .AStmt th g c => (occurs needle th) || (occurs needle g) || (occurs needle c)
   | _, .RSubst x t => (occurs needle x) || (occurs needle t)
   | _, .PWeakening a p => (occurs needle a) || (occurs needle p)
@@ -417,7 +415,7 @@ example : Tm .SHuge := Tm.UList (k := .KHuge) .UNat
 
 -- A sequent  |- forall (x : Set), x in x -> x in x  with a quoted conclusion.
 def seq : Tm .SStmt :=
-  .AStmt .ThWau (.XCtx .LNil)
+  .AStmt .ThFau (.XCtx .LNil)
     (.HQuote (.TFora (Tm.Bnd (n := 0) (.KName "x") .OSet
       (.TImpl (.TIn (.EVar "x") (.EVar "x")) (.TIn (.EVar "x") (.EVar "x"))))))
 

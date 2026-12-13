@@ -117,7 +117,7 @@ the base theory $\T$:
       \item For $T=\F$, $\Holds(\F,C\vdash u)=1$ iff every admissible assignment making all
             $\gamma_i$ true in $M$ also makes $\varphi$ true in $M$.
       \end{itemize}
-      The parameter $\W$ is read by specializing it to a theory in $\{\T,\F\}$.
+      If $T$ is a variable $\W$ of sort $\mathsf{Theory}$, then $T$ is read as $\rho(\W)\in\{\T,\F\}$.
 \end{enumerate}
 \end{definition}
 
@@ -206,7 +206,7 @@ with object-level substitution and maps plain $\T$-derivations to plain $\T$-der
 leaving $\Fm_0$ formulas unchanged. Under R-assignments:
 \begin{itemize}[nosep]
 \item \indexentry{axm_meta_instantiation} and \indexentry{axm_meta_generalisation} hold for
-      $\W\in\{\T,\F\}$: for $\F$ by the substitution lemma and eigenvariable variation; for $\T$
+      both values $\T$ and $\F$ of their bound variable $\W$: for $\F$ by the substitution lemma and eigenvariable variation; for $\T$
       via $\proofctor{ForaL}$ with $\proofctor{SigmaAx}$ and $\proofctor{ForaR}$ (since the formula
       parameter ranges over $\Fm_0$ by R).
 \item \indexentry{axm_meta_conecessitation} holds by quasi-quotation and the $\Holds(\F,\cdot)$

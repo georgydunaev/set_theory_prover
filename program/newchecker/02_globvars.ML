@@ -60,6 +60,9 @@ val vZ = zero_name "Z";
 
 val vGamma = zero_name s_context_variable;
 
+(** The variable of sort Theory in statements "for any theory" **)
+val vTheory = zero_name s_theory_variable;
+
 (** Class Variables **)
 
 fun CEwVar v = CEVar (LVariable_id v)

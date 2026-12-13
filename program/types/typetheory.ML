@@ -680,7 +680,6 @@ datatype Theory_p =
              not established by this datatype. See FACTBOOK section 2. **)
   | IpFau (** Th(M) for one fixed admissible structure M: a complete extension
              of Tau, not an arbitrary consistent completion or a metatheory. **)
-  | IpWau (** arbitrary MKTD1 theory **)
 ;
 
 datatype
