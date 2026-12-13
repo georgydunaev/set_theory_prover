@@ -708,6 +708,48 @@ If A and B are sets, their unordered pair {A, B} is a set.
 @ thm_card_less_order
 The cardinality of A precedes the cardinality of B exactly when A precedes B.
 
+@ thm_cardinality_sub_ordinals
+The cardinality of any class is a subclass of the class of ordinals.
+
+@ thm_class_le_iff_cardinality_sub
+X injects into Y exactly when the cardinality of X is a subclass of the cardinality of Y.
+
+@ thm_cantor_bernstein
+If X injects into Y and Y injects into X, then X and Y have the same cardinality.
+
+@ thm_cardinality_eq_iff
+Two classes have the same cardinality exactly when each injects into the other.
+
+@ thm_cardinality_idempotent
+The cardinality of the cardinality of X is the cardinality of X.
+
+@ thm_cardinal_iff_own_cardinality
+A class is a cardinal exactly when it is its own cardinality.
+
+@ thm_cardinality_is_cardinal
+The cardinality of any class is a cardinal.
+
+@ thm_set_cardinality_in_on
+If X is a set, then its cardinality is a member of the class of ordinals.
+
+@ thm_class_size_comparable
+For any classes X and Y, X injects into Y or Y injects into X.
+
+@ thm_class_less_iff_cardinality_member
+X is strictly smaller than Y exactly when the cardinality of X is a member of the cardinality of Y.
+
+@ thm_smaller_class_is_set
+If X is strictly smaller than Y, then X is a set.
+
+@ thm_cardinal_induction
+If a set cardinal has a property as soon as all smaller cardinals have it, then every set cardinal has the property.
+
+@ thm_induction_on_set_size
+If a set has a property as soon as all strictly smaller sets have it, then every set has the property.
+
+@ thm_least_size_member
+Every nonempty class P has a member that injects into every member of P.
+
 @ thm_cardinality_injects
 Every class injects its cardinality into itself.
 
