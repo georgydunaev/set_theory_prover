@@ -579,6 +579,8 @@ fun mk_tyvar_large_obj (ty:Huge.Col.Expression) (y:Variable) : Large.Obj.Express
     (EInject (HLO (VTruth_Expression (EVar y))))
   else if ty = TClass_Expression then
     (EInject (HLO (VClass_Expression (EVar y))))
+  else if ty = TTheory then
+    (EInject (HLO (VTheory (EVar y))))
   else
     (EInject (HLO (VClass (CEVar y))))
 ;
@@ -602,7 +604,10 @@ fun ForaR_Stmt_Expression
     val rhs = (Fora (TyVariable_id (x,ty)) tA)
     val local_isFree_state = (isFree_cons [] (TyVariable_id  (y,ty)) Nat.zero)
   in
-  (if (Truth_Expression_isFree local_isFree_state rhs) orelse (disj_list (map (sequent_formula_isFree local_isFree_state) l)) then
+  (* [WHY] SOUNDNESS (PLAN_9 step 9, #8239): the theory of a sequent may be a theory variable, and
+     then it is an occurrence like the ones in the context: from (W, C |- phi(W)) one may not
+     conclude (W, C |- forall (W : Theory). phi(W)). *)
+  (if Theory.Expression.isFree local_isFree_state wau orelse (Truth_Expression_isFree local_isFree_state rhs) orelse (disj_list (map (sequent_formula_isFree local_isFree_state) l)) then
     ERROR ("ForaR: " ^ "a free variable chosen.")
   else
     (case Truth_Expression_subst (mk_tyvar_large_obj ty y) (*(EInject (HLO (VClass (CEVar y))))*) Nat.zero x tA of  (* \208\191\208\190 \209\129\209\131\209\130\208\184 \208\191\209\128\208\190\208\178\208\181\209\128\208\186\208\176, \209\135\209\130\208\190 \208\178\209\129\208\181 \208\178\209\133\208\190\208\182\208\180\208\181\208\189\208\184\209\143 \209\133 \209\129\208\178\208\190\208\177\208\190\208\180\208\189\209\139 \208\190\209\130 y  ; used to be VClass*)
@@ -654,6 +659,8 @@ fun ExisL_Stmt_Expression
        NONE => ERROR ("ExisL: the context does not contain the instance A[y/x].")
      | SOME (pre, _, post) =>
           if
+            (* the theory slot too: ForaR_Stmt_Expression *)
+            Theory.Expression.isFree (isFree_cons [] (TyVariable_id (y,ty)) Nat.zero) wau orelse
             (disj_list (map (sequent_formula_isFree (isFree_cons [] (TyVariable_id (y,ty)) Nat.zero)) (tB::(Fm_EQuote (Exis (TyVariable_id (x,ty)) tA))::(pre @ post))))
           then
             ERROR ("ExisL: " ^ "a free variable chosen.")

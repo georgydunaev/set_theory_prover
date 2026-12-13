@@ -77,7 +77,8 @@ the base theory $\T$:
       class. Truth values are $\sem{\mathsf{Bool}}=\{0,1\}$, and $\sem{\Ty}$ is the collection of
       predicates on $\sem{\Class}$ (with $\Class$ denoting the constant-true predicate). A
       \emph{typed assignment} $\rho$ maps each variable of sort $\Class$ to an element of
-      $\sem{\Class}$, each variable of sort $\mathsf{Bool}$ to $0$ or $1$, and each variable of
+      $\sem{\Class}$, each variable of sort $\mathsf{Bool}$ to $0$ or $1$, each variable of sort
+      $\mathsf{Theory}$ to $\T$ or to $\F$, and each variable of
       type annotation $A$ to an object satisfying $\sem{A}$. Quantifiers $\forall(x{:}A)$ and
       $\exists(x{:}A)$ range over the values satisfying $\sem{A}$.
 \item \textbf{Choice and description.} A set-choice function $c$ selecting an element from every
@@ -139,8 +140,11 @@ circularity, valuation is constructed on a restricted fragment $\mathcal L_R$ un
 \paragraph{Restriction R and the fragment $\mathcal L_R$.}
 An \emph{R-assignment} $\rho$ assigns to every formula variable $p{:}\Fm$ an object-level formula
 tree $\rho(p)\in\Fm_0$, to every class-expression variable an object-level class term in
-$\Class_0$, and to every context variable a finite list of object-level formula codes (class and
-Boolean variables receive ordinary semantic values). Note that R constrains assignments to syntax
+$\Class_0$, and to every context variable a finite list of object-level formula codes. None of these
+trees has a free variable whose name starts with the reserved eigenvariable prefix
+(\code{is\_eigen\_name}); the kernel refuses such a code as an instance, and the freeness test for
+$\aq{p}$ relies on it. Theory variables receive $\T$ or $\F$, and class and
+Boolean variables receive ordinary semantic values. Note that R constrains assignments to syntax
 \emph{variables} of the language; literal quotations in $\mathcal L_R$ may still contain $\Holds$.
 
 An expression belongs to $\mathcal L_R$ when every subexpression and literal template obeys:
@@ -342,7 +346,8 @@ $\Fm_0$.
 Let $f\in\Fmp$, let $\rho$ be an R-assignment, and let $t$ be the tree denoted by $\q{f}$ under
 $\rho$, that is, $f$ with every $\aq{v}$ replaced by $\rho(v)$.
 \begin{enumerate}[nosep,label=(\alph*)]
-\item $t\in\Fm_0$, so $\rho[\varphi:=t]$ is an R-assignment; and $V(f,\rho')=V(t,\rho')$ for every
+\item $t\in\Fm_0$, so $\rho[\varphi:=t]$ is an R-assignment if $f$ has no free object variable with a
+      reserved eigenvariable name; and $V(f,\rho')=V(t,\rho')$ for every
       R-assignment $\rho'$ that agrees with $\rho$ on the code variables of $f$.
 \item Let $e$ be an expression in which no free occurrence of the formula variable $\varphi$ lies
       below a binder of the name of a code variable of $f$, and let $e[\q{f}/\varphi]$ be $e$ with
@@ -403,7 +408,9 @@ postulates) establishes validity of every plain derivation: structural rules shr
 satisfying R-assignments; propositional rules and logical axioms hold by two-valued truth tables;
 $\proofctor{ForaL}$ and $\proofctor{ExisR}$ preserve R-assignments by the quantifier instance
 guards, the substitution lemma (for a formula code, Lemma~\ref{lem:splice}), and the typing lemma; $\proofctor{ForaR}$ and $\proofctor{ExisL}$
-vary the fresh eigenvariable across the semantic carrier of its bound annotation; axioms and
+vary the fresh eigenvariable across the semantic carrier of its bound annotation (for an
+eigenvariable of sort $\mathsf{Theory}$ this is $\{\T,\F\}$, and freshness includes the theory place of
+the sequent); axioms and
 checked definitions hold in $M$ by definition of an admissible structure; and expanding
 $\proofctor{Thm}$ citations preserves plainness.
 

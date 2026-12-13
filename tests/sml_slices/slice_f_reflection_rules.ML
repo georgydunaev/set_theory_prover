@@ -111,7 +111,7 @@ struct
   fun withSubst state formula = Truth.Expression.simSubst state formula
   fun smallObject v = EInject (HLO (VSmall_Obj (EInject (HSO v))))
   val ctx_value = smallObject (SDpCtx ectx)
-  val theory_subst = ssz_cons [] [RSubst (vx, smallObject (SDpTheory Tau))] Nat.zero
+  val theory_subst = ssz_cons [] [RSubst (vx, EInject (HLO (VTheory Tau)))] Nat.zero
   val ctx_subst = ssz_cons [] [RSubst (vx, ctx_value)] Nat.zero
   val conditional_ctx = EIf (fm_x_in_x, ectx, Ctx_EQuote (XCtx [Fm_EQuote FTop]))
   val conditional_theory = EIf (fm_x_in_x, Fau, Tau)
@@ -123,8 +123,10 @@ struct
     ("concrete slot variables distinct from the target are preserved",
      let val f = holdsWith (EVar vy) (EVar vy)
      in withSubst active_subst f = SOME f end),
-    ("a theory variable named by an active substitution is refused",
-     withSubst theory_subst (holdsWith (EVar vx) ectx) = NONE),
+    ("a theory variable is replaced by a theory (#8239)",
+     withSubst theory_subst (holdsWith (EVar vx) ectx) = SOME (holdsWith Tau ectx)),
+    ("a theory variable is not replaced by an object of another sort",
+     withSubst active_subst (holdsWith (EVar vx) ectx) = NONE),
     ("computed slot and target names require the identity substitution",
      withSubst active_subst (holdsWith Fau (EVar computed_name)) = NONE andalso
      withSubst unknown_target (holdsWith Fau (EVar vx)) = NONE),

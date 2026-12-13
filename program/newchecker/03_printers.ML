@@ -328,7 +328,6 @@ fun smalltypeof (sva:Small.Obj.Expression) : Small.Col.Expression =
   case hsva of
  (* SDpVariable v i => SYpVariable *)
     SDpCtx     c => SYpCtx
-  | SDpTheory th => SYpTheory
   | SDpPrf     p => SYpPrf
   | SDpRestr   r => SYpRestr
   | SDpStmt    s => SYpStmt
@@ -372,6 +371,7 @@ fun
   (***)
   | VClass_Expression _ => TClass_Expression
   | VTruth_Expression _ => TTruth_Expression
+  | VTheory _ => TTheory
   (** Small types: **)
   | VSmall_Obj s => 
     
@@ -709,12 +709,6 @@ fun Small_Term_Expre_dStr
         "Ctx" (*"SDpCtx"*)
         (Ctx.Expression.Expression.dStr (dsz:dStr.state) c)
       )
-  | SDpTheory  th =>
-      (
-        print_constructor
-        "Theory" (*"SDpTheory"*)
-        (Theory.Expression.Expression.dStr (dsz:dStr.state) th)
-      )
 
   | SDpPrf      p =>(* Prf_dStr bound p *)
       (
@@ -785,12 +779,6 @@ fun Small_Obj_Expre_dStr
         (*print_constructor
         "SDpCtx"*)
         (Ctx.Expression.dStr (dsz:dStr.state) c)
-      )
-  | SDpTheory  th =>
-      (
-        (*print_constructor
-        "SDpTheory"*)
-        (Theory.Expression.dStr (dsz:dStr.state) th)
       )
 
   | SDpPrf      p =>(* Prf_dStr bound p *)
@@ -878,6 +866,12 @@ fun Large_Term_Expre_dStr (dsz:dStr.state) ((HLT va):Large_Term_Expre) : string 
         ((hco "Truth") ^ "." ^ (sco "Expression") ^ "." ^ (sco "Expression"))
         (Truth.Expression.Expression.Expression.dStr (dsz:dStr.state) fe)
       )
+  | VTheory th =>
+      (
+        print_constructor
+        "Theory"
+        (Theory.Expression.Expression.dStr (dsz:dStr.state) th)
+      )
   | VSmall_Obj sva =>
       (
         (**
@@ -945,10 +939,10 @@ fun lte_sort_prefix_and_body (dsz:dStr.state) (lme:Large.Term.Expre sion) : (str
                ("ClassTerm.Expression", Class.Expression.Expression.Expression.dStr (flagon dsz) ce)
            | VTruth_Expression fe =>
                ("Fm.Expression", Truth.Expression.Expression.Expression.dStr (flagon dsz) fe)
+           | VTheory th => ("Theory", Theory.Expression.Expression.dStr (flagon dsz) th)
            | VSmall_Obj (EInject (HST sva)) =>
                (case sva of
                     SDpCtx c => ("Ctx", Ctx.Expression.Expression.dStr (flagon dsz) c)
-                  | SDpTheory th => ("Theory", Theory.Expression.Expression.dStr (flagon dsz) th)
                   | SDpPrf _ => ("Prf", "(todo: Prf_dStr)")
                   | SDpRestr r => ("Restr", Restr.Expression.Expression.dStr (flagon dsz) r)
                   | SDpStmt s' => ("Stmt", Stmt.Expression.Expression.dStr (flagon dsz) s')
@@ -983,6 +977,7 @@ fun Large_Obj_Expre_dStr (dsz:dStr.state) ((HLO va):Large.Obj.Expre) : string = 
       )
   | VTruth_Expression    fe =>
       (Truth.Expression.Expression.dStr (dsz:dStr.state) fe)
+  | VTheory th => Theory.Expression.dStr (dsz:dStr.state) th
   | VSmall_Obj sva =>
       (
         (Small.Obj.Expression.dStr (dsz:dStr.state) sva)

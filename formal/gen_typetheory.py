@@ -88,6 +88,7 @@ VClassExpression {n} c:Tm[n+1:Cls] : n:LO
 VTruthExpression {n} a:Tm[n+1:Fm] : n:LO
 VSmallObj {n} o:Tm[n:SO] : n:LO
 VTruth {n} a:Tm[n:Fm] : n:LO
+VTheory {n} th:Tm[n:Theory] : n:LO
 VDec {n} c:Tm[n:Cls] ty:Tm[n:Huge] : n:LO
 -- small objects (SML Small_Obj_p) at every level n: n = 0 Small_Obj, n = 1 Small_Term
 SDUnit {n} u:Tm[n:Unit] : n:SO
@@ -97,7 +98,6 @@ SDCtx {n} g:Tm[n:Ctx] : n:SO
 SDPrf {n} p:Tm[n:Prf] : n:SO
 SDRestr {n} r:Tm[n:Restr] : n:SO
 SDStmt {n} st:Tm[n:Stmt] : n:SO
-SDTheory {n} th:Tm[n:Theory] : n:SO
 SDSmallCol {n} c:Tm[n:Small] : n:SO
 SDExpression {n} v:Tm[n:LO] : n:SO
 SDDec {n} c:Tm[n:Cls] ty:Tm[n:Small] : n:SO

@@ -177,23 +177,28 @@ four typed quantifier rules hold in every theory $T$:
 \inferrule{(T,\ C \vdash \varphi[o/x]) \\ \mathsf{inst\_ok}(\varphi,o)}
   {(T,\ C \vdash \exists(x{:}A_o).\varphi)}\ \proofctor{ExisR}
 \and
-\inferrule{(T,\ C \vdash \varphi[y/x]) \\ y\notin\mathrm{FV}(C)\cup\mathrm{FV}(\forall(x{:}A).\varphi)}
+\inferrule{(T,\ C \vdash \varphi[y/x]) \\ y\notin\mathrm{FV}(T)\cup\mathrm{FV}(C)\cup\mathrm{FV}(\forall(x{:}A).\varphi)}
   {(T,\ C \vdash \forall(x{:}A).\varphi)}\ \proofctor{ForaR}
 \and
-\inferrule{(T,\ C_1 @ [\varphi[y/x]] @ C_2 \vdash u) \\ y\notin\mathrm{FV}(C_1 @ C_2)\cup\mathrm{FV}(u)\cup\mathrm{FV}(\exists(x{:}A).\varphi)}
+\inferrule{(T,\ C_1 @ [\varphi[y/x]] @ C_2 \vdash u) \\ y\notin\mathrm{FV}(T)\cup\mathrm{FV}(C_1 @ C_2)\cup\mathrm{FV}(u)\cup\mathrm{FV}(\exists(x{:}A).\varphi)}
   {(T,\ C_1 @ [\exists(x{:}A).\varphi] @ C_2 \vdash u)}\ \proofctor{ExisL}
 \end{mathpar}
 In $\proofctor{ForaL}$ and $\proofctor{ExisL}$, the first occurrence of the instance in the context
 is replaced in place (\code{ctx\_split\_first}). In $\proofctor{ForaR}$ and $\proofctor{ExisL}$, the
 eigenvariable $y$ is injected at the bound annotation $A$ (\code{mk\_tyvar\_large\_obj}).
+The theory $T$ of a sequent is $\T$, $\F$ or a variable of sort $\mathsf{Theory}$. In the last case
+$\mathrm{FV}(T)=\{T\}$, and otherwise it is empty: from $(W,\ C\vdash\varphi)$ one may not conclude
+$(W,\ C\vdash\forall(W{:}\mathsf{Theory}).\varphi)$, because the variable still stands in the
+conclusion.
 
 \paragraph{Instance guard $\mathsf{inst\_ok}(\varphi,o)$ (\code{quant\_inst\_guard}).}
 $\proofctor{ForaL}$ and $\proofctor{ExisR}$ enforce these syntactic side conditions on $(\varphi,o)$:
 \begin{enumerate}[nosep]
-\item \emph{Object-level stratification:} if $\varphi\in\Fm_0$ and $o$ is a class term
+\item \emph{Object-level stratification:} if $\varphi\in\Fm_0^{+}$ and $o$ is a class term
       (\code{VClass t}), then $t\in\Class_0^{+}$ is required: $t$ is built as a term of $\Class_0$,
       and may also contain $\aq{v}$ for a code variable $v$ that is free in $t$. The name of $v$ may
-      not be a reserved eigenvariable name.
+      not be a reserved eigenvariable name. The condition covers $\Fm_0^{+}$ and not only $\Fm_0$,
+      so that the step stays a step when codes are put for the code variables of $\varphi$ (\#8239).
 \item \emph{Rejection of unchecked decode nodes:} $o$ must never have the form $\mathsf{Dec}_A(t)$
       (\code{VDec}), whose annotation $A$ is unverified (\#8109).
 \item \emph{Restriction R on class-term variables:} if $o$ instantiates a class-expression variable
@@ -206,6 +211,8 @@ $\proofctor{ForaL}$ and $\proofctor{ExisR}$ enforce these syntactic side conditi
       (\code{VTruth\_Expression fe}), then \code{fe} must be either a variable or a literal
       quotation $\q{\psi}$ with $\psi\in\Fm_0^{+}$, that is, an object-level formula that may also
       contain $\aq{v}$ for free variables $v$ of sort $\Fm$ (PLAN\_9, \#8237, \#8239; models paper).
+\item \emph{Theory variables:} if $o$ instantiates a variable of sort $\mathsf{Theory}$
+      (\code{VTheory th}), then \code{th} must be $\T$, $\F$ or a variable (\#8239).
 \item \emph{Reserved eigenvariable names:} a quotation $\q{\psi}$ or $\q{t}$ in an instance of a
       formula, class-term or context variable has no free variable whose name starts with the
       reserved prefix (\code{s\_eigen\_prefix} in \code{libs/notation.ML}; \code{is\_eigen\_name}),
@@ -235,7 +242,15 @@ The identity instance is exact there: $\aq{\alpha}[x/x]=\aq{\alpha}$ for a varia
 of type $\Class$. A different class term for $x$ is refused, because $x$ may occur in
 $\aq{\alpha}$. Kernel test: \code{tests/kernel\_closed\_axioms.ML}.
 An eigenvariable of sort $\Fm$ or $\mathsf{ClassTerm}$ is injected as a code variable (\code{VTruth\_Expression},
-\code{VClass\_Expression}). Kernel test: \code{tests/kernel\_fm\_code\_splice.ML}.
+\code{VClass\_Expression}), one of sort $\mathsf{Theory}$ as \code{VTheory}. Kernel tests:
+\code{tests/kernel\_fm\_code\_splice.ML}, \code{tests/kernel\_theory\_variable.ML}.
+
+\paragraph{Theory variables (\code{Theory\_Expression\_simSubst}, \#8239).}
+A variable $W{:}\mathsf{Theory}$ stands only in the theory place of a statement. There
+$W[T/W]=T$ for $T\in\{\T,\F\}$, and $W[W'/W]=W'$ unless a binder around the occurrence binds the
+name $W'$. The splice $\aq{\alpha}$ does not depend on $W$, because a tree of $\Fm_0$ has no theory
+place. An occurrence inside the quoted formula or context of a $\Holds$ is not replaced; the
+substitution is refused.
 
 \section{Class-theory axioms and extension rules}\label{sec:axioms}
 

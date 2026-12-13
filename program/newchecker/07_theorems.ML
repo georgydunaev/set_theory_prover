@@ -248,7 +248,9 @@ struct
      eps x. [[phi]] (#8239): the term has the value of a Class_0 term (mktd1_model.tex, lemma
      "Splicing a code" (a)). Its code variables may not have a reserved eigenvariable name:
      isFree takes [[v]] to contain no such name at type Class, so a class binder named v would
-     go unnoticed. Reflective bodies are unrestricted. *)
+     go unnoticed. The same holds for a body of Fm_0+ (#8239): with a code put for its code
+     variables it is a formula of Fm_0, and the step must stay a step (mktd1_model.tex, lemma
+     "Instances of a plain derivation"). Other reflective bodies are unrestricted. *)
   (* [WHY] PLAN_9 section 2.4 (#8237): a code instance may not contain a reserved eigenvariable
      name free; then [[phi]] never depends on one, which 04_subst.ML (isFree of EAnti) relies on. *)
   (* [WHY] #8239: the code variable _a of ForaR may stand as [[_a]] in a code: it is no object
@@ -264,7 +266,7 @@ struct
   fun quant_inst_guard (rule: string) (A: Truth.Expression expression) (va: Large.Obj.Expression) : unit =
     case (A, va) of
       (EInject (HQuote f), EInject (HLO (VClass t))) =>
-        if KernelDefinitions.is_object_level_fm0 f andalso
+        if KernelDefinitions.is_schematic_level_fm0 (fn _ => true) f andalso
            not (KernelDefinitions.is_schematic_level_class0 (not o is_eigen_name) t)
         then raise (excErr (rule ^ ": an object-level formula cannot be instantiated with a reflective class term"))
         else ()
@@ -296,6 +298,12 @@ struct
              else if KernelDefinitions.is_schematic_level_fm0 (fn _ => true) f then ()
              else raise (excErr (rule ^ ": an instance of a formula variable must quote a formula whose only reflective parts are free code variables (restriction R, #8161, #8239)"))
          | _ => raise (excErr (rule ^ ": an instance of a formula variable must be a variable or a quotation (restriction R, #8161)")))
+    (* PLAN_9 step 9 (#8239): a theory variable ranges over T and F *)
+    | (_, EInject (HLO (VTheory th))) =>
+        (case th of
+           EVar _ => ()
+         | EInject (HI _) => ()
+         | _ => raise (excErr (rule ^ ": an instance of a theory variable must be a theory variable or a named theory (#8239)")))
     (* [WHY] Restriction R for contexts (2026-12-05, #8161): a context is a list of formula codes
        (mktd1_model.tex, signature), so a context variable is a syntax variable; assigned a
        reflective formula it brings back the circularity of the clause for Holds(F, .). The

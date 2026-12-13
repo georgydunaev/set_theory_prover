@@ -257,8 +257,12 @@ struct
                       vals)
              (* [WHY] #8112: the context and the formula of a Holds statement *)
              | TpHolds (EVar v) => if mem_var v bound then [] else [v]
-             | TpHolds (EInject (HA (ApStmt (_, ctx, fe)))) =>
-                 (case ctx of
+             (* #8239: and its theory, when that is a variable *)
+             | TpHolds (EInject (HA (ApStmt (th, ctx, fe)))) =>
+                 (case th of
+                      EVar v => if mem_var v bound then [] else [v]
+                    | _ => [])
+                 @ (case ctx of
                       EVar v => if mem_var v bound then [] else [v]
                     | EAnti (EVar v) => if mem_var v bound then [] else [v]
                     | EInject (HX (XCtx hyps)) => List.concat (List.map (free_vars_fcode bound) hyps)

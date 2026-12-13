@@ -335,7 +335,6 @@ datatype
     'Small_Col_EXPRESSION,
     'Class_EXPRESSION,
     'Ctx_EXPRESSION,
-    'Theory_EXPRESSION,
     'Unit_EXPRESSION,
     'Bool_EXPRESSION,
     'String_EXPRESSION,
@@ -358,7 +357,6 @@ datatype
   | SDpRestr      of  'Restr_EXPRESSION
 
   | SDpStmt       of   'Stmt_EXPRESSION
-  | SDpTheory     of 'Theory_EXPRESSION
 (* ?
   | SDpTruth       of   'Truth_EXPRESSION
 *) 
@@ -412,6 +410,7 @@ datatype
     'Small_Obj_EXPRESSION
   , 'Class_Expression_EXPRESSION
   , 'Truth_Expression_EXPRESSION
+  , 'Theory_EXPRESSION
   ) Large_Obj_p =  (** it is used twice **)
   (**** Arbitrary, potentially large objects: ****)
   (** Large types: **)
@@ -428,6 +427,9 @@ datatype
      instantiate a formula variable (forall (phi : Fm). ...) by a variable or a quotation. *)
   | VTruth_Expression
                 of  'Truth_Expression_EXPRESSION
+  (* [WHY] PLAN_9 step 9 (#8239): an object of sort Theory (TTheory), so that ForaL can
+     instantiate a theory variable (forall (W : Theory). ...) by T, F or a variable. *)
+  | VTheory     of  'Theory_EXPRESSION
 
   (** Small types: **)
   | VSmall_Obj  of  'Small_Obj_EXPRESSION
@@ -1128,6 +1130,7 @@ and Large_Obj_Expre = (* = Half of Value*)
         Small_Obj_Expre sion
           , Class_Expre sion expre sion
           , Truth_Expre sion expre sion
+          , Theory_Expre sion
       ) Large_Obj_p 
 (**** No need!? ("EAnti" works instead? NO) 
 and Large_Obj_Expression_Expre = (* = Half of Value_Expression*) (** VERY NEW **)
@@ -1160,6 +1163,7 @@ and Large_Term_Expre =
         Small_Term_Expre sion 
 , Class_Expre sion expre sion expre sion
 , Truth_Expre sion expre sion expre sion
+, Theory_Expre sion expre sion
       ) Large_Obj_p
 and
   Small_Obj_Expre =
@@ -1168,7 +1172,6 @@ and
        Small_Col_Expre sion,
            Class_Expre sion,
              Ctx_Expre sion,
-          Theory_Expre sion,
             Unit_Expre sion,
             Bool_Expre sion,
           String_Expre sion,
@@ -1186,7 +1189,6 @@ and
        Small_Col_Expre sion expre sion,
            Class_Expre sion expre sion,
              Ctx_Expre sion expre sion,
-          Theory_Expre sion expre sion,
             Unit_Expre sion expre sion,
             Bool_Expre sion expre sion,
           String_Expre sion expre sion,
@@ -1204,7 +1206,6 @@ and
        Small_Col_Expre sion expre sion,
            Class_Expre sion expre sion,
              Ctx_Expre sion expre sion,
-          Theory_Expre sion expre sion,
             Unit_Expre sion expre sion,
             Bool_Expre sion expre sion,
           String_Expre sion expre sion,
@@ -1359,13 +1360,13 @@ val VFm : Truth_Expre sion expre sion ->
   (Variable_Expre sion, Class_Expre sion expre sion, Truth_Expre sion expre sion,
    Family_Expre sion expre sion, Huge_Col_Expre sion expre sion, Huge_Col_Expre sion,
    Small_Term_Expre sion, Class_Expre sion expre sion expre sion,
-   Truth_Expre sion expre sion expre sion) Large_Obj_p = VTruth;
+   Truth_Expre sion expre sion expre sion, Theory_Expre sion expre sion) Large_Obj_p = VTruth;
 
 val VClass_Expr : Class_Expre sion expre sion ->
   (Variable_Expre sion, Class_Expre sion expre sion, Truth_Expre sion expre sion,
    Family_Expre sion expre sion, Huge_Col_Expre sion expre sion, Huge_Col_Expre sion,
    Small_Term_Expre sion, Class_Expre sion expre sion expre sion,
-   Truth_Expre sion expre sion expre sion) Large_Obj_p = VClass;
+   Truth_Expre sion expre sion expre sion, Theory_Expre sion expre sion) Large_Obj_p = VClass;
 
 
 (*****)

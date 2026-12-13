@@ -1475,7 +1475,6 @@ val PTruth            =
     SDpVariable  of Variable
   | SDpTruth      of Truth_Expression
   | SDpCtx       of Ctx.Expression
-  | SDpTheory    of Theory_Expression
   | SDpPrf       of Prf_Expression
   | SDpRestr     of Restr_Expression
   | SDpStmt_Expression      of Stmt_Expression_Expression

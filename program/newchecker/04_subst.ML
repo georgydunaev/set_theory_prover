@@ -93,9 +93,11 @@ in
      object variables, never on another code variable (sort Fm or ClassTerm). Needed by
      ForaR/ExisL with a code eigenvariable, whose body always contains antiquotations.
      PLAN_9 section 2.4 (#8237): nor on an object variable with a reserved eigenvariable name,
-     because no code may contain one free (instance guard, 07_theorems.ML). *)
+     because no code may contain one free (instance guard, 07_theorems.ML).
+     PLAN_9 step 9 (#8239): nor on a theory variable: a tree of Fm_0 has no theory slot. *)
   | EAnti   (EVar v) =>
-         if (aqtcnt = Nat.zero) andalso (ty = TTruth_Expression orelse ty = TClass_Expression)
+         if (aqtcnt = Nat.zero) andalso
+            (ty = TTruth_Expression orelse ty = TClass_Expression orelse ty = TTheory)
          then Variable_eq v w
          else not ((aqtcnt = Nat.zero) andalso is_eigen_name w)
   | EAnti   (att) =>
@@ -315,7 +317,6 @@ in
   | SDpSmall_Col   _ => false
   | SDpCtx         c => (   Ctx.Expression.isFree (ifz:isFree.state) c )
 
-  | SDpTheory     th => (Theory.Expression.isFree (ifz:isFree.state) th)
   | SDpPrf         p => Prf_Expre_isFree ifz p
   | SDpRestr       r => (Restr.Expression.isFree (ifz:isFree.state)  r )
   | SDpStmt        s => ( Stmt.Expression.isFree  (ifz:isFree.state) s )
@@ -354,6 +355,7 @@ in
          level; conservatively report a possible occurrence. *)
       true
   | VTruth_Expression _ => true (* the same over-approximation as VClass_Expression *)
+  | VTheory th => Theory.Expression.isFree ifz th
   (** andalso (Large_Type_isFree (isFree_cons bovar x ((Nat.succ aqtcnt):Nat.t)) ty) **)
 end
 ;
@@ -1062,7 +1064,6 @@ fun
     (*VVariable v => SOME (VVariable v) (* TODO! *)
   |*)
        SDpCtx       c => Option.map    SDpCtx     (   Ctx.Expression.simSubst  (ssz:simSubst.state) c )
-  | SDpTheory      th => Option.map SDpTheory     (Theory.Expression.simSubst  (ssz:simSubst.state) th)
   |    SDpPrf       p =>
       if List.exists
            (fn RSubst (v, va) =>
@@ -1108,12 +1109,15 @@ fun
     VClass    t => Option.map VClass (Class.Expression.simSubst  (ssz:simSubst.state) t  )
   | VSmall_Obj  sva => Option.map VSmall_Obj   ( Small.Obj.Expression.simSubst  (ssz:simSubst.state) sva) 
   | VTruth     f => Option.map VTruth  ( Truth.Expression.simSubst  (ssz:simSubst.state) f  )
+  | VTheory th => Option.map VTheory (Theory.Expression.simSubst ssz th)
   | VDec (t,ty) =>
     Option.map VDec (
     Option.mymap2 (fn e1 => fn e2 => (e1,e2))
      (Class.Expression.simSubst  (ssz:simSubst.state) t) (*sic!*)
      (Huge.Col.Expression.simSubst   (ssz:simSubst.state) ty) (*sic! just in case, types should not have free variables *)
     )
+  (* a family or a code as an object: substitution into it is refused, as in the last case below *)
+  | _ => if null (#field_rl ssz) then SOME phva else NONE
   )
   (* [WHY] #8095: same refusal rule as Small_Obj_Expression_simSubst above. *)
   | _ =>
@@ -1162,11 +1166,6 @@ fun preserve_indirect_slot (ssz:simSubst.state) slot =
             | distinct _ = false
       in if List.all distinct rs then SOME slot else NONE end
   | _ => NONE;
-
-fun Theory_Expression_simSubst (ssz:simSubst.state) (th:Theory.Expression) =
-  case th of
-    EInject (HI _) => SOME th
-  | _ => preserve_indirect_slot ssz th;
 
 
 fun Truth_Expression_LBound_simSubst
@@ -1572,6 +1571,18 @@ fun active_subst (ssz:simSubst.state) (v:Variable) : Large.Obj.Expression option
   if bound_here ssz v then NONE
   else Option.map (fn RSubst (_, va) => va)
          (List.find (fn RSubst (w, _) => Variable_eq w v) (#field_rl ssz));
+
+(* PLAN_9 step 9 (#8239): a theory variable is replaced by T, by F, or by a theory variable that is
+   not captured here. Every other replacement of a variable that stands in the slot is refused. *)
+fun Theory_Expression_simSubst (ssz:simSubst.state) (th:Theory.Expression) : Theory.Expression option =
+  case th of
+    EInject (HI _) => SOME th
+  | EVar v =>
+      (case active_subst ssz v of
+         SOME (EInject (HLO (VTheory (th' as EInject (HI _))))) => SOME th'
+       | SOME (EInject (HLO (VTheory (th' as EVar w)))) => if bound_here ssz w then NONE else SOME th'
+       | _ => preserve_indirect_slot ssz th)
+  | _ => preserve_indirect_slot ssz th;
 
 fun refuse_if_occurs
   (a_isFree : isFree.state -> 'a -> bool) (ssz:simSubst.state) (e:'a) : 'a option =
