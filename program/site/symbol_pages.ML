@@ -240,15 +240,14 @@ val personal_symbol_pages : (string * string * string * string * string * string
   ("theory-sort.html",
    "Theory",
    "\\mathsf{Theory}",
-   ("The sort of theories " ^ g_math_script_cap_t ^ ", " ^ g_script_cap_f ^ ", " ^ g_script_cap_e ^ " and the theory parameter " ^ g_math_script_cap_w),
+   ("The sort of theories " ^ g_math_script_cap_t ^ ", " ^ g_script_cap_f ^ " and the theory parameter " ^ g_math_script_cap_w),
    "Metatheoretic AST Sorts",
    "Syntactic sort (Theory.Expression)",
-   ("The sort of the theory component of a statement " ^ htCode ("(" ^ g_math_script_cap_w ^ ", C " ^ g_right_tack ^ " " ^ g_math_bold_small_phi ^ ")") ^ " and of " ^ htCode "Holds" ^ ". Its named theories include " ^ htCode g_math_script_cap_t ^ ", " ^ htCode g_script_cap_f ^ ", " ^ htCode g_script_cap_e ^ ". An arbitrary theory is denoted by " ^ htCode g_math_script_cap_w ^ " (FACTBOOK section 2)."),
-   htUl ((htLi (htCode g_math_script_cap_t ^ " (" ^ htCode "IpTau" ^ "): the base theory, consistent and recursively axiomatizable.")) ^ (htLi (htCode g_script_cap_f ^ " (" ^ htCode "IpFau" ^ "): the theory of the intended model; a complete extension of " ^ htCode g_math_script_cap_t ^ ", not recursively axiomatizable.")) ^ (htLi (htCode g_script_cap_e ^ " (" ^ htCode "IpEau" ^ "): an unspecified elementary metatheory, strong enough for the Hilbert&ndash;Bernays&ndash;L&ouml;b conditions.")) ^ (htLi (htCode g_math_script_cap_w ^ " (" ^ htCode "IpWau" ^ ("): an arbitrary " ^ nameMKTD1 ^ " theory (a parameter).")))) ^ htP ("The names " ^ htCode "NBG1" ^ ", " ^ htCode nameMKTD3 ^ ", &hellip; in the headers of " ^ htCode ".nbg" ^ " files name the target system and theory of a file. They are not values of this sort."),
+   ("The sort of the theory component of a statement " ^ htCode ("(" ^ g_math_script_cap_w ^ ", C " ^ g_right_tack ^ " " ^ g_math_bold_small_phi ^ ")") ^ " and of " ^ htCode "Holds" ^ ". Its named theories are " ^ htCode g_math_script_cap_t ^ " and " ^ htCode g_script_cap_f ^ ". An arbitrary theory is denoted by " ^ htCode g_math_script_cap_w ^ " (FACTBOOK section 2)."),
+   htUl ((htLi (htCode g_math_script_cap_t ^ " (" ^ htCode "IpTau" ^ "): the base theory, consistent and recursively axiomatizable.")) ^ (htLi (htCode g_script_cap_f ^ " (" ^ htCode "IpFau" ^ "): the theory of the intended model; a complete extension of " ^ htCode g_math_script_cap_t ^ ", not recursively axiomatizable.")) ^ (htLi (htCode g_math_script_cap_w ^ " (" ^ htCode "IpWau" ^ ("): an arbitrary " ^ nameMKTD1 ^ " theory (a parameter).")))) ^ htP ("The names " ^ htCode "NBG1" ^ ", " ^ htCode nameMKTD3 ^ ", &hellip; in the headers of " ^ htCode ".nbg" ^ " files name the target system and theory of a file. They are not values of this sort."),
    ("(" ^ g_math_script_cap_w ^ ", [] " ^ g_right_tack ^ " " ^ g_math_bold_small_phi ^ ")"),
    [("theory-tau.html", ("Base Theory " ^ g_math_script_cap_t)),
     ("theory-fau.html", ("Theory of the Intended Model " ^ g_script_cap_f)),
-    ("theory-eau.html", ("Elementary Metatheory " ^ g_script_cap_e)),
     ("theory-wau.html", ("Arbitrary theory parameter " ^ g_math_script_cap_w))]),
   ("prf-sort.html",
    "Prf",
@@ -979,13 +978,6 @@ val personal_symbol_pages : (string * string * string * string * string * string
    ("(" ^ g_script_cap_f ^ ", [] " ^ g_right_tack ^ " " ^ g_math_bold_small_psi ^ ") " ^ g_rightwards_arrow ^ " " ^ g_math_left_white_square_bracket ^ g_math_bold_small_psi ^ g_math_right_white_square_bracket),
    [rel_entry "rul_soundness_of_full_theory", rel_entry "axm_meta_conecessitation", ("theory-tau.html", ("Base Theory " ^ g_math_script_cap_t)), ("theory-sort.html", "Theory Sort Theory")]),
 
-  ("theory-eau.html", g_script_cap_e, "\\mathcal{E}", ("Unspecified Elementary Metatheory Constant (" ^ g_script_cap_e ^ ", Eau)"), "Metatheoretic Theory Constant", "Theory",
-   ("Constant " ^ htCode (g_script_cap_e ^ " : Theory") ^ " denoting the unspecified elementary metatheory ranging over " ^ htCode ("{I" ^ g_greek_cap_sigma ^ g_subscript_one ^ ", PA, " ^ g_math_script_cap_t ^ ", NBG, MK}") ^ ". Earlier formulations of entries thm_loeb and thm_second_incompleteness used this constant. The current entries are unchecked postulates stated in " ^ htCode g_script_cap_f ^ "."),
-   htP ("The theory constant is represented by " ^ htCode "Eau" ^ ". The current index statements can be read on their individual pages."),
-   (g_script_cap_e ^ " " ^ g_element_of ^ " {I" ^ g_greek_cap_sigma ^ g_subscript_one ^ ", PA, " ^ g_math_script_cap_t ^ ", NBG, MK}"),
-   [("../proofs/thm_loeb.html", "Current statement of entry thm_loeb"),
-    ("../proofs/thm_second_incompleteness.html", "Current statement of entry thm_second_incompleteness"), ("theory-tau.html", ("Base Theory " ^ g_math_script_cap_t)), ("theory-sort.html", "Theory Sort Theory")]),
-
   ("theory-wau.html", g_math_script_cap_w, "\\mathcal{W}", ("Arbitrary theory parameter " ^ g_math_script_cap_w), "Theory parameter", "Theory",
    ("In " ^ htCode example_sequent ^ ", " ^ htCode g_math_script_cap_w ^ " stands for an arbitrary theory."),
    htP ("The kernel represents this parameter by the constructor " ^ htCode "IpWau" ^ "."),
@@ -1590,11 +1582,11 @@ val structured_variables_rows : (string * string * string * string * string * st
    "Type-expression / family parameter " ^ s_te ^ " and true/false branch witnesses " ^ st1 ^ ", " ^ st2 ^ " in simple_if (" ^ ref_entry "thm_dependent_conditional_true" ^ ") and " ^ s_if_dep ^ " (" ^ ref_entry "thm_dependent_conditional_true" ^ ").",
    "symbols/conditionals-if-dep.html",
    [tbl_entry ("thm_dependent_conditional_true", "simple_if"), tbl_entry ("thm_dependent_conditional_true", "" ^ s_if_dep ^ "")]),
-  ("var-ctx-theory", ("C" ^ ", G, " ^ g_math_script_cap_t ^ ", " ^ g_script_cap_f ^ ", " ^ g_script_cap_e ^ ", " ^ g_math_script_cap_w), "C, G, \\mathcal{T}, \\mathcal{F}, \\mathcal{E}, \\mathcal{W}",
+  ("var-ctx-theory", ("C" ^ ", G, " ^ g_math_script_cap_t ^ ", " ^ g_script_cap_f ^ ", " ^ g_math_script_cap_w), "C, G, \\mathcal{T}, \\mathcal{F}, \\mathcal{W}",
    "Sequent Context &amp; Formal Theory Variables/Constants", "Ctx  |  Ctx.Expression  |  Theory",
-   ("Context variables (C : Ctx, G : Ctx.Expression) and formal theories: r.e. base theory " ^ g_math_script_cap_t ^ ", non-r.e. theory of the intended model " ^ g_script_cap_f ^ ", unspecified elementary metatheory " ^ g_script_cap_e ^ " " ^ g_element_of ^ " {I") ^ s_sigma_1 ^ (", PA, " ^ g_math_script_cap_t ^ ", NBG, MK}, and arbitrary theory " ^ g_math_script_cap_w ^ "."),
+   ("Context variables (C : Ctx, G : Ctx.Expression) and formal theories: r.e. base theory " ^ g_math_script_cap_t ^ ", non-r.e. theory of the intended model " ^ g_script_cap_f ^ ", and arbitrary theory " ^ g_math_script_cap_w ^ "."),
    "symbols/theory-sort.html",
-   [tbl_entry ("rul_soundness_of_full_theory", (g_math_script_cap_t ^ ", " ^ g_script_cap_f)), tbl_entry ("axm_meta_instantiation", (g_math_script_cap_w ^ ", G:Ctx.Expression")), tbl_entry ("thm_loeb", (g_script_cap_e ^ ", " ^ g_math_script_cap_t ^ " in L" ^ g_latin_small_o_with_diaeresis ^ "b")), tbl_entry ("thm_second_incompleteness", "2nd Incompleteness")])
+   [tbl_entry ("rul_soundness_of_full_theory", (g_math_script_cap_t ^ ", " ^ g_script_cap_f)), tbl_entry ("axm_meta_instantiation", (g_math_script_cap_w ^ ", G:Ctx.Expression")), tbl_entry ("thm_loeb", (g_script_cap_f ^ ", " ^ g_math_script_cap_t ^ " in L" ^ g_latin_small_o_with_diaeresis ^ "b")), tbl_entry ("thm_second_incompleteness", "2nd Incompleteness")])
 ];
 
 fun render_link_chips links =

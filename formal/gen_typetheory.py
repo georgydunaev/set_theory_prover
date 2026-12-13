@@ -137,7 +137,6 @@ ULOE {k} : k
 XCtx hs:Tm[*^Fm] : Ctx
 ThTau : Theory
 ThFau : Theory
-ThEau : Theory
 ThWau : Theory
 AStmt th:Tm[Theory] g:Tm[Ctx] c:Tm[^Fm] : Stmt
 RSubst x:Tm[^Var] t:Tm[^LO] : Restr

@@ -81,7 +81,7 @@ Quotation, antiquotation and evaluation
   HQuote, EAnti, EEval. Status: experimental.
 
 Theories as part of the language, and Holds
-  Every statement names the theory it is derived in (𝒯, ℱ, ℰ, 𝒲), and the formula
+  Every statement names the theory it is derived in (𝒯, ℱ, 𝒲), and the formula
   Holds(𝒲, C ⊢ φ) says that a statement is derivable. Kernel: datatype Theory_p, TpHolds.
   Status: experimental. ℱ is the theory of a fixed admissible structure, in which Holds is read
   literally (FACTBOOK section 2; docs/models/mktd1_model.tex, section "Semantics").

@@ -678,8 +678,6 @@ datatype Theory_p =
              not established by this datatype. See FACTBOOK section 2. **)
   | IpFau (** Th(M) for one fixed admissible structure M: a complete extension
              of Tau, not an arbitrary consistent completion or a metatheory. **)
-  | IpEau (** Unspecified elementary metatheory E in {I\Sigma_1, PA, T, NBG, MK} (not Robinson's Q; see Hajek & Pudlak 1993, Bezboruah & Shepherdson 1976).
-            [WHY] Renamed from IpQau on 2026-11-24: the old name suggested Robinson's Q. **)
   | IpWau (** arbitrary MKTD1 theory **)
 ;
 

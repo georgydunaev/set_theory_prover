@@ -167,7 +167,6 @@ inductive Tm : Srt → Type where
   | XCtx (hs : Tm (.SList (.SExpr .SFm))) : Tm .SCtx
   | ThTau : Tm .STheory
   | ThFau : Tm .STheory
-  | ThEau : Tm .STheory
   | ThWau : Tm .STheory
   | AStmt (th : Tm .STheory) (g : Tm .SCtx) (c : Tm (.SExpr .SFm)) : Tm .SStmt
   | RSubst (x : Tm (.SExpr .SVar)) (t : Tm (.SExpr .SLO)) : Tm .SRestr
@@ -329,7 +328,6 @@ def occurs (needle : Name) : {s : Srt} → Tm s → Bool
   | _, .XCtx hs => (occurs needle hs)
   | _, .ThTau => false
   | _, .ThFau => false
-  | _, .ThEau => false
   | _, .ThWau => false
   | _, .AStmt th g c => (occurs needle th) || (occurs needle g) || (occurs needle c)
   | _, .RSubst x t => (occurs needle x) || (occurs needle t)

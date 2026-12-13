@@ -554,9 +554,7 @@ fun fTheory s = (TheoryColor^s^Color_Off);
 
 (** Latin Symbols (sic!) **)
 (*^s_en_quad*)
-val s_eau = fTheory g_script_cap_e;
 val s_fau = fTheory g_script_cap_f;
-val s_qau = s_eau;
 val s_tau = fTheory g_math_script_cap_t;
 val s_wau = fTheory g_math_script_cap_w;
 

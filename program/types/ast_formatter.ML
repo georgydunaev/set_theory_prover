@@ -304,7 +304,6 @@ struct
       else if s = u_Gamma then "\\Gamma"
       else if s = g_math_script_cap_w then "\\mathcal{W}"
       else if s = g_math_script_cap_t then "\\mathcal{T}"
-      else if s = g_script_cap_e then "\\mathcal{E}"
       else if s = g_script_cap_f then "\\mathcal{F}"
       else if s = "V" then "\\mathrm{V}"
       else if s = ("t" ^ u_sub1) orelse s = "t1" then "t_1"
@@ -482,7 +481,6 @@ struct
     (u_omega, "\\omega"),
     (g_math_script_cap_w, "\\mathcal{W}"),
     (g_math_script_cap_t, "\\mathcal{T}"),
-    (g_script_cap_e, "\\mathcal{E}"),
     (g_script_cap_f, "\\mathcal{F}"),
     (u_Gamma, "\\Gamma"),
     (u_sub1, "_1"),
@@ -841,7 +839,7 @@ struct
       val side_ok1 = is_genuine_side_condition "FFI(k, x, phi)"
       val side_ok2 = not (is_genuine_side_condition "x : Class")
 
-      val theories_ok = sml_term_to_latex ("(" ^ g_script_cap_e ^ ", F)") = "(\\mathcal{E}, F)"
+      val theories_ok = sml_term_to_latex ("(" ^ g_script_cap_f ^ ", F)") = "(\\mathcal{F}, F)"
       val all_pass = theories_ok andalso pass1 andalso pass1_ltx andalso pass2 andalso side_ok1 andalso side_ok2
     in
       all_pass

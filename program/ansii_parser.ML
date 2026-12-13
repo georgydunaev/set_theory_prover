@@ -1137,8 +1137,6 @@ struct
     (g_math_script_cap_t, "Tau"),
     (g_math_sans_serif_italic_cap_f, "Fau"),
     (g_script_cap_f, "Fau"),
-    (g_math_sans_serif_italic_cap_e, "Eau"),
-    (g_script_cap_e, "Eau"),
     (g_math_sans_serif_italic_cap_w, "W"),
     (g_math_script_cap_w, "W"),
     (g_math_script_cap_v, "V"),

@@ -138,10 +138,10 @@ The reading used by [[mktd3|MKTD3]]: a proposition is a type, and a proof of it 
 
 Reference: [https://en.wikipedia.org/wiki/Curry%E2%80%93Howard_correspondence|Wikipedia: Curry–Howard correspondence].
 
-@ theory-symbols | 𝒯, ℱ, ℰ, 𝒲
+@ theory-symbols | 𝒯, ℱ, 𝒲
 Names of theories that appear inside MKTD1 statements (𝒯, C ⊢ φ):
 
-𝒯 is the base theory: a consistent theory whose axioms a program can list. ℱ is the theory of the [[intended-model|intended model]]: all sentences true in it. ℰ is an unspecified elementary metatheory, used for statements about provability. 𝒲 is a parameter that stands for any theory.
+𝒯 is the base theory: a consistent theory whose axioms a program can list. ℱ is the theory of the [[intended-model|intended model]]: all sentences true in it. 𝒲 is a parameter that stands for any theory.
 
 @ intended-model | Intended model
 Informally, the universe of classes that the axioms of [[mktd1]] are meant to describe. Precisely, it is one structure M, fixed but arbitrary, of the kind the model article calls admissible: the axioms about classes are true in M, and formulas about syntax and derivability, such as [[holds|Holds]], mean literally what they say. The theory ℱ is the set of all statements true in M. Nothing Obelisk derives depends on which admissible structure is fixed: soundness, once proved, says that every derivable statement is true in all of them. That such a structure exists is assumed, not proved ([[foundational-assumption]]).

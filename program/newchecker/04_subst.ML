@@ -444,7 +444,6 @@ fun Theory_Expre_isFree (ifz:isFree.state) (HI pth:Theory.Expre) : bool =
   case pth of
     IpTau => false
   | IpFau => false
-  | IpEau => false
   | IpWau => false
 ;
 

@@ -931,7 +931,7 @@ fun raw_kernel_metadata slug =
          ["axm_meta_generalisation"])
     | "theory-sort.html" =>
         ("OpConstructor UTheory (TTheory)  [in datatype Theory_p, typetheory.ML]",
-         ("Syntactic sort of formal axiomatic theories (" ^ g_math_script_cap_t ^ ", " ^ g_script_cap_f ^ ", " ^ g_script_cap_e ^ ", " ^ g_math_script_cap_w ^ " : Theory)"),
+         ("Syntactic sort of formal axiomatic theories (" ^ g_math_script_cap_t ^ ", " ^ g_script_cap_f ^ ", " ^ g_math_script_cap_w ^ " : Theory)"),
          ("No " ^ g_em_dash ^ " Syntactic Formal Theory Sort (Theory)"),
          ["rul_soundness_of_full_theory", "stm_semantic_completeness_of_full_theory"])
     | "prf-sort.html" =>
@@ -1074,11 +1074,6 @@ fun raw_kernel_metadata slug =
          ("0-ary constant denoting the non-r.e. theory of the intended model " ^ g_script_cap_f),
          ("No " ^ g_em_dash ^ " 0-ary Metatheoretic Theory Constant (Syntactic Signature: Theory.Expression)"),
          ["rul_soundness_of_full_theory", "stm_semantic_completeness_of_full_theory", "stm_negation_completeness_of_full_theory"])
-    | "theory-eau.html" =>
-        (("IpEau (" ^ g_script_cap_e ^ " : Theory)  [in datatype Theory_p, typetheory.ML]"),
-         ("0-ary constant denoting the unspecified elementary metatheory " ^ g_script_cap_e ^ " " ^ g_element_of ^ " {I" ^ g_greek_cap_sigma ^ g_subscript_one ^ ", PA, " ^ g_math_script_cap_t ^ ", NBG, MK}"),
-         ("No " ^ g_em_dash ^ " 0-ary Metatheoretic Theory Constant (Syntactic Signature: Theory.Expression)"),
-         [])
     | "theory-wau.html" =>
         (("IpWau (" ^ g_math_script_cap_w ^ " : Theory)  [Theory_p, typetheory.ML]"),
          ("Arbitrary theory parameter " ^ g_math_script_cap_w ^ " : Theory"),
@@ -1345,8 +1340,6 @@ fun raw_formation_rule_info lookup_formation_index slug =
             ("FormTypeConstructor", mk_form_nullary (g_math_script_cap_t, "Theory"))
         | "theory-fau.html" =>
             ("FormTypeConstructor", mk_form_nullary (g_script_cap_f, "Theory"))
-        | "theory-eau.html" =>
-            ("FormTypeConstructor", mk_form_nullary (g_script_cap_e, "Theory"))
         | "theory-wau.html" =>
             ("FormTypeConstructor", mk_form_nullary (g_math_script_cap_w, "Theory"))
         | "prf-sort.html" =>

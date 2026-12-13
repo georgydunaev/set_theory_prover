@@ -435,7 +435,6 @@ val ast_ctor_word_symbols : (string * string * string * string) list = [
   ("Stmt_Expression", "symbols/stmt-sort.html", "Curried statement expression constructor Stmt_Expression (05_rules.ML:55)", "\\mathtt{Stmt\\_Expression}"),
   ("IpTau",          "symbols/theory-tau.html", "Theory constant constructor IpTau : Theory_p (typetheory.ML)", "\\mathtt{IpTau}"),
   ("IpFau",          "symbols/theory-fau.html", "Theory constant constructor IpFau : Theory_p (typetheory.ML)", "\\mathtt{IpFau}"),
-  ("IpEau",          "symbols/theory-eau.html", "Theory constant constructor IpEau : Theory_p (typetheory.ML)", "\\mathtt{IpEau}"),
   ("IpWau",          "symbols/theory-wau.html", "Theory constant constructor IpWau : Theory_p (typetheory.ML)", "\\mathtt{IpWau}"),
   ("OpClass",        "symbols/class-type.html", "Conglomerate type constructor OpClass : Huge_Col_p (TClass = EInject(HHI(OpClass)))", "\\mathtt{OpClass}"),
   ("UTruth",         "symbols/bool-sort.html", "Type constructor UTruth (TTruth = hugf UTruth)", "\\mathtt{UTruth}"),
@@ -902,7 +901,6 @@ fun unicode_op_to_ansii pat =
   else if pat = (g_there_exists ^ "!") then "exists!"
   else if pat = g_math_sans_serif_italic_cap_t orelse pat = g_math_sans_serif_italic_small_j orelse pat = g_math_script_cap_t then "Tau"
   else if pat = g_math_sans_serif_italic_cap_f orelse pat = g_script_cap_f then "Fau"
-  else if pat = g_math_sans_serif_italic_cap_e orelse pat = g_script_cap_e then "Eau"
   else if pat = g_math_sans_serif_italic_cap_w orelse pat = g_math_script_cap_w then "W"
   else if pat = g_math_script_cap_v then "V"
   else if pat = g_math_script_cap_p then "Power"
@@ -1019,8 +1017,6 @@ val ansii_replacements : (string * string) list = [
   (g_math_script_cap_t, "Tau"),
   (g_math_sans_serif_italic_cap_f, "Fau"),
   (g_script_cap_f, "Fau"),
-  (g_math_sans_serif_italic_cap_e, "Eau"),
-  (g_script_cap_e, "Eau"),
   (g_math_sans_serif_italic_cap_w, "W"),
   (g_math_script_cap_w, "W"),
   (g_math_script_cap_v, "V"),

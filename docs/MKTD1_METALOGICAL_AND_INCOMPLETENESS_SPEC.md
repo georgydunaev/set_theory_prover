@@ -15,7 +15,6 @@ In `program/types/typetheory.ML` (`Small_Ind_p`) and `program/newchecker/02_glob
 1. **`Wau` (`EVar vW`)**: An arbitrary theory variable of type `TTheory` (`OpTheory`).
 2. **`Tau` (`EInject (HI IpTau)`)**: The recursively enumerable (`r.e.`) base theory of classes of `MKTD1-system`.
 3. **`Fau` (`EInject (HI IpFau)`)**: The non-r.e. theory of the intended model (a complete extension of `Tau`; its witness constants denote classes of the model), admitting reflection and negation completeness (`rul_soundness_of_full_theory` through `stm_base_subtheory_of_full`).
-4. **`Eau` (`EInject (HI IpEau)`)**: An unspecified elementary metatheory selected from `{I Sigma_1, PA, Tau, NBG, MK}` capable of proving the Hilbert-Bernays-Loeb derivability conditions `D1`, `D2`, and `D3` (specifically `Sigma_1`-completeness `D3`, which requires `Sigma_1`-induction and fails in Robinson's arithmetic `Q`). Since 2026-12-05 no entry uses it: `thm_loeb` and `thm_second_incompleteness` are stated in `Fau` (#8194, docs/decisions.txt "loeb-in-f").
 
 ### 1.2 Statement Reflection (`ApStmt` and `TpHolds`)
 
@@ -193,7 +192,7 @@ section 4.2 is the intended proof, not a checked one.
 ### 4.1 `thm_loeb` (`loeb_thm_entry_fm`, `foundations.ML:6806-6825`, `entries.ML:1405-1416`)
 
 - **Registry Name**: `"thm_loeb"`
-- **Theory of the statement**: `Fau` since 2026-12-05 (#8194; before: `Eau`, `\mathcal{E} \in \{\mathrm{I}\Sigma_1, \mathrm{PA}, \mathcal{T}, \mathrm{NBG}, \mathrm{MK}\}`)
+- **Theory of the statement**: `Fau` since 2026-12-05 (#8194)
 - **Object Theory**: `Tau` (`\mathcal{T}`, recursively enumerable base theory of classes)
 - **AST Construction (`foundations.ML:6806-6825`)**:
   For `efphi = EVar vphi : Truth.Expression expression` quantified by `Fora (TyVariable_id (vphi, TFm))`:
@@ -205,17 +204,17 @@ section 4.2 is the intended proof, not a checked one.
   6. `f004 = Holds (Stmt_Expression Tau ectx efphi)` (`<(Tau, [] |- [|phi|])>`)
   7. `f005 = Impl f003 f004`
   8. `f006 = Holds (Stmt_Expression Fau ectx (Fm_EQuote f005))`
-- **Classical derivation in an elementary metatheory `Eau`** (informal background; not how the entry is justified in the model, which uses `Fau`):
-  Requires the three Hilbert-Bernays-Loeb (HBL) derivability conditions for the `r.e.` theory `Tau` inside `Eau`:
-  - **D1 (Internalized Necessitation)**: From `Tau, [] |- psi`, `Eau` proves `<(Tau, [] |- psi)>`.
-  - **D2 (Internalized Distribution / Modus Ponens)**: `Eau` proves that `<(Tau, [] |- (psi_1 implies psi_2))>` and `<(Tau, [] |- psi_1)>` imply `<(Tau, [] |- psi_2)>`.
-  - **D3 (`Sigma_1`-Completeness / Internalized Necessitation)**: `Eau` proves that `<(Tau, [] |- psi)>` implies `<(Tau, [] |- <(Tau, [] |- psi)>)>` (requires `Sigma_1`-induction in `Eau`, which holds in `I Sigma_1, PA, Tau, NBG, MK` and fails in Robinson's `Q`).
-  - **Diagonal Lemma (Fixed-Point Construction)**: Constructs a sentence `psi : Fm` such that `Tau, [] |- psi iff (<(Tau, [] |- psi)> implies [|phi|])`, from which `D1`, `D2`, and `D3` yield `Eau, [] |- (<(Tau, [] |- (<(Tau, [] |- [|phi|])> implies [|phi|]))> implies <(Tau, [] |- [|phi|])>)`.
+- **Classical derivation in an elementary metatheory E**, one of I Sigma_1, PA, `Tau`, NBG, MK; E is not a kernel constant (informal background; not how the entry is justified in the model, which uses `Fau`):
+  Requires the three Hilbert-Bernays-Loeb (HBL) derivability conditions for the `r.e.` theory `Tau` inside E:
+  - **D1 (Internalized Necessitation)**: From `Tau, [] |- psi`, E proves `<(Tau, [] |- psi)>`.
+  - **D2 (Internalized Distribution / Modus Ponens)**: E proves that `<(Tau, [] |- (psi_1 implies psi_2))>` and `<(Tau, [] |- psi_1)>` imply `<(Tau, [] |- psi_2)>`.
+  - **D3 (`Sigma_1`-Completeness / Internalized Necessitation)**: E proves that `<(Tau, [] |- psi)>` implies `<(Tau, [] |- <(Tau, [] |- psi)>)>` (requires `Sigma_1`-induction in E, which holds in `I Sigma_1, PA, Tau, NBG, MK` and fails in Robinson's `Q`).
+  - **Diagonal Lemma (Fixed-Point Construction)**: Constructs a sentence `psi : Fm` such that `Tau, [] |- psi iff (<(Tau, [] |- psi)> implies [|phi|])`, from which `D1`, `D2`, and `D3` yield `E, [] |- (<(Tau, [] |- (<(Tau, [] |- [|phi|])> implies [|phi|]))> implies <(Tau, [] |- [|phi|])>)`.
 
 ### 4.2 `thm_second_incompleteness` (`second_incompleteness_thm_entry_fm`, `foundations.ML:6827-6839`, `entries.ML:1419-1430`)
 
 - **Registry Name**: `"thm_second_incompleteness"`
-- **Metatheory**: `Eau` (`\mathcal{E} \in \{\mathrm{I}\Sigma_1, \mathrm{PA}, \mathcal{T}, \mathrm{NBG}, \mathrm{MK}\}`)
+- **Theory of the statement**: `Fau` (#8194); below, E is the informal metatheory of section 4.1
 - **Object Theory**: `Tau` (`\mathcal{T}`, recursively enumerable base theory of classes; distinct from `Fau`, which is non-r.e.)
 - **AST Construction (`foundations.ML:6827-6839`)**:
   1. `f001 = Holds (EInject (HA (ApStmt (Tau, ectx, Fm_EQuote Bot))))` (`<(Tau, [] |- Bot)>`)
@@ -225,7 +224,7 @@ section 4.2 is the intended proof, not a checked one.
   5. `f005 = Impl (Neg f004) (Neg f003)` (`(not <(Tau, [] |- Bot)>) implies (not <(Tau, [] |- not <(Tau, [] |- Bot)>)>)`)
   6. `f006 = Holds (Stmt_Expression Fau ectx (Fm_EQuote f005))`
 - **Formal Derivation Structure from `thm_loeb`**:
-  1. Instantiate `thm_loeb` (`forall (phi : Fm), ...`) at `phi := Fm_EQuote Bot` using `ForaL` / `inst` inside `Eau`:
-     `Eau, [] |- (<(Tau, [] |- (<(Tau, [] |- Bot)> implies Bot))> implies <(Tau, [] |- Bot)>)`.
+  1. Instantiate `thm_loeb` (`forall (phi : Fm), ...`) at `phi := Fm_EQuote Bot` using `ForaL` / `inst` inside E:
+     `E, [] |- (<(Tau, [] |- (<(Tau, [] |- Bot)> implies Bot))> implies <(Tau, [] |- Bot)>)`.
   2. Since `(psi implies Bot)` is propositionally equivalent to `not psi` (`A9`, `A10`, `A11` in `05_rules.ML`), internalizing the equivalence inside `Tau` via `D1` and `D2` identifies `<(Tau, [] |- (<(Tau, [] |- Bot)> implies Bot))>` with `f003 = <(Tau, [] |- not <(Tau, [] |- Bot)>)>`.
-  3. Taking the contrapositive inside `Eau` yields `f005 = Impl (Neg f004) (Neg f003)`, completing the reduction of `thm_second_incompleteness` to `thm_loeb`.
+  3. Taking the contrapositive inside E yields `f005 = Impl (Neg f004) (Neg f003)`, completing the reduction of `thm_second_incompleteness` to `thm_loeb`.

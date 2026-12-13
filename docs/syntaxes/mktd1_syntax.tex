@@ -30,7 +30,6 @@
 \newcommand{\aq}[1]{\llbracket #1\rrbracket}
 \newcommand{\T}{\mathcal T}
 \newcommand{\F}{\mathcal F}
-\newcommand{\E}{\mathcal E}
 \newcommand{\W}{\mathcal W}
 \newcommand{\Holds}{\modellink{symbols/turnstile-derivability.html}{\mathsf{Holds}}}
 
@@ -124,7 +123,7 @@ E_{\Ty}\ \ni\ A ::={}& \Class \mid \mathsf{Set} \mid \mathsf{Family}
   \mid \mathsf{small}(a) \mid \kappa(A_1,\dots,A_k)\\[3pt]
 E_{\Ctx}\ \ni\ C ::={}& [u_1,\dots,u_n]\qquad(n\ge 0,\ u_i\in E_{\Fm})\\[3pt]
 E_{\Stmt}\ \ni\ S ::={}& (T,\ C\vdash u)\qquad(u\in E_{\Fm})\\[3pt]
-E_{\Th}\ \ni\ T ::={}& \T \mid \F \mid \E \mid \W
+E_{\Th}\ \ni\ T ::={}& \T \mid \F \mid \W
 \end{align*}
 We write $\Holds(T,C\vdash u)$ as shorthand for $\Holds((T,C\vdash u))$.
 
@@ -257,7 +256,7 @@ Quoted layer $\Expr{\Expr{s}}$ & \code{'w\_expression expre}: \code{HQuote}, \co
 Class terms $E_{\Class}$ & \code{Class\_p} injected by \code{HC}: \code{CpKappa}, \code{CpEps}, \code{CpEpsClass}, \code{CpBinder}, \code{CpSymbol}, \code{CpEnc}, \code{CpFV}, \code{CpCtxFV} \\
 Formulas $E_{\mathsf{Bool}}$ ($\Fm$) & \code{Truth\_p} injected by \code{HP}: \code{TpBot}, \code{TpTop}, \code{TpNeg}, \code{TpImpl}, \code{TpIff}, \code{TpAnd}, \code{TpOr}, \code{TpFora}, \code{TpExis}, \code{TpBinder}, \code{TpIn}, \code{TpSymbol}, \code{TpHolds}, \code{TpFFI}, \code{TpIFV}, \code{TpCtxIFV} \\
 Uniform binder $((x{:}A),\varphi)$ & \code{Fm\_TyBound\_t} wrapping \code{TyVariable\_id (x, A)} and body $\varphi$ \\
-Contexts, statements, theories & \code{Ctx = XCtx of Truth.Expression.Expression list}; \code{Stmt\_p = ApStmt}; \code{Theory\_p} (\code{IpTau}, \code{IpFau}, \code{IpEau}, \code{IpWau}) \\
+Contexts, statements, theories & \code{Ctx = XCtx of Truth.Expression.Expression list}; \code{Stmt\_p = ApStmt}; \code{Theory\_p} (\code{IpTau}, \code{IpFau}, \code{IpWau}) \\
 Type annotations and objects & \code{Huge\_Col}, \code{Small\_Col}; \code{Large\_Obj} (including \code{VDec}), \code{Small\_Obj}, \code{Large\_Term} \\
 Object-level predicates $\Fm_0,\Class_0$ & \code{KernelDefinitions.is\_object\_level\_fm0}, \code{is\_object\_level\_class0} \\
 \bottomrule

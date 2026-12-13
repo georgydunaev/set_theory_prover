@@ -34,7 +34,6 @@ NOTES = {
 GROUPS = {
     "stmt-sort": "S",
     "theory-wau": "𝒲",
-    "theory-eau": "ℰ",
     "theory-fau": "𝓕 ℱ",
     "theory-tau": "𝓣 𝒯",
     "turnstile-derivability": "⊢ Holds",

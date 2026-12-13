@@ -160,7 +160,6 @@ Inductive Tm : Srt -> Type :=
   | XCtx (hs : Tm (SList (SExpr SFm))) : Tm SCtx
   | ThTau : Tm STheory
   | ThFau : Tm STheory
-  | ThEau : Tm STheory
   | ThWau : Tm STheory
   | AStmt (th : Tm STheory) (g : Tm SCtx) (c : Tm (SExpr SFm)) : Tm SStmt
   | RSubst (x : Tm (SExpr SVar)) (t : Tm (SExpr SLO)) : Tm SRestr
@@ -323,7 +322,6 @@ Fixpoint occurs (needle : Name) {s : Srt} (t : Tm s) {struct t} : bool :=
   | XCtx hs => occurs needle hs
   | ThTau => false
   | ThFau => false
-  | ThEau => false
   | ThWau => false
   | AStmt th g c => orb (occurs needle th) (orb (occurs needle g) (occurs needle c))
   | RSubst x t => orb (occurs needle x) (occurs needle t)
