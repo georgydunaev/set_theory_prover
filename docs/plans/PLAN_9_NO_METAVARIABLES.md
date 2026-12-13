@@ -154,8 +154,8 @@ For each axiom constructor with formula, class or variable arguments:
 1. Restate its statement closed, with `∀` over syntax sorts (`foundations.ML`,
    `05_rules.ML` `…_Stmt_Expression`).
 2. Make the constructor nullary (`PA1_prf`, `PEpsIndAx_prf`, …; `PComprAx_prf`, `PEpsChoiceAx_prf`
-   and `PEpsClassAx_prf` keep the bound name until §2.5.5). `PKernelDef_prf`
-   keeps only the definition's name: its parameters become `∀`-bound in the definitional axiom.
+   and `PEpsClassAx_prf` keep the bound name, section 8 step 7). `PKernelDef_prf`
+   keeps the definition's name and the names of its bound variables: its statement is closed.
    `PLeftInSoundAx_prf of LVariable * …` and similar ones lose their variable arguments in the
    same way.
 3. The rule constructors (`PMP_prf`, `PAnd1L_prf of Truth * Prf`, `PForaL_prf`, `PIdent_prf`, …)
@@ -327,10 +327,22 @@ display changes (steps 7, 10, 11).
    Batch B done 2026-12-13 (#8239): `Thm.ComprAx_closed x`, `Thm.EpsChoiceAx_closed x` and
    `Thm.EpsClassAx_closed x` are closed over the formula, `∀(𝛗 : Fm)`. The constructors keep one
    argument, the bound name `x`: the kernel has no rule that renames bound variables, so a
-   statement about `{x | ⟦𝛗⟧}` does not give one about `{y | ⟦𝛗⟧}`. The argument goes when
-   `∀(v : Variable)` can be instantiated by a literal name (open in step 5), together with
-   `Sigma*`, `Zeta*`, `IfDef` and `BinderDef`. `Fm₀⁺` is sound here (S6, model paper).
-   Remaining: those rules and `KernelDef`.
+   statement about `{x | ⟦𝛗⟧}` does not give one about `{y | ⟦𝛗⟧}`. `∀(v : Variable)` would not
+   remove it, because a binder has a literal name; an α-rule would. A bound name is data of the
+   proof term (§2.5.3), not a metavariable, so it may stay. `Fm₀⁺` is sound here (S6, model paper).
+   `KernelDef` needs no change: the statement of every registered definition is closed
+   (registration refuses a free variable), and the arguments are only names of bound variables.
+   Remaining, all with a formula or class term as argument:
+   - `ZetaAx`, `ZetaClassAx`: `ZetaAx` can be closed over `𝛗` and `t`, with the name `x` kept.
+   - `IfDef`: the member variable `z` must not be free in `𝛗`. As a hypothesis `¬Fm.IFV(z, 𝛗)`
+     this is discharged by `ReflDec`, which is an extension, and the conditional would leave the
+     core. The two laws `⟦𝛗⟧ ⟶ IF = A` and `¬⟦𝛗⟧ ⟶ IF = B` need no `z`.
+   - `BinderDef`: the same condition for auxiliary variables (`def_description`), and
+     `def_at_most_one` contains `P⦇y/x⦈`, which the rule computes. In a closed statement it stays
+     an explicit substitution, whose rule `SigmaAx` is an extension. The form `∃y ∀x (P ⟶ x = y)`
+     needs no substitution, but still needs `y` not free in `P`.
+   - `SigmaAx`, `SigmaClassAx`: the right-hand side is a computed substitution, which has no
+     closed form over `𝛗`.
 8. Library functions to closed theorems: `eq_subst.ML`, `let_subst.ML`, then the rest (§2.7).
    Several commits.
 9. `VTheory`/`TTheory` (§2.1.2), `𝒲` as a variable, delete `ℰ`, `Omnis` on open premises (§2.8, §2.9.1).
