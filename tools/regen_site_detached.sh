@@ -226,7 +226,8 @@ SHORT="${SRC}"
 # "PASS" or "PUBLISHED ..., checks: ... / gate FAIL" (published either way; each failure is a task).
 # [WHY] #8189: --full also runs the slow unit tests (step 7, about 9 min) after the full load.
 # [WHY] 2026-12-05: a --full gate ran out of 30 min in step 7 (run 20261205-152531, "Terminated").
-GATE_LIMIT=900; [ "${MODE}" = "--full" ] && GATE_LIMIT=2700
+# [WHY] 2026-12-13: the fast gate ran out of 15 min in step 5j, no step had failed (run 20261213-073643).
+GATE_LIMIT=1800; [ "${MODE}" = "--full" ] && GATE_LIMIT=3600
 MEM_MAX="$(cat /sys/fs/cgroup/memory.max 2>/dev/null || echo max)"
 GATE_PID=""
 if [ "${MEM_MAX}" = max ] || [ "${MEM_MAX}" -ge 8589934592 ]; then
@@ -234,9 +235,14 @@ if [ "${MEM_MAX}" = max ] || [ "${MEM_MAX}" -ge 8589934592 ]; then
   timeout "${GATE_LIMIT}" bash "${S}/tools/verify_kernels.sh" "${MODE}" &
   GATE_PID=$!
 fi
-run_gate() {   # sets GATE_OK
-  if [ -n "${GATE_PID}" ]; then wait "${GATE_PID}"; else
-    timeout "${GATE_LIMIT}" bash "${S}/tools/verify_kernels.sh" "${MODE}"; fi && GATE_OK=1 || GATE_OK=""
+run_gate() {   # sets GATE_OK, and GATE_NOTE when the time limit stopped the gate (exit 124)
+  local rc=0
+  if [ -n "${GATE_PID}" ]; then wait "${GATE_PID}" || rc=$?; else
+    timeout "${GATE_LIMIT}" bash "${S}/tools/verify_kernels.sh" "${MODE}" || rc=$?; fi
+  GATE_OK=""; GATE_NOTE=""
+  [ "${rc}" -eq 0 ] && GATE_OK=1
+  [ "${rc}" -eq 124 ] && { echo; GATE_NOTE="stopped at the limit of ${GATE_LIMIT} s"; }
+  return 0
 }
 fail_publish() {   # a failure before publishing: still report the gate when it runs alongside
   [ -n "${GATE_PID}" ] && { status "RUNNING gate (publishing failed: $1)"; run_gate; }
@@ -339,6 +345,6 @@ if [ -n "${GATE_OK}" ] && [ -n "${EXPORT_ENV}" ]; then
     EXTRA="${EXTRA} (kernel pass not valid after the gate; KERNEL_PASS.json not published)"
   fi
 fi
-[ -n "${GATE_OK}" ] || finish "PUBLISHED ${SHORT}:${COMMITTED:- nothing to commit}${FINDINGS}, gate FAIL: $(grep -E 'FAIL$' "${RUN}/log.txt" | grep -oE '^[0-9]+[a-z]*' | tr '\n' ' ')" 1
+[ -n "${GATE_OK}" ] || finish "PUBLISHED ${SHORT}:${COMMITTED:- nothing to commit}${FINDINGS}, gate FAIL: $(grep -E 'FAIL$' "${RUN}/log.txt" | grep -oE '^[0-9]+[a-z]*' | tr '\n' ' ')${GATE_NOTE}" 1
 [ -z "${FINDINGS}" ] || finish "PUBLISHED ${SHORT}:${COMMITTED:- nothing to commit}${FINDINGS}, gate PASS${EXTRA}" 1
 finish "PASS ${SHORT}:${COMMITTED:- nothing to commit}${EXTRA}" 0
