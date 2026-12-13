@@ -14,17 +14,22 @@ sig
   val numericEntry : int -> module -> string -> DependentSyntax.Term * DependentSyntax.Term * string list
   val interpretNats : int -> module -> string -> int list -> IntInf.int
   val names : module -> string list
+  (* Name, closed checked type, and the body as written: earlier names still occur in it.
+     The compiler (program/compiler/) reads these, so it sees only checked definitions. *)
+  val definitions : module -> (string * DependentSyntax.Term * DependentSyntax.Term) list
 end;
 structure ODLModule :> ODL_MODULE =
 struct
   open DependentSyntax
   exception ModuleError of string
-  type module = (string * Term * Term) list
-  fun names entries = List.map #1 entries
-  fun declarations (entries : module) = List.map (fn (name, ty, _) => (name, ty)) entries
-  fun find entries name =
-    case List.find (fn (n, _, _) => n = name) entries of
-      SOME entry => entry
+  (* name, closed type, closed body, body as written *)
+  type module = (string * Term * Term * Term) list
+  fun names (entries : module) = List.map #1 entries
+  fun declarations (entries : module) = List.map (fn (name, ty, _, _) => (name, ty)) entries
+  fun definitions (entries : module) = List.map (fn (name, ty, _, body) => (name, ty, body)) entries
+  fun find (entries : module) name =
+    case List.find (fn (n, _, _, _) => n = name) entries of
+      SOME (n, ty, closed, _) => (n, ty, closed)
     | NONE => raise ModuleError ("Unknown entry point: " ^ name)
   fun entryType entries name = #2 (find entries name)
   fun ascribe (_, ty, body) = Let ("_module", ty, body, Var "_module")
@@ -73,11 +78,11 @@ struct
       (* [WHY] Stored bodies are closed, so sequential substitution cannot
          capture variables or introduce dependencies on later declarations. *)
       fun close entries term = List.foldl
-        (fn (entry as (n, _, _), t) =>
+        (fn ((n, ty, body, _), t) =>
           (* Preserve a declaration's checked dependent type during inference.
              Raw inlining of a pair body would forget its dependent Sigma
              ascription and infer only a non-dependent product. *)
-          DependentEval.subst n (ascribe entry) t) term entries
+          DependentEval.subst n (ascribe (n, ty, body)) t) term entries
       fun add (decl, entries) =
         let
           fun bind ps body = List.foldr (fn ((n, a), b) => Lam (n, a, b)) body ps
@@ -86,7 +91,7 @@ struct
               ValDecl (n, a, b) => (n, b, SOME a)
             | FunDecl (n, ps, a, b) => (n, bind ps b, SOME (bindTy ps a))
             | TypeDecl (n, ps, b) => (n, bind ps b, NONE)
-          val _ = if List.exists (fn (n, _, _) => n = name) entries
+          val _ = if List.exists (fn (n, _, _, _) => n = name) entries
                   then raise ModuleError ("Duplicate declaration: " ^ name) else ()
           val closed = close entries body
           val ty = case annotation of
@@ -107,6 +112,6 @@ struct
                 in inferred end
           val _ = if null (DependentEval.freeVars closed) andalso null (DependentEval.freeVars ty)
                   then () else raise ModuleError ("Open declaration: " ^ name)
-        in entries @ [(name, ty, closed)] end
+        in entries @ [(name, ty, closed, body)] end
     in List.foldl add [] decls end
 end;
