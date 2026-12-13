@@ -1533,7 +1533,6 @@ sig
   val PowDef : LVariable -> Class.Expression -> Thm
 
   val show_proof : Thm -> unit; (* it shows IF it can *)
-  val prf_show   : Thm -> unit; (* it shows IF it can, different presenttation *)
 end;
 
 signature ThmWithPrf =

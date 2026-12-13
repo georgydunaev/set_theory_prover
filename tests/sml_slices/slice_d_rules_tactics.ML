@@ -3,8 +3,7 @@
   Standalone polyc Test Entrypoint -- Slice D (00_preamble .. 08_tactics)
   Verifies:
     - Core MKTD1-system sequent rules (Ident, ImplR, Cut, AndR)
-    - Proof verification pipeline (Thm.checkPipeline: syntacticVerifyPass,
-      axiomDischargePass)
+    - Proof verification pipeline (Thm.checkPipeline)
     - Backward tactics (Ident_tac, ImplR_tac) and Validation reconstruction
 **)
 
@@ -25,7 +24,7 @@ fun main () : unit =
     val idThm = Thm.Ident thTau fmPhi
     val idPrf = Thm.prf idThm
     val (checkedIdThm, _) = Thm.checkPipeline idPrf
-    val _ = assertSliceD "Ident theorem passes 3-pass Thm.checkPipeline"
+    val _ = assertSliceD "Ident theorem passes Thm.checkPipeline"
               (Thm.Stmt_Expression checkedIdThm = Thm.Stmt_Expression idThm)
 
     (* 2. Sequent rule ImplR: [] |- (phi --> phi) *)

@@ -12,19 +12,16 @@
    `type Thm = Stmt.Expression * Prf` was transparent, so any SML code could
    build `(anyStmt, anyPrf) : Thm`.  Never make Thm transparent again; add new
    rules to this signature instead.  Generic pairing helpers (par, par2, par3,
-   app) and internal checker helpers (calcPlusT, calcPlusV) are not exported. *)
+   app) are not exported. *)
 signature THM_KERNEL =
 sig
   type Thm
-  datatype PrePrint = CStage of int * Stmt.Expression
 
   
   val Stmt_Expression : Thm -> Stmt.Expression
   val prf : Thm -> Prf
   val Thm_show : Thm -> unit
   val show_proof : Thm -> unit
-  val prf_show : Thm -> unit
-  val prf_show' : Thm -> unit
 
   (* proof checkers: the only way to turn a Prf into a Thm *)
   (* Display one inference using the already displayed conclusions of its premises.
@@ -35,11 +32,8 @@ sig
   val derive_in : Stmt.Expression list -> Prf -> Stmt.Expression
   val check : Prf -> Thm
   val slow_check : Prf -> Thm
-  val checkPlus : int -> Prf -> int -> Thm * (int * Thm * int) list
   val checkPipeline : Prf -> Thm * (int * Thm * int) list
-  val axiomDischargePass : int -> Prf -> int -> Thm * (int * Thm * int) list
   val syntacticVerifyPass : Prf -> bool
-  val solveTrivialSubgoal : Theory.Expression -> Truth.Expression list -> Truth.Expression -> Thm option
 
   (* proof inspection *)
   val axioms_used : Prf -> string list
@@ -66,14 +60,11 @@ sig
      recorded as one use of the derived rule nm (PAlias_prf): the body is rule applied to the
      premises' statements as slots, and the premises' proofs are kept once, beside it. *)
   val alias : string -> (Thm list -> Thm) -> Thm list -> Thm
-  val linearize : int -> Prf -> (int * Prf) list
   val prf_node_count : Prf -> int
   val prf_expanded_node_count : Prf -> int
   val prf_tree_summary : int -> Prf -> string
-  val print_line_of_proof : int -> Prf -> unit
   val add_unique_str : string -> string list -> string list
   val merge_unique_strs : string list -> string list -> string list
-  val repeat : ('a -> 'a) -> int -> 'a -> 'a
 
   (* disabled development escape hatch: always raises *)
   val cheat : Theory.Expression -> Ctx.Expression -> Truth.Expression -> Thm
@@ -954,267 +945,16 @@ struct
 
 
 
-  fun linearize (n:int) (p:Prf) : (int*Prf) list = (
-    (n,p)::(List.concat (map (linearize (n+1)) (prev_proofs p)))
-  );
+  (* prints every step of the proof, premises first, one bar per level; the premises of a proof
+     alias are shown, its body (whose slots have no statement of their own) is not *)
+  fun show_proof (th : Thm) : unit =
+    let
+      fun go n (q as Prf_id p) =
+        (List.app (go (n + 1)) (case p of PAlias_prf (_, ps, _) => ps | _ => prev_proofs q);
+         print (concat (List.tabulate (n, fn _ => "|")));
+         Thm_show (check q))
+    in go 0 (prf th) end;
 
-  fun prf_show' (t:Thm) = (
-   (*
-   Thm_show t;
-   map (prf_show' o check) (prev_proofs (Thm.prf t));
-   *)
-   ()
-  );
-
-  fun print_line_of_proof (n:int) (p:Prf) : unit = (
-    print (concat (List.tabulate (n, fn _ => "|")));
-    (*print "*";*)
-    (Thm_show o check) p;
-    ()
-  );
-
-  fun prf_show (th:Thm) = (
-   (*li := [];*)
-   (*prf_show' t*)
-   let
-     val li = (linearize 0 (prf th));
-   in
-     List.app (fn (n,p) => print_line_of_proof n p) (List.rev li)
-   end;
-   ()
-  );
-
-  (** Everything connected with various printings of Theorems & Proofs **)
-
-  fun head_ln ([] : (int * Thm * int) list) : int = 0
-    | head_ln ((_, _, n) :: _) = n
-
-  fun calcPlusT (acc:int) (p:Prf) (ln:int)
-  (ForaL_f: (Truth.Expression expression) -> Large.Obj.Expression -> Variable -> Thm -> Thm) A (va:Large.Obj.Expression) x =
-    let
-      val (oldthm, h) = (checkPlus acc (p) ln)
-      val oldln = head_ln h
-      val newthm = (ForaL_f A va x oldthm)
-    in (newthm, (acc,oldthm,oldln+ln+1)::h) end
-  and calcPlusV (acc:int) (p:Prf) (ln:int)
-  (ForaR_f: (Truth.Expression expression) -> Variable -> Variable -> Huge_Col_Expre sion-> Thm -> Thm) A (y: Variable) x ty =
-    let
-      val (oldthm, h) = (checkPlus acc p ln)
-      val oldln = head_ln h
-      val newthm = (ForaR_f A y x ty oldthm)
-    in (newthm, (acc,oldthm,oldln+ln+1)::h) end
-  and checkPlus (acc:int) (Prf_id p:Prf) (ln:int): Thm * ((int * Thm * int) list) =
-  case p of
-    PA0_prf => (A0_closed, [])
-  | PA1_prf => (A1_closed, [])
-  | PA2_prf => (A2_closed, [])
-  | PA3_prf => (A3_closed, [])
-  | PA4_prf => (A4_closed, [])
-  | PA5_prf => (A5_closed, [])
-  | PA6_prf => (A6_closed, [])
-  | PA7_prf => (A7_closed, [])
-  | PA8_prf => (A8_closed, [])
-  | PA9_prf => (A9_closed, [])
-  | PA10_prf => (A10_closed, [])
-  | PA11_prf => (A11_closed, [])
-  | PA12_prf => (A12_closed, [])
-  | PA13_prf => (A13_closed, [])
-  | PIdent_prf (th,a) => (Ident th a, [])
-  | PImplR_prf p => (
-    let
-      val (oldthm, h) = (checkPlus acc p ln)
-      val oldln = head_ln h
-      val newthm = ImplR oldthm
-    in
-      (newthm, (acc,oldthm, oldln+ln+1)::h) 
-    end)
-  | PAnd1L_prf (f,p) => (
-    let
-      val (oldthm, h) = (checkPlus acc p ln)
-      val oldln = head_ln h
-      val newthm = And1L f oldthm
-    in
-      (newthm, (acc,newthm, oldln+ln+1)::h) 
-    end)
-  | PAnd2L_prf (f,p) => (
-    let
-      val (oldthm, h) = (checkPlus acc p ln)
-      val oldln = head_ln h
-      val newthm = And2L f oldthm
-    in
-      (newthm, (acc,newthm, oldln+ln+1)::h) 
-    end)
-  | PAndR_prf (p1,p2) => (
-    let
-      val (th1, h1) = checkPlus acc p1 ln
-      val (th2, h2) = checkPlus acc p2 ln
-      val newthm = AndR th1 th2
-      val oldln1 = head_ln h1
-      val oldln2 = head_ln h2
-      val maxln = if oldln1 > oldln2 then oldln1 else oldln2
-    in
-      (newthm, (acc, newthm, maxln+ln+1)::(h1 @ h2))
-    end)
-
-  | POr1R_prf (f,p) => (
-    let
-      val (oldthm, h) = (checkPlus acc p ln)
-      val oldln = head_ln h
-      val newthm = Or1R f oldthm
-    in
-      (newthm, (acc,newthm, oldln+ln+1)::h) 
-    end)
-  | POr2R_prf (f,p) => (
-    let
-      val (oldthm, h) = (checkPlus acc p ln)
-      val oldln = head_ln h
-      val newthm = Or2R f oldthm
-    in
-      (newthm, (acc,newthm, oldln+ln+1)::h) 
-    end)
-  | POrL_prf (p1,p2) => (
-    let
-      val (th1, h1) = checkPlus acc p1 ln
-      val (th2, h2) = checkPlus acc p2 ln
-      val newthm = OrL th1 th2
-      val oldln1 = head_ln h1
-      val oldln2 = head_ln h2
-      val maxln = if oldln1 > oldln2 then oldln1 else oldln2
-    in
-      (newthm, (acc, newthm, maxln+ln+1)::(h1 @ h2))
-    end)
-
-  | PNegR_prf p => (
-    let
-      val (oldthm, h) = (checkPlus acc p ln)
-      val oldln = head_ln h
-      val newthm = NegR oldthm
-    in
-      (newthm, (acc,newthm, oldln+ln+1)::h) 
-    end)
-  | PNegL_prf (f,p) => (
-    let
-      val (oldthm, h) = (checkPlus acc p ln)
-      val oldln = head_ln h
-      val newthm = NegL f oldthm
-    in
-      (newthm, (acc,newthm, oldln+ln+1)::h) 
-    end)
-
-  | PForaL_prf (A,va,x,p) => (calcPlusT acc p ln ForaL A va x)
-  | PExisR_prf (A,va,x,p) => (calcPlusT acc p ln ExisR A va x)
-  | PForaR_prf (A,y,x,ty,p) => (calcPlusV acc p ln ForaR A y x ty)
-  | PExisL_prf (A,y,x,ty,p) => (calcPlusV acc p ln ExisL A y x ty)
-  | PWeakening_prf (A, p1) => (
-    let
-      val (oldthm, h) = checkPlus acc p1 ln
-      val oldln = head_ln h
-      val newthm = Weakening A oldthm
-    in
-      (newthm, (acc, newthm, oldln+ln+1)::h)
-    end)
-  | PWeak_prf (l, p1) => (
-    let
-      val (oldthm, h) = checkPlus acc p1 ln
-      val oldln = head_ln h
-      val newthm = Weak l oldthm
-    in
-      (newthm, (acc, newthm, oldln+ln+1)::h)
-    end)
-  | PInCtx_prf (l, p1) => (
-    let
-      val (oldthm, h) = checkPlus acc p1 ln
-      val oldln = head_ln h
-      val newthm = InCtx l oldthm
-    in
-      (newthm, (acc, newthm, oldln+ln+1)::h)
-    end)
-  | POmnis_prf p1 => (
-    let
-      val (oldthm, h) = checkPlus acc p1 ln
-      val oldln = head_ln h
-      val newthm = Omnis oldthm
-    in
-      (newthm, (acc, newthm, oldln+ln+1)::h)
-    end)
-  | PInT_prf p1 => (
-    let
-      val (oldthm, h) = checkPlus acc p1 ln
-      val oldln = head_ln h
-      val newthm = InT oldthm
-    in
-      (newthm, (acc, newthm, oldln+ln+1)::h)
-    end)
-  | PCredo_prf p1 => (
-    let
-      val (oldthm, h) = checkPlus acc p1 ln
-      val oldln = head_ln h
-      val newthm = Credo oldthm
-    in
-      (newthm, (acc, newthm, oldln+ln+1)::h)
-    end)
-  | PMP_prf (p1, p2) => (
-    let
-      val (th1, h1) = checkPlus acc p1 ln
-      val (th2, h2) = checkPlus acc p2 ln
-      val newthm = MP th1 th2
-      val oldln1 = head_ln h1
-      val oldln2 = head_ln h2
-      val maxln = if oldln1 > oldln2 then oldln1 else oldln2
-    in
-      (newthm, (acc, newthm, maxln+ln+1)::(h1 @ h2))
-    end)
-  | PCut_prf (p1, p2) => (
-    let
-      val (th1, h1) = checkPlus acc p1 ln
-      val (th2, h2) = checkPlus acc p2 ln
-      val newthm = Cut th1 th2
-      val oldln1 = head_ln h1
-      val oldln2 = head_ln h2
-      val maxln = if oldln1 > oldln2 then oldln1 else oldln2
-    in
-      (newthm, (acc, newthm, maxln+ln+1)::(h1 @ h2))
-    end)
-  | PImplL_prf (p1, p2) => (
-    let
-      val (th1, h1) = checkPlus acc p1 ln
-      val (th2, h2) = checkPlus acc p2 ln
-      val newthm = ImplL th1 th2
-      val oldln1 = head_ln h1
-      val oldln2 = head_ln h2
-      val maxln = if oldln1 > oldln2 then oldln1 else oldln2
-    in
-      (newthm, (acc, newthm, maxln+ln+1)::(h1 @ h2))
-    end)
-  | PComprAx_prf x => (ComprAx_closed x, [])
-  | PEpsIndAx_prf => (EpsIndAx_closed, [])
-  | PPowSetAx_prf => (PowSetAx_closed, [])
-  | PIffFwd_prf => (IffFwd_closed, [])
-  | PIffBwd_prf => (IffBwd_closed, [])
-  | PIffIntro_prf => (IffIntro_closed, [])
-  | PKernelDef_prf (nm, vars) => (KernelDefByName nm vars, [])
-  | PLeftInSoundAx_prf => (LeftInSoundAx_closed, [])
-  | PRightInSoundAx_prf => (RightInSoundAx_closed, [])
-  | PHeredityAx_prf => (HeredityAx_closed, [])
-  | PSizeLimAx_prf => (SizeLimAx_closed, [])
-  | PPairSetAx_prf => (PairSetAx_closed, [])
-  | POmegaSetAx_prf => (OmegaSetAx (), [])
-  | PThm_prf nm => ((#stmt (named_entry nm), Prf_id (PThm_prf nm)), [])
-  | PAlias_prf _ => ((derive (Prf_id p), Prf_id p), [])
-  | PSlot_prf _ => raise (excErr "checkPlus: PSlot_prf outside a proof alias")
-  | PReflDec_prf p => (ReflDec p, [])
-  | PIfDef_prf (phi, A, B, z) => (IfDef phi A B z, [])
-  | PTarskiAx_prf => (TarskiAx (), [])
-  | PEpsChoiceAx_prf x => (EpsChoiceAx_closed x, [])
-  | PEpsClassAx_prf x => (EpsClassAx_closed x, [])
-  | PSigmaAx_prf (phi, t, x) => (SigmaAx phi t x, [])
-  | PSigmaClassAx_prf (a, t, x) => (SigmaClassAx a t x, [])
-  | PZetaAx_prf (x, t) => (ZetaAx_closed x t, [])
-  | PZetaClassAx_prf (a, t, x, z) => (ZetaClassAx a t x z, [])
-  | PBinderDef_prf (n, x, phi, aux) => (BinderDef n x phi aux, [])
-;
-
-  (* Ticket 7511: Modular 3-Pass Proof Checking Pipeline & Fast Subgoal Solver *)
   fun syntacticVerifyRule (Prf_id p : Prf) : bool =
     case p of
         PA0_prf => true
@@ -1289,24 +1029,13 @@ struct
       | PBinderDef_prf (n, _, phi, _) => KernelDefinitions.is_binder_definition n andalso KernelDefinitions.is_object_level_fm0 phi
   fun syntacticVerifyPass (p : Prf) : bool = List.all syntacticVerifyRule (distinct_nodes p);
 
-  fun axiomDischargePass (acc: int) (p: Prf) (ln: int) : Thm * ((int * Thm * int) list) =
-    checkPlus acc p ln;
-
-  (* [WHY] #8082: checkPipeline verifies syntacticVerifyPass and
-     bottom-up rule derivation (derive) in O(N) time without building the O(N^2)
-     intermediate (int * Thm * int) list trace of checkPlus (which caused 25,000-node
-     congruence proofs in eq_subst.ML to allocate 300M+ list cells). *)
+  (* [WHY] #8082: the side conditions of every rule (syntacticVerifyPass), then the derivation of
+     the statement; the list is empty (it was a trace of the steps). *)
   fun checkPipeline (p: Prf) : Thm * ((int * Thm * int) list) =
     if syntacticVerifyPass p then
       (check p, [])
     else
       raise (excErr "checkPipeline: verification pass failed");
-
-  fun solveTrivialSubgoal (th: Theory.Expression) (ctx: Truth.Expression list) (goal: Truth.Expression) : Thm option =
-    if Truth_Expression_in goal ctx then
-      SOME (Weak (EInject (HX (XCtx_of_formulas ctx))) (Ident th goal))
-    else
-      NONE;
 
   fun add_unique_str (s: string) (acc: string list) : string list =
     if List.exists (fn x => x = s) acc then acc else acc @ [s];
@@ -1480,39 +1209,6 @@ struct
       "(* Total kernel Prf nodes: " ^ Int.toString (prf_node_count prf_root) ^ " *)\n" ^
       go 0 prf_root
     end;
-
-  (*List.last ((0,oldthm,0)::h)*)
-      (*List.hd (List.concat [h, [(0,oldthm,0)]])*)
-  (* of Stmt_Expression * Prf *)
-  (* for printing purposes *)
-  datatype PrePrint =
-    CStage of int * Stmt.Expression (* \209\131\209\128\208\190\208\178\208\181\208\189\209\140 \209\129\208\187\208\190\208\182\208\181\208\189\208\189\208\190\209\129\209\130\208\184 \208\184 \208\178\209\139\209\128\208\176\208\182\208\181\208\189\208\184\208\181*)
-  ;
-
-  fun repeat f n x = (
-  case n of
-    0 => x
-  | n => repeat f (n-1) (f x)
-  );
-
-
-  fun show_proof shen_test_thm : unit = (
-  let
-    val shen_prf:Prf = (prf shen_test_thm);
-    val (tmp_th, li) = (checkPlus 0 shen_prf 0);
-    val li = (0,tmp_th, (length li)+1)::li; (* List.concat [li , [(0,tmp_th)]];*)
-    val li = List.rev li;
-    val m = (map (fn (i,t,ln) =>
-      let
-        val _ = print ((Int.toString ln)^(repeat (fn y => y^"|") (i+1) "\t"))
-      in
-        Thm_show t
-      end
-    ) li)
-  in
-    ()
-  end
-  );
 
 end; 
 
