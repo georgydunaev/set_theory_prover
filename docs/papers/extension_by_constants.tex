@@ -13,7 +13,7 @@ gives no new theorems without $c$. The proof is a transformation of derivations 
 covers theories with comprehension, where the new constant may occur in the comprehended formula. We then look at the systems:
 the constant $\omega$ of \NBGT, the choice operator of \BASE{} (which turns out to be a constant in disguise), the class epsilon of
 \MKTDone{} (which is not), and the postulated constants of \MKTDthree. An example shows why the
-existence proof is needed: \BASE{} does not prove that there is a set. The proofs are on paper; where a theorem accepted by a kernel is used, this is said.
+existence proof is needed: \BASE{} does not prove that there is a set. The proofs are on paper; where a statement also exists as a kernel derivation, its name and status are given.
 \end{abstract}
 
 \section{The theorem}
@@ -136,7 +136,7 @@ $g=\{p\mid\exists x.\,(\ab{Set}(x)\wedge\varepsilon(x)\in x\wedge p=\pair x{\var
 Then $y\in x$ by \code{global\_choice}, so $y$ is a set, $\pair xy$ is a set, and $\pair xy\in g$. If also $y'\in x$ and $\pair x{y'}\in g$, then
 $\pair x{y'}=\pair{x'}{\varepsilon(x')}$ for a set $x'$ with $\varepsilon(x')\in x'$. All four components are sets, so $x=x'$ and $y'=\varepsilon(x')=\varepsilon(x)=y$. This uses that in \BASE{} a pair of sets is a set
 and that pairs of sets are injective; in \sourcefile{program/base/base_pairs.ML}{base/base\_pairs.ML} these are the theorems
-\code{pair\_of\_sets\_is\_set} and \code{pair\_injective}.
+\kernelthm{pair_of_sets_is_set} and \kernelthm{pair_injective}.
 
 \emph{From left to right.} Let $\BASE_G$ be \BASE{} without $\varepsilon$ and \code{global\_choice}, with a constant $G$ and the axiom $\gamma(G)$. For a term $x$ let
 \[

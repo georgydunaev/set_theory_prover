@@ -1,0 +1,311 @@
+\documentclass[11pt,a4paper]{article}
+\input{common.tex}
+\title{The Inference of MKT Modelled inside MKT}
+\papersummary{Formulas and derivations of Morse-Kelley class theory with Tarski's axiom as sets of the same theory: codes, substitution, the class of provable formulas, the deduction theorem, and a proof inside MKT that Morse-Kelley without Tarski's axiom is consistent.}
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{abstract}
+\MKT{} is Morse--Kelley class theory with global choice and Tarski's axiom, in the form of the system \BASE. We describe its formulas and
+its inference by sets, inside \MKT{} itself. A derivation is not needed as an object: the class $\ab{Prov}$ of provable codes is the
+least class that contains the codes of the axioms and is closed under the two rules. We prove that whatever \MKT{} proves it also proves
+to be in $\ab{Prov}$, that $\ab{Prov}$ satisfies modus ponens and the deduction theorem, and that every set universe gives a truth
+definition. It follows that \MKT{} proves the consistency of Morse--Kelley theory without Tarski's axiom. The proofs are on paper.
+Section~\ref{sec:kernel} says which of the first steps exist as kernel derivations.
+\end{abstract}
+
+\section{The theory}\label{sec:theory}
+
+\BASE{} has one sort, classes. Its terms are variables, class terms $\{x\mid\varphi\}$ and $\varepsilon(t)$; its formulas are built from $\bot$, $s\in t$,
+$s=t$ with $\to$ and $\forall$. $\ab{Set}(x)$ is $\exists y\,(x\in y)$, $\forall_S$ and $\exists_S$ quantify over sets, and
+$\pair xy=\{\{x\},\{x,y\}\}$. The axioms of class theory are \code{extensionality}, \code{comprehension} $\forall x\,(x\in\{y\mid F(y)\}\leftrightarrow\ab{Set}(x)\wedge F(x))$,
+\code{replacement}, \code{union}, \code{regularity}, \code{global\_choice} and
+\[
+\code{tarski}:\quad\forall_Sx\,\exists_Su\,(x\in u\wedge\ab{ClassUniverse}(u)).
+\]
+Here $\ab{ClassUniverse}(u)$ is the conjunction of: $\omega\in u$; members of members of $u$ are in $u$ (\emph{transitive}); subclasses of members of $u$
+are in $u$ (\emph{hereditary}); $x\in u\to\Pow x\in u$ (\emph{powerful}); $x,y\in u\to\{x,y\}\in u$ (\emph{pairful}); and
+\[
+\text{(\emph{tight})}\qquad\forall b\subseteq u\,\big(b\in u\leftrightarrow\neg\,\ab{Injects}(u,b)\big),
+\]
+where $\ab{Injects}(u,b)$ says that there is an injective class function from $u$ to $b$.
+
+\BASE{} does not prove that there is a set (the structure with one element $e\notin e$ satisfies all axioms, see
+\sitelink{papers/extension_by_constants.pdf}{\emph{Extension by Constants}}). In this paper \MKT{} is
+\BASE{} with the additional axiom $\exists x.\,\ab{Set}(x)$.
+
+\paragraph{Elementary facts.} We use freely that \MKT{} proves: a subclass of a set is a set; $\Pow x$, $\{x,y\}$, $\pair xy$ are
+sets for sets $x,y$; pairs of sets are injective; $x\notin x$; $x\cup\{x\}$ is a set for a set $x$; $\emptyset$ and $\omega$ are sets. We add: \emph{$x\times y$ is a set for sets $x$, $y$}. Proof: let $u$ be a class universe with $\{x,y\}\in u$. By transitivity
+$x,y\in u$ and $x,y\subseteq u$; by pairful $x\times y\subseteq u$. So $x\times y$ is a set. Hence also the class $y^x$ of functions from $x$ to $y$, a subclass of $\Pow(x\times y)$, is a set.
+
+On $\omega=\{n\mid n\text{ is in every inductive class}\}$ there is induction for every formula. Write $0=\emptyset$ and $n+1=n\cup\{n\}$. Then $0\ne n+1$, and $n+1=m+1$ implies $n=m$: otherwise $n\in m$ and
+$m\in n$, against \code{regularity} for $\{n,m\}$. By induction every $n\in\omega$ is a transitive subset of $\omega$, and $i\in n+1$ iff $i\in n$ or $i=n$.
+
+\paragraph{Least classes.} Let $\Phi$ be finitely many closure conditions ``if $e_1,\dots,e_k\in Q$ [and $\theta$], then $h(e_1,\dots,e_k)\in Q$'' with $h(\vec e)$ a set. Put
+\[
+\mathrm{lfp}(\Phi)=\{e\mid\forall Q\,(Q\text{ is closed under }\Phi\to e\in Q)\}.
+\]
+By comprehension, with a quantifier over classes inside, this class exists. It is closed under $\Phi$, and it is contained in every closed class: this is \emph{induction}, and it is available
+for every formula, since every formula gives a class. Moreover \emph{inversion} holds: each $e\in\mathrm{lfp}(\Phi)$ is $h(\vec e)$ for some condition of $\Phi$ with $\vec e\in\mathrm{lfp}(\Phi)$ and $\theta$. Otherwise
+$\mathrm{lfp}(\Phi)\setminus\{e\}$ would be closed and smaller.
+
+\section{Codes of expressions}
+
+As in the kernel of \BASE, bound variables are indices that count binders (locally nameless), and free variables are names. Put
+\[
+\begin{array}{@{}l@{\qquad}l@{\qquad}l@{}}
+\dot x_n=\pair0n & \dot{\#}_i=\pair1i & \dot{\{}a\dot{\}}=\pair2a\\[2pt]
+\dot\varepsilon a=\pair3a & \dot\bot=\pair40 & a\mathrel{\dot\in}b=\pair5{\pair ab}\\[2pt]
+a\mathrel{\dot=}b=\pair6{\pair ab} & a\mathrel{\dot\to}b=\pair7{\pair ab} & \dot\forall a=\pair8a
+\end{array}
+\]
+with the numerals $0,\dots,8$, and let $\ab{Exp}$ be the least class that contains $\dot x_n$, $\dot\#_n$ ($n\in\omega$) and $\dot\bot$ and is closed under the other operations.
+
+\begin{lemma}\label{lem:exp}
+$\ab{Exp}$ is a set. The nine operations are injective on sets and have disjoint ranges.
+\end{lemma}
+\begin{proof}
+Let $u$ be a set with $\ab{ClassUniverse}(u)$. As $\omega\in u$ and $u$ is transitive, $\omega\subseteq u$. By pairful $u$ is closed under pairs, so under the nine operations with $n\in\omega$. By induction $\ab{Exp}\subseteq u$.
+The second claim follows from the injectivity of pairs and the fact that $0,\dots,8$ are different.
+\end{proof}
+
+\begin{lemma}[Recursion on expressions]\label{lem:rec}
+Let $H_k$ be definable operations on sets with set values, one for each operation $c_k$ above. There is exactly one class function $F$ on $\ab{Exp}$ with
+$F(c_k(\vec a))=H_k(\vec a,F(\vec a))$ for all $\vec a\in\ab{Exp}$ (for $\dot x_n$, $\dot\#_n$, $\dot\bot$: $F(c_k(n))=H_k(n)$).
+\end{lemma}
+\begin{proof}
+Let $F$ be the least class closed under: if $\pair{a_i}{v_i}$ are in it, then $\pair{c_k(\vec a)}{H_k(\vec a,\vec v)}$ is in it. By induction over $\ab{Exp}$ we show that for each $e$ there is exactly one $v$
+with $\pair ev\in F$. Existence is clear. Uniqueness: let $e=c_k(\vec a)$ and $\pair ev\in F$. By inversion $\pair ev=\pair{c_l(\vec b)}{H_l(\vec b,\vec w)}$ with $\pair{b_i}{w_i}\in F$. By Lemma~\ref{lem:exp} $l=k$ and
+$\vec b=\vec a$. By the induction hypothesis $w_i$ is the unique value at $a_i$. So $v=H_k(\vec a,\vec w)$ is determined. Uniqueness of the function $F$ is another induction.
+\end{proof}
+
+\paragraph{Well-formed expressions.} Let $\ab{Wf}$ be the least class of triples $\langle k,d,e\rangle$, read ``$e$ is a term ($k=0$) or a formula ($k=1$) below $d$ binders'', that is closed under, for $n,d\in\omega$:
+\begin{itemize}[nosep]
+\item $\langle0,d,\dot x_n\rangle$; $\langle0,d,\dot\#_i\rangle$ if $i\in d$; $\langle1,d,\dot\bot\rangle$;
+\item from $\langle1,d+1,a\rangle$: $\langle0,d,\dot\{a\dot\}\rangle$ and $\langle1,d,\dot\forall a\rangle$; from $\langle0,d,a\rangle$: $\langle0,d,\dot\varepsilon a\rangle$;
+\item from $\langle0,d,a\rangle,\langle0,d,b\rangle$: $\langle1,d,a\mathrel{\dot\in}b\rangle$ and $\langle1,d,a\mathrel{\dot=}b\rangle$; from $\langle1,d,a\rangle,\langle1,d,b\rangle$: $\langle1,d,a\mathrel{\dot\to}b\rangle$.
+\end{itemize}
+$\ab{Tm}_d$ and $\ab{Fm}_d$ are the classes of $e$ with $\langle0,d,e\rangle\in\ab{Wf}$ and $\langle1,d,e\rangle\in\ab{Wf}$; $\ab{Tm}=\ab{Tm}_0$, $\ab{Fm}=\ab{Fm}_0$. All are subsets of $\ab{Exp}$, and $\ab{Tm}_d\subseteq\ab{Tm}_{d'}$, $\ab{Fm}_d\subseteq\ab{Fm}_{d'}$ for $d\subseteq d'$, by induction on $\ab{Wf}$.
+
+\paragraph{Substitution.} For $t\in\ab{Exp}$ and $n\in\omega$ define by Lemma~\ref{lem:rec} functions $\ab{op}_t(e),\ab{ab}_n(e):\omega\to\ab{Exp}$ (these are sets, because $\omega\times\ab{Exp}$ is). Both leave $\dot\bot$ fixed, commute with $\dot\varepsilon,\dot\in,\dot=,\dot\to$, raise $d$ at binders,
+\[
+\ab{op}_t(\dot\forall a)(d)=\dot\forall\,\ab{op}_t(a)(d+1),\qquad\ab{op}_t(\dot\{a\dot\})(d)=\dot\{\ab{op}_t(a)(d+1)\dot\}\qquad\text{(and so for $\ab{ab}_n$)},
+\]
+and on variables
+\[
+\ab{op}_t(\dot\#_i)(d)=\begin{cases}t&i=d\\\dot\#_i&i\ne d\end{cases}\quad
+\ab{op}_t(\dot x_m)(d)=\dot x_m,\qquad
+\ab{ab}_n(\dot x_m)(d)=\begin{cases}\dot\#_d&m=n\\\dot x_m&m\ne n\end{cases}\quad
+\ab{ab}_n(\dot\#_i)(d)=\dot\#_i.
+\]
+Write $a[t]=\ab{op}_t(a)(0)$ and $\dot\forall x_n.\,a=\dot\forall\,\ab{ab}_n(a)(0)$. These are \code{instantiate} and \code{abstract} of the kernel.
+
+\begin{lemma}\label{lem:wf}
+Let $t\in\ab{Tm}$. If $e\in\ab{Fm}_{d+1}$, then $\ab{op}_t(e)(d)\in\ab{Fm}_d$; if $e\in\ab{Fm}_d$, then $\ab{ab}_n(e)(d)\in\ab{Fm}_{d+1}$. The same holds for $\ab{Tm}$. In particular $a[t]\in\ab{Fm}$ for $a\in\ab{Fm}_1$, and $\dot\forall x_n.\,a\in\ab{Fm}$ for $a\in\ab{Fm}$.
+\end{lemma}
+\begin{proof}
+Induction on $\ab{Wf}$. For $\dot\#_i$ with $i\in d+1$: if $i=d$, the result is $t\in\ab{Tm}\subseteq\ab{Tm}_d$; otherwise $i\in d$. For a binder the hypothesis is about $d+2$ and gives $\ab{op}_t(a)(d+1)\in\ab{Fm}_{d+1}$. The second claim is similar: $\dot x_n$ becomes $\dot\#_d\in\ab{Tm}_{d+1}$. The other cases are immediate.
+\end{proof}
+
+\section{Codes of derivations}\label{sec:prov}
+
+By Lemma~``Schematic form'' of \sitelink{papers/leibniz_equality.pdf}{\emph{Why Leibniz Equality May Be Added}}, \BASE{} proves the same formulas without metavariables as the calculus $\BASE^s$ with the axiom \emph{instances} and the rules \textsc{mp} and \textsc{gen}. We model $\MKT^s$, that is $\BASE^s$ with the axiom
+$\exists x.\,\ab{Set}(x)$. Let $\ab{Ax}$ be the class of the following codes. Abbreviations are used with dots, e.g.\ $\dot\neg a=a\mathrel{\dot\to}\dot\bot$.
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}lll@{}}
+\toprule
+axiom & code & for all \\
+\midrule
+\code{weakening} & $a\mathrel{\dot\to}(b\mathrel{\dot\to}a)$ & $a,b\in\ab{Fm}$ \\
+\code{frege} & $(a\mathrel{\dot\to}(b\mathrel{\dot\to}c))\mathrel{\dot\to}((a\mathrel{\dot\to}b)\mathrel{\dot\to}(a\mathrel{\dot\to}c))$ & $a,b,c\in\ab{Fm}$ \\
+\code{double\_negation} & $\dot\neg\dot\neg a\mathrel{\dot\to}a$ & $a\in\ab{Fm}$ \\
+\code{instantiation} & $\dot\forall a\mathrel{\dot\to}a[t]$ & $a\in\ab{Fm}_1$, $t\in\ab{Tm}$ \\
+\code{quantified\_implication} & $\dot\forall(b\mathrel{\dot\to}a)\mathrel{\dot\to}(b\mathrel{\dot\to}\dot\forall a)$ & $b\in\ab{Fm}$, $a\in\ab{Fm}_1$ \\
+\code{refl} & $t\mathrel{\dot=}t$ & $t\in\ab{Tm}$ \\
+\code{leibniz} & $s\mathrel{\dot=}t\mathrel{\dot\to}(a[s]\mathrel{\dot\to}a[t])$ & $s,t\in\ab{Tm}$, $a\in\ab{Fm}_1$ \\
+\code{comprehension} & $\dot\forall\big(\dot\#_0\mathrel{\dot\in}\dot\{a\dot\}\mathrel{\dot\leftrightarrow}(\dot{\ab{Set}}(\dot\#_0)\mathrel{\dot\wedge}a)\big)$ & $a\in\ab{Fm}_1$ \\
+the others & the codes of the closed axioms & --- \\
+\bottomrule
+\end{tabular}
+\end{center}
+That $b\in\ab{Fm}=\ab{Fm}_0$ in \code{quantified\_implication} is the side condition ``$x$ is not free in $b$'': $b$ has no index that the new quantifier could bind.
+
+\begin{definition}
+For a class $G\subseteq\ab{Fm}$ let $\ab{Prov}(G)$ be the least class that contains $\ab{Ax}\cup G$ and is closed under
+\[
+(\textsc{mp})\ \ a\mathrel{\dot\to}b,\ a\ \Rightarrow\ b\quad(a,b\in\ab{Fm});\qquad(\textsc{gen})\ \ a\ \Rightarrow\ \dot\forall x_n.\,a\quad(a\in\ab{Fm},\ n\in\omega).
+\]
+$\ab{Prov}=\ab{Prov}(\emptyset)$, and $\ab{Con}$ is the sentence $\dot\bot\notin\ab{Prov}$.
+\end{definition}
+By Lemma~\ref{lem:wf} and induction $\ab{Prov}(G)\subseteq\ab{Fm}$, so $\ab{Prov}(G)$ is a set.
+
+\subsection{Every proof has a proof}
+
+Fix an enumeration $x_0,x_1,\dots$ of the names. To each expression $e$ of \BASE{} without metavariables belongs a closed class term $\ulcorner e\urcorner$, built by the operations with dots; e.g.\ $\ulcorner x_2\in x_0\urcorner=\dot x_2\mathrel{\dot\in}\dot x_0$.
+
+\begin{theorem}[Adequacy]\label{thm:d1}
+Let $\varphi$ be a formula without metavariables. If $\MKT\proves\varphi$, then $\MKT\proves\ulcorner\varphi\urcorner\in\ab{Prov}$.
+\end{theorem}
+\begin{proof}
+Let $e$ be an expression with indices below $d$ only. By (outer) induction on $e$, \MKT{} proves $\ulcorner e\urcorner\in\ab{Fm}_d$ or $\in\ab{Tm}_d$. For the result $e'$ of replacing index $d$ by $t$ in $e$ it proves $\ab{op}_{\ulcorner t\urcorner}(\ulcorner e\urcorner)(d)=\ulcorner e'\urcorner$, and similarly for
+$\ab{ab}_n$. Each step is one recursion equation; for the variables, equality and inequality of concrete numerals is provable. So \MKT{} proves that the code of each instance of an axiom is in $\ab{Ax}$. Now use induction on a derivation of $\varphi$ in $\MKT^s$: \textsc{mp} and
+\textsc{gen} are matched by the closure conditions of $\ab{Prov}$.
+\end{proof}
+
+The converse cannot be proved without an assumption about \MKT: if \MKT{} were consistent and nevertheless proved $\neg\ab{Con}$, it would fail for $\varphi=\bot$. With an assumption it is easy:
+
+\begin{proposition}
+Assume in ZFC an inaccessible cardinal $\kappa$ below which the inaccessible cardinals are unbounded. If $\MKT\proves\ulcorner\varphi\urcorner\in\ab{Prov}$, then $\MKT\proves\varphi$.
+\end{proposition}
+\begin{proof}
+By the paper \sitelink{models/base_model.pdf}{\emph{Models of BASE}} $V_{\kappa+1}$ is a model of \BASE; it contains sets, so it is a model of \MKT. Quantifiers over classes range there over \emph{all} subsets of $V_\kappa$. So $\omega$ is the real $\omega$, and each least class is the really least one. Hence the value of $\ab{Prov}$ is the set of codes of
+formulas derivable in $\MKT^s$. As $\ulcorner\varphi\urcorner\in\ab{Prov}$ is true there, $\varphi$ is derivable.
+\end{proof}
+
+\subsection{Reasoning about provability inside MKT}
+
+\begin{theorem}\label{thm:ded}
+\MKT{} proves, for all classes $G\subseteq\ab{Fm}$ and $a,b\in\ab{Fm}$:
+\begin{enumerate}[nosep]
+\item if $a\mathrel{\dot\to}b\in\ab{Prov}(G)$ and $a\in\ab{Prov}(G)$, then $b\in\ab{Prov}(G)$;
+\item (finite use of hypotheses) if $b\in\ab{Prov}(G)$, there is a finite $G_0\subseteq G$ with $b\in\ab{Prov}(G_0)$;
+\item (deduction theorem) if $\ab{ab}_n(a)(0)=a$ for all $n$, that is, if $a$ has no names, then $b\in\ab{Prov}(G\cup\{a\})$ iff $a\mathrel{\dot\to}b\in\ab{Prov}(G)$;
+\item $\ab{Con}$ iff $\ab{Prov}\ne\ab{Fm}$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(1) is a closure condition. (2) Induction: the class of $b$ for which such a $G_0$ exists contains $\ab{Ax}$ (with $G_0=\emptyset$) and $G$ (with $\{b\}$) and is closed under \textsc{gen}, and under \textsc{mp} by the union of two finite sets.
+
+(3) From right to left by \textsc{mp}. From left to right let $Q$ be the class of $b\in\ab{Fm}$ with $a\mathrel{\dot\to}b\in\ab{Prov}(G)$. If $b\in\ab{Ax}\cup G$, then $b\in Q$ by \code{weakening} and \textsc{mp}. $a\in Q$, since $a\mathrel{\dot\to}a$ follows from \code{weakening} and \code{frege} in the usual way. $Q$ is closed under
+\textsc{mp} by \code{frege}. Let $b\in Q$. By \textsc{gen} $\dot\forall\,\ab{ab}_n(a\mathrel{\dot\to}b)(0)\in\ab{Prov}(G)$, and this code is $\dot\forall(a\mathrel{\dot\to}b')$ with $b'=\ab{ab}_n(b)(0)\in\ab{Fm}_1$. By \code{quantified\_implication}, where $a\in\ab{Fm}$, and \textsc{mp}, $a\mathrel{\dot\to}\dot\forall b'\in\ab{Prov}(G)$. So
+$\dot\forall x_n.\,b\in Q$. By induction $\ab{Prov}(G\cup\{a\})\subseteq Q$.
+
+(4) If $\dot\bot\in\ab{Prov}$ and $a\in\ab{Fm}$, then $\dot\neg a\mathrel{\dot\to}\dot\bot\in\ab{Prov}$ by \code{weakening}, and $a\in\ab{Prov}$ by \code{double\_negation}. The converse holds because $\dot\bot\in\ab{Fm}$.
+\end{proof}
+
+\section{Truth in a set universe}
+
+A truth definition for \emph{all} classes cannot exist in \MKT{} (Tarski). For the subclasses of a \emph{set} it does, since they form a set. Let $u$ be a set with $\ab{ClassUniverse}(u)$ and $M=\Pow u$, also a set. Note $u\subseteq M$ because $u$ is transitive. The elements of $M$ play the role of classes and those of $u$ the role of sets.
+
+For $s,b\in M^\omega$ ($s$ for names, $b$ for indices) and $m\in M$ let $m{::}b$ be the sequence with $(m{::}b)(0)=m$ and $(m{::}b)(i+1)=b(i)$. By Lemma~\ref{lem:rec} define for $e\in\ab{Exp}$ the function $\ab{Val}_e$ on $M^\omega\times M^\omega$ (a set):
+\begin{gather*}
+\ab{Val}_{\dot x_n}(s,b)=s(n),\qquad\ab{Val}_{\dot\#_i}(s,b)=b(i),\qquad
+\ab{Val}_{\dot\{a\dot\}}(s,b)=\{m\in u\mid\ab{Val}_a(s,m{::}b)=1\},\\
+\ab{Val}_{\dot\varepsilon a}(s,b)=\begin{cases}\varepsilon(\ab{Val}_a(s,b))&\text{if }\ab{Val}_a(s,b)\ne\emptyset\\\emptyset&\text{otherwise,}\end{cases}
+\end{gather*}
+and for formulas the value is $1$ if the following holds and $0$ otherwise: $\dot\bot$: never; $a\mathrel{\dot\in}b'$, $a\mathrel{\dot=}b'$: the values of $a$ and $b'$ are related by $\in$, $=$; $a\mathrel{\dot\to}b'$: $\ab{Val}_a(s,b)=0$ or $\ab{Val}_{b'}(s,b)=1$; $\dot\forall a$: $\ab{Val}_a(s,m{::}b)=1$ for all $m\in M$.
+Write $M\models_{s,b}a$ for $\ab{Val}_a(s,b)=1$.
+
+\begin{lemma}\label{lem:val}
+For $e\in\ab{Tm}_d\cup\ab{Fm}_d$, all $s,b$ and $t\in\ab{Tm}$:
+\begin{enumerate}[nosep]
+\item if $e\in\ab{Tm}_d$, then $\ab{Val}_e(s,b)\in M$;
+\item $\ab{Val}_e(s,b)=\ab{Val}_e(s,b')$ if $b(i)=b'(i)$ for all $i\in d$; so the value of $t$ does not depend on $b$, write $\ab{Val}_t(s)$;
+\item if $e\in\ab{Tm}_{d+1}\cup\ab{Fm}_{d+1}$, then $\ab{Val}_{\ab{op}_t(e)(d)}(s,b)=\ab{Val}_e(s,b[d\mapsto\ab{Val}_t(s)])$. So $\ab{Val}_{a[t]}(s,b)=\ab{Val}_a(s,\ab{Val}_t(s){::}b)$ for $a\in\ab{Fm}_1$;
+\item $\ab{Val}_{\ab{ab}_n(e)(d)}(s,b)=\ab{Val}_e(s[n\mapsto b(d)],b)$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Induction on $\ab{Wf}$. (1) $\{m\in u\mid\dots\}\subseteq u$. If $v=\ab{Val}_a(s,b)\subseteq u$ is non-empty, it is a set, so $\varepsilon(v)\in v\subseteq u\subseteq M$.
+(2) At a binder use that $m{::}b$ and $m{::}b'$ agree on $d+1$.
+(3) For $\dot\#_i$, $i\in d+1$: for $i=d$ both sides are $\ab{Val}_t(s)$, by~(2); for $i\in d$ both are $b(i)$. At a binder, $(m{::}b)[d+1\mapsto v]=m{::}(b[d\mapsto v])$. The addition follows from (2) for $d=1$, since $b[0\mapsto v]$ and $v{::}b$ agree at $0$.
+(4) $\dot x_n$ becomes $\dot\#_d$ with value $b(d)$. An index $\dot\#_i$ of $e$ has $i\in d$ and is unchanged. At a binder, $(m{::}b)(d+1)=b(d)$.
+\end{proof}
+
+\subsection{Two lemmas about universes}
+
+\begin{lemma}[Replacement in $u$]\label{lem:repl}
+Let $\ab{ClassUniverse}(u)$, $a\in u$, and $F$ a class function with $F(x)\in u$ for $x\in\dom F\subseteq a$. Then $\{F(x)\mid x\in\dom F\}\in u$.
+\end{lemma}
+\begin{proof}
+Let $r$ be this class; $r\subseteq u$. If $r\notin u$, there is an injection $g:u\to r$, as $u$ is tight. For $w\in u$ the class of $x\in a$ with $F(x)=g(w)$ is a non-empty set; let $h(w)$ be the element chosen by $\varepsilon$. Then $h:u\to a$ is injective, since $F(h(w))=g(w)$. But $a\in u$ and $a\subseteq u$, so there is no such injection, as $u$ is tight.
+\end{proof}
+
+\begin{lemma}[Union in $u$]\label{lem:union}
+Let $u$ be a set with $\ab{ClassUniverse}(u)$ and $a\in u$. Then $\bigcup a\in u$.
+\end{lemma}
+\begin{proof}
+$\bigcup a\subseteq u$ by transitivity. Suppose $\bigcup a\notin u$, and let $j:u\to\bigcup a$ be injective. For $x\in a$ let $A_x=\{w\in u\mid j(w)\in x\}$. Then $A_x\in u$: otherwise $u$ injects into $A_x$, and by $j$ into $x$, but $x\in u$. By Lemma~\ref{lem:repl} $B=\{A_x\mid x\in a\}\in u$. Since each $j(w)$ is in some $x\in a$,
+$\bigcup B=u$.
+
+We diagonalise, as in the theorem of K\"onig. For $x\in B$ let $D_x$ be the class of all $f(x)$ with $f\in x$ and $f$ a function from $B$ to $u$. By hereditary and Lemma~\ref{lem:repl}, applied to $x\in u$, $D_x\in u$. As $u\notin u$, $D_x\ne u$, so $u\setminus D_x$ is a non-empty set. Let $h(x)=\varepsilon(u\setminus D_x)$. Then $h$ is a function from $B$ to $u$. It is the class of
+the pairs $\pair x{h(x)}\in u$, $x\in B$, so $h\in u$ by Lemma~\ref{lem:repl}. As $u=\bigcup B$, $h\in x$ for some $x\in B$. Then $h(x)\in D_x$, a contradiction.
+\end{proof}
+
+\subsection{Soundness}
+
+Let \textup{MK} be the theory with the axioms of \MKT{} except \code{tarski}, and in addition, as axioms, four theorems of \MKT{} whose proofs use \code{tarski}: a subclass of a set is a set, $\{x,y\}$ and $\Pow x$ are sets for sets $x,y$, and $\omega$ is a set. This is Morse--Kelley theory with global choice, and \MKT{} has the same theorems as $\textup{MK}+\code{tarski}$. Let $\ab{Prov}_{\mathrm{MK}}$ and
+$\ab{Con}_{\mathrm{MK}}$ be defined as in Section~\ref{sec:prov}.
+
+\begin{theorem}\label{thm:sound}
+\MKT{} proves: if $u$ is a set with $\ab{ClassUniverse}(u)$ and $a\in\ab{Prov}_{\mathrm{MK}}$, then $\Pow u\models_{s,b}a$ for all $s,b$.
+\end{theorem}
+\begin{proof}
+Let $Q$ be the class of $a\in\ab{Fm}$ that hold for all $s,b$. By induction it is enough to show that $Q$ contains the axioms and is closed under the rules.
+
+\emph{Rules.} \textsc{mp} is clear. \textsc{gen}: by Lemma~\ref{lem:val}(4), $\ab{Val}_{\ab{ab}_n(a)(0)}(s,m{::}b)=\ab{Val}_a(s[n\mapsto m],m{::}b)=1$ for all $m$.
+
+\emph{Logic.} The propositional axioms are clear. \code{instantiation} and \code{leibniz} follow from Lemma~\ref{lem:val}(1) and~(3), as $=$ is interpreted by equality. In \code{quantified\_implication} the value of $b\in\ab{Fm}$ does not depend on the new index, by Lemma~\ref{lem:val}(2). \code{refl} is clear.
+
+\emph{Comprehension.} For $m\in M$: ``$m$ is a set'' means in $M$ that $m\in m'$ for some $m'\in M=\Pow u$, i.e.\ $m\in u$ (take $m'=u$). The value of $\dot\{a\dot\}$ in the sequence $m{::}b$ is $\{m'\in u\mid\ab{Val}_a(s,m'{::}m{::}b)=1\}$. As $a\in\ab{Fm}_1$, $m{::}b$ may be replaced by $b$. So $m$ is in it iff $m\in u$ and
+$\ab{Val}_a(s,m{::}b)=1$, as required.
+
+\emph{The closed axioms.} Each is a concrete formula $\alpha$, and by finitely many recursion equations $M\models\ulcorner\alpha\urcorner$ is equivalent to the statement $\alpha^M$ in which the quantifiers range over $M$ and class terms are restricted to $u$. For $x,y\in u$ the unordered pair, the ordered pair, $x\cup\{x\}$ and $\bigcup x$ have the same value in $M$ as outside, because all their members are in $u$.
+Also $\Pow x$, by hereditary.
+\begin{itemize}[nosep]
+\item \code{extensionality}: elements of $a,b\in M$ are elements of $u\subseteq M$. If $a$ and $b$ have the same elements in $M$, then $a=b$.
+\item $\omega$: its value is the class of $x\in u$ that are in each inductive $q\in M$. Since $\omega\in u$, also $\omega\subseteq u$ and $\omega\in M$, and $\omega$ is inductive; so the value is $\omega$, which is a set in $M$. This gives also $\exists x.\,\ab{Set}(x)$.
+\item subclasses of sets, unordered pairs and power sets: hereditary, pairful, powerful.
+\item \code{replacement}: let $f\in M$ be single-valued in $M$ and $a\in u$. If $\pair xy\in f$, then $\pair xy\in u$, so $x,y\in u$ by transitivity. So $f$ is a function from its domain, and $f[a]\in u$ by Lemma~\ref{lem:repl}.
+\item \code{union}: Lemma~\ref{lem:union}.
+\item \code{regularity}: let $a\in M$ be non-empty. By \code{regularity} some $x\in a$ has no element in $a$; $x\in u\subseteq M$.
+\item \code{global\_choice}: if $x\in u$ is non-empty, the value of $\varepsilon(x)$ is $\varepsilon(x)\in x$.\qedhere
+\end{itemize}
+\end{proof}
+
+\begin{corollary}\label{cor:con}
+$\MKT\proves\ab{Con}_{\mathrm{MK}}$.
+\end{corollary}
+\begin{proof}
+\code{tarski}, applied to $\emptyset$, gives a set $u$ with $\ab{ClassUniverse}(u)$. The value of $\dot\bot$ is $0$, so $\dot\bot\notin\ab{Prov}_{\mathrm{MK}}$.
+\end{proof}
+
+\begin{corollary}
+If \textup{MK} is consistent, it does not prove \code{tarski}.
+\end{corollary}
+\begin{proof}
+If it did, it would prove all theorems of \MKT, in particular $\ab{Con}_{\mathrm{MK}}$. This contradicts the second incompleteness theorem of G\"odel for \textup{MK}, which we use as a known theorem.
+\end{proof}
+
+\section{What about the consistency of MKT itself?}
+
+\begin{theorem}\label{thm:limit}
+\MKT{} proves: if there is a set $u$ with $\ab{ClassUniverse}(u)$ and $\forall x\in u\,\exists v\in u\,(x\in v\wedge\ab{ClassUniverse}(v))$, then $\ab{Con}$.
+\end{theorem}
+\begin{proof}
+After Theorem~\ref{thm:sound} it remains to show that \code{tarski} holds in $M=\Pow u$. Let $x\in u$ and $v\in u$ be as assumed. We show that $\ab{ClassUniverse}(v)$ holds in $M$. The value of $\omega$ is $\omega$, and \emph{transitive}, \emph{pairful} and \emph{powerful} speak about elements of $u$ and operations with the same value in $M$. \emph{Hereditary}: subclasses of $y\in v$ in $M$ are subclasses.
+\emph{Tight}: let $c\subseteq v$; then $c\in u\subseteq M$. If $g$ is an injection from $v$ to $c$, then $g\cap(v\times c)\subseteq u$ is in $M$ and is an injection. Conversely, let $g\in M$ be an injection from $v$ to $c$ in $M$. If $\pair xy\in g$ for sets $x,y$, then $x,y\in u$; so single-valuedness and injectivity hold for all sets, and $g$ is an injection.
+So $\ab{Injects}(v,c)$ has the same truth value in $M$, and \emph{tight} holds.
+\end{proof}
+
+So the existence of one more universe, which is a limit of universes, proves the consistency of \MKT. By the second incompleteness theorem \MKT{}, if consistent, does not prove $\ab{Con}$, and hence not the existence of such a $u$. To prove this theorem \emph{here} one needs, besides Theorem~\ref{thm:d1} and Theorem~\ref{thm:ded}(1), the third derivability condition
+\[
+\MKT\proves\ulcorner\varphi\urcorner\in\ab{Prov}\to\ulcorner\,\ulcorner\varphi\urcorner\in\ab{Prov}\,\urcorner\in\ab{Prov},
+\]
+the formalisation of Theorem~\ref{thm:d1} inside \MKT. We do not prove it in this paper, and we use G\"odel's theorem only as cited.
+
+\section{The state of the kernel proofs}\label{sec:kernel}
+
+Nothing of Sections 2--5 is a kernel derivation when this is written. What exists is the basis, in \sourcefile{program/base/base_pairs.ML}{base/base\_pairs.ML}, with derivations for the kernel of \BASE:
+\begin{itemize}[nosep]
+\item \kernelthm{universe_for_set}, \kernelthm{subclass_of_set_is_set}, \kernelthm{power_of_set_is_set};
+\item \kernelthm{pairing}: unordered pairs of sets are sets, and \kernelthm{pair_of_sets_is_set};
+\item \kernelthm{pair_injective}, on which Lemma~\ref{lem:exp} rests, and \kernelthm{not_in_itself}.
+\end{itemize}
+The proof of \code{pairing} is not trivial, since \BASE{} has no axiom of pairing. For a set $a$ take a universe $u$ with $a\in u$. It contains $\emptyset$, $\{\emptyset\}$ and the pairs $\pair\emptyset a$, $\pair{\{\emptyset\}}a$. So for sets $a,b$ the class $f$ of the two pairs $\pair\emptyset a$, $\pair{\{\emptyset\}}b$ has these as members, and it maps the set
+$\{\emptyset,\{\emptyset\}\}$ onto $\{a,b\}$, which is a set by \code{replacement}. Here the injectivity of pairs is needed before it is known that pairs are sets; therefore the file proves it first for components whose unordered pairs are sets.
+
+The next steps for the kernel are, in the order of this paper: least classes with induction and inversion, the codes and Lemma~\ref{lem:exp}, recursion (Lemma~\ref{lem:rec}), and the class $\ab{Prov}$ with Theorem~\ref{thm:ded}.
+\end{document}
