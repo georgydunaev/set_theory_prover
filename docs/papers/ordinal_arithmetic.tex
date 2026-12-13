@@ -1,0 +1,546 @@
+\documentclass[11pt,a4paper]{article}
+\input{common.tex}
+\newcommand{\On}{\mathrm{On}}
+\newcommand{\Suc}{\mathrm{Succ}}
+% a theorem of today's MKTD1 library: the generated index gives its status
+\newcommand{\libthm}[1]{\sitelink{MKTD1/theorems/#1.html}{\raw{#1}}}
+\title{Ordinal Arithmetic}
+\papersummary{Sum, product and power of ordinals defined by transfinite recursion in class theory, with complete proofs of their laws, division with remainder, the Cantor normal form, fixed points, and closure of universes.}
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{abstract}
+We define the sum, the product and the power of ordinals by transfinite recursion and prove their
+laws: which arguments they are monotone and continuous in, associativity, the left distributive law,
+subtraction, division with remainder, the laws of exponents, and the Cantor normal form. We show
+where the laws of the natural numbers fail, compute the operations as order types, and prove that
+every universe of Tarski's axiom is closed under them. One lemma about normal functions carries most
+of the proofs. The proofs are complete and on paper; where an
+argument uses a theorem that is already in the \MKTDone{} library, its name is given and linked to its
+generated page, which shows its status. Apart from these theorems, nothing here is machine-checked:
+the sum, the product and the power are not yet defined in any of the systems.
+\end{abstract}
+
+\section{The theory}\label{sec:theory}
+
+\paragraph{Which system.} Every statement of this paper is a statement of Morse--Kelley class theory:
+the core of \MKTDone{}, and also \BASE{}. A \emph{class} is any object; a \emph{set} is a class that
+is an element of a class; $V$ is the class of all sets. We use extensionality, class comprehension
+$\classof{x}{\varphi}$ (the class of the \emph{sets} $x$ with $\varphi$), pairing, union, infinity,
+regularity, and replacement: \emph{if $F$ is a class function and $a$ is a set, then the image
+$F[a]$ is a set}. The arguments below do not use global choice, and Tarski's axiom is mentioned only in
+Sections~\ref{sec:universe} and~\ref{sec:nbg}. In \BASE{} replacement and union are axioms. In the core of \MKTDone{}
+they are theorems: \libthm{thm_union}, and replacement follows from
+\libthm{thm_set_from_injection_into_set} (a class that injects into a set is a set), because
+$F[a]$ injects into $a$: send each value to one of its arguments (below, $a$ is always an
+ordinal, and the least argument can be taken).
+\MKTDone{} uses the ordered pair of Dunaev and \BASE{} that of Kuratowski. We use only that
+$\pair ab=\pair{a'}{b'}$ implies $a=a'$ and $b=b'$ for sets, and that a pair of sets is a set, so the
+choice does not matter.
+
+\paragraph{Other systems.} Section~\ref{sec:nbg} explains what changes in \NBGT{} (predicative
+comprehension) and in \MKTDthree{} (no replacement).
+
+\section{Ordinals}
+
+\begin{definition}
+A class $A$ is \emph{transitive} if $y\in x\in A$ implies $y\in A$. It is an \emph{ordinal class},
+$\ab{Ord}(A)$, if it is transitive and all its elements are transitive. $\On=\classof{x}{\ab{Ord}(x)}$.
+The elements of $\On$ are called \emph{ordinals} and are written $\alpha,\beta,\gamma,\dots$. We write
+$\alpha<\beta$ for $\alpha\in\beta$, $\alpha\le\beta$ for $\alpha\subseteq\beta$,
+$\Suc(\alpha)=\alpha\cup\set\alpha$, $0=\emptyset$, $1=\Suc(0)$, $2=\Suc(1)$. An ordinal $\lambda\ne0$
+that is not of the form $\Suc(\beta)$ is a \emph{limit}. $\omega$ is the least class that contains $0$
+and is closed under $\Suc$.
+\end{definition}
+
+These are the definitions \raw{def_ordinal_class}, \raw{def_class_of_ordinals} and
+\raw{def_successor} of \MKTDone{}. (The predicate $\ab{LimitOrd}$ of the library is also true of
+$\emptyset$; our limits are its $\ab{NonemptyLimitOrd}$.)
+
+\begin{lemma}[Minimal elements]\label{lem:min}
+Every nonempty class $B$ has an element $b$ with $b\cap B=\emptyset$.
+\end{lemma}
+\begin{proof}
+This is the axiom of regularity of \BASE{}. The core of \MKTDone{} has the axiom
+$\Pow(K)\subseteq K\to V\subseteq K$ instead. Suppose that $B$ has no such element and let
+$K=V\setminus B$. If a set $x$ satisfies $x\subseteq K$, then $x\cap B=\emptyset$, so $x\notin B$,
+so $x\in K$. Hence $V\subseteq K$ and $B=\emptyset$.
+\end{proof}
+
+\begin{lemma}\label{lem:ord}
+\begin{enumerate}[label=(\alph*),nosep]
+\item Every element of an ordinal class is an ordinal; $\On$ is an ordinal class and not a set.
+\item For ordinals $\alpha,\beta$ exactly one of $\alpha<\beta$, $\alpha=\beta$, $\beta<\alpha$ holds.
+\item A transitive proper subclass $A\subsetneq B$ of an ordinal class $B$ is an element of $B$. So
+$\alpha\le\beta$ iff $\alpha<\beta$ or $\alpha=\beta$, and an ordinal class is an ordinal or $\On$.
+\item $\Suc(\alpha)$ is the least ordinal greater than $\alpha$. If $A$ is a set of ordinals, then
+$\bigcup A$ is an ordinal and is the least upper bound of $A$; we write $\sup A=\bigcup A$.
+\item If $\lambda$ is a limit and $\alpha<\lambda$, then $\Suc(\alpha)<\lambda$, and
+$\lambda=\sup\lambda$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) Let $A$ be an ordinal class and $x\in A$. Then $x$ is transitive. If $y\in x$, then $y\in A$ since
+$A$ is transitive, so $y$ is transitive. So $x$ is an ordinal. Therefore $\On$ is transitive, and its
+elements are transitive. If $\On$ were a set, then $\On\in\On$, and the class $\set\On$ would
+contradict Lemma~\ref{lem:min}.
+
+(b) \emph{At most one} holds: $\alpha\in\alpha$ contradicts Lemma~\ref{lem:min} for $\set\alpha$, and
+$\alpha\in\beta\in\alpha$ gives $\alpha\in\alpha$ by transitivity. \emph{At least one:} call two
+ordinals comparable if one of the three cases holds, and suppose that some ordinal is not comparable
+with every ordinal. Let $\alpha$ be $\in$-minimal among these, and let $\beta$ be $\in$-minimal among
+the ordinals not comparable with $\alpha$. If $\xi\in\alpha$, then $\xi$ is comparable with $\beta$ by
+the choice of $\alpha$; $\xi=\beta$ and $\beta\in\xi$ both give $\beta\in\alpha$, which is excluded; so
+$\xi\in\beta$. If $\xi\in\beta$, then $\xi$ is comparable with $\alpha$ by the choice of $\beta$;
+$\xi=\alpha$ and $\alpha\in\xi$ both give $\alpha\in\beta$, which is excluded; so $\xi\in\alpha$. Hence
+$\alpha=\beta$, a contradiction.
+
+(c) Let $b$ be an $\in$-minimal element of $B\setminus A$. Every element of $b$ is in $B$, hence in $A$
+by minimality: $b\subseteq A$. Let $a\in A$. By (b), $a\in b$, or $a=b$, or $b\in a$; in the last two
+cases $b\in A$ since $A$ is transitive, which is false. So $A\subseteq b$, and $A=b\in B$. The rest
+follows: if $\alpha\subseteq\beta$ and $\alpha\neq\beta$ then $\alpha\in\beta$, the converse is
+transitivity, and an ordinal class is a transitive subclass of $\On$ by (a).
+
+(d) $\Suc(\alpha)$ is a transitive set of transitive sets, $\alpha<\Suc(\alpha)$, and $\alpha<\beta$
+gives $\Suc(\alpha)\subseteq\beta$. If $A$ is a set of ordinals, $\bigcup A$ is a set by the axiom
+of union, a class of ordinals by (a), and transitive. It contains every element of $A$ as a subset and
+is contained in every ordinal that does.
+
+(e) $\Suc(\alpha)\le\lambda$ by (d), and equality is excluded. So
+$\alpha\in\Suc(\alpha)\in\lambda$, which shows $\lambda\subseteq\bigcup\lambda$; the converse is
+transitivity.
+\end{proof}
+
+\begin{corollary}[Induction]\label{cor:ind}
+If a formula $\varphi$ satisfies $(\forall\gamma<\beta)\,\varphi(\gamma)\to\varphi(\beta)$ for every
+ordinal $\beta$, then $\varphi$ holds for every ordinal. In particular it is enough to prove
+$\varphi(0)$, $\varphi(\beta)\to\varphi(\Suc(\beta))$, and
+$(\forall\gamma<\lambda)\,\varphi(\gamma)\to\varphi(\lambda)$ for limits $\lambda$.
+\end{corollary}
+\begin{proof}
+Otherwise a minimal element of $\classof{\beta\in\On}{\neg\varphi(\beta)}$ contradicts the assumption.
+\end{proof}
+
+\begin{theorem}[Transfinite recursion]\label{thm:rec}
+Let $G:V\to V$ be a class function. There is exactly one class function $F$ with domain $\On$ and
+$F(\beta)=G(F{\restriction}\beta)$ for every ordinal $\beta$.
+\end{theorem}
+In \MKTDone{}: \libthm{thm_transfinite_recursion}.
+\begin{proof}
+Call a set function $g$ an \emph{approximation} if $\dom g$ is an ordinal and
+$g(\beta)=G(g{\restriction}\beta)$ for every $\beta<\dom g$. Two approximations $g,h$ agree on the
+smaller of their domains: at the least $\beta$ with $g(\beta)\ne h(\beta)$ we have
+$g{\restriction}\beta=h{\restriction}\beta$, so $g(\beta)=h(\beta)$. Hence
+$F=\bigcup\classof{g}{g\text{ is an approximation}}$ is a class function. If $\beta\in\dom F$, take
+an approximation $g$ with $\beta\in\dom g$. Then $\beta\subseteq\dom g$ and $F$ extends $g$, so
+$F{\restriction}\beta=g{\restriction}\beta$ and $F(\beta)=G(F{\restriction}\beta)$.
+
+The domain of $F$ is a union of ordinals, so it is an ordinal class. Suppose that it is an ordinal
+$\delta$. By replacement, applied to $\beta\mapsto\pair\beta{F(\beta)}$, $F$ is a set, so $F$ is an
+approximation, and so is $F\cup\set{\pair\delta{G(F)}}$, whose domain is $\Suc(\delta)$. So
+$\delta\in\dom F=\delta$, a contradiction. By Lemma~\ref{lem:ord}(c), $\dom F=\On$. Uniqueness is the
+argument of the first paragraph.
+\end{proof}
+
+\begin{corollary}[Recursion in three clauses]\label{cor:rec3}
+Let $c$ be an ordinal and $S:\On\to\On$ a class function. There is exactly one $F:\On\to\On$ with
+$F(0)=c$, $F(\Suc(\beta))=S(F(\beta))$ and $F(\lambda)=\sup\classof{F(\beta)}{\beta<\lambda}$ for limits
+$\lambda$.
+\end{corollary}
+\begin{proof}
+Apply the theorem to the $G$ with $G(\emptyset)=c$; $G(f)=S(f(\beta))$ if $f$ is a function with
+$\dom f=\Suc(\beta)$ and $f(\beta)\in\On$; $G(f)=\bigcup\ran f$ for every other function $f$;
+and $G(f)=\emptyset$ if $f$ is not a function. The ordinal $\beta$ is determined by $\dom f$, namely
+$\beta=\bigcup\dom f$. By induction every $F(\beta)$ is an ordinal, with Lemma~\ref{lem:ord}(d) and
+replacement in the limit case. Two functions with the three clauses agree by induction.
+\end{proof}
+
+\section{Normal functions}
+
+\begin{definition}
+A class function $F:\On\to\On$ is \emph{normal} if $F(\beta)<F(\Suc(\beta))$ for every $\beta$, and
+$F(\lambda)=\sup\classof{F(\beta)}{\beta<\lambda}$ for every limit $\lambda$.
+\end{definition}
+
+\begin{lemma}\label{lem:normal}
+Let $F$ be normal.
+\begin{enumerate}[label=(\alph*),nosep]
+\item $\gamma<\beta$ iff $F(\gamma)<F(\beta)$; in particular $F$ is injective.
+\item $\beta\le F(\beta)$.
+\item If $A$ is a nonempty set of ordinals, then $F(\sup A)=\sup\classof{F(\alpha)}{\alpha\in A}$.
+\item If $F(0)\le\xi$, there is exactly one $\beta$ with $F(\beta)\le\xi<F(\Suc(\beta))$.
+\item For every $\alpha$ there is $\beta\ge\alpha$ with $F(\beta)=\beta$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) It is enough to prove ``only if'', because $<$ is a linear order. Induction on $\beta$; let
+$\gamma<\beta$. If $\beta=\Suc(\delta)$, then $\gamma\le\delta$, so $F(\gamma)\le F(\delta)<F(\beta)$.
+If $\beta$ is a limit, then $\gamma<\Suc(\gamma)<\beta$ and $F(\gamma)<F(\Suc(\gamma))\le F(\beta)$.
+
+(b) Otherwise let $\beta$ be least with $F(\beta)<\beta$. By (a), $F(F(\beta))<F(\beta)$, so
+$F(\beta)$ is a smaller ordinal with the same property.
+
+(c) Let $\sigma=\sup A$. By (a), $F(\alpha)\le F(\sigma)$ for $\alpha\in A$. If $\sigma\in A$, the
+equation follows. Let $\sigma\notin A$. Then every $\alpha\in A$ is less than $\sigma$, so $\sigma\ne0$;
+and $\sigma\neq\Suc(\delta)$, since otherwise $\delta<\sigma$ would be less than some $\alpha\in A$ and
+$\sigma=\Suc(\delta)\le\alpha<\sigma$. So $\sigma$ is a limit. Each $\beta<\sigma$ is less than some
+$\alpha\in A$, so
+$F(\sigma)=\sup_{\beta<\sigma}F(\beta)\le\sup_{\alpha\in A}F(\alpha)$.
+
+(d) By (b), $\xi<\Suc(\xi)\le F(\Suc(\xi))$, so there is a least $\delta$ with $\xi<F(\delta)$. It is
+not $0$. It is not a limit, since $\xi\in F(\delta)=\bigcup_{\beta<\delta}F(\beta)$ would give a smaller
+one. So $\delta=\Suc(\beta)$, and $F(\beta)\le\xi$ by minimality. If $\beta'$ has the same property, then
+$F(\beta)<F(\Suc(\beta'))$ and $F(\beta')<F(\Suc(\beta))$, so $\beta\le\beta'\le\beta$ by (a).
+
+(e) Let $\gamma_0=\alpha$, $\gamma_{n+1}=F(\gamma_n)$ for $n\in\omega$, and
+$\beta=\sup\classof{\gamma_n}{n\in\omega}$, which exists by replacement and the axiom of infinity. By
+(c), $F(\beta)=\sup_nF(\gamma_n)=\sup_n\gamma_{n+1}=\beta$, because $\gamma_0\le\gamma_1$ by (b).
+\end{proof}
+
+\section{The sum}
+
+\begin{definition}
+For each ordinal $\alpha$, $\beta\mapsto\alpha+\beta$ is the function of Corollary~\ref{cor:rec3} with
+\[
+\alpha+0=\alpha,\qquad \alpha+\Suc(\beta)=\Suc(\alpha+\beta),\qquad
+\alpha+\lambda=\sup_{\beta<\lambda}(\alpha+\beta)\quad(\lambda\text{ a limit}).
+\]
+\end{definition}
+
+So $\alpha+1=\Suc(\alpha)$, and we write $\alpha+1$ from now on. The function is normal:
+$\alpha+\beta<\Suc(\alpha+\beta)$.
+
+\begin{theorem}\label{thm:sum}
+For all ordinals $\alpha,\alpha',\beta,\gamma$:
+\begin{enumerate}[label=(\alph*),nosep]
+\item $\beta<\gamma$ iff $\alpha+\beta<\alpha+\gamma$; and $\alpha+\beta=\alpha+\gamma$ implies
+$\beta=\gamma$;
+\item if $\alpha\le\alpha'$, then $\alpha+\beta\le\alpha'+\beta$;
+\item $0+\beta=\beta$ and $\alpha\le\alpha+\beta$, $\beta\le\alpha+\beta$;
+\item $(\alpha+\beta)+\gamma=\alpha+(\beta+\gamma)$;
+\item if $\alpha\le\gamma$, there is exactly one $\beta$ with $\alpha+\beta=\gamma$;
+\item $\alpha+\beta=\alpha\cup\classof{\alpha+\eta}{\eta<\beta}$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(a) is Lemma~\ref{lem:normal}(a). (b) Induction on $\beta$: the case $0$ is the assumption, the
+successor case holds because $\xi\le\xi'$ implies $\Suc(\xi)\le\Suc(\xi')$, and in the limit case each
+$\alpha+\beta$ with $\beta<\lambda$ is at most $\alpha'+\beta\le\alpha'+\lambda$. (c) The first equation
+is an induction on $\beta$, with $\lambda=\sup\lambda$ in the limit case. Then
+$\alpha=\alpha+0\le\alpha+\beta$ by (a), and $\beta=0+\beta\le\alpha+\beta$ by (b).
+
+(d) Induction on $\gamma$. For $0$ both sides are $\alpha+\beta$. Successor:
+$(\alpha+\beta)+\Suc(\gamma)=\Suc((\alpha+\beta)+\gamma)=\Suc(\alpha+(\beta+\gamma))
+=\alpha+\Suc(\beta+\gamma)=\alpha+(\beta+\Suc(\gamma))$. Limit: by the induction hypothesis
+$(\alpha+\beta)+\lambda=\sup_{\gamma<\lambda}(\alpha+(\beta+\gamma))$. By
+Lemma~\ref{lem:normal}(c), for the normal function $\xi\mapsto\alpha+\xi$ and the set
+$\classof{\beta+\gamma}{\gamma<\lambda}$, whose supremum is $\beta+\lambda$, this is
+$\alpha+(\beta+\lambda)$.
+
+(e) By Lemma~\ref{lem:normal}(d) there is $\beta$ with $\alpha+\beta\le\gamma<\Suc(\alpha+\beta)$,
+so $\gamma=\alpha+\beta$. Uniqueness is (a).
+
+(f) An ordinal $\xi<\alpha+\beta$ is either less than $\alpha$ or, by (e), equal to $\alpha+\eta$, and
+then $\eta<\beta$ by (a). Conversely $\alpha\le\alpha+\beta$, and $\eta<\beta$ gives
+$\alpha+\eta<\alpha+\beta$.
+\end{proof}
+
+\begin{theorem}[Finite ordinals]\label{thm:finite}
+If $m,n\in\omega$, then $m+n\in\omega$ and $m+n=n+m$. For every ordinal $\alpha$: $1+\alpha=\alpha$ iff
+$\omega\le\alpha$. So $1+\omega=\omega\ne\omega+1$: the sum is not commutative, and a strict inequality
+$0<1$ is not preserved by adding $\omega$ on the right.
+\end{theorem}
+\begin{proof}
+All inductions are over $\omega$. $m+0=m$ and $m+\Suc(n)=\Suc(m+n)$ give $m+n\in\omega$. Next,
+$1+n=n+1$: for $n=0$ both are $1$, and $1+(n+1)=(1+n)+1=(n+1)+1$. Finally $m+0=0+m$, and
+if $m+n=n+m$ then
+$m+(n+1)=(m+n)+1=(n+m)+1=n+(m+1)=n+(1+m)=(n+1)+m$.
+
+$\omega$ is a limit, so $1+\omega=\sup_{n<\omega}(1+n)=\sup_{n<\omega}(n+1)=\omega$. If
+$\omega\le\alpha$, then $\alpha=\omega+\beta$ for some $\beta$, and
+$1+\alpha=(1+\omega)+\beta=\omega+\beta=\alpha$. If $\alpha<\omega$, then $1+\alpha=\alpha+1\ne\alpha$.
+\end{proof}
+
+\section{The product}
+
+\begin{definition}
+$\displaystyle
+\alpha\cdot0=0,\qquad \alpha\cdot\Suc(\beta)=\alpha\cdot\beta+\alpha,\qquad
+\alpha\cdot\lambda=\sup_{\beta<\lambda}\alpha\cdot\beta\quad(\lambda\text{ a limit}).
+$
+\end{definition}
+
+So $\alpha\cdot1=0+\alpha=\alpha$. For $\alpha\ge1$ the function $\beta\mapsto\alpha\cdot\beta$ is normal,
+because $\alpha\cdot\beta<\alpha\cdot\beta+\alpha$. By induction $0\cdot\beta=0$ for every $\beta$.
+
+\begin{theorem}\label{thm:prod}
+For all ordinals $\alpha,\alpha',\beta,\gamma$:
+\begin{enumerate}[label=(\alph*),nosep]
+\item if $\alpha\ge1$, then $\beta<\gamma$ iff $\alpha\cdot\beta<\alpha\cdot\gamma$;
+if $\alpha\le\alpha'$, then $\alpha\cdot\beta\le\alpha'\cdot\beta$;
+\item $1\cdot\beta=\beta$, and $\alpha\cdot\beta=0$ only if $\alpha=0$ or $\beta=0$;
+\item $\alpha\cdot(\beta+\gamma)=\alpha\cdot\beta+\alpha\cdot\gamma$;
+\item $(\alpha\cdot\beta)\cdot\gamma=\alpha\cdot(\beta\cdot\gamma)$;
+\item \emph{(division with remainder)} if $\alpha\ge1$, then for every $\gamma$ there is exactly one
+pair of ordinals $\beta,\rho$ with $\gamma=\alpha\cdot\beta+\rho$ and $\rho<\alpha$;
+\item $\alpha\cdot\beta=\classof{\alpha\cdot\eta+\xi}{\eta<\beta,\ \xi<\alpha}$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(a) The first part is Lemma~\ref{lem:normal}(a). The second is an induction on $\beta$; successor:
+$\alpha\cdot\beta+\alpha\le\alpha'\cdot\beta+\alpha\le\alpha'\cdot\beta+\alpha'$ by
+Theorem~\ref{thm:sum}(a),(b); limit: compare the suprema.
+
+(b) Induction: $1\cdot\Suc(\beta)=1\cdot\beta+1=\Suc(\beta)$ and $\lambda=\sup\lambda$. If
+$\alpha\ge1$ and $\beta\ge1$, then $\alpha\cdot\beta\ge\alpha\cdot 1=\alpha\geq1$.
+
+(c) If $\alpha=0$, both sides are $0$. Let $\alpha\ge1$ and use induction on $\gamma$. The case $0$ is
+clear. Successor: $\alpha\cdot(\beta+\Suc(\gamma))=\alpha\cdot(\beta+\gamma)+\alpha
+=(\alpha\cdot\beta+\alpha\cdot\gamma)+\alpha=\alpha\cdot\beta+(\alpha\cdot\gamma+\alpha)$ by the
+associativity of the sum. Limit: apply Lemma~\ref{lem:normal}(c) to the normal function
+$\xi\mapsto\alpha\cdot\xi$ and the set $\classof{\beta+\gamma}{\gamma<\lambda}$, and then to the normal
+function $\xi\mapsto\alpha\cdot\beta+\xi$ and the set $\classof{\alpha\cdot\gamma}{\gamma<\lambda}$:
+\[
+\alpha\cdot(\beta+\lambda)=\sup_{\gamma<\lambda}\alpha\cdot(\beta+\gamma)
+=\sup_{\gamma<\lambda}(\alpha\cdot\beta+\alpha\cdot\gamma)=\alpha\cdot\beta+\alpha\cdot\lambda .
+\]
+
+(d) If $\alpha=0$ or $\beta=0$, both sides are $0$. Otherwise induction on $\gamma$. Successor:
+$(\alpha\beta)\cdot\Suc(\gamma)=(\alpha\beta)\gamma+\alpha\beta=\alpha(\beta\gamma)+\alpha\beta
+=\alpha(\beta\gamma+\beta)=\alpha(\beta\cdot\Suc(\gamma))$ by (c). Limit:
+$(\alpha\beta)\lambda=\sup_{\gamma<\lambda}\alpha(\beta\gamma)=\alpha(\beta\lambda)$ by
+Lemma~\ref{lem:normal}(c) for the set $\classof{\beta\gamma}{\gamma<\lambda}$, whose supremum is
+$\beta\lambda$.
+
+(e) By Lemma~\ref{lem:normal}(d) there is exactly one $\beta$ with
+$\alpha\cdot\beta\le\gamma<\alpha\cdot\beta+\alpha$. By Theorem~\ref{thm:sum}(e),(a) there is exactly
+one $\rho$ with $\gamma=\alpha\cdot\beta+\rho$, and $\rho<\alpha$. Conversely, if
+$\gamma=\alpha\cdot\beta+\rho$ with $\rho<\alpha$, then
+$\alpha\cdot\beta\le\gamma<\alpha\cdot\beta+\alpha$; so $\beta$ and $\rho$ are the ones found.
+
+(f) If $\alpha=0$, both sides are empty. Let $\alpha\ge1$ and $\gamma<\alpha\cdot\beta$. Write
+$\gamma=\alpha\cdot\eta+\xi$ with $\xi<\alpha$ by (e); then $\alpha\cdot\eta\le\gamma<\alpha\cdot\beta$
+gives $\eta<\beta$. Conversely, if $\eta<\beta$ and $\xi<\alpha$, then
+$\alpha\cdot\eta+\xi<\alpha\cdot\eta+\alpha=\alpha\cdot\Suc(\eta)\le\alpha\cdot\beta$.
+\end{proof}
+
+\begin{theorem}\label{thm:prodfin}
+If $m,n\in\omega$, then $m\cdot n\in\omega$ and $m\cdot n=n\cdot m$. But
+$2\cdot\omega=\omega\ne\omega\cdot2=\omega+\omega$, so the product is not commutative; and
+$(1+1)\cdot\omega=\omega\neq\omega+\omega=1\cdot\omega+1\cdot\omega$, so the right distributive law
+fails.
+\end{theorem}
+\begin{proof}
+$m\cdot n\in\omega$ by induction on $n$ and Theorem~\ref{thm:finite}. For finite $m,n$,
+$(n+1)\cdot m=n\cdot m+m$ by induction on $m$: for $m+1$ the left side is
+$(n+1)\cdot m+(n+1)=n\cdot m+m+n+1=n\cdot m+n+m+1=n\cdot(m+1)+(m+1)$, with commutative sums of finite
+ordinals. Then $m\cdot n=n\cdot m$ by induction on $n$: $m\cdot 0=0=0\cdot m$, and
+$m\cdot(n+1)=m\cdot n+m=n\cdot m+m=(n+1)\cdot m$. Finally
+$2\cdot\omega=\sup_{n<\omega}2\cdot n$ lies between $\omega$, by Lemma~\ref{lem:normal}(b), and
+$\omega$, because every $2\cdot n$ is finite. And
+$\omega\cdot2=\omega\cdot1+\omega=\omega+\omega>\omega+0=\omega$.
+\end{proof}
+
+\section{The operations as order types}
+
+A well-order of a set has an \emph{order type}: the unique ordinal isomorphic to it. We need only the
+uniqueness. If $f:\alpha\to\beta$ is an isomorphism of ordinals, then $f(\xi)=\xi$ for every
+$\xi<\alpha$, by induction: $f(\xi)$ is the least ordinal of $\beta$ greater than all $f(\eta)=\eta$ with
+$\eta<\xi$, because $f$ is onto and increasing. So $\alpha=\beta$.
+
+\begin{theorem}
+Let $\alpha,\beta$ be ordinals.
+\begin{enumerate}[label=(\alph*),nosep]
+\item $\alpha+\beta$ is the order type of $(\set0\times\alpha)\cup(\set1\times\beta)$, where
+$\pair i\xi\prec\pair j\eta$ iff $i<j$, or $i=j$ and $\xi<\eta$ (first $\alpha$, then $\beta$).
+\item $\alpha\cdot\beta$ is the order type of $\beta\times\alpha$, where
+$\pair\eta\xi\prec\pair{\eta'}{\xi'}$ iff $\eta<\eta'$, or $\eta=\eta'$ and $\xi<\xi'$ ($\beta$ copies
+of $\alpha$, one after the other).
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(a) Let $h(\pair0\xi)=\xi$ and $h(\pair1\eta)=\alpha+\eta$. It is strictly increasing: on each part
+this is clear or Theorem~\ref{thm:sum}(a), and $\xi<\alpha\le\alpha+\eta$ between the parts. Its image is
+$\alpha+\beta$ by Theorem~\ref{thm:sum}(f). A strictly increasing map between linear orders that is onto
+is an isomorphism.
+
+(b) Let $h(\pair\eta\xi)=\alpha\cdot\eta+\xi$. If $\eta<\eta'$, then
+$\alpha\cdot\eta+\xi<\alpha\cdot\Suc(\eta)\le\alpha\cdot\eta'\le\alpha\cdot\eta'+\xi'$; if $\eta=\eta'$,
+use Theorem~\ref{thm:sum}(a). The image is $\alpha\cdot\beta$ by Theorem~\ref{thm:prod}(f).
+\end{proof}
+
+\section{The power}
+
+\begin{definition}
+$\displaystyle
+\alpha^0=1,\qquad \alpha^{\Suc(\beta)}=\alpha^\beta\cdot\alpha,\qquad
+\alpha^\lambda=\sup_{\beta<\lambda}\alpha^\beta\quad(\lambda\text{ a limit}).
+$
+\end{definition}
+
+\begin{remark}
+We state the laws for bases $\alpha\ge1$. With these clauses $0^{\Suc(\beta)}=0$, but
+$0^\lambda=\sup\set{0^0,0^1,\dots}=1$ for a limit $\lambda$. Some authors set $0^\lambda=0$; no law
+below depends on it. This power is not the cardinal power: $2^\omega=\sup_{n<\omega}2^n=\omega$ is
+countable.
+\end{remark}
+
+\begin{theorem}\label{thm:pow}
+\begin{enumerate}[label=(\alph*),nosep]
+\item $1^\beta=1$; and if $\alpha\ge2$, then $\beta\mapsto\alpha^\beta$ is normal;
+\item if $1\le\alpha\le\alpha'$, then $\alpha^\beta\le\alpha'^\beta$;
+\item $\alpha^{\beta+\gamma}=\alpha^\beta\cdot\alpha^\gamma$ for $\alpha\ge1$;
+\item $\alpha^{\beta\cdot\gamma}=(\alpha^\beta)^\gamma$ for $\alpha\ge1$;
+\item if $m\geq1$ and $n$ are in $\omega$, then $m^n\in\omega$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(a) $1^\beta=1$ by induction. Let $\alpha\ge2$. First $\alpha^\beta\ge1$ by induction, with
+Theorem~\ref{thm:prod}(b) in the successor case and $\alpha^0=1$ in the limit case. Then
+$\alpha^\beta=\alpha^\beta\cdot1<\alpha^\beta\cdot\alpha$ by Theorem~\ref{thm:prod}(a).
+
+(b) Induction on $\beta$; successor:
+$\alpha^\beta\cdot\alpha\le\alpha'^\beta\cdot\alpha\le\alpha'^\beta\cdot\alpha'$.
+
+(c) For $\alpha=1$ use (a). Let $\alpha\ge2$ and use induction on $\gamma$. The case $0$ is
+$\alpha^\beta=\alpha^\beta\cdot1$. Successor:
+$\alpha^{\beta+\Suc(\gamma)}=\alpha^{\beta+\gamma}\cdot\alpha=(\alpha^\beta\alpha^\gamma)\alpha
+=\alpha^\beta\cdot\alpha^{\Suc(\gamma)}$. Limit: use Lemma~\ref{lem:normal}(c) twice, first for
+$\xi\mapsto\alpha^\xi$ and the set $\classof{\beta+\gamma}{\gamma<\lambda}$, then for
+$\xi\mapsto\alpha^\beta\cdot\xi$ (normal, since $\alpha^\beta\ge1$) and the set
+$\classof{\alpha^\gamma}{\gamma<\lambda}$:
+$\alpha^{\beta+\lambda}=\sup_{\gamma<\lambda}\alpha^{\beta+\gamma}
+=\sup_{\gamma<\lambda}\alpha^\beta\alpha^\gamma=\alpha^\beta\alpha^\lambda$.
+
+(d) For $\alpha=1$ or $\beta=0$ both sides are $1$. Let $\alpha\ge2$, $\beta\ge1$ and use induction on
+$\gamma$. Successor: $\alpha^{\beta\cdot\Suc(\gamma)}=\alpha^{\beta\gamma+\beta}
+=\alpha^{\beta\gamma}\cdot\alpha^\beta=(\alpha^\beta)^\gamma\cdot\alpha^\beta$ by (c). Limit:
+$\alpha^{\beta\lambda}=\sup_{\gamma<\lambda}\alpha^{\beta\gamma}=\sup_{\gamma<\lambda}(\alpha^\beta)^\gamma$
+by Lemma~\ref{lem:normal}(c) for the set $\classof{\beta\gamma}{\gamma<\lambda}$.
+
+(e) Induction on $n$ and Theorem~\ref{thm:prodfin}.
+\end{proof}
+
+\section{The Cantor normal form}
+
+\begin{lemma}\label{lem:lead}
+If $\beta>\beta_1>\dots>\beta_n$ and $k_1,\dots,k_n\in\omega$, then
+$\omega^{\beta_1}\cdot k_1+\dots+\omega^{\beta_n}\cdot k_n<\omega^\beta$. (The empty sum is $0$.)
+\end{lemma}
+\begin{proof}
+Induction on $n$. For $n=0$, $0<1\le\omega^\beta$. For $n\geq1$ the sum of the last $n-1$ terms is less
+than $\omega^{\beta_1}$ by the induction hypothesis. So the whole sum is less than
+$\omega^{\beta_1}\cdot k_1+\omega^{\beta_1}=\omega^{\beta_1}\cdot(k_1+1)
+<\omega^{\beta_1}\cdot\omega=\omega^{\beta_1+1}\le\omega^\beta$.
+\end{proof}
+
+\begin{theorem}[Cantor normal form]\label{thm:cnf}
+For every ordinal $\alpha\ge1$ there are exactly one $n\ge1$, ordinals $\beta_1>\dots>\beta_n$ and
+$k_1,\dots,k_n\in\omega\setminus\set0$ with
+\[
+\alpha=\omega^{\beta_1}\cdot k_1+\omega^{\beta_2}\cdot k_2+\dots+\omega^{\beta_n}\cdot k_n .
+\]
+\end{theorem}
+\begin{proof}
+\emph{Existence}, by induction on $\alpha$. Since $\omega^0=1\le\alpha$ and $\beta\mapsto\omega^\beta$ is
+normal, Lemma~\ref{lem:normal}(d) gives $\beta_1$ with $\omega^{\beta_1}\le\alpha<\omega^{\beta_1+1}$.
+Divide: $\alpha=\omega^{\beta_1}\cdot k_1+\rho$ with $\rho<\omega^{\beta_1}$. Here $k_1\ge1$, since
+otherwise $\alpha=\rho<\omega^{\beta_1}$; and $k_1<\omega$, since otherwise
+$\alpha\ge\omega^{\beta_1}\cdot\omega=\omega^{\beta_1+1}$. If $\rho=0$, we are done. If $\rho\ge1$, then
+$\rho<\omega^{\beta_1}\le\alpha$, so $\rho$ has a normal form
+$\omega^{\beta_2}\cdot k_2+\cdots$, and $\omega^{\beta_2}\le\rho<\omega^{\beta_1}$ gives
+$\beta_2<\beta_1$.
+
+\emph{Uniqueness}, by induction on $\alpha$. Let a normal form be given, and let $\rho$ be the sum of
+all terms but the first. By Lemma~\ref{lem:lead}, $\rho<\omega^{\beta_1}$ and
+$\alpha<\omega^{\beta_1+1}$, and $\alpha\ge\omega^{\beta_1}$. So $\beta_1$ is the unique exponent of
+Lemma~\ref{lem:normal}(d), $k_1$ and $\rho$ are the quotient and the remainder of
+Theorem~\ref{thm:prod}(e), and they do not depend on the given form. If $\rho=0$, then $n=1$, because
+every term is at least $1$. If $\rho\ge1$, the remaining terms are the unique normal form of
+$\rho<\alpha$.
+\end{proof}
+
+\begin{theorem}[Absorption]\label{thm:absorb}
+An ordinal $\alpha\ge1$ is of the form $\omega^\beta$ iff $\gamma+\delta<\alpha$ for all
+$\gamma,\delta<\alpha$. If $\gamma<\omega^\beta$, then $\gamma+\omega^\beta=\omega^\beta$.
+\end{theorem}
+\begin{proof}
+We prove the second statement by induction on $\beta$. Always
+$\omega^\beta\le\gamma+\omega^\beta$. If $\beta=0$, then $\gamma=0$. If $\beta=\eta+1$, then
+$\gamma<\omega^\eta\cdot\omega=\sup_k\omega^\eta\cdot k$, so $\gamma<\omega^\eta\cdot k$ for some
+$k<\omega$, and
+$\gamma+\omega^\beta\le\omega^\eta\cdot k+\omega^\eta\cdot\omega=\omega^\eta\cdot(k+\omega)
+=\omega^\eta\cdot\omega=\omega^\beta$; here $k+\omega=\sup_n(k+n)=\omega$. If $\beta$ is a limit, then
+$\gamma<\omega^\eta$ for some $\eta<\beta$. For $\eta\le\zeta<\beta$ the induction hypothesis gives
+$\gamma+\omega^\zeta=\omega^\zeta$. By Lemma~\ref{lem:normal}(c), applied to $\xi\mapsto\gamma+\xi$ and
+the set $\classof{\omega^\zeta}{\eta\le\zeta<\beta}$, whose supremum is $\omega^\beta$,
+$\gamma+\omega^\beta=\omega^\beta$.
+
+So for $\gamma,\delta<\omega^\beta$ we have $\gamma+\delta<\gamma+\omega^\beta=\omega^\beta$. Conversely,
+let $\alpha\geq1$ be closed under sums, and let $\omega^{\beta}\cdot k+\rho$ be its division by the
+leading power $\omega^\beta$, as in the proof of Theorem~\ref{thm:cnf}. If $\omega^\beta<\alpha$, then
+$\omega^\beta\cdot m<\alpha$ for every $m\in\omega$ by induction on $m$, and in particular
+$\omega^\beta\cdot(k+1)<\alpha=\omega^\beta\cdot k+\rho<\omega^\beta\cdot(k+1)$, a contradiction. So
+$\alpha=\omega^\beta$.
+\end{proof}
+
+\begin{example}
+$(\omega+1)+(\omega+1)=\omega+(1+\omega)+1=\omega\cdot2+1$, and
+$(\omega+1)\cdot2=\omega\cdot2+1\ne\omega\cdot2+2=\omega\cdot2+1\cdot2$. Also
+$(\omega+1)\cdot\omega=\omega^2$: $(\omega+1)\cdot n\le\omega\cdot(n+1)$ for every $n<\omega$, because
+$\omega+1\leq\omega\cdot2$ and, by induction and absorption,
+$(\omega+1)\cdot n=\omega\cdot n+1$ for $1\le n<\omega$.
+\end{example}
+
+By Lemma~\ref{lem:normal}(e) the normal function $\beta\mapsto\omega^\beta$ has arbitrarily large fixed
+points $\varepsilon=\omega^\varepsilon$, for which the Cantor normal form is the trivial equation
+$\varepsilon=\omega^\varepsilon\cdot1$. The least one, called $\varepsilon_0$, is the supremum of
+$0,\ \omega^0=1,\ \omega^1=\omega,\ \omega^\omega,\ \omega^{\omega^\omega},\dots$: the proof of
+Lemma~\ref{lem:normal}(e) with $\alpha=0$ gives this fixed point, and by induction each term is at most
+any other fixed point. If $1\le\alpha<\varepsilon_0$, then the exponents in the normal form of $\alpha$
+are less than $\alpha$, because $\beta_1\le\omega^{\beta_1}\le\alpha$ and $\beta_1=\alpha$ would make
+$\alpha$ a fixed point. The exponents have normal forms again, and so on; this ends after finitely many
+steps, since a descending sequence of ordinals is finite. So every ordinal less than $\varepsilon_0$ is
+written with $0$, $\omega$, sums and powers only.
+
+\section{Arithmetic inside a universe}\label{sec:universe}
+
+In \MKTDone{} a \emph{class universe} is a class $U$ with $\omega\in U$ that is transitive, closed
+under subsets, power sets and pairs of its elements, and tight (\raw{def_class_universe}). Tarski's axiom
+says that every set is an element of a universe that is a set.
+
+\begin{theorem}
+Let $U$ be a class universe and $\alpha,\beta\in U\cap\On$. Then $\alpha+\beta$, $\alpha\cdot\beta$ and
+$\alpha^\beta$ are in $U$.
+\end{theorem}
+\begin{proof}
+We use two theorems of the library. $U\cap\On$ is a limit ordinal class:
+\libthm{thm_universe_inter_on_is_limit_ordinal}; so $\alpha\in U\cap\On$ implies $\Suc(\alpha)\in U$.
+And if $x\in U$ and $f$ is a class function with $f(i)\in U$ for all $i\in x$, then
+$\bigcup_{i\in x}f(i)\in U$: \libthm{thm_class_universe_indexed_union_closed}.
+
+Induction on $\beta$, for each operation in turn. Every $\beta'<\beta$ is in $U$, since $U$ is
+transitive. The case $0$ gives $\alpha$, $0$, $1$, which are in $U$. The successor case is
+closure under $\Suc$ for the sum, closure under the sum for the product, and closure under the product
+for the power. For a limit $\beta$, the value is the union of the values at $\beta'<\beta$. These are in
+$U$ by the induction hypothesis, and $\beta\in U$, so the union is in $U$.
+\end{proof}
+
+\section{What changes in the other systems}\label{sec:nbg}
+
+\paragraph{\NBGT.} Comprehension is predicative: $\classof{x}{\varphi}$ is available only if $\varphi$
+quantifies over sets. The proofs above stay valid for $G$ given by a class: an approximation is a
+\emph{set}, so $F=\classof{z}{\exists g\,(g\text{ is an approximation and }z\in g)}$ quantifies over sets
+only. For each $\alpha$, the $G$ used for the sum is given by a formula with the
+parameter $\alpha$ that quantifies over sets only, hence so are the product and the power. The induction
+of Corollary~\ref{cor:ind} is restricted in the same way, and all inductions above are about such
+formulas. Nothing of this has been formalised in \NBGT{}.
+
+\paragraph{\MKTDthree.} This system postulates neither limitation of size nor replacement
+(\raw{docs/MKTD3_AXIOM_FOOTPRINT.txt}), so the proof of Theorem~\ref{thm:rec} does not carry over to
+$\On$. By Tarski's axiom any two ordinals lie in a universe that is a set; replacement is needed only for
+images of elements of this universe inside it, where tightness provides it. This is the natural way to
+the same operations there. Which of them the library contains is shown by the generated pages of the
+system, not by this paper.
+\end{document}
