@@ -7,6 +7,7 @@
 #
 # Builds, in its own clones under /botworkspace/testing/pdf/ (never edit there):
 #   set_theory_prover/docs/{syntaxes,rules,models}/*.tex -> site syntaxes/, rules/, models/, catmodels/ (tools/build_models.sh)
+#   set_theory_prover/docs/papers/*.tex               -> site papers/       (tools/build_models.sh --papers)
 #   docs/tutorials/mktd{1,2,3}_tutorial.tex           -> site tutorials/    (tools/build_tutorials.sh --no-run)
 #   foundations/001_foundations.tex                   -> site foundations.pdf (pdflatex, biber)
 # only when its sources changed since the last published build (testing/pdf/stamps), then
@@ -96,7 +97,48 @@ changed() {   # <key> <repo> <paths...>: true if <paths> changed since the stamp
 S_SHA="$(git -C "${P}/set_theory_prover" rev-parse --short HEAD)"
 F_SHA="$(git -C "${P}/foundations" rev-parse --short HEAD)"
 SITE="${P}/${SITE_NAME}"
-BUILT=""; NEW_STAMPS=()
+BUILT=""; NEW_STAMPS=(); FAILED=""
+
+# Commits and pushes the PDFs built so far and records their stamps.
+push_site() {
+  status "RUNNING commit PDFs"
+  local msg="PDFs rebuilt:${BUILT} (PDF lane)" ok d s k
+  # [WHY] catmodels/ was missing here: build_models.sh copied the categorical semantics notes but
+  # they were never committed (mktd2_categorical_semantics.pdf, linked from catmodels/index.html).
+  for d in foundations.pdf syntaxes rules models catmodels papers tutorials; do
+    [ ! -e "${SITE}/${d}" ] || git -C "${SITE}" add -A -- "${d}" || finish "FAIL commit PDFs" 1
+  done
+  git -C "${SITE}" rm -rf --ignore-unmatch --quiet articles >/dev/null 2>&1 || true
+  if ! git -C "${SITE}" diff --cached --quiet; then
+    git -c commit.gpgsign=false -C "${SITE}" commit -q -m "${msg}" || finish "FAIL commit PDFs" 1
+    ok=""
+    for _ in 1 2 3; do
+      timeout 120 git -C "${SITE}" push -q gitlab HEAD:main && { ok=1; break; }
+      # [WHY] The site run may have pushed generated files meanwhile; our commit touches only PDFs.
+      timeout 120 git -c commit.gpgsign=false -C "${SITE}" pull -q --rebase gitlab main \
+        || { git -C "${SITE}" rebase --abort >/dev/null 2>&1; break; }
+    done
+    [ -n "${ok}" ] || finish "FAIL push PDFs" 1
+  fi
+  for s in ${NEW_STAMPS[@]+"${NEW_STAMPS[@]}"}; do
+    k="${s%% *}"; grep -v "^${k} " "${STAMPS}" > "${STAMPS}.tmp"; echo "${s}" >> "${STAMPS}.tmp"; mv "${STAMPS}.tmp" "${STAMPS}"
+  done
+}
+
+# [WHY] Nothing that fails may hold back the rest (operator, 2026-12-13: the papers matter most).
+# The papers come first and are pushed before the other documents are built; inside the papers,
+# tools/build_models.sh --papers goes on after a paper that does not build and leaves the last
+# published PDF of that paper in place.
+if changed papers set_theory_prover docs/papers tools/build_models.sh tools/papers_index.py; then
+  status "RUNNING build papers (set_theory_prover ${S_SHA})"
+  timeout 900 bash "${P}/set_theory_prover/tools/build_models.sh" --papers --publish; rc=$?
+  case "${rc}" in
+    0) NEW_STAMPS+=("papers ${S_SHA}");;
+    *) FAILED="${FAILED} papers";;      # no stamp: the next run tries again
+  esac
+  BUILT="${BUILT} papers@${S_SHA}"
+  push_site
+fi
 
 if changed models set_theory_prover docs/syntaxes docs/rules docs/models tools/build_models.sh; then
   status "RUNNING build syntax, rule and model articles (set_theory_prover ${S_SHA})"
@@ -144,24 +186,6 @@ fi
 
 [ -n "${BUILT}" ] || finish "SKIP PDFs: sources unchanged (set_theory_prover ${S_SHA}, foundations ${F_SHA})" 0
 
-status "RUNNING commit PDFs"
-MSG="PDFs rebuilt:${BUILT} (PDF lane)"
-# [WHY] catmodels/ was missing here: build_models.sh copied the categorical semantics notes but
-# they were never committed (mktd2_categorical_semantics.pdf, linked from catmodels/index.html).
-git -C "${SITE}" add -A -- foundations.pdf syntaxes rules models catmodels tutorials || finish "FAIL commit PDFs" 1
-git -C "${SITE}" rm -rf --ignore-unmatch --quiet articles >/dev/null 2>&1 || true
-if ! git -C "${SITE}" diff --cached --quiet; then
-  git -c commit.gpgsign=false -C "${SITE}" commit -q -m "${MSG}" || finish "FAIL commit PDFs" 1
-  ok=""
-  for i in 1 2 3; do
-    timeout 120 git -C "${SITE}" push -q gitlab HEAD:main && { ok=1; break; }
-    # [WHY] The site run may have pushed generated files meanwhile; our commit touches only PDFs.
-    timeout 120 git -c commit.gpgsign=false -C "${SITE}" pull -q --rebase gitlab main \
-      || { git -C "${SITE}" rebase --abort >/dev/null 2>&1; break; }
-  done
-  [ -n "${ok}" ] || finish "FAIL push PDFs" 1
-fi
-for s in "${NEW_STAMPS[@]}"; do
-  k="${s%% *}"; grep -v "^${k} " "${STAMPS}" > "${STAMPS}.tmp"; echo "${s}" >> "${STAMPS}.tmp"; mv "${STAMPS}.tmp" "${STAMPS}"
-done
+push_site
+[ -z "${FAILED}" ] || finish "FAIL${FAILED} (the others are published), PDFs:${BUILT} -> ${SITE_NAME}@$(git -C "${SITE}" rev-parse --short HEAD)" 1
 finish "PASS PDFs:${BUILT} -> ${SITE_NAME}@$(git -C "${SITE}" rev-parse --short HEAD)" 0

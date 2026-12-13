@@ -2,6 +2,7 @@
 # Build the papers on the syntaxes (docs/syntaxes/{nbgt,mktd1,mktd2,mktd3}_syntax.tex), derivation
 # rules (docs/rules/*_rules.tex), semantic models (docs/models/*_model.tex) and categorical
 # semantics notes (docs/models/*_categorical_semantics.tex) of NBGT, BASE, MKTD1, MKTD2, MKTD3.
+# With --papers: the papers docs/papers/*.tex instead.
 #   --publish  copy the PDFs to ../obeliskproofassistant.github.io/{syntaxes,rules,models,catmodels}/
 #              and remove the retired ../obeliskproofassistant.github.io/articles/ copies (the PDF lane,
 #              tools/publish_pdfs_detached.sh, commits these directories)
@@ -10,15 +11,18 @@
 #   --rocq     also build the Rocq development aid formal/rocq with coqc.
 #   With --lean or --rocq, formal/gen_typetheory.py --check first compares the generated
 #   TypeTheory model with the constructors of program/types/typetheory.ML.
-# Usage: bash tools/build_models.sh [--publish] [--lean] [--rocq]
+#   --papers   build the papers docs/papers/*.tex and nothing else (every file with a \documentclass; new papers
+#              need no registration here). A paper that fails does not stop the others: the exit
+#              code is 3 and --publish still publishes the rest, with a generated papers/index.html.
+# Usage: bash tools/build_models.sh [--papers] [--publish] [--lean] [--rocq]
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 LEAN_HOME="${LEAN_HOME:-$HOME/.local/opt/lean-4.36.0-linux}"
 [ -x "$LEAN_HOME/bin/lake" ] && export PATH="$LEAN_HOME/bin:$PATH"
 [ -x "$HOME/.elan/bin/lake" ] && export PATH="$HOME/.elan/bin:$PATH"
 
-PUBLISH=0; LEAN=0; ROCQ=0
-for a in "$@"; do case "$a" in --publish) PUBLISH=1;; --lean) LEAN=1;; --rocq) ROCQ=1;; *) echo "unknown option $a"; exit 2;; esac; done
+PUBLISH=0; LEAN=0; ROCQ=0; PAPERS=0
+for a in "$@"; do case "$a" in --publish) PUBLISH=1;; --lean) LEAN=1;; --rocq) ROCQ=1;; --papers) PAPERS=1;; *) echo "unknown option $a"; exit 2;; esac; done
 
 if [ "$LEAN" = 1 ] || [ "$ROCQ" = 1 ]; then
 echo "== formal/gen_typetheory.py --check"
@@ -45,7 +49,7 @@ fi
 # the .tex files, so it cannot go stale. The .tex files read it as \modelcommit and \modeldate.
 COMMIT="$(git -C "$ROOT" rev-parse --short HEAD)"
 CDATE="$(git -C "$ROOT" log -1 --format=%cs HEAD)"
-if [ -n "$(git -C "$ROOT" status --porcelain -- docs/syntaxes docs/rules docs/models program)" ]; then COMMIT="$COMMIT+"; fi
+if [ -n "$(git -C "$ROOT" status --porcelain -- docs/syntaxes docs/rules docs/models docs/papers program)" ]; then COMMIT="$COMMIT+"; fi
 
 build_dir() {
   local dir="$1"; shift
@@ -61,6 +65,33 @@ build_dir() {
   done
   rm -f ./*.aux ./*.log ./*.out
 }
+
+# One paper: up to three passes (a third one settles the references if the second changed them).
+build_paper() {
+  for _ in 1 2 3; do
+    timeout 100 pdflatex -interaction=nonstopmode -halt-on-error -jobname="$1" \
+      "\\def\\modelcommit{$COMMIT}\\def\\modeldate{$CDATE}\\input{$1.tex}" >/dev/null || return 1
+  done
+}
+build_papers() {
+  local m failed=""
+  echo "== LaTeX: docs/papers"
+  cd "$ROOT/docs/papers"
+  for m in $(grep -l '^\\documentclass' ./*.tex | sed 's|^\./||; s|\.tex$||' | sort); do
+    rm -f "$m.pdf"
+    if build_paper "$m"; then echo "built docs/papers/$m.pdf"
+    else echo "FAILED docs/papers/$m.tex"; tail -25 "$m.log"; rm -f "$m.pdf"; failed="$failed $m"; fi
+  done
+  rm -f ./*.aux ./*.log ./*.out ./*.toc
+  if [ "$PUBLISH" = 1 ]; then
+    python3 "$ROOT/tools/papers_index.py" "$ROOT/docs/papers" "$ROOT/../obeliskproofassistant.github.io/papers"
+  fi
+  [ -z "$failed" ] || { echo "papers that failed:$failed"; return 3; }
+}
+if [ "$PAPERS" = 1 ]; then
+  rc=0; build_papers || rc=$?
+  exit "$rc"
+fi
 
 build_dir docs/syntaxes nbgt_syntax base_syntax mktd1_syntax mktd2_syntax mktd3_syntax
 build_dir docs/rules nbgt_rules base_rules mktd1_rules mktd2_rules mktd3_rules
