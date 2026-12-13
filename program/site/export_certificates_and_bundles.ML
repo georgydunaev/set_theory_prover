@@ -49,7 +49,12 @@ fun read_all_lines (path: string) : string list =
     loop []
   end;
 
-val ordered_unfolded_modules : string list = [
+(* verified_theorems.ML loads the files of mktd3LibraryParts; the bundle lists them before it *)
+fun with_library_parts (modules: string list) : string list =
+  List.concat (List.map (fn m =>
+    if m = "mktd3/verified_theorems.ML" then List.map (fn p => "mktd3/" ^ p) mktd3LibraryParts @ [m] else [m]) modules);
+
+val ordered_unfolded_modules : string list = with_library_parts [
   "libs/unicodedefs.ML",
   "libs/system_names.ML",
   "site/htmltags.ML",
@@ -98,11 +103,13 @@ val ordered_unfolded_modules : string list = [
 ];
 
 val poly_use_tag = "PolyML" ^ ".use";
+val library_use_tag = "use o " ^ "mktd3LibraryPath";
 val os_exit_tag = "OS.Process" ^ ".exit";
 
 fun filter_module_lines (lines: string list) : string list =
   List.filter (fn line =>
     not (String.isSubstring poly_use_tag line) andalso
+    not (String.isSubstring library_use_tag line) andalso
     not (String.isSubstring os_exit_tag line)
   ) lines;
 
