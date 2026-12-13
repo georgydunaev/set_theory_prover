@@ -10,6 +10,8 @@ use "site/minimal_system_pages.ML";
 use "base/base_kernel.ML";
 use "base/base_theorems.ML";
 use "base/base_print.ML";
+use "base/base_prover.ML";
+use "base/base_pairs.ML";
 
 local
   open BaseLanguage MinimalSystemPages
@@ -84,13 +86,15 @@ local
                ("Checked", "The example was computed by the kernel function " ^ shown ("BaseKernel." ^ name) ^
                            " when this page was generated.")],
      text = schema}) inference_rules)
-  val theorem_records = records_of 6 (List.map (fn (name, th) => fn num =>
+  val theorem_records = records_of 6 (List.concat (List.map (fn (file, theorems) => List.map (fn (name, th) => fn num =>
     {kind = "Thm", folder = "theorems", badge = ("badge-theorem", "Theorem"), num = num, name = name,
      fields = [("Statement", formula_cell (BasePrint.theorem th)),
                ("Kernel check", "A value of the abstract type " ^ shown "BaseKernel.thm" ^
                                 ", built only by the kernel's axioms and rules when this page was generated."),
-               ("Proof", htAA [htAttr "href" (source_url ^ "base_theorems.ML")] (shown "program/base/base_theorems.ML"))],
-     text = BasePrint.theorem th}) BaseTheorems.theorems)
+               ("Proof", htAA [htAttr "href" (source_url ^ file)] (shown ("program/base/" ^ file)))],
+     text = BasePrint.theorem th}) theorems)
+    [("base_theorems.ML", BaseTheorems.theorems),
+     ("base_pairs.ML", BasePairs.theorems)]))
 
   val about =
     htP (nameBASE ^ " is a minimal proof checker for Morse-Kelley class theory with global choice and the axiom of " ^
