@@ -1,0 +1,450 @@
+\documentclass[11pt,a4paper]{article}
+\input{common.tex}
+\newcommand{\On}{\mathrm{On}}
+\newcommand{\Cn}{\mathrm{Cn}}
+\newcommand{\cf}{\operatorname{cf}}
+\newcommand{\inj}{\preccurlyeq}
+\newcommand{\sinj}{\prec}
+% a theorem of today's MKTD1 library: the generated index gives its status
+\newcommand{\libthm}[1]{\sitelink{MKTD1/theorems/#1.html}{\raw{#1}}}
+\title{Cardinal Arithmetic and Induction on Cardinals}
+\papersummary{Is there induction on cardinals? Yes, in five forms, one of which reaches the cardinal On of the proper classes. With complete proofs of cardinal arithmetic and of the theorem that Tarski's universes are exactly the stages at strongly inaccessible cardinals.}
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{abstract}
+Is there induction on cardinals? Yes. The cardinals that are sets are well-ordered by $\in$, which
+gives strong induction, induction by zero, successor and limit, induction along the alephs, and
+induction on the size of sets. The theory has one more cardinal, $\On$, the cardinality of every proper
+class, and an induction for formulas that reaches it as well. We prove these principles and use them to develop
+cardinal arithmetic: $\kappa\otimes\kappa=\kappa$, K\"onig's inequality, Hausdorff's formula. At the end
+we prove that the universes of Tarski's axiom, which are defined without the word ``inaccessible'', are
+exactly the stages $V_\kappa$ with $\kappa$ strongly inaccessible. The proofs are complete and on
+paper. Theorems that are already in the \MKTDone{} library are named and linked to their generated
+pages, which show their status; nothing else here is machine-checked.
+\end{abstract}
+
+\section{The theory and its cardinals}
+
+\paragraph{Which system.} The statements are about the core of \MKTDone{}: Morse--Kelley class theory
+with global choice (Tarski's axiom is used only in Section~\ref{sec:univ}). The proofs use only
+consequences of the axioms of the core that \BASE{} has too, so they also work in the theory of \BASE{}; the two facts about the stages
+$V_\rho$ that are quoted from the \MKTDone{} library are standard there too.
+As in \sitelink{papers/ordinal_arithmetic.pdf}{\emph{Ordinal Arithmetic}} (cited as [OA]), a set is a
+class that is an element; $\alpha<\beta$ is $\alpha\in\beta$ and $\alpha\le\beta$ is
+$\alpha\subseteq\beta$ for ordinals; \emph{replacement} says that the image of a set under a class
+function is a set. An ordinal class is an ordinal or $\On$ [OA, Lemma 2.3].
+
+\begin{definition}
+Let $A,B,K$ be classes. $A\inj B$ if there is an injective class function from $A$ to $B$; $A\sinj B$ if
+not $B\inj A$; $A\sim B$ if there is a bijection between them. The \emph{cardinality} of $K$ is
+\[
+|K|=\On\cap\bigcap\classof{\alpha\in\On}{K\inj\alpha}.
+\]
+A class $C$ is a \emph{cardinal}, $\ab{Card}(C)$, if $C=|K|$ for some class $K$.
+\end{definition}
+
+These are \raw{def_card_less_eq}, \raw{def_card_less}, \raw{def_cardinality} and
+\raw{def_is_cardinal} of \MKTDone{}. If some ordinal $\alpha$ satisfies $K\inj\alpha$, then $|K|$ is the
+least one. If there is none, the intersection is that of the empty class, which is $V$, and $|K|=\On$.
+
+\begin{lemma}[Enumeration of $V$]\label{lem:enum}
+There is a bijection $F:\On\to V$. (\MKTDone{} library: \libthm{thm_universe_injects_into_ordinals}.)
+\end{lemma}
+\begin{proof}
+Let $V_\rho$ be the von Neumann stages. They are sets, they increase with $\rho$, and every set is in
+some stage (\libthm{thm_every_set_in_von_neumann_stage}). By transfinite recursion let
+\[
+F(\alpha)=\varepsilon\bigl(V_{r(\alpha)}\setminus F[\alpha]\bigr),\qquad
+r(\alpha)=\text{the least }\rho\text{ with }V_\rho\not\subseteq F[\alpha],
+\]
+where $\varepsilon(x)\in x$ for nonempty sets $x$ by global choice. The stage $r(\alpha)$ exists:
+$F[\alpha]$ is a set by replacement, so it does not contain every set. Since $F(\alpha)\notin F[\alpha]$,
+$F$ is injective. Suppose that $x\in V_\rho$ is not a value of $F$. Then $V_\rho\not\subseteq F[\alpha]$ for
+every $\alpha$, so $r(\alpha)\le\rho$ and $F(\alpha)\in V_\rho$ for every $\alpha$. So $F$ maps $\On$
+injectively into the set $V_\rho$, and $\On$, the image of a subset of $V_\rho$ under $F^{-1}$, is a
+set. This is false.
+\end{proof}
+
+\begin{lemma}[Collapse]\label{lem:collapse}
+Let $S\subseteq\On$ be a class. There is a strictly increasing bijection $c$ from $S$ onto an ordinal
+class $\tau$, with $c(s)\le s$. If $S\subseteq\alpha$, then $\tau\le\alpha$. If $S$ is a set, $\tau$ is an
+ordinal; otherwise $\tau=\On$.
+\end{lemma}
+\begin{proof}
+By recursion let $c(s)=\classof{c(t)}{t\in S\cap s}$ for $s\in S$. By induction on $s$ every $c(s)$ is an
+ordinal and $c(s)\leq s$: its elements $c(t)$ are ordinals and satisfy $c(t)\le t<s$; and it is
+transitive, because $\xi\in c(t)$ with $t\in S\cap s$ means $\xi=c(t')$ with $t'\in S\cap t$, so $t'<s$ and
+$\xi\in c(s)$. The same argument shows that $\tau=\ran c$ is transitive, so it is an ordinal class. If
+$t<s$ are in $S$, then $c(t)\in c(s)$; so $c$ is strictly increasing, hence injective. If
+$S\subseteq\alpha$, then $c(s)\le s<\alpha$ for every $s\in S$, so $\tau\subseteq\alpha$. By replacement,
+used for $c$ and for $c^{-1}$, $S$ is a set iff $\tau$ is.
+\end{proof}
+
+\begin{theorem}\label{thm:card}
+Let $A,B$ be classes.
+\begin{enumerate}[label=(\alph*),nosep]
+\item $A\sim|A|$; and $|A|=\On$ iff $A$ is a proper class
+(\libthm{thm_proper_class_iff_cardinality_ordinals}).
+\item $A\inj B$ iff $|A|\subseteq|B|$; $A\sim B$ iff $|A|=|B|$; $A\sinj B$ iff $|A|\in|B|$
+(compare \libthm{thm_card_less_order}).
+\item \emph{(Cantor--Bernstein)} If $A\inj B$ and $B\inj A$, then $A\sim B$. Any two classes are
+comparable: $A\inj B$ or $B\inj A$.
+\item An ordinal $\kappa$ is a cardinal iff no $\beta<\kappa$ satisfies $\kappa\inj\beta$. The
+cardinals are these ordinals and $\On$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(a) By Lemmas~\ref{lem:enum} and~\ref{lem:collapse}, $A\sim S\sim\tau$ for some $S\subseteq\On$ and some
+ordinal class $\tau$. Let $A$ be a set. Then $\tau$ is an ordinal and $A\inj\tau$, so $|A|=\kappa$ is the
+least ordinal with $A\inj\kappa$. An injection maps $A$ onto some $S'\subseteq\kappa$, and
+$S'\sim\tau'$ with $\tau'\le\kappa$ by Lemma~\ref{lem:collapse}. Now $A\inj\tau'$ gives
+$\kappa\le\tau'$, so $\tau'=\kappa$ and $A\sim\kappa$. Let $A$ be proper. Then $\tau=\On$, and no ordinal
+$\alpha$ satisfies $A\inj\alpha$, since $A$ would be a set by replacement. So $|A|=\On\sim A$.
+
+(b) If $A\inj B$, then $B\inj\alpha$ implies $A\inj\alpha$, so $|A|\subseteq|B|$ by the definition. If
+$|A|\subseteq|B|$, then $A\sim|A|\inj|B|\sim B$. The second statement: $A\sim B$ gives both inclusions, and
+$|A|=|B|$ gives $A\sim|A|=|B|\sim B$. Third: $A\sinj B$ iff $|B|\not\subseteq|A|$ iff $|A|\in|B|$, since
+of two ordinal classes one is an element of the other or they are equal [OA, Lemma 2.3].
+
+(c) follows from (b). (d) If $\kappa=|K|$, then $\kappa\sim K$, so $|\kappa|=|K|=\kappa$ and $\kappa$ is
+the least ordinal into which it injects. Conversely, if $\kappa$ is this least ordinal, then
+$\kappa=|\kappa|$. The last sentence is (a).
+\end{proof}
+
+So $V$ is not a cardinal, although every proper class has the cardinality $\On$
+(\libthm{thm_universal_class_not_cardinal}). Let $\Cn=\classof{\kappa\in\On}{\ab{Card}(\kappa)}$ be the
+class of the cardinals that are sets. From now on $\kappa,\lambda,\mu,\nu$ denote elements of $\Cn$, unless
+said otherwise.
+
+\begin{theorem}\label{thm:basic}
+\begin{enumerate}[label=(\alph*),nosep]
+\item Every $n\in\omega$ and $\omega$ itself are cardinals. An infinite cardinal is a limit ordinal.
+\item \emph{(Cantor)} $x\sinj\Pow(x)$ for every set $x$.
+\item For every $\kappa$ there is a least cardinal greater than $\kappa$, called $\kappa^+$. It is
+$\kappa+1$ if $\kappa$ is finite.
+\item The supremum of a set of cardinals is a cardinal. $\Cn$ is a proper class.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(a) We show by induction on $n$ that there is no injection of $n+1$ into $n$; then no $n+1$ injects into
+some $m\le n$, so $n+1$ is a cardinal. For $n=0$ this is clear. Let $f:n+2\to n+1$ be an injection.
+Composing it with the permutation of $n+1$ that exchanges $f(n+1)$ and $n$, we may assume $f(n+1)=n$. Then
+$f{\restriction}(n+1)$ is an injection into $n$, which does not exist. If $\omega\inj n$, then
+$n+1\inj n$. Let $\alpha\ge\omega$. Then $\alpha+1\sim1+\alpha=\alpha$, because both sums are order types of
+one point and $\alpha$ [OA, Theorems 4.3 and 6.1]. So $\alpha+1$ is not a cardinal.
+
+(b) Suppose $\Pow(x)\inj x$. Since $\Pow(x)\ne\emptyset$, there is a map $g$ of $x$ onto $\Pow(x)$. Let
+$d=\classof{y\in x}{y\notin g(y)}$ and $d=g(y)$. Then $y\in d$ iff $y\notin d$.
+
+(c) $|\Pow(\kappa)|$ is a cardinal greater than $\kappa$ by (b), so there is a least one. For finite
+$\kappa$ use (a).
+
+(d) Let $\sigma=\sup A$ and suppose $\sigma\inj\beta$ with $\beta<\sigma$. Then $\beta<\kappa$ for some
+$\kappa\in A$, and $\kappa\subseteq\sigma$ gives $\kappa\inj\beta$, which contradicts
+Theorem~\ref{thm:card}(d). If $\Cn$ were a set, $(\sup\Cn)^+$ would be a cardinal greater than all
+cardinals.
+\end{proof}
+
+\section{Induction on cardinals}\label{sec:ind}
+
+\begin{theorem}[Strong induction]\label{thm:strong}
+Let $K$ be a class such that for every $\kappa\in\Cn$: if every cardinal $\mu<\kappa$ is in $K$, then
+$\kappa\in K$. Then $\Cn\subseteq K$.
+\end{theorem}
+\begin{proof}
+Otherwise $\Cn\setminus K$ is a nonempty class of ordinals. Its least element $\kappa$ contradicts the
+assumption.
+\end{proof}
+
+Call $\lambda\in\Cn$ a \emph{limit cardinal} if $\lambda\ne0$ and $\lambda$ is not of the form $\kappa^+$.
+The least limit cardinal is $\omega$.
+
+\begin{theorem}[Zero, successor, limit]\label{thm:zsl}
+Let $K$ be a class with $0\in K$; $\kappa\in K\cap\Cn\Rightarrow\kappa^+\in K$; and for every limit
+cardinal $\lambda$, if all cardinals $\mu<\lambda$ are in $K$, then $\lambda\in K$. Then $\Cn\subseteq K$.
+\end{theorem}
+\begin{proof}
+The assumption of Theorem~\ref{thm:strong} holds for each $\kappa$ in each of the three cases.
+\end{proof}
+
+The limit step cannot be left out. The class $K=\omega$ contains $0$ and is closed under
+$\kappa\mapsto\kappa^+$, but it does not contain the cardinal $\omega$. So the induction
+``$0$, and from $\kappa$ to the next cardinal'' proves a statement for the finite cardinals only.
+
+\begin{definition}
+$\aleph_0=\omega$, $\aleph_{\alpha+1}=\aleph_\alpha^+$, $\aleph_\lambda=\sup_{\beta<\lambda}\aleph_\beta$
+for limit ordinals $\lambda$.
+\end{definition}
+
+\begin{theorem}[Induction along the alephs]\label{thm:aleph}
+$\alpha\mapsto\aleph_\alpha$ is a strictly increasing bijection from $\On$ onto the class of infinite
+elements of $\Cn$. So, to prove a statement about all infinite cardinals that are sets, it is enough to
+prove it for $\aleph_0$, for $\aleph_{\alpha+1}$ if it holds for $\aleph_\alpha$, and for
+$\aleph_\lambda$ if it holds for all $\aleph_\beta$ with $\beta<\lambda$.
+\end{theorem}
+\begin{proof}
+All $\aleph_\alpha$ are cardinals by Theorem~\ref{thm:basic}. The function is normal, so it is strictly
+increasing, and for every infinite $\kappa$ there is $\alpha$ with
+$\aleph_\alpha\le\kappa<\aleph_{\alpha+1}$ [OA, Lemma 3.2(a),(d)]. As $\aleph_\alpha^+$ is the
+\emph{least} cardinal greater than $\aleph_\alpha$, $\kappa=\aleph_\alpha$. The rest is transfinite induction
+on $\alpha$.
+\end{proof}
+
+\begin{theorem}[Induction on the size of sets]\label{thm:size}
+Let $\varphi(x)$ be a formula such that for every set $x$: if $\varphi(y)$ for every set $y\sinj x$, then
+$\varphi(x)$. Then $\varphi(x)$ for every set $x$.
+\end{theorem}
+\begin{proof}
+Let $K=\classof{\kappa\in\Cn}{\varphi(x)\text{ for every set }x\text{ with }|x|=\kappa}$. Suppose that
+every cardinal $\mu<\kappa$ is in $K$, and let $|x|=\kappa$. If $y\sinj x$, then $|y|<\kappa$ by
+Theorem~\ref{thm:card}(b), so $\varphi(y)$. Hence $\varphi(x)$, and $\kappa\in K$. By
+Theorem~\ref{thm:strong}, $K=\Cn$.
+\end{proof}
+
+\begin{remark}
+This is not an instance of induction on a set-like relation: for $x=\set{\emptyset,\set\emptyset}$ the class
+$\classof{y}{y\sinj x}$ contains all singletons and is proper. It works because the cardinal of $y$,
+and not $y$, is what descends.
+\end{remark}
+
+\begin{theorem}[Induction that reaches the cardinal $\On$]\label{thm:all}
+Let $\varphi(X)$ be a formula about a class $X$ such that for every class $X$: if $\varphi(Y)$ for every
+class $Y\sinj X$, then $\varphi(X)$. Then $\varphi(X)$ for every class $X$. In the same way, if for every
+cardinal $C$ the truth of $\varphi$ at all cardinals $D\in C$ implies $\varphi(C)$, then $\varphi$ holds
+at every cardinal, $\On$ included.
+\end{theorem}
+\begin{proof}
+If $X$ is a set and $Y\sinj X$, then $|Y|\in|X|\in\On$, so $Y$ is a set. So Theorem~\ref{thm:size}
+applies and gives $\varphi(x)$ for every set $x$. Let $X$ be proper. If $Y\sinj X$, then
+$|Y|\in|X|=\On$, so $Y$ is a set and $\varphi(Y)$ holds. Hence $\varphi(X)$. For cardinals use
+Theorem~\ref{thm:strong} for $\classof{\kappa\in\Cn}{\varphi(\kappa)}$, and then the assumption at
+$C=\On$.
+\end{proof}
+
+\begin{remark}[Why a formula and not a class]
+A class $K$ cannot contain $\On$, which is proper. So the first three principles are single statements
+$\forall K\dots$, but Theorem~\ref{thm:all} speaks about formulas. \MKTDone{} can still state it as one
+sentence, with a quantifier $\forall(\varphi:\ab{Fm})$, and \BASE{} with a metavariable. In \NBGT{} it is a
+schema outside the system, and $\varphi$ may quantify only over sets, because the proof needs the
+class $\classof{\kappa\in\Cn}{\varphi(\kappa)}$.
+\end{remark}
+
+\section{Sum, product and power}
+
+\begin{definition}
+$\kappa\oplus\mu=|(\set0\times\kappa)\cup(\set1\times\mu)|$, $\kappa\otimes\mu=|\kappa\times\mu|$, and
+$\kappa^\mu=|{}^\mu\kappa|$, where ${}^\mu\kappa$ is the set of all functions from $\mu$ to $\kappa$.
+In this paper $\kappa^\mu$ is always this cardinal power, not the ordinal power of [OA].
+\end{definition}
+
+If $|a|=\kappa$ and $|b|=\mu$, then $|a\times b|=\kappa\otimes\mu$ and $|{}^ba|=\kappa^\mu$, and
+$|a\cup b|\leq\kappa\oplus\mu$, with equality if $a\cap b=\emptyset$: carry the bijections over. All three
+operations are monotone in each argument, with the exception of $0^0=1>0=0^1$.
+
+\begin{theorem}\label{thm:laws}
+$\oplus$ and $\otimes$ are commutative and associative, and $\otimes$ distributes over $\oplus$. Moreover
+$\kappa^{\mu\oplus\nu}=\kappa^\mu\otimes\kappa^\nu$,
+$(\kappa\otimes\mu)^\nu=\kappa^\nu\otimes\mu^\nu$,
+$(\kappa^\mu)^\nu=\kappa^{\mu\otimes\nu}$ and $|\Pow(\kappa)|=2^\kappa>\kappa$.
+On $\omega$ the sum and the product are those of ordinals.
+\end{theorem}
+\begin{proof}
+Each equation is a bijection: exchange or regroup the components of pairs; restrict a function on a
+disjoint union to the two parts; split a function into pairs into its two components; send
+$f:\nu\to{}^\mu\kappa$ to the function $\pair\xi\eta\mapsto f(\eta)(\xi)$ on $\mu\times\nu$; send a subset
+of $\kappa$ to its characteristic function. The inequality is Cantor's theorem. The ordinals $\kappa+\mu$
+and $\kappa\cdot\mu$ are the order types of well-orders of the same two sets (for the product, of
+$\mu\times\kappa$) [OA, Theorem 6.1], so $|\kappa+\mu|=\kappa\oplus\mu$ and
+$|\kappa\cdot\mu|=\kappa\otimes\mu$; and for $\kappa,\mu\in\omega$ they are in $\omega$, so they are
+cardinals.
+\end{proof}
+
+\begin{theorem}[Hessenberg]\label{thm:hess}
+$\kappa\otimes\kappa=\kappa$ for every infinite $\kappa$.
+\end{theorem}
+\begin{proof}
+By strong induction on cardinals; let the statement hold for the infinite cardinals less than $\kappa$.
+Order $\kappa\times\kappa$ by
+\[
+\pair\alpha\beta\lhd\pair{\alpha'}{\beta'}\quad\text{iff}\quad
+\pair{\max(\alpha,\beta)}{\pair\alpha\beta}\text{ precedes }
+\pair{\max(\alpha',\beta')}{\pair{\alpha'}{\beta'}}\text{ lexicographically.}
+\]
+The map
+$e(\pair\alpha\beta)=\kappa\cdot(\kappa\cdot\max(\alpha,\beta)+\alpha)+\beta$ (ordinal operations) is
+strictly increasing from $\lhd$ to $<$: if $\eta<\eta'$ and $\xi,\xi'<\kappa$, then
+$\kappa\cdot\eta+\xi<\kappa\cdot\eta+\kappa=\kappa\cdot(\eta+1)\le\kappa\cdot\eta'+\xi'$; use this twice. Its
+image is a set of ordinals, so by Lemma~\ref{lem:collapse} there is a strictly increasing bijection $h$ of
+$(\kappa\times\kappa,\lhd)$ onto an ordinal $\theta$.
+
+We claim $\theta\le\kappa$. Otherwise $\kappa=h(\pair\alpha\beta)$ for some pair, and $h$ maps the set $P$
+of the pairs before $\pair\alpha\beta$ onto $\kappa$, so $|P|=\kappa$. Let
+$\delta=\max(\alpha,\beta)+1$. As $\kappa$ is a limit ordinal, $\delta<\kappa$. If
+$\pair{\alpha'}{\beta'}\in P$, then $\max(\alpha',\beta')\le\max(\alpha,\beta)$. So
+$P\subseteq\delta\times\delta$ and $\kappa\le|\delta|\otimes|\delta|$. If $|\delta|$ is infinite, the
+right side is $|\delta|\le\delta<\kappa$ by the induction hypothesis; if it is finite, the right side is
+finite. Both are impossible.
+
+So $\kappa\otimes\kappa=|\theta|\le\kappa$; and $\kappa\le\kappa\otimes\kappa$ by
+$\alpha\mapsto\pair\alpha0$.
+\end{proof}
+
+\begin{corollary}\label{cor:max}
+Let $\kappa$ be infinite.
+\begin{enumerate}[label=(\alph*),nosep]
+\item If $\mu\le\kappa$, then $\kappa\oplus\mu=\kappa$, and $\kappa\otimes\mu=\kappa$ if also $\mu\ge1$.
+\item If $I$ is a set with $|I|\le\kappa$ and $|x_i|\le\kappa$ for every $i\in I$, then
+$|\bigcup_{i\in I}x_i|\le\kappa$.
+\item $\kappa^\kappa=2^\kappa$; more generally $\mu^\kappa=2^\kappa$ for $2\le\mu\le2^\kappa$.
+\end{enumerate}
+\end{corollary}
+\begin{proof}
+(a) $\kappa\le\kappa\oplus\mu\le\kappa\oplus\kappa=2\otimes\kappa\le\kappa\otimes\kappa=\kappa$ and
+$\kappa\le\kappa\otimes\mu\le\kappa\otimes\kappa=\kappa$.
+
+(b) By global choice choose for each $i\in I$ an injection $f_i:x_i\to\kappa$, which is a set; and fix an
+injection $g:I\to\kappa$. Send $y\in\bigcup_ix_i$ to $\pair{g(i)}{f_i(y)}$, where $i$ is the index with
+$y\in x_i$ and the least $g(i)$. This is an injection into $\kappa\times\kappa$.
+
+(c) $2^\kappa\le\mu^\kappa\le(2^\kappa)^\kappa=2^{\kappa\otimes\kappa}=2^\kappa$, and
+$\kappa\leq2^\kappa$.
+\end{proof}
+
+\section{K\"onig's inequality, cofinality, Hausdorff's formula}
+
+\begin{theorem}[K\"onig]\label{thm:koenig}
+Let $I$ be a set and $\kappa_i<\mu_i$ for $i\in I$. Then
+$\bigl|\bigcup_{i\in I}\set i\times\kappa_i\bigr|<\bigl|\prod_{i\in I}\mu_i\bigr|$.
+\end{theorem}
+\begin{proof}
+Call the sets $S$ and $P$. By Theorem~\ref{thm:card}(b) we must refute $P\inj S$. The set $P$ is not empty,
+since it contains the function with constant value $0$. So $P\inj S$ would give a map $g$ of $S$ onto $P$.
+For $i\in I$ the set $\classof{g(\pair i\xi)(i)}{\xi<\kappa_i}$ has at most $\kappa_i<\mu_i$ elements, so there
+is a least $f(i)\in\mu_i$ outside it. Then $f\in P$, and $f\ne g(\pair i\xi)$ for all $i$ and
+$\xi<\kappa_i$, since the two differ at $i$. So $g$ is not onto.
+\end{proof}
+
+\begin{definition}
+Let $\kappa$ be infinite. $\cf\kappa$ is the least cardinality of a set $S\subseteq\kappa$ with
+$\sup S=\kappa$. Since $\sup\kappa=\kappa$, $\cf\kappa\le\kappa$. If $\cf\kappa=\kappa$, then $\kappa$ is
+\emph{regular}.
+\end{definition}
+
+\begin{theorem}\label{thm:cf}
+Let $\kappa$ be infinite. Then $\kappa^+$ is regular, and $\kappa<\kappa^{\cf\kappa}$.
+\end{theorem}
+\begin{proof}
+Let $S\subseteq\kappa^+$ and $|S|\le\kappa$. Every $s\in S$ satisfies $|s|\le\kappa$. So
+$|\bigcup S|\le\kappa$ by Corollary~\ref{cor:max}(b), and $\sup S\ne\kappa^+$.
+
+Let $S\subseteq\kappa$, $\sup S=\kappa$ and $|S|=\cf\kappa$. Then $\kappa=\bigcup S$, so
+$\kappa\le|\bigcup_{s\in S}\set s\times|s||$, and $|s|\leq s<\kappa$ for $s\in S$. By K\"onig's theorem the
+right side is less than $|\prod_{s\in S}\kappa|=\kappa^{\cf\kappa}$.
+\end{proof}
+
+\begin{theorem}[Hausdorff]\label{thm:haus}
+$(\kappa^+)^\mu=\kappa^\mu\otimes\kappa^+$ for infinite $\kappa,\mu$. Consequently
+$\aleph_n^\mu=2^\mu\otimes\aleph_n$ for every $n\in\omega$ and every infinite $\mu$.
+\end{theorem}
+\begin{proof}
+``$\ge$'': both factors are at most $(\kappa^+)^\mu$, which is infinite, and
+Corollary~\ref{cor:max}(a) applies. ``$\le$'': if $\kappa^+\le\mu$, then $(\kappa^+)^\mu=2^\mu=\kappa^\mu$
+by Corollary~\ref{cor:max}(c). If $\mu\le\kappa$, let $f:\mu\to\kappa^+$. Since $\kappa^+$ is regular,
+$\sup\ran f<\kappa^+$, so $f$ is a function from $\mu$ to some $\delta<\kappa^+$. For each $\delta$ there
+are at most $|\delta|^\mu\le\kappa^\mu$ of these. By Corollary~\ref{cor:max}(b), for the infinite cardinal
+$\kappa^\mu\otimes\kappa^+$, there are at most $\kappa^\mu\otimes\kappa^+$ functions $f$.
+
+The second statement is an induction on $n$. For $n=0$ it is $\aleph_0^\mu=2^\mu=2^\mu\otimes\aleph_0$. Next,
+$\aleph_{n+1}^\mu=\aleph_n^\mu\otimes\aleph_{n+1}=2^\mu\otimes\aleph_n\otimes\aleph_{n+1}
+=2^\mu\otimes\aleph_{n+1}$.
+\end{proof}
+
+This induction stops at $\omega$. The limit step fails: $\aleph_\omega^{\aleph_0}>\aleph_\omega$ by
+Theorem~\ref{thm:cf}, since $\cf\aleph_\omega=\aleph_0$, while
+$2^{\aleph_0}\otimes\aleph_\omega=\aleph_\omega$ whenever $2^{\aleph_0}<\aleph_\omega$. So the
+formula $\aleph_\alpha^{\mu}=2^{\mu}\otimes\aleph_\alpha$ is then false for $\alpha=\omega$,
+$\mu=\aleph_0$. Here the induction on cardinals with zero and successor alone gives a true statement for
+$n<\omega$, and the missing limit step is a real obstacle.
+
+\section{The universes of Tarski's axiom}\label{sec:univ}
+
+In \MKTDone{} a \emph{class universe} is a class $U$ with $\omega\in U$ that is transitive and closed under
+subsets, power sets and pairs of its elements, and that is \emph{tight}:
+\[
+\forall B\subseteq U\ (B\sinj U\leftrightarrow B\in U).
+\]
+A \emph{universe} is a class universe that is a set. Tarski's axiom says that every set is an element of
+a universe. Nothing in the definition mentions regular cardinals or closure under unions. A cardinal
+$\kappa$ is \emph{strongly inaccessible} if $\kappa>\omega$, $\kappa$ is regular, and $2^\lambda<\kappa$ for
+every $\lambda<\kappa$.
+
+\begin{theorem}\label{thm:univ}
+Let $U$ be a universe and $\kappa=U\cap\On$. Then $\kappa=|U|$, and $\kappa$ is strongly inaccessible.
+\end{theorem}
+\begin{proof}
+$\kappa$ is an intersection of transitive classes and a set, so it is an ordinal.
+
+\emph{$|U|=\kappa$.} From $\kappa\subseteq U$ we get $|\kappa|\le|U|$. If $\kappa<|U|$, then
+$|\kappa|<|U|$, that is, $\kappa\sinj U$, and tightness gives $\kappa\in U$ and $\kappa\in\kappa$, which is
+false. So $|U|\le\kappa$. If $|U|<\kappa$, then the ordinal $|U|$ is an element of $U$ and a subset of it,
+so $|U|\sinj U$ by tightness, which is false since $|U|\sim U$.
+
+So $\kappa$ is a cardinal, $\omega\in U$ gives $\kappa>\omega$, and for $B\subseteq U$:
+$B\in U$ iff $|B|<\kappa$.
+
+\emph{Strong limit.} If $\lambda<\kappa$, then $\Pow(\lambda)\in U$, so
+$2^\lambda=|\Pow(\lambda)|<\kappa$.
+
+\emph{Regular.} Suppose $S\subseteq\kappa$, $\sup S=\kappa$ and $\lambda=|S|<\kappa$. As in
+Theorem~\ref{thm:cf}, $\kappa<\kappa^\lambda$. Let $f:\lambda\to\kappa$, coded as a set of Kuratowski pairs
+$\set{\set\alpha,\set{\alpha,\beta}}$ with $\alpha\in\lambda$, $\beta\in\kappa$. These pairs are in $U$,
+because $U$ is closed under unordered pairs. So $f\subseteq U$ and $|f|=\lambda<\kappa$, hence $f\in U$.
+Therefore ${}^\lambda\kappa\subseteq U$, and $\kappa^\lambda\le|U|=\kappa$, a contradiction.
+\end{proof}
+
+\begin{theorem}\label{thm:vk}
+If $\kappa$ is strongly inaccessible, then $V_\kappa$ is a universe, and $V_\kappa\cap\On=\kappa$. Conversely
+$U=V_{U\cap\On}$ for every universe $U$ (\libthm{thm_class_universe_eq_von_neumann_stage}).
+\end{theorem}
+\begin{proof}
+$V_\alpha$ is $\bigcup_{\beta<\alpha}\Pow(V_\beta)$. The stages are transitive and increasing, and
+$V_\alpha\cap\On=\alpha$. First, $|V_\alpha|<\kappa$ for $\alpha<\kappa$, by induction on $\alpha$: each
+$|\Pow(V_\beta)|$, $\beta<\alpha$, is less than $\kappa$, since $\kappa$ is a strong limit. Let $\sigma$ be
+the supremum of these fewer than $\kappa$ cardinals; $\sigma<\kappa$ since $\kappa$ is regular. By
+Corollary~\ref{cor:max}(b), $|V_\alpha|\le\max(|\alpha|,\sigma,\omega)<\kappa$. Therefore
+$|V_\kappa|\le\kappa$ by the same corollary, and $|V_\kappa|=\kappa$ because $\kappa\subseteq V_\kappa$.
+
+$V_\kappa$ is transitive and contains $\omega$, since $\omega<\kappa$. If $x\in V_\kappa$, then
+$x\subseteq V_\beta$ for some $\beta<\kappa$. So the subsets of $x$ are in $\Pow(V_\beta)\subseteq V_\kappa$, and
+$\Pow(x)\subseteq\Pow(V_\beta)=V_{\beta+1}$, so $\Pow(x)\in V_{\beta+2}$. For
+two elements take the larger $\beta$: both are in $V_{\beta+1}$, and their pair is in $V_{\beta+2}$.
+
+\emph{Tight.} Let $B\subseteq V_\kappa$. If $B\in V_\kappa$, then $B\subseteq V_\beta$ with $\beta<\kappa$,
+so $|B|<\kappa=|V_\kappa|$, that is, $B\sinj V_\kappa$. If $B\sinj V_\kappa$, then $|B|<\kappa$. For $x\in B$
+let $r(x)<\kappa$ be the least $\beta$ with $x\in V_{\beta}$. The set $r[B]$ has fewer than $\kappa$ elements,
+so $\beta=\sup r[B]<\kappa$ and $B\subseteq V_\beta$. So $B\in V_{\beta+1}\subseteq V_\kappa$.
+
+For the converse: $U=V_{U\cap\On}$ is the cited theorem of the library.
+\end{proof}
+
+\begin{corollary}
+Over the rest of the core, Tarski's axiom is equivalent to the statement that for every ordinal $\alpha$
+there is a strongly inaccessible cardinal greater than $\alpha$.
+\end{corollary}
+\begin{proof}
+If $\alpha$ is an element of the universe $U$, then $\alpha<U\cap\On$, which is strongly inaccessible.
+Conversely, a set $x$ is in some $V_\alpha$, and so in the universe $V_\kappa$ for a strongly
+inaccessible $\kappa>\alpha$.
+\end{proof}
+
+\section{What is checked by a machine}
+
+The names with links are theorems of the \MKTDone{} library. The definitions at the beginning are the
+definitions of the kernel. The induction principles of Section~\ref{sec:ind} are being written for
+\MKTDone{} in \raw{program/types/}. The theorems on $\oplus$, $\otimes$, $\kappa^\mu$ and
+Theorem~\ref{thm:univ} are proved on paper only. In
+\MKTDthree{}, which has no axiom of replacement or limitation of size, the theorems about
+all ordinals and cardinals are not claimed.
+\end{document}

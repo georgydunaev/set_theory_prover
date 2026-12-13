@@ -18,8 +18,10 @@ where the laws of the natural numbers fail, compute the operations as order type
 every universe of Tarski's axiom is closed under them. One lemma about normal functions carries most
 of the proofs. The proofs are complete and on paper; where an
 argument uses a theorem that is already in the \MKTDone{} library, its name is given and linked to its
-generated page, which shows its status. Apart from these theorems, nothing here is machine-checked:
-the sum, the product and the power are not yet defined in any of the systems.
+generated page, which shows its status. Apart from these theorems, nothing here is machine-checked.
+The library does not construct the operations yet: \raw{program/types/universe_definitions.ML} has
+predicates that state the recursion laws of the sum and of the product, and
+\raw{program/nbg/nbg_ordinals.ML} states several of the laws below as postulates, without proofs.
 \end{abstract}
 
 \section{The theory}\label{sec:theory}
