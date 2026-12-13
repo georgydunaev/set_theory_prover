@@ -227,7 +227,12 @@ rejects \code{VDec}. An instance of a formula variable is a variable or $\q{f}$ 
 (Section~\ref{sec:soundness}) without a reserved eigenvariable name as an object variable; the
 substitution in \sourcefile{program/newchecker/04_subst.ML}{04\_subst.ML} refuses to place $f$ below a
 binder of one of its code variables, which is the hypothesis of Lemma~\ref{lem:splice}(b).
-Class-term instances are limited to $\Class_0$. Proving that every raw let, explicit substitution and evaluation accepted by the full
+An instance of a class-term variable is a variable or $\q{t}$ with $t\in\Class_0$. A class
+variable of a formula of $\Fm_0$ takes a term $t\in\Classp$ none of whose code variables has a
+reserved eigenvariable name. By Lemma~\ref{lem:splice}(a), $t$ has the value of a term of
+$\Class_0$, and the substitution lemma applies: the kernel refuses the instance when an object
+variable that may occur in the value of a code of $t$, or a code variable of $t$, would be captured.
+Proving that every raw let, explicit substitution and evaluation accepted by the full
 SML kernel remains inside $\mathcal L_R$ (or extending the semantic valuation beyond $\mathcal L_R$)
 remains an open proof obligation (\#8161).
 

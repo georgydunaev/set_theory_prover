@@ -634,6 +634,13 @@ fun Truth_Expression_Expression_isFree
 Truth.Expression.Expression.isFree_ref :=
   Truth_Expression_Expression_isFree;
 
+(* [WHY] SOUNDNESS (#8239): a formula of a sequent is stored as its code, and the code of [[phi]] is
+   the variable phi itself. As a code phi depends on no object variable, but the formula [[phi]]
+   may contain every one: the eigenvariable conditions must look at the formula. With the test
+   above, the context [[phi]] allowed the step from [[phi]] to forall x. [[phi]]. *)
+fun sequent_formula_isFree (ifz:isFree.state) (e:Truth.Expression.Expression) : bool =
+  Truth.Expression.isFree ifz (mk_anti e);
+
 (* [WHY] SOUNDNESS (#8238): the arguments of FFI, IFV, CtxIFV and FV. Without these assignments
    they kept the generated default [false], so IFV(v, psi) had no free variable: ForaR could bind
    a psi that is free in a hypothesis IFV(v, psi), and ForaL left psi uninstantiated (simSubst
@@ -1347,6 +1354,11 @@ fun Huge_Col_Expression_simSubst
 
 
 
+fun is_identity (phi:Variable) (v:Variable, va:Large.Obj.Expression) : bool =
+  case va of
+    EInject (HLO (VClass (EVar w))) => Variable_eq w v andalso not (Variable_eq v phi)
+  | _ => false;
+
 fun
  Truth_Expression_simSubst (ssz:simSubst.state) (at:Truth.Expression) : Truth.Expression option =
   case at of
@@ -1369,8 +1381,12 @@ fun
               | EVar psi => if bound_here ssz psi then NONE else SOME (EAnti (EVar psi))
               | _ => NONE)
        | _ =>
+           (* [WHY] (#8239) [[phi]] may contain every object variable x, but [[phi]][x/x] is
+              [[phi]], exactly. Only here: where x is the name of a code (Holds, phi = x), the
+              instance at type Class stays refused. *)
            if List.exists
                 (fn RSubst (v, va) =>
+                   not (is_identity phi (v, va)) andalso
                    Truth_Expression_isFree
                      (isFree_cons (#field_acc ssz) (TyVariable_id (v, typeof va)) (#field_aqtcnt ssz)) at)
                 (#field_rl ssz)

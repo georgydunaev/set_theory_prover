@@ -52,7 +52,7 @@ ZetaAx  [extension: Four let and substitution constructs]
   Recheck: none yet
   Self:    none yet
   Tests:   slices h
-  Library: let_subst.ML
+  Library: epsilon_quantifiers.ML, let_subst.ML
 ZetaClassAx  [extension: Four let and substitution constructs]
   Lean:    none yet
   Recheck: none yet
@@ -202,7 +202,7 @@ AndR  [core]
   Recheck: none yet
   Self:    none yet
   Tests:   slices aa, d, h, o, v
-  Library: class_equality.ML, def_generators.ML, eq_subst.ML, let_subst.ML, seq_kit_base.ML, universe_definitions.ML
+  Library: class_equality.ML, eq_subst.ML, let_subst.ML, seq_kit_base.ML, universe_definitions.ML
 Or1R  [core]
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.or
   Recheck: none yet
@@ -262,7 +262,7 @@ ForaR  [core]
   Recheck: none yet
   Self:    none yet
   Tests:   slices f, h, l, n
-  Library: class_equality.ML, def_generators.ML, eq_subst.ML, universe_definitions.ML
+  Library: class_equality.ML, def_generators.ML, epsilon_quantifiers.ML, eq_subst.ML, universe_definitions.ML
 ExisL  [core]
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.exL
   Recheck: none yet
@@ -274,7 +274,7 @@ ComprAx  [core]
   Recheck: none yet
   Self:    none yet
   Tests:   slices f, h, z
-  Library: conditional_from_comprehension.ML, def_generators.ML, eq_subst.ML, omega_cardinal.ML, seq_kit.ML, universal_class_size.ML, universe_definitions.ML
+  Library: conditional_from_comprehension.ML, def_generators.ML, epsilon_quantifiers.ML, eq_subst.ML, omega_cardinal.ML, seq_kit.ML, universal_class_size.ML, universe_definitions.ML
 EpsIndAx  [core]
   Lean:    none yet
   Recheck: none yet
@@ -346,7 +346,7 @@ IffIntro  [core]
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
-  Library: entry_proofs.ML
+  Library: def_generators.ML, entry_proofs.ML
 BinderDef  [core]
   Lean:    none yet
   Recheck: none yet

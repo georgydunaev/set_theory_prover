@@ -88,8 +88,21 @@ val ey = eigen_name "y"
 val pr7 = ImplR (Ident Wau ap7)
 val _ = (ok ("ForaR over _y beside [[phi]]: " ^ Stmt.Expression.dStr dStr_init (Stmt_Expression (ForaR (Fm_EQuote body7) ey ey TClass pr7))))
         handle e => fail ("ForaR over _y: " ^ exnMessage e)
-val _ = (ForaR (Fm_EQuote body7) (zero_name "y") (zero_name "y") TClass pr7; fail "ForaR over user y beside [[phi]] accepted")
-        handle _ => ok "ForaR over user y beside [[phi]] refused"
+(* without hypotheses the step over a user name is sound; with the hypothesis [[phi]] it is not *)
+val _ = (ignore (ForaR (Fm_EQuote body7) (zero_name "y") (zero_name "y") TClass pr7); ok "ForaR over user y, no hypotheses")
+        handle e => fail ("ForaR over user y, no hypotheses: " ^ exnMessage e)
+val _ = (ignore (ForaR (Fm_EQuote ap7) (zero_name "y") (zero_name "y") TClass (Ident Wau ap7)); fail "ForaR over user y, hypothesis [[phi]] accepted")
+        handle _ => ok "ForaR over user y, hypothesis [[phi]] refused"
+(* SOUNDNESS (#8239): the side formula [[phi]] of a sequent may contain a user variable. Only the
+   eigenvariable condition can refuse these two steps: the main formula does not contain phi. *)
+val uy = zero_name "y"
+fun weak7 g = Weak (Ctx_EQuote (XCtx (List.map Fm_EQuote g))) (A13 (Ctx_EQuote (XCtx [])))
+fun side name th = (ignore (th ()); fail (name ^ " accepted"))
+  handle e => if String.isSubstring "free variable chosen" (exnMessage e) then ok (name ^ " refused") else fail (name ^ ": " ^ exnMessage e)
+val _ = side "ForaR over user y, side formula [[phi]]" (fn () => ForaR (Fm_EQuote Top) uy uy TClass (weak7 [ap7]))
+val _ = side "ExisL over user y, side formula [[phi]]" (fn () => ExisL (Fm_EQuote Top) uy uy TClass (weak7 [Top, ap7]))
+val _ = (ignore (ForaR (Fm_EQuote Top) ey ey TClass (weak7 [ap7])); ok "ForaR over _y, side formula [[phi]]")
+        handle e => fail ("ForaR over _y, side formula [[phi]]: " ^ exnMessage e)
 val xey = EInject (HP (TpIn (CEVar ey, CEVar ey)))
 val _ = (ForaL (Fm_EQuote body7) (EInject (HLO (VTruth_Expression (Fm_EQuote xey)))) vp7 (Ident Wau (Impl xey xey)); fail "code with _y accepted")
         handle e => if String.isSubstring "eigenvariable" (exnMessage e) then ok "code with _y refused"

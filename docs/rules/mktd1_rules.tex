@@ -192,7 +192,9 @@ eigenvariable $y$ is injected at the bound annotation $A$ (\code{mk\_tyvar\_larg
 $\proofctor{ForaL}$ and $\proofctor{ExisR}$ enforce these syntactic side conditions on $(\varphi,o)$:
 \begin{enumerate}[nosep]
 \item \emph{Object-level stratification:} if $\varphi\in\Fm_0$ and $o$ is a class term
-      (\code{VClass t}), then $t\in\Class_0$ is required.
+      (\code{VClass t}), then $t\in\Class_0^{+}$ is required: $t$ is built as a term of $\Class_0$,
+      and may also contain $\aq{v}$ for a code variable $v$ that is free in $t$. The name of $v$ may
+      not be a reserved eigenvariable name.
 \item \emph{Rejection of unchecked decode nodes:} $o$ must never have the form $\mathsf{Dec}_A(t)$
       (\code{VDec}), whose annotation $A$ is unverified (\#8109).
 \item \emph{Restriction R on class-term variables:} if $o$ instantiates a class-expression variable
@@ -227,7 +229,12 @@ it, and an object variable with a reserved eigenvariable name does not (\code{si
 last clause is sound because, by the instance condition above, the sorts $\Fm$ and
 $\mathsf{ClassTerm}$ range over object-level codes with no free reserved name; the model paper must
 state this range (PLAN\_9 \S4). So $\mathrm{ForaR}$ and $\mathrm{ExisL}$ may use a reserved
-eigenvariable beside $\aq{\alpha}$.
+eigenvariable beside $\aq{\alpha}$. The conditions are tested on the formulas of the sequent, not
+on their codes (\code{sequent\_formula\_isFree}): as a code, $\alpha$ depends on no object
+variable, but the hypothesis $\aq{\alpha}$ may contain each of them.
+The identity instance is exact there: $\aq{\alpha}[x/x]=\aq{\alpha}$ for a variable $x\neq\alpha$
+of type $\Class$. A different class term for $x$ is refused, because $x$ may occur in
+$\aq{\alpha}$. Kernel test: \code{tests/kernel\_closed\_axioms.ML}.
 An eigenvariable of sort $\Fm$ or $\mathsf{ClassTerm}$ is injected as a code variable (\code{VTruth\_Expression},
 \code{VClass\_Expression}). Kernel test: \code{tests/kernel\_fm\_code\_splice.ML}.
 

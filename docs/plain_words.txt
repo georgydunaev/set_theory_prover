@@ -736,10 +736,10 @@ The stage after a set ordinal is the power class of the stage at that ordinal.
 The stage at a limit ordinal is the union of all earlier stages.
 
 @ thm_exists_via_epsilon
-Some set lies in P exactly when the set chosen by epsilon from P is a set in P.
+For every formula φ: some set satisfies φ exactly when the object that epsilon chooses for φ is a set and satisfies φ.
 
 @ thm_forall_via_epsilon
-Every set lies in P exactly when the epsilon choice of a set outside P, if it is a set, still lies in P.
+For every formula φ: every set satisfies φ exactly when the object that epsilon chooses for not-φ, if it is a set, satisfies φ.
 
 @ axm_class_epsilon
 If some class has a property, the class epsilon names a class that has it; no set is required.

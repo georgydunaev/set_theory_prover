@@ -93,9 +93,9 @@ val EpsClassAx = at_body "EpsClassAx" EpsClassAx_closed
    for t must not be free in f, or the quantifier over it would capture it. *)
 fun ZetaAx f t x =
   let
+    (* [WHY] a reserved name: a code [[phi]] in f may contain every other object variable *)
     val free = x :: KernelDefinitions.free_vars_fm f
-    (* one more candidate than names to avoid, so one is left *)
-    val names = List.tabulate (List.length free + 1, fn 0 => GlobVar.vt | k => zero_name ("t" ^ Int.toString k))
+    val names = List.tabulate (List.length free + 1, fn k => letter (k + 1))
     val v = valOf (List.find (fn v => not (List.exists (fn w => w = v) free)) names)
   in case at_terms [formula f, class t] (ZetaAx_closed x v) of
        SOME th => th
@@ -310,7 +310,7 @@ fun ForaR_tac (y:Variable)(*(ty:Huge.Col.Expression(*Type*))*)(g:Goal) : Goal li
   (case Kon of
     TpFora (Fm_TyBound_id (TyBound_id ( (TyVariable_id (x,ty), A)))) =>
   (
-  if (disj_list (map (Truth.Expression.Expression.isFree (isFree_cons [] (TyVariable_id (y,ty)) Nat.zero)) ((Fm_EQuote (Fora (TyVariable_id (x,ty)) A))::Ant))) then
+  if (disj_list (map (sequent_formula_isFree (isFree_cons [] (TyVariable_id (y,ty)) Nat.zero)) ((Fm_EQuote (Fora (TyVariable_id (x,ty)) A))::Ant))) then
     raise (excErr "ForaR_tac: a free variable chosen.")
   else
     case (Truth_Expression_subst (mk_tyvar_large_obj ty y) (*(EInject (HLO (VClass(*VClass*) (CEVar y))))*) Nat.zero x A) of
@@ -398,7 +398,7 @@ fun ExisL_tac (y:Variable)(g:Goal) : Goal list * Validation =
   (case ExA of
     TpExis (Fm_TyBound_id (TyBound_id ( (TyVariable_id (x,ty), A)))) =>
   (
-  if (disj_list (map (Truth.Expression.Expression.isFree (isFree_cons [] (TyVariable_id (y,ty)) Nat.zero)) ((Fm_EQuote (EInject (HP B)))::(Fm_EQuote (EInject (HP ExA)))::l))) then
+  if (disj_list (map (sequent_formula_isFree (isFree_cons [] (TyVariable_id (y,ty)) Nat.zero)) ((Fm_EQuote (EInject (HP B)))::(Fm_EQuote (EInject (HP ExA)))::l))) then
     raise (excErr "ExisL_tac: a free variable chosen!")
   else
       case (Truth_Expression_subst (mk_tyvar_large_obj ty y) (*(EInject (HLO (VClass(*VClass*) (CEVar y))))*) Nat.zero x A) of
@@ -958,7 +958,7 @@ fun NFV_eval (evX : Huge.Col.Expression, evx : Variable.Expression, evbeta : Tru
         val qvar = TyVariable_id (v, evX)
         val ifz = isFree_cons [] qvar Nat.zero
       in
-        not (Truth_Expression_Expression_isFree ifz evbeta)
+        not (sequent_formula_isFree ifz evbeta)
       end
   | NONE => false;
 
