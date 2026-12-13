@@ -1,7 +1,7 @@
 (* ========================================================================== *)
 (* File: program/incompleteness.ML                                            *)
 (* Module: functor IncompletenessMKTD1KernelFn                                *)
-(* Purpose: assembles the MKTD1 Thm values for axm_meta_instantiation-axm_meta_class_comprehension and thm_loeb-thm_second_incompleteness        *)
+(* Purpose: assembles the MKTD1 Thm values for axm_meta_instantiation-axm_meta_conecessitation and thm_loeb-thm_second_incompleteness        *)
 (*     (universe_definitions.ML section 10).  thm_loeb and thm_second_incompleteness rest on the       *)
 (*     unchecked postulates thm_loeb and thm_second_incompleteness (allowlist,   *)
 (*     newchecker/06_definitions.ML).                                         *)
@@ -26,7 +26,6 @@ sig
   val fm_4_03 : unit -> truth_expression
   val fm_4_04 : unit -> truth_expression
   val fm_4_05 : unit -> truth_expression
-  val fm_4_06 : unit -> truth_expression
   val fm_5_01 : unit -> truth_expression
   val fm_5_02 : unit -> truth_expression
   val build_thm_4_01 : unit -> kernel_thm
@@ -34,7 +33,6 @@ sig
   val build_thm_4_03 : unit -> kernel_thm
   val build_thm_4_04 : unit -> kernel_thm
   val build_thm_4_05 : unit -> kernel_thm
-  val build_thm_4_06 : unit -> kernel_thm
   val build_thm_5_01 : unit -> kernel_thm
   val build_thm_5_02 : unit -> kernel_thm
   val build_sequent_4_01 : unit -> kernel_thm
@@ -42,7 +40,6 @@ sig
   val build_sequent_4_03 : unit -> kernel_thm
   val build_sequent_4_04 : unit -> kernel_thm
   val build_sequent_4_05 : unit -> kernel_thm
-  val build_sequent_4_06 : unit -> kernel_thm
 end;
 
 functor IncompletenessMKTD1KernelFn (K : INCOMPLETENESS_MKTD1_KERNEL_INPUT) =
@@ -59,7 +56,6 @@ struct
   val thm_4_03_meta_conecessitation : kernel_thm = K.build_thm_4_03 ()
   val thm_4_04_at_most_one_binder : kernel_thm = K.build_thm_4_04 ()
   val thm_4_05_exists_unique_binder : kernel_thm = K.build_thm_4_05 ()
-  val thm_4_06_meta_class_comprehension : kernel_thm = K.build_thm_4_06 ()
   val thm_5_01_loeb : kernel_thm = K.build_thm_5_01 ()
   val thm_5_02_second_incompleteness : kernel_thm = K.build_thm_5_02 ()
 
@@ -68,7 +64,6 @@ struct
   val sequent_4_03_conecessitation : kernel_thm = K.build_sequent_4_03 ()
   val sequent_4_04_at_most_one : kernel_thm = K.build_sequent_4_04 ()
   val sequent_4_05_exists_unique : kernel_thm = K.build_sequent_4_05 ()
-  val sequent_4_06_comprehension : kernel_thm = K.build_sequent_4_06 ()
 
   val all_kernel_theorems : kernel_thm list = [
     thm_4_01_finiteness,
@@ -77,15 +72,13 @@ struct
     thm_4_03_meta_conecessitation,
     thm_4_04_at_most_one_binder,
     thm_4_05_exists_unique_binder,
-    thm_4_06_meta_class_comprehension,
     thm_5_01_loeb,
     thm_5_02_second_incompleteness,
     sequent_4_01_instantiation,
     sequent_4_02_generalisation,
     sequent_4_03_conecessitation,
     sequent_4_04_at_most_one,
-    sequent_4_05_exists_unique,
-    sequent_4_06_comprehension
+    sequent_4_05_exists_unique
   ]
 
   val _ =

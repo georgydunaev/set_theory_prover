@@ -2187,21 +2187,10 @@ val (
   end;
 
 (* -------------------------------------------------------------------------- *)
-(* 10. Section 4 (axm_meta_instantiation..axm_meta_class_comprehension) and Section 5 (thm_loeb..thm_second_incompleteness) Kernel Certificates  *)
+(* 10. Section 4 (axm_meta_instantiation..axm_meta_conecessitation) and Section 5 (thm_loeb..thm_second_incompleteness) Kernel Certificates  *)
 (*     and Multi-Step Sequent Derivations via IncompletenessMKTD1KernelFn     *)
 (*     [P3 #8005, #8015]                                                      *)
 (* -------------------------------------------------------------------------- *)
-
-val def_meta_class_comprehension_cert : KernelDefinitions.def_cert =
-  let
-    open GlobVar
-  in
-    KernelDefinitions.new_general_definition {
-      name = "axm_meta_class_comprehension",
-      bound_vars = [LVariable_id vphi, LVariable_id vx, LVariable_id vk],
-      body = fn _ => class_comprehension_meta_axm_fm ()
-    }
-  end;
 
 val thm_loeb_cert : KernelDefinitions.def_cert =
   let
@@ -2240,7 +2229,6 @@ structure IncompletenessMKTD1Kernel = IncompletenessMKTD1KernelFn(
     val fm_4_03 = conecessitation_def_entry_fm
     val fm_4_04 = uniq_def_fm
     val fm_4_05 = exis_uniq_def_entry_fm
-    val fm_4_06 = class_comprehension_meta_axm_fm
     val fm_5_01 = loeb_thm_entry_fm
     val fm_5_02 = second_incompleteness_thm_entry_fm
 
@@ -2275,13 +2263,6 @@ structure IncompletenessMKTD1Kernel = IncompletenessMKTD1KernelFn(
       let open GlobVar in
         Thm.KernelDef def_exis_uniq_binder_cert [
           LVariable_id vphi, LVariable_id vx
-        ]
-      end
-
-    fun build_thm_4_06 () =
-      let open GlobVar in
-        Thm.KernelDef def_meta_class_comprehension_cert [
-          LVariable_id vphi, LVariable_id vx, LVariable_id vk
         ]
       end
 
@@ -2331,19 +2312,6 @@ structure IncompletenessMKTD1Kernel = IncompletenessMKTD1KernelFn(
     fun build_sequent_4_05 () =
       exists_unique_member_def_thm ()
 
-    fun build_sequent_4_06 () =
-      let
-        open GlobVar
-        val b_top = (ClassBound vx Top)
-        val th_compr = ComprAx b_top
-        val fm_compr =
-          case Thm.Stmt_Expression th_compr of
-            EInject (HA (ApStmt (_, _, f))) => Fm_Unquote f
-          | _ => raise Fail "build_sequent_4_06: unexpected statement"
-      in
-        ForaR (Fm_EQuote fm_compr) vx vx TClass th_compr
-      end
-
   end
 );
 
@@ -2353,7 +2321,6 @@ val thm_4_02_meta_generalisation : Thm = IncompletenessMKTD1Kernel.thm_4_02_meta
 val thm_4_03_meta_conecessitation : Thm = IncompletenessMKTD1Kernel.thm_4_03_meta_conecessitation;
 val thm_4_04_at_most_one_binder : Thm = IncompletenessMKTD1Kernel.thm_4_04_at_most_one_binder;
 val thm_4_05_exists_unique_binder : Thm = IncompletenessMKTD1Kernel.thm_4_05_exists_unique_binder;
-val thm_4_06_meta_class_comprehension : Thm = IncompletenessMKTD1Kernel.thm_4_06_meta_class_comprehension;
 val thm_5_01_loeb : Thm = IncompletenessMKTD1Kernel.thm_5_01_loeb;
 val thm_5_02_second_incompleteness : Thm = IncompletenessMKTD1Kernel.thm_5_02_second_incompleteness;
 
@@ -2362,7 +2329,6 @@ val opt_prf_4_02 : Thm option = SOME thm_4_02_meta_generalisation;
 val opt_prf_4_03 : Thm option = SOME thm_4_03_meta_conecessitation;
 val opt_prf_4_04 : Thm option = SOME thm_4_04_at_most_one_binder;
 val opt_prf_4_05 : Thm option = SOME thm_4_05_exists_unique_binder;
-val opt_prf_4_06 : Thm option = SOME thm_4_06_meta_class_comprehension;
 val opt_prf_5_01 : Thm option = SOME thm_5_01_loeb;
 val opt_prf_5_02 : Thm option = SOME thm_5_02_second_incompleteness;
 
@@ -2392,9 +2358,6 @@ fun uniq_def_entry_cmd () =
 
 fun exis_uniq_def_entry_cmd () =
   verify_meta_or_incompleteness_opt_prf opt_prf_4_05;
-
-fun class_comprehension_meta_axm_entry_cmd () =
-  verify_meta_or_incompleteness_opt_prf opt_prf_4_06;
 
 fun loeb_thm_entry_cmd () =
   verify_meta_or_incompleteness_opt_prf opt_prf_5_01;

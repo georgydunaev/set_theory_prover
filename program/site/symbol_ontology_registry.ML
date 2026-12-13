@@ -778,7 +778,7 @@ fun raw_kernel_metadata slug =
         (("Stage 1a: TpFFI of ('TERM * 'TERM * 'Variable_EXPRESSION) :: Truth_p  |  Stage 1b: HPFFI :: Truth.Expre  |  Stage 1c: FFFI (" ^ g_math_bold_small_phi ^ ", t, x) / FFFI_Term_Variable_Term_Truth_Expression (t, x, " ^ g_math_bold_small_phi ^ ") :: Fm  [typetheory.ML, 02_globvars.ML:278,370,414]"),
          ("In SML AST TpFFI(" ^ g_math_bold_small_phi ^ ", t, x): 1. Target expression " ^ g_math_bold_small_phi ^ " : Large.Term.Expression (where_in); 2. Replacement term t : Large.Term.Expression (with_what); 3. Target variable x : Variable.Expression (instead_of). Displayed by dStr (03_printers.ML:2606) in 3-argument surface order Fm.FFI((t:X.Expression), x, " ^ g_math_bold_small_phi ^ ")."),
          ("No " ^ g_em_dash ^ " 3-ary Type-Qualified Metatheoretic Capture-Avoidance Predicate Symbol (Not a Binder)"),
-         ["rul_forall_instantiation", "rul_exists_instantiation", "axm_meta_class_comprehension"])
+         ["rul_forall_instantiation", "rul_exists_instantiation", "axm_meta_instantiation"])
     | "nfv-pred.html" =>
         ("NFV of (Huge.Col.Expression * Variable.Expression * Truth.Expression.Expression) :: SideCond  [08_tactics.ML:841]",
          ("1. Sort X : Type; 2. Variable x : Variable; 3. Formula " ^ g_math_bold_small_beta ^ " : Fm"),
@@ -963,7 +963,7 @@ fun raw_kernel_metadata slug =
         ("ESubst of 'a_expre sion * Large_Obj_Expre sion * Variable_t  [expression layer, typetheory.ML]",
          "1. Body e : A.Expression (x bound); 2. Replacement t : Class.Expression; 3. Variable x : Variable",
          ("YES " ^ g_em_dash ^ " Explicit Substitution (e" ^ g_z_notation_left_image_bracket ^ "t/x" ^ g_z_notation_right_image_bracket ^ "; rule SigmaAx)"),
-         ["axm_meta_class_comprehension"])
+         ["axm_class_epsilon"])
     | "implicit-substitution.html" =>
         ("Not a constructor: simSubst / Truth_Expression_subst  [04_subst.ML]; LetSubst.subst_fm, LetSubst.subst_class  [types/let_subst.ML]",
          "1. Body e : A.Expression; 2. Replacement t : Class.Expression; 3. Variable x : Variable",

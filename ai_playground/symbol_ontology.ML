@@ -665,7 +665,7 @@ struct
     title_builder = (fn q => "Type-Qualified Free-For-Instantiation Predicate (" ^ q ^ ".FFI)"),
     definition_builder = (fn q =>
       "Ternary syntactic hygiene predicate " ^ q ^ (".FFI((t:X.Expression), x, target) in " ^ nameMKTD1 ^ "-theory qualified by its 3rd argument sort (") ^ q ^ ")."),
-    canonical_entries = [("rul_forall_instantiation", "rul_forall_instantiation"), ("axm_meta_class_comprehension", "axm_meta_class_comprehension")]
+    canonical_entries = [("rul_forall_instantiation", "rul_forall_instantiation"), ("thm_class_comprehension_at_class", "thm_class_comprehension_at_class")]
   }
 
   (* The types actually used with IFV and FFI in the kernel *)
@@ -898,7 +898,7 @@ struct
       page_target = DualSymbolPage { page = "symbols/class-comprehension.html", pair_id = "{|}" },
       short_title = ("Class Comprehension Binder (" ^ nameMKTD1 ^ "-theory)"),
       formal_or_nl_def = ("Primitive class-forming binder {x : Class | phi(x)} (kappa-binder) in " ^ nameMKTD1 ^ "-theory. Binds a class variable x : Class (never Set) ranging over all classes."),
-      canonical_entries = [("axm_class_comprehension", "axm_class_comprehension"), ("axm_meta_class_comprehension", "axm_meta_class_comprehension")]
+      canonical_entries = [("axm_class_comprehension", "axm_class_comprehension"), ("thm_class_comprehension_at_class", "thm_class_comprehension_at_class")]
     },
     {
       sym_id = "var_x_class",

@@ -56,7 +56,7 @@ ROLES = {
     "nbg/nbg_quat_ext.ML": ("library", "NBGCompiler library: quotation schemas"),
     "nbg/nbg_quat_stage3.ML": ("library", "NBGCompiler library: quotation and antiquotation stage III"),
     "mktd3/peano_inductive_recursion.ML": ("library", "MKTD3 checks of arithmetic over a primitive Nat"),
-    "incompleteness.ML": ("library", "functor IncompletenessMKTD1KernelFn: MKTD1 Thm values of axm_meta_instantiation-axm_meta_class_comprehension and thm_loeb-thm_second_incompleteness"),
+    "incompleteness.ML": ("library", "functor IncompletenessMKTD1KernelFn: MKTD1 Thm values of axm_meta_instantiation-axm_meta_conecessitation and thm_loeb-thm_second_incompleteness"),
     # untrusted front ends: their output is checked by a kernel
     "nbg/nbg_compiler.ML": ("front end", "NBGCompiler: untrusted; terms are checked by the MKTD3 kernel"),
     "nbg/nbg_surface_compiler.ML": ("front end", "surface language of .nbg programs"),

@@ -137,6 +137,7 @@ axm_prop_iff_intro
 axm_discourse_non_empty
 == Classes and sets
 axm_class_comprehension
+thm_class_comprehension_at_class
 axm_left_in_sound
 axm_right_in_sound
 axm_heredity
@@ -156,7 +157,6 @@ axm_pair_set
 axm_meta_instantiation
 axm_meta_generalisation
 axm_meta_conecessitation
-axm_meta_class_comprehension
 
 = Inference rules
 rul_modus_ponens

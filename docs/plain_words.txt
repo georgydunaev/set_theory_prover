@@ -507,8 +507,8 @@ If ℱ proves that a statement is provable in ℱ, then the statement is provabl
 @ def_exists_unique_binder
 "There is exactly one x with φ" means that there is one and there is at most one.
 
-@ axm_meta_class_comprehension
-Class comprehension stated for every formula φ at once, as a statement about formulas.
+@ thm_class_comprehension_at_class
+For every formula φ and every class k: k is a member of {x | φ} exactly when k is a set and φ holds with k for x.
 
 @ def_reduced_var_subst
 SubstVar(t, x, v) is t when v is the variable x, and v otherwise: substitution for a single variable.

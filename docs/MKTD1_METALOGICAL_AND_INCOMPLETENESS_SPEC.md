@@ -5,7 +5,7 @@
 This specification documents the `MKTD1-framework`, `MKTD1-system` (`MKTD1-prover`), and `MKTD1-theory` formalization of:
 
 - **Executable Syntactic Side-Condition Evaluators**: `Fm.IFV`, `Ctx.IFV`, and `Fm.FFI` in `program/newchecker/04_subst.ML`, `program/newchecker/05_rules.ML`, and `program/newchecker/08_tactics.ML`.
-- **Section 4 Metalogical Laws (`axm_meta_instantiation` through `axm_meta_class_comprehension`)**: Registered via `KernelDefinitions.new_general_definition` in `program/types/universe_definitions.ML` (`axm_meta_instantiation` through `def_exists_unique_binder`) and `program/types/foundations.ML` (`axm_meta_class_comprehension`).
+- **Section 4 Metalogical Laws (`axm_meta_instantiation` through `axm_meta_conecessitation`)**: Registered via `KernelDefinitions.new_general_definition` in `program/types/universe_definitions.ML` (`axm_meta_instantiation` through `def_exists_unique_binder`).
 - **Section 5 Incompleteness-Related Statements (`thm_loeb` and `thm_second_incompleteness`)**: Formalized in `program/types/foundations.ML` and `program/types/entries.ML`.
 
 ### 1.1 Hierarchy of Theories (`Theory.Expression`)
@@ -67,7 +67,7 @@ The formula functor `Truth_p` provides three decidable syntactic side-condition 
 
 ---
 
-## 3. Section 4 Metalogical Laws (`axm_meta_instantiation` through `axm_meta_class_comprehension`)
+## 3. Section 4 Metalogical Laws (`axm_meta_instantiation` through `axm_meta_conecessitation`)
 
 ### 3.1 `axm_meta_instantiation` (`def_meta_instantiation_cert`, `universe_definitions.ML:1447-1485`)
 
@@ -151,32 +151,6 @@ The formula functor `Truth_p` provides three decidable syntactic side-condition 
     Class-level unique-existence predicate `ExistsUniqueMember(A)` equivalent to `(exists (x:Class), (x in A)) and (forall (x:Class) (y:Class), if ((x in A) and (y in A)) then (x = y))`.
   - Kernel-checked sequent derivations (`Thm.checkPipeline` and `Thm.slow_check`):
     `at_most_one_member_def_thm`, `exists_unique_member_def_thm`, `exists_unique_member_ctx_exists_thm`, `exists_unique_member_ctx_uniqueness_unfolded_thm`, `exists_unique_member_ctx_at_most_one_thm`, `forall_exists_unique_to_exists_thm`, `forall_exists_unique_to_uniqueness_unfolded_thm`, and `forall_exists_unique_to_at_most_one_thm`.
-
-### 3.6 `axm_meta_class_comprehension` (`class_comprehension_meta_axm_fm`, `foundations.ML:1356-1585`)
-
-- **Registry Name**: `"axm_meta_class_comprehension"` (`YAxm` entry in `entries.ML:1589`)
-- **Quantified Metavariables**: `[vphi : TTruth_Expression, vx : TName, vk : TClass_Expression]`
-- **AST Structure**:
-  - Side-condition antecedent:
-    ```sml
-    EInject (HP (TpFFI (
-      EInject (HLT (VTruth (EVar vphi))),
-      EInject (HLT (VClass (EVar vk))),
-      EInject (IVariable_Expre (HQuote (EVar vx)))
-    )))
-    ```
-  - Consequent:
-    ```sml
-    EInject (HP (TpHolds (EInject (HA (ApStmt (
-      EInject (HI IpTau),
-      empctx,
-      EInject (HQuote (EInject (HP (TpIff (lhs, rhs)))))
-    ))))))
-    ```
-    where:
-    - `lhs` is `TpIn (EAnti (EVar vk), EInject (HC (CpKappa (Fm_LBound_id (LBound_id (LVariable_id locavari, EAnti (EVar vphi)))))))`
-    - `rhs` is `TpAnd (TpSet (EAnti (EVar vk)), ESubst (EAnti (EVar vphi), k_classterm001, IVariable_t (EVar vx)))`
-- **Metalogical Meaning**: Internalizes the general class comprehension schema (`axm_class_comprehension` / `ComprAx_Stmt_Expression` in `06_definitions.ML:315-336`) inside the base theory `Tau` guarded by the explicit substitutability condition `Fm.FFI(phi, k, x)`.
 
 ---
 

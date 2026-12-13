@@ -259,7 +259,7 @@ fun class_comprehension_axm_entry () : Entry =
   field_title       = "Class comprehension",
   field_yty         = YAxm,
   field_data        = DFm (thm_to_entry_fm (Thm.ComprAx_closed GlobVar.vx)),
-  field_opt_comment = SOME (("Impredicative (Morse-Kelley): " ^ g_math_bold_small_phi ^ " may quantify over classes. Inside {x | " ^ g_math_bold_small_phi ^ "} the binder x binds the x of " ^ g_math_bold_small_phi ^ ". For a class term k that is free for x in " ^ g_math_bold_small_phi ^ ", axm_meta_class_comprehension gives the instance (k " ^ g_element_of ^ " {x | " ^ g_math_bold_small_phi ^ "}) " ^ g_long_left_right_arrow ^ " ((k set) " ^ g_logical_and ^ " (let x = k in " ^ g_math_bold_small_phi ^ ")).")),
+  field_opt_comment = SOME (("Impredicative (Morse-Kelley): " ^ g_math_bold_small_phi ^ " may quantify over classes. Inside {x | " ^ g_math_bold_small_phi ^ "} the binder x binds the x of " ^ g_math_bold_small_phi ^ ". At an arbitrary class k, thm_class_comprehension_at_class gives (k " ^ g_element_of ^ " {x | " ^ g_math_bold_small_phi ^ "}) " ^ g_long_left_right_arrow ^ " ((k set) " ^ g_logical_and ^ " (let x = k in " ^ g_math_bold_small_phi ^ ")).")),
   field_cmd         = Unit_id
 };
 
@@ -1900,16 +1900,6 @@ fun ord_def_entry () : Entry =
 
 (*** 4) Metalogical laws ***)
 
-fun class_comprehension_meta_axm_entry () : Entry = (
-{
-  field_title       = "Class comprehension axiom schema",
-  field_yty         = YAxm,
-  field_data        = DFm (class_comprehension_meta_axm_fm),
-  field_opt_comment = SOME (("Unchecked postulate. It requires that k is free for x in " ^ g_greek_small_phi ^ " (Fm.FFI(k, x, " ^ g_greek_small_phi ^ ")). One object-level instance is checked by the kernel (sequent_4_06_comprehension).")),
-  field_cmd         = class_comprehension_meta_axm_entry_cmd
-});
-
-
 fun toend s = s;
 
 fun uniq_def_entry () : Entry =
@@ -2282,6 +2272,7 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("rul_omnis",                     omnis_rul_entry),
   ("axm_global_choice",              global_choice_axm_entry),
   ("axm_class_epsilon",              class_epsilon_axm_entry),
+  ("thm_class_comprehension_at_class", checked_class_law "Class comprehension at an arbitrary class" thm_class_comprehension_at_class),
   ("thm_exists_via_epsilon", checked_class_law "Existential quantifier over sets through epsilon" thm_exists_via_epsilon),
   ("thm_forall_via_epsilon", checked_class_law "Universal quantifier over sets through epsilon" thm_forall_via_epsilon),
   ("thm_exists_via_class_epsilon", checked_class_law "Existential quantifier over classes through the class epsilon" thm_exists_via_class_epsilon),
@@ -2313,7 +2304,6 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("axm_meta_conecessitation",       conecessitation_def_entry),
   ("def_at_most_one_binder",           uniq_def_entry),
   ("def_exists_unique_binder",        exis_uniq_def_entry),
-  ("axm_meta_class_comprehension",    class_comprehension_meta_axm_entry),
   ("def_reduced_var_subst",           reduced_var_subst_def_entry),
   ("thm_reduced_var_subst_laws",       reduced_var_subst_laws_thm_entry),
 
@@ -2491,7 +2481,6 @@ val former_entry_names : (string * string) list = [
   ("AxmMetaConecessitation", "axm_meta_conecessitation"),
   ("DefAtMostOneBinder", "def_at_most_one_binder"),
   ("DefExistsUniqueBinder", "def_exists_unique_binder"),
-  ("AxmMetaClassComprehension", "axm_meta_class_comprehension"),
   ("DefReducedVarSubst", "def_reduced_var_subst"),
   ("ThmReducedVarSubstLaws", "thm_reduced_var_subst_laws"),
   ("ThmLoeb", "thm_loeb"),

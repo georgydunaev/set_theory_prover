@@ -110,9 +110,9 @@ Stratification (a restriction that guards the extensions above)
   written.
 
 Reflective principles
-  Instantiation, generalisation and co-necessitation for Holds, and class comprehension stated
-  about formulas (axm_meta_instantiation, axm_meta_generalisation, axm_meta_conecessitation,
-  axm_meta_class_comprehension). Status: unchecked postulates (marked on every dependent entry).
+  Instantiation, generalisation and co-necessitation for Holds (axm_meta_instantiation,
+  axm_meta_generalisation, axm_meta_conecessitation). Status: unchecked postulates (marked on every
+  dependent entry).
 
 Löb's theorem and Gödel's second incompleteness theorem
   Stated about Holds (thm_loeb, thm_second_incompleteness). They are theorems of arithmetic about

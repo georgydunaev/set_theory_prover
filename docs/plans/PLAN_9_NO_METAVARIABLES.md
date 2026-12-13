@@ -223,9 +223,14 @@ discharges.
    derive the inner sequent once with variables, then apply `Omnis` and `ForaR`.
    **Two obstacles found in step 9:** both schemas have `v : Variable` and `A : Type` free in the
    inner sequent, which S4 does not cover; and `ForaR` does not enter a compound quotation.
-   `axm_meta_class_comprehension` and `def_class_conditional` become instances of the closed
-   `ComprAx` and `IfDef`. Remove them from `general_definition_allowlist`
-   (`06_definitions.ML`). Which of `axm_meta_conecessitation`, `thm_loeb`,
+   **Class comprehension, done 2026-12-13 (#8241):** the postulate `axm_meta_class_comprehension` is
+   deleted, also from `general_definition_allowlist` (`06_definitions.ML`). It quantified over the
+   bound name (`v : Variable`), which no rule can derive from `ComprAx` (the name is an argument).
+   Its content is now the object-level theorem `thm_class_comprehension_at_class`,
+   `∀(𝛗 : Fm) ∀(k : Class). k ∈ {x | ⟦𝛗⟧} ⟷ ((k set) ∧ let x = k in ⟦𝛗⟧)`, proved from `ComprAx`
+   and `ZetaAx`. It is not a statement about `Holds(𝒯, ·)`, and it has the fixed bound name `x`.
+   `def_class_conditional` stays a postulate: `IfDef` stays a rule with a formula argument
+   (section 8, step 7). Which of `axm_meta_conecessitation`, `thm_loeb`,
    `thm_second_incompleteness` stay postulates is decided per entry. Expected: the last two stay
    (decisions.txt, line 49).
 3. `InT`/`plain`: `ReflDec` is plain. Citation footprints do not change.
@@ -371,7 +376,8 @@ display changes (steps 7, 10, 11).
    their codes (a repair), and `⟦𝛗⟧[x/x]` is `⟦𝛗⟧`. Open: the laws that wait for step 7 (§2.7.5).
 9. `VTheory`/`TTheory` (§2.1.2), `𝒲` as a variable, delete `ℰ`, `Omnis` on open premises (§2.8, §2.9.1).
    Done 2026-12-13. Also repaired: a body of Fm₀⁺ took a reflective class term in `ForaL`.
-10. Meta-schemata as theorems; shorter allow-list (§2.9.2).
+10. Meta-schemata as theorems; shorter allow-list (§2.9.2). Comprehension done 2026-12-13; open:
+    `axm_meta_instantiation` and `axm_meta_generalisation` (the two obstacles of §2.9.2).
 11. Delete `EEval`, `VDec`, `CF`, `CondFm` and the remaining letters (§2.1.3, §3.3).
 12. Documents and generators (§5, §6), with the lemmas S1–S8 written in the model paper.
 

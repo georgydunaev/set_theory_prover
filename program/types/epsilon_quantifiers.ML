@@ -7,6 +7,9 @@
      forall (phi : Fm). (exists x. (x set) /\ [[phi]])  <->  let x = eps x. [[phi]] in (x set) /\ [[phi]]
      forall (phi : Fm). (forall x. (x set) --> [[phi]])  <->  let x = eps x. ~[[phi]] in (x set) --> [[phi]]
    [WHY] let, not [[phi]] with the eps-term for x: substitution does not enter [[phi]].
+   thm_class_comprehension_at_class states comprehension (ComprAx) at an arbitrary class k in the
+   same let form; it needs no "k is free for x in phi", since the let keeps k outside [[phi]].
+   It is here because its proof uses the same helpers (transfer, let_intro, let_elim).
    For the class epsilon epsC (axm_class_epsilon, no sethood anywhere) the laws hold for
    quantifiers over all classes, unguarded:
      (exists x. A)  <->  A(|epsC x. A / x|)        (forall x. A)  <->  A(|epsC x. ~A / x|)
@@ -97,7 +100,34 @@ in
         val g = [xSet, rhs]
         val backward = allI x (impI (cases g phi (hyp (phi :: g) phi) (botE absurd phi)))
       in close (DefGen.iff_intro (impI forward) (impI backward)) end
+    (* Comprehension at an arbitrary class k:
+         forall (phi : Fm) (k : Class). (k in {x | [[phi]]}) <-> ((k set) /\ (let x = k in [[phi]])) *)
+    fun proof_comprehension () =
+      let
+        val k = EVar vk
+        val b = bound x phi
+        val K = CKappa b
+        val lhs = In k K
+        val lt = elet phi k
+        val rhs = And (setP k) lt
+        val eq = Eq X k
+        val member = use (use (allE transfer [X, k, K]) (hyp [eq, lhs] eq)) (hyp [eq, lhs] lhs)
+        val forward = andI (in_set (hyp [lhs] lhs)) (let_intro [lhs] phi k (andE2 (fwd (ComprAx b) member)))
+        (* |- (x = k) --> ((k set) --> (x set))
+           [WHY] apart from [[phi]]: the congruence of "set" uses ExisL with an ordinary name,
+           which is refused when [[phi]] is in the context. *)
+        val gs = [setP k, eq]
+        val setTransfer = impI (impI (rw (eqSym (hyp gs eq)) xSet (hyp gs (setP k))))
+        val gl = [lt, rhs]
+        val inner = And eq phi
+        val g = inner :: gl
+        val xk = andE1 (hyp g inner)
+        val xIn = bwd (ComprAx b) (andI (use (use setTransfer xk) (andE1 (hyp g rhs))) (andE2 (hyp g inner)))
+        val kIn = use (use (allE transfer [k, X, K]) (eqSym xk)) xIn
+        val backward = use (impI (let_elim gl phi k kIn)) (andE2 (hyp [rhs] rhs))
+      in close (allI vk (DefGen.iff_intro (impI forward) (impI backward))) end
   in
+    val thm_class_comprehension_at_class = DefGen.verify "thm_class_comprehension_at_class" (proof_comprehension ())
     val thm_exists_via_epsilon = DefGen.verify "thm_exists_via_epsilon" (proof_exists ())
     val thm_forall_via_epsilon = DefGen.verify "thm_forall_via_epsilon" (proof_forall ())
   end

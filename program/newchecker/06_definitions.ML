@@ -921,9 +921,10 @@ struct
          derived from rule IfDef (types/type_conditionals.ML) *)
       "def_class_conditional",
       (* thm_sigma_model left this list on 2026-11-28: it is an object-level theorem (types/family_models.ML). *)
-      (* reflective principles axm_meta_instantiation-axm_meta_class_comprehension *)
+      (* reflective principles; the one for class comprehension left this list on 2026-12-13 (#8241): its
+         content is thm_class_comprehension_at_class, a theorem (types/epsilon_quantifiers.ML) *)
       "axm_meta_instantiation", "axm_meta_generalisation", "axm_meta_conecessitation",
-      "def_at_most_one_binder", "def_exists_unique_binder", "axm_meta_class_comprehension",
+      "def_at_most_one_binder", "def_exists_unique_binder",
       (* thm_loeb / thm_second_incompleteness are POSTULATED here, not derived (2026-11-24 audit) *)
       "thm_loeb", "thm_second_incompleteness" ]
 

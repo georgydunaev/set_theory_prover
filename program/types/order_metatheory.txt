@@ -7,6 +7,5 @@ axm_meta_generalisation
 axm_meta_conecessitation
 def_at_most_one_binder
 def_exists_unique_binder
-axm_meta_class_comprehension
 thm_loeb
 thm_second_incompleteness

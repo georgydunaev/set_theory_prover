@@ -167,6 +167,7 @@ struct
     | "thm_identity_class_function" => SOME thm_identity_class_function
     | "thm_universe_union_closed_from_indexed_union" => SOME thm_universe_union_closed_from_indexed_union
     | "thm_transitive_successor_sub_power" => SOME thm_transitive_successor_sub_power
+    | "thm_class_comprehension_at_class" => SOME thm_class_comprehension_at_class
     | "thm_exists_via_epsilon" => SOME thm_exists_via_epsilon
     | "thm_forall_via_epsilon" => SOME thm_forall_via_epsilon
     | "thm_exists_via_class_epsilon" => SOME thm_exists_via_class_epsilon

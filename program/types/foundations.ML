@@ -18,29 +18,9 @@ val strquote = string_textquote NONE;
       end
     );
 
-    val locavari = 
-          (IVariable_t 
-            (EVar
-              GlobVar.vx
-            )
-          )
-
 val empctx = Ctx_EQuote (XCtx []);
 
 (* mkka (comprehension binder) is defined in the kernel, 06_definitions.ML. *)
-
-val k_classterm001 = (
-  let
-    open GlobVar
-  in
-    (EInject (HLO (VClass
-      (EAnti 
-        (EVar vk)
-      )
-    )))
-  end
-);
-
 
 (**
 
@@ -509,138 +489,6 @@ fun Generalisation_rul () : Rule = (
     ur
   end
 );
-
-
-fun class_comprehension_meta_axm_fm () = (
-  let
-    open GlobVar;
-    
-    val lhs = (
-      (EInject (HP (TpIn
-      (
-        (EAnti (EVar vk))
-      ,
-        (EInject (HC (CpKappa ( ( 
-          (ClassBound locavari (EAnti (EVar vphi)))
-        )))))
-      )
-      )))
-    );
-
-    val rhs1 = (
-      (EInject (HPSet (
-        (EAnti (EVar vk))
-      )))
-    );
-
-    val rhs2 = (
-      ((**sic! let **)
-        (ESubst
-          (
-            (EAnti
-              (EVar vphi)
-            )
-          ,
-            (*(EInject (HQuote *)
-            k_classterm001
-            (*))*)
-            (*(EInject (EVar vk))*)
-          ,
-            (**(vx)**)
-            (*(IVariable_t (EVar vx))*)
-            (IVariable_t 
-            (*(EAnti*)
-            (EVar vx)
-            (* )*)
-            )
-            
-          )
-        )
-      )
-    );
-    
-
-    val rhs = (
-      (EInject (HP (TpAnd
-      (
-        rhs1
-      ,
-        rhs2
-      )
-      )))
-    );
-    
-    val f : Truth.Expression = (
-      (Fora (TyVariable_id (vphi,TTruth_Expression))
-      (Fora 
-        (TyVariable_id (
-            vx
-          ,
-             
-            TVariable
-            (*(TName)*)
-        ))
-      (Fora (TyVariable_id (vk,TClass_Expression))
-
-      (EInject (HP (TpImpl
-        (
-        
-      (EInject (HP (TpFFI
-        (
-          (** ((*EInject*)EVar vphi) **)
-            (EInject (HLT (VTruth
-                (EVar vphi)
-            )))
-
-        ,
-          (**
-          (EVar vk)
-          **)
-          (*(EVar vk)*)
-          (**LAST-1
-          k_classterm000
-          **)
-            (EInject (HLT (VClass
-                (EVar vk)
-            )))
-        ,
-          (EVar vx)
-          (**((*EInject*)EVar vx)**)
-          
-        )
-      )))
-
-        ,
-      (EInject (HP (TpHolds
-      (EInject (HA (ApStmt
-      (
-        (EInject (HI (IpTau)))
-      ,
-        empctx
-      ,
-        Fm_EQuote ((EInject (HP (TpIff
-        (
-          lhs
-        ,
-          rhs
-        )
-        ))))
-      )
-      )))
-      )))
-      
-        )
-      )))
-
-      )
-      )
-      )
-    );
-  in
-    f
-  end
-);
-
 
 fun emptyset_is_subclass_thm_fm () = (
   let

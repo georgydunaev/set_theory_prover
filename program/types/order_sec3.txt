@@ -1,5 +1,6 @@
 def_is_set
 axm_class_comprehension
+thm_class_comprehension_at_class
 def_is_proper_class
 def_empty_set
 def_universal_class
