@@ -15,7 +15,7 @@ soundness error: report it to the operator, who decides.
 | `nbgt_kernel.ML` | language, abbreviations, axioms, the abstract type `thm` and its rules | yes, all of it; it loads nothing |
 | `nbgt_theorems.ML` | derived rules and a few theorems | no |
 | `nbgt_print.ML` | formulas as text | no, but a wrong display would mislead a reader |
-| `../site/NBGT_html_generator.ML`, `../site/export_NBGT.ML` | the one page of NBGT | no |
+| `../site/NBGT_html_generator.ML`, `../site/export_NBGT.ML` | the NBGT pages (index, outline, entries, one page per record) and NBGT_library.json, NBGT_outline.txt | no |
 
 Test: `python3 tests/test_nbgt_kernel.py` (runs `tests/nbgt_kernel.ML`). It is not named
 `tests/kernel_*.ML`, because those files are loaded after the MKTD1 kernel.
@@ -42,7 +42,7 @@ class". Free variables denote classes, so the domain is nonempty.
 Source: the finite axiomatization by Goedel and Bernays as presented in Wikipedia, "Von
 Neumann-Bernays-Goedel set theory" (read 2026-12-13), which follows Goedel 1940 and Mendelson's
 *Introduction to Mathematical Logic*. The books themselves were not consulted. The list is
-`NBGTLanguage.axioms`; `NBGT/index.html` on the site prints it.
+`NBGTLanguage.axioms`; the NBGT pages on the site print it (`NBGT/axioms/`).
 
 Choices:
 

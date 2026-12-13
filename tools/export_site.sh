@@ -11,7 +11,7 @@
 #
 # [WHY] Operator 2026-12-09: one export script per system (program/site/export_MKTD1.ML,
 # export_MKTD2.ML, export_MKTD3.ML), so that each can be run and debugged alone; MKTD2 and MKTD3
-# load only the dependent-type kernel (seconds), MKTD1 the full library, NBGT (one page) only its own
+# load only the dependent-type kernel (seconds), MKTD1 the full library, NBGT only its own
 # small kernel. They run one after the
 # other (4 GiB container: one Poly/ML at a time). The certificate steps that the former single
 # export_theory_db.ML performed around them are here: the old certificate is removed first, the

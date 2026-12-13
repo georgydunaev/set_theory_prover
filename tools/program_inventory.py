@@ -70,7 +70,7 @@ ROLES = {
     "site/export_MKTD1.ML": ("generator", "MKTD1 site export entry point (tools/export_site.sh)"),
     "site/export_MKTD2.ML": ("generator", "MKTD2 site export entry point (tools/export_site.sh)"),
     "site/export_MKTD3.ML": ("generator", "MKTD3 site export entry point (tools/export_site.sh)"),
-    "site/NBGT_html_generator.ML": ("generator", "the page NBGT/index.html"),
+    "site/NBGT_html_generator.ML": ("generator", "the NBGT pages and data files"),
     "site/MKTD1_html_generator.ML": ("generator", "MKTD1 pages"),
     "site/MKTD2_html_generator.ML": ("generator", "MKTD2 pages"),
     "site/MKTD3_html_generator.ML": ("generator", "MKTD3 pages"),

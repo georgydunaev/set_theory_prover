@@ -29,7 +29,7 @@ ONE, TWO = "MKTD1", "MKTD3"
 # [WHY] #8231: the strict MKTD2 shares MKTD3's kernel and symbols; its pages (MKTD2_html_generator.ML)
 # are published under their own tree.
 STRICT = "MKTD2"
-# NBGT is one page, NBGT/index.html; it has no symbol, record or data files.
+# NBGT writes its record pages at their published addresses NBGT/<kind>/<name>.html; they pass unchanged.
 NBG = "NBGT"
 SYSTEMS = (NBG, ONE, STRICT, TWO)
 KINDS = {"thm": "theorems", "def": "definitions", "axm": "axioms",
