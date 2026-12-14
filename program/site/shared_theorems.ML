@@ -39,7 +39,7 @@ val shared_theorems : (string * string * string * string) list = [
   ("eq_symmetric", "eq_symmetric", "", ""),
   (* classes and sets *)
   ("extensionality", "extensionality", "thm_extensionality", "axm_extensionality"),
-  ("", "equal_classes_same_elements", "axm_left_in_sound", ""),
+  ("", "equal_classes_same_elements", "thm_left_in_sound", ""),
   ("members_are_sets", "members_are_sets element_is_set", "", ""),
   ("empty_is_empty", "empty_is_empty", "", ""),
   ("universal_class", "universal_class", "", "thm_every_set_in_v"),
