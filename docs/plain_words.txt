@@ -861,6 +861,192 @@ The two ways to bracket a sum of three classes give the same cardinality.
 @ thm_class_sum_empty
 The sum of A and the empty set has the cardinality of A.
 
+@ def_ordinal_iteration_step
+The step of an iteration of S from a, applied to a function f, joins a with all the classes S(f(c)), where c runs through the domain of f.
+
+@ def_ordinal_iteration_solution
+F is a class function on the ordinals, and its value at b is the step of the iteration applied to the values of F below b.
+
+@ def_ordinal_iteration
+The iteration of S from a is the class of all sets that belong to every solution of the iteration.
+
+@ def_ordinal_successor_map
+The class of all pairs of an ordinal and its successor.
+
+@ def_ordinal_sum
+The sum a + b is the value at b of the iteration of the successor map from a.
+
+@ def_ordinal_product_map
+The class of all pairs of an ordinal x and the sum x + a.
+
+@ def_ordinal_product
+The product a b is the value at b of the iteration of adding a, starting from 0.
+
+@ def_ordinal_power_map
+The class of all pairs of an ordinal x and the product x a.
+
+@ def_ordinal_power
+The power a^b is the value at b of the iteration of multiplying by a, starting from 1. With this definition 0^b is 1 for every b, while many books take 0^b = 0 for b > 0.
+
+@ thm_ordinal_iteration_solution
+If a is a set, then the iteration of S from a solves the recursion of the iteration.
+
+@ thm_ordinal_iteration_in_on
+If S sends ordinals to ordinals and a is an ordinal, then every value of the iteration of S from a at an ordinal is an ordinal.
+
+@ thm_ordinal_iteration_members
+If S sends ordinals to ordinals, then z is in the value at b of the iteration of S from a exactly when z is in a or z is in S applied to the value at some c < b.
+
+@ thm_ordinal_sum_in_on
+The sum of two ordinals is an ordinal.
+
+@ thm_ordinal_sum_members
+For ordinals a and b, the members of a + b are the members of a and the ordinals a + c with c < b.
+
+@ thm_ordinal_sum_zero
+Adding 0 on the right changes nothing.
+
+@ thm_ordinal_zero_sum
+Adding 0 on the left changes nothing.
+
+@ thm_ordinal_sum_successor
+The sum of a and the successor of b is the successor of a + b.
+
+@ thm_ordinal_sum_one
+Adding 1 on the right gives the successor.
+
+@ thm_ordinal_sum_limit
+For ordinals a and b, if b is a limit and not 0, then a + b is the union of all a + c with c < b.
+
+@ thm_ordinal_sum_right_monotone
+Addition is strictly increasing in the right summand.
+
+@ thm_ordinal_sum_reflects_order
+A common left summand can be removed from an inequality.
+
+@ thm_ordinal_sum_left_cancellation
+A common left summand can be cancelled.
+
+@ thm_ordinal_sum_left_monotone
+Addition is weakly increasing in the left summand.
+
+@ thm_ordinal_sum_contains_left
+A sum is at least its left summand.
+
+@ thm_ordinal_sum_contains_right
+A sum is at least its right summand.
+
+@ thm_ordinal_sum_associative
+Addition of ordinals is associative.
+
+@ thm_ordinal_sum_is_limit
+For ordinals a and b, if b is a limit and not 0, then a + b is a limit.
+
+@ thm_ordinal_subtraction
+Whenever a is at most b, some ordinal c gives a + c = b.
+
+@ thm_ordinal_product_in_on
+The product of two ordinals is an ordinal.
+
+@ thm_ordinal_product_one_step
+For ordinals a and b, a set is in a b exactly when it is in a c + a for some c < b.
+
+@ thm_ordinal_product_members
+For ordinals a and b, the members of a b are the ordinals a c + r with c < b and r < a.
+
+@ thm_ordinal_product_zero
+A product with 0 on the right is 0.
+
+@ thm_ordinal_zero_product
+A product with 0 on the left is 0.
+
+@ thm_ordinal_product_successor
+The product of a and the successor of b is a b + a.
+
+@ thm_ordinal_product_one
+Multiplying by 1 on the right changes nothing.
+
+@ thm_ordinal_one_product
+Multiplying by 1 on the left changes nothing.
+
+@ thm_ordinal_product_limit
+For ordinals a and b, if b is a limit, then a b is the union of all a c with c < b.
+
+@ thm_ordinal_product_right_monotone
+Multiplication is strictly increasing in the right factor when the left factor is not 0.
+
+@ thm_ordinal_product_right_weakly_monotone
+Multiplication is weakly increasing in the right factor.
+
+@ thm_ordinal_product_left_monotone
+Multiplication is weakly increasing in the left factor.
+
+@ thm_ordinal_product_left_cancellation
+A common left factor that is not 0 can be cancelled.
+
+@ thm_ordinal_product_contains_right
+A product with a nonzero left factor is at least its right factor.
+
+@ thm_ordinal_product_distributive
+Multiplication distributes over a sum on the right.
+
+@ thm_ordinal_product_associative
+Multiplication of ordinals is associative.
+
+@ thm_ordinal_product_is_limit
+For ordinals a and b, if b is a limit, then a b is a limit.
+
+@ thm_ordinal_division
+For ordinals a and b with a not 0, there are an ordinal q and some r < a with b = a q + r.
+
+@ thm_ordinal_division_unique
+If a b + r = a c + s with r < a and s < a, then b = c and r = s.
+
+@ thm_ordinal_power_in_on
+The power of two ordinals is an ordinal.
+
+@ thm_ordinal_power_one_step
+For ordinals a and b, a set is in a^b exactly when it is in 1 or in a^c a for some c < b.
+
+@ thm_ordinal_power_zero
+Every ordinal to the power 0 is 1.
+
+@ thm_ordinal_power_successor
+For a base that is not 0, raising the exponent by one multiplies the power by the base on the right.
+
+@ thm_ordinal_power_one
+For a base that is not 0, the power with exponent 1 is the base.
+
+@ thm_ordinal_one_power
+Every power of 1 is 1.
+
+@ thm_ordinal_power_limit
+For ordinals a and b, if b is a limit and not 0, then a^b is the union of all a^c with c < b.
+
+@ thm_ordinal_power_right_weakly_monotone
+Powers are weakly increasing in the exponent.
+
+@ thm_ordinal_power_right_monotone
+Powers are strictly increasing in the exponent when the base is greater than 1.
+
+@ thm_ordinal_power_left_monotone
+Powers are weakly increasing in the base.
+
+@ thm_ordinal_power_left_cancellation
+For a base greater than 1, equal powers have equal exponents.
+
+@ thm_ordinal_power_contains_exponent
+For a base greater than 1, a power is at least its exponent.
+
+@ thm_ordinal_power_of_sum
+A power with a sum as exponent is the product of the two powers.
+
+@ thm_ordinal_power_of_product
+A power with a product as exponent is a repeated power.
+
+@ thm_ordinal_power_is_limit
+For ordinals a and b, if a is greater than 1 and b is a limit and not 0, then a^b is a limit.
+
 @ thm_class_injects_into_sum
 Every class injects into its disjoint sum with any class.
 
