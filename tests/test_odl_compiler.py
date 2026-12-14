@@ -17,7 +17,8 @@ CASES = {
     "extraction": (["extraction"], ["certifiedAdd 20 22", "add 0 5"]),
     "data_structures": (["data_structures"], [
         "factorial 4", "factorial 0", "fibonacci 9", "monus 7 3", "monus 3 7", "pred 0", "atMost 2 2",
-        "atMost 3 2", "sortedDigits 3", "sortedDigits 0", "lengthOfSorted 0",
+        "atMost 3 2", "sortedDigits 3", "sortedDigits 0", "reversedDigits 0",
+        "lengthOfSorted 0",
         "perfectSum 1", "smallest 1", "useProofs 1"]),
     "typed_propositional_checker": (["typed_propositional_checker"], [
         "eqNat 3 3", "eqNat 3 4", "accepted", "rejected", "badMP", "kExample"]),

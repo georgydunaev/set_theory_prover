@@ -61,7 +61,7 @@ fun digits (xs : List Nat) : Nat =
     (fn (h : Nat) => fn (t : List Nat) => fn (next : Nat -> Nat) =>
       fn (value : Nat) => next (add (mul 10 value) h)) xs 0;
 fun sortedDigits (n : Nat) : Nat = digits (sort (unsorted n));
-fun reversedDigits (n : Nat) : Nat = digits (reverse Nat (append Nat (unsorted n) (unsorted n)));
+fun reversedDigits (n : Nat) : Nat = digits (reverse Nat (append Nat (unsorted n) (cons Nat n (nil Nat))));
 fun lengthOfSorted (n : Nat) : Nat =
   length NatPair (map Nat NatPair (fn (x : Nat) => pair x x) (sort (unsorted n)));
 
