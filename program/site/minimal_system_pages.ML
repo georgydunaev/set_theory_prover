@@ -68,6 +68,13 @@ struct
       fun section_block id title desc body =
         htSectionA [htAttr "class" "entries-section", htAttr "id" id]
           (htDivA (htClass "section-header") (htH2 title ^ htPA (htClass "section-desc") desc) ^ "\n" ^ body) ^ "\n"
+      fun is_statement (rc : record) = #kind rc = "Axm" orelse #kind rc = "Thm"
+      val () = check_shared_theorems system
+                 (fn n => List.exists (fn rc => is_statement rc andalso #name rc = n) all_records)
+      fun in_systems root (rc : record) =
+        if not (is_statement rc) then []
+        else case systems_cell root (same_statement system (#name rc)) of
+                 SOME cell => [(in_systems_label, cell)] | NONE => []
       fun record_table root (rc : record) =
         let
           fun field (label, value) = htTr (htThA (htClass "field-name") label ^ htTdA (htClass "field-value") value)
@@ -75,7 +82,7 @@ struct
             htTableA (htClass "internal-entity-table") (htTbody (String.concatWith "\n" (List.map field
               ([("Num", htAA [htAttr "href" (root ^ outline_stem ^ ".html#" ^ #name rc), htAttr "class" "num-anchor"] (#num rc)),
                 ("Identifier", shown (#name rc)),
-                ("Classification", htSpanA (htClass ("badge " ^ #1 (#badge rc))) (#2 (#badge rc)))] @ #fields rc))))
+                ("Classification", htSpanA (htClass ("badge " ^ #1 (#badge rc))) (#2 (#badge rc)))] @ in_systems root rc @ #fields rc))))
         in
           htDivA (htClass "table-container")
             (htTableA (htClass "section-external-table")

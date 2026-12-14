@@ -24,6 +24,10 @@ val _ =
     val row = outline_row
     val declsOf = outline_decls_of declRows
     val records2 = List.filter (fn th => MKTD2Classification.inMKTD2 (#name th)) VerifiedTheorems.allTheorems
+    val () = check_shared_theorems nameMKTD2 (fn n =>
+               List.exists (fn th => #name th = n) records2 orelse
+               List.exists (fn d => #kind d = References.Axiom andalso MKTD2Classification.declarationInMKTD2 (#name d)
+                                    andalso "kernel__" ^ #name d = n) (#declarationPages index))
     val _ = List.app write_record records2
     (* [WHY] #8233: the axioms and postulates of the kernel that are in MKTD2 have pages under MKTD2/
        (References.declarationHref); symbols stay MKTD3's (one kernel signature). *)

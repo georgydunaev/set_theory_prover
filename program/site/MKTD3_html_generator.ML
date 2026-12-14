@@ -106,6 +106,9 @@ val _ =
     val _ = write_both (References.symbolPage "index") (make_page ("Symbol index", "Kernel symbols and notation",
       htH2 "Kernel symbols" ^ index_list "kernel-symbol" symbols ^ htH2 "Judgements" ^ index_list "sym-link" judgements ^
       htH2 "Notation" ^ index_list "sym-link" (notation @ shared)))
+    val () = check_shared_theorems nameMKTD3 (fn n =>
+               List.exists (fn th => #name th = n) (#records index) orelse
+               List.exists (fn d => #kind d = References.Axiom andalso "kernel__" ^ #name d = n) (#declarationPages index))
     val _ = List.app write_record (#records index)
     val _ = List.app write_declaration (#declarationPages index)
     val _ = List.app (write_reference notationWord) (#notation index)

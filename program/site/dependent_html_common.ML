@@ -712,7 +712,7 @@ fun render_nbg_axioms_used_plain (th: VerifiedTheorems.TheoremRecord) =
 fun render_nbg_defs_used_plain (th: VerifiedTheorems.TheoremRecord) =
   nbg_names_plain "(none)" (#2 (nbg_axioms_and_defs_used th));
 
-fun render_nbg_row (th: VerifiedTheorems.TheoremRecord) =
+fun render_nbg_row_with in_systems_row (th: VerifiedTheorems.TheoremRecord) =
   let
     val id = #id th
     val num_str = "NBG-" ^ pad3 id
@@ -749,8 +749,9 @@ fun render_nbg_row (th: VerifiedTheorems.TheoremRecord) =
     val raw_ast = html_escape (DependentSyntax.termToString stmt)
     val badge0 = (htSpanA [htAttr "class" "metalevel-badge", htAttr "title" "Metalevel 1: a proposition or type as written (an expression)"] "1")
   in
-    "      " ^ htTrA [htAttr "id" (name), htAttr "class" "external-row"] ("\n        " ^ htTdA [htAttr "class" "external-entity"] ("\n          " ^ htTableA [htAttr "class" "internal-entity-table"] ("\n            " ^ htTbody ("\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Num" ^ "\n              " ^ htTdA [htAttr "class" "field-value entry-num-cell"] (htAA [htAttr "href" ("#" ^ name), htAttr "class" "num-anchor"] num_str) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Identifier" ^ "\n              " ^ htTdA [htAttr "class" "field-value entry-title-cell"] (htCode (html_escape name)) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Classification" ^ "\n              " ^ htTdA [htAttr "class" "field-value"] (htSpanA [htAttr "class" ("badge " ^ b_class)] kind_label) ^ "\n            ") ^ "\n            " ^ htTrA [htAttr "class" "row-unicode"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Statement (Unicode)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-unicode"] (badge0 ^ stmt_html) ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTrA [htAttr "class" "row-latex"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Statement (LaTeX)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-latex"] (badge0 ^ "\\(" ^ stmt_latex ^ "\\)") ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTrA [htAttr "class" "row-ansii"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Statement (ASCII)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-ansii"] (badge0 ^ htCode stmt_ansii_html) ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTrA [htAttr "class" "row-unicode"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Proof Program (Unicode)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-unicode"] (badge0 ^ prog_html) ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTrA [htAttr "class" "row-latex"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Proof Program (LaTeX)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-latex"] (badge0 ^ "\\(" ^ prog_latex ^ "\\)") ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTrA [htAttr "class" "row-ansii"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Proof Program (ASCII)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-ansii"] (badge0 ^ htCode prog_ansii_html) ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("SML Kernel AST") ^ "\n              " ^ htTdA [htAttr "class" "field-value proof-cell"] (htCode raw_ast) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Verification" ^ "\n              " ^ htTdA [htAttr "class" "field-value proof-cell"] ver_status ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("Axioms Used") ^ "\n              " ^ htTdA [htAttr "class" "field-value proof-cell"] (render_nbg_axioms_used th) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("Definitions Used") ^ "\n              " ^ htTdA [htAttr "class" "field-value proof-cell"] (render_nbg_defs_used th) ^ "\n            ") ^ "\n            ") ^ "\n          ") ^ "\n        ") ^ "\n      ") ^ "\n"
+    "      " ^ htTrA [htAttr "id" (name), htAttr "class" "external-row"] ("\n        " ^ htTdA [htAttr "class" "external-entity"] ("\n          " ^ htTableA [htAttr "class" "internal-entity-table"] ("\n            " ^ htTbody ("\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Num" ^ "\n              " ^ htTdA [htAttr "class" "field-value entry-num-cell"] (htAA [htAttr "href" ("#" ^ name), htAttr "class" "num-anchor"] num_str) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Identifier" ^ "\n              " ^ htTdA [htAttr "class" "field-value entry-title-cell"] (htCode (html_escape name)) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Classification" ^ "\n              " ^ htTdA [htAttr "class" "field-value"] (htSpanA [htAttr "class" ("badge " ^ b_class)] kind_label) ^ "\n            ") ^ "\n            " ^ in_systems_row ^ htTrA [htAttr "class" "row-unicode"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Statement (Unicode)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-unicode"] (badge0 ^ stmt_html) ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTrA [htAttr "class" "row-latex"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Statement (LaTeX)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-latex"] (badge0 ^ "\\(" ^ stmt_latex ^ "\\)") ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTrA [htAttr "class" "row-ansii"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Statement (ASCII)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-ansii"] (badge0 ^ htCode stmt_ansii_html) ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTrA [htAttr "class" "row-unicode"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Proof Program (Unicode)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-unicode"] (badge0 ^ prog_html) ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTrA [htAttr "class" "row-latex"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Proof Program (LaTeX)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-latex"] (badge0 ^ "\\(" ^ prog_latex ^ "\\)") ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTrA [htAttr "class" "row-ansii"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Proof Program (ASCII)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-ansii"] (badge0 ^ htCode prog_ansii_html) ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("SML Kernel AST") ^ "\n              " ^ htTdA [htAttr "class" "field-value proof-cell"] (htCode raw_ast) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Verification" ^ "\n              " ^ htTdA [htAttr "class" "field-value proof-cell"] ver_status ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("Axioms Used") ^ "\n              " ^ htTdA [htAttr "class" "field-value proof-cell"] (render_nbg_axioms_used th) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("Definitions Used") ^ "\n              " ^ htTdA [htAttr "class" "field-value proof-cell"] (render_nbg_defs_used th) ^ "\n            ") ^ "\n            ") ^ "\n          ") ^ "\n        ") ^ "\n      ") ^ "\n"
   end;
+val render_nbg_row = render_nbg_row_with "";
 
 fun group_nbg_theorems thms =
   let
@@ -1036,9 +1037,26 @@ fun definition NONE = ""
 fun evidence links =
   let fun link (id, label) = htAA [htAttr "href" (References.recordPage id)] label
   in case map link links of [] => "" | [one] => htP one | many => htUl (String.concat (map htLi many)) end
+(* The field "In Systems" (shared_theorems.ML) of a record or kernel declaration under the current
+   system. A theorem or axiom that the table does not list is still shared when it is a record of
+   MKTD2: MKTD3 has every record of MKTD2. *)
+fun in_systems_cell name =
+  systems_cell ""
+    (case same_statement (!page_system) name of
+         [] => if MKTD2Classification.inMKTD2 name then [(nameMKTD2, name), (nameMKTD3, name)] else []
+       | present => present);
+(* A kernel axiom is listed under its declaration (kernel__x) or under its record (x). *)
+fun declaration_systems (d: References.declaration) =
+  if #kind d <> References.Axiom then ""
+  else
+    let val name = #name d
+        val declared = "kernel__" ^ name
+    in case in_systems_cell (if null (same_statement (!page_system) declared) then name else declared) of
+           NONE => ""
+         | SOME cell => htP (in_systems_label ^ ": " ^ cell) end
 fun write_declaration (d: References.declaration) =
   let val body = htSectionA [htAttr "class" "entries-section"]
-        ((if #explanation d = "" then "" else htP (html_escape (#explanation d))) ^ declaration (#name d) (#statement d) ^
+        ((if #explanation d = "" then "" else htP (html_escape (#explanation d))) ^ declaration_systems d ^ declaration (#name d) (#statement d) ^
          definition (#definition d) ^ evidence (#related d) ^ context_evidence (#name d))
   in write_both (References.declarationHref d) (make_page (html_escape (#title d), #number d ^ " &middot; " ^ outline_back (), body)) end
 
@@ -1047,7 +1065,13 @@ fun write_declaration (d: References.declaration) =
 fun write_record (th: VerifiedTheorems.TheoremRecord) =
   let val num = "NBG-" ^ pad3 (#id th)
       val name = #name th
-      val body = render_nbg_sections [("record", "Details", "", [render_nbg_row th])] ^
+      val in_systems_row =
+        if VerifiedTheorems.proofKind th = VerifiedTheorems.Definitional then ""
+        else case in_systems_cell name of
+                 NONE => ""
+               | SOME cell => htTr (htThA [htAttr "class" "field-name"] in_systems_label ^
+                                    htTdA [htAttr "class" "field-value"] cell) ^ "\n            "
+      val body = render_nbg_sections [("record", "Details", "", [render_nbg_row_with in_systems_row th])] ^
         (case References.lookup name of
              SOME {kind = References.RecordedAxiom, statement = ty, ...} => htH2 "Kernel declaration" ^ htPre
                (html_escape name ^ " : " ^ linked_term false (fn () => term_to_unicode ty))

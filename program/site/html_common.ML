@@ -1025,3 +1025,5 @@ fun outline_tree_text (nodes : outline_node list) : string =
       String.concatWith "\n" (List.map (fn l => if l = "" then l else "       " ^ l)
                                          (String.fields (fn c => c = #"\n") text))
   in String.concat (List.map (node NONE 0) nodes) end;
+
+use "site/shared_theorems.ML";  (* the field "In Systems"; uses the outline functions above *)

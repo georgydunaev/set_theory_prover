@@ -57,6 +57,10 @@ Give each published resource one URL. When moving or replacing it, update caller
   section pages `MKTD1/sections/sec-<n>.html`, and a link to an entry in a formula leads there. The
   "Proof Term" and "SML Kernel AST" rows appear only on an entry's own page
   (`MKTD1/proofs/<Name>.html`).
+- The own page of an axiom or theorem that several systems have shows the field "In Systems": all five
+  systems, each one that has the statement linked to its outline row. Which entries state the same
+  thing is defined only in `program/site/shared_theorems.ML`; add a row there when a system gets a
+  theorem that another one already has.
 - Every distinct symbol has its own page `MKTD1/symbols/<slug>.html` or `MKTD3/symbols/<slug>.html`. The two exceptions are
   paired delimiters (`( )`, `[ ]`, `{ | }`, `‹ ›`, `⟦ ⟧`, `⦃ ⦄`, `⟨ ⟩`, `let … in`,
   `IF … THEN … ELSE … FI`), which share one page, and letters used as variables

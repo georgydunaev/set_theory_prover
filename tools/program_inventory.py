@@ -118,6 +118,7 @@ ROLES = {
     "site/symbol_systems.ML": ("generator", "the system (MKTD1, MKTD3, both) of each symbol page"),
     "mktd3/mktd2_classification.ML": ("front end", "MKTD2 membership of records and constants (strict pass of the shared kernel)"),
     "site/html_common.ML": ("generator", "shared escaping and file helpers"),
+    "site/shared_theorems.ML": ("generator", "which entries of the five systems state the same theorem; the field In Systems"),
     "site/htmltags.ML": ("generator", "the only file that spells HTML tags"),
     "site/glossary_page.ML": ("generator", "glossary.html from docs/glossary.txt"),
     "site/symbol_pages.ML": ("generator", "generated/symbols/*.html"),

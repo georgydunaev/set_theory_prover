@@ -243,6 +243,8 @@ val _ =
                           render_entry_index "../" all_kernel_entries
     val _ = write_both "proofs/index.html" (proofs_idx_hdr ^ proofs_idx_body ^ html_footer_sub)
 
+    val () = check_shared_theorems nameMKTD1 (fn n => List.exists (fn ((num, _, _, _, _, _), _) =>
+               lookup_entry_name (clean_plain_text num) = n) all_kernel_entries)
     val _ = List.app (fn e =>
       let
         val ((num, title, status, _, _, _), _) = e
