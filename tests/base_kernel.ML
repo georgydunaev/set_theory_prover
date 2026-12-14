@@ -7,14 +7,24 @@ local
   fun refused name f = check name ((f (); false) handle BASE _ => true)
   fun closed p = well_formed p andalso only_names [] p
   val (a, b, x, y) = (v "a", v "b", v "x", v "y")
-  val (refl, comprehension) = (K.axiom "refl", K.axiom "comprehension")
+  val refl = K.axiom "refl"
   fun meta2 s t = Meta ("G", [s, t])
 
   (* the minimal principles: no metavariable but P, Q, R, F; every axiom of the theory closed *)
   val _ = List.app (fn (n, p) => check ("axiom " ^ n) (well_formed p andalso K.concl (K.axiom n) = p)) logic_axioms
   val _ = List.app (fn (n, p) => check ("axiom " ^ n) (closed p andalso K.concl (K.axiom n) = p)) axioms
-  val _ = check "comprehension is the only theory axiom with a metavariable"
-    (List.map #1 (List.filter (not o meta_free o #2) axioms) = ["comprehension"])
+  val _ = check "comprehension is the only principle of the theory with a metavariable"
+    (List.map #1 (List.filter (not o meta_free o #2) axioms) = ["comprehension_elim", "comprehension_intro"])
+  (* a finite conjunction, also under quantifiers, is split into several axioms (docs/decisions.txt, small-axioms).
+     A conjunction under an existential quantifier cannot be split: the parts would lose the common witness. *)
+  fun conjunction p =
+    case p of
+      All q => conjunction q
+    | Imp (Imp (_, Imp (_, Bot)), Bot) => true
+    | _ => false
+  val _ = check "a quantified conjunction is found" (conjunction (K.concl comprehension))
+  val _ = List.app (fn (n, p) => check ("axiom " ^ n ^ " is no conjunction") (not (conjunction p)))
+            (logic_axioms @ axioms)
   val _ = refused "unknown axiom" (fn () => K.axiom "falsity")
 
   (* mp, gen, inst_term *)

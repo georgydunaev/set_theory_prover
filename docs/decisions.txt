@@ -95,6 +95,12 @@ Operator decision 2026-12-14 (ticket #8252): the core keeps the cardinal form, X
 @ conditional-d12 | Is the class conditional "if φ then A else B" a primitive of the kernel?
 No. Decided by the operator on 2026-12-04 (departure D12 of the MKTD1 model article). For object-level φ, A and B, the kernel rule IfDef defines it as the class {x | (φ ∧ x ∈ A) ∨ (¬φ ∧ x ∈ B)}, with x fresh. This is a definition and belongs to the core. The two laws (φ → if φ then A else B = A, and ¬φ → if φ then A else B = B) are proved from it in the library by comprehension and extensionality. The former axioms IfTrueAx and IfFalseAx were removed from the kernel on 2026-12-10. The conditionals over types were unchecked postulates until 2026-12-05; since then they are theorems derived from IfDef (#8183): <<thm_simple_conditional_true>>, <<thm_simple_conditional_false>>, <<thm_dependent_conditional_true>> and <<thm_dependent_conditional_false>>.
 
+@ small-axioms | Is an axiom of BASE one long conjunction, or several short axioms?
+Several short ones (operator, 2026-12-14, ticket #8248): an axiom that is a finite conjunction, also under universal quantifiers, is split into its parts. So class comprehension is two axioms, comprehension_elim and comprehension_intro, and the equivalence is a theorem. No axiom schema is made out of this. A conjunction under an existential quantifier, as in tarski, is not split, because the parts would lose the common witness.
+
+@ set-exists | Does BASE have an axiom that some set exists?
+Yes: set_exists, ∃x. Set x (operator, 2026-12-14, ticket #8248, option b). The other axioms hold in a structure whose only class is empty, so they do not give a set. With it, the empty class and ω are proved to be sets, from tarski. BASE is otherwise frozen.
+
 @ dec | Does the kernel have a law for decoding, Dec_A(Enc(o)) = o?
 No, and since 2026-12-13 the kernel has no decoding at all (PLAN 9 step 11, #8242; this replaces the decision of 2026-12-04, #8182, to keep it). The object constructor Dec_A(t) asserted that the class t has type A, but nothing checked it (#8109), so the kernel refused it as a quantifier instance and no rule or axiom used it.
 

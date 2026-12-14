@@ -117,7 +117,7 @@ struct
       case term_of t of
         Abs b =>
           let
-            val th = K.inst_meta "F" ["!z"] (instantiate (Free "!z") b) (K.axiom "comprehension")
+            val th = K.inst_meta "F" ["!z"] (instantiate (Free "!z") b) BaseDeduction.comprehension
           in mp (instantiation (concl th) (term_of s)) th end
       | _ => raise HILBERT "comprehension: not a class term"
     fun direction lemma x =

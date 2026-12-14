@@ -168,6 +168,15 @@ struct
     fun exE x p th body =
       let val none = allI x (impI p (impE (assume (neg (concl body))) body))
       in raa (concl body) (impE th none) end
+
+    (* |- all x. x in {y | F(y)} <-> Set x and F(x):  the two axioms of comprehension in one *)
+    val comprehension : K.thm =
+      let
+        val (x, t) = (v "x", class "y" (mF (v "y")))
+        val (is_in, has) = (assume (mem x t), assume (conj (set x) (mF x)))
+        val elim = conjI (exI "y" (mem x (v "y")) t is_in) (impE (allE x (axiom "comprehension_elim")) is_in)
+        val intro = impE (impE (allE x (axiom "comprehension_intro")) (conjE1 has)) (conjE2 has)
+      in theorem (allI "x" (conjI (impI (mem x t) elim) (impI (conj (set x) (mF x)) intro))) end
   end
 end;
 
@@ -178,14 +187,14 @@ struct
     structure K = BaseKernel
     val (c, x) = (v "c", v "x")
     (* |- all x. x in {x | p} <-> Set x and p:  comprehension for the formula p *)
-    fun members x p = of_thm (K.inst_meta "F" [x] p (K.axiom "comprehension"))
+    fun members x p = of_thm (K.inst_meta "F" [x] p comprehension)
 
     (* For every formula F, {y | F(y)} is the only class whose elements are the sets x with F(x). *)
     val class_term_unique =
       let
         val t = class "y" (mF (v "y"))
         val p = all "x" (iff (mem x c) (conj (set x) (mF x)))
-        val (in_c, in_t) = (allE x (assume p), allE x (axiom "comprehension"))
+        val (in_c, in_t) = (allE x (assume p), allE x (of_thm comprehension))
         fun via a from to = impI (mem x a) (impE (conjE2 to) (impE (conjE1 from) (assume (mem x a))))
         val same = allI "x" (conjI (via c in_c in_t) (via t in_t in_c))
       in allI "c" (impI p (impE (allE t (allE c (axiom "extensionality"))) same)) end

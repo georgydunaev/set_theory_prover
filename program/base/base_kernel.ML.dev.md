@@ -20,12 +20,12 @@ Test: `python3 tests/test_base_kernel.py` (runs `tests/base_kernel.ML`). Papers:
 
 ## Principles
 
-Axioms of logic (7), axioms of the theory (7) and rules (4) are listed in `BaseLanguage.logic_axioms`,
+Axioms of logic (7), axioms of the theory (9) and rules (4) are listed in `BaseLanguage.logic_axioms`,
 `BaseLanguage.axioms` and the signature `BASE_KERNEL`. No axiom schema.
 
 - `[WHY]` Metavariables. `Meta (F, [t1, ..., tn])` stands for a formula about t1, ..., tn. A schema
-  over formulas becomes one axiom, and the rule `inst_meta` puts any formula for F. Comprehension is
-  the only axiom of the theory that has one.
+  over formulas becomes one axiom, and the rule `inst_meta` puts any formula for F. Comprehension
+  (`comprehension_elim`, `comprehension_intro`) is the only principle of the theory that has one.
 - `[WHY]` No side conditions. A formula put for F reaches the binders around F only through the
   arguments of F. So "x is not free in P" in `quantified_implication` is expressed by P having no argument.
 - `[WHY]` Locally nameless: formulas that differ in bound names are equal SML values, and neither
@@ -45,10 +45,16 @@ Axioms of logic (7), axioms of the theory (7) and rules (4) are listed in `BaseL
 Separation, pairing, power set and infinity are not axioms. Pairs, subclasses and power classes of
 sets are proved to be sets (`base_pairs.ML`, from `tarski` and `replacement`).
 
-**No axiom gives a set.** Every axiom that speaks about sets starts with a set that is already there.
-A structure whose only class is empty satisfies all of them (argument on paper), so BASE proves
-neither that some set exists nor infinity. Once one set x is given, `tarski` puts x in a set u that is
-a class universe, and omega is an element of u. Whether an axiom "some set exists" is added is the
-operator's decision (ticket 8248). The independence of the
+**Several short axioms, not one long one** (operator, 2026-12-14; `docs/decisions.txt`, small-axioms). An
+axiom that is a finite conjunction, also under universal quantifiers, is split; a test checks it. The
+conjunction in `tarski` stays: it is under an existential quantifier, and separate axioms would lose the
+common witness. `BaseDeduction.comprehension` is the derived equivalence.
+
+**Some set exists** (`set_exists`, operator, 2026-12-14, ticket 8248). Without it every axiom that speaks
+about sets starts with a set that is already there, and a structure whose only class is empty satisfies
+all of them (argument on paper). With it `tarski` puts the set in a universe, so the empty class and
+omega are sets (`empty_is_set`, `omega_is_set`).
+
+The independence of the
 axioms is not examined: the number is small, not proved minimal. No equivalence with MKTD1 is
 proved. The model argument is on paper.

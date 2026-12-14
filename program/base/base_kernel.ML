@@ -230,8 +230,11 @@ struct
        base_kernel.ML.dev.md. *)
     val axioms : (string * form) list =
       [("extensionality", all "a" (all "b" (Imp (all "x" (iff (mem x a) (mem x b)), eq a b)))),
-       (* class comprehension: one axiom about the class term {y | F(y)} *)
-       ("comprehension", all "x" (iff (mem x (class "y" (mF y))) (conj (set x) (mF x)))),
+       (* class comprehension: two axioms about the class term {y | F(y)}. That an element is a
+          set is not an axiom: it is an element of something. *)
+       ("comprehension_elim", all "x" (Imp (mem x (class "y" (mF y)), mF x))),
+       ("comprehension_intro", all_set "x" (Imp (mF x, mem x (class "y" (mF y))))),
+       ("set_exists", ex "x" (set x)),
        ("replacement", all "f" (Imp (use_abbr single_valued [f], all_set "a" (set (image f a))))),
        ("union", all_set "a" (set (union a))),
        ("regularity",

@@ -266,7 +266,7 @@ struct
         fun uses p th = List.exists (fn q => q = p) (D.hyps th)
         (* from |- p and p, H |- Bot *)
         fun cut p th th_bot = if uses p th_bot then D.impE (D.impI p th_bot) (th ()) else th_bot
-        fun members t b = D.allE t (D.of_thm (K.inst_meta "F" ["m!"] (instantiate (Free "m!") b) (K.axiom "comprehension")))
+        fun members t b = D.allE t (D.of_thm (K.inst_meta "F" ["m!"] (instantiate (Free "m!") b) BaseDeduction.comprehension))
         fun go pf =
           case pf of
             Contradiction p => let val p = gr p in D.impE (D.assume (neg p)) (D.assume p) end

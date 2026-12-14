@@ -41,7 +41,9 @@ local
      ("leibniz", "equal classes satisfy the same formulas")]
   val axiom_meaning =
     [("extensionality", "classes with the same elements are equal"),
-     ("comprehension", "the elements of {y | F(y)} are the sets x with F(x); F may quantify over all classes"),
+     ("comprehension_elim", "every element x of {y | F(y)} satisfies F(x); F may quantify over all classes"),
+     ("comprehension_intro", "every set x with F(x) is an element of {y | F(y)}; F may quantify over all classes"),
+     ("set_exists", "some set exists; with tarski it gives the empty set and an infinite set"),
      ("replacement", "the image of a set under a single-valued class is a set"),
      ("union", "the union of a set is a set"),
      ("regularity", "a nonempty class has an element disjoint from it"),
@@ -64,7 +66,7 @@ local
         [refl], inst_term "x" (upair a b) refl),
        ("inst_meta", "a theorem holds for every formula in place of a metavariable",
         "from p infer p with q[t/x] in place of each F(t)",
-        [axiom "comprehension"], BaseKernel.inst_meta "F" ["x"] (neg (mem x x)) (axiom "comprehension"))]
+        [axiom "comprehension_elim"], BaseKernel.inst_meta "F" ["x"] (neg (mem x x)) (axiom "comprehension_elim"))]
     end
 
   val primitives =
@@ -140,13 +142,13 @@ local
          " axioms of logic, " ^ Int.toString (List.length axioms) ^ " axioms of the theory, " ^
          Int.toString (List.length inference_rules) ^ " inference rules and no axiom schema: each axiom is a single " ^
          "formula, and where a schema would vary over formulas it has a metavariable (P, Q, R, F), for which " ^
-         "a rule puts any formula. So class comprehension, over all formulas, is one axiom.") ^
+         "a rule puts any formula. So class comprehension, over all formulas, is two axioms.") ^
     htP ("The terms are variables, class terms, and the global choice term. All other notions are abbreviations " ^
          "that expand to these, so a definition adds no principle. There is no antiquotation. It shares no code " ^
          "with the kernels of the other systems. " ^ nameBASE ^ " is " ^ htStrong "frozen" ^
          ": it is not developed further unless the operator asks for it.") ^
-    htP ("No axiom gives a set: each one that speaks about sets starts with a set that is already there. So " ^
-         nameBASE ^ " does not prove that a set exists, nor that there is an infinite set.") ^
+    htP ("No axiom is a conjunction: several short axioms are stated in place of a long one. The axiom set_exists " ^
+         "gives a first set; that the empty class is a set and that omega is a set are theorems.") ^
     htP ("Kernel: " ^ htAA [htAttr "href" (source_url ^ "base_kernel.ML")] (shown "program/base/base_kernel.ML") ^ ".")
 in
   val _ = publish

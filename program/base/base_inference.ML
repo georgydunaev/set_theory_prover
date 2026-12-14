@@ -29,7 +29,7 @@
    Theorems (the list "theorems" at the end; the kernel computes each one when the file is loaded):
      code_is_set, code_injective, code_is_not_falsum   codes of sets are sets, determine their
                        parts, and are not falsum
-     formula_NAME      Form(w) is closed under each of the 5 clauses; formula_falsum needs Set 0
+     formula_NAME      Form(w) is closed under each of the 5 clauses
      formula_induction a class closed under the clauses contains Form(w)
      formula_monotone  if w is a subclass of w2, then Form(w) is a subclass of Form(w2)
      provable_NAME     each of the 9 axioms of logic and each formula in t is provable from t; mp, gen
@@ -74,7 +74,7 @@ struct
       if count = 1 then th else if n = 0 then D.conjE1 th else nth_conj (n - 1) (count - 1) (D.conjE2 th)
     fun mps th ths = List.foldl (fn (p, th) => D.impE th p) th ths
     fun generalise xs hs th = List.foldr (fn (x, th) => D.allI x th) (List.foldr (fn (h, th) => D.impI h th) th hs) xs
-    fun comp_of t b = D.allE t (D.of_thm (BaseKernel.inst_meta "F" ["m!"] (instantiate (Free "m!") b) (BaseKernel.axiom "comprehension")))
+    fun comp_of t b = D.allE t (D.of_thm (BaseKernel.inst_meta "F" ["m!"] (instantiate (Free "m!") b) BaseDeduction.comprehension))
     fun set_by th = case D.concl th of In (t, s) => D.exI "m!" (mem t (Free "m!")) s th | _ => raise BASE "set_by"
     fun mem_elim th =
       case D.concl th of In (t, Abs b) => D.conjE2 (D.impE (D.conjE1 (comp_of t b)) th) | _ => raise BASE "mem_elim"
@@ -100,17 +100,17 @@ struct
     val P = Var
 
     (* sets: every name under a code is a set *)
-    fun tag_set zero_set 0 = zero_set
-      | tag_set zero_set n = mps (at [tag (n - 1)] singleton_set) [tag_set zero_set (n - 1)]
+    fun tag_set 0 = empty_is_set
+      | tag_set n = mps (at [tag (n - 1)] singleton_set) [tag_set (n - 1)]
     val code_is_set =
       generalise ["a", "b", "c"] [set a, set b, set c]
         (mps (at [a, pair b c] pair_set) [D.assume (set a), mps (at [b, c] pair_set) [D.assume (set b), D.assume (set c)]])
     (* sets_of: a function that gives |- Set t for the names *)
-    fun code_set zero_set sets_of u =
+    fun code_set sets_of u =
       let
-        fun mk n s t hs ht = mps (at [tag n, s, t] code_is_set) [tag_set zero_set n, hs, ht]
+        fun mk n s t hs ht = mps (at [tag n, s, t] code_is_set) [tag_set n, hs, ht]
         fun go u = case u of
-            Var t => sets_of t | Falsum => zero_set
+            Var t => sets_of t | Falsum => empty_is_set
           | Same (i, j) => mk 2 i j (sets_of i) (sets_of j) | Member (i, j) => mk 3 i j (sets_of i) (sets_of j)
           | To (p, q) => mk 0 (code p) (code q) (go p) (go q)
           | Forall (i, p) => mk 1 i (code p) (sets_of i) (go p)
@@ -145,9 +145,7 @@ struct
         val all_ = conjs (List.map (mv o #1) list)
         val th = D.theorem (D.allI "q" (D.impI all_ (nth_conj n count (D.assume all_))))
       in D.of_thm (List.foldl (fn ((i, c), th) => BaseKernel.inst_meta ("C" ^ Int.toString i) ["q"] (clause_form q c) th) th list) end
-    (* (z, th): th is the clause name for the least class itself; z: it has the premise Set 0 *)
-    val zero_assumed = D.assume (set empty)
-    fun zero_from h = D.impE (D.allE (case D.concl h of In (s, _) => s | _ => raise BASE "zero_from") empty_set) (set_by h)
+    (* the clause name for the least class itself *)
     fun closure clauses name =
       let
         val C = Meta ("C", [q])
@@ -162,17 +160,12 @@ struct
         val inst = at (List.map v vars) (D.impE (D.allE q (D.assume h_clause)) (D.assume C))
         fun premise (Self u, h) = D.impE (D.allE q (mem_elim h)) (D.assume C) | premise (Side _, h) = h
         val th = mps inst (ListPair.map premise (premises, assumed))
-        val zs = case assumed of h :: _ => zero_from h | [] => zero_assumed
         val set_r = case premises of
             Self _ :: Self _ :: Side _ :: _ => sets_of (code result)
-          | _ => code_set zs sets_of result
+          | _ => code_set sets_of result
         val th = generalise vars hs (mem_intro set_r l (code result) (D.allI "q" (D.impI C th)))
-        val needs_zero = not (List.null (List.filter (fn h => h = set empty) (D.hyps th)))
-        val th = D.impI h_clause th
-        val th = if needs_zero then D.impI (set empty) th else th
-        val th = D.of_thm (BaseKernel.inst_meta "C" ["q"] (closed clauses q) (D.theorem th))
-        fun swap th = D.impI (set empty) (D.impE (D.impE th zero_assumed) (projection clauses name))
-      in (needs_zero, if needs_zero then swap th else D.impE th (projection clauses name)) end
+        val th = D.theorem (D.impI h_clause th)
+      in D.impE (D.of_thm (BaseKernel.inst_meta "C" ["q"] (closed clauses q) th)) (projection clauses name) end
     fun ind_theorem clauses =
       let
         val C = Meta ("C", [q])
@@ -263,27 +256,20 @@ struct
        then they are put in, and the kernel theorems about them are used by modus ponens. *)
     fun conclude_with lemmas ls outer xs hs th =
       let
-        val zero = case List.find (fn h => case h of In _ => true | _ => false) hs of
-                     SOME h => zero_from (D.assume h) | NONE => zero_assumed
         fun one l clauses =
           List.map (fn cl : clause => (clause_form (v l) cl, fn () => closure clauses (#name cl))) clauses @
-          [(ind_form (v l) clauses, fn () => (false, ind_theorem clauses))]
+          [(ind_form (v l) clauses, fn () => ind_theorem clauses)]
         val stages = List.map (fn (l, t) => (l, one l (provable_clauses t))) ls @ [("f", one "f" (formula_clauses omega))]
         fun used th table = List.mapPartial (fn (p, proof) =>
           if List.exists (fn h => h = p) (D.hyps th) then SOME (p, proof ()) else NONE) table
-        (* stages with the hypotheses that occur, in the form of the theorems that prove them *)
-        val (needed, th) = List.foldl (fn ((l, table), (done, th)) =>
-          let
-            val found = used th table
-            fun form (p, (z, _)) = if z then Imp (set empty, p) else p
-            val th = List.foldl (fn (f as (p, (z, _)), th) => if z then D.impE (D.impI p th) (D.impE (D.assume (form f)) zero) else th) th found
-          in (done @ [(l, List.map (fn f => (form f, #2 (#2 f))) found)], th) end) ([], th) stages
+        (* stages with the hypotheses that occur, and the theorems that prove them *)
+        val needed = List.map (fn (l, table) => (l, used th table)) stages
         val lemmas = List.filter (fn (p, _) => List.exists (fn h => h = p) (D.hyps th)) lemmas
         val needed = needed @ [("", lemmas)]
         val left = List.filter (fn h => not (List.exists (fn g => g = h) hs) andalso
                      not (List.exists (fn (_, fs) => List.exists (fn (p, _) => p = h) fs) needed)) (D.hyps th)
-        val _ = if List.all (fn h => h = set empty) left then () else raise BASE "conclude: a hypothesis is left"
-        val th = generalise xs (left @ hs) th
+        val _ = if List.null left then () else raise BASE "conclude: a hypothesis is left"
+        val th = generalise xs hs th
         val all_hyps = List.concat (List.map (fn (_, fs) => List.map #1 fs) needed)
         val th = D.theorem (List.foldr (fn (h, th) => D.impI h th) th all_hyps)
         fun put ("", facts) th = List.foldl (fn ((_, fact), th) => BaseKernel.mp th (D.theorem fact)) th facts
@@ -303,19 +289,6 @@ struct
         SOME th => th | NONE => raise BASE "known_from"
     fun by_mp l t (pq : D.sequent) (pp : D.sequent) p q q_form = axiom_of l t "mp" [code p, code q] [pp, pq, q_form]
 
-    (* ALL t. Set 0 --> ALL x. x in A --> p  without the premise Set 0, which follows from x in A *)
-    fun without_zero th =
-      let val at_t = at [t] th
-      in case D.concl at_t of
-           Imp (z, all_x) =>
-             if z <> set empty then th
-             else
-               let
-                 val (a, p) = case D.concl (at [x] (D.assume all_x)) of Imp ap => ap | _ => raise BASE "without_zero"
-                 val h = D.assume a
-               in D.allI "t" (D.allI "x" (D.impI a (D.impE (at [x] (D.impE at_t (zero_from h))) h))) end
-         | _ => th end
-
     (* every provable code is a formula *)
     val provable_is_formula =
       let
@@ -324,7 +297,7 @@ struct
           let val {result, ...} = find_clause cl name
               fun known t = known_from (premises @ hyps) t
           in is_form known result end
-      in without_zero (conclude [("l", t)] ["t"] [] [] (induction "l" cl (fn x => mem x fs) step)) end
+      in conclude [("l", t)] ["t"] [] [] (induction "l" cl (fn x => mem x fs) step) end
 
     (* Derivations in the object theory: a pair of a code u and a sequent with conclusion
        code u in l. An inference is (l, t, known): the class, its axioms, and the formulas known. *)
@@ -454,11 +427,11 @@ struct
            [mem c fs, sentence nc, mem (code Falsum) l2] (in_class l (o_mp inf (o_dn inf (P c)) not_nc)) end
 
     (* closure theorems and induction, for the defined classes *)
-    fun formula_rule name = let val (_, th) = closure (formula_clauses w) name in D.allI "w" th end
+    fun formula_rule name = D.allI "w" (closure (formula_clauses w) name)
     fun formula_rule_at t name = D.allE t (formula_rule name)
     val formula_induction = D.allI "w" (ind_theorem (formula_clauses w))
     fun provable_rule name =
-      D.of_thm (BaseKernel.gen "t" (put_formulas (D.theorem (#2 (closure (provable_clauses t) name)))))
+      D.of_thm (BaseKernel.gen "t" (put_formulas (D.theorem (closure (provable_clauses t) name))))
     val provable_induction = D.of_thm (BaseKernel.gen "t" (put_formulas (D.theorem (ind_theorem (provable_clauses t)))))
 
     (* i ~ i is provable: some j has j ~ i, and then euclid gives i ~ i. *)
@@ -482,7 +455,7 @@ struct
         val set_i = set_by (D.assume hi)
         val i_in = case u of Abs _ => mem_intro set_i u i (D.conjI (D.assume hi) (D.assume hd)) | _ => raise BASE "without"
         val same = mps (at [i, i] (formula_rule_at u "same")) [i_in, i_in]
-        val falsum = D.impE (formula_rule_at u "falsum") (zero_from (D.assume hi))
+        val falsum = formula_rule_at u "falsum"
         val new_th = mps (at [code ii, code Falsum] (formula_rule_at u "to")) [same, falsum]
       in generalise ["t", "i", "j"] [hi, hj, hd] (mps (at [t, i, j] th) [D.assume hi, D.assume hj, new_th]) end
 
@@ -517,15 +490,10 @@ struct
           let
             val hs = List.map (premise_form larger) premises
             val ths = ListPair.map (fn (Self _, p) => D.assume p | (Side _, p) => wider (D.assume p)) (premises, hs)
-            val rule = formula_rule_at w2 name
-            val rule = case D.concl rule of
-                Imp (z, _) => if z = set empty then D.impE rule zero_assumed else rule
-              | _ => rule
-          in generalise vars hs (mps (at (List.map v vars) rule) ths) end
+          in generalise vars hs (mps (at (List.map v vars) (formula_rule_at w2 name)) ths) end
         val hx = mem x least_w
         val into = D.impE (D.allE larger (D.impE (at [w, x] formula_induction) (D.assume hx)))
                      (conjs_intro (List.map step (formula_clauses w)))
-        val into = cuts [zero_from (D.assume hx)] into
       in generalise ["w", "w2"] [h] (D.allI "x" (D.impI hx into)) end
 
     (* codes of sets determine their parts, and none is falsum *)

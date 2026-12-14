@@ -64,8 +64,16 @@ struct
     val subclass_set =
       D.allI "x" (D.impI (set x) (D.allI "y"
         (with_universe x (fn parts => by [] [List.nth (parts, 1), List.nth (parts, 3)] (Imp (sub y x, set y))))))
-    (* 0 is a set as soon as there is a set. BASE does not prove that a set exists. *)
-    val empty_set = by [empty_def] [subclass_set, by [] [] (all "x" (sub empty x))] (all "x" (Imp (set x, set empty)))
+    (* some set exists, it has the subclass 0, and tarski puts 0 in a universe, which contains omega *)
+    val empty_is_set =
+      let val zero = by [empty_def] [subclass_set, by [] [] (all "x" (sub empty x))] (all "x" (Imp (set x, set empty)))
+      in D.exE "x" (set x) (D.axiom "set_exists") (D.impE (D.allE x zero) (D.assume (set x))) end
+    val omega_is_set =
+      let
+        val cu = conj (mem empty u) (use_abbr class_universe [u])
+        val omega_in = D.conjE1 (D.conjE2 (D.conjE2 (D.assume (conj (set u) cu))))
+      in D.exE "u" (conj (set u) cu) (D.impE (D.allE empty (D.axiom "tarski")) empty_is_set)
+           (D.exI "y" (mem omega (v "y")) u omega_in) end
 
     val power_set =
       with_universe x (fn p => by [power_def] [List.nth (p, 1), List.nth (p, 4)] (set (power x)))
@@ -231,7 +239,7 @@ struct
     val theorems : (string * BaseKernel.thm) list = List.map (fn (n, s) => (n, D.theorem s))
       [("equal_classes_same_elements", eq_mem), ("element_is_set", mem_set),
        ("universe_for_set", universe_for_set), ("subclass_of_set_is_set", subclass_set),
-       ("empty_set_if_a_set_exists", empty_set), ("power_of_set_is_set", power_set),
+       ("empty_is_set", empty_is_set), ("omega_is_set", omega_is_set), ("power_of_set_is_set", power_set),
        ("singleton_of_set_is_set", singleton_set), ("pairing", upair_set), ("pair_of_sets_is_set", pair_set),
        ("pair_injective", pair_inj), ("not_in_itself", not_in_itself)]
   end

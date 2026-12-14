@@ -1,7 +1,5 @@
 (* program/base/base_relations.ML: set existence, products, relations and functions in BASE.
-   Load after base_sets.ML. Proofs: ClassProver, replayed in the kernel.
-   BASE does not prove that a set exists: tarski, the only axiom that gives sets, needs one. So the
-   theorem that the empty class is a set has the premise that some x is a set. *)
+   Load after base_sets.ML. Proofs: ClassProver, replayed in the kernel. *)
 
 structure BaseRelations =
 struct
@@ -14,7 +12,8 @@ struct
   in
     (* set existence *)
     val _ = pairs_theorem "subclass_of_set_is_set" (all "x" (set' x ==> all "y" (y SUB x ==> set' y)))
-    val _ = pairs_theorem "empty_set_if_a_set_exists" (all "x" (set' x ==> set' empty))
+    val _ = pairs_theorem "empty_is_set" (set' empty)
+    val _ = pairs_theorem "omega_is_set" (set' omega)
     val _ = pairs_theorem "power_of_set_is_set" (all "x" (set' x ==> set' (power x)))
     val _ = pairs_theorem "singleton_of_set_is_set" (all "x" (set' x ==> set' (sing x)))
     val _ = pairs_theorem "pairing" (all "x y" (set' x ==> set' y ==> set' (upair x y)))
