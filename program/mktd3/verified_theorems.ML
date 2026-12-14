@@ -33,7 +33,8 @@ val mktd3LibraryParts : string list =
   ["library_base.ML", "library_logic.ML", "library_set_axioms.ML", "library_naturals.ML",
    "library_membership.ML", "library_relations.ML", "library_recursion.ML",
    "library_families.ML", "library_dunaev_pairs.ML", "library_inductive_types.ML",
-   "library_definitions.ML", "library_class_algebra.ML", "library_ordinals.ML"];
+   "library_definitions.ML", "library_class_algebra.ML", "library_ordinals.ML",
+   "library_cardinals.ML"];
 fun mktd3LibraryPath part =
   case List.find (fn d => OS.FileSys.access (d ^ part, [])) ["mktd3/", "program/mktd3/", "/botworkspace/set_theory_prover/program/mktd3/"] of
     SOME d => d ^ part
@@ -42,7 +43,7 @@ val _ = List.app (use o mktd3LibraryPath) mktd3LibraryParts;
 
 structure VerifiedTheorems =
 struct
-  open LibraryOrdinals
+  open LibraryCardinals
 
   val allTheorems : TheoremRecord list = [
     thm_01_A01,
@@ -297,7 +298,7 @@ struct
     def_injective,
     def_class_injection,
     def_card_less_eq
-  ] @ setRecords @ ordinalRecords
+  ] @ setRecords @ ordinalRecords @ cardinalRecords
 
   (* #8213: a record number names one record (entry and outline enumeration must be unambiguous) *)
   val _ =
