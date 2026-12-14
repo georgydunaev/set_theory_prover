@@ -31,6 +31,8 @@ ROLES = {
     # BASE, frozen (program/base/base_kernel.ML.dev.md)
     "base/base_kernel.ML": ("kernel", "BASE kernel: language, axioms and rules of MK + Tarski with metavariables"),
     "base/base_theorems.ML": ("library", "BASE derived rules and the few theorems"),
+    "base/base_trees.ML": ("library", "BASE natural deduction with proof terms, compiled to kernel steps"),
+    "base/base_inference.ML": ("library", "BASE model of inference: formulas, derivability and theorems about them"),
     "base/base_prover.ML": ("library", "BASE proof search: a tableau replayed through the kernel"),
     "base/base_pairs.ML": ("library", "BASE separation, pairing, ordered pairs"),
     "base/base_print.ML": ("generator", "BASE formulas as text"),

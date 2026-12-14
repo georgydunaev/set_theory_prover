@@ -9,10 +9,10 @@
 structure BasePairs =
 struct
   local
-    open BaseLanguage BaseProver
+    open BaseLanguage BaseTableau
     infix 1 |>
     fun x |> f = f x
-    structure D = BaseDeduction
+    structure D = BaseTrees
     val (a, b, c, d, f, u, x, y, z) = (v "a", v "b", v "c", v "d", v "f", v "u", v "x", v "y", v "z")
     fun all_list xs p = List.foldr (fn (x, p) => all x p) p xs
     fun conj_list ps = case List.rev ps of [] => neg Bot | q :: qs => List.foldl (fn (p, q) => conj p q) q qs

@@ -10,6 +10,7 @@ use "site/minimal_system_pages.ML";
 use "base/base_kernel.ML";
 use "base/base_theorems.ML";
 use "base/base_print.ML";
+use "base/base_trees.ML";
 use "base/base_prover.ML";
 use "base/base_pairs.ML";
 

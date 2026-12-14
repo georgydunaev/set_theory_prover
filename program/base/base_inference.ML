@@ -8,9 +8,9 @@
    predicate logic with identity, 1965; Kalish and Montague, same year), a side condition being
    only "the variable i does not occur in p". So no substitution has to be coded.
 
-   Codes. Tags are 0, {0}, {{0}}, ...; a code is (tag, (a, b)) with Kuratowski pairs:
+   Codes. Tags are 0, {0}, {{0}}, {{{0}}}; a code is falsum or (tag, (a, b)) with Kuratowski pairs:
      p => q = (0, (p, q))   all i p = (1, (i, p))   i ~ j = (2, (i, j))   i in j = (3, (i, j))
-     falsum = (4, (0, 0))
+     falsum = 0, which is no pair
    Definitions (terms of BASE, no new principle):
      Form(w)  the least class that contains falsum, i ~ j, i in j for i, j in w, and with p, q
               also p => q and all i p (i in w). Form = Form(omega). "i does not occur in p" is
@@ -35,8 +35,8 @@
 structure BaseInference =
 struct
   local
-    open BaseLanguage BaseProver BasePairs
-    structure D = BaseDeduction
+    open BaseLanguage BaseTableau BasePairs
+    structure D = BaseTrees
     infix 1 |>
     fun x |> f = f x
     val (a, b, c, d, e, i, j, k, m, p, q, r, s, t, w, x, y, z) =
@@ -70,7 +70,7 @@ struct
     val code_def = abbreviate_term "code" ["a", "b", "c"] (pair a (pair b c))
     fun code_term n s t = use_term code_def [tag n, s, t]
     fun code u = case u of
-        Var t => t | Falsum => code_term 4 empty empty | Same (i, j) => code_term 2 i j
+        Var t => t | Falsum => empty | Same (i, j) => code_term 2 i j
       | Member (i, j) => code_term 3 i j | To (p, q) => code_term 0 (code p) (code q)
       | Forall (i, p) => code_term 1 i (code p)
     fun Not p = To (p, Falsum)
@@ -87,7 +87,7 @@ struct
       let
         fun mk n s t hs ht = mps (at [tag n, s, t] code_is_set) [tag_set zero_set n, hs, ht]
         fun go u = case u of
-            Var t => sets_of t | Falsum => mk 4 empty empty zero_set zero_set
+            Var t => sets_of t | Falsum => zero_set
           | Same (i, j) => mk 2 i j (sets_of i) (sets_of j) | Member (i, j) => mk 3 i j (sets_of i) (sets_of j)
           | To (p, q) => mk 0 (code p) (code q) (go p) (go q)
           | Forall (i, p) => mk 1 i (code p) (sets_of i) (go p)
@@ -234,10 +234,11 @@ struct
       | Member (i, j) => form_rule "member" [i, j] [known i, known j]
       | To (p, q) => form_rule "to" [code p, code q] [is_form known p, is_form known q]
       | Forall (i, p) => form_rule "forall" [i, code p] [known i, is_form known p]
-    (* The theorem ALL xs. (hs --> th) about the defined classes. ls: pairs of a name l and the
+    (* The theorem ALL outer xs. (hs --> th) about the defined classes; outer: the free names of ls.
+       lemmas: pairs of a hypothesis that uses the names, and the theorem that proves it in the end. ls: pairs of a name l and the
        class t of axioms with l = Prov(t). Everything is discharged while the classes are names;
        then they are put in, and the kernel theorems about them are used by modus ponens. *)
-    fun conclude ls xs hs th =
+    fun conclude_with lemmas ls outer xs hs th =
       let
         val zero = case List.find (fn h => case h of In _ => true | _ => false) hs of
                      SOME h => zero_from (D.assume h) | NONE => zero_assumed
@@ -254,20 +255,25 @@ struct
             fun form (p, (z, _)) = if z then Imp (set empty, p) else p
             val th = List.foldl (fn (f as (p, (z, _)), th) => if z then D.impE (D.impI p th) (D.impE (D.assume (form f)) zero) else th) th found
           in (done @ [(l, List.map (fn f => (form f, #2 (#2 f))) found)], th) end) ([], th) stages
+        val lemmas = List.filter (fn (p, _) => List.exists (fn h => h = p) (D.hyps th)) lemmas
+        val needed = needed @ [("", lemmas)]
         val left = List.filter (fn h => not (List.exists (fn g => g = h) hs) andalso
                      not (List.exists (fn (_, fs) => List.exists (fn (p, _) => p = h) fs) needed)) (D.hyps th)
         val _ = if List.all (fn h => h = set empty) left then () else raise BASE "conclude: a hypothesis is left"
         val th = generalise xs (left @ hs) th
         val all_hyps = List.concat (List.map (fn (_, fs) => List.map #1 fs) needed)
         val th = D.theorem (List.foldr (fn (h, th) => D.impI h th) th all_hyps)
-        fun put (l, facts) th =
+        fun put ("", facts) th = List.foldl (fn ((_, fact), th) => BaseKernel.mp th (D.theorem fact)) th facts
+          | put (l, facts) th =
           let
             val clauses = if l = "f" then formula_clauses omega
                           else provable_clauses (case List.find (fn (m, _) => m = l) ls of SOME (_, t) => t | NONE => empty)
             val th = if l = "f" then BaseKernel.inst_meta "N" ["i", "p"] (mem p (form_in (without omega i))) th else th
             val th = BaseKernel.inst_term l (least clauses) th
           in List.foldl (fn ((_, fact), th) => BaseKernel.mp th (D.theorem fact)) th facts end
-      in D.of_thm (List.foldl (fn (stage, th) => put stage th) th needed) end
+        val th = List.foldl (fn (stage, th) => put stage th) th needed
+      in D.of_thm (List.foldr (fn (x, th) => BaseKernel.gen x th) th outer) end
+    val conclude = conclude_with []
     (* names that are assumed to be formulas, variables or provable *)
     fun known_from assumptions t =
       case List.find (fn th => case D.concl th of In (u, w) => u = t andalso (w = fs orelse w = omega) | _ => false) assumptions of
@@ -282,6 +288,118 @@ struct
           let val {result, ...} = find_clause cl name
               fun known t = known_from (premises @ hyps) t
           in is_form known result end
-      in conclude [("l", t)] ["t"] [] (induction "l" cl (fn x => mem x fs) step ) end
+      in conclude [("l", t)] ["t"] [] [] (induction "l" cl (fn x => mem x fs) step ) end
+
+    (* Derivations in the object theory: a pair of a code u and a sequent with conclusion
+       code u in l. An inference is (l, t, known): the class, its axioms, and the formulas known. *)
+    type inference = {l : term, t : term, known : term -> D.sequent}
+    fun prove_axiom ({l, t, known} : inference) name vars codes =
+      let
+        val {premises, result, vars = all_vars, ...} = find_clause (provable_clauses t) name
+        val values = vars @ List.map code codes
+        val table = ListPair.zip (all_vars, vars @ List.map code codes)
+        fun value t = case t of Free x => (case List.find (fn (y, _) => y = x) table of SOME (_, u) => u | NONE => t) | _ => t
+        (* the codes as data, so that is_form can look into them *)
+        val code_table = ListPair.zip (List.drop (all_vars, List.length vars), codes)
+        fun code_of x = case List.find (fn (y, _) => y = x) code_table of SOME (_, u) => u | NONE => raise BASE "prove_axiom"
+        fun inside u = case u of
+            Var (Free x) => code_of x | Var _ => u | Falsum => Falsum | Same (i, j) => Same (value i, value j)
+          | Member (i, j) => Member (value i, value j) | To (p, q) => To (inside p, inside q)
+          | Forall (i, p) => Forall (value i, inside p)
+        fun premise (Side (In (Free x, w))) = if w = omega then known (value (Free x)) else is_form known (code_of x)
+          | premise _ = raise BASE ("prove_axiom: use axiom_of for " ^ name)
+      in (inside result, axiom_of l t name values (List.map premise premises)) end
+    fun o_mp ({l, t, known} : inference) (To (p, q), pq) (p', pp) =
+          if code p = code p' then (q, by_mp l t pq pp p q (is_form known q)) else raise BASE "o_mp"
+      | o_mp _ _ _ = raise BASE "o_mp: not an implication"
+    fun o_k inf p q = prove_axiom inf "k" [] [p, q]
+    fun o_s inf p q r = prove_axiom inf "s" [] [p, q, r]
+    fun o_dn inf p = prove_axiom inf "dn" [] [p]
+    fun o_identity inf p = o_mp inf (o_mp inf (o_s inf p (To (p, p)) p) (o_k inf p (To (p, p)))) (o_k inf p p)
+    fun o_under inf g (u, th) = o_mp inf (o_k inf u g) (u, th)
+    (* g => (a => b),  g => a *)
+    fun o_apply inf (f as (To (g, To (a, b)), _)) x = o_mp inf (o_mp inf (o_s inf g a b) f) x
+      | o_apply _ _ _ = raise BASE "o_apply"
+    fun o_compose inf (ab as (To (a, b), _)) (bc as (To (_, c), _)) = o_apply inf (o_under inf a bc) ab
+      | o_compose _ _ _ = raise BASE "o_compose"
+    fun o_gen ({l, t, known} : inference) i (p, th) = (Forall (i, p), axiom_of l t "gen" [i, code p] [known i, th])
+    fun in_class l (u, th) = if D.concl th = mem (code u) l then th else raise BASE "in_class"
+
+    (* hypotheses of theorems *)
+    fun of_formulas l = all "x" (Imp (mem x l, mem x fs))      (* the lemma provable_is_formula for the name l *)
+    fun lemma_formulas (l, t) = (of_formulas (v l), at [t] provable_is_formula)
+    fun formula_of_provable l h = case D.concl h of
+        In (u, _) => D.impE (at [u] (D.assume (of_formulas l))) h | _ => raise BASE "formula_of_provable"
+    fun standard_inference l t facts : inference = {l = l, t = t, known = known_from facts}
+
+    val identity_provable =
+      let val inf = standard_inference l t [D.assume (mem c fs)]
+      in conclude [("l", t)] ["t"] ["c"] [mem c fs] (in_class l (o_identity inf (P c))) end
+
+    (* an inconsistent theory proves every formula *)
+    val explosion =
+      let
+        val inf = standard_inference l t [D.assume (mem c fs)]
+        val bot = (Falsum, D.assume (mem (code Falsum) l))
+      in conclude [("l", t)] ["t"] ["c"] [mem c fs, mem (code Falsum) l]
+           (in_class l (o_mp inf (o_dn inf (P c)) (o_under inf (Not (P c)) bot))) end
+
+    (* If every axiom in t is provable from t2, then everything provable from t is. *)
+    fun replace_axioms step_axiom hyp =
+      induction "l" (provable_clauses t) (fn x => mem x l2) (fn name => fn premises => fn hyps =>
+        case (name, premises, hyps) of
+          ("axiom", [in_f, in_t], _) => step_axiom in_f in_t
+        | ("mp", [_, _, r_f], [h1, h2]) => axiom_of l2 t2 "mp" [p, r] [h1, h2, r_f]
+        | ("gen", [vi, _], [h]) => axiom_of l2 t2 "gen" [i, p] [vi, h]
+        | _ => axiom_of l2 t2 name (List.map v (#vars (find_clause (provable_clauses t) name))) premises)
+    val provable_from_provable =
+      let val h = all "x" (Imp (mem x t, Imp (mem x fs, mem x l2)))
+      in conclude [("l", t), ("l2", t2)] ["t", "t2"] [] [h]
+           (replace_axioms (fn in_f => fn in_t => mps (at [x] (D.assume h)) [in_t, in_f]) h) end
+    val provable_monotone =
+      let val h = sub t t2
+      in conclude [("l", t), ("l2", t2)] ["t", "t2"] [] [h]
+           (replace_axioms (fn in_f => fn in_t => axiom_of l2 t2 "axiom" [x] [in_f, D.impE (at [x] (D.assume h)) in_t]) h) end
+
+    (* The deduction theorem. The formula c must behave like a sentence: t proves c => all i c. *)
+    val plus_def = abbreviate_term "plus" ["t", "c"] (class "x" (disj (mem x t) (eq x c)))
+    fun plus t c = use_term plus_def [t, c]
+    val sentence_like = all "i" (Imp (mem i omega, mem (code (To (P c, Forall (i, P c)))) l))
+    val deduction =
+      let
+        val h = D.assume (mem c fs)
+        val t_c = plus t c
+        fun phi x = mem (code (To (P c, P x))) l
+        fun step name premises hyps =
+          let
+            val facts = h :: premises @ List.map (formula_of_provable l2) (List.filter (fn p => case D.concl p of In (_, w) => w = l2 | _ => false) premises)
+            val inf = standard_inference l t facts
+            fun done (u, th) = if D.concl th = mem (code u) l then th else raise BASE "deduction"
+          in
+            case (name, premises, hyps) of
+              ("axiom", [in_f, in_t], _) =>
+                let
+                  val from_t = D.impI (mem x t) (done (o_under inf (P c) (P x, axiom_of l t "axiom" [x] [in_f, D.assume (mem x t)])))
+                  val is_c = D.assume (eq x c)
+                  val c_is = D.subst "m" (eq (v "m") x) is_c (D.refl x)
+                  val id = in_class l (o_identity inf (P c))
+                  val from_c = D.impI (eq x c) (D.subst "m" (mem (code (To (P c, P (v "m")))) l) c_is id)
+                  val (g, a, b) = (phi x, mem x t, eq x c)
+                  val ng = D.assume (neg g)
+                in D.raa g (D.impE ng (D.impE from_c (D.impE (mem_elim in_t) (D.impI a (D.impE ng (D.impE from_t (D.assume a))))))) end
+            | ("mp", [_, _, _], [h1, h2]) =>
+                done (o_apply inf (To (P c, To (P p, P r)), h2) (To (P c, P p), h1))
+            | ("gen", [vi, _], [h1]) =>
+                let
+                  val all_imp = o_gen inf i (To (P c, P p), h1)
+                  val moved = o_mp inf (prove_axiom inf "distribution" [i] [P c, P p]) all_imp
+                  val c_all = (To (P c, Forall (i, P c)), D.impE (at [i] (D.assume sentence_like)) vi)
+                in done (o_compose inf c_all moved) end
+            | _ =>
+                let val {vars, result, ...} = find_clause (provable_clauses t) name
+                in done (o_under inf (P c) (result, axiom_of l t name (List.map v vars) premises)) end
+          end
+        val th = induction "l2" (provable_clauses t_c) phi step
+      in conclude_with [lemma_formulas ("l2", t_c)] [("l", t), ("l2", t_c)] ["t", "c"] [] [mem c fs, sentence_like] th end
   end
 end;

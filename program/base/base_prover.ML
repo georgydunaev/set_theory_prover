@@ -1,5 +1,5 @@
-(* program/base/base_prover.ML: proof search for BASE. Load after base_theorems.ML.
-   Untrusted: the search finds a closed tableau, then every step is replayed with BaseDeduction, so
+(* program/base/base_prover.ML: proof search for BASE. Load after base_trees.ML.
+   Untrusted: the search finds a closed tableau, then every step is replayed with BaseTrees, so
    the kernel checks the result. A failed search raises BASE.
 
    by keep facts goal:  from the sequents facts, whose hypotheses stay, derive goal.
@@ -8,11 +8,11 @@
      abbreviations in keep, which are then opaque;
    - Set t is a literal, and t in s contradicts not Set t;
    - an equation c = t with a name c rewrites the whole branch. *)
-structure BaseProver =
+structure BaseTableau =
 struct
   local
     open BaseLanguage
-    structure D = BaseDeduction
+    structure D = BaseTrees
     structure K = BaseKernel
   in
     fun fact (name : string) list : D.sequent =
