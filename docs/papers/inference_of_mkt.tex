@@ -19,7 +19,8 @@ Section~\ref{sec:kernel} says which of the first steps exist as kernel derivatio
 
 \BASE{} has one sort, classes. Its terms are variables, class terms $\{x\mid\varphi\}$ and $\varepsilon(t)$; its formulas are built from $\bot$, $s\in t$,
 $s=t$ with $\to$ and $\forall$. $\ab{Set}(x)$ is $\exists y\,(x\in y)$, $\forall_S$ and $\exists_S$ quantify over sets, and
-$\pair xy=\{\{x\},\{x,y\}\}$. The axioms of class theory are \code{extensionality}, \code{comprehension} $\forall x\,(x\in\{y\mid F(y)\}\leftrightarrow\ab{Set}(x)\wedge F(x))$,
+$\pair xy=\{\{x\},\{x,y\}\}$. The axioms of class theory are \code{extensionality}, \code{comprehension\_elim} $\forall x\,(x\in\{y\mid F(y)\}\to F(x))$,
+\code{comprehension\_intro} $\forall_Sx\,(F(x)\to x\in\{y\mid F(y)\})$, \code{set\_exists} $\exists x.\,\ab{Set}(x)$,
 \code{replacement}, \code{union}, \code{regularity}, \code{global\_choice} and
 \[
 \code{tarski}:\quad\forall_Sx\,\exists_Su\,(x\in u\wedge\ab{ClassUniverse}(u)).
@@ -31,9 +32,8 @@ are in $u$ (\emph{hereditary}); $x\in u\to\Pow x\in u$ (\emph{powerful}); $x,y\i
 \]
 where $\ab{Injects}(u,b)$ says that there is an injective class function from $u$ to $b$.
 
-\BASE{} does not prove that there is a set (the structure with one element $e\notin e$ satisfies all axioms, see
-\sitelink{papers/extension_by_constants.pdf}{\emph{Extension by Constants}}). In this paper \MKT{} is
-\BASE{} with the additional axiom $\exists x.\,\ab{Set}(x)$.
+In this paper \MKT{} is the theory of \BASE. The axiom \code{set\_exists} does not follow from the others, see
+\sitelink{papers/extension_by_constants.pdf}{\emph{Extension by Constants}}.
 
 \paragraph{Elementary facts.} We use freely that \MKT{} proves: a subclass of a set is a set; $\Pow x$, $\{x,y\}$, $\pair xy$ are
 sets for sets $x,y$; pairs of sets are injective; $x\notin x$; $x\cup\{x\}$ is a set for a set $x$; $\emptyset$ and $\omega$ are sets. We add: \emph{$x\times y$ is a set for sets $x$, $y$}. Proof: let $u$ be a class universe with $\{x,y\}\in u$. By transitivity
@@ -110,8 +110,7 @@ Induction on $\ab{Wf}$. For $\dot\#_i$ with $i\in d+1$: if $i=d$, the result is 
 
 \section{Codes of derivations}\label{sec:prov}
 
-By Lemma~``Schematic form'' of \sitelink{papers/leibniz_equality.pdf}{\emph{Why Leibniz Equality May Be Added}}, \BASE{} proves the same formulas without metavariables as the calculus $\BASE^s$ with the axiom \emph{instances} and the rules \textsc{mp} and \textsc{gen}. We model $\MKT^s$, that is $\BASE^s$ with the axiom
-$\exists x.\,\ab{Set}(x)$. Let $\ab{Ax}$ be the class of the following codes. Abbreviations are used with dots, e.g.\ $\dot\neg a=a\mathrel{\dot\to}\dot\bot$.
+By Lemma~``Schematic form'' of \sitelink{papers/leibniz_equality.pdf}{\emph{Why Leibniz Equality May Be Added}}, \BASE{} proves the same formulas without metavariables as the calculus $\BASE^s$ with the axiom \emph{instances} and the rules \textsc{mp} and \textsc{gen}. We model $\MKT^s=\BASE^s$. Let $\ab{Ax}$ be the class of the following codes. Abbreviations are used with dots, e.g.\ $\dot\neg a=a\mathrel{\dot\to}\dot\bot$.
 \begin{center}
 \renewcommand{\arraystretch}{1.15}
 \begin{tabular}{@{}lll@{}}
@@ -125,7 +124,8 @@ axiom & code & for all \\
 \code{quantified\_implication} & $\dot\forall(b\mathrel{\dot\to}a)\mathrel{\dot\to}(b\mathrel{\dot\to}\dot\forall a)$ & $b\in\ab{Fm}$, $a\in\ab{Fm}_1$ \\
 \code{refl} & $t\mathrel{\dot=}t$ & $t\in\ab{Tm}$ \\
 \code{leibniz} & $s\mathrel{\dot=}t\mathrel{\dot\to}(a[s]\mathrel{\dot\to}a[t])$ & $s,t\in\ab{Tm}$, $a\in\ab{Fm}_1$ \\
-\code{comprehension} & $\dot\forall\big(\dot\#_0\mathrel{\dot\in}\dot\{a\dot\}\mathrel{\dot\leftrightarrow}(\dot{\ab{Set}}(\dot\#_0)\mathrel{\dot\wedge}a)\big)$ & $a\in\ab{Fm}_1$ \\
+\code{comprehension\_elim} & $\dot\forall(\dot\#_0\mathrel{\dot\in}\dot\{a\dot\}\mathrel{\dot\to}a)$ & $a\in\ab{Fm}_1$ \\
+\code{comprehension\_intro} & $\dot\forall\big(\dot{\ab{Set}}(\dot\#_0)\mathrel{\dot\to}(a\mathrel{\dot\to}\dot\#_0\mathrel{\dot\in}\dot\{a\dot\})\big)$ & $a\in\ab{Fm}_1$ \\
 the others & the codes of the closed axioms & --- \\
 \bottomrule
 \end{tabular}
@@ -160,7 +160,7 @@ The converse cannot be proved without an assumption about \MKT: if \MKT{} were c
 Assume in ZFC an inaccessible cardinal $\kappa$ below which the inaccessible cardinals are unbounded. If $\MKT\proves\ulcorner\varphi\urcorner\in\ab{Prov}$, then $\MKT\proves\varphi$.
 \end{proposition}
 \begin{proof}
-By the paper \sitelink{models/base_model.pdf}{\emph{Models of BASE}} $V_{\kappa+1}$ is a model of \BASE; it contains sets, so it is a model of \MKT. Quantifiers over classes range there over \emph{all} subsets of $V_\kappa$. So $\omega$ is the real $\omega$, and each least class is the really least one. Hence the value of $\ab{Prov}$ is the set of codes of
+By the paper \sitelink{models/base_model.pdf}{\emph{Models of BASE}} $V_{\kappa+1}$ is a model of \MKT. Quantifiers over classes range there over \emph{all} subsets of $V_\kappa$. So $\omega$ is the real $\omega$, and each least class is the really least one. Hence the value of $\ab{Prov}$ is the set of codes of
 formulas derivable in $\MKT^s$. As $\ulcorner\varphi\urcorner\in\ab{Prov}$ is true there, $\varphi$ is derivable.
 \end{proof}
 
@@ -256,7 +256,7 @@ $\ab{Val}_a(s,m{::}b)=1$, as required.
 Also $\Pow x$, by hereditary.
 \begin{itemize}[nosep]
 \item \code{extensionality}: elements of $a,b\in M$ are elements of $u\subseteq M$. If $a$ and $b$ have the same elements in $M$, then $a=b$.
-\item $\omega$: its value is the class of $x\in u$ that are in each inductive $q\in M$. Since $\omega\in u$, also $\omega\subseteq u$ and $\omega\in M$, and $\omega$ is inductive; so the value is $\omega$, which is a set in $M$. This gives also $\exists x.\,\ab{Set}(x)$.
+\item $\omega$: its value is the class of $x\in u$ that are in each inductive $q\in M$. Since $\omega\in u$, also $\omega\subseteq u$ and $\omega\in M$, and $\omega$ is inductive; so the value is $\omega$, which is a set in $M$. This gives also \code{set\_exists}.
 \item subclasses of sets, unordered pairs and power sets: hereditary, pairful, powerful.
 \item \code{replacement}: let $f\in M$ be single-valued in $M$ and $a\in u$. If $\pair xy\in f$, then $\pair xy\in u$, so $x,y\in u$ by transitivity. So $f$ is a function from its domain, and $f[a]\in u$ by Lemma~\ref{lem:repl}.
 \item \code{union}: Lemma~\ref{lem:union}.

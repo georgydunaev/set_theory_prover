@@ -88,7 +88,8 @@ and \code{leibniz} hold because $=$ is identity, and \code{instantiation} holds 
 \emph{Class theory.} An element $m$ of $M$ satisfies $\ab{Set}$ iff $m\in V_\kappa$.
 \begin{itemize}[nosep]
 \item \code{extensionality}: elements of $M$ are sets of elements of $V_\kappa$.
-\item \code{comprehension}: the definition of $[\![\{\varphi\}]\!]$.
+\item \code{comprehension\_elim}, \code{comprehension\_intro}: the definition of $[\![\{\varphi\}]\!]$.
+\item \code{set\_exists}: $\emptyset\in V_\kappa$.
 \item \code{replacement}: the image of $a\in V_\kappa$ has fewer than $\kappa$ elements and $\kappa$
 is regular, so their ranks are bounded below $\kappa$. Kuratowski pairs of sets are the pairs of
 ZFC.
@@ -110,7 +111,7 @@ So the kernel cannot build $\vdash\bot$, unless ZFC with the cardinal $\kappa$ i
 An abbreviation is expanded before the kernel sees a formula, so adding one changes neither the
 language nor the theorems: there is nothing to prove. Two primitive terms could be seen as additions
 to a language whose terms are variables only. The class term is eliminable in the standard way, because
-\code{comprehension} and the theorem \code{class\_term\_unique} say that exactly one class has its
+the two axioms of comprehension and the theorem \code{class\_term\_unique} say that exactly one class has its
 elements. The choice term is not a definition: \code{global\_choice} is a principle of its own. These
 are remarks about BASE; neither is proved in BASE.
 \end{document}

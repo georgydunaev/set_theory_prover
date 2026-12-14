@@ -13,7 +13,7 @@ gives no new theorems without $c$. The proof is a transformation of derivations 
 covers theories with comprehension, where the new constant may occur in the comprehended formula. We then look at the systems:
 the constant $\omega$ of \NBGT, the choice operator of \BASE{} (which turns out to be a constant in disguise), the class epsilon of
 \MKTDone{} (which is not), and the postulated constants of \MKTDthree. An example shows why the
-existence proof is needed: \BASE{} does not prove that there is a set. The proofs are on paper; where a statement also exists as a kernel derivation, its name and status are given.
+existence proof is needed: the other axioms of \BASE{} do not prove that there is a set. The proofs are on paper; where a statement also exists as a kernel derivation, its name and status are given.
 \end{abstract}
 
 \section{The theorem}
@@ -73,23 +73,23 @@ derivation in the union is finite, so it is in some $T^n$.
 
 The transformation is elementary: the new derivation is longer than the old one by at most a constant factor and a few lines for the $\exists$-step, plus the derivation of $\exists x\,\varphi(x)$.
 
-\section{Existence is needed: BASE does not prove that there is a set}\label{sec:noset}
+\section{Existence is needed: the axiom that there is a set}\label{sec:noset}
 
-Theorem~\ref{thm:main} says exactly what is added if existence is not proved: the axiom $\exists x\,\varphi(x)$, no less and no more. The following example concerns
-\BASE{} itself.
+Theorem~\ref{thm:main} says exactly what is added if existence is not proved: the axiom $\exists x\,\varphi(x)$, no less and no more. The following example is the axiom
+\code{set\_exists} of \BASE, $\exists x.\,\ab{Set}(x)$. Let $\BASE^-$ be \BASE{} without it.
 
 \begin{proposition}\label{prop:noset}
-\BASE{} does not prove $\exists x.\,\ab{Set}(x)$. So it does not prove $\ab{Set}(\emptyset)$ or $\ab{Set}(\omega)$.
+$\BASE^-$ does not prove $\exists x.\,\ab{Set}(x)$. So it does not prove $\ab{Set}(\emptyset)$ or $\ab{Set}(\omega)$.
 \end{proposition}
 \begin{proof}
 Take the structure with one element $e$ and $e\notin e$. Every term has the value $e$, metavariables range over all relations on
-$\{e\}$. There is no $x$ with $\ab{Set}(x)$, that is, with $\exists y\,(x\in y)$. The logical axioms hold, with $=$ read as identity. \code{extensionality}: $e=e$. \code{comprehension}: $x\in\{y\mid F(y)\}$ is false
-and $\ab{Set}(x)\wedge F(x)$ is false. \code{replacement}, \code{union}, \code{global\_choice} and \code{tarski}: after $\ab{Set}(x)\to$ there is nothing to show.
-\code{regularity}: $\exists u\,(u\in a)$ is false. The four rules preserve truth under all assignments. Hence all theorems of \BASE{} hold in this structure, and $\exists x.\,\ab{Set}(x)$ does not.
+$\{e\}$. There is no $x$ with $\ab{Set}(x)$, that is, with $\exists y\,(x\in y)$. The logical axioms hold, with $=$ read as identity. \code{extensionality}: $e=e$. \code{comprehension\_elim}: $x\in\{y\mid F(y)\}$ is false.
+\code{comprehension\_intro}, \code{replacement}, \code{union}, \code{global\_choice} and \code{tarski}: after $\ab{Set}(x)\to$ there is nothing to show.
+\code{regularity}: $\exists u\,(u\in a)$ is false. The four rules preserve truth under all assignments. Hence all theorems of $\BASE^-$ hold in this structure, and $\exists x.\,\ab{Set}(x)$ does not.
 \end{proof}
 
-So a constant $c$ with the axiom $\ab{Set}(c)$ is \emph{not} a conservative extension of \BASE. By Theorem~\ref{thm:main} it is the same as the axiom
-$\exists x.\,\ab{Set}(x)$ for formulas without $c$. We call \BASE{} with this axiom \MKT. \code{tarski} then gives a set $u$ with $\omega\in u$, so \MKT{}
+So a constant $c$ with the axiom $\ab{Set}(c)$ is \emph{not} a conservative extension of $\BASE^-$. By Theorem~\ref{thm:main} it is the same as the axiom
+$\exists x.\,\ab{Set}(x)$ for formulas without $c$. In \BASE{} \code{tarski} then gives a set $u$ with $\omega\in u$, so \BASE{}
 proves $\ab{Set}(\omega)$; conversely $\ab{Set}(\omega)$ implies the axiom. \NBGT{} has $\ab{Set}(\omega)$ as the axiom \code{infinity} and \MKTDone{} as
 \code{axm\_omega\_is\_set}, so for them the question does not arise.
 
@@ -115,7 +115,7 @@ constant a \emph{definition}, which can be eliminated from every formula and not
 \input{part_schematic.tex}
 
 Theorem~\ref{thm:main} therefore applies to $\BASE^s$, with constants added as terms. Its axioms are closed under renaming of names and
-$(\BASE^s)_c$ is $\BASE^s$ in the language with $c$: an instance of \code{comprehension} with $c$ is an instance with a parameter, at $c$.
+$(\BASE^s)_c$ is $\BASE^s$ in the language with $c$: an instance of an axiom of comprehension with $c$ is an instance with a parameter, at $c$.
 
 \section{Global choice is one constant}
 
@@ -144,12 +144,12 @@ e(x)\;:=\;\bigcup\{y\mid y\in x\wedge\pair xy\in G\},
 \]
 a term without $\varepsilon$. Let $\chi^+$ be $\chi$ with each $\varepsilon(t)$ replaced by $e(t^+)$. By Lemma~\ref{lem:schematic} there is a
 derivation of $\varphi$ in $\BASE^s$. We translate it line by line into $\BASE_G^s$. The translation commutes with the connectives, binders and substitution of terms, because $e$ is a
-term with the parameter $x$; so the instances of the logical axioms, including \code{leibniz}, and of \code{extensionality}, \code{comprehension}, \code{replacement},
+term with the parameter $x$; so the instances of the logical axioms, including \code{leibniz}, and of \code{extensionality}, \code{comprehension\_elim}, \code{comprehension\_intro}, \code{set\_exists}, \code{replacement},
 \code{union}, \code{regularity} and \code{tarski} become instances of the same axioms, and the rules are preserved. It remains to prove the translation of
 \code{global\_choice}, $\forall_S x.\,((\exists y.\,y\in x)\to e(x)\in x)$.
 
 Let $x$ be a non-empty set. By $\gamma(G)$ there is a unique $y_0$ with $y_0\in x$ and $\pair x{y_0}\in G$. As a member of $x$, $y_0$ is a set. So $C=\{y\mid y\in x\wedge\pair xy\in G\}$ has
-the single member $y_0$. For every $z$: $z\in\bigcup C$ iff $z\in y$ for some $y\in C$, iff $z\in y_0$. (Members of classes are sets, so the condition $\ab{Set}(z)$ of \code{comprehension} is satisfied.) By \code{extensionality} $e(x)=\bigcup C=y_0$, so $e(x)\in x$.
+the single member $y_0$. For every $z$: $z\in\bigcup C$ iff $z\in y$ for some $y\in C$, iff $z\in y_0$. (Members of classes are sets, so the condition $\ab{Set}(z)$ of \code{comprehension\_intro} is satisfied.) By \code{extensionality} $e(x)=\bigcup C=y_0$, so $e(x)\in x$.
 
 So $\BASE_G^s\proves\varphi^+$, and $\varphi^+=\varphi$. By Theorem~\ref{thm:main}, applied to $\BASE_\exists^s$ and $\gamma$, $\BASE_\exists^s\proves\varphi$.
 \end{proof}

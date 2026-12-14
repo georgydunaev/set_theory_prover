@@ -28,8 +28,8 @@ system & what a definition is \\
 \end{center}
 
 The theorems of Sections~\ref{sec:direct} and~\ref{sec:unique} are about the following theories. A \emph{language} $L$ has the expressions of \BASE: names, $\bot$, $\to$, $\forall$, $\in$, $=$, and possibly class terms $\{x\mid\varphi\}$, with any
-further function and predicate symbols. Axioms may contain \emph{metavariables} $F$ with arguments, as \code{comprehension}: $\forall x\,(x\in\{y\mid F(y)\}\leftrightarrow\ab{Set}(x)\wedge F(x))$. The theory $T=(L,A)$ proves the formulas without metavariables that are derivable by \textsc{mp} and \textsc{gen} from the instances
-$\alpha\theta$, where $\alpha\in A$ or $\alpha$ is an axiom of logic with equality, and $\theta$ puts terms of $L$ for the names and formulas of $L$ for the metavariables. If $L$ has class terms, we assume that $A$ contains \code{comprehension} and \code{extensionality}. Examples are \NBGT{} (no class terms, no metavariables in $A$) and $\BASE^s$, which by
+further function and predicate symbols. Axioms may contain \emph{metavariables} $F$ with arguments, as the axioms of comprehension of \BASE, \code{comprehension\_elim} $\forall x\,(x\in\{y\mid F(y)\}\to F(x))$ and \code{comprehension\_intro} $\forall_S x\,(F(x)\to x\in\{y\mid F(y)\})$. Together they give \code{comprehension}: $\forall x\,(x\in\{y\mid F(y)\}\leftrightarrow\ab{Set}(x)\wedge F(x))$. The theory $T=(L,A)$ proves the formulas without metavariables that are derivable by \textsc{mp} and \textsc{gen} from the instances
+$\alpha\theta$, where $\alpha\in A$ or $\alpha$ is an axiom of logic with equality, and $\theta$ puts terms of $L$ for the names and formulas of $L$ for the metavariables. If $L$ has class terms, we assume that $A$ contains the two axioms of comprehension and \code{extensionality}. Examples are \NBGT{} (no class terms, no metavariables in $A$) and $\BASE^s$, which by
 Lemma~``Schematic form'' of \sitelink{papers/leibniz_equality.pdf}{\emph{Why Leibniz Equality May Be Added}} has the same theorems without metavariables as \BASE.
 
 Note that in an extension of $L$ the axioms with metavariables get \emph{new instances}: a defined symbol may be used in comprehension at once.
@@ -158,7 +158,7 @@ The binder $\iota$ of \MKTDone{} is this class with the additional condition $\e
 \[
 \exists c\,\forall x\,(x\in c\leftrightarrow\ab{Set}(x)\wedge F(x))
 \]
-for \code{comprehension}, and with the translations $\alpha^\circ$, defined now, of the other axioms. For a term $t$ and a formula $\chi$ of \BASE{} without metavariables let $[y=t]$ and $\chi^\circ$ be as in the proof of Theorem~\ref{thm:unique}, with $g=\varepsilon$ and with the clause
+for the two axioms of comprehension, and with the translations $\alpha^\circ$, defined now, of the other axioms. For a term $t$ and a formula $\chi$ of \BASE{} without metavariables let $[y=t]$ and $\chi^\circ$ be as in the proof of Theorem~\ref{thm:unique}, with $g=\varepsilon$ and with the clause
 \[
 [y=\{x\mid\psi\}]\;:=\;\forall x\,(x\in y\leftrightarrow\ab{Set}(x)\wedge\psi^\circ).
 \]
@@ -203,25 +203,25 @@ $\mathsf{Holds}(u^*)$ and not $\mathsf{Holds}(u)$. So the proof of Theorem~\ref{
 \subsection*{Each check is needed}
 
 \begin{proposition}
-In each case the theory obtained from \MKT{} (\BASE{} with the axiom that there is a set) has the stated defect.
+In each case the theory obtained from \BASE{} has the stated defect.
 \begin{enumerate}[nosep]
 \item \emph{A free variable on the right.} $P\leftrightarrow y=\emptyset$ is contradictory.
 \item \emph{A circular definition.} $P\leftrightarrow\neg P$ and $f=\{z\mid z\notin f\}$ are contradictory.
 \item \emph{No guard.} $\forall z\,(z\in R\leftrightarrow z\notin z)$ is contradictory.
 \item \emph{A head that is not new.} $c=\emptyset$ together with $c=\{x\mid x=x\}$ is contradictory.
 \item \emph{No uniqueness.} $f(x)=y\leftrightarrow(y\in x\vee x=\emptyset)$ is contradictory.
-\item \emph{A repeated parameter.} $P(v,v)\leftrightarrow v=\emptyset$ is conservative but, if \MKT{} is consistent, not eliminable: no formula $\chi(u,v)$ without $P$ is provably equivalent to $P(u,v)$.
+\item \emph{A repeated parameter.} $P(v,v)\leftrightarrow v=\emptyset$ is conservative but, if \BASE{} is consistent, not eliminable: no formula $\chi(u,v)$ without $P$ is provably equivalent to $P(u,v)$.
 \end{enumerate}
 \end{proposition}
 \begin{proof}
-Let $V=\{x\mid x=x\}$. In \MKT{} $\emptyset$ is a set, so $\emptyset\in V$ and $V\ne\emptyset$.
+Let $V=\{x\mid x=x\}$. In \BASE{} $\emptyset$ is a set, so $\emptyset\in V$ and $V\ne\emptyset$.
 (1) Generalise over $y$ and take $y=\emptyset$ and $y=V$: $P$ and $\neg P$.
 (2) The first is clear. For the second, $\emptyset$ is a set, so $\emptyset\in f\leftrightarrow\emptyset\notin f$.
-(3) Take $z=R$. (This is contradictory in \BASE{} as well.)
+(3) Take $z=R$.
 (4) $\emptyset=V$.
 (5) Take $x=\emptyset$: $f(\emptyset)=y$ for all $y$, so $\emptyset=V$.
 (6) The axiom follows from the direct definition $P(u,v)\leftrightarrow u=\emptyset$; so it is conservative by Theorem~\ref{thm:direct}. It also follows from the direct definition $P(u,v)\leftrightarrow v=\emptyset$. Suppose that the axiom proves $\chi(u,v)\leftrightarrow P(u,v)$. With the first definition $\chi(\emptyset,V)$ is provable, with the second one $\neg\chi(\emptyset,V)$. Both formulas are
-without $P$, and both extensions are conservative, so \MKT{} proves both and is inconsistent.
+without $P$, and both extensions are conservative, so \BASE{} proves both and is inconsistent.
 \end{proof}
 In (5) the existence of a value is not the problem: for every $x$ there is a $y$ with $y\in x\vee x=\emptyset$.
 

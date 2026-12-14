@@ -15,8 +15,8 @@
 Obelisk has five systems of set theory with classes. Their axioms, their ways to write a proof and
 even their ordered pairs differ. We put the same small theorems side by side and show what each system
 has to do for them. Then we compare the axiom lists themselves, with complete proofs: limitation
-of size is replacement, union and global choice in one sentence; \NBGT{} translates into \BASE{} as soon as one set
-exists, which \BASE{} does not prove; and the axioms
+of size is replacement, union and global choice in one sentence; \NBGT{} translates into \BASE{}, where the axiom that some set
+exists is needed; and the axioms
 for classes that \MKTDthree{} postulates do not give replacement. The comparisons are proved on paper. A name
 of a theorem in typewriter font links to its generated page, which shows what the kernel has accepted.
 \end{abstract}
@@ -41,8 +41,8 @@ a term whose type is the theorem \\[2pt]
 \end{center}
 
 All five have extensionality, regularity, global choice and
-Tarski's axiom: every set is an element of a universe. All but \BASE{} also have the axiom that $\omega$ is a set;
-Section~\ref{sec:nbgt} shows what its absence means. \MKTDtwo{} is not a separate library. Its theorems
+Tarski's axiom: every set is an element of a universe. \BASE{} has the axiom that some set exists, and the others have the axiom that $\omega$ is a set;
+Section~\ref{sec:nbgt} compares the two. \MKTDtwo{} is not a separate library. Its theorems
 are the theorems of \MKTDthree{} whose proofs also pass the rules of \MKTDtwo{}.
 
 \section{Four theorems, side by side}
@@ -244,10 +244,10 @@ In \MKTDone{} the union follows from Tarski's axiom, so there the two sentences 
 
 \section{\NBGT{} in \BASE{}}\label{sec:nbgt}
 
-\BASE{} has no axiom that says that a set exists, and this is a real gap.
+\BASE{} has the axiom $\exists x.\,\ab{Set}(x)$, \code{set\_exists}. It is needed.
 
 \begin{theorem}\label{thm:noset}
-The theory of \BASE{} has a model with exactly one class and no sets. So \BASE{} proves neither
+The other axioms of \BASE{} have a model with exactly one class and no sets. So they prove neither
 ``there is a set'' nor ``$\omega$ is a set''.
 \end{theorem}
 \begin{proof}
@@ -258,13 +258,13 @@ so is ``$x$ is a set and $\varphi(x)$''. Union, replacement, global choice and T
 regularity about every nonempty set, so they hold. Any value may be given to the choice symbol.
 \end{proof}
 
-Let \BASE$^+$ be \BASE{} with the axiom ``there is a set''. Then Tarski's axiom gives a universe, $\omega$
-is an element of it, and so $\omega$ is a set.
+With \code{set\_exists}, Tarski's axiom gives a universe, $\omega$ is an element of it, and so $\omega$ is a
+set: \raw{omega_is_set} in \raw{program/base/base_pairs.ML}.
 
 \begin{theorem}\label{thm:nbgt}
 Replace every function symbol of \NBGT{} by a class term of \BASE{} that satisfies its axioms, as in the
-proof below. Then the translation of every theorem of \NBGT{} is a theorem of \BASE$^+$. For \BASE{} itself this is
-false: \NBGT{} proves that $\omega$ is a set.
+proof below. Then the translation of every theorem of \NBGT{} is a theorem of \BASE. Without
+\code{set\_exists} this is false: \NBGT{} proves that $\omega$ is a set.
 \end{theorem}
 \begin{proof}
 The logic of the two systems is the same classical first-order logic with equality, so it is enough to translate the axioms.
@@ -293,7 +293,7 @@ intersection is $V_\kappa$. So it is a universe, contains $x$, and is included i
 There is no translation of this kind in the other direction, since \BASE{} has comprehension for formulas
 with class quantifiers. It is a known result, not proved here, that Morse--Kelley theory proves the consistency
 of von Neumann--Bernays--G\"odel theory: it can define truth for formulas about sets. The argument
-does not change when both theories have Tarski's axiom. So, if \BASE$^+$ is consistent, it is stronger than \NBGT{}.
+does not change when both theories have Tarski's axiom. So, if \BASE{} is consistent, it is stronger than \NBGT{}.
 
 \section{What the axioms of \MKTDthree{} do not give}
 
@@ -346,10 +346,10 @@ type theory adds nothing. Secondly, the model shows that replacement is not prov
 Russell's class is proper & \BASE, \MKTDtwo, \MKTDthree & see the generated pages \\
 $V$ is proper & \NBGT & see the generated page \\
 $\mathrm{LS}$ is replacement + union + global choice & over $T$ & proved here, on paper \\
-\BASE{} does not prove that a set exists & & proved here, on paper \\
-\NBGT{} translates into \BASE$^+$ & & proved here, on paper \\
+the other axioms of \BASE{} do not prove \code{set\_exists} & & proved here, on paper \\
+\NBGT{} translates into \BASE{} & & proved here, on paper \\
 nine axioms of \MKTDthree{} do not give replacement & in \MKTDone & proved here, on paper \\
-\BASE$^+$ proves that \NBGT{} is consistent & & known, not proved here \\
+\BASE{} proves that \NBGT{} is consistent & & known, not proved here \\
 \end{tabular}
 \end{center}
 \end{document}

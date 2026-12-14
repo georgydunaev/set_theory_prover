@@ -27,7 +27,7 @@
 \maketitle
 
 \begin{abstract}
-BASE has seven axioms of logic, seven axioms of class theory and four inference rules. There is no
+BASE has seven axioms of logic, nine axioms of class theory and four inference rules. There is no
 axiom schema: where a schema would range over formulas, the axiom has a metavariable and one rule
 puts any formula for it. Language: \sitelink{syntaxes/base_syntax.pdf}{\emph{Syntax of BASE}};
 soundness: \sitelink{models/base_model.pdf}{\emph{Models of BASE}}.
@@ -81,7 +81,9 @@ $P$ has no argument, so no formula put for it can refer to the bound $x$.
 \begin{tabular}{@{}ll@{}}
 \toprule
 \code{extensionality} & $\forall a\,\forall b.\,((\forall x.\,(x\in a\leftrightarrow x\in b))\to a=b)$ \\
-\code{comprehension} & $\forall x.\,(x\in\{y\mid F(y)\}\leftrightarrow\ab{Set}(x)\wedge F(x))$ \\
+\code{comprehension\_elim} & $\forall x.\,(x\in\{y\mid F(y)\}\to F(x))$ \\
+\code{comprehension\_intro} & $\forall_S x.\,(F(x)\to x\in\{y\mid F(y)\})$ \\
+\code{set\_exists} & $\exists x.\,\ab{Set}(x)$ \\
 \code{replacement} & $\forall f.\,(\ab{SingleValued}(f)\to\forall_S a.\,\ab{Set}(f[a]))$ \\
 \code{union} & $\forall_S a.\,\ab{Set}(\bigcup a)$ \\
 \code{regularity} & $\forall a.\,((\exists u.\,u\in a)\to\exists u{\in}a.\,\neg\exists x.\,(x\in u\wedge x\in a))$ \\
@@ -90,18 +92,18 @@ $P$ has no argument, so no formula put for it can refer to the bound $x$.
 \bottomrule
 \end{tabular}
 \end{center}
-\code{comprehension} is the comprehension of Morse and Kelley: the formula put for $F$ may quantify
-over all classes. It is the only axiom of class theory with a metavariable.
+The two axioms of comprehension are the comprehension of Morse and Kelley: the formula put for $F$ may quantify
+over all classes. They are the only axioms of class theory with a metavariable. Together they give
+$\forall x.\,(x\in\{y\mid F(y)\}\leftrightarrow\ab{Set}(x)\wedge F(x))$, the theorem \code{comprehension};
+that every element of a class is a set is the definition of $\ab{Set}$. No axiom is a conjunction: several short axioms are stated in place of a long one. The conjunction in \code{tarski} speaks about one $u$ and cannot be split.
 
 \begin{remark}[What is left out]
-There is no axiom of separation, pairing, power set or infinity. Every axiom that speaks about sets
-starts with a set that is already there. A structure whose only class is empty therefore satisfies all the
-axioms, and BASE proves neither that some set exists nor infinity. Separation, pairing and power set
-need no such assumption, since they start from given sets, and infinity follows as soon as one set exists:
-\code{tarski} puts each set $x$ in a set $u$ that contains every subclass of $x$,
-$\mathcal{P}x$, $\{x\}$ and $\omega$. For sets $x$ and $y$, the pair $\langle 0,x\rangle$ is thus a set (it lies in the $u$ of $x$),
+There is no axiom of separation, pairing, power set or infinity. \code{set\_exists} is needed: every other
+axiom that speaks about sets starts with a set that is already there, so a structure whose only class is empty
+satisfies all the others. \code{tarski} puts each set $x$ in a set $u$ that contains every subclass of $x$,
+$\mathcal{P}x$, $\{x\}$ and $\omega$. So $\emptyset$ and $\omega$ are sets. For sets $x$ and $y$, the pair $\langle 0,x\rangle$ is thus a set (it lies in the $u$ of $x$),
 and so is $\langle 1,y\rangle$. So $\{\langle 0,x\rangle,\langle 1,y\rangle\}$ is a single-valued class, and \code{replacement} on $\{0,1\}$
-gives the set $\{x,y\}$. Pairing, power set and separation are proved in this way in \code{base\_pairs.ML}; $\omega$ is not treated there. We do not claim that the
+gives the set $\{x,y\}$. Pairing, power set and separation are proved in this way in \code{base\_pairs.ML}, and also that $\emptyset$ and $\omega$ are sets. We do not claim that the
 remaining axioms are independent of each other.
 \end{remark}
 

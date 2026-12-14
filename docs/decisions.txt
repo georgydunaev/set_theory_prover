@@ -98,6 +98,9 @@ No. Decided by the operator on 2026-12-04 (departure D12 of the MKTD1 model arti
 @ small-axioms | Is an axiom of BASE one long conjunction, or several short axioms?
 Several short ones (operator, 2026-12-14, ticket #8248): an axiom that is a finite conjunction, also under universal quantifiers, is split into its parts. So class comprehension is two axioms, comprehension_elim and comprehension_intro, and the equivalence is a theorem. No axiom schema is made out of this. A conjunction under an existential quantifier, as in tarski, is not split, because the parts would lose the common witness.
 
+@ when-to-define | When does a statement get a definition?
+In every theory, when the definition reduces the complexity of statements: it names a notion that a reader knows or that several statements use, and both the definition and the statements become short (operator, 2026-12-14). Not when it only hides a statement: there is no goal of a definition for the statement of each theorem. After the definitions are used, a statement must still say something.
+
 @ set-exists | Does BASE have an axiom that some set exists?
 Yes: set_exists, ∃x. Set x (operator, 2026-12-14, ticket #8248, option b). The other axioms hold in a structure whose only class is empty, so they do not give a set. With it, the empty class and ω are proved to be sets, from tarski. BASE is otherwise frozen.
 
