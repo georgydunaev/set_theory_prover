@@ -18,10 +18,10 @@ where the laws of the natural numbers fail, compute the operations as order type
 every universe of Tarski's axiom is closed under them. One lemma about normal functions carries most
 of the proofs. The proofs are complete and on paper; where an
 argument uses a theorem that is already in the \MKTDone{} library, its name is given and linked to its
-generated page, which shows its status. Apart from these theorems, nothing here is machine-checked.
-The library does not construct the operations yet: \raw{program/types/universe_definitions.ML} has
-predicates that state the recursion laws of the sum and of the product, and
-\raw{program/nbg/nbg_ordinals.ML} states several of the laws below as postulates, without proofs.
+generated page, which shows its status. The library also constructs the three operations and derives
+their basic laws (associativity, distributivity, division with remainder, the laws of exponents), in the
+files \raw{ordinal_arithmetic_*.ML} of \raw{program/types/}. Its proofs are not those of this paper. The
+other results, among them the normal form and the order types, are proved on paper only.
 \end{abstract}
 
 \section{The theory}\label{sec:theory}
@@ -385,7 +385,8 @@ $
 \begin{remark}
 We state the laws for bases $\alpha\ge1$. With these clauses $0^{\Suc(\beta)}=0$, but
 $0^\lambda=\sup\set{0^0,0^1,\dots}=1$ for a limit $\lambda$. Some authors set $0^\lambda=0$; no law
-below depends on it. This power is not the cardinal power: $2^\omega=\sup_{n<\omega}2^n=\omega$ is
+below depends on it. The library of \MKTDone{} has $0^\beta=1$ for every $\beta$, because it defines
+$\alpha^\beta=1\cup\bigcup_{\gamma<\beta}\alpha^\gamma\cdot\alpha$; for $\alpha\ge1$ this is the same power. This power is not the cardinal power: $2^\omega=\sup_{n<\omega}2^n=\omega$ is
 countable.
 \end{remark}
 

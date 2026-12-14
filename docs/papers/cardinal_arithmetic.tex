@@ -243,7 +243,7 @@ In this paper $\kappa^\mu$ is always this cardinal power, not the ordinal power 
 
 If $|a|=\kappa$ and $|b|=\mu$, then $|a\times b|=\kappa\otimes\mu$ and $|{}^ba|=\kappa^\mu$, and
 $|a\cup b|\leq\kappa\oplus\mu$, with equality if $a\cap b=\emptyset$: carry the bijections over. All three
-operations are monotone in each argument, with the exception of $0^0=1>0=0^1$.
+operations are monotone in each argument, with one exception: $0^0=1$, but $0^\mu=0$ for every $\mu\geq1$.
 
 \begin{theorem}\label{thm:laws}
 $\oplus$ and $\otimes$ are commutative and associative, and $\otimes$ distributes over $\oplus$. Moreover
@@ -444,8 +444,10 @@ inaccessible $\kappa>\alpha$.
 \section{What is checked by a machine}
 
 The names with links are theorems of the \MKTDone{} library. The definitions at the beginning are the
-definitions of the kernel. The induction principles of Section~\ref{sec:ind} are being written for
-\MKTDone{} in \raw{program/types/}. The theorems on $\oplus$, $\otimes$, $\kappa^\mu$ and
+definitions of the kernel. The library also contains induction on cardinals (\raw{cardinal_induction.ML} in
+\raw{program/types/}), and, for arbitrary classes, the disjoint sum and the product with the laws of
+$\oplus$ and $\otimes$ in the first sentence of Theorem~\ref{thm:laws} (\raw{cardinal_sums.ML},
+\raw{cardinal_products.ML}). The theorem $\kappa\otimes\kappa=\kappa$, the theorems on $\kappa^\mu$ and
 Theorem~\ref{thm:univ} are proved on paper only. In
 \MKTDthree{}, which has no axiom of replacement or limitation of size, the theorems about
 all ordinals and cardinals are not claimed.
