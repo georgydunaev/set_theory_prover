@@ -8,6 +8,7 @@
 # Builds, in its own clones under /botworkspace/testing/pdf/ (never edit there):
 #   set_theory_prover/docs/{syntaxes,rules,models}/*.tex -> site syntaxes/, rules/, models/, catmodels/ (tools/build_models.sh)
 #   set_theory_prover/docs/papers/<part>/*.tex        -> site papers/       (tools/build_models.sh --papers)
+#   set_theory_prover/docs/papers/math/*.tex          -> site mathematics/  (tools/math_entries.py: outline, entries, JSON)
 #   docs/tutorials/mktd{1,2,3}_tutorial.tex           -> site tutorials/    (tools/build_tutorials.sh --no-run)
 #   foundations/001_foundations.tex                   -> site foundations.pdf (pdflatex, biber)
 # only when its sources changed since the last published build (testing/pdf/stamps), then
@@ -105,7 +106,7 @@ push_site() {
   local msg="PDFs rebuilt:${BUILT} (PDF lane)" ok d s k
   # [WHY] catmodels/ was missing here: build_models.sh copied the categorical semantics notes but
   # they were never committed (mktd2_categorical_semantics.pdf, linked from catmodels/index.html).
-  for d in foundations.pdf syntaxes rules models catmodels papers tutorials; do
+  for d in foundations.pdf syntaxes rules models catmodels papers mathematics tutorials; do
     [ ! -e "${SITE}/${d}" ] || git -C "${SITE}" add -A -- "${d}" || finish "FAIL commit PDFs" 1
   done
   git -C "${SITE}" rm -rf --ignore-unmatch --quiet articles >/dev/null 2>&1 || true
@@ -129,7 +130,7 @@ push_site() {
 # The papers come first and are pushed before the other documents are built; inside the papers,
 # tools/build_models.sh --papers goes on after a paper that does not build and leaves the last
 # published PDF of that paper in place.
-if changed papers set_theory_prover docs/papers tools/build_models.sh tools/papers_index.py tools/site_sections.py; then
+if changed papers set_theory_prover docs/papers tools/build_models.sh tools/papers_index.py tools/math_entries.py tools/site_sections.py; then
   status "RUNNING build papers (set_theory_prover ${S_SHA})"
   timeout 900 bash "${P}/set_theory_prover/tools/build_models.sh" --papers --publish; rc=$?
   case "${rc}" in

@@ -17,6 +17,7 @@ Every section of the site has up to six parts: Mathematics, NBGT, BASE, MKTD1, M
 - Mathematics names theories, such as MK or NBG, and no system of Obelisk.
 - What a kernel has checked, and how a system states a theorem, is in a document of that system. It cites the mathematical document for the proof.
 - A word that means different things in two systems has an entry in the glossary of each.
+- The outline, the entries and the JSON file of Mathematics (site `mathematics/`) are generated from `docs/papers/math/*.tex` by `tools/math_entries.py`; the PDF lane publishes them. Every definition and theorem environment there is one entry.
 - Mathematics has a part only where there is mathematical content: not in Syntaxes, Rules and Tutorials.
 
 ## Publication URLs

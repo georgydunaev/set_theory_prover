@@ -88,8 +88,10 @@ build_papers() {
     done
     rm -f ./*.aux ./*.log ./*.out ./*.toc
   done
+  python3 "$ROOT/tools/math_entries.py" --check "$ROOT/docs/papers" || true   # a report, never a gate
   if [ "$PUBLISH" = 1 ]; then
     python3 "$ROOT/tools/papers_index.py" "$ROOT/docs/papers" "$ROOT/../obeliskproofassistant.github.io/papers"
+    python3 "$ROOT/tools/math_entries.py" "$ROOT/docs/papers" "$ROOT/../obeliskproofassistant.github.io"
   fi
   [ -z "$failed" ] || { echo "papers that failed:$failed"; return 3; }
 }
