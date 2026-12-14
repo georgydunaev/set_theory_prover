@@ -13,6 +13,7 @@ use "base/base_print.ML";
 use "base/base_trees.ML";
 use "base/base_prover.ML";
 use "base/base_pairs.ML";
+use "base/base_inference.ML";
 
 local
   open BaseLanguage MinimalSystemPages
@@ -69,9 +70,17 @@ local
   val symbol_records = records_of 1 (List.map (fn (name, form, meaning) => fn num =>
     {kind = "Symb", folder = "symbols", badge = ("badge-def", "Primitive"), num = num, name = name,
      fields = [("Meaning", html_escape meaning), ("Form", formula_cell form)], text = form}) primitives)
+  (* the model of inference has its own abbreviations *)
+  val inference_abbreviations = term_abbreviations @ BaseInference.definitions
+  fun inference_theorem th =
+    let val p = BaseKernel.concl th
+    in s_derives ^ " " ^ #2 (BasePrint.printer inference_abbreviations abbreviations p) p end
+  val inference_definitions =
+    List.drop (BasePrint.term_definitions_of inference_abbreviations, List.length term_abbreviations)
   val definition_records = records_of 2
     (List.map (definition "term") (ListPair.zip (List.map #name term_abbreviations, BasePrint.term_definitions)) @
-     List.map (definition "formula") (ListPair.zip (List.map #name abbreviations, BasePrint.definitions)))
+     List.map (definition "formula") (ListPair.zip (List.map #name abbreviations, BasePrint.definitions)) @
+     List.map (definition "term") (ListPair.zip (List.map #name BaseInference.definitions, inference_definitions)))
   fun axiom_records folder badge table (name, p) num =
     {kind = "Axm", folder = folder, badge = ("badge-axiom", badge), num = num, name = name,
      fields = [("Meaning", html_escape (meaning table name)), ("Statement", formula_cell (BasePrint.formula p))],
@@ -87,15 +96,16 @@ local
                ("Checked", "The example was computed by the kernel function " ^ shown ("BaseKernel." ^ name) ^
                            " when this page was generated.")],
      text = schema}) inference_rules)
-  val theorem_records = records_of 6 (List.concat (List.map (fn (file, theorems) => List.map (fn (name, th) => fn num =>
+  val theorem_records = records_of 6 (List.concat (List.map (fn (file, show, theorems) => List.map (fn (name, th) => fn num =>
     {kind = "Thm", folder = "theorems", badge = ("badge-theorem", "Theorem"), num = num, name = name,
-     fields = [("Statement", formula_cell (BasePrint.theorem th)),
+     fields = [("Statement", formula_cell (show th)),
                ("Kernel check", "A value of the abstract type " ^ shown "BaseKernel.thm" ^
                                 ", built only by the kernel's axioms and rules when this page was generated."),
                ("Proof", htAA [htAttr "href" (source_url ^ file)] (shown ("program/base/" ^ file)))],
-     text = BasePrint.theorem th}) theorems)
-    [("base_theorems.ML", BaseTheorems.theorems),
-     ("base_pairs.ML", BasePairs.theorems)]))
+     text = show th}) theorems)
+    [("base_theorems.ML", BasePrint.theorem, BaseTheorems.theorems),
+     ("base_pairs.ML", BasePrint.theorem, BasePairs.theorems),
+     ("base_inference.ML", inference_theorem, BaseInference.theorems)]))
 
   val about =
     htP (nameBASE ^ " is a minimal proof checker for Morse-Kelley class theory with global choice and the axiom of " ^

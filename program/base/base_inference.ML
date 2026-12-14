@@ -26,11 +26,31 @@
    A least class is an intersection of all closed classes: the quantifier over classes of MK makes
    an inductive definition a single class term, and gives induction without numbers.
 
-   Theorems: see the list "theorems" at the end of the file, with a comment for each.
+   Theorems (the list "theorems" at the end; the kernel computes each one when the file is loaded):
+     code_is_set, code_injective, code_is_not_falsum   codes of sets are sets, determine their
+                       parts, and are not falsum
+     formula_NAME      Form(w) is closed under each of the 5 clauses; formula_falsum needs Set 0
+     formula_induction a class closed under the clauses contains Form(w)
+     provable_NAME     each of the 9 axioms of logic and each formula in t is provable from t; mp, gen
+     provable_induction  a class closed under these 12 clauses contains Prov(t)
+     provable_is_formula      Prov(t) is a subclass of Form
+     identity_provable        t proves p => p
+     equality_reflexive_provable   t proves i ~ i, for a variable i if there is another variable j
+     explosion                if t proves falsum, then t proves every formula
+     provable_from_provable   if t2 proves the formulas in t, then it proves all that t proves
+     provable_monotone        a larger t proves more
+     deduction                if t, c prove x, then t proves c => x, for a formula c that behaves like
+                              a sentence: t proves c => all i c for every variable i
+     refutation               if t, not c prove falsum, then t proves c (if not c behaves like a sentence)
 
-   Limits. The object language has no class terms and no choice term, unlike the language of
-   BASE. That the axioms of logic above are complete is a theorem of the literature, not proved here.
-   The codes are not linked by a kernel rule to the formulas of BASE. *)
+   Limits. The rule gen also applies to the formulas of t, so the free variables of an axiom count
+   as generalised; that is why deduction has its condition on c. That a formula without free
+   variables satisfies the condition is not proved here. No axiom of BASE gives a set without a
+   premise, so no theorem here says that there is a formula or a variable. The axioms of MK are not
+   coded: t is any class. There is no definition of truth and no consistency statement.
+   The object language has no class terms and no choice term, unlike the language of BASE. That the
+   axioms of logic above are complete is a theorem of the literature, not proved here. The codes are
+   not linked by a kernel rule to the formulas of BASE. *)
 
 structure BaseInference =
 struct
@@ -280,6 +300,19 @@ struct
         SOME th => th | NONE => raise BASE "known_from"
     fun by_mp l t (pq : D.sequent) (pp : D.sequent) p q q_form = axiom_of l t "mp" [code p, code q] [pp, pq, q_form]
 
+    (* ALL t. Set 0 --> ALL x. x in A --> p  without the premise Set 0, which follows from x in A *)
+    fun without_zero th =
+      let val at_t = at [t] th
+      in case D.concl at_t of
+           Imp (z, all_x) =>
+             if z <> set empty then th
+             else
+               let
+                 val (a, p) = case D.concl (at [x] (D.assume all_x)) of Imp ap => ap | _ => raise BASE "without_zero"
+                 val h = D.assume a
+               in D.allI "t" (D.allI "x" (D.impI a (D.impE (at [x] (D.impE at_t (zero_from h))) h))) end
+         | _ => th end
+
     (* every provable code is a formula *)
     val provable_is_formula =
       let
@@ -288,7 +321,7 @@ struct
           let val {result, ...} = find_clause cl name
               fun known t = known_from (premises @ hyps) t
           in is_form known result end
-      in conclude [("l", t)] ["t"] [] [] (induction "l" cl (fn x => mem x fs) step ) end
+      in without_zero (conclude [("l", t)] ["t"] [] [] (induction "l" cl (fn x => mem x fs) step)) end
 
     (* Derivations in the object theory: a pair of a code u and a sequent with conclusion
        code u in l. An inference is (l, t, known): the class, its axioms, and the formulas known. *)
@@ -364,7 +397,8 @@ struct
     (* The deduction theorem. The formula c must behave like a sentence: t proves c => all i c. *)
     val plus_def = abbreviate_term "plus" ["t", "c"] (class "x" (disj (mem x t) (eq x c)))
     fun plus t c = use_term plus_def [t, c]
-    val sentence_like = all "i" (Imp (mem i omega, mem (code (To (P c, Forall (i, P c)))) l))
+    fun sentence u = all "i" (Imp (mem i omega, mem (code (To (u, Forall (i, u)))) l))
+    val sentence_like = sentence (P c)
     val deduction =
       let
         val h = D.assume (mem c fs)
@@ -401,5 +435,89 @@ struct
           end
         val th = induction "l2" (provable_clauses t_c) phi step
       in conclude_with [lemma_formulas ("l2", t_c)] [("l", t), ("l2", t_c)] ["t", "c"] [] [mem c fs, sentence_like] th end
+
+    (* Proof by contradiction: if falsum is provable from t and not c, then c is provable from t. *)
+    val refutation =
+      let
+        val nc = Not (P c)
+        val t_nc = plus t (code nc)
+        val inf = standard_inference l t [D.assume (mem c fs)]
+        val lemma = imps [mem (code nc) fs, sentence nc]
+                      (all "x" (Imp (mem x l2, mem (code (To (nc, P x))) l)))
+        val use_lemma = mps (D.assume lemma) [is_form (#known inf) nc, D.assume (sentence nc)]
+        val bot = D.assume (mem (code Falsum) l2)
+        val not_nc = (Not nc, D.impE (at [code Falsum] use_lemma) bot)
+      in conclude_with [(lemma, at [t, code nc] deduction)] [("l", t), ("l2", t_nc)] ["t", "c"] []
+           [mem c fs, sentence nc, mem (code Falsum) l2] (in_class l (o_mp inf (o_dn inf (P c)) not_nc)) end
+
+    (* closure theorems and induction, for the defined classes *)
+    fun formula_rule name = let val (_, th) = closure (formula_clauses w) name in D.allI "w" th end
+    fun formula_rule_at t name = D.allE t (formula_rule name)
+    val formula_induction = D.allI "w" (ind_theorem (formula_clauses w))
+    fun provable_rule name =
+      D.of_thm (BaseKernel.gen "t" (put_formulas (D.theorem (#2 (closure (provable_clauses t) name)))))
+    val provable_induction = D.of_thm (BaseKernel.gen "t" (put_formulas (D.theorem (ind_theorem (provable_clauses t)))))
+
+    (* i ~ i is provable: some j has j ~ i, and then euclid gives i ~ i. *)
+    val equality_reflexive =
+      let
+        val (hi, hj, hd) = (mem i omega, mem j omega, neg (eq i j))
+        val inf = standard_inference l t [D.assume hi, D.assume hj]
+        val (ji, ii) = (Same (j, i), Same (i, i))
+        val (not_ji, not_ii) = (Not ji, Not ii)
+        val new = fresh j (code not_ii)
+        val a_b = o_apply inf (prove_axiom inf "euclid" [j, i, i] []) (o_identity inf ji)
+        val contra = o_apply inf (o_compose inf (o_k inf not_ii ji) (o_s inf ji ii Falsum)) (o_under inf not_ii a_b)
+        val moved = o_mp inf (prove_axiom inf "distribution" [j] [not_ii, not_ji]) (o_gen inf j contra)
+        val vacuous = (To (not_ii, Forall (j, not_ii)),
+                       axiom_of l t "vacuous" [j, code not_ii] [D.assume hj, is_form (#known inf) not_ii, D.assume new])
+        val absurd = o_compose inf (o_compose inf vacuous moved) (prove_axiom inf "exists" [j, i] [])
+        val th = in_class l (o_mp inf (o_dn inf ii) absurd)
+        val th = conclude [("l", t)] ["t", "i", "j"] [] [hi, hj, new] th
+        (* not i ~ i is a formula in the variables without j *)
+        val u = without omega j
+        val set_i = set_by (D.assume hi)
+        val i_in = case u of Abs _ => mem_intro set_i u i (D.conjI (D.assume hi) (D.assume hd)) | _ => raise BASE "without"
+        val same = mps (at [i, i] (formula_rule_at u "same")) [i_in, i_in]
+        val falsum = D.impE (formula_rule_at u "falsum") (zero_from (D.assume hi))
+        val new_th = mps (at [code ii, code Falsum] (formula_rule_at u "to")) [same, falsum]
+      in generalise ["t", "i", "j"] [hi, hj, hd] (mps (at [t, i, j] th) [D.assume hi, D.assume hj, new_th]) end
+
+    (* codes of sets determine their parts, and none is falsum *)
+    val code_injective =
+      let
+        val (hs, h) = (List.map set [a, b, c, d, e, k], eq (use_term code_def [a, b, c]) (use_term code_def [d, e, k]))
+        val [sa, sb, sc, sd, se, sk] = List.map D.assume hs
+        val outer = mps (at [a, pair b c, d, pair e k] pair_inj)
+                      [sa, mps (at [b, c] pair_set) [sb, sc], sd, mps (at [e, k] pair_set) [se, sk], D.assume h]
+        val inner = mps (at [b, c, e, k] pair_inj) [sb, sc, se, sk, D.conjE2 outer]
+      in generalise ["a", "b", "c", "d", "e", "k"] (hs @ [h]) (D.conjI (D.conjE1 outer) inner) end
+    fun disj_left p q = let val np = neg (D.concl p) in D.impI np (D.raa q (D.impE (D.assume np) p)) end
+    val code_is_not_falsum =
+      let
+        val hs = List.map set [a, b, c]
+        val u = use_term code_def [a, b, c]
+        val h = eq u empty
+        val one = D.impE (at [a] singleton_set) (D.assume (set a))
+        val inside = case u of Abs _ => mem_intro one u (singleton a) (disj_left (D.refl (singleton a)) (eq (singleton a) (upair a (pair b c))))
+                             | _ => raise BASE "code"
+        val bad = mem_elim (D.subst "m" (mem (singleton a) (v "m")) (D.assume h) inside)
+      in generalise ["a", "b", "c"] hs (D.impI h bad) end
+
+    (* abbreviations for printing, the more special later; falsum is printed as the empty class *)
+    val definitions =
+      let fun named name xs u = abbreviate_term name xs (code u)
+      in [code_def, named "to" ["p", "q"] (To (P p, P (v "q"))), named "forall" ["i", "p"] (Forall (i, P p)),
+          named "same" ["i", "j"] (Same (i, j)), named "member" ["i", "j"] (Member (i, j)),
+          form_def, without_def, prov_def, plus_def] end
+    val theorems : (string * BaseKernel.thm) list = List.map (fn (n, s) => (n, D.theorem s))
+      ([("code_is_set", code_is_set), ("code_injective", code_injective), ("code_is_not_falsum", code_is_not_falsum)] @
+       List.map (fn c : clause => ("formula_" ^ #name c, formula_rule (#name c))) (formula_clauses w) @
+       [("formula_induction", formula_induction)] @
+       List.map (fn c : clause => ("provable_" ^ #name c, provable_rule (#name c))) (provable_clauses t) @
+       [("provable_induction", provable_induction), ("provable_is_formula", provable_is_formula),
+        ("identity_provable", identity_provable), ("equality_reflexive_provable", equality_reflexive),
+        ("explosion", explosion), ("provable_from_provable", provable_from_provable),
+        ("provable_monotone", provable_monotone), ("deduction", deduction), ("refutation", refutation)])
   end
 end;

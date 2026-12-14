@@ -135,9 +135,10 @@ struct
       let fun go _ [] = []
             | go earlier (a :: rest) = (left a, right earlier a) :: go (earlier @ [a]) rest
       in go [] end
-    val term_definitions = definitions_with
+    val term_definitions_of = definitions_with
       (fn (a : term_abbreviation) => application (#name a) (#params a))
-      (fn earlier => fn a => #1 (printer earlier abbreviations (Eq (#body a, #body a))) (#body a)) term_abbreviations
+      (fn earlier => fn a => #1 (printer earlier abbreviations (Eq (#body a, #body a))) (#body a))
+    val term_definitions = term_definitions_of term_abbreviations
     val definitions = definitions_with
       (fn (a : abbreviation) => #name a ^ "(" ^ String.concatWith ", " (#params a) ^ ")")
       (fn earlier => fn a => #2 (printer term_abbreviations earlier (#body a)) (#body a)) abbreviations
