@@ -315,6 +315,12 @@ If V is tight, its comparison with the proper class of ordinals gives an injecti
 @ thm_tightness_implies_union
 If V is tight, then the union of every set is a set. The proof uses only comprehension, extensionality, pairs of sets and heredity, not Tarski's axiom.
 
+@ thm_epsilon_induction_iff_regularity
+Two statements are equivalent: ∈-induction, and the textbook axiom of regularity for classes. The proof uses neither of them as an axiom.
+
+@ thm_regularity
+Every nonempty class has a member none of whose members lies in the class. This is the textbook axiom of regularity, derived from ∈-induction.
+
 @ thm_ordinals_cardinal
 The class On of all ordinals is a cardinal.
 

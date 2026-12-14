@@ -442,7 +442,7 @@ fun regularity_axm_entry () : Entry =
     ),
   field_yty         = YAxm,
   field_data        = DFm (regularity_axm_fm),
-  field_opt_comment = SOME (("Induction over the cumulative hierarchy. Classically equivalent (take X = V \\ A) to the usual form of regularity: every non-empty class A has an element x with x " ^ g_intersection ^ " A = " ^ g_empty_set ^ ". It follows that V is the only class X with " ^ g_math_script_cap_p ^ "(X) " ^ g_subset_of_or_equal_to ^ " X.")),
+  field_opt_comment = SOME (("Induction over the cumulative hierarchy. Equivalent to the usual form of regularity (thm_epsilon_induction_iff_regularity): every non-empty class A has an element x with x " ^ g_intersection ^ " A = " ^ g_empty_set ^ ". It follows that V is the only class X with " ^ g_math_script_cap_p ^ "(X) " ^ g_subset_of_or_equal_to ^ " X.")),
   field_cmd         = Unit_id
 };
 
@@ -2185,6 +2185,8 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_universal_tightness_iff_proper_class_injections", checked_class_law "Tightness of V in terms of injections into proper classes" thm_universal_tightness_iff_proper_class_injections),
   ("thm_universal_tightness_implies_ordinal_injection", checked_class_law "Tightness of V gives an injection of all sets into the ordinals" thm_universal_tightness_implies_ordinal_injection),
   ("thm_tightness_implies_union", checked_class_law "Tightness of V gives the union axiom, without Tarski's axiom" thm_tightness_implies_union),
+  ("thm_epsilon_induction_iff_regularity", checked_class_law ("Regularity is equivalent to " ^ g_element_of ^ "-induction") thm_epsilon_induction_iff_regularity),
+  ("thm_regularity", checked_class_law "Regularity: every nonempty class has a member disjoint from it" thm_regularity),
   ("thm_ordinals_cardinal",          on_card_thm_entry),
   ("thm_universal_class_not_cardinal", v_not_card_thm_entry),
   ("def_class_preuniverse", named_definition "Class-preuniverse closure conditions" def_class_preuniverse_cert),

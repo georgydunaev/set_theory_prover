@@ -263,6 +263,8 @@ struct
     | "thm_universal_tightness_iff_proper_class_injections" => SOME thm_universal_tightness_iff_proper_class_injections
     | "thm_universal_tightness_implies_ordinal_injection" => SOME thm_universal_tightness_implies_ordinal_injection
     | "thm_tightness_implies_union" => SOME thm_tightness_implies_union
+    | "thm_epsilon_induction_iff_regularity" => SOME thm_epsilon_induction_iff_regularity
+    | "thm_regularity" => SOME thm_regularity
     | "thm_ordinals_cardinal"          => SOME thm_3_66_on_card_sub_on
     | "thm_universal_class_not_cardinal" => SOME thm_3_67_v_not_cardinal
     | "thm_universal_class_is_class_universe"  => SOME thm_universal_class_is_class_universe

@@ -1882,6 +1882,7 @@ val _ = CheckSelection.useIfNeeded "types/cardinal_bounds.ML";
 val _ = CheckSelection.useIfNeeded "types/unordered_set_pair.ML";
 val _ = CheckSelection.useIfNeeded "types/kuratowski_injectivity.ML";
 val _ = CheckSelection.useIfNeeded "types/union_from_tightness.ML";
+val _ = CheckSelection.useIfNeeded "types/regularity.ML";
 val _ = CheckSelection.useIfNeeded "types/ordinal_comparison.ML";
 val _ = CheckSelection.useIfNeeded "types/omega_cardinal.ML";
 val _ = CheckSelection.useIfNeeded "types/projection_sets.ML";

@@ -251,7 +251,8 @@ Specific targets, in order.
      and |V| = On if V injects into no ordinal (countermodel: docs/papers/union_and_size.tex, on
      paper). It follows if V is tight: thm_tightness_implies_union
      (types/union_from_tightness.ML, 2026-12-14). Levy's argument starts from that stronger size axiom.
-  b. Derive the textbook regularity axiom from epsilon-induction (decisions.txt, "regularity").
+  b. Derive the textbook regularity axiom from epsilon-induction (decisions.txt, "regularity"). Done 2026-12-14:
+     thm_regularity, and the equivalence thm_epsilon_induction_iff_regularity (types/regularity.ML).
   c. Prove that Obelisk's universes (def_class_universe) are exactly the textbook Grothendieck universes
      (decisions.txt, "universe"). Done 2026-12-14: thm_class_universe_iff_grothendieck
      (types/grothendieck_universe.ML); the universes are those that contain omega.
@@ -266,7 +267,7 @@ How to tell it is achieved.
     (tools/check_references.py).
   - The commit that adds a theorem names the chapter or the kernel question that uses it.
 
-Tickets: new tickets when (b) and (d) start.
+Tickets: a new ticket when (d) starts.
 
 
 8. READABLE FOR MATHEMATICIANS (AIM A)
