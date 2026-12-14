@@ -1914,6 +1914,7 @@ val _ = CheckSelection.useIfNeeded "types/cardinal_successor.ML";
 val _ = CheckSelection.useIfNeeded "types/cardinal_products.ML";
 val _ = CheckSelection.useIfNeeded "types/cardinal_sums.ML";
 val _ = CheckSelection.useIfNeeded "types/cardinal_squares.ML";
+val _ = CheckSelection.useIfNeeded "types/cardinal_infinite_squares.ML";
 val _ = CheckSelection.useIfNeeded "types/grothendieck_universe.ML";
 val _ = CheckSelection.useIfNeeded "types/universe_height.ML";
 val _ = CheckSelection.useIfNeeded "types/def_generators_apply.ML";

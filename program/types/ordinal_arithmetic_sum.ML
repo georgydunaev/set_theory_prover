@@ -107,7 +107,7 @@ in
       val inductive = bwd ind (andI start next)
       val t = EVar resultVar
       val g = In t om :: base
-      val all = andE2 (fwd (elem def_omega_cert [] t) (hyp g (In t om)))
+      val all = fwd (unf def_omega_cert [t]) (hyp g (In t om))
       val inQ = use (allE all [Q]) (lift g inductive)
     in allI resultVar (impI (andE2 (andE2 (fwd (kappa_iff Q t) inQ)))) end
   val omInductive = fwd (unf def_inductive_class_cert [om]) thm_3_59_omega_inductive

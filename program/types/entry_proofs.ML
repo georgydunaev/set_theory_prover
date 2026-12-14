@@ -164,6 +164,14 @@ struct
     | "thm_class_sum_associative" => SOME thm_class_sum_associative
     | "thm_class_sum_empty" => SOME thm_class_sum_empty
     | "thm_exhaustion_by_rank" => SOME thm_exhaustion_by_rank
+    | "thm_product_injects_into_ordinal_product" => SOME thm_product_injects_into_ordinal_product
+    | "thm_omega_closed_under_sum" => SOME thm_omega_closed_under_sum
+    | "thm_omega_closed_under_product" => SOME thm_omega_closed_under_product
+    | "thm_infinite_ordinal_square" => SOME thm_infinite_ordinal_square
+    | "thm_infinite_class_square" => SOME thm_infinite_class_square
+    | "thm_infinite_class_product" => SOME thm_infinite_class_product
+    | "thm_infinite_class_sum" => SOME thm_infinite_class_sum
+    | "thm_infinite_class_union" => SOME thm_infinite_class_union
     | "thm_closed_class_is_tight" => SOME thm_closed_class_is_tight
     | "thm_class_universe_iff_grothendieck" => SOME thm_class_universe_iff_grothendieck
     | "thm_class_universe_cardinality" => SOME thm_class_universe_cardinality

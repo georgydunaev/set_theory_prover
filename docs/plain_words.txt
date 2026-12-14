@@ -873,6 +873,30 @@ The sum of A and the empty set has the cardinality of A.
 @ thm_exhaustion_by_rank
 Let K be an ordinal and give every member of W an ordinal as its rank. If K injects into no initial segment of W, that is, into no class of all members with rank at most the rank of some w in W, then W injects into K.
 
+@ thm_product_injects_into_ordinal_product
+For ordinals a and b, the class of pairs of a and b injects into the ordinal product of a and b.
+
+@ thm_omega_closed_under_sum
+If m and n are in omega, then their ordinal sum is in omega.
+
+@ thm_omega_closed_under_product
+If m and n are in omega, then their ordinal product is in omega.
+
+@ thm_infinite_ordinal_square
+If an ordinal a includes omega, then the class of pairs of elements of a injects into a.
+
+@ thm_infinite_class_square
+If omega injects into X, then the class of pairs of elements of X has the same cardinality as X. X may be a proper class.
+
+@ thm_infinite_class_product
+If omega injects into X, Y injects into X and Y is not empty, then the product of X and Y has the same cardinality as X.
+
+@ thm_infinite_class_sum
+If omega injects into X and Y injects into X, then the disjoint sum of X and Y has the same cardinality as X.
+
+@ thm_infinite_class_union
+If omega injects into X and Y injects into X, then the union of X and Y has the same cardinality as X.
+
 @ thm_closed_class_is_tight
 A transitive class that is closed under pairs, power classes and unions of families indexed by its members is tight: its members are exactly its subclasses of smaller size.
 
