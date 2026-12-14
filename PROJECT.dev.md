@@ -110,7 +110,7 @@ paths are relative to it: `use "mktd3/dependent_eval.ML"`):
 | `mktd3/` | MKTD3 kernel (`dependent_*`), its theorem library, MKTD2 classification |
 | `nbg/` | NBG surface language and compiler into MKTD3 (untrusted front end) and its libraries |
 | `odl/` | ODL lexer, parser, module loader, computation (bootstrap, paused) |
-| `site/` | generators and exports: HTML (`htmltags.ML`), pages of each system, certificates, Dedukti |
+| `site/` | generators and exports: HTML (`htmltags.ML`), pages of each system, certificates |
 | `libs/` | glyph names (`unicodedefs.ML`), notation roles, system names, shared helpers |
 | `outlines/` | outline order of the MKTD1 and MKTD3 pages |
 | `experiments/` | kept experiments, not part of the kernels or the site |

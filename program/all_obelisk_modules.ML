@@ -28,7 +28,6 @@ local
     "mktd3/verified_theorems.ML",
     "mktd3/mktd2_classification.ML",
     "mktd3/ordinal_theorems.ML",
-    "site/export_dedukti.ML",
     "mktd3/peano_inductive_recursion.ML",
     "experiments/unification.ML",
     "experiments/subsumption.ML",
@@ -50,7 +49,6 @@ local
     "nbg/nbg_quat_stage3.ML",
     "nbg/nbg_quat_ext.ML",
     "nbg/nbg_surface_compiler.ML",
-    "nbg/nbg_dedukti_exporter.ML",
     "nbg/nbg_kernel_bridge.ML"
   ]
   val total = List.length modules

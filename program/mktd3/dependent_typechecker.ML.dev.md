@@ -134,8 +134,7 @@ List(A) is a fixed strictly positive data type in the same Type universe as A,
 with Prop-valued A promoted to Type0. Nil and Cons check the element carrier;
 ListRec checks its list-indexed motive, base and full dependent step, with names
 fresh for both A and P. It eliminates into Type or Prop, since the list itself
-is always data. All AST traversals and exporters handle the new constructors;
-the unvalidated Dedukti translation rejects them explicitly.
+is always data. All AST traversals handle the new constructors.
 
 Slices ag/ah exercise normalization/capture/resource boundaries, dependent
 ascriptions across module inlining, non-projectability of Prop existentials,

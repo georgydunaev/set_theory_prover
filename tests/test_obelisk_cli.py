@@ -157,7 +157,7 @@ fun result (n : Nat) : Nat = sum_rec Nat Nat (fn (s : S) => Nat)
 
     def test_cli_theorem_inspection_and_normalization(self):
         proc = subprocess.run(
-            [sys.executable, OBELISK_CLI, "theorem", "proofEqSym", "--normalize", "--emit-lp", "--json"],
+            [sys.executable, OBELISK_CLI, "theorem", "proofEqSym", "--normalize", "--json"],
             capture_output=True,
             text=True,
             timeout=20,
@@ -166,7 +166,6 @@ fun result (n : Nat) : Nat = sum_rec Nat Nat (fn (s : S) => Nat)
         data = json.loads(proc.stdout)
         self.assertEqual(data["theorem"], "proofEqSym")
         self.assertTrue(data["subject_reduction"])
-        self.assertTrue(data["lambdapi_term"])
         self.assertEqual(data["checker"], "DependentTypeChecker")
 
     def test_universe_requires_both_class_closure_and_sethood(self):
@@ -273,31 +272,21 @@ theorem missing_sethood : forall (U : Class). (U class-universe) -> (U universe)
     def test_cli_quoted_unicode_paths_and_formula_aliases(self):
         with tempfile.TemporaryDirectory() as tmp:
             source = Path(tmp) / 'proof "é\\.nbg'
-            output = Path(tmp) / 'proof "é\\.lp'
             source.write_text("formula Identity = Top -> Top;\n"
                               "theorem first : (Identity) = fn (h : Top) => h;\n"
                               "theorem second : (Identity) = first;\n", encoding="utf-8")
             proc = subprocess.run(
                 [sys.executable, OBELISK_CLI, "compile", str(source), "--stage", "nbg",
-                 "--emit-lp", str(output), "--json"],
+                 "--json"],
                 capture_output=True, text=True, timeout=20, cwd=tmp,
             )
             self.assertEqual(proc.returncode, 0, proc.stderr)
             self.assertEqual(json.loads(proc.stdout)["count"], 2)
             self.assertEqual(json.loads(proc.stdout)["theorems"][0]["declared_stage"], "NBG_Predicative")
-            certificate = output.read_text()
-            self.assertIn("def second", certificate)
             mismatch = subprocess.run([sys.executable, OBELISK_CLI, "verify", source, "--stage", "mk"],
                                       capture_output=True, text=True)
             self.assertNotEqual(mismatch.returncode, 0)
             self.assertIn("requested MK_Impredicative", mismatch.stderr)
-            previous = source.read_bytes()
-            alias = Path(tmp, "alias.lp")
-            alias.hardlink_to(source)
-            failed = subprocess.run([sys.executable, OBELISK_CLI, "compile", source, "--emit-lp", alias],
-                                    capture_output=True)
-            self.assertNotEqual(failed.returncode, 0)
-            self.assertEqual(source.read_bytes(), previous)
 
     def test_cli_does_not_accept_early_successful_exit(self):
         with tempfile.TemporaryDirectory() as tmp:

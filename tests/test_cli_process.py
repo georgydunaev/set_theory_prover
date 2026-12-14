@@ -15,19 +15,6 @@ import obelisk_cli as cli
 
 
 class TestCLIProcess(unittest.TestCase):
-    def test_partial_certificate_is_never_installed(self):
-        with tempfile.TemporaryDirectory() as work:
-            output = Path(work, "proof.lp")
-            output.write_text("previous certificate")
-            code, _, _ = cli.run_lp_export("""
-                val stream = TextIO.openOut obeliskLPOutput;
-                val _ = TextIO.output (stream, "partial");
-                val _ = TextIO.closeOut stream;
-                val _ = raise Fail "export interrupted";
-            """, str(output))
-            self.assertNotEqual(code, 0)
-            self.assertEqual(output.read_text(), "previous certificate")
-
     def test_record_lookup_reports_checker_failure(self):
         output = io.StringIO()
         with patch.object(cli, "run_polyml", return_value=(124, "", "time limit")), contextlib.redirect_stderr(output):

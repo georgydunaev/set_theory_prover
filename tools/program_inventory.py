@@ -122,8 +122,6 @@ ROLES = {
     "site/ast_linked_printer.ML": ("generator", "AST-to-linked-text printer"),
     "site/export_certificates_and_bundles.ML": ("generator", "proof certificates and bundles"),
     "site/certificate_exporter.ML": ("generator", "certificate exporter loader"),
-    "site/export_dedukti.ML": ("generator", "Dedukti export of MKTD3 terms"),
-    "nbg/nbg_dedukti_exporter.ML": ("generator", "Dedukti export of NBGCompiler terms"),
     # loaders and tools
     "all_obelisk_modules.ML": ("tool", "master loader (tools/run_ml_safe.py); compiles the listed modules"),
     "ansii_parser.ML": ("tool", "ASCII formula parser and formatter"),

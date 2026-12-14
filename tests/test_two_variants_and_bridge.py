@@ -157,7 +157,7 @@ class TestTwoVariantsAndBridge(unittest.TestCase):
             )
 
     def test_sml_certificate_and_unfolded_bundle_exporter(self):
-        """Issue #60: Verify SML exporter for Dedukti/Lambdapi proof certificates and unfolded bundle."""
+        """Issue #60: Verify SML exporter for the unfolded bundle."""
         exporter_ml = os.path.join(REPO_DIR, "program", "site/export_certificates_and_bundles.ML")
         self.assertTrue(os.path.isfile(exporter_ml), f"Missing {exporter_ml}")
         with open(exporter_ml, "rb") as f:
@@ -165,7 +165,6 @@ class TestTwoVariantsAndBridge(unittest.TestCase):
         self.assertEqual(len([b for b in raw if b > 127]), 0)
         text = raw.decode("ascii")
         self.assertIn("AUTO-GENERATED FILE", text)
-        self.assertIn("nbg_propositions_as_types.lp", text)
         self.assertIn("obelisk_unfolded.ML", text)
 
 

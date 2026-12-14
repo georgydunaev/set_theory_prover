@@ -16,7 +16,7 @@
 
 ## 1. Architectural Vision: Formulas as Types, Proofs as Functional Programs
 
-**MKTD3** is the **Higher-Order (Rocq-style / Curry–Howard / Formulas-as-Types) Proof Assistant** of the Obelisk project. All theorems, proof terms, tactics, Dedukti exporters, and `.nbg` surface libraries developed in this paradigm are preserved 100% intact.
+**MKTD3** is the **Higher-Order (Rocq-style / Curry–Howard / Formulas-as-Types) Proof Assistant** of the Obelisk project. All theorems, proof terms, tactics, and `.nbg` surface libraries developed in this paradigm are preserved 100% intact.
 
 In MKTD3, mathematical statements of NBG and MK Class Theory are interpreted **semantically as types**, and formal proofs are **executable functional programs (`Expr`)** whose static types are the theorems they prove:
 

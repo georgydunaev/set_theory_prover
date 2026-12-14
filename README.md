@@ -122,8 +122,8 @@ The runner reports missing compilers, timeouts and incomplete loads as failures.
 It prefers the Poly/ML executable selected by `PATH`, falling back to legacy
 workspace and system locations when necessary.
 The combined file embeds its surface example and checks it through the kernel;
-it also rejects failed selected arithmetic checks. These checks do not run an
-external Lambdapi verifier or establish the soundness of the kernel itself.
+it also rejects failed selected arithmetic checks. These checks do not
+establish the soundness of the kernel itself.
 
 ## Conditional and partial definitions (MKTD1)
 

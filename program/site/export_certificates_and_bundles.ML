@@ -17,7 +17,6 @@ val _ = use "mktd3/dependent_typechecker.ML";
 val _ = use "mktd3/verified_theorems.ML";
 val _ = use "mktd3/peano_inductive_recursion.ML";
 val _ = use "nbg/nbg_compiler.ML";
-val _ = use "nbg/nbg_dedukti_exporter.ML";
 val _ = use "site/certificate_exporter.ML";
 
 val generated_out_dir =
@@ -76,7 +75,6 @@ val ordered_unfolded_modules : string list = with_library_parts [
   "mktd3/verified_theorems.ML",
   "mktd3/mktd2_classification.ML",
   "mktd3/ordinal_theorems.ML",
-  "site/export_dedukti.ML",
   "mktd3/peano_inductive_recursion.ML",
   "experiments/unification.ML",
   "experiments/subsumption.ML",
@@ -100,7 +98,6 @@ val ordered_unfolded_modules : string list = with_library_parts [
   "nbg/nbg_quat_stage3.ML",
   "nbg/nbg_quat_ext.ML",
   "nbg/nbg_surface_compiler.ML",
-  "nbg/nbg_dedukti_exporter.ML",
   "variant_bridge.ML",
   "experiments/hol_definitions.ML",
   "experiments/hol_universe_definitions.ML",
@@ -118,31 +115,14 @@ fun filter_module_lines (lines: string list) : string list =
     not (String.isSubstring os_exit_tag line)
   ) lines;
 
-fun render_dedukti_certificate () : string =
-  let
-    val certs = NBGDeduktiExporter.verifyAll ()
-    val _ =
-      if List.length certs >= 20 then ()
-      else raise Fail "NBGDeduktiExporter.verifyAll failed during Dedukti certificate export"
-    val body = NBGDeduktiExporter.generateNBGCertificate ()
-    val hdr =
-      ("// AUTO-GENERATED FILE " ^ g_em_dash ^ " DO NOT EDIT BY HAND (User Directives #6 & #17).\n") ^
-      "// Source: set_theory_prover/program/site/export_certificates_and_bundles.ML & set_theory_prover/program/nbg/nbg_dedukti_exporter.ML\n" ^
-      "// Generator: Poly/ML batch exporter (set_theory_prover/program/site/export_certificates_and_bundles.ML)\n" ^
-      "// Regenerate: cd /botworkspace/set_theory_prover/program && poly -q --use export_certificates_and_bundles.ML </dev/null\n\n"
-  in
-    hdr ^ body
-  end;
-
 (* Share the checked report renderer; do not duplicate provenance claims. *)
 val render_recursion_theorem_cert_json = CertificateExporter.renderRecursionTheoremCertJson;
 
 fun render_lean4_export () : string =
   let
     val (thm_passed, thm_total) = VerifiedTheorems.countVerified ()
-    val certs = NBGDeduktiExporter.verifyAll ()
     val _ =
-      if thm_passed = thm_total andalso thm_passed >= 90 andalso List.length certs >= 20 then ()
+      if thm_passed = thm_total andalso thm_passed >= 90 then ()
       else raise Fail "Kernel theorem verification failed before Lean 4 export"
   in
     ("-- AUTO-GENERATED FILE " ^ g_em_dash ^ " DO NOT EDIT BY HAND (User Directives #6 & #17).\n") ^
@@ -258,12 +238,10 @@ fun render_unfolded_sml_bundle () : string =
       "      val _ = if thmPassed = thmCount then () else raise Fail (\"VerifiedTheorems failed: \" ^ Int.toString thmPassed ^ \"/\" ^ Int.toString thmCount)\n" ^
       "      val (ordPassed, ordTotal, _) = OrdinalTheorems.runVerification ()\n" ^
       "      val _ = PeanoInductiveRecursion.runVerification ()\n" ^
-      "      val nbgCerts = NBGDeduktiExporter.verifyAll ()\n" ^
-      "      val nbgCertCount = List.length nbgCerts\n" ^
       "      val (bridgePassed, bridgeTotal, bridgeOk) = VariantBridge.verifyAllBridgedTheorems ()\n" ^
       "      val _ = if bridgeOk then () else raise Fail \"VariantBridge verification failed\"\n" ^
       "    in\n" ^
-      ("      print (\"[ObeliskMonolithicMain] Verified \" ^ Int.toString natCount ^ \" NatProver theorems, \" ^ Int.toString thmPassed ^ \"/\" ^ Int.toString thmCount ^ \" kernel theorems, \" ^ Int.toString ordPassed ^ \"/\" ^ Int.toString ordTotal ^ \" ordinal theorems, \" ^ Int.toString nbgCertCount ^ \" Dedukti exports (not checked by Dedukti), and \" ^ Int.toString bridgePassed ^ \"/\" ^ Int.toString bridgeTotal ^ \" " ^ nameMKTD1 ^ "/" ^ nameMKTD3 ^ " bridged theorems.\\n\")\n") ^
+      ("      print (\"[ObeliskMonolithicMain] Verified \" ^ Int.toString natCount ^ \" NatProver theorems, \" ^ Int.toString thmPassed ^ \"/\" ^ Int.toString thmCount ^ \" kernel theorems, \" ^ Int.toString ordPassed ^ \"/\" ^ Int.toString ordTotal ^ \" ordinal theorems and \" ^ Int.toString bridgePassed ^ \"/\" ^ Int.toString bridgeTotal ^ \" " ^ nameMKTD1 ^ "/" ^ nameMKTD3 ^ " bridged theorems.\\n\")\n") ^
       "    end\n" ^
       "end;\n\n" ^
       "val _ = ObeliskMonolithicMain.runVerification ();\n" ^
@@ -273,13 +251,12 @@ fun render_unfolded_sml_bundle () : string =
   end;
 
 fun render_generated_readme () : string =
-  htCommentOpen ^ "\n" ^ ("  AUTO-GENERATED FILE " ^ g_em_dash ^ " DO NOT EDIT BY HAND (User Directives #6 & #17).\n") ^ "  Source: set_theory_prover/program/site/export_certificates_and_bundles.ML\n  Generator: Poly/ML batch exporter (set_theory_prover/program/site/export_certificates_and_bundles.ML)\n  Regenerate: cd /botworkspace/set_theory_prover/program && poly -q --use export_certificates_and_bundles.ML </dev/null\n" ^ htCommentClose ^ ("\n\n# Generated Formal Reference, Proof Certificates & Export Bundles (`generated/`)\n\n**Policy (User Directives #6 & #17):**\n\n- Every file inside `obeliskproofassistant.github.io/generated/` is produced **exclusively** by running Standard ML (`.ML`) generator scripts in `set_theory_prover/program/` via Poly/ML (`poly -q --use ...`).\n- AI processes and human operators must **never** hand-edit or Python-generate files inside `generated/`.\n- Every generated artifact carries an explicit User Directive #6 provenance header stating its `.ML` source file, generator script, and exact regeneration command.\n\n## Strict " ^ nameMKTD1 ^ " / " ^ nameMKTD3 ^ " Taxonomy (User Directives #15 & #19)\n\nAcross all generated specifications, proof certificates, and symbol pages, Obelisk uses the strict two-tier nomenclature:\n\n1. **Logical Frameworks**: `" ^ nameMKTD1 ^ "-framework`, `" ^ nameMKTD3 ^ "-framework`\n2. **Proof Assistant Systems / Provers**: `" ^ nameMKTD1 ^ "-system` (`" ^ nameMKTD1 ^ "-prover`), `" ^ nameMKTD3 ^ "-system` (`" ^ nameMKTD3 ^ "-prover`)\n3. **Theories**: `" ^ nameMKTD1 ^ "-theory`, `" ^ nameMKTD3 ^ "-theory`\n\n## Regeneration Commands\n\nRun from `/botworkspace/set_theory_prover/program`:\n\n```bash\n# 1. Generate the " ^ nameMKTD1 ^ ", " ^ nameMKTD3 ^ " and " ^ nameMKTD2 ^ " pages (one export per system) with the report certificate\nbash ../tools/export_site.sh\n\n# 2. Generate proof certificates, Lean 4 export, unfolded SML'97 bundle, and this README.md\npoly -q --use export_certificates_and_bundles.ML </dev/null\n```\n\n## Directory Contents\n\n- [" ^ nameMKTD1 ^ " reference](../" ^ nameMKTD1 ^ "/index.html), [" ^ nameMKTD2 ^ " reference](../" ^ nameMKTD2 ^ "/index.html) and [" ^ nameMKTD3 ^ " reference](../" ^ nameMKTD3 ^ "/index.html) are the entry points of the three systems; their pages are at the site root, this directory holds the data files.\n- Each assistant has its own `theorems/`, `proofs/`, `definitions/`, `axioms/`, and `symbols/` pages. Follow a theorem name from its outline, then follow the proof link for the checked derivation or proof program.\n- The HTML outlines are `../" ^ nameMKTD1 ^ "/outline.html`, `../" ^ nameMKTD2 ^ "/outline.html` and `../" ^ nameMKTD3 ^ "/outline.html` (each a short name for the stored page `" ^ nameMKTD1 ^ "_outline.html` and so on). The plain-text outlines (`" ^ nameMKTD1 ^ "_outline.txt`, ...) and the JSON reports (`theory_db.json`, `" ^ nameMKTD3 ^ "_library.json`, `" ^ nameMKTD2 ^ "_library.json`) are here.\n- `certificates/nbg_propositions_as_types.lp`: Experimental Lambdapi-format output. External checking by Lambdapi or Dedukti remains unverified.\n- `certificates/recursion_theorem_zf.cert.json`: Arithmetic and induction check report with explicit helper assumptions (legacy filename; not a general ZF recursion proof).\n- `export/ObeliskTheorems.lean`: Standalone Lean examples emitted from fixed proof templates. Run `lean export/ObeliskTheorems.lean` from this directory to check those examples.\n- `export/obelisk_unfolded.ML`: Standalone " ^ nameMKTD3 ^ " SML bundle tested with Poly/ML. CakeML compatibility is checked by a source linter.\n");
+  htCommentOpen ^ "\n" ^ ("  AUTO-GENERATED FILE " ^ g_em_dash ^ " DO NOT EDIT BY HAND (User Directives #6 & #17).\n") ^ "  Source: set_theory_prover/program/site/export_certificates_and_bundles.ML\n  Generator: Poly/ML batch exporter (set_theory_prover/program/site/export_certificates_and_bundles.ML)\n  Regenerate: cd /botworkspace/set_theory_prover/program && poly -q --use export_certificates_and_bundles.ML </dev/null\n" ^ htCommentClose ^ ("\n\n# Generated Formal Reference, Proof Certificates & Export Bundles (`generated/`)\n\n**Policy (User Directives #6 & #17):**\n\n- Every file inside `obeliskproofassistant.github.io/generated/` is produced **exclusively** by running Standard ML (`.ML`) generator scripts in `set_theory_prover/program/` via Poly/ML (`poly -q --use ...`).\n- AI processes and human operators must **never** hand-edit or Python-generate files inside `generated/`.\n- Every generated artifact carries an explicit User Directive #6 provenance header stating its `.ML` source file, generator script, and exact regeneration command.\n\n## Strict " ^ nameMKTD1 ^ " / " ^ nameMKTD3 ^ " Taxonomy (User Directives #15 & #19)\n\nAcross all generated specifications, proof certificates, and symbol pages, Obelisk uses the strict two-tier nomenclature:\n\n1. **Logical Frameworks**: `" ^ nameMKTD1 ^ "-framework`, `" ^ nameMKTD3 ^ "-framework`\n2. **Proof Assistant Systems / Provers**: `" ^ nameMKTD1 ^ "-system` (`" ^ nameMKTD1 ^ "-prover`), `" ^ nameMKTD3 ^ "-system` (`" ^ nameMKTD3 ^ "-prover`)\n3. **Theories**: `" ^ nameMKTD1 ^ "-theory`, `" ^ nameMKTD3 ^ "-theory`\n\n## Regeneration Commands\n\nRun from `/botworkspace/set_theory_prover/program`:\n\n```bash\n# 1. Generate the " ^ nameMKTD1 ^ ", " ^ nameMKTD3 ^ " and " ^ nameMKTD2 ^ " pages (one export per system) with the report certificate\nbash ../tools/export_site.sh\n\n# 2. Generate proof certificates, Lean 4 export, unfolded SML'97 bundle, and this README.md\npoly -q --use export_certificates_and_bundles.ML </dev/null\n```\n\n## Directory Contents\n\n- [" ^ nameMKTD1 ^ " reference](../" ^ nameMKTD1 ^ "/index.html), [" ^ nameMKTD2 ^ " reference](../" ^ nameMKTD2 ^ "/index.html) and [" ^ nameMKTD3 ^ " reference](../" ^ nameMKTD3 ^ "/index.html) are the entry points of the three systems; their pages are at the site root, this directory holds the data files.\n- Each assistant has its own `theorems/`, `proofs/`, `definitions/`, `axioms/`, and `symbols/` pages. Follow a theorem name from its outline, then follow the proof link for the checked derivation or proof program.\n- The HTML outlines are `../" ^ nameMKTD1 ^ "/outline.html`, `../" ^ nameMKTD2 ^ "/outline.html` and `../" ^ nameMKTD3 ^ "/outline.html` (each a short name for the stored page `" ^ nameMKTD1 ^ "_outline.html` and so on). The plain-text outlines (`" ^ nameMKTD1 ^ "_outline.txt`, ...) and the JSON reports (`theory_db.json`, `" ^ nameMKTD3 ^ "_library.json`, `" ^ nameMKTD2 ^ "_library.json`) are here.\n- `certificates/recursion_theorem_zf.cert.json`: Arithmetic and induction check report with explicit helper assumptions (legacy filename; not a general ZF recursion proof).\n- `export/ObeliskTheorems.lean`: Standalone Lean examples emitted from fixed proof templates. Run `lean export/ObeliskTheorems.lean` from this directory to check those examples.\n- `export/obelisk_unfolded.ML`: Standalone " ^ nameMKTD3 ^ " SML bundle tested with Poly/ML. CakeML compatibility is checked by a source linter.\n");
 
 val _ = (
   ensure_dir generated_out_dir;
   ensure_dir (generated_out_dir ^ "/certificates");
   ensure_dir (generated_out_dir ^ "/export");
-  write_generated_file "certificates/nbg_propositions_as_types.lp" (render_dedukti_certificate ());
   write_generated_file "certificates/recursion_theorem_zf.cert.json" (render_recursion_theorem_cert_json ());
   write_generated_file "export/ObeliskTheorems.lean" (render_lean4_export ());
   write_generated_file "export/obelisk_unfolded.ML" (render_unfolded_sml_bundle ());

@@ -6,16 +6,15 @@ obelisk_cli.py — Unified Command-Line Interface for the Obelisk Proof Assistan
 Architected & Rewritten by Gemini 4 Argon (Ticket TKT-634).
 
 Subcommands:
-  obelisk compile <file.nbg|file.odl|file.ML> [--stage nbg|mk|tarski] [--normalize] [--emit-lp <out.lp>] [--json]
+  obelisk compile <file.nbg|file.odl|file.ML> [--stage nbg|mk|tarski] [--normalize] [--json]
   obelisk interpret <file.odl> <entry> [NAT ...]
   obelisk inspect <file.odl> <entry>
   obelisk extract <file.odl> <entry> [-o <output.sml>]
   obelisk compile <file.odl> [<entry>] [--target sml|cakeml] [-o <out.sml|out.cml|executable>]
   obelisk check   <file_or_theorem>           [--stage nbg|mk|tarski] [--normalize]
-  obelisk theorem <name>                      [--normalize] [--show-term] [--emit-lp] [--json]
+  obelisk theorem <name>                      [--normalize] [--show-term] [--json]
   obelisk list                                [--category all|nbg|mk|ordinals|stage3] [--json]
   obelisk quote   <schema>                    [--ambient Fau|Qau|Wau|Tau]
-  obelisk export-lp                           [--input <file.nbg>] [--output <file.lp>]
   obelisk bundle                              [--verify]
   obelisk demo                                Run the 3-stage Poly/ML verification suite
   obelisk repl                                Interactive NBG shell (Poly/ML)
@@ -39,7 +38,6 @@ from tools.sml_utils import sml_string
 REPO_DIR = os.path.abspath(os.path.dirname(__file__))
 PROGRAM_DIR = os.path.join(REPO_DIR, "program")
 EXAMPLES_DIR = os.path.join(REPO_DIR, "examples")
-EXPORT_DIR = os.path.join(REPO_DIR, "export")
 TOOLS_DIR = os.path.join(REPO_DIR, "tools")
 VERSION = "3.2.0"
 
@@ -364,7 +362,6 @@ def build_nbg_load_preamble() -> str:
         "nbg/nbg_set_algebra.ML",
         "nbg/nbg_quat_stage3.ML",
         "nbg/nbg_surface_compiler.ML",
-        "nbg/nbg_dedukti_exporter.ML",
         "nbg/nbg_functions.ML",
         "nbg/nbg_relational_algebra.ML",
         "nbg/nbg_function_spaces.ML",
@@ -451,7 +448,7 @@ def cmd_list(category: str = "all", as_json: bool = False) -> int:
     return 0
 
 
-def check_mktd3_record(name, stage, normalize, show_term, emit_lp, as_json) -> Optional[int]:
+def check_mktd3_record(name, stage, normalize, show_term, as_json) -> Optional[int]:
     """Return None only when the checked record index has no such name."""
     sml_code = f"""
     PolyML.use {sml_string(os.path.join(PROGRAM_DIR, 'libs', 'unicodedefs.ML'))};
@@ -493,8 +490,8 @@ def check_mktd3_record(name, stage, normalize, show_term, emit_lp, as_json) -> O
         if not required.issubset(fields):
             print(f"Incomplete verification report for '{name}'", file=sys.stderr)
             return 1
-        if stage or emit_lp:
-            print("--stage and --emit-lp apply to NBG surface theorems", file=sys.stderr)
+        if stage:
+            print("--stage applies to NBG surface theorems", file=sys.stderr)
             return 2
         record = {"theorem": name, "status": "PASS", "checker": "DependentTypeChecker",
                   "formula": fields["FORMULA"], "proof_kind": fields["KIND"]}
@@ -523,12 +520,11 @@ def cmd_theorem(
     stage: Optional[str] = None,
     normalize: bool = False,
     show_term: bool = False,
-    emit_lp: bool = False,
     as_json: bool = False,
     exact: bool = False,
 ) -> int:
     if name not in NBG_THEOREM_INDEX:
-        status = check_mktd3_record(name, stage, normalize, show_term, emit_lp, as_json)
+        status = check_mktd3_record(name, stage, normalize, show_term, as_json)
         if status is not None:
             return status
         resolved, suggestions = resolve_theorem_name(name)
@@ -570,7 +566,6 @@ def cmd_theorem(
     val _ = print ("OBELISK_NORM_SIZE=" ^ Int.toString (proofSize normPrf) ^ "\\n");
     val _ = print ("OBELISK_PROOF_TERM=" ^ exprToString prf ^ "\\n");
     val _ = print ("OBELISK_NORM_TERM=" ^ exprToString normPrf ^ "\\n");
-    val _ = print ("OBELISK_LP_TERM=" ^ NBGDeduktiExporter.exprToLP prf ^ "\\n");
     """
     rc, out, err = run_polyml(sml_code)
     if rc != 0:
@@ -582,7 +577,7 @@ def cmd_theorem(
             k, v = line.split("=", 1)
             kv[k] = v
     required = ("OBELISK_THM_NAME", "OBELISK_STAGE", "OBELISK_FORMULA", "OBELISK_RAW_SIZE",
-                "OBELISK_NORM_SIZE", "OBELISK_PROOF_TERM", "OBELISK_NORM_TERM", "OBELISK_LP_TERM")
+                "OBELISK_NORM_SIZE", "OBELISK_PROOF_TERM", "OBELISK_NORM_TERM")
     if any(not kv.get(key) for key in required) or kv["OBELISK_THM_NAME"] != name:
         print(f"Incomplete verification report for '{name}'", file=sys.stderr)
         return 1
@@ -596,7 +591,6 @@ def cmd_theorem(
             "normalized_size": int(kv["OBELISK_NORM_SIZE"]),
             "proof_term": kv["OBELISK_PROOF_TERM"],
             "normalized_term": kv["OBELISK_NORM_TERM"],
-            "lambdapi_term": kv["OBELISK_LP_TERM"],
             "subject_reduction": True,
             "checker": "DependentTypeChecker",
         }, indent=2))
@@ -611,8 +605,6 @@ def cmd_theorem(
         print(f"  Proof Program    : {kv['OBELISK_PROOF_TERM']}")
     if normalize:
         print(f"  Normalized Term  : {kv['OBELISK_NORM_TERM']}")
-    if emit_lp:
-        print(f"  LambdaPi (.lp)   : {kv['OBELISK_LP_TERM']}")
     return 0
 
 
@@ -696,20 +688,6 @@ def cmd_odl_compile(target, entry=None, language="sml", output=None):
     return cmd_odl_entry(target, entry, "compile-" + language, output=output)
 
 
-def run_lp_export(sml_code: str, output: str) -> Tuple[int, str, str]:
-    """Install the certificate after the exporter completes all its checks."""
-    destination = os.path.abspath(output)
-    try:
-        with tempfile.TemporaryDirectory(dir=os.path.dirname(destination)) as work:
-            artifact = os.path.join(work, "certificate.lp")
-            result = run_polyml(f"val obeliskLPOutput = {sml_string(artifact)};\n" + sml_code)
-            if result[0] == 0:
-                os.replace(artifact, destination)
-            return result
-    except OSError as error:
-        return 1, "", str(error)
-
-
 def cmd_strict(names) -> int:
     """#8231: the MKTD2 membership of library records (program/mktd3/mktd2_classification.ML)."""
     modules = ["libs/unicodedefs.ML", "libs/system_names.ML", "mktd3/dependent_syntax.ML", "mktd3/dependent_eval.ML",
@@ -745,7 +723,6 @@ def cmd_compile(
     file_path: str,
     stage: Optional[str] = None,
     normalize: bool = False,
-    emit_lp: Optional[str] = None,
     as_json: bool = False,
     strict: bool = False,
 ) -> int:
@@ -762,14 +739,6 @@ def cmd_compile(
               "Use inspect SOURCE ENTRY to normalize an ODL declaration.", file=sys.stderr)
         return 2
 
-    if emit_lp is not None:
-        if not abs_path.endswith(".nbg"):
-            print("--emit-lp requires an NBG source file", file=sys.stderr)
-            return 2
-        if os.path.exists(emit_lp) and os.path.samefile(abs_path, emit_lp):
-            print("Certificate output would overwrite the NBG source", file=sys.stderr)
-            return 2
-
     if strict and not abs_path.endswith(".nbg"):
         print("--strict applies to NBG sources", file=sys.stderr)
         return 2
@@ -784,12 +753,6 @@ def cmd_compile(
               if #theory th = {required_stage} then ()
               else raise Fail (#name th ^ " declares " ^ theoryLevelToString (#theory th) ^
                                ", requested {required_stage}")) declarations;
-            """
-        lp_snippet = ""
-        if emit_lp:
-            lp_snippet = """
-            val thmTerms = List.map (fn (th: NBGSurfaceCompiler.CheckedTheorem) => (#name th, #proofTerm th)) declarations;
-            val _ = NBGDeduktiExporter.exportTheoremsToLPFile obeliskLPOutput thmTerms;
             """
         # [WHY] #8231: --strict also asks the MKTD2 question for each theorem the MKTD3 kernel
         # accepted (NBGKernelBridge.strictDeclarations).
@@ -816,10 +779,9 @@ def cmd_compile(
           print ("VERIFIED_ENTRY=" ^ name ^ "|" ^ theoryLevelToString theory ^ "|" ^ Int.toString proofSize ^ "|" ^
                  Int.toString normalizedSize ^ "|" ^ typeToString formula ^ "\\n")
         ) declarations;
-        {lp_snippet}
         {strict_snippet}
         """
-        rc, out, err = run_lp_export(sml_code, emit_lp) if emit_lp is not None else run_polyml(sml_code)
+        rc, out, err = run_polyml(sml_code)
         if rc != 0:
             for line in out.splitlines():
                 if line.startswith("SURFACE_CLOSEDNESS_FAILURE="):
@@ -856,7 +818,6 @@ def cmd_compile(
                 "checker": "DependentTypeChecker" + (" + strict pass (MKTD2)" if strict else ""),
                 "count": len(entries),
                 "theorems": entries,
-                "exported_lp": os.path.abspath(emit_lp) if emit_lp else None,
             }, indent=2))
             return 1 if not_strict else 0
         if strict:
@@ -868,8 +829,6 @@ def cmd_compile(
         print(f"[PASS] Compiled '{file_path}' via NBGSurfaceCompiler in Poly/ML 5.7.1 ({len(entries)} theorems verified):")
         for e in entries:
             print(f"  ✓ {e['name']:<28} : {e['formula']}  (AST: {e['proof_size']} -> norm: {e['normalized_size']})")
-        if emit_lp:
-            print(f"  ✓ Exported LambdaPi / Dedukti certificate -> {emit_lp}")
         return 0
 
     if abs_path.endswith(".odl"):
@@ -935,33 +894,6 @@ def cmd_quote(schema: str, ambient: str = "Fau") -> int:
     print(f"  Description      : {desc}")
     print(f"  Spliced Formula  : {kv.get('QUOTE_SPLICED_TYPE', '')}")
     print(f"  Generated Proof  : {kv.get('QUOTE_PROOF_TERM', '')}")
-    return 0
-
-
-def cmd_export_lp(input_nbg: Optional[str] = None, output_lp: Optional[str] = None) -> int:
-    out_path = os.path.abspath(output_lp or os.path.join(EXPORT_DIR, "nbg_propositions_as_types.lp"))
-    preamble = build_nbg_load_preamble()
-    if input_nbg:
-        if not input_nbg.endswith(".nbg"):
-            sys.stderr.write("[ERROR] Export input must be a .nbg file.\n")
-            return 1
-        return cmd_compile(input_nbg, emit_lp=out_path)
-    else:
-        sml_code = f"""
-        {preamble}
-        val _ = List.app (fn (name, prf) =>
-          case NBGKernelBridge.elaborateAndCheck (name, NBGCompiler.MK_Impredicative, prf) of
-            NONE => ()
-          | SOME msg => raise Fail ("MKTD3 kernel rejected " ^ name ^ ": " ^ msg)
-        ) NBGDeduktiExporter.certifiedNBGTheorems;
-        val _ = NBGDeduktiExporter.exportNBGCertificateToFile obeliskLPOutput;
-        val _ = print ("LP_EXPORT_DONE=" ^ Int.toString (List.length NBGDeduktiExporter.certifiedNBGTheorems) ^ "\\n");
-        """
-    rc, out, err = run_lp_export(sml_code, out_path)
-    if rc != 0:
-        sys.stderr.write(f"[ERROR] Failed to export Dedukti/Lambdapi certificate:\n{out}\n{err}\n")
-        return 1
-    print(f"[PASS] Exported Dedukti / LambdaPi proof certificate -> {out_path}")
     return 0
 
 
@@ -1186,7 +1118,6 @@ def build_arg_parser() -> argparse.ArgumentParser:
                            help="Language generated from ODL")
     p_compile.add_argument("--stage", default=None, choices=["nbg", "mk", "tarski"], help="NBG theory stage")
     p_compile.add_argument("--normalize", action="store_true", help="Normalize proof terms and check subject reduction")
-    p_compile.add_argument("--emit-lp", default=None, help="Output path for Dedukti / LambdaPi (.lp) certificate")
     p_compile.add_argument("--json", action="store_true", help="Output machine-readable JSON")
     p_compile.add_argument("--strict", action="store_true",
                            help="Also check each theorem against the strict rules of MKTD2")
@@ -1199,7 +1130,6 @@ def build_arg_parser() -> argparse.ArgumentParser:
     p_thm.add_argument("--stage", default=None, choices=["nbg", "mk", "tarski"], help="Override theory stage")
     p_thm.add_argument("--normalize", action="store_true", help="Print normalized proof term")
     p_thm.add_argument("--show-term", action="store_true", help="Print full proof program AST")
-    p_thm.add_argument("--emit-lp", action="store_true", help="Print LambdaPi / Dedukti proof term")
     p_thm.add_argument("--json", action="store_true", help="Output machine-readable JSON")
 
     p_list = sub.add_parser("list", help="List theorem candidates and Stage III quotation schemas")
@@ -1209,10 +1139,6 @@ def build_arg_parser() -> argparse.ArgumentParser:
     p_quote = sub.add_parser("quote", help="Evaluate & type-check a Stage III quoted meta-schema under Tarski stratification")
     p_quote.add_argument("schema", help="Schema name (separation_russell, lem, contraposition, binary_inter, eq_refl, eq_sym, syllogism)")
     p_quote.add_argument("--ambient", default="Fau", choices=["Tau", "Fau", "Qau", "Wau"], help="Ambient Tarski theory level")
-
-    p_lp = sub.add_parser("export-lp", help="Export Dedukti / LambdaPi (.lp) proof certificate")
-    p_lp.add_argument("--input", default=None, help="Optional input .nbg file (defaults to built-in NBG stdlib)")
-    p_lp.add_argument("--output", default=None, help="Output .lp path")
 
     sub.add_parser("bundle", help="Export certificates and the unfolded bundle generated/export/obelisk_unfolded.ML")
     sub.add_parser("build", help="Alias for 'bundle'")
@@ -1305,7 +1231,6 @@ def main(argv: Optional[List[str]] = None) -> int:
             stage=args.stage,
             normalize=args.normalize,
             show_term=args.show_term,
-            emit_lp=args.emit_lp,
             as_json=args.json,
         )
     if args.subcommand in ("inspect", "interpret", "extract"):
@@ -1317,8 +1242,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         entry = args.entry if args.entry is not None else args.named_entry
         # `check FILE.odl` and --json report the declarations; `compile` generates code.
         if args.target.endswith(".odl") and not args.json:
-            if args.stage or args.normalize or args.emit_lp or args.strict:
-                parser.error("--stage, --normalize, --emit-lp and --strict do not apply to ODL")
+            if args.stage or args.normalize or args.strict:
+                parser.error("--stage, --normalize and --strict do not apply to ODL")
             return cmd_odl_compile(args.target, entry, args.language, args.output)
         if entry is not None or args.output is not None:
             parser.error("an entry name and -o apply only to ODL sources")
@@ -1326,7 +1251,6 @@ def main(argv: Optional[List[str]] = None) -> int:
             args.target,
             stage=args.stage,
             normalize=args.normalize,
-            emit_lp=args.emit_lp,
             as_json=args.json,
             strict=args.strict,
         )
@@ -1374,8 +1298,6 @@ def main(argv: Optional[List[str]] = None) -> int:
         return rc
     if args.subcommand == "quote":
         return cmd_quote(args.schema, ambient=args.ambient)
-    if args.subcommand == "export-lp":
-        return cmd_export_lp(input_nbg=args.input, output_lp=args.output)
     if args.subcommand in ("bundle", "build"):
         return cmd_bundle()
 

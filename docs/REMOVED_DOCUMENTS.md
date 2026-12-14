@@ -265,3 +265,6 @@ theorems of `examples/cognitive_synthesis_theorems.nbg` that used them were remo
   loaded; `program/libs/main.ML`: loaded, but nothing called `LibsMain.main`.
 - `program/run_afterwards.sh` (2026-12-13): an exact copy of `program/build.sh`, called by nothing;
   `program/tmp/`: an empty folder.
+- `program/nbg/nbg_dedukti_exporter.ML`, `program/site/export_dedukti.ML`, `export/*.lp` and the CLI options
+  `--emit-lp` and `export-lp` (2026-12-14): text in the syntax of Lambdapi that neither Lambdapi nor
+  Dedukti ever read, so it was evidence of nothing.

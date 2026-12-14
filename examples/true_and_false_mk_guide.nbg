@@ -104,9 +104,7 @@ theorem thm_russell_not_set : Set({ x | x in x -> Bot }) -> Bot =
    (the proof term of `DOPairProjSpec` from Part I).
 
    WHY NO SetSort WITNESS IS NEEDED: `[A, B]_D` is a Dunaev Tagged Ordered
-   Pair -- an axiom of the kernel (`EAxDOPairProj`), see also
-   `export/nbg_propositions_as_types.lp`
-   (`nbg_ax_dunaev_pair_proj`). The kernel constructor `dunaev_proj` accepts
+   Pair -- an axiom of the kernel (`EAxDOPairProj`). The kernel constructor `dunaev_proj` accepts
    ARBITRARY classes A and B and directly returns the conjunction
    `pr1([A, B]_D) = A /\ pr2([A, B]_D) = B`. No Kuratowski-style SetSort
    obligation (like `Set(A)`, `Set(B)`, or packing into an
