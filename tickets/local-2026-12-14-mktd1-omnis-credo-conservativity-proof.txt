@@ -6,7 +6,12 @@
 
 **Correction (2026-12-14):** the statement below that no attack test exists is false. Cases (a) to (c) are
 covered by `tests/kernel_omnis_open.ML` and `tests/kernel_proof_aliases.ML` (gate slices f, h, k, n).
-Case (d), `InT` with an unchecked general definition, has not been checked.
+Case (d), `InT` with an unchecked general definition, is covered by `tests/kernel_in_t_unchecked.ML`
+(2026-12-14): the kernel refuses it directly, through aliases of the definition, under other rules, in
+proof aliases and in named theorems, also in `derive` and `check`.
+Plan item 4, partly: the theorem "Syntactic conservativity of checked definitions" in
+`docs/rules/mktd1_rules.tex` claimed more than its proof shows (the translation does not commute with
+`Omnis`). It is now limited to formulas without quotations. Conservativity with quotations is open.
 **Labels:** goals-2026-11-30, priority:high, repo:set_theory_prover, MKTD1, reflection, metatheory, soundness
 
 ## Description

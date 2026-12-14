@@ -363,24 +363,31 @@ see also \indexentry{thm_simple_conditional_true}, \indexentry{thm_simple_condit
 
 \begin{theorem}[Syntactic conservativity of checked definitions]
 Let $\T_0$ be the base calculus without defined symbols and $\T_1$ its extension by definitions of
-forms 1--5 accepted by \code{KernelDefinitions}. Then $\T_1$ is a conservative extension of $\T_0$,
-and every formula $e$ of $\T_1$ has a $\T_0$-translation $e^*$ such that $\T_1$ derives
-$e\leftrightarrow e^*$.
+forms 1--5 accepted by \code{KernelDefinitions}. Consider only formulas without quotations, variables
+for codes, $\varepsilon$ and explicit substitution, and derivations in which all formulas are of this
+kind; they do not use $\proofctor{Omnis}$, $\proofctor{Credo}$ or unchecked postulates. For these, $\T_1$
+is a conservative extension of $\T_0$, and every formula $e$ of $\T_1$ has a $\T_0$-translation $e^*$
+such that $\T_1$ derives $e\leftrightarrow e^*$.
 \end{theorem}
 \begin{proof}
 Form~3 reduces to form~2 with $t_f = \{z\mid z\set\wedge\varphi_f\}$ by $\proofctor{ComprAx}$ and
 extensionality (for $\omega$, $z\set$ follows from $\forall q\,(\mathsf{Ind}(q)\to z\in q)$ at
 $q=V$); forms~4 and~5 are instances of forms~1 and~2 parameterized by an object-level formula.
-Define $e^*$ by replacing, innermost first, every defined head outside quotations by its definiens
+Define $e^*$ by replacing, innermost first, every defined head by its definiens
 with capture-avoiding substitution. Termination follows from the strict registration order
 (acyclicity), and capture-freeness from closedness of each definiens outside its parameters. Then
 $e^*=e$ for $e$ in $\T_0$; $(\cdot)^*$ commutes with capture-avoiding substitution on object-level
 syntax; the translation of every defining axiom is either a propositional tautology or an instance
-of $\proofctor{ComprAx}$ and extensionality; and every other axiom and inference rule of $\T_0$ is
-closed under $(\cdot)^*$. Induction on $\T_1$-derivations yields $\T_0\vdash S^*$ whenever
+of $\proofctor{ComprAx}$ and extensionality; and every other axiom and inference rule used in these
+derivations is closed under $(\cdot)^*$. Induction on $\T_1$-derivations yields $\T_0\vdash S^*$ whenever
 $\T_1\vdash S$, establishing conservativity; unfolding the defining equivalences in $\T_1$ derives
 $e\leftrightarrow e^*$.
 \end{proof}
+The proof does not extend to $\proofctor{Omnis}$. From a derivation of $u$ this rule gives a statement
+about the text of $u$, and the translated derivation gives the statement about the text of $u^*$, which
+is another statement if $u$ contains a defined symbol. For derivations with quotations we claim no
+conservativity here; their soundness is the subject of the models paper. More details are in
+\sitelink{papers/extension_by_definitions.pdf}{\emph{Extension by Definitions}}.
 
 \paragraph{Named theorem citations ($\proofctor{Thm}$).}
 Calling \code{Thm.name\_theorem nm th} records an already checked theorem \code{th} in an internal
