@@ -1,0 +1,86 @@
+(* Induction on cardinals by the three cases zero, successor and limit.
+
+   thm_cardinal_induction_by_cases:  if {} is in P, if SuccCard(k) is in P for every cardinal k in P,
+     and if every limit cardinal k is in P as soon as all smaller cardinals are in P, then every
+     cardinal that is a set is in P.  A limit cardinal is a cardinal that is not empty and not
+     SuccCard(m) for any cardinal m.
+   thm_limit_cardinal_closed:  for a limit cardinal k:for every cardinal m in k,
+     SuccCard(m) is in k.  *)
+local
+  open GlobVar ThmWithPrf SeqKit CardinalKit
+  val S = eSuccCard
+  val onTrans = fwd (unf def_transitive_class_cert [on]) thm_on_is_transitive
+  fun subject m = #1 (dest_in (concl m))
+  fun successorOf k = Ex vm (And (In (EVar vm) on) (And (isCard (EVar vm)) (Eq k (S (EVar vm)))))
+  fun limit k = And (Neg (Eq k emp)) (Neg (successorOf k))
+  (* a in On  ==>  a in SuccCard(a) *)
+  fun inOwnSuccessor onA =
+    let val a = subject onA
+    in bwd (elem def_successor_cardinal_cert [a] a) (andI (in_set onA) (andI onA (leRefl (gl_of onA) a))) end
+in
+  val thm_cardinal_induction_by_cases = law1 "thm_cardinal_induction_by_cases" vP (fn P =>
+    let
+      val k = EVar vk and m = EVar vm
+      val zero = In emp P
+      val succ = Fa vk (Impl (In k on) (Impl (isCard k) (Impl (In k P) (In (S k) P))))
+      val smaller = Fa vm (Impl (In m k) (Impl (isCard m) (In m P)))
+      val lim = Fa vk (Impl (In k on) (Impl (isCard k) (Impl (limit k) (Impl smaller (In k P)))))
+    in suppose [] zero (fn hz => suppose (gl_of hz) succ (fn hs => suppose (gl_of hs) lim (fn hl =>
+      let
+        val g0 = gl_of hl
+        val step = generalize vk (fn a =>
+          suppose g0 (In a on) (fn onA => suppose (gl_of onA) (isCard a) (fn cardA =>
+            let
+              val below = Fa vm (Impl (In m a) (Impl (isCard m) (In m P)))
+            in suppose (gl_of cardA) below (fn earlier =>
+              let
+                val g = gl_of earlier
+                val isZero = Eq a emp and isSucc = successorOf a
+                val g1 = Neg isZero :: g
+              in cases g isZero
+                (let val e = hyp (isZero :: g) isZero in rw (eqSym e) (In a P) (at hz e) end)
+                (cases g1 isSucc
+                  (choose (hyp (isSucc :: g1) isSucc) (fn b => fn info =>
+                    let
+                      val onB = andE1 info and cardB = andE1 (andE2 info) and e = andE2 (andE2 info)
+                      val bInA = rw (eqSym e) (In b a) (inOwnSuccessor onB)
+                      val bP = use (use (allE (at earlier info) [b]) bInA) cardB
+                      val next = use (use (use (allE (at hs info) [b]) onB) cardB) bP
+                    in rw (eqSym e) (In a P) next end))
+                  (let
+                     val g2 = Neg isSucc :: g1
+                     val both_ = andI (hyp g2 (Neg isZero)) (hyp g2 (Neg isSucc))
+                   in use (use (use (use (allE (at hl both_) [a]) (at onA both_)) (at cardA both_)) both_)
+                        (at earlier both_) end)) end) end)))
+      in use (allE (at thm_cardinal_induction hl) [P]) step end))) end)
+
+  val thm_limit_cardinal_closed = law1 "thm_limit_cardinal_closed" vk (fn k =>
+    suppose [] (And (In k on) (isCard k)) (fn hk => suppose (gl_of hk) (limit k) (fn hl =>
+      generalize vm (fn m => suppose (gl_of hl) (And (In m k) (isCard m)) (fn hm =>
+        let
+          val g = gl_of hm
+          val onK = at (andE1 hk) hm
+          fun own c h = fwd (freshAll thm_cardinal_iff_own_cardinality [c]) h
+          val eqK = own k (at (andE2 hk) hm) and eqM = own m (andE2 hm)
+          val member = rw (eqSym eqK) (In (CCard m) (CCard k)) (rw (eqSym eqM) (In (CCard m) k) (andE1 hm))
+          val less = bwd (freshAll thm_class_less_iff_cardinality_member [m,k]) member
+          val above = use (freshAll thm_successor_cardinal_least [m,k]) less
+          val T = S m
+          val eqT = own T (at (freshAll thm_successor_cardinal_is_cardinal [m]) hm)
+          val sub0 = fwd (freshAll thm_class_le_iff_cardinality_sub [T,k]) above
+          val sub = rw eqK (Sub T k) (rw eqT (Sub T (CCard k)) sub0)
+          val onT = use (freshAll thm_successor_cardinal_in_on [m]) (in_set (andE1 hm))
+          val onM = andE1 (andE2 (fwd (elem def_successor_cardinal_cert [m] m)
+                      (inOwnSuccessor (into (use (allE (at onTrans onK) [k]) onK) (andE1 hm)))))
+          val tri = use (allE (use (freshAll lem_ordinal_trichotomy [T]) onT) [k]) onK
+          val (l,rest) = dest_or (concl tri)
+          val (e,r) = dest_or rest
+          val gr = rest :: g
+          val goal = In T k
+        in orE tri (hyp (l :: g) l)
+             (orE (hyp gr rest)
+               (let val h = hyp (e :: gr) e
+                in botE (negE (andE2 (at hl h)) (exI (successorOf k) m (andI (at onM h) (andI (at (andE2 hm) h) (eqSym h))))) goal end)
+               (let val h = hyp (r :: gr) r
+                in botE (negE (lift (gl_of h) (freshAll thm_not_in_self [k])) (into sub h)) goal end)) end)))))
+end;

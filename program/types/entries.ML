@@ -2343,6 +2343,8 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_functions_on_product", checked_class_law "The power of a power: a function of two arguments is a function to functions" thm_functions_on_product),
   ("thm_functions_on_sum", checked_class_law "The power with a sum as exponent is the product of the powers" thm_functions_on_sum),
   ("thm_two_valued_functions", checked_class_law "The functions from X to a class of two sets are as many as the subsets of X" thm_two_valued_functions),
+  ("thm_cardinal_induction_by_cases", checked_class_law "Induction on cardinals: zero, successor, limit" thm_cardinal_induction_by_cases),
+  ("thm_limit_cardinal_closed", checked_class_law "A limit cardinal is closed under the successor cardinal" thm_limit_cardinal_closed),
   ("thm_closed_class_is_tight", checked_class_law "A transitive class closed under pairs, powers and indexed unions is tight" thm_closed_class_is_tight),
   ("thm_class_universe_iff_grothendieck", checked_class_law "The class-universes are the Grothendieck universes that contain omega" thm_class_universe_iff_grothendieck),
   ("thm_class_universe_cardinality", checked_class_law "The cardinality of a universe is its class of ordinals" thm_class_universe_cardinality),

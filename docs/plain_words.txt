@@ -951,6 +951,12 @@ Let X and Y be sets. The class of functions from the disjoint sum of X and Y to 
 @ thm_two_valued_functions
 Let X be a set and let p and q be two different sets. Then the class of functions from X to the pair of p and q has the same cardinality as the power class of X.
 
+@ thm_cardinal_induction_by_cases
+Let P be a class that contains the empty set, that contains the successor cardinal of each cardinal in P, and that contains each limit cardinal below which all cardinals are in P. Then every cardinal that is a set is in P. A limit cardinal is a nonempty cardinal that is not the successor cardinal of a cardinal.
+
+@ thm_limit_cardinal_closed
+Let k be a limit cardinal that is a set. Then for every cardinal m in k the successor cardinal of m is in k.
+
 @ thm_closed_class_is_tight
 A transitive class that is closed under pairs, power classes and unions of families indexed by its members is tight: its members are exactly its subclasses of smaller size.
 

@@ -189,6 +189,8 @@ struct
     | "thm_functions_on_product" => SOME thm_functions_on_product
     | "thm_functions_on_sum" => SOME thm_functions_on_sum
     | "thm_two_valued_functions" => SOME thm_two_valued_functions
+    | "thm_cardinal_induction_by_cases" => SOME thm_cardinal_induction_by_cases
+    | "thm_limit_cardinal_closed" => SOME thm_limit_cardinal_closed
     | "thm_closed_class_is_tight" => SOME thm_closed_class_is_tight
     | "thm_class_universe_iff_grothendieck" => SOME thm_class_universe_iff_grothendieck
     | "thm_class_universe_cardinality" => SOME thm_class_universe_cardinality

@@ -454,6 +454,8 @@ The names with links are theorems of the \MKTDone{} library. The definitions at 
 definitions of the kernel. The following theorems belong to the paper's statements:
 \begin{itemize}[nosep]
 \item Theorem~\ref{thm:strong}: \kernelthm{thm_cardinal_induction}.
+\item Theorem~\ref{thm:zsl}: \kernelthm{thm_cardinal_induction_by_cases}. If $\lambda$ is a limit cardinal, then
+$\mu^+<\lambda$ for every cardinal $\mu<\lambda$: \kernelthm{thm_limit_cardinal_closed}.
 \item Theorem~\ref{thm:size}, for a class of sets instead of a formula: \kernelthm{thm_induction_on_set_size}.
 \item The order of sizes: \kernelthm{thm_cantor_bernstein}, \kernelthm{thm_class_size_comparable}, \kernelthm{thm_class_less_iff_cardinality_member}.
 \item Cantor's theorem: \kernelthm{thm_cantor}; the class $\Cn$ is proper: \kernelthm{thm_set_cardinals_proper}.
@@ -489,7 +491,7 @@ $A\subseteq\bigcup S$ and every member of the set $S$ is smaller than $A$: \kern
 \item $\omega$ is closed under the ordinal operations: \kernelthm{thm_omega_closed_under_sum},
 \kernelthm{thm_omega_closed_under_product}.
 \end{itemize}
-The other induction principles, the other theorems on cofinality, and
+Theorems~\ref{thm:aleph} and~\ref{thm:all}, the other theorems on cofinality, and
 Theorem~\ref{thm:vk} without its cited part are proved on paper only. In
 \MKTDthree{}, which has no axiom of replacement or limitation of size, the theorems about
 all ordinals and cardinals are not claimed.
