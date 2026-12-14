@@ -310,8 +310,12 @@ struct
   fun unfolded ty p = asT (unfoldStatement ty) p
 
   fun apply f args = List.foldl (fn (a, f') => App (f', a)) f args
-  (* the proof of an earlier record, applied *)
-  fun cite (th: TheoremRecord) args = apply (#proofProgram th) args
+  (* An earlier record, applied. [WHY] The proof names the record instead of repeating its proof
+     (2026-12-14): repeated proofs were checked again at every use, and the cost multiplied along a
+     chain of citations. A record is checked in the context of the records before it
+     (VerifiedTheorems.citationContext), so a proof cannot cite itself. *)
+  fun cite (th: TheoremRecord) args =
+    apply (case #proofProgram th of Const c => Const c | _ => Const (#name th)) args
   fun lamClasses xs body = List.foldr (fn (x, b) => Lam (x, TClass, b)) body xs
   fun forallClasses xs body = List.foldr (fn (x, b) => Pi (x, TClass, b)) body xs
 

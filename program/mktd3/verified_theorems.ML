@@ -474,8 +474,31 @@ struct
       | _ => acc
     end
 
+  fun recordNamed (c: string) : TheoremRecord option =
+    List.find (fn (r: TheoremRecord) => #name r = c) allTheorems
+
+  (* the records that a term cites, directly or through other records, each once *)
+  fun recordsCitedIn (tm: Term) : TheoremRecord list =
+    let
+      fun close seen [] = List.rev seen
+        | close seen (c :: rest) =
+            if List.exists (fn (r: TheoremRecord) => #name r = c) seen then close seen rest
+            else case recordNamed c of
+                   SOME r => close (r :: seen) (DependentEval.constsOf (#proofProgram r) @ rest)
+                 | NONE => close seen rest
+    in close [] (DependentEval.constsOf tm) end
+
+  (* the context of a record's check: the postulates, then the records before it, as constants *)
+  fun citationContext (th: TheoremRecord) : Context =
+    let
+      fun before [] = []
+        | before ((r: TheoremRecord) :: rest) =
+            if #name r = #name th then [] else (#name r, #statement r) :: before rest
+    in globalTheoremContext @ before allTheorems end
+
   fun axiomsUsed (th: TheoremRecord) : string list =
-    axiomsUsedInTerm (#proofProgram th) []
+    List.foldl (fn (r: TheoremRecord, acc) => axiomsUsedInTerm (#proofProgram r) acc)
+      (axiomsUsedInTerm (#proofProgram th) []) (recordsCitedIn (#proofProgram th))
 
   fun proofKind (th: TheoremRecord) : ProofKind =
     if nameIn definitionalTheoremNames (#name th) then Definitional
@@ -547,7 +570,7 @@ struct
          Universe i or Prop) before the proof is checked against it; previously an
          ill-formed statement (e.g. one using an undeclared constant) could pass. *)
       val _ = sortOf globalTheoremContext (#statement th)
-      val _ = check globalTheoremContext (#proofProgram th) (#statement th)
+      val _ = check (citationContext th) (#proofProgram th) (#statement th)
     in
       Verified {
         id = #id th,
@@ -888,7 +911,15 @@ struct
   fun selectedName (n : string) : bool =
     case !mktd3CheckSelection of NONE => true | SOME w => w n
   val selectedRecords : TheoremRecord list =
-    List.filter (fn (r : TheoremRecord) => selectedName (#name r)) allTheorems
+    let
+      val named = List.filter (fn (r : TheoremRecord) => selectedName (#name r)) allTheorems
+      (* a proof that cites a record is no proof until that record is checked too *)
+      val cited = if not selectionActive then []
+                  else List.concat (List.map (fn (r : TheoremRecord) => recordsCitedIn (#proofProgram r)) named)
+      fun isIn l (r : TheoremRecord) = List.exists (fn (q : TheoremRecord) => #name q = #name r) l
+    in
+      List.filter (fn r => isIn named r orelse isIn cited r) allTheorems
+    end
   val usedConstants : string list =
     let
       fun addU (x, acc) = if List.exists (fn y => y = x) acc then acc else x :: acc

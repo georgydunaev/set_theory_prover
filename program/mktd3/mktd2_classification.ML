@@ -18,7 +18,7 @@ struct
 
   fun classifyRecord (th : VerifiedTheorems.TheoremRecord) : membership =
     let
-      val ctx = VerifiedTheorems.globalTheoremContext
+      val ctx = VerifiedTheorems.citationContext th
       val (ps1, v1) = strictSchema ctx (#statement th)
       val (ps2, v2) = strictSchema ctx (#proofProgram th)
     in
