@@ -238,6 +238,7 @@ thm_set_cardinals_proper
 thm_power_class_monotone
 thm_power_class_cardinality_cong
 def_successor_cardinal
+def_limit_cardinal
 def_functions_class
 thm_successor_cardinal_ordinal
 thm_successor_cardinal_set

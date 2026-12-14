@@ -2331,6 +2331,7 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_power_class_monotone", checked_class_law "Power classes preserve the order of sizes" thm_power_class_monotone),
   ("thm_power_class_cardinality_cong", checked_class_law "Power classes preserve equality of cardinalities" thm_power_class_cardinality_cong),
   ("def_successor_cardinal", named_definition "The successor cardinal of a class: the ordinals that inject into it" def_successor_cardinal_cert),
+  ("def_limit_cardinal", named_definition "A limit cardinal: a nonempty cardinal that is not a successor cardinal" def_limit_cardinal_cert),
   ("def_functions_class", named_definition "The class of functions from a class X to a class A" def_functions_class_cert),
   ("thm_successor_cardinal_ordinal", checked_class_law "The successor cardinal is an ordinal class" thm_successor_cardinal_ordinal),
   ("thm_successor_cardinal_set", checked_class_law "Hartogs: the ordinals that inject into a set form a set" thm_successor_cardinal_set),

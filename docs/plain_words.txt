@@ -807,6 +807,9 @@ The class of functions from X to A: the functions f whose domain is X and with f
 @ def_successor_cardinal
 The successor cardinal of X is the class of all ordinals that inject into X.
 
+@ def_limit_cardinal
+A limit cardinal is a nonempty cardinal that is not the successor cardinal of a cardinal in On.
+
 @ thm_successor_cardinal_ordinal
 The successor cardinal of any class is an ordinal class.
 
@@ -967,7 +970,7 @@ Let X and Y be sets. The class of functions from the disjoint sum of X and Y to 
 Let X be a set and let p and q be two different sets. Then the class of functions from X to the pair of p and q has the same cardinality as the power class of X.
 
 @ thm_cardinal_induction_by_cases
-Let P be a class that contains the empty set, that contains the successor cardinal of each cardinal in P, and that contains each limit cardinal below which all cardinals are in P. Then every cardinal that is a set is in P. A limit cardinal is a nonempty cardinal that is not the successor cardinal of a cardinal.
+Let P be a class that contains the empty set, that contains the successor cardinal of each cardinal in P, and that contains each limit cardinal below which all cardinals are in P. Then every cardinal that is a set is in P.
 
 @ thm_limit_cardinal_closed
 Let k be a limit cardinal that is a set. Then for every cardinal m in k the successor cardinal of m is in k.

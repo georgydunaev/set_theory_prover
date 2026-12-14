@@ -384,6 +384,7 @@ struct
       def_ordinal_power_map_cert,
       def_ordinal_power_cert,
       def_successor_cardinal_cert,
+      def_limit_cardinal_cert,
       def_functions_class_cert,
       def_indexed_union_closed_cert,
       def_v_stage_laws_cert,

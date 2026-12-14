@@ -90,6 +90,7 @@ def_ordinal_product
 def_ordinal_power_map
 def_ordinal_power
 def_successor_cardinal
+def_limit_cardinal
 def_functions_class
 == Closure properties and universes
 def_hereditary_class
