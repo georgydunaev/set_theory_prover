@@ -1,6 +1,8 @@
 # ASTRA-06: MKTD1, plan to derive `UnionSetAx` from limitation of size (Levy)
 
-Status: open: typed lemma-chain file and kernel validation remain required; UnionSetAx is retained
+Status: closed (2026-12-14): not derivable as stated. `SizeLimAx` compares cardinals and, with the other
+class axioms but without `TarskiAx`, does not prove unions (`docs/papers/union_and_size.tex`, paper proof). `thm_union` is
+proved from `TarskiAx`; `thm_tightness_implies_union` proves it from tightness of V without `TarskiAx`.
 
 ## Background
 

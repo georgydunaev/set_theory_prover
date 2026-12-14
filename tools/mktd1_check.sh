@@ -10,7 +10,7 @@
 # Poly/ML error; exit 0 only if every file loaded without an error.
 #
 # The kernel and the library are loaded from the heap that tools/heap_debug.sh saves (the full
-# MKTD1 load, every library proof checked while saving): the first run saves it (~6 min, once per
+# MKTD1 load, every library proof checked while saving): the first run saves it (under 1 min, once per
 # change of program/), later runs take seconds. Tutorial: docs/tutorials/mktd1_tutorial.tex.
 set -euo pipefail
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

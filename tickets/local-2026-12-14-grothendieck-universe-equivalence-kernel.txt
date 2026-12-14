@@ -2,7 +2,13 @@
 
 **Project:** set_theory_prover
 **Importance:** 8/10 (goal 7 target (c); feeds goal 1 core-boundary marking and the #8114 axiom table)
-**State:** opened
+**State:** opened; the equivalence is proved (2026-12-14)
+
+**Progress:**
+- Plan items 1 and 2 (first two lemmas): `thm_class_universe_iff_grothendieck` in
+  `program/types/grothendieck_universe.ML`, accepted by the kernel in a full load.
+- `lem_Vk`: `thm_class_universe_eq_von_neumann_stage` existed already.
+- Open: `lem_height` (the height of a universe is regular and a strong limit).
 **Labels:** goals-2026-11-30, priority:high, repo:set_theory_prover, MKTD1, library, universes, TarskiAx
 
 ## Description

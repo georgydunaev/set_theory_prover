@@ -3,6 +3,10 @@
 **Project:** set_theory_prover
 **Importance:** 9/10 (goal 2 "evidence that the kernels check correctly" and goal 5 "extensions justified"; this is the single largest unsoundness risk in the core)
 **State:** opened
+
+**Correction (2026-12-14):** the statement below that no attack test exists is false. Cases (a) to (c) are
+covered by `tests/kernel_omnis_open.ML` and `tests/kernel_proof_aliases.ML` (gate slices f, h, k, n).
+Case (d), `InT` with an unchecked general definition, has not been checked.
 **Labels:** goals-2026-11-30, priority:high, repo:set_theory_prover, MKTD1, reflection, metatheory, soundness
 
 ## Description

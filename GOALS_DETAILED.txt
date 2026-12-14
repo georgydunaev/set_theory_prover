@@ -266,7 +266,7 @@ How to tell it is achieved.
     (tools/check_references.py).
   - The commit that adds a theorem names the chapter or the kernel question that uses it.
 
-Tickets: AstraTasks ASTRA-06; new tickets when (a) to (d) start.
+Tickets: new tickets when (b) and (d) start.
 
 
 8. READABLE FOR MATHEMATICIANS (AIM A)

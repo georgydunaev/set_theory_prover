@@ -14,12 +14,11 @@ Status: in progress; task creation and baseline setup are not mathematical compl
    preservation. The theorem for the reference calculus remains a separate question.
 3. **ASTRA-F01** in `../../foundations/AstraTasks/`: check the dependency chain of
    Levy's argument, especially global choice and ordinal enumeration without union.
-   This is a prerequisite for ASTRA-06, not something to assume from its task wording.
 4. After reviewing the audit: **ASTRA-01** and **ASTRA-05** produce proposals for
    review; **ASTRA-02**, **ASTRA-03**, and **ASTRA-04** must expose unproved hypotheses
    rather than force the requested theorem to hold.
-5. **ASTRA-06** follows the F01 dependency review and available SML validation.
-   Keep `UnionSetAx` until the separately authorized retirement step.
+5. **ASTRA-06** is closed: the union theorem does not follow from the kernel's size axiom without Tarski's
+   axiom (`docs/papers/union_and_size.tex`).
 6. Remaining book tasks: F02, F04, F03, then F05, as recommended by their README.
 
 ## New work prompted by inspection

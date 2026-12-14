@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # set_theory_prover/tools/heap_debug.sh -- debug the site generators from a saved Poly/ML heap.
 #
-#   bash tools/heap_debug.sh save            # load html_common.ML + newchecker.ML once (~6 min),
+#   bash tools/heap_debug.sh save            # load html_common.ML + newchecker.ML once (under 1 min on a free machine),
 #                                            # save build/heap/mktd1.<fingerprint>.state
 #   bash tools/heap_debug.sh gen [FILE.ML..] # load the saved state, then use FILE.ML... (default:
 #                                            # MKTD1_html_generator.ML), skipping
