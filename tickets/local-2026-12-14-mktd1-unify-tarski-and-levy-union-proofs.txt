@@ -8,7 +8,7 @@
 - `thm_union` has one derivation, from Tarski's axiom (`program/types/union_from_tarski.ML`).
 - The derivation asked for here does not exist: without `TarskiAx`, the other class axioms do not prove
   that the union of a set is a set. `SizeLimAx` compares `|X|` with `|V|`, and `|V| = On` if V injects into no
-  ordinal. Countermodel: `docs/papers/union_and_size.tex` (a paper proof; no second reader yet).
+  ordinal. Countermodel: `docs/papers/math/union_and_size.tex` (a paper proof; no second reader yet).
 - What holds: if V is tight, unions follow without `TarskiAx`. The kernel accepts this:
   `thm_tightness_implies_union` (`program/types/union_from_tightness.ML`), a separate entry.
 - Levy's chapter starts from a stronger size axiom, so it does not contradict this.

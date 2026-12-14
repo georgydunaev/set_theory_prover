@@ -1727,7 +1727,7 @@ fun union_thm_entry () : Entry =
   field_title       = "The union of a set is a set",
   field_yty         = YThm,
   field_data        = DFm (thm_to_entry_fm thm_union_set_from_tarski),
-  field_opt_comment = SOME "Proved from Tarski's axiom (axm_tarski_universes): a set x lies in a universe u; u is transitive, so the union of x is a subclass of u, and a subclass of a set is a set (axm_heredity). Without Tarski's axiom it follows if V is tight (thm_tightness_implies_union), but not from the other class axioms (docs/papers/union_and_size.tex).",
+  field_opt_comment = SOME "Proved from Tarski's axiom (axm_tarski_universes): a set x lies in a universe u; u is transitive, so the union of x is a subclass of u, and a subclass of a set is a set (axm_heredity). Without Tarski's axiom it follows if V is tight (thm_tightness_implies_union), but not from the other class axioms (docs/papers/math/union_and_size.tex).",
   field_cmd         = Unit_id
 };
 

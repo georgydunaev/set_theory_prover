@@ -1,5 +1,8 @@
-% set_theory_prover/docs/papers/common.tex: the shared preamble of the papers of this directory.
-% Build and publish all papers: bash tools/build_models.sh --papers [--publish]  (every *.tex here
+% set_theory_prover/docs/papers/common.tex: the shared preamble of the papers.
+% A paper is docs/papers/<part>/<name>.tex; the part is math (mathematics, names no system) or one of
+% nbgt, base, mktd1, mktd2, mktd3 (that system only): tools/site_sections.py, checked by
+% python3 tools/papers_index.py --check.
+% Build and publish all papers: bash tools/build_models.sh --papers [--publish]  (every <part>/*.tex
 % that has a \documentclass; a paper that fails to build does not stop the others).
 %
 % A paper starts like this:

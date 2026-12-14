@@ -1,0 +1,14 @@
+"""The six parts of the site's sections: mathematics and the five systems, in display order.
+
+A document belongs to exactly one part (docs/PRESENTATION_RULES.md, "One document, one part").
+The key is the name of the folder docs/papers/<key>/, of the pages glossary/<key>.html and
+decisions/<key>.html, and of the tag in docs/glossary.txt and docs/decisions.txt."""
+
+MATH = "math"
+SECTIONS = [(MATH, "Mathematics"), ("nbgt", "NBGT"), ("base", "BASE"),
+            ("mktd1", "MKTD1"), ("mktd2", "MKTD2"), ("mktd3", "MKTD3")]
+TITLE = dict(SECTIONS)
+
+# The LaTeX macro of each system (docs/papers/common.tex). \MKT is the name of a theory, not of a system.
+MACRO = {"nbgt": r"\NBGT", "base": r"\BASE", "mktd1": r"\MKTDone", "mktd2": r"\MKTDtwo",
+         "mktd3": r"\MKTDthree"}

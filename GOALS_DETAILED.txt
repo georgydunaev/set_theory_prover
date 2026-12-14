@@ -248,7 +248,7 @@ Specific targets, in order.
   a. Derive the union axiom (thm_union). Done from Tarski's axiom and heredity
      (2026-12-03: thm_union is thm_union, types/union_from_tarski.ML). Without Tarski's
      axiom it is not provable from the other class axioms: thm_size_limitation compares |X| with |V|,
-     and |V| = On if V injects into no ordinal (countermodel: docs/papers/union_and_size.tex, on
+     and |V| = On if V injects into no ordinal (countermodel: docs/papers/math/union_and_size.tex, on
      paper). It follows if V is tight: thm_tightness_implies_union
      (types/union_from_tightness.ML, 2026-12-14). Levy's argument starts from that stronger size axiom.
   b. Derive the textbook regularity axiom from epsilon-induction (decisions.txt, "regularity"). Done 2026-12-14:

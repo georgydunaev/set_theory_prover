@@ -2,7 +2,7 @@
 # Build the papers on the syntaxes (docs/syntaxes/{nbgt,mktd1,mktd2,mktd3}_syntax.tex), derivation
 # rules (docs/rules/*_rules.tex), semantic models (docs/models/*_model.tex) and categorical
 # semantics notes (docs/models/*_categorical_semantics.tex) of NBGT, BASE, MKTD1, MKTD2, MKTD3.
-# With --papers: the papers docs/papers/*.tex instead.
+# With --papers: the papers docs/papers/<part>/*.tex instead.
 #   --publish  copy the PDFs to ../obeliskproofassistant.github.io/{syntaxes,rules,models,catmodels}/
 #              and remove the retired ../obeliskproofassistant.github.io/articles/ copies (the PDF lane,
 #              tools/publish_pdfs_detached.sh, commits these directories)
@@ -11,7 +11,7 @@
 #   --rocq     also build the Rocq development aid formal/rocq with coqc.
 #   With --lean or --rocq, formal/gen_typetheory.py --check first compares the generated
 #   TypeTheory model with the constructors of program/types/typetheory.ML.
-#   --papers   build the papers docs/papers/*.tex and nothing else (every file with a \documentclass; new papers
+#   --papers   build the papers docs/papers/<part>/*.tex and nothing else (every file with a \documentclass; new papers
 #              need no registration here). A paper that fails does not stop the others: the exit
 #              code is 3 and --publish still publishes the rest, with a generated papers/index.html.
 # Usage: bash tools/build_models.sh [--papers] [--publish] [--lean] [--rocq]
@@ -73,16 +73,21 @@ build_paper() {
       "\\def\\modelcommit{$COMMIT}\\def\\modeldate{$CDATE}\\input{$1.tex}" >/dev/null || return 1
   done
 }
+# A paper is docs/papers/<part>/<name>.tex (the parts: tools/site_sections.py); common.tex and the
+# other shared files stay in docs/papers, which TEXINPUTS adds to the search path.
 build_papers() {
-  local m failed=""
-  echo "== LaTeX: docs/papers"
-  cd "$ROOT/docs/papers"
-  for m in $(grep -l '^\\documentclass' ./*.tex | sed 's|^\./||; s|\.tex$||' | sort); do
-    rm -f "$m.pdf"
-    if build_paper "$m"; then echo "built docs/papers/$m.pdf"
-    else echo "FAILED docs/papers/$m.tex"; tail -25 "$m.log"; rm -f "$m.pdf"; failed="$failed $m"; fi
+  local dir m failed=""
+  export TEXINPUTS="$ROOT/docs/papers:${TEXINPUTS:-}"
+  for dir in "$ROOT"/docs/papers/*/; do
+    cd "$dir"; dir="docs/papers/$(basename "$dir")"
+    echo "== LaTeX: $dir"
+    for m in $(grep -ls '^\\documentclass' ./*.tex | sed 's|^\./||; s|\.tex$||' | sort); do
+      rm -f "$m.pdf"
+      if build_paper "$m"; then echo "built $dir/$m.pdf"
+      else echo "FAILED $dir/$m.tex"; tail -25 "$m.log"; rm -f "$m.pdf"; failed="$failed $dir/$m"; fi
+    done
+    rm -f ./*.aux ./*.log ./*.out ./*.toc
   done
-  rm -f ./*.aux ./*.log ./*.out ./*.toc
   if [ "$PUBLISH" = 1 ]; then
     python3 "$ROOT/tools/papers_index.py" "$ROOT/docs/papers" "$ROOT/../obeliskproofassistant.github.io/papers"
   fi

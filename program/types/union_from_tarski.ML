@@ -7,7 +7,7 @@
 
   [WHY] Operator, 2026-12-03 (plan 6, now in the git history).  The cardinal
   form of limitation of size (thm_size_limitation) does not give unions without Tarski's axiom
-  (docs/papers/union_and_size.tex; types/union_from_tightness.ML for the form that does).  Tarski's
+  (docs/papers/math/union_and_size.tex; types/union_from_tightness.ML for the form that does).  Tarski's
   axiom (axm_tarski_universes) gives the short proof used here:
     x set  ==>  some set u is a universe with x in u            (TarskiAx)
            ==>  u is transitive, so x c= u and every y in x has y c= u

@@ -22,7 +22,7 @@
 
   [WHY] The kernel's axiom thm_size_limitation is about the cardinalities |X| and |V|, and
   |V| = On when V injects into no ordinal.  In that form it does not give the union axiom without
-  axm_tarski_universes (docs/papers/union_and_size.tex); the tightness of V does.
+  axm_tarski_universes (docs/papers/math/union_and_size.tex); the tightness of V does.
 **)
 local
   open GlobVar ThmWithPrf SeqKit

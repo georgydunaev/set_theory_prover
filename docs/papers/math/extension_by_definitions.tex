@@ -30,7 +30,7 @@ system & what a definition is \\
 The theorems of Sections~\ref{sec:direct} and~\ref{sec:unique} are about the following theories. A \emph{language} $L$ has the expressions of \BASE: names, $\bot$, $\to$, $\forall$, $\in$, $=$, and possibly class terms $\{x\mid\varphi\}$, with any
 further function and predicate symbols. Axioms may contain \emph{metavariables} $F$ with arguments, as the axioms of comprehension of \BASE, \code{comprehension\_elim} $\forall x\,(x\in\{y\mid F(y)\}\to F(x))$ and \code{comprehension\_intro} $\forall_S x\,(F(x)\to x\in\{y\mid F(y)\})$. Together they give \code{comprehension}: $\forall x\,(x\in\{y\mid F(y)\}\leftrightarrow\ab{Set}(x)\wedge F(x))$. The theory $T=(L,A)$ proves the formulas without metavariables that are derivable by \textsc{mp} and \textsc{gen} from the instances
 $\alpha\theta$, where $\alpha\in A$ or $\alpha$ is an axiom of logic with equality, and $\theta$ puts terms of $L$ for the names and formulas of $L$ for the metavariables. If $L$ has class terms, we assume that $A$ contains the two axioms of comprehension and \code{extensionality}. Examples are \NBGT{} (no class terms, no metavariables in $A$) and $\BASE^s$, which by
-Lemma~``Schematic form'' of \sitelink{papers/leibniz_equality.pdf}{\emph{Why Leibniz Equality May Be Added}} has the same theorems without metavariables as \BASE.
+Lemma~``Schematic form'' of \sitelink{papers/math/leibniz_equality.pdf}{\emph{Why Leibniz Equality May Be Added}} has the same theorems without metavariables as \BASE.
 
 Note that in an extension of $L$ the axioms with metavariables get \emph{new instances}: a defined symbol may be used in comprehension at once.
 
@@ -192,7 +192,7 @@ Forms 1 (predicate), 2 (class operation), 4 (binder) and 5 (class conditional) a
 a term substituted for $x$, i.e.\ as $F(x)$ or $F(t)$. Form~3 (by members) is Proposition~\ref{prop:member}, since the guard $z\,\ab{set}$ is required.
 
 Two points differ from Section~\ref{sec:direct}. The calculus is a sequent calculus; its plain rules are closed under unfolding for the same reason as \textsc{mp} and \textsc{gen}, as each rule is a schema in which formulas and terms occur as parameters, so Lemma~\ref{lem:unfold} applies to the whole sequent. Conditions of the form ``$x$ is not free in $e$'' are preserved, because unfolding adds no free variables: those of $\delta$ are parameters. And equality is not
-primitive but the first definition, $A=B\leftrightarrow A\subseteq B\wedge B\subseteq A$. In part~(2) of Theorem~\ref{thm:direct} only reflexivity was used, which is provable. In part~(1) \code{leibniz} was used; for plain formulas it is a theorem (\sitelink{papers/leibniz_equality.pdf}{\emph{Why Leibniz Equality May Be Added}}).
+primitive but the first definition, $A=B\leftrightarrow A\subseteq B\wedge B\subseteq A$. In part~(2) of Theorem~\ref{thm:direct} only reflexivity was used, which is provable. In part~(1) \code{leibniz} was used; for plain formulas it is a theorem (\sitelink{papers/math/leibniz_equality.pdf}{\emph{Why Leibniz Equality May Be Added}}).
 \end{proof}
 
 \begin{remark}[Quotations are not covered]

@@ -7,7 +7,7 @@
 #
 # Builds, in its own clones under /botworkspace/testing/pdf/ (never edit there):
 #   set_theory_prover/docs/{syntaxes,rules,models}/*.tex -> site syntaxes/, rules/, models/, catmodels/ (tools/build_models.sh)
-#   set_theory_prover/docs/papers/*.tex               -> site papers/       (tools/build_models.sh --papers)
+#   set_theory_prover/docs/papers/<part>/*.tex        -> site papers/       (tools/build_models.sh --papers)
 #   docs/tutorials/mktd{1,2,3}_tutorial.tex           -> site tutorials/    (tools/build_tutorials.sh --no-run)
 #   foundations/001_foundations.tex                   -> site foundations.pdf (pdflatex, biber)
 # only when its sources changed since the last published build (testing/pdf/stamps), then
@@ -129,7 +129,7 @@ push_site() {
 # The papers come first and are pushed before the other documents are built; inside the papers,
 # tools/build_models.sh --papers goes on after a paper that does not build and leaves the last
 # published PDF of that paper in place.
-if changed papers set_theory_prover docs/papers tools/build_models.sh tools/papers_index.py; then
+if changed papers set_theory_prover docs/papers tools/build_models.sh tools/papers_index.py tools/site_sections.py; then
   status "RUNNING build papers (set_theory_prover ${S_SHA})"
   timeout 900 bash "${P}/set_theory_prover/tools/build_models.sh" --papers --publish; rc=$?
   case "${rc}" in
