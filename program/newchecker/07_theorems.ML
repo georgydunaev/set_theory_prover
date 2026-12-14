@@ -61,7 +61,7 @@ sig
      premises' statements as slots, and the premises' proofs are kept once, beside it. *)
   val alias : string -> (Thm list -> Thm) -> Thm list -> Thm
   val prf_node_count : Prf -> int
-  val prf_expanded_node_count : Prf -> int
+  val prf_expanded_node_count : Prf -> LargeInt.int
   val prf_tree_summary : int -> Prf -> string
   val add_unique_str : string -> string list -> string list
   val merge_unique_strs : string list -> string list -> string list
@@ -428,7 +428,7 @@ struct
      once per name; nothing a citation stands for is hidden. *)
   type named_entry = {stmt : Stmt.Expression, proof : Prf,
                       axioms : string list option ref, defs : string list option ref,
-                      exts : string list option ref, in_t : bool ref, size : int option ref}
+                      exts : string list option ref, in_t : bool ref, size : LargeInt.int option ref}
   val named_table : (string * named_entry) list ref = ref []
   fun named_entry (nm : string) : named_entry =
     case List.find (fn (n, _) => n = nm) (!named_table) of
@@ -1038,18 +1038,20 @@ struct
       [] (defs_used p)
 
   (* [WHY] #8225: a citation counts 1 in the proof as written; expanded, it counts the size of the
-     proof it stands for, computed once per name *)
-  fun prf_count (cite : string -> int) (root : Prf) : int =
+     proof it stands for, computed once per name. The expanded size grows exponentially with the
+     depth of the citations and passed the 63-bit int on 2026-12-14 (Overflow in the page
+     generator), so the counts are LargeInt. *)
+  fun prf_count (cite : string -> LargeInt.int) (root : Prf) : LargeInt.int =
     let
-      val counts = NodeMemo.new node_hash : (Prf, int) NodeMemo.table
-      fun sum ps = List.foldl (fn (q, n) => n + go q) 0 ps
+      val counts = NodeMemo.new node_hash : (Prf, LargeInt.int) NodeMemo.table
+      fun sum ps = List.foldl (fn (q, n) => LargeInt.+ (n, go q)) (LargeInt.fromInt 0) ps
       and go (q as Prf_id p) = NodeMemo.lookup counts q (fn () =>
         case p of
             PThm_prf nm => cite nm
           | PAlias_prf _ => sum (prev_proofs q)
-          | _ => 1 + sum (prev_proofs q))
+          | _ => LargeInt.+ (LargeInt.fromInt 1, sum (prev_proofs q)))
     in go root end
-  fun prf_node_count p = prf_count (fn _ => 1) p
+  fun prf_node_count p = LargeInt.toInt (prf_count (fn _ => LargeInt.fromInt 1) p)
   fun prf_expanded_node_count p =
     prf_count (fn nm => let val e = named_entry nm in cached (#size e) (fn () => prf_expanded_node_count (#proof e)) end) p;
 

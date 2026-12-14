@@ -361,6 +361,7 @@ struct
         | "axm_size_limitation_intro" => SOME Thm.SizeLimIntroAx_closed
         | "axm_comprehension_elim"   => SOME (Thm.ComprElimAx_closed vx)
         | "axm_comprehension_intro"  => SOME (Thm.ComprIntroAx_closed vx)
+        | "thm_class_comprehension"  => SOME (ComprIff_derived vx)
         | "thm_left_in_sound"        => SOME LeftInSound_closed
         | "thm_right_in_sound"       => SOME RightInSound_closed
         | "thm_extensionality"     => SOME (extensionality_derived ())
@@ -382,7 +383,6 @@ struct
         | "rul_forall_abstraction"   => SOME (SeqKit.allI vX (PowSetAx (EVar vX)))
         | "rul_exists_abstraction"   => SOME (Thm.ExisL (Fm_EQuote top) vX vX TClass (SeqKit.hyp [top] top))
         | "rul_generalisation"      => SOME (SeqKit.allI vX (PowSetAx (EVar vX)))
-        | "thm_class_comprehension"  => SOME (ComprIff_derived vx)
         | "rul_soundness_of_full_theory"    => SOME (Thm.Credo (Thm.Omnis (A13 c0)))
         | "rul_omnis"                    => SOME (Thm.Omnis (A13 c0))
         | "axm_global_choice"             => SOME (Thm.EpsChoiceAx_closed vx)
@@ -424,7 +424,7 @@ struct
         SOME th => SOME (own_proof th)
       | NONE =>
           (case axiom_witness ename of
-               SOME th => SOME th
+               SOME th => SOME (own_proof th)
              | NONE => definition_witness ename)
 
   fun entry_formula (ename: string) : Truth.Expression option =

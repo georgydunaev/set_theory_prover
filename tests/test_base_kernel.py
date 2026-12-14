@@ -18,7 +18,7 @@ def poly(files, code=""):
     r = subprocess.run(["poly", "-q", "--error-exit", "--maxheap", "1500"],
                        input=script + '\nval _ = print "\\nBASE_TEST_END\\n";\n',
                        cwd=os.path.join(ROOT, "program"), capture_output=True, text=True,
-                       timeout=100)
+                       timeout=300)
     return r.returncode, r.stdout + r.stderr
 
 

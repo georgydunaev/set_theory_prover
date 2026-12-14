@@ -180,7 +180,19 @@ fun ComprIff_derived (v : Variable) : Thm =
   end
 end
 (* one step in a derivation; its body is ComprIff_derived v *)
-fun ComprIff_closed v = Thm.alias "class_comprehension" (fn _ => ComprIff_derived v) []
+(* [WHY] built once per bound name and shared: a copy of the proof per use gave the library thousands
+   of distinct nodes of the same shape, which NodeMemo keeps in one bucket, and the page generator
+   ran for more than 30 minutes (2026-12-14). *)
+local
+  val built = ref ([] : (Variable * Thm) list)
+in
+fun ComprIff_closed v =
+  case List.find (fn (w, _) => w = v) (!built) of
+      SOME (_, th) => th
+    | NONE =>
+        let val th = Thm.alias "class_comprehension" (fn _ => ComprIff_derived v) []
+        in built := (v, th) :: !built; th end
+end
 (* |- (x in {x | f}) <-> ((x set) /\ f), with x free *)
 fun ComprIff (bphi as Fm_TyBound_id (TyBound_id (TyVariable_id (x, _), _))) =
   instance TClass [variable TClass x] (at_body "ComprIff" ComprIff_closed bphi)
