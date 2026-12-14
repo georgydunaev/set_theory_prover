@@ -166,7 +166,7 @@ A13  [core]
   Recheck: none yet
   Self:    none yet
   Tests:   slices f, h, k, l, n, v, z
-  Library: card_order_choice.ML, cardinal_bounds.ML, cardinal_squares.ML, class_injection_bounds.ML, entry_proofs.ML, grothendieck_universe.ML, omega_cardinal.ML, type_conditionals.ML, union_from_tightness.ML, universal_class_size.ML, universal_class_tightness.ML, universe_definitions.ML, von_neumann_stages.ML
+  Library: card_order_choice.ML, cardinal_bounds.ML, cardinal_squares.ML, class_injection_bounds.ML, entry_proofs.ML, grothendieck_universe.ML, omega_cardinal.ML, regularity.ML, type_conditionals.ML, union_from_tightness.ML, universal_class_size.ML, universal_class_tightness.ML, universe_definitions.ML, von_neumann_stages.ML
 MP  [core]
   Lean:    none yet
   Recheck: slice aj: the ODL K/S/MP checker re-checks the same finite proof trees
@@ -394,7 +394,7 @@ TarskiAx  [core]
   Recheck: none yet
   Self:    none yet
   Tests:   slices k, z
-  Library: entry_proofs.ML, foundations.ML, union_from_tarski.ML
+  Library: entry_proofs.ML, foundations.ML, union_from_tarski.ML, universe_height.ML
 
 Rows: 63; with Lean 25, Recheck 3, Self 0, Tests 34, Library 45.
 

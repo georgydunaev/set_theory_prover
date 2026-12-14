@@ -879,6 +879,18 @@ A transitive class that is closed under pairs, power classes and unions of famil
 @ thm_class_universe_iff_grothendieck
 A class is a class-universe exactly when omega is a member of it and it is transitive and closed under pairs, power classes and unions of families indexed by its members. These are the textbook conditions for a Grothendieck universe that contains omega.
 
+@ thm_class_universe_cardinality
+The cardinality of a universe is the class of its ordinals.
+
+@ thm_class_universe_strong_limit
+If a set belongs to a universe, its power class has fewer members than the universe. So the cardinality of a universe is a strong limit.
+
+@ thm_class_universe_regular
+A class of ordinals below the cardinality of a universe, with fewer members than the universe, has its union below that cardinality too. So the cardinality of a universe is regular.
+
+@ thm_inaccessible_above_ordinal
+Every ordinal is below the cardinality of some universe that is a set. So the inaccessible cardinals are unbounded.
+
 @ def_ordinal_iteration_step
 The step of an iteration of S from a, applied to a function f, joins a with all the classes S(f(c)), where c runs through the domain of f.
 

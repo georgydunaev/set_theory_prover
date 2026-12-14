@@ -166,6 +166,10 @@ struct
     | "thm_exhaustion_by_rank" => SOME thm_exhaustion_by_rank
     | "thm_closed_class_is_tight" => SOME thm_closed_class_is_tight
     | "thm_class_universe_iff_grothendieck" => SOME thm_class_universe_iff_grothendieck
+    | "thm_class_universe_cardinality" => SOME thm_class_universe_cardinality
+    | "thm_class_universe_strong_limit" => SOME thm_class_universe_strong_limit
+    | "thm_class_universe_regular" => SOME thm_class_universe_regular
+    | "thm_inaccessible_above_ordinal" => SOME thm_inaccessible_above_ordinal
     | "thm_ordinal_iteration_solution" => SOME thm_ordinal_iteration_solution
     | "thm_ordinal_iteration_in_on" => SOME thm_ordinal_iteration_in_on
     | "thm_ordinal_iteration_members" => SOME thm_ordinal_iteration_members

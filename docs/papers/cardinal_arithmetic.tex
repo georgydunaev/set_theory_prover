@@ -406,6 +406,13 @@ because $U$ is closed under unordered pairs. So $f\subseteq U$ and $|f|=\lambda<
 Therefore ${}^\lambda\kappa\subseteq U$, and $\kappa^\lambda\le|U|=\kappa$, a contradiction.
 \end{proof}
 
+\begin{remark}
+The proof of regularity that the kernel checked needs no powers. If $S\subseteq\kappa$ and $S\sinj U$, then
+$S\in U$ by tightness. A universe is closed under unions
+(\kernelthm{thm_universe_union_closed_from_indexed_union} with \kernelthm{thm_class_universe_iff_grothendieck}),
+so $\sup S=\bigcup S\in U\cap\On=\kappa$. This also covers proper class universes, where $\kappa=\On$.
+\end{remark}
+
 \begin{theorem}\label{thm:vk}
 If $\kappa$ is strongly inaccessible, then $V_\kappa$ is a universe, and $V_\kappa\cap\On=\kappa$. Conversely
 $U=V_{U\cap\On}$ for every universe $U$ (\libthm{thm_class_universe_eq_von_neumann_stage}).
@@ -453,10 +460,14 @@ definitions of the kernel. The following theorems belong to the paper's statemen
 \item The least cardinal above a given one: \kernelthm{thm_successor_cardinal_least}.
 \item The laws of $\oplus$ and $\otimes$ in the first sentence of Theorem~\ref{thm:laws}, for arbitrary classes
 (\raw{cardinal_sums.ML}, \raw{cardinal_products.ML}), such as \kernelthm{thm_class_sum_associative}, \kernelthm{thm_class_product_associative}, \kernelthm{thm_class_product_distributive}.
+\item Theorem~\ref{thm:univ}, for class universes: $|U|=U\cap\On$ is \kernelthm{thm_class_universe_cardinality},
+strong limit \kernelthm{thm_class_universe_strong_limit}, regular \kernelthm{thm_class_universe_regular}.
+One direction of the last corollary, with $|u|$ for a universe $u$ as the inaccessible cardinal:
+\kernelthm{thm_inaccessible_above_ordinal}.
 \item A step towards $\kappa\otimes\kappa=\kappa$, the exhaustion of a ranked class: \kernelthm{thm_exhaustion_by_rank}.
 \end{itemize}
 The other induction principles, the theorem $\kappa\otimes\kappa=\kappa$, the theorems on $\kappa^\mu$ and cofinality, and
-Theorem~\ref{thm:univ} are proved on paper only. In
+Theorem~\ref{thm:vk} without its cited part are proved on paper only. In
 \MKTDthree{}, which has no axiom of replacement or limitation of size, the theorems about
 all ordinals and cardinals are not claimed.
 \end{document}
