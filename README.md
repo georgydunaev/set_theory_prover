@@ -30,12 +30,16 @@ The systems use different judgments (see `FACTBOOK.md` §1):
 
 ## Tutorials
 
-Two short tutorials (3 pages each) for readers with a programming background: install, a first
-proof, a rejected proof, the language on one page, and the commands.
-- `docs/tutorials/mktd3_tutorial.pdf`: proofs as typed terms in `.nbg` files, checked with
-  `./obelisk compile FILE.nbg`.
+A short tutorial for each system, for readers with a programming background: install, a first
+proof, a rejected proof, and the commands.
+- `docs/tutorials/nbgt_tutorial.pdf`, `docs/tutorials/base_tutorial.pdf`: proofs as Standard ML
+  programs that call a minimal kernel, run with `poly`.
 - `docs/tutorials/mktd1_tutorial.pdf`: proofs as kernel-API programs in Standard ML, checked
   with `bash tools/mktd1_check.sh FILE.ML`.
+- `docs/tutorials/mktd2_tutorial.pdf`: `.nbg` files under the strict rules, checked with
+  `./obelisk compile --strict FILE.nbg`.
+- `docs/tutorials/mktd3_tutorial.pdf`: proofs as typed terms in `.nbg` files, checked with
+  `./obelisk compile FILE.nbg`.
 
 Their examples are `examples/tutorial/`; `bash tools/build_tutorials.sh` runs them and
 typesets the PDFs with the outputs the tools print.
