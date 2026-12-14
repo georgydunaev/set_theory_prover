@@ -463,6 +463,8 @@ in
           "(" ^ term_to_unicode x ^ (" " ^ g_subset_of_or_equal_to ^ " ") ^ term_to_unicode y ^ ")"
       | App (App (Const "Iff", a), b) =>
           "(" ^ paren_quant a ^ (" " ^ #unicode (#iffTy v2TypeSymbols) ^ " ") ^ paren_quant b ^ ")"
+      | App (App (Const "Or", a), b) =>
+          "(" ^ paren_quant a ^ " " ^ term_constant "Or" (#unicode (#disj v1FormulaSymbols)) ^ " " ^ paren_quant b ^ ")"
       | App (Const "Set", x) =>
           named_application "Set" "set" (term_to_unicode x)
       | App (Const "Proper", x) =>
@@ -572,6 +574,8 @@ in
           "(" ^ term_to_ansii x ^ " c= " ^ term_to_ansii y ^ ")"
       | App (App (Const "Iff", a), b) =>
           "(" ^ paren_quant_ansii a ^ (" " ^ #ascii (#iffTy v2TypeSymbols) ^ " ") ^ paren_quant_ansii b ^ ")"
+      | App (App (Const "Or", a), b) =>
+          "(" ^ paren_quant_ansii a ^ " " ^ term_constant "Or" (#ascii (#disj v1FormulaSymbols)) ^ " " ^ paren_quant_ansii b ^ ")"
       | App (Const "Set", x) =>
           named_application "Set" "set" (term_to_ansii x)
       | App (Const "Proper", x) =>

@@ -84,51 +84,6 @@ struct
           (Forall "D" TClass (Forall "F" TClass (Impl premises conclusion)))),
         proofProgram = Lam ("U",TClass,Lam ("closed",closure,law))} end
 
-  val thm_106_dunaev_rel_inverse_involutive : TheoremRecord = {
-    id = 106,
-    name = "thm_dunaev_rel_inverse_involutive",
-    statement =
-      Forall "R" TClass (
-        Forall "x" TClass (
-          Forall "y" TClass (
-            let
-              val invR = App (Const "RelConverse", Var "R")
-              val invInvR = App (Const "RelConverse", invR)
-            in
-              Impl (Forall "u" TClass (
-                      Forall "v" TClass (
-                        Iff (In (App (App (Const "DOPair", Var "u"), Var "v")) invR) (In (App (App (Const "DOPair", Var "v"), Var "u")) (Var "R")))))
-                   (Impl (Forall "u" TClass (
-                            Forall "v" TClass (
-                              Iff (In (App (App (Const "DOPair", Var "u"), Var "v")) invInvR) (In (App (App (Const "DOPair", Var "v"), Var "u")) invR))))
-                         (Iff (In (App (App (Const "DOPair", Var "x"), Var "y")) (Var "R")) (In (App (App (Const "DOPair", Var "x"), Var "y")) invInvR)))
-            end))),
-    proofProgram =
-      Lam ("R", TClass,
-        Lam ("x", TClass,
-          Lam ("y", TClass,
-            let
-              val invR = App (Const "RelConverse", Var "R")
-              val invInvR = App (Const "RelConverse", invR)
-            in
-              Lam ("hInv1",
-                Forall "u" TClass (
-                  Forall "v" TClass (
-                    Iff (In (App (App (Const "DOPair", Var "u"), Var "v")) invR) (In (App (App (Const "DOPair", Var "v"), Var "u")) (Var "R")))),
-                Lam ("hInv2",
-                  Forall "u" TClass (
-                    Forall "v" TClass (
-                      Iff (In (App (App (Const "DOPair", Var "u"), Var "v")) invInvR) (In (App (App (Const "DOPair", Var "v"), Var "u")) invR))),
-                  Pair (
-                    Lam ("hInR", In (App (App (Const "DOPair", Var "x"), Var "y")) (Var "R"),
-                      App (Snd (App (App (Var "hInv2", Var "x"), Var "y")),
-                           App (Snd (App (App (Var "hInv1", Var "y"), Var "x")), Var "hInR"))),
-                    Lam ("hInInv2", In (App (App (Const "DOPair", Var "x"), Var "y")) invInvR,
-                      App (Fst (App (App (Var "hInv1", Var "y"), Var "x")),
-                           App (Fst (App (App (Var "hInv2", Var "x"), Var "y")), Var "hInInv2"))))))
-            end)))
-  }
-
   local
     val a = Var "A" and b = Var "B" and c = Var "C" and z = Var "z"
     fun inter x y = App (App (Const "BinInter", x), y)
@@ -142,8 +97,8 @@ struct
       let val r = Var "R"
       in intro (join x y) (Lam ("R", TProp, Lam ("left", Impl (In z x) r,
            Lam ("right", Impl (In z y) r, App (Var side, h))))) end
-    fun either h goal x left y right = App (App (App (h, goal),
-          Lam ("hx", In z x, left)), Lam ("hy", In z y, right))
+    fun either h goal x left y right = orElim (In z x) (In z y) h goal
+          (Lam ("hx", In z x, left)) (Lam ("hy", In z y, right))
     fun equality id name lhs rhs forward backward : TheoremRecord =
       let fun bind k body = k ("A", TClass, k ("B", TClass, k ("C", TClass, body)))
           val both = Pair (Lam ("h", In z lhs, forward), Lam ("h", In z rhs, backward))

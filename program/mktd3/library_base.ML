@@ -19,12 +19,8 @@ struct
   (* Helper shorthand constructors *)
   fun Impl a b = Pi ("_", a, b)
   fun And a b = Sigma ("_", a, b)
-  (* [WHY] The motive variable must not capture a free variable of a or b: with the fixed
-     name "C", (z in A) \/ (z in C) quantified the class variable C away (#bridge cross-check
-     failure for thm_union_distrib_inter and the two Dunaev distributivity statements). *)
-  fun Or a b =
-    let val c = DependentEval.fresh "C" (DependentEval.freeVars a @ DependentEval.freeVars b)
-    in Pi (c, TProp, Impl (Impl a (Var c)) (Impl (Impl b (Var c)) (Var c))) end
+  (* A or B: the defined type Or (DependentEval.definitionTable) *)
+  fun Or a b = App (App (Const "Or", a), b)
   fun Forall x sort body = Pi (x, sort, body)
   (* [WHY] #8096 step 3: impredicative existential (DependentEval.existsP), a proposition like
      Or. ExIntro / ExElim are its introduction and elimination. *)
@@ -147,6 +143,7 @@ struct
     ("In", Pi ("_", TClass, Pi ("_", TClass, TProp))),
     ("Subset", Pi ("_", TClass, Pi ("_", TClass, TProp))),
     ("Iff", Pi ("_", TProp, Pi ("_", TProp, TProp))),
+    ("Or", Pi ("_", TProp, Pi ("_", TProp, TProp))),
     ("Set", Pi ("_", TClass, TProp)),
     ("Proper", Pi ("_", TClass, TProp)),
     ("Power", Pi ("_", TClass, TClass)),
@@ -229,6 +226,8 @@ struct
     ("BinInter", Pi ("_", TClass, Pi ("_", TClass, TClass))),
     ("Union", Pi ("_", TClass, TClass)),
     ("Inter", Pi ("_", TClass, TClass)),
+    ("Complement", Pi ("_", TClass, TClass)),
+    ("Difference", Pi ("_", TClass, Pi ("_", TClass, TClass))),
     ("Singleton", Pi ("_", TClass, TClass)),
     ("Kappa", Pi ("_", Pi ("_", TClass, TProp), TClass)),  (* class comprehension; membership: definitionTable *)
     ("Model", Pi ("_", TClass, TClass)),
@@ -338,7 +337,7 @@ struct
     in Lam (c, TProp, Lam ("l%", Impl a (Var c), Lam ("r%", Impl b (Var c),
          App (Var (if left then "l%" else "r%"), t)))) end
   (* p : a or b, from which l : a -> goal and r : b -> goal give goal *)
-  fun orElim a b p goal l r = apply (asT (Or a b) p) [goal, l, r]
+  fun orElim a b p goal l r = apply (unfolded (Or a b) p) [goal, l, r]
   fun exFalso goal p = App (App (Const "pst_false_elim", goal), p)
   (* body : False under h : not goal *)
   fun byContradiction goal h body = App (App (Const "pst_dneg_elim", goal), Lam (h, Not goal, body))

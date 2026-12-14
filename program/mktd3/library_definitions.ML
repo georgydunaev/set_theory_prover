@@ -194,6 +194,23 @@ struct
   end
 
   local
+    val a = Var "A" and b = Var "B" and r = Var "R"
+    fun equation id name params lhs : TheoremRecord =
+      let fun bind k body = List.foldr (fn (v, t) => k (v, TClass, t)) body params
+      in {id = id, name = name, statement = bind Pi (Eq lhs (unfoldStatement lhs)),
+          proofProgram = bind Lam (Refl lhs)} end
+  in
+    val def_or : TheoremRecord =
+      let fun bind k body = k ("A", TProp, k ("B", TProp, body))
+          val expanded = unfoldStatement (Or a b)
+      in {id = 585, name = "def_or", statement = bind Pi (Iff (Or a b) expanded),
+          proofProgram = bind Lam (DefIff (Or a b) expanded)} end
+    val def_complement = equation 586 "def_complement" ["A"] (App (Const "Complement", a))
+    val def_difference = equation 587 "def_difference" ["A", "B"] (App (App (Const "Difference", a), b))
+    val def_rel_converse = equation 588 "def_rel_converse" ["R"] (App (Const "RelConverse", r))
+  end
+
+  local
     val u = Var "U" and b = Var "b"
     fun pre u = App (Const "ClassPreuniverse", u)
     fun limit u = App (Const "LimitOrd", u)
@@ -255,8 +272,8 @@ struct
         val zeroInOne = App (App (memberSubset single one sub, zero), selfIn)
         val zeroInPair = App (App (memberSubset one pair oneSubset, zero), zeroInOne)
         val choices = Snd (App (Fst (App (App (App (#proofProgram def_61_upair, one), one), zero)), zeroInPair))
-        val eqProof = App (App (App (choices, Eq zero one), Lam ("h", Eq zero one, Var "h")),
-                           Lam ("h", Eq zero one, Var "h"))
+        val eqProof = orElim (Eq zero one) (Eq zero one) choices (Eq zero one)
+                        (Lam ("h", Eq zero one, Var "h")) (Lam ("h", Eq zero one, Var "h"))
         val oneEqZero = App (App (App (equalityProof "pst_eq_sym", zero), one), eqProof)
         val zeroInZero = Transport (TClass, Lam ("c", TClass, In zero (Var "c")),
                                     one, zero, oneEqZero, zeroInOne)

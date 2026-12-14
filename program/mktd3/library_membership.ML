@@ -428,7 +428,7 @@ struct
       val fromAbsent = Lam ("absent", absent,
         Let ("bottom", Pi ("P", TProp, Var "P"), contradiction, App (Var "bottom", target)))
       val intoZ = Lam ("u", TClass, Lam ("hu", In u value,
-                    App (App (App (Snd member, target), fromFibre), fromAbsent)))
+                    orElim inFibre absent (Snd member) target fromFibre fromAbsent))
     in {
       id = 82, name = "thm_family_value_eval",
       statement = Forall "F" TClass (Forall "x" TClass (Forall "z" TClass

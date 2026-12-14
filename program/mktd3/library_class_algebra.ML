@@ -11,8 +11,8 @@ struct
   open LibraryDefinitions
 
   val A = Var "A" and B = Var "B" and C = Var "C" and x = Var "x" and z = Var "z"
-  fun Complement a = Kappa "c" (Not (In (Var "c") a))
-  fun Difference a b = Kappa "d" (And (In (Var "d") a) (Not (In (Var "d") b)))
+  fun Complement a = App (Const "Complement", a)
+  fun Difference a b = App (App (Const "Difference", a), b)
 
   fun equation id name xs lhs rhs =
     record id name (forallClasses xs (Eq lhs rhs)) (classEquation 3 xs lhs rhs)

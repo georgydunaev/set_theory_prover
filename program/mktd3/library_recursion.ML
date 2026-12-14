@@ -661,7 +661,7 @@ struct
               Lam ("h", And (Or eqVX neqVX) (In (Var "u") (Var "v")),
                 App (
                   App (
-                    App (Fst (Var "h"), uInSV),
+                    App (unfolded (Or eqVX neqVX) (Fst (Var "h")), uInSV),
                     Lam ("hEq", eqVX,
                       let
                         val uInX =

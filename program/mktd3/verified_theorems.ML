@@ -152,7 +152,6 @@ struct
     thm_union_singleton,
     thm_104_family_value_vs_image,
     thm_indexed_union_closed_elim,
-    thm_106_dunaev_rel_inverse_involutive,
     thm_107_inter_assoc,
     thm_108_union_distrib_inter,
     thm_109_dunaev_pair_fst_snd_eq,
@@ -296,7 +295,8 @@ struct
     def_at_most_one,
     def_injective,
     def_class_injection,
-    def_card_less_eq
+    def_card_less_eq,
+    def_or, def_complement, def_difference, def_rel_converse
   ] @ setRecords @ ordinalRecords @ cardinalRecords
 
   (* #8213: a record number names one record (entry and outline enumeration must be unambiguous) *)
@@ -350,6 +350,7 @@ struct
     "def_injective",
     "def_class_injection",
     "def_card_less_eq",
+    "def_or", "def_complement", "def_difference", "def_rel_converse",
     "def_is_set",
     "def_is_proper",
     "def_empty_set",
@@ -628,17 +629,14 @@ struct
     fun so y = App (Const "SuccOrd", y)
     fun subTy x y = Pi ("z", TClass, Impl (In (Var "z") x) (In (Var "z") y))
     fun transTy x = Pi ("B", TClass, Impl (In (Var "B") x) (Subset (Var "B") x))
-    fun orInl a b t =
-      case Or a b of
-        Pi (c, _, _) => Lam (c, TProp, Lam ("l%", Impl a (Var c), Lam ("r%", Impl b (Var c), App (Var "l%", t))))
-      | _ => raise Fail "orInl"
+    fun orInl a b t = orIntro a b true t
     fun eqSym x y h = App (App (App (equalityProof "pst_eq_sym", x), y), h)
     (* pst_eq_subst P x y (h : x = y) (px : P x) : P y *)
     fun transport p x y h px = App (App (App (App (App (equalityProof "pst_eq_subst", p), x), y), h), px)
     fun mkSucc y = so y
     (* cases on hB : B in a u {a}: inA (B in a) or isA (B = a) *)
     fun succCases (b, a, hB, goal) inA isA =
-      App (App (App (asT (Or (In b a) (In b (App (Const "Singleton", a)))) hB, goal), inA),
+      App (App (App (unfolded (Or (In b a) (In b (App (Const "Singleton", a)))) hB, goal), inA),
         Lam ("hsg%", In b (App (Const "Singleton", a)),
           App (isA, Snd (asT (And (IsSet a) (Eq b a)) (Var "hsg%")))))
     (* a subset of a u {a} *)
@@ -679,10 +677,7 @@ struct
         fun her x y sub sety = App (App (App (Const "axm_heredity", x), y), Pair (sub, sety))
         fun pairSet x y hx hy = App (App (App (Const "axm_pair_set", x), y), Pair (hx, hy))
         fun inUPair z x y = And (IsSet z) (Or (Eq z x) (Eq z y))
-        fun orInr a' b' t =
-          case Or a' b' of
-            Pi (c, _, _) => Lam (c, TProp, Lam ("l%", Impl a' (Var c), Lam ("r%", Impl b' (Var c), App (Var "r%", t))))
-          | _ => raise Fail "orInr"
+        fun orInr a' b' t = orIntro a' b' false t
         val sgSubPair =
           Lam ("z", TClass, Lam ("hz%", In (Var "z") sg,
             Let ("hz2%", And (IsSet a) (Eq (Var "z") a), Var "hz%",
@@ -735,7 +730,7 @@ struct
               Snd (asT (And (IsSet w) (Ord w)) (Fst (Var "wc%"))),
               Let ("e0w%", inUPair e0 s1 s1,
                 App (App (asT (subTy s1 w) (App (App (asT (transTy w) (Fst (Var "ow%")), s1), s1InW)), e0), e0InS1),
-                App (App (App (asT (Or (Eq e0 s1) (Eq e0 s1)) (Snd (Var "e0w%")), Const "False"),
+                App (App (App (unfolded (Or (Eq e0 s1) (Eq e0 s1)) (Snd (Var "e0w%")), Const "False"),
                           Lam ("e1%", Eq e0 s1, absurdFrom (Var "e1%"))),
                      Lam ("e2%", Eq e0 s1, absurdFrom (Var "e2%"))))))))
       end

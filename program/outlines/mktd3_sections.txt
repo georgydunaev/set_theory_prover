@@ -6,6 +6,7 @@
 # expanded on the page unless marked "[closed]".
 
 = Definitions
+def_or
 def_is_set
 def_is_proper
 def_empty_set
@@ -19,6 +20,8 @@ def_family_membership
 def_pointwise_product
 def_binary_union
 def_binary_inter
+def_complement
+def_difference
 def_unary_union
 def_unary_inter
 def_singleton
@@ -31,6 +34,7 @@ def_dunaev_opair
 def_tagged_projection
 def_first_projection
 def_second_projection
+def_rel_converse
 def_relational_func
 def_at_most_one
 def_class_injection
@@ -202,6 +206,7 @@ thm_value_of_graph_pair
 thm_image_of_singleton
 thm_union_singleton
 thm_family_value_vs_image
+thm_rel_converse_edge
 thm_dunaev_rel_inverse_involutive
 thm_dunaev_rel_comp_assoc_proj
 thm_eq_sym_mutual_inverse_values

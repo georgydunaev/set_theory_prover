@@ -222,7 +222,7 @@ struct
         Lam ("nex", caseB, App (App (Const "pst_false_elim", In z y), App (Var "nex", exUY)))
       (* z in ValOf(f, u) ascribed its unfolded type (Set(z) and the two cases), as asPiGraph *)
       val hzU = Let ("_hz", And (IsSet z) (Or caseA caseB), Var "hz", Var "_hz")
-      val dir1 = Lam ("hz", In z (valOf f u), App (App (App (Snd hzU, In z y), case1), case2))
+      val dir1 = Lam ("hz", In z (valOf f u), orElim caseA caseB (Snd hzU) (In z y) case1 case2)
       val setZ =
         Let ("_s", Exists "Y" TClass (In z (Var "Y")),
           Lam ("C", TProp, Lam ("k", Pi ("Y", TClass, Pi ("_", In z (Var "Y"), Var "C")),

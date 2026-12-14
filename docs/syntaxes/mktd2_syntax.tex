@@ -122,7 +122,7 @@ A\vee B := \Pi C{:}\Prop.\,(A\to C)\to(B\to C)\to C\quad(C\notin\mathrm{FV}(A)\c
 \forall x{:}A.\,B := \Pi x{:}A.\,B,\qquad
 \exists x{:}A.\,B := \Pi C{:}\Prop.\,(\Pi x{:}A.\,B\to C)\to C\quad(C\notin\{x\}\cup\mathrm{FV}(A)\cup\mathrm{FV}(B)).
 \end{gather*}
-Biconditional equivalence $\code{Iff}\,A\,B$ is defined as $(A\to B)\times(B\to A)$. Atomic
+Biconditional equivalence $\code{Iff}\,A\,B$ is defined as $(A\to B)\times(B\to A)$; $A\vee B$ is the defined constant $\code{Or}\,A\,B$. Atomic
 formulas are $\Prop$-valued symbol applications such as $\code{In}\,x\,y$, as well as identity
 expressions $\Id_A(t,u)$.
 

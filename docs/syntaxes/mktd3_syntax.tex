@@ -169,7 +169,7 @@ Formulas are terms of sort $\Prop$. Connectives and quantifiers are syntactic en
 \neg A := A\to\bot,\\
 A\to B := \Pi\_{:}A.\,B,\qquad A\wedge B := \Sigma\_{:}A.\,B,\qquad
 \modellink{MKTD3/symbols/type-iff.html}{\code{Iff}}\,A\,B := (A\to B)\times(B\to A),\\
-A\vee B := \Pi C{:}\Prop.\,(A\to C)\to(B\to C)\to C\quad(C\text{ fresh}),\\
+A\vee B := \modellink{MKTD3/symbols/Or.html}{\code{Or}}\,A\,B := \Pi C{:}\Prop.\,(A\to C)\to(B\to C)\to C\quad(C\text{ fresh}),\\
 \forall x{:}A.\,B := \Pi x{:}A.\,B,\qquad
 \exists x{:}A.\,B := \Pi C{:}\Prop.\,(\Pi x{:}A.\,B\to C)\to C\quad(C\text{ fresh}).
 \end{gather*}

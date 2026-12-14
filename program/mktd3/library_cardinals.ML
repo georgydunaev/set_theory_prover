@@ -60,17 +60,56 @@ struct
          (asT (Iff (Edge s t G) rhs) (Pair (forward, backward)))))
      end)
 
+  (* ---- the converse of a relation ---- *)
+
+  fun Converse r = App (Const "RelConverse", r)
+  fun reversed p x = Exists "y" TClass (And (Eq p (PairOf x y)) (Edge y x R))
+  fun reversal p = Exists "x" TClass (reversed p x)
+  fun forSets body = Lam ("R", TClass, lamClasses ["s", "t"] (lam "hs" (IsSet s) (lam "ht" (IsSet t) body)))
+  fun forSetsStatement body =
+    forallClasses ["R", "s", "t"] (Impl (IsSet s) (Impl (IsSet t) body))
+
+  val thm_rel_converse_edge = record 584 "thm_rel_converse_edge"
+    (forSetsStatement (Iff (Edge s t (Converse R)) (Edge t s R)))
+    (let
+       val st = PairOf s t
+       val goal = Edge t s R
+       fun at x = And (Eq st (PairOf x y)) (Edge y x R)
+       val same = cite thm_64_dunaev_pair_injectivity [s, t, x, y, Fst (Var "hy")]
+       val forward = lam "h" (Edge s t (Converse R))
+         (ExElim (Snd (asT (And (IsSet st) (reversal st)) (Var "h"))) goal ("x", TClass, reversed st x) "hx"
+           (ExElim (Var "hx") goal ("y", TClass, at x) "hy"
+             (rewrite ("q", Edge t (Var "q") R) x s (eqSym s x (Fst same))
+               (rewrite ("q", Edge (Var "q") x R) y t (eqSym t y (Snd same)) (Snd (Var "hy"))))))
+       val backward = lam "h" goal (inClass st (Converse R)
+         (cite thm_dunaev_pair_set [s, t, both (IsSet s) (IsSet t) (Var "hs") (Var "ht")])
+         (ExIntro ("x", TClass, reversed st x) s
+           (ExIntro ("y", TClass, at s) t (both (Eq st st) goal (Refl st) (Var "h")))))
+     in forSets (asT (Iff (Edge s t (Converse R)) goal) (Pair (forward, backward))) end)
+
+  val thm_106_dunaev_rel_inverse_involutive = record 106 "thm_dunaev_rel_inverse_involutive"
+    (forSetsStatement (Iff (Edge s t (Converse (Converse R))) (Edge s t R)))
+    (let
+       fun edge r s t hs ht = cite thm_rel_converse_edge [r, s, t, Var hs, Var ht]
+       val twice = edge (Converse R) s t "hs" "ht" and once = edge R t s "ht" "hs"
+     in
+       forSets (asT (Iff (Edge s t (Converse (Converse R))) (Edge s t R)) (Pair (
+         lam "h" (Edge s t (Converse (Converse R))) (App (Fst once, App (Fst twice, Var "h"))),
+         lam "h" (Edge s t R) (App (Snd twice, App (Snd once, Var "h"))))))
+     end)
+
   (* a relation total on A with values in B, single-valued and injective, gives A <= B *)
   val totalOn = ForallIn "x" A (Exists "y" TClass (And (In y B) (rel R x y)))
-  val singleValued = forallClasses ["x", "y", "z"] (Impl (rel R x y) (Impl (rel R x z) (Eq y z)))
-  val injectiveRelation = forallClasses ["x", "u", "y"] (Impl (rel R x y) (Impl (rel R u y) (Eq x u)))
+  fun atMostOne v body = App (Const "AtMostOne", lam v TClass body)
+  val singleValued = Forall "x" TClass (atMostOne "y" (rel R x y))
+  val injectiveRelation = Forall "y" TClass (atMostOne "x" (rel R x y))
   val thm_card_less_eq_by_relation = record 541 "thm_card_less_eq_by_relation"
     (forallClasses ["A", "B"] (Forall "R" relation (Impl totalOn (Impl singleValued (Impl injectiveRelation (CardLessEq A B))))))
     (let
        fun edge s t = cite thm_relation_graph_edge [A, B, R, s, t]
        fun relOf s t p = Snd (Snd (App (Fst (edge s t), p)))
        val function = asT (App (Const "Func", G)) (lamClasses ["x", "y", "z"] (lam "e" (And (Edge x y G) (Edge x z G))
-         (apply (Var "single") [x, y, z, relOf x y (Fst (Var "e")), relOf x z (Snd (Var "e"))])))
+         (apply (unfolded (atMostOne "y" (rel R x y)) (App (Var "single", x))) [y, z, relOf x y (Fst (Var "e")), relOf x z (Snd (Var "e"))])))
        val values = Exists "y" TClass (And (In y B) (Eq (Var "p") (PairOf x y)))
        val pairsTy = ForallIn "p" G (Exists "x" TClass (And (In x A) values))
        val p = Var "p"
@@ -88,9 +127,9 @@ struct
                both (In x A) (And (In y B) (rel R x y)) (Var "hx") (Var "hy")))))))
        val map = asT (ClassMap G A B) (both (App (Const "Func", G)) (And pairsTy (ForallIn "x" A image)) function
                    (both pairsTy (ForallIn "x" A image) pairs total))
-       val inj = asT (Injective G) (lam "y" TClass (asT (App (Const "AtMostOne", lam "x" TClass (Edge x y G)))
+       val inj = asT (Injective G) (lam "y" TClass (asT (atMostOne "x" (Edge x y G))
          (lamClasses ["x", "u"] (lam "e" (Edge x y G) (lam "f" (Edge u y G)
-           (apply (Var "injective") [x, u, y, relOf x y (Var "e"), relOf u y (Var "f")]))))))
+           (apply (unfolded (atMostOne "x" (rel R x y)) (App (Var "injective", y))) [x, u, relOf x y (Var "e"), relOf u y (Var "f")]))))))
        val g = Var "G"
      in
        lamClasses ["A", "B"] (lam "R" relation (lamHyps [("total", totalOn), ("single", singleValued), ("injective", injectiveRelation)]
@@ -103,7 +142,7 @@ struct
        lam "x" TClass (lam "hx" (In x A) (ExIntro ("y", TClass, And (In y B) (Eq x y)) x
          (both (In x B) (Eq x x) (useSubset A B (Var "s") x (Var "hx")) (Refl x)))),
        lamClasses ["x", "y", "z"] (lam "e" (Eq x y) (lam "f" (Eq x z) (eqTrans y x z (eqSym x y (Var "e")) (Var "f")))),
-       lamClasses ["x", "u", "y"] (lam "e" (Eq x y) (lam "f" (Eq u y) (eqTrans x y u (Var "e") (eqSym u y (Var "f")))))])))
+       lamClasses ["y", "x", "u"] (lam "e" (Eq x y) (lam "f" (Eq u y) (eqTrans x y u (Var "e") (eqSym u y (Var "f")))))])))
   fun leOfSubset s t p = cite thm_subclass_implies_card_less_eq [s, t, p]
 
   val thm_card_less_eq_reflexive = record 543 "thm_card_less_eq_reflexive"
@@ -161,7 +200,7 @@ struct
          (mapSingle g B C mg n y z
             (rewrite ("q", Edge (Var "q") y g) m n (mapSingle f A B mf x m n (Fst (Var "hm")) (Fst (Var "hn"))) (Snd (Var "hm")))
             (Snd (Var "hn"))))
-       val injective = lamClasses ["x", "u", "y"] (twoVias (x, y) (u, y) (Eq x u)
+       val injective = lamClasses ["y", "x", "u"] (twoVias (x, y) (u, y) (Eq x u)
          (mapInjective f mf x u n
             (rewrite ("q", Edge x (Var "q") f) m n (mapInjective g mg m n y (Snd (Var "hm")) (Snd (Var "hn"))) (Fst (Var "hm")))
             (Fst (Var "hn"))))
@@ -589,7 +628,7 @@ struct
        val same = Eq x u
        fun equalInputs v p q = cite thm_successor_injective [x, u, isSetBy x Omega (Fst e1), isSetBy u Omega (Fst e2),
          injective (Successor x) (Successor u) v p q]
-       val isInjective = lamClasses ["x", "u", "y"] (lam "e1" (shifted x y) (lam "e2" (shifted u y)
+       val isInjective = lamClasses ["y", "x", "u"] (lam "e1" (shifted x y) (lam "e2" (shifted u y)
          (split x y e1 same
            ("l1", split u y e2 same
              ("l2", equalInputs y (Fst l1) (Fst l2))
@@ -642,7 +681,8 @@ struct
     (asT (Card Omega) (ExIntro ("K", TClass, Eq (CardOf K) Omega) Omega (#proofProgram thm_cardinality_of_omega)))
 
   val cardinalRecords : TheoremRecord list = [
-    thm_relation_graph_edge, thm_card_less_eq_by_relation, thm_subclass_implies_card_less_eq,
+    thm_relation_graph_edge, thm_rel_converse_edge, thm_106_dunaev_rel_inverse_involutive,
+    thm_card_less_eq_by_relation, thm_subclass_implies_card_less_eq,
     thm_card_less_eq_reflexive, thm_empty_class_card_less_eq, thm_class_card_less_eq_universal_class,
     thm_card_less_eq_transitive, thm_card_less_then_less_eq, thm_card_less_eq_then_less,
     thm_power_not_card_less_eq, thm_set_card_less_than_power, thm_set_less_than_universal_class,

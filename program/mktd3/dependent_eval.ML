@@ -1019,6 +1019,8 @@ struct
       (* [WHY] Operator 2026-12-08: A <--> B is a type of its own, with the single constructor
          (A -> B) x (B -> A); a statement names A and B once instead of twice. *)
       DefType ("Iff", [TProp, TProp], andP (impl (v 1, v 2), impl (v 2, v 1))),
+      (* the weakest proposition that follows from A and from B *)
+      DefType ("Or", [TProp, TProp], orP (v 1, v 2)),
       DefPred ("Set", 1, existsP ("Y", TClass, inT (v 1) (Var "Y"))),
       DefPred ("ClassPreuniverse", 1, preuniverseBody (v 1)),
       DefPred ("LimitOrd", 1, andP (App (Const "Ord", v 1), successorClosure (v 1))),
@@ -1087,6 +1089,14 @@ struct
       DefMember ("BinUnion", 2, orP (inT m (v 1), inT m (v 2))),
       DefMember ("BinInter", 2, andP (inT m (v 1), inT m (v 2))),
       DefMember ("Union", 1, existsP ("y", TClass, andP (inT (Var "y") (v 1), inT m (Var "y")))),
+      DefOperator ("Complement", 1, App (Const "Kappa", Lam ("c", TClass,
+        impl (inT (Var "c") (v 1), Const "False")))),
+      DefOperator ("Difference", 2, App (Const "Kappa", Lam ("d", TClass,
+        andP (inT (Var "d") (v 1), impl (inT (Var "d") (v 2), Const "False"))))),
+      DefOperator ("RelConverse", 1, App (Const "Kappa", Lam ("p", TClass,
+        existsP ("x", TClass, existsP ("y", TClass, andP (
+          Id (TClass, Var "p", App (App (Const "DOPair", Var "x"), Var "y")),
+          inT (App (App (Const "DOPair", Var "y"), Var "x")) (v 1))))))),
       (* [WHY] A class member must be a set, even when the defining condition
          is vacuous (Inter of the empty class) or is just equality (UPair). *)
       DefMember ("Inter", 1, andP (App (Const "Set", m),
