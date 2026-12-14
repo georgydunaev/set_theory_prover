@@ -305,6 +305,7 @@ For every class $t$ of axioms, $\ab{Prov}(t)$ is again a least class closed unde
 \begin{itemize}[nosep]
 \item \kernelthm{provable_induction} and \kernelthm{provable_is_formula}: induction on derivations, and only formulas are provable;
 \item \kernelthm{identity_provable}: $p\to p$ is provable;
+\item \kernelthm{equality_reflexive_provable}, \kernelthm{equality_symmetric_provable} and \kernelthm{equality_transitive_provable}: $i\sim i$, $i\sim j\to j\sim i$ and $i\sim j\to(j\sim k\to i\sim k)$ are provable, for different variables $i$ and $j$;
 \item \kernelthm{explosion}: if falsum is provable from $t$, then so is every formula;
 \item \kernelthm{provable_monotone} and \kernelthm{provable_from_provable}: more axioms prove more, and provable formulas may be used as axioms;
 \item \kernelthm{deduction}: if $x$ is provable from $t$ and $c$, then $c\to x$ is provable from $t$, for a formula $c$ such that $t$ proves $c\to\forall i\,c$ for every variable $i$; and \kernelthm{refutation}, its form for proofs by contradiction.

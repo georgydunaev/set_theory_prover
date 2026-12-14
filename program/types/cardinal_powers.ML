@@ -52,6 +52,10 @@ in
     let
       val X = valOf (setPart (concl setX))
       val g = gl_of setX
+      (* Run range once, at a new variable: it may call build again, with the same library binders. *)
+      val w = DefGen.fresh_var ()
+      val ranges = allI w (impI (range (hyp (In (EVar w) X :: g) (In (EVar w) X))))
+      fun range m = atMember ranges m
       val {graph,function,domain,value} = setFunctionGraph X term setX (in_set o range)
       val into_ = unf def_maps_into_cert [graph,X,A]
       val (xv,_) = dest_fora (rhsOf into_)
@@ -60,13 +64,27 @@ in
       val small = andE2 (fwd (unf def_function_cert [graph]) function)
       val member = bwd (rule (X,A) graph) (andI small (andI function (andI domain maps)))
     in {graph = graph, member = member, value = value, function = function, domain = domain, small = small} end
-end
-end;
-
-local
-  open GlobVar ThmWithPrf SeqKit VonNeumannStageKit CardinalKit CardinalMaps ClassProduct InfiniteSquares FunctionsClass
-  val law2 = CardinalKit.law2
-  fun allIn v D body = Fa v (Impl (In (EVar v) D) (body (EVar v)))
+  (* lambda (X,A) has its own binders;  code term = the function x |-> term x on X *)
+  fun lambda (X,A) =
+    let
+      val hv = DefGen.fresh_var () and xv = DefGen.fresh_var ()
+      fun good term h = And (In h (eFunctions (X,A))) (Fa xv (Impl (In (EVar xv) X) (Eq (app h (EVar xv)) (term (EVar xv)))))
+      fun code term = CEps (ClassBound hv (good term (EVar hv)))
+      (* setX : X set,  range : m : x in X ==> term x in A  (in the context of setX) *)
+      fun fact setX term range =
+        let
+          val {graph,member,value,...} = build setX A term range
+          val m = hyp (In (EVar xv) X :: gl_of setX) (In (EVar xv) X)
+        in epsFact (ClassBound hv (good term (EVar hv)))
+             (exI (Ex hv (good term (EVar hv))) graph (andI member (allI xv (impI (value m))))) end
+    in {code = code,
+        member = fn s => fn t => fn r => andE1 (fact s t r),
+        value = fn s => fn t => fn r => fn m => atMember (andE2 (fact (at s m) t r)) m} end
+  (* same : h = k  ==>  h(x) = k(x) *)
+  fun applied same x =
+    let val (h,k) = dest_eq (concl same)
+    in rw same (Eq (app h x) (app k x)) (eqRefl (gl_of same) (app h x)) end
+  fun valueAt (X,A) mf mx = #valueIn (facts (X,A) (at mf mx)) mx
   (* rule : (forall x. x in D --> P(x)) --> Q,   k : m : x in D ==> P(x)   ==>  Q
      k runs at a new variable, since the binder of the rule may be free in an enclosing proof. *)
   fun forMembers rule k =
@@ -75,6 +93,13 @@ local
         val w = DefGen.fresh_var ()
         val all = allI w (impI (k (hyp (In (EVar w) D :: gl_of rule) (In (EVar w) D))))
     in use rule (allI xv (allE all [EVar xv])) end
+end
+end;
+
+local
+  open GlobVar ThmWithPrf SeqKit VonNeumannStageKit CardinalKit CardinalMaps ClassProduct InfiniteSquares FunctionsClass
+  val law2 = CardinalKit.law2
+  fun allIn v D body = Fa v (Impl (In (EVar v) D) (body (EVar v)))
   fun differ p q = Neg (Eq p q)
 in
   val thm_functions_agreeing_sub = law "thm_functions_agreeing_sub" [vX,vf,vg] (fn [X,f,g] =>

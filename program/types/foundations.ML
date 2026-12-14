@@ -1919,6 +1919,7 @@ val _ = CheckSelection.useIfNeeded "types/cardinal_regular.ML";
 val _ = CheckSelection.useIfNeeded "types/cardinal_powers.ML";
 val _ = CheckSelection.useIfNeeded "types/cardinal_power_laws.ML";
 val _ = CheckSelection.useIfNeeded "types/cardinal_induction_cases.ML";
+val _ = CheckSelection.useIfNeeded "types/cardinal_hausdorff.ML";
 val _ = CheckSelection.useIfNeeded "types/grothendieck_universe.ML";
 val _ = CheckSelection.useIfNeeded "types/universe_height.ML";
 val _ = CheckSelection.useIfNeeded "types/def_generators_apply.ML";

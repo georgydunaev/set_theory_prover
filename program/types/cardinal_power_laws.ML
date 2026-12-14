@@ -17,31 +17,10 @@ local
   open GlobVar ThmWithPrf SeqKit VonNeumannStageKit CardinalKit CardinalMaps ClassProduct ClassSum FunctionsClass
   val law3 = CardinalKit.law3
   val F = eFunctions
-  (* lambda (X,A) has its own binders;  code term = the function x |-> term x on X *)
-  fun lambda (X,A) =
-    let
-      val hv = DefGen.fresh_var () and xv = DefGen.fresh_var ()
-      fun good term h = And (In h (F (X,A))) (Fa xv (Impl (In (EVar xv) X) (Eq (app h (EVar xv)) (term (EVar xv)))))
-      fun code term = CEps (ClassBound hv (good term (EVar hv)))
-      (* setX : X set,  range : m : x in X ==> term x in A  (in the context of setX) *)
-      fun fact setX term range =
-        let
-          val {graph,member,value,...} = build setX A term range
-          val m = hyp (In (EVar xv) X :: gl_of setX) (In (EVar xv) X)
-        in epsFact (ClassBound hv (good term (EVar hv)))
-             (exI (Ex hv (good term (EVar hv))) graph (andI member (allI xv (impI (value m))))) end
-    in {code = code,
-        member = fn s => fn t => fn r => andE1 (fact s t r),
-        value = fn s => fn t => fn r => fn m => atMember (andE2 (fact (at s m) t r)) m} end
-  (* same : h = k  ==>  h(x) = k(x) *)
-  fun applied same x =
-    let val (h,k) = dest_eq (concl same)
-    in rw same (Eq (app h x) (app k x)) (eqRefl (gl_of same) (app h x)) end
   (* p = q ==> pr1 p = pr1 q and h(x) = h(y) *)
   fun argument same h =
     let val (x,y) = dest_eq (concl same)
     in rw same (Eq (app h x) (app h y)) (eqRefl (gl_of same) (app h x)) end
-  fun valueAt (X,A) mf mx = #valueIn (facts (X,A) (at mf mx)) mx
   fun hasMember A = Ex vy (In (EVar vy) A)
   fun first g a b = lift g (freshAll thm_dunaev_first_projection [a,b])
   fun second g a b = lift g (freshAll thm_dunaev_second_projection [a,b])

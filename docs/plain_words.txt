@@ -957,6 +957,12 @@ Let P be a class that contains the empty set, that contains the successor cardin
 @ thm_limit_cardinal_closed
 Let k be a limit cardinal that is a set. Then for every cardinal m in k the successor cardinal of m is in k.
 
+@ thm_functions_into_successor_bounded
+Let the set of natural numbers inject into X, let K be the successor cardinal of X, and let Y be a set smaller than K. Then the class of functions from Y to K injects into the product of the class of functions from Y to X and K.
+
+@ thm_hausdorff_formula
+Let X and Y be infinite sets and let K be the successor cardinal of X. Then the class of functions from Y to K has the same cardinality as the product of the class of functions from Y to X and K.
+
 @ thm_closed_class_is_tight
 A transitive class that is closed under pairs, power classes and unions of families indexed by its members is tight: its members are exactly its subclasses of smaller size.
 

@@ -488,10 +488,14 @@ $A\inj\Pow(X)$: there are as many functions from $X$ to $A$ as subsets of $X$,
 \item Theorem~\ref{thm:koenig}, for class families over a set: \kernelthm{thm_koenig}. The second part of
 Theorem~\ref{thm:cf}, in the form that $A$ is smaller than the class of functions from $S$ to $A$ when
 $A\subseteq\bigcup S$ and every member of the set $S$ is smaller than $A$: \kernelthm{thm_koenig_cofinality}.
+\item The first sentence of Theorem~\ref{thm:haus}, Hausdorff's formula: \kernelthm{thm_hausdorff_formula}. The
+machine proof of the case $\mu\le\kappa$ does not count the functions for each bound $\delta$. It chooses for every
+$f:\mu\to\kappa^+$ a bound $\delta$ and for every $\delta<\kappa^+$ an injection $j_\delta:\delta\to\kappa$, and sends $f$ to
+$\pair{j_\delta\circ f}{\delta}$: \kernelthm{thm_functions_into_successor_bounded}.
 \item $\omega$ is closed under the ordinal operations: \kernelthm{thm_omega_closed_under_sum},
 \kernelthm{thm_omega_closed_under_product}.
 \end{itemize}
-Theorems~\ref{thm:aleph} and~\ref{thm:all}, the other theorems on cofinality, and
+Theorems~\ref{thm:aleph} and~\ref{thm:all}, the second sentence of Theorem~\ref{thm:haus}, the other theorems on cofinality, and
 Theorem~\ref{thm:vk} without its cited part are proved on paper only. In
 \MKTDthree{}, which has no axiom of replacement or limitation of size, the theorems about
 all ordinals and cardinals are not claimed.

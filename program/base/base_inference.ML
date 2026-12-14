@@ -31,11 +31,14 @@
                        parts, and are not falsum
      formula_NAME      Form(w) is closed under each of the 5 clauses; formula_falsum needs Set 0
      formula_induction a class closed under the clauses contains Form(w)
+     formula_monotone  if w is a subclass of w2, then Form(w) is a subclass of Form(w2)
      provable_NAME     each of the 9 axioms of logic and each formula in t is provable from t; mp, gen
      provable_induction  a class closed under these 12 clauses contains Prov(t)
      provable_is_formula      Prov(t) is a subclass of Form
      identity_provable        t proves p => p
      equality_reflexive_provable   t proves i ~ i, for a variable i if there is another variable j
+     equality_symmetric_provable   t proves i ~ j => j ~ i, for different variables i and j
+     equality_transitive_provable  t proves i ~ j => (j ~ k => i ~ k), for different variables i and j
      explosion                if t proves falsum, then t proves every formula
      provable_from_provable   if t2 proves the formulas in t, then it proves all that t proves
      provable_monotone        a larger t proves more
@@ -483,6 +486,48 @@ struct
         val new_th = mps (at [code ii, code Falsum] (formula_rule_at u "to")) [same, falsum]
       in generalise ["t", "i", "j"] [hi, hj, hd] (mps (at [t, i, j] th) [D.assume hi, D.assume hj, new_th]) end
 
+    (* Symmetry and transitivity of ~ inside the object theory, for different variables i and j.
+       i ~ i is first a hypothesis, then equality_reflexive proves it. *)
+    local
+      val (hi, hj, hk, hd) = (mem i omega, mem j omega, mem k omega, neg (eq i j))
+      val inf = standard_inference l t (List.map D.assume [hi, hj, hk])
+      val (ij, ji, ii) = (Same (i, j), Same (j, i), Same (i, i))
+      val h_ii = mem (code ii) l
+      (* i ~ j => (i ~ i => j ~ i),  i ~ i *)
+      val symmetric = o_apply inf (prove_axiom inf "euclid" [i, j, i] []) (o_under inf ij (ii, D.assume h_ii))
+      val transitive = o_compose inf symmetric (prove_axiom inf "euclid" [j, i, k] [])
+      fun finish names hs u =
+        let val th = conclude [("l", t)] ("t" :: names) [] (hs @ [h_ii]) (in_class l u)
+            val refl_ = mps (at [t, i, j] equality_reflexive) (List.map D.assume [hi, hj, hd])
+        in generalise ("t" :: names) (hs @ [hd])
+             (mps (at (t :: List.map v names) th) (List.map D.assume hs @ [refl_])) end
+    in
+      val equality_symmetric = finish ["i", "j"] [hi, hj] symmetric
+      val equality_transitive = finish ["i", "j", "k"] [hi, hj, hk] transitive
+    end
+
+    (* A formula in the variables of w is one in the variables of any larger class. *)
+    val formula_monotone =
+      let
+        val (w2, h) = (v "w2", sub w (v "w2"))
+        val larger = form_in w2
+        fun wider vi = case D.concl vi of In (u, _) => D.impE (at [u] (D.assume h)) vi | _ => raise BASE "formula_monotone"
+        val least_w = least (formula_clauses w)
+        fun step (cl as {name, vars, premises, ...} : clause) =
+          let
+            val hs = List.map (premise_form larger) premises
+            val ths = ListPair.map (fn (Self _, p) => D.assume p | (Side _, p) => wider (D.assume p)) (premises, hs)
+            val rule = formula_rule_at w2 name
+            val rule = case D.concl rule of
+                Imp (z, _) => if z = set empty then D.impE rule zero_assumed else rule
+              | _ => rule
+          in generalise vars hs (mps (at (List.map v vars) rule) ths) end
+        val hx = mem x least_w
+        val into = D.impE (D.allE larger (D.impE (at [w, x] formula_induction) (D.assume hx)))
+                     (conjs_intro (List.map step (formula_clauses w)))
+        val into = cuts [zero_from (D.assume hx)] into
+      in generalise ["w", "w2"] [h] (D.allI "x" (D.impI hx into)) end
+
     (* codes of sets determine their parts, and none is falsum *)
     val code_injective =
       let
@@ -513,10 +558,11 @@ struct
     val theorems : (string * BaseKernel.thm) list = List.map (fn (n, s) => (n, D.theorem s))
       ([("code_is_set", code_is_set), ("code_injective", code_injective), ("code_is_not_falsum", code_is_not_falsum)] @
        List.map (fn c : clause => ("formula_" ^ #name c, formula_rule (#name c))) (formula_clauses w) @
-       [("formula_induction", formula_induction)] @
+       [("formula_induction", formula_induction), ("formula_monotone", formula_monotone)] @
        List.map (fn c : clause => ("provable_" ^ #name c, provable_rule (#name c))) (provable_clauses t) @
        [("provable_induction", provable_induction), ("provable_is_formula", provable_is_formula),
         ("identity_provable", identity_provable), ("equality_reflexive_provable", equality_reflexive),
+        ("equality_symmetric_provable", equality_symmetric), ("equality_transitive_provable", equality_transitive),
         ("explosion", explosion), ("provable_from_provable", provable_from_provable),
         ("provable_monotone", provable_monotone), ("deduction", deduction), ("refutation", refutation)])
   end
