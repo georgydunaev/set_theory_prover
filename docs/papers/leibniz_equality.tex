@@ -23,7 +23,7 @@ Write $a\doteq b$ for $\forall x\,(x\in a\leftrightarrow x\in b)$: $a$ and $b$ \
 The systems of Obelisk treat equality in three ways.
 \begin{center}
 \renewcommand{\arraystretch}{1.15}
-\begin{tabular}{@{}lll@{}}
+\begin{tabular}{@{}lp{0.27\textwidth}p{0.46\textwidth}@{}}
 \toprule
 system & equality of classes & the principle of Leibniz \\
 \midrule
@@ -273,7 +273,7 @@ says that the open part depends only on the members of the argument. We do not c
 \section{MKTD1: Leibniz as a theorem}
 
 In \MKTDone{} equality is not primitive. \code{def\_class\_eq} defines $A=B$ as
-$A\subseteq B\wedge B\subseteq A$, which is $A\doteq B$ by the definition of $\subseteq$, so by the theorem on extension by definitions it adds nothing. The
+$A\subseteq B\wedge B\subseteq A$, which is $A\doteq B$ by the definition of $\subseteq$, so it adds nothing (\sitelink{papers/extension_by_definitions.pdf}{\emph{Extension by Definitions}}). The
 axiom \code{axm\_left\_in\_sound}, $X=Y\to\forall z\,(z\in X\leftrightarrow z\in Y)$, follows from the definition. The
 axiom \code{axm\_right\_in\_sound}, $X=Y\to\forall W\,(X\in W\leftrightarrow Y\in W)$, is (E).
 

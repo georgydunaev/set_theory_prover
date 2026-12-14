@@ -1,0 +1,251 @@
+\documentclass[11pt,a4paper]{article}
+\input{common.tex}
+\title{Extension by Definitions}
+\papersummary{A definition adds no theorems about the old notions and can be removed from every formula. Proofs for direct definitions, class definitions, definitions of binders and definitions by unique existence; why each check of the MKTD1 kernel is needed; class terms of BASE; unfolding in MKTD3.}
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{abstract}
+A definition should have two properties: it can be \emph{eliminated} from every formula, and it is \emph{conservative}, i.e.\ it proves nothing new about the old notions. We prove both
+for a general form of direct definition that contains the predicates, class operations, binders and the class conditional of \MKTDone, by a translation of derivations that uses no models. Then we treat definitions by unique existence,
+show that the class terms of \BASE{} are such definitions, and give for each check that the \MKTDone{} kernel makes an example that goes wrong without it. The last section is about the unfolding of definitions in \MKTDthree. The proofs are on paper, not machine-checked.
+\end{abstract}
+
+\section{How the systems define}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}lp{0.74\textwidth}@{}}
+\toprule
+system & what a definition is \\
+\midrule
+\BASE, \NBGT & an abbreviation of the meta-language: the kernel sees only the expanded formula. There is no rule of definition, so there is nothing to prove. \\
+\MKTDone & a new symbol with a defining theorem, admitted by \code{KernelDefinitions} after checks. Five forms: predicate, class operation, class operation by its members, binder, class conditional. \\
+\MKTDtwo, \MKTDthree & a constant with a type and a body; the conversion rule unfolds it. Besides, rewrite rules for membership in some classes. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The theorems of Sections~\ref{sec:direct} and~\ref{sec:unique} are about the following theories. A \emph{language} $L$ has the expressions of \BASE: names, $\bot$, $\to$, $\forall$, $\in$, $=$, and possibly class terms $\{x\mid\varphi\}$, with any
+further function and predicate symbols. Axioms may contain \emph{metavariables} $F$ with arguments, as \code{comprehension}: $\forall x\,(x\in\{y\mid F(y)\}\leftrightarrow\ab{Set}(x)\wedge F(x))$. The theory $T=(L,A)$ proves the formulas without metavariables that are derivable by \textsc{mp} and \textsc{gen} from the instances
+$\alpha\theta$, where $\alpha\in A$ or $\alpha$ is an axiom of logic with equality, and $\theta$ puts terms of $L$ for the names and formulas of $L$ for the metavariables. If $L$ has class terms, we assume that $A$ contains \code{comprehension} and \code{extensionality}. Examples are \NBGT{} (no class terms, no metavariables in $A$) and $\BASE^s$, which by
+Lemma~``Schematic form'' of \sitelink{papers/leibniz_equality.pdf}{\emph{Why Leibniz Equality May Be Added}} has the same theorems without metavariables as \BASE.
+
+Note that in an extension of $L$ the axioms with metavariables get \emph{new instances}: a defined symbol may be used in comprehension at once.
+
+\section{Direct definitions}\label{sec:direct}
+
+\begin{definition}\label{def:direct}
+Let $s$ be a new symbol that takes $k$ terms and $m$ formulas, of which the $j$-th has $n_j$ variables bound by $s$ ($k,m,n_j\ge0$). A \emph{direct definition} of $s$ is one of
+\[
+s(\vec v;\vec F)\leftrightarrow\delta(\vec v;\vec F)\qquad\text{or}\qquad s(\vec v;\vec F)=\delta(\vec v;\vec F),
+\]
+where $\vec v$ are $k$ distinct names, $\vec F$ are $m$ distinct metavariables with $n_1,\dots,n_m$ arguments, and $\delta$ is a formula, or a term, of $L$ with no other names than $\vec v$ and no other metavariables than $\vec F$. For $T=(L,A)$ let $T+s$ be the theory with the
+language $L+s$ and the axioms $A$ and the definition.
+\end{definition}
+
+\begin{example}
+\begin{enumerate}[nosep]
+\item Predicate: $\ab{Sub}(a,b)\leftrightarrow\forall x\,(x\in a\to x\in b)$. Class operation: $\bigcup a=\{x\mid\exists y\,(y\in a\wedge x\in y)\}$.
+\item Binders: $\exists^{\le1}x.F(x)\leftrightarrow\forall x\,\forall y\,(F(x)\wedge F(y)\to x=y)$; $\exists!x.F(x)\leftrightarrow\exists x.F(x)\wedge\exists^{\le1}x.F(x)$; and
+$\iota x.F(x)=\{z\mid\exists!x.F(x)\wedge\exists x\,(F(x)\wedge z\in x)\}$.
+\item Class conditional, with $m=1$, $n_1=0$: $(\mathsf{if}\ F\ \mathsf{then}\ a\ \mathsf{else}\ b)=\{z\mid(F\wedge z\in a)\vee(\neg F\wedge z\in b)\}$.
+\end{enumerate}
+\end{example}
+
+\paragraph{Unfolding.} For an expression $e$ of $L+s$ without metavariables define $e^*$ by recursion: the operation commutes with all symbols of $L$ and all binders, and
+\[
+s(\vec t;\vec\psi)^*=\delta(\vec t^{\,*};\vec\psi^*),
+\]
+that is, $\delta$ with $t_i^*$ for $v_i$ and $\psi_j^*$ for $F_j$. Substitution never captures a variable: bound variables of $\delta$ are renamed, or, as in the kernel of \BASE, they are indices and those of $t_i^*$ are shifted.
+
+\begin{lemma}\label{lem:unfold}
+\begin{enumerate}[nosep]
+\item $e^*$ is an expression of $L$, and $e^*=e$ if $s$ is not in $e$.
+\item $(e[t/x])^*=e^*[t^*/x]$ for each name $x$ and term $t$.
+\item If $\alpha$ is a formula of $L$ with metavariables, then $(\alpha\theta)^*=\alpha\theta^*$, where $\theta^*$ assigns the unfolded terms and formulas.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(1) Induction on $e$. (2) Induction on $e$. The case to check is $e=s(\vec r;\vec\psi)$. By the induction hypothesis
+\[
+(e[t/x])^*=\delta\big(\vec r^{\,*}[t^*/x];\vec\psi^*[t^*/x]\big)=\delta(\vec r^{\,*};\vec\psi^*)[t^*/x]=e^*[t^*/x].
+\]
+The second equation holds because $\delta$ contains no names except $\vec v$, all of which are replaced: an occurrence of $x$ on the right can only come from $\vec r^{\,*}$ and $\vec\psi^*$. (3) Induction on $\alpha$. At $F(\vec r)$ with $\theta(F)=\psi(\vec x)$:
+$(\psi[\vec r\theta/\vec x])^*=\psi^*[(\vec r\theta)^*/\vec x]$ by a simultaneous version of~(2), and $(\vec r\theta)^*=\vec r\theta^*$ by induction. The symbol $s$ is not in $\alpha$, so the other cases are clear.
+\end{proof}
+
+\begin{theorem}[Direct definitions]\label{thm:direct}
+Let $s$ be defined directly over $T$, and $\varphi$ a formula of $L+s$ without metavariables.
+\begin{enumerate}[nosep]
+\item (Elimination) $T+s\proves\varphi\leftrightarrow\varphi^*$.
+\item (Translation) $T+s\proves\varphi$ iff $T\proves\varphi^*$.
+\item (Conservativity) If $s$ is not in $\varphi$, then $T+s\proves\varphi$ iff $T\proves\varphi$. So $T+s$ is consistent iff $T$ is.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(1) By induction on the size of $e$, where bound variables are replaced by fresh names when a binder is opened, $T+s$ proves $\varphi\leftrightarrow\varphi^*$ and $t=t^*$. For atomic formulas and function symbols of $L$ use \code{leibniz}. For $\to$ use logic, for $\forall$ the induction hypothesis
+and \textsc{gen}. For $\{x\mid\psi\}$ the two classes have the same members by \code{comprehension}, so they are equal by \code{extensionality}. For $e=s(\vec t;\vec\psi)$ the definition gives $e\leftrightarrow\delta(\vec t;\vec\psi)$ or $e=\delta(\vec t;\vec\psi)$. In $\delta$, which is an expression of $L$, the arguments may be replaced by $\vec t^{\,*}$ and $\vec\psi^*$:
+for each argument $T+s$ proves equality or, for all values of the bound variables, equivalence, and these are propagated through $\delta$ by induction on $\delta$ with the cases just given.
+
+(2) Let $T+s\proves\varphi$. We unfold each line of the derivation and show that it is a theorem of $T$. An instance $\alpha\theta$ of an axiom of $A$ or of logic becomes the instance $\alpha\theta^*$ by Lemma~\ref{lem:unfold}(3). An instance of the definition becomes
+$\delta(\vec t^{\,*};\vec\psi^*)\leftrightarrow\delta(\vec t^{\,*};\vec\psi^*)$, or the same with $=$: a tautology, or an instance of \code{refl}. \textsc{mp} and \textsc{gen} are preserved, since $*$ commutes with $\to$ and $\forall$. Conversely, $T\proves\varphi^*$ implies $T+s\proves\varphi^*$, and $T+s\proves\varphi$ by~(1).
+
+(3) is (2) with Lemma~\ref{lem:unfold}(1), and $\varphi=\bot$.
+\end{proof}
+
+\begin{corollary}[A library of definitions]
+Let $s_1,s_2,\dots$ be defined one after the other, each directly over the theory with the previous ones. The union of these theories is conservative over $T$, and each formula can be unfolded to a formula of $L$ that is equivalent to it.
+\end{corollary}
+\begin{proof}
+A derivation uses finitely many of the definitions. Eliminate the last one first.
+\end{proof}
+
+\begin{remark}[Definitions shorten]
+Conservative does not mean useless. Let $d_0(x)=\{x,x\}$ and $d_{n+1}(x)=d_n(d_n(x))$. The formula $d_n(x)=d_n(x)$ with all definitions has a length linear in $n$; unfolded, $d_n(x)$ has at least $2^{2^n}$ occurrences of $x$.
+\end{remark}
+
+\subsection{Definition by members}
+
+\begin{proposition}\label{prop:member}
+Let $L$ have class terms, and let $\varphi(z,\vec v)$ be a formula of $L$ with no other names than shown. Over $T$ in the language with a new symbol $f$ the axioms
+\[
+\forall z\,(z\in f(\vec v)\leftrightarrow\ab{Set}(z)\wedge\varphi(z,\vec v))\qquad\text{and}\qquad f(\vec v)=\{z\mid\varphi(z,\vec v)\}
+\]
+are equivalent. So Theorem~\ref{thm:direct} holds for definitions of the first form, with $\delta=\{z\mid\varphi\}$.
+\end{proposition}
+\begin{proof}
+By \code{comprehension} the first one says that the two classes in the second one have the same members. Use \code{extensionality} in one direction and \code{leibniz} in the other.
+\end{proof}
+
+The guard $\ab{Set}(z)$ may be left out if it follows from $\varphi$. The built-in definition of $\omega$ in \MKTDone, $z\in\omega\leftrightarrow\forall q\,(\ab{Ind}(q)\to z\in q)$, is of this kind: $V$ is inductive, so $z\in V$.
+
+\section{Definition by unique existence}\label{sec:unique}
+
+In a theory without class terms one often can only say: $f(\vec v)$ is the unique $y$ with $\varphi(\vec v,y)$. Let $\exists!y.\,\varphi$ be $\exists y.\,(\varphi(y)\wedge\forall y'(\varphi(y')\to y'=y))$.
+
+\begin{theorem}\label{thm:unique}
+Let $L$ have no class terms, $\varphi(\vec v,y)$ a formula of $L$ with no other names, and $T\proves\exists!y.\,\varphi(\vec v,y)$. Let $T+f$ have a new function symbol $f$ and the axiom $f(\vec v)=y\leftrightarrow\varphi(\vec v,y)$. Then $T+f$ is conservative over $T$, and for each formula
+$\chi$ of $L+f$ there is a formula $\chi^\circ$ of $L$, with the same names, such that $T+f\proves\chi\leftrightarrow\chi^\circ$.
+\end{theorem}
+\begin{proof}
+\emph{The translation.} For a term $t$ of $L+f$ and a name $y$ not in $t$ define a formula $[y=t]$ of $L$: $[y=x]$ is $y=x$; for a symbol $g$ of $L$, $[y=g(\vec t)]$ is $\exists\vec u\,(\bigwedge_i[u_i=t_i]\wedge y=g(\vec u))$; and $[y=f(\vec t)]$ is $\exists\vec u\,(\bigwedge_i[u_i=t_i]\wedge\varphi(\vec u,y))$.
+For an atomic formula, $R(\vec t)^\circ$ is $\exists\vec u\,(\bigwedge_i[u_i=t_i]\wedge R(\vec u))$, and $\circ$ commutes with $\to$, $\forall$ and $\bot$.
+
+\emph{Expansion of models.} Let $M$ be a model of $T$ in which $=$ is identity. There is exactly one function $f^M$ that satisfies the new axiom, as $M\models\exists!y.\,\varphi$. In $(M,f^M)$, by induction, $[y=t]$ holds iff $y$ is the value of $t$, and $\chi^\circ$ holds iff $\chi$ holds, under each assignment.
+
+We show that $(M,f^M)$ is a model of $T+f$. Let $\alpha\theta$ be an instance, in $L+f$, of an axiom $\alpha\in A$. Its truth value under an assignment depends only on the values of the terms, and on the relations on $M$ defined by the formulas that $\theta$ puts for metavariables. Replace each of these formulas $\psi$ by $\psi^\circ$, which defines the same relation, and
+each term by a fresh name with the same value. The result is an instance of $\alpha$ in $L$, which holds in $M$ under all assignments. So $\alpha\theta$ holds.
+
+\emph{Conclusion.} Let $\chi$ be in $L$ with $T\not\proves\chi$. By the completeness theorem there are such an $M$ and an assignment under which $\chi$ fails. $(M,f^M)$ is a model of $T+f$ in which $\chi$ fails, so $T+f\not\proves\chi$. Finally, in each model of $T+f$ with identity the function is $f^M$, so $\chi\leftrightarrow\chi^\circ$ holds there;
+by completeness $T+f\proves\chi\leftrightarrow\chi^\circ$.
+\end{proof}
+
+With class terms, the unique class can be written down, and we are back at direct definitions:
+
+\begin{proposition}[Description]\label{prop:iota}
+Let $L$ have class terms and $T\proves\exists!y.\,\varphi(\vec v,y)$. Put $f(\vec v)=\{z\mid\exists y\,(\varphi(\vec v,y)\wedge z\in y)\}$. Then $T+f\proves f(\vec v)=y\leftrightarrow\varphi(\vec v,y)$.
+\end{proposition}
+\begin{proof}
+Let $y_0$ be the unique class with $\varphi(\vec v,y_0)$. A set $z$ is in $f(\vec v)$ iff $z\in y_0$. All members of classes are sets, so $f(\vec v)=y_0$ by \code{extensionality}. If $f(\vec v)=y$, then $y=y_0$, so $\varphi(\vec v,y)$ by \code{leibniz}; if $\varphi(\vec v,y)$, then $y=y_0=f(\vec v)$.
+\end{proof}
+The binder $\iota$ of \MKTDone{} is this class with the additional condition $\exists!x.F(x)$, so that $\iota x.F(x)=\emptyset$ if there is no such $x$ or more than one.
+
+\section{The class terms of BASE are definitions}
+
+\BASE{} has class terms as primitive syntax. They can be eliminated too. Let $L_0$ have only $\in$, $=$ and the function symbol $\varepsilon$, and let $\BASE^\exists$ be the theory in $L_0$ with the axiom
+\[
+\exists c\,\forall x\,(x\in c\leftrightarrow\ab{Set}(x)\wedge F(x))
+\]
+for \code{comprehension}, and with the translations $\alpha^\circ$, defined now, of the other axioms. For a term $t$ and a formula $\chi$ of \BASE{} without metavariables let $[y=t]$ and $\chi^\circ$ be as in the proof of Theorem~\ref{thm:unique}, with $g=\varepsilon$ and with the clause
+\[
+[y=\{x\mid\psi\}]\;:=\;\forall x\,(x\in y\leftrightarrow\ab{Set}(x)\wedge\psi^\circ).
+\]
+
+\begin{theorem}\label{thm:classterms}
+For formulas $\chi$ of \BASE{} without metavariables: $\BASE\proves\chi\leftrightarrow\chi^\circ$, and $\BASE\proves\chi$ iff $\BASE^\exists\proves\chi^\circ$. So \BASE{} is conservative over $\BASE^\exists$.
+\end{theorem}
+\begin{proof}
+We use $\BASE^s$. \emph{Elimination.} By induction on the size, \BASE{} proves $[y=t]\leftrightarrow y=t$ and $\chi^\circ\leftrightarrow\chi$. For a class term use \code{comprehension} and \code{extensionality}; the other cases are logic with equality.
+
+\emph{From right to left.} \BASE{} proves the axioms of $\BASE^\exists$: for $\exists c$ take $c=\{x\mid F(x)\}$; the others by elimination. So it proves $\chi^\circ$ and $\chi$.
+
+\emph{From left to right.} Let $M$ be a model of $\BASE^\exists$ in which $=$ is identity. Give the terms and formulas of \BASE{} values in $M$: the value of $\{x\mid\psi\}$ under an assignment is the $c\in M$ whose members are the $m$ with $\ab{Set}(m)$ at which $\psi$ is true. We prove by induction on the size that this is well defined and that $[y=t]$ holds iff $y$ is the value of $t$, and
+$\chi^\circ$ iff $\chi$ is true. For $\{x\mid\psi\}$: $\psi^\circ$ is equivalent to $\psi$ by induction and is a formula of $L_0$, so $c$ exists by the axiom of $\BASE^\exists$ for $\psi^\circ$, and it is unique by \code{extensionality}, which has no class terms and so is an axiom of $\BASE^\exists$ up to logical equivalence.
+
+The axioms of $\BASE^s$ are true in $M$ under these values: the logical ones because \code{instantiation} and \code{leibniz} follow from the fact that substitution corresponds to changing the assignment; \code{comprehension} by the definition of the value; the others because they are equivalent to their translations. The rules preserve truth under all assignments.
+Therefore, if $\BASE\proves\chi$, then $\chi$ and $\chi^\circ$ are true in all such $M$, and by completeness $\BASE^\exists\proves\chi^\circ$. If $\chi$ is in $L_0$, then $\chi^\circ$ is logically equivalent to $\chi$.
+\end{proof}
+
+So \BASE{} with its terms that bind variables is not stronger than an ordinary first-order theory with the schema ``there is a class of all sets with $\varphi$''. Such a theory is the usual formulation of Morse--Kelley class theory.
+
+\section{MKTD1: the five checked forms}
+
+Consider the part of the core of \MKTDone{} without quotations, $\varepsilon$ and explicit substitution, i.e.\ with the formulas called \emph{plain} in the paper on Leibniz equality.
+
+\begin{theorem}
+The definitions that \code{KernelDefinitions} admits are conservative for plain formulas and plain derivations, and can be eliminated from plain formulas: each plain formula $\varphi$ is provably equivalent to its unfolding $\varphi^*$.
+\end{theorem}
+\begin{proof}
+Forms 1 (predicate), 2 (class operation), 4 (binder) and 5 (class conditional) are direct definitions: the checks say that the head is new, the parameters are distinct, the right side is an object-level expression whose free variables are parameters, and the head is not in it. These are the conditions of Definition~\ref{def:direct}. In form~4 the body placeholder occurs under a binder of $x$ or with
+a term substituted for $x$, i.e.\ as $F(x)$ or $F(t)$. Form~3 (by members) is Proposition~\ref{prop:member}, since the guard $z\,\ab{set}$ is required.
+
+Two points differ from Section~\ref{sec:direct}. The calculus is a sequent calculus; its plain rules are closed under unfolding for the same reason as \textsc{mp} and \textsc{gen}, as each rule is a schema in which formulas and terms occur as parameters, so Lemma~\ref{lem:unfold} applies to the whole sequent. Conditions of the form ``$x$ is not free in $e$'' are preserved, because unfolding adds no free variables: those of $\delta$ are parameters. And equality is not
+primitive but the first definition, $A=B\leftrightarrow A\subseteq B\wedge B\subseteq A$. In part~(2) of Theorem~\ref{thm:direct} only reflexivity was used, which is provable. In part~(1) \code{leibniz} was used; for plain formulas it is a theorem (\sitelink{papers/leibniz_equality.pdf}{\emph{Why Leibniz Equality May Be Added}}).
+\end{proof}
+
+\begin{remark}[Quotations are not covered]
+\MKTDone{} can also quote: from a derivation of $u$ the rule \code{Omnis} derives $\mathsf{Holds}(u)$, a statement about the \emph{text} $u$. If $u$ contains a defined symbol, then so does the text, and it must not be unfolded if occurrence in a text is to keep its meaning. The translation above sends a derivation of $u$ to one of $u^*$, from which \code{Omnis} gives
+$\mathsf{Holds}(u^*)$ and not $\mathsf{Holds}(u)$. So the proof of Theorem~\ref{thm:direct} does not carry over to derivations with \code{Omnis}, and we claim nothing for them. The formulas admitted by \code{new\_general\_definition} are not checked to be definitions. They are reported as unchecked postulates, and this theorem is not about them.
+\end{remark}
+
+\subsection*{Each check is needed}
+
+\begin{proposition}
+In each case the theory obtained from \MKT{} (\BASE{} with the axiom that there is a set) has the stated defect.
+\begin{enumerate}[nosep]
+\item \emph{A free variable on the right.} $P\leftrightarrow y=\emptyset$ is contradictory.
+\item \emph{A circular definition.} $P\leftrightarrow\neg P$ and $f=\{z\mid z\notin f\}$ are contradictory.
+\item \emph{No guard.} $\forall z\,(z\in R\leftrightarrow z\notin z)$ is contradictory.
+\item \emph{A head that is not new.} $c=\emptyset$ together with $c=\{x\mid x=x\}$ is contradictory.
+\item \emph{No uniqueness.} $f(x)=y\leftrightarrow(y\in x\vee x=\emptyset)$ is contradictory.
+\item \emph{A repeated parameter.} $P(v,v)\leftrightarrow v=\emptyset$ is conservative but, if \MKT{} is consistent, not eliminable: no formula $\chi(u,v)$ without $P$ is provably equivalent to $P(u,v)$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+Let $V=\{x\mid x=x\}$. In \MKT{} $\emptyset$ is a set, so $\emptyset\in V$ and $V\ne\emptyset$.
+(1) Generalise over $y$ and take $y=\emptyset$ and $y=V$: $P$ and $\neg P$.
+(2) The first is clear. For the second, $\emptyset$ is a set, so $\emptyset\in f\leftrightarrow\emptyset\notin f$.
+(3) Take $z=R$. (This is contradictory in \BASE{} as well.)
+(4) $\emptyset=V$.
+(5) Take $x=\emptyset$: $f(\emptyset)=y$ for all $y$, so $\emptyset=V$.
+(6) The axiom follows from the direct definition $P(u,v)\leftrightarrow u=\emptyset$; so it is conservative by Theorem~\ref{thm:direct}. It also follows from the direct definition $P(u,v)\leftrightarrow v=\emptyset$. Suppose that the axiom proves $\chi(u,v)\leftrightarrow P(u,v)$. With the first definition $\chi(\emptyset,V)$ is provable, with the second one $\neg\chi(\emptyset,V)$. Both formulas are
+without $P$, and both extensions are conservative, so \MKT{} proves both and is inconsistent.
+\end{proof}
+In (5) the existence of a value is not the problem: for every $x$ there is a $y$ with $y\in x\vee x=\emptyset$.
+
+\section{MKTD2 and MKTD3: unfolding}
+
+In the type theories a definition is a constant $d:A$ with a body $b$, and $d\equiv b$ is part of conversion. Let $\Sigma$ be a signature and $d_1:A_1:=b_1,\dots,d_n:A_n:=b_n$ a list of definitions such that $A_i$ and $b_i$ are closed, contain of the $d$'s only $d_1,\dots,d_{i-1}$, and $\Sigma,d_1,\dots,d_{i-1}\proves b_i:A_i$.
+Let $e^*$ be $e$ with all $d_i$ unfolded, beginning with $d_n$. This is a finite process, as the bodies are acyclic.
+
+\begin{theorem}
+Let $\Sigma'=\Sigma,d_1,\dots,d_n$. If $\Gamma\proves_{\Sigma'}e:B$ by the rules of $\Pi$-types, sorts with subsumption, $\ab{Id}$, constants of $\Sigma$, and conversion by $\beta$ and unfolding of the $d_i$, then $\Gamma^*\proves_\Sigma e^*:B^*$. So if $B$ is a proposition of $\Sigma$ with a proof in $\Sigma'$, it has a proof in $\Sigma$.
+\end{theorem}
+\begin{proof}
+By induction on $n$ it is enough to treat one definition $d:A:=b$, with $e^*=e[b/d]$; $b$ is closed. So $(e[t/x])^*=e^*[t^*/x]$, and a $\beta$-step $(\lambda x.e)\,t\to e[t/x]$ is mapped to a $\beta$-step. A step $d\to b$ is mapped to $b\to b$. Hence $e_1\equiv e_2$ implies $e_1^*\equiv e_2^*$ without unfolding.
+Now use induction on the derivation. The rule for the constant $d$ becomes $\Gamma^*\proves_\Sigma b:A$, which holds by assumption and weakening. Constants of $\Sigma$ have types without $d$. The conversion rule is preserved by the remark about $\equiv$. The other rules are schemas that commute with replacing a constant by a closed term.
+\end{proof}
+
+The theorem is about these rules, not about the program. The checker differs in three ways. It compares types with a bound on the number of steps and may give up. A definition with parameters is unfolded only when all its arguments are present; this is a part of the conversion considered here, with $b$ a $\lambda$-term. Both make fewer terms typable. Third, \MKTDtwo{} and \MKTDthree{}
+restrict where expressions of certain types may occur (for example, a predicate symbol may not be used as a value in \MKTDtwo). We have not shown that unfolding respects these restrictions, so the theorem is about the rules without them.
+
+\paragraph{Membership rewrites are not abbreviations.} \MKTDtwo{} and \MKTDthree{} also have rules of the form
+\[
+\ab{In}\;z\;(C\,\vec a)\;\equiv\;\ab{Set}\,z\wedge\varphi(z,\vec a),
+\]
+Proposition~\ref{prop:member} as a conversion rule. The theorem above does not cover them. They also behave differently: if $C$ is $\{z\mid z\in z\}$, then
+$\ab{In}\,C\,C\equiv\ab{Set}\,C\wedge\ab{In}\,C\,C$, and unfolding again and again does not end, although $C$ is a harmless class and its definition is not circular. So for these rules the bound on the number of steps is necessary. Their justification is the \sitelink{models/mktd3_model.pdf}{model}: propositions are truth values there, and
+both sides have the same one.
+\end{document}

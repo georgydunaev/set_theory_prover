@@ -96,7 +96,7 @@ and on variables
 \[
 \ab{op}_t(\dot\#_i)(d)=\begin{cases}t&i=d\\\dot\#_i&i\ne d\end{cases}\quad
 \ab{op}_t(\dot x_m)(d)=\dot x_m,\qquad
-\ab{ab}_n(\dot x_m)(d)=\begin{cases}\dot\#_d&m=n\\\dot x_m&m\ne n\end{cases}\quad
+\ab{ab}_n(\dot x_m)(d)=\begin{cases}\dot\#_d&m=n\\\dot x_m&m\ne n\end{cases}\;
 \ab{ab}_n(\dot\#_i)(d)=\dot\#_i.
 \]
 Write $a[t]=\ab{op}_t(a)(0)$ and $\dot\forall x_n.\,a=\dot\forall\,\ab{ab}_n(a)(0)$. These are \code{instantiate} and \code{abstract} of the kernel.
@@ -191,7 +191,7 @@ A truth definition for \emph{all} classes cannot exist in \MKT{} (Tarski). For t
 
 For $s,b\in M^\omega$ ($s$ for names, $b$ for indices) and $m\in M$ let $m{::}b$ be the sequence with $(m{::}b)(0)=m$ and $(m{::}b)(i+1)=b(i)$. By Lemma~\ref{lem:rec} define for $e\in\ab{Exp}$ the function $\ab{Val}_e$ on $M^\omega\times M^\omega$ (a set):
 \begin{gather*}
-\ab{Val}_{\dot x_n}(s,b)=s(n),\qquad\ab{Val}_{\dot\#_i}(s,b)=b(i),\qquad
+\ab{Val}_{\dot x_n}(s,b)=s(n),\qquad\ab{Val}_{\dot\#_i}(s,b)=b(i),\\
 \ab{Val}_{\dot\{a\dot\}}(s,b)=\{m\in u\mid\ab{Val}_a(s,m{::}b)=1\},\\
 \ab{Val}_{\dot\varepsilon a}(s,b)=\begin{cases}\varepsilon(\ab{Val}_a(s,b))&\text{if }\ab{Val}_a(s,b)\ne\emptyset\\\emptyset&\text{otherwise,}\end{cases}
 \end{gather*}
@@ -298,12 +298,14 @@ the formalisation of Theorem~\ref{thm:d1} inside \MKT. We do not prove it in thi
 
 \section{The state of the kernel proofs}\label{sec:kernel}
 
-Nothing of Sections 2--5 is a kernel derivation when this is written. What exists is the basis, in \sourcefile{program/base/base_pairs.ML}{base/base\_pairs.ML}, with derivations for the kernel of \BASE:
+\emph{Everything in Sections 2--5 is proved on paper only}: the codes, recursion, substitution, $\ab{Prov}$, adequacy, the deduction theorem, truth in a universe, and the consistency of \textup{MK}. In the repository there is, when this is written (14 December 2026), no kernel derivation of any of it. What exists is the basis, some of the elementary facts of Section~\ref{sec:theory}, in
+\sourcefile{program/base/base_pairs.ML}{base/base\_pairs.ML}, with derivations for the kernel of \BASE:
 \begin{itemize}[nosep]
 \item \kernelthm{universe_for_set}, \kernelthm{subclass_of_set_is_set}, \kernelthm{power_of_set_is_set};
 \item \kernelthm{pairing}: unordered pairs of sets are sets, and \kernelthm{pair_of_sets_is_set};
 \item \kernelthm{pair_injective}, on which Lemma~\ref{lem:exp} rests, and \kernelthm{not_in_itself}.
 \end{itemize}
+The file \sourcefile{program/base/base_sets.ML}{base/base\_sets.ML} adds the algebra of classes (intersection, union, complement, power class), found by a proof search whose results are replayed in the kernel. Products, function sets, induction on $\omega$ and least classes are not among these theorems.
 The proof of \code{pairing} is not trivial, since \BASE{} has no axiom of pairing. For a set $a$ take a universe $u$ with $a\in u$. It contains $\emptyset$, $\{\emptyset\}$ and the pairs $\pair\emptyset a$, $\pair{\{\emptyset\}}a$. So for sets $a,b$ the class $f$ of the two pairs $\pair\emptyset a$, $\pair{\{\emptyset\}}b$ has these as members, and it maps the set
 $\{\emptyset,\{\emptyset\}\}$ onto $\{a,b\}$, which is a set by \code{replacement}. Here the injectivity of pairs is needed before it is known that pairs are sets; therefore the file proves it first for components whose unordered pairs are sets.
 
