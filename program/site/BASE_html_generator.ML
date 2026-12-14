@@ -14,6 +14,16 @@ use "base/base_trees.ML";
 use "base/base_prover.ML";
 use "base/base_pairs.ML";
 use "base/base_inference.ML";
+use "base/class_prover.ML";
+(* the library grows one table; each file contributes what it adds *)
+use "base/base_library.ML";
+val BASE_library_theorems = ref [("base_library.ML", BaseLibrary.theorems ())];
+fun BASE_library_file file =
+  let
+    val known = List.length (BaseLibrary.theorems ())
+    val _ = use ("base/" ^ file)
+  in BASE_library_theorems := !BASE_library_theorems @ [(file, List.drop (BaseLibrary.theorems (), known))] end;
+val _ = List.app BASE_library_file ["base_sets.ML", "base_relations.ML"];
 
 local
   open BaseLanguage MinimalSystemPages
@@ -77,9 +87,22 @@ local
     in s_derives ^ " " ^ #2 (BasePrint.printer inference_abbreviations abbreviations p) p end
   val inference_definitions =
     List.drop (BasePrint.term_definitions_of inference_abbreviations, List.length term_abbreviations)
+  (* the library too: its abbreviations are added to those of the kernel *)
+  val library_terms = term_abbreviations @ !BaseLibrary.new_terms
+  val library_preds = abbreviations @ !BaseLibrary.new_preds
+  fun library_theorem th =
+    let val p = BaseKernel.concl th
+    in s_derives ^ " " ^ #2 (BasePrint.printer library_terms library_preds p) p end
+  val library_term_definitions =
+    List.drop (BasePrint.term_definitions_of library_terms, List.length term_abbreviations)
+  val library_pred_definitions = List.map (fn (a : abbreviation) =>
+    (#name a ^ "(" ^ String.concatWith ", " (#params a) ^ ")",
+     #2 (BasePrint.printer library_terms abbreviations (#body a)) (#body a))) (!BaseLibrary.new_preds)
   val definition_records = records_of 2
     (List.map (definition "term") (ListPair.zip (List.map #name term_abbreviations, BasePrint.term_definitions)) @
      List.map (definition "formula") (ListPair.zip (List.map #name abbreviations, BasePrint.definitions)) @
+     List.map (definition "term") (ListPair.zip (List.map #name (!BaseLibrary.new_terms), library_term_definitions)) @
+     List.map (definition "formula") (ListPair.zip (List.map #name (!BaseLibrary.new_preds), library_pred_definitions)) @
      List.map (definition "term") (ListPair.zip (List.map #name BaseInference.definitions, inference_definitions)))
   fun axiom_records folder badge table (name, p) num =
     {kind = "Axm", folder = folder, badge = ("badge-axiom", badge), num = num, name = name,
@@ -96,6 +119,10 @@ local
                ("Checked", "The example was computed by the kernel function " ^ shown ("BaseKernel." ^ name) ^
                            " when this page was generated.")],
      text = schema}) inference_rules)
+  (* a theorem that the library takes over from an earlier file is shown once, in the earlier file *)
+  val earlier_names = List.map #1 (BaseTheorems.theorems @ BasePairs.theorems)
+  val library_files = List.map (fn (file, theorems) => (file, library_theorem,
+    List.filter (fn (name, _) => not (List.exists (fn m => m = name) earlier_names)) theorems)) (!BASE_library_theorems)
   val theorem_records = records_of 6 (List.concat (List.map (fn (file, show, theorems) => List.map (fn (name, th) => fn num =>
     {kind = "Thm", folder = "theorems", badge = ("badge-theorem", "Theorem"), num = num, name = name,
      fields = [("Statement", formula_cell (show th)),
@@ -103,9 +130,9 @@ local
                                 ", built only by the kernel's axioms and rules when this page was generated."),
                ("Proof", htAA [htAttr "href" (source_url ^ file)] (shown ("program/base/" ^ file)))],
      text = show th}) theorems)
-    [("base_theorems.ML", BasePrint.theorem, BaseTheorems.theorems),
-     ("base_pairs.ML", BasePrint.theorem, BasePairs.theorems),
-     ("base_inference.ML", inference_theorem, BaseInference.theorems)]))
+    ([("base_theorems.ML", BasePrint.theorem, BaseTheorems.theorems),
+      ("base_pairs.ML", BasePrint.theorem, BasePairs.theorems)] @ library_files @
+     [("base_inference.ML", inference_theorem, BaseInference.theorems)])))
 
   val about =
     htP (nameBASE ^ " is a minimal proof checker for Morse-Kelley class theory with global choice and the axiom of " ^
@@ -118,6 +145,8 @@ local
          "that expand to these, so a definition adds no principle. There is no antiquotation. It shares no code " ^
          "with the kernels of the other systems. " ^ nameBASE ^ " is " ^ htStrong "frozen" ^
          ": it is not developed further unless the operator asks for it.") ^
+    htP ("No axiom gives a set: each one that speaks about sets starts with a set that is already there. So " ^
+         nameBASE ^ " does not prove that a set exists, nor that there is an infinite set.") ^
     htP ("Kernel: " ^ htAA [htAttr "href" (source_url ^ "base_kernel.ML")] (shown "program/base/base_kernel.ML") ^ ".")
 in
   val _ = publish

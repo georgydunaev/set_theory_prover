@@ -7,15 +7,18 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FILES = ["libs/000_use_all_libs.ML", "base/base_kernel.ML", "base/base_theorems.ML",
          "base/base_print.ML"]
+LIBRARY = FILES + ["base/base_trees.ML", "base/base_prover.ML", "base/base_pairs.ML",
+                   "base/base_inference.ML", "base/class_prover.ML", "base/base_library.ML",
+                   "base/base_sets.ML", "base/base_relations.ML"]
 END = "\nBASE_TEST_END\n"
 
 
 def poly(files, code=""):
     script = "".join('val _ = PolyML.use "%s";\n' % f for f in files) + code
-    r = subprocess.run(["poly", "-q", "--error-exit", "--maxheap", "500"],
+    r = subprocess.run(["poly", "-q", "--error-exit", "--maxheap", "1500"],
                        input=script + '\nval _ = print "\\nBASE_TEST_END\\n";\n',
                        cwd=os.path.join(ROOT, "program"), capture_output=True, text=True,
-                       timeout=60)
+                       timeout=100)
     return r.returncode, r.stdout + r.stderr
 
 
@@ -26,6 +29,14 @@ class TestBaseKernel(unittest.TestCase):
         self.assertIn(END, out, out[-3000:])
         self.assertIn("@@ok ", out)
         self.assertEqual([l for l in out.splitlines() if "FAIL" in l], [])
+
+    def test_library_loads(self):
+        # a proof that the kernel refuses, or that the search does not find, raises while loading
+        code, out = poly(LIBRARY, "val _ = List.app (fn (_, th) => ignore (BaseKernel.concl th)) "
+                                  "(BaseLibrary.theorems () @ BaseInference.theorems);")
+        self.assertEqual(code, 0, out[-3000:])
+        self.assertIn(END, out)
+        self.assertEqual([l for l in out.splitlines() if "@@FAIL" in l], [])
 
     def test_kernel_loads_alone(self):
         code, out = poly(["base/base_kernel.ML"],

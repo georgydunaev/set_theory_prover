@@ -31,9 +31,12 @@ GENERATORS='^program/site/(mktd1_[a-z_]+|MKTD[123]_html_generator|dependent_html
 # [WHY] 2026-12-08: the site export also loads from this heap, so everything the library load
 # reads is fingerprinted: the .ML sources, the entry order files program/types/*.txt
 # (types/entries.ML), and the environment variables that change what is loaded.
+# [WHY] 2026-12-14: the load itself writes these ignored files. Counted in the fingerprint, they made
+# the first state saved in a fresh clone stale at once.
+WRITTEN_BY_LOAD='^program/(tmp/.*|tmpTEST)\.ML$'
 fingerprint() {
   (cd "${REPO}" && { find program -name '*.ML' -type f; find program/types -name '*.txt' -type f; } \
-     | LC_ALL=C sort | grep -Ev "${GENERATORS}" | xargs sha256sum
+     | LC_ALL=C sort | grep -Ev "${GENERATORS}" | grep -Ev "${WRITTEN_BY_LOAD}" | xargs sha256sum
    echo "OBELISK_ALL_CONGRUENCE=${OBELISK_ALL_CONGRUENCE:-} OBELISK_CHECK_ONLY=${OBELISK_CHECK_ONLY:-} OBELISK_CHECK_UPTO=${OBELISK_CHECK_UPTO:-}") \
      | sha256sum | cut -c1-16
 }

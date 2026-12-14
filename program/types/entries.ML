@@ -2313,6 +2313,7 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_class_sum_commutative", checked_class_law "Addition of cardinalities is commutative" thm_class_sum_commutative),
   ("thm_class_sum_associative", checked_class_law "Addition of cardinalities is associative" thm_class_sum_associative),
   ("thm_class_sum_empty", checked_class_law "Zero is neutral for addition of cardinalities" thm_class_sum_empty),
+  ("thm_exhaustion_by_rank", checked_class_law "Exhaustion by rank: a class ranked by ordinals injects into K if K injects into none of its initial segments" thm_exhaustion_by_rank),
   ("def_ordinal_iteration_step", named_definition "One step of an iteration along the ordinals" def_ordinal_iteration_step_cert),
   ("def_ordinal_iteration_solution", named_definition "F solves the iteration of S from a on all ordinals" def_ordinal_iteration_solution_cert),
   ("def_ordinal_iteration", named_definition "The iteration of S from a along the ordinals" def_ordinal_iteration_cert),

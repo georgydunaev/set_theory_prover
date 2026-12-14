@@ -861,6 +861,9 @@ The two ways to bracket a sum of three classes give the same cardinality.
 @ thm_class_sum_empty
 The sum of A and the empty set has the cardinality of A.
 
+@ thm_exhaustion_by_rank
+Let K be an ordinal and give every member of W an ordinal as its rank. If K injects into no initial segment of W, that is, into no class of all members with rank at most the rank of some w in W, then W injects into K.
+
 @ def_ordinal_iteration_step
 The step of an iteration of S from a, applied to a function f, joins a with all the classes S(f(c)), where c runs through the domain of f.
 

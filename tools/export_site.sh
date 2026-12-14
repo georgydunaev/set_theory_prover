@@ -47,7 +47,7 @@ poly_run() {
 }
 
 if [ -n "${ONLY}" ]; then
-  case "${ONLY}" in NBGT|BASE) poly_run "${ONLY}" 500 ;; MKTD1) poly_run MKTD1 3300 ;; MKTD2|MKTD3) poly_run "${ONLY}" 1500 ;;
+  case "${ONLY}" in NBGT) poly_run NBGT 500 ;; BASE) poly_run BASE 1500 ;; MKTD1) poly_run MKTD1 3300 ;; MKTD2|MKTD3) poly_run "${ONLY}" 1500 ;;
     *) echo "unknown system ${ONLY}" >&2; exit 2 ;; esac
   exit 0
 fi
@@ -64,7 +64,7 @@ trap 'rm -f "${START}"' EXIT
 (cd "${P}" && python3 ../tools/kernel_pass.py export-start "${START}")
 
 poly_run NBGT 500
-poly_run BASE 500
+poly_run BASE 1500
 poly_run MKTD1 3300
 poly_run MKTD3 1500
 poly_run MKTD2 1500

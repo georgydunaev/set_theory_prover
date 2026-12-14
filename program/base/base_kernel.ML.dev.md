@@ -42,7 +42,13 @@ Axioms of logic (7), axioms of the theory (7) and rules (4) are listed in `BaseL
 
 ## Not claimed
 
-Separation, pairing, power set and infinity are not axioms: informally they follow from `tarski` and
-`replacement` (argument in `base_rules.tex`), but no proof is formalised. The independence of the
+Separation, pairing, power set and infinity are not axioms. Pairs, subclasses and power classes of
+sets are proved to be sets (`base_pairs.ML`, from `tarski` and `replacement`).
+
+**No axiom gives a set.** Every axiom that speaks about sets starts with a set that is already there.
+A structure whose only class is empty satisfies all of them (argument on paper), so BASE proves
+neither that some set exists nor infinity. Once one set x is given, `tarski` puts x in a set u that is
+a class universe, and omega is an element of u. Whether an axiom "some set exists" is added is the
+operator's decision (ticket 8248). The independence of the
 axioms is not examined: the number is small, not proved minimal. No equivalence with MKTD1 is
 proved. The model argument is on paper.

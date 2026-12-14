@@ -257,6 +257,7 @@ thm_class_sum_cardinality_cong
 thm_class_sum_commutative
 thm_class_sum_associative
 thm_class_sum_empty
+thm_exhaustion_by_rank
 def_ordinal_iteration_step
 def_ordinal_iteration_solution
 def_ordinal_iteration

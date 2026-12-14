@@ -163,6 +163,7 @@ struct
     | "thm_class_sum_commutative" => SOME thm_class_sum_commutative
     | "thm_class_sum_associative" => SOME thm_class_sum_associative
     | "thm_class_sum_empty" => SOME thm_class_sum_empty
+    | "thm_exhaustion_by_rank" => SOME thm_exhaustion_by_rank
     | "thm_ordinal_iteration_solution" => SOME thm_ordinal_iteration_solution
     | "thm_ordinal_iteration_in_on" => SOME thm_ordinal_iteration_in_on
     | "thm_ordinal_iteration_members" => SOME thm_ordinal_iteration_members

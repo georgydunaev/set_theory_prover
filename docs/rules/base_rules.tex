@@ -94,11 +94,14 @@ $P$ has no argument, so no formula put for it can refer to the bound $x$.
 over all classes. It is the only axiom of class theory with a metavariable.
 
 \begin{remark}[What is left out]
-There is no axiom of separation, pairing, power set or infinity. By the usual informal arguments
-they follow: \code{tarski} puts each set $x$ in a set $u$ that contains every subclass of $x$,
+There is no axiom of separation, pairing, power set or infinity. Every axiom that speaks about sets
+starts with a set that is already there. A structure whose only class is empty therefore satisfies all the
+axioms, and BASE proves neither that some set exists nor infinity. Separation, pairing and power set
+need no such assumption, since they start from given sets, and infinity follows as soon as one set exists:
+\code{tarski} puts each set $x$ in a set $u$ that contains every subclass of $x$,
 $\mathcal{P}x$, $\{x\}$ and $\omega$. For sets $x$ and $y$, the pair $\langle 0,x\rangle$ is thus a set (it lies in the $u$ of $x$),
 and so is $\langle 1,y\rangle$. So $\{\langle 0,x\rangle,\langle 1,y\rangle\}$ is a single-valued class, and \code{replacement} on $\{0,1\}$
-gives the set $\{x,y\}$. These arguments are not formalised in BASE. We do not claim that the
+gives the set $\{x,y\}$. Pairing, power set and separation are proved in this way in \code{base\_pairs.ML}; $\omega$ is not treated there. We do not claim that the
 remaining axioms are independent of each other.
 \end{remark}
 
