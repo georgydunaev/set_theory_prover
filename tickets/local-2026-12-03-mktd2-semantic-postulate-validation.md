@@ -1,6 +1,6 @@
 # Validate MKTD2 postulates and typing soundness in the stated external universes
 
-**State:** open semantic proof obligation; GitLab #8155 (open)
+**State:** resolved; GitLab #8155 (closed)
 **Date:** 2026-12-03
 
 The model's external lambda_i hierarchy is distinct from the internal

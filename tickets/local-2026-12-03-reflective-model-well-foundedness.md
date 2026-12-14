@@ -1,6 +1,6 @@
 # Construct the reflective semantics and prove its dependency is well founded
 
-**State:** open semantic proof obligation; GitLab #8161 (open)
+**State:** resolved; GitLab #8161 (closed)
 **Date:** 2026-12-03
 
 docs/models/mktd1_model.tex previously claimed structural recursion justified

@@ -1,6 +1,6 @@
 # Normalize class functions and derive graph-agreement laws
 
-**State:** open local implementation ticket; GitLab #8158 (open)
+**State:** resolved; GitLab #8158 (closed)
 **Date:** 2026-12-03
 **Depends on:** None
 
@@ -19,4 +19,3 @@ Entries thm_approx_coherence_on_overlap and thm_recursion_graph_unique apply it 
 
 Local implementation complete for MKTD1. The claim about normalization concerns
 pure graphs and represented pairs of sets. MKTD2 has its own function predicate.
-External tracker status has not been verified here.

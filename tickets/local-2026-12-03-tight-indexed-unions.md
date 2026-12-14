@@ -1,6 +1,6 @@
 # Formalize the diagonal indexed-union theorem
 
-**State:** open local implementation ticket; GitLab #8165 (open)
+**State:** resolved; GitLab #8165 (closed)
 **Date:** 2026-12-03
 **Depends on:** [pure-function-graphs](local-2026-12-03-pure-function-graphs.md), [set-image-replacement](local-2026-12-03-set-image-replacement.md)
 
