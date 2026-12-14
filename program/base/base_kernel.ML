@@ -189,10 +189,12 @@ struct
       (conj (mem empty a) (all_in "x" a (mem (successor x) a)))
     val omega_def = abbreviate_term "omega" [] (class "x" (all "q" (Imp (use_abbr inductive [q], mem x q))))
     val omega = use_term omega_def []
+    val one_to_one = abbreviate "OneToOne" ["g"]
+      (all_set "x" (all_set "y" (all_set "z"
+        (Imp (conj (mem (pair x z) g) (mem (pair y z) g), eq x y)))))
     val injects = abbreviate "Injects" ["a", "b"]
       (ex "g" (conj (use_abbr single_valued [g])
-              (conj (all_set "x" (all_set "y" (all_set "z"
-                      (Imp (conj (mem (pair x z) g) (mem (pair y z) g), eq x y)))))
+              (conj (use_abbr one_to_one [g])
                     (all_in "x" a (ex_in "y" b (mem (pair x y) g))))))
     val transitive = abbreviate "Transitive" ["u"] (all_in "x" u (sub x u))
     val hereditary = abbreviate "Hereditary" ["u"] (all_in "x" u (all "y" (Imp (sub y x, mem y u))))
@@ -211,7 +213,7 @@ struct
       [empty_def, universal_def, upair_def, singleton_def, pair_def, union_def, power_def,
        image_def, successor_def, omega_def]
     val abbreviations : abbreviation list =
-      [is_set, subclass, single_valued, inductive, injects, transitive, hereditary, powerful,
+      [is_set, subclass, single_valued, inductive, one_to_one, injects, transitive, hereditary, powerful,
        pairful, tight, class_universe]
 
     (* The axioms of logic: Hilbert style, after the MKTD1 outline. Their free names hold for

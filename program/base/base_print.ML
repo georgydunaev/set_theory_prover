@@ -130,19 +130,21 @@ struct
 
     fun formula p = #2 (printer term_abbreviations abbreviations p) p
     fun show_term t = #1 (printer term_abbreviations abbreviations (Eq (t, t))) t
-    (* each abbreviation, (left, right) side; the right side uses only earlier ones of its kind *)
+    (* the sides (left, right) of each abbreviation; the right side uses only earlier ones of its
+       kind, and all those of the other kind *)
     fun definitions_with left right =
       let fun go _ [] = []
             | go earlier (a :: rest) = (left a, right earlier a) :: go (earlier @ [a]) rest
       in go [] end
-    val term_definitions_of = definitions_with
+    fun term_definitions_of tabbrs abbrs = definitions_with
       (fn (a : term_abbreviation) => application (#name a) (#params a))
-      (fn earlier => fn a => #1 (printer earlier abbreviations (Eq (#body a, #body a))) (#body a))
-    val term_definitions = term_definitions_of term_abbreviations
-    val definitions = definitions_with
+      (fn earlier => fn a => #1 (printer earlier abbrs (Eq (#body a, #body a))) (#body a)) tabbrs
+    fun definitions_of tabbrs abbrs = definitions_with
       (fn (a : abbreviation) => #name a ^ "(" ^ String.concatWith ", " (#params a) ^ ")")
-      (fn earlier => fn a => #2 (printer term_abbreviations earlier (#body a)) (#body a)) abbreviations
-    fun theorem th = s_derives ^ " " ^ formula (BaseKernel.concl th)
+      (fn earlier => fn a => #2 (printer tabbrs earlier (#body a)) (#body a)) abbrs
+    fun theorem_with tabbrs abbrs th =
+      let val p = BaseKernel.concl th in s_derives ^ " " ^ #2 (printer tabbrs abbrs p) p end
+    val theorem = theorem_with term_abbreviations abbreviations
     (* a derived sequent H |- p *)
     fun sequent s =
       let val h = BaseDeduction.hyps s

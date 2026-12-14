@@ -30,40 +30,36 @@ struct
     (* exists_then x p th: from  H |- ex x. p  and  K |- q  (q without x) infer  H, K - p |- q *)
     fun exists_then x p ex_th body = D.exE x p ex_th body
 
-    (* A set x is an element of a set u that is transitive, contains the subclasses of its
-       elements, the power class of each element and {s, t} for its elements s, t, and contains 0. *)
-    val uni = conj_list [set u, mem x u, use_abbr transitive [u], use_abbr hereditary [u],
-                         use_abbr powerful [u], use_abbr pairful [u], mem empty u]
+    (* A set x is an element of a set u that is a universe, and 0 is in u: it is a subclass of omega. *)
+    val universe = use_abbr class_universe [u]
+    val uni = conj_list [set u, mem x u, universe, mem empty u]
+    fun parts 1 th = [th] | parts n th = D.conjE1 th :: parts (n - 1) (D.conjE2 th)
     val universe_for_set =
       let
-        val cu = conj (mem x u) (use_abbr class_universe [u])
-        val h = D.assume (conj (set u) cu)
-        val parts = D.conjE2 (D.conjE2 h)
-        val omega_in = D.conjE1 parts
-        val t = D.conjE1 (D.conjE2 parts)
-        val he = D.conjE1 (D.conjE2 (D.conjE2 parts))
-        val po = D.conjE1 (D.conjE2 (D.conjE2 (D.conjE2 parts)))
-        val pa = D.conjE2 (D.conjE2 (D.conjE2 (D.conjE2 (D.conjE2 parts))))
-        val sub0 = by [] [] (sub empty omega)
-        val zero = D.impE (D.allE empty (D.impE (D.allE omega he) omega_in)) sub0
-        val all_parts = List.foldr (fn (p, NONE) => SOME p | (p, SOME q) => SOME (D.conjI p q)) NONE
-                          [D.conjE1 h, D.conjE1 (D.conjE2 h), t, he, po, pa, zero]
+        val tarski = conj (set u) (conj (mem x u) universe)
+        val h = D.assume tarski
+        val [omega_in, _, hereditary, _, _, _] = parts 6 (D.conjE2 (D.conjE2 h))
+        val zero = D.impE (D.allE empty (D.impE (D.allE omega hereditary) omega_in)) (by [] [] (sub empty omega))
+        val [u_set, x_in, u_universe] = parts 3 h
+        val all_parts = D.conjI u_set (D.conjI x_in (D.conjI u_universe zero))
         val exists = D.impE (D.allE x (D.axiom "tarski")) (D.assume (set x))
-      in D.allI "x" (D.impI (set x) (D.exE "u" (conj (set u) cu) exists (D.exI "u" uni u (Option.valOf all_parts)))) end
-    (* for a goal without u:  Set x |- goal  from a proof of the goal from the parts of uni *)
+      in D.allI "x" (D.impI (set x) (D.exE "u" tarski exists (D.exI "u" uni u all_parts))) end
+    (* for a goal without u:  Set t |- goal  from a proof of the goal from the parts that it needs *)
+    type universe_facts = {member : D.sequent, transitive : D.sequent, hereditary : D.sequent,
+                           powerful : D.sequent, pairful : D.sequent, zero : D.sequent}
     fun with_universe t proof =
       let
         val uni_t = subst [("x", t)] uni
-        fun split th = case D.concl th of
-            Imp (Imp (_, Imp (_, Bot)), Bot) => (D.conjE1 th :: split (D.conjE2 th) handle BASE _ => [th])
-          | _ => [th]
-        fun take 0 th = [th] | take n th = D.conjE1 th :: take (n - 1) (D.conjE2 th)
-      in D.exE "u" uni_t (D.impE (D.allE t universe_for_set) (D.assume (set t))) (proof (take 6 (D.assume uni_t))) end
+        val [_, member, u_universe, zero] = parts 4 (D.assume uni_t)
+        val [_, transitive, hereditary, powerful, _, pairful] = parts 6 u_universe
+        val facts : universe_facts = {member = member, transitive = transitive, hereditary = hereditary,
+                                      powerful = powerful, pairful = pairful, zero = zero}
+      in D.exE "u" uni_t (D.impE (D.allE t universe_for_set) (D.assume (set t))) (proof facts) end
 
     (* separation: a subclass of a set is a set *)
     val subclass_set =
       D.allI "x" (D.impI (set x) (D.allI "y"
-        (with_universe x (fn parts => by [] [List.nth (parts, 1), List.nth (parts, 3)] (Imp (sub y x, set y))))))
+        (with_universe x (fn {member, hereditary, ...} => by [] [member, hereditary] (Imp (sub y x, set y))))))
     (* some set exists, it has the subclass 0, and tarski puts 0 in a universe, which contains omega *)
     val empty_is_set =
       let val zero = by [empty_def] [subclass_set, by [] [] (all "x" (sub empty x))] (all "x" (Imp (set x, set empty)))
@@ -76,10 +72,10 @@ struct
            (D.exI "y" (mem omega (v "y")) u omega_in) end
 
     val power_set =
-      with_universe x (fn p => by [power_def] [List.nth (p, 1), List.nth (p, 4)] (set (power x)))
+      with_universe x (fn {member, powerful, ...} => by [power_def] [member, powerful] (set (power x)))
     val power_set = D.allI "x" (D.impI (set x) power_set)
     val singleton_set =
-      D.allI "x" (D.impI (set x) (with_universe x (fn p => by [upair_def] [List.nth (p, 1), List.nth (p, 5)] (set (singleton x)))))
+      D.allI "x" (D.impI (set x) (with_universe x (fn {member, pairful, ...} => by [upair_def] [member, pairful] (set (singleton x)))))
 
     val zero = empty
     val one = singleton empty
@@ -89,9 +85,9 @@ struct
     fun sets xs p = all_list xs (Imp (conj_list (List.map (set o v) xs), p))
 
     val zero_pairs =
-      D.allI "a" (D.impI (set a) (with_universe a (fn p =>
+      D.allI "a" (D.impI (set a) (with_universe a (fn {member, pairful, zero, ...} =>
         let
-          val (pa, z0, a_in) = (List.nth (p, 5), List.nth (p, 6), List.nth (p, 1))
+          val (pa, z0, a_in) = (pairful, zero, member)
           fun pr s t hs ht = D.impE (D.allE t (D.impE (D.allE s pa) hs)) ht
           val one_in = pr empty empty z0 z0
           val (za, zb) = (pr empty a z0 a_in, pr one a one_in a_in)

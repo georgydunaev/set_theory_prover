@@ -82,30 +82,27 @@ local
   val symbol_records = records_of 1 (List.map (fn (name, form, meaning) => fn num =>
     {kind = "Symb", folder = "symbols", badge = ("badge-def", "Primitive"), num = num, name = name,
      fields = [("Meaning", html_escape meaning), ("Form", formula_cell form)], text = form}) primitives)
-  (* the model of inference has its own abbreviations *)
-  val inference_abbreviations = term_abbreviations @ BaseInference.definitions
-  fun inference_theorem th =
-    let val p = BaseKernel.concl th
-    in s_derives ^ " " ^ #2 (BasePrint.printer inference_abbreviations abbreviations p) p end
-  val inference_definitions =
-    List.drop (BasePrint.term_definitions_of inference_abbreviations, List.length term_abbreviations)
-  (* the library too: its abbreviations are added to those of the kernel *)
-  val library_terms = term_abbreviations @ !BaseLibrary.new_terms
-  val library_preds = abbreviations @ !BaseLibrary.new_preds
-  fun library_theorem th =
-    let val p = BaseKernel.concl th
-    in s_derives ^ " " ^ #2 (BasePrint.printer library_terms library_preds p) p end
-  val library_term_definitions =
-    List.drop (BasePrint.term_definitions_of library_terms, List.length term_abbreviations)
-  val library_pred_definitions = List.map (fn (a : abbreviation) =>
-    (#name a ^ "(" ^ String.concatWith ", " (#params a) ^ ")",
-     #2 (BasePrint.printer library_terms abbreviations (#body a)) (#body a))) (!BaseLibrary.new_preds)
+  (* the library and the model of inference add their own abbreviations to those of the kernel;
+     the names of single axiom schemes are used in definitions only *)
+  fun terms_with new = term_abbreviations @ new
+  fun preds_with new = abbreviations @ new
+  val library_theorem = BasePrint.theorem_with (terms_with (!BaseLibrary.new_terms)) (preds_with (!BaseLibrary.new_preds))
+  val inference_theorem =
+    BasePrint.theorem_with (terms_with BaseInference.term_definitions) (preds_with BaseInference.definitions)
+  fun definition_entries new_terms new_preds =
+    let
+      val (terms, preds) = (terms_with new_terms, preds_with new_preds)
+      fun new known kind abbrs sides = List.map (definition kind)
+        (ListPair.zip (abbrs, List.drop (sides, List.length known)))
+    in new term_abbreviations "term" (List.map #name new_terms) (BasePrint.term_definitions_of terms preds) @
+       new abbreviations "formula" (List.map #name new_preds) (BasePrint.definitions_of terms preds) end
   val definition_records = records_of 2
-    (List.map (definition "term") (ListPair.zip (List.map #name term_abbreviations, BasePrint.term_definitions)) @
-     List.map (definition "formula") (ListPair.zip (List.map #name abbreviations, BasePrint.definitions)) @
-     List.map (definition "term") (ListPair.zip (List.map #name (!BaseLibrary.new_terms), library_term_definitions)) @
-     List.map (definition "formula") (ListPair.zip (List.map #name (!BaseLibrary.new_preds), library_pred_definitions)) @
-     List.map (definition "term") (ListPair.zip (List.map #name BaseInference.definitions, inference_definitions)))
+    (List.map (definition "term")
+       (ListPair.zip (List.map #name term_abbreviations, BasePrint.term_definitions_of term_abbreviations abbreviations)) @
+     List.map (definition "formula")
+       (ListPair.zip (List.map #name abbreviations, BasePrint.definitions_of term_abbreviations abbreviations)) @
+     definition_entries (!BaseLibrary.new_terms) (!BaseLibrary.new_preds) @
+     definition_entries BaseInference.term_definitions (BaseInference.scheme_definitions @ BaseInference.definitions))
   fun axiom_records folder badge table (name, p) num =
     {kind = "Axm", folder = folder, badge = ("badge-axiom", badge), num = num, name = name,
      fields = [("Meaning", html_escape (meaning table name)), ("Statement", formula_cell (BasePrint.formula p))],

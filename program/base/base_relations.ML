@@ -81,11 +81,14 @@ struct
 
     (* relations; a relation is a class of pairs of sets *)
     val _ = define_pred "Relation" "r" (all "p" (p IN r ==> ex_set "x" (ex_set "y" (p == pair x y))))
+    (* x and y are sets and r relates x to y; a pair with a proper class in it says nothing about the class *)
+    val _ = define_pred "Related" "r x y" (set' x AND set' y AND pair x y IN r)
+    fun related r x y = pr "Related" [r, x, y]
     val _ = define_term "domain" "r" (cls "x" (ex_set "y" (pair x y IN r)))
     val _ = define_term "range" "r" (cls "y" (ex_set "x" (pair x y IN r)))
     val _ = define_term "converse" "r" (cls "p" (ex_set "x" (ex_set "y" (p == pair y x AND pair x y IN r))))
     val _ = define_term "composite" "r s"                 (* first r, then s *)
-      (cls "p" (ex_set "x" (ex_set "y" (ex_set "z" (p == pair x z AND pair x y IN r AND pair y z IN s)))))
+      (cls "p" (ex "x y z" (p == pair x z AND related r x y AND related s y z)))
     val _ = define_term "identity" "a" (cls "p" (ex_in "x" a (p == pair x x)))
     val _ = define_term "restriction" "r a" (cls "p" (p IN r AND ex_in "x" a (ex_set "y" (p == pair x y))))
     fun relation r = pr "Relation" [r]
@@ -95,25 +98,25 @@ struct
     fun composite r s = tm "composite" [r, s]
     fun identity a = tm "identity" [a]
     fun restriction r a = tm "restriction" [r, a]
-    val prove_rel = unfold_all "Sub Relation"
+    val prove_rel = unfold_all "Sub Relation Related"
     val _ = prove_rel "relation_member" "" (all "r p" (relation r ==> p IN r ==> ex_set "x" (ex_set "y" (p == pair x y))))
-    val _ = prove "relation_sub_member" "relation_member in_if_equal eq_symmetric"
-      (all "r s p" (relation r ==> set "x" (set "y" (pair x y IN r ==> pair x y IN s)) ==> p IN r ==> p IN s))
+    val _ = prove_rel "relation_sub_member" "relation_member in_if_equal eq_symmetric"
+      (all "r s p" (relation r ==> all "x y" (related r x y ==> related s x y) ==> p IN r ==> p IN s))
     val _ = prove "relation_sub" "relation_sub_member"
-      (all "r s" (relation r ==> set "x" (set "y" (pair x y IN r ==> pair x y IN s)) ==> r SUB s))
+      (all "r s" (relation r ==> all "x y" (related r x y ==> related s x y) ==> r SUB s))
     val _ = prove "relation_extensionality" "relation_sub sub_antisymmetric"
-      (all "r s" (relation r ==> relation s ==> set "x" (set "y" (pair x y IN r <=> pair x y IN s)) ==> r == s))
+      (all "r s" (relation r ==> relation s ==> all "x y" (related r x y <=> related s x y) ==> r == s))
     val _ = prove_rel "in_converse" "pair_injective pair_of_sets_is_set"
       (all "r x y" (set' x ==> set' y ==> (pair x y IN converse r <=> pair y x IN r)))
     val _ = prove_rel "converse_is_relation" "" (all "r" (relation (converse r)))
     val _ = prove "in_converse_converse" "in_converse"
       (all "r x y" (set' x ==> set' y ==> (pair x y IN converse (converse r) <=> pair x y IN r)))
-    val _ = prove "converse_converse" "relation_extensionality converse_is_relation in_converse_converse"
+    val _ = prove_rel "converse_converse" "relation_extensionality converse_is_relation in_converse_converse"
       (all "r" (relation r ==> converse (converse r) == r))
     val _ = prove_rel "in_composite_if" "pair_of_sets_is_set"
-      (all "r s x y z" (set' x ==> set' y ==> set' z ==> pair x y IN r ==> pair y z IN s ==> pair x z IN composite r s))
+      (all "r s x y z" (related r x y ==> related s y z ==> related (composite r s) x z))
     val _ = prove_rel "in_composite_only_if" "pair_injective"
-      (all "r s x z" (set' x ==> set' z ==> pair x z IN composite r s ==> ex_set "y" (pair x y IN r AND pair y z IN s)))
+      (all "r s x z" (related (composite r s) x z ==> ex "y" (related r x y AND related s y z)))
     val _ = prove_rel "composite_is_relation" "" (all "r s" (relation (composite r s)))
     val _ = prove_rel "in_identity" "pair_injective pair_of_sets_is_set"
       (all "a x y" (set' x ==> set' y ==> (pair x y IN identity a <=> x IN a AND x == y)))
@@ -133,43 +136,29 @@ struct
     (* functions: single-valued classes *)
     fun single f = pr "SingleValued" [f]
     fun one_one f = pr "OneToOne" [f]
-    val _ = new_preds := !new_preds @ [BaseLanguage.abbreviate "OneToOne" ["g"] (BaseHilbert.form_of (one_one g))]
-    val prove_fun = unfold_all "Sub SingleValued OneToOne"
+    val prove_fun = unfold_all "Sub SingleValued OneToOne Related"
     val _ = prove_fun "identity_single_valued" "in_identity" (all "a" (single (identity a)))
     val _ = prove_fun "identity_one_to_one" "in_identity" (all "a" (one_one (identity a)))
     val _ = prove_fun "converse_single_valued" "in_converse" (all "f" (one_one f ==> single (converse f)))
     val _ = prove_fun "converse_one_to_one" "in_converse" (all "f" (single f ==> one_one (converse f)))
     val _ = prove_fun "sub_single_valued" "" (all "f g" (g SUB f ==> single f ==> single g))
     val _ = prove_fun "sub_one_to_one" "" (all "f g" (g SUB f ==> one_one f ==> one_one g))
-    val _ = prove_fun "single_value" "" (all "f x y z" (single f ==> set' x ==> set' y ==> set' z ==> pair x y IN f ==> pair x z IN f ==> y == z))
-    val _ = prove_fun "one_argument" "" (all "f x y z" (one_one f ==> set' x ==> set' y ==> set' z ==> pair x z IN f ==> pair y z IN f ==> x == y))
-    val _ = prove "pair_left_equal" "" (all "r x y z" (x == y ==> pair x z IN r ==> pair y z IN r))
-    val _ = prove "pair_right_equal" "" (all "r x y z" (x == y ==> pair z x IN r ==> pair z y IN r))
-    val _ = prove "composite_value" "single_value pair_left_equal"
-      (all "f g x y v z w" (single f ==> single g ==> set' x ==> set' y ==> set' v ==> set' z ==> set' w ==>
-         pair x y IN f ==> pair y z IN g ==> pair x v IN f ==> pair v w IN g ==> z == w))
-    val _ = prove "composite_argument" "one_argument pair_right_equal"
-      (all "f g x y v z w" (one_one f ==> one_one g ==> set' x ==> set' y ==> set' v ==> set' z ==> set' w ==>
-         pair x y IN f ==> pair y z IN g ==> pair w v IN f ==> pair v z IN g ==> x == w))
-    val _ = prove "composite_single_value_half" "composite_value in_composite_only_if"
-      (all "f g x y z w" (single f ==> single g ==> set' x ==> set' y ==> set' z ==> set' w ==>
-         pair x y IN f ==> pair y z IN g ==> pair x w IN composite f g ==> z == w))
-    val _ = prove "composite_single_value" "composite_single_value_half in_composite_only_if"
-      (all "f g x z w" (single f ==> single g ==> set' x ==> set' z ==> set' w ==>
-         pair x z IN composite f g ==> pair x w IN composite f g ==> z == w))
-    val _ = prove "composite_one_argument_half" "composite_argument in_composite_only_if"
-      (all "f g x y z w" (one_one f ==> one_one g ==> set' x ==> set' y ==> set' z ==> set' w ==>
-         pair x y IN f ==> pair y z IN g ==> pair w z IN composite f g ==> x == w))
-    val _ = prove "composite_one_argument" "composite_one_argument_half in_composite_only_if"
-      (all "f g x z w" (one_one f ==> one_one g ==> set' x ==> set' z ==> set' w ==>
-         pair x z IN composite f g ==> pair w z IN composite f g ==> x == w))
+    val _ = prove_fun "single_value" "" (all "f x y z" (single f ==> related f x y ==> related f x z ==> y == z))
+    val _ = prove_fun "one_argument" "" (all "f x y z" (one_one f ==> related f x z ==> related f y z ==> x == y))
+    val _ = prove_fun "related_left_equal" "" (all "r x y z" (x == y ==> related r x z ==> related r y z))
+    val _ = prove_fun "related_right_equal" "" (all "r x y z" (x == y ==> related r z x ==> related r z y))
+    (* if f relates x to y and nothing else, then a step of the composite from x passes through y *)
+    val _ = prove "composite_after_value" "single_value in_composite_only_if related_left_equal"
+      (all "f g x y z" (single f ==> related f x y ==> related (composite f g) x z ==> related g y z))
+    val _ = prove "composite_before_argument" "one_argument in_composite_only_if related_right_equal"
+      (all "f g x y z" (one_one g ==> related g y z ==> related (composite f g) x z ==> related f x y))
     val _ = prove_fun "single_valued_if" ""
-      (all "f" (all "x y z" (set' x ==> set' y ==> set' z ==> pair x y IN f ==> pair x z IN f ==> y == z) ==> single f))
-    val _ = prove_with [opened true "", folded true "", folded false ""] "composite_single_valued" "single_valued_if composite_single_value"
+      (all "f" (all "x y z" (related f x y ==> related f x z ==> y == z) ==> single f))
+    val _ = prove_with [opened true "", folded true "", folded false ""] "composite_single_valued" "single_valued_if single_value in_composite_only_if composite_after_value"
       (all "f g" (single f ==> single g ==> single (composite f g)))
     val _ = prove_fun "one_to_one_if" ""
-      (all "f" (all "x y z" (set' x ==> set' y ==> set' z ==> pair x z IN f ==> pair y z IN f ==> x == y) ==> one_one f))
-    val _ = prove_with [opened true "", folded true "", folded false ""] "composite_one_to_one" "one_to_one_if composite_one_argument"
+      (all "f" (all "x y z" (related f x z ==> related f y z ==> x == y) ==> one_one f))
+    val _ = prove_with [opened true "", folded true "", folded false ""] "composite_one_to_one" "one_to_one_if one_argument in_composite_only_if composite_before_argument"
       (all "f g" (one_one f ==> one_one g ==> one_one (composite f g)))
     val _ = prove "image_is_set" "replacement" (all "f a" (single f ==> set' a ==> set' (image f a)))
     val _ = prove "image_monotone" "" (all "f a b" (a SUB b ==> image f a SUB image f b))
@@ -177,9 +166,9 @@ struct
     val _ = prove "image_union" "members_are_sets union_upper_bound" (all "f a" (image f (union a) == cls "y" (ex_in "x" a (y IN image f x))))
     val _ = prove "in_image_if" "members_are_sets" (all "f a x y" (set' y ==> x IN a ==> pair x y IN f ==> y IN image f a))
     val _ = prove "in_image_only_if" "" (all "f a y" (y IN image f a ==> ex_in "x" a (pair x y IN f)))
-    val _ = prove "image_composite_if" "in_composite_if in_image_if in_image_only_if members_are_sets"
+    val _ = prove_rel "image_composite_if" "in_composite_if in_image_if in_image_only_if members_are_sets"
       (all "r s a z" (z IN image s (image r a) ==> z IN image (composite r s) a))
-    val _ = prove "image_composite_only_if" "in_composite_only_if in_image_if in_image_only_if members_are_sets"
+    val _ = prove_rel "image_composite_only_if" "in_composite_only_if in_image_if in_image_only_if members_are_sets"
       (all "r s a z" (z IN image (composite r s) a ==> z IN image s (image r a)))
     val _ = prove "image_composite" "extensionality image_composite_if image_composite_only_if"
       (all "r s a" (image (composite r s) a == image s (image r a)))
