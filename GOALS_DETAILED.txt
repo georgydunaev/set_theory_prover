@@ -246,12 +246,15 @@ because a chapter of the book or a question about the kernel needs them.
 
 Specific targets, in order.
   a. Derive the union axiom (thm_union). Done from Tarski's axiom and heredity
-     (2026-12-03: thm_union is thm_union, types/union_from_tarski.ML). Still open: Azriel Levy's
-     argument from limitation of size, power set, heredity and pairing, without Tarski's axiom
-     (AstraTasks ASTRA-06, foundations ASTRA-F01).
+     (2026-12-03: thm_union is thm_union, types/union_from_tarski.ML). Without Tarski's
+     axiom it is not provable from the other class axioms: axm_size_limitation compares |X| with |V|,
+     and |V| = On if V injects into no ordinal (countermodel: docs/papers/union_and_size.tex, on
+     paper). It follows if V is tight: thm_tightness_implies_union
+     (types/union_from_tightness.ML, 2026-12-14). Levy's argument starts from that stronger size axiom.
   b. Derive the textbook regularity axiom from epsilon-induction (decisions.txt, "regularity").
   c. Prove that Obelisk's universes (def_class_universe) are exactly the textbook Grothendieck universes
-     (decisions.txt, "universe").
+     (decisions.txt, "universe"). Done 2026-12-14: thm_class_universe_iff_grothendieck
+     (types/grothendieck_universe.ML); the universes are those that contain omega.
   d. Long term: prove thm_loeb and thm_second_incompleteness in the kernel. This needs coding of syntax inside the theory,
      starting from the small case of SubstVar.
 

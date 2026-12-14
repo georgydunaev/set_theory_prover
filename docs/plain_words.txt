@@ -312,6 +312,9 @@ V is tight exactly when every proper class can receive a different element for e
 @ thm_universal_tightness_implies_ordinal_injection
 If V is tight, its comparison with the proper class of ordinals gives an injection from all sets into the ordinals.
 
+@ thm_tightness_implies_union
+If V is tight, then the union of every set is a set. The proof uses only comprehension, extensionality, pairs of sets and heredity, not Tarski's axiom.
+
 @ thm_ordinals_cardinal
 The class On of all ordinals is a cardinal.
 
@@ -863,6 +866,12 @@ The sum of A and the empty set has the cardinality of A.
 
 @ thm_exhaustion_by_rank
 Let K be an ordinal and give every member of W an ordinal as its rank. If K injects into no initial segment of W, that is, into no class of all members with rank at most the rank of some w in W, then W injects into K.
+
+@ thm_closed_class_is_tight
+A transitive class that is closed under pairs, power classes and unions of families indexed by its members is tight: its members are exactly its subclasses of smaller size.
+
+@ thm_class_universe_iff_grothendieck
+A class is a class-universe exactly when omega is a member of it and it is transitive and closed under pairs, power classes and unions of families indexed by its members. These are the textbook conditions for a Grothendieck universe that contains omega.
 
 @ def_ordinal_iteration_step
 The step of an iteration of S from a, applied to a function f, joins a with all the classes S(f(c)), where c runs through the domain of f.

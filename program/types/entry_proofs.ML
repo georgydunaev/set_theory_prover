@@ -164,6 +164,8 @@ struct
     | "thm_class_sum_associative" => SOME thm_class_sum_associative
     | "thm_class_sum_empty" => SOME thm_class_sum_empty
     | "thm_exhaustion_by_rank" => SOME thm_exhaustion_by_rank
+    | "thm_closed_class_is_tight" => SOME thm_closed_class_is_tight
+    | "thm_class_universe_iff_grothendieck" => SOME thm_class_universe_iff_grothendieck
     | "thm_ordinal_iteration_solution" => SOME thm_ordinal_iteration_solution
     | "thm_ordinal_iteration_in_on" => SOME thm_ordinal_iteration_in_on
     | "thm_ordinal_iteration_members" => SOME thm_ordinal_iteration_members
@@ -252,6 +254,7 @@ struct
     | "thm_omega_in_ordinals"           => SOME thm_3_63_omega_in_on
     | "thm_omega_cardinal"             => SOME thm_3_65_omega_cardinal
     | "thm_subclass_implies_card_less_eq" => SOME thm_subclass_implies_card_less_eq
+    | "thm_card_le_implies_cardinal_le" => SOME lem_card_le_implies_cardinal_le
     | "thm_card_less_eq_transitive" => SOME thm_card_less_eq_transitive
     | "thm_set_from_injection_into_set" => SOME thm_set_from_injection_into_set
     | "thm_proper_class_iff_cardinality_ordinals" => SOME thm_proper_class_iff_cardinality_ordinals
@@ -259,6 +262,7 @@ struct
     | "thm_set_less_than_universal_class" => SOME thm_set_less_than_universal_class
     | "thm_universal_tightness_iff_proper_class_injections" => SOME thm_universal_tightness_iff_proper_class_injections
     | "thm_universal_tightness_implies_ordinal_injection" => SOME thm_universal_tightness_implies_ordinal_injection
+    | "thm_tightness_implies_union" => SOME thm_tightness_implies_union
     | "thm_ordinals_cardinal"          => SOME thm_3_66_on_card_sub_on
     | "thm_universal_class_not_cardinal" => SOME thm_3_67_v_not_cardinal
     | "thm_universal_class_is_class_universe"  => SOME thm_universal_class_is_class_universe
@@ -592,12 +596,17 @@ struct
       fun count p = List.length (List.filter p entries)
       fun is_proved (n, _) = case proof_of n of Proved _ => true | _ => false
       fun is_rule (n, _) = case proof_of n of Rule _ => true | _ => false
+      val unlinked = List.map #1 (List.filter (fn (n, _) =>
+        String.isPrefix "thm_" n andalso (case proof_of n of NoProof NotLinked => true | _ => false)) entries)
     in
       if null all_problems then
         print ("[EntryProofs] " ^ Int.toString (count is_proved) ^ " entries with a kernel proof term, "
                ^ Int.toString (count is_rule) ^ " inference rules, "
                ^ Int.toString (List.length entries - count is_proved - count is_rule)
-               ^ " without a proof term (reason stated); all checked.\n")
+               ^ " without a proof term (reason stated); all checked.\n"
+               (* #8245: a theorem may be proved and only its link missing, so name the unlinked ones *)
+               ^ (case unlinked of [] => "" | _ =>
+                    "[EntryProofs] theorems without a linked proof: " ^ String.concatWith ", " unlinked ^ "\n"))
       else
         raise Fail ("EntryProofs.check_all:\n  " ^ String.concatWith "\n  " all_problems)
     end

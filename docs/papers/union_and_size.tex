@@ -1,0 +1,182 @@
+\documentclass[11pt,a4paper]{article}
+\input{common.tex}
+\title{The Union Axiom and Limitation of Size}
+\papersummary{Limitation of size gives the union axiom if it says that every proper class is as large as V, but not if it only compares cardinal numbers as the MKTD1 axiom does: a short kernel-checked proof of the first, a countermodel for the second.}
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{abstract}
+Azriel Levy derived the union axiom from limitation of size. We ask whether this works for the size
+axiom of \MKTDone{}, $X\in V\leftrightarrow|X|\prec|V|$, where $|X|$ is $\ab{On}$ for every class that
+injects into no ordinal. It does not. All class axioms of \MKTDone{} except Tarski's axiom hold in a
+structure that \textup{ZFC} proves to exist, and in it some set has no union. So the proof of the union theorem
+in \MKTDone{} needs Tarski's axiom or something in its place. What is
+missing is that $V$ is \emph{tight}: every proper class admits an injection from $V$. From tightness the
+union axiom follows by a short argument, a double use of Russell's paradox, which needs only comprehension,
+extensionality, pairs and heredity, and which the kernel has checked. Over the other axioms, union and
+tightness are equivalent.
+\end{abstract}
+
+\section{Two forms of limitation of size}
+
+We write $A\preccurlyeq B$ if there is an injective class function from $A$ into $B$, and
+$A\prec B$ for $\neg(B\preccurlyeq A)$. The definitions of \MKTDone{} are
+\[
+|A|=\ab{On}\cap\bigcap\classof{\alpha\in\ab{On}}{A\preccurlyeq\alpha},\qquad
+B\text{ proper}\leftrightarrow B\text{ is not a set}.
+\]
+So $|A|$ is the least ordinal into which $A$ injects, and $|A|=\ab{On}$ if there is none.
+
+\begin{definition}
+\begin{enumerate}[label=(\alph*),nosep]
+\item The \emph{cardinal form} is the axiom \code{axm\_size\_limitation} of \MKTDone: $X\in V\leftrightarrow|X|\prec|V|$ for every class $X$.
+\item The \emph{strong form} says that $V\preccurlyeq B$ for every proper class $B$.
+\end{enumerate}
+\end{definition}
+
+The strong form is the one of von Neumann. In \MKTDone{} it is equivalent to the statement that $V$ is tight
+(\code{def\_tight\_class}), by \kernelthm{thm_universal_tightness_iff_proper_class_injections}.
+
+\begin{axiomblock}\label{ax:base}
+$\ab{K}$ denotes the class axioms of \MKTDone{} without the size axiom and without Tarski's axiom:
+extensionality, comprehension for all formulas, $\in$-induction, power set, heredity
+(a subclass of a set is a set), pairs, $\omega\in V$ and global choice. $\ab{K}_{\mathrm{card}}$ is
+$\ab{K}$ with the cardinal form. Tarski's axiom says that every set is a member of a universe that is a set.
+\end{axiomblock}
+
+\section{The strong form gives unions}
+
+\begin{lemma}[Replacement]\label{lem:repl}
+Assume the strong form and heredity. Let $s$ be a set, let $\varphi(u,b)$ determine $b$ from $u$, and let
+$B=\classof{b}{\exists u\in s\;\varphi(u,b)}$. Then $B$ is a set.
+\end{lemma}
+\begin{proof}
+Suppose $B$ is proper and take an injection $j:V\to B$. Put
+\[D=\classof{u\in s}{\exists v\;(\varphi(u,j(v))\wedge u\notin v)}.\]
+$D$ is a set by heredity, so $j(D)\in B$ and $\varphi(u,j(D))$ holds for some $u\in s$.
+If $\varphi(u,j(v))$ for some set $v$, then $j(v)=j(D)$ and $v=D$. Hence $u\in D$ if and only if $u\notin D$, a contradiction.
+\end{proof}
+
+\begin{theorem}\label{thm:union}
+Assume the strong form, pairs and heredity. Then $\bigcup x$ is a set for every set $x$.
+\end{theorem}
+\begin{proof}
+Suppose $\bigcup x$ is proper and take an injection $i:V\to\bigcup x$. Say that $a$ is \emph{the value of $v$ at $y$}
+if $a$ is the only set with $\pair ya\in v$. For $y\in x$ let
+\[
+A_y=\classof{a}{\text{some set }v\text{ has } i(v)\in y\text{ and the value }a\text{ at }y},\qquad
+D_y=\classof{a\in A_y}{a\notin a}.
+\]
+The set $u=i(v)\in y$ determines $v$ and $v$ determines its value at $y$. So $A_y$ is a set by
+Lemma~\ref{lem:repl}, and $D_y$ is a set by heredity. If $D_y\in A_y$, then $D_y\in D_y\leftrightarrow D_y\notin D_y$. So $D_y\notin A_y$.
+
+By Lemma~\ref{lem:repl} again, $d=\classof{\pair y{D_y}}{y\in x}$ is a set, and its value at each $y\in x$ is
+$D_y$. Since $i(d)\in\bigcup x$, there is $y\in x$ with $i(d)\in y$. Then $d$ shows $D_y\in A_y$, a contradiction.
+\end{proof}
+
+The kernel has checked this proof: \kernelthm{thm_tightness_implies_union}, file
+\sourcefile{program/types/union_from_tightness.ML}{union\_from\_tightness.ML}. Besides propositional and quantifier logic
+it uses the axioms \code{axm\_class\_comprehension}, \code{axm\_left\_in\_sound},
+\code{axm\_right\_in\_sound}, \code{axm\_heredity} and \code{axm\_pair\_set}. It does not use power set, choice,
+$\in$-induction, infinity, the cardinal form or Tarski's axiom. The argument is K\"onig's: a union of few small sets is
+smaller than the product, and $d$ is a member of the product that $i$ misses.
+
+\begin{remark}
+Levy's proof \cite{Levy68} goes through the ordinals: an enumeration of $V$ by $\ab{On}$, and a lemma that a set of
+ordinals is bounded. It is written out in the book \sitelink{foundations.pdf}{\emph{Foundations}}. It also
+starts from a strong form, in which $V$ is an image of every proper class. The proof above needs no ordinals.
+\end{remark}
+
+\section{The cardinal form does not}\label{sec:model}
+
+\begin{theorem}\label{thm:model}
+$\ab{K}_{\mathrm{card}}$ does not prove that the union of a set is a set.
+\end{theorem}
+\begin{proof}
+We work in \textup{ZFC}. Let $\kappa=\beth_\omega=\sup_n\beth_n$, with $\beth_0=\aleph_0$ and $\beth_{n+1}=2^{\beth_n}$. Then
+$2^\lambda<\kappa$ for every cardinal $\lambda<\kappa$, and $\kappa$ is the limit of only countably many smaller cardinals. Let $M$ be
+the class of all $x$ such that $x$ and all members of its transitive closure have fewer than $\kappa$ members. Each of the countably many levels of the
+transitive closure of such an $x$ has at most $\kappa$ members, so $M\subseteq H(\kappa^+)$ and $M$ is a set.
+
+Interpret ``class'' as a subset of $M$, ``set'' as a member of $M$, and $\in$ as membership. $M$ is transitive, and
+\begin{equation}\label{eq:small}
+X\subseteq M\ \Longrightarrow\ \bigl(X\in M\leftrightarrow X\text{ has fewer than }\kappa\text{ members}\bigr).
+\end{equation}
+
+\emph{The axioms $\ab{K}$.} Extensionality holds because $M$ is transitive, comprehension because all subsets of $M$ are classes,
+and $\in$-induction because $\in$ is well-founded. Heredity, pairs and $\omega\in M$ follow from \eqref{eq:small}. If
+$x\in M$ has $\lambda<\kappa$ members, then all subsets of $x$ are in $M$ and there are $2^\lambda<\kappa$ of them, so $\Pow(x)\in M$.
+For global choice, $\varepsilon$ takes the first member in a fixed well-ordering of $M$.
+
+\emph{The cardinal form.} $M$ is closed under ordered pairs, so the injections between classes in the sense of
+the structure are the injections between subsets of $M$. An ordinal $\alpha$ is in $M$ if and only if $\alpha<\kappa$: smaller ordinals
+satisfy the condition, and a larger one has $\kappa$ as a member or is $\kappa$, which has $\kappa$ members. So the structure's $\ab{On}$ is $\kappa$.
+Let $X\subseteq M$. If $X$ has fewer than $\kappa$ members, then $X\in M$ and $|X|$ is an ordinal below $\kappa$. Otherwise $X$ injects into no ordinal below
+$\kappa$, hence $X\notin M$ and $|X|=\kappa$. In particular $|M|=\kappa$. As $\kappa$ injects into $\kappa$ and into no smaller ordinal,
+$|X|\prec|M|$ holds in the first case only.
+
+\emph{Union fails.} $x=\classof{\beth_n}{n\in\omega}$ is countable and its members are ordinals below $\kappa$, so $x\in M$.
+But $\bigcup x=\kappa$ is not in $M$.
+\end{proof}
+
+\begin{remark}[What else fails]\label{rem:fails}
+In $M$ the class $\ab{On}$ is proper, but $V\not\preccurlyeq\ab{On}$: $M$ contains all countable subsets of $\kappa$, and there are
+$\kappa^{\omega}>\kappa$ of them. So $V$ is not tight, and
+$|A|\prec|B|\leftrightarrow A\prec B$ fails for $A=\ab{On}$, $B=V$. Replacement holds in $M$, by \eqref{eq:small}.
+Tarski's axiom must fail, since it gives unions (Section~\ref{sec:equiv}). Directly: a transitive set that is closed under power sets
+and contains $\omega$ contains the members of each $\Pow^n(\omega)$, so it has at least $\kappa$ members.
+\end{remark}
+
+\begin{remark}[Strength]
+The proof shows in \textup{ZFC} that $\ab{K}_{\mathrm{card}}$ is consistent. With the strong form instead, $\ab{K}$ is
+Morse--Kelley class theory, which proves the consistency of \textup{ZFC}. The two forms of limitation of size
+are therefore far apart when neither unions nor universes are assumed.
+\end{remark}
+
+\section{Union and tightness are equivalent}\label{sec:equiv}
+
+\begin{theorem}\label{thm:equiv}
+Over $\ab{K}_{\mathrm{card}}$ the following are equivalent: \textup{(U)} the union of every set is a set;
+\textup{(T)} $V$ is tight.
+\end{theorem}
+\begin{proof}
+(T)$\,\Rightarrow\,$(U) is Theorem~\ref{thm:union}. Assume (U).
+
+\emph{Every set injects into an ordinal.} Otherwise $|x|=\ab{On}$ for a set $x$, and $|V|\subseteq\ab{On}=|x|$ contradicts $|x|\prec|V|$.
+
+\emph{Replacement.} If $B$ is the class of values of a class function on a set $s$, then choosing arguments gives $B\preccurlyeq s$,
+so $|B|\subseteq|s|$. If $B$ were proper, then $|V|\preccurlyeq|B|\subseteq|s|$, which contradicts $|s|\prec|V|$.
+
+\emph{$V\preccurlyeq\ab{On}$.} With unions, replacement and power sets the stages $V_\alpha$ are sets, by recursion, and $\in$-induction gives every
+set a rank. Choose for each $\alpha$ an injection of $V_{\alpha+1}$ into an ordinal. Order the sets
+by rank, and the sets of rank $\alpha$ by the chosen injection. This is a well-ordering of $V$ whose initial segments are
+sets, so recursion along it gives an injection into $\ab{On}$.
+
+\emph{$\ab{On}\preccurlyeq B$ for a proper class $B$.} By recursion choose $b_\alpha\in B$ outside $\classof{b_\beta}{\beta<\alpha}$. This is
+possible, because the latter is a set by replacement and $B$ is not.
+
+Together, $V\preccurlyeq\ab{On}\preccurlyeq B$ for every proper class $B$.
+\end{proof}
+
+In \MKTDone{} both statements are theorems, because Tarski's axiom gives (U) directly. If $x$ is a member of a universe $u$ that is a set, then
+$\bigcup x\subseteq u$ by transitivity, and $\bigcup x$ is a set by heredity (\code{thm\_union}). The tightness of $V$ is
+\kernelthm{thm_universal_class_is_tight}. The implication (U)$\,\Rightarrow\,$(T) is proved here on paper, not in the kernel.
+Tarski's axiom is more than (U): if $\kappa$ is the least inaccessible cardinal, then $V_\kappa$ with all its subsets
+satisfies $\ab{K}_{\mathrm{card}}$, (U) and (T), but no set in it is a universe.
+
+\section{Consequences for the system}
+
+\begin{enumerate}[nosep]
+\item Tarski's axiom cannot simply be dropped from the proof of \code{thm\_union}: without it the theorem is not provable from the other
+class axioms, by Theorem~\ref{thm:model}.
+\item A core without universes would need one more axiom. The union axiom and the strong form are equally good, by Theorem~\ref{thm:equiv}.
+The strong form alone would give unions by a proof with very few axioms.
+\item Theorems about the order of cardinals, such as $|A|\prec|B|\leftrightarrow A\prec B$, also depend on this choice
+(Remark~\ref{rem:fails}).
+\end{enumerate}
+
+\begin{thebibliography}{9}
+\bibitem{Levy68} A.~Levy, \emph{On Von Neumann's Axiom System for Set Theory}, The American Mathematical Monthly 75 (1968).
+\end{thebibliography}
+\end{document}

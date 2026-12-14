@@ -99,8 +99,8 @@ THE GOALS OF THIS REPOSITORY, MOST IMPORTANT FIRST
 
 7. A library of class theory that the book needs.
    How to tell: the key theorems of the book's class-theory chapters have the status "Verified"
-   in generated/theory_db.json, and axioms disappear only by being derived (first: the union
-   axiom, by Levy's argument). The number of theorems is not a measure.
+   in generated/theory_db.json, and axioms disappear only by being derived (done for the
+   union axiom, from Tarski's axiom). The number of theorems is not a measure.
 
 8. Readable for mathematicians (aim A). First the output, later the input.
    How to tell: every checked statement is shown in Unicode, LaTeX and ASCII with a sentence in

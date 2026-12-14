@@ -92,6 +92,7 @@ def_class_universe
 thm_omega_not_class_preuniverse
 thm_universal_tightness_iff_proper_class_injections
 thm_universal_tightness_implies_ordinal_injection
+thm_tightness_implies_union
 thm_universal_class_is_class_universe
 def_universe
 axm_tarski_universes
@@ -258,6 +259,8 @@ thm_class_sum_commutative
 thm_class_sum_associative
 thm_class_sum_empty
 thm_exhaustion_by_rank
+thm_closed_class_is_tight
+thm_class_universe_iff_grothendieck
 def_ordinal_iteration_step
 def_ordinal_iteration_solution
 def_ordinal_iteration

@@ -1,4 +1,6 @@
-(* Stage and rank bounds from indexed unions inside a class-universe. *)
+(* Stage and rank bounds from indexed unions inside a class.  The two bounds need only a
+   transitive class closed under power classes and indexed unions, not a class-universe:
+   types/grothendieck_universe.ML derives tightness from them. *)
 local
   open GlobVar ThmWithPrf SeqKit
   fun pow t = EInject (CHPower t)
@@ -14,8 +16,9 @@ local
   fun parts fm = case fm of EInject (HP (TpAnd pair)) => pair | _ => err "conjunction"
   fun choose th k = let val i = DefGen.fresh_var ()
     in exE_as i th (fn h => k (EVar i) (hyp (h :: gl_of th) h)) end
-  fun powerIn u un member =
-    use (allE (universe_elim_powerful_unfolded u (lift (gl_of member) un))
+  fun closedClass u = And (EInject (HPTrans u)) (And (EInject (HPPowerful u)) (closure u))
+  fun powerIn u powerful member =
+    use (allE (fwd (unf def_powerful_class_cert [u]) (lift (gl_of member) powerful))
               [#1 (dest_in (concl member))]) member
 
   (* A law of the form value = union {z | exists y in d. z = term(y)}.
@@ -86,30 +89,31 @@ local
   val stageBound = let
     val f = EVar vF and u = EVar vU
     val k = inter u on
-    val h = And (stageLaws f) (And (EInject (HPClassUniverse u)) (closure u))
+    val h = And (stageLaws f) (closedClass u)
     val g = [h]
     val args = hyp g h
     val laws = fwd (unf def_v_stage_laws_cert [f]) (andE1 args)
-    val un = andE1 (andE2 args)
-    val closed = andE2 (andE2 args)
-    val ordinal = use (allE thm_step0_universe_inter_on_is_ordinal [u]) un
+    val powerful = andE1 (andE2 (andE2 args))
+    val closed = andE2 (andE2 (andE2 args))
+    val ordinal = use (allE thm_step0_transitive_inter_on_is_ordinal [u]) (andE1 (andE2 args))
     val trans = andE1 (fwd (unf def_ordinal_class_cert [k]) ordinal)
     (* V(x) = U {P(V(b)) | b in x}: each P(V(b)) is in u, and u is closed under indexed unions *)
     fun step x member smaller = let
       val both = andE2 (fwd (elem def_bininter_cert [u,on] x) member)
       val ord = use (allE (EqSubst.freshen thm_in_on_to_ordinal) [x]) (andE2 both)
       val law = use (allE (lift (gl_of member) laws) [x]) ord
-    in indexedValues u closed (andE1 both) law (pow o app f) (fn bIn => powerIn u un (smaller bIn)) end
+    in indexedValues u closed (andE1 both) law (pow o app f) (fn bIn => powerIn u powerful (smaller bIn)) end
   in allI vF (allI vU (impI (boundByInduction u f k trans step))) end
 
   val rankBound = let
     val r = EVar vR and f = EVar vF and u = EVar vU
-    val h = And (rankLaws r f) (And (EInject (HPClassUniverse u)) (closure u))
+    val h = And (rankLaws r f) (closedClass u)
     val args = hyp [h] h
     val laws = fwd (unf def_rank_laws_cert [r,f]) (andE1 args)
-    val un = andE1 (andE2 args)
-    val closed = andE2 (andE2 args)
-    val trans = universe_elim_transitive u un
+    val trans = andE1 (andE2 args)
+    val powerful = andE1 (andE2 (andE2 args))
+    val closed = andE2 (andE2 (andE2 args))
+    val transLaw = fwd (unf def_transitive_class_cert [u]) trans
     fun step x member smaller = let
       val rankLaw = use (allE (andE1 (andE2 laws)) [x]) (in_set member)
       fun next yIn = let
@@ -118,9 +122,13 @@ local
         val ord = use (allE (andE1 laws) [y]) (in_set yIn)
         val tr = andE1 (fwd (unf def_ordinal_class_cert [ry]) ord)
         val bound = use (allE (EqSubst.freshen thm_transitive_successor_sub_power) [ry]) tr
-        val hered = universe_elim_hereditary_unfolded u (lift (gl_of yIn) un)
-        val down = use (allE hered [pow ry]) (powerIn u un (smaller yIn))
-      in use (allE down [succ ry]) bound end
+        (* ry + 1 c= P(ry), so ry + 1 is in P(P(ry)), a member of u *)
+        val powerRank = powerIn u powerful (smaller yIn)
+        val succSet = use (allE (HeredityAx (LVariable_id vA) (LVariable_id vB)) [succ ry,pow ry])
+                          (andI bound (in_set powerRank))
+        val inPower = bwd (elem def_power_class_cert [pow ry] (succ ry)) (andI succSet bound)
+        val powerPower = powerIn u powerful powerRank
+      in subE (use (allE (lift (gl_of yIn) transLaw) [pow (pow ry)]) powerPower) inPower end
     in indexedValues u closed member rankLaw (succ o app r) next end
   in allI vR (allI vF (allI vU (impI (boundByInduction u r u trans step)))) end
 
@@ -132,8 +140,10 @@ local
     val stage = andE1 args
     val rank = andE1 (andE2 args)
     val cls = andE2 (andE2 args)
-    val stages = use (allE stageBound [f,u]) (andI stage cls)
-    val ranks = use (allE rankBound [r,f,u]) (andI rank cls)
+    val un = andE1 cls
+    val weak = andI (universe_elim_transitive u un) (andI (universe_elim_powerful u un) (andE2 cls))
+    val stages = use (allE stageBound [f,u]) (andI stage weak)
+    val ranks = use (allE rankBound [r,f,u]) (andI rank weak)
     val direct = EqSubst.fold_with fold_maps_into thm_universe_eq_v_inter_on
     val result = use (allE (EqSubst.freshen direct) [f,r,u])
                      (andI stage (andI rank (andI (andE1 cls) (andI stages ranks))))
@@ -153,6 +163,6 @@ local
 in
   val lem_universal_class_indexed_union_closed = DefGen.verify "lem_universal_class_indexed_union_closed" universalClosure
   val lem_indexed_union_closed_universe_eq_stage = DefGen.verify "lem_indexed_union_closed_universe_eq_stage" indexedCharacterization
-  val lem_universe_contains_stages = DefGen.verify "lem_universe_contains_stages" stageBound
-  val lem_universe_contains_ranks = DefGen.verify "lem_universe_contains_ranks" rankBound
+  val lem_closed_class_contains_stages = DefGen.verify "lem_closed_class_contains_stages" stageBound
+  val lem_closed_class_contains_ranks = DefGen.verify "lem_closed_class_contains_ranks" rankBound
 end;

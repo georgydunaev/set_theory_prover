@@ -155,13 +155,18 @@ axioms, definitions and logical rules belong to 𝒯; only the reflection rules 
   propositional axioms `A0`–`A13` (A12 is excluded middle).
 - Class axioms: `ComprAx` (class comprehension), `EpsIndAx`, `PowSetAx`, `HeredityAx`,
   `LeftInSoundAx`, `RightInSoundAx`, `PairSetAx`, `SizeLimAx`, `OmegaSetAx`, `TarskiAx`
-  (`axm_tarski_universes`: every set is an element of a set-sized Grothendieck universe; the "universes" of MKTD1),
+  (`axm_tarski_universes`: every set is an element of a set-sized Grothendieck universe that contains ω; the "universes" of MKTD1,
+  which `thm_class_universe_iff_grothendieck` identifies with the textbook notion),
   `SigmaAx`, `SigmaClassAx`, `ZetaAx`, `ZetaClassAx` (explicit substitution and let, §4),
   `EpsChoiceAx` (`axm_global_choice`, global choice:
   `∀(𝛗 : Fm). (∃x. x set ∧ ⟦𝛗⟧) ⟶ εx.⟦𝛗⟧ ∈ {x | ⟦𝛗⟧}`, so ε chooses a set satisfying φ when there is one),
   The union axiom is not a primitive: entry `thm_union` proves it from `TarskiAx`,
-  transitivity of universes and `HeredityAx` (`types/union_from_tarski.ML`). Levy derives it even without Tarski's
-  axiom (`foundations/080_azriel_levi_union_thm.tex`, `thm:unionisset`).
+  transitivity of universes and `HeredityAx` (`types/union_from_tarski.ML`). It needs
+  Tarski's axiom or a substitute: `axm_size_limitation` compares `|X|` with `|V|`, and `|V| = On` when V injects into no
+  ordinal, so without `TarskiAx` the other class axioms do not prove it (countermodel on paper:
+  `docs/papers/union_and_size.tex`). If V is tight, meaning that every proper class admits an injection from V, it
+  follows without `TarskiAx` (`thm_tightness_implies_union`). Levy's proof
+  (`foundations/080_azriel_levi_union_thm.tex`, `thm:unionisset`) starts from such a stronger size axiom.
 - Defined binders (D11 option 2, 2026-12-03, `docs/plans/PLAN_4_BINDERS.md`). Besides the primitive
   binders ∀, ∃, `{x | ·}` and ε, a binder is a *binder symbol* (`TpBinder` for a formula binder,
   `CpBinder` for a class binder) with a *binder definition* in `KernelDefinitions`: a bound
