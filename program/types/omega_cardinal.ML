@@ -95,7 +95,7 @@ local
       val a = EVar va
       val b = (ClassBound va (And (In a om) (phi a)))
       val Q = CKappa (b)
-      val q_iff = allI va (ComprAx b)
+      val q_iff = allI va (ComprIff b)
       fun q_at t = allE q_iff [t]
       val th_e = bwd (q_at emp) (andI (in_set th_emp_in_omega) (andI th_emp_in_omega th_base))
       val h = In a Q
@@ -177,7 +177,7 @@ local
   fun cmp t = Fa vn (Impl (In n om) (Or (In n t) (Sub t n)))
   val bK = (ClassBound va (Impl (In a on) (cmp a)))
   val eK = CKappa (bK)
-  val k_iff = allI va (ComprAx bK)
+  val k_iff = allI va (ComprIff bK)
   fun k_at t = allE k_iff [t]
 
   val th_l2 =
@@ -331,7 +331,7 @@ local
       (* X' = {x | x in X /\ ~(f(x) = m)} *)
       val bX' = (ClassBound vx (And (In x X) (Neg (Eq (vof f x) m))))
       val X' = CKappa (bX')
-      val x'_iff = allI vx (ComprAx bX')
+      val x'_iff = allI vx (ComprIff bX')
       fun x'_at t = allE x'_iff [t]
       fun x'_intro thTX thNeq = let val (t, _) = dest_in (concl thTX) in bwd (x'_at t) (andI (in_set thTX) (andI thTX thNeq)) end
       fun x'_in thT = let val (t, _) = dest_in (concl thT) in andE1 (andE2 (fwd (x'_at t) thT)) end

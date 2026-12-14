@@ -397,7 +397,8 @@ struct
      class-theory axiom of mktdAxiomTable, a definition, or "none" and the reason. Both directions are
      checked by tests/test_mktd_axiom_table.py (gate step 5e). *)
   val mktd1AxiomRules : (string * string) list = [
-    ("ComprAx", "definition: In_Kappa of DependentEval.definitionTable (members of {x | phi} are the sets satisfying phi)"),
+    ("ComprElimAx", "definition: In_Kappa of DependentEval.definitionTable (members of {x | phi} are the sets satisfying phi)"),
+    ("ComprIntroAx", "definition: In_Kappa of DependentEval.definitionTable (members of {x | phi} are the sets satisfying phi)"),
     ("EpsIndAx", "axm_regularity"),
     ("PowSetAx", "axm_exponent"),
     ("HeredityAx", "axm_heredity"),
@@ -405,9 +406,9 @@ struct
     ("TarskiAx", "axm_tarski_universes"),
     ("EpsChoiceAx", "axm_global_choice"),
     ("EpsClassAx", "none: extension 'Class epsilon'"),
-    ("LeftInSoundAx", "logic: the identity type Id and its transport"),
-    ("RightInSoundAx", "logic: the identity type Id and its transport"),
-    ("SizeLimAx", ("none: " ^ nameMKTD3 ^ " does not postulate limitation of size; no " ^ nameMKTD3 ^ " theorem needs it")),
+    ("EqElemAx", "logic: the identity type Id and its transport"),
+    ("SizeLimElimAx", ("none: " ^ nameMKTD3 ^ " does not postulate limitation of size; no " ^ nameMKTD3 ^ " theorem needs it")),
+    ("SizeLimIntroAx", ("none: " ^ nameMKTD3 ^ " does not postulate limitation of size; no " ^ nameMKTD3 ^ " theorem needs it")),
     ("PairSetAx", "axm_pair_set"),
     ("SigmaAx", "none: extension 'Four let and substitution constructs'"),
     ("SigmaClassAx", "none: extension 'Four let and substitution constructs'"),

@@ -24,6 +24,8 @@ struct
   val alias_notes : (string * string) list ref = ref []
   fun alias_rule (nm : string) (note : string) : (Thm list -> Thm) -> Thm list -> Thm =
     (alias_notes := (nm, note) :: !alias_notes; fn rule => fn ths => Thm.alias nm rule ths)
+  (* the alias of 08_tactics.ML, which is loaded before this file *)
+  val _ = alias_notes := [("class_comprehension", "|- forall (phi : Fm) x. x in {x | phi} <-> (x set) /\\ phi")]
   fun bad nm = err ("alias " ^ nm ^ ": wrong number of premises")
 
   (* ---------------- toolkit ---------------- *)

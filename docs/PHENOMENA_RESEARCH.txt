@@ -74,7 +74,7 @@ Source: local-2026-12-05-projection-constant-collision.txt. Consequence: R01-R03
 include signatures, namespaces and substitution invariants in the specification.
 
 9. Bookkeeping equality is weaker than theoretical equivalence.
-The current axiom table explicitly has no MKTD3 counterpart for SizeLimAx;
+The current axiom table explicitly has no MKTD3 counterpart for limitation of size;
 cardinality facts remain assumed, and native Nat is not already set omega.
 Giving every row a classification can pass a bookkeeping gate without meeting
 "one theory in two formal systems". Consequence: R04 separates registration,

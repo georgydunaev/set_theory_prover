@@ -84,9 +84,8 @@ local
     if ty <> TClass then raise (excErr (rule ^ ": the bound variable must have type Class"))
     else instance TTruth_Expression [formula f] (ax x)
 in
-(* |- (x in {x | f}) <-> ((x set) /\ f), with x free *)
-fun ComprAx (bphi as Fm_TyBound_id (TyBound_id (TyVariable_id (x, _), _))) =
-  instance TClass [variable TClass x] (at_body "ComprAx" ComprAx_closed bphi)
+val ComprElimAx = at_body "ComprElimAx" ComprElimAx_closed
+val ComprIntroAx = at_body "ComprIntroAx" ComprIntroAx_closed
 val EpsChoiceAx = at_body "EpsChoiceAx" EpsChoiceAx_closed
 val EpsClassAx = at_body "EpsClassAx" EpsClassAx_closed
 (* |- (let x = t in f) <-> exists x, ((x = t) /\ f), for x not free in t. The bound name that stands
@@ -105,9 +104,6 @@ fun EpsIndAx K = instance TClass [class K] EpsIndAx_closed
 fun PowSetAx A = instance TClass [class A] PowSetAx_closed
 fun HeredityAx A B = named "HeredityAx" [A, B] HeredityAx_closed
 fun PairSetAx A B = named "PairSetAx" [A, B] PairSetAx_closed
-fun SizeLimAx X = named "SizeLimAx" [X] SizeLimAx_closed
-fun LeftInSoundAx X Y Z = in_sound "LeftInSoundAx" GlobVar.vz (X, Y, Z) LeftInSoundAx_closed
-fun RightInSoundAx X Y W = in_sound "RightInSoundAx" GlobVar.vW (X, Y, W) RightInSoundAx_closed
 fun A1 c f g = axiom_at [f, g] A1_closed c
 fun A2 c f g h = axiom_at [f, g, h] A2_closed c
 fun A3 c f g = axiom_at [f, g] A3_closed c
@@ -124,6 +120,73 @@ fun A13 c = axiom_at [] A13_closed c
 fun IffFwd f g = axiom_at [f, g] IffFwd_closed c0
 fun IffBwd f g = axiom_at [f, g] IffBwd_closed c0
 fun IffIntro f g = axiom_at [f, g] IffIntro_closed c0
+
+(** Equivalences derived from the one-directional axioms **)
+(* [WHY] operator 2026-12-14: an axiom that is a (quantified) conjunction or equivalence is stated
+   as several smaller axioms.  The library uses the equivalences, so they are derived here, once. *)
+local
+  fun lv v = LVariable_id v
+  fun under gl th = if List.null gl then th else Weak (Ctx_EQuote (XCtx (List.map Fm_EQuote gl))) th
+  fun at ts th = instance TClass (List.map class ts) th
+  fun sides f = case f of EInject (HP (TpIff ab)) => ab
+                        | _ => raise (excErr "derived equivalence: not an equivalence")
+  fun fwd th = let val (f, g) = sides (statement th) in MP th (IffFwd f g) end
+  fun bwd th = let val (f, g) = sides (statement th) in MP th (IffBwd f g) end
+  (* gl |- f -> g,  gl |- g -> f  ==>  gl |- f <-> g *)
+  fun iff gl f g th_fg th_gf = MP th_gf (MP th_fg (under gl (IffIntro f g)))
+  val (vX, vY, vz, vW) = (GlobVar.vX, GlobVar.vY, GlobVar.vz, GlobVar.vW)
+  val (X, Y, z, W) = (EVar vX, EVar vY, EVar vz, EVar vW)
+  fun eq_def A B = at [A, B] (Thm.EqDef (lv GlobVar.vA) (lv GlobVar.vB))
+  val gl = [Eq X Y]
+  val hyp_eq = Ident Fau (Eq X Y)
+  val both = MP hyp_eq (under gl (fwd (eq_def X Y)))
+  val x_sub_y = MP both (under gl (A3 c0 (Sub X Y) (Sub Y X)))
+  val y_sub_x = MP both (under gl (A4 c0 (Sub X Y) (Sub Y X)))
+  val sym = MP (AndR y_sub_x x_sub_y) (under gl (bwd (eq_def Y X)))
+  (* gl |- P c= Q  ==>  gl |- z in P -> z in Q *)
+  fun member P Q th =
+    at [z] (MP th (under gl (fwd (at [P, Q] (Thm.SubDef (lv GlobVar.vA) (lv GlobVar.vB) (lv GlobVar.va))))))
+  fun equal_elements th P Q = MP th (under gl (at [P, Q, W] EqElemAx_closed))
+  fun closed_law v th = close TClass [vX, vY] (ImplR (close TClass [v] th))
+in
+(* |- forall X Y, X = Y -> forall z, (z in X <-> z in Y) *)
+val LeftInSound_closed = Thm.name_theorem "thm_left_in_sound"
+  (closed_law vz (iff gl (In z X) (In z Y) (member X Y x_sub_y) (member Y X y_sub_x)))
+(* |- forall X Y, X = Y -> forall W, (X in W <-> Y in W) *)
+val RightInSound_closed = Thm.name_theorem "thm_right_in_sound"
+  (closed_law vW (iff gl (In X W) (In Y W) (equal_elements hyp_eq X Y) (equal_elements sym Y X)))
+(* |- forall X, X in V <-> |X| < |V| *)
+val SizeLimIff_closed = Thm.name_theorem "thm_size_limitation"
+  (close TClass [vX]
+     (iff [] (In X Sets) (EInject (HPLess (CCard X, CCard Sets))) (at [X] SizeLimElimAx_closed) (at [X] SizeLimIntroAx_closed)))
+(* |- forall (phi : Fm) (x : Class), x in {x | [[phi]]} <-> ((x set) /\ [[phi]]) *)
+fun ComprIff_derived (v : Variable) : Thm =
+  let
+    val phi = EAnti (EVar GlobVar.vphi)
+    val bphi = ClassBound v phi
+    val x = EVar v
+    val y = if v = vY then vX else vY
+    val member = In x (CKappa bphi)
+    val both = And (Set x) phi
+    val set_def = at [x] (Thm.SetDef (lv GlobVar.vZ) (lv y))      (* x set <-> exists y, x in y *)
+    val in_some = ExisR (Fm_EQuote (In x (EVar y))) (class (CKappa bphi)) y (Ident Fau member)
+    val is_set = MP in_some (under [member] (bwd set_def))
+    val satisfies = MP (Ident Fau member) (under [member] (at [x] (ComprElimAx bphi)))
+    val h = Ident Fau both
+    fun part ax = MP h (under [both] (ax c0 (Set x) phi))
+    val enters = MP (part A4) (MP (part A3) (under [both] (at [x] (ComprIntroAx bphi))))
+  in close TTruth_Expression [GlobVar.vphi] (close TClass [v]
+       (iff [] member both (ImplR (AndR is_set satisfies)) (ImplR enters)))
+  end
+end
+(* one step in a derivation; its body is ComprIff_derived v *)
+fun ComprIff_closed v = Thm.alias "class_comprehension" (fn _ => ComprIff_derived v) []
+(* |- (x in {x | f}) <-> ((x set) /\ f), with x free *)
+fun ComprIff (bphi as Fm_TyBound_id (TyBound_id (TyVariable_id (x, _), _))) =
+  instance TClass [variable TClass x] (at_body "ComprIff" ComprIff_closed bphi)
+fun SizeLimIff X = named "SizeLimIff" [X] SizeLimIff_closed
+fun LeftInSound X Y Z = in_sound "LeftInSound" GlobVar.vz (X, Y, Z) LeftInSound_closed
+fun RightInSound X Y W = in_sound "RightInSound" GlobVar.vW (X, Y, W) RightInSound_closed
 end;
 
 

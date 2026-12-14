@@ -63,7 +63,7 @@ struct
   fun kappa_iff K t =
     case K of
         EInject (HC (CpKappa (b as Fm_TyBound_id (TyBound_id (TyVariable_id (wv, _), _))))) =>
-          allE (allI wv (ComprAx b)) [t]
+          allE (allI wv (ComprIff b)) [t]
       | _ => err "kappa_iff"
 end
 end;

@@ -5,7 +5,7 @@
     thm_eq_refl   forall X. X = X
     thm_eq_sym    forall X Z. (X = Z) -> (Z = X)
     thm_eq_trans  forall X Y Z. ((X = Y) /\ (Y = Z)) -> (X = Z)
-  from def_class_eq, def_subclass and the kernel axioms LeftInSoundAx and RightInSoundAx.
+  from def_class_eq, def_subclass (with LeftInSound) and axm_equal_elements (with RightInSound).
 
   [WHY] Operator 2026-12-10 (definitions such as Succ inside other definitions): the derived
   equality substitution types/eq_subst.ML needs these three lemmas, and definitions in
@@ -69,9 +69,9 @@ val (thm_eq_refl, thm_eq_sym, thm_eq_trans) =
     val th_eqtr_id = Ident Fau fm_eq_tr_hyp
     val th_eqtr_xy = and_elim1_I th_eqtr_id
     val th_eqtr_yz = and_elim2_I th_eqtr_id
-    val th_lis_yz = inst (lo_class ctZ) (inst (lo_class ctY) (LeftInSoundAx lvA lvB lvx))
+    val th_lis_yz = inst (lo_class ctZ) (inst (lo_class ctY) (LeftInSound lvA lvB lvx))
     val th_eqtr_fa_x = MP th_eqtr_yz (Weak c_eq_tr th_lis_yz)
-    val th_lis_xy = inst (lo_class ctY) (inst (lo_class ctX) (LeftInSoundAx lvA lvB lvx))
+    val th_lis_xy = inst (lo_class ctY) (inst (lo_class ctX) (LeftInSound lvA lvB lvx))
     val th_eqtr_fa_xy = MP th_eqtr_xy (Weak c_eq_tr th_lis_xy)
     val fm_a_in_X = In cta ctX
     val th_aX_in_X = InCtx c_eq_tr (Ident Fau fm_a_in_X)

@@ -271,26 +271,28 @@ with $K$ because $|V_\kappa|=\kappa$.
 Every axiom and checked definition rule of MKTD1 holds in $M_\kappa$:
 \end{proposition}
 \begin{itemize}[nosep]
-\item \emph{Comprehension} ($\proofctor{ComprAx}$, \indexentry{axm_class_comprehension}):
+\item \emph{Comprehension} ($\proofctor{ComprElimAx}$, $\proofctor{ComprIntroAx}$,
+      \indexentry{axm_comprehension_elim}, \indexentry{axm_comprehension_intro}):
       $\{x\mid\varphi\}$ denotes $\{a\in V_\kappa\mid\sem{\varphi}_{\rho[x:=a]}=1\}\subseteq V_\kappa$,
-      whose members in $M_\kappa$ are the elements of $V_\kappa$ satisfying $\varphi$. The axiom is
-      the closed statement $\forall(\varphi{:}\Fm)\,\forall(x{:}\Class)\,(x\in\{x\mid\aq{\varphi}\}
+      whose members in $M_\kappa$ are the elements of $V_\kappa$ satisfying $\varphi$. The two axioms
+      are the two directions of the closed statement $\forall(\varphi{:}\Fm)\,\forall(x{:}\Class)\,(x\in\{x\mid\aq{\varphi}\}
       \leftrightarrow(x\set\wedge\aq{\varphi}))$, for every bound name $x$ other than $\varphi$.
       Under an R-assignment $\rho$ with $t=\rho(\varphi)\in\Fm_0$, the name $x$ does not change the
       value of $\varphi$, so $V(\aq{\varphi},\rho[x:=a])=V(t,\rho[x:=a])$ is defined for each
       $a\in V_\kappa$, and $\{x\mid\aq{\varphi}\}$ denotes the subset of $V_\kappa$ that $t$ separates.
-      Every subset of $V_\kappa$ is a class of $M_\kappa$, so the axiom holds at $\rho$. An instance
+      Every subset of $V_\kappa$ is a class of $M_\kappa$, so both axioms hold at $\rho$. An instance
       at $\q{f}$ with $f\in\Fmp$ is sound by Lemma~\ref{lem:splice}: the value $t$ of $\q{f}$ is again
       in $\Fm_0$. Thus $\Fmp$ is admissible here, although its members may contain $\aq{v}$.
-\item \emph{Extensionality} ($\proofctor{LeftInSoundAx}$, $\proofctor{RightInSoundAx}$,
-      \indexentry{axm_left_in_sound}, \indexentry{axm_right_in_sound}): mutual inclusion
+\item \emph{Equal classes are members of the same classes} ($\proofctor{EqElemAx}$,
+      \indexentry{axm_equal_elements}): mutual inclusion
       $X\subseteq Y\wedge Y\subseteq X$ on subsets of $V_\kappa$ is set-theoretic equality.
 \item \emph{Heredity, power set, pairing, union} (\indexentry{axm_heredity},
       \indexentry{axm_exponent}, \indexentry{axm_pair_set}, \indexentry{thm_union}): immediate from~(a).
 \item \emph{$\in$-induction} ($\proofctor{EpsIndAx}$, \indexentry{axm_regularity}): if every
       $x\in V_\kappa$ with $x\subseteq K$ satisfies $x\in K$, an element of $V_\kappa\setminus K$
       of minimal rank cannot exist, so $V_\kappa\subseteq K$.
-\item \emph{Limitation of size} ($\proofctor{SizeLimAx}$, \indexentry{axm_size_limitation}):
+\item \emph{Limitation of size} ($\proofctor{SizeLimElimAx}$, $\proofctor{SizeLimIntroAx}$,
+      \indexentry{axm_size_limitation_elim}, \indexentry{axm_size_limitation_intro}):
       $|V|^{M_\kappa}=\kappa$ by~(c), so
       $|X|\prec|V|$ iff $|X|<\kappa$ iff $X\in V_\kappa$ by~(b).
 \item \emph{Infinity} ($\proofctor{OmegaSetAx}$, \indexentry{axm_omega_is_set}):

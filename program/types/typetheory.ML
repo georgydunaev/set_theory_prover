@@ -219,7 +219,7 @@ additional calculations.
    All proof verification is performed in program/newchecker/07_theorems.ML
    (ThmWithPrf.derive, ThmWithPrf.check, ThmWithPrf.slow_check, and
    ThmWithPrf.checkPipeline), which enforce object-level Fm_0 stratification on
-   PComprAx_prf, and validate PKernelDef_prf against the opaque conservative
+   PComprElimAx_prf, PComprIntroAx_prf, and validate PKernelDef_prf against the opaque conservative
    definition registry KernelDefinitions :> KERNEL_DEFINITIONS in
    program/newchecker/06_definitions.ML. *)
 datatype
@@ -286,7 +286,8 @@ datatype
   |     PForaR_prf  of  'Truth_Expression_EXPRESSION * 'VARIABLE * 'VARIABLE * 'Large_Type * 'Prf_EXPRESSION
   |     PExisL_prf  of  'Truth_Expression_EXPRESSION * 'VARIABLE * 'VARIABLE * 'Large_Type * 'Prf_EXPRESSION
 
-  |   PComprAx_prf  of 'VARIABLE  (* the bound name; the formula is quantified in the statement (PLAN_9 section 2.5) *)
+  | PComprElimAx_prf of 'VARIABLE  (* the bound name; the formula is quantified in the statement (PLAN_9 section 2.5) *)
+  | PComprIntroAx_prf of 'VARIABLE
 
   |  PEpsIndAx_prf
   |  PPowSetAx_prf
@@ -296,10 +297,10 @@ datatype
   |    PIffBwd_prf
   |    PIffIntro_prf
   | PKernelDef_prf  of   string * 'LVariable list
-  | PLeftInSoundAx_prf
-  | PRightInSoundAx_prf
+  | PEqElemAx_prf
   | PHeredityAx_prf
-  | PSizeLimAx_prf
+  | PSizeLimElimAx_prf
+  | PSizeLimIntroAx_prf
   | PPairSetAx_prf
   | POmegaSetAx_prf
   (* D12 (operator 2026-12-04): rule IfDef, the definition of the class conditional:
@@ -938,7 +939,7 @@ and
       Class_Expre sion,
       LVariable_WEXPRESSION, (**double check!**)
       Truth_Expre sion expre sion,
-      Fm_TyBound_t  (* D4 stage E: ComprAx and EpsChoiceAx carry the common binder payload *)
+      Fm_TyBound_t  (* D4 stage E: the comprehension axioms and EpsChoiceAx carry the common binder payload *)
     ) Prf_p
 and
   Prf_Expre =

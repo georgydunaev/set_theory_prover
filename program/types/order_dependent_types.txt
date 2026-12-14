@@ -24,7 +24,9 @@ def_card_less_eq
 thm_card_less_eq_iff_injection_on_superdomain
 def_cardinality
 def_card_less
-axm_size_limitation
+axm_size_limitation_elim
+axm_size_limitation_intro
+thm_size_limitation
 def_hereditary_class
 def_powerful_class
 def_pairful_class

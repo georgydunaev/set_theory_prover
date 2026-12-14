@@ -35,10 +35,10 @@
   - Theorems: `thm_3_59_omega_inductive` (`thm_omega_inductive`), `thm_3_61_omega_transitive` (`thm_omega_transitive`), `thm_3_62_omega_ordinal` (`thm_omega_ordinal`), `thm_3_63_omega_in_on` (`thm_omega_in_ordinals`), `thm_3_71_transitive_class_induction` (`thm_transitive_class_induction` via `EpsIndAx`).
 
 ## 3. Critical Kernel Proof-Engineering Rules (Avoid `excErr`)
-1. **`ComprAx` Bound Variable Rule**:
-   - For `b = LBound_id (lv, fm_body)` and `eK = CKappa (Fm_LBound_id b)`, `ComprAx b` proves `(v in eK) <-> ((v set) /\ fm_body)` with the SAME variable `v` on the LHS of `in` as the binder `lv`.
-   - To obtain `(C in eK) <-> ((C set) /\ fm_body[v := C])` for another variable `C`, close `ComprAx b` first and instantiate:
-     `val th_C_in_K_iff = inst (lo_class ctC) (close_forall_direct v (ComprAx b))`.
+1. **`ComprIff` Bound Variable Rule**:
+   - For `b = LBound_id (lv, fm_body)` and `eK = CKappa (Fm_LBound_id b)`, `ComprIff b` proves `(v in eK) <-> ((v set) /\ fm_body)` with the SAME variable `v` on the LHS of `in` as the binder `lv`.
+   - To obtain `(C in eK) <-> ((C set) /\ fm_body[v := C])` for another variable `C`, close `ComprIff b` first and instantiate:
+     `val th_C_in_K_iff = inst (lo_class ctC) (close_forall_direct v (ComprIff b))`.
      Never create a second `LBound_id (lvC, ...)` expecting its `CKappa` to be syntactically equal to `eK`.
 2. **`inst` Capture-Avoidance Rule (`excErr "instance: such substitution is not possible"`)**:
    - When calling `inst (lo_class t) th` on `Fora (v1, Fora (v2, ...))`, `t` must NOT contain `v2` (or any inner bound variable of `th` whose scope contains `v1`) free!

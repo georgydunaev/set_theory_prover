@@ -428,7 +428,7 @@ struct
      set/class language of T and F) contains no reflective node: reflection,
      valuation, or syntactic side-condition nodes (TpHolds, TpFFI, TpIFV,
      TpCtxIFV, EEval, EAnti, CpFV, CpCtxFV, CpEnc). Enforced on all
-     object-level definitions and on PComprAx_prf class comprehension. *)
+     object-level definitions and on the axioms of class comprehension. *)
   fun level_class (code_ok: Variable -> bool) (bound: Variable list) (t: Class.Expression) : bool =
     case t of
         EVar _ => true
@@ -1511,7 +1511,7 @@ val def_power_class_cert : KernelDefinitions.def_cert =
 
 (* ------------------------------------------------------------------------------------------
    Symbols mentioned by the primitive axioms, and everything their definitions use (TKT-8105).
-   [WHY] OmegaSetAx speaks about omega, PairSetAx about {a, b}, SizeLimAx about
+   [WHY] OmegaSetAx speaks about omega, PairSetAx about {a, b}, SizeLimElimAx about
    |.| and <, TarskiAx about "universe", EpsIndAx about V.  The meaning of
    such an axiom is fixed by the definition of the symbol, so that definition is part of the
    trusted theory: it is registered here, at kernel load time, and the "already defined" check in
@@ -2496,27 +2496,30 @@ val def_dunaev_opair_cert : KernelDefinitions.def_cert =
 (* ---------------- end of the definitions of axiom symbols (TKT-8105) ---------------- *)
 
 
-(** Rule: LeftInSoundAx (axm_left_in_sound: forall X Y, (X = Y) -> forall z, ((z in X) <-> (z in Y))) **)
-val LeftInSoundAx_Stmt_Expression : Stmt.Expression =
-  let val (X, Y, z) = (CEVar GlobVar.vX, CEVar GlobVar.vY, CEVar GlobVar.vz)
-  in closed_class_axiom [GlobVar.vX, GlobVar.vY]
-       (Impl (Eq X Y) (Fora (TyVariable_id (GlobVar.vz, TClass)) (Iff (In z X) (In z Y)))) end;
-
-(** Rule: RightInSoundAx (axm_right_in_sound: forall X Y, (X = Y) -> forall W, ((X in W) <-> (Y in W))) **)
-val RightInSoundAx_Stmt_Expression : Stmt.Expression =
+(** Rule: EqElemAx (axm_equal_elements: forall X Y W, (X = Y) -> ((X in W) -> (Y in W))).
+    The equivalence and the law for the right side of "in" (equal classes have the same elements) are
+    derived from def_class_eq and def_subclass: RightInSound and LeftInSound in 08_tactics.ML. **)
+val EqElemAx_Stmt_Expression : Stmt.Expression =
   let val (X, Y, W) = (CEVar GlobVar.vX, CEVar GlobVar.vY, CEVar GlobVar.vW)
-  in closed_class_axiom [GlobVar.vX, GlobVar.vY]
-       (Impl (Eq X Y) (Fora (TyVariable_id (GlobVar.vW, TClass)) (Iff (In X W) (In Y W)))) end;
+  in closed_class_axiom [GlobVar.vX, GlobVar.vY, GlobVar.vW]
+       (Impl (Eq X Y) (Impl (In X W) (In Y W))) end;
 
 (** Rule: HeredityAx (axm_heredity: forall A B, ((A c= B) /\ (B set)) -> (A set)) **)
 val HeredityAx_Stmt_Expression : Stmt.Expression =
   let val (A, B) = (CEVar GlobVar.vA, CEVar GlobVar.vB)
   in closed_class_axiom [GlobVar.vA, GlobVar.vB] (Impl (And (Sub A B) (Set B)) (Set A)) end;
 
-(** Rule: SizeLimAx (axm_size_limitation: forall X, (X in V) <-> (|X| < |V|)) **)
-val SizeLimAx_Stmt_Expression : Stmt.Expression =
-  let val X = CEVar GlobVar.vX
-  in closed_class_axiom [GlobVar.vX] (Iff (In X Sets) (EInject (HPLess (CCard X, CCard Sets)))) end;
+(** Rules: limitation of size, one axiom for each direction
+      SizeLimElimAx  (axm_size_limitation_elim):  forall X, (X in V) -> (|X| < |V|)
+      SizeLimIntroAx (axm_size_limitation_intro): forall X, (|X| < |V|) -> (X in V)
+    The equivalence is derived (SizeLimIff, 08_tactics.ML). **)
+local
+  val X = CEVar GlobVar.vX
+  val (is_set, is_small) = (In X Sets, EInject (HPLess (CCard X, CCard Sets)))
+in
+val SizeLimElimAx_Stmt_Expression : Stmt.Expression = closed_class_axiom [GlobVar.vX] (Impl is_set is_small)
+val SizeLimIntroAx_Stmt_Expression : Stmt.Expression = closed_class_axiom [GlobVar.vX] (Impl is_small is_set)
+end;
 
 (** Rule: PairSetAx (axm_pair_set: forall A B, ((A set) /\ (B set)) -> ({A,B} set)) **)
 val PairSetAx_Stmt_Expression : Stmt.Expression =
@@ -2529,7 +2532,7 @@ fun OmegaSetAx_Stmt_Expression () : Stmt.Expression =
   Stmt_Expression Fau (Ctx_EQuote (XCtx [])) ((Set (EInject (CHOmega))));
 
 (** Guard of the class conditional (rule IfDef below): phi, A, B must be object-level
-    (Fm_0 / Class_0), as for ComprAx, so no reflection (TpHolds, FFI, IFV, Enc, ...) can enter
+    (Fm_0 / Class_0), as for ComprElimAx, so no reflection (TpHolds, FFI, IFV, Enc, ...) can enter
     through the conditional. **)
 fun if_ax_guard (rule: string) (phi: Truth.Expression) (A: Class.Expression) (B: Class.Expression) : unit =
   if KernelDefinitions.is_object_level_fm0 phi
@@ -2561,7 +2564,7 @@ fun TarskiAx_Stmt_Expression () : Stmt.Expression =
     [WHY] operator 2026-12-03 (decisions.txt, "global-choice"): eps is a primitive binder (D3)
     and had no axiom, so nothing could be proved about it. This axiom makes eps a global choice
     operator on sets: if some set satisfies phi, eps x. phi is such a set (a member of {x | phi}
-    is a set satisfying phi, by ComprAx). Nothing is said when no set satisfies phi. Stating it
+    is a set satisfying phi, by ComprIff). Nothing is said when no set satisfies phi. Stating it
     through comprehension avoids a substitution phi[eps x.phi / x] in the kernel. It is true in
     the structure of mktd1_model.tex (a choice function on the nonempty subsets of V_kappa). **)
 fun EpsChoiceAx_Stmt_Expression (x : Variable) : Stmt.Expression =
@@ -2624,7 +2627,7 @@ fun SigmaClassAx_Stmt_Expression (A: Class.Expression) (t: Class.Expression) (x:
        Stmt_Expression Fau (Ctx_EQuote (XCtx []))
          ((EInject (HPEq (ESubst (A, lo_of_class t, x), A')))));
 
-(* [WHY] Closed over phi and t (#8239); the bound names x and t are arguments, as for ComprAx.
+(* [WHY] Closed over phi and t (#8239); the bound names x and t are arguments, as for ComprElimAx.
    "x not free in t" needs no check: t is put for a variable below the binder of x, and the
    substitution refuses a capture. *)
 fun ZetaAx_Stmt_Expression (x: Variable) (t: Variable) : Stmt.Expression =

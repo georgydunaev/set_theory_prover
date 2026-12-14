@@ -254,12 +254,30 @@ fun Generalisation_rul_entry () : Entry =
 (*** 3) Set/class-theoretic foundations of mathematics ***)
 
 
-fun class_comprehension_axm_entry () : Entry =
+fun comprehension_elim_axm_entry () : Entry =
+{
+  field_title       = "Comprehension: a member satisfies the formula",
+  field_yty         = YAxm,
+  field_data        = DFm (thm_to_entry_fm (Thm.ComprElimAx_closed GlobVar.vx)),
+  field_opt_comment = SOME ("Impredicative (Morse-Kelley): " ^ g_math_bold_small_phi ^ " may quantify over classes. Inside {x | " ^ g_math_bold_small_phi ^ "} the binder x binds the x of " ^ g_math_bold_small_phi ^ ". With axm_comprehension_intro it gives thm_class_comprehension."),
+  field_cmd         = Unit_id
+};
+
+fun comprehension_intro_axm_entry () : Entry =
+{
+  field_title       = "Comprehension: a set that satisfies the formula is a member",
+  field_yty         = YAxm,
+  field_data        = DFm (thm_to_entry_fm (Thm.ComprIntroAx_closed GlobVar.vx)),
+  field_opt_comment = SOME ("Only sets are members: without the assumption (x set) the class {x | ~ (x " ^ g_element_of ^ " x)} would be a member of itself exactly when it is not."),
+  field_cmd         = Unit_id
+};
+
+fun class_comprehension_thm_entry () : Entry =
 {
   field_title       = "Class comprehension",
-  field_yty         = YAxm,
-  field_data        = DFm (thm_to_entry_fm (Thm.ComprAx_closed GlobVar.vx)),
-  field_opt_comment = SOME (("Impredicative (Morse-Kelley): " ^ g_math_bold_small_phi ^ " may quantify over classes. Inside {x | " ^ g_math_bold_small_phi ^ "} the binder x binds the x of " ^ g_math_bold_small_phi ^ ". At an arbitrary class k, thm_class_comprehension_at_class gives (k " ^ g_element_of ^ " {x | " ^ g_math_bold_small_phi ^ "}) " ^ g_long_left_right_arrow ^ " ((k set) " ^ g_logical_and ^ " (let x = k in " ^ g_math_bold_small_phi ^ ")).")),
+  field_yty         = YThm,
+  field_data        = DFm (thm_to_entry_fm (ComprIff_closed GlobVar.vx)),
+  field_opt_comment = SOME ("Derived from axm_comprehension_elim, axm_comprehension_intro and def_is_set (a member of a class is a set). At an arbitrary class k, thm_class_comprehension_at_class gives (k " ^ g_element_of ^ " {x | " ^ g_math_bold_small_phi ^ "}) " ^ g_long_left_right_arrow ^ " ((k set) " ^ g_logical_and ^ " (let x = k in " ^ g_math_bold_small_phi ^ "))."),
   field_cmd         = Unit_id
 };
 
@@ -335,31 +353,35 @@ fun emptyset_is_subclass_thm_entry () : Entry =
 };
 
 
-fun left_in_sound_axm_entry () : Entry =
+fun left_in_sound_thm_entry () : Entry =
 {
-  field_title       = (
-      (strquote
-        "Membership respects equality in right argument (container class)"
-      )
-      ^ " (admissible)"
-    ),
-  field_yty         = YAxm,
+  field_title       = strquote "Membership respects equality in right argument (container class)",
+  field_yty         = YThm,
   field_data        = DFm (left_in_sound_axm_fm),
-  field_opt_comment = SOME (("A primitive axiom of the kernel, although it can be derived from the definition of class equality (X = Y " ^ g_long_left_right_arrow ^ " ((X " ^ g_subset_of_or_equal_to ^ " Y) " ^ g_logical_and ^ " (Y " ^ g_subset_of_or_equal_to ^ " X))) and def_subclass. Its name refers to X = Y on the left of " ^ g_long_rightwards_arrow ^ ", not to the side of " ^ g_element_of ^ " on which X and Y stand.")),
+  field_opt_comment = SOME ("Derived from def_class_eq and def_subclass. Its name refers to X = Y on the left of " ^ g_long_rightwards_arrow ^ ", not to the side of " ^ g_element_of ^ " on which X and Y stand."),
   field_cmd         = Unit_id
 };
 
 
-fun right_in_sound_axm_entry () : Entry =
+fun equal_elements_axm_entry () : Entry =
+{
+  field_title       = "Equal classes are members of the same classes",
+  field_yty         = YAxm,
+  field_data        = DFm (thm_to_entry_fm (Thm.EqElemAx_closed)),
+  field_opt_comment = NONE,
+  field_cmd         = Unit_id
+};
+
+fun right_in_sound_thm_entry () : Entry =
 {
   field_title       = (
       (strquote
         "Membership respects equality in left argument (element)"
       )
     ),
-  field_yty         = YAxm,
+  field_yty         = YThm,
   field_data        = DFm (right_in_sound_axm_fm),
-  field_opt_comment = SOME (("Equal classes belong to the same classes. The names of axm_left_in_sound and axm_right_in_sound (LeftIn, RightIn) do not refer to the side of " ^ g_element_of ^ " on which X and Y stand.")),
+  field_opt_comment = SOME ("Derived from axm_equal_elements, used at X, Y and at Y, X. The names thm_left_in_sound and thm_right_in_sound do not refer to the side of " ^ g_element_of ^ " on which X and Y stand."),
   field_cmd         = Unit_id
 };
 
@@ -373,7 +395,7 @@ fun extensionality_axm_entry () : Entry =
     ),
   field_yty         = YThm,
   field_data        = DFm (extensionality_axm_fm),
-  field_opt_comment = SOME (("Derived from the definition of class equality, (A = B) " ^ g_long_left_right_arrow ^ " ((A " ^ g_subset_of_or_equal_to ^ " B) " ^ g_logical_and ^ " (B " ^ g_subset_of_or_equal_to ^ " A)), and def_subclass. Its converse is axm_left_in_sound.")),
+  field_opt_comment = SOME (("Derived from the definition of class equality, (A = B) " ^ g_long_left_right_arrow ^ " ((A " ^ g_subset_of_or_equal_to ^ " B) " ^ g_logical_and ^ " (B " ^ g_subset_of_or_equal_to ^ " A)), and def_subclass. Its converse is thm_left_in_sound.")),
   field_cmd         = Unit_id
 };
 
@@ -1007,15 +1029,30 @@ fun less_def_entry () : Entry =
 };
 
 
-fun size_limitation_axm_entry () : Entry =
+fun size_limitation_elim_axm_entry () : Entry =
 {
-  field_title       = (
-      (*"A statement related to the axiom of limitation of size"*)
-      "Size limitation axiom related statement"
-    ),
+  field_title       = "Limitation of size: a set is smaller than V",
   field_yty         = YAxm,
+  field_data        = DFm (thm_to_entry_fm (Thm.SizeLimElimAx_closed)),
+  field_opt_comment = SOME ("Here |V| = On (thm_ordinals_cardinal)."),
+  field_cmd         = Unit_id
+};
+
+fun size_limitation_intro_axm_entry () : Entry =
+{
+  field_title       = "Limitation of size: a class smaller than V is a set",
+  field_yty         = YAxm,
+  field_data        = DFm (thm_to_entry_fm (Thm.SizeLimIntroAx_closed)),
+  field_opt_comment = SOME ("Here |V| = On (thm_ordinals_cardinal)."),
+  field_cmd         = Unit_id
+};
+
+fun size_limitation_thm_entry () : Entry =
+{
+  field_title       = "Limitation of size",
+  field_yty         = YThm,
   field_data        = DFm (size_limitation_axm_entry_fm),
-  field_opt_comment = SOME (("Here |V| = On (thm_ordinals_cardinal).")),
+  field_opt_comment = SOME ("Derived from axm_size_limitation_elim and axm_size_limitation_intro."),
   field_cmd         = Unit_id
 };
 
@@ -1790,7 +1827,7 @@ fun global_choice_axm_entry () : Entry =
   field_title       = ("Global choice: " ^ s_eps_set ^ " chooses a set"),
   field_yty         = YAxm,
   field_data        = DFm (thm_to_entry_fm (Thm.EpsChoiceAx_closed GlobVar.vx)),
-  field_opt_comment = SOME ("Kernel rule EpsChoiceAx (PEpsChoiceAx_prf), for every object-level formula " ^ g_greek_small_phi ^ ": if some set satisfies " ^ g_greek_small_phi ^ ", then " ^ s_eps_set ^ "x." ^ g_greek_small_phi ^ " is such a set (a member of {x | " ^ g_greek_small_phi ^ "} is a set satisfying " ^ g_greek_small_phi ^ ", by axm_class_comprehension). Nothing is said when no set satisfies " ^ g_greek_small_phi ^ ". This is global choice for sets, as in Kelley's and Morse's systems; it gives a well-ordering of all sets. It is part of the core."),
+  field_opt_comment = SOME ("Kernel rule EpsChoiceAx (PEpsChoiceAx_prf), for every object-level formula " ^ g_greek_small_phi ^ ": if some set satisfies " ^ g_greek_small_phi ^ ", then " ^ s_eps_set ^ "x." ^ g_greek_small_phi ^ " is such a set (a member of {x | " ^ g_greek_small_phi ^ "} is a set satisfying " ^ g_greek_small_phi ^ ", by thm_class_comprehension). Nothing is said when no set satisfies " ^ g_greek_small_phi ^ ". This is global choice for sets, as in Kelley's and Morse's systems; it gives a well-ordering of all sets. It is part of the core."),
   field_cmd         = Unit_id
 };
 
@@ -2081,15 +2118,18 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("rul_generalisation",            Generalisation_rul_entry),
 
   (* Section 3: Set/Class-Theoretic Foundations *)
-  ("axm_class_comprehension",        class_comprehension_axm_entry),
+  ("axm_comprehension_elim", comprehension_elim_axm_entry),
+  ("axm_comprehension_intro", comprehension_intro_axm_entry),
+  ("thm_class_comprehension",        class_comprehension_thm_entry),
   ("def_is_set",                     isSet_def_entry),
   ("def_is_proper_class",             isProper_def_entry),
   ("def_empty_set",                  empty_set_def_entry),
   ("def_universal_class",            universal_class_def_entry),
   ("def_subclass",                  subclass_def_entry),
   ("thm_empty_set_is_subclass",        emptyset_is_subclass_thm_entry),
-  ("axm_left_in_sound",               left_in_sound_axm_entry),
-  ("axm_right_in_sound",              right_in_sound_axm_entry),
+  ("thm_left_in_sound",               left_in_sound_thm_entry),
+  ("axm_equal_elements", equal_elements_axm_entry),
+  ("thm_right_in_sound",              right_in_sound_thm_entry),
   ("thm_extensionality",            extensionality_axm_entry),
   ("thm_intensionality",            intensionality_axm_entry),
   ("axm_heredity",                  heredity_axm_entry),
@@ -2146,7 +2186,9 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("def_card_less_eq",                lesseq_def_entry),
   ("def_cardinality",               card_def_entry),
   ("def_card_less",                  less_def_entry),
-  ("axm_size_limitation",            size_limitation_axm_entry),
+  ("axm_size_limitation_elim", size_limitation_elim_axm_entry),
+  ("axm_size_limitation_intro", size_limitation_intro_axm_entry),
+  ("thm_size_limitation",            size_limitation_thm_entry),
   ("def_hereditary_class",           hereditary_def_entry),
   ("def_powerful_class",             powerful_def_entry),
   ("def_pairful_class",              pairful_def_entry),
@@ -2509,8 +2551,6 @@ val former_entry_names : (string * string) list = [
   ("RulForallAbstraction", "rul_forall_abstraction"),
   ("RulExistsAbstraction", "rul_exists_abstraction"),
   ("RulGeneralisation", "rul_generalisation"),
-  ("RulClassComprehension", "axm_class_comprehension"),
-  ("rul_class_comprehension", "axm_class_comprehension"),
   ("rul_global_choice", "axm_global_choice"),
   ("rul_description_binder", "def_description_binder"),
   ("DefIsSet", "def_is_set"),
@@ -2519,8 +2559,6 @@ val former_entry_names : (string * string) list = [
   ("DefUniversalClass", "def_universal_class"),
   ("DefSubclass", "def_subclass"),
   ("ThmEmptySetIsSubclass", "thm_empty_set_is_subclass"),
-  ("AxmLeftInSound", "axm_left_in_sound"),
-  ("AxmRightInSound", "axm_right_in_sound"),
   ("ThmExtensionality", "thm_extensionality"),
   ("ThmIntensionality", "thm_intensionality"),
   ("AxmHeredity", "axm_heredity"),
@@ -2568,7 +2606,6 @@ val former_entry_names : (string * string) list = [
   ("DefCardLessEq", "def_card_less_eq"),
   ("DefCardinality", "def_cardinality"),
   ("DefCardLess", "def_card_less"),
-  ("AxmSizeLimitation", "axm_size_limitation"),
   ("DefHereditaryClass", "def_hereditary_class"),
   ("DefPowerfulClass", "def_powerful_class"),
   ("DefPairfulClass", "def_pairful_class"),

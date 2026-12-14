@@ -143,7 +143,7 @@ local
   val same = Eq card on
   val ctx = [Set x,same]
   val xInV = bwd (elem def_universal_class_cert [] x) (andI (hyp ctx (Set x)) (lift ctx (A13 (cx []))))
-  val small = fwd (allE (SizeLimAx (DefGen.fresh_lvar ())) [x]) xInV
+  val small = fwd (allE (SizeLimIff (DefGen.fresh_lvar ())) [x]) xInV
   val forbidden = fwd (unf def_card_less_cert [card,CCard eSets]) small
   val cardV = use (allE (allI vX equality) [eSets]) thm_v_is_proper_class
   val self = use (allE thm_subclass_implies_card_less_eq [on,on]) (subI on on vz (Ident Fau (In z on)))

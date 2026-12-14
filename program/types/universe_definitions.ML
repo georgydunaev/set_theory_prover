@@ -753,11 +753,11 @@ val (
     val b_top = (ClassBound vx Top)
     val kappa_top = CKappa (b_top)
     val th_v_def = Thm.KernelDef def_universal_class_cert [LVariable_id vx]
-    val th_lis_1 = inst (lo_class eSets) (LeftInSoundAx lvX lvY (LVariable_id vz))
+    val th_lis_1 = inst (lo_class eSets) (LeftInSound lvX lvY (LVariable_id vz))
     val th_lis_2 = inst (lo_class kappa_top) th_lis_1
     val th_forall_z_iff = MP th_v_def th_lis_2
     val th_x_in_v_iff_kappa = inst (lo_class ctx) th_forall_z_iff
-    val th_x_in_kappa_iff = ComprAx b_top
+    val th_x_in_kappa_iff = ComprIff b_top
 
     val fm_x_in_v = In ctx eSets
     val fm_x_set = Set ctx
@@ -2475,10 +2475,10 @@ val (
     val th_emp_def = Thm.EmptySetDef lvx
     val th_lis_emp =
       inst (lo_class kappa_bot)
-        (inst (lo_class eEmptySet) (LeftInSoundAx lvX lvY lvz))
+        (inst (lo_class eEmptySet) (LeftInSound lvX lvY lvz))
     val th_forall_z_emp_iff = MP th_emp_def th_lis_emp
     val th_x_in_emp_iff_kappa = inst (lo_class ctx) th_forall_z_emp_iff
-    val th_x_in_kappa_bot_iff = ComprAx b_bot
+    val th_x_in_kappa_bot_iff = ComprIff b_bot
 
     val fm_x_in_emp = In ctx eEmptySet
     val c_x_in_emp = ctx1 fm_x_in_emp
@@ -2553,10 +2553,10 @@ val (
     val th_on_def = Thm.ClassOfOrdinalsDef lvx
     val th_lis_on =
       inst (lo_class kappa_ord)
-        (inst (lo_class (EInject (CHOn))) (LeftInSoundAx lvX lvY lvz))
+        (inst (lo_class (EInject (CHOn))) (LeftInSound lvX lvY lvz))
     val th_forall_z_on_iff = MP th_on_def th_lis_on
     val th_x_in_on_iff_kappa = inst (lo_class ctx) th_forall_z_on_iff
-    val th_x_in_kappa_ord_iff = ComprAx b_ord
+    val th_x_in_kappa_ord_iff = ComprIff b_ord
 
     val eOn = EInject (CHOn)
     val fm_x_in_on = In ctx eOn
@@ -2669,10 +2669,10 @@ val (
       inst (lo_class ctB) (inst (lo_class ctA) (Thm.BinInterDef lvA lvB lvw))
     val th_lis_inter =
       inst (lo_class kappa_inter)
-        (inst (lo_class eAB_inter) (LeftInSoundAx lvX lvY lvz))
+        (inst (lo_class eAB_inter) (LeftInSound lvX lvY lvz))
     val th_forall_z_inter_iff = MP th_binter_def th_lis_inter
     val th_w_in_inter_iff_kappa = inst (lo_class ctw) th_forall_z_inter_iff
-    val th_w_in_kappa_inter_iff = ComprAx b_inter
+    val th_w_in_kappa_inter_iff = ComprIff b_inter
 
     val fm_w_in_inter = In ctw eAB_inter
     val c_w_in_inter = ctx1 fm_w_in_inter
@@ -2820,7 +2820,7 @@ val (
         (AndR th_af_a_in_x th_af_a_in_U)
     val th_lis_xU_emp =
       inst (lo_class eEmptySet)
-        (inst (lo_class e_xU_inter) (LeftInSoundAx lvX lvY lvz))
+        (inst (lo_class e_xU_inter) (LeftInSound lvX lvY lvz))
     val th_af_forall_z =
       MP (Weak (ctx1 fm_a_in_x) th_fnd_xU_eq_emp) (Weak c_a_fnd th_lis_xU_emp)
     val th_af_a_in_emp =
@@ -2834,7 +2834,7 @@ val (
       MP th_fnd_x_sub_emp (Weak c_fnd (inst (lo_class ctx) th_fa_sub_emp_to_eq))
     val th_ris_x_emp =
       inst (lo_class eEmptySet)
-        (inst (lo_class ctx) (RightInSoundAx lvX lvY lvW))
+        (inst (lo_class ctx) (RightInSound lvX lvY lvW))
     val th_fnd_forall_W = MP th_fnd_x_eq_emp (Weak c_fnd th_ris_x_emp)
     val th_fnd_emp_in_U =
       def_to_elim (inst (lo_class ctU) th_fnd_forall_W) th_fnd_x_in_U
@@ -2862,7 +2862,7 @@ val (
     val th_keq_eq = InCtx c_U_univ (Ident Fau fm_kappa_eq_emp)
     val th_lis_kappa_emp =
       inst (lo_class eEmptySet)
-        (inst (lo_class eKappa) (LeftInSoundAx lvX lvY lvz))
+        (inst (lo_class eKappa) (LeftInSound lvX lvY lvz))
     val th_keq_forall_z = MP th_keq_eq (Weak c_keq th_lis_kappa_emp)
     val th_keq_emp_in_emp =
       def_to_elim
@@ -2889,18 +2889,18 @@ val (
     val th_upair_aa_def = inst (lo_class cta) (inst (lo_class cta) (Thm.UPairDef lva lvb lvx))
     val th_lis_upair_aa =
       inst (lo_class kappa_upair_aa)
-        (inst (lo_class e_upair_aa) (LeftInSoundAx lvX lvY lvz))
+        (inst (lo_class e_upair_aa) (LeftInSound lvX lvY lvz))
     val th_x_in_upair_aa_iff_kappa =
       inst (lo_class ctx) (MP th_upair_aa_def th_lis_upair_aa)
-    val th_x_in_kappa_upair_aa_iff = ComprAx b_upair_aa
+    val th_x_in_kappa_upair_aa_iff = ComprIff b_upair_aa
 
     val th_sng_a_def = inst (lo_class cta) (Thm.SingletonSetDef lva lvx)
     val th_lis_sng_a =
       inst (lo_class kappa_sng_a)
-        (inst (lo_class e_sng_a) (LeftInSoundAx lvX lvY lvz))
+        (inst (lo_class e_sng_a) (LeftInSound lvX lvY lvz))
     val th_x_in_sng_a_iff_kappa =
       inst (lo_class ctx) (MP th_sng_a_def th_lis_sng_a)
-    val th_x_in_kappa_sng_a_iff = ComprAx b_sng_a
+    val th_x_in_kappa_sng_a_iff = ComprIff b_sng_a
 
     val fm_x_in_upair_aa = In ctx e_upair_aa
     val fm_x_in_sng_a = In ctx e_sng_a
@@ -2953,7 +2953,7 @@ val (
          (inst (lo_class cta) (inst (lo_class cta) th_pfa_pf_unf))
     val th_ris_up_sng =
       inst (lo_class e_sng_a)
-        (inst (lo_class e_upair_aa) (RightInSoundAx lvX lvY lvW))
+        (inst (lo_class e_upair_aa) (RightInSound lvX lvY lvW))
     val th_pfa_forall_W =
       MP (Weak c_pf_a th_upair_aa_eq_sng_a) (Weak c_pf_a th_ris_up_sng)
     val th_pfa_sng_in_U =
@@ -2975,10 +2975,10 @@ val (
       inst (lo_class e_sng_B) (inst (lo_class ctB) (Thm.BinUnionDef lvX lvY lvx))
     val th_lis_bunion_B =
       inst (lo_class kappa_bunion_B)
-        (inst (lo_class e_succ_B) (LeftInSoundAx lvX lvY lvz))
+        (inst (lo_class e_succ_B) (LeftInSound lvX lvY lvz))
     val th_x_in_succ_B_iff_kappa =
       inst (lo_class ctx) (MP th_bunion_B_def th_lis_bunion_B)
-    val th_x_in_kappa_bunion_B_iff = ComprAx b_bunion_B
+    val th_x_in_kappa_bunion_B_iff = ComprIff b_bunion_B
 
     val fm_x_in_succ_B = In ctx e_succ_B
     val c_x_in_succ_B = ctx1 fm_x_in_succ_B
@@ -3007,10 +3007,10 @@ val (
     val th_sng_B_def = inst (lo_class ctB) (Thm.SingletonSetDef lva lvx)
     val th_lis_sng_B =
       inst (lo_class kappa_sng_B)
-        (inst (lo_class e_sng_B) (LeftInSoundAx lvX lvY lvz))
+        (inst (lo_class e_sng_B) (LeftInSound lvX lvY lvz))
     val th_x_in_sng_B_iff_kappa =
       inst (lo_class ctx) (MP th_sng_B_def th_lis_sng_B)
-    val th_x_in_kappa_sng_B_iff = ComprAx b_sng_B
+    val th_x_in_kappa_sng_B_iff = ComprIff b_sng_B
     val c_x_in_sng_B = ctx1 fm_x_in_sng_B
     val sb_s1 = def_to_elim (Weak c_x_in_sng_B th_x_in_sng_B_iff_kappa) (Ident Fau fm_x_in_sng_B)
     val sb_s2 = def_to_elim (Weak c_x_in_sng_B th_x_in_kappa_sng_B_iff) sb_s1
@@ -3171,10 +3171,10 @@ val (
       inst (lo_class e_sng_a) (inst (lo_class cta) (Thm.UPairDef lva lvb lvy))
     val th_lis_pair_as =
       inst (lo_class kappa_pair_as)
-        (inst (lo_class e_pair_a_sng) (LeftInSoundAx lvX lvY lvz))
+        (inst (lo_class e_pair_a_sng) (LeftInSound lvX lvY lvz))
     val th_y_in_pair_as_iff_kappa =
       inst (lo_class cty) (MP th_pair_as_def th_lis_pair_as)
-    val th_y_in_kappa_pair_as_iff = ComprAx b_pair_as
+    val th_y_in_kappa_pair_as_iff = ComprIff b_pair_as
 
     (* Reflexivity of class equality: forall (X:Class), (X = X) *)
     val th_id_x_in_X = Ident Fau (In ctx ctX)
@@ -3221,10 +3221,10 @@ val (
       inst (lo_class e_pair_a_sng) (Thm.UnaryUnionDef lvK lvx lvy)
     val th_lis_uunion =
       inst (lo_class kappa_uunion)
-        (inst (lo_class e_union_pair) (LeftInSoundAx lvX lvY lvz))
+        (inst (lo_class e_union_pair) (LeftInSound lvX lvY lvz))
     val th_x_in_uunion_iff_kappa =
       inst (lo_class ctx) (MP th_uunion_def th_lis_uunion)
-    val th_x_in_kappa_uunion_iff = ComprAx b_uunion
+    val th_x_in_kappa_uunion_iff = ComprIff b_uunion
 
     (* Inclusion 1: [a set] |- (a u {a}) c= U({a, {a}}) *)
     val fm_x_in_a = In ctx cta
@@ -3277,10 +3277,10 @@ val (
       inst (lo_class e_sng_a) (inst (lo_class cta) (Thm.BinUnionDef lvA lvB lvx))
     val th_lis_bunion_a =
       inst (lo_class kappa_bunion_a)
-        (inst (lo_class e_succ_a) (LeftInSoundAx lvX lvY lvz))
+        (inst (lo_class e_succ_a) (LeftInSound lvX lvY lvz))
     val th_x_in_succ_a_iff_kappa =
       inst (lo_class ctx) (MP th_bunion_a_def th_lis_bunion_a)
-    val th_x_in_kappa_bunion_a_iff = ComprAx b_bunion_a
+    val th_x_in_kappa_bunion_a_iff = ComprIff b_bunion_a
 
     (* From [y = a, x in y] |- x in (a u {a}) *)
     val c_yeqa_xy = Ctx_EQuote (XCtx_of_formulas [fm_y_eq_a, fm_x_in_y])
@@ -3288,7 +3288,7 @@ val (
     val th_ya_x_in_y = Weak (ctx1 fm_y_eq_a) (Ident Fau fm_x_in_y)
     val th_ya_x_set = in_to_set ctx cty th_ya_x_in_y
     val th_lis_y_a =
-      inst (lo_class cta) (inst (lo_class cty) (LeftInSoundAx lvX lvY lvz))
+      inst (lo_class cta) (inst (lo_class cty) (LeftInSound lvX lvY lvz))
     val th_ya_forall_z = MP th_ya_eq (Weak c_yeqa_xy th_lis_y_a)
     val th_ya_x_in_a = def_to_elim (inst (lo_class ctx) th_ya_forall_z) th_ya_x_in_y
     val th_ya_or = Or1R (Fm_EQuote fm_x_in_sng_a) th_ya_x_in_a
@@ -3303,7 +3303,7 @@ val (
     val th_ys_x_in_y = Weak (ctx1 fm_y_eq_sng) (Ident Fau fm_x_in_y)
     val th_ys_x_set = in_to_set ctx cty th_ys_x_in_y
     val th_lis_y_sng =
-      inst (lo_class e_sng_a) (inst (lo_class cty) (LeftInSoundAx lvX lvY lvz))
+      inst (lo_class e_sng_a) (inst (lo_class cty) (LeftInSound lvX lvY lvz))
     val th_ys_forall_z = MP th_ys_eq (Weak c_yeqsng_xy th_lis_y_sng)
     val th_ys_x_in_sng = def_to_elim (inst (lo_class ctx) th_ys_forall_z) th_ys_x_in_y
     val th_ys_or = Or2R (Fm_EQuote fm_x_in_a) th_ys_x_in_sng
@@ -3370,7 +3370,7 @@ val (
       MP th_puca_a_set (Weak c_pf_uc_a (inst (lo_class cta) th_fa_succ_eq_union_pair))
     val th_ris_succ_uunion =
       inst (lo_class e_union_pair)
-        (inst (lo_class e_succ_a) (RightInSoundAx lvX lvY lvW))
+        (inst (lo_class e_succ_a) (RightInSound lvX lvY lvW))
     val th_puca_forall_W = MP th_puca_succ_eq (Weak c_pf_uc_a th_ris_succ_uunion)
     val th_puca_succ_in_U =
       def_to_intro (inst (lo_class ctU) th_puca_forall_W) th_puca_uunion_in_U
@@ -3597,7 +3597,7 @@ local
   fun rw thEq q th = fwd (EqSubst.eq_subst_fm [thEq] (concl th) q) th
   fun kappaIff K t = case K of
       EInject (HC (CpKappa (b as Fm_TyBound_id (TyBound_id (TyVariable_id (w, _), _))))) =>
-        allE (allI w (ComprAx b)) [t]
+        allE (allI w (ComprIff b)) [t]
     | _ => err "stage: kappa"
   (* gl |- VStageLaws(V), gl |- a ordinal  ==>  gl |- V(a) = U K_a *)
   fun lawAt thLaws ordA =
@@ -3977,7 +3977,7 @@ val (
         val th_transport = inst (lo_class ctz)
           (MP th_definition
             (inst (lo_class common)
-              (inst (lo_class graph) (LeftInSoundAx lvX lvY lva))))
+              (inst (lo_class graph) (LeftInSound lvX lvY lva))))
         val fm_qualified = qualifies ctF
         val fm_member = In ctz graph
         val context = Ctx_EQuote (XCtx_of_formulas [fm_member, fm_qualified])
@@ -3986,7 +3986,7 @@ val (
         val th_in_comprehension =
           def_to_elim (Weak context th_transport) th_member
         val th_all_witnesses = and_elim2_I
-          (def_to_elim (Weak context (ComprAx bound)) th_in_comprehension)
+          (def_to_elim (Weak context (ComprIff bound)) th_in_comprehension)
         val th_in_witness = MP th_qualified (inst (lo_class ctF) th_all_witnesses)
         val th_pointwise = close_forall vz th_in_witness
         val th_sub = def_to_intro
@@ -4019,9 +4019,9 @@ val (
     val th_pow_def = inst (lo_class ctK) (Thm.PowClassDef lvK lvx)
     val th_lis_pow =
       inst (lo_class kappa_pow)
-        (inst (lo_class ePowK) (LeftInSoundAx lvX lvY lvz))
+        (inst (lo_class ePowK) (LeftInSound lvX lvY lvz))
     val th_x_in_pow_iff_kappa = inst (lo_class ctx) (MP th_pow_def th_lis_pow)
-    val th_x_in_kappa_pow_iff = ComprAx b_pow
+    val th_x_in_kappa_pow_iff = ComprIff b_pow
 
     val fm_x_in_pow = In ctx ePowK
     val fm_x_set_and_sub_K = And (Set ctx) fm_x_sub_K
@@ -4052,9 +4052,9 @@ val (
     val th_uuk_def = inst (lo_class ctK) (Thm.UnaryUnionDef lvK lvw lvy)
     val th_lis_uuk =
       inst (lo_class kappa_uuk)
-        (inst (lo_class eUnionK) (LeftInSoundAx lvX lvY lvz))
+        (inst (lo_class eUnionK) (LeftInSound lvX lvY lvz))
     val th_w_in_uuk_iff_kappa = inst (lo_class ctw) (MP th_uuk_def th_lis_uuk)
-    val th_w_in_kappa_uuk_iff = ComprAx b_uuk
+    val th_w_in_kappa_uuk_iff = ComprIff b_uuk
 
     val fm_w_in_uuk = In ctw eUnionK
     val fm_w_set_and_ex_y = And (Set ctw) fm_ex_y_K
@@ -4091,9 +4091,9 @@ val (
         (inst (lo_class ctf) (Thm.KernelDef def_relational_image_cert [lvf, lvA, lvb, lva]))
     val th_lis_img =
       inst (lo_class kappa_img)
-        (inst (lo_class eImg_fI) (LeftInSoundAx lvX lvY lvz))
+        (inst (lo_class eImg_fI) (LeftInSound lvX lvY lvz))
     val th_b_in_img_iff_kappa = inst (lo_class ctb) (MP th_img_def th_lis_img)
-    val th_b_in_kappa_img_iff = ComprAx b_img
+    val th_b_in_kappa_img_iff = ComprIff b_img
 
     (* Direction 1: [b in f[I], fm_id_on_I] |- b in I *)
     val fm_aI_and_fab = And fm_a_in_I fm_fa_eq_b
@@ -4115,7 +4115,7 @@ val (
              (inst (lo_class (EInject (CHValOf (ctf, cta))))
                (inst (lo_class cta) th_eq_trans))))
     val th_ris_ab =
-      inst (lo_class ctb) (inst (lo_class cta) (RightInSoundAx lvX lvY lvW))
+      inst (lo_class ctb) (inst (lo_class cta) (RightInSound lvX lvY lvW))
     val th_af_forall_W = MP th_af_a_eq_b (Weak c_af_id th_ris_ab)
     val th_af_b_in_I = def_to_elim (inst (lo_class ctD) th_af_forall_W) th_af_a_in_I
     val th_ex_a_to_b_in_I =
@@ -4189,9 +4189,9 @@ val (
     val th_univ_def = Thm.UnivClassDef lva
     val th_lis_univ =
       inst (lo_class kappa_top)
-        (inst (lo_class (EInject (CHSets))) (LeftInSoundAx lvX lvY lvz))
+        (inst (lo_class (EInject (CHSets))) (LeftInSound lvX lvY lvz))
     val th_a_in_V_iff_kappa = inst (lo_class cta) (MP th_univ_def th_lis_univ)
-    val th_a_in_kappa_top_iff = ComprAx b_top
+    val th_a_in_kappa_top_iff = ComprIff b_top
 
     val fm_a_in_x = In cta ctx
     val c_ax = ctx1 fm_a_in_x
@@ -4268,7 +4268,7 @@ val (
     val eUnion_fx = EInject (CHUnion eImg_fx)
     val eUnion_x = EInject (CHUnion ctx)
     val th_lis_fx_x =
-      inst (lo_class ctx) (inst (lo_class eImg_fx) (LeftInSoundAx lvX lvY lvz))
+      inst (lo_class ctx) (inst (lo_class eImg_fx) (LeftInSound lvX lvY lvz))
     val th_s1a_fa_z_fx_x = MP th_s1a_fx_eq_x (Weak c_x_s1a th_lis_fx_x)
 
     (* U(f[x]) c= U(x) *)
@@ -4345,7 +4345,7 @@ val (
         (Weak c_x_s1a (inst (lo_class eUnion_x) (inst (lo_class eUnion_fx) (Thm.EqDef lvA lvB))))
         (AndR th_s1a_ufx_sub_ux th_s1a_ux_sub_ufx)
     val th_ris_ufx_ux =
-      inst (lo_class eUnion_x) (inst (lo_class eUnion_fx) (RightInSoundAx lvX lvY lvW))
+      inst (lo_class eUnion_x) (inst (lo_class eUnion_fx) (RightInSound lvX lvY lvW))
     val th_s1a_forall_W = MP th_s1a_ufx_eq_ux_fixed (Weak c_x_s1a th_ris_ufx_ux)
     val th_s1a_ux_in_U =
       def_to_elim (inst (lo_class ctU) th_s1a_forall_W) th_s1a_ufx_in_U
@@ -4381,7 +4381,7 @@ val (
               (inst (lo_class eOn) (inst (lo_class ctU) thm_in_bininter_iff))))
           th_xkt_in_kap)
     val th_lis_U_emp =
-      inst (lo_class eEmptySet) (inst (lo_class ctU) (LeftInSoundAx lvX lvY lvz))
+      inst (lo_class eEmptySet) (inst (lo_class ctU) (LeftInSound lvX lvY lvz))
     val th_xkt_fa_z =
       MP (Weak (ctx1 fm_x_in_kap) th_triv_U_emp) (Weak c_xkap_triv th_lis_U_emp)
     val th_xkt_in_emp = def_to_elim (inst (lo_class ctx) th_xkt_fa_z) th_xkt_in_U
@@ -4425,7 +4425,7 @@ val (
         (MP th_s2b_univ
             (Weak c_s2_base (inst (lo_class ctU) thm_step0_universe_emptyset_in_u)))
     val th_ris_emp_v0 =
-      inst (lo_class eV0) (inst (lo_class eEmptySet) (RightInSoundAx lvX lvY lvW))
+      inst (lo_class eV0) (inst (lo_class eEmptySet) (RightInSound lvX lvY lvW))
     val th_s2b_forall_W = MP th_s2b_emp_eq_v0 (Weak c_s2_base th_ris_emp_v0)
     val th_s2b_v0_in_U =
       def_to_elim (inst (lo_class ctU) th_s2b_forall_W) th_s2b_emp_in_U
@@ -4448,7 +4448,7 @@ val (
     val th_Yfi_in_fam = InCtx c_ih_A (Ident Fau fm_Y_in_famA)
     val th_Yfi_ex_B =
       and_elim2_I
-        (def_to_elim (Weak c_Yfam_ih (ComprAx b_fam_A)) th_Yfi_in_fam)
+        (def_to_elim (Weak c_Yfam_ih (ComprIff b_fam_A)) th_Yfi_in_fam)
 
     val c_BY_ih = Ctx_EQuote (XCtx_of_formulas [fm_B_in_A_and_Y_eq_VB, fm_Y_in_famA, fm_ih_A])
     val th_BY_id = InCtx c_Yfam_ih (Ident Fau fm_B_in_A_and_Y_eq_VB)
@@ -4461,7 +4461,7 @@ val (
       MP th_BY_Y_eq_VB
          (Weak c_BY_ih (inst (lo_class eVB) (inst (lo_class ctY) th_eq_sym)))
     val th_ris_VB_Y =
-      inst (lo_class ctY) (inst (lo_class eVB) (RightInSoundAx lvX lvZ lvW))
+      inst (lo_class ctY) (inst (lo_class eVB) (RightInSound lvX lvZ lvW))
     val th_BY_forall_W = MP th_BY_VB_eq_Y (Weak c_BY_ih th_ris_VB_Y)
     val th_BY_Y_in_U =
       def_to_elim (inst (lo_class ctU) th_BY_forall_W) th_BY_VB_in_U
@@ -4527,7 +4527,7 @@ val (
              (inst (lo_class ctU) (inst (lo_class ctV) th_step2_v_limit_fam_sub_u))))
     val th_s2m_vkap_eq_ufam = v_limit_stage th_s2m_vlaws th_s2m_lim_kap th_s2m_all_B
     val th_lis_vkap_ufam =
-      inst (lo_class eUnionFamKap) (inst (lo_class eVKappa) (LeftInSoundAx lvX lvY lvz))
+      inst (lo_class eUnionFamKap) (inst (lo_class eVKappa) (LeftInSound lvX lvY lvz))
     val th_s2m_fa_z_vkap_ufam =
       MP th_s2m_vkap_eq_ufam (Weak c_s2_main th_lis_vkap_ufam)
 
@@ -4699,7 +4699,7 @@ val (
         (lo_class eSuccRa)
         vB
         (AndR th_aU_SuccRa_in_kap th_aU_VSuccRa_eq_self)
-    val th_fa_Y_compr_kap = close_forall_direct vY (ComprAx b_fam_kap)
+    val th_fa_Y_compr_kap = close_forall_direct vY (ComprIff b_fam_kap)
     val th_aU_VSuccRa_in_fam =
       def_to_intro
         (Weak c_aU_s3 (inst (lo_class eVSuccRa) th_fa_Y_compr_kap))
@@ -5447,10 +5447,10 @@ val (
     val th_univ_def_v = Thm.UnivClassDef lva
     val th_lis_univ_v =
       inst (lo_class kappa_top_v)
-        (inst (lo_class eSets) (LeftInSoundAx lvX lvY lvz))
+        (inst (lo_class eSets) (LeftInSound lvX lvY lvz))
     val th_fa_z_in_V_iff_k = MP th_univ_def_v th_lis_univ_v
     val th_a_in_V_iff_k = inst (lo_class cta) th_fa_z_in_V_iff_k
-    val th_a_in_k_top_iff = ComprAx b_top_v
+    val th_a_in_k_top_iff = ComprIff b_top_v
     val fm_a_set_v = Set cta
     val c_a_set_v = ctx1 fm_a_set_v
     val th_a_set_to_in_V =
@@ -5480,9 +5480,9 @@ val (
         val kappa_r = CKappa (b_r)
         val th_r_def = inst (lo_class A_t) (inst (lo_class F_t) th_def_restr_XY)
         val th_lis =
-          inst (lo_class kappa_r) (inst (lo_class eR) (LeftInSoundAx lvU lvV lvx))
+          inst (lo_class kappa_r) (inst (lo_class eR) (LeftInSound lvU lvV lvx))
         val th_z_in_r_iff_k = inst (lo_class ctz) (MP th_r_def th_lis)
-        val th_z_in_k_iff = ComprAx b_r
+        val th_z_in_k_iff = ComprIff b_r
 
         val fm_lhs = In ctz eR
         val c_lhs = ctx1 fm_lhs
@@ -5667,7 +5667,7 @@ val (
     val eApproxCls = CKappa (b_approx_cls)
     val fm_g_in_ApproxCls = In ctg eApproxCls
     val c_g_in_AC = ctx1 fm_g_in_ApproxCls
-    val th_g_in_AC_iff = ComprAx b_approx_cls
+    val th_g_in_AC_iff = ComprIff b_approx_cls
     val th_g_in_AC_to_ap =
       and_elim2_I
         (def_to_elim (Weak c_g_in_AC th_g_in_AC_iff) (Ident Fau fm_g_in_ApproxCls))
@@ -5685,7 +5685,7 @@ val (
     val eUnionApproxCls = EInject (CHUnion eApproxCls)
     val th_trec_G = inst (lo_class ctG) th_def_trec
     val th_lis_trec =
-      inst (lo_class eUnionApproxCls) (inst (lo_class eTRecG) (LeftInSoundAx lvX lvY lvz))
+      inst (lo_class eUnionApproxCls) (inst (lo_class eTRecG) (LeftInSound lvX lvY lvz))
     val th_z_in_trec_iff_u =
       inst (lo_class ctz) (MP th_trec_G th_lis_trec)
 
@@ -6083,7 +6083,7 @@ val (
     val b_K1 = (ClassBound vB fm_K1_body)
     val eK1 = CKappa (b_K1)
     val ePowK1 = EInject (CHPower eK1)
-    val th_fa_B_K1_iff = close_forall_direct vB (ComprAx b_K1)
+    val th_fa_B_K1_iff = close_forall_direct vB (ComprIff b_K1)
     val th_C_in_K1_iff = inst (lo_class ctC) th_fa_B_K1_iff
 
     (* Show [B in Pow(K1), fm_full_coh_hyp] |- B in K1 *)
@@ -6148,7 +6148,7 @@ val (
     val th_bpk1_K1_body = ImplR th_bb1_gB_eq_hB
     val th_bpk1_B_in_K1 =
       def_to_intro
-        (Weak c_BPowK1 (ComprAx b_K1))
+        (Weak c_BPowK1 (ComprIff b_K1))
         (AndR th_bpk1_B_set th_bpk1_K1_body)
     val th_fc_PowK1_sub_K1 =
       def_to_intro
@@ -6343,7 +6343,7 @@ val (
     val b_K4 = (ClassBound vB fm_K4_body)
     val eK4 = CKappa (b_K4)
     val ePowK4 = EInject (CHPower eK4)
-    val th_fa_B_K4_iff = close_forall_direct vB (ComprAx b_K4)
+    val th_fa_B_K4_iff = close_forall_direct vB (ComprIff b_K4)
     val th_C_in_K4_iff = inst (lo_class ctC) th_fa_B_K4_iff
 
     (* Show [B in Pow(K4), fm_full_uniq_hyp] |- B in K4 *)
@@ -6402,7 +6402,7 @@ val (
     val th_bpk4_K4_body = ImplR th_bb4_FB_eq_HB
     val th_bpk4_B_in_K4 =
       def_to_intro
-        (Weak c_BPowK4 (ComprAx b_K4))
+        (Weak c_BPowK4 (ComprIff b_K4))
         (AndR th_bpk4_B_set th_bpk4_K4_body)
     val th_fu_PowK4_sub_K4 =
       def_to_intro
@@ -6472,7 +6472,7 @@ val (
 
     val th_vn_g_f = inst (lo_class ctf) th_def_vn_g
     val th_lis_vng =
-      inst (lo_class eUnionStepFam) (inst (lo_class eStepGf) (LeftInSoundAx lvX lvY lvz))
+      inst (lo_class eUnionStepFam) (inst (lo_class eStepGf) (LeftInSound lvX lvY lvz))
     val th_w_in_vng_iff_u =
       inst (lo_class ctw) (MP th_vn_g_f th_lis_vng)
 
@@ -6487,12 +6487,12 @@ val (
           (Weak c_wvng_emp (inst (lo_class ctw) (inst (lo_class eStepFam) thm_in_unary_union_iff)))
           th_wve_in_u)
 
-    (* First show eStepFam c= emptyset under fm_dom_empty using ComprAx b_step_fam on y *)
+    (* First show eStepFam c= emptyset under fm_dom_empty using ComprIff b_step_fam on y *)
     val fm_Y_in_sfam = In cty eStepFam
     val c_Ysf_emp = Ctx_EQuote (XCtx_of_formulas [fm_Y_in_sfam, fm_dom_empty])
     val th_Ysf_in = InCtx c_dom_emp (Ident Fau fm_Y_in_sfam)
     val th_Ysf_ex_B =
-      and_elim2_I (def_to_elim (Weak c_Ysf_emp (ComprAx b_step_fam)) th_Ysf_in)
+      and_elim2_I (def_to_elim (Weak c_Ysf_emp (ComprIff b_step_fam)) th_Ysf_in)
 
     val c_Bdom_Y_emp = Ctx_EQuote (XCtx_of_formulas [fm_B_in_Domf_and_Y, fm_Y_in_sfam, fm_dom_empty])
     val th_Bdom_Y_id = InCtx c_Ysf_emp (Ident Fau fm_B_in_Domf_and_Y)
@@ -6571,13 +6571,13 @@ val (
     val th_vngs_agree = and_elim2_I th_vngs_id
 
     val th_lis_dom_A =
-      inst (lo_class ctA) (inst (lo_class eDomf) (LeftInSoundAx lvX lvY lvz))
+      inst (lo_class ctA) (inst (lo_class eDomf) (LeftInSound lvX lvY lvz))
     val th_vngs_fa_z_dom = MP th_vngs_dom_eq (Weak c_vngs th_lis_dom_A)
 
     (* Show eStepFam c= eStageFam under fm_vng_stage_hyp *)
     val c_Ysf_vngs = Ctx_EQuote (XCtx_of_formulas [fm_Y_in_sfam, fm_vng_stage_hyp])
     val th_Ysv1_in = InCtx c_vngs (Ident Fau fm_Y_in_sfam)
-    val th_Ysv1_unf = def_to_elim (Weak c_Ysf_vngs (ComprAx b_step_fam)) th_Ysv1_in
+    val th_Ysv1_unf = def_to_elim (Weak c_Ysf_vngs (ComprIff b_step_fam)) th_Ysv1_in
     val th_Ysv1_set = and_elim1_I th_Ysv1_unf
     val th_Ysv1_ex_B = and_elim2_I th_Ysv1_unf
 
@@ -6615,7 +6615,7 @@ val (
          (ImplR (ExisL (Fm_EQuote fm_B_in_Domf_and_Y) vb vb TClass th_bdv1_ex_B_stage))
     val th_Ysv1_in_stage =
       def_to_intro
-        (Weak c_Ysf_vngs (ComprAx b_vn_stage_A))
+        (Weak c_Ysf_vngs (ComprIff b_vn_stage_A))
         (AndR th_Ysv1_set th_Ysv1_ex_B_stage)
     val th_vngs_sfam_sub_stfam =
       def_to_intro
@@ -6626,7 +6626,7 @@ val (
     val fm_Y_in_stfam = In cty eStageFam
     val c_Yst_vngs = Ctx_EQuote (XCtx_of_formulas [fm_Y_in_stfam, fm_vng_stage_hyp])
     val th_Ysv2_in = InCtx c_vngs (Ident Fau fm_Y_in_stfam)
-    val th_Ysv2_unf = def_to_elim (Weak c_Yst_vngs (ComprAx b_vn_stage_A)) th_Ysv2_in
+    val th_Ysv2_unf = def_to_elim (Weak c_Yst_vngs (ComprIff b_vn_stage_A)) th_Ysv2_in
     val th_Ysv2_set = and_elim1_I th_Ysv2_unf
     val th_Ysv2_ex_B = and_elim2_I th_Ysv2_unf
 
@@ -6661,7 +6661,7 @@ val (
          (ImplR (ExisL (Fm_EQuote fm_B_in_A_and_Y) vb vb TClass th_bdv2_ex_B_step))
     val th_Ysv2_in_step =
       def_to_intro
-        (Weak c_Yst_vngs (ComprAx b_step_fam))
+        (Weak c_Yst_vngs (ComprIff b_step_fam))
         (AndR th_Ysv2_set th_Ysv2_ex_B_step)
     val th_vngs_stfam_sub_sfam =
       def_to_intro
@@ -6996,9 +6996,9 @@ val (
     val th_sv_inst =
       inst (lo_class ctv) (inst (lo_class ctx) (inst (lo_class ctt) th_def_sv))
     val th_lis_sv =
-      inst (lo_class eKappaSV) (inst (lo_class eSV) (LeftInSoundAx lvP lvQ lvz))
+      inst (lo_class eKappaSV) (inst (lo_class eSV) (LeftInSound lvP lvQ lvz))
     val th_u_in_sv_iff_k = inst (lo_class ctu) (MP th_sv_inst th_lis_sv)
-    val th_u_in_k_iff = ComprAx b_sv
+    val th_u_in_k_iff = ComprIff b_sv
     val fm_u_in_sv = In ctu eSV
 
     (* Hit law: [v = x] |- SubstVar(t, x, v) = t *)
@@ -7178,9 +7178,9 @@ val (
     val eKappaInterK = CKappa (b_inter_K)
     val th_uinter_def = inst (lo_class ctK) (Thm.UnaryInterDef lvK lvu lvy)
     val th_lis_uinter =
-      inst (lo_class eKappaInterK) (inst (lo_class eInterK) (LeftInSoundAx lvP lvQ lvz))
+      inst (lo_class eKappaInterK) (inst (lo_class eInterK) (LeftInSound lvP lvQ lvz))
     val th_u_in_inter_iff_k = inst (lo_class ctu) (MP th_uinter_def th_lis_uinter)
-    val th_u_in_k_inter_iff = ComprAx b_inter_K
+    val th_u_in_k_inter_iff = ComprIff b_inter_K
 
     val fm_u_in_InterK = In ctu eInterK
     val c_u_InterK = Ctx_EQuote (XCtx_of_formulas [fm_u_in_InterK, fm_AB_in_K])
@@ -7351,7 +7351,7 @@ val (
     val th_int_X_set = and_elim1_I th_int_XY_set
     val b_SX = (ClassBound vu (Eq ctu ctX))
     val eSX = CKappa (b_SX)
-    val th_u_in_SX_iff = close_forall_direct vu (ComprAx b_SX)
+    val th_u_in_SX_iff = close_forall_direct vu (ComprIff b_SX)
     val th_int_X_eq_X = Weak c_int (inst (lo_class ctX) thm_eq_refl)
     val th_int_X_in_SX =
       def_to_intro
@@ -7437,7 +7437,7 @@ val (
       And (In ctu eOmega) (And (Sub ctu eOmega) (EInject (HPOrd ctu)))
     val b_T3 = (ClassBound vu fm_u_T3_body)
     val eT3 = CKappa (b_T3)
-    val th_u_in_T3_iff = close_forall_direct vu (ComprAx b_T3)
+    val th_u_in_T3_iff = close_forall_direct vu (ComprIff b_T3)
 
     val th_emp_in_T3 =
       def_to_intro
@@ -7461,7 +7461,7 @@ val (
 
     (* Show (a u {a}) c= omega in c_a_T3:
        for any x in (a u {a}), either x in a (hence x in omega by a c= omega)
-       or x in {a} (hence x = a, so x in omega by LeftInSoundAx and a in omega). *)
+       or x in {a} (hence x = a, so x in omega by LeftInSound and a in omega). *)
     val fm_x_in_a = In ctx cta
     val fm_x_in_sng_a = In ctx e_sng_a
     val fm_x_in_succ_a = In ctx e_succ_a
@@ -7470,17 +7470,17 @@ val (
     val th_bu_a_def =
       inst (lo_class e_sng_a) (inst (lo_class cta) (Thm.BinUnionDef lvA lvB lvx))
     val th_lis_bu_a =
-      inst (lo_class eK_bu_a) (inst (lo_class e_succ_a) (LeftInSoundAx lvX lvY lvz))
+      inst (lo_class eK_bu_a) (inst (lo_class e_succ_a) (LeftInSound lvX lvY lvz))
     val th_x_in_succ_a_iff_k = inst (lo_class ctx) (MP th_bu_a_def th_lis_bu_a)
-    val th_x_in_k_bu_a_iff = ComprAx b_bu_a
+    val th_x_in_k_bu_a_iff = ComprIff b_bu_a
 
     val b_sng_a = (ClassBound vx (Eq ctx cta))
     val eK_sng_a = CKappa (b_sng_a)
     val th_sng_a_def = inst (lo_class cta) (Thm.SingletonSetDef lva lvx)
     val th_lis_sng_a =
-      inst (lo_class eK_sng_a) (inst (lo_class e_sng_a) (LeftInSoundAx lvX lvY lvz))
+      inst (lo_class eK_sng_a) (inst (lo_class e_sng_a) (LeftInSound lvX lvY lvz))
     val th_x_in_sng_a_iff_k = inst (lo_class ctx) (MP th_sng_a_def th_lis_sng_a)
-    val th_x_in_k_sng_a_iff = ComprAx b_sng_a
+    val th_x_in_k_sng_a_iff = ComprIff b_sng_a
 
     val c_xsucc_T3 = Ctx_EQuote (XCtx_of_formulas [fm_x_in_succ_a, fm_a_in_T3])
     val th_xsT3_in_succ = InCtx c_a_T3 (Ident Fau fm_x_in_succ_a)
@@ -7506,7 +7506,7 @@ val (
     val th_b2_x_eq_a =
       and_elim2_I (def_to_elim (Weak c_b2_T3 th_x_in_k_sng_a_iff) th_b2_in_k)
     val th_ris_x_a =
-      inst (lo_class cta) (inst (lo_class ctx) (RightInSoundAx lvP lvQ lvX))
+      inst (lo_class cta) (inst (lo_class ctx) (RightInSound lvP lvQ lvX))
     val th_b2_fa_X = MP th_b2_x_eq_a (Weak c_b2_T3 th_ris_x_a)
     val th_b2_a_in_omega =
       Weak (Ctx_EQuote (XCtx_of_formulas [fm_x_in_sng_a, fm_x_in_succ_a])) th_aT3_in_omega
@@ -7670,7 +7670,7 @@ val (
          (Weak c_c2_On (inst (lo_class e_c1) (inst (lo_class eEmptySet) thm_eq_sym)))
     val th_c2On_lis =
       MP th_c2On_c1_eq_emp
-         (Weak c_c2_On (inst (lo_class eEmptySet) (inst (lo_class e_c1) (LeftInSoundAx lvP lvQ lvz))))
+         (Weak c_c2_On (inst (lo_class eEmptySet) (inst (lo_class e_c1) (LeftInSound lvP lvQ lvz))))
     val th_c2On_emp_in_emp =
       def_to_elim (inst (lo_class eEmptySet) th_c2On_lis) (Weak c_c2_On th_emp_in_c1)
     val th_c2On_not_emp =
@@ -7688,7 +7688,7 @@ val (
          (Weak c_cardK_V (inst (lo_class eSets) (inst (lo_class eCardK) thm_eq_sym)))
     val th_cKV_lis_V =
       MP th_cKV_V_eq_cardK
-         (Weak c_cardK_V (inst (lo_class eCardK) (inst (lo_class eSets) (LeftInSoundAx lvP lvQ lvz))))
+         (Weak c_cardK_V (inst (lo_class eCardK) (inst (lo_class eSets) (LeftInSound lvP lvQ lvz))))
     val th_cKV_c2_in_cardK =
       def_to_elim (inst (lo_class e_c2) th_cKV_lis_V) (Weak c_cardK_V th_c2_in_V)
     val th_card_def_K = inst (lo_class ctK) (Thm.CardinalityDef lvK lva)
@@ -7707,7 +7707,7 @@ val (
       | _ => raise Fail "thm_3_67_v_not_cardinal: unexpected BinInter shape"
     val th_cKV_lis_rhs =
       MP (Weak c_cardK_V th_card_def_K)
-         (Weak c_cardK_V (inst (lo_class eCardRhsK) (inst (lo_class eCardK) (LeftInSoundAx lvP lvQ lvz))))
+         (Weak c_cardK_V (inst (lo_class eCardRhsK) (inst (lo_class eCardK) (LeftInSound lvP lvQ lvz))))
     val th_cKV_c2_in_rhs =
       def_to_elim (inst (lo_class e_c2) th_cKV_lis_rhs) th_cKV_c2_in_cardK
     val th_cKV_c2_in_On =
@@ -7748,7 +7748,7 @@ val (
     val b_W = (ClassBound vu fm_u_K_imp_A)
     val eW = CKappa (b_W)
     val ePowW = EInject (CHPower eW)
-    val th_u_in_W_iff = close_forall_direct vu (ComprAx b_W)
+    val th_u_in_W_iff = close_forall_direct vu (ComprIff b_W)
 
     (* Show Pow(W) c= W in context c_tci *)
     val fm_x_in_PowW = In ctx ePowW
@@ -7858,7 +7858,7 @@ val (
     val b_Wirr = (ClassBound vu (Neg (In ctu ctu)))
     val eWirr = CKappa (b_Wirr)
     val ePowWirr = EInject (CHPower eWirr)
-    val th_u_in_Wirr_iff = close_forall_direct vu (ComprAx b_Wirr)
+    val th_u_in_Wirr_iff = close_forall_direct vu (ComprIff b_Wirr)
     val fm_x_in_PowWirr = In ctx ePowWirr
     val c_x_PowWirr = ctx1 fm_x_in_PowWirr
     val th_pw_unf =
@@ -7982,9 +7982,9 @@ val (
           | _ => raise Fail "thm_family_evaluation: Dom(F) definiens is not a class term"
         val th_dom_iff =
           inst (lo_class ctx)
-            (MP th_dom (inst (lo_class eDomK) (inst (lo_class eDomF) (LeftInSoundAx lvX lvY lvz))))
+            (MP th_dom (inst (lo_class eDomK) (inst (lo_class eDomF) (LeftInSound lvX lvY lvz))))
         val th_x_K = def_to_elim (Weak c_h th_dom_iff) th_x_dom
-        val th_ex_b = and_elim2_I (def_to_elim (Weak c_h (ComprAx b_dom)) th_x_K)
+        val th_ex_b = and_elim2_I (def_to_elim (Weak c_h (ComprIff b_dom)) th_x_K)
         (* exists b, (x, b) in F  -->  exists s, (x, s) in F *)
         val fm_xb = In (EInject (CHOPair (ctx, ctb))) ctF
         val fm_xs = In (EInject (CHOPair (ctx, EVar vs))) ctF
@@ -8042,7 +8042,7 @@ val (
         (* Direction 2: On c= (On n Inter(SV))
            First show: for any y in SV, Bot (since y in On -> y set -> y in V -> y < V -> ~(V <= y),
            contradicting V <= y). *)
-        val th_a_in_SV_iff = close_forall_direct va (ComprAx b_SV)
+        val th_a_in_SV_iff = close_forall_direct va (ComprIff b_SV)
         val fm_y_in_SV = In cty eSV
         val c_ySV = ctx1 fm_y_in_SV
         val th_ySV_unf =
@@ -8067,10 +8067,10 @@ val (
         val eK_uinter_SV = CKappa (b_uinter_SV)
         val th_uinter_SV_def = inst (lo_class eSV) (Thm.UnaryInterDef lvK lvx lvy)
         val th_lis_uinter_SV =
-          inst (lo_class eK_uinter_SV) (inst (lo_class eInterSV) (LeftInSoundAx lvX lvY lvz))
+          inst (lo_class eK_uinter_SV) (inst (lo_class eInterSV) (LeftInSound lvX lvY lvz))
         val th_x_in_interSV_iff_k =
           inst (lo_class ctx) (MP th_uinter_SV_def th_lis_uinter_SV)
-        val th_x_in_k_uinter_iff = ComprAx b_uinter_SV
+        val th_x_in_k_uinter_iff = ComprIff b_uinter_SV
 
         val fm_x_in_On_c = In ctx eOn
         val c_xOn = ctx1 fm_x_in_On_c
@@ -8160,7 +8160,7 @@ val (
              (Weak c_s0 (inst (lo_class ctP) th_sng_self_P))
         val th_lis =
           MP (InCtx (ctx1 (Set ctP)) (Ident Fau fm_eq0))
-             (Weak c_s0 (inst (lo_class eEmptySet) (inst (lo_class e_sng_P) (LeftInSoundAx lvX lvY lvz))))
+             (Weak c_s0 (inst (lo_class eEmptySet) (inst (lo_class e_sng_P) (LeftInSound lvX lvY lvz))))
         val th_P_in_0 = def_to_elim (inst (lo_class ctP) th_lis) th_P_in_sng
         val th_not_in_0 = Weak c_s0 (inst (lo_class ctP) thm_not_in_emptyset)
         val th_bot = MP th_P_in_0 (MP th_not_in_0 (A9 c_s0 (In ctP eEmptySet)))
@@ -8179,7 +8179,7 @@ val (
              (Weak c_sq (inst (lo_class ctP) th_sng_self_P))
         val th_lis =
           MP (InCtx (ctx1 (Set ctP)) (Ident Fau fm_eq))
-             (Weak c_sq (inst (lo_class e_sng_Q) (inst (lo_class e_sng_P) (LeftInSoundAx lvX lvY lvz))))
+             (Weak c_sq (inst (lo_class e_sng_Q) (inst (lo_class e_sng_P) (LeftInSound lvX lvY lvz))))
         val th_P_in_sngQ = def_to_elim (inst (lo_class ctP) th_lis) th_P_in_sngP
         val th_P_eq_Q =
           MP th_P_in_sngQ
@@ -8196,9 +8196,9 @@ val (
         val eK_up = CKappa (b_up)
         val th_def = inst (lo_class ctQ) (inst (lo_class ctP) (Thm.UPairDef lva lvb lvz))
         val th_lis =
-          inst (lo_class eK_up) (inst (lo_class e_up_PQ) (LeftInSoundAx lvX lvY lvu))
+          inst (lo_class eK_up) (inst (lo_class e_up_PQ) (LeftInSound lvX lvY lvu))
         val th_in_iff_k = inst (lo_class ctz) (MP th_def th_lis)
-        val th_in_k_iff = ComprAx b_up
+        val th_in_k_iff = ComprIff b_up
 
         val fm_z_in = In ctz e_up_PQ
         val c_zin = ctx1 fm_z_in
@@ -8241,9 +8241,9 @@ val (
         val eK_bu = CKappa (b_bu)
         val th_def = inst (lo_class ctQ) (inst (lo_class ctP) (Thm.BinUnionDef lvA lvB lvz))
         val th_lis =
-          inst (lo_class eK_bu) (inst (lo_class e_bu_PQ) (LeftInSoundAx lvX lvY lvu))
+          inst (lo_class eK_bu) (inst (lo_class e_bu_PQ) (LeftInSound lvX lvY lvu))
         val th_in_iff_k = inst (lo_class ctz) (MP th_def th_lis)
-        val th_in_k_iff = ComprAx b_bu
+        val th_in_k_iff = ComprIff b_bu
 
         val fm_z_in_bu = In ctz e_bu_PQ
         val c_zbu = ctx1 fm_z_in_bu
@@ -8316,7 +8316,7 @@ val (
              (Weak c_02 (inst (lo_class e_tag2) (inst (lo_class eEmptySet) thm_eq_sym)))
         val th_lis =
           MP th_20
-             (Weak c_02 (inst (lo_class eEmptySet) (inst (lo_class e_tag2) (LeftInSoundAx lvX lvY lvz))))
+             (Weak c_02 (inst (lo_class eEmptySet) (inst (lo_class e_tag2) (LeftInSound lvX lvY lvz))))
         val th_0_in_0 = def_to_elim (inst (lo_class eEmptySet) th_lis) (Weak c_02 th_c0_in_tag2)
         val th_not = Weak c_02 (inst (lo_class eEmptySet) thm_not_in_emptyset)
       in
@@ -8332,7 +8332,7 @@ val (
              (Weak c_12 (inst (lo_class e_tag2) (inst (lo_class e_c1) thm_eq_sym)))
         val th_lis =
           MP th_21
-             (Weak c_12 (inst (lo_class e_c1) (inst (lo_class e_tag2) (LeftInSoundAx lvX lvY lvz))))
+             (Weak c_12 (inst (lo_class e_c1) (inst (lo_class e_tag2) (LeftInSound lvX lvY lvz))))
         val th_1_in_1 = def_to_elim (inst (lo_class e_c1) th_lis) (Weak c_12 th_c1_in_tag2)
         val th_not = Weak c_12 (inst (lo_class e_c1) th_not_in_self)
       in
@@ -8388,7 +8388,7 @@ val (
              (Weak c_s3t2 (inst (lo_class e_tag2) (inst (lo_class (s3_c ctu)) thm_eq_sym)))
         val th_lis_t2_s3 =
           MP th_t2_eq_s3
-             (Weak c_s3t2 (inst (lo_class (s3_c ctu)) (inst (lo_class e_tag2) (LeftInSoundAx lvX lvY lvz))))
+             (Weak c_s3t2 (inst (lo_class (s3_c ctu)) (inst (lo_class e_tag2) (LeftInSound lvX lvY lvz))))
         val th_0_in_s3 =
           def_to_elim (inst (lo_class eEmptySet) th_lis_t2_s3) (Weak c_s3t2 th_c0_in_tag2)
         val th_0_eq_s2 =
@@ -8439,7 +8439,7 @@ val (
           Weak c_h (MP th_emp_set (inst (lo_class ctn) (inst (lo_class eEmptySet) th_upair_self_left_PQ)))
         val th_lis =
           MP th_hdr_eq
-             (Weak c_h (inst (lo_class (tag1_c ctu)) (inst (lo_class (up_c (eEmptySet, ctn))) (LeftInSoundAx lvX lvY lvz))))
+             (Weak c_h (inst (lo_class (tag1_c ctu)) (inst (lo_class (up_c (eEmptySet, ctn))) (LeftInSound lvX lvY lvz))))
         val th_0_in_t1 = def_to_elim (inst (lo_class eEmptySet) th_lis) th_0_in_upn
         val th_or =
           MP th_0_in_t1
@@ -8472,7 +8472,7 @@ val (
           Weak c_h (MP th_emp_set (inst (lo_class ctn) (inst (lo_class eEmptySet) th_upair_self_left_PQ)))
         val th_lis =
           MP th_hdr_eq
-             (Weak c_h (inst (lo_class (tag2_c ctu)) (inst (lo_class (up_c (eEmptySet, ctn))) (LeftInSoundAx lvX lvY lvz))))
+             (Weak c_h (inst (lo_class (tag2_c ctu)) (inst (lo_class (up_c (eEmptySet, ctn))) (LeftInSound lvX lvY lvz))))
         val th_0_in_t2 = def_to_elim (inst (lo_class eEmptySet) th_lis) th_0_in_upn
         val th_or =
           MP th_0_in_t2
@@ -8500,7 +8500,7 @@ val (
           MP th_s3u_set (Weak c_eq (inst (lo_class e_c1) (inst (lo_class (s3_c ctu)) th_upair_self_left_PQ)))
         val th_lis =
           MP (InCtx (ctx1 (Set ctu)) (Ident Fau fm_eq))
-             (Weak c_eq (inst (lo_class (tag1_c cty)) (inst (lo_class (tag1_c ctu)) (LeftInSoundAx lvX lvY lvz))))
+             (Weak c_eq (inst (lo_class (tag1_c cty)) (inst (lo_class (tag1_c ctu)) (LeftInSound lvX lvY lvz))))
         val th_s3u_in_t1y = def_to_elim (inst (lo_class (s3_c ctu)) th_lis) th_s3u_in_t1u
         val th_or =
           MP th_s3u_in_t1y
@@ -8531,7 +8531,7 @@ val (
           MP th_s3u_set (Weak c_eq (inst (lo_class e_tag2) (inst (lo_class (s3_c ctu)) th_upair_self_left_PQ)))
         val th_lis =
           MP (InCtx (ctx1 (Set ctu)) (Ident Fau fm_eq))
-             (Weak c_eq (inst (lo_class (tag2_c cty)) (inst (lo_class (tag2_c ctu)) (LeftInSoundAx lvX lvY lvz))))
+             (Weak c_eq (inst (lo_class (tag2_c cty)) (inst (lo_class (tag2_c ctu)) (LeftInSound lvX lvY lvz))))
         val th_s3u_in_t2y = def_to_elim (inst (lo_class (s3_c ctu)) th_lis) th_s3u_in_t2u
         val th_or =
           MP th_s3u_in_t2y
@@ -8560,7 +8560,7 @@ val (
           Weak c_eq (MP th_c1_set (inst (lo_class e_c1) (inst (lo_class (s3_c ctu)) th_upair_self_right_PQ)))
         val th_lis =
           MP (InCtx (ctx1 (Set cty)) (Ident Fau fm_eq))
-             (Weak c_eq (inst (lo_class (tag2_c cty)) (inst (lo_class (tag1_c ctu)) (LeftInSoundAx lvX lvY lvz))))
+             (Weak c_eq (inst (lo_class (tag2_c cty)) (inst (lo_class (tag1_c ctu)) (LeftInSound lvX lvY lvz))))
         val th_c1_in_t2y = def_to_elim (inst (lo_class e_c1) th_lis) th_c1_in_t1u
         val th_or =
           MP th_c1_in_t2y
@@ -8589,7 +8589,7 @@ val (
           Weak c_eq (MP th_c1_set (inst (lo_class e_c1) (inst (lo_class (s3_c cty)) th_upair_self_right_PQ)))
         val th_lis =
           MP th_sym
-             (Weak c_eq (inst (lo_class (tag2_c ctu)) (inst (lo_class (tag1_c cty)) (LeftInSoundAx lvX lvY lvz))))
+             (Weak c_eq (inst (lo_class (tag2_c ctu)) (inst (lo_class (tag1_c cty)) (LeftInSound lvX lvY lvz))))
         val th_c1_in_t2u = def_to_elim (inst (lo_class e_c1) th_lis) th_c1_in_t1y
         val th_or =
           MP th_c1_in_t2u
@@ -8627,9 +8627,9 @@ val (
       inst (lo_class ctB) (inst (lo_class ctA) (dunaev_opair_def_thm ()))
     val th_z_in_pairAB_iff_rhs =
       MP th_dopair_AB
-         (inst (lo_class e_rhs_pairAB) (inst (lo_class e_pairAB) (LeftInSoundAx lvX lvY lvz)))
-    val th_x_in_body_A1_iff = close_forall_direct vx (ComprAx b_body_A1)
-    val th_x_in_body_B2_iff = close_forall_direct vx (ComprAx b_body_B2)
+         (inst (lo_class e_rhs_pairAB) (inst (lo_class e_pairAB) (LeftInSound lvX lvY lvz)))
+    val th_x_in_body_A1_iff = close_forall_direct vx (ComprIff b_body_A1)
+    val th_x_in_body_B2_iff = close_forall_direct vx (ComprIff b_body_B2)
 
     (* Direction 1a: forall u, (u in A) -> (tag1(u) in (A, B)) *)
     val th_fa_u_in_A_to_tag1 =
@@ -8703,7 +8703,7 @@ val (
                  (Weak c_wA1 (inst (lo_class cta) (inst (lo_class ctu) th_tag1_inj_uy))))
         val th_wA1_ris =
           MP th_wA1_u_eq_a
-             (Weak c_wA1 (inst (lo_class cta) (inst (lo_class ctu) (RightInSoundAx lvX lvY lvW))))
+             (Weak c_wA1 (inst (lo_class cta) (inst (lo_class ctu) (RightInSound lvX lvY lvW))))
         val th_wA1_u_in_A = def_to_intro (inst (lo_class ctA) th_wA1_ris) th_wA1_a_in_A
         val th_bA1_uA =
           MP th_bA1_ex (ImplR (ExisL (Fm_EQuote fm_wA1) va va TClass th_wA1_u_in_A))
@@ -8852,7 +8852,7 @@ val (
                  (Weak c_wB2 (inst (lo_class cta) (inst (lo_class ctu) th_tag2_inj_uy))))
         val th_wB2_ris =
           MP th_wB2_u_eq_a
-             (Weak c_wB2 (inst (lo_class cta) (inst (lo_class ctu) (RightInSoundAx lvX lvY lvW))))
+             (Weak c_wB2 (inst (lo_class cta) (inst (lo_class ctu) (RightInSound lvX lvY lvW))))
         val th_wB2_u_in_B = def_to_intro (inst (lo_class ctB) th_wB2_ris) th_wB2_a_in_B
         val th_bB2_uB =
           MP th_bB2_ex (ImplR (ExisL (Fm_EQuote fm_wB2) va va TClass th_wB2_u_in_B))
@@ -8867,7 +8867,7 @@ val (
        forall A B, ({ a : Class | {{{{a}}}, 1} in (A, B) } = A) *)
     val b_pr1_body = (ClassBound va (In (tag1_c cta) e_pairAB))
     val e_pr1_pair = EInject (HC (CpKappa (b_pr1_body)))
-    val th_a_in_pr1_iff = ComprAx b_pr1_body
+    val th_a_in_pr1_iff = ComprIff b_pr1_body
     val th_3_77_pr1 =
       let
         val c_in_pr1 = ctx1 (In cta e_pr1_pair)
@@ -8903,7 +8903,7 @@ val (
        forall A B, ({ b : Class | {{{{b}}}, 2} in (A, B) } = B) *)
     val b_pr2_body = (ClassBound vb (In (tag2_c ctb) e_pairAB))
     val e_pr2_pair = EInject (HC (CpKappa (b_pr2_body)))
-    val th_b_in_pr2_iff = ComprAx b_pr2_body
+    val th_b_in_pr2_iff = ComprIff b_pr2_body
     val th_3_78_pr2 =
       let
         val c_in_pr2 = ctx1 (In ctb e_pr2_pair)
@@ -8960,11 +8960,11 @@ val (
         val c_peq = ctx1 fm_pair_eq
         val th_lis_pair =
           MP (Ident Fau fm_pair_eq)
-             (Weak c_peq (inst (lo_class e_pairCD) (inst (lo_class e_pairAB) (LeftInSoundAx lvX lvY lvz))))
+             (Weak c_peq (inst (lo_class e_pairCD) (inst (lo_class e_pairAB) (LeftInSound lvX lvY lvz))))
 
         val b_pr1_CD = (ClassBound va (In (tag1_c cta) e_pairCD))
         val e_pr1_CD = EInject (HC (CpKappa (b_pr1_CD)))
-        val th_a_in_pr1_CD_iff = ComprAx b_pr1_CD
+        val th_a_in_pr1_CD_iff = ComprIff b_pr1_CD
 
         val c_a_pr1AB = Ctx_EQuote (XCtx_of_formulas [In cta e_pr1_pair, fm_pair_eq])
         val th_a1_unf =
@@ -9012,7 +9012,7 @@ val (
 
         val b_pr2_CD = (ClassBound vb (In (tag2_c ctb) e_pairCD))
         val e_pr2_CD = EInject (HC (CpKappa (b_pr2_CD)))
-        val th_b_in_pr2_CD_iff = ComprAx b_pr2_CD
+        val th_b_in_pr2_CD_iff = ComprIff b_pr2_CD
 
         val c_b_pr2AB = Ctx_EQuote (XCtx_of_formulas [In ctb e_pr2_pair, fm_pair_eq])
         val th_b1_unf =

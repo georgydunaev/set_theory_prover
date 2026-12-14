@@ -873,8 +873,11 @@ It is assumed, that the user knows what he wants.
 ***)
 
 
-(** Rule: ComprAx (axm_class_comprehension):
-      forall (phi : Fm) (x : Class), x in {x | [[phi]]} <-> ((x set) /\ [[phi]])  **)
+(** Rules: class comprehension, one axiom for each direction
+      ComprElimAx  (axm_comprehension_elim):  forall (phi : Fm) (x : Class), x in {x | [[phi]]} -> [[phi]]
+      ComprIntroAx (axm_comprehension_intro): forall (phi : Fm) (x : Class), (x set) -> ([[phi]] -> x in {x | [[phi]]})
+    The equivalence x in {x | f} <-> ((x set) /\ f) is derived (ComprIff, 08_tactics.ML): a member of
+    a class is a set by def_is_set. **)
 (* [WHY] PLAN_9 section 2.5 (#8239): the axioms with a formula below a class binder are closed
    statements: forall (phi : Fm). B, where B speaks of {x | [[phi]]}; the object variable x of an
    instance is captured by the binder, as intended. The bound name x stays an argument: the kernel
@@ -885,9 +888,13 @@ fun formula_below_binder (rule:string) (x:Variable) (body: Fm_TyBound_t -> Truth
   let val phi = EAnti (EVar GlobVar.vphi)
   in closed_axiom [GlobVar.vphi] (body (ClassBound x phi) phi) end;
 
-fun ComprAx_Stmt_Expression (x:Variable) : Stmt.Expression =
-  formula_below_binder "ComprAx" x (fn bphi => fn phi =>
-    Fora (TyVariable_id (x, TClass)) (Iff (In (CEVar x) (CKappa bphi)) (And (Set (CEVar x)) phi)));
+fun ComprElimAx_Stmt_Expression (x:Variable) : Stmt.Expression =
+  formula_below_binder "ComprElimAx" x (fn bphi => fn phi =>
+    Fora (TyVariable_id (x, TClass)) (Impl (In (CEVar x) (CKappa bphi)) phi));
+
+fun ComprIntroAx_Stmt_Expression (x:Variable) : Stmt.Expression =
+  formula_below_binder "ComprIntroAx" x (fn bphi => fn phi =>
+    Fora (TyVariable_id (x, TClass)) (Impl (Set (CEVar x)) (Impl phi (In (CEVar x) (CKappa bphi)))));
 
 (* [WHY] PLAN_9 section 2.5 (#8239): the axioms of this file and of 06_definitions.ML whose only
    parameters are classes are closed statements: forall (X : Class) ... . *)

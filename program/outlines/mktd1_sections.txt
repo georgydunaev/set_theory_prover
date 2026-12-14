@@ -149,14 +149,19 @@ axm_prop_iff_intro
 == Quantifiers
 axm_discourse_non_empty
 == Classes and sets
-axm_class_comprehension
+axm_comprehension_elim
+axm_comprehension_intro
+thm_class_comprehension
 thm_class_comprehension_at_class
-axm_left_in_sound
-axm_right_in_sound
+axm_equal_elements
+thm_left_in_sound
+thm_right_in_sound
 axm_heredity
 axm_exponent
 axm_regularity
-axm_size_limitation
+axm_size_limitation_elim
+axm_size_limitation_intro
+thm_size_limitation
 axm_omega_is_set
 axm_tarski_universes
 axm_global_choice

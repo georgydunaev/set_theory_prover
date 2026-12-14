@@ -356,13 +356,18 @@ struct
         | "axm_prop_iff_intro"     => SOME Thm.IffIntro_closed
         | "thm_iff_conjunction"    => SOME (iff_def_derived ())
         | "axm_discourse_non_empty"  => SOME Thm.A0_closed
-        | "axm_left_in_sound"        => SOME Thm.LeftInSoundAx_closed
-        | "axm_right_in_sound"       => SOME Thm.RightInSoundAx_closed
+        | "axm_equal_elements"       => SOME Thm.EqElemAx_closed
+        | "axm_size_limitation_elim"  => SOME Thm.SizeLimElimAx_closed
+        | "axm_size_limitation_intro" => SOME Thm.SizeLimIntroAx_closed
+        | "axm_comprehension_elim"   => SOME (Thm.ComprElimAx_closed vx)
+        | "axm_comprehension_intro"  => SOME (Thm.ComprIntroAx_closed vx)
+        | "thm_left_in_sound"        => SOME LeftInSound_closed
+        | "thm_right_in_sound"       => SOME RightInSound_closed
         | "thm_extensionality"     => SOME (extensionality_derived ())
         | "axm_heredity"           => SOME Thm.HeredityAx_closed
         | "axm_exponent"           => SOME Thm.PowSetAx_closed
         | "axm_regularity"         => SOME Thm.EpsIndAx_closed
-        | "axm_size_limitation"     => SOME Thm.SizeLimAx_closed
+        | "thm_size_limitation"     => SOME SizeLimIff_closed
         | "axm_omega_is_set"         => SOME (Thm.OmegaSetAx ())
         | "axm_tarski_universes"    => SOME (Thm.TarskiAx ())
         | _ => NONE
@@ -377,7 +382,7 @@ struct
         | "rul_forall_abstraction"   => SOME (SeqKit.allI vX (PowSetAx (EVar vX)))
         | "rul_exists_abstraction"   => SOME (Thm.ExisL (Fm_EQuote top) vX vX TClass (SeqKit.hyp [top] top))
         | "rul_generalisation"      => SOME (SeqKit.allI vX (PowSetAx (EVar vX)))
-        | "axm_class_comprehension"  => SOME (Thm.ComprAx_closed vx)
+        | "thm_class_comprehension"  => SOME (ComprIff_derived vx)
         | "rul_soundness_of_full_theory"    => SOME (Thm.Credo (Thm.Omnis (A13 c0)))
         | "rul_omnis"                    => SOME (Thm.Omnis (A13 c0))
         | "axm_global_choice"             => SOME (Thm.EpsChoiceAx_closed vx)
@@ -577,16 +582,18 @@ struct
       val problems = List.mapPartial problem entries
       val names = List.map #1 entries
       val table_names =
-        ["axm_prop_weakening", "axm_prop_frege", "axm_prop_conj_left", "axm_prop_conj_right",
+        ["axm_comprehension_elim", "axm_comprehension_intro", "axm_equal_elements",
+         "axm_size_limitation_elim", "axm_size_limitation_intro",
+         "axm_prop_weakening", "axm_prop_frege", "axm_prop_conj_left", "axm_prop_conj_right",
          "axm_prop_conj_intro", "axm_prop_disj_left", "axm_prop_disj_right", "axm_prop_disj_elim",
          "axm_prop_neg_elim", "axm_prop_neg_intro", "axm_prop_ex_falso", "axm_prop_excluded_middle",
          "axm_prop_verum", "axm_prop_iff_forward", "axm_prop_iff_backward", "axm_prop_iff_intro",
-         "thm_iff_conjunction", "axm_discourse_non_empty", "axm_left_in_sound", "axm_right_in_sound",
-         "thm_extensionality", "axm_heredity", "axm_exponent", "axm_regularity", "axm_size_limitation",
+         "thm_iff_conjunction", "axm_discourse_non_empty", "thm_left_in_sound", "thm_right_in_sound",
+         "thm_extensionality", "axm_heredity", "axm_exponent", "axm_regularity", "thm_size_limitation",
          "axm_omega_is_set", "axm_tarski_universes",
          "rul_modus_ponens", "rul_forall_instantiation", "rul_exists_instantiation",
          "rul_forall_abstraction", "rul_exists_abstraction", "rul_generalisation",
-         "axm_class_comprehension", "axm_pair_set", "rul_soundness_of_full_theory", "rul_omnis"]
+         "thm_class_comprehension", "axm_pair_set", "rul_soundness_of_full_theory", "rul_omnis"]
       val unknown =
         List.map (fn n => n ^ ": table row for an unknown entry")
           (List.filter (fn n => not (List.exists (fn m => m = n) names)) table_names)

@@ -268,13 +268,14 @@ be redefined.
 Kernel rule & Axiom statement (in $\F$ with empty context $[\,]$) \\
 \midrule
 \multicolumn{2}{@{}l}{\emph{Core axioms (Morse--Kelley class theory with global choice and Tarski universes)}}\\
-$\proofctor{ComprAx}$ & $\forall(\varphi{:}\Fm)\,\forall(x{:}\Class)\,(x\in\{(x{:}\Class)\mid\aq{\varphi}\} \leftrightarrow (x\set\wedge\aq{\varphi}))$, for each bound name $x$ (\indexentry{axm_class_comprehension}) \\
-$\proofctor{LeftInSoundAx}$ & $\forall X\,Y\,(X=Y \to \forall z\,(z\in X\leftrightarrow z\in Y))$ (\indexentry{axm_left_in_sound}) \\
-$\proofctor{RightInSoundAx}$ & $\forall X\,Y\,(X=Y \to \forall W\,(X\in W\leftrightarrow Y\in W))$ (\indexentry{axm_right_in_sound}) \\
+$\proofctor{ComprElimAx}$ & $\forall(\varphi{:}\Fm)\,\forall(x{:}\Class)\,(x\in\{(x{:}\Class)\mid\aq{\varphi}\} \to \aq{\varphi})$, for each bound name $x$ (\indexentry{axm_comprehension_elim}) \\
+$\proofctor{ComprIntroAx}$ & $\forall(\varphi{:}\Fm)\,\forall(x{:}\Class)\,(x\set \to (\aq{\varphi} \to x\in\{(x{:}\Class)\mid\aq{\varphi}\}))$, for each bound name $x$ (\indexentry{axm_comprehension_intro}) \\
+$\proofctor{EqElemAx}$ & $\forall X\,Y\,W\,(X=Y \to (X\in W\to Y\in W))$ (\indexentry{axm_equal_elements}) \\
 $\proofctor{HeredityAx}$ & $\forall A\,B\,((A\subseteq B\wedge B\set)\to A\set)$ (\indexentry{axm_heredity}) \\
 $\proofctor{PowSetAx}$ & $\forall X\,(X\set \to \mathcal P(X)\set)$ (\indexentry{axm_exponent}) \\
 $\proofctor{EpsIndAx}$ & $\forall X\,(\mathcal P(X)\subseteq X \to V\subseteq X)$ (\indexentry{axm_regularity}) \\
-$\proofctor{SizeLimAx}$ & $\forall X\,(X\in V \leftrightarrow |X|\prec|V|)$ (\indexentry{axm_size_limitation}) \\
+$\proofctor{SizeLimElimAx}$ & $\forall X\,(X\in V \to |X|\prec|V|)$ (\indexentry{axm_size_limitation_elim}) \\
+$\proofctor{SizeLimIntroAx}$ & $\forall X\,(|X|\prec|V| \to X\in V)$ (\indexentry{axm_size_limitation_intro}) \\
 $\proofctor{PairSetAx}$ & $\forall A\,B\,((A\set\wedge B\set)\to \{A,B\}\set)$ (\indexentry{axm_pair_set}) \\
 $\proofctor{OmegaSetAx}$ & $\omega\set$ (\indexentry{axm_omega_is_set}) \\
 $\proofctor{TarskiAx}$ & $\forall x\,(x\set\to\exists u\,(\mathsf{Universe}(u)\wedge x\in u\wedge u\set))$ (\indexentry{axm_tarski_universes}) \\
@@ -352,7 +353,7 @@ The core axioms without $\proofctor{IfDef}$ derive $\varphi\to c(\varphi,A,B)=A$
 $\neg\varphi\to c(\varphi,A,B)=B$.
 \end{lemma}
 \begin{proof}
-Assume $\varphi$ and let $t$ be any class. By $\proofctor{ComprAx}$, $t\in c(\varphi,A,B)$ iff
+Assume $\varphi$ and let $t$ be any class. By comprehension (\indexentry{thm_class_comprehension}), $t\in c(\varphi,A,B)$ iff
 $t\set$ and $(\varphi\wedge t\in A)\vee(\neg\varphi\wedge t\in B)$; under $\varphi$ this reduces to
 $t\set\wedge t\in A$, which is equivalent to $t\in A$ since $t\in A$ implies
 $\exists u\,(t\in u)$, i.e.\ $t\set$. By extensionality, $c(\varphi,A,B)=A$. The case $\neg\varphi$
@@ -370,7 +371,7 @@ is a conservative extension of $\T_0$, and every formula $e$ of $\T_1$ has a $\T
 such that $\T_1$ derives $e\leftrightarrow e^*$.
 \end{theorem}
 \begin{proof}
-Form~3 reduces to form~2 with $t_f = \{z\mid z\set\wedge\varphi_f\}$ by $\proofctor{ComprAx}$ and
+Form~3 reduces to form~2 with $t_f = \{z\mid z\set\wedge\varphi_f\}$ by comprehension (\indexentry{thm_class_comprehension}) and
 extensionality (for $\omega$, $z\set$ follows from $\forall q\,(\mathsf{Ind}(q)\to z\in q)$ at
 $q=V$); forms~4 and~5 are instances of forms~1 and~2 parameterized by an object-level formula.
 Define $e^*$ by replacing, innermost first, every defined head by its definiens
@@ -378,7 +379,7 @@ with capture-avoiding substitution. Termination follows from the strict registra
 (acyclicity), and capture-freeness from closedness of each definiens outside its parameters. Then
 $e^*=e$ for $e$ in $\T_0$; $(\cdot)^*$ commutes with capture-avoiding substitution on object-level
 syntax; the translation of every defining axiom is either a propositional tautology or an instance
-of $\proofctor{ComprAx}$ and extensionality; and every other axiom and inference rule used in these
+of comprehension (\indexentry{thm_class_comprehension}) and extensionality; and every other axiom and inference rule used in these
 derivations is closed under $(\cdot)^*$. Induction on $\T_1$-derivations yields $\T_0\vdash S^*$ whenever
 $\T_1\vdash S$, establishing conservativity; unfolding the defining equivalences in $\T_1$ derives
 $e\leftrightarrow e^*$.

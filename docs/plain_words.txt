@@ -81,7 +81,13 @@ If "α implies β" has been derived and x does not occur free in β, then "if α
 @ rul_generalisation
 If α has been derived without assumptions that mention x, then "α holds for every x" may be derived.
 
-@ axm_class_comprehension
+@ axm_comprehension_elim
+Every element of the class {x | φ} satisfies φ.
+
+@ axm_comprehension_intro
+Every set that satisfies φ is an element of the class {x | φ}.
+
+@ thm_class_comprehension
 Something is an element of the class {x | φ} exactly when it is a set and satisfies φ.
 
 @ def_is_set
@@ -102,10 +108,13 @@ X is a subclass of Y when every element of X is an element of Y.
 @ thm_empty_set_is_subclass
 The empty set is a subclass of every class.
 
-@ axm_left_in_sound
+@ thm_left_in_sound
 Equal classes have the same elements.
 
-@ axm_right_in_sound
+@ axm_equal_elements
+If X = Y and X is an element of W, then Y is an element of W.
+
+@ thm_right_in_sound
 Equal classes are elements of the same classes.
 
 @ thm_extensionality
@@ -207,7 +216,13 @@ The cardinality |K| is the least ordinal into which K can be mapped injectively 
 @ def_card_less
 A ≺ B means that B cannot be mapped injectively into A.
 
-@ axm_size_limitation
+@ axm_size_limitation_elim
+The cardinality of a set is strictly smaller than that of V.
+
+@ axm_size_limitation_intro
+A class whose cardinality is strictly smaller than that of V is a set.
+
+@ thm_size_limitation
 A class is a set exactly when its cardinality is strictly smaller than that of V.
 
 @ def_hereditary_class

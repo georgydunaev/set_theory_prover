@@ -114,16 +114,17 @@ sig
   val A13_closed : Thm
 
   (* MK/NBG axioms *)
-  val ComprAx_closed : Variable -> Thm
+  val ComprElimAx_closed : Variable -> Thm
+  val ComprIntroAx_closed : Variable -> Thm
   val EpsChoiceAx_closed : Variable -> Thm
   val EpsClassAx_closed : Variable -> Thm
   val EpsIndAx_closed : Thm
   val PowSetAx_closed : Thm
   val HeredityAx_closed : Thm
-  val LeftInSoundAx_closed : Thm
-  val RightInSoundAx_closed : Thm
+  val EqElemAx_closed : Thm
   val PairSetAx_closed : Thm
-  val SizeLimAx_closed : Thm
+  val SizeLimElimAx_closed : Thm
+  val SizeLimIntroAx_closed : Thm
   val OmegaSetAx : unit -> Thm
   (* the judgement IFV, FFI or CtxIFV on literal codes, or its negation (PLAN_9 section 2.6) *)
   val ReflDec : Truth.Expression -> Thm
@@ -360,7 +361,8 @@ struct
   val IffBwd_closed : Thm = (IffBwd_Stmt_Expression, IffBwd_prf);
   val IffIntro_closed : Thm = (IffIntro_Stmt_Expression, IffIntro_prf);
   fun EqDef (A':LVariable) (B':LVariable) : Thm = (KernelDefinitions.lookup_stmt "def_class_eq" [A', B'], EqDef_prf A' B');
-  fun ComprAx_closed (x : Variable) : Thm = (ComprAx_Stmt_Expression x, ComprAx_prf x);
+  fun ComprElimAx_closed (x : Variable) : Thm = (ComprElimAx_Stmt_Expression x, ComprElimAx_prf x);
+  fun ComprIntroAx_closed (x : Variable) : Thm = (ComprIntroAx_Stmt_Expression x, ComprIntroAx_prf x);
 
   val EpsIndAx_closed : Thm = (EpsIndAx_Stmt_Expression, EpsIndAx_prf);
   val PowSetAx_closed : Thm = (PowSetAx_Stmt_Expression, PowSetAx_prf);
@@ -371,11 +373,11 @@ struct
   fun KernelDefByName (nm: string) (vars: LVariable list) : Thm =
     (KernelDefinitions.lookup_stmt nm vars, KernelDef_prf nm vars);
   fun UnivClassDef (x': LVariable) : Thm = KernelDefByName "def_universal_class" [x'];
-  val LeftInSoundAx_closed : Thm = (LeftInSoundAx_Stmt_Expression, LeftInSoundAx_prf);
-  val RightInSoundAx_closed : Thm = (RightInSoundAx_Stmt_Expression, RightInSoundAx_prf);
+  val EqElemAx_closed : Thm = (EqElemAx_Stmt_Expression, EqElemAx_prf);
   val HeredityAx_closed : Thm = (HeredityAx_Stmt_Expression, HeredityAx_prf);
   fun TransDef (A': LVariable) (B': LVariable) : Thm = KernelDefByName "def_transitive_class" [A', B'];
-  val SizeLimAx_closed : Thm = (SizeLimAx_Stmt_Expression, SizeLimAx_prf);
+  val SizeLimElimAx_closed : Thm = (SizeLimElimAx_Stmt_Expression, SizeLimElimAx_prf);
+  val SizeLimIntroAx_closed : Thm = (SizeLimIntroAx_Stmt_Expression, SizeLimIntroAx_prf);
   fun HereditaryDef (A': LVariable) (B': LVariable) (X': LVariable) : Thm = KernelDefByName "def_hereditary_class" [A', B', X'];
   fun PowerfulDef (U': LVariable) (B': LVariable) : Thm = KernelDefByName "def_powerful_class" [U', B'];
   fun PairfulDef (U': LVariable) (A': LVariable) (B': LVariable) : Thm = KernelDefByName "def_pairful_class" [U', A', B'];
@@ -545,16 +547,17 @@ struct
      | PExisR_prf _ => ()
      | PForaR_prf _ => ()
      | PExisL_prf _ => ()
-     | PComprAx_prf _ => ()
+     | PComprElimAx_prf _ => ()
+     | PComprIntroAx_prf _ => ()
      | PEpsIndAx_prf => ()
      | PPowSetAx_prf => ()
      | PIffFwd_prf => ()
      | PIffBwd_prf => ()
      | PIffIntro_prf => ()
-     | PLeftInSoundAx_prf => ()
-     | PRightInSoundAx_prf => ()
+     | PEqElemAx_prf => ()
      | PHeredityAx_prf => ()
-     | PSizeLimAx_prf => ()
+     | PSizeLimElimAx_prf => ()
+     | PSizeLimIntroAx_prf => ()
      | PPairSetAx_prf => ()
      | PIfDef_prf _ => ()
      | PSigmaAx_prf _ => ()
@@ -627,13 +630,14 @@ struct
      | PExisR_prf _ => NONE
      | PForaR_prf _ => NONE
      | PExisL_prf _ => NONE
-     | PComprAx_prf _ => NONE
+     | PComprElimAx_prf _ => NONE
+     | PComprIntroAx_prf _ => NONE
      | PEpsIndAx_prf => NONE
      | PPowSetAx_prf => NONE
-     | PLeftInSoundAx_prf => NONE
-     | PRightInSoundAx_prf => NONE
+     | PEqElemAx_prf => NONE
      | PHeredityAx_prf => NONE
-     | PSizeLimAx_prf => NONE
+     | PSizeLimElimAx_prf => NONE
+     | PSizeLimIntroAx_prf => NONE
      | PPairSetAx_prf => NONE
      | PEpsChoiceAx_prf _ => NONE
      | PEpsClassAx_prf _ => SOME "Class epsilon"
@@ -722,7 +726,8 @@ struct
     | PForaR_prf (A,y,x,ty,p) => ForaR_Stmt_Expression A y x ty (premise p)
     | PExisL_prf (A,y,x,ty,p) => ExisL_Stmt_Expression A y x ty (premise p)
     
-    | _ => case p of  PComprAx_prf x => ComprAx_Stmt_Expression x
+    | _ => case p of  PComprElimAx_prf x => ComprElimAx_Stmt_Expression x
+    | _ => case p of PComprIntroAx_prf x => ComprIntroAx_Stmt_Expression x
     | _ => case p of PEpsIndAx_prf        => EpsIndAx_Stmt_Expression
     | _ => case p of PPowSetAx_prf        => PowSetAx_Stmt_Expression
 
@@ -731,10 +736,10 @@ struct
     | _ => case p of PIffBwd_prf => IffBwd_Stmt_Expression
     | _ => case p of PIffIntro_prf => IffIntro_Stmt_Expression
     | PKernelDef_prf (nm, vars) => KernelDefinitions.lookup_stmt nm vars
-    | PLeftInSoundAx_prf => LeftInSoundAx_Stmt_Expression
-    | PRightInSoundAx_prf => RightInSoundAx_Stmt_Expression
+    | PEqElemAx_prf => EqElemAx_Stmt_Expression
     | PHeredityAx_prf => HeredityAx_Stmt_Expression
-    | PSizeLimAx_prf => SizeLimAx_Stmt_Expression
+    | PSizeLimElimAx_prf => SizeLimElimAx_Stmt_Expression
+    | PSizeLimIntroAx_prf => SizeLimIntroAx_Stmt_Expression
     | PPairSetAx_prf => PairSetAx_Stmt_Expression
     | POmegaSetAx_prf => OmegaSetAx_Stmt_Expression ()
     | PThm_prf nm => #stmt (named_entry nm)
@@ -834,7 +839,8 @@ struct
     | PForaR_prf (A,y,x,ty,p) => ForaR A y x ty (check p)
     | PExisL_prf (A,y,x,ty,p) => ExisL A y x ty (check p)
     
-    |  PComprAx_prf x => ComprAx_closed x
+    |  PComprElimAx_prf x => ComprElimAx_closed x
+    | PComprIntroAx_prf x => ComprIntroAx_closed x
     | PEpsIndAx_prf => EpsIndAx_closed
     | PPowSetAx_prf => PowSetAx_closed
 
@@ -843,10 +849,10 @@ struct
     | PIffBwd_prf => IffBwd_closed
     | PIffIntro_prf => IffIntro_closed
     | PKernelDef_prf (nm, vars) => KernelDefByName nm vars
-    | PLeftInSoundAx_prf => LeftInSoundAx_closed
-    | PRightInSoundAx_prf => RightInSoundAx_closed
+    | PEqElemAx_prf => EqElemAx_closed
     | PHeredityAx_prf => HeredityAx_closed
-    | PSizeLimAx_prf => SizeLimAx_closed
+    | PSizeLimElimAx_prf => SizeLimElimAx_closed
+    | PSizeLimIntroAx_prf => SizeLimIntroAx_closed
     | PPairSetAx_prf => PairSetAx_closed
     | POmegaSetAx_prf => OmegaSetAx ()
     | PThm_prf nm => (#stmt (named_entry nm), Prf_id (PThm_prf nm))
@@ -915,7 +921,8 @@ struct
       | PMP_prf _ => true
       | PCut_prf _ => true
       | PImplL_prf _ => true
-      | PComprAx_prf x => x <> GlobVar.vphi
+      | PComprElimAx_prf x => x <> GlobVar.vphi
+      | PComprIntroAx_prf x => x <> GlobVar.vphi
       | PEpsIndAx_prf => true
       | PPowSetAx_prf => true
       | PIffFwd_prf => true
@@ -924,10 +931,10 @@ struct
       | PKernelDef_prf (nm, _) =>
           if KernelDefinitions.is_registered nm then true
           else raise (excErr ("syntacticVerifyPass: unregistered kernel definition " ^ nm))
-      | PLeftInSoundAx_prf => true
-      | PRightInSoundAx_prf => true
+      | PEqElemAx_prf => true
       | PHeredityAx_prf => true
-      | PSizeLimAx_prf => true
+      | PSizeLimElimAx_prf => true
+      | PSizeLimIntroAx_prf => true
       | PPairSetAx_prf => true
       | POmegaSetAx_prf => true
       | PThm_prf nm => (named_entry nm; true)
@@ -985,13 +992,14 @@ struct
       | PIffFwd_prf => ["axm_prop_iff_forward"]
       | PIffBwd_prf => ["axm_prop_iff_backward"]
       | PIffIntro_prf => ["axm_prop_iff_intro"]
-      | PComprAx_prf _ => ["axm_class_comprehension"]
+      | PComprElimAx_prf _ => ["axm_comprehension_elim"]
+      | PComprIntroAx_prf _ => ["axm_comprehension_intro"]
       | PEpsIndAx_prf => ["axm_regularity"]
       | PPowSetAx_prf => ["axm_exponent"]
-      | PLeftInSoundAx_prf => ["axm_left_in_sound"]
-      | PRightInSoundAx_prf => ["axm_right_in_sound"]
+      | PEqElemAx_prf => ["axm_equal_elements"]
       | PHeredityAx_prf => ["axm_heredity"]
-      | PSizeLimAx_prf => ["axm_size_limitation"]
+      | PSizeLimElimAx_prf => ["axm_size_limitation_elim"]
+      | PSizeLimIntroAx_prf => ["axm_size_limitation_intro"]
       | PPairSetAx_prf => ["axm_pair_set"]
       | POmegaSetAx_prf => ["axm_omega_is_set"]
       | PThm_prf nm => let val e = named_entry nm in cached (#axioms e) (fn () => axioms_used (#proof e)) end

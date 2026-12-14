@@ -36,7 +36,8 @@ A10	Negation by contradictory consequences	ℱ, [] ⊢ ∀(𝛂:Fm) ∀(𝛃:Fm)
 A11	Eliminate falsity	ℱ, [] ⊢ ∀(𝛂:Fm) (⊥ → ⟦𝛂⟧)	From falsity one can derive any formula.
 A12	Excluded middle	ℱ, [] ⊢ ∀(𝛂:Fm) (⟦𝛂⟧ ∨ ¬⟦𝛂⟧)	Introduce the classical alternative for a chosen formula.
 A13	Truth	ℱ, [] ⊢ ⊤	Assert truth.
-ComprAx	Class comprehension	∀(𝛗:Fm) ∀x (x ∈ {x | ⟦𝛗⟧} ↔ (Set(x) ∧ ⟦𝛗⟧))	Unfold membership in a class defined by an object-level predicate on classes. The argument is the bound name `x`.
+ComprElimAx	A member satisfies the formula	∀(𝛗:Fm) ∀x (x ∈ {x | ⟦𝛗⟧} → ⟦𝛗⟧)	Unfold membership in a class defined by an object-level predicate on classes. The argument is the bound name `x`.
+ComprIntroAx	A set that satisfies the formula is a member	∀(𝛗:Fm) ∀x (Set(x) → (⟦𝛗⟧ → x ∈ {x | ⟦𝛗⟧}))	Prove membership in a class defined by an object-level predicate on classes. The argument is the bound name `x`.
 EpsIndAx	Membership induction	∀X (𝒫(X) ⊆ X → V ⊆ X)	If `X` contains every member of its power class, membership induction gives that `X` contains every set.
 PowSetAx	Power set	∀X (Set(X) → Set(𝒫(X)))	Use closure of sets under the power-set operation.
 IffFwd	Biconditional elimination, forward	ℱ, [] ⊢ ∀(𝛂:Fm) ∀(𝛃:Fm) ((⟦𝛂⟧ ↔ ⟦𝛃⟧) → (⟦𝛂⟧ → ⟦𝛃⟧))	From a biconditional, its left side implies its right side.
@@ -45,10 +46,10 @@ IffIntro	Biconditional introduction	ℱ, [] ⊢ ∀(𝛂:Fm) ∀(𝛃:Fm) ((⟦�
 KernelDef	Instantiate a registered definition	Look up the defining statement by name and instantiate its parameters.	The name printed after the constructor selects the definition. Its assumption status depends on the named entry.
 Thm	Cite a named theorem	Look up the statement checked under the name.	The name printed after the constructor selects a theorem the kernel checked earlier (Thm.name_theorem). The citation concludes exactly its statement, and its axioms, definitions and assumptions are those of the named proof.
 BinderDef	Instantiate a binder definition	Instantiate the named binder schema at its variable, body and auxiliary variables.	Use the defining statement of a registered binding operator with the variables chosen for this occurrence.
-LeftInSoundAx	Substitute equal containers	∀X ∀Y (X = Y → ∀z (z ∈ X ↔ z ∈ Y))	Replace the class on the right of a membership sign by an equal class.
-RightInSoundAx	Substitute equal elements	∀X ∀Y (X = Y → ∀W (X ∈ W ↔ Y ∈ W))	Replace the class on the left of a membership sign by an equal class.
+EqElemAx	Substitute equal elements	∀X ∀Y ∀W (X = Y → (X ∈ W → Y ∈ W))	Replace the class on the left of a membership sign by an equal class.
 HeredityAx	Subclasses of sets are sets	∀A ∀B ((A ⊆ B ∧ Set(B)) → Set(A))	Deduce sethood by bounding a class inside a set.
-SizeLimAx	Limitation of size	∀X (X ∈ V ↔ |X| < |V|)	Characterize the sets among classes by comparing their cardinality with that of `V`.
+SizeLimElimAx	A set is smaller than V	∀X (X ∈ V → |X| < |V|)	Bound the cardinality of a set by that of `V`.
+SizeLimIntroAx	A class smaller than V is a set	∀X (|X| < |V| → X ∈ V)	Deduce sethood by comparing the cardinality of a class with that of `V`.
 PairSetAx	Sethood of an unordered pair	∀A ∀B ((Set(A) ∧ Set(B)) → Set({A,B}))	Build a set containing the two supplied sets as its elements.
 OmegaSetAx	Sethood of the natural numbers	Set(ω)	Use the axiom that the class of natural numbers is a set.
 IfDef	Define a class conditional	(if φ then A else B) = {z | (φ ∧ z ∈ A) ∨ (¬φ ∧ z ∈ B)}	Expand the conditional into class comprehension using a fresh bound variable `z`.

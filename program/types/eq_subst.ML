@@ -17,8 +17,8 @@
 
     connectives  /\ \/ --> ~ <->      propositional sequent steps (AndR, OrL, NegL/NegR, ImplR)
     forall / exists                   ForaR / ExisR + ExisL (binder must not occur free in G)
-    s in t                            RightInSoundAx (axm_right_in_sound) for s, LeftInSoundAx (axm_left_in_sound) for t
-    { w : Class | phi }               ComprAx + def_subclass + def_class_eq (extensionality)
+    s in t                            RightInSound (thm_right_in_sound) for s, LeftInSound (thm_left_in_sound) for t
+    { w : Class | phi }               ComprIff + def_subclass + def_class_eq (extensionality)
     defined predicate / operator      DefGen.unfold on both sides, then recurse on the definiens
                                       (def_class_eq, def_subclass, def_is_set, ... are handled this way)
 
@@ -64,7 +64,7 @@ struct
         DefGen.close_foralls fs (DefGen.inst_all th (List.map EVar fs))
       end
 
-    val right_in_sound_l = RightInSoundAx (DefGen.fresh_lvar ()) (DefGen.fresh_lvar ()) (DefGen.fresh_lvar ())
+    val right_in_sound_l = RightInSound (DefGen.fresh_lvar ()) (DefGen.fresh_lvar ()) (DefGen.fresh_lvar ())
     val eq_refl_l = freshen thm_eq_refl
     val eq_sym_l = freshen thm_eq_sym
     val eq_trans_l = freshen thm_eq_trans
@@ -757,7 +757,7 @@ struct
         fun binder (Fm_TyBound_id (TyBound_id (TyVariable_id (w, _), _))) = w
         (* |- (a in K) <-> ((a set) /\ psi[a/w]) *)
         fun compr_at a (b: Fm_TyBound_t) =
-          inst (lo_class (EVar a)) (DefGen.close_forall_direct (binder b) (ComprAx b))
+          inst (lo_class (EVar a)) (DefGen.close_forall_direct (binder b) (ComprIff b))
         fun sub_var th =
           case #2 (lhs_rhs_iff th) of
               EInject (HP (TpFora (Fm_TyBound_id (TyBound_id (TyVariable_id (a, _), _))))) => a

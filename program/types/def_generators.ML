@@ -12,7 +12,7 @@
   close_forall_direct and three of iff_intro_ctx.
 
   Trust: this file adds NO rules and NO axioms.  Every function only composes existing
-  ThmWithPrf rules (KernelDef / PKernelDef_prf, LeftInSoundAx, ComprAx, ForaR, MP, Weak,
+  ThmWithPrf rules (KernelDef / PKernelDef_prf, LeftInSound, ComprIff, ForaR, MP, Weak,
   InCtx, Ident, ImplR, AndR) and the shared helpers of newchecker/09_entries.ML
   (inst, iff_elim_right_I, iff_elim_left_I, impl_to_infer).  Results are
   re-verified by Thm.checkPipeline and Thm.slow_check in types/def_generators_apply.ML.
@@ -124,7 +124,7 @@ struct
       end
 
     (* with fresh bound variables, so that no instance captures *)
-    val left_in_sound_l = LeftInSoundAx (fresh_lvar ()) (fresh_lvar ()) (fresh_lvar ())
+    val left_in_sound_l = LeftInSound (fresh_lvar ()) (fresh_lvar ()) (fresh_lvar ())
 
     (* For F with definiens { w : Class | phi(w, X) }:
          |- (z in F(args)) <-> ((z set) /\ phi(z, args))                       *)
@@ -140,7 +140,7 @@ struct
         (* z in F(args) <-> z in K *)
         val th_in_eq = inst (lo_class z) (MP th_eq (inst_all left_in_sound_l [lhs, rhs]))
         (* z in K <-> ((z set) /\ phi(z)) *)
-        val th_compr = inst (lo_class z) (close_forall_direct w (ComprAx bphi))
+        val th_compr = inst (lo_class z) (close_forall_direct w (ComprIff bphi))
       in
         iff_trans th_in_eq th_compr
       end

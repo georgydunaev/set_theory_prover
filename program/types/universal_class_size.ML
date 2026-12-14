@@ -28,7 +28,7 @@ local
       val bound = ClassBound yv (And (In y B)
         (forall xv (Impl (In x eSets) (Impl (Eq (at x) y) (Neg (In y x))))))
       val d = CKappa bound
-      val diagonal = allI yv (ComprAx bound)
+      val diagonal = allI yv (ComprIff bound)
       val subContext = In y d :: g
       val dSubB = subI d B yv (andE1 (andE2 (fwd (allE diagonal [y]) (hyp subContext (In y d)))))
       val setB = andE1 (fwd (elem def_universal_class_cert [] B) (hyp g bInV))

@@ -20,7 +20,7 @@
       By (1) again, d = {<y,D(y)> | y in x} is a set.  Now i(d) lies in some y in x, and the value
       of d at y is D(y), so D(y) is in A(y).
 
-  [WHY] The kernel's axiom axm_size_limitation is about the cardinalities |X| and |V|, and
+  [WHY] The kernel's axiom thm_size_limitation is about the cardinalities |X| and |V|, and
   |V| = On when V injects into no ordinal.  In that form it does not give the union axiom without
   axm_tarski_universes (docs/papers/union_and_size.tex); the tightness of V does.
 **)

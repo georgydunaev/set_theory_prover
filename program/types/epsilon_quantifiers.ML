@@ -7,7 +7,7 @@
      forall (phi : Fm). (exists x. (x set) /\ [[phi]])  <->  let x = eps x. [[phi]] in (x set) /\ [[phi]]
      forall (phi : Fm). (forall x. (x set) --> [[phi]])  <->  let x = eps x. ~[[phi]] in (x set) --> [[phi]]
    [WHY] let, not [[phi]] with the eps-term for x: substitution does not enter [[phi]].
-   thm_class_comprehension_at_class states comprehension (ComprAx) at an arbitrary class k in the
+   thm_class_comprehension_at_class states comprehension (ComprIff) at an arbitrary class k in the
    same let form; it needs no "k is free for x in phi", since the let keeps k outside [[phi]].
    It is here because its proof uses the same helpers (transfer, let_intro, let_elim).
    For the class epsilon epsC (axm_class_epsilon, no sethood anywhere) the laws hold for
@@ -52,7 +52,7 @@ in
         val K = CKappa b
         val inK = use (EpsChoiceAx b) thSome
         val xInK = use (use (allE transfer [X, CEps b, K]) thEq) inK
-      in fwd (ComprAx b) xInK end
+      in fwd (ComprIff b) xInK end
     (* from  (x = t) :: gl |- B  to  gl |- let x = t in B   (x not free in gl) *)
     fun let_intro gl body t thBody =
       let
@@ -112,7 +112,7 @@ in
         val rhs = And (setP k) lt
         val eq = Eq X k
         val member = use (use (allE transfer [X, k, K]) (hyp [eq, lhs] eq)) (hyp [eq, lhs] lhs)
-        val forward = andI (in_set (hyp [lhs] lhs)) (let_intro [lhs] phi k (andE2 (fwd (ComprAx b) member)))
+        val forward = andI (in_set (hyp [lhs] lhs)) (let_intro [lhs] phi k (andE2 (fwd (ComprIff b) member)))
         (* |- (x = k) --> ((k set) --> (x set))
            [WHY] apart from [[phi]]: the congruence of "set" uses ExisL with an ordinary name,
            which is refused when [[phi]] is in the context. *)
@@ -122,7 +122,7 @@ in
         val inner = And eq phi
         val g = inner :: gl
         val xk = andE1 (hyp g inner)
-        val xIn = bwd (ComprAx b) (andI (use (use setTransfer xk) (andE1 (hyp g rhs))) (andE2 (hyp g inner)))
+        val xIn = bwd (ComprIff b) (andI (use (use setTransfer xk) (andE1 (hyp g rhs))) (andE2 (hyp g inner)))
         val kIn = use (use (allE transfer [k, X, K]) (eqSym xk)) xIn
         val backward = use (impI (let_elim gl phi k kIn)) (andE2 (hyp [rhs] rhs))
       in close (allI vk (DefGen.iff_intro (impI forward) (impI backward))) end

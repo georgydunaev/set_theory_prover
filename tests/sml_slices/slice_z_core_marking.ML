@@ -32,7 +32,7 @@ struct
   val checks = [
     ("A13 is core", exts verum = []),
     ("TarskiAx is core", exts (Thm.TarskiAx ()) = []),
-    ("ComprAx is core", exts (ComprAx (ClassBound vx (mem vx va))) = []),
+    ("ComprIff is core", exts (ComprIff (ClassBound vx (mem vx va))) = []),
     ("rule_extension of a core axiom is NONE", Thm.rule_extension (Thm.prf (Thm.TarskiAx ())) = NONE),
     ("IfDef (D12, the definition of the class conditional) is core",
        exts (Thm.IfDef (mem vx va) (EVar vA) (EVar vB) vz) = []),

@@ -71,7 +71,7 @@ local
   val fromBounds = DefGen.verify "lem_cardinality_inclusion_from_ordinal_bounds"
     (allI vX (allI vD (impI cardInclusion)))
   val context = [bounds,Set D]
-  val lim = SizeLimAx (DefGen.fresh_lvar ())
+  val lim = SizeLimIff (DefGen.fresh_lvar ())
   val iInV = bwd (elem def_universal_class_cert [] D)
                  (andI (hyp context (Set D)) (lift context (A13 (cx []))))
   val smallI = fwd (allE lim [D]) iInV

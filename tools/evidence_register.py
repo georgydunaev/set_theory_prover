@@ -54,8 +54,9 @@ LEAN_MKTD1 = {
     "ExisL": "Sequent.lean Derives.exL", "ExisR": "Sequent.lean Derives.exR",
     "A12": "Sequent.lean Derives.em",
     "Omnis": "Sequent.lean Derives.omnis", "Credo": "Sequent.lean Derives.credo",
-    "ComprAx": "MK.lean MKAx.compr (object-level bodies only)",
-    "LeftInSoundAx": "Sequent.lean Derives.eqSubst", "RightInSoundAx": "Sequent.lean Derives.eqSubst",
+    "ComprElimAx": "MK.lean MKAx.compr (object-level bodies only)",
+    "ComprIntroAx": "MK.lean MKAx.compr (object-level bodies only)",
+    "EqElemAx": "Sequent.lean Derives.eqSubst",
 }
 LEAN_MKTD1_RESULT = "soundness, consistent (Sequent.lean); mk_soundness, mk_consistent (MK.lean)"
 
