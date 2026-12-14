@@ -12,7 +12,7 @@ outline". The nine natural-deduction rules became seven axiom schemas of logic a
 natural deduction is now derived, outside the kernel. Lifted again (operator, 2026-12-13): "add
 function symbols and adjust the axioms, so that each axiom speaks about a term instead of saying
 there exists": the 14 function symbols and 24 axioms below. The veto holds again after these
-changes. Defects may be repaired (operator, 2026-12-13): `SingleValued` and `Injects` now quantify
+changes. Defects may be repaired (operator, 2026-12-13): `SingleValued` and `OneToOne` now quantify
 over sets. Over all classes they were false for every f with some (x,x) in it, because (x,y) = (x,x)
 for a proper class y; replacement did not apply to such an f.
 

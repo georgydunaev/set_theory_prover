@@ -143,11 +143,13 @@ struct
         (Imp (conj (mem (pair x y) f) (mem (pair x z) f), eq y z)))))
     val inductive = abbreviate "Inductive" ["a"]
       (conj (mem empty a) (all_in "x" a (mem (successor x) a)))
+    val one_to_one = abbreviate "OneToOne" ["g"]
+      (all_set "x" (all_set "y" (all_set "z"
+        (Imp (conj (mem (pair x z) g) (mem (pair y z) g), eq x y)))))
     (* some class is an injection of a into b *)
     val injects = abbreviate "Injects" ["a", "b"]
       (ex "g" (conj (use_abbr single_valued [g])
-              (conj (all_set "x" (all_set "y" (all_set "z"
-                      (Imp (conj (mem (pair x z) g) (mem (pair y z) g), eq x y)))))
+              (conj (use_abbr one_to_one [g])
                     (all_in "x" a (ex_in "y" b (mem (pair x y) g))))))
     val transitive = abbreviate "Transitive" ["u"] (all_in "x" u (sub x u))
     val hereditary = abbreviate "Hereditary" ["u"] (all_in "x" u (all "y" (Imp (sub y x, mem y u))))
@@ -165,8 +167,8 @@ struct
     val set_universe = abbreviate "SetUniverse" ["u"] (conj (set u) (use_abbr class_universe [u]))
 
     val abbreviations : abbreviation list =     (* in order of definition *)
-      [is_set, subclass, is_empty, single_valued, inductive, injects, transitive, hereditary,
-       powerful, pairful, tight, class_universe, set_universe]
+      [is_set, subclass, is_empty, single_valued, inductive, one_to_one, injects, transitive,
+       hereditary, powerful, pairful, tight, class_universe, set_universe]
 
     (* t is a subclass of every class a that satisfies the hypotheses hs *)
     fun least t a hs = all a (List.foldr Imp (sub t (v a)) hs)
