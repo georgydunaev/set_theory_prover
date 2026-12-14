@@ -111,6 +111,8 @@ in
   fun tagClash same = negE (at tagsDiffer same) (#2 (pairSplit same))
 end
 end;
+(* used by types/entries.ML *)
+val def_class_sum_cert = ClassSum.def_class_sum_cert;
 
 (* ---- The laws of addition ---- *)
 local

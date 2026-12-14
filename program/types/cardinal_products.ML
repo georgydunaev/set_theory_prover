@@ -97,6 +97,9 @@ in
     in (andE1 h,andE2 h) end
 end
 end;
+(* used by types/entries.ML *)
+val def_class_product_cert = ClassProduct.def_class_product_cert;
+val thm_pair_in_class_product = ClassProduct.thm_pair_in_class_product;
 
 (* ---- The laws of multiplication ---- *)
 local
