@@ -930,6 +930,27 @@ Let F and G have the same domain, which is a set, and let F(i) be strictly small
 @ thm_koenig_cofinality
 Let S be a set whose union contains A, and let every member of S be strictly smaller than A. Then A is strictly smaller than the class of functions from S to A.
 
+@ thm_functions_monotone_values
+Let X be a set and let A inject into B. Then the class of functions from X to A injects into the class of functions from X to B.
+
+@ thm_functions_monotone_domain
+Let Y be a set, let X inject into Y and let A have a member. Then the class of functions from X to A injects into the class of functions from Y to A.
+
+@ thm_functions_size_cong
+Let X and Y be sets of the same cardinality, and let A and B have the same cardinality, where A has a member. Then the class of functions from X to A and the class of functions from Y to B have the same cardinality.
+
+@ thm_functions_into_product
+Let X be a set. The class of functions from X to the product of A and B has the same cardinality as the product of the class of functions from X to A and the class of functions from X to B.
+
+@ thm_functions_on_product
+Let X and Y be sets. The class of functions from the product of X and Y to A has the same cardinality as the class of functions from Y to the class of functions from X to A.
+
+@ thm_functions_on_sum
+Let X and Y be sets. The class of functions from the disjoint sum of X and Y to A has the same cardinality as the product of the class of functions from X to A and the class of functions from Y to A.
+
+@ thm_two_valued_functions
+Let X be a set and let p and q be two different sets. Then the class of functions from X to the pair of p and q has the same cardinality as the power class of X.
+
 @ thm_closed_class_is_tight
 A transitive class that is closed under pairs, power classes and unions of families indexed by its members is tight: its members are exactly its subclasses of smaller size.
 

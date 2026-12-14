@@ -182,6 +182,13 @@ struct
     | "thm_infinite_functions_cardinality" => SOME thm_infinite_functions_cardinality
     | "thm_koenig" => SOME thm_koenig
     | "thm_koenig_cofinality" => SOME thm_koenig_cofinality
+    | "thm_functions_monotone_values" => SOME thm_functions_monotone_values
+    | "thm_functions_monotone_domain" => SOME thm_functions_monotone_domain
+    | "thm_functions_size_cong" => SOME thm_functions_size_cong
+    | "thm_functions_into_product" => SOME thm_functions_into_product
+    | "thm_functions_on_product" => SOME thm_functions_on_product
+    | "thm_functions_on_sum" => SOME thm_functions_on_sum
+    | "thm_two_valued_functions" => SOME thm_two_valued_functions
     | "thm_closed_class_is_tight" => SOME thm_closed_class_is_tight
     | "thm_class_universe_iff_grothendieck" => SOME thm_class_universe_iff_grothendieck
     | "thm_class_universe_cardinality" => SOME thm_class_universe_cardinality

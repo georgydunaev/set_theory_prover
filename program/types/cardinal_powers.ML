@@ -35,7 +35,8 @@ local
   open GlobVar ThmWithPrf SeqKit VonNeumannStageKit CardinalKit
 in
   fun subject m = #1 (dest_in (concl m))
-  fun dest_iff f = case f of EInject (HP (TpIff p)) => p | _ => err "equivalence"
+  (* th : forall x. x in D --> P(x),  m : t in D  ==>  P(t) *)
+  fun atMember th m = use (allE (at th m) [subject m]) m
   fun rule (X,A) f = elem def_functions_class_cert [X,A] f
   (* m : f in Functions(X,A) *)
   fun facts (X,A) m =
@@ -66,12 +67,14 @@ local
   open GlobVar ThmWithPrf SeqKit VonNeumannStageKit CardinalKit CardinalMaps ClassProduct InfiniteSquares FunctionsClass
   val law2 = CardinalKit.law2
   fun allIn v D body = Fa v (Impl (In (EVar v) D) (body (EVar v)))
-  fun atMember th m = use (allE (at th m) [subject m]) m
-  (* rule : (forall x. x in D --> P(x)) --> Q,   k : m : x in D ==> P(x)   ==>  Q *)
+  (* rule : (forall x. x in D --> P(x)) --> Q,   k : m : x in D ==> P(x)   ==>  Q
+     k runs at a new variable, since the binder of the rule may be free in an enclosing proof. *)
   fun forMembers rule k =
     let val (xv,body) = dest_fora (#1 (dest_impl (concl rule)))
-        val h = #1 (dest_impl body)
-    in use rule (allI xv (impI (k (hyp (h :: gl_of rule) h)))) end
+        val (_,D) = dest_in (#1 (dest_impl body))
+        val w = DefGen.fresh_var ()
+        val all = allI w (impI (k (hyp (In (EVar w) D :: gl_of rule) (In (EVar w) D))))
+    in use rule (allI xv (allE all [EVar xv])) end
   fun differ p q = Neg (Eq p q)
 in
   val thm_functions_agreeing_sub = law "thm_functions_agreeing_sub" [vX,vf,vg] (fn [X,f,g] =>
