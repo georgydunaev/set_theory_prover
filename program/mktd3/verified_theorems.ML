@@ -865,15 +865,14 @@ struct
        "theorem" - a theorem of MKTD1, assumed in MKTD3 until it is derived there; the note names
                    the MKTD1 entry that proves it, or says why the MKTD3 form differs.
      Together with mktdAxiomTable and eliminablePostulates this covers every pst_ and axm_ postulate of
-     globalTheoremContext; the load-time check below refuses an unclassified one. *)
+     globalTheoremContext; the load-time checks below refuse an unclassified postulate and a row for
+     an undeclared one. No row is of kind "theorem" now; the kind stays so that a new one is reported. *)
   val mktd3PostulateTable : (string * string * string) list = [
     ("pst_dneg_elim", "logic", ("double negation elimination (" ^ nameMKTD1 ^ " axm_prop_excluded_middle)")),
     ("pst_peirce", "logic", "Peirce's law"),
     ("pst_funext", "type theory", "function extensionality (" ^ DependentSyntax.largeTypeWord ^ "_0); holds in the set model, where a function is its graph"),
     ("pst_funext_small", "type theory", "function extensionality for a domain in " ^ DependentSyntax.smallTypeWord ^ "_0, the strict form of pst_funext used by " ^ nameMKTD2 ^ "; holds in the model of " ^ nameMKTD2 ^ ", where such a function is a family with a set domain"),
-    ("pst_proof_irrelevance", "type theory", "any two proofs of a proposition are equal; holds in the set model, where Prop = {false, true}"),
-    ("pst_hf_class_preuniverse", "theorem", ("HF = VStageGraph(omega) is a class-preuniverse; open: tightness of HF needs that a subclass smaller than HF is finite and that finite subclasses of HF belong to HF")),
-    ("pst_hf_not_class_universe", "theorem", ("HF = VStageGraph(omega) is not a class-universe, since omega not in HF; the " ^ nameMKTD1 ^ " statement is thm_hf_not_class_universe; the derivation in " ^ nameMKTD3 ^ " is open"))
+    ("pst_proof_irrelevance", "type theory", "any two proofs of a proposition are equal; holds in the set model, where Prop = {false, true}")
   ]
 
   fun postulateClass (c : string) : string option =
@@ -887,6 +886,12 @@ struct
     case List.filter (fn (n, _) => startsWithAx n andalso postulateClass n = NONE) globalTheoremContext of
       [] => ()
     | bad => raise Fail (("Unclassified " ^ nameMKTD3 ^ " postulates (add them to mktdAxiomTable or mktd3PostulateTable): ") ^
+                         String.concatWith ", " (List.map #1 bad))
+
+  val _ =
+    case List.filter (fn (n, _, _) => not (List.exists (fn (m, _) => m = n) globalTheoremContext)) mktd3PostulateTable of
+      [] => ()
+    | bad => raise Fail ("mktd3PostulateTable has rows for undeclared postulates: " ^
                          String.concatWith ", " (List.map #1 bad))
 
   (* Equality lemmas are checked without declarations for their old axiom names. *)
