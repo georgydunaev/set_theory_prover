@@ -897,6 +897,15 @@ If omega injects into X and Y injects into X, then the disjoint sum of X and Y h
 @ thm_infinite_class_union
 If omega injects into X and Y injects into X, then the union of X and Y has the same cardinality as X.
 
+@ thm_infinite_union_bound
+X| classes of size at most |X| has size at most |X|, for X infinite|Let omega inject into X. If I injects into X and every member of I injects into X, then the union of I injects into X.
+
+@ thm_countable_union
+If I injects into omega and every member of I injects into omega, then the union of I injects into omega.
+
+@ thm_successor_cardinal_regular
+Let omega inject into X. A subclass of SuccCard(X) that is smaller than SuccCard(X) has its union in SuccCard(X), so it is bounded there. For a proper class X this says that a set of ordinals is bounded in On.
+
 @ thm_closed_class_is_tight
 A transitive class that is closed under pairs, power classes and unions of families indexed by its members is tight: its members are exactly its subclasses of smaller size.
 

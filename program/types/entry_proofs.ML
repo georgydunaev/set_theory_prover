@@ -172,6 +172,9 @@ struct
     | "thm_infinite_class_product" => SOME thm_infinite_class_product
     | "thm_infinite_class_sum" => SOME thm_infinite_class_sum
     | "thm_infinite_class_union" => SOME thm_infinite_class_union
+    | "thm_infinite_union_bound" => SOME thm_infinite_union_bound
+    | "thm_countable_union" => SOME thm_countable_union
+    | "thm_successor_cardinal_regular" => SOME thm_successor_cardinal_regular
     | "thm_closed_class_is_tight" => SOME thm_closed_class_is_tight
     | "thm_class_universe_iff_grothendieck" => SOME thm_class_universe_iff_grothendieck
     | "thm_class_universe_cardinality" => SOME thm_class_universe_cardinality
