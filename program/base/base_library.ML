@@ -1,5 +1,5 @@
 (* program/base/base_library.ML: BASE for the proof search of class_prover.ML, and the list of proved theorems.
-   Load after base_theorems.ML and class_prover.ML. Untrusted.
+   Load after base_pairs.ML and class_prover.ML. Untrusted.
 
    Statements are written in the surface syntax of class_prover.ML, where defined notions stay
    folded. form_of expands them; a definition is notation and adds no principle. *)
@@ -133,7 +133,7 @@ struct
   end
 end;
 
-structure BaseProver = ClassProver (BaseHilbert);
+structure BaseSearch = ClassProver (BaseHilbert);
 
 (* Notation for statements *)
 infix 7 IN NOTIN == SUB
@@ -237,35 +237,46 @@ struct
       else raise BaseHilbert.HILBERT ("another statement: " ^ name)
     fun axiom name statement = add name statement (BaseKernel.axiom name)
 
-    (* prove a statement from named lemmas; unfold: the predicates that the search unfolds;
-       opaque: the terms whose members it does not unfold; depth: lemma instances on a branch *)
-    fun prove_with {unfold, opaque, depth} name lemmas statement =
+    (* prove a statement from named lemmas. tries: searches tried in turn, each with the predicates
+       it unfolds, the terms whose members it does not unfold ("*": all), the number of lemma
+       instances on a branch and a limit of steps *)
+    type search = {unfold : string, opaque : string, depth : int, steps : int, directed : bool}
+    fun prove_with (tries : search list) name lemmas statement =
       let
-        val _ = (BaseProver.unfolding := words unfold; BaseProver.opaque := words opaque)
         val used = List.map get (words lemmas)
         val start = Time.now ()
-        val dummy = BaseKernel.axiom "extensionality"
-        fun fail why =
-          if !developing then
-            (print ("@@FAIL " ^ name ^ ": " ^ why ^ "\n"); failures := name :: !failures;
-             table := (name, (statement, NONE)) :: !table)
-          else raise BaseHilbert.HILBERT (name ^ ": " ^ why)
-        val result =
-          if List.exists (fn (_, th) => not (Option.isSome th)) used
-          then (if BaseProver.provable statement (List.map #1 used) depth then Found NONE else Open "not found")
-          else (case BaseProver.prove statement (List.map (fn (p, th) => (p, Option.getOpt (th, dummy))) used) depth of
-                  NONE => Open "not found" | th => Found th)
-               handle BaseProver.Limit => Open "step limit" | BaseHilbert.HILBERT m => Open ("replay: " ^ m)
+        fun search {unfold, opaque, depth, steps, directed} =
+          (BaseSearch.directed := directed; BaseSearch.unfolding := words unfold; BaseSearch.opaque := words opaque; BaseSearch.max_steps := steps;
+           (if List.exists (fn (_, th) => not (Option.isSome th)) used
+            then (if BaseSearch.provable statement (List.map #1 used) depth then Found NONE else Open "not found")
+            else (case BaseSearch.prove statement (List.map (fn (p, th) => (p, Option.valOf th)) used) depth of
+                    NONE => Open "not found" | th => Found th))
+           handle BaseSearch.Limit => Open "step limit" | BaseHilbert.HILBERT m => Open ("replay: " ^ m))
+        fun first why [] = Open why
+          | first why (t :: r) = (case search t of Open w => first (why ^ " " ^ w) r | found => found)
+        val result = first "" tries
         val seconds = Time.toReal (Time.- (Time.now (), start))
         val _ = if !developing andalso seconds > !timing
                 then print (name ^ " " ^ Real.fmt (StringCvt.FIX (SOME 1)) seconds ^ " s\n") else ()
       in
         case result of
-          Open why => fail why
+          Open why =>
+            if !developing then
+              (print ("@@FAIL " ^ name ^ ":" ^ why ^ "\n"); failures := name :: !failures;
+               table := (name, (statement, NONE)) :: !table)
+            else raise BaseHilbert.HILBERT (name ^ ":" ^ why)
         | Found (SOME th) => add name statement th
         | Found NONE => table := (name, (statement, NONE)) :: !table
       end
-    fun prove name lemmas statement = prove_with {unfold = "Sub", opaque = "", depth = 5} name lemmas statement
+    (* folded: only the lemmas and first-order logic; open: class terms and the named predicates too *)
+    fun folded d unfold = {unfold = unfold, opaque = "*", depth = 7, steps = 40000, directed = d}
+    fun opened d unfold = {unfold = unfold, opaque = "pair", depth = 6, steps = 100000, directed = d}
+    val prove = prove_with [folded true "", folded true "Sub", opened true "Sub", folded false "Sub", opened false "Sub"]
+    fun unfold_all names = prove_with [folded true names, opened true names, folded false names, opened false names]
+    (* a theorem of base_pairs.ML in surface syntax *)
+    fun pairs_theorem name statement =
+      case List.find (fn (m, _) => m = name) BasePairs.theorems of
+        SOME (_, th) => add name statement th | NONE => raise BaseHilbert.HILBERT ("no theorem " ^ name)
     fun theorems () = List.rev (List.mapPartial (fn (name, (_, th)) => Option.map (fn t => (name, t)) th) (!table))
   end
 end;

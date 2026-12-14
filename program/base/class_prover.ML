@@ -259,7 +259,7 @@ struct
   (* search options *)
   val unfolding : string list ref = ref []
   val opaque : string list ref = ref []
-  fun is_in x l = List.exists (fn y => y = x) l
+  fun is_in x l = List.exists (fn y => y = x orelse y = "*") l   (* "*": every name *)
   fun head p =
     case p of
       Pred (g, ts) =>
@@ -284,7 +284,30 @@ struct
     | Def (g, _) => not (is_in g (!opaque)) andalso Option.isSome (H.class_body g)
     | _ => false
 
-  datatype branch = Branch of {lits : fm list, betas : (fm * fm * (fm -> bool)) list, gammas : fm list, used : int}
+  (* directed: a lemma instance must be connected to a literal that the last instance added *)
+  val directed = ref true
+  fun identical (p, q) =
+    let
+      fun tms (ss, ts) = ListPair.all tm (ss, ts)
+      and tm (s, t) =
+        case (deref s, deref t) of
+          (V (m, _, _), V (n, _, _)) => m = n
+        | (N (x, _), N (y, _)) => x = y
+        | (B i, B j) => i = j
+        | (Def (f, ss), Def (g, ts)) => f = g andalso tms (ss, ts)
+        | (Cls a, Cls b) => identical (a, b)
+        | _ => false
+    in
+      case (p, q) of
+        (Fals, Fals) => true
+      | (Mem (a, b), Mem (c, d)) => tm (a, c) andalso tm (b, d)
+      | (Equ (a, b), Equ (c, d)) => tm (a, c) andalso tm (b, d)
+      | (To (a, b), To (c, d)) => identical (a, c) andalso identical (b, d)
+      | (Al a, Al b) => identical (a, b)
+      | (Pred (f, ss), Pred (g, ts)) => f = g andalso tms (ss, ts)
+      | _ => false
+    end
+  fun about_set (To (Pred ("Set", _), Fals)) = true | about_set _ = false
 
   (* ways in which two literals contradict each other: an action and a replay *)
   fun clash l m =
@@ -392,7 +415,7 @@ struct
   fun count () = (steps := !steps + 1; if !steps > !max_steps then raise Limit else ())
 
   (* go todo branch k: closes the branch with the formulas todo added; k receives the replay *)
-  fun go budget [] (br as {lits, betas, gammas, used}) k =
+  fun go budget [] (br as {lits, betas, gammas, used, old}) k =
         (case betas of
            [] => gamma budget br k
          | _ =>
@@ -404,7 +427,7 @@ struct
                    if closed_now (non a) orelse closed_now b then SOME ((a, b), List.revAppend (seen, r))
                    else pick ((a, b) :: seen) r
              val ((a, b), rest) = case pick [] betas of SOME x => x | NONE => (List.last betas, List.take (betas, List.length betas - 1))
-             val br' = {lits = lits, betas = rest, gammas = gammas, used = used}
+             val br' = {lits = lits, betas = rest, gammas = gammas, used = used, old = old}
              val swapped = closed_now b
              val (first, second) = if swapped then (b, non a) else (non a, b)
            in
@@ -412,11 +435,11 @@ struct
                let val (ra, rb) = if swapped then (p2, p1) else (p1, p2)
                in split a b ra rb end)))
            end)
-    | go budget (p :: todo) (br as {lits, betas, gammas, used}) k =
+    | go budget (p :: todo) (br as {lits, betas, gammas, used, old}) k =
         (count ();
          case head p of
            Fals => k (fn () => hyp Fals)
-         | Al b => go budget todo {lits = lits, betas = betas, gammas = gammas @ [Al b], used = used} k
+         | Al b => go budget todo {lits = lits, betas = betas, gammas = gammas @ [Al b], used = used, old = old} k
          | q as To (a, Fals) =>
              (case head a of
                 Fals => go budget todo br k
@@ -457,7 +480,7 @@ struct
                     end
                   else lit budget (non (Equ (s, t))) todo br k
               | a' => lit budget (non a') todo br k)
-         | To (a, b) => go budget todo {lits = lits, betas = (a, b) :: betas, gammas = gammas, used = used} k
+         | To (a, b) => go budget todo {lits = lits, betas = (a, b) :: betas, gammas = gammas, used = used, old = old} k
          | q as Mem (s, t) =>
              (case members s t of
                 NONE => lit budget q todo br k
@@ -510,7 +533,7 @@ struct
     else lit budget (Equ (s, t)) todo br k
 
   (* replace the name x by t in the whole branch; forward: the equation is x = t, else t = x *)
-  and eliminate budget x t forward q todo {lits, betas, gammas, used} k =
+  and eliminate budget x t forward q todo {lits, betas, gammas, used, old} k =
     let
       val changed : (fm * fm) list ref = ref []          (* with "!e" for x, with t for x *)
       fun rep p =
@@ -530,7 +553,7 @@ struct
       val keep = List.map #1 (List.filter (not o #2) lits')
       val again = List.map #1 (List.filter #2 lits')
     in
-      go budget (again @ todo') {lits = keep, betas = betas', gammas = gammas', used = used} (fn r => k (fn () =>
+      go budget (again @ todo') {lits = keep, betas = betas', gammas = gammas', used = used, old = 0} (fn r => k (fn () =>
         let
           val tt = kert t
           val xx = H.term_of (N (x, 0))
@@ -549,7 +572,7 @@ struct
         let val ok = attempt act val same = List.length (!trail) = n in undo n; ok andalso same end
     in List.exists test (self l) orelse List.exists (fn m => List.exists test (clash l m)) lits end
 
-  and lit budget l todo {lits, betas, gammas, used} k =
+  and lit budget l todo {lits, betas, gammas, used, old} k =
     let
       val options = self l @ List.concat (List.map (clash l) lits)
       val n = List.length (!trail)
@@ -563,10 +586,10 @@ struct
       case grounds options of
         SOME rep => k rep
       | NONE => try options orelse
-                go budget todo {lits = l :: lits, betas = betas, gammas = gammas, used = used} k
+                go budget todo {lits = l :: lits, betas = betas, gammas = gammas, used = used, old = old} k
     end
 
-  and gamma budget (br as {lits, betas, gammas, used}) k =
+  and gamma budget (br as {lits, betas, gammas, used, old}) k =
     let
       val n = List.length (!trail)
       (* refute the disjuncts of a path, the one at position j first *)
@@ -575,8 +598,12 @@ struct
           val premises = List.mapPartial (fn Arrow (a, _) => SOME (non a) | _ => NONE) steps
           val parts = premises @ [final]
           val m = List.length parts
-          val order = j :: List.filter (fn i => i <> j) (List.tabulate (m, fn i => i))
-          val br' = {lits = lits, betas = [], gammas = gammas, used = used'}
+          val others = List.filter (fn i => i <> j) (List.tabulate (m, fn i => i))
+          (* [WHY] "Set ?x" fits every set, so it is refuted last, when x is known *)
+          val (late, soon) = List.partition (fn i => about_set (List.nth (parts, i))) others
+          val order = j :: soon @ late
+          val repeated = List.exists (fn p => List.exists (fn l => identical (p, l)) lits) parts
+          val br' = {lits = lits, betas = [], gammas = gammas, used = used', old = List.length lits}
           fun each [] done = k (fn () =>
                 let
                   fun get i = #2 (Option.valOf (List.find (fn (i', _) => i' = i) done)) ()
@@ -597,7 +624,9 @@ struct
                   end handle Short s => s
                 end)
             | each (i :: r) done = go budget [List.nth (parts, i)] br' (fn p => each r ((i, p) :: done))
-        in each order [] end
+        in not repeated andalso each order [] end
+      (* the literals to which an instance may be connected *)
+      val fresh = let val m = List.length lits - old in if !directed andalso old > 0 andalso m > 0 then List.take (lits, m) else lits end
       fun use_gamma g =
         let
           fun path (steps, final) =
@@ -614,7 +643,7 @@ struct
                         let fun t [] = false
                               | t ((act, _) :: r) =
                                   (attempt act andalso (run g steps final j used' orelse (undo mark; false))) orelse t r
-                        in t (self h @ List.concat (List.map (clash h) lits)) end
+                        in t (self h @ List.concat (List.map (clash h) fresh)) end
                     in List.exists with_head (links d) orelse connect (j + 1) r end
             in
               if used' > budget then false
@@ -630,7 +659,7 @@ struct
   fun refute budget formulas = 
     let val result = ref NONE in
       trail := []; 
-      if go budget formulas {lits = [], betas = [], gammas = [], used = 0}
+      if go budget formulas {lits = [], betas = [], gammas = [], used = 0, old = 0}
            (fn r => (result := SOME (r ()); true))
       then !result else NONE
     end
@@ -641,7 +670,7 @@ struct
       fun found d =
         d <= depth andalso
         (stamp := 0; steps := 0; trail := [];
-         go d (non statement :: lemmas) {lits = [], betas = [], gammas = [], used = 0} (fn _ => true) orelse found (d + 1))
+         go d (non statement :: lemmas) {lits = [], betas = [], gammas = [], used = 0, old = 0} (fn _ => true) orelse found (d + 1))
     in found 0 end
 
   (* prove goal lemmas depth: iterative deepening up to depth *)
