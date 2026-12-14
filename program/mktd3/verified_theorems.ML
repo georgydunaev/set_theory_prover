@@ -97,7 +97,6 @@ struct
     thm_49_omega_in_on,
     thm_50_on_ind,
     def_51_is_card,
-    thm_52_omega_card,
     thm_53_on_card,
     thm_54_v_not_card,
     axm_55_tarski_universes,
@@ -377,7 +376,7 @@ struct
      name of the record that states it; the second column is the MKTD1 index entry with the
      same content; all belong to the core (MK with global choice and Tarski's axiom,
      docs/extensions.txt). The laws of logic (pst_false_elim, pst_dneg_elim, pst_peirce) and the
-     facts about particular classes (pst_cardof_*, pst_on_*, pst_ind_*, ...) are not in this table;
+     facts about particular classes (pst_cardof_never_v, pst_on_*, pst_ind_*, ...) are not in this table;
      they are classified by the footprint report (docs/MKTD3_AXIOM_FOOTPRINT.txt). *)
   val mktdAxiomTable : (string * string * string) list = [
     ("axm_extensionality", "thm_extensionality", (nameMKTD1 ^ " proves it; " ^ nameMKTD3 ^ " postulates it")),
@@ -873,8 +872,6 @@ struct
     ("pst_funext", "type theory", "function extensionality (" ^ DependentSyntax.largeTypeWord ^ "_0); holds in the set model, where a function is its graph"),
     ("pst_funext_small", "type theory", "function extensionality for a domain in " ^ DependentSyntax.smallTypeWord ^ "_0, the strict form of pst_funext used by " ^ nameMKTD2 ^ "; holds in the model of " ^ nameMKTD2 ^ ", where such a function is a family with a set domain"),
     ("pst_proof_irrelevance", "type theory", "any two proofs of a proposition are equal; holds in the set model, where Prop = {false, true}"),
-    ("pst_cardof_omega", "theorem", ("|omega| = omega under " ^ nameMKTD1 ^ " def_cardinality; the " ^ nameMKTD1 ^ " core proves this equality (lem_omega_card_eq); in " ^ nameMKTD3 ^ " CardOf (def_cardinality) and the order CardLessEq (def_card_less_eq) are defined; the derivation is open")),
-    ("pst_cardof_on", "theorem", ("|On| = On under " ^ nameMKTD1 ^ " def_cardinality (no ordinal dominates On); in " ^ nameMKTD3 ^ " the equality is open; thm_on_card proves Card(On) separately using V as its witness")),
     ("pst_hf_class_preuniverse", "theorem", ("HF = VStageGraph(omega) is a class-preuniverse; open: tightness of HF needs that a subclass smaller than HF is finite and that finite subclasses of HF belong to HF")),
     ("pst_hf_not_class_universe", "theorem", ("HF = VStageGraph(omega) is not a class-universe, since omega not in HF; the " ^ nameMKTD1 ^ " statement is thm_hf_not_class_universe; the derivation in " ^ nameMKTD3 ^ " is open"))
   ]

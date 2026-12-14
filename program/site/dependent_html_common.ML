@@ -1019,38 +1019,7 @@ fun context_evidence name =
     SOME (_, proof) =>
       htH2 "Proof program" ^ htPreA [htAttr "class" "outline"]
         (linked_term false (fn () => term_to_unicode proof))
-  | NONE =>
-      let
-        val argument =
-          case name of
-            "pst_cardof_omega" =>
-              SOME ("In the intended class model, CardOf takes the intersection of On with all " ^
-                "ordinal sets admitting an injection from the given class. The identity on omega " ^
-                "makes omega one of these ordinals, so the intersection is contained in omega. " ^
-                "Every ordinal below omega is a finite n. An injection of omega into n would " ^
-                "restrict to an injection of n+1 into n. This is impossible by induction: there " ^
-                "is no map from 1 to 0; given an injection from n+2 into n+1, interchange the " ^
-                "image of the last input with the last output and discard both. This leaves an " ^
-                "injection from n+1 into n. Thus every eligible ordinal contains omega as a " ^
-                "subset, by comparison of ordinals. The intersection is exactly omega.")
-          | "pst_cardof_on" =>
-              SOME ("Suppose a class injection sent On into an ordinal set a. Its range is a " ^
-                "subclass of a and hence a set. On that range the inverse is single-valued, " ^
-                "so class replacement in the intended model makes its image On a set. " ^
-                "The union of a set of ordinals is an ordinal; its successor would then " ^
-                "be an ordinal strictly above every member of On, including itself. Hence " ^
-                "no ordinal set admits this injection. Membership in the intersection of " ^
-                "the eligible ordinals is therefore vacuous for every set. Intersecting " ^
-                "with On, as required by the definition of CardOf, gives On.")
-          | _ => NONE
-      in case argument of
-           NONE => ""
-         | SOME proof => htH2 "Proof in the intended class model" ^ htP proof ^
-             htP ("The " ^ !page_system ^ " context still assumes this equality. This argument is a mathematical proof in the model.") ^
-             (if name = "pst_cardof_omega" then htP (htAA
-                 [htAttr "href" "proofs/lem_omega_card_eq.html"] (nameMKTD1 ^ " kernel proof of the corresponding equality"))
-              else "")
-      end
+  | NONE => ""
 fun formula prefix t =
   htDivA [htAttr "class" "formula-unicode"] (html_escape prefix ^ linked_term false (fn () => term_to_unicode t)) ^
   htDivA [htAttr "class" "formula-latex"] ("\\(" ^ str_replace "_" "\\_" prefix ^ linked_term true (fn () => term_to_unicode t) ^ "\\)") ^

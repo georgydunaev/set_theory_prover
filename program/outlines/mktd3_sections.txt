@@ -237,6 +237,9 @@ thm_transfinite_recursion_equation_step
 thm_transfinite_recursion_uniqueness_step
 
 = Cardinals {Cardinals}
+thm_omega_injection_shrinks
+thm_omega_not_card_less_eq_member
+thm_cardinality_of_omega
 thm_omega_card
 thm_on_card
 thm_v_not_card

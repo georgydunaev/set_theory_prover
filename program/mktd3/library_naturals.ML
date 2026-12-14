@@ -235,16 +235,6 @@ struct
                (Exists "K" TClass (Eq (App (Const "CardOf", Var "K")) (Var "C"))))
   }
 
-  (* 52. Omega is Cardinal: Card(Omega) -- Derived by Argon from def_is_card + pst_cardof_omega *)
-  val thm_52_omega_card : TheoremRecord = {
-    id = 52,
-    name = "thm_omega_card",
-    statement = App (Const "Card", Omega),
-    proofProgram =
-      App (Snd (App (#proofProgram def_51_is_card, Omega)),
-        ExIntro ("K", TClass, Eq (App (Const "CardOf", Var "K")) Omega) Omega (Const "pst_cardof_omega"))
-  }
-
   (* 53. Use V as the witness for Card(On). If an injection f sent V into a
      set a, separate from a the outputs of inputs that omit their own output.
      This diagonal is a set. Its image under f gives a contradiction. *)

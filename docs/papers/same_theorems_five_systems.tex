@@ -332,8 +332,9 @@ $\mathrm{LS}$ fails as well.
 In this model $\On$ is $\lambda$, and the class $\On$ is the union of $\omega$ many sets. This is one reason why the theorems on
 cardinals and transfinite recursion of \MKTDone{} cannot be copied to \MKTDthree{} without a new axiom.
 Two restrictions. First, the theorem speaks about the nine axioms as sentences of a theory of classes
-in first-order logic. \MKTDthree{} also postulates some sentences about classes that are meant to be theorems, for example $|\omega|=\omega$ and $|\On|=\On$; the report
-\sourcefile{docs/MKTD3_AXIOM_FOOTPRINT.txt}{docs/MKTD3\_AXIOM\_FOOTPRINT.txt} lists them, and they are not in $A_3$. And \MKTDthree{} has dependent types besides, and we do not prove here that its
+in first-order logic. \MKTDthree{} also postulates two sentences about the class of hereditarily finite sets that are theorems of \MKTDone{}; the report
+\sourcefile{docs/MKTD3_AXIOM_FOOTPRINT.txt}{docs/MKTD3\_AXIOM\_FOOTPRINT.txt} lists them and shows that no accepted theorem of \MKTDthree{} uses them.
+They are not in $A_3$. ($|\omega|=\omega$ and $|\On|=\On$ were postulates too; both are now derived, \libthm{MKTD3}{thm_cardinality_of_omega} and \libthm{MKTD3}{thm_cardinality_of_ordinals}.) And \MKTDthree{} has dependent types besides, and we do not prove here that its
 type theory adds nothing. Secondly, the model shows that replacement is not provable from the list, not that it is refutable: the universe of
 \MKTDone{} satisfies the list and replacement together.
 
