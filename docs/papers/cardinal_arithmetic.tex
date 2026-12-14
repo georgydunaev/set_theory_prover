@@ -444,10 +444,18 @@ inaccessible $\kappa>\alpha$.
 \section{What is checked by a machine}
 
 The names with links are theorems of the \MKTDone{} library. The definitions at the beginning are the
-definitions of the kernel. The library also contains induction on cardinals (\raw{cardinal_induction.ML} in
-\raw{program/types/}), and, for arbitrary classes, the disjoint sum and the product with the laws of
-$\oplus$ and $\otimes$ in the first sentence of Theorem~\ref{thm:laws} (\raw{cardinal_sums.ML},
-\raw{cardinal_products.ML}). The theorem $\kappa\otimes\kappa=\kappa$, the theorems on $\kappa^\mu$ and
+definitions of the kernel. The following theorems belong to the paper's statements:
+\begin{itemize}[nosep]
+\item Theorem~\ref{thm:strong}: \kernelthm{thm_cardinal_induction}.
+\item Theorem~\ref{thm:size}, for a class of sets instead of a formula: \kernelthm{thm_induction_on_set_size}.
+\item The order of sizes: \kernelthm{thm_cantor_bernstein}, \kernelthm{thm_class_size_comparable}, \kernelthm{thm_class_less_iff_cardinality_member}.
+\item Cantor's theorem: \kernelthm{thm_cantor}; the class $\Cn$ is proper: \kernelthm{thm_set_cardinals_proper}.
+\item The least cardinal above a given one: \kernelthm{thm_successor_cardinal_least}.
+\item The laws of $\oplus$ and $\otimes$ in the first sentence of Theorem~\ref{thm:laws}, for arbitrary classes
+(\raw{cardinal_sums.ML}, \raw{cardinal_products.ML}), such as \kernelthm{thm_class_sum_associative}, \kernelthm{thm_class_product_associative}, \kernelthm{thm_class_product_distributive}.
+\item A step towards $\kappa\otimes\kappa=\kappa$, the exhaustion of a ranked class: \kernelthm{thm_exhaustion_by_rank}.
+\end{itemize}
+The other induction principles, the theorem $\kappa\otimes\kappa=\kappa$, the theorems on $\kappa^\mu$ and cofinality, and
 Theorem~\ref{thm:univ} are proved on paper only. In
 \MKTDthree{}, which has no axiom of replacement or limitation of size, the theorems about
 all ordinals and cardinals are not claimed.

@@ -111,9 +111,13 @@ fun strip_ansi s =
     loop 0 []
   end;
 
+(* [WHY] 2026-12-14: "<" begins a tag only before a letter, "/" or "!". Every "<" used to count, so the
+   title "For a set X: X < Y exactly when ..." was published as "For a set X: X". *)
 fun strip_html_tags s =
   let
     val len = String.size s
+    fun tag_at i = i + 1 < len andalso String.sub (s, i) = #"<" andalso
+      (case String.sub (s, i + 1) of #"/" => true | #"!" => true | c => Char.isAlpha c)
     fun skip_tag i =
       if i >= len then i
       else if String.sub(s, i) = #">" then i + 1
@@ -124,7 +128,7 @@ fun strip_html_tags s =
         let
           val c = String.sub(s, i)
         in
-          if c = #"<" then loop (skip_tag (i + 1)) acc
+          if tag_at i then loop (skip_tag (i + 1)) acc
           else loop (i + 1) (c :: acc)
         end
   in

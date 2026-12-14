@@ -201,7 +201,7 @@ $\beta=\sup\classof{\gamma_n}{n\in\omega}$, which exists by replacement and the 
 (c), $F(\beta)=\sup_nF(\gamma_n)=\sup_n\gamma_{n+1}=\beta$, because $\gamma_0\le\gamma_1$ by (b).
 \end{proof}
 
-\section{The sum}
+\section{The sum}\label{sec:sum}
 
 \begin{definition}
 For each ordinal $\alpha$, $\beta\mapsto\alpha+\beta$ is the function of Corollary~\ref{cor:rec3} with
@@ -248,6 +248,15 @@ so $\gamma=\alpha+\beta$. Uniqueness is (a).
 then $\eta<\beta$ by (a). Conversely $\alpha\le\alpha+\beta$, and $\eta<\beta$ gives
 $\alpha+\eta<\alpha+\beta$.
 \end{proof}
+
+\paragraph{In the library.} \MKTDone{} constructs the sum by a general iteration along the ordinals, and
+takes (f) as the basic law: \kernelthm{thm_ordinal_sum_members}. From it follow the clauses of the recursion:
+\kernelthm{thm_ordinal_sum_zero}, \kernelthm{thm_ordinal_sum_successor}, \kernelthm{thm_ordinal_sum_limit}; (a):
+\kernelthm{thm_ordinal_sum_right_monotone}, \kernelthm{thm_ordinal_sum_reflects_order}, \kernelthm{thm_ordinal_sum_left_cancellation}; (b):
+\kernelthm{thm_ordinal_sum_left_monotone}; (c):
+\kernelthm{thm_ordinal_zero_sum}, \kernelthm{thm_ordinal_sum_contains_left}, \kernelthm{thm_ordinal_sum_contains_right}; (d):
+\kernelthm{thm_ordinal_sum_associative}; and the existence in (e):
+\kernelthm{thm_ordinal_subtraction}.
 
 \begin{theorem}[Finite ordinals]\label{thm:finite}
 If $m,n\in\omega$, then $m+n\in\omega$ and $m+n=n+m$. For every ordinal $\alpha$: $1+\alpha=\alpha$ iff
@@ -327,6 +336,13 @@ $\gamma=\alpha\cdot\eta+\xi$ with $\xi<\alpha$ by (e); then $\alpha\cdot\eta\le\
 gives $\eta<\beta$. Conversely, if $\eta<\beta$ and $\xi<\alpha$, then
 $\alpha\cdot\eta+\xi<\alpha\cdot\eta+\alpha=\alpha\cdot\Suc(\eta)\le\alpha\cdot\beta$.
 \end{proof}
+
+\paragraph{In the library.} The product is the iteration of adding $\alpha$ from $0$. The clauses of the
+recursion: \kernelthm{thm_ordinal_product_zero}, \kernelthm{thm_ordinal_product_successor}, \kernelthm{thm_ordinal_product_limit}; (a):
+\kernelthm{thm_ordinal_product_right_monotone}, \kernelthm{thm_ordinal_product_left_monotone}; (b), the first part:
+\kernelthm{thm_ordinal_one_product}; (c): \kernelthm{thm_ordinal_product_distributive}; (d):
+\kernelthm{thm_ordinal_product_associative}; (e):
+\kernelthm{thm_ordinal_division}, \kernelthm{thm_ordinal_division_unique}; (f): \kernelthm{thm_ordinal_product_members}.
 
 \begin{theorem}\label{thm:prodfin}
 If $m,n\in\omega$, then $m\cdot n\in\omega$ and $m\cdot n=n\cdot m$. But
@@ -425,6 +441,13 @@ by Lemma~\ref{lem:normal}(c) for the set $\classof{\beta\gamma}{\gamma<\lambda}$
 
 (e) Induction on $n$ and Theorem~\ref{thm:prodfin}.
 \end{proof}
+
+\paragraph{In the library.} The power is the iteration of multiplying by $\alpha$ from $1$. The clauses of
+the recursion, for $\alpha\ge1$ where the remark above requires it: \kernelthm{thm_ordinal_power_zero}, \kernelthm{thm_ordinal_power_successor}, \kernelthm{thm_ordinal_power_limit}; (a):
+\kernelthm{thm_ordinal_one_power}, \kernelthm{thm_ordinal_power_right_monotone}; (b):
+\kernelthm{thm_ordinal_power_left_monotone}; (c): \kernelthm{thm_ordinal_power_of_sum}; (d):
+\kernelthm{thm_ordinal_power_of_product}. With the convention $0^\beta=1$, (c) and (d) hold there
+for every base. Part (e) is proved on paper only.
 
 \section{The Cantor normal form}
 
