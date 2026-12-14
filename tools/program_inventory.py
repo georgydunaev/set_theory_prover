@@ -120,7 +120,7 @@ ROLES = {
     "site/html_common.ML": ("generator", "shared escaping and file helpers"),
     "site/shared_theorems.ML": ("generator", "which entries of the five systems state the same theorem; the field In Systems"),
     "site/htmltags.ML": ("generator", "the only file that spells HTML tags"),
-    "site/glossary_page.ML": ("generator", "glossary.html from docs/glossary.txt"),
+    "site/glossary_page.ML": ("generator", "glossary and design decisions, one page for each part, from docs/glossary.txt and docs/decisions.txt"),
     "site/symbol_pages.ML": ("generator", "generated/symbols/*.html"),
     "site/symbol_ontology_registry.ML": ("generator", "symbol specifications for the symbol pages"),
     "site/ast_linked_printer.ML": ("generator", "AST-to-linked-text printer"),

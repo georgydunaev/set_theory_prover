@@ -1,100 +1,179 @@
-# Obelisk glossary: the single source of the glossary page (generated/glossary.html).
+# Obelisk glossary: the single source of the pages glossary/<part>.html of the site.
 #
 # Format (read by program/site/glossary_page.ML):
-#   @ id | Term            starts an entry; id is the anchor (lower case, digits, '-')
+#   @ part/id | Term       starts an entry on the page of its part: math, nbgt, base, mktd1,
+#                          mktd2 or mktd3 (tools/site_sections.py); id is the anchor
+#                          (lower case, digits, '-')
 #   other lines            text of the entry; an empty line starts a new paragraph
-#   [[id]] [[id|text]]     link to another glossary entry (must exist)
-#   <<Entry|text>>         link to an index entry page (Entry must be in entry_registry)
+#   [[id]] [[id|text]]     link to another entry: of the same part, or else of the only part that has id
+#   [[part/id|text]]       link to the entry of that part
+#   [[decisions:part/id]]  link to a design decision (docs/decisions.txt)
+#   <<Entry|text>>         link to an MKTD1 entry page (Entry must be in entry_registry)
+#   [site:path|text]       link to a file of the site, for example site:rules/base_rules.pdf
 #   [https://...|text]     external link
 #   lines starting with #  comments (not shown)
 #
 # Rules for the text: say what the word means, nothing else. No claims that are not proved in
-# Obelisk or found in a cited reference. Short sentences.
+# Obelisk or found in a cited reference. Short sentences. An entry is about one part: a word
+# that means different things in two systems has two entries. Mathematics names no system.
 
-@ nbgt | NBGT
-The first of Obelisk's five formal systems for class theory: [[nbg|NBG]] with [[global-choice|global choice]] and Tarski's axiom, stated as a finite list of axioms in classical first-order logic with equality, with function symbols for the classes the axioms provide (pairs, complements, a choice function, universes). Its proof checker is minimalistic and frozen: it is not developed further unless the operator explicitly allows it. It has no class comprehension for formulas that quantify over classes, and Obelisk claims no equivalence between it and [[mktd|MKTD1, MKTD2, MKTD3]]. Program: program/nbgt/nbgt_kernel.ML. It is not the compiler of the .nbg language in program/nbg/.
+# ---- Mathematics (no entry of this part names a system) ----
 
-@ base | BASE
-The second of Obelisk's five formal systems for class theory: [[mk|Morse–Kelley class theory]] with [[global-choice|global choice]] and Tarski's axiom, with as few principles as possible. Its terms are variables, class terms {x | φ(x)} and a choice term. It has no axiom schema: each axiom is a single formula, and class comprehension for all formulas is two axioms with a metavariable, for which a rule puts any formula. Definitions are abbreviations and add no principle. It is frozen, like [[nbgt]]. Program: program/base/base_kernel.ML.
+@ math/formal-system | Formal system
+A precise description of which expressions are statements and which statements are derivable. It consists of a language, the form of its judgements, [[inference-rule|rules of logic]] and a list of [[axiom|axioms]].
 
-@ mktd | MKTD1, MKTD2, MKTD3
-The three formal systems developed in Obelisk, next to the small systems [[nbgt]] and [[base]] ([[mktd1]], [[mktd2]], [[mktd3]]). Their shared core is [[mk|Morse–Kelley class theory]] with [[global-choice|global choice]] and [[tarski-axiom|Tarski's axiom of universes]]. To the core the project adds [[extension|extensions]] of its own, such as [[quotation|quotation]] and reflection on formulas, class-functions and families, and the [[dunaev-pair|Dunaev pair]]. The letters recall Morse, Kelley, Tarski and Dunaev.
+@ math/axiom | Axiom
+A statement that is accepted without proof. An axiom schema is a rule that gives one axiom for each formula, for example class comprehension in [[mk]].
 
-@ extension | Core and extensions
-The core of [[mktd|MKTD1, MKTD2, MKTD3]] is [[mk|Morse–Kelley class theory]] with [[global-choice|global choice]] and [[tarski-axiom|Tarski's axiom]]; the model article of [[mktd1]] lists its axioms. An extension is anything the project adds to the core: a definition (a new symbol defined by a formula, which proves nothing new about the core), notation that can be translated away, or a new principle (for example formulas about derivability). An extension is experimental until it is defined precisely and an argument shows that it adds no inconsistency to the core, together with the other extensions. The list is set_theory_prover/docs/extensions.txt.
+@ math/inference-rule | Inference rule
+An inference rule specifies which conclusion may be drawn from given premises. For example, modus ponens gives ψ from φ → ψ and φ.
 
-Obelisk develops class theory in separate [[formal-system|formal systems]], [[mktd1]], [[mktd2]] and [[mktd3]].
+@ math/derivation | Derivation
+A tree of applications of [[inference-rule|inference rules]] whose root is the statement proved and whose leaves are axioms or hypotheses.
 
-@ mk | Morse–Kelley class theory (MK)
+@ math/kernel | Kernel
+The small part of a proof checker that decides whether a proof is correct. All other parts (libraries, search procedures, page generators) can only propose proofs, and the kernel checks them.
+
+@ math/lcf | LCF approach
+A design for proof checkers, named after the LCF system of Robin Milner (1972). Theorems are values of an abstract type, and the only functions that create such values are the inference rules. A program can therefore obtain a theorem only by applying rules.
+
+Reference: [https://en.wikipedia.org/wiki/Logic_for_Computable_Functions|Wikipedia: Logic for Computable Functions].
+
+@ math/trusted-base | Trusted computing base
+The parts of a proof checker that must be correct for an accepted proof to be correct: the [[kernel]], the axioms and postulates it assumes, and the compiler that runs it. Everything else can only propose proofs. For Obelisk the compiler is Poly/ML, and the exact list is section 13 of [https://github.com/georgydunaev/set_theory_prover/blob/main/FACTBOOK.md|the FACTBOOK].
+
+@ math/propositions-as-types | Propositions as types
+The reading of logic in which a proposition is a type, and a proof of it is a term of that type. For example, a proof of "A implies B" is a function that turns proofs of A into proofs of B.
+
+Reference: [https://en.wikipedia.org/wiki/Curry%E2%80%93Howard_correspondence|Wikipedia: Curry–Howard correspondence].
+
+@ math/mk | Morse–Kelley class theory (MK)
 A theory whose objects are [[class|classes]]. Its characteristic axiom is class comprehension: for every formula φ(x) the class {x | φ(x)} exists; its elements are exactly the [[set|sets]] x with φ(x). In MK the formula φ may quantify over all classes, not only over sets. Compare [[nbg]].
 
 Reference: [https://en.wikipedia.org/wiki/Morse%E2%80%93Kelley_set_theory|Wikipedia: Morse–Kelley set theory].
 
-@ nbg | NBG (von Neumann–Bernays–Gödel class theory)
-A class theory like [[mk|MK]], except that class comprehension {x | φ(x)} is allowed only when every quantifier in φ ranges over sets. Every theorem of NBG is a theorem of MK. NBG can also be stated with finitely many axioms instead of the comprehension schema, as in [[nbgt]].
+@ math/nbg | NBG (von Neumann–Bernays–Gödel class theory)
+A class theory like [[mk|MK]], except that class comprehension {x | φ(x)} is allowed only when every quantifier in φ ranges over sets. Every theorem of NBG is a theorem of MK. NBG can also be stated with finitely many axioms instead of the comprehension schema.
 
 Reference: [https://en.wikipedia.org/wiki/Von_Neumann%E2%80%93Bernays%E2%80%93G%C3%B6del_set_theory|Wikipedia: NBG set theory].
 
-@ class | Class
-The only kind of object in the class theory of [[mktd1]]. Every object is a class, and some classes are [[set|sets]]. The basic relation is membership, a ∈ A, read "a is an element of A".
+@ math/class | Class
+The only kind of object in [[mk]] and [[nbg]]. Every object is a class, and some classes are [[set|sets]]. The basic relation is membership, a ∈ A, read "a is an element of A".
 
-@ bound-occurrence | Bound and free occurrences of a variable
-In ∀(V:Class), the quantifier introduces a variable named V. Each use of that variable in its scope refers to this declaration. A nested quantifier can introduce a new variable with the same spelling. A variable occurrence with no enclosing declaration for it is free. The universal class also prints as V and has its own <<def_universal_class|definition>>.
+@ math/set | Set
+A [[class]] that is an element of some class: X is a set if and only if X ∈ Y for some class Y.
 
-@ application | Application
-In MKTD1, F(a) is the value of the class F at the argument a, as specified by <<def_value_at_arg>>. In VStageLaws(V), the parentheses instead enclose the argument of a named predicate. The whole expression is a formula. In MKTD3, applying a term f of type Π(x:A), B(x) to an argument a of type A gives a term of type B(a).
+@ math/proper-class | Proper class
+A [[class]] that is not a [[set]]. Examples: V, the class of all sets, and On, the class of all ordinals. A proper class is not an element of any class.
 
-@ set | Set
-A [[class]] that is an element of some class: X is a set if and only if X ∈ Y for some class Y (<<def_is_set|definition>>).
+@ math/bound-occurrence | Bound and free occurrences of a variable
+In ∀x φ, the quantifier introduces a variable named x. Each use of that variable in its scope refers to this declaration. A nested quantifier can introduce a new variable with the same spelling. A variable occurrence with no enclosing declaration for it is free.
 
-@ proper-class | Proper class
-A [[class]] that is not a [[set]] (<<def_is_proper_class|definition>>). Examples: V, the class of all sets, and On, the class of all ordinals. A proper class is not an element of any class.
+@ math/definition | Definition
+A new symbol introduced by a formula that says what it means. A predicate symbol abbreviates a formula. A constant or function symbol needs a proof that exactly one object has the defining property. Every statement with the new symbol can be translated into one without it, and nothing new is proved about the old symbols. Proofs: [site:papers/math/extension_by_definitions.pdf|Extension by Definitions].
 
-@ class-universe | Class-universe
-A class U with these properties (<<def_class_universe|definition>>): ω ∈ U; every element of U is a subclass of U (transitive); every subclass of an element of U is an element of U (hereditary); the power set of an element of U is an element of U (powerful); for a subclass B of U, B is an element of U exactly when B is strictly smaller than U (tight); and with two elements a, b of U also {a, b} is an element of U (pairful).
+@ math/kuratowski-pair | Kuratowski pair
+The usual ordered pair of sets, {{a, a}, {a, b}}. It requires a and b to be [[set|sets]], because a [[proper-class|proper class]] cannot be an element of {a, a}. The [[dunaev-pair]] is a pair of classes without this restriction.
 
-@ universe | Universe
-A [[class-universe]] that is a [[set]] (<<def_universe|definition>>). Every set belongs to some universe by [[tarski-axiom|Tarski's axiom]].
+@ math/dunaev-pair | Dunaev pair
+An ordered pair of two classes, written (A, B). Write 1 = {∅} and 2 = {∅, {∅}}. Every element a of A is replaced by the set {{{{a}}}, 1}, and every element b of B by {{{{b}}}, 2}; (A, B) is the class of all these sets together with the two markers {∅, 1} and {∅, 2}.
 
-The textbook notion is the Grothendieck universe: [https://en.wikipedia.org/wiki/Grothendieck_universe|Wikipedia: Grothendieck universe]. The universes here are the Grothendieck universes that contain ω (<<thm_class_universe_iff_grothendieck|theorem>>).
-
-@ tarski-axiom | Tarski's axiom
-The axiom that every [[set]] is an element of some [[universe]] (<<axm_tarski_universes|axiom>>).
-
-@ global-choice | Global choice
-The axiom that makes choices for all sets at once: for every [[object-level]] formula φ, if some [[set]] satisfies φ, then εx.φ is such a set (<<axm_global_choice|axiom>>). Here ε is a binder of the language: εx.φ is a class term. Nothing is said about εx.φ when no set satisfies φ. Global choice is part of the core.
-
-@ dunaev-pair | Dunaev pair
-The ordered pair defined in [[mktd1]], written (A, B) (<<def_dunaev_ordered_pair|definition>>). Write 1 = {∅} and 2 = {∅, {∅}}. Every element a of A is replaced by the set {{{{a}}}, 1}, and every element b of B by {{{{b}}}, 2}; (A, B) is the class of all these sets together with the two markers {∅, 1} and {∅, 2}.
-
-Only the elements of A and B are used, never A and B themselves, so A and B may be [[proper-class|proper classes]]. Proved in Obelisk: (A, B) = (C, D) implies A = C and B = D.
+Only the elements of A and B are used, never A and B themselves, so A and B may be [[proper-class|proper classes]]. The pair determines its parts: (A, B) = (C, D) implies A = C and B = D.
 
 Compare [[kuratowski-pair]].
 
-@ class-list | Class list
-A finite list of classes built from tagged copies, so that its members may be [[proper-class|proper classes]] (<<def_class_lists|list predicate>> uses <<def_mark|coordinate markers>>). With mark(A, n) = {{∅, n}} ∪ { {{{{a}}}, n} | a ∈ A }: [] = ∅, [A] = mark(A, 1), and [A, B] = mark(A, 1) ∪ mark(B, 2). The two-element list [A, B] is the [[dunaev-pair|Dunaev pair]] (A, B).
+@ math/class-list | Class list
+A finite list of classes built from tagged copies, so that its members may be [[proper-class|proper classes]]. With mark(A, n) = {{∅, n}} ∪ { {{{{a}}}, n} | a ∈ A }: [] = ∅, [A] = mark(A, 1), and [A, B] = mark(A, 1) ∪ mark(B, 2). The two-element list [A, B] is the [[dunaev-pair|Dunaev pair]] (A, B).
 
-@ context | Context
-The list of hypotheses of a statement. In [[mktd1|MKTD1]] a context C is a finite list of formulas [φ₁, …, φₙ], and (𝒯, C ⊢ φ) says that φ follows from them. In [[mktd3|MKTD3]] a context lists variables and hypotheses together with their types.
+@ math/class-universe | Class-universe
+A class U with these properties: ω ∈ U; every element of U is a subclass of U (transitive); every subclass of an element of U is an element of U (hereditary); the power set of an element of U is an element of U (powerful); for a subclass B of U, B is an element of U exactly when B is strictly smaller than U (tight); and with two elements a, b of U also {a, b} is an element of U (pairful).
 
-@ kuratowski-pair | Kuratowski pair
-The usual ordered pair of sets, {{a, a}, {a, b}} (<<def_kuratowski_pair|definition>>). It requires a and b to be [[set|sets]], because a [[proper-class|proper class]] cannot be an element of {a, a}. [[mktd1]] uses [[dunaev-pair|Dunaev pairs]] instead.
+@ math/universe | Universe
+A [[class-universe]] that is a [[set]]. Every set belongs to some universe by [[tarski-axiom|Tarski's axiom]].
 
-@ formal-system | Formal system
-A precise description of which expressions are statements and which statements are derivable. In Obelisk a formal system consists of a [[framework]] and a list of [[axiom|axioms]].
+The textbook notion is the Grothendieck universe: [https://en.wikipedia.org/wiki/Grothendieck_universe|Wikipedia: Grothendieck universe]. The universes here are the Grothendieck universes that contain ω.
 
-@ framework | Framework
-The logical part of a [[formal-system|formal system]]: the language, the form of its judgments and the rules of logic, without the axioms of class theory. Obelisk has two:
+@ math/tarski-axiom | Tarski's axiom
+The axiom that every [[set]] is an element of some [[universe]].
 
-MKTD1-framework: a classical sequent calculus. Its judgments have the form (𝒯, C ⊢ φ), read "in the [[theory-symbols|theory]] T, the formula φ follows from the hypotheses C". The language can quote its own formulas ([[quotation]]).
+@ math/global-choice | Global choice
+The axiom that makes choices for all sets at once. With a choice term ε it says: if some [[set]] satisfies φ, then εx.φ is such a set. Nothing is said about εx.φ when no set satisfies φ. Another form says that one class is a function that picks an element of every nonempty set.
 
-MKTD3-framework: a dependent type theory. Its judgments have the form p : A, read "p is a proof of the proposition A" ([[propositions-as-types]]).
+@ math/size-limitation | Limitation of size
+An axiom that says which classes are [[set|sets]] by comparing their size with the class V of all sets. The cardinal form: X is a set if and only if |X| is smaller than |V|. The strong form: X is a [[proper-class|proper class]] if and only if V injects into X. The two are compared in [site:papers/math/union_and_size.pdf|The Union Axiom and Limitation of Size].
 
-@ axiom | Axiom
-A statement that is accepted without proof. In Obelisk every axiom is built into a [[kernel]]; its entry has a status that begins with "Postulated" ([[status]]).
+# ---- NBGT ----
 
-@ mktd1 | MKTD1
-The third of Obelisk's five formal systems for class theory. The name is used in three precise forms:
+@ nbgt/nbgt | NBGT
+A formal system for [[math/nbg|NBG]] with [[math/global-choice|global choice]] and [[math/tarski-axiom|Tarski's axiom]], stated as a finite list of axioms in classical first-order logic with equality. [[function-symbol|Function symbols]] name the classes the axioms provide. It has no class comprehension for formulas that quantify over classes, and Obelisk claims no equivalence between it and its other systems.
+
+Its proof checker is minimalistic and frozen: it is not developed further unless the operator explicitly allows it. Program: program/nbgt/nbgt_kernel.ML. It is not the compiler of the .nbg language in program/nbg/.
+
+@ nbgt/theorem | Theorem
+A formula without hypotheses, ⊢ φ, that the [[kernel]] has built from the axioms by its two rules. Its free names stand for arbitrary classes.
+
+@ nbgt/kernel | Kernel
+The file program/nbgt/nbgt_kernel.ML, which loads nothing: the language, the axioms, the axiom schemas of logic and the rules modus ponens (mp) and generalisation (gen). Natural deduction is derived from them outside the kernel: a mistake there can make a proof fail, but not prove a false theorem. See [[math/lcf]].
+
+@ nbgt/function-symbol | Function symbol
+A symbol that takes classes to a class, such as {a, b}, the complement of a, dom(a), ω, ε(a) and U(a). Each is specified by axioms about the term it forms, so no axiom only says that some class exists. The list is in the [site:syntaxes/nbgt_syntax.pdf|Syntax of NBGT].
+
+@ nbgt/abbreviation | Abbreviation
+A name for a term or a formula with parameters, such as Set(x) for ∃y. x ∈ y. It is not a symbol of the language: a theorem about Set(x) is a theorem about ∃y. x ∈ y.
+
+@ nbgt/set | Set
+Set(x) abbreviates ∃y. x ∈ y: x is an element of some class. See [[math/set]].
+
+@ nbgt/pair | Pair
+The pair ⟨x, y⟩ is the [[math/kuratowski-pair]] {{x, x}, {x, y}}. A [[math/proper-class]] is an element of nothing, so for a set x and a proper class y the pair ⟨x, y⟩ is ⟨x, x⟩. For this reason "single-valued" and "one-to-one" speak only about sets.
+
+@ nbgt/choice-symbol | ε(a)
+ε(a) is an element of a if a is a nonempty set. The axioms say nothing about ε(a) for other classes a.
+
+@ nbgt/universe-symbol | U(x)
+U(x) is the least [[math/universe]] that contains the set x. Tarski's axiom says that U(x) is a universe; two more axioms say that x is its element and that it is included in every other universe with x as an element. The axioms say nothing about U(x) for a proper class x.
+
+@ nbgt/locally-nameless | Bound variable
+The way bound variables are stored: as a number that counts the quantifiers between the variable and its own quantifier. Formulas that differ only in the names of bound variables are then equal, and a substitution cannot capture a variable.
+
+# ---- BASE ----
+
+@ base/base | BASE
+A formal system for [[math/mk]] with [[math/global-choice|global choice]] and [[math/tarski-axiom|Tarski's axiom]], with as few principles as possible. Its terms are variables, [[class-term|class terms]] {x | φ(x)} and a [[choice-term]]. It has no axiom schema: each axiom is a single formula, and class comprehension for all formulas is two axioms with a [[metavariable]].
+
+It is frozen: it is not developed further unless the operator asks for it. Program: program/base/base_kernel.ML.
+
+@ base/theorem | Theorem
+A formula without hypotheses, ⊢ φ, that the [[kernel]] has built from the axioms by its rules. Its free names stand for arbitrary classes, and its [[metavariable|metavariables]] for arbitrary formulas.
+
+@ base/kernel | Kernel
+The file program/base/base_kernel.ML, which loads nothing: the language, the axioms and four rules, which are modus ponens (mp), generalisation (gen), [[substitution]] of a term (inst_term) and of a formula (inst_meta). Natural deduction is derived from them outside the kernel: a mistake there can make a proof fail, but not prove a false theorem. See [[math/lcf]].
+
+@ base/metavariable | Metavariable
+A letter that stands for a formula. F(t₁, …, tₙ) stands for a formula about the terms t₁, …, tₙ. One axiom with a metavariable takes the place of an axiom schema. "x is not free in P" needs no check: P has no argument, so a formula put for it cannot refer to x.
+
+@ base/substitution | Substitution
+The rule inst_term puts a term for a free name, and the rule inst_meta puts a formula for a [[metavariable]]. Neither can capture a variable, because bound variables are numbers and free ones are names.
+
+@ base/class-term | Class term
+{x | φ(x)} is the class of all [[set|sets]] x with φ(x). The formula φ may quantify over all classes. The theorem class_term_unique says that it is the only class with these elements.
+
+@ base/choice-term | Choice term
+ε(a) is an element of a if a is a nonempty set. The axioms say nothing about ε(a) for other classes a.
+
+@ base/abbreviation | Abbreviation
+A definition in BASE is notation: pairs, unions, power classes, ω and universes are written out as [[class-term|class terms]] and formulas. The kernel has no symbol and no rule for them, so a definition adds no principle.
+
+@ base/set | Set
+Set(x) abbreviates ∃y. x ∈ y: x is an element of some class. The axiom set_exists says that there is a set. See [[math/set]].
+
+@ base/pair | Pair
+The pair ⟨a, b⟩ is the [[math/kuratowski-pair]] {{a}, {a, b}}. A [[math/proper-class]] is an element of nothing, so for a set x and a proper class y the pair ⟨x, y⟩ is ⟨x, x⟩. For this reason "single-valued" and "one-to-one" speak only about sets.
+
+# ---- MKTD1 ----
+
+@ mktd1/mktd1 | MKTD1
+A formal system whose [[extension|core]] is [[math/mk]] with [[math/global-choice|global choice]] and [[math/tarski-axiom|Tarski's axiom of universes]]. The letters recall Morse, Kelley, Tarski and Dunaev. The name is used in three precise forms:
 
 MKTD1-framework: the rules of logic of MKTD1 (see [[framework]]).
 
@@ -102,97 +181,88 @@ MKTD1-theory: all statements that can be derived in the MKTD1-framework from the
 
 MKTD1-system: the program that checks such derivations: the [[kernel]] in program/newchecker/ and the theorem library in program/types/, written in Standard ML. Synonym: MKTD1-prover.
 
-@ mktd2 | MKTD2
-The fourth of Obelisk's five formal systems for class theory: a classical dependent type theory in which every type is a predicate on classes, so that it can be modelled inside [[mktd1]] (set_theory_prover/docs/models/mktd2_model.tex). A data function is a family on a class of sets; there is no type of large types. It shares the [[kernel]] of [[mktd3]]: a record is in MKTD2 when the MKTD3 kernel accepts it and a further strict check finds no violation of the MKTD2 rules (set_theory_prover/docs/rules/mktd2_rules.tex). A record with type or predicate parameters is a schema. Every MKTD2 record is also an MKTD3 record.
+@ mktd1/extension | Core and extensions
+The core is [[math/mk]] with [[math/global-choice|global choice]] and [[math/tarski-axiom|Tarski's axiom]]; the [site:models/mktd1_model.pdf|model article] lists its axioms. An extension is anything the project adds to the core: a definition (a new symbol defined by a formula, which proves nothing new about the core), notation that can be translated away, or a new principle (for example formulas about derivability). An extension is experimental until it is defined precisely and an argument shows that it adds no inconsistency to the core, together with the other extensions. The list is set_theory_prover/docs/extensions.txt. It contains [[quotation|quotation]] and reflection on formulas, class-functions and families, and the [[math/dunaev-pair|Dunaev pair]].
 
-@ mktd3 | MKTD3
-The fifth of Obelisk's five formal systems for class theory, called MKTD2 until 2026-12-09. It goes beyond "every type is a predicate on classes" on purpose: it has Class -> Class and the large hierarchy LargeType i. The name is used in three precise forms:
+@ mktd1/framework | Framework
+The logical part of MKTD1: the language, the form of its judgements and the rules of logic, without the axioms of class theory. It is a classical sequent calculus, and its language can quote its own formulas ([[quotation]]).
 
-MKTD3-framework: the rules of logic of MKTD3, a classical dependent type theory (see [[framework]]).
+@ mktd1/sequent | Sequent
+The judgement (𝒯, C ⊢ φ), read "in the [[theory-symbols|theory]] 𝒯, the formula φ follows from the hypotheses C". A [[derivation]] says which rules establish it.
 
-MKTD3-theory: all propositions that have a proof term in the MKTD3-framework from the MKTD3 axioms.
+@ mktd1/context | Context
+The finite list C = [φ₁, …, φₙ] of hypotheses in a [[sequent]] (𝒯, C ⊢ φ). Its members are formulas. The rules compare contexts up to order and repetition.
 
-MKTD3-system: the program that checks such proof terms: the [[kernel]] in program/mktd3/dependent_typechecker.ML and program/mktd3/dependent_eval.ML, with the library program/mktd3/verified_theorems.ML. Synonym: MKTD3-prover.
+@ mktd1/class-notions | Set, class, pair, universe
+The notions of class theory are explained in the part Mathematics. Their statements in MKTD1 are the entries <<def_is_set|set>>, <<def_is_proper_class|proper class>>, <<def_universal_class|universal class V>>, <<def_kuratowski_pair|Kuratowski pair>>, <<def_dunaev_ordered_pair|Dunaev pair>>, <<def_class_lists|class list>> with its <<def_mark|coordinate markers>>, <<def_class_universe|class-universe>>, <<def_universe|universe>>, <<axm_tarski_universes|Tarski's axiom>> and <<axm_global_choice|global choice>>. The formula φ in global choice must be [[object-level]]. The ordered pair of MKTD1 is the [[math/dunaev-pair]].
 
-MKTD1 and MKTD3 (with MKTD2) are never merged. A translation program compares their statements; it does not transfer proofs.
+@ mktd1/application | Application
+F(a) is the value of the class F at the argument a, as specified by <<def_value_at_arg>>. In VStageLaws(V), the parentheses instead enclose the argument of a named predicate, and the whole expression is a formula.
 
-@ kernel | Kernel
-The small part of a proof checker that decides whether a proof is correct. All other parts (libraries, search procedures, page generators) can only propose proofs, and the kernel checks them. Obelisk has one kernel for [[mktd1|MKTD1]] and one for [[mktd3|MKTD3]].
+@ mktd1/kernel | Kernel
+The program in program/newchecker/ that checks derivations. It follows the [[math/lcf]]: the abstract type of theorems is called Thm.
 
-@ lcf | LCF approach
-A design for proof checkers, named after the LCF system of Robin Milner (1972). Theorems are values of an abstract type, and the only functions that create such values are the inference rules. A program can therefore obtain a theorem only by applying rules. The MKTD1 [[kernel]] follows it: the abstract type is called Thm.
+@ mktd1/axiom | Axiom
+A statement that is built into the [[kernel]] and accepted without proof. Its entry has a status that begins with "Postulated" ([[status]]).
 
-Reference: [https://en.wikipedia.org/wiki/Logic_for_Computable_Functions|Wikipedia: Logic for Computable Functions].
-
-@ trusted-base | Trusted computing base
-The parts of Obelisk that must be correct for an accepted proof to be correct: the [[kernel]] of each system, the axioms and postulates it assumes, and the compiler (Poly/ML) that runs it. Everything else can only propose proofs. The exact list is section 13 of [https://github.com/georgydunaev/set_theory_prover/blob/main/FACTBOOK.md|the FACTBOOK].
-
-@ inference-rule | Inference rule
+@ mktd1/inference-rule | Inference rule
 An inference rule specifies which conclusion may be drawn from given premises. In the outline, Rul marks an inference rule. For <<rul_in_t|InT>>, the premise is (ℱ, C ⊢ φ) and the conclusion is (𝒯, C ⊢ φ). Both have the same [[context|hypotheses]] C and formula φ.
 
-@ side-condition | Side condition
+@ mktd1/side-condition | Side condition
 An additional requirement for applying a rule. It can concern an expression or the [[derivation|proof]] of a premise. <<rul_in_t|InT>> checks how the premise was proved. Two proofs of the same statement can therefore give different results when submitted to InT.
 
-@ derivation | Derivation
-A tree of inference-rule applications whose root is the statement proved. The MKTD1 [[kernel]] keeps the tree of every theorem and can check it again from the start.
+@ mktd1/derivation | Derivation
+A tree of inference-rule applications whose root is the statement proved. The [[kernel]] keeps the tree of every theorem and can check it again from the start.
 
-@ propositions-as-types | Propositions as types
-The reading used by [[mktd3|MKTD3]]: a proposition is a type, and a proof of it is a term of that type. For example, a proof of "A implies B" is a function that turns proofs of A into proofs of B.
-
-Reference: [https://en.wikipedia.org/wiki/Curry%E2%80%93Howard_correspondence|Wikipedia: Curry–Howard correspondence].
-
-@ theory-symbols | 𝒯, ℱ, 𝒲
+@ mktd1/theory-symbols | 𝒯, ℱ, 𝒲
 Names of theories that appear inside MKTD1 statements (𝒯, C ⊢ φ):
 
 𝒯 is the base theory: a consistent theory whose axioms a program can list. ℱ is the theory of the [[intended-model|intended model]]: all sentences true in it. 𝒲 is a variable of sort Theory: it can be bound, as in ∀(𝒲 : Theory), and takes the values 𝒯 and ℱ.
 
-@ intended-model | Intended model
+@ mktd1/intended-model | Intended model
 Informally, the universe of classes that the axioms of [[mktd1]] are meant to describe. Precisely, it is one structure M, fixed but arbitrary, of the kind the model article calls admissible: the axioms about classes are true in M, and formulas about syntax and derivability, such as [[holds|Holds]], mean literally what they say. The theory ℱ is the set of all statements true in M. Nothing Obelisk derives depends on which admissible structure is fixed: soundness, once proved, says that every derivable statement is true in all of them. That such a structure exists is assumed, not proved ([[foundational-assumption]]).
 
-@ foundational-assumption | Foundational assumption
+@ mktd1/foundational-assumption | Foundational assumption
 The assumption, stated and not proved, that a structure of the kind required for the [[intended-model|intended model]] exists. It is expected to follow from the consistency of ZFC with a suitable large cardinal (an inaccessible cardinal that is a limit of inaccessible cardinals); the consistency of that theory is itself assumed. Some assumption of this kind cannot be avoided: by Gödel's second incompleteness theorem no consistent theory proves its own consistency. Together with a soundness proof, which is not yet written, it would give the consistency of MKTD1 relative to that set theory, never in an absolute sense.
 
-@ base-sort | Base sort (MKTD1)
+@ mktd1/base-sort | Base sort
 A starting sort of the expression grammar. Class and Type are both base sorts. In ∀(x:Class), x ranges over classes. As a type expression, Class denotes the predicate that holds of every class. Listing Type among the base sorts says how to form expressions; it gives no typing judgment Type : Type. Applying .Expression adds one [[metalevel]].
 
-@ universe-level | Universe level (MKTD3)
-The index i in Typeᵢ. Each universe has type Typeᵢ₊₁. For example, Class : Type₁ and Type₀ : Type₁. The checker rejects Type₀ : Type₀. A [[universe|set-theoretic universe]] is a set satisfying the class-universe conditions; a universe level belongs to the typing rules.
-
-@ metalevel | Metalevel
+@ mktd1/metalevel | Metalevel
 How many layers of syntax a sort has. Values are at metalevel 0: classes, truth values, types. Expressions are at metalevel 1: class terms, and formulas (sort Fm, which is Bool.Expression; the kernel calls it Truth.Expression). A quoted formula ‹φ› is at metalevel 2 (sort Fm.Expression): it is an expression that names a formula. [[quotation|Quotation]] raises the metalevel by one, [[quotation|antiquotation]] lowers it by one, and on closed expressions they are inverse: ⟦‹φ›⟧ is φ.
 
 A letter has two sorts, one metalevel apart. In <<axm_prop_frege>>, (⟦𝛂⟧ ⟶ (⟦𝛃⟧ ⟶ ⟦𝛄⟧)) ⟶ ((⟦𝛂⟧ ⟶ ⟦𝛃⟧) ⟶ (⟦𝛂⟧ ⟶ ⟦𝛄⟧)), the letter 𝛂 stands for a formula (judgement (𝛂 : Fm)); written inside the formula it is an expression of sort Fm.Expression, and ⟦𝛂⟧ is the formula it stands for. This is how an axiom schema takes formulas as its input.
 
 Not to be confused with the [[object-level|stratum]] of a formula: every formula has metalevel 1, whether it speaks about classes or about syntax.
 
-@ quotation | Quotation and antiquotation
+@ mktd1/quotation | Quotation and antiquotation
 Quotation ‹φ› turns the formula φ into an object that other formulas can speak about. Antiquotation ⟦u⟧ is the inverse step: it is the formula that the expression u stands for, and inside a quotation it inserts that formula. Together they let MKTD1 state facts about its own formulas, such as [[holds|Holds]].
 
-@ holds | Holds
+@ mktd1/holds | Holds
 Holds(𝒯, C ⊢ φ) is the formula saying that the statement (𝒯, C ⊢ φ) is derivable. It is a formula about a statement, not about classes.
 
-@ object-level | Object-level and reflective formulas (strata)
+@ mktd1/object-level | Object-level and reflective formulas (strata)
 An object-level formula speaks only about classes: it contains no [[holds|Holds]], no evaluation, no [[quotation|antiquotation]] and no other symbol about syntax (FV, IFV, FFI, Enc). These formulas form stratum 0, written Fm₀. A formula that contains such a symbol is reflective: it speaks about syntax or derivability. Both kinds are formulas of metalevel 1; the stratum is a separate notion from the [[metalevel]].
 
-@ stratification | Stratification
+@ mktd1/stratification | Stratification
 The kernel rule that class comprehension {x | φ} and definitions accept only [[object-level|object-level formulas]] φ (stratum 0): no [[holds|Holds]], no evaluation, no [[quotation|antiquotation]] and no other symbol about syntax. Quantifier instances follow the same rule.
 
 Why: ℱ is the theory of the [[intended-model|intended model]], so it decides every sentence (<<stm_negation_completeness_of_full_theory>>). Suppose the language could form a sentence G that says of itself "G is not provable in ℱ", by the usual diagonal construction, which needs classes defined by formulas about syntax and provability. If ℱ proves G, the rule Omnis (<<rul_omnis>>) gives "G is provable in ℱ", while G says the opposite. If ℱ proves not-G, then "G is provable in ℱ" follows, and the rule Credo (<<rul_soundness_of_full_theory>>) gives G. Either way ℱ would be inconsistent, so the intended model could not exist.
 
 This is an argument about ℱ, not a derivation inside the kernel: the kernel has no rule for stm_negation_completeness_of_full_theory, so it would not derive the contradiction itself. The restriction is one sufficient way to block the diagonal construction; a weaker one, with numbered strata, is the proposal under review.
 
-@ postulate | Unchecked postulate
+@ mktd1/postulate | Unchecked postulate
 A statement the MKTD1 [[kernel]] accepts as an [[axiom]] through its general definition mechanism. The kernel checks that the name is permitted and the statement is closed. It accepts the statement without requiring a [[derivation]]. Proofs that use the statement depend on the postulate, including proofs that use an alias or an earlier theorem proved from it. The verification [[status]] lists these dependencies.
 
-@ entry | Entry
-One numbered item of the Obelisk index: a definition, an axiom, a rule or a theorem. The number has the form section.position, for example thm_omega_cardinal. Every entry has its own page ([[entry-page|how to read it]]).
+@ mktd1/entry | Entry
+One numbered item of the MKTD1 index: a definition, an axiom, a rule or a theorem. The number has the form section.position. Every entry has its own page ([[entry-page|how to read it]]).
 
-@ symbol | Symbol
+@ mktd1/symbol | Symbol
 The word is used in several senses. Each symbol page states which ones apply (row "Kind of Symbol") and the formal system the symbol belongs to (row "Theory": MKTD1, MKTD3 or both).
 
-Symbol of the theory: a predicate, operation or constant of [[mktd|MKTD1, MKTD2, MKTD3]], such as ∈, set, ⊆, ∅, 𝒫, ω. A definition or an axiom says what it means; its page lists these laws.
+Symbol of the theory: a predicate, operation or constant of MKTD1, such as ∈, set, ⊆, ∅, 𝒫, ω. A definition or an axiom says what it means; its page lists these laws.
 
-Logical symbol: a connective, quantifier or binder of the logic, such as ⟶ or ∀, or in MKTD3 a type former such as Π. Inference rules say what it means.
+Logical symbol: a connective, quantifier or binder of the logic, such as ⟶ or ∀. Inference rules say what it means.
 
 Reflective symbol: a symbol that speaks about syntax or derivability, such as [[quotation]] ‹φ›, [[holds|Holds]] or FV; formulas that use one are [[object-level|reflective]].
 
@@ -204,7 +274,7 @@ Printer annotation: [x @ T], shown only in displayed schemata of types.
 
 The colon is a judgement symbol, not a notation and never a symbol of the theory. Inside a binder, (x : A) is a typed variable; in a judgement, (e : S) says that e has sort or type S.
 
-@ status | Status of an entry
+@ mktd1/status | Status of an entry
 What the [[kernel]] knows about an [[entry]]. The status follows from the kind of the entry and from its proof by one rule for all entries:
 
 Verified: the kernel checked a proof of exactly the stated formula.
@@ -223,7 +293,7 @@ Stated (No Kernel Proof Linked): the statement is written down, and no kernel pr
 
 (Depends on Unchecked: …): added to any status when the proof uses an [[postulate|unchecked postulate]], directly or through other theorems; the names are listed.
 
-@ entry-page | Reading an entry page
+@ mktd1/entry-page | Reading an entry page
 The rows of an [[entry]] page, from top to bottom:
 
 Num: the entry number. Title: a short name. Classification: definition, axiom, rule, theorem or statement.
@@ -249,3 +319,85 @@ Kernel Note: a short explanation of the proof and where it is in the code.
 Source Line: where the entry is defined in the source code.
 
 Verification: the [[status]].
+
+# ---- MKTD2 ----
+
+@ mktd2/mktd2 | MKTD2
+A formal system for class theory: a classical dependent type theory in which every type is a predicate on classes, so that it can be modelled inside MKTD1 ([site:models/mktd2_model.pdf|Models of MKTD2]). Its core is [[math/mk]] with [[math/global-choice|global choice]] and [[math/tarski-axiom|Tarski's axiom]]. A data function is a [[family]] on a class of sets, and there is no type of large types.
+
+It has no kernel of its own. A record is in MKTD2 when the [[mktd3/kernel|MKTD3 kernel]] accepts it and the [[strict|strict check]] finds no violation of the [site:rules/mktd2_rules.pdf|rules R1–R7]. Every MKTD2 record is also an MKTD3 record.
+
+@ mktd2/type | Type
+"A is a type" is a judgement, not membership in a type of types. Each type is read in MKTD1 as a formula with one free class variable, that is, as a predicate on classes.
+
+@ mktd2/family | Family
+A function from a class of sets to classes, coded as one class (entry <<def_family>>). An element of a data function type Π(x : A). B is a family on the elements of A.
+
+@ mktd2/set-elemented | Set-elemented type
+A type whose elements are all sets: Set, Nat, Prop, every [[small-type]], and pairs, sums, lists and trees of set-elemented types. Only such a type can be the domain of a data function (rule R1). Class is not set-elemented.
+
+@ mktd2/small-type | Small type
+A type of sort SmallTypeₙ, modelled by a set inside a [[math/universe]] Uₙ. SmallTypeₙ has type SmallTypeₙ₊₁.
+
+@ mktd2/strict | Strict term
+A term that the MKTD3 checker accepts and in which the strict check finds no violation of the rules R1–R7. A record whose statement and proof are strict is an MKTD2 record.
+
+@ mktd2/symbol | Symbol
+A constant whose type takes classes to a strict type, such as Set : Class → Prop or In : Class → Class → Prop. It is never a value and is used only applied (rule R7). Reason: [[decisions:mktd2/symbols|How can MKTD2 have Set : Class → Prop?]]
+
+@ mktd2/schema | Schema
+A record with type parameters (A : LargeType 0, read as "A is a type") or symbol parameters (P : Class → Prop, a letter for a predicate). It stands for each of its instances and is labelled Thm Schema, Axm Schema, and so on (rules R5 and R7).
+
+# ---- MKTD3 ----
+
+@ mktd3/mktd3 | MKTD3
+A formal system for class theory: a classical dependent type theory whose core is [[math/mk]] with [[math/global-choice|global choice]] and [[math/tarski-axiom|Tarski's axiom]]. On purpose it has types that are not predicates on classes: Class → Class and the large hierarchy LargeTypeᵢ. It was called MKTD2 until 2026-12-09. The name is used in three precise forms:
+
+MKTD3-framework: the rules of logic of MKTD3 (see [[framework]]).
+
+MKTD3-theory: all propositions that have a [[proof-term]] in the MKTD3-framework from the MKTD3 axioms.
+
+MKTD3-system: the program that checks such proof terms: the [[kernel]] with the library program/mktd3/verified_theorems.ML. Synonym: MKTD3-prover.
+
+MKTD3 is never merged with MKTD1. A translation program compares their statements; it does not transfer proofs.
+
+@ mktd3/framework | Framework
+The logical part of MKTD3: a dependent type theory. Its judgements have the form p : A, read "p is a proof of the proposition A" or "p is an element of the type A" ([[math/propositions-as-types]]).
+
+@ mktd3/kernel | Kernel
+The type checker in program/mktd3/dependent_typechecker.ML with the evaluator program/mktd3/dependent_eval.ML. The strict check of MKTD2 runs after it.
+
+@ mktd3/context | Context
+An ordered list of typed declarations. In (x : A, h : P(x)), the type of h refers to the earlier variable x. When P(x) is a proposition, h is an assumed proof of it.
+
+@ mktd3/prop | Prop
+The sort of propositions. P : Prop says that P is a proposition. A further term p : P supplies a proof.
+
+@ mktd3/proof-term | Proof term
+A term p with p : P, where P is a proposition: p is a proof of P in the given [[context]]. For example, a function that takes proofs of P to proofs of Q proves that P implies Q.
+
+@ mktd3/pi | Dependent function type (Π)
+A term of type Π(x : A). B(x) takes an argument a of type A and returns a term of type B(a).
+
+@ mktd3/lambda | Lambda abstraction
+The term λ(x : A). t binds x in the body t. Applying it to a substitutes a for x in the body.
+
+@ mktd3/application | Application
+If f has type Π(x : A). B(x) and a has type A, then f(a) has type B(a).
+
+@ mktd3/sigma | Dependent pair type (Σ)
+A pair of type Σ(x : A). B(x) consists of a first component a of type A and a second component of type B(a).
+
+@ mktd3/universe-level | Universe level
+The index i in LargeTypeᵢ. LargeTypeᵢ has type LargeTypeᵢ₊₁; for example, Class : LargeType₁. The checker rejects LargeType₀ : LargeType₀. A [[math/universe|set-theoretic universe]] is a set with closure properties; a universe level belongs to the typing rules.
+
+@ mktd3/symbol | Symbol
+The word is used in several senses. Each symbol page states which ones apply (row "Kind of Symbol").
+
+Symbol of the theory: a predicate, operation or constant of MKTD3, such as ∈, set, ⊆, ∅, 𝒫, ω. A definition or an axiom says what it means.
+
+Logical symbol: a quantifier, binder or type former, such as ∀, Π, Σ or λ. Typing rules say what it means.
+
+Judgement symbol: it forms a judgement, which is not a proposition: the colon in (p : A).
+
+Notation includes punctuation, such as the parentheses in ∀(x : A).

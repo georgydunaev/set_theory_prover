@@ -59,7 +59,7 @@ class PublishPagesTests(unittest.TestCase):
         page = (self.site / "NBGT/index.html").read_text()
         self.assertIn('data-theory="NBGT"', page)
         self.assertIn('href="../MKTD1/index.html"', page)
-        self.assertIn('href="../glossary/full.html"', page)
+        self.assertIn('href="../glossary/nbgt.html"', page)
         self.assertTrue(other.is_file())
         self.assertFalse(stale.exists())
 

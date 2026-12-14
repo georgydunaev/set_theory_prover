@@ -10,9 +10,18 @@ is in `../NOTATION.txt`.
 
 Name the system explicitly: NBGT, BASE, MKTD1, MKTD2 or MKTD3, in prose, labels, and metadata. When several apply, list them with commas only: “MKTD1, MKTD2, MKTD3”, “MKTD1, MKTD3” (operator, 2026-12-09). The order is always NBGT, BASE, MKTD1, MKTD2, MKTD3 (operator, 2026-12-13). NBGT and BASE are listed only where the statement is true of them.
 
+## One document, one part
+
+Every section of the site has up to six parts: Mathematics, NBGT, BASE, MKTD1, MKTD2, MKTD3 (`tools/site_sections.py`). A document, a glossary entry or a design decision belongs to exactly one part (operator, 2026-12-14):
+
+- Mathematics names theories, such as MK or NBG, and no system of Obelisk.
+- What a kernel has checked, and how a system states a theorem, is in a document of that system. It cites the mathematical document for the proof.
+- A word that means different things in two systems has an entry in the glossary of each.
+- Mathematics has a part only where there is mathematical content: not in Syntaxes, Rules and Tutorials.
+
 ## Publication URLs
 
-Give each published resource one URL. When moving or replacing it, update callers and remove the retired path and its redirects. Old names and addresses are not kept anywhere: no redirects, aliases, fallbacks or old-to-new tables; old links may break (operator, 2026-12-09). The system pages live at the site root: `/NBGT/index.html`, `/MKTD1/entries.html`, `/MKTD2/outline.html`, `/MKTD3/outline.html`; the pages about all systems at `/glossary/full.html` and `/decisions/full.html`; data files in `/generated/`. Move a file with `git mv` in a commit of its own before editing it, so that git follows the rename.
+Give each published resource one URL. When moving or replacing it, update callers and remove the retired path and its redirects. Old names and addresses are not kept anywhere: no redirects, aliases, fallbacks or old-to-new tables; old links may break (operator, 2026-12-09). The system pages live at the site root: `/NBGT/index.html`, `/MKTD1/entries.html`, `/MKTD2/outline.html`, `/MKTD3/outline.html`; the glossary and the design decisions at `/glossary/<part>.html` and `/decisions/<part>.html`; data files in `/generated/`. Move a file with `git mv` in a commit of its own before editing it, so that git follows the rename.
 
 ## Generation
 

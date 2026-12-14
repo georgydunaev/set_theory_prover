@@ -252,10 +252,6 @@ fun render_changelog_page () =
     hdr ^ body ^ html_footer
   end;
 
-(* Render the glossary page (generated/glossary.html) from docs/glossary.txt (program/site/glossary_page.ML).
+(* The glossary and the design decisions, one page for each part: (path, html).
    [WHY] one source for what words mean; links to index entries are checked against entry_registry. *)
-fun render_glossary_page () =
-  GlossaryPage.render (List.map (fn (n, _) => n) entry_registry) "../docs/glossary.txt";
-
-fun render_decisions_page () =
-  GlossaryPage.render_decisions (List.map (fn (n, _) => n) entry_registry) "../docs/decisions.txt";
+fun render_glossary_pages () = GlossaryPage.render "../docs" (List.map (fn (n, _) => n) entry_registry);

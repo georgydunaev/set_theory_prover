@@ -21,8 +21,8 @@ set_theory_prover/formal/DEMO_THEOREMS_COMPLETE_PROOFS.md   # demo numbers ("Dem
 */build/*
 obeliskproofassistant.github.io/generated/*
 obeliskproofassistant.github.io/MKTD[123]/*
-obeliskproofassistant.github.io/glossary/full.html   # generated (glossary of all systems)
-obeliskproofassistant.github.io/decisions/full.html  # generated (decisions of all systems)
+obeliskproofassistant.github.io/glossary/[bmn]*.html    # generated (one page for each part)
+obeliskproofassistant.github.io/decisions/[bmn]*.html   # generated (one page for each part)
 *_REPORT.txt
 *_FOOTPRINT.txt
 set_theory_prover/external/Nemotron_opinion.txt    # dated external handoff records earlier numbering

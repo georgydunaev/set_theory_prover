@@ -80,6 +80,8 @@ val _ =
     val _ = (OS.FileSys.mkDir (generated_out_dir ^ "/sections") handle _ => ())
     val _ = (OS.FileSys.mkDir (generated_out_dir ^ "/proofs") handle _ => ())
     val _ = (OS.FileSys.mkDir (generated_out_dir ^ "/data") handle _ => ())
+    val _ = (OS.FileSys.mkDir (generated_out_dir ^ "/glossary") handle _ => ())
+    val _ = (OS.FileSys.mkDir (generated_out_dir ^ "/decisions") handle _ => ())
     val _ = generate_all_personal_symbol_pages ()
     val _ = write_both (system_index_page nameMKTD1) (make_html_header (nameMKTD1, "Reference index", "", false) ^
       htUl (String.concat (map (fn (href, label) => htLi (htAA [htAttr "href" href] label))
@@ -211,10 +213,9 @@ val _ =
     val _ = write_both "symbols.html" (render_symbols_page ())
     val _ = write_both "symbols.md" (render_symbols_markdown ())
 
-    (* 6a. Changelog & Glossary Pages (generated/changelog.html & generated/glossary.html) *)
+    (* 6a. Changelog; glossary and design decisions (glossary/<part>.html, decisions/<part>.html) *)
     val _ = write_both "changelog.html" (render_changelog_page ())
-    val _ = write_both "glossary.html" (render_glossary_page ())
-    val _ = write_both "decisions.html" (render_decisions_page ())
+    val _ = List.app (fn (path, html) => write_both path html) (render_glossary_pages ())
 
     (* 7. Individual Section Pages (generated/sections/sec-1.html .. sec-5.html) *)
     val grouped_for_subpages = group_by_section_base ("../" ^ entries_page) all_kernel_entries

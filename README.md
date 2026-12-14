@@ -183,7 +183,7 @@ use "../examples/guarded_definitions.ML";
 - `FACTBOOK.md`: what the entities are (normative).
 - `NOTATION.txt`: concrete notation in LaTeX, Unicode and ASCII (published on the website).
 - `docs/PRESENTATION_RULES.md`: how the website displays formulas and symbols.
-- `docs/glossary.txt`: the glossary (source of `generated/glossary.html`, built by `program/site/glossary_page.ML`).
+- `docs/glossary.txt`, `docs/decisions.txt`: the glossary and the design decisions (sources of the site pages `glossary/<part>.html` and `decisions/<part>.html`, one for mathematics and one for each system, built by `program/site/glossary_page.ML`).
 - `docs/MATHEMATICAL_POINTS_OF_VIEW.md`, `docs/DECLARATION_OF_PRINCIPLES.md`: design rationale.
 - `PROJECT.dev.md`: workflow and commands for contributors and agents.
 - `docs/REMOVED_DOCUMENTS.md`: what was removed and how to restore it.

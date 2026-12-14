@@ -320,7 +320,7 @@ for t in NBGT BASE MKTD1 MKTD2 MKTD3; do
     SITE_TREES="${SITE_TREES} ${t}"
   fi
 done
-# The pages about all systems (glossary/full.html, decisions/full.html) are published outside
+# The pages glossary/<part>.html and decisions/<part>.html are published outside
 # the system trees; tools/publish_pages.py lists them.
 SITE_TREES="${SITE_TREES} $(python3 "${T}/set_theory_prover/tools/publish_pages.py" --shared-paths)"
 # shellcheck disable=SC2086

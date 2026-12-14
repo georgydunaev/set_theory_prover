@@ -1,120 +1,197 @@
-# Obelisk design decisions: the single source of generated/decisions.html.
-# Same format as docs/glossary.txt (read by program/site/glossary_page.ML); in addition
-# [[glossary:id|text]] links to an entry of the glossary page.
+# Obelisk design decisions: the single source of the pages decisions/<part>.html of the site.
+# Same format as docs/glossary.txt (read by program/site/glossary_page.ML): @ part/id | Question.
+# Here [[id]] links to another decision and [[glossary:id|text]] to a glossary entry (of the
+# same part, or else of the only part that has id; [[glossary:part/id|text]] names the part).
 # Each entry: the question as a reader would ask it, then the answer that is used.
 # Answers were decided on 2026-11-28 from the operator's earlier instructions
 # (index/operator_inputs/SUMMARY.md) where those exist.
+# An entry is about one part. Mathematics names no system. Decisions about the project as a
+# whole are on about.html of the site.
 
-@ names | What do MKTD1-framework, MKTD1-theory and MKTD1-system mean?
+# ---- Mathematics (no entry of this part names a system) ----
+
+@ math/theory | In which theory are the papers about mathematics written?
+Morse–Kelley class theory with global choice; a paper says so where it also uses Tarski's axiom. A paper about mathematics names theories, such as [[glossary:mk|MK]] and [[glossary:nbg|NBG]], and no formal system of Obelisk (operator, 2026-12-14). What a kernel has checked, and how one system states a theorem, is in a paper of that system.
+
+@ math/universe | Is a universe the textbook Grothendieck universe?
+A [[glossary:universe|universe]] is required to contain ω. The textbook definition of a Grothendieck universe asks for transitivity and closure under pairs, power sets and unions of families indexed by elements. These conditions alone do not give ω: they also hold for the empty class and for the class of hereditarily finite sets. With ω ∈ U the two definitions agree.
+
+@ math/size-limitation | Which form of limitation of size is used?
+The cardinal form: X is a set if and only if |X| is smaller than |V|. The strong form says that V injects into every proper class. With Tarski's axiom both follow. Without it the cardinal form does not give the union axiom, and the strong form does ([site:papers/math/union_and_size.pdf|proof]). So the choice relies on Tarski's axiom staying in the core.
+
+@ math/regularity | Which form of the axiom of regularity is used?
+∈-induction for classes: if 𝒫(X) ⊆ X, then V ⊆ X. The textbook axiom says that every nonempty set has an ∈-minimal element. In MK the two forms are equivalent.
+
+@ math/when-to-define | When does a statement get a definition?
+In every theory, when the definition reduces the complexity of statements: it names a notion that a reader knows or that several statements use, and both the definition and the statements become short (operator, 2026-12-14). Not when it only hides a statement: there is no goal of a definition for the statement of each theorem. After the definitions are used, a statement must still say something.
+
+# ---- NBGT ----
+
+@ nbgt/purpose | What is NBGT for, and why is it frozen?
+Operator decision 2026-12-13. It is only a minimalistic implementation of the finite axiomatization of [[glossary:math/nbg|NBG]] with Tarski's axiom. It is frozen: no new features, theorems or refactoring unless the operator explicitly lifts this veto. Defects may be repaired.
+
+@ nbgt/function-symbols | Why does NBGT have function symbols?
+So that each axiom speaks about a term instead of saying that something exists (operator, 2026-12-13). Each class whose existence the usual axioms assert is named by a [[glossary:function-symbol|function symbol]]. ω and U(x) are fixed by two kinds of axioms: one says that the class has the property, the other that it is included in every class with the property.
+
+@ nbgt/hilbert | Why is the calculus of NBGT in Hilbert style?
+The operator asked for fewer rules (2026-12-13). The kernel has axiom schemas of logic and two rules, modus ponens and generalisation. Proofs are still written in natural deduction, which is derived outside the kernel.
+
+@ nbgt/small-axioms | Is an axiom of NBGT ever a conjunction?
+No (operator, 2026-12-13). A symbol with several properties has one axiom for each. An instance of an abbreviation counts as one property, for example Inductive(ω).
+
+@ nbgt/comprehension | Does NBGT have class comprehension?
+No. There is no axiom schema of class theory and no rule that turns a formula into a class. The classes given by formulas whose quantifiers range over sets are built from the function symbols, as in the finite axiomatization of NBG. No equivalence with another system of Obelisk is claimed.
+
+@ nbgt/redundant-axioms | Does NBGT have axioms that follow from the others?
+Yes, infinity, power set and union are kept, although Tarski's axiom makes them redundant. The arguments for this are informal and are not proved in NBGT.
+
+@ nbgt/pairs-of-sets | Why do "single-valued" and "one-to-one" speak only about sets?
+{x, y} is {x} when y is a proper class, so ⟨x, y⟩ = ⟨x, x⟩. Over all classes, a class f that contains some ⟨x, x⟩ would not be single-valued, and replacement would not apply to it. This defect was repaired on 2026-12-13.
+
+# ---- BASE ----
+
+@ base/purpose | What is BASE for, and why is it frozen?
+Operator decision 2026-12-13. It implements [[glossary:math/mk]] with Tarski's axiom with a minimal number of principles: metavariables instead of axiom schemas, class terms and a choice term as the only term formers, no antiquotation, and no metatheorem about itself. It is frozen: it is not developed further unless the operator asks for it.
+
+@ base/metavariables | Why does BASE have metavariables and no axiom schema?
+A schema over formulas becomes one axiom, and one rule puts any formula for the [[glossary:metavariable]]. Conditions such as "x is not free in P" need no check, because P has no argument.
+
+@ base/class-terms | Why are class terms and the choice term the only term formers?
+Pairs, unions, power classes, ω and the rest are [[glossary:abbreviation|abbreviations]] that expand to class terms (operator, 2026-12-13). An earlier draft had a rule of definition with existence axioms; it was dropped.
+
+@ base/small-axioms | Is an axiom of BASE one long conjunction, or several short axioms?
+Several short ones (operator, 2026-12-14, ticket #8248): an axiom that is a finite conjunction or an equivalence, also under universal quantifiers, is split into its parts. So class comprehension is two axioms, comprehension_elim and comprehension_intro, and the equivalence is a theorem. A definition stays one equivalence. No axiom schema is made out of this. A conjunction under an existential quantifier, as in tarski, is not split, because the parts would lose the common witness.
+
+@ base/set-exists | Does BASE have an axiom that some set exists?
+Yes: set_exists, ∃x. Set x (operator, 2026-12-14, ticket #8248, option b). The other axioms hold in a structure whose only class is empty, so they do not give a set. With it, the empty class and ω are proved to be sets, from tarski. BASE is otherwise frozen.
+
+@ base/left-out | Which usual axioms does BASE leave out?
+Separation, pairing, power set and infinity are not axioms. Pairs, subclasses and power classes of sets are proved to be sets from tarski and replacement. The number of axioms is small; it is not proved to be minimal, and the independence of the axioms is not examined.
+
+# ---- MKTD1 ----
+
+@ mktd1/names | What do MKTD1-framework, MKTD1-theory and MKTD1-system mean?
 They are three different things, and only these names are used for them (operator instruction).
 
 MKTD1-framework: the language and the rules of logic, without the axioms of class theory. The reflection rules Omnis and Credo are inference rules, so they belong to the framework.
 
 MKTD1-theory: everything derivable in the framework from the MKTD1 axioms.
 
-MKTD1-system: the program that checks the derivations. The same holds for MKTD3. See [[glossary:mktd1|MKTD1]] and [[glossary:framework|framework]] in the glossary.
+MKTD1-system: the program that checks the derivations. See [[glossary:mktd1|MKTD1]] and [[glossary:framework|framework]] in the glossary.
 
-@ systems | Why are there five systems NBGT, BASE, MKTD1, MKTD2, MKTD3?
-NBGT: operator decision 2026-12-13. It is only a minimalistic implementation of the finite axiomatization of NBG with Tarski's axiom, and it is frozen: no new features, theorems or refactoring unless the operator explicitly lifts this veto. See [[glossary:nbgt|NBGT]].
+@ mktd1/core | What is the core of MKTD1, and what are its extensions?
+The core is [[glossary:mk|Morse–Kelley class theory]] with global choice (see [[global-choice|below]]) and [[glossary:tarski-axiom|Tarski's axiom of universes]]. Implementing the core correctly is the minimal programme of Obelisk. Everything else the project adds is an [[glossary:extension|extension]]: definitions such as the [[glossary:dunaev-pair|Dunaev pair]] and class-functions, notation such as explicit substitution, and new principles such as formulas about derivability. The maximal programme is to have as many extensions as can each be defined precisely and shown to add no inconsistency to the core, together with all the others. Until then an extension is experimental (operator, 2026-11-30).
 
-BASE: operator decision 2026-12-13. It implements Morse-Kelley class theory with Tarski's axiom with a minimal number of principles: metavariables instead of axiom schemas, class terms and a choice term as the only term formers, no antiquotation, and no metatheorem about itself. It is not developed further. See [[glossary:base|BASE]].
-
-MKTD1, MKTD2, MKTD3: Operator decision 2026-12-09. Large types are predicates on classes, and nothing goes beyond families (def_family). The dependent-type system that was called MKTD2 until that day goes beyond it (Class -> Class, LargeType 0 : LargeType 1) and is kept, renamed MKTD3, as a deliberate exception. A new MKTD2 obeys the principle, so that it can be modelled inside MKTD1; it shares the kernel of MKTD3 with a strict rule set. Texts written before 2026-12-09 that say MKTD2 mean today's MKTD3.
-
-@ mktd2-symbols | How can MKTD2 have Set : Class -> Prop if functions over classes are not allowed?
-Operator decision 2026-12-09 (rule R7 of docs/rules/mktd2_rules.tex). A constant whose type is Pi (x1 : A1) ... B with strict B, such as Set : Class -> Prop, is a symbol of MKTD1 with class arguments, not an element of a type: it is used only applied, as the motive of a former, or as the instance of a symbol parameter. A statement "for every P : Class -> Prop" is a schema over a predicate symbol. The W data of MKTD3 (NatW, ListW, TreeW) computes its arities by large elimination; MKTD2 uses strict variants (NatWS, ListWS, TreeWS) whose arities are small types. Whether schemata with type parameters (A : LargeType 0) are MKTD2 records is still open (the operator postponed it).
-
-@ base-theory | What is the base theory 𝒯?
+@ mktd1/base-theory | What is the base theory 𝒯?
 𝒯 is the theory whose axioms are the MKTD1 axioms. It is recursively axiomatised and incomplete; ℱ, the theory of the [[glossary:intended-model|intended model]], is its complete extension and is not recursively axiomatised. The base axioms, checked definitions and logical rules belong to 𝒯. The reflection rules Omnis and Credo operate in ℱ (operator, 2026-12-03). The kernel also records the [[glossary:postulate|unchecked postulates]] available in ℱ.
 
 In the kernel the axioms are stated in ℱ, and the rule <<rul_in_t>> turns a derivation in ℱ that uses neither Omnis nor Credo (nor an unchecked postulate) into a derivation in 𝒯.
 
-@ regularity | Why is entry axm_regularity about "regularity"?
+@ mktd1/regularity | Why is entry axm_regularity about "regularity"?
 Its statement is ∈-induction: if 𝒫(X) ⊆ X, then V ⊆ X (<<axm_regularity>>). This form is fixed and is not changed (operator instruction). The textbook axiom of regularity says that every nonempty set has an ∈-minimal element; it is derived here for all nonempty classes (<<thm_regularity>>), and the two forms are equivalent (<<thm_epsilon_induction_iff_regularity>>). The entry title now says "∈-induction".
 
-@ universe | Is a universe in Obelisk the textbook Grothendieck universe?
+@ mktd1/universe | Is a universe in Obelisk the textbook Grothendieck universe?
 A <<def_universe|universe>> is a set satisfying the <<def_class_universe|class-universe conditions>>. The latter ask for ω ∈ U and that U is transitive, hereditary, powerful, tight and pairful. The textbook definition asks for transitivity and closure under pairs, power sets and unions of families indexed by elements. The two agree: <<thm_class_universe_iff_grothendieck>> says that a class is a class-universe exactly when ω is a member of it and it satisfies the textbook conditions. So a universe is a textbook Grothendieck universe that contains ω. The textbook conditions alone do not give ω: they also hold for the empty class and for the class of hereditarily finite sets.
 
 Some theorems about class-universes still state closure under unions as an extra hypothesis (for example <<thm_universe_inter_on_is_limit_ordinal>>). By the equivalence this hypothesis always holds, and it can be removed.
 
-@ entry-names | What does the prefix of an entry name mean?
-An entry name is lowercase snake_case, and its first word says what the entry is: axm an axiom, def a definition, thm a theorem, rul an inference rule, stm a statement that is not a rule of the kernel (the three statements about ℱ in stm_semantic_completeness_of_full_theory-stm_base_subtheory_of_full). The build checks that the prefix agrees with the proof: an axiom or definition is proved by itself alone, a rule entry has a rule as its proof, and a statement (stm) lies outside the rules of the kernel. When an entry turns out to be of another kind, it keeps its number and its formula and gets the new prefix; for example <<thm_extensionality>> was called AxmExtensionality until the kernel derived it from the definitions of class equality and subclass. Operator, 2026-12-05: names are lowercase snake_case with a lowercase kind prefix (axm_prop_weakening, thm_von_neumann_stage_sub_universe; until then AxmPropWeakening, ThmVonNeumannStageSubUniverse); library lemmas that are not index entries are lem_... (lem_omega_pigeonhole, lem_binary_inter_congruence). Kernel definitions follow the same rule. Publish only the current entry name in URLs. The registry records former names for lookup. Operator, 2026-12-09: URLs are not kept during a reorganisation (no redirect pages, no alias anchors or files).
+@ mktd1/size-limitation | Why does the axiom of limitation of size compare cardinal numbers, instead of saying that every proper class is as large as V?
+Operator decision 2026-12-14 (ticket #8252): the core keeps the cardinal form, X is a set if and only if |X| is smaller than |V|. The strong form says that V injects into every proper class. With Tarski's axiom both forms are theorems of MKTD1 (the strong one is <<thm_universal_class_is_tight>>), so the choice changes nothing that can be proved. Without Tarski's axiom the cardinal form does not give the union axiom and the strong form does ([site:papers/math/union_and_size.pdf|proof]), so the choice relies on Tarski's axiom staying in the core.
 
-@ strata | Will the kernel get numbered strata (a hierarchy of metalevel formulas)?
-No (operator, 2026-11-28). The kernel stays small: comprehension, definitions and quantifier instances keep taking only object-level formulas (stratum 0, [[glossary:stratification|stratification]]). Formulas that cannot be meant, for example a decoded object used one metalevel too low, are discarded by a checking algorithm that raises an exception, not by adding a stratum to every type. The proposal "numbered strata" stays in the model article as a written alternative.
-
-@ departures | What is decided about the departures D1-D9 between the MKTD1 kernel and its model article?
-Operator, 2026-12-03 (docs/models/mktd1_model.tex, section "Where the implementation departs from the model"). D1: the conclusion of a sequent becomes a plain formula like the hypotheses, early and in a commit of its own; the quotation on the conclusion was a leftover (the context was changed to plain formulas in 2025, the conclusion was not) and no rule used it. D2: object-level formulas stay a checked predicate, not a sort; this is an intended difference (see "strata" above). D3: the primitive symbols are membership, class comprehension and the choice binder ε with the logical symbols; every other notion becomes a symbol with a registered definition. D4 (binder forms): first delayed; later the same day the operator asked for it together with defined binders (D11 option 2), and every binder now has one payload, a typed variable and a body. D8 (duplicated size scales): delayed. D5 (stepwise substitution rules) and D6 (form of contexts): not decided yet. D7 (axioms of theories other than ℱ), decided later the same day: the axioms belong to 𝒯 as well, Omnis and Credo do not (see "base-theory" above). D9: the always-rejected proof constructors leave the proof datatype. D11 (defined binders), the same day: option 2, one general mechanism; a binder other than ∀, ∃, comprehension and ε is a binder symbol with a binder definition, and one kernel rule BinderDef gives every instance (docs/plans/PLAN_4_BINDERS.md). D1 revised (operator, 2026-12-05): not "all plain" but "all quoted". Every slot of a sequent, hypothesis or conclusion, holds an object of type Fm (= Bool.Expression), stored @ Bool.Expression.Expression, as the two sorts of a letter require (FACTBOOK section 6): F, [‹(x ∈ y)›] ⊢ ‹(x ∈ y)›, and a letter ψ : Fm stands bare. The plain slots of 62f32b9 stored a formula letter at two sorts in one statement (entries rul_soundness_of_full_theory, stm_semantic_completeness_of_full_theory, stm_base_subtheory_of_full, rul_omnis, rul_in_t). Plan and checks: docs/plans/PLAN_7_QUOTED_SEQUENT.md.
-
-@ symbol-names | What is the name of a defined symbol, and where does its look come from?
-Operator, 2026-12-03 (D3). A defined predicate or operator is a generic head (TpSymbol, CpSymbol) whose name is a plain ASCII identifier, such as Ord, Sub or BinUnion. The name is its identity; its meaning is its registry definition. How it looks (a glyph such as ⊆ and whether it is written between or after its arguments) comes from one notation table, program/libs/notation.ML, keyed by the name. Changing a glyph therefore never changes a symbol's identity.
-
-@ assumed | Why are thm_loeb (Löb) and thm_second_incompleteness (Gödel II) theorems, when they are not proved?
-They are theorems whose kernel proofs are not written yet. Until then each rests on an unchecked postulate of its own name. The status says so ("Postulated (Unchecked Kernel Schema, Not Derived)"), and the kernel marks every proof that uses such a postulate, so any entry depending on one shows "Depends on Unchecked" (<<thm_loeb>>, <<thm_second_incompleteness>>; thm_second_incompleteness depends on thm_loeb). This is allowed as long as the dependency is visible on every entry concerned (operator, 2026-11-28). An informal outline of a proof is shown on their pages and is labelled as not checked by the kernel.
-
-@ trust | Is Obelisk proved to be correct, or either MKTD1 or MKTD3 proved to be consistent?
-No. No proof assistant can be proved correct, or its theory consistent, in an absolute sense: by Gödel's second incompleteness theorem a consistent theory cannot prove its own consistency, and a program can be checked only by trusting another program or a person.
-
-What Obelisk aims at instead, stated with its assumptions: soundness of each calculus for a precisely defined kind of structure (the [[glossary:intended-model|intended model]]); the existence of such a structure relative to set theory with a large cardinal (the [[glossary:foundational-assumption|foundational assumption]]); and, for the program, independent evidence: a small trusted kernel, tests that try to derive a contradiction, partial models in Lean 4, and an independent re-checker. The soundness proofs are not written yet.
-
-"Verified" on an entry means only that a kernel accepted its proof, under the axioms and postulates listed on the entry.
-
-@ core | What is the core of MKTD1 and MKTD3, and what are their extensions?
-The core is [[glossary:mk|Morse–Kelley class theory]] with global choice (see "global-choice" below) and [[glossary:tarski-axiom|Tarski's axiom of universes]]. Implementing the core correctly is the minimal programme of Obelisk. Everything else the project adds is an [[glossary:extension|extension]]: definitions such as the [[glossary:dunaev-pair|Dunaev pair]] and class-functions, notation such as explicit substitution, and new principles such as formulas about derivability. The maximal programme is to have as many extensions as can each be defined precisely and shown to add no inconsistency to the core, together with all the others. Until then an extension is experimental (operator, 2026-11-30).
-
-@ global-choice | Does MKTD1 have a global choice principle?
+@ mktd1/global-choice | Does MKTD1 have a global choice principle?
 Yes (decided 2026-12-03). The binder ε is primitive, and the axiom <<axm_global_choice>> says: if some set satisfies φ, then εx.φ is such a set. It is a schema over object-level formulas φ. Nothing is said when no set satisfies φ. This is global choice for sets, as in Kelley's and Morse's systems, and part of the [[glossary:extension|core]]. It holds in the model proposed in the model article, where ε is read by a choice function on the nonempty classes of sets.
 
-@ description | What does ιx.φ mean?
+@ mktd1/description | What does ιx.φ mean?
 The unique class satisfying φ, if there is exactly one; otherwise the empty class (decided 2026-12-03). ι is a defined binder: its binder definition def_description (<<def_description_binder>>) is ιx.φ = {z | ∃!x.φ ∧ ∃x (φ ∧ z ∈ x)} (Quine's definition), used through the kernel rule BinderDef; it does not use choice. ∃≤1 and ∃! are defined binders in the same way (def_at_most_one, def_exists_unique).
 
-@ dunaev-pair | Is there more than one Dunaev pair?
-No. The Dunaev pair is the one defined in <<def_dunaev_ordered_pair>> (see the [[glossary:dunaev-pair|glossary]]). A different tagging, {0, {x}}, together with the claim that it was formalised in Isabelle/ZF, had been written by an AI on the author's personal site; it was not true and has been removed.
-
-@ ascii | What is the "ASCII" notation?
-The third notation of every formula, using only ASCII characters (for example "Card(omega)"). It used to be labelled "ANSII", which was a misspelling.
-
-@ plain-words | What is the row "In plain words" on entry pages?
-One sentence that says what the formula means, for readers who do not read the formal notation. It is written by hand in set_theory_prover/docs/plain_words.txt and checked against the list of entries; the formula itself remains the exact statement.
-
-@ start | Where should a new reader start?
-On the front page, with "Theory at a Glance" and the [[glossary:mktd|glossary]], then the index of entries. The other hand-written pages of the site are reviewed one by one; each is either linked from the front page or archived.
-
-@ sources | What is the source of truth?
-For mathematics (what is defined, assumed and proved): the entry registry of the MKTD1-system and the MKTD3 library, checked by the kernels; the site, the JSON report, the LaTeX statements in the book and the statuses are generated from it. For the meaning of words: docs/glossary.txt. For these answers: docs/decisions.txt. For design rules: FACTBOOK.md. The tool tools/check_references.py checks that the book and the sites name entries, numbers and statuses as the report does.
-
-@ model-differences | How are the open differences between the kernels and their model articles resolved?
-Decided by the operator on 2026-12-03, as proposed. MKTD1 (docs/models/mktd1_model.tex): D5, substitution and let removed in one step, is kept as an intended difference (a smaller kernel; stepwise rules only if a proof needs substitution through reflective bodies). D6: the rules find a formula anywhere in the context, contexts are compared as sets, and the unused second context representation is removed. D8: first one truth-value type instead of UBool and UTruth; later one sort of types with a size predicate instead of Small/Large, after the axiom table (docs/plans/PLAN_5_AXIOM_TABLE.md). D10: the unused constructors TpClosure, TpCF and Cpc are removed (done 2026-12-03; OpTypeOf, OpList, OpExpression and the constructor OpTruth had already gone, and the value OpTruth is only a name for the truth type). MKTD3 (docs/models/mktd3_model.tex): M1, definitions become declared constants with checked bodies and the hidden rewrite of Pair to DOPair goes (first); M2, one transport rule into Prop, so that the three equality postulates become theorems; M3, refinement types are removed; M4, propositional statements use the weak existential ExistsP; M5, running out of evaluation steps is an error (full normalisation later); M6, no cumulativity, kept as documented; M7, the .nbg front end, low priority. Order: D10, D6, M1, M2, M3, M5, M4, D8. Tickets #8129 (D10), #8130 (D6), #8131 and #8132 (D8), #8133 (M1), #8134 (M2), #8135 (M3), #8136 (M5), #8137 (M4). Done on 2026-12-03: D10, D6, M1 (Pair is a checked operator definition; the definition table is checked for distinct names, closed bodies and no cycles), M3, M5 (EvalFuelExhausted). On the same day the operator asked to stop adding features and to clean the existing code instead; M2, M4 and D8 wait behind that cleanup.
-
-@ astra-2026-12-03 | What happens to the work Astra added to MKTD3 on 2026-12-03?
-Decided by the operator on 2026-12-03. It is kept: the transport rule into Prop (M2, so the equality postulates are closed proofs), the data types List, Sum and Tree with their recursion rules, the normal-form inspector, and the ODL machine with the small proof checker written in ODL (docs/bootstrap/BOOTSTRAP.md). It was added before approval and while new features were paused; keeping it is not an approval of its mathematical claims. The bootstrap direction (self-hosting) is paused and is not a goal: no new features there until the cleanup is finished. The exception to "delete dead code and stale notes" covers only this work and its tickets; the general rule stays as it is. Review tickets: AstraTasks/ASTRA-08 to ASTRA-12.
-
-@ size-limitation | Why does the axiom of limitation of size compare cardinal numbers, instead of saying that every proper class is as large as V?
-Operator decision 2026-12-14 (ticket #8252): the core keeps the cardinal form, X is a set if and only if |X| is smaller than |V|. The strong form says that V injects into every proper class. With Tarski's axiom both forms are theorems of MKTD1 (the strong one is <<thm_universal_class_is_tight>>), so the choice changes nothing that can be proved. Without Tarski's axiom the cardinal form does not give the union axiom and the strong form does (docs/papers/math/union_and_size.tex), so the choice relies on Tarski's axiom staying in the core.
-
-@ conditional-d12 | Is the class conditional "if φ then A else B" a primitive of the kernel?
+@ mktd1/conditional-d12 | Is the class conditional "if φ then A else B" a primitive of the kernel?
 No. Decided by the operator on 2026-12-04 (departure D12 of the MKTD1 model article). For object-level φ, A and B, the kernel rule IfDef defines it as the class {x | (φ ∧ x ∈ A) ∨ (¬φ ∧ x ∈ B)}, with x fresh. This is a definition and belongs to the core. The two laws (φ → if φ then A else B = A, and ¬φ → if φ then A else B = B) are proved from it in the library by comprehension and extensionality. The former axioms IfTrueAx and IfFalseAx were removed from the kernel on 2026-12-10. The conditionals over types were unchecked postulates until 2026-12-05; since then they are theorems derived from IfDef (#8183): <<thm_simple_conditional_true>>, <<thm_simple_conditional_false>>, <<thm_dependent_conditional_true>> and <<thm_dependent_conditional_false>>.
 
-@ small-axioms | Is an axiom of BASE or MKTD1 one long conjunction, or several short axioms?
-Several short ones (operator, 2026-12-14, ticket #8248): an axiom that is a finite conjunction or an equivalence, also under universal quantifiers, is split into its parts. So class comprehension is two axioms, comprehension_elim and comprehension_intro, and the equivalence is a theorem. MKTD1 splits limitation of size in the same way, and an axiom that follows from the definitions (thm_left_in_sound) is a theorem. A definition stays one equivalence. No axiom schema is made out of this. A conjunction under an existential quantifier, as in tarski, is not split, because the parts would lose the common witness.
+@ mktd1/small-axioms | Is an axiom of MKTD1 one long conjunction, or several short axioms?
+Several short ones (operator, 2026-12-14, ticket #8248): an axiom that is a finite conjunction or an equivalence, also under universal quantifiers, is split into its parts. Limitation of size is split in this way, and an axiom that follows from the definitions (thm_left_in_sound) is a theorem. A definition stays one equivalence. No axiom schema is made out of this.
 
-@ when-to-define | When does a statement get a definition?
-In every theory, when the definition reduces the complexity of statements: it names a notion that a reader knows or that several statements use, and both the definition and the statements become short (operator, 2026-12-14). Not when it only hides a statement: there is no goal of a definition for the statement of each theorem. After the definitions are used, a statement must still say something.
+@ mktd1/dunaev-pair | Is there more than one Dunaev pair?
+No. The Dunaev pair is the one defined in <<def_dunaev_ordered_pair>> (see the [[glossary:math/dunaev-pair|glossary]]). A different tagging, {0, {x}}, together with the claim that it was formalised in Isabelle/ZF, had been written by an AI on the author's personal site; it was not true and has been removed.
 
-@ set-exists | Does BASE have an axiom that some set exists?
-Yes: set_exists, ∃x. Set x (operator, 2026-12-14, ticket #8248, option b). The other axioms hold in a structure whose only class is empty, so they do not give a set. With it, the empty class and ω are proved to be sets, from tarski. BASE is otherwise frozen.
+@ mktd1/strata | Will the kernel get numbered strata (a hierarchy of metalevel formulas)?
+No (operator, 2026-11-28). The kernel stays small: comprehension, definitions and quantifier instances keep taking only object-level formulas (stratum 0, [[glossary:stratification|stratification]]). Formulas that cannot be meant, for example a decoded object used one metalevel too low, are discarded by a checking algorithm that raises an exception, not by adding a stratum to every type. The proposal "numbered strata" stays in the model article as a written alternative.
 
-@ dec | Does the kernel have a law for decoding, Dec_A(Enc(o)) = o?
-No, and since 2026-12-13 the kernel has no decoding at all (PLAN 9 step 11, #8242; this replaces the decision of 2026-12-04, #8182, to keep it). The object constructor Dec_A(t) asserted that the class t has type A, but nothing checked it (#8109), so the kernel refused it as a quantifier instance and no rule or axiom used it.
+@ mktd1/departures | What is decided about the departures D1-D9 between the MKTD1 kernel and its model article?
+Operator, 2026-12-03 (docs/models/mktd1_model.tex, section "Where the implementation departs from the model"). D1: the conclusion of a sequent becomes a plain formula like the hypotheses, early and in a commit of its own; the quotation on the conclusion was a leftover (the context was changed to plain formulas in 2025, the conclusion was not) and no rule used it. D2: object-level formulas stay a checked predicate, not a sort; this is an intended difference (see [[strata]]). D3: the primitive symbols are membership, class comprehension and the choice binder ε with the logical symbols; every other notion becomes a symbol with a registered definition. D4 (binder forms): first delayed; later the same day the operator asked for it together with defined binders (D11 option 2), and every binder now has one payload, a typed variable and a body. D8 (duplicated size scales): delayed. D5 (stepwise substitution rules) and D6 (form of contexts): not decided yet. D7 (axioms of theories other than ℱ), decided later the same day: the axioms belong to 𝒯 as well, Omnis and Credo do not (see [[base-theory]]). D9: the always-rejected proof constructors leave the proof datatype. D11 (defined binders), the same day: option 2, one general mechanism; a binder other than ∀, ∃, comprehension and ε is a binder symbol with a binder definition, and one kernel rule BinderDef gives every instance (docs/plans/PLAN_4_BINDERS.md). D1 revised (operator, 2026-12-05): not "all plain" but "all quoted". Every slot of a sequent, hypothesis or conclusion, holds an object of type Fm (= Bool.Expression), stored @ Bool.Expression.Expression, as the two sorts of a letter require (FACTBOOK section 6): F, [‹(x ∈ y)›] ⊢ ‹(x ∈ y)›, and a letter ψ : Fm stands bare. The plain slots of 62f32b9 stored a formula letter at two sorts in one statement (entries rul_soundness_of_full_theory, stm_semantic_completeness_of_full_theory, stm_base_subtheory_of_full, rul_omnis, rul_in_t). Plan and checks: docs/plans/PLAN_7_QUOTED_SEQUENT.md.
 
-@ commented-blocks | Where do the historical commented-out blocks of the kernel go?
-To archive/commented_blocks/ (operator, 2026-12-05, ticket #8188, option a). The MK + Tarski presentation, the Hilbert/Bernays rules, the ThmWithoutPrf draft and the PreChar alphabet were pinned in the kernel sources by tests/test_commented_blocks_audit.py, which contradicted "commented-out code is deleted" (AGENTS.md principle 5). They are kept as archive files, and the test checks them there (gate step 5i). The kernel sources hold no commented-out code.
+@ mktd1/model-differences | How are the open differences between the kernel and the model article resolved?
+Decided by the operator on 2026-12-03, as proposed. D5, substitution and let removed in one step, is kept as an intended difference (a smaller kernel; stepwise rules only if a proof needs substitution through reflective bodies). D6: the rules find a formula anywhere in the context, contexts are compared as sets, and the unused second context representation is removed. D8: first one truth-value type instead of UBool and UTruth; later one sort of types with a size predicate instead of Small/Large, after the axiom table (docs/plans/PLAN_5_AXIOM_TABLE.md). D10: the unused constructors TpClosure, TpCF and Cpc are removed (done 2026-12-03; OpTypeOf, OpList, OpExpression and the constructor OpTruth had already gone, and the value OpTruth is only a name for the truth type). Tickets #8129 (D10), #8130 (D6), #8131 and #8132 (D8). D10 and D6 were done on 2026-12-03. On the same day the operator asked to stop adding features and to clean the existing code instead; D8 waits behind that cleanup.
 
-@ quasi-quotation | What does a letter inside a quotation mean, for example C and φ in ‹ℱ,C⊢φ›?
+@ mktd1/quasi-quotation | What does a letter inside a quotation mean, for example C and φ in ‹ℱ,C⊢φ›?
 A free letter of a syntax sort (Fm, Ctx, Class.Expression, ...) inside a quotation denotes the value of the outer variable (quasi-quotation); letters of other sorts, such as classes, stay literal object-level letters. Decided 2026-12-05 (ticket #8194, option a; the operator asked the agent to decide). This is how the kernel already works: by D1 a letter φ:Fm stands bare in a slot of ⊢ and means its value, and substitution refuses to act inside quotations. The model article docs/models/mktd1_model.tex now reads quotation this way, so axm_meta_conecessitation (co-necessitation) states co-necessitation as written; under a literal reading it would have been vacuous.
 
-@ loeb-in-f | In which theory are Löb's theorem (thm_loeb) and the second incompleteness theorem (thm_second_incompleteness) stated?
+@ mktd1/no-metavariables | Does MKTD1 have metavariables (schema letters)?
+No. Operator decision 2026-12-11 (docs/plans/PLAN_9_NO_METAVARIABLES.md). Every letter of a schema is an ordinary variable of a syntax sort (Fm, Class.Expression, Ctx, Variable, Theory, Type), bound by a quantifier in front of the statement and instantiated by the quantifier rules; its use as a formula or class is written with antiquotation ⟦𝛂⟧. Stored statements are closed: no free letters (question Q1 of the plan). The decision on [[quasi-quotation|letters inside a quotation]] stays: a letter of a syntax sort inside a quotation denotes the value of the outer variable, so substituting a code for it also acts inside quotations.
+
+@ mktd1/dec | Does the kernel have a law for decoding, Dec_A(Enc(o)) = o?
+No, and since 2026-12-13 the kernel has no decoding at all (PLAN 9 step 11, #8242; this replaces the decision of 2026-12-04, #8182, to keep it). The object constructor Dec_A(t) asserted that the class t has type A, but nothing checked it (#8109), so the kernel refused it as a quantifier instance and no rule or axiom used it.
+
+@ mktd1/loeb-in-f | In which theory are Löb's theorem (thm_loeb) and the second incompleteness theorem (thm_second_incompleteness) stated?
 In ℱ, since 2026-12-05 (ticket #8194, option a, chosen by the operator): they say that the two theorems hold for the base theory 𝒯. Before, they were stated in a parameter ℰ, an unspecified elementary metatheory; ℰ has no clause in the model, and read as 𝒯 the statements are false, because 𝒯 has no derivability conditions for Holds(𝒯, .). Stating that 𝒯 itself derives them would need those conditions as a new axiom group (option b, not taken). The theory symbol ℰ was deleted from the language on 2026-12-13 (PLAN 9 step 9, #8239): no entry used it.
 
-@ no-metavariables | Does MKTD1 have metavariables (schema letters)?
-No. Operator decision 2026-12-11 (docs/plans/PLAN_9_NO_METAVARIABLES.md). Every letter of a schema is an ordinary variable of a syntax sort (Fm, Class.Expression, Ctx, Variable, Theory, Type), bound by a quantifier in front of the statement and instantiated by the quantifier rules; its use as a formula or class is written with antiquotation ⟦𝛂⟧. Stored statements are closed: no free letters (question Q1 of the plan). The same change for the MKTD2 label "Thm Schema" is not planned (Q5, closed by the operator). The quasi-quotation decision above stays: a letter of a syntax sort inside a quotation denotes the value of the outer variable, so substituting a code for it also acts inside quotations.
+@ mktd1/assumed | Why are thm_loeb (Löb) and thm_second_incompleteness (Gödel II) theorems, when they are not proved?
+They are theorems whose kernel proofs are not written yet. Until then each rests on an unchecked postulate of its own name. The status says so ("Postulated (Unchecked Kernel Schema, Not Derived)"), and the kernel marks every proof that uses such a postulate, so any entry depending on one shows "Depends on Unchecked" (<<thm_loeb>>, <<thm_second_incompleteness>>; thm_second_incompleteness depends on thm_loeb). This is allowed as long as the dependency is visible on every entry concerned (operator, 2026-11-28). An informal outline of a proof is shown on their pages and is labelled as not checked by the kernel.
+
+@ mktd1/trust | Is MKTD1 proved to be correct, or proved to be consistent?
+No. No proof assistant can be proved correct, or its theory consistent, in an absolute sense: by Gödel's second incompleteness theorem a consistent theory cannot prove its own consistency, and a program can be checked only by trusting another program or a person.
+
+What MKTD1 aims at instead, stated with its assumptions: soundness of the calculus for a precisely defined kind of structure (the [[glossary:intended-model|intended model]]); the existence of such a structure relative to set theory with a large cardinal (the [[glossary:foundational-assumption|foundational assumption]]); and, for the program, independent evidence: a small trusted kernel, tests that try to derive a contradiction, partial models in Lean 4, and an independent re-checker. The soundness proof is not written yet.
+
+"Verified" on an entry means only that the kernel accepted its proof, under the axioms and postulates listed on the entry.
+
+@ mktd1/entry-names | What does the prefix of an entry name mean?
+An entry name is lowercase snake_case, and its first word says what the entry is: axm an axiom, def a definition, thm a theorem, rul an inference rule, stm a statement that is not a rule of the kernel (the three statements about ℱ in stm_semantic_completeness_of_full_theory-stm_base_subtheory_of_full). The build checks that the prefix agrees with the proof: an axiom or definition is proved by itself alone, a rule entry has a rule as its proof, and a statement (stm) lies outside the rules of the kernel. When an entry turns out to be of another kind, it keeps its number and its formula and gets the new prefix; for example <<thm_extensionality>> was called AxmExtensionality until the kernel derived it from the definitions of class equality and subclass. Operator, 2026-12-05: names are lowercase snake_case with a lowercase kind prefix (axm_prop_weakening, thm_von_neumann_stage_sub_universe; until then AxmPropWeakening, ThmVonNeumannStageSubUniverse); library lemmas that are not index entries are lem_... (lem_omega_pigeonhole, lem_binary_inter_congruence). Kernel definitions follow the same rule. Publish only the current entry name in URLs. The registry records former names for lookup. Operator, 2026-12-09: URLs are not kept during a reorganisation (no redirect pages, no alias anchors or files).
+
+@ mktd1/symbol-names | What is the name of a defined symbol, and where does its look come from?
+Operator, 2026-12-03 (D3). A defined predicate or operator is a generic head (TpSymbol, CpSymbol) whose name is a plain ASCII identifier, such as Ord, Sub or BinUnion. The name is its identity; its meaning is its registry definition. How it looks (a glyph such as ⊆ and whether it is written between or after its arguments) comes from one notation table, program/libs/notation.ML, keyed by the name. Changing a glyph therefore never changes a symbol's identity.
+
+@ mktd1/plain-words | What is the row "In plain words" on entry pages?
+One sentence that says what the formula means, for readers who do not read the formal notation. It is written by hand in set_theory_prover/docs/plain_words.txt and checked against the list of entries; the formula itself remains the exact statement.
+
+@ mktd1/ascii | What is the "ASCII" notation?
+The third notation of every formula, using only ASCII characters (for example "Card(omega)"). It used to be labelled "ANSII", which was a misspelling.
+
+@ mktd1/commented-blocks | Where do the historical commented-out blocks of the kernel go?
+To archive/commented_blocks/ (operator, 2026-12-05, ticket #8188, option a). The MK + Tarski presentation, the Hilbert/Bernays rules, the ThmWithoutPrf draft and the PreChar alphabet were pinned in the kernel sources by tests/test_commented_blocks_audit.py, which contradicted "commented-out code is deleted" (AGENTS.md principle 5). They are kept as archive files, and the test checks them there (gate step 5i). The kernel sources hold no commented-out code.
+
+# ---- MKTD2 ----
+
+@ mktd2/principle | Why is every type of MKTD2 a predicate on classes?
+Operator decision 2026-12-09. Every element of every type is a class, and nothing goes beyond [[glossary:family|families]]. Then MKTD2 can be modelled inside MKTD1: a [[glossary:type]] is a formula with one free class variable. The dependent type system that was called MKTD2 until that day goes beyond this principle and is now called [[mktd3/exception|MKTD3]]. Texts written before 2026-12-09 that say MKTD2 mean today's MKTD3.
+
+@ mktd2/one-kernel | Why does MKTD2 have no kernel of its own?
+MKTD2 and MKTD3 share one checker. A record is in MKTD2 when the MKTD3 checker accepts it and the strict check finds no violation of the [site:rules/mktd2_rules.pdf|rules R1–R7]. Every MKTD2 record is also an MKTD3 record, so a repair of the kernel repairs both.
+
+@ mktd2/families | Which functions does MKTD2 have?
+A data function type Π(x : A). B needs a domain whose elements are all sets, and its elements are families (rule R1). Π over any type into Prop is a statement and is always allowed (R2). Σ, sums, lists and trees are allowed over classes, through Dunaev pairs and families on finite index sets (R3).
+
+@ mktd2/w-types | Which inductive trees (W-types) does MKTD2 have?
+Labels of a W-type may be classes, and the children of a node are indexed by a set (rule R4), so recursion over the tree is recursion over classes. The W data of MKTD3 (NatW, ListW, TreeW) computes its arities by large elimination; MKTD2 uses strict variants (NatWS, ListWS, TreeWS) whose arities are small types.
+
+@ mktd2/symbols | How can MKTD2 have Set : Class → Prop if functions over classes are not allowed?
+Operator decision 2026-12-09 (rule R7 of docs/rules/mktd2_rules.tex). A constant whose type is Pi (x1 : A1) ... B with strict B, such as Set : Class -> Prop, is a symbol of MKTD1 with class arguments, not an element of a type: it is used only applied, as the motive of a former, or as the instance of a symbol parameter. A statement "for every P : Class -> Prop" is a schema over a predicate symbol. Whether schemata with type parameters (A : LargeType 0) are MKTD2 records is still open (the operator postponed it).
+
+@ mktd2/schema-label | Does MKTD2 keep the label "Thm Schema"?
+Yes. The label "Thm Schema" marks a record with type or predicate parameters. The change that removed schema letters from MKTD1 is not planned for this label (closed by the operator, 2026-12-11).
+
+# ---- MKTD3 ----
+
+@ mktd3/exception | Why does MKTD3 have types that are not predicates on classes?
+Operator decision 2026-12-09. In general, large types are predicates on classes and nothing goes beyond families. The dependent type system that was called MKTD2 until that day goes beyond this: it has Class → Class and LargeType₀ : LargeType₁. It is kept, renamed MKTD3, as a deliberate exception. Texts written before 2026-12-09 that say MKTD2 mean today's MKTD3.
+
+@ mktd3/core | What is the core of MKTD3?
+The same as the core of MKTD1: [[glossary:math/mk]] with global choice and [[glossary:math/tarski-axiom|Tarski's axiom of universes]]. The type formers, the recursion rules and the [[glossary:math/dunaev-pair|Dunaev pair]] are extensions. An extension is experimental until it is defined precisely and shown to add no inconsistency to the core, together with all the others (operator, 2026-11-30).
+
+@ mktd3/model-differences | How are the open differences between the kernel and the model article resolved?
+Decided by the operator on 2026-12-03, as proposed. M1, definitions become declared constants with checked bodies and the hidden rewrite of Pair to DOPair goes (first); M2, one transport rule into Prop, so that the three equality postulates become theorems; M3, refinement types are removed; M4, propositional statements use the weak existential ExistsP; M5, running out of evaluation steps is an error (full normalisation later); M6, no cumulativity, kept as documented; M7, the .nbg front end, low priority. Tickets #8133 (M1), #8134 (M2), #8135 (M3), #8136 (M5), #8137 (M4). M1, M3 and M5 were done on 2026-12-03: Pair is a checked operator definition; the definition table is checked for distinct names, closed bodies and no cycles; and running out of steps raises EvalFuelExhausted, so a failed normalisation cannot establish that two terms are equal. M2 is done as well (see [[astra-2026-12-03|below]]). M4 waits behind the cleanup of the existing code that the operator asked for on the same day.
+
+@ mktd3/astra-2026-12-03 | What happens to the work Astra added to MKTD3 on 2026-12-03?
+Decided by the operator on 2026-12-03. It is kept: the transport rule into Prop (M2, so the equality postulates are closed proofs), the data types List, Sum and Tree with their recursion rules, the normal-form inspector, and the ODL machine with the small proof checker written in ODL (docs/bootstrap/BOOTSTRAP.md). It was added before approval and while new features were paused; keeping it is not an approval of its mathematical claims. The bootstrap direction (self-hosting) is paused and is not a goal: no new features there until the cleanup is finished. The exception to "delete dead code and stale notes" covers only this work and its tickets; the general rule stays as it is. Review tickets: AstraTasks/ASTRA-08 to ASTRA-12.
+
+@ mktd3/trust | Is MKTD3 proved to be correct, or proved to be consistent?
+No. By Gödel's second incompleteness theorem a consistent theory cannot prove its own consistency, and a program can be checked only by trusting another program or a person. The [site:models/mktd3_model.pdf|model article] describes a structure for MKTD3, on paper, that uses inaccessible cardinals above a model of class theory. "Verified" on a record means only that the kernel accepted its proof term, under the axioms and postulates of MKTD3.

@@ -1,14 +1,14 @@
 (**
   program/site/glossary_page.ML
 
-  Generates obeliskproofassistant.github.io/generated/glossary.html from the single source
-  docs/glossary.txt (format described at the top of that file).
+  Generates the pages glossary/<part>.html and decisions/<part>.html of the site from
+  docs/glossary.txt and docs/decisions.txt (format described at the top of glossary.txt).
 
-  [WHY] The glossary is meant for readers who are not familiar with the project: a plain white
-  page that only says what each word means.  It is generated, like every page in generated/,
-  so the text lives in one place.  The generator refuses dangling links: every [[id]] must be a
-  glossary entry and every <<Entry|text>> must be an index entry name, so the page cannot
-  point at something that does not exist.
+  [WHY] Operator 2026-12-14: one page for each part (mathematics and the five systems), no page
+  about all of them. An entry says what a word means in one part; a word with a different meaning
+  in two systems has two entries. The pages are plain and white, for readers who are not familiar
+  with the project. The generator refuses dangling links: every [[id]] must be an entry and every
+  <<Entry|text>> an index entry name, so a page cannot point at something that does not exist.
 
   Portable SML '97 (Poly/ML and CakeML): Basis TextIO, String, Char, List only.
 **)
@@ -87,38 +87,90 @@ struct
       f i
     end
 
-  (* text with markup -> HTML; ids: glossary ids, names: index entry names *)
-  (* glossary ids known to other pages, for links [[glossary:id|text]] *)
-  val foreign_glossary_ids : string list ref = ref []
+  (* The parts, in display order. The same list is in tools/site_sections.py. *)
+  val parts = [("math", "Mathematics"), ("nbgt", nameNBGT), ("base", nameBASE),
+               ("mktd1", nameMKTD1), ("mktd2", nameMKTD2), ("mktd3", nameMKTD3)]
 
-  fun render_text (ids, names) (where_ : string) (s : string) : string =
+  fun member x l = List.exists (fn y => y = x) l
+
+  fun after (pre, s) = String.extract (s, String.size pre, NONE)
+
+  (* "part/id" -> (SOME part, id); "id" -> (NONE, id) *)
+  fun split_part s =
+    case CharVector.findi (fn (_, c) => c = #"/") s of
+        NONE => (NONE, s)
+      | SOME (i, _) => (SOME (String.substring (s, 0, i)), String.extract (s, i + 1, NONE))
+
+  type source = {kind : string, entries : (string * entry) list}
+
+  (* an entry file with its parts: the id without the part, next to the part *)
+  fun load kind path : source =
+    let
+      fun tagged {id, term, paras} =
+        case split_part id of
+            (SOME p, i) =>
+              if List.exists (fn (q, _) => q = p) parts then (p, {id = i, term = term, paras = paras})
+              else err (kind ^ ": unknown part in @ " ^ id)
+          | (NONE, _) => err (kind ^ ": no part in @ " ^ id)
+      val es = List.map tagged (parse (read_lines path))
+      fun check [] = ()
+        | check ((p, {id, ...} : entry) :: rest) =
+            if List.exists (fn (q, {id = j, ...} : entry) => p = q andalso id = j) rest
+            then err (kind ^ ": duplicate entry " ^ p ^ "/" ^ id) else check rest
+    in
+      check es; {kind = kind, entries = es}
+    end
+
+  (* [WHY] A bare id means the entry of the same part if there is one. An id that only other
+     parts have must be in exactly one of them, so a new entry cannot silently change a link. *)
+  fun resolve where_ ({kind, entries} : source) part body : string * string * string =
+    let
+      val (p, i) = split_part body
+      fun has q = List.filter (fn (r, {id, ...} : entry) => id = i andalso q r) entries
+      val found = case p of
+                      SOME r => has (fn x => x = r)
+                    | NONE => (case has (fn x => x = part) of [] => has (fn _ => true) | own => own)
+    in
+      case found of
+          [(q, {id, term, ...})] => (q, id, term)
+        | [] => err (where_ ^ ": unknown " ^ kind ^ " entry [[" ^ body ^ "]]")
+        | _ => err (where_ ^ ": several parts have " ^ kind ^ " entry [[" ^ body ^ "]]; write part/" ^ i)
+    end
+
+  (* text with markup -> HTML on the page <kind>/<part>.html; names: index entry names *)
+  fun render_text {sources : source list, kind, part, names} (where_ : string) (s : string) : string =
     let
       val n = String.size s
-      fun member x l = List.exists (fn y => y = x) l
       fun link_gloss body =
-        let val (id, t) = split_bar body
-            val text = case t of SOME x => x | NONE =>
-                         (case List.find (fn (i, _) => i = id) ids of SOME (_, term) => term | NONE => id)
+        let
+          val (target, t) = split_bar body
+          val (k, rest) =
+            case List.find (fn {kind = k, ...} => String.isPrefix (k ^ ":") target) sources of
+                SOME {kind = k, ...} => (k, after (k ^ ":", target))
+              | NONE => (kind, target)
+          val source = valOf (List.find (fn {kind = j, ...} => j = k) sources)
+          val (q, id, term) = resolve where_ source part rest
+          val page = if k = kind andalso q = part then ""
+                     else if k = kind then q ^ ".html"
+                     else "../" ^ k ^ "/" ^ q ^ ".html"
         in
-          if String.isPrefix "glossary:" id then
-            let val g = String.extract (id, 9, NONE) in
-              if member g (!foreign_glossary_ids) then htAA [htAttr "href" ("glossary.html#" ^ esc g)] (esc text)
-              else err (where_ ^ ": unknown glossary id [[" ^ id ^ "]]")
-            end
-          else if List.exists (fn (i, _) => i = id) ids then htAA [htAttr "href" ("#" ^ esc id)] (esc text)
-          else err (where_ ^ ": unknown glossary id [[" ^ id ^ "]]")
+          htAA [htAttr "href" (page ^ "#" ^ esc id)] (esc (Option.getOpt (t, term)))
         end
       fun link_entry body =
         let val (nm, t) = split_bar body
             val text = case t of SOME x => x | NONE => nm
         in
-          if member nm names then htAA [htAttr "href" ("proofs/" ^ esc nm ^ ".html")] (esc text)
+          if member nm names then htAA [htAttr "href" ("../proofs/" ^ esc nm ^ ".html")] (esc text)
           else err (where_ ^ ": unknown index entry <<" ^ nm ^ ">>")
         end
-      fun link_ext body =
+      (* a path of the site; the pages are written as generated/<kind>/<part>.html and
+         published one level up (tools/publish_pages.py) *)
+      fun link_ext body0 =
+        let val body = if String.isPrefix "site:" body0 then "../../" ^ after ("site:", body0) else body0 in
         case split_bar body of
             (url, SOME t) => htAA [htAttr "href" (esc url)] (esc t)
           | (url, NONE) => htAA [htAttr "href" (esc url)] (esc url)
+        end
       fun go (i, acc) =
         if i >= n then String.concat (List.rev acc)
         else if String.isPrefix "[[" (String.extract (s, i, NONE)) then
@@ -129,10 +181,10 @@ struct
           (case find_from (">>", s, i + 2) of
                SOME j => go (j + 2, link_entry (String.substring (s, i + 2, j - i - 2)) :: acc)
              | NONE => err (where_ ^ ": unclosed <<"))
-        else if String.isPrefix "[http" (String.extract (s, i, NONE)) then
+        else if List.exists (fn p => String.isPrefix p (String.extract (s, i, NONE))) ["[http", "[site:"] then
           (case find_from ("]", s, i + 1) of
                SOME j => go (j + 1, link_ext (String.substring (s, i + 1, j - i - 1)) :: acc)
-             | NONE => err (where_ ^ ": unclosed [http"))
+             | NONE => err (where_ ^ ": unclosed link"))
         else go (i + 1, esc (String.str (String.sub (s, i))) :: acc)
     in
       go (0, [])
@@ -150,37 +202,54 @@ struct
     "section{border-top:1px solid #e5e5e5}" ^
     ".page-provenance{color:#777;font-size:.85rem;margin:0 0 1rem}"
 
-  (* [WHY] one parser and one page layout for every plain-text page (glossary, decisions):
-     only the heading, the lead sentence and the source file differ. *)
-  fun render_page {title : string, lead : string, source_note : string}
-                  (names : string list) (source : string) : string =
+  (* [WHY] one parser and one page layout for the glossary and the decisions: only the heading,
+     the lead sentence and the source file differ. *)
+  fun render_page {sources, kind, title, lead, source_note} (names : string list) (part, part_title) =
     let
-      val es = parse (read_lines source)
-      val ids = List.map (fn {id, term, ...} => (id, term)) es
-      val _ =
-        List.app (fn (id, _) =>
-          if List.length (List.filter (fn (j, _) => j = id) ids) > 1 then err ("duplicate id " ^ id) else ()) ids
-      val index =
-        String.concatWith " &middot; "
-          (List.map (fn {id, term, ...} => htAA [htAttr "href" ("#" ^ esc id)] (esc term)) es)
+      val {entries, ...} = valOf (List.find (fn {kind = k, ...} : source => k = kind) sources)
+      val es = List.mapPartial (fn (p, e) => if p = part then SOME e else NONE) entries
+      val _ = if List.null es then err (kind ^ ": no entry of part " ^ part) else ()
+      fun dots l = String.concatWith " &middot; " l
+      val nav = dots (List.map (fn (p, t) =>
+        if p = part then htStrong (esc t) else htAA [htAttr "href" (p ^ ".html")] (esc t)) parts)
+      val index = dots (List.map (fn {id, term, ...} : entry => htAA [htAttr "href" ("#" ^ esc id)] (esc term)) es)
+      val text = render_text {sources = sources, kind = kind, part = part, names = names}
       fun sec ({id, term, paras} : entry) =
-        htSectionA [htAttr "id" (esc id)] ("\n" ^ htH2 (esc term) ^ "\n" ^ String.concat (List.map (fn p => htP (render_text (ids, names) id p) ^ "\n") paras)) ^ "\n"
+        htSectionA [htAttr "id" (esc id)]
+          ("\n" ^ htH2 (esc term) ^ "\n" ^
+           String.concat (List.map (fn p => htP (text (kind ^ ":" ^ part ^ "/" ^ id) p) ^ "\n") paras)) ^ "\n"
+      val heading = esc (part_title ^ " " ^ title)
+      val head = "\n" ^ htMetaA [htAttr "charset" "utf-8"] ^ "\n" ^
+                 htMetaA [htAttr "name" "viewport", htAttr "content" "width=device-width, initial-scale=1"] ^ "\n" ^
+                 htTitle heading ^ "\n" ^ htStyle style ^ "\n"
+      val main = "\n" ^ htPA [htAttr "class" "page-provenance"]
+                   ("Generated from " ^ esc source_note ^ " by program/site/glossary_page.ML.") ^ "\n" ^
+                 htPA [htAttr "class" "index"] nav ^ "\n" ^
+                 htH1 heading ^ "\n" ^
+                 htPA [htAttr "class" "lead"]
+                   (lead part ^ " " ^ htAA [htAttr "href" "../../index.html"] "Back to the site" ^ ".") ^ "\n" ^
+                 htPA [htAttr "class" "index"] index ^ "\n" ^ String.concat (List.map sec es)
     in
-      htDoctype ^ "\n" ^ htHtmlA [htAttr "lang" "en"] ("\n" ^ htHead ("\n" ^ htMetaA [htAttr "charset" "utf-8"] ^ "\n" ^ htMetaA [htAttr "name" "viewport", htAttr "content" "width=device-width, initial-scale=1"] ^ "\n" ^ htTitle (esc title) ^ "\n" ^ htStyle style ^ "\n") ^ "\n" ^ htBody ("\n" ^ htMain ("\n" ^ htPA [htAttr "class" "page-provenance"] ("Generated from " ^ esc source_note ^ " by program/site/glossary_page.ML.") ^ "\n" ^ htH1 (esc title) ^ "\n" ^ htPA [htAttr "class" "lead"] (lead ^ " " ^ htAA [htAttr "href" "../index.html"] ("Back to the site") ^ ".") ^ "\n" ^ htPA [htAttr "class" "index"] index ^ "\n" ^ String.concat (List.map sec es)) ^ "\n") ^ "\n") ^ "\n"
+      (kind ^ "/" ^ part ^ ".html",
+       htDoctype ^ "\n" ^ htHtmlA [htAttr "lang" "en"]
+         ("\n" ^ htHead head ^ "\n" ^ htBody ("\n" ^ htMain main ^ "\n") ^ "\n") ^ "\n")
     end
 
-  val render =
-    render_page {title = "Obelisk glossary",
-                 lead = ("What the words used on this site mean. See also the " ^ htAA [htAttr "href" "decisions.html"] ("design decisions") ^ "."),
-                 source_note = "set_theory_prover/docs/glossary.txt"}
-
-  fun render_decisions (names : string list) (source : string) : string =
+  (* all pages as (path, html); docs is the folder with the two sources *)
+  fun render (docs : string) (names : string list) : (string * string) list =
     let
-      val _ = foreign_glossary_ids :=
-                List.map (fn {id, ...} => id) (parse (read_lines "../docs/glossary.txt"))
+      val sources = [load "glossary" (docs ^ "/glossary.txt"), load "decisions" (docs ^ "/decisions.txt")]
+      val glossary =
+        {sources = sources, kind = "glossary", title = "glossary",
+         lead = fn part => "What the words mean. See also the " ^
+                           htAA [htAttr "href" ("../decisions/" ^ part ^ ".html")] "design decisions" ^ ".",
+         source_note = "set_theory_prover/docs/glossary.txt"}
+      val decisions =
+        {sources = sources, kind = "decisions", title = "design decisions",
+         lead = fn part => "Questions, each with the answer that is used. Words are explained in the " ^
+                           htAA [htAttr "href" ("../glossary/" ^ part ^ ".html")] "glossary" ^ ".",
+         source_note = "set_theory_prover/docs/decisions.txt"}
     in
-      render_page {title = "Obelisk design decisions",
-                   lead = ("Questions about how Obelisk is set up, each with the answer that is used. Words are explained in the " ^ htAA [htAttr "href" "glossary.html"] "glossary" ^ "."),
-                   source_note = "set_theory_prover/docs/decisions.txt"} names source
+      List.map (render_page glossary names) parts @ List.map (render_page decisions names) parts
     end
 end;

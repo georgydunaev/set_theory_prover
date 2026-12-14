@@ -25,6 +25,8 @@ import shutil
 import sys
 import tempfile
 
+from site_sections import SECTIONS
+
 ONE, TWO = "MKTD1", "MKTD3"
 # [WHY] #8231: the strict MKTD2 shares MKTD3's kernel and symbols; its pages (MKTD2_html_generator.ML)
 # are published under their own tree.
@@ -39,11 +41,11 @@ SYMBOLS = dict(re.findall(r'\("([^"]+\.html)", \[[^\]]+\], (In\w+)\)', ROLES.rea
 ATTR = re.compile(r'(?P<prefix>\b(?:href|src)="|\\href\{)(?P<url>[^"{}\s<>]+)(?=["}])')
 MARKDOWN = re.compile(r'(\]\()([^()\s]+)(?=\))')
 DATA = "generated"
-# [WHY] Operator 2026-12-10: the glossary and the design decisions are about all systems, so
-# they are published outside the system trees, next to the hand-written per-system pages in
-# glossary/ and decisions/ (no redirect from the former MKTD1/ addresses). The MKTD1 generator
-# renders them (one source, docs/glossary.txt and docs/decisions.txt).
-SHARED_PAGES = {"glossary.html": "../glossary/full.html", "decisions.html": "../decisions/full.html"}
+# [WHY] Operator 2026-12-14: the glossary and the design decisions have one page for each part
+# (mathematics and the five systems), glossary/<part>.html and decisions/<part>.html at the site
+# root. The MKTD1 generator renders all of them (docs/glossary.txt, docs/decisions.txt). A link to
+# the logical name glossary.html means the glossary of the system of the page with the link.
+SHARED_PAGES = [f"{kind}/{part}.html" for kind in ("glossary", "decisions") for part, _ in SECTIONS]
 TOP_PAGE = re.compile(r'^(NBGT|BASE|MKTD[123])/([^/]+\.html)$')
 
 
@@ -122,7 +124,9 @@ class Layout:
             if stem.startswith(prefix):
                 return f"{TWO}/{group}/{file.removeprefix(prefix)}"
         if logical in SHARED_PAGES:
-            return SHARED_PAGES[logical]
+            return f"../{logical}"
+        if logical in ("glossary.html", "decisions.html"):
+            return f"../{stem}/{assistant.lower()}.html"
         if logical == "index.html":
             return f"{assistant}/index.html"
         if logical == "symbols.html":
@@ -190,7 +194,7 @@ def publish(owner, stage, root):
                 out.parent.mkdir(parents=True, exist_ok=True)
                 if path.suffix == ".html":
                     system = target.split("/")[0]
-                    shared = system not in SYSTEMS  # a page about all systems (SHARED_PAGES)
+                    shared = system not in SYSTEMS  # a page outside the system trees (SHARED_PAGES)
                     html = layout.markup(path.read_text(), logical, target, owner if shared else system)
                     if "data-theory=" not in html and not shared:
                         html = html.replace("<body", f'<body data-theory="{system}"', 1)
@@ -247,7 +251,7 @@ if __name__ == "__main__":
     # [WHY] tools/regen_site_detached.sh commits these pages next to the system trees; the list
     # stays here (2026-12-10: they were written but not committed, so the site lost them).
     if sys.argv[1:] == ["--shared-paths"]:
-        print(" ".join(physical(t) for t in SHARED_PAGES.values()))
+        print(" ".join(SHARED_PAGES))
         sys.exit(0)
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("owner", choices=SYSTEMS)
