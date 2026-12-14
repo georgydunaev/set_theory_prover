@@ -101,15 +101,16 @@ fun result (n : Nat) : Nat = sum_rec Nat Nat (fn (s : S) => Nat)
             source = Path(work, "program.odl")
             output = Path(work, "executable")
             output.write_bytes(b"previous build")
-            for program, entry in [
-                ("val p : Id Nat 0 0 = refl 0;", "p"),
-                ("val p : Sigma (n : Nat) * Nat = pair 1 2;", "p"),
-                ("val n : Nat = 1; val bad : Id Nat 0 1 = refl 0;", "n"),
-                ("val n : Nat = 1;", "missing"),
+            pair = "val p : Sigma (n : Nat) * Nat = pair 1 2;"
+            for program, entry, commands in [
+                ("val p : Id Nat 0 0 = refl 0;", "p", ("extract", "compile")),
+                (pair, "p", ("extract",)),  # `compile` prints pairs, see below
+                ("val n : Nat = 1; val bad : Id Nat 0 1 = refl 0;", "n", ("extract", "compile")),
+                ("val n : Nat = 1;", "missing", ("extract", "compile")),
             ]:
                 source.write_text(program)
                 with self.subTest(program=program, entry=entry):
-                    for command in ("extract", "compile"):
+                    for command in commands:
                         failed = subprocess.run([sys.executable, OBELISK_CLI, command, source,
                                                  entry, "-o", output], capture_output=True)
                         self.assertNotEqual(failed.returncode, 0)
@@ -119,6 +120,10 @@ fun result (n : Nat) : Nat = sum_rec Nat Nat (fn (s : S) => Nat)
                                     capture_output=True)
             self.assertNotEqual(failed.returncode, 0)
             self.assertEqual(source.read_bytes(), original)
+            source.write_text(pair)
+            subprocess.run([sys.executable, OBELISK_CLI, "compile", source, "p", "-o", output], check=True,
+                           capture_output=True)
+            self.assertEqual(subprocess.check_output([output]).strip(), b"(1, 2)")
 
     def test_inspection_and_numeric_argument_boundaries(self):
         source = Path(REPO_DIR, "examples/bootstrap/computational_witness.odl")
