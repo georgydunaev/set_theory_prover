@@ -24,10 +24,8 @@ struct
     ("setx", IsSet x), ("setz", IsSet z)] @ globalTheoremContext
   val representedCtx = [("pair", fibre), ("elem", In z s)] @ ctx
   val absentCtx = ("absent", absent) :: ctx
-  fun left a b proof = Lam ("C", TProp,
-    Lam ("l", Impl a (Var "C"), Lam ("r", Impl b (Var "C"), App (Var "l", proof))))
-  fun right a b proof = Lam ("C", TProp,
-    Lam ("l", Impl a (Var "C"), Lam ("r", Impl b (Var "C"), App (Var "r", proof))))
+  fun left a b proof = orIntro a b true proof
+  fun right a b proof = orIntro a b false proof
   val absentMember = Pair (Var "setz", right represented absent (Var "absent"))
   val representedMember = Pair (Var "setz", left represented absent
     (ExIntro ("s", TClass, contributes) s (Pair (Var "pair", Var "elem"))))
@@ -38,11 +36,11 @@ struct
   val noElements = Forall "s" TClass (Impl fibre (Impl (In z s) (Const "False")))
   val noValue = Lam ("h", valueMember,
     Let ("member", And (IsSet z) (Or represented absent), Var "h",
-    App (App (App (Snd (Var "member"), Const "False"),
-      Lam ("a", represented,
+    orElim represented absent (Snd (Var "member")) (Const "False")
+      (Lam ("a", represented,
         ExElim (Var "a") (Const "False") ("s", TClass, contributes) "b"
-          (App (App (App (Var "none", s), Fst (Var "b")), Snd (Var "b"))))),
-      Lam ("a", absent, App (Var "a", Var "present")))))
+          (App (App (App (Var "none", s), Fst (Var "b")), Snd (Var "b")))))
+      (Lam ("a", absent, App (Var "a", Var "present")))))
   val checks = [
     ("represented fibre gives its union members", accepts representedCtx representedMember valueMember),
     ("absent fibre gives V membership for a set", accepts absentCtx absentMember valueMember),
