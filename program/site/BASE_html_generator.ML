@@ -8,6 +8,7 @@ use "libs/000_use_all_libs.ML";
 use "site/html_common.ML";
 use "site/minimal_system_pages.ML";
 use "base/base_kernel.ML";
+use "base/base_deduction.ML";
 use "base/base_theorems.ML";
 use "base/base_print.ML";
 use "base/base_trees.ML";

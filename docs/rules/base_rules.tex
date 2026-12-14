@@ -109,8 +109,9 @@ remaining axioms are independent of each other.
 
 \section{Derived rules and theorems}
 
-\sourcefile{program/base/base_theorems.ML}{program/base/base\_theorems.ML} is outside the trusted
-base. It derives natural deduction from the kernel and proves a few theorems, listed on the
+\sourcefile{program/base/base_deduction.ML}{program/base/base\_deduction.ML} derives natural deduction
+from the kernel, and \sourcefile{program/base/base_theorems.ML}{program/base/base\_theorems.ML} proves
+a few theorems; both are outside the trusted base. The theorems are listed on the
 \sitelink{BASE/outline.html}{BASE outline}. One of them, \code{class\_term\_unique}, says
 \[
 \vdash\forall c.\,\big((\forall x.\,(x\in c\leftrightarrow\ab{Set}(x)\wedge F(x)))\to c=\{y\mid F(y)\}\big):

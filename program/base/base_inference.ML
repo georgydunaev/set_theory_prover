@@ -77,7 +77,7 @@ struct
     fun conjs_intro [] = by [] [] (neg Bot) | conjs_intro [p] = p | conjs_intro (p :: ps) = D.conjI p (conjs_intro ps)
     fun mps th ths = List.foldl (fn (p, th) => D.impE th p) th ths
     fun generalise xs hs th = List.foldr (fn (x, th) => D.allI x th) (List.foldr (fn (h, th) => D.impI h th) th hs) xs
-    fun comp_of t b = D.allE t (D.of_thm (BaseKernel.inst_meta "F" ["m!"] (instantiate (Free "m!") b) BaseDeduction.comprehension))
+    fun comp_of t b = D.allE t (D.of_thm (BaseKernel.inst_meta "F" ["m!"] (instantiate (Free "m!") b) BaseTheorems.comprehension))
     fun set_by th = case D.concl th of In (t, s) => D.exI "m!" (mem t (Free "m!")) s th | _ => raise BASE "set_by"
     fun mem_elim th =
       case D.concl th of In (t, Abs b) => D.conjE2 (D.impE (D.conjE1 (comp_of t b)) th) | _ => raise BASE "mem_elim"

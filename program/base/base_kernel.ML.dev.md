@@ -4,14 +4,17 @@
 
 The operator asked for Morse-Kelley class theory with Tarski's axiom with a minimal number of axiom
 schemes, metavariables allowed, no antiquotation, and "don't develop more". So: no new features,
-axioms or theorems here unless the operator asks for them. Defects may be repaired.
+axioms or theorems here unless the operator asks for them. Defects may be repaired. Exception
+(operator, 2026-12-14): the export to Rocq, `base_rocq.ML.dev.md`.
 
 ## Files
 
 | File | Content | Trusted |
 |---|---|---|
 | `base_kernel.ML` | language, abbreviations, axioms (`BaseLanguage`), the abstract type `thm` and the four rules (`BaseKernel`) | yes, all of it; it loads nothing |
-| `base_theorems.ML` | natural deduction derived from the kernel, and a few theorems | no |
+| `base_deduction.ML` | natural deduction derived from the kernel | no |
+| `base_theorems.ML` | a few theorems | no |
+| `base_recorder.ML`, `base_rocq.ML`, `base_rules.v` | export of `base_theorems.ML` to the proof checker Rocq (`base_rocq.ML.dev.md`) | no |
 | `base_print.ML` | formulas as text | no, but a wrong display would mislead a reader |
 | `../site/BASE_html_generator.ML`, `../site/export_BASE.ML` | the BASE pages; layout shared with NBGT in `../site/minimal_system_pages.ML` | no |
 
@@ -48,7 +51,7 @@ sets are proved to be sets (`base_pairs.ML`, from `tarski` and `replacement`).
 **Several short axioms, not one long one** (operator, 2026-12-14; `docs/decisions.txt`, small-axioms). An
 axiom that is a finite conjunction, also under universal quantifiers, is split; a test checks it. The
 conjunction in `tarski` stays: it is under an existential quantifier, and separate axioms would lose the
-common witness. `BaseDeduction.comprehension` is the derived equivalence.
+common witness. `BaseTheorems.comprehension` is the derived equivalence.
 
 **Some set exists** (`set_exists`, operator, 2026-12-14, ticket 8248). Without it every axiom that speaks
 about sets starts with a set that is already there, and a structure whose only class is empty satisfies

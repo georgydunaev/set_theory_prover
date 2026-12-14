@@ -30,7 +30,10 @@ ROLES = {
     "nbgt/nbgt_print.ML": ("generator", "NBGT formulas as text"),
     # BASE, frozen (program/base/base_kernel.ML.dev.md)
     "base/base_kernel.ML": ("kernel", "BASE kernel: language, axioms and rules of MK + Tarski with metavariables"),
-    "base/base_theorems.ML": ("library", "BASE derived rules and the few theorems"),
+    "base/base_deduction.ML": ("library", "BASE derived rules: natural deduction"),
+    "base/base_theorems.ML": ("library", "BASE: the few theorems"),
+    "base/base_recorder.ML": ("tool", "BASE derived rules with a record of each call, for base_rocq.ML"),
+    "base/base_rocq.ML": ("tool", "BASE theorems exported to the proof checker Rocq"),
     "base/base_trees.ML": ("library", "BASE natural deduction with proof terms, compiled to kernel steps"),
     "base/base_inference.ML": ("library", "BASE model of inference: formulas, derivability and theorems about them"),
     "base/base_prover.ML": ("library", "BASE proof search: a tableau replayed through the kernel"),

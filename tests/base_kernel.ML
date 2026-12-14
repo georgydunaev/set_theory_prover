@@ -22,7 +22,7 @@ local
       All q => conjunction q
     | Imp (Imp (_, Imp (_, Bot)), Bot) => true
     | _ => false
-  val _ = check "a quantified conjunction is found" (conjunction (K.concl comprehension))
+  val _ = check "a quantified conjunction is found" (conjunction (K.concl BaseTheorems.comprehension))
   val _ = List.app (fn (n, p) => check ("axiom " ^ n ^ " is no conjunction") (not (conjunction p)))
             (logic_axioms @ axioms)
   val _ = refused "unknown axiom" (fn () => K.axiom "falsity")
@@ -43,10 +43,10 @@ local
 
   (* inst_meta *)
   val _ = check "inst_meta, comprehension for a formula that quantifies over classes"
-    (K.concl (K.inst_meta "F" ["u"] (all "y" (mem (v "u") y)) comprehension)
+    (K.concl (K.inst_meta "F" ["u"] (all "y" (mem (v "u") y)) BaseTheorems.comprehension)
      = all "x" (iff (mem x (class "z" (all "y" (mem (v "z") y)))) (conj (set x) (all "y" (mem x y)))))
   val _ = check "inst_meta, a free name of the formula is not captured by a binder of the axiom"
-    (K.concl (K.inst_meta "F" ["u"] (mem (v "u") x) comprehension)
+    (K.concl (K.inst_meta "F" ["u"] (mem (v "u") x) BaseTheorems.comprehension)
      = all "z" (iff (mem (v "z") (class "y" (mem y x))) (conj (set (v "z")) (mem (v "z") x))))
   (* all x. {w | F(x)} = b with F(u) := all y. u in y: the argument passes under the new binder *)
   val _ = check "inst_meta, an argument under a binder of the formula"
@@ -56,9 +56,9 @@ local
     (BaseLanguage.inst_meta "G" ["x", "y"] (mem x y) (meta2 y x) = mem y x)
   val _ = check "inst_meta, a metavariable in the argument of itself"
     (BaseLanguage.inst_meta "F" ["u"] (mem (v "u") a) (mF (class "y" (mF y))) = mem (class "y" (mem y a)) a)
-  val _ = refused "inst_meta, another arity" (fn () => K.inst_meta "F" [] Bot comprehension)
-  val _ = refused "inst_meta, repeated parameters" (fn () => K.inst_meta "F" ["u", "u"] Bot comprehension)
-  val _ = refused "inst_meta, loose bound variable" (fn () => K.inst_meta "F" ["u"] (In (v "u", Bound 0)) comprehension)
+  val _ = refused "inst_meta, another arity" (fn () => K.inst_meta "F" [] Bot BaseTheorems.comprehension)
+  val _ = refused "inst_meta, repeated parameters" (fn () => K.inst_meta "F" ["u", "u"] Bot BaseTheorems.comprehension)
+  val _ = refused "inst_meta, loose bound variable" (fn () => K.inst_meta "F" ["u"] (In (v "u", Bound 0)) BaseTheorems.comprehension)
   val _ = refused "quantified_implication, P cannot contain the bound variable"
     (fn () => K.inst_meta "P" ["x"] (mem x a) (K.axiom "quantified_implication"))
 

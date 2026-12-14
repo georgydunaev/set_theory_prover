@@ -5,7 +5,7 @@ import subprocess
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FILES = ["libs/000_use_all_libs.ML", "base/base_kernel.ML", "base/base_theorems.ML",
+FILES = ["libs/000_use_all_libs.ML", "base/base_kernel.ML", "base/base_deduction.ML", "base/base_theorems.ML",
          "base/base_print.ML"]
 LIBRARY = FILES + ["base/base_trees.ML", "base/base_prover.ML", "base/base_pairs.ML",
                    "base/base_inference.ML", "base/class_prover.ML", "base/base_library.ML",

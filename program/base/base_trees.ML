@@ -1,5 +1,5 @@
 (* program/base/base_trees.ML: natural deduction for BASE with proof terms. Load after
-   base_theorems.ML. Untrusted: theorem compiles a proof term to kernel steps.
+   base_deduction.ML. Untrusted: theorem compiles a proof term to kernel steps.
 
    The same functions as BaseDeduction. There a sequent carries a kernel theorem with all its
    hypotheses, and joining two lists of n hypotheses costs n * n kernel steps. Here a sequent is a
