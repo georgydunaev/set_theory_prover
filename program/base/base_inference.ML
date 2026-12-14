@@ -1,0 +1,287 @@
+(* program/base/base_inference.ML: a model of inference inside BASE: formulas, axioms, rules and
+   derivability of Morse-Kelley-style class theory are classes of BASE, and theorems about them are
+   theorems of BASE. Load after base_pairs.ML. Untrusted: every theorem is a BaseKernel.thm.
+
+   The object theory. Classical first-order logic with equality and one binary predicate, "in",
+   without function symbols, class terms or metavariables. A variable is an element of omega.
+   Its Hilbert system is the substitution-free one of Tarski (A simplified formalization of
+   predicate logic with identity, 1965; Kalish and Montague, same year), a side condition being
+   only "the variable i does not occur in p". So no substitution has to be coded.
+
+   Codes. Tags are 0, {0}, {{0}}, ...; a code is (tag, (a, b)) with Kuratowski pairs:
+     p => q = (0, (p, q))   all i p = (1, (i, p))   i ~ j = (2, (i, j))   i in j = (3, (i, j))
+     falsum = (4, (0, 0))
+   Definitions (terms of BASE, no new principle):
+     Form(w)  the least class that contains falsum, i ~ j, i in j for i, j in w, and with p, q
+              also p => q and all i p (i in w). Form = Form(omega). "i does not occur in p" is
+              p in Form(omega - {i}).
+     Prov(t)  the least class that contains the formulas in t and all the axioms of logic, and is
+              closed under modus ponens and generalisation. t is any class: the axioms of a theory.
+   The axioms of logic, for all formulas p, q, r and variables i, j, k:
+     k     p => (q => p)                          s   (p => (q => r)) => ((p => q) => (p => r))
+     dn    not not p => p                         distribution  all i (p => q) => (all i p => all i q)
+     vacuous  p => all i p, if i does not occur in p
+     exists   not all i not i ~ j                 euclid  i ~ j => (i ~ k => j ~ k)
+     left     i ~ j => (i in k => j in k)         right   i ~ j => (k in i => k in j)
+   A least class is an intersection of all closed classes: the quantifier over classes of MK makes
+   an inductive definition a single class term, and gives induction without numbers.
+
+   Theorems: see the list "theorems" at the end of the file, with a comment for each.
+
+   Limits. The object language has no class terms and no choice term, unlike the language of
+   BASE. That the axioms of logic above are complete is a theorem of the literature, not proved here.
+   The codes are not linked by a kernel rule to the formulas of BASE. *)
+
+structure BaseInference =
+struct
+  local
+    open BaseLanguage BaseProver BasePairs
+    structure D = BaseDeduction
+    infix 1 |>
+    fun x |> f = f x
+    val (a, b, c, d, e, i, j, k, m, p, q, r, s, t, w, x, y, z) =
+      (v "a", v "b", v "c", v "d", v "e", v "i", v "j", v "k", v "m", v "p", v "q", v "r", v "s", v "t", v "w", v "x", v "y", v "z")
+  in
+    (* helpers: lists, introduction and elimination of class terms *)
+    fun alls xs p = List.foldr (fn (x, p) => all x p) p xs
+    fun imps ps p = List.foldr Imp p ps
+    fun conjs [] = neg Bot | conjs [p] = p | conjs (p :: ps) = conj p (conjs ps)
+    fun conjs_intro [] = by [] [] (neg Bot) | conjs_intro [p] = p | conjs_intro (p :: ps) = D.conjI p (conjs_intro ps)
+    fun nth_conj n count th =
+      if count = 1 then th else if n = 0 then D.conjE1 th else nth_conj (n - 1) (count - 1) (D.conjE2 th)
+    fun mps th ths = List.foldl (fn (p, th) => D.impE th p) th ths
+    fun generalise xs hs th = List.foldr (fn (x, th) => D.allI x th) (List.foldr (fn (h, th) => D.impI h th) th hs) xs
+    fun comp_of t b = D.allE t (D.of_thm (BaseKernel.inst_meta "F" ["m!"] (instantiate (Free "m!") b) (BaseKernel.axiom "comprehension")))
+    fun set_by th = case D.concl th of In (t, s) => D.exI "m!" (mem t (Free "m!")) s th | _ => raise BASE "set_by"
+    fun mem_elim th =
+      case D.concl th of In (t, Abs b) => D.conjE2 (D.impE (D.conjE1 (comp_of t b)) th) | _ => raise BASE "mem_elim"
+    fun mem_intro set_th (Abs b) t th = D.impE (D.conjE2 (comp_of t b)) (D.conjI set_th th)
+      | mem_intro _ _ _ _ = raise BASE "mem_intro"
+    (* use the sequents facts for the hypotheses of th *)
+    fun cuts facts th =
+      List.foldl (fn (f, th) => if List.exists (fn h => h = D.concl f) (D.hyps th)
+                                then D.impE (D.impI (D.concl f) th) f else th) th facts
+
+    (* codes *)
+    datatype code = Var of term            (* a name for a formula code *)
+                  | Falsum | Same of term * term | Member of term * term
+                  | To of code * code | Forall of term * code
+    fun tag 0 = empty | tag n = singleton (tag (n - 1))
+    val code_def = abbreviate_term "code" ["a", "b", "c"] (pair a (pair b c))
+    fun code_term n s t = use_term code_def [tag n, s, t]
+    fun code u = case u of
+        Var t => t | Falsum => code_term 4 empty empty | Same (i, j) => code_term 2 i j
+      | Member (i, j) => code_term 3 i j | To (p, q) => code_term 0 (code p) (code q)
+      | Forall (i, p) => code_term 1 i (code p)
+    fun Not p = To (p, Falsum)
+    val P = Var
+
+    (* sets: every name under a code is a set *)
+    fun tag_set zero_set 0 = zero_set
+      | tag_set zero_set n = mps (at [tag (n - 1)] singleton_set) [tag_set zero_set (n - 1)]
+    val code_is_set =
+      generalise ["a", "b", "c"] [set a, set b, set c]
+        (mps (at [a, pair b c] pair_set) [D.assume (set a), mps (at [b, c] pair_set) [D.assume (set b), D.assume (set c)]])
+    (* sets_of: a function that gives |- Set t for the names *)
+    fun code_set zero_set sets_of u =
+      let
+        fun mk n s t hs ht = mps (at [tag n, s, t] code_is_set) [tag_set zero_set n, hs, ht]
+        fun go u = case u of
+            Var t => sets_of t | Falsum => mk 4 empty empty zero_set zero_set
+          | Same (i, j) => mk 2 i j (sets_of i) (sets_of j) | Member (i, j) => mk 3 i j (sets_of i) (sets_of j)
+          | To (p, q) => mk 0 (code p) (code q) (go p) (go q)
+          | Forall (i, p) => mk 1 i (code p) (sets_of i) (go p)
+      in go u end
+
+    (* A clause of an inductive definition: for all values of vars, if the premises hold then the
+       code is in the class. A premise t in X, X the defined class itself, is Self t. *)
+    datatype premise = Self of code | Side of form
+    type clause = {name : string, vars : string list, premises : premise list, result : code}
+    fun premise_form q (Self u) = mem (code u) q | premise_form _ (Side p) = p
+    fun clause_form q ({vars, premises, result, ...} : clause) =
+      alls vars (imps (List.map (premise_form q) premises) (mem (code result) q))
+    fun closed clauses q = conjs (List.map (clause_form q) clauses)
+    fun least clauses = class "x" (all "q" (Imp (closed clauses q, mem x q)))
+
+    (* A theorem about least clauses is first proved about a name l for it, from the hypotheses
+       clause_form l and the induction hypothesis ind_form l: so the terms stay small. finish puts
+       the class term for l and proves the hypotheses. *)
+    fun ind_form l clauses = all "x" (Imp (mem x l, all "q" (Imp (closed clauses q, mem x q))))
+    fun find_clause clauses name =
+      case List.find (fn cl : clause => #name cl = name) clauses of SOME cl => cl | NONE => raise BASE ("no clause " ^ name)
+    fun use_clause l clauses name ts = at ts (D.assume (clause_form l (find_clause clauses name)))
+
+    (* |- ALL q. (closed clauses q --> clause_form q cl), with the clauses as metavariables *)
+    fun projection clauses name =
+      let
+        val count = List.length clauses
+        fun number i [] = [] | number i (c :: cs) = (i, c) :: number (i + 1) cs
+        fun mv i = Meta ("C" ^ Int.toString i, [q])
+        val list = number 0 clauses
+        val (n, _) = case List.find (fn (_, c : clause) => #name c = name) list of SOME f => f | NONE => raise BASE "projection"
+        val all_ = conjs (List.map (mv o #1) list)
+        val th = D.theorem (D.allI "q" (D.impI all_ (nth_conj n count (D.assume all_))))
+      in D.of_thm (List.foldl (fn ((i, c), th) => BaseKernel.inst_meta ("C" ^ Int.toString i) ["q"] (clause_form q c) th) th list) end
+    (* (z, th): th is the clause name for the least class itself; z: it has the premise Set 0 *)
+    val zero_assumed = D.assume (set empty)
+    fun zero_from h = D.impE (D.allE (case D.concl h of In (s, _) => s | _ => raise BASE "zero_from") empty_set) (set_by h)
+    fun closure clauses name =
+      let
+        val C = Meta ("C", [q])
+        val l = class "x" (all "q" (Imp (C, mem x q)))
+        val cl as {vars, premises, result, ...} = find_clause clauses name
+        val h_clause = all "q" (Imp (C, clause_form q cl))
+        val hs = List.map (premise_form l) premises
+        val assumed = List.map D.assume hs
+        fun sets_of t =
+          case List.find (fn h => case h of In (s, _) => s = t | _ => false) hs of
+            SOME h => set_by (D.assume h) | NONE => raise BASE ("closure: no premise about a name in " ^ name)
+        val inst = at (List.map v vars) (D.impE (D.allE q (D.assume h_clause)) (D.assume C))
+        fun premise (Self u, h) = D.impE (D.allE q (mem_elim h)) (D.assume C) | premise (Side _, h) = h
+        val th = mps inst (ListPair.map premise (premises, assumed))
+        val zs = case assumed of h :: _ => zero_from h | [] => zero_assumed
+        val set_r = case premises of
+            Self _ :: Self _ :: Side _ :: _ => sets_of (code result)
+          | _ => code_set zs sets_of result
+        val th = generalise vars hs (mem_intro set_r l (code result) (D.allI "q" (D.impI C th)))
+        val needs_zero = not (List.null (List.filter (fn h => h = set empty) (D.hyps th)))
+        val th = D.impI h_clause th
+        val th = if needs_zero then D.impI (set empty) th else th
+        val th = D.of_thm (BaseKernel.inst_meta "C" ["q"] (closed clauses q) (D.theorem th))
+        fun swap th = D.impI (set empty) (D.impE (D.impE th zero_assumed) (projection clauses name))
+      in (needs_zero, if needs_zero then swap th else D.impE th (projection clauses name)) end
+    fun ind_theorem clauses =
+      let
+        val C = Meta ("C", [q])
+        val l = class "x" (all "q" (Imp (C, mem x q)))
+        val th = D.theorem (D.allI "x" (D.impI (mem x l) (mem_elim (D.assume (mem x l)))))
+      in D.of_thm (BaseKernel.inst_meta "C" ["q"] (closed clauses q) th) end
+    (* Induction over the class l: phi x a formula about the term x. step is called for each clause
+       with the premises for l and the induction hypotheses, and proves phi (result). *)
+    fun induction l_name clauses phi step =
+      let
+        val l = v l_name
+        val q = class "x" (conj (mem x l) (phi x))
+        fun one (cl as {name, vars, premises, result} : clause) =
+          let
+            val hs = List.map (premise_form q) premises
+            fun split (Self u, h) = let val th = mem_elim (D.assume h) in (D.conjE1 th, SOME (D.conjE2 th)) end
+              | split (Side _, h) = (D.assume h, NONE)
+            val parts = ListPair.map split (premises, hs)
+            val inl = mps (use_clause l clauses name (List.map v vars)) (List.map #1 parts)
+            val th = step name (List.map #1 parts) (List.mapPartial #2 parts)
+            val _ = if D.concl th = phi (code result) then () else raise BASE ("induction: the step " ^ name)
+          in generalise vars hs (mem_intro (set_by inl) q (code result) (D.conjI inl th)) end
+        val h = D.assume (mem x l)
+        val inq = D.impE (D.allE q (D.impE (D.allE x (D.assume (ind_form l clauses))) h)) (conjs_intro (List.map one clauses))
+      in D.allI "x" (D.impI (mem x l) (D.conjE2 (mem_elim inq))) end
+
+    (* formulas *)
+    fun formula_clauses w : clause list =
+      [{name = "falsum", vars = [], premises = [], result = Falsum},
+       {name = "same", vars = ["i", "j"], premises = [Side (mem i w), Side (mem j w)], result = Same (i, j)},
+       {name = "member", vars = ["i", "j"], premises = [Side (mem i w), Side (mem j w)], result = Member (i, j)},
+       {name = "to", vars = ["p", "r"], premises = [Self (P p), Self (P r)], result = To (P p, P r)},
+       {name = "forall", vars = ["i", "p"], premises = [Side (mem i w), Self (P p)], result = Forall (i, P p)}]
+    val form_def = abbreviate_term "Form" ["w"] (least (formula_clauses w))
+    fun form_in w = use_term form_def [w]
+    val formulas = form_in omega
+    val without_def = abbreviate_term "without" ["w", "a"] (class "x" (conj (mem x w) (neg (eq x a))))
+    fun without w a = use_term without_def [w, a]
+
+    (* Derivability from the class t. In proofs f is a name for Form and the metavariable N(i, p)
+       stands for: i does not occur in p. *)
+    val fs = v "f"
+    fun fresh i p = Meta ("N", [i, p])
+    val (vi, vj, vk) = (Side (mem i omega), Side (mem j omega), Side (mem k omega))
+    val (fp, fq, fr) = (Side (mem p fs), Side (mem (v "q1") fs), Side (mem r fs))
+    val (pp, pq, pr) = (P p, P (v "q1"), P r)
+    fun provable_clauses t : clause list =
+      [{name = "axiom", vars = ["x"], premises = [Side (mem x fs), Side (mem x t)], result = P x},
+       {name = "k", vars = ["p", "q1"], premises = [fp, fq], result = To (pp, To (pq, pp))},
+       {name = "s", vars = ["p", "q1", "r"], premises = [fp, fq, fr],
+        result = To (To (pp, To (pq, pr)), To (To (pp, pq), To (pp, pr)))},
+       {name = "dn", vars = ["p"], premises = [fp], result = To (Not (Not pp), pp)},
+       {name = "distribution", vars = ["i", "p", "q1"], premises = [vi, fp, fq],
+        result = To (Forall (i, To (pp, pq)), To (Forall (i, pp), Forall (i, pq)))},
+       {name = "vacuous", vars = ["i", "p"], premises = [vi, fp, Side (fresh i p)],
+        result = To (pp, Forall (i, pp))},
+       {name = "exists", vars = ["i", "j"], premises = [vi, vj], result = Not (Forall (i, Not (Same (i, j))))},
+       {name = "euclid", vars = ["i", "j", "k"], premises = [vi, vj, vk],
+        result = To (Same (i, j), To (Same (i, k), Same (j, k)))},
+       {name = "left", vars = ["i", "j", "k"], premises = [vi, vj, vk],
+        result = To (Same (i, j), To (Member (i, k), Member (j, k)))},
+       {name = "right", vars = ["i", "j", "k"], premises = [vi, vj, vk],
+        result = To (Same (i, j), To (Member (k, i), Member (k, j)))},
+       {name = "mp", vars = ["p", "r"], premises = [Self pp, Self (To (pp, pr)), fr], result = pr},
+       {name = "gen", vars = ["i", "p"], premises = [vi, Self pp], result = Forall (i, pp)}]
+    fun put_formulas th =     (* Form for f and its meaning for N, in a theorem without hypotheses *)
+      BaseKernel.inst_term "f" formulas (BaseKernel.inst_meta "N" ["i", "p"] (mem p (form_in (without omega i))) th)
+    val prov_body = case put_formulas (D.theorem (D.refl (least (provable_clauses t)))) |> BaseKernel.concl of
+        Eq (l, _) => l | _ => raise BASE "prov_body"
+    val prov_def = abbreviate_term "Prov" ["t"] prov_body
+    fun prov t = use_term prov_def [t]
+
+    (* Theorems about derivability. l is a name for Prov(t), l2 for Prov(t2), f for Form. *)
+    val (l, l2, t2) = (v "l", v "l2", v "t2")
+    fun axiom_of l t name ts premises = mps (use_clause l (provable_clauses t) name ts) premises
+    fun form_rule name ts premises = mps (use_clause fs (formula_clauses omega) name ts) premises
+    (* |- code u in f, if known proves it for the names *)
+    fun is_form known u =
+      case u of
+        Var t => known t | Falsum => form_rule "falsum" [] []
+      | Same (i, j) => form_rule "same" [i, j] [known i, known j]
+      | Member (i, j) => form_rule "member" [i, j] [known i, known j]
+      | To (p, q) => form_rule "to" [code p, code q] [is_form known p, is_form known q]
+      | Forall (i, p) => form_rule "forall" [i, code p] [known i, is_form known p]
+    (* The theorem ALL xs. (hs --> th) about the defined classes. ls: pairs of a name l and the
+       class t of axioms with l = Prov(t). Everything is discharged while the classes are names;
+       then they are put in, and the kernel theorems about them are used by modus ponens. *)
+    fun conclude ls xs hs th =
+      let
+        val zero = case List.find (fn h => case h of In _ => true | _ => false) hs of
+                     SOME h => zero_from (D.assume h) | NONE => zero_assumed
+        fun one l clauses =
+          List.map (fn cl : clause => (clause_form (v l) cl, fn () => closure clauses (#name cl))) clauses @
+          [(ind_form (v l) clauses, fn () => (false, ind_theorem clauses))]
+        val stages = List.map (fn (l, t) => (l, one l (provable_clauses t))) ls @ [("f", one "f" (formula_clauses omega))]
+        fun used th table = List.mapPartial (fn (p, proof) =>
+          if List.exists (fn h => h = p) (D.hyps th) then SOME (p, proof ()) else NONE) table
+        (* stages with the hypotheses that occur, in the form of the theorems that prove them *)
+        val (needed, th) = List.foldl (fn ((l, table), (done, th)) =>
+          let
+            val found = used th table
+            fun form (p, (z, _)) = if z then Imp (set empty, p) else p
+            val th = List.foldl (fn (f as (p, (z, _)), th) => if z then D.impE (D.impI p th) (D.impE (D.assume (form f)) zero) else th) th found
+          in (done @ [(l, List.map (fn f => (form f, #2 (#2 f))) found)], th) end) ([], th) stages
+        val left = List.filter (fn h => not (List.exists (fn g => g = h) hs) andalso
+                     not (List.exists (fn (_, fs) => List.exists (fn (p, _) => p = h) fs) needed)) (D.hyps th)
+        val _ = if List.all (fn h => h = set empty) left then () else raise BASE "conclude: a hypothesis is left"
+        val th = generalise xs (left @ hs) th
+        val all_hyps = List.concat (List.map (fn (_, fs) => List.map #1 fs) needed)
+        val th = D.theorem (List.foldr (fn (h, th) => D.impI h th) th all_hyps)
+        fun put (l, facts) th =
+          let
+            val clauses = if l = "f" then formula_clauses omega
+                          else provable_clauses (case List.find (fn (m, _) => m = l) ls of SOME (_, t) => t | NONE => empty)
+            val th = if l = "f" then BaseKernel.inst_meta "N" ["i", "p"] (mem p (form_in (without omega i))) th else th
+            val th = BaseKernel.inst_term l (least clauses) th
+          in List.foldl (fn ((_, fact), th) => BaseKernel.mp th (D.theorem fact)) th facts end
+      in D.of_thm (List.foldl (fn (stage, th) => put stage th) th needed) end
+    (* names that are assumed to be formulas, variables or provable *)
+    fun known_from assumptions t =
+      case List.find (fn th => case D.concl th of In (u, w) => u = t andalso (w = fs orelse w = omega) | _ => false) assumptions of
+        SOME th => th | NONE => raise BASE "known_from"
+    fun by_mp l t (pq : D.sequent) (pp : D.sequent) p q q_form = axiom_of l t "mp" [code p, code q] [pp, pq, q_form]
+
+    (* every provable code is a formula *)
+    val provable_is_formula =
+      let
+        val cl = provable_clauses t
+        fun step name premises hyps =
+          let val {result, ...} = find_clause cl name
+              fun known t = known_from (premises @ hyps) t
+          in is_form known result end
+      in conclude [("l", t)] ["t"] [] (induction "l" cl (fn x => mem x fs) step ) end
+  end
+end;

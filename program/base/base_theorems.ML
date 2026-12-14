@@ -30,8 +30,26 @@ struct
                         if List.exists (fn y => y = x) used then try (i + 1) else x end
       in try 0 end
 
+    (* none of P, Q, R, F is in p *)
+    fun without_axiom_metas p =
+      let
+        fun tm t = case t of App (_, ts) => List.all tm ts | Abs q => fm q | _ => true
+        and fm q =
+          case q of
+            In (s, t) => tm s andalso tm t | Eq (s, t) => tm s andalso tm t
+          | Imp (a, b) => fm a andalso fm b | All a => fm a | Bot => true
+          | Meta (m, ts) => not (List.exists (fn n => n = m) ["P", "Q", "R", "F"]) andalso List.all tm ts
+      in fm p end
+
     (* the metavariables (name, params, body) and the free names (name, term), all at once *)
     fun instance name metas terms =
+      if List.all (without_axiom_metas o #3) metas
+         andalso List.all (fn (_, t) => without_axiom_metas (Eq (t, t))) terms
+         andalso (case terms of [(_, a), (y, _)] => not (occurs y (Eq (a, a))) | _ => true)
+      then    (* one after the other is the same here, and much faster for large formulas *)
+        List.foldl (fn ((m, ps, body), th) => K.inst_meta m ps body th)
+          (List.foldl (fn ((x, t), th) => K.inst_term x t th) (K.axiom name) terms) metas
+      else
       let
         val inputs = K.concl (K.axiom name) :: List.map #3 metas @ List.map (fn (_, t) => Eq (t, t)) terms
         fun rename_meta ((m, ps, body), (th, acc)) =
