@@ -155,9 +155,15 @@ struct
               val closedOver = freeVars (unroll r Unit [] true (fn _ => Unit))
               val free = List.filter (fn (x, _) => member x closedOver) env
               val g = fresh (name ^ "Rec")
-              val n = (fresh (case targetTy of TyNat => "n" | TyList _ => "xs" | _ => "t"), targetTy)
+              (* [WHY] A local name only has to differ from what is bound or used inside r; `rename`
+                 separates it from the globals at the end. *)
+              val taken = List.map #1 env @ binderNames r
+              val n = (freshName (case targetTy of TyNat => "n" | TyList _ => "xs" | _ => "t")
+                         (List.map #1 free @ binderNames r), targetTy)
               val k = extraParameters t (branchesOf r)
-              val extras = List.map (fn a => (fresh "y", a)) (takeArrows k t)
+              val extras = #1 (List.foldl (fn (a, (done, used)) =>
+                  let val y = freshName "y" used in (done @ [(y, a)], y :: used) end)
+                ([], #1 n :: taken) (takeArrows k t))
               fun call v = applyAll (Global (g, tys)) (List.map (Var o #1) free @ [v])
               val def = {name = g, tyvars = tyvars, params = free @ n :: extras,
                          result = dropArrows k t,
@@ -211,12 +217,17 @@ struct
   (* CaseNat becomes a test for zero; the predecessor is written where it is used. *)
   fun lower e =
     case mapParts lower e of
-      CaseNat (n as Var _, b, ((k, t), s)) =>
-        IfZero (n, b, if occurrences k s <= 2 then subst k (Pred n) s else Let ((k, t), Pred n, s))
-    | CaseNat (n, b, ((k, t), s)) =>
-        let val x = freshName "n" (k :: freeVars b @ freeVars s)
-        in Let ((x, TyNat), n, lower (CaseNat (Var x, b, ((k, t), s)))) end
+      CaseNat (n, b, ((k, t), s)) =>
+        if not (occursIn k s) then IfZero (n, b, s)
+        else lowerWith (n, b, ((k, t), s))
     | e' => e'
+  and lowerWith (n, b, ((k, t), s)) =
+    case n of
+      Var _ =>
+        IfZero (n, b, if occurrences k s <= 2 then subst k (Pred n) s else Let ((k, t), Pred n, s))
+    | _ =>
+        let val x = freshName "n" (k :: freeVars b @ freeVars s)
+        in Let ((x, TyNat), n, lowerWith (Var x, b, ((k, t), s))) end
   fun lowerAll (defs : Def list) : Def list =
     List.map (fn {name, tyvars, params, result, body} =>
       {name = name, tyvars = tyvars, params = params, result = result, body = lower body}) defs

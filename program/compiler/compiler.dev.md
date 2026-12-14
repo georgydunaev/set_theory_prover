@@ -52,7 +52,7 @@ the value of the ODL term. The compiler, the ML compiler and its run-time system
 evidence is: the input is accepted by the kernel; the intermediate program is typed after every
 pass; and the examples listed in `docs/bootstrap/BOOTSTRAP.md` gave the same results as the ODL
 evaluator. The argument for erasure is that a proof never determines a value: a recursor on data
-takes data, and `transport` into a data type is rejected.
+takes data, and the kernel admits `transport` only into propositions, so its result is a proof.
 
 The generated functions expect arguments that are not negative: ML's integers have more values
 than `Nat`. `main` checks its input; a caller of the source file has to do this. Recursion on a

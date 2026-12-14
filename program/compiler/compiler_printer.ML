@@ -125,6 +125,16 @@ struct
           fun arms _ [] = []
             | arms lead (b :: bs) = arm lead b @ arms " | " bs
         in mapLast (fn l => l ^ ")") (top @ arms "   " branches) end
+      (* The elements of a list that ends in []. *)
+      and listOf (Cons (a, b)) = Option.map (fn items => a :: items) (listOf b)
+        | listOf (Nil _) = SOME []
+        | listOf _ = NONE
+      and separated room blocks =
+        let
+          fun commas [] = []
+            | commas [b] = [b]
+            | commas (b :: bs) = mapLast (fn l => l ^ ",") b :: commas bs
+        in fill room 0 (commas blocks) end
       (* Collect nested lets into one. *)
       and lets (Let (x, a, b)) = let val (bs, e) = lets b in ((x, a) :: bs, e) end
         | lets e = ([], e)
@@ -137,11 +147,14 @@ struct
         | Plus (a, b) => infixed level room 3 3 4 (a, "+", b)
         | Times (a, b) => infixed level room 4 4 5 (a, "*", b)
         | Pred a => infixed level room 3 3 4 (a, "-", Lit 1)
-        | Cons (a, b) => infixed level room 2 3 2 (a, "::", b)
+        | Cons (a, b) =>
+            (case listOf e of
+               SOME items => enclose "[" "]" (separated (room - 2) (List.map (pr 1 (room - 2)) items))
+             | NONE => infixed level room 2 3 2 (a, "::", b))
         | Nil _ => ["[]"]
         | Pair (a, b) => tuple room (a, b)
-        | Fst a => cases room a [("(x, _)", Var "x")]
-        | Snd a => cases room a [("(_, y)", Var "y")]
+        | Fst a => application level room (Global ("fst", [])) [a]
+        | Snd a => application level room (Global ("snd", [])) [a]
         | InL (_, a) => built level room "Left" [a]
         | InR (_, a) => built level room "Right" [a]
         | Leaf a => built level room "Leaf" [a]
@@ -186,15 +199,22 @@ struct
 
   fun definition target ({name, params, result, body, ...} : Def) =
     let
-      val heads = String.concatWith " " (name :: List.map (parameter target) params)
       val ty = if target = CakeML andalso hasTyVar result then "" else " : " ^ showTy target result
-      val head = (if null params then "val " else "fun ") ^ heads ^ ty ^ " ="
+      val start = (if null params then "val " else "fun ") ^ name
+      val inputs = List.map (parameter target) params
+      val one = String.concatWith " " (start :: inputs) ^ ty ^ " ="
+      (* A head that is too wide gets one line for each parameter. *)
+      val (above, head) =
+        if size one <= width orelse null params then ([], one)
+        else let val rows = List.map (fn p => "    " ^ p) inputs
+             in (start :: List.take (rows, length rows - 1), List.last rows ^ ty ^ " =") end
       val lines = expression target 0 (width - 2) body
       val close = if target = CakeML then ";" else ""
-    in case lines of
+    in above @
+       (case lines of
         [l] => if size head + 1 + size l <= width then [head ^ " " ^ l ^ close]
                else [head, "  " ^ l ^ close]
-      | _ => head :: indent 2 (mapLast (fn l => l ^ close) lines)
+      | _ => head :: indent 2 (mapLast (fn l => l ^ close) lines))
     end
 
   (* ---- The declarations that the program needs ---- *)
@@ -224,6 +244,10 @@ struct
     in List.exists (fn {params, result, body, ...} =>
          List.exists (inTy o #2) params orelse inTy result orelse inExp params body) defs end
 
+  fun uses test (defs : Def list) =
+    let fun inExp e = test e orelse List.exists (inExp o #2) (#1 (parts e))
+    in List.exists (inExp o #body) defs end
+
   fun prelude target defs =
     (case target of StandardML => "type nat = IntInf.int" | CakeML => "type nat = int;") ::
     (if mentions (fn TySum _ => true | _ => false) defs
@@ -233,7 +257,11 @@ struct
     (if mentions (fn TyTree _ => true | _ => false) defs
      then [case target of
              StandardML => "datatype 'a tree = Leaf of 'a | Branch of 'a tree * 'a tree"
-           | CakeML => "datatype 'a tree = Leaf 'a | Branch ('a tree) ('a tree);"] else [])
+           | CakeML => "datatype 'a tree = Leaf 'a | Branch ('a tree) ('a tree);"] else []) @
+    (if uses (fn Fst _ => true | _ => false) defs
+     then ["fun fst p = (case p of (x, _) => x)" ^ (if target = CakeML then ";" else "")] else []) @
+    (if uses (fn Snd _ => true | _ => false) defs
+     then ["fun snd p = (case p of (_, y) => y)" ^ (if target = CakeML then ";" else "")] else [])
 
   fun program target (defs : Def list) : string =
     String.concatWith "\n" (prelude target defs @ [""] @

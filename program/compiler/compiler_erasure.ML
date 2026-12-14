@@ -57,7 +57,7 @@ struct
      "infix", "infixr", "let", "local", "mod", "nil", "nonfix", "not", "o", "of", "op", "open",
      "orelse", "print", "raise", "rec", "ref", "sharing", "sig", "signature", "struct",
      "structure", "then", "true", "type", "val", "where", "while", "with", "withtype",
-     "main", "readNat", "showNat", "showUnit", "showPair", "showEither", "showList", "showTree"]
+     "main", "fst", "snd", "readNat", "showNat", "showUnit", "showPair", "showEither", "showList", "showTree"]
 
   (* ODL names may start with a capital letter, an underscore or a prime. CakeML variables may
      not, so they are changed here once for both targets. *)

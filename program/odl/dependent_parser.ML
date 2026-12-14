@@ -81,6 +81,10 @@ struct
             let val (arg, rest2) = parseAtom rest in
               collectArgs (App (curr, arg)) rest2
             end
+        | KW_Nat =>
+            let val (arg, rest2) = parseAtom rest in
+              collectArgs (App (curr, arg)) rest2
+            end
         | _ => (curr, rest)
     in
       collectArgs head rest1

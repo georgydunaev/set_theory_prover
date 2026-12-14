@@ -1,0 +1,89 @@
+(* Numbers, lists, sums and trees, with type parameters, an accumulator and erased proofs.
+   ./obelisk compile examples/bootstrap/data_structures.odl
+   ./obelisk compile examples/bootstrap/data_structures.odl sortedDigits -o sortedDigits *)
+
+type NatPair = Nat * Nat;
+type NatList = List Nat;
+
+(* Arithmetic *)
+fun add (n : Nat) (m : Nat) : Nat =
+  nat_rec (fn (k : Nat) => Nat) m (fn (k : Nat) => fn (acc : Nat) => succ acc) n;
+fun mul (n : Nat) (m : Nat) : Nat =
+  nat_rec (fn (k : Nat) => Nat) 0 (fn (k : Nat) => fn (acc : Nat) => add m acc) n;
+fun factorial (n : Nat) : Nat =
+  nat_rec (fn (k : Nat) => Nat) 1 (fn (k : Nat) => fn (acc : Nat) => mul (succ k) acc) n;
+fun pred (n : Nat) : Nat =
+  nat_rec (fn (k : Nat) => Nat) 0 (fn (k : Nat) => fn (ignored : Nat) => k) n;
+fun monus (n : Nat) (m : Nat) : Nat =
+  nat_rec (fn (k : Nat) => Nat) n (fn (k : Nat) => fn (acc : Nat) => pred acc) m;
+(* 1 if n <= m, otherwise 0 *)
+fun atMost (n : Nat) (m : Nat) : Nat =
+  nat_rec (fn (k : Nat) => Nat) 1 (fn (k : Nat) => fn (ignored : Nat) => 0) (monus n m);
+(* The state of the recursion is a pair of neighbours. *)
+fun fibonacciPair (n : Nat) : NatPair =
+  nat_rec (fn (k : Nat) => NatPair) (pair 0 1)
+    (fn (k : Nat) => fn (p : NatPair) => pair (snd p) (add (fst p) (snd p))) n;
+fun fibonacci (n : Nat) : Nat = fst (fibonacciPair n);
+
+(* Polymorphic functions *)
+fun choose (R : LargeType 0) (flag : Nat) (yes : R) (no : R) : R =
+  nat_rec (fn (k : Nat) => R) no (fn (k : Nat) => fn (ignored : R) => yes) flag;
+fun map (A : LargeType 0) (B : LargeType 0) (f : A -> B) (xs : List A) : List B =
+  list_rec A (fn (l : List A) => List B) (nil B)
+    (fn (h : A) => fn (t : List A) => fn (mapped : List B) => cons B (f h) mapped) xs;
+fun fold (A : LargeType 0) (B : LargeType 0) (f : A -> B -> B) (z : B) (xs : List A) : B =
+  list_rec A (fn (l : List A) => B) z
+    (fn (h : A) => fn (t : List A) => fn (acc : B) => f h acc) xs;
+fun append (A : LargeType 0) (xs : List A) (ys : List A) : List A =
+  list_rec A (fn (l : List A) => List A) ys
+    (fn (h : A) => fn (t : List A) => fn (acc : List A) => cons A h acc) xs;
+(* The recursion returns a function, which becomes a second parameter in Standard ML. *)
+fun reverseOnto (A : LargeType 0) (xs : List A) : List A -> List A =
+  list_rec A (fn (l : List A) => List A -> List A) (fn (done : List A) => done)
+    (fn (h : A) => fn (t : List A) => fn (next : List A -> List A) =>
+      fn (done : List A) => next (cons A h done)) xs;
+fun reverse (A : LargeType 0) (xs : List A) : List A = reverseOnto A xs (nil A);
+fun length (A : LargeType 0) (xs : List A) : Nat =
+  fold A Nat (fn (h : A) => fn (n : Nat) => succ n) 0 xs;
+
+(* Sorting *)
+fun insert (x : Nat) (xs : List Nat) : List Nat =
+  list_rec Nat (fn (l : List Nat) => List Nat) (cons Nat x (nil Nat))
+    (fn (h : Nat) => fn (t : List Nat) => fn (inserted : List Nat) =>
+      choose NatList (atMost x h) (cons Nat x (cons Nat h t)) (cons Nat h inserted)) xs;
+fun sort (xs : List Nat) : List Nat = fold Nat NatList insert (nil Nat) xs;
+(* [n, 0, n + 2, 1] *)
+fun unsorted (n : Nat) : List Nat =
+  cons Nat n (cons Nat 0 (cons Nat (succ (succ n)) (cons Nat 1 (nil Nat))));
+(* The list read as a decimal number, first element first *)
+fun digits (xs : List Nat) : Nat =
+  list_rec Nat (fn (l : List Nat) => Nat -> Nat) (fn (value : Nat) => value)
+    (fn (h : Nat) => fn (t : List Nat) => fn (next : Nat -> Nat) =>
+      fn (value : Nat) => next (add (mul 10 value) h)) xs 0;
+fun sortedDigits (n : Nat) : Nat = digits (sort (unsorted n));
+fun reversedDigits (n : Nat) : Nat = digits (reverse Nat (append Nat (unsorted n) (unsorted n)));
+fun lengthOfSorted (n : Nat) : Nat =
+  length NatPair (map Nat NatPair (fn (x : Nat) => pair x x) (sort (unsorted n)));
+
+(* Trees and sums *)
+fun perfect (depth : Nat) : Tree Nat =
+  nat_rec (fn (k : Nat) => Tree Nat) (leaf Nat 1)
+    (fn (k : Nat) => fn (t : Tree Nat) => branch Nat t (branch Nat (leaf Nat k) t)) depth;
+fun sumOfTree (t : Tree Nat) : Nat =
+  tree_rec Nat (fn (t : Tree Nat) => Nat) (fn (n : Nat) => n)
+    (fn (l : Tree Nat) => fn (r : Tree Nat) => fn (a : Nat) => fn (b : Nat) => add a b) t;
+fun perfectSum (depth : Nat) : Nat = sumOfTree (perfect depth);
+(* Left 0 when there is no element; the code is never confused with an element. *)
+fun first (A : LargeType 0) (xs : List A) : Sum Nat A =
+  list_rec A (fn (l : List A) => Sum Nat A) (inl Nat A 0)
+    (fn (h : A) => fn (t : List A) => fn (ignored : Sum Nat A) => inr Nat A h) xs;
+fun firstOr (default : Nat) (xs : List Nat) : Nat =
+  sum_rec Nat Nat (fn (s : Sum Nat Nat) => Nat) (fn (code : Nat) => default) (fn (h : Nat) => h)
+    (first Nat xs);
+fun smallest (n : Nat) : Nat = firstOr 77 (sort (unsorted (succ n)));
+
+(* Proofs that leave no trace in the program *)
+fun certifiedDouble (n : Nat) : Sigma (v : Nat) * Id Nat v (add n n) =
+  pair (add n n) (refl (add n n));
+fun predOfPositive (n : Nat) (positive : Id Nat (atMost 1 n) 1) : Nat = pred n;
+fun useProofs (n : Nat) : Nat = add (fst (certifiedDouble n)) (predOfPositive 5 (refl 1));
