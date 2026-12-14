@@ -268,3 +268,7 @@ theorems of `examples/cognitive_synthesis_theorems.nbg` that used them were remo
 - `program/nbg/nbg_dedukti_exporter.ML`, `program/site/export_dedukti.ML`, `export/*.lp` and the CLI options
   `--emit-lp` and `export-lp` (2026-12-14): text in the syntax of Lambdapi that neither Lambdapi nor
   Dedukti ever read, so it was evidence of nothing.
+- `docs/papers/math/same_theorems_five_systems.tex` (2026-12-14): compared all systems in one paper. The
+  mathematics is in `docs/papers/math/{basic_theorems,nbg_inside_mk,union_and_size}.tex`, each system's
+  versions of the theorems are in the papers of that system. `docs/papers/part_schematic.tex`: now a section of
+  `docs/papers/base/equality_and_definitions.tex`, its only user.

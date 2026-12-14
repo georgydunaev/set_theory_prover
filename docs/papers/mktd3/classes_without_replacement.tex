@@ -1,0 +1,77 @@
+\documentclass[11pt,a4paper]{article}
+\input{common.tex}
+\newcommand{\On}{\mathrm{On}}
+\newcommand{\page}[3]{\sitelink{#1/theorems/#2.html}{#3}}
+\newcommand{\libthm}[2]{\page{#1}{#2}{\raw{#2}}}
+\title{Classes without Replacement: MKTD3}
+\papersummary{The axioms about classes that MKTD3 postulates do not give replacement or limitation of size; a model, and what this means for ordinals and for the basic theorems.}
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{abstract}
+\MKTDthree{} postulates Tarski's axiom, but neither replacement nor limitation of size. We give a model which shows that replacement does not follow, and say which basic theorems the library has and what can be done about ordinals.
+\end{abstract}
+
+\section{Basic theorems}
+
+The theorems of \sitelink{papers/math/basic_theorems.pdf}{\emph{Four Basic Theorems of Class Theory}} have these versions in the library. Russell's class is proper: \libthm{MKTD3}{thm_russell_class_not_set}. It is stated without the class term: there is
+no set $R$ such that for all $x$, $x\in R$ iff $x$ is a set and $x\notin x$. The proof is a function
+that takes such an $R$ and returns an element of \emph{False}. It uses neither excluded middle nor the
+rule $\neg\neg\varphi\to\varphi$. Cantor: \libthm{MKTD3}{thm_cantor_no_surjection_power} is the diagonal step, and it holds for a class too. That a subclass of a set is a set is an axiom here.
+
+Burali-Forti is \raw{thm_o12_burali_forti}: \raw{thm_o11_on_ord_class} says that the class of ordinals
+satisfies the definition of an ordinal, and \raw{thm_o6_ord_irreflexive} says that no ordinal that is a set
+is an element of itself. Besides the induction on $\omega$ for classes, there is the induction on the type of natural numbers
+(\libthm{MKTD3}{thm_mathematical_induction}), whose statement quantifies over predicates and not over
+classes, and whose proof is the recursor of the type.
+
+\section{What the axioms about classes do not give}
+
+Let $A_3$ be the theory with classes whose axioms are comprehension for all formulas and the statements that \MKTDthree{}
+postulates about classes: extensionality, a subclass of a set is a set, power sets, regularity, $\omega$ is
+a set, pairs, unions, Tarski's axiom, global choice. Replacement is not in the list.
+
+\begin{theorem}[Replacement is not derivable]\label{thm:norepl}
+$A_3$ has a model in which replacement fails, and so does von Neumann's limitation of size.
+\end{theorem}
+\begin{proof}
+We work in Morse--Kelley class theory with Tarski's axiom. By Tarski's axiom there are strongly inaccessible cardinals above every ordinal. Let
+$\kappa_0<\kappa_1<\dots$ be the first $\omega$ of them and $\lambda=\sup_n\kappa_n$. The model $M$ has as
+classes the elements of $\Pow(V_\lambda)$, with the true membership. Its sets, the classes that are elements of
+classes, are the elements of $V_\lambda$.
+
+\emph{Comprehension} and \emph{extensionality}: every subset of $V_\lambda$ is a class of $M$, and
+$V_\lambda$ is transitive. \emph{Subclasses, power sets, pairs, unions}: $\lambda$ is a limit ordinal, so $V_\lambda$ is closed
+under subsets, power sets, pairs and unions of its elements. $\omega\in V_{\kappa_0}$, and $M$ defines it
+correctly, since all subsets of $\omega$ are in $M$. \emph{Regularity} holds, since membership is the true one.
+\emph{Global choice}: \MKTDthree{} has a constant $\mathsf{choice}$ with $\mathsf{choice}(A)\in A$ for every nonempty \emph{class} $A$, not only for
+sets. In $M$ it is a function on the nonempty subsets of $V_\lambda$ that chooses an element of each. It may occur in
+comprehension, since every subset of $V_\lambda$ is a class of $M$.
+
+\emph{Tarski's axiom.} Let $x\in V_\lambda$. Then $x\in V_{\kappa_n}$ for some $n$, and
+$u=V_{\kappa_n}\in V_\lambda$. This $u$ is a universe (\sitelink{papers/math/cardinal_arithmetic.pdf}{\emph{Cardinal Arithmetic and Induction on Cardinals}}). It is one in $M$ too: the subsets of $u$
+and the functions between them are subsets of $V_\lambda$, so they are classes of $M$, and the statements ``there is an injection from $u$ to $B$'' have
+the same truth value in $M$.
+
+\emph{Replacement fails.} $F=\classof{\pair n{\kappa_n}}{n\in\omega}$ is a class of $M$ and a function. Its
+image of the set $\omega$ is $\classof{\kappa_n}{n\in\omega}$. It is not an element of $V_\lambda$, since $\kappa_n\in V_\beta$
+implies $\kappa_n<\beta$, and no $\beta<\lambda$ is greater than all $\kappa_n$. Limitation of size implies replacement (\sitelink{papers/math/union_and_size.pdf}{\emph{The Union Axiom and Limitation of Size}}), so it
+fails as well.
+\end{proof}
+
+In this model $\On$ is $\lambda$, and the class $\On$ is the union of $\omega$ many sets. This is one reason why the theorems on
+cardinals and transfinite recursion of Morse--Kelley theory cannot be copied to \MKTDthree{} without a new axiom.
+Two restrictions. First, the theorem speaks about the nine axioms as sentences of a theory of classes
+in first-order logic. \MKTDthree{} also postulates some laws of logic and of its type theory; the report
+\sourcefile{docs/MKTD3_AXIOM_FOOTPRINT.txt}{docs/MKTD3\_AXIOM\_FOOTPRINT.txt} lists them. Every postulate about classes is one of the nine axioms or has a checked proof from the others (the report calls these eliminable). For example,
+$|\omega|=\omega$ and $|\On|=\On$ are theorems (\libthm{MKTD3}{thm_cardinality_of_omega}, \libthm{MKTD3}{thm_cardinality_of_ordinals}). And \MKTDthree{} has dependent types besides, and we do not prove here that its
+type theory adds nothing. Secondly, the model shows that replacement is not provable from the list, not that it is refutable: the universe $V$ satisfies the list and replacement together.
+
+\section{Ordinals}
+
+The proof of transfinite recursion on all ordinals in \sitelink{papers/math/ordinal_arithmetic.pdf}{\emph{Ordinal Arithmetic}} uses replacement, so it does not carry over. By Tarski's axiom any two ordinals lie in a universe that is a set; replacement is needed only for
+images of elements of this universe inside it, where tightness provides it. This is the natural way to
+the same operations here. Which of them the library contains is shown by the generated pages, not by this paper. Theorems about
+all ordinals and cardinals are not claimed.
+\end{document}

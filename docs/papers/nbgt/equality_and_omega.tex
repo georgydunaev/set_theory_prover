@@ -1,0 +1,71 @@
+\documentclass[11pt,a4paper]{article}
+\input{common.tex}
+\title{Equality and the Constant omega in NBGT}
+\papersummary{Equality can be eliminated from NBGT, with a congruence axiom for four of its function symbols; and the constant omega proves nothing new once its properties are known to be satisfied by some class.}
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{abstract}
+\NBGT{} takes equality and the constant $\omega$ as primitive. We show what this costs. Equality can be eliminated, if one keeps that classes with the same members are members of the same classes and that four function symbols do not distinguish them.
+The constant $\omega$ can be replaced by the statement that such a class exists. The proofs are on paper.
+\end{abstract}
+
+\section{Equality}
+
+We write $a\doteq b$ for $\forall x\,(x\in a\leftrightarrow x\in b)$ and (E) for $\forall a\,\forall b\,(a\doteq b\to\forall w\,(a\in w\to b\in w))$. $\varphi^\circ$ is $\varphi$ with each $s=t$ replaced by $s\doteq t$.
+\NBGT{} has no metavariables and no terms that bind variables; \code{leibniz} is a schema of
+logic, and class theory has no schema. Its terms are built with the function symbols $\{a,b\}$, $E$, $a\cap b$, $\complement a$, $\ab{dom}$, $a\times V$,
+$\ab{circ}$, $\ab{transp}$, $f[a]$, $\bigcup a$, $\Pow a$, $\omega$, $\varepsilon$ and $U$. Let $\NBGT_0$ be the theory without $=$ with the
+axioms $\alpha^\circ$ for all axioms $\alpha$ of \NBGT{} except \code{extensionality}, and with (E) and the
+axiom $a\doteq b\to f(a)\doteq f(b)$ for the four symbols $f=\ab{circ},\ab{transp},\varepsilon,U$.
+
+\begin{theorem}\label{thm:nbgt}
+For every formula $\varphi$ of \NBGT, $\NBGT\proves\varphi\leftrightarrow\varphi^\circ$, and $\NBGT\proves\varphi$ iff
+$\NBGT_0\proves\varphi^\circ$. So for formulas without $=$ the two theories prove the same.
+\end{theorem}
+\begin{proof}
+First, every function symbol $f$ respects $\doteq$ in each argument, provably in $\NBGT_0$. For $\ab{circ}$, $\ab{transp}$, $\varepsilon$ and $U$ this
+is an axiom, for the constants $E$ and $\omega$ there is nothing to show. For the others the translated axiom determines \emph{all} members, recall that every member is a set, by a formula in which the
+argument occurs only on the right of $\in$ or in $\doteq$:
+\begin{align*}
+z\in\{a,b\}&\leftrightarrow\ab{Set}(z)\wedge(z\doteq a\vee z\doteq b), &
+x\in a\cap b&\leftrightarrow x\in a\wedge x\in b,\\
+x\in\complement a&\leftrightarrow\ab{Set}(x)\wedge\neg\,x\in a, &
+x\in\ab{dom}(a)&\leftrightarrow\ab{Set}(x)\wedge\exists y\,(\pair xy\in a),\\
+u\in a\times V&\leftrightarrow\ab{Set}(u)\wedge\exists x\,\exists y\,(u\doteq\pair xy\wedge x\in a), &
+y\in f[a]&\leftrightarrow\ab{Set}(y)\wedge\exists x\,(x\in a\wedge\pair xy\in f),\\
+x\in\bigcup a&\leftrightarrow\exists y\,(y\in a\wedge x\in y), &
+x\in\Pow a&\leftrightarrow\ab{Set}(x)\wedge\ab{Sub}(x,a).
+\end{align*}
+If $a\doteq a'$, the right sides for $a$ and $a'$ are equivalent, by the definition of $\doteq$ and its transitivity.
+By induction on $t$, $a\doteq b\to t[a/z]\doteq t[b/z]$. For an atomic formula $s\in t$ use this and (E) as follows: if $s(a)\in t(a)$, then $s(b)\in t(a)$ by (E), and $s(b)\in t(b)$ by $t(a)\doteq t(b)$. So the assumption of the theorem on schemas in \sitelink{papers/math/leibniz_equality.pdf}{\emph{Why Leibniz Equality May Be Added}} holds for $E=\,\doteq$. Its proof translates each
+derivation of \NBGT{} into one of $\NBGT_0$, with \code{extensionality} translated into a tautology. The remaining
+claims follow because \NBGT{} proves $s=t\leftrightarrow s\doteq t$ by \code{extensionality} and \code{leibniz}, and so $\varphi\leftrightarrow\varphi^\circ$; the axioms of $\NBGT_0$ are provable in \NBGT{} with \code{leibniz} and \code{extensionality}.
+\end{proof}
+
+The four exceptions have a reason. The axioms of $\ab{circ}(a)$ and $\ab{transp}(a)$ say which \emph{triples} are members and leave the other
+members open, and the axioms of $\varepsilon(a)$ and $U(a)$ say nothing for a proper class $a$. There \code{leibniz}
+says that the open part depends only on the members of the argument. We do not claim that all four axioms are necessary.
+
+\section{The constant omega}
+
+\NBGT{} has two constants, $E$ and $\omega$. Let $A(w)$ be the conjunction of those axioms of \NBGT{} that mention $\omega$, with
+$w$ for $\omega$. They are \code{infinity}, \code{omega\_inductive}, \code{omega\_least}, and the two axioms that use the notion
+$\ab{SetUniverse}$, which contains the condition $\omega\in u$: \code{tarski} and \code{universe\_least}.
+
+\begin{proposition}
+\NBGT{} is a conservative extension of the theory $N$ in the language without $\omega$ whose axioms are the other axioms of \NBGT{} and $\exists w\,A(w)$.
+\end{proposition}
+\begin{proof}
+\NBGT{} has finitely many axioms of class theory, all closed, and its logical schemas are closed under renaming and replacement of constants. So \NBGT{} is, up to the provable
+$\exists w\,A(w)$, the theory $(N)_\omega+A(\omega)$. Apply the theorem on extension by a constant in \sitelink{papers/math/extension_by_constants.pdf}{\emph{Extension by Constants}}.
+\end{proof}
+
+Here the constant is also unique: \code{omega\_least} and \code{omega\_inductive} for $\omega$ and $\omega'$ give $\ab{Sub}(\omega,\omega')$ and
+$\ab{Sub}(\omega',\omega)$, so $\omega=\omega'$ by \code{extensionality}. That theorem does not need this. Uniqueness is what makes a
+constant a \emph{definition}, which can be eliminated from every formula and not only from derivations, see \sitelink{papers/math/extension_by_definitions.pdf}{\emph{Extension by Definitions}}.
+
+
+\NBGT{} has $\ab{Set}(\omega)$ as the axiom \code{infinity}, so it needs no axiom that says that some set exists. Other definitions are abbreviations of the meta-language: the kernel sees only the expanded formula.
+\end{document}

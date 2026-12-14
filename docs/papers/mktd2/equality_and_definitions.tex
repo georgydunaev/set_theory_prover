@@ -1,0 +1,35 @@
+\documentclass[11pt,a4paper]{article}
+\input{common.tex}
+\newcommand{\page}[3]{\sitelink{#1/theorems/#2.html}{#3}}
+\newcommand{\libthm}[2]{\page{#1}{#2}{\raw{#2}}}
+\title{Equality, Definitions and Basic Theorems in MKTD2}
+\papersummary{The identity type with a transport rule for families, definitions by unfolding, and which of the basic theorems of class theory pass the rules of MKTD2.}
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{abstract}
+\MKTDtwo{} is a type theory with stricter rules than its successor: a predicate symbol is not a value. We say what this changes for equality, for the theorem that definitions can be unfolded, and for the basic theorems of class theory.
+\end{abstract}
+
+\section{Equality}
+
+Equality of classes is the identity type $\ab{Id}$ with the rule $\mathsf{transport}$: from a proof of $\ab{Id}_A(x,y)$ and of $P\,x$ one gets a proof of $P\,y$, for properties with values in $\ab{Prop}$. This is the principle of Leibniz, \sitelink{papers/math/leibniz_equality.pdf}{\emph{Why Leibniz Equality May Be Added}}.
+One may want to write it as one formula, $\Pi P{:}A\to\ab{Prop}.\;P\,x\to P\,y$. But in \MKTDtwo{} $\ab{Class}\to\ab{Prop}$ is the type of a \emph{symbol}, not a type that may be quantified over freely (rule R7), so
+this is not available as a formula for $A=\ab{Class}$. Therefore $\mathsf{transport}$ is a rule with the property $P$ in a family position, as first-order class theory has a schema.
+
+\section{Definitions}
+
+A definition is a constant with a type and a body, and the conversion rule unfolds it. The theorem on unfolding in type theory in \sitelink{papers/math/extension_by_definitions.pdf}{\emph{Extension by Definitions}} says that such definitions prove no new propositions. It is about the rules, not about the program. The checker compares types with a bound on the number of steps and may give up, and
+a definition with parameters is unfolded only when all its arguments are present. Both make fewer terms typable. Besides, \MKTDtwo{} restricts where expressions of certain types may occur: a predicate symbol may not be used as a value. We have not shown that unfolding respects this restriction, so we claim the theorem for the rules without it.
+
+There are also rules of the form $\ab{In}\;z\;(C\,\vec a)\equiv\ab{Set}\,z\wedge\varphi(z,\vec a)$ for membership in some classes. They are not abbreviations, and the theorem does not cover them.
+
+\section{Basic theorems}
+
+The theorems of \MKTDtwo{} are those theorems of the common library whose proofs also pass its rules. Of the \sitelink{papers/math/basic_theorems.pdf}{\emph{Four Basic Theorems of Class Theory}} there are: Russell's class is proper, \libthm{MKTD2}{thm_russell_class_not_set};
+the diagonal step of Cantor's theorem, \libthm{MKTD2}{thm_cantor_no_surjection_power}; and one step of Burali-Forti, \libthm{MKTD2}{thm_burali_forti_ordinal_proper_class_step}. That $\emptyset\subseteq A$ is \libthm{MKTD2}{thm_emptyset_is_subclass}.
+A proof is a term whose type is the theorem. The proof about Russell's class is a function
+that takes such a class as a set and returns an element of \emph{False}. It uses neither excluded middle nor the
+rule $\neg\neg\varphi\to\varphi$.
+\end{document}

@@ -7,20 +7,19 @@
 \maketitle
 
 \begin{abstract}
-\MKT{} is Morse--Kelley class theory with global choice and Tarski's axiom, in the form of the system \BASE. We describe its formulas and
+\MKT{} is Morse--Kelley class theory with global choice and Tarski's axiom, in the form with class terms. We describe its formulas and
 its inference by sets, inside \MKT{} itself. A derivation is not needed as an object: the class $\ab{Prov}$ of provable codes is the
 least class that contains the codes of the axioms and is closed under the two rules. We prove that whatever \MKT{} proves it also proves
 to be in $\ab{Prov}$, that $\ab{Prov}$ satisfies modus ponens and the deduction theorem, and that every set universe gives a truth
 definition. It follows that \MKT{} proves the consistency of Morse--Kelley theory without Tarski's axiom. The proofs are on paper.
-Section~\ref{sec:kernel} says which of the first steps exist as kernel derivations.
 \end{abstract}
 
 \section{The theory}\label{sec:theory}
 
-\BASE{} has one sort, classes. Its terms are variables, class terms $\{x\mid\varphi\}$ and $\varepsilon(t)$; its formulas are built from $\bot$, $s\in t$,
+\MKT{} has one sort, classes. Its terms are variables, class terms $\{x\mid\varphi\}$ and $\varepsilon(t)$; its formulas are built from $\bot$, $s\in t$,
 $s=t$ with $\to$ and $\forall$. $\ab{Set}(x)$ is $\exists y\,(x\in y)$, $\forall_S$ and $\exists_S$ quantify over sets, and
-$\pair xy=\{\{x\},\{x,y\}\}$. The axioms of class theory are \code{extensionality}, \code{comprehension\_elim} $\forall x\,(x\in\{y\mid F(y)\}\to F(x))$,
-\code{comprehension\_intro} $\forall_Sx\,(F(x)\to x\in\{y\mid F(y)\})$, \code{set\_exists} $\exists x.\,\ab{Set}(x)$,
+$\pair xy=\{\{x\},\{x,y\}\}$. The axioms of class theory are \code{extensionality}, \code{comprehension\_elim} $\forall x\,(x\in\{y\mid \varphi(y)\}\to\varphi(x))$,
+\code{comprehension\_intro} $\forall_Sx\,(\varphi(x)\to x\in\{y\mid\varphi(y)\})$, \code{set\_exists} $\exists x.\,\ab{Set}(x)$,
 \code{replacement}, \code{union}, \code{regularity}, \code{global\_choice} and
 \[
 \code{tarski}:\quad\forall_Sx\,\exists_Su\,(x\in u\wedge\ab{ClassUniverse}(u)).
@@ -30,9 +29,9 @@ are in $u$ (\emph{hereditary}); $x\in u\to\Pow x\in u$ (\emph{powerful}); $x,y\i
 \[
 \text{(\emph{tight})}\qquad\forall b\subseteq u\,\big(b\in u\leftrightarrow\neg\,\ab{Injects}(u,b)\big),
 \]
-where $\ab{Injects}(u,b)$ says that there is an injective class function from $u$ to $b$.
+where $\ab{Injects}(u,b)$ says that there is an injective class function from $u$ to $b$. The axioms of comprehension are schemas, one axiom for each formula $\varphi$; the rules are \textsc{mp} and \textsc{gen}.
 
-In this paper \MKT{} is the theory of \BASE. The axiom \code{set\_exists} does not follow from the others, see
+The axiom \code{set\_exists} does not follow from the others, see
 \sitelink{papers/math/extension_by_constants.pdf}{\emph{Extension by Constants}}.
 
 \paragraph{Elementary facts.} We use freely that \MKT{} proves: a subclass of a set is a set; $\Pow x$, $\{x,y\}$, $\pair xy$ are
@@ -52,7 +51,7 @@ $\mathrm{lfp}(\Phi)\setminus\{e\}$ would be closed and smaller.
 
 \section{Codes of expressions}
 
-As in the kernel of \BASE, bound variables are indices that count binders (locally nameless), and free variables are names. Put
+Bound variables are indices that count binders (locally nameless), and free variables are names. Put
 \[
 \begin{array}{@{}l@{\qquad}l@{\qquad}l@{}}
 \dot x_n=\pair0n & \dot{\#}_i=\pair1i & \dot{\{}a\dot{\}}=\pair2a\\[2pt]
@@ -99,7 +98,7 @@ and on variables
 \ab{ab}_n(\dot x_m)(d)=\begin{cases}\dot\#_d&m=n\\\dot x_m&m\ne n\end{cases}\;
 \ab{ab}_n(\dot\#_i)(d)=\dot\#_i.
 \]
-Write $a[t]=\ab{op}_t(a)(0)$ and $\dot\forall x_n.\,a=\dot\forall\,\ab{ab}_n(a)(0)$. These are \code{instantiate} and \code{abstract} of the kernel.
+Write $a[t]=\ab{op}_t(a)(0)$ and $\dot\forall x_n.\,a=\dot\forall\,\ab{ab}_n(a)(0)$.
 
 \begin{lemma}\label{lem:wf}
 Let $t\in\ab{Tm}$. If $e\in\ab{Fm}_{d+1}$, then $\ab{op}_t(e)(d)\in\ab{Fm}_d$; if $e\in\ab{Fm}_d$, then $\ab{ab}_n(e)(d)\in\ab{Fm}_{d+1}$. The same holds for $\ab{Tm}$. In particular $a[t]\in\ab{Fm}$ for $a\in\ab{Fm}_1$, and $\dot\forall x_n.\,a\in\ab{Fm}$ for $a\in\ab{Fm}$.
@@ -110,7 +109,7 @@ Induction on $\ab{Wf}$. For $\dot\#_i$ with $i\in d+1$: if $i=d$, the result is 
 
 \section{Codes of derivations}\label{sec:prov}
 
-By Lemma~``Schematic form'' of \sitelink{papers/math/leibniz_equality.pdf}{\emph{Why Leibniz Equality May Be Added}}, \BASE{} proves the same formulas without metavariables as the calculus $\BASE^s$ with the axiom \emph{instances} and the rules \textsc{mp} and \textsc{gen}. We model $\MKT^s=\BASE^s$. Let $\ab{Ax}$ be the class of the following codes. Abbreviations are used with dots, e.g.\ $\dot\neg a=a\mathrel{\dot\to}\dot\bot$.
+Let $\ab{Ax}$ be the class of the following codes. Abbreviations are used with dots, e.g.\ $\dot\neg a=a\mathrel{\dot\to}\dot\bot$.
 \begin{center}
 \renewcommand{\arraystretch}{1.15}
 \begin{tabular}{@{}lll@{}}
@@ -143,14 +142,14 @@ By Lemma~\ref{lem:wf} and induction $\ab{Prov}(G)\subseteq\ab{Fm}$, so $\ab{Prov
 
 \subsection{Every proof has a proof}
 
-Fix an enumeration $x_0,x_1,\dots$ of the names. To each expression $e$ of \BASE{} without metavariables belongs a closed class term $\ulcorner e\urcorner$, built by the operations with dots; e.g.\ $\ulcorner x_2\in x_0\urcorner=\dot x_2\mathrel{\dot\in}\dot x_0$.
+Fix an enumeration $x_0,x_1,\dots$ of the names. To each expression $e$ of \MKT{} belongs a closed class term $\ulcorner e\urcorner$, built by the operations with dots; e.g.\ $\ulcorner x_2\in x_0\urcorner=\dot x_2\mathrel{\dot\in}\dot x_0$.
 
 \begin{theorem}[Adequacy]\label{thm:d1}
-Let $\varphi$ be a formula without metavariables. If $\MKT\proves\varphi$, then $\MKT\proves\ulcorner\varphi\urcorner\in\ab{Prov}$.
+Let $\varphi$ be a formula. If $\MKT\proves\varphi$, then $\MKT\proves\ulcorner\varphi\urcorner\in\ab{Prov}$.
 \end{theorem}
 \begin{proof}
 Let $e$ be an expression with indices below $d$ only. By (outer) induction on $e$, \MKT{} proves $\ulcorner e\urcorner\in\ab{Fm}_d$ or $\in\ab{Tm}_d$. For the result $e'$ of replacing index $d$ by $t$ in $e$ it proves $\ab{op}_{\ulcorner t\urcorner}(\ulcorner e\urcorner)(d)=\ulcorner e'\urcorner$, and similarly for
-$\ab{ab}_n$. Each step is one recursion equation; for the variables, equality and inequality of concrete numerals is provable. So \MKT{} proves that the code of each instance of an axiom is in $\ab{Ax}$. Now use induction on a derivation of $\varphi$ in $\MKT^s$: \textsc{mp} and
+$\ab{ab}_n$. Each step is one recursion equation; for the variables, equality and inequality of concrete numerals is provable. So \MKT{} proves that the code of each instance of an axiom is in $\ab{Ax}$. Now use induction on a derivation of $\varphi$ in $\MKT$: \textsc{mp} and
 \textsc{gen} are matched by the closure conditions of $\ab{Prov}$.
 \end{proof}
 
@@ -160,8 +159,8 @@ The converse cannot be proved without an assumption about \MKT: if \MKT{} were c
 Assume in ZFC an inaccessible cardinal $\kappa$ below which the inaccessible cardinals are unbounded. If $\MKT\proves\ulcorner\varphi\urcorner\in\ab{Prov}$, then $\MKT\proves\varphi$.
 \end{proposition}
 \begin{proof}
-By the paper \sitelink{models/base_model.pdf}{\emph{Models of BASE}} $V_{\kappa+1}$ is a model of \MKT. Quantifiers over classes range there over \emph{all} subsets of $V_\kappa$. So $\omega$ is the real $\omega$, and each least class is the really least one. Hence the value of $\ab{Prov}$ is the set of codes of
-formulas derivable in $\MKT^s$. As $\ulcorner\varphi\urcorner\in\ab{Prov}$ is true there, $\varphi$ is derivable.
+$V_{\kappa+1}$, with its elements as the classes and those of $V_\kappa$ as the sets, is a model of \MKT: $\kappa$ is regular and a strong limit, which gives \code{replacement}, \code{union} and the existence of $\omega$, and \code{tarski} holds because each $V_\lambda$ with $\lambda<\kappa$ inaccessible is a universe (\sitelink{papers/math/cardinal_arithmetic.pdf}{\emph{Cardinal Arithmetic and Induction on Cardinals}}). Quantifiers over classes range there over \emph{all} subsets of $V_\kappa$. So $\omega$ is the real $\omega$, and each least class is the really least one. Hence the value of $\ab{Prov}$ is the set of codes of
+formulas derivable in $\MKT$. As $\ulcorner\varphi\urcorner\in\ab{Prov}$ is true there, $\varphi$ is derivable.
 \end{proof}
 
 \subsection{Reasoning about provability inside MKT}
@@ -296,32 +295,4 @@ So the existence of one more universe, which is a limit of universes, proves the
 \]
 the formalisation of Theorem~\ref{thm:d1} inside \MKT. We do not prove it in this paper, and we use G\"odel's theorem only as cited.
 
-\section{The state of the kernel proofs}\label{sec:kernel}
-
-\emph{Everything that Sections 2--5 say about the codes defined there is proved on paper only}: the codes of the whole language of \BASE, recursion, substitution, $\ab{Prov}$ for \MKT, adequacy, truth in a universe, and the consistency of \textup{MK}. On 14 December 2026 the repository has no kernel derivation of any of it.
-
-\paragraph{What the kernel has checked: a smaller object theory.} The file \sourcefile{program/base/base_inference.ML}{base/base\_inference.ML} codes classical first-order logic with equality and one relation $\in$, without class terms, choice terms and function symbols. The axioms are Tarski's substitution-free ones, so no substitution has to be coded, and variables are elements of $\omega$ instead of indices.
-For every class $t$ of axioms, $\ab{Prov}(t)$ is again a least class closed under \textsc{mp} and \textsc{gen}. The kernel of \BASE{} accepts about it:
-\begin{itemize}[nosep]
-\item \kernelthm{provable_induction} and \kernelthm{provable_is_formula}: induction on derivations, and only formulas are provable;
-\item \kernelthm{identity_provable}: $p\to p$ is provable;
-\item \kernelthm{equality_reflexive_provable}, \kernelthm{equality_symmetric_provable} and \kernelthm{equality_transitive_provable}: $i\sim i$, $i\sim j\to j\sim i$ and $i\sim j\to(j\sim k\to i\sim k)$ are provable, for different variables $i$ and $j$;
-\item \kernelthm{explosion}: if falsum is provable from $t$, then so is every formula;
-\item \kernelthm{provable_monotone} and \kernelthm{provable_from_provable}: more axioms prove more, and provable formulas may be used as axioms;
-\item \kernelthm{deduction}: if $x$ is provable from $t$ and $c$, then $c\to x$ is provable from $t$, for a formula $c$ such that $t$ proves $c\to\forall i\,c$ for every variable $i$; and \kernelthm{refutation}, its form for proofs by contradiction.
-\end{itemize}
-These correspond to parts (1), (3) and (4) of Theorem~\ref{thm:ded}, for the other coding; they do not prove that theorem. That a formula without free variables satisfies the condition on $c$ is not derived in the kernel, and the axioms of \MKT{} are not coded there.
-
-\paragraph{The basis.} What exists for the codes of this paper is the basis, some of the elementary facts of Section~\ref{sec:theory}, in
-\sourcefile{program/base/base_pairs.ML}{base/base\_pairs.ML}, with derivations for the kernel of \BASE:
-\begin{itemize}[nosep]
-\item \kernelthm{universe_for_set}, \kernelthm{subclass_of_set_is_set}, \kernelthm{power_of_set_is_set};
-\item \kernelthm{pairing}: unordered pairs of sets are sets, and \kernelthm{pair_of_sets_is_set};
-\item \kernelthm{pair_injective}, on which Lemma~\ref{lem:exp} rests, and \kernelthm{not_in_itself}.
-\end{itemize}
-The file \sourcefile{program/base/base_sets.ML}{base/base\_sets.ML} adds the algebra of classes (intersection, union, complement, power class), found by a proof search whose results are replayed in the kernel. Products, function sets, induction on $\omega$ and least classes are not among these theorems.
-The proof of \code{pairing} is not trivial, since \BASE{} has no axiom of pairing. For a set $a$ take a universe $u$ with $a\in u$. It contains $\emptyset$, $\{\emptyset\}$ and the pairs $\pair\emptyset a$, $\pair{\{\emptyset\}}a$. So for sets $a,b$ the class $f$ of the two pairs $\pair\emptyset a$, $\pair{\{\emptyset\}}b$ has these as members, and it maps the set
-$\{\emptyset,\{\emptyset\}\}$ onto $\{a,b\}$, which is a set by \code{replacement}. Here the injectivity of pairs is needed before it is known that pairs are sets; therefore the file proves it first for components whose unordered pairs are sets.
-
-The next steps for the kernel are, in the order of this paper: the codes and Lemma~\ref{lem:exp}, recursion (Lemma~\ref{lem:rec}), and the class $\ab{Prov}$ with Theorem~\ref{thm:ded}.
 \end{document}

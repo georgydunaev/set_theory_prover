@@ -1,7 +1,7 @@
 \documentclass[11pt,a4paper]{article}
 \input{common.tex}
 \title{Extension by Constants}
-\papersummary{If a theory proves that something with a property exists, a new constant for such a thing proves nothing new, even when the constant may be used in comprehension. Applications to NBGT, BASE, MKTD1 and MKTD3: omega, global choice as one constant, and postulates that can be eliminated.}
+\papersummary{If a theory proves that something with a property exists, a new constant for such a thing proves nothing new, even when the constant may be used in comprehension. Applications: the axiom that there is a set, and global choice as one constant.}
 \begin{document}
 \sloppy
 \maketitle
@@ -10,15 +10,13 @@
 ``Let $c$ be such that $\varphi(c)$'' is a step of every mathematical text. We prove that it is
 conservative: if a theory proves $\exists x\,\varphi(x)$, then adding a constant $c$ with the axiom $\varphi(c)$
 gives no new theorems without $c$. The proof is a transformation of derivations and needs no uniqueness and no models. It
-covers theories with comprehension, where the new constant may occur in the comprehended formula. We then look at the systems:
-the constant $\omega$ of \NBGT, the choice operator of \BASE{} (which turns out to be a constant in disguise), the class epsilon of
-\MKTDone{} (which is not), and the postulated constants of \MKTDthree. An example shows why the
-existence proof is needed: the other axioms of \BASE{} do not prove that there is a set. The proofs are on paper; where a statement also exists as a kernel derivation, its name and status are given.
+covers theories with comprehension, where the new constant may occur in the comprehended formula. An example shows why the existence proof is needed: the other axioms of Morse--Kelley class theory with Tarski's axiom do not prove that there is a set. Then we show
+that a choice operator for sets is worth exactly one class constant, and that a function symbol for an arbitrary $\forall\exists$-statement is not. The proofs are on paper.
 \end{abstract}
 
 \section{The theorem}
 
-We use the Hilbert calculus of \NBGT{} and \BASE: theorems without hypotheses, the logical axioms \code{weakening},
+We use a Hilbert calculus for classical first-order logic with equality: theorems without hypotheses, the logical axioms \code{weakening},
 \code{frege}, \code{double\_negation}, \code{instantiation} $(\forall x\,\varphi)\to\varphi[t/x]$, \code{quantified\_implication}
 $(\forall x(\varphi\to\psi))\to(\varphi\to\forall x\,\psi)$ for $x$ not free in $\varphi$, \code{refl} and \code{leibniz}, and the rules \textsc{mp}
 and \textsc{gen}. Free variables are called names.
@@ -75,75 +73,55 @@ The transformation is elementary: the new derivation is longer than the old one 
 
 \section{Existence is needed: the axiom that there is a set}\label{sec:noset}
 
+Let \MKT{} be Morse--Kelley class theory with global choice and Tarski's axiom, in the language with $\in$, $=$, class terms $\{x\mid\varphi\}$ and a term $\varepsilon(t)$. Its axioms are
+\code{extensionality}, the two schemas of comprehension (\code{comprehension\_elim} $\forall x\,(x\in\{y\mid\varphi(y)\}\to\varphi(x))$ and \code{comprehension\_intro} $\forall_S x\,(\varphi(x)\to x\in\{y\mid\varphi(y)\})$, where $\forall_S$ quantifies over sets),
+\code{set\_exists} $\exists x.\,\ab{Set}(x)$, \code{replacement}, \code{union}, \code{regularity}, \code{global\_choice} $\forall_S x.\,((\exists y.\,y\in x)\to\varepsilon(x)\in x)$, and \code{tarski}: every set is an element of a universe $u$ that is a set. The definition of a universe contains $\omega\in u$.
+
 Theorem~\ref{thm:main} says exactly what is added if existence is not proved: the axiom $\exists x\,\varphi(x)$, no less and no more. The following example is the axiom
-\code{set\_exists} of \BASE, $\exists x.\,\ab{Set}(x)$. Let $\BASE^-$ be \BASE{} without it.
+\code{set\_exists}. Let $\MKT^-$ be \MKT{} without it.
 
-\begin{proposition}\label{prop:noset}
-$\BASE^-$ does not prove $\exists x.\,\ab{Set}(x)$. So it does not prove $\ab{Set}(\emptyset)$ or $\ab{Set}(\omega)$.
+\begin{proposition}[Some set exists]\label{prop:noset}
+$\MKT^-$ does not prove $\exists x.\,\ab{Set}(x)$. So it does not prove $\ab{Set}(\emptyset)$ or $\ab{Set}(\omega)$.
 \end{proposition}
 \begin{proof}
-Take the structure with one element $e$ and $e\notin e$. Every term has the value $e$, metavariables range over all relations on
-$\{e\}$. There is no $x$ with $\ab{Set}(x)$, that is, with $\exists y\,(x\in y)$. The logical axioms hold, with $=$ read as identity. \code{extensionality}: $e=e$. \code{comprehension\_elim}: $x\in\{y\mid F(y)\}$ is false.
+Take the structure with one element $e$ and $e\notin e$. Every term has the value $e$. There is no $x$ with $\ab{Set}(x)$, that is, with $\exists y\,(x\in y)$. The logical axioms hold, with $=$ read as identity. \code{extensionality}: $e=e$. \code{comprehension\_elim}: $x\in\{y\mid\varphi(y)\}$ is false.
 \code{comprehension\_intro}, \code{replacement}, \code{union}, \code{global\_choice} and \code{tarski}: after $\ab{Set}(x)\to$ there is nothing to show.
-\code{regularity}: $\exists u\,(u\in a)$ is false. The four rules preserve truth under all assignments. Hence all theorems of $\BASE^-$ hold in this structure, and $\exists x.\,\ab{Set}(x)$ does not.
+\code{regularity}: $\exists u\,(u\in a)$ is false. The rules preserve truth under all assignments. Hence all theorems of $\MKT^-$ hold in this structure, and $\exists x.\,\ab{Set}(x)$ does not.
 \end{proof}
 
-So a constant $c$ with the axiom $\ab{Set}(c)$ is \emph{not} a conservative extension of $\BASE^-$. By Theorem~\ref{thm:main} it is the same as the axiom
-$\exists x.\,\ab{Set}(x)$ for formulas without $c$. In \BASE{} \code{tarski} then gives a set $u$ with $\omega\in u$, so \BASE{}
-proves $\ab{Set}(\omega)$; conversely $\ab{Set}(\omega)$ implies the axiom. \NBGT{} has $\ab{Set}(\omega)$ as the axiom \code{infinity} and \MKTDone{} as
-\code{axm\_omega\_is\_set}, so for them the question does not arise.
+So a constant $c$ with the axiom $\ab{Set}(c)$ is \emph{not} a conservative extension of $\MKT^-$. By Theorem~\ref{thm:main} it is the same as the axiom
+$\exists x.\,\ab{Set}(x)$ for formulas without $c$. In \MKT{} \code{tarski} then gives a set $u$ with $\omega\in u$, so \MKT{}
+proves $\ab{Set}(\omega)$; conversely $\ab{Set}(\omega)$ implies the axiom. A theory with the axiom $\ab{Set}(\omega)$ does not need \code{set\_exists}.
 
-\section{The constant omega of NBGT}
-
-\NBGT{} has two constants, $E$ and $\omega$. Let $A(w)$ be the conjunction of those axioms of \NBGT{} that mention $\omega$, with
-$w$ for $\omega$. They are \code{infinity}, \code{omega\_inductive}, \code{omega\_least}, and the two axioms that use the notion
-$\ab{SetUniverse}$, which contains the condition $\omega\in u$: \code{tarski} and \code{universe\_least}.
-
-\begin{proposition}
-\NBGT{} is a conservative extension of the theory $N$ in the language without $\omega$ whose axioms are the other axioms of \NBGT{} and $\exists w\,A(w)$.
-\end{proposition}
-\begin{proof}
-\NBGT{} has finitely many axioms of class theory, all closed, and its logical schemas are closed under renaming and replacement of constants. So \NBGT{} is, up to the provable
-$\exists w\,A(w)$, the theory $(N)_\omega+A(\omega)$. Apply Theorem~\ref{thm:main}.
-\end{proof}
-
-Here the constant is also unique: \code{omega\_least} and \code{omega\_inductive} for $\omega$ and $\omega'$ give $\ab{Sub}(\omega,\omega')$ and
-$\ab{Sub}(\omega',\omega)$, so $\omega=\omega'$ by \code{extensionality}. Theorem~\ref{thm:main} does not need this. Uniqueness is what makes a
-constant a \emph{definition}, which can be eliminated from every formula and not only from derivations; see the paper
+If the constant is also unique, it is a \emph{definition}, which can be eliminated from every formula and not only from derivations; see
 \sitelink{papers/math/extension_by_definitions.pdf}{\emph{Extension by Definitions}}.
-
-\input{part_schematic.tex}
-
-Theorem~\ref{thm:main} therefore applies to $\BASE^s$, with constants added as terms. Its axioms are closed under renaming of names and
-$(\BASE^s)_c$ is $\BASE^s$ in the language with $c$: an instance of an axiom of comprehension with $c$ is an instance with a parameter, at $c$.
 
 \section{Global choice is one constant}
 
-\BASE{} has the term $\varepsilon(t)$ with the axiom $\forall_S x.\,((\exists y.\,y\in x)\to\varepsilon(x)\in x)$. This is a function
+The operator $\varepsilon$ of \MKT{} is a function
 symbol, and it may occur in comprehension. We show that nevertheless it is worth exactly one class constant. Put
 \[
 \gamma(g)\;:=\;\forall_S x.\,\big((\exists y.\,y\in x)\to\exists!y.\,(y\in x\wedge\pair xy\in g)\big)
 \]
-(``$g$ chooses exactly one element of each non-empty set''), where $\exists!y.\,\chi(y)$ is $\exists y.\,(\chi(y)\wedge\forall y'.(\chi(y')\to y'=y))$. Let $\BASE_\exists$ be \BASE{} without the term $\varepsilon$, with the axiom
+(``$g$ chooses exactly one element of each non-empty set''), where $\exists!y.\,\chi(y)$ is $\exists y.\,(\chi(y)\wedge\forall y'.(\chi(y')\to y'=y))$. Let $\MKT_\exists$ be \MKT{} without the term $\varepsilon$, with the axiom
 $\exists g.\,\gamma(g)$ instead of \code{global\_choice}.
 
-\begin{theorem}\label{thm:choice}
-Let $\varphi$ be a formula without metavariables and without $\varepsilon$. Then $\BASE\proves\varphi$ iff $\BASE_\exists\proves\varphi$.
+\begin{theorem}[Choice operator and choice class]\label{thm:choice}
+Let $\varphi$ be a formula without $\varepsilon$. Then $\MKT\proves\varphi$ iff $\MKT_\exists\proves\varphi$.
 \end{theorem}
 \begin{proof}
-\emph{From right to left.} We show $\BASE\proves\exists g.\,\gamma(g)$. Let
+\emph{From right to left.} We show $\MKT\proves\exists g.\,\gamma(g)$. Let
 $g=\{p\mid\exists x.\,(\ab{Set}(x)\wedge\varepsilon(x)\in x\wedge p=\pair x{\varepsilon(x)})\}$. Let $x$ be a non-empty set and $y=\varepsilon(x)$.
 Then $y\in x$ by \code{global\_choice}, so $y$ is a set, $\pair xy$ is a set, and $\pair xy\in g$. If also $y'\in x$ and $\pair x{y'}\in g$, then
-$\pair x{y'}=\pair{x'}{\varepsilon(x')}$ for a set $x'$ with $\varepsilon(x')\in x'$. All four components are sets, so $x=x'$ and $y'=\varepsilon(x')=\varepsilon(x)=y$. This uses that in \BASE{} a pair of sets is a set
-and that pairs of sets are injective; in \sourcefile{program/base/base_pairs.ML}{base/base\_pairs.ML} these are the theorems
-\kernelthm{pair_of_sets_is_set} and \kernelthm{pair_injective}.
+$\pair x{y'}=\pair{x'}{\varepsilon(x')}$ for a set $x'$ with $\varepsilon(x')\in x'$. All four components are sets, so $x=x'$ and $y'=\varepsilon(x')=\varepsilon(x)=y$. This uses that a pair of sets is a set
+and that pairs of sets are injective.
 
-\emph{From left to right.} Let $\BASE_G$ be \BASE{} without $\varepsilon$ and \code{global\_choice}, with a constant $G$ and the axiom $\gamma(G)$. For a term $x$ let
+\emph{From left to right.} Let $\MKT_G$ be \MKT{} without $\varepsilon$ and \code{global\_choice}, with a constant $G$ and the axiom $\gamma(G)$. For a term $x$ let
 \[
 e(x)\;:=\;\bigcup\{y\mid y\in x\wedge\pair xy\in G\},
 \]
-a term without $\varepsilon$. Let $\chi^+$ be $\chi$ with each $\varepsilon(t)$ replaced by $e(t^+)$. By Lemma~\ref{lem:schematic} there is a
-derivation of $\varphi$ in $\BASE^s$. We translate it line by line into $\BASE_G^s$. The translation commutes with the connectives, binders and substitution of terms, because $e$ is a
+a term without $\varepsilon$. Let $\chi^+$ be $\chi$ with each $\varepsilon(t)$ replaced by $e(t^+)$. Take a
+derivation of $\varphi$ in \MKT. We translate it line by line into $\MKT_G$. The translation commutes with the connectives, binders and substitution of terms, because $e$ is a
 term with the parameter $x$; so the instances of the logical axioms, including \code{leibniz}, and of \code{extensionality}, \code{comprehension\_elim}, \code{comprehension\_intro}, \code{set\_exists}, \code{replacement},
 \code{union}, \code{regularity} and \code{tarski} become instances of the same axioms, and the rules are preserved. It remains to prove the translation of
 \code{global\_choice}, $\forall_S x.\,((\exists y.\,y\in x)\to e(x)\in x)$.
@@ -151,7 +129,7 @@ term with the parameter $x$; so the instances of the logical axioms, including \
 Let $x$ be a non-empty set. By $\gamma(G)$ there is a unique $y_0$ with $y_0\in x$ and $\pair x{y_0}\in G$. As a member of $x$, $y_0$ is a set. So $C=\{y\mid y\in x\wedge\pair xy\in G\}$ has
 the single member $y_0$. For every $z$: $z\in\bigcup C$ iff $z\in y$ for some $y\in C$, iff $z\in y_0$. (Members of classes are sets, so the condition $\ab{Set}(z)$ of \code{comprehension\_intro} is satisfied.) By \code{extensionality} $e(x)=\bigcup C=y_0$, so $e(x)\in x$.
 
-So $\BASE_G^s\proves\varphi^+$, and $\varphi^+=\varphi$. By Theorem~\ref{thm:main}, applied to $\BASE_\exists^s$ and $\gamma$, $\BASE_\exists^s\proves\varphi$.
+So $\MKT_G\proves\varphi^+$, and $\varphi^+=\varphi$. By Theorem~\ref{thm:main}, applied to $\MKT_\exists$ and $\gamma$, $\MKT_\exists\proves\varphi$.
 \end{proof}
 
 So the operator $\varepsilon$ costs nothing beyond the global choice class. The reason is that it has to choose only for \emph{sets}, and a class can list the
@@ -175,34 +153,5 @@ $\forall_S x\,\exists Y\,\varphi(x,Y)$ and the function symbol $f$, comprehensio
 \forall_S x\,\exists Y\,\varphi(x,Y)\;\to\;\exists Z\,\forall_S x\,\varphi(x,\{z\mid\pair xz\in Z\}),
 \]
 the \emph{axiom of choice for classes}. It is known that Morse--Kelley class theory with global choice does not prove it, if an inaccessible cardinal is consistent
-(V.~Gitman, J.~D.~Hamkins, T.~Johnstone, \emph{Kelley--Morse set theory and choice principles for classes}); we use this only as a remark. The extension
-\code{axm\_class\_epsilon} of \MKTDone{} is of this kind: $\epsilon x.\varphi$ chooses among all classes. Therefore it is listed as an extension and not among the definitions, and
-we do not claim that it is conservative.
-
-\section{Constants in MKTD1 and MKTD3}
-
-\paragraph{MKTD1.} A class constant of \MKTDone, such as $V$, $\emptyset$ or $\omega$, is introduced by a checked definition. So it is covered by extension by definitions,
-which is stronger. A step ``choose $c$ with $\varphi(c)$'' inside a proof is the left rule for $\exists$, with a fresh variable (eigenvariable) for $c$. This is
-the proof of Theorem~\ref{thm:main} in the sequent calculus: the constant is a name.
-
-\paragraph{MKTD3.} In type theory a constant $c:A$ in the signature without a definition is a postulate. Let $A:\ab{Prop}$ be a closed proposition; then $c$ is a postulated proof of it.
-
-\begin{proposition}[Postulates of propositions]\label{prop:postulate}
-Let $\Sigma$ be a signature of \MKTDthree, $A:\ab{Prop}$ and $B:\ab{Prop}$ closed in $\Sigma$, and $c$ a constant that is not in $B$. Suppose $\Sigma,\,c{:}A\proves u:B$ in the empty context.
-\begin{enumerate}[nosep]
-\item There is a term $u'$ without $c$ with $\Sigma\proves u':A\to B$.
-\item If $\Sigma\proves t:A$, then $\Sigma\proves u'\,t:B$. So the postulate $c$ can be eliminated.
-\item Let $\exists x{:}D.\,P\,x$ be defined as $\Pi Q{:}\ab{Prop}.\,(\Pi x{:}D.\,P\,x\to Q)\to Q$. If $\Sigma\proves e:\exists x{:}D.\,P\,x$, and $\Sigma$ with a variable $x{:}D$ and a variable $p{:}P\,x$ proves $v:B$, with $x$ and $p$ not in $B$, then
-$\Sigma\proves e\,B\,(\lambda x{:}D.\,\lambda p{:}P\,x.\,v):B$.
-\end{enumerate}
-\end{proposition}
-\begin{proof}
-(1) The typing rule of a postulated constant is that of a variable of the same type, and no conversion rule mentions $c$. So the derivation with $c$ replaced by a fresh variable
-$h{:}A$, declared first in the context, is a derivation of $h{:}A\proves u[h/c]:B$. By abstraction, and since $\ab{Prop}$ is closed under products, $u'=\lambda h{:}A.\,u[h/c]$ has the type $\Pi h{:}A.\,B$, which is $A\to B$.
-(2) Application; $B$ does not contain $h$. (3) By two abstractions the argument has the type $\Pi x{:}D.\,P\,x\to B$, and $e\,B$ has the type $(\Pi x{:}D.\,P\,x\to B)\to B$.
-\end{proof}
-
-Part~(1) corresponds to ``from left to right'' in Theorem~\ref{thm:main}: a proof with a postulate is a proof of an implication. Part~(3) is the theorem for an object with a property. It is stated for propositions $B$ only. The generated report
-\sourcefile{docs/MKTD3_AXIOM_FOOTPRINT.txt}{docs/MKTD3\_AXIOM\_FOOTPRINT.txt} lists, under ``Eliminable postulates'', those constants of \MKTDthree{} for which a closed proof $t$ from the other ones is known and is checked when the system is loaded; they are instances of part~(2).
-For the remaining postulates no such proof is recorded there. They are assumptions, and every theorem carries the list of those it uses.
+(V.~Gitman, J.~D.~Hamkins, T.~Johnstone, \emph{Kelley--Morse set theory and choice principles for classes}); we use this only as a remark. So an operator that chooses among all classes is a new assumption and not a definition.
 \end{document}

@@ -5,8 +5,6 @@
 \newcommand{\cf}{\operatorname{cf}}
 \newcommand{\inj}{\preccurlyeq}
 \newcommand{\sinj}{\prec}
-% a theorem of today's MKTD1 library: the generated index gives its status
-\newcommand{\libthm}[1]{\sitelink{MKTD1/theorems/#1.html}{\raw{#1}}}
 \title{Cardinal Arithmetic and Induction on Cardinals}
 \papersummary{Is there induction on cardinals? Yes, in five forms, one of which reaches the cardinal On of the proper classes. With complete proofs of cardinal arithmetic and of the theorem that Tarski's universes are exactly the stages at strongly inaccessible cardinals.}
 \begin{document}
@@ -21,16 +19,13 @@ class, and an induction for formulas that reaches it as well. We prove these pri
 cardinal arithmetic: $\kappa\otimes\kappa=\kappa$, K\"onig's inequality, Hausdorff's formula. At the end
 we prove that the universes of Tarski's axiom, which are defined without the word ``inaccessible'', are
 exactly the stages $V_\kappa$ with $\kappa$ strongly inaccessible. The proofs are complete and on
-paper. Theorems that are already in the \MKTDone{} library are named and linked to their generated
-pages, which show their status; nothing else here is machine-checked.
+paper.
 \end{abstract}
 
 \section{The theory and its cardinals}
 
-\paragraph{Which system.} The statements are about the core of \MKTDone{}: Morse--Kelley class theory
-with global choice (Tarski's axiom is used only in Section~\ref{sec:univ}). The proofs use only
-consequences of the axioms of the core that \BASE{} has too, so they also work in \BASE{}; the two facts about the stages
-$V_\rho$ that are quoted from the \MKTDone{} library are standard there too.
+The theory is Morse--Kelley class theory
+with global choice; Tarski's axiom is used only in Section~\ref{sec:univ}.
 As in \sitelink{papers/math/ordinal_arithmetic.pdf}{\emph{Ordinal Arithmetic}} (cited as [OA]), a set is a
 class that is an element; $\alpha<\beta$ is $\alpha\in\beta$ and $\alpha\le\beta$ is
 $\alpha\subseteq\beta$ for ordinals; \emph{replacement} says that the image of a set under a class
@@ -45,16 +40,15 @@ not $B\inj A$; $A\sim B$ if there is a bijection between them. The \emph{cardina
 A class $C$ is a \emph{cardinal}, $\ab{Card}(C)$, if $C=|K|$ for some class $K$.
 \end{definition}
 
-These are \raw{def_card_less_eq}, \raw{def_card_less}, \raw{def_cardinality} and
-\raw{def_is_cardinal} of \MKTDone{}. If some ordinal $\alpha$ satisfies $K\inj\alpha$, then $|K|$ is the
+If some ordinal $\alpha$ satisfies $K\inj\alpha$, then $|K|$ is the
 least one. If there is none, the intersection is that of the empty class, which is $V$, and $|K|=\On$.
 
 \begin{lemma}[Enumeration of $V$]\label{lem:enum}
-There is a bijection $F:\On\to V$. (\MKTDone{} library: \libthm{thm_universe_injects_into_ordinals}.)
+There is a bijection $F:\On\to V$.
 \end{lemma}
 \begin{proof}
-Let $V_\rho$ be the von Neumann stages. They are sets, they increase with $\rho$, and every set is in
-some stage (\libthm{thm_every_set_in_von_neumann_stage}). By transfinite recursion let
+Let $V_\rho$ be the von Neumann stages. They are sets, they increase with $\rho$, and by regularity every set is in
+some stage. By transfinite recursion let
 \[
 F(\alpha)=\varepsilon\bigl(V_{r(\alpha)}\setminus F[\alpha]\bigr),\qquad
 r(\alpha)=\text{the least }\rho\text{ with }V_\rho\not\subseteq F[\alpha],
@@ -85,10 +79,8 @@ used for $c$ and for $c^{-1}$, $S$ is a set iff $\tau$ is.
 \begin{theorem}\label{thm:card}
 Let $A,B$ be classes.
 \begin{enumerate}[label=(\alph*),nosep]
-\item $A\sim|A|$; and $|A|=\On$ iff $A$ is a proper class
-(\libthm{thm_proper_class_iff_cardinality_ordinals}).
-\item $A\inj B$ iff $|A|\subseteq|B|$; $A\sim B$ iff $|A|=|B|$; $A\sinj B$ iff $|A|\in|B|$
-(compare \libthm{thm_card_less_order}).
+\item $A\sim|A|$; and $|A|=\On$ iff $A$ is a proper class.
+\item $A\inj B$ iff $|A|\subseteq|B|$; $A\sim B$ iff $|A|=|B|$; $A\sinj B$ iff $|A|\in|B|$.
 \item \emph{(Cantor--Bernstein)} If $A\inj B$ and $B\inj A$, then $A\sim B$. Any two classes are
 comparable: $A\inj B$ or $B\inj A$.
 \item An ordinal $\kappa$ is a cardinal iff no $\beta<\kappa$ satisfies $\kappa\inj\beta$. The
@@ -113,8 +105,7 @@ the least ordinal into which it injects. Conversely, if $\kappa$ is this least o
 $\kappa=|\kappa|$. The last sentence is (a).
 \end{proof}
 
-So $V$ is not a cardinal, although every proper class has the cardinality $\On$
-(\libthm{thm_universal_class_not_cardinal}). Let $\Cn=\classof{\kappa\in\On}{\ab{Card}(\kappa)}$ be the
+So $V$ is not a cardinal, although every proper class has the cardinality $\On$. Let $\Cn=\classof{\kappa\in\On}{\ab{Card}(\kappa)}$ be the
 class of the cardinals that are sets. From now on $\kappa,\lambda,\mu,\nu$ denote elements of $\Cn$, unless
 said otherwise.
 
@@ -225,9 +216,8 @@ $C=\On$.
 
 \begin{remark}[Why a formula and not a class]
 A class $K$ cannot contain $\On$, which is proper. So the first three principles are single statements
-$\forall K\dots$, but Theorem~\ref{thm:all} speaks about formulas. \MKTDone{} can still state it as one
-sentence, with a quantifier $\forall(\varphi:\ab{Fm})$, and \BASE{} with a metavariable. In \NBGT{} it is a
-schema outside the system, and $\varphi$ may quantify only over sets, because the proof needs the
+$\forall K\dots$, but Theorem~\ref{thm:all} speaks about formulas. It is a
+schema. In \NBG{} $\varphi$ may quantify only over sets, because the proof needs the
 class $\classof{\kappa\in\Cn}{\varphi(\kappa)}$.
 \end{remark}
 
@@ -370,7 +360,7 @@ $n<\omega$, and the missing limit step is a real obstacle.
 
 \section{The universes of Tarski's axiom}\label{sec:univ}
 
-In \MKTDone{} a \emph{class universe} is a class $U$ with $\omega\in U$ that is transitive and closed under
+A \emph{class universe} is a class $U$ with $\omega\in U$ that is transitive and closed under
 subsets, power sets and pairs of its elements, and that is \emph{tight}:
 \[
 \forall B\subseteq U\ (B\sinj U\leftrightarrow B\in U).
@@ -405,15 +395,14 @@ Therefore ${}^\lambda\kappa\subseteq U$, and $\kappa^\lambda\le|U|=\kappa$, a co
 \end{proof}
 
 \begin{remark}
-The proof of regularity that the kernel checked needs no powers. If $S\subseteq\kappa$ and $S\sinj U$, then
-$S\in U$ by tightness. A universe is closed under unions
-(\kernelthm{thm_universe_union_closed_from_indexed_union} with \kernelthm{thm_class_universe_iff_grothendieck}),
+There is a proof of regularity without powers. If $S\subseteq\kappa$ and $S\sinj U$, then
+$S\in U$ by tightness. A universe is closed under unions [OA, the lemma on closure of universes],
 so $\sup S=\bigcup S\in U\cap\On=\kappa$. This also covers proper class universes, where $\kappa=\On$.
 \end{remark}
 
 \begin{theorem}\label{thm:vk}
 If $\kappa$ is strongly inaccessible, then $V_\kappa$ is a universe, and $V_\kappa\cap\On=\kappa$. Conversely
-$U=V_{U\cap\On}$ for every universe $U$ (\libthm{thm_class_universe_eq_von_neumann_stage}).
+$U=V_{U\cap\On}$ for every universe $U$.
 \end{theorem}
 \begin{proof}
 $V_\alpha$ is $\bigcup_{\beta<\alpha}\Pow(V_\beta)$. The stages are transitive and increasing, and
@@ -433,7 +422,9 @@ so $|B|<\kappa=|V_\kappa|$, that is, $B\sinj V_\kappa$. If $B\sinj V_\kappa$, th
 let $r(x)<\kappa$ be the least $\beta$ with $x\in V_{\beta}$. The set $r[B]$ has fewer than $\kappa$ elements,
 so $\beta=\sup r[B]<\kappa$ and $B\subseteq V_\beta$. So $B\in V_{\beta+1}\subseteq V_\kappa$.
 
-For the converse: $U=V_{U\cap\On}$ is the cited theorem of the library.
+\emph{Converse.} Let $U$ be a universe and $\kappa=U\cap\On$, which is a limit. By induction $V_\alpha\in U$ for $\alpha<\kappa$: $V_\alpha$ is the union of the $\Pow(V_\beta)\in U$ with $\beta<\alpha$ and $\alpha\in U$, so it is in $U$ by the lemma on closure of universes in [OA].
+So $V_\kappa=\bigcup_{\alpha<\kappa}V_\alpha\subseteq U$. For the other inclusion we show by $\in$-induction that $x\in U$ implies $x\in V_\kappa$. The elements of $x$ are in $U$, hence in $V_\kappa$. For $y\in x$ let $r(y)<\kappa$ be the least $\beta$ with $y\in V_\beta$.
+By the same lemma $\beta=\bigcup_{y\in x}r(y)$ is in $U$, so $\beta<\kappa$. Then $x\subseteq V_\beta$ and $x\in V_{\beta+1}\subseteq V_\kappa$.
 \end{proof}
 
 \begin{corollary}
@@ -446,56 +437,4 @@ Conversely, a set $x$ is in some $V_\alpha$, and so in the universe $V_\kappa$ f
 inaccessible $\kappa>\alpha$.
 \end{proof}
 
-\section{What is checked by a machine}
-
-The names with links are theorems of the \MKTDone{} library. The definitions at the beginning are the
-definitions of the kernel. The following theorems belong to the paper's statements:
-\begin{itemize}[nosep]
-\item Theorem~\ref{thm:strong}: \kernelthm{thm_cardinal_induction}.
-\item Theorem~\ref{thm:zsl}: \kernelthm{thm_cardinal_induction_by_cases}, where limit cardinals are
-those of the definition \raw{def_limit_cardinal}. If $\lambda$ is a limit cardinal, then
-$\mu^+<\lambda$ for every cardinal $\mu<\lambda$: \kernelthm{thm_limit_cardinal_closed}.
-\item Theorem~\ref{thm:size}, for a class of sets instead of a formula: \kernelthm{thm_induction_on_set_size}.
-\item The order of sizes: \kernelthm{thm_cantor_bernstein}, \kernelthm{thm_class_size_comparable}, \kernelthm{thm_class_less_iff_cardinality_member}.
-\item Cantor's theorem: \kernelthm{thm_cantor}; the class $\Cn$ is proper: \kernelthm{thm_set_cardinals_proper}.
-\item The least cardinal above a given one: \kernelthm{thm_successor_cardinal_least}.
-\item The laws of $\oplus$ and $\otimes$ in the first sentence of Theorem~\ref{thm:laws}, for arbitrary classes
-(\raw{cardinal_sums.ML}, \raw{cardinal_products.ML}), such as \kernelthm{thm_class_sum_associative}, \kernelthm{thm_class_product_associative}, \kernelthm{thm_class_product_distributive}.
-\item Theorem~\ref{thm:univ}, for class universes: $|U|=U\cap\On$ is \kernelthm{thm_class_universe_cardinality},
-strong limit \kernelthm{thm_class_universe_strong_limit}, regular \kernelthm{thm_class_universe_regular}.
-One direction of the last corollary, with $|u|$ for a universe $u$ as the inaccessible cardinal:
-\kernelthm{thm_inaccessible_above_ordinal}.
-\item Theorem~\ref{thm:hess}: $a\times a\inj a$ for every ordinal $a\supseteq\omega$ is
-\kernelthm{thm_infinite_ordinal_square}, and $|X\times X|=|X|$ for every class $X$ with $\omega\inj X$, proper
-classes included, is \kernelthm{thm_infinite_class_square}. The machine proof ranks a pair by the maximum of its
-components as above, but replaces the well-order $\lhd$ by a general theorem on ranked classes,
-\kernelthm{thm_exhaustion_by_rank}.
-\item Corollary~\ref{cor:max}(a), for classes: \kernelthm{thm_infinite_class_sum},
-\kernelthm{thm_infinite_class_product}, and for unions \kernelthm{thm_infinite_class_union}.
-\item Corollary~\ref{cor:max}(b), for a class $I$ of sets and an infinite class in place of $\kappa$:
-\kernelthm{thm_infinite_union_bound}; for $\omega$: \kernelthm{thm_countable_union}.
-\item $\kappa^+$ is regular for infinite $\kappa$, in the form that a subclass of $\kappa^+$ smaller than
-$\kappa^+$ has its union in $\kappa^+$: \kernelthm{thm_successor_cardinal_regular}.
-\item The laws of $\kappa^\mu$ in Theorem~\ref{thm:laws}, for the classes of functions from a set to a class:
-\kernelthm{thm_functions_on_sum}, \kernelthm{thm_functions_into_product}, \kernelthm{thm_functions_on_product} and
-$|\Pow(X)|=2^{|X|}$ in the form \kernelthm{thm_two_valued_functions}. The power is monotone,
-\kernelthm{thm_functions_monotone_values} and \kernelthm{thm_functions_monotone_domain} (for a nonempty class of values), and
-depends only on the two cardinalities, \kernelthm{thm_functions_size_cong}.
-\item Corollary~\ref{cor:max}(c), for an infinite set $X$ and a class $A$ with two different members and
-$A\inj\Pow(X)$: there are as many functions from $X$ to $A$ as subsets of $X$,
-\kernelthm{thm_infinite_functions_cardinality}.
-\item Theorem~\ref{thm:koenig}, for class families over a set: \kernelthm{thm_koenig}. The second part of
-Theorem~\ref{thm:cf}, in the form that $A$ is smaller than the class of functions from $S$ to $A$ when
-$A\subseteq\bigcup S$ and every member of the set $S$ is smaller than $A$: \kernelthm{thm_koenig_cofinality}.
-\item The first sentence of Theorem~\ref{thm:haus}, Hausdorff's formula: \kernelthm{thm_hausdorff_formula}. The
-machine proof of the case $\mu\le\kappa$ does not count the functions for each bound $\delta$. It chooses for every
-$f:\mu\to\kappa^+$ a bound $\delta$ and for every $\delta<\kappa^+$ an injection $j_\delta:\delta\to\kappa$, and sends $f$ to
-$\pair{j_\delta\circ f}{\delta}$: \kernelthm{thm_functions_into_successor_bounded}.
-\item $\omega$ is closed under the ordinal operations: \kernelthm{thm_omega_closed_under_sum},
-\kernelthm{thm_omega_closed_under_product}.
-\end{itemize}
-Theorems~\ref{thm:aleph} and~\ref{thm:all}, the second sentence of Theorem~\ref{thm:haus}, the other theorems on cofinality, and
-Theorem~\ref{thm:vk} without its cited part are proved on paper only. In
-\MKTDthree{}, which has no axiom of replacement or limitation of size, the theorems about
-all ordinals and cardinals are not claimed.
 \end{document}

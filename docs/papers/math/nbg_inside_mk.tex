@@ -1,0 +1,66 @@
+\documentclass[11pt,a4paper]{article}
+\input{common.tex}
+\title{NBG inside Morse--Kelley Class Theory}
+\papersummary{Every theorem of von Neumann-Bernays-Goedel class theory with Tarski's axiom is, after a translation of its function symbols, a theorem of Morse-Kelley class theory with Tarski's axiom; where the axiom that some set exists is needed; why there is no translation back.}
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{abstract}
+A finite axiomatisation of \NBG{} has symbols for finitely many operations on classes. Morse--Kelley class theory has a class term for every formula. We
+translate the first theory into the second, both with global choice and Tarski's axiom, and show where the axiom that some set exists is used. The proof is on paper.
+\end{abstract}
+
+\section{The two theories}
+
+In both theories every object is a class, and a \emph{set} is a class that is an element of some class.
+
+\paragraph{\MKT} is Morse--Kelley class theory with class terms: extensionality, comprehension for every formula, \emph{some set exists}, replacement, union, regularity, a choice operator for sets,
+and Tarski's axiom: every set is an element of a universe $u$ that is a set. A universe contains $\omega$, is transitive, contains the subclasses, the power sets and the pairs of its elements, and contains a subclass $b$ of $u$ iff there is no
+injection of $u$ into $b$.
+
+\paragraph{\NBG} has, in this paper, function symbols for unordered pairs, the membership relation, intersection, complement, domain, product by $V$, two permutations of triples,
+image, union, power class, $\omega$, choice, and the least universe that contains a given set, with one axiom for each that says which sets are its members. Its other axioms are extensionality, regularity, pairing, power set, union, replacement, infinity
+(\emph{$\omega$ is a set}), choice and Tarski's axiom. There are no class terms and no schema of comprehension. Comprehension for formulas that quantify over sets only is a theorem about
+this theory (G\"odel, Bernays); it is not used here. Both theories use Kuratowski's pairs.
+
+\section{The translation}
+
+\begin{theorem}[NBG inside MK]\label{thm:nbg}
+Replace every function symbol of \NBG{} by a class term of \MKT{} that satisfies its axioms, as in the
+proof below. Then the translation of every theorem of \NBG{} is a theorem of \MKT. Without
+the axiom that some set exists this is false: \NBG{} proves that $\omega$ is a set.
+\end{theorem}
+\begin{proof}
+Both theories use classical first-order logic with equality, so it is enough to translate the axioms.
+The axioms that describe a symbol have the form ``for all sets $x$: $x\in t$ iff $\varphi(x)$'', with
+$\varphi$ a formula. Such a symbol becomes $\classof{x}{\varphi(x)}$, and its axiom becomes an instance of comprehension.
+This applies to unordered pairs, the membership relation, intersection, complement, domain,
+product by $V$, the two permutations of triples, image, union and power class. Where
+an axiom speaks about the components of a pair (the membership relation, the permutations of triples), one
+also uses that equal pairs of sets have equal components.
+
+The symbol for $\omega$ becomes $\classof{x}{x\text{ is in every inductive class}}$, which is least by definition. It is
+inductive: the successor of a set is a set by pairing and union. The \emph{sets}: pairs, power sets and $\omega$ are sets by Tarski's axiom. A set $x$ is an
+element of a universe $u$, and $\Pow(x)\in u$. The pair $\set{x,y}$ is the image of the set
+$\Pow(\Pow(\emptyset))=\set{\emptyset,\set\emptyset}$ under the function that maps $\emptyset$ to $x$ and
+$\set\emptyset$ to $y$; this is an instance of replacement, once one knows that pairs of sets are injective. And $\omega$ is an
+element of every universe by definition. Union, replacement, regularity and extensionality are axioms of
+\MKT{}. The choice symbol is the choice operator of \MKT{}.
+
+It remains to translate $\ab{universe}(x)$, which in \NBG{} is the \emph{least} universe that contains the set $x$.
+Let it be the intersection of all universes that contain $x$. By Tarski's axiom there is one. By
+the last section of \sitelink{papers/math/cardinal_arithmetic.pdf}{\emph{Cardinal Arithmetic}} the universes are the stages $V_\kappa$ for strongly
+inaccessible $\kappa$. Let $\kappa$ be the least of these with $x\in V_\kappa$. The stages increase, so the
+intersection is $V_\kappa$. So it is a universe, contains $x$, and is included in all others.
+
+For the last claim, the other axioms of \MKT{} have a model with one class and no set, see \sitelink{papers/math/extension_by_constants.pdf}{\emph{Extension by Constants}}. There $\omega$ is not a set.
+\end{proof}
+
+\section{No translation back}
+
+There is no translation of this kind in the other direction, since \MKT{} has comprehension for formulas
+with class quantifiers. It is a known result, not proved here, that Morse--Kelley theory proves the consistency
+of \NBG{}: it can define truth for formulas about sets. The argument
+does not change when both theories have Tarski's axiom. So, if \MKT{} is consistent, it is stronger than \NBG{}.
+\end{document}

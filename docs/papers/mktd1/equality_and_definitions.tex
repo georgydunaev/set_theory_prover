@@ -1,0 +1,111 @@
+\documentclass[11pt,a4paper]{article}
+\input{common.tex}
+\title{Equality, Definitions and Constants in MKTD1}
+\papersummary{In MKTD1 equality is defined and the principle of Leibniz is derived, except inside quotations; the five checked forms of definition prove nothing new, and an example shows what goes wrong without each check.}
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{abstract}
+\MKTDone{} derives the principle of Leibniz by recursion on the formula and introduces new symbols by definitions that its kernel checks. We prove that both are harmless for formulas without quotations, say why quotations are excluded, and give for each check an example that goes wrong without it. The proofs are on paper.
+\end{abstract}
+
+\section{Leibniz as a theorem}\label{sec:eq}
+
+In \MKTDone{} equality is not primitive. \code{def\_class\_eq} defines $A=B$ as
+$A\subseteq B\wedge B\subseteq A$, which is $A\doteq B$ by the definition of $\subseteq$, so it adds nothing. The
+axiom \code{axm\_left\_in\_sound}, $X=Y\to\forall z\,(z\in X\leftrightarrow z\in Y)$, follows from the definition. The
+axiom \code{axm\_right\_in\_sound}, $X=Y\to\forall W\,(X\in W\leftrightarrow Y\in W)$, is the principle (E) of \sitelink{papers/math/leibniz_equality.pdf}{\emph{Why Leibniz Equality May Be Added}}.
+
+Call an object-level formula or class term \emph{plain} if it is built from class variables with $\in$, the
+connectives, $\forall$ and $\exists$ over classes, class abstraction $\classof z\varphi$, and predicates and class operations
+introduced by checked definitions whose definientia are plain. So $\varepsilon$, explicit substitution and quotation are excluded.
+
+\begin{theorem}\label{thm:mktd1}
+For each plain formula $\varphi$ and plain class term $t$, the core of \MKTDone{} proves
+$X=Y\to(\varphi[X/z]\leftrightarrow\varphi[Y/z])$ and $X=Y\to t[X/z]=t[Y/z]$.
+\end{theorem}
+\begin{proof}
+Every checked definition is acyclic, so unfolding the leftmost outermost defined symbol again and again ends, in an expression $e^*$ without defined
+symbols other than possibly $\omega$, which has no argument. Use induction on the pair (size of $e^*$, number of steps from $e$ to $e^*$), ordered
+lexicographically. If the head of $e$ is a defined symbol, unfold it on both sides by its defining theorem (if this theorem
+describes the members of a class $f(\vec v)$, read it as $f(\vec v)=\classof z{\dots}$; for $\omega$ there is nothing to show);
+$e^*$ stays the same and the number of steps decreases. This includes $=$, $\subseteq$ and $\ab{set}$. Otherwise the immediate parts
+$e'$ of $e$ have a smaller $e'^*$, and for $s\in t$ use the two axioms above: $s(X)\in t(X)$ gives $s(Y)\in t(X)$ and then $s(Y)\in t(Y)$. For $\classof y\psi$ use
+\code{axm\_class\_comprehension} and the induction hypothesis for $\psi$ with a fresh variable for $y$. Connectives and quantifiers preserve equivalences.
+\end{proof}
+
+This is a recipe, not a theorem inside \MKTDone, and \sourcefile{program/types/eq_subst.ML}{types/eq\_subst.ML} carries it out: it walks through the
+formula and builds a derivation from kernel rules, so no new rule is trusted. It refuses $\varepsilon$. For \emph{sets} the argument ``Leibniz for sets'' of \sitelink{papers/math/leibniz_equality.pdf}{\emph{Why Leibniz Equality May Be Added}} needs no recursion and covers $\varepsilon$ too:
+
+\begin{proposition}
+Let $\varphi$ be an object-level formula without quotations, and let the class terms $X$, $Y$ be free for $z$ in it. The core of \MKTDone{} proves
+$X\,\ab{set}\to X=Y\to(\varphi[X/z]\to\varphi[Y/z])$.
+\end{proposition}
+\begin{proof}
+Let $W=\classof z\varphi$. By \code{axm\_class\_comprehension}, $\ab{set}(X)$ and $\varphi[X/z]$ give $X\in W$; by \code{axm\_right\_in\_sound}
+$Y\in W$; by comprehension again $\varphi[Y/z]$.
+\end{proof}
+
+\begin{remark}[Not inside quotations]
+Equality must not rewrite inside a code. \MKTDone{} can talk about occurrence: $\mathsf{IFV}(x,\ulcorner e\urcorner)$ says that the variable
+$x$ occurs free in $e$, and the rule \code{ReflDec} proves $\mathsf{IFV}(x,\ulcorner x\in w\urcorner)$ and
+$\neg\mathsf{IFV}(x,\ulcorner y\in w\urcorner)$. If $x=y$ allowed us to replace $x$ by $y$ inside the quotation, we would get
+$x=y\to\bot$ for variables $x$ and $y$, and, with $x$ and $y$ both instantiated by $V$, a contradiction. Equal classes may have different names, and a quotation is about names.
+\end{remark}
+
+\section{The five checked forms of definition}
+
+A definition is a new symbol with a defining theorem, admitted by \code{KernelDefinitions} after checks. There are five forms: predicate, class operation, class operation by its members, binder, class conditional.
+Consider the part of the core of \MKTDone{} without quotations, $\varepsilon$ and explicit substitution, i.e.\ with the formulas called plain in Section~\ref{sec:eq}.
+
+\begin{theorem}
+The definitions that \code{KernelDefinitions} admits are conservative for plain formulas and plain derivations, and can be eliminated from plain formulas: each plain formula $\varphi$ is provably equivalent to its unfolding $\varphi^*$.
+\end{theorem}
+\begin{proof}
+Forms 1 (predicate), 2 (class operation), 4 (binder) and 5 (class conditional) are direct definitions: the checks say that the head is new, the parameters are distinct, the right side is an object-level expression whose free variables are parameters, and the head is not in it. These are the conditions of a direct definition in \sitelink{papers/math/extension_by_definitions.pdf}{\emph{Extension by Definitions}} (cited as [ED]). In form~4 the body placeholder occurs under a binder of $x$ or with
+a term substituted for $x$, i.e.\ as $F(x)$ or $F(t)$. Form~3 (by members) is covered by the proposition on definitions by members in [ED], since the guard $z\,\ab{set}$ is required.
+
+Two points differ from [ED]. The calculus is a sequent calculus; its plain rules are closed under unfolding for the same reason as \textsc{mp} and \textsc{gen}, as each rule is a schema in which formulas and terms occur as parameters, so the lemma on unfolding in [ED] applies to the whole sequent. Conditions of the form ``$x$ is not free in $e$'' are preserved, because unfolding adds no free variables: those of $\delta$ are parameters. And equality is not
+primitive but the first definition, $A=B\leftrightarrow A\subseteq B\wedge B\subseteq A$. In part~(2) of the theorem on direct definitions only reflexivity was used, which is provable. In part~(1) \code{leibniz} was used; for plain formulas it is Theorem~\ref{thm:mktd1}.
+\end{proof}
+
+\begin{remark}[Quotations are not covered]
+\MKTDone{} can also quote: from a derivation of $u$ the rule \code{Omnis} derives $\mathsf{Holds}(u)$, a statement about the \emph{text} $u$. If $u$ contains a defined symbol, then so does the text, and it must not be unfolded if occurrence in a text is to keep its meaning. The translation above sends a derivation of $u$ to one of $u^*$, from which \code{Omnis} gives
+$\mathsf{Holds}(u^*)$ and not $\mathsf{Holds}(u)$. So the proof of the theorem on direct definitions does not carry over to derivations with \code{Omnis}, and we claim nothing for them. The formulas admitted by \code{new\_general\_definition} are not checked to be definitions. They are reported as unchecked postulates, and this theorem is not about them.
+\end{remark}
+
+\subsection{Each check is needed}
+
+\begin{proposition}
+In each case the theory obtained from Morse--Kelley class theory \MK{} with such a definition has the stated defect.
+\begin{enumerate}[nosep]
+\item \emph{A free variable on the right.} $P\leftrightarrow y=\emptyset$ is contradictory.
+\item \emph{A circular definition.} $P\leftrightarrow\neg P$ and $f=\{z\mid z\notin f\}$ are contradictory.
+\item \emph{No guard.} $\forall z\,(z\in R\leftrightarrow z\notin z)$ is contradictory.
+\item \emph{A head that is not new.} $c=\emptyset$ together with $c=\{x\mid x=x\}$ is contradictory.
+\item \emph{No uniqueness.} $f(x)=y\leftrightarrow(y\in x\vee x=\emptyset)$ is contradictory.
+\item \emph{A repeated parameter.} $P(v,v)\leftrightarrow v=\emptyset$ is conservative but, if \MK{} is consistent, not eliminable: no formula $\chi(u,v)$ without $P$ is provably equivalent to $P(u,v)$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+Let $V=\{x\mid x=x\}$. In \MK{} $\emptyset$ is a set, so $\emptyset\in V$ and $V\ne\emptyset$.
+(1) Generalise over $y$ and take $y=\emptyset$ and $y=V$: $P$ and $\neg P$.
+(2) The first is clear. For the second, $\emptyset$ is a set, so $\emptyset\in f\leftrightarrow\emptyset\notin f$.
+(3) Take $z=R$.
+(4) $\emptyset=V$.
+(5) Take $x=\emptyset$: $f(\emptyset)=y$ for all $y$, so $\emptyset=V$.
+(6) The axiom follows from the direct definition $P(u,v)\leftrightarrow u=\emptyset$; so it is conservative by [ED]. It also follows from the direct definition $P(u,v)\leftrightarrow v=\emptyset$. Suppose that the axiom proves $\chi(u,v)\leftrightarrow P(u,v)$. With the first definition $\chi(\emptyset,V)$ is provable, with the second one $\neg\chi(\emptyset,V)$. Both formulas are
+without $P$, and both extensions are conservative, so \MK{} proves both and is inconsistent.
+\end{proof}
+In (5) the existence of a value is not the problem: for every $x$ there is a $y$ with $y\in x\vee x=\emptyset$.
+
+\section{Constants}
+
+A class constant, such as $V$, $\emptyset$ or $\omega$, is introduced by a checked definition. So it is covered by the theorem above,
+which is stronger than \sitelink{papers/math/extension_by_constants.pdf}{\emph{Extension by Constants}}. A step ``choose $c$ with $\varphi(c)$'' inside a proof is the left rule for $\exists$, with a fresh variable (eigenvariable) for $c$. This is
+the proof of the theorem on constants in the sequent calculus: the constant is a name.
+
+The extension \code{axm\_class\_epsilon} is different: $\epsilon x.\varphi$ chooses among all classes, and not only among the elements of a set. The same paper explains why such an operator is a new assumption. Therefore it is listed as an extension and not among the definitions, and
+we do not claim that it is conservative.
+\end{document}

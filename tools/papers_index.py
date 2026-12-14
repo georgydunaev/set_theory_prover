@@ -18,7 +18,7 @@ import sys
 
 from site_sections import MACRO, SECTIONS, TITLE
 
-MACROS = {**{m: TITLE[k] for k, m in MACRO.items()}, r"\MKT": "MKT"}
+MACROS = {**{m: TITLE[k] for k, m in MACRO.items()}, r"\MKT": "MKT", r"\MK": "MK", r"\NBG": "NBG"}
 SOURCE = "https://github.com/georgydunaev/set_theory_prover/blob/main/docs/papers/"
 
 

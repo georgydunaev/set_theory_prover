@@ -2,8 +2,6 @@
 \input{common.tex}
 \newcommand{\On}{\mathrm{On}}
 \newcommand{\Suc}{\mathrm{Succ}}
-% a theorem of today's MKTD1 library: the generated index gives its status
-\newcommand{\libthm}[1]{\sitelink{MKTD1/theorems/#1.html}{\raw{#1}}}
 \title{Ordinal Arithmetic}
 \papersummary{Sum, product and power of ordinals defined by transfinite recursion in class theory, with complete proofs of their laws, division with remainder, the Cantor normal form, fixed points, and closure of universes.}
 \begin{document}
@@ -16,34 +14,21 @@ laws: which arguments they are monotone and continuous in, associativity, the le
 subtraction, division with remainder, the laws of exponents, and the Cantor normal form. We show
 where the laws of the natural numbers fail, compute the operations as order types, and prove that
 every universe of Tarski's axiom is closed under them. One lemma about normal functions carries most
-of the proofs. The proofs are complete and on paper; where an
-argument uses a theorem that is already in the \MKTDone{} library, its name is given and linked to its
-generated page, which shows its status. The library also constructs the three operations and derives
-their basic laws (associativity, distributivity, division with remainder, the laws of exponents), in the
-files \raw{ordinal_arithmetic_*.ML} of \raw{program/types/}. Its proofs are not those of this paper. The
-other results, among them the normal form and the order types, are proved on paper only.
+of the proofs. The proofs are complete and on paper.
 \end{abstract}
 
 \section{The theory}\label{sec:theory}
 
-\paragraph{Which system.} Every statement of this paper is a statement of Morse--Kelley class theory:
-the core of \MKTDone{}, and also \BASE{}. A \emph{class} is any object; a \emph{set} is a class that
+Every statement of this paper is a statement of Morse--Kelley class theory. A \emph{class} is any object; a \emph{set} is a class that
 is an element of a class; $V$ is the class of all sets. We use extensionality, class comprehension
 $\classof{x}{\varphi}$ (the class of the \emph{sets} $x$ with $\varphi$), pairing, union, infinity,
 regularity, and replacement: \emph{if $F$ is a class function and $a$ is a set, then the image
 $F[a]$ is a set}. The arguments below do not use global choice, and Tarski's axiom is mentioned only in
-Sections~\ref{sec:universe} and~\ref{sec:nbg}. In \BASE{} replacement and union are axioms, and $\omega$ is a set by
-Tarski's axiom and the axiom that some set exists. In the core of \MKTDone{}
-they are theorems: \libthm{thm_union}, and replacement follows from
-\libthm{thm_set_from_injection_into_set} (a class that injects into a set is a set), because
-$F[a]$ injects into $a$: send each value to one of its arguments (below, $a$ is always an
-ordinal, and the least argument can be taken).
-\MKTDone{} uses the ordered pair of Dunaev and \BASE{} that of Kuratowski. We use only that
+Section~\ref{sec:universe}. Of the ordered pair we use only that
 $\pair ab=\pair{a'}{b'}$ implies $a=a'$ and $b=b'$ for sets, and that a pair of sets is a set, so the
-choice does not matter.
+choice of the pair does not matter.
 
-\paragraph{Other systems.} Section~\ref{sec:nbg} explains what changes in \NBGT{} (predicative
-comprehension) and in \MKTDthree{} (no replacement).
+\paragraph{Weaker comprehension.} If comprehension is restricted to formulas that quantify over sets only, as in \NBG, the proofs stay valid: Section~\ref{sec:nbg}.
 
 \section{Ordinals}
 
@@ -57,16 +42,11 @@ that is not of the form $\Suc(\beta)$ is a \emph{limit}. $\omega$ is the least c
 and is closed under $\Suc$.
 \end{definition}
 
-These are the definitions \raw{def_ordinal_class}, \raw{def_class_of_ordinals} and
-\raw{def_successor} of \MKTDone{}. (The predicate $\ab{LimitOrd}$ of the library is also true of
-$\emptyset$; our limits are its $\ab{NonemptyLimitOrd}$.)
-
 \begin{lemma}[Minimal elements]\label{lem:min}
 Every nonempty class $B$ has an element $b$ with $b\cap B=\emptyset$.
 \end{lemma}
 \begin{proof}
-This is the axiom of regularity of \BASE{}. The core of \MKTDone{} has the axiom
-$\Pow(K)\subseteq K\to V\subseteq K$ instead. Suppose that $B$ has no such element and let
+This is the axiom of regularity. If the axiom is $\in$-induction instead, $\Pow(K)\subseteq K\to V\subseteq K$, suppose that $B$ has no such element and let
 $K=V\setminus B$. If a set $x$ satisfies $x\subseteq K$, then $x\cap B=\emptyset$, so $x\notin B$,
 so $x\in K$. Hence $V\subseteq K$ and $B=\emptyset$.
 \end{proof}
@@ -129,7 +109,6 @@ Otherwise a minimal element of $\classof{\beta\in\On}{\neg\varphi(\beta)}$ contr
 Let $G:V\to V$ be a class function. There is exactly one class function $F$ with domain $\On$ and
 $F(\beta)=G(F{\restriction}\beta)$ for every ordinal $\beta$.
 \end{theorem}
-In \MKTDone{}: \libthm{thm_transfinite_recursion}.
 \begin{proof}
 Call a set function $g$ an \emph{approximation} if $\dom g$ is an ordinal and
 $g(\beta)=G(g{\restriction}\beta)$ for every $\beta<\dom g$. Two approximations $g,h$ agree on the
@@ -249,15 +228,6 @@ then $\eta<\beta$ by (a). Conversely $\alpha\le\alpha+\beta$, and $\eta<\beta$ g
 $\alpha+\eta<\alpha+\beta$.
 \end{proof}
 
-\paragraph{In the library.} \MKTDone{} constructs the sum by a general iteration along the ordinals, and
-takes (f) as the basic law: \kernelthm{thm_ordinal_sum_members}. From it follow the clauses of the recursion:
-\kernelthm{thm_ordinal_sum_zero}, \kernelthm{thm_ordinal_sum_successor}, \kernelthm{thm_ordinal_sum_limit}; (a):
-\kernelthm{thm_ordinal_sum_right_monotone}, \kernelthm{thm_ordinal_sum_reflects_order}, \kernelthm{thm_ordinal_sum_left_cancellation}; (b):
-\kernelthm{thm_ordinal_sum_left_monotone}; (c):
-\kernelthm{thm_ordinal_zero_sum}, \kernelthm{thm_ordinal_sum_contains_left}, \kernelthm{thm_ordinal_sum_contains_right}; (d):
-\kernelthm{thm_ordinal_sum_associative}; and the existence in (e):
-\kernelthm{thm_ordinal_subtraction}.
-
 \begin{theorem}[Finite ordinals]\label{thm:finite}
 If $m,n\in\omega$, then $m+n\in\omega$ and $m+n=n+m$. For every ordinal $\alpha$: $1+\alpha=\alpha$ iff
 $\omega\le\alpha$. So $1+\omega=\omega\ne\omega+1$: the sum is not commutative, and a strict inequality
@@ -337,13 +307,6 @@ gives $\eta<\beta$. Conversely, if $\eta<\beta$ and $\xi<\alpha$, then
 $\alpha\cdot\eta+\xi<\alpha\cdot\eta+\alpha=\alpha\cdot\Suc(\eta)\le\alpha\cdot\beta$.
 \end{proof}
 
-\paragraph{In the library.} The product is the iteration of adding $\alpha$ from $0$. The clauses of the
-recursion: \kernelthm{thm_ordinal_product_zero}, \kernelthm{thm_ordinal_product_successor}, \kernelthm{thm_ordinal_product_limit}; (a):
-\kernelthm{thm_ordinal_product_right_monotone}, \kernelthm{thm_ordinal_product_left_monotone}; (b), the first part:
-\kernelthm{thm_ordinal_one_product}; (c): \kernelthm{thm_ordinal_product_distributive}; (d):
-\kernelthm{thm_ordinal_product_associative}; (e):
-\kernelthm{thm_ordinal_division}, \kernelthm{thm_ordinal_division_unique}; (f): \kernelthm{thm_ordinal_product_members}.
-
 \begin{theorem}\label{thm:prodfin}
 If $m,n\in\omega$, then $m\cdot n\in\omega$ and $m\cdot n=n\cdot m$. But
 $2\cdot\omega=\omega\ne\omega\cdot2=\omega+\omega$, so the product is not commutative; and
@@ -401,8 +364,8 @@ $
 \begin{remark}
 We state the laws for bases $\alpha\ge1$. With these clauses $0^{\Suc(\beta)}=0$, but
 $0^\lambda=\sup\set{0^0,0^1,\dots}=1$ for a limit $\lambda$. Some authors set $0^\lambda=0$; no law
-below depends on it. The library of \MKTDone{} has $0^\beta=1$ for every $\beta$, because it defines
-$\alpha^\beta=1\cup\bigcup_{\gamma<\beta}\alpha^\gamma\cdot\alpha$; for $\alpha\ge1$ this is the same power. This power is not the cardinal power: $2^\omega=\sup_{n<\omega}2^n=\omega$ is
+below depends on it. With the definition
+$\alpha^\beta=1\cup\bigcup_{\gamma<\beta}\alpha^\gamma\cdot\alpha$ one has $0^\beta=1$ for every $\beta$; for $\alpha\ge1$ this is the same power. This power is not the cardinal power: $2^\omega=\sup_{n<\omega}2^n=\omega$ is
 countable.
 \end{remark}
 
@@ -441,13 +404,6 @@ by Lemma~\ref{lem:normal}(c) for the set $\classof{\beta\gamma}{\gamma<\lambda}$
 
 (e) Induction on $n$ and Theorem~\ref{thm:prodfin}.
 \end{proof}
-
-\paragraph{In the library.} The power is the iteration of multiplying by $\alpha$ from $1$. The clauses of
-the recursion, for $\alpha\ge1$ where the remark above requires it: \kernelthm{thm_ordinal_power_zero}, \kernelthm{thm_ordinal_power_successor}, \kernelthm{thm_ordinal_power_limit}; (a):
-\kernelthm{thm_ordinal_one_power}, \kernelthm{thm_ordinal_power_right_monotone}; (b):
-\kernelthm{thm_ordinal_power_left_monotone}; (c): \kernelthm{thm_ordinal_power_of_sum}; (d):
-\kernelthm{thm_ordinal_power_of_product}. With the convention $0^\beta=1$, (c) and (d) hold there
-for every base. Part (e) is proved on paper only.
 
 \section{The Cantor normal form}
 
@@ -533,41 +489,47 @@ written with $0$, $\omega$, sums and powers only.
 
 \section{Arithmetic inside a universe}\label{sec:universe}
 
-In \MKTDone{} a \emph{class universe} is a class $U$ with $\omega\in U$ that is transitive, closed
-under subsets, power sets and pairs of its elements, and tight (\raw{def_class_universe}). Tarski's axiom
+Write $A\preccurlyeq B$ if there is an injective class function from $A$ to $B$. A \emph{class universe} is a class $U$ with $\omega\in U$ that is transitive, closed
+under subsets, power sets and pairs of its elements, and \emph{tight}: a class $B\subseteq U$ is an element of $U$ iff not $U\preccurlyeq B$. Tarski's axiom
 says that every set is an element of a universe that is a set.
 
-\begin{theorem}
+\begin{lemma}[Closure of universes]\label{lem:universe}
+Let $U$ be a class universe.
+\begin{enumerate}[label=(\alph*),nosep]
+\item If $\alpha\in U\cap\On$, then $\Suc(\alpha)\in U$.
+\item If $x\in U$ and $f$ is a class function with $f(i)\in U$ for all $i\in x$, then $f[x]\in U$ and $\bigcup_{i\in x}f(i)\in U$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) The elements of $\Suc(\alpha)$ are subsets of $\alpha$. So $\Suc(\alpha)$ is a subset of $\Pow(\alpha)\in U$.
+
+(b) Suppose $U\preccurlyeq f[x]$. Let $j:U\to f[x]$ be injective, and
+$D=\classof{i\in x}{\exists v\in U\,(f(i)=j(v)\wedge i\notin v)}$. As a subset of $x$, $D\in U$. So $j(D)=f(i)$ for some $i\in x$, and for this $i$ the only $v$ with $f(i)=j(v)$ is $D$. Hence $i\in D$ iff
+$i\notin D$, a contradiction. By tightness $f[x]\in U$.
+
+For the union it remains to show that $\bigcup y\in U$ for $y\in U$. This is the theorem of \sitelink{papers/math/union_and_size.pdf}{\emph{The Union Axiom and Limitation of Size}} that the strong form of limitation of size gives unions, with the elements of $U$ as the sets and the subclasses of $U$ as the classes.
+Its assumptions hold: $U$ is closed under subsets and pairs of its elements, and tightness is the strong form.
+\end{proof}
+
+\begin{theorem}[Arithmetic inside a universe]
 Let $U$ be a class universe and $\alpha,\beta\in U\cap\On$. Then $\alpha+\beta$, $\alpha\cdot\beta$ and
 $\alpha^\beta$ are in $U$.
 \end{theorem}
 \begin{proof}
-We use two theorems of the library. $U\cap\On$ is a limit ordinal class:
-\libthm{thm_universe_inter_on_is_limit_ordinal}; so $\alpha\in U\cap\On$ implies $\Suc(\alpha)\in U$.
-And if $x\in U$ and $f$ is a class function with $f(i)\in U$ for all $i\in x$, then
-$\bigcup_{i\in x}f(i)\in U$: \libthm{thm_class_universe_indexed_union_closed}.
-
 Induction on $\beta$, for each operation in turn. Every $\beta'<\beta$ is in $U$, since $U$ is
 transitive. The case $0$ gives $\alpha$, $0$, $1$, which are in $U$. The successor case is
 closure under $\Suc$ for the sum, closure under the sum for the product, and closure under the product
 for the power. For a limit $\beta$, the value is the union of the values at $\beta'<\beta$. These are in
-$U$ by the induction hypothesis, and $\beta\in U$, so the union is in $U$.
+$U$ by the induction hypothesis, and $\beta\in U$, so the union is in $U$ by Lemma~\ref{lem:universe}(b).
 \end{proof}
 
-\section{What changes in the other systems}\label{sec:nbg}
+\section{Predicative comprehension}\label{sec:nbg}
 
-\paragraph{\NBGT.} Comprehension is predicative: $\classof{x}{\varphi}$ is available only if $\varphi$
+In \NBG{} comprehension is predicative: $\classof{x}{\varphi}$ is available only if $\varphi$
 quantifies over sets. The proofs above stay valid for $G$ given by a class: an approximation is a
 \emph{set}, so $F=\classof{z}{\exists g\,(g\text{ is an approximation and }z\in g)}$ quantifies over sets
 only. For each $\alpha$, the $G$ used for the sum is given by a formula with the
 parameter $\alpha$ that quantifies over sets only, hence so are the product and the power. The induction
 of Corollary~\ref{cor:ind} is restricted in the same way, and all inductions above are about such
-formulas. Nothing of this has been formalised in \NBGT{}.
-
-\paragraph{\MKTDthree.} This system postulates neither limitation of size nor replacement
-(\raw{docs/MKTD3_AXIOM_FOOTPRINT.txt}), so the proof of Theorem~\ref{thm:rec} does not carry over to
-$\On$. By Tarski's axiom any two ordinals lie in a universe that is a set; replacement is needed only for
-images of elements of this universe inside it, where tightness provides it. This is the natural way to
-the same operations there. Which of them the library contains is shown by the generated pages of the
-system, not by this paper.
+formulas.
 \end{document}

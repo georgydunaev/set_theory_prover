@@ -1,0 +1,52 @@
+\documentclass[11pt,a4paper]{article}
+\input{common.tex}
+\newcommand{\page}[3]{\sitelink{#1/theorems/#2.html}{#3}}
+\newcommand{\libthm}[2]{\page{#1}{#2}{\raw{#2}}}
+\title{What the Kernel of BASE Has Checked}
+\papersummary{The theorems of BASE with a kernel derivation: a proper class, pairs of sets, the algebra of classes, and facts about a coded first-order logic.}
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{abstract}
+This paper lists what the kernel of \BASE{} has checked: that Russell's class is proper, the basic facts about sets and pairs, the algebra of classes, and theorems about a small object theory coded in \BASE. It also says what is proved on paper only.
+\end{abstract}
+
+\section{Basic theorems}
+
+The theorems of \sitelink{papers/math/basic_theorems.pdf}{\emph{Four Basic Theorems of Class Theory}} hold in \BASE. One of them is in the library: \page{BASE}{russell_class_is_proper}{Russell's class is proper}. In the source the sequent $\vdash R\in R\to\bot$ is built first
+(\raw{out}) and then used twice. The proof uses neither regularity nor the rule $\neg\neg\varphi\to\varphi$. That the empty class is empty is \libthm{BASE}{empty_is_empty}. A subclass of a set is a set, which is a theorem here and not an axiom; it follows from replacement.
+Cantor's theorem, Burali-Forti and induction on $\omega$ are not in the library. This does not say that \BASE{} cannot prove them: that paper proves them from axioms that \BASE{} has or proves.
+
+\section{Sets and pairs}
+
+The elementary facts are in
+\sourcefile{program/base/base_pairs.ML}{base/base\_pairs.ML}, with derivations for the kernel of \BASE:
+\begin{itemize}[nosep]
+\item \kernelthm{universe_for_set}, \kernelthm{subclass_of_set_is_set}, \kernelthm{power_of_set_is_set};
+\item \kernelthm{pairing}: unordered pairs of sets are sets, and \kernelthm{pair_of_sets_is_set};
+\item \kernelthm{pair_injective}, on which the uniqueness of codes rests, and \kernelthm{not_in_itself}.
+\end{itemize}
+The file \sourcefile{program/base/base_sets.ML}{base/base\_sets.ML} adds the algebra of classes (intersection, union, complement, power class), found by a proof search whose results are replayed in the kernel. Products, function sets, induction on $\omega$ and least classes are not among these theorems.
+The proof of \code{pairing} is not trivial, since \BASE{} has no axiom of pairing. For a set $a$ take a universe $u$ with $a\in u$. It contains $\emptyset$, $\{\emptyset\}$ and the pairs $\pair\emptyset a$, $\pair{\{\emptyset\}}a$. So for sets $a,b$ the class $f$ of the two pairs $\pair\emptyset a$, $\pair{\{\emptyset\}}b$ has these as members, and it maps the set
+$\{\emptyset,\{\emptyset\}\}$ onto $\{a,b\}$, which is a set by \code{replacement}. Here the injectivity of pairs is needed before it is known that pairs are sets; therefore the file proves it first for components whose unordered pairs are sets.
+
+\section{A coded first-order logic}
+
+The file \sourcefile{program/base/base_inference.ML}{base/base\_inference.ML} codes classical first-order logic with equality and one relation $\in$, without class terms, choice terms and function symbols. The axioms are Tarski's substitution-free ones, so no substitution has to be coded, and variables are elements of $\omega$ instead of indices.
+For every class $t$ of axioms, $\ab{Prov}(t)$ is again a least class closed under \textsc{mp} and \textsc{gen}. The kernel of \BASE{} accepts about it:
+\begin{itemize}[nosep]
+\item \kernelthm{provable_induction} and \kernelthm{provable_is_formula}: induction on derivations, and only formulas are provable;
+\item \kernelthm{identity_provable}: $p\to p$ is provable;
+\item \kernelthm{equality_reflexive_provable}, \kernelthm{equality_symmetric_provable} and \kernelthm{equality_transitive_provable}: $i\sim i$, $i\sim j\to j\sim i$ and $i\sim j\to(j\sim k\to i\sim k)$ are provable, for different variables $i$ and $j$;
+\item \kernelthm{explosion}: if falsum is provable from $t$, then so is every formula;
+\item \kernelthm{provable_monotone} and \kernelthm{provable_from_provable}: more axioms prove more, and provable formulas may be used as axioms;
+\item \kernelthm{deduction}: if $x$ is provable from $t$ and $c$, then $c\to x$ is provable from $t$, for a formula $c$ such that $t$ proves $c\to\forall i\,c$ for every variable $i$; and \kernelthm{refutation}, its form for proofs by contradiction.
+\end{itemize}
+These correspond to parts of the deduction theorem of \sitelink{papers/math/inference_of_mkt.pdf}{\emph{The Inference of MKT Modelled inside MKT}}, for another coding; they do not prove that theorem. That a formula without free variables satisfies the condition on $c$ is not derived in the kernel, and the axioms of class theory are not coded there.
+
+\paragraph{On paper only.} That paper codes the whole language of class theory with Tarski's axiom, substitution, the class $\ab{Prov}$ of provable formulas, truth in a universe, and the consistency of \MK. \BASE{} proves all of this, by Lemma~``Schematic form'' of \sitelink{papers/base/equality_and_definitions.pdf}{\emph{Equality, Class Terms and Constants in BASE}}, but the repository has no kernel derivation of any of it.
+The next steps for the kernel are, in the order of that paper: the codes and their uniqueness, recursion, and the class $\ab{Prov}$ with the deduction theorem.
+
+\paragraph{\NBG.} The paper \sitelink{papers/math/nbg_inside_mk.pdf}{\emph{NBG inside Morse--Kelley Class Theory}} translates \NBG{} with Tarski's axiom into the class theory that \BASE{} formalises. This is proved on paper.
+\end{document}

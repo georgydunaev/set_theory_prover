@@ -1,27 +1,28 @@
 \documentclass[11pt,a4paper]{article}
 \input{common.tex}
+\newcommand{\On}{\mathrm{On}}
+\newcommand{\inj}{\preccurlyeq}
 \title{The Union Axiom and Limitation of Size}
-\papersummary{Limitation of size gives the union axiom if it says that every proper class is as large as V, but not if it only compares cardinal numbers as the MKTD1 axiom does: a short kernel-checked proof of the first, a countermodel for the second.}
+\papersummary{Limitation of size gives the union axiom if it says that every proper class is as large as V, but not if it only compares cardinal numbers: a short proof of the first, a countermodel for the second, and the theorem that the first form is replacement, union and global choice in one sentence.}
 \begin{document}
 \sloppy
 \maketitle
 
 \begin{abstract}
-Azriel Levy derived the union axiom from limitation of size. We ask whether this works for the size
-axiom of \MKTDone{}, $X\in V\leftrightarrow|X|\prec|V|$, where $|X|$ is $\ab{On}$ for every class that
-injects into no ordinal. It does not. All class axioms of \MKTDone{} except Tarski's axiom hold in a
-structure that \textup{ZFC} proves to exist, and in it some set has no union. So the proof of the union theorem
-in \MKTDone{} needs Tarski's axiom or something in its place. What is
+Azriel Levy derived the union axiom from limitation of size. We ask whether this works if the axiom only compares cardinal numbers:
+$X\in V\leftrightarrow|X|\prec|V|$, where $|X|$ is $\ab{On}$ for every class that
+injects into no ordinal. It does not. All class axioms of Morse--Kelley theory except the union axiom hold with this form in a
+structure that \textup{ZFC} proves to exist, and in it some set has no union. What is
 missing is that $V$ is \emph{tight}: every proper class admits an injection from $V$. From tightness the
 union axiom follows by a short argument, a double use of Russell's paradox, which needs only comprehension,
-extensionality, pairs and heredity, and which the kernel has checked. Over the other axioms, union and
-tightness are equivalent.
+extensionality, pairs and heredity. Over the other axioms, union and
+tightness are equivalent, and tightness is equivalent to replacement, union and global choice together.
 \end{abstract}
 
 \section{Two forms of limitation of size}
 
 We write $A\preccurlyeq B$ if there is an injective class function from $A$ into $B$, and
-$A\prec B$ for $\neg(B\preccurlyeq A)$. The definitions of \MKTDone{} are
+$A\prec B$ for $\neg(B\preccurlyeq A)$. We define
 \[
 |A|=\ab{On}\cap\bigcap\classof{\alpha\in\ab{On}}{A\preccurlyeq\alpha},\qquad
 B\text{ proper}\leftrightarrow B\text{ is not a set}.
@@ -30,16 +31,15 @@ So $|A|$ is the least ordinal into which $A$ injects, and $|A|=\ab{On}$ if there
 
 \begin{definition}
 \begin{enumerate}[label=(\alph*),nosep]
-\item The \emph{cardinal form} is the axiom \code{axm\_size\_limitation} of \MKTDone: $X\in V\leftrightarrow|X|\prec|V|$ for every class $X$.
+\item The \emph{cardinal form} says that $X\in V\leftrightarrow|X|\prec|V|$ for every class $X$.
 \item The \emph{strong form} says that $V\preccurlyeq B$ for every proper class $B$.
 \end{enumerate}
 \end{definition}
 
-The strong form is the one of von Neumann. In \MKTDone{} it is equivalent to the statement that $V$ is tight
-(\code{def\_tight\_class}), by \kernelthm{thm_universal_tightness_iff_proper_class_injections}.
+The strong form is the one of von Neumann. We also say that $V$ is \emph{tight}.
 
 \begin{axiomblock}\label{ax:base}
-$\ab{K}$ denotes the class axioms of \MKTDone{} without the size axiom and without Tarski's axiom:
+$\ab{K}$ denotes the following axioms about classes:
 extensionality, comprehension for all formulas, $\in$-induction, power set, heredity
 (a subclass of a set is a set), pairs, $\omega\in V$ and global choice. $\ab{K}_{\mathrm{card}}$ is
 $\ab{K}$ with the cardinal form. Tarski's axiom says that every set is a member of a universe that is a set.
@@ -75,16 +75,13 @@ By Lemma~\ref{lem:repl} again, $d=\classof{\pair y{D_y}}{y\in x}$ is a set, and 
 $D_y$. Since $i(d)\in\bigcup x$, there is $y\in x$ with $i(d)\in y$. Then $d$ shows $D_y\in A_y$, a contradiction.
 \end{proof}
 
-The kernel has checked this proof: \kernelthm{thm_tightness_implies_union}, file
-\sourcefile{program/types/union_from_tightness.ML}{union\_from\_tightness.ML}. Besides propositional and quantifier logic
-it uses the axioms \code{axm\_class\_comprehension}, \code{axm\_left\_in\_sound},
-\code{axm\_right\_in\_sound}, \code{axm\_heredity} and \code{axm\_pair\_set}. It does not use power set, choice,
+The proof does not use power set, choice,
 $\in$-induction, infinity, the cardinal form or Tarski's axiom. The argument is K\"onig's: a union of few small sets is
 smaller than the product, and $d$ is a member of the product that $i$ misses.
 
 \begin{remark}
 Levy's proof \cite{Levy68} goes through the ordinals: an enumeration of $V$ by $\ab{On}$, and a lemma that a set of
-ordinals is bounded. It is written out in the book \sitelink{foundations.pdf}{\emph{Foundations}}. It also
+ordinals is bounded. It also
 starts from a strong form, in which $V$ is an image of every proper class. The proof above needs no ordinals.
 \end{remark}
 
@@ -159,22 +156,76 @@ possible, because the latter is a set by replacement and $B$ is not.
 Together, $V\preccurlyeq\ab{On}\preccurlyeq B$ for every proper class $B$.
 \end{proof}
 
-In \MKTDone{} both statements are theorems, because Tarski's axiom gives (U) directly. If $x$ is a member of a universe $u$ that is a set, then
-$\bigcup x\subseteq u$ by transitivity, and $\bigcup x$ is a set by heredity (\code{thm\_union}). The tightness of $V$ is
-\kernelthm{thm_universal_class_is_tight}. The implication (U)$\,\Rightarrow\,$(T) is proved here on paper, not in the kernel.
+With Tarski's axiom both statements are theorems, because it gives (U) directly: if $x$ is a member of a universe $u$ that is a set, then
+$\bigcup x\subseteq u$ by transitivity, and $\bigcup x$ is a set by heredity.
 Tarski's axiom is more than (U): if $\kappa$ is the least inaccessible cardinal, then $V_\kappa$ with all its subsets
 satisfies $\ab{K}_{\mathrm{card}}$, (U) and (T), but no set in it is a universe.
 
-\section{Consequences for the system}
+\section{The strong form is replacement, union and global choice}\label{sec:strong}
 
-\begin{enumerate}[nosep]
-\item Tarski's axiom cannot simply be dropped from the proof of \code{thm\_union}: without it the theorem is not provable from the other
-class axioms, by Theorem~\ref{thm:model}.
-\item A core without universes would need one more axiom. The union axiom and the strong form are equally good, by Theorem~\ref{thm:equiv}.
-The strong form alone would give unions by a proof with very few axioms.
-\item Theorems about the order of cardinals, such as $|A|\prec|B|\leftrightarrow A\prec B$, also depend on this choice
-(Remark~\ref{rem:fails}).
-\end{enumerate}
+Let $T$ have the axioms: extensionality, comprehension for all formulas, a subclass of a set is a set, pairs of sets
+are sets, power sets of sets are sets, $\omega$ is a set, regularity. A set never admits an injection from $V$: by heredity $\Pow(x)\inj V\inj x$ would contradict Cantor's theorem. So over $T$ the strong form is the sentence ``$X$ is proper iff $V\inj X$''.
+
+\begin{theorem}[von Neumann, L\'evy]\label{thm:ls}
+Over $T$, the strong form is equivalent to the conjunction of replacement, union and global choice.
+\end{theorem}
+\begin{proof}
+\emph{From right to left.} Let $X$ be proper. By
+the first section of \sitelink{papers/math/cardinal_arithmetic.pdf}{\emph{Cardinal Arithmetic}} there is a
+bijection $\On\to V$, and $X\sim\On$ because $X$ is proper. So $V\inj X$.
+
+\emph{From left to right.}
+\emph{Global choice.} $\On$ is proper: the proof of Burali-Forti in \sitelink{papers/math/basic_theorems.pdf}{\emph{Four Basic Theorems of Class Theory}} works in $T$. So there is an
+injection $H:V\to\On$. For a nonempty set $x$ choose the element $y$ of $x$ with the least $H(y)$.
+
+\emph{Replacement.} Let $a$ be a set, $F$ a class function, and suppose that $F[a]$ is proper. Then
+$V\inj F[a]$. Choosing preimages by $H$ gives $F[a]\inj a$. So $V\inj a$, and therefore
+$\Pow(a)\inj a$. This contradicts Cantor's theorem, proved there too.
+
+\emph{Every set is equinumerous to an ordinal.} $H$ maps a set $x$ onto a set $S$ of ordinals. Let
+$c(s)=\classof{c(t)}{t\in S\cap s}$ for $s\in S$. This recursion needs replacement but not union, because at
+each step the values already defined form the image of the set $S\cap s$. The image of $c$ is a transitive set of
+transitive sets, so it is an ordinal, and $c$ is injective. Let $\lambda(x)$ be the least ordinal
+equinumerous to $x$.
+
+\emph{Union of sets of ordinals.} Let $b$ be a set of ordinals. $\bigcup b$ is a transitive class of ordinals.
+If it is not an ordinal, it is proper, and then it is $\On$ (a transitive class of ordinals that misses some $\alpha$ is
+a subclass of $\alpha$, so it is a set). Suppose $\bigcup b=\On$. Every function from $b$ to $\On$ is a
+class of pairs that is the image of $b$, so it is a set. Let $W$ be the class of these functions. From
+$H$, restricted to $W$, we get a class function $G$ on $\On$ with $W\subseteq\ran G$. For $\beta\in b$ let
+\[
+f(\beta)=\text{the least ordinal that is not in }\classof{G(\xi)(\beta)}{\xi<\beta\text{ and }G(\xi)\in W}.
+\]
+It exists, because this class is a set by replacement and $\On$ is proper. Now $f\in W$, so
+$f=G(\xi)$ for some $\xi$. As $\bigcup b=\On$, there is $\beta\in b$ with $\xi<\beta$. Then
+$f(\beta)\ne G(\xi)(\beta)=f(\beta)$, a contradiction. So $\bigcup b$ is an ordinal, that is, a set.
+
+\emph{Union.} Let $a$ be a set. By replacement $\classof{\lambda(x)}{x\in a}$ is a set, so its union $\kappa$ is an
+ordinal. Let $\mu$ be the larger of the ordinals $\kappa$ and $\lambda(a)$. Every $x\in a$ is equinumerous to
+$\lambda(x)\subseteq\kappa\subseteq\mu$. Choose by $H$ for every $x\in a$ an injection $g_x:x\to\mu$, and an injection
+$h:a\to\mu$. Map $y\in\bigcup a$ to $\pair{h(x)}{g_x(y)}$, where $x\in a$ is the one with $y\in x$ and the least
+$h(x)$. This is an injection of $\bigcup a$ into $\mu\times\mu$. With Kuratowski's pairs
+$\mu\times\mu\subseteq\Pow(\Pow(\mu))$, so $\mu\times\mu$ is a set. By replacement for the inverse function
+$\bigcup a$ is a set.
+\end{proof}
+
+The proof did not use Tarski's axiom.
+
+\begin{proposition}[The two forms]
+Over $T$ with union and global choice, the cardinal form and the strong form are equivalent.
+\end{proposition}
+\begin{proof}
+First, the cardinal form implies replacement over $T$. If a class $X$ has no injection into an ordinal, then $|X|=\On$; as $|V|\subseteq\On$, not
+$|X|\prec|V|$, so $X$ is proper. So every set has an injection into an ordinal. No ordinal $\gamma$ has
+$\On\inj\gamma$: $\Pow(\gamma)$ is a set, so $\Pow(\gamma)\inj\delta\subseteq\On\inj\gamma$ for an ordinal $\delta$, against
+Cantor's theorem. In the same way $V\inj\delta$ is impossible, so $|V|=\On$. So a class with an injection into an ordinal has $|X|\in\On$ and
+$|X|\prec|V|$, and is a set. Now let $a$ be a set and $F$ a class function. Then $a\inj\alpha$ for an ordinal $\alpha$, and the least preimages
+give $F[a]\inj a\inj\alpha$. So $F[a]$ is a set. With union and global choice, Theorem~\ref{thm:ls} gives the strong form.
+
+Conversely, assume the strong form. By the proof of Theorem~\ref{thm:ls} every set is equinumerous to an ordinal. By replacement a class with
+an injection into an ordinal is a set. So $|V|=\On$; if $X$ is a set, then $|X|\in\On$, and $\On\inj|X|$ is false by replacement, so
+$|X|\prec|V|$; if $X$ is proper, then $|X|=\On=|V|$, so not $|X|\prec|V|$.
+\end{proof}
 
 \begin{thebibliography}{9}
 \bibitem{Levy68} A.~Levy, \emph{On Von Neumann's Axiom System for Set Theory}, The American Mathematical Monthly 75 (1968).

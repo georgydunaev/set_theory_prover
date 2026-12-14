@@ -1,0 +1,42 @@
+\documentclass[11pt,a4paper]{article}
+\input{common.tex}
+\newcommand{\page}[3]{\sitelink{#1/theorems/#2.html}{#3}}
+\newcommand{\libthm}[2]{\page{#1}{#2}{\raw{#2}}}
+\title{Basic Theorems and Ordinals in NBGT}
+\papersummary{What predicative comprehension changes: the universal class instead of Russell's class, Cantor and Burali-Forti, induction on omega for classes, and ordinal arithmetic.}
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{abstract}
+In \NBGT{} only finitely many operations on classes are given, and quantifiers over classes define nothing. We say how the basic theorems of class theory and the arithmetic of ordinals look under this restriction, and which of them the library contains.
+\end{abstract}
+
+\section{Which classes exist}
+
+\NBGT{} has no class term for a formula. A class is built from the basic operations, and only formulas that quantify over sets define one. So the theorems of \sitelink{papers/math/basic_theorems.pdf}{\emph{Four Basic Theorems of Class Theory}} hold, and their proofs stay valid, since the classes used there are defined by such formulas.
+
+\paragraph{A proper class.} The library proves that the universal class is not a set, by regularity: \libthm{NBGT}{universal_class_is_proper}. Here this is shorter than Russell's argument. Russell's class does exist in
+\NBGT{}: it is the complement of the domain of $\classof{\pair xy}{x\in y}\cap\classof{\pair xy}{x=y}$. But
+one must first build the second class from the basic operations. That the empty class is empty is \libthm{NBGT}{empty_is_empty}.
+
+\paragraph{Cantor and Burali-Forti} are not in the library. This does not say that \NBGT{} cannot prove them. A subclass of a set is a set by replacement.
+
+\paragraph{Induction on $\omega$.} That $\omega$ is included in every inductive class is the axiom
+\sitelink{NBGT/axioms/omega_least.html}{\raw{omega_least}}. In the theorem on induction $K$ is a class, so it must be defined by a formula without
+quantifiers over classes.
+
+\section{Ordinal arithmetic}
+
+Comprehension is predicative: $\classof{x}{\varphi}$ is available only if $\varphi$
+quantifies over sets. The proofs of \sitelink{papers/math/ordinal_arithmetic.pdf}{\emph{Ordinal Arithmetic}} stay valid for $G$ given by a class: an approximation is a
+\emph{set}, so $F=\classof{z}{\exists g\,(g\text{ is an approximation and }z\in g)}$ quantifies over sets
+only. For each $\alpha$, the $G$ used for the sum is given by a formula with the
+parameter $\alpha$ that quantifies over sets only, hence so are the product and the power. The induction
+over the ordinals is restricted in the same way, and all inductions there are about such
+formulas. Nothing of this has been formalised in \NBGT{}.
+
+\section{Morse--Kelley theory}
+
+\NBGT{} formalises \NBG{} with global choice and Tarski's axiom. \sitelink{papers/math/nbg_inside_mk.pdf}{\emph{NBG inside Morse--Kelley Class Theory}} translates this theory into Morse--Kelley theory and explains why there is no translation back.
+\end{document}

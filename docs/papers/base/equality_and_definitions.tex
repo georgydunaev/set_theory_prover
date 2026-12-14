@@ -1,0 +1,248 @@
+\documentclass[11pt,a4paper]{article}
+\input{common.tex}
+\title{Equality, Class Terms and Constants in BASE}
+\papersummary{Four metatheorems about BASE: it has the same theorems without metavariables as its schematic form; equality and class terms can be eliminated; the choice operator is worth one class constant; and the axiom that some set exists is needed.}
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{abstract}
+\BASE{} has metavariables, primitive equality with the axiom \code{leibniz}, class terms $\{x\mid\varphi\}$ and a choice operator $\varepsilon$. We prove that derivations without metavariables suffice for formulas without them,
+that equality can be eliminated, and what \code{leibniz} really assumes: besides extensionality, that the choice operator does not distinguish classes with the same members. A model shows that this is not redundant. Class terms can be eliminated too. Finally we apply the general theorems on constants to \BASE. The proofs are on paper.
+\end{abstract}
+
+\section{What BASE takes as primitive}
+
+\BASE{} has no rule of definition: an abbreviation belongs to the meta-language, and the kernel sees only the expanded formula, so there is nothing to prove about abbreviations. Equality is primitive, with the axioms \code{refl} and
+\code{leibniz}: $x=y\to(F(x)\to F(y))$, with a metavariable $F$. Comprehension is given by \code{comprehension\_elim} $\forall x\,(x\in\{y\mid F(y)\}\to F(x))$ and \code{comprehension\_intro} $\forall_S x\,(F(x)\to x\in\{y\mid F(y)\})$.
+We write $a\doteq b$ for $\forall x\,(x\in a\leftrightarrow x\in b)$: $a$ and $b$ \emph{have the same members}. The general theorems are in \sitelink{papers/math/leibniz_equality.pdf}{\emph{Why Leibniz Equality May Be Added}} and \sitelink{papers/math/extension_by_definitions.pdf}{\emph{Extension by Definitions}}. They do not cover terms that bind variables; here we do.
+
+\section{Derivations without metavariables}\label{sec:schematic}
+
+\BASE{} has no axiom schema: an axiom contains metavariables, and the rule \textsc{inst\_meta} puts
+formulas for them. For proofs about derivations the schematic form is easier, so we show first that
+it has the same theorems. Free variables are called \emph{names}; bound variables are nameless, so no
+substitution below captures anything.
+
+\begin{definition}
+A \emph{substitution} $\theta$ assigns to each name a term and to finitely many metavariables $F$,
+with a number $n$ of arguments, a formula $\psi$ with distinct parameters $x_1,\dots,x_n$.
+$\varphi\theta$ replaces, simultaneously, each name $x$ of $\varphi$ by $\theta(x)$ and each
+$F(t_1,\dots,t_n)$ by $\psi[t_1\theta/x_1,\dots,t_n\theta/x_n]$. The other names of $\psi$ are left
+alone. $\theta$ \emph{closes} $\varphi$ if it assigns a formula without metavariables to each metavariable
+of $\varphi$, and its terms at the names of $\varphi$ have no metavariables.
+
+$\BASE^s$ is the calculus on formulas without metavariables whose axioms are all $\alpha\theta$, where
+$\alpha$ is an axiom of \BASE{} and $\theta$ closes $\alpha$, and whose rules are \textsc{mp} and \textsc{gen}.
+\end{definition}
+
+\begin{lemma}[Schematic form]\label{lem:schematic}
+If $\BASE\proves\varphi$ and $\theta$ closes $\varphi$, then $\BASE^s\proves\varphi\theta$. Hence, for
+$\varphi$ without metavariables, $\BASE\proves\varphi$ iff $\BASE^s\proves\varphi$.
+\end{lemma}
+\begin{proof}
+Induction on the derivation of $\varphi$, for all $\theta$ at once.
+\begin{itemize}[nosep]
+\item \emph{Axiom}: by definition of $\BASE^s$.
+\item \textsc{mp}, from $\chi\to\varphi$ and $\chi$: extend $\theta$ to the metavariables of $\chi$ that are
+not in $\varphi$ by $\bot$, change it at the names that are only in $\chi$ to $\emptyset$, and apply the
+induction hypothesis twice.
+\item \textsc{gen}, $\varphi=\forall x.\,\chi$: let $x'$ be a name that occurs neither in $\chi$ nor in
+the terms and formulas that $\theta$ assigns to the names and metavariables of $\chi$, and let $\theta'$ be $\theta$ with
+$x\mapsto x'$. By induction $\BASE^s\proves\chi\theta'$, and $\forall x'.\,(\chi\theta')$ is
+$(\forall x.\,\chi)\theta$.
+\item \textsc{inst\_term}, $\varphi=\chi[t/x]$: if $x$ does not occur in $\chi$, then $\varphi=\chi$.
+Otherwise $\varphi\theta=\chi\theta'$, where $\theta'$ is $\theta$ with $x\mapsto t\theta$, and
+$\theta'$ closes $\chi$.
+\item \textsc{inst\_meta}, $\varphi=\chi[\psi/F(\vec x)]$: if $F$ does not occur in $\chi$, then
+$\varphi=\chi$. Otherwise let $\vec y$ be names that occur nowhere in $\theta(z)$, for $z$ a name of $\psi$, nor in the
+formulas of $\theta$, and let $\theta'$ be $\theta$ with $F\mapsto\psi(\theta[\vec x\mapsto\vec y])$ with the parameters
+$\vec y$. Then $\varphi\theta=\chi\theta'$: at an occurrence $F(\vec t)$ both sides are $\psi$ with
+each $x_i$ replaced by the value of $t_i$ and the rest replaced by $\theta$.
+\end{itemize}
+For the last sentence take for $\theta$ the identity. Conversely, $\alpha\theta$ follows from $\alpha$ by
+\textsc{inst\_term} and \textsc{inst\_meta}, after renaming the names and metavariables of $\alpha$
+apart from those of $\theta$.
+\end{proof}
+
+By the same argument $\BASE^s$ is closed under substitution of terms for names. It proves the usual
+facts of classical first-order logic: its logical axioms and rules are a complete Hilbert system, and
+the deduction theorem holds if \textsc{gen} is not applied to a name of the hypothesis. Below we
+reason in natural language inside such a calculus.
+
+\section{Equality can be eliminated}\label{sec:base}
+
+\subsection{The theory without equality}
+
+\begin{definition}
+For a formula or term $e$ of \BASE{} let $e^\circ$ be $e$ with each $s=t$ replaced by
+$s^\circ\doteq t^\circ$, also inside class terms. $\BASE_0$ is the following theory in the language of \BASE{} without $=$. Its logic is that
+of \BASE{} without \code{refl} and \code{leibniz}. Its axioms of class theory are $\alpha^\circ$ for
+\code{comprehension\_elim}, \code{comprehension\_intro} (together called \code{comprehension} below), \code{set\_exists}, \code{replacement}, \code{union}, \code{regularity}, \code{global\_choice} and \code{tarski}, and instead
+of \code{extensionality} the two axioms
+\begin{align*}
+(\mathrm E)&\quad \forall a\,\forall b\,\big(a\doteq b\to\forall w\,(a\in w\to b\in w)\big),\\
+(\mathrm C)&\quad \forall a\,\forall b\,\big(a\doteq b\to\varepsilon(a)\doteq\varepsilon(b)\big).
+\end{align*}
+\end{definition}
+So the abbreviations with $=$ in them are read with $\doteq$: $\{a,b\}$ is
+$\{x\mid x\doteq a\vee x\doteq b\}$, and so on. Lemma~\ref{lem:schematic} holds for $\BASE_0$ with the same proof;
+$\BASE_0^s$ is its schematic form. (E) is extensionality in the
+form in which it is usual in set theory without equality. (C) says that the choice operator depends only on the members of its argument.
+
+\begin{lemma}[Leibniz without equality]\label{lem:leibniz}
+Let $a$, $b$, $z$ be names, $\varphi$ a formula and $t$ a term of $\BASE_0$, both without metavariables. Then $\BASE_0^s$ proves
+\[
+a\doteq b\to(\varphi[a/z]\leftrightarrow\varphi[b/z])\qquad\text{and}\qquad a\doteq b\to t[a/z]\doteq t[b/z].
+\]
+\end{lemma}
+\begin{proof}
+By simultaneous induction on the size of $\varphi$ and $t$, where replacing a bound variable by a
+fresh name does not change the size. Write $\varphi(a)$ for $\varphi[a/z]$. The relation $\doteq$ is reflexive, symmetric and
+transitive by logic. Assume $a\doteq b$.
+\begin{itemize}[nosep]
+\item $t$ is a name: either $t=z$ and the claim is $a\doteq b$, or it is $t\doteq t$.
+\item $t=\{y\mid\psi\}$: let $y'$ be a fresh name. By \code{comprehension},
+$y'\in t(a)\leftrightarrow\ab{Set}(y')\wedge\psi(a)[y'/y]$, and the same for $b$. By the induction
+hypothesis for $\psi[y'/y]$ the right sides are equivalent. Generalise over $y'$.
+\item $t=\varepsilon(s)$: $s(a)\doteq s(b)$ by induction, then (C).
+\item $\varphi=(s\in t)$: if $s(a)\in t(a)$, then $s(b)\in t(a)$ by $s(a)\doteq s(b)$ and (E), and so
+$s(b)\in t(b)$ by $t(a)\doteq t(b)$. The converse is the same, as $\doteq$ is symmetric.
+\item $\bot$ and $\psi\to\chi$: clear. $\forall y.\,\psi$: the induction hypothesis for $\psi[y'/y]$ with a fresh $y'$, generalised
+over $y'$.\qedhere
+\end{itemize}
+\end{proof}
+
+Since $\BASE_0^s$ is closed under substitution of terms for names, $a$ and $b$ may be replaced by any terms.
+
+\begin{theorem}[Equality is eliminable in BASE]\label{thm:base}
+Let $\varphi$ be a formula of \BASE{} without metavariables.
+\begin{enumerate}[nosep]
+\item $\BASE\proves\varphi\leftrightarrow\varphi^\circ$.
+\item $\BASE\proves\varphi$ if and only if $\BASE_0\proves\varphi^\circ$.
+\end{enumerate}
+In particular, if $\varphi$ does not contain $=$, then $\BASE\proves\varphi$ iff $\BASE_0\proves\varphi$;
+and \BASE{} is consistent iff $\BASE_0$ is.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:schematic} we may work with $\BASE^s$ and $\BASE_0^s$.
+
+(1) \BASE{} proves $s=t\leftrightarrow s\doteq t$: from left to right by \code{leibniz} with the formula
+$s\doteq z$, from right to left by \code{extensionality}. By induction on the size, as in the lemma, \BASE{} proves
+$\varphi\leftrightarrow\varphi^\circ$ and $t=t^\circ$: for $\{y\mid\psi\}$ the two classes have the same
+members by \code{comprehension} and induction, so they are equal by \code{extensionality}; for $\varepsilon(s)$, $s\in t$ and
+$s=t$ use \code{leibniz} on the equations for $s$ and $t$, and in the last case $s^\circ=t^\circ\leftrightarrow s^\circ\doteq t^\circ$.
+
+(2) \emph{From left to right.} We show for each line $\chi$ of a derivation in $\BASE^s$ that
+$\BASE_0^s\proves\chi^\circ$. The translation commutes with $\to$, $\forall$ and substitution, so the
+instances of the axioms of pure logic and the rules \textsc{mp} and \textsc{gen} are translated into themselves. An instance $\alpha\theta$ of one of the six
+common axioms of class theory becomes the instance of $\alpha^\circ$ by the translated
+substitution. \code{refl} becomes $t^\circ\doteq t^\circ$, which is provable by logic.
+\code{leibniz} becomes $s^\circ\doteq t^\circ\to(\psi^\circ[s^\circ/x]\to\psi^\circ[t^\circ/x])$, an instance of
+Lemma~\ref{lem:leibniz}. \code{extensionality} becomes $\forall a\,\forall b\,(a\doteq b\to a\doteq b)$.
+
+\emph{From right to left.} \BASE{} proves each axiom of $\BASE_0^s$: (E) and (C) follow from
+\code{extensionality} and \code{leibniz}. For the other six axioms, an instance in the
+language without $=$ is the translation of an instance in \BASE{}, and these are equivalent by~(1). So $\BASE\proves\varphi^\circ$, and
+$\BASE\proves\varphi$ by~(1).
+
+If $\varphi$ is without $=$, then $\varphi^\circ=\varphi$. For the last claim take $\varphi=\bot$.
+\end{proof}
+
+\begin{corollary}
+Adding \code{refl}, \code{leibniz} and \code{extensionality} to $\BASE_0$ cannot
+introduce a contradiction. A derivation of $\bot$ in \BASE{} is transformed, by the steps of the proofs above, into a
+derivation of $\bot$ in $\BASE_0$; no model and no cardinal is used.
+\end{corollary}
+
+\subsection{What the axiom really assumes}
+
+In \BASE{} the axiom \code{leibniz} silently includes (C): equal classes have equal
+chosen elements. The next proposition shows that this is a real assumption, and also what the \emph{metavariable} in
+\code{leibniz} adds.
+
+\begin{proposition}\label{prop:indep}
+Assume in ZFC an inaccessible cardinal $\kappa$ below which the inaccessible cardinals are unbounded.
+\begin{enumerate}[nosep]
+\item (C) is not provable from the other axioms of $\BASE_0$.
+\item $\BASE_0$ does not prove $x\doteq y\to(F(x)\to F(y))$ with a metavariable $F$, although by
+Lemma~\ref{lem:leibniz} it proves this for every formula without metavariables put for $F$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+Let $M=V_{\kappa+1}$ be the model of the paper \sitelink{models/base_model.pdf}{\emph{Models of BASE}}. We double the proper classes: let
+$D$ consist of the pairs $(m,0)$ for $m\in M$ and $(m,1)$ for $m\in M\setminus V_\kappa$. Put $(m,i)\in^D(n,j)$ iff
+$m\in n$. Metavariables range over all relations on $D$. The value of $\{\varphi\}$ is $(c,0)$ with
+$c=\{m\in V_\kappa:\varphi\text{ holds at }(m,0)\}$.
+The value of $\varepsilon$ at $(m,0)$ with $m\in V_\kappa$ is $(\varepsilon^M(m),0)$; at the
+proper classes we choose it later, with values $(m,0)$, $m\in V_\kappa$.
+
+The rules of $\BASE_0$ preserve truth under all assignments, by the substitution lemma of the cited paper, whose proof does not
+use what the domain is. In $D$, $(m,i)\doteq(n,j)$ holds iff $m=n$. Hence a formula without $\varepsilon$ and without metavariables
+holds in $D$ at $(m_1,i_1),\dots$ iff it holds at $m_1,\dots$ in $M$, where $\doteq$ is identity: by induction, with class terms
+having values with the corresponding first component, and quantifiers because each $m\in M$ is
+a first component. So (E), \code{set\_exists}, \code{replacement}$^\circ$, \code{union}$^\circ$,
+\code{regularity}$^\circ$ and \code{tarski}$^\circ$ hold in $D$, as they hold in $M$.
+In $D$, $\ab{Set}(m,i)$ holds iff $m\in V_\kappa$, and then $i=0$. So \code{comprehension} holds for every
+relation $F$ on $D$: $(m,i)$ is in $\{y\mid F(y)\}$ iff $m\in V_\kappa$ and $F$ holds at $(m,0)=(m,i)$. \code{global\_choice} speaks only about sets
+and holds by the choice of $\varepsilon^M$.
+
+(1) Choose $\varepsilon(V_\kappa,0)=(\emptyset,0)$ and $\varepsilon(V_\kappa,1)=(\{\emptyset\},0)$, and $(\emptyset,0)$ for all other proper
+classes. All axioms except (C) hold, and (C) fails at $(V_\kappa,0)\doteq(V_\kappa,1)$.
+
+(2) Choose $(\emptyset,0)$ at every proper class. Now (C) holds too: if $(m,i)\doteq(n,j)$, then $m=n$ and the values are equal. Let $F$ be true only at
+$(V_\kappa,0)$. Then $(V_\kappa,0)\doteq(V_\kappa,1)$, $F$ holds at the first and not at the second.
+\end{proof}
+
+So Theorem~\ref{thm:base} cannot be extended to formulas with metavariables: for them the axiom \code{leibniz} says more, namely that a
+metavariable stands only for properties that respect equality. In the models of \BASE, where $=$ is identity, every
+relation does. For sets nothing has to be assumed:
+
+\begin{proposition}\label{prop:sets}
+$\BASE_0$ proves, with the metavariable $F$, $\ab{Set}(x)\to(x\doteq y\to(F(x)\to F(y)))$.
+\end{proposition}
+\begin{proof}
+From $\ab{Set}(x)$ and $F(x)$ follows $x\in\{z\mid F(z)\}$ by \code{comprehension}. By (E),
+$y\in\{z\mid F(z)\}$, so $F(y)$ by \code{comprehension} again.
+\end{proof}
+
+This is the idea of Leibniz inside class theory: the property is a class, and equal sets are members of the same classes.
+
+\section{The class terms are definitions}
+
+\BASE{} has class terms as primitive syntax. They can be eliminated too. Let $L_0$ have only $\in$, $=$ and the function symbol $\varepsilon$, and let $\BASE^\exists$ be the theory in $L_0$ with the axiom
+\[
+\exists c\,\forall x\,(x\in c\leftrightarrow\ab{Set}(x)\wedge F(x))
+\]
+for the two axioms of comprehension, and with the translations $\alpha^\circ$, defined now, of the other axioms. For a term $t$ and a formula $\chi$ of \BASE{} without metavariables let $[y=t]$ and $\chi^\circ$ be as in the proof about definitions by unique existence in \sitelink{papers/math/extension_by_definitions.pdf}{\emph{Extension by Definitions}}, that is, with $g=\varepsilon$ and with the clause for class terms
+\[
+[y=\{x\mid\psi\}]\;:=\;\forall x\,(x\in y\leftrightarrow\ab{Set}(x)\wedge\psi^\circ).
+\]
+
+\begin{theorem}\label{thm:classterms}
+For formulas $\chi$ of \BASE{} without metavariables: $\BASE\proves\chi\leftrightarrow\chi^\circ$, and $\BASE\proves\chi$ iff $\BASE^\exists\proves\chi^\circ$. So \BASE{} is conservative over $\BASE^\exists$.
+\end{theorem}
+\begin{proof}
+We use $\BASE^s$. \emph{Elimination.} By induction on the size, \BASE{} proves $[y=t]\leftrightarrow y=t$ and $\chi^\circ\leftrightarrow\chi$. For a class term use \code{comprehension} and \code{extensionality}; the other cases are logic with equality.
+
+\emph{From right to left.} \BASE{} proves the axioms of $\BASE^\exists$: for $\exists c$ take $c=\{x\mid F(x)\}$; the others by elimination. So it proves $\chi^\circ$ and $\chi$.
+
+\emph{From left to right.} Let $M$ be a model of $\BASE^\exists$ in which $=$ is identity. Give the terms and formulas of \BASE{} values in $M$: the value of $\{x\mid\psi\}$ under an assignment is the $c\in M$ whose members are the $m$ with $\ab{Set}(m)$ at which $\psi$ is true. We prove by induction on the size that this is well defined and that $[y=t]$ holds iff $y$ is the value of $t$, and
+$\chi^\circ$ iff $\chi$ is true. For $\{x\mid\psi\}$: $\psi^\circ$ is equivalent to $\psi$ by induction and is a formula of $L_0$, so $c$ exists by the axiom of $\BASE^\exists$ for $\psi^\circ$, and it is unique by \code{extensionality}, which has no class terms and so is an axiom of $\BASE^\exists$ up to logical equivalence.
+
+The axioms of $\BASE^s$ are true in $M$ under these values: the logical ones because \code{instantiation} and \code{leibniz} follow from the fact that substitution corresponds to changing the assignment; \code{comprehension} by the definition of the value; the others because they are equivalent to their translations. The rules preserve truth under all assignments.
+Therefore, if $\BASE\proves\chi$, then $\chi$ and $\chi^\circ$ are true in all such $M$, and by completeness $\BASE^\exists\proves\chi^\circ$. If $\chi$ is in $L_0$, then $\chi^\circ$ is logically equivalent to $\chi$.
+\end{proof}
+
+So \BASE{} with its terms that bind variables is not stronger than an ordinary first-order theory with the schema ``there is a class of all sets with $\varphi$''. Such a theory is the usual formulation of Morse--Kelley class theory.
+
+\section{Constants, choice and the existence of a set}
+
+Theorems about extensions by a constant are proved in \sitelink{papers/math/extension_by_constants.pdf}{\emph{Extension by Constants}} for theories whose axioms are closed under renaming of names. They apply to $\BASE^s$: an instance of an axiom of comprehension with a new constant $c$ is an instance with a parameter, at $c$. By Lemma~\ref{lem:schematic} the results hold for the formulas of \BASE{} without metavariables.
+
+\paragraph{Choice.} The term $\varepsilon(t)$ with the axiom \code{global\_choice} is a function symbol, and it may occur in comprehension. Nevertheless, by the theorem ``Choice operator and choice class'' of that paper, \BASE{} proves the same formulas without $\varepsilon$ and without metavariables as \BASE{} with one class $g$ that chooses an element of each nonempty set.
+The facts about pairs that the proof uses are checked by the kernel, in \sourcefile{program/base/base_pairs.ML}{base/base\_pairs.ML}: \kernelthm{pair_of_sets_is_set} and \kernelthm{pair_injective}.
+
+\paragraph{Some set exists.} The axiom \code{set\_exists}, $\exists x.\,\ab{Set}(x)$, is not a consequence of the other axioms of \BASE: they hold in the structure with one class $e$ and $e\notin e$, also with metavariables, which range there over all relations on $\{e\}$. With \code{set\_exists}, \code{tarski} gives a universe, $\omega$ is an element of it, and so $\omega$ is a set.
+This is \raw{omega_is_set} in the same file.
+\end{document}
