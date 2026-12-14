@@ -1,0 +1,11 @@
+\begin{lstlisting}[style=output]
+|- (P -> P)
+|- (a in b -> a in b)
+|- all x. (x in {y | ~(y in y)} <-> (Set(x) & ~(x in x)))
+Set(a) |- a in {a, b}
+|- all x. all y. (Set(x) -> x in {x, y})
+refused: allI: a is free in a hypothesis
+|- all x. (Set(x) -> Set(Union x))
+|- ~Set({x | ~(x in x)})
+(exit code 0)
+\end{lstlisting}

@@ -103,7 +103,7 @@ fi
 build_dir docs/syntaxes nbgt_syntax base_syntax mktd1_syntax mktd2_syntax mktd3_syntax
 build_dir docs/rules nbgt_rules base_rules mktd1_rules mktd2_rules mktd3_rules
 build_dir docs/models nbgt_model base_model mktd1_model mktd2_model mktd3_model \
-  nbgt_categorical_semantics mktd1_categorical_semantics mktd2_categorical_semantics mktd3_categorical_semantics
+  nbgt_categorical_semantics base_categorical_semantics mktd1_categorical_semantics mktd2_categorical_semantics mktd3_categorical_semantics
 
 if [ "$PUBLISH" = 1 ]; then
   SITE="$ROOT/../obeliskproofassistant.github.io"
@@ -112,7 +112,7 @@ if [ "$PUBLISH" = 1 ]; then
   cp "$ROOT"/docs/rules/mktd{1,2,3}_rules.pdf "$ROOT"/docs/rules/{nbgt,base}_rules.pdf "$SITE/rules/"
   cp "$ROOT"/docs/models/mktd{1,2,3}_model.pdf "$ROOT"/docs/models/{nbgt,base}_model.pdf "$SITE/models/"
   cp "$ROOT"/docs/models/mktd{1,2,3}_categorical_semantics.pdf \
-    "$ROOT"/docs/models/nbgt_categorical_semantics.pdf "$SITE/catmodels/"
+    "$ROOT"/docs/models/{nbgt,base}_categorical_semantics.pdf "$SITE/catmodels/"
   rm -f "$SITE"/articles/mktd{1,2,3}_model.pdf
   rmdir "$SITE/articles" 2>/dev/null || true
   echo "copied PDFs to $SITE/{syntaxes,rules,models,catmodels}"

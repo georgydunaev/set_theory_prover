@@ -9,7 +9,7 @@
 #   set_theory_prover/docs/{syntaxes,rules,models}/*.tex -> site syntaxes/, rules/, models/, catmodels/ (tools/build_models.sh)
 #   set_theory_prover/docs/papers/<part>/*.tex        -> site papers/       (tools/build_models.sh --papers)
 #   set_theory_prover/docs/papers/math/*.tex          -> site mathematics/  (tools/math_entries.py: outline, entries, JSON)
-#   docs/tutorials/mktd{1,2,3}_tutorial.tex           -> site tutorials/    (tools/build_tutorials.sh --no-run)
+#   docs/tutorials/{nbgt,base,mktd{1,2,3}}_tutorial.tex -> site tutorials/    (tools/build_tutorials.sh --no-run)
 #   foundations/001_foundations.tex                   -> site foundations.pdf (pdflatex, biber)
 # only when its sources changed since the last published build (testing/pdf/stamps), then
 # commits and pushes the PDFs to obeliskproofassistant.github.io on gitlab.
@@ -156,7 +156,7 @@ if changed tutorials set_theory_prover docs/tutorials examples/tutorial tools/bu
   mkdir -p "${SITE}/tutorials"
   cp "${P}/set_theory_prover/docs/tutorials/mktd1_tutorial.pdf" "${P}/set_theory_prover/docs/tutorials/mktd2_tutorial.pdf" \
      "${P}/set_theory_prover/docs/tutorials/mktd3_tutorial.pdf" \
-     "${P}/set_theory_prover/docs/tutorials/nbgt_tutorial.pdf" \
+     "${P}/set_theory_prover/docs/tutorials/nbgt_tutorial.pdf" "${P}/set_theory_prover/docs/tutorials/base_tutorial.pdf" \
      "${SITE}/tutorials/" || finish "FAIL copy tutorials" 1
   BUILT="${BUILT} tutorials@${S_SHA}"; NEW_STAMPS+=("tutorials ${S_SHA}")
 fi

@@ -1,0 +1,45 @@
+(* examples/tutorial/base_first_steps.ML: the BASE session of docs/tutorials/base_tutorial.tex.
+   Run: cd program && poly -q --use ../examples/tutorial/base_first_steps.ML </dev/null
+   (tools/build_tutorials.sh captures the lines between the two markers). *)
+use "libs/000_use_all_libs.ML";
+use "base/base_kernel.ML";
+use "base/base_deduction.ML";
+use "base/base_theorems.ML";
+use "base/base_print.ML";
+structure K = BaseKernel;
+open BaseLanguage BaseDeduction;
+val show = fn s => print (BasePrint.sequent s ^ "\n");
+val show_thm = fn th => show (of_thm th);
+val (a, b, x) = (v "a", v "b", v "x");
+val _ = print "=====BEGIN\n";
+
+(* a proof in the kernel: |- P --> P, for every formula P *)
+val _ =
+  let
+    val PP = Imp (mP, mP)
+    val w1 = K.inst_meta "Q" [] mP (K.axiom "weakening")
+    val w2 = K.inst_meta "Q" [] PP (K.axiom "weakening")
+    val fr = K.inst_meta "R" [] mP (K.inst_meta "Q" [] PP (K.axiom "frege"))
+    val id = K.mp (K.mp fr w2) w1
+  in show_thm id; show_thm (K.inst_meta "P" [] (mem a b) id) end;
+
+(* comprehension for one formula: F(x) becomes "x is not an element of x" *)
+val _ = show_thm (K.inst_meta "F" ["x"] (neg (mem x x)) BaseTheorems.comprehension);
+
+(* a set a is an element of {a, b} *)
+val _ =
+  let
+    val pairs = of_thm (K.inst_meta "F" ["x"] (disj (eq x a) (eq x b)) BaseTheorems.comprehension)
+    val left = impI (neg (eq a a)) (raa (eq a b) (impE (assume (neg (eq a a))) (refl a)))
+    val member = impE (conjE2 (allE a pairs)) (conjI (assume (set a)) left)
+  in
+    show member;
+    show (allI "a" (allI "b" (impI (set a) member)));
+    (* allI refuses to generalise a name that is free in a hypothesis *)
+    show (allI "a" member) handle BASE msg => print ("refused: " ^ msg ^ "\n")
+  end;
+
+(* an axiom, and a theorem of the library *)
+val _ = show_thm (K.axiom "union");
+val _ = show_thm (#2 (valOf (List.find (fn (n, _) => n = "russell_class_is_proper") BaseTheorems.theorems)));
+val _ = print "=====END\n";
