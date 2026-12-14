@@ -90,6 +90,7 @@ def_ordinal_product
 def_ordinal_power_map
 def_ordinal_power
 def_successor_cardinal
+def_functions_class
 == Closure properties and universes
 def_hereditary_class
 def_powerful_class
@@ -314,6 +315,13 @@ thm_infinite_class_union
 thm_infinite_union_bound
 thm_countable_union
 thm_successor_cardinal_regular
+thm_functions_agreeing_sub
+thm_functions_extensional
+thm_power_class_injects_into_functions
+thm_functions_inject_into_power_of_square
+thm_infinite_functions_cardinality
+thm_koenig
+thm_koenig_cofinality
 thm_closed_class_is_tight
 thm_class_universe_iff_grothendieck
 thm_class_universe_cardinality

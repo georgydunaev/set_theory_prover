@@ -175,6 +175,13 @@ struct
     | "thm_infinite_union_bound" => SOME thm_infinite_union_bound
     | "thm_countable_union" => SOME thm_countable_union
     | "thm_successor_cardinal_regular" => SOME thm_successor_cardinal_regular
+    | "thm_functions_agreeing_sub" => SOME thm_functions_agreeing_sub
+    | "thm_functions_extensional" => SOME thm_functions_extensional
+    | "thm_power_class_injects_into_functions" => SOME thm_power_class_injects_into_functions
+    | "thm_functions_inject_into_power_of_square" => SOME thm_functions_inject_into_power_of_square
+    | "thm_infinite_functions_cardinality" => SOME thm_infinite_functions_cardinality
+    | "thm_koenig" => SOME thm_koenig
+    | "thm_koenig_cofinality" => SOME thm_koenig_cofinality
     | "thm_closed_class_is_tight" => SOME thm_closed_class_is_tight
     | "thm_class_universe_iff_grothendieck" => SOME thm_class_universe_iff_grothendieck
     | "thm_class_universe_cardinality" => SOME thm_class_universe_cardinality

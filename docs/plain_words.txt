@@ -786,6 +786,9 @@ If X injects into Y, then the power class of X injects into the power class of Y
 @ thm_power_class_cardinality_cong
 If X and Y have the same cardinality, then their power classes have the same cardinality.
 
+@ def_functions_class
+The class of functions from X to A: the functions f whose domain is X and with f(x) in A for every x in X. For sets X and A its size is the cardinal power of the size of A to the size of X.
+
 @ def_successor_cardinal
 The successor cardinal of X is the class of all ordinals that inject into X.
 
@@ -898,13 +901,34 @@ If omega injects into X and Y injects into X, then the disjoint sum of X and Y h
 If omega injects into X and Y injects into X, then the union of X and Y has the same cardinality as X.
 
 @ thm_infinite_union_bound
-X| classes of size at most |X| has size at most |X|, for X infinite|Let omega inject into X. If I injects into X and every member of I injects into X, then the union of I injects into X.
+Let omega inject into X. If I injects into X and every member of I injects into X, then the union of I injects into X.
 
 @ thm_countable_union
 If I injects into omega and every member of I injects into omega, then the union of I injects into omega.
 
 @ thm_successor_cardinal_regular
 Let omega inject into X. A subclass of SuccCard(X) that is smaller than SuccCard(X) has its union in SuccCard(X), so it is bounded there. For a proper class X this says that a set of ordinals is bounded in On.
+
+@ thm_functions_agreeing_sub
+If f and g are class functions with domain X and f(x) = g(x) for every x in X, then f is contained in g.
+
+@ thm_functions_extensional
+If f and g are functions from X to A and f(x) = g(x) for every x in X, then f = g.
+
+@ thm_power_class_injects_into_functions
+Let X be a set and let A have two different members. Then P(X) injects into the class of functions from X to A.
+
+@ thm_functions_inject_into_power_of_square
+Let X be a set and let A inject into P(X). Then the class of functions from X to A injects into P(X x X).
+
+@ thm_infinite_functions_cardinality
+Let X be an infinite set, let A have two different members and let A inject into P(X). Then the class of functions from X to A has the cardinality of P(X).
+
+@ thm_koenig
+Let F and G have the same domain, which is a set, and let F(i) be strictly smaller than G(i) for every i in it. Then the sum of all F(i) is strictly smaller than the product of all G(i).
+
+@ thm_koenig_cofinality
+Let S be a set whose union contains A, and let every member of S be strictly smaller than A. Then A is strictly smaller than the class of functions from S to A.
 
 @ thm_closed_class_is_tight
 A transitive class that is closed under pairs, power classes and unions of families indexed by its members is tight: its members are exactly its subclasses of smaller size.

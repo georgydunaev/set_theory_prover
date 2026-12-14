@@ -389,6 +389,7 @@ val shared_word_symbols : (string * string * string * string) list = [
   ("OrdPowerMap", "definitions/def_ordinal_power_map.html", "The map that multiplies an ordinal by a", "\\mathrm{OrdPowerMap}"),
   ("OrdPow", "definitions/def_ordinal_power.html", "The power of two ordinals", "\\mathrm{OrdPow}"),
   ("SuccCard", "definitions/def_successor_cardinal.html", "The successor cardinal of a class: the ordinals that inject into it", "\\mathrm{SuccCard}"),
+  ("Functions", "definitions/def_functions_class.html", "The class of functions from a class X to a class A", "\\mathrm{Functions}"),
   ("IndexedUnionClosed", "symbols/indexed-union-closed-pred.html", "Indexed-union closure unary predicate symbol", "\\mathrm{IndexedUnionClosed}"),
   ("VStageLaws",     "symbols/v-stage-laws-pred.html", "Von Neumann cumulative hierarchy recursion laws predicate symbol", "\\mathrm{VStageLaws}"),
   ("VStageGraph",    "symbols/v-stage-graph-const.html", "Canonical von Neumann cumulative hierarchy graph constant", "\\mathrm{VStageGraph}"),
