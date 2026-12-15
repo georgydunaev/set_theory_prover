@@ -640,7 +640,7 @@ in
       | NONE =>
           let
             val p = Thm.prf th
-            val r = (Thm.axioms_used p, Thm.defs_used p, Thm.prf_node_count p, Thm.extensions_used p)
+            val r = (Thm.axioms_used p, Thm.defs_used p, Thm.prf_node_count p, Thm.principles_used p)
           in
             proof_walk_cache := (ename, r) :: !proof_walk_cache; r
           end
@@ -685,14 +685,16 @@ fun format_axioms_used_plain (ename: string) : (string * string * string) option
           SOME (axm_str, def_str, node_str)
         end;
 
-(* [WHY] Goal 1 (#8114): whether a proof stays inside the core (MK + global choice + Tarski).
-   Computed by the kernel (Thm.extensions_used); the names are the items of docs/extensions.txt. *)
-fun extensions_used_html ename th : string =
+(* [WHY] The new principles beyond MK that a proof uses (class epsilon, reflection, unchecked
+   postulates); definitions and let/substitution are core (operator 2026-12-15).  Computed by the
+   kernel (Thm.principles_used); the names are the items of docs/extensions.txt.  An ordinary
+   theorem uses none, and then its page shows no row. *)
+fun principles_used_row row ename th : string =
   case #4 (proof_walks ename th) of
-      [] => htCode "(none: core only)"
-    | es => String.concatWith ", " (List.map (fn e => htCode (html_escape e)) es);
+      [] => ""
+    | es => row "Principles Beyond MK Used" (String.concatWith ", " (List.map (fn e => htCode (html_escape e)) es));
 
-fun lookup_extensions_used (ename: string) : string list option =
+fun lookup_principles_used (ename: string) : string list option =
   case lookup_thm_kernel_witness ename of
       SOME th => SOME (#4 (proof_walks ename th))
     | NONE => NONE;
@@ -730,7 +732,7 @@ fun render_axioms_used_html_row (base_href: string) (ename: string) : string =
           row "Definitions Used" def_html ^
           (if List.null postulates then ""
            else row "Unchecked Postulates Used" (String.concatWith ", " (List.map link_item postulates))) ^
-          row "Extensions of the Core Used" (extensions_used_html ename th) ^
+          principles_used_row row ename th ^
           row "Kernel Prf Nodes" (htCode (Int.toString nodes)) ^
           (* #8225: a citation of a named theorem counts 1 above; here it counts its own proof *)
           (let val expanded = Thm.prf_expanded_node_count (Thm.prf th)

@@ -40,7 +40,7 @@ The rule refuses when an auxiliary bound variable of `δ` occurs free in `φ` (n
 the caller renames), exactly as `UniqDef` does today.
 
 Why it is conservative: every occurrence of `B x.φ` can be replaced by `δ[φ/P]`; the result is a
-formula of the language without `B`, so a definitional extension (kind D of `docs/extensions.txt`).
+formula of the language without `B`, so a definition in the core (`docs/extensions.txt`, section 1).
 
 Examples: `∃≤1 x.P ⟺ ∀x ∀y ((P ∧ P⦇y/x⦈) → x = y)`; `∃! x.P ⟺ ∃x.P ∧ ∃≤1 x.P`;
 `ι x.P = {z | ∃! x.P ∧ ∃x (P ∧ z ∈ x)}`. Later: bounded quantifiers, `{f(x) | x ∈ A}`,

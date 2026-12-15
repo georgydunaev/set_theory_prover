@@ -15,7 +15,7 @@ backup "V is a class-universe", ...) has
 - a statement function `..._Stmt_Expression` in `05_rules.ML` or `06_definitions.ML`,
 - a function in the signature and the body of `ThmWithPrf` (`07_theorems.ML`),
 - a case in each pass over proofs that decides something about the rule: `inference_conclusion`
-  (`derive`), `slow_check`, `syntacticVerifyRule`, `InT_guard_rule`, `rule_extension`,
+  (`derive`), `slow_check`, `syntacticVerifyRule`, `InT_guard_rule`, `rule_principle`,
   `axioms_used_by_rule`.
 
 Since 2026-12-13 the other passes (`prev_proofs`, `prf_node_count`, `prf_tree_summary`,

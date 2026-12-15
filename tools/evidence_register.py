@@ -3,7 +3,7 @@
 correctly (GitLab #8125, goal 2 of GOALS.txt).
 
 Rows are taken from the kernels themselves, so a new rule gets a row without editing this file:
-  MKTD1: every constructor of Thm.rule_extension (program/newchecker/07_theorems.ML);
+  MKTD1: every constructor of Thm.rule_principle (program/newchecker/07_theorems.ML);
   MKTD3: every constructor of the Term datatype (program/mktd3/dependent_syntax.ML).
 Kinds of evidence (issue #8125):
   1 Lean   - a rule of the hand-written Lean 4 model (formal/lean/) with a soundness proof about
@@ -94,8 +94,8 @@ def call_patterns(name):
 
 def mktd1_rules():
     src = THEOREMS.read_text(encoding="utf-8")
-    start = src.index("fun rule_extension")
-    end = src.index("fun extensions_used", start)
+    start = src.index("fun rule_principle")
+    end = src.index("fun principles_used", start)
     rows = []
     for m in re.finditer(r"\|?\s*P(\w+)_prf\b[^=]*=>\s*([^\n]*)", src[start:end]):
         name, rhs = m.group(1), m.group(2).strip()
@@ -103,7 +103,7 @@ def mktd1_rules():
         if rhs.startswith("NONE"):
             where = "core"
         elif ext:
-            where = "extension: " + ext.group(1)
+            where = "principle: " + ext.group(1)
         else:
             where = "core, or an unchecked postulate (decided per definition)"
         if name not in [r[0] for r in rows]:
@@ -238,7 +238,7 @@ def render():
         rows1.append((name, where, lean, RECHECK.get(("MKTD1", name), ""),
                       SELF.get(("MKTD1", name), ""), slices_naming(pats, texts),
                       files_naming(pats[:1], lib1)))
-    block("MKTD1 kernel rules (Thm.rule_extension)", rows1)
+    block("MKTD1 kernel rules (Thm.rule_principle)", rows1)
 
     slice_names = {stem.split("_")[1]: dependent_syntax_names(src) for stem, src in texts.items()}
     library_names = {file: dependent_syntax_names(src) for file, src in lib2.items()}

@@ -1,5 +1,6 @@
 (* Goal 1 (#8114): the kernel's classification of rules into the core (MK + global choice +
-   Tarski) and its extensions (docs/extensions.txt), Thm.rule_extension and Thm.extensions_used. *)
+   Tarski with checked definitions and let/substitution) and the new principles beyond it
+   (docs/extensions.txt), Thm.rule_principle and Thm.principles_used. *)
 val _ = OS.FileSys.chDir "program";
 val _ = List.app PolyML.use (List.map (fn name => "newchecker/" ^ name ^ ".ML")
   ["00_preamble", "01_core_ast", "02_globvars", "03_printers",
@@ -11,7 +12,7 @@ struct
   val ctx0 = Ctx_EQuote (XCtx [])
   fun hp p = EInject (HP p)
   fun mem a b = hp (TpIn (EVar a, EVar b))
-  fun exts th = Thm.extensions_used (Thm.prf th)
+  fun exts th = Thm.principles_used (Thm.prf th)
   val refl = "Reflection rules Omnis and Credo"
   val theo = "Theories as part of the language, and Holds"
   val verum = A13 ctx0
@@ -33,7 +34,7 @@ struct
     ("A13 is core", exts verum = []),
     ("TarskiAx is core", exts (Thm.TarskiAx ()) = []),
     ("ComprIff is core", exts (ComprIff (ClassBound vx (mem vx va))) = []),
-    ("rule_extension of a core axiom is NONE", Thm.rule_extension (Thm.prf (Thm.TarskiAx ())) = NONE),
+    ("rule_principle of a core axiom is NONE", Thm.rule_principle (Thm.prf (Thm.TarskiAx ())) = NONE),
     ("IfDef (D12, the definition of the class conditional) is core",
        exts (Thm.IfDef (mem vx va) (EVar vA) (EVar vB) vz) = []),
     ("IfDef refuses a member variable that is free in the condition",
@@ -41,7 +42,7 @@ struct
     ("Omnis is a reflection rule", exts (Thm.Omnis verum) = [refl]),
     (* [WHY] #8195 permits plain T-derivations, while reflection cannot be
        imported into T. Check both the positive case and the guard. *)
-    ("InT accepts a plain derivation and records its extension",
+    ("InT accepts a plain derivation and records its principle",
        exts (Thm.InT verum) = [theo]),
     ("InT rejects a reflected derivation",
        refusesTransfer "this proof uses Omnis" reflected),
@@ -54,7 +55,8 @@ struct
        Thm.Stmt_Expression identity = Thm.Stmt_Expression (Thm.Ident Tau held) andalso replays identity),
     ("InT accepts the checked conditional rule",
        replays (Thm.InT (Thm.IfDef (mem vx va) (EVar vA) (EVar vB) vz))),
-    ("each extension is listed once", exts (Thm.Omnis (Thm.Omnis verum)) = [refl])
+    ("SigmaAx (let/substitution) is core", exts (Thm.SigmaAx (mem vx va) (EVar vb) vx) = []),
+    ("each principle is listed once", exts (Thm.Omnis (Thm.Omnis verum)) = [refl])
   ]
   val passed = List.length (List.filter #2 checks)
   val _ = List.app (fn (n, ok) => if ok then () else print ("slice_z FAILED: " ^ n ^ "\n")) checks

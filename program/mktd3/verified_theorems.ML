@@ -393,7 +393,7 @@ struct
 
   val axiomaticWitnessNames : string list = List.map #1 mktdAxiomTable
 
-  (* [WHY] #8114: every primitive axiom rule of the MKTD1 kernel (a row of Thm.rule_extension in
+  (* [WHY] #8114: every primitive axiom rule of the MKTD1 kernel (a row of Thm.rule_principle in
      newchecker/07_theorems.ML whose constructor ends in Ax_prf) with its MKTD3 counterpart: an
      class-theory axiom of mktdAxiomTable, a definition, or "none" and the reason. Both directions are
      checked by tests/test_mktd_axiom_table.py (gate step 5e). *)
@@ -411,10 +411,10 @@ struct
     ("SizeLimElimAx", ("none: " ^ nameMKTD3 ^ " does not postulate limitation of size; no " ^ nameMKTD3 ^ " theorem needs it")),
     ("SizeLimIntroAx", ("none: " ^ nameMKTD3 ^ " does not postulate limitation of size; no " ^ nameMKTD3 ^ " theorem needs it")),
     ("PairSetAx", "axm_pair_set"),
-    ("SigmaAx", "none: extension 'Four let and substitution constructs'"),
-    ("SigmaClassAx", "none: extension 'Four let and substitution constructs'"),
-    ("ZetaAx", "none: extension 'Four let and substitution constructs'"),
-    ("ZetaClassAx", "none: extension 'Four let and substitution constructs'")
+    ("SigmaAx", "logic: substitution, carried out by the evaluator"),
+    ("SigmaClassAx", "logic: substitution, carried out by the evaluator"),
+    ("ZetaAx", "logic: the let term and its reduction"),
+    ("ZetaClassAx", "logic: the let term and its reduction")
   ]
 
   fun nameIn (names: string list) (name: string) : bool =

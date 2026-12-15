@@ -54,7 +54,7 @@ def exported_records(directory, metadata, digests):
         for row in data[key]:
             fields = ("name", "num", "id", "legacy_id", "former_names", "title", "kind",
                       "status", "statement_unicode", "formula_unicode", "side_condition_unicode",
-                      "axioms_used", "defs_used", "extensions_used", "verification", "checker")
+                      "axioms_used", "defs_used", "principles_used", "verification", "checker")
             yield {**{k: row[k] for k in fields if k in row}, "kernel": kernel,
                    "source": f"{path}#{row['id']}", "generator_input": data.get("source"),
                    **metadata}

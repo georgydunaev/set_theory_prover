@@ -2670,7 +2670,7 @@ fun BinderDef_Stmt_Expression (name: string) (x: Variable) (phi: Truth.Expressio
 (** Rule: IfDef (D12, operator 2026-12-04), the definition of the class conditional:
       |- (IF phi THEN A ELSE B FI) = {z | (phi /\ z in A) \/ (~phi /\ z in B)}
     for object-level phi, A, B and a variable z that is not free in phi, A or B.
-    [WHY] A definition (kind D, core): the conditional is a name for this comprehension class,
+    [WHY] A definition (core): the conditional is a name for this comprehension class,
     so replacing it by the class removes it (eliminable, mktd1_model.tex "Conditionals are
     eliminable").  The two laws IF phi THEN A ELSE B FI = A (under phi) and = B (under ~phi)
     follow from it by comprehension and extensionality (types/conditional_from_comprehension.ML). **)

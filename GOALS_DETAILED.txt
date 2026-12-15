@@ -20,32 +20,35 @@ has actually been proved: with its assumptions, and relative to the theory it wa
 
 Meaning. The core is Morse-Kelley class theory with Tarski's axiom of universes, in classical
 first-order logic. Its axioms are written down exactly once, both formal systems implement them,
-and for every theorem it is visible whether its proof uses only the core.
+and for every theorem it is visible which principles beyond the core its proof uses. The core
+includes its definition mechanisms: checked definitions, let and substitution (operator, 2026-12-15).
 
 Where we are. FACTBOOK section 3 lists the kernel axioms and rules of MKTD1 and, separately,
-the core axioms (computed from Thm.rule_extension in program/newchecker/07_theorems.ML). Global
+the core axioms (computed from Thm.rule_principle in program/newchecker/07_theorems.ML). Global
 choice belongs to the core (decided 2026-12-03, docs/decisions.txt "global-choice"; kernel axiom
 EpsChoiceAx, entry axm_global_choice), and the model article lists the core axioms separately from the
-further primitives. Besides the core, the kernel assumes the substitution and let axioms SigmaAx and ZetaAx and the reflection rules.
+further primitives. Besides the core, the kernel assumes class epsilon and the reflection rules.
 The union axiom is proved from the core (thm_union). The class conditional is a definition
-(rule IfDef, core) since 2026-12-04 (D12). generated/theory_db.json has the computed fields core_only and extensions_used
+(rule IfDef, core) since 2026-12-04 (D12). generated/theory_db.json has the computed field principles_used
 for every entry with a kernel proof. MKTD3 assumes a different set of postulates (goal 4).
 
 Next steps. The cardinal order is derived from global choice (thm_card_less_order, 2026-12-12,
-#8243). The remaining extensions are listed in docs/extensions.txt; the field core_only shows
-which verified theorems use one.
+#8243). The principles beyond the core are listed in docs/extensions.txt; the field
+principles_used shows which verified theorems use one. The argument that the definition
+mechanisms are conservative is open (AstraTasks/ASTRA-04).
 
 How to tell it is achieved.
   - FACTBOOK section 3 and mktd1_model.tex list the core axioms separately, and the decision on
     global choice is recorded in docs/decisions.txt.
-  - generated/theory_db.json has, for every entry, a field saying whether its proof uses only
-    the core; the field is computed from the proof, not written by hand.
+  - generated/theory_db.json has, for every entry, the principles beyond the core that its proof
+    uses; the field is computed from the proof, not written by hand.
+  - One written argument shows that the definition mechanisms are conservative (ASTRA-04).
   - The basic theorems of the book's class-theory chapters (extensionality, pairs of sets,
     functions, ordinals, omega, transfinite recursion, universes) have the status "Verified"
-    and use only the core.
+    and use no principle beyond the core.
   - The same core list appears in MKTD3 (goal 4).
 
-Tickets: #8114.
+Tickets: #8114; AstraTasks ASTRA-04.
 
 
 2. EVIDENCE THAT THE KERNELS CHECK CORRECTLY, WITH ITS LIMITS STATED
@@ -168,48 +171,32 @@ Not required: transferring proofs from one system to the other.
 Tickets: #8114.
 
 
-5. EXTENSIONS DEFINED AND JUSTIFIED, ONE AT A TIME (THE MAXIMAL PROGRAMME)
+5. PRINCIPLES BEYOND THE CORE DEFINED AND JUSTIFIED, ONE AT A TIME (THE MAXIMAL PROGRAMME)
 
-Meaning. Every extension in docs/extensions.txt is defined precisely in a model article and has
-the justification its kind requires:
-  - a definition (kind D): conservativity, covered by one general argument for the definition
-    mechanism;
-  - eliminable notation (kind N): a translation into the core language and a proof that it
-    preserves derivability;
-  - a new principle (kind P): relative consistency over the core, normally by interpreting the
-    extension in the structures of goal 2 (a), and a check of its interaction with
-    comprehension.
-Extensions are judged together, not only one by one: two extensions that are harmless
+Meaning. Every principle in docs/extensions.txt is defined precisely in a model article and has
+a relative consistency argument over the core, normally by interpreting it in the structures of
+goal 2 (a), and a check of its interaction with comprehension. (Definitions, let and
+substitution are part of the core; their argument belongs to goal 1.)
+Principles are judged together, not only one by one: two principles that are harmless
 separately can be inconsistent together. Reflection with unrestricted comprehension gives the
 liar paradox, and stratification exists to prevent exactly that.
 
-Where we are (2026-12-05). The definitional extensions (the Dunaev pair, class-functions and
-families, semi-singletons, lists of classes, the models of dependent types) are justified on
-paper by the general argument about definitions (docs/rules/mktd1_rules.tex, "Definitions,
-conditionals, citations, and conservativity", ASTRA-04). The reflective principles are justified on paper under restriction R
-("Soundness of the full calculus under R", #8161), which the kernel enforces for instances. The description binders ι and ε
-exist only as syntax. Since 2026-12-03 the models of dependent types are named classes with
-their rules as kernel theorems (Sigma, Pi, function space, W-type: entries def_dependent_sum to
-thm_w_type_inversion, types/type_former_models.ML). Entries thm_set_image to thm_dependent_product_abstraction prove the set-image
-theorem, sethood of Sigma(B) and Pi(B), function characterization of Pi(B), and unique abstraction on a set domain (#8127). W recursion
-remains open (#8126).
+Where we are. The reflective principles are justified on paper under restriction R
+("Soundness of the full calculus under R", #8161), which the kernel enforces for instances.
 
-Next steps, in order. The general argument for definitions (one piece of work justifies every
-kind-D item at once); the translations for the let and substitution constructs, the
-conditionals and the uniqueness binders; then the reflective principles, all interpreted in one
-structure.
+Next steps. The reflective principles and class epsilon, all interpreted in one structure.
 
-How to tell it is achieved, for each extension.
+How to tell it is achieved, for each principle.
   - Its row in docs/extensions.txt says "justified" and links to the argument in a model article
     and to the review.
-  - For new principles, the argument interprets all new principles in one and the same
-    structure, and the gate contains adversarial tests that combine extensions (for example
-    reflection with comprehension, quotation with substitution).
-  - Pages that show the extension no longer call it experimental only after the above.
-The maximal programme has no final state: it is measured by which extensions are justified,
-never by how many extensions exist.
+  - The argument interprets all principles in one and the same structure, and the gate contains
+    adversarial tests that combine them (for example reflection with comprehension, quotation
+    with substitution).
+  - Pages that show the principle no longer call it experimental only after the above.
+The maximal programme has no final state: it is measured by which principles are justified,
+never by how many exist.
 
-Tickets: #8124, #8126, #8127, #8183; AstraTasks ASTRA-04; new tickets per extension when work starts.
+Tickets: #8124; new tickets per principle when work starts.
 
 
 6. HONEST REPORTS, GENERATED FROM THE KERNELS
@@ -266,7 +253,7 @@ How to tell it is achieved.
     (tools/check_references.py).
   - The commit that adds a theorem names the chapter or the kernel question that uses it.
 
-Tickets: a new ticket when (d) starts.
+Tickets: #8126 (W-type recursion); a new ticket when (d) starts.
 
 
 8. READABLE FOR MATHEMATICIANS (AIM A)

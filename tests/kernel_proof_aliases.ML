@@ -16,7 +16,7 @@ val thB = ImplR (Ident Fau Top)         (* |- Top -> Top *)
 val om = Omnis thA                      (* |- Holds (|- Top): not a theorem of T *)
 (* the proof of a theorem derives exactly its statement *)
 fun faithful th = (derive (prf th) = Stmt_Expression th) handle _ => false
-fun footprints p = [axioms_used p, defs_used p, extensions_used p, unchecked_assumptions p]
+fun footprints p = [axioms_used p, defs_used p, principles_used p, unchecked_assumptions p]
 
 (* 1-2. two premises, and a nested alias whose premises are the slots of the outer one *)
 fun pair [a, b] = AndR a b
@@ -54,7 +54,7 @@ val _ = (case List.find (fn n => n = "test_named_slot") (named_theorems ()) of
              NONE => ok "name_theorem refuses a slot"
            | SOME nm =>
                if faithful (named_theorem nm)
-                  andalso same_set (extensions_used (prf (named_theorem nm))) (extensions_used (prf om))
+                  andalso same_set (principles_used (prf (named_theorem nm))) (principles_used (prf om))
                then ok "name_theorem keeps the proof of a slot"
                else fail "name_theorem stores a slot as a proof")
 (* 10. a leaked slot used in another alias is read as a premise of that alias *)

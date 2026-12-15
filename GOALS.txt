@@ -61,9 +61,11 @@ THE GOALS OF THIS REPOSITORY, MOST IMPORTANT FIRST
 
 1. The core, implemented correctly (the minimal programme).
    How to tell: the model article and FACTBOOK list the axioms of the core exactly, including a
-   decision on global choice; every kernel axiom and rule is marked as core or extension; the
-   generated report shows, for every theorem, whether its proof uses only the core; and the basic
-   theorems of the book's class-theory chapters are proved using only the core.
+   decision on global choice; the core includes its definition mechanisms (checked definitions,
+   let and substitution), with one argument that they are conservative; every kernel axiom and
+   rule is marked as core or as a principle beyond it; the generated report lists, for every
+   theorem, the principles beyond the core that its proof uses; and the basic theorems of the
+   book's class-theory chapters use none.
 
 2. Evidence that the kernels check correctly, with its limits stated.
    How to tell: a register lists, for every kernel rule and every extension, the evidence that
@@ -85,12 +87,11 @@ THE GOALS OF THIS REPOSITORY, MOST IMPORTANT FIRST
    How to tell: one generated table pairs every axiom with its form in MKTD1 and in MKTD3, and
    MKTD3 uses no assumption outside that table except the laws of classical logic.
 
-5. Extensions defined and justified, one at a time (the maximal programme).
-   How to tell: an extension counts as justified when a model article defines it precisely and
-   contains the argument its kind requires (conservativity for a definition, a translation for
-   eliminable notation, relative consistency and a check of its interaction with comprehension
-   for a new principle), read by a second reader. Until then it is marked "experimental"
-   wherever it is shown.
+5. Principles beyond the core defined and justified, one at a time (the maximal programme).
+   How to tell: a principle counts as justified when a model article defines it precisely and
+   contains a relative consistency argument over the core and a check of its interaction with
+   comprehension, read by a second reader. Until then it is marked "experimental" wherever it
+   is shown.
 
 6. Honest reports, generated from the kernels.
    How to tell: the website, the book and the JSON reports are regenerated from the kernels and

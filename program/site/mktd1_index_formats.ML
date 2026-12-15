@@ -172,12 +172,10 @@ fun entry_to_json (((num, title, status, formula, side_cond, comment_str), proof
     val defs_json =
       "[" ^ String.concatWith ", " (List.map (fn s => "\"" ^ json_escape s ^ "\"") defs_used_list) ^ "]"
     (* null when the entry has no kernel proof: then nothing is known *)
-    val (core_only_json, exts_json) =
-      case lookup_extensions_used ename of
-          NONE => ("null", "null")
-        | SOME es =>
-            (if List.null es then "true" else "false",
-             "[" ^ String.concatWith ", " (List.map (fn s => "\"" ^ json_escape s ^ "\"") es) ^ "]")
+    val principles_json =
+      case lookup_principles_used ename of
+          NONE => "null"
+        | SOME es => "[" ^ String.concatWith ", " (List.map (fn s => "\"" ^ json_escape s ^ "\"") es) ^ "]"
   in
     "    {\n" ^
     "      \"index\": " ^ Int.toString idx ^ ",\n" ^
@@ -197,8 +195,7 @@ fun entry_to_json (((num, title, status, formula, side_cond, comment_str), proof
     "      \"prf_constructor\": \"" ^ json_escape (lookup_prf_constructor ename) ^ "\",\n" ^
     "      \"axioms_used\": " ^ axms_json ^ ",\n" ^
     "      \"defs_used\": " ^ defs_json ^ ",\n" ^
-    "      \"core_only\": " ^ core_only_json ^ ",\n" ^
-    "      \"extensions_used\": " ^ exts_json ^ ",\n" ^
+    "      \"principles_used\": " ^ principles_json ^ ",\n" ^
     "      \"schema_of_types_unicode\": \"" ^ json_escape c_ast ^ "\",\n" ^
     "      \"kernel_ast_unicode\": \"" ^ json_escape c_ast ^ "\",\n" ^
     "      \"formula_unicode_html\": \"" ^ linked_json html_formula ^ "\",\n" ^

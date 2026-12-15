@@ -1,6 +1,6 @@
 """#8114: one axiom list for MKTD1 and MKTD3.
 
-Every primitive axiom rule of the MKTD1 kernel (Thm.rule_extension, constructors P<Name>Ax_prf)
+Every primitive axiom rule of the MKTD1 kernel (Thm.rule_principle, constructors P<Name>Ax_prf)
 has a row in VerifiedTheorems.mktd1AxiomRules, and every row names a real kernel rule; every
 class-theory axiom that MKTD3 postulates (mktdAxiomTable) is the counterpart of an MKTD1 kernel axiom or
 is marked as proved in MKTD1. The MKTD3 side (every pst_ and axm_ postulate classified) is checked when
@@ -17,8 +17,8 @@ VERIFIED = ROOT / "program" / "mktd3/verified_theorems.ML"
 
 def mktd1_axiom_rules():
     src = THEOREMS.read_text(encoding="utf-8")
-    start = src.index("fun rule_extension")
-    end = src.index("fun extensions_used", start)
+    start = src.index("fun rule_principle")
+    end = src.index("fun principles_used", start)
     return set(re.findall(r"\|\s*P(\w+Ax)_prf\b", src[start:end]))
 
 

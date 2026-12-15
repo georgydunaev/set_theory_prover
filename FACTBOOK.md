@@ -185,14 +185,14 @@ axioms, definitions and logical rules belong to 𝒯; only the reflection rules 
   `A = Class`.
 - `EpsIndAx K` is exactly `(𝒫(K) ⊆ K) ⟶ (V ⊆ K)` in ℱ with empty context. It is the
   ∈-induction principle; do not change its form.
-- Core and extensions of each rule: `Thm.rule_extension` classifies every proof constructor
-  (no default case); `Thm.extensions_used` lists the extensions a proof uses, empty for a proof
-  inside the core (`docs/extensions.txt` section 1; fields `core_only`, `extensions_used` of
-  `theory_db.json`).
-- **The core axioms, listed separately** (from `Thm.rule_extension`, #8114). Logic: the sequent
+- Core and principles of each rule: `Thm.rule_principle` classifies every proof constructor
+  (no default case); `Thm.principles_used` lists the principles beyond the core that a proof
+  uses, empty for a proof inside the core (`docs/extensions.txt` section 1; field
+  `principles_used` of `theory_db.json`).
+- **The core axioms, listed separately** (from `Thm.rule_principle`, #8114). Logic: the sequent
   rules and `A0`–`A13`. Class axioms of MK with global choice and Tarski's axiom: `ComprElimAx`,
   `ComprIntroAx`, `EpsIndAx`, `PowSetAx`, `HeredityAx`, `EqElemAx`, `SizeLimElimAx`, `SizeLimIntroAx`,
-  `PairSetAx`, `OmegaSetAx`, `TarskiAx`, `EpsChoiceAx`; checked definitions (`KernelDef`, `BinderDef`, and `IfDef`, the definition of the class conditional, D12). Every other rule belongs to an extension (`docs/extensions.txt`).
+  `PairSetAx`, `OmegaSetAx`, `TarskiAx`, `EpsChoiceAx`; the definition mechanisms: checked definitions (`KernelDef`, `BinderDef`, and `IfDef`, the definition of the class conditional, D12) and the object-level let and substitution axioms `SigmaAx`, `SigmaClassAx`, `ZetaAx`, `ZetaClassAx` (operator, 2026-12-15). Every other rule is a principle beyond the core (`docs/extensions.txt`).
   The MKTD3 counterpart of each kernel axiom is listed in `VerifiedTheorems.mktd1AxiomRules`
   and shown in `docs/MKTD3_AXIOM_FOOTPRINT.txt`; gate step 5e fails on a kernel axiom without a row.
 - The cardinal order `|A| ≺ |B|` iff `A ≺ B` is a theorem (`thm_card_less_order`), derived with

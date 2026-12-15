@@ -47,8 +47,8 @@ sig
   (* Goal 1 (#8114): the extension of the core (MK + global choice + Tarski, docs/extensions.txt)
      that the last rule of a proof belongs to, NONE for a core rule; and the extensions a whole
      proof uses.  Empty means the proof uses only core axioms, core rules and definitions. *)
-  val rule_extension : Prf -> string option
-  val extensions_used : Prf -> string list
+  val rule_principle : Prf -> string option
+  val principles_used : Prf -> string list
   val prev_proofs : Prf -> Prf list
   (* #8220 named theorems: name_theorem nm th enters th under nm and returns the same statement proved
      by the citation PThm_prf nm; named_theorem nm is the theorem with its own proof; named_theorems lists
@@ -577,20 +577,21 @@ struct
      | PTarskiAx_prf => ());
 
   (* [WHY] Goal 1 (#8114, docs/extensions.txt).  No catch-all: a new rule must be classified
-     here.  Core: the logical and structural rules and the axioms of MK with global choice and
-     Tarski's axiom.  Definitions (KernelDef with a checked
-     definition, BinderDef, IfDef) are kind D and count as core; an unchecked general
-     definition is an unchecked postulate and is reported by name.  The strings are the item
-     headings of docs/extensions.txt. *)
-  fun rule_extension (Prf_id p : Prf) : string option =
+     here.  Core (NONE): the logical and structural rules, the axioms of MK with global choice and
+     Tarski's axiom, and the core's conservative mechanisms: checked definitions (KernelDef with a
+     checked definition, BinderDef, IfDef) and the object-level let and substitution axioms
+     (SigmaAx, SigmaClassAx, ZetaAx, ZetaClassAx; operator 2026-12-15: a proof assistant needs
+     definitions, and without them terms grow unreasonably long).  SOME name: a new principle
+     beyond MK, an item heading of docs/extensions.txt, or an unchecked postulate by name. *)
+  fun rule_principle (Prf_id p : Prf) : string option =
     case p of
        POmnis_prf _ => SOME "Reflection rules Omnis and Credo"
      | PCredo_prf _ => SOME "Reflection rules Omnis and Credo"
      | PInT_prf _ => SOME "Theories as part of the language, and Holds"
-     | PSigmaAx_prf _ => SOME "Four let and substitution constructs"
-     | PSigmaClassAx_prf _ => SOME "Four let and substitution constructs"
-     | PZetaAx_prf _ => SOME "Four let and substitution constructs"
-     | PZetaClassAx_prf _ => SOME "Four let and substitution constructs"
+     | PSigmaAx_prf _ => NONE
+     | PSigmaClassAx_prf _ => NONE
+     | PZetaAx_prf _ => NONE
+     | PZetaClassAx_prf _ => NONE
      | PKernelDef_prf (nm, _) =>
          if not (KernelDefinitions.is_registered nm) then SOME ("Unregistered definition " ^ nm) else
          (case KernelDefinitions.def_unchecked_assumption (KernelDefinitions.lookup_cert nm) of
@@ -647,19 +648,19 @@ struct
      | PBinderDef_prf _ => NONE
      | PIfDef_prf _ => NONE
      | POmegaSetAx_prf => NONE
-     | PThm_prf _ => NONE  (* extensions_used reads the stored proof *)
+     | PThm_prf _ => NONE  (* principles_used reads the stored proof *)
      | PAlias_prf _ => NONE
      | PSlot_prf _ => NONE
      | PReflDec_prf _ => SOME "Syntactic predicates inside formulas"
      | PTarskiAx_prf => NONE
 
-  fun extensions_used (pp : Prf) : string list =
+  fun principles_used (pp : Prf) : string list =
     let
       fun add (e, acc) = if List.exists (fn x => x = e) acc then acc else acc @ [e]
       fun rule (Prf_id (PThm_prf nm), acc) =
             let val e = named_entry nm
-            in List.foldl add acc (cached (#exts e) (fn () => extensions_used (#proof e))) end
-        | rule (q, acc) = (case rule_extension q of SOME e => add (e, acc) | NONE => acc)
+            in List.foldl add acc (cached (#exts e) (fn () => principles_used (#proof e))) end
+        | rule (q, acc) = (case rule_principle q of SOME e => add (e, acc) | NONE => acc)
     in
       List.foldl rule [] (distinct_nodes pp)
     end;
