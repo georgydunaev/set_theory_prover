@@ -125,7 +125,6 @@ val _ =
     )
     val full_json = render_json_db all_kernel_entries
     val _ = write_both entries_page full_html
-    val _ = write_both pages_css_file pages_css
     (* [WHY] #8218: one text mirror per document, Markdown (llms.txt links it); the plain-text
        copies (.txt) of the entries, proofs, dependent_types, metatheory and symbols are retired. *)
     val _ = write_both (entries_stem ^ ".md") full_md

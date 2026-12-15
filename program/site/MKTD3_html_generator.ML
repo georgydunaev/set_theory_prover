@@ -85,7 +85,6 @@ val _ =
          ("../models/mktd3_model.pdf", nameMKTD3 ^ " model (PDF)")]))))
     val _ = write_both (mktd3_library_stem ^ ".html") nbg_html
     val _ = List.app remove_generated retired_outputs
-    val _ = write_both pages_css_file pages_css
     val _ = List.app (fn (sid, stitle, sdesc, rows) =>
         write_both (section_page sid)
           (make_page (stitle, sdesc ^ " " ^ htAA [htAttr "href" (mktd3_library_stem ^ ".html")] ("All " ^ nameMKTD3 ^ " entries"),
