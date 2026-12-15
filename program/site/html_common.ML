@@ -39,10 +39,13 @@ val entries_page = entries_stem ^ ".html";
 val entries_header_page = entries_stem ^ "_header.html";
 
 (* [WHY] One stylesheet for the generated index pages (MKTD1 and MKTD3), written once as
-   generated/obelisk_pages.css and linked from every page instead of a copy in each page. *)
+   generated/obelisk_pages.css and linked from every page instead of a copy in each page.
+   The site-wide classic scrollbar (css/scrollbar.css, hand-maintained in the site repository)
+   is linked with it, so every generated page shows an always-visible scrollbar. *)
 val pages_css_file = "obelisk_pages.css";
 fun pages_css_link rel_root =
-  htLinkA [htAttr "rel" "stylesheet", htAttr "href" (rel_root ^ pages_css_file)];
+  htLinkA [htAttr "rel" "stylesheet", htAttr "href" (rel_root ^ pages_css_file)] ^
+  htLinkA [htAttr "rel" "stylesheet", htAttr "href" (rel_root ^ "../css/scrollbar.css")];
 fun formula_display_assets rel_root =
   htLinkA [htAttr "rel" "stylesheet", htAttr "href" (rel_root ^ "../css/formula_display.css")] ^
   "\n  " ^ htScriptA [htAttr "src" (rel_root ^ "../js/formula_display.js"), htFlag "defer"] "";
