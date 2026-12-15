@@ -7,11 +7,11 @@ val symbol_fixture_constant = new_class_definition {
   lhs=fn [] => EInject (HC (CpSymbol ("FixtureZero",false,[]))) | _ => raise Match,
   rhs=fn [] => (fn [] => EInject CHEmptySet | _ => raise Match) | _ => raise Match}
 val symbol_fixture_function = new_class_definition {
-  name="def_fixture_function", params=[LVariable_id vx], extra_bound=[],
+  name="def_fixture_function", params=[vx], extra_bound=[],
   lhs=fn [x] => EInject (HC (CpSymbol ("FixtureFunction",true,[arg x]))) | _ => raise Match,
   rhs=fn [x] => (fn [] => x | _ => raise Match) | _ => raise Match}
 val symbol_fixture_predicate = new_pred_definition {
-  name="def_fixture_predicate", params=[LVariable_id vx,LVariable_id vy], extra_bound=[],
+  name="def_fixture_predicate", params=[vx,vy], extra_bound=[],
   lhs=fn [x,y] => EInject (HP (TpSymbol ("FixturePredicate",true,[arg x,arg y]))) | _ => raise Match,
   rhs=fn [x,y] => (fn [] => Eq x y | _ => raise Match) | _ => raise Match}
 val symbol_fixture_alias = register_alias "def_fixture_alternate" symbol_fixture_constant

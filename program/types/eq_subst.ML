@@ -275,10 +275,10 @@ struct
     (* [WHY] Internal unfoldings use one shared list of fresh variables for both sides:
        their binders never reach the final statement, and sharing keeps the two definientia
        binder-for-binder parallel (canonical names could be captured on one side only). *)
-    fun fresh_vars_for (cert: KernelDefinitions.def_cert) : LVariable list =
+    fun fresh_vars_for (cert: KernelDefinitions.def_cert) : Variable list =
       List.map (fn _ => DefGen.fresh_lvar ()) (KernelDefinitions.def_vars cert)
 
-    fun unfold_with (cert: KernelDefinitions.def_cert) (vars: LVariable list) (args: Class.Expression list) : Thm =
+    fun unfold_with (cert: KernelDefinitions.def_cert) (vars: Variable list) (args: Class.Expression list) : Thm =
       DefGen.inst_all (Thm.KernelDef cert vars) args
 
     val show_term_ref : (Class.Expression -> unit) ref = ref (fn _ => ())
@@ -848,7 +848,7 @@ struct
     fun congruence_thm (cert: KernelDefinitions.def_cert) : Thm =
       let
         val n = KernelDefinitions.def_arity cert
-        val xs = List.map (fn LVariable_id v => v) (List.take (KernelDefinitions.def_vars cert, n))
+        val xs = List.map (fn v => v) (List.take (KernelDefinitions.def_vars cert, n))
         val pool = List.map zero_name ["P", "Q", "R", "S", "T", "U", "W", "Y", "Z", "M", "N"]
         val avail = List.filter (fn v => not (List.exists (fn x => x = v) xs)) pool
       in
@@ -922,7 +922,7 @@ struct
     val abbreviations : KernelDefinitions.def_cert list ref = ref []
     (* definitions whose unfolding (DefGen.unfold) is given with abbreviations expanded *)
     val expanded_on_unfold : string list ref = ref []
-    val expanded_cache : ((string * LVariable list) * Thm) list ref = ref []
+    val expanded_cache : ((string * Variable list) * Thm) list ref = ref []
 
     (* the definiens of an abbreviation at args: with its own bound names when they are not
        free in args (so that the expanded body reads as written by hand), else fresh ones *)
@@ -959,7 +959,7 @@ struct
 
     (* |- forall X. lhs(X) <-> expand(rhs(X))   (resp. = for a class definition),
        for the variables vars of Thm.KernelDef cert vars *)
-    fun def_expanded (cert: KernelDefinitions.def_cert) (vars: LVariable list) : Thm =
+    fun def_expanded (cert: KernelDefinitions.def_cert) (vars: Variable list) : Thm =
       let
         val th = Thm.KernelDef cert vars
         val (xs, _) = DefGen.strip_fora (DefGen.concl th)
@@ -990,10 +990,10 @@ struct
         DefGen.close_foralls xs body
       end
 
-    val expanded_pool : (string * LVariable list list) list ref = ref []
+    val expanded_pool : (string * Variable list list) list ref = ref []
     val expanded_counter : int ref = ref 0
 
-    fun expanded_cached (cert: KernelDefinitions.def_cert) (vars: LVariable list) : Thm =
+    fun expanded_cached (cert: KernelDefinitions.def_cert) (vars: Variable list) : Thm =
       let
         val nm = KernelDefinitions.def_name cert
         val key = (nm, vars)

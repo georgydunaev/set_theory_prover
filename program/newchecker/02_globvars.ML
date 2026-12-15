@@ -65,7 +65,7 @@ val vTheory = zero_name s_theory_variable;
 
 (** Class Variables **)
 
-fun CEwVar v = CEVar (LVariable_id v)
+fun CEwVar v = CEVar (v)
 val ctd = CEwVar vd;
 val cte = CEwVar ve;
 val ctf = CEwVar vf;
@@ -181,19 +181,7 @@ and
 (**
 
 **)
-fun  LBind x y = ( LBound_id ( (x,y)));
 fun TyBind x y = (TyBound_id ( (x,y)));
-
-
-fun Bind0 (v:Variable) (f:Truth.Expression)
-: Truth.Expression LBound =
-(
-  (* (EInject (HLD (LBound *)
-  (LBind (LVariable_id v) f)
-  (* ))) *)
-);
-
-fun LPrediBind v f = LPredicate_id (LTpDef (Bind0 v f));
 
 (** Synonyms. (The types may be explicitly specified here later.) **)
 (* (0) Stage 1b: Head-Injected Truth.Expre Constructors *)
@@ -479,16 +467,6 @@ val HPTransfiniteApprox : Class.Expression * Class.Expression -> Truth.Expre =
 val FTransfiniteApprox : Class.Expression * Class.Expression -> Truth.Expression = Fm_id o EInject o HPTransfiniteApprox;
 val FTransfiniteApprox_Class_Class_Truth_Expression : Class.Expression * Class.Expression -> Truth.Expression = FTransfiniteApprox;
 
-(*
-newchecker.ML:1400: error: Type error in function application.
-   Function: FFora :
-      Huge_Col_Expre sion * LPredicate_Expre sion -> Truth_Expre sion
-   Argument: (ty, (Bind v f)) : TyVariable.B.t * 'a LBound
-   Reason:
-      Can't unify LPredicate_Expre sion with 'a LBound
-         (Different type constructors)
-Found near FFora (ty, (Bind v f))
-*)
 (** Curried constructors for classes **)
 
 
@@ -503,14 +481,10 @@ fun Exis (vty:TyVariable) f =
 (**
 (for "'Class_Truth_FUNEX" variant of the implementation)
 **)
-fun Class (LVariable_id v) f = CKappa (ClassBound v f);
+fun Class v f = CKappa (ClassBound v f);
 
-(*
-erpxE_LBound_Expre
-HLB
-*)
-fun Eps   (LVariable_id v) f =   CEps (ClassBound v f);
-fun Iota  (LVariable_id v) f =  CIota (ClassBound v f);
+fun Eps   v f =   CEps (ClassBound v f);
+fun Iota  v f =  CIota (ClassBound v f);
 
 val EmptySet    = CEmptySet   ;
 fun Power t     = CPower t    ;

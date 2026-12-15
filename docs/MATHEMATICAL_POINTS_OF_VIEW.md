@@ -71,7 +71,7 @@ In **View 1**, the universe of discourse consists entirely of **Classes** (`Clas
 
 ---
 
-## 3. View 2: The Conglomerate / Predicate-on-Classes View (`Huge_Col` / `LPredicate`)
+## 3. View 2: The Conglomerate / Predicate-on-Classes View (`Huge_Col` / `TyPredicate`)
 
 What if we want to speak of "types of classes"—such as the type of all classes, the type of all sets, the type of all ordinals, or the type of all families—without abandoning View 1?
 In **View 2**, formalized in `program/types/typetheory.ML` (`Huge_Col` / `Type_Base_0`), **a Type of classes is a Conglomerate—that is, a unary predicate on classes**:
@@ -127,7 +127,7 @@ When we inspect the Standard ML source code of the kernel (`program/types/typeth
    - Applying the `MAKE` functor (`typetheory.ML:800`) to a base specification `B` lifts its head pattern constructors (`B.Expre`, Stage 1b) into a full expression algebra (`B.Expression`, Stage 1c) closed under:
      - `EInject : B.Expre -> B.Expression` (head symbol injection),
      - `EVar : Variable -> B.Expression` (object/meta variable leaf),
-     - `ELet : (UCol * UCol * 'a * 'b LBound_id) -> B.Expression` (explicit capture-avoiding substitution),
+     - `ELet : (B.Expression * Large.Obj.Expression * Variable) -> B.Expression` (explicit capture-avoiding substitution),
      - `EIf : Truth.Expression * B.Expression * B.Expression -> B.Expression` (conditional),
      - `EEval : B.Expression.Expression -> B.Expression` (evaluation of a reflected Level-2 expression).
    - Applying `MAKE` a second time yields `B.Expression.Expression` (Stage 2), where Level-1 expressions are themselves quoted (`EQuote` / `HQuote` / `HLT`) as data for metatheoretic operations (`FV`, `IFV`, `FFI`, `NFV`).

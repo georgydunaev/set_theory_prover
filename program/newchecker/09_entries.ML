@@ -699,7 +699,7 @@ if show_tests then
   open GlobVar;
   val _ = print_endl "";
   val _ = print_endl "TEST: def_to_intro";
-  val th1 = (SetDef lvB (LVariable_id vx));
+  val th1 = (SetDef vB (vx));
   val _ = Thm_show th1;
   val th2 = inst (EInject (HLO (VClass ctB))) th1; (* error here *)
   val _ = Thm_show th2;

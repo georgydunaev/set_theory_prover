@@ -89,7 +89,7 @@ local
      phi : Class.Expression -> Truth.Expression;  base : |- phi(0);
      step : [phi(m), m in omega] |- phi(m u {m})  with m = EVar sv;
      result : |- forall v. (v in omega --> phi(v))                                   *)
-  val th_omega_def = Thm.KernelDef def_omega_cert [LVariable_id vx, LVariable_id vQ]
+  val th_omega_def = Thm.KernelDef def_omega_cert [vx, vQ]
   fun omega_ind v phi th_base sv th_step =
     let
       val a = EVar va
@@ -506,7 +506,7 @@ local
       val ta = case setPart (concl thA) of SOME t => t | NONE => err "pair_set"
       val tb = case setPart (concl thB) of SOME t => t | NONE => err "pair_set"
     in
-      use (allE (EqSubst.freshen (PairSetAx (LVariable_id vA) (LVariable_id vB))) [ta, tb]) (andI thA thB)
+      use (allE (EqSubst.freshen (PairSetAx (vA) (vB))) [ta, tb]) (andI thA thB)
     end
   fun sng_set thA =
     let val ta = case setPart (concl thA) of SOME t => t | NONE => err "sng_set"
@@ -599,7 +599,7 @@ local
         end
       val (M1, M2) = case rhs of EInject h__ => (case destCHBinUnion h__ of SOME (m1, m2) => (m1, m2) | NONE => err "opair rhs") | _ => err "opair rhs"
       val th_rhs_sub = union_sub (mark_sub (M1, c1_3)) (mark_sub (M2, c2_3))
-      val th_rhs_set = use (allE (EqSubst.freshen (HeredityAx (LVariable_id vA) (LVariable_id vB))) [rhs, S4]) (andI th_rhs_sub th_S4_set)
+      val th_rhs_set = use (allE (EqSubst.freshen (HeredityAx (vA) (vB))) [rhs, S4]) (andI th_rhs_sub th_S4_set)
     in
       allI vk (impI (rw (eqSym (lift gl th_opair)) (Set (pr (k, k))) th_rhs_set))
     end
@@ -674,7 +674,7 @@ local
         end
       val (M1, M2) = case rhs of EInject h__ => (case destCHBinUnion h__ of SOME (m1, m2) => (m1, m2) | NONE => err "opair rhs'") | _ => err "opair rhs'"
       val th_rhs_sub = union_sub (mark_sub (M1, c1_3, th_dW)) (mark_sub (M2, c2_3, th_eW))
-      val th_rhs_set = use (allE (EqSubst.freshen (HeredityAx (LVariable_id vA) (LVariable_id vB))) [rhs, S4]) (andI th_rhs_sub th_S4_set)
+      val th_rhs_set = use (allE (EqSubst.freshen (HeredityAx (vA) (vB))) [rhs, S4]) (andI th_rhs_sub th_S4_set)
     in
       allI vd (allI ve (impI (rw (eqSym (lift gl th_opair)) (Set (pr (d, e))) th_rhs_set)))
     end
@@ -812,7 +812,7 @@ local
       val flat_rhs = case concl (unf def_flat_cert [eI]) of EInject (HP (TpIff (_, r))) => r | _ => err "flat"
       val flat_concl = #2 (dest_impl (#2 (dest_impl (#2 (dest_fora flat_rhs)))))
       val g4 = EInject (HPProper (vof eI x)) :: g
-      val th_np = fwd (lift g4 (allE (Thm.ProperClassDef (LVariable_id vK)) [vof eI x])) (hyp g4 (EInject (HPProper (vof eI x))))
+      val th_np = fwd (lift g4 (allE (Thm.ProperClassDef (vK)) [vof eI x])) (hyp g4 (EInject (HPProper (vof eI x))))
       val th_vset = rw (eqSym (lift g4 th_val)) (Set (vof eI x)) (in_set (lift g4 th_x_om))
       val th_flat = bwd (unf def_flat_cert [eI]) (allI vx (impI (impI (botE (negE th_np th_vset) flat_concl))))
       (* pure: a member of I is (k, k) for some k in omega, a pair of two sets (def_family, #8158) *)
@@ -953,7 +953,7 @@ local
   val th_l5 = DefGen.verify "lem_omega_card_eq" th_l5  (* #8221: named where defined, so later uses cite it *)
   val th_3_65 =
     let
-      val e = allE (Thm.IsCardinalDef (LVariable_id vC) (LVariable_id vK)) [om]
+      val e = allE (Thm.IsCardinalDef (vC) (vK)) [om]
       val exf = case concl e of EInject (HP (TpIff (_, r))) => r | _ => err "thm_omega_cardinal"
     in
       bwd e (exI exf om th_l5)

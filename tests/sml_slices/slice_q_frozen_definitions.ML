@@ -7,7 +7,7 @@ val _ = OS.FileSys.chDir "..";
 structure SliceQ =
 struct
   open GlobVar
-  fun lv v = LVariable_id v
+  fun lv v = v
   fun lo c = EInject (HLO (VClass c))
   fun cls name args = EInject (HC (CpSymbol (name, false, List.map lo args)))
   fun pred name args = EInject (HP (TpSymbol (name, false, List.map lo args)))
@@ -46,7 +46,7 @@ struct
     rhs = fn [x,y] => (fn _ => In x y) | _ => raise Fail "arity"}
   val comp = KernelDefinitions.new_class_definition {
     name = "FrozenCompr", params = [lv vx], extra_bound = [lv vy], lhs = cls "FrozenCompr",
-    rhs = fn [x] => (fn [LVariable_id y] => kap y (In (EVar y) x)
+    rhs = fn [x] => (fn [y] => kap y (In (EVar y) x)
       | _ => raise Fail "extra") | _ => raise Fail "arity"}
   fun formulaAt cert vars =
     case KernelDefinitions.def_stmt cert vars of

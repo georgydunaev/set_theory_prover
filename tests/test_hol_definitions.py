@@ -110,7 +110,7 @@ class TestHOLDefinitionsAndEta(unittest.TestCase):
           (let
              val _ = KernelDefinitions.new_pred_definition {
                name = "BadUnboundRHS",
-               params = [LVariable_id vA],
+               params = [vA],
                extra_bound = [],
                lhs = fn [A] => EInject (HPTrans A) | _ => Top,
                rhs = fn [A] => (fn _ => EInject (HP (TpIn (EVar vB, A)))) | _ => (fn _ => Top)
@@ -122,7 +122,7 @@ class TestHOLDefinitionsAndEta(unittest.TestCase):
           (let
              val _ = KernelDefinitions.new_pred_definition {
                name = "BadCircularRHS",
-               params = [LVariable_id vA],
+               params = [vA],
                extra_bound = [],
                lhs = fn [A] => EInject (HPTrans A) | _ => Top,
                rhs = fn [A] => (fn _ => EInject (HPTrans A)) | _ => (fn _ => Top)
@@ -134,7 +134,7 @@ class TestHOLDefinitionsAndEta(unittest.TestCase):
           (let
              val _ = KernelDefinitions.new_pred_definition {
                name = "BadMissingLHSParam",
-               params = [LVariable_id vA, LVariable_id vB],
+               params = [vA, vB],
                extra_bound = [],
                lhs = fn [A, _] => EInject (HPTrans A) | _ => Top,
                rhs = fn [A, _] => (fn _ => Set A) | _ => (fn _ => Top)
@@ -146,10 +146,10 @@ class TestHOLDefinitionsAndEta(unittest.TestCase):
           (let
              val _ = KernelDefinitions.new_pred_definition {
                name = "BadRussellPred",
-               params = [LVariable_id vx],
-               extra_bound = [LVariable_id vy],
+               params = [vx],
+               extra_bound = [vy],
                lhs = fn [x] => EInject (HP (TpSymbol ("RussellPred", false, [EInject (HLO (VClass x))]))) | _ => Top,
-               rhs = fn [x] => (fn [LVariable_id vy_var] =>
+               rhs = fn [x] => (fn [vy_var] =>
                  EInject (HP (TpNeg (EInject (HP (TpIn (
                    x,
                    EInject (HC (CpKappa (Fm_TyBound_id (TyBound_id (
@@ -167,9 +167,9 @@ class TestHOLDefinitionsAndEta(unittest.TestCase):
              val _ = KernelDefinitions.new_class_definition {
                name = "BadCircClassDef",
                params = [],
-               extra_bound = [LVariable_id vx],
+               extra_bound = [vx],
                lhs = fn _ => bad_c,
-               rhs = fn _ => (fn [LVariable_id vx_var] =>
+               rhs = fn _ => (fn [vx_var] =>
                  EInject (HC (CpKappa (Fm_TyBound_id (TyBound_id (
                    TyVariable_id (vx_var, TClass),
                    EInject (HP (TpSymbol ("SomePred", false, [EInject (HLO (VClass bad_c))])))
@@ -182,7 +182,7 @@ class TestHOLDefinitionsAndEta(unittest.TestCase):
           (let
              val _ = KernelDefinitions.new_class_definition {
                name = "BadBareVarLHS",
-               params = [LVariable_id vx],
+               params = [vx],
                extra_bound = [],
                lhs = fn [x] => x | _ => eEmptySet,
                rhs = fn _ => (fn _ => eEmptySet)
@@ -194,7 +194,7 @@ class TestHOLDefinitionsAndEta(unittest.TestCase):
           (let
              val _ = KernelDefinitions.new_pred_definition {
                name = "BadConnectiveLHS",
-               params = [LVariable_id vx],
+               params = [vx],
                extra_bound = [],
                lhs = fn [x] => Impl (Set x) (Set x) | _ => Top,
                rhs = fn _ => (fn _ => Bot)
@@ -206,7 +206,7 @@ class TestHOLDefinitionsAndEta(unittest.TestCase):
           (let
              val _ = KernelDefinitions.new_pred_definition {
                name = "BadDuplicateLimitOrd",
-               params = [LVariable_id vA],
+               params = [vA],
                extra_bound = [],
                lhs = fn [A] => EInject (HP (TpSymbol ("LimitOrd", false, [EInject (HLO (VClass A))]))) | _ => Top,
                rhs = fn [A] => (fn _ => Set A) | _ => (fn _ => Top)

@@ -139,45 +139,45 @@ sig
   val BinderDef : string -> Variable -> Truth.Expression -> Variable list -> Thm
 
   (* conservative definitions *)
-  val KernelDef : KernelDefinitions.def_cert -> LVariable list -> Thm
-  val KernelDefByName : string -> LVariable list -> Thm
+  val KernelDef : KernelDefinitions.def_cert -> Variable list -> Thm
+  val KernelDefByName : string -> Variable list -> Thm
   val IffFwd_closed : Thm
   val IffBwd_closed : Thm
   val IffIntro_closed : Thm
-  val EqDef : LVariable -> LVariable -> Thm
-  val SubDef : LVariable -> LVariable -> LVariable -> Thm
-  val SetDef : LVariable -> LVariable -> Thm
-  val ProperClassDef : LVariable -> Thm
-  val EmptySetDef : LVariable -> Thm
-  val UnivClassDef : LVariable -> Thm
-  val PowClassDef : LVariable -> LVariable -> Thm
-  val TransDef : LVariable -> LVariable -> Thm
-  val OrdDef : LVariable -> LVariable -> Thm
-  val ClassOfOrdinalsDef : LVariable -> Thm
-  val UnaryUnionDef : LVariable -> LVariable -> LVariable -> Thm
-  val UnaryInterDef : LVariable -> LVariable -> LVariable -> Thm
-  val BinUnionDef : LVariable -> LVariable -> LVariable -> Thm
-  val BinInterDef : LVariable -> LVariable -> LVariable -> Thm
-  val BigDomainDef : LVariable -> LVariable -> LVariable -> Thm
-  val SingletonSetDef : LVariable -> LVariable -> Thm
-  val UPairDef : LVariable -> LVariable -> LVariable -> Thm
-  val DunaevOPairDef : LVariable -> LVariable -> Thm
-  val SemiSingletonDef : LVariable -> LVariable -> LVariable -> Thm
-  val SemiSingletonSubclassDef : LVariable -> LVariable -> Thm
-  val CardLessEqDef : LVariable -> LVariable -> LVariable -> Thm
-  val CardLessDef : LVariable -> LVariable -> Thm
-  val CardinalityDef : LVariable -> LVariable -> Thm
-  val IsCardinalDef : LVariable -> LVariable -> Thm
-  val HereditaryDef : LVariable -> LVariable -> LVariable -> Thm
-  val PowerfulDef : LVariable -> LVariable -> Thm
-  val PairfulDef : LVariable -> LVariable -> LVariable -> Thm
-  val TightDef : LVariable -> LVariable -> Thm
-  val ClassPreuniverseDef : LVariable -> Thm
-  val ClassUniverseDef : LVariable -> Thm
-  val UniverseDef : LVariable -> Thm
-  val NatModelDef : LVariable -> LVariable -> Thm
-  val IndDef : LVariable -> LVariable -> Thm
-  val OmegaDef : LVariable -> LVariable -> Thm
+  val EqDef : Variable -> Variable -> Thm
+  val SubDef : Variable -> Variable -> Variable -> Thm
+  val SetDef : Variable -> Variable -> Thm
+  val ProperClassDef : Variable -> Thm
+  val EmptySetDef : Variable -> Thm
+  val UnivClassDef : Variable -> Thm
+  val PowClassDef : Variable -> Variable -> Thm
+  val TransDef : Variable -> Variable -> Thm
+  val OrdDef : Variable -> Variable -> Thm
+  val ClassOfOrdinalsDef : Variable -> Thm
+  val UnaryUnionDef : Variable -> Variable -> Variable -> Thm
+  val UnaryInterDef : Variable -> Variable -> Variable -> Thm
+  val BinUnionDef : Variable -> Variable -> Variable -> Thm
+  val BinInterDef : Variable -> Variable -> Variable -> Thm
+  val BigDomainDef : Variable -> Variable -> Variable -> Thm
+  val SingletonSetDef : Variable -> Variable -> Thm
+  val UPairDef : Variable -> Variable -> Variable -> Thm
+  val DunaevOPairDef : Variable -> Variable -> Thm
+  val SemiSingletonDef : Variable -> Variable -> Variable -> Thm
+  val SemiSingletonSubclassDef : Variable -> Variable -> Thm
+  val CardLessEqDef : Variable -> Variable -> Variable -> Thm
+  val CardLessDef : Variable -> Variable -> Thm
+  val CardinalityDef : Variable -> Variable -> Thm
+  val IsCardinalDef : Variable -> Variable -> Thm
+  val HereditaryDef : Variable -> Variable -> Variable -> Thm
+  val PowerfulDef : Variable -> Variable -> Thm
+  val PairfulDef : Variable -> Variable -> Variable -> Thm
+  val TightDef : Variable -> Variable -> Thm
+  val ClassPreuniverseDef : Variable -> Thm
+  val ClassUniverseDef : Variable -> Thm
+  val UniverseDef : Variable -> Thm
+  val NatModelDef : Variable -> Variable -> Thm
+  val IndDef : Variable -> Variable -> Thm
+  val OmegaDef : Variable -> Variable -> Thm
 end;
 
 structure ThmWithPrf :> THM_KERNEL =
@@ -360,57 +360,57 @@ struct
   val IffFwd_closed : Thm = (IffFwd_Stmt_Expression, IffFwd_prf);
   val IffBwd_closed : Thm = (IffBwd_Stmt_Expression, IffBwd_prf);
   val IffIntro_closed : Thm = (IffIntro_Stmt_Expression, IffIntro_prf);
-  fun EqDef (A':LVariable) (B':LVariable) : Thm = (KernelDefinitions.lookup_stmt "def_class_eq" [A', B'], EqDef_prf A' B');
+  fun EqDef (A':Variable) (B':Variable) : Thm = (KernelDefinitions.lookup_stmt "def_class_eq" [A', B'], EqDef_prf A' B');
   fun ComprElimAx_closed (x : Variable) : Thm = (ComprElimAx_Stmt_Expression x, ComprElimAx_prf x);
   fun ComprIntroAx_closed (x : Variable) : Thm = (ComprIntroAx_Stmt_Expression x, ComprIntroAx_prf x);
 
   val EpsIndAx_closed : Thm = (EpsIndAx_Stmt_Expression, EpsIndAx_prf);
   val PowSetAx_closed : Thm = (PowSetAx_Stmt_Expression, PowSetAx_prf);
-  fun PowClassDef (K': LVariable) (x': LVariable) : Thm = (KernelDefinitions.lookup_stmt "def_power_class" [K', x'], PowClassDef_prf K' x');
+  fun PowClassDef (K': Variable) (x': Variable) : Thm = (KernelDefinitions.lookup_stmt "def_power_class" [K', x'], PowClassDef_prf K' x');
   (** HOL4-Inspired Conservative Kernel Definition Rules **)
-  fun KernelDef (cert: KernelDefinitions.def_cert) (vars: LVariable list) : Thm =
+  fun KernelDef (cert: KernelDefinitions.def_cert) (vars: Variable list) : Thm =
     (KernelDefinitions.def_stmt cert vars, KernelDef_prf (KernelDefinitions.def_name cert) vars);
-  fun KernelDefByName (nm: string) (vars: LVariable list) : Thm =
+  fun KernelDefByName (nm: string) (vars: Variable list) : Thm =
     (KernelDefinitions.lookup_stmt nm vars, KernelDef_prf nm vars);
-  fun UnivClassDef (x': LVariable) : Thm = KernelDefByName "def_universal_class" [x'];
+  fun UnivClassDef (x': Variable) : Thm = KernelDefByName "def_universal_class" [x'];
   val EqElemAx_closed : Thm = (EqElemAx_Stmt_Expression, EqElemAx_prf);
   val HeredityAx_closed : Thm = (HeredityAx_Stmt_Expression, HeredityAx_prf);
-  fun TransDef (A': LVariable) (B': LVariable) : Thm = KernelDefByName "def_transitive_class" [A', B'];
+  fun TransDef (A': Variable) (B': Variable) : Thm = KernelDefByName "def_transitive_class" [A', B'];
   val SizeLimElimAx_closed : Thm = (SizeLimElimAx_Stmt_Expression, SizeLimElimAx_prf);
   val SizeLimIntroAx_closed : Thm = (SizeLimIntroAx_Stmt_Expression, SizeLimIntroAx_prf);
-  fun HereditaryDef (A': LVariable) (B': LVariable) (X': LVariable) : Thm = KernelDefByName "def_hereditary_class" [A', B', X'];
-  fun PowerfulDef (U': LVariable) (B': LVariable) : Thm = KernelDefByName "def_powerful_class" [U', B'];
-  fun PairfulDef (U': LVariable) (A': LVariable) (B': LVariable) : Thm = KernelDefByName "def_pairful_class" [U', A', B'];
+  fun HereditaryDef (A': Variable) (B': Variable) (X': Variable) : Thm = KernelDefByName "def_hereditary_class" [A', B', X'];
+  fun PowerfulDef (U': Variable) (B': Variable) : Thm = KernelDefByName "def_powerful_class" [U', B'];
+  fun PairfulDef (U': Variable) (A': Variable) (B': Variable) : Thm = KernelDefByName "def_pairful_class" [U', A', B'];
   val PairSetAx_closed : Thm = (PairSetAx_Stmt_Expression, PairSetAx_prf);
-  fun TightDef (U': LVariable) (B': LVariable) : Thm = KernelDefByName "def_tight_class" [U', B'];
+  fun TightDef (U': Variable) (B': Variable) : Thm = KernelDefByName "def_tight_class" [U', B'];
   fun OmegaSetAx () : Thm = (OmegaSetAx_Stmt_Expression (), OmegaSetAx_prf ());
   fun ReflDec (p: Truth.Expression) : Thm = (ReflDec_Stmt_Expression p, ReflDec_prf p);
   fun IfDef (phi: Truth.Expression) (A: Class.Expression) (B: Class.Expression) (z: Variable) : Thm =
     (IfDef_Stmt_Expression phi A B z, IfDef_prf phi A B z);
-  fun ClassPreuniverseDef (U': LVariable) : Thm = KernelDefByName "def_class_preuniverse" [U'];
-  fun ClassUniverseDef (U': LVariable) : Thm = KernelDefByName "def_class_universe" [U'];
-  fun UniverseDef (U': LVariable) : Thm = KernelDefByName "def_universe" [U'];
-  fun ProperClassDef (K': LVariable) : Thm = KernelDefByName "def_is_proper_class" [K'];
-  fun EmptySetDef (x': LVariable) : Thm = KernelDefByName "def_empty_set" [x'];
-  fun OrdDef (A': LVariable) (B': LVariable) : Thm = KernelDefByName "def_ordinal_class" [A', B'];
-  fun ClassOfOrdinalsDef (w': LVariable) : Thm = KernelDefByName "def_class_of_ordinals" [w'];
-  fun UnaryUnionDef (K': LVariable) (x': LVariable) (y': LVariable) : Thm = KernelDefByName "def_unary_union" [K', x', y'];
-  fun UnaryInterDef (K': LVariable) (x': LVariable) (y': LVariable) : Thm = KernelDefByName "def_unary_intersection" [K', x', y'];
-  fun BigDomainDef (F': LVariable) (x': LVariable) (b': LVariable) : Thm = KernelDefByName "def_big_domain" [F', x', b'];
-  fun SingletonSetDef (a': LVariable) (x': LVariable) : Thm = KernelDefByName "def_singleton_set" [a', x'];
-  fun UPairDef (a': LVariable) (b': LVariable) (x': LVariable) : Thm = KernelDefByName "def_unordered_pair" [a', b', x'];
-  fun BinUnionDef (A': LVariable) (B': LVariable) (x': LVariable) : Thm = KernelDefByName "def_binary_union" [A', B', x'];
-  fun BinInterDef (A': LVariable) (B': LVariable) (x': LVariable) : Thm = KernelDefByName "def_binary_intersection" [A', B', x'];
-  fun IndDef (X': LVariable) (a': LVariable) : Thm = KernelDefByName "def_inductive_class" [X', a'];
-  fun OmegaDef (x': LVariable) (Q': LVariable) : Thm = KernelDefByName "def_omega" [x', Q'];
-  fun CardLessEqDef (A': LVariable) (B': LVariable) (f': LVariable) : Thm = KernelDefByName "def_card_less_eq" [A', B', f'];
-  fun CardinalityDef (K': LVariable) (a': LVariable) : Thm = KernelDefByName "def_cardinality" [K', a'];
-  fun CardLessDef (A': LVariable) (B': LVariable) : Thm = KernelDefByName "def_card_less" [A', B'];
-  fun IsCardinalDef (C': LVariable) (K': LVariable) : Thm = KernelDefByName "def_is_cardinal" [C', K'];
-  fun DunaevOPairDef (A': LVariable) (B': LVariable) : Thm = KernelDefByName "def_dunaev_ordered_pair" [A', B'];
-  fun SemiSingletonDef (s': LVariable) (x': LVariable) (y': LVariable) : Thm = KernelDefByName "def_semi_singleton" [s', x', y'];
-  fun SemiSingletonSubclassDef (s': LVariable) (A': LVariable) : Thm = KernelDefByName "def_semi_singleton_subclass" [s', A'];
-  fun NatModelDef (M': LVariable) (n': LVariable) : Thm = KernelDefByName "def_natural_number_models" [M', n'];
+  fun ClassPreuniverseDef (U': Variable) : Thm = KernelDefByName "def_class_preuniverse" [U'];
+  fun ClassUniverseDef (U': Variable) : Thm = KernelDefByName "def_class_universe" [U'];
+  fun UniverseDef (U': Variable) : Thm = KernelDefByName "def_universe" [U'];
+  fun ProperClassDef (K': Variable) : Thm = KernelDefByName "def_is_proper_class" [K'];
+  fun EmptySetDef (x': Variable) : Thm = KernelDefByName "def_empty_set" [x'];
+  fun OrdDef (A': Variable) (B': Variable) : Thm = KernelDefByName "def_ordinal_class" [A', B'];
+  fun ClassOfOrdinalsDef (w': Variable) : Thm = KernelDefByName "def_class_of_ordinals" [w'];
+  fun UnaryUnionDef (K': Variable) (x': Variable) (y': Variable) : Thm = KernelDefByName "def_unary_union" [K', x', y'];
+  fun UnaryInterDef (K': Variable) (x': Variable) (y': Variable) : Thm = KernelDefByName "def_unary_intersection" [K', x', y'];
+  fun BigDomainDef (F': Variable) (x': Variable) (b': Variable) : Thm = KernelDefByName "def_big_domain" [F', x', b'];
+  fun SingletonSetDef (a': Variable) (x': Variable) : Thm = KernelDefByName "def_singleton_set" [a', x'];
+  fun UPairDef (a': Variable) (b': Variable) (x': Variable) : Thm = KernelDefByName "def_unordered_pair" [a', b', x'];
+  fun BinUnionDef (A': Variable) (B': Variable) (x': Variable) : Thm = KernelDefByName "def_binary_union" [A', B', x'];
+  fun BinInterDef (A': Variable) (B': Variable) (x': Variable) : Thm = KernelDefByName "def_binary_intersection" [A', B', x'];
+  fun IndDef (X': Variable) (a': Variable) : Thm = KernelDefByName "def_inductive_class" [X', a'];
+  fun OmegaDef (x': Variable) (Q': Variable) : Thm = KernelDefByName "def_omega" [x', Q'];
+  fun CardLessEqDef (A': Variable) (B': Variable) (f': Variable) : Thm = KernelDefByName "def_card_less_eq" [A', B', f'];
+  fun CardinalityDef (K': Variable) (a': Variable) : Thm = KernelDefByName "def_cardinality" [K', a'];
+  fun CardLessDef (A': Variable) (B': Variable) : Thm = KernelDefByName "def_card_less" [A', B'];
+  fun IsCardinalDef (C': Variable) (K': Variable) : Thm = KernelDefByName "def_is_cardinal" [C', K'];
+  fun DunaevOPairDef (A': Variable) (B': Variable) : Thm = KernelDefByName "def_dunaev_ordered_pair" [A', B'];
+  fun SemiSingletonDef (s': Variable) (x': Variable) (y': Variable) : Thm = KernelDefByName "def_semi_singleton" [s', x', y'];
+  fun SemiSingletonSubclassDef (s': Variable) (A': Variable) : Thm = KernelDefByName "def_semi_singleton_subclass" [s', A'];
+  fun NatModelDef (M': Variable) (n': Variable) : Thm = KernelDefByName "def_natural_number_models" [M', n'];
   fun TarskiAx () : Thm = (TarskiAx_Stmt_Expression (), TarskiAx_prf ());
   fun SigmaAx phi t x : Thm = (SigmaAx_Stmt_Expression phi t x, SigmaAx_prf phi t x);
   fun SigmaClassAx a t x : Thm = (SigmaClassAx_Stmt_Expression a t x, SigmaClassAx_prf a t x);

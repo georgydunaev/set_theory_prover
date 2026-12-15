@@ -57,8 +57,8 @@ local
     | binders n (EInject (HP (TpFora (Fm_TyBound_id (TyBound_id (x, B)))))) = x :: binders (n - 1) B
     | binders _ _ = []
   (* the class axiom ax = |- forall X Y. B with the bound variables vs *)
-  fun with_names (lvs : LVariable list) ax =
-    let val vs = List.map (fn LVariable_id v => v) lvs
+  fun with_names (lvs : Variable list) ax =
+    let val vs = List.map (fn v => v) lvs
         val bound = List.map (fn TyVariable_id (v, _) => v) (binders (List.length vs) (statement ax))
     in if vs = bound then ax
        else close TClass vs (instance TClass (List.map (variable TClass) vs) ax) end
@@ -67,7 +67,7 @@ local
   fun named rule lvs ax =
     if distinct lvs then with_names lvs ax else raise (excErr (rule ^ ": bound variables must be distinct"))
   (* ax = |- forall X Y. X = Y --> forall z. B with the inner variable z renamed to v first *)
-  fun with_inner_name (LVariable_id v) ax =
+  fun with_inner_name (v) ax =
     let
       val (x, y) = (letter 1, letter 2)
       val th = instance TClass [variable TClass x, variable TClass y] ax
@@ -77,7 +77,7 @@ local
     in close TClass [x, y] (ImplR (close TClass [v] (instance TClass [variable TClass v] inner))) end
   fun in_sound rule z (X, Y, Z) ax =
     if distinct [X, Y, Z]
-    then with_names [X, Y] (if Z = LVariable_id z then ax else with_inner_name Z ax)
+    then with_names [X, Y] (if Z = z then ax else with_inner_name Z ax)
     else raise (excErr (rule ^ ": bound variables must be distinct"))
   (* the axiom ax = |- forall (phi : Fm). B at the body of bphi; B is built for the bound name of bphi *)
   fun at_body rule ax (Fm_TyBound_id (TyBound_id (TyVariable_id (x, ty), f))) =
@@ -125,7 +125,7 @@ fun IffIntro f g = axiom_at [f, g] IffIntro_closed c0
 (* [WHY] operator 2026-12-14: an axiom that is a (quantified) conjunction or equivalence is stated
    as several smaller axioms.  The library uses the equivalences, so they are derived here, once. *)
 local
-  fun lv v = LVariable_id v
+  fun lv v = v
   fun under gl th = if List.null gl then th else Weak (Ctx_EQuote (XCtx (List.map Fm_EQuote gl))) th
   fun at ts th = instance TClass (List.map class ts) th
   fun sides f = case f of EInject (HP (TpIff ab)) => ab
@@ -577,7 +577,6 @@ fun ExisR_tac (va:Large.Obj.Expression)(g:Goal) : Goal list * Validation =
     ))) =>
   (case Kon of
     TpExis (Fm_TyBound_id (TyBound_id ( (TyVariable_id (x,ty), A)))) => (
-(*    FExis (ty,(LBind (x,A))) => *)
   let
     val Atx_opt = (Truth_Expression_subst va Nat.zero x A)
   in

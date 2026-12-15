@@ -11,7 +11,7 @@ struct
   fun head name = EInject (HC (CpSymbol (name, false, [])))
   fun rejected action = (action (); false) handle KernelDefinitions.KernelDefinitionError _ => true
   fun define name body = KernelDefinitions.new_membership_class_definition {
-    name = name, params = [], elem_var = LVariable_id vx, extra_bound = [],
+    name = name, params = [], elem_var = vx, extra_bound = [],
     lhs_class = fn _ => head name, rhs = fn _ => body}
   val good = define "GuardedMembership" (fn x => fn _ => And (set x) Top)
   val right_guard = define "RightGuardedMembership"
@@ -27,8 +27,8 @@ struct
       (define "OrMemberGuard" (fn x => fn _ => Or (set x) Top)))),
     ("guarded membership keeps its exact definition", KernelDefinitions.def_formula good =
       Fora (TyVariable_id (vx,TClass)) (Iff (In (EVar vx) (head "GuardedMembership")) (And (set (EVar vx)) Top))),
-    ("guarded definition proof reconstructs", Thm.derive (Thm.prf (Thm.KernelDef good [LVariable_id vx])) =
-      KernelDefinitions.def_stmt good [LVariable_id vx]),
+    ("guarded definition proof reconstructs", Thm.derive (Thm.prf (Thm.KernelDef good [vx])) =
+      KernelDefinitions.def_stmt good [vx]),
     ("failed definition did not reserve the name", not (KernelDefinitions.is_registered "AllClassesMember")),
     ("core omega is still registered", KernelDefinitions.is_registered "def_omega")
   ]

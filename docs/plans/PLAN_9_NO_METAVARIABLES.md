@@ -16,7 +16,7 @@ MKTD1 now has **four** mechanisms that do the work of metavariables:
 
 | # | Mechanism | Where | Instantiated by |
 |---|---|---|---|
-| M1 | SML arguments of axiom proof constructors: `PA1_prf of Ctx * Truth * Truth`, … `PA12_prf`, `PIffFwd/Bwd/Intro_prf`, `PComprAx_prf`, `PEpsIndAx_prf`, `PPowSetAx_prf`, `PSigmaAx_prf`, `PSigmaClassAx_prf`, `PZetaAx_prf`, `PZetaClassAx_prf`, `PIfDef_prf`, `PBinderDef_prf`, `PEpsChoiceAx_prf`, `PEpsClassAx_prf`, `PKernelDef_prf of string * LVariable list`, `PLeftInSoundAx_prf`, … | `types/typetheory.ML` (`Prf_p`), `newchecker/05_rules.ML`, `07_theorems.ML` | the SML caller, unchecked as a schema: every instance is rebuilt |
+| M1 | SML arguments of axiom proof constructors: `PA1_prf of Ctx * Truth * Truth`, … `PA12_prf`, `PIffFwd/Bwd/Intro_prf`, `PComprAx_prf`, `PEpsIndAx_prf`, `PPowSetAx_prf`, `PSigmaAx_prf`, `PSigmaClassAx_prf`, `PZetaAx_prf`, `PZetaClassAx_prf`, `PIfDef_prf`, `PBinderDef_prf`, `PEpsChoiceAx_prf`, `PEpsClassAx_prf`, `PKernelDef_prf of string * Variable list`, `PLeftInSoundAx_prf`, … | `types/typetheory.ML` (`Prf_p`), `newchecker/05_rules.ML`, `07_theorems.ML` | the SML caller, unchecked as a schema: every instance is rebuilt |
 | M2 | SML library functions that take formulas and return a `Thm` (32 functions with a `: Truth.Expression)` parameter) | `types/eq_subst.ML`, `let_subst.ML`, `def_generators.ML`, `universe_definitions.ML`, `entry_proofs.ML` | the SML caller; the proof is re-run for each instance (the cause of #8220: 13.9 million nodes) |
 | M3 | Free letters `⟦𝛂⟧ = EAnti (EVar valpha)` in entry statements, displayed with a "Judgements" row `(𝛂 : Fm)` | `types/foundations.ML` (15 sites), `universe_definitions.ML` (13), `entry_proofs.ML` (3), `06_definitions.ML`, `02_globvars.ML` (`CF`) | nothing checked: `PThm_prf nm` concludes exactly its statement (`07_theorems.ML:377`), `ForaL` refuses formula variables (no `E_Obj` constructor has sort `Fm`), so the only way is the unchecked postulate `axm_meta_instantiation` |
 | M4 | The theory constant `𝒲` (`IpWau`), "an arbitrary theory (a parameter)", and the unused `ℰ` (`IpEau`) | `05_rules.ML:674`, FACTBOOK §2 | nothing: a constant cannot be instantiated |
@@ -156,7 +156,7 @@ For each axiom constructor with formula, class or variable arguments:
 2. Make the constructor nullary (`PA1_prf`, `PEpsIndAx_prf`, …; `PComprAx_prf`, `PEpsChoiceAx_prf`
    and `PEpsClassAx_prf` keep the bound name, section 8 step 7). `PKernelDef_prf`
    keeps the definition's name and the names of its bound variables: its statement is closed.
-   `PLeftInSoundAx_prf of LVariable * …` and similar ones lose their variable arguments in the
+   `PLeftInSoundAx_prf of Variable * …` and similar ones lose their variable arguments in the
    same way.
 3. The rule constructors (`PMP_prf`, `PAnd1L_prf of Truth * Prf`, `PForaL_prf`, `PIdent_prf`, …)
    **keep** their formula arguments. These are not metavariables: they are data of a proof term

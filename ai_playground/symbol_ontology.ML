@@ -1188,7 +1188,7 @@ struct
         POV1_PureClassOntology =>
           "(" ^ term_str ^ " in " ^ ty_str ^ (")  [Class membership in " ^ nameMKTD1 ^ "-theory; sets satisfy (x in V)]")
       | POV2_ConglomeratePredicateType =>
-          ty_str ^ "(" ^ term_str ^ ") : Bool  [Conglomerate predicate LPredicate : Class -> Bool]"
+          ty_str ^ "(" ^ term_str ^ ") : Bool  [Conglomerate predicate TyPredicate : Class -> Bool]"
       | POV3_InternalDependentTypeModel =>
           "(" ^ term_str ^ " in " ^ ty_str ^ ")  [Internal family model membership in Sigma(B) / PiModel(B) / V_{U inter On}]"
       | POV4_ConstructivePropositionsAsTypes =>

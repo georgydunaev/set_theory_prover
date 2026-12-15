@@ -7,8 +7,7 @@ appendix, D4 and D11.
 
 1. **One binder form.** Every binder carries the same payload, a typed variable and a body:
    `(x : A). e` (SML: `Fm_TyBound_t`, built from `TyVariable_id (x, A)`). Comprehension, ε and ι,
-   which today carry an untyped `LBound` (`LVariable_id x`), use it too; an untyped binder is the
-   case `A = Class`.
+   which once carried an untyped `LBound`, use it too; an untyped binder is the case `A = Class`.
 2. **Defined binders.** A binder other than the primitive ones (quantifiers ∀ ∃, comprehension,
    ε) is a *binder symbol* with a name, defined once in the definition registry, like the defined
    predicates and operators of D3. ∃≤1, ∃! and ι become binder symbols; their kernel
@@ -60,8 +59,8 @@ Examples: `∃≤1 x.P ⟺ ∀x ∀y ((P ∧ P⦇y/x⦈) → x = y)`; `∃! x.P 
 - **D. Migration.** ∃≤1, ∃!, ι become binder symbols defined in the registry; the old constructors
   and rules are retired (commented, per AGENTS.md principle 5); entries `axm_meta_class_comprehension`, `def_reduced_var_subst`, `def_description_binder` point to
   the new definitions (former names kept).
-- **E. Variable wrappers.** `LVariable` stays only for definition parameters; the model article and
-  FACTBOOK are updated; D4 and D11 move to "fixed".
+- **E. Variable wrappers.** `LVariable` is removed (done 2026-12-15, see Progress); the model article
+  and FACTBOOK are updated; D4 and D11 move to "fixed".
 
 ## Progress
 
@@ -76,7 +75,12 @@ Examples: `∃≤1 x.P ⟺ ∀x ∀y ((P ∧ P⦇y/x⦈) → x = y)`; `∃! x.P 
   witness is `BinderDef "def_description"`); the reflective schemata `axm_meta_class_comprehension` and `def_reduced_var_subst` are unchanged.
 - E done 2026-12-03: `FmClassBound`/`LBoundOfFm` removed; `ComprAx`, `EpsChoiceAx` and their
   proof terms take the binder payload `Fm_TyBound_t` (built with `ClassBound x phi`) and refuse a
-  bound variable not of type Class. `LVariable` remains only for definition parameters
+  bound variable not of type Class. `LVariable` remained only for definition parameters
   (`extra_bound`, `def_vars`) and the legacy `LPredicate` code (D4 rest).
+- D4 rest done 2026-12-15: the wrapper `LVariable` is gone; the parameters and auxiliary bound
+  variables of registered definitions (`params`, `extra_bound`, `PKernelDef_prf`) are plain
+  `Variable`s. The unused untyped binder `LBound`, the predicates `LPredicate` and `Fm_LBound` with
+  their printers and substitution functions, and the phantom last type parameter of `Prf_p` are
+  deleted. D4 is fixed.
 - Later: binder definitions with class parameters (bounded quantifiers, `{f(x) | x ∈ A}`,
   indexed unions); an index entry per binder definition.

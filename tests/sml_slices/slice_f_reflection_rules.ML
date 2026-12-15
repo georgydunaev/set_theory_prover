@@ -27,7 +27,7 @@ struct
 
   val vx = GlobVar.vx
   val vy = GlobVar.vy
-  val lvx = LVariable_id vx
+  val lvx = vx
   val ectx = Ctx_EQuote (XCtx [])
   val fm_x_in_x = EInject (HP (TpIn (CEVar vx, CEVar vx)))
 

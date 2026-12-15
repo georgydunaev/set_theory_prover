@@ -37,7 +37,7 @@ fun main () : unit =
     val _ = assertSliceA "TyVariable_id binds variable with default TClass sort"
               isDefaultClassSort
 
-    (* Fact 3: Class comprehension {x | Bot} uses LVariable_id (Class variable binder) *)
+    (* Fact 3: Class comprehension {x | Bot} uses (Class variable binder) *)
     val emptyCompr =
       EInject (HC (CpKappa (ClassBound vx FBot)))
     val isKappaWithX =

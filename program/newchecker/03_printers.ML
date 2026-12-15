@@ -22,9 +22,9 @@ CEInject (CHVar v)
 CEVar v
 *)
 
-fun Class_Expression_to_Variable (t:Class.Expression) : LVariable option =
+fun Class_Expression_to_Variable (t:Class.Expression) : Variable option =
   case t of
-    EVar v  => SOME (LVariable_id v)
+    EVar v  => SOME (v)
   | _       => NONE
 ;
 
@@ -1006,26 +1006,6 @@ fun Variable_Expression_dStr (dsz:dStr.state) (eth:Variable.Expression) : string
 Variable.Expression.dStr_ref := Variable_Expression_dStr;
 
 
-fun LPredicate_dStr
-  (dsz:dStr.state)
-  ((LPredicate_id p):LPredicate)
-  : string =
-  case p of
-    LTpDef (bvf : Truth.Expression LBound) =>
-        (Colorise (ref Cyan) ("Def"))
-      ^ "("
-      ^ (Truth.Expression.LBound.dStr dsz bvf)(* improvents are possible here*)
-      ^ ")"
-  | LTpEmb (ty : Huge.Col.Expression) =>
-        (Colorise (ref Cyan) ("Emb"))
-      ^ "("
-      ^ (Huge.Col.Expression.dStr (dsz:dStr.state) ty)
-      ^ ")"
-  (* worse alternative: ( "is"^(Large_Type_pp dsz ty)) *)
-;
-LPredicate.dStr_ref := LPredicate_dStr;
-
-
 fun Colorise_Pred_Const s = (
   Colorise PRED_CONST_COLOR s
 );
@@ -1095,11 +1075,7 @@ fun named_piece key text =
 fun Class_Expre_dStr (dsz:dStr.state) ((HC X):Class.Expre) : string =
   case X of
   (* Control of the levels ? *)
-  (*| CpKappa (LBind (v,f)) => "{"^(Class.Expression.dStr [(v,OpClass)] (CEVar v))^"|"^(Truth_Expression_dStr ((v,OpClass)::bound) f)^"}"*)
     CpKappa (Fm_TyBound_id (TyBound_id (TyVariable_id (v, _), f))) =>
-(*
-  | CpKappa (LPredicate_id (LTpDef (LBound_id ((**AnyBind**) ((LVariable_id v),f))))) =>
-*)
   PrintOccurrence.binding v (fn declare =>
   let
     val  ty1  = (TClass)
@@ -1284,7 +1260,6 @@ val _ : unit =
   (sion_dStr false TWoInPr Restr.Expression.Expression.dStr Restr.Expre.dStr)
   );
 (**)
-fun asd (LBound_id vty) = vty;
 val quacomma = ""(**","**)
 
 

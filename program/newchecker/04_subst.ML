@@ -22,41 +22,6 @@ fun isFree_cons x1 x2 x3 : isFree.state =
   field_x        = x2,
   field_aqtcnt   = x3
 };
-(* Double check: *)
-(* Polymorphic function: *)
-fun TLBound_isFree (et:Huge.Col.Expression)(*expected type*)
-  (a_isFree : isFree.state -> ''a -> bool)
-  (ifz:isFree.state)
-  (B:(''a LBound))
-  : bool
-=
-let
-  val (bovar: BoundVars) = (#field_bovar ifz)
-  val (x:TyVariable) = (#field_x ifz)
-  val (aqtcnt:Nat.t) = (#field_aqtcnt ifz)
-in
-(
-  case x of
-        (*(namelvl (na,lvl,h), ty) =>*)
-    TyVariable_id (w, ty) =>
-  (
-  case B of
-(*    LBind (namelvl (v,no,h),f) => *)
-(* "(LBind ,,,)" === "(LBound_id ((**AnyBind**) ... ))"  *)
-    (LBound_id (  ((LVariable_id v), f))) =>
-(
-      if ((Variable_eq w v) andalso (et = ty)) then
-        false
-      else
-        (a_isFree
-(*(isFree_cons ((namelvl (v,no,h),et)::bovar) x (aqtcnt:Nat.t))*)
-(isFree_cons ((TyVariable_id (v,et))::bovar) x (aqtcnt:Nat.t))
-         f) (**DOUBLE CHECK!: no instead of aqtcnt**)
-    )
-))
-end;
-
-fun LBound_isFree ifz = TLBound_isFree TClass ifz;
 
 
 (**
@@ -195,8 +160,7 @@ Stmt.Expression.isFree_ref := Stmt_Expression_isFree;
    cannot be inspected at rank 1; report it conservatively as free (TKT-006). *)
 fun Prf_Expre_isFree (_:isFree.state) (_:Prf_Expre sion) : bool = true;
 
-(* [WHY] D4 (docs/plans/PLAN_4_BINDERS.md): one binder payload for every binder. The untyped
-   Fm_LBound_isFree and Fm_LBound_simSubst are replaced by these typed versions, defined here so
+(* [WHY] D4 (docs/plans/PLAN_4_BINDERS.md): one binder payload for every binder. Defined here so
    that the proof and class functions below can use them. *)
 fun Fm_TyBound_isFree (ifz:isFree.state) (b_vty_B:Fm_TyBound_t) : bool =
   case b_vty_B of
@@ -218,7 +182,6 @@ fun Prf_isFree (ifz:isFree.state) (Prf_id p : Prf) : bool =
        large_obj_expression = Large.Obj.Expression.isFree ifz,
        large = Huge.Col.Expression.isFree ifz,
        class_expression = Class.Expression.isFree ifz,
-       lvariable = fn LVariable_id v => Variable_eq v w,
        truth_expression = Truth.Expression.Expression.isFree ifz} p
     (* the bare variables of these rules are bound in the statement *)
     fun bound () = occurs (fn _ => false)
@@ -392,19 +355,6 @@ fun Theory_Expression_isFree
 Theory.Expression.isFree_ref := Theory_Expression_isFree;
 
 
-fun LPredicate_isFree
-  (ifz:isFree.state)
-  (LPredicate_id lr:LPredicate.t)
-  : bool =
-  case lr of
-    LTpDef (a:Truth_Expre sion LBound_t) =>
-      LBound_isFree Truth.Expression.isFree (ifz:isFree.state) a
-  | LTpEmb (b:Huge_Col_Expre sion) =>
-      Huge.Col.Expression.isFree (ifz:isFree.state) b
-;
-val LPrediacte_isFree = LPredicate_isFree; (* typo alias *)
-
-
 fun Class_Expre_isFree
   (ifz:isFree.state)
   (HC htp:Class.Expre)
@@ -416,16 +366,11 @@ fun Class_Expre_isFree
   in
     case htp of
 (*  | CEps (v, f) => if Variable_eq x v then false else (Truth.Expression.isFree bovar x f) *)
-(*  | CKappa B => LBoundTruth.Expression.isFree bovar x B *)
       CpKappa B => (Fm_TyBound_isFree ifz B)
     | CpEps B   => (Fm_TyBound_isFree ifz B)
     | CpEpsClass B => (Fm_TyBound_isFree ifz B)
 
 
-(**LBound_isFree Truth.Expression.isFree (ifz:isFree.state) B**)
-(*CLam
-    | CpLam t   => LBound_isFree Class_Expression_isFree (ifz:isFree.state) t  (* avoid *)
-*)
     | CpSymbol (_, _, vals) => List.exists (fn v => Large.Obj.Expression.isFree ifz v) vals
     | CpBinder (_, B) => Fm_TyBound_isFree ifz B
   (** QUOTATION: Encoding the syntactic entities **)
@@ -488,19 +433,6 @@ fun Theory_Expression_isFree (ifz:isFree.state) es =
   (sion_isFree Theory.Expre.isFree) ifz es;
 
 Theory.Expression.isFree_ref := Theory_Expression_isFree;
-
-
-fun TLPredicate_isFree ty
-(ifz:isFree.state)(LPredicate_id hp:LPredicate.t):bool =
-  case hp of
-    LTpDef (B:Truth_Expre sion LBound_t) =>
-      TLBound_isFree ty Truth.Expression.isFree (ifz:isFree.state) B
-  | LTpEmb (lce:Huge_Col_Expre sion) =>(* BAD CASE TODO *)
-     Huge.Col.Expression.isFree ifz lce
-;
-
-
-(*as in (TLPredicate_isFree ty (ifz:isFree.state) B)*)
 
 fun Truth_Expre_isFree (ifz:isFree.state)(HP A:Truth.Expre): bool =
   case A of
@@ -733,7 +665,7 @@ Argument acc stores previously bound variables.
 **)
 
 (* use two setters? *)
-fun LBound_state mtvv (ssz:simSubst.state) =
+fun bound_state mtvv (ssz:simSubst.state) =
 let
   val acc    = (#field_acc    ssz)
   val rl     = (#field_rl     ssz)
@@ -741,22 +673,6 @@ let
 in
   ssz_cons (mtvv::acc) (clean_rl mtvv rl) (aqtcnt:Nat.t)
 end;
-
-(*(TyVarList) -> (Restr list) -> nat*)
-fun TLBound_simSubst
-  (et:Huge.Col.Expression)
-  (A_simSubst :  simSubst.state -> 'a -> 'a option)
-  (ssz:simSubst.state)
-  (B:'a LBound)
-  : ('a LBound) option =
-  case B of
-    (LBound_id ( (LVariable_id vvm, ff))) =>
-  let val mtvv = TyVariable_id (vvm,et) in
-        (Option.map (LBind (LVariable_id vvm)) (A_simSubst (LBound_state mtvv ssz) ff))
-  end
-;
-
-fun LBound_simSubst a_simSubst = TLBound_simSubst TClass a_simSubst;
 
 (*
 Conglomerate's functions.
@@ -910,18 +826,18 @@ in
   | EEval      att => if inner_may_occur att then NONE else SOME (EEval att)
   | ELOS        va  => Option.map ELOS (Large.Obj.Expression.simSubst ssz va)
   | ESubst (ct, va, v) =>
-      (* [WHY] v is bound in ct: substitute in ct under LBound_state, as the class and
+      (* [WHY] v is bound in ct: substitute in ct under bound_state, as the class and
          formula versions do (before 2026-11-26 this generic case substituted for v in ct). *)
       Option.mymap2
         (fn c => fn obj => ESubst (c, obj, v))
-        (Expression_simSubst cs A_simSubst (LBound_state (TyVariable_id (v, TClass)) ssz) ct)
+        (Expression_simSubst cs A_simSubst (bound_state (TyVariable_id (v, TClass)) ssz) ct)
         (Large.Obj.Expression.simSubst ssz va)
   | ELet (ct, va, v) =>
-      (* [WHY] v is bound in ct: substitute in ct under LBound_state, as the class and
+      (* [WHY] v is bound in ct: substitute in ct under bound_state, as the class and
          formula versions do (before 2026-11-26 this generic case substituted for v in ct). *)
       Option.mymap2
         (fn c => fn obj => ELet (c, obj, v))
-        (Expression_simSubst cs A_simSubst (LBound_state (TyVariable_id (v, TClass)) ssz) ct)
+        (Expression_simSubst cs A_simSubst (bound_state (TyVariable_id (v, TClass)) ssz) ct)
         (Large.Obj.Expression.simSubst ssz va)
   | EIf (p, t1, t2) =>
       Option.mymap3
@@ -1093,22 +1009,6 @@ fun preserve_indirect_slot (ssz:simSubst.state) slot =
       in if List.all distinct rs then SOME slot else NONE end
   | _ => NONE;
 
-
-fun Truth_Expression_LBound_simSubst
-  (ssz:simSubst.state)
-  bvf
-  = (
-    (LBound_simSubst Truth.Expression.simSubst) ssz bvf
-);
-
-
-fun Truth_Expression_Expression_LBound_simSubst
-  (ssz:simSubst.state)
-  bvf
-  = (
-    (LBound_simSubst Truth.Expression.Expression.simSubst) ssz bvf
-);
-
 fun Fm_TyBound_simSubst (ssz:simSubst.state)
     (Fm_TyBound_id (TyBound_id (vty as TyVariable_id (v, ty), f))) : Fm_TyBound_t option =
   (* The domain is in the enclosing scope. Only the body binds v. *)
@@ -1116,7 +1016,7 @@ fun Fm_TyBound_simSubst (ssz:simSubst.state)
     NONE => NONE
   | SOME ty' =>
       Option.map (fn f' => Fm_TyBound_id (TyBound_id (TyVariable_id (v, ty'), f')))
-        (Truth.Expression.simSubst (LBound_state vty ssz) f);
+        (Truth.Expression.simSubst (bound_state vty ssz) f);
 
 
 (* [WHY] PLAN_9 step 3 (#8236): which quoted formulas and class terms may be spliced for a code
@@ -1126,7 +1026,7 @@ val fm_code_splice_ok_ref : ((Variable -> bool) -> Truth.Expression -> bool) ref
   ref (fn _ => fn _ => false);
 val class_code_splice_ok_ref : (Class.Expression -> bool) ref = ref (fn _ => false);
 
-(* [WHY] SOUNDNESS (#8206): LBound_state has already removed the substitution for a variable bound
+(* [WHY] SOUNDNESS (#8206): bound_state has already removed the substitution for a variable bound
    with the same name and sort. If the variable of an active substitution is bound here, the binder
    has another sort and the substituted variable is still free, so the antiquotation cases refuse.
    Returning the term unchanged dropped the substitution, and |- Bot was derivable. *)
@@ -1184,7 +1084,7 @@ in
         (Class.Expression.simSubst ssz t2)
   | ESubst (ct, va, v) =>
       let
-        val ssz' = LBound_state (TyVariable_id (v, TClass)) ssz
+        val ssz' = bound_state (TyVariable_id (v, TClass)) ssz
       in
         Option.mymap2
           (fn c => fn obj => ESubst (c, obj, v))
@@ -1193,7 +1093,7 @@ in
       end
   | ELet (ct, va, v) =>
       let
-        val ssz' = LBound_state (TyVariable_id (v, TClass)) ssz
+        val ssz' = bound_state (TyVariable_id (v, TClass)) ssz
       in
         Option.mymap2
           (fn c => fn obj => ELet (c, obj, v))
@@ -1212,9 +1112,6 @@ in
         Option.map CpEpsClass (Fm_TyBound_simSubst (ssz:simSubst.state) B)
       )
 
-(*CLam
-  | CLam   b => Option.map CLam   ((LBound_simSubst Class.Expression.simSubst) (ssz:simSubst.state) b) (* b - bound class*)
-*)
 (* Two cases:
 Case1: x=w
   {w|phi}[t/x]
@@ -1335,7 +1232,7 @@ fun
       then NONE else SOME at
   | ESubst (ct, va, v) =>
       let
-        val ssz' = LBound_state (TyVariable_id (v, TClass)) ssz
+        val ssz' = bound_state (TyVariable_id (v, TClass)) ssz
       in
         Option.mymap2
           (fn c => fn obj => ESubst (c, obj, v))
@@ -1344,7 +1241,7 @@ fun
       end
   | ELet (ct, va, v) =>
       let
-        val ssz' = LBound_state (TyVariable_id (v, TClass)) ssz
+        val ssz' = bound_state (TyVariable_id (v, TClass)) ssz
       in
         Option.mymap2
           (fn c => fn obj => ELet (c, obj, v))
@@ -1402,17 +1299,6 @@ fun
   | TpBinder (s, B) => Option.map (fn B' => TpBinder (s, B')) (Fm_TyBound_simSubst ssz B)
   )
 ;
-
-
-fun LPredicate_simSubst
-  (ssz:simSubst.state)
-  (LPredicate_id p:LPredicate)
-  : LPredicate option =
-  Option.map (LPredicate_id) (
-  case p of
-    LTpDef (bvf : Truth.Expression LBound) => Option.map LTpDef (Truth_Expression_LBound_simSubst ssz bvf)
-  | LTpEmb (ty  : Huge.Col.Expre sion  ) => Option.map LTpEmb (      Huge.Col.Expression.simSubst ssz ty )
-);
 
 
 fun

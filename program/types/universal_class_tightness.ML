@@ -9,7 +9,7 @@ local
   val globalSize = Fa vB (Impl proper (acceptsV b))
   val properDef = allE (Thm.ProperClassDef (DefGen.fresh_lvar ())) [b]
   val strict = unf def_card_less_cert [b,eSets]
-  val tightDef = allE (Thm.KernelDef def_tight_class_cert [LVariable_id vU,LVariable_id vB]) [eSets]
+  val tightDef = allE (Thm.KernelDef def_tight_class_cert [vU,vB]) [eSets]
   fun inV sethood =
     let val t = case concl sethood of EInject e => valOf (destHPSet e) | _ => err "sethood"
     in bwd (elem def_universal_class_cert [] t) (andI sethood (lift (gl_of sethood) (A13 (cx [])))) end

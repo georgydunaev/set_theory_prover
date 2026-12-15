@@ -51,8 +51,8 @@ struct
   (* a reflective class term: the evaluation of a class-expression variable. [[z]] is admitted
      (Class_0+, #8239); tests/kernel_closed_axioms.ML tests it. *)
   val evalC : Class.Expression = EEval (EVar vz)
-  val lvx = LVariable_id vx
-  val lvy = LVariable_id vy
+  val lvx = vx
+  val lvy = vy
 
   val reject : (string * (unit -> Thm)) list = [
     ("cheat is disabled",
@@ -97,14 +97,14 @@ struct
          lhs = fn _ => EInject (CHOmega), rhs = fn _ => (fn _ => EInject (CHSets)) }) []),
     ("redefine {a, b} := V (unordered pair is predefined, TKT-8105)",
        fn () => Thm.KernelDef (KernelDefinitions.new_class_definition {
-         name = "DefEvilUPair", params = [LVariable_id vx, LVariable_id vy], extra_bound = [],
+         name = "DefEvilUPair", params = [vx, vy], extra_bound = [],
          lhs = fn [a, b] => EInject (CHUPair (a, b)) | _ => raise Fail "arity",
-         rhs = fn _ => (fn _ => EInject (CHSets)) }) [LVariable_id vx, LVariable_id vy]),
+         rhs = fn _ => (fn _ => EInject (CHSets)) }) [vx, vy]),
     ("redefine 'universe' (predefined, TKT-8105)",
        fn () => Thm.KernelDef (KernelDefinitions.new_pred_definition {
-         name = "DefEvilUniverse", params = [LVariable_id vx], extra_bound = [],
+         name = "DefEvilUniverse", params = [vx], extra_bound = [],
          lhs = fn [a] => EInject (HPUniverse a) | _ => raise Fail "arity",
-         rhs = fn _ => (fn _ => EInject (HP TpTop)) }) [LVariable_id vx]),
+         rhs = fn _ => (fn _ => EInject (HP TpTop)) }) [vx]),
     ("BinderDef at most one with equal variables (would read !x.phi as trivially true)",
        fn () => Thm.BinderDef "def_at_most_one" vx (inF x z) [vx]),
     ("BinderDef at most one: second variable free in the body",

@@ -50,9 +50,9 @@ in
 
   val identityClass = EInject (HC (CpSymbol ("IdentityClassFunction", false, [])))
   val def_identity_class_function_cert = KernelDefinitions.new_class_definition {
-    name = "def_identity_class_function", params = [], extra_bound = [LVariable_id vp,LVariable_id vx],
+    name = "def_identity_class_function", params = [], extra_bound = [vp,vx],
     lhs = fn [] => identityClass | _ => err "identity arity",
-    rhs = fn [] => (fn [LVariable_id p,LVariable_id x] =>
+    rhs = fn [] => (fn [p,x] =>
       CKappa (ClassBound p (Ex x (And (In (EVar x) eSets) (Eq (EVar p) (pr (EVar x,EVar x))))))
       | _ => err "identity binders") | _ => err "identity argument"
   }
@@ -61,7 +61,7 @@ in
     val (pv,kv) = case graph of
       EInject (HC (CpKappa (Fm_TyBound_id (TyBound_id (TyVariable_id (p,_),body))))) => (p,#1 (dest_ex body))
       | _ => err "identity graph comprehension"
-    val rename = eqSym (Thm.KernelDef def_identity_class_function_cert [LVariable_id pv,LVariable_id kv])
+    val rename = eqSym (Thm.KernelDef def_identity_class_function_cert [pv,kv])
     val x = EVar va
     fun dom f = EInject (CHDom f)
     val from = subI (dom graph) eSets va (fromDomain (Ident Fau (In x (dom graph))))

@@ -32,7 +32,7 @@ struct
   fun attempt (f : unit -> Thm) : bool = (ignore (f ()); true) handle _ => false
   fun eqf (a, b) = EInject (HPEq (a, b))
   fun inf (a, b) = EInject (HP (TpIn (a, b)))
-  fun lv v = LVariable_id v
+  fun lv v = v
   val emp = EInject (CHEmptySet)
   val c0 = Ctx_EQuote (XCtx [])
   val hy = fn () => Thm.Ident Fau (eqf (EVar vy, emp))

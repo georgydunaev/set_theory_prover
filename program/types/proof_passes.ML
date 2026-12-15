@@ -3,7 +3,7 @@
 
 structure ProofPasses = struct
 
-  fun subproofs (p : ('Stmt_EXPRESSION, 'Truth_EXPRESSION, 'Prf_EXPRESSION, 'Ctx_Expression_EXPRESSION, 'VARIABLE, 'Theory_Expression_EXPRESSION, 'Large_Obj_Expression_EXPRESSION, 'Large_Type, 'Class_Expression_EXPRESSION, 'LVariable, 'Truth_Expression_EXPRESSION, 'Truth_Expression_LBound) Prf_p) : 'Prf_EXPRESSION list =
+  fun subproofs (p : ('Stmt_EXPRESSION, 'Truth_EXPRESSION, 'Prf_EXPRESSION, 'Ctx_Expression_EXPRESSION, 'VARIABLE, 'Theory_Expression_EXPRESSION, 'Large_Obj_Expression_EXPRESSION, 'Large_Type, 'Class_Expression_EXPRESSION, 'Truth_Expression_EXPRESSION) Prf_p) : 'Prf_EXPRESSION list =
     case p of
         PWeakening_prf (_, a1) => [a1]
       | PWeak_prf (_, a1) => [a1]
@@ -70,7 +70,7 @@ structure ProofPasses = struct
       | PSlot_prf _ => []
       | PReflDec_prf _ => []
 
-  fun ctor_name (p : ('Stmt_EXPRESSION, 'Truth_EXPRESSION, 'Prf_EXPRESSION, 'Ctx_Expression_EXPRESSION, 'VARIABLE, 'Theory_Expression_EXPRESSION, 'Large_Obj_Expression_EXPRESSION, 'Large_Type, 'Class_Expression_EXPRESSION, 'LVariable, 'Truth_Expression_EXPRESSION, 'Truth_Expression_LBound) Prf_p) : string =
+  fun ctor_name (p : ('Stmt_EXPRESSION, 'Truth_EXPRESSION, 'Prf_EXPRESSION, 'Ctx_Expression_EXPRESSION, 'VARIABLE, 'Theory_Expression_EXPRESSION, 'Large_Obj_Expression_EXPRESSION, 'Large_Type, 'Class_Expression_EXPRESSION, 'Truth_Expression_EXPRESSION) Prf_p) : string =
     case p of
         PWeakening_prf _ => "PWeakening_prf"
       | PWeak_prf _ => "PWeak_prf"
@@ -137,7 +137,7 @@ structure ProofPasses = struct
       | PSlot_prf _ => "PSlot_prf"
       | PReflDec_prf _ => "PReflDec_prf"
 
-  fun ctor_index (p : ('Stmt_EXPRESSION, 'Truth_EXPRESSION, 'Prf_EXPRESSION, 'Ctx_Expression_EXPRESSION, 'VARIABLE, 'Theory_Expression_EXPRESSION, 'Large_Obj_Expression_EXPRESSION, 'Large_Type, 'Class_Expression_EXPRESSION, 'LVariable, 'Truth_Expression_EXPRESSION, 'Truth_Expression_LBound) Prf_p) : int =
+  fun ctor_index (p : ('Stmt_EXPRESSION, 'Truth_EXPRESSION, 'Prf_EXPRESSION, 'Ctx_Expression_EXPRESSION, 'VARIABLE, 'Theory_Expression_EXPRESSION, 'Large_Obj_Expression_EXPRESSION, 'Large_Type, 'Class_Expression_EXPRESSION, 'Truth_Expression_EXPRESSION) Prf_p) : int =
     case p of
         PWeakening_prf _ => 0
       | PWeak_prf _ => 1
@@ -212,9 +212,8 @@ structure ProofPasses = struct
              large_obj_expression : 'Large_Obj_Expression_EXPRESSION -> bool,
              large : 'Large_Type -> bool,
              class_expression : 'Class_Expression_EXPRESSION -> bool,
-             lvariable : 'LVariable -> bool,
              truth_expression : 'Truth_Expression_EXPRESSION -> bool})
-          (p : ('Stmt_EXPRESSION, 'Truth_EXPRESSION, 'Prf_EXPRESSION, 'Ctx_Expression_EXPRESSION, 'VARIABLE, 'Theory_Expression_EXPRESSION, 'Large_Obj_Expression_EXPRESSION, 'Large_Type, 'Class_Expression_EXPRESSION, 'LVariable, 'Truth_Expression_EXPRESSION, 'Truth_Expression_LBound) Prf_p) : bool =
+          (p : ('Stmt_EXPRESSION, 'Truth_EXPRESSION, 'Prf_EXPRESSION, 'Ctx_Expression_EXPRESSION, 'VARIABLE, 'Theory_Expression_EXPRESSION, 'Large_Obj_Expression_EXPRESSION, 'Large_Type, 'Class_Expression_EXPRESSION, 'Truth_Expression_EXPRESSION) Prf_p) : bool =
     case p of
         PWeakening_prf (a0, a1) => #truth f a0 orelse #prf f a1
       | PWeak_prf (a0, a1) => #ctx_expression f a0 orelse #prf f a1
@@ -260,7 +259,7 @@ structure ProofPasses = struct
       | PIffFwd_prf => false
       | PIffBwd_prf => false
       | PIffIntro_prf => false
-      | PKernelDef_prf (_, a1) => List.exists (#lvariable f) a1
+      | PKernelDef_prf (_, a1) => List.exists (#variable f) a1
       | PEqElemAx_prf => false
       | PHeredityAx_prf => false
       | PSizeLimElimAx_prf => false

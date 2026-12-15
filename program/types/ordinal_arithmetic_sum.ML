@@ -137,15 +137,15 @@ in
   val eOrdinalSuccessorMap = classSymbol ("OrdSuccessorMap",[])
   fun ordSum (a,b) = classSymbol ("OrdSum",[a,b])
   val def_ordinal_successor_map_cert = KernelDefinitions.new_class_definition {
-    name = "def_ordinal_successor_map", params = [], extra_bound = params [vx,vp],
+    name = "def_ordinal_successor_map", params = [], extra_bound = [vx,vp],
     lhs = fn [] => eOrdinalSuccessorMap | _ => raise (excErr "OrdSuccessorMap arity"),
-    rhs = fn [] => (fn [x,p] => CKappa (ClassBound (var p) (Ex (var x) (And (In (EVar (var x)) on)
-        (Eq (EVar (var p)) (pr (EVar (var x),ord_succ_of (EVar (var x))))))))
+    rhs = fn [] => (fn [x,p] => CKappa (ClassBound p (Ex x (And (In (EVar x) on)
+        (Eq (EVar p) (pr (EVar x,ord_succ_of (EVar x)))))))
       | _ => raise (excErr "OrdSuccessorMap binders"))
       | _ => raise (excErr "OrdSuccessorMap arguments") }
   val _ = EqSubst.expand_on_unfold def_ordinal_successor_map_cert
   val def_ordinal_sum_cert = KernelDefinitions.new_class_definition {
-    name = "def_ordinal_sum", params = params [va,vb], extra_bound = [],
+    name = "def_ordinal_sum", params = [va,vb], extra_bound = [],
     lhs = fn [a,b] => ordSum (a,b) | _ => raise (excErr "OrdSum arity"),
     rhs = fn [a,b] => (fn [] => app (iteration (eOrdinalSuccessorMap,a)) b
       | _ => raise (excErr "OrdSum binders")) | _ => raise (excErr "OrdSum arguments") }

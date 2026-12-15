@@ -35,7 +35,7 @@ struct
     val B = EAnti (EVar vbeta)
     val C = EAnti (EVar vgamma)
     val top = EInject (HP TpTop)
-    fun lv v = LVariable_id v
+    fun lv v = v
     fun fimp (a, b) = EInject (HP (TpImpl (a, b)))
     fun fand (a, b) = EInject (HP (TpAnd (a, b)))
     fun fiff (a, b) = EInject (HP (TpIff (a, b)))

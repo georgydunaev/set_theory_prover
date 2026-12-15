@@ -61,7 +61,7 @@ Goal 2 — Evidence of checker correctness: PARTIAL.
 
 Goal 3 — Clear small calculi matching code: PARTIAL.
   Present: both model articles, documented departures and recent repairs.
-  Missing: open D4/D8 and M1/M7 items or an explicit accepted scope for them;
+  Missing: open D8 and M1/M7 items or an explicit accepted scope for them;
   total rule-to-code coverage and the independent reader reconstruction exercise.
   R01/R03. Ticket: checker-specification-coverage; parent #8115.
   A design departure is not automatically a soundness defect.

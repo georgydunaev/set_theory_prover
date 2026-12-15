@@ -112,11 +112,11 @@ in
   val def_pure_part_cert : KernelDefinitions.def_cert =
     KernelDefinitions.new_class_definition {
       name = "def_pure_part",
-      params = [LVariable_id vG],
-      extra_bound = [LVariable_id vz, LVariable_id va, LVariable_id vb],
+      params = [vG],
+      extra_bound = [vz, va, vb],
       lhs = fn [G] => EInject (HC (CpSymbol ("PurePart", false, [EInject (HLO (VClass G))])))
              | _ => err "def_pure_part: arity",
-      rhs = fn [G] => (fn [LVariable_id z, LVariable_id a, LVariable_id b] =>
+      rhs = fn [G] => (fn [z, a, b] =>
                          kap z (purePartBody G (EVar z) a b)
                         | _ => err "def_pure_part: bound")
              | _ => err "def_pure_part: params"
@@ -255,10 +255,10 @@ in
   val def_sigma_cert : KernelDefinitions.def_cert =
     KernelDefinitions.new_class_definition {
       name = "def_dependent_sum",
-      params = [LVariable_id vF],
-      extra_bound = [LVariable_id vs, LVariable_id va, LVariable_id vb],
+      params = [vF],
+      extra_bound = [vs, va, vb],
       lhs = fn [B] => CSigma B | _ => err "def_dependent_sum: arity",
-      rhs = fn [B] => (fn [LVariable_id s, LVariable_id a, LVariable_id b] => kap s (sigma_body B s a b)
+      rhs = fn [B] => (fn [s, a, b] => kap s (sigma_body B s a b)
                         | _ => err "def_dependent_sum: bound")
              | _ => err "def_dependent_sum: params"
     }
@@ -428,7 +428,7 @@ in
   val thm_eval_unique_pair = DefGen.verify "lem_eval_unique_pair" thm_eval_unique_pair  (* #8221: named where defined, so later uses cite it *)
   val eval_l = EqSubst.freshen thm_eval_unique_pair
   val sigma_pair_l = EqSubst.freshen thm_sigma_pair
-  val hered_l = EqSubst.freshen (HeredityAx (LVariable_id vA) (LVariable_id vB))
+  val hered_l = EqSubst.freshen (HeredityAx (vA) (vB))
 
   (* ================= Pi ================= *)
   fun total_on A f x y = Fa x (Impl (In (EVar x) A) (Ex y (In (pr (EVar x, EVar y)) f)))
@@ -443,20 +443,20 @@ in
   val def_total_on_cert : KernelDefinitions.def_cert =
     KernelDefinitions.new_pred_definition {
       name = "def_total_on",
-      params = [LVariable_id vf, LVariable_id vA],
-      extra_bound = [LVariable_id vx, LVariable_id vy],
+      params = [vf, vA],
+      extra_bound = [vx, vy],
       lhs = fn [f, A] => totalOnP (f, A) | _ => err "def_total_on: arity",
-      rhs = fn [f, A] => (fn [LVariable_id x, LVariable_id y] => total_on A f x y
+      rhs = fn [f, A] => (fn [x, y] => total_on A f x y
                            | _ => err "def_total_on: bound")
              | _ => err "def_total_on: params"
     }
   val def_single_valued_cert : KernelDefinitions.def_cert =
     KernelDefinitions.new_pred_definition {
       name = "def_single_valued",
-      params = [LVariable_id vf],
-      extra_bound = [LVariable_id vx, LVariable_id vy, LVariable_id vz],
+      params = [vf],
+      extra_bound = [vx, vy, vz],
       lhs = fn [f] => singleValuedP f | _ => err "def_single_valued: arity",
-      rhs = fn [f] => (fn [LVariable_id x, LVariable_id y, LVariable_id z] => single_valued f x y z
+      rhs = fn [f] => (fn [x, y, z] => single_valued f x y z
                         | _ => err "def_single_valued: bound")
              | _ => err "def_single_valued: params"
     }
@@ -465,10 +465,10 @@ in
   val def_pi_cert : KernelDefinitions.def_cert =
     KernelDefinitions.new_class_definition {
       name = "def_dependent_product",
-      params = [LVariable_id vF],
-      extra_bound = [LVariable_id vf],
+      params = [vF],
+      extra_bound = [vf],
       lhs = fn [B] => CPi B | _ => err "def_dependent_product: arity",
-      rhs = fn [B] => (fn [LVariable_id f] =>
+      rhs = fn [B] => (fn [f] =>
                          kap f (And (Sub (EVar f) (CSigma B))
                                     (And (totalOnP (EVar f, dom B)) (singleValuedP (EVar f))))
                         | _ => err "def_dependent_product: bound")
@@ -614,7 +614,7 @@ in
         end)
     end
 
-  fun properIff t = allE (Thm.ProperClassDef (LVariable_id vK)) [t]
+  fun properIff t = allE (Thm.ProperClassDef (vK)) [t]
 
   (* gl |- (a, b) in X  ==>  gl |- (a, b) in Y, from the family, purity, domain and value hypotheses *)
   fun family_dir X Y famX famY pureX pureY domXY valXY thPair =
@@ -1146,10 +1146,10 @@ in
   val def_arrow_cert : KernelDefinitions.def_cert =
     KernelDefinitions.new_class_definition {
       name = "def_function_space",
-      params = [LVariable_id vA, LVariable_id vX],
-      extra_bound = [LVariable_id vf, LVariable_id vz, LVariable_id vu, LVariable_id vv],
+      params = [vA, vX],
+      extra_bound = [vf, vz, vu, vv],
       lhs = fn [A, X] => arrowT (A, X) | _ => err "def_function_space: arity",
-      rhs = fn [A, X] => (fn [LVariable_id f, LVariable_id z, LVariable_id u, LVariable_id v] =>
+      rhs = fn [A, X] => (fn [f, z, u, v] =>
                 kap f (And (Fa z (Impl (In (EVar z) (EVar f))
                                        (Ex u (Ex v (And (Eq (EVar z) (pr (EVar u, EVar v)))
                                                         (And (In (EVar u) A) (In (EVar v) X)))))))
@@ -1209,10 +1209,10 @@ in
   val def_wclosed_cert : KernelDefinitions.def_cert =
     KernelDefinitions.new_pred_definition {
       name = "def_w_closed",
-      params = [LVariable_id vF, LVariable_id vX],
-      extra_bound = [LVariable_id vr, LVariable_id vs],
+      params = [vF, vX],
+      extra_bound = [vr, vs],
       lhs = fn [B, X] => wclosedP (B, X) | _ => err "def_w_closed: arity",
-      rhs = fn [B, X] => (fn [LVariable_id r, LVariable_id s] =>
+      rhs = fn [B, X] => (fn [r, s] =>
                 Fa r (Fa s (Impl (And (In (EVar r) (dom B)) (In (EVar s) (arrowT (app (B, EVar r), X))))
                                  (In (pr (EVar r, EVar s)) X)))
               | _ => err "def_w_closed: bound")
@@ -1221,10 +1221,10 @@ in
   val def_w_cert : KernelDefinitions.def_cert =
     KernelDefinitions.new_class_definition {
       name = "def_w_type",
-      params = [LVariable_id vF],
-      extra_bound = [LVariable_id vw, LVariable_id vX],
+      params = [vF],
+      extra_bound = [vw, vX],
       lhs = fn [B] => wT B | _ => err "def_w_type: arity",
-      rhs = fn [B] => (fn [LVariable_id w, LVariable_id X] =>
+      rhs = fn [B] => (fn [w, X] =>
                 kap w (Fa X (Impl (wclosedP (B, EVar X)) (In (EVar w) (EVar X))))
               | _ => err "def_w_type: bound")
              | _ => err "def_w_type: params"
@@ -1343,9 +1343,9 @@ in
      Quantification over closed classes excludes infinite or malformed keys. *)
   fun mSymbol name args = EInject (HC (CpSymbol (name, false, map lo args)))
   val def_m_paths = KernelDefinitions.new_class_definition {
-    name="def_m_paths", params=[], extra_bound=map LVariable_id [vp,vX,vc,vq],
+    name="def_m_paths", params=[], extra_bound=[vp,vX,vc,vq],
     lhs=fn [] => mSymbol "MPaths" [] | _ => err "MPaths arity",
-    rhs=fn [] => (fn [LVariable_id p,LVariable_id X,LVariable_id c,LVariable_id q] =>
+    rhs=fn [] => (fn [p,X,c,q] =>
       kap p (Fa X (Impl (And (In emp (EVar X))
         (Fa c (Fa q (Impl (And (Set (EVar c)) (In (EVar q) (EVar X)))
                           (In (pr (EVar c,EVar q)) (EVar X)))))) (In (EVar p) (EVar X))))
@@ -1353,9 +1353,9 @@ in
 
   fun mTail t c = mSymbol "MTail" [t,c]
   val def_m_tail = KernelDefinitions.new_class_definition {
-    name="def_m_tail", params=map LVariable_id [vt,vc], extra_bound=map LVariable_id [vz,vq,va],
+    name="def_m_tail", params=[vt,vc], extra_bound=[vz,vq,va],
     lhs=fn [t,c] => mTail t c | _ => err "MTail arity",
-    rhs=fn [t,c] => (fn [LVariable_id z,LVariable_id q,LVariable_id a] =>
+    rhs=fn [t,c] => (fn [z,q,a] =>
       kap z (Ex q (Ex a (And (Eq (EVar z) (pr (EVar q,EVar a)))
         (In (pr (pr (c,EVar q),EVar a)) t))))
       | _ => err "MTail binders") | _ => err "MTail parameters"}
@@ -1364,10 +1364,10 @@ in
      enabled child. The nonempty-key condition rules out disabled children. *)
   fun invariant B X = EInject (HP (TpSymbol ("MInvariant",false,[lo B,lo X])))
   val def_m_invariant = KernelDefinitions.new_pred_definition {
-    name="def_m_invariant", params=map LVariable_id [vF,vX],
-    extra_bound=map LVariable_id [vt,vb,vp,vq,vi],
+    name="def_m_invariant", params=[vF,vX],
+    extra_bound=[vt,vb,vp,vq,vi],
     lhs=fn [B,X] => invariant B X | _ => err "MInvariant arity",
-    rhs=fn [B,X] => (fn [LVariable_id t,LVariable_id b,LVariable_id p,LVariable_id q,LVariable_id i] =>
+    rhs=fn [B,X] => (fn [t,b,p,q,i] =>
       let val tree = EVar t
           val root = app(tree,emp)
           val enabled = app(B,root)
@@ -1383,9 +1383,9 @@ in
       | _ => err "MInvariant binders") | _ => err "MInvariant parameters"}
 
   val def_m_type = KernelDefinitions.new_class_definition {
-    name="def_m_type", params=[LVariable_id vF], extra_bound=map LVariable_id [vt,vX],
+    name="def_m_type", params=[vF], extra_bound=[vt,vX],
     lhs=fn [B] => mSymbol "MType" [B] | _ => err "MType arity",
-    rhs=fn [B] => (fn [LVariable_id t,LVariable_id X] =>
+    rhs=fn [B] => (fn [t,X] =>
       kap t (Ex X (And (In (EVar t) (EVar X)) (invariant B (EVar X))))
       | _ => err "MType binders") | _ => err "MType parameters"}
 

@@ -13,9 +13,9 @@ in
   fun eSuccessorOf m k = Ex m (And (In (EVar m) on) (And (isCard (EVar m)) (Eq k (eSuccCard (EVar m)))))
   fun eLimitCard k = EInject (HP (TpSymbol ("LimitCard", false, [lo k])))
   val def_limit_cardinal_cert = KernelDefinitions.new_pred_definition {
-    name = "def_limit_cardinal", params = [LVariable_id vX], extra_bound = [LVariable_id vm],
+    name = "def_limit_cardinal", params = [vX], extra_bound = [vm],
     lhs = fn [k] => eLimitCard k | _ => err "LimitCard arity",
-    rhs = fn [k] => (fn [LVariable_id m] =>
+    rhs = fn [k] => (fn [m] =>
         And (isCard k) (And (Neg (Eq k emp)) (Neg (eSuccessorOf m k)))
       | _ => err "LimitCard binder") | _ => err "LimitCard argument"
   }

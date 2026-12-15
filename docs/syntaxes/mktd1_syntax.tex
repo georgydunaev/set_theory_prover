@@ -264,12 +264,10 @@ Object-level predicates $\Fm_0,\Class_0$ & \code{KernelDefinitions.is\_object\_l
 \end{center}
 Because Standard ML lacks polymorphic recursion over nested datatypes, functions traversing
 \code{'a expression} across quotation layers are unrolled up to a fixed finite metalevel depth.
-Three syntactic implementation conventions are maintained explicitly:
+Two syntactic implementation conventions are maintained explicitly (D4 is fixed: every binder carries \code{Fm\_TyBound\_t}, and the parameters of registered definitions are plain variables):
 \begin{itemize}[nosep]
 \item \textbf{D2 (intended):} $\Fm_0$ and $\Class_0$ are checked by recursive boolean predicates
       rather than duplicating the sort grammar.
-\item \textbf{D4:} All binders share \code{Fm\_TyBound\_t}; a residual wrapper \code{LVariable}
-      remains only on formal parameter lists of registered definitions.
 \item \textbf{D8:} The implementation separates \code{Small\_Col}/\code{Huge\_Col} and
       \code{Small\_Obj}/\code{Large\_Obj} in the AST datatype tower; \code{UTruth} (\code{TBool})
       is unified as the single truth-value sort.

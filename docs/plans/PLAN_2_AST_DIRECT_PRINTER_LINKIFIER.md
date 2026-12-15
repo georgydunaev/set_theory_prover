@@ -30,7 +30,7 @@ flowchart LR
 ### 2.1 Key Properties Exploited by the Algorithm
 
 1. **Exact Binder vs. Bound vs. Free Variable Classification without Heuristics**:
-   - During recursive AST traversal of `TyBound_id (TyVariable_id (x, A), body)` or `LBound_id (LVariable_id x, body)`:
+   - During recursive AST traversal of `TyBound_id (TyVariable_id (x, A), body)`:
      - At the binding site `x`, the printer is *structurally* at `VarPos_Binder` with known domain sort `A`.
      - Inside `body`, `x` is added to the bound-variable environment `env : (string * string) list`, so every occurrence of `x` in `body` is known to be a `BoundVarOccurrence` of sort `A`, while any variable not in `env` is a `FreeVarOccurrence`.
 2. **Exact Bracket & Delimiter Disambiguation without Lookahead**:

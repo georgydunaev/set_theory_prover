@@ -467,11 +467,11 @@ in
   val def_m_coalgebra_hom_cert : KernelDefinitions.def_cert =
     KernelDefinitions.new_pred_definition {
       name = "def_m_coalgebra_hom",
-      params = [LVariable_id vF, LVariable_id vX, LVariable_id va, LVariable_id vs, LVariable_id vH],
-      extra_bound = [LVariable_id vx, LVariable_id vb],
+      params = [vF, vX, va, vs, vH],
+      extra_bound = [vx, vb],
       lhs = fn [B, X, a, s, h] => fmMCoalgHom (B, X, a, s, h)
              | _ => err "def_m_coalgebra_hom: arity",
-      rhs = fn [B, X, a, s, h] => (fn [LVariable_id x, LVariable_id b] =>
+      rhs = fn [B, X, a, s, h] => (fn [x, b] =>
         let
           val ex = EVar x and eb = EVar b
           val ax = app (a, ex)

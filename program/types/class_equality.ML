@@ -19,12 +19,6 @@ val (thm_eq_refl, thm_eq_sym, thm_eq_trans) =
   let
     open GlobVar
     open ThmWithPrf
-    val lva = LVariable_id va
-    val lvA = LVariable_id vA
-    val lvB = LVariable_id vB
-    val lvx = LVariable_id vx
-    val lvX = LVariable_id vX
-    val lvY = LVariable_id vY
     fun lo_class c = EInject (HLO (VClass c))
     fun ctx1 f = Ctx_EQuote (XCtx_of_formulas [f])
     fun def_to_elim (th_iff: Thm) : Thm -> Thm = impl_to_infer (iff_elim_right_I th_iff)
@@ -53,11 +47,11 @@ val (thm_eq_refl, thm_eq_sym, thm_eq_trans) =
     val c_X_eq_Z_sym = ctx1 fm_X_eq_Z_sym
     val th_xz_unf =
       def_to_elim
-        (Weak c_X_eq_Z_sym (inst (lo_class ctZ) (inst (lo_class ctX) (Thm.EqDef lvA lvB))))
+        (Weak c_X_eq_Z_sym (inst (lo_class ctZ) (inst (lo_class ctX) (Thm.EqDef vA vB))))
         (Ident Fau fm_X_eq_Z_sym)
     val th_zx_eq =
       def_to_intro
-        (Weak c_X_eq_Z_sym (inst (lo_class ctX) (inst (lo_class ctZ) (Thm.EqDef lvA lvB))))
+        (Weak c_X_eq_Z_sym (inst (lo_class ctX) (inst (lo_class ctZ) (Thm.EqDef vA vB))))
         (AndR (and_elim2_I th_xz_unf) (and_elim1_I th_xz_unf))
     val th_eq_sym = close_forall_direct vX (close_forall vZ th_zx_eq)
 
@@ -69,9 +63,9 @@ val (thm_eq_refl, thm_eq_sym, thm_eq_trans) =
     val th_eqtr_id = Ident Fau fm_eq_tr_hyp
     val th_eqtr_xy = and_elim1_I th_eqtr_id
     val th_eqtr_yz = and_elim2_I th_eqtr_id
-    val th_lis_yz = inst (lo_class ctZ) (inst (lo_class ctY) (LeftInSound lvA lvB lvx))
+    val th_lis_yz = inst (lo_class ctZ) (inst (lo_class ctY) (LeftInSound vA vB vx))
     val th_eqtr_fa_x = MP th_eqtr_yz (Weak c_eq_tr th_lis_yz)
-    val th_lis_xy = inst (lo_class ctY) (inst (lo_class ctX) (LeftInSound lvA lvB lvx))
+    val th_lis_xy = inst (lo_class ctY) (inst (lo_class ctX) (LeftInSound vA vB vx))
     val th_eqtr_fa_xy = MP th_eqtr_xy (Weak c_eq_tr th_lis_xy)
     val fm_a_in_X = In cta ctX
     val th_aX_in_X = InCtx c_eq_tr (Ident Fau fm_a_in_X)
@@ -81,7 +75,7 @@ val (thm_eq_refl, thm_eq_sym, thm_eq_trans) =
       def_to_elim (inst (lo_class cta) (Weak (ctx1 fm_a_in_X) th_eqtr_fa_x)) th_aX_in_Y
     val th_eqtr_X_sub_Z =
       def_to_intro
-        (Weak c_eq_tr (inst (lo_class ctZ) (inst (lo_class ctX) (Thm.SubDef lvA lvB lva))))
+        (Weak c_eq_tr (inst (lo_class ctZ) (inst (lo_class ctX) (Thm.SubDef vA vB va))))
         (close_forall va th_aX_in_Z)
     val fm_a_in_Z = In cta ctZ
     val th_aZ_in_Z = InCtx c_eq_tr (Ident Fau fm_a_in_Z)
@@ -91,11 +85,11 @@ val (thm_eq_refl, thm_eq_sym, thm_eq_trans) =
       def_to_intro (inst (lo_class cta) (Weak (ctx1 fm_a_in_Z) th_eqtr_fa_xy)) th_aZ_in_Y
     val th_eqtr_Z_sub_X =
       def_to_intro
-        (Weak c_eq_tr (inst (lo_class ctX) (inst (lo_class ctZ) (Thm.SubDef lvA lvB lva))))
+        (Weak c_eq_tr (inst (lo_class ctX) (inst (lo_class ctZ) (Thm.SubDef vA vB va))))
         (close_forall va th_aZ_in_X)
     val th_eqtr_X_eq_Z =
       def_to_intro
-        (Weak c_eq_tr (inst (lo_class ctZ) (inst (lo_class ctX) (Thm.EqDef lvA lvB))))
+        (Weak c_eq_tr (inst (lo_class ctZ) (inst (lo_class ctX) (Thm.EqDef vA vB))))
         (AndR th_eqtr_X_sub_Z th_eqtr_Z_sub_X)
     val th_eq_trans =
       close_forall_direct vX (close_forall_direct vY (close_forall vZ th_eqtr_X_eq_Z))
@@ -103,11 +97,11 @@ val (thm_eq_refl, thm_eq_sym, thm_eq_trans) =
     (* Reflexivity *)
     val th_X_sub_X =
       def_to_intro
-        (inst (lo_class ctX) (inst (lo_class ctX) (Thm.SubDef lvX lvY lva)))
+        (inst (lo_class ctX) (inst (lo_class ctX) (Thm.SubDef vX vY va)))
         (close_forall va (Ident Fau (In cta ctX)))
     val th_X_eq_X =
       def_to_intro
-        (inst (lo_class ctX) (inst (lo_class ctX) (Thm.EqDef lvA lvB)))
+        (inst (lo_class ctX) (inst (lo_class ctX) (Thm.EqDef vA vB)))
         (AndR th_X_sub_X th_X_sub_X)
     val th_eq_refl = close_forall_direct vX th_X_eq_X
   in

@@ -5,7 +5,7 @@
 structure Codec = struct
 
   fun enc_Prf (x : Prf) : Sexp.t = (case x of
-      Prf_id a0 => Sexp.SNode ("Prf_id", [enc_t19 a0]))
+      Prf_id a0 => Sexp.SNode ("Prf_id", [enc_t17 a0]))
   and enc_Prf_Expre_sion (x : Prf_Expre sion) : Sexp.t = (case x of
       EVar a0 => Sexp.SNode ("EVar", [enc_Variable_t a0])
     | EInject a0 => Sexp.SNode ("EInject", [enc_Prf_Expre a0])
@@ -116,12 +116,8 @@ structure Codec = struct
     | ESubst (a0, a1, a2) => Sexp.SNode ("ESubst", [enc_Small_Col_Expre_sion a0, enc_Large_Obj_Expre_sion a1, enc_Variable_t a2])
     | ELet (a0, a1, a2) => Sexp.SNode ("ELet", [enc_Small_Col_Expre_sion a0, enc_Large_Obj_Expre_sion a1, enc_Variable_t a2])
     | EIf (a0, a1, a2) => Sexp.SNode ("EIf", [enc_Truth_Expre_sion a0, enc_Small_Col_Expre_sion a1, enc_Small_Col_Expre_sion a2]))
-  and enc_LPredicate_t (x : LPredicate_t) : Sexp.t = (case x of
-      LPredicate_id a0 => Sexp.SNode ("LPredicate_id", [enc_t44 a0]))
   and enc_TyPredicate_t (x : TyPredicate_t) : Sexp.t = (case x of
-      TyPredicate_id a0 => Sexp.SNode ("TyPredicate_id", [enc_t45 a0]))
-  and enc_Fm_LBound_t (x : Fm_LBound_t) : Sexp.t = (case x of
-      Fm_LBound_id a0 => Sexp.SNode ("Fm_LBound_id", [enc_Truth_Expre_sion_LBound_t a0]))
+      TyPredicate_id a0 => Sexp.SNode ("TyPredicate_id", [enc_t42 a0]))
   and enc_Truth_Expre_sion_UnorderedList_t (x : Truth_Expre sion UnorderedList_t) : Sexp.t = (case x of
       UnorderedList_id a0 => Sexp.SNode ("UnorderedList_id", [Sexp.list (fn y => enc_Truth_Expre_sion y) a0]))
   and enc_Truth_Expre_erpxE_UnorderedList_Expre_sion (x : Truth_Expre erpxE_UnorderedList_Expre sion) : Sexp.t = (case x of
@@ -133,7 +129,7 @@ structure Codec = struct
     | ESubst (a0, a1, a2) => Sexp.SNode ("ESubst", [enc_Truth_Expre_erpxE_UnorderedList_Expre_sion a0, enc_Large_Obj_Expre_sion a1, enc_Variable_t a2])
     | ELet (a0, a1, a2) => Sexp.SNode ("ELet", [enc_Truth_Expre_erpxE_UnorderedList_Expre_sion a0, enc_Large_Obj_Expre_sion a1, enc_Variable_t a2])
     | EIf (a0, a1, a2) => Sexp.SNode ("EIf", [enc_Truth_Expre_sion a0, enc_Truth_Expre_erpxE_UnorderedList_Expre_sion a1, enc_Truth_Expre_erpxE_UnorderedList_Expre_sion a2]))
-  and enc_t19 (x : (Stmt_Expre sion, Truth_Expre sion, Prf, Ctx_Expre sion, Variable_t, Theory_Expre sion, Large_Obj_Expre sion, Huge_Col_Expre sion, Class_Expre sion, LVariable_WEXPRESSION, Truth_Expre sion expre sion, Fm_TyBound_t) Prf_p) : Sexp.t = (case x of
+  and enc_t17 (x : (Stmt_Expre sion, Truth_Expre sion, Prf, Ctx_Expre sion, Variable_t, Theory_Expre sion, Large_Obj_Expre sion, Huge_Col_Expre sion, Class_Expre sion, Truth_Expre sion expre sion) Prf_p) : Sexp.t = (case x of
       PWeakening_prf (a0, a1) => Sexp.SNode ("PWeakening_prf", [enc_Truth_Expre_sion a0, enc_Prf a1])
     | PWeak_prf (a0, a1) => Sexp.SNode ("PWeak_prf", [enc_Ctx_Expre_sion a0, enc_Prf a1])
     | PInCtx_prf (a0, a1) => Sexp.SNode ("PInCtx_prf", [enc_Ctx_Expre_sion a0, enc_Prf a1])
@@ -178,7 +174,7 @@ structure Codec = struct
     | PIffFwd_prf => Sexp.SNode ("PIffFwd_prf", [])
     | PIffBwd_prf => Sexp.SNode ("PIffBwd_prf", [])
     | PIffIntro_prf => Sexp.SNode ("PIffIntro_prf", [])
-    | PKernelDef_prf (a0, a1) => Sexp.SNode ("PKernelDef_prf", [Sexp.string a0, Sexp.list (fn y => enc_LVariable_WEXPRESSION y) a1])
+    | PKernelDef_prf (a0, a1) => Sexp.SNode ("PKernelDef_prf", [Sexp.string a0, Sexp.list (fn y => enc_Variable_t y) a1])
     | PEqElemAx_prf => Sexp.SNode ("PEqElemAx_prf", [])
     | PHeredityAx_prf => Sexp.SNode ("PHeredityAx_prf", [])
     | PSizeLimElimAx_prf => Sexp.SNode ("PSizeLimElimAx_prf", [])
@@ -201,7 +197,7 @@ structure Codec = struct
   and enc_Variable_t (x : Variable_t) : Sexp.t = (case x of
       IVariable_t a0 => Sexp.SNode ("IVariable_t", [enc_Name_Expre_sion a0]))
   and enc_Prf_Expre (x : Prf_Expre) : Sexp.t = (case x of
-      Prf_Expre_id a0 => Sexp.SNode ("Prf_Expre_id", [enc_t52 a0]))
+      Prf_Expre_id a0 => Sexp.SNode ("Prf_Expre_id", [enc_t47 a0]))
   and enc_Prf_Expre_sion_expre_sion (x : Prf_Expre sion expre sion) : Sexp.t = (case x of
       EVar a0 => Sexp.SNode ("EVar", [enc_Variable_t a0])
     | EInject a0 => Sexp.SNode ("EInject", [enc_Prf_Expre_sion_expre a0])
@@ -212,7 +208,7 @@ structure Codec = struct
     | ELet (a0, a1, a2) => Sexp.SNode ("ELet", [enc_Prf_Expre_sion_expre_sion a0, enc_Large_Obj_Expre_sion a1, enc_Variable_t a2])
     | EIf (a0, a1, a2) => Sexp.SNode ("EIf", [enc_Truth_Expre_sion a0, enc_Prf_Expre_sion_expre_sion a1, enc_Prf_Expre_sion_expre_sion a2]))
   and enc_Stmt_Expre (x : Stmt_Expre) : Sexp.t = (case x of
-      HA a0 => Sexp.SNode ("HA", [enc_t55 a0]))
+      HA a0 => Sexp.SNode ("HA", [enc_t50 a0]))
   and enc_Stmt_Expre_sion_expre_sion (x : Stmt_Expre sion expre sion) : Sexp.t = (case x of
       EVar a0 => Sexp.SNode ("EVar", [enc_Variable_t a0])
     | EInject a0 => Sexp.SNode ("EInject", [enc_Stmt_Expre_sion_expre a0])
@@ -234,7 +230,7 @@ structure Codec = struct
     | ELet (a0, a1, a2) => Sexp.SNode ("ELet", [enc_Theory_Expre_sion_expre_sion a0, enc_Large_Obj_Expre_sion a1, enc_Variable_t a2])
     | EIf (a0, a1, a2) => Sexp.SNode ("EIf", [enc_Truth_Expre_sion a0, enc_Theory_Expre_sion_expre_sion a1, enc_Theory_Expre_sion_expre_sion a2]))
   and enc_Truth_Expre (x : Truth_Expre) : Sexp.t = (case x of
-      HP a0 => Sexp.SNode ("HP", [enc_t61 a0]))
+      HP a0 => Sexp.SNode ("HP", [enc_t56 a0]))
   and enc_Truth_Expre_sion_expre (x : Truth_Expre sion expre) : Sexp.t = (case x of
       HQuote a0 => Sexp.SNode ("HQuote", [enc_Truth_Expre_sion a0])
     | HSubst (a0, a1, a2) => Sexp.SNode ("HSubst", [enc_Truth_Expre_sion_expre_sion a0, enc_Large_Term_Expre_sion a1, enc_Variable_Expre_sion a2]))
@@ -248,7 +244,7 @@ structure Codec = struct
     | ELet (a0, a1, a2) => Sexp.SNode ("ELet", [enc_Truth_Expre_sion_expre_sion_expre_sion a0, enc_Large_Obj_Expre_sion a1, enc_Variable_t a2])
     | EIf (a0, a1, a2) => Sexp.SNode ("EIf", [enc_Truth_Expre_sion a0, enc_Truth_Expre_sion_expre_sion_expre_sion a1, enc_Truth_Expre_sion_expre_sion_expre_sion a2]))
   and enc_Class_Expre (x : Class_Expre) : Sexp.t = (case x of
-      HC a0 => Sexp.SNode ("HC", [enc_t65 a0]))
+      HC a0 => Sexp.SNode ("HC", [enc_t60 a0]))
   and enc_Class_Expre_sion_expre_sion (x : Class_Expre sion expre sion) : Sexp.t = (case x of
       EVar a0 => Sexp.SNode ("EVar", [enc_Variable_t a0])
     | EInject a0 => Sexp.SNode ("EInject", [enc_Class_Expre_sion_expre a0])
@@ -259,7 +255,7 @@ structure Codec = struct
     | ELet (a0, a1, a2) => Sexp.SNode ("ELet", [enc_Class_Expre_sion_expre_sion a0, enc_Large_Obj_Expre_sion a1, enc_Variable_t a2])
     | EIf (a0, a1, a2) => Sexp.SNode ("EIf", [enc_Truth_Expre_sion a0, enc_Class_Expre_sion_expre_sion a1, enc_Class_Expre_sion_expre_sion a2]))
   and enc_Large_Obj_Expre (x : Large_Obj_Expre) : Sexp.t = (case x of
-      HLO a0 => Sexp.SNode ("HLO", [enc_t68 a0]))
+      HLO a0 => Sexp.SNode ("HLO", [enc_t63 a0]))
   and enc_Large_Obj_Expre_sion_expre_sion (x : Large_Obj_Expre sion expre sion) : Sexp.t = (case x of
       EVar a0 => Sexp.SNode ("EVar", [enc_Variable_t a0])
     | EInject a0 => Sexp.SNode ("EInject", [enc_Large_Obj_Expre_sion_expre a0])
@@ -270,7 +266,7 @@ structure Codec = struct
     | ELet (a0, a1, a2) => Sexp.SNode ("ELet", [enc_Large_Obj_Expre_sion_expre_sion a0, enc_Large_Obj_Expre_sion a1, enc_Variable_t a2])
     | EIf (a0, a1, a2) => Sexp.SNode ("EIf", [enc_Truth_Expre_sion a0, enc_Large_Obj_Expre_sion_expre_sion a1, enc_Large_Obj_Expre_sion_expre_sion a2]))
   and enc_Large_Term_Expre (x : Large_Term_Expre) : Sexp.t = (case x of
-      HLT a0 => Sexp.SNode ("HLT", [enc_t71 a0]))
+      HLT a0 => Sexp.SNode ("HLT", [enc_t66 a0]))
   and enc_Large_Term_Expre_sion_expre_sion (x : Large_Term_Expre sion expre sion) : Sexp.t = (case x of
       EVar a0 => Sexp.SNode ("EVar", [enc_Variable_t a0])
     | EInject a0 => Sexp.SNode ("EInject", [enc_Large_Term_Expre_sion_expre a0])
@@ -281,7 +277,7 @@ structure Codec = struct
     | ELet (a0, a1, a2) => Sexp.SNode ("ELet", [enc_Large_Term_Expre_sion_expre_sion a0, enc_Large_Obj_Expre_sion a1, enc_Variable_t a2])
     | EIf (a0, a1, a2) => Sexp.SNode ("EIf", [enc_Truth_Expre_sion a0, enc_Large_Term_Expre_sion_expre_sion a1, enc_Large_Term_Expre_sion_expre_sion a2]))
   and enc_Small_Obj_Expre (x : Small_Obj_Expre) : Sexp.t = (case x of
-      HSO a0 => Sexp.SNode ("HSO", [enc_t74 a0]))
+      HSO a0 => Sexp.SNode ("HSO", [enc_t69 a0]))
   and enc_Small_Obj_Expre_sion_expre_sion (x : Small_Obj_Expre sion expre sion) : Sexp.t = (case x of
       EVar a0 => Sexp.SNode ("EVar", [enc_Variable_t a0])
     | EInject a0 => Sexp.SNode ("EInject", [enc_Small_Obj_Expre_sion_expre a0])
@@ -292,7 +288,7 @@ structure Codec = struct
     | ELet (a0, a1, a2) => Sexp.SNode ("ELet", [enc_Small_Obj_Expre_sion_expre_sion a0, enc_Large_Obj_Expre_sion a1, enc_Variable_t a2])
     | EIf (a0, a1, a2) => Sexp.SNode ("EIf", [enc_Truth_Expre_sion a0, enc_Small_Obj_Expre_sion_expre_sion a1, enc_Small_Obj_Expre_sion_expre_sion a2]))
   and enc_Small_Term_Expre (x : Small_Term_Expre) : Sexp.t = (case x of
-      HST a0 => Sexp.SNode ("HST", [enc_t77 a0]))
+      HST a0 => Sexp.SNode ("HST", [enc_t72 a0]))
   and enc_Small_Term_Expre_sion_expre_sion (x : Small_Term_Expre sion expre sion) : Sexp.t = (case x of
       EVar a0 => Sexp.SNode ("EVar", [enc_Variable_t a0])
     | EInject a0 => Sexp.SNode ("EInject", [enc_Small_Term_Expre_sion_expre a0])
@@ -303,7 +299,7 @@ structure Codec = struct
     | ELet (a0, a1, a2) => Sexp.SNode ("ELet", [enc_Small_Term_Expre_sion_expre_sion a0, enc_Large_Obj_Expre_sion a1, enc_Variable_t a2])
     | EIf (a0, a1, a2) => Sexp.SNode ("EIf", [enc_Truth_Expre_sion a0, enc_Small_Term_Expre_sion_expre_sion a1, enc_Small_Term_Expre_sion_expre_sion a2]))
   and enc_Huge_Col_Expre (x : Huge_Col_Expre) : Sexp.t = (case x of
-      HHI a0 => Sexp.SNode ("HHI", [enc_t80 a0]))
+      HHI a0 => Sexp.SNode ("HHI", [enc_t75 a0]))
   and enc_Huge_Col_Expre_sion_expre_sion (x : Huge_Col_Expre sion expre sion) : Sexp.t = (case x of
       EVar a0 => Sexp.SNode ("EVar", [enc_Variable_t a0])
     | EInject a0 => Sexp.SNode ("EInject", [enc_Huge_Col_Expre_sion_expre a0])
@@ -314,7 +310,7 @@ structure Codec = struct
     | ELet (a0, a1, a2) => Sexp.SNode ("ELet", [enc_Huge_Col_Expre_sion_expre_sion a0, enc_Large_Obj_Expre_sion a1, enc_Variable_t a2])
     | EIf (a0, a1, a2) => Sexp.SNode ("EIf", [enc_Truth_Expre_sion a0, enc_Huge_Col_Expre_sion_expre_sion a1, enc_Huge_Col_Expre_sion_expre_sion a2]))
   and enc_Small_Col_Expre (x : Small_Col_Expre) : Sexp.t = (case x of
-      HSI a0 => Sexp.SNode ("HSI", [enc_t83 a0]))
+      HSI a0 => Sexp.SNode ("HSI", [enc_t78 a0]))
   and enc_Small_Col_Expre_sion_expre_sion (x : Small_Col_Expre sion expre sion) : Sexp.t = (case x of
       EVar a0 => Sexp.SNode ("EVar", [enc_Variable_t a0])
     | EInject a0 => Sexp.SNode ("EInject", [enc_Small_Col_Expre_sion_expre a0])
@@ -324,16 +320,11 @@ structure Codec = struct
     | ESubst (a0, a1, a2) => Sexp.SNode ("ESubst", [enc_Small_Col_Expre_sion_expre_sion a0, enc_Large_Obj_Expre_sion a1, enc_Variable_t a2])
     | ELet (a0, a1, a2) => Sexp.SNode ("ELet", [enc_Small_Col_Expre_sion_expre_sion a0, enc_Large_Obj_Expre_sion a1, enc_Variable_t a2])
     | EIf (a0, a1, a2) => Sexp.SNode ("EIf", [enc_Truth_Expre_sion a0, enc_Small_Col_Expre_sion_expre_sion a1, enc_Small_Col_Expre_sion_expre_sion a2]))
-  and enc_t44 (x : (Truth_Expre sion LBound_t, Huge_Col_Expre sion) LPredicate_p) : Sexp.t = (case x of
-      LTpDef a0 => Sexp.SNode ("LTpDef", [enc_Truth_Expre_sion_LBound_t a0])
-    | LTpEmb a0 => Sexp.SNode ("LTpEmb", [enc_Huge_Col_Expre_sion a0]))
-  and enc_t45 (x : (Truth_Expre sion TyBound_t, Huge_Col_Expre sion) TyPredicate_p) : Sexp.t = (case x of
+  and enc_t42 (x : (Truth_Expre sion TyBound_t, Huge_Col_Expre sion) TyPredicate_p) : Sexp.t = (case x of
       TyTpDef a0 => Sexp.SNode ("TyTpDef", [enc_Truth_Expre_sion_TyBound_t a0])
     | TyTpEmb a0 => Sexp.SNode ("TyTpEmb", [enc_Huge_Col_Expre_sion a0]))
-  and enc_Truth_Expre_sion_LBound_t (x : Truth_Expre sion LBound_t) : Sexp.t = (case x of
-      LBound_id (a0, a1) => Sexp.SNode ("LBound_id", [enc_LVariable_WEXPRESSION a0, enc_Truth_Expre_sion a1]))
   and enc_Truth_Expre_erpxE_UnorderedList_Expre (x : Truth_Expre erpxE_UnorderedList_Expre) : Sexp.t = (case x of
-      HUL a0 => Sexp.SNode ("HUL", [enc_t87 a0]))
+      HUL a0 => Sexp.SNode ("HUL", [enc_t82 a0]))
   and enc_Truth_Expre_erpxE_UnorderedList_Expre_sion_expre_sion (x : Truth_Expre erpxE_UnorderedList_Expre sion expre sion) : Sexp.t = (case x of
       EVar a0 => Sexp.SNode ("EVar", [enc_Variable_t a0])
     | EInject a0 => Sexp.SNode ("EInject", [enc_Truth_Expre_erpxE_UnorderedList_Expre_sion_expre a0])
@@ -352,8 +343,6 @@ structure Codec = struct
     | ESubst (a0, a1, a2) => Sexp.SNode ("ESubst", [enc_Ctx_Expre_sion a0, enc_Large_Obj_Expre_sion a1, enc_Variable_t a2])
     | ELet (a0, a1, a2) => Sexp.SNode ("ELet", [enc_Ctx_Expre_sion a0, enc_Large_Obj_Expre_sion a1, enc_Variable_t a2])
     | EIf (a0, a1, a2) => Sexp.SNode ("EIf", [enc_Truth_Expre_sion a0, enc_Ctx_Expre_sion a1, enc_Ctx_Expre_sion a2]))
-  and enc_LVariable_WEXPRESSION (x : LVariable_WEXPRESSION) : Sexp.t = (case x of
-      LVariable_id a0 => Sexp.SNode ("LVariable_id", [enc_Variable_t a0]))
   and enc_Name_Expre_sion (x : Name_Expre sion) : Sexp.t = (case x of
       EVar a0 => Sexp.SNode ("EVar", [enc_Variable_t a0])
     | EInject a0 => Sexp.SNode ("EInject", [enc_Name_Expre a0])
@@ -363,7 +352,7 @@ structure Codec = struct
     | ESubst (a0, a1, a2) => Sexp.SNode ("ESubst", [enc_Name_Expre_sion a0, enc_Large_Obj_Expre_sion a1, enc_Variable_t a2])
     | ELet (a0, a1, a2) => Sexp.SNode ("ELet", [enc_Name_Expre_sion a0, enc_Large_Obj_Expre_sion a1, enc_Variable_t a2])
     | EIf (a0, a1, a2) => Sexp.SNode ("EIf", [enc_Truth_Expre_sion a0, enc_Name_Expre_sion a1, enc_Name_Expre_sion a2]))
-  and enc_t52 (x : (Stmt_Expre sion, Truth_Expre sion expre sion, Prf_Expre sion, Ctx_Expre sion expre sion, Variable_Expre sion, Theory_Expre sion expre sion, Large_Obj_Expre sion, Huge_Col_Expre sion, Class_Expre sion expre sion, LVariable_Expre sion, Truth_Expre sion expre sion expre sion, Truth_Expre sion expre sion expre erpxE_LBound_Expre sion) Prf_p) : Sexp.t = (case x of
+  and enc_t47 (x : (Stmt_Expre sion, Truth_Expre sion expre sion, Prf_Expre sion, Ctx_Expre sion expre sion, Variable_Expre sion, Theory_Expre sion expre sion, Large_Obj_Expre sion, Huge_Col_Expre sion, Class_Expre sion expre sion, Truth_Expre sion expre sion expre sion) Prf_p) : Sexp.t = (case x of
       PWeakening_prf (a0, a1) => Sexp.SNode ("PWeakening_prf", [enc_Truth_Expre_sion_expre_sion a0, enc_Prf_Expre_sion a1])
     | PWeak_prf (a0, a1) => Sexp.SNode ("PWeak_prf", [enc_Ctx_Expre_sion_expre_sion a0, enc_Prf_Expre_sion a1])
     | PInCtx_prf (a0, a1) => Sexp.SNode ("PInCtx_prf", [enc_Ctx_Expre_sion_expre_sion a0, enc_Prf_Expre_sion a1])
@@ -408,7 +397,7 @@ structure Codec = struct
     | PIffFwd_prf => Sexp.SNode ("PIffFwd_prf", [])
     | PIffBwd_prf => Sexp.SNode ("PIffBwd_prf", [])
     | PIffIntro_prf => Sexp.SNode ("PIffIntro_prf", [])
-    | PKernelDef_prf (a0, a1) => Sexp.SNode ("PKernelDef_prf", [Sexp.string a0, Sexp.list (fn y => enc_LVariable_Expre_sion y) a1])
+    | PKernelDef_prf (a0, a1) => Sexp.SNode ("PKernelDef_prf", [Sexp.string a0, Sexp.list (fn y => enc_Variable_Expre_sion y) a1])
     | PEqElemAx_prf => Sexp.SNode ("PEqElemAx_prf", [])
     | PHeredityAx_prf => Sexp.SNode ("PHeredityAx_prf", [])
     | PSizeLimElimAx_prf => Sexp.SNode ("PSizeLimElimAx_prf", [])
@@ -440,7 +429,7 @@ structure Codec = struct
     | ESubst (a0, a1, a2) => Sexp.SNode ("ESubst", [enc_Prf_Expre_sion_expre_sion_expre_sion a0, enc_Large_Obj_Expre_sion a1, enc_Variable_t a2])
     | ELet (a0, a1, a2) => Sexp.SNode ("ELet", [enc_Prf_Expre_sion_expre_sion_expre_sion a0, enc_Large_Obj_Expre_sion a1, enc_Variable_t a2])
     | EIf (a0, a1, a2) => Sexp.SNode ("EIf", [enc_Truth_Expre_sion a0, enc_Prf_Expre_sion_expre_sion_expre_sion a1, enc_Prf_Expre_sion_expre_sion_expre_sion a2]))
-  and enc_t55 (x : (Theory_Expre sion, Ctx_Expre sion, Truth_Expre sion expre sion) Stmt_p) : Sexp.t = (case x of
+  and enc_t50 (x : (Theory_Expre sion, Ctx_Expre sion, Truth_Expre sion expre sion) Stmt_p) : Sexp.t = (case x of
       ApStmt (a0, a1, a2) => Sexp.SNode ("ApStmt", [enc_Theory_Expre_sion a0, enc_Ctx_Expre_sion a1, enc_Truth_Expre_sion_expre_sion a2]))
   and enc_Stmt_Expre_sion_expre (x : Stmt_Expre sion expre) : Sexp.t = (case x of
       HQuote a0 => Sexp.SNode ("HQuote", [enc_Stmt_Expre_sion a0])
@@ -469,7 +458,7 @@ structure Codec = struct
     | ESubst (a0, a1, a2) => Sexp.SNode ("ESubst", [enc_Theory_Expre_sion_expre_sion_expre_sion a0, enc_Large_Obj_Expre_sion a1, enc_Variable_t a2])
     | ELet (a0, a1, a2) => Sexp.SNode ("ELet", [enc_Theory_Expre_sion_expre_sion_expre_sion a0, enc_Large_Obj_Expre_sion a1, enc_Variable_t a2])
     | EIf (a0, a1, a2) => Sexp.SNode ("EIf", [enc_Truth_Expre_sion a0, enc_Theory_Expre_sion_expre_sion_expre_sion a1, enc_Theory_Expre_sion_expre_sion_expre_sion a2]))
-  and enc_t61 (x : (Huge_Col_Expre sion, Truth_Expre sion, Stmt_Expre sion, Class_Expre sion, Fm_TyBound_t, Large_Obj_Expre sion, Large_Term_Expre sion, Variable_Expre sion, Fm_TyBound_Expre sion) Truth_p) : Sexp.t = (case x of
+  and enc_t56 (x : (Huge_Col_Expre sion, Truth_Expre sion, Stmt_Expre sion, Class_Expre sion, Fm_TyBound_t, Large_Obj_Expre sion, Large_Term_Expre sion, Variable_Expre sion, Fm_TyBound_Expre sion) Truth_p) : Sexp.t = (case x of
       TpBot => Sexp.SNode ("TpBot", [])
     | TpTop => Sexp.SNode ("TpTop", [])
     | TpNeg a0 => Sexp.SNode ("TpNeg", [enc_Truth_Expre_sion a0])
@@ -507,7 +496,7 @@ structure Codec = struct
     | ESubst (a0, a1, a2) => Sexp.SNode ("ESubst", [enc_Truth_Expre_sion_expre_sion_expre_sion_expre_sion a0, enc_Large_Obj_Expre_sion a1, enc_Variable_t a2])
     | ELet (a0, a1, a2) => Sexp.SNode ("ELet", [enc_Truth_Expre_sion_expre_sion_expre_sion_expre_sion a0, enc_Large_Obj_Expre_sion a1, enc_Variable_t a2])
     | EIf (a0, a1, a2) => Sexp.SNode ("EIf", [enc_Truth_Expre_sion a0, enc_Truth_Expre_sion_expre_sion_expre_sion_expre_sion a1, enc_Truth_Expre_sion_expre_sion_expre_sion_expre_sion a2]))
-  and enc_t65 (x : (Large_Obj_Expre sion, Class_Expre sion, Fm_TyBound_t, Large_Obj_Expre sion, Truth_Expre sion, Ctx_Expre sion, Large_Term_Expre sion) Class_p) : Sexp.t = (case x of
+  and enc_t60 (x : (Large_Obj_Expre sion, Class_Expre sion, Fm_TyBound_t, Large_Obj_Expre sion, Truth_Expre sion, Ctx_Expre sion, Large_Term_Expre sion) Class_p) : Sexp.t = (case x of
       CpSymbol (a0, a1, a2) => Sexp.SNode ("CpSymbol", [Sexp.string a0, Sexp.bool a1, Sexp.list (fn y => enc_Large_Obj_Expre_sion y) a2])
     | CpBinder (a0, a1) => Sexp.SNode ("CpBinder", [Sexp.string a0, enc_Fm_TyBound_t a1])
     | CpKappa a0 => Sexp.SNode ("CpKappa", [enc_Fm_TyBound_t a0])
@@ -528,7 +517,7 @@ structure Codec = struct
     | ESubst (a0, a1, a2) => Sexp.SNode ("ESubst", [enc_Class_Expre_sion_expre_sion_expre_sion a0, enc_Large_Obj_Expre_sion a1, enc_Variable_t a2])
     | ELet (a0, a1, a2) => Sexp.SNode ("ELet", [enc_Class_Expre_sion_expre_sion_expre_sion a0, enc_Large_Obj_Expre_sion a1, enc_Variable_t a2])
     | EIf (a0, a1, a2) => Sexp.SNode ("EIf", [enc_Truth_Expre_sion a0, enc_Class_Expre_sion_expre_sion_expre_sion a1, enc_Class_Expre_sion_expre_sion_expre_sion a2]))
-  and enc_t68 (x : (Variable_t, Class_Expre sion, Truth_Expre sion, Family_Expre sion, Huge_Col_Expre sion, Huge_Col_Expre sion, Small_Obj_Expre sion, Class_Expre sion expre sion, Truth_Expre sion expre sion, Theory_Expre sion) Large_Obj_p) : Sexp.t = (case x of
+  and enc_t63 (x : (Variable_t, Class_Expre sion, Truth_Expre sion, Family_Expre sion, Huge_Col_Expre sion, Huge_Col_Expre sion, Small_Obj_Expre sion, Class_Expre sion expre sion, Truth_Expre sion expre sion, Theory_Expre sion) Large_Obj_p) : Sexp.t = (case x of
       VFamily a0 => Sexp.SNode ("VFamily", [enc_Family_Expre_sion a0])
     | VClass a0 => Sexp.SNode ("VClass", [enc_Class_Expre_sion a0])
     | VClass_Expression a0 => Sexp.SNode ("VClass_Expression", [enc_Class_Expre_sion_expre_sion a0])
@@ -548,7 +537,7 @@ structure Codec = struct
     | ESubst (a0, a1, a2) => Sexp.SNode ("ESubst", [enc_Large_Obj_Expre_sion_expre_sion_expre_sion a0, enc_Large_Obj_Expre_sion a1, enc_Variable_t a2])
     | ELet (a0, a1, a2) => Sexp.SNode ("ELet", [enc_Large_Obj_Expre_sion_expre_sion_expre_sion a0, enc_Large_Obj_Expre_sion a1, enc_Variable_t a2])
     | EIf (a0, a1, a2) => Sexp.SNode ("EIf", [enc_Truth_Expre_sion a0, enc_Large_Obj_Expre_sion_expre_sion_expre_sion a1, enc_Large_Obj_Expre_sion_expre_sion_expre_sion a2]))
-  and enc_t71 (x : (Variable_Expre sion, Class_Expre sion expre sion, Truth_Expre sion expre sion, Family_Expre sion expre sion, Huge_Col_Expre sion expre sion, Huge_Col_Expre sion, Small_Term_Expre sion, Class_Expre sion expre sion expre sion, Truth_Expre sion expre sion expre sion, Theory_Expre sion expre sion) Large_Obj_p) : Sexp.t = (case x of
+  and enc_t66 (x : (Variable_Expre sion, Class_Expre sion expre sion, Truth_Expre sion expre sion, Family_Expre sion expre sion, Huge_Col_Expre sion expre sion, Huge_Col_Expre sion, Small_Term_Expre sion, Class_Expre sion expre sion expre sion, Truth_Expre sion expre sion expre sion, Theory_Expre sion expre sion) Large_Obj_p) : Sexp.t = (case x of
       VFamily a0 => Sexp.SNode ("VFamily", [enc_Family_Expre_sion_expre_sion a0])
     | VClass a0 => Sexp.SNode ("VClass", [enc_Class_Expre_sion_expre_sion a0])
     | VClass_Expression a0 => Sexp.SNode ("VClass_Expression", [enc_Class_Expre_sion_expre_sion_expre_sion a0])
@@ -568,7 +557,7 @@ structure Codec = struct
     | ESubst (a0, a1, a2) => Sexp.SNode ("ESubst", [enc_Large_Term_Expre_sion_expre_sion_expre_sion a0, enc_Large_Obj_Expre_sion a1, enc_Variable_t a2])
     | ELet (a0, a1, a2) => Sexp.SNode ("ELet", [enc_Large_Term_Expre_sion_expre_sion_expre_sion a0, enc_Large_Obj_Expre_sion a1, enc_Variable_t a2])
     | EIf (a0, a1, a2) => Sexp.SNode ("EIf", [enc_Truth_Expre_sion a0, enc_Large_Term_Expre_sion_expre_sion_expre_sion a1, enc_Large_Term_Expre_sion_expre_sion_expre_sion a2]))
-  and enc_t74 (x : (Small_Col_Expre sion, Class_Expre sion, Ctx_Expre sion, Unit_Expre sion, Bool_Expre sion, String_Expre sion, Prf_Expre sion, Restr_Expre sion, Stmt_Expre sion, Large_Obj_Expre sion, Large_Obj_Expre sion expre sion) Small_Obj_p) : Sexp.t = (case x of
+  and enc_t69 (x : (Small_Col_Expre sion, Class_Expre sion, Ctx_Expre sion, Unit_Expre sion, Bool_Expre sion, String_Expre sion, Prf_Expre sion, Restr_Expre sion, Stmt_Expre sion, Large_Obj_Expre sion, Large_Obj_Expre sion expre sion) Small_Obj_p) : Sexp.t = (case x of
       SDpUnit a0 => Sexp.SNode ("SDpUnit", [enc_Unit_Expre_sion a0])
     | SDpBool a0 => Sexp.SNode ("SDpBool", [enc_Bool_Expre_sion a0])
     | SDpString a0 => Sexp.SNode ("SDpString", [enc_String_Expre_sion a0])
@@ -591,7 +580,7 @@ structure Codec = struct
     | ESubst (a0, a1, a2) => Sexp.SNode ("ESubst", [enc_Small_Obj_Expre_sion_expre_sion_expre_sion a0, enc_Large_Obj_Expre_sion a1, enc_Variable_t a2])
     | ELet (a0, a1, a2) => Sexp.SNode ("ELet", [enc_Small_Obj_Expre_sion_expre_sion_expre_sion a0, enc_Large_Obj_Expre_sion a1, enc_Variable_t a2])
     | EIf (a0, a1, a2) => Sexp.SNode ("EIf", [enc_Truth_Expre_sion a0, enc_Small_Obj_Expre_sion_expre_sion_expre_sion a1, enc_Small_Obj_Expre_sion_expre_sion_expre_sion a2]))
-  and enc_t77 (x : (Small_Col_Expre sion expre sion, Class_Expre sion expre sion, Ctx_Expre sion expre sion, Unit_Expre sion expre sion, Bool_Expre sion expre sion, String_Expre sion expre sion, Prf_Expre sion expre sion, Restr_Expre sion expre sion, Stmt_Expre sion expre sion, Large_Obj_Expre sion expre sion, Large_Obj_Expre sion expre sion expre sion) Small_Obj_p) : Sexp.t = (case x of
+  and enc_t72 (x : (Small_Col_Expre sion expre sion, Class_Expre sion expre sion, Ctx_Expre sion expre sion, Unit_Expre sion expre sion, Bool_Expre sion expre sion, String_Expre sion expre sion, Prf_Expre sion expre sion, Restr_Expre sion expre sion, Stmt_Expre sion expre sion, Large_Obj_Expre sion expre sion, Large_Obj_Expre sion expre sion expre sion) Small_Obj_p) : Sexp.t = (case x of
       SDpUnit a0 => Sexp.SNode ("SDpUnit", [enc_Unit_Expre_sion_expre_sion a0])
     | SDpBool a0 => Sexp.SNode ("SDpBool", [enc_Bool_Expre_sion_expre_sion a0])
     | SDpString a0 => Sexp.SNode ("SDpString", [enc_String_Expre_sion_expre_sion a0])
@@ -614,14 +603,14 @@ structure Codec = struct
     | ESubst (a0, a1, a2) => Sexp.SNode ("ESubst", [enc_Small_Term_Expre_sion_expre_sion_expre_sion a0, enc_Large_Obj_Expre_sion a1, enc_Variable_t a2])
     | ELet (a0, a1, a2) => Sexp.SNode ("ELet", [enc_Small_Term_Expre_sion_expre_sion_expre_sion a0, enc_Large_Obj_Expre_sion a1, enc_Variable_t a2])
     | EIf (a0, a1, a2) => Sexp.SNode ("EIf", [enc_Truth_Expre_sion a0, enc_Small_Term_Expre_sion_expre_sion_expre_sion a1, enc_Small_Term_Expre_sion_expre_sion_expre_sion a2]))
-  and enc_t80 (x : (Huge_Col_Expre sion, Small_Col_Expre sion) Huge_Col_p) : Sexp.t = (case x of
+  and enc_t75 (x : (Huge_Col_Expre sion, Small_Col_Expre sion) Huge_Col_p) : Sexp.t = (case x of
       OpWoInPr => Sexp.SNode ("OpWoInPr", [])
     | OpLOST => Sexp.SNode ("OpLOST", [])
     | OpSet => Sexp.SNode ("OpSet", [])
     | OpClass => Sexp.SNode ("OpClass", [])
     | OpFamily => Sexp.SNode ("OpFamily", [])
     | OpSmall a0 => Sexp.SNode ("OpSmall", [enc_Small_Col_Expre_sion a0])
-    | OpConstructor a0 => Sexp.SNode ("OpConstructor", [enc_t126 a0]))
+    | OpConstructor a0 => Sexp.SNode ("OpConstructor", [enc_t120 a0]))
   and enc_Huge_Col_Expre_sion_expre (x : Huge_Col_Expre sion expre) : Sexp.t = (case x of
       HQuote a0 => Sexp.SNode ("HQuote", [enc_Huge_Col_Expre_sion a0])
     | HSubst (a0, a1, a2) => Sexp.SNode ("HSubst", [enc_Huge_Col_Expre_sion_expre_sion a0, enc_Large_Term_Expre_sion a1, enc_Variable_Expre_sion a2]))
@@ -634,8 +623,8 @@ structure Codec = struct
     | ESubst (a0, a1, a2) => Sexp.SNode ("ESubst", [enc_Huge_Col_Expre_sion_expre_sion_expre_sion a0, enc_Large_Obj_Expre_sion a1, enc_Variable_t a2])
     | ELet (a0, a1, a2) => Sexp.SNode ("ELet", [enc_Huge_Col_Expre_sion_expre_sion_expre_sion a0, enc_Large_Obj_Expre_sion a1, enc_Variable_t a2])
     | EIf (a0, a1, a2) => Sexp.SNode ("EIf", [enc_Truth_Expre_sion a0, enc_Huge_Col_Expre_sion_expre_sion_expre_sion a1, enc_Huge_Col_Expre_sion_expre_sion_expre_sion a2]))
-  and enc_t83 (x : (Huge_Col_Expre sion, Small_Col_Expre sion) Small_Col_p) : Sexp.t = (case x of
-      SYpConstructor a0 => Sexp.SNode ("SYpConstructor", [enc_t129 a0]))
+  and enc_t78 (x : (Huge_Col_Expre sion, Small_Col_Expre sion) Small_Col_p) : Sexp.t = (case x of
+      SYpConstructor a0 => Sexp.SNode ("SYpConstructor", [enc_t123 a0]))
   and enc_Small_Col_Expre_sion_expre (x : Small_Col_Expre sion expre) : Sexp.t = (case x of
       HQuote a0 => Sexp.SNode ("HQuote", [enc_Small_Col_Expre_sion a0])
     | HSubst (a0, a1, a2) => Sexp.SNode ("HSubst", [enc_Small_Col_Expre_sion_expre_sion a0, enc_Large_Term_Expre_sion a1, enc_Variable_Expre_sion a2]))
@@ -650,7 +639,7 @@ structure Codec = struct
     | EIf (a0, a1, a2) => Sexp.SNode ("EIf", [enc_Truth_Expre_sion a0, enc_Small_Col_Expre_sion_expre_sion_expre_sion a1, enc_Small_Col_Expre_sion_expre_sion_expre_sion a2]))
   and enc_Truth_Expre_sion_TyBound_t (x : Truth_Expre sion TyBound_t) : Sexp.t = (case x of
       TyBound_id (a0, a1) => Sexp.SNode ("TyBound_id", [enc_TyVariable_WEXPRESSION a0, enc_Truth_Expre_sion a1]))
-  and enc_t87 (x : (Truth_Expre sion, Truth_Expre erpxE_UnorderedList_Expre sion) List_p) : Sexp.t = (case x of
+  and enc_t82 (x : (Truth_Expre sion, Truth_Expre erpxE_UnorderedList_Expre sion) List_p) : Sexp.t = (case x of
       LpNil => Sexp.SNode ("LpNil", [])
     | LpCons (a0, a1) => Sexp.SNode ("LpCons", [enc_Truth_Expre_sion a0, enc_Truth_Expre_erpxE_UnorderedList_Expre_sion a1]))
   and enc_Truth_Expre_erpxE_UnorderedList_Expre_sion_expre (x : Truth_Expre erpxE_UnorderedList_Expre sion expre) : Sexp.t = (case x of
@@ -687,15 +676,6 @@ structure Codec = struct
     | ESubst (a0, a1, a2) => Sexp.SNode ("ESubst", [enc_Name_Expre_sion_expre_sion a0, enc_Large_Obj_Expre_sion a1, enc_Variable_t a2])
     | ELet (a0, a1, a2) => Sexp.SNode ("ELet", [enc_Name_Expre_sion_expre_sion a0, enc_Large_Obj_Expre_sion a1, enc_Variable_t a2])
     | EIf (a0, a1, a2) => Sexp.SNode ("EIf", [enc_Truth_Expre_sion a0, enc_Name_Expre_sion_expre_sion a1, enc_Name_Expre_sion_expre_sion a2]))
-  and enc_LVariable_Expre_sion (x : LVariable_Expre sion) : Sexp.t = (case x of
-      EVar a0 => Sexp.SNode ("EVar", [enc_Variable_t a0])
-    | EInject a0 => Sexp.SNode ("EInject", [enc_LVariable_Expre a0])
-    | EAnti a0 => Sexp.SNode ("EAnti", [enc_LVariable_Expre_sion_expre_sion a0])
-    | EEval a0 => Sexp.SNode ("EEval", [enc_LVariable_Expre_sion_expre_sion a0])
-    | ELOS a0 => Sexp.SNode ("ELOS", [enc_Large_Obj_Expre_sion a0])
-    | ESubst (a0, a1, a2) => Sexp.SNode ("ESubst", [enc_LVariable_Expre_sion a0, enc_Large_Obj_Expre_sion a1, enc_Variable_t a2])
-    | ELet (a0, a1, a2) => Sexp.SNode ("ELet", [enc_LVariable_Expre_sion a0, enc_Large_Obj_Expre_sion a1, enc_Variable_t a2])
-    | EIf (a0, a1, a2) => Sexp.SNode ("EIf", [enc_Truth_Expre_sion a0, enc_LVariable_Expre_sion a1, enc_LVariable_Expre_sion a2]))
   and enc_Prf_Expre_sion_expre_sion_expre (x : Prf_Expre sion expre sion expre) : Sexp.t = (case x of
       HQuote a0 => Sexp.SNode ("HQuote", [enc_Prf_Expre_sion_expre_sion a0])
     | HSubst (a0, a1, a2) => Sexp.SNode ("HSubst", [enc_Prf_Expre_sion_expre_sion_expre_sion a0, enc_Large_Term_Expre_sion a1, enc_Variable_Expre_sion a2]))
@@ -899,7 +879,7 @@ structure Codec = struct
     | ESubst (a0, a1, a2) => Sexp.SNode ("ESubst", [enc_Small_Term_Expre_sion_expre_sion_expre_sion_expre_sion a0, enc_Large_Obj_Expre_sion a1, enc_Variable_t a2])
     | ELet (a0, a1, a2) => Sexp.SNode ("ELet", [enc_Small_Term_Expre_sion_expre_sion_expre_sion_expre_sion a0, enc_Large_Obj_Expre_sion a1, enc_Variable_t a2])
     | EIf (a0, a1, a2) => Sexp.SNode ("EIf", [enc_Truth_Expre_sion a0, enc_Small_Term_Expre_sion_expre_sion_expre_sion_expre_sion a1, enc_Small_Term_Expre_sion_expre_sion_expre_sion_expre_sion a2]))
-  and enc_t126 (x : (Huge_Col_Expre sion, Huge_Col_Expre sion) Constructors) : Sexp.t = (case x of
+  and enc_t120 (x : (Huge_Col_Expre sion, Huge_Col_Expre sion) Constructors) : Sexp.t = (case x of
       U_WIP a0 => Sexp.SNode ("U_WIP", [Sexp.string a0])
     | UVoid => Sexp.SNode ("UVoid", [])
     | UUnit => Sexp.SNode ("UUnit", [])
@@ -935,7 +915,7 @@ structure Codec = struct
     | ESubst (a0, a1, a2) => Sexp.SNode ("ESubst", [enc_Huge_Col_Expre_sion_expre_sion_expre_sion_expre_sion a0, enc_Large_Obj_Expre_sion a1, enc_Variable_t a2])
     | ELet (a0, a1, a2) => Sexp.SNode ("ELet", [enc_Huge_Col_Expre_sion_expre_sion_expre_sion_expre_sion a0, enc_Large_Obj_Expre_sion a1, enc_Variable_t a2])
     | EIf (a0, a1, a2) => Sexp.SNode ("EIf", [enc_Truth_Expre_sion a0, enc_Huge_Col_Expre_sion_expre_sion_expre_sion_expre_sion a1, enc_Huge_Col_Expre_sion_expre_sion_expre_sion_expre_sion a2]))
-  and enc_t129 (x : (Small_Col_Expre sion, Huge_Col_Expre sion) Constructors) : Sexp.t = (case x of
+  and enc_t123 (x : (Small_Col_Expre sion, Huge_Col_Expre sion) Constructors) : Sexp.t = (case x of
       U_WIP a0 => Sexp.SNode ("U_WIP", [Sexp.string a0])
     | UVoid => Sexp.SNode ("UVoid", [])
     | UUnit => Sexp.SNode ("UUnit", [])
@@ -1011,17 +991,6 @@ structure Codec = struct
     | ESubst (a0, a1, a2) => Sexp.SNode ("ESubst", [enc_Name_Expre_sion_expre_sion_expre_sion a0, enc_Large_Obj_Expre_sion a1, enc_Variable_t a2])
     | ELet (a0, a1, a2) => Sexp.SNode ("ELet", [enc_Name_Expre_sion_expre_sion_expre_sion a0, enc_Large_Obj_Expre_sion a1, enc_Variable_t a2])
     | EIf (a0, a1, a2) => Sexp.SNode ("EIf", [enc_Truth_Expre_sion a0, enc_Name_Expre_sion_expre_sion_expre_sion a1, enc_Name_Expre_sion_expre_sion_expre_sion a2]))
-  and enc_LVariable_Expre (x : LVariable_Expre) : Sexp.t = (case x of
-      LVariable_Expre_id a0 => Sexp.SNode ("LVariable_Expre_id", [enc_Variable_Expre a0]))
-  and enc_LVariable_Expre_sion_expre_sion (x : LVariable_Expre sion expre sion) : Sexp.t = (case x of
-      EVar a0 => Sexp.SNode ("EVar", [enc_Variable_t a0])
-    | EInject a0 => Sexp.SNode ("EInject", [enc_LVariable_Expre_sion_expre a0])
-    | EAnti a0 => Sexp.SNode ("EAnti", [enc_LVariable_Expre_sion_expre_sion_expre_sion a0])
-    | EEval a0 => Sexp.SNode ("EEval", [enc_LVariable_Expre_sion_expre_sion_expre_sion a0])
-    | ELOS a0 => Sexp.SNode ("ELOS", [enc_Large_Obj_Expre_sion a0])
-    | ESubst (a0, a1, a2) => Sexp.SNode ("ESubst", [enc_LVariable_Expre_sion_expre_sion a0, enc_Large_Obj_Expre_sion a1, enc_Variable_t a2])
-    | ELet (a0, a1, a2) => Sexp.SNode ("ELet", [enc_LVariable_Expre_sion_expre_sion a0, enc_Large_Obj_Expre_sion a1, enc_Variable_t a2])
-    | EIf (a0, a1, a2) => Sexp.SNode ("EIf", [enc_Truth_Expre_sion a0, enc_LVariable_Expre_sion_expre_sion a1, enc_LVariable_Expre_sion_expre_sion a2]))
   and enc_Prf_Expre_sion_expre_sion_expre_sion_expre (x : Prf_Expre sion expre sion expre sion expre) : Sexp.t = (case x of
       HQuote a0 => Sexp.SNode ("HQuote", [enc_Prf_Expre_sion_expre_sion_expre_sion a0])
     | HSubst (a0, a1, a2) => Sexp.SNode ("HSubst", [enc_Prf_Expre_sion_expre_sion_expre_sion_expre_sion a0, enc_Large_Term_Expre_sion a1, enc_Variable_Expre_sion a2]))
@@ -1172,18 +1141,6 @@ structure Codec = struct
     | ESubst (a0, a1, a2) => Sexp.SNode ("ESubst", [enc_Name_Expre_sion_expre_sion_expre_sion_expre_sion a0, enc_Large_Obj_Expre_sion a1, enc_Variable_t a2])
     | ELet (a0, a1, a2) => Sexp.SNode ("ELet", [enc_Name_Expre_sion_expre_sion_expre_sion_expre_sion a0, enc_Large_Obj_Expre_sion a1, enc_Variable_t a2])
     | EIf (a0, a1, a2) => Sexp.SNode ("EIf", [enc_Truth_Expre_sion a0, enc_Name_Expre_sion_expre_sion_expre_sion_expre_sion a1, enc_Name_Expre_sion_expre_sion_expre_sion_expre_sion a2]))
-  and enc_LVariable_Expre_sion_expre (x : LVariable_Expre sion expre) : Sexp.t = (case x of
-      HQuote a0 => Sexp.SNode ("HQuote", [enc_LVariable_Expre_sion a0])
-    | HSubst (a0, a1, a2) => Sexp.SNode ("HSubst", [enc_LVariable_Expre_sion_expre_sion a0, enc_Large_Term_Expre_sion a1, enc_Variable_Expre_sion a2]))
-  and enc_LVariable_Expre_sion_expre_sion_expre_sion (x : LVariable_Expre sion expre sion expre sion) : Sexp.t = (case x of
-      EVar a0 => Sexp.SNode ("EVar", [enc_Variable_t a0])
-    | EInject a0 => Sexp.SNode ("EInject", [enc_LVariable_Expre_sion_expre_sion_expre a0])
-    | EAnti a0 => Sexp.SNode ("EAnti", [enc_LVariable_Expre_sion_expre_sion_expre_sion_expre_sion a0])
-    | EEval a0 => Sexp.SNode ("EEval", [enc_LVariable_Expre_sion_expre_sion_expre_sion_expre_sion a0])
-    | ELOS a0 => Sexp.SNode ("ELOS", [enc_Large_Obj_Expre_sion a0])
-    | ESubst (a0, a1, a2) => Sexp.SNode ("ESubst", [enc_LVariable_Expre_sion_expre_sion_expre_sion a0, enc_Large_Obj_Expre_sion a1, enc_Variable_t a2])
-    | ELet (a0, a1, a2) => Sexp.SNode ("ELet", [enc_LVariable_Expre_sion_expre_sion_expre_sion a0, enc_Large_Obj_Expre_sion a1, enc_Variable_t a2])
-    | EIf (a0, a1, a2) => Sexp.SNode ("EIf", [enc_Truth_Expre_sion a0, enc_LVariable_Expre_sion_expre_sion_expre_sion a1, enc_LVariable_Expre_sion_expre_sion_expre_sion a2]))
   and enc_Variable_Expre_sion_expre_sion_expre (x : Variable_Expre sion expre sion expre) : Sexp.t = (case x of
       HQuote a0 => Sexp.SNode ("HQuote", [enc_Variable_Expre_sion_expre_sion a0])
     | HSubst (a0, a1, a2) => Sexp.SNode ("HSubst", [enc_Variable_Expre_sion_expre_sion_expre_sion a0, enc_Large_Term_Expre_sion a1, enc_Variable_Expre_sion a2]))
@@ -1269,18 +1226,6 @@ structure Codec = struct
       HQuote a0 => Sexp.SNode ("HQuote", [enc_Name_Expre_sion_expre_sion_expre_sion a0])
     | HSubst (a0, a1, a2) => Sexp.SNode ("HSubst", [enc_Name_Expre_sion_expre_sion_expre_sion_expre_sion a0, enc_Large_Term_Expre_sion a1, enc_Variable_Expre_sion a2]))
   and enc_Name_Expre_sion_expre_sion_expre_sion_expre_sion_expre_sion (_ : Name_Expre sion expre sion expre sion expre sion expre sion) : Sexp.t = raise Sexp.Codec "metalevel above 3"
-  and enc_LVariable_Expre_sion_expre_sion_expre (x : LVariable_Expre sion expre sion expre) : Sexp.t = (case x of
-      HQuote a0 => Sexp.SNode ("HQuote", [enc_LVariable_Expre_sion_expre_sion a0])
-    | HSubst (a0, a1, a2) => Sexp.SNode ("HSubst", [enc_LVariable_Expre_sion_expre_sion_expre_sion a0, enc_Large_Term_Expre_sion a1, enc_Variable_Expre_sion a2]))
-  and enc_LVariable_Expre_sion_expre_sion_expre_sion_expre_sion (x : LVariable_Expre sion expre sion expre sion expre sion) : Sexp.t = (case x of
-      EVar a0 => Sexp.SNode ("EVar", [enc_Variable_t a0])
-    | EInject a0 => Sexp.SNode ("EInject", [enc_LVariable_Expre_sion_expre_sion_expre_sion_expre a0])
-    | EAnti a0 => Sexp.SNode ("EAnti", [enc_LVariable_Expre_sion_expre_sion_expre_sion_expre_sion_expre_sion a0])
-    | EEval a0 => Sexp.SNode ("EEval", [enc_LVariable_Expre_sion_expre_sion_expre_sion_expre_sion_expre_sion a0])
-    | ELOS a0 => Sexp.SNode ("ELOS", [enc_Large_Obj_Expre_sion a0])
-    | ESubst (a0, a1, a2) => Sexp.SNode ("ESubst", [enc_LVariable_Expre_sion_expre_sion_expre_sion_expre_sion a0, enc_Large_Obj_Expre_sion a1, enc_Variable_t a2])
-    | ELet (a0, a1, a2) => Sexp.SNode ("ELet", [enc_LVariable_Expre_sion_expre_sion_expre_sion_expre_sion a0, enc_Large_Obj_Expre_sion a1, enc_Variable_t a2])
-    | EIf (a0, a1, a2) => Sexp.SNode ("EIf", [enc_Truth_Expre_sion a0, enc_LVariable_Expre_sion_expre_sion_expre_sion_expre_sion a1, enc_LVariable_Expre_sion_expre_sion_expre_sion_expre_sion a2]))
   and enc_Variable_Expre_sion_expre_sion_expre_sion_expre (x : Variable_Expre sion expre sion expre sion expre) : Sexp.t = (case x of
       HQuote a0 => Sexp.SNode ("HQuote", [enc_Variable_Expre_sion_expre_sion_expre_sion a0])
     | HSubst (a0, a1, a2) => Sexp.SNode ("HSubst", [enc_Variable_Expre_sion_expre_sion_expre_sion_expre_sion a0, enc_Large_Term_Expre_sion a1, enc_Variable_Expre_sion a2]))
@@ -1305,13 +1250,9 @@ structure Codec = struct
       HQuote a0 => Sexp.SNode ("HQuote", [enc_Restr_Expre_sion_expre_sion_expre_sion a0])
     | HSubst (a0, a1, a2) => Sexp.SNode ("HSubst", [enc_Restr_Expre_sion_expre_sion_expre_sion_expre_sion a0, enc_Large_Term_Expre_sion a1, enc_Variable_Expre_sion a2]))
   and enc_Restr_Expre_sion_expre_sion_expre_sion_expre_sion_expre_sion (_ : Restr_Expre sion expre sion expre sion expre sion expre sion) : Sexp.t = raise Sexp.Codec "metalevel above 3"
-  and enc_LVariable_Expre_sion_expre_sion_expre_sion_expre (x : LVariable_Expre sion expre sion expre sion expre) : Sexp.t = (case x of
-      HQuote a0 => Sexp.SNode ("HQuote", [enc_LVariable_Expre_sion_expre_sion_expre_sion a0])
-    | HSubst (a0, a1, a2) => Sexp.SNode ("HSubst", [enc_LVariable_Expre_sion_expre_sion_expre_sion_expre_sion a0, enc_Large_Term_Expre_sion a1, enc_Variable_Expre_sion a2]))
-  and enc_LVariable_Expre_sion_expre_sion_expre_sion_expre_sion_expre_sion (_ : LVariable_Expre sion expre sion expre sion expre sion expre sion) : Sexp.t = raise Sexp.Codec "metalevel above 3"
   and dec_Prf (s : Sexp.t) : Prf =
     (case s of
-      Sexp.SNode ("Prf_id", [a0]) => Prf_id (dec_t19 a0)
+      Sexp.SNode ("Prf_id", [a0]) => Prf_id (dec_t17 a0)
     | _ => raise Sexp.Codec "Prf")
   and dec_Prf_Expre_sion (s : Sexp.t) : Prf_Expre sion =
     (case s of
@@ -1449,18 +1390,10 @@ structure Codec = struct
     | Sexp.SNode ("ELet", [a0, a1, a2]) => ELet (dec_Small_Col_Expre_sion a0, dec_Large_Obj_Expre_sion a1, dec_Variable_t a2)
     | Sexp.SNode ("EIf", [a0, a1, a2]) => EIf (dec_Truth_Expre_sion a0, dec_Small_Col_Expre_sion a1, dec_Small_Col_Expre_sion a2)
     | _ => raise Sexp.Codec "Small_Col_Expre_sion")
-  and dec_LPredicate_t (s : Sexp.t) : LPredicate_t =
-    (case s of
-      Sexp.SNode ("LPredicate_id", [a0]) => LPredicate_id (dec_t44 a0)
-    | _ => raise Sexp.Codec "LPredicate_t")
   and dec_TyPredicate_t (s : Sexp.t) : TyPredicate_t =
     (case s of
-      Sexp.SNode ("TyPredicate_id", [a0]) => TyPredicate_id (dec_t45 a0)
+      Sexp.SNode ("TyPredicate_id", [a0]) => TyPredicate_id (dec_t42 a0)
     | _ => raise Sexp.Codec "TyPredicate_t")
-  and dec_Fm_LBound_t (s : Sexp.t) : Fm_LBound_t =
-    (case s of
-      Sexp.SNode ("Fm_LBound_id", [a0]) => Fm_LBound_id (dec_Truth_Expre_sion_LBound_t a0)
-    | _ => raise Sexp.Codec "Fm_LBound_t")
   and dec_Truth_Expre_sion_UnorderedList_t (s : Sexp.t) : Truth_Expre sion UnorderedList_t =
     UnorderedList.check (Sexp.compareBy enc_Truth_Expre_sion) (case s of
       Sexp.SNode ("UnorderedList_id", [a0]) => UnorderedList_id (Sexp.to_list (fn y => dec_Truth_Expre_sion y) a0)
@@ -1476,7 +1409,7 @@ structure Codec = struct
     | Sexp.SNode ("ELet", [a0, a1, a2]) => ELet (dec_Truth_Expre_erpxE_UnorderedList_Expre_sion a0, dec_Large_Obj_Expre_sion a1, dec_Variable_t a2)
     | Sexp.SNode ("EIf", [a0, a1, a2]) => EIf (dec_Truth_Expre_sion a0, dec_Truth_Expre_erpxE_UnorderedList_Expre_sion a1, dec_Truth_Expre_erpxE_UnorderedList_Expre_sion a2)
     | _ => raise Sexp.Codec "Truth_Expre_erpxE_UnorderedList_Expre_sion")
-  and dec_t19 (s : Sexp.t) : (Stmt_Expre sion, Truth_Expre sion, Prf, Ctx_Expre sion, Variable_t, Theory_Expre sion, Large_Obj_Expre sion, Huge_Col_Expre sion, Class_Expre sion, LVariable_WEXPRESSION, Truth_Expre sion expre sion, Fm_TyBound_t) Prf_p =
+  and dec_t17 (s : Sexp.t) : (Stmt_Expre sion, Truth_Expre sion, Prf, Ctx_Expre sion, Variable_t, Theory_Expre sion, Large_Obj_Expre sion, Huge_Col_Expre sion, Class_Expre sion, Truth_Expre sion expre sion) Prf_p =
     (case s of
       Sexp.SNode ("PWeakening_prf", [a0, a1]) => PWeakening_prf (dec_Truth_Expre_sion a0, dec_Prf a1)
     | Sexp.SNode ("PWeak_prf", [a0, a1]) => PWeak_prf (dec_Ctx_Expre_sion a0, dec_Prf a1)
@@ -1522,7 +1455,7 @@ structure Codec = struct
     | Sexp.SNode ("PIffFwd_prf", []) => PIffFwd_prf
     | Sexp.SNode ("PIffBwd_prf", []) => PIffBwd_prf
     | Sexp.SNode ("PIffIntro_prf", []) => PIffIntro_prf
-    | Sexp.SNode ("PKernelDef_prf", [a0, a1]) => PKernelDef_prf (Sexp.to_string a0, Sexp.to_list (fn y => dec_LVariable_WEXPRESSION y) a1)
+    | Sexp.SNode ("PKernelDef_prf", [a0, a1]) => PKernelDef_prf (Sexp.to_string a0, Sexp.to_list (fn y => dec_Variable_t y) a1)
     | Sexp.SNode ("PEqElemAx_prf", []) => PEqElemAx_prf
     | Sexp.SNode ("PHeredityAx_prf", []) => PHeredityAx_prf
     | Sexp.SNode ("PSizeLimElimAx_prf", []) => PSizeLimElimAx_prf
@@ -1542,14 +1475,14 @@ structure Codec = struct
     | Sexp.SNode ("PAlias_prf", [a0, a1, a2]) => PAlias_prf (Sexp.to_string a0, Sexp.to_list (fn y => dec_Prf y) a1, dec_Prf a2)
     | Sexp.SNode ("PSlot_prf", [a0]) => PSlot_prf (Sexp.to_int a0)
     | Sexp.SNode ("PReflDec_prf", [a0]) => PReflDec_prf (dec_Truth_Expre_sion a0)
-    | _ => raise Sexp.Codec "t19")
+    | _ => raise Sexp.Codec "t17")
   and dec_Variable_t (s : Sexp.t) : Variable_t =
     (case s of
       Sexp.SNode ("IVariable_t", [a0]) => IVariable_t (dec_Name_Expre_sion a0)
     | _ => raise Sexp.Codec "Variable_t")
   and dec_Prf_Expre (s : Sexp.t) : Prf_Expre =
     (case s of
-      Sexp.SNode ("Prf_Expre_id", [a0]) => Prf_Expre_id (dec_t52 a0)
+      Sexp.SNode ("Prf_Expre_id", [a0]) => Prf_Expre_id (dec_t47 a0)
     | _ => raise Sexp.Codec "Prf_Expre")
   and dec_Prf_Expre_sion_expre_sion (s : Sexp.t) : Prf_Expre sion expre sion =
     (case s of
@@ -1564,7 +1497,7 @@ structure Codec = struct
     | _ => raise Sexp.Codec "Prf_Expre_sion_expre_sion")
   and dec_Stmt_Expre (s : Sexp.t) : Stmt_Expre =
     (case s of
-      Sexp.SNode ("HA", [a0]) => HA (dec_t55 a0)
+      Sexp.SNode ("HA", [a0]) => HA (dec_t50 a0)
     | _ => raise Sexp.Codec "Stmt_Expre")
   and dec_Stmt_Expre_sion_expre_sion (s : Sexp.t) : Stmt_Expre sion expre sion =
     (case s of
@@ -1594,7 +1527,7 @@ structure Codec = struct
     | _ => raise Sexp.Codec "Theory_Expre_sion_expre_sion")
   and dec_Truth_Expre (s : Sexp.t) : Truth_Expre =
     (case s of
-      Sexp.SNode ("HP", [a0]) => HP (dec_t61 a0)
+      Sexp.SNode ("HP", [a0]) => HP (dec_t56 a0)
     | _ => raise Sexp.Codec "Truth_Expre")
   and dec_Truth_Expre_sion_expre (s : Sexp.t) : Truth_Expre sion expre =
     (case s of
@@ -1614,7 +1547,7 @@ structure Codec = struct
     | _ => raise Sexp.Codec "Truth_Expre_sion_expre_sion_expre_sion")
   and dec_Class_Expre (s : Sexp.t) : Class_Expre =
     (case s of
-      Sexp.SNode ("HC", [a0]) => HC (dec_t65 a0)
+      Sexp.SNode ("HC", [a0]) => HC (dec_t60 a0)
     | _ => raise Sexp.Codec "Class_Expre")
   and dec_Class_Expre_sion_expre_sion (s : Sexp.t) : Class_Expre sion expre sion =
     (case s of
@@ -1629,7 +1562,7 @@ structure Codec = struct
     | _ => raise Sexp.Codec "Class_Expre_sion_expre_sion")
   and dec_Large_Obj_Expre (s : Sexp.t) : Large_Obj_Expre =
     (case s of
-      Sexp.SNode ("HLO", [a0]) => HLO (dec_t68 a0)
+      Sexp.SNode ("HLO", [a0]) => HLO (dec_t63 a0)
     | _ => raise Sexp.Codec "Large_Obj_Expre")
   and dec_Large_Obj_Expre_sion_expre_sion (s : Sexp.t) : Large_Obj_Expre sion expre sion =
     (case s of
@@ -1644,7 +1577,7 @@ structure Codec = struct
     | _ => raise Sexp.Codec "Large_Obj_Expre_sion_expre_sion")
   and dec_Large_Term_Expre (s : Sexp.t) : Large_Term_Expre =
     (case s of
-      Sexp.SNode ("HLT", [a0]) => HLT (dec_t71 a0)
+      Sexp.SNode ("HLT", [a0]) => HLT (dec_t66 a0)
     | _ => raise Sexp.Codec "Large_Term_Expre")
   and dec_Large_Term_Expre_sion_expre_sion (s : Sexp.t) : Large_Term_Expre sion expre sion =
     (case s of
@@ -1659,7 +1592,7 @@ structure Codec = struct
     | _ => raise Sexp.Codec "Large_Term_Expre_sion_expre_sion")
   and dec_Small_Obj_Expre (s : Sexp.t) : Small_Obj_Expre =
     (case s of
-      Sexp.SNode ("HSO", [a0]) => HSO (dec_t74 a0)
+      Sexp.SNode ("HSO", [a0]) => HSO (dec_t69 a0)
     | _ => raise Sexp.Codec "Small_Obj_Expre")
   and dec_Small_Obj_Expre_sion_expre_sion (s : Sexp.t) : Small_Obj_Expre sion expre sion =
     (case s of
@@ -1674,7 +1607,7 @@ structure Codec = struct
     | _ => raise Sexp.Codec "Small_Obj_Expre_sion_expre_sion")
   and dec_Small_Term_Expre (s : Sexp.t) : Small_Term_Expre =
     (case s of
-      Sexp.SNode ("HST", [a0]) => HST (dec_t77 a0)
+      Sexp.SNode ("HST", [a0]) => HST (dec_t72 a0)
     | _ => raise Sexp.Codec "Small_Term_Expre")
   and dec_Small_Term_Expre_sion_expre_sion (s : Sexp.t) : Small_Term_Expre sion expre sion =
     (case s of
@@ -1689,7 +1622,7 @@ structure Codec = struct
     | _ => raise Sexp.Codec "Small_Term_Expre_sion_expre_sion")
   and dec_Huge_Col_Expre (s : Sexp.t) : Huge_Col_Expre =
     (case s of
-      Sexp.SNode ("HHI", [a0]) => HHI (dec_t80 a0)
+      Sexp.SNode ("HHI", [a0]) => HHI (dec_t75 a0)
     | _ => raise Sexp.Codec "Huge_Col_Expre")
   and dec_Huge_Col_Expre_sion_expre_sion (s : Sexp.t) : Huge_Col_Expre sion expre sion =
     (case s of
@@ -1704,7 +1637,7 @@ structure Codec = struct
     | _ => raise Sexp.Codec "Huge_Col_Expre_sion_expre_sion")
   and dec_Small_Col_Expre (s : Sexp.t) : Small_Col_Expre =
     (case s of
-      Sexp.SNode ("HSI", [a0]) => HSI (dec_t83 a0)
+      Sexp.SNode ("HSI", [a0]) => HSI (dec_t78 a0)
     | _ => raise Sexp.Codec "Small_Col_Expre")
   and dec_Small_Col_Expre_sion_expre_sion (s : Sexp.t) : Small_Col_Expre sion expre sion =
     (case s of
@@ -1717,23 +1650,14 @@ structure Codec = struct
     | Sexp.SNode ("ELet", [a0, a1, a2]) => ELet (dec_Small_Col_Expre_sion_expre_sion a0, dec_Large_Obj_Expre_sion a1, dec_Variable_t a2)
     | Sexp.SNode ("EIf", [a0, a1, a2]) => EIf (dec_Truth_Expre_sion a0, dec_Small_Col_Expre_sion_expre_sion a1, dec_Small_Col_Expre_sion_expre_sion a2)
     | _ => raise Sexp.Codec "Small_Col_Expre_sion_expre_sion")
-  and dec_t44 (s : Sexp.t) : (Truth_Expre sion LBound_t, Huge_Col_Expre sion) LPredicate_p =
-    (case s of
-      Sexp.SNode ("LTpDef", [a0]) => LTpDef (dec_Truth_Expre_sion_LBound_t a0)
-    | Sexp.SNode ("LTpEmb", [a0]) => LTpEmb (dec_Huge_Col_Expre_sion a0)
-    | _ => raise Sexp.Codec "t44")
-  and dec_t45 (s : Sexp.t) : (Truth_Expre sion TyBound_t, Huge_Col_Expre sion) TyPredicate_p =
+  and dec_t42 (s : Sexp.t) : (Truth_Expre sion TyBound_t, Huge_Col_Expre sion) TyPredicate_p =
     (case s of
       Sexp.SNode ("TyTpDef", [a0]) => TyTpDef (dec_Truth_Expre_sion_TyBound_t a0)
     | Sexp.SNode ("TyTpEmb", [a0]) => TyTpEmb (dec_Huge_Col_Expre_sion a0)
-    | _ => raise Sexp.Codec "t45")
-  and dec_Truth_Expre_sion_LBound_t (s : Sexp.t) : Truth_Expre sion LBound_t =
-    (case s of
-      Sexp.SNode ("LBound_id", [a0, a1]) => LBound_id (dec_LVariable_WEXPRESSION a0, dec_Truth_Expre_sion a1)
-    | _ => raise Sexp.Codec "Truth_Expre_sion_LBound_t")
+    | _ => raise Sexp.Codec "t42")
   and dec_Truth_Expre_erpxE_UnorderedList_Expre (s : Sexp.t) : Truth_Expre erpxE_UnorderedList_Expre =
     UnorderedList.checkExpre (Sexp.compareBy enc_Truth_Expre_sion) (case s of
-      Sexp.SNode ("HUL", [a0]) => HUL (dec_t87 a0)
+      Sexp.SNode ("HUL", [a0]) => HUL (dec_t82 a0)
     | _ => raise Sexp.Codec "Truth_Expre_erpxE_UnorderedList_Expre")
   and dec_Truth_Expre_erpxE_UnorderedList_Expre_sion_expre_sion (s : Sexp.t) : Truth_Expre erpxE_UnorderedList_Expre sion expre sion =
     (case s of
@@ -1757,10 +1681,6 @@ structure Codec = struct
     | Sexp.SNode ("ELet", [a0, a1, a2]) => ELet (dec_Ctx_Expre_sion a0, dec_Large_Obj_Expre_sion a1, dec_Variable_t a2)
     | Sexp.SNode ("EIf", [a0, a1, a2]) => EIf (dec_Truth_Expre_sion a0, dec_Ctx_Expre_sion a1, dec_Ctx_Expre_sion a2)
     | _ => raise Sexp.Codec "Ctx_Expre_sion")
-  and dec_LVariable_WEXPRESSION (s : Sexp.t) : LVariable_WEXPRESSION =
-    (case s of
-      Sexp.SNode ("LVariable_id", [a0]) => LVariable_id (dec_Variable_t a0)
-    | _ => raise Sexp.Codec "LVariable_WEXPRESSION")
   and dec_Name_Expre_sion (s : Sexp.t) : Name_Expre sion =
     (case s of
       Sexp.SNode ("EVar", [a0]) => EVar (dec_Variable_t a0)
@@ -1772,7 +1692,7 @@ structure Codec = struct
     | Sexp.SNode ("ELet", [a0, a1, a2]) => ELet (dec_Name_Expre_sion a0, dec_Large_Obj_Expre_sion a1, dec_Variable_t a2)
     | Sexp.SNode ("EIf", [a0, a1, a2]) => EIf (dec_Truth_Expre_sion a0, dec_Name_Expre_sion a1, dec_Name_Expre_sion a2)
     | _ => raise Sexp.Codec "Name_Expre_sion")
-  and dec_t52 (s : Sexp.t) : (Stmt_Expre sion, Truth_Expre sion expre sion, Prf_Expre sion, Ctx_Expre sion expre sion, Variable_Expre sion, Theory_Expre sion expre sion, Large_Obj_Expre sion, Huge_Col_Expre sion, Class_Expre sion expre sion, LVariable_Expre sion, Truth_Expre sion expre sion expre sion, Truth_Expre sion expre sion expre erpxE_LBound_Expre sion) Prf_p =
+  and dec_t47 (s : Sexp.t) : (Stmt_Expre sion, Truth_Expre sion expre sion, Prf_Expre sion, Ctx_Expre sion expre sion, Variable_Expre sion, Theory_Expre sion expre sion, Large_Obj_Expre sion, Huge_Col_Expre sion, Class_Expre sion expre sion, Truth_Expre sion expre sion expre sion) Prf_p =
     (case s of
       Sexp.SNode ("PWeakening_prf", [a0, a1]) => PWeakening_prf (dec_Truth_Expre_sion_expre_sion a0, dec_Prf_Expre_sion a1)
     | Sexp.SNode ("PWeak_prf", [a0, a1]) => PWeak_prf (dec_Ctx_Expre_sion_expre_sion a0, dec_Prf_Expre_sion a1)
@@ -1818,7 +1738,7 @@ structure Codec = struct
     | Sexp.SNode ("PIffFwd_prf", []) => PIffFwd_prf
     | Sexp.SNode ("PIffBwd_prf", []) => PIffBwd_prf
     | Sexp.SNode ("PIffIntro_prf", []) => PIffIntro_prf
-    | Sexp.SNode ("PKernelDef_prf", [a0, a1]) => PKernelDef_prf (Sexp.to_string a0, Sexp.to_list (fn y => dec_LVariable_Expre_sion y) a1)
+    | Sexp.SNode ("PKernelDef_prf", [a0, a1]) => PKernelDef_prf (Sexp.to_string a0, Sexp.to_list (fn y => dec_Variable_Expre_sion y) a1)
     | Sexp.SNode ("PEqElemAx_prf", []) => PEqElemAx_prf
     | Sexp.SNode ("PHeredityAx_prf", []) => PHeredityAx_prf
     | Sexp.SNode ("PSizeLimElimAx_prf", []) => PSizeLimElimAx_prf
@@ -1838,7 +1758,7 @@ structure Codec = struct
     | Sexp.SNode ("PAlias_prf", [a0, a1, a2]) => PAlias_prf (Sexp.to_string a0, Sexp.to_list (fn y => dec_Prf_Expre_sion y) a1, dec_Prf_Expre_sion a2)
     | Sexp.SNode ("PSlot_prf", [a0]) => PSlot_prf (Sexp.to_int a0)
     | Sexp.SNode ("PReflDec_prf", [a0]) => PReflDec_prf (dec_Truth_Expre_sion_expre_sion a0)
-    | _ => raise Sexp.Codec "t52")
+    | _ => raise Sexp.Codec "t47")
   and dec_Prf_Expre_sion_expre (s : Sexp.t) : Prf_Expre sion expre =
     (case s of
       Sexp.SNode ("HQuote", [a0]) => HQuote (dec_Prf_Expre_sion a0)
@@ -1855,10 +1775,10 @@ structure Codec = struct
     | Sexp.SNode ("ELet", [a0, a1, a2]) => ELet (dec_Prf_Expre_sion_expre_sion_expre_sion a0, dec_Large_Obj_Expre_sion a1, dec_Variable_t a2)
     | Sexp.SNode ("EIf", [a0, a1, a2]) => EIf (dec_Truth_Expre_sion a0, dec_Prf_Expre_sion_expre_sion_expre_sion a1, dec_Prf_Expre_sion_expre_sion_expre_sion a2)
     | _ => raise Sexp.Codec "Prf_Expre_sion_expre_sion_expre_sion")
-  and dec_t55 (s : Sexp.t) : (Theory_Expre sion, Ctx_Expre sion, Truth_Expre sion expre sion) Stmt_p =
+  and dec_t50 (s : Sexp.t) : (Theory_Expre sion, Ctx_Expre sion, Truth_Expre sion expre sion) Stmt_p =
     (case s of
       Sexp.SNode ("ApStmt", [a0, a1, a2]) => ApStmt (dec_Theory_Expre_sion a0, dec_Ctx_Expre_sion a1, dec_Truth_Expre_sion_expre_sion a2)
-    | _ => raise Sexp.Codec "t55")
+    | _ => raise Sexp.Codec "t50")
   and dec_Stmt_Expre_sion_expre (s : Sexp.t) : Stmt_Expre sion expre =
     (case s of
       Sexp.SNode ("HQuote", [a0]) => HQuote (dec_Stmt_Expre_sion a0)
@@ -1896,7 +1816,7 @@ structure Codec = struct
     | Sexp.SNode ("ELet", [a0, a1, a2]) => ELet (dec_Theory_Expre_sion_expre_sion_expre_sion a0, dec_Large_Obj_Expre_sion a1, dec_Variable_t a2)
     | Sexp.SNode ("EIf", [a0, a1, a2]) => EIf (dec_Truth_Expre_sion a0, dec_Theory_Expre_sion_expre_sion_expre_sion a1, dec_Theory_Expre_sion_expre_sion_expre_sion a2)
     | _ => raise Sexp.Codec "Theory_Expre_sion_expre_sion_expre_sion")
-  and dec_t61 (s : Sexp.t) : (Huge_Col_Expre sion, Truth_Expre sion, Stmt_Expre sion, Class_Expre sion, Fm_TyBound_t, Large_Obj_Expre sion, Large_Term_Expre sion, Variable_Expre sion, Fm_TyBound_Expre sion) Truth_p =
+  and dec_t56 (s : Sexp.t) : (Huge_Col_Expre sion, Truth_Expre sion, Stmt_Expre sion, Class_Expre sion, Fm_TyBound_t, Large_Obj_Expre sion, Large_Term_Expre sion, Variable_Expre sion, Fm_TyBound_Expre sion) Truth_p =
     (case s of
       Sexp.SNode ("TpBot", []) => TpBot
     | Sexp.SNode ("TpTop", []) => TpTop
@@ -1914,7 +1834,7 @@ structure Codec = struct
     | Sexp.SNode ("TpFFI", [a0, a1, a2]) => TpFFI (dec_Large_Term_Expre_sion a0, dec_Large_Term_Expre_sion a1, dec_Variable_Expre_sion a2)
     | Sexp.SNode ("TpIFV", [a0, a1]) => TpIFV (dec_Variable_Expre_sion a0, dec_Large_Term_Expre_sion a1)
     | Sexp.SNode ("TpCtxIFV", [a0, a1]) => TpCtxIFV (dec_Variable_Expre_sion a0, dec_Large_Obj_Expre_sion a1)
-    | _ => raise Sexp.Codec "t61")
+    | _ => raise Sexp.Codec "t56")
   and dec_Variable_Expre_sion (s : Sexp.t) : Variable_Expre sion =
     (case s of
       Sexp.SNode ("EVar", [a0]) => EVar (dec_Variable_t a0)
@@ -1942,7 +1862,7 @@ structure Codec = struct
     | Sexp.SNode ("ELet", [a0, a1, a2]) => ELet (dec_Truth_Expre_sion_expre_sion_expre_sion_expre_sion a0, dec_Large_Obj_Expre_sion a1, dec_Variable_t a2)
     | Sexp.SNode ("EIf", [a0, a1, a2]) => EIf (dec_Truth_Expre_sion a0, dec_Truth_Expre_sion_expre_sion_expre_sion_expre_sion a1, dec_Truth_Expre_sion_expre_sion_expre_sion_expre_sion a2)
     | _ => raise Sexp.Codec "Truth_Expre_sion_expre_sion_expre_sion_expre_sion")
-  and dec_t65 (s : Sexp.t) : (Large_Obj_Expre sion, Class_Expre sion, Fm_TyBound_t, Large_Obj_Expre sion, Truth_Expre sion, Ctx_Expre sion, Large_Term_Expre sion) Class_p =
+  and dec_t60 (s : Sexp.t) : (Large_Obj_Expre sion, Class_Expre sion, Fm_TyBound_t, Large_Obj_Expre sion, Truth_Expre sion, Ctx_Expre sion, Large_Term_Expre sion) Class_p =
     (case s of
       Sexp.SNode ("CpSymbol", [a0, a1, a2]) => CpSymbol (Sexp.to_string a0, Sexp.to_bool a1, Sexp.to_list (fn y => dec_Large_Obj_Expre_sion y) a2)
     | Sexp.SNode ("CpBinder", [a0, a1]) => CpBinder (Sexp.to_string a0, dec_Fm_TyBound_t a1)
@@ -1952,7 +1872,7 @@ structure Codec = struct
     | Sexp.SNode ("CpEnc", [a0]) => CpEnc (dec_Large_Obj_Expre_sion a0)
     | Sexp.SNode ("CpFV", [a0]) => CpFV (dec_Large_Term_Expre_sion a0)
     | Sexp.SNode ("CpCtxFV", [a0]) => CpCtxFV (dec_Ctx_Expre_sion a0)
-    | _ => raise Sexp.Codec "t65")
+    | _ => raise Sexp.Codec "t60")
   and dec_Class_Expre_sion_expre (s : Sexp.t) : Class_Expre sion expre =
     (case s of
       Sexp.SNode ("HQuote", [a0]) => HQuote (dec_Class_Expre_sion a0)
@@ -1969,7 +1889,7 @@ structure Codec = struct
     | Sexp.SNode ("ELet", [a0, a1, a2]) => ELet (dec_Class_Expre_sion_expre_sion_expre_sion a0, dec_Large_Obj_Expre_sion a1, dec_Variable_t a2)
     | Sexp.SNode ("EIf", [a0, a1, a2]) => EIf (dec_Truth_Expre_sion a0, dec_Class_Expre_sion_expre_sion_expre_sion a1, dec_Class_Expre_sion_expre_sion_expre_sion a2)
     | _ => raise Sexp.Codec "Class_Expre_sion_expre_sion_expre_sion")
-  and dec_t68 (s : Sexp.t) : (Variable_t, Class_Expre sion, Truth_Expre sion, Family_Expre sion, Huge_Col_Expre sion, Huge_Col_Expre sion, Small_Obj_Expre sion, Class_Expre sion expre sion, Truth_Expre sion expre sion, Theory_Expre sion) Large_Obj_p =
+  and dec_t63 (s : Sexp.t) : (Variable_t, Class_Expre sion, Truth_Expre sion, Family_Expre sion, Huge_Col_Expre sion, Huge_Col_Expre sion, Small_Obj_Expre sion, Class_Expre sion expre sion, Truth_Expre sion expre sion, Theory_Expre sion) Large_Obj_p =
     (case s of
       Sexp.SNode ("VFamily", [a0]) => VFamily (dec_Family_Expre_sion a0)
     | Sexp.SNode ("VClass", [a0]) => VClass (dec_Class_Expre_sion a0)
@@ -1978,7 +1898,7 @@ structure Codec = struct
     | Sexp.SNode ("VTheory", [a0]) => VTheory (dec_Theory_Expre_sion a0)
     | Sexp.SNode ("VSmall_Obj", [a0]) => VSmall_Obj (dec_Small_Obj_Expre_sion a0)
     | Sexp.SNode ("VTruth", [a0]) => VTruth (dec_Truth_Expre_sion a0)
-    | _ => raise Sexp.Codec "t68")
+    | _ => raise Sexp.Codec "t63")
   and dec_Large_Obj_Expre_sion_expre (s : Sexp.t) : Large_Obj_Expre sion expre =
     (case s of
       Sexp.SNode ("HQuote", [a0]) => HQuote (dec_Large_Obj_Expre_sion a0)
@@ -1995,7 +1915,7 @@ structure Codec = struct
     | Sexp.SNode ("ELet", [a0, a1, a2]) => ELet (dec_Large_Obj_Expre_sion_expre_sion_expre_sion a0, dec_Large_Obj_Expre_sion a1, dec_Variable_t a2)
     | Sexp.SNode ("EIf", [a0, a1, a2]) => EIf (dec_Truth_Expre_sion a0, dec_Large_Obj_Expre_sion_expre_sion_expre_sion a1, dec_Large_Obj_Expre_sion_expre_sion_expre_sion a2)
     | _ => raise Sexp.Codec "Large_Obj_Expre_sion_expre_sion_expre_sion")
-  and dec_t71 (s : Sexp.t) : (Variable_Expre sion, Class_Expre sion expre sion, Truth_Expre sion expre sion, Family_Expre sion expre sion, Huge_Col_Expre sion expre sion, Huge_Col_Expre sion, Small_Term_Expre sion, Class_Expre sion expre sion expre sion, Truth_Expre sion expre sion expre sion, Theory_Expre sion expre sion) Large_Obj_p =
+  and dec_t66 (s : Sexp.t) : (Variable_Expre sion, Class_Expre sion expre sion, Truth_Expre sion expre sion, Family_Expre sion expre sion, Huge_Col_Expre sion expre sion, Huge_Col_Expre sion, Small_Term_Expre sion, Class_Expre sion expre sion expre sion, Truth_Expre sion expre sion expre sion, Theory_Expre sion expre sion) Large_Obj_p =
     (case s of
       Sexp.SNode ("VFamily", [a0]) => VFamily (dec_Family_Expre_sion_expre_sion a0)
     | Sexp.SNode ("VClass", [a0]) => VClass (dec_Class_Expre_sion_expre_sion a0)
@@ -2004,7 +1924,7 @@ structure Codec = struct
     | Sexp.SNode ("VTheory", [a0]) => VTheory (dec_Theory_Expre_sion_expre_sion a0)
     | Sexp.SNode ("VSmall_Obj", [a0]) => VSmall_Obj (dec_Small_Term_Expre_sion a0)
     | Sexp.SNode ("VTruth", [a0]) => VTruth (dec_Truth_Expre_sion_expre_sion a0)
-    | _ => raise Sexp.Codec "t71")
+    | _ => raise Sexp.Codec "t66")
   and dec_Large_Term_Expre_sion_expre (s : Sexp.t) : Large_Term_Expre sion expre =
     (case s of
       Sexp.SNode ("HQuote", [a0]) => HQuote (dec_Large_Term_Expre_sion a0)
@@ -2021,7 +1941,7 @@ structure Codec = struct
     | Sexp.SNode ("ELet", [a0, a1, a2]) => ELet (dec_Large_Term_Expre_sion_expre_sion_expre_sion a0, dec_Large_Obj_Expre_sion a1, dec_Variable_t a2)
     | Sexp.SNode ("EIf", [a0, a1, a2]) => EIf (dec_Truth_Expre_sion a0, dec_Large_Term_Expre_sion_expre_sion_expre_sion a1, dec_Large_Term_Expre_sion_expre_sion_expre_sion a2)
     | _ => raise Sexp.Codec "Large_Term_Expre_sion_expre_sion_expre_sion")
-  and dec_t74 (s : Sexp.t) : (Small_Col_Expre sion, Class_Expre sion, Ctx_Expre sion, Unit_Expre sion, Bool_Expre sion, String_Expre sion, Prf_Expre sion, Restr_Expre sion, Stmt_Expre sion, Large_Obj_Expre sion, Large_Obj_Expre sion expre sion) Small_Obj_p =
+  and dec_t69 (s : Sexp.t) : (Small_Col_Expre sion, Class_Expre sion, Ctx_Expre sion, Unit_Expre sion, Bool_Expre sion, String_Expre sion, Prf_Expre sion, Restr_Expre sion, Stmt_Expre sion, Large_Obj_Expre sion, Large_Obj_Expre sion expre sion) Small_Obj_p =
     (case s of
       Sexp.SNode ("SDpUnit", [a0]) => SDpUnit (dec_Unit_Expre_sion a0)
     | Sexp.SNode ("SDpBool", [a0]) => SDpBool (dec_Bool_Expre_sion a0)
@@ -2033,7 +1953,7 @@ structure Codec = struct
     | Sexp.SNode ("SDpSmall_Col", [a0]) => SDpSmall_Col (dec_Small_Col_Expre_sion a0)
     | Sexp.SNode ("SDpExpression", [a0]) => SDpExpression (dec_Large_Obj_Expre_sion a0)
     | Sexp.SNode ("SDpDec", [a0, a1]) => SDpDec (dec_Class_Expre_sion a0, dec_Small_Col_Expre_sion a1)
-    | _ => raise Sexp.Codec "t74")
+    | _ => raise Sexp.Codec "t69")
   and dec_Small_Obj_Expre_sion_expre (s : Sexp.t) : Small_Obj_Expre sion expre =
     (case s of
       Sexp.SNode ("HQuote", [a0]) => HQuote (dec_Small_Obj_Expre_sion a0)
@@ -2050,7 +1970,7 @@ structure Codec = struct
     | Sexp.SNode ("ELet", [a0, a1, a2]) => ELet (dec_Small_Obj_Expre_sion_expre_sion_expre_sion a0, dec_Large_Obj_Expre_sion a1, dec_Variable_t a2)
     | Sexp.SNode ("EIf", [a0, a1, a2]) => EIf (dec_Truth_Expre_sion a0, dec_Small_Obj_Expre_sion_expre_sion_expre_sion a1, dec_Small_Obj_Expre_sion_expre_sion_expre_sion a2)
     | _ => raise Sexp.Codec "Small_Obj_Expre_sion_expre_sion_expre_sion")
-  and dec_t77 (s : Sexp.t) : (Small_Col_Expre sion expre sion, Class_Expre sion expre sion, Ctx_Expre sion expre sion, Unit_Expre sion expre sion, Bool_Expre sion expre sion, String_Expre sion expre sion, Prf_Expre sion expre sion, Restr_Expre sion expre sion, Stmt_Expre sion expre sion, Large_Obj_Expre sion expre sion, Large_Obj_Expre sion expre sion expre sion) Small_Obj_p =
+  and dec_t72 (s : Sexp.t) : (Small_Col_Expre sion expre sion, Class_Expre sion expre sion, Ctx_Expre sion expre sion, Unit_Expre sion expre sion, Bool_Expre sion expre sion, String_Expre sion expre sion, Prf_Expre sion expre sion, Restr_Expre sion expre sion, Stmt_Expre sion expre sion, Large_Obj_Expre sion expre sion, Large_Obj_Expre sion expre sion expre sion) Small_Obj_p =
     (case s of
       Sexp.SNode ("SDpUnit", [a0]) => SDpUnit (dec_Unit_Expre_sion_expre_sion a0)
     | Sexp.SNode ("SDpBool", [a0]) => SDpBool (dec_Bool_Expre_sion_expre_sion a0)
@@ -2062,7 +1982,7 @@ structure Codec = struct
     | Sexp.SNode ("SDpSmall_Col", [a0]) => SDpSmall_Col (dec_Small_Col_Expre_sion_expre_sion a0)
     | Sexp.SNode ("SDpExpression", [a0]) => SDpExpression (dec_Large_Obj_Expre_sion_expre_sion a0)
     | Sexp.SNode ("SDpDec", [a0, a1]) => SDpDec (dec_Class_Expre_sion_expre_sion a0, dec_Small_Col_Expre_sion_expre_sion a1)
-    | _ => raise Sexp.Codec "t77")
+    | _ => raise Sexp.Codec "t72")
   and dec_Small_Term_Expre_sion_expre (s : Sexp.t) : Small_Term_Expre sion expre =
     (case s of
       Sexp.SNode ("HQuote", [a0]) => HQuote (dec_Small_Term_Expre_sion a0)
@@ -2079,7 +1999,7 @@ structure Codec = struct
     | Sexp.SNode ("ELet", [a0, a1, a2]) => ELet (dec_Small_Term_Expre_sion_expre_sion_expre_sion a0, dec_Large_Obj_Expre_sion a1, dec_Variable_t a2)
     | Sexp.SNode ("EIf", [a0, a1, a2]) => EIf (dec_Truth_Expre_sion a0, dec_Small_Term_Expre_sion_expre_sion_expre_sion a1, dec_Small_Term_Expre_sion_expre_sion_expre_sion a2)
     | _ => raise Sexp.Codec "Small_Term_Expre_sion_expre_sion_expre_sion")
-  and dec_t80 (s : Sexp.t) : (Huge_Col_Expre sion, Small_Col_Expre sion) Huge_Col_p =
+  and dec_t75 (s : Sexp.t) : (Huge_Col_Expre sion, Small_Col_Expre sion) Huge_Col_p =
     (case s of
       Sexp.SNode ("OpWoInPr", []) => OpWoInPr
     | Sexp.SNode ("OpLOST", []) => OpLOST
@@ -2087,8 +2007,8 @@ structure Codec = struct
     | Sexp.SNode ("OpClass", []) => OpClass
     | Sexp.SNode ("OpFamily", []) => OpFamily
     | Sexp.SNode ("OpSmall", [a0]) => OpSmall (dec_Small_Col_Expre_sion a0)
-    | Sexp.SNode ("OpConstructor", [a0]) => OpConstructor (dec_t126 a0)
-    | _ => raise Sexp.Codec "t80")
+    | Sexp.SNode ("OpConstructor", [a0]) => OpConstructor (dec_t120 a0)
+    | _ => raise Sexp.Codec "t75")
   and dec_Huge_Col_Expre_sion_expre (s : Sexp.t) : Huge_Col_Expre sion expre =
     (case s of
       Sexp.SNode ("HQuote", [a0]) => HQuote (dec_Huge_Col_Expre_sion a0)
@@ -2105,10 +2025,10 @@ structure Codec = struct
     | Sexp.SNode ("ELet", [a0, a1, a2]) => ELet (dec_Huge_Col_Expre_sion_expre_sion_expre_sion a0, dec_Large_Obj_Expre_sion a1, dec_Variable_t a2)
     | Sexp.SNode ("EIf", [a0, a1, a2]) => EIf (dec_Truth_Expre_sion a0, dec_Huge_Col_Expre_sion_expre_sion_expre_sion a1, dec_Huge_Col_Expre_sion_expre_sion_expre_sion a2)
     | _ => raise Sexp.Codec "Huge_Col_Expre_sion_expre_sion_expre_sion")
-  and dec_t83 (s : Sexp.t) : (Huge_Col_Expre sion, Small_Col_Expre sion) Small_Col_p =
+  and dec_t78 (s : Sexp.t) : (Huge_Col_Expre sion, Small_Col_Expre sion) Small_Col_p =
     (case s of
-      Sexp.SNode ("SYpConstructor", [a0]) => SYpConstructor (dec_t129 a0)
-    | _ => raise Sexp.Codec "t83")
+      Sexp.SNode ("SYpConstructor", [a0]) => SYpConstructor (dec_t123 a0)
+    | _ => raise Sexp.Codec "t78")
   and dec_Small_Col_Expre_sion_expre (s : Sexp.t) : Small_Col_Expre sion expre =
     (case s of
       Sexp.SNode ("HQuote", [a0]) => HQuote (dec_Small_Col_Expre_sion a0)
@@ -2129,11 +2049,11 @@ structure Codec = struct
     (case s of
       Sexp.SNode ("TyBound_id", [a0, a1]) => TyBound_id (dec_TyVariable_WEXPRESSION a0, dec_Truth_Expre_sion a1)
     | _ => raise Sexp.Codec "Truth_Expre_sion_TyBound_t")
-  and dec_t87 (s : Sexp.t) : (Truth_Expre sion, Truth_Expre erpxE_UnorderedList_Expre sion) List_p =
+  and dec_t82 (s : Sexp.t) : (Truth_Expre sion, Truth_Expre erpxE_UnorderedList_Expre sion) List_p =
     (case s of
       Sexp.SNode ("LpNil", []) => LpNil
     | Sexp.SNode ("LpCons", [a0, a1]) => LpCons (dec_Truth_Expre_sion a0, dec_Truth_Expre_erpxE_UnorderedList_Expre_sion a1)
-    | _ => raise Sexp.Codec "t87")
+    | _ => raise Sexp.Codec "t82")
   and dec_Truth_Expre_erpxE_UnorderedList_Expre_sion_expre (s : Sexp.t) : Truth_Expre erpxE_UnorderedList_Expre sion expre =
     (case s of
       Sexp.SNode ("HQuote", [a0]) => HQuote (dec_Truth_Expre_erpxE_UnorderedList_Expre_sion a0)
@@ -2180,17 +2100,6 @@ structure Codec = struct
     | Sexp.SNode ("ELet", [a0, a1, a2]) => ELet (dec_Name_Expre_sion_expre_sion a0, dec_Large_Obj_Expre_sion a1, dec_Variable_t a2)
     | Sexp.SNode ("EIf", [a0, a1, a2]) => EIf (dec_Truth_Expre_sion a0, dec_Name_Expre_sion_expre_sion a1, dec_Name_Expre_sion_expre_sion a2)
     | _ => raise Sexp.Codec "Name_Expre_sion_expre_sion")
-  and dec_LVariable_Expre_sion (s : Sexp.t) : LVariable_Expre sion =
-    (case s of
-      Sexp.SNode ("EVar", [a0]) => EVar (dec_Variable_t a0)
-    | Sexp.SNode ("EInject", [a0]) => EInject (dec_LVariable_Expre a0)
-    | Sexp.SNode ("EAnti", [a0]) => EAnti (dec_LVariable_Expre_sion_expre_sion a0)
-    | Sexp.SNode ("EEval", [a0]) => EEval (dec_LVariable_Expre_sion_expre_sion a0)
-    | Sexp.SNode ("ELOS", [a0]) => ELOS (dec_Large_Obj_Expre_sion a0)
-    | Sexp.SNode ("ESubst", [a0, a1, a2]) => ESubst (dec_LVariable_Expre_sion a0, dec_Large_Obj_Expre_sion a1, dec_Variable_t a2)
-    | Sexp.SNode ("ELet", [a0, a1, a2]) => ELet (dec_LVariable_Expre_sion a0, dec_Large_Obj_Expre_sion a1, dec_Variable_t a2)
-    | Sexp.SNode ("EIf", [a0, a1, a2]) => EIf (dec_Truth_Expre_sion a0, dec_LVariable_Expre_sion a1, dec_LVariable_Expre_sion a2)
-    | _ => raise Sexp.Codec "LVariable_Expre_sion")
   and dec_Prf_Expre_sion_expre_sion_expre (s : Sexp.t) : Prf_Expre sion expre sion expre =
     (case s of
       Sexp.SNode ("HQuote", [a0]) => HQuote (dec_Prf_Expre_sion_expre_sion a0)
@@ -2454,7 +2363,7 @@ structure Codec = struct
     | Sexp.SNode ("ELet", [a0, a1, a2]) => ELet (dec_Small_Term_Expre_sion_expre_sion_expre_sion_expre_sion a0, dec_Large_Obj_Expre_sion a1, dec_Variable_t a2)
     | Sexp.SNode ("EIf", [a0, a1, a2]) => EIf (dec_Truth_Expre_sion a0, dec_Small_Term_Expre_sion_expre_sion_expre_sion_expre_sion a1, dec_Small_Term_Expre_sion_expre_sion_expre_sion_expre_sion a2)
     | _ => raise Sexp.Codec "Small_Term_Expre_sion_expre_sion_expre_sion_expre_sion")
-  and dec_t126 (s : Sexp.t) : (Huge_Col_Expre sion, Huge_Col_Expre sion) Constructors =
+  and dec_t120 (s : Sexp.t) : (Huge_Col_Expre sion, Huge_Col_Expre sion) Constructors =
     (case s of
       Sexp.SNode ("U_WIP", [a0]) => U_WIP (Sexp.to_string a0)
     | Sexp.SNode ("UVoid", []) => UVoid
@@ -2479,7 +2388,7 @@ structure Codec = struct
     | Sexp.SNode ("UType", []) => UType
     | Sexp.SNode ("UTerm", []) => UTerm
     | Sexp.SNode ("ULOE", []) => ULOE
-    | _ => raise Sexp.Codec "t126")
+    | _ => raise Sexp.Codec "t120")
   and dec_Huge_Col_Expre_sion_expre_sion_expre (s : Sexp.t) : Huge_Col_Expre sion expre sion expre =
     (case s of
       Sexp.SNode ("HQuote", [a0]) => HQuote (dec_Huge_Col_Expre_sion_expre_sion a0)
@@ -2496,7 +2405,7 @@ structure Codec = struct
     | Sexp.SNode ("ELet", [a0, a1, a2]) => ELet (dec_Huge_Col_Expre_sion_expre_sion_expre_sion_expre_sion a0, dec_Large_Obj_Expre_sion a1, dec_Variable_t a2)
     | Sexp.SNode ("EIf", [a0, a1, a2]) => EIf (dec_Truth_Expre_sion a0, dec_Huge_Col_Expre_sion_expre_sion_expre_sion_expre_sion a1, dec_Huge_Col_Expre_sion_expre_sion_expre_sion_expre_sion a2)
     | _ => raise Sexp.Codec "Huge_Col_Expre_sion_expre_sion_expre_sion_expre_sion")
-  and dec_t129 (s : Sexp.t) : (Small_Col_Expre sion, Huge_Col_Expre sion) Constructors =
+  and dec_t123 (s : Sexp.t) : (Small_Col_Expre sion, Huge_Col_Expre sion) Constructors =
     (case s of
       Sexp.SNode ("U_WIP", [a0]) => U_WIP (Sexp.to_string a0)
     | Sexp.SNode ("UVoid", []) => UVoid
@@ -2521,7 +2430,7 @@ structure Codec = struct
     | Sexp.SNode ("UType", []) => UType
     | Sexp.SNode ("UTerm", []) => UTerm
     | Sexp.SNode ("ULOE", []) => ULOE
-    | _ => raise Sexp.Codec "t129")
+    | _ => raise Sexp.Codec "t123")
   and dec_Small_Col_Expre_sion_expre_sion_expre (s : Sexp.t) : Small_Col_Expre sion expre sion expre =
     (case s of
       Sexp.SNode ("HQuote", [a0]) => HQuote (dec_Small_Col_Expre_sion_expre_sion a0)
@@ -2594,21 +2503,6 @@ structure Codec = struct
     | Sexp.SNode ("ELet", [a0, a1, a2]) => ELet (dec_Name_Expre_sion_expre_sion_expre_sion a0, dec_Large_Obj_Expre_sion a1, dec_Variable_t a2)
     | Sexp.SNode ("EIf", [a0, a1, a2]) => EIf (dec_Truth_Expre_sion a0, dec_Name_Expre_sion_expre_sion_expre_sion a1, dec_Name_Expre_sion_expre_sion_expre_sion a2)
     | _ => raise Sexp.Codec "Name_Expre_sion_expre_sion_expre_sion")
-  and dec_LVariable_Expre (s : Sexp.t) : LVariable_Expre =
-    (case s of
-      Sexp.SNode ("LVariable_Expre_id", [a0]) => LVariable_Expre_id (dec_Variable_Expre a0)
-    | _ => raise Sexp.Codec "LVariable_Expre")
-  and dec_LVariable_Expre_sion_expre_sion (s : Sexp.t) : LVariable_Expre sion expre sion =
-    (case s of
-      Sexp.SNode ("EVar", [a0]) => EVar (dec_Variable_t a0)
-    | Sexp.SNode ("EInject", [a0]) => EInject (dec_LVariable_Expre_sion_expre a0)
-    | Sexp.SNode ("EAnti", [a0]) => EAnti (dec_LVariable_Expre_sion_expre_sion_expre_sion a0)
-    | Sexp.SNode ("EEval", [a0]) => EEval (dec_LVariable_Expre_sion_expre_sion_expre_sion a0)
-    | Sexp.SNode ("ELOS", [a0]) => ELOS (dec_Large_Obj_Expre_sion a0)
-    | Sexp.SNode ("ESubst", [a0, a1, a2]) => ESubst (dec_LVariable_Expre_sion_expre_sion a0, dec_Large_Obj_Expre_sion a1, dec_Variable_t a2)
-    | Sexp.SNode ("ELet", [a0, a1, a2]) => ELet (dec_LVariable_Expre_sion_expre_sion a0, dec_Large_Obj_Expre_sion a1, dec_Variable_t a2)
-    | Sexp.SNode ("EIf", [a0, a1, a2]) => EIf (dec_Truth_Expre_sion a0, dec_LVariable_Expre_sion_expre_sion a1, dec_LVariable_Expre_sion_expre_sion a2)
-    | _ => raise Sexp.Codec "LVariable_Expre_sion_expre_sion")
   and dec_Prf_Expre_sion_expre_sion_expre_sion_expre (s : Sexp.t) : Prf_Expre sion expre sion expre sion expre =
     (case s of
       Sexp.SNode ("HQuote", [a0]) => HQuote (dec_Prf_Expre_sion_expre_sion_expre_sion a0)
@@ -2823,22 +2717,6 @@ structure Codec = struct
     | Sexp.SNode ("ELet", [a0, a1, a2]) => ELet (dec_Name_Expre_sion_expre_sion_expre_sion_expre_sion a0, dec_Large_Obj_Expre_sion a1, dec_Variable_t a2)
     | Sexp.SNode ("EIf", [a0, a1, a2]) => EIf (dec_Truth_Expre_sion a0, dec_Name_Expre_sion_expre_sion_expre_sion_expre_sion a1, dec_Name_Expre_sion_expre_sion_expre_sion_expre_sion a2)
     | _ => raise Sexp.Codec "Name_Expre_sion_expre_sion_expre_sion_expre_sion")
-  and dec_LVariable_Expre_sion_expre (s : Sexp.t) : LVariable_Expre sion expre =
-    (case s of
-      Sexp.SNode ("HQuote", [a0]) => HQuote (dec_LVariable_Expre_sion a0)
-    | Sexp.SNode ("HSubst", [a0, a1, a2]) => HSubst (dec_LVariable_Expre_sion_expre_sion a0, dec_Large_Term_Expre_sion a1, dec_Variable_Expre_sion a2)
-    | _ => raise Sexp.Codec "LVariable_Expre_sion_expre")
-  and dec_LVariable_Expre_sion_expre_sion_expre_sion (s : Sexp.t) : LVariable_Expre sion expre sion expre sion =
-    (case s of
-      Sexp.SNode ("EVar", [a0]) => EVar (dec_Variable_t a0)
-    | Sexp.SNode ("EInject", [a0]) => EInject (dec_LVariable_Expre_sion_expre_sion_expre a0)
-    | Sexp.SNode ("EAnti", [a0]) => EAnti (dec_LVariable_Expre_sion_expre_sion_expre_sion_expre_sion a0)
-    | Sexp.SNode ("EEval", [a0]) => EEval (dec_LVariable_Expre_sion_expre_sion_expre_sion_expre_sion a0)
-    | Sexp.SNode ("ELOS", [a0]) => ELOS (dec_Large_Obj_Expre_sion a0)
-    | Sexp.SNode ("ESubst", [a0, a1, a2]) => ESubst (dec_LVariable_Expre_sion_expre_sion_expre_sion a0, dec_Large_Obj_Expre_sion a1, dec_Variable_t a2)
-    | Sexp.SNode ("ELet", [a0, a1, a2]) => ELet (dec_LVariable_Expre_sion_expre_sion_expre_sion a0, dec_Large_Obj_Expre_sion a1, dec_Variable_t a2)
-    | Sexp.SNode ("EIf", [a0, a1, a2]) => EIf (dec_Truth_Expre_sion a0, dec_LVariable_Expre_sion_expre_sion_expre_sion a1, dec_LVariable_Expre_sion_expre_sion_expre_sion a2)
-    | _ => raise Sexp.Codec "LVariable_Expre_sion_expre_sion_expre_sion")
   and dec_Variable_Expre_sion_expre_sion_expre (s : Sexp.t) : Variable_Expre sion expre sion expre =
     (case s of
       Sexp.SNode ("HQuote", [a0]) => HQuote (dec_Variable_Expre_sion_expre_sion a0)
@@ -2956,22 +2834,6 @@ structure Codec = struct
     | Sexp.SNode ("HSubst", [a0, a1, a2]) => HSubst (dec_Name_Expre_sion_expre_sion_expre_sion_expre_sion a0, dec_Large_Term_Expre_sion a1, dec_Variable_Expre_sion a2)
     | _ => raise Sexp.Codec "Name_Expre_sion_expre_sion_expre_sion_expre")
   and dec_Name_Expre_sion_expre_sion_expre_sion_expre_sion_expre_sion (_ : Sexp.t) : Name_Expre sion expre sion expre sion expre sion expre sion = raise Sexp.Codec "metalevel above 3"
-  and dec_LVariable_Expre_sion_expre_sion_expre (s : Sexp.t) : LVariable_Expre sion expre sion expre =
-    (case s of
-      Sexp.SNode ("HQuote", [a0]) => HQuote (dec_LVariable_Expre_sion_expre_sion a0)
-    | Sexp.SNode ("HSubst", [a0, a1, a2]) => HSubst (dec_LVariable_Expre_sion_expre_sion_expre_sion a0, dec_Large_Term_Expre_sion a1, dec_Variable_Expre_sion a2)
-    | _ => raise Sexp.Codec "LVariable_Expre_sion_expre_sion_expre")
-  and dec_LVariable_Expre_sion_expre_sion_expre_sion_expre_sion (s : Sexp.t) : LVariable_Expre sion expre sion expre sion expre sion =
-    (case s of
-      Sexp.SNode ("EVar", [a0]) => EVar (dec_Variable_t a0)
-    | Sexp.SNode ("EInject", [a0]) => EInject (dec_LVariable_Expre_sion_expre_sion_expre_sion_expre a0)
-    | Sexp.SNode ("EAnti", [a0]) => EAnti (dec_LVariable_Expre_sion_expre_sion_expre_sion_expre_sion_expre_sion a0)
-    | Sexp.SNode ("EEval", [a0]) => EEval (dec_LVariable_Expre_sion_expre_sion_expre_sion_expre_sion_expre_sion a0)
-    | Sexp.SNode ("ELOS", [a0]) => ELOS (dec_Large_Obj_Expre_sion a0)
-    | Sexp.SNode ("ESubst", [a0, a1, a2]) => ESubst (dec_LVariable_Expre_sion_expre_sion_expre_sion_expre_sion a0, dec_Large_Obj_Expre_sion a1, dec_Variable_t a2)
-    | Sexp.SNode ("ELet", [a0, a1, a2]) => ELet (dec_LVariable_Expre_sion_expre_sion_expre_sion_expre_sion a0, dec_Large_Obj_Expre_sion a1, dec_Variable_t a2)
-    | Sexp.SNode ("EIf", [a0, a1, a2]) => EIf (dec_Truth_Expre_sion a0, dec_LVariable_Expre_sion_expre_sion_expre_sion_expre_sion a1, dec_LVariable_Expre_sion_expre_sion_expre_sion_expre_sion a2)
-    | _ => raise Sexp.Codec "LVariable_Expre_sion_expre_sion_expre_sion_expre_sion")
   and dec_Variable_Expre_sion_expre_sion_expre_sion_expre (s : Sexp.t) : Variable_Expre sion expre sion expre sion expre =
     (case s of
       Sexp.SNode ("HQuote", [a0]) => HQuote (dec_Variable_Expre_sion_expre_sion_expre_sion a0)
@@ -3008,11 +2870,5 @@ structure Codec = struct
     | Sexp.SNode ("HSubst", [a0, a1, a2]) => HSubst (dec_Restr_Expre_sion_expre_sion_expre_sion_expre_sion a0, dec_Large_Term_Expre_sion a1, dec_Variable_Expre_sion a2)
     | _ => raise Sexp.Codec "Restr_Expre_sion_expre_sion_expre_sion_expre")
   and dec_Restr_Expre_sion_expre_sion_expre_sion_expre_sion_expre_sion (_ : Sexp.t) : Restr_Expre sion expre sion expre sion expre sion expre sion = raise Sexp.Codec "metalevel above 3"
-  and dec_LVariable_Expre_sion_expre_sion_expre_sion_expre (s : Sexp.t) : LVariable_Expre sion expre sion expre sion expre =
-    (case s of
-      Sexp.SNode ("HQuote", [a0]) => HQuote (dec_LVariable_Expre_sion_expre_sion_expre_sion a0)
-    | Sexp.SNode ("HSubst", [a0, a1, a2]) => HSubst (dec_LVariable_Expre_sion_expre_sion_expre_sion_expre_sion a0, dec_Large_Term_Expre_sion a1, dec_Variable_Expre_sion a2)
-    | _ => raise Sexp.Codec "LVariable_Expre_sion_expre_sion_expre_sion_expre")
-  and dec_LVariable_Expre_sion_expre_sion_expre_sion_expre_sion_expre_sion (_ : Sexp.t) : LVariable_Expre sion expre sion expre sion expre sion expre sion = raise Sexp.Codec "metalevel above 3"
 
 end;

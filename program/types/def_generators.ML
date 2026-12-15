@@ -50,7 +50,7 @@ struct
     val fresh_counter = ref 0
     fun fresh_var () : Variable =
       (fresh_counter := !fresh_counter + 1; zero_name ("dg" ^ Int.toString (!fresh_counter)))
-    fun fresh_lvar () : LVariable = LVariable_id (fresh_var ())
+    fun fresh_lvar () : Variable = (fresh_var ())
 
     (* |- forall x. phi   from   |- phi   (context must not mention x) *)
     fun close_forall_direct (v: Variable) (th_body: Thm) : Thm =
@@ -150,7 +150,7 @@ struct
     fun elem_iff_thm (cert: KernelDefinitions.def_cert) : Thm =
       let
         val n = unfold_arity cert
-        val params = List.map (fn LVariable_id v => v) (List.take (KernelDefinitions.def_vars cert, n))
+        val params = List.map (fn v => v) (List.take (KernelDefinitions.def_vars cert, n))
         val th_eq = unfold cert (List.map EVar params)
         val w =
           case eqParts (concl th_eq) of

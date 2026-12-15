@@ -11,17 +11,17 @@ sig
   type partial
   exception GuardedDefinitionError of string
   val define_conditional : {
-    name : string, params : LVariable list, extra_bound : LVariable list,
+    name : string, params : Variable list, extra_bound : Variable list,
     lhs : Class.Expression list -> Class.Expression,
-    condition : Class.Expression list -> LVariable list -> Truth.Expression,
-    when_true : Class.Expression list -> LVariable list -> Class.Expression,
-    when_false : Class.Expression list -> LVariable list -> Class.Expression
+    condition : Class.Expression list -> Variable list -> Truth.Expression,
+    when_true : Class.Expression list -> Variable list -> Class.Expression,
+    when_false : Class.Expression list -> Variable list -> Class.Expression
   } -> conditional
   val define_partial : {
-    name : string, params : LVariable list, extra_bound : LVariable list,
+    name : string, params : Variable list, extra_bound : Variable list,
     lhs : Class.Expression list -> Class.Expression,
-    domain : Class.Expression list -> LVariable list -> Truth.Expression,
-    value : Class.Expression list -> LVariable list -> Class.Expression
+    domain : Class.Expression list -> Variable list -> Truth.Expression,
+    value : Class.Expression list -> Variable list -> Class.Expression
   } -> partial
   val certificate : conditional -> KernelDefinitions.def_cert
   val partial_certificate : partial -> KernelDefinitions.def_cert
@@ -73,7 +73,7 @@ struct
       fun fresh_attempt () =
         let
           val used = KernelDefinitions.def_used_vars cert @
-            List.map (fn LVariable_id v => v) canonical
+            List.map (fn v => v) canonical
           fun forbidden v = List.exists (fn w => Variable_eq v w) used orelse
             List.exists (Class.Expression.isFree
               (isFree_cons [] (TyVariable_id (v, TClass)) Nat.zero)) args
@@ -81,7 +81,7 @@ struct
             | choose count index acc =
                 let val v = zero_name ("guarded" ^ Int.toString index)
                      in if forbidden v then choose count (index + 1) acc
-                        else choose (count - 1) (index + 1) (LVariable_id v :: acc)
+                        else choose (count - 1) (index + 1) (v :: acc)
                      end
         in attempt (choose (List.length canonical) 0 []) end
       val equation = attempt canonical handle _ => fresh_attempt ()

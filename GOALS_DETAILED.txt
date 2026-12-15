@@ -121,13 +121,13 @@ docs/models/mktdN_model.tex (N = 1, 2, 3) are the specification: the syntax, the
 semantics of each system, each stated once. The code departs from them only where a numbered departure
 (D1-D9 for MKTD1, M1-M7 for MKTD3) in those papers says so, with a reason.
 
-Where we are. MKTD1 article: open departures D4 (in progress) and D8 (first step done); intended differences, with reasons, D2, D5 and D7.
+Where we are. MKTD1 article: open departure D8 (first step done; delayed by the operator, 2026-12-03); intended differences, with reasons, D2, D5 and D7.
 MKTD3 article: M2, M3, M4 and M5 are fixed and the decided step of M1 is done; open are the
-rest of M1 (the table of definitions is in the trusted source) and M7; intended difference M6. D1, D3, D6,
-D9, D10, D11 and D12 are fixed (docs/decisions.txt, "departures"). The article lists are the source;
+rest of M1 (the table of definitions is in the trusted source) and M7; intended difference M6. D1, D3, D4,
+D6, D9, D10, D11 and D12 are fixed (docs/decisions.txt, "departures"). The article lists are the source;
 this paragraph only summarises them.
 
-Next steps. For MKTD1, finish D4 (definition parameters). For MKTD3, the rest of M1.
+Next steps. For MKTD3, the rest of M1. For MKTD1, D8 waits for the operator to lift the delay.
 
 How to tell it is achieved.
   - The "Open" lists in both articles are empty; every former item is removed from the code or

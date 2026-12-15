@@ -269,7 +269,7 @@ in
     val setEmpty = in_set (andE1 (fwd (unf def_inductive_class_cert [om]) thm_3_59_omega_inductive))
     fun setSingleton s =
       let val y = valOf (setPart (concl s))
-          val pair = use (allE (EqSubst.freshen (PairSetAx (LVariable_id vA) (LVariable_id vB))) [y,y]) (andI s s)
+          val pair = use (allE (EqSubst.freshen (PairSetAx (vA) (vB))) [y,y]) (andI s s)
       in rw (lift (gl_of s) (freshAll thm_upair_diag_eq_singleton [y])) (Set (sng y)) pair end
     val zv = DefGen.fresh_var ()
     val z = EVar zv

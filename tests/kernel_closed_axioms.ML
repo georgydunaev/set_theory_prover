@@ -32,7 +32,7 @@ val _ = refused "A12 at Holds"
 
 (* ---- the axioms whose only parameters are classes ---- *)
 val (vX, vY, vZ, vW, vA, vB, vz) = (GlobVar.vX, GlobVar.vY, GlobVar.vZ, GlobVar.vW, GlobVar.vA, GlobVar.vB, GlobVar.vz)
-fun lv v = LVariable_id v
+fun lv v = v
 fun all vs f = List.foldr (fn (v, g) => Fora (TyVariable_id (v, TClass)) g) f vs
 fun left x y z = Impl (Eq (EVar x) (EVar y)) (all [z] (Iff (In (EVar z) (EVar x)) (In (EVar z) (EVar y))))
 fun right x y w = Impl (Eq (EVar x) (EVar y)) (all [w] (Iff (In (EVar x) (EVar w)) (In (EVar y) (EVar w))))

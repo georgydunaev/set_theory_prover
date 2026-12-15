@@ -2,7 +2,7 @@
 
 > **Location**: `/botworkspace/set_theory_prover/variants/variant1_MKTD1/`
 > **Core Kernel Modules**:
-> - `../../program/types/typetheory.ML` (Type-Theoretic Enrichment, `CpEnc`, `LTpEmb`, `LTpDef`, `ApStmt`, `ProofsOf`)
+> - `../../program/types/typetheory.ML` (Type-Theoretic Enrichment, `CpEnc`, `TyTpEmb`, `TyTpDef`, `ApStmt`, `ProofsOf`)
 > - `../../program/types/foundations.ML` (Foundational Axioms & Definitions of NBG/MK Class Theory)
 > - `../../program/newchecker.ML` (1st-Order Sequent Calculus, Quat Stabilization, Computable Side Conditions)
 > - `../../program/checker.ML` (Minimal Hilbert Kernel)
@@ -47,7 +47,7 @@ In `typetheory.ML`:
 | **Quotation** | `<\| ... \|>` | `⟨ ... ⟩` | `HQuote : Bool → Fm` (and on `Prf`) | Freezes a boolean proposition `(φ : Bool)` or proof term into a syntactic AST object of type `Fm` or `Prf`. |
 | **Antiquotation** | `[\| x \|]` | `⟦ x ⟧` | `EAnti` | Splices a meta-parameter (`α : Fm` or `X : Class`) into a quoted syntax tree `⟨ ... ⟩`. Does **not** encode or force set-hood (`Set(⟦V⟧)` is false!). |
 | **Encoding (`Enc`)** | `Enc(s)` | `Enc(s)` | `CpEnc : T → Class` (line 565) | Gödel-encodes / models a syntactic object `s : T` (where `T ∈ {Fm, Ctx, Theory, Stmt, Prf}`) as a 1st-order NBG `Class` (specifically a finite set code in $V_\omega$, so `Set(Enc(s))` holds). |
-| **Embedding (`Emb`)** | `Emb(T)` | `Emb(T)` | `LTpEmb` / `TyTpEmb` (lines 819, 1003) | Embeds a type `T` as a semantic **Predicate on Classes** (`LPredicate = Class → Bool`), i.e., `λ(X:Class). φ_T(X)`. |
+| **Embedding (`Emb`)** | `Emb(T)` | `Emb(T)` | `TyTpEmb` | Embeds a type `T` as a semantic **Predicate on Classes** (`LPredicate = Class → Bool`), i.e., `λ(X:Class). φ_T(X)`. |
 
 ---
 
@@ -67,7 +67,7 @@ From the **syntactic point of view**, types (`Fm`, `Ctx`, `Theory`, `Stmt`, `Prf
 ### 3.2 Semantics B: The Semantic (Predicate) Semantics (`Emb` / Predicates on Classes)
 From the **semantic point of view**, if every type had to be a single 1st-order class containing its elements, then typing a proper class `(V : Class)` or `(On : Class)` would require `V ∈ Class`, which is impossible in NBG/MK because a proper class cannot be an element of any class!
 
-`typetheory.ML` solves this via `LTpDef` (line 459) and `LTpEmb` / `TyTpEmb` (lines 819, 1003): **semantically, a Type is a Predicate on Classes** (`LPredicate = Class → Bool`):
+`typetheory.ML` solves this via `TyTpDef` and `TyTpEmb`: **semantically, a Type is a Predicate on Classes** (`LPredicate = Class → Bool`):
 - **`Emb(Class)`** $= \lambda (X:\mathrm{Class}).\; \top$.
   Applying `Emb(Class)` to `V` gives `Emb(Class)(V) ≡ ⊤`, which is true for every class (both sets and proper classes) without ever needing a "class of all classes"!
 - **`Emb(Set)`** $= \lambda (X:\mathrm{Class}).\; \mathrm{Set}(X)$.

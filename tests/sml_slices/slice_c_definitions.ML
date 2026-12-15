@@ -17,9 +17,9 @@ fun assertSliceC (label: string) (ok: bool) : unit =
 
 fun main () : unit =
   let
-    val lvx = LVariable_id GlobVar.vx
-    val lvy = LVariable_id GlobVar.vy
-    val lvz = LVariable_id GlobVar.vz
+    val lvx = GlobVar.vx
+    val lvy = GlobVar.vy
+    val lvz = GlobVar.vz
 
     (* 1. Valid conservative predicate definition *)
     val certOk =
@@ -29,7 +29,7 @@ fun main () : unit =
         extra_bound = [lvy],
         (* [WHY] fresh head: the store rejects redefining an existing head such as TpSet *)
         lhs = (fn [x] => EInject (HP (TpSymbol ("testSliceCNonEmpty", true, [EInject (HLO (VClass x))]))) | _ => FBot),
-        rhs = (fn [x] => (fn [LVariable_id y] =>
+        rhs = (fn [x] => (fn [y] =>
           Exis (TyVariable_id (y, TClass))
             (EInject (HP (TpIn (x, EVar y)))) | _ => FBot) | _ => fn _ => FBot)
       }

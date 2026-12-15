@@ -145,7 +145,7 @@ struct
   fun elem cert args z = elem_alias (fn [] => DefGen.elem_iff cert args z | _ => bad "elem_iff") []
   val sub_iff_alias = alias_rule "sub_iff" "|- X c= Y <-> forall v. (v in X --> v in Y)"
   fun sub_iff X Y v =
-    sub_iff_alias (fn [] => allE_raw (Thm.SubDef (DefGen.fresh_lvar ()) (DefGen.fresh_lvar ()) (LVariable_id v)) [X, Y]
+    sub_iff_alias (fn [] => allE_raw (Thm.SubDef (DefGen.fresh_lvar ()) (DefGen.fresh_lvar ()) (v)) [X, Y]
                     | _ => bad "sub_iff") []
   (* (v in X) :: gl |- v in Y  ==>  gl |- X c= Y *)
   fun subI X Y v th = bwd (sub_iff X Y v) (allI v (impI th))

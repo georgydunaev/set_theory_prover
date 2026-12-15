@@ -11,8 +11,6 @@ in
   fun binCup (s,t) = EInject (CHBinUnion (s,t))
   fun classSymbol (name,args) = EInject (HC (CpSymbol (name,false,map lo args)))
   fun predSymbol (name,args) = EInject (HP (TpSymbol (name,false,map lo args)))
-  fun params vs = map LVariable_id vs
-  fun var (LVariable_id v) = v
 
   (* {y | exists c. c in D /\ y = S(F(c))},  y and c given *)
   fun familyWith (y,c) (S,F,D) = CKappa (ClassBound y
@@ -51,26 +49,26 @@ local
   open GlobVar ThmWithPrf SeqKit VonNeumannStageKit OrdinalIterationKit
 in
   val def_ordinal_iteration_step_cert = KernelDefinitions.new_class_definition {
-    name = "def_ordinal_iteration_step", params = params [vS,va,vf],
-    extra_bound = params [vy,vc],
+    name = "def_ordinal_iteration_step", params = [vS,va,vf],
+    extra_bound = [vy,vc],
     lhs = fn [S,a,f] => iterationStep (S,a,f) | _ => raise (excErr "OrdIterationStep arity"),
-    rhs = fn [S,a,f] => (fn [y,c] => stepValueWith (var y,var c) (S,a,f,dom f)
+    rhs = fn [S,a,f] => (fn [y,c] => stepValueWith (y,c) (S,a,f,dom f)
       | _ => raise (excErr "OrdIterationStep binders"))
       | _ => raise (excErr "OrdIterationStep arguments") }
   val def_ordinal_iteration_solution_cert = KernelDefinitions.new_pred_definition {
-    name = "def_ordinal_iteration_solution", params = params [vS,va,vF],
-    extra_bound = params [vb,vy,vc],
+    name = "def_ordinal_iteration_solution", params = [vS,va,vF],
+    extra_bound = [vb,vy,vc],
     lhs = fn [S,a,F] => isSolution (S,a,F) | _ => raise (excErr "OrdIterationSolution arity"),
     rhs = fn [S,a,F] => (fn [b,y,c] =>
-        And (And (classFn F) (Eq (dom F) on)) (lawWith (var b,var y,var c) (S,a,F))
+        And (And (classFn F) (Eq (dom F) on)) (lawWith (b,y,c) (S,a,F))
       | _ => raise (excErr "OrdIterationSolution binders"))
       | _ => raise (excErr "OrdIterationSolution arguments") }
   val def_ordinal_iteration_cert = KernelDefinitions.new_class_definition {
-    name = "def_ordinal_iteration", params = params [vS,va], extra_bound = params [vF,vz],
+    name = "def_ordinal_iteration", params = [vS,va], extra_bound = [vF,vz],
     lhs = fn [S,a] => iteration (S,a) | _ => raise (excErr "OrdIteration arity"),
     rhs = fn [S,a] => (fn [F,z] =>
-        CKappa (ClassBound (var z) (Fa (var F)
-          (Impl (isSolution (S,a,EVar (var F))) (In (EVar (var z)) (EVar (var F))))))
+        CKappa (ClassBound z (Fa F
+          (Impl (isSolution (S,a,EVar F)) (In (EVar z) (EVar F)))))
       | _ => raise (excErr "OrdIteration binders"))
       | _ => raise (excErr "OrdIteration arguments") }
 end;

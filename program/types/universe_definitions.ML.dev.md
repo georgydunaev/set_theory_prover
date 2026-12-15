@@ -36,13 +36,13 @@
 
 ## 3. Critical Kernel Proof-Engineering Rules (Avoid `excErr`)
 1. **`ComprIff` Bound Variable Rule**:
-   - For `b = LBound_id (lv, fm_body)` and `eK = CKappa (Fm_LBound_id b)`, `ComprIff b` proves `(v in eK) <-> ((v set) /\ fm_body)` with the SAME variable `v` on the LHS of `in` as the binder `lv`.
+   - For `b = ClassBound v fm_body` and `eK = CKappa b`, `ComprIff b` proves `(v in eK) <-> ((v set) /\ fm_body)` with the SAME variable `v` on the LHS of `in` as the binder `v`.
    - To obtain `(C in eK) <-> ((C set) /\ fm_body[v := C])` for another variable `C`, close `ComprIff b` first and instantiate:
      `val th_C_in_K_iff = inst (lo_class ctC) (close_forall_direct v (ComprIff b))`.
-     Never create a second `LBound_id (lvC, ...)` expecting its `CKappa` to be syntactically equal to `eK`.
+     Never create a second `ClassBound vC ...` expecting its `CKappa` to be syntactically equal to `eK`.
 2. **`inst` Capture-Avoidance Rule (`excErr "instance: such substitution is not possible"`)**:
    - When calling `inst (lo_class t) th` on `Fora (v1, Fora (v2, ...))`, `t` must NOT contain `v2` (or any inner bound variable of `th` whose scope contains `v1`) free!
-   - Therefore, quantify general helper lemmas (`thm_in_restrict_iff`, `thm_power_cong`, `th_eq_trans_PQR`, `Thm.SubDef lvP lvQ lvu`) over fresh parameter variables (`vP, vQ, vR`) that do not appear in the target terms (`ctX, ctY, ctV, eVB`) being substituted.
+   - Therefore, quantify general helper lemmas (`thm_in_restrict_iff`, `thm_power_cong`, `th_eq_trans_PQR`, `Thm.SubDef vP vQ vu`) over fresh parameter variables (`vP, vQ, vR`) that do not appear in the target terms (`ctX, ctY, ctV, eVB`) being substituted.
 3. **`Ctx_EQuote` is a Function, Not a Constructor**:
    - Never pattern-match on `Ctx_EQuote`; pass `Truth.Expression list` when building contexts or use `InCtx` / `Weak`.
 
@@ -52,7 +52,7 @@
 with an internal universal class quantifier, not `Inter({graph | laws})`.
 The latter collects only set graphs and excludes the global witnesses.
 The two certificate argument lists include the graph variable and member
-variable (`[lvV, lvz]` and `[lvR, lvz]`). This is MK impredicative comprehension;
+variable (`[vV, vz]` and `[vR, vz]`). This is MK impredicative comprehension;
 it is not an elementary NBG construction. `thm_universe_eq_von_neumann_stage_inter_on`
 retains its stage/rank laws and closure premises; registering a corrected
 conservative definition is not a derivation of those premises.

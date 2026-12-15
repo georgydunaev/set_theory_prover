@@ -2,7 +2,7 @@
 structure SliceT =
 struct
   open GlobVar
-  fun lv v = LVariable_id v
+  fun lv v = v
   fun lo c = EInject (HLO (VClass c))
   fun head name args = EInject (HC (CpSymbol (name, false, List.map lo args)))
   val empty = EInject (CHEmptySet)
@@ -43,7 +43,7 @@ struct
   val quantified = GuardedDefinitions.define_partial {
     name = "ExtraQuantified", params = [lv vx], extra_bound = [lv vy],
     lhs = head "ExtraQuantified",
-    domain = fn [a] => (fn [LVariable_id b] =>
+    domain = fn [a] => (fn [b] =>
       Exis (TyVariable_id (b,TClass)) (In a (EVar b)) | _ => raise Fail "bound")
       | _ => raise Fail "arity",
     value = fn [a] => (fn _ => a) | _ => raise Fail "arity"}

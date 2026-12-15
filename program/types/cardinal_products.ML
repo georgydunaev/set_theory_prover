@@ -7,9 +7,9 @@ local
 in
   fun prod (A,B) = EInject (HC (CpSymbol ("ClassProduct", false, [lo A, lo B])))
   val def_class_product_cert = KernelDefinitions.new_class_definition {
-    name = "def_class_product", params = map LVariable_id [vA,vB], extra_bound = map LVariable_id [vz,va,vb],
+    name = "def_class_product", params = [vA,vB], extra_bound = [vz,va,vb],
     lhs = fn [A,B] => prod (A,B) | _ => err "ClassProduct arity",
-    rhs = fn [A,B] => (fn [LVariable_id z,LVariable_id a,LVariable_id b] =>
+    rhs = fn [A,B] => (fn [z,a,b] =>
         CKappa (ClassBound z (Ex a (And (In (EVar a) A)
           (Ex b (And (In (EVar b) B) (Eq (EVar z) (pr (EVar a,EVar b))))))))
       | _ => err "ClassProduct binders") | _ => err "ClassProduct arguments"

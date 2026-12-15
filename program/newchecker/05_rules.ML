@@ -676,9 +676,9 @@ val Tau = EInject (HI IpTau);
 
 
 fun SubDef_Stmt_Expression
-  (LVariable_id A':LVariable)
-  (LVariable_id B':LVariable)
-  (LVariable_id x':LVariable)
+  (A':Variable)
+  (B':Variable)
+  (x':Variable)
   : Stmt.Expression = (
   if (x'=A') orelse (x'=B') then
       ERROR ("SubDef: " ^ "this bound variable can't be used.")
@@ -694,8 +694,8 @@ fun SubDef_Stmt_Expression
 
 
 fun SetDef_Stmt_Expression
-  (LVariable_id B':LVariable)
-  (LVariable_id x':LVariable)
+  (B':Variable)
+  (x':Variable)
   : Stmt.Expression = (
   if (x'=B') then
       ERROR ("SetDef: " ^ "this bound variable can't be used.")
@@ -843,8 +843,8 @@ fun MP_Stmt_Expression
 
 (* forall A: forall B: (A=B <-> ((A \226\138\134 B)/\(B \226\138\134 A)) ) *)
 fun EqDef_Stmt_Expression
-  (LVariable_id A': LVariable)
-  (LVariable_id B': LVariable)
+  (A': Variable)
+  (B': Variable)
   : Stmt.Expression = (
   let
     val A = CEVar A'
@@ -913,7 +913,7 @@ val PowSetAx_Stmt_Expression : Stmt.Expression =
   in closed_class_axiom [GlobVar.vX] (Impl (Set X) (Set (Power X))) end;
 
 (** Rule: PowDef **)
-fun PowDef_Stmt_Expression (LVariable_id v:LVariable)(K:Class.Expression) : Stmt.Expression =
+fun PowDef_Stmt_Expression (v:Variable)(K:Class.Expression) : Stmt.Expression =
 (*   (Class_Expression_isFree bovar v K)  ->  ((v.K) constant expression)
 sic! it may be enough, but is not computabely or even , since
 ((v.K) constant) <-> exists (z.(forall v.(z=K))) ??
@@ -926,7 +926,7 @@ sic! it may be enough, but is not computabely or even , since
   if (Class.Expression.isFree (isFree_cons [] (TyVariable_id (v,TClass)) Nat.zero) K) then
     ERROR "PowDef: variable should be fresh"
   else
-    Stmt_Expression Fau (Ctx_EQuote (XCtx [])) ((Eq (Power K) (Class (LVariable_id v) (Sub (CEVar v) K))))
+    Stmt_Expression Fau (Ctx_EQuote (XCtx [])) ((Eq (Power K) (Class (v) (Sub (CEVar v) K))))
 ;
 
 (** =========================================================================

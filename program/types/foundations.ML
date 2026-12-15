@@ -1646,7 +1646,7 @@ mute();
     open GlobVar;
 
 
-    val th1 = Weak (Ctx_EQuote (XCtx_of_formulas [( (In ctB ctx))])) (SetDef lvB (LVariable_id vx));
+    val th1 = Weak (Ctx_EQuote (XCtx_of_formulas [( (In ctB ctx))])) (SetDef vB (vx));
     val th2 = inst (EInject (HLO (VClass ctB))) th1;
 
 

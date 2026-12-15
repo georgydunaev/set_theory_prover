@@ -96,7 +96,7 @@ local
                         | _ => err "hdr"
       val (c0, c1) = case e of EInject h__ => (case destCHUPair h__ of SOME ab => ab | NONE => err "tag")
                              | _ => err "tag"
-      val pairAx = EqSubst.freshen (PairSetAx (LVariable_id vA) (LVariable_id vB))
+      val pairAx = EqSubst.freshen (PairSetAx (vA) (vB))
       val s0 = setEmp gl
       val c0c0 = use (allE pairAx [c0, c0]) (andI s0 s0)
       val s1 = rw (lift gl (allE (EqSubst.freshen thm_upair_diag_eq_singleton) [c0])) (Set c1) c0c0

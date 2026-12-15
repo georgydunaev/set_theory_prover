@@ -5,9 +5,9 @@ local
 in
   fun eSuccCard X = EInject (HC (CpSymbol ("SuccCard", false, [lo X])))
   val def_successor_cardinal_cert = KernelDefinitions.new_class_definition {
-    name = "def_successor_cardinal", params = [LVariable_id vX], extra_bound = [LVariable_id va],
+    name = "def_successor_cardinal", params = [vX], extra_bound = [va],
     lhs = fn [X] => eSuccCard X | _ => err "SuccCard arity",
-    rhs = fn [X] => (fn [LVariable_id a] =>
+    rhs = fn [X] => (fn [a] =>
         CKappa (ClassBound a (And (In (EVar a) on) (le (EVar a) X)))
       | _ => err "SuccCard binder") | _ => err "SuccCard argument"
   }

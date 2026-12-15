@@ -11,36 +11,36 @@ sig
   val new_pred_definition :
     {
       name : string,
-      params : LVariable list,
-      extra_bound : LVariable list,
+      params : Variable list,
+      extra_bound : Variable list,
       lhs : Class.Expression list -> Truth.Expression,
-      rhs : Class.Expression list -> LVariable list -> Truth.Expression
+      rhs : Class.Expression list -> Variable list -> Truth.Expression
     } -> def_cert
 
   val new_class_definition :
     {
       name : string,
-      params : LVariable list,
-      extra_bound : LVariable list,
+      params : Variable list,
+      extra_bound : Variable list,
       lhs : Class.Expression list -> Class.Expression,
-      rhs : Class.Expression list -> LVariable list -> Class.Expression
+      rhs : Class.Expression list -> Variable list -> Class.Expression
     } -> def_cert
 
   val new_membership_class_definition :
     {
       name : string,
-      params : LVariable list,
-      elem_var : LVariable,
-      extra_bound : LVariable list,
+      params : Variable list,
+      elem_var : Variable,
+      extra_bound : Variable list,
       lhs_class : Class.Expression list -> Class.Expression,
-      rhs : Class.Expression list -> Class.Expression -> LVariable list -> Truth.Expression
+      rhs : Class.Expression list -> Class.Expression -> Variable list -> Truth.Expression
     } -> def_cert
 
   val new_general_definition :
     {
       name : string,
-      bound_vars : LVariable list,
-      body : LVariable list -> Truth.Expression
+      bound_vars : Variable list,
+      body : Variable list -> Truth.Expression
     } -> def_cert
 
   (* names whose GeneralDef body is an unchecked postulate (see new_general_definition) *)
@@ -59,15 +59,15 @@ sig
   (* [WHY] Read-only accessor for derived-proof generators (types/def_generators.ML):
      the canonical instantiation variables params @ [elem_var] @ extra_bound, in the
      exact order expected by def_stmt / PKernelDef_prf.  Exposes no way to forge a cert. *)
-  val def_vars : def_cert -> LVariable list
+  val def_vars : def_cert -> Variable list
   (* All variable names, including internal binders, in ordinary definition syntax. *)
   val def_used_vars : def_cert -> Variable list
-  val def_stmt : def_cert -> LVariable list -> Stmt.Expression
+  val def_stmt : def_cert -> Variable list -> Stmt.Expression
   val lookup_formula : string -> Truth.Expression
-  val lookup_stmt : string -> LVariable list -> Stmt.Expression
+  val lookup_stmt : string -> Variable list -> Stmt.Expression
   (* the bound variables of a registered definition, in the order def_stmt uses them;
      KernelDefByName name (lookup_vars name) states exactly lookup_formula name *)
-  val lookup_vars : string -> LVariable list
+  val lookup_vars : string -> Variable list
   val is_registered : string -> bool
   val is_object_level_class0 : Class.Expression -> bool
   val is_object_level_fm0 : Truth.Expression -> bool
@@ -125,27 +125,27 @@ struct
 
   datatype def_kind =
       PredDef of {
-        params : LVariable list,
-        extra_bound : LVariable list,
+        params : Variable list,
+        extra_bound : Variable list,
         lhs : Truth.Expression,
         rhs : Truth.Expression
       }
     | ClassDef of {
-        params : LVariable list,
-        extra_bound : LVariable list,
+        params : Variable list,
+        extra_bound : Variable list,
         lhs : Class.Expression,
         rhs : Class.Expression
       }
     | MembershipClassDef of {
-        params : LVariable list,
-        elem_var : LVariable,
-        extra_bound : LVariable list,
+        params : Variable list,
+        elem_var : Variable,
+        extra_bound : Variable list,
         lhs_class : Class.Expression,
         rhs : Truth.Expression
       }
     | GeneralDef of {
-        bound_vars : LVariable list,
-        body : LVariable list -> Truth.Expression
+        bound_vars : Variable list,
+        body : Variable list -> Truth.Expression
       }
 
   type def_cert = {
@@ -182,9 +182,9 @@ struct
     | has_dup_vars (v :: vs) =
         mem_var v vs orelse has_dup_vars vs
 
-  fun lvar_to_var (LVariable_id v : LVariable) : Variable = v
+  fun lvar_to_var (v : Variable) : Variable = v
 
-  fun has_dup_lvars (lvs: LVariable list) : bool =
+  fun has_dup_lvars (lvs: Variable list) : bool =
     has_dup_vars (List.map lvar_to_var lvs)
 
   fun free_vars_class (bound: Variable list) (t: Class.Expression) : Variable list =
@@ -743,7 +743,7 @@ struct
   fun list_registered_names () : string list =
     List.map #1 (!registry)
 
-  fun validate_name_and_vars (name: string) (all_lvars: LVariable list) : unit =
+  fun validate_name_and_vars (name: string) (all_lvars: Variable list) : unit =
     if String.size name = 0 then
       raise KernelDefinitionError "Definition name must not be empty."
     else if is_registered name then
@@ -878,7 +878,7 @@ struct
       val is_core_omega = name = "def_omega" andalso List.null params andalso
         lhs_c = EInject (CHOmega) andalso
         (case extra_bound of
-            [LVariable_id q] => rhs_expr = Fora (TyVariable_id (q, TClass))
+            [q] => rhs_expr = Fora (TyVariable_id (q, TClass))
               (Impl (EInject (HPInd (EVar q))) (In elem_term (EVar q)))
           | _ => false)
       val _ = if has_member_guard orelse is_core_omega then ()
@@ -1020,8 +1020,8 @@ struct
         PredDef _ => true
       | _ => false
 
-  fun wrap_foralls ([] : LVariable list) (body: Truth.Expression) : Truth.Expression = body
-    | wrap_foralls (LVariable_id v :: rest) (body: Truth.Expression) =
+  fun wrap_foralls ([] : Variable list) (body: Truth.Expression) : Truth.Expression = body
+    | wrap_foralls (v :: rest) (body: Truth.Expression) =
         Fora (TyVariable_id (v, TClass)) (wrap_foralls rest body)
 
   (* [WHY] Ordinary definition callbacks are evaluated exactly once, before
@@ -1111,7 +1111,7 @@ struct
             "Variable enumeration is supported only for ordinary definitions."
     in dedup_vars (!seen) end
 
-  fun build_formula_with_vars (c: def_cert) (vars: LVariable list) : Truth.Expression =
+  fun build_formula_with_vars (c: def_cert) (vars: Variable list) : Truth.Expression =
     let
       val _ =
         if has_dup_lvars vars then
@@ -1190,23 +1190,23 @@ struct
       | GeneralDef {bound_vars, ...} =>
           build_formula_with_vars c bound_vars
 
-  fun def_vars (c: def_cert) : LVariable list =
+  fun def_vars (c: def_cert) : Variable list =
     case #kind c of
         PredDef {params, extra_bound, ...} => params @ extra_bound
       | ClassDef {params, extra_bound, ...} => params @ extra_bound
       | MembershipClassDef {params, elem_var, extra_bound, ...} => params @ [elem_var] @ extra_bound
       | GeneralDef {bound_vars, ...} => bound_vars
 
-  fun def_stmt (c: def_cert) (vars: LVariable list) : Stmt.Expression =
+  fun def_stmt (c: def_cert) (vars: Variable list) : Stmt.Expression =
     Stmt_Expression Fau (Ctx_EQuote (XCtx [])) ((build_formula_with_vars c vars))
 
-  fun lookup_vars (name: string) : LVariable list =
+  fun lookup_vars (name: string) : Variable list =
     def_vars (lookup_cert name)
 
   fun lookup_formula (name: string) : Truth.Expression =
     def_formula (lookup_cert name)
 
-  fun lookup_stmt (name: string) (vars: LVariable list) : Stmt.Expression =
+  fun lookup_stmt (name: string) (vars: Variable list) : Stmt.Expression =
     case lookup_raw name of
         SOME c => def_stmt c vars
       | NONE => raise KernelDefinitionError ("Unregistered kernel definition: " ^ name)
@@ -1365,7 +1365,7 @@ struct
       val _ = if List.length aux = List.length (#aux_bound c) then () else err "wrong number of auxiliary variables"
       val _ = if has_dup_vars (x :: aux) then err "the bound and auxiliary variables must be distinct" else ()
       val _ = if is_object_level_fm0 phi then () else err "the body must be object-level (Fm_0)"
-      val rv = definition_renaming (List.map LVariable_id (#var c :: #aux_bound c)) (List.map LVariable_id (x :: aux))
+      val rv = definition_renaming ((#var c :: #aux_bound c)) ((x :: aux))
       val pv = #body_var c
       val _ = if mem_var pv (x :: aux) then err "a variable equals the internal body variable" else ()
       val (itruth, iclass) = binder_instance x pv phi
@@ -1439,11 +1439,11 @@ val def_set_cert : KernelDefinitions.def_cert =
   in
     KernelDefinitions.new_pred_definition {
       name = "def_is_set",
-      params = [LVariable_id vX],
-      extra_bound = [LVariable_id vY],
+      params = [vX],
+      extra_bound = [vY],
       lhs = fn [X] => EInject (HPSet X)
              | _ => raise (excErr "def_is_set: arity mismatch"),
-      rhs = fn [X] => (fn [LVariable_id Y] =>
+      rhs = fn [X] => (fn [Y] =>
         Exis (TyVariable_id (Y, TClass))
           (EInject (HP (TpIn (X, EVar Y))))
        | _ => raise (excErr "def_is_set: extra_bound mismatch"))
@@ -1457,11 +1457,11 @@ val def_subclass_cert : KernelDefinitions.def_cert =
   in
     KernelDefinitions.new_pred_definition {
       name = "def_subclass",
-      params = [LVariable_id vX, LVariable_id vY],
-      extra_bound = [LVariable_id va],
+      params = [vX, vY],
+      extra_bound = [va],
       lhs = fn [X, Y] => EInject (HPSub (X, Y))
              | _ => raise (excErr "def_subclass: arity mismatch"),
-      rhs = fn [X, Y] => (fn [LVariable_id a] =>
+      rhs = fn [X, Y] => (fn [a] =>
         Fora (TyVariable_id (a, TClass))
           (EInject (HP (TpImpl (
             EInject (HP (TpIn (EVar a, X))),
@@ -1478,7 +1478,7 @@ val def_classeq_cert : KernelDefinitions.def_cert =
   in
     KernelDefinitions.new_pred_definition {
       name = "def_class_eq",
-      params = [LVariable_id vA, LVariable_id vB],
+      params = [vA, vB],
       extra_bound = [],
       lhs = fn [A, B] => EInject (HPEq (A, B))
              | _ => raise (excErr "def_class_eq: arity mismatch"),
@@ -1498,11 +1498,11 @@ val def_power_class_cert : KernelDefinitions.def_cert =
   in
     KernelDefinitions.new_class_definition {
       name = "def_power_class",
-      params = [LVariable_id vK],
-      extra_bound = [LVariable_id vx],
+      params = [vK],
+      extra_bound = [vx],
       lhs = fn [K] => EInject (CHPower K)
              | _ => raise (excErr "def_power_class: arity mismatch"),
-      rhs = fn [K] => (fn [LVariable_id x] =>
+      rhs = fn [K] => (fn [x] =>
         EInject (HC (CpKappa (ClassBound x (EInject (HPSub (EVar x, K))))))
        | _ => raise (excErr "def_power_class: extra_bound mismatch"))
        | _ => raise (excErr "def_power_class: params mismatch")
@@ -1535,7 +1535,7 @@ val def_proper_class_cert : KernelDefinitions.def_cert =
   in
     KernelDefinitions.new_pred_definition {
       name = "def_is_proper_class",
-      params = [LVariable_id vK],
+      params = [vK],
       extra_bound = [],
       lhs = fn [K] => EInject (HPProper K)
              | _ => raise (excErr "def_is_proper_class: arity mismatch"),
@@ -1554,9 +1554,9 @@ val def_empty_set_cert : KernelDefinitions.def_cert =
     KernelDefinitions.new_class_definition {
       name = "def_empty_set",
       params = [],
-      extra_bound = [LVariable_id vx],
+      extra_bound = [vx],
       lhs = fn _ => EInject (CHEmptySet),
-      rhs = fn _ => (fn [LVariable_id x0] =>
+      rhs = fn _ => (fn [x0] =>
         EInject (HC (CpKappa (ClassBound x0 (EInject (HP TpBot)))))
        | _ => raise (excErr "def_empty_set: extra_bound mismatch"))
     }
@@ -1571,9 +1571,9 @@ val def_universal_class_cert : KernelDefinitions.def_cert =
     KernelDefinitions.new_class_definition {
       name = "def_universal_class",
       params = [],
-      extra_bound = [LVariable_id vx],
+      extra_bound = [vx],
       lhs = fn _ => EInject (CHSets),
-      rhs = fn _ => fn [LVariable_id x0] =>
+      rhs = fn _ => fn [x0] =>
         EInject (HC (CpKappa (ClassBound x0 (EInject (HP TpTop)))))
        | _ => raise (excErr "def_universal_class: arity mismatch")
     }
@@ -1587,11 +1587,11 @@ val def_transitive_class_cert : KernelDefinitions.def_cert =
   in
     KernelDefinitions.new_pred_definition {
       name = "def_transitive_class",
-      params = [LVariable_id vA],
-      extra_bound = [LVariable_id vB],
+      params = [vA],
+      extra_bound = [vB],
       lhs = fn [A] => EInject (HPTrans A)
              | _ => raise (excErr "def_transitive_class: arity mismatch"),
-      rhs = fn [A] => (fn [LVariable_id B] =>
+      rhs = fn [A] => (fn [B] =>
         Fora (TyVariable_id (B, TClass))
           (EInject (HP (TpImpl (
             EInject (HP (TpIn (EVar B, A))),
@@ -1610,11 +1610,11 @@ val def_ordinal_class_cert : KernelDefinitions.def_cert =
   in
     KernelDefinitions.new_pred_definition {
       name = "def_ordinal_class",
-      params = [LVariable_id vA],
-      extra_bound = [LVariable_id vB],
+      params = [vA],
+      extra_bound = [vB],
       lhs = fn [A] => EInject (HPOrd A)
              | _ => raise (excErr "def_ordinal_class: arity mismatch"),
-      rhs = fn [A] => (fn [LVariable_id B] =>
+      rhs = fn [A] => (fn [B] =>
         EInject (HP (TpAnd (
           EInject (HPTrans A),
           Fora (TyVariable_id (B, TClass))
@@ -1637,9 +1637,9 @@ val def_class_of_ordinals_cert : KernelDefinitions.def_cert =
     KernelDefinitions.new_class_definition {
       name = "def_class_of_ordinals",
       params = [],
-      extra_bound = [LVariable_id vw],
+      extra_bound = [vw],
       lhs = fn _ => EInject (CHOn),
-      rhs = fn _ => (fn [LVariable_id w] =>
+      rhs = fn _ => (fn [w] =>
         EInject (HC (CpKappa (ClassBound w (EInject (HPOrd (EVar w))))))
        | _ => raise (excErr "def_class_of_ordinals: extra_bound mismatch"))
     }
@@ -1653,11 +1653,11 @@ val def_unary_union_cert : KernelDefinitions.def_cert =
   in
     KernelDefinitions.new_class_definition {
       name = "def_unary_union",
-      params = [LVariable_id vK],
-      extra_bound = [LVariable_id vx, LVariable_id vy],
+      params = [vK],
+      extra_bound = [vx, vy],
       lhs = fn [K] => EInject (CHUnion K)
              | _ => raise (excErr "def_unary_union: arity mismatch"),
-      rhs = fn [K] => (fn [LVariable_id x, LVariable_id y] =>
+      rhs = fn [K] => (fn [x, y] =>
         EInject (HC (CpKappa (ClassBound x (EInject (HP (TpExis (Fm_TyBound_id (TyBound_id (
             TyVariable_id (y, TClass),
             EInject (HP (TpAnd (
@@ -1678,11 +1678,11 @@ val def_unary_intersection_cert : KernelDefinitions.def_cert =
   in
     KernelDefinitions.new_class_definition {
       name = "def_unary_intersection",
-      params = [LVariable_id vK],
-      extra_bound = [LVariable_id vx, LVariable_id vy],
+      params = [vK],
+      extra_bound = [vx, vy],
       lhs = fn [K] => EInject (CHInter K)
              | _ => raise (excErr "def_unary_intersection: arity mismatch"),
-      rhs = fn [K] => (fn [LVariable_id x, LVariable_id y] =>
+      rhs = fn [K] => (fn [x, y] =>
         EInject (HC (CpKappa (ClassBound x (EInject (HP (TpFora (Fm_TyBound_id (TyBound_id (
             TyVariable_id (y, TClass),
             EInject (HP (TpImpl (
@@ -1703,11 +1703,11 @@ val def_big_domain_cert : KernelDefinitions.def_cert =
   in
     KernelDefinitions.new_class_definition {
       name = "def_big_domain",
-      params = [LVariable_id vF],
-      extra_bound = [LVariable_id vx, LVariable_id vb],
+      params = [vF],
+      extra_bound = [vx, vb],
       lhs = fn [F] => EInject (CHDom F)
              | _ => raise (excErr "def_big_domain: arity mismatch"),
-      rhs = fn [F] => (fn [LVariable_id x, LVariable_id b] =>
+      rhs = fn [F] => (fn [x, b] =>
         EInject (HC (CpKappa (ClassBound x (EInject (HP (TpExis (Fm_TyBound_id (TyBound_id (
             TyVariable_id (b, TClass),
             EInject (HP (TpIn (EInject (CHOPair (EVar x, EVar b)), F)))
@@ -1726,11 +1726,11 @@ val def_value_at_arg_cert : KernelDefinitions.def_cert =
   in
     KernelDefinitions.new_class_definition {
       name = "def_value_at_arg",
-      params = [LVariable_id vF, LVariable_id va],
-      extra_bound = [LVariable_id vs],
+      params = [vF, va],
+      extra_bound = [vs],
       lhs = fn [F, a] => EInject (CHValOf (F, a))
              | _ => raise (excErr "def_value_at_arg: arity mismatch"),
-      rhs = fn [F, a] => (fn [LVariable_id s] =>
+      rhs = fn [F, a] => (fn [s] =>
         let
           val con =
             Exis (TyVariable_id (s, TClass))
@@ -1755,11 +1755,11 @@ val def_relational_image_cert : KernelDefinitions.def_cert =
   in
     KernelDefinitions.new_class_definition {
       name = "def_relational_image",
-      params = [LVariable_id vF, LVariable_id vA],
-      extra_bound = [LVariable_id vb, LVariable_id va],
+      params = [vF, vA],
+      extra_bound = [vb, va],
       lhs = fn [f, A] => EInject (CHImage (f, A))
              | _ => raise (excErr "def_relational_image: arity mismatch"),
-      rhs = fn [f, A] => (fn [LVariable_id b, LVariable_id a] =>
+      rhs = fn [f, A] => (fn [b, a] =>
         EInject (HC (CpKappa (ClassBound b (Exis (TyVariable_id (a, TClass))
             (EInject (HP (TpAnd (
               EInject (HP (TpIn (EVar a, A))),
@@ -1778,11 +1778,11 @@ val def_is_singleton_cert : KernelDefinitions.def_cert =
   in
     KernelDefinitions.new_pred_definition {
       name = "def_is_singleton",
-      params = [LVariable_id vs],
-      extra_bound = [LVariable_id vx],
+      params = [vs],
+      extra_bound = [vx],
       lhs = fn [s] => EInject (HPSingleton s)
              | _ => raise (excErr "def_is_singleton: arity mismatch"),
-      rhs = fn [s] => (fn [LVariable_id x] =>
+      rhs = fn [s] => (fn [x] =>
         EInject (HP (TpBinder ("ExistsUnique", Fm_TyBound_id (TyBound_id (
           TyVariable_id (x, TClass),
           EInject (HP (TpIn (EVar x, s)))
@@ -1800,11 +1800,11 @@ val def_set_valued_cert : KernelDefinitions.def_cert =
   in
     KernelDefinitions.new_pred_definition {
       name = "def_is_set_valued",
-      params = [LVariable_id vF],
-      extra_bound = [LVariable_id vx],
+      params = [vF],
+      extra_bound = [vx],
       lhs = fn [F] => EInject (HPSetValued F)
              | _ => raise (excErr "def_is_set_valued: arity mismatch"),
-      rhs = fn [F] => (fn [LVariable_id x] =>
+      rhs = fn [F] => (fn [x] =>
         Fora (TyVariable_id (x, TClass))
           (EInject (HP (TpImpl (
             EInject (HP (TpIn (EVar x, EInject (CHDom F)))),
@@ -1824,11 +1824,11 @@ val def_has_concentrated_cert : KernelDefinitions.def_cert =
   in
     KernelDefinitions.new_pred_definition {
       name = "def_has_concentrated_values",
-      params = [LVariable_id vF],
-      extra_bound = [LVariable_id vx, LVariable_id vy],
+      params = [vF],
+      extra_bound = [vx, vy],
       lhs = fn [F] => EInject (HPConcentrated F)
              | _ => raise (excErr "def_has_concentrated_values: arity mismatch"),
-      rhs = fn [F] => (fn [LVariable_id x, LVariable_id y] =>
+      rhs = fn [F] => (fn [x, y] =>
         Fora (TyVariable_id (x, TClass))
           (EInject (HP (TpImpl (
             EInject (HP (TpIn (EVar x, EInject (CHDom F)))),
@@ -1854,11 +1854,11 @@ val def_flat_cert : KernelDefinitions.def_cert =
   in
     KernelDefinitions.new_pred_definition {
       name = "def_flat_values",
-      params = [LVariable_id vF],
-      extra_bound = [LVariable_id vx, LVariable_id vb],
+      params = [vF],
+      extra_bound = [vx, vb],
       lhs = fn [F] => EInject (HPFlat F)
              | _ => raise (excErr "def_flat_values: arity mismatch"),
-      rhs = fn [F] => (fn [LVariable_id x, LVariable_id b] =>
+      rhs = fn [F] => (fn [x, b] =>
         Fora (TyVariable_id (x, TClass))
           (EInject (HP (TpImpl (
             EInject (HP (TpIn (EVar x, EInject (CHDom F)))),
@@ -1889,11 +1889,11 @@ val def_pure_graph_cert : KernelDefinitions.def_cert =
   in
     KernelDefinitions.new_pred_definition {
       name = "def_pure_graph",
-      params = [LVariable_id vG],
-      extra_bound = [LVariable_id vz, LVariable_id va, LVariable_id vb],
+      params = [vG],
+      extra_bound = [vz, va, vb],
       lhs = fn [G] => hp (TpSymbol ("PureGraph", false, [EInject (HLO (VClass G))]))
              | _ => raise (excErr "def_pure_graph: arity mismatch"),
-      rhs = fn [G] => (fn [LVariable_id z, LVariable_id a, LVariable_id b] =>
+      rhs = fn [G] => (fn [z, a, b] =>
                          Fora (TyVariable_id (z, TClass))
                            (hp (TpImpl (hp (TpIn (EVar z, G)),
                              ex a (ex b (hp (TpAnd (EInject (HPSet (EVar a)),
@@ -1915,7 +1915,7 @@ val def_family_cert : KernelDefinitions.def_cert =
   in
     KernelDefinitions.new_pred_definition {
       name = "def_family",
-      params = [LVariable_id vF],
+      params = [vF],
       extra_bound = [],
       lhs = fn [F] => EInject (HPFamily F)
              | _ => raise (excErr "def_family: arity mismatch"),
@@ -1939,7 +1939,7 @@ val def_class_function_cert : KernelDefinitions.def_cert =
   in
     KernelDefinitions.new_pred_definition {
       name = "def_class_function",
-      params = [LVariable_id vF],
+      params = [vF],
       extra_bound = [],
       lhs = fn [F] => EInject (HPClassFunc F)
              | _ => raise (excErr "def_class_function: arity mismatch"),
@@ -1961,11 +1961,11 @@ val def_injective_cert : KernelDefinitions.def_cert =
   in
     KernelDefinitions.new_pred_definition {
       name = "def_injective",
-      params = [LVariable_id vF],
-      extra_bound = [LVariable_id vx, LVariable_id vy],
+      params = [vF],
+      extra_bound = [vx, vy],
       lhs = fn [F] => EInject (HPInjective F)
              | _ => raise (excErr "def_injective: arity mismatch"),
-      rhs = fn [F] => (fn [LVariable_id x, LVariable_id y] =>
+      rhs = fn [F] => (fn [x, y] =>
         let
           val preimage =
             EInject (HP (TpAnd (
@@ -1985,7 +1985,7 @@ val def_injective_cert : KernelDefinitions.def_cert =
 val def_class_injection_cert : KernelDefinitions.def_cert =
   let open GlobVar in
     KernelDefinitions.new_pred_definition {
-      name = "def_class_injection", params = [LVariable_id vF], extra_bound = [],
+      name = "def_class_injection", params = [vF], extra_bound = [],
       lhs = fn [F] => EInject (HPClassInjection F) | _ => raise Fail "def_class_injection: arity",
       rhs = fn [F] => (fn [] => And (EInject (HPClassFunc F)) (EInject (HPInjective F))
                          | _ => raise Fail "def_class_injection: binders")
@@ -2000,7 +2000,7 @@ fun fmClassMap (g, a, b) =
 
 val def_class_map_cert = let open GlobVar in
   KernelDefinitions.new_pred_definition {
-    name = "def_class_map", params = List.map LVariable_id [vG,vA,vB], extra_bound = [],
+    name = "def_class_map", params = [vG,vA,vB], extra_bound = [],
     lhs = fn [g,a,b] => fmClassMap (g,a,b) | _ => raise Fail "ClassMap arity",
     rhs = fn [g,a,b] => (fn [] =>
       And (And (EInject (HPClassFunc g)) (Eq (EInject (CHDom g)) a))
@@ -2011,9 +2011,9 @@ end;
 
 val def_card_lesseq_cert = let open GlobVar in
   KernelDefinitions.new_pred_definition {
-    name = "def_card_less_eq", params = List.map LVariable_id [vA,vB], extra_bound = [LVariable_id vG],
+    name = "def_card_less_eq", params = [vA,vB], extra_bound = [vG],
     lhs = fn [a,b] => EInject (HPLessEq (a,b)) | _ => raise Fail "cardinal comparison arity",
-    rhs = fn [a,b] => (fn [LVariable_id g] => Exis (TyVariable_id (g,TClass))
+    rhs = fn [a,b] => (fn [g] => Exis (TyVariable_id (g,TClass))
       (And (fmClassMap (EVar g,a,b)) (EInject (HPInjective (EVar g))))
       | _ => raise Fail "cardinal comparison binder") | _ => raise Fail "cardinal comparison arguments"
   }
@@ -2027,11 +2027,11 @@ val def_cardinality_cert : KernelDefinitions.def_cert =
   in
     KernelDefinitions.new_class_definition {
       name = "def_cardinality",
-      params = [LVariable_id vK],
-      extra_bound = [LVariable_id va],
+      params = [vK],
+      extra_bound = [va],
       lhs = fn [K] => EInject (CHCard K)
              | _ => raise (excErr "def_cardinality: arity mismatch"),
-      rhs = fn [K] => (fn [LVariable_id a] =>
+      rhs = fn [K] => (fn [a] =>
         EInject (CHBinInter (
           EInject (CHOn),
           EInject (CHInter (
@@ -2054,7 +2054,7 @@ val def_card_less_cert : KernelDefinitions.def_cert =
   in
     KernelDefinitions.new_pred_definition {
       name = "def_card_less",
-      params = [LVariable_id vA, LVariable_id vB],
+      params = [vA, vB],
       extra_bound = [],
       lhs = fn [A, B] => EInject (HPLess (A, B))
              | _ => raise (excErr "def_card_less: arity mismatch"),
@@ -2072,11 +2072,11 @@ val def_hereditary_class_cert : KernelDefinitions.def_cert =
   in
     KernelDefinitions.new_pred_definition {
       name = "def_hereditary_class",
-      params = [LVariable_id vA],
-      extra_bound = [LVariable_id vB, LVariable_id vX],
+      params = [vA],
+      extra_bound = [vB, vX],
       lhs = fn [A] => EInject (HPHereditary A)
              | _ => raise (excErr "def_hereditary_class: arity mismatch"),
-      rhs = fn [A] => (fn [LVariable_id B, LVariable_id X] =>
+      rhs = fn [A] => (fn [B, X] =>
         Fora (TyVariable_id (B, TClass))
           (EInject (HP (TpImpl (
             EInject (HP (TpIn (EVar B, A))),
@@ -2099,11 +2099,11 @@ val def_powerful_class_cert : KernelDefinitions.def_cert =
   in
     KernelDefinitions.new_pred_definition {
       name = "def_powerful_class",
-      params = [LVariable_id vU],
-      extra_bound = [LVariable_id vB],
+      params = [vU],
+      extra_bound = [vB],
       lhs = fn [U] => EInject (HPPowerful U)
              | _ => raise (excErr "def_powerful_class: arity mismatch"),
-      rhs = fn [U] => (fn [LVariable_id B] =>
+      rhs = fn [U] => (fn [B] =>
         Fora (TyVariable_id (B, TClass))
           (EInject (HP (TpImpl (
             EInject (HP (TpIn (EVar B, U))),
@@ -2122,11 +2122,11 @@ val def_pairful_class_cert : KernelDefinitions.def_cert =
   in
     KernelDefinitions.new_pred_definition {
       name = "def_pairful_class",
-      params = [LVariable_id vU],
-      extra_bound = [LVariable_id vA, LVariable_id vB],
+      params = [vU],
+      extra_bound = [vA, vB],
       lhs = fn [U] => EInject (HPPairful U)
              | _ => raise (excErr "def_pairful_class: arity mismatch"),
-      rhs = fn [U] => (fn [LVariable_id A, LVariable_id B] =>
+      rhs = fn [U] => (fn [A, B] =>
         Fora (TyVariable_id (A, TClass))
           (Fora (TyVariable_id (B, TClass))
             (EInject (HP (TpImpl (
@@ -2149,11 +2149,11 @@ val def_tight_class_cert : KernelDefinitions.def_cert =
   in
     KernelDefinitions.new_pred_definition {
       name = "def_tight_class",
-      params = [LVariable_id vU],
-      extra_bound = [LVariable_id vB],
+      params = [vU],
+      extra_bound = [vB],
       lhs = fn [U] => EInject (HPTight U)
              | _ => raise (excErr "def_tight_class: arity mismatch"),
-      rhs = fn [U] => (fn [LVariable_id B] =>
+      rhs = fn [U] => (fn [B] =>
         Fora (TyVariable_id (B, TClass))
           (EInject (HP (TpImpl (
             EInject (HPSub (EVar B, U)),
@@ -2175,11 +2175,11 @@ val def_singleton_cert : KernelDefinitions.def_cert =
   in
     KernelDefinitions.new_class_definition {
       name = "def_singleton_set",
-      params = [LVariable_id va],
-      extra_bound = [LVariable_id vx],
+      params = [va],
+      extra_bound = [vx],
       lhs = fn [a] => EInject (CHSingleton a)
              | _ => raise (excErr "def_singleton_set: arity mismatch"),
-      rhs = fn [a] => (fn [LVariable_id x] =>
+      rhs = fn [a] => (fn [x] =>
         EInject (HC (CpKappa (ClassBound x (EInject (HPEq (EVar x, a))))))
        | _ => raise (excErr "def_singleton_set: extra_bound mismatch"))
        | _ => raise (excErr "def_singleton_set: params mismatch")
@@ -2194,11 +2194,11 @@ val def_upair_cert : KernelDefinitions.def_cert =
   in
     KernelDefinitions.new_class_definition {
       name = "def_unordered_pair",
-      params = [LVariable_id va, LVariable_id vb],
-      extra_bound = [LVariable_id vx],
+      params = [va, vb],
+      extra_bound = [vx],
       lhs = fn [a, b] => EInject (CHUPair (a, b))
              | _ => raise (excErr "def_unordered_pair: arity mismatch"),
-      rhs = fn [a, b] => (fn [LVariable_id x] =>
+      rhs = fn [a, b] => (fn [x] =>
         EInject (HC (CpKappa (mkka x (EInject (HP (TpOr (
           EInject (HPEq (EVar x, a)),
           EInject (HPEq (EVar x, b))
@@ -2216,11 +2216,11 @@ val def_binunion_cert : KernelDefinitions.def_cert =
   in
     KernelDefinitions.new_class_definition {
       name = "def_binary_union",
-      params = [LVariable_id vA, LVariable_id vB],
-      extra_bound = [LVariable_id vx],
+      params = [vA, vB],
+      extra_bound = [vx],
       lhs = fn [A, B] => EInject (CHBinUnion (A, B))
              | _ => raise (excErr "def_binary_union: arity mismatch"),
-      rhs = fn [A, B] => (fn [LVariable_id x] =>
+      rhs = fn [A, B] => (fn [x] =>
         EInject (HC (CpKappa (ClassBound x (EInject (HP (TpOr (
             EInject (HP (TpIn (EVar x, A))),
             EInject (HP (TpIn (EVar x, B)))
@@ -2238,11 +2238,11 @@ val def_bininter_cert : KernelDefinitions.def_cert =
   in
     KernelDefinitions.new_class_definition {
       name = "def_binary_intersection",
-      params = [LVariable_id vA, LVariable_id vB],
-      extra_bound = [LVariable_id vx],
+      params = [vA, vB],
+      extra_bound = [vx],
       lhs = fn [A, B] => EInject (CHBinInter (A, B))
              | _ => raise (excErr "def_binary_intersection: arity mismatch"),
-      rhs = fn [A, B] => (fn [LVariable_id x] =>
+      rhs = fn [A, B] => (fn [x] =>
         EInject (HC (CpKappa (ClassBound x (EInject (HP (TpAnd (
             EInject (HP (TpIn (EVar x, A))),
             EInject (HP (TpIn (EVar x, B)))
@@ -2264,7 +2264,7 @@ val def_successor_cert : KernelDefinitions.def_cert =
   in
     KernelDefinitions.new_class_definition {
       name = "def_successor",
-      params = [LVariable_id va],
+      params = [va],
       extra_bound = [],
       lhs = fn [a] => ord_succ_of a
              | _ => raise (excErr "def_successor: arity mismatch"),
@@ -2301,11 +2301,11 @@ val def_inductive_class_cert : KernelDefinitions.def_cert =
   in
     KernelDefinitions.new_pred_definition {
       name = "def_inductive_class",
-      params = [LVariable_id vX],
-      extra_bound = [LVariable_id va],
+      params = [vX],
+      extra_bound = [va],
       lhs = fn [X] => EInject (HPInd X)
              | _ => raise (excErr "def_inductive_class: arity mismatch"),
-      rhs = fn [X] => (fn [LVariable_id a] =>
+      rhs = fn [X] => (fn [a] =>
         EInject (HP (TpAnd (
           EInject (HP (TpIn (eEmptySet, X))),
           Fora (TyVariable_id (a, TClass))
@@ -2328,10 +2328,10 @@ val def_omega_cert : KernelDefinitions.def_cert =
     KernelDefinitions.new_membership_class_definition {
       name = "def_omega",
       params = [],
-      elem_var = LVariable_id vx,
-      extra_bound = [LVariable_id vQ],
+      elem_var = vx,
+      extra_bound = [vQ],
       lhs_class = fn _ => eOmega,
-      rhs = fn _ => fn elem_term => (fn [LVariable_id Q] =>
+      rhs = fn _ => fn elem_term => (fn [Q] =>
         Fora (TyVariable_id (Q, TClass))
           (EInject (HP (TpImpl (
             EInject (HPInd (EVar Q)),
@@ -2350,7 +2350,7 @@ val def_class_preuniverse_cert : KernelDefinitions.def_cert =
   in
     KernelDefinitions.new_pred_definition {
       name = "def_class_preuniverse",
-      params = [LVariable_id vU],
+      params = [vU],
       extra_bound = [],
       lhs = fn [U] => EInject (HPClassPreuniverse U)
              | _ => raise (excErr "def_class_preuniverse: arity mismatch"),
@@ -2381,7 +2381,7 @@ val def_class_universe_cert : KernelDefinitions.def_cert =
   in
     KernelDefinitions.new_pred_definition {
       name = "def_class_universe",
-      params = [LVariable_id vU],
+      params = [vU],
       extra_bound = [],
       lhs = fn [U] => EInject (HPClassUniverse U)
              | _ => raise (excErr "def_class_universe: arity mismatch"),
@@ -2397,7 +2397,7 @@ val def_class_universe_cert : KernelDefinitions.def_cert =
 val def_universe_cert : KernelDefinitions.def_cert =
   let open GlobVar in
     KernelDefinitions.new_pred_definition {
-      name = "def_universe", params = [LVariable_id vU], extra_bound = [],
+      name = "def_universe", params = [vU], extra_bound = [],
       lhs = fn [U] => EInject (HPUniverse U)
              | _ => raise (excErr "def_universe: arity mismatch"),
       rhs = fn [U] => (fn _ => EInject (HP (TpAnd (EInject (HPClassUniverse U), EInject (HPSet U)))))
@@ -2412,7 +2412,7 @@ fun tagged_element (a, n) =
 
 val def_tagged_element_cert = let open GlobVar in
   KernelDefinitions.new_class_definition {
-    name = "def_tagged_element", params = List.map LVariable_id [va, vn], extra_bound = [],
+    name = "def_tagged_element", params = [va, vn], extra_bound = [],
     lhs = fn [a, n] => tagged_element (a, n) | _ => raise Fail "TaggedElement arity",
     rhs = fn [a, n] => (fn [] =>
       let fun singleton x = EInject (CHSingleton x)
@@ -2432,11 +2432,11 @@ val def_mark_cert : KernelDefinitions.def_cert =
   in
     KernelDefinitions.new_class_definition {
       name = "def_mark",
-      params = [LVariable_id vA, LVariable_id vn],
-      extra_bound = [LVariable_id vx, LVariable_id va],
+      params = [vA, vn],
+      extra_bound = [vx, va],
       lhs = fn [A, n] => mark_of (A, n)
              | _ => raise (excErr "def_mark: arity mismatch"),
-      rhs = fn [A, n] => (fn [LVariable_id x, LVariable_id a] =>
+      rhs = fn [A, n] => (fn [x, a] =>
         let
           fun sng t = EInject (CHSingleton t)
           fun up (t1, t2) = EInject (CHUPair (t1, t2))
@@ -2460,11 +2460,11 @@ val def_mark_cert : KernelDefinitions.def_cert =
    Quantifying over the family permits proper classes as list entries. *)
 val def_class_lists_cert = let open GlobVar in
   KernelDefinitions.new_pred_definition {
-    name = "def_class_lists", params = [LVariable_id vL],
-    extra_bound = List.map LVariable_id [vF,vp,vi],
+    name = "def_class_lists", params = [vL],
+    extra_bound = [vF,vp,vi],
     lhs = fn [l] => EInject (HP (TpSymbol ("ClassList", false, [EInject (HLO (VClass l))])))
           | _ => raise Fail "ClassList arity",
-    rhs = fn [l] => (fn [LVariable_id f,LVariable_id p,LVariable_id i] =>
+    rhs = fn [l] => (fn [f,p,i] =>
       let val family = EVar f and item = EVar p and index = EVar i
           val domain = EInject (CHDom family)
           val tagged = mark_of (EInject (CHValOf (family,index)), ord_succ_of index)
@@ -2483,7 +2483,7 @@ val def_dunaev_opair_cert : KernelDefinitions.def_cert =
   in
     KernelDefinitions.new_class_definition {
       name = "def_dunaev_ordered_pair",
-      params = [LVariable_id vA, LVariable_id vB],
+      params = [vA, vB],
       extra_bound = [],
       lhs = fn [A, B] => EInject (CHOPair (A, B))
              | _ => raise (excErr "def_dunaev_ordered_pair: arity mismatch"),

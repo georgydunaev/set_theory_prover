@@ -68,10 +68,6 @@ fun print_endl s = print (s^"\n");
 PolyML.use "half.ML";
 *)
 
-(*
-in De Brujin, "LBind" is just is "Lam"
-*)
-
 (**
 All comments with two stars and letter 'L' ("**L" and "L**") from "TO PDF PART" are converted to the LaTeX code between listings. Comments with "*" are ignored. It is important to start and ti end comment on a separate line, otherwise it doesn't work. It also reqires addin a whitespace in the beginning of each line for unknown reasons.
 **)

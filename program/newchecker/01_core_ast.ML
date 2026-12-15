@@ -1367,9 +1367,6 @@ val COPair_Class_Class_Class_Expression    : Class.Expression * Class.Expression
 val CImage_Class_Class_Class_Expression    : Class.Expression * Class.Expression -> Class.Expression = CImage;
 val CValOf_Class_Class_Class_Expression    : Class.Expression * Class.Expression -> Class.Expression = CValOf;
 val CIf_Truth_Class_Class_Class_Expression : Truth.Expression * Class.Expression * Class.Expression -> Class.Expression = CIf;
-val CKappa_FmLBound_Class_Expression       : Fm_TyBound_t -> Class.Expression = CKappa;
-val CEps_FmLBound_Class_Expression         : Fm_TyBound_t -> Class.Expression = CEps;
-val CIota_FmLBound_Class_Expression        : Fm_TyBound_t -> Class.Expression = CIota;
 val CEnc_LargeObj_Class_Expression         : Large.Obj.Expression -> Class.Expression = CEnc;
 val CFV_LargeTerm_Class_Expression         : Large.Term.Expression -> Class.Expression = CFV;
 val CCtxFV_Ctx_Class_Expression            : Ctx.Expression -> Class.Expression = CCtxFV;
@@ -1464,11 +1461,6 @@ val CLOS       = ELOS;
 
 
 
-val PTruth_Expression =
-  LPredicate_id (LTpEmb TTruth_Expression);
-val PTruth            =
-  LPredicate_id (LTpEmb TTruth);
-
 
 
 
@@ -1520,18 +1512,18 @@ sig
   val ExisR : Truth.Expression expression -> Large.Obj.Expression -> Variable -> Thm -> Thm
   val ForaR : Truth.Expression expression -> Variable -> Variable -> ((*Huge.Col.Expression(*Type*)*)Huge_Col_Expre sion) -> Thm -> Thm
   val ExisL : Truth.Expression expression -> Variable -> Variable -> ((*Huge.Col.Expression(*Type*)*)Huge_Col_Expre sion) -> Thm -> Thm
-  val SubDef : LVariable -> LVariable -> LVariable -> Thm
-  val SetDef : LVariable -> LVariable -> Thm
+  val SubDef : Variable -> Variable -> Variable -> Thm
+  val SetDef : Variable -> Variable -> Thm
 
   val A0 : Variable -> Thm
   val MP : Thm -> Thm -> Thm
   val IffFwd : Truth.Expression -> Truth.Expression -> Thm
   val IffBwd : Truth.Expression -> Truth.Expression -> Thm
   val IffIntro : Truth.Expression -> Truth.Expression -> Thm
-  val EqDef : LVariable -> LVariable -> Thm
+  val EqDef : Variable -> Variable -> Thm
   val EpsIndAx : Class.Expression -> Thm
   val PowSetAx : Class.Expression -> Thm
-  val PowDef : LVariable -> Class.Expression -> Thm
+  val PowDef : Variable -> Class.Expression -> Thm
 
   val show_proof : Thm -> unit; (* it shows IF it can *)
 end;
@@ -1588,33 +1580,21 @@ val vA:Variable = (zero_name "A");
 val vB:Variable = (zero_name "B");
 val vC:Variable = (zero_name "C");
 
-(** For sets: **)
-val lva:LVariable = LVariable_id va;
-val lvb:LVariable = LVariable_id vb;
-val lvc:LVariable = LVariable_id vc;
-
-
-(** Latin higher-case variables for classes: **)
-val lvA:LVariable = LVariable_id vA;
-val lvB:LVariable = LVariable_id vB;
-val lvC:LVariable = LVariable_id vC;
-
-
 (** (2) Default classes: **)
 
-fun CEVar (LVariable_id v:LVariable) : Class.Expression = EVar v;
+fun CEVar (v:Variable) : Class.Expression = EVar v;
 
-val cta : Class.Expression = (CEVar lva);
-val ctb : Class.Expression = (CEVar lvb);
-val ctc : Class.Expression = (CEVar lvc);
+val cta : Class.Expression = (CEVar va);
+val ctb : Class.Expression = (CEVar vb);
+val ctc : Class.Expression = (CEVar vc);
 
 (* term of a set: *)
 val ctta : Class.Expression expression = EVar (zero_name "a");
 
 
-val ctA : Class.Expression = (CEVar lvA);
-val ctB : Class.Expression = (CEVar lvB);
-val ctC : Class.Expression = (CEVar lvC);
+val ctA : Class.Expression = (CEVar vA);
+val ctB : Class.Expression = (CEVar vB);
+val ctC : Class.Expression = (CEVar vC);
 
 
 fun FVar v = EVar v;

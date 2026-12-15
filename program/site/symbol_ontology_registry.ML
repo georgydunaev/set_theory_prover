@@ -318,7 +318,7 @@ struct
       val arity = KernelDefinitions.def_arity cert
       val is_pred = KernelDefinitions.def_is_predicate cert
       val raw_vars = List.take (KernelDefinitions.def_vars cert, arity)
-      fun var_str (LVariable_id (IVariable_t (EInject (IName_Expre (HS s))))) = s
+      fun var_str ((IVariable_t (EInject (IName_Expre (HS s))))) = s
         | var_str _ = "X"
       val params = List.map (fn lv => ParamSubterm (var_str lv, "Class")) raw_vars
       val (_, body_fm) = DefGen.strip_fora (KernelDefinitions.def_formula cert)
@@ -879,7 +879,7 @@ fun raw_kernel_metadata slug =
          ("No " ^ g_em_dash ^ " Metatheoretic Syntactic Decoding Functional Symbol (Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " A.Expression)"),
          ["axm_meta_generalisation"])
     | "emb.html" =>
-        ("LTpEmb of 'Huge_Col_EXPRESSION  [datatype LPredicate_p, typetheory.ML]",
+        ("TyTpEmb of 'Huge_Col_EXPRESSION  [datatype TyPredicate_p, typetheory.ML]",
          "1. Type expression A : Type.Expression",
          ("No " ^ g_em_dash ^ " Type-to-predicate embedding (Syntactic Signature: Type.Expression " ^ g_rightwards_arrow ^ " Predicate)"),
          ["axm_meta_instantiation"])
@@ -989,8 +989,8 @@ fun raw_kernel_metadata slug =
          ("No " ^ g_em_dash ^ " Computed at once (implicit let, " ^ g_there_exists ^ "(x:Class)((x = t) " ^ g_logical_and ^ " " ^ g_math_bold_small_phi ^ "))"),
          [])
     | "binders.html" =>
-        ("LBound_id (LVariable_id v, body)  [Unified Kernel Binder Abstraction Node, typetheory.ML]",
-         "1. Bound variable v : Variable (default sort Class); 2. Body expression or formula",
+        ("TyBound_id (TyVariable_id (v, A), body)  [Unified Kernel Binder Abstraction Node, typetheory.ML]",
+         "1. Bound variable v : Variable with its type A (Class for comprehension, eps and the defined binders); 2. Body expression or formula",
          ("YES " ^ g_em_dash ^ " Unified Variable-Binding Operator Family (" ^ g_for_all ^ ", " ^ g_there_exists ^ ", " ^ g_there_exists ^ "!, !, " ^ g_greek_small_kappa ^ "/{x|" ^ g_math_bold_small_phi ^ "}, " ^ g_greek_small_iota ^ ", " ^ g_greek_small_epsilon ^ ", " ^ g_greek_small_lamda ^ ", " ^ g_greek_cap_pi ^ ", " ^ g_greek_cap_sigma ^ ", let..in)"),
          ["thm_class_comprehension", "rul_forall_instantiation", "rul_forall_abstraction", "rul_exists_instantiation", "rul_exists_abstraction"])
     | "formula-metavariables.html" =>

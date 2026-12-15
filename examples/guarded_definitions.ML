@@ -7,7 +7,7 @@ struct
   fun unary f [x] = (fn _ => f x)
     | unary _ _ = raise Fail "Expected one class argument"
   val x = EVar GlobVar.vx
-  val params = [LVariable_id GlobVar.vx]
+  val params = [GlobVar.vx]
 
   (* Keep a class when it is a set, otherwise return the empty set. *)
   val choose_set = GuardedDefinitions.define_conditional {

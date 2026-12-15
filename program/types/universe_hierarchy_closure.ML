@@ -124,7 +124,7 @@ local
         val bound = use (allE (EqSubst.freshen thm_transitive_successor_sub_power) [ry]) tr
         (* ry + 1 c= P(ry), so ry + 1 is in P(P(ry)), a member of u *)
         val powerRank = powerIn u powerful (smaller yIn)
-        val succSet = use (allE (HeredityAx (LVariable_id vA) (LVariable_id vB)) [succ ry,pow ry])
+        val succSet = use (allE (HeredityAx (vA) (vB)) [succ ry,pow ry])
                           (andI bound (in_set powerRank))
         val inPower = bwd (elem def_power_class_cert [pow ry] (succ ry)) (andI succSet bound)
         val powerPower = powerIn u powerful powerRank

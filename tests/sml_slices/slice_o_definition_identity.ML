@@ -9,7 +9,7 @@ val _ = OS.FileSys.chDir "..";
 structure SliceO =
 struct
   open GlobVar
-  fun lv v = LVariable_id v
+  fun lv v = v
   fun rejected f = (f (); false) handle KernelDefinitions.KernelDefinitionError _ => true
   val eq_redefinition_rejected = rejected (fn () => ignore (
     KernelDefinitions.new_pred_definition {

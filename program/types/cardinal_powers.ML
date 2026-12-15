@@ -21,9 +21,9 @@ local
 in
   fun eFunctions (X,A) = EInject (HC (CpSymbol ("Functions", false, [lo X,lo A])))
   val def_functions_class_cert = KernelDefinitions.new_class_definition {
-    name = "def_functions_class", params = [LVariable_id vX,LVariable_id vA], extra_bound = [LVariable_id vf],
+    name = "def_functions_class", params = [vX,vA], extra_bound = [vf],
     lhs = fn [X,A] => eFunctions (X,A) | _ => err "Functions arity",
-    rhs = fn [X,A] => (fn [LVariable_id f] =>
+    rhs = fn [X,A] => (fn [f] =>
         CKappa (ClassBound f (And (EInject (HPFunc (EVar f)))
           (And (Eq (EInject (CHDom (EVar f))) X) (fmMapsInto (EVar f,X,A)))))
       | _ => err "Functions binder") | _ => err "Functions arguments"
