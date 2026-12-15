@@ -24,6 +24,7 @@
 \providecommand{\modeldate}{\today}
 \date{Describes the code at commit \code{\modelcommit}, \modeldate}
 
+\input{categorical_definitions.tex}
 \begin{document}
 \sloppy
 \maketitle
@@ -34,8 +35,8 @@ the classical one: a Boolean hyperdoctrine over the category of finite contexts 
 substitutions of terms. The
 kernel rules are exactly what makes the Lindenbaum--Tarski algebras of NBGT such a hyperdoctrine,
 and the models of \sitelink{models/nbgt_model.pdf}{\emph{Models of NBGT}} are the hyperdoctrine
-morphisms into the powerset hyperdoctrine of a set. This note states that correspondence; it is
-standard and is not machine-checked.
+morphisms into the powerset hyperdoctrine of a set. The proofs are sketches on paper; no kernel
+checks them.
 \end{abstract}
 
 \noindent\sitelink{NBGT/outline.html}{NBGT outline} \quad
@@ -51,13 +52,15 @@ the maps assigning to each name of $\Gamma$ a term whose names are in $\Delta$ (
 composition is substitution of terms into terms.
 \end{definition}
 
-There is only one sort, so $\Ctx$ is the Lawvere theory of the signature of function symbols
-(without equations): it has finite products, $\Gamma\times\Delta=\Gamma\sqcup\Delta$, and the
+$\Ctx$ has finite products, $\Gamma\times\Delta=\Gamma\sqcup\Delta$, and the
 projection $\pi:\Gamma\cup\{x\}\to\Gamma$ for a fresh $x$ weakens a context by a variable. A term
 in context $\Gamma$ is a morphism $\Gamma\to\{x\}$, and a function symbol of arity $n$ is a
 morphism $\{x_1,\dots,x_n\}\to\{x\}$.
 
 \section{The Lindenbaum--Tarski hyperdoctrine}
+
+\DefAdjoint
+\DefHyperdoctrine
 
 \begin{definition}
 For a context $\Gamma$ let $\LT(\Gamma)$ be the set of well-formed formulas whose free names are
@@ -72,8 +75,7 @@ $\sigma^*:\LT(\Gamma)\to\LT(\Delta)$ is the substitution $\varphi\mapsto\varphi[
 $\LT$ is a functor $\Ctx^{op}\to\mathbf{BA}$ to Boolean algebras, and for every projection
 $\pi:\Gamma\cup\{x\}\to\Gamma$ the map $\pi^*$ has a right adjoint $\forall_x$ and a left adjoint
 $\exists_x$ satisfying the Beck--Chevalley condition. Equality
-$x=y\in\LT(\{x,y\})$ is the left adjoint to the diagonal reindexing, applied to $\top$, and
-satisfies Frobenius reciprocity. So $\LT$ is a Boolean hyperdoctrine with equality.
+$x=y\in\LT(\{x,y\})$ satisfies the two conditions of equality. So $\LT$ is a Boolean hyperdoctrine with equality.
 \end{proposition}
 \begin{proof}[Sketch]
 The rules give the structure:
@@ -92,7 +94,7 @@ $y=x$. $\exists_x=\neg\forall_x\neg$ is then the left adjoint, by Booleanness.
 \item Beck--Chevalley holds because bound variables are nameless and substituted terms have no bound
 variables: substituting for the free names of $\forall\,\varphi$ commutes with the binder without
 any change of bound names.
-\item \rulename{refl} and \rulename{leibniz} give the Lawvere characterisation of equality:
+\item \rulename{refl} and \rulename{leibniz} give the two conditions of equality:
 $\top\le(x=x)$, and $(x=y)\wedge\varphi[x]\le\varphi[y]$.\qedhere
 \end{itemize}
 \end{proof}

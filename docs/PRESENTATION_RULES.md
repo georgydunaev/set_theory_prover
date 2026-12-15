@@ -20,6 +20,26 @@ Every section of the site has up to six parts: Mathematics, NBGT, BASE, MKTD1, M
 - The outline, the entries and the JSON file of Mathematics (site `mathematics/`) are generated from `docs/papers/math/*.tex` by `tools/math_entries.py`; the PDF lane publishes them. Every definition and theorem environment there is one entry.
 - Mathematics has a part only where there is mathematical content: not in Syntaxes, Rules and Tutorials.
 
+## Mathematical texts
+
+Criterion: a mathematician or logician who works on other topics can read the text without
+other sources (operator, 2026-12-15). Papers, notes, glossary entries and design decisions obey:
+
+1. **Define before use.** A notion beyond first-order logic, naive set theory and elementary
+   algebra is defined (data and conditions) before its first use, or cited from a definition in
+   the project. Naming a notion ("a hyperdoctrine", "a CwF") explains nothing.
+2. **Define once.** A definition shared by several documents is written in one file and input
+   or cited where it is used (AGENTS.md, principle 7).
+3. **Every sentence carries mathematics:** a definition, a statement, a proof step, an example,
+   or a reference. Sentences that only announce, motivate, summarise or reassure are deleted.
+4. **Short sentences.** One claim per sentence. A formula is preferred to a paraphrase of it.
+5. **One theory per statement.** A statement names the theory it is about (MK, NBG, NBGT, BASE,
+   MKTD1, MKTD2, MKTD3, or the metatheory). A statement about several theories names each and
+   says how they are related (fragment, extension, interpretation). No theory is left implicit;
+   one that is not covered is named with "not" or "open".
+6. **Status is part of the statement:** proved here on paper, proved elsewhere (cited), checked
+   by a named kernel, or open (an obligation). Not "standard", "clearly" or "it can be shown".
+
 ## Publication URLs
 
 Give each published resource one URL. When moving or replacing it, update callers and remove the retired path and its redirects. Old names and addresses are not kept anywhere: no redirects, aliases, fallbacks or old-to-new tables; old links may break (operator, 2026-12-09). The system pages live at the site root: `/NBGT/index.html`, `/MKTD1/entries.html`, `/MKTD2/outline.html`, `/MKTD3/outline.html`; the glossary and the design decisions at `/glossary/<part>.html` and `/decisions/<part>.html`; data files in `/generated/`. Move a file with `git mv` in a commit of its own before editing it, so that git follows the rename.

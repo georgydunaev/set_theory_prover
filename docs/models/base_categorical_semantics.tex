@@ -17,6 +17,7 @@
 \newtheorem{definition}{Definition}
 \newtheorem{proposition}{Proposition}
 \newtheorem{remark}{Remark}
+\input{categorical_definitions.tex}
 
 \title{Categorical Semantics of BASE}
 \author{Obelisk project (set\_theory\_prover)}
@@ -69,6 +70,9 @@ $\Ctx$ has finite products, the disjoint unions of contexts. The projection
 $\pi:(\Gamma\cup\{x\};\Theta)\to(\Gamma;\Theta)$ for a fresh name $x$ weakens a context, and $\pi^*\varphi$ is $\varphi$.
 
 \section{The hyperdoctrine}
+
+\DefAdjoint
+\DefHyperdoctrine
 
 \begin{proposition}
 $\LT$ is a functor from $\Ctx^{op}$ to Boolean algebras. For every projection $\pi$ that drops a name $x$, the map
@@ -126,9 +130,16 @@ $x\in\{x\mid\chi\}\sim\Set(x)\wedge\chi$, and this is $\sim\chi$ if $\chi\le\Set
 $(x\in t)[\sigma]$ is $x\in t[\sigma]$ for a substitution $\sigma$ that does not change $x$.
 \end{proof}
 
-Read as a statement about the object $V=(\{y\};\emptyset)$ of all classes: $V$ is a power object of its predicate
-$\Set$, with $x\in y$ as the membership predicate. Here $\chi$ may quantify over all classes; for a theory with
-predicative comprehension the map is injective, but $\{x\mid\chi\}$ need not exist for every $\chi$. The
+\begin{definition}
+Let $P$ be a hyperdoctrine over $\mathcal C$, let $A,V$ be objects, $S\in P(A)$ and ${\in}\in P(A\times V)$. Then $V$
+is a \emph{power object} of $S$ with membership $\in$ if for every object $\Gamma$ the map
+$t\mapsto(A\times t)^*(\in)$ is a bijection from $\Hom(\Gamma,V)$ to
+$\{\chi\in P(A\times\Gamma)\mid\chi\le\pi^*S\}$, natural in $\Gamma$; here $\pi:A\times\Gamma\to A$.
+\end{definition}
+
+So the object $V=(\{y\};\emptyset)$ is a power object of $\Set$ with membership $x\in y$. Here $\chi$ may
+quantify over classes. In NBG, whose comprehension admits only $\chi$ without class quantifiers, the same map is
+injective, but NBG does not prove that $\{x\mid\chi\}$ exists for every $\chi$. The
 condition $\chi\le\Set(x)$ cannot be dropped: by Russell's argument there is no term $t$ with
 $x\in t\sim x\notin x$.
 

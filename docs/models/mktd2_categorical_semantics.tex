@@ -15,6 +15,7 @@
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{0.5em}
 \raggedbottom
+\input{categorical_definitions.tex}
 \begin{document}
 \begin{center}
 {\LARGE Families over classes of sets in MKTD2}\par
@@ -27,6 +28,7 @@ terms live when they are read in MKTD1, and shows where the rule ``data function
 set-elemented domains'' is needed. Claims that are not proved here are marked as obligations.
 
 \section{The syntactic category of strict contexts}
+\DefCwF
 The objects are strict telescopes $D=(x_1:A_1,\ldots,x_n:A_n)$: each $A_i$ is a type in
 the earlier variables, the MKTD3 checker accepts it, and the strict pass finds no violation.
 A substitution $\sigma:C\to D$ is a tuple $(a_1,\ldots,a_n)$ of strict terms with
