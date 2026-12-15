@@ -138,7 +138,7 @@ kept true after every step. Then goal 5 (one extension at a time), 7, 10, 8 and 
 
 CURRENT REQUIREMENTS REVIEW (2026-12-05)
 
-See docs/GOAL_ASSESSMENT.txt for dated evidence, docs/REQUIREMENTS.txt for a proposed
+See docs/REQUIREMENTS.txt for a proposed
 finite end state and measurable acceptance criteria, and docs/PHENOMENA_RESEARCH.txt
 for the distinctions behind them. These do not declare the goals achieved or
 restart the paused self-hosting direction.

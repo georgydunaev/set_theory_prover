@@ -20,7 +20,6 @@ Inspect whether incompleteness.ML is intentionally standalone before moving anyt
 Requirements and research
 ../docs/REQUIREMENTS.txt
 ../docs/PHENOMENA_RESEARCH.txt
-../docs/GOAL_ASSESSMENT.txt
 
 Additional evidence from this run
 The full gate preserved the failing aggregate status, but its bad() helper

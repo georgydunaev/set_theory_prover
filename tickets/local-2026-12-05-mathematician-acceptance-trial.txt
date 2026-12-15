@@ -20,4 +20,3 @@ Design review required by #8122; R02/R06. This ticket authorizes a plan, not unr
 Requirements and research
 ../docs/REQUIREMENTS.txt
 ../docs/PHENOMENA_RESEARCH.txt
-../docs/GOAL_ASSESSMENT.txt

@@ -20,4 +20,3 @@ Document corrections and a static assessment are implemented in this review; aut
 Requirements and research
 ../docs/REQUIREMENTS.txt
 ../docs/PHENOMENA_RESEARCH.txt
-../docs/GOAL_ASSESSMENT.txt

@@ -14,7 +14,7 @@ axiom schema. The proof assistants are, in order, NBGT, BASE, MKTD1, MKTD2, MKTD
 
 What the project aims at, and how to tell whether each aim is reached: `GOALS.txt` (in
 general) and `GOALS_DETAILED.txt` (in detail).
-The dated gap review is in `docs/GOAL_ASSESSMENT.txt`; proposed release acceptance
+Proposed release acceptance
 requirements are in `docs/REQUIREMENTS.txt`, with research in
 `docs/PHENOMENA_RESEARCH.txt`.
 

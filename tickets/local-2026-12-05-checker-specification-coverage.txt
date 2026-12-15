@@ -20,4 +20,3 @@ Do not duplicate the general normalization or reflective-model proof tasks; link
 Requirements and research
 ../docs/REQUIREMENTS.txt
 ../docs/PHENOMENA_RESEARCH.txt
-../docs/GOAL_ASSESSMENT.txt

@@ -20,7 +20,6 @@ Core profile and mathematical statement review precede library expansion.
 Requirements and research
 ../docs/REQUIREMENTS.txt
 ../docs/PHENOMENA_RESEARCH.txt
-../docs/GOAL_ASSESSMENT.txt
 
 Implementation evidence
 Foundations commit 269a495 supplies docs/core_library_targets.json and

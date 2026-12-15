@@ -20,7 +20,6 @@ Update #8169 implementation rather than building a second workspace framework; d
 Requirements and research
 ../docs/REQUIREMENTS.txt
 ../docs/PHENOMENA_RESEARCH.txt
-../docs/GOAL_ASSESSMENT.txt
 
 Report provenance repair
 A matching source receipt alone previously allowed a stale index beside a

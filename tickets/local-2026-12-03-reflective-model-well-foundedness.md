@@ -27,4 +27,4 @@ Scope excludes Jech.
 
 R03/R05 release closure requires a checked mapping from every accepted reflective syntax/binding case into the admissible fragment, plus joint soundness for its actual schemata. A paper restriction alone is not closure of this ticket. Full reflection may remain experimental while a separately enforced core profile ships.
 
-See `../docs/REQUIREMENTS.txt` and `../docs/GOAL_ASSESSMENT.txt`. This adds acceptance detail; it does not change remote status or claim the proof is complete.
+See `../docs/REQUIREMENTS.txt`. This adds acceptance detail; it does not change remote status or claim the proof is complete.

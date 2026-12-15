@@ -20,4 +20,3 @@ R01 and artifact schema first; full reflection excluded unless its profile is ju
 Requirements and research
 ../docs/REQUIREMENTS.txt
 ../docs/PHENOMENA_RESEARCH.txt
-../docs/GOAL_ASSESSMENT.txt

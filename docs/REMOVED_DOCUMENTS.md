@@ -275,3 +275,7 @@ theorems of `examples/cognitive_synthesis_theorems.nbg` that used them were remo
 - `docs/QUARANTINED_CLAIMS.md` (2026-12-15): listed the claims cut from the front-page section "Theory at
   a Glance", which was itself archived on 2026-12-15 (operator). The open proof obligations it named
   are tickets in `AstraTasks/`.
+- `docs/GOAL_ASSESSMENT.txt` (2026-12-15): a dated, hand-written evidence review full of test tallies;
+  goal state lives in `GOALS_DETAILED.txt` and generated reports (operator).
+- `program/newchecker/README.md` (2026-12-15): hand-written line counts and load timings; how to build
+  and load is in `PROJECT.dev.md` and the `.dev.md` files (operator).

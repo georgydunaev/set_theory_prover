@@ -374,8 +374,7 @@ WHAT IS NOT A GOAL, AND WHY
 
 CURRENT ASSESSMENT (2026-12-05)
 
-The sections above retain the goal structure and historical plans. The current
-evidence matrix and open acceptance gaps are in docs/GOAL_ASSESSMENT.txt. Proposed
+The sections above retain the goal structure and historical plans. Proposed
 release requirements are in docs/REQUIREMENTS.txt; research is in
 docs/PHENOMENA_RESEARCH.txt. A passing gate is implementation evidence, not
 completion of all goals or mathematical proof obligations.

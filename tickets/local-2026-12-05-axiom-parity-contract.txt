@@ -20,4 +20,3 @@ R01; #8141; existing #8114 derivations. No automatic proof-transfer feature is r
 Requirements and research
 ../docs/REQUIREMENTS.txt
 ../docs/PHENOMENA_RESEARCH.txt
-../docs/GOAL_ASSESSMENT.txt
