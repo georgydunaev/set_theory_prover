@@ -3,7 +3,7 @@
 tests/test_true_vs_false_mk_statements.py — Definitive Curry-Howard / HOL4-Style
 Verification Suite for Theorems vs. Unprovable Propositions in the Obelisk Compiler.
 
-Verifies the core mathematical principle mandated by the user:
+Verifies:
   1. Formulas of MK/NBG are TYPES (`NBGCompiler.Type`). Defining a formula
      (`formula F = ...;`) only defines a well-formed type (even if the formula is
      not valid or unprovable) — it NEVER proves the formula.

@@ -29,7 +29,7 @@ fun main () : unit =
     val _ = assertSliceA "distinct metavariable names (phi <> A, Gamma <> x)"
               ((vphi <> vA) andalso (vGamma <> vx))
 
-    (* Fact 2 & User Directive #17: Default variable sort is Class (TClass / OpClass) *)
+    (* Default variable sort is Class (TClass / OpClass), FACTBOOK fact 2 *)
     val tyVarX = TyVariable_id (vx, TClass)
     val isDefaultClassSort =
       case tyVarX of

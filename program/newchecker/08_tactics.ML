@@ -1008,7 +1008,7 @@ fun SideCond_show (sc:SideCond) : unit = (
 
 (******************************************************************************)
 (* SIDE CONDITION DECISION ALGORITHM & COMPUTABLE PROPOSITION EVALUATOR       *)
-(* User Directive #10: Side conditions in proof checkers are decidable finite *)
+(* Side conditions in proof checkers are decidable finite                     *)
 (* syntactic propositions. In this decidable fragment, 'bool' is a proposition*)
 (* Connectives map to boolean operations: /\ -> andalso, \/ -> orelse,        *)
 (* ~ -> not, -> -> (not A) orelse B. Atomic side conditions evaluate via      *)

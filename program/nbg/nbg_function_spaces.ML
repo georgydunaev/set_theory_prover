@@ -3,9 +3,7 @@
   Morse-Kelley Class Function Spaces, Bijections & Inverse Compositions.
   Architected & Implemented by Antigravity (Tickets TKT-035, TKT-036).
 
-  All proofs are written in the portable SML'97 core subset (CakeML & Poly/ML
-  compatible, zero raw non-ASCII bytes) and verified by
-  NBGCompiler.typeCheckWithTheory NBGCompiler.MK_Impredicative [].
+  Verified by NBGCompiler.typeCheckWithTheory NBGCompiler.MK_Impredicative [].
 **)
 
 structure NBGFunctionSpaces =

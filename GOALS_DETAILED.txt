@@ -21,7 +21,7 @@ has actually been proved: with its assumptions, and relative to the theory it wa
 Meaning. The core is Morse-Kelley class theory with Tarski's axiom of universes, in classical
 first-order logic. Its axioms are written down exactly once, both formal systems implement them,
 and for every theorem it is visible which principles beyond the core its proof uses. The core
-includes its definition mechanisms: checked definitions, let and substitution (operator, 2026-12-15).
+includes its definition mechanisms: checked definitions, let and substitution (by docs/decisions.txt, mktd1/core).
 
 Where we are. FACTBOOK section 3 lists the kernel axioms and rules of MKTD1 and, separately,
 the core axioms (computed from Thm.rule_principle in program/newchecker/07_theorems.ML). Global

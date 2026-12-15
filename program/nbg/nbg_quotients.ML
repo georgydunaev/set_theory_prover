@@ -3,9 +3,7 @@
   Morse-Kelley Class Equivalence Relations, Quotients & Homomorphism Theorems.
   Architected & Implemented by Antigravity (Tickets TKT-038, TKT-039, TKT-040).
 
-  All proofs are written in the portable SML'97 core subset (CakeML & Poly/ML
-  compatible, zero raw non-ASCII bytes) and verified by
-  NBGCompiler.typeCheckWithTheory NBGCompiler.MK_Impredicative [].
+  Verified by NBGCompiler.typeCheckWithTheory NBGCompiler.MK_Impredicative [].
 **)
 
 structure NBGQuotients =

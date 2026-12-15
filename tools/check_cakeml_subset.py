@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 tools/check_cakeml_subset.py — CakeML Pure Subset Compatibility Linter.
-Implements Ticket TKT-026 (User Directive #16: Dual CakeML & Poly/ML Compatibility).
+(by AGENTS.md section 7: SML portable between Poly/ML and CakeML)
 
 Static analyzer inspecting Obelisk kernel .ML files (`dependent_syntax.ML`,
 `dependent_eval.ML`, `verified_theorems.ML`, `nbg_compiler.ML`,

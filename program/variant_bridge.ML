@@ -5,9 +5,7 @@
     - MKTD1: MKTD1-system / MKTD1-prover (MKTD1-framework, MKTD1-theory: Fm, Ctx, Theory, Stmt, Prf, ProofsOf, Theorems)
     - MKTD3: MKTD3-system / MKTD3-prover (MKTD3-framework, MKTD3-theory: Formulas-as-Types / NBGCompiler Curry-Howard)
 
-  PORTABILITY INVARIANT (User Directive #16):
-    Written in strict portable Standard ML (SML'97) compatible with both
-    CakeML (v2000+) and Poly/ML (v5.7.1+). Zero raw non-ASCII bytes.
+  (by AGENTS.md section 7: SML portable between Poly/ML and CakeML)
 **)
 
 structure VariantBridge =

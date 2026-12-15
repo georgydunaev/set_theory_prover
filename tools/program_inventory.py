@@ -267,8 +267,7 @@ def main():
             "`use` statements from the gate (`tools/verify_kernels.sh`), the full gate "
             "(`newchecker/all.ML`), the site exports (`export_NBGT.ML`, `export_BASE.ML`, `export_MKTD1.ML`, `export_MKTD2.ML`, `export_MKTD3.ML`), the master loader "
             "and the Python tests; \"SML bundle\" means the file is copied into the single-file "
-            "bundle `obelisk_unfolded.ML`. The MKTD1 kernel itself is in `program/newchecker/` "
-            "(`README.md` there).\n\n"
+            "bundle `obelisk_unfolded.ML`. The MKTD1 kernel itself is in `program/newchecker/`.\n\n"
             "| File | Role | What it is | Loaded by |\n|---|---|---|---|\n")
     with open(OUT, "w") as fh:
         fh.write(head + "\n".join(rows) + "\n")

@@ -2,9 +2,7 @@
   set_theory_prover/tests/run_sml_tests.ML
   Standalone Standard ML Native Test Suite.
 
-  Target: Poly/ML and CakeML.
-  Dual CakeML & Poly/ML Compatibility Mandate (User Directive #16).
-  Zero emojis, zero non-ASCII string literals.
+  (by AGENTS.md section 7: SML portable between Poly/ML and CakeML)
 
   Executes pure SML validation suites directly without Python wrapper overhead.
 **)

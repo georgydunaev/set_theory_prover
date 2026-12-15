@@ -3,9 +3,7 @@
   Morse-Kelley Von Neumann Ordinals, Trichotomy, Burali-Forti & Transfinite Recursion.
   Architected & Implemented by Antigravity (Tickets TKT-044, TKT-045, TKT-046).
 
-  All proofs are written in the portable SML'97 core subset (CakeML & Poly/ML
-  compatible, zero raw non-ASCII bytes) and verified by
-  NBGCompiler.typeCheckWithTheory NBGCompiler.MK_Impredicative [].
+  Verified by NBGCompiler.typeCheckWithTheory NBGCompiler.MK_Impredicative [].
 **)
 
 structure NBGOrdinals =

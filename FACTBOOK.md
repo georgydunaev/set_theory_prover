@@ -192,7 +192,7 @@ axioms, definitions and logical rules belong to 𝒯; only the reflection rules 
 - **The core axioms, listed separately** (from `Thm.rule_principle`, #8114). Logic: the sequent
   rules and `A0`–`A13`. Class axioms of MK with global choice and Tarski's axiom: `ComprElimAx`,
   `ComprIntroAx`, `EpsIndAx`, `PowSetAx`, `HeredityAx`, `EqElemAx`, `SizeLimElimAx`, `SizeLimIntroAx`,
-  `PairSetAx`, `OmegaSetAx`, `TarskiAx`, `EpsChoiceAx`; the definition mechanisms: checked definitions (`KernelDef`, `BinderDef`, and `IfDef`, the definition of the class conditional, D12) and the object-level let and substitution axioms `SigmaAx`, `SigmaClassAx`, `ZetaAx`, `ZetaClassAx` (operator, 2026-12-15). Every other rule is a principle beyond the core (`docs/extensions.txt`).
+  `PairSetAx`, `OmegaSetAx`, `TarskiAx`, `EpsChoiceAx`; the definition mechanisms: checked definitions (`KernelDef`, `BinderDef`, and `IfDef`, the definition of the class conditional, D12) and the object-level let and substitution axioms `SigmaAx`, `SigmaClassAx`, `ZetaAx`, `ZetaClassAx` (by `docs/decisions.txt`, mktd1/core). Every other rule is a principle beyond the core (`docs/extensions.txt`).
   The MKTD3 counterpart of each kernel axiom is listed in `VerifiedTheorems.mktd1AxiomRules`
   and shown in `docs/MKTD3_AXIOM_FOOTPRINT.txt`; gate step 5e fails on a kernel axiom without a row.
 - The cardinal order `|A| ≺ |B|` iff `A ≺ B` is a theorem (`thm_card_less_order`), derived with

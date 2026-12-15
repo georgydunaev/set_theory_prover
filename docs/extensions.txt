@@ -16,8 +16,8 @@ Its axiom list is in FACTBOOK section 3 ("The core axioms, listed separately"), 
 with the MKTD3 postulates in docs/MKTD3_AXIOM_FOOTPRINT.txt (#8114). The cardinal order
 |A| ≺ |B| ⟺ A ≺ B is derived from global choice (thm_card_less_order, 2026-12-12).
 
-The core also contains the mechanisms without which a proof assistant is not usable and terms
-grow unreasonably long (operator, 2026-12-15). They add abbreviations, not statements:
+The core also contains its definition mechanisms (by docs/decisions.txt, mktd1/core). They add
+abbreviations, not statements:
   - checked definitions: KernelDef with a checked definition, defined binders (BinderDef: ι,
     "at most one", "exactly one") and the class conditional IF φ THEN A ELSE B FI (IfDef, D12),
     together with every definition of the library built with them (the Dunaev pair,

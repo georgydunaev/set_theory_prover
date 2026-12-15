@@ -30,7 +30,7 @@ class TestAnsiiParser(unittest.TestCase):
         self.assertEqual(
             len(non_ascii),
             0,
-            f"Found {len(non_ascii)} non-ASCII bytes in ansii_parser.ML (violates CakeML/PolyML mandate)",
+            f"Found {len(non_ascii)} non-ASCII bytes in ansii_parser.ML",
         )
         text = raw.decode("ascii")
         self.assertNotIn("PolyML.use", text, "Library module ansii_parser.ML must not embed PolyML.use")
@@ -118,7 +118,7 @@ val _ = assertTrue "alphaEqTruth equates renamed bound variables"
 val _ = assertTrue "alphaEqTruth rejects non-equivalent formulas"
           (not (AnsiiParser.alphaEqTruth (fmAlpha1, fmAlphaDiff)));
 
-(* Class comprehension {x | phi(x)} with default Class variable sort (Fact 2 & User Directive #17) *)
+(* Class comprehension {x | phi(x)} with default Class variable sort (FACTBOOK fact 2) *)
 val clsEmpty = AnsiiParser.parseClassExpression "{x | Bot}";
 val clsEmptyAlpha = AnsiiParser.parseClassExpression "{y | F}";
 val strClsEmpty = AnsiiParser.printAnsiiClass clsEmpty;

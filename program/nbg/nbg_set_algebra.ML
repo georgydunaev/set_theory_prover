@@ -3,8 +3,7 @@
   Standard Library NBG Set & Class Boolean Algebra Lemmas (Stage I Predicative).
   Architected & Implemented by Gemini 4 Argon (Ticket TKT-025).
 
-  All proofs are written in the portable SML'97 core subset (CakeML & Poly/ML
-  compatible, zero raw non-ASCII bytes) and verified by NBGCompiler.typeCheck [].
+  Verified by NBGCompiler.typeCheck [].
 **)
 
 structure NBGSetAlgebra =

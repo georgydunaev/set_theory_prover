@@ -580,8 +580,7 @@ struct
      here.  Core (NONE): the logical and structural rules, the axioms of MK with global choice and
      Tarski's axiom, and the core's conservative mechanisms: checked definitions (KernelDef with a
      checked definition, BinderDef, IfDef) and the object-level let and substitution axioms
-     (SigmaAx, SigmaClassAx, ZetaAx, ZetaClassAx; operator 2026-12-15: a proof assistant needs
-     definitions, and without them terms grow unreasonably long).  SOME name: a new principle
+     (SigmaAx, SigmaClassAx, ZetaAx, ZetaClassAx) (by docs/decisions.txt, mktd1/core).  SOME name: a new principle
      beyond MK, an item heading of docs/extensions.txt, or an unchecked postulate by name. *)
   fun rule_principle (Prf_id p : Prf) : string option =
     case p of

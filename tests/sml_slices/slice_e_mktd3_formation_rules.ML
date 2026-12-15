@@ -7,7 +7,7 @@
   Exits with status 1 (uncaught Fail) if any assertion fails.
 
   Kernel Invariant 5: exact structural assertions (`= SOME expected`), no
-  substring matching.  ASCII-only string literals (User Directive #16).
+  substring matching.
 **)
 
 val _ = PolyML.use "program/libs/unicodedefs.ML"; PolyML.use "program/libs/system_names.ML"; val _ = PolyML.use "program/mktd3/dependent_syntax.ML";

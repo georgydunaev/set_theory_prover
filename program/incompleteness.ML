@@ -5,8 +5,6 @@
 (*     (universe_definitions.ML section 10).  thm_loeb and thm_second_incompleteness rest on the       *)
 (*     unchecked postulates thm_loeb and thm_second_incompleteness (allowlist,   *)
 (*     newchecker/06_definitions.ML).                                         *)
-(* Compatibility: Strict SML'97 (CakeML v2000+ and Poly/ML v5.7.1+),          *)
-(*                0 non-ASCII bytes.                                          *)
 (* ========================================================================== *)
 
 (* ========================================================================== *)

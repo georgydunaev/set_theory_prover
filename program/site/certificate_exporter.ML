@@ -6,7 +6,6 @@
 (* recursion_theorem_zf.cert.json). The other exports (Lean export,          *)
 (* unfolded SML bundle, README) are rendered and written by                  *)
 (* export_certificates_and_bundles.ML, which loads this file.                *)
-(* Pure SML'97: no compiler pragmas, no non-ASCII bytes.                     *)
 (* ========================================================================= *)
 
 signature CERTIFICATE_EXPORTER =

@@ -3,7 +3,7 @@
 tests/test_side_condition_evaluator.py — Verification of Side Condition Decision Algorithm.
 
 Covers:
-1. Side conditions as computable finite propositions (User Directive #10).
+1. Side conditions as computable finite propositions.
 2. Connective mappings: /\\ -> andalso, \\/ -> orelse, ~ -> not, -> -> implication, <-> -> iff.
 3. Truth constants: TpTop -> true, TpBot -> false.
 4. Syntactic predicates: NFV (non-free variable), FFI (free for substitution), varIsOf, termIsOf.

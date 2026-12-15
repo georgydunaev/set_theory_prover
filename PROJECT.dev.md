@@ -40,21 +40,13 @@ container has no C compiler. Agents do not change the container; the operator in
 toolchain with `mybot/host_tasks/46-install-gcc-for-polyc-in-worker.sh` (#8190), after which the
 test joins the gate.
 
-**Do not wait for regeneration** (operator, 2026-12-03). At the end of a task, commit, push,
-start `tools/regen_site_detached.sh` and finish the report; check `--status` at the start of the
-next step and report a failure then. The run works only in `/botworkspace/testing/` (its own
-clones of this repository, `foundations` and the site, synced through GitLab), so editing and
-committing here go on meanwhile; pull to receive its generated-file commits. The only shared
-thing is memory: while the run uses Poly/ML, a foreground `tools/verify_kernels.sh` refuses to
-start (`testing/poly.lock`) unless the container has at least 8 GiB.
-
-**Gate policy** (operator, 2026-12-03). No gate is required before a commit, and development
-never stops for one. Commit and push each block, then start `tools/regen_site_detached.sh`
-(`--full` when a library file under `program/types/` changed) and continue working: the run gates
-a frozen copy of the pushed `gitlab/main` in `/botworkspace/testing/`, and only a passing run
-publishes the site. Check `--status` at the next step; a failure is fixed by a follow-up commit
-at once, before other work. A local gate in the working checkout is optional; do not edit sources
-while one runs there. The export refuses to run unless
+**Detached run and gate** (by AGENTS.md section 3 and principle 6). `tools/regen_site_detached.sh`
+(`--full` when a library file under `program/types/` changed) works only in
+`/botworkspace/testing/`, in its own clones of this repository, `foundations` and the site, so
+editing and committing here go on meanwhile; pull to receive its generated-file commits. The only
+shared thing is memory: while the run uses Poly/ML, a foreground `tools/verify_kernels.sh` refuses
+to start (`testing/poly.lock`) unless the container has at least 8 GiB. A local gate in the
+working checkout is optional; do not edit sources while one runs there. The export refuses to run unless
 `build/KERNEL_PASS.json` names the current full `HEAD` and matches the source fingerprint,
 with no staged, unstaged, or untracked changes in `program/`, `tests/`, `tools/`, `variants/`,
 `stdlib/`, `examples/`, or the CLI entry points `obelisk` and `obelisk_cli.py`.
@@ -155,7 +147,7 @@ paths are relative to it: `use "mktd3/dependent_eval.ML"`):
 
 ## SML conventions
 
-- Portable SML'97 for Poly/ML and CakeML; non-ASCII characters in strings as `\ddd` escapes
-  (details in `CAKEML_POLYML_GUIDE.md`).
+- Portable SML; characters by name, HTML through `htmltags.ML` (by AGENTS.md section 7 and
+  principle 7).
 - Explain every non-obvious choice in a `[WHY]` comment. Delete commented-out code, kernel files
   included; git keeps the history (`/botworkspace/AGENTS.md`, principle 5).

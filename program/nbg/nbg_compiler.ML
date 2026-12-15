@@ -29,30 +29,7 @@ struct
     | MK_TarskiUniverses
     | StageIII_MetaQuotation
 
-  (* ======================================================================= *)
-  (* 12+6 Canonical Theory & Proof Assistant Variants (User Directive #12)   *)
-  (*                                                                         *)
-  (* Default Active Theory:                                                  *)
-  (*   "MKTD" = "Morse-Kelley + Tarski + Dunaev"                             *)
-  (*     - Morse-Kelley class theory (MK)                                    *)
-  (*     - Axiom of Tarski / Grothendieck universes (T)                      *)
-  (*     - Refined axioms and constructions by Dunaev (D): explicit          *)
-  (*       quotation and antiquotation, coding and decoding, embedding,      *)
-  (*       conglomerates-as-types, Dunaev tagged pairs/lists, etc.           *)
-  (*                                                                         *)
-  (* Proof Assistant Suffixes (User Directives #15 & #19):                   *)
-  (*   "1" = MKTD1-system / MKTD1-prover (MKTD1-framework: Sequent / Typed AST) *)
-  (*   "2" = MKTD3-system / MKTD3-prover (MKTD3-framework: Formulas-as-Types)   *)
-  (*   "*" = Reserved for content shared across MKTD1-system and MKTD3-system   *)
-  (*                                                                         *)
-  (* 12 Specific Variants:                                                   *)
-  (*   MKTD1: "NBG1", "NBGT1", "NBGTD1", "MK1", "MKT1", "MKTD1"          *)
-  (*   MKTD3: "NBG2", "NBGT2", "NBGTD2", "MK2", "MKT2", "MKTD3"          *)
-  (* 6 Reserved Shared Variants:                                             *)
-  (*   Shared * : "NBG*", "NBGT*", "NBGTD*", "MK*", "MKT*", "MKTD*"          *)
-  (*                                                                         *)
-  (* Active development concentrates on "MKTD1" and "MKTD3".                 *)
-  (* ======================================================================= *)
+  (* Variant names; the systems are defined in FACTBOOK section 1. *)
   val canonicalTheoryVariants1 : string list =
     ["NBG1", "NBGT1", "NBGTD1", "MK1", "MKT1", nameMKTD1]
   val canonicalTheoryVariants2 : string list =

@@ -38,10 +38,9 @@ val entries_stem = system_file nameMKTD1 "entries";
 val entries_page = entries_stem ^ ".html";
 val entries_header_page = entries_stem ^ "_header.html";
 
-(* [WHY] The look of the generated pages is static: css/obelisk_pages.css in the site
-   repository (it imports the site-wide css/site.css). Generators emit class names and this
-   one link, never CSS, so a change of look needs no regeneration (operator, 2026-12-15).
-   rel_root is the path from the page to generated/. *)
+(* [WHY] The look of the generated pages is css/obelisk_pages.css in the site repository
+   (by AGENTS.md principle 7, one change in one file). rel_root is the path from the page to
+   generated/. *)
 fun pages_css_link rel_root =
   htLinkA [htAttr "rel" "stylesheet", htAttr "href" (rel_root ^ "../css/obelisk_pages.css")];
 fun formula_display_assets rel_root =

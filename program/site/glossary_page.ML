@@ -10,7 +10,6 @@
   with the project. The generator refuses dangling links: every [[id]] must be an entry and every
   <<Entry|text>> an index entry name, so a page cannot point at something that does not exist.
 
-  Portable SML '97 (Poly/ML and CakeML): Basis TextIO, String, Char, List only.
 **)
 
 structure GlossaryPage =
