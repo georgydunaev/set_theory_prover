@@ -28,8 +28,9 @@ other sources (operator, 2026-12-15). Papers, notes, glossary entries and design
 1. **Define before use.** A notion beyond first-order logic, naive set theory and elementary
    algebra is defined (data and conditions) before its first use, or cited from a definition in
    the project. Naming a notion ("a hyperdoctrine", "a CwF") explains nothing.
-2. **Define once.** A definition shared by several documents is written in one file and input
-   or cited where it is used (AGENTS.md, principle 7).
+2. **Define once.** A definition used by several documents is written in one document (its own
+   PDF if needed, e.g. `docs/models/categorical_definitions.tex`); the others link to it by
+   number and do not repeat it (AGENTS.md, principle 7).
 3. **Every sentence carries mathematics:** a definition, a statement, a proof step, an example,
    or a reference. Sentences that only announce, motivate, summarise or reassure are deleted.
 4. **Short sentences.** One claim per sentence. A formula is preferred to a paraphrase of it.
