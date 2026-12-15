@@ -1,4 +1,4 @@
-(* Defined binders (D11 option 2, docs/plans/PLAN_4_BINDERS.md): registration checks of
+(* Defined binders (D11 option 2): registration checks of
    KernelDefinitions.new_*_binder_definition and the kernel rule Thm.BinderDef. *)
 val _ = OS.FileSys.chDir "program";
 val _ = List.app PolyML.use (List.map (fn name => "newchecker/" ^ name ^ ".ML")

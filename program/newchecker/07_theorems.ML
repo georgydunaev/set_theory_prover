@@ -667,7 +667,7 @@ struct
   fun InT ((s1, p1) : Thm) : Thm = (InT_guard p1; (InT_Stmt_Expression s1, InT_prf p1));
 
 
-  (* [WHY] D11 option 2 (docs/plans/PLAN_4_BINDERS.md): one rule for every binder definition of the
+  (* [WHY] D11 option 2: one rule for every binder definition of the
      registry.  The statement is computed and checked by KernelDefinitions.binder_formula (the
      body is object-level, the instance captures no variable); it is a defining axiom of F, and
      of T as well, since a definition is part of T (D7). *)

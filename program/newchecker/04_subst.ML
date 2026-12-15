@@ -160,7 +160,7 @@ Stmt.Expression.isFree_ref := Stmt_Expression_isFree;
    cannot be inspected at rank 1; report it conservatively as free (TKT-006). *)
 fun Prf_Expre_isFree (_:isFree.state) (_:Prf_Expre sion) : bool = true;
 
-(* [WHY] D4 (docs/plans/PLAN_4_BINDERS.md): one binder payload for every binder. Defined here so
+(* [WHY] D4: one binder payload for every binder. Defined here so
    that the proof and class functions below can use them. *)
 fun Fm_TyBound_isFree (ifz:isFree.state) (b_vty_B:Fm_TyBound_t) : bool =
   case b_vty_B of

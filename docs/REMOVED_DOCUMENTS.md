@@ -282,3 +282,5 @@ theorems of `examples/cognitive_synthesis_theorems.nbg` that used them were remo
 - `CAKEML_POLYML_GUIDE.md`, `docs/CAKEML_POLYML_BUNDLE_AND_CERTIFICATES.md` (2026-12-15): restated the
   portable-SML rule (AGENTS.md section 7) with "User Directive" citations and a hand-written audit
   table; the rule's check is `tests/test_unicode_in_source.py` (operator).
+- `docs/plans/PLAN_4_BINDERS.md` (2026-12-15): finished (steps A to E, D4 fixed); D4 and D11 are
+  described in FACTBOOK and `docs/syntaxes/mktd1_syntax.tex`; its "Later" item is ticket #8257.

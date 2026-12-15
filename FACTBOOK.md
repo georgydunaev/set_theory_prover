@@ -171,7 +171,7 @@ axioms, definitions and logical rules belong to 𝒯; only the reflection rules 
   `docs/papers/math/union_and_size.tex`). If V is tight, meaning that every proper class admits an injection from V, it
   follows without `TarskiAx` (`thm_tightness_implies_union`). Levy's proof
   (`foundations/080_azriel_levi_union_thm.tex`, `thm:unionisset`) starts from such a stronger size axiom.
-- Defined binders (D11 option 2, 2026-12-03, `docs/plans/PLAN_4_BINDERS.md`). Besides the primitive
+- Defined binders (D11 option 2, 2026-12-03). Besides the primitive
   binders ∀, ∃, `{x | ·}` and ε, a binder is a *binder symbol* (`TpBinder` for a formula binder,
   `CpBinder` for a class binder) with a *binder definition* in `KernelDefinitions`: a bound
   variable x, a body variable P and an object-level right-hand side δ in which P occurs as P (under

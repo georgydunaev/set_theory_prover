@@ -83,7 +83,7 @@ sig
   val def_count : unit -> int
   val list_registered_names : unit -> string list
 
-  (* [WHY] D11 option 2 (docs/plans/PLAN_4_BINDERS.md): defined binders.  A binder definition gives a
+  (* [WHY] D11 option 2: defined binders.  A binder definition gives a
      name, the canonical bound variable x, a body variable P standing for the body, the auxiliary
      bound variables of the right-hand side, and the right-hand side delta (a formula for a
      formula binder TpBinder, a class term for a class binder CpBinder).  In delta the body occurs
@@ -435,7 +435,7 @@ struct
       | EInject (HC hc) =>
           (case hc of
              (* [WHY] D4: the binder payload is typed; comprehension, eps and iota are defined only
-                for type Class (PLAN_4_BINDERS.md), so another type is not object-level. *)
+                for type Class, so another type is not object-level. *)
                CpKappa (Fm_TyBound_id (TyBound_id (TyVariable_id (w, bty), phi))) => bty = TClass andalso level_fm code_ok (w :: bound) phi
              | CpEps (Fm_TyBound_id (TyBound_id (TyVariable_id (w, bty), phi))) => bty = TClass andalso level_fm code_ok (w :: bound) phi
              | CpEpsClass (Fm_TyBound_id (TyBound_id (TyVariable_id (w, bty), phi))) => bty = TClass andalso level_fm code_ok (w :: bound) phi
@@ -1214,7 +1214,7 @@ struct
   fun def_count () : int =
     List.length (!registry)
 
-  (** Binder definitions (D11 option 2, docs/plans/PLAN_4_BINDERS.md). **)
+  (** Binder definitions (D11 option 2). **)
 
   fun binder_lookup (name : string) : binder_cert =
     case List.find (fn (n, _) => n = name) (!binder_registry) of
@@ -1382,7 +1382,7 @@ end;
 val _ = fm_code_splice_ok_ref := KernelDefinitions.is_schematic_level_fm0;
 val _ = class_code_splice_ok_ref := KernelDefinitions.is_object_level_class0;
 
-(* [WHY] D11 option 2 (docs/plans/PLAN_4_BINDERS.md): the defined binders of the kernel.  P is the body,
+(* [WHY] D11 option 2: the defined binders of the kernel.  P is the body,
    P[y/x] its substitution instance; the statements are those of the retired rules UniqDef,
    ExisUniqDef (ticket #8094) and IotaDef (def_description_binder, Quine's definite description: the unique class
    satisfying the body, proper classes included, otherwise the empty class; no choice used).
@@ -2653,12 +2653,12 @@ fun ZetaClassAx_Stmt_Expression (A: Class.Expression) (t: Class.Expression) (x: 
          ((EInject (HPEq (ELet (A, lo_of_class t, x), rhs))))
      end);
 
-(* [WHY] RETIRED 2026-12-03 (D11 option 2, docs/plans/PLAN_4_BINDERS.md): the defining-axiom rules
+(* [WHY] RETIRED 2026-12-03 (D11 option 2): the defining-axiom rules
    UniqDef (at most one, ticket #8094), ExisUniqDef (exists unique, #8094) and IotaDef (def_description_binder,
    Quine's definite description) are replaced by the binder definitions def_at_most_one,
    def_exists_unique and def_description below and the one rule BinderDef; the statements are the same. *)
 
-(** Rule: BinderDef (D11 option 2, docs/plans/PLAN_4_BINDERS.md), the defining axiom of a registered
+(** Rule: BinderDef (D11 option 2), the defining axiom of a registered
     binder symbol B, instantiated at the bound variable x, the body phi and the auxiliary bound
     variables aux:   B x.phi <-> delta[phi/P]   (formula binder)  or  B x.phi = delta[phi/P]
     (class binder); all checks are made by KernelDefinitions.binder_formula. **)
