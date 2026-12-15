@@ -173,7 +173,7 @@ The pair ⟨a, b⟩ is the [[math/kuratowski-pair]] {{a}, {a, b}}. A [[math/prop
 # ---- MKTD1 ----
 
 @ mktd1/mktd1 | MKTD1
-A formal system whose [[extension|core]] is [[math/mk]] with [[math/global-choice|global choice]] and [[math/tarski-axiom|Tarski's axiom of universes]]. The letters recall Morse, Kelley, Tarski and Dunaev. The name is used in three precise forms:
+A formal system whose [[core|core]] is [[math/mk]] with [[math/global-choice|global choice]] and [[math/tarski-axiom|Tarski's axiom of universes]]. The letters recall Morse, Kelley, Tarski and Dunaev. The name is used in three precise forms:
 
 MKTD1-framework: the rules of logic of MKTD1 (see [[framework]]).
 
@@ -181,8 +181,8 @@ MKTD1-theory: all statements that can be derived in the MKTD1-framework from the
 
 MKTD1-system: the program that checks such derivations: the [[kernel]] in program/newchecker/ and the theorem library in program/types/, written in Standard ML. Synonym: MKTD1-prover.
 
-@ mktd1/extension | Core and extensions
-The core is [[math/mk]] with [[math/global-choice|global choice]] and [[math/tarski-axiom|Tarski's axiom]]; the [site:models/mktd1_model.pdf|model article] lists its axioms. An extension is anything the project adds to the core: a definition (a new symbol defined by a formula, which proves nothing new about the core), notation that can be translated away, or a new principle (for example formulas about derivability). An extension is experimental until it is defined precisely and an argument shows that it adds no inconsistency to the core, together with the other extensions. The list is set_theory_prover/docs/extensions.txt. It contains [[quotation|quotation]] and reflection on formulas, class-functions and families, and the [[math/dunaev-pair|Dunaev pair]].
+@ mktd1/core | Core and principles beyond it
+The core is [[math/mk]] with [[math/global-choice|global choice]] and [[math/tarski-axiom|Tarski's axiom]], together with its definition mechanisms: definitions (a new symbol defined by a formula, which proves nothing new), and let and substitution, which can be translated away. The [site:models/mktd1_model.pdf|model article] lists its axioms. A principle beyond the core is new syntax or a new rule that cannot be translated away, for example [[quotation|quotation]] and reflection on formulas, or choice among all classes. A principle is experimental until it is defined precisely and an argument shows that it adds no inconsistency to the core, together with the other principles. The list is set_theory_prover/docs/extensions.txt.
 
 @ mktd1/framework | Framework
 The logical part of MKTD1: the language, the form of its judgements and the rules of logic, without the axioms of class theory. It is a classical sequent calculus, and its language can quote its own formulas ([[quotation]]).
