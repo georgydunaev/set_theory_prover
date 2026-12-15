@@ -15,7 +15,6 @@ set_theory_prover/program/nbg/nbg_*.ML             # items of the NBG developmen
 set_theory_prover/formal/DEMO_THEOREMS_COMPLETE_PROOFS.md   # demo numbers ("Demo 3.34")
 
 # Not hand-written, or not text.
-*/frozen/*
 */archive/*
 */build/*
 obeliskproofassistant.github.io/generated/*
