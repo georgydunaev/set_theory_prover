@@ -108,7 +108,7 @@ def stp_docs():
     for d in ("docs", "docs/syntaxes", "docs/rules", "docs/models"):
         p = os.path.join(root, d)
         out += [os.path.join(p, f) for f in sorted(os.listdir(p)) if f.endswith((".md", ".tex", ".txt"))
-                and f not in ("REMOVED_DOCUMENTS.md", "QUARANTINED_CLAIMS.md", "MKTD3_AXIOM_FOOTPRINT.txt")]
+                and f not in ("REMOVED_DOCUMENTS.md", "MKTD3_AXIOM_FOOTPRINT.txt")]
     return [f for f in out if os.path.isfile(f)]
 
 

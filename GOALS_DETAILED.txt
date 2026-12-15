@@ -216,8 +216,7 @@ Tickets: #8124, #8126, #8127, #8183; AstraTasks ASTRA-04; new tickets per extens
 
 Meaning. The status of each entry comes only from its kind and its proof (EntryProofs.status).
 Every display of mathematics is generated from the kernels' data. A claim reaches a public page
-only with a kernel proof or a precise citation; removed claims are kept in
-docs/QUARANTINED_CLAIMS.md with the condition under which they may return.
+only with a kernel proof or a precise citation.
 
 Where we are. Generated reports exist, and tools/check_references.py compares the book and both
 sites with them. Some hand-written design documents still contradict the FACTBOOK, and public
@@ -315,7 +314,7 @@ awkward code: only parametric polymorphism, so sorts become functors and naming 
 
 How to tell it is achieved.
   - Near term: the one-file bundle compiles with a real CakeML compiler; today only the linter
-    tools/check_cakeml_subset.py runs (docs/QUARANTINED_CLAIMS.md, claim 14).
+    tools/check_cakeml_subset.py runs.
   - Medium term: one document collects the recorded workarounds, each with a small example.
   - Long term: a written language design in which those examples need no workaround. Nothing may
     say that the language aim is reached before such a design exists and has been tried.

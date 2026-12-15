@@ -4,7 +4,7 @@ Status: open: complete subject-reduction proof for the reference calculus or cou
 
 ## Background
 
-`docs/QUARANTINED_CLAIMS.md`, claim 6: "Subject Reduction: if Γ ⊢ e : T and e →βδ e', then
+The claim "Subject Reduction: if Γ ⊢ e : T and e →βδ e', then
 Γ ⊢ e' : T" was removed from the website because nobody proved it. It may return only with a
 proof in `docs/models/mktd2_model.tex`.
 
@@ -30,7 +30,7 @@ Read: `docs/models/mktd2_model.tex` (sorts, typing, conversion, signature),
 
 A section "Subject reduction" in `docs/models/mktd2_model.tex` with the statement, the lemmas
 and the paper proof. Build with `bash tools/build_models.sh`. Do **not** edit
-`QUARANTINED_CLAIMS.md` or the website; the operator decides whether claim 6 returns.
+the website; the operator decides whether the claim returns.
 
 ## Done when
 

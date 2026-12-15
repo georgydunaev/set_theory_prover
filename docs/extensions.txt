@@ -44,7 +44,7 @@ generated/theory_db.json. Tested by tests/sml_slices/slice_z_core_marking.ML (ga
 D  Definitional extension. A new symbol is defined by a formula of the core language. If the
    definition mechanism is correct, such an extension is conservative: it proves no new
    statement of the core language. Needed: one general argument for the definition mechanism
-   (docs/QUARANTINED_CLAIMS.md, claim 8; AstraTasks/ASTRA-04). Nothing more per definition.
+   (AstraTasks/ASTRA-04). Nothing more per definition.
 
 N  Eliminable notation. New syntax that a translation removes: every statement using it is
    equivalent to one without it. Needed: the translation, and a proof that derivability is

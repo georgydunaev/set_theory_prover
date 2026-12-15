@@ -272,3 +272,6 @@ theorems of `examples/cognitive_synthesis_theorems.nbg` that used them were remo
   mathematics is in `docs/papers/math/{basic_theorems,nbg_inside_mk,union_and_size}.tex`, each system's
   versions of the theorems are in the papers of that system. `docs/papers/part_schematic.tex`: now a section of
   `docs/papers/base/equality_and_definitions.tex`, its only user.
+- `docs/QUARANTINED_CLAIMS.md` (2026-12-15): listed the claims cut from the front-page section "Theory at
+  a Glance", which was itself archived on 2026-12-15 (operator). The open proof obligations it named
+  are tickets in `AstraTasks/`.

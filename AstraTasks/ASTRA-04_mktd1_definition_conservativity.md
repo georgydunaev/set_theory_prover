@@ -4,7 +4,7 @@ Status: done 2026-12-05: docs/models/mktd1_model.tex, section "Conservativity of
 
 ## Background
 
-`docs/QUARANTINED_CLAIMS.md`, claim 8: the website said definitions are conservative because the
+The website once said definitions are conservative because the
 kernel checks them. The checks (closed right-hand side, no circularity, matching parameters,
 object-level body) do not by themselves prove conservativity.
 

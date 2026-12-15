@@ -4,7 +4,7 @@ Status: partial: semantic obstacles identified in ASTRA-07; dedicated rule-by-ru
 
 ## Background
 
-`docs/QUARANTINED_CLAIMS.md`, claim 5: no soundness theorem for the kernel rules was ever proved.
+No soundness theorem for the kernel rules was ever proved.
 FACTBOOK §2 states the foundational assumption: the axioms of 𝘛 are true in the intended model,
 and 𝘍 is the theory of that model. The reflection rules `Omnis` and `Credo` connect levels, and
 stratification (FACTBOOK §3) forbids reflective formulas in comprehension and definitions.
