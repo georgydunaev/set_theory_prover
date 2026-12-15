@@ -2,7 +2,7 @@
 """
 Unit and Round-Trip Test Suite for Colorless ANSII Formula Lexer and Parser (Issue #59)
 Tests `program/ansii_parser.ML` under Poly/ML:
-  1. Portable SML'97 compliance (zero raw non-ASCII bytes, zero compiler pragmas in library).
+  1. No compiler pragmas in the library module.
   2. Whitespace-delimited `" in "` and `" notin "` tokenisation vs. identifiers containing `"in"`
      (`Ind`, `injective`, `Inter`, `iota`, `in_var`).
   3. Off-by-One invariant (`Class.Expression`, `Class.Expre`, `Truth.Expression`, `Truth.Expre`, `Fm_Expre`)
@@ -22,17 +22,10 @@ ANSII_PARSER_ML = os.path.join(PROGRAM_DIR, "ansii_parser.ML")
 
 class TestAnsiiParser(unittest.TestCase):
 
-    def test_ansii_parser_file_exists_and_strict_ascii(self):
+    def test_ansii_parser_file_exists(self):
         self.assertTrue(os.path.isfile(ANSII_PARSER_ML), f"Missing {ANSII_PARSER_ML}")
-        with open(ANSII_PARSER_ML, "rb") as f:
-            raw = f.read()
-        non_ascii = [b for b in raw if b > 127]
-        self.assertEqual(
-            len(non_ascii),
-            0,
-            f"Found {len(non_ascii)} non-ASCII bytes in ansii_parser.ML",
-        )
-        text = raw.decode("ascii")
+        with open(ANSII_PARSER_ML, encoding="utf-8") as f:
+            text = f.read()
         self.assertNotIn("PolyML.use", text, "Library module ansii_parser.ML must not embed PolyML.use")
         self.assertIn("signature ANSII_PARSER", text)
         self.assertIn("structure AnsiiParser :> ANSII_PARSER", text)

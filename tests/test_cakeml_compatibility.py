@@ -22,25 +22,6 @@ POLY_BIN = get_poly_bin()
 
 class TestCakeMLPolyMLCompatibility(unittest.TestCase):
 
-    def test_zero_raw_non_ascii_in_core_ml(self):
-        """Enforces that core ML modules have zero raw non-ASCII bytes in strings."""
-        core_files = [
-            os.path.join(PROGRAM_DIR, "mktd3/dependent_syntax.ML"),
-            os.path.join(PROGRAM_DIR, "mktd3/dependent_typechecker.ML"),
-            os.path.join(PROGRAM_DIR, "nbg/nbg_compiler.ML"),
-            os.path.join(PROGRAM_DIR, "nbg/nbg_surface_compiler.ML"),
-            os.path.join(PROGRAM_DIR, "site/MKTD1_html_generator.ML")
-        ]
-        for fpath in core_files:
-            if not os.path.exists(fpath):
-                continue
-            with open(fpath, "rb") as f:
-                content = f.read()
-            # Scan for unprintable / raw non-ASCII characters outside standard SML escape sequences
-            non_ascii = [b for b in content if b > 127]
-            self.assertEqual(len(non_ascii), 0,
-                f"File {fpath} contains {len(non_ascii)} raw non-ASCII bytes. CakeML and PolyML 5.7.1 require strict ASCII escapes.")
-
     def test_monolithic_unfolded_no_polyml_use(self):
         """The CakeML target generated/export/obelisk_unfolded.ML must contain no PolyML.use pragma."""
         self.assertTrue(os.path.isfile(UNFOLDED_ML))

@@ -204,7 +204,6 @@ SECURITY_FILES=(
     "${REPO_DIR}/program/site/export_MKTD1.ML"
     "${REPO_DIR}/program/site/MKTD2_html_generator.ML"
     "${REPO_DIR}/program/site/dependent_html_common.ML"
-    "${REPO_DIR}/CAKEML_POLYML_GUIDE.md"
     "${SITE_DIR}/MKTD1/entries.html"
     "${SITE_DIR}/MKTD1/metatheory.html"
 )

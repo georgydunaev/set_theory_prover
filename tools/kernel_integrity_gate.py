@@ -6,7 +6,6 @@ Purpose (Pillar 5):
 - Ensures no "fast-and-bad" partial shortcuts (e.g., `Const "plan_..."`, `ThmWithoutPrf.create`
   outside `lcf.ML`, `raise Fail "TODO"`, invented `SharedMKTD` taxonomy tags, or weak
   `Option.isSome` assertions in SML tests) enter `set_theory_prover`.
-- Verifies zero raw non-ASCII bytes in `ai_playground/*.ML` and modified `program/*.ML` files.
 - Verifies that companion `.dev.md` sidecars exist for core kernel modules.
 - Runs `poly -q --use ai_playground/test_symbol_ontology.ML` to verify the SML datatype
   ontology and Factbook invariants.
@@ -74,13 +73,9 @@ def main() -> int:
         if pat.search(diff_text):
             errors.append(msg)
 
-    # Check ai_playground/*.ML for forbidden patterns and raw non-ASCII bytes even after commit
+    # Check ai_playground/*.ML for forbidden patterns even after commit
     for ml_path in sorted(glob.glob(os.path.join(REPO_DIR, "ai_playground", "*.ML"))):
-        raw = open(ml_path, "rb").read()
-        non_ascii = [b for b in raw if b >= 128]
-        if non_ascii:
-            errors.append(f"Raw non-ASCII bytes ({len(non_ascii)}) found in {os.path.relpath(ml_path, REPO_DIR)}.")
-        txt = raw.decode("ascii", errors="ignore")
+        txt = open(ml_path, encoding="utf-8", errors="ignore").read()
         if re.search(r"\bSharedMKTD\b", txt):
             errors.append(f"Forbidden `SharedMKTD` found in {os.path.relpath(ml_path, REPO_DIR)}.")
         if re.search(r"assert_true\s*\([^)]*Option\.isSome", txt):
@@ -109,7 +104,7 @@ def main() -> int:
         return 1
 
     print(
-        "[PASS] Kernel Integrity Gate passed: zero partial stubs, zero raw non-ASCII in ai_playground/*.ML, "
+        "[PASS] Kernel Integrity Gate passed: zero partial stubs, "
         "all kernel .dev.md sidecars present, and SML ontology verification suite passed."
     )
     return 0

@@ -279,3 +279,6 @@ theorems of `examples/cognitive_synthesis_theorems.nbg` that used them were remo
   goal state lives in `GOALS_DETAILED.txt` and generated reports (operator).
 - `program/newchecker/README.md` (2026-12-15): hand-written line counts and load timings; how to build
   and load is in `PROJECT.dev.md` and the `.dev.md` files (operator).
+- `CAKEML_POLYML_GUIDE.md`, `docs/CAKEML_POLYML_BUNDLE_AND_CERTIFICATES.md` (2026-12-15): restated the
+  portable-SML rule (AGENTS.md section 7) with "User Directive" citations and a hand-written audit
+  table; the rule's check is `tests/test_unicode_in_source.py` (operator).

@@ -84,13 +84,6 @@ class TestSMLModules(unittest.TestCase):
         ):
             fpath = os.path.join(slices_dir, fname)
             self.assertTrue(os.path.isfile(fpath), f"Missing slice entrypoint: {fpath}")
-            with open(fpath, "rb") as f:
-                raw = f.read()
-            self.assertEqual(
-                len([b for b in raw if b > 127]),
-                0,
-                f"Non-ASCII bytes found in {fname}",
-            )
 
         polyc = os.environ.get("POLYC_BIN") or shutil.which("polyc")
         if not polyc or not os.access(polyc, os.X_OK):

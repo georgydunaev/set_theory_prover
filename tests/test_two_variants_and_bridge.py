@@ -45,22 +45,6 @@ class TestTwoVariantsAndBridge(unittest.TestCase):
         self.assertIn("translateExprV2ToV1Anatomy", v2_text)
         self.assertIn("translateAnatomyV1ToV2", v2_text)
 
-    def test_strict_ascii_in_ml_files(self):
-        ml_files = [
-            BRIDGE_ML,
-            os.path.join(V1_DIR, "MKTD1_assistant.ML"),
-            os.path.join(V2_DIR, "higher_order_assistant.ML"),
-        ]
-        for path in ml_files:
-            with open(path, "rb") as f:
-                data = f.read()
-            non_ascii = [b for b in data if b > 127]
-            self.assertEqual(
-                len(non_ascii),
-                0,
-                f"Found non-ASCII bytes in SML file {path} (violates CakeML/PolyML portability)",
-            )
-
     def test_variant1_MKTD1_assistant_polyml(self):
         v1_ml = os.path.join(V1_DIR, "MKTD1_assistant.ML")
         proc = subprocess.run(
