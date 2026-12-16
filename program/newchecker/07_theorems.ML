@@ -214,10 +214,47 @@ struct
   fun cheat (_ : Theory.Expression) (_ : Ctx.Expression)
             (_ : Truth.Expression) : Thm =
     raise (excErr "ThmWithPrf.cheat: untrusted development rule is disabled")
-  val Weakening = app o par (Weakening_Stmt_Expression,Weakening_prf);
+  (* [WHY] SOUNDNESS (#8260, closes #8161): restriction R also on let, explicit substitution and
+     eval. Every expression a rule receives as a parameter must lie in the fragment L_R
+     (mktd1_model.tex, "Restriction R and the fragment L_R"; the check is
+     KernelDefinitions.lr_fm and its siblings). A conclusion is built from the premises and the
+     parameters: the propositional and structural rules recombine their subexpressions, the
+     quantifier rules substitute an instance admitted by quant_inst_guard (substitution acts
+     inside a quotation only on syntax variables), and SigmaAx, SigmaClassAx and ZetaClassAx are
+     checked on the substitution or let they build. So by induction every derived statement lies
+     in L_R, apart from the statements of the unchecked general definitions. One function, called by the rules and by the replay
+     (inference_conclusion), so neither path can skip it. *)
+  fun lr_node (Prf_id p : Prf) : unit =
+    (case p of
+       PWeakening_prf (A, _) => KernelDefinitions.lr_fm A
+     | PWeak_prf (l, _) => KernelDefinitions.lr_ctx l
+     | PInCtx_prf (l, _) => KernelDefinitions.lr_ctx l
+     | PIdent_prf (_, a) => KernelDefinitions.lr_fm a
+     | PAnd1L_prf (f, _) => KernelDefinitions.lr_fcode f
+     | PAnd2L_prf (f, _) => KernelDefinitions.lr_fcode f
+     | POr1R_prf (f, _) => KernelDefinitions.lr_fcode f
+     | POr2R_prf (f, _) => KernelDefinitions.lr_fcode f
+     | PNegL_prf (f, _) => KernelDefinitions.lr_fcode f
+     | PForaL_prf (A, va, _, _) => (KernelDefinitions.lr_fcode A; KernelDefinitions.lr_lo va)
+     | PExisR_prf (A, va, _, _) => (KernelDefinitions.lr_fcode A; KernelDefinitions.lr_lo va)
+     | PForaR_prf (A, _, _, _, _) => KernelDefinitions.lr_fcode A
+     | PExisL_prf (A, _, _, _, _) => KernelDefinitions.lr_fcode A
+     | PReflDec_prf f => KernelDefinitions.lr_fm f
+     | PIfDef_prf (phi, A, B, _) => (KernelDefinitions.lr_fm phi; KernelDefinitions.lr_cl A; KernelDefinitions.lr_cl B)
+     (* the axiom builds phi(|t/x|) or let x = t in A: check what it builds, so that the
+        explicit substitution crosses no quotation in which x occurs free *)
+     | PSigmaAx_prf (phi, t, x) => KernelDefinitions.lr_fm (ESubst (phi, EInject (HLO (VClass t)), x))
+     | PSigmaClassAx_prf (a, t, x) => KernelDefinitions.lr_cl (ESubst (a, EInject (HLO (VClass t)), x))
+     | PZetaClassAx_prf (a, t, x, _) => KernelDefinitions.lr_cl (ELet (a, EInject (HLO (VClass t)), x))
+     | PBinderDef_prf (_, _, phi, _) => KernelDefinitions.lr_fm phi
+     | _ => ())
+    handle KernelDefinitions.KernelDefinitionError why => raise (excErr why)
+  fun lr_thm (th as (_, pr) : Thm) : Thm = (lr_node pr; th)
+  fun lr1 rule a = lr_thm o rule a
+  val Weakening = lr1 (app o par (Weakening_Stmt_Expression,Weakening_prf));
 
-  val Weak = app o par (Weak_Stmt_Expression,Weak_prf);
-  val InCtx = app o par (InCtx_Stmt_Expression,InCtx_prf);
+  val Weak = lr1 (app o par (Weak_Stmt_Expression,Weak_prf));
+  val InCtx = lr1 (app o par (InCtx_Stmt_Expression,InCtx_prf));
 
   (* [WHY] SOUNDNESS (#8239, docs/models/mktd1_model.tex, theorem "Soundness on the admissible
      fragment"): Holds(T, S) says that S has a plain derivation, so Omnis needs two facts.
@@ -245,18 +282,18 @@ struct
   val Credo : Thm -> Thm = app (Credo_guard, Credo_prf);
   val Omnis : Thm -> Thm = app (Omnis_guard, Omnis_prf);
 
-  val Ident = par2 (Ident_Stmt_Expression , Ident_prf );
+  fun Ident th a = lr_thm (par2 (Ident_Stmt_Expression , Ident_prf ) th a);
 
   val Cut = app o app (Cut_Stmt_Expression,Cut_prf);
   val ImplL = app o app (ImplL_Stmt_Expression,ImplL_prf);
   val ImplR : Thm->Thm = app (ImplR_Stmt_Expression,ImplR_prf);
-  val Or1R = app o par (Or1R_Stmt_Expression,Or1R_prf);
-  val Or2R = app o par (Or2R_Stmt_Expression,Or2R_prf);
+  val Or1R = lr1 (app o par (Or1R_Stmt_Expression,Or1R_prf));
+  val Or2R = lr1 (app o par (Or2R_Stmt_Expression,Or2R_prf));
   val OrL = app o app (OrL_Stmt_Expression,OrL_prf);
-  val And1L = app o par (And1L_Stmt_Expression,And1L_prf);
-  val And2L = app o par (And2L_Stmt_Expression,And2L_prf);
+  val And1L = lr1 (app o par (And1L_Stmt_Expression,And1L_prf));
+  val And2L = lr1 (app o par (And2L_Stmt_Expression,And2L_prf));
   val AndR = app o app (AndR_Stmt_Expression,AndR_prf);
-  val NegL = app o par (NegL_Stmt_Expression,NegL_prf);
+  val NegL = lr1 (app o par (NegL_Stmt_Expression,NegL_prf));
   val NegR = app (NegR_Stmt_Expression,NegR_prf);
   (* [WHY] Stratification of quantifier instances (audit 2026-11-26): an object-level body (Fm_0)
      takes no reflective class term (eval, FV, Enc, ...). It takes a term of Class_0+, such as
@@ -334,11 +371,11 @@ struct
         end
     | _ => ()
   fun ForaL A va x : Thm -> Thm =
-    (quant_inst_guard "ForaL" A va; app (ForaL_Stmt_Expression A va x, ForaL_prf A va x))
+    (quant_inst_guard "ForaL" A va; lr_thm o app (ForaL_Stmt_Expression A va x, ForaL_prf A va x))
   fun ExisR A va x : Thm -> Thm =
-    (quant_inst_guard "ExisR" A va; app (ExisR_Stmt_Expression A va x, ExisR_prf A va x))
-  fun ForaR A y x ty : Thm -> Thm = app (ForaR_Stmt_Expression A y x ty, ForaR_prf A y x ty);
-  fun ExisL A y x ty : Thm -> Thm = app (ExisL_Stmt_Expression A y x ty, ExisL_prf A y x ty);
+    (quant_inst_guard "ExisR" A va; lr_thm o app (ExisR_Stmt_Expression A va x, ExisR_prf A va x))
+  fun ForaR A y x ty : Thm -> Thm = lr_thm o app (ForaR_Stmt_Expression A y x ty, ForaR_prf A y x ty);
+  fun ExisL A y x ty : Thm -> Thm = lr_thm o app (ExisL_Stmt_Expression A y x ty, ExisL_prf A y x ty);
   fun SubDef A' B' x' : Thm = (KernelDefinitions.lookup_stmt "def_subclass" [A', B', x'], SubDef_prf A' B' x');
   fun SetDef B' x' : Thm = (KernelDefinitions.lookup_stmt "def_is_set" [B', x'], SetDef_prf B' x');
 
@@ -384,9 +421,9 @@ struct
   val PairSetAx_closed : Thm = (PairSetAx_Stmt_Expression, PairSetAx_prf);
   fun TightDef (U': Variable) (B': Variable) : Thm = KernelDefByName "def_tight_class" [U', B'];
   fun OmegaSetAx () : Thm = (OmegaSetAx_Stmt_Expression (), OmegaSetAx_prf ());
-  fun ReflDec (p: Truth.Expression) : Thm = (ReflDec_Stmt_Expression p, ReflDec_prf p);
+  fun ReflDec (p: Truth.Expression) : Thm = lr_thm (ReflDec_Stmt_Expression p, ReflDec_prf p);
   fun IfDef (phi: Truth.Expression) (A: Class.Expression) (B: Class.Expression) (z: Variable) : Thm =
-    (IfDef_Stmt_Expression phi A B z, IfDef_prf phi A B z);
+    lr_thm (IfDef_Stmt_Expression phi A B z, IfDef_prf phi A B z);
   fun ClassPreuniverseDef (U': Variable) : Thm = KernelDefByName "def_class_preuniverse" [U'];
   fun ClassUniverseDef (U': Variable) : Thm = KernelDefByName "def_class_universe" [U'];
   fun UniverseDef (U': Variable) : Thm = KernelDefByName "def_universe" [U'];
@@ -412,10 +449,10 @@ struct
   fun SemiSingletonSubclassDef (s': Variable) (A': Variable) : Thm = KernelDefByName "def_semi_singleton_subclass" [s', A'];
   fun NatModelDef (M': Variable) (n': Variable) : Thm = KernelDefByName "def_natural_number_models" [M', n'];
   fun TarskiAx () : Thm = (TarskiAx_Stmt_Expression (), TarskiAx_prf ());
-  fun SigmaAx phi t x : Thm = (SigmaAx_Stmt_Expression phi t x, SigmaAx_prf phi t x);
-  fun SigmaClassAx a t x : Thm = (SigmaClassAx_Stmt_Expression a t x, SigmaClassAx_prf a t x);
+  fun SigmaAx phi t x : Thm = lr_thm (SigmaAx_Stmt_Expression phi t x, SigmaAx_prf phi t x);
+  fun SigmaClassAx a t x : Thm = lr_thm (SigmaClassAx_Stmt_Expression a t x, SigmaClassAx_prf a t x);
   fun ZetaAx_closed x t : Thm = (ZetaAx_Stmt_Expression x t, ZetaAx_prf x t);
-  fun ZetaClassAx a t x z : Thm = (ZetaClassAx_Stmt_Expression a t x z, ZetaClassAx_prf a t x z);
+  fun ZetaClassAx a t x z : Thm = lr_thm (ZetaClassAx_Stmt_Expression a t x z, ZetaClassAx_prf a t x z);
 
 
   (* [WHY] #8220 (operator 2026-12-09): a proof term is a tree, so a theorem used n times is
@@ -672,7 +709,7 @@ struct
      body is object-level, the instance captures no variable); it is a defining axiom of F, and
      of T as well, since a definition is part of T (D7). *)
   fun BinderDef name x phi aux : Thm =
-    (BinderDef_Stmt_Expression name x phi aux, BinderDef_prf name x phi aux);
+    lr_thm (BinderDef_Stmt_Expression name x phi aux, BinderDef_prf name x phi aux);
 
   fun EpsChoiceAx_closed (x : Variable) : Thm = (EpsChoiceAx_Stmt_Expression x, EpsChoiceAx_prf x);
 
@@ -681,7 +718,7 @@ struct
   (** Derivation of the statement using only proof class. **)
   
   fun inference_conclusion premise (Prf_id p:Prf) : Stmt.Expression =
-    case p of
+    (lr_node (Prf_id p); case p of
       PWeakening_prf (A,p1) => Weakening_Stmt_Expression A (premise p1)
     | PWeak_prf      (l,p1) => Weak_Stmt_Expression      l (premise p1)
     | PInCtx_prf     (l,p1) => InCtx_Stmt_Expression     l (premise p1)
@@ -754,7 +791,7 @@ struct
     | PSigmaClassAx_prf (a, t, x) => SigmaClassAx_Stmt_Expression a t x
     | PZetaAx_prf (x, t) => ZetaAx_Stmt_Expression x t
     | PZetaClassAx_prf (a, t, x, z) => ZetaClassAx_Stmt_Expression a t x z
-    | PBinderDef_prf (n, x, phi, aux) => #1 (BinderDef n x phi aux)
+    | PBinderDef_prf (n, x, phi, aux) => #1 (BinderDef n x phi aux))
   ;
 
 

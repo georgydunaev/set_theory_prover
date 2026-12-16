@@ -80,6 +80,13 @@ sig
   (* the free variables of sorts Fm, Class.Expression, Ctx and Theory of a statement; raises
      KernelDefinitionError outside the fragment admitted by Omnis and Credo (#8239) *)
   val free_codes_stmt : Stmt.Expression -> Variable list
+  (* restriction R on let, explicit substitution and eval (fragment L_R, #8260); raise
+     KernelDefinitionError outside L_R *)
+  val lr_fm : Truth.Expression -> unit
+  val lr_cl : Class.Expression -> unit
+  val lr_lo : Large.Obj.Expression -> unit
+  val lr_ctx : Ctx.Expression -> unit
+  val lr_fcode : Truth.Expression expression -> unit
   val def_count : unit -> int
   val list_registered_names : unit -> string list
 
@@ -511,6 +518,175 @@ struct
      argument says which v are admitted at the place where the formula is spliced (04_subst.ML). *)
   fun is_schematic_level_fm0 (code_ok: Variable -> bool) : Truth.Expression -> bool = level_fm code_ok []
   fun is_schematic_level_class0 (code_ok: Variable -> bool) : Class.Expression -> bool = level_class code_ok []
+
+  (* [WHY] SOUNDNESS (#8260, closes the obligation of #8161; docs/models/mktd1_model.tex,
+     "Restriction R and the fragment L_R"): the valuation V(e, rho) is defined only on L_R. The
+     walk below accepts an expression only when
+     (1) every syntax-valued expression is a variable, a literal quotation, a literal context, a
+         conditional or a let/substitution of these, and every antiquotation is [[v]] for a
+         variable v or the quotation of an object-level tree;
+     (2) eval returns a class or a formula, never syntax, and its argument is certified: it
+         denotes an object-level tree under every R-assignment (a variable, the quotation of a
+         tree of Fm_0+ or Class_0+, or a conditional or let of certified codes);
+     (3) a let or explicit substitution of a syntax variable binds it to a certified code, and an
+         explicit substitution of x does not cross a quotation in which x occurs free.
+     Binder type annotations are not walked: V never evaluates them. sv lists the variables
+     bound by an explicit substitution around the current place. *)
+  local
+    fun lr_refuse why = raise KernelDefinitionError ("outside the fragment L_R: " ^ why ^ " (#8260)")
+    fun drop w sv = List.filter (fn v => not (Variable_eq v w)) sv
+    fun no_cross sv fvs =
+      if List.exists (fn v => mem_var v fvs) sv
+      then lr_refuse "an explicit substitution crosses a quotation in which its variable occurs free"
+      else ()
+    fun splice_f (EVar _) = ()
+      | splice_f (EInject (HQuote f)) =
+          if is_object_level_fm0 f then () else lr_refuse "an antiquotation splices a reflective formula"
+      | splice_f _ = lr_refuse "a computed antiquotation"
+    fun splice_c (EVar _) = ()
+      | splice_c (EInject (HQuote t)) =
+          if is_object_level_class0 t then () else lr_refuse "an antiquotation splices a reflective class term"
+      | splice_c _ = lr_refuse "a computed antiquotation"
+    fun theory (EVar _) = ()
+      | theory (EInject (HI _)) = ()
+      | theory _ = lr_refuse "a computed theory"
+  in
+    fun lr_fm_in sv (f: Truth.Expression) : unit =
+      case f of
+        EVar _ => ()
+      | EInject (HP hp) =>
+          (case hp of
+             TpBot => ()
+           | TpTop => ()
+           | TpNeg p => lr_fm_in sv p
+           | TpImpl (p, q) => (lr_fm_in sv p; lr_fm_in sv q)
+           | TpIff (p, q) => (lr_fm_in sv p; lr_fm_in sv q)
+           | TpAnd (p, q) => (lr_fm_in sv p; lr_fm_in sv q)
+           | TpOr (p, q) => (lr_fm_in sv p; lr_fm_in sv q)
+           | TpFora b => lr_binder sv b
+           | TpExis b => lr_binder sv b
+           | TpBinder (_, b) => lr_binder sv b
+           | TpIn (a, b) => (lr_cl_in sv a; lr_cl_in sv b)
+           | TpSymbol (_, _, vals) => List.app (lr_lo_in sv) vals
+           | TpHolds st => lr_stmt sv st
+           | TpFFI (t1, t2, _) => (lr_term sv t1; lr_term sv t2)
+           | TpIFV (_, t) => lr_term sv t
+           | TpCtxIFV (_, va) => lr_lo_in sv va)
+      | EIf (p, q, r) => (lr_fm_in sv p; lr_fm_in sv q; lr_fm_in sv r)
+      | ESubst (p, va, x) => (lr_bind sv va; lr_fm_in (x :: sv) p)
+      | ELet (p, va, x) => (lr_bind sv va; lr_fm_in (drop x sv) p)
+      | EAnti u => splice_f u
+      | EEval u => lr_cert_f sv u
+      | _ => lr_refuse "a formula of an unknown form"
+    and lr_cl_in sv (t: Class.Expression) : unit =
+      case t of
+        EVar _ => ()
+      | EInject (HC hc) =>
+          (case hc of
+             CpKappa b => lr_binder sv b
+           | CpEps b => lr_binder sv b
+           | CpEpsClass b => lr_binder sv b
+           | CpBinder (_, b) => lr_binder sv b
+           | CpSymbol (_, _, vals) => List.app (lr_lo_in sv) vals
+           | CpEnc va => lr_lo_in sv va
+           | CpFV t' => lr_term sv t'
+           | CpCtxFV c => lr_ctx_in sv c)
+      | EIf (p, a, b) => (lr_fm_in sv p; lr_cl_in sv a; lr_cl_in sv b)
+      | ESubst (c, va, x) => (lr_bind sv va; lr_cl_in (x :: sv) c)
+      | ELet (c, va, x) => (lr_bind sv va; lr_cl_in (drop x sv) c)
+      | EAnti u => splice_c u
+      | EEval u => lr_cert_c sv u
+      | _ => lr_refuse "a class term of an unknown form"
+    and lr_binder sv (Fm_TyBound_id (TyBound_id (TyVariable_id (w, _), p))) = lr_fm_in (drop w sv) p
+    (* item (1): syntax-valued formula and class codes *)
+    and lr_fcode sv (u: Truth.Expression expression) : unit =
+      case u of
+        EVar _ => ()
+      | EInject (HQuote f) => (no_cross sv (free_vars_fm f); lr_fm_in [] f)
+      | EIf (p, a, b) => (lr_fm_in sv p; lr_fcode sv a; lr_fcode sv b)
+      | ESubst (a, va, x) => (lr_bind sv va; lr_fcode (x :: sv) a)
+      | ELet (a, va, x) => (lr_bind sv va; lr_fcode (drop x sv) a)
+      | EEval _ => lr_refuse "eval returns a formula code"
+      | EAnti _ => lr_refuse "a computed antiquotation"
+      | _ => lr_refuse "a formula code of an unknown form"
+    and lr_ccode sv (u: Class.Expression expression) : unit =
+      case u of
+        EVar _ => ()
+      | EInject (HQuote t) => (no_cross sv (free_vars_cl t); lr_cl_in [] t)
+      | EIf (p, a, b) => (lr_fm_in sv p; lr_ccode sv a; lr_ccode sv b)
+      | ESubst (a, va, x) => (lr_bind sv va; lr_ccode (x :: sv) a)
+      | ELet (a, va, x) => (lr_bind sv va; lr_ccode (drop x sv) a)
+      | EEval _ => lr_refuse "eval returns a class code"
+      | EAnti _ => lr_refuse "a computed antiquotation"
+      | _ => lr_refuse "a class code of an unknown form"
+    (* items (2) and (3): certified codes denote object-level trees under R-assignments *)
+    and lr_cert_f sv (u: Truth.Expression expression) : unit =
+      case u of
+        EVar _ => ()
+      | EInject (HQuote f) =>
+          if is_schematic_level_fm0 (fn _ => true) f then no_cross sv (free_vars_fm f)
+          else lr_refuse "eval or a syntax binding takes the quotation of a reflective formula"
+      | EIf (p, a, b) => (lr_fm_in sv p; lr_cert_f sv a; lr_cert_f sv b)
+      | ESubst (a, va, x) => (lr_bind sv va; lr_cert_f (x :: sv) a)
+      | ELet (a, va, x) => (lr_bind sv va; lr_cert_f (drop x sv) a)
+      | _ => lr_refuse "eval or a syntax binding takes a formula code that is not certified object-level"
+    and lr_cert_c sv (u: Class.Expression expression) : unit =
+      case u of
+        EVar _ => ()
+      | EInject (HQuote t) =>
+          if is_schematic_level_class0 (fn _ => true) t then no_cross sv (free_vars_cl t)
+          else lr_refuse "eval or a syntax binding takes the quotation of a reflective class term"
+      | EIf (p, a, b) => (lr_fm_in sv p; lr_cert_c sv a; lr_cert_c sv b)
+      | ESubst (a, va, x) => (lr_bind sv va; lr_cert_c (x :: sv) a)
+      | ELet (a, va, x) => (lr_bind sv va; lr_cert_c (drop x sv) a)
+      | _ => lr_refuse "eval or a syntax binding takes a class code that is not certified object-level"
+    and lr_cert_ctx sv (c: Ctx.Expression) : unit =
+      case c of
+        EVar _ => ()
+      | EInject (HX (XCtx l)) => List.app (lr_cert_f sv) l
+      | _ => lr_refuse "a syntax binding takes a computed context"
+    (* the value of a let or explicit substitution *)
+    and lr_bind sv (va: Large.Obj.Expression) : unit =
+      case va of
+        EInject (HLO (VClass c)) => lr_cl_in sv c
+      | EInject (HLO (VTruth p)) => lr_fm_in sv p
+      | EInject (HLO (VClass_Expression ce)) => lr_cert_c sv ce
+      | EInject (HLO (VTruth_Expression fe)) => lr_cert_f sv fe
+      | EInject (HLO (VSmall_Obj (EInject (HSO (SDpCtx c))))) => lr_cert_ctx sv c
+      | EInject (HLO (VTheory th)) => theory th
+      | _ => lr_refuse "a let or substitution binds a value of an unknown sort"
+    and lr_lo_in sv (va: Large.Obj.Expression) : unit =
+      case va of
+        EVar _ => ()
+      | EInject (HLO (VClass c)) => lr_cl_in sv c
+      | EInject (HLO (VTruth p)) => lr_fm_in sv p
+      | EInject (HLO (VClass_Expression ce)) => lr_ccode sv ce
+      | EInject (HLO (VTruth_Expression fe)) => lr_fcode sv fe
+      | EInject (HLO (VSmall_Obj (EInject (HSO (SDpCtx c))))) => lr_ctx_in sv c
+      | EInject (HLO (VTheory th)) => theory th
+      | _ => lr_refuse "an object of an unknown sort"
+    and lr_term sv (t: Large.Term.Expression) : unit =
+      case t of
+        EVar _ => ()
+      | EInject (HLT (VTruth fe)) => lr_fcode sv fe
+      | EInject (HLT (VClass ce)) => lr_ccode sv ce
+      | _ => lr_refuse "a syntactic argument of an unknown form"
+    and lr_ctx_in sv (c: Ctx.Expression) : unit =
+      case c of
+        EVar _ => ()
+      | EInject (HX (XCtx l)) => List.app (lr_fcode sv) l
+      | _ => lr_refuse "a computed context"
+    and lr_stmt sv (st: Stmt.Expression) : unit =
+      case st of
+        EVar _ => ()
+      | EInject (HA (ApStmt (th, c, u))) => (theory th; lr_ctx_in sv c; lr_fcode sv u)
+      | _ => lr_refuse "a computed statement"
+  end
+  val lr_fm : Truth.Expression -> unit = lr_fm_in []
+  val lr_cl : Class.Expression -> unit = lr_cl_in []
+  val lr_lo : Large.Obj.Expression -> unit = lr_lo_in []
+  val lr_ctx : Ctx.Expression -> unit = lr_ctx_in []
+  val lr_fcode : Truth.Expression expression -> unit = lr_fcode []
 
   fun same_class_head (lhs_sample: Class.Expression) (t: Class.Expression) : bool =
     case (lhs_sample, t) of

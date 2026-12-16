@@ -10,8 +10,8 @@
   an antiquotation refuses instead of silently doing nothing.
 
   Restriction R (#8161, 2026-12-05): an instance of a class-term variable must be a variable or a
-  quotation of an object-level class term. (Formula variables cannot be instantiated by ForaL or
-  ExisR at all: no instance has sort Fm.)
+  quotation of an object-level class term. Let, explicit substitution and eval in a rule's
+  parameters must lie in the fragment L_R (#8260).
 
   Run from the repository root:
     poly -q --maxheap 2000 --use tests/sml_slices/slice_l_soundness_report.ML </dev/null
@@ -46,7 +46,25 @@ struct
   val reflective_class = EInject (HC (CpKappa (ClassBound vx holdsF)))
   fun ctxinst l = EInject (HLO (VSmall_Obj (EInject (HSO (SDpCtx (Ctx_EQuote (XCtx l)))))))
 
+  (* restriction R on let, explicit substitution and eval (#8260): fragment L_R *)
+  val base = Thm.Ident Fau top
+  fun weak f = fn () => Thm.Weakening f base
+  fun holds_slot u = EInject (HP (TpHolds (EInject (HA (ApStmt (EInject (HI IpFau), c0, u))))))
+  val holds_x = holds_slot (Fm_EQuote (eqf (x, emp)))
+  fun fmexpr u = EInject (HLO (VTruth_Expression u))
+  val clval = EInject (HLO (VClass emp))
+
   val reject = [
+    ("L_R: eval returning a formula code, Holds(F, [] |- eval(y))",
+     weak (holds_slot (EEval (EVar vy)))),
+    ("L_R: eval of the quotation of a reflective formula, eval(<Holds(F, [] |- T)>)",
+     weak (EEval (Fm_EQuote holdsF))),
+    ("L_R: let binding a syntax variable to a reflective code, let y = <Holds(F, [] |- T)> in eval(y)",
+     weak (ELet (EEval (EVar vy), fmexpr (Fm_EQuote holdsF), vy))),
+    ("L_R: a computed antiquotation [[ [[y]] ]]",
+     weak (EAnti (EAnti (EVar vy)))),
+    ("L_R: explicit substitution crossing a quotation with x free, Holds(F, [] |- <x = 0>)(|0/x|)",
+     weak (ESubst (holds_x, clval, vx))),
     ("report step 2: ForaR (x : Set) with the eigenvariable y in the context [y = 0]",
      fn () => Thm.ForaR (Fm_EQuote (eqf (x, emp))) vy vx TSet (Thm.Ident Fau (eqf (y, emp)))),
     ("report step 4: ForaL instantiating the class variable x with a context (another sort)",
@@ -61,6 +79,10 @@ struct
   ]
 
   val accept = [
+    ("L_R: eval of a variable", weak (EEval (EVar vy))),
+    ("L_R: let y = <0 = 0> in eval(y)", weak (ELet (EEval (EVar vy), fmexpr (Fm_EQuote (eqf (emp, emp))), vy))),
+    ("L_R: explicit substitution (x = 0)(|0/x|)", weak (ESubst (eqf (x, emp), clval, vx))),
+    ("L_R: let crossing a quotation, let x = 0 in Holds(F, [] |- <x = 0>)", weak (ELet (holds_x, clval, vx))),
     ("ForaR (x : Class) with a fresh eigenvariable",
      fn () => Thm.ForaR (Fm_EQuote (impf (eqf (x, emp), eqf (x, emp)))) vx vx TClass
                 (Thm.ImplR (Thm.Ident Fau (eqf (x, emp))))),
