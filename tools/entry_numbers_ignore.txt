@@ -5,7 +5,6 @@
 */tickets/*                                        # ticket records
 set_theory_prover/AstraTasks/*                     # task records and reports
 */CHANGELOG*                                       # changelogs
-*/docs/REMOVED_DOCUMENTS.md                        # list of removed documents
 set_theory_prover/docs/PLAN_*                      # dated plans of finished work
 set_theory_prover/external/chatgpt_ideas.txt       # an external text, kept as received
 set_theory_prover/tests/soundness_report_*         # dated bug reproductions

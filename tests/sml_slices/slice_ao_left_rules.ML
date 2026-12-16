@@ -1,5 +1,5 @@
 (* #8125: the left rules And1L, And2L and ImplL were named by no gate slice and called by no
-   library proof (docs/EVIDENCE_REGISTER.txt). One correct use and one misuse of each. *)
+   library proof (docs/generated/EVIDENCE_REGISTER.txt). One correct use and one misuse of each. *)
 val _ = OS.FileSys.chDir "program";
 val _ = List.app PolyML.use (List.map (fn name => (if name = "08_tactics" then "mktd1/tactics/" else "mktd1/kernel/") ^ name ^ ".ML")
   ["00_preamble", "01_core_ast", "02_globvars", "03_printers",

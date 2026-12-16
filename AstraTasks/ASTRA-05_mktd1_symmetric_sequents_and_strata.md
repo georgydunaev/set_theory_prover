@@ -4,7 +4,7 @@ Status: open: proposal must be reconciled with later D1/D2 decisions; no new for
 
 ## Background
 
-`docs/models/mktd1_model.tex`, "Suggested order of work": D1 and D2 change the shape of every
+`docs/reference/models/mktd1_model.tex`, "Suggested order of work": D1 and D2 change the shape of every
 statement and should be decided first.
 
 - **D1.** The conclusion of a sequent is a quoted formula, the hypotheses are not, so every rule
@@ -13,7 +13,7 @@ statement and should be decided first.
   sorts `Fm₀ ⊂ Fm₁` so that the check is a typing fact. Numbered strata were **not** adopted
   (operator, 2026-11-28); do not propose them again.
 
-Read: `docs/models/mktd1_model.tex` (whole file), FACTBOOK §3–§6,
+Read: `docs/reference/models/mktd1_model.tex` (whole file), FACTBOOK §3–§6,
 `program/mktd1/kernel/typetheory.ML` (`Stmt_p`, `Ctx`, `Truth_p`), `program/mktd1/kernel/05_rules.ML`.
 
 ## Task
@@ -30,7 +30,7 @@ Read: `docs/models/mktd1_model.tex` (whole file), FACTBOOK §3–§6,
 ## Output
 
 A subsection "Proposal: symmetric sequents and two formula sorts (D1, D2)" in
-`docs/models/mktd1_model.tex`, marked "for review". Build with `bash tools/build_models.sh`.
+`docs/reference/models/mktd1_model.tex`, marked "for review". Build with `bash tools/build_models.sh`.
 No kernel change: this is an architecture decision for the operator.
 
 ## Done when

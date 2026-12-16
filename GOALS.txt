@@ -2,7 +2,7 @@ GOALS OF set_theory_prover (OBELISK), IN GENERAL
 
 What this repository is for and what matters most, in plain words. Details, the present state,
 next steps and tickets for every goal are in GOALS_DETAILED.txt. Terms are explained in
-docs/glossary.txt and defined in FACTBOOK.md; the extensions are listed in docs/extensions.txt.
+docs/reference/glossary.txt and defined in FACTBOOK.md; the extensions are listed in docs/reference/extensions.txt.
 Written 2026-11-30.
 
 
@@ -30,7 +30,7 @@ Maximal programme: as many extensions of the core as can each be defined precise
 justified, together with all the others, as adding no inconsistency. The extensions are the
 project's own constructions and principles: formulas about formulas and derivations, quotation
 and antiquotation, coding of syntax, explicit substitution, types as predicates on classes,
-class-functions and families, the Dunaev pair, and others. docs/extensions.txt lists and
+class-functions and families, the Dunaev pair, and others. docs/reference/extensions.txt lists and
 classifies them. Today none of them is justified in this sense; they are experimental.
 
 The minimal programme comes first. No result of the core may depend on an extension, and every
@@ -75,7 +75,7 @@ THE GOALS OF THIS REPOSITORY, MOST IMPORTANT FIRST
    register shows.
 
 3. A clear and small type theory.
-   Each formal system is described by a short specification (docs/models/), and the code
+   Each formal system is described by a short specification (docs/reference/models/), and the code
    follows the article.
    How to tell: the list "Where the implementation departs from the model" in each article has
    no open item, only intended differences with reasons; a logician outside the project can
@@ -139,7 +139,7 @@ kept true after every step. Then goal 5 (one extension at a time), 7, 10, 8 and 
 
 CURRENT REQUIREMENTS REVIEW (2026-12-05)
 
-See docs/REQUIREMENTS.txt for a proposed
-finite end state and measurable acceptance criteria, and docs/PHENOMENA_RESEARCH.txt
+See docs/want/REQUIREMENTS.txt for a proposed
+finite end state and measurable acceptance criteria, and docs/explain/PHENOMENA_RESEARCH.txt
 for the distinctions behind them. These do not declare the goals achieved or
 restart the paused self-hosting direction.

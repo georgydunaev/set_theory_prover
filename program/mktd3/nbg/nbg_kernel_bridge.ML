@@ -537,7 +537,7 @@ struct
       go decls [] []
     end
 
-  (* [WHY] #8231: the strict check of MKTD2 (docs/rules/mktd2_rules.tex) for every declaration
+  (* [WHY] #8231: the strict check of MKTD2 (docs/reference/rules/mktd2_rules.tex) for every declaration
      the MKTD3 kernel accepts, as for the library records (mktd2_classification.ML): "MKTD2",
      "MKTD2 schema", or "MKTD3 only: " with the first violation. Rejected declarations are left
      out; elaborateDeclarations reports them. *)

@@ -1,6 +1,6 @@
 # ASTRA-04: MKTD1, conservativity of each definition form
 
-Status: done 2026-12-05: docs/models/mktd1_model.tex, section "Conservativity of definitions" (five forms, one proof by translation; the allow-listed general definitions are axioms, each shown valid under R; no missing check needed, one to make explicit: Dec in is_object_level_*).
+Status: done 2026-12-05: docs/reference/models/mktd1_model.tex, section "Conservativity of definitions" (five forms, one proof by translation; the allow-listed general definitions are axioms, each shown valid under R; no missing check needed, one to make explicit: Dec in is_object_level_*).
 
 ## Background
 
@@ -10,7 +10,7 @@ object-level body) do not by themselves prove conservativity.
 
 Read: FACTBOOK §3 ("Unchecked postulates", "Other definitions", "Predefined symbols",
 "Stratification"); `program/mktd1/kernel/06_definitions.ML` (`KernelDefinitions`,
-`general_definition_allowlist`, `is_object_level_fm0`); `docs/models/mktd1_model.tex`.
+`general_definition_allowlist`, `is_object_level_fm0`); `docs/reference/models/mktd1_model.tex`.
 
 ## Task
 
@@ -28,7 +28,7 @@ Read: FACTBOOK §3 ("Unchecked postulates", "Other definitions", "Predefined sym
 
 ## Output
 
-A section "Conservativity of definitions" in `docs/models/mktd1_model.tex`, plus, if the code
+A section "Conservativity of definitions" in `docs/reference/models/mktd1_model.tex`, plus, if the code
 misses a needed check, a short list of proposed checks (no kernel edit in this task).
 Build with `bash tools/build_models.sh`.
 

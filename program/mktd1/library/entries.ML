@@ -1727,7 +1727,7 @@ fun union_thm_entry () : Entry =
   field_title       = "The union of a set is a set",
   field_yty         = YThm,
   field_data        = DFm (thm_to_entry_fm thm_union_set_from_tarski),
-  field_opt_comment = SOME "Proved from Tarski's axiom (axm_tarski_universes): a set x lies in a universe u; u is transitive, so the union of x is a subclass of u, and a subclass of a set is a set (axm_heredity). Without Tarski's axiom it follows if V is tight (thm_tightness_implies_union), but not from the other class axioms (docs/papers/math/union_and_size.tex).",
+  field_opt_comment = SOME "Proved from Tarski's axiom (axm_tarski_universes): a set x lies in a universe u; u is transitive, so the union of x is a subclass of u, and a subclass of a set is a set (axm_heredity). Without Tarski's axiom it follows if V is tight (thm_tightness_implies_union), but not from the other class axioms (docs/explain/papers/math/union_and_size.tex).",
   field_cmd         = Unit_id
 };
 
@@ -1821,7 +1821,7 @@ fun omnis_rul_entry () : Entry =
   field_cmd         = Unit_id
 };
 
-(* [WHY] axm_global_choice and rul_in_t, operator 2026-12-03 (docs/decisions.txt, "global-choice" and "D7"). *)
+(* [WHY] axm_global_choice and rul_in_t, operator 2026-12-03 (docs/decided/decisions.txt, "global-choice" and "D7"). *)
 fun global_choice_axm_entry () : Entry =
 {
   field_title       = ("Global choice: " ^ s_eps_set ^ " chooses a set"),
@@ -1837,7 +1837,7 @@ fun class_epsilon_axm_entry () : Entry =
   field_title       = ("Class choice: " ^ s_eps_class ^ " chooses a class"),
   field_yty         = YAxm,
   field_data        = DFm (thm_to_entry_fm (Thm.EpsClassAx_closed GlobVar.vx)),
-  field_opt_comment = SOME ("Kernel rule EpsClassAx (PEpsClassAx_prf), for every object-level formula " ^ g_greek_small_phi ^ ": if some class satisfies " ^ g_greek_small_phi ^ ", then " ^ s_eps_class ^ "x." ^ g_greek_small_phi ^ " satisfies it, written with the explicit substitution that axm_sigma unfolds. Unlike " ^ s_eps_set ^ " of axm_global_choice it asks for no set: " ^ s_eps_class ^ " is a symbol of the language whose range is the conglomerate of all classes, not an operation of class theory. In the model of mktd1_model.tex it is a choice function of the metatheory on the nonempty collections of classes. An extension, not part of the core (docs/extensions.txt)."),
+  field_opt_comment = SOME ("Kernel rule EpsClassAx (PEpsClassAx_prf), for every object-level formula " ^ g_greek_small_phi ^ ": if some class satisfies " ^ g_greek_small_phi ^ ", then " ^ s_eps_class ^ "x." ^ g_greek_small_phi ^ " satisfies it, written with the explicit substitution that axm_sigma unfolds. Unlike " ^ s_eps_set ^ " of axm_global_choice it asks for no set: " ^ s_eps_class ^ " is a symbol of the language whose range is the conglomerate of all classes, not an operation of class theory. In the model of mktd1_model.tex it is a choice function of the metatheory on the nonempty collections of classes. An extension, not part of the core (docs/reference/extensions.txt)."),
   field_cmd         = Unit_id
 };
 
@@ -2056,7 +2056,7 @@ fun loeb_thm_entry () : Entry =
   field_yty         = YThm,
   field_data        = DFm (loeb_thm_entry_fm),
   field_opt_comment = SOME (
-      "Not derived: the kernel accepts this statement as an unchecked postulate of the same name, and every entry that uses it shows Depends on Unchecked. Stated in " ^ s_fau ^ " (#8194): it says that L" ^ g_latin_small_o_with_diaeresis ^ "b's theorem holds for the r.e. base theory " ^ s_tau ^ ". It is not a derivation in " ^ s_tau ^ " itself: " ^ s_tau ^ " has no derivability conditions D1-D3 for Holds(" ^ s_tau ^ ", .), and without them the statement read in " ^ s_tau ^ " is false in some structure. In the model it is true because replacing every Holds(" ^ s_tau ^ ", .) by " ^ g_down_tack ^ " maps " ^ s_tau ^ "-derivations to " ^ s_tau ^ "-derivations (docs/models/mktd1_model.tex). An informal outline, not connected to the kernel, is in archive/incompleteness_toy_illustration_2026-12-04.ML."
+      "Not derived: the kernel accepts this statement as an unchecked postulate of the same name, and every entry that uses it shows Depends on Unchecked. Stated in " ^ s_fau ^ " (#8194): it says that L" ^ g_latin_small_o_with_diaeresis ^ "b's theorem holds for the r.e. base theory " ^ s_tau ^ ". It is not a derivation in " ^ s_tau ^ " itself: " ^ s_tau ^ " has no derivability conditions D1-D3 for Holds(" ^ s_tau ^ ", .), and without them the statement read in " ^ s_tau ^ " is false in some structure. In the model it is true because replacing every Holds(" ^ s_tau ^ ", .) by " ^ g_down_tack ^ " maps " ^ s_tau ^ "-derivations to " ^ s_tau ^ "-derivations (docs/reference/models/mktd1_model.tex). An informal outline, not connected to the kernel, is in archive/incompleteness_toy_illustration_2026-12-04.ML."
     ),
   field_cmd         = loeb_thm_entry_cmd
 };

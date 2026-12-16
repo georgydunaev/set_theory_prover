@@ -1,0 +1,91 @@
+% docs/explain/tutorials/base_tutorial.tex -- a short practical tutorial for BASE.
+% Build: bash tools/build_tutorials.sh   (PDF next to this file)
+% The session is examples/tutorial/base_first_steps.ML; the output shown was produced by
+% running it (see the [WHY] note in tools/build_tutorials.sh).
+\documentclass[10pt,a4paper]{article}
+\input{tutorial_preamble}
+\title{BASE in half an hour\\\large Axioms with metavariables instead of axiom schemas}
+\date{}
+\begin{document}
+\maketitle
+\vspace{-2em}
+
+\section*{What you get}
+\textbf{BASE} checks proofs in Morse--Kelley class theory with global choice and Tarski's axiom of
+universes:
+\begin{itemize}[nosep]
+\item the trusted kernel is one file, \texttt{program/base/base\_kernel.ML}, which loads nothing else;
+\item there are no axiom schemas. Every axiom is one formula, and the part that a schema would vary is a
+\emph{metavariable}: $P$, $Q$, $R$ stand for formulas, $F(x)$ for a formula about $x$;
+\item there are four rules: \texttt{mp} (modus ponens), \texttt{gen} (generalisation),
+\texttt{inst\_term} (put a term for a free name) and \texttt{inst\_meta} (put a formula for a
+metavariable);
+\item terms are variables, class terms $\{x\mid\varphi\}$ for \emph{every} formula $\varphi$, and
+$\mathrm{choice}(a)$, an element of the nonempty set $a$. Pairs, unions, $\omega$ and all other notions are
+abbreviations for such terms;
+\item proofs are usually written in natural deduction (\texttt{assume}, \texttt{impI}, \texttt{impE},
+\texttt{raa}, \texttt{allI}, \texttt{allE}, \texttt{conjI}, \texttt{exI}, \texttt{subst}), which
+\texttt{program/base/base\_deduction.ML} derives from the kernel and which need not be trusted.
+\end{itemize}
+The precise definitions are in \emph{Syntax of BASE} and \emph{Derivation Rules of BASE}
+(\texttt{syntaxes/base\_syntax.pdf}, \texttt{rules/base\_rules.pdf} on the site).
+
+\section{Install}
+You need \texttt{git} and Poly/ML~5.7.1 or later. The example loads in a few seconds.
+\begin{lstlisting}[style=shell]
+sudo apt install polyml        # Debian/Ubuntu;  macOS: brew install polyml
+git clone https://github.com/georgydunaev/set_theory_prover.git
+cd set_theory_prover/program
+\end{lstlisting}
+
+\section{A first session}
+\texttt{examples/tutorial/base\_first\_steps.ML} loads the kernel, the derived rules, the first theorems and
+the printer.
+
+\paragraph{A proof for every formula.} The axiom \texttt{weakening} is the single formula $P\to(Q\to P)$, and
+\texttt{frege} is $(P\to(Q\to R))\to((P\to Q)\to(P\to R))$. With \texttt{mP} for $P$:
+\begin{lstlisting}[style=sml]
+val PP = Imp (mP, mP)
+val w1 = K.inst_meta "Q" [] mP (K.axiom "weakening")    (* P -> (P -> P) *)
+val w2 = K.inst_meta "Q" [] PP (K.axiom "weakening")    (* P -> ((P -> P) -> P) *)
+val fr = K.inst_meta "R" [] mP (K.inst_meta "Q" [] PP (K.axiom "frege"))
+val id = K.mp (K.mp fr w2) w1                           (* P -> P *)
+\end{lstlisting}
+The result still contains $P$, so it is proved once for all formulas. One more \texttt{inst\_meta} gives any
+instance, here $a\in b\to a\in b$.
+
+\paragraph{Class terms.} The theorem \texttt{comprehension} says that $x\in\{y\mid F(y)\}$ holds exactly if $x$
+is a set and $F(x)$. The second argument of \texttt{inst\_meta} names the parameters of $F$:
+\begin{lstlisting}[style=sml]
+val russell = K.inst_meta "F" ["x"] (neg (mem x x)) BaseTheorems.comprehension
+\end{lstlisting}
+
+\paragraph{Natural deduction.} The pair $\{a,b\}$ is an abbreviation for $\{x\mid x=a\vee x=b\}$. So a set $a$ is
+an element of it:
+\begin{lstlisting}[style=sml]
+val pairs  = of_thm (K.inst_meta "F" ["x"] (disj (eq x a) (eq x b)) BaseTheorems.comprehension)
+val left   = impI (neg (eq a a))     (* a = a or a = b, that is, ~ a = a -> a = b *)
+               (raa (eq a b) (impE (assume (neg (eq a a))) (refl a)))
+val member = impE (conjE2 (allE a pairs)) (conjI (assume (set a)) left)
+\end{lstlisting}
+\texttt{of\_thm} turns a kernel theorem into a sequent without hypotheses, and \texttt{theorem} turns such a
+sequent back. The session then discharges the hypothesis and generalises, tries to generalise $a$ too early,
+and prints the axiom \texttt{union} and one theorem of the library. Run it:
+\begin{lstlisting}[style=shell]
+poly -q --use ../examples/tutorial/base_first_steps.ML </dev/null
+\end{lstlisting}
+\input{out_base_session}
+The fourth line has a hypothesis; the fifth has none. The premise $\mathrm{Set}(a)$ is needed: a proper class
+is an element of nothing. The refusal is the side condition of the derived rule \texttt{allI}. The kernel rule
+\texttt{gen} has no side condition, because a kernel theorem has no hypotheses. The last line says that
+Russell's class is proper.
+
+\section{What to read next}
+\begin{itemize}[nosep]
+\item \texttt{program/base/base\_theorems.ML} has the complete proofs of \texttt{comprehension} and of the
+theorem in the last line.
+\item The BASE outline on the site lists the symbols, abbreviations, axioms, rules and theorems, each with its
+own page.
+\item \emph{Models of BASE} proves on paper that the rules are sound.
+\end{itemize}
+\end{document}

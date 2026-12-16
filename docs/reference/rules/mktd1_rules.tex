@@ -1,0 +1,449 @@
+% set_theory_prover/docs/reference/rules/mktd1_rules.tex
+% Rigorous specification of the derivation rules of MKTD1 (rules only; syntax is in
+% docs/reference/syntaxes/mktd1_syntax.tex and semantic models in docs/reference/models/mktd1_model.tex).
+% Build and publish: bash tools/build_models.sh --publish
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,stmaryrd,mathpartir,booktabs,enumitem,array}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
+\newcommand{\modellink}[2]{\href{https://obeliskproofassistant.github.io/MKTD1/#1}{#2}}
+\newcommand{\sitelink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
+\newcommand{\proofctor}[1]{\modellink{proofs/rule_P#1_prf.html}{\mathsf{#1}}}
+\newcommand{\proofaxiom}[1]{\modellink{proofs/rule_PA#1_prf.html}{A_{#1}}}
+\newcommand{\indexentry}[1]{\modellink{entries.html\##1}{\ifmmode\text{\nolinkurl{#1}}\else\nolinkurl{#1}\fi}}
+\newcommand{\sourcefile}[2]{\href{https://github.com/georgydunaev/set_theory_prover/blob/main/#1}{\code{#2}}}
+
+\newtheorem{definition}{Definition}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\Class}{\modellink{symbols/class-type.html}{\mathsf{Class}}}
+\newcommand{\Fm}{\modellink{symbols/fm-sort.html}{\mathsf{Fm}}}
+\newcommand{\Ty}{\modellink{symbols/type-sort.html}{\mathsf{Type}}}
+\newcommand{\Ctx}{\modellink{symbols/ctx-sort.html}{\mathsf{Ctx}}}
+\newcommand{\Stmt}{\modellink{symbols/stmt-sort.html}{\mathsf{Stmt}}}
+\newcommand{\Obj}{\mathsf{Obj}}
+\newcommand{\Expr}[1]{#1.\mathsf{Expression}}
+\newcommand{\q}[1]{\langle #1\rangle}
+\newcommand{\aq}[1]{\llbracket #1\rrbracket}
+\newcommand{\T}{\mathcal T}
+\newcommand{\F}{\mathcal F}
+\newcommand{\Holds}{\modellink{symbols/turnstile-derivability.html}{\mathsf{Holds}}}
+\newcommand{\set}{\ \mathsf{set}}
+
+\title{Derivation Rules of MKTD1}
+\author{Obelisk project (set\_theory\_prover)}
+\providecommand{\modelcommit}{(unknown)}
+\providecommand{\modeldate}{\today}
+\date{Describes the code at commit \code{\modelcommit}, \modeldate}
+
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{abstract}
+This document presents the derivation rules of MKTD1: its sequent judgement $(T,C\vdash\varphi)$,
+structural and classical propositional rules, Hilbert-style logical axioms, typed quantifier rules
+with stratification and restriction-R instance guards, core Morse--Kelley and Tarski universe
+axioms, extension axioms, conservative definition and binder-definition rules (with syntactic
+eliminability of conditionals and syntactic conservativity of registered definitions), named
+theorem citations, and theory-transfer and reflection rules. The expression grammar is defined in
+\sitelink{syntaxes/mktd1_syntax.pdf}{\emph{Syntax of MKTD1}} and semantic structures in
+\sitelink{models/mktd1_model.pdf}{\emph{Models of MKTD1}}.
+\end{abstract}
+
+\noindent\modellink{outline.html}{MKTD1 theorem outline} \quad
+\modellink{proofs/constructors.html}{Proof constructors} \quad
+\sitelink{syntaxes/mktd1_syntax.pdf}{MKTD1 syntax (PDF)} \quad
+\sitelink{models/mktd1_model.pdf}{MKTD1 models (PDF)}
+
+\section{Judgements, contexts, and proof trees}
+
+Expressions, sorts, slots and stratification predicates ($\Fm_0,\Class_0$) are those of
+\sitelink{syntaxes/mktd1_syntax.pdf}{\emph{Syntax of MKTD1}}. The primitive judgement of MKTD1 is
+sequent derivability of a statement
+\[
+(T,\ C \vdash u)\in E_{\Stmt},\qquad T\in E_{\mathsf{Theory}},\quad C=[u_1,\dots,u_n]\in E_{\Ctx},\quad u,u_i\in E_{\Fm}.
+\]
+In rule schemata below, writing a formula $\varphi$ in a slot abbreviates its quoted slot
+$\q{\varphi}\in E_{\Fm}$ whenever a rule inspects or constructs its connective head
+(\code{Fm\_Unquote} in \sourcefile{program/mktd1/kernel/05_rules.ML}{program/mktd1/kernel/05\_rules.ML}),
+while rules that merely pass slots through ($\proofctor{Ident}$ on quoted formulas,
+$\proofctor{Weakening}$, $\proofctor{Weak}$, $\modellink{proofs/rule_in_context.html}{\mathsf{InCtx}}$,
+$\proofctor{Cut}$, $\proofctor{MP}$, $\proofctor{Omnis}$, $\proofctor{Credo}$, $\proofctor{InT}$)
+preserve arbitrary slots $u\in E_{\Fm}$, including bare formula variables $p{:}\Fm$.
+
+\paragraph{Context equality and structural comparison.}
+Contexts $C_1,C_2$ are lists of formula slots compared as finite \emph{sets} up to order and
+multiplicity (\code{Ctx\_eq} via \code{ctx\_list\_same\_set}, decision~D6). All formula and slot
+comparisons in rule side conditions use immutable structural AST equality. A derivation is a finite
+tree of proof constructors (\code{datatype Prf\_p}, checked by \code{ThmWithPrf :> THM\_KERNEL} in
+\sourcefile{program/mktd1/kernel/07_theorems.ML}{program/mktd1/kernel/07\_theorems.ML}).
+
+\section{Structural and propositional sequent rules}
+
+The structural and propositional rules hold uniformly in every theory $T$:
+\begin{mathpar}
+\inferrule{ }{(T, [\varphi] \vdash \varphi)}\ \proofctor{Ident}
+\and
+\inferrule{(T, C \vdash u)}{(T, \varphi::C \vdash u)}\ \proofctor{Weakening}
+\and
+\inferrule{(T, C \vdash u)}{(T, D @ C \vdash u)}\ \proofctor{Weak}
+\and
+\inferrule{(T, C \vdash u)}{(T, C @ D \vdash u)}\ \modellink{proofs/rule_in_context.html}{\mathsf{InCtx}}
+\and
+\inferrule{(T, C_1 \vdash u) \\ (T, C_2 \vdash v) \\ u\in C_2}{(T, C_1 @ (C_2\setminus\{u\}) \vdash v)}\ \proofctor{Cut}
+\and
+\inferrule{(T, C_1 \vdash \varphi) \\ (T, C_2 \vdash \varphi\to\psi) \\ C_1 =_{\mathsf{set}} C_2}{(T, C_1 \vdash \psi)}\ \proofctor{MP}
+\end{mathpar}
+In $\proofctor{Cut}$, $u$ must occur at least once in $C_2$, and $C_2\setminus\{u\}$ removes all
+occurrences structurally equal to $u$.
+
+The left and right propositional sequent rules are:
+\begin{mathpar}
+\inferrule{(T, C_1 \vdash \varphi) \\ (T, \psi::C_2 \vdash u) \\ C_1 =_{\mathsf{set}} C_2}{(T, (\varphi\to\psi)::C_2 \vdash u)}\ \proofctor{ImplL}
+\and
+\inferrule{(T, \varphi::C \vdash \psi)}{(T, C \vdash \varphi\to\psi)}\ \proofctor{ImplR}
+\and
+\inferrule{(T, \varphi::C \vdash u)}{(T, (\varphi\wedge\psi)::C \vdash u)}\ \proofctor{And1L}
+\and
+\inferrule{(T, \psi::C \vdash u)}{(T, (\varphi\wedge\psi)::C \vdash u)}\ \proofctor{And2L}
+\and
+\inferrule{(T, C_1 \vdash \varphi) \\ (T, C_2 \vdash \psi) \\ C_1 =_{\mathsf{set}} C_2}{(T, C_1 \vdash \varphi\wedge\psi)}\ \proofctor{AndR}
+\and
+\inferrule{(T, C \vdash \varphi)}{(T, C \vdash \varphi\vee\psi)}\ \proofctor{Or1R}
+\and
+\inferrule{(T, C \vdash \psi)}{(T, C \vdash \varphi\vee\psi)}\ \proofctor{Or2R}
+\and
+\inferrule{(T, \varphi::C_1 \vdash u) \\ (T, \psi::C_2 \vdash u) \\ C_1 =_{\mathsf{set}} C_2}{(T, (\varphi\vee\psi)::C_1 \vdash u)}\ \proofctor{OrL}
+\and
+\inferrule{(T, C \vdash \varphi)}{(T, (\neg\varphi)::C \vdash u)}\ \proofctor{NegL}
+\and
+\inferrule{(T, \varphi::C \vdash \bot)}{(T, C \vdash \neg\varphi)}\ \proofctor{NegR}
+\end{mathpar}
+
+\section{Logical and domain axioms}
+
+The kernel states its axioms in $\F$ (and transfers plain derivations to $\T$ via
+$\proofctor{InT}$, Section~\ref{sec:reflection}). Classical propositional logic and non-emptiness of
+the class domain are given by $\proofaxiom{0}$--$\proofaxiom{13}$ and three implication-only
+biconditional axioms. Each of them is one closed sequent $(\F, [\,] \vdash \forall(\alpha{:}\mathrm{Fm})\ldots)$
+whose letters are bound variables of sort $\mathrm{Fm}$; the table omits the empty context and the
+quantifiers over $\varphi$, $\psi$, $\chi$. An instance is obtained with $\proofctor{ForaL}$ and
+$\proofctor{Cut}$, so its formulas pass the guard of $\proofctor{ForaL}$, and a context is added by
+weakening:
+\begin{center}\footnotesize
+\begin{tabular}{@{}ll@{\quad}ll@{}}
+\toprule
+Rule & Formula & Rule & Formula \\
+\midrule
+$\proofaxiom{0}$ & $\exists(x{:}\Class)\,\top$ &
+$\proofaxiom{9}$ & $\neg\varphi\to(\varphi\to\bot)$ \\
+$\proofaxiom{1}$ & $\varphi\to(\psi\to\varphi)$ &
+$\proofaxiom{10}$ & $(\varphi\to\psi)\to((\varphi\to\neg\psi)\to\neg\varphi)$ \\
+$\proofaxiom{2}$ & $(\varphi\to(\psi\to\chi))\to((\varphi\to\psi)\to(\varphi\to\chi))$ &
+$\proofaxiom{11}$ & $\bot\to\varphi$ \\
+$\proofaxiom{3}$ & $(\varphi\wedge\psi)\to\varphi$ &
+$\proofaxiom{12}$ & $\varphi\vee\neg\varphi$ \\
+$\proofaxiom{4}$ & $(\varphi\wedge\psi)\to\psi$ &
+$\proofaxiom{13}$ & $\top$ \\
+$\proofaxiom{5}$ & $\varphi\to(\psi\to(\varphi\wedge\psi))$ &
+$\proofctor{IffFwd}$ & $(\varphi\leftrightarrow\psi)\to(\varphi\to\psi)$ \\
+$\proofaxiom{6}$ & $\varphi\to(\varphi\vee\psi)$ &
+$\proofctor{IffBwd}$ & $(\varphi\leftrightarrow\psi)\to(\psi\to\varphi)$ \\
+$\proofaxiom{7}$ & $\psi\to(\varphi\vee\psi)$ &
+$\proofctor{IffIntro}$ & $(\varphi\to\psi)\to((\psi\to\varphi)\to(\varphi\leftrightarrow\psi))$ \\
+$\proofaxiom{8}$ & $(\varphi\to\chi)\to((\psi\to\chi)\to((\varphi\vee\psi)\to\chi))$ & & \\
+\bottomrule
+\end{tabular}
+\end{center}
+From $\proofctor{IffFwd}$, $\proofctor{IffBwd}$ and $\proofctor{IffIntro}$ the library derives
+$(\varphi\leftrightarrow\psi)\leftrightarrow((\varphi\to\psi)\wedge(\psi\to\varphi))$
+(\indexentry{thm_iff_conjunction}).
+
+\section{Quantifier rules and instance guards}
+
+Let $\varphi[o/x]$ denote the result of the partial capture-free substitution operation (defined
+only when no free variable of $o$ is captured and $x$ has no free occurrence inside a quotation in
+$\varphi$, with the exception of the splice below), and let $A_o$ be the syntactic type annotation computed for $o$ (\code{typeof}). The
+four typed quantifier rules hold in every theory $T$:
+\begin{mathpar}
+\inferrule{(T,\ C_1 @ [\varphi[o/x]] @ C_2 \vdash u) \\ \mathsf{inst\_ok}(\varphi,o)}
+  {(T,\ C_1 @ [\forall(x{:}A_o).\varphi] @ C_2 \vdash u)}\ \proofctor{ForaL}
+\and
+\inferrule{(T,\ C \vdash \varphi[o/x]) \\ \mathsf{inst\_ok}(\varphi,o)}
+  {(T,\ C \vdash \exists(x{:}A_o).\varphi)}\ \proofctor{ExisR}
+\and
+\inferrule{(T,\ C \vdash \varphi[y/x]) \\ y\notin\mathrm{FV}(T)\cup\mathrm{FV}(C)\cup\mathrm{FV}(\forall(x{:}A).\varphi)}
+  {(T,\ C \vdash \forall(x{:}A).\varphi)}\ \proofctor{ForaR}
+\and
+\inferrule{(T,\ C_1 @ [\varphi[y/x]] @ C_2 \vdash u) \\ y\notin\mathrm{FV}(T)\cup\mathrm{FV}(C_1 @ C_2)\cup\mathrm{FV}(u)\cup\mathrm{FV}(\exists(x{:}A).\varphi)}
+  {(T,\ C_1 @ [\exists(x{:}A).\varphi] @ C_2 \vdash u)}\ \proofctor{ExisL}
+\end{mathpar}
+In $\proofctor{ForaL}$ and $\proofctor{ExisL}$, the first occurrence of the instance in the context
+is replaced in place (\code{ctx\_split\_first}). In $\proofctor{ForaR}$ and $\proofctor{ExisL}$, the
+eigenvariable $y$ is injected at the bound annotation $A$ (\code{mk\_tyvar\_large\_obj}).
+The theory $T$ of a sequent is $\T$, $\F$ or a variable of sort $\mathsf{Theory}$. In the last case
+$\mathrm{FV}(T)=\{T\}$, and otherwise it is empty: from $(W,\ C\vdash\varphi)$ one may not conclude
+$(W,\ C\vdash\forall(W{:}\mathsf{Theory}).\varphi)$, because the variable still stands in the
+conclusion.
+
+\paragraph{Instance guard $\mathsf{inst\_ok}(\varphi,o)$ (\code{quant\_inst\_guard}).}
+$\proofctor{ForaL}$ and $\proofctor{ExisR}$ enforce these syntactic side conditions on $(\varphi,o)$:
+\begin{enumerate}[nosep]
+\item \emph{Object-level stratification:} if $\varphi\in\Fm_0^{+}$ and $o$ is a class term
+      (\code{VClass t}), then $t\in\Class_0^{+}$ is required: $t$ is built as a term of $\Class_0$,
+      and may also contain $\aq{v}$ for a code variable $v$ that is free in $t$. The name of $v$ may
+      not be a reserved eigenvariable name. The condition covers $\Fm_0^{+}$ and not only $\Fm_0$,
+      so that the step stays a step when codes are put for the code variables of $\varphi$ (\#8239).
+\item \emph{Restriction R on class-term variables:} if $o$ instantiates a class-expression variable
+      (\code{VClass\_Expression ce}), then \code{ce} must be either a variable or a literal
+      quotation $\q{t}$ with $t\in\Class_0$ (\#8161).
+\item \emph{Restriction R on context variables:} if $o$ instantiates a context variable
+      (\code{SDpCtx c}), then \code{c} must be either a variable or a literal context list whose
+      entries are variables or quotations $\q{\gamma}$ with $\gamma\in\Fm_0$.
+\item \emph{Restriction R on formula variables:} if $o$ instantiates a variable of sort $\Fm$
+      (\code{VTruth\_Expression fe}), then \code{fe} must be either a variable or a literal
+      quotation $\q{\psi}$ with $\psi\in\Fm_0^{+}$, that is, an object-level formula that may also
+      contain $\aq{v}$ for free variables $v$ of sort $\Fm$ (PLAN\_9, \#8237, \#8239; models paper).
+\item \emph{Theory variables:} if $o$ instantiates a variable of sort $\mathsf{Theory}$
+      (\code{VTheory th}), then \code{th} must be $\T$, $\F$ or a variable (\#8239).
+\item \emph{Reserved eigenvariable names:} a quotation $\q{\psi}$ or $\q{t}$ in an instance of a
+      formula, class-term or context variable has no free variable whose name starts with the
+      reserved prefix (\code{s\_eigen\_prefix} in \code{shared/libs/notation.ML}; \code{is\_eigen\_name}),
+      \#8237. User names never start with it.
+\end{enumerate}
+
+\paragraph{Splice of a formula code (\code{Truth\_Expression\_simSubst}, \#8236).}
+For a variable $\alpha$ of sort $\Fm$, substitution enters an antiquotation $\aq{\alpha}$ at rank~0:
+\[
+  \aq{\alpha}[\q{\psi}/\alpha] = \psi \quad(\psi\in\Fm_0^{+}),\qquad
+  \aq{\alpha}[\beta/\alpha] = \aq{\beta}\quad(\beta \text{ not bound at this occurrence}).
+\]
+The object variables of $\psi$ \emph{are} captured by the binders around the occurrence: the value
+of $\aq{\alpha}$ at $\rho$ is $\mathrm{Holds}(\rho(\alpha),\rho)$, so $(\forall x.\aq{\alpha})[\q{x\in
+y}/\alpha] = \forall x.(x\in y)$. A code variable inside a quotation denotes its outer value
+(quasi-quotation, \#8194) and must not be captured; this is why a code is a variable or the
+quotation of an object-level formula. For the eigenvariable conditions, $\aq{\alpha}$ at rank~0 has
+$\alpha$ as its only free code variable; every object variable with a user name counts as free in
+it, and an object variable with a reserved eigenvariable name does not (\code{sion\_isFree}). The
+last clause is sound because, by the instance condition above, the sorts $\Fm$ and
+$\mathsf{ClassTerm}$ range over object-level codes with no free reserved name; the model paper must
+state this range (PLAN\_9 \S4). So $\mathrm{ForaR}$ and $\mathrm{ExisL}$ may use a reserved
+eigenvariable beside $\aq{\alpha}$. The conditions are tested on the formulas of the sequent, not
+on their codes (\code{sequent\_formula\_isFree}): as a code, $\alpha$ depends on no object
+variable, but the hypothesis $\aq{\alpha}$ may contain each of them.
+The identity instance is exact there: $\aq{\alpha}[x/x]=\aq{\alpha}$ for a variable $x\neq\alpha$
+of type $\Class$. A different class term for $x$ is refused, because $x$ may occur in
+$\aq{\alpha}$. Kernel test: \code{tests/kernel\_closed\_axioms.ML}.
+An eigenvariable of sort $\Fm$ or $\mathsf{ClassTerm}$ is injected as a code variable (\code{VTruth\_Expression},
+\code{VClass\_Expression}), one of sort $\mathsf{Theory}$ as \code{VTheory}. Kernel tests:
+\code{tests/kernel\_fm\_code\_splice.ML}, \code{tests/kernel\_theory\_variable.ML}.
+
+\paragraph{Theory variables (\code{Theory\_Expression\_simSubst}, \#8239).}
+A variable $W{:}\mathsf{Theory}$ stands only in the theory place of a statement. There
+$W[T/W]=T$ for $T\in\{\T,\F\}$, and $W[W'/W]=W'$ unless a binder around the occurrence binds the
+name $W'$. The splice $\aq{\alpha}$ does not depend on $W$, because a tree of $\Fm_0$ has no theory
+place. An occurrence inside the quoted formula or context of a $\Holds$ is not replaced; the
+substitution is refused.
+A slot of $\Holds$ that is a formula variable $\alpha$ itself is replaced by the code, as in
+$\Holds(\F,[\alpha]\vdash\alpha)[\q{\psi}/\alpha]=\Holds(\F,[\q{\psi}]\vdash\q{\psi})$. If $\alpha$ stands inside a
+larger quotation, as in $\q{\aq{\alpha}\to\aq{\alpha}}$, the substitution is refused; so
+$\proofctor{ForaR}$ cannot bind $\alpha$ there yet.
+
+\section{Class-theory axioms and extension rules}\label{sec:axioms}
+
+Every axiom schema below concludes $(\F, [\,] \vdash \psi)$ (with distinct formal variable
+parameters where universally closed). Predefined symbols ($\mathsf{set}$, $\subseteq$, $=$,
+$\mathcal P$, $V$, $\emptyset$, $\omega$, $\{a,b\}$, $\bigcup$, $|A|$, $\prec$,
+$\mathsf{class\text{-}preuniverse}$, $\mathsf{class\text{-}universe}$, $\mathsf{universe}$) are fixed at kernel load time in
+\sourcefile{program/mktd1/kernel/06_definitions.ML}{program/mktd1/kernel/06\_definitions.ML} and cannot
+be redefined.
+
+\begin{center}\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.23\textwidth}>{\raggedright\arraybackslash}p{0.72\textwidth}@{}}
+\toprule
+Kernel rule & Axiom statement (in $\F$ with empty context $[\,]$) \\
+\midrule
+\multicolumn{2}{@{}l}{\emph{Core axioms (Morse--Kelley class theory with global choice and Tarski universes)}}\\
+$\proofctor{ComprElimAx}$ & $\forall(\varphi{:}\Fm)\,\forall(x{:}\Class)\,(x\in\{(x{:}\Class)\mid\aq{\varphi}\} \to \aq{\varphi})$, for each bound name $x$ (\indexentry{axm_comprehension_elim}) \\
+$\proofctor{ComprIntroAx}$ & $\forall(\varphi{:}\Fm)\,\forall(x{:}\Class)\,(x\set \to (\aq{\varphi} \to x\in\{(x{:}\Class)\mid\aq{\varphi}\}))$, for each bound name $x$ (\indexentry{axm_comprehension_intro}) \\
+$\proofctor{EqElemAx}$ & $\forall X\,Y\,W\,(X=Y \to (X\in W\to Y\in W))$ (\indexentry{axm_equal_elements}) \\
+$\proofctor{HeredityAx}$ & $\forall A\,B\,((A\subseteq B\wedge B\set)\to A\set)$ (\indexentry{axm_heredity}) \\
+$\proofctor{PowSetAx}$ & $\forall X\,(X\set \to \mathcal P(X)\set)$ (\indexentry{axm_exponent}) \\
+$\proofctor{EpsIndAx}$ & $\forall X\,(\mathcal P(X)\subseteq X \to V\subseteq X)$ (\indexentry{axm_regularity}) \\
+$\proofctor{SizeLimElimAx}$ & $\forall X\,(X\in V \to |X|\prec|V|)$ (\indexentry{axm_size_limitation_elim}) \\
+$\proofctor{SizeLimIntroAx}$ & $\forall X\,(|X|\prec|V| \to X\in V)$ (\indexentry{axm_size_limitation_intro}) \\
+$\proofctor{PairSetAx}$ & $\forall A\,B\,((A\set\wedge B\set)\to \{A,B\}\set)$ (\indexentry{axm_pair_set}) \\
+$\proofctor{OmegaSetAx}$ & $\omega\set$ (\indexentry{axm_omega_is_set}) \\
+$\proofctor{TarskiAx}$ & $\forall x\,(x\set\to\exists u\,(\mathsf{Universe}(u)\wedge x\in u\wedge u\set))$ (\indexentry{axm_tarski_universes}) \\
+$\proofctor{EpsChoiceAx}$ & $\forall(\varphi{:}\Fm)\,((\exists(x{:}\Class)\,(x\set\wedge\aq{\varphi}))\to \varepsilon x.\aq{\varphi}\in\{x\mid\aq{\varphi}\})$, for each bound name $x$ (\indexentry{axm_global_choice}) \\
+\midrule
+\multicolumn{2}{@{}l}{\emph{Extension rules (\code{Thm.rule\_extension}; classified in \code{docs/reference/extensions.txt})}}\\
+$\proofctor{EpsClassAx}$ & $\forall(\varphi{:}\Fm)\,((\exists(x{:}\Class)\,\aq{\varphi})\to \aq{\varphi}\llparenthesis \epsilon x.\aq{\varphi} / x\rrparenthesis)$, for each bound name $x$ (\indexentry{axm_class_epsilon}) \\
+$\proofctor{EncAx}$ & $\mathsf{Enc}(\q{\neg\aq{\alpha}})=\mathrm{opairK}(2,\mathsf{Enc}(\alpha))$, $\mathsf{Enc}(\q{\aq{\alpha}\to\aq{\beta}})=\mathrm{opairK}(3,\mathrm{opairK}(\mathsf{Enc}(\alpha),\mathsf{Enc}(\beta)))$, \dots: one closed axiom of $\F$ for each of $\bot,\top,\neg,\to,\wedge,\vee,\leftrightarrow,\in$, with Kuratowski pairs and numeral tags $0,\dots,7$ (\indexentry{axm_enc_neg} and its siblings; plan 10, \#8262) \\
+$\proofctor{SigmaAx}$ & $\varphi\llparenthesis t/x\rrparenthesis \leftrightarrow \varphi[t/x]$, for $\varphi\in\Fm_0$, $t\in\Class_0$ \\
+$\proofctor{SigmaClassAx}$ & $A\llparenthesis t/x\rrparenthesis = A[t/x]$, for $A,t\in\Class_0$ \\
+$\proofctor{ZetaAx}$ & $\forall(\varphi{:}\Fm)\,\forall(t{:}\Class)\,((\mathsf{let}\ x=t\ \mathsf{in}\ \aq{\varphi})\leftrightarrow \exists(x{:}\Class)\,(x=t\wedge\aq{\varphi}))$, for distinct bound names $x$, $t$ \\
+$\proofctor{ZetaClassAx}$ & $(\mathsf{let}\ x=t\ \mathsf{in}\ A) = \{z\mid \exists(x{:}\Class)\,(x=t\wedge z\in A)\}$, $A,t\in\Class_0$, $x\notin\mathrm{FV}(t)$, $z$ fresh \\
+$\proofctor{ReflDec}$ & $p$ or $\neg p$, for $p$ one of $\mathsf{IFV}(v,\q{e})$, $\mathsf{CtxIFV}(v,[\q{\varphi_1},\dots,\q{\varphi_n}])$, $\mathsf{FFI}(\q{t},x,\q{e})$ with literal names and literal object-level codes (see below) \\
+\bottomrule
+\end{tabular}
+\end{center}
+The union axiom is not primitive: \indexentry{thm_union} derives $x\set\to(\bigcup x)\set$ from
+$\proofctor{TarskiAx}$, universe transitivity, and $\proofctor{HeredityAx}$. Likewise
+\indexentry{thm_universal_class_is_class_universe} is derived in the library. Rewriting
+$\proofctor{SigmaAx}$ and $\proofctor{ZetaAx}$ in one step on object-level arguments rather than
+adding stepwise explicit-substitution propagation rules through connectives is an intentional
+design choice (D5).
+
+\paragraph{Syntactic judgements ($\proofctor{ReflDec}$, \#8238).}
+The proof term carries only $p$; the kernel computes its truth value with \code{isFree} and
+\code{simSubst} (\code{ReflDec\_Stmt\_Expression}) and concludes $p$ or $\neg p$. Here
+$\mathsf{IFV}(v,\q{e})$ says that $v$ occurs free in the formula or class term $e$,
+$\mathsf{CtxIFV}(v,C)$ that it occurs free in some hypothesis of $C$, and
+$\mathsf{FFI}(\q{t},x,\q{e})$ that the class term $t$ is free for $x$ in $e$. Every argument must be
+literal: a concrete variable name, a quotation of an object-level expression, a list of such
+quotations. A variable, a splice, a reflective code and a code with a binder whose type is not
+$\Class$ are refused. $\mathsf{FV}$ and $\mathsf{CtxFV}$ are class terms, so they have no truth value;
+occurrence is stated with $\mathsf{IFV}$. The rule may be used in plain derivations ($\T$).
+Kernel test: \code{tests/kernel\_refl\_dec.ML}.
+
+\section{Definitions, conditionals, citations, and conservativity}\label{sec:conservativity}
+
+\paragraph{Registered definitions ($\proofctor{KernelDef}$, $\proofctor{BinderDef}$, $\proofctor{IfDef}$).}
+The opaque store \code{KernelDefinitions :> KERNEL\_DEFINITIONS}
+(\sourcefile{program/mktd1/kernel/06_definitions.ML}{06\_definitions.ML}) validates five definition
+forms, all counted as core rules:
+\begin{enumerate}[nosep]
+\item \emph{Predicate definitions} ($\proofctor{KernelDef}$): $\forall\vec v\,(P(\vec v)\leftrightarrow\delta_P(\vec v))$.
+\item \emph{Direct class definitions} ($\proofctor{KernelDef}$): $\forall\vec v\,(f(\vec v)=t_f(\vec v))$.
+\item \emph{Membership class definitions} ($\proofctor{KernelDef}$):
+      $\forall\vec v\,\forall z\,(z\in f(\vec v)\leftrightarrow (z\set\wedge\varphi_f(z,\vec v)))$,
+      with $z\set$ required as an explicit top-level conjunct (except the built-in
+      \indexentry{def_omega}, where $\forall q\,(\mathsf{Ind}(q)\to z\in q)$ entails $z\set$ via $q=V$).
+\item \emph{Binder definitions} ($\proofctor{BinderDef}$): for a registered formula binder $\mathcal B$
+      or class binder $\mathcal C$ whose object-level template $\delta$ mentions a body placeholder
+      $P$ only under a binder of $x$ or as $P\llparenthesis t/x\rrparenthesis$ (or $P[t/x]$),
+      $\proofctor{BinderDef}$ yields $(\F, [\,] \vdash \mathcal B x.\varphi \leftrightarrow \delta[\varphi/P])$
+      or $(\F, [\,] \vdash \mathcal C x.\varphi = \delta[\varphi/P])$ for $\varphi\in\Fm_0$ with
+      fresh auxiliary variables avoiding capture. The registered binders are:
+      \begin{align*}
+      \exists^{\le 1}x.P &\leftrightarrow \forall x\,\forall y\,((P\wedge P\llparenthesis y/x\rrparenthesis)\to x=y) && (\indexentry{def_at_most_one_binder}),\\
+      \exists!x.P &\leftrightarrow \exists x.P \wedge \exists^{\le 1}x.P && (\indexentry{def_exists_unique_binder}),\\
+      \iota x.P &= \{z\mid \exists!x.P \wedge \exists x\,(P\wedge z\in x)\} && (\indexentry{def_description_binder}).
+      \end{align*}
+\item \emph{Class conditional} ($\proofctor{IfDef}$, D12): for $\varphi\in\Fm_0$, $A,B\in\Class_0$,
+      and $z\notin\mathrm{FV}(\varphi)\cup\mathrm{FV}(A)\cup\mathrm{FV}(B)$,
+      \[
+      (\F, [\,] \vdash (\mathsf{if}\ \varphi\ \mathsf{then}\ A\ \mathsf{else}\ B)
+      = \{z\mid (\varphi\wedge z\in A)\vee(\neg\varphi\wedge z\in B)\}).
+      \]
+\end{enumerate}
+For forms 1--4, \code{KernelDefinitions} verifies at registration that the head identifier is
+fresh, formal parameters (and listed internal bound variables) are pairwise distinct, the definiens
+is object-level ($\Fm_0$ or $\Class_0$), $\mathrm{FV}(\text{RHS})\subseteq\text{params}$, and the
+new head does not occur in the RHS (acyclicity). Instantiations rename formal and internal bound
+variables simultaneously without capture.
+
+\begin{lemma}[Eliminability of the class conditional in the core]
+Put $c(\varphi,A,B) = \{z\mid(\varphi\wedge z\in A)\vee(\neg\varphi\wedge z\in B)\}$ with $z$ fresh.
+The core axioms without $\proofctor{IfDef}$ derive $\varphi\to c(\varphi,A,B)=A$ and
+$\neg\varphi\to c(\varphi,A,B)=B$.
+\end{lemma}
+\begin{proof}
+Assume $\varphi$ and let $t$ be any class. By comprehension (\indexentry{thm_class_comprehension}), $t\in c(\varphi,A,B)$ iff
+$t\set$ and $(\varphi\wedge t\in A)\vee(\neg\varphi\wedge t\in B)$; under $\varphi$ this reduces to
+$t\set\wedge t\in A$, which is equivalent to $t\in A$ since $t\in A$ implies
+$\exists u\,(t\in u)$, i.e.\ $t\set$. By extensionality, $c(\varphi,A,B)=A$. The case $\neg\varphi$
+is symmetric (\sourcefile{program/mktd1/library/conditional_from_comprehension.ML}{types/conditional\_from\_comprehension.ML};
+see also \indexentry{thm_simple_conditional_true}, \indexentry{thm_simple_conditional_false},
+\indexentry{thm_dependent_conditional_true}, \indexentry{thm_dependent_conditional_false}).
+\end{proof}
+
+\begin{theorem}[Syntactic conservativity of checked definitions]
+Let $\T_0$ be the base calculus without defined symbols and $\T_1$ its extension by definitions of
+forms 1--5 accepted by \code{KernelDefinitions}. Consider only formulas without quotations, variables
+for codes, $\varepsilon$ and explicit substitution, and derivations in which all formulas are of this
+kind; they do not use $\proofctor{Omnis}$, $\proofctor{Credo}$ or unchecked postulates. For these, $\T_1$
+is a conservative extension of $\T_0$, and every formula $e$ of $\T_1$ has a $\T_0$-translation $e^*$
+such that $\T_1$ derives $e\leftrightarrow e^*$.
+\end{theorem}
+\begin{proof}
+Form~3 reduces to form~2 with $t_f = \{z\mid z\set\wedge\varphi_f\}$ by comprehension (\indexentry{thm_class_comprehension}) and
+extensionality (for $\omega$, $z\set$ follows from $\forall q\,(\mathsf{Ind}(q)\to z\in q)$ at
+$q=V$); forms~4 and~5 are instances of forms~1 and~2 parameterized by an object-level formula.
+Define $e^*$ by replacing, innermost first, every defined head by its definiens
+with capture-avoiding substitution. Termination follows from the strict registration order
+(acyclicity), and capture-freeness from closedness of each definiens outside its parameters. Then
+$e^*=e$ for $e$ in $\T_0$; $(\cdot)^*$ commutes with capture-avoiding substitution on object-level
+syntax; the translation of every defining axiom is either a propositional tautology or an instance
+of comprehension (\indexentry{thm_class_comprehension}) and extensionality; and every other axiom and inference rule used in these
+derivations is closed under $(\cdot)^*$. Induction on $\T_1$-derivations yields $\T_0\vdash S^*$ whenever
+$\T_1\vdash S$, establishing conservativity; unfolding the defining equivalences in $\T_1$ derives
+$e\leftrightarrow e^*$.
+\end{proof}
+The proof does not extend to $\proofctor{Omnis}$. From a derivation of $u$ this rule gives a statement
+about the text of $u$, and the translated derivation gives the statement about the text of $u^*$, which
+is another statement if $u$ contains a defined symbol. For derivations with quotations we claim no
+conservativity here; their soundness is the subject of the models paper. More details are in
+\sitelink{papers/mktd1/equality_and_definitions.pdf}{\emph{Equality, Definitions and Constants in MKTD1}}.
+
+\paragraph{Named theorem citations ($\proofctor{Thm}$).}
+Calling \code{Thm.name\_theorem nm th} records an already checked theorem \code{th} in an internal
+table under \code{nm} (re-entry is permitted only for the identical statement) and returns the
+citation leaf \code{PThm\_prf nm}. Because a citation can refer only to names entered strictly
+earlier, expanding every \code{PThm\_prf} node produces an ordinary acyclic derivation tree; its
+axiom, definition, extension, unchecked-postulate and $\proofctor{InT}$ footprints equal those of
+the stored proof (\#8220).
+
+\section{Reflection, theory transfer, and unchecked postulates}\label{sec:reflection}
+
+Three rules relate theories and internalize derivability via $\Holds$:
+\begin{mathpar}
+\inferrule{(W, C \vdash u) \\ \mathsf{codes}(W, C \vdash u)\ \text{defined}}{(\F, [\,] \vdash \Holds(W, C \vdash u))}\ \proofctor{Omnis}
+\and
+\inferrule{(\F, [\,] \vdash \Holds(S)) \\ S\text{ in }\F\ \text{or}\ \mathsf{codes}(S)=\emptyset}{S}\ \proofctor{Credo}
+\and
+\inferrule{(\F, C \vdash u) \\ \mathsf{plain}(\mathcal D)}{(\T, C \vdash u)}\ \proofctor{InT}
+\end{mathpar}
+Here $\mathcal D$ is the derivation of the premise of $\proofctor{InT}$ (\indexentry{rul_in_t}), and
+$\mathsf{plain}(\mathcal D)$ (\code{InT\_guard} in
+\sourcefile{program/mktd1/kernel/07_theorems.ML}{07\_theorems.ML}) holds iff $\mathcal D$ contains no
+occurrence of $\proofctor{Omnis}$, no occurrence of $\proofctor{Credo}$ (\indexentry{rul_soundness_of_full_theory}),
+and no unchecked general definition (transitively across any $\proofctor{Thm}$ citations).
+
+\paragraph{Open premises (\code{free\_codes\_stmt}, \#8239).}
+$\mathsf{codes}(S)$ is the set of free variables of $S$ of the sorts $\Fm$, $\Expr{\Class}$, context and
+$\mathsf{Theory}$. It is undefined, and the rule is refused, if $S$ has a free variable of sort
+$\mathsf{Variable}$ or $\mathsf{Type}$, if one name is used at two sorts, or if $S$ contains a node
+whose variables the check does not see: $\mathsf{eval}$, a computed antiquotation, context or theory,
+$\mathsf{IFV}$, $\mathsf{CtxIFV}$, $\mathsf{FFI}$, $\mathsf{FV}$, $\mathsf{CtxFV}$, $\mathsf{Enc}$. So
+$\proofctor{Omnis}$ accepts a premise with free code variables, and the conclusion has the same free
+variables. The models paper proves this sound (lemma ``Instances of a plain derivation''). For a
+statement that is not in $\F$, $\proofctor{Credo}$ needs $\mathsf{codes}(S)=\emptyset$: a derivation of
+each instance of $S$ is not a derivation of $S$. Kernel test:
+\code{tests/kernel\_omnis\_open.ML}.
+
+\paragraph{Equivalence of $\proofctor{InT}$ and base-to-full extension (D7).}
+An abstract presentation states the axioms of Section~\ref{sec:axioms} in $\T$ and includes the
+extension rule $\mathsf{Ext}$ from $(\T,C\vdash u)$ to $(\F,C\vdash u)$. The kernel instead states
+every axiom in $\F$ and checks $\proofctor{InT}$ via $\mathsf{plain}(\mathcal D)$. Because every
+logical, structural, quantifier, axiom and checked-definition rule preserves the outer theory symbol
+and belongs to $\T$, relabelling $\F$ to $\T$ throughout a plain derivation in $\F$ yields a
+derivation in $\T$, while any $\T$-derivation followed by $\mathsf{Ext}$ is already a derivation in
+$\F$. No non-logical axiom is stated in a theory variable.
+
+\paragraph{Allow-listed unchecked postulates.}
+\code{KernelDefinitions.new\_general\_definition} emits a closed statement without a conservativity
+check and is restricted by \code{general\_definition\_allowlist}
+(\sourcefile{program/mktd1/kernel/06_definitions.ML}{06\_definitions.ML}) to an explicit finite set:
+the reflective conditional schema \indexentry{def_class_conditional}, the reflective metatheoretic
+schemata \indexentry{axm_meta_instantiation}, \indexentry{axm_meta_generalisation} and
+\indexentry{axm_meta_conecessitation}, and the
+reflected statements \indexentry{thm_loeb} and \indexentry{thm_second_incompleteness}. Every proof
+depending on an allow-listed entry carries that dependency in \code{Thm.unchecked\_assumptions}.
+
+\end{document}

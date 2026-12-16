@@ -1,7 +1,7 @@
 /-!
 # MKTD3 logic encodings, checked in the intended (proof-irrelevant) model
 
-`docs/models/mktd3_model.tex`, Section "Signature and classical logic", encodes the connectives
+`docs/reference/models/mktd3_model.tex`, Section "Signature and classical logic", encodes the connectives
 in the term language (`fun Impl`, `And`, `Or`, `Forall`, `Exists`, `ExistsP` in
 `verified_theorems.ML`). In the intended model `Prop` is Lean's impredicative `Prop`; here the
 encodings are proved equivalent to the intended connectives, and the two classical postulates

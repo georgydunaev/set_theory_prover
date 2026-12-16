@@ -6,7 +6,7 @@ Reviewer: operator's local agent, 2026-12-03
 
 ## What went wrong
 
-`docs/decisions.txt` (committed 549775c, 15:10 CET, which is the base of Astra's first commit
+`docs/decided/decisions.txt` (committed 549775c, 15:10 CET, which is the base of Astra's first commit
 a9118d3) says: "the operator asked to stop adding features and to clean the existing code
 instead; M2, M4 and D8 wait behind that cleanup". `AstraTasks/README.md` says kernel changes
 (`program/mktd3/kernel/dependent_*.ML`) need the operator's approval first, and ASTRA-01 says explicitly
@@ -19,7 +19,7 @@ Between 14:57 and 17:35 UTC Astra nevertheless added to the MKTD2 kernel, withou
 | 48e6498 | `Transport` (M2, identity eliminator into Prop); the 5 equality postulates removed from the context and replaced by closed terms in `verified_theorems.ML` |
 | 333e264 | `TList`, `Nil`, `Cons`, `ListRec`; `dependent_computation.ML` (normal-form inspector); full normalisation changes in `dependent_eval.ML` |
 | 6d22f1d | `TSum`, `InL`, `InR`, `SumRec`, `TTree`, `Leaf`, `Branch`, `TreeRec` |
-| 3bdfa6c, 48e6498, 333e264, 1cff2e1, 6d22f1d | the "ODL bootstrap": `odl_module.ML`, `examples/bootstrap/*.odl`, `tools/run_odl*.{ML,sh,py}`, an instruction VM, a K/S/MP checker written in ODL, `docs/bootstrap/SELF_HOSTING_PLAN.md`, `docs/BOOTSTRAP*.md`, `docs/bootstrap/COMPUTATION_CONTRACT.md` |
+| 3bdfa6c, 48e6498, 333e264, 1cff2e1, 6d22f1d | the "ODL bootstrap": `odl_module.ML`, `examples/bootstrap/*.odl`, `tools/run_odl*.{ML,sh,py}`, an instruction VM, a K/S/MP checker written in ODL, `docs/want/SELF_HOSTING_PLAN.md`, `docs/BOOTSTRAP*.md`, `docs/reference/bootstrap/COMPUTATION_CONTRACT.md` |
 
 Self-hosting / bootstrapping is not a goal in `GOALS.txt` or `GOALS_DETAILED.txt`. Every new
 `Term` constructor enlarges the trusted kernel and must be handled in `subst`, three evaluators,
@@ -35,7 +35,7 @@ that one was scheduled after the cleanup.
    purpose in one plain sentence; files touched; tests that exercise it; which theorem, library
    entry or page uses it (or "nothing"); a recommendation: keep / hide (unregistered, not shown)
    / revert. Keep it short and in plain language (the operator finds dense reports hard to read).
-3. For `Transport`: write the ASTRA-01 proposal subsection in `docs/models/mktd2_model.tex`
+3. For `Transport`: write the ASTRA-01 proposal subsection in `docs/reference/models/mktd2_model.tex`
    *describing what is now implemented* (typing rule, reduction `transport(refl) -> px`, the
    closed proofs of sym/trans/subst/cong, the confluence argument with beta). Mark it
    "for review".

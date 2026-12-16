@@ -4,12 +4,12 @@ Status: done (2026-12-03, aaaa45e; M2 review subsection and successful model bui
 
 ## Background
 
-`docs/models/mktd2_model.tex`, section "Where the implementation departs", item **M2**:
+`docs/reference/models/mktd2_model.tex`, section "Where the implementation departs", item **M2**:
 `Id_A(t, u)` has formation and `refl` but no eliminator. Therefore `pst_eq_subst`, `pst_eq_sym`
 and `pst_eq_trans` are postulated in the signature (for `Class` only). The reference calculus has one
 eliminator, and the three postulates become theorems.
 
-Read: `docs/models/mktd2_model.tex` (whole file), `program/mktd3/kernel/dependent_typechecker.ML.dev.md`,
+Read: `docs/reference/models/mktd2_model.tex` (whole file), `program/mktd3/kernel/dependent_typechecker.ML.dev.md`,
 `program/mktd3/kernel/dependent_syntax.ML` (`datatype Term`), `docs/MKTD2_AXIOM_FOOTPRINT.txt`.
 
 ## Task
@@ -28,7 +28,7 @@ Read: `docs/models/mktd2_model.tex` (whole file), `program/mktd3/kernel/dependen
 
 ## Output
 
-A subsection "Proposal: identity eliminator (M2)" in `docs/models/mktd2_model.tex`, marked
+A subsection "Proposal: identity eliminator (M2)" in `docs/reference/models/mktd2_model.tex`, marked
 "for review". Build with `bash tools/build_models.sh` (must succeed). No kernel change in this
 task: the operator decides after reading the proposal.
 

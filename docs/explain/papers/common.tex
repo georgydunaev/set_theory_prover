@@ -1,0 +1,91 @@
+% set_theory_prover/docs/explain/papers/common.tex: the shared preamble of the papers.
+% A paper is docs/explain/papers/<part>/<name>.tex; the part is math (mathematics, names no system) or one of
+% nbgt, base, mktd1, mktd2, mktd3 (that system only): tools/site_sections.py, checked by
+% python3 tools/papers_index.py --check.
+% Build and publish all papers: bash tools/build_models.sh --papers [--publish]  (every <part>/*.tex
+% that has a \documentclass; a paper that fails to build does not stop the others).
+%
+% A paper starts like this:
+%     \documentclass[11pt,a4paper]{article}
+%     \input{common.tex}
+%     \title{...}
+%     \papersummary{one sentence, plain text: the index page of the site shows it}
+%     \begin{document}\sloppy\maketitle \begin{abstract}...\end{abstract} ...
+% Author, date and commit stamp are set here. \title and \papersummary each stay on one source line,
+% because the index of the site's papers/ directory is generated from them.
+%
+% Macros:
+%   \thmstatus{NAME}   prints "kernel-checked" if accepted_names.tex holds \acceptedname{NAME}, and
+%                      "written, not yet checked" otherwise. Underscores in NAME need no escape.
+%                      Never type that status by hand.
+%   \kernelthm{NAME}   prints NAME in typewriter followed by its status in parentheses.
+%   \acceptedname{NAME}  used only in accepted_names.tex, which only the coordinator writes.
+%   \code{..}          typewriter (escape underscores)   \raw{..}  typewriter, underscores as they are
+%   \ab{Set}           upright name of an abbreviation, predicate or function (text and math)
+%   \sitelink{path}{text}    link into the Obelisk site
+%   \sourcefile{path}{text}  link to a file of this repository
+%   \NBGT \BASE \MKTDone \MKTDtwo \MKTDthree \MKT   names of the systems
+%   \proves  \entails  \sem{t}  \iffdef  \Pow  \pair{a}{b}  \set{..}  \classof{x}{phi}  \dom  \ran  \rk
+% Environments, one counter for all, numbered within the section:
+%   theorem lemma proposition corollary definition example remark axiomblock
+% \qedhere works (amsthm).
+\usepackage[margin=2.3cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,stmaryrd,booktabs,enumitem,array}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
+
+\newcommand{\sitelink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
+\newcommand{\sourcefile}[2]{\href{https://github.com/georgydunaev/set_theory_prover/blob/main/#1}{\code{#2}}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\raw}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\ab}[1]{\mathrm{#1}}
+
+\newcommand{\NBGT}{\textup{NBGT}}
+\newcommand{\BASE}{\textup{BASE}}
+\newcommand{\MKTDone}{\textup{MKTD1}}
+\newcommand{\MKTDtwo}{\textup{MKTD2}}
+\newcommand{\MKTDthree}{\textup{MKTD3}}
+\newcommand{\MKT}{\textup{MKT}}
+% theories that are not systems of Obelisk: the papers of math/ speak about these
+\newcommand{\MK}{\textup{MK}}
+\newcommand{\NBG}{\textup{NBG}}
+
+\newcommand{\proves}{\vdash}
+\newcommand{\entails}{\models}
+\newcommand{\sem}[1]{[\![#1]\!]}
+\newcommand{\iffdef}{:\Longleftrightarrow}
+\newcommand{\Pow}{\mathcal{P}}
+\newcommand{\pair}[2]{\langle #1,#2\rangle}
+\newcommand{\set}[1]{\{#1\}}
+\newcommand{\classof}[2]{\{#1\mid #2\}}
+\newcommand{\dom}{\operatorname{dom}}
+\newcommand{\ran}{\operatorname{ran}}
+\newcommand{\rk}{\operatorname{rk}}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{axiomblock}[theorem]{Axioms}
+
+% [WHY] The names are compared as strings (\detokenize), so underscores are harmless.
+\makeatletter
+\newcommand{\acceptedname}[1]{\expandafter\gdef\csname obelisk@ok@\detokenize{#1}\endcsname{}}
+\newcommand{\thmstatus}[1]{\ifcsname obelisk@ok@\detokenize{#1}\endcsname
+  kernel-checked\else written, not yet checked\fi}
+\newcommand{\kernelthm}[1]{\raw{#1} (\thmstatus{#1})}
+\makeatother
+\input{accepted_names.tex}
+
+\newcommand{\papersummary}[1]{}
+\author{Obelisk project (set\_theory\_prover)}
+\providecommand{\modelcommit}{(unknown)}
+\providecommand{\modeldate}{\today}
+\date{Describes the code at commit \code{\modelcommit}, \modeldate}

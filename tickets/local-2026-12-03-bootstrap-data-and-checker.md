@@ -3,13 +3,13 @@
 **State:** partial: executable pilots implemented; full hosting is paused pending separate feature approval; GitLab #8139 (open)
 **Date:** 2026-12-03
 
-Depends on computation-contract and full-normalization. Specify readable finite syntax and proof representations and an explicit target instruction list with error outcomes. Separate a propositional pilot from full MKTD1 and MKTD2. General compiler correctness, complete source coverage and eventual self-compilation are separate acceptance milestones; the existing Church arithmetic compiler is only a prototype. Follow docs/bootstrap/SELF_HOSTING_PLAN.md and link existing inductive datatype tickets TKT-028/TKT-608 without importing their completion claims.
+Depends on computation-contract and full-normalization. Specify readable finite syntax and proof representations and an explicit target instruction list with error outcomes. Separate a propositional pilot from full MKTD1 and MKTD2. General compiler correctness, complete source coverage and eventual self-compilation are separate acceptance milestones; the existing Church arithmetic compiler is only a prototype. Follow docs/want/SELF_HOSTING_PLAN.md and link existing inductive datatype tickets TKT-028/TKT-608 without importing their completion claims.
 
 Jech is excluded. Record implementation evidence and remaining obligations separately.
 
 ## Implementation evidence
 
-Added the fixed strictly positive List type and dependent structural recursor, explicit ODL instruction-list mktd3/compiler/VM, JSON opcode output, and an ODL K/S/MP proof checker. Slice ah checks universes, recursion, malformed data, underflow, bad opcodes, requested conclusions and invalid MP. docs/bootstrap/BOOTSTRAP_CORRECTNESS.md gives mathematical proofs for constructor-generated trees. General inductive declarations, parametricity of the Church proof representation, machine-checked general correctness and full MKTD1/MKTD2 hosting remain open as specified by SELF_HOSTING_PLAN.md.
+Added the fixed strictly positive List type and dependent structural recursor, explicit ODL instruction-list mktd3/compiler/VM, JSON opcode output, and an ODL K/S/MP proof checker. Slice ah checks universes, recursion, malformed data, underflow, bad opcodes, requested conclusions and invalid MP. docs/reference/bootstrap/BOOTSTRAP_CORRECTNESS.md gives mathematical proofs for constructor-generated trees. General inductive declarations, parametricity of the Church proof representation, machine-checked general correctness and full MKTD1/MKTD2 hosting remain open as specified by SELF_HOSTING_PLAN.md.
 
 Targeted suites: slice ag 27/27 and slice ah 25/25. The final gate certificate records validation of the committed source revision.
 

@@ -1258,7 +1258,7 @@ val CEEval   = EEval;
 
 (* Constants (Stage 1b: Class.Expre): *)
 (* RETIRED 2026-12-03 (D10): val CHc = HC Cpc *)
-(* [WHY] D3, docs/decisions.txt "symbol-names": a defined class operator is the generic head
+(* [WHY] D3, docs/decided/decisions.txt "symbol-names": a defined class operator is the generic head
    CpSymbol with an ASCII name; its meaning is its registry definition (06_definitions.ML) and its
    look comes from symbol_notation in shared/libs/notation.ML. Each name is spelled only in this block.
    destCH* recognise a head built here. *)

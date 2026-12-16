@@ -6,10 +6,10 @@
 #   bash tools/publish_pdfs_detached.sh --force    # rebuild all PDFs even if no source changed
 #
 # Builds, in its own clones under /botworkspace/testing/pdf/ (never edit there):
-#   set_theory_prover/docs/{syntaxes,rules,models}/*.tex -> site syntaxes/, rules/, models/, catmodels/ (tools/build_models.sh)
-#   set_theory_prover/docs/papers/<part>/*.tex        -> site papers/       (tools/build_models.sh --papers)
-#   set_theory_prover/docs/papers/math/*.tex          -> site mathematics/  (tools/math_entries.py: outline, entries, JSON)
-#   docs/tutorials/{nbgt,base,mktd{1,2,3}}_tutorial.tex -> site tutorials/    (tools/build_tutorials.sh --no-run)
+#   set_theory_prover/docs/reference/{syntaxes,rules,models}/*.tex -> site syntaxes/, rules/, models/, catmodels/ (tools/build_models.sh)
+#   set_theory_prover/docs/explain/papers/<part>/*.tex        -> site papers/       (tools/build_models.sh --papers)
+#   set_theory_prover/docs/explain/papers/math/*.tex          -> site mathematics/  (tools/math_entries.py: outline, entries, JSON)
+#   docs/explain/tutorials/{nbgt,base,mktd{1,2,3}}_tutorial.tex -> site tutorials/    (tools/build_tutorials.sh --no-run)
 #   foundations/001_foundations.tex                   -> site foundations.pdf (pdflatex, biber)
 # only when its sources changed since the last published build (testing/pdf/stamps), then
 # commits and pushes the PDFs to obeliskproofassistant.github.io on gitlab.
@@ -130,7 +130,7 @@ push_site() {
 # The papers come first and are pushed before the other documents are built; inside the papers,
 # tools/build_models.sh --papers goes on after a paper that does not build and leaves the last
 # published PDF of that paper in place.
-if changed papers set_theory_prover docs/papers tools/build_models.sh tools/papers_index.py tools/math_entries.py tools/site_sections.py; then
+if changed papers set_theory_prover docs/explain/papers tools/build_models.sh tools/papers_index.py tools/math_entries.py tools/site_sections.py; then
   status "RUNNING build papers (set_theory_prover ${S_SHA})"
   timeout 900 bash "${P}/set_theory_prover/tools/build_models.sh" --papers --publish; rc=$?
   case "${rc}" in
@@ -141,22 +141,22 @@ if changed papers set_theory_prover docs/papers tools/build_models.sh tools/pape
   push_site
 fi
 
-if changed models set_theory_prover docs/syntaxes docs/rules docs/models tools/build_models.sh; then
+if changed models set_theory_prover docs/reference/syntaxes docs/reference/rules docs/reference/models tools/build_models.sh; then
   status "RUNNING build syntax, rule and model articles (set_theory_prover ${S_SHA})"
   timeout 300 bash "${P}/set_theory_prover/tools/build_models.sh" --publish || finish "FAIL build syntax, rule and model articles" 1
   BUILT="${BUILT} models@${S_SHA}"; NEW_STAMPS+=("models ${S_SHA}")
 fi
 
 # [WHY] Operator 2026-12-08: the tutorials are published on the site (tutorials/). They are
-# typeset from the outputs captured by tools/build_tutorials.sh (docs/tutorials/out_*.tex,
+# typeset from the outputs captured by tools/build_tutorials.sh (docs/explain/tutorials/out_*.tex,
 # committed); this lane does not run Poly/ML.
-if changed tutorials set_theory_prover docs/tutorials examples/tutorial tools/build_tutorials.sh; then
+if changed tutorials set_theory_prover docs/explain/tutorials examples/tutorial tools/build_tutorials.sh; then
   status "RUNNING build tutorials (set_theory_prover ${S_SHA})"
   timeout 300 bash "${P}/set_theory_prover/tools/build_tutorials.sh" --no-run || finish "FAIL build tutorials" 1
   mkdir -p "${SITE}/tutorials"
-  cp "${P}/set_theory_prover/docs/tutorials/mktd1_tutorial.pdf" "${P}/set_theory_prover/docs/tutorials/mktd2_tutorial.pdf" \
-     "${P}/set_theory_prover/docs/tutorials/mktd3_tutorial.pdf" \
-     "${P}/set_theory_prover/docs/tutorials/nbgt_tutorial.pdf" "${P}/set_theory_prover/docs/tutorials/base_tutorial.pdf" \
+  cp "${P}/set_theory_prover/docs/explain/tutorials/mktd1_tutorial.pdf" "${P}/set_theory_prover/docs/explain/tutorials/mktd2_tutorial.pdf" \
+     "${P}/set_theory_prover/docs/explain/tutorials/mktd3_tutorial.pdf" \
+     "${P}/set_theory_prover/docs/explain/tutorials/nbgt_tutorial.pdf" "${P}/set_theory_prover/docs/explain/tutorials/base_tutorial.pdf" \
      "${SITE}/tutorials/" || finish "FAIL copy tutorials" 1
   BUILT="${BUILT} tutorials@${S_SHA}"; NEW_STAMPS+=("tutorials ${S_SHA}")
 fi

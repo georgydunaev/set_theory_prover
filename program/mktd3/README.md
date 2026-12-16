@@ -9,7 +9,7 @@ The dependent-type system over MK + Tarski (called MKTD2 until 2026-12-09); defi
   `mktd3LibraryParts`) and checks every record at load time.
 - `nbg/`: the NBG surface language and its compiler into MKTD3 (untrusted front end).
 - `odl/`, `compiler/`: the ODL bootstrap and its compiler (kept, paused;
-  `../../docs/bootstrap/BOOTSTRAP.md`).
+  `../../docs/reference/bootstrap/BOOTSTRAP.md`).
 - `site/`: the MKTD3 pages; `outline.txt`: their outline; `examples/`: `.nbg` programs.
 - `assistant.ML`: a session with kernel, library, `.nbg` front end and bridge.
 - Check: `bash tools/check_selected.sh --mktd3 NAME...`.

@@ -1,7 +1,7 @@
 Title: Align InT regression tests with guarded core marking
 Status: implemented locally; validated; not filed in an external tracker
 Priority: P2
-Sources: tests/sml_slices/slice_z_core_marking.ML; docs/EVIDENCE_REGISTER.txt
+Sources: tests/sml_slices/slice_z_core_marking.ML; docs/generated/EVIDENCE_REGISTER.txt
 
 Problem and evidence
 The gate still required all InT uses to be quarantined, while the implementation permits plain proofs and recursively excludes reflective proofs. This stale test both fails valid behavior and misses the recursive boundary.

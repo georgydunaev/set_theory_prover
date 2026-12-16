@@ -38,7 +38,7 @@ specifies why the current architecture is not merely inelegant but mathematicall
    AST-to-string map with invertible bracketing. The current design makes invertibility untestable:
    program/mktd1/ansii_parser.ML parses into trees, but there is no function from trees back to parseable
    text guaranteed inverse, because the existing printer output may contain scanner artifacts the
-   parser rejects or re-parses differently. Also relevant: docs/plain_words.txt metalevel rules —
+   parser rejects or re-parses differently. Also relevant: docs/reference/plain_words.txt metalevel rules —
    the scanner cannot enforce "a formula is never written like a statement about derivations"
    because it does not know which nodes are sequents vs. formulas; a tree-walking printer can tag
    them structurally.

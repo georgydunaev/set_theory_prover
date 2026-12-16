@@ -376,9 +376,9 @@ struct
   (* [WHY] #8114: the class-theory axioms postulated in MKTD3, written once. Each postulate has the
      name of the record that states it; the second column is the MKTD1 index entry with the
      same content; all belong to the core (MK with global choice and Tarski's axiom,
-     docs/extensions.txt). The laws of logic (pst_false_elim, pst_dneg_elim, pst_peirce) and the
+     docs/reference/extensions.txt). The laws of logic (pst_false_elim, pst_dneg_elim, pst_peirce) and the
      facts about particular classes (pst_cardof_never_v, pst_on_*, pst_ind_*, ...) are not in this table;
-     they are classified by the footprint report (docs/MKTD3_AXIOM_FOOTPRINT.txt). *)
+     they are classified by the footprint report (docs/generated/MKTD3_AXIOM_FOOTPRINT.txt). *)
   val mktdAxiomTable : (string * string * string) list = [
     ("axm_extensionality", "thm_extensionality", (nameMKTD1 ^ " proves it; " ^ nameMKTD3 ^ " postulates it")),
     ("axm_heredity", "axm_heredity", "axiom in both"),

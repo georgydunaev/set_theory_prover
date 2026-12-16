@@ -35,7 +35,7 @@ val _ =
     val _ = assert_true ("FACTBOOK section 4 (syntax vs semantics) (no Free/Bound Class category error)", #fact1_ok report_mktd1)
     val _ = assert_true ("Directive 17 (class comprehension binds Class variable)", #comprehension_ok report_mktd1)
     val _ = assert_true ("Set Theory Rule #21 (ANSII \" in \" has surrounding spaces)", #ansii_in_ok report_mktd1)
-    val _ = assert_true ("docs/PRESENTATION_RULES.md (Pages) (personal symbol page uniqueness across core + generated instances)", #fact6_ok report_mktd1)
+    val _ = assert_true ("docs/want/PRESENTATION_RULES.md (Pages) (personal symbol page uniqueness across core + generated instances)", #fact6_ok report_mktd1)
 
     (* Compositional TypeExpr & Variable sort derivation (zero hardcoded variable-sort enums!) *)
     val _ = assert_true ("Fm is compositionally TE_Expression (TE_Prim PT_Bool)",

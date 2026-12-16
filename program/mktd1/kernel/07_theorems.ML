@@ -44,7 +44,7 @@ sig
      inside the sealed Thm, so no code outside the kernel can hide the dependency. Empty means
      the proof is fully checked. *)
   val unchecked_assumptions : Prf -> string list
-  (* Goal 1 (#8114): the extension of the core (MK + global choice + Tarski, docs/extensions.txt)
+  (* Goal 1 (#8114): the extension of the core (MK + global choice + Tarski, docs/reference/extensions.txt)
      that the last rule of a proof belongs to, NONE for a core rule; and the extensions a whole
      proof uses.  Empty means the proof uses only core axioms, core rules and definitions. *)
   val rule_principle : Prf -> string option
@@ -258,7 +258,7 @@ struct
   val Weak = lr1 (app o par (Weak_Stmt_Expression,Weak_prf));
   val InCtx = lr1 (app o par (InCtx_Stmt_Expression,InCtx_prf));
 
-  (* [WHY] SOUNDNESS (#8239, docs/models/mktd1_model.tex, theorem "Soundness on the admissible
+  (* [WHY] SOUNDNESS (#8239, docs/reference/models/mktd1_model.tex, theorem "Soundness on the admissible
      fragment"): Holds(T, S) says that S has a plain derivation, so Omnis needs two facts.
      (1) Every derived statement whose theory is not the constant F has a plain derivation. Credo
          could break this: Holds(T, S) with a free code variable gives a derivation of each
@@ -324,7 +324,7 @@ struct
            not (KernelDefinitions.is_schematic_level_class0 (not o is_eigen_name) t)
         then raise (excErr (rule ^ ": an object-level formula cannot be instantiated with a reflective class term"))
         else ()
-    (* [WHY] Restriction R (#8161, docs/models/mktd1_model.tex, "Well-definedness: a
+    (* [WHY] Restriction R (#8161, docs/reference/models/mktd1_model.tex, "Well-definedness: a
        construction under restriction R"): a variable of syntax sort ranges over object-level
        trees, so its instance must denote one. Sufficient: a variable, or a quotation of an
        object-level class term. Without R the clause for Holds(F, .) has no decreasing measure. *)
@@ -617,12 +617,12 @@ struct
      (* Enc is reflective: its axioms are statements of F, never of T (#8262) *)
      | PEncAx_prf _ => raise (excErr "InT: this proof uses an axiom about Enc, a statement of F only (#8262)"));
 
-  (* [WHY] Goal 1 (#8114, docs/extensions.txt).  No catch-all: a new rule must be classified
+  (* [WHY] Goal 1 (#8114, docs/reference/extensions.txt).  No catch-all: a new rule must be classified
      here.  Core (NONE): the logical and structural rules, the axioms of MK with global choice and
      Tarski's axiom, and the core's conservative mechanisms: checked definitions (KernelDef with a
      checked definition, BinderDef, IfDef) and the object-level let and substitution axioms
-     (SigmaAx, SigmaClassAx, ZetaAx, ZetaClassAx) (by docs/decisions.txt, mktd1/core).  SOME name: a new principle
-     beyond MK, an item heading of docs/extensions.txt, or an unchecked postulate by name. *)
+     (SigmaAx, SigmaClassAx, ZetaAx, ZetaClassAx) (by docs/decided/decisions.txt, mktd1/core).  SOME name: a new principle
+     beyond MK, an item heading of docs/reference/extensions.txt, or an unchecked postulate by name. *)
   fun rule_principle (Prf_id p : Prf) : string option =
     case p of
        POmnis_prf _ => SOME "Reflection rules Omnis and Credo"

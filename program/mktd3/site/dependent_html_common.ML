@@ -782,7 +782,7 @@ fun render_nbg_sections grouped =
 
 (* [WHY] #8114: the one axiom list of MKTD1 and MKTD3 on the website, generated from the tables in
    verified_theorems.ML (mktd1AxiomRules, mktdAxiomTable, eliminablePostulates,
-   mktd3PostulateTable); the same data as docs/MKTD3_AXIOM_FOOTPRINT.txt. *)
+   mktd3PostulateTable); the same data as docs/generated/MKTD3_AXIOM_FOOTPRINT.txt. *)
 fun render_axiom_table_section () =
   let
     fun row cells = "        " ^ htTr (String.concat (List.map (fn c => htTd c) cells)) ^ "\n"

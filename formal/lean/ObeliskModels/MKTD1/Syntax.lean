@@ -1,7 +1,7 @@
 /-!
 # MKTD1 syntax: sorts, metalevels and the sort-indexed expression family
 
-Lean counterpart of `docs/models/mktd1_model.tex`, Section "Syntax".
+Lean counterpart of `docs/reference/models/mktd1_model.tex`, Section "Syntax".
 
 The SML implementation (`program/mktd1/kernel/typetheory.ML`, `program/mktd1/kernel/01_core_ast.ML`)
 encodes this family as `'a expression` with `EAnti of 'a expression expression`. Its type

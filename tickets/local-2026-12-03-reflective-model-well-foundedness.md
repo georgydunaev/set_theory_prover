@@ -3,7 +3,7 @@
 **State:** resolved; GitLab #8161 (closed)
 **Date:** 2026-12-03
 
-docs/models/mktd1_model.tex previously claimed structural recursion justified
+docs/reference/models/mktd1_model.tex previously claimed structural recursion justified
 truth/evaluation and that no binder ranges over expressions. The code has
 Fora binders over TTruth_Expression (for example foundations.ML's reflective
 schemata). Moreover the tree denoted by an expression need not be a strict
@@ -27,4 +27,4 @@ Scope excludes Jech.
 
 R03/R05 release closure requires a checked mapping from every accepted reflective syntax/binding case into the admissible fragment, plus joint soundness for its actual schemata. A paper restriction alone is not closure of this ticket. Full reflection may remain experimental while a separately enforced core profile ships.
 
-See `../docs/REQUIREMENTS.txt`. This adds acceptance detail; it does not change remote status or claim the proof is complete.
+See `../docs/want/REQUIREMENTS.txt`. This adds acceptance detail; it does not change remote status or claim the proof is complete.

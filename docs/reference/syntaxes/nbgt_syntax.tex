@@ -1,0 +1,182 @@
+% set_theory_prover/docs/reference/syntaxes/nbgt_syntax.tex
+% Syntax of NBGT (syntax only; derivation rules and axioms are in docs/reference/rules/nbgt_rules.tex,
+% models in docs/reference/models/nbgt_model.tex). Source of truth: program/nbgt/nbgt_kernel.ML.
+% Build and publish: bash tools/build_models.sh --publish
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,stmaryrd,booktabs,enumitem,array}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
+\newcommand{\sitelink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
+\newcommand{\sourcefile}[2]{\href{https://github.com/georgydunaev/set_theory_prover/blob/main/#1}{\code{#2}}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\ab}[1]{\mathrm{#1}}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+
+\title{Syntax of NBGT}
+\author{Obelisk project (set\_theory\_prover)}
+\providecommand{\modelcommit}{(unknown)}
+\providecommand{\modeldate}{\today}
+\date{Describes the code at commit \code{\modelcommit}, \modeldate}
+
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{abstract}
+NBGT is one of the two minimal Obelisk systems: a proof checker for von Neumann--Bernays--G\"odel
+class theory in its finite axiomatisation, with Tarski's axiom. This document specifies its
+language: one sort (classes), terms built from variables and fourteen function symbols,
+membership as the only predicate,
+classical first-order logic with equality, and a fixed list of abbreviations. The derivation rules
+and the axioms are in \sitelink{rules/nbgt_rules.pdf}{\emph{Derivation Rules of NBGT}}, the
+interpretation in \sitelink{models/nbgt_model.pdf}{\emph{Models of NBGT}}. NBGT shares no code
+with MKTD1, MKTD2 or MKTD3.
+\end{abstract}
+
+\noindent\sitelink{NBGT/outline.html}{NBGT outline} \quad
+\sitelink{rules/nbgt_rules.pdf}{NBGT rules (PDF)} \quad
+\sitelink{models/nbgt_model.pdf}{NBGT models (PDF)}
+
+\section{Terms and formulas}
+
+The whole language is the datatype \code{NBGTLanguage.form} in
+\sourcefile{program/nbgt/nbgt_kernel.ML}{program/nbgt/nbgt\_kernel.ML}.
+
+\begin{definition}[Grammar]
+Let $x, y, \dots$ range over an infinite set of \emph{names} (SML strings), $i$ over natural
+numbers and $f$ over the function symbols of the signature below. Terms and formulas are
+\[
+  t ::= x \mid \#i \mid f(t_1, \dots, t_n)
+  \qquad\qquad
+  \varphi, \psi ::= \bot \mid t \in t \mid t = t \mid \varphi \to \psi \mid \forall\, \varphi ,
+\]
+where $n$ is the arity of $f$. A name $x$ is a \emph{free variable}; $\#i$ is a \emph{bound
+variable}, referring to the $i$-th enclosing $\forall$ counted from inside, starting at $0$
+(locally nameless representation). Every term denotes a class; there is no other sort.
+\end{definition}
+
+\begin{definition}[Signature]
+The function symbols are the list \code{NBGTLanguage.functions}; each is specified by the axioms
+of \sitelink{rules/nbgt_rules.pdf}{\emph{Derivation Rules of NBGT}}.
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+symbol & arity & shown & names \\
+\midrule
+\code{upair} & 2 & $\{a,b\}$ & the sets among $a$ and $b$ \\
+\code{mem\_rel} & 0 & $E$ & the pairs of sets $\langle x,y\rangle$ with $x\in y$ \\
+\code{inter} & 2 & $a\cap b$ & intersection \\
+\code{compl} & 1 & $\complement a$ & the sets not in $a$ \\
+\code{dom} & 1 & $\mathrm{dom}(a)$ & domain \\
+\code{cross\_v} & 1 & $a\times V$ & product with the universal class \\
+\code{circ} & 1 & $\mathrm{circ}(a)$ & circular permutation of triples \\
+\code{transp} & 1 & $\mathrm{transp}(a)$ & transposition of triples \\
+\code{image} & 2 & $f[a]$ & image of $a$ under $f$ \\
+\code{union} & 1 & $\bigcup a$ & union \\
+\code{power} & 1 & $\mathcal{P}a$ & the class of subsets \\
+\code{omega} & 0 & $\omega$ & the least inductive class \\
+\code{choice} & 1 & $\varepsilon(a)$ & global choice: a member of $a$ \\
+\code{universe} & 1 & $U(a)$ & the least set universe containing $a$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{definition}
+
+\begin{definition}[Well-formedness]
+A formula is well formed if every bound variable $\#i$ lies under more than $i$ quantifiers and
+every application $f(t_1,\dots,t_n)$ uses a symbol of the signature with its arity.
+The kernel checks well-formedness of every formula a user supplies (\code{well\_formed}), and
+that a term it puts in place of a name has no bound variable (\code{closed\_term}).
+\end{definition}
+
+Because bound variables carry no names, two formulas that differ only in the names of their bound
+variables are \emph{equal} as data; $\alpha$-equivalence is syntactic identity.
+
+\begin{definition}[Binding and substitution]
+For a name $x$, $\forall x.\,\varphi$ is $\forall\,(\varphi^{x})$, where $\varphi^{x}$
+(\code{abstract}) replaces each free $x$, also inside applications, by the bound variable of the
+new binder. For a quantifier body $\varphi$ and a term $t$ without bound variables, $\varphi[t]$
+(\code{instantiate}) replaces the bound variable of the outermost binder by $t$. For names and
+terms, $\varphi[t_1/x_1, \dots]$ (\code{subst}) replaces the free names simultaneously.
+\end{definition}
+
+\begin{remark}
+A term put in place of a name has no bound variable, and bound variables are not names, so a
+substitution can never be captured by a binder. NBGT therefore needs no renaming of bound
+variables and no side condition of the form ``$t$ is free for $x$''.
+\end{remark}
+
+\section{Derived connectives}
+
+Only $\bot$, $\to$ and $\forall$ are primitive. The others are the classical abbreviations
+\[
+\begin{array}{r@{\;:=\;}l@{\qquad}r@{\;:=\;}l}
+\neg\varphi & \varphi\to\bot &
+\varphi\wedge\psi & \neg(\varphi\to\neg\psi) \\
+\varphi\vee\psi & \neg\varphi\to\psi &
+\varphi\leftrightarrow\psi & (\varphi\to\psi)\wedge(\psi\to\varphi) \\
+\exists x.\,\varphi & \neg\forall x.\,\neg\varphi & & \\
+\forall x{\in}a.\,\varphi & \forall x.\,(x\in a\to\varphi) &
+\exists x{\in}a.\,\varphi & \exists x.\,(x\in a\wedge\varphi) \\
+\forall_{S} x.\,\varphi & \forall x.\,(\ab{Set}(x)\to\varphi) &
+\exists_{S} x.\,\varphi & \exists x.\,(\ab{Set}(x)\wedge\varphi)
+\end{array}
+\]
+They are SML functions that build formulas of the grammar above; the kernel never sees them.
+
+\section{Abbreviations}
+
+An abbreviation is a name, a list of parameters and a well-formed body, a term or a formula,
+whose free names are among the parameters (\code{abbreviate\_term}, \code{abbreviate}). Using it
+(\code{use\_term}, \code{use\_abbr}) puts the arguments, which are terms, in place of the
+parameters. The lists below are \code{NBGTLanguage.term\_abbreviations} and
+\code{NBGTLanguage.abbreviations}, in the order of definition; each body uses only earlier names.
+They are not symbols of the language: a theorem about $\ab{Set}(x)$ is a theorem about
+$\exists y.\,x\in y$, and one about $\emptyset$ is one about $E\cap\complement E$.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}l@{\;:=\;}l@{}}
+\toprule
+$\{x\}$ & $\{x,x\}$ \\
+$\langle x,y\rangle$ & $\{\{x\},\{x,y\}\}$ \quad (Kuratowski) \\
+$\emptyset$ & $E\cap\complement E$ \\
+$V$ & $\complement\emptyset$ \\
+$\mathrm{successor}(x)$ & $\bigcup\{x,\{x\}\}$ \\
+\midrule
+$\ab{Set}(x)$ & $\exists y.\, x\in y$ \\
+$\ab{Sub}(a,b)$ & $\forall x{\in}a.\, x\in b$ \\
+$\ab{Empty}(a)$ & $\forall x.\,\neg\, x\in a$ \\
+$\ab{SingleValued}(f)$ & $\forall_S x\,\forall_S y\,\forall_S z.\,(\langle x,y\rangle\in f\wedge\langle x,z\rangle\in f\to y=z)$ \\
+$\ab{Inductive}(a)$ & $\emptyset\in a\wedge\forall x{\in}a.\,\mathrm{successor}(x)\in a$ \\
+$\ab{OneToOne}(g)$ & $\forall_S x\,\forall_S y\,\forall_S z.\,(\langle x,z\rangle\in g\wedge\langle y,z\rangle\in g\to x=y)$ \\
+$\ab{Injects}(a,b)$ & $\exists g.\,\big(\ab{SingleValued}(g)\wedge\ab{OneToOne}(g)\wedge\forall x{\in}a\,\exists y{\in}b.\,\langle x,y\rangle\in g\big)$ \\
+$\ab{Transitive}(u)$ & $\forall x{\in}u.\,\ab{Sub}(x,u)$ \\
+$\ab{Hereditary}(u)$ & $\forall x{\in}u\,\forall y.\,(\ab{Sub}(y,x)\to y\in u)$ \\
+$\ab{Powerful}(u)$ & $\forall x{\in}u.\,\mathcal{P}x\in u$ \\
+$\ab{Pairful}(u)$ & $\forall x{\in}u\,\forall y{\in}u.\,\{x,y\}\in u$ \\
+$\ab{Tight}(u)$ & $\forall b.\,(\ab{Sub}(b,u)\to(\neg\ab{Injects}(u,b)\leftrightarrow b\in u))$ \\
+$\ab{ClassUniverse}(u)$ & $\omega\in u\wedge\ab{Transitive}(u)\wedge\ab{Hereditary}(u)$ \\
+ \multicolumn{1}{l}{} & $\qquad\wedge\,\ab{Powerful}(u)\wedge\ab{Tight}(u)\wedge\ab{Pairful}(u)$ \\
+$\ab{SetUniverse}(u)$ & $\ab{Set}(u)\wedge\ab{ClassUniverse}(u)$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Conjunctions associate to the right. A proper class is an element of nothing, so $\{x,y\}$
+contains only those of $x$, $y$ that are sets. For a set $x$ and a proper class $y$ this gives
+$\langle x,y\rangle=\langle x,x\rangle$; this is why $\ab{SingleValued}$ and $\ab{OneToOne}$ quantify
+over sets.
+
+\section{Display}
+
+\sourcefile{program/nbgt/nbgt_print.ML}{program/nbgt/nbgt\_print.ML} prints a formula as text. It
+names bound variables from $x, y, z, u, v, w, s, t$ avoiding the free names, prints the derived
+connectives and the function symbols as in the signature table, and folds every subterm and
+subformula that is an instance of an abbreviation back into the abbreviation, latest definition
+first. The site pages and this paper show formulas this way. The
+display is not trusted: only the kernel decides what is a theorem.
+\end{document}

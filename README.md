@@ -2,7 +2,7 @@
 
 Obelisk is a proof assistant for **MKTD1 and MKTD3**, which formalize Morse–Kelley class theory with global choice and Tarski's axiom of
 universes (the core), together with experimental extensions of the project's own, listed in
-`docs/extensions.txt`. It is written in Standard ML (Poly/ML, kept portable to
+`docs/reference/extensions.txt`. It is written in Standard ML (Poly/ML, kept portable to
 CakeML). The project website, generated from this repository, is
 <https://obeliskproofassistant.github.io>.
 
@@ -14,8 +14,8 @@ axiom schema. The proof assistants are, in order, NBGT, BASE, MKTD1, MKTD2, MKTD
 What the project aims at, and how to tell whether each aim is reached: `GOALS.txt` (in
 general) and `GOALS_DETAILED.txt` (in detail).
 Proposed release acceptance
-requirements are in `docs/REQUIREMENTS.txt`, with research in
-`docs/PHENOMENA_RESEARCH.txt`.
+requirements are in `docs/want/REQUIREMENTS.txt`, with research in
+`docs/explain/PHENOMENA_RESEARCH.txt`.
 
 The systems use different judgments (see `FACTBOOK.md` §1):
 - **NBGT**: classical first-order logic with an abstract type of theorems. Kernel:
@@ -31,13 +31,13 @@ The systems use different judgments (see `FACTBOOK.md` §1):
 
 A short tutorial for each system, for readers with a programming background: install, a first
 proof, a rejected proof, and the commands.
-- `docs/tutorials/nbgt_tutorial.pdf`, `docs/tutorials/base_tutorial.pdf`: proofs as Standard ML
+- `docs/explain/tutorials/nbgt_tutorial.pdf`, `docs/explain/tutorials/base_tutorial.pdf`: proofs as Standard ML
   programs that call a minimal kernel, run with `poly`.
-- `docs/tutorials/mktd1_tutorial.pdf`: proofs as kernel-API programs in Standard ML, checked
+- `docs/explain/tutorials/mktd1_tutorial.pdf`: proofs as kernel-API programs in Standard ML, checked
   with `bash tools/mktd1_check.sh FILE.ML`.
-- `docs/tutorials/mktd2_tutorial.pdf`: `.nbg` files under the strict rules, checked with
+- `docs/explain/tutorials/mktd2_tutorial.pdf`: `.nbg` files under the strict rules, checked with
   `./obelisk compile --strict FILE.nbg`.
-- `docs/tutorials/mktd3_tutorial.pdf`: proofs as typed terms in `.nbg` files, checked with
+- `docs/explain/tutorials/mktd3_tutorial.pdf`: proofs as typed terms in `.nbg` files, checked with
   `./obelisk compile FILE.nbg`.
 
 Their examples are `examples/tutorial/`; `bash tools/build_tutorials.sh` runs them and
@@ -54,7 +54,7 @@ bash tools/verify_kernels.sh --full   # adds the full MKTD1 library and the slow
 What is proved, and from which axioms, is reported only by generated output:
 - `obeliskproofassistant.github.io/generated/theory_db.json`: MKTD1 entries with proof
   constructors, axioms used and definitions used.
-- `docs/MKTD3_AXIOM_FOOTPRINT.txt`: which MKTD3 postulates each theorem rests on.
+- `docs/generated/MKTD3_AXIOM_FOOTPRINT.txt`: which MKTD3 postulates each theorem rests on.
 
 With the website checked out alongside this repository, look up an identifier
 or former name together with the producer revision and local checkout revisions:
@@ -75,7 +75,7 @@ To validate the reports against this checkout and its kernel pass receipt, run
 ./certifiedAdd 4 9
 ```
 
-Both commands that execute the program print `13`. The [extraction walkthrough](docs/bootstrap/BOOTSTRAP.md)
+Both commands that execute the program print `13`. The [extraction walkthrough](docs/reference/bootstrap/BOOTSTRAP.md)
 also shows how to export the standalone Standard ML source.
 
 ### Command-line proof checking
@@ -166,20 +166,19 @@ use "../examples/guarded_definitions.ML";
 
 | Path | Contents |
 |---|---|
-| `program/` | the SML sources, one folder per system (`nbgt/`, `base/`, `mktd1/`, `mktd2/`, `mktd3/`), plus `shared/`, `bridge/`, `site/` (pages across systems) and `experiments/`; layout and which folder may load which: `program/README.md`; role of every file: `docs/PROGRAM_FILES.md` |
+| `program/` | the SML sources, one folder per system (`nbgt/`, `base/`, `mktd1/`, `mktd2/`, `mktd3/`), plus `shared/`, `bridge/`, `site/` (pages across systems) and `experiments/`; layout and which folder may load which: `program/README.md`; role of every file: `docs/generated/PROGRAM_FILES.md` |
 | `tests/sml_slices/` | SML regression slices; `tests/*.py` are Python tests around the SML code |
 | `tools/` | `verify_kernels.sh`, `mktd3_axiom_footprint.ML` and helper scripts |
-| `docs/` | design documents (see below); `docs/plans/` numbered plans, `docs/bootstrap/` ODL bootstrap |
+| `docs/` | design documents (see below); `docs/want/plans/` numbered plans, `docs/bootstrap/` ODL bootstrap |
 | `external/` | externally authored texts kept as received (books, opinions) |
 
 ## Documentation
 
 - `FACTBOOK.md`: what the entities are (normative).
 - `NOTATION.txt`: concrete notation in LaTeX, Unicode and ASCII (published on the website).
-- `docs/PRESENTATION_RULES.md`: how the website displays formulas and symbols.
-- `docs/glossary.txt`, `docs/decisions.txt`: the glossary and the design decisions (sources of the site pages `glossary/<part>.html` and `decisions/<part>.html`, one for mathematics and one for each system, built by `program/mktd1/site/glossary_page.ML`).
-- `docs/MATHEMATICAL_POINTS_OF_VIEW.md`, `docs/DECLARATION_OF_PRINCIPLES.md`: design rationale.
+- `docs/want/PRESENTATION_RULES.md`: how the website displays formulas and symbols.
+- `docs/reference/glossary.txt`, `docs/decided/decisions.txt`: the glossary and the design decisions (sources of the site pages `glossary/<part>.html` and `decisions/<part>.html`, one for mathematics and one for each system, built by `program/mktd1/site/glossary_page.ML`).
+- `docs/explain/`: design rationale, papers and tutorials.
 - `PROJECT.dev.md`: workflow and commands for contributors and agents.
-- `docs/REMOVED_DOCUMENTS.md`: what was removed and how to restore it.
 
 Issues are tracked in the local GitLab (project id 3).

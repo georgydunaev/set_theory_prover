@@ -575,7 +575,7 @@ struct
     end
 
 
-  (* [WHY] #8231, docs/rules/mktd2_rules.tex (approved 2026-12-09): a type is set-elemented when
+  (* [WHY] #8231, docs/reference/rules/mktd2_rules.tex (approved 2026-12-09): a type is set-elemented when
      every element of it is a set. Data function types of the strict MKTD2 need such a domain,
      because their elements are families (def_family), whose domain is a class of sets. *)
   fun setElementedIn (signatureCtx: Context) (ctx: Context) (a0: Term) : bool =
@@ -620,7 +620,7 @@ struct
     (case sortOfIn signatureCtx ctx t of TProp => true | _ => false)
     handle TypeError _ => false
 
-  (* [WHY] #8231: the strict rules of MKTD2 (docs/rules/mktd2_rules.tex, R1, R4, R5, R7) as a
+  (* [WHY] #8231: the strict rules of MKTD2 (docs/reference/rules/mktd2_rules.tex, R1, R4, R5, R7) as a
      pass over a term the liberal checker has accepted. Strict is a restriction of liberal, and
      every type a term forms occurs in the term or in a definition it uses (checked separately), so
      "liberal check + no violation" is the strict check, and the liberal rules stay unchanged.

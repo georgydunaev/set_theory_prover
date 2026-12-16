@@ -8,7 +8,7 @@
 - `thm_union` has one derivation, from Tarski's axiom (`program/mktd1/library/union_from_tarski.ML`).
 - The derivation asked for here does not exist: without `TarskiAx`, the other class axioms do not prove
   that the union of a set is a set. `SizeLimAx` compares `|X|` with `|V|`, and `|V| = On` if V injects into no
-  ordinal. Countermodel: `docs/papers/math/union_and_size.tex` (a paper proof; no second reader yet).
+  ordinal. Countermodel: `docs/explain/papers/math/union_and_size.tex` (a paper proof; no second reader yet).
 - What holds: if V is tight, unions follow without `TarskiAx`. The kernel accepts this:
   `thm_tightness_implies_union` (`program/mktd1/library/union_from_tightness.ML`), a separate entry.
 - Levy's chapter starts from a stronger size axiom, so it does not contradict this.
@@ -74,7 +74,7 @@ ambiguous depending on load order.
    (statements only first), load after the kernel in Poly/ML (`poly -q --maxheap 3300`, < 2 min,
    per ASTRA-06).
 3. Prove bottom-up in MKTD1; every proved lemma must pass `bash tools/verify_kernels.sh`.
-4. Once the Levy proof exists, decide and document in FACTBOOK §3 and `docs/plain_words.txt`:
+4. Once the Levy proof exists, decide and document in FACTBOOK §3 and `docs/reference/plain_words.txt`:
    which derivation backs the entry `thm_union`, and whether the Tarski derivation is kept as a
    second entry (e.g. `thm_union_from_tarski`) with its own axioms-used row. Do NOT retire or
    alter any axiom in this ticket; report to the operator (ASTRA-06 rule 4).

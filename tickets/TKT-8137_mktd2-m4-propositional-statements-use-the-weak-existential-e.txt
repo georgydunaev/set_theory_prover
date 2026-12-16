@@ -6,4 +6,4 @@
 **Labels:** batch:model-differences-2026-12-03, step:9, repo:set_theory_prover
 
 ## Description
-Decided 2026-12-03 (set_theory_prover/docs/decisions.txt, @ model-differences). Done when: library records meant as propositions use ExistsP where no proof projects the witness; gate passes.
+Decided 2026-12-03 (set_theory_prover/docs/decided/decisions.txt, @ model-differences). Done when: library records meant as propositions use ExistsP where no proof projects the witness; gate passes.

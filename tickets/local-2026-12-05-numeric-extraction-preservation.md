@@ -1,7 +1,7 @@
 # Establish semantic preservation for ODL numeric code extraction
 
 **Status** Open. The interpreter, SML extractor, native build and differential
-tests are implemented. The [computation contract](../docs/bootstrap/COMPUTATION_CONTRACT.md#agreement-for-the-simply-typed-residual-fragment)
+tests are implemented. The [computation contract](../docs/reference/bootstrap/COMPUTATION_CONTRACT.md#agreement-for-the-simply-typed-residual-fragment)
 gives a conditional constructor-by-constructor argument for simply typed residuals.
 End-to-end source-to-target preservation remains open.
 

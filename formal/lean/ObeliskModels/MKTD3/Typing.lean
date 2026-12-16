@@ -3,7 +3,7 @@ import ObeliskModels.MKTD3.Syntax
 /-!
 # MKTD3 reduction, conversion and typing in the reference calculus (declarative rules)
 
-Lean counterpart of `docs/models/mktd3_model.tex`, Section "The reference calculus".
+Lean counterpart of `docs/reference/models/mktd3_model.tex`, Section "The reference calculus".
 
 * `Sig c = some A`: the postulate `c : A` of the global signature `Σ₀`
   (`globalTheoremContext` in `verified_theorems.ML`).

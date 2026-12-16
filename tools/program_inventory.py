@@ -6,7 +6,7 @@ statements (comments skipped) from the real entry points: the gate (tools/verify
 the site exports (program/<system>/site/export_<SYSTEM>.ML), the master loader all_obelisk_modules.ML, and
 the Python tests that load a file directly.
 
-  python3 tools/program_inventory.py           # write docs/PROGRAM_FILES.md
+  python3 tools/program_inventory.py           # write docs/generated/PROGRAM_FILES.md
   python3 tools/program_inventory.py --check   # exit 1 if a file has no role or no loader
 """
 import glob
@@ -17,7 +17,7 @@ import sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PROG = os.path.join(REPO, "program")
-OUT = os.path.join(REPO, "docs", "PROGRAM_FILES.md")
+OUT = os.path.join(REPO, "docs", "generated", "PROGRAM_FILES.md")
 # [WHY] program/ has one folder per system (nbgt, base, mktd1, mktd2, mktd3), plus shared/,
 # bridge/, site/ and experiments/ (program/README.md). The MKTD1 theory library
 # (mktd1/library/, its own order files) is listed in PROJECT.dev.md instead of row by row.
@@ -123,7 +123,7 @@ ROLES = {
     "shared/html/html_common.ML": ("generator", "shared escaping and file helpers"),
     "shared/html/shared_theorems.ML": ("generator", "which entries of the five systems state the same theorem; the field In Systems"),
     "shared/html/htmltags.ML": ("generator", "the only file that spells HTML tags"),
-    "mktd1/site/glossary_page.ML": ("generator", "glossary and design decisions, one page for each part, from docs/glossary.txt and docs/decisions.txt"),
+    "mktd1/site/glossary_page.ML": ("generator", "glossary and design decisions, one page for each part, from docs/reference/glossary.txt and docs/decided/decisions.txt"),
     "site/symbol_pages.ML": ("generator", "generated/symbols/*.html"),
     "site/symbol_ontology_registry.ML": ("generator", "symbol specifications for the symbol pages"),
     "mktd1/site/ast_linked_printer.ML": ("generator", "AST-to-linked-text printer"),

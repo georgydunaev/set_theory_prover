@@ -1,7 +1,7 @@
 # dependent_typechecker.ML: local invariants
 
 TCB for MKTD3-system (with `dependent_eval.ML`). See GitLab #8079 and
-the cross-repo audit of 2026-11-24, P1 (removed document; see `docs/REMOVED_DOCUMENTS.md`).
+the cross-repo audit of 2026-11-24, P1.
 
 ## Formation rules (never weaken)
 - `fst` and `snd` are reserved constant names for the evaluator's projection

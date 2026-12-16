@@ -1761,7 +1761,7 @@ fun loeb_thm_entry_fm () : Truth.Expression =
         val f004 = Holds (Stmt_Expression Tau ectx (mk_anti efphi))
         val f005 = Impl f003 f004
         (* [WHY] #8194, 2026-12-05: stated in F, not in the parameter E. E has no clause in the
-           model (docs/models/mktd1_model.tex), and read as T the statement is false, since T has
+           model (docs/reference/models/mktd1_model.tex), and read as T the statement is false, since T has
            no derivability conditions for Holds(T, .). In F it is true: it says that Loeb's
            theorem holds for T. *)
         val f006 = Holds (Stmt_Expression Fau ectx (f005))

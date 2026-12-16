@@ -20,7 +20,7 @@ Nemotron activity — set_theory_prover assessment (2026-12-10)
 
 2. What is plain_words coverage
 
-- docs/plain_words.txt now has rows for all entry logical names except two axioms
+- docs/reference/plain_words.txt now has rows for all entry logical names except two axioms
   (axm_pair_set, axm_card_less_order). I added both rows.
 
 3. Concrete theorem/definition work available (priority order)

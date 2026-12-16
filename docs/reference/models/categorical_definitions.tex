@@ -1,0 +1,85 @@
+% set_theory_prover/docs/reference/models/categorical_definitions.tex
+% Definitions from category theory used by the categorical semantics notes, written once
+% (docs/want/PRESENTATION_RULES.md, "Mathematical texts"); the notes link to Definitions 1-3 by number.
+% Names no system. Build and publish: bash tools/build_models.sh --publish
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
+\newtheorem{definition}{Definition}
+
+\title{Definitions from Category Theory}
+\author{Obelisk project (set\_theory\_prover)}
+\providecommand{\modelcommit}{(unknown)}
+\providecommand{\modeldate}{\today}
+\date{Commit \texttt{\modelcommit}, \modeldate}
+
+\begin{document}
+\maketitle
+
+\begin{definition}[adjoint maps]
+Let $f:P\to Q$ and $g:Q\to P$ be monotone maps of partially ordered sets. Then $f$ is
+\emph{left adjoint} to $g$, and $g$ is \emph{right adjoint} to $f$, if
+$f(p)\le q\iff p\le g(q)$ for all $p\in P$, $q\in Q$. Each of $f$, $g$ determines the other.
+\end{definition}
+
+\begin{definition}[Boolean hyperdoctrine with equality]
+Let $\mathcal C$ be a category with finite products. A \emph{Boolean hyperdoctrine} over
+$\mathcal C$ is a functor $P$ from $\mathcal C^{op}$ to Boolean algebras and their homomorphisms
+such that, writing $f^*$ for $P(f)$:
+\begin{enumerate}
+\item for every projection $\pi:\Gamma\times X\to\Gamma$, the map $\pi^*$ has a left adjoint
+  $\exists_\pi$ and a right adjoint $\forall_\pi$ (Definition~1);
+\item (Beck--Chevalley condition) for every $\sigma:\Delta\to\Gamma$, with
+  $\pi':\Delta\times X\to\Delta$ the projection,
+  $\sigma^*\forall_\pi=\forall_{\pi'}(\sigma\times X)^*$ and
+  $\sigma^*\exists_\pi=\exists_{\pi'}(\sigma\times X)^*$.
+\end{enumerate}
+An element of $P(\Gamma)$ is a \emph{predicate in context $\Gamma$}; $f^*$ is
+\emph{reindexing}. $P$ \emph{has equality} if every object $X$ has an
+$\mathrm{Eq}_X\in P(X\times X)$, written $x=y$, with
+\[
+  \top\le(x=x),\qquad (x=y)\wedge\varphi[x]\le\varphi[y]
+  \quad\text{for every }\Gamma\text{ and }\varphi\in P(\Gamma\times X),
+\]
+where $x=x$ is $\delta^*\mathrm{Eq}_X$ for the diagonal $\delta:X\to X\times X$; the second
+inequality is in $P(\Gamma\times X\times X)$, with $\varphi[x]=(\Gamma\times\pi_1)^*\varphi$,
+$\varphi[y]=(\Gamma\times\pi_2)^*\varphi$ for the projections $\pi_1,\pi_2:X\times X\to X$,
+and $x=y$ the reindexing of $\mathrm{Eq}_X$ along the projection onto $X\times X$. Then $\delta^*$
+has the left adjoint $\exists_\delta\varphi=\mathrm{Eq}_X\wedge\pi_1^*\varphi$, and
+$\mathrm{Eq}_X=\exists_\delta\top$ (F.\,W. Lawvere, \emph{Equality in hyperdoctrines and
+comprehension schema for an instance functor}, 1970).
+
+A \emph{morphism} $h:P\to Q$ of Boolean hyperdoctrines with equality over $\mathcal C$ is a family
+of Boolean homomorphisms $h_\Gamma:P(\Gamma)\to Q(\Gamma)$ with $h_\Delta\sigma^*=\sigma^*h_\Gamma$
+for every $\sigma:\Delta\to\Gamma$, that commutes with every $\exists_\pi$ and $\forall_\pi$ and
+sends $\mathrm{Eq}_X$ to $\mathrm{Eq}_X$.
+\end{definition}
+
+\begin{definition}[category with families]
+A \emph{category with families} (CwF; P.~Dybjer, \emph{Internal type theory}, 1996) is a
+category $\mathcal C$ with a terminal object $\diamond$ and:
+\begin{enumerate}
+\item for every object $\Gamma$ a set $\mathrm{Ty}(\Gamma)$ of \emph{types}, and for every
+  $A\in\mathrm{Ty}(\Gamma)$ a set $\mathrm{Tm}(\Gamma,A)$ of \emph{terms};
+\item for every $\sigma:\Delta\to\Gamma$ maps $A\mapsto A[\sigma]$ from $\mathrm{Ty}(\Gamma)$ to
+  $\mathrm{Ty}(\Delta)$ and $a\mapsto a[\sigma]$ from $\mathrm{Tm}(\Gamma,A)$ to
+  $\mathrm{Tm}(\Delta,A[\sigma])$, with $A[\mathrm{id}]=A$, $A[\sigma\circ\tau]=A[\sigma][\tau]$,
+  and the same for terms;
+\item for every $A\in\mathrm{Ty}(\Gamma)$ an object $\Gamma.A$ (\emph{context extension}), a
+  morphism $p:\Gamma.A\to\Gamma$ and a term $q\in\mathrm{Tm}(\Gamma.A,A[p])$, such that for every
+  $\sigma:\Delta\to\Gamma$ and $a\in\mathrm{Tm}(\Delta,A[\sigma])$ there is exactly one
+  $\langle\sigma,a\rangle:\Delta\to\Gamma.A$ with $p\circ\langle\sigma,a\rangle=\sigma$ and
+  $q[\langle\sigma,a\rangle]=a$.
+\end{enumerate}
+A \emph{section} of $p$ is a $s:\Gamma\to\Gamma.A$ with $p\circ s=\mathrm{id}$; by 3 the sections
+of $p$ are the $\langle\mathrm{id},a\rangle$, one for each term $a\in\mathrm{Tm}(\Gamma,A)$. The
+CwF is \emph{contextual} if every object is, in exactly one way, an iterated extension
+$\diamond.A_1.\cdots.A_n$. A \emph{sub-CwF} is a subcategory containing $\diamond$, with subsets
+of the types and terms, closed under reindexing along its morphisms, context extension, $p$, $q$
+and $\langle\sigma,a\rangle$.
+\end{definition}
+
+\end{document}

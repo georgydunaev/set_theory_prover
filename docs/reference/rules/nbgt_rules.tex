@@ -1,0 +1,171 @@
+% set_theory_prover/docs/reference/rules/nbgt_rules.tex
+% Derivation rules and axioms of NBGT (syntax: docs/reference/syntaxes/nbgt_syntax.tex; models:
+% docs/reference/models/nbgt_model.tex). Source of truth: program/nbgt/nbgt_kernel.ML.
+% Build and publish: bash tools/build_models.sh --publish
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,stmaryrd,booktabs,enumitem,array}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
+\newcommand{\sitelink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
+\newcommand{\sourcefile}[2]{\href{https://github.com/georgydunaev/set_theory_prover/blob/main/#1}{\code{#2}}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\ab}[1]{\mathrm{#1}}
+\newcommand{\rulename}[1]{\textsc{#1}}
+\newcommand{\infer}[3]{\dfrac{#1}{#2}\;\rulename{#3}}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+
+\title{Derivation Rules of NBGT}
+\author{Obelisk project (set\_theory\_prover)}
+\providecommand{\modelcommit}{(unknown)}
+\providecommand{\modeldate}{\today}
+\date{Describes the code at commit \code{\modelcommit}, \modeldate}
+
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{abstract}
+The rules of NBGT: a Hilbert-style calculus for classical first-order logic with equality (seven
+axiom schemas of logic and two rules, modus ponens and generalisation, as functions of an abstract
+type of theorems), and the twenty-four axioms of finitely axiomatised NBG
+class theory with global choice and Tarski's axiom. Each axiom speaks about a term built from the
+function symbols of the language (an unordered pair, a complement, a choice, a universe); none
+says that some class exists. The language is specified in
+\sitelink{syntaxes/nbgt_syntax.pdf}{\emph{Syntax of NBGT}}, the soundness of the rules in
+\sitelink{models/nbgt_model.pdf}{\emph{Models of NBGT}}.
+\end{abstract}
+
+\noindent\sitelink{NBGT/outline.html}{NBGT outline} \quad
+\sitelink{syntaxes/nbgt_syntax.pdf}{NBGT syntax (PDF)} \quad
+\sitelink{models/nbgt_model.pdf}{NBGT models (PDF)}
+
+\section{Theorems}
+
+A theorem is a value of the abstract type \code{NBGTKernel.thm} in
+\sourcefile{program/nbgt/nbgt_kernel.ML}{program/nbgt/nbgt\_kernel.ML}: a formula $\varphi$, read
+$\vdash\varphi$; a theorem has no hypotheses. The signature exports no constructor, so the only
+way to obtain a theorem is to call the functions below (the LCF design). The whole file is the
+trusted base; it loads nothing. The calculus follows the logic of the MKTD1 outline (its
+propositional axioms, \rulename{rul\_modus\_ponens} and \rulename{rul\_generalisation}).
+
+\section{Axioms of logic}
+
+Each schema is a kernel function that takes the formulas $\varphi,\psi,\chi$, a name $x$ and
+the terms $s,t$ and returns one instance. Formulas given by the user are checked to be well formed.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}l l@{}}
+\toprule
+\code{weakening} & $\vdash\varphi\to(\psi\to\varphi)$ \\
+\code{frege} & $\vdash(\varphi\to(\psi\to\chi))\to((\varphi\to\psi)\to(\varphi\to\chi))$ \\
+\code{double\_negation} & $\vdash((\varphi\to\bot)\to\bot)\to\varphi$ \\
+\code{instantiation} & $\vdash(\forall x.\,\varphi)\to\varphi[t/x]$ \\
+\code{quantified\_implication} & $\vdash(\forall x.\,(\varphi\to\psi))\to(\varphi\to\forall x.\,\psi)$, \ $x$ not free in $\varphi$ \\
+\code{refl} & $\vdash t=t$ \\
+\code{leibniz} & $\vdash s=t\to(\varphi[s/x]\to\varphi[t/x])$ \\
+\code{axiom} & $\vdash\alpha$, \ $\alpha$ one of the axioms of section~\ref{sec:axioms}, by name \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{itemize}[nosep]
+\item The terms $s$, $t$ are checked to be well formed and without bound variables; bound
+variables are nameless, so $\varphi[t/x]$ never captures a name of $t$.
+\item \code{quantified\_implication} fails if $x$ occurs free in $\varphi$.
+\end{itemize}
+
+\section{The rules}
+
+\[
+\infer{\vdash\varphi\to\psi\qquad\vdash\varphi}{\vdash\psi}{mp}
+\qquad\qquad
+\infer{\vdash\varphi}{\vdash\forall x.\,\varphi}{gen}
+\]
+\rulename{mp} requires the antecedent of the first theorem to be identical to the second
+theorem. \rulename{gen} has no side condition: a theorem has no hypotheses and holds for every
+value of its free names. Each function raises the exception \code{NBGT} when its condition fails;
+it never returns a theorem it has not checked.
+
+\section{Derived rules}
+
+\sourcefile{program/nbgt/nbgt_theorems.ML}{program/nbgt/nbgt\_theorems.ML} is outside the trusted
+base. Its structure \code{NBGTDeduction} gives natural deduction on top of the kernel: a sequent
+$H\vdash\varphi$ with hypotheses $h_1,\dots,h_n$ is kept together with the kernel theorem
+$\vdash h_1\to(\dots\to(h_n\to\varphi))$, and each of the rules
+\[
+\begin{array}{c@{\qquad\qquad}c}
+\infer{}{\varphi\vdash\varphi}{assume} &
+\infer{H\vdash\psi}{H-\varphi\vdash\varphi\to\psi}{impI} \\[1.6em]
+\infer{H\vdash\varphi\to\psi\qquad K\vdash\varphi}{H,K\vdash\psi}{impE} &
+\infer{H\vdash\bot}{H-\neg\varphi\vdash\varphi}{raa} \\[1.6em]
+\infer{H\vdash\varphi}{H\vdash\forall x.\,\varphi}{allI}\ \ (x\text{ not free in }H) &
+\infer{H\vdash\forall x.\,\varphi}{H\vdash\varphi[t/x]}{allE} \\[1.6em]
+\multicolumn{2}{c}{\infer{H\vdash s=t\qquad K\vdash\varphi[s/x]}{H,K\vdash\varphi[t/x]}{subst}}
+\end{array}
+\]
+builds the new kernel theorem from the old ones with \rulename{mp}, \rulename{gen} and the axioms
+of logic (the deduction theorem, run on each step). Here $H-\psi$ is $H$ with every occurrence of
+$\psi$ removed, and $H,K$ is $H$ followed by the members of $K$ that are not in $H$. On top of
+them the file defines introduction and elimination rules for $\wedge$, $\vee$ and $\exists$, and
+proves the theorems listed on the \sitelink{NBGT/outline.html}{outline}; a theorem is a sequent
+without hypotheses. A mistake in this file can only make a proof fail, never produce a false
+theorem.
+
+\section{Axioms}\label{sec:axioms}
+
+\code{NBGTLanguage.axioms}: a finite axiomatisation in the style of G\"odel and Bernays,
+with Kuratowski pairs, global choice and Tarski's axiom. Function symbols and abbreviations are
+those of the syntax paper. Every axiom is a closed formula, and none is a conjunction: a symbol
+with several properties has one axiom for each. Two axioms state one defined property,
+$\ab{Inductive}$ or $\ab{SetUniverse}$; the same definition is used again in the minimality
+axiom of the symbol.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}l l@{}}
+\toprule
+\code{extensionality} & $\forall a\,\forall b.\,(\forall x.\,(x\in a\leftrightarrow x\in b)\to a=b)$ \\
+\midrule
+\code{upair\_members} & $\forall x\,\forall y\,\forall z.\,(z\in\{x,y\}\leftrightarrow\ab{Set}(z)\wedge(z=x\vee z=y))$ \\
+\code{membership} & $\forall_S x\,\forall_S y.\,(\langle x,y\rangle\in E\leftrightarrow x\in y)$ \\
+\code{intersection} & $\forall a\,\forall b\,\forall x.\,(x\in a\cap b\leftrightarrow x\in a\wedge x\in b)$ \\
+\code{complement} & $\forall a\,\forall_S x.\,(x\in\complement a\leftrightarrow\neg\,x\in a)$ \\
+\code{domain} & $\forall a\,\forall_S x.\,(x\in\mathrm{dom}(a)\leftrightarrow\exists y.\,\langle x,y\rangle\in a)$ \\
+\code{product\_by\_v} & $\forall a\,\forall_S u.\,(u\in a\times V\leftrightarrow\exists x\,\exists y.\,(u=\langle x,y\rangle\wedge x\in a))$ \\
+\code{circular\_permutation} & $\forall a\,\forall_S x\,\forall_S y\,\forall_S z.\,(\langle\langle x,y\rangle,z\rangle\in\mathrm{circ}(a)\leftrightarrow\langle\langle y,z\rangle,x\rangle\in a)$ \\
+\code{transposition} & $\forall a\,\forall_S x\,\forall_S y\,\forall_S z.\,(\langle\langle x,y\rangle,z\rangle\in\mathrm{transp}(a)\leftrightarrow\langle\langle x,z\rangle,y\rangle\in a)$ \\
+\code{image\_members} & $\forall f\,\forall a\,\forall y.\,(y\in f[a]\leftrightarrow\ab{Set}(y)\wedge\exists x{\in}a.\,\langle x,y\rangle\in f)$ \\
+\code{union\_members} & $\forall a\,\forall x.\,(x\in\bigcup a\leftrightarrow\exists y{\in}a.\,x\in y)$ \\
+\code{power\_members} & $\forall a\,\forall x.\,(x\in\mathcal{P}a\leftrightarrow\ab{Set}(x)\wedge\ab{Sub}(x,a))$ \\
+\midrule
+\code{pairing} & $\forall_S x\,\forall_S y.\,\ab{Set}(\{x,y\})$ \\
+\code{replacement} & $\forall f\,\forall_S a.\,(\ab{SingleValued}(f)\to\ab{Set}(f[a]))$ \\
+\code{union} & $\forall_S a.\,\ab{Set}(\bigcup a)$ \\
+\code{power\_set} & $\forall_S a.\,\ab{Set}(\mathcal{P}a)$ \\
+\code{infinity} & $\ab{Set}(\omega)$ \\
+\code{omega\_inductive} & $\ab{Inductive}(\omega)$ \\
+\code{omega\_least} & $\forall a.\,(\ab{Inductive}(a)\to\ab{Sub}(\omega,a))$ \\
+\code{regularity} & $\forall_S a.\,((\exists u.\,u\in a)\to\exists u{\in}a.\,\neg\exists x.\,(x\in u\wedge x\in a))$ \\
+\code{global\_choice} & $\forall_S x.\,((\exists u.\,u\in x)\to\varepsilon(x)\in x)$ \\
+\code{tarski} & $\forall_S x.\,\ab{SetUniverse}(U(x))$ \\
+\code{universe\_contains} & $\forall_S x.\,x\in U(x)$ \\
+\code{universe\_least} & $\forall_S x\,\forall u.\,(\ab{SetUniverse}(u)\to x\in u\to\ab{Sub}(U(x),u))$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{remark}
+There is no axiom schema. The class-forming symbols of the first group (\code{upair} to
+\code{power}) are the operations from which, in NBG, G\"odel's class existence theorem obtains
+the classes defined by formulas whose quantifiers range over sets only; that metatheorem is not
+proved in NBGT. The symbols \code{image}, \code{union} and \code{power} give classes for every
+argument (in NBG their existence is a theorem); the axioms \code{replacement}, \code{union} and
+\code{power\_set} say when they are sets. $\omega$ and $U(x)$ are fixed by an existence axiom and
+a minimality axiom, so with \code{extensionality} they are unique. NBGT does not have the full
+class comprehension of Morse--Kelley, and no equivalence with MKTD1, MKTD2 or MKTD3 is claimed.
+\end{remark}
+\end{document}

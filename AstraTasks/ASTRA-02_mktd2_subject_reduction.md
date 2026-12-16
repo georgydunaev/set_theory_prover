@@ -6,9 +6,9 @@ Status: open: complete subject-reduction proof for the reference calculus or cou
 
 The claim "Subject Reduction: if Γ ⊢ e : T and e →βδ e', then
 Γ ⊢ e' : T" was removed from the website because nobody proved it. It may return only with a
-proof in `docs/models/mktd2_model.tex`.
+proof in `docs/reference/models/mktd2_model.tex`.
 
-Read: `docs/models/mktd2_model.tex` (sorts, typing, conversion, signature),
+Read: `docs/reference/models/mktd2_model.tex` (sorts, typing, conversion, signature),
 `program/mktd3/kernel/dependent_eval.ML` (what δ-reduction actually unfolds: `definitionTable`),
 `program/mktd3/kernel/dependent_typechecker.ML.dev.md`.
 
@@ -28,7 +28,7 @@ Read: `docs/models/mktd2_model.tex` (sorts, typing, conversion, signature),
 
 ## Output
 
-A section "Subject reduction" in `docs/models/mktd2_model.tex` with the statement, the lemmas
+A section "Subject reduction" in `docs/reference/models/mktd2_model.tex` with the statement, the lemmas
 and the paper proof. Build with `bash tools/build_models.sh`. Do **not** edit
 the website; the operator decides whether the claim returns.
 

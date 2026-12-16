@@ -19,7 +19,7 @@ constructor. A reader cannot tell what is trusted, what is used and what is dead
 ## Plan
 1. A table in `PROJECT.dev.md`: file, role (kernel, library, generator, tool, experiment), and
    what loads it (gate step, export, documented experiment, or nothing).
-2. Files loaded by nothing go to `archive/` with a line in `docs/REMOVED_DOCUMENTS.md`.
+2. Files loaded by nothing go to `archive/`.
 3. Experiments that stay move to `program/experiments/`.
 4. The toy datatype in `mktd1/library/incompleteness.ML` is archived; useful explanations move to the model
    article.

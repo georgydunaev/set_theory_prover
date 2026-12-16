@@ -1,0 +1,22 @@
+% docs/explain/tutorials/tutorial_preamble.tex -- shared layout of the tutorials (one place for the style).
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2cm]{geometry}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5em}
+\lstdefinestyle{base}{basicstyle=\ttfamily\small, columns=fullflexible, keepspaces=true,
+  frame=single, rulecolor=\color{black!25}, backgroundcolor=\color{black!3},
+  xleftmargin=0.5em, xrightmargin=0.5em, aboveskip=0.4em, belowskip=0.4em, upquote=true}
+\lstdefinestyle{shell}{style=base, commentstyle=\color{black!55}, morecomment=[l]{\#}}
+\lstdefinestyle{output}{style=base, backgroundcolor=\color{green!4}, rulecolor=\color{green!30}}
+\lstdefinestyle{nbg}{style=base, morekeywords={theorem,formula,theory,forall,exists,fn,Lam,tapp,
+  pair,fst,snd,inl,inr,case,of,pack,unpack,as,in_let,abort,lem,refl,sym,trans,compr,Set,Bot,Top},
+  keywordstyle=\bfseries, morecomment=[s]{(*}{*)}, commentstyle=\color{black!55}}
+\lstdefinestyle{sml}{style=base, language=ML, keywordstyle=\bfseries, commentstyle=\color{black!55}}
+\sloppy

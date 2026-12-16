@@ -22,4 +22,4 @@ Scope excludes Jech.
 
 R04/R06 require comparison of full formulas, binding, guards and theory/sort meanings. A table row or a successful target type check is not translation correctness. Require malformed-source rejection and exact-AST tests plus a preservation argument; proof transfer remains out of scope.
 
-See `../docs/REQUIREMENTS.txt`. This adds acceptance detail; it does not change remote status or claim the proof is complete.
+See `../docs/want/REQUIREMENTS.txt`. This adds acceptance detail; it does not change remote status or claim the proof is complete.

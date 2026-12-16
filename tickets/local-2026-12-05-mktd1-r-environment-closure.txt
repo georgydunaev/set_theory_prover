@@ -3,7 +3,7 @@ Status: implemented locally; validated as described below; not filed in GitLab
 Priority: P1
 Kind: missing semantic closure case; no derivation of contradiction claimed
 Reviewed revision: e04a4b1d8002f8d709a4d54077c763f1df1924ea
-Sources: docs/models/mktd1_model.tex:127-129, 145-157, 372-402, 656-705
+Sources: docs/reference/models/mktd1_model.tex:127-129, 145-157, 372-402, 656-705
 Related: #8161, local-2026-12-03-reflective-model-well-foundedness.md
 The parent identifier comes from a local snapshot; live status is unavailable.
 

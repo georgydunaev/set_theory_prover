@@ -1,0 +1,168 @@
+% docs/explain/tutorials/mktd1_tutorial.tex -- a short practical tutorial for MKTD1 (kernel-API proofs).
+% Build: bash tools/build_tutorials.sh   (PDF next to this file)
+% Every example is examples/tutorial/mktd1_*.ML; the outputs shown were produced by the
+% commands next to them (see the [WHY] note in tools/build_tutorials.sh).
+\documentclass[10pt,a4paper]{article}
+\input{tutorial_preamble}
+\title{MKTD1 in one hour\\\large Writing and checking proofs with Obelisk}
+\date{}
+\begin{document}
+\maketitle
+\vspace{-2em}
+
+\section*{What you get}
+Obelisk checks proofs in \emph{Morse--Kelley class theory} (sets and classes, the usual
+foundation of mathematics). \textbf{MKTD1} is its classical sequent calculus. You write a
+proof as a short Standard ML program that calls the \emph{kernel}:
+\begin{itemize}[nosep]
+\item a theorem is a value of the abstract type \texttt{Thm}, a sequent
+$(\mathcal W,C \vdash \varphi)$ (theory $\mathcal W$, hypotheses $C$, conclusion $\varphi$);
+\item the only way to make a \texttt{Thm} is to apply an inference rule of the kernel, so a
+value of type \texttt{Thm} is proved by construction (the ``LCF'' design of HOL4 and
+Isabelle);
+\item every \texttt{Thm} also carries its full derivation tree, and
+\texttt{DefGen.verify} replays that tree in an independent checker before the theorem is
+accepted.
+\end{itemize}
+If you can write a few lines of a functional language, you can write MKTD1 proofs: rules are
+functions from theorems to theorems.
+
+\section{Install}
+You need Linux or macOS, \texttt{git}, Python~3 and Poly/ML~5.7.1 or later. The kernel needs
+up to 3.3\,GB of memory.
+\begin{lstlisting}[style=shell]
+sudo apt install polyml        # Debian/Ubuntu;  macOS: brew install polyml
+poly -v                        # Poly/ML 5.7.1 Release ... (or later)
+git clone https://github.com/georgydunaev/set_theory_prover.git
+cd set_theory_prover
+\end{lstlisting}
+The first check loads the kernel and its whole library, checks every library proof, and saves
+the result as a Poly/ML heap (about 6 minutes, once per change of \texttt{program/}). Later
+checks start from the heap and take seconds.
+
+\section{Your first proofs}
+\texttt{examples/tutorial/mktd1\_first\_steps.ML} begins like this:
+\begin{lstlisting}[style=sml]
+local
+  open GlobVar ThmWithPrf SeqKit       (* variable names, the kernel, the rules *)
+  val z = EVar vz and A = EVar vA and B = EVar vB
+in
+(* |- forall z A B. (z in A /\ z in B) -> (z in B /\ z in A) *)
+val t_and_swap =
+  let
+    val h = And (In z A) (In z B)    (* a formula *)
+    val th = hyp [h] h               (* the sequent  F, [h] |- h *)
+  in
+    DefGen.verify "t_and_swap"
+      (allI vz (allI vA (allI vB (impI (andI (andE2 th) (andE1 th))))))
+  end
+end;
+\end{lstlisting}
+Read the proof from the inside out: \texttt{hyp [h] h} is $\mathcal F,[h] \vdash h$;
+\texttt{andE2}/\texttt{andE1} give $\mathcal F,[h] \vdash z \in B$ and $\mathcal F,[h] \vdash z \in A$;
+\texttt{andI} joins them; \texttt{impI} moves $h$ from the hypotheses into an implication;
+each \texttt{allI} generalises a variable. Check the file:
+\begin{lstlisting}[style=shell]
+bash tools/mktd1_check.sh examples/tutorial/mktd1_first_steps.ML
+\end{lstlisting}
+\input{out_mktd1_pass}
+One \texttt{PASS} line per theorem; exit code 0 means all were accepted.
+
+\section{When a proof is wrong}
+\texttt{examples/tutorial/mktd1\_wrong\_proof.ML} applies \texttt{andE1} (``take the left
+half of a conjunction'') to $z \in A$, which is not a conjunction:
+\begin{lstlisting}[style=shell]
+bash tools/mktd1_check.sh examples/tutorial/mktd1_wrong_proof.ML
+\end{lstlisting}
+\input{out_mktd1_fail}
+A rule applied to a theorem of the wrong shape raises an exception, so no \texttt{Thm} is
+made: there is no way to build a wrong theorem and continue.
+
+\section{The vocabulary on one page}
+\subsection*{Terms and formulas}
+Terms and formulas are SML values. Variables: \texttt{EVar vx}, \texttt{EVar vA},
+\ldots\ (names \texttt{vx, vy, vz, vA, vB, vX, \ldots} come from \texttt{GlobVar}).
+
+{\small\begin{tabular}{@{}ll@{}}
+\texttt{In a B}, \texttt{Eq A B}, \texttt{Set A} & $a \in B$, $A = B$, $A$ is a set\\
+\texttt{And P Q}, \texttt{Or P Q}, \texttt{Impl P Q}, \texttt{Neg P} & $P\wedge Q$, $P\vee Q$, $P\to Q$, $\neg P$\\
+\texttt{Fa v P}, \texttt{Ex v P} & $\forall v\,P$, $\exists v\,P$\\
+\texttt{CKappa (ClassBound vx P)} & the class $\{x \mid P\}$ of all sets $x$ with $P$\\
+\texttt{pr (A, B)}, \texttt{emp} & ordered pair, empty class\\
+\end{tabular}}
+
+\subsection*{Rules}
+The rules are SML functions in \texttt{SeqKit}. \texttt{g} is a list of hypotheses; a theorem's
+hypotheses are \texttt{gl\_of th}.
+
+{\small\begin{tabular}{@{}lll@{}}
+\toprule
+goal & prove it with & use a theorem \texttt{th} of it\\
+\midrule
+\texttt{P} assumed & \texttt{hyp g P} ($P \in g$) & \texttt{lift g th} adds hypotheses\\
+$P \wedge Q$ & \texttt{andI thP thQ} & \texttt{andE1 th}, \texttt{andE2 th}\\
+$P \vee Q$ & \texttt{orI1 Q thP}, \texttt{orI2 P thQ} & \texttt{orE th thA thB}\\
+$P \to Q$ & \texttt{impI th} ($P$ first in hypotheses) & \texttt{use th thP}\\
+$\forall v\,P$ & \texttt{allI v th} & \texttt{allE th [t1, t2, ...]}\\
+$\exists v\,P$ & \texttt{exI fm t thP} & \texttt{exE\_as w th (fn h => ...)}\\
+$\neg P$ & \texttt{negI th} ($th : \mathcal W,(P,C) \vdash \bot$) & \texttt{negE thNeg thP} gives $\bot$\\
+any $R$ from $\bot$ & \texttt{botE th R} & \\
+case split on $P$ & \texttt{cases g P thIfP thIfNotP} & (classical)\\
+$a \in \{x \mid P\}$ & \multicolumn{2}{l}{\texttt{kappa\_iff K a} proves $a \in K \leftrightarrow \mathrm{Set}(a) \wedge P(a)$;
+  \texttt{fwd}, \texttt{bwd} use it}\\
+$A = B$ & \texttt{eqRefl g A}, \texttt{eqSym}, \texttt{eqTrans} & \texttt{rw thEq target th} rewrites\\
+\bottomrule
+\end{tabular}}
+
+\smallskip
+Example (in the same file): Russell's class is not a set. Assume
+$\mathrm{Set}(R)$ and split on $R \in R$; both cases end in $\bot$.
+\begin{lstlisting}[style=sml]
+val t_russell =
+  let
+    val R = CKappa (ClassBound vx (Neg (In (EVar vx) (EVar vx))))
+    val g = [Set R]
+    val a = In R R
+    val inCase =                           (* R in R  |-  Bot *)
+      let val th = hyp (a :: g) a
+      in negE (andE2 (fwd (kappa_iff R R) th)) th end
+    val outCase =                          (* ~ R in R  |-  Bot *)
+      let val g2 = Neg a :: g
+          val th = hyp g2 (Neg a)
+      in negE th (bwd (kappa_iff R R) (andI (hyp g2 (Set R)) th)) end
+  in
+    DefGen.verify "t_russell" (negI (cases g a inCase outCase))
+  end
+\end{lstlisting}
+
+\section{Writing a proof: a working method}
+\begin{enumerate}[nosep]
+\item Write the statement as an SML formula and decide the hypotheses list \texttt{g}.
+\item Build small sequents bottom-up with \texttt{hyp}, the definitions
+(\texttt{kappa\_iff}, \texttt{elem}, \texttt{unf}) and earlier theorems (\texttt{allE},
+\texttt{use}).
+\item Close the hypotheses with \texttt{impI} and the variables with \texttt{allI}, last
+introduced first.
+\item Give each finished theorem to \texttt{DefGen.verify}; a statement mismatch or a
+malformed derivation fails there.
+\item Use fresh names (\texttt{DefGen.fresh\_var ()}) for eigenvariables inside a proof, so
+they cannot clash with bound variables of definitions.
+\end{enumerate}
+
+\section{Commands you will use}
+{\small\begin{tabular}{@{}ll@{}}
+\texttt{bash tools/mktd1\_check.sh FILE.ML...} & check your proofs (heap saved on first use)\\
+\texttt{bash tools/check\_selected.sh --mktd1 NAME...} & re-check library theorems by name\\
+\texttt{bash tools/verify\_kernels.sh} & the project's full gate (several minutes)\\
+\end{tabular}}
+
+\smallskip
+Real proofs to read: \texttt{program/mktd1/library/*.ML}, e.g.\ \texttt{m\_type\_coinduction.ML}.
+Every library theorem, its statement and the axioms it uses are browsable at
+\url{https://obeliskproofassistant.github.io}.
+
+\section*{Where to go next}
+MKTD3 writes the same mathematics as typed proof terms in \texttt{.nbg} files; its tutorial is
+\texttt{docs/explain/tutorials/mktd3\_tutorial.pdf}. The exact definitions of all symbols are in
+\texttt{FACTBOOK.md}.
+\end{document}

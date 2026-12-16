@@ -1,5 +1,5 @@
 (* examples/tutorial/mktd1_first_steps.ML
-   Examples of the MKTD1 tutorial (docs/tutorials/mktd1_tutorial.tex).
+   Examples of the MKTD1 tutorial (docs/explain/tutorials/mktd1_tutorial.tex).
    Check:  bash tools/mktd1_check.sh examples/tutorial/mktd1_first_steps.ML *)
 local
   open GlobVar ThmWithPrf SeqKit

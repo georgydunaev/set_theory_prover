@@ -70,9 +70,9 @@ class Table(unittest.TestCase):
     def test_model_links_use_known_names(self):
         names = E.table()
         papers = (
-            list((ROOT / "docs/syntaxes").glob("*_syntax.tex"))
-            + list((ROOT / "docs/rules").glob("*_rules.tex"))
-            + list((ROOT / "docs/models").glob("*_model.tex"))
+            list((ROOT / "docs/reference/syntaxes").glob("*_syntax.tex"))
+            + list((ROOT / "docs/reference/rules").glob("*_rules.tex"))
+            + list((ROOT / "docs/reference/models").glob("*_model.tex"))
         )
         for paper in papers:
             text = paper.read_text()

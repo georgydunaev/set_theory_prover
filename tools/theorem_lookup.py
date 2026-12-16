@@ -61,7 +61,7 @@ def exported_records(directory, metadata, digests):
 
 
 def register_records():
-    path = PROVER / "docs/EVIDENCE_REGISTER.txt"
+    path = PROVER / "docs/generated/EVIDENCE_REGISTER.txt"
     kernel = None
     record = None
     for line_no, line in enumerate(path.read_text().splitlines(), 1):
@@ -77,7 +77,7 @@ def register_records():
             record[label] = value.strip()
     if record:
         yield record
-    path = PROVER / "docs/PROGRAM_FILES.md"
+    path = PROVER / "docs/generated/PROGRAM_FILES.md"
     for line_no, line in enumerate(path.read_text().splitlines(), 1):
         if line.startswith("| `"):
             name, role, description, loaders = line.strip("|").split("|", 3)

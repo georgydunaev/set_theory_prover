@@ -18,8 +18,8 @@ Reviewer: operator's local agent, 2026-12-03
 3. New files without the required `.dev.md`: `program/mktd3/odl/dependent_computation.ML`,
    `program/mktd3/odl/odl_module.ML`.
 4. Four new documents outside the single-source table of AGENTS.md section 1:
-   `docs/bootstrap/BOOTSTRAP.md`, `docs/bootstrap/BOOTSTRAP_CORRECTNESS.md`, `docs/bootstrap/COMPUTATION_CONTRACT.md`,
-   `docs/bootstrap/SELF_HOSTING_PLAN.md`. FACTBOOK.md section 11 (added in 211b7da) is written as a
+   `docs/reference/bootstrap/BOOTSTRAP.md`, `docs/reference/bootstrap/BOOTSTRAP_CORRECTNESS.md`, `docs/reference/bootstrap/COMPUTATION_CONTRACT.md`,
+   `docs/want/SELF_HOSTING_PLAN.md`. FACTBOOK.md section 11 (added in 211b7da) is written as a
    change log ("MKTD2 now defines ...") and uses internal labels a reader cannot resolve
    ("Record 232", "slice ac").
 
@@ -33,7 +33,7 @@ Reviewer: operator's local agent, 2026-12-03
 3. Write the two `.dev.md` files (invariants, `[WHY]` for each design choice).
 4. Fold the four documents into existing homes (model article for mathematics, `PROJECT.dev.md`
    for commands, `.dev.md` for invariants) or, if the operator keeps the bootstrap, into one
-   file; list removed documents in `docs/REMOVED_DOCUMENTS.md`. Rewrite FACTBOOK section 11 in
+   file. Rewrite FACTBOOK section 11 in
    the present tense, as definitions, without internal record/slice numbers.
 
 ## Done when

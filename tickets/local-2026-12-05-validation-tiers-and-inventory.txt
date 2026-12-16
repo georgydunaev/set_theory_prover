@@ -18,8 +18,8 @@ Dependencies and limits
 Inspect whether mktd1/library/incompleteness.ML is intentionally standalone before moving anything; preserve required historical artifacts.
 
 Requirements and research
-../docs/REQUIREMENTS.txt
-../docs/PHENOMENA_RESEARCH.txt
+../docs/want/REQUIREMENTS.txt
+../docs/explain/PHENOMENA_RESEARCH.txt
 
 Additional evidence from this run
 The full gate preserved the failing aggregate status, but its bad() helper

@@ -1,0 +1,121 @@
+% set_theory_prover/docs/reference/rules/base_rules.tex
+% Source of truth: program/base/base_kernel.ML. Build and publish: bash tools/build_models.sh --publish
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,stmaryrd,booktabs,enumitem,array}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
+\newcommand{\sitelink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
+\newcommand{\sourcefile}[2]{\href{https://github.com/georgydunaev/set_theory_prover/blob/main/#1}{\code{#2}}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\ab}[1]{\mathrm{#1}}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}{Theorem}
+
+\title{Derivation Rules of BASE}
+\author{Obelisk project (set\_theory\_prover)}
+\providecommand{\modelcommit}{(unknown)}
+\providecommand{\modeldate}{\today}
+\date{Describes the code at commit \code{\modelcommit}, \modeldate}
+
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{abstract}
+BASE has seven axioms of logic, nine axioms of class theory and four inference rules. There is no
+axiom schema: where a schema would range over formulas, the axiom has a metavariable and one rule
+puts any formula for it. Language: \sitelink{syntaxes/base_syntax.pdf}{\emph{Syntax of BASE}};
+soundness: \sitelink{models/base_model.pdf}{\emph{Models of BASE}}.
+\end{abstract}
+
+\section{Theorems and rules}
+
+A theorem is a value of the abstract type \code{BaseKernel.thm} of
+\sourcefile{program/base/base_kernel.ML}{program/base/base\_kernel.ML}: a formula without
+hypotheses, $\vdash\varphi$. The only ways to obtain one are to take an axiom by name
+(\code{axiom}) and the four rules
+\[
+\frac{\vdash\varphi\to\psi\qquad\vdash\varphi}{\vdash\psi}\ \textsc{mp}
+\qquad
+\frac{\vdash\varphi}{\vdash\forall x.\,\varphi}\ \textsc{gen}
+\]
+\[
+\frac{\vdash\varphi}{\vdash\varphi[t/x]}\ \textsc{inst\_term}
+\qquad
+\frac{\vdash\varphi}{\vdash\varphi[\psi/F(x_1,\dots,x_n)]}\ \textsc{inst\_meta}
+\]
+\textsc{mp} requires the two formulas $\varphi$ to be identical. \textsc{gen} has no side condition,
+because a theorem has no hypotheses. \textsc{inst\_term} checks that $t$ is well formed and has no
+unbound bound variable. \textsc{inst\_meta} checks that $\psi$ is well formed, that the $x_i$ are
+distinct, and that $F$ occurs in $\varphi$ only with $n$ arguments.
+
+\section{Axioms of logic}
+
+$P$, $Q$, $R$ are metavariables without arguments, $F$ has one argument.
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\code{weakening} & $P\to(Q\to P)$ \\
+\code{frege} & $(P\to(Q\to R))\to((P\to Q)\to(P\to R))$ \\
+\code{double\_negation} & $\neg\neg P\to P$ \\
+\code{instantiation} & $(\forall x.\,F(x))\to F(y)$ \\
+\code{quantified\_implication} & $(\forall x.\,(P\to F(x)))\to(P\to\forall x.\,F(x))$ \\
+\code{refl} & $x=x$ \\
+\code{leibniz} & $x=y\to(F(x)\to F(y))$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+In \code{quantified\_implication} the usual condition ``$x$ is not free in $P$'' needs no check:
+$P$ has no argument, so no formula put for it can refer to the bound $x$.
+
+\section{Axioms of class theory}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\code{extensionality} & $\forall a\,\forall b.\,((\forall x.\,(x\in a\leftrightarrow x\in b))\to a=b)$ \\
+\code{comprehension\_elim} & $\forall x.\,(x\in\{y\mid F(y)\}\to F(x))$ \\
+\code{comprehension\_intro} & $\forall_S x.\,(F(x)\to x\in\{y\mid F(y)\})$ \\
+\code{set\_exists} & $\exists x.\,\ab{Set}(x)$ \\
+\code{replacement} & $\forall f.\,(\ab{SingleValued}(f)\to\forall_S a.\,\ab{Set}(f[a]))$ \\
+\code{union} & $\forall_S a.\,\ab{Set}(\bigcup a)$ \\
+\code{regularity} & $\forall a.\,((\exists u.\,u\in a)\to\exists u{\in}a.\,\neg\exists x.\,(x\in u\wedge x\in a))$ \\
+\code{global\_choice} & $\forall_S x.\,((\exists y.\,y\in x)\to\varepsilon(x)\in x)$ \\
+\code{tarski} & $\forall_S x\,\exists_S u.\,(x\in u\wedge\ab{ClassUniverse}(u))$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+The two axioms of comprehension are the comprehension of Morse and Kelley: the formula put for $F$ may quantify
+over all classes. They are the only axioms of class theory with a metavariable. Together they give
+$\forall x.\,(x\in\{y\mid F(y)\}\leftrightarrow\ab{Set}(x)\wedge F(x))$, the theorem \code{comprehension};
+that every element of a class is a set is the definition of $\ab{Set}$. No axiom is a conjunction: several short axioms are stated in place of a long one. The conjunction in \code{tarski} speaks about one $u$ and cannot be split.
+
+\begin{remark}[What is left out]
+There is no axiom of separation, pairing, power set or infinity. \code{set\_exists} is needed: every other
+axiom that speaks about sets starts with a set that is already there, so a structure whose only class is empty
+satisfies all the others. \code{tarski} puts each set $x$ in a set $u$ that contains every subclass of $x$,
+$\mathcal{P}x$, $\{x\}$ and $\omega$. So $\emptyset$ and $\omega$ are sets. For sets $x$ and $y$, the pair $\langle 0,x\rangle$ is thus a set (it lies in the $u$ of $x$),
+and so is $\langle 1,y\rangle$. So $\{\langle 0,x\rangle,\langle 1,y\rangle\}$ is a single-valued class, and \code{replacement} on $\{0,1\}$
+gives the set $\{x,y\}$. Pairing, power set and separation are proved in this way in \code{base\_pairs.ML}, and also that $\emptyset$ and $\omega$ are sets. We do not claim that the
+remaining axioms are independent of each other.
+\end{remark}
+
+\section{Derived rules and theorems}
+
+\sourcefile{program/base/base_deduction.ML}{program/base/base\_deduction.ML} derives natural deduction
+from the kernel, and \sourcefile{program/base/base_theorems.ML}{program/base/base\_theorems.ML} proves
+a few theorems; both are outside the trusted base. The theorems are listed on the
+\sitelink{BASE/outline.html}{BASE outline}. One of them, \code{class\_term\_unique}, says
+\[
+\vdash\forall c.\,\big((\forall x.\,(x\in c\leftrightarrow\ab{Set}(x)\wedge F(x)))\to c=\{y\mid F(y)\}\big):
+\]
+together with \code{comprehension}, $\{y\mid F(y)\}$ is the only class with these elements, for every
+formula $F$.
+\end{document}

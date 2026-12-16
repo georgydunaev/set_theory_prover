@@ -1,7 +1,7 @@
 /-!
 # Syntax of the MKTD3 reference calculus
 
-Lean counterpart of `docs/models/mktd3_model.tex`, Section "Syntax", with the following representation choices:
+Lean counterpart of `docs/reference/models/mktd3_model.tex`, Section "Syntax", with the following representation choices:
 
 * de Bruijn indices: capture (the bug fixed in `9e2b715`) cannot be expressed;
 * variables `var i` and constants `const c` are different constructors: a local binder can never

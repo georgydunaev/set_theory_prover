@@ -10,7 +10,7 @@ Case (d), `InT` with an unchecked general definition, is covered by `tests/kerne
 (2026-12-14): the kernel refuses it directly, through aliases of the definition, under other rules, in
 proof aliases and in named theorems, also in `derive` and `check`.
 Plan item 4, partly: the theorem "Syntactic conservativity of checked definitions" in
-`docs/rules/mktd1_rules.tex` claimed more than its proof shows (the translation does not commute with
+`docs/reference/rules/mktd1_rules.tex` claimed more than its proof shows (the translation does not commute with
 `Omnis`). It is now limited to formulas without quotations. Conservativity with quotations is open.
 **Labels:** goals-2026-11-30, priority:high, repo:set_theory_prover, MKTD1, reflection, metatheory, soundness
 
@@ -20,7 +20,7 @@ FACTBOOK §2 describes the reflection layer of MKTD1: the theory ℱ of formulas
 rules `Omnis` (from a derivation of `(W, Γ ⊢ φ)` infer `(ℱ, [] ⊢ Holds(W, Γ ⊢ φ))`), `Credo` (from
 `(ℱ, [] ⊢ Holds(S))` infer `S`) and `InT` (`rul_in_t`: from a derivation of `(ℱ, Γ ⊢ φ)` *derived
 without Omnis, Credo and unchecked general definitions*, infer `(𝒯, Γ ⊢ φ)`). The model article
-`docs/models/mktd1_model.tex` contains the intended semantic argument; nothing checks it in a
+`docs/reference/models/mktd1_model.tex` contains the intended semantic argument; nothing checks it in a
 kernel, and one step of it is exactly where a circularity could hide.
 
 ## Problem
@@ -73,7 +73,7 @@ kernel, and one step of it is exactly where a circularity could hide.
    `mktd1_model.tex` reviewed by a second reader (record name/date in the article), and add the
    missing Lean 4 evidence row per ticket #8125 plan: model the plain-derivation fragment and
    check the induction step cases for Omnis and Credo there, stating the model/code gap.
-4. **Conservativity statement.** Draft, in `docs/models/`, the precise conjecture: "for every
+4. **Conservativity statement.** Draft, in `docs/reference/models/`, the precise conjecture: "for every
    closed 𝒯-sequent S, if ℱ ⊢ Holds(⌜S⌝) is derived [under conditions X], then 𝒯 ⊢ S", with X
    determined by step 1; mark it experimental until proved (goal 5 wording).
 
@@ -94,7 +94,7 @@ kernel, and one step of it is exactly where a circularity could hide.
 
 ## References
 
-- FACTBOOK.md §2 (lines ~140–165) and §3; docs/models/mktd1_model.tex lines ~116, 129, 480, 489–520.
+- FACTBOOK.md §2 (lines ~140–165) and §3; docs/reference/models/mktd1_model.tex lines ~116, 129, 480, 489–520.
 - AstraTasks/ASTRA-03, ASTRA-04 (definition conservativity), ASTRA-08 (unapproved kernel additions).
 - Tickets #8125 (evidence plan), #8156 (normalization core), #8114 (shared axiom list),
   local-2026-12-05-independent-core-replay.txt (replay must cover these rules eventually).

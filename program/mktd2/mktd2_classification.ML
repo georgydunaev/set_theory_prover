@@ -1,7 +1,7 @@
 (**
   set_theory_prover/program/mktd2/mktd2_classification.ML
   Which records and signature constants of the shared kernel belong to MKTD2
-  (docs/rules/mktd2_rules.tex, GitLab #8231). Used by the strict report
+  (docs/reference/rules/mktd2_rules.tex, GitLab #8231). Used by the strict report
   (tools/mktd2_strict_report.ML), by the page references (mktd3_symbol_references.ML: a record of
   MKTD2 has its page under MKTD2/) and by the MKTD2 outline (MKTD2_html_generator.ML).
   Loaded after verified_theorems.ML.

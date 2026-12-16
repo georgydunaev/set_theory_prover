@@ -15,7 +15,7 @@ local
   val _ = List.app (fn (n, p) => check ("axiom " ^ n) (closed p andalso K.concl (K.axiom n) = p)) axioms
   val _ = check "comprehension is the only principle of the theory with a metavariable"
     (List.map #1 (List.filter (not o meta_free o #2) axioms) = ["comprehension_elim", "comprehension_intro"])
-  (* a finite conjunction, also under quantifiers, is split into several axioms (docs/decisions.txt, small-axioms).
+  (* a finite conjunction, also under quantifiers, is split into several axioms (docs/decided/decisions.txt, small-axioms).
      A conjunction under an existential quantifier cannot be split: the parts would lose the common witness. *)
   fun conjunction p =
     case p of

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate docs/EVIDENCE_REGISTER.txt: for every kernel rule, the evidence that it is checked
+"""Generate docs/generated/EVIDENCE_REGISTER.txt: for every kernel rule, the evidence that it is checked
 correctly (GitLab #8125, goal 2 of GOALS.txt).
 
 Rows are taken from the kernels themselves, so a new rule gets a row without editing this file:
@@ -34,7 +34,7 @@ SYNTAX = ROOT / "program" / "mktd3/kernel/dependent_syntax.ML"
 SLICES = ROOT / "tests" / "sml_slices"
 LIB1 = ROOT / "program" / "mktd1" / "library"
 LIB2 = sorted((ROOT / "program" / "mktd3").glob("library_*.ML"))
-OUT = ROOT / "docs" / "EVIDENCE_REGISTER.txt"
+OUT = ROOT / "docs" / "generated" / "EVIDENCE_REGISTER.txt"
 
 LEAN1 = "formal/lean/ObeliskModels/MKTD1/"
 LEAN2 = "formal/lean/ObeliskModels/MKTD3/"
@@ -260,7 +260,7 @@ def main(argv):
         return 1
     if "--check" in argv:
         if not OUT.exists() or OUT.read_text(encoding="utf-8") != text:
-            print("docs/EVIDENCE_REGISTER.txt is stale; run python3 tools/evidence_register.py")
+            print("docs/generated/EVIDENCE_REGISTER.txt is stale; run python3 tools/evidence_register.py")
             return 1
         print("OK: evidence register up to date")
         return 0

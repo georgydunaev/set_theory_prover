@@ -134,7 +134,7 @@ struct
     (* [WHY] Prop is the sort of propositions, not a type of truth values: atoms are
        Prop-valued (In x y : Prop), and True / False are the only truth constants (top and
        bottom).  The lower-case true / false, used only to write atoms as Id(Prop, a, true),
-       were removed on 2026-11-24 (docs/models/mktd3_model.tex, M1). *)
+       were removed on 2026-11-24 (docs/reference/models/mktd3_model.tex, M1). *)
     ("True", TProp),
     ("False", TProp),
     ("EmptySet", TClass),

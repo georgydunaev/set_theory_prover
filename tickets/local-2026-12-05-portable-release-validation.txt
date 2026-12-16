@@ -18,8 +18,8 @@ Dependencies and limits
 Update #8169 implementation rather than building a second workspace framework; depends on R07 for full E1 acceptance.
 
 Requirements and research
-../docs/REQUIREMENTS.txt
-../docs/PHENOMENA_RESEARCH.txt
+../docs/want/REQUIREMENTS.txt
+../docs/explain/PHENOMENA_RESEARCH.txt
 
 Report provenance repair
 A matching source receipt alone previously allowed a stale index beside a

@@ -1,0 +1,292 @@
+% set_theory_prover/docs/reference/models/mktd3_model.tex
+% Set-theoretic models and semantic soundness of MKTD3 (models only; syntax is in
+% docs/reference/syntaxes/mktd3_syntax.tex and derivation rules in docs/reference/rules/mktd3_rules.tex).
+% Build and publish: bash tools/build_models.sh --publish
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,stmaryrd,booktabs,enumitem,array}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
+\newcommand{\modellink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
+\newcommand{\sitelink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
+\newcommand{\indexentry}[1]{\modellink{MKTD1/entries.html\##1}{\ifmmode\text{\nolinkurl{#1}}\else\nolinkurl{#1}\fi}}
+\newcommand{\sourcefile}[2]{\href{https://github.com/georgydunaev/set_theory_prover/blob/main/#1}{\code{#2}}}
+
+\newtheorem{definition}{Definition}
+\newtheorem{theorem}{Theorem}
+\newtheorem{remark}{Remark}
+\newcommand{\LargeType}[1]{\mathsf{LargeType}_{#1}}
+\newcommand{\Small}[1]{\mathsf{SmallType}_{#1}}
+\newcommand{\Prop}{\modellink{MKTD3/symbols/prop-sort.html}{\mathsf{Prop}}}
+\newcommand{\Set}{\modellink{MKTD3/symbols/SetSort.html}{\mathsf{Set}}}
+\newcommand{\Class}{\modellink{MKTD3/symbols/class-type.html}{\mathsf{Class}}}
+\newcommand{\Nat}{\modellink{MKTD3/symbols/Nat.html}{\mathsf{Nat}}}
+\newcommand{\Id}{\mathsf{Id}}
+\newcommand{\refl}{\mathsf{refl}}
+\newcommand{\fst}{\mathsf{fst}}
+\newcommand{\snd}{\mathsf{snd}}
+\newcommand{\natrec}{\mathsf{natrec}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\conv}{\equiv}
+
+\title{Models of MKTD3}
+\author{Obelisk project (set\_theory\_prover)}
+\providecommand{\modelcommit}{(unknown)}
+\providecommand{\modeldate}{\today}
+\date{Describes the code at commit \code{\modelcommit}, \modeldate}
+
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{abstract}
+This document presents the set-theoretic semantics of MKTD3: its two-tier cardinal arrangement
+combining an internal Morse--Kelley universe $(V_\kappa,\mathcal P(V_\kappa))$ (interpreting
+$\Set$, $\Class$ and the small universes $\Small n$) with an external sequence of strongly
+inaccessible cardinals $\lambda_0<\lambda_1<\cdots$ above $\kappa$ (interpreting $\LargeType i$),
+its proof-irrelevant interpretation of $\Prop$ and all dependent type and term formers, semantic
+verification of conversion, registered definitions and postulated axioms, and semantic typing
+soundness. The raw term grammar is defined in
+\sitelink{syntaxes/mktd3_syntax.pdf}{\emph{Syntax of MKTD3}} and the typing and conversion rules
+(with syntactic preservation analysis) in
+\sitelink{rules/mktd3_rules.pdf}{\emph{Derivation Rules of MKTD3}}.
+\end{abstract}
+
+\noindent\modellink{MKTD3/outline.html}{MKTD3 theorem outline} \quad
+\sitelink{syntaxes/mktd3_syntax.pdf}{MKTD3 syntax (PDF)} \quad
+\sitelink{rules/mktd3_rules.pdf}{MKTD3 rules (PDF)} \quad
+\sitelink{models/mktd1_model.pdf}{MKTD1 models (PDF)}
+
+\section{Two-hierarchy set-theoretic universe arrangement}
+
+We interpret the language of \sitelink{syntaxes/mktd3_syntax.pdf}{\emph{Syntax of MKTD3}} and the
+rules of \sitelink{rules/mktd3_rules.pdf}{\emph{Derivation Rules of MKTD3}} in ZFC extended by two
+layers of inaccessible cardinals:
+\begin{enumerate}[nosep]
+\item \emph{Internal set-and-class domain:} a strongly inaccessible cardinal $\kappa$ such that the
+      strongly inaccessible cardinals below $\kappa$ form an unbounded sequence
+      $\mu_0 < \mu_1 < \cdots < \kappa$. As in $M_\kappa$ of
+      \sitelink{models/mktd1_model.pdf}{\emph{Models of MKTD1}}, sets are elements of $V_\kappa$ and
+      classes are subsets $\mathcal P(V_\kappa)$, equipped with a choice function $c$ on non-empty
+      subsets of $V_\kappa$.
+\item \emph{External universe hierarchy:} a strictly increasing sequence of strongly inaccessible
+      cardinals $\kappa < \lambda_0 < \lambda_1 < \lambda_2 < \cdots$ above $\kappa$. Because
+      neither $V_\kappa$ nor $\mathcal P(V_\kappa)$ belongs to any internal stage $V_\mu$
+      ($\mu<\kappa$), the large type universes $\LargeType i$ that contain $\Set$, $\Class$ and
+      higher function spaces such as $\Class\to\Class$ cannot be interpreted inside $V_\kappa$ and
+      are instead interpreted by $V_{\lambda_i}$.
+\end{enumerate}
+
+\paragraph{Carriers of sorts and base types.}
+Take truth values as the von Neumann ordinals $0=\emptyset$ and $1=\{\emptyset\}$, writing
+$\ast=\emptyset$ for the unique proof witness of a true proposition ($1=\{\ast\}$):
+\[
+\llbracket\Prop\rrbracket = \{0,1\},\quad
+\llbracket\Nat\rrbracket = \omega,\quad
+\llbracket\Set\rrbracket = V_\kappa,\quad
+\llbracket\Class\rrbracket = \mathcal P(V_\kappa),\quad
+\llbracket\Small n\rrbracket = U_n = V_{\mu_n},\quad
+\llbracket\LargeType i\rrbracket = V_{\lambda_i}.
+\]
+Here $U_0 = V_{\mu_0}$ is the least Tarski universe of $M_\kappa$ (\indexentry{axm_tarski_universes},
+\indexentry{def_class_universe}) and $U_{n+1} = V_{\mu_{n+1}}$ is the least Tarski universe
+containing $U_n$. For any sort-checked type $A$, its element carrier $\mathrm{El}(\llbracket A\rrbracket)$
+is $\llbracket A\rrbracket$ itself (for $A:\Prop$, $\llbracket A\rrbracket\in\{\emptyset,\{\ast\}\}$,
+so false decodes to the empty carrier and true to the singleton $\{\ast\}$).
+
+\paragraph{Semantic satisfaction of sort axioms, smallness, and subsumption.}
+\begin{itemize}[nosep]
+\item \emph{Large sort axioms:} $\{0,1\},\omega,V_\kappa\in V_{\lambda_0}$,
+      $\mathcal P(V_\kappa)\in V_{\lambda_1}$ (in fact also in $V_{\lambda_0}$, though the calculus
+      conservatively assigns $\Class:\LargeType 1$), and $V_{\lambda_i}\in V_{\lambda_{i+1}}$.
+\item \emph{Small universe hierarchy and one-way subsumption:} $U_n = V_{\mu_n}\in V_{\mu_{n+1}} = U_{n+1}$;
+      $\omega,\{0,1\}\in V_{\mu_0}=U_0$; every proposition decodes to a subset of $\{\ast\}\in U_0$;
+      since each $\mu_m$ is strongly inaccessible, $U_m$ is closed under set-theoretic dependent
+      products, dependent sums, disjoint unions, finite sequences, binary trees and well-founded
+      W-trees over families in $U_m$; $U_m\subseteq U_n$ for $m\le n$; and
+      $U_m\subseteq V_\kappa\subseteq V_{\lambda_0}\subseteq V_{\lambda_i}$, validating one-way
+      subsumption from $\Small m$ into $\LargeType i$. Neither $V_\kappa$ nor $\mathcal P(V_\kappa)$
+      belongs to any $U_n$, matching the non-smallness of $\Set$ and $\Class$.
+\end{itemize}
+
+\section{Denotation of types and terms, and soundness of conversion}
+
+Let $\rho$ assign to each local variable $(x{:}A)\in C$ an element
+$\rho(x)\in\mathrm{El}(\llbracket A\rrbracket_\rho)$, and suppose every postulated constant
+$(c{:}A)\in\Sigma_0$ is assigned an element $\llbracket c\rrbracket\in\mathrm{El}(\llbracket A\rrbracket)$
+(verified in Section~\ref{sec:constants}). Direct acyclic defined constants $c:=t$ denote
+$\llbracket t\rrbracket$. Every term whose type is a proposition ($A:\Prop$) denotes $\ast=\emptyset$.
+For non-propositional terms and type formers, $\llbracket\cdot\rrbracket_\rho$ is defined
+compositionally using ambient ZFC ordered pairs $(a,b)$:
+\begin{itemize}[nosep]
+\item \emph{Arithmetic:} $\llbracket\underline k\rrbracket=k\in\omega$,
+      $\llbracket\mathsf{succ}\,t\rrbracket=\llbracket t\rrbracket+1$, and
+      $\llbracket\natrec(P,b_0,s_0,t)\rrbracket = r(\llbracket t\rrbracket)$ where
+      $r(0)=\llbracket b_0\rrbracket$ and $r(k+1)=\llbracket s_0\rrbracket(k)(r(k))$.
+\item \emph{Dependent products:} if $B$ has sort $\Prop$, $\llbracket\Pi x{:}A.\,B\rrbracket_\rho = 1$
+      iff $\llbracket B\rrbracket_{\rho[x\mapsto a]}=1$ for all
+      $a\in\mathrm{El}(\llbracket A\rrbracket_\rho)$, and $0$ otherwise; if $B$ has a computational
+      sort, it is the ZFC set of dependent functions $f$ on
+      $\mathrm{El}(\llbracket A\rrbracket_\rho)$ with
+      $f(a)\in\mathrm{El}(\llbracket B\rrbracket_{\rho[x\mapsto a]})$. For data functions,
+      $\llbracket\lambda x{:}A.\,t\rrbracket_\rho = (a\mapsto\llbracket t\rrbracket_{\rho[x\mapsto a]})$
+      and $\llbracket f\,u\rrbracket_\rho = \llbracket f\rrbracket_\rho(\llbracket u\rrbracket_\rho)$.
+\item \emph{Dependent sums:} if both $A$ and $B$ have sort $\Prop$,
+      $\llbracket\Sigma x{:}A.\,B\rrbracket_\rho = 1$ iff both equal $1$, else $0$; otherwise
+      $\{(a,b)\mid a\in\mathrm{El}(\llbracket A\rrbracket_\rho),\
+      b\in\mathrm{El}(\llbracket B\rrbracket_{\rho[x\mapsto a]})\}$, with
+      $\llbracket(t,u)\rrbracket=(\llbracket t\rrbracket,\llbracket u\rrbracket)$ and ambient
+      projections for $\fst,\snd$.
+\item \emph{Identity:} $\llbracket\Id_A(t,u)\rrbracket_\rho = 1$ if
+      $\llbracket t\rrbracket_\rho = \llbracket u\rrbracket_\rho$ and $0$ otherwise; both
+      $\refl\,t$ and $\mathsf{transport}(A,P,x,y,e,p)$ inhabit $\Prop$-types and denote $\ast$.
+\item \emph{Lists, sums, and binary trees:} $\llbracket\mathsf{List}(A)\rrbracket$ is the set of
+      finite sequences over $\mathrm{El}(\llbracket A\rrbracket)$ ($\mathsf{nil}=\langle\rangle$,
+      $\mathsf{cons}$ prepends, $\mathsf{listrec}$ recurses on length);
+      $\llbracket\mathsf{Sum}(A,B)\rrbracket = (\{0\}\times\mathrm{El}(\llbracket A\rrbracket))\cup(\{1\}\times\mathrm{El}(\llbracket B\rrbracket))$
+      ($\mathsf{inl},\mathsf{inr}$ tag with $0,1$, $\mathsf{sumrec}$ branches on tag);
+      $\llbracket\mathsf{Tree}(A)\rrbracket = \bigcup_{n\in\omega} T_n$ with
+      $T_0=\{0\}\times\mathrm{El}(\llbracket A\rrbracket)$ and
+      $T_{n+1}=T_n\cup(\{1\}\times(T_n\times T_n))$ ($\mathsf{treerec}$ recurses on minimal depth).
+\item \emph{W-types:} for $\mathsf{W}(A,B)$ at universe cardinal $\lambda\in\{\mu_m,\lambda_i\}$,
+      define transfinite stages $W_0=\emptyset$,
+      $W_{\alpha+1}=W_\alpha\cup\{(a,f)\mid a\in\mathrm{El}(\llbracket A\rrbracket),\
+      f:\mathrm{El}(\llbracket B\rrbracket(a))\to W_\alpha\}$, and
+      $W_\delta=\bigcup_{\alpha<\delta}W_\alpha$ at limit $\delta$, putting
+      $\llbracket\mathsf{W}(A,B)\rrbracket = W_\lambda$. Because every arity carrier lies in
+      $V_\lambda$ and $\lambda$ is regular, every $f:\mathrm{El}(\llbracket B\rrbracket(a))\to W_\lambda$
+      has bounded stage image in some $W_\alpha$ ($\alpha<\lambda$), so $W_\lambda$ is a fixed point
+      closed under $\llbracket\mathsf{sup}(A,B,x_0,s_0)\rrbracket = (\llbracket x_0\rrbracket,\llbracket s_0\rrbracket)$
+      with $W_\lambda\subseteq V_\lambda$, and $\mathsf{wrec}$ is defined by transfinite recursion
+      $r((a,f))=\llbracket e\rrbracket(a)(f)(r\circ f)$ on minimal stage rank.
+\item \emph{Local binding:}
+      $\llbracket\mathsf{let}\ x{:}A=t\ \mathsf{in}\ u\rrbracket_\rho = \llbracket u\rrbracket_{\rho[x\mapsto\llbracket t\rrbracket_\rho]}$.
+\end{itemize}
+Strong inaccessibility of each $\lambda_i$ (and $\mu_m$) ensures that dependent function spaces,
+dependent sums, finite sequences, tagged unions, binary trees and $W_{\lambda_i}$ remain inside
+$V_{\lambda_i}$ (with propositional domains/codomains contributing $\{\emptyset\}$ or $\{\ast\}\in V_{\lambda_0}$).
+
+\paragraph{Semantic soundness of conversion.}
+Structural induction on capture-avoiding substitution yields
+$\llbracket t[u/x]\rrbracket_\rho = \llbracket t\rrbracket_{\rho[x\mapsto\llbracket u\rrbracket_\rho]}$.
+Consequently every generating rule of $\conv$ holds as a set-theoretic equality of denotations:
+$\beta$ and $\zeta$ by the substitution lemma; $\eta$ by function extensionality on ZFC graphs;
+$\fst/\snd$ and the five recursor equations by the defining clauses of pairs and $r$; acyclic
+$\delta$-unfolding by definition; and $\mathsf{transport}(A,P,x,x,\refl\,x,p)\to p$ (as well as any
+recursor with $\Prop$-valued motive) by proof irrelevance ($\ast=\ast$).
+
+\section{Constants, registered definitions, and postulates}\label{sec:constants}
+
+\paragraph{Constants and registered definitions.}
+Interpret the class-theoretic constants of $\Sigma_0$ directly in the internal structure $M_\kappa$:
+$\modellink{MKTD3/symbols/in-pred.html}{\code{In}}$ as membership on $\mathcal P(V_\kappa)$
+($X\in V_\kappa\wedge X\in Y$), $\modellink{MKTD3/symbols/True.html}{\code{True}}=1$,
+$\modellink{MKTD3/symbols/False.html}{\code{False}}=0$,
+$\modellink{MKTD3/symbols/opair-op.html}{\code{DOPair}}$ and
+$\modellink{MKTD3/symbols/pr1-op.html}{\code{DunaevPr1}},
+\modellink{MKTD3/symbols/pr2-op.html}{\code{DunaevPr2}}$ as the Dunaev ordered pair and projections
+(\indexentry{def_dunaev_ordered_pair}, \indexentry{def_first_projection},
+\indexentry{def_second_projection}), $\modellink{MKTD3/symbols/CardLessEq.html}{\code{CardLessEq}}$
+as set-theoretic injection (\indexentry{def_card_less_eq}),
+$\modellink{MKTD3/symbols/universe-pred.html}{\code{Universe}}$ as \indexentry{def_class_universe},
+and $\modellink{MKTD3/symbols/choice.html}{\code{choice}}(A)$ as $c(A)$ for non-empty $A\subseteq V_\kappa$
+and $\emptyset$ otherwise (unconstrained constants not mentioned in postulates or definitions take
+any element of their carrier). For \code{DependentEval.definitionTable}:
+\begin{itemize}[nosep]
+\item \emph{Direct definitions} (\code{DefPred}, \code{DefType}, \code{DefOperator},
+      \code{DefClass}, \code{DefTerm}): well-defined by acyclicity of the table.
+\item \emph{Membership rewrites} (\code{DefMember}, \code{DefMemberTyped},
+      $z\in c\,\vec a\conv\delta(z,\vec a)$): interpret $c\,\vec a$ by
+      $\{z\in V_\kappa\mid\llbracket\delta(z,\vec a)\rrbracket=1\}\subseteq V_\kappa$. Equivalence
+      holds for all $z\in\mathcal P(V_\kappa)$ iff $\llbracket\delta(z,\vec a)\rrbracket=0$ whenever
+      $z\notin V_\kappa$, which is guaranteed by the load-time sethood guard
+      \code{membershipGuardViolation} (and for $\omega$ by taking the inductive class $Q=V_\kappa$).
+\item \emph{Pair-membership rewrites} (\code{DefPairMember},
+      $(x,y)_D\in\modellink{MKTD3/symbols/SigmaModel.html}{\code{SigmaModel}}(B)\conv\delta(x,y)$):
+      well-defined by injectivity of the Dunaev pair (\indexentry{thm_dunaev_first_projection},
+      \indexentry{thm_dunaev_second_projection}) and
+      falsity of $\delta(x,y)$ whenever $x$ or $y$ is a proper class.
+\end{itemize}
+In particular, \modellink{MKTD3/symbols/dom-op.html}{\code{Dom}} and
+\modellink{MKTD3/symbols/valof-op.html}{\code{ValOf}} evaluate fibre lookup with off-domain default
+$V_\kappa$ (distinguishing an absent fibre from a represented empty fibre $\emptyset$), while
+\modellink{MKTD3/symbols/PiGraph.html}{\code{PiGraph}}$(B)$ interprets the pure, total,
+single-valued set-graph dependent product (matching MKTD1 \indexentry{def_dependent_product} on set
+domains, whereas \modellink{MKTD3/symbols/PiModel.html}{\code{PiModel}}$(B)$ collects all sets
+satisfying the pointwise inclusion and admits every set when $\mathrm{Dom}(B)=\emptyset$).
+
+\paragraph{Satisfaction of all postulates in \code{globalTheoremContext}.}
+Every postulate $(c:A)\in\Sigma_0$ evaluates to $\llbracket A\rrbracket = 1$, hence is inhabited by
+$\ast\in\mathrm{El}(1)$:
+\begin{itemize}[nosep]
+\item \emph{Classical logic, funext, and proof irrelevance:}
+      \modellink{MKTD3/postulates/pst_dneg_elim.html}{\code{pst\_dneg\_elim}},
+      \modellink{MKTD3/postulates/pst_peirce.html}{\code{pst\_peirce}} and
+      \modellink{MKTD3/postulates/pst_false_elim.html}{\code{pst\_false\_elim}} hold because
+      $\llbracket\Prop\rrbracket=\{0,1\}$ is two-valued; \code{pst\_funext} holds because function
+      spaces denote ZFC function graphs and $\Id$ denotes equality; \code{pst\_proof\_irrelevance}
+      holds because all proof terms denote $\ast$.
+\item \emph{Morse--Kelley, Tarski, and global choice axioms:}
+      \modellink{MKTD3/axioms/axm_extensionality.html}{\code{axm\_extensionality}},
+      \modellink{MKTD3/axioms/axm_heredity.html}{\code{axm\_heredity}},
+      \modellink{MKTD3/axioms/axm_exponent.html}{\code{axm\_exponent}},
+      \modellink{MKTD3/axioms/axm_regularity.html}{\code{axm\_regularity}},
+      \modellink{MKTD3/axioms/axm_omega_set.html}{\code{axm\_omega\_set}},
+      \modellink{MKTD3/axioms/axm_pair_set.html}{\code{axm\_pair\_set}},
+      \modellink{MKTD3/axioms/axm_union_set.html}{\code{axm\_union\_set}},
+      \modellink{MKTD3/axioms/axm_tarski_universes.html}{\code{axm\_tarski\_universes}} and
+      \modellink{MKTD3/axioms/axm_global_choice.html}{\code{axm\_global\_choice}} hold in
+      $M_\kappa=(V_\kappa,\mathcal P(V_\kappa))$ by the same verification as in
+      \sitelink{models/mktd1_model.pdf}{\emph{Models of MKTD1}}.
+\item \emph{Peano, ordinal, cardinal, and Dunaev-pair postulates:} the Peano postulates hold on
+      $\omega$; ordinal postulates hold for von Neumann ordinals below $\kappa$
+      ($\mathrm{On}^{M_\kappa}=\kappa$); cardinal postulates hold because
+      $\modellink{MKTD3/symbols/card-op.html}{\code{CardOf}}(\omega)=\omega$,
+      $\modellink{MKTD3/symbols/card-op.html}{\code{CardOf}}(\kappa)=\kappa$, and
+      $\modellink{MKTD3/symbols/card-op.html}{\code{CardOf}}(K)\subseteq\kappa\ne V_\kappa$; and
+      \modellink{MKTD3/postulates/pst_dunaev_pr1.html}{\code{pst\_dunaev\_pr1}},
+      \modellink{MKTD3/postulates/pst_dunaev_pr2.html}{\code{pst\_dunaev\_pr2}} hold for all subsets
+      of $V_\kappa$ (\indexentry{thm_dunaev_first_projection},
+      \indexentry{thm_dunaev_second_projection}).
+\end{itemize}
+
+\section{Semantic typing soundness and relative-consistency scope}
+
+Call $\rho$ \emph{typed for $C$} if $\rho(x)\in\mathrm{El}(\llbracket A\rrbracket_\rho)$ for every
+$(x{:}A)\in C$.
+
+\begin{theorem}[Semantic soundness of the reference typing rules]
+If $C\vdash t\Rightarrow A$ or $C\vdash t\Leftarrow A$ in $\Sigma_0$, then for every assignment
+$\rho$ typed for $C$, $\llbracket t\rrbracket_\rho\in\mathrm{El}(\llbracket A\rrbracket_\rho)$ (and
+if $A$ is a sort $s\in\mathcal S$, $\llbracket t\rrbracket_\rho\in\llbracket s\rrbracket$). In
+particular, no closed term checks against $\modellink{MKTD3/symbols/False.html}{\code{False}}$ in
+$\Sigma_0$.
+\end{theorem}
+\begin{proof}
+By structural induction on the typing derivation. Variables and constants hold by typedness of
+$\rho$ and Section~\ref{sec:constants}; sorts, base types, smallness and one-way subsumption by
+Section~1; $\Pi$, $\Sigma$, $\lambda$, application, pairs and projections by the function-space and
+Cartesian-product clauses together with the semantic substitution lemma and strong-inaccessibility
+closure; $\refl$ and $\mathsf{transport}$ because semantic conversion gives
+$\llbracket u\rrbracket=\llbracket v\rrbracket$ and $\llbracket P\,x\rrbracket=\llbracket P\,y\rrbracket$,
+each inhabited by $\ast$; the five recursors and constructors by induction on $\omega$, list length,
+sum tag, tree depth, and W-stage ordinal $\alpha<\lambda$; $\mathsf{let}$ by the substitution lemma
+under the typed extension $\rho[x\mapsto\llbracket t\rrbracket_\rho]$; and conversion checking
+because $A\conv B$ implies $\llbracket A\rrbracket_\rho=\llbracket B\rrbracket_\rho$. Since
+$\mathrm{El}(\llbracket\code{False}\rrbracket)=\mathrm{El}(0)=\emptyset$, no closed term can inhabit
+\code{False}.
+\end{proof}
+
+\paragraph{Limits and remaining metatheoretic questions.}
+This model argument establishes semantic soundness of the mathematical typing rules in ZFC assuming
+$\kappa$ (inaccessible limit of inaccessibles) together with the external inaccessible sequence
+$\lambda_0<\lambda_1<\cdots$ above $\kappa$ (a stronger cardinal hypothesis than the single-$\kappa$
+assumption sufficient for MKTD1 and MKTD2). It does not prove full syntactic subject reduction or
+strong normalization (which fails for unrestricted membership rewrites and remains open for the
+acyclic core via CIC translation, \#8156), nor does it provide a machine-checked proof that the SML
+implementation \sourcefile{program/mktd3/kernel/dependent_typechecker.ML}{dependent\_typechecker.ML} and
+the \code{.nbg} elaborator implement the mathematical specification without discrepancy
+(\code{docs/EVIDENCE\_REGISTER.txt}).
+
+\end{document}

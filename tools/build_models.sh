@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Build the papers on the syntaxes (docs/syntaxes/{nbgt,mktd1,mktd2,mktd3}_syntax.tex), derivation
-# rules (docs/rules/*_rules.tex), semantic models (docs/models/*_model.tex) and categorical
-# semantics notes (docs/models/*_categorical_semantics.tex) of NBGT, BASE, MKTD1, MKTD2, MKTD3.
-# With --papers: the papers docs/papers/<part>/*.tex instead.
+# Build the papers on the syntaxes (docs/reference/syntaxes/{nbgt,mktd1,mktd2,mktd3}_syntax.tex), derivation
+# rules (docs/reference/rules/*_rules.tex), semantic models (docs/reference/models/*_model.tex) and categorical
+# semantics notes (docs/reference/models/*_categorical_semantics.tex) of NBGT, BASE, MKTD1, MKTD2, MKTD3.
+# With --papers: the papers docs/explain/papers/<part>/*.tex instead.
 #   --publish  copy the PDFs to ../obeliskproofassistant.github.io/{syntaxes,rules,models,catmodels}/
 #              and remove the retired ../obeliskproofassistant.github.io/articles/ copies (the PDF lane,
 #              tools/publish_pdfs_detached.sh, commits these directories)
@@ -11,7 +11,7 @@
 #   --rocq     also build the Rocq development aid formal/rocq with coqc.
 #   With --lean or --rocq, formal/gen_typetheory.py --check first compares the generated
 #   TypeTheory model with the constructors of program/mktd1/kernel/typetheory.ML.
-#   --papers   build the papers docs/papers/<part>/*.tex and nothing else (every file with a \documentclass; new papers
+#   --papers   build the papers docs/explain/papers/<part>/*.tex and nothing else (every file with a \documentclass; new papers
 #              need no registration here). A paper that fails does not stop the others: the exit
 #              code is 3 and --publish still publishes the rest, with a generated papers/index.html.
 # Usage: bash tools/build_models.sh [--papers] [--publish] [--lean] [--rocq]
@@ -49,7 +49,7 @@ fi
 # the .tex files, so it cannot go stale. The .tex files read it as \modelcommit and \modeldate.
 COMMIT="$(git -C "$ROOT" rev-parse --short HEAD)"
 CDATE="$(git -C "$ROOT" log -1 --format=%cs HEAD)"
-if [ -n "$(git -C "$ROOT" status --porcelain -- docs/syntaxes docs/rules docs/models docs/papers program)" ]; then COMMIT="$COMMIT+"; fi
+if [ -n "$(git -C "$ROOT" status --porcelain -- docs/reference/syntaxes docs/reference/rules docs/reference/models docs/explain/papers program)" ]; then COMMIT="$COMMIT+"; fi
 
 build_dir() {
   local dir="$1"; shift
@@ -73,13 +73,13 @@ build_paper() {
       "\\def\\modelcommit{$COMMIT}\\def\\modeldate{$CDATE}\\input{$1.tex}" >/dev/null || return 1
   done
 }
-# A paper is docs/papers/<part>/<name>.tex (the parts: tools/site_sections.py); common.tex and the
-# other shared files stay in docs/papers, which TEXINPUTS adds to the search path.
+# A paper is docs/explain/papers/<part>/<name>.tex (the parts: tools/site_sections.py); common.tex and the
+# other shared files stay in docs/explain/papers, which TEXINPUTS adds to the search path.
 build_papers() {
   local dir m failed=""
-  export TEXINPUTS="$ROOT/docs/papers:${TEXINPUTS:-}"
-  for dir in "$ROOT"/docs/papers/*/; do
-    cd "$dir"; dir="docs/papers/$(basename "$dir")"
+  export TEXINPUTS="$ROOT/docs/explain/papers:${TEXINPUTS:-}"
+  for dir in "$ROOT"/docs/explain/papers/*/; do
+    cd "$dir"; dir="docs/explain/papers/$(basename "$dir")"
     echo "== LaTeX: $dir"
     for m in $(grep -ls '^\\documentclass' ./*.tex | sed 's|^\./||; s|\.tex$||' | sort); do
       rm -f "$m.pdf"
@@ -88,10 +88,10 @@ build_papers() {
     done
     rm -f ./*.aux ./*.log ./*.out ./*.toc
   done
-  python3 "$ROOT/tools/math_entries.py" --check "$ROOT/docs/papers" || true   # a report, never a gate
+  python3 "$ROOT/tools/math_entries.py" --check "$ROOT/docs/explain/papers" || true   # a report, never a gate
   if [ "$PUBLISH" = 1 ]; then
-    python3 "$ROOT/tools/papers_index.py" "$ROOT/docs/papers" "$ROOT/../obeliskproofassistant.github.io/papers"
-    python3 "$ROOT/tools/math_entries.py" "$ROOT/docs/papers" "$ROOT/../obeliskproofassistant.github.io"
+    python3 "$ROOT/tools/papers_index.py" "$ROOT/docs/explain/papers" "$ROOT/../obeliskproofassistant.github.io/papers"
+    python3 "$ROOT/tools/math_entries.py" "$ROOT/docs/explain/papers" "$ROOT/../obeliskproofassistant.github.io"
   fi
   [ -z "$failed" ] || { echo "papers that failed:$failed"; return 3; }
 }
@@ -100,19 +100,19 @@ if [ "$PAPERS" = 1 ]; then
   exit "$rc"
 fi
 
-build_dir docs/syntaxes nbgt_syntax base_syntax mktd1_syntax mktd2_syntax mktd3_syntax
-build_dir docs/rules nbgt_rules base_rules mktd1_rules mktd2_rules mktd3_rules
-build_dir docs/models nbgt_model base_model mktd1_model mktd2_model mktd3_model \
+build_dir docs/reference/syntaxes nbgt_syntax base_syntax mktd1_syntax mktd2_syntax mktd3_syntax
+build_dir docs/reference/rules nbgt_rules base_rules mktd1_rules mktd2_rules mktd3_rules
+build_dir docs/reference/models nbgt_model base_model mktd1_model mktd2_model mktd3_model \
   categorical_definitions nbgt_categorical_semantics base_categorical_semantics mktd1_categorical_semantics mktd2_categorical_semantics mktd3_categorical_semantics
 
 if [ "$PUBLISH" = 1 ]; then
   SITE="$ROOT/../obeliskproofassistant.github.io"
   mkdir -p "$SITE/syntaxes" "$SITE/rules" "$SITE/models" "$SITE/catmodels"
-  cp "$ROOT"/docs/syntaxes/mktd{1,2,3}_syntax.pdf "$ROOT"/docs/syntaxes/{nbgt,base}_syntax.pdf "$SITE/syntaxes/"
-  cp "$ROOT"/docs/rules/mktd{1,2,3}_rules.pdf "$ROOT"/docs/rules/{nbgt,base}_rules.pdf "$SITE/rules/"
-  cp "$ROOT"/docs/models/mktd{1,2,3}_model.pdf "$ROOT"/docs/models/{nbgt,base}_model.pdf "$SITE/models/"
-  cp "$ROOT"/docs/models/mktd{1,2,3}_categorical_semantics.pdf \
-    "$ROOT"/docs/models/{nbgt,base}_categorical_semantics.pdf "$ROOT"/docs/models/categorical_definitions.pdf "$SITE/catmodels/"
+  cp "$ROOT"/docs/reference/syntaxes/mktd{1,2,3}_syntax.pdf "$ROOT"/docs/reference/syntaxes/{nbgt,base}_syntax.pdf "$SITE/syntaxes/"
+  cp "$ROOT"/docs/reference/rules/mktd{1,2,3}_rules.pdf "$ROOT"/docs/reference/rules/{nbgt,base}_rules.pdf "$SITE/rules/"
+  cp "$ROOT"/docs/reference/models/mktd{1,2,3}_model.pdf "$ROOT"/docs/reference/models/{nbgt,base}_model.pdf "$SITE/models/"
+  cp "$ROOT"/docs/reference/models/mktd{1,2,3}_categorical_semantics.pdf \
+    "$ROOT"/docs/reference/models/{nbgt,base}_categorical_semantics.pdf "$ROOT"/docs/reference/models/categorical_definitions.pdf "$SITE/catmodels/"
   rm -f "$SITE"/articles/mktd{1,2,3}_model.pdf
   rmdir "$SITE/articles" 2>/dev/null || true
   echo "copied PDFs to $SITE/{syntaxes,rules,models,catmodels}"

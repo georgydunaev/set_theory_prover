@@ -18,7 +18,7 @@ Status: in progress; task creation and baseline setup are not mathematical compl
    review; **ASTRA-02**, **ASTRA-03**, and **ASTRA-04** must expose unproved hypotheses
    rather than force the requested theorem to hold.
 5. **ASTRA-06** is closed: the union theorem does not follow from the kernel's size axiom without Tarski's
-   axiom (`docs/papers/math/union_and_size.tex`).
+   axiom (`docs/explain/papers/math/union_and_size.tex`).
 6. Remaining book tasks: F02, F04, F03, then F05, as recommended by their README.
 
 ## New work prompted by inspection

@@ -342,7 +342,7 @@ In judgements D; C ⊢ e : T:
    (A, B)     Dunaev pair (entry def_dunaev_ordered_pair); defined for all classes, also proper ones.
    opairK(a, b)  Kuratowski pair {{a, a}, {a, b}} (entry def_kuratowski_pair); sets only.
    [], [A], [A, B]   class lists (entry def_class_lists); [A, B] = (A, B).
-   What these words mean: docs/glossary.txt (the glossary is the single source for
+   What these words mean: docs/reference/glossary.txt (the glossary is the single source for
    meanings; this file only fixes notation).
 
 ================================================================================

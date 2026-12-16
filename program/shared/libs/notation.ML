@@ -472,7 +472,7 @@ val s_eps_class =       g_greek_lunate_epsilon_symbol;
 val s_sub      = addws g_subset_of_or_equal_to;
 val s_pow      = addws g_math_script_cap_p; (*https://symbl.cc/en/1D4AB/*)
 
-(* [WHY] D3, docs/decisions.txt "symbol-names": a defined symbol (TpSymbol / CpSymbol) is
+(* [WHY] D3, docs/decided/decisions.txt "symbol-names": a defined symbol (TpSymbol / CpSymbol) is
    identified by an ASCII name; how it looks comes from this table, keyed by that name.
    Between g : a binary symbol printed as  a g b  (g carries its own spacing), bracketed when
                nested.

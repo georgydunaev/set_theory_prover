@@ -376,7 +376,7 @@ struct
     }
   end
 
-  (* Complete table of the theorem records (count: docs/MKTD3_AXIOM_FOOTPRINT.txt) *)
+  (* Complete table of the theorem records (count: docs/generated/MKTD3_AXIOM_FOOTPRINT.txt) *)
   (* [WHY] #8231 (operator 2026-12-09): induction for the strict W data of MKTD2
      (DependentEval.strictWDefinitions), derived from the MKTD3 records by renaming the W
      constants and pst_funext (pst_funext_small, #8233); the proofs are the same terms over small arities. *)

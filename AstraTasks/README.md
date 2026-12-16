@@ -21,7 +21,7 @@ git remotes, credentials, containers or scanning tools; that work stays with oth
 
 - Keep commits to one topic, with a descriptive message; commit task records separately from code and documentation. Do not rewrite published history.
 - Before committing, inspect `git ls-files ':(attr:merge=generated)'` and the staged paths. Generated reports belong to the regeneration workflow, unless the user explicitly requests their commit.
-- The operator's keep-everything decision of 2026-12-03 covers only Astra's work of that day and its tickets (`docs/decisions.txt`, `astra-2026-12-03`). Elsewhere AGENTS.md principle 5 holds: dead code and stale notes are deleted (git keeps history); live definitions are hidden, not deleted.
+- The operator's keep-everything decision of 2026-12-03 covers only Astra's work of that day and its tickets (`docs/decided/decisions.txt`, `astra-2026-12-03`). Elsewhere AGENTS.md principle 5 holds: dead code and stale notes are deleted (git keeps history); live definitions are hidden, not deleted.
 - Do not write "verified", "proved" or "complete" unless you ran the check named in the task.
   Paper arguments are called "paper proof" until a kernel checks them.
 - Never weaken a proved theorem or change a kernel axiom. `EpsIndAx` keeps its form.
@@ -36,12 +36,12 @@ git remotes, credentials, containers or scanning tools; that work stays with oth
 
 | File | Topic | Output |
 |---|---|---|
-| ASTRA-01 | MKTD2: one identity eliminator instead of three equality postulates (M2) | proposal + paper proofs in `docs/models/mktd2_model.tex` |
-| ASTRA-02 | MKTD2: subject reduction for the reference calculus (quarantined claim 6) | paper proof in `docs/models/mktd2_model.tex` |
-| ASTRA-03 | MKTD1: soundness of the rules with respect to a defined class of structures (quarantined claim 5; #8124) | paper proof in `docs/models/mktd1_model.tex` |
-| ASTRA-04 | MKTD1: conservativity of each definition form (quarantined claim 8) | paper proof in `docs/models/mktd1_model.tex` |
-| ASTRA-05 | MKTD1: symmetric sequents (D1) and sorts for strata (D2), migration plan | proposal in `docs/models/mktd1_model.tex` |
-| ASTRA-06 | closed: union does not follow from the kernel's size axiom without Tarski | `docs/papers/math/union_and_size.tex`, `thm_tightness_implies_union` |
+| ASTRA-01 | MKTD2: one identity eliminator instead of three equality postulates (M2) | proposal + paper proofs in `docs/reference/models/mktd2_model.tex` |
+| ASTRA-02 | MKTD2: subject reduction for the reference calculus (quarantined claim 6) | paper proof in `docs/reference/models/mktd2_model.tex` |
+| ASTRA-03 | MKTD1: soundness of the rules with respect to a defined class of structures (quarantined claim 5; #8124) | paper proof in `docs/reference/models/mktd1_model.tex` |
+| ASTRA-04 | MKTD1: conservativity of each definition form (quarantined claim 8) | paper proof in `docs/reference/models/mktd1_model.tex` |
+| ASTRA-05 | MKTD1: symmetric sequents (D1) and sorts for strata (D2), migration plan | proposal in `docs/reference/models/mktd1_model.tex` |
+| ASTRA-06 | closed: union does not follow from the kernel's size axiom without Tarski | `docs/explain/papers/math/union_and_size.tex`, `thm_tightness_implies_union` |
 | ASTRA-07 | Consistency review: FACTBOOK vs model articles vs kernel source | report file, no code change |
 | ASTRA-08 | Review 2026-12-03: stop feature work; inventory unapproved kernel additions | report + ASTRA-01 subsection |
 | ASTRA-09 | Review 2026-12-03: commit hygiene; generated files never committed by hand | rules in this README |

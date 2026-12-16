@@ -1,5 +1,5 @@
 (* examples/tutorial/mktd3_first_steps.nbg
-   Examples of the MKTD3 tutorial (docs/tutorials/mktd3_tutorial.tex).
+   Examples of the MKTD3 tutorial (docs/explain/tutorials/mktd3_tutorial.tex).
    Check:  ./obelisk compile examples/tutorial/mktd3_first_steps.nbg *)
 
 theory NBG_Predicative;

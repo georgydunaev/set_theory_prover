@@ -1,7 +1,7 @@
 (**
   set_theory_prover/tools/mktd2_strict_report.ML
-  Generates docs/MKTD2_STRICT_REPORT.txt: which records and signature constants of the shared
-  kernel belong to MKTD2 (docs/rules/mktd2_rules.tex, GitLab #8231). The classification is
+  Generates docs/generated/MKTD2_STRICT_REPORT.txt: which records and signature constants of the shared
+  kernel belong to MKTD2 (docs/reference/rules/mktd2_rules.tex, GitLab #8231). The classification is
   program/mktd2/mktd2_classification.ML; the site places the MKTD2 records under MKTD2/.
 
   Regenerate (from the repository root):
@@ -29,7 +29,7 @@ local
     | label (MKTD3Only why) = nameMKTD3 ^ " only -- " ^ firstLine why
 in
   val _ = w "GENERATED FILE - do not edit by hand."
-  val _ = w "Source: program/mktd3/library/verified_theorems.ML; classification: program/mktd2/mktd2_classification.ML; rules: docs/rules/mktd2_rules.tex"
+  val _ = w "Source: program/mktd3/library/verified_theorems.ML; classification: program/mktd2/mktd2_classification.ML; rules: docs/reference/rules/mktd2_rules.tex"
   val _ = w "Generator: tools/mktd2_strict_report.ML"
   val _ = w "Regenerate: cd /botworkspace/set_theory_prover && poly -q --maxheap 1500 --use tools/mktd2_strict_report.ML </dev/null"
   val _ = w ""

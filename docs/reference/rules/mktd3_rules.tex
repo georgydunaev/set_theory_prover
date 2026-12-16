@@ -1,0 +1,333 @@
+% set_theory_prover/docs/reference/rules/mktd3_rules.tex
+% Rigorous specification of the derivation rules of MKTD3 (rules only; syntax is in
+% docs/reference/syntaxes/mktd3_syntax.tex and semantic models in docs/reference/models/mktd3_model.tex).
+% Build and publish: bash tools/build_models.sh --publish
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,stmaryrd,mathpartir,booktabs,enumitem,array}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
+\newcommand{\modellink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
+\newcommand{\sitelink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
+\newcommand{\sourcefile}[2]{\href{https://github.com/georgydunaev/set_theory_prover/blob/main/#1}{\code{#2}}}
+
+\newtheorem{definition}{Definition}
+\newtheorem{proposition}{Proposition}
+\newtheorem{remark}{Remark}
+\newcommand{\LargeType}[1]{\mathsf{LargeType}_{#1}}
+\newcommand{\Small}[1]{\mathsf{SmallType}_{#1}}
+\newcommand{\Prop}{\modellink{MKTD3/symbols/prop-sort.html}{\mathsf{Prop}}}
+\newcommand{\Set}{\modellink{MKTD3/symbols/SetSort.html}{\mathsf{Set}}}
+\newcommand{\Class}{\modellink{MKTD3/symbols/class-type.html}{\mathsf{Class}}}
+\newcommand{\Nat}{\modellink{MKTD3/symbols/Nat.html}{\mathsf{Nat}}}
+\newcommand{\Id}{\mathsf{Id}}
+\newcommand{\refl}{\mathsf{refl}}
+\newcommand{\fst}{\mathsf{fst}}
+\newcommand{\snd}{\mathsf{snd}}
+\newcommand{\natrec}{\mathsf{natrec}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\conv}{\equiv}
+
+\title{Derivation Rules of MKTD3}
+\author{Obelisk project (set\_theory\_prover)}
+\providecommand{\modelcommit}{(unknown)}
+\providecommand{\modeldate}{\today}
+\date{Describes the code at commit \code{\modelcommit}, \modeldate}
+
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{abstract}
+This document specifies the derivation rules of MKTD3: its Pure Type System sort structure across
+$\Prop$, $\LargeType i$ and $\Small n$, one-way small-to-large subsumption, signature telescope and
+declaration checking rules, bidirectional typing rules for dependent products, strong sums,
+inductive data types, W-types and $\Prop$-restricted identity transport, the conversion relation and
+fuel-bounded normalization discipline, syntactic preservation properties, the postulated global
+signature, and remaining syntactic implementation differences. Raw term syntax is specified in
+\sitelink{syntaxes/mktd3_syntax.pdf}{\emph{Syntax of MKTD3}} and set-theoretic models in
+\sitelink{models/mktd3_model.pdf}{\emph{Models of MKTD3}}.
+\end{abstract}
+
+\noindent\modellink{MKTD3/outline.html}{MKTD3 theorem outline} \quad
+\sitelink{syntaxes/mktd3_syntax.pdf}{MKTD3 syntax (PDF)} \quad
+\sitelink{models/mktd3_model.pdf}{MKTD3 models (PDF)}
+
+\section{Sorts, base types, and small-universe rules}
+
+Terms, declarations and definition forms are those of
+\sitelink{syntaxes/mktd3_syntax.pdf}{\emph{Syntax of MKTD3}}; checking and evaluation are
+implemented in \sourcefile{program/mktd3/kernel/dependent_typechecker.ML}{dependent\_typechecker.ML} and
+\sourcefile{program/mktd3/kernel/dependent_eval.ML}{dependent\_eval.ML}.
+
+\paragraph{Large sorts and PTS product rules.}
+The large and propositional sorts are $\mathcal S_{\mathrm{lg}} = \{\Prop\}\cup\{\LargeType i : i\in\mathbb N\}$,
+and the full set of sorts is $\mathcal S = \mathcal S_{\mathrm{lg}}\cup\{\Small n : n\in\mathbb N\}$.
+Inference on sorts and primitive base types assigns:
+\[
+\Prop : \LargeType 0,\quad \LargeType i : \LargeType{i+1},\quad \Small n : \Small{n+1},\quad
+\Nat : \LargeType 0,\quad \Set : \LargeType 0,\quad \Class : \LargeType 1.
+\]
+Let $\ell(\Prop)=0$ and $\ell(\LargeType i)=i$. For large/propositional sorts $s_1,s_2\in\mathcal S_{\mathrm{lg}}$,
+the $\Pi$-sort relation $\mathcal R$ and the $\Sigma$-sort function $\sigma$ are:
+\begin{gather*}
+\mathcal R = \{(s,\Prop,\Prop) : s\in\mathcal S\}
+  \cup \{(\LargeType i,\LargeType j,\LargeType{\max(i,j)})\}
+  \cup \{(\Prop,\LargeType j,\LargeType j)\},\\
+\sigma(\Prop,\Prop) = \Prop,\qquad
+\sigma(s_1,s_2) = \LargeType{\max(\ell(s_1),\ell(s_2))}\quad\text{if }(s_1,s_2)\ne(\Prop,\Prop).
+\end{gather*}
+When a small sort $\Small m$ participates in $\Pi$ or $\Sigma$ inference alongside a large sort (or
+another small sort), $\Pi$/$\Sigma$ inference treats $\Small m$ at large level~$0$ for $\mathcal R$
+and $\sigma$ (except that $\Pi x{:}A.\,B$ with $A:\Small m$ and $B:\Small n$ infers
+$\Small{\max(m,n)}$ or checks via smallness below), while preserving impredicativity whenever the
+codomain of $\Pi$ is $\Prop$. Restricting $\sigma(s_1,s_2)=\Prop$ to $s_1=s_2=\Prop$ blocks strong
+large sums in $\Prop$ (Coquand's paradox).
+
+\paragraph{Smallness levels and one-way subsumption (\#8228).}
+For a well-formed type $A$ (after unfolding type definitions), its optional smallness level
+$\ell_{\mathrm{sm}}(C,A)\in\mathbb N$ (\code{smallLevelOf}) is $0$ for $\Nat$, $\Prop$ and any
+proposition $P:\Prop$; $m+1$ for $\Small m$; $m$ for any $A$ inferring $\Small m$; and the maximum
+of component levels for $\Pi$, $\Sigma$, $\mathsf{Sum}$, $\mathsf{List}$, $\mathsf{Tree}$ and
+$\mathsf{W}$ (undefined for $\Set$, $\Class$, $\LargeType i$, and variables of large sorts).
+Checking against universe sorts adds two rules:
+\begin{mathpar}
+\inferrule{C\vdash A\Rightarrow s \\ s\in\mathcal S \\ \ell_{\mathrm{sm}}(C,A)\le n}
+  {C\vdash A\Leftarrow \Small n}\ \text{(Small-Check)}
+\and
+\inferrule{C\vdash A\Rightarrow \Small m \\ i\in\mathbb N}
+  {C\vdash A\Leftarrow \LargeType i}\ \text{(Small-to-Large)}
+\end{mathpar}
+Subsumption is strictly one-way: a large type never checks against $\Small n$. Keeping
+$\Nat\Rightarrow\LargeType 0$ under inference preserves principal types of pre-existing records
+while permitting $\Nat\Leftarrow\Small 0$ under (Small-Check).
+
+\section{Signatures, contexts, and bidirectional typing rules}
+
+\paragraph{Signature telescopes and declarations.}
+A global signature $\Sigma_0 = (c_1{:}A_1,\dots,c_m{:}A_m)$ is well formed
+(\code{illFormedContextEntries}) iff all names $c_k$ are pairwise distinct, none is \code{"fst"} or
+\code{"snd"}, and each $A_k$ has a sort in the prefix $(c_1{:}A_1,\dots,c_{k-1}{:}A_{k-1})$ alone
+(preventing circular postulates). Program declarations (\code{checkDecl}) extend $\Sigma_0$ in
+order: $\mathsf{val}\ c:A=t$ checks $\Sigma_0\vdash A\ \mathsf{sort}\ s$ and
+$\Sigma_0\vdash t\Leftarrow A$; non-recursive $\mathsf{fun}\ f\,(\vec x{:}\vec A):B=t$ checks the
+desugared $\Pi$-type and $\lambda$-term in $\Sigma_0$; and $\mathsf{type}\ T\,(\vec x{:}\vec A)=B$
+infers the parameter $\lambda$-abstraction and verifies that its result after the parameters is a
+sort $s\in\mathcal S$.
+
+\paragraph{Bidirectional judgements.}
+Relative to an immutable signature $\Sigma_0$ and local variable context $C$, the checker derives
+type inference $C\vdash t\Rightarrow A$ and type checking $C\vdash t\Leftarrow A$. Write
+$C\vdash A\ \mathsf{sort}\ s$ when $C\vdash A\Rightarrow B$ with $B\conv s\in\mathcal S$
+(\code{sortOf}). Because $\Sigma_0$ and $C$ are carried separately, local variables never shadow or
+become signature constants.
+
+\begin{mathpar}
+\inferrule{(x{:}A)\in C\ \text{(innermost)}}{C\vdash x\Rightarrow A}
+\and
+\inferrule{(c{:}A)\in\Sigma_0}{C\vdash c\Rightarrow A}
+\and
+\inferrule{C\vdash A\ \mathsf{sort}\ s_1 \\ C,x{:}A\vdash B\ \mathsf{sort}\ s_2}
+  {C\vdash \Pi x{:}A.B\Rightarrow s_3}\ ((s_1,s_2,s_3)\in\mathcal R)
+\and
+\inferrule{C\vdash A\ \mathsf{sort}\ s_1 \\ C,x{:}A\vdash B\ \mathsf{sort}\ s_2}
+  {C\vdash \Sigma x{:}A.B\Rightarrow \sigma(s_1,s_2)}
+\and
+\inferrule{C\vdash A\ \mathsf{sort}\ s \\ C\vdash t\Leftarrow A \\ C\vdash u\Leftarrow A}
+  {C\vdash \Id_A(t,u)\Rightarrow\Prop}
+\and
+\inferrule{C\vdash A\ \mathsf{sort}\ s \\ C,x{:}A\vdash t\Rightarrow B}
+  {C\vdash \lambda x{:}A.t\Rightarrow \Pi x{:}A.B}
+\and
+\inferrule{C\vdash A\ \mathsf{sort}\ s \\ C\vdash A\conv A' \\ C,x{:}A\vdash b\Leftarrow B[x/y] \\ x\notin\mathrm{FV}(B)\setminus\{y\}}
+  {C\vdash \lambda x{:}A.\,b\Leftarrow \Pi y{:}A'.\,B}
+\and
+\inferrule{C\vdash f\Rightarrow B_0 \\ B_0\conv \Pi x{:}A.B \\ C\vdash u\Leftarrow A}
+  {C\vdash f\,u\Rightarrow B[u/x]}
+\and
+\inferrule{C\vdash t\Leftarrow A \\ C\vdash u\Leftarrow B[t/x]}
+  {C\vdash (t,u)\Leftarrow \Sigma x{:}A.B}
+\and
+\inferrule{C\vdash t\Rightarrow A \\ C\vdash u\Rightarrow B \\ x\notin\mathrm{FV}(A)\cup\mathrm{FV}(B)}
+  {C\vdash (t,u)\Rightarrow \Sigma x{:}A.B}
+\and
+\inferrule{C\vdash p\Rightarrow S_0 \\ S_0\conv \Sigma x{:}A.B}{C\vdash \fst\,p\Rightarrow A}
+\and
+\inferrule{C\vdash p\Rightarrow S_0 \\ S_0\conv \Sigma x{:}A.B}{C\vdash \snd\,p\Rightarrow B[\fst\,p/x]}
+\and
+\inferrule{C\vdash t\Leftarrow A \\ u\conv t \\ v\conv t}{C\vdash \refl\,t\Leftarrow \Id_A(u,v)}
+\and
+\inferrule{C\vdash t\Rightarrow A}{C\vdash \refl\,t\Rightarrow \Id_A(t,t)}
+\and
+\inferrule{C\vdash A\ \mathsf{sort}\ s \\ C\vdash t\Leftarrow A \\ C\vdash u[((\lambda z{:}A.z)\,t)/x]\Rightarrow B}
+  {C\vdash \mathsf{let}\ x{:}A=t\ \mathsf{in}\ u\Rightarrow B}
+\and
+\inferrule{C\vdash t\Rightarrow A \\ A\conv B}{C\vdash t\Leftarrow B}
+\end{mathpar}
+In $\lambda$-checking, $x$ is freshened via \code{openBinder} before substitution so outer variables
+of $B$ cannot be captured. In $\mathsf{let}$ (similarly in checking mode), substituting the typed
+identity redex $((\lambda z{:}A.z)\,t)$ with fresh $z$ preserves the type ascription $A$ during
+inference while exposing $t$ to conversion, and ensures $x$ never escapes its scope. At function
+types expecting a pair argument, the reserved constants \code{fst} and \code{snd} check as
+$\lambda p.\,\fst\,p$ and $\lambda p.\,\snd\,p$.
+
+\section{Inductive data types, W-types, and identity transport}
+
+\paragraph{Arithmetic, finite lists, disjoint sums, binary trees, and W-types.}
+Let $\ell_*(s)=0$ for $s\in\{\Prop,\Small m\}$ (or when computing large sort levels) and
+$\ell_*(\LargeType i)=i$.
+\begin{itemize}[nosep]
+\item \emph{Natural numbers:} $C\vdash \underline k\Rightarrow\Nat$ ($k\ge 0$);
+      $C\vdash \mathsf{succ}\,t\Rightarrow\Nat$ for $C\vdash t\Leftarrow\Nat$; and for
+      $C\vdash P\Rightarrow \Pi z{:}\Nat.\,s$ ($s\in\mathcal S$), $C\vdash b_0\Leftarrow P\,\underline 0$,
+      $C\vdash s_0\Leftarrow \Pi n{:}\Nat.\,P\,n\to P(\mathsf{succ}\,n)$ ($n\notin\mathrm{FV}(P)$),
+      and $C\vdash t\Leftarrow\Nat$, $C\vdash \natrec(P,b_0,s_0,t)\Rightarrow P\,t$.
+\item \emph{Lists:} for $C\vdash A\ \mathsf{sort}\ s_A$,
+      $C\vdash \mathsf{List}(A)\Rightarrow \LargeType{\ell_*(s_A)}$,
+      $C\vdash \mathsf{nil}(A)\Rightarrow \mathsf{List}(A)$,
+      $C\vdash \mathsf{cons}(A,h,t)\Rightarrow \mathsf{List}(A)$ for $h\Leftarrow A$ and
+      $t\Leftarrow\mathsf{List}(A)$; and for $P : \mathsf{List}(A)\to s$,
+      $b_0\Leftarrow P(\mathsf{nil}(A))$,
+      $s_0\Leftarrow \Pi h{:}A.\,\Pi t{:}\mathsf{List}(A).\,P\,t\to P(\mathsf{cons}(A,h,t))$, and
+      $t\Leftarrow\mathsf{List}(A)$, $C\vdash \mathsf{listrec}(A,P,b_0,s_0,t)\Rightarrow P\,t$.
+\item \emph{Disjoint sums:} for $C\vdash A\ \mathsf{sort}\ s_A$ and $C\vdash B\ \mathsf{sort}\ s_B$,
+      $C\vdash \mathsf{Sum}(A,B)\Rightarrow \LargeType{\max(\ell_*(s_A),\ell_*(s_B))}$, with
+      injections $\mathsf{inl}(A,B,x)$ ($x\Leftarrow A$), $\mathsf{inr}(A,B,y)$ ($y\Leftarrow B$),
+      and eliminator $\mathsf{sumrec}(A,B,P,l,r,t)\Rightarrow P\,t$ for
+      $P:\mathsf{Sum}(A,B)\to s$, $l\Leftarrow \Pi x{:}A.\,P(\mathsf{inl}(A,B,x))$,
+      $r\Leftarrow \Pi y{:}B.\,P(\mathsf{inr}(A,B,y))$, $t\Leftarrow\mathsf{Sum}(A,B)$.
+\item \emph{Binary trees:} for $C\vdash A\ \mathsf{sort}\ s_A$,
+      $C\vdash \mathsf{Tree}(A)\Rightarrow \LargeType{\ell_*(s_A)}$, with constructors
+      $\mathsf{leaf}(A,x)$ ($x\Leftarrow A$), $\mathsf{branch}(A,l,r)$
+      ($l,r\Leftarrow\mathsf{Tree}(A)$), and recursor
+      $\mathsf{treerec}(A,P,L,B_0,t)\Rightarrow P\,t$ for $P:\mathsf{Tree}(A)\to s$,
+      $L\Leftarrow \Pi x{:}A.\,P(\mathsf{leaf}(A,x))$, and
+      $B_0\Leftarrow \Pi l,r{:}\mathsf{Tree}(A).\,P\,l\to P\,r\to P(\mathsf{branch}(A,l,r))$.
+\item \emph{W-types (\#8226):} for $C\vdash A\ \mathsf{sort}\ s_A$ and
+      $C\vdash B\Rightarrow \Pi x{:}A.\,s_B$ ($s_B\in\mathcal S$),
+      $C\vdash \mathsf{W}(A,B)\Rightarrow \LargeType{\max(\ell_*(s_A),\ell_*(s_B))}$,
+      $C\vdash \mathsf{sup}(A,B,x_0,s_0)\Rightarrow \mathsf{W}(A,B)$ for $x_0\Leftarrow A$ and
+      $s_0\Leftarrow \Pi y{:}B\,x_0.\,\mathsf{W}(A,B)$; and for $P:\mathsf{W}(A,B)\to s$,
+      \[
+      \inferrule{C\vdash e\Leftarrow \Pi x{:}A.\,\Pi s_0{:}(\Pi y{:}B\,x.\,\mathsf{W}(A,B)).\,
+                 (\Pi y{:}B\,x.\,P(s_0\,y))\to P(\mathsf{sup}(A,B,x,s_0)) \\ C\vdash t\Leftarrow \mathsf{W}(A,B)}
+                {C\vdash \mathsf{wrec}(A,B,P,e,t)\Rightarrow P\,t}
+      \]
+\end{itemize}
+All five recursors permit motives into any sort $s\in\mathcal S$ (data or $\Prop$). From
+$\mathsf{W}$ and $\mathsf{Sum}$ the library defines \code{Unit}, \code{Empty}, \code{Bool},
+\code{NatW}, \code{ListW} and \code{TreeW} via \code{DefTerm} and derives round-trip isomorphisms
+with primitive $\Nat$, $\mathsf{List}$ and $\mathsf{Tree}$ (\#8227).
+
+\paragraph{Identity eliminator into $\Prop$ (M2).}
+MKTD3 provides equality transport restricted to $\Prop$-valued motives rather than unrestricted
+dependent $J$ into computational universes:
+\[
+\inferrule{C\vdash A\ \mathsf{sort}\ s \\ C\vdash P\Leftarrow \Pi z{:}A.\,\Prop \\
+           C\vdash x\Leftarrow A \\ C\vdash y\Leftarrow A \\
+           C\vdash e\Leftarrow \Id_A(x,y) \\ C\vdash p\Leftarrow P\,x}
+          {C\vdash \mathsf{transport}(A,P,x,y,e,p)\Rightarrow P\,y}
+\]
+This single eliminator yields closed proof terms (\code{VerifiedTheorems.derivedEqualityProofs})
+for substitution, symmetry, transitivity, and congruence over any $A:s$, $B:s'$, $P:A\to\Prop$,
+$f:A\to B$:
+\begin{align*}
+\mathsf{subst}_A &= \lambda P\,x\,y\,e\,p.\,\mathsf{transport}(A,P,x,y,e,p), &
+\mathsf{sym}_A &= \lambda x\,y\,e.\,\mathsf{transport}(A,\lambda w{:}A.\,\Id_A(w,x),x,y,e,\refl\,x),\\
+\mathsf{trans}_A &= \lambda x\,y\,z\,e\,d.\,\mathsf{transport}(A,\lambda w{:}A.\,\Id_A(x,w),y,z,d,e), &
+\mathsf{cong}_{A,B} &= \lambda f\,x\,y\,e.\,\mathsf{transport}(A,\lambda w{:}A.\,\Id_B(f\,x,f\,w),x,y,e,\refl(f\,x)).
+\end{align*}
+
+\section{Conversion, normalization limits, and syntactic preservation}
+
+\paragraph{Computation and conversion rules.}
+Definitional equality $\conv$ is the congruence generated by $\eta$ for $\Pi$, unfolding of
+registered definitions in \code{DependentEval.definitionTable}, and the contraction rules:
+\begin{align*}
+(\lambda x{:}A.\,t)\,u &\to_\beta t[u/x], &
+\mathsf{let}\ x{:}A=t\ \mathsf{in}\ u &\to_\zeta u[t/x],\\
+\fst(t,u) &\to t,\quad \snd(t,u) \to u, &
+\mathsf{transport}(A,P,x,y,\refl\,z,p) &\to p,\\
+\natrec(P,b_0,s_0,\underline 0) &\to b_0, &
+\natrec(P,b_0,s_0,\mathsf{succ}\,n) &\to s_0\,n\,\natrec(P,b_0,s_0,n),\\
+\mathsf{listrec}(A,P,b_0,s_0,\mathsf{nil}(A)) &\to b_0, &
+\mathsf{listrec}(A,P,b_0,s_0,\mathsf{cons}(A,h,t)) &\to s_0\,h\,t\,\mathsf{listrec}(A,P,b_0,s_0,t),\\
+\mathsf{sumrec}(A,B,P,l,r,\mathsf{inl}(A,B,x)) &\to l\,x, &
+\mathsf{sumrec}(A,B,P,l,r,\mathsf{inr}(A,B,y)) &\to r\,y,\\
+\mathsf{treerec}(A,P,L,B_0,\mathsf{leaf}(A,x)) &\to L\,x, &
+\mathsf{treerec}(A,P,L,B_0,\mathsf{branch}(A,l,r)) &\to B_0\,l\,r\,\mathsf{treerec}(A,P,L,B_0,l)\,\mathsf{treerec}(A,P,L,B_0,r),\\
+\mathsf{wrec}(A,B,P,e,\mathsf{sup}(A,B,x_0,s_0)) &\to
+  e\,x_0\,s_0\,(\lambda y{:}B\,x_0.\,\mathsf{wrec}(A,B,P,e,s_0\,y)). \span\omit
+\end{align*}
+Proofs of the same proposition are \emph{not} identified by $\conv$: proof irrelevance is a
+postulate, not a definitional rule. On the raw $\beta+\mathsf{transport}$ fragment, left-linearity
+and absence of root overlap with $\beta$ give the parallel-reduction diamond property (confluence)
+modulo distinct variable/constant namespaces and capture avoidance.
+
+\paragraph{Definition-table guards and fuel-bounded conversion (M1, M5).}
+At kernel load time, \code{DependentEval} checks that \code{definitionTable} has distinct names, no
+free variables outside formal parameters, acyclic direct definitions (\code{DefPred},
+\code{DefType}, \code{DefOperator}, \code{DefClass}, \code{DefTerm}), and an explicit sethood guard
+on every membership rewrite (\code{DefMember}, \code{DefMemberTyped}, \code{DefPairMember}) via
+\code{membershipGuardViolation} (with $\omega$ the single listed exception). With membership
+rewrites enabled, unrestricted reduction does not terminate: for
+$K = \modellink{MKTD3/symbols/Kappa.html}{\code{Kappa}}(\lambda x{:}\Class.\,\code{In}\,x\,x)$,
+$\code{In}\,K\,K$ unfolds to $\code{Set}\,K \wedge \code{In}\,K\,K$
+(\code{docs/COMPUTATION\_CONTRACT.md}). The implementation (\code{normalizeFuel}, \code{conv})
+therefore shares a finite fuel budget (default $20\,000$ visits) across head normalization, $\eta$,
+and bounded definition exposure, matching common subterms first and raising an exception on
+exhaustion rather than returning false equality or inequality.
+
+\paragraph{Declarative typing and local syntactic preservation.}
+Let $C\vdash_D t:A$ be the declarative counterpart of the bidirectional rules (omitting
+$\Rightarrow/\Leftarrow$ modes and admitting conversion between well-formed types). Every
+algorithmic derivation induces a declarative derivation by structural induction (principal inferred
+types themselves need not be preserved under reduction, e.g.\ projecting from a $\beta$-reduced
+dependent pair $(0,\refl\,0)$ originally checked at $\Sigma n{:}\Nat.\,\Id_{\Nat}(n,n)$). On the
+core fragment with conversion generated by $\beta$, projections and $\zeta$, simultaneous induction
+on derivations proves the syntactic substitution lemma:
+\[
+C,x{:}A,E\vdash_D b:B \quad\text{and}\quad C\vdash_D a:A
+\quad\Longrightarrow\quad
+C,E[a/x]\vdash_D b[a/x] : B[a/x],
+\]
+establishing root subject reduction for $\beta$, $\fst/\snd$ projections, and $\zeta$. Extending
+full syntactic subject reduction across arbitrary evaluation contexts, recursors, $\eta$, transport
+and membership rewrites remains open (\#8156).
+
+\section{Postulated global signature and implementation boundaries}
+
+The library checks against $\Sigma_0 = \code{VerifiedTheorems.globalTheoremContext}$
+(\sourcefile{program/mktd3/library/library_base.ML}{library\_base.ML}), which postulates:
+\begin{itemize}[nosep]
+\item \emph{Classical logic and type-theoretic principles:}
+      \modellink{MKTD3/postulates/pst_dneg_elim.html}{\code{pst\_dneg\_elim}},
+      \modellink{MKTD3/postulates/pst_peirce.html}{\code{pst\_peirce}},
+      \modellink{MKTD3/postulates/pst_false_elim.html}{\code{pst\_false\_elim}} (eliminable),
+      \code{pst\_funext} (over large domains), and \code{pst\_proof\_irrelevance}.
+\item \emph{Morse--Kelley, Tarski, choice, Peano, ordinal, cardinal and Dunaev-pair axioms:}
+      \modellink{MKTD3/axioms/axm_extensionality.html}{\code{axm\_extensionality}},
+      \modellink{MKTD3/axioms/axm_heredity.html}{\code{axm\_heredity}},
+      \modellink{MKTD3/axioms/axm_exponent.html}{\code{axm\_exponent}},
+      \modellink{MKTD3/axioms/axm_regularity.html}{\code{axm\_regularity}},
+      \modellink{MKTD3/axioms/axm_omega_set.html}{\code{axm\_omega\_set}},
+      \modellink{MKTD3/axioms/axm_pair_set.html}{\code{axm\_pair\_set}},
+      \modellink{MKTD3/axioms/axm_union_set.html}{\code{axm\_union\_set}},
+      \modellink{MKTD3/axioms/axm_tarski_universes.html}{\code{axm\_tarski\_universes}},
+      \modellink{MKTD3/axioms/axm_global_choice.html}{\code{axm\_global\_choice}}, the Peano,
+      ordinal and cardinal postulates, and
+      \modellink{MKTD3/postulates/pst_dunaev_pr1.html}{\code{pst\_dunaev\_pr1}},
+      \modellink{MKTD3/postulates/pst_dunaev_pr2.html}{\code{pst\_dunaev\_pr2}} (tracked in
+      \code{docs/MKTD3\_AXIOM\_FOOTPRINT.txt}).
+\end{itemize}
+
+\paragraph{Syntactic implementation boundaries.}
+Lack of universe cumulativity across $\LargeType i\le\LargeType{i+1}$ and non-dependent fallback
+inference for pairs are intentional simplifications (M6). Two rule-level boundaries remain open:
+\textbf{M1}, moving \code{definitionTable} out of trusted kernel source into checked signature
+declarations; and \textbf{M7}, proving source-to-target statement fidelity for the untrusted
+\code{.nbg} elaborator (\code{NBGCompiler}, \#8141), whose output proof terms must always pass
+\code{DependentTypeChecker.check}.
+
+\end{document}

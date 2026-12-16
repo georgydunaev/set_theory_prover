@@ -13,7 +13,7 @@ Source baseline: `86917a5`. This inventory describes implementation and dependen
 ## Decisions and limits
 
 - Preservation follows the user's instruction; it is not retrospective approval of every mathematical claim. Nothing is hidden, reverted or deleted by this review.
-- `docs/models/mktd2_model.tex` owns mathematical rules and the M2 proposal. `PROJECT.dev.md` owns commands; module sidecars own implementation invariants. The four existing bootstrap documents retain their distinct tutorial, correctness-contract, computation-contract and future-proposal purposes.
+- `docs/reference/models/mktd2_model.tex` owns mathematical rules and the M2 proposal. `PROJECT.dev.md` owns commands; module sidecars own implementation invariants. The four existing bootstrap documents retain their distinct tutorial, correctness-contract, computation-contract and future-proposal purposes.
 - Existing paper proofs of semantic soundness, normalization and source/target fidelity remain open work. Neither regression tests nor this inventory discharge them.
 - The M2 subsection compares Prop-only transport with full J, states closed terms for the five library uses and limits its confluence discussion to beta plus transport. No kernel behavior change is needed for that documentation.
 

@@ -35,7 +35,7 @@ model-article alignment pass (#8115, departures D1–D9) can close them.
    union of the stages W_n" requires: (i) each W_n is a set (pairing/power-set budget per level);
    (ii) `⋃_n W_n` is closed under `sup`; (iii) every element of the model appears at some finite
    stage — which is exactly well-foundedness of the interpreted relation, and is the same property
-   the recursion rule claims. `docs/models/mktd2_model.tex` currently lists the model without
+   the recursion rule claims. `docs/reference/models/mktd2_model.tex` currently lists the model without
    proving (iii) inside the model construction; if (iii) fails, the recursor is sound for the
    model but the model contains non-well-founded elements the recursor silently ignores. Related
    open item: `local-2026-12-03-reflective-model-well-foundedness.md`.
@@ -46,7 +46,7 @@ model-article alignment pass (#8115, departures D1–D9) can close them.
 
 ## Plan
 
-1. Write the W-type specification section in `docs/models/mktd3_model.tex` (and mirror in
+1. Write the W-type specification section in `docs/reference/models/mktd3_model.tex` (and mirror in
    mktd2): formation, introduction (`sup`), elimination (`rec`), and the three computation
    equations as conversion rules, with side conditions (C motivated by mot, f's domain typing,
    no equation for ill-typed spines).
@@ -84,7 +84,7 @@ model-article alignment pass (#8115, departures D1–D9) can close them.
 
 ## References
 
-- FACTBOOK.md lines ~471, ~482; docs/models/mktd2_model.tex, mktd3_model.tex.
+- FACTBOOK.md lines ~471, ~482; docs/reference/models/mktd2_model.tex, mktd3_model.tex.
 - Tickets #8126 (MKTD1 recursor + computation equation), #8114 (postulate classification),
   #8115 (model-following kernels), #8156 (normalization/canonicity core), #8158 (graph agreement),
   local-2026-12-03-{bounded-conversion, full-normalization, recursion-existence,

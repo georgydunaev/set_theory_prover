@@ -17,7 +17,7 @@ metavariables allowed, no antiquotation. The export to Rocq: `base_rocq.ML.dev.m
 | `../site/BASE_html_generator.ML`, `../site/export_BASE.ML` | the BASE pages; layout shared with NBGT in `../site/minimal_system_pages.ML` | no |
 
 Test: `python3 tests/test_base_kernel.py` (runs `tests/base_kernel.ML`). Papers:
-`docs/syntaxes/base_syntax.tex`, `docs/rules/base_rules.tex`, `docs/models/base_model.tex`.
+`docs/reference/syntaxes/base_syntax.tex`, `docs/reference/rules/base_rules.tex`, `docs/reference/models/base_model.tex`.
 
 ## Principles
 
@@ -46,7 +46,7 @@ Axioms of logic (7), axioms of the theory (9) and rules (4) are listed in `BaseL
 Separation, pairing, power set and infinity are not axioms. Pairs, subclasses and power classes of
 sets are proved to be sets (`base_pairs.ML`, from `tarski` and `replacement`).
 
-**Several short axioms, not one long one** (operator, 2026-12-14; `docs/decisions.txt`, small-axioms). An
+**Several short axioms, not one long one** (operator, 2026-12-14; `docs/decided/decisions.txt`, small-axioms). An
 axiom that is a finite conjunction, also under universal quantifiers, is split; a test checks it. The
 conjunction in `tarski` stays: it is under an existential quantifier, and separate axioms would lose the
 common witness. `BaseTheorems.comprehension` is the derived equivalence.

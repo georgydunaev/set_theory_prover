@@ -43,7 +43,7 @@ STRONG = [
                r"(?P<num>" + _NUM + r")" + _LIST),
     # <<thm_loeb|5.01>> | <<def_x|entry 3.25>> (glossary.txt, decisions.txt)
     re.compile(r"<<(?P<name>" + _NAME + r")\|[^>|]{0,40}?(?P<num>" + _NUM + r")[^>|]{0,40}>>"),
-    # @ def_x | 3.76 (docs/plain_words.txt)
+    # @ def_x | 3.76 (docs/reference/plain_words.txt)
     re.compile(r"^@ (?P<name>" + _NAME + r") \| (?P<num>" + _NUM + r")", re.M),
     # <a href=".../def_x.html">3.76</a> | <a href=".../def_x.html"><code>3.76</code></a>
     re.compile(r"/(?P<name>" + _NAME + r")\.html(?:#[^\"]*)?\"[^>]*>(?:<code>)?(?P<num>" + _NUM + r")"),

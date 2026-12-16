@@ -9,8 +9,8 @@ is fixed. The FACTBOOK must agree with the code (its maintenance rule). The mode
 describe the reference calculi and list where the code departs (D1–D9, M1–M7). Nobody has read all of
 these side by side. This task uses a long context window and changes no code.
 
-Read in full: `FACTBOOK.md`, `docs/models/mktd1_model.tex`, `docs/models/mktd2_model.tex`,
-`docs/glossary.txt`, `docs/decisions.txt`, `program/mktd1/kernel/05_rules.ML`,
+Read in full: `FACTBOOK.md`, `docs/reference/models/mktd1_model.tex`, `docs/reference/models/mktd2_model.tex`,
+`docs/reference/glossary.txt`, `docs/decided/decisions.txt`, `program/mktd1/kernel/05_rules.ML`,
 `program/mktd1/kernel/06_definitions.ML`, `program/mktd1/kernel/typetheory.ML`,
 `program/mktd3/kernel/dependent_typechecker.ML`, `program/mktd3/kernel/dependent_eval.ML`.
 
@@ -24,7 +24,7 @@ For each item below, give file:line on both sides and a one-line verdict.
 3. Every "departs from the model" item D1–D9 and M1–M7: is it still true of the current code,
    already fixed, or wrongly described?
 4. Any statement in the articles or the FACTBOOK that contradicts another one, or a decision in
-   `docs/decisions.txt`.
+   `docs/decided/decisions.txt`.
 5. Any "verified", "proved", "complete" claim without a cited generated report.
 
 ## Output

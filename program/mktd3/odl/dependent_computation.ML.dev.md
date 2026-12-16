@@ -19,4 +19,4 @@ to `DependentTypeChecker`; it does not add axioms or establish normalization.
 
 Regression coverage: normalization/inspection slice ag, list slice ah and
 sum/tree slice ai, all included in `tools/verify_kernels.sh`. The observable
-contract is in `docs/bootstrap/COMPUTATION_CONTRACT.md`.
+contract is in `docs/reference/bootstrap/COMPUTATION_CONTRACT.md`.

@@ -3,7 +3,7 @@ Status: implemented locally; validated as described below; not filed in GitLab
 Priority: P1
 Kind: proof gap and specification incompleteness; no kernel inconsistency shown
 Reviewed revision: e04a4b1d8002f8d709a4d54077c763f1df1924ea
-Sources: docs/models/mktd2_model.tex:125-155, 489-527
+Sources: docs/reference/models/mktd2_model.tex:125-155, 489-527
          program/mktd3/kernel/dependent_typechecker.ML:150-178
 Related: #8156 and local-2026-12-03-normalization-metatheory.md;
          #8155 and local-2026-12-03-mktd2-semantic-postulate-validation.md

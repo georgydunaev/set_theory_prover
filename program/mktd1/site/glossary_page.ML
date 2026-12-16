@@ -2,7 +2,7 @@
   program/mktd1/site/glossary_page.ML
 
   Generates the pages glossary/<part>.html and decisions/<part>.html of the site from
-  docs/glossary.txt and docs/decisions.txt (format described at the top of glossary.txt).
+  docs/reference/glossary.txt and docs/decided/decisions.txt (format described at the top of glossary.txt).
 
   [WHY] Operator 2026-12-14: one page for each part (mathematics and the five systems), no page
   about all of them. An entry says what a word means in one part; a word with a different meaning
@@ -237,17 +237,17 @@ struct
   (* all pages as (path, html); docs is the folder with the two sources *)
   fun render (docs : string) (names : string list) : (string * string) list =
     let
-      val sources = [load "glossary" (docs ^ "/glossary.txt"), load "decisions" (docs ^ "/decisions.txt")]
+      val sources = [load "glossary" (docs ^ "/reference/glossary.txt"), load "decisions" (docs ^ "/decided/decisions.txt")]
       val glossary =
         {sources = sources, kind = "glossary", title = "glossary",
          lead = fn part => "What the words mean. See also the " ^
                            htAA [htAttr "href" ("../decisions/" ^ part ^ ".html")] "design decisions" ^ ".",
-         source_note = "set_theory_prover/docs/glossary.txt"}
+         source_note = "set_theory_prover/docs/reference/glossary.txt"}
       val decisions =
         {sources = sources, kind = "decisions", title = "design decisions",
          lead = fn part => "Questions, each with the answer that is used. Words are explained in the " ^
                            htAA [htAttr "href" ("../glossary/" ^ part ^ ".html")] "glossary" ^ ".",
-         source_note = "set_theory_prover/docs/decisions.txt"}
+         source_note = "set_theory_prover/docs/decided/decisions.txt"}
     in
       List.map (render_page glossary names) parts @ List.map (render_page decisions names) parts
     end

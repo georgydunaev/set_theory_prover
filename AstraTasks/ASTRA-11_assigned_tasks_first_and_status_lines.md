@@ -24,4 +24,4 @@ All of ASTRA-01 ... ASTRA-07 and foundations ASTRA-F02 ... F05 still say `Status
 ## Done when
 
 Every ASTRA-* Status line matches the repository state (checked by the reviewer), and no
-commit implements something not named in an ASTRA task or approved in `docs/decisions.txt`.
+commit implements something not named in an ASTRA task or approved in `docs/decided/decisions.txt`.

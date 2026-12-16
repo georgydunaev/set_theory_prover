@@ -36,7 +36,7 @@ def declarations():
 
 def descriptions():
     result = {}
-    for row in (ROOT / "docs/proof_constructors.tsv").read_text().splitlines():
+    for row in (ROOT / "docs/reference/proof_constructors.tsv").read_text().splitlines():
         if row and not row.startswith("#"):
             stem, title, schema, reading, *sample = row.split("\t")
             result[f"P{stem}_prf"] = title, schema, reading, sample

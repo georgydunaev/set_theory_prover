@@ -22,8 +22,8 @@ class LookupProvenanceTest(unittest.TestCase):
         self.tool.parent.mkdir(parents=True)
         shutil.copyfile(TOOL, self.tool)
         (prover / "SOURCE_REVISION").write_text("1111111\n")
-        docs = prover / "docs"
-        docs.mkdir()
+        docs = prover / "docs" / "generated"
+        docs.mkdir(parents=True)
         (docs / "EVIDENCE_REGISTER.txt").write_text("MKTD1 kernel rules\nInT  [extension]\n  Tests: z\n")
         (docs / "PROGRAM_FILES.md").write_text("")
         self.exports = root / "archive/generated"

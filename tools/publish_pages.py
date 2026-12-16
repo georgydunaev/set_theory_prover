@@ -43,7 +43,7 @@ MARKDOWN = re.compile(r'(\]\()([^()\s]+)(?=\))')
 DATA = "generated"
 # [WHY] Operator 2026-12-14: the glossary and the design decisions have one page for each part
 # (mathematics and the five systems), glossary/<part>.html and decisions/<part>.html at the site
-# root. The MKTD1 generator renders all of them (docs/glossary.txt, docs/decisions.txt). A link to
+# root. The MKTD1 generator renders all of them (docs/reference/glossary.txt, docs/decided/decisions.txt). A link to
 # the logical name glossary.html means the glossary of the system of the page with the link.
 SHARED_PAGES = [f"{kind}/{part}.html" for kind in ("glossary", "decisions") for part, _ in SECTIONS]
 TOP_PAGE = re.compile(r'^(NBGT|BASE|MKTD[123])/([^/]+\.html)$')

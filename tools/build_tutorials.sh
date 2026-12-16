@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
-# set_theory_prover/tools/build_tutorials.sh -- build docs/tutorials/{nbgt,base,mktd1,mktd2,mktd3}_tutorial.pdf.
+# set_theory_prover/tools/build_tutorials.sh -- build docs/explain/tutorials/{nbgt,base,mktd1,mktd2,mktd3}_tutorial.pdf.
 #
 #   bash tools/build_tutorials.sh            # run the examples, then typeset the PDFs
 #   bash tools/build_tutorials.sh --no-run   # typeset only, with the outputs captured last time
 #
 # [WHY] Define, then generate (AGENTS.md principle 2): the command outputs printed in the
 # tutorials are not typed by hand. This script runs each example command and writes its output
-# (and exit code) to docs/tutorials/out_*.tex, which the tutorials \input. A tutorial therefore
+# (and exit code) to docs/explain/tutorials/out_*.tex, which the tutorials \input. A tutorial therefore
 # shows what the tools print at build time, and a wrong example shows up as a wrong output.
 set -uo pipefail
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-T="${REPO}/docs/tutorials"
+T="${REPO}/docs/explain/tutorials"
 
 # capture NAME COMMAND...: run COMMAND in the repository, keep its output as a listing
 capture() {
@@ -52,8 +52,8 @@ status=0
 for m in nbgt_tutorial base_tutorial mktd1_tutorial mktd2_tutorial mktd3_tutorial; do
   (cd "${T}" && for pass in 1 2; do
      timeout 100 pdflatex -interaction=nonstopmode -halt-on-error "${m}.tex" > "${m}.build.log" 2>&1 || exit 1
-   done) && echo "built docs/tutorials/${m}.pdf ($(pdfinfo "${T}/${m}.pdf" 2>/dev/null | sed -n 's/^Pages: *//p') pages)" \
-        || { echo "FAILED ${m}: see docs/tutorials/${m}.build.log"; status=1; }
+   done) && echo "built docs/explain/tutorials/${m}.pdf ($(pdfinfo "${T}/${m}.pdf" 2>/dev/null | sed -n 's/^Pages: *//p') pages)" \
+        || { echo "FAILED ${m}: see docs/explain/tutorials/${m}.build.log"; status=1; }
   rm -f "${T}/${m}.aux" "${T}/${m}.out" "${T}/${m}.toc"
 done
 exit "${status}"

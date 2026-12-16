@@ -1,6 +1,6 @@
 (**
   set_theory_prover/tools/mktd3_axiom_footprint.ML
-  Generates docs/MKTD3_AXIOM_FOOTPRINT.txt: which postulates of the MKTD3-system
+  Generates docs/generated/MKTD3_AXIOM_FOOTPRINT.txt: which postulates of the MKTD3-system
   context (VerifiedTheorems.globalTheoremContext) each Derived theorem rests on.
   GitLab #8079.
 
@@ -38,7 +38,7 @@ in
              " of " ^ Int.toString (List.length derived))
   val _ = w ("Postulates (ax_/def_) declared in context: " ^ Int.toString (List.length ctxPost))
   val _ = w ""
-  val _ = w ("Class-theory axioms postulated in " ^ nameMKTD3 ^ " (mktdAxiomTable; all in the core, docs/extensions.txt):")
+  val _ = w ("Class-theory axioms postulated in " ^ nameMKTD3 ^ " (mktdAxiomTable; all in the core, docs/reference/extensions.txt):")
   val _ = List.app (fn (n, m1, note) => w ("  " ^ n ^ (" = " ^ nameMKTD1 ^ " ") ^ m1 ^ ": " ^ note)) mktdAxiomTable
   val _ = w ""
   val _ = w (nameMKTD1 ^ " kernel axiom rules and their " ^ nameMKTD3 ^ " counterparts (mktd1AxiomRules):")

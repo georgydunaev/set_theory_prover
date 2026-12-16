@@ -815,7 +815,7 @@ and Huge_Col_Expre =
 (** there is no Stmt_t, since it's not stored **)
 and Stmt_Expre =
   (*HA of (Theory_Expre sion,Ctx_Expre sion,Fm_Expre sion) pStmt*)
-  (* [WHY] D1 (operator 2026-12-05, docs/plans/PLAN_7_QUOTED_SEQUENT.md): the conclusion, like every
+  (* [WHY] D1 (operator 2026-12-05, docs/want/plans/PLAN_7_QUOTED_SEQUENT.md): the conclusion, like every
      hypothesis, is a formula object (type Fm, stored @ Fm.Expression).  The plain conclusion of
      62f32b9 stored a formula variable at two sorts in one statement (stm_semantic_completeness_of_full_theory, rul_omnis, ...). *)
   HA of
@@ -859,7 +859,7 @@ and
     ) Prf_p
 (* Contexts: a context is a list of formula objects (D6: compared as sets by the rules). HX
    injects a context into the expressions of sort Ctx, like HP for formulas and HC for class terms.
-   [WHY] D1 (operator 2026-12-05, docs/plans/PLAN_7_QUOTED_SEQUENT.md): every slot of a sequent holds an
+   [WHY] D1 (operator 2026-12-05, docs/want/plans/PLAN_7_QUOTED_SEQUENT.md): every slot of a sequent holds an
    object of type Fm, stored @ Fm.Expression (SML Truth_Expre sion expre sion): a quotation <b> of
    a formula, or a variable phi : Fm, which stands bare. *)
 and Ctx_Expre =

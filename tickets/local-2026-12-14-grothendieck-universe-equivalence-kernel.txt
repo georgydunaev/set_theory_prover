@@ -68,7 +68,7 @@ axiom actually encodes.
    - `lem_height`: U set ∧ universe → κ := U∩Ord is an ordinal, κ regular and strong limit
      (relative to sets in U), using card_order_choice.ML machinery;
    - `lem_Vk`: U = V_κ.
-   Register each as an entry (Thm prefix) with plain_words rows (docs/plain_words.txt rules).
+   Register each as an entry (Thm prefix) with plain_words rows (docs/reference/plain_words.txt rules).
 3. Update FACTBOOK §3's parenthetical for TarskiAx to cite the proven equivalence entry instead of
    prose; update decisions.txt "universe" record with the entry number.
 4. Feed #8114: classify `plan_tarski_axm` against the now-precise formulation, and mirror the
@@ -83,7 +83,7 @@ axiom actually encodes.
   generated/theory_db.json with accurate axioms-used lists.
 - No hand-written text asserts the universe identification without pointing at the entry (§7
   acceptance criterion style).
-- #8114's table lists TarskiAx with the kernel-verified formulation; docs/models/*.tex updated if
+- #8114's table lists TarskiAx with the kernel-verified formulation; docs/reference/models/*.tex updated if
   the article gloss differed.
 
 ## Needs the operator

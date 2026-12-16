@@ -3,7 +3,7 @@
 What the entities of the Obelisk project **are**. This file contains definitions and fixed design
 decisions only. It does not contain:
 - counts or "verified" status (see the generated reports listed in `PROJECT.dev.md`);
-- display rules (see `docs/PRESENTATION_RULES.md`);
+- display rules (see `docs/want/PRESENTATION_RULES.md`);
 - concrete notation tables (see `NOTATION.txt`);
 - workspace procedures (see `/botworkspace/AGENTS.md`).
 
@@ -46,18 +46,18 @@ sequent-calculus system. **MKTD3** is the dependent-type system that was called 
 `Class → Class` and the large hierarchy `LargeType i`). The new **MKTD2** obeys that principle, so
 that it can be modelled inside MKTD1. It shares the MKTD3 kernel: a record is in MKTD2 when the
 MKTD3 checker accepts it, the strict pass finds no violation of the rules R1–R7
-(`docs/rules/mktd2_rules.tex`, `DependentTypeChecker.strictViolations`), and every declaration and
+(`docs/reference/rules/mktd2_rules.tex`, `DependentTypeChecker.strictViolations`), and every declaration and
 record its proof uses is in MKTD2 (#8233: MKTD2 uses `pst_funext_small`, not `pst_funext`). Membership is decided
 once, in `program/mktd2/mktd2_classification.ML`; a record with metavariables for types, predicates or operations is a schema
 ("Thm Schema", a label of MKTD2 only: in MKTD3 the parameters are ordinary bound variables). Every
 MKTD2 record is also an MKTD3 record, so it has two pages: under `MKTD3/` with all MKTD3 records and
-under `MKTD2/` with the MKTD2 records (operator, 2026-12-09; `docs/MKTD2_STRICT_REPORT.txt` lists
+under `MKTD2/` with the MKTD2 records (operator, 2026-12-09; `docs/generated/MKTD2_STRICT_REPORT.txt` lists
 the classification). The system names are
 written once, `program/shared/libs/system_names.ML`.
 
 **MKTD1 and MKTD3** are the formal systems developed in Obelisk. Their shared **core** is Morse–Kelley class theory with
 Tarski's axiom of universes. To the core the project adds **extensions**: definitions, eliminable
-notation and new principles of its own, listed and classified in `docs/extensions.txt` (the
+notation and new principles of its own, listed and classified in `docs/reference/extensions.txt` (the
 Dunaev pair, section 7, is one of them). The letters recall Morse, Kelley, Tarski and Dunaev.
 Use MKTD1 or MKTD3 for the relevant system, and name both when a statement applies to both.
 The systems share a mathematical domain and differ in their primitive judgment.
@@ -106,7 +106,7 @@ A variable of sort `Theory` (shown as 𝒲) ranges over 𝒯 and ℱ. Statements
 written `∀(𝒲 : Theory). …`; there is no constant for an arbitrary theory.
 
 **The intended model, and what is assumed and proved about it** (details:
-`docs/models/mktd1_model.tex`, section "Admissible structures"; decided 2026-11-30, GitLab #8124).
+`docs/reference/models/mktd1_model.tex`, section "Admissible structures"; decided 2026-11-30, GitLab #8124).
 - *Admissible structures.* An admissible structure is a model of the object-level axioms of the
   kernel (classes, sets, membership) in which the reflective vocabulary has its literal meaning:
   quotation, antiquotation, `eval`, `FV`, `IFV`, `FFI`, `NFV` mean what they say about syntax, and
@@ -128,7 +128,7 @@ written `∀(𝒲 : Theory). …`; there is no constant for an arbitrary theory.
   predicate and derivability conditions. It does not forbid external consistency proofs or
   proving that a program implements a specification. No complete implementation-correctness
   theorem is supplied here; existing models and tests have the limits stated in
-  `formal/lean/README.md` and `docs/EVIDENCE_REGISTER.txt`. See `docs/REQUIREMENTS.txt` R03.
+  `formal/lean/README.md` and `docs/generated/EVIDENCE_REGISTER.txt`. See `docs/want/REQUIREMENTS.txt` R03.
 - Why ℱ must be the theory of a structure and not just a consistent completion of 𝒯: some
   consistent completion of 𝒯 contains `Holds(𝒯, [] ⊢ ⊥)` (Gödel II), and with it `Credo` would
   derive `(𝒯, [] ⊢ ⊥)`.
@@ -138,7 +138,7 @@ axioms, definitions and logical rules belong to 𝒯; only the reflection rules 
 (operator, 2026-12-03, departure D7):
 - `Omnis`: from a derivation of `(W, Γ ⊢ φ)` infer `(ℱ, [] ⊢ Holds(W, Γ ⊢ φ))`. The premise may have
   free variables of the sorts Fm, Class.Expression, Ctx and Theory, but none of the sorts Variable
-  and Type (docs/models/mktd1_model.tex, lemma "Instances of a plain derivation").
+  and Type (docs/reference/models/mktd1_model.tex, lemma "Instances of a plain derivation").
 - `Credo`: from `(ℱ, [] ⊢ Holds(S))` infer `S`. If `S` is not in ℱ, it has no free variable of a
   syntax sort.
 - `InT` (`rul_in_t`): from `(ℱ, Γ ⊢ φ)`, derived without `Omnis`, `Credo` and unchecked general
@@ -165,7 +165,7 @@ axioms, definitions and logical rules belong to 𝒯; only the reflection rules 
   transitivity of universes and `HeredityAx` (`mktd1/library/union_from_tarski.ML`). It needs
   Tarski's axiom or a substitute: `thm_size_limitation` compares `|X|` with `|V|`, and `|V| = On` when V injects into no
   ordinal, so without `TarskiAx` the other class axioms do not prove it (countermodel on paper:
-  `docs/papers/math/union_and_size.tex`). If V is tight, meaning that every proper class admits an injection from V, it
+  `docs/explain/papers/math/union_and_size.tex`). If V is tight, meaning that every proper class admits an injection from V, it
   follows without `TarskiAx` (`thm_tightness_implies_union`). Levy's proof
   (`foundations/080_azriel_levi_union_thm.tex`, `thm:unionisset`) starts from such a stronger size axiom.
 - Defined binders (D11 option 2, 2026-12-03). Besides the primitive
@@ -184,14 +184,14 @@ axioms, definitions and logical rules belong to 𝒯; only the reflection rules 
   ∈-induction principle; do not change its form.
 - Core and principles of each rule: `Thm.rule_principle` classifies every proof constructor
   (no default case); `Thm.principles_used` lists the principles beyond the core that a proof
-  uses, empty for a proof inside the core (`docs/extensions.txt` section 1; field
+  uses, empty for a proof inside the core (`docs/reference/extensions.txt` section 1; field
   `principles_used` of `theory_db.json`).
 - **The core axioms, listed separately** (from `Thm.rule_principle`, #8114). Logic: the sequent
   rules and `A0`–`A13`. Class axioms of MK with global choice and Tarski's axiom: `ComprElimAx`,
   `ComprIntroAx`, `EpsIndAx`, `PowSetAx`, `HeredityAx`, `EqElemAx`, `SizeLimElimAx`, `SizeLimIntroAx`,
-  `PairSetAx`, `OmegaSetAx`, `TarskiAx`, `EpsChoiceAx`; the definition mechanisms: checked definitions (`KernelDef`, `BinderDef`, and `IfDef`, the definition of the class conditional, D12) and the object-level let and substitution axioms `SigmaAx`, `SigmaClassAx`, `ZetaAx`, `ZetaClassAx` (by `docs/decisions.txt`, mktd1/core). Every other rule is a principle beyond the core (`docs/extensions.txt`).
+  `PairSetAx`, `OmegaSetAx`, `TarskiAx`, `EpsChoiceAx`; the definition mechanisms: checked definitions (`KernelDef`, `BinderDef`, and `IfDef`, the definition of the class conditional, D12) and the object-level let and substitution axioms `SigmaAx`, `SigmaClassAx`, `ZetaAx`, `ZetaClassAx` (by `docs/decided/decisions.txt`, mktd1/core). Every other rule is a principle beyond the core (`docs/reference/extensions.txt`).
   The MKTD3 counterpart of each kernel axiom is listed in `VerifiedTheorems.mktd1AxiomRules`
-  and shown in `docs/MKTD3_AXIOM_FOOTPRINT.txt`; gate step 5e fails on a kernel axiom without a row.
+  and shown in `docs/generated/MKTD3_AXIOM_FOOTPRINT.txt`; gate step 5e fails on a kernel axiom without a row.
 - The cardinal order `|A| ≺ |B|` iff `A ≺ B` is a theorem (`thm_card_less_order`), derived with
   global choice (`EpsChoiceAx`): ε-recursion on the ordinals enumerates V
   (`thm_universe_injects_into_ordinals`), which also gives the tightness of V
@@ -264,7 +264,7 @@ axioms, definitions and logical rules belong to 𝒯; only the reflection rules 
   `tests/sml_slices/slice_h_adversarial.ML`, gate step 4d).
   This rules out both a Tarski liar sentence and a Löb fixed point.
   Numbered strata are not adopted (operator, 2026-11-28): the kernel stays small; formulas that
-  cannot be meant are rejected by a checking algorithm that raises an exception (`docs/syntaxes/mktd1_syntax.tex`, GitLab #8104).
+  cannot be meant are rejected by a checking algorithm that raises an exception (`docs/reference/syntaxes/mktd1_syntax.tex`, GitLab #8104).
 
 ## 4. Syntax versus semantics
 
@@ -336,8 +336,8 @@ Two different notions with two different names (operator, 2026-11-28; GitLab #81
   same holds for class terms (`Class₀`). Definitions take only stratum 0 (section 3).
   Instances of comprehension and of quantifiers over an object-level formula may also contain
   `⟦𝛗⟧` for a free code variable `𝛗` (`Fm₀⁺`, `Class₀⁺`): its value is an object-level formula
-  (`docs/models/mktd1_model.tex`, "Schematic formulas"). The proposal #8104 numbers the strata `Fm₀, Fm₁, …`.
-- **Sequent slots** (D1, operator 2026-12-05, `docs/plans/PLAN_7_QUOTED_SEQUENT.md`). In an MKTD1
+  (`docs/reference/models/mktd1_model.tex`, "Schematic formulas"). The proposal #8104 numbers the strata `Fm₀, Fm₁, …`.
+- **Sequent slots** (D1, operator 2026-12-05, `docs/want/plans/PLAN_7_QUOTED_SEQUENT.md`). In an MKTD1
   sequent `(T, Γ ⊢ φ)` every slot, each hypothesis of `Γ` and the conclusion, holds an object
   `: Fm`, stored `@ Fm.Expression` (SML `Truth.Expression.Expression`). A concrete formula is
   written quoted, `(ℱ, [‹x ∈ y›] ⊢ ‹x ∈ y›)`; a letter `𝛙 : Fm` stands bare, `(ℱ, [𝛙] ⊢ 𝛙)`; a
@@ -360,7 +360,7 @@ Decided by the operator on 2026-12-09: the four meanings are named and kept apar
 | # | Name | What it is | Model |
 |---|---|---|---|
 | 1 | **small type**; sorts `SmallType n` | a type whose carrier is a set; in MKTD1 the sort `SmallType` (`Small_Col`), entering type annotations through `small(a)` | `⟦SmallType n⟧ = U_n`, the n-th Tarski universe of M: `U_0` is the least universe, `U_{n+1}` the least universe containing `U_n`. A universe contains ω (`def_class_universe`), so `U_n = V_{μ_n}` with `μ_n` the n-th inaccessible |
-| 2 | **large type**; MKTD3 sorts `LargeType i` (SML `Universe i`) | a type over the domain of discourse: `Class`, `Set`, `Class → Class`, `Class → Prop`; in MKTD1 every type annotation (`Huge_Col`) | `⟦LargeType i⟧ = V_{λ_i}`, external universes above κ (`docs/models/mktd3_model.tex`) |
+| 2 | **large type**; MKTD3 sorts `LargeType i` (SML `Universe i`) | a type over the domain of discourse: `Class`, `Set`, `Class → Class`, `Class → Prop`; in MKTD1 every type annotation (`Huge_Col`) | `⟦LargeType i⟧ = V_{λ_i}`, external universes above κ (`docs/reference/models/mktd3_model.tex`) |
 | 3 | **`Type`** | the sort of all types; not itself a type, so `Type : Type` never holds | none inside the calculi (metalevel 0, §6) |
 | 4 | **`Type.Expression`** | syntax of type expressions | none (metalevel 1); MKTD1 `Huge_Col_Expression` |
 
@@ -419,7 +419,7 @@ conglomerates as types, internal set-theoretic models of dependent types (`def_d
 and `mktd1/library/set_images.ML`; `thm_sigma_model`, `thm_dependent_product_characterization`; `def_omega`, `def_transfinite_recursion_graph`,
 `thm_universe_eq_von_neumann_stage_inter_on`), propositions as types (MKTD3), the SML implementation
 tower, wire-and-box syntax (Vereshchagin and Shen), and internalised metatheory (`Enc`/`Dec`,
-`def_reduced_var_subst`). The explanation is in `docs/MATHEMATICAL_POINTS_OF_VIEW.md` and on the site's
+`def_reduced_var_subst`). The explanation is in `docs/explain/MATHEMATICAL_POINTS_OF_VIEW.md` and on the site's
 `points_of_view.html`.
 
 The legacy-named `generated/certificates/recursion_theorem_zf.cert.json` is an
@@ -524,7 +524,7 @@ stack-preservation theorem for its typed Push/Add instruction target. These
 are relative MKTD3 results for specific ODL programs, not a proof of the SML
 runtime or global semantic consistency. The full MKTD1 and MKTD3 kernels are
 still implemented in SML; no self-compilation or retired trusted component is
-claimed. See docs/bootstrap/SELF_HOSTING_PLAN.md and docs/bootstrap/BOOTSTRAP_CORRECTNESS.md.
+claimed. See docs/want/SELF_HOSTING_PLAN.md and docs/reference/bootstrap/BOOTSTRAP_CORRECTNESS.md.
 
 ## 13. Trusted computing base
 

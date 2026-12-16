@@ -18,5 +18,5 @@ Dependencies and limits
 Document corrections and a static assessment are implemented in this review; automated evidence reconciliation and independent review remain open.
 
 Requirements and research
-../docs/REQUIREMENTS.txt
-../docs/PHENOMENA_RESEARCH.txt
+../docs/want/REQUIREMENTS.txt
+../docs/explain/PHENOMENA_RESEARCH.txt

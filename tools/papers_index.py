@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Copy the built papers to the site and generate the index page of its papers/ directory.
 
-  python3 tools/papers_index.py <docs/papers> <site>/papers      (called by build_models.sh --papers)
-  python3 tools/papers_index.py --check [<docs/papers>]          (report papers that name another system)
+  python3 tools/papers_index.py <docs/explain/papers> <site>/papers      (called by build_models.sh --papers)
+  python3 tools/papers_index.py --check [<docs/explain/papers>]          (report papers that name another system)
 
-A paper is docs/papers/<part>/<name>.tex, published as papers/<part>/<name>.pdf; the parts are those
+A paper is docs/explain/papers/<part>/<name>.tex, published as papers/<part>/<name>.pdf; the parts are those
 of tools/site_sections.py. Title and summary of a paper are its \\title{...} and \\papersummary{...},
 each on one source line. A paper whose PDF was not built keeps its last published PDF, if there is
 one; a PDF whose source is gone is removed.
@@ -19,7 +19,7 @@ import sys
 from site_sections import MACRO, SECTIONS, TITLE
 
 MACROS = {**{m: TITLE[k] for k, m in MACRO.items()}, r"\MKT": "MKT", r"\MK": "MK", r"\NBG": "NBG"}
-SOURCE = "https://github.com/georgydunaev/set_theory_prover/blob/main/docs/papers/"
+SOURCE = "https://github.com/georgydunaev/set_theory_prover/blob/main/docs/explain/papers/"
 
 
 def argument(text, macro):
@@ -117,7 +117,7 @@ def main(src, dst):
 
 if __name__ == "__main__":
     if sys.argv[1] == "--check":
-        default = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../docs/papers")
+        default = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../docs/explain/papers")
         sys.exit(1 if check(sys.argv[2] if len(sys.argv) > 2 else default) else 0)
     main(sys.argv[1], sys.argv[2])
     check(sys.argv[1])

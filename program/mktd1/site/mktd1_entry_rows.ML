@@ -4,18 +4,18 @@
   Loaded by MKTD1_html_generator.ML, after the files it loads before this one.
 **)
 
-(* "In plain words" row of an entry page, from docs/plain_words.txt (same format as the glossary:
+(* "In plain words" row of an entry page, from docs/reference/plain_words.txt (same format as the glossary:
    "@ EntryName", then one sentence).  [WHY] a reader who does not read the formal
    notation gets one plain sentence; the formula stays the exact statement.  Unknown entry names
    stop the export, so the file cannot drift from the registry. *)
 val plain_words_table : (string * string) list =
   let
     val names = List.map (fn (n, _) => n) entry_registry
-    val es = GlossaryPage.parse (GlossaryPage.read_lines "../docs/plain_words.txt")
+    val es = GlossaryPage.parse (GlossaryPage.read_lines "../docs/reference/plain_words.txt")
   in
     List.map (fn {id, paras, ...} =>
       if List.exists (fn n => n = id) names then (id, String.concatWith " " paras)
-      else raise Fail ("docs/plain_words.txt: unknown entry " ^ id)) es
+      else raise Fail ("docs/reference/plain_words.txt: unknown entry " ^ id)) es
   end;
 
 fun plain_words_row base_href (ename : string) : string =

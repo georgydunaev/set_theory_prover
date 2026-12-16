@@ -308,7 +308,7 @@ struct
 
   (* [WHY] SOUNDNESS (PLAN_9 sections 2.9.1 and 4, #8239): (F, [] |- Holds(S)) speaks about every
      value of the free code variables of S, so a derivation of S must stay one under every instance
-     (docs/models/mktd1_model.tex, lemma "Instances of a plain derivation"). The lemma covers free
+     (docs/reference/models/mktd1_model.tex, lemma "Instances of a plain derivation"). The lemma covers free
      variables of sorts Fm, Class.Expression, Ctx and Theory. It fails for the sorts Variable and
      Type: a step may use that a generic name differs from another name. This traversal is a
      whitelist. It returns the free variables of the four sorts and raises an error for a free
@@ -519,7 +519,7 @@ struct
   fun is_schematic_level_fm0 (code_ok: Variable -> bool) : Truth.Expression -> bool = level_fm code_ok []
   fun is_schematic_level_class0 (code_ok: Variable -> bool) : Class.Expression -> bool = level_class code_ok []
 
-  (* [WHY] SOUNDNESS (#8260, closes the obligation of #8161; docs/models/mktd1_model.tex,
+  (* [WHY] SOUNDNESS (#8260, closes the obligation of #8161; docs/reference/models/mktd1_model.tex,
      "Restriction R and the fragment L_R"): the valuation V(e, rho) is defined only on L_R. The
      walk below accepts an expression only when
      (1) every syntax-valued expression is a variable, a literal quotation, a literal context, a
@@ -2761,7 +2761,7 @@ fun EpsClassAx_Stmt_Expression (x : Variable) : Stmt.Expression =
     Impl (Exis (TyVariable_id (x, TClass)) phi)
          (ESubst (phi, EInject (HLO (VClass (CEpsClass bphi))), x)));
 
-(** Rules EncAx (axm_enc_<former>), PLAN 10 step 1 (#8262, docs/plans/PLAN_10_ARITHMETISED_PROVABILITY.md):
+(** Rules EncAx (axm_enc_<former>), PLAN 10 step 1 (#8262, docs/want/plans/PLAN_10_ARITHMETISED_PROVABILITY.md):
       forall (alpha beta : Fm), Enc(<[[alpha]] -> [[beta]]>) = <3, <Enc(alpha), Enc(beta)>>   (and so on)
     one closed axiom of F for each former of Fm_0 and Class_0 done so far; binders and variables
     follow in step 1b (question Q2 of the plan). A code is a Kuratowski pair <tag, arguments>
