@@ -7,8 +7,7 @@ CakeML). The project website, generated from this repository, is
 <https://obeliskproofassistant.github.io>.
 
 The repository also contains **NBGT**, a minimalistic proof checker for the finite axiomatization of
-NBG class theory with Tarski's axiom (`program/nbgt/`). It is frozen: it is not developed further
-unless the operator explicitly allows it. **BASE** (`program/base/`, also frozen) is a minimal
+NBG class theory with Tarski's axiom (`program/nbgt/`). **BASE** (`program/base/`) is a minimal
 checker for Morse-Kelley class theory with Tarski's axiom: 14 axioms with metavariables, 4 rules, no
 axiom schema. The proof assistants are, in order, NBGT, BASE, MKTD1, MKTD2, MKTD3 (`FACTBOOK.md` §1).
 

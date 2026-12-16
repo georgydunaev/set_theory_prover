@@ -7,8 +7,8 @@ how to build and test is in `../PROJECT.dev.md`.
 ```
 shared/libs/   glyph names, notation roles, system names, helpers   (no system code)
 shared/html/   HTML tags, page frame, export frame, outline reader  (no system code)
-nbgt/          NBGT, frozen: kernel, theorems, site/
-base/          BASE, frozen: kernel, theorems, site/
+nbgt/          NBGT: kernel, theorems, site/
+base/          BASE: kernel, theorems, site/
 mktd1/         MKTD1: kernel/ (trusted base) tactics/ library/ main/ site/ outline.txt
 mktd3/         MKTD3: kernel/ (trusted base) library/ nbg/ odl/ compiler/ site/ examples/ outline.txt
 mktd2/         MKTD2: the classification of MKTD3 records (no kernel of its own), site/

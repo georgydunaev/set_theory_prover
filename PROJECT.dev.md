@@ -15,8 +15,8 @@ large Poly/ML jobs at once (4 GiB container limit).
 | Quick gate before committing kernel or library changes | `bash tools/verify_kernels.sh` |
 | Full MKTD1 load (every entry and proof) | `bash tools/verify_kernels.sh --full`, or `cd program && poly -q --maxheap 3300 --use mktd1/main/all.ML </dev/null` |
 | MKTD3 library, `.nbg` programs and bridge | `poly -q --maxheap 1500 --use program/mktd3/assistant.ML </dev/null` |
-| Test NBGT (frozen, see `program/nbgt/nbgt_kernel.ML.dev.md`) | `python3 tests/test_nbgt_kernel.py` |
-| Test BASE (frozen, see `program/base/base_kernel.ML.dev.md`) | `python3 tests/test_base_kernel.py` |
+| Test NBGT | `python3 tests/test_nbgt_kernel.py` |
+| Test BASE | `python3 tests/test_base_kernel.py` |
 | Regenerate the website (`../obeliskproofassistant.github.io/`: `NBGT/`, `BASE/`, `MKTD1/`, `MKTD2/`, `MKTD3/` pages, `generated/` data) | `bash tools/export_site.sh [--heap STATE]`: runs `program/<system>/site/export_<SYSTEM>.ML` for NBGT, BASE, MKTD1, MKTD3 and MKTD2, one after the other, then the link check and the report certificate. Do not edit sources while it runs. |
 | Regenerate the pages of one system (development; no certificate) | `bash tools/export_site.sh --only NBGT\|BASE\|MKTD1\|MKTD2\|MKTD3` (each `program/<system>/site/MKTDn_html_generator.ML` also runs alone with `poly -q --use`) |
 | Test and regenerate without waiting: gate + export + checks in clones under `/botworkspace/testing/` reset to the latest `gitlab/main`, then commit and push the generated files | `bash tools/regen_site_detached.sh [--full]`; result: `bash tools/regen_site_detached.sh --status`; progress page `/botworkspace/testing/progress.html` (bars, steps, log; refreshes every 5 s); wait: `bash tools/regen_site_detached.sh --wait` (in the background; one waiter in total, on the newest run: runs are sequential). Order: export, checks, publish, then the gate (final status PASS or `PUBLISHED …, gate FAIL`). Each launch also starts the PDF lane `tools/publish_pdfs_detached.sh [--force]` (models and book rebuilt when their sources changed, pushed to the site in minutes; `testing/progress_pdf.html`) |
@@ -99,7 +99,7 @@ the rule of which folder may load which are in `program/README.md` (checked by
 
 | Folder | Contents |
 |---|---|
-| `nbgt/`, `base/` | the frozen systems NBGT and BASE: kernel, theorems, `site/` |
+| `nbgt/`, `base/` | NBGT and BASE: kernel, theorems, `site/` |
 | `mktd1/kernel/` | MKTD1 trusted base: `00_preamble.ML` to `07_theorems.ML` and the syntax files they load (`typetheory.ML`, `codec.ML`, ...) |
 | `mktd1/tactics/`, `mktd1/library/` | MKTD1 tactics; MKTD1 definitions, theorems, index entries (`foundations.ML` is the load chain) |
 | `mktd1/main/`, `mktd1/site/` | MKTD1 loaders (`newchecker.ML`, `all.ML`, entries, main) and page generators |

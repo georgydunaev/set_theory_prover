@@ -1,20 +1,13 @@
 # program/nbgt/: NBGT, NBG with Tarski's axiom
 
-## FROZEN: development veto (operator, 2026-12-13)
+## Design
 
-NBGT was added as a minimalistic implementation of the finite axiomatization of NBG with Tarski's
-axiom, and it is not developed further. **No new features, theorems, axioms or refactoring in
-`program/nbgt/` unless the operator explicitly lifts this veto.** General permissions to change or
-delete code (AGENTS.md section 2) do not lift it.
-
-Lifted once (operator, 2026-12-13): "too many rules; make it Hilbert style, after the MKTD1
-outline". The nine natural-deduction rules became seven axiom schemas of logic and two rules; the
-natural deduction is now derived, outside the kernel. Lifted again (operator, 2026-12-13): "add
-function symbols and adjust the axioms, so that each axiom speaks about a term instead of saying
-there exists": the 14 function symbols and 24 axioms below. The veto holds again after these
-changes. Defects may be repaired (operator, 2026-12-13): `SingleValued` and `OneToOne` now quantify
-over sets. Over all classes they were false for every f with some (x,x) in it, because (x,y) = (x,x)
-for a proper class y; replacement did not apply to such an f.
+A minimal implementation of the finite axiomatization of NBG with Tarski's axiom, in Hilbert style
+after the MKTD1 outline: seven axiom schemas of logic and two rules; natural deduction is derived,
+outside the kernel. Each axiom speaks about a term (the 14 function symbols and 24 axioms below)
+instead of saying "there exists". `SingleValued` and `OneToOne` quantify over sets: over all
+classes they were false for every f with some (x,x) in it, because (x,y) = (x,x) for a proper
+class y, and replacement did not apply to such an f.
 
 ## Files
 

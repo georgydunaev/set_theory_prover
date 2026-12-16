@@ -1,7 +1,7 @@
 (* program/base/site/BASE_html_generator.ML: the pages and data files of BASE, in the layout of
    shared/html/minimal_system_pages.ML (shared with NBGT). Everything is printed from program/base/; each
    rule is shown by running it, each theorem is a value of the kernel's abstract type.
-   FROZEN with BASE: see program/base/base_kernel.ML.dev.md (presentation may change).
+   Design of BASE: program/base/base_kernel.ML.dev.md.
    Run through base/site/export_BASE.ML: bash tools/export_site.sh --only BASE *)
 
 use "shared/libs/000_use_all_libs.ML";
@@ -143,8 +143,7 @@ local
          "a rule puts any formula. So class comprehension, over all formulas, is two axioms.") ^
     htP ("The terms are variables, class terms, and the global choice term. All other notions are abbreviations " ^
          "that expand to these, so a definition adds no principle. There is no antiquotation. It shares no code " ^
-         "with the kernels of the other systems. " ^ nameBASE ^ " is " ^ htStrong "frozen" ^
-         ": it is not developed further unless the operator asks for it.") ^
+         "with the kernels of the other systems.") ^
     htP ("No axiom is a conjunction: several short axioms are stated in place of a long one. The axiom set_exists " ^
          "gives a first set; that the empty class is a set and that omega is a set are theorems.") ^
     htP ("Kernel: " ^ htAA [htAttr "href" (source_url ^ "base_kernel.ML")] (shown "program/base/base_kernel.ML") ^ ".")

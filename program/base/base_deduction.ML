@@ -1,6 +1,6 @@
 (* program/base/base_deduction.ML: derived rules of BASE. Load after base_kernel.ML. Untrusted: every thm comes from
    the axioms and rules of BaseKernel.
-   FROZEN after its first version: see base_kernel.ML.dev.md before changing anything. *)
+   Design and axiom choices: base_kernel.ML.dev.md. *)
 
 (* Instances of the axioms of logic. An axiom is a single formula with metavariables; an instance
    puts formulas for them (inst_meta) and terms for its free names (inst_term). Several are put

@@ -1,11 +1,9 @@
 # program/base/: BASE, Morse-Kelley class theory with Tarski's axiom, minimal
 
-## FROZEN (operator, 2026-12-13)
+## Design
 
-The operator asked for Morse-Kelley class theory with Tarski's axiom with a minimal number of axiom
-schemes, metavariables allowed, no antiquotation, and "don't develop more". So: no new features,
-axioms or theorems here unless the operator asks for them. Defects may be repaired. Exception
-(operator, 2026-12-14): the export to Rocq, `base_rocq.ML.dev.md`.
+Morse-Kelley class theory with Tarski's axiom with a minimal number of axiom schemes,
+metavariables allowed, no antiquotation. The export to Rocq: `base_rocq.ML.dev.md`.
 
 ## Files
 

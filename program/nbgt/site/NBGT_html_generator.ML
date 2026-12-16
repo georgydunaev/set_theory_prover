@@ -4,7 +4,7 @@
    from program/nbgt/; each axiom schema and rule is shown by running it, each theorem is a value of the kernel's
    abstract type. Needs no MKTD kernel. Published by tools/publish_pages.py (owner NBGT): the
    record pages are written at their published addresses NBGT/<kind>/<name>.html.
-   FROZEN with NBGT: see program/nbgt/nbgt_kernel.ML.dev.md (presentation may change).
+   Design of NBGT: program/nbgt/nbgt_kernel.ML.dev.md.
    Run through nbgt/site/export_NBGT.ML: bash tools/export_site.sh --only NBGT *)
 
 use "shared/libs/000_use_all_libs.ML";
@@ -129,8 +129,7 @@ local
          String.concatWith ", " (List.filter (fn s => s <> nameNBGT) all_systems) ^ ".") ^
     htP ("It is predicative: there is no axiom schema, and class existence follows only from the finitely many " ^
          "axioms, so it does not have the full class comprehension of Morse-Kelley. No equivalence with the " ^
-         "other systems is claimed. " ^ nameNBGT ^ " is " ^ htStrong "frozen" ^
-         ": it is not developed further unless the operator lifts the veto.") ^
+         "other systems is claimed.") ^
     htP ("Axioms: the finite axiomatisation of G&ouml;del and Bernays as presented in " ^
          htAA [htAttr "href" "https://en.wikipedia.org/wiki/Von_Neumann%E2%80%93Bernays%E2%80%93G%C3%B6del_set_theory"]
            "Wikipedia" ^ ", with Kuratowski pairs, global choice and the axiom of Tarski. Kernel: " ^

@@ -1,6 +1,6 @@
 (* program/nbgt/nbgt_kernel.ML: the kernel of NBGT, a minimal LCF-style proof checker for NBG
    (von Neumann-Bernays-Goedel class theory, finitely axiomatised) with Tarski's axiom.
-   FROZEN: see nbgt_kernel.ML.dev.md before changing anything.
+   Design and axiom choices: nbgt_kernel.ML.dev.md.
 
    Language: classical first-order logic with equality; one sort (classes); the only predicate
    is membership; terms are variables and applications of the function symbols listed in

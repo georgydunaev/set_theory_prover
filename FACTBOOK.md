@@ -27,10 +27,7 @@ finite list of axioms of the theory about terms built from them, without a schem
 class comprehension for formulas that quantify over classes, so it does not implement the core of
 the MKTD systems, and no equivalence with them is claimed. It shares no code with `program/mktd3/nbg/`,
 the compiler of the `.nbg` language (below).
-**Development veto: NBGT is frozen.** No new features, theorems or refactoring unless the operator
-explicitly lifts the veto. Defects may be repaired (operator, 2026-12-13). Lifted twice, 2026-12-13, for the
-change to Hilbert style and for the function symbols. Axiom sources and choices:
-`program/nbgt/nbgt_kernel.ML.dev.md`.
+Axiom sources and choices: `program/nbgt/nbgt_kernel.ML.dev.md`.
 
 **BASE** (operator, 2026-12-13) is a minimal checker for the core that the MKTD systems extend:
 Morse–Kelley class theory with global choice and Tarski's axiom. It has no axiom schema: seven
@@ -40,7 +37,7 @@ metavariable by a formula (`program/base/base_kernel.ML`: `BaseLanguage.logic_ax
 `BaseLanguage.axioms`, `BaseKernel`). The terms are variables, class terms `{x | p}` and the choice
 term; class comprehension is impredicative. Every other notion is an abbreviation, so a definition
 adds no principle. There is no antiquotation, and no metatheorem about BASE is formalised in BASE.
-No equivalence with MKTD1 is proved. **BASE is frozen** in the same sense as NBGT. Choices:
+No equivalence with MKTD1 is proved. Choices:
 `program/base/base_kernel.ML.dev.md`.
 
 **The three MKTD systems** (operator decision 2026-12-09, #8229–#8232). **MKTD1** is the

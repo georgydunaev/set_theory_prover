@@ -1,6 +1,6 @@
 (* program/nbgt/nbgt_print.ML: terms and formulas of NBGT as text, with the abbreviations folded back.
    Load after nbgt_kernel.ML, shared/libs/unicodedefs.ML and shared/libs/notation.ML. Untrusted: display only.
-   FROZEN: see nbgt_kernel.ML.dev.md before changing anything. *)
+   Design and axiom choices: nbgt_kernel.ML.dev.md. *)
 
 structure NBGTPrint =
 struct

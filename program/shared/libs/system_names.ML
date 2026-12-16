@@ -6,8 +6,8 @@
    change in this file (AGENTS.md principle 7). Loaded right after shared/libs/unicodedefs.ML by every
    loader. This file has no dependencies and may be loaded more than once. *)
 
-val nameNBGT = "NBGT";  (* finitely axiomatised NBG + Tarski, minimal and frozen (program/nbgt/) *)
-val nameBASE = "BASE";  (* Morse-Kelley + Tarski, single axioms with metavariables, minimal and frozen (program/base/) *)
+val nameNBGT = "NBGT";  (* finitely axiomatised NBG + Tarski, minimal (program/nbgt/) *)
+val nameBASE = "BASE";  (* Morse-Kelley + Tarski, single axioms with metavariables, minimal (program/base/) *)
 val nameMKTD1 = "MKTD1";  (* Morse-Kelley + Tarski + Dunaev, sequent calculus with reflection *)
 val nameMKTD2 = "MKTD2";  (* strict dependent types: every type a predicate on classes *)
 val nameMKTD3 = "MKTD3";  (* liberal dependent types: large hierarchy LargeType i, Class -> Class *)

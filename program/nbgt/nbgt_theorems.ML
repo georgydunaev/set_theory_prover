@@ -1,6 +1,6 @@
 (* program/nbgt/nbgt_theorems.ML: derived rules and the few theorems of NBGT.
    Load after nbgt_kernel.ML. Untrusted: every thm comes from the axioms and rules of NBGTKernel.
-   FROZEN: see nbgt_kernel.ML.dev.md before changing anything. *)
+   Design and axiom choices: nbgt_kernel.ML.dev.md. *)
 
 (* Natural deduction, derived from the Hilbert-style kernel. A sequent H |- p is kept together with
    the kernel theorem |- h1 --> (h2 --> ... --> p); its rules (assume, impI, impE, raa, allI, allE,

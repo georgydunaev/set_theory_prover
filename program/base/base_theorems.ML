@@ -1,6 +1,6 @@
 (* program/base/base_theorems.ML: the few theorems of BASE. Load after base_deduction.ML. Untrusted: every thm comes from
    the axioms and rules of BaseKernel.
-   FROZEN after its first version: see base_kernel.ML.dev.md before changing anything. *)
+   Design and axiom choices: base_kernel.ML.dev.md. *)
 
 structure BaseTheorems =
 struct

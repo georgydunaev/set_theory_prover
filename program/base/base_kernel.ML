@@ -1,6 +1,6 @@
 (* program/base/base_kernel.ML: the kernel of BASE, a minimal LCF-style proof checker for MK
    (Morse-Kelley class theory) with global choice and Tarski's axiom.
-   FROZEN after its first version: see base_kernel.ML.dev.md before changing anything.
+   Design and axiom choices: base_kernel.ML.dev.md.
 
    Minimal principles. There are no axiom schemas: every axiom, of logic and of the theory, is one
    formula, and what a schema would vary is a metavariable (P, Q, R of arity 0, F of arity 1).

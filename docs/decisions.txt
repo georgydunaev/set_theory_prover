@@ -27,8 +27,8 @@ In every theory, when the definition reduces the complexity of statements: it na
 
 # ---- NBGT ----
 
-@ nbgt/purpose | What is NBGT for, and why is it frozen?
-Operator decision 2026-12-13. It is only a minimalistic implementation of the finite axiomatization of [[glossary:math/nbg|NBG]] with Tarski's axiom. It is frozen: no new features, theorems or refactoring unless the operator explicitly lifts this veto. Defects may be repaired.
+@ nbgt/purpose | What is NBGT for?
+Operator decision 2026-12-13. It is only a minimalistic implementation of the finite axiomatization of [[glossary:math/nbg|NBG]] with Tarski's axiom. The development freeze of 2026-12-13 was lifted by the operator on 2026-12-16.
 
 @ nbgt/function-symbols | Why does NBGT have function symbols?
 So that each axiom speaks about a term instead of saying that something exists (operator, 2026-12-13). Each class whose existence the usual axioms assert is named by a [[glossary:function-symbol|function symbol]]. ω and U(x) are fixed by two kinds of axioms: one says that the class has the property, the other that it is included in every class with the property.
@@ -50,8 +50,8 @@ Yes, infinity, power set and union are kept, although Tarski's axiom makes them 
 
 # ---- BASE ----
 
-@ base/purpose | What is BASE for, and why is it frozen?
-Operator decision 2026-12-13. It implements [[glossary:math/mk]] with Tarski's axiom with a minimal number of principles: metavariables instead of axiom schemas, class terms and a choice term as the only term formers, no antiquotation, and no metatheorem about itself. It is frozen: it is not developed further unless the operator asks for it.
+@ base/purpose | What is BASE for?
+Operator decision 2026-12-13. It implements [[glossary:math/mk]] with Tarski's axiom with a minimal number of principles: metavariables instead of axiom schemas, class terms and a choice term as the only term formers, no antiquotation, and no metatheorem about itself. The development freeze of 2026-12-13 was lifted by the operator on 2026-12-16.
 
 @ base/metavariables | Why does BASE have metavariables and no axiom schema?
 A schema over formulas becomes one axiom, and one rule puts any formula for the [[glossary:metavariable]]. Conditions such as "x is not free in P" need no check, because P has no argument.
