@@ -11,7 +11,6 @@
 \newcommand{\modellink}[2]{\href{https://obeliskproofassistant.github.io/MKTD1/#1}{#2}}
 \newcommand{\sitelink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
 \newcommand{\proofctor}[1]{\modellink{proofs/rule_P#1_prf.html}{\ensuremath{\mathsf{#1}}}}
-\newcommand{\proofaxiom}[1]{\modellink{proofs/rule_PA#1_prf.html}{A_{#1}}}
 \newcommand{\indexentry}[1]{\modellink{entries.html\##1}{\ifmmode\text{\nolinkurl{#1}}\else\nolinkurl{#1}\fi}}
 \newcommand{\sourcefile}[2]{\href{https://github.com/georgydunaev/set_theory_prover/blob/main/#1}{\code{#2}}}
 
@@ -328,14 +327,13 @@ Every axiom and checked definition rule of MKTD1 holds in $M_\kappa$:
       comprehension covers them and their instances at $\q{f}$ with $f\in\Fmp$.
 \item \emph{Explicit substitution, let, definitions, and logical axioms}
       ($\proofctor{SigmaAx}$, $\proofctor{ZetaAx}$, $\proofctor{KernelDef}$,
-      $\proofctor{BinderDef}$, $\proofctor{IfDef}$, $\proofaxiom{0}$--$\proofaxiom{13}$,
-      $\proofctor{IffFwd}$, $\proofctor{IffBwd}$, $\proofctor{IffIntro}$): $\sigma$ and $\zeta$
+      $\proofctor{BinderDef}$, $\proofctor{IfDef}$, the logical axioms): $\sigma$ and $\zeta$
       hold by the semantic substitution lemma ($\proofctor{ZetaAx}$ is closed by
       $\forall(\varphi{:}\Fm)\,\forall(t{:}\Class)$: with $a=\rho(t)$, both sides have the value
       $V(\rho(\varphi),\rho[x:=a])$, and the instances are sound by Lemma~\ref{lem:splice}); defined symbols and binders denote their object-level
       definiens (whose $z\set$ guard matches $z\in V_\kappa$, with $q=V_\kappa$ covering $\omega$);
-      and two-valued truth validates $\proofaxiom{1}$--$\proofaxiom{13}$ while
-      $\emptyset\in\mathcal P(V_\kappa)$ witnesses $\proofaxiom{0}$.
+      and the logical axioms hold in every admissible structure (Section~\ref{sec:soundness},
+      case \emph{Logical axioms}); here $\emptyset\in\mathcal P(V_\kappa)$ witnesses $\proofctor{A0}$.
 \end{itemize}
 
 \section{Soundness and conditional relative consistency}\label{sec:soundness}
@@ -505,9 +503,44 @@ $\mathcal L_R$ is valid in $M$. Furthermore, if $W$ is not the constant $\F$, th
 derivation.
 \end{theorem}
 \begin{proof}
+\emph{Proof aliases ($\proofctor{Alias}$, $\proofctor{Slot}$).} The induction below is on the
+expansion of the derivation. For a map $\theta$ from slot indices to proofs, let $e_\theta$ replace
+$\mathsf{Slot}(i)$ by $\theta(i)$, replace $\mathsf{Alias}(\mathit{nm},[\mathcal D_1,\dots,\mathcal D_n],\beta)$
+by $e_{\theta'}(\beta)$ with $\theta'(i)=e_\theta(\mathcal D_{i+1})$, and commute with every other
+constructor; the expansion of a derivation $\mathcal D$ with no unbound slot is $e_\emptyset(\mathcal D)$.
+By induction on $\mathcal D$: if the kernel derives $S$ from $\mathcal D$ in the slot environment
+$S_1,\dots,S_n$ and each $\theta(i)$ derives $S_{i+1}$, then $e_\theta(\mathcal D)$ derives $S$, and
+every node of $e_\theta(\mathcal D)$ outside the $\theta(i)$ has the rule and the conclusion of a node
+the kernel derived from $\mathcal D$. For $\mathsf{Slot}(i)$ this is the assumption on $\theta(i)$;
+for $\mathsf{Alias}$ the hypothesis for the premises $\mathcal D_j$ (environment $S_1,\dots,S_n$)
+gives the hypothesis on $\theta'$, and the hypothesis for the body $\beta$ (environment the
+conclusions of the $\mathcal D_j$) gives the claim. Every other rule computes its conclusion from the
+conclusions of its premises and the data of the node, except the plainness guard of
+$\proofctor{InT}$, which reads the premise proof: it refuses a premise with an unbound slot, so there
+$e_\theta$ is $e_\emptyset$, and every node of the expansion carries a rule constructor (and
+definition or citation name) of a node of the premise other than $\mathsf{Alias}$ and
+$\mathsf{Slot}$, all of which the guard has accepted. Hence the expansion is an alias-free derivation of
+the same statement, with the same intermediate statements (so in $\mathcal L_R$ when those are), plain
+when the original is; $\proofctor{Thm}$ citations are expanded likewise (their stored proofs have no
+unbound slot, \code{Thm.name\_theorem}).
+
+\emph{Logical axioms.} Each of $\proofctor{A1}$, $\proofctor{A2}$, $\proofctor{A3}$,
+$\proofctor{A4}$, $\proofctor{A5}$, $\proofctor{A6}$, $\proofctor{A7}$, $\proofctor{A8}$,
+$\proofctor{A9}$, $\proofctor{A10}$, $\proofctor{A11}$, $\proofctor{A12}$, $\proofctor{IffFwd}$,
+$\proofctor{IffBwd}$, $\proofctor{IffIntro}$ is a closed statement
+$(\F,[\,]\vdash\forall(\alpha{:}\Fm)\dots\,\Phi(\aq{\alpha},\aq{\beta},\aq{\gamma}))$, where $\Phi$ is built
+from its letters by $\neg,\wedge,\vee,\to,\leftrightarrow$ and $\bot$ only. For an R-assignment $\rho$
+and values of the bound letters, each $\aq{\alpha}$ has the value $V(\rho(\alpha),\rho)\in\{0,1\}$,
+and $\Phi$ is evaluated by the two-valued truth tables of its connectives; each $\Phi$ of the table in
+\sitelink{rules/mktd1_rules.pdf}{\emph{Derivation Rules of MKTD1}} takes the value $1$ for all
+values of its letters, so the statement is valid. $\proofctor{A13}$ is $\top$, valid since
+$V(\top,\rho)=1$. $\proofctor{A0}$ is $\exists(x{:}\Class)\,\top$, valid since the domain
+$\sem{\Class}$ of an admissible structure is non-empty.
+
 First, induction on plain derivations (without $\proofctor{Omnis}$, $\proofctor{Credo}$ or unchecked
 postulates) establishes validity of every plain derivation: structural rules shrink or preserve
-satisfying R-assignments; propositional rules and logical axioms hold by two-valued truth tables;
+satisfying R-assignments; propositional rules hold by two-valued truth tables; the logical axioms
+hold by the case \emph{Logical axioms} below;
 $\proofctor{ForaL}$ and $\proofctor{ExisR}$ preserve R-assignments by the quantifier instance
 guards, the substitution lemma (for a formula code, Lemma~\ref{lem:splice}), and the typing lemma; $\proofctor{ForaR}$ and $\proofctor{ExisL}$
 vary the fresh eigenvariable across the semantic carrier of its bound annotation (for an

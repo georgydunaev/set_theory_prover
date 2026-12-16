@@ -40,7 +40,7 @@ PAPERS = ROOT / "docs" / "reference"
 # [WHY] #8410: a rule is located in the papers only where a naming macro writes it, so that short
 # names (MKTD3 "In", "Pi") are not found in ordinary words.
 NAMING = r"\\(?:code|mathsf|proofctor|termctor|rulename|textsc|texttt|textsf|mathrm)\{"
-SECTION = re.compile(r"\\(?:section|subsection)\*?\{([^}]*)\}")
+SECTION = re.compile(r"\\(?:section|subsection)\*?\{((?:[^{}]|\{[^{}]*\})*)\}")
 SOUNDNESS_TITLE = re.compile(r"sound|valid", re.I)
 OUT = ROOT / "docs" / "generated" / "EVIDENCE_REGISTER.txt"
 
@@ -106,7 +106,9 @@ def sections_naming(name, pap):
     text = pap[1]
     forms = sorted({name, name.replace("_", "\\_")}, key=len, reverse=True)
     pat = re.compile(NAMING + "(?:" + "|".join(re.escape(f) for f in forms) + r")\}")
-    heads = [(m.start(), " ".join(m.group(1).split())) for m in SECTION.finditer(text)]
+    # a title \texorpdfstring{TeX}{plain} is shown by its plain form
+    heads = [(m.start(), " ".join(re.sub(r"\\texorpdfstring\{[^{}]*\}\{([^{}]*)\}", r"\1", m.group(1)).split()))
+             for m in SECTION.finditer(text)]
     out = []
     for m in pat.finditer(text):
         title = next((h for s, h in reversed(heads) if s < m.start()), "introduction")

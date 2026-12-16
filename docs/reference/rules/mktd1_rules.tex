@@ -11,7 +11,6 @@
 \newcommand{\modellink}[2]{\href{https://obeliskproofassistant.github.io/MKTD1/#1}{#2}}
 \newcommand{\sitelink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
 \newcommand{\proofctor}[1]{\modellink{proofs/rule_P#1_prf.html}{\ensuremath{\mathsf{#1}}}}
-\newcommand{\proofaxiom}[1]{\modellink{proofs/rule_PA#1_prf.html}{A_{#1}}}
 \newcommand{\indexentry}[1]{\modellink{entries.html\##1}{\ifmmode\text{\nolinkurl{#1}}\else\nolinkurl{#1}\fi}}
 \newcommand{\sourcefile}[2]{\href{https://github.com/georgydunaev/set_theory_prover/blob/main/#1}{\code{#2}}}
 
@@ -128,10 +127,13 @@ The left and right propositional sequent rules are:
 
 The kernel states its axioms in $\F$ (and transfers plain derivations to $\T$ via
 $\proofctor{InT}$, Section~\ref{sec:reflection}). Classical propositional logic and non-emptiness of
-the class domain are given by $\proofaxiom{0}$--$\proofaxiom{13}$ and three implication-only
-biconditional axioms. Each of them is one closed sequent $(\F, [\,] \vdash \forall(\alpha{:}\mathrm{Fm})\ldots)$
+the class domain are given by the premise-free proof constructors of the table below
+(\code{PA0\_prf}, \dots, \code{PA13\_prf}, \code{PIffFwd\_prf}, \code{PIffBwd\_prf},
+\code{PIffIntro\_prf}; statements \code{A0\_Stmt\_Expression}, \dots{} in
+\sourcefile{program/mktd1/kernel/05_rules.ML}{05\_rules.ML}). Each of them is one closed sequent $(\F, [\,] \vdash \forall(\alpha{:}\mathrm{Fm})\ldots)$
 whose letters are bound variables of sort $\mathrm{Fm}$; the table omits the empty context and the
-quantifiers over $\varphi$, $\psi$, $\chi$. An instance is obtained with $\proofctor{ForaL}$ and
+quantifiers over $\varphi$, $\psi$, $\chi$: a letter stands for the antiquotation $\aq{\alpha}$ of
+its bound variable, and $\proofctor{A0}$ and $\proofctor{A13}$ have no such quantifier. An instance is obtained with $\proofctor{ForaL}$ and
 $\proofctor{Cut}$, so its formulas pass the guard of $\proofctor{ForaL}$, and a context is added by
 weakening:
 \begin{center}\footnotesize
@@ -139,23 +141,23 @@ weakening:
 \toprule
 Rule & Formula & Rule & Formula \\
 \midrule
-$\proofaxiom{0}$ & $\exists(x{:}\Class)\,\top$ &
-$\proofaxiom{9}$ & $\neg\varphi\to(\varphi\to\bot)$ \\
-$\proofaxiom{1}$ & $\varphi\to(\psi\to\varphi)$ &
-$\proofaxiom{10}$ & $(\varphi\to\psi)\to((\varphi\to\neg\psi)\to\neg\varphi)$ \\
-$\proofaxiom{2}$ & $(\varphi\to(\psi\to\chi))\to((\varphi\to\psi)\to(\varphi\to\chi))$ &
-$\proofaxiom{11}$ & $\bot\to\varphi$ \\
-$\proofaxiom{3}$ & $(\varphi\wedge\psi)\to\varphi$ &
-$\proofaxiom{12}$ & $\varphi\vee\neg\varphi$ \\
-$\proofaxiom{4}$ & $(\varphi\wedge\psi)\to\psi$ &
-$\proofaxiom{13}$ & $\top$ \\
-$\proofaxiom{5}$ & $\varphi\to(\psi\to(\varphi\wedge\psi))$ &
+$\proofctor{A0}$ & $\exists(x{:}\Class)\,\top$ &
+$\proofctor{A9}$ & $\neg\varphi\to(\varphi\to\bot)$ \\
+$\proofctor{A1}$ & $\varphi\to(\psi\to\varphi)$ &
+$\proofctor{A10}$ & $(\varphi\to\psi)\to((\varphi\to\neg\psi)\to\neg\varphi)$ \\
+$\proofctor{A2}$ & $(\varphi\to(\psi\to\chi))\to((\varphi\to\psi)\to(\varphi\to\chi))$ &
+$\proofctor{A11}$ & $\bot\to\varphi$ \\
+$\proofctor{A3}$ & $(\varphi\wedge\psi)\to\varphi$ &
+$\proofctor{A12}$ & $\varphi\vee\neg\varphi$ \\
+$\proofctor{A4}$ & $(\varphi\wedge\psi)\to\psi$ &
+$\proofctor{A13}$ & $\top$ \\
+$\proofctor{A5}$ & $\varphi\to(\psi\to(\varphi\wedge\psi))$ &
 $\proofctor{IffFwd}$ & $(\varphi\leftrightarrow\psi)\to(\varphi\to\psi)$ \\
-$\proofaxiom{6}$ & $\varphi\to(\varphi\vee\psi)$ &
+$\proofctor{A6}$ & $\varphi\to(\varphi\vee\psi)$ &
 $\proofctor{IffBwd}$ & $(\varphi\leftrightarrow\psi)\to(\psi\to\varphi)$ \\
-$\proofaxiom{7}$ & $\psi\to(\varphi\vee\psi)$ &
+$\proofctor{A7}$ & $\psi\to(\varphi\vee\psi)$ &
 $\proofctor{IffIntro}$ & $(\varphi\to\psi)\to((\psi\to\varphi)\to(\varphi\leftrightarrow\psi))$ \\
-$\proofaxiom{8}$ & $(\varphi\to\chi)\to((\psi\to\chi)\to((\varphi\vee\psi)\to\chi))$ & & \\
+$\proofctor{A8}$ & $(\varphi\to\chi)\to((\psi\to\chi)\to((\varphi\vee\psi)\to\chi))$ & & \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -398,6 +400,29 @@ citation leaf \code{PThm\_prf nm}. Because a citation can refer only to names en
 earlier, expanding every \code{PThm\_prf} node produces an ordinary acyclic derivation tree; its
 axiom, definition, extension, unchecked-postulate and $\proofctor{InT}$ footprints equal those of
 the stored proof (\#8220).
+
+\paragraph{Proof aliases ($\proofctor{Alias}$, $\proofctor{Slot}$).}
+A derived rule (an SML function from theorems to a theorem) is recorded as one node
+$\mathsf{Alias}(\mathit{nm},[\mathcal D_1,\dots,\mathcal D_n],\beta)$ instead of being inlined
+(\code{Thm.alias}, \sourcefile{program/mktd1/kernel/07_theorems.ML}{07\_theorems.ML}). The body
+$\beta$ is the derived rule applied to slot leaves: $\mathsf{Slot}(i)$ stands for premise $i$
+(counted from $0$) of the nearest enclosing alias, and has no conclusion of its own. The kernel
+derives the conclusion as follows:
+\begin{mathpar}
+\inferrule{\mathcal D_1 : S_1 \\ \cdots \\ \mathcal D_n : S_n \\
+  \beta : S\ \text{with each}\ \mathsf{Slot}(i)\ \text{read as}\ S_{i+1}}
+  {S}\ \proofctor{Alias}
+\and
+\inferrule{\mathsf{Slot}(i)\ \text{inside the body of an alias with premises}\ S_1,\dots,S_n \\ 0\le i<n}
+  {S_{i+1}}\ \proofctor{Slot}
+\end{mathpar}
+The premises $\mathcal D_j$ are derived in the slot environment of the enclosing alias (so a slot in
+a premise refers to the enclosing alias), and the body in the environment $S_1,\dots,S_n$; a slot
+outside every alias body, or with $i\ge n$, is refused. The name $\mathit{nm}$ is a display label
+and is not checked. $\proofctor{InT}$ and \code{Thm.name\_theorem} refuse a proof with a slot that
+is not bound by an alias inside it (\#8206), and the plainness test of $\proofctor{InT}$, the
+axiom, definition and extension footprints visit the nodes of the premises and of the body.
+Neither constructor belongs to an extension (\code{rule\_principle} gives none).
 
 \section{Reflection, theory transfer, and unchecked postulates}\label{sec:reflection}
 
