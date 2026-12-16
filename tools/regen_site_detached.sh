@@ -58,9 +58,10 @@ sweep_dead() {
     last="$(date -r "${run}/log.txt" +%H:%M 2>/dev/null || echo "?")"
     echo "DIED (worker gone; last log ${last}; was: $(head -1 "${st}"))" > "${st}"
     echo "$(date -Is) - - DIED ${run}" >> "${RUNS}/history.log"
-    python3 "$(dirname "$0")/run_progress.py" "${run}" >/dev/null 2>&1
+    # [WHY] Bounded: a slow page render must never block --status or --wait (it hung, 2026-12-16).
+    timeout 20 python3 "$(dirname "$0")/run_progress.py" "${run}" >/dev/null 2>&1
   done
-  python3 "$(dirname "$0")/run_progress.py" --index >/dev/null 2>&1
+  timeout 20 python3 "$(dirname "$0")/run_progress.py" --index >/dev/null 2>&1
   return 0
 }
 

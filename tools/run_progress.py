@@ -208,9 +208,13 @@ def render(run):
         return d
 
     ref = reference(run, mode)
-    ref_ids, ref_dur = [], {}
+    ref_ids, ref_dur, ref_title = [], {}, {}
     if ref:
-        ref_ids = [s[0] for s in steps_of(read(os.path.join(ref, "log.txt")))]
+        # [WHY] Parse the reference log once: it can be tens of MB, and parsing it again for
+        # every step not yet reached made one render take ~30 s and hung --status (2026-12-16).
+        ref_steps = steps_of(read(os.path.join(ref, "log.txt")))
+        ref_ids = [s[0] for s in ref_steps]
+        ref_title = {i: t for i, t, _ in reversed(ref_steps)}
         rst = json.loads(read(os.path.join(ref, "progress.json"), "{}") or "{}")
         # the gate ended at the export (old order) or at the end of the run (publish first)
         last_seen = max(rst.get("seen", {}).values() or [0])
@@ -261,7 +265,7 @@ def render(run):
     for sid in (total_ids + [s for s in order if s not in total_ids]):
         _, title, res = present.get(sid, (sid, "", None))
         if sid not in present:
-            title = next((t for i, t, _ in steps_of(read(os.path.join(ref, "log.txt"))) if i == sid), "") if ref else ""
+            title = ref_title.get(sid, "")
             cls, txt = "todo", ""
         elif res == "PASS":
             cls, txt = "pass", "PASS"
