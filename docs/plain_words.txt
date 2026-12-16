@@ -1227,6 +1227,30 @@ For every formula φ: some set satisfies φ exactly when the object that epsilon
 @ thm_forall_via_epsilon
 For every formula φ: every set satisfies φ exactly when the object that epsilon chooses for not-φ, if it is a set, satisfies φ.
 
+@ axm_enc_bot
+The code of falsity ⊥ is a set: a pair of a number tag and the codes of its parts. A statement of ℱ only.
+
+@ axm_enc_top
+The code of truth ⊤ is a set: a pair of a number tag and the codes of its parts. A statement of ℱ only.
+
+@ axm_enc_neg
+The code of a negation is a set: a pair of a number tag and the codes of its parts. A statement of ℱ only.
+
+@ axm_enc_impl
+The code of an implication is a set: a pair of a number tag and the codes of its parts. A statement of ℱ only.
+
+@ axm_enc_and
+The code of a conjunction is a set: a pair of a number tag and the codes of its parts. A statement of ℱ only.
+
+@ axm_enc_or
+The code of a disjunction is a set: a pair of a number tag and the codes of its parts. A statement of ℱ only.
+
+@ axm_enc_iff
+The code of an equivalence is a set: a pair of a number tag and the codes of its parts. A statement of ℱ only.
+
+@ axm_enc_in
+The code of a membership formula is a set: a pair of a number tag and the codes of its parts. A statement of ℱ only.
+
 @ axm_class_epsilon
 If some class has a property, the class epsilon names a class that has it; no set is required.
 

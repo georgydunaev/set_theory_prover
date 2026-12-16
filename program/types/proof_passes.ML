@@ -69,6 +69,7 @@ structure ProofPasses = struct
       | PAlias_prf (_, a1, a2) => a1 @ [a2]
       | PSlot_prf _ => []
       | PReflDec_prf _ => []
+      | PEncAx_prf _ => []
 
   fun ctor_name (p : ('Stmt_EXPRESSION, 'Truth_EXPRESSION, 'Prf_EXPRESSION, 'Ctx_Expression_EXPRESSION, 'VARIABLE, 'Theory_Expression_EXPRESSION, 'Large_Obj_Expression_EXPRESSION, 'Large_Type, 'Class_Expression_EXPRESSION, 'Truth_Expression_EXPRESSION) Prf_p) : string =
     case p of
@@ -136,6 +137,7 @@ structure ProofPasses = struct
       | PAlias_prf _ => "PAlias_prf"
       | PSlot_prf _ => "PSlot_prf"
       | PReflDec_prf _ => "PReflDec_prf"
+      | PEncAx_prf _ => "PEncAx_prf"
 
   fun ctor_index (p : ('Stmt_EXPRESSION, 'Truth_EXPRESSION, 'Prf_EXPRESSION, 'Ctx_Expression_EXPRESSION, 'VARIABLE, 'Theory_Expression_EXPRESSION, 'Large_Obj_Expression_EXPRESSION, 'Large_Type, 'Class_Expression_EXPRESSION, 'Truth_Expression_EXPRESSION) Prf_p) : int =
     case p of
@@ -203,6 +205,7 @@ structure ProofPasses = struct
       | PAlias_prf _ => 61
       | PSlot_prf _ => 62
       | PReflDec_prf _ => 63
+      | PEncAx_prf _ => 64
 
   fun any (f : {truth : 'Truth_EXPRESSION -> bool,
              prf : 'Prf_EXPRESSION -> bool,
@@ -279,6 +282,7 @@ structure ProofPasses = struct
       | PAlias_prf (_, a1, a2) => List.exists (#prf f) a1 orelse #prf f a2
       | PSlot_prf _ => false
       | PReflDec_prf a0 => #truth f a0
+      | PEncAx_prf _ => false
 
 end;
 
@@ -345,5 +349,6 @@ structure ProofTerms = struct
   fun EpsChoiceAx_prf a0 = Prf_id (PEpsChoiceAx_prf a0)
   fun EpsClassAx_prf a0 = Prf_id (PEpsClassAx_prf a0)
   fun ReflDec_prf a0 = Prf_id (PReflDec_prf a0)
+  fun EncAx_prf a0 = Prf_id (PEncAx_prf a0)
 
 end;

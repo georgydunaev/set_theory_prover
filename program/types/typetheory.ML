@@ -321,6 +321,9 @@ datatype
   (* PLAN_9 section 2.6 (#8238): the atom IFV, FFI or CtxIFV with literal arguments. The kernel
      computes it on the quoted trees and concludes the atom or its negation. *)
   | PReflDec_prf of 'Truth_EXPRESSION
+  (* PLAN 10 step 1 (#8262): the closed axiom axm_enc_<former> of F, Enc(<former>) = its code;
+     the string names the former (06_definitions.ML, enc_formers). *)
+  | PEncAx_prf of string
 ;
 
 

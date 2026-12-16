@@ -1841,6 +1841,17 @@ fun class_epsilon_axm_entry () : Entry =
   field_cmd         = Unit_id
 };
 
+(* [WHY] PLAN 10 step 1 (#8262): the code of each former of Fm_0 and Class_0 (axm_enc_<former>).
+   Statements of F: Enc is reflective (06_definitions.ML, EncAx_Stmt_Expression). *)
+fun enc_axm_entry (former : string, word : string) () : Entry =
+{
+  field_title       = ("Code of " ^ word),
+  field_yty         = YAxm,
+  field_data        = DFm (thm_to_entry_fm (Thm.EncAx former)),
+  field_opt_comment = SOME ("Kernel rule EncAx (PEncAx_prf \"" ^ former ^ "\"): Enc sends the quotation of a " ^ word ^ " to a Kuratowski pair of sets, its tag (a numeral) and the codes of its parts. A statement of F only, true in the structure of the model article, where Enc is the coding of object-level trees into V_omega. Step 1 of plan 10 (Loeb and Goedel II by arithmetisation)."),
+  field_cmd         = Unit_id
+};
+
 fun description_binder_rul_entry () : Entry =
 {
   field_title       = ("Definite description: " ^ g_greek_small_iota ^ "x." ^ g_greek_small_phi ^ " is the unique class satisfying " ^ g_greek_small_phi),
@@ -2471,6 +2482,14 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("rul_omnis",                     omnis_rul_entry),
   ("axm_global_choice",              global_choice_axm_entry),
   ("axm_class_epsilon",              class_epsilon_axm_entry),
+  ("axm_enc_bot", enc_axm_entry ("bot", "falsity")),
+  ("axm_enc_top", enc_axm_entry ("top", "truth")),
+  ("axm_enc_neg", enc_axm_entry ("neg", "negation")),
+  ("axm_enc_impl", enc_axm_entry ("impl", "implication")),
+  ("axm_enc_and", enc_axm_entry ("and", "conjunction")),
+  ("axm_enc_or", enc_axm_entry ("or", "disjunction")),
+  ("axm_enc_iff", enc_axm_entry ("iff", "equivalence")),
+  ("axm_enc_in", enc_axm_entry ("in", "membership")),
   ("thm_class_comprehension_at_class", checked_class_law "Class comprehension at an arbitrary class" thm_class_comprehension_at_class),
   ("thm_exists_via_epsilon", checked_class_law "Existential quantifier over sets through epsilon" thm_exists_via_epsilon),
   ("thm_forall_via_epsilon", checked_class_law "Universal quantifier over sets through epsilon" thm_forall_via_epsilon),

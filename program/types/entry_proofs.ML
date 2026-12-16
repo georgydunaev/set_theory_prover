@@ -387,6 +387,14 @@ struct
         | "rul_omnis"                    => SOME (Thm.Omnis (A13 c0))
         | "axm_global_choice"             => SOME (Thm.EpsChoiceAx_closed vx)
         | "axm_class_epsilon"             => SOME (Thm.EpsClassAx_closed vx)
+        | "axm_enc_bot" => SOME (Thm.EncAx "bot")
+        | "axm_enc_top" => SOME (Thm.EncAx "top")
+        | "axm_enc_neg" => SOME (Thm.EncAx "neg")
+        | "axm_enc_impl" => SOME (Thm.EncAx "impl")
+        | "axm_enc_and" => SOME (Thm.EncAx "and")
+        | "axm_enc_or" => SOME (Thm.EncAx "or")
+        | "axm_enc_iff" => SOME (Thm.EncAx "iff")
+        | "axm_enc_in" => SOME (Thm.EncAx "in")
         (* #8219: its node also cites def_unordered_pair (the statement speaks of {A, B}), so it is
            a premise-free rule instance, like the comprehension and choice axioms *)
         | "axm_pair_set"                  => SOME Thm.PairSetAx_closed

@@ -215,6 +215,14 @@ leaving $\Fm_0$ formulas unchanged. Under R-assignments:
       quotation.
 \item \indexentry{def_class_conditional} holds because for R-assigned object-level parameters its
       quoted instances are derived in $\T$ by $\proofctor{IfDef}$.
+\item The Enc equations \indexentry{axm_enc_neg} and its siblings (one for each of
+      $\bot,\top,\neg,\to,\wedge,\vee,\leftrightarrow,\in$; \#8262) hold when $\mathsf{Enc}$
+      is interpreted by the coding function $\mathrm{cod}$ of object-level trees into $V_\omega$
+      defined by the same equations: a tree is sent to the Kuratowski pair of its numeral tag and
+      the codes of its parts. The tags are pairwise distinct, so $\mathrm{cod}$ is well defined
+      by recursion on trees and injective. Under R the letters denote object-level trees, so each
+      equation is an instance of the defining recursion. The axioms are statements of $\F$:
+      $\mathsf{Enc}$ is reflective and never occurs in a statement of $\T$.
 \item \indexentry{thm_loeb} and \indexentry{thm_second_incompleteness} (stated in $\F$) evaluate to
       $1$: if $\T\vdash\Holds(\T,\varphi)\to\varphi$ for $\varphi\in\Fm_0$, applying~(ii) yields
       $\T\vdash\top\to\varphi$, hence $\T\vdash\varphi$; if $\T\vdash\neg\Holds(\T,\bot)$,

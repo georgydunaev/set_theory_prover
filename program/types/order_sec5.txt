@@ -1,2 +1,10 @@
+axm_enc_bot
+axm_enc_top
+axm_enc_neg
+axm_enc_impl
+axm_enc_and
+axm_enc_or
+axm_enc_iff
+axm_enc_in
 thm_loeb
 thm_second_incompleteness

@@ -118,6 +118,8 @@ sig
   val ComprIntroAx_closed : Variable -> Thm
   val EpsChoiceAx_closed : Variable -> Thm
   val EpsClassAx_closed : Variable -> Thm
+  (* PLAN 10 step 1 (#8262): axm_enc_<former>; the former is one of KernelDefinitions' enc_formers *)
+  val EncAx : string -> Thm
   val EpsIndAx_closed : Thm
   val PowSetAx_closed : Thm
   val HeredityAx_closed : Thm
@@ -611,7 +613,9 @@ struct
      | PAlias_prf _ => ()  (* premises and body are guarded through distinct_nodes *)
      | PSlot_prf _ => ()   (* bound by an alias inside the proof: closed_proof *)
      | PReflDec_prf _ => ()
-     | PTarskiAx_prf => ());
+     | PTarskiAx_prf => ()
+     (* Enc is reflective: its axioms are statements of F, never of T (#8262) *)
+     | PEncAx_prf _ => raise (excErr "InT: this proof uses an axiom about Enc, a statement of F only (#8262)"));
 
   (* [WHY] Goal 1 (#8114, docs/extensions.txt).  No catch-all: a new rule must be classified
      here.  Core (NONE): the logical and structural rules, the axioms of MK with global choice and
@@ -678,6 +682,7 @@ struct
      | PPairSetAx_prf => NONE
      | PEpsChoiceAx_prf _ => NONE
      | PEpsClassAx_prf _ => SOME "Class epsilon"
+     | PEncAx_prf _ => SOME "Coding of syntax by classes"
      | PIffFwd_prf => NONE
      | PIffBwd_prf => NONE
      | PIffIntro_prf => NONE
@@ -714,6 +719,8 @@ struct
   fun EpsChoiceAx_closed (x : Variable) : Thm = (EpsChoiceAx_Stmt_Expression x, EpsChoiceAx_prf x);
 
   fun EpsClassAx_closed (x : Variable) : Thm = (EpsClassAx_Stmt_Expression x, EpsClassAx_prf x);
+
+  fun EncAx (former : string) : Thm = (EncAx_Stmt_Expression former, EncAx_prf former);
 
   (** Derivation of the statement using only proof class. **)
   
@@ -787,6 +794,7 @@ struct
     | PTarskiAx_prf => TarskiAx_Stmt_Expression ()
     | PEpsChoiceAx_prf x => EpsChoiceAx_Stmt_Expression x
     | PEpsClassAx_prf x => EpsClassAx_Stmt_Expression x
+    | PEncAx_prf former => EncAx_Stmt_Expression former
     | PSigmaAx_prf (phi, t, x) => SigmaAx_Stmt_Expression phi t x
     | PSigmaClassAx_prf (a, t, x) => SigmaClassAx_Stmt_Expression a t x
     | PZetaAx_prf (x, t) => ZetaAx_Stmt_Expression x t
@@ -900,6 +908,7 @@ struct
     | PTarskiAx_prf => TarskiAx ()
     | PEpsChoiceAx_prf x => EpsChoiceAx_closed x
     | PEpsClassAx_prf x => EpsClassAx_closed x
+    | PEncAx_prf former => EncAx former
     | PSigmaAx_prf (phi, t, x) => SigmaAx phi t x
     | PSigmaClassAx_prf (a, t, x) => SigmaClassAx a t x
     | PZetaAx_prf (x, t) => ZetaAx_closed x t
@@ -984,6 +993,7 @@ struct
       | PTarskiAx_prf => true
       | PEpsChoiceAx_prf x => x <> GlobVar.vphi
       | PEpsClassAx_prf x => x <> GlobVar.vphi
+      | PEncAx_prf former => List.exists (fn f => f = former) enc_formers
       | PSigmaAx_prf (phi, t, _) =>
           KernelDefinitions.is_object_level_fm0 phi andalso KernelDefinitions.is_object_level_class0 t
       | PSigmaClassAx_prf (a, t, _) =>
@@ -1044,6 +1054,7 @@ struct
       | PTarskiAx_prf => ["axm_tarski_universes"]
       | PEpsChoiceAx_prf _ => ["axm_global_choice"]
       | PEpsClassAx_prf _ => ["axm_class_epsilon"]
+      | PEncAx_prf former => ["axm_enc_" ^ former]
       | PSigmaAx_prf _ => ["axm_sigma"]
       | PSigmaClassAx_prf _ => ["axm_sigma_class"]
       | PZetaAx_prf _ => ["axm_zeta"]

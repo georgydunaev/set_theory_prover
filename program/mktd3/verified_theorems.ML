@@ -407,6 +407,7 @@ struct
     ("TarskiAx", "axm_tarski_universes"),
     ("EpsChoiceAx", "axm_global_choice"),
     ("EpsClassAx", "none: extension 'Class epsilon'"),
+    ("EncAx", "none: extension 'Coding of syntax by classes'"),
     ("EqElemAx", "logic: the identity type Id and its transport"),
     ("SizeLimElimAx", ("none: " ^ nameMKTD3 ^ " does not postulate limitation of size; no " ^ nameMKTD3 ^ " theorem needs it")),
     ("SizeLimIntroAx", ("none: " ^ nameMKTD3 ^ " does not postulate limitation of size; no " ^ nameMKTD3 ^ " theorem needs it")),

@@ -109,10 +109,13 @@ Löb's theorem and Gödel's second incompleteness theorem
 Coding of syntax by classes
   Enc and Dec are meant to code expressions as classes, so that the theory can reason about its
   own syntax. Axioms for them would make Holds a truth predicate on codes; they need a stratum
-  restriction, or the reading of Holds becomes circular (model article, "Semantics"). Only a
-  small piece exists: the operator SubstVar(t, x, v) on codes of variables, with its laws proved
-  (def_reduced_var_subst, thm_reduced_var_subst_laws; a definition). Enc and Dec have no axioms (syntax
-  only).
+  restriction, or the reading of Holds becomes circular (model article, "Semantics"). Plan 10
+  (docs/plans/PLAN_10_ARITHMETISED_PROVABILITY.md, #8259) builds Löb and Gödel II on it. Done:
+  the Enc equations for ⊥, ⊤, ¬, →, ∧, ∨, ↔ and ∈ (axm_enc_<former>, rule EncAx, #8262), closed
+  axioms of ℱ only, with codes in V_ω (Kuratowski pairs, numeral tags); justified by the coding
+  function of the model. Binders and variables: next. Also the operator SubstVar(t, x, v) on codes
+  of variables (def_reduced_var_subst, thm_reduced_var_subst_laws; a definition). There is no Dec
+  (decision mktd1/dec).
 
 3.2 Choice among all classes.
 

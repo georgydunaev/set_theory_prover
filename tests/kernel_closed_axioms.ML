@@ -179,4 +179,18 @@ val _ = (ignore (Thm.ForaR (Fm_EQuote Top) (eigen_name "1") vx TClass (weak [p] 
         handle e => fail ("ForaR with a reserved name and the side formula [[phi]]: " ^ exnMessage e)
 val _ = check "ComprIff at [[phi]]" (fn () => ComprIff (ClassBound vx p)) (compr vx p)
 val _ = check "ZetaAx at [[phi]], t = eps x. [[phi]]" (fn () => ZetaAx p (epsOf vphi) vx) (zeta p (epsOf vphi) vx)
+
+(* ---- EncAx (PLAN 10 step 1, #8262): one closed axiom of F per former; replay; not in T ---- *)
+val _ = List.app (fn former =>
+  let val th = Thm.EncAx former
+      val name = "axm_enc_" ^ former
+  in
+    (case Thm.Stmt_Expression th of
+       EInject (HA (ApStmt (th0, ctx, _))) =>
+         if th0 = Fau andalso ctx = c0 andalso Thm.derive (Thm.prf th) = Thm.Stmt_Expression th
+         then ok name else fail (name ^ ": not a closed statement of F, or the replay differs")
+     | _ => fail (name ^ ": not a statement"));
+    raises (name ^ " moved into T by InT") (fn () => Thm.InT th)
+  end handle e => fail ("axm_enc_" ^ former ^ ": " ^ exnMessage e)) enc_formers
+val _ = raises "EncAx at an unknown former" (fn () => Thm.EncAx "exists")
 end;

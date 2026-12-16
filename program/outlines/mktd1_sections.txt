@@ -473,6 +473,14 @@ thm_m_bisimulation
 thm_m_corecursion_unique
 
 = Metatheory
+axm_enc_bot
+axm_enc_top
+axm_enc_neg
+axm_enc_impl
+axm_enc_and
+axm_enc_or
+axm_enc_iff
+axm_enc_in
 thm_reduced_var_subst_laws
 stm_semantic_completeness_of_full_theory
 stm_negation_completeness_of_full_theory

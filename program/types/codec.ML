@@ -193,7 +193,8 @@ structure Codec = struct
     | PThm_prf a0 => Sexp.SNode ("PThm_prf", [Sexp.string a0])
     | PAlias_prf (a0, a1, a2) => Sexp.SNode ("PAlias_prf", [Sexp.string a0, Sexp.list (fn y => enc_Prf y) a1, enc_Prf a2])
     | PSlot_prf a0 => Sexp.SNode ("PSlot_prf", [Sexp.int a0])
-    | PReflDec_prf a0 => Sexp.SNode ("PReflDec_prf", [enc_Truth_Expre_sion a0]))
+    | PReflDec_prf a0 => Sexp.SNode ("PReflDec_prf", [enc_Truth_Expre_sion a0])
+    | PEncAx_prf a0 => Sexp.SNode ("PEncAx_prf", [Sexp.string a0]))
   and enc_Variable_t (x : Variable_t) : Sexp.t = (case x of
       IVariable_t a0 => Sexp.SNode ("IVariable_t", [enc_Name_Expre_sion a0]))
   and enc_Prf_Expre (x : Prf_Expre) : Sexp.t = (case x of
@@ -416,7 +417,8 @@ structure Codec = struct
     | PThm_prf a0 => Sexp.SNode ("PThm_prf", [Sexp.string a0])
     | PAlias_prf (a0, a1, a2) => Sexp.SNode ("PAlias_prf", [Sexp.string a0, Sexp.list (fn y => enc_Prf_Expre_sion y) a1, enc_Prf_Expre_sion a2])
     | PSlot_prf a0 => Sexp.SNode ("PSlot_prf", [Sexp.int a0])
-    | PReflDec_prf a0 => Sexp.SNode ("PReflDec_prf", [enc_Truth_Expre_sion_expre_sion a0]))
+    | PReflDec_prf a0 => Sexp.SNode ("PReflDec_prf", [enc_Truth_Expre_sion_expre_sion a0])
+    | PEncAx_prf a0 => Sexp.SNode ("PEncAx_prf", [Sexp.string a0]))
   and enc_Prf_Expre_sion_expre (x : Prf_Expre sion expre) : Sexp.t = (case x of
       HQuote a0 => Sexp.SNode ("HQuote", [enc_Prf_Expre_sion a0])
     | HSubst (a0, a1, a2) => Sexp.SNode ("HSubst", [enc_Prf_Expre_sion_expre_sion a0, enc_Large_Term_Expre_sion a1, enc_Variable_Expre_sion a2]))
@@ -1475,6 +1477,7 @@ structure Codec = struct
     | Sexp.SNode ("PAlias_prf", [a0, a1, a2]) => PAlias_prf (Sexp.to_string a0, Sexp.to_list (fn y => dec_Prf y) a1, dec_Prf a2)
     | Sexp.SNode ("PSlot_prf", [a0]) => PSlot_prf (Sexp.to_int a0)
     | Sexp.SNode ("PReflDec_prf", [a0]) => PReflDec_prf (dec_Truth_Expre_sion a0)
+    | Sexp.SNode ("PEncAx_prf", [a0]) => PEncAx_prf (Sexp.to_string a0)
     | _ => raise Sexp.Codec "t17")
   and dec_Variable_t (s : Sexp.t) : Variable_t =
     (case s of
@@ -1758,6 +1761,7 @@ structure Codec = struct
     | Sexp.SNode ("PAlias_prf", [a0, a1, a2]) => PAlias_prf (Sexp.to_string a0, Sexp.to_list (fn y => dec_Prf_Expre_sion y) a1, dec_Prf_Expre_sion a2)
     | Sexp.SNode ("PSlot_prf", [a0]) => PSlot_prf (Sexp.to_int a0)
     | Sexp.SNode ("PReflDec_prf", [a0]) => PReflDec_prf (dec_Truth_Expre_sion_expre_sion a0)
+    | Sexp.SNode ("PEncAx_prf", [a0]) => PEncAx_prf (Sexp.to_string a0)
     | _ => raise Sexp.Codec "t47")
   and dec_Prf_Expre_sion_expre (s : Sexp.t) : Prf_Expre sion expre =
     (case s of

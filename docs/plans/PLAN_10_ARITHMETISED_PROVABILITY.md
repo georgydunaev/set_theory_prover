@@ -9,8 +9,9 @@ diagonalisation, and stratification blocks the diagonal lemma for `Holds`. This 
 them with kernel theorems about an arithmetised provability predicate `Prov_T` on codes, and
 one bridge axiom that connects `Prov_T` with `Holds(T, .)`.
 
-Status: planned 2026-12-16. Step 1 is the first to be done. Each step is one ticket (batch
-`plan10`).
+Status: step 1a done 2026-12-16 (#8262: Enc equations for ⊥, ⊤, ¬, →, ∧, ∨, ↔, ∈); step 1b
+(binders, comprehension, ε, ϵ, symbols, variables) waits for Q2. Each step is one ticket (batch
+`plan10`: #8262-#8267).
 
 ## 1. Target shape
 

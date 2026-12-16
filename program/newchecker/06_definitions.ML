@@ -2761,6 +2761,52 @@ fun EpsClassAx_Stmt_Expression (x : Variable) : Stmt.Expression =
     Impl (Exis (TyVariable_id (x, TClass)) phi)
          (ESubst (phi, EInject (HLO (VClass (CEpsClass bphi))), x)));
 
+(** Rules EncAx (axm_enc_<former>), PLAN 10 step 1 (#8262, docs/plans/PLAN_10_ARITHMETISED_PROVABILITY.md):
+      forall (alpha beta : Fm), Enc(<[[alpha]] -> [[beta]]>) = <3, <Enc(alpha), Enc(beta)>>   (and so on)
+    one closed axiom of F for each former of Fm_0 and Class_0 done so far; binders and variables
+    follow in step 1b (question Q2 of the plan). A code is a Kuratowski pair <tag, arguments>
+    of sets whose tag is the von Neumann numeral of the former; codes are sets, so the
+    Kuratowski pair is enough.
+    [WHY] SOUNDNESS: in the structure of mktd1_model.tex Enc is the coding function cod of
+    object-level trees into V_omega defined by these equations. The tags are pairwise distinct,
+    so cod is well defined and injective, and each equation is true. The letters are syntax
+    variables, so under restriction R they denote object-level trees. Enc is reflective, so the
+    axioms are statements of F and never of T. **)
+local
+  fun tag (k: int) : Class.Expression = if k <= 0 then CEmptySet else ord_succ_of (tag (k - 1))
+  fun pair (a, b) = COPairKuratowski (a, b)
+  fun code k arg = pair (tag k, arg)
+  fun enc_fm (v: Variable) : Class.Expression = CEnc (EInject (HLO (VTruth_Expression (EVar v))))
+  fun enc_cl (v: Variable) : Class.Expression = CEnc (EInject (HLO (VClass_Expression (EVar v))))
+  fun enc_quote (f: Truth.Expression) : Class.Expression = CEnc (EInject (HLO (VTruth_Expression (Fm_EQuote f))))
+  val alpha = GlobVar.valpha
+  val beta = GlobVar.vbeta
+  val aa : Truth.Expression = EAnti (EVar alpha)
+  val bb : Truth.Expression = EAnti (EVar beta)
+  fun closed (ty: Huge.Col.Expression) (vs: Variable list) (f: Truth.Expression) : Stmt.Expression =
+    Stmt_Expression Fau (Ctx_EQuote (XCtx []))
+      (List.foldr (fn (v, g) => Fora (TyVariable_id (v, ty)) g) f vs)
+  fun binary k mk =
+    closed TTruth_Expression [alpha, beta]
+      (Eq (enc_quote (EInject (HP (mk (aa, bb))))) (code k (pair (enc_fm alpha, enc_fm beta))))
+in
+  val enc_formers : string list = ["bot", "top", "neg", "impl", "and", "or", "iff", "in"]
+  fun EncAx_Stmt_Expression (former: string) : Stmt.Expression =
+    case former of
+      "bot" => closed TTruth_Expression [] (Eq (enc_quote (EInject (HP TpBot))) (code 0 CEmptySet))
+    | "top" => closed TTruth_Expression [] (Eq (enc_quote (EInject (HP TpTop))) (code 1 CEmptySet))
+    | "neg" => closed TTruth_Expression [alpha]
+                 (Eq (enc_quote (EInject (HP (TpNeg aa)))) (code 2 (enc_fm alpha)))
+    | "impl" => binary 3 TpImpl
+    | "and" => binary 4 TpAnd
+    | "or" => binary 5 TpOr
+    | "iff" => binary 6 TpIff
+    | "in" => closed TClass_Expression [alpha, beta]
+                (Eq (enc_quote (EInject (HP (TpIn (EAnti (EVar alpha), EAnti (EVar beta))))))
+                    (code 7 (pair (enc_cl alpha, enc_cl beta))))
+    | _ => raise (excErr ("EncAx: no axiom for the former " ^ former ^ " (#8262)"))
+end;
+
 (** Rules for the explicit substitution e(|t/x|) (ESubst) and the explicit let-binder
     (let x = t in e) (ELet), operator decision 2026-11-26 (four constructs: explicit/implicit
     let, explicit/implicit substitution; FACTBOOK section 4).
