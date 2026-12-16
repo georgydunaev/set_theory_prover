@@ -1,0 +1,284 @@
+\documentclass[11pt,a4paper]{article}
+\input{common.tex}
+\newcommand{\ZFCT}{\textup{ZFCT}}
+\newcommand{\ZF}{\textup{ZF}}
+\title{NBGT and ZFCT}
+\papersummary{How the class theory NBGT and the set theory ZFCT (ZFC with Tarski's axiom) are connected: every theorem of ZFCT, read as a statement about sets, is a theorem of NBGT; NBGT proves no new statement about sets; so the two theories are equiconsistent. The classical results for NBG and ZFC, checked for the axioms of NBGT, with its global choice symbol and its universe symbol.}
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{abstract}
+\NBGT{} is a finitely axiomatised class theory in the style of G\"odel and Bernays, with a global
+choice symbol and Tarski's axiom of universes. \ZFCT{} is Zermelo--Fraenkel set theory with choice and
+Tarski's axiom, a first-order theory of sets only. We show the classical connection, known for NBG and
+ZFC: a formula about sets is a theorem of \ZFCT{} if and only if its reading in \NBGT{}, with every
+quantifier restricted to sets, is a theorem of \NBGT{}. Hence the two theories are equiconsistent. One
+step, the axiom of choice for sets, is taken from Tarski's work and not proved here. The global choice
+symbol of \NBGT{} makes the conservativity easier than for NBG with a global choice class, and we show
+why: \NBGT{} does not prove that the graph of its choice symbol is a class. The proofs are on paper.
+\end{abstract}
+
+\section{The two theories}
+
+\paragraph{\ZFCT} is the first-order theory in the language $\{\in\}$ whose axioms are listed in
+\sitelink{rules/zfct_axioms.pdf}{\emph{Axioms of ZFCT}}: the axioms of ZFC and \emph{tarski}, which says
+that every set is an element of a universe. A universe is a transitive set $u$ that contains $\omega$,
+the subsets and the power set of each of its elements and the pair of any two of its elements, and is
+\emph{tight}: a subset $b$ of $u$ is an element of $u$ iff there is no injection of $u$ into $b$.
+
+\paragraph{\NBGT} is the theory of
+\sitelink{rules/nbgt_rules.pdf}{\emph{Derivation Rules of NBGT}}: every object is a class, a \emph{set}
+is a class that is an element of some class, $\ab{Set}(x)\iffdef\exists y.\,x\in y$. It has function
+symbols for the unordered pair $\{a,b\}$ (of those of $a$, $b$ that are sets), the membership relation $E$,
+intersection, complement, domain, product with $V$, two permutations of triples ($\mathrm{circ}$ and
+$\mathrm{transp}$), image, union, power class, $\omega$, a choice symbol $\varepsilon$ and $U$, the least
+universe containing a set, and twenty-four axioms, none of them a schema. The universe condition
+$\ab{ClassUniverse}$ of \NBGT{} is the condition $\ab{Universe}$ of \ZFCT{}, clause for clause; the
+only differences are that $\omega$, power classes and pairs are function symbols in \NBGT{}, and that the
+injection in $\ab{Injects}$ is a class. Both theories use Kuratowski's pairs, and triples
+$\langle x,y,z\rangle=\langle\langle x,y\rangle,z\rangle$.
+
+The axiom \code{global\_choice} of \NBGT{} says $\varepsilon(x)\in x$ for every nonempty set $x$. No
+other axiom mentions $\varepsilon$; in particular none forms a class from it. This is the main
+difference from NBG with an axiom of global choice that asserts a class, and it matters in
+Sections~\ref{sec:choice} and~\ref{sec:cons}.
+
+\section{The translation}
+
+\begin{definition}
+For a formula $\varphi$ of the language $\{\in\}$, $\varphi^S$ is the formula of \NBGT{} obtained by
+restricting every quantifier to sets: $(\forall x.\,\psi)^S$ is $\forall x.\,(\ab{Set}(x)\to\psi^S)$,
+$(\exists x.\,\psi)^S$ is $\exists x.\,(\ab{Set}(x)\wedge\psi^S)$, and $^S$ commutes with the connectives
+and leaves atomic formulas unchanged.
+\end{definition}
+
+For a sentence $\varphi$, $\varphi^S$ is a sentence. A formula $x\in a$ implies $\ab{Set}(x)$, so a
+quantifier bounded by a set, $\forall x{\in}a$ or $\exists x{\in}a$, is the same in $\varphi$ and in
+$\varphi^S$ up to provable equivalence.
+
+\begin{lemma}[Relativisation]\label{lem:rel}
+Let $T$ be a theory in a language that contains $\in$, with $T\proves\exists x.\,\ab{Set}(x)$ and
+$T\proves\psi^S$ for every axiom $\psi$ of \ZFCT. Then $T\proves\varphi^S$ for every sentence $\varphi$
+with $\ZFCT\proves\varphi$.
+\end{lemma}
+\begin{proof}
+The standard lemma on relativisation to a nonempty predicate: by induction on a derivation of $\varphi$,
+every formula $\chi$ in it with free variables $x_1,\dots,x_n$ gives
+$T\proves\ab{Set}(x_1)\wedge\dots\wedge\ab{Set}(x_n)\to\chi^S$. Nonemptiness is used where a rule of
+logic removes a variable that does not occur in the conclusion.
+\end{proof}
+
+\section{Classes defined by formulas about sets}\label{sec:classes}
+
+\begin{lemma}[Converse]\label{lem:cnv}
+For every class $a$ there is a class $c$ with $\langle y,x\rangle\in c\leftrightarrow\langle x,y\rangle\in a$
+for all sets $x$, $y$.
+\end{lemma}
+\begin{proof}
+$a\times V$ contains the triples $\langle x,y,z\rangle$ with $\langle x,y\rangle\in a$. The two permutations
+$\langle x,y,z\rangle\mapsto\langle y,z,x\rangle$ (by $\mathrm{circ}$) and
+$\langle x,y,z\rangle\mapsto\langle x,z,y\rangle$ (by $\mathrm{transp}$) generate all permutations of the
+three places, so a term $t$ built from $a\times V$ by $\mathrm{circ}$ and $\mathrm{transp}$ satisfies
+$\langle y,x,z\rangle\in t\leftrightarrow\langle x,y\rangle\in a$. Then $c=\dom(t)$: $\langle y,x\rangle\in c$
+iff $\langle y,x,z\rangle\in t$ for some set $z$, and there is a set, $\omega$.
+\end{proof}
+
+\begin{theorem}[G\"odel's class existence theorem for \NBGT]\label{thm:gcet}
+Let $\varphi(x_1,\dots,x_n,a_1,\dots,a_m)$, $n\ge1$, be a formula of the language $\{\in\}$ in which every
+quantifier is restricted to sets. Then \NBGT{} proves: for all classes $a_1,\dots,a_m$ there is a
+class $c$ such that for all sets $x_1,\dots,x_n$,
+$\langle x_1,\dots,x_n\rangle\in c\leftrightarrow\varphi$.
+\end{theorem}
+\begin{proof}
+G\"odel's proof \cite{Godel40}, in the form of Mendelson \cite[Chapter~4]{Mendelson}, by induction on
+$\varphi$, builds $c$ from $a_1,\dots,a_m$ with the membership relation, intersection, complement,
+domain, product with $V$, the converse of a relation and the two permutations of triples. All but the
+converse are function symbols of \NBGT{} with the axioms needed; the converse is Lemma~\ref{lem:cnv}.
+The proof is a schema of proofs, one for each $\varphi$: a metatheorem about \NBGT, not one theorem of
+it. The kernel of \NBGT{} does not implement it.
+\end{proof}
+
+Two consequences are used below. (a) \emph{Separation for classes}: for a set $a$ and a class $c$, the
+class $a\cap c$ is a set. The class $d$ of pairs $\langle x,x\rangle$ with $x\in c$
+(Theorem~\ref{thm:gcet}) is single valued, and $d[a]=a\cap c$ is a set by \code{replacement}.
+(b) The product $a\times b$ of two sets is a set, as in NBG (by replacement and union, through the sets
+$\{x\}\times b$); so a single-valued class $g$ restricted to a set $a$, the class $g'$ of the pairs of $g$
+with first component in $a$ (Theorem~\ref{thm:gcet}), is a set by (a), since it is included in
+$a\times g[a]$.
+
+\section{ZFCT inside NBGT}\label{sec:choice}
+
+\begin{theorem}\label{thm:in}
+If $\ZFCT\proves\varphi$ for a sentence $\varphi$ of $\{\in\}$, then $\NBGT\proves\varphi^S$.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:rel}, with $T=\NBGT$. There is a set: $\omega$, by \code{infinity}. It remains to
+prove $\psi^S$ for every axiom $\psi$ of \ZFCT. Recall that every element of a class is a set.
+
+\emph{Extensionality, foundation}: \code{extensionality} and \code{regularity} are, up to the remark after
+the definition of $^S$, these axioms relativised. \emph{Pairing}: $\{x,y\}$ is a set by \code{pairing}
+and contains $x$ and $y$ by \code{upair\_members}. \emph{Union} and \emph{power set}: $\bigcup a$ and
+$\Pow a$ are sets by \code{union} and \code{power\_set}, with the members given by \code{union\_members}
+and \code{power\_members}. \emph{Infinity}: $\omega$ is a set and inductive
+(\code{omega\_inductive}); $\emptyset=E\cap\complement E$ has no element, and for a set $x$ the set
+$\mathrm{successor}(x)=\bigcup\{x,\{x\}\}$ has the elements of $x$ and $x$, so $\omega$ is inductive in the
+sense of \ZFCT.
+
+\emph{Separation}: for a set $a$ and sets $\vec p$, Theorem~\ref{thm:gcet} gives a class $c$ of the sets
+$x$ with $\varphi^S(x,\vec p)$, and $a\cap c$ is a set by~(a). \emph{Replacement}: if for every $x\in a$
+there is exactly one set $y$ with $\varphi^S(x,y,\vec p)$, the class $f$ of pairs $\langle x,y\rangle$ with
+$x\in a$ and $\varphi^S(x,y,\vec p)$ (Theorem~\ref{thm:gcet}) is single valued, and $f[a]$ is a set by
+\code{replacement} that contains such a $y$ for each $x\in a$.
+
+\emph{Tarski}: for a set $x$, $U(x)$ is a set universe that contains $x$ (\code{tarski},
+\code{universe\_contains}). Its clauses give those of $\ab{Universe}^S(U(x))$: $\omega\in U(x)$, and
+$\omega$ is the least inductive set by \code{omega\_least}; for $y\in U(x)$, $\Pow y\in U(x)$ is the set
+of the subsets of $y$, and for $y,z\in U(x)$, $\{y,z\}\in U(x)$; transitivity and heredity are the same
+statements (heredity in \NBGT{} even for classes). Tightness: for a set $b\subseteq U(x)$, an injection
+that is a set is a class; conversely a class injection $g$ of $U(x)$ into $b$ restricted to $U(x)$ is a
+set injection, by~(b). So $\ab{Injects}$ with a set and with a class say the same, and
+$\ab{Tight}^S(U(x))$ follows from $\ab{Tight}(U(x))$.
+
+\emph{Choice}: the cases above prove $\psi^S$ for every axiom $\psi$ of ZF without using choice, and the
+case \emph{tarski} gives, for every set, a universe $u$ containing it. Such a $u$ contains the subsets
+of its elements and their power sets, and contains every subset $b$ of $u$ that is not equinumerous with
+$u$: if $u$ injected into $b$, then $b\subseteq u$ and the Cantor--Bernstein theorem (proved in ZF) would
+make them equinumerous. Tarski proved in ZF \cite{Tarski39} that if every set is an element of such a
+set, then every set can be well ordered; a well ordering of $\bigcup a$ gives a choice set for a family
+$a$ of pairwise disjoint nonempty sets. Applied to the sets of \NBGT, this gives $\emph{choice}^S$.
+This step is cited, not proved here.
+\end{proof}
+
+The axiom \code{global\_choice} is not used. It does not give choice for sets directly: a choice
+function for a set $a$ would be the class of the pairs $\langle x,\varepsilon(x)\rangle$, $x\in a$, and
+Theorem~\ref{thm:gcet} does not apply to a formula that contains $\varepsilon$. Proposition~\ref{prop:eps}
+shows that \NBGT{} does not prove that the graph of $\varepsilon$ on all sets is a class.
+
+\section{NBGT is conservative over ZFCT}\label{sec:cons}
+
+\begin{theorem}\label{thm:cons}
+If $\NBGT\proves\varphi^S$ for a sentence $\varphi$ of $\{\in\}$, then $\ZFCT\proves\varphi$.
+\end{theorem}
+\begin{proof}
+We work in ZFC. Let $M$ be a model of \ZFCT; we expand it to a model $N$ of \NBGT{} whose sets are the
+elements of $M$, with the same membership between them (the method of Novak \cite{Novak50}, Rosser and
+Wang \cite{RosserWang50} and Shoenfield \cite{Shoenfield54}). Then $N\entails\varphi^S$ by soundness, and
+$N\entails\varphi^S$ iff $M\entails\varphi$, by induction on $\varphi$. So $\varphi$ holds in every model of
+\ZFCT, and $\ZFCT\proves\varphi$ by the completeness theorem.
+
+\emph{The classes.} A \emph{definable class} is a subset of $M$ of the form
+$\{z\in M: M\entails\psi[z,\vec p]\}$ for a formula $\psi$ of $\{\in\}$ and parameters $\vec p$ in $M$. An
+element $m$ of $M$ is identified with the definable class of its elements in $M$. The domain of $N$ is
+$M$ together with the definable classes that are not of this form (the proper classes); $x\in^N y$ iff
+$x\in M$ and $x$ is an element of $y$ (in the sense of $M$ if $y\in M$). An element of $M$ is an element
+of its singleton, so it is a set of $N$; a proper class is an element of nothing. Extensionality holds
+by the identification.
+
+\emph{The function symbols other than $\varepsilon$.} Each is interpreted by the operation its axiom
+describes: $\{a,b\}$ is the class of those of $a$, $b$ that are in $M$; $E$ the class of the pairs
+$\langle x,y\rangle^M$ with $x\in^M y$; intersection, complement in $M$, domain, product with $M$, the two
+permutations, image, union and power class are computed from the definitions of their arguments, so they
+give definable classes; $\omega$ is $\omega^M$. For a set $x$, $U(x)$ is the least universe of $M$
+containing $x$. It exists: by \emph{tarski} some universe contains $x$; the universes of $M$ are the sets
+$V_\kappa^M$ for the strongly inaccessible cardinals $\kappa$ of $M$
+(\sitelink{papers/math/cardinal_arithmetic.pdf}{\emph{Cardinal Arithmetic}}, last section: the proof is
+about sets and uses choice, so it is a proof in ZFC); the least such $\kappa$ with $x\in V_\kappa^M$ gives
+the least universe, since the stages increase. For a proper class $a$, $U(a)$ is $\emptyset^M$.
+
+\emph{The axioms.} The axioms of the symbols hold by construction. \code{pairing}, \code{union},
+\code{power\_set}, \code{infinity}, \code{regularity} hold because they hold in $M$.
+\code{replacement}: a definable single-valued class maps a set onto a definable class, a set by the
+replacement schema of $M$. \code{omega\_least}: for a definable inductive class $a$, $a\cap\omega^M$ is a
+set by separation in $M$ and inductive, so it is $\omega^M$. For the three universe axioms: a definable
+class included in a set is a set, by separation in $M$, and an injection between sets that is a definable
+class is, restricted to its domain, a set, by replacement in $M$; so for a set $u$,
+$N\entails\ab{ClassUniverse}(u)$ iff $M\entails\ab{Universe}(u)$, and \code{tarski},
+\code{universe\_contains}, \code{universe\_least} follow from the choice of $U(x)$.
+
+\emph{The choice symbol.} Let $\varepsilon^N$ be any function on the domain of $N$ with
+$\varepsilon^N(x)\in^N x$ for every nonempty set $x$ of $N$, and, say, $\emptyset^M$ elsewhere; it exists by
+the axiom of choice of the metatheory, or without it if $M$ is countable. Since no axiom except
+\code{global\_choice} mentions $\varepsilon$, and the classes of $N$ were chosen without it, $N$ is a
+model of all axioms of \NBGT.
+\end{proof}
+
+\begin{corollary}\label{cor:equi}
+For every sentence $\varphi$ of $\{\in\}$: $\ZFCT\proves\varphi$ iff $\NBGT\proves\varphi^S$. In particular
+\NBGT{} is consistent iff \ZFCT{} is (proved in ZFC).
+\end{corollary}
+\begin{proof}
+Theorems~\ref{thm:in} and~\ref{thm:cons}. For consistency take $\varphi=\exists x.\,\neg\,x=x$: then
+$\varphi^S$ is refutable in both theories, and a theory is inconsistent iff it proves it.
+\end{proof}
+
+\begin{proposition}\label{prop:eps}
+If \ZFCT{} is consistent, then \NBGT{} does not prove that there is a class $g$ with
+$\langle x,y\rangle\in g\leftrightarrow(\exists u.\,u\in x)\wedge y=\varepsilon(x)$ for all sets $x$, $y$.
+\end{proposition}
+\begin{proof}
+Let $M$ be a countable model of \ZFCT{} (L\"owenheim--Skolem). It has countably many definable classes,
+and infinitely many sets with two elements; so there are uncountably many choices of $\varepsilon^N$ in
+the proof of Theorem~\ref{thm:cons}, and their graphs on the nonempty sets are pairwise different. Take one
+whose graph is not a definable class. In that $N$ no class is the graph.
+\end{proof}
+
+\section{Remarks}
+
+\begin{remark}[Global choice as a class]
+For NBG with an axiom that some class is a global choice function, conservativity over ZFC is
+Felgner's theorem \cite{Felgner71}; its proof must add a class to the model with care (by forcing),
+because that class may be used to form other classes. In \NBGT{} the symbol $\varepsilon$ is not used to
+form classes (Proposition~\ref{prop:eps}), so the simple expansion of Theorem~\ref{thm:cons} suffices.
+The price is that \NBGT{} obtains choice for sets from \emph{tarski}, not from $\varepsilon$
+(Theorem~\ref{thm:in}).
+\end{remark}
+
+\begin{remark}[Finite axiomatisation]
+\NBGT{} has twenty-four axioms. \ZFCT{}, if consistent, has no finite axiomatisation, by the argument of
+Montague \cite{Montague61}: if one sentence $\sigma$ axiomatised it, the reflection principle, a theorem
+schema of ZF, would give a stage $V_\alpha$ that is a model of $\sigma$, so \ZFCT{} would prove its own
+consistency, contrary to G\"odel's second incompleteness theorem.
+\end{remark}
+
+\begin{remark}[Formulas about classes]
+Theorem~\ref{thm:cons} speaks about formulas $\varphi^S$ only. A formula of \NBGT{} that quantifies over
+classes or uses its function symbols on proper classes has no counterpart in \ZFCT{} in general; in the
+model $N$ it is a statement about the definable classes of $M$.
+\end{remark}
+
+\begin{remark}[Inaccessible cardinals]
+By the theorem on universes cited in the proof of Theorem~\ref{thm:cons}, \emph{tarski} is equivalent
+over ZFC to: every ordinal is below a strongly inaccessible cardinal. So \ZFCT{} is ZFC with a proper
+class of strongly inaccessible cardinals, and by Corollary~\ref{cor:equi} \NBGT{} is equiconsistent
+with it. The universes go back to Tarski \cite{Tarski38}.
+\end{remark}
+
+\begin{remark}[What is not shown here]
+The choice step of Theorem~\ref{thm:in} is cited from \cite{Tarski39}. Theorem~\ref{thm:gcet} is cited
+in the form of \cite{Mendelson}, with the converse supplied by Lemma~\ref{lem:cnv}. The proof of
+Theorem~\ref{thm:cons} uses the completeness theorem; a finitary proof, as Shoenfield's for NBG over ZF
+\cite{Shoenfield54}, is not given. None of the results is checked by a kernel of the project.
+\end{remark}
+
+\begin{thebibliography}{99}
+\bibitem{Felgner71} U.~Felgner, \emph{Comparison of the axioms of local and universal choice},
+  Fundamenta Mathematicae 71 (1971), 43--62.
+\bibitem{Godel40} K.~G\"odel, \emph{The Consistency of the Continuum Hypothesis}, Annals of Mathematics
+  Studies 3, Princeton University Press, 1940.
+\bibitem{Mendelson} E.~Mendelson, \emph{Introduction to Mathematical Logic}, chapter on
+  axiomatic set theory (NBG).
+\bibitem{Montague61} R.~Montague, \emph{Fraenkel's addition to the axioms of Zermelo}, in: Essays on the
+  Foundations of Mathematics, Magnes Press, Jerusalem, 1961, 91--114.
+\bibitem{Novak50} I.~L.~Novak, \emph{A construction for models of consistent systems}, Fundamenta
+  Mathematicae 37 (1950), 87--110.
+\bibitem{RosserWang50} J.~B.~Rosser and H.~Wang, \emph{Non-standard models for formal logics}, Journal of
+  Symbolic Logic 15 (1950), 113--129.
+\bibitem{Shoenfield54} J.~R.~Shoenfield, \emph{A relative consistency proof}, Journal of Symbolic Logic
+  19 (1954), 21--28.
+\bibitem{Tarski38} A.~Tarski, \emph{\"Uber unerreichbare Kardinalzahlen}, Fundamenta Mathematicae 30
+  (1938), 68--89.
+\bibitem{Tarski39} A.~Tarski, \emph{On well-ordered subsets of any set}, Fundamenta Mathematicae 32
+  (1939), 176--183.
+\end{thebibliography}
+\end{document}

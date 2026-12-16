@@ -1,0 +1,116 @@
+% set_theory_prover/docs/reference/rules/zfct_axioms.tex
+% The axioms of ZFCT: Zermelo-Fraenkel set theory with choice and Tarski's axiom, a first-order
+% theory in the language {in, =}. Only the axioms: ZFCT is not implemented as a system of the
+% project. Its relation to NBGT: docs/explain/papers/nbgt/nbgt_and_zfct.tex.
+% Build and publish: bash tools/build_models.sh --publish
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
+\newcommand{\sitelink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\ab}[1]{\mathrm{#1}}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+
+\title{Axioms of ZFCT}
+\author{Obelisk project (set\_theory\_prover)}
+\providecommand{\modelcommit}{(unknown)}
+\providecommand{\modeldate}{\today}
+\date{Commit \code{\modelcommit}, \modeldate}
+
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{abstract}
+ZFCT is Zermelo--Fraenkel set theory with the axiom of choice and Tarski's axiom of universes. It is
+a theory of classical first-order logic with equality whose only non-logical symbol is the binary
+relation symbol $\in$. This document lists its axioms and nothing else; ZFCT is not implemented in
+the project. Tarski's axiom is stated with the same notion of universe as the axiom \code{tarski}
+of NBGT (\sitelink{rules/nbgt_rules.pdf}{\emph{Derivation Rules of NBGT}}), clause for clause. How
+the two theories are connected: \sitelink{papers/nbgt/nbgt_and_zfct.pdf}{\emph{NBGT and ZFCT}}.
+\end{abstract}
+
+\section{Abbreviations}
+
+The formulas below are abbreviations in the language $\{\in\}$; they add no symbol. A bounded
+quantifier $\forall x{\in}a.\,\varphi$ is $\forall x.\,(x\in a\to\varphi)$, and
+$\exists x{\in}a.\,\varphi$ is $\exists x.\,(x\in a\wedge\varphi)$. In the definition of an
+abbreviation the bound variables are distinct from its parameters.
+
+\begin{center}\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}l@{\;:=\;}l@{}}
+\toprule
+$\ab{Sub}(a,b)$ & $\forall x{\in}a.\,x\in b$ \\
+$\ab{Empty}(e)$ & $\forall z.\,\neg\,z\in e$ \\
+$\ab{IsPair}(p,x,y)$ & $\forall z.\,(z\in p\leftrightarrow z=x\vee z=y)$ \quad ($p=\{x,y\}$) \\
+$\ab{IsOPair}(p,x,y)$ & $\exists s\,\exists t.\,(\ab{IsPair}(s,x,x)\wedge\ab{IsPair}(t,x,y)\wedge\ab{IsPair}(p,s,t))$ \quad ($p=\langle x,y\rangle$, Kuratowski) \\
+$\ab{OPairIn}(x,y,g)$ & $\exists p{\in}g.\,\ab{IsOPair}(p,x,y)$ \quad ($\langle x,y\rangle\in g$) \\
+$\ab{IsSucc}(s,x)$ & $\forall z.\,(z\in s\leftrightarrow z\in x\vee z=x)$ \quad ($s=x\cup\{x\}$) \\
+$\ab{Inductive}(w)$ & $(\exists e{\in}w.\,\ab{Empty}(e))\wedge\forall x{\in}w\,\exists s{\in}w.\,\ab{IsSucc}(s,x)$ \\
+$\ab{IsOmega}(w)$ & $\ab{Inductive}(w)\wedge\forall v.\,(\ab{Inductive}(v)\to\ab{Sub}(w,v))$ \\
+$\ab{Injects}(a,b)$ & $\exists g.\,\big(\forall x{\in}a\,\exists y{\in}b.\,\ab{OPairIn}(x,y,g)$ \\
+\multicolumn{1}{l}{} & $\qquad\wedge\,\forall x\,\forall y\,\forall z.\,(\ab{OPairIn}(x,y,g)\wedge\ab{OPairIn}(x,z,g)\to y=z)$ \\
+\multicolumn{1}{l}{} & $\qquad\wedge\,\forall x\,\forall y\,\forall z.\,(\ab{OPairIn}(x,z,g)\wedge\ab{OPairIn}(y,z,g)\to x=y)\big)$ \\
+\midrule
+$\ab{Transitive}(u)$ & $\forall x{\in}u.\,\ab{Sub}(x,u)$ \\
+$\ab{Hereditary}(u)$ & $\forall x{\in}u\,\forall y.\,(\ab{Sub}(y,x)\to y\in u)$ \\
+$\ab{Powerful}(u)$ & $\forall x{\in}u\,\exists p{\in}u\,\forall y.\,(y\in p\leftrightarrow\ab{Sub}(y,x))$ \\
+$\ab{Pairful}(u)$ & $\forall x{\in}u\,\forall y{\in}u\,\exists p{\in}u.\,\ab{IsPair}(p,x,y)$ \\
+$\ab{Tight}(u)$ & $\forall b.\,(\ab{Sub}(b,u)\to(\neg\ab{Injects}(u,b)\leftrightarrow b\in u))$ \\
+$\ab{HasOmega}(u)$ & $\exists w{\in}u.\,\ab{IsOmega}(w)$ \\
+$\ab{Universe}(u)$ & $\ab{HasOmega}(u)\wedge\ab{Transitive}(u)\wedge\ab{Hereditary}(u)\wedge\ab{Powerful}(u)\wedge\ab{Tight}(u)\wedge\ab{Pairful}(u)$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Axioms}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}l l@{}}
+\toprule
+extensionality & $\forall a\,\forall b.\,(\forall x.\,(x\in a\leftrightarrow x\in b)\to a=b)$ \\
+foundation & $\forall a.\,((\exists u.\,u\in a)\to\exists u{\in}a.\,\neg\exists x.\,(x\in u\wedge x\in a))$ \\
+pairing & $\forall x\,\forall y\,\exists p.\,(x\in p\wedge y\in p)$ \\
+union & $\forall a\,\exists w\,\forall y{\in}a\,\forall x{\in}y.\,x\in w$ \\
+power set & $\forall a\,\exists p\,\forall x.\,(\ab{Sub}(x,a)\to x\in p)$ \\
+infinity & $\exists w.\,\ab{Inductive}(w)$ \\
+separation & $\forall\vec p\,\forall a\,\exists b\,\forall x.\,(x\in b\leftrightarrow x\in a\wedge\varphi)$,
+  \ for every formula $\varphi$ in which $b$ is not free \\
+replacement & $\forall\vec p\,\forall a.\,\big(\forall x{\in}a\,\exists y\,\forall y'.\,(\varphi(x,y')\leftrightarrow y'=y)\to\exists b\,\forall x{\in}a\,\exists y{\in}b.\,\varphi(x,y)\big)$, \\
+ & \quad for every formula $\varphi(x,y)$ in which $b$ is not free \\
+choice & $\forall a.\,\big(\forall x{\in}a.\,(\exists z.\,z\in x)\wedge\forall x{\in}a\,\forall y{\in}a.\,(x\neq y\to\neg\exists z.\,(z\in x\wedge z\in y))$ \\
+ & \quad $\to\exists c\,\forall x{\in}a\,\exists z.\,\forall z'.\,(z'\in x\wedge z'\in c\leftrightarrow z'=z)\big)$ \\
+tarski & $\forall x\,\exists u.\,(x\in u\wedge\ab{Universe}(u))$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+In \emph{separation} and \emph{replacement}, $\vec p$ are the free variables of $\varphi$ other
+than $a$, $x$ (and $y$); each is a schema with one axiom for every such formula. The other eight are
+single sentences.
+
+\begin{remark}
+The axioms up to \emph{replacement} are ZF; with \emph{choice} they are ZFC; ZFCT is ZFC with
+\emph{tarski}. Some axioms follow from the others and are listed so that ZFC is visible: power set
+and infinity follow from \emph{tarski} (a universe that contains $x$ contains the power set of $x$
+and an inductive set), pairing follows from power set and replacement as in ZF, and Tarski showed that his axiom implies the
+well-ordering theorem without the axiom of choice (A.~Tarski, \emph{On well-ordered subsets of any
+set}, Fund.\ Math.\ 32, 1939).
+\end{remark}
+
+\begin{remark}
+$\ab{Universe}$ is the condition $\ab{ClassUniverse}$ of NBGT written in the language $\{\in\}$, with
+three differences of form: the class $\omega$, the power class and the unordered pair, which are
+function symbols in NBGT, are described by formulas here, and the injection $g$ in
+$\ab{Injects}$ is a set. Over ZFC the universes are exactly the sets $V_\kappa$ for strongly
+inaccessible cardinals $\kappa$
+(\sitelink{papers/math/cardinal_arithmetic.pdf}{\emph{Cardinal Arithmetic}}, last section), so
+\emph{tarski} is equivalent over ZFC to ``every ordinal is below a strongly inaccessible cardinal''.
+\end{remark}
+\end{document}
