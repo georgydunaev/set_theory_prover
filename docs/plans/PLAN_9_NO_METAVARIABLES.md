@@ -16,13 +16,13 @@ MKTD1 now has **four** mechanisms that do the work of metavariables:
 
 | # | Mechanism | Where | Instantiated by |
 |---|---|---|---|
-| M1 | SML arguments of axiom proof constructors: `PA1_prf of Ctx * Truth * Truth`, … `PA12_prf`, `PIffFwd/Bwd/Intro_prf`, `PComprAx_prf`, `PEpsIndAx_prf`, `PPowSetAx_prf`, `PSigmaAx_prf`, `PSigmaClassAx_prf`, `PZetaAx_prf`, `PZetaClassAx_prf`, `PIfDef_prf`, `PBinderDef_prf`, `PEpsChoiceAx_prf`, `PEpsClassAx_prf`, `PKernelDef_prf of string * Variable list`, `PLeftInSoundAx_prf`, … | `types/typetheory.ML` (`Prf_p`), `newchecker/05_rules.ML`, `07_theorems.ML` | the SML caller, unchecked as a schema: every instance is rebuilt |
-| M2 | SML library functions that take formulas and return a `Thm` (32 functions with a `: Truth.Expression)` parameter) | `types/eq_subst.ML`, `let_subst.ML`, `def_generators.ML`, `universe_definitions.ML`, `entry_proofs.ML` | the SML caller; the proof is re-run for each instance (the cause of #8220: 13.9 million nodes) |
-| M3 | Free letters `⟦𝛂⟧ = EAnti (EVar valpha)` in entry statements, displayed with a "Judgements" row `(𝛂 : Fm)` | `types/foundations.ML` (15 sites), `universe_definitions.ML` (13), `entry_proofs.ML` (3), `06_definitions.ML`, `02_globvars.ML` (`CF`) | nothing checked: `PThm_prf nm` concludes exactly its statement (`07_theorems.ML:377`), `ForaL` refuses formula variables (no `E_Obj` constructor has sort `Fm`), so the only way is the unchecked postulate `axm_meta_instantiation` |
+| M1 | SML arguments of axiom proof constructors: `PA1_prf of Ctx * Truth * Truth`, … `PA12_prf`, `PIffFwd/Bwd/Intro_prf`, `PComprAx_prf`, `PEpsIndAx_prf`, `PPowSetAx_prf`, `PSigmaAx_prf`, `PSigmaClassAx_prf`, `PZetaAx_prf`, `PZetaClassAx_prf`, `PIfDef_prf`, `PBinderDef_prf`, `PEpsChoiceAx_prf`, `PEpsClassAx_prf`, `PKernelDef_prf of string * Variable list`, `PLeftInSoundAx_prf`, … | `mktd1/kernel/typetheory.ML` (`Prf_p`), `mktd1/kernel/05_rules.ML`, `07_theorems.ML` | the SML caller, unchecked as a schema: every instance is rebuilt |
+| M2 | SML library functions that take formulas and return a `Thm` (32 functions with a `: Truth.Expression)` parameter) | `mktd1/library/eq_subst.ML`, `let_subst.ML`, `def_generators.ML`, `universe_definitions.ML`, `entry_proofs.ML` | the SML caller; the proof is re-run for each instance (the cause of #8220: 13.9 million nodes) |
+| M3 | Free letters `⟦𝛂⟧ = EAnti (EVar valpha)` in entry statements, displayed with a "Judgements" row `(𝛂 : Fm)` | `mktd1/library/foundations.ML` (15 sites), `universe_definitions.ML` (13), `entry_proofs.ML` (3), `06_definitions.ML`, `02_globvars.ML` (`CF`) | nothing checked: `PThm_prf nm` concludes exactly its statement (`07_theorems.ML:377`), `ForaL` refuses formula variables (no `E_Obj` constructor has sort `Fm`), so the only way is the unchecked postulate `axm_meta_instantiation` |
 | M4 | The theory constant `𝒲` (`IpWau`), "an arbitrary theory (a parameter)", and the unused `ℰ` (`IpEau`) | `05_rules.ML:674`, FACTBOOK §2 | nothing: a constant cannot be instantiated |
 
 There are also side conditions written in the metalanguage: `CondFm` in `08_tactics.ML:671`, and
-the remarks "v, w are metavariables" in `types/entries.ML:1933` and `universe_definitions.ML:635`.
+the remarks "v, w are metavariables" in `mktd1/library/entries.ML:1933` and `universe_definitions.ML:635`.
 
 The goal is to replace M1 to M4 with one mechanism, the object-level quantifier over a syntax sort.
 
@@ -101,12 +101,12 @@ Every R-instance of an `Fm₀⁺` formula lies in `Fm₀`; for `∀(𝛙 : Fm). 
   `is_schematic_level_fm0` (`Fm₀⁺`) goes in `06_definitions.ML` next to them, with a `[WHY]`
   comment.
 
-## 2. Kernel work (`program/newchecker/`)
+## 2. Kernel work (`program/mktd1/kernel/`)
 
 Every step keeps the kernel loadable. Each one is committed and pushed on its own
 (AGENTS §2.6), checked with `tools/check_selected.sh --mktd1` on the names it touches.
 
-### 2.1 AST (`types/typetheory.ML`, `01_core_ast.ML`)
+### 2.1 AST (`mktd1/kernel/typetheory.ML`, `01_core_ast.ML`)
 1. Add `VTruth_Expression of 'Truth_Expression_EXPRESSION` to `Large_Obj_p`, the formula-code
    object that `ForaL`/`ExisR` take. It is the counterpart of `VClass_Expression`.
    (`VTruth` carries a formula as a `Bool` value and is not the same thing.)
@@ -141,7 +141,7 @@ Every step keeps the kernel loadable. Each one is committed and pushed on its ow
 ### 2.4 Eigenvariables that no code can mention
 `ForaR` with eigenvariable `y` needs `y ∉ FV(C)`. If `C` contains `⟦𝛗⟧`, the instance
 `𝛗 := ‹y ∈ y›` would break this. Recommended fix: **two disjoint name spaces.** User names may
-appear in literal codes. Eigenvariable names (a reserved prefix, decided in `libs/notation.ML`)
+appear in literal codes. Eigenvariable names (a reserved prefix, decided in `shared/libs/notation.ML`)
 never may: the instance guard (§2.3.1) refuses a code that contains one. Then `y ∉ FV_obj(⟦𝛗⟧)`
 holds for every instance, and `ForaR` checks only the visible part of `C`.
 
@@ -237,9 +237,9 @@ discharges.
 
 ## 3. Library and entries (removes M3)
 
-1. `types/foundations.ML`: restate A01–A13 and the other propositional entries closed
+1. `mktd1/library/foundations.ML`: restate A01–A13 and the other propositional entries closed
    (`∀(𝛂 : Fm). …`). Their proofs become `ForaR` × n over the closed axioms of §2.5.
-2. `types/universe_definitions.ML`, `entry_proofs.ML`, `06_definitions.ML`: the same for the 13
+2. `mktd1/library/universe_definitions.ML`, `entry_proofs.ML`, `06_definitions.ML`: the same for the 13
    + 3 + 2 sites. Rewrite the "metavariables" comments (`entries.ML:1933`,
    `universe_definitions.ML:635`) as statements with `¬Fm.IFV` hypotheses.
 3. `02_globvars.ML`: delete `CF` and `AA…ZZ` as formula letters. Demonstrations use
@@ -248,7 +248,7 @@ discharges.
    `check_selected.sh --mktd1 NAME…`. A failure becomes a ticket (tests never block).
 5. Display: the "Judgements" row `(𝛂 : Fm)` and the "Schema of Types" row of MKTD1 pages disappear
    for converted entries, because the letters are now bound. The binder is displayed
-   `∀(𝛂 : Fm)` (`libs/notation.ML` names the glyph; one change in one file).
+   `∀(𝛂 : Fm)` (`shared/libs/notation.ML` names the glyph; one change in one file).
 
 ## 4. Soundness obligations (model paper `docs/models/mktd1_model.tex`)
 
@@ -281,7 +281,7 @@ it is open; nothing is called "proved" before then (principle 4).
 
 ## 6. Site and generators
 
-1. `program/site/MKTD1_html_generator.ML`: the outline loses the row "Metavar
+1. `program/mktd1/site/MKTD1_html_generator.ML`: the outline loses the row "Metavar
    formula-metavariables" and the row "Param theory-wau". It gains the sorts `Fm` (codes) and
    `Theory` as binder annotations. Correct the signatures at their source, the symbol
    registry `site/symbol_ontology_registry.ML`, not in the page:
@@ -296,7 +296,7 @@ it is open; nothing is called "proved" before then (principle 4).
 
 ## 7. Outside MKTD1 (decide later)
 
-- MKTD2 labels records with metavariables "Thm Schema" (`mktd3/mktd2_classification.ML`).
+- MKTD2 labels records with metavariables "Thm Schema" (`mktd2/mktd2_classification.ML`).
   The same decision would make them closed Π-statements, as in MKTD3. That is a separate plan;
   ask the operator before starting it (open question Q5).
 - MKTD3 needs no change.
@@ -320,7 +320,7 @@ display changes (steps 7, 10, 11).
    variable), the eigenvariable name space (step 4). Class-term codes splice the same way (`Class_Expression_simSubst`).
 3. Substitution: `subst_code`, two FV functions (§2.2).
 4. Quantifier rules and the instance guard for code sorts, eigenvariable name space (§2.3, §2.4).
-   Eigenvariable name space done 2026-12-12: prefix `s_eigen_prefix = "_"` (`libs/notation.ML`),
+   Eigenvariable name space done 2026-12-12: prefix `s_eigen_prefix = "_"` (`shared/libs/notation.ML`),
    `eigen_name`/`is_eigen_name` (`01_core_ast.ML`); `sion_isFree` says an eigen-named object
    variable is not free in `⟦v⟧` at rank 0; `quant_inst_guard` refuses formula, class-term and
    context codes with a free eigen name (`KernelDefinitions.free_vars_fm/_cl`). Rules paper

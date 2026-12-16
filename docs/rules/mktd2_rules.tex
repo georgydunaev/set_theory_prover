@@ -76,7 +76,7 @@ the local context $C$.
 
 \paragraph{Two-pass kernel enforcement.}
 MKTD2 and MKTD3 share one trusted checker
-(\sourcefile{program/mktd3/dependent_typechecker.ML}{program/mktd3/dependent\_typechecker.ML}). A
+(\sourcefile{program/mktd3/kernel/dependent_typechecker.ML}{program/mktd3/dependent\_typechecker.ML}). A
 term or record is accepted in MKTD2 iff:
 \begin{enumerate}[nosep]
 \item the bidirectional checker (\code{DependentTypeChecker.check} / \code{infer}) accepts it;
@@ -283,7 +283,7 @@ eliminators carry motives into $\Small 0$; in particular $\code{NatWS} : \Small 
 \paragraph{Strict signature $\Sigma_2$.}
 Every constant in \code{globalTheoremContext} is classified by
 \code{MKTD2Classification.classifyConstant}
-(\sourcefile{program/mktd3/mktd2_classification.ML}{mktd2\_classification.ML}) as a strict
+(\sourcefile{program/mktd2/mktd2_classification.ML}{mktd2\_classification.ML}) as a strict
 constant/schema, a type former, an R7 symbol, or non-strict:
 \begin{itemize}[nosep]
 \item Classical logic and proof irrelevance: \code{pst\_dneg\_elim}, \code{pst\_peirce}, and

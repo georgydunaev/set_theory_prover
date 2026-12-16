@@ -30,7 +30,7 @@
 #  4h/4i. regressions of the external soundness report 2026-11-28 (slices l, m)
 #  4j. second soundness audit 2026-11-28: attacks of the same kinds (slice n)
 #  5j. formerly ungated quick unit tests (#8189); step 7 (--full) runs the slow ones
-# Full mode additionally loads program/newchecker/all.ML (every MKTD1 entry and proof; it runs
+# Full mode additionally loads program/mktd1/main/all.ML (every MKTD1 entry and proof; it runs
 # EntryProofs.check_all, which checks the proof term of every index entry).
 #
 # On success writes a source-fingerprinted build/KERNEL_PASS.json. Exit status 0 = pass.
@@ -94,7 +94,7 @@ fi
 # 1. kernel layers 00-07
 step "1. MKTD1 kernel layers 00-07 compile (sealed Thm)"
 for i in 00_preamble 01_core_ast 02_globvars 03_printers 04_subst 05_rules 06_definitions 07_theorems; do
-  echo "val _ = PolyML.use \"newchecker/${i}.ML\";"
+  echo "val _ = PolyML.use \"mktd1/kernel/${i}.ML\";"
 done > "${TMP}/k07.ML"
 if (cd "${PROG}" && timeout 110 poly -q --maxheap 2000 --use "${TMP}/k07.ML" </dev/null > "${TMP}/k07.log" 2>&1) \
    && grep -q "^structure ThmWithPrf: THM_KERNEL" "${TMP}/k07.log"; then ok; else bad "${TMP}/k07.log"; fi
@@ -162,9 +162,9 @@ elif grep -q "Pattern and expression have incompatible types" "${TMP}/notprf.log
 # 3. MKTD3 chain
 step "3. MKTD3 chain (all records, context, postulates, bridge)"
 cat > "${TMP}/m2.ML" <<'EOF'
-use "libs/unicodedefs.ML"; use "libs/system_names.ML"; use "mktd3/dependent_syntax.ML"; use "mktd3/dependent_eval.ML"; use "mktd3/dependent_typechecker.ML";
-use "mktd3/verified_theorems.ML"; use "nbg/nbg_compiler.ML"; use "variant_bridge.ML";
-use "mktd3/demo_types.ML";
+use "shared/libs/unicodedefs.ML"; use "shared/libs/system_names.ML"; use "mktd3/kernel/dependent_syntax.ML"; use "mktd3/kernel/dependent_eval.ML"; use "mktd3/kernel/dependent_typechecker.ML";
+use "mktd3/library/verified_theorems.ML"; use "mktd3/nbg/nbg_compiler.ML"; use "bridge/variant_bridge.ML";
+use "mktd3/library/demo_types.ML";
 val _ = case DemoTypes.illTypedStatements VerifiedTheorems.globalTheoremContext of
           [] => print "DEMO_TYPES_OK\n"
         | bad => raise Fail ("demo_types.ML statements are not propositions: " ^ String.concatWith "; " bad);
@@ -175,7 +175,7 @@ if (cd "${PROG}" && timeout 110 poly -q --maxheap 1500 --use "${TMP}/m2.ML" </de
 #     bridged statement as a well-formed TProp (it failed 143/146 unnoticed until 2026-11-24,
 #     because no gate step ran it).
 step "3b. MKTD3 assistant (.nbg, bridge, elaboration)"
-if (cd "${REPO}" && timeout 110 poly -q --maxheap 1500 --use variants/variant2_higher_order/higher_order_assistant.ML </dev/null > "${TMP}/ho.log" 2>&1) \
+if (cd "${REPO}" && timeout 110 poly -q --maxheap 1500 --use program/mktd3/assistant.ML </dev/null > "${TMP}/ho.log" 2>&1) \
    && ! grep -q "^\[FAIL\]" "${TMP}/ho.log" && grep -q "Cross-checked .* well-formed TProp" "${TMP}/ho.log"; then ok; else bad "${TMP}/ho.log"; fi
 
 # 4. formation-rule slice
@@ -369,7 +369,7 @@ step "5b. symbol registry cites only existing kernel names"
 if python3 "${REPO}/tools/check_symbol_ctors.py" > "${TMP}/ctors.log" 2>&1; then ok; else bad "${TMP}/ctors.log"; fi
 
 # [WHY] One change in one file (AGENTS.md section 2): characters only by name from
-# libs/unicodedefs.ML, HTML only through htmltags.ML. Never remove or weaken these steps to pass.
+# shared/libs/unicodedefs.ML, HTML only through htmltags.ML. Never remove or weaken these steps to pass.
 step "5c. no Unicode or character codes in SML strings"
 if python3 -B -m unittest discover -s "${REPO}/tests" -p test_unicode_in_source.py > "${TMP}/unicode.log" 2>&1; then ok; else bad "${TMP}/unicode.log"; fi
 
@@ -437,7 +437,7 @@ cat "${TMP}/fasttests.log.times"
 if [ "${MODE}" = "--full" ]; then
   step "6. MKTD1 full library and guarded definition proofs (slow)"
   cat > "${TMP}/full.ML" <<'SML'
-use "newchecker/all.ML";
+use "mktd1/main/all.ML";
 use "../tests/sml_slices/slice_t_guarded_definitions.ML";
 use "../examples/guarded_definitions.ML";
 (* #8220: every named theorem re-derives to the statement stored under its name *)
@@ -450,7 +450,7 @@ val _ = let val ns = Thm.named_theorems ()
         end;
 SML
   # OBELISK_ALL_CONGRUENCE=1: the library builds congruence lemmas only on demand; the gate
-  # also derives the congruence of every plain definition (types/def_generators_apply.ML).
+  # also derives the congruence of every plain definition (mktd1/library/def_generators_apply.ML).
   if (cd "${PROG}" && OBELISK_ALL_CONGRUENCE=1 timeout 900 poly -q --maxheap 3300 --use "${TMP}/full.ML" </dev/null > "${TMP}/all.log" 2>&1) \
      && grep -q "^structure NewChecker" "${TMP}/all.log" \
      && grep -q "definitional congruence theorems generated and verified" "${TMP}/all.log" \

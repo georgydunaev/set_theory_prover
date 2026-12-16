@@ -14,10 +14,10 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 REGISTRY = REPO / "program" / "site/symbol_ontology_registry.ML"
 SOURCES = [
-    "program/types/typetheory.ML",
-    "program/mktd3/dependent_syntax.ML",
-    "program/newchecker/01_core_ast.ML",
-    "program/newchecker/02_globvars.ML",
+    "program/mktd1/kernel/typetheory.ML",
+    "program/mktd3/kernel/dependent_syntax.ML",
+    "program/mktd1/kernel/01_core_ast.ML",
+    "program/mktd1/kernel/02_globvars.ML",
 ]
 # Tokens of the citation shape that are English or notation in the prose, not SML names.
 PROSE = {"ELSE", "EXP", "PA", "FI", "FACTBOOK", "FFI", "FV", "CH"}

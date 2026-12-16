@@ -69,7 +69,7 @@ sequent derivability of a statement
 \]
 In rule schemata below, writing a formula $\varphi$ in a slot abbreviates its quoted slot
 $\q{\varphi}\in E_{\Fm}$ whenever a rule inspects or constructs its connective head
-(\code{Fm\_Unquote} in \sourcefile{program/newchecker/05_rules.ML}{program/newchecker/05\_rules.ML}),
+(\code{Fm\_Unquote} in \sourcefile{program/mktd1/kernel/05_rules.ML}{program/mktd1/kernel/05\_rules.ML}),
 while rules that merely pass slots through ($\proofctor{Ident}$ on quoted formulas,
 $\proofctor{Weakening}$, $\proofctor{Weak}$, $\modellink{proofs/rule_in_context.html}{\mathsf{InCtx}}$,
 $\proofctor{Cut}$, $\proofctor{MP}$, $\proofctor{Omnis}$, $\proofctor{Credo}$, $\proofctor{InT}$)
@@ -80,7 +80,7 @@ Contexts $C_1,C_2$ are lists of formula slots compared as finite \emph{sets} up 
 multiplicity (\code{Ctx\_eq} via \code{ctx\_list\_same\_set}, decision~D6). All formula and slot
 comparisons in rule side conditions use immutable structural AST equality. A derivation is a finite
 tree of proof constructors (\code{datatype Prf\_p}, checked by \code{ThmWithPrf :> THM\_KERNEL} in
-\sourcefile{program/newchecker/07_theorems.ML}{program/newchecker/07\_theorems.ML}).
+\sourcefile{program/mktd1/kernel/07_theorems.ML}{program/mktd1/kernel/07\_theorems.ML}).
 
 \section{Structural and propositional sequent rules}
 
@@ -212,7 +212,7 @@ $\proofctor{ForaL}$ and $\proofctor{ExisR}$ enforce these syntactic side conditi
       (\code{VTheory th}), then \code{th} must be $\T$, $\F$ or a variable (\#8239).
 \item \emph{Reserved eigenvariable names:} a quotation $\q{\psi}$ or $\q{t}$ in an instance of a
       formula, class-term or context variable has no free variable whose name starts with the
-      reserved prefix (\code{s\_eigen\_prefix} in \code{libs/notation.ML}; \code{is\_eigen\_name}),
+      reserved prefix (\code{s\_eigen\_prefix} in \code{shared/libs/notation.ML}; \code{is\_eigen\_name}),
       \#8237. User names never start with it.
 \end{enumerate}
 
@@ -259,7 +259,7 @@ Every axiom schema below concludes $(\F, [\,] \vdash \psi)$ (with distinct forma
 parameters where universally closed). Predefined symbols ($\mathsf{set}$, $\subseteq$, $=$,
 $\mathcal P$, $V$, $\emptyset$, $\omega$, $\{a,b\}$, $\bigcup$, $|A|$, $\prec$,
 $\mathsf{class\text{-}preuniverse}$, $\mathsf{class\text{-}universe}$, $\mathsf{universe}$) are fixed at kernel load time in
-\sourcefile{program/newchecker/06_definitions.ML}{program/newchecker/06\_definitions.ML} and cannot
+\sourcefile{program/mktd1/kernel/06_definitions.ML}{program/mktd1/kernel/06\_definitions.ML} and cannot
 be redefined.
 
 \begin{center}\small
@@ -315,7 +315,7 @@ Kernel test: \code{tests/kernel\_refl\_dec.ML}.
 
 \paragraph{Registered definitions ($\proofctor{KernelDef}$, $\proofctor{BinderDef}$, $\proofctor{IfDef}$).}
 The opaque store \code{KernelDefinitions :> KERNEL\_DEFINITIONS}
-(\sourcefile{program/newchecker/06_definitions.ML}{06\_definitions.ML}) validates five definition
+(\sourcefile{program/mktd1/kernel/06_definitions.ML}{06\_definitions.ML}) validates five definition
 forms, all counted as core rules:
 \begin{enumerate}[nosep]
 \item \emph{Predicate definitions} ($\proofctor{KernelDef}$): $\forall\vec v\,(P(\vec v)\leftrightarrow\delta_P(\vec v))$.
@@ -358,7 +358,7 @@ Assume $\varphi$ and let $t$ be any class. By comprehension (\indexentry{thm_cla
 $t\set$ and $(\varphi\wedge t\in A)\vee(\neg\varphi\wedge t\in B)$; under $\varphi$ this reduces to
 $t\set\wedge t\in A$, which is equivalent to $t\in A$ since $t\in A$ implies
 $\exists u\,(t\in u)$, i.e.\ $t\set$. By extensionality, $c(\varphi,A,B)=A$. The case $\neg\varphi$
-is symmetric (\sourcefile{program/types/conditional_from_comprehension.ML}{types/conditional\_from\_comprehension.ML};
+is symmetric (\sourcefile{program/mktd1/library/conditional_from_comprehension.ML}{types/conditional\_from\_comprehension.ML};
 see also \indexentry{thm_simple_conditional_true}, \indexentry{thm_simple_conditional_false},
 \indexentry{thm_dependent_conditional_true}, \indexentry{thm_dependent_conditional_false}).
 \end{proof}
@@ -411,7 +411,7 @@ Three rules relate theories and internalize derivability via $\Holds$:
 \end{mathpar}
 Here $\mathcal D$ is the derivation of the premise of $\proofctor{InT}$ (\indexentry{rul_in_t}), and
 $\mathsf{plain}(\mathcal D)$ (\code{InT\_guard} in
-\sourcefile{program/newchecker/07_theorems.ML}{07\_theorems.ML}) holds iff $\mathcal D$ contains no
+\sourcefile{program/mktd1/kernel/07_theorems.ML}{07\_theorems.ML}) holds iff $\mathcal D$ contains no
 occurrence of $\proofctor{Omnis}$, no occurrence of $\proofctor{Credo}$ (\indexentry{rul_soundness_of_full_theory}),
 and no unchecked general definition (transitively across any $\proofctor{Thm}$ citations).
 
@@ -439,7 +439,7 @@ $\F$. No non-logical axiom is stated in a theory variable.
 \paragraph{Allow-listed unchecked postulates.}
 \code{KernelDefinitions.new\_general\_definition} emits a closed statement without a conservativity
 check and is restricted by \code{general\_definition\_allowlist}
-(\sourcefile{program/newchecker/06_definitions.ML}{06\_definitions.ML}) to an explicit finite set:
+(\sourcefile{program/mktd1/kernel/06_definitions.ML}{06\_definitions.ML}) to an explicit finite set:
 the reflective conditional schema \indexentry{def_class_conditional}, the reflective metatheoretic
 schemata \indexentry{axm_meta_instantiation}, \indexentry{axm_meta_generalisation} and
 \indexentry{axm_meta_conecessitation}, and the

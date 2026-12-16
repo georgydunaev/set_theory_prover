@@ -10,7 +10,7 @@ pair of sets, and a represented fibre has a set value. Evaluation outside
 the domain returns V. Since V is proper, an equal set value in another class
 function forces the corresponding fibre to exist there.
 
-Implemented in program/types/type_former_models.ML. The kernel checks that
+Implemented in program/mktd1/library/type_former_models.ML. The kernel checks that
 PurePart is pure, preserves every represented pair of sets, and fixes a pure
 graph. The latter equality preserves both the domain and every evaluation of
 an MKTD1 class function. The nonpair rejection regression remains in place.

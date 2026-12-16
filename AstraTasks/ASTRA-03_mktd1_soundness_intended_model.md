@@ -10,7 +10,7 @@ and 𝘍 is the theory of that model. The reflection rules `Omnis` and `Credo` c
 stratification (FACTBOOK §3) forbids reflective formulas in comprehension and definitions.
 
 Read: `FACTBOOK.md` §2, §3, §6; `docs/models/mktd1_model.tex` (syntax, strata, intended
-semantics, calculus); `program/newchecker/05_rules.ML`, `06_definitions.ML` (the rules as coded).
+semantics, calculus); `program/mktd1/kernel/05_rules.ML`, `06_definitions.ML` (the rules as coded).
 
 Note (2026-11-30). The operator considers "true in the intended model" too vague: only relative
 results can be established. The structures are now defined: `docs/models/mktd1_model.tex`,

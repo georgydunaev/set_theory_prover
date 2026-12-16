@@ -226,9 +226,9 @@ restriction R, new proof rules and a production generator are outside this
 feasibility study.
 
 Starting references at the reviewed revision
-program/types/typetheory.ML:1058       EAnti and EEval operand types
-program/newchecker/04_subst.ML:1447    adjacent substitutions and installation
+program/mktd1/kernel/typetheory.ML:1058       EAnti and EEval operand types
+program/mktd1/kernel/04_subst.ML:1447    adjacent substitutions and installation
 docs/models/mktd1_model.tex:927       nested types and finite specialization
 docs/models/mktd1_model.tex:513       separate semantic closure obligation
-program/types/def_generators.ML       existing proof construction
+program/mktd1/library/def_generators.ML       existing proof construction
 tests/sml_slices/slice_i_subst_properties.ML    existing binder cases

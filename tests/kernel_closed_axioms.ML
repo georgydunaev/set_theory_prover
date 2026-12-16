@@ -1,6 +1,6 @@
 (* tests/kernel_closed_axioms.ML -- PLAN_9 steps 6 and 7 (#8239): the propositional axioms are closed
    statements over Fm, the class axioms over Class; their instances come from ForaL (08_tactics.ML).  Run from program/ after
-   libs/node_memo.ML and the kernel files 00-08.  Expected: only lines @@ok. *)
+   shared/libs/node_memo.ML and the kernel files 00-08.  Expected: only lines @@ok. *)
 local open ThmWithPrf in
 fun ok s = print ("@@ok " ^ s ^ "\n")
 fun fail s = print ("@@FAIL " ^ s ^ "\n")

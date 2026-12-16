@@ -350,31 +350,31 @@ def find_poly_binary() -> str:
 
 def build_nbg_load_preamble() -> str:
     modules = [
-        "libs/unicodedefs.ML",
-        "libs/system_names.ML",
-        "mktd3/dependent_syntax.ML",
-        "mktd3/dependent_eval.ML",
-        "mktd3/dependent_typechecker.ML",
-        "mktd3/verified_theorems.ML",
-        "mktd3/mktd2_classification.ML",
-        "nbg/nbg_compiler.ML",
-        "nbg/nbg_tactics.ML",
-        "nbg/nbg_set_algebra.ML",
-        "nbg/nbg_quat_stage3.ML",
-        "nbg/nbg_surface_compiler.ML",
-        "nbg/nbg_functions.ML",
-        "nbg/nbg_relational_algebra.ML",
-        "nbg/nbg_function_spaces.ML",
-        "nbg/nbg_power_theorems.ML",
-        "nbg/nbg_quotients.ML",
-        "nbg/nbg_orders.ML",
-        "nbg/nbg_regularity.ML",
-        "nbg/nbg_choice_theorems.ML",
-        "nbg/nbg_limitation_of_size.ML",
-        "nbg/nbg_ordinal_properties.ML",
-        "nbg/nbg_ordinals.ML",
-        "nbg/nbg_quat_ext.ML",
-        "nbg/nbg_kernel_bridge.ML",
+        "shared/libs/unicodedefs.ML",
+        "shared/libs/system_names.ML",
+        "mktd3/kernel/dependent_syntax.ML",
+        "mktd3/kernel/dependent_eval.ML",
+        "mktd3/kernel/dependent_typechecker.ML",
+        "mktd3/library/verified_theorems.ML",
+        "mktd2/mktd2_classification.ML",
+        "mktd3/nbg/nbg_compiler.ML",
+        "mktd3/nbg/nbg_tactics.ML",
+        "mktd3/nbg/nbg_set_algebra.ML",
+        "mktd3/nbg/nbg_quat_stage3.ML",
+        "mktd3/nbg/nbg_surface_compiler.ML",
+        "mktd3/nbg/nbg_functions.ML",
+        "mktd3/nbg/nbg_relational_algebra.ML",
+        "mktd3/nbg/nbg_function_spaces.ML",
+        "mktd3/nbg/nbg_power_theorems.ML",
+        "mktd3/nbg/nbg_quotients.ML",
+        "mktd3/nbg/nbg_orders.ML",
+        "mktd3/nbg/nbg_regularity.ML",
+        "mktd3/nbg/nbg_choice_theorems.ML",
+        "mktd3/nbg/nbg_limitation_of_size.ML",
+        "mktd3/nbg/nbg_ordinal_properties.ML",
+        "mktd3/nbg/nbg_ordinals.ML",
+        "mktd3/nbg/nbg_quat_ext.ML",
+        "mktd3/nbg/nbg_kernel_bridge.ML",
     ]
     lines = []
     for m in modules:
@@ -441,8 +441,8 @@ def cmd_list(category: str = "all", as_json: bool = False) -> int:
         print("\n[Dependent MK & Ordinal Arithmetic Suites]")
         # [WHY] no hand-written counts (AGENTS.md section 1): they went stale; the generated
         # report obeliskproofassistant.github.io/generated/theory_db.json has the numbers.
-        print("  - program/mktd3/verified_theorems.ML : MKTD3 records (Morse-Kelley, Dunaev pairs)")
-        print("  - program/mktd3/ordinal_theorems.ML  : ordinal arithmetic theorems")
+        print("  - program/mktd3/library/verified_theorems.ML : MKTD3 records (Morse-Kelley, Dunaev pairs)")
+        print("  - program/mktd3/library/ordinal_theorems.ML  : ordinal arithmetic theorems")
         print("  - examples/nbg_verified_programs.nbg : surface .nbg theorem programs")
         print("  Counts: obeliskproofassistant.github.io/generated/theory_db.json")
     return 0
@@ -453,10 +453,10 @@ def check_mktd3_record(name, stage, normalize, show_term, as_json) -> Optional[i
     sml_code = f"""
     PolyML.use {sml_string(os.path.join(PROGRAM_DIR, 'libs', 'unicodedefs.ML'))};
     PolyML.use {sml_string(os.path.join(PROGRAM_DIR, 'libs', 'system_names.ML'))};
-    PolyML.use {sml_string(os.path.join(PROGRAM_DIR, 'mktd3/dependent_syntax.ML'))};
-    PolyML.use {sml_string(os.path.join(PROGRAM_DIR, 'mktd3/dependent_eval.ML'))};
-    PolyML.use {sml_string(os.path.join(PROGRAM_DIR, 'mktd3/dependent_typechecker.ML'))};
-    PolyML.use {sml_string(os.path.join(PROGRAM_DIR, 'mktd3/verified_theorems.ML'))};
+    PolyML.use {sml_string(os.path.join(PROGRAM_DIR, 'mktd3/kernel/dependent_syntax.ML'))};
+    PolyML.use {sml_string(os.path.join(PROGRAM_DIR, 'mktd3/kernel/dependent_eval.ML'))};
+    PolyML.use {sml_string(os.path.join(PROGRAM_DIR, 'mktd3/kernel/dependent_typechecker.ML'))};
+    PolyML.use {sml_string(os.path.join(PROGRAM_DIR, 'mktd3/library/verified_theorems.ML'))};
     open DependentSyntax;
     open DependentTypeChecker;
     open VerifiedTheorems;
@@ -676,7 +676,7 @@ def cmd_odl_entry(target, entry, operation, arguments=(), output=None):
 
 
 def cmd_odl_compile(target, entry=None, language="sml", output=None):
-    """Compile an ODL module, or what one entry needs, with program/compiler/compiler_driver.ML."""
+    """Compile an ODL module, or what one entry needs, with program/mktd3/compiler/compiler_driver.ML."""
     extension = os.path.splitext(output)[1] if output else ".sml"
     if extension == ".cml":
         language = "cakeml"
@@ -689,9 +689,9 @@ def cmd_odl_compile(target, entry=None, language="sml", output=None):
 
 
 def cmd_strict(names) -> int:
-    """#8231: the MKTD2 membership of library records (program/mktd3/mktd2_classification.ML)."""
-    modules = ["libs/unicodedefs.ML", "libs/system_names.ML", "mktd3/dependent_syntax.ML", "mktd3/dependent_eval.ML",
-               "mktd3/dependent_typechecker.ML", "mktd3/verified_theorems.ML", "mktd3/mktd2_classification.ML"]
+    """#8231: the MKTD2 membership of library records (program/mktd2/mktd2_classification.ML)."""
+    modules = ["shared/libs/unicodedefs.ML", "shared/libs/system_names.ML", "mktd3/kernel/dependent_syntax.ML", "mktd3/kernel/dependent_eval.ML",
+               "mktd3/kernel/dependent_typechecker.ML", "mktd3/library/verified_theorems.ML", "mktd2/mktd2_classification.ML"]
     uses = "\n".join(f"PolyML.use {sml_string(os.path.join(PROGRAM_DIR, m))};" for m in modules)
     queries = "\n".join(f"val _ = show {sml_string(n)};" for n in names)
     sml_code = f"""
@@ -992,7 +992,7 @@ def run_verification_suite() -> bool:
     rc2 = cmd_theorem("proofCantorDiagonal", normalize=False)
     rc3 = cmd_theorem("proofDOPairProjections", normalize=False)
     rc4 = cmd_quote("separation_russell", ambient="Fau")
-    nbg_example = os.path.join(REPO_DIR, "variants", "variant2_higher_order", "verified_proofs_of.nbg")
+    nbg_example = os.path.join(REPO_DIR, "program", "mktd3", "examples", "verified_proofs_of.nbg")
     rc5 = cmd_compile(nbg_example)
 
     print("=" * 76)

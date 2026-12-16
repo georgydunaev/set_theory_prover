@@ -20,7 +20,7 @@ backup "V is a class-universe", ...) has
 
 Since 2026-12-13 the other passes (`prev_proofs`, `prf_node_count`, `prf_tree_summary`,
 `Prf_isFree`) and the builders `X_prf` need no edit: `tools/gen_proof_passes.py` generates them from
-the datatype `Prf_p` (`program/types/proof_passes.ML`).
+the datatype `Prf_p` (`program/mktd1/kernel/proof_passes.ML`).
 
 So one new axiom is about 12 edits in 6 files (for example `TarskiAx` appears 10 times in
 `07_theorems.ML`). The binder definitions of 2026-12-03 already replaced three such constructors

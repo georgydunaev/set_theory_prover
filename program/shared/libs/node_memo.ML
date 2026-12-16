@@ -1,0 +1,53 @@
+(**
+  program/shared/libs/node_memo.ML
+
+  Tables over the nodes of an immutable shared structure (proof terms), keyed by identity.
+
+  [WHY] #8222: a proof term is a tree whose subproofs are shared in memory.  A checker that walks
+  the tree visits a subproof once per use, and the uses multiply at every level: one library
+  theorem with 60 thousand distinct nodes kept the detached site run busy for half an hour.  With
+  a table every distinct node is visited once.
+
+  Soundness: `same` may answer true only for equal nodes.  PolyML.pointerEq does: two references to
+  one immutable object are equal.  An answer false for equal nodes only repeats work, so on an
+  SML system without pointer equality `fun same _ = false` is correct (and slow).  This is the
+  only file of the checker that uses it.  The hash only selects a bucket; a poor one costs time.
+**)
+structure NodeMemo :> sig
+  type ('k, 'v) table
+  val new : ('k -> int) -> ('k, 'v) table
+  (* lookup t k compute: the value stored for k, or compute () stored under k *)
+  val lookup : ('k, 'v) table -> 'k -> (unit -> 'v) -> 'v
+end =
+struct
+  fun same (a, b) = PolyML.pointerEq (a, b)
+
+  type ('k, 'v) table = {hash : 'k -> int, count : int ref,
+                         buckets : (int * 'k * 'v) list Array.array ref}
+
+  fun new hash = {hash = hash, count = ref 0, buckets = ref (Array.array (64, []))}
+
+  fun insert buckets (entry as (h, _, _)) =
+    let val i = h mod Array.length buckets
+    in Array.update (buckets, i, entry :: Array.sub (buckets, i)) end
+
+  fun grow buckets =
+    let val bigger = Array.array (4 * Array.length (!buckets), [])
+    in Array.app (List.app (insert bigger)) (!buckets); buckets := bigger end
+
+  fun lookup ({hash, count, buckets} : ('k, 'v) table) k compute =
+    let
+      val h = hash k
+    in
+      case List.find (fn (h', k', _) => h' = h andalso same (k, k'))
+                     (Array.sub (!buckets, h mod Array.length (!buckets))) of
+          SOME (_, _, v) => v
+        | NONE =>
+            let val v = compute ()
+            in if !count > 2 * Array.length (!buckets) then grow buckets else ();
+               insert (!buckets) (h, k, v);
+               count := !count + 1;
+               v
+            end
+    end
+end;

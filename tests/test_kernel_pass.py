@@ -62,7 +62,7 @@ class KernelPassTests(unittest.TestCase):
                 self.git("checkout", "--", path)
 
     def test_dirty_run_is_recorded_but_not_exportable(self):
-        self.write("variants/source", "changed")
+        self.write("examples/source", "changed")
         self.pass_gate()
         self.assertIs(kp.read_json(self.stamp)["dirty"], True)
         with self.assertRaisesRegex(ValueError, "uncommitted"):

@@ -24,9 +24,9 @@ The systems use different judgments (see `FACTBOOK.md` §1):
 - **BASE**: the same kind of logic with metavariables and class terms. Kernel:
   `program/base/base_kernel.ML`.
 - **MKTD1**: a classical sequent calculus with explicit derivation trees. Kernel:
-  `program/newchecker/`.
+  `program/mktd1/kernel/`.
 - **MKTD3**: a dependent type theory with propositions as types, made classical by postulates.
-  Kernel: `program/mktd3/dependent_typechecker.ML` and `program/mktd3/dependent_eval.ML`.
+  Kernel: `program/mktd3/kernel/dependent_typechecker.ML` and `program/mktd3/kernel/dependent_eval.ML`.
 
 ## Tutorials
 
@@ -83,7 +83,7 @@ also shows how to export the standalone Standard ML source.
 
 ```bash
 ./obelisk theorem proofEqSym --normalize --json
-./obelisk compile variants/variant2_higher_order/verified_proofs_of.nbg --json
+./obelisk compile program/mktd3/examples/verified_proofs_of.nbg --json
 ./obelisk theorem thm_a01 --json
 ```
 
@@ -131,7 +131,7 @@ establish the soundness of the kernel itself.
 
 ## Conditional and partial definitions (MKTD1)
 
-`GuardedDefinitions`, loaded by `newchecker/all.ML`, registers class-valued
+`GuardedDefinitions`, loaded by `mktd1/main/all.ML`, registers class-valued
 conditional and partial definitions through the existing definition checker.
 `define_conditional` takes `condition`, `when_true` and `when_false` callbacks;
 `define_partial` takes `domain` and `value`. Both also take the ordinary definition
@@ -159,7 +159,7 @@ an SML library API; it does not add `.nbg` declaration syntax.
 Run the executable example from `program/` after loading the library:
 
 ```sml
-use "newchecker/all.ML";
+use "mktd1/main/all.ML";
 use "../examples/guarded_definitions.ML";
 ```
 
@@ -167,18 +167,9 @@ use "../examples/guarded_definitions.ML";
 
 | Path | Contents |
 |---|---|
-| `program/nbgt/` | NBGT: kernel, a few theorems, display (frozen) |
-| `program/base/` | BASE: kernel, a few theorems, display (frozen) |
-| `program/newchecker/`, `program/types/` | MKTD1 kernel (sealed `Thm`) and its theory library (`types/foundations.ML` is the load chain, `types/entries.ML` the numbered index) |
-| `program/mktd3/` | MKTD3 kernel (`dependent_*.ML`) and its theorem library (`library_*.ML`, loaded by `verified_theorems.ML`) |
-| `program/nbg/` | the `.nbg` front end: proofs are elaborated into MKTD3 terms checked by `DependentTypeChecker` |
-| `program/odl/` | ODL bootstrap (lexer, parser, module loader; paused) |
-| `program/site/` | generators of the website's pages and `generated/` data |
-| `program/experiments/` | experiments (TPTP, tableaux, resolution, LCF); not part of either kernel |
-| `program/` (top level) | loaders (`newchecker.ML`, `all_obelisk_modules.ML`), `variant_bridge.ML`, `ansii_parser.ML`; role of every file: `docs/PROGRAM_FILES.md` |
+| `program/` | the SML sources, one folder per system (`nbgt/`, `base/`, `mktd1/`, `mktd2/`, `mktd3/`), plus `shared/`, `bridge/`, `site/` (pages across systems) and `experiments/`; layout and which folder may load which: `program/README.md`; role of every file: `docs/PROGRAM_FILES.md` |
 | `tests/sml_slices/` | SML regression slices; `tests/*.py` are Python tests around the SML code |
 | `tools/` | `verify_kernels.sh`, `mktd3_axiom_footprint.ML` and helper scripts |
-| `variants/` | loader entry points for MKTD1 and MKTD3 sessions |
 | `docs/` | design documents (see below); `docs/plans/` numbered plans, `docs/bootstrap/` ODL bootstrap |
 | `external/` | externally authored texts kept as received (books, opinions) |
 
@@ -187,7 +178,7 @@ use "../examples/guarded_definitions.ML";
 - `FACTBOOK.md`: what the entities are (normative).
 - `NOTATION.txt`: concrete notation in LaTeX, Unicode and ASCII (published on the website).
 - `docs/PRESENTATION_RULES.md`: how the website displays formulas and symbols.
-- `docs/glossary.txt`, `docs/decisions.txt`: the glossary and the design decisions (sources of the site pages `glossary/<part>.html` and `decisions/<part>.html`, one for mathematics and one for each system, built by `program/site/glossary_page.ML`).
+- `docs/glossary.txt`, `docs/decisions.txt`: the glossary and the design decisions (sources of the site pages `glossary/<part>.html` and `decisions/<part>.html`, one for mathematics and one for each system, built by `program/mktd1/site/glossary_page.ML`).
 - `docs/MATHEMATICAL_POINTS_OF_VIEW.md`, `docs/DECLARATION_OF_PRINCIPLES.md`: design rationale.
 - `PROJECT.dev.md`: workflow and commands for contributors and agents.
 - `docs/REMOVED_DOCUMENTS.md`: what was removed and how to restore it.

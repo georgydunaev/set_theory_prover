@@ -1,8 +1,8 @@
 (* ==================================================================== *)
 (* Historical Obelisk Dependent Language theorem examples             *)
-(* Ground Truth: foundations.ML (Jul 28 2026) & newchecker.ML (Mar 13)   *)
+(* Ground Truth: foundations.ML (Jul 28 2026) & mktd1/main/newchecker.ML (Mar 13)   *)
 (* Not a current checked module: sort aliases and axiom names are old. *)
-(* Current checked records live in program/mktd3/verified_theorems.ML.       *)
+(* Current checked records live in program/mktd3/library/verified_theorems.ML.       *)
 (* A file-presence test does not certify these historical declarations. *)
 (* ==================================================================== *)
 

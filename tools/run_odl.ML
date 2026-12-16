@@ -1,18 +1,18 @@
 (* All ODL CLI operations load and check the same source module. *)
-use "program/libs/unicodedefs.ML"; use "program/libs/system_names.ML";
-use "program/mktd3/dependent_syntax.ML";
-use "program/mktd3/dependent_eval.ML";
-use "program/mktd3/dependent_typechecker.ML";
-use "program/odl/dependent_lexer.ML";
-use "program/odl/dependent_parser.ML";
-use "program/odl/dependent_computation.ML";
-use "program/odl/odl_module.ML";
-use "program/odl/obelisk_compiler.ML";
-use "program/compiler/compiler_ir.ML";
-use "program/compiler/compiler_erasure.ML";
-use "program/compiler/compiler_lifting.ML";
-use "program/compiler/compiler_printer.ML";
-use "program/compiler/compiler_driver.ML";
+use "program/shared/libs/unicodedefs.ML"; use "program/shared/libs/system_names.ML";
+use "program/mktd3/kernel/dependent_syntax.ML";
+use "program/mktd3/kernel/dependent_eval.ML";
+use "program/mktd3/kernel/dependent_typechecker.ML";
+use "program/mktd3/odl/dependent_lexer.ML";
+use "program/mktd3/odl/dependent_parser.ML";
+use "program/mktd3/odl/dependent_computation.ML";
+use "program/mktd3/odl/odl_module.ML";
+use "program/mktd3/odl/obelisk_compiler.ML";
+use "program/mktd3/compiler/compiler_ir.ML";
+use "program/mktd3/compiler/compiler_erasure.ML";
+use "program/mktd3/compiler/compiler_lifting.ML";
+use "program/mktd3/compiler/compiler_printer.ML";
+use "program/mktd3/compiler/compiler_driver.ML";
 
 local
   open DependentSyntax

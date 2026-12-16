@@ -1,7 +1,7 @@
-use "program/libs/unicodedefs.ML"; use "program/libs/system_names.ML";
-use "program/mktd3/dependent_syntax.ML";
-use "program/mktd3/dependent_eval.ML";
-use "program/mktd3/dependent_typechecker.ML";
+use "program/shared/libs/unicodedefs.ML"; use "program/shared/libs/system_names.ML";
+use "program/mktd3/kernel/dependent_syntax.ML";
+use "program/mktd3/kernel/dependent_eval.ML";
+use "program/mktd3/kernel/dependent_typechecker.ML";
 (* Small types in MKTD3 (#8228, FACTBOOK 6a): SmallType n is modelled by the n-th Tarski universe
    U_n, a set. Nat, Prop and propositions are small; small types are closed under the type
    formers; a small type is accepted where a large sort is expected, never the other way. *)

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Unit and Round-Trip Test Suite for Colorless ANSII Formula Lexer and Parser (Issue #59)
-Tests `program/ansii_parser.ML` under Poly/ML:
+Tests `program/mktd1/ansii_parser.ML` under Poly/ML:
   1. No compiler pragmas in the library module.
   2. Whitespace-delimited `" in "` and `" notin "` tokenisation vs. identifiers containing `"in"`
      (`Ind`, `injective`, `Inter`, `iota`, `in_var`).
@@ -17,7 +17,7 @@ import unittest
 
 REPO_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 PROGRAM_DIR = os.path.join(REPO_DIR, "program")
-ANSII_PARSER_ML = os.path.join(PROGRAM_DIR, "ansii_parser.ML")
+ANSII_PARSER_ML = os.path.join(PROGRAM_DIR, "mktd1/ansii_parser.ML")
 
 
 class TestAnsiiParser(unittest.TestCase):
@@ -26,7 +26,7 @@ class TestAnsiiParser(unittest.TestCase):
         self.assertTrue(os.path.isfile(ANSII_PARSER_ML), f"Missing {ANSII_PARSER_ML}")
         with open(ANSII_PARSER_ML, encoding="utf-8") as f:
             text = f.read()
-        self.assertNotIn("PolyML.use", text, "Library module ansii_parser.ML must not embed PolyML.use")
+        self.assertNotIn("PolyML.use", text, "Library module mktd1/ansii_parser.ML must not embed PolyML.use")
         self.assertIn("signature ANSII_PARSER", text)
         self.assertIn("structure AnsiiParser :> ANSII_PARSER", text)
 
@@ -36,7 +36,7 @@ class TestAnsiiParser(unittest.TestCase):
         self.assertIn('" in "', parser_src)
         self.assertIn('" notin "', parser_src)
 
-        html_gen = os.path.join(PROGRAM_DIR, "site/mktd1_linked_text.ML")
+        html_gen = os.path.join(PROGRAM_DIR, "mktd1/site/mktd1_linked_text.ML")
         with open(html_gen, "r", encoding="utf-8") as f:
             html_src = f.read()
         self.assertIn('" in "', html_src)
@@ -44,12 +44,12 @@ class TestAnsiiParser(unittest.TestCase):
 
     def test_polyml_ansii_lexer_parser_and_alpha_roundtrip(self):
         sml_script = r"""
-PolyML.use "newchecker/00_preamble.ML";
-PolyML.use "newchecker/01_core_ast.ML";
-PolyML.use "newchecker/02_globvars.ML";
-PolyML.use "newchecker/03_printers.ML";
-PolyML.use "newchecker/04_subst.ML";
-PolyML.use "ansii_parser.ML";
+PolyML.use "mktd1/kernel/00_preamble.ML";
+PolyML.use "mktd1/kernel/01_core_ast.ML";
+PolyML.use "mktd1/kernel/02_globvars.ML";
+PolyML.use "mktd1/kernel/03_printers.ML";
+PolyML.use "mktd1/kernel/04_subst.ML";
+PolyML.use "mktd1/ansii_parser.ML";
 
 fun assertTrue (name: string) (cond: bool) : unit =
   if cond then print ("[PASS] " ^ name ^ "\n")

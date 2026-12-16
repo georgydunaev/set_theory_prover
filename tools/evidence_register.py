@@ -3,15 +3,15 @@
 correctly (GitLab #8125, goal 2 of GOALS.txt).
 
 Rows are taken from the kernels themselves, so a new rule gets a row without editing this file:
-  MKTD1: every constructor of Thm.rule_principle (program/newchecker/07_theorems.ML);
-  MKTD3: every constructor of the Term datatype (program/mktd3/dependent_syntax.ML).
+  MKTD1: every constructor of Thm.rule_principle (program/mktd1/kernel/07_theorems.ML);
+  MKTD3: every constructor of the Term datatype (program/mktd3/kernel/dependent_syntax.ML).
 Kinds of evidence (issue #8125):
   1 Lean   - a rule of the hand-written Lean 4 model (formal/lean/) with a soundness proof about
              the model; the gap between model and SML code is stated in formal/lean/README.md;
   2 Recheck - an independent checker re-checks the same proofs (slice aj: ODL checker);
   3 Self   - a statement about the rule proved inside Obelisk;
   4 Tests  - test slices (tests/sml_slices/) that name the rule, found by search; and the
-             library files whose checked proofs call it (MKTD1: program/types/*.ML, checked by
+             library files whose checked proofs call it (MKTD1: program/mktd1/library/*.ML, checked by
              verify_kernels.sh --full; MKTD3: verified_theorems.ML, checked at load, step 3).
 Kinds 1-3 are listed by hand in the tables below; kind 4 is computed. A rule without evidence of
 a kind says "none yet". The tables may name only existing rules (checked).
@@ -29,10 +29,10 @@ else:
     from sml_escapes import tokens
 
 ROOT = Path(__file__).resolve().parents[1]
-THEOREMS = ROOT / "program" / "newchecker" / "07_theorems.ML"
-SYNTAX = ROOT / "program" / "mktd3/dependent_syntax.ML"
+THEOREMS = ROOT / "program" / "mktd1" / "kernel" / "07_theorems.ML"
+SYNTAX = ROOT / "program" / "mktd3/kernel/dependent_syntax.ML"
 SLICES = ROOT / "tests" / "sml_slices"
-LIB1 = ROOT / "program" / "types"
+LIB1 = ROOT / "program" / "mktd1" / "library"
 LIB2 = sorted((ROOT / "program" / "mktd3").glob("library_*.ML"))
 OUT = ROOT / "docs" / "EVIDENCE_REGISTER.txt"
 

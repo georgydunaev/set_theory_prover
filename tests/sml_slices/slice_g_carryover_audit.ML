@@ -16,18 +16,18 @@
 **)
 
 val _ = OS.FileSys.chDir "program";
-val _ = PolyML.use "newchecker/00_preamble.ML";
-val _ = PolyML.use "newchecker/01_core_ast.ML";
-val _ = PolyML.use "newchecker/02_globvars.ML";
-val _ = PolyML.use "newchecker/03_printers.ML";
-val _ = PolyML.use "newchecker/04_subst.ML";
-val _ = PolyML.use "newchecker/05_rules.ML";
-val _ = PolyML.use "newchecker/06_definitions.ML";
-val _ = PolyML.use "newchecker/07_theorems.ML";
-val _ = PolyML.use "libs/unicodedefs.ML"; PolyML.use "libs/system_names.ML"; val _ = PolyML.use "mktd3/dependent_syntax.ML";
-val _ = PolyML.use "mktd3/dependent_eval.ML";
-val _ = PolyML.use "mktd3/dependent_typechecker.ML";
-val _ = PolyML.use "mktd3/verified_theorems.ML";
+val _ = PolyML.use "mktd1/kernel/00_preamble.ML";
+val _ = PolyML.use "mktd1/kernel/01_core_ast.ML";
+val _ = PolyML.use "mktd1/kernel/02_globvars.ML";
+val _ = PolyML.use "mktd1/kernel/03_printers.ML";
+val _ = PolyML.use "mktd1/kernel/04_subst.ML";
+val _ = PolyML.use "mktd1/kernel/05_rules.ML";
+val _ = PolyML.use "mktd1/kernel/06_definitions.ML";
+val _ = PolyML.use "mktd1/kernel/07_theorems.ML";
+val _ = PolyML.use "shared/libs/unicodedefs.ML"; PolyML.use "shared/libs/system_names.ML"; val _ = PolyML.use "mktd3/kernel/dependent_syntax.ML";
+val _ = PolyML.use "mktd3/kernel/dependent_eval.ML";
+val _ = PolyML.use "mktd3/kernel/dependent_typechecker.ML";
+val _ = PolyML.use "mktd3/library/verified_theorems.ML";
 val _ = PolyML.use "experiments/unification.ML";
 val _ = PolyML.use "experiments/subsumption.ML";
 val _ = PolyML.use "experiments/tptp_translator.ML";

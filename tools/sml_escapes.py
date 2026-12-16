@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """SML escape audit (#8114).
 
-Non-ASCII and control characters are defined once, as \\ddd escapes, in program/libs/unicodedefs.ML.
+Non-ASCII and control characters are defined once, as \\ddd escapes, in program/shared/libs/unicodedefs.ML.
 Every other SML file uses them by name.  Only string and character literals are checked: comments
 may contain anything (operator, 2026-12-02).  The gate runs the stricter, repository-wide
 tests/test_unicode_in_source.py; this tool keeps the per-file view and the inventory.

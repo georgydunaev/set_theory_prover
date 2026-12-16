@@ -24,7 +24,7 @@ and for every theorem it is visible which principles beyond the core its proof u
 includes its definition mechanisms: checked definitions, let and substitution (by docs/decisions.txt, mktd1/core).
 
 Where we are. FACTBOOK section 3 lists the kernel axioms and rules of MKTD1 and, separately,
-the core axioms (computed from Thm.rule_principle in program/newchecker/07_theorems.ML). Global
+the core axioms (computed from Thm.rule_principle in program/mktd1/kernel/07_theorems.ML). Global
 choice belongs to the core (decided 2026-12-03, docs/decisions.txt "global-choice"; kernel axiom
 EpsChoiceAx, entry axm_global_choice), and the model article lists the core axioms separately from the
 further primitives. Besides the core, the kernel assumes class epsilon and the reflection rules.
@@ -98,7 +98,7 @@ literally. The article lists what remains open: that this reading is well-define
 metavariables are schematic; Dec is read only on codes of object-level formulas), that the
 postulates about Holds hold under it, which axioms about Holds belong to 𝘛 (D7), and the
 existence of an admissible structure from a large cardinal, checked axiom by axiom. Unchecked
-postulates are the names in general_definition_allowlist (program/newchecker/06_definitions.ML).
+postulates are the names in general_definition_allowlist (program/mktd1/kernel/06_definitions.ML).
 
 How to tell it is achieved.
   - FACTBOOK section 2 and the model articles state results only in the relative forms (a) to
@@ -138,7 +138,7 @@ How to tell it is achieved.
     section).
   - Each removal has a mechanical witness: a gate test, or a grep showing that the old construct
     is gone (for example no PCheat_prf, PS1_prf or PHenkin_prf in Prf_p, no TEMPORARY block in
-    types/typetheory.ML, no Ctx_t2Expre_tmp).
+    mktd1/kernel/typetheory.ML, no Ctx_t2Expre_tmp).
   - A check in the gate compares the primitive symbols of the datatypes with the signature of
     the article (not yet written; tools/check_symbol_ctors.py is a starting point).
   - Reader test: a logician who has not seen the code writes down the rules of each calculus
@@ -156,7 +156,7 @@ Where we are (2026-12-04). docs/MKTD3_AXIOM_FOOTPRINT.txt pairs every MKTD1 kern
 its MKTD3 counterpart (gate step 5e) and classifies every MKTD3 postulate (checked at load): class-theory
 axiom, logic, the type Nat, eliminable (a closed proof replaces it), or a theorem of MKTD1 assumed
 in MKTD3 until it is derived there (the Dunaev projections and the cardinalities of omega and On);
-the report lists the derived theorems that use an assumed theorem. program/variant_bridge.ML translates
+the report lists the derived theorems that use an assumed theorem. program/bridge/variant_bridge.ML translates
 statements between the systems; it does not transfer proofs.
 
 How to tell it is achieved.
@@ -232,16 +232,16 @@ because a chapter of the book or a question about the kernel needs them.
 
 Specific targets, in order.
   a. Derive the union axiom (thm_union). Done from Tarski's axiom and heredity
-     (2026-12-03: thm_union is thm_union, types/union_from_tarski.ML). Without Tarski's
+     (2026-12-03: thm_union is thm_union, mktd1/library/union_from_tarski.ML). Without Tarski's
      axiom it is not provable from the other class axioms: thm_size_limitation compares |X| with |V|,
      and |V| = On if V injects into no ordinal (countermodel: docs/papers/math/union_and_size.tex, on
      paper). It follows if V is tight: thm_tightness_implies_union
-     (types/union_from_tightness.ML, 2026-12-14). Levy's argument starts from that stronger size axiom.
+     (mktd1/library/union_from_tightness.ML, 2026-12-14). Levy's argument starts from that stronger size axiom.
   b. Derive the textbook regularity axiom from epsilon-induction (decisions.txt, "regularity"). Done 2026-12-14:
-     thm_regularity, and the equivalence thm_epsilon_induction_iff_regularity (types/regularity.ML).
+     thm_regularity, and the equivalence thm_epsilon_induction_iff_regularity (mktd1/library/regularity.ML).
   c. Prove that Obelisk's universes (def_class_universe) are exactly the textbook Grothendieck universes
      (decisions.txt, "universe"). Done 2026-12-14: thm_class_universe_iff_grothendieck
-     (types/grothendieck_universe.ML); the universes are those that contain omega.
+     (mktd1/library/grothendieck_universe.ML); the universes are those that contain omega.
   d. Long term: prove thm_loeb and thm_second_incompleteness in the kernel. This needs coding of syntax inside the theory,
      starting from the small case of SubstVar.
 
@@ -264,7 +264,7 @@ textbook and gets error messages in mathematical words.
 
 Where we are. Entry pages show Unicode, LaTeX and ASCII forms and a plain-words row; the book
 includes the generated LaTeX statements. The printer still flattens the syntax tree to a string
-and scans it again (#8097). There is a parser (program/ansii_parser.ML) but no documented input
+and scans it again (#8097). There is a parser (program/mktd1/ansii_parser.ML) but no documented input
 language; the web REPL is a JavaScript preview, not the kernel.
 
 How to tell it is achieved.
@@ -317,7 +317,7 @@ thing, one gate, and everything runs within the 4 GiB memory limit.
 
 Where we are (2026-12-05 review). tools/program_inventory.py and docs/PROGRAM_FILES.md
 identify all 57 top-level program modules and their loaders. The foundations library
-loads incompleteness.ML through CheckSelection.useIfNeeded.
+loads mktd1/library/incompleteness.ML through CheckSelection.useIfNeeded.
 The symbol tables of the generators are already shared.
 
 How to tell it is achieved.

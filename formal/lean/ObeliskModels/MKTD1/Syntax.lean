@@ -3,7 +3,7 @@
 
 Lean counterpart of `docs/models/mktd1_model.tex`, Section "Syntax".
 
-The SML implementation (`program/types/typetheory.ML`, `program/newchecker/01_core_ast.ML`)
+The SML implementation (`program/mktd1/kernel/typetheory.ML`, `program/mktd1/kernel/01_core_ast.ML`)
 encodes this family as `'a expression` with `EAnti of 'a expression expression`. Its type
 parameter changes inside its own definition, so a function over every metalevel needs
 polymorphic recursion, which SML lacks; the code unrolls a fixed number of levels and writes one

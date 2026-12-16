@@ -11,7 +11,7 @@ the goal is independent pieces of evidence, each with its limits written down.
 
 ## Pieces of evidence to plan
 1. **Lean 4 models of parts of the kernels.** Candidates: the MKTD1 syntax and capture-avoiding
-   substitution (`program/newchecker/04_subst.ML`), the stratification check
+   substitution (`program/mktd1/kernel/04_subst.ML`), the stratification check
    (`is_object_level_fm0`), the MKTD2 conversion and alpha-equivalence. For each: what is
    modelled, what is proved about it, and the gap between the Lean model and the SML code
    (the model is written by hand, so it can differ from the code; differential tests on the

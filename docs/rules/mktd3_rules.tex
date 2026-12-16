@@ -58,8 +58,8 @@ signature, and remaining syntactic implementation differences. Raw term syntax i
 
 Terms, declarations and definition forms are those of
 \sitelink{syntaxes/mktd3_syntax.pdf}{\emph{Syntax of MKTD3}}; checking and evaluation are
-implemented in \sourcefile{program/mktd3/dependent_typechecker.ML}{dependent\_typechecker.ML} and
-\sourcefile{program/mktd3/dependent_eval.ML}{dependent\_eval.ML}.
+implemented in \sourcefile{program/mktd3/kernel/dependent_typechecker.ML}{dependent\_typechecker.ML} and
+\sourcefile{program/mktd3/kernel/dependent_eval.ML}{dependent\_eval.ML}.
 
 \paragraph{Large sorts and PTS product rules.}
 The large and propositional sorts are $\mathcal S_{\mathrm{lg}} = \{\Prop\}\cup\{\LargeType i : i\in\mathbb N\}$,
@@ -299,7 +299,7 @@ and membership rewrites remains open (\#8156).
 \section{Postulated global signature and implementation boundaries}
 
 The library checks against $\Sigma_0 = \code{VerifiedTheorems.globalTheoremContext}$
-(\sourcefile{program/mktd3/library_base.ML}{library\_base.ML}), which postulates:
+(\sourcefile{program/mktd3/library/library_base.ML}{library\_base.ML}), which postulates:
 \begin{itemize}[nosep]
 \item \emph{Classical logic and type-theoretic principles:}
       \modellink{MKTD3/postulates/pst_dneg_elim.html}{\code{pst\_dneg\_elim}},

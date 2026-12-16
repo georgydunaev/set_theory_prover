@@ -28,7 +28,7 @@ for a proper class y; replacement did not apply to such an f.
 Test: `python3 tests/test_nbgt_kernel.py` (runs `tests/nbgt_kernel.ML`). It is not named
 `tests/kernel_*.ML`, because those files are loaded after the MKTD1 kernel.
 
-`program/nbg/` is a different thing: an older propositions-as-types compiler for `.nbg` files, with
+`program/mktd3/nbg/` is a different thing: an older propositions-as-types compiler for `.nbg` files, with
 class comprehension terms and an MK mode. The two share no code.
 
 ## Logic
@@ -108,7 +108,7 @@ Choices:
 transitive, contains the subsets and the power set of each element, is tight and contains the pair
 of two elements. Tight: a class b included in u is an element of u exactly if u does not inject
 into b. This follows `def_class_universe`, `def_universe`, `def_tight_class` and
-`axm_tarski_universes` in `program/newchecker/06_definitions.ML`. Differences:
+`axm_tarski_universes` in `program/mktd1/kernel/06_definitions.ML`. Differences:
 
 - ordered pairs are Kuratowski pairs, not Dunaev pairs;
 - the universe is a function symbol U, the least set universe containing x, not an existence claim;

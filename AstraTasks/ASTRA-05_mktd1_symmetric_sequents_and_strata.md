@@ -14,7 +14,7 @@ statement and should be decided first.
   (operator, 2026-11-28); do not propose them again.
 
 Read: `docs/models/mktd1_model.tex` (whole file), FACTBOOK §3–§6,
-`program/types/typetheory.ML` (`Stmt_p`, `Ctx`, `Truth_p`), `program/newchecker/05_rules.ML`.
+`program/mktd1/kernel/typetheory.ML` (`Stmt_p`, `Ctx`, `Truth_p`), `program/mktd1/kernel/05_rules.ML`.
 
 ## Task
 
@@ -23,7 +23,7 @@ Read: `docs/models/mktd1_model.tex` (whole file), FACTBOOK §3–§6,
 2. Show the new form of each rule in FACTBOOK §3 under D1+D2. Point out any rule whose meaning
    changes, not only its shape.
 3. Migration plan: which datatypes and functions change, in which order, and how existing
-   proofs in `program/types/` are carried over (mechanical rewrite or re-proof). Estimate the
+   proofs in `program/mktd1/library/` are carried over (mechanical rewrite or re-proof). Estimate the
    number of affected functions with `git grep` counts, and give the commands you used.
 4. Say what can be done in small steps that each keep `bash tools/verify_kernels.sh` passing.
 

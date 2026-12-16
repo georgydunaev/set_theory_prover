@@ -1,5 +1,5 @@
 (* program/base/base_print.ML: terms and formulas of BASE as text, with the abbreviations folded back.
-   Load after base_kernel.ML, libs/unicodedefs.ML and libs/notation.ML. Untrusted: display only.
+   Load after base_kernel.ML, shared/libs/unicodedefs.ML and shared/libs/notation.ML. Untrusted: display only.
    FROZEN after its first version: see base_kernel.ML.dev.md before changing anything. *)
 
 structure BasePrint =

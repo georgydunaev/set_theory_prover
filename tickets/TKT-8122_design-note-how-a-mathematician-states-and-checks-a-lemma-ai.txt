@@ -14,7 +14,7 @@ mathematician can use without first learning type theory. The output side is bei
 Do not build anything yet. After the decision on D1 (#8115) and the MKTD axiom table (#8114), write a
 short design note in `docs/` covering:
 - the input notation (the ASCII and Unicode forms of `NOTATION.txt`; the parser
-  `program/ansii_parser.ML`, whose name still has the old "ANSII" spelling);
+  `program/mktd1/ansii_parser.ML`, whose name still has the old "ANSII" spelling);
 - how a proof is written (steps, tactics, or both) and what a failed step reports, in
   mathematical words rather than SML exceptions;
 - how an interactive session would run the real kernel (the web REPL is a JavaScript preview,

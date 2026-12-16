@@ -9,7 +9,7 @@ kernel checks them. The checks (closed right-hand side, no circularity, matching
 object-level body) do not by themselves prove conservativity.
 
 Read: FACTBOOK §3 ("Unchecked postulates", "Other definitions", "Predefined symbols",
-"Stratification"); `program/newchecker/06_definitions.ML` (`KernelDefinitions`,
+"Stratification"); `program/mktd1/kernel/06_definitions.ML` (`KernelDefinitions`,
 `general_definition_allowlist`, `is_object_level_fm0`); `docs/models/mktd1_model.tex`.
 
 ## Task

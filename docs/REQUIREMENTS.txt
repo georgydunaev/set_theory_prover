@@ -66,7 +66,7 @@ pause in decisions.txt remains in force. Maintenance of existing pilots continue
   not an independently replayed proof; a matching hash is not a soundness proof.
 - A shared axiom label is not an interpretation theorem. Statement translation
   is not proof transfer. A hosted checker is not self-hosting, and neither is
-  correctness of the compiler/runtime executing it.
+  correctness of the mktd3/compiler/runtime executing it.
 
 3. REQUIREMENTS (MUST = RELEASE CRITERION, NOT A CLAIM ABOUT TODAY)
 

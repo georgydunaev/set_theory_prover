@@ -1,7 +1,7 @@
 (* tests/kernel_fm_code_splice.ML -- PLAN_9 steps 2-4 (#8235-#8237): formula variables of sort
    Fm instead of schema letters.  Run from program/ after the kernel files 00-07:
      (for f in 00_preamble 01_core_ast 02_globvars 03_printers 04_subst 05_rules \
-       06_definitions 07_theorems; do echo "val _ = PolyML.use \"newchecker/$f.ML\";"; done; \
+       06_definitions 07_theorems; do echo "val _ = PolyML.use \"mktd1/kernel/$f.ML\";"; done; \
       echo 'val _ = PolyML.use "../tests/kernel_fm_code_splice.ML";') | poly -q --maxheap 3300
    Expected: only lines @@ok. *)
 local open ThmWithPrf in

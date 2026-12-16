@@ -1,6 +1,6 @@
 (** UnorderedConj: conjunctions given in different orders are the same formula and the
 same theorem statement; conjuncts come back out. Read by tests/test_codec.py after
-newchecker/all.ML has loaded the library up to types/unordered_conj.ML. Prints
+mktd1/main/all.ML has loaded the library up to mktd1/library/unordered_conj.ML. Prints
 UCONJ_OK when every check holds. **)
 local
   open GlobVar SeqKitBase

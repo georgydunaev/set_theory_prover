@@ -5,7 +5,7 @@ import subprocess
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FILES = ["libs/000_use_all_libs.ML", "nbgt/nbgt_kernel.ML", "nbgt/nbgt_theorems.ML",
+FILES = ["shared/libs/000_use_all_libs.ML", "nbgt/nbgt_kernel.ML", "nbgt/nbgt_theorems.ML",
          "nbgt/nbgt_print.ML"]
 END = "\nNBGT_TEST_END\n"
 

@@ -2,7 +2,7 @@
    Tarski with checked definitions and let/substitution) and the new principles beyond it
    (docs/extensions.txt), Thm.rule_principle and Thm.principles_used. *)
 val _ = OS.FileSys.chDir "program";
-val _ = List.app PolyML.use (List.map (fn name => "newchecker/" ^ name ^ ".ML")
+val _ = List.app PolyML.use (List.map (fn name => (if name = "08_tactics" then "mktd1/tactics/" else "mktd1/kernel/") ^ name ^ ".ML")
   ["00_preamble", "01_core_ast", "02_globvars", "03_printers",
    "04_subst", "05_rules", "06_definitions", "07_theorems", "08_tactics"]);
 val _ = OS.FileSys.chDir "..";

@@ -55,7 +55,7 @@ presented in \sitelink{models/mktd3_model.pdf}{\emph{Models of MKTD3}}.
 \section{Lexical namespaces and identifiers}
 
 The abstract syntax of MKTD3 is defined once in
-\sourcefile{program/mktd3/dependent_syntax.ML}{program/mktd3/dependent\_syntax.ML}
+\sourcefile{program/mktd3/kernel/dependent_syntax.ML}{program/mktd3/dependent\_syntax.ML}
 (\code{structure DependentSyntax}).
 \begin{itemize}[nosep]
 \item \emph{Variables versus constants.} A countable set $\mathcal V$ of variable identifiers and a
@@ -162,7 +162,7 @@ so that extending $C$ with $(x'{:}A)$ never shadows earlier context variables.
 
 \paragraph{Propositions-as-types encodings.}
 Formulas are terms of sort $\Prop$. Connectives and quantifiers are syntactic encodings in
-\sourcefile{program/mktd3/dependent_eval.ML}{program/mktd3/dependent\_eval.ML}:
+\sourcefile{program/mktd3/kernel/dependent_eval.ML}{program/mktd3/dependent\_eval.ML}:
 \begin{gather*}
 \top := \modellink{MKTD3/symbols/True.html}{\code{True}},\qquad
 \bot := \modellink{MKTD3/symbols/False.html}{\code{False}} := \Pi P{:}\Prop.\,P,\qquad
@@ -203,11 +203,11 @@ propositional conjunction.
 Two untrusted front-end surface syntaxes compile into \code{DependentSyntax.Term}:
 \begin{enumerate}[nosep]
 \item \emph{The \code{.nbg} surface language}
-      (\sourcefile{program/nbg/nbg_compiler.ML}{program/nbg/nbg\_compiler.ML},
-      \sourcefile{program/nbg/nbg_kernel_bridge.ML}{nbg\_kernel\_bridge.ML}): surface binders written
+      (\sourcefile{program/mktd3/nbg/nbg_compiler.ML}{program/mktd3/nbg/nbg\_compiler.ML},
+      \sourcefile{program/mktd3/nbg/nbg_kernel_bridge.ML}{nbg\_kernel\_bridge.ML}): surface binders written
       over sets elaborate into $\Class$-binders accompanied by explicit
       $\modellink{MKTD3/symbols/set-pred.html}{\code{Set}}\,x$ hypotheses and sethood proof terms.
-\item \emph{ODL modules} (\sourcefile{program/odl/}{program/odl/},
+\item \emph{ODL modules} (\sourcefile{program/mktd3/odl/}{program/mktd3/odl/},
       \code{docs/bootstrap/BOOTSTRAP.md}): executable Standard-ML-like module files parsed into pure
       \code{Decl list} programs over the computational fragment.
 \end{enumerate}

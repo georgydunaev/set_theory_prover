@@ -1,7 +1,7 @@
 Title: Reserve projection constant names at signature boundaries
 Status: implemented locally; validated; not filed in an external tracker
 Priority: P1
-Sources: program/mktd3/dependent_typechecker.ML; tests/sml_slices/slice_p_mktd2_contexts.ML
+Sources: program/mktd3/kernel/dependent_typechecker.ML; tests/sml_slices/slice_p_mktd2_contexts.ML
 
 Problem and evidence
 A declaration fst(n:Nat):Nat=n (and snd) was accepted, but applying its constant to 0 reduced to Fst(0) (or Snd(0)), which the checker rejects. This is a subject-reduction defect at an accepted declaration boundary, not a proof of False.

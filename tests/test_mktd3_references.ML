@@ -1,12 +1,12 @@
 (* Run from program/ with poly --script ../tests/test_mktd3_references.ML. *)
-use "libs/unicodedefs.ML"; use "libs/system_names.ML";
-use "mktd3/dependent_syntax.ML";
-use "mktd3/dependent_eval.ML";
-use "mktd3/dependent_typechecker.ML";
-use "mktd3/verified_theorems.ML";
-use "site/symbol_systems.ML";
-use "mktd3/mktd2_classification.ML";
-use "site/mktd3_symbol_references.ML";
+use "shared/libs/unicodedefs.ML"; use "shared/libs/system_names.ML";
+use "mktd3/kernel/dependent_syntax.ML";
+use "mktd3/kernel/dependent_eval.ML";
+use "mktd3/kernel/dependent_typechecker.ML";
+use "mktd3/library/verified_theorems.ML";
+use "shared/html/symbol_systems.ML";
+use "mktd2/mktd2_classification.ML";
+use "mktd3/site/mktd3_symbol_references.ML";
 
 local
   open MKTD3References

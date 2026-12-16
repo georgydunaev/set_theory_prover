@@ -50,14 +50,14 @@ echo -e "${BOLD}${CYAN}=========================================================
 # ------------------------------------------------------------------------------
 # Stage 2: SML / PolyML Formal Verification
 # ------------------------------------------------------------------------------
-# Evaluates newchecker.ML, foundations.ML, and main_DEMO() to ensure zero
+# Evaluates mktd1/main/newchecker.ML, foundations.ML, and main_DEMO() to ensure zero
 # type errors, zero unprintable character errors, and full semantic soundness.
 echo -e "\n${BOLD}Verifying ML Foundations with PolyML Kernel...${RESET}"
 
 cd "${REPO_DIR}/program"
 
 # We pipe main_DEMO() and explicit process exit to prevent hanging interactive REPL
-POLY_OUTPUT=$(echo "main_DEMO(); OS.Process.exit(OS.Process.success);" | "$POLY_BIN" -q --use newchecker.ML 2>&1 || true)
+POLY_OUTPUT=$(echo "main_DEMO(); OS.Process.exit(OS.Process.success);" | "$POLY_BIN" -q --use mktd1/main/newchecker.ML 2>&1 || true)
 
 if echo "$POLY_OUTPUT" | grep -q "Static Errors"; then
     echo -e "  ${RED}[FAIL] Error: PolyML encountered static compilation errors in foundations:${RESET}" >&2
@@ -69,7 +69,7 @@ fi
 
 echo -e "\n${BOLD}Compiling the list of all MKTD1 entries (Pure SML)...${RESET}"
 cd "${REPO_DIR}/program"
-POLY_GEN_OUTPUT=$("$POLY_BIN" -q --use site/MKTD1_html_generator.ML </dev/null 2>&1 || true)
+POLY_GEN_OUTPUT=$("$POLY_BIN" -q --use mktd1/site/MKTD1_html_generator.ML </dev/null 2>&1 || true)
 if echo "$POLY_GEN_OUTPUT" | grep -q "Static Errors"; then
     echo -e "  ${RED}[FAIL] Error: PolyML encountered static errors in MKTD1_html_generator.ML:${RESET}" >&2
     echo "$POLY_GEN_OUTPUT" | grep -E "error:|Static Errors" >&2
@@ -90,7 +90,7 @@ fi
 echo -e "\n${BOLD}Compiling MKTD3-system Library & Verifying Artifacts...${RESET}"
 
 cd "${REPO_DIR}/program"
-POLY_NBG_OUTPUT=$("$POLY_BIN" -q --use site/MKTD3_html_generator.ML </dev/null 2>&1 || true)
+POLY_NBG_OUTPUT=$("$POLY_BIN" -q --use mktd3/site/MKTD3_html_generator.ML </dev/null 2>&1 || true)
 if echo "$POLY_NBG_OUTPUT" | grep -q "Static Errors"; then
     echo -e "  ${RED}[FAIL] Error: PolyML encountered static errors in MKTD3_html_generator.ML:${RESET}" >&2
     echo "$POLY_NBG_OUTPUT" | grep -E "error:|Static Errors" >&2
@@ -98,7 +98,7 @@ if echo "$POLY_NBG_OUTPUT" | grep -q "Static Errors"; then
 else
     echo -e "  [PASS] MKTD3-system pure SML library generated: ${GREEN}PASS${RESET}"
 fi
-POLY_STRICT_OUTPUT=$("$POLY_BIN" -q --use site/MKTD2_html_generator.ML </dev/null 2>&1 || true)
+POLY_STRICT_OUTPUT=$("$POLY_BIN" -q --use mktd2/site/MKTD2_html_generator.ML </dev/null 2>&1 || true)
 if echo "$POLY_STRICT_OUTPUT" | grep -q "Static Errors"; then
     echo -e "  ${RED}[FAIL] Error: PolyML encountered static errors in MKTD2_html_generator.ML:${RESET}" >&2
     echo "$POLY_STRICT_OUTPUT" | grep -E "error:|Static Errors" >&2
@@ -194,16 +194,16 @@ echo -e "  ${GREEN}[PASS] Core unit tests: PASS${RESET}"
 echo -e "\n${BOLD}Running Security Guard Audit...${RESET}"
 
 SECURITY_FILES=(
-    "${REPO_DIR}/program/types/foundations.ML"
-    "${REPO_DIR}/program/types/universe_definitions.ML"
+    "${REPO_DIR}/program/mktd1/library/foundations.ML"
+    "${REPO_DIR}/program/mktd1/library/universe_definitions.ML"
     "${REPO_DIR}/program/experiments/hol_universe_definitions.ML"
-    "${REPO_DIR}/program/types/entries.ML"
-    "${REPO_DIR}/program/site/MKTD1_html_generator.ML"
-    "${REPO_DIR}/program/site/MKTD3_html_generator.ML"
+    "${REPO_DIR}/program/mktd1/library/entries.ML"
+    "${REPO_DIR}/program/mktd1/site/MKTD1_html_generator.ML"
+    "${REPO_DIR}/program/mktd3/site/MKTD3_html_generator.ML"
     "${REPO_DIR}/program/site/symbol_pages.ML"
-    "${REPO_DIR}/program/site/export_MKTD1.ML"
-    "${REPO_DIR}/program/site/MKTD2_html_generator.ML"
-    "${REPO_DIR}/program/site/dependent_html_common.ML"
+    "${REPO_DIR}/program/mktd1/site/export_MKTD1.ML"
+    "${REPO_DIR}/program/mktd2/site/MKTD2_html_generator.ML"
+    "${REPO_DIR}/program/mktd3/site/dependent_html_common.ML"
     "${SITE_DIR}/MKTD1/entries.html"
     "${SITE_DIR}/MKTD1/metatheory.html"
 )
@@ -228,6 +228,6 @@ echo -e "  • MKTD3 Library:        file://${SITE_DIR}/MKTD3/library.html"
 echo -e "  • Metatheory Spec:      file://${SITE_DIR}/MKTD1/metatheory.html"
 echo -e "  • Symbol Directory:     file://${SITE_DIR}/MKTD1/symbols/index.html"
 echo -e "  • SML Theory DB:        file://${SITE_DIR}/generated/theory_db.json"
-echo -e "  • ML Foundations:       file://${REPO_DIR}/program/types/foundations.ML"
+echo -e "  • ML Foundations:       file://${REPO_DIR}/program/mktd1/library/foundations.ML"
 echo -e "===================================================================="
 echo -e ""

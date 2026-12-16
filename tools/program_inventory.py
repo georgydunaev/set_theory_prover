@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Inventory of program/*.ML and program/{nbgt,base,mktd3,odl,nbg,site,experiments}/*.ML: the role of each file and what actually loads it (#8119).
+"""Inventory of program/**.ML (except the MKTD1 theory library): the role of each file and what actually loads it (#8119).
 
 Roles are stated once in ROLES below; "loaded by" is computed by following `use "..."`
 statements (comments skipped) from the real entry points: the gate (tools/verify_kernels.sh),
-the site exports (program/site/export_{NBGT,BASE,MKTD1,MKTD2,MKTD3}.ML), the master loader all_obelisk_modules.ML, and
+the site exports (program/<system>/site/export_<SYSTEM>.ML), the master loader all_obelisk_modules.ML, and
 the Python tests that load a file directly.
 
   python3 tools/program_inventory.py           # write docs/PROGRAM_FILES.md
@@ -18,9 +18,10 @@ import sys
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PROG = os.path.join(REPO, "program")
 OUT = os.path.join(REPO, "docs", "PROGRAM_FILES.md")
-# [WHY] Role folders of program/ (2026-12-10). The MKTD1 kernel (newchecker/) and library
-# (types/) are described in PROJECT.dev.md; libs/ holds shared glyph and name tables.
-FOLDERS = ("nbgt", "base", "mktd3", "odl", "compiler", "nbg", "site", "experiments")
+# [WHY] program/ has one folder per system (nbgt, base, mktd1, mktd2, mktd3), plus shared/,
+# bridge/, site/ and experiments/ (program/README.md). The MKTD1 theory library
+# (mktd1/library/, its own order files) is listed in PROJECT.dev.md instead of row by row.
+UNLISTED = ("program/mktd1/library/",)
 
 # [WHY] One place for the role of every top-level program file; the table is generated.
 ROLES = {
@@ -39,96 +40,98 @@ ROLES = {
     "base/base_prover.ML": ("library", "BASE proof search: a tableau replayed through the kernel"),
     "base/base_pairs.ML": ("library", "BASE separation, pairing, ordered pairs"),
     "base/base_print.ML": ("generator", "BASE formulas as text"),
+    "bridge/bridge_demo.ML": ("tool", "demonstrations of the MKTD1-MKTD3 bridge (typed syntax, quotation, Enc/Dec/Emb)"),
+    "mktd3/assistant.ML": ("tool", "MKTD3 entry point: kernel, library, .nbg front end and bridge; compiles .nbg programs"),
     # MKTD3 kernel (trusted base, FACTBOOK section 13)
-    "mktd3/dependent_syntax.ML": ("kernel", "MKTD3 kernel: terms and contexts"),
-    "mktd3/dependent_eval.ML": ("kernel", "MKTD3 kernel: substitution, normalization, definitional equality"),
-    "mktd3/dependent_typechecker.ML": ("kernel", "MKTD3 kernel: the type checker"),
-    "newchecker.ML": ("kernel", "loads the MKTD1 kernel and library in program/newchecker/"),
+    "mktd3/kernel/dependent_syntax.ML": ("kernel", "MKTD3 kernel: terms and contexts"),
+    "mktd3/kernel/dependent_eval.ML": ("kernel", "MKTD3 kernel: substitution, normalization, definitional equality"),
+    "mktd3/kernel/dependent_typechecker.ML": ("kernel", "MKTD3 kernel: the type checker"),
+    "mktd1/main/newchecker.ML": ("kernel", "loads the MKTD1 kernel (mktd1/kernel/) and library (mktd1/library/)"),
     # libraries: statements and proofs, checked when loaded
-    "mktd3/library_base.ML": ("library", "MKTD3 records: names, postulate context, proof combinators and proof search"),
-    "mktd3/library_logic.ML": ("library", "MKTD3 records: propositional and predicate logic"),
-    "mktd3/library_set_axioms.ML": ("library", "MKTD3 records: definitions and axioms of set theory"),
-    "mktd3/library_naturals.ML": ("library", "MKTD3 records: natural numbers, omega, On"),
-    "mktd3/library_membership.ML": ("library", "MKTD3 records: membership, inclusion, singletons, pairs"),
-    "mktd3/library_relations.ML": ("library", "MKTD3 records: relations, Cantor's theorem, fixed points"),
-    "mktd3/library_recursion.ML": ("library", "MKTD3 records: transfinite recursion steps, family models"),
-    "mktd3/library_families.ML": ("library", "MKTD3 records: graph model of dependent products"),
-    "mktd3/library_dunaev_pairs.ML": ("library", "MKTD3 records: projections and sethood of Dunaev pairs"),
-    "mktd3/library_inductive_types.ML": ("library", "MKTD3 records: W-encoded numbers, lists and trees"),
-    "mktd3/library_definitions.ML": ("library", "MKTD3 records: definitional records"),
-    "mktd3/library_class_algebra.ML": ("library", "MKTD3 records: lattice laws of classes"),
-    "mktd3/library_ordinals.ML": ("library", "MKTD3 records: well-founded membership and the order of the ordinals"),
-    "mktd3/verified_theorems.ML": ("library", "loads mktd3/library_*.ML and checks every MKTD3 record at load time"),
-    "mktd3/demo_types.ML": ("library", "MKTD3 demonstration statements as types (gate step m2)"),
-    "mktd3/ordinal_theorems.ML": ("library", "MKTD3 ordinal theorems (own ordinalContext with extra axioms)"),
-    "nbg/nbg_set_algebra.ML": ("library", "NBGCompiler library: set and class algebra"),
-    "nbg/nbg_relational_algebra.ML": ("library", "NBGCompiler library: relations, pair operations"),
-    "nbg/nbg_functions.ML": ("library", "NBGCompiler library: functions and injections"),
-    "nbg/nbg_function_spaces.ML": ("library", "NBGCompiler library: function spaces, bijections"),
-    "nbg/nbg_orders.ML": ("library", "NBGCompiler library: orders and bounds"),
-    "nbg/nbg_quotients.ML": ("library", "NBGCompiler library: equivalence relations, quotients"),
-    "nbg/nbg_ordinals.ML": ("library", "NBGCompiler library: ordinals"),
-    "nbg/nbg_ordinal_properties.ML": ("library", "NBGCompiler library: empty class, omega"),
-    "nbg/nbg_power_theorems.ML": ("library", "NBGCompiler library: power class"),
-    "nbg/nbg_regularity.ML": ("library", "NBGCompiler library: regularity, no self-membership"),
-    "nbg/nbg_choice_theorems.ML": ("library", "NBGCompiler library: global choice, description"),
-    "nbg/nbg_limitation_of_size.ML": ("library", "NBGCompiler library: limitation of size"),
-    "nbg/nbg_quat_ext.ML": ("library", "NBGCompiler library: quotation schemas"),
-    "nbg/nbg_quat_stage3.ML": ("library", "NBGCompiler library: quotation and antiquotation stage III"),
-    "mktd3/peano_inductive_recursion.ML": ("library", "MKTD3 checks of arithmetic over a primitive Nat"),
-    "incompleteness.ML": ("library", "functor IncompletenessMKTD1KernelFn: MKTD1 Thm values of axm_meta_instantiation-axm_meta_conecessitation and thm_loeb-thm_second_incompleteness"),
+    "mktd3/library/library_base.ML": ("library", "MKTD3 records: names, postulate context, proof combinators and proof search"),
+    "mktd3/library/library_logic.ML": ("library", "MKTD3 records: propositional and predicate logic"),
+    "mktd3/library/library_set_axioms.ML": ("library", "MKTD3 records: definitions and axioms of set theory"),
+    "mktd3/library/library_naturals.ML": ("library", "MKTD3 records: natural numbers, omega, On"),
+    "mktd3/library/library_membership.ML": ("library", "MKTD3 records: membership, inclusion, singletons, pairs"),
+    "mktd3/library/library_relations.ML": ("library", "MKTD3 records: relations, Cantor's theorem, fixed points"),
+    "mktd3/library/library_recursion.ML": ("library", "MKTD3 records: transfinite recursion steps, family models"),
+    "mktd3/library/library_families.ML": ("library", "MKTD3 records: graph model of dependent products"),
+    "mktd3/library/library_dunaev_pairs.ML": ("library", "MKTD3 records: projections and sethood of Dunaev pairs"),
+    "mktd3/library/library_inductive_types.ML": ("library", "MKTD3 records: W-encoded numbers, lists and trees"),
+    "mktd3/library/library_definitions.ML": ("library", "MKTD3 records: definitional records"),
+    "mktd3/library/library_class_algebra.ML": ("library", "MKTD3 records: lattice laws of classes"),
+    "mktd3/library/library_ordinals.ML": ("library", "MKTD3 records: well-founded membership and the order of the ordinals"),
+    "mktd3/library/verified_theorems.ML": ("library", "loads mktd3/library_*.ML and checks every MKTD3 record at load time"),
+    "mktd3/library/demo_types.ML": ("library", "MKTD3 demonstration statements as types (gate step m2)"),
+    "mktd3/library/ordinal_theorems.ML": ("library", "MKTD3 ordinal theorems (own ordinalContext with extra axioms)"),
+    "mktd3/nbg/nbg_set_algebra.ML": ("library", "NBGCompiler library: set and class algebra"),
+    "mktd3/nbg/nbg_relational_algebra.ML": ("library", "NBGCompiler library: relations, pair operations"),
+    "mktd3/nbg/nbg_functions.ML": ("library", "NBGCompiler library: functions and injections"),
+    "mktd3/nbg/nbg_function_spaces.ML": ("library", "NBGCompiler library: function spaces, bijections"),
+    "mktd3/nbg/nbg_orders.ML": ("library", "NBGCompiler library: orders and bounds"),
+    "mktd3/nbg/nbg_quotients.ML": ("library", "NBGCompiler library: equivalence relations, quotients"),
+    "mktd3/nbg/nbg_ordinals.ML": ("library", "NBGCompiler library: ordinals"),
+    "mktd3/nbg/nbg_ordinal_properties.ML": ("library", "NBGCompiler library: empty class, omega"),
+    "mktd3/nbg/nbg_power_theorems.ML": ("library", "NBGCompiler library: power class"),
+    "mktd3/nbg/nbg_regularity.ML": ("library", "NBGCompiler library: regularity, no self-membership"),
+    "mktd3/nbg/nbg_choice_theorems.ML": ("library", "NBGCompiler library: global choice, description"),
+    "mktd3/nbg/nbg_limitation_of_size.ML": ("library", "NBGCompiler library: limitation of size"),
+    "mktd3/nbg/nbg_quat_ext.ML": ("library", "NBGCompiler library: quotation schemas"),
+    "mktd3/nbg/nbg_quat_stage3.ML": ("library", "NBGCompiler library: quotation and antiquotation stage III"),
+    "mktd3/library/peano_inductive_recursion.ML": ("library", "MKTD3 checks of arithmetic over a primitive Nat"),
+    "mktd1/library/incompleteness.ML": ("library", "functor IncompletenessMKTD1KernelFn: MKTD1 Thm values of axm_meta_instantiation-axm_meta_conecessitation and thm_loeb-thm_second_incompleteness"),
     # untrusted front ends: their output is checked by a kernel
-    "nbg/nbg_compiler.ML": ("front end", "NBGCompiler: untrusted; terms are checked by the MKTD3 kernel"),
-    "nbg/nbg_surface_compiler.ML": ("front end", "surface language of .nbg programs"),
-    "nbg/nbg_kernel_bridge.ML": ("front end", "elaborates NBG proofs into the MKTD3 kernel"),
-    "nbg/nbg_tactics.ML": ("front end", "tactic combinators on NBGCompiler"),
-    "variant_bridge.ML": ("front end", "translation between MKTD1 and MKTD3 displays (moves no proofs)"),
-    "odl/dependent_lexer.ML": ("front end", "ODL lexer"),
-    "odl/dependent_parser.ML": ("front end", "ODL parser"),
-    "odl/dependent_computation.ML": ("front end", "inspection of computational normal forms (ODL bootstrap, paused)"),
-    "odl/odl_module.ML": ("front end", "Checked ODL module loader, entry inspection and numeric interpretation"),
-    "odl/obelisk_compiler.ML": ("front end", "ODL declaration reports and extraction of one numeric entry by normalisation"),
-    "compiler/compiler_ir.ML": ("compiler", "typed intermediate language of the ODL compiler"),
-    "compiler/compiler_erasure.ML": ("compiler", "erases the types and proofs of checked ODL definitions"),
-    "compiler/compiler_lifting.ML": ("compiler", "recursors become recursive functions; removes dead code"),
-    "compiler/compiler_printer.ML": ("compiler", "prints Standard ML or CakeML"),
-    "compiler/compiler_driver.ML": ("compiler", "runs the passes of the ODL compiler"),
+    "mktd3/nbg/nbg_compiler.ML": ("front end", "NBGCompiler: untrusted; terms are checked by the MKTD3 kernel"),
+    "mktd3/nbg/nbg_surface_compiler.ML": ("front end", "surface language of .nbg programs"),
+    "mktd3/nbg/nbg_kernel_bridge.ML": ("front end", "elaborates NBG proofs into the MKTD3 kernel"),
+    "mktd3/nbg/nbg_tactics.ML": ("front end", "tactic combinators on NBGCompiler"),
+    "bridge/variant_bridge.ML": ("front end", "translation between MKTD1 and MKTD3 displays (moves no proofs)"),
+    "mktd3/odl/dependent_lexer.ML": ("front end", "ODL lexer"),
+    "mktd3/odl/dependent_parser.ML": ("front end", "ODL parser"),
+    "mktd3/odl/dependent_computation.ML": ("front end", "inspection of computational normal forms (ODL bootstrap, paused)"),
+    "mktd3/odl/odl_module.ML": ("front end", "Checked ODL module loader, entry inspection and numeric interpretation"),
+    "mktd3/odl/obelisk_compiler.ML": ("front end", "ODL declaration reports and extraction of one numeric entry by normalisation"),
+    "mktd3/compiler/compiler_ir.ML": ("compiler", "typed intermediate language of the ODL compiler"),
+    "mktd3/compiler/compiler_erasure.ML": ("compiler", "erases the types and proofs of checked ODL definitions"),
+    "mktd3/compiler/compiler_lifting.ML": ("compiler", "recursors become recursive functions; removes dead code"),
+    "mktd3/compiler/compiler_printer.ML": ("compiler", "prints Standard ML or CakeML"),
+    "mktd3/compiler/compiler_driver.ML": ("compiler", "runs the passes of the ODL compiler"),
     # generators: read the libraries, write HTML / JSON / text
-    "site/export_common.ML": ("generator", "kernel-pass gate and timer of the site exports"),
-    "site/export_NBGT.ML": ("generator", "NBGT site export entry point (tools/export_site.sh)"),
-    "site/export_MKTD1.ML": ("generator", "MKTD1 site export entry point (tools/export_site.sh)"),
-    "site/export_MKTD2.ML": ("generator", "MKTD2 site export entry point (tools/export_site.sh)"),
-    "site/export_MKTD3.ML": ("generator", "MKTD3 site export entry point (tools/export_site.sh)"),
-    "site/export_BASE.ML": ("generator", "BASE site export entry point (tools/export_site.sh)"),
-    "site/minimal_system_pages.ML": ("generator", "page layout shared by NBGT and BASE"),
-    "site/BASE_html_generator.ML": ("generator", "the BASE pages and data files"),
-    "site/NBGT_html_generator.ML": ("generator", "the NBGT pages and data files"),
-    "site/MKTD1_html_generator.ML": ("generator", "MKTD1 pages: loads the mktd1_*.ML files and writes every page"),
-    "site/mktd1_symbol_words.ML": ("generator", "MKTD1 pages: words that link to a symbol page"),
-    "site/mktd1_linked_text.ML": ("generator", "MKTD1 pages: printed formulas as linked HTML (Unicode, ASCII, LaTeX)"),
-    "site/mktd1_entry_data.ML": ("generator", "MKTD1 pages: index entries as data"),
-    "site/mktd1_entry_rows.ML": ("generator", "MKTD1 pages: one entry as an HTML table"),
-    "site/mktd1_index_formats.ML": ("generator", "MKTD1 pages: page header, Markdown and JSON index"),
-    "site/mktd1_symbol_index.ML": ("generator", "MKTD1 pages: registered symbols, symbol index, glossary, decisions"),
-    "site/mktd1_outline.ML": ("generator", "MKTD1 pages: outline and library theorem pages"),
-    "site/MKTD2_html_generator.ML": ("generator", "MKTD2 pages"),
-    "site/MKTD3_html_generator.ML": ("generator", "MKTD3 pages"),
-    "site/dependent_html_common.ML": ("generator", "rendering shared by the MKTD2 and MKTD3 pages"),
-    "site/mktd3_symbol_references.ML": ("generator", "MKTD3 declaration and symbol pages; names of record pages"),
-    "site/symbol_systems.ML": ("generator", "the system (MKTD1, MKTD3, both) of each symbol page"),
-    "mktd3/mktd2_classification.ML": ("front end", "MKTD2 membership of records and constants (strict pass of the shared kernel)"),
-    "site/html_common.ML": ("generator", "shared escaping and file helpers"),
-    "site/shared_theorems.ML": ("generator", "which entries of the five systems state the same theorem; the field In Systems"),
-    "site/htmltags.ML": ("generator", "the only file that spells HTML tags"),
-    "site/glossary_page.ML": ("generator", "glossary and design decisions, one page for each part, from docs/glossary.txt and docs/decisions.txt"),
+    "shared/html/export_common.ML": ("generator", "kernel-pass gate and timer of the site exports"),
+    "nbgt/site/export_NBGT.ML": ("generator", "NBGT site export entry point (tools/export_site.sh)"),
+    "mktd1/site/export_MKTD1.ML": ("generator", "MKTD1 site export entry point (tools/export_site.sh)"),
+    "mktd2/site/export_MKTD2.ML": ("generator", "MKTD2 site export entry point (tools/export_site.sh)"),
+    "mktd3/site/export_MKTD3.ML": ("generator", "MKTD3 site export entry point (tools/export_site.sh)"),
+    "base/site/export_BASE.ML": ("generator", "BASE site export entry point (tools/export_site.sh)"),
+    "shared/html/minimal_system_pages.ML": ("generator", "page layout shared by NBGT and BASE"),
+    "base/site/BASE_html_generator.ML": ("generator", "the BASE pages and data files"),
+    "nbgt/site/NBGT_html_generator.ML": ("generator", "the NBGT pages and data files"),
+    "mktd1/site/MKTD1_html_generator.ML": ("generator", "MKTD1 pages: loads the mktd1_*.ML files and writes every page"),
+    "mktd1/site/mktd1_symbol_words.ML": ("generator", "MKTD1 pages: words that link to a symbol page"),
+    "mktd1/site/mktd1_linked_text.ML": ("generator", "MKTD1 pages: printed formulas as linked HTML (Unicode, ASCII, LaTeX)"),
+    "mktd1/site/mktd1_entry_data.ML": ("generator", "MKTD1 pages: index entries as data"),
+    "mktd1/site/mktd1_entry_rows.ML": ("generator", "MKTD1 pages: one entry as an HTML table"),
+    "mktd1/site/mktd1_index_formats.ML": ("generator", "MKTD1 pages: page header, Markdown and JSON index"),
+    "mktd1/site/mktd1_symbol_index.ML": ("generator", "MKTD1 pages: registered symbols, symbol index, glossary, decisions"),
+    "mktd1/site/mktd1_outline.ML": ("generator", "MKTD1 pages: outline and library theorem pages"),
+    "mktd2/site/MKTD2_html_generator.ML": ("generator", "MKTD2 pages"),
+    "mktd3/site/MKTD3_html_generator.ML": ("generator", "MKTD3 pages"),
+    "mktd3/site/dependent_html_common.ML": ("generator", "rendering shared by the MKTD2 and MKTD3 pages"),
+    "mktd3/site/mktd3_symbol_references.ML": ("generator", "MKTD3 declaration and symbol pages; names of record pages"),
+    "shared/html/symbol_systems.ML": ("generator", "the system (MKTD1, MKTD3, both) of each symbol page"),
+    "mktd2/mktd2_classification.ML": ("front end", "MKTD2 membership of records and constants (strict pass of the shared kernel)"),
+    "shared/html/html_common.ML": ("generator", "shared escaping and file helpers"),
+    "shared/html/shared_theorems.ML": ("generator", "which entries of the five systems state the same theorem; the field In Systems"),
+    "shared/html/htmltags.ML": ("generator", "the only file that spells HTML tags"),
+    "mktd1/site/glossary_page.ML": ("generator", "glossary and design decisions, one page for each part, from docs/glossary.txt and docs/decisions.txt"),
     "site/symbol_pages.ML": ("generator", "generated/symbols/*.html"),
     "site/symbol_ontology_registry.ML": ("generator", "symbol specifications for the symbol pages"),
-    "site/ast_linked_printer.ML": ("generator", "AST-to-linked-text printer"),
+    "mktd1/site/ast_linked_printer.ML": ("generator", "AST-to-linked-text printer"),
     "site/export_certificates_and_bundles.ML": ("generator", "proof certificates and bundles"),
     "site/certificate_exporter.ML": ("generator", "certificate exporter loader"),
     # loaders and tools
     "all_obelisk_modules.ML": ("tool", "master loader (tools/run_ml_safe.py); compiles the listed modules"),
-    "ansii_parser.ML": ("tool", "ASCII formula parser and formatter"),
+    "mktd1/ansii_parser.ML": ("tool", "ASCII formula parser and formatter"),
     # experiments: kept, not part of the kernels or the site
     "experiments/lcf.ML": ("experiment", "a separate LCF-style kernel"),
     "experiments/nat_prover.ML": ("experiment", "automated prover for natural numbers"),
@@ -142,6 +145,22 @@ ROLES = {
 }
 
 USE = re.compile(r'(?:CheckSelection\.useIfNeeded|PolyML\.use|\buse)\s*\(?\s*"([^"]+\.ML)"')
+
+
+# [WHY] The folder says the role (program/README.md); ROLES only adds a description or
+# overrides the role of a file in a flat folder (nbgt/, base/).
+FOLDER_ROLES = (("/kernel/", "kernel"), ("/library/", "library"), ("/tactics/", "library"),
+                ("/main/", "tool"), ("/site/", "generator"), ("site/", "generator"),
+                ("shared/html/", "generator"), ("shared/libs/", "tool"), ("bridge/", "front end"),
+                ("/nbg/", "front end"), ("/odl/", "front end"), ("/compiler/", "tool"),
+                ("experiments/", "experiment"), ("/examples/", "tool"))
+
+
+def folder_role(name):
+    for part, role in FOLDER_ROLES:
+        if ("/" + name).find("/" + part.lstrip("/")) >= 0 if part.startswith("/") else name.startswith(part):
+            return role
+    return "?"
 
 
 def strip_comments(s):
@@ -182,6 +201,10 @@ def deps(path):
     names = USE.findall(text)
     if path.endswith("all_obelisk_modules.ML"):
         names += re.findall(r'"([^"]+\.ML)"', text)
+    # [WHY] A list of bare file names (verified_theorems.ML loads library_*.ML so) names files
+    # next to the loader; only names that exist there count.
+    names += [n for n in re.findall(r'"([A-Za-z0-9_]+\.ML)"', text)
+              if os.path.exists(os.path.join(os.path.dirname(path), n))]
     found = []
     for name in names:
         for base in (os.path.dirname(path), PROG, REPO):
@@ -204,19 +227,19 @@ def closure(roots):
 
 def entry_points():
     gate_text = open(os.path.join(REPO, "tools", "verify_kernels.sh")).read()
-    gate = [os.path.join(PROG, "newchecker", os.path.basename(p))
-            for p in sorted(glob.glob(os.path.join(PROG, "newchecker", "0[0-7]_*.ML")))]
+    gate = sorted(glob.glob(os.path.join(PROG, "mktd1", "kernel", "0[0-7]_*.ML")))
     gate += [os.path.join(PROG, n) for n in re.findall(r'use "([a-z_/]+\.ML)"', gate_text)
              if os.path.exists(os.path.join(PROG, n))]
     gate += [os.path.join(REPO, p) for p in
-             re.findall(r"((?:tests/sml_slices|tools|variants/[a-z0-9_]+)/[A-Za-z0-9_/]+\.ML)", gate_text)
+             re.findall(r"((?:tests/sml_slices|tools)/[A-Za-z0-9_/]+\.ML)", gate_text)
              if os.path.exists(os.path.join(REPO, p))]
     roots = {
         "gate": gate,
-        "full gate": [os.path.join(PROG, "newchecker", "all.ML")],
-        "site export": [os.path.join(PROG, "site/export_%s.ML" % s)
+        "full gate": [os.path.join(PROG, "mktd1", "main", "all.ML")],
+        "site export": [os.path.join(PROG, "%s/site/export_%s.ML" % (s.lower(), s))
                         for s in ("NBGT", "BASE", "MKTD1", "MKTD2", "MKTD3")],
         "all_obelisk_modules": [os.path.join(PROG, "all_obelisk_modules.ML")],
+        "assistant": [os.path.join(PROG, s, "assistant.ML") for s in ("mktd3",)] + [os.path.join(PROG, "bridge", "bridge_demo.ML")],
     }
     # [WHY] export_certificates_and_bundles.ML reads (not `use`s) the files of its list
     # ordered_unfolded_modules and concatenates them into the SML'97 bundle obelisk_unfolded.ML.
@@ -226,7 +249,7 @@ def entry_points():
         os.path.join(PROG, n) for n in re.findall(r'"([^"]+\.ML)"', m.group(1) if m else "")
         if os.path.exists(os.path.join(PROG, n))]
     for t in sorted(glob.glob(os.path.join(REPO, "tests", "*.py"))):
-        names = re.findall(r"""['"/]((?:(?:experiments|nbgt|base|mktd3|odl|nbg|site)/)?[A-Za-z0-9_]+\.ML)['"]""", open(t, errors="replace").read())
+        names = re.findall(r"""['"/]((?:[a-z0-9_]+/)*[A-Za-z0-9_]+\.ML)['"]""", open(t, errors="replace").read())
         files = [os.path.join(PROG, n) for n in names if os.path.exists(os.path.join(PROG, n))]
         if files:
             roots["tests/" + os.path.basename(t)] = files
@@ -237,7 +260,7 @@ def main():
     tracked = subprocess.run(["git", "-C", REPO, "ls-files", "program/*.ML"],
                              capture_output=True, text=True, check=True).stdout.split()
     files = sorted(os.path.join(REPO, f) for f in tracked
-                   if f.count("/") == 1 or f.split("/")[1] in FOLDERS)
+                   if not f.startswith(UNLISTED))
     roots = entry_points()
     reach = {k: (set(v) if k.startswith("SML bundle") else closure(v)) for k, v in roots.items()}
     rows, problems = [], []
@@ -247,7 +270,7 @@ def main():
         tests = [k for k in roots if k.startswith("tests/") and f in reach[k]]
         if tests:
             by.append(", ".join(tests[:3]) + (" and %d more tests" % (len(tests) - 3) if len(tests) > 3 else ""))
-        role, what = ROLES.get(name, ("?", ""))
+        role, what = ROLES.get(name, (folder_role(name), ""))
         if role == "experiment" and not name.startswith("experiments/"):
             problems.append(name + ": an experiment outside program/experiments/")
         if role == "?":
@@ -258,16 +281,16 @@ def main():
     if "--check" in sys.argv:
         print("\n".join(problems) or "OK: %d files, each with a role and a loader" % len(files))
         return 1 if problems else 0
-    head = ("# Files in program/ and program/experiments/: role and what loads them\n\n"
+    head = ("# Files in program/: role and what loads them\n\n"
             "Generated by `python3 tools/program_inventory.py` (roles in its `ROLES` table; "
             "do not edit by hand). Roles: **kernel** (trusted base, FACTBOOK section 13), "
             "**library** (statements and proofs checked when loaded), **front end** (untrusted; "
             "its output is checked by a kernel), **generator** (writes the site), **tool**, "
             "**experiment** (kept, not part of the kernels or the site). \"Loaded by\" follows "
             "`use` statements from the gate (`tools/verify_kernels.sh`), the full gate "
-            "(`newchecker/all.ML`), the site exports (`export_NBGT.ML`, `export_BASE.ML`, `export_MKTD1.ML`, `export_MKTD2.ML`, `export_MKTD3.ML`), the master loader "
+            "(`mktd1/main/all.ML`), the site exports (`export_NBGT.ML`, `export_BASE.ML`, `export_MKTD1.ML`, `export_MKTD2.ML`, `export_MKTD3.ML`), the master loader "
             "and the Python tests; \"SML bundle\" means the file is copied into the single-file "
-            "bundle `obelisk_unfolded.ML`. The MKTD1 kernel itself is in `program/newchecker/`.\n\n"
+            "bundle `obelisk_unfolded.ML`. The MKTD1 theory library (`program/mktd1/library/`) is not listed row by row.\n\n"
             "| File | Role | What it is | Loaded by |\n|---|---|---|---|\n")
     with open(OUT, "w") as fh:
         fh.write(head + "\n".join(rows) + "\n")

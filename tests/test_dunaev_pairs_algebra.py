@@ -23,8 +23,8 @@ class TestDOPairsAlgebra(unittest.TestCase):
         self.assertIsNotNone(poly_bin)
 
         sml_script = """
-PolyML.use "libs/unicodedefs.ML"; PolyML.use "libs/system_names.ML"; PolyML.use "nbg/nbg_compiler.ML";
-PolyML.use "nbg/nbg_tactics.ML";
+PolyML.use "shared/libs/unicodedefs.ML"; PolyML.use "shared/libs/system_names.ML"; PolyML.use "mktd3/nbg/nbg_compiler.ML";
+PolyML.use "mktd3/nbg/nbg_tactics.ML";
 
 open NBGCompiler;
 open NBGTactics;
@@ -68,7 +68,7 @@ OS.Process.exit OS.Process.success;
         self.assertIsNotNone(poly_bin)
 
         sml_script = """
-PolyML.use "libs/unicodedefs.ML"; PolyML.use "libs/system_names.ML"; PolyML.use "nbg/nbg_compiler.ML";
+PolyML.use "shared/libs/unicodedefs.ML"; PolyML.use "shared/libs/system_names.ML"; PolyML.use "mktd3/nbg/nbg_compiler.ML";
 open NBGCompiler;
 
 val ty = typeCheck [] proofRussellProper;

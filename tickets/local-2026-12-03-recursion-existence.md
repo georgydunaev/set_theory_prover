@@ -16,6 +16,6 @@ Scope: set_theory_prover and the corresponding foundations passages. Jech is exc
 
 ## MKTD1 proof
 
-The checked construction in `program/types/limit_recursion_approximation.ML` glues compatible set approximations. At an index x it chooses an approximation on Succ(x), then uses coherence to prove that its value agrees with the earlier approximations. The resulting limit approximation is unique (thm_limit_recursion_approximation). Ordinal induction gives a unique set approximation on every set ordinal (thm_ordinal_recursion_approximation).
+The checked construction in `program/mktd1/library/limit_recursion_approximation.ML` glues compatible set approximations. At an index x it chooses an approximation on Succ(x), then uses coherence to prove that its value agrees with the earlier approximations. The resulting limit approximation is unique (thm_limit_recursion_approximation). Ordinal induction gives a unique set approximation on every set ordinal (thm_ordinal_recursion_approximation).
 
 For a class function G with domain V, the same choice at each ordinal defines a class graph on On. The proof establishes the domain and recursion law for this graph and applies thm_recursion_graph_unique. The result is a unique F satisfying RecSolution(G,F) (thm_transfinite_recursion).

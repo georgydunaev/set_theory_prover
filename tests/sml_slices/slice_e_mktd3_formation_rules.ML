@@ -10,9 +10,9 @@
   substring matching.
 **)
 
-val _ = PolyML.use "program/libs/unicodedefs.ML"; PolyML.use "program/libs/system_names.ML"; val _ = PolyML.use "program/mktd3/dependent_syntax.ML";
-val _ = PolyML.use "program/mktd3/dependent_eval.ML";
-val _ = PolyML.use "program/mktd3/dependent_typechecker.ML";
+val _ = PolyML.use "program/shared/libs/unicodedefs.ML"; PolyML.use "program/shared/libs/system_names.ML"; val _ = PolyML.use "program/mktd3/kernel/dependent_syntax.ML";
+val _ = PolyML.use "program/mktd3/kernel/dependent_eval.ML";
+val _ = PolyML.use "program/mktd3/kernel/dependent_typechecker.ML";
 
 structure SliceE_MKTD3Formation =
 struct

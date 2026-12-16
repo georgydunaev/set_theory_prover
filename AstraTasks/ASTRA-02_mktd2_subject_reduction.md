@@ -9,8 +9,8 @@ The claim "Subject Reduction: if Γ ⊢ e : T and e →βδ e', then
 proof in `docs/models/mktd2_model.tex`.
 
 Read: `docs/models/mktd2_model.tex` (sorts, typing, conversion, signature),
-`program/mktd3/dependent_eval.ML` (what δ-reduction actually unfolds: `definitionTable`),
-`program/mktd3/dependent_typechecker.ML.dev.md`.
+`program/mktd3/kernel/dependent_eval.ML` (what δ-reduction actually unfolds: `definitionTable`),
+`program/mktd3/kernel/dependent_typechecker.ML.dev.md`.
 
 ## Task
 

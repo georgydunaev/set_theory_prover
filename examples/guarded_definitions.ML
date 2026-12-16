@@ -1,4 +1,4 @@
-(* Run after newchecker/all.ML with cwd program/. No new axioms are needed. *)
+(* Run after mktd1/main/all.ML with cwd program/. No new axioms are needed. *)
 structure GuardedDefinitionsExample =
 struct
   fun head name args = EInject (HC (CpSymbol (name, false,

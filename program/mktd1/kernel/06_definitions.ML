@@ -1,0 +1,3023 @@
+(**
+  program/mktd1/kernel/06_definitions.ML
+  Component lines 9650..10276 of newchecker architecture.
+**)
+
+signature KERNEL_DEFINITIONS =
+sig
+  type def_cert
+  exception KernelDefinitionError of string
+
+  val new_pred_definition :
+    {
+      name : string,
+      params : Variable list,
+      extra_bound : Variable list,
+      lhs : Class.Expression list -> Truth.Expression,
+      rhs : Class.Expression list -> Variable list -> Truth.Expression
+    } -> def_cert
+
+  val new_class_definition :
+    {
+      name : string,
+      params : Variable list,
+      extra_bound : Variable list,
+      lhs : Class.Expression list -> Class.Expression,
+      rhs : Class.Expression list -> Variable list -> Class.Expression
+    } -> def_cert
+
+  val new_membership_class_definition :
+    {
+      name : string,
+      params : Variable list,
+      elem_var : Variable,
+      extra_bound : Variable list,
+      lhs_class : Class.Expression list -> Class.Expression,
+      rhs : Class.Expression list -> Class.Expression -> Variable list -> Truth.Expression
+    } -> def_cert
+
+  val new_general_definition :
+    {
+      name : string,
+      bound_vars : Variable list,
+      body : Variable list -> Truth.Expression
+    } -> def_cert
+
+  (* names whose GeneralDef body is an unchecked postulate (see new_general_definition) *)
+  val general_definition_allowlist : string list
+  val register_alias : string -> def_cert -> def_cert
+  (* true for a name registered by register_alias (a second name of an existing definition) *)
+  val is_alias : string -> bool
+  val lookup_cert : string -> def_cert
+  val def_unchecked_assumption : def_cert -> string option
+  val def_name : def_cert -> string
+  val def_named_head : def_cert -> PrintOccurrence.symbol option
+  val def_arity : def_cert -> int
+  val def_total_bound : def_cert -> int
+  val def_is_predicate : def_cert -> bool
+  val def_formula : def_cert -> Truth.Expression
+  (* [WHY] Read-only accessor for derived-proof generators (mktd1/library/def_generators.ML):
+     the canonical instantiation variables params @ [elem_var] @ extra_bound, in the
+     exact order expected by def_stmt / PKernelDef_prf.  Exposes no way to forge a cert. *)
+  val def_vars : def_cert -> Variable list
+  (* All variable names, including internal binders, in ordinary definition syntax. *)
+  val def_used_vars : def_cert -> Variable list
+  val def_stmt : def_cert -> Variable list -> Stmt.Expression
+  val lookup_formula : string -> Truth.Expression
+  val lookup_stmt : string -> Variable list -> Stmt.Expression
+  (* the bound variables of a registered definition, in the order def_stmt uses them;
+     KernelDefByName name (lookup_vars name) states exactly lookup_formula name *)
+  val lookup_vars : string -> Variable list
+  val is_registered : string -> bool
+  val is_object_level_class0 : Class.Expression -> bool
+  val is_object_level_fm0 : Truth.Expression -> bool
+  val is_schematic_level_fm0 : (Variable -> bool) -> Truth.Expression -> bool
+  val is_schematic_level_class0 : (Variable -> bool) -> Class.Expression -> bool
+  (* free variables of a formula / class term (complete on Fm_0 / Class_0); used by the
+     instance guard for eigenvariable names (07_theorems.ML, #8237) *)
+  val free_vars_fm : Truth.Expression -> Variable list
+  val free_vars_cl : Class.Expression -> Variable list
+  (* the free variables of sorts Fm, Class.Expression, Ctx and Theory of a statement; raises
+     KernelDefinitionError outside the fragment admitted by Omnis and Credo (#8239) *)
+  val free_codes_stmt : Stmt.Expression -> Variable list
+  (* restriction R on let, explicit substitution and eval (fragment L_R, #8260); raise
+     KernelDefinitionError outside L_R *)
+  val lr_fm : Truth.Expression -> unit
+  val lr_cl : Class.Expression -> unit
+  val lr_lo : Large.Obj.Expression -> unit
+  val lr_ctx : Ctx.Expression -> unit
+  val lr_fcode : Truth.Expression expression -> unit
+  val def_count : unit -> int
+  val list_registered_names : unit -> string list
+
+  (* [WHY] D11 option 2: defined binders.  A binder definition gives a
+     name, the canonical bound variable x, a body variable P standing for the body, the auxiliary
+     bound variables of the right-hand side, and the right-hand side delta (a formula for a
+     formula binder TpBinder, a class term for a class binder CpBinder).  In delta the body occurs
+     as P (the body at the x bound at that place) or as P[t/x] (ESubst (P, t, x)).  The kernel rule
+     BinderDef (07_theorems.ML) instantiates  B x.phi <-> delta[phi/P]  (or  = ). *)
+  type binder_cert
+  val new_formula_binder_definition :
+    { name : string, symbol : string, var : Variable, body_var : Variable,
+      aux_bound : Variable list, rhs : Truth.Expression } -> binder_cert
+  val new_class_binder_definition :
+    { name : string, symbol : string, var : Variable, body_var : Variable,
+      aux_bound : Variable list, rhs : Class.Expression } -> binder_cert
+  (* As for predicates and operators, a binder definition has a name (def_description) and
+     defines a symbol (Description, the string carried by TpBinder / CpBinder).  The functions
+     below take the definition name, except is_binder_symbol. *)
+  val is_binder_symbol : string -> bool
+  val is_binder_definition : string -> bool
+  val binder_symbol : string -> string
+  val binder_is_class : string -> bool
+  (* the canonical bound variable and auxiliary bound variables *)
+  val binder_vars : string -> Variable * Variable list
+  (* the canonical right-hand side, with the body variable *)
+  val binder_body_var : string -> Variable
+  val binder_rhs_formula : string -> Truth.Expression option
+  val binder_rhs_class : string -> Class.Expression option
+  (* binder_formula name x phi aux = the defining formula  B x.phi <-> delta  or  B x.phi = delta;
+     raises KernelDefinitionError when the instance would capture a variable *)
+  val binder_formula : string -> Variable -> Truth.Expression -> Variable list -> Truth.Expression
+  (* the definition as registered, with the body variable P (for display only) *)
+  val binder_canonical_formula : string -> Truth.Expression
+  (* the definition name of a binder symbol *)
+  val binder_definition_of_symbol : string -> string option
+  val list_binder_names : unit -> string list
+end;
+
+structure KernelDefinitions :> KERNEL_DEFINITIONS =
+struct
+  exception KernelDefinitionError of string
+
+  datatype def_kind =
+      PredDef of {
+        params : Variable list,
+        extra_bound : Variable list,
+        lhs : Truth.Expression,
+        rhs : Truth.Expression
+      }
+    | ClassDef of {
+        params : Variable list,
+        extra_bound : Variable list,
+        lhs : Class.Expression,
+        rhs : Class.Expression
+      }
+    | MembershipClassDef of {
+        params : Variable list,
+        elem_var : Variable,
+        extra_bound : Variable list,
+        lhs_class : Class.Expression,
+        rhs : Truth.Expression
+      }
+    | GeneralDef of {
+        bound_vars : Variable list,
+        body : Variable list -> Truth.Expression
+      }
+
+  type def_cert = {
+    name : string,
+    unchecked_assumption : string option,
+    kind : def_kind
+  }
+
+  val registry : (string * def_cert) list ref = ref []
+
+  datatype binder_rhs = BinderFormula of Truth.Expression | BinderClass of Class.Expression
+  type binder_cert = {
+    name : string,
+    symbol : string,
+    var : Variable,
+    body_var : Variable,
+    aux_bound : Variable list,
+    rhs : binder_rhs
+  }
+  val binder_registry : (string * binder_cert) list ref = ref []
+  fun is_binder_symbol (sym : string) : bool =
+    List.exists (fn (_, c : binder_cert) => #symbol c = sym) (!binder_registry)
+  fun is_binder_definition (name : string) : bool =
+    List.exists (fn (n, _) => n = name) (!binder_registry)
+
+  fun mem_var (v: Variable) (vs: Variable list) : bool =
+    List.exists (fn w => Variable_eq v w) vs
+
+  fun dedup_vars ([] : Variable list) : Variable list = []
+    | dedup_vars (v :: vs) =
+        if mem_var v vs then dedup_vars vs else v :: dedup_vars vs
+
+  fun has_dup_vars ([] : Variable list) : bool = false
+    | has_dup_vars (v :: vs) =
+        mem_var v vs orelse has_dup_vars vs
+
+  fun lvar_to_var (v : Variable) : Variable = v
+
+  fun has_dup_lvars (lvs: Variable list) : bool =
+    has_dup_vars (List.map lvar_to_var lvs)
+
+  fun free_vars_class (bound: Variable list) (t: Class.Expression) : Variable list =
+    case t of
+        EVar v =>
+          if mem_var v bound then [] else [v]
+      | EInject (HC hc) =>
+          (case hc of
+               CpKappa (Fm_TyBound_id (TyBound_id (TyVariable_id (b, _), phi))) =>
+                 free_vars_truth (b :: bound) phi
+             | CpEps (Fm_TyBound_id (TyBound_id (TyVariable_id (b, _), phi))) =>
+                 free_vars_truth (b :: bound) phi
+             | CpEpsClass (Fm_TyBound_id (TyBound_id (TyVariable_id (b, _), phi))) =>
+                 free_vars_truth (b :: bound) phi
+             | CpBinder (_, Fm_TyBound_id (TyBound_id (TyVariable_id (b, _), phi))) =>
+                 free_vars_truth (b :: bound) phi
+             | CpSymbol (_, _, vals) =>
+                 List.concat
+                   (List.map
+                      (fn EInject (HLO (VClass c)) => free_vars_class bound c
+                        | EInject (HLO (VTruth p)) => free_vars_truth bound p
+                        | _ => [])
+                      vals)
+             | _ => [])
+      | EIf (p, a, b) =>
+          free_vars_truth bound p @ free_vars_class bound a @ free_vars_class bound b
+      | ESubst (ct, EInject (HLO (VClass repl_c)), b) =>
+          free_vars_class bound repl_c @ free_vars_class (b :: bound) ct
+      | ESubst (ct, EInject (HLO (VTruth repl_f)), b) =>
+          free_vars_truth bound repl_f @ free_vars_class (b :: bound) ct
+      | ESubst (ct, _, b) =>
+          free_vars_class (b :: bound) ct
+      | ELet (ct, EInject (HLO (VClass repl_c)), b) =>
+          free_vars_class bound repl_c @ free_vars_class (b :: bound) ct
+      | ELet (ct, EInject (HLO (VTruth repl_f)), b) =>
+          free_vars_truth bound repl_f @ free_vars_class (b :: bound) ct
+      | ELet (ct, _, b) =>
+          free_vars_class (b :: bound) ct
+      (* [WHY] #8112: a variable directly under an antiquotation or evaluation, or free in a
+         quoted class term, is a free occurrence; before 2026-11-28 these returned [] *)
+      | EAnti (EVar v) => if mem_var v bound then [] else [v]
+      | EEval (EVar v) => if mem_var v bound then [] else [v]
+      | EAnti (EInject (HQuote c)) => free_vars_class bound c
+      | EEval (EInject (HQuote c)) => free_vars_class bound c
+      | _ => []
+
+  and free_vars_truth (bound: Variable list) (f: Truth.Expression) : Variable list =
+    case f of
+        EVar v =>
+          if mem_var v bound then [] else [v]
+      | EInject (HP hp) =>
+          (case hp of
+               TpBot => []
+             | TpTop => []
+             | TpNeg p => free_vars_truth bound p
+             | TpImpl (p, q) => free_vars_truth bound p @ free_vars_truth bound q
+             | TpIff (p, q) => free_vars_truth bound p @ free_vars_truth bound q
+             | TpAnd (p, q) => free_vars_truth bound p @ free_vars_truth bound q
+             | TpOr (p, q) => free_vars_truth bound p @ free_vars_truth bound q
+             | TpFora (Fm_TyBound_id (TyBound_id (TyVariable_id (b, _), p))) =>
+                 free_vars_truth (b :: bound) p
+             | TpExis (Fm_TyBound_id (TyBound_id (TyVariable_id (b, _), p))) =>
+                 free_vars_truth (b :: bound) p
+             | TpBinder (_, Fm_TyBound_id (TyBound_id (TyVariable_id (b, _), p))) =>
+                 free_vars_truth (b :: bound) p
+             | TpIn (a, b) => free_vars_class bound a @ free_vars_class bound b
+             | TpSymbol (_, _, vals) =>
+                 List.concat
+                   (List.map
+                      (fn EInject (HLO (VClass c)) => free_vars_class bound c
+                        | EInject (HLO (VTruth p)) => free_vars_truth bound p
+                        | _ => [])
+                      vals)
+             (* [WHY] #8112: the context and the formula of a Holds statement *)
+             | TpHolds (EVar v) => if mem_var v bound then [] else [v]
+             (* #8239: and its theory, when that is a variable *)
+             | TpHolds (EInject (HA (ApStmt (th, ctx, fe)))) =>
+                 (case th of
+                      EVar v => if mem_var v bound then [] else [v]
+                    | _ => [])
+                 @ (case ctx of
+                      EVar v => if mem_var v bound then [] else [v]
+                    | EAnti (EVar v) => if mem_var v bound then [] else [v]
+                    | EInject (HX (XCtx hyps)) => List.concat (List.map (free_vars_fcode bound) hyps)
+                    | _ => [])
+                 @ free_vars_fcode bound fe  (* D1 (PLAN_7): every slot is a formula code *)
+             | _ => [])
+      | EIf (p, q, r) =>
+          free_vars_truth bound p @ free_vars_truth bound q @ free_vars_truth bound r
+      | EAnti u => free_vars_fcode bound u
+      | EEval u => free_vars_fcode bound u
+      | ESubst (p, EInject (HLO (VClass repl_c)), b) =>
+          free_vars_class bound repl_c @ free_vars_truth (b :: bound) p
+      | ESubst (p, EInject (HLO (VTruth repl_f)), b) =>
+          free_vars_truth bound repl_f @ free_vars_truth (b :: bound) p
+      | ESubst (p, _, b) =>
+          free_vars_truth (b :: bound) p
+      | ELet (p, EInject (HLO (VClass repl_c)), b) =>
+          free_vars_class bound repl_c @ free_vars_truth (b :: bound) p
+      | ELet (p, EInject (HLO (VTruth repl_f)), b) =>
+          free_vars_truth bound repl_f @ free_vars_truth (b :: bound) p
+      | ELet (p, _, b) =>
+          free_vars_truth (b :: bound) p
+      | _ => []
+
+  (* free variables of a formula code (Fm.Expression): a variable, or a quoted formula *)
+  and free_vars_fcode (bound: Variable list) (u: Truth.Expression expression) : Variable list =
+    case u of
+        EVar v => if mem_var v bound then [] else [v]
+      | EInject (HQuote f) => free_vars_truth bound f
+      | _ => []
+
+  fun free_vars_fm (f: Truth.Expression) : Variable list = free_vars_truth [] f
+
+  (* [WHY] SOUNDNESS (PLAN_9 sections 2.9.1 and 4, #8239): (F, [] |- Holds(S)) speaks about every
+     value of the free code variables of S, so a derivation of S must stay one under every instance
+     (docs/models/mktd1_model.tex, lemma "Instances of a plain derivation"). The lemma covers free
+     variables of sorts Fm, Class.Expression, Ctx and Theory. It fails for the sorts Variable and
+     Type: a step may use that a generic name differs from another name. This traversal is a
+     whitelist. It returns the free variables of the four sorts and raises an error for a free
+     variable of sort Variable or Type, for a node whose variables it cannot see (eval, a computed
+     antiquotation, FV, Enc, FFI, IFV, ...), and for one name used at two sorts: an EVar carries
+     no sort, so a binder of that name would bind both uses. env lists the binders with their
+     types, uses the free occurrences with their sorts; TClass stands for all object sorts. *)
+  fun free_codes_stmt (s: Stmt.Expression) : Variable list =
+    let
+      fun refuse why = raise KernelDefinitionError ("a statement inside Holds " ^ why ^ " (#8239)")
+      val uses = ref []
+      val code_sorts = [TTruth_Expression, TClass_Expression, TCtx, TTheory]
+      val syntax_sorts = TVariable :: TType :: code_sorts
+      fun mem_ty ty tys = List.exists (fn u => u = ty) tys
+      fun bound_type env v = List.find (fn (w, _) => Variable_eq v w) env
+      fun bound_at ty env v =
+        case bound_type env v of SOME (_, u) => u = ty | NONE => false
+      (* a name is literal, or a bound variable of sort Variable *)
+      fun name env (IVariable_t n) =
+        case n of
+          EInject (IName_Expre (HS _)) => ()
+        | EVar v => if bound_at TVariable env v then name env v
+                    else refuse "has a free variable of sort Variable"
+        | _ => refuse "has a computed variable name"
+      fun use ty v =
+        if List.exists (fn (w, u) => Variable_eq v w andalso u <> ty) (!uses)
+        then refuse "uses one name at two sorts"
+        else uses := (v, ty) :: !uses
+      fun object env v =
+        (name env v;
+         case bound_type env v of
+           SOME (_, ty) => if mem_ty ty syntax_sorts then refuse "uses a bound syntax variable as an object" else ()
+         | NONE => use TClass v)
+      fun code ty env v =
+        (name env v;
+         case bound_type env v of
+           SOME (_, u) => if u = ty then () else refuse "uses a bound variable at another sort"
+         | NONE => use ty v)
+      fun annotation env ty =
+        if mem_ty ty (TClass :: TSet :: TFamily :: TTruth :: syntax_sorts) then ()
+        else case ty of
+          EVar a => if bound_at TType env a then () else refuse "has a free variable of sort Type"
+        | EAnti (EVar a) => if bound_at TType env a then () else refuse "has a free variable of sort Type"
+        | _ => refuse "has a type annotation whose variables are not checked"
+      fun bind env (x, ty) = (name env x; annotation env ty; (x, ty) :: env)
+      fun binder env (Fm_TyBound_id (TyBound_id (TyVariable_id b, p))) = fm (bind env b) p
+      (* let and explicit substitution: the bound variable is an object variable *)
+      and local_env env (va, b) =
+        case va of
+          EInject (HLO (VClass c)) => (class env c; bind env (b, TClass))
+        | EInject (HLO (VTruth p)) => (fm env p; bind env (b, TTruth))
+        | _ => refuse "binds a syntax variable by let or substitution"
+      and value env va =
+        case va of
+          EInject (HLO (VClass c)) => class env c
+        | EInject (HLO (VTruth p)) => fm env p
+        | _ => refuse "applies a symbol to an argument that is not a class or a formula"
+      and class env t =
+        case t of
+          EVar v => object env v
+        | EInject (HC hc) =>
+            (case hc of
+               CpKappa b => binder env b
+             | CpEps b => binder env b
+             | CpEpsClass b => binder env b
+             | CpBinder (_, b) => binder env b
+             | CpSymbol (_, _, vals) => List.app (value env) vals
+             | _ => refuse "contains FV, CtxFV or Enc")
+        | EIf (p, a, b) => (fm env p; class env a; class env b)
+        | ESubst (c, va, b) => class (local_env env (va, b)) c
+        | ELet (c, va, b) => class (local_env env (va, b)) c
+        | EAnti (EVar v) => code TClass_Expression env v
+        | _ => refuse "contains a class term whose variables are not checked"
+      and fm env f =
+        case f of
+          EVar v => object env v
+        | EInject (HP hp) =>
+            (case hp of
+               TpBot => ()
+             | TpTop => ()
+             | TpNeg p => fm env p
+             | TpImpl (p, q) => (fm env p; fm env q)
+             | TpIff (p, q) => (fm env p; fm env q)
+             | TpAnd (p, q) => (fm env p; fm env q)
+             | TpOr (p, q) => (fm env p; fm env q)
+             | TpFora b => binder env b
+             | TpExis b => binder env b
+             | TpBinder (_, b) => binder env b
+             | TpIn (a, b) => (class env a; class env b)
+             | TpSymbol (_, _, vals) => List.app (value env) vals
+             | TpHolds st => stmt env st
+             | _ => refuse "contains FFI, IFV or CtxIFV")
+        | EIf (p, q, r) => (fm env p; fm env q; fm env r)
+        | ESubst (p, va, b) => fm (local_env env (va, b)) p
+        | ELet (p, va, b) => fm (local_env env (va, b)) p
+        | EAnti (EVar v) => code TTruth_Expression env v
+        | _ => refuse "contains a formula whose variables are not checked"
+      and slot env u =
+        case u of
+          EVar v => code TTruth_Expression env v
+        | EInject (HQuote f) => fm env f
+        | _ => refuse "contains a computed formula code"
+      and stmt env st =
+        case st of
+          EInject (HA (ApStmt (th, ctx, u))) =>
+            ((case th of
+                EVar v => code TTheory env v
+              | EInject (HI _) => ()
+              | _ => refuse "contains a computed theory");
+             (case ctx of
+                EVar v => code TCtx env v
+              | EInject (HX (XCtx l)) => List.app (slot env) l
+              | _ => refuse "contains a computed context");
+             slot env u)
+        | _ => refuse "is not given literally"
+      val _ = stmt [] s
+    in
+      dedup_vars (List.map #1 (List.filter (fn (_, ty) => mem_ty ty code_sorts) (!uses)))
+    end
+  fun free_vars_cl (t: Class.Expression) : Variable list = free_vars_class [] t
+
+  (* Two-level stratification guard (FACTBOOK section 6, strata):
+     Verifies that an object-level class term or formula in Fm_0 (the pure
+     set/class language of T and F) contains no reflective node: reflection,
+     valuation, or syntactic side-condition nodes (TpHolds, TpFFI, TpIFV,
+     TpCtxIFV, EEval, EAnti, CpFV, CpCtxFV, CpEnc). Enforced on all
+     object-level definitions and on the axioms of class comprehension. *)
+  fun level_class (code_ok: Variable -> bool) (bound: Variable list) (t: Class.Expression) : bool =
+    case t of
+        EVar _ => true
+      | EInject (HC hc) =>
+          (case hc of
+             (* [WHY] D4: the binder payload is typed; comprehension, eps and iota are defined only
+                for type Class, so another type is not object-level. *)
+               CpKappa (Fm_TyBound_id (TyBound_id (TyVariable_id (w, bty), phi))) => bty = TClass andalso level_fm code_ok (w :: bound) phi
+             | CpEps (Fm_TyBound_id (TyBound_id (TyVariable_id (w, bty), phi))) => bty = TClass andalso level_fm code_ok (w :: bound) phi
+             | CpEpsClass (Fm_TyBound_id (TyBound_id (TyVariable_id (w, bty), phi))) => bty = TClass andalso level_fm code_ok (w :: bound) phi
+             (* a defined binder is object-level when it is registered (D11 option 2) *)
+             | CpBinder (name, Fm_TyBound_id (TyBound_id (TyVariable_id (w, bty), phi))) =>
+                 bty = TClass andalso is_binder_symbol name andalso level_fm code_ok (w :: bound) phi
+             | CpSymbol (_, _, vals) =>
+                 List.all
+                   (fn EInject (HLO (VClass c)) => level_class code_ok bound c
+                     | EInject (HLO (VTruth p)) => level_fm code_ok bound p
+                     | _ => false)
+                   vals
+             | _ => false)
+      | EIf (p, a, b) =>
+          level_fm code_ok bound p andalso level_class code_ok bound a andalso level_class code_ok bound b
+      | ESubst (ct, EInject (HLO (VClass repl_c)), w) =>
+          level_class code_ok bound repl_c andalso level_class code_ok (w :: bound) ct
+      | ESubst (ct, EInject (HLO (VTruth repl_f)), w) =>
+          level_fm code_ok bound repl_f andalso level_class code_ok (w :: bound) ct
+      | ELet (ct, EInject (HLO (VClass repl_c)), w) =>
+          level_class code_ok bound repl_c andalso level_class code_ok (w :: bound) ct
+      | ELet (ct, EInject (HLO (VTruth repl_f)), w) =>
+          level_fm code_ok bound repl_f andalso level_class code_ok (w :: bound) ct
+      | EAnti (EVar v) => code_ok v andalso not (mem_var v bound)
+      | _ => false
+
+  and level_fm (code_ok: Variable -> bool) (bound: Variable list) (f: Truth.Expression) : bool =
+    case f of
+        EVar _ => true
+      | EInject (HP hp) =>
+          (case hp of
+               TpBot => true
+             | TpTop => true
+             | TpNeg p => level_fm code_ok bound p
+             | TpImpl (p, q) => level_fm code_ok bound p andalso level_fm code_ok bound q
+             | TpIff (p, q) => level_fm code_ok bound p andalso level_fm code_ok bound q
+             | TpAnd (p, q) => level_fm code_ok bound p andalso level_fm code_ok bound q
+             | TpOr (p, q) => level_fm code_ok bound p andalso level_fm code_ok bound q
+             | TpFora (Fm_TyBound_id (TyBound_id (TyVariable_id (w, _), p))) => level_fm code_ok (w :: bound) p
+             | TpExis (Fm_TyBound_id (TyBound_id (TyVariable_id (w, _), p))) => level_fm code_ok (w :: bound) p
+             | TpBinder (name, Fm_TyBound_id (TyBound_id (TyVariable_id (w, bty), p))) =>
+                 bty = TClass andalso is_binder_symbol name andalso level_fm code_ok (w :: bound) p
+             | TpIn (a, b) => level_class code_ok bound a andalso level_class code_ok bound b
+             | TpSymbol (_, _, vals) =>
+                 List.all
+                   (fn EInject (HLO (VClass c)) => level_class code_ok bound c
+                     | EInject (HLO (VTruth p)) => level_fm code_ok bound p
+                     | _ => false)
+                   vals
+             | TpHolds _ => false
+             | TpFFI _ => false
+             | TpIFV _ => false
+             | TpCtxIFV _ => false)
+      | EIf (p, q, r) =>
+          level_fm code_ok bound p andalso level_fm code_ok bound q andalso level_fm code_ok bound r
+      | ESubst (p, EInject (HLO (VClass repl_c)), w) =>
+          level_class code_ok bound repl_c andalso level_fm code_ok (w :: bound) p
+      | ESubst (p, EInject (HLO (VTruth repl_f)), w) =>
+          level_fm code_ok bound repl_f andalso level_fm code_ok (w :: bound) p
+      | ELet (p, EInject (HLO (VClass repl_c)), w) =>
+          level_class code_ok bound repl_c andalso level_fm code_ok (w :: bound) p
+      | ELet (p, EInject (HLO (VTruth repl_f)), w) =>
+          level_fm code_ok bound repl_f andalso level_fm code_ok (w :: bound) p
+      | EAnti (EVar v) => code_ok v andalso not (mem_var v bound)
+      | _ => false
+
+  val is_object_level_class0 : Class.Expression -> bool = level_class (fn _ => false) []
+  val is_object_level_fm0 : Truth.Expression -> bool = level_fm (fn _ => false) []
+  (* [WHY] Fm_0+ (PLAN_9 section 1.4, #8239; mktd1_model.tex, "Schematic formulas"): the only
+     reflective nodes are [[v]] with v free: no binder around it has the name v, whatever its sort.
+     Then the value of the quotation at an R-assignment is a formula of Fm_0. With v bound inside,
+     as in forall (psi : Fm). [[psi]], the value would keep the reflective node. The first
+     argument says which v are admitted at the place where the formula is spliced (04_subst.ML). *)
+  fun is_schematic_level_fm0 (code_ok: Variable -> bool) : Truth.Expression -> bool = level_fm code_ok []
+  fun is_schematic_level_class0 (code_ok: Variable -> bool) : Class.Expression -> bool = level_class code_ok []
+
+  (* [WHY] SOUNDNESS (#8260, closes the obligation of #8161; docs/models/mktd1_model.tex,
+     "Restriction R and the fragment L_R"): the valuation V(e, rho) is defined only on L_R. The
+     walk below accepts an expression only when
+     (1) every syntax-valued expression is a variable, a literal quotation, a literal context, a
+         conditional or a let/substitution of these, and every antiquotation is [[v]] for a
+         variable v or the quotation of an object-level tree;
+     (2) eval returns a class or a formula, never syntax, and its argument is certified: it
+         denotes an object-level tree under every R-assignment (a variable, the quotation of a
+         tree of Fm_0+ or Class_0+, or a conditional or let of certified codes);
+     (3) a let or explicit substitution of a syntax variable binds it to a certified code, and an
+         explicit substitution of x does not cross a quotation in which x occurs free.
+     Binder type annotations are not walked: V never evaluates them. sv lists the variables
+     bound by an explicit substitution around the current place. *)
+  local
+    fun lr_refuse why = raise KernelDefinitionError ("outside the fragment L_R: " ^ why ^ " (#8260)")
+    fun drop w sv = List.filter (fn v => not (Variable_eq v w)) sv
+    fun no_cross sv fvs =
+      if List.exists (fn v => mem_var v fvs) sv
+      then lr_refuse "an explicit substitution crosses a quotation in which its variable occurs free"
+      else ()
+    fun splice_f (EVar _) = ()
+      | splice_f (EInject (HQuote f)) =
+          if is_object_level_fm0 f then () else lr_refuse "an antiquotation splices a reflective formula"
+      | splice_f _ = lr_refuse "a computed antiquotation"
+    fun splice_c (EVar _) = ()
+      | splice_c (EInject (HQuote t)) =
+          if is_object_level_class0 t then () else lr_refuse "an antiquotation splices a reflective class term"
+      | splice_c _ = lr_refuse "a computed antiquotation"
+    fun theory (EVar _) = ()
+      | theory (EInject (HI _)) = ()
+      | theory _ = lr_refuse "a computed theory"
+  in
+    fun lr_fm_in sv (f: Truth.Expression) : unit =
+      case f of
+        EVar _ => ()
+      | EInject (HP hp) =>
+          (case hp of
+             TpBot => ()
+           | TpTop => ()
+           | TpNeg p => lr_fm_in sv p
+           | TpImpl (p, q) => (lr_fm_in sv p; lr_fm_in sv q)
+           | TpIff (p, q) => (lr_fm_in sv p; lr_fm_in sv q)
+           | TpAnd (p, q) => (lr_fm_in sv p; lr_fm_in sv q)
+           | TpOr (p, q) => (lr_fm_in sv p; lr_fm_in sv q)
+           | TpFora b => lr_binder sv b
+           | TpExis b => lr_binder sv b
+           | TpBinder (_, b) => lr_binder sv b
+           | TpIn (a, b) => (lr_cl_in sv a; lr_cl_in sv b)
+           | TpSymbol (_, _, vals) => List.app (lr_lo_in sv) vals
+           | TpHolds st => lr_stmt sv st
+           | TpFFI (t1, t2, _) => (lr_term sv t1; lr_term sv t2)
+           | TpIFV (_, t) => lr_term sv t
+           | TpCtxIFV (_, va) => lr_lo_in sv va)
+      | EIf (p, q, r) => (lr_fm_in sv p; lr_fm_in sv q; lr_fm_in sv r)
+      | ESubst (p, va, x) => (lr_bind sv va; lr_fm_in (x :: sv) p)
+      | ELet (p, va, x) => (lr_bind sv va; lr_fm_in (drop x sv) p)
+      | EAnti u => splice_f u
+      | EEval u => lr_cert_f sv u
+      | _ => lr_refuse "a formula of an unknown form"
+    and lr_cl_in sv (t: Class.Expression) : unit =
+      case t of
+        EVar _ => ()
+      | EInject (HC hc) =>
+          (case hc of
+             CpKappa b => lr_binder sv b
+           | CpEps b => lr_binder sv b
+           | CpEpsClass b => lr_binder sv b
+           | CpBinder (_, b) => lr_binder sv b
+           | CpSymbol (_, _, vals) => List.app (lr_lo_in sv) vals
+           | CpEnc va => lr_lo_in sv va
+           | CpFV t' => lr_term sv t'
+           | CpCtxFV c => lr_ctx_in sv c)
+      | EIf (p, a, b) => (lr_fm_in sv p; lr_cl_in sv a; lr_cl_in sv b)
+      | ESubst (c, va, x) => (lr_bind sv va; lr_cl_in (x :: sv) c)
+      | ELet (c, va, x) => (lr_bind sv va; lr_cl_in (drop x sv) c)
+      | EAnti u => splice_c u
+      | EEval u => lr_cert_c sv u
+      | _ => lr_refuse "a class term of an unknown form"
+    and lr_binder sv (Fm_TyBound_id (TyBound_id (TyVariable_id (w, _), p))) = lr_fm_in (drop w sv) p
+    (* item (1): syntax-valued formula and class codes *)
+    and lr_fcode sv (u: Truth.Expression expression) : unit =
+      case u of
+        EVar _ => ()
+      | EInject (HQuote f) => (no_cross sv (free_vars_fm f); lr_fm_in [] f)
+      | EIf (p, a, b) => (lr_fm_in sv p; lr_fcode sv a; lr_fcode sv b)
+      | ESubst (a, va, x) => (lr_bind sv va; lr_fcode (x :: sv) a)
+      | ELet (a, va, x) => (lr_bind sv va; lr_fcode (drop x sv) a)
+      | EEval _ => lr_refuse "eval returns a formula code"
+      | EAnti _ => lr_refuse "a computed antiquotation"
+      | _ => lr_refuse "a formula code of an unknown form"
+    and lr_ccode sv (u: Class.Expression expression) : unit =
+      case u of
+        EVar _ => ()
+      | EInject (HQuote t) => (no_cross sv (free_vars_cl t); lr_cl_in [] t)
+      | EIf (p, a, b) => (lr_fm_in sv p; lr_ccode sv a; lr_ccode sv b)
+      | ESubst (a, va, x) => (lr_bind sv va; lr_ccode (x :: sv) a)
+      | ELet (a, va, x) => (lr_bind sv va; lr_ccode (drop x sv) a)
+      | EEval _ => lr_refuse "eval returns a class code"
+      | EAnti _ => lr_refuse "a computed antiquotation"
+      | _ => lr_refuse "a class code of an unknown form"
+    (* items (2) and (3): certified codes denote object-level trees under R-assignments *)
+    and lr_cert_f sv (u: Truth.Expression expression) : unit =
+      case u of
+        EVar _ => ()
+      | EInject (HQuote f) =>
+          if is_schematic_level_fm0 (fn _ => true) f then no_cross sv (free_vars_fm f)
+          else lr_refuse "eval or a syntax binding takes the quotation of a reflective formula"
+      | EIf (p, a, b) => (lr_fm_in sv p; lr_cert_f sv a; lr_cert_f sv b)
+      | ESubst (a, va, x) => (lr_bind sv va; lr_cert_f (x :: sv) a)
+      | ELet (a, va, x) => (lr_bind sv va; lr_cert_f (drop x sv) a)
+      | _ => lr_refuse "eval or a syntax binding takes a formula code that is not certified object-level"
+    and lr_cert_c sv (u: Class.Expression expression) : unit =
+      case u of
+        EVar _ => ()
+      | EInject (HQuote t) =>
+          if is_schematic_level_class0 (fn _ => true) t then no_cross sv (free_vars_cl t)
+          else lr_refuse "eval or a syntax binding takes the quotation of a reflective class term"
+      | EIf (p, a, b) => (lr_fm_in sv p; lr_cert_c sv a; lr_cert_c sv b)
+      | ESubst (a, va, x) => (lr_bind sv va; lr_cert_c (x :: sv) a)
+      | ELet (a, va, x) => (lr_bind sv va; lr_cert_c (drop x sv) a)
+      | _ => lr_refuse "eval or a syntax binding takes a class code that is not certified object-level"
+    and lr_cert_ctx sv (c: Ctx.Expression) : unit =
+      case c of
+        EVar _ => ()
+      | EInject (HX (XCtx l)) => List.app (lr_cert_f sv) l
+      | _ => lr_refuse "a syntax binding takes a computed context"
+    (* the value of a let or explicit substitution *)
+    and lr_bind sv (va: Large.Obj.Expression) : unit =
+      case va of
+        EInject (HLO (VClass c)) => lr_cl_in sv c
+      | EInject (HLO (VTruth p)) => lr_fm_in sv p
+      | EInject (HLO (VClass_Expression ce)) => lr_cert_c sv ce
+      | EInject (HLO (VTruth_Expression fe)) => lr_cert_f sv fe
+      | EInject (HLO (VSmall_Obj (EInject (HSO (SDpCtx c))))) => lr_cert_ctx sv c
+      | EInject (HLO (VTheory th)) => theory th
+      | _ => lr_refuse "a let or substitution binds a value of an unknown sort"
+    and lr_lo_in sv (va: Large.Obj.Expression) : unit =
+      case va of
+        EVar _ => ()
+      | EInject (HLO (VClass c)) => lr_cl_in sv c
+      | EInject (HLO (VTruth p)) => lr_fm_in sv p
+      | EInject (HLO (VClass_Expression ce)) => lr_ccode sv ce
+      | EInject (HLO (VTruth_Expression fe)) => lr_fcode sv fe
+      | EInject (HLO (VSmall_Obj (EInject (HSO (SDpCtx c))))) => lr_ctx_in sv c
+      | EInject (HLO (VTheory th)) => theory th
+      | _ => lr_refuse "an object of an unknown sort"
+    and lr_term sv (t: Large.Term.Expression) : unit =
+      case t of
+        EVar _ => ()
+      | EInject (HLT (VTruth fe)) => lr_fcode sv fe
+      | EInject (HLT (VClass ce)) => lr_ccode sv ce
+      | _ => lr_refuse "a syntactic argument of an unknown form"
+    and lr_ctx_in sv (c: Ctx.Expression) : unit =
+      case c of
+        EVar _ => ()
+      | EInject (HX (XCtx l)) => List.app (lr_fcode sv) l
+      | _ => lr_refuse "a computed context"
+    and lr_stmt sv (st: Stmt.Expression) : unit =
+      case st of
+        EVar _ => ()
+      | EInject (HA (ApStmt (th, c, u))) => (theory th; lr_ctx_in sv c; lr_fcode sv u)
+      | _ => lr_refuse "a computed statement"
+  end
+  val lr_fm : Truth.Expression -> unit = lr_fm_in []
+  val lr_cl : Class.Expression -> unit = lr_cl_in []
+  val lr_lo : Large.Obj.Expression -> unit = lr_lo_in []
+  val lr_ctx : Ctx.Expression -> unit = lr_ctx_in []
+  val lr_fcode : Truth.Expression expression -> unit = lr_fcode []
+
+  fun same_class_head (lhs_sample: Class.Expression) (t: Class.Expression) : bool =
+    case (lhs_sample, t) of
+        (EInject (HC hc1), EInject (HC hc2)) =>
+          (case (hc1, hc2) of
+               (CpSymbol (s1, _, _), CpSymbol (s2, _, _)) => s1 = s2
+             | _ => lhs_sample = t)
+      | _ => lhs_sample = t
+
+  fun class_contains_class (target: Class.Expression) (t: Class.Expression) : bool =
+    if same_class_head target t then true
+    else
+      case t of
+          EInject (HC hc) =>
+            (case hc of
+                 CpKappa (Fm_TyBound_id (TyBound_id (_, phi))) => truth_contains_class target phi
+               | CpEps (Fm_TyBound_id (TyBound_id (_, phi))) => truth_contains_class target phi
+               | CpEpsClass (Fm_TyBound_id (TyBound_id (_, phi))) => truth_contains_class target phi
+               | CpBinder (_, Fm_TyBound_id (TyBound_id (_, phi))) => truth_contains_class target phi
+               | CpSymbol (_, _, vals) =>
+                   List.exists
+                     (fn EInject (HLO (VClass c)) => class_contains_class target c
+                       | EInject (HLO (VTruth p)) => truth_contains_class target p
+                       | _ => false)
+                     vals
+               | _ => false)
+        | EIf (p, a, b) =>
+            truth_contains_class target p orelse class_contains_class target a orelse class_contains_class target b
+        | ESubst (ct, EInject (HLO (VClass repl_c)), _) =>
+            class_contains_class target repl_c orelse class_contains_class target ct
+        | ESubst (ct, EInject (HLO (VTruth repl_f)), _) =>
+            truth_contains_class target repl_f orelse class_contains_class target ct
+        | ESubst (ct, _, _) =>
+            class_contains_class target ct
+        | ELet (ct, EInject (HLO (VClass repl_c)), _) =>
+            class_contains_class target repl_c orelse class_contains_class target ct
+        | ELet (ct, EInject (HLO (VTruth repl_f)), _) =>
+            truth_contains_class target repl_f orelse class_contains_class target ct
+        | ELet (ct, _, _) =>
+            class_contains_class target ct
+        | _ => false
+
+  and truth_contains_class (target: Class.Expression) (f: Truth.Expression) : bool =
+    case f of
+        EInject (HP hp) =>
+          (case hp of
+               TpNeg p => truth_contains_class target p
+             | TpImpl (p, q) => truth_contains_class target p orelse truth_contains_class target q
+             | TpIff (p, q) => truth_contains_class target p orelse truth_contains_class target q
+             | TpAnd (p, q) => truth_contains_class target p orelse truth_contains_class target q
+             | TpOr (p, q) => truth_contains_class target p orelse truth_contains_class target q
+             | TpFora (Fm_TyBound_id (TyBound_id (_, p))) => truth_contains_class target p
+             | TpExis (Fm_TyBound_id (TyBound_id (_, p))) => truth_contains_class target p
+             | TpBinder (_, Fm_TyBound_id (TyBound_id (_, p))) => truth_contains_class target p
+             | TpIn (a, b) => class_contains_class target a orelse class_contains_class target b
+             | TpSymbol (_, _, vals) =>
+                 List.exists
+                   (fn EInject (HLO (VClass c)) => class_contains_class target c
+                     | EInject (HLO (VTruth p)) => truth_contains_class target p
+                     | _ => false)
+                   vals
+             | _ => false)
+      | EIf (p, q, r) =>
+          truth_contains_class target p orelse truth_contains_class target q orelse truth_contains_class target r
+      | ESubst (p, EInject (HLO (VClass repl_c)), _) =>
+          class_contains_class target repl_c orelse truth_contains_class target p
+      | ESubst (p, EInject (HLO (VTruth repl_f)), _) =>
+          truth_contains_class target repl_f orelse truth_contains_class target p
+      | ESubst (p, _, _) =>
+          truth_contains_class target p
+      | ELet (p, EInject (HLO (VClass repl_c)), _) =>
+          class_contains_class target repl_c orelse truth_contains_class target p
+      | ELet (p, EInject (HLO (VTruth repl_f)), _) =>
+          truth_contains_class target repl_f orelse truth_contains_class target p
+      | ELet (p, _, _) =>
+          truth_contains_class target p
+      | _ => false
+
+  (* [WHY] Definition identity is the head constructor, not the choice of formal
+     parameters. In particular renamed equality parameters cannot define Eq twice. *)
+  fun same_pred_head (lhs_sample: Truth.Expression) (f: Truth.Expression) : bool =
+    case (lhs_sample, f) of
+        (EInject (HP hp1), EInject (HP hp2)) =>
+          (case (hp1, hp2) of
+               (TpSymbol (s1, _, _), TpSymbol (s2, _, _)) => s1 = s2
+             | _ => lhs_sample = f)
+      | _ => lhs_sample = f
+
+  fun class_contains_pred_head (lhs_sample: Truth.Expression) (t: Class.Expression) : bool =
+    case t of
+        EInject (HC hc) =>
+          (case hc of
+               CpKappa (Fm_TyBound_id (TyBound_id (_, phi))) => truth_contains_pred_head lhs_sample phi
+             | CpEps (Fm_TyBound_id (TyBound_id (_, phi))) => truth_contains_pred_head lhs_sample phi
+             | CpEpsClass (Fm_TyBound_id (TyBound_id (_, phi))) => truth_contains_pred_head lhs_sample phi
+             | CpBinder (_, Fm_TyBound_id (TyBound_id (_, phi))) => truth_contains_pred_head lhs_sample phi
+             | CpSymbol (_, _, vals) =>
+                 List.exists
+                   (fn EInject (HLO (VClass c)) => class_contains_pred_head lhs_sample c
+                     | EInject (HLO (VTruth p)) => truth_contains_pred_head lhs_sample p
+                     | _ => false)
+                   vals
+             | _ => false)
+      | EIf (p, a, b) =>
+          truth_contains_pred_head lhs_sample p orelse
+          class_contains_pred_head lhs_sample a orelse
+          class_contains_pred_head lhs_sample b
+      | ESubst (ct, EInject (HLO (VClass repl_c)), _) =>
+          class_contains_pred_head lhs_sample repl_c orelse class_contains_pred_head lhs_sample ct
+      | ESubst (ct, EInject (HLO (VTruth repl_f)), _) =>
+          truth_contains_pred_head lhs_sample repl_f orelse class_contains_pred_head lhs_sample ct
+      | ESubst (ct, _, _) =>
+          class_contains_pred_head lhs_sample ct
+      | ELet (ct, EInject (HLO (VClass repl_c)), _) =>
+          class_contains_pred_head lhs_sample repl_c orelse class_contains_pred_head lhs_sample ct
+      | ELet (ct, EInject (HLO (VTruth repl_f)), _) =>
+          truth_contains_pred_head lhs_sample repl_f orelse class_contains_pred_head lhs_sample ct
+      | ELet (ct, _, _) =>
+          class_contains_pred_head lhs_sample ct
+      | _ => false
+
+  and truth_contains_pred_head (lhs_sample: Truth.Expression) (f: Truth.Expression) : bool =
+    if same_pred_head lhs_sample f then true
+    else
+      case f of
+          EInject (HP hp) =>
+            (case hp of
+                 TpNeg p => truth_contains_pred_head lhs_sample p
+               | TpImpl (p, q) => truth_contains_pred_head lhs_sample p orelse truth_contains_pred_head lhs_sample q
+               | TpIff (p, q) => truth_contains_pred_head lhs_sample p orelse truth_contains_pred_head lhs_sample q
+               | TpAnd (p, q) => truth_contains_pred_head lhs_sample p orelse truth_contains_pred_head lhs_sample q
+               | TpOr (p, q) => truth_contains_pred_head lhs_sample p orelse truth_contains_pred_head lhs_sample q
+               | TpFora (Fm_TyBound_id (TyBound_id (_, p))) => truth_contains_pred_head lhs_sample p
+               | TpExis (Fm_TyBound_id (TyBound_id (_, p))) => truth_contains_pred_head lhs_sample p
+               | TpBinder (_, Fm_TyBound_id (TyBound_id (_, p))) => truth_contains_pred_head lhs_sample p
+               | TpIn (a, b) => class_contains_pred_head lhs_sample a orelse class_contains_pred_head lhs_sample b
+               | TpSymbol (_, _, vals) =>
+                   List.exists
+                     (fn EInject (HLO (VClass c)) => class_contains_pred_head lhs_sample c
+                       | EInject (HLO (VTruth p)) => truth_contains_pred_head lhs_sample p
+                       | _ => false)
+                     vals
+               | _ => false)
+        | EIf (p, q, r) =>
+            truth_contains_pred_head lhs_sample p orelse
+            truth_contains_pred_head lhs_sample q orelse
+            truth_contains_pred_head lhs_sample r
+        | ESubst (p, EInject (HLO (VClass repl_c)), _) =>
+            class_contains_pred_head lhs_sample repl_c orelse truth_contains_pred_head lhs_sample p
+        | ESubst (p, EInject (HLO (VTruth repl_f)), _) =>
+            truth_contains_pred_head lhs_sample repl_f orelse truth_contains_pred_head lhs_sample p
+        | ESubst (p, _, _) =>
+            truth_contains_pred_head lhs_sample p
+        | ELet (p, EInject (HLO (VClass repl_c)), _) =>
+            class_contains_pred_head lhs_sample repl_c orelse truth_contains_pred_head lhs_sample p
+        | ELet (p, EInject (HLO (VTruth repl_f)), _) =>
+            truth_contains_pred_head lhs_sample repl_f orelse truth_contains_pred_head lhs_sample p
+        | ELet (p, _, _) =>
+            truth_contains_pred_head lhs_sample p
+        | _ => false
+
+  fun is_bare_var_class (EVar _) : bool = true
+    | is_bare_var_class _ = false
+
+  fun all_bare_vars_class (ts: Class.Expression list) : bool =
+    List.all is_bare_var_class ts
+
+  fun all_lo_bare_vars (vals: Large.Obj.Expression list) : bool =
+    List.all (fn EInject (HLO (VClass (EVar _))) => true | _ => false) vals
+
+  fun is_pred_head_registered (lhs_sample: Truth.Expression) : bool =
+    List.exists
+      (fn (_, c) => case #kind c of
+         PredDef {lhs, ...} => same_pred_head lhs_sample lhs
+       | _ => false) (!registry)
+
+  fun is_class_head_registered (lhs_sample: Class.Expression) : bool =
+    List.exists
+      (fn (_, c) => case #kind c of
+         ClassDef {lhs, ...} => same_class_head lhs_sample lhs
+       | MembershipClassDef {lhs_class, ...} => same_class_head lhs_sample lhs_class
+       | _ => false) (!registry)
+
+  fun is_user_pred_symbol_registered (sym: string) : bool =
+    is_pred_head_registered (EInject (HP (TpSymbol (sym, false, []))))
+
+  fun is_user_class_symbol_registered (sym: string) : bool =
+    is_class_head_registered (EInject (HC (CpSymbol (sym, false, []))))
+
+  fun validate_pred_lhs_head (name: string) (lhs_expr: Truth.Expression) : unit =
+    case lhs_expr of
+        EInject (HP hp) =>
+          (case hp of
+               TpSymbol (sym, _, vals) =>
+                 if String.size sym = 0 then
+                   raise KernelDefinitionError ("Predicate definition '" ^ name ^ "' has empty symbol name.")
+                 else if is_user_pred_symbol_registered sym then
+                   raise KernelDefinitionError ("Predicate symbol '" ^ sym ^ "' is already defined.")
+                 else if all_lo_bare_vars vals then ()
+                 else raise KernelDefinitionError ("Predicate definition '" ^ name ^ "' LHS arguments must be variables.")
+             | _ =>
+                 raise KernelDefinitionError ("Predicate definition '" ^ name ^ "' LHS must be a definable predicate head, not a logical connective or primitive membership.")
+          )
+      | _ =>
+          raise KernelDefinitionError ("Predicate definition '" ^ name ^ "' LHS must be an atomic predicate head.")
+
+  fun validate_class_lhs_head (name: string) (lhs_expr: Class.Expression) : unit =
+    case lhs_expr of
+        EInject (HC hc) =>
+          (case hc of
+               CpSymbol (sym, _, vals) =>
+                 if String.size sym = 0 then
+                   raise KernelDefinitionError ("Class definition '" ^ name ^ "' has empty symbol name.")
+                 else if is_user_class_symbol_registered sym then
+                   raise KernelDefinitionError ("Class symbol '" ^ sym ^ "' is already defined.")
+                 else if all_lo_bare_vars vals then ()
+                 else raise KernelDefinitionError ("Class definition '" ^ name ^ "' LHS arguments must be variables.")
+             | _ =>
+                 raise KernelDefinitionError ("Class definition '" ^ name ^ "' LHS must be a class constant/operator head, not a binder or conditional.")
+          )
+      | _ =>
+          raise KernelDefinitionError ("Class definition '" ^ name ^ "' LHS must be a class constant/operator head, not a bare variable.")
+
+  fun lookup_raw (name: string) : def_cert option =
+    Option.map #2 (List.find (fn (nm, _) => nm = name) (!registry))
+
+  fun is_registered (name: string) : bool =
+    Option.isSome (lookup_raw name)
+
+  fun list_registered_names () : string list =
+    List.map #1 (!registry)
+
+  fun validate_name_and_vars (name: string) (all_lvars: Variable list) : unit =
+    if String.size name = 0 then
+      raise KernelDefinitionError "Definition name must not be empty."
+    else if is_registered name then
+      raise KernelDefinitionError ("Symbol/definition '" ^ name ^ "' is already registered.")
+    else if has_dup_lvars all_lvars then
+      raise KernelDefinitionError ("Definition '" ^ name ^ "' has duplicate parameter or bound variables.")
+    else ()
+
+  fun validate_lhs_and_rhs_vars (name: string) (param_vars: Variable list) (lhs_fvs: Variable list) (rhs_fvs: Variable list) : unit =
+    let
+      val missing_on_lhs = List.filter (fn pv => not (mem_var pv lhs_fvs)) param_vars
+      val extra_on_lhs = List.filter (fn lv => not (mem_var lv param_vars)) lhs_fvs
+      val extra_on_rhs = List.filter (fn rv => not (mem_var rv param_vars)) rhs_fvs
+    in
+      if not (List.null missing_on_lhs) then
+        raise KernelDefinitionError ("Definition '" ^ name ^ "' has formal parameter not occurring free on LHS.")
+      else if not (List.null extra_on_lhs) then
+        raise KernelDefinitionError ("Definition '" ^ name ^ "' has undeclared free variable on LHS.")
+      else if not (List.null extra_on_rhs) then
+        raise KernelDefinitionError ("Definition '" ^ name ^ "' is not closed: RHS contains free variable not present in LHS parameters.")
+      else ()
+    end
+
+  fun new_pred_definition {name, params, extra_bound, lhs, rhs} : def_cert =
+    let
+      val _ = validate_name_and_vars name (params @ extra_bound)
+      val param_vars = List.map lvar_to_var params
+      val param_terms = List.map (fn v => CEVar v) param_vars
+      val lhs_expr = lhs param_terms
+      val _ =
+        if is_pred_head_registered lhs_expr then
+          raise KernelDefinitionError ("Predicate head in '" ^ name ^ "' is already defined.")
+        else ()
+      val _ = validate_pred_lhs_head name lhs_expr
+      val rhs_expr = rhs param_terms extra_bound
+      (* [WHY] A registration callback can re-enter the store. Recheck freshness
+         after the last caller function, before admitting its sampled syntax. *)
+      val _ = validate_name_and_vars name (params @ extra_bound)
+      val _ =
+        if not (is_object_level_fm0 lhs_expr andalso is_object_level_fm0 rhs_expr) then
+          raise KernelDefinitionError ("Object-level predicate definition '" ^ name ^ "' must belong to Fm_0 (no reflective TpHolds/EEval/FFI/IFV).")
+        else ()
+      val lhs_fvs = dedup_vars (free_vars_truth [] lhs_expr)
+      val rhs_fvs = dedup_vars (free_vars_truth [] rhs_expr)
+      val _ = validate_lhs_and_rhs_vars name param_vars lhs_fvs rhs_fvs
+      val _ =
+        if truth_contains_pred_head lhs_expr rhs_expr then
+          raise KernelDefinitionError ("Circular / recursive predicate definition '" ^ name ^ "' is forbidden.")
+        else ()
+      val _ = if is_pred_head_registered lhs_expr then
+        raise KernelDefinitionError ("Definition head in '" ^ name ^ "' was registered by a callback.")
+        else ()
+      val cert : def_cert = {
+        name = name,
+        unchecked_assumption = NONE,
+        kind = PredDef {params = params, extra_bound = extra_bound, lhs = lhs_expr, rhs = rhs_expr}
+      }
+      val _ = registry := (!registry) @ [(name, cert)]
+    in
+      cert
+    end
+
+  fun new_class_definition {name, params, extra_bound, lhs, rhs} : def_cert =
+    let
+      val _ = validate_name_and_vars name (params @ extra_bound)
+      val param_vars = List.map lvar_to_var params
+      val param_terms = List.map (fn v => CEVar v) param_vars
+      val lhs_expr = lhs param_terms
+      val _ =
+        if is_class_head_registered lhs_expr then
+          raise KernelDefinitionError ("Class head in '" ^ name ^ "' is already defined.")
+        else ()
+      val _ = validate_class_lhs_head name lhs_expr
+      val rhs_expr = rhs param_terms extra_bound
+      (* [WHY] A registration callback can re-enter the store. Recheck freshness
+         after the last caller function, before admitting its sampled syntax. *)
+      val _ = validate_name_and_vars name (params @ extra_bound)
+      val _ =
+        if not (is_object_level_class0 lhs_expr andalso is_object_level_class0 rhs_expr) then
+          raise KernelDefinitionError ("Object-level class definition '" ^ name ^ "' must belong to Class_0/Fm_0 (no reflective TpHolds/EEval/FFI/IFV).")
+        else ()
+      val lhs_fvs = dedup_vars (free_vars_class [] lhs_expr)
+      val rhs_fvs = dedup_vars (free_vars_class [] rhs_expr)
+      val _ = validate_lhs_and_rhs_vars name param_vars lhs_fvs rhs_fvs
+      val _ =
+        if class_contains_class lhs_expr rhs_expr then
+          raise KernelDefinitionError ("Circular / recursive class definition '" ^ name ^ "' is forbidden.")
+        else ()
+      val _ = if is_class_head_registered lhs_expr then
+        raise KernelDefinitionError ("Definition head in '" ^ name ^ "' was registered by a callback.")
+        else ()
+      val cert : def_cert = {
+        name = name,
+        unchecked_assumption = NONE,
+        kind = ClassDef {params = params, extra_bound = extra_bound, lhs = lhs_expr, rhs = rhs_expr}
+      }
+      val _ = registry := (!registry) @ [(name, cert)]
+    in
+      cert
+    end
+
+  fun new_membership_class_definition {name, params, elem_var, extra_bound, lhs_class, rhs} : def_cert =
+    let
+      val _ = validate_name_and_vars name (params @ [elem_var] @ extra_bound)
+      val param_vars = List.map lvar_to_var params
+      val elem_v = lvar_to_var elem_var
+      val param_terms = List.map (fn v => CEVar v) param_vars
+      val elem_term = CEVar elem_v
+      val lhs_c = lhs_class param_terms
+      val _ =
+        if is_class_head_registered lhs_c then
+          raise KernelDefinitionError ("Class head in '" ^ name ^ "' is already defined.")
+        else ()
+      val _ = validate_class_lhs_head name lhs_c
+      val rhs_expr = rhs param_terms elem_term extra_bound
+      val _ = validate_name_and_vars name (params @ [elem_var] @ extra_bound)
+      val _ =
+        if not (is_object_level_class0 lhs_c andalso is_object_level_fm0 rhs_expr) then
+          raise KernelDefinitionError ("Object-level membership class definition '" ^ name ^ "' must belong to Class_0/Fm_0 (no reflective TpHolds/EEval/FFI/IFV).")
+        else ()
+      (* [WHY] Closure and nonrecursion alone admit forall x. x in C <-> Top,
+         including proper classes. User membership definitions must expose the
+         sethood restriction of class comprehension. Preserve only the exact
+         built-in omega formula, whose existence is part of the trusted theory. *)
+      fun is_member_guard (EInject h) =
+            (case destHPSet h of SOME candidate => candidate = elem_term | NONE => false)
+        | is_member_guard _ = false
+      val has_member_guard =
+        case rhs_expr of
+            EInject (HP (TpAnd (left, right))) => is_member_guard left orelse is_member_guard right
+          | _ => false
+      val is_core_omega = name = "def_omega" andalso List.null params andalso
+        lhs_c = EInject (CHOmega) andalso
+        (case extra_bound of
+            [q] => rhs_expr = Fora (TyVariable_id (q, TClass))
+              (Impl (EInject (HPInd (EVar q))) (In elem_term (EVar q)))
+          | _ => false)
+      val _ = if has_member_guard orelse is_core_omega then ()
+              else raise KernelDefinitionError
+                ("Membership definition '" ^ name ^ "' requires Set(element) as a top-level conjunct.")
+      val lhs_fvs = dedup_vars (free_vars_class [] lhs_c)
+      val rhs_fvs = dedup_vars (free_vars_truth [] rhs_expr)
+      val _ = validate_lhs_and_rhs_vars name param_vars lhs_fvs (List.filter (fn v => not (Variable_eq v elem_v)) rhs_fvs)
+      val _ =
+        if truth_contains_class lhs_c rhs_expr then
+          raise KernelDefinitionError ("Circular / recursive membership class definition '" ^ name ^ "' is forbidden.")
+        else ()
+      val _ = if is_class_head_registered lhs_c then
+        raise KernelDefinitionError ("Definition head in '" ^ name ^ "' was registered by a callback.")
+        else ()
+      val cert : def_cert = {
+        name = name,
+        unchecked_assumption = NONE,
+        kind = MembershipClassDef {
+          params = params,
+          elem_var = elem_var,
+          extra_bound = extra_bound,
+          lhs_class = lhs_c,
+          rhs = rhs_expr
+        }
+      }
+      val _ = registry := (!registry) @ [(name, cert)]
+    in
+      cert
+    end
+
+  (* [WHY] A GeneralDef is not checked for conservativity: its closed body is emitted
+     as a theorem by PKernelDef_prf, so it is an axiom schema in all but name (a body
+     FBot would make the kernel inconsistent).  The names allowed to use it are therefore
+     fixed here, inside the kernel: adding one is a reviewed kernel change, never a side
+     effect of loading a theory file.  Every name below is an UNCHECKED POSTULATE of the
+     MKTD1-theory; reports must not call the corresponding entries "verified". *)
+  val general_definition_allowlist : string list =
+    [ (* conditional def_class_conditional; the conditionals over types left this list on 2026-12-05 (#8183): they are theorems
+         derived from rule IfDef (mktd1/library/type_conditionals.ML) *)
+      "def_class_conditional",
+      (* thm_sigma_model left this list on 2026-11-28: it is an object-level theorem (mktd1/library/family_models.ML). *)
+      (* reflective principles; the one for class comprehension left this list on 2026-12-13 (#8241): its
+         content is thm_class_comprehension_at_class, a theorem (mktd1/library/epsilon_quantifiers.ML) *)
+      "axm_meta_instantiation", "axm_meta_generalisation", "axm_meta_conecessitation",
+      "def_at_most_one_binder", "def_exists_unique_binder",
+      (* thm_loeb / thm_second_incompleteness are POSTULATED here, not derived (2026-11-24 audit) *)
+      "thm_loeb", "thm_second_incompleteness" ]
+
+  fun new_general_definition {name, bound_vars, body} : def_cert =
+    let
+      val _ =
+        if List.exists (fn n => n = name) general_definition_allowlist then ()
+        else raise KernelDefinitionError
+          ("General definition '" ^ name ^ "' is not in the kernel allowlist: an unchecked closed body is an axiom (06_definitions.ML).")
+      val _ = validate_name_and_vars name bound_vars
+      val b_vars = List.map lvar_to_var bound_vars
+      val fm = body bound_vars
+      val _ = validate_name_and_vars name bound_vars
+      (* [WHY] #8112: the body must be closed by its own quantifiers; counting the names in
+         bound_vars as bound accepted a body in which a listed variable was never bound *)
+      val fvs = dedup_vars (free_vars_truth [] fm)
+      val _ =
+        if not (List.null fvs) then
+          raise KernelDefinitionError ("General definition '" ^ name ^ "' is not closed: free variables remain.")
+        else ()
+      val cert : def_cert = {
+        name = name,
+        unchecked_assumption = SOME name,
+        kind = GeneralDef {bound_vars = bound_vars, body = body}
+      }
+      val _ = registry := (!registry) @ [(name, cert)]
+    in
+      cert
+    end
+
+  (* [WHY] Generators that run over every registered name (mktd1/library/def_generators_apply.ML) must
+     skip aliases: an alias is the same definition, and its generated lemma was proved again and
+     shown under the alias name (outline_mktd1, operator 2026-12-05). *)
+  val alias_names : string list ref = ref []
+  fun is_alias (n: string) : bool = List.exists (fn a => a = n) (!alias_names)
+
+  fun register_alias (alias_name: string) (c: def_cert) : def_cert =
+    let
+      val _ =
+        if String.size alias_name = 0 then
+          raise KernelDefinitionError "Alias name must not be empty."
+        else if is_registered alias_name then
+          raise KernelDefinitionError ("Symbol/definition '" ^ alias_name ^ "' is already registered.")
+        else ()
+      (* [WHY] Aliases must preserve the canonical postulate dependency, even
+         through multiple aliases; a new display name is not a checked proof. *)
+      val cert : def_cert = {name = alias_name, kind = #kind c,
+                            unchecked_assumption = #unchecked_assumption c}
+      val _ = registry := (!registry) @ [(alias_name, cert)]
+      val _ = alias_names := alias_name :: !alias_names
+    in
+      cert
+    end
+
+  fun lookup_cert (name: string) : def_cert =
+    case lookup_raw name of
+        SOME c => c
+      | NONE => raise KernelDefinitionError ("Unregistered kernel definition: " ^ name)
+
+  fun def_unchecked_assumption (c: def_cert) = #unchecked_assumption c
+
+  fun def_name (c: def_cert) : string = #name c
+
+  (* Read the stored, validated left side; never invoke a registration callback. *)
+  fun def_named_head (cert:def_cert) =
+    let fun operator (EInject (HC (CpSymbol (s,_,args)))) =
+              SOME (PrintOccurrence.Operator,s,length args)
+          | operator _ = NONE
+    in case #kind cert of
+        PredDef {lhs=EInject (HP (TpSymbol (s,_,args))),...} =>
+          SOME (PrintOccurrence.Predicate,s,length args)
+      | ClassDef {lhs,...} => operator lhs
+      | MembershipClassDef {lhs_class,...} => operator lhs_class
+      | _ => NONE
+    end
+
+  fun def_arity (c: def_cert) : int =
+    case #kind c of
+        PredDef r => List.length (#params r)
+      | ClassDef r => List.length (#params r)
+      | MembershipClassDef r => List.length (#params r)
+      | GeneralDef r => List.length (#bound_vars r)
+
+  fun def_total_bound (c: def_cert) : int =
+    case #kind c of
+        PredDef r => List.length (#params r) + List.length (#extra_bound r)
+      | ClassDef r => List.length (#params r) + List.length (#extra_bound r)
+      | MembershipClassDef r => List.length (#params r) + 1 + List.length (#extra_bound r)
+      | GeneralDef r => List.length (#bound_vars r)
+
+  fun def_is_predicate (c: def_cert) : bool =
+    case #kind c of
+        PredDef _ => true
+      | _ => false
+
+  fun wrap_foralls ([] : Variable list) (body: Truth.Expression) : Truth.Expression = body
+    | wrap_foralls (v :: rest) (body: Truth.Expression) =
+        Fora (TyVariable_id (v, TClass)) (wrap_foralls rest body)
+
+  (* [WHY] Ordinary definition callbacks are evaluated exactly once, before
+     validation. Certificates retain only those checked ASTs. Instantiation is
+     an injective simultaneous renaming of all occurrences and binders, never
+     another invocation of caller code. A target colliding with an unlisted
+     internal name is refused rather than captured. *)
+  fun definition_renaming from_vars to_vars =
+    let
+      val pairs = ListPair.zip (List.map lvar_to_var from_vars, List.map lvar_to_var to_vars)
+      val targets = List.map #2 pairs
+    in
+      fn v => case List.find (fn (old, _) => Variable_eq old v) pairs of
+          SOME (_, replacement) => replacement
+        | NONE => if mem_var v targets then
+            raise KernelDefinitionError "Definition instantiation would capture an internal variable."
+          else v
+    end
+
+  fun rename_class (rv: Variable -> Variable) (t: Class.Expression) : Class.Expression =
+    case t of
+        EVar v => EVar (rv v)
+      | EInject (HC hc) => EInject (HC
+          (case hc of
+               CpKappa (Fm_TyBound_id (TyBound_id (TyVariable_id (v, bty), phi))) =>
+                 CpKappa (Fm_TyBound_id (TyBound_id (TyVariable_id (rv v, bty), rename_truth rv phi)))
+             | CpEps (Fm_TyBound_id (TyBound_id (TyVariable_id (v, bty), phi))) =>
+                 CpEps (Fm_TyBound_id (TyBound_id (TyVariable_id (rv v, bty), rename_truth rv phi)))
+             | CpEpsClass (Fm_TyBound_id (TyBound_id (TyVariable_id (v, bty), phi))) =>
+                 CpEpsClass (Fm_TyBound_id (TyBound_id (TyVariable_id (rv v, bty), rename_truth rv phi)))
+             | CpSymbol (name, flag, args) => CpSymbol (name, flag, List.map (rename_value rv) args)
+             | CpBinder (name, bound) => CpBinder (name, rename_bound rv bound)
+             | _ => raise KernelDefinitionError "Unsupported class syntax in definition instantiation."))
+      | EIf (p, a, b) => EIf (rename_truth rv p, rename_class rv a, rename_class rv b)
+      | ESubst (body, value, v) => ESubst (rename_class rv body, rename_value rv value, rv v)
+      | ELet (body, value, v) => ELet (rename_class rv body, rename_value rv value, rv v)
+      | _ => raise KernelDefinitionError "Unsupported class expression in definition instantiation."
+
+  and rename_truth rv (f: Truth.Expression) : Truth.Expression =
+    case f of
+        EVar v => EVar (rv v)
+      | EInject (HP hp) => EInject (HP
+          (case hp of
+               TpBot => TpBot
+             | TpTop => TpTop
+             | TpNeg p => TpNeg (rename_truth rv p)
+             | TpImpl (p, q) => TpImpl (rename_truth rv p, rename_truth rv q)
+             | TpIff (p, q) => TpIff (rename_truth rv p, rename_truth rv q)
+             | TpAnd (p, q) => TpAnd (rename_truth rv p, rename_truth rv q)
+             | TpOr (p, q) => TpOr (rename_truth rv p, rename_truth rv q)
+             | TpFora bound => TpFora (rename_bound rv bound)
+             | TpExis bound => TpExis (rename_bound rv bound)
+             | TpBinder (name, bound) => TpBinder (name, rename_bound rv bound)
+             | TpIn (a, b) => TpIn (rename_class rv a, rename_class rv b)
+             | TpSymbol (name, flag, args) => TpSymbol (name, flag, List.map (rename_value rv) args)
+             | _ => raise KernelDefinitionError "Unsupported formula syntax in definition instantiation."))
+      | EIf (p, q, r) => EIf (rename_truth rv p, rename_truth rv q, rename_truth rv r)
+      | ESubst (body, value, v) => ESubst (rename_truth rv body, rename_value rv value, rv v)
+      | ELet (body, value, v) => ELet (rename_truth rv body, rename_value rv value, rv v)
+      | _ => raise KernelDefinitionError "Unsupported formula expression in definition instantiation."
+
+  and rename_value rv value =
+    case value of
+        EInject (HLO (VClass c)) => EInject (HLO (VClass (rename_class rv c)))
+      | EInject (HLO (VTruth p)) => EInject (HLO (VTruth (rename_truth rv p)))
+      | _ => raise KernelDefinitionError "Unsupported definition argument in instantiation."
+
+  and rename_bound rv (Fm_TyBound_id (TyBound_id (TyVariable_id (v, ty), body))) =
+    (* Ordinary definitions quantify over classes. Reflective type annotations
+       need a separate traversal; never pretend they contain no variable names. *)
+    if ty = TClass then
+      Fm_TyBound_id (TyBound_id (TyVariable_id (rv v, ty), rename_truth rv body))
+    else raise KernelDefinitionError "Definition renaming requires Class-sorted quantifiers."
+
+  fun def_used_vars (c: def_cert) : Variable list =
+    let
+      val seen = ref ([] : Variable list)
+      fun collect v = (seen := v :: !seen; v)
+      val _ = case #kind c of
+          PredDef {lhs, rhs, ...} =>
+            (ignore (rename_truth collect lhs); ignore (rename_truth collect rhs))
+        | ClassDef {lhs, rhs, ...} =>
+            (ignore (rename_class collect lhs); ignore (rename_class collect rhs))
+        | MembershipClassDef {lhs_class, rhs, ...} =>
+            (ignore (rename_class collect lhs_class); ignore (rename_truth collect rhs))
+        | GeneralDef _ => raise KernelDefinitionError
+            "Variable enumeration is supported only for ordinary definitions."
+    in dedup_vars (!seen) end
+
+  fun build_formula_with_vars (c: def_cert) (vars: Variable list) : Truth.Expression =
+    let
+      val _ =
+        if has_dup_lvars vars then
+          raise KernelDefinitionError ("Instantiation of definition '" ^ #name c ^ "' has colliding bound variables.")
+        else ()
+    in
+      case #kind c of
+          PredDef {params, extra_bound, lhs, rhs} =>
+            let
+              val np = List.length params
+              val ne = List.length extra_bound
+              val _ =
+                if List.length vars <> np + ne then
+                  raise KernelDefinitionError ("Arity mismatch instantiating predicate definition '" ^ #name c ^ "'.")
+                else ()
+              val p_lvars = List.take (vars, np)
+              val rv = definition_renaming (params @ extra_bound) vars
+              val core = if params @ extra_bound = vars then Iff lhs rhs
+                         else Iff (rename_truth rv lhs) (rename_truth rv rhs)
+            in
+              wrap_foralls p_lvars core
+            end
+        | ClassDef {params, extra_bound, lhs, rhs} =>
+            let
+              val np = List.length params
+              val ne = List.length extra_bound
+              val _ =
+                if List.length vars <> np + ne then
+                  raise KernelDefinitionError ("Arity mismatch instantiating class definition '" ^ #name c ^ "'.")
+                else ()
+              val p_lvars = List.take (vars, np)
+              val rv = definition_renaming (params @ extra_bound) vars
+              val core = if params @ extra_bound = vars then Eq lhs rhs
+                         else Eq (rename_class rv lhs) (rename_class rv rhs)
+            in
+              wrap_foralls p_lvars core
+            end
+        | MembershipClassDef {params, elem_var, extra_bound, lhs_class, rhs} =>
+            let
+              val np = List.length params
+              val ne = List.length extra_bound
+              val _ =
+                if List.length vars <> np + 1 + ne then
+                  raise KernelDefinitionError ("Arity mismatch instantiating membership class definition '" ^ #name c ^ "'.")
+                else ()
+              val p_lvars = List.take (vars, np)
+              val elem_lvar = List.nth (vars, np)
+              val elem_term = CEVar (lvar_to_var elem_lvar)
+              val canonical = params @ [elem_var] @ extra_bound
+              val rv = definition_renaming canonical vars
+              val core = if canonical = vars then Iff (In elem_term lhs_class) rhs
+                         else Iff (In elem_term (rename_class rv lhs_class)) (rename_truth rv rhs)
+            in
+              wrap_foralls (p_lvars @ [elem_lvar]) core
+            end
+        | GeneralDef {bound_vars, body} =>
+            let
+              val use_vars = if List.null vars then bound_vars else vars
+              val _ =
+                if List.length use_vars <> List.length bound_vars then
+                  raise KernelDefinitionError ("Arity mismatch instantiating general definition '" ^ #name c ^ "'.")
+                else ()
+            in
+              body use_vars
+            end
+    end
+
+  fun def_formula (c: def_cert) : Truth.Expression =
+    case #kind c of
+        PredDef {params, extra_bound, ...} =>
+          build_formula_with_vars c (params @ extra_bound)
+      | ClassDef {params, extra_bound, ...} =>
+          build_formula_with_vars c (params @ extra_bound)
+      | MembershipClassDef {params, elem_var, extra_bound, ...} =>
+          build_formula_with_vars c (params @ [elem_var] @ extra_bound)
+      | GeneralDef {bound_vars, ...} =>
+          build_formula_with_vars c bound_vars
+
+  fun def_vars (c: def_cert) : Variable list =
+    case #kind c of
+        PredDef {params, extra_bound, ...} => params @ extra_bound
+      | ClassDef {params, extra_bound, ...} => params @ extra_bound
+      | MembershipClassDef {params, elem_var, extra_bound, ...} => params @ [elem_var] @ extra_bound
+      | GeneralDef {bound_vars, ...} => bound_vars
+
+  fun def_stmt (c: def_cert) (vars: Variable list) : Stmt.Expression =
+    Stmt_Expression Fau (Ctx_EQuote (XCtx [])) ((build_formula_with_vars c vars))
+
+  fun lookup_vars (name: string) : Variable list =
+    def_vars (lookup_cert name)
+
+  fun lookup_formula (name: string) : Truth.Expression =
+    def_formula (lookup_cert name)
+
+  fun lookup_stmt (name: string) (vars: Variable list) : Stmt.Expression =
+    case lookup_raw name of
+        SOME c => def_stmt c vars
+      | NONE => raise KernelDefinitionError ("Unregistered kernel definition: " ^ name)
+
+  fun def_count () : int =
+    List.length (!registry)
+
+  (** Binder definitions (D11 option 2). **)
+
+  fun binder_lookup (name : string) : binder_cert =
+    case List.find (fn (n, _) => n = name) (!binder_registry) of
+        SOME (_, c) => c
+      | NONE => raise KernelDefinitionError ("Unregistered binder: " ^ name)
+
+  (* [WHY] delta[phi/P] is a second-order substitution: P stands for the body at the x bound at
+     its place, so the x of phi is meant to be captured there, and no other variable of phi may be.
+     The traversal records the variables bound on the path (bnd).  A plain P needs x in bnd and
+     no other free variable of phi in bnd; P[t/x] becomes phi[t/x], the capture-avoiding
+     substitution, with the same condition.  Any other use of P is refused, as is a binder of P. *)
+  fun binder_instance (x : Variable) (pv : Variable) (phi : Truth.Expression) =
+    let
+      fun err msg = raise KernelDefinitionError ("Binder definition: " ^ msg)
+      val phi_free = List.filter (fn v => not (Variable_eq v x)) (dedup_vars (free_vars_truth [] phi))
+      fun no_capture bnd =
+        if List.exists (fn w => mem_var w bnd) phi_free
+        then err "a free variable of the body would be captured; rename the auxiliary variables"
+        else ()
+      fun bind_var bnd b = if Variable_eq b pv then err "the body variable must not be bound" else b :: bnd
+      fun ibound bnd (Fm_TyBound_id (TyBound_id (TyVariable_id (b, ty), body))) =
+        Fm_TyBound_id (TyBound_id (TyVariable_id (b, ty), itruth (bind_var bnd b) body))
+      and iclass bnd (t : Class.Expression) : Class.Expression =
+        case t of
+            EVar v => if Variable_eq v pv then err "the body variable occurs as a class" else t
+          | EInject (HC hc) => EInject (HC
+              (case hc of
+                   CpKappa b => CpKappa (ibound bnd b)
+                 | CpEps b => CpEps (ibound bnd b)
+                 | CpEpsClass b => CpEpsClass (ibound bnd b)
+                 | CpBinder (n, b) => CpBinder (n, ibound bnd b)
+                 | CpSymbol (n, flag, args) => CpSymbol (n, flag, List.map (ivalue bnd) args)
+                 | _ => err "unsupported class syntax"))
+          | EIf (p, a, b) => EIf (itruth bnd p, iclass bnd a, iclass bnd b)
+          | ESubst (body, value, b) => ESubst (iclass (bind_var bnd b) body, ivalue bnd value, b)
+          | ELet (body, value, b) => ELet (iclass (bind_var bnd b) body, ivalue bnd value, b)
+          | _ => err "unsupported class expression"
+      and itruth bnd (f : Truth.Expression) : Truth.Expression =
+        case f of
+            EVar v =>
+              if Variable_eq v pv then
+                (if mem_var x bnd then () else err "the body occurs outside a binder of the bound variable";
+                 no_capture bnd; phi)
+              else f
+          | ESubst (EVar v, EInject (HLO (VClass t)), b) =>
+              if not (Variable_eq v pv) then ESubst (f_var v, EInject (HLO (VClass (iclass bnd t))), b)
+              else if not (Variable_eq b x) then err "the body may be substituted only for the bound variable"
+              else
+                (no_capture bnd;
+                 case Truth_Expression_subst (EInject (HLO (VClass (iclass bnd t)))) Nat.zero x phi of
+                     SOME r => r
+                   | NONE => err "the substitution into the body would capture a variable; rename the bound variables of the body")
+          | EInject (HP hp) => EInject (HP
+              (case hp of
+                   TpBot => TpBot
+                 | TpTop => TpTop
+                 | TpNeg p => TpNeg (itruth bnd p)
+                 | TpImpl (p, q) => TpImpl (itruth bnd p, itruth bnd q)
+                 | TpIff (p, q) => TpIff (itruth bnd p, itruth bnd q)
+                 | TpAnd (p, q) => TpAnd (itruth bnd p, itruth bnd q)
+                 | TpOr (p, q) => TpOr (itruth bnd p, itruth bnd q)
+                 | TpFora b => TpFora (ibound bnd b)
+                 | TpExis b => TpExis (ibound bnd b)
+                 | TpBinder (n, b) => TpBinder (n, ibound bnd b)
+                 | TpIn (a, b) => TpIn (iclass bnd a, iclass bnd b)
+                 | TpSymbol (n, flag, args) => TpSymbol (n, flag, List.map (ivalue bnd) args)
+                 | _ => err "unsupported formula syntax"))
+          | EIf (p, q, r) => EIf (itruth bnd p, itruth bnd q, itruth bnd r)
+          | ESubst (body, value, b) => ESubst (itruth (bind_var bnd b) body, ivalue bnd value, b)
+          | ELet (body, value, b) => ELet (itruth (bind_var bnd b) body, ivalue bnd value, b)
+          | _ => err "unsupported formula expression"
+      and ivalue bnd value =
+        case value of
+            EInject (HLO (VClass c)) => EInject (HLO (VClass (iclass bnd c)))
+          | EInject (HLO (VTruth p)) => EInject (HLO (VTruth (itruth bnd p)))
+          | _ => err "unsupported argument"
+      and f_var v = EVar v
+    in
+      (itruth [], iclass [])
+    end
+
+  fun rhs_used_vars (r : binder_rhs) : Variable list =
+    let
+      val seen = ref ([] : Variable list)
+      fun collect v = (seen := v :: !seen; v)
+      val _ = case r of
+          BinderFormula f => ignore (rename_truth collect f)
+        | BinderClass c => ignore (rename_class collect c)
+    in dedup_vars (!seen) end
+
+  fun new_binder_definition (name, symbol, var, body_var, aux_bound, rhs) : binder_cert =
+    let
+      fun err msg = raise KernelDefinitionError ("Binder definition '" ^ name ^ "': " ^ msg)
+      val _ = if String.size name = 0 then err "empty name" else ()
+      val _ = if is_binder_definition name orelse is_registered name then err "the name is already defined" else ()
+      val _ = if String.size symbol = 0 then err "empty symbol" else ()
+      val _ = if is_binder_symbol symbol then err "the symbol is already defined" else ()
+      val vars = var :: body_var :: aux_bound
+      val _ = if has_dup_vars vars then err "the bound, body and auxiliary variables must be distinct" else ()
+      val ok = case rhs of BinderFormula f => is_object_level_fm0 f | BinderClass c => is_object_level_class0 c
+      val _ = if ok then () else err "the right-hand side must be object-level (Fm_0 / Class_0) and use only registered binders"
+      val free = case rhs of BinderFormula f => free_vars_truth [] f | BinderClass c => free_vars_class [] c
+      val _ = if List.all (fn v => Variable_eq v body_var) free then ()
+              else err "the right-hand side may have no free variable other than the body variable"
+      val _ = if List.all (fn v => mem_var v vars) (rhs_used_vars rhs) then ()
+              else err "every variable of the right-hand side must be the bound, body or an auxiliary variable"
+      (* [WHY] the sample body x in x has only x free: its instance must be closed, which holds
+         exactly when every plain occurrence of the body lies under a binder of x *)
+      val sample = EInject (HP (TpIn (EVar var, EVar var)))
+      val (itruth, iclass) = binder_instance var body_var sample
+      val inst_free = case rhs of
+          BinderFormula f => free_vars_truth [] (itruth f)
+        | BinderClass c => free_vars_class [] (iclass c)
+      val _ = if List.null inst_free then () else err "the body occurs outside a binder of the bound variable"
+      val _ = if is_binder_definition name orelse is_binder_symbol symbol then err "the name was registered by a callback" else ()
+      val cert : binder_cert = {name = name, symbol = symbol, var = var, body_var = body_var, aux_bound = aux_bound, rhs = rhs}
+      val _ = binder_registry := (!binder_registry) @ [(name, cert)]
+    in cert end
+
+  fun new_formula_binder_definition {name, symbol, var, body_var, aux_bound, rhs} =
+    new_binder_definition (name, symbol, var, body_var, aux_bound, BinderFormula rhs)
+  fun new_class_binder_definition {name, symbol, var, body_var, aux_bound, rhs} =
+    new_binder_definition (name, symbol, var, body_var, aux_bound, BinderClass rhs)
+  fun binder_symbol name = #symbol (binder_lookup name)
+  fun binder_definition_of_symbol sym =
+    Option.map #1 (List.find (fn (_, c : binder_cert) => #symbol c = sym) (!binder_registry))
+  fun binder_canonical_formula name =
+    let
+      val c = binder_lookup name
+      val bnd = Fm_TyBound_id (TyBound_id (TyVariable_id (#var c, TClass), EVar (#body_var c)))
+    in
+      case #rhs c of
+          BinderFormula f => Iff (EInject (HP (TpBinder (#symbol c, bnd)))) f
+        | BinderClass t => Eq (EInject (HC (CpBinder (#symbol c, bnd)))) t
+    end
+
+  fun binder_is_class name = case #rhs (binder_lookup name) of BinderClass _ => true | _ => false
+  fun binder_vars name = let val c = binder_lookup name in (#var c, #aux_bound c) end
+  fun binder_body_var name = #body_var (binder_lookup name)
+  fun binder_rhs_formula name = case #rhs (binder_lookup name) of BinderFormula f => SOME f | _ => NONE
+  fun binder_rhs_class name = case #rhs (binder_lookup name) of BinderClass c => SOME c | _ => NONE
+  fun list_binder_names () = List.map #1 (!binder_registry)
+
+  fun binder_formula (name : string) (x : Variable) (phi : Truth.Expression) (aux : Variable list) : Truth.Expression =
+    let
+      val c = binder_lookup name
+      fun err msg = raise KernelDefinitionError ("BinderDef '" ^ name ^ "': " ^ msg)
+      val _ = if List.length aux = List.length (#aux_bound c) then () else err "wrong number of auxiliary variables"
+      val _ = if has_dup_vars (x :: aux) then err "the bound and auxiliary variables must be distinct" else ()
+      val _ = if is_object_level_fm0 phi then () else err "the body must be object-level (Fm_0)"
+      val rv = definition_renaming ((#var c :: #aux_bound c)) ((x :: aux))
+      val pv = #body_var c
+      val _ = if mem_var pv (x :: aux) then err "a variable equals the internal body variable" else ()
+      val (itruth, iclass) = binder_instance x pv phi
+      val bnd = Fm_TyBound_id (TyBound_id (TyVariable_id (x, TClass), phi))
+    in
+      case #rhs c of
+          BinderFormula f => Iff (EInject (HP (TpBinder (#symbol c, bnd)))) (itruth (rename_truth rv f))
+        | BinderClass t => Eq (EInject (HC (CpBinder (#symbol c, bnd)))) (iclass (rename_class rv t))
+    end
+end;
+
+(* [WHY] PLAN_9 step 3 (#8236): 04_subst.ML splices only quotations of object-level formulas
+   and class terms. *)
+val _ = fm_code_splice_ok_ref := KernelDefinitions.is_schematic_level_fm0;
+val _ = class_code_splice_ok_ref := KernelDefinitions.is_object_level_class0;
+
+(* [WHY] D11 option 2: the defined binders of the kernel.  P is the body,
+   P[y/x] its substitution instance; the statements are those of the retired rules UniqDef,
+   ExisUniqDef (ticket #8094) and IotaDef (def_description_binder, Quine's definite description: the unique class
+   satisfying the body, proper classes included, otherwise the empty class; no choice used).
+     def_at_most_one     at-most-one x.P  <->  forall x y ((P /\ P[y/x]) --> x = y)
+     def_exists_unique  exists! x.P      <->  (exists x.P) /\ at-most-one x.P
+     def_description   iota x.P         =    {z | exists! x.P /\ exists x (P /\ z in x)} *)
+val def_binder_at_most_one : KernelDefinitions.binder_cert =
+  let
+    open GlobVar
+    fun hp p = EInject (HP p)
+    val P = EVar vP
+    val P_y = ESubst (P, EInject (HLO (VClass (EVar vy))), vx)
+  in
+    KernelDefinitions.new_formula_binder_definition {
+      name = "def_at_most_one", symbol = "AtMostOne", var = vx, body_var = vP, aux_bound = [vy],
+      rhs = Fora (TyVariable_id (vx, TClass)) (Fora (TyVariable_id (vy, TClass))
+              (hp (TpImpl (hp (TpAnd (P, P_y)), EInject (HPEq (EVar vx, EVar vy))))))
+    }
+  end;
+
+val def_binder_exists_unique : KernelDefinitions.binder_cert =
+  let
+    open GlobVar
+    fun hp p = EInject (HP p)
+    val vtx = TyVariable_id (vx, TClass)
+    val P = EVar vP
+  in
+    KernelDefinitions.new_formula_binder_definition {
+      name = "def_exists_unique", symbol = "ExistsUnique", var = vx, body_var = vP, aux_bound = [],
+      rhs = hp (TpAnd (Exis vtx P, hp (TpBinder ("AtMostOne", Fm_TyBound_id (TyBound_id (vtx, P))))))
+    }
+  end;
+
+val def_binder_description : KernelDefinitions.binder_cert =
+  let
+    open GlobVar
+    fun hp p = EInject (HP p)
+    val vtx = TyVariable_id (vx, TClass)
+    val P = EVar vP
+    val body = hp (TpAnd (hp (TpBinder ("ExistsUnique", Fm_TyBound_id (TyBound_id (vtx, P)))),
+                          Exis vtx (hp (TpAnd (P, hp (TpIn (EVar vz, EVar vx)))))))
+  in
+    KernelDefinitions.new_class_binder_definition {
+      name = "def_description", symbol = "Description", var = vx, body_var = vP, aux_bound = [vz],
+      rhs = EInject (HC (CpKappa (Fm_TyBound_id (TyBound_id (TyVariable_id (vz, TClass), body)))))
+    }
+  end;
+
+(* Core foundational certificates registered at kernel load time so SetDef, SubDef, EqDef, and PowClassDef
+   work immediately via PKernelDef_prf in 07_theorems.ML and 09_entries.ML before types/ is loaded: *)
+val def_set_cert : KernelDefinitions.def_cert =
+  let
+    open GlobVar
+  in
+    KernelDefinitions.new_pred_definition {
+      name = "def_is_set",
+      params = [vX],
+      extra_bound = [vY],
+      lhs = fn [X] => EInject (HPSet X)
+             | _ => raise (excErr "def_is_set: arity mismatch"),
+      rhs = fn [X] => (fn [Y] =>
+        Exis (TyVariable_id (Y, TClass))
+          (EInject (HP (TpIn (X, EVar Y))))
+       | _ => raise (excErr "def_is_set: extra_bound mismatch"))
+       | _ => raise (excErr "def_is_set: params mismatch")
+    }
+  end;
+
+val def_subclass_cert : KernelDefinitions.def_cert =
+  let
+    open GlobVar
+  in
+    KernelDefinitions.new_pred_definition {
+      name = "def_subclass",
+      params = [vX, vY],
+      extra_bound = [va],
+      lhs = fn [X, Y] => EInject (HPSub (X, Y))
+             | _ => raise (excErr "def_subclass: arity mismatch"),
+      rhs = fn [X, Y] => (fn [a] =>
+        Fora (TyVariable_id (a, TClass))
+          (EInject (HP (TpImpl (
+            EInject (HP (TpIn (EVar a, X))),
+            EInject (HP (TpIn (EVar a, Y)))
+          ))))
+       | _ => raise (excErr "def_subclass: extra_bound mismatch"))
+       | _ => raise (excErr "def_subclass: params mismatch")
+    }
+  end;
+
+val def_classeq_cert : KernelDefinitions.def_cert =
+  let
+    open GlobVar
+  in
+    KernelDefinitions.new_pred_definition {
+      name = "def_class_eq",
+      params = [vA, vB],
+      extra_bound = [],
+      lhs = fn [A, B] => EInject (HPEq (A, B))
+             | _ => raise (excErr "def_class_eq: arity mismatch"),
+      rhs = fn [A, B] => (fn _ =>
+        EInject (HP (TpAnd (
+          EInject (HPSub (A, B)),
+          EInject (HPSub (B, A))
+        )))
+       | _ => raise (excErr "def_class_eq: extra_bound mismatch"))
+       | _ => raise (excErr "def_class_eq: params mismatch")
+    }
+  end;
+
+val def_power_class_cert : KernelDefinitions.def_cert =
+  let
+    open GlobVar
+  in
+    KernelDefinitions.new_class_definition {
+      name = "def_power_class",
+      params = [vK],
+      extra_bound = [vx],
+      lhs = fn [K] => EInject (CHPower K)
+             | _ => raise (excErr "def_power_class: arity mismatch"),
+      rhs = fn [K] => (fn [x] =>
+        EInject (HC (CpKappa (ClassBound x (EInject (HPSub (EVar x, K))))))
+       | _ => raise (excErr "def_power_class: extra_bound mismatch"))
+       | _ => raise (excErr "def_power_class: params mismatch")
+    }
+  end;
+
+(* ------------------------------------------------------------------------------------------
+   Symbols mentioned by the primitive axioms, and everything their definitions use (TKT-8105).
+   [WHY] OmegaSetAx speaks about omega, PairSetAx about {a, b}, SizeLimElimAx about
+   |.| and <, TarskiAx about "universe", EpsIndAx about V.  The meaning of
+   such an axiom is fixed by the definition of the symbol, so that definition is part of the
+   trusted theory: it is registered here, at kernel load time, and the "already defined" check in
+   KernelDefinitions refuses any later definition of the same head (e.g. omega := V).  The list is
+   the dependency closure of those heads; the library refers to these certificates by name.
+   ------------------------------------------------------------------------------------------ *)
+
+(* the binder of the comprehension {vx | cofo} *)
+fun mkka (vx : Variable) (cofo : Truth.Expression) = (ClassBound vx cofo);
+
+val eOmega : Class.Expression = EInject (CHOmega);
+val eOn : Class.Expression = EInject (CHOn);
+val eSets : Class.Expression = EInject (CHSets);
+val eEmptySet : Class.Expression = EInject (CHEmptySet);
+
+(* def_is_proper_class:
+   forall (K:Class), (K proper) <-> ~(K set) *)
+val def_proper_class_cert : KernelDefinitions.def_cert =
+  let
+    open GlobVar
+  in
+    KernelDefinitions.new_pred_definition {
+      name = "def_is_proper_class",
+      params = [vK],
+      extra_bound = [],
+      lhs = fn [K] => EInject (HPProper K)
+             | _ => raise (excErr "def_is_proper_class: arity mismatch"),
+      rhs = fn [K] => (fn _ =>
+        EInject (HP (TpNeg (EInject (HPSet K)))))
+       | _ => raise (excErr "def_is_proper_class: params mismatch")
+    }
+  end;
+
+(* def_empty_set:
+   emptyset = {x | Bot} *)
+val def_empty_set_cert : KernelDefinitions.def_cert =
+  let
+    open GlobVar
+  in
+    KernelDefinitions.new_class_definition {
+      name = "def_empty_set",
+      params = [],
+      extra_bound = [vx],
+      lhs = fn _ => EInject (CHEmptySet),
+      rhs = fn _ => (fn [x0] =>
+        EInject (HC (CpKappa (ClassBound x0 (EInject (HP TpBot)))))
+       | _ => raise (excErr "def_empty_set: extra_bound mismatch"))
+    }
+  end;
+
+(* def_universal_class:
+   V = {x | Top} *)
+val def_universal_class_cert : KernelDefinitions.def_cert =
+  let
+    open GlobVar
+  in
+    KernelDefinitions.new_class_definition {
+      name = "def_universal_class",
+      params = [],
+      extra_bound = [vx],
+      lhs = fn _ => EInject (CHSets),
+      rhs = fn _ => fn [x0] =>
+        EInject (HC (CpKappa (ClassBound x0 (EInject (HP TpTop)))))
+       | _ => raise (excErr "def_universal_class: arity mismatch")
+    }
+  end;
+
+(* def_transitive_class:
+   forall (A:Class), (A transitive) <-> forall (B:Class), ((B in A) -> (B c= A)) *)
+val def_transitive_class_cert : KernelDefinitions.def_cert =
+  let
+    open GlobVar
+  in
+    KernelDefinitions.new_pred_definition {
+      name = "def_transitive_class",
+      params = [vA],
+      extra_bound = [vB],
+      lhs = fn [A] => EInject (HPTrans A)
+             | _ => raise (excErr "def_transitive_class: arity mismatch"),
+      rhs = fn [A] => (fn [B] =>
+        Fora (TyVariable_id (B, TClass))
+          (EInject (HP (TpImpl (
+            EInject (HP (TpIn (EVar B, A))),
+            EInject (HPSub (EVar B, A))
+          ))))
+       | _ => raise (excErr "def_transitive_class: extra_bound mismatch"))
+       | _ => raise (excErr "def_transitive_class: params mismatch")
+    }
+  end;
+
+(* def_ordinal_class:
+   forall (A:Class), (A ordinal) <-> ((A transitive) /\ forall (B:Class), ((B in A) -> (B transitive))) *)
+val def_ordinal_class_cert : KernelDefinitions.def_cert =
+  let
+    open GlobVar
+  in
+    KernelDefinitions.new_pred_definition {
+      name = "def_ordinal_class",
+      params = [vA],
+      extra_bound = [vB],
+      lhs = fn [A] => EInject (HPOrd A)
+             | _ => raise (excErr "def_ordinal_class: arity mismatch"),
+      rhs = fn [A] => (fn [B] =>
+        EInject (HP (TpAnd (
+          EInject (HPTrans A),
+          Fora (TyVariable_id (B, TClass))
+            (EInject (HP (TpImpl (
+              EInject (HP (TpIn (EVar B, A))),
+              EInject (HPTrans (EVar B))
+            ))))
+        )))
+       | _ => raise (excErr "def_ordinal_class: extra_bound mismatch"))
+       | _ => raise (excErr "def_ordinal_class: params mismatch")
+    }
+  end;
+
+(* def_class_of_ordinals:
+   On = {w | (w ordinal)} *)
+val def_class_of_ordinals_cert : KernelDefinitions.def_cert =
+  let
+    open GlobVar
+  in
+    KernelDefinitions.new_class_definition {
+      name = "def_class_of_ordinals",
+      params = [],
+      extra_bound = [vw],
+      lhs = fn _ => EInject (CHOn),
+      rhs = fn _ => (fn [w] =>
+        EInject (HC (CpKappa (ClassBound w (EInject (HPOrd (EVar w))))))
+       | _ => raise (excErr "def_class_of_ordinals: extra_bound mismatch"))
+    }
+  end;
+
+(* def_unary_union:
+   forall (K:Class), U(K) = {x | exists (y:Class), ((y in K) /\ (x in y))} *)
+val def_unary_union_cert : KernelDefinitions.def_cert =
+  let
+    open GlobVar
+  in
+    KernelDefinitions.new_class_definition {
+      name = "def_unary_union",
+      params = [vK],
+      extra_bound = [vx, vy],
+      lhs = fn [K] => EInject (CHUnion K)
+             | _ => raise (excErr "def_unary_union: arity mismatch"),
+      rhs = fn [K] => (fn [x, y] =>
+        EInject (HC (CpKappa (ClassBound x (EInject (HP (TpExis (Fm_TyBound_id (TyBound_id (
+            TyVariable_id (y, TClass),
+            EInject (HP (TpAnd (
+              EInject (HP (TpIn (EVar y, K))),
+              EInject (HP (TpIn (EVar x, EVar y)))
+            )))
+          )))))))))
+       | _ => raise (excErr "def_unary_union: extra_bound mismatch"))
+       | _ => raise (excErr "def_unary_union: params mismatch")
+    }
+  end;
+
+(* def_unary_intersection:
+   forall (K:Class), Inter(K) = {x | forall (y:Class), ((y in K) -> (x in y))} *)
+val def_unary_intersection_cert : KernelDefinitions.def_cert =
+  let
+    open GlobVar
+  in
+    KernelDefinitions.new_class_definition {
+      name = "def_unary_intersection",
+      params = [vK],
+      extra_bound = [vx, vy],
+      lhs = fn [K] => EInject (CHInter K)
+             | _ => raise (excErr "def_unary_intersection: arity mismatch"),
+      rhs = fn [K] => (fn [x, y] =>
+        EInject (HC (CpKappa (ClassBound x (EInject (HP (TpFora (Fm_TyBound_id (TyBound_id (
+            TyVariable_id (y, TClass),
+            EInject (HP (TpImpl (
+              EInject (HP (TpIn (EVar y, K))),
+              EInject (HP (TpIn (EVar x, EVar y)))
+            )))
+          )))))))))
+       | _ => raise (excErr "def_unary_intersection: extra_bound mismatch"))
+       | _ => raise (excErr "def_unary_intersection: params mismatch")
+    }
+  end;
+
+(* def_big_domain:
+   forall (F:Class), Dom(F) = {x | exists (b:Class), ((x, b) in F)} *)
+val def_big_domain_cert : KernelDefinitions.def_cert =
+  let
+    open GlobVar
+  in
+    KernelDefinitions.new_class_definition {
+      name = "def_big_domain",
+      params = [vF],
+      extra_bound = [vx, vb],
+      lhs = fn [F] => EInject (CHDom F)
+             | _ => raise (excErr "def_big_domain: arity mismatch"),
+      rhs = fn [F] => (fn [x, b] =>
+        EInject (HC (CpKappa (ClassBound x (EInject (HP (TpExis (Fm_TyBound_id (TyBound_id (
+            TyVariable_id (b, TClass),
+            EInject (HP (TpIn (EInject (CHOPair (EVar x, EVar b)), F)))
+          )))))))))
+       | _ => raise (excErr "def_big_domain: extra_bound mismatch"))
+       | _ => raise (excErr "def_big_domain: params mismatch")
+    }
+  end;
+
+(* def_value_at_arg:
+   forall (F:Class) (a:Class),
+     F(a) = (if exists (s:Class), ((a, s) in F) then U {s | (a, s) in F} else V fi) *)
+val def_value_at_arg_cert : KernelDefinitions.def_cert =
+  let
+    open GlobVar
+  in
+    KernelDefinitions.new_class_definition {
+      name = "def_value_at_arg",
+      params = [vF, va],
+      extra_bound = [vs],
+      lhs = fn [F, a] => EInject (CHValOf (F, a))
+             | _ => raise (excErr "def_value_at_arg: arity mismatch"),
+      rhs = fn [F, a] => (fn [s] =>
+        let
+          val con =
+            Exis (TyVariable_id (s, TClass))
+              (EInject (HP (TpIn (EInject (CHOPair (a, EVar s)), F))))
+          val valu =
+            EInject (CHUnion (
+              EInject (HC (CpKappa (ClassBound s (EInject (HP (TpIn (EInject (CHOPair (a, EVar s)), F)))))))
+            ))
+        in
+          EIf (con, valu, eSets)
+        end
+       | _ => raise (excErr "def_value_at_arg: extra_bound mismatch"))
+       | _ => raise (excErr "def_value_at_arg: params mismatch")
+    }
+  end;
+
+(* def_relational_image:
+   forall (f:Class) (A:Class), f[A] = {b | exists (a:Class), ((a in A) /\ (f(a) = b))} *)
+val def_relational_image_cert : KernelDefinitions.def_cert =
+  let
+    open GlobVar
+  in
+    KernelDefinitions.new_class_definition {
+      name = "def_relational_image",
+      params = [vF, vA],
+      extra_bound = [vb, va],
+      lhs = fn [f, A] => EInject (CHImage (f, A))
+             | _ => raise (excErr "def_relational_image: arity mismatch"),
+      rhs = fn [f, A] => (fn [b, a] =>
+        EInject (HC (CpKappa (ClassBound b (Exis (TyVariable_id (a, TClass))
+            (EInject (HP (TpAnd (
+              EInject (HP (TpIn (EVar a, A))),
+              EInject (HPEq (EInject (CHValOf (f, EVar a)), EVar b))
+            ))))))))
+       | _ => raise (excErr "def_relational_image: extra_bound mismatch"))
+       | _ => raise (excErr "def_relational_image: params mismatch")
+    }
+  end;
+
+(* def_is_singleton:
+   forall (s:Class), (s singleton) <-> exists! (x:Class), (x in s) *)
+val def_is_singleton_cert : KernelDefinitions.def_cert =
+  let
+    open GlobVar
+  in
+    KernelDefinitions.new_pred_definition {
+      name = "def_is_singleton",
+      params = [vs],
+      extra_bound = [vx],
+      lhs = fn [s] => EInject (HPSingleton s)
+             | _ => raise (excErr "def_is_singleton: arity mismatch"),
+      rhs = fn [s] => (fn [x] =>
+        EInject (HP (TpBinder ("ExistsUnique", Fm_TyBound_id (TyBound_id (
+          TyVariable_id (x, TClass),
+          EInject (HP (TpIn (EVar x, s)))
+        )))))
+       | _ => raise (excErr "def_is_singleton: extra_bound mismatch"))
+       | _ => raise (excErr "def_is_singleton: params mismatch")
+    }
+  end;
+
+(* def_is_set_valued (with backward-compatible alias "def_set_valued"):
+   forall (F:Class), (F set-valued) <-> forall (x:Class), ((x in Dom(F)) -> (F(x) set)) *)
+val def_set_valued_cert : KernelDefinitions.def_cert =
+  let
+    open GlobVar
+  in
+    KernelDefinitions.new_pred_definition {
+      name = "def_is_set_valued",
+      params = [vF],
+      extra_bound = [vx],
+      lhs = fn [F] => EInject (HPSetValued F)
+             | _ => raise (excErr "def_is_set_valued: arity mismatch"),
+      rhs = fn [F] => (fn [x] =>
+        Fora (TyVariable_id (x, TClass))
+          (EInject (HP (TpImpl (
+            EInject (HP (TpIn (EVar x, EInject (CHDom F)))),
+            EInject (HPSet (EInject (CHValOf (F, EVar x))))
+          ))))
+       | _ => raise (excErr "def_is_set_valued: extra_bound mismatch"))
+       | _ => raise (excErr "def_is_set_valued: params mismatch")
+    }
+  end;
+
+(* def_has_concentrated_values:
+   forall (F:Class), (F concentrated set values) <->
+     forall (x:Class), ((x in Dom(F)) -> ((F(x) set) -> exists! (y:Class), ((x, y) in F))) *)
+val def_has_concentrated_cert : KernelDefinitions.def_cert =
+  let
+    open GlobVar
+  in
+    KernelDefinitions.new_pred_definition {
+      name = "def_has_concentrated_values",
+      params = [vF],
+      extra_bound = [vx, vy],
+      lhs = fn [F] => EInject (HPConcentrated F)
+             | _ => raise (excErr "def_has_concentrated_values: arity mismatch"),
+      rhs = fn [F] => (fn [x, y] =>
+        Fora (TyVariable_id (x, TClass))
+          (EInject (HP (TpImpl (
+            EInject (HP (TpIn (EVar x, EInject (CHDom F)))),
+            EInject (HP (TpImpl (
+              EInject (HPSet (EInject (CHValOf (F, EVar x)))),
+              EInject (HP (TpBinder ("ExistsUnique", Fm_TyBound_id (TyBound_id (
+                TyVariable_id (y, TClass),
+                EInject (HP (TpIn (EInject (CHOPair (EVar x, EVar y)), F)))
+              )))))
+            )))
+          ))))
+       | _ => raise (excErr "def_has_concentrated_values: extra_bound mismatch"))
+       | _ => raise (excErr "def_has_concentrated_values: params mismatch")
+    }
+  end;
+
+(* def_flat_values (with backward-compatible alias "def_flat"):
+   forall (F:Class), (F flat proper values) <->
+     forall (x:Class), ((x in Dom(F)) -> ((F(x) proper) -> forall (b:Class), (((x, b) in F) -> (b singleton)))) *)
+val def_flat_cert : KernelDefinitions.def_cert =
+  let
+    open GlobVar
+  in
+    KernelDefinitions.new_pred_definition {
+      name = "def_flat_values",
+      params = [vF],
+      extra_bound = [vx, vb],
+      lhs = fn [F] => EInject (HPFlat F)
+             | _ => raise (excErr "def_flat_values: arity mismatch"),
+      rhs = fn [F] => (fn [x, b] =>
+        Fora (TyVariable_id (x, TClass))
+          (EInject (HP (TpImpl (
+            EInject (HP (TpIn (EVar x, EInject (CHDom F)))),
+            EInject (HP (TpImpl (
+              EInject (HPProper (EInject (CHValOf (F, EVar x)))),
+              Fora (TyVariable_id (b, TClass))
+                (EInject (HP (TpImpl (
+                  EInject (HP (TpIn (EInject (CHOPair (EVar x, EVar b)), F))),
+                  EInject (HPSingleton (EVar b))
+                ))))
+            )))
+          ))))
+       | _ => raise (excErr "def_flat_values: extra_bound mismatch"))
+       | _ => raise (excErr "def_flat_values: params mismatch")
+    }
+  end;
+
+(* def_pure_graph (#8158): forall (G:Class), PureGraph(G) <->
+     forall z. z in G -> exists a b. Set a /\ Set b /\ z = (a, b)
+   [WHY] Concentration and flatness speak only about the pairs of a class; without purity a
+   family could hold members that are no pairs ({{0}} is then a family with no pairs, different
+   from the empty family with the same domain and values). Kernel level because def_family uses it. *)
+val def_pure_graph_cert : KernelDefinitions.def_cert =
+  let
+    open GlobVar
+    fun hp p = EInject (HP p)
+    fun ex v f = Exis (TyVariable_id (v, TClass)) f
+  in
+    KernelDefinitions.new_pred_definition {
+      name = "def_pure_graph",
+      params = [vG],
+      extra_bound = [vz, va, vb],
+      lhs = fn [G] => hp (TpSymbol ("PureGraph", false, [EInject (HLO (VClass G))]))
+             | _ => raise (excErr "def_pure_graph: arity mismatch"),
+      rhs = fn [G] => (fn [z, a, b] =>
+                         Fora (TyVariable_id (z, TClass))
+                           (hp (TpImpl (hp (TpIn (EVar z, G)),
+                             ex a (ex b (hp (TpAnd (EInject (HPSet (EVar a)),
+                                           hp (TpAnd (EInject (HPSet (EVar b)),
+                                             EInject (HPEq (EVar z, EInject (CHOPair (EVar a, EVar b)))))))))))))
+                        | _ => raise (excErr "def_pure_graph: extra_bound mismatch"))
+             | _ => raise (excErr "def_pure_graph: params mismatch")
+    }
+  end;
+
+(* def_family:
+   forall (F:Class), (F family) <->
+     ((F concentrated set values) /\ ((F flat proper values) /\ PureGraph(F)))
+   [WHY] PureGraph added (operator 2026-12-05): with it, a family is determined by its domain
+   and its values (thm_family_ext). *)
+val def_family_cert : KernelDefinitions.def_cert =
+  let
+    open GlobVar
+  in
+    KernelDefinitions.new_pred_definition {
+      name = "def_family",
+      params = [vF],
+      extra_bound = [],
+      lhs = fn [F] => EInject (HPFamily F)
+             | _ => raise (excErr "def_family: arity mismatch"),
+      rhs = fn [F] => (fn _ =>
+        EInject (HP (TpAnd (
+          EInject (HPConcentrated F),
+          EInject (HP (TpAnd (
+            EInject (HPFlat F),
+            EInject (HP (TpSymbol ("PureGraph", false, [EInject (HLO (VClass F))])))
+          )))
+        ))))
+       | _ => raise (excErr "def_family: params mismatch")
+    }
+  end;
+
+(* def_class_function:
+   forall (F:Class), (F class-function) <-> ((F family) /\ (F set-valued)) *)
+val def_class_function_cert : KernelDefinitions.def_cert =
+  let
+    open GlobVar
+  in
+    KernelDefinitions.new_pred_definition {
+      name = "def_class_function",
+      params = [vF],
+      extra_bound = [],
+      lhs = fn [F] => EInject (HPClassFunc F)
+             | _ => raise (excErr "def_class_function: arity mismatch"),
+      rhs = fn [F] => (fn _ =>
+        EInject (HP (TpAnd (
+          EInject (HPFamily F),
+          EInject (HPSetValued F)
+        ))))
+       | _ => raise (excErr "def_class_function: params mismatch")
+    }
+  end;
+
+(* def_injective (operator 2026-12-10: defined with the at-most-one quantifier):
+   forall (F:Class), (F injective) <-> forall (y:Class), !(x:Class). ((x in Dom(F)) /\ (F(x) = y))
+   Every value has at most one argument in the domain; F need not be a class-function. *)
+val def_injective_cert : KernelDefinitions.def_cert =
+  let
+    open GlobVar
+  in
+    KernelDefinitions.new_pred_definition {
+      name = "def_injective",
+      params = [vF],
+      extra_bound = [vx, vy],
+      lhs = fn [F] => EInject (HPInjective F)
+             | _ => raise (excErr "def_injective: arity mismatch"),
+      rhs = fn [F] => (fn [x, y] =>
+        let
+          val preimage =
+            EInject (HP (TpAnd (
+              EInject (HP (TpIn (EVar x, EInject (CHDom F)))),
+              EInject (HPEq (EInject (CHValOf (F, EVar x)), EVar y)))))
+        in
+          Fora (TyVariable_id (y, TClass))
+            (EInject (HP (TpBinder ("AtMostOne",
+               Fm_TyBound_id (TyBound_id (TyVariable_id (x, TClass), preimage))))))
+        end
+       | _ => raise (excErr "def_injective: extra_bound mismatch"))
+       | _ => raise (excErr "def_injective: params mismatch")
+    }
+  end;
+
+(* def_class_injection: forall (F:Class), (F class-injection) <-> ((F class-function) /\ (F injective)) *)
+val def_class_injection_cert : KernelDefinitions.def_cert =
+  let open GlobVar in
+    KernelDefinitions.new_pred_definition {
+      name = "def_class_injection", params = [vF], extra_bound = [],
+      lhs = fn [F] => EInject (HPClassInjection F) | _ => raise Fail "def_class_injection: arity",
+      rhs = fn [F] => (fn [] => And (EInject (HPClassFunc F)) (EInject (HPInjective F))
+                         | _ => raise Fail "def_class_injection: binders")
+             | _ => raise Fail "def_class_injection: arguments"
+    }
+  end;
+
+(* A class map has precisely the displayed domain. The codomain bounds its image. *)
+fun fmClassMap (g, a, b) =
+  EInject (HP (TpSymbol ("ClassMap", false,
+    List.map (fn t => EInject (HLO (VClass t))) [g,a,b])));
+
+val def_class_map_cert = let open GlobVar in
+  KernelDefinitions.new_pred_definition {
+    name = "def_class_map", params = [vG,vA,vB], extra_bound = [],
+    lhs = fn [g,a,b] => fmClassMap (g,a,b) | _ => raise Fail "ClassMap arity",
+    rhs = fn [g,a,b] => (fn [] =>
+      And (And (EInject (HPClassFunc g)) (Eq (EInject (CHDom g)) a))
+          (Sub (EInject (CHImage (g,a))) b)
+      | _ => raise Fail "ClassMap binders") | _ => raise Fail "ClassMap arguments"
+  }
+end;
+
+val def_card_lesseq_cert = let open GlobVar in
+  KernelDefinitions.new_pred_definition {
+    name = "def_card_less_eq", params = [vA,vB], extra_bound = [vG],
+    lhs = fn [a,b] => EInject (HPLessEq (a,b)) | _ => raise Fail "cardinal comparison arity",
+    rhs = fn [a,b] => (fn [g] => Exis (TyVariable_id (g,TClass))
+      (And (fmClassMap (EVar g,a,b)) (EInject (HPInjective (EVar g))))
+      | _ => raise Fail "cardinal comparison binder") | _ => raise Fail "cardinal comparison arguments"
+  }
+end;
+
+(* def_cardinality:
+   forall (K:Class), |K| = (On n Inter({a | (a in On) /\ (K <= a)})) *)
+val def_cardinality_cert : KernelDefinitions.def_cert =
+  let
+    open GlobVar
+  in
+    KernelDefinitions.new_class_definition {
+      name = "def_cardinality",
+      params = [vK],
+      extra_bound = [va],
+      lhs = fn [K] => EInject (CHCard K)
+             | _ => raise (excErr "def_cardinality: arity mismatch"),
+      rhs = fn [K] => (fn [a] =>
+        EInject (CHBinInter (
+          EInject (CHOn),
+          EInject (CHInter (
+            EInject (HC (CpKappa (ClassBound a (EInject (HP (TpAnd (
+                EInject (HP (TpIn (EVar a, EInject (CHOn)))),
+                EInject (HPLessEq (K, EVar a))
+              )))))))
+          ))
+        ))
+       | _ => raise (excErr "def_cardinality: extra_bound mismatch"))
+       | _ => raise (excErr "def_cardinality: params mismatch")
+    }
+  end;
+
+(* def_card_less:
+   forall (A:Class) (B:Class), (A < B) <-> ~(B <= A) *)
+val def_card_less_cert : KernelDefinitions.def_cert =
+  let
+    open GlobVar
+  in
+    KernelDefinitions.new_pred_definition {
+      name = "def_card_less",
+      params = [vA, vB],
+      extra_bound = [],
+      lhs = fn [A, B] => EInject (HPLess (A, B))
+             | _ => raise (excErr "def_card_less: arity mismatch"),
+      rhs = fn [A, B] => (fn _ =>
+        EInject (HP (TpNeg (EInject (HPLessEq (B, A))))))
+       | _ => raise (excErr "def_card_less: params mismatch")
+    }
+  end;
+
+(* def_hereditary_class:
+   forall (A:Class), (A Hereditary) <-> forall (B:Class), ((B in A) -> forall (X:Class), ((X c= B) -> (X in A))) *)
+val def_hereditary_class_cert : KernelDefinitions.def_cert =
+  let
+    open GlobVar
+  in
+    KernelDefinitions.new_pred_definition {
+      name = "def_hereditary_class",
+      params = [vA],
+      extra_bound = [vB, vX],
+      lhs = fn [A] => EInject (HPHereditary A)
+             | _ => raise (excErr "def_hereditary_class: arity mismatch"),
+      rhs = fn [A] => (fn [B, X] =>
+        Fora (TyVariable_id (B, TClass))
+          (EInject (HP (TpImpl (
+            EInject (HP (TpIn (EVar B, A))),
+            Fora (TyVariable_id (X, TClass))
+              (EInject (HP (TpImpl (
+                EInject (HPSub (EVar X, EVar B)),
+                EInject (HP (TpIn (EVar X, A)))
+              ))))
+          ))))
+       | _ => raise (excErr "def_hereditary_class: extra_bound mismatch"))
+       | _ => raise (excErr "def_hereditary_class: params mismatch")
+    }
+  end;
+
+(* def_powerful_class:
+   forall (U:Class), (U Powerful) <-> forall (B:Class), ((B in U) -> (Pow(B) in U)) *)
+val def_powerful_class_cert : KernelDefinitions.def_cert =
+  let
+    open GlobVar
+  in
+    KernelDefinitions.new_pred_definition {
+      name = "def_powerful_class",
+      params = [vU],
+      extra_bound = [vB],
+      lhs = fn [U] => EInject (HPPowerful U)
+             | _ => raise (excErr "def_powerful_class: arity mismatch"),
+      rhs = fn [U] => (fn [B] =>
+        Fora (TyVariable_id (B, TClass))
+          (EInject (HP (TpImpl (
+            EInject (HP (TpIn (EVar B, U))),
+            EInject (HP (TpIn (EInject (CHPower (EVar B)), U)))
+          ))))
+       | _ => raise (excErr "def_powerful_class: extra_bound mismatch"))
+       | _ => raise (excErr "def_powerful_class: params mismatch")
+    }
+  end;
+
+(* def_pairful_class:
+   forall (U:Class), (U Pairful) <-> forall (A:Class) (B:Class), (((A in U) /\ (B in U)) -> ({A,B} in U)) *)
+val def_pairful_class_cert : KernelDefinitions.def_cert =
+  let
+    open GlobVar
+  in
+    KernelDefinitions.new_pred_definition {
+      name = "def_pairful_class",
+      params = [vU],
+      extra_bound = [vA, vB],
+      lhs = fn [U] => EInject (HPPairful U)
+             | _ => raise (excErr "def_pairful_class: arity mismatch"),
+      rhs = fn [U] => (fn [A, B] =>
+        Fora (TyVariable_id (A, TClass))
+          (Fora (TyVariable_id (B, TClass))
+            (EInject (HP (TpImpl (
+              EInject (HP (TpAnd (
+                EInject (HP (TpIn (EVar A, U))),
+                EInject (HP (TpIn (EVar B, U)))
+              ))),
+              EInject (HP (TpIn (EInject (CHUPair (EVar A, EVar B)), U)))
+            )))))
+       | _ => raise (excErr "def_pairful_class: extra_bound mismatch"))
+       | _ => raise (excErr "def_pairful_class: params mismatch")
+    }
+  end;
+
+(* def_tight_class:
+   forall (U:Class), (U Tight) <-> forall (B:Class), ((B c= U) -> ((B < U) <-> (B in U))) *)
+val def_tight_class_cert : KernelDefinitions.def_cert =
+  let
+    open GlobVar
+  in
+    KernelDefinitions.new_pred_definition {
+      name = "def_tight_class",
+      params = [vU],
+      extra_bound = [vB],
+      lhs = fn [U] => EInject (HPTight U)
+             | _ => raise (excErr "def_tight_class: arity mismatch"),
+      rhs = fn [U] => (fn [B] =>
+        Fora (TyVariable_id (B, TClass))
+          (EInject (HP (TpImpl (
+            EInject (HPSub (EVar B, U)),
+            EInject (HP (TpIff (
+              EInject (HPLess (EVar B, U)),
+              EInject (HP (TpIn (EVar B, U)))
+            )))
+          ))))
+       | _ => raise (excErr "def_tight_class: extra_bound mismatch"))
+       | _ => raise (excErr "def_tight_class: params mismatch")
+    }
+  end;
+
+(* def_singleton_set (with backward-compatible alias "def_singleton"):
+   forall (a:Class), {a} = {x | x = a} *)
+val def_singleton_cert : KernelDefinitions.def_cert =
+  let
+    open GlobVar
+  in
+    KernelDefinitions.new_class_definition {
+      name = "def_singleton_set",
+      params = [va],
+      extra_bound = [vx],
+      lhs = fn [a] => EInject (CHSingleton a)
+             | _ => raise (excErr "def_singleton_set: arity mismatch"),
+      rhs = fn [a] => (fn [x] =>
+        EInject (HC (CpKappa (ClassBound x (EInject (HPEq (EVar x, a))))))
+       | _ => raise (excErr "def_singleton_set: extra_bound mismatch"))
+       | _ => raise (excErr "def_singleton_set: params mismatch")
+    }
+  end;
+
+(* def_unordered_pair:
+   forall (a:Class) (b:Class), {a, b} = {x | (x = a) \/ (x = b)} *)
+val def_upair_cert : KernelDefinitions.def_cert =
+  let
+    open GlobVar
+  in
+    KernelDefinitions.new_class_definition {
+      name = "def_unordered_pair",
+      params = [va, vb],
+      extra_bound = [vx],
+      lhs = fn [a, b] => EInject (CHUPair (a, b))
+             | _ => raise (excErr "def_unordered_pair: arity mismatch"),
+      rhs = fn [a, b] => (fn [x] =>
+        EInject (HC (CpKappa (mkka x (EInject (HP (TpOr (
+          EInject (HPEq (EVar x, a)),
+          EInject (HPEq (EVar x, b))
+        )))))))
+       | _ => raise (excErr "def_unordered_pair: extra_bound mismatch"))
+       | _ => raise (excErr "def_unordered_pair: params mismatch")
+    }
+  end;
+
+(* def_binary_union:
+   forall (A:Class) (B:Class), (A u B) = {x | (x in A) \/ (x in B)} *)
+val def_binunion_cert : KernelDefinitions.def_cert =
+  let
+    open GlobVar
+  in
+    KernelDefinitions.new_class_definition {
+      name = "def_binary_union",
+      params = [vA, vB],
+      extra_bound = [vx],
+      lhs = fn [A, B] => EInject (CHBinUnion (A, B))
+             | _ => raise (excErr "def_binary_union: arity mismatch"),
+      rhs = fn [A, B] => (fn [x] =>
+        EInject (HC (CpKappa (ClassBound x (EInject (HP (TpOr (
+            EInject (HP (TpIn (EVar x, A))),
+            EInject (HP (TpIn (EVar x, B)))
+          )))))))
+       | _ => raise (excErr "def_binary_union: extra_bound mismatch"))
+       | _ => raise (excErr "def_binary_union: params mismatch")
+    }
+  end;
+
+(* def_binary_intersection (with backward-compatible alias "def_binary_inter"):
+   forall (A:Class) (B:Class), (A n B) = {x | (x in A) /\ (x in B)} *)
+val def_bininter_cert : KernelDefinitions.def_cert =
+  let
+    open GlobVar
+  in
+    KernelDefinitions.new_class_definition {
+      name = "def_binary_intersection",
+      params = [vA, vB],
+      extra_bound = [vx],
+      lhs = fn [A, B] => EInject (CHBinInter (A, B))
+             | _ => raise (excErr "def_binary_intersection: arity mismatch"),
+      rhs = fn [A, B] => (fn [x] =>
+        EInject (HC (CpKappa (ClassBound x (EInject (HP (TpAnd (
+            EInject (HP (TpIn (EVar x, A))),
+            EInject (HP (TpIn (EVar x, B)))
+          )))))))
+       | _ => raise (excErr "def_binary_intersection: extra_bound mismatch"))
+       | _ => raise (excErr "def_binary_intersection: params mismatch")
+    }
+  end;
+
+(* def_successor:  forall (a:Class), Succ(a) = (a u {a})
+   [WHY] Defined before Ind (operator 2026-12-10): Ind, NatModel, LimitOrd, VStageLaws and
+   SetRankLaws say Succ(a) instead of repeating a in a u {a}. *)
+fun ord_succ_of (a: Class.Expression) : Class.Expression =
+  EInject (HC (CpSymbol ("Succ", false, [EInject (HLO (VClass a))])));
+
+val def_successor_cert : KernelDefinitions.def_cert =
+  let
+    open GlobVar
+  in
+    KernelDefinitions.new_class_definition {
+      name = "def_successor",
+      params = [va],
+      extra_bound = [],
+      lhs = fn [a] => ord_succ_of a
+             | _ => raise (excErr "def_successor: arity mismatch"),
+      rhs = fn [a] => (fn _ =>
+        EInject (CHBinUnion (a, EInject (CHSingleton a))))
+       | _ => raise (excErr "def_successor: params mismatch")
+    }
+  end;
+
+(* def_set0, def_set1, def_set2:  set0 = emptyset,  set1 = Succ(set0),  set2 = Succ(set1).
+   [WHY] Operator 2026-12-10: where only distinctness matters (the tags of the Dunaev pair and
+   of mark), statements say set0, set1, set2 instead of spelling the von Neumann numerals. *)
+fun set_numeral (k: int) : Class.Expression =
+  EInject (HC (CpSymbol ("set" ^ Int.toString k, false, [])));
+
+fun numeral_definition (k: int) (rhs_term: Class.Expression) : KernelDefinitions.def_cert =
+  KernelDefinitions.new_class_definition {
+    name = "def_set" ^ Int.toString k,
+    params = [],
+    extra_bound = [],
+    lhs = fn _ => set_numeral k,
+    rhs = fn _ => (fn _ => rhs_term)
+  };
+
+val def_set0_cert : KernelDefinitions.def_cert = numeral_definition 0 (EInject CHEmptySet);
+val def_set1_cert : KernelDefinitions.def_cert = numeral_definition 1 (ord_succ_of (set_numeral 0));
+val def_set2_cert : KernelDefinitions.def_cert = numeral_definition 2 (ord_succ_of (set_numeral 1));
+
+(* def_inductive_class:
+   forall (X:Class), (X Ind) <-> ((emptyset in X) /\ forall (a:Class), ((a in X) -> (Succ(a) in X))) *)
+val def_inductive_class_cert : KernelDefinitions.def_cert =
+  let
+    open GlobVar
+  in
+    KernelDefinitions.new_pred_definition {
+      name = "def_inductive_class",
+      params = [vX],
+      extra_bound = [va],
+      lhs = fn [X] => EInject (HPInd X)
+             | _ => raise (excErr "def_inductive_class: arity mismatch"),
+      rhs = fn [X] => (fn [a] =>
+        EInject (HP (TpAnd (
+          EInject (HP (TpIn (eEmptySet, X))),
+          Fora (TyVariable_id (a, TClass))
+            (EInject (HP (TpImpl (
+              EInject (HP (TpIn (EVar a, X))),
+              EInject (HP (TpIn (ord_succ_of (EVar a), X)))
+            ))))
+        )))
+       | _ => raise (excErr "def_inductive_class: extra_bound mismatch"))
+       | _ => raise (excErr "def_inductive_class: params mismatch")
+    }
+  end;
+
+(* def_omega:
+   forall (x:Class), ((x in omega) <-> forall (Q:Class), ((Q Ind) -> (x in Q))) *)
+val def_omega_cert : KernelDefinitions.def_cert =
+  let
+    open GlobVar
+  in
+    KernelDefinitions.new_membership_class_definition {
+      name = "def_omega",
+      params = [],
+      elem_var = vx,
+      extra_bound = [vQ],
+      lhs_class = fn _ => eOmega,
+      rhs = fn _ => fn elem_term => (fn [Q] =>
+        Fora (TyVariable_id (Q, TClass))
+          (EInject (HP (TpImpl (
+            EInject (HPInd (EVar Q)),
+            EInject (HP (TpIn (elem_term, EVar Q)))
+          ))))
+       | _ => raise (excErr "def_omega: extra_bound mismatch"))
+    }
+  end;
+
+(* def_class_preuniverse:
+   forall (U:Class), (U class-preuniverse) <->
+     ((((U transitive) /\ (U Hereditary)) /\ ((U Powerful) /\ (U Tight))) /\ (U Pairful)) *)
+val def_class_preuniverse_cert : KernelDefinitions.def_cert =
+  let
+    open GlobVar
+  in
+    KernelDefinitions.new_pred_definition {
+      name = "def_class_preuniverse",
+      params = [vU],
+      extra_bound = [],
+      lhs = fn [U] => EInject (HPClassPreuniverse U)
+             | _ => raise (excErr "def_class_preuniverse: arity mismatch"),
+      rhs = fn [U] => (fn _ =>
+        EInject (HP (TpAnd (
+          EInject (HP (TpAnd (
+            EInject (HP (TpAnd (
+              EInject (HPTrans U),
+              EInject (HPHereditary U)
+            ))),
+            EInject (HP (TpAnd (
+              EInject (HPPowerful U),
+              EInject (HPTight U)
+            )))
+          ))),
+          EInject (HPPairful U)
+        ))))
+       | _ => raise (excErr "def_class_preuniverse: params mismatch")
+    }
+  end;
+
+(* def_class_universe:
+   forall (U:Class), (U class-universe) <->
+     ((omega in U) /\ (U class-preuniverse)) *)
+val def_class_universe_cert : KernelDefinitions.def_cert =
+  let
+    open GlobVar
+  in
+    KernelDefinitions.new_pred_definition {
+      name = "def_class_universe",
+      params = [vU],
+      extra_bound = [],
+      lhs = fn [U] => EInject (HPClassUniverse U)
+             | _ => raise (excErr "def_class_universe: arity mismatch"),
+      rhs = fn [U] => (fn _ =>
+        EInject (HP (TpAnd (
+          EInject (HP (TpIn (eOmega, U))),
+          EInject (HPClassPreuniverse U)
+        ))))
+       | _ => raise (excErr "def_class_universe: params mismatch")
+    }
+  end;
+
+val def_universe_cert : KernelDefinitions.def_cert =
+  let open GlobVar in
+    KernelDefinitions.new_pred_definition {
+      name = "def_universe", params = [vU], extra_bound = [],
+      lhs = fn [U] => EInject (HPUniverse U)
+             | _ => raise (excErr "def_universe: arity mismatch"),
+      rhs = fn [U] => (fn _ => EInject (HP (TpAnd (EInject (HPClassUniverse U), EInject (HPSet U)))))
+             | _ => raise (excErr "def_universe: arity mismatch")
+    }
+  end;
+
+(* The payload at coordinate n. The header of mark(A,n) is separate. *)
+fun tagged_element (a, n) =
+  EInject (HC (CpSymbol ("TaggedElement", false,
+    List.map (fn t => EInject (HLO (VClass t))) [a, n])));
+
+val def_tagged_element_cert = let open GlobVar in
+  KernelDefinitions.new_class_definition {
+    name = "def_tagged_element", params = [va, vn], extra_bound = [],
+    lhs = fn [a, n] => tagged_element (a, n) | _ => raise Fail "TaggedElement arity",
+    rhs = fn [a, n] => (fn [] =>
+      let fun singleton x = EInject (CHSingleton x)
+      in EInject (CHUPair (singleton (singleton (singleton a)), n)) end
+      | _ => raise Fail "TaggedElement binders") | _ => raise Fail "TaggedElement arguments"
+  }
+end;
+
+(* def_mark:  mark(A, n) = {{set0, n}} u {x | exists a. (a in A) /\ (x = {{{a}}, n})}
+   (the tag layer of the Dunaev pair; it works for proper classes A) *)
+fun mark_of (A: Class.Expression, n: Class.Expression) : Class.Expression =
+  EInject (HC (CpSymbol ("mark", false, [EInject (HLO (VClass A)), EInject (HLO (VClass n))])));
+
+val def_mark_cert : KernelDefinitions.def_cert =
+  let
+    open GlobVar
+  in
+    KernelDefinitions.new_class_definition {
+      name = "def_mark",
+      params = [vA, vn],
+      extra_bound = [vx, va],
+      lhs = fn [A, n] => mark_of (A, n)
+             | _ => raise (excErr "def_mark: arity mismatch"),
+      rhs = fn [A, n] => (fn [x, a] =>
+        let
+          fun sng t = EInject (CHSingleton t)
+          fun up (t1, t2) = EInject (CHUPair (t1, t2))
+          val hdr = sng (up (set_numeral 0, n))
+          val tagged_elem = tagged_element (EVar a, n)
+          val cofo =
+            Exis (TyVariable_id (a, TClass))
+              (EInject (HP (TpAnd (
+                EInject (HP (TpIn (EVar a, A))),
+                EInject (HPEq (EVar x, tagged_elem))
+              ))))
+        in
+          EInject (CHBinUnion (hdr, EInject (HC (CpKappa (mkka x cofo)))))
+        end
+       | _ => raise (excErr "def_mark: extra_bound mismatch"))
+       | _ => raise (excErr "def_mark: params mismatch")
+    }
+  end;
+
+(* A marker list records the values of a family on a finite ordinal domain.
+   Quantifying over the family permits proper classes as list entries. *)
+val def_class_lists_cert = let open GlobVar in
+  KernelDefinitions.new_pred_definition {
+    name = "def_class_lists", params = [vL],
+    extra_bound = [vF,vp,vi],
+    lhs = fn [l] => EInject (HP (TpSymbol ("ClassList", false, [EInject (HLO (VClass l))])))
+          | _ => raise Fail "ClassList arity",
+    rhs = fn [l] => (fn [f,p,i] =>
+      let val family = EVar f and item = EVar p and index = EVar i
+          val domain = EInject (CHDom family)
+          val tagged = mark_of (EInject (CHValOf (family,index)), ord_succ_of index)
+          val atIndex = Exis (TyVariable_id (i,TClass)) (And (In index domain) (In item tagged))
+          val contents = Fora (TyVariable_id (p,TClass)) (Iff (In item l) atIndex)
+      in Exis (TyVariable_id (f,TClass))
+           (And (EInject (HPFamily family)) (And (In domain (EInject CHOmega)) contents)) end
+      | _ => raise Fail "ClassList binders") | _ => raise Fail "ClassList argument"
+  }
+end;
+
+(* def_dunaev_ordered_pair:  (A, B) = mark(A, set1) u mark(B, set2) *)
+val def_dunaev_opair_cert : KernelDefinitions.def_cert =
+  let
+    open GlobVar
+  in
+    KernelDefinitions.new_class_definition {
+      name = "def_dunaev_ordered_pair",
+      params = [vA, vB],
+      extra_bound = [],
+      lhs = fn [A, B] => EInject (CHOPair (A, B))
+             | _ => raise (excErr "def_dunaev_ordered_pair: arity mismatch"),
+      rhs = fn [A, B] => (fn _ =>
+        EInject (CHBinUnion (mark_of (A, set_numeral 1), mark_of (B, set_numeral 2))))
+       | _ => raise (excErr "def_dunaev_ordered_pair: params mismatch")
+    }
+  end;
+
+(* ---------------- end of the definitions of axiom symbols (TKT-8105) ---------------- *)
+
+
+(** Rule: EqElemAx (axm_equal_elements: forall X Y W, (X = Y) -> ((X in W) -> (Y in W))).
+    The equivalence and the law for the right side of "in" (equal classes have the same elements) are
+    derived from def_class_eq and def_subclass: RightInSound and LeftInSound in 08_tactics.ML. **)
+val EqElemAx_Stmt_Expression : Stmt.Expression =
+  let val (X, Y, W) = (CEVar GlobVar.vX, CEVar GlobVar.vY, CEVar GlobVar.vW)
+  in closed_class_axiom [GlobVar.vX, GlobVar.vY, GlobVar.vW]
+       (Impl (Eq X Y) (Impl (In X W) (In Y W))) end;
+
+(** Rule: HeredityAx (axm_heredity: forall A B, ((A c= B) /\ (B set)) -> (A set)) **)
+val HeredityAx_Stmt_Expression : Stmt.Expression =
+  let val (A, B) = (CEVar GlobVar.vA, CEVar GlobVar.vB)
+  in closed_class_axiom [GlobVar.vA, GlobVar.vB] (Impl (And (Sub A B) (Set B)) (Set A)) end;
+
+(** Rules: limitation of size, one axiom for each direction
+      SizeLimElimAx  (axm_size_limitation_elim):  forall X, (X in V) -> (|X| < |V|)
+      SizeLimIntroAx (axm_size_limitation_intro): forall X, (|X| < |V|) -> (X in V)
+    The equivalence is derived (SizeLimIff, 08_tactics.ML). **)
+local
+  val X = CEVar GlobVar.vX
+  val (is_set, is_small) = (In X Sets, EInject (HPLess (CCard X, CCard Sets)))
+in
+val SizeLimElimAx_Stmt_Expression : Stmt.Expression = closed_class_axiom [GlobVar.vX] (Impl is_set is_small)
+val SizeLimIntroAx_Stmt_Expression : Stmt.Expression = closed_class_axiom [GlobVar.vX] (Impl is_small is_set)
+end;
+
+(** Rule: PairSetAx (axm_pair_set: forall A B, ((A set) /\ (B set)) -> ({A,B} set)) **)
+val PairSetAx_Stmt_Expression : Stmt.Expression =
+  let val (A, B) = (CEVar GlobVar.vA, CEVar GlobVar.vB)
+  in closed_class_axiom [GlobVar.vA, GlobVar.vB]
+       (Impl (And (Set A) (Set B)) (Set (EInject (CHUPair (A, B))))) end;
+
+(** Rule: OmegaSetAx (axm_omega_is_set: (omega set)) **)
+fun OmegaSetAx_Stmt_Expression () : Stmt.Expression =
+  Stmt_Expression Fau (Ctx_EQuote (XCtx [])) ((Set (EInject (CHOmega))));
+
+(** Guard of the class conditional (rule IfDef below): phi, A, B must be object-level
+    (Fm_0 / Class_0), as for ComprElimAx, so no reflection (TpHolds, FFI, IFV, Enc, ...) can enter
+    through the conditional. **)
+fun if_ax_guard (rule: string) (phi: Truth.Expression) (A: Class.Expression) (B: Class.Expression) : unit =
+  if KernelDefinitions.is_object_level_fm0 phi
+     andalso KernelDefinitions.is_object_level_class0 A
+     andalso KernelDefinitions.is_object_level_class0 B
+  then ()
+  else ERROR (rule ^ ": phi, A, B must be object-level (Fm_0 / Class_0)");
+
+(** Rule: TarskiAx (axm_tarski_universes, part of MKTD1 by definition, FACTBOOK section 1):
+    forall (x:Class), (x set) --> exists (u:Class), ((u universe) /\ (x in u)) **)
+fun TarskiAx_Stmt_Expression () : Stmt.Expression =
+  let
+    val vx = GlobVar.vx
+    val vu = GlobVar.vu
+    fun hp t = EInject (HP t)
+    val x = EVar vx
+    val u = EVar vu
+    val body =
+      hp (TpImpl (EInject (HPSet x),
+        Exis (TyVariable_id (vu, TClass))
+          (hp (TpAnd (EInject (HPUniverse u), hp (TpIn (x, u)))))))
+  in
+    Stmt_Expression Fau (Ctx_EQuote (XCtx [])) ((Fora (TyVariable_id (vx, TClass)) body))
+  end;
+
+
+(** Rule: EpsChoiceAx (axm_global_choice), closed over the formula phi (PLAN_9 section 2.5):
+      forall (phi : Fm), (exists (x:Class), (x set) /\ [[phi]]) --> (eps x. [[phi]]) in {x | [[phi]]}
+    [WHY] operator 2026-12-03 (decisions.txt, "global-choice"): eps is a primitive binder (D3)
+    and had no axiom, so nothing could be proved about it. This axiom makes eps a global choice
+    operator on sets: if some set satisfies phi, eps x. phi is such a set (a member of {x | phi}
+    is a set satisfying phi, by ComprIff). Nothing is said when no set satisfies phi. Stating it
+    through comprehension avoids a substitution phi[eps x.phi / x] in the kernel. It is true in
+    the structure of mktd1_model.tex (a choice function on the nonempty subsets of V_kappa). **)
+fun EpsChoiceAx_Stmt_Expression (x : Variable) : Stmt.Expression =
+  formula_below_binder "EpsChoiceAx" x (fn bphi => fn phi =>
+    Impl (Exis (TyVariable_id (x, TClass)) (And (Set (CEVar x)) phi)) (In (CEps bphi) (CKappa bphi)));
+
+(** Rule: EpsClassAx (axm_class_epsilon), closed over the formula phi (PLAN_9 section 2.5):
+      forall (phi : Fm), (exists (x:Class), [[phi]]) --> [[phi]](|epsC x. [[phi]] / x|)
+    [WHY] operator 2026-12-10: epsC (glyph s_eps_class) chooses among all classes, with no
+    sethood condition. It is a symbol of the language, not an operation of class theory: its
+    "domain" is the conglomerate of all classes. The statement uses the explicit substitution
+    node (ESubst), which SigmaAx turns into phi[epsC x. phi / x], so the rule needs no
+    substitution of its own. True in the structure of mktd1_model.tex with epsC read as a
+    choice function on the nonempty collections of classes of the metatheory; comprehension
+    stays true for formulas containing epsC there, since every subclass of V_kappa is a class. **)
+fun EpsClassAx_Stmt_Expression (x : Variable) : Stmt.Expression =
+  formula_below_binder "EpsClassAx" x (fn bphi => fn phi =>
+    Impl (Exis (TyVariable_id (x, TClass)) phi)
+         (ESubst (phi, EInject (HLO (VClass (CEpsClass bphi))), x)));
+
+(** Rules EncAx (axm_enc_<former>), PLAN 10 step 1 (#8262, docs/plans/PLAN_10_ARITHMETISED_PROVABILITY.md):
+      forall (alpha beta : Fm), Enc(<[[alpha]] -> [[beta]]>) = <3, <Enc(alpha), Enc(beta)>>   (and so on)
+    one closed axiom of F for each former of Fm_0 and Class_0 done so far; binders and variables
+    follow in step 1b (question Q2 of the plan). A code is a Kuratowski pair <tag, arguments>
+    of sets whose tag is the von Neumann numeral of the former; codes are sets, so the
+    Kuratowski pair is enough.
+    [WHY] SOUNDNESS: in the structure of mktd1_model.tex Enc is the coding function cod of
+    object-level trees into V_omega defined by these equations. The tags are pairwise distinct,
+    so cod is well defined and injective, and each equation is true. The letters are syntax
+    variables, so under restriction R they denote object-level trees. Enc is reflective, so the
+    axioms are statements of F and never of T. **)
+local
+  fun tag (k: int) : Class.Expression = if k <= 0 then CEmptySet else ord_succ_of (tag (k - 1))
+  fun pair (a, b) = COPairKuratowski (a, b)
+  fun code k arg = pair (tag k, arg)
+  fun enc_fm (v: Variable) : Class.Expression = CEnc (EInject (HLO (VTruth_Expression (EVar v))))
+  fun enc_cl (v: Variable) : Class.Expression = CEnc (EInject (HLO (VClass_Expression (EVar v))))
+  fun enc_quote (f: Truth.Expression) : Class.Expression = CEnc (EInject (HLO (VTruth_Expression (Fm_EQuote f))))
+  val alpha = GlobVar.valpha
+  val beta = GlobVar.vbeta
+  val aa : Truth.Expression = EAnti (EVar alpha)
+  val bb : Truth.Expression = EAnti (EVar beta)
+  fun closed (ty: Huge.Col.Expression) (vs: Variable list) (f: Truth.Expression) : Stmt.Expression =
+    Stmt_Expression Fau (Ctx_EQuote (XCtx []))
+      (List.foldr (fn (v, g) => Fora (TyVariable_id (v, ty)) g) f vs)
+  fun binary k mk =
+    closed TTruth_Expression [alpha, beta]
+      (Eq (enc_quote (EInject (HP (mk (aa, bb))))) (code k (pair (enc_fm alpha, enc_fm beta))))
+in
+  val enc_formers : string list = ["bot", "top", "neg", "impl", "and", "or", "iff", "in"]
+  fun EncAx_Stmt_Expression (former: string) : Stmt.Expression =
+    case former of
+      "bot" => closed TTruth_Expression [] (Eq (enc_quote (EInject (HP TpBot))) (code 0 CEmptySet))
+    | "top" => closed TTruth_Expression [] (Eq (enc_quote (EInject (HP TpTop))) (code 1 CEmptySet))
+    | "neg" => closed TTruth_Expression [alpha]
+                 (Eq (enc_quote (EInject (HP (TpNeg aa)))) (code 2 (enc_fm alpha)))
+    | "impl" => binary 3 TpImpl
+    | "and" => binary 4 TpAnd
+    | "or" => binary 5 TpOr
+    | "iff" => binary 6 TpIff
+    | "in" => closed TClass_Expression [alpha, beta]
+                (Eq (enc_quote (EInject (HP (TpIn (EAnti (EVar alpha), EAnti (EVar beta))))))
+                    (code 7 (pair (enc_cl alpha, enc_cl beta))))
+    | _ => raise (excErr ("EncAx: no axiom for the former " ^ former ^ " (#8262)"))
+end;
+
+(** Rules for the explicit substitution e(|t/x|) (ESubst) and the explicit let-binder
+    (let x = t in e) (ELet), operator decision 2026-11-26 (four constructs: explicit/implicit
+    let, explicit/implicit substitution; FACTBOOK section 4).
+      SigmaAx      |- phi(|t/x|) <-> phi[t/x]
+      SigmaClassAx |- A(|t/x|) = A[t/x]
+      ZetaAx       |- forall (phi:Fm) (t:Class), (let x = t in [[phi]]) <-> exists (x:Class), ((x = t) /\ [[phi]])
+      ZetaClassAx  |- (let x = t in A) = {z | exists (x:Class), ((x = t) /\ (z in A))}
+                                              x not free in t; z <> x; z not free in A, t
+    Here phi[t/x], A[t/x] is the kernel's implicit capture-avoiding substitution (04_subst.ML);
+    the rule is refused when it would capture or reach into a quotation (it returns NONE).
+    [WHY] Soundness: sigma only names the implicit substitution; zeta is the semantic clause of
+    let (evaluate the body with x bound to the value of t), and x not free in t keeps t outside
+    the scope of the new binder. Formula and class arguments must be object-level (Fm_0 / Class_0);
+    ZetaAx has none, its instances are made by ForaL. **)
+fun let_subst_guard (rule: string) (body_ok: bool) (t: Class.Expression) : unit =
+  if body_ok andalso KernelDefinitions.is_object_level_class0 t then ()
+  else ERROR (rule ^ ": body and t must be object-level (Fm_0 / Class_0)");
+
+fun var_free_in_class (v: Variable) (t: Class.Expression) : bool =
+  Class.Expression.isFree (isFree_cons [] (TyVariable_id (v, TClass)) Nat.zero) t;
+
+fun var_free_in_truth (v: Variable) (p: Truth.Expression) : bool =
+  Truth.Expression.isFree (isFree_cons [] (TyVariable_id (v, TClass)) Nat.zero) p;
+
+fun lo_of_class (t: Class.Expression) : Large.Obj.Expression = EInject (HLO (VClass t));
+
+fun SigmaAx_Stmt_Expression (phi: Truth.Expression) (t: Class.Expression) (x: Variable) : Stmt.Expression =
+  (let_subst_guard "SigmaAx" (KernelDefinitions.is_object_level_fm0 phi) t;
+   case Truth_Expression_subst (lo_of_class t) Nat.zero x phi of
+     NONE => ERROR "SigmaAx: the substitution would capture a variable or enter a quotation"
+   | SOME phi' =>
+       Stmt_Expression Fau (Ctx_EQuote (XCtx []))
+         ((EInject (HP (TpIff (ESubst (phi, lo_of_class t, x), phi'))))));
+
+fun SigmaClassAx_Stmt_Expression (A: Class.Expression) (t: Class.Expression) (x: Variable) : Stmt.Expression =
+  (let_subst_guard "SigmaClassAx" (KernelDefinitions.is_object_level_class0 A) t;
+   case Class.Expression.simSubst (ssz_cons [] [RSubst (x, lo_of_class t)] Nat.zero) A of
+     NONE => ERROR "SigmaClassAx: the substitution would capture a variable or enter a quotation"
+   | SOME A' =>
+       Stmt_Expression Fau (Ctx_EQuote (XCtx []))
+         ((EInject (HPEq (ESubst (A, lo_of_class t, x), A')))));
+
+(* [WHY] Closed over phi and t (#8239); the bound names x and t are arguments, as for ComprElimAx.
+   "x not free in t" needs no check: t is put for a variable below the binder of x, and the
+   substitution refuses a capture. *)
+fun ZetaAx_Stmt_Expression (x: Variable) (t: Variable) : Stmt.Expression =
+  if x = t orelse t = GlobVar.vphi then ERROR "ZetaAx: the bound variables x, t, phi must be distinct" else
+  formula_below_binder "ZetaAx" x (fn _ => fn phi =>
+    Fora (TyVariable_id (t, TClass))
+      (Iff (ELet (phi, lo_of_class (EVar t), x))
+           (Exis (TyVariable_id (x, TClass)) (And (Eq (EVar x) (EVar t)) phi))));
+
+fun ZetaClassAx_Stmt_Expression (A: Class.Expression) (t: Class.Expression) (x: Variable) (z: Variable) : Stmt.Expression =
+  (let_subst_guard "ZetaClassAx" (KernelDefinitions.is_object_level_class0 A) t;
+   if var_free_in_class x t then ERROR "ZetaClassAx: the let-variable must not occur free in t"
+   else if Variable_eq z x orelse var_free_in_class z A orelse var_free_in_class z t
+   then ERROR "ZetaClassAx: the member variable z must be fresh (z <> x, not free in A or t)"
+   else
+     let
+       fun hp p = EInject (HP p)
+       val body = Exis (TyVariable_id (x, TClass))
+                    (hp (TpAnd (EInject (HPEq (EVar x, t)), hp (TpIn (EVar z, A)))))
+       val rhs = EInject (HC (CpKappa (ClassBound z body)))
+     in
+       Stmt_Expression Fau (Ctx_EQuote (XCtx []))
+         ((EInject (HPEq (ELet (A, lo_of_class t, x), rhs))))
+     end);
+
+(* [WHY] RETIRED 2026-12-03 (D11 option 2): the defining-axiom rules
+   UniqDef (at most one, ticket #8094), ExisUniqDef (exists unique, #8094) and IotaDef (def_description_binder,
+   Quine's definite description) are replaced by the binder definitions def_at_most_one,
+   def_exists_unique and def_description below and the one rule BinderDef; the statements are the same. *)
+
+(** Rule: BinderDef (D11 option 2), the defining axiom of a registered
+    binder symbol B, instantiated at the bound variable x, the body phi and the auxiliary bound
+    variables aux:   B x.phi <-> delta[phi/P]   (formula binder)  or  B x.phi = delta[phi/P]
+    (class binder); all checks are made by KernelDefinitions.binder_formula. **)
+fun BinderDef_Stmt_Expression (name: string) (x: Variable) (phi: Truth.Expression) (aux: Variable list) : Stmt.Expression =
+  Stmt_Expression Fau (Ctx_EQuote (XCtx []))
+    (KernelDefinitions.binder_formula name x phi aux
+     handle KernelDefinitions.KernelDefinitionError msg => ERROR msg);
+
+(** Rule: IfDef (D12, operator 2026-12-04), the definition of the class conditional:
+      |- (IF phi THEN A ELSE B FI) = {z | (phi /\ z in A) \/ (~phi /\ z in B)}
+    for object-level phi, A, B and a variable z that is not free in phi, A or B.
+    [WHY] A definition (core): the conditional is a name for this comprehension class,
+    so replacing it by the class removes it (eliminable, mktd1_model.tex "Conditionals are
+    eliminable").  The two laws IF phi THEN A ELSE B FI = A (under phi) and = B (under ~phi)
+    follow from it by comprehension and extensionality (mktd1/library/conditional_from_comprehension.ML). **)
+fun IfDef_Stmt_Expression (phi: Truth.Expression) (A: Class.Expression) (B: Class.Expression) (z: Variable) : Stmt.Expression =
+  (if_ax_guard "IfDef" phi A B;
+   if var_free_in_truth z phi orelse var_free_in_class z A orelse var_free_in_class z B
+   then ERROR "IfDef: the member variable z must not occur free in phi, A or B"
+   else
+     let
+       val zz = EVar z
+       val body = Or (And phi (In zz A)) (And (Neg phi) (In zz B))
+       val rhs = EInject (HC (CpKappa (ClassBound z body)))
+     in
+       Stmt_Expression Fau (Ctx_EQuote (XCtx [])) ((Eq (EIf (phi, A, B)) rhs))
+     end);
+
+(** Rule: ReflDec (PLAN_9 section 2.6, #8238), a syntactic judgement on literal codes:
+      |- p  or  |- ~p,  for p one of IFV(v, <e>), CtxIFV(v, [<f1>, ..., <fn>]), FFI (<e>, <t>, x)
+    where v, x are literal names and e, t, f1.. are object-level.  The kernel computes the sign with
+    isFree and simSubst (04_subst.ML); an argument that is not literal is refused.
+    [WHY] FV and CtxFV are class terms, not formulas, so they have no truth value to decide.
+    [WHY] isFree reports an occurrence too many below a binder whose type is not Class (it compares
+    name and type there), so its answer can be wrong: such codes are refused. **)
+fun class_binders_fm (f: Truth.Expression) : bool =
+  case f of
+      EInject (HP hp) =>
+        (case hp of
+             TpNeg p => class_binders_fm p
+           | TpImpl (p, q) => class_binders_fm p andalso class_binders_fm q
+           | TpIff (p, q) => class_binders_fm p andalso class_binders_fm q
+           | TpAnd (p, q) => class_binders_fm p andalso class_binders_fm q
+           | TpOr (p, q) => class_binders_fm p andalso class_binders_fm q
+           | TpFora b => class_binder b
+           | TpExis b => class_binder b
+           | TpBinder (_, b) => class_binder b
+           | TpIn (a, b) => class_binders_cl a andalso class_binders_cl b
+           | TpSymbol (_, _, vals) => List.all class_binders_obj vals
+           | _ => true)
+    | EIf (p, q, r) => class_binders_fm p andalso class_binders_fm q andalso class_binders_fm r
+    | ESubst (p, va, _) => class_binders_fm p andalso class_binders_obj va
+    | ELet (p, va, _) => class_binders_fm p andalso class_binders_obj va
+    | _ => true
+
+and class_binders_cl (t: Class.Expression) : bool =
+  case t of
+      EInject (HC hc) =>
+        (case hc of
+             CpKappa b => class_binder b
+           | CpEps b => class_binder b
+           | CpEpsClass b => class_binder b
+           | CpBinder (_, b) => class_binder b
+           | CpSymbol (_, _, vals) => List.all class_binders_obj vals
+           | _ => true)
+    | EIf (p, a, b) => class_binders_fm p andalso class_binders_cl a andalso class_binders_cl b
+    | ESubst (a, va, _) => class_binders_cl a andalso class_binders_obj va
+    | ELet (a, va, _) => class_binders_cl a andalso class_binders_obj va
+    | _ => true
+
+and class_binder (Fm_TyBound_id (TyBound_id (TyVariable_id (_, ty), p)) : Fm_TyBound_t) : bool =
+  ty = TClass andalso class_binders_fm p
+
+and class_binders_obj (va: Large.Obj.Expression) : bool =
+  case va of
+      EInject (HLO (VClass t)) => class_binders_cl t
+    | EInject (HLO (VTruth p)) => class_binders_fm p
+    | _ => false;
+
+fun ReflDec_Stmt_Expression (p: Truth.Expression) : Stmt.Expression =
+  let
+    fun refuse why = ERROR ("ReflDec: " ^ why)
+    fun literal_name (ve: Variable.Expression) : Variable =
+      case ve of
+          EInject (IVariable_Expre (HQuote (ne as EInject (IName_Expre (HS _))))) => IVariable_t ne
+        | _ => refuse "the variable name must be literal"
+    fun literal_fm (f: Truth.Expression) : Truth.Expression =
+      if KernelDefinitions.is_object_level_fm0 f andalso class_binders_fm f then f
+      else refuse "a quoted formula must be object-level, with binders of type Class"
+    fun literal_cl (t: Class.Expression) : Class.Expression =
+      if KernelDefinitions.is_object_level_class0 t andalso class_binders_cl t then t
+      else refuse "a quoted class term must be object-level, with binders of type Class"
+    fun at_name (v: Variable) = isFree_cons [] (TyVariable_id (v, TClass)) Nat.zero
+    fun literal_hyp u =
+      case u of
+          EInject (HQuote f) => literal_fm f
+        | _ => refuse "every formula of the context must be a quoted formula"
+    (* where[t/x], defined when t is free for x in where *)
+    fun defined_for (subst: simSubst.state -> bool) (x: Variable) (t: Class.Expression) : bool =
+      subst (ssz_cons [] [RSubst (x, EInject (HLO (VClass t)))] Nat.zero)
+    fun free_for subst x t =
+      if defined_for subst x t then true
+      (* A closed class term is captured by no binder. If it cannot be substituted either, the
+         refusal has another cause (x is a formula variable there), which decides nothing. *)
+      else if defined_for subst x (EInject (HC (CpKappa (ClassBound x Top)))) then false
+      else refuse "the substituted variable is not a class variable"
+    val holds : bool =
+      case p of
+          EInject (HP (TpIFV (ve, EInject (HLT (VTruth (EInject (HQuote f))))))) =>
+            Truth.Expression.isFree (at_name (literal_name ve)) (literal_fm f)
+        | EInject (HP (TpIFV (ve, EInject (HLT (VClass (EInject (HQuote t))))))) =>
+            Class.Expression.isFree (at_name (literal_name ve)) (literal_cl t)
+        | EInject (HP (TpCtxIFV (ve,
+            EInject (HLO (VSmall_Obj (EInject (HSO (SDpCtx (EInject (HX (XCtx l))))))))))) =>
+            let
+              val ifz = at_name (literal_name ve)
+              val hyps = List.map literal_hyp l
+            in
+              List.exists (Truth.Expression.isFree ifz) hyps
+            end
+        | EInject (HP (TpFFI (EInject (HLT (VTruth (EInject (HQuote f)))),
+                              EInject (HLT (VClass (EInject (HQuote t)))), ve))) =>
+            let val f' = literal_fm f in
+              free_for (fn ssz => Option.isSome (Truth.Expression.simSubst ssz f'))
+                (literal_name ve) (literal_cl t)
+            end
+        | EInject (HP (TpFFI (EInject (HLT (VClass (EInject (HQuote a)))),
+                              EInject (HLT (VClass (EInject (HQuote t)))), ve))) =>
+            let val a' = literal_cl a in
+              free_for (fn ssz => Option.isSome (Class.Expression.simSubst ssz a'))
+                (literal_name ve) (literal_cl t)
+            end
+        | _ => refuse "the formula must be IFV, CtxIFV or FFI with quoted arguments"
+  in
+    Stmt_Expression Fau (Ctx_EQuote (XCtx [])) (if holds then p else Neg p)
+  end;
+
+(*** END OF RULES ***)
+
+

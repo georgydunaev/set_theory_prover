@@ -18,9 +18,9 @@ class TestNBGAdvancedPrograms(unittest.TestCase):
         sml_script = f"""
         use "{os.path.join(PROGRAM_DIR, 'libs', 'unicodedefs.ML')}";
         use "{os.path.join(PROGRAM_DIR, 'libs', 'system_names.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'nbg/nbg_compiler.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'nbg/nbg_tactics.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'nbg/nbg_surface_compiler.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'mktd3/nbg/nbg_compiler.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'mktd3/nbg/nbg_tactics.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'mktd3/nbg/nbg_surface_compiler.ML')}";
         open NBGCompiler;
         open NBGSurfaceCompiler;
 

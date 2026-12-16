@@ -529,17 +529,17 @@ fun raw_kernel_metadata slug =
          ("No " ^ g_em_dash ^ " Defined Unary Postfix Predicate Symbol (Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
          ["def_is_proper_class"])
     | "emptyset-const.html" =>
-        ("CHEmptySet in newchecker/01_core_ast.ML builds the CpSymbol head EmptySet",
+        ("CHEmptySet in mktd1/kernel/01_core_ast.ML builds the CpSymbol head EmptySet",
          "0-ary constant (no arguments)",
          ("No " ^ g_em_dash ^ " Defined 0-ary Functional Symbol / Class Constant (Syntactic Signature: Class.Expression)"),
          ["def_empty_set"])
     | "universal-class-const.html" =>
-        ("CHSets in newchecker/01_core_ast.ML builds the CpSymbol head Sets",
+        ("CHSets in mktd1/kernel/01_core_ast.ML builds the CpSymbol head Sets",
          "0-ary constant (no arguments)",
          ("No " ^ g_em_dash ^ " Defined 0-ary Functional Symbol / Class Constant (Syntactic Signature: Class.Expression)"),
          ["def_universal_class"])
     | "power-op.html" =>
-        ("CHPower in newchecker/01_core_ast.ML builds the CpSymbol head Power",
+        ("CHPower in mktd1/kernel/01_core_ast.ML builds the CpSymbol head Power",
          "1. Class term K : Class.Expression",
          ("No " ^ g_em_dash ^ " Unary Prefix Functional Symbol (Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Class.Expression)"),
          ["def_power_class"])
@@ -554,47 +554,47 @@ fun raw_kernel_metadata slug =
          ("No " ^ g_em_dash ^ " Defined Unary Prefix Predicate Symbol (Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
          ["def_ordinal_class"])
     | "on-const.html" =>
-        ("CHOn in newchecker/01_core_ast.ML builds the CpSymbol head On",
+        ("CHOn in mktd1/kernel/01_core_ast.ML builds the CpSymbol head On",
          "0-ary constant (no arguments)",
          ("No " ^ g_em_dash ^ " Defined 0-ary Functional Symbol / Class Constant (Syntactic Signature: Class.Expression)"),
          ["def_class_of_ordinals"])
     | "bigunion-op.html" =>
-        ("CHUnion in newchecker/01_core_ast.ML builds the CpSymbol head Union",
+        ("CHUnion in mktd1/kernel/01_core_ast.ML builds the CpSymbol head Union",
          "1. Class family term X : Class.Expression",
          ("No " ^ g_em_dash ^ " Unary Prefix Functional Symbol (Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Class.Expression)"),
          ["def_unary_union"])
     | "biginter-op.html" =>
-        ("CHInter in newchecker/01_core_ast.ML builds the CpSymbol head Inter",
+        ("CHInter in mktd1/kernel/01_core_ast.ML builds the CpSymbol head Inter",
          "1. Class family term X : Class.Expression",
          ("No " ^ g_em_dash ^ " Unary Prefix Functional Symbol (Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Class.Expression)"),
          ["def_unary_intersection"])
     | "binunion-op.html" =>
-        ("CHBinUnion in newchecker/01_core_ast.ML builds the CpSymbol head BinUnion",
+        ("CHBinUnion in mktd1/kernel/01_core_ast.ML builds the CpSymbol head BinUnion",
          "1. Left class term A : Class.Expression; 2. Right class term B : Class.Expression",
          ("No " ^ g_em_dash ^ " Binary Infix Functional Symbol (Syntactic Signature: Class.Expression " ^ g_multiplication_sign ^ " Class.Expression " ^ g_rightwards_arrow ^ " Class.Expression)"),
          ["def_binary_union"])
     | "bininter-op.html" =>
-        ("CHBinInter in newchecker/01_core_ast.ML builds the CpSymbol head BinInter",
+        ("CHBinInter in mktd1/kernel/01_core_ast.ML builds the CpSymbol head BinInter",
          "1. Left class term A : Class.Expression; 2. Right class term B : Class.Expression",
          ("No " ^ g_em_dash ^ " Binary Infix Functional Symbol (Syntactic Signature: Class.Expression " ^ g_multiplication_sign ^ " Class.Expression " ^ g_rightwards_arrow ^ " Class.Expression)"),
          ["def_binary_intersection"])
     | "dom-op.html" =>
-        ("CHDom in newchecker/01_core_ast.ML builds the CpSymbol head Dom",
+        ("CHDom in mktd1/kernel/01_core_ast.ML builds the CpSymbol head Dom",
          "1. Relation/family class term F : Class.Expression",
          ("No " ^ g_em_dash ^ " Unary Prefix Functional Symbol (Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Class.Expression)"),
          ["def_big_domain"])
     | "valof-op.html" =>
-        ("CHValOf in newchecker/01_core_ast.ML builds the CpSymbol head ValOf",
+        ("CHValOf in mktd1/kernel/01_core_ast.ML builds the CpSymbol head ValOf",
          "1. Relation/function class term F : Class.Expression; 2. Argument class term x : Class.Expression",
          ("No " ^ g_em_dash ^ " Binary Application Functional Symbol (Syntactic Signature: Class.Expression " ^ g_multiplication_sign ^ " Class.Expression " ^ g_rightwards_arrow ^ " Class.Expression)"),
          ["def_value_at_arg"])
     | "image-op.html" =>
-        ("CHImage in newchecker/01_core_ast.ML builds the CpSymbol head Image",
+        ("CHImage in mktd1/kernel/01_core_ast.ML builds the CpSymbol head Image",
          "1. Relation/function class term f : Class.Expression; 2. Subdomain class term A : Class.Expression",
          ("No " ^ g_em_dash ^ " Binary Mixfix Functional Symbol (Syntactic Signature: Class.Expression " ^ g_multiplication_sign ^ " Class.Expression " ^ g_rightwards_arrow ^ " Class.Expression)"),
          ["def_relational_image"])
     | "singleton-op.html" =>
-        ("CHSingleton in newchecker/01_core_ast.ML builds the CpSymbol head Singleton",
+        ("CHSingleton in mktd1/kernel/01_core_ast.ML builds the CpSymbol head Singleton",
          "1. Element class term a : Class.Expression",
          ("No " ^ g_em_dash ^ " Unary Mixfix Functional Symbol {a} (Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Class.Expression)"),
          ["def_singleton_set"])
@@ -604,12 +604,12 @@ fun raw_kernel_metadata slug =
          ("No " ^ g_em_dash ^ " Unary Postfix Predicate Symbol (Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
          ["def_is_singleton"])
     | "upair-op.html" =>
-        ("CHUPair in newchecker/01_core_ast.ML builds the CpSymbol head UPair",
+        ("CHUPair in mktd1/kernel/01_core_ast.ML builds the CpSymbol head UPair",
          "1. First element term a : Class.Expression; 2. Second element term b : Class.Expression",
          ("No " ^ g_em_dash ^ " Binary Mixfix Functional Symbol {a, b} (Syntactic Signature: Class.Expression " ^ g_multiplication_sign ^ " Class.Expression " ^ g_rightwards_arrow ^ " Class.Expression)"),
          ["def_unordered_pair"])
     | "opair-op.html" =>
-        ("CHOPair in newchecker/01_core_ast.ML builds the CpSymbol head OPair",
+        ("CHOPair in mktd1/kernel/01_core_ast.ML builds the CpSymbol head OPair",
          "1. First component term A : Class.Expression; 2. Second component term B : Class.Expression",
          ("No " ^ g_em_dash ^ " Binary Mixfix Functional Symbol (A, B) (Syntactic Signature: Class.Expression " ^ g_multiplication_sign ^ " Class.Expression " ^ g_rightwards_arrow ^ " Class.Expression)"),
          ["def_dunaev_ordered_pair"])
@@ -679,7 +679,7 @@ fun raw_kernel_metadata slug =
          ("No " ^ g_em_dash ^ " Binary Infix Predicate Symbol (Strict Cardinality Order, Syntactic Signature: Class.Expression " ^ g_multiplication_sign ^ " Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
          ["def_card_less"])
     | "card-op.html" =>
-        ("CHCard in newchecker/01_core_ast.ML builds the CpSymbol head Cardinality",
+        ("CHCard in mktd1/kernel/01_core_ast.ML builds the CpSymbol head Cardinality",
          "1. Class term C : Class.Expression",
          ("No " ^ g_em_dash ^ " Unary Mixfix Functional Symbol |C| (Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Class.Expression)"),
          ["def_cardinality"])
@@ -749,7 +749,7 @@ fun raw_kernel_metadata slug =
          ("No " ^ g_em_dash ^ " Unary Prefix Predicate Symbol (Narrowest Peano Successor-Inductive Class, Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
          ["def_inductive_class"])
     | "omega-const.html" =>
-        ("CHOmega in newchecker/01_core_ast.ML builds the CpSymbol head Omega",
+        ("CHOmega in mktd1/kernel/01_core_ast.ML builds the CpSymbol head Omega",
          "0-ary constant (no arguments)",
          ("No " ^ g_em_dash ^ " 0-ary Functional Symbol / Class Constant (Smallest Successor-Inductive Ordinal " ^ g_greek_small_omega ^ ", Syntactic Signature: Class.Expression)"),
          ["def_omega"])
@@ -979,12 +979,12 @@ fun raw_kernel_metadata slug =
          ("YES " ^ g_em_dash ^ " Explicit Substitution (e" ^ g_z_notation_left_image_bracket ^ "t/x" ^ g_z_notation_right_image_bracket ^ "; rule SigmaAx)"),
          ["axm_class_epsilon"])
     | "implicit-substitution.html" =>
-        ("Not a constructor: simSubst / Truth_Expression_subst  [04_subst.ML]; LetSubst.subst_fm, LetSubst.subst_class  [types/let_subst.ML]",
+        ("Not a constructor: simSubst / Truth_Expression_subst  [04_subst.ML]; LetSubst.subst_fm, LetSubst.subst_class  [mktd1/library/let_subst.ML]",
          "1. Body e : A.Expression; 2. Replacement t : Class.Expression; 3. Variable x : Variable",
          ("No " ^ g_em_dash ^ " Computed at once (implicit substitution e[t/x])"),
          [])
     | "where-let.html" =>
-        ("Not a constructor: LetSubst.where_fm, LetSubst.where_class  [types/let_subst.ML]",
+        ("Not a constructor: LetSubst.where_fm, LetSubst.where_class  [mktd1/library/let_subst.ML]",
          ("1. Body " ^ g_math_bold_small_phi ^ " : Fm; 2. Variable x : Variable; 3. Value t : Class.Expression"),
          ("No " ^ g_em_dash ^ " Computed at once (implicit let, " ^ g_there_exists ^ "(x:Class)((x = t) " ^ g_logical_and ^ " " ^ g_math_bold_small_phi ^ "))"),
          [])

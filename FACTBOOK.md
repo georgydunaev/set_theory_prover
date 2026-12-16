@@ -25,7 +25,7 @@ symbols for the classes the axioms provide (pair, complement, choice, universe, 
 finite list of axioms of the theory about terms built from them, without a schema
 (`program/nbgt/nbgt_kernel.ML`: `NBGTLanguage.axioms`, `NBGTKernel`). It is predicative: it has no
 class comprehension for formulas that quantify over classes, so it does not implement the core of
-the MKTD systems, and no equivalence with them is claimed. It shares no code with `program/nbg/`,
+the MKTD systems, and no equivalence with them is claimed. It shares no code with `program/mktd3/nbg/`,
 the compiler of the `.nbg` language (below).
 **Development veto: NBGT is frozen.** No new features, theorems or refactoring unless the operator
 explicitly lifts the veto. Defects may be repaired (operator, 2026-12-13). Lifted twice, 2026-12-13, for the
@@ -51,12 +51,12 @@ that it can be modelled inside MKTD1. It shares the MKTD3 kernel: a record is in
 MKTD3 checker accepts it, the strict pass finds no violation of the rules R1–R7
 (`docs/rules/mktd2_rules.tex`, `DependentTypeChecker.strictViolations`), and every declaration and
 record its proof uses is in MKTD2 (#8233: MKTD2 uses `pst_funext_small`, not `pst_funext`). Membership is decided
-once, in `program/mktd3/mktd2_classification.ML`; a record with metavariables for types, predicates or operations is a schema
+once, in `program/mktd2/mktd2_classification.ML`; a record with metavariables for types, predicates or operations is a schema
 ("Thm Schema", a label of MKTD2 only: in MKTD3 the parameters are ordinary bound variables). Every
 MKTD2 record is also an MKTD3 record, so it has two pages: under `MKTD3/` with all MKTD3 records and
 under `MKTD2/` with the MKTD2 records (operator, 2026-12-09; `docs/MKTD2_STRICT_REPORT.txt` lists
 the classification). The system names are
-written once, `program/libs/system_names.ML`.
+written once, `program/shared/libs/system_names.ML`.
 
 **MKTD1 and MKTD3** are the formal systems developed in Obelisk. Their shared **core** is Morse–Kelley class theory with
 Tarski's axiom of universes. To the core the project adds **extensions**: definitions, eliminable
@@ -70,23 +70,23 @@ The systems share a mathematical domain and differ in their primitive judgment.
 | Primitive judgment | sequent derivability `(T, Γ ⊢ φ)` | typing `p : A` |
 | Logic | classical sequent calculus | dependent type theory, propositions as types; **classical** (the context postulates `pst_dneg_elim` and `pst_peirce`); `True` and `False` are defined (`False` := Π(P:Prop). P, so ex falso `pst_false_elim` is eliminable); W-types, with `pst_funext` and `pst_proof_irrelevance` (both true in the set model) |
 | Proof objects | derivation trees `Prf` | λ-terms |
-| Trusted checker | `program/newchecker/` (`structure ThmWithPrf :> THM_KERNEL`, `Thm` abstract) | `program/mktd3/dependent_typechecker.ML` + `program/mktd3/dependent_eval.ML` |
-| Theorem library | `program/types/` (`foundations.ML`, `universe_definitions.ML`, `entries.ML`) | `program/mktd3/library_*.ML`, loaded and checked by `program/mktd3/verified_theorems.ML` |
+| Trusted checker | `program/mktd1/kernel/` (`structure ThmWithPrf :> THM_KERNEL`, `Thm` abstract) | `program/mktd3/kernel/dependent_typechecker.ML` + `program/mktd3/kernel/dependent_eval.ML` |
+| Theorem library | `program/mktd1/library/` (`foundations.ML`, `universe_definitions.ML`, `entries.ML`) | `program/mktd3/library/library_*.ML`, loaded and checked by `program/mktd3/library/verified_theorems.ML` |
 
 Names: `MKTD1-theory` / `MKTD3-theory` (the theories), `MKTD1-system` / `MKTD3-system` (the
 implementations; `-prover` is a synonym), `MKTD1-framework` / `MKTD3-framework` (the logical
 frameworks). The older labels "Variant 1" and "Variant 2" are obsolete.
 
 Known architectural debt (tracked in GitLab):
-- MKTD3 has one kernel, `DependentTypeChecker.check` (`program/mktd3/dependent_typechecker.ML` +
-  `program/mktd3/dependent_eval.ML`); it checks `program/mktd3/verified_theorems.ML`. `NBGCompiler`
-  (`program/nbg/nbg_compiler.ML`, `nbg_surface_compiler.ML`) is the front end of the `.nbg` language:
+- MKTD3 has one kernel, `DependentTypeChecker.check` (`program/mktd3/kernel/dependent_typechecker.ML` +
+  `program/mktd3/kernel/dependent_eval.ML`); it checks `program/mktd3/library/verified_theorems.ML`. `NBGCompiler`
+  (`program/mktd3/nbg/nbg_compiler.ML`, `nbg_surface_compiler.ML`) is the front end of the `.nbg` language:
   every `.nbg` and bridge proof is elaborated into a `DependentSyntax` term (Set-sorted binders
   become Class binders with a `Set` hypothesis, set-witnesses get explicit proofs) and checked by
   the kernel (`higher_order_assistant.ML`, gate step 3b, #8096). `NBGCompiler.typeCheck` is
   untrusted front-end code: it infers the types that guide elaboration and the MKTD1 display;
   the kernel decides (operator decision 2026-11-26, as in Lean/Coq elaborators).
-- `program/variant_bridge.ML` translates statement representations between MKTD1 and MKTD3 and
+- `program/bridge/variant_bridge.ML` translates statement representations between MKTD1 and MKTD3 and
   runs consistency checks; it does not transfer proofs.
 - MKTD3 constants resolve in the signature supplied to a checking invocation; local binders
   extend a separate variable context. Binder extension preserves dependencies in earlier
@@ -98,7 +98,7 @@ Known architectural debt (tracked in GitLab):
   `∃x:A. B := Π C:Prop. (Π x:A. B → C) → C` (`DependentEval.existsP`, like `Or`); `Σ` is for
   data and for the conjunction of two propositions (#8096).
 
-## 2. Theories (`datatype Theory_p`, `program/types/typetheory.ML`)
+## 2. Theories (`datatype Theory_p`, `program/mktd1/kernel/typetheory.ML`)
 
 | Constructor | Symbol | Meaning |
 |---|---|---|
@@ -148,7 +148,7 @@ axioms, definitions and logical rules belong to 𝒯; only the reflection rules 
   definitions, infer `(𝒯, Γ ⊢ φ)`. The kernel states the axioms in ℱ and checks the whole proof
   of the premise; so every axiom and definition is available in 𝒯 as well.
 
-## 3. Primitive axioms and rules of MKTD1 (`newchecker/05_rules.ML`, `06_definitions.ML`)
+## 3. Primitive axioms and rules of MKTD1 (`mktd1/kernel/05_rules.ML`, `06_definitions.ML`)
 
 - Sequent rules: `Ident`, `Weak`, `Weakening`, `InCtx`, `Cut`, `ImplL`, `ImplR`, `MP`, `AndR`,
   `And1L`, `And2L`, `Or1R`, `Or2R`, `OrL`, `NegL`, `NegR`, `ForaL`, `ForaR`, `ExisL`, `ExisR`;
@@ -163,9 +163,9 @@ axioms, definitions and logical rules belong to 𝒯; only the reflection rules 
   `EpsChoiceAx` (`axm_global_choice`, global choice:
   `∀(𝛗 : Fm). (∃x. x set ∧ ⟦𝛗⟧) ⟶ εx.⟦𝛗⟧ ∈ {x | ⟦𝛗⟧}`, so ε chooses a set satisfying φ when there is one),
   The equivalences `thm_class_comprehension`, `thm_size_limitation`, `thm_left_in_sound` and
-  `thm_right_in_sound` are derived (`newchecker/08_tactics.ML`; decision `small-axioms`).
+  `thm_right_in_sound` are derived (`mktd1/tactics/08_tactics.ML`; decision `small-axioms`).
   The union axiom is not a primitive: entry `thm_union` proves it from `TarskiAx`,
-  transitivity of universes and `HeredityAx` (`types/union_from_tarski.ML`). It needs
+  transitivity of universes and `HeredityAx` (`mktd1/library/union_from_tarski.ML`). It needs
   Tarski's axiom or a substitute: `thm_size_limitation` compares `|X|` with `|V|`, and `|V| = On` when V injects into no
   ordinal, so without `TarskiAx` the other class axioms do not prove it (countermodel on paper:
   `docs/papers/math/union_and_size.tex`). If V is tight, meaning that every proper class admits an injection from V, it
@@ -211,7 +211,7 @@ axioms, definitions and logical rules belong to 𝒯; only the reflection rules 
   equality hooks do not control MP, Cut, OrL, or quantifier-rule comparisons;
   proof reconstruction uses the same immutable checks.
 - **Conditional and partial class definitions.** `GuardedDefinitions`
-  (`program/types/guarded_definitions.ML`) is a derived MKTD1 library API.
+  (`program/mktd1/library/guarded_definitions.ML`) is a derived MKTD1 library API.
   Conditional definitions specify a condition and two values. Partial definitions
   specify a domain and a value on that domain, with `V` as the totalized value
   outside it. The domain remains explicit: equality to `V` is not a test of
@@ -278,7 +278,7 @@ axioms, definitions and logical rules belong to 𝒯; only the reflection rules 
   `NFV`) exist only for expressions, never for `Class` or `Bool`.
 - Greek letters `𝛂 𝛃 𝛄 𝛗 𝛙 𝛘` range over formulas (`Fm`), never over `Bool`.
 - **Let and substitution are four constructs** (operator decision 2026-11-26,
-  `program/types/let_subst.ML`). Explicit substitution `e⦇t/x⦈` (`ESubst`) and the explicit
+  `program/mktd1/library/let_subst.ML`). Explicit substitution `e⦇t/x⦈` (`ESubst`) and the explicit
   let-binder `let x = t in e` (`ELet`) are nodes of the syntax, removed by the kernel rules
   `SigmaAx` (`φ⦇t/x⦈ ↔ φ[t/x]`) and `ZetaAx`
   (`∀(𝛗 : Fm) ∀(t : Class). (let x = t in ⟦𝛗⟧) ↔ ∃(x:Class)((x = t) ∧ ⟦𝛗⟧)`) and
@@ -370,19 +370,19 @@ Decided by the operator on 2026-12-09: the four meanings are named and kept apar
 Some large types are modelled by a class (`Class → Prop`: a subclass predicate), others are not
 (`Class → Class`). This is noted, not a separate sort. `Set`, whose carrier `V_κ` is not a set of
 M, is large, not small. MKTD3 has the small sorts as `SmallUniverse n` (#8228,
-`program/mktd3/dependent_typechecker.ML`, `smallLevelOf`): `SmallType n : SmallType (n+1)`; `Nat`,
+`program/mktd3/kernel/dependent_typechecker.ML`, `smallLevelOf`): `SmallType n : SmallType (n+1)`; `Nat`,
 `Prop`, propositions and Π, Σ, Sum, List, Tree, W of small parts are small (defined types unfolded
 first); `Set`, `Class`, `LargeType i` and variables of a large sort are not. A small type is
 accepted where a large sort is expected (U_n ⊆ V_κ), never the other way; `infer Nat` stays
 `LargeType 0`, so every earlier record is unchanged. Tests: slice ao; records `thm_small_identity`,
 `thm_small_identity_by_large`. The words `LargeType` and `SmallType` are written once,
-`DependentSyntax.largeTypeWord` / `smallTypeWord` (`program/mktd3/dependent_syntax.ML`): the ODL lexer
+`DependentSyntax.largeTypeWord` / `smallTypeWord` (`program/mktd3/kernel/dependent_syntax.ML`): the ODL lexer
 reads them and the printers write them.
 
 ## 7. Pairs and equality
 
 - **Dunaev tagged pair** `(A, B) = mark(A, 1) ∪ mark(B, 2)` with tags `1 = {∅}` and
-  `2 = {∅, {∅}}` (`def_dunaev_ordered_pair`, `types/universe_definitions.ML`; its only AST node is
+  `2 = {∅, {∅}}` (`def_dunaev_ordered_pair`, `mktd1/library/universe_definitions.ML`; its only AST node is
   `CpOPair`) works for
   arbitrary classes, including proper classes. The coordinate operator `pr(s)(L)` is defined by
   `def_tagged_projection`. Its specializations at one and two are `def_first_projection` and
@@ -418,8 +418,8 @@ For a stem such as `EmptySet` or `In`:
 
 The same objects are described from several points of view: pure class ontology (MKTD1),
 conglomerates as types, internal set-theoretic models of dependent types (`def_dependent_sum`,
-`def_dependent_product`, `def_function_space`, `def_w_type`, with the rules in `types/type_former_models.ML`
-and `types/set_images.ML`; `thm_sigma_model`, `thm_dependent_product_characterization`; `def_omega`, `def_transfinite_recursion_graph`,
+`def_dependent_product`, `def_function_space`, `def_w_type`, with the rules in `mktd1/library/type_former_models.ML`
+and `mktd1/library/set_images.ML`; `thm_sigma_model`, `thm_dependent_product_characterization`; `def_omega`, `def_transfinite_recursion_graph`,
 `thm_universe_eq_von_neumann_stage_inter_on`), propositions as types (MKTD3), the SML implementation
 tower, wire-and-box syntax (Vereshchagin and Shen), and internalised metatheory (`Enc`/`Dec`,
 `def_reduced_var_subst`). The explanation is in `docs/MATHEMATICAL_POINTS_OF_VIEW.md` and on the site's
@@ -436,7 +436,7 @@ cryptographic seals. Both bundle-export entry points share its renderer.
 ### Canonical hierarchy graph definitions
 
 `def_von_neumann_stage_graph` and `def_set_rank_graph` (in
-`program/types/universe_definitions.ML`) define membership by universal
+`program/mktd1/library/universe_definitions.ML`) define membership by universal
 quantification over class functions satisfying the respective laws. They do
 not collect those functions as members of a class; global function graphs
 may be proper classes. These impredicative definitions use MK comprehension.
@@ -446,7 +446,7 @@ or the law premises of `thm_universe_eq_von_neumann_stage_inter_on`.
 
 ## 11. Cross-representation contract
 
-- `program/types/typetheory.ML` is MKTD1 syntax, not the MKTD3 term calculus.
+- `program/mktd1/kernel/typetheory.ML` is MKTD1 syntax, not the MKTD3 term calculus.
   MKTD1 types are interpreted by predicates on classes; the `Class` type is
   not a class with every class as a member. Typing and membership stay distinct.
 - MKTD3 `TClass`, `TSet`, `TProp` and `Universe i` (the large sorts `LargeType i`, §6a) are
@@ -487,14 +487,14 @@ or the law premises of `thm_universe_eq_von_neumann_stage_inter_on`.
 `W a b` (`TW`) is the type of well-founded trees whose nodes carry a label `x : a` and have
 children indexed by `b x`; `sup a b x s` builds a node, `wrec a b p e t` is its dependent
 recursor, with the computation rule `wrec … (sup x s) ≡ e x s (λy. wrec … (s y))`
-(`program/mktd3/dependent_eval.ML`). The rules are those of foundations, `130_classes_as_types.tex`
+(`program/mktd3/kernel/dependent_eval.ML`). The rules are those of foundations, `130_classes_as_types.tex`
 ("Rules of W-types and M-types"), and the set model is the union of the stages W_n. Empty, Bool
 and Nat built from W are tested in `tests/sml_slices/slice_ak_mktd3_w_types.ML`.
 
 The library defines data constants by `DefTerm (c, type, body)` (closed, checked against the
 type, declared in the context, unfolded by conversion): `Unit` := Sum True False with `Tt`,
 `Empty` := W Unit (λ_. Unit) with `EmptyElim`, `Bool` := Sum Unit Unit, and `NatW` := W Bool
-NatArity with `ZeroW`, `SuccW`, `IsZeroW`, `PredW` (`program/mktd3/dependent_eval.ML`,
+NatArity with `ZeroW`, `SuccW`, `IsZeroW`, `PredW` (`program/mktd3/kernel/dependent_eval.ML`,
 `wDefinitions`). Proved records: `thm_natw_zero_not_succ` and `thm_natw_succ_inj` (no
 postulate), `thm_unit_eta` (proof irrelevance) and `thm_natw_induction` (also funext: the
 gap between W-types and inductive types in intensional type theory). `ListW A` := W (Unit + A)
@@ -537,8 +537,8 @@ cannot make a wrong statement accepted.
 
 **MKTD1.** A statement is accepted when a value of the abstract type `ThmWithPrf.Thm`
 (`structure ThmWithPrf :> THM_KERNEL`) carries it. Trusted:
-- `program/types/typetheory.ML` (the syntax datatypes, loaded by `01_core_ast.ML`);
-- `program/newchecker/00_preamble.ML` to `07_theorems.ML`: syntax, substitution and
+- `program/mktd1/kernel/typetheory.ML` (the syntax datatypes, loaded by `01_core_ast.ML`);
+- `program/mktd1/kernel/00_preamble.ML` to `07_theorems.ML`: syntax, substitution and
   α-equivalence (`04_subst.ML`), the rules and axioms (`05_rules.ML`), the predefined kernel
   definitions and the definition checker (`06_definitions.ML`), and the abstract type with its
   checkers `check`, `slow_check`, `checkPipeline` (`07_theorems.ML`);
@@ -547,20 +547,20 @@ cannot make a wrong statement accepted.
 
 **MKTD3.** A statement is accepted when `DependentTypeChecker.check ctx term stmt` succeeds.
 Trusted:
-- `program/mktd3/dependent_syntax.ML`, `program/mktd3/dependent_eval.ML` (with its `definitionTable`) and
-  `program/mktd3/dependent_typechecker.ML`;
+- `program/mktd3/kernel/dependent_syntax.ML`, `program/mktd3/kernel/dependent_eval.ML` (with its `definitionTable`) and
+  `program/mktd3/kernel/dependent_typechecker.ML`;
 - the context `ctx` the check runs in. For the library this is
-  `VerifiedTheorems.globalTheoremContext` (`program/mktd3/library_base.ML`); every postulate in
+  `VerifiedTheorems.globalTheoremContext` (`program/mktd3/library/library_base.ML`); every postulate in
   it is an assumption. Some modules check against an extended context, and their results are
-  relative to the extra postulates too: `ordinalContext` (`program/mktd3/ordinal_theorems.ML`, adds
+  relative to the extra postulates too: `ordinalContext` (`program/mktd3/library/ordinal_theorems.ML`, adds
   `pst_reg_irreflexive`, `pst_ord_inter` and other ordinal postulates), `demoContext`
-  (`program/mktd3/demo_types.ML`), `crossCheckContext` (`program/nbg/nbg_kernel_bridge.ML`).
+  (`program/mktd3/library/demo_types.ML`), `crossCheckContext` (`program/mktd3/nbg/nbg_kernel_bridge.ML`).
 
 **Both systems** trust the compiler and runtime: Poly/ML and its SML Basis Library.
 
-**Not trusted:** the theorem libraries (`program/types/`, the proof programs in
-`verified_theorems.ML`), tactics (`newchecker/08_tactics.ML`), the `.nbg` front end
-(`nbg_compiler.ML`, `nbg_surface_compiler.ML`, `NBGCompiler.typeCheck`), `variant_bridge.ML`,
+**Not trusted:** the theorem libraries (`program/mktd1/library/`, the proof programs in
+`verified_theorems.ML`), tactics (`mktd1/tactics/08_tactics.ML`), the `.nbg` front end
+(`nbg_compiler.ML`, `nbg_surface_compiler.ML`, `NBGCompiler.typeCheck`), `bridge/variant_bridge.ML`,
 all page, LaTeX and certificate generators (including the printers in `03_printers.ML`, which
 affect only what a reader sees), the JavaScript REPL, and every Python and shell tool.
 

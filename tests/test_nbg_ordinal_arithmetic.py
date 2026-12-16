@@ -19,16 +19,16 @@ class TestNBGOrdinalArithmetic(unittest.TestCase):
         sml_script = f"""
         use "{os.path.join(PROGRAM_DIR, 'libs', 'unicodedefs.ML')}";
         use "{os.path.join(PROGRAM_DIR, 'libs', 'system_names.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'nbg/nbg_compiler.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'nbg/nbg_tactics.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'nbg/nbg_functions.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'nbg/nbg_relational_algebra.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'nbg/nbg_function_spaces.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'nbg/nbg_quotients.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'nbg/nbg_orders.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'nbg/nbg_regularity.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'nbg/nbg_ordinal_properties.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'nbg/nbg_ordinals.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'mktd3/nbg/nbg_compiler.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'mktd3/nbg/nbg_tactics.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'mktd3/nbg/nbg_functions.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'mktd3/nbg/nbg_relational_algebra.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'mktd3/nbg/nbg_function_spaces.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'mktd3/nbg/nbg_quotients.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'mktd3/nbg/nbg_orders.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'mktd3/nbg/nbg_regularity.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'mktd3/nbg/nbg_ordinal_properties.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'mktd3/nbg/nbg_ordinals.ML')}";
         open NBGCompiler;
         open NBGOrdinals;
 

@@ -79,7 +79,7 @@ Give each published resource one URL. When moving or replacing it, update caller
 - On a page, the first symbol link with a given tooltip carries it as `title`; later links with
   the same tooltip carry `data-tip="k"`, an index into one hidden table at the end of the page,
   and a short script copies the tooltip back when the page loads (`htCompactSymTips` in
-  `program/site/htmltags.ML`, applied to every page by `write_file`; #8184).
+  `program/shared/html/htmltags.ML`, applied to every page by `write_file`; #8184).
 
 ## Pages
 
@@ -90,7 +90,7 @@ Give each published resource one URL. When moving or replacing it, update caller
   (`MKTD1/proofs/<Name>.html`).
 - The own page of an axiom or theorem that several systems have shows the field "In Systems": all five
   systems, each one that has the statement linked to its outline row. Which entries state the same
-  thing is defined only in `program/site/shared_theorems.ML`; add a row there when a system gets a
+  thing is defined only in `program/shared/html/shared_theorems.ML`; add a row there when a system gets a
   theorem that another one already has.
 - Every distinct symbol has its own page `MKTD1/symbols/<slug>.html` or `MKTD3/symbols/<slug>.html`. The two exceptions are
   paired delimiters (`( )`, `[ ]`, `{ | }`, `‹ ›`, `⟦ ⟧`, `⦃ ⦄`, `⟨ ⟩`, `let … in`,

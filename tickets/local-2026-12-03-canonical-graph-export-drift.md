@@ -7,7 +7,7 @@
 
 ## Confirmed inconsistency
 
-At prover commit 618326e, program/types/universe_definitions.ML:3841 defines
+At prover commit 618326e, program/mktd1/library/universe_definitions.ML:3841 defines
 def_von_neumann_stage_graph by comprehension of z satisfying a universal implication
 over class-function witnesses. def_set_rank_graph uses the same construction.
 The foundations manuscript, 150_ordinals.tex, proposition

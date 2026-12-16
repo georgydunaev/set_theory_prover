@@ -25,7 +25,7 @@ git remotes, credentials, containers or scanning tools; that work stays with oth
 - Do not write "verified", "proved" or "complete" unless you ran the check named in the task.
   Paper arguments are called "paper proof" until a kernel checks them.
 - Never weaken a proved theorem or change a kernel axiom. `EpsIndAx` keeps its form.
-- Kernel changes (`program/newchecker/`, `program/mktd3/dependent_*.ML`) need the operator's approval
+- Kernel changes (`program/mktd1/kernel/`, `program/mktd3/kernel/dependent_*.ML`) need the operator's approval
   first. Tasks below say when a change is only a proposal.
 - Before committing a change under `program/`, run `bash tools/verify_kernels.sh` (about 1 min).
   Poly/ML runs as `poly -q --maxheap 3300`; never run two at once.

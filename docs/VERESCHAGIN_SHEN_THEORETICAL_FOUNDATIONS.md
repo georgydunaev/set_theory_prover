@@ -1,6 +1,6 @@
 # Theoretical Foundations from Vereschagin & Shen (*Languages and Calculi* / *Языки и исчисления*)
 
-> **Wake-Up Epistemic Anchor**: Read this document alongside `/botworkspace/FACTBOOK.md` and `program/types/typetheory.ML` before touching variables, binders, occurrences, substitution (`FFI`), free-variable hygiene (`IFV` / `NFV`), or quantifier rules in `set_theory_prover`.
+> **Wake-Up Epistemic Anchor**: Read this document alongside `/botworkspace/FACTBOOK.md` and `program/mktd1/kernel/typetheory.ML` before touching variables, binders, occurrences, substitution (`FFI`), free-variable hygiene (`IFV` / `NFV`), or quantifier rules in `set_theory_prover`.
 > **Primary Source on Disk (Read-Only per Fact 11)**: `/botworkspace/set_theory_prover/external/books/Vereschagin_N_K_-_Chast_2_Yazyki_i_ischislenia_-_2012_pages72-168.txt` (Chapters 3–4, pp. 72–168).
 
 ---

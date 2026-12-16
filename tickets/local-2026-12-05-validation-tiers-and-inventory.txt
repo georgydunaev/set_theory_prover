@@ -6,7 +6,7 @@ Related work: Refinement of #8119/#8185; no checks removed
 Owner: role named by the linked requirements; no person assigned
 
 Evidence / problem
-python3 tools/program_inventory.py --check reports incompleteness.ML loaded by nothing. GOALS_DETAILED.txt asks for a roughly one-minute quick gate, while mandatory bootstrap and regression steps already exceed that.
+python3 tools/program_inventory.py --check reports mktd1/library/incompleteness.ML loaded by nothing. GOALS_DETAILED.txt asks for a roughly one-minute quick gate, while mandatory bootstrap and regression steps already exceed that.
 
 Work
 Resolve the unowned loader entry by identifying its supported loader or classifying/archiving it consistently. Define separate smoke, full and release tiers and measure their time/memory on a named environment. Update the obsolete one-minute target rather than silently dropping checks.
@@ -15,7 +15,7 @@ Acceptance
 Inventory check succeeds with no fictitious loaders. A generated/checkable matrix assigns every regression to a mandatory tier. Full/release still run all required safety checks and fail on omissions. Publish baseline timings and a regression budget.
 
 Dependencies and limits
-Inspect whether incompleteness.ML is intentionally standalone before moving anything; preserve required historical artifacts.
+Inspect whether mktd1/library/incompleteness.ML is intentionally standalone before moving anything; preserve required historical artifacts.
 
 Requirements and research
 ../docs/REQUIREMENTS.txt
@@ -30,7 +30,7 @@ print an explicit failed-suite summary; a progress reader must not infer overall
 success from the final timing lines. Preserve fail-closed exit/certificate behavior.
 
 Implemented locally
-The inventory recognizes the actual selection-aware loader for incompleteness.ML.
+The inventory recognizes the actual selection-aware loader for mktd1/library/incompleteness.ML.
 Run python3 tools/check_gate_coverage.py for the per-module tier table. Both gate
 modes check the table, including the documented external polyc suite. The gate
 retains source fingerprints, test logs and failed-suite names in build/kernel-gate-logs.

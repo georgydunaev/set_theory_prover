@@ -12,7 +12,7 @@ import re
 import constructor_notation as notation
 
 ROOT = Path(__file__).resolve().parents[1]
-DATATYPE = Path("program/types/typetheory.ML")
+DATATYPE = Path("program/mktd1/kernel/typetheory.ML")
 TOKEN = re.compile(r"\bP[A-Za-z0-9]+_prf\b")
 INDEX = "constructors.html"
 

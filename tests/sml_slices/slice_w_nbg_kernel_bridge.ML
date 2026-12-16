@@ -1,11 +1,11 @@
 (* Shared front-end elaboration must reach the MKTD3 kernel. *)
-use "program/libs/unicodedefs.ML"; use "program/libs/system_names.ML"; use "program/mktd3/dependent_syntax.ML";
-use "program/mktd3/dependent_eval.ML";
-use "program/mktd3/dependent_typechecker.ML";
-use "program/mktd3/verified_theorems.ML";
-use "program/nbg/nbg_compiler.ML";
-use "program/nbg/nbg_surface_compiler.ML";
-use "program/nbg/nbg_kernel_bridge.ML";
+use "program/shared/libs/unicodedefs.ML"; use "program/shared/libs/system_names.ML"; use "program/mktd3/kernel/dependent_syntax.ML";
+use "program/mktd3/kernel/dependent_eval.ML";
+use "program/mktd3/kernel/dependent_typechecker.ML";
+use "program/mktd3/library/verified_theorems.ML";
+use "program/mktd3/nbg/nbg_compiler.ML";
+use "program/mktd3/nbg/nbg_surface_compiler.ML";
+use "program/mktd3/nbg/nbg_kernel_bridge.ML";
 
 structure SliceW =
 struct

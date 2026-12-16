@@ -1,7 +1,7 @@
 (* examples/tutorial/base_first_steps.ML: the BASE session of docs/tutorials/base_tutorial.tex.
    Run: cd program && poly -q --use ../examples/tutorial/base_first_steps.ML </dev/null
    (tools/build_tutorials.sh captures the lines between the two markers). *)
-use "libs/000_use_all_libs.ML";
+use "shared/libs/000_use_all_libs.ML";
 use "base/base_kernel.ML";
 use "base/base_deduction.ML";
 use "base/base_theorems.ML";

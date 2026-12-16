@@ -55,7 +55,7 @@ inside MKTD1 is given in \sitelink{models/mktd2_model.pdf}{\emph{Models of MKTD2
 \section{Lexical namespaces and shared AST representation}
 
 MKTD2 shares the abstract syntax tree \code{DependentSyntax.Term}
-(\sourcefile{program/mktd3/dependent_syntax.ML}{program/mktd3/dependent\_syntax.ML}) with MKTD3,
+(\sourcefile{program/mktd3/kernel/dependent_syntax.ML}{program/mktd3/dependent\_syntax.ML}) with MKTD3,
 isolating a strict sublanguage designed so that every type denotes a predicate on classes.
 
 \begin{itemize}[nosep]
@@ -114,7 +114,7 @@ annotation, whereas the latter is a constant symbol applied to class terms to fo
 
 \paragraph{Logical connectives as syntactic abbreviations.}
 Propositional connectives and quantifiers are encoded inside the term grammar
-(\sourcefile{program/mktd3/dependent_eval.ML}{program/mktd3/dependent\_eval.ML}):
+(\sourcefile{program/mktd3/kernel/dependent_eval.ML}{program/mktd3/dependent\_eval.ML}):
 \begin{gather*}
 \top := \code{Const "True"},\qquad \bot := \code{Const "False"} := \Pi P{:}\Prop.\,P,\\
 A\to B := \Pi\_{:}A.\,B,\qquad \neg A := A\to\bot,\qquad A\wedge B := \Sigma\_{:}A.\,B,\\
@@ -164,7 +164,7 @@ the motive slot $P$ and arity-family slot $B$ are designated \emph{family slots}
       binders, and symbol-parameter binders $P{:}S_{\mathrm{sym}}$ satisfy
       $\mathrm{FV}(S_{\mathrm{sym}})\cap\{d_1,\dots,d_p\}=\emptyset$ for any preceding data binders
       $d_1,\dots,d_p$ (\code{schemaPrefixIn} in
-      \sourcefile{program/mktd3/dependent_typechecker.ML}{dependent\_typechecker.ML}).
+      \sourcefile{program/mktd3/kernel/dependent_typechecker.ML}{dependent\_typechecker.ML}).
 \end{enumerate}
 
 \section{Binders, free variables, and substitution}

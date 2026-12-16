@@ -171,7 +171,7 @@ is a compelling clarity or deployment need and a semantic justification.
 
 The implemented pilots are documented in [BOOTSTRAP.md](BOOTSTRAP.md): the
 stage-zero runner, full computational normalization and inspection, fixed lists,
-sums and trees, an instruction-list arithmetic compiler/VM (including a finite-tree
+sums and trees, an instruction-list arithmetic mktd3/compiler/VM (including a finite-tree
 variant with a checked general stack invariant), and finite-data ODL
 checkers for K/S/MP proofs. The JSON proof boundary uses the proof-producing
 checker. Its successful result carries a universally quantified validity proof;

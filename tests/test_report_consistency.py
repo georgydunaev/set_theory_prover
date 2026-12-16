@@ -55,7 +55,7 @@ class ReportConsistency(unittest.TestCase):
         commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=worktree, text=True).strip()
         result = subprocess.run(
             ["poly", "-q"], cwd=ROOT / "program", input=(
-                'use "site/html_common.ML";\n'
+                'use "shared/html/html_common.ML";\n'
                 f'OS.FileSys.chDir {json.dumps(str(worktree))};\n'
                 'val (rev, date, _, _) = get_git_build_info ();\n'
                 'print (rev ^ " " ^ date ^ "\\n");\n'
@@ -86,7 +86,7 @@ class ReportConsistency(unittest.TestCase):
         self.assertEqual(names, {"TNat", "Succ"})
 
     def test_recursion_release_preserves_conditional_scope(self):
-        source = (ROOT / 'program/site/mktd1_symbol_index.ML').read_text()
+        source = (ROOT / 'program/mktd1/site/mktd1_symbol_index.ML').read_text()
         self.assertNotIn('Formalized and verified the NBG/MK Transfinite Recursion Theorem', source)
         self.assertIn('These results do not construct a global recursion witness.', source)
         self.assertIn('Entries thm_approx_coherence_on_overlap and thm_recursion_graph_unique derive approximation coherence and uniqueness for class functions with domain On.', source)

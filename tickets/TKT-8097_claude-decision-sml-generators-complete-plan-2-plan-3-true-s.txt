@@ -7,7 +7,7 @@
 
 ## Description
 ## Context & Problem Statement
-Recent commits (`15bed9f`) created `program/site/ast_linked_printer.ML` (for Plan 2, #8077) and `program/site/symbol_ontology_registry.ML` (for Plan 1, #8076). However, inspecting the implementation reveals several half-finished bridges and large code duplications:
+Recent commits (`15bed9f`) created `program/mktd1/site/ast_linked_printer.ML` (for Plan 2, #8077) and `program/site/symbol_ontology_registry.ML` (for Plan 1, #8076). However, inspecting the implementation reveals several half-finished bridges and large code duplications:
 
 1. **`ast_linked_printer.ML` is still a string re-parser, not a structural AST printer (`ast_linked_printer.ML:177-219`):**
    - `docs/plans/PLAN_2_AST_DIRECT_PRINTER_LINKIFIER.md` specifies walking `Class.Expression`, `Truth.Expression`, `Stmt.Expression`, and `SideCond` directly by recursion over AST constructors (`CpKappa`, `CpSingleton`, `CpUPair`, `TpFora`, etc.) so that bracket kinds and binder/bound/free variable roles are known without string heuristics.
@@ -19,28 +19,28 @@ Recent commits (`15bed9f`) created `program/site/ast_linked_printer.ML` (for Pla
    - `nbg_html_generator.ML` duplicates `word_symbols` (lines 30-227) and `utf8_operators` (lines 239-310), with subtle divergences (for instance, in `nbg_html_generator.ML:177`, `"in"` links to `symbols/in-pred.html` (`\in`) even when paired with `"let"`, whereas `html_generator.ML:177` links `"in"` to `symbols/substitution-let.html` (`\mathbf{in}`)).
    - `symbol_ontology_registry.ML` defines 95 `SymbolSpec` records (1,521 lines) that are not yet used to generate the linkifier tables in `html_generator.ML` and `nbg_html_generator.ML` (Plan 1 `project_linkifier_entry`).
 
-3. **Isolated toy AST in `program/incompleteness.ML` and orphan files in `program/`:**
-   - `program/incompleteness.ML` (1,536 lines) defines a completely separate, unverified-by-`newchecker` toy datatype `fm` (`FmBot`, `FmIn`, `FmProv`, `FmDiag`, `OPDiagFwd`, `MPHBLD1`, ...) where `hbl_d1`, `hbl_d2`, `hbl_d3`, and `diagonal_lemma` are primitive constructors (`OPDiagFwd`, `MPHBLD1..3`), and then attaches a functor `IncompletenessMKTD1KernelFn` at the bottom that just passes through callbacks `K.build_thm_4_01 ()`..`K.build_thm_5_02 ()` from `universe_definitions.ML`.
-   - `program/` contains 25+ standalone `.ML` files (`CONTENT.ML`, `demo_newchecker.ML`, `demo_types.ML`, `dunaev_pairs.ML`, `dunaev_tagged_pairs_proof.ML`, `hol_definitions.ML`, `hol_universe_definitions.ML`, `nat_prover.ML`, `nbg_*.ML`, `ordinal_theorems.ML`, `peano_inductive_recursion.ML`, `resolution_prover.ML`, `tableaux_prover.ML`, `tmpTEST.ML`, plus `.prev` files `newchecker.ML.prev`, `entries.ML.prev`, `foundations.ML.prev`, `typetheory.ML.prev`). It is unclear which of these are active libraries vs dead historical artifacts that should be in `archive/`.
+3. **Isolated toy AST in `program/mktd1/library/incompleteness.ML` and orphan files in `program/`:**
+   - `program/mktd1/library/incompleteness.ML` (1,536 lines) defines a completely separate, unverified-by-`newchecker` toy datatype `fm` (`FmBot`, `FmIn`, `FmProv`, `FmDiag`, `OPDiagFwd`, `MPHBLD1`, ...) where `hbl_d1`, `hbl_d2`, `hbl_d3`, and `diagonal_lemma` are primitive constructors (`OPDiagFwd`, `MPHBLD1..3`), and then attaches a functor `IncompletenessMKTD1KernelFn` at the bottom that just passes through callbacks `K.build_thm_4_01 ()`..`K.build_thm_5_02 ()` from `universe_definitions.ML`.
+   - `program/` contains 25+ standalone `.ML` files (`CONTENT.ML`, `demo_newchecker.ML`, `demo_types.ML`, `dunaev_pairs.ML`, `dunaev_tagged_pairs_proof.ML`, `hol_definitions.ML`, `hol_universe_definitions.ML`, `nat_prover.ML`, `nbg_*.ML`, `ordinal_theorems.ML`, `peano_inductive_recursion.ML`, `resolution_prover.ML`, `tableaux_prover.ML`, `tmpTEST.ML`, plus `.prev` files `mktd1/main/newchecker.ML.prev`, `entries.ML.prev`, `foundations.ML.prev`, `typetheory.ML.prev`). It is unclear which of these are active libraries vs dead historical artifacts that should be in `archive/`.
 
 ## Questions / Decisions for Claude
 1. Should `AstLinkedPrinter` be rewritten to genuinely pattern-match on `Class_p`, `Truth_p`, `Stmt_p`, and `TyBound` AST constructors (eliminating `scan_brace_kind`, `scan_square_kind`, and substring-based `infer_variable_sort`)?
 2. Should `word_symbols` and `utf8_operators` in `html_generator.ML` and `nbg_html_generator.ML` be generated from `SymbolOntologyRegistry` (or moved to `html_common.ML`) so there is only one table?
-3. What should be done with the standalone toy `IncompletenessMechanization` AST in `program/incompleteness.ML` now that the real MKTD1 sequents for 4.01-5.02 live in `universe_definitions.ML`?
+3. What should be done with the standalone toy `IncompletenessMechanization` AST in `program/mktd1/library/incompleteness.ML` now that the real MKTD1 sequents for 4.01-5.02 live in `universe_definitions.ML`?
 4. Which of the ~25 unreferenced `program/*.ML` files (and `.prev` / `tmpTEST.ML` files) should be moved to `archive/`?
 
 ## Status check (Claude, 2026-11-28)
 - Item 4 (orphans): resolved by earlier cleanups. Every program/*.ML is referenced by a loader;
-  the only unreferenced file is program/newchecker.ML.prev, which is git-ignored.
+  the only unreferenced file is program/mktd1/main/newchecker.ML.prev, which is git-ignored.
 - Item 1 (AstLinkedPrinter): still a re-parser of dStr strings (scan_brace_kind,
   infer_variable_sort); html_generator calls it only for the consistency check and the LaTeX files.
-  Proposed design: give the kernel printers in newchecker/03_printers.ML a renderer record
+  Proposed design: give the kernel printers in mktd1/kernel/03_printers.ML a renderer record
   (symbol -> output, binder -> output) so HTML/LaTeX/plain text are three instances of one
   structural walk; the linkifier becomes the HTML instance, and the string re-parser is deleted.
 - Item 2 (tables): word_symbols / utf8_operators still exist in both html_generator.ML and
   nbg_html_generator.ML. Proposed: move one table to html_common.ML (generated from
   SymbolOntologyRegistry where it has the entry), resolving the divergences on purpose.
-- Item 3 (incompleteness.ML): not isolated. universe_definitions.ML builds
+- Item 3 (mktd1/library/incompleteness.ML): not isolated. universe_definitions.ML builds
   IncompletenessMKTD1Kernel with its functor; the 5.01/5.02 site witnesses come from it and rest
   on the allowlisted postulates thm_loeb / thm_second_incompleteness. The toy fm derivations are not
   kernel proofs. Decision needed from the operator (see the chat on 2026-11-28).
@@ -52,7 +52,7 @@ Recent commits (`15bed9f`) created `program/site/ast_linked_printer.ML` (for Pla
   outline, clearly labelled untrusted; the functor no longer calls it; the 5.01/5.02 witnesses
   stay postulates.
 - Item 4: nothing left (see the status check above).
-- Item 1 OPEN. Plan: (a) add a renderer record to the dStr state in newchecker/03_printers.ML
+- Item 1 OPEN. Plan: (a) add a renderer record to the dStr state in mktd1/kernel/03_printers.ML
   (one function per symbol kind, identity by default), (b) HTML and LaTeX instances in
   html_common.ML using shared_word_symbols, (c) switch html_generator table rows to it and delete
   the string re-parser in ast_linked_printer.ML. Also replace the hand-written proof-term strings

@@ -161,12 +161,12 @@ if changed tutorials set_theory_prover docs/tutorials examples/tutorial tools/bu
   BUILT="${BUILT} tutorials@${S_SHA}"; NEW_STAMPS+=("tutorials ${S_SHA}")
 fi
 
-CORE=program/newchecker/01_core_ast.ML
+CORE=program/mktd1/kernel/01_core_ast.ML
 C_SHA="$(git -C "${P}/set_theory_prover" log -1 --format=%h -- "${CORE}")"
 if changed book foundations . || changed bookcore set_theory_prover "${CORE}"; then
   # [WHY] 010_logic.tex lists ../set_theory_prover/program/CONTENT.ML (ignored, generated):
   # the kernel datatypes between the "TO PDF PART" markers, the rule of
-  # program/newchecker/10_pdf_generator.ML. 2026-12-05: the hand-built book still listed a
+  # program/mktd1/site/10_pdf_generator.ML. 2026-12-05: the hand-built book still listed a
   # stale CONTENT.ML extracted from the archived experiments/demo_newchecker.ML.
   sed -n '/^(\*\*\* TO PDF PART BEGIN \*\*\*)/,/^(\*\*\* TO PDF PART END \*\*\*)/p' \
     "${P}/set_theory_prover/${CORE}" > "${P}/set_theory_prover/program/CONTENT.ML"

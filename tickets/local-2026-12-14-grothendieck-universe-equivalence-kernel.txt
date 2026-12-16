@@ -6,9 +6,9 @@
 
 **Progress:**
 - Plan items 1 and 2 (first two lemmas): `thm_class_universe_iff_grothendieck` in
-  `program/types/grothendieck_universe.ML`, accepted by the kernel in a full load.
+  `program/mktd1/library/grothendieck_universe.ML`, accepted by the kernel in a full load.
 - `lem_Vk`: `thm_class_universe_eq_von_neumann_stage` existed already.
-- `lem_height`: `program/types/universe_height.ML`, accepted in a full load: `thm_class_universe_cardinality`
+- `lem_height`: `program/mktd1/library/universe_height.ML`, accepted in a full load: `thm_class_universe_cardinality`
   (|U| = U n On), `thm_class_universe_strong_limit`, `thm_class_universe_regular`, and the corollary
   `thm_inaccessible_above_ordinal`. Plan item 2 is complete.
 **Labels:** goals-2026-11-30, priority:high, repo:set_theory_prover, MKTD1, library, universes, TarskiAx
@@ -29,7 +29,7 @@ axiom actually encodes.
 1. **Two definitions, one name.** The textbook Grothendieck universe U satisfies: transitive;
    closed under pairing; closed under power set (of elements); closed under indexed unions for
    families indexed by elements of U; and ∅ ∈ U (equivalently: U = V_κ for κ strongly inaccessible).
-   Obelisk's `def_class_universe` (program/types/universe_definitions.ML; used in
+   Obelisk's `def_class_universe` (program/mktd1/library/universe_definitions.ML; used in
    union_from_tarski.ML together with `def_transitive_class`, and referenced from
    `card_order_choice.ML`, site registries and both kernels' entry tables) bundles its closure
    conditions in the class-theoretic style of this project (e.g. using `U(x)` unary union, `P(x)`
@@ -60,7 +60,7 @@ axiom actually encodes.
 1. Write both formulations as kernel formulas: `grothendieck_universe(U)` in textbook form (five
    closure clauses, quantifiers over classes restricted to U-membership) and the current
    `def_class_universe`; put the definitions side by side in a new file
-   `program/types/universe_equivalence.ML` loaded after universe_definitions.ML.
+   `program/mktd1/library/universe_equivalence.ML` loaded after universe_definitions.ML.
 2. Prove in MKTD1, bottom-up, the four lemmas:
    - `lem_gu_of_ob`: def_class_universe(U) ∧ U set → textbook clauses for U; note per-clause which
      core axioms are consumed (expect HeredityAx, PowSetAx, PairSetAx, thm_union);
@@ -96,7 +96,7 @@ axiom actually encodes.
 ## References
 
 - GOALS_DETAILED.txt §7(c); decisions.txt ("universe", "regularity"); FACTBOOK.md §3 (~156–164).
-- program/types/universe_definitions.ML, union_from_tarski.ML, card_order_choice.ML, entries.ML.
+- program/mktd1/library/universe_definitions.ML, union_from_tarski.ML, card_order_choice.ML, entries.ML.
 - Tickets #8114 (axiom list parity), #8122 (how a mathematician states and checks a lemma — use its
   format for the four lemmas), local-2026-12-03-mktd2-model-universe-levels.md,
   local-2026-12-03-set-rank-construction.md.

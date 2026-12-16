@@ -1,5 +1,5 @@
 GENERATED FILE - do not edit by hand.
-Source: program/mktd3/verified_theorems.ML (globalTheoremContext, eliminablePostulates, allTheorems)
+Source: program/mktd3/library/verified_theorems.ML (globalTheoremContext, eliminablePostulates, allTheorems)
 Generator: tools/mktd3_axiom_footprint.ML
 Regenerate: cd /botworkspace/set_theory_prover && poly -q --maxheap 1500 --use tools/mktd3_axiom_footprint.ML </dev/null
 

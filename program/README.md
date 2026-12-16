@@ -1,0 +1,44 @@
+# program/: the SML sources, one folder per system
+
+Every Poly/ML load runs with `program/` as the current directory, so `use` paths are relative to
+it (`use "mktd3/kernel/dependent_eval.ML"`). What each system *is* is defined in `../FACTBOOK.md`;
+how to build and test is in `../PROJECT.dev.md`.
+
+```
+shared/libs/   glyph names, notation roles, system names, helpers   (no system code)
+shared/html/   HTML tags, page frame, export frame, outline reader  (no system code)
+nbgt/          NBGT, frozen: kernel, theorems, site/
+base/          BASE, frozen: kernel, theorems, site/
+mktd1/         MKTD1: kernel/ (trusted base) tactics/ library/ main/ site/ outline.txt
+mktd3/         MKTD3: kernel/ (trusted base) library/ nbg/ odl/ compiler/ site/ examples/ outline.txt
+mktd2/         MKTD2: the classification of MKTD3 records (no kernel of its own), site/
+bridge/        the MKTD1-MKTD3 bridge and its demonstrations
+site/          pages that span systems: symbol pages, certificates, the SML bundle
+experiments/   kept experiments, not part of the kernels or the site
+all_obelisk_modules.ML   loads every module (smoke test)
+```
+
+## Layers
+
+A file may load files of its own folder and of the folders listed here, nothing else
+(`../tests/test_program_layout.py`, table `ALLOWED`):
+
+| Folder | May also load |
+|---|---|
+| `shared/` | nothing |
+| `nbgt/`, `base/`, `mktd1/` | `shared/` |
+| `mktd3/` | `shared/`, `mktd2/` (its pages label MKTD2 records) |
+| `mktd2/` | `shared/`, `mktd3/` |
+| `bridge/` | `shared/`, `mktd1/`, `mktd3/` |
+| `experiments/` | `shared/`, `mktd3/` |
+| `site/`, `all_obelisk_modules.ML` | anything |
+
+The few known crossings are listed by name in `EXCEPTIONS` in that test; each is to be removed,
+and the list may only shrink.
+
+## Where new code goes
+
+- A rule, axiom or judgement of a system: its `kernel/`. A theorem: its `library/`.
+- Code that two systems need: `shared/` if it knows no system, otherwise `bridge/`.
+- A page of one system: its `site/`; a page across systems: `site/`.
+- A trusted base is exactly the `kernel/` folder (NBGT and BASE: `*_kernel.ML`).

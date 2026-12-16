@@ -14,8 +14,8 @@ derivation is in the kernel. The paper proof in the book uses a global choice sy
 be part of the plan. The companion task `foundations/AstraTasks/ASTRA-F01` checks the paper proof.
 
 Read: FACTBOOK §3; `../foundations/080_azriel_levi_union_thm.tex`;
-`program/newchecker/05_rules.ML` (`SizeLimAx`, `PowSetAx`, `HeredityAx`, `PairSetAx`);
-`program/types/foundations.ML`, `program/types/entries.ML` (existing lemmas you can reuse).
+`program/mktd1/kernel/05_rules.ML` (`SizeLimAx`, `PowSetAx`, `HeredityAx`, `PairSetAx`);
+`program/mktd1/library/foundations.ML`, `program/mktd1/library/entries.ML` (existing lemmas you can reuse).
 
 ## Task
 
@@ -23,7 +23,7 @@ Read: FACTBOOK §3; `../foundations/080_azriel_levi_union_thm.tex`;
    earlier lemmas it uses, and whether an equivalent entry already exists in the library.
 2. Build each lemma statement as an SML formula against the kernel and load it (formulas are
    typechecked in SML before they are written anywhere). Put the statements in a new file
-   `program/types/levy_union_plan.ML` that only states formulas, and load it after the kernel
+   `program/mktd1/library/levy_union_plan.ML` that only states formulas, and load it after the kernel
    in a short Poly/ML run (`poly -q --maxheap 3300`, under 2 minutes).
 3. Prove as many lemmas as you can in the kernel, starting from the bottom of the chain. Every
    proved lemma must pass `bash tools/verify_kernels.sh`.
@@ -32,7 +32,7 @@ Read: FACTBOOK §3; `../foundations/080_azriel_levi_union_thm.tex`;
 
 ## Output
 
-`program/types/levy_union_plan.ML` (statements, plus proofs where done), and a short status
+`program/mktd1/library/levy_union_plan.ML` (statements, plus proofs where done), and a short status
 table at the top of this task file: lemma, statement typechecks (yes/no), proved (yes/no).
 
 ## Done when

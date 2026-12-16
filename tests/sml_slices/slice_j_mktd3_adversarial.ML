@@ -7,10 +7,10 @@
 **)
 
 val _ = OS.FileSys.chDir "program";
-val _ = PolyML.use "libs/unicodedefs.ML"; PolyML.use "libs/system_names.ML"; val _ = PolyML.use "mktd3/dependent_syntax.ML";
-val _ = PolyML.use "mktd3/dependent_eval.ML";
-val _ = PolyML.use "mktd3/dependent_typechecker.ML";
-val _ = PolyML.use "mktd3/verified_theorems.ML";
+val _ = PolyML.use "shared/libs/unicodedefs.ML"; PolyML.use "shared/libs/system_names.ML"; val _ = PolyML.use "mktd3/kernel/dependent_syntax.ML";
+val _ = PolyML.use "mktd3/kernel/dependent_eval.ML";
+val _ = PolyML.use "mktd3/kernel/dependent_typechecker.ML";
+val _ = PolyML.use "mktd3/library/verified_theorems.ML";
 val _ = OS.FileSys.chDir "..";
 
 structure SliceJ_MKTD3Adversarial =

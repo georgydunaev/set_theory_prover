@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Unit test suite verifying NBGOrdinals (program/nbg/nbg_ordinals.ML).
+Unit test suite verifying NBGOrdinals (program/mktd3/nbg/nbg_ordinals.ML).
 Created for TKT-044, TKT-045, and TKT-046.
 Verifies Morse-Kelley von Neumann ordinals, ordinal trichotomy,
 Burali-Forti theorem, and transfinite induction and recursion on Ord.
@@ -19,16 +19,16 @@ class TestNBGOrdinals(unittest.TestCase):
         sml_script = f"""
         use "{os.path.join(PROGRAM_DIR, 'libs', 'unicodedefs.ML')}";
         use "{os.path.join(PROGRAM_DIR, 'libs', 'system_names.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'nbg/nbg_compiler.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'nbg/nbg_tactics.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'nbg/nbg_functions.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'nbg/nbg_relational_algebra.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'nbg/nbg_function_spaces.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'nbg/nbg_quotients.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'nbg/nbg_orders.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'nbg/nbg_regularity.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'nbg/nbg_ordinal_properties.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'nbg/nbg_ordinals.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'mktd3/nbg/nbg_compiler.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'mktd3/nbg/nbg_tactics.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'mktd3/nbg/nbg_functions.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'mktd3/nbg/nbg_relational_algebra.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'mktd3/nbg/nbg_function_spaces.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'mktd3/nbg/nbg_quotients.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'mktd3/nbg/nbg_orders.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'mktd3/nbg/nbg_regularity.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'mktd3/nbg/nbg_ordinal_properties.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'mktd3/nbg/nbg_ordinals.ML')}";
         open NBGCompiler;
         open NBGTactics;
         open NBGFunctions;

@@ -7,7 +7,7 @@
    `functions` (unordered pair, intersection, complement, choice, universe, ...). Each symbol is
    specified by axioms about its terms, so no axiom asserts "there exists a class such that".
    Every other notion is an abbreviation: an SML value that expands to a term or a formula.
-   Trusted: this whole file. It loads nothing. NBGT is not program/nbg/ (the .nbg compiler). *)
+   Trusted: this whole file. It loads nothing. NBGT is not program/mktd3/nbg/ (the .nbg compiler). *)
 
 structure NBGTLanguage =
 struct

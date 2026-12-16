@@ -58,7 +58,7 @@ kernel, and one step of it is exactly where a circularity could hide.
 ## Plan
 
 1. **Machine-checkable invariant inventory.** List every place the Omnis/Credo/InT guards are
-   implemented (`program/newchecker/05_rules.ML`, `06_definitions.ML`, `07_theorems.ML`; the
+   implemented (`program/mktd1/kernel/05_rules.ML`, `06_definitions.ML`, `07_theorems.ML`; the
    `ThmWithPrf` plumbing used by `union_from_tarski.ML` shows the proof-object shape). Write one
    property per guard clause: what a bypassing derivation looks like, and which existing check
    rejects it. File the inventory into `EVIDENCE_REGISTER.txt` style rows (rule → evidence → gap).

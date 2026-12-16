@@ -10,9 +10,9 @@ describe the reference calculi and list where the code departs (D1–D9, M1–M7
 these side by side. This task uses a long context window and changes no code.
 
 Read in full: `FACTBOOK.md`, `docs/models/mktd1_model.tex`, `docs/models/mktd2_model.tex`,
-`docs/glossary.txt`, `docs/decisions.txt`, `program/newchecker/05_rules.ML`,
-`program/newchecker/06_definitions.ML`, `program/types/typetheory.ML`,
-`program/mktd3/dependent_typechecker.ML`, `program/mktd3/dependent_eval.ML`.
+`docs/glossary.txt`, `docs/decisions.txt`, `program/mktd1/kernel/05_rules.ML`,
+`program/mktd1/kernel/06_definitions.ML`, `program/mktd1/kernel/typetheory.ML`,
+`program/mktd3/kernel/dependent_typechecker.ML`, `program/mktd3/kernel/dependent_eval.ML`.
 
 ## Task
 

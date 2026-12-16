@@ -4,13 +4,13 @@
 
 This specification documents the `MKTD1-framework`, `MKTD1-system` (`MKTD1-prover`), and `MKTD1-theory` formalization of:
 
-- **Executable Syntactic Side-Condition Evaluators**: `Fm.IFV`, `Ctx.IFV`, and `Fm.FFI` in `program/newchecker/04_subst.ML`, `program/newchecker/05_rules.ML`, and `program/newchecker/08_tactics.ML`.
-- **Section 4 Metalogical Laws (`axm_meta_instantiation` through `axm_meta_conecessitation`)**: Registered via `KernelDefinitions.new_general_definition` in `program/types/universe_definitions.ML` (`axm_meta_instantiation` through `def_exists_unique_binder`).
-- **Section 5 Incompleteness-Related Statements (`thm_loeb` and `thm_second_incompleteness`)**: Formalized in `program/types/foundations.ML` and `program/types/entries.ML`.
+- **Executable Syntactic Side-Condition Evaluators**: `Fm.IFV`, `Ctx.IFV`, and `Fm.FFI` in `program/mktd1/kernel/04_subst.ML`, `program/mktd1/kernel/05_rules.ML`, and `program/mktd1/tactics/08_tactics.ML`.
+- **Section 4 Metalogical Laws (`axm_meta_instantiation` through `axm_meta_conecessitation`)**: Registered via `KernelDefinitions.new_general_definition` in `program/mktd1/library/universe_definitions.ML` (`axm_meta_instantiation` through `def_exists_unique_binder`).
+- **Section 5 Incompleteness-Related Statements (`thm_loeb` and `thm_second_incompleteness`)**: Formalized in `program/mktd1/library/foundations.ML` and `program/mktd1/library/entries.ML`.
 
 ### 1.1 Hierarchy of Theories (`Theory.Expression`)
 
-In `program/types/typetheory.ML` (`Small_Ind_p`) and `program/newchecker/02_globvars.ML`, object and metatheories are represented as first-class `Theory.Expression` terms:
+In `program/mktd1/kernel/typetheory.ML` (`Small_Ind_p`) and `program/mktd1/kernel/02_globvars.ML`, object and metatheories are represented as first-class `Theory.Expression` terms:
 
 1. **`EVar vTheory`** (𝒲): a variable of sort `TTheory`, bound by `∀(𝒲 : Theory)`; its values are `Tau` and `Fau`.
 2. **`Tau` (`EInject (HI IpTau)`)**: The recursively enumerable (`r.e.`) base theory of classes of `MKTD1-system`.
@@ -27,13 +27,13 @@ In `program/types/typetheory.ML` (`Small_Ind_p`) and `program/newchecker/02_glob
   ```sml
   EInject (HP (TpHolds stmt))
   ```
-- Under the "Off-by-One" level invariant (Fact 1 and Fact 2 of `FACTBOOK.md`), `MKTD1-system` stores *expressions* (`Truth.Expression`, `Class.Expression`, `Ctx.Expression`, `Theory.Expression`), using `EInject (HQuote ...)` (`Fm_EQuote`, `Ctx_EQuote`) and `EAnti (...)` (`mk_anti`; normal form, `program/newchecker/01_core_ast.ML.dev.md`) to mediate between metalevels without explicit Goedel numbering.
+- Under the "Off-by-One" level invariant (Fact 1 and Fact 2 of `FACTBOOK.md`), `MKTD1-system` stores *expressions* (`Truth.Expression`, `Class.Expression`, `Ctx.Expression`, `Theory.Expression`), using `EInject (HQuote ...)` (`Fm_EQuote`, `Ctx_EQuote`) and `EAnti (...)` (`mk_anti`; normal form, `program/mktd1/kernel/01_core_ast.ML.dev.md`) to mediate between metalevels without explicit Goedel numbering.
 
 ---
 
 ## 2. Executable Syntactic Side-Condition Evaluators (`04_subst.ML`, `05_rules.ML`, `08_tactics.ML`)
 
-### 2.1 AST Constructors in `Truth_p` (`program/types/typetheory.ML`)
+### 2.1 AST Constructors in `Truth_p` (`program/mktd1/kernel/typetheory.ML`)
 
 The formula functor `Truth_p` provides three decidable syntactic side-condition predicates:
 
@@ -44,13 +44,13 @@ The formula functor `Truth_p` provides three decidable syntactic side-condition 
 3. **`TpFFI of 'Large_Term_Expre * 'Large_Term_Expre * 'Variable_Expre`** (`Fm.FFI(phi, t, x)`):
    Asserts that term `t` is free for substitution for all free occurrences of variable `x` in formula `phi`.
 
-### 2.2 Kernel Free-Variable and Capture-Avoiding Substitution Engine (`program/newchecker/04_subst.ML`)
+### 2.2 Kernel Free-Variable and Capture-Avoiding Substitution Engine (`program/mktd1/kernel/04_subst.ML`)
 
 - `isFree_cons (acc : Variable list) (qvar : TyVariable) (depth : Nat.t)` tracks bound variables and binder depth.
 - `Truth_Expression_isFree`, `Class_Expression_isFree`, `Ctx_Expression_isFree`, `Large_Obj_Expre_isFree`, and `Large_Term_Expre_isFree` compute exact free-variable membership across all mutually recursive AST sorts.
 - `Truth_Expression_subst (va : Large.Obj.Expression) (depth : Nat.t) (x : Variable) (B : Truth.Expression) : Truth.Expression option` returns `SOME B_subst` if and only if substituting `va` for `x` in `B` is type-correct and capture-free, and returns `NONE` whenever variable capture would occur under a binder (`Fora`, `Exis`, `Uniq`, `ExisUniq`, `CpKappa`, `CpEps`, `CpIota`).
 
-### 2.3 Sequent Rule Side-Condition Enforcement (`program/newchecker/05_rules.ML`)
+### 2.3 Sequent Rule Side-Condition Enforcement (`program/mktd1/kernel/05_rules.ML`)
 
 1. **`ForaL_Stmt_Expression` and `ExisR_Stmt_Expression` (`05_rules.ML:639-669`)**:
    Enforce `Fm.FFI(phi, t, x)` by calling `Truth_Expression_subst va Nat.zero x A` and raising a kernel error if the result is `NONE`.
@@ -59,7 +59,7 @@ The formula functor `Truth_p` provides three decidable syntactic side-condition 
    - `Truth_Expression_isFree (isFree_cons [] (TyVariable_id (y, ty)) Nat.zero) A` (when `y` is distinct from `x`), and
    - `Ctx_Expression_isFree (isFree_cons [] (TyVariable_id (y, ty)) Nat.zero) l` over the undischarged sequent context `l : Ctx.Expression`.
 
-### 2.4 Executable Side-Condition Decision Procedure (`program/newchecker/08_tactics.ML:1060-1225`)
+### 2.4 Executable Side-Condition Decision Procedure (`program/mktd1/tactics/08_tactics.ML:1060-1225`)
 
 - `FFI_eval (evt, evX, evx, evphi)` (`08_tactics.ML:1079-1097`) extracts `t`, `x`, and `phi` and checks `Option.isSome (Truth_Expression_subst (EInject (HLO (VClass t))) Nat.zero v phi)`.
 - `NFV_eval (evX, evx, evphi)` (`08_tactics.ML:1099-1111`) checks free-variable absence via `Truth_Expression_Expression_isFree`.
@@ -144,7 +144,7 @@ The formula functor `Truth_p` provides three decidable syntactic side-condition 
 - **Bound Variables**: `[vphi : TTruth_Expression, vx : TClass]`
 - **AST Structure**:
   Defines the unique-existence binder `TpBinder ("ExistsUnique", Fm_TyBound_id (TyBound_id (TyVariable_id (gx, TClass), EAnti (EVar gphi))))` inside `Tau` (`ApStmt (EInject (HI IpTau), empctx, ...)`) as the conjunction `TpAnd (kon1, kon2)` of `TpExis` (`kon1`) and `TpUniq` (`kon2`) over the same `TyBound_id (TyVariable_id (gx, TClass), EAnti (EVar gphi))`.
-- **Conservative Class-Level Counterparts (`Section 9` of `program/types/universe_definitions.ML` and `program/variant_bridge.ML`)**:
+- **Conservative Class-Level Counterparts (`Section 9` of `program/mktd1/library/universe_definitions.ML` and `program/bridge/variant_bridge.ML`)**:
   - `def_at_most_one_member_cert` (`"def_at_most_one_member"`, alias `"def_unique_pair_member"`):
     Class-level uniqueness predicate `AtMostOneMember(A)` equivalent to `forall (x:Class) (y:Class), if ((x in A) and (y in A)) then (x = y)`.
   - `def_exists_unique_member_cert` (`"def_exists_unique_member"`, alias `"def_singleton_member"`):
@@ -159,7 +159,7 @@ The formula functor `Truth_p` provides three decidable syntactic side-condition 
 **Kernel status (audit 2026-11-24).** Both statements are *postulated*, not derived. Each is
 registered with `KernelDefinitions.new_general_definition`, whose closed body the kernel emits
 as a theorem without any check (an axiom schema; the allowed names are fixed in
-`general_definition_allowlist`, `newchecker/06_definitions.ML`). `thm_second_incompleteness` is postulated on its
+`general_definition_allowlist`, `mktd1/kernel/06_definitions.ML`). `thm_second_incompleteness` is postulated on its
 own; it is not obtained from `thm_loeb` inside the kernel. The derivation of `thm_second_incompleteness` from `thm_loeb` described in
 section 4.2 is the intended proof, not a checked one.
 

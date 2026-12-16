@@ -2,7 +2,7 @@
 """Unicode in SML string literals: detect and report.
 
 Rule (operator, 2026-12-02): no Unicode characters in SML strings. Every such character is defined
-once, in program/libs/unicodedefs.ML, and used elsewhere only as a named variable joined into
+once, in program/shared/libs/unicodedefs.ML, and used elsewhere only as a named variable joined into
 strings, e.g. "text " ^ s_derives ^ " more". Comments may contain any characters.
 
 Simple on purpose: only string literals that open and close on one line, in SML code outside
@@ -23,7 +23,7 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCAN_DIRS = ['program', 'tests', 'examples', 'variants', 'stdlib', 'tools']
 SKIP_DIR_NAMES = {'archive', 'frozen', '__pycache__', '.git'}
-ALLOWED = {os.path.join('program', 'libs', 'unicodedefs.ML')}
+ALLOWED = {os.path.join('program', 'shared', 'libs', 'unicodedefs.ML')}
 SML_EXT = ('.ML', '.sml', '.sig', '.fun')
 
 # Inside a literal: a non-ASCII character, or a numeric or \u escape that is not an escaped backslash.
@@ -101,7 +101,7 @@ class UnicodeInStringsTest(unittest.TestCase):
         if found:
             buf = io.StringIO()
             report(found, stream=buf)
-            self.fail('Write characters by name (program/libs/unicodedefs.ML), not inside '
+            self.fail('Write characters by name (program/shared/libs/unicodedefs.ML), not inside '
                       'strings.\n' + buf.getvalue()
                       + 'Details: python3 tests/test_unicode_in_source.py --list')
 

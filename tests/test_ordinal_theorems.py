@@ -24,7 +24,7 @@ Verifies:
 - O12: Proper(On) (Burali-Forti)
 
 Mathematical Proofs: formal/ORDINAL_THEOREMS_PROOFS.md
-Typed Proof Programs: program/mktd3/ordinal_theorems.ML
+Typed Proof Programs: program/mktd3/library/ordinal_theorems.ML
 """
 
 import os
@@ -39,13 +39,13 @@ PROGRAM_DIR = os.path.join(REPO_DIR, "program")
 class TestOrdinalTheorems(unittest.TestCase):
 
     def test_all_12_ordinal_theorems_verified_in_polyml(self):
-        """Runs Poly/ML type-checker on program/mktd3/ordinal_theorems.ML and verifies 12/12 pass."""
+        """Runs Poly/ML type-checker on program/mktd3/library/ordinal_theorems.ML and verifies 12/12 pass."""
         sml_code = (
-            'use "libs/unicodedefs.ML"; use "libs/system_names.ML"; use "mktd3/dependent_syntax.ML"; '
-            'use "mktd3/dependent_eval.ML"; '
-            'use "mktd3/dependent_typechecker.ML"; '
-            'use "mktd3/verified_theorems.ML"; '
-            'use "mktd3/ordinal_theorems.ML"; '
+            'use "shared/libs/unicodedefs.ML"; use "shared/libs/system_names.ML"; use "mktd3/kernel/dependent_syntax.ML"; '
+            'use "mktd3/kernel/dependent_eval.ML"; '
+            'use "mktd3/kernel/dependent_typechecker.ML"; '
+            'use "mktd3/library/verified_theorems.ML"; '
+            'use "mktd3/library/ordinal_theorems.ML"; '
             'val (p, t, fails) = OrdinalTheorems.runVerification (); '
             'if List.null fails andalso p = 12 then OS.Process.exit OS.Process.success '
             'else OS.Process.exit OS.Process.failure;'
@@ -69,11 +69,11 @@ class TestOrdinalTheorems(unittest.TestCase):
     def test_acyclic_O9_O10_and_separate_set_and_proper_on_instances(self):
         """Verifies lem_ord_elem_linearity, thm_o9_set_instance, and thm_o9_proper_on_instance separately."""
         sml_code = (
-            'use "libs/unicodedefs.ML"; use "libs/system_names.ML"; use "mktd3/dependent_syntax.ML"; '
-            'use "mktd3/dependent_eval.ML"; '
-            'use "mktd3/dependent_typechecker.ML"; '
-            'use "mktd3/verified_theorems.ML"; '
-            'use "mktd3/ordinal_theorems.ML"; '
+            'use "shared/libs/unicodedefs.ML"; use "shared/libs/system_names.ML"; use "mktd3/kernel/dependent_syntax.ML"; '
+            'use "mktd3/kernel/dependent_eval.ML"; '
+            'use "mktd3/kernel/dependent_typechecker.ML"; '
+            'use "mktd3/library/verified_theorems.ML"; '
+            'use "mktd3/library/ordinal_theorems.ML"; '
             'val _ = DependentTypeChecker.check OrdinalTheorems.ordinalContext '
             '(#proofProgram OrdinalTheorems.lem_ord_elem_linearity) '
             '(#statement OrdinalTheorems.lem_ord_elem_linearity); '

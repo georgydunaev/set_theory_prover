@@ -5,12 +5,12 @@
 **State:** closed (2026-12-14)
 
 **Resolution:**
-- `thm_union` has one derivation, from Tarski's axiom (`program/types/union_from_tarski.ML`).
+- `thm_union` has one derivation, from Tarski's axiom (`program/mktd1/library/union_from_tarski.ML`).
 - The derivation asked for here does not exist: without `TarskiAx`, the other class axioms do not prove
   that the union of a set is a set. `SizeLimAx` compares `|X|` with `|V|`, and `|V| = On` if V injects into no
   ordinal. Countermodel: `docs/papers/math/union_and_size.tex` (a paper proof; no second reader yet).
 - What holds: if V is tight, unions follow without `TarskiAx`. The kernel accepts this:
-  `thm_tightness_implies_union` (`program/types/union_from_tightness.ML`), a separate entry.
+  `thm_tightness_implies_union` (`program/mktd1/library/union_from_tightness.ML`), a separate entry.
 - Levy's chapter starts from a stronger size axiom, so it does not contradict this.
 - `levy_union_plan.ML` is not needed.
 **Labels:** goals-2026-11-30, priority:high, repo:set_theory_prover, MKTD1, library, axioms-used
@@ -26,12 +26,12 @@ ambiguous depending on load order.
 
 ## Problem
 
-1. **The Tarski proof.** `program/types/union_from_tarski.ML` proves
+1. **The Tarski proof.** `program/mktd1/library/union_from_tarski.ML` proves
    `thm_union_set_from_tarski : forall x. (x set) --> (U(x) set)` from
    `TarskiAx` + transitivity of universes (`def_class_universe`, `def_transitive_class`) +
    `HeredityAx`. Its header cites the operator's plan 6 (2026-12-03). It is loaded *before*
-   `types/universe_definitions.ML`, which uses it for `thm_union` and for the closure of V under
-   union. Entry registration: `program/types/entries.ML` line ~1686ff
+   `mktd1/library/universe_definitions.ML`, which uses it for `thm_union` and for the closure of V under
+   union. Entry registration: `program/mktd1/library/entries.ML` line ~1686ff
    (`field_data = DFm (thm_to_entry_fm thm_union_set_from_tarski)`), and the retirement map at
    line ~2323 records `("AxmUnion", "thm_union")`.
 
@@ -41,7 +41,7 @@ ambiguous depending on load order.
    following `foundations/080_azriel_levi_union_thm.tex` (`thm:unionisset`). The paper proof uses
    a global choice symbol (`def:globalchoice`); in MK, global choice follows from limitation of
    size, and ASTRA-06 explicitly notes that step must be part of the kernel plan. The deliverable
-   file `program/types/levy_union_plan.ML` does not yet exist.
+   file `program/mktd1/library/levy_union_plan.ML` does not yet exist.
 
 3. **Why the ambiguity matters mathematically.**
    - The two proofs have different axiom footprints: the Tarski proof makes every downstream
@@ -55,7 +55,7 @@ ambiguous depending on load order.
    - If both proofs are eventually loadable, `entries.ML` must deterministically pick one (or
      show both), and the report generator must not silently follow load order.
    - There is a circular-load hazard already recorded in the header of
-     `union_from_tarski.ML` ("Loaded before types/universe_definitions.ML ... so it uses only
+     `union_from_tarski.ML` ("Loaded before mktd1/library/universe_definitions.ML ... so it uses only
      SeqKitBase"): any second derivation must respect the same layering, or the dependency graph
      of the library acquires a cycle through `thm_union` itself.
 
@@ -70,7 +70,7 @@ ambiguous depending on load order.
    axiom directly, and record the decision);
    (b) well-ordering of the transitive closure needed for `thm:unionisset`;
    (c) the union-set conclusion.
-2. State each lemma as an SML formula against the kernel in `program/types/levy_union_plan.ML`
+2. State each lemma as an SML formula against the kernel in `program/mktd1/library/levy_union_plan.ML`
    (statements only first), load after the kernel in Poly/ML (`poly -q --maxheap 3300`, < 2 min,
    per ASTRA-06).
 3. Prove bottom-up in MKTD1; every proved lemma must pass `bash tools/verify_kernels.sh`.
@@ -83,7 +83,7 @@ ambiguous depending on load order.
 
 ## Done when
 
-- `program/types/levy_union_plan.ML` exists; all its statements typecheck; the gate passes.
+- `program/mktd1/library/levy_union_plan.ML` exists; all its statements typecheck; the gate passes.
 - The status table required by ASTRA-06 (lemma / typechecks / proved) is filled in at the top of
   that task file and mirrored here.
 - FACTBOOK §3 and the generated report state one unambiguous derivation behind `thm_union`, with
@@ -104,8 +104,8 @@ ambiguous depending on load order.
 
 - GOALS.txt goals 1, 6, 7; GOALS_DETAILED.txt §7 items (a).
 - AstraTasks/ASTRA-06; foundations ASTRA-F01.
-- program/types/union_from_tarski.ML; program/types/entries.ML (~1686, ~2271, ~2323);
-  program/types/universe_definitions.ML.
+- program/mktd1/library/union_from_tarski.ML; program/mktd1/library/entries.ML (~1686, ~2271, ~2323);
+  program/mktd1/library/universe_definitions.ML.
 - FACTBOOK.md §3 (lines ~156–164).
 - Related tickets: #8114 (one axiom list for MKTD1/MKTD2 — the chosen union derivation must appear
   identically in both systems' tables); local-2026-12-05-goal-evidence-reconciliation.txt.

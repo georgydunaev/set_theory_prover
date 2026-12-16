@@ -1,5 +1,5 @@
 (* ThmStore: a theory file written from named theorems loads back by re-checking every proof,
-   and a changed proof is rejected.  Run after the library up to types/class_injections.ML. *)
+   and a changed proof is rejected.  Run after the library up to mktd1/library/class_injections.ML. *)
 val path = OS.FileSys.tmpName ();
 val bad = OS.FileSys.tmpName ();
 val names = ["lem_injective_values", "lem_injective_from_values"];

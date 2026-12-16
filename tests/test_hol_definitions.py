@@ -7,7 +7,7 @@ tests/test_hol_definitions.py — Verification Suite for:
   3. Item 13: Opaque structure `HOLDefinitions :> HOL_DEFINITIONS` (`program/hol_definitions.ML`)
      with 8 conservative definitions not hardcoded in the core AST.
   4. Item 14: `TpSymbol` pretty-printing (`Truth_Expre_dStr`) and simultaneous substitution
-     (`Truth_Expre_simSubst`) in `program/newchecker.ML`.
+     (`Truth_Expre_simSubst`) in `program/mktd1/main/newchecker.ML`.
 """
 
 import os
@@ -31,7 +31,7 @@ class TestHOLDefinitionsAndEta(unittest.TestCase):
             self.skipTest("Poly/ML binary not available")
 
         sml_script = """
-        use "libs/unicodedefs.ML"; use "libs/system_names.ML"; use "experiments/hol_definitions.ML";
+        use "shared/libs/unicodedefs.ML"; use "shared/libs/system_names.ML"; use "experiments/hol_definitions.ML";
         val _ = if HOLDefinitions.runSelfTests () then print "SELFTESTS_OK\\n" else print "SELFTESTS_FAIL\\n";
         val _ = print ("DEF_COUNT=" ^ Int.toString (HOLDefinitions.def_count HOLDefinitions.standard_store) ^ "\\n");
         val _ = List.app (fn d => print ("DEF:" ^ HOLDefinitions.def_name d ^ ":" ^ HOLDefinitions.def_to_string d ^ "\\n"))
@@ -62,10 +62,10 @@ class TestHOLDefinitionsAndEta(unittest.TestCase):
             self.skipTest("Poly/ML binary not available")
 
         sml_script = """
-        use "libs/unicodedefs.ML"; use "libs/system_names.ML"; use "mktd3/dependent_syntax.ML";
-        use "mktd3/dependent_eval.ML";
-        use "mktd3/dependent_typechecker.ML";
-        use "mktd3/verified_theorems.ML";
+        use "shared/libs/unicodedefs.ML"; use "shared/libs/system_names.ML"; use "mktd3/kernel/dependent_syntax.ML";
+        use "mktd3/kernel/dependent_eval.ML";
+        use "mktd3/kernel/dependent_typechecker.ML";
+        use "mktd3/library/verified_theorems.ML";
         val r1 = VerifiedTheorems.verifyTheorem VerifiedTheorems.thm_03_A03;
         val r2 = VerifiedTheorems.verifyTheorem VerifiedTheorems.thm_03_A03_eta;
         val r3 = VerifiedTheorems.verifyTheorem VerifiedTheorems.thm_03_A03_eta_equiv;
@@ -90,16 +90,16 @@ class TestHOLDefinitionsAndEta(unittest.TestCase):
         self.assertIn("THM_A03_ETA_OK", proc.stdout)
 
     def test_hol_universe_definitions_and_kernel_definitions_opaque_store(self):
-        """Both HOLUniverseDefinitions (hol_universe_definitions.ML) and KernelDefinitions (newchecker.ML + types/universe_definitions.ML) safely register all universe-related definitions and reject ill-formed definitions."""
+        """Both HOLUniverseDefinitions (hol_universe_definitions.ML) and KernelDefinitions (mktd1/main/newchecker.ML + mktd1/library/universe_definitions.ML) safely register all universe-related definitions and reject ill-formed definitions."""
         poly_bin = get_poly_bin()
         if not poly_bin:
             self.skipTest("Poly/ML binary not available")
 
         sml_script = """
-        use "libs/unicodedefs.ML"; use "libs/system_names.ML"; use "experiments/hol_definitions.ML";
+        use "shared/libs/unicodedefs.ML"; use "shared/libs/system_names.ML"; use "experiments/hol_definitions.ML";
         val _ = if HOLUniverseDefinitions.runUniverseSelfTests () then print "HOL_UNIV_OK\\n" else print "HOL_UNIV_FAIL\\n";
         val _ = print ("UNIV_STORE_COUNT=" ^ Int.toString (HOLDefinitions.def_count HOLUniverseDefinitions.universe_store) ^ "\\n");
-        PolyML.use "newchecker.ML";
+        PolyML.use "mktd1/main/newchecker.ML";
         val reg_names = KernelDefinitions.list_registered_names ();
         val _ = print ("KERNEL_DEF_COUNT=" ^ Int.toString (List.length reg_names) ^ "\\n");
         val _ = List.app (fn nm => print ("KDEF:" ^ nm ^ "\\n")) reg_names;

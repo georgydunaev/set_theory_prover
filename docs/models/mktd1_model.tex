@@ -232,10 +232,10 @@ leaving $\Fm_0$ formulas unchanged. Under R-assignments:
 \end{itemize}
 
 \paragraph{Scope of kernel guards versus $\mathcal L_R$.}
-In \sourcefile{program/newchecker/07_theorems.ML}{07\_theorems.ML}, \code{quant\_inst\_guard}
+In \sourcefile{program/mktd1/kernel/07_theorems.ML}{07\_theorems.ML}, \code{quant\_inst\_guard}
 enforces restriction~R on quantifier instances of formula, class-term and context variables. An instance of a formula variable is a variable or $\q{f}$ with $f\in\Fmp$
 (Section~\ref{sec:soundness}) without a reserved eigenvariable name as an object variable; the
-substitution in \sourcefile{program/newchecker/04_subst.ML}{04\_subst.ML} refuses to place $f$ below a
+substitution in \sourcefile{program/mktd1/kernel/04_subst.ML}{04\_subst.ML} refuses to place $f$ below a
 binder of one of its code variables, which is the hypothesis of Lemma~\ref{lem:splice}(b).
 An instance of a class-term variable is a variable or $\q{t}$ with $t\in\Class_0$. A class
 variable of a formula of $\Fm_0$ takes a term $t\in\Classp$ none of whose code variables has a
@@ -244,7 +244,7 @@ $\Class_0$, and the substitution lemma applies: the kernel refuses the instance 
 variable that may occur in the value of a code of $t$, or a code variable of $t$, would be captured.
 Every let, explicit substitution and evaluation that a rule receives as a parameter is
 checked against the three conditions defining $\mathcal L_R$ (\code{lr\_node} in
-\sourcefile{program/newchecker/07\_theorems.ML}{07\_theorems.ML}, run by the rules and by the replay
+\sourcefile{program/mktd1/kernel/07\_theorems.ML}{07\_theorems.ML}, run by the rules and by the replay
 of proof terms; \#8260); outside $\mathcal L_R$ the rule raises an exception. Each rule keeps
 $\mathcal L_R$: the structural and propositional rules recombine subexpressions of their premises
 and parameters (a subexpression of an expression of $\mathcal L_R$ lies in $\mathcal L_R$); the

@@ -47,9 +47,9 @@ with concrete formulas, so they show `‹…›` on every slot and change in not
 
 ## Kernel changes
 
-1. `types/typetheory.ML`: `HA` holds `Truth_Expre sion expre sion` as its conclusion again, and
+1. `mktd1/kernel/typetheory.ML`: `HA` holds `Truth_Expre sion expre sion` as its conclusion again, and
    `XCtx` becomes `Truth_Expre sion expre sion list`. The `[WHY]` notes say why (this plan).
-2. Rules (`newchecker/05_rules.ML`, `06_definitions.ML`): a rule reads a slot by unquoting it
+2. Rules (`mktd1/kernel/05_rules.ML`, `06_definitions.ML`): a rule reads a slot by unquoting it
    (`EInject (HQuote f)`) and builds one by quoting. A slot that is a variable (`EVar`) is
    refused by every rule that must see the formula's shape, as before D1. Proof-term formula
    arguments are already quotations, so `Fm_Unquote` at the rule boundary goes: the argument
@@ -60,11 +60,11 @@ with concrete formulas, so they show `‹…›` on every slot and change in not
    derivation that substituted into a *hypothesis* of a statement nested in a formula (a Holds
    code) would now be refused. Slice f test 6 and the full load show whether any exists. If
    one does, ask the operator before going on.
-4. Tactics (08), entries (09), `types/foundations.ML`, `def_generators.ML`, `entry_proofs.ML`,
+4. Tactics (08), entries (09), `mktd1/library/foundations.ML`, `def_generators.ML`, `entry_proofs.ML`,
    `let_subst.ML`: build quoted slots. 9100c43 is reversed: in 3.73, 4.02 and 4.03 the slot
    holds `𝛗` again, not `⟦𝛗⟧`.
 5. Printers (`03_printers.ML`, `MKTD1_html_generator.ML`): a slot prints as the quotation it is. The
-   glyphs `‹ ›` come from `libs/notation.ML`; nothing new is spelled.
+   glyphs `‹ ›` come from `shared/libs/notation.ML`; nothing new is spelled.
 6. FACTBOOK section 6 gets one sentence (the slots of a sequent are of type `Fm`). The MKTD1 model
    article states the calculus on `Fm`-objects and moves D1 to "fixed" with this reason.
 

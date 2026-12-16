@@ -1,9 +1,9 @@
 (* Guarded family evaluation must distinguish a missing fibre from an empty value. *)
-use "program/libs/unicodedefs.ML"; use "program/libs/system_names.ML";
-use "program/mktd3/dependent_syntax.ML";
-use "program/mktd3/dependent_eval.ML";
-use "program/mktd3/dependent_typechecker.ML";
-use "program/mktd3/verified_theorems.ML";
+use "program/shared/libs/unicodedefs.ML"; use "program/shared/libs/system_names.ML";
+use "program/mktd3/kernel/dependent_syntax.ML";
+use "program/mktd3/kernel/dependent_eval.ML";
+use "program/mktd3/kernel/dependent_typechecker.ML";
+use "program/mktd3/library/verified_theorems.ML";
 structure SliceAC =
 struct
   open DependentSyntax

@@ -79,7 +79,7 @@ struct
   fun impl_intro p (Thm (h, q)) =
       Thm (List.filter (fn x => not (form_eq (x, p))) h, Impl (p, q))
 
-  (* Biconditional Introduction & Elimination (IffI from newchecker.ML:9071) *)
+  (* Biconditional Introduction & Elimination (IffI from mktd1/main/newchecker.ML:9071) *)
   fun iff_intro (Thm (h1, Impl (p1, q1))) (Thm (h2, Impl (q2, p2))) =
       if form_eq (p1, p2) andalso form_eq (q1, q2) then
         Thm (h1 @ h2, Iff (p1, q1))
@@ -153,7 +153,7 @@ struct
 end;
 
 (* EXPERIMENT, not a trusted kernel (GitLab #8081): sealed Milner LCF
-   Theorem-Without-Proof prototype.  The trusted MKTD1 kernel is program/newchecker/. *)
+   Theorem-Without-Proof prototype.  The trusted MKTD1 kernel is program/mktd1/kernel/. *)
 structure ThmWithoutPrf :> sig
   type form = LCFKernel.form
   type thm

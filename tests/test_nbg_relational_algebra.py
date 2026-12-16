@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Unit test suite verifying NBGRelationalAlgebra (program/nbg/nbg_relational_algebra.ML)
+Unit test suite verifying NBGRelationalAlgebra (program/mktd3/nbg/nbg_relational_algebra.ML)
 Created for TKT-027 and TKT-028.
 Verifies Morse-Kelley class relational algebra, Dunaev tagged pairs,
 relational inverse, restriction, image, composition, and mechanization of
@@ -20,10 +20,10 @@ class TestNBGRelationalAlgebra(unittest.TestCase):
         sml_script = f"""
         use "{os.path.join(PROGRAM_DIR, 'libs', 'unicodedefs.ML')}";
         use "{os.path.join(PROGRAM_DIR, 'libs', 'system_names.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'nbg/nbg_compiler.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'nbg/nbg_tactics.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'nbg/nbg_functions.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'nbg/nbg_relational_algebra.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'mktd3/nbg/nbg_compiler.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'mktd3/nbg/nbg_tactics.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'mktd3/nbg/nbg_functions.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'mktd3/nbg/nbg_relational_algebra.ML')}";
         open NBGCompiler;
         open NBGTactics;
         open NBGFunctions;

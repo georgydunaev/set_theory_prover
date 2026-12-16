@@ -60,7 +60,7 @@ def code_identifiers():
             if f.endswith((".ML", ".nbg")):
                 ids.update(BARE.findall(open(os.path.join(dirpath, f), encoding="utf-8", errors="replace").read()))
     # [WHY] Operator 2026-12-05: theorems declared in the variants' .nbg libraries are code too
-    # (docs/MKTD3_RECORDS.md names those of variants/variant2_higher_order/verified_proofs_of.nbg).
+    # (docs/MKTD3_RECORDS.md names those of program/mktd3/examples/verified_proofs_of.nbg).
     for dirpath, dirs, files in os.walk(os.path.join(WS, "set_theory_prover/variants")):
         for f in files:
             if f.endswith(".nbg"):

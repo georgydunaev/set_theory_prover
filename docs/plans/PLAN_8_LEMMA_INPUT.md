@@ -8,13 +8,13 @@ not change the input side. For the operator's review.
 
 - **Statements** are SML values (`Truth.Expression`) built with constructors (`Fora`, `Impl`,
   `In`, `EIf`, ...). A reader must know the AST to state anything.
-- **Proofs** are SML programs in the forward style of `types/seq_kit_base.ML`: `hyp`, `andI`,
-  `impI`, `allI`, `subI`, `eqI`, `use`, `cases` (see `types/type_conditionals.ML` for a short
-  one). Backward tactics exist (`newchecker/08_tactics.ML`: `ImplR_tac`, `ForaR_tac`, ...) but
+- **Proofs** are SML programs in the forward style of `mktd1/library/seq_kit_base.ML`: `hyp`, `andI`,
+  `impI`, `allI`, `subI`, `eqI`, `use`, `cases` (see `mktd1/library/type_conditionals.ML` for a short
+  one). Backward tactics exist (`mktd1/tactics/08_tactics.ML`: `ImplR_tac`, `ForaR_tac`, ...) but
   no library proof uses them.
 - **Failures** are SML exceptions with kernel-internal text, e.g.
   `IfDef: the member variable z must not occur free in phi, A or B` or `dest_iff`.
-- **A parser** for the ASCII notation exists: `program/ansii_parser.ML` ("ANSII" is a historical
+- **A parser** for the ASCII notation exists: `program/mktd1/ansii_parser.ML` ("ANSII" is a historical
   misspelling of ASCII; rename it in a commit of its own). It reads formulas and class terms with
   whitespace-delimited ` in `, Class as the default type, and checks alpha-equivalence.
 - **MKTD3** has a front end for `.nbg` files (`nbg_kernel_bridge.ML`, untrusted, both statement and
@@ -24,7 +24,7 @@ not change the input side. For the operator's review.
 ## Proposal
 
 1. **Input notation.** A lemma file states each lemma in the ASCII form of `NOTATION.txt`, one
-   per block, read by `ansii_parser.ML`; the Unicode form is accepted and normalised to ASCII.
+   per block, read by `mktd1/ansii_parser.ML`; the Unicode form is accepted and normalised to ASCII.
    Every statement is echoed back in the site's Unicode display before checking, so the reader
    sees how it was understood.
 

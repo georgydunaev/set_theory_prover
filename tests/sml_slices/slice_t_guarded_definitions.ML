@@ -1,4 +1,4 @@
-(* Load after newchecker/all.ML, with cwd program/. The full gate reuses that load. *)
+(* Load after mktd1/main/all.ML, with cwd program/. The full gate reuses that load. *)
 structure SliceT =
 struct
   open GlobVar

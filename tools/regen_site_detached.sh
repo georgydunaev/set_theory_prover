@@ -263,7 +263,7 @@ EXPORT_LIMIT=1800
 # the same for every commit that leaves the library unchanged. It is saved once per library
 # fingerprint (tools/heap_debug.sh: program/ sources except the generators, the entry order
 # files, the load-affecting environment) in the clone's ignored build/heap/, and the export
-# starts from it; `use "newchecker.ML"` is then a no-op, as in `heap_debug.sh gen`. A commit
+# starts from it; `use "mktd1/main/newchecker.ML"` is then a no-op, as in `heap_debug.sh gen`. A commit
 # that changes only generators or the site exports in a few minutes.
 HEAP_STATUS="$(bash "${S}/tools/heap_debug.sh" status)"
 case "${HEAP_STATUS}" in

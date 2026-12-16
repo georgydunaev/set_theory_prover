@@ -4,13 +4,13 @@
 **Author:** Georgy Dunaev  
 **Project:** Obelisk Proof Assistant (`set_theory_prover`)  
 **Foundational Theory:** Morse–Kelley (MK) & Von Neumann–Bernays–Gödel (NBG) Class Theory  
-**Implementation:** Standard ML (Poly/ML), Variant 1 (`newchecker.ML`) & Variant 2 (`DependentTypeChecker`)  
+**Implementation:** Standard ML (Poly/ML), Variant 1 (`mktd1/main/newchecker.ML`) & Variant 2 (`DependentTypeChecker`)  
 
 ---
 
 ## 1. Executive Summary & Foundational Distinctions
 
-In metaprogramming and formal reflection, four conceptually distinct operations are often conflated if their domains and codomains are not written out explicitly. Following the book's `010_logic.tex` and `130_classes_as_types.tex` together with the index (`generated/theory_db.json`) and `program/types/typetheory.ML`, the **Obelisk Proof Assistant** keeps these maps strictly separate:
+In metaprogramming and formal reflection, four conceptually distinct operations are often conflated if their domains and codomains are not written out explicitly. Following the book's `010_logic.tex` and `130_classes_as_types.tex` together with the index (`generated/theory_db.json`) and `program/mktd1/kernel/typetheory.ML`, the **Obelisk Proof Assistant** keeps these maps strictly separate:
 
 1. **Syntactic Quotation / Coding (`‹e›` / `Enc : A.Expression → Class`):**
    Takes an *already formed finite syntactic expression* $e : A.\mathrm{Expression}$ (or formula $\varphi : \mathrm{Fm}$) and maps it to its canonical hereditary set code $\operatorname{Enc}(e) \in \operatorname{Code}_A \subseteq V$ (`MKTD1/symbols/quotation.html`, `MKTD1/symbols/enc.html`). Quotation acts on **syntax**, not on arbitrary unnameable semantic classes.
@@ -38,12 +38,12 @@ In guarded class theories such as NBG and Morse–Kelley (`thm_class_comprehensi
   1. **Cardinal / Diagonal Obstruction (`130_classes_as_types.tex`):** The inductive datatype of finite expressions is countable, whereas the conglomerate of semantic classes (even subclasses of $\omega$, corresponding to functions $\mathbb{N} \to \{0,1\}$) is uncountable. As proved by diagonalization in `130_classes_as_types.tex` (evaluating the $n$-th code at $n$ with a fixed default for non-codes and flipping the bit), no map from countable finite syntax can denote every semantic class in the fixed standard interpretation.
   2. **Non-Injectivity of Valuation on Syntax:** Distinct syntactic expressions can have identical semantic values: for example, the arithmetic expressions $0 + 0$ and $0$ satisfy $\operatorname{Val}_\rho(\text{‹}0 + 0\text{›}) = \operatorname{Val}_\rho(\text{‹}0\text{›}) = \emptyset$, yet they are distinct ASTs with distinct codes $\operatorname{Enc}(\text{‹}0 + 0\text{›}) \neq \operatorname{Enc}(\text{‹}0\text{›})$.
 
-### 2.2 The Shift-to-Term Architecture (`program/newchecker.ML` & `130_classes_as_types.tex`)
+### 2.2 The Shift-to-Term Architecture (`program/mktd1/main/newchecker.ML` & `130_classes_as_types.tex`)
 To maintain a rigorous separation between finite syntax in ML memory and arbitrary semantic classes in the model, Obelisk employs the **Shift-to-Term** principle:
 > *"If something has type `'a` in theory, then it should have type `'a expression` in the implementation."*
 
 Under this architecture:
-- **In the implementation (`program/types/typetheory.ML`):** Kernel functions manipulate finite syntactic expressions $\varphi : \mathrm{Truth}.\mathrm{Expression}$ (`Fm`) and $t : \mathrm{Class}.\mathrm{Expression}$.
+- **In the implementation (`program/mktd1/kernel/typetheory.ML`):** Kernel functions manipulate finite syntactic expressions $\varphi : \mathrm{Truth}.\mathrm{Expression}$ (`Fm`) and $t : \mathrm{Class}.\mathrm{Expression}$.
 - **In the semantics (`010_logic.tex`, `130_classes_as_types.tex`):** Semantic valuation $\operatorname{Val}_\rho(\varphi) = [\![ \varphi ]\!]_\rho \in \mathrm{Bool}$ and $\operatorname{Val}_\rho(t) = [\![ t ]\!]_\rho : \mathrm{Class}$ interprets those finite expressions under an assignment $\rho : \mathrm{Variable} \to \mathrm{Class}$.
 
 ---
@@ -99,7 +99,7 @@ With this composite written explicitly:
 ## 4. Nested Quotation, SML Polymorphic Recursion, and Stratification
 
 ### 4.1 The SML Polymorphic Recursion Barrier
-In `program/types/typetheory.ML` and `program/types/small_explanation.txt`, if one attempts to parameterize expressions uniformly by a type variable `'a`:
+In `program/mktd1/kernel/typetheory.ML` and `program/mktd1/library/small_explanation.txt`, if one attempts to parameterize expressions uniformly by a type variable `'a`:
 ```sml
 datatype 'a expression =
     EyVar   of Variable
@@ -111,7 +111,7 @@ then a naive recursive evaluator `fun eval (EAnti ee) = eval (eval ee)` fails Da
 ### 4.2 Finite Type Stratification vs. Arbitrary-Depth Code Trees
 Obelisk resolves this in two complementary ways whose scopes should be clearly distinguished:
 1. **Finite ML Stratification for Bounded-Depth Meta-Reasoning (`small_explanation.txt`):**
-   In `program/types/small_explanation.txt`, Georgy Dunaev observed that standard proof-assistant work operates across a fixed, bounded number of meta-levels:
+   In `program/mktd1/library/small_explanation.txt`, Georgy Dunaev observed that standard proof-assistant work operates across a fixed, bounded number of meta-levels:
    - **Level 1 (`Term` / `A.Expression`):** Object-language formulas and class expressions of MK/NBG.
    - **Level 2 (`TermTerm`):** Meta-level inference schemas (`axm_meta_instantiation`, `axm_meta_generalisation`) and sequent rules.
    - **Level 3 (`TermTermTerm`):** Tactics and external certificate exporters.
@@ -147,7 +147,7 @@ MKTD1 reflection is not thereby implemented in the hosted implicational pilot.
 
 ## 6. Concrete Example of Level-Explicit Verification
 
-Consider `thm_o11_on_ord_class` (in `program/mktd3/ordinal_theorems.ML`: $\operatorname{Ord}(\mathrm{On})$):
+Consider `thm_o11_on_ord_class` (in `program/mktd3/library/ordinal_theorems.ML`: $\operatorname{Ord}(\mathrm{On})$):
 ```sml
 (* Level 1: Syntactic statement in Truth.Expression / Term *)
 val stmt_O11 = Ord (Const "On");

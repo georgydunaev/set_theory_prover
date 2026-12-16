@@ -35,7 +35,7 @@ $e'$ of $e$ have a smaller $e'^*$, and for $s\in t$ use the two axioms above: $s
 \code{axm\_class\_comprehension} and the induction hypothesis for $\psi$ with a fresh variable for $y$. Connectives and quantifiers preserve equivalences.
 \end{proof}
 
-This is a recipe, not a theorem inside \MKTDone, and \sourcefile{program/types/eq_subst.ML}{types/eq\_subst.ML} carries it out: it walks through the
+This is a recipe, not a theorem inside \MKTDone, and \sourcefile{program/mktd1/library/eq_subst.ML}{types/eq\_subst.ML} carries it out: it walks through the
 formula and builds a derivation from kernel rules, so no new rule is trusted. It refuses $\varepsilon$. For \emph{sets} the argument ``Leibniz for sets'' of \sitelink{papers/math/leibniz_equality.pdf}{\emph{Why Leibniz Equality May Be Added}} needs no recursion and covers $\varepsilon$ too:
 
 \begin{proposition}

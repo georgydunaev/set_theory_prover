@@ -8,7 +8,7 @@
 #   --mktd3  loads dependent_syntax/eval/typechecker and verified_theorems.ML with the
 #            selection hook set: only the selected records, the definitions they use (closed
 #            under definition bodies) and the eliminable postulates they mention are checked.
-#   --mktd1  loads the kernel and the library chain of types/foundations.ML up to the last file
+#   --mktd1  loads the kernel and the library chain of mktd1/library/foundations.ML up to the last file
 #            that holds a selected name (OBELISK_CHECK_UPTO); the generators of
 #            def_generators_apply.ML run only for selected definitions; index entries
 #            (entries.ML, entry_proofs.ML) load only when an entry is selected, and then only
@@ -41,26 +41,26 @@ trap 'rm -f "${LOG}"' EXIT
 
 if [ "${MODE}" = --mktd3 ]; then
   (cd "${REPO}" && OBELISK_CHECK_ONLY="${NAMES}" timeout "${TIMEOUT}" poly -q --maxheap 1500 > "${LOG}" 2>&1 <<'EOF'
-use "program/libs/unicodedefs.ML"; use "program/libs/system_names.ML";
-use "program/libs/check_selection.ML";
-use "program/mktd3/dependent_syntax.ML";
-use "program/mktd3/dependent_eval.ML";
-use "program/mktd3/dependent_typechecker.ML";
+use "program/shared/libs/unicodedefs.ML"; use "program/shared/libs/system_names.ML";
+use "program/shared/libs/check_selection.ML";
+use "program/mktd3/kernel/dependent_syntax.ML";
+use "program/mktd3/kernel/dependent_eval.ML";
+use "program/mktd3/kernel/dependent_typechecker.ML";
 mktd3CheckSelection := SOME CheckSelection.wants;
-use "program/mktd3/verified_theorems.ML";
+use "program/mktd3/library/verified_theorems.ML";
 EOF
   )
   RC=$?
   UPTO=""
 else
-  # Library chain of types/foundations.ML, in load order.
+  # Library chain of mktd1/library/foundations.ML, in load order.
   UPTO="$(python3 - "${REPO}/program" "$@" <<'PY'
 import re, sys, os
 prog = sys.argv[1]; names = sys.argv[2:]
 chain = []
-src = open(os.path.join(prog, "types/foundations.ML")).read()
+src = open(os.path.join(prog, "mktd1/library/foundations.ML")).read()
 chain = re.findall(r'useIfNeeded "([^"]+)"', src)
-index = open(os.path.join(prog, "types/entries.ML")).read()
+index = open(os.path.join(prog, "mktd1/library/entries.ML")).read()
 last = -1; need_index = False
 for n in names:
     if re.search(r'\("%s",' % re.escape(n), index):
@@ -72,10 +72,10 @@ for n in names:
         if os.path.exists(p) and pat.search(open(p).read()):
             hit = i; break
     if hit is None:
-        # kernel-level definitions (newchecker/) are registered before the chain; their
+        # kernel-level definitions (mktd1/kernel/) are registered before the chain; their
         # generators run in the last file of the chain
-        for f in sorted(os.listdir(os.path.join(prog, "newchecker"))):
-            if f.endswith(".ML") and pat.search(open(os.path.join(prog, "newchecker", f)).read()):
+        for f in sorted(os.listdir(os.path.join(prog, "mktd1", "kernel"))):
+            if f.endswith(".ML") and pat.search(open(os.path.join(prog, "mktd1", "kernel", f)).read()):
                 hit = len(chain) - 1; break
     if hit is None:
         print("UNKNOWN:" + n); continue
@@ -83,7 +83,7 @@ for n in names:
         hit = len(chain) - 1          # definitions are checked by def_generators_apply.ML
     last = max(last, hit)
 if need_index:
-    print("types/entry_proofs.ML")     # the whole library, then the selected entries (types/demo.ML)
+    print("mktd1/library/entry_proofs.ML")     # the whole library, then the selected entries (mktd1/library/demo.ML)
 else:
     print(chain[last] if last >= 0 else "")
 PY
@@ -94,7 +94,7 @@ PY
   fi
   echo "[check-selection] MKTD1: loading the library chain up to ${UPTO:-the index}"
   (cd "${REPO}/program" && OBELISK_CHECK_ONLY="${NAMES}" OBELISK_CHECK_UPTO="${UPTO}" \
-     timeout "${TIMEOUT}" poly -q --maxheap 3300 --use newchecker/all.ML </dev/null > "${LOG}" 2>&1)
+     timeout "${TIMEOUT}" poly -q --maxheap 3300 --use mktd1/main/all.ML </dev/null > "${LOG}" 2>&1)
   RC=$?
 fi
 

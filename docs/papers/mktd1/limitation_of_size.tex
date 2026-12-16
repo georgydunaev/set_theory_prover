@@ -28,7 +28,7 @@ The union of a set is a set: \libthm{MKTD1}{thm_union}. The proof uses Tarski's 
 This cannot be avoided, by the countermodel in [U]: the cardinal form does not prove it from the other class axioms.
 
 The strong form does, by a proof with very few axioms. The kernel has checked it: \kernelthm{thm_tightness_implies_union}, file
-\sourcefile{program/types/union_from_tightness.ML}{union\_from\_tightness.ML}. Besides propositional and quantifier logic
+\sourcefile{program/mktd1/library/union_from_tightness.ML}{union\_from\_tightness.ML}. Besides propositional and quantifier logic
 it uses the axioms \code{axm\_class\_comprehension}, \code{axm\_left\_in\_sound},
 \code{axm\_right\_in\_sound}, \code{axm\_heredity} and \code{axm\_pair\_set}. It does not use power set, choice,
 $\in$-induction, infinity, the cardinal form or Tarski's axiom. That conversely the union axiom gives tightness is proved in [U] on paper, not in the kernel.

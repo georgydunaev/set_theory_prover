@@ -3,7 +3,7 @@
 tests/test_verified_theorems.py — Automated Verification of Theorem Records as Programs.
 
 Foundational Invariants:
-  - Ground truth: program/types/foundations.ML & program/newchecker.ML
+  - Ground truth: program/mktd1/library/foundations.ML & program/mktd1/main/newchecker.ML
   - Every theorem must have a program (proof term) that type-checks.
   - "It is not okay, to say that something is verified, unless you have a program with such type."
   - Independent bidirectional dependent type checker mechanically checks the 42
@@ -500,7 +500,7 @@ class TestVerifiedTheorems(unittest.TestCase):
         self.ctx = get_base_context()
 
     def test_verified_theorems_ml_exists(self):
-        path = os.path.join(REPO_DIR, "program", "mktd3/verified_theorems.ML")
+        path = os.path.join(REPO_DIR, "program", "mktd3/library/verified_theorems.ML")
         self.assertTrue(os.path.isfile(path))
         with open(path, "r", encoding="utf-8") as f:
             content = f.read()
@@ -525,12 +525,12 @@ class TestVerifiedTheorems(unittest.TestCase):
         script = f"""
         use "{os.path.join(REPO_DIR, 'program', 'libs', 'unicodedefs.ML')}";
         use "{os.path.join(REPO_DIR, 'program', 'libs', 'system_names.ML')}";
-        use "{os.path.join(REPO_DIR, 'program', 'mktd3/dependent_syntax.ML')}";
-        use "{os.path.join(REPO_DIR, 'program', 'odl/dependent_lexer.ML')}";
-        use "{os.path.join(REPO_DIR, 'program', 'odl/dependent_parser.ML')}";
-        use "{os.path.join(REPO_DIR, 'program', 'mktd3/dependent_eval.ML')}";
-        use "{os.path.join(REPO_DIR, 'program', 'mktd3/dependent_typechecker.ML')}";
-        use "{os.path.join(REPO_DIR, 'program', 'mktd3/verified_theorems.ML')}";
+        use "{os.path.join(REPO_DIR, 'program', 'mktd3/kernel/dependent_syntax.ML')}";
+        use "{os.path.join(REPO_DIR, 'program', 'mktd3/odl/dependent_lexer.ML')}";
+        use "{os.path.join(REPO_DIR, 'program', 'mktd3/odl/dependent_parser.ML')}";
+        use "{os.path.join(REPO_DIR, 'program', 'mktd3/kernel/dependent_eval.ML')}";
+        use "{os.path.join(REPO_DIR, 'program', 'mktd3/kernel/dependent_typechecker.ML')}";
+        use "{os.path.join(REPO_DIR, 'program', 'mktd3/library/verified_theorems.ML')}";
         open VerifiedTheorems;
         val c = countProofKinds ();
         val _ = print ("KIND_COUNTS " ^ Int.toString (#derived c) ^ " " ^
@@ -577,8 +577,8 @@ class TestVerifiedTheorems(unittest.TestCase):
     def test_general_pair_and_func_use_dunaev_not_kuratowski(self):
         """The class-level Pair/Func interface must not use Kuratowski pairs."""
         for filename, expected, forbidden in [
-            ("mktd3/library_set_axioms.ML", "def_dunaev_opair", "def_kuratowski_opair"),
-            ("mktd3/demo_types.ML", "type_dunaev_opair_def", "type_kuratowski_opair_def"),
+            ("mktd3/library/library_set_axioms.ML", "def_dunaev_opair", "def_kuratowski_opair"),
+            ("mktd3/library/demo_types.ML", "type_dunaev_opair_def", "type_kuratowski_opair_def"),
         ]:
             path = os.path.join(REPO_DIR, "program", filename)
             with open(path, "r", encoding="utf-8") as f:
@@ -586,7 +586,7 @@ class TestVerifiedTheorems(unittest.TestCase):
             self.assertIn(expected, content)
             self.assertNotIn(forbidden, content)
 
-        path = os.path.join(REPO_DIR, "program", "mktd3/library_set_axioms.ML")
+        path = os.path.join(REPO_DIR, "program", "mktd3/library/library_set_axioms.ML")
         with open(path, "r", encoding="utf-8") as f:
             content = f.read()
         thm35_start = content.index("val def_35_dunaev_opair")

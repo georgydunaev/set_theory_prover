@@ -37,20 +37,20 @@ run_slice() {
   local compile_log="${TMP_DIR}/compile_${slice_id}.log"
 
   {
-    echo 'PolyML.use "newchecker/00_preamble.ML";'
-    echo 'PolyML.use "newchecker/01_core_ast.ML";'
-    echo 'PolyML.use "newchecker/02_globvars.ML";'
+    echo 'PolyML.use "mktd1/kernel/00_preamble.ML";'
+    echo 'PolyML.use "mktd1/kernel/01_core_ast.ML";'
+    echo 'PolyML.use "mktd1/kernel/02_globvars.ML";'
     if [[ "${max_layer}" -ge 4 ]]; then
-      echo 'PolyML.use "newchecker/03_printers.ML";'
-      echo 'PolyML.use "newchecker/04_subst.ML";'
+      echo 'PolyML.use "mktd1/kernel/03_printers.ML";'
+      echo 'PolyML.use "mktd1/kernel/04_subst.ML";'
     fi
     if [[ "${max_layer}" -ge 6 ]]; then
-      echo 'PolyML.use "newchecker/05_rules.ML";'
-      echo 'PolyML.use "newchecker/06_definitions.ML";'
+      echo 'PolyML.use "mktd1/kernel/05_rules.ML";'
+      echo 'PolyML.use "mktd1/kernel/06_definitions.ML";'
     fi
     if [[ "${max_layer}" -ge 8 ]]; then
-      echo 'PolyML.use "newchecker/07_theorems.ML";'
-      echo 'PolyML.use "newchecker/08_tactics.ML";'
+      echo 'PolyML.use "mktd1/kernel/07_theorems.ML";'
+      echo 'PolyML.use "mktd1/tactics/08_tactics.ML";'
     fi
     echo "PolyML.use \"${SLICES_DIR}/${slice_file}\";"
   } > "${wrapper_ml}"

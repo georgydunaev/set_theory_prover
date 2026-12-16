@@ -16,7 +16,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parents[1]          # set_theory_prover
 WORKSPACE = HERE.parent
 REPOS = ["set_theory_prover", "obeliskproofassistant.github.io", "foundations"]
-ORDER = "program/types/order_sec{}.txt"
+ORDER = "program/mktd1/library/order_sec{}.txt"
 SECTIONS = range(1, 6)
 SUFFIXES = {".ML", ".txt", ".md", ".tex", ".py", ".html", ".sh", ".js"}
 IGNORE_FILE = HERE / "tools/entry_numbers_ignore.txt"
@@ -79,8 +79,8 @@ def table():
 
 @functools.lru_cache(maxsize=None)
 def former_names():
-    """former entry name -> current name (types/entries.ML, former_entry_names)."""
-    text = (HERE / "program/types/entries.ML").read_text()
+    """former entry name -> current name (mktd1/library/entries.ML, former_entry_names)."""
+    text = (HERE / "program/mktd1/library/entries.ML").read_text()
     block = text[text.index("val former_entry_names"):]
     block = block[:block.index("];")]
     return dict(re.findall(r'\("([^"]+)",\s*"([^"]+)"\)', block))

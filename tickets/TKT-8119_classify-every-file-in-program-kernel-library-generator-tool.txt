@@ -13,7 +13,7 @@ Goal 8 of set_theory_prover/GOALS.txt. Moved here from #8097 item 3.
 (`tmpTEST.ML`, `CONTENT.ML`, `demo_newchecker.ML`, `demo_types.ML`, `hol_definitions.ML`,
 `hol_universe_definitions.ML`, `nat_prover.ML`, `resolution_prover.ML`, `tableaux_prover.ML`,
 `tptp_translator.ML`, `export_dedukti.ML`, `nbg_quat_*.ML`, `peano_inductive_recursion.ML`,
-`lcf.ML`). `incompleteness.ML` has its own toy formula datatype in which the diagonal lemma is a
+`lcf.ML`). `mktd1/library/incompleteness.ML` has its own toy formula datatype in which the diagonal lemma is a
 constructor. A reader cannot tell what is trusted, what is used and what is dead.
 
 ## Plan
@@ -21,7 +21,7 @@ constructor. A reader cannot tell what is trusted, what is used and what is dead
    what loads it (gate step, export, documented experiment, or nothing).
 2. Files loaded by nothing go to `archive/` with a line in `docs/REMOVED_DOCUMENTS.md`.
 3. Experiments that stay move to `program/experiments/`.
-4. The toy datatype in `incompleteness.ML` is archived; useful explanations move to the model
+4. The toy datatype in `mktd1/library/incompleteness.ML` is archived; useful explanations move to the model
    article.
 
 ## Done when

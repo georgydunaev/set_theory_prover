@@ -11,7 +11,7 @@ set_theory_prover/external/chatgpt_ideas.txt       # an external text, kept as r
 set_theory_prover/tests/soundness_report_*         # dated bug reproductions
 
 # Other numberings that look like entry numbers.
-set_theory_prover/program/nbg/nbg_*.ML             # items of the NBG development (3.10 Function ...)
+set_theory_prover/program/mktd3/nbg/nbg_*.ML             # items of the NBG development (3.10 Function ...)
 set_theory_prover/formal/DEMO_THEOREMS_COMPLETE_PROOFS.md   # demo numbers ("Demo 3.34")
 
 # Not hand-written, or not text.

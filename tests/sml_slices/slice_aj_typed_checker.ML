@@ -1,16 +1,16 @@
 (* Same finite proof trees are independently checked by ODL and MKTD1. *)
 val _ = OS.FileSys.chDir "program";
-val _ = List.app PolyML.use (List.map (fn name => "newchecker/" ^ name ^ ".ML")
+val _ = List.app PolyML.use (List.map (fn name => (if name = "08_tactics" then "mktd1/tactics/" else "mktd1/kernel/") ^ name ^ ".ML")
   ["00_preamble", "01_core_ast", "02_globvars", "03_printers",
    "04_subst", "05_rules", "06_definitions", "07_theorems", "08_tactics"]);
 val _ = OS.FileSys.chDir "..";
-use "program/mktd3/dependent_syntax.ML";
-use "program/mktd3/dependent_eval.ML";
-use "program/mktd3/dependent_typechecker.ML";
-use "program/odl/dependent_computation.ML";
-use "program/odl/dependent_lexer.ML";
-use "program/odl/dependent_parser.ML";
-use "program/odl/odl_module.ML";
+use "program/mktd3/kernel/dependent_syntax.ML";
+use "program/mktd3/kernel/dependent_eval.ML";
+use "program/mktd3/kernel/dependent_typechecker.ML";
+use "program/mktd3/odl/dependent_computation.ML";
+use "program/mktd3/odl/dependent_lexer.ML";
+use "program/mktd3/odl/dependent_parser.ML";
+use "program/mktd3/odl/odl_module.ML";
 structure SliceAJ =
 struct
   datatype Formula = Atom of int | Imp of Formula * Formula

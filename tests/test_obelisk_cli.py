@@ -14,7 +14,7 @@ from pathlib import Path
 
 REPO_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 OBELISK_CLI = os.path.join(REPO_DIR, "obelisk_cli.py")
-NBG_PROGRAMS = os.path.join(REPO_DIR, "variants", "variant2_higher_order", "verified_proofs_of.nbg")
+NBG_PROGRAMS = os.path.join(REPO_DIR, "program", "mktd3", "examples", "verified_proofs_of.nbg")
 
 
 class TestObeliskCLI(unittest.TestCase):

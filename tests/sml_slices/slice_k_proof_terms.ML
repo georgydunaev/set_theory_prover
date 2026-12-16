@@ -13,7 +13,7 @@
        proves exactly lookup_formula name (this is how the generator obtains definition proofs);
     5. checks the kernel flag Thm.unchecked_assumptions: it marks every theorem that depends on an
        unchecked statement, directly or through other theorems.
-  The full index (every entry) is checked by types/entry_proofs.ML when the library loads;
+  The full index (every entry) is checked by mktd1/library/entry_proofs.ML when the library loads;
   tools/verify_kernels.sh also checks that "val _ : Prf = <formula>" is a compile error.
 
   Run from the repository root:
@@ -21,22 +21,22 @@
 **)
 
 val _ = OS.FileSys.chDir "program";
-val _ = PolyML.use "newchecker/00_preamble.ML";
-val _ = PolyML.use "newchecker/01_core_ast.ML";
-val _ = PolyML.use "newchecker/02_globvars.ML";
-val _ = PolyML.use "newchecker/03_printers.ML";
-val _ = PolyML.use "newchecker/04_subst.ML";
-val _ = PolyML.use "newchecker/05_rules.ML";
-val _ = PolyML.use "newchecker/06_definitions.ML";
-val _ = PolyML.use "newchecker/07_theorems.ML";
-val _ = PolyML.use "newchecker/08_tactics.ML";
+val _ = PolyML.use "mktd1/kernel/00_preamble.ML";
+val _ = PolyML.use "mktd1/kernel/01_core_ast.ML";
+val _ = PolyML.use "mktd1/kernel/02_globvars.ML";
+val _ = PolyML.use "mktd1/kernel/03_printers.ML";
+val _ = PolyML.use "mktd1/kernel/04_subst.ML";
+val _ = PolyML.use "mktd1/kernel/05_rules.ML";
+val _ = PolyML.use "mktd1/kernel/06_definitions.ML";
+val _ = PolyML.use "mktd1/kernel/07_theorems.ML";
+val _ = PolyML.use "mktd1/tactics/08_tactics.ML";
 val _ = OS.FileSys.chDir "..";
 
 structure SliceK_ProofTerms =
 struct
   open GlobVar
   val c0 = Ctx_EQuote (XCtx [])
-  (* the formula metavariables 𝛂, 𝛃, 𝛄 of the propositional axiom entries (types/foundations.ML) *)
+  (* the formula metavariables 𝛂, 𝛃, 𝛄 of the propositional axiom entries (mktd1/library/foundations.ML) *)
   val A = EAnti (EVar valpha)
   val B = EAnti (EVar vbeta)
   val C = EAnti (EVar vgamma)

@@ -1,8 +1,8 @@
 (* tests/kernel_subst_binder_sorts.ML -- substitution under a binder of another sort and freeness
    in class antiquotations (04_subst.ML; #8206).
    Run from program/ after the kernel files 00-07:
-     (echo "val _ = PolyML.use \"libs/node_memo.ML\";"; for f in 00_preamble 01_core_ast 02_globvars 03_printers 04_subst 05_rules \
-       06_definitions 07_theorems; do echo "val _ = PolyML.use \"newchecker/$f.ML\";"; done; \
+     (echo "val _ = PolyML.use \"shared/libs/node_memo.ML\";"; for f in 00_preamble 01_core_ast 02_globvars 03_printers 04_subst 05_rules \
+       06_definitions 07_theorems; do echo "val _ = PolyML.use \"mktd1/kernel/$f.ML\";"; done; \
       echo 'val _ = PolyML.use "../tests/kernel_subst_binder_sorts.ML";') | poly -q --maxheap 3300
    Expected: only lines @@ok and no @@FAIL. *)
 local open ThmWithPrf in

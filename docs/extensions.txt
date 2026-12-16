@@ -31,7 +31,7 @@ conservative, and the notation translates away with derivability preserved in bo
 Implementing the core correctly is the minimal programme of Obelisk.
 
 The kernel decides in one place which rules are core: Thm.rule_principle
-(program/newchecker/07_theorems.ML), one row per rule and no default. Every other rule names the
+(program/mktd1/kernel/07_theorems.ML), one row per rule and no default. Every other rule names the
 principle of section 3 it belongs to; an unchecked general definition is reported as "Unchecked
 postulate <name>". Thm.principles_used collects them over a whole proof. An entry page shows the
 row "Principles Beyond MK Used" only when the list is not empty; generated/theory_db.json has the

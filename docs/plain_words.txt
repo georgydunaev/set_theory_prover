@@ -1,6 +1,6 @@
 # "In plain words" sentences for index entries (row on each entry page).
 # Each header contains @ followed by the entry name. The next line gives its meaning.
-# Read by program/site/mktd1_entry_rows.ML (plain_words_table); an unknown entry name stops the export.
+# Read by program/mktd1/site/mktd1_entry_rows.ML (plain_words_table); an unknown entry name stops the export.
 # Rules: say what the formula means, in ordinary words, without claiming more than the formula.
 # The status of the entry (proved, assumed, defined) is shown in its own row; do not repeat it here.
 # Keep the metalevels apart (operator, 2026-12-03). An axiom, definition or theorem row reads its

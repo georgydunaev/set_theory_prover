@@ -11,12 +11,12 @@
 (*   poly -q --use export_certificates_and_bundles.ML </dev/null             *)
 (* ========================================================================= *)
 
-val _ = use "libs/unicodedefs.ML"; use "libs/system_names.ML"; val _ = use "site/htmltags.ML"; val _ = use "mktd3/dependent_syntax.ML";
-val _ = use "mktd3/dependent_eval.ML";
-val _ = use "mktd3/dependent_typechecker.ML";
-val _ = use "mktd3/verified_theorems.ML";
-val _ = use "mktd3/peano_inductive_recursion.ML";
-val _ = use "nbg/nbg_compiler.ML";
+val _ = use "shared/libs/unicodedefs.ML"; use "shared/libs/system_names.ML"; val _ = use "shared/html/htmltags.ML"; val _ = use "mktd3/kernel/dependent_syntax.ML";
+val _ = use "mktd3/kernel/dependent_eval.ML";
+val _ = use "mktd3/kernel/dependent_typechecker.ML";
+val _ = use "mktd3/library/verified_theorems.ML";
+val _ = use "mktd3/library/peano_inductive_recursion.ML";
+val _ = use "mktd3/nbg/nbg_compiler.ML";
 val _ = use "site/certificate_exporter.ML";
 
 val generated_out_dir =
@@ -51,57 +51,57 @@ fun read_all_lines (path: string) : string list =
 (* verified_theorems.ML loads the files of mktd3LibraryParts; the bundle lists them before it *)
 fun with_library_parts (modules: string list) : string list =
   List.concat (List.map (fn m =>
-    if m = "mktd3/verified_theorems.ML" then List.map (fn p => "mktd3/" ^ p) mktd3LibraryParts @ [m] else [m]) modules);
+    if m = "mktd3/library/verified_theorems.ML" then List.map (fn p => "mktd3/library/" ^ p) mktd3LibraryParts @ [m] else [m]) modules);
 
 val ordered_unfolded_modules : string list = with_library_parts [
-  "libs/unicodedefs.ML",
-  "libs/system_names.ML",
-  "site/htmltags.ML",
-  "mktd3/dependent_syntax.ML",
-  "odl/dependent_lexer.ML",
-  "odl/dependent_parser.ML",
-  "mktd3/dependent_eval.ML",
-  "mktd3/dependent_typechecker.ML",
-  "odl/dependent_computation.ML",
-  "odl/odl_module.ML",
-  "odl/obelisk_compiler.ML",
-  "compiler/compiler_ir.ML",
-  "compiler/compiler_erasure.ML",
-  "compiler/compiler_lifting.ML",
-  "compiler/compiler_printer.ML",
-  "compiler/compiler_driver.ML",
-  "mktd3/demo_types.ML",
+  "shared/libs/unicodedefs.ML",
+  "shared/libs/system_names.ML",
+  "shared/html/htmltags.ML",
+  "mktd3/kernel/dependent_syntax.ML",
+  "mktd3/odl/dependent_lexer.ML",
+  "mktd3/odl/dependent_parser.ML",
+  "mktd3/kernel/dependent_eval.ML",
+  "mktd3/kernel/dependent_typechecker.ML",
+  "mktd3/odl/dependent_computation.ML",
+  "mktd3/odl/odl_module.ML",
+  "mktd3/odl/obelisk_compiler.ML",
+  "mktd3/compiler/compiler_ir.ML",
+  "mktd3/compiler/compiler_erasure.ML",
+  "mktd3/compiler/compiler_lifting.ML",
+  "mktd3/compiler/compiler_printer.ML",
+  "mktd3/compiler/compiler_driver.ML",
+  "mktd3/library/demo_types.ML",
   "experiments/nat_prover.ML",
-  "mktd3/verified_theorems.ML",
-  "mktd3/mktd2_classification.ML",
-  "mktd3/ordinal_theorems.ML",
-  "mktd3/peano_inductive_recursion.ML",
+  "mktd3/library/verified_theorems.ML",
+  "mktd2/mktd2_classification.ML",
+  "mktd3/library/ordinal_theorems.ML",
+  "mktd3/library/peano_inductive_recursion.ML",
   "experiments/unification.ML",
   "experiments/subsumption.ML",
   "experiments/resolution_prover.ML",
   "experiments/tableaux_prover.ML",
   "experiments/tptp_translator.ML",
   "experiments/lcf.ML",
-  "nbg/nbg_compiler.ML",
-  "nbg/nbg_tactics.ML",
-  "nbg/nbg_set_algebra.ML",
-  "nbg/nbg_functions.ML",
-  "nbg/nbg_relational_algebra.ML",
-  "nbg/nbg_function_spaces.ML",
-  "nbg/nbg_power_theorems.ML",
-  "nbg/nbg_quotients.ML",
-  "nbg/nbg_orders.ML",
-  "nbg/nbg_regularity.ML",
-  "nbg/nbg_choice_theorems.ML",
-  "nbg/nbg_limitation_of_size.ML",
-  "nbg/nbg_ordinal_properties.ML",
-  "nbg/nbg_quat_stage3.ML",
-  "nbg/nbg_quat_ext.ML",
-  "nbg/nbg_surface_compiler.ML",
-  "variant_bridge.ML",
+  "mktd3/nbg/nbg_compiler.ML",
+  "mktd3/nbg/nbg_tactics.ML",
+  "mktd3/nbg/nbg_set_algebra.ML",
+  "mktd3/nbg/nbg_functions.ML",
+  "mktd3/nbg/nbg_relational_algebra.ML",
+  "mktd3/nbg/nbg_function_spaces.ML",
+  "mktd3/nbg/nbg_power_theorems.ML",
+  "mktd3/nbg/nbg_quotients.ML",
+  "mktd3/nbg/nbg_orders.ML",
+  "mktd3/nbg/nbg_regularity.ML",
+  "mktd3/nbg/nbg_choice_theorems.ML",
+  "mktd3/nbg/nbg_limitation_of_size.ML",
+  "mktd3/nbg/nbg_ordinal_properties.ML",
+  "mktd3/nbg/nbg_quat_stage3.ML",
+  "mktd3/nbg/nbg_quat_ext.ML",
+  "mktd3/nbg/nbg_surface_compiler.ML",
+  "bridge/variant_bridge.ML",
   "experiments/hol_definitions.ML",
   "experiments/hol_universe_definitions.ML",
-  "types/ast_formatter.ML"
+  "mktd1/library/ast_formatter.ML"
 ];
 
 val poly_use_tag = "PolyML" ^ ".use";
@@ -126,7 +126,7 @@ fun render_lean4_export () : string =
       else raise Fail "Kernel theorem verification failed before Lean 4 export"
   in
     ("-- AUTO-GENERATED FILE " ^ g_em_dash ^ " DO NOT EDIT BY HAND.\n") ^
-    "-- Source: set_theory_prover/program/site/export_certificates_and_bundles.ML & set_theory_prover/program/mktd3/verified_theorems.ML\n" ^
+    "-- Source: set_theory_prover/program/site/export_certificates_and_bundles.ML & set_theory_prover/program/mktd3/library/verified_theorems.ML\n" ^
     "-- Generator: Poly/ML batch exporter (set_theory_prover/program/site/export_certificates_and_bundles.ML)\n" ^
     "-- Regenerate: cd /botworkspace/set_theory_prover/program && poly -q --use export_certificates_and_bundles.ML </dev/null\n" ^
     "--\n" ^

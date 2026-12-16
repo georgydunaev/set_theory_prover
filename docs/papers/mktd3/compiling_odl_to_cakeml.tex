@@ -38,8 +38,8 @@ definitions and no postulates in a module. The data types are $\Nat$, $\List\,A$
 structural recursor; there are dependent functions $\Pi(x:A).B$, dependent pairs $\Sigma(x:A).B$, the
 identity type $\Id_A(t,u)$ with transport, universes, and $\mathsf{Prop}$. All recursion is structural.
 
-\paragraph{The passes.} The sources are in \raw{program/compiler/}; the design document is
-\sourcefile{program/compiler/compiler.dev.md}{\raw{compiler.dev.md}}.
+\paragraph{The passes.} The sources are in \raw{program/mktd3/compiler/}; the design document is
+\sourcefile{program/mktd3/compiler/compiler.dev.md}{\raw{compiler.dev.md}}.
 \begin{enumerate}[nosep]
 \item \emph{Check.} \raw{ODLModule.definitions} hands over definitions that the type checker has accepted.
 \item \emph{Erase} (\raw{compiler_erasure.ML}). Types, propositions and proofs disappear. The result is a

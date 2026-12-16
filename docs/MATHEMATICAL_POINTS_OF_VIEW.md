@@ -15,7 +15,7 @@ When mathematicians, logicians, and computer scientists write $x : A$, they may 
 6. A topological wire-and-box syntax graph modulo bound-variable naming (`WireBoxSchema`, following Vereschagin & Shen).
 7. A Gödel-coded set/class inside the object theory itself (`Enc(u)`, `Dec(c)`, `SubstVar(t, x, v)`), where the object theory models its own syntax, substitution, and derivability.
 
-Confusion arises only when two points of view are silently conflated. **Mathematical clarity—and the power of the Obelisk Proof Assistant—comes from untangling each point of view cleanly and then constructing explicit bridges between them: internal models (View 3), reflection operators (View 7), and the statement translation of `variant_bridge.ML`, which checks correspondence of statements but transfers no proofs (FACTBOOK §1).**
+Confusion arises only when two points of view are silently conflated. **Mathematical clarity—and the power of the Obelisk Proof Assistant—comes from untangling each point of view cleanly and then constructing explicit bridges between them: internal models (View 3), reflection operators (View 7), and the statement translation of `bridge/variant_bridge.ML`, which checks correspondence of statements but transfers no proofs (FACTBOOK §1).**
 
 ```
                       +-------------------------------------------------------+
@@ -66,7 +66,7 @@ In **View 1**, the universe of discourse consists entirely of **Classes** (`Clas
   - In classical set theory, Kuratowski's pair $\{\{A\}, \{A, B\}\}$ breaks down on proper classes because $\{A\} = \emptyset$ whenever $A$ is a proper class.
   - In View 1, every class $A$ is tagged via $\mathrm{mark}(A, n) = \{\{0, n\}\} \cup \{\{\{\{\{a\}\}\}, n\} \mid a \in A\}$ (entry `def_mark`), and the **Dunaev Ordered Pair** is
     $$(A, B) = \mathrm{mark}(A, 1) \cup \mathrm{mark}(B, 2) \quad (\text{entry `def_dunaev_ordered_pair` } \texttt{def_dunaev_ordered_pair})$$
-    It is injective on **all** classes $A, B$, sets or proper classes (`thm_dunaev_opair_injective` in `program/types/universe_definitions.ML`, from entries `thm_dunaev_first_projection` and `thm_dunaev_second_projection`).
+    It is injective on **all** classes $A, B$, sets or proper classes (`thm_dunaev_opair_injective` in `program/mktd1/library/universe_definitions.ML`, from entries `thm_dunaev_first_projection` and `thm_dunaev_second_projection`).
   - Consequently, families (`F family`), class-functions (`F class-function`), set-functions (`f function`), projections (`pr1`, `pr2`), and domain/image operations (`Dom(F)`, `F[A]`, `F(x)`) are defined uniformly on all classes.
 
 ---
@@ -74,7 +74,7 @@ In **View 1**, the universe of discourse consists entirely of **Classes** (`Clas
 ## 3. View 2: The Conglomerate / Predicate-on-Classes View (`Huge_Col` / `TyPredicate`)
 
 What if we want to speak of "types of classes"—such as the type of all classes, the type of all sets, the type of all ordinals, or the type of all families—without abandoning View 1?
-In **View 2**, formalized in `program/types/typetheory.ML` (`Huge_Col` / `Type_Base_0`), **a Type of classes is a Conglomerate—that is, a unary predicate on classes**:
+In **View 2**, formalized in `program/mktd1/kernel/typetheory.ML` (`Huge_Col` / `Type_Base_0`), **a Type of classes is a Conglomerate—that is, a unary predicate on classes**:
 $$T : \mathrm{Class} \to \mathrm{Bool}$$
 - Under this point of view:
   - The default type `Class` (`TClass`) is the trivial universal conglomerate $\lambda X:\mathrm{Class}.\,\top$ (`typetheory.ML:750`: `"TClass => TpTop"`).
@@ -88,7 +88,7 @@ $$T : \mathrm{Class} \to \mathrm{Bool}$$
 ## 4. View 3: Internalized Set-Theoretic Models of Dependent Type Theory (`Sigma`, `PiModel`, `V_α`, `U`)
 
 Can rich dependent type theories (Martin-Löf dependent sums $\Sigma$, dependent products $\Pi$, natural numbers, cumulative universes) be constructed *inside* the class ontology of View 1?
-In **View 3**, formalized in `program/types/entries.ML` and `program/types/foundations.ML`, dependent type constructions are modeled directly as classes built from families (`F family`):
+In **View 3**, formalized in `program/mktd1/library/entries.ML` and `program/mktd1/library/foundations.ML`, dependent type constructions are modeled directly as classes built from families (`F family`):
 
 | Type-Theoretic Concept | Internal Model Inside `MKTD1-theory` (`entries.ML` / `foundations.ML`) | Key Proved Theorems in Kernel |
 | :--- | :--- | :--- |
@@ -105,21 +105,21 @@ Entry `thm_universe_eq_von_neumann_stage_inter_on` (proved in `MKTD1-system`) st
 
 ## 5. View 4: The Propositions-as-Types View (`MKTD3-system` / `MKTD3-theory`, classical)
 
-In **View 4**, checked by the MKTD3 kernel (`program/mktd3/dependent_typechecker.ML` and `program/mktd3/dependent_eval.ML`); `.nbg` programs are elaborated into kernel terms by the untrusted front end `program/nbg/nbg_compiler.ML` (FACTBOOK §1):
+In **View 4**, checked by the MKTD3 kernel (`program/mktd3/kernel/dependent_typechecker.ML` and `program/mktd3/kernel/dependent_eval.ML`); `.nbg` programs are elaborated into kernel terms by the untrusted front end `program/mktd3/nbg/nbg_compiler.ML` (FACTBOOK §1):
 - **Formulas Are Types (`Fm : Type`) and Proofs Are $\lambda$-Terms (`p : A`)**:
   - Instead of a sequent $(W,C \vdash \varphi)$ separated from its derivation tree, a theorem is a typing judgement $C \vdash p : A$.
   - Universal quantification $\forall(x : A)\varphi(x)$ and material implication $\varphi \longrightarrow \psi$ are unified as the dependent product $\Pi(x : A), B(x)$ (with non-dependent special case $A \to B$), introduced by $\lambda$-abstraction `Lam(x, A, body)` and eliminated by application `App(f, a)`.
   - Conjunction $\varphi \land \psi$ is the non-dependent sum $A \times B$ (a special case of $\Sigma$). The existential $\exists(x : A)\varphi(x)$ is the impredicative proposition $\Pi C{:}\mathrm{Prop}.\,(\Pi x{:}A.\,\varphi(x) \to C) \to C$ (`DependentEval.existsP`); $\Sigma$ is used for data (FACTBOOK §1).
   - False formulas are uninhabited types isomorphic to the empty type $\mathbb{0}$ (`Void` / `Bot`).
-- **How View 4 Connects to Views 1 and 3 (`program/variant_bridge.ML`)**:
-  - `program/variant_bridge.ML` translates statements between `MKTD1-system` and `MKTD3-system` and checks that they correspond; it does not transfer proofs (FACTBOOK §1).
+- **How View 4 Connects to Views 1 and 3 (`program/bridge/variant_bridge.ML`)**:
+  - `program/bridge/variant_bridge.ML` translates statements between `MKTD1-system` and `MKTD3-system` and checks that they correspond; it does not transfer proofs (FACTBOOK §1).
   - Separately, the MKTD1 index contains set-theoretic models of $\Sigma$ and $\Pi$: entries `def_dependent_sum` (`thm_sigma_model`) and `def_dependent_product` (`thm_dependent_product_characterization`) (proved in `MKTD1-system`).
 
 ---
 
 ## 6. View 5: The SML Metalanguage Functorial View (`typetheory.ML` Off-by-One Tower)
 
-When we inspect the Standard ML source code of the kernel (`program/types/typetheory.ML`), we see a fifth point of view: **how a finite computer program in SML represents infinite mathematical classes without conflating ML values with platonic classes**.
+When we inspect the Standard ML source code of the kernel (`program/mktd1/kernel/typetheory.ML`), we see a fifth point of view: **how a finite computer program in SML represents infinite mathematical classes without conflating ML values with platonic classes**.
 
 1. **The Off-by-One Representation Principle (`Nonstored.t`)**:
    - In `typetheory.ML`, the base semantic types `Class_Base_0.t`, `Truth_Base_0.t`, `Stmt_Base_0.t`, `Theory_Base_0.t` are all uninhabited abstract tokens (`Nonstored.t`). You can never hold a semantic proper class like $V$ or $\mathrm{On}$ as a raw value in RAM.

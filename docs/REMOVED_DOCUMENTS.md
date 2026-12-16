@@ -284,3 +284,21 @@ theorems of `examples/cognitive_synthesis_theorems.nbg` that used them were remo
   table; the rule's check is `tests/test_unicode_in_source.py` (operator).
 - `docs/plans/PLAN_4_BINDERS.md` (2026-12-15): finished (steps A to E, D4 fixed); D4 and D11 are
   described in FACTBOOK and `docs/syntaxes/mktd1_syntax.tex`; its "Later" item is ticket #8257.
+
+## 2026-12-16: `program/` reorganised into one folder per system (#8268)
+
+Every file of `program/` moved with `git mv` (history follows it: `git log --follow`); the old
+paths are in earlier revisions. Old folder -> new folder: `newchecker/00-07` and the syntax files
+of `types/` -> `mktd1/kernel/`; the rest of `types/` and `incompleteness.ML` -> `mktd1/library/`;
+`newchecker/08` -> `mktd1/tactics/`; `newchecker/09, 11, all.ML`, `newchecker.ML` -> `mktd1/main/`;
+`newchecker/10` -> `mktd1/site/`; `mktd3/dependent_*` -> `mktd3/kernel/`; `mktd3/library_*` and the
+other records -> `mktd3/library/`; `mktd3/mktd2_classification.ML` -> `mktd2/`; `nbg/`, `odl/`,
+`compiler/` -> `mktd3/`; `libs/` -> `shared/libs/`; the system-free part of `site/` ->
+`shared/html/`, the pages of one system -> `<system>/site/`; `outlines/<s>_sections.txt` ->
+`<s>/outline.txt`; `variant_bridge.ML` -> `bridge/`. Layout: `program/README.md`.
+
+- `program/types/Bool.ML`, `PreString.ML`, `Void.ML`: loaded and named by nothing.
+- `variants/` (`README.md` of each variant and the folder's own): the two entry points moved,
+  `variant1_MKTD1/MKTD1_assistant.ML` -> `program/bridge/bridge_demo.ML` (it runs the bridge, not the
+  MKTD1 kernel) and `variant2_higher_order/higher_order_assistant.ML` -> `program/mktd3/assistant.ML`;
+  the READMEs repeated FACTBOOK and the module docs and are replaced by `program/<system>/README.md`.

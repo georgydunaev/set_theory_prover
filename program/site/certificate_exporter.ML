@@ -76,7 +76,7 @@ struct
     in
       "{\n" ^
       "  \"_provenance\": \"AUTO-GENERATED FILE - DO NOT EDIT BY HAND.\",\n" ^
-      "  \"source\": \"set_theory_prover/program/mktd3/peano_inductive_recursion.ML\",\n" ^
+      "  \"source\": \"set_theory_prover/program/mktd3/library/peano_inductive_recursion.ML\",\n" ^
       "  \"generator\": \"set_theory_prover/program/site/certificate_exporter.ML\",\n" ^
       "  \"version\": \"2.0\",\n" ^
       "  \"certificate_kind\": \"kernel_check_report\",\n" ^

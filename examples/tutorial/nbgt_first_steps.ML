@@ -1,7 +1,7 @@
 (* examples/tutorial/nbgt_first_steps.ML: the NBGT session of docs/tutorials/nbgt_tutorial.tex.
    Run: cd program && poly -q --use ../examples/tutorial/nbgt_first_steps.ML </dev/null
    (tools/build_tutorials.sh captures the lines between the two markers). *)
-use "libs/000_use_all_libs.ML";
+use "shared/libs/000_use_all_libs.ML";
 use "nbgt/nbgt_kernel.ML";
 use "nbgt/nbgt_theorems.ML";
 use "nbgt/nbgt_print.ML";

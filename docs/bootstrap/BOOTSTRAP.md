@@ -63,7 +63,7 @@ stack. This prototype does not check underflow of arbitrary supplied target
 programs. The newer instruction-list target below supplies an explicit stack
 discipline; its general correctness argument is documented separately.
 
-`program/odl/odl_module.ML` is the SML stage-zero module loader. It expands earlier
+`program/mktd3/odl/odl_module.ML` is the SML stage-zero module loader. It expands earlier
 closed definitions into later declarations with capture-avoiding substitution,
 checks each declaration with the MKTD3 kernel in an empty signature, and stores
 checked bodies in an opaque module. It provides transparent type aliases and

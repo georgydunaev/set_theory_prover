@@ -16,7 +16,7 @@
 (*    automatically from a single polymorphic `TypeIndexedFamily` over the   *)
 (*    list of types actually in use.                                         *)
 (* [SEE: /botworkspace/FACTBOOK.md]                                          *)
-(* [SEE: set_theory_prover/program/types/typetheory.ML]                      *)
+(* [SEE: set_theory_prover/program/mktd1/kernel/typetheory.ML]                      *)
 (* ========================================================================= *)
 
 structure SymbolOntology =

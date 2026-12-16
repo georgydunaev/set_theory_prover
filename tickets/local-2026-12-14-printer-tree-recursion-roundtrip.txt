@@ -17,7 +17,7 @@ specifies why the current architecture is not merely inelegant but mathematicall
 
 1. **Lossy round trip.** The pipeline today is: kernel expression (`Truth.Expression`-style trees,
    cf. `EInject (CHUnion t)`, `EInject (HPSet t)` constructors seen in
-   program/types/union_from_tarski.ML) → ASCII string → re-scan for Unicode/LaTeX substitution.
+   program/mktd1/library/union_from_tarski.ML) → ASCII string → re-scan for Unicode/LaTeX substitution.
    Re-scanning cannot distinguish syntactically distinct trees that print identically after
    erasure — e.g. an application spine `P⦇t/x⦈` written with the explicit-substitution notation
    (SigmaAx/ZetaAx territory, FACTBOOK §3), binder capture edge cases where a variable name shadows
@@ -31,12 +31,12 @@ specifies why the current architecture is not merely inelegant but mathematicall
    string transformation with its own bugs; the equivalence printers already drifted once in the
    generator path (see local-2026-12-09-standalone-mktd2-generator.md: `v2TypeSymbols` undeclared
    in the two equivalence printers when the generator ran standalone — the notation lives in
-   program/libs/notation.ML and site/dependent_html_common.ML, i.e. symbol tables are duplicated
+   program/shared/libs/notation.ML and mktd3/site/dependent_html_common.ML, i.e. symbol tables are duplicated
    per rendering path rather than derived from the tree).
 3. **Blocks the input side.** §8's long-term plan ("a gate test parses a file of statements written
    in [the input notation] and obtains exactly the syntax trees of the index") needs an annotated
    AST-to-string map with invertible bracketing. The current design makes invertibility untestable:
-   program/ansii_parser.ML parses into trees, but there is no function from trees back to parseable
+   program/mktd1/ansii_parser.ML parses into trees, but there is no function from trees back to parseable
    text guaranteed inverse, because the existing printer output may contain scanner artifacts the
    parser rejects or re-parses differently. Also relevant: docs/plain_words.txt metalevel rules —
    the scanner cannot enforce "a formula is never written like a statement about derivations"
@@ -46,7 +46,7 @@ specifies why the current architecture is not merely inelegant but mathematicall
 ## Plan
 
 1. Inventory every call site that turns a checked entry into display text (site generators under
-   program/site/, nbg/nbgt generators per #8097, the LaTeX export used by foundations, and the
+   program/site/, mktd3/nbg/nbgt generators per #8097, the LaTeX export used by foundations, and the
    JSON report writer feeding generated/theory_db.json views). Classify: true tree printer vs.
    string post-processing. Publish the table in PROJECT.dev.md (goal 10 file classification style).
 2. Implement `printTree : prec -> Truth.Expression -> {uni, tex, ascii}` in one SML module, with:
@@ -54,7 +54,7 @@ specifies why the current architecture is not merely inelegant but mathematicall
      and ε/ι;
    - minimal parenthesisation computed from precedence, with a debug mode printing full brackets;
    - all three modes produced by the same traversal; symbol lookup from ONE registry
-     (fold site/symbol_ontology_registry.ML into the printer's alphabet so libs/notation.ML and
+     (fold site/symbol_ontology_registry.ML into the printer's alphabet so shared/libs/notation.ML and
      dependent_html_common.ML stop carrying private copies).
 3. Round-trip property test in the gate: for every entry in the index, `parse(print_ascii(e)) = e`
    as kernel expressions (structural equality via the kernel's own equality on terms), reported per
@@ -87,5 +87,5 @@ specifies why the current architecture is not merely inelegant but mathematicall
 - Ticket #8097 (decision record on generators), #8119 (file classification),
   local-2026-12-09-standalone-mktd2-generator.md (notation duplication symptom),
   local-2026-12-07-mktd2-symbol-descriptions.md.
-- Code: program/ansii_parser.ML, program/libs/notation.ML,
+- Code: program/mktd1/ansii_parser.ML, program/shared/libs/notation.ML,
   program/site/{symbol_ontology_registry,symbol_pages,dependent_html_common}.ML.

@@ -1,6 +1,6 @@
 # Obelisk glossary: the single source of the pages glossary/<part>.html of the site.
 #
-# Format (read by program/site/glossary_page.ML):
+# Format (read by program/mktd1/site/glossary_page.ML):
 #   @ part/id | Term       starts an entry on the page of its part: math, nbgt, base, mktd1,
 #                          mktd2 or mktd3 (tools/site_sections.py); id is the anchor
 #                          (lower case, digits, '-')
@@ -107,7 +107,7 @@ An axiom that says which classes are [[set|sets]] by comparing their size with t
 @ nbgt/nbgt | NBGT
 A formal system for [[math/nbg|NBG]] with [[math/global-choice|global choice]] and [[math/tarski-axiom|Tarski's axiom]], stated as a finite list of axioms in classical first-order logic with equality. [[function-symbol|Function symbols]] name the classes the axioms provide. It has no class comprehension for formulas that quantify over classes, and Obelisk claims no equivalence between it and its other systems.
 
-Its proof checker is minimalistic and frozen: it is not developed further unless the operator explicitly allows it. Program: program/nbgt/nbgt_kernel.ML. It is not the compiler of the .nbg language in program/nbg/.
+Its proof checker is minimalistic and frozen: it is not developed further unless the operator explicitly allows it. Program: program/nbgt/nbgt_kernel.ML. It is not the compiler of the .nbg language in program/mktd3/nbg/.
 
 @ nbgt/theorem | Theorem
 A formula without hypotheses, ⊢ φ, that the [[kernel]] has built from the axioms by its two rules. Its free names stand for arbitrary classes.
@@ -179,7 +179,7 @@ MKTD1-framework: the rules of logic of MKTD1 (see [[framework]]).
 
 MKTD1-theory: all statements that can be derived in the MKTD1-framework from the MKTD1 axioms.
 
-MKTD1-system: the program that checks such derivations: the [[kernel]] in program/newchecker/ and the theorem library in program/types/, written in Standard ML. Synonym: MKTD1-prover.
+MKTD1-system: the program that checks such derivations: the [[kernel]] in program/mktd1/kernel/ and the theorem library in program/mktd1/library/, written in Standard ML. Synonym: MKTD1-prover.
 
 @ mktd1/core | Core and principles beyond it
 The core is [[math/mk]] with [[math/global-choice|global choice]] and [[math/tarski-axiom|Tarski's axiom]], together with its definition mechanisms: definitions (a new symbol defined by a formula, which proves nothing new), and let and substitution, which can be translated away. The [site:models/mktd1_model.pdf|model article] lists its axioms. A principle beyond the core is new syntax or a new rule that cannot be translated away, for example [[quotation|quotation]] and reflection on formulas, or choice among all classes. A principle is experimental until it is defined precisely and an argument shows that it adds no inconsistency to the core, together with the other principles. The list is set_theory_prover/docs/extensions.txt.
@@ -200,7 +200,7 @@ The notions of class theory are explained in the part Mathematics. Their stateme
 F(a) is the value of the class F at the argument a, as specified by <<def_value_at_arg>>. In VStageLaws(V), the parentheses instead enclose the argument of a named predicate, and the whole expression is a formula.
 
 @ mktd1/kernel | Kernel
-The program in program/newchecker/ that checks derivations. It follows the [[math/lcf]]: the abstract type of theorems is called Thm.
+The program in program/mktd1/kernel/ that checks derivations. It follows the [[math/lcf]]: the abstract type of theorems is called Thm.
 
 @ mktd1/axiom | Axiom
 A statement that is built into the [[kernel]] and accepted without proof. Its entry has a status that begins with "Postulated" ([[status]]).
@@ -357,7 +357,7 @@ MKTD3-framework: the rules of logic of MKTD3 (see [[framework]]).
 
 MKTD3-theory: all propositions that have a [[proof-term]] in the MKTD3-framework from the MKTD3 axioms.
 
-MKTD3-system: the program that checks such proof terms: the [[kernel]] with the library program/mktd3/verified_theorems.ML. Synonym: MKTD3-prover.
+MKTD3-system: the program that checks such proof terms: the [[kernel]] with the library program/mktd3/library/verified_theorems.ML. Synonym: MKTD3-prover.
 
 MKTD3 is never merged with MKTD1. A translation program compares their statements; it does not transfer proofs.
 
@@ -365,7 +365,7 @@ MKTD3 is never merged with MKTD1. A translation program compares their statement
 The logical part of MKTD3: a dependent type theory. Its judgements have the form p : A, read "p is a proof of the proposition A" or "p is an element of the type A" ([[math/propositions-as-types]]).
 
 @ mktd3/kernel | Kernel
-The type checker in program/mktd3/dependent_typechecker.ML with the evaluator program/mktd3/dependent_eval.ML. The strict check of MKTD2 runs after it.
+The type checker in program/mktd3/kernel/dependent_typechecker.ML with the evaluator program/mktd3/kernel/dependent_eval.ML. The strict check of MKTD2 runs after it.
 
 @ mktd3/context | Context
 An ordered list of typed declarations. In (x : A, h : P(x)), the type of h refers to the earlier variable x. When P(x) is a proposition, h is an assumed proof of it.

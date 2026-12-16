@@ -9,7 +9,7 @@
 # Output: OBELISK_GEN_DIR (default ../obeliskproofassistant.github.io/generated) for the data
 # files; the pages of each system go to NBGT/, BASE/, MKTD1/, MKTD2/, MKTD3/ next to it (tools/publish_pages.py).
 #
-# [WHY] Operator 2026-12-09: one export script per system (program/site/export_MKTD1.ML,
+# [WHY] Operator 2026-12-09: one export script per system (program/mktd1/site/export_MKTD1.ML,
 # export_MKTD2.ML, export_MKTD3.ML), so that each can be run and debugged alone; MKTD2 and MKTD3
 # load only the dependent-type kernel (seconds), MKTD1 the full library, NBGT only its own
 # small kernel. They run one after the
@@ -36,13 +36,13 @@ CERT="${GEN}/KERNEL_PASS.json"
 poly_run() {
   local system="$1" maxheap="$2" load=()
   if [ "${system}" = MKTD1 ] && [ -n "${HEAP}" ]; then
-    # [WHY] heap_debug.sh: the generators' own `use "newchecker.ML"` becomes a no-op
+    # [WHY] heap_debug.sh: the generators' own `use "mktd1/main/newchecker.ML"` becomes a no-op
     load=(--eval "val () = PolyML.SaveState.loadState \"${HEAP}\";"
-          --eval 'fun use f = if f = "newchecker.ML" then () else PolyML.use f;')
+          --eval 'fun use f = if f = "mktd1/main/newchecker.ML" then () else PolyML.use f;')
   fi
   (cd "${P}" && poly -q --maxheap "${maxheap}" </dev/null "${load[@]}" \
-     --eval "val () = (use \"site/export_${system}.ML\"; OS.Process.exit OS.Process.success)
-               handle e => (print (\"site/export_${system}.ML failed: \" ^ exnMessage e ^ \"\\n\");
+     --eval "val () = (use \"${system,,}/site/export_${system}.ML\"; OS.Process.exit OS.Process.success)
+               handle e => (print (\"${system,,}/site/export_${system}.ML failed: \" ^ exnMessage e ^ \"\\n\");
                             OS.Process.exit OS.Process.failure);")
 }
 

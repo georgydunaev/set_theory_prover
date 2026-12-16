@@ -1,6 +1,6 @@
 # Side conditions of the reflection rules `Omnis` and `Credo`
 
-What the MKTD1 kernel (`program/newchecker/`) checks when it applies the reflection rules, and why
+What the MKTD1 kernel (`program/mktd1/kernel/`) checks when it applies the reflection rules, and why
 each check is there. The rules themselves, and what they mean, are in
 `docs/rules/mktd1_rules.tex` (section "Reflection, theory transfer, and unchecked postulates"); the stratification is in FACTBOOK section 3.
 A soundness argument on paper, not machine-checked, is in `docs/models/mktd1_model.tex` (lemma

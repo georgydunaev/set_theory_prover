@@ -23,7 +23,7 @@ Status: in progress; task creation and baseline setup are not mathematical compl
 
 ## New work prompted by inspection
 
-- **Context capture:** `program/mktd3/dependent_typechecker.ML` stores context types as
+- **Context capture:** `program/mktd3/kernel/dependent_typechecker.ML` stores context types as
   named terms, and `infer` for `Lam` prepends a new binding without renaming the
   context. Investigate whether older declaration types acquire new meanings under
   shadowing. Candidate: nested binders `a:Class`, `b:Class`,

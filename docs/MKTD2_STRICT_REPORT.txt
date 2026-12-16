@@ -1,5 +1,5 @@
 GENERATED FILE - do not edit by hand.
-Source: program/mktd3/verified_theorems.ML; classification: program/mktd3/mktd2_classification.ML; rules: docs/rules/mktd2_rules.tex
+Source: program/mktd3/library/verified_theorems.ML; classification: program/mktd2/mktd2_classification.ML; rules: docs/rules/mktd2_rules.tex
 Generator: tools/mktd2_strict_report.ML
 Regenerate: cd /botworkspace/set_theory_prover && poly -q --maxheap 1500 --use tools/mktd2_strict_report.ML </dev/null
 
