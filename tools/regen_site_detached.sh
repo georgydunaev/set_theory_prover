@@ -327,6 +327,7 @@ SITE_TREES="${SITE_TREES} $(python3 "${T}/set_theory_prover/tools/publish_pages.
 # shellcheck disable=SC2086
 commit_push obeliskproofassistant.github.io ${SITE_TREES} || fail_publish "commit/push site"
 commit_push foundations generated || fail_publish "commit/push foundations"
+commit_push set_theory_prover docs/generated || fail_publish "commit/push set_theory_prover reports"
 EXTRA=""
 [ -n "${OTHER}" ] && EXTRA=" (other files changed in the clone: other_changes.txt)"
 echo "[$(date +%H:%M:%S)] PUBLISHED ${SHORT}:${COMMITTED:- nothing to commit}"

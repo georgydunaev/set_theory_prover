@@ -20,7 +20,7 @@
 #      nbg_compiler, variant_bridge
 #   3b. MKTD3 assistant (higher_order_assistant.ML): .nbg programs, bridge, TProp cross-check
 #   4. MKTD3 formation-rule slice (tests/sml_slices/slice_e_mktd3_formation_rules.ML)
-#   5. docs/generated/MKTD3_AXIOM_FOOTPRINT.txt is up to date with the sources
+#   5. regenerate docs/generated/MKTD3_AXIOM_FOOTPRINT.txt (fails only if the generator fails)
 #   5c/5d. SML strings contain no Unicode / character codes and no HTML tags (tests/)
 #  4g. proof-term slice (tests/sml_slices/slice_k_proof_terms.ML)
 #  4ab2. MKTD3 W-types (slice ak, #8226)
@@ -357,13 +357,11 @@ step "4an. MKTD1 left rules And1L, And2L, ImplL (slice ao, #8125)"
 if (cd "${REPO}" && timeout 90 poly -q --maxheap 1500 --use tests/sml_slices/slice_ao_left_rules.ML </dev/null > "${TMP}/ao.log" 2>&1) \
    && grep -q "^slice_ao: OK" "${TMP}/ao.log"; then ok; else bad "${TMP}/ao.log"; fi
 
-step "5. docs/generated/MKTD3_AXIOM_FOOTPRINT.txt up to date"
-cp "${REPO}/docs/generated/MKTD3_AXIOM_FOOTPRINT.txt" "${TMP}/fp_before.txt"
-if (cd "${REPO}" && timeout 110 poly -q --maxheap 1500 --use tools/mktd3_axiom_footprint.ML </dev/null > "${TMP}/fp.log" 2>&1) \
-   && cmp -s "${TMP}/fp_before.txt" "${REPO}/docs/generated/MKTD3_AXIOM_FOOTPRINT.txt"; then ok
-else
-  bad "${TMP}/fp.log"; echo "    (report regenerated; review and commit docs/generated/MKTD3_AXIOM_FOOTPRINT.txt)"
-fi
+# [WHY] Operator 2026-12-16: a stale generated report is not a defect. The gate regenerates the
+# reports; the detached run commits docs/generated/ (tools/regen_site_detached.sh).
+step "5. regenerate docs/generated/MKTD3_AXIOM_FOOTPRINT.txt"
+if (cd "${REPO}" && timeout 110 poly -q --maxheap 1500 --use tools/mktd3_axiom_footprint.ML </dev/null > "${TMP}/fp.log" 2>&1); then ok
+else bad "${TMP}/fp.log"; fi
 
 step "5b. symbol registry cites only existing kernel names"
 if python3 "${REPO}/tools/check_symbol_ctors.py" > "${TMP}/ctors.log" 2>&1; then ok; else bad "${TMP}/ctors.log"; fi
@@ -385,8 +383,9 @@ step "5e. every MKTD1 kernel axiom is paired with MKTD3 (#8114)"
 if python3 -B -m unittest discover -s "${REPO}/tests" -p test_mktd_axiom_table.py > "${TMP}/axtable.log" 2>&1; then ok; else bad "${TMP}/axtable.log"; fi
 
 # [WHY] #8125: every kernel rule has a row in the evidence register; a new rule or slice changes it.
-step "5f. evidence register up to date (#8125)"
-if python3 "${REPO}/tools/evidence_register.py" --check > "${TMP}/evidence.log" 2>&1; then ok; else bad "${TMP}/evidence.log"; fi
+step "5f. regenerate the evidence register and the program inventory (#8125)"
+if python3 "${REPO}/tools/evidence_register.py" > "${TMP}/evidence.log" 2>&1 \
+   && python3 "${REPO}/tools/program_inventory.py" >> "${TMP}/evidence.log" 2>&1; then ok; else bad "${TMP}/evidence.log"; fi
 
 # [WHY] #8189: the ASCII printer and parser must round-trip kernel formulas; it broke unnoticed
 # (AtMostOne, fixed in 01a3e40) while this test was outside the gate.
