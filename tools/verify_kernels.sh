@@ -368,7 +368,7 @@ fi
 step "5b. symbol registry cites only existing kernel names"
 if python3 "${REPO}/tools/check_symbol_ctors.py" > "${TMP}/ctors.log" 2>&1; then ok; else bad "${TMP}/ctors.log"; fi
 
-# [WHY] One change in one file (AGENTS.md section 2): characters only by name from
+# [WHY] One change in one file (AGENTS.md principle 7): characters only by name from
 # shared/libs/unicodedefs.ML, HTML only through htmltags.ML. Never remove or weaken these steps to pass.
 step "5c. no Unicode or character codes in SML strings"
 if python3 -B -m unittest discover -s "${REPO}/tests" -p test_unicode_in_source.py > "${TMP}/unicode.log" 2>&1; then ok; else bad "${TMP}/unicode.log"; fi

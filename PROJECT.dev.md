@@ -40,7 +40,7 @@ container has no C compiler. Agents do not change the container; the operator in
 toolchain with `mybot/host_tasks/46-install-gcc-for-polyc-in-worker.sh` (#8190), after which the
 test joins the gate.
 
-**Detached run and gate** (by AGENTS.md section 3 and principle 6). `tools/regen_site_detached.sh`
+**Detached run and gate** (by AGENTS.md section 2 and principle 6). `tools/regen_site_detached.sh`
 (`--full` when a library file under `program/mktd1/library/` changed) works only in
 `/botworkspace/testing/`, in its own clones of this repository, `foundations` and the site, so
 editing and committing here go on meanwhile; pull to receive its generated-file commits. The only
@@ -150,7 +150,7 @@ the rule of which folder may load which are in `program/README.md` (checked by
 
 ## SML conventions
 
-- Portable SML; characters by name, HTML through `htmltags.ML` (by AGENTS.md section 7 and
+- Portable SML; characters by name, HTML through `htmltags.ML` (by AGENTS.md principle 7 and
   principle 7).
 - Explain every non-obvious choice in a `[WHY]` comment. Delete commented-out code, kernel files
   included; git keeps the history (`/botworkspace/AGENTS.md`, principle 5).

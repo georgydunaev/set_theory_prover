@@ -2,7 +2,7 @@
   set_theory_prover/tests/run_sml_tests.ML
   Standalone Standard ML Native Test Suite.
 
-  (by AGENTS.md section 7: SML portable between Poly/ML and CakeML)
+  (by AGENTS.md principle 7: SML portable between Poly/ML and CakeML)
 
   Executes pure SML validation suites directly without Python wrapper overhead.
 **)

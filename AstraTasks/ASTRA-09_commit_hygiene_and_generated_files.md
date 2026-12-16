@@ -15,7 +15,7 @@ Reviewer: operator's local agent, 2026-12-03
   `merge=generated` in `.gitattributes`); foundations `4351c2d` changes `generated/latex/*`
   (`generated/** merge=generated`); obeliskproofassistant.github.io has seven "Regenerate /
   Refresh ... from prover <sha>" commits by Astra on 2026-12-03.
-  Rule: `PROJECT.dev.md`, "Two remotes, one history" and AGENTS.md section 7: generated outputs
+  Rule: `PROJECT.dev.md`, "Two remotes, one history" and AGENTS.md principle 8: generated outputs
   are written only by `tools/regen_site_detached.sh`.
 
 ## Task (rules from now on; do not rewrite published history)
