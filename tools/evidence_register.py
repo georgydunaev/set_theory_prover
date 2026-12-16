@@ -39,7 +39,7 @@ BASE_KERNEL = ROOT / "program" / "base" / "base_kernel.ML"
 PAPERS = ROOT / "docs" / "reference"
 # [WHY] #8410: a rule is located in the papers only where a naming macro writes it, so that short
 # names (MKTD3 "In", "Pi") are not found in ordinary words.
-NAMING = r"\\(?:code|mathsf|proofctor|texttt|textsf|mathrm)\{"
+NAMING = r"\\(?:code|mathsf|proofctor|rulename|textsc|texttt|textsf|mathrm)\{"
 SECTION = re.compile(r"\\(?:section|subsection)\*?\{([^}]*)\}")
 SOUNDNESS_TITLE = re.compile(r"sound|valid", re.I)
 OUT = ROOT / "docs" / "generated" / "EVIDENCE_REGISTER.txt"
@@ -115,11 +115,12 @@ def sections_naming(name, pap):
     return out
 
 
-def paper_columns(name, system):
+def paper_columns(name, system, axiom=False):
     rules, model = paper(system, "rules"), paper(system, "models")
     spec = sections_naming(name, rules)
     mod = sections_naming(name, model)
-    sound = [s for s in mod if SOUNDNESS_TITLE.search(s)]
+    # [WHY] an axiom is sound when it holds in the model, so any models-paper section naming it counts
+    sound = mod if axiom else [s for s in mod if SOUNDNESS_TITLE.search(s)]
     return spec, mod, sound, rules is not None, model is not None
 
 
@@ -282,7 +283,7 @@ def render():
             lines.append("%s  [%s]" % (name, where))
             lines.append("  Spec:    " + ("; ".join(spec) if spec else ("not named in the rules paper" if has_r else "no rules paper")))
             lines.append("  Model:   " + ("; ".join(mod) if mod else ("not named in the models paper" if has_m else "no models paper")))
-            lines.append("  Soundness section: " + ("; ".join(sound) if sound else "not named in one"))
+            lines.append("  Soundness: " + ("; ".join(sound) if sound else "not named individually"))
             nspec += 1 if spec else 0
             nmod += 1 if mod else 0
             nsound += 1 if sound else 0
@@ -302,8 +303,12 @@ def render():
                                                         counts["Lean"], counts["Tests"]))
 
     summary = ["GAP SUMMARY (generated): rows = kernel rules; Spec/Model = named in the reference rules/models",
-               "paper; Soundness = named in a section of the models paper about soundness or validity",
-               "(named, not checked: read the section). Each system's rows follow.", "",
+               "paper; Soundness = named in a section of the models paper about soundness or validity (for an",
+               "axiom of NBGT or BASE, or an MKTD1 constructor ending in Ax: named anywhere in the models",
+               "paper, since it must hold in the model). A lower bound: an argument covering a group of",
+               "rules at once (\"propositional rules hold by truth tables\") names none of them. A row",
+               "\"not named\" is a place to read, not a proof that no argument exists.",
+               "Named, not checked: read the section. Each system's rows follow.", "",
                "System  Rows  In rules  In models  In soundness  Lean  Tests"]
     system_of = {}
     summary_at = len(lines)
@@ -312,7 +317,7 @@ def render():
         title = "%s kernel axioms and rules (%s)" % (system, path.relative_to(ROOT))
         system_of[title] = system
         block(title, [(n, kind, "", "", "", slices_naming(call_patterns(n), texts), [],
-                       paper_columns(n, system)) for n, kind in hilbert_rows(system, path)])
+                       paper_columns(n, system, kind.startswith("axiom"))) for n, kind in hilbert_rows(system, path)])
 
     rows1 = []
     for name, where in m1:
@@ -320,7 +325,7 @@ def render():
         lean = LEAN1 + LEAN_MKTD1[name] if name in LEAN_MKTD1 else ""
         rows1.append((name, where, lean, RECHECK.get(("MKTD1", name), ""),
                       SELF.get(("MKTD1", name), ""), slices_naming(pats, texts),
-                      files_naming(pats[:1], lib1), paper_columns(name, "MKTD1")))
+                      files_naming(pats[:1], lib1), paper_columns(name, "MKTD1", name.endswith("Ax"))))
     system_of["MKTD1 kernel rules (Thm.rule_principle)"] = "MKTD1"
     block("MKTD1 kernel rules (Thm.rule_principle)", rows1)
 

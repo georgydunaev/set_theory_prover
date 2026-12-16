@@ -16,13 +16,17 @@ MKTD1 Lean results: soundness, consistent (Sequent.lean); mk_soundness, mk_consi
 MKTD3 Lean results: step?_sound, conv?_sound, infer_sound, check_sound (Check.lean).
 
 GAP SUMMARY (generated): rows = kernel rules; Spec/Model = named in the reference rules/models
-paper; Soundness = named in a section of the models paper about soundness or validity
-(named, not checked: read the section). Each system's rows follow.
+paper; Soundness = named in a section of the models paper about soundness or validity (for an
+axiom of NBGT or BASE, or an MKTD1 constructor ending in Ax: named anywhere in the models
+paper, since it must hold in the model). A lower bound: an argument covering a group of
+rules at once ("propositional rules hold by truth tables") names none of them. A row
+"not named" is a place to read, not a proof that no argument exists.
+Named, not checked: read the section. Each system's rows follow.
 
 System  Rows  In rules  In models  In soundness  Lean  Tests
-NBGT      33        31         18             0      0      2
-BASE      20        16         16            16      0      1
-MKTD1     65        49         33            13     25     31
+NBGT      33        33         27            27      0      2
+BASE      20        20         20            20      0      1
+MKTD1     65        49         33            27     25     31
 MKTD3     37         0          1             0     21     37
 
 NBGT kernel axioms and rules (program/nbgt/nbgt_kernel.ML)
@@ -30,7 +34,7 @@ NBGT kernel axioms and rules (program/nbgt/nbgt_kernel.ML)
 extensionality  [axiom]
   Spec:    Axioms
   Model:   The intended model
-  Soundness section: not named in one
+  Soundness: The intended model
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -39,7 +43,7 @@ extensionality  [axiom]
 upair_members  [axiom]
   Spec:    Axioms
   Model:   The intended model
-  Soundness section: not named in one
+  Soundness: The intended model
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -48,7 +52,7 @@ upair_members  [axiom]
 membership  [axiom]
   Spec:    Axioms
   Model:   The intended model
-  Soundness section: not named in one
+  Soundness: The intended model
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -57,7 +61,7 @@ membership  [axiom]
 intersection  [axiom]
   Spec:    Axioms
   Model:   not named in the models paper
-  Soundness section: not named in one
+  Soundness: not named individually
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -66,7 +70,7 @@ intersection  [axiom]
 complement  [axiom]
   Spec:    Axioms
   Model:   not named in the models paper
-  Soundness section: not named in one
+  Soundness: not named individually
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -75,7 +79,7 @@ complement  [axiom]
 domain  [axiom]
   Spec:    Axioms
   Model:   not named in the models paper
-  Soundness section: not named in one
+  Soundness: not named individually
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -84,7 +88,7 @@ domain  [axiom]
 product_by_v  [axiom]
   Spec:    Axioms
   Model:   not named in the models paper
-  Soundness section: not named in one
+  Soundness: not named individually
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -93,7 +97,7 @@ product_by_v  [axiom]
 circular_permutation  [axiom]
   Spec:    Axioms
   Model:   The intended model
-  Soundness section: not named in one
+  Soundness: The intended model
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -102,7 +106,7 @@ circular_permutation  [axiom]
 transposition  [axiom]
   Spec:    Axioms
   Model:   The intended model
-  Soundness section: not named in one
+  Soundness: The intended model
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -111,7 +115,7 @@ transposition  [axiom]
 image_members  [axiom]
   Spec:    Axioms
   Model:   not named in the models paper
-  Soundness section: not named in one
+  Soundness: not named individually
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -120,7 +124,7 @@ image_members  [axiom]
 union_members  [axiom]
   Spec:    Axioms
   Model:   not named in the models paper
-  Soundness section: not named in one
+  Soundness: not named individually
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -129,7 +133,7 @@ union_members  [axiom]
 power_members  [axiom]
   Spec:    Axioms
   Model:   The intended model
-  Soundness section: not named in one
+  Soundness: The intended model
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -138,7 +142,7 @@ power_members  [axiom]
 pairing  [axiom]
   Spec:    Axioms
   Model:   The intended model
-  Soundness section: not named in one
+  Soundness: The intended model
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -147,7 +151,7 @@ pairing  [axiom]
 replacement  [axiom]
   Spec:    Axioms
   Model:   The intended model
-  Soundness section: not named in one
+  Soundness: The intended model
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -156,7 +160,7 @@ replacement  [axiom]
 union  [axiom]
   Spec:    Axioms
   Model:   The intended model
-  Soundness section: not named in one
+  Soundness: The intended model
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -165,7 +169,7 @@ union  [axiom]
 power_set  [axiom]
   Spec:    Axioms
   Model:   The intended model
-  Soundness section: not named in one
+  Soundness: The intended model
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -174,7 +178,7 @@ power_set  [axiom]
 infinity  [axiom]
   Spec:    Axioms
   Model:   The intended model
-  Soundness section: not named in one
+  Soundness: The intended model
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -183,7 +187,7 @@ infinity  [axiom]
 omega_inductive  [axiom]
   Spec:    Axioms
   Model:   The intended model
-  Soundness section: not named in one
+  Soundness: The intended model
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -192,7 +196,7 @@ omega_inductive  [axiom]
 omega_least  [axiom]
   Spec:    Axioms
   Model:   The intended model
-  Soundness section: not named in one
+  Soundness: The intended model
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -201,7 +205,7 @@ omega_least  [axiom]
 regularity  [axiom]
   Spec:    Axioms
   Model:   The intended model
-  Soundness section: not named in one
+  Soundness: The intended model
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -210,7 +214,7 @@ regularity  [axiom]
 global_choice  [axiom]
   Spec:    Axioms
   Model:   The intended model
-  Soundness section: not named in one
+  Soundness: The intended model
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -219,7 +223,7 @@ global_choice  [axiom]
 tarski  [axiom]
   Spec:    Axioms
   Model:   The intended model
-  Soundness section: not named in one
+  Soundness: The intended model
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -228,7 +232,7 @@ tarski  [axiom]
 universe_contains  [axiom]
   Spec:    Axioms
   Model:   The intended model
-  Soundness section: not named in one
+  Soundness: The intended model
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -237,7 +241,7 @@ universe_contains  [axiom]
 universe_least  [axiom]
   Spec:    Axioms
   Model:   The intended model
-  Soundness section: not named in one
+  Soundness: The intended model
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -245,8 +249,8 @@ universe_least  [axiom]
   Library: none
 weakening  [rule]
   Spec:    Axioms of logic
-  Model:   not named in the models paper
-  Soundness section: not named in one
+  Model:   Soundness of the kernel
+  Soundness: Soundness of the kernel
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -254,8 +258,8 @@ weakening  [rule]
   Library: none
 frege  [rule]
   Spec:    Axioms of logic
-  Model:   not named in the models paper
-  Soundness section: not named in one
+  Model:   Soundness of the kernel
+  Soundness: Soundness of the kernel
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -263,8 +267,8 @@ frege  [rule]
   Library: none
 double_negation  [rule]
   Spec:    Axioms of logic
-  Model:   not named in the models paper
-  Soundness section: not named in one
+  Model:   Soundness of the kernel
+  Soundness: Soundness of the kernel
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -272,8 +276,8 @@ double_negation  [rule]
   Library: none
 instantiation  [rule]
   Spec:    Axioms of logic
-  Model:   not named in the models paper
-  Soundness section: not named in one
+  Model:   Soundness of the kernel
+  Soundness: Soundness of the kernel
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -281,8 +285,8 @@ instantiation  [rule]
   Library: none
 quantified_implication  [rule]
   Spec:    Axioms of logic
-  Model:   not named in the models paper
-  Soundness section: not named in one
+  Model:   Soundness of the kernel
+  Soundness: Soundness of the kernel
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -290,8 +294,8 @@ quantified_implication  [rule]
   Library: none
 refl  [rule]
   Spec:    Axioms of logic
-  Model:   not named in the models paper
-  Soundness section: not named in one
+  Model:   Soundness of the kernel
+  Soundness: Soundness of the kernel
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -299,26 +303,26 @@ refl  [rule]
   Library: none
 leibniz  [rule]
   Spec:    Axioms of logic
-  Model:   not named in the models paper
-  Soundness section: not named in one
+  Model:   Soundness of the kernel
+  Soundness: Soundness of the kernel
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
   Library: none
 mp  [rule]
-  Spec:    not named in the rules paper
-  Model:   not named in the models paper
-  Soundness section: not named in one
+  Spec:    The rules; Derived rules
+  Model:   Soundness of the kernel
+  Soundness: Soundness of the kernel
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
   Library: none
 gen  [rule]
-  Spec:    not named in the rules paper
-  Model:   not named in the models paper
-  Soundness section: not named in one
+  Spec:    The rules; Derived rules
+  Model:   Soundness of the kernel
+  Soundness: Soundness of the kernel
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -332,7 +336,7 @@ BASE kernel axioms and rules (program/base/base_kernel.ML)
 weakening  [axiom of logic]
   Spec:    Axioms of logic
   Model:   Soundness
-  Soundness section: Soundness
+  Soundness: Soundness
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -341,7 +345,7 @@ weakening  [axiom of logic]
 frege  [axiom of logic]
   Spec:    Axioms of logic
   Model:   Soundness
-  Soundness section: Soundness
+  Soundness: Soundness
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -350,7 +354,7 @@ frege  [axiom of logic]
 double_negation  [axiom of logic]
   Spec:    Axioms of logic
   Model:   Soundness
-  Soundness section: Soundness
+  Soundness: Soundness
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -359,7 +363,7 @@ double_negation  [axiom of logic]
 instantiation  [axiom of logic]
   Spec:    Axioms of logic
   Model:   Soundness
-  Soundness section: Soundness
+  Soundness: Soundness
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -368,7 +372,7 @@ instantiation  [axiom of logic]
 quantified_implication  [axiom of logic]
   Spec:    Axioms of logic
   Model:   Soundness
-  Soundness section: Soundness
+  Soundness: Soundness
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -377,7 +381,7 @@ quantified_implication  [axiom of logic]
 refl  [axiom of logic]
   Spec:    Axioms of logic
   Model:   Soundness
-  Soundness section: Soundness
+  Soundness: Soundness
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -386,7 +390,7 @@ refl  [axiom of logic]
 leibniz  [axiom of logic]
   Spec:    Axioms of logic
   Model:   Soundness
-  Soundness section: Soundness
+  Soundness: Soundness
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -395,7 +399,7 @@ leibniz  [axiom of logic]
 extensionality  [axiom]
   Spec:    Axioms of class theory
   Model:   Soundness
-  Soundness section: Soundness
+  Soundness: Soundness
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -404,7 +408,7 @@ extensionality  [axiom]
 comprehension_elim  [axiom]
   Spec:    Axioms of class theory
   Model:   Soundness
-  Soundness section: Soundness
+  Soundness: Soundness
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -413,7 +417,7 @@ comprehension_elim  [axiom]
 comprehension_intro  [axiom]
   Spec:    Axioms of class theory
   Model:   Soundness
-  Soundness section: Soundness
+  Soundness: Soundness
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -422,7 +426,7 @@ comprehension_intro  [axiom]
 set_exists  [axiom]
   Spec:    Axioms of class theory
   Model:   Soundness
-  Soundness section: Soundness
+  Soundness: Soundness
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -431,7 +435,7 @@ set_exists  [axiom]
 replacement  [axiom]
   Spec:    Axioms of class theory
   Model:   Soundness
-  Soundness section: Soundness
+  Soundness: Soundness
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -440,7 +444,7 @@ replacement  [axiom]
 union  [axiom]
   Spec:    Axioms of class theory
   Model:   Soundness
-  Soundness section: Soundness
+  Soundness: Soundness
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -449,7 +453,7 @@ union  [axiom]
 regularity  [axiom]
   Spec:    Axioms of class theory
   Model:   Soundness
-  Soundness section: Soundness
+  Soundness: Soundness
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -458,7 +462,7 @@ regularity  [axiom]
 global_choice  [axiom]
   Spec:    Axioms of class theory
   Model:   Soundness; Definitions are conservative
-  Soundness section: Soundness
+  Soundness: Soundness; Definitions are conservative
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -467,43 +471,43 @@ global_choice  [axiom]
 tarski  [axiom]
   Spec:    Axioms of class theory
   Model:   Soundness
-  Soundness section: Soundness
+  Soundness: Soundness
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
   Library: none
 mp  [rule]
-  Spec:    not named in the rules paper
-  Model:   not named in the models paper
-  Soundness section: not named in one
+  Spec:    Theorems and rules
+  Model:   Soundness
+  Soundness: Soundness
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
   Library: none
 gen  [rule]
-  Spec:    not named in the rules paper
-  Model:   not named in the models paper
-  Soundness section: not named in one
+  Spec:    Theorems and rules
+  Model:   Soundness
+  Soundness: Soundness
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   slices g
   Library: none
 inst_term  [rule]
-  Spec:    not named in the rules paper
-  Model:   not named in the models paper
-  Soundness section: not named in one
+  Spec:    Theorems and rules
+  Model:   Soundness
+  Soundness: Soundness
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
   Library: none
 inst_meta  [rule]
-  Spec:    not named in the rules paper
-  Model:   not named in the models paper
-  Soundness section: not named in one
+  Spec:    Theorems and rules
+  Model:   Soundness
+  Soundness: Soundness
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -517,7 +521,7 @@ MKTD1 kernel rules (Thm.rule_principle)
 Omnis  [principle: Reflection rules Omnis and Credo]
   Spec:    Judgements, contexts, and proof trees; Definitions, conditionals, citations, and conservativity; Reflection, theory transfer, and unchecked postulates
   Model:   Admissible structures; Soundness and conditional relative consistency
-  Soundness section: Soundness and conditional relative consistency
+  Soundness: Soundness and conditional relative consistency
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.omnis
   Recheck: none yet
   Self:    none yet
@@ -526,7 +530,7 @@ Omnis  [principle: Reflection rules Omnis and Credo]
 Credo  [principle: Reflection rules Omnis and Credo]
   Spec:    Judgements, contexts, and proof trees; Definitions, conditionals, citations, and conservativity; Reflection, theory transfer, and unchecked postulates
   Model:   Admissible structures; Soundness and conditional relative consistency
-  Soundness section: Soundness and conditional relative consistency
+  Soundness: Soundness and conditional relative consistency
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.credo
   Recheck: none yet
   Self:    none yet
@@ -535,7 +539,7 @@ Credo  [principle: Reflection rules Omnis and Credo]
 InT  [principle: Theories as part of the language, and Holds]
   Spec:    Judgements, contexts, and proof trees; Logical and domain axioms; Definitions, conditionals, citations, and conservativity; Reflection, theory transfer, and unchecked postulates
   Model:   Soundness and conditional relative consistency
-  Soundness section: Soundness and conditional relative consistency
+  Soundness: Soundness and conditional relative consistency
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -544,7 +548,7 @@ InT  [principle: Theories as part of the language, and Holds]
 SigmaAx  [core]
   Spec:    Class-theory axioms and extension rules
   Model:   Well-definedness: a construction under restriction R; The set-theoretic model \texorpdfstring{$(V_\kappa,\mathcal P(V_\kappa))$
-  Soundness section: not named in one
+  Soundness: Well-definedness: a construction under restriction R; The set-theoretic model \texorpdfstring{$(V_\kappa,\mathcal P(V_\kappa))$
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -553,7 +557,7 @@ SigmaAx  [core]
 SigmaClassAx  [core]
   Spec:    Class-theory axioms and extension rules
   Model:   Well-definedness: a construction under restriction R
-  Soundness section: not named in one
+  Soundness: Well-definedness: a construction under restriction R
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -562,7 +566,7 @@ SigmaClassAx  [core]
 ZetaAx  [core]
   Spec:    Class-theory axioms and extension rules
   Model:   The set-theoretic model \texorpdfstring{$(V_\kappa,\mathcal P(V_\kappa))$
-  Soundness section: not named in one
+  Soundness: The set-theoretic model \texorpdfstring{$(V_\kappa,\mathcal P(V_\kappa))$
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -571,7 +575,7 @@ ZetaAx  [core]
 ZetaClassAx  [core]
   Spec:    Class-theory axioms and extension rules
   Model:   Well-definedness: a construction under restriction R
-  Soundness section: not named in one
+  Soundness: Well-definedness: a construction under restriction R
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -580,7 +584,7 @@ ZetaClassAx  [core]
 KernelDef  [core, or an unchecked postulate (decided per definition)]
   Spec:    Definitions, conditionals, citations, and conservativity
   Model:   The set-theoretic model \texorpdfstring{$(V_\kappa,\mathcal P(V_\kappa))$
-  Soundness section: not named in one
+  Soundness: not named individually
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -589,7 +593,7 @@ KernelDef  [core, or an unchecked postulate (decided per definition)]
 Weakening  [core]
   Spec:    Judgements, contexts, and proof trees; Structural and propositional sequent rules
   Model:   not named in the models paper
-  Soundness section: not named in one
+  Soundness: not named individually
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.weak
   Recheck: none yet
   Self:    none yet
@@ -598,7 +602,7 @@ Weakening  [core]
 Weak  [core]
   Spec:    Judgements, contexts, and proof trees; Structural and propositional sequent rules
   Model:   Soundness and conditional relative consistency
-  Soundness section: Soundness and conditional relative consistency
+  Soundness: Soundness and conditional relative consistency
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.weak
   Recheck: none yet
   Self:    none yet
@@ -607,7 +611,7 @@ Weak  [core]
 InCtx  [core]
   Spec:    Judgements, contexts, and proof trees; Structural and propositional sequent rules
   Model:   not named in the models paper
-  Soundness section: not named in one
+  Soundness: not named individually
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.ident
   Recheck: none yet
   Self:    none yet
@@ -616,7 +620,7 @@ InCtx  [core]
 A0  [core]
   Spec:    not named in the rules paper
   Model:   not named in the models paper
-  Soundness section: not named in one
+  Soundness: not named individually
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -625,7 +629,7 @@ A0  [core]
 A1  [core]
   Spec:    not named in the rules paper
   Model:   not named in the models paper
-  Soundness section: not named in one
+  Soundness: not named individually
   Lean:    none yet
   Recheck: slice aj: the ODL K/S/MP checker re-checks the same finite proof trees
   Self:    none yet
@@ -634,7 +638,7 @@ A1  [core]
 A2  [core]
   Spec:    not named in the rules paper
   Model:   not named in the models paper
-  Soundness section: not named in one
+  Soundness: not named individually
   Lean:    none yet
   Recheck: slice aj: the ODL K/S/MP checker re-checks the same finite proof trees
   Self:    none yet
@@ -643,7 +647,7 @@ A2  [core]
 A3  [core]
   Spec:    not named in the rules paper
   Model:   not named in the models paper
-  Soundness section: not named in one
+  Soundness: not named individually
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -652,7 +656,7 @@ A3  [core]
 A4  [core]
   Spec:    not named in the rules paper
   Model:   not named in the models paper
-  Soundness section: not named in one
+  Soundness: not named individually
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -661,7 +665,7 @@ A4  [core]
 A5  [core]
   Spec:    not named in the rules paper
   Model:   not named in the models paper
-  Soundness section: not named in one
+  Soundness: not named individually
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -670,7 +674,7 @@ A5  [core]
 A6  [core]
   Spec:    not named in the rules paper
   Model:   not named in the models paper
-  Soundness section: not named in one
+  Soundness: not named individually
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -679,7 +683,7 @@ A6  [core]
 A7  [core]
   Spec:    not named in the rules paper
   Model:   not named in the models paper
-  Soundness section: not named in one
+  Soundness: not named individually
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -688,7 +692,7 @@ A7  [core]
 A8  [core]
   Spec:    not named in the rules paper
   Model:   not named in the models paper
-  Soundness section: not named in one
+  Soundness: not named individually
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -697,7 +701,7 @@ A8  [core]
 A9  [core]
   Spec:    not named in the rules paper
   Model:   not named in the models paper
-  Soundness section: not named in one
+  Soundness: not named individually
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -706,7 +710,7 @@ A9  [core]
 A10  [core]
   Spec:    not named in the rules paper
   Model:   not named in the models paper
-  Soundness section: not named in one
+  Soundness: not named individually
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -715,7 +719,7 @@ A10  [core]
 A11  [core]
   Spec:    not named in the rules paper
   Model:   not named in the models paper
-  Soundness section: not named in one
+  Soundness: not named individually
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -724,7 +728,7 @@ A11  [core]
 A12  [core]
   Spec:    not named in the rules paper
   Model:   not named in the models paper
-  Soundness section: not named in one
+  Soundness: not named individually
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.em
   Recheck: none yet
   Self:    none yet
@@ -733,7 +737,7 @@ A12  [core]
 A13  [core]
   Spec:    not named in the rules paper
   Model:   not named in the models paper
-  Soundness section: not named in one
+  Soundness: not named individually
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -742,7 +746,7 @@ A13  [core]
 MP  [core]
   Spec:    Judgements, contexts, and proof trees; Structural and propositional sequent rules
   Model:   Soundness and conditional relative consistency
-  Soundness section: Soundness and conditional relative consistency
+  Soundness: Soundness and conditional relative consistency
   Lean:    none yet
   Recheck: slice aj: the ODL K/S/MP checker re-checks the same finite proof trees
   Self:    none yet
@@ -751,7 +755,7 @@ MP  [core]
 Ident  [core]
   Spec:    Judgements, contexts, and proof trees; Structural and propositional sequent rules
   Model:   Soundness and conditional relative consistency
-  Soundness section: Soundness and conditional relative consistency
+  Soundness: Soundness and conditional relative consistency
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.ident
   Recheck: none yet
   Self:    none yet
@@ -760,7 +764,7 @@ Ident  [core]
 Cut  [core]
   Spec:    Judgements, contexts, and proof trees; Structural and propositional sequent rules; Logical and domain axioms
   Model:   Soundness and conditional relative consistency
-  Soundness section: Soundness and conditional relative consistency
+  Soundness: Soundness and conditional relative consistency
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.cut
   Recheck: none yet
   Self:    none yet
@@ -769,7 +773,7 @@ Cut  [core]
 And1L  [core]
   Spec:    Structural and propositional sequent rules
   Model:   not named in the models paper
-  Soundness section: not named in one
+  Soundness: not named individually
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.andL
   Recheck: none yet
   Self:    none yet
@@ -778,7 +782,7 @@ And1L  [core]
 And2L  [core]
   Spec:    Structural and propositional sequent rules
   Model:   not named in the models paper
-  Soundness section: not named in one
+  Soundness: not named individually
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.andL
   Recheck: none yet
   Self:    none yet
@@ -787,7 +791,7 @@ And2L  [core]
 AndR  [core]
   Spec:    Structural and propositional sequent rules
   Model:   not named in the models paper
-  Soundness section: not named in one
+  Soundness: not named individually
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.andR
   Recheck: none yet
   Self:    none yet
@@ -796,7 +800,7 @@ AndR  [core]
 Or1R  [core]
   Spec:    Structural and propositional sequent rules
   Model:   not named in the models paper
-  Soundness section: not named in one
+  Soundness: not named individually
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.or
   Recheck: none yet
   Self:    none yet
@@ -805,7 +809,7 @@ Or1R  [core]
 Or2R  [core]
   Spec:    Structural and propositional sequent rules
   Model:   not named in the models paper
-  Soundness section: not named in one
+  Soundness: not named individually
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.or
   Recheck: none yet
   Self:    none yet
@@ -814,7 +818,7 @@ Or2R  [core]
 OrL  [core]
   Spec:    Structural and propositional sequent rules
   Model:   not named in the models paper
-  Soundness section: not named in one
+  Soundness: not named individually
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.orL
   Recheck: none yet
   Self:    none yet
@@ -823,7 +827,7 @@ OrL  [core]
 ImplL  [core]
   Spec:    Structural and propositional sequent rules
   Model:   not named in the models paper
-  Soundness section: not named in one
+  Soundness: not named individually
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.impL
   Recheck: none yet
   Self:    none yet
@@ -832,7 +836,7 @@ ImplL  [core]
 ImplR  [core]
   Spec:    Structural and propositional sequent rules
   Model:   Soundness and conditional relative consistency
-  Soundness section: Soundness and conditional relative consistency
+  Soundness: Soundness and conditional relative consistency
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.impR
   Recheck: none yet
   Self:    none yet
@@ -841,7 +845,7 @@ ImplR  [core]
 NegL  [core]
   Spec:    Structural and propositional sequent rules
   Model:   not named in the models paper
-  Soundness section: not named in one
+  Soundness: not named individually
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.negL
   Recheck: none yet
   Self:    none yet
@@ -850,7 +854,7 @@ NegL  [core]
 NegR  [core]
   Spec:    Structural and propositional sequent rules
   Model:   not named in the models paper
-  Soundness section: not named in one
+  Soundness: not named individually
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.negR
   Recheck: none yet
   Self:    none yet
@@ -859,7 +863,7 @@ NegR  [core]
 ForaL  [core]
   Spec:    Logical and domain axioms; Quantifier rules and instance guards
   Model:   Well-definedness: a construction under restriction R; Soundness and conditional relative consistency
-  Soundness section: Soundness and conditional relative consistency
+  Soundness: Soundness and conditional relative consistency
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.allL
   Recheck: none yet
   Self:    none yet
@@ -868,7 +872,7 @@ ForaL  [core]
 ExisR  [core]
   Spec:    Quantifier rules and instance guards
   Model:   Soundness and conditional relative consistency
-  Soundness section: Soundness and conditional relative consistency
+  Soundness: Soundness and conditional relative consistency
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.exR
   Recheck: none yet
   Self:    none yet
@@ -877,7 +881,7 @@ ExisR  [core]
 ForaR  [core]
   Spec:    Quantifier rules and instance guards
   Model:   Well-definedness: a construction under restriction R; Soundness and conditional relative consistency
-  Soundness section: Soundness and conditional relative consistency
+  Soundness: Soundness and conditional relative consistency
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.allR
   Recheck: none yet
   Self:    none yet
@@ -886,7 +890,7 @@ ForaR  [core]
 ExisL  [core]
   Spec:    Quantifier rules and instance guards
   Model:   Soundness and conditional relative consistency
-  Soundness section: Soundness and conditional relative consistency
+  Soundness: Soundness and conditional relative consistency
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.exL
   Recheck: none yet
   Self:    none yet
@@ -895,7 +899,7 @@ ExisL  [core]
 ComprElimAx  [core]
   Spec:    Class-theory axioms and extension rules
   Model:   The set-theoretic model \texorpdfstring{$(V_\kappa,\mathcal P(V_\kappa))$
-  Soundness section: not named in one
+  Soundness: The set-theoretic model \texorpdfstring{$(V_\kappa,\mathcal P(V_\kappa))$
   Lean:    formal/lean/ObeliskModels/MKTD1/MK.lean MKAx.compr (object-level bodies only)
   Recheck: none yet
   Self:    none yet
@@ -904,7 +908,7 @@ ComprElimAx  [core]
 ComprIntroAx  [core]
   Spec:    Class-theory axioms and extension rules
   Model:   The set-theoretic model \texorpdfstring{$(V_\kappa,\mathcal P(V_\kappa))$
-  Soundness section: not named in one
+  Soundness: The set-theoretic model \texorpdfstring{$(V_\kappa,\mathcal P(V_\kappa))$
   Lean:    formal/lean/ObeliskModels/MKTD1/MK.lean MKAx.compr (object-level bodies only)
   Recheck: none yet
   Self:    none yet
@@ -913,7 +917,7 @@ ComprIntroAx  [core]
 EpsIndAx  [core]
   Spec:    Class-theory axioms and extension rules
   Model:   The set-theoretic model \texorpdfstring{$(V_\kappa,\mathcal P(V_\kappa))$
-  Soundness section: not named in one
+  Soundness: The set-theoretic model \texorpdfstring{$(V_\kappa,\mathcal P(V_\kappa))$
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -922,7 +926,7 @@ EpsIndAx  [core]
 PowSetAx  [core]
   Spec:    Class-theory axioms and extension rules
   Model:   not named in the models paper
-  Soundness section: not named in one
+  Soundness: not named individually
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -931,7 +935,7 @@ PowSetAx  [core]
 EqElemAx  [core]
   Spec:    Class-theory axioms and extension rules
   Model:   The set-theoretic model \texorpdfstring{$(V_\kappa,\mathcal P(V_\kappa))$
-  Soundness section: not named in one
+  Soundness: The set-theoretic model \texorpdfstring{$(V_\kappa,\mathcal P(V_\kappa))$
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.eqSubst
   Recheck: none yet
   Self:    none yet
@@ -940,7 +944,7 @@ EqElemAx  [core]
 HeredityAx  [core]
   Spec:    Class-theory axioms and extension rules
   Model:   not named in the models paper
-  Soundness section: not named in one
+  Soundness: not named individually
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -949,7 +953,7 @@ HeredityAx  [core]
 SizeLimElimAx  [core]
   Spec:    Class-theory axioms and extension rules
   Model:   The set-theoretic model \texorpdfstring{$(V_\kappa,\mathcal P(V_\kappa))$
-  Soundness section: not named in one
+  Soundness: The set-theoretic model \texorpdfstring{$(V_\kappa,\mathcal P(V_\kappa))$
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -958,7 +962,7 @@ SizeLimElimAx  [core]
 SizeLimIntroAx  [core]
   Spec:    Class-theory axioms and extension rules
   Model:   The set-theoretic model \texorpdfstring{$(V_\kappa,\mathcal P(V_\kappa))$
-  Soundness section: not named in one
+  Soundness: The set-theoretic model \texorpdfstring{$(V_\kappa,\mathcal P(V_\kappa))$
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -967,7 +971,7 @@ SizeLimIntroAx  [core]
 PairSetAx  [core]
   Spec:    Class-theory axioms and extension rules
   Model:   not named in the models paper
-  Soundness section: not named in one
+  Soundness: not named individually
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -976,7 +980,7 @@ PairSetAx  [core]
 EpsChoiceAx  [core]
   Spec:    Class-theory axioms and extension rules
   Model:   The set-theoretic model \texorpdfstring{$(V_\kappa,\mathcal P(V_\kappa))$
-  Soundness section: not named in one
+  Soundness: The set-theoretic model \texorpdfstring{$(V_\kappa,\mathcal P(V_\kappa))$
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -985,7 +989,7 @@ EpsChoiceAx  [core]
 EpsClassAx  [principle: Class epsilon]
   Spec:    Class-theory axioms and extension rules
   Model:   Admissible structures; The set-theoretic model \texorpdfstring{$(V_\kappa,\mathcal P(V_\kappa))$
-  Soundness section: not named in one
+  Soundness: Admissible structures; The set-theoretic model \texorpdfstring{$(V_\kappa,\mathcal P(V_\kappa))$
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -994,7 +998,7 @@ EpsClassAx  [principle: Class epsilon]
 EncAx  [principle: Coding of syntax by classes]
   Spec:    Class-theory axioms and extension rules
   Model:   not named in the models paper
-  Soundness section: not named in one
+  Soundness: not named individually
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -1003,7 +1007,7 @@ EncAx  [principle: Coding of syntax by classes]
 IffFwd  [core]
   Spec:    Logical and domain axioms
   Model:   The set-theoretic model \texorpdfstring{$(V_\kappa,\mathcal P(V_\kappa))$
-  Soundness section: not named in one
+  Soundness: not named individually
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -1012,7 +1016,7 @@ IffFwd  [core]
 IffBwd  [core]
   Spec:    Logical and domain axioms
   Model:   The set-theoretic model \texorpdfstring{$(V_\kappa,\mathcal P(V_\kappa))$
-  Soundness section: not named in one
+  Soundness: not named individually
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -1021,7 +1025,7 @@ IffBwd  [core]
 IffIntro  [core]
   Spec:    Logical and domain axioms
   Model:   The set-theoretic model \texorpdfstring{$(V_\kappa,\mathcal P(V_\kappa))$
-  Soundness section: not named in one
+  Soundness: not named individually
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -1030,7 +1034,7 @@ IffIntro  [core]
 BinderDef  [core]
   Spec:    Definitions, conditionals, citations, and conservativity
   Model:   The set-theoretic model \texorpdfstring{$(V_\kappa,\mathcal P(V_\kappa))$
-  Soundness section: not named in one
+  Soundness: not named individually
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -1039,7 +1043,7 @@ BinderDef  [core]
 IfDef  [core]
   Spec:    Definitions, conditionals, citations, and conservativity
   Model:   Well-definedness: a construction under restriction R; The set-theoretic model \texorpdfstring{$(V_\kappa,\mathcal P(V_\kappa))$
-  Soundness section: not named in one
+  Soundness: not named individually
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -1048,7 +1052,7 @@ IfDef  [core]
 OmegaSetAx  [core]
   Spec:    Class-theory axioms and extension rules
   Model:   The set-theoretic model \texorpdfstring{$(V_\kappa,\mathcal P(V_\kappa))$
-  Soundness section: not named in one
+  Soundness: The set-theoretic model \texorpdfstring{$(V_\kappa,\mathcal P(V_\kappa))$
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -1057,7 +1061,7 @@ OmegaSetAx  [core]
 Thm  [core]
   Spec:    Definitions, conditionals, citations, and conservativity; Reflection, theory transfer, and unchecked postulates
   Model:   Soundness and conditional relative consistency
-  Soundness section: Soundness and conditional relative consistency
+  Soundness: Soundness and conditional relative consistency
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -1066,7 +1070,7 @@ Thm  [core]
 Alias  [core]
   Spec:    not named in the rules paper
   Model:   not named in the models paper
-  Soundness section: not named in one
+  Soundness: not named individually
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -1075,7 +1079,7 @@ Alias  [core]
 Slot  [core]
   Spec:    not named in the rules paper
   Model:   not named in the models paper
-  Soundness section: not named in one
+  Soundness: not named individually
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -1084,7 +1088,7 @@ Slot  [core]
 ReflDec  [principle: Syntactic predicates inside formulas]
   Spec:    Class-theory axioms and extension rules
   Model:   not named in the models paper
-  Soundness section: not named in one
+  Soundness: not named individually
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -1093,7 +1097,7 @@ ReflDec  [principle: Syntactic predicates inside formulas]
 TarskiAx  [core]
   Spec:    Class-theory axioms and extension rules
   Model:   The set-theoretic model \texorpdfstring{$(V_\kappa,\mathcal P(V_\kappa))$
-  Soundness section: not named in one
+  Soundness: The set-theoretic model \texorpdfstring{$(V_\kappa,\mathcal P(V_\kappa))$
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -1107,7 +1111,7 @@ MKTD3 term formers and their typing rules (DependentSyntax.Term)
 Universe  [term former]
   Spec:    not named in the rules paper
   Model:   Constants, registered definitions, and postulates
-  Soundness section: not named in one
+  Soundness: not named individually
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.srt
   Recheck: none yet
   Self:    none yet
@@ -1116,7 +1120,7 @@ Universe  [term former]
 SmallUniverse  [term former]
   Spec:    not named in the rules paper
   Model:   not named in the models paper
-  Soundness section: not named in one
+  Soundness: not named individually
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -1125,7 +1129,7 @@ SmallUniverse  [term former]
 TProp  [term former]
   Spec:    not named in the rules paper
   Model:   not named in the models paper
-  Soundness section: not named in one
+  Soundness: not named individually
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.srt
   Recheck: none yet
   Self:    none yet
@@ -1134,7 +1138,7 @@ TProp  [term former]
 TSet  [term former]
   Spec:    not named in the rules paper
   Model:   not named in the models paper
-  Soundness section: not named in one
+  Soundness: not named individually
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.setT
   Recheck: none yet
   Self:    none yet
@@ -1143,7 +1147,7 @@ TSet  [term former]
 TClass  [term former]
   Spec:    not named in the rules paper
   Model:   not named in the models paper
-  Soundness section: not named in one
+  Soundness: not named individually
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.classT
   Recheck: none yet
   Self:    none yet
@@ -1152,7 +1156,7 @@ TClass  [term former]
 TSum  [term former]
   Spec:    not named in the rules paper
   Model:   not named in the models paper
-  Soundness section: not named in one
+  Soundness: not named individually
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -1161,7 +1165,7 @@ TSum  [term former]
 InL  [term former]
   Spec:    not named in the rules paper
   Model:   not named in the models paper
-  Soundness section: not named in one
+  Soundness: not named individually
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -1170,7 +1174,7 @@ InL  [term former]
 InR  [term former]
   Spec:    not named in the rules paper
   Model:   not named in the models paper
-  Soundness section: not named in one
+  Soundness: not named individually
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -1179,7 +1183,7 @@ InR  [term former]
 SumRec  [term former]
   Spec:    not named in the rules paper
   Model:   not named in the models paper
-  Soundness section: not named in one
+  Soundness: not named individually
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -1188,7 +1192,7 @@ SumRec  [term former]
 TTree  [term former]
   Spec:    not named in the rules paper
   Model:   not named in the models paper
-  Soundness section: not named in one
+  Soundness: not named individually
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -1197,7 +1201,7 @@ TTree  [term former]
 Leaf  [term former]
   Spec:    not named in the rules paper
   Model:   not named in the models paper
-  Soundness section: not named in one
+  Soundness: not named individually
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -1206,7 +1210,7 @@ Leaf  [term former]
 Branch  [term former]
   Spec:    not named in the rules paper
   Model:   not named in the models paper
-  Soundness section: not named in one
+  Soundness: not named individually
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -1215,7 +1219,7 @@ Branch  [term former]
 TreeRec  [term former]
   Spec:    not named in the rules paper
   Model:   not named in the models paper
-  Soundness section: not named in one
+  Soundness: not named individually
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -1224,7 +1228,7 @@ TreeRec  [term former]
 TW  [term former]
   Spec:    not named in the rules paper
   Model:   not named in the models paper
-  Soundness section: not named in one
+  Soundness: not named individually
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -1233,7 +1237,7 @@ TW  [term former]
 Sup  [term former]
   Spec:    not named in the rules paper
   Model:   not named in the models paper
-  Soundness section: not named in one
+  Soundness: not named individually
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -1242,7 +1246,7 @@ Sup  [term former]
 WRec  [term former]
   Spec:    not named in the rules paper
   Model:   not named in the models paper
-  Soundness section: not named in one
+  Soundness: not named individually
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -1251,7 +1255,7 @@ WRec  [term former]
 TList  [term former]
   Spec:    not named in the rules paper
   Model:   not named in the models paper
-  Soundness section: not named in one
+  Soundness: not named individually
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -1260,7 +1264,7 @@ TList  [term former]
 Nil  [term former]
   Spec:    not named in the rules paper
   Model:   not named in the models paper
-  Soundness section: not named in one
+  Soundness: not named individually
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -1269,7 +1273,7 @@ Nil  [term former]
 Cons  [term former]
   Spec:    not named in the rules paper
   Model:   not named in the models paper
-  Soundness section: not named in one
+  Soundness: not named individually
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -1278,7 +1282,7 @@ Cons  [term former]
 ListRec  [term former]
   Spec:    not named in the rules paper
   Model:   not named in the models paper
-  Soundness section: not named in one
+  Soundness: not named individually
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -1287,7 +1291,7 @@ ListRec  [term former]
 TNat  [term former]
   Spec:    not named in the rules paper
   Model:   not named in the models paper
-  Soundness section: not named in one
+  Soundness: not named individually
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.nat
   Recheck: none yet
   Self:    none yet
@@ -1296,7 +1300,7 @@ TNat  [term former]
 Var  [term former]
   Spec:    not named in the rules paper
   Model:   not named in the models paper
-  Soundness section: not named in one
+  Soundness: not named individually
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.var
   Recheck: none yet
   Self:    none yet
@@ -1305,7 +1309,7 @@ Var  [term former]
 Const  [term former]
   Spec:    not named in the rules paper
   Model:   not named in the models paper
-  Soundness section: not named in one
+  Soundness: not named individually
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.const
   Recheck: none yet
   Self:    none yet
@@ -1314,7 +1318,7 @@ Const  [term former]
 NatLit  [term former]
   Spec:    not named in the rules paper
   Model:   not named in the models paper
-  Soundness section: not named in one
+  Soundness: not named individually
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.lit
   Recheck: none yet
   Self:    none yet
@@ -1323,7 +1327,7 @@ NatLit  [term former]
 Succ  [term former]
   Spec:    not named in the rules paper
   Model:   not named in the models paper
-  Soundness section: not named in one
+  Soundness: not named individually
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.succ
   Recheck: none yet
   Self:    none yet
@@ -1332,7 +1336,7 @@ Succ  [term former]
 Pi  [term former]
   Spec:    not named in the rules paper
   Model:   not named in the models paper
-  Soundness section: not named in one
+  Soundness: not named individually
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.pi
   Recheck: none yet
   Self:    none yet
@@ -1341,7 +1345,7 @@ Pi  [term former]
 Sigma  [term former]
   Spec:    not named in the rules paper
   Model:   not named in the models paper
-  Soundness section: not named in one
+  Soundness: not named individually
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.sigma
   Recheck: none yet
   Self:    none yet
@@ -1350,7 +1354,7 @@ Sigma  [term former]
 Id  [term former]
   Spec:    not named in the rules paper
   Model:   not named in the models paper
-  Soundness section: not named in one
+  Soundness: not named individually
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.id
   Recheck: none yet
   Self:    none yet
@@ -1359,7 +1363,7 @@ Id  [term former]
 Lam  [term former]
   Spec:    not named in the rules paper
   Model:   not named in the models paper
-  Soundness section: not named in one
+  Soundness: not named individually
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.lam
   Recheck: none yet
   Self:    none yet
@@ -1368,7 +1372,7 @@ Lam  [term former]
 App  [term former]
   Spec:    not named in the rules paper
   Model:   not named in the models paper
-  Soundness section: not named in one
+  Soundness: not named individually
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.app
   Recheck: none yet
   Self:    none yet
@@ -1377,7 +1381,7 @@ App  [term former]
 Pair  [term former]
   Spec:    not named in the rules paper
   Model:   not named in the models paper
-  Soundness section: not named in one
+  Soundness: not named individually
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.pair
   Recheck: none yet
   Self:    none yet
@@ -1386,7 +1390,7 @@ Pair  [term former]
 Fst  [term former]
   Spec:    not named in the rules paper
   Model:   not named in the models paper
-  Soundness section: not named in one
+  Soundness: not named individually
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.fst
   Recheck: none yet
   Self:    none yet
@@ -1395,7 +1399,7 @@ Fst  [term former]
 Snd  [term former]
   Spec:    not named in the rules paper
   Model:   not named in the models paper
-  Soundness section: not named in one
+  Soundness: not named individually
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.snd
   Recheck: none yet
   Self:    none yet
@@ -1404,7 +1408,7 @@ Snd  [term former]
 Transport  [term former]
   Spec:    not named in the rules paper
   Model:   not named in the models paper
-  Soundness section: not named in one
+  Soundness: not named individually
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.transp
   Recheck: none yet
   Self:    pst_eq_subst, pst_eq_sym, pst_eq_trans are closed terms built with it (VerifiedTheorems.derivedEqualityProofs, slice ae)
@@ -1413,7 +1417,7 @@ Transport  [term former]
 Refl  [term former]
   Spec:    not named in the rules paper
   Model:   not named in the models paper
-  Soundness section: not named in one
+  Soundness: not named individually
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.refl
   Recheck: none yet
   Self:    none yet
@@ -1422,7 +1426,7 @@ Refl  [term former]
 NatRec  [term former]
   Spec:    not named in the rules paper
   Model:   not named in the models paper
-  Soundness section: not named in one
+  Soundness: not named individually
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.natrec
   Recheck: none yet
   Self:    none yet
@@ -1431,7 +1435,7 @@ NatRec  [term former]
 Let  [term former]
   Spec:    not named in the rules paper
   Model:   not named in the models paper
-  Soundness section: not named in one
+  Soundness: not named individually
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.letE
   Recheck: none yet
   Self:    none yet
