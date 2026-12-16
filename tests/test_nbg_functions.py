@@ -15,8 +15,8 @@ PROGRAM_DIR = os.path.join(REPO_DIR, "program")
 class TestNBGFunctions(unittest.TestCase):
     def test_nbg_functions_in_polyml(self):
         sml_script = f"""
-        use "{os.path.join(PROGRAM_DIR, 'libs', 'unicodedefs.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'libs', 'system_names.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'shared', 'libs', 'unicodedefs.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'shared', 'libs', 'system_names.ML')}";
         use "{os.path.join(PROGRAM_DIR, 'mktd3/nbg/nbg_compiler.ML')}";
         use "{os.path.join(PROGRAM_DIR, 'mktd3/nbg/nbg_tactics.ML')}";
         use "{os.path.join(PROGRAM_DIR, 'mktd3/nbg/nbg_functions.ML')}";
@@ -60,8 +60,8 @@ class TestNBGFunctions(unittest.TestCase):
 
     def test_cognitive_synthesis_theorems_in_polyml(self):
         sml_script = f"""
-        use "{os.path.join(PROGRAM_DIR, 'libs', 'unicodedefs.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'libs', 'system_names.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'shared', 'libs', 'unicodedefs.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'shared', 'libs', 'system_names.ML')}";
         use "{os.path.join(PROGRAM_DIR, 'mktd3/nbg/nbg_compiler.ML')}";
         use "{os.path.join(PROGRAM_DIR, 'mktd3/nbg/nbg_tactics.ML')}";
         use "{os.path.join(PROGRAM_DIR, 'mktd3/nbg/nbg_surface_compiler.ML')}";

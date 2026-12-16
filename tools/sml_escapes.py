@@ -13,7 +13,7 @@ import os, re, sys, unicodedata, collections
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PROG = os.path.join(ROOT, 'program')
-ALLOWED = {os.path.join('libs', 'unicodedefs.ML')}
+ALLOWED = {os.path.join('shared', 'libs', 'unicodedefs.ML')}
 ESC = re.compile(r'\\(\d{3})')
 
 def tokens(src):

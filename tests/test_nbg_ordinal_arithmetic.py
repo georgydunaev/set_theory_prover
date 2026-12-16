@@ -17,8 +17,8 @@ PROGRAM_DIR = os.path.join(REPO_DIR, "program")
 class TestNBGOrdinalArithmetic(unittest.TestCase):
     def test_ordinal_arithmetic_in_polyml(self):
         sml_script = f"""
-        use "{os.path.join(PROGRAM_DIR, 'libs', 'unicodedefs.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'libs', 'system_names.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'shared', 'libs', 'unicodedefs.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'shared', 'libs', 'system_names.ML')}";
         use "{os.path.join(PROGRAM_DIR, 'mktd3/nbg/nbg_compiler.ML')}";
         use "{os.path.join(PROGRAM_DIR, 'mktd3/nbg/nbg_tactics.ML')}";
         use "{os.path.join(PROGRAM_DIR, 'mktd3/nbg/nbg_functions.ML')}";

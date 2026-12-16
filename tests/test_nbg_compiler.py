@@ -11,8 +11,8 @@ import unittest
 
 REPO_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 NBG_COMPILER_PATH = os.path.join(REPO_DIR, "program", "mktd3/nbg/nbg_compiler.ML")
-UNICODEDEFS_PATH = os.path.join(REPO_DIR, "program", "libs", "unicodedefs.ML")
-SYSTEM_NAMES_PATH = os.path.join(REPO_DIR, "program", "libs", "system_names.ML")
+UNICODEDEFS_PATH = os.path.join(REPO_DIR, "program", "shared", "libs", "unicodedefs.ML")
+SYSTEM_NAMES_PATH = os.path.join(REPO_DIR, "program", "shared", "libs", "system_names.ML")
 
 
 class TestNBGCompiler(unittest.TestCase):
