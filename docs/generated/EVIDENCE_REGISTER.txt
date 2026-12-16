@@ -27,7 +27,7 @@ System  Rows  In rules  In models  In soundness  Lean  Tests
 NBGT      33        33         27            27      0      2
 BASE      20        20         20            20      0      1
 MKTD1     65        49         33            27     25     31
-MKTD3     37         0          1             0     21     37
+MKTD3     37        37         37            37     21     37
 
 NBGT kernel axioms and rules (program/nbgt/nbgt_kernel.ML)
 ==========================================================
@@ -1109,333 +1109,333 @@ Rows: 65; with Lean 25, Recheck 3, Self 0, Tests 31, Library 42.
 MKTD3 term formers and their typing rules (DependentSyntax.Term)
 ================================================================
 Universe  [term former]
-  Spec:    not named in the rules paper
-  Model:   Constants, registered definitions, and postulates
-  Soundness: not named individually
+  Spec:    Sorts, base types, and small-universe rules
+  Model:   Two-hierarchy set-theoretic universe arrangement; Constants, registered definitions, and postulates; Semantic typing soundness and relative-consistency scope
+  Soundness: Semantic typing soundness and relative-consistency scope
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.srt
   Recheck: none yet
   Self:    none yet
   Tests:   slices ah, ai, ak, al, an, ao, ap, e, j, p
   Library: library_base.ML
 SmallUniverse  [term former]
-  Spec:    not named in the rules paper
-  Model:   not named in the models paper
-  Soundness: not named individually
+  Spec:    Sorts, base types, and small-universe rules
+  Model:   Two-hierarchy set-theoretic universe arrangement; Semantic typing soundness and relative-consistency scope
+  Soundness: Semantic typing soundness and relative-consistency scope
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   slices ao, ap
   Library: library_base.ML
 TProp  [term former]
-  Spec:    not named in the rules paper
-  Model:   not named in the models paper
-  Soundness: not named individually
+  Spec:    Sorts, base types, and small-universe rules
+  Model:   Two-hierarchy set-theoretic universe arrangement; Semantic typing soundness and relative-consistency scope
+  Soundness: Semantic typing soundness and relative-consistency scope
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.srt
   Recheck: none yet
   Self:    none yet
   Tests:   slices ao, ap, e, j, m, p, r, s
   Library: demo_types.ML, library_base.ML, ordinal_theorems.ML, peano_inductive_recursion.ML
 TSet  [term former]
-  Spec:    not named in the rules paper
-  Model:   not named in the models paper
-  Soundness: not named individually
+  Spec:    Sorts, base types, and small-universe rules
+  Model:   Two-hierarchy set-theoretic universe arrangement; Semantic typing soundness and relative-consistency scope
+  Soundness: Semantic typing soundness and relative-consistency scope
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.setT
   Recheck: none yet
   Self:    none yet
   Tests:   slices ao, ap, e
   Library: none
 TClass  [term former]
-  Spec:    not named in the rules paper
-  Model:   not named in the models paper
-  Soundness: not named individually
+  Spec:    Sorts, base types, and small-universe rules
+  Model:   Two-hierarchy set-theoretic universe arrangement; Semantic typing soundness and relative-consistency scope
+  Soundness: Semantic typing soundness and relative-consistency scope
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.classT
   Recheck: none yet
   Self:    none yet
   Tests:   slices ab, ac, ag, ah, ai, ao, ap, e, g, j, p, r, s, x
   Library: demo_types.ML, library_base.ML, ordinal_theorems.ML
 TSum  [term former]
-  Spec:    not named in the rules paper
-  Model:   not named in the models paper
-  Soundness: not named individually
+  Spec:    Inductive data types, W-types, and identity transport
+  Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
+  Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   slices ai, ak, am, ao
   Library: none
 InL  [term former]
-  Spec:    not named in the rules paper
-  Model:   not named in the models paper
-  Soundness: not named individually
+  Spec:    Inductive data types, W-types, and identity transport
+  Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
+  Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   slices ai, aj, ak, am
   Library: none
 InR  [term former]
-  Spec:    not named in the rules paper
-  Model:   not named in the models paper
-  Soundness: not named individually
+  Spec:    Inductive data types, W-types, and identity transport
+  Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
+  Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   slices ai, aj, ak, am
   Library: none
 SumRec  [term former]
-  Spec:    not named in the rules paper
-  Model:   not named in the models paper
-  Soundness: not named individually
+  Spec:    Inductive data types, W-types, and identity transport
+  Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
+  Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   slices ai, ak
   Library: none
 TTree  [term former]
-  Spec:    not named in the rules paper
-  Model:   not named in the models paper
-  Soundness: not named individually
+  Spec:    Inductive data types, W-types, and identity transport
+  Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
+  Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   slices ai
   Library: none
 Leaf  [term former]
-  Spec:    not named in the rules paper
-  Model:   not named in the models paper
-  Soundness: not named individually
+  Spec:    Inductive data types, W-types, and identity transport
+  Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
+  Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   slices ai, aj
   Library: none
 Branch  [term former]
-  Spec:    not named in the rules paper
-  Model:   not named in the models paper
-  Soundness: not named individually
+  Spec:    Inductive data types, W-types, and identity transport
+  Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
+  Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   slices ai, aj
   Library: none
 TreeRec  [term former]
-  Spec:    not named in the rules paper
-  Model:   not named in the models paper
-  Soundness: not named individually
+  Spec:    Inductive data types, W-types, and identity transport
+  Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
+  Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   slices ai
   Library: none
 TW  [term former]
-  Spec:    not named in the rules paper
-  Model:   not named in the models paper
-  Soundness: not named individually
+  Spec:    Inductive data types, W-types, and identity transport
+  Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
+  Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   slices ak, ao, ap
   Library: none
 Sup  [term former]
-  Spec:    not named in the rules paper
-  Model:   not named in the models paper
-  Soundness: not named individually
+  Spec:    Inductive data types, W-types, and identity transport
+  Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
+  Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   slices ak
   Library: none
 WRec  [term former]
-  Spec:    not named in the rules paper
-  Model:   not named in the models paper
-  Soundness: not named individually
+  Spec:    Inductive data types, W-types, and identity transport
+  Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
+  Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   slices ak
   Library: none
 TList  [term former]
-  Spec:    not named in the rules paper
-  Model:   not named in the models paper
-  Soundness: not named individually
+  Spec:    Inductive data types, W-types, and identity transport
+  Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
+  Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   slices ah, ai, am, ao, ap
   Library: none
 Nil  [term former]
-  Spec:    not named in the rules paper
-  Model:   not named in the models paper
-  Soundness: not named individually
+  Spec:    Inductive data types, W-types, and identity transport
+  Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
+  Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   slices ah, ai, am
   Library: none
 Cons  [term former]
-  Spec:    not named in the rules paper
-  Model:   not named in the models paper
-  Soundness: not named individually
+  Spec:    Inductive data types, W-types, and identity transport
+  Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
+  Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   slices ah, am
   Library: none
 ListRec  [term former]
-  Spec:    not named in the rules paper
-  Model:   not named in the models paper
-  Soundness: not named individually
+  Spec:    Inductive data types, W-types, and identity transport
+  Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
+  Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   slices ah
   Library: none
 TNat  [term former]
-  Spec:    not named in the rules paper
-  Model:   not named in the models paper
-  Soundness: not named individually
+  Spec:    Sorts, base types, and small-universe rules
+  Model:   Two-hierarchy set-theoretic universe arrangement; Semantic typing soundness and relative-consistency scope
+  Soundness: Semantic typing soundness and relative-consistency scope
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.nat
   Recheck: none yet
   Self:    none yet
   Tests:   slices ad, ae, ag, ah, ai, aj, al, am, ao, ap, e, p
   Library: library_base.ML, peano_inductive_recursion.ML
 Var  [term former]
-  Spec:    not named in the rules paper
-  Model:   not named in the models paper
-  Soundness: not named individually
+  Spec:    Signatures, contexts, and bidirectional typing rules
+  Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
+  Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.var
   Recheck: none yet
   Self:    none yet
   Tests:   slices ab, ac, ad, ae, ag, ah, ai, ak, al, ao, ap, e, g, j, m, p, r, s, x
   Library: demo_types.ML, library_base.ML, ordinal_theorems.ML, peano_inductive_recursion.ML
 Const  [term former]
-  Spec:    not named in the rules paper
-  Model:   not named in the models paper
-  Soundness: not named individually
+  Spec:    Signatures, contexts, and bidirectional typing rules
+  Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
+  Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.const
   Recheck: none yet
   Self:    none yet
   Tests:   slices ab, ac, ae, ag, ah, ai, ap, e, g, j, m, p, r, s
   Library: demo_types.ML, library_base.ML, ordinal_theorems.ML, peano_inductive_recursion.ML
 NatLit  [term former]
-  Spec:    not named in the rules paper
-  Model:   not named in the models paper
-  Soundness: not named individually
+  Spec:    Inductive data types, W-types, and identity transport
+  Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
+  Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.lit
   Recheck: none yet
   Self:    none yet
   Tests:   slices ad, ae, af, ag, ah, ai, aj, al, am, e, p
   Library: library_base.ML, peano_inductive_recursion.ML
 Succ  [term former]
-  Spec:    not named in the rules paper
-  Model:   not named in the models paper
-  Soundness: not named individually
+  Spec:    Inductive data types, W-types, and identity transport
+  Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
+  Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.succ
   Recheck: none yet
   Self:    none yet
   Tests:   slices ad, ag, ah, ai, e
   Library: library_base.ML, peano_inductive_recursion.ML
 Pi  [term former]
-  Spec:    not named in the rules paper
-  Model:   not named in the models paper
-  Soundness: not named individually
+  Spec:    Signatures, contexts, and bidirectional typing rules
+  Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
+  Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.pi
   Recheck: none yet
   Self:    none yet
   Tests:   slices ag, ak, al, ao, ap, e, j, m, p, r, s
   Library: demo_types.ML, library_base.ML, ordinal_theorems.ML, peano_inductive_recursion.ML
 Sigma  [term former]
-  Spec:    not named in the rules paper
-  Model:   not named in the models paper
-  Soundness: not named individually
+  Spec:    Signatures, contexts, and bidirectional typing rules
+  Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
+  Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.sigma
   Recheck: none yet
   Self:    none yet
   Tests:   slices ag, al, ap, e, j, p, r, s
   Library: demo_types.ML, library_base.ML, peano_inductive_recursion.ML
 Id  [term former]
-  Spec:    not named in the rules paper
-  Model:   not named in the models paper
-  Soundness: not named individually
+  Spec:    Signatures, contexts, and bidirectional typing rules
+  Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
+  Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.id
   Recheck: none yet
   Self:    none yet
   Tests:   slices ad, ae, ag, ah, ai, al, am, ap, e, p, r, s
   Library: demo_types.ML, library_base.ML, peano_inductive_recursion.ML
 Lam  [term former]
-  Spec:    not named in the rules paper
-  Model:   not named in the models paper
-  Soundness: not named individually
+  Spec:    Signatures, contexts, and bidirectional typing rules
+  Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
+  Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.lam
   Recheck: none yet
   Self:    none yet
   Tests:   slices ab, ac, ad, ae, ag, ah, ai, ak, al, ao, ap, e, g, j, m, p, r, s
   Library: library_base.ML, ordinal_theorems.ML, peano_inductive_recursion.ML
 App  [term former]
-  Spec:    not named in the rules paper
-  Model:   not named in the models paper
-  Soundness: not named individually
+  Spec:    Signatures, contexts, and bidirectional typing rules
+  Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
+  Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.app
   Recheck: none yet
   Self:    none yet
   Tests:   slices ab, ac, ag, ak, ao, ap, e, g, j, m, p, r, s
   Library: demo_types.ML, library_base.ML, ordinal_theorems.ML, peano_inductive_recursion.ML
 Pair  [term former]
-  Spec:    not named in the rules paper
-  Model:   not named in the models paper
-  Soundness: not named individually
+  Spec:    Signatures, contexts, and bidirectional typing rules
+  Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
+  Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.pair
   Recheck: none yet
   Self:    none yet
   Tests:   slices ac, ag, ah, al, p, r, s, x
   Library: library_base.ML, ordinal_theorems.ML
 Fst  [term former]
-  Spec:    not named in the rules paper
-  Model:   not named in the models paper
-  Soundness: not named individually
+  Spec:    Signatures, contexts, and bidirectional typing rules
+  Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
+  Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.fst
   Recheck: none yet
   Self:    none yet
   Tests:   slices ac, ag, j, x
   Library: library_base.ML, ordinal_theorems.ML
 Snd  [term former]
-  Spec:    not named in the rules paper
-  Model:   not named in the models paper
-  Soundness: not named individually
+  Spec:    Signatures, contexts, and bidirectional typing rules
+  Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
+  Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.snd
   Recheck: none yet
   Self:    none yet
   Tests:   slices ac, al, j
   Library: library_base.ML, ordinal_theorems.ML
 Transport  [term former]
-  Spec:    not named in the rules paper
-  Model:   not named in the models paper
-  Soundness: not named individually
+  Spec:    Inductive data types, W-types, and identity transport
+  Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
+  Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.transp
   Recheck: none yet
   Self:    pst_eq_subst, pst_eq_sym, pst_eq_trans are closed terms built with it (VerifiedTheorems.derivedEqualityProofs, slice ae)
   Tests:   slices ae
   Library: library_base.ML
 Refl  [term former]
-  Spec:    not named in the rules paper
-  Model:   not named in the models paper
-  Soundness: not named individually
+  Spec:    Signatures, contexts, and bidirectional typing rules
+  Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
+  Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.refl
   Recheck: none yet
   Self:    none yet
   Tests:   slices ad, ae, ag, ah, ai, al, am, e, g, j, p, s
   Library: library_base.ML, peano_inductive_recursion.ML
 NatRec  [term former]
-  Spec:    not named in the rules paper
-  Model:   not named in the models paper
-  Soundness: not named individually
+  Spec:    Inductive data types, W-types, and identity transport
+  Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
+  Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.natrec
   Recheck: none yet
   Self:    none yet
   Tests:   slices ad, ag
   Library: library_base.ML, peano_inductive_recursion.ML
 Let  [term former]
-  Spec:    not named in the rules paper
-  Model:   not named in the models paper
-  Soundness: not named individually
+  Spec:    Signatures, contexts, and bidirectional typing rules
+  Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
+  Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.letE
   Recheck: none yet
   Self:    none yet

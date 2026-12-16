@@ -39,7 +39,7 @@ BASE_KERNEL = ROOT / "program" / "base" / "base_kernel.ML"
 PAPERS = ROOT / "docs" / "reference"
 # [WHY] #8410: a rule is located in the papers only where a naming macro writes it, so that short
 # names (MKTD3 "In", "Pi") are not found in ordinary words.
-NAMING = r"\\(?:code|mathsf|proofctor|rulename|textsc|texttt|textsf|mathrm)\{"
+NAMING = r"\\(?:code|mathsf|proofctor|termctor|rulename|textsc|texttt|textsf|mathrm)\{"
 SECTION = re.compile(r"\\(?:section|subsection)\*?\{([^}]*)\}")
 SOUNDNESS_TITLE = re.compile(r"sound|valid", re.I)
 OUT = ROOT / "docs" / "generated" / "EVIDENCE_REGISTER.txt"

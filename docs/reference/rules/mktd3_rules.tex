@@ -27,6 +27,9 @@
 \newcommand{\snd}{\mathsf{snd}}
 \newcommand{\natrec}{\mathsf{natrec}}
 \newcommand{\code}[1]{\texttt{#1}}
+% A constructor of DependentSyntax.Term (program/mktd3/kernel/dependent_syntax.ML); the evidence
+% register (tools/evidence_register.py) links each rule to the code through these names.
+\newcommand{\termctor}[1]{\code{#1}}
 \newcommand{\conv}{\equiv}
 
 \title{Derivation Rules of MKTD3}
@@ -69,6 +72,10 @@ Inference on sorts and primitive base types assigns:
 \Prop : \LargeType 0,\quad \LargeType i : \LargeType{i+1},\quad \Small n : \Small{n+1},\quad
 \Nat : \LargeType 0,\quad \Set : \LargeType 0,\quad \Class : \LargeType 1.
 \]
+The kernel constructors of \sourcefile{program/mktd3/kernel/dependent_syntax.ML}{DependentSyntax.Term}
+for these sorts and base types are \termctor{TProp} ($\Prop$), \termctor{Universe} ($\LargeType i$),
+\termctor{SmallUniverse} ($\Small n$), \termctor{TNat} ($\Nat$), \termctor{TSet} ($\Set$) and
+\termctor{TClass} ($\Class$); each rule below is labelled with the constructor it types.
 Let $\ell(\Prop)=0$ and $\ell(\LargeType i)=i$. For large/propositional sorts $s_1,s_2\in\mathcal S_{\mathrm{lg}}$,
 the $\Pi$-sort relation $\mathcal R$ and the $\Sigma$-sort function $\sigma$ are:
 \begin{gather*}
@@ -124,46 +131,46 @@ $C\vdash A\ \mathsf{sort}\ s$ when $C\vdash A\Rightarrow B$ with $B\conv s\in\ma
 become signature constants.
 
 \begin{mathpar}
-\inferrule{(x{:}A)\in C\ \text{(innermost)}}{C\vdash x\Rightarrow A}
+\inferrule{(x{:}A)\in C\ \text{(innermost)}}{C\vdash x\Rightarrow A}\ \text{(\termctor{Var})}
 \and
-\inferrule{(c{:}A)\in\Sigma_0}{C\vdash c\Rightarrow A}
-\and
-\inferrule{C\vdash A\ \mathsf{sort}\ s_1 \\ C,x{:}A\vdash B\ \mathsf{sort}\ s_2}
-  {C\vdash \Pi x{:}A.B\Rightarrow s_3}\ ((s_1,s_2,s_3)\in\mathcal R)
+\inferrule{(c{:}A)\in\Sigma_0}{C\vdash c\Rightarrow A}\ \text{(\termctor{Const})}
 \and
 \inferrule{C\vdash A\ \mathsf{sort}\ s_1 \\ C,x{:}A\vdash B\ \mathsf{sort}\ s_2}
-  {C\vdash \Sigma x{:}A.B\Rightarrow \sigma(s_1,s_2)}
+  {C\vdash \Pi x{:}A.B\Rightarrow s_3}\ ((s_1,s_2,s_3)\in\mathcal R)\ \text{(\termctor{Pi})}
+\and
+\inferrule{C\vdash A\ \mathsf{sort}\ s_1 \\ C,x{:}A\vdash B\ \mathsf{sort}\ s_2}
+  {C\vdash \Sigma x{:}A.B\Rightarrow \sigma(s_1,s_2)}\ \text{(\termctor{Sigma})}
 \and
 \inferrule{C\vdash A\ \mathsf{sort}\ s \\ C\vdash t\Leftarrow A \\ C\vdash u\Leftarrow A}
-  {C\vdash \Id_A(t,u)\Rightarrow\Prop}
+  {C\vdash \Id_A(t,u)\Rightarrow\Prop}\ \text{(\termctor{Id})}
 \and
 \inferrule{C\vdash A\ \mathsf{sort}\ s \\ C,x{:}A\vdash t\Rightarrow B}
-  {C\vdash \lambda x{:}A.t\Rightarrow \Pi x{:}A.B}
+  {C\vdash \lambda x{:}A.t\Rightarrow \Pi x{:}A.B}\ \text{(\termctor{Lam})}
 \and
 \inferrule{C\vdash A\ \mathsf{sort}\ s \\ C\vdash A\conv A' \\ C,x{:}A\vdash b\Leftarrow B[x/y] \\ x\notin\mathrm{FV}(B)\setminus\{y\}}
-  {C\vdash \lambda x{:}A.\,b\Leftarrow \Pi y{:}A'.\,B}
+  {C\vdash \lambda x{:}A.\,b\Leftarrow \Pi y{:}A'.\,B}\ \text{(\termctor{Lam})}
 \and
 \inferrule{C\vdash f\Rightarrow B_0 \\ B_0\conv \Pi x{:}A.B \\ C\vdash u\Leftarrow A}
-  {C\vdash f\,u\Rightarrow B[u/x]}
+  {C\vdash f\,u\Rightarrow B[u/x]}\ \text{(\termctor{App})}
 \and
 \inferrule{C\vdash t\Leftarrow A \\ C\vdash u\Leftarrow B[t/x]}
-  {C\vdash (t,u)\Leftarrow \Sigma x{:}A.B}
+  {C\vdash (t,u)\Leftarrow \Sigma x{:}A.B}\ \text{(\termctor{Pair})}
 \and
 \inferrule{C\vdash t\Rightarrow A \\ C\vdash u\Rightarrow B \\ x\notin\mathrm{FV}(A)\cup\mathrm{FV}(B)}
-  {C\vdash (t,u)\Rightarrow \Sigma x{:}A.B}
+  {C\vdash (t,u)\Rightarrow \Sigma x{:}A.B}\ \text{(\termctor{Pair})}
 \and
-\inferrule{C\vdash p\Rightarrow S_0 \\ S_0\conv \Sigma x{:}A.B}{C\vdash \fst\,p\Rightarrow A}
+\inferrule{C\vdash p\Rightarrow S_0 \\ S_0\conv \Sigma x{:}A.B}{C\vdash \fst\,p\Rightarrow A}\ \text{(\termctor{Fst})}
 \and
-\inferrule{C\vdash p\Rightarrow S_0 \\ S_0\conv \Sigma x{:}A.B}{C\vdash \snd\,p\Rightarrow B[\fst\,p/x]}
+\inferrule{C\vdash p\Rightarrow S_0 \\ S_0\conv \Sigma x{:}A.B}{C\vdash \snd\,p\Rightarrow B[\fst\,p/x]}\ \text{(\termctor{Snd})}
 \and
-\inferrule{C\vdash t\Leftarrow A \\ u\conv t \\ v\conv t}{C\vdash \refl\,t\Leftarrow \Id_A(u,v)}
+\inferrule{C\vdash t\Leftarrow A \\ u\conv t \\ v\conv t}{C\vdash \refl\,t\Leftarrow \Id_A(u,v)}\ \text{(\termctor{Refl})}
 \and
-\inferrule{C\vdash t\Rightarrow A}{C\vdash \refl\,t\Rightarrow \Id_A(t,t)}
+\inferrule{C\vdash t\Rightarrow A}{C\vdash \refl\,t\Rightarrow \Id_A(t,t)}\ \text{(\termctor{Refl})}
 \and
 \inferrule{C\vdash A\ \mathsf{sort}\ s \\ C\vdash t\Leftarrow A \\ C\vdash u[((\lambda z{:}A.z)\,t)/x]\Rightarrow B}
-  {C\vdash \mathsf{let}\ x{:}A=t\ \mathsf{in}\ u\Rightarrow B}
+  {C\vdash \mathsf{let}\ x{:}A=t\ \mathsf{in}\ u\Rightarrow B}\ \text{(\termctor{Let})}
 \and
-\inferrule{C\vdash t\Rightarrow A \\ A\conv B}{C\vdash t\Leftarrow B}
+\inferrule{C\vdash t\Rightarrow A \\ A\conv B}{C\vdash t\Leftarrow B}\ \text{(conversion; no constructor)}
 \end{mathpar}
 In $\lambda$-checking, $x$ is freshened via \code{openBinder} before substitution so outer variables
 of $B$ cannot be captured. In $\mathsf{let}$ (similarly in checking mode), substituting the typed
@@ -178,12 +185,12 @@ $\lambda p.\,\fst\,p$ and $\lambda p.\,\snd\,p$.
 Let $\ell_*(s)=0$ for $s\in\{\Prop,\Small m\}$ (or when computing large sort levels) and
 $\ell_*(\LargeType i)=i$.
 \begin{itemize}[nosep]
-\item \emph{Natural numbers:} $C\vdash \underline k\Rightarrow\Nat$ ($k\ge 0$);
+\item \emph{Natural numbers} (\termctor{NatLit}, \termctor{Succ}, \termctor{NatRec}): $C\vdash \underline k\Rightarrow\Nat$ ($k\ge 0$);
       $C\vdash \mathsf{succ}\,t\Rightarrow\Nat$ for $C\vdash t\Leftarrow\Nat$; and for
       $C\vdash P\Rightarrow \Pi z{:}\Nat.\,s$ ($s\in\mathcal S$), $C\vdash b_0\Leftarrow P\,\underline 0$,
       $C\vdash s_0\Leftarrow \Pi n{:}\Nat.\,P\,n\to P(\mathsf{succ}\,n)$ ($n\notin\mathrm{FV}(P)$),
       and $C\vdash t\Leftarrow\Nat$, $C\vdash \natrec(P,b_0,s_0,t)\Rightarrow P\,t$.
-\item \emph{Lists:} for $C\vdash A\ \mathsf{sort}\ s_A$,
+\item \emph{Lists} (\termctor{TList}, \termctor{Nil}, \termctor{Cons}, \termctor{ListRec}): for $C\vdash A\ \mathsf{sort}\ s_A$,
       $C\vdash \mathsf{List}(A)\Rightarrow \LargeType{\ell_*(s_A)}$,
       $C\vdash \mathsf{nil}(A)\Rightarrow \mathsf{List}(A)$,
       $C\vdash \mathsf{cons}(A,h,t)\Rightarrow \mathsf{List}(A)$ for $h\Leftarrow A$ and
@@ -191,20 +198,20 @@ $\ell_*(\LargeType i)=i$.
       $b_0\Leftarrow P(\mathsf{nil}(A))$,
       $s_0\Leftarrow \Pi h{:}A.\,\Pi t{:}\mathsf{List}(A).\,P\,t\to P(\mathsf{cons}(A,h,t))$, and
       $t\Leftarrow\mathsf{List}(A)$, $C\vdash \mathsf{listrec}(A,P,b_0,s_0,t)\Rightarrow P\,t$.
-\item \emph{Disjoint sums:} for $C\vdash A\ \mathsf{sort}\ s_A$ and $C\vdash B\ \mathsf{sort}\ s_B$,
+\item \emph{Disjoint sums} (\termctor{TSum}, \termctor{InL}, \termctor{InR}, \termctor{SumRec}): for $C\vdash A\ \mathsf{sort}\ s_A$ and $C\vdash B\ \mathsf{sort}\ s_B$,
       $C\vdash \mathsf{Sum}(A,B)\Rightarrow \LargeType{\max(\ell_*(s_A),\ell_*(s_B))}$, with
       injections $\mathsf{inl}(A,B,x)$ ($x\Leftarrow A$), $\mathsf{inr}(A,B,y)$ ($y\Leftarrow B$),
       and eliminator $\mathsf{sumrec}(A,B,P,l,r,t)\Rightarrow P\,t$ for
       $P:\mathsf{Sum}(A,B)\to s$, $l\Leftarrow \Pi x{:}A.\,P(\mathsf{inl}(A,B,x))$,
       $r\Leftarrow \Pi y{:}B.\,P(\mathsf{inr}(A,B,y))$, $t\Leftarrow\mathsf{Sum}(A,B)$.
-\item \emph{Binary trees:} for $C\vdash A\ \mathsf{sort}\ s_A$,
+\item \emph{Binary trees} (\termctor{TTree}, \termctor{Leaf}, \termctor{Branch}, \termctor{TreeRec}): for $C\vdash A\ \mathsf{sort}\ s_A$,
       $C\vdash \mathsf{Tree}(A)\Rightarrow \LargeType{\ell_*(s_A)}$, with constructors
       $\mathsf{leaf}(A,x)$ ($x\Leftarrow A$), $\mathsf{branch}(A,l,r)$
       ($l,r\Leftarrow\mathsf{Tree}(A)$), and recursor
       $\mathsf{treerec}(A,P,L,B_0,t)\Rightarrow P\,t$ for $P:\mathsf{Tree}(A)\to s$,
       $L\Leftarrow \Pi x{:}A.\,P(\mathsf{leaf}(A,x))$, and
       $B_0\Leftarrow \Pi l,r{:}\mathsf{Tree}(A).\,P\,l\to P\,r\to P(\mathsf{branch}(A,l,r))$.
-\item \emph{W-types (\#8226):} for $C\vdash A\ \mathsf{sort}\ s_A$ and
+\item \emph{W-types (\#8226)} (\termctor{TW}, \termctor{Sup}, \termctor{WRec}): for $C\vdash A\ \mathsf{sort}\ s_A$ and
       $C\vdash B\Rightarrow \Pi x{:}A.\,s_B$ ($s_B\in\mathcal S$),
       $C\vdash \mathsf{W}(A,B)\Rightarrow \LargeType{\max(\ell_*(s_A),\ell_*(s_B))}$,
       $C\vdash \mathsf{sup}(A,B,x_0,s_0)\Rightarrow \mathsf{W}(A,B)$ for $x_0\Leftarrow A$ and
@@ -227,7 +234,7 @@ dependent $J$ into computational universes:
 \inferrule{C\vdash A\ \mathsf{sort}\ s \\ C\vdash P\Leftarrow \Pi z{:}A.\,\Prop \\
            C\vdash x\Leftarrow A \\ C\vdash y\Leftarrow A \\
            C\vdash e\Leftarrow \Id_A(x,y) \\ C\vdash p\Leftarrow P\,x}
-          {C\vdash \mathsf{transport}(A,P,x,y,e,p)\Rightarrow P\,y}
+          {C\vdash \mathsf{transport}(A,P,x,y,e,p)\Rightarrow P\,y}\ \text{(\termctor{Transport})}
 \]
 This single eliminator yields closed proof terms (\code{VerifiedTheorems.derivedEqualityProofs})
 for substitution, symmetry, transitivity, and congruence over any $A:s$, $B:s'$, $P:A\to\Prop$,

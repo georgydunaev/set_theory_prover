@@ -28,6 +28,8 @@
 \newcommand{\snd}{\mathsf{snd}}
 \newcommand{\natrec}{\mathsf{natrec}}
 \newcommand{\code}[1]{\texttt{#1}}
+% A constructor of DependentSyntax.Term (program/mktd3/kernel/dependent_syntax.ML), as in mktd3_rules.tex.
+\newcommand{\termctor}[1]{\code{#1}}
 \newcommand{\conv}{\equiv}
 
 \title{Models of MKTD3}
@@ -89,6 +91,8 @@ $\ast=\emptyset$ for the unique proof witness of a true proposition ($1=\{\ast\}
 \llbracket\Small n\rrbracket = U_n = V_{\mu_n},\quad
 \llbracket\LargeType i\rrbracket = V_{\lambda_i}.
 \]
+(kernel constructors \termctor{TProp}, \termctor{TNat}, \termctor{TSet}, \termctor{TClass},
+\termctor{SmallUniverse} and \termctor{Universe}, in this order).
 Here $U_0 = V_{\mu_0}$ is the least Tarski universe of $M_\kappa$ (\indexentry{axm_tarski_universes},
 \indexentry{def_class_universe}) and $U_{n+1} = V_{\mu_{n+1}}$ is the least Tarski universe
 containing $U_n$. For any sort-checked type $A$, its element carrier $\mathrm{El}(\llbracket A\rrbracket)$
@@ -112,19 +116,19 @@ so false decodes to the empty carrier and true to the singleton $\{\ast\}$).
 
 \section{Denotation of types and terms, and soundness of conversion}
 
-Let $\rho$ assign to each local variable $(x{:}A)\in C$ an element
-$\rho(x)\in\mathrm{El}(\llbracket A\rrbracket_\rho)$, and suppose every postulated constant
+Let $\rho$ assign to each local variable (\termctor{Var}) $(x{:}A)\in C$ an element
+$\rho(x)\in\mathrm{El}(\llbracket A\rrbracket_\rho)$, and suppose every postulated constant (\termctor{Const})
 $(c{:}A)\in\Sigma_0$ is assigned an element $\llbracket c\rrbracket\in\mathrm{El}(\llbracket A\rrbracket)$
 (verified in Section~\ref{sec:constants}). Direct acyclic defined constants $c:=t$ denote
 $\llbracket t\rrbracket$. Every term whose type is a proposition ($A:\Prop$) denotes $\ast=\emptyset$.
 For non-propositional terms and type formers, $\llbracket\cdot\rrbracket_\rho$ is defined
 compositionally using ambient ZFC ordered pairs $(a,b)$:
 \begin{itemize}[nosep]
-\item \emph{Arithmetic:} $\llbracket\underline k\rrbracket=k\in\omega$,
+\item \emph{Arithmetic} (\termctor{NatLit}, \termctor{Succ}, \termctor{NatRec}): $\llbracket\underline k\rrbracket=k\in\omega$,
       $\llbracket\mathsf{succ}\,t\rrbracket=\llbracket t\rrbracket+1$, and
       $\llbracket\natrec(P,b_0,s_0,t)\rrbracket = r(\llbracket t\rrbracket)$ where
       $r(0)=\llbracket b_0\rrbracket$ and $r(k+1)=\llbracket s_0\rrbracket(k)(r(k))$.
-\item \emph{Dependent products:} if $B$ has sort $\Prop$, $\llbracket\Pi x{:}A.\,B\rrbracket_\rho = 1$
+\item \emph{Dependent products} (\termctor{Pi}, \termctor{Lam}, \termctor{App}): if $B$ has sort $\Prop$, $\llbracket\Pi x{:}A.\,B\rrbracket_\rho = 1$
       iff $\llbracket B\rrbracket_{\rho[x\mapsto a]}=1$ for all
       $a\in\mathrm{El}(\llbracket A\rrbracket_\rho)$, and $0$ otherwise; if $B$ has a computational
       sort, it is the ZFC set of dependent functions $f$ on
@@ -132,16 +136,16 @@ compositionally using ambient ZFC ordered pairs $(a,b)$:
       $f(a)\in\mathrm{El}(\llbracket B\rrbracket_{\rho[x\mapsto a]})$. For data functions,
       $\llbracket\lambda x{:}A.\,t\rrbracket_\rho = (a\mapsto\llbracket t\rrbracket_{\rho[x\mapsto a]})$
       and $\llbracket f\,u\rrbracket_\rho = \llbracket f\rrbracket_\rho(\llbracket u\rrbracket_\rho)$.
-\item \emph{Dependent sums:} if both $A$ and $B$ have sort $\Prop$,
+\item \emph{Dependent sums} (\termctor{Sigma}, \termctor{Pair}, \termctor{Fst}, \termctor{Snd}): if both $A$ and $B$ have sort $\Prop$,
       $\llbracket\Sigma x{:}A.\,B\rrbracket_\rho = 1$ iff both equal $1$, else $0$; otherwise
       $\{(a,b)\mid a\in\mathrm{El}(\llbracket A\rrbracket_\rho),\
       b\in\mathrm{El}(\llbracket B\rrbracket_{\rho[x\mapsto a]})\}$, with
       $\llbracket(t,u)\rrbracket=(\llbracket t\rrbracket,\llbracket u\rrbracket)$ and ambient
       projections for $\fst,\snd$.
-\item \emph{Identity:} $\llbracket\Id_A(t,u)\rrbracket_\rho = 1$ if
+\item \emph{Identity} (\termctor{Id}, \termctor{Refl}, \termctor{Transport}): $\llbracket\Id_A(t,u)\rrbracket_\rho = 1$ if
       $\llbracket t\rrbracket_\rho = \llbracket u\rrbracket_\rho$ and $0$ otherwise; both
       $\refl\,t$ and $\mathsf{transport}(A,P,x,y,e,p)$ inhabit $\Prop$-types and denote $\ast$.
-\item \emph{Lists, sums, and binary trees:} $\llbracket\mathsf{List}(A)\rrbracket$ is the set of
+\item \emph{Lists, sums, and binary trees} (\termctor{TList}, \termctor{Nil}, \termctor{Cons}, \termctor{ListRec}, \termctor{TSum}, \termctor{InL}, \termctor{InR}, \termctor{SumRec}, \termctor{TTree}, \termctor{Leaf}, \termctor{Branch}, \termctor{TreeRec}): $\llbracket\mathsf{List}(A)\rrbracket$ is the set of
       finite sequences over $\mathrm{El}(\llbracket A\rrbracket)$ ($\mathsf{nil}=\langle\rangle$,
       $\mathsf{cons}$ prepends, $\mathsf{listrec}$ recurses on length);
       $\llbracket\mathsf{Sum}(A,B)\rrbracket = (\{0\}\times\mathrm{El}(\llbracket A\rrbracket))\cup(\{1\}\times\mathrm{El}(\llbracket B\rrbracket))$
@@ -149,7 +153,7 @@ compositionally using ambient ZFC ordered pairs $(a,b)$:
       $\llbracket\mathsf{Tree}(A)\rrbracket = \bigcup_{n\in\omega} T_n$ with
       $T_0=\{0\}\times\mathrm{El}(\llbracket A\rrbracket)$ and
       $T_{n+1}=T_n\cup(\{1\}\times(T_n\times T_n))$ ($\mathsf{treerec}$ recurses on minimal depth).
-\item \emph{W-types:} for $\mathsf{W}(A,B)$ at universe cardinal $\lambda\in\{\mu_m,\lambda_i\}$,
+\item \emph{W-types} (\termctor{TW}, \termctor{Sup}, \termctor{WRec}): for $\mathsf{W}(A,B)$ at universe cardinal $\lambda\in\{\mu_m,\lambda_i\}$,
       define transfinite stages $W_0=\emptyset$,
       $W_{\alpha+1}=W_\alpha\cup\{(a,f)\mid a\in\mathrm{El}(\llbracket A\rrbracket),\
       f:\mathrm{El}(\llbracket B\rrbracket(a))\to W_\alpha\}$, and
@@ -160,7 +164,7 @@ compositionally using ambient ZFC ordered pairs $(a,b)$:
       closed under $\llbracket\mathsf{sup}(A,B,x_0,s_0)\rrbracket = (\llbracket x_0\rrbracket,\llbracket s_0\rrbracket)$
       with $W_\lambda\subseteq V_\lambda$, and $\mathsf{wrec}$ is defined by transfinite recursion
       $r((a,f))=\llbracket e\rrbracket(a)(f)(r\circ f)$ on minimal stage rank.
-\item \emph{Local binding:}
+\item \emph{Local binding} (\termctor{Let}):
       $\llbracket\mathsf{let}\ x{:}A=t\ \mathsf{in}\ u\rrbracket_\rho = \llbracket u\rrbracket_{\rho[x\mapsto\llbracket t\rrbracket_\rho]}$.
 \end{itemize}
 Strong inaccessibility of each $\lambda_i$ (and $\mu_m$) ensures that dependent function spaces,
@@ -264,14 +268,14 @@ particular, no closed term checks against $\modellink{MKTD3/symbols/False.html}{
 $\Sigma_0$.
 \end{theorem}
 \begin{proof}
-By structural induction on the typing derivation. Variables and constants hold by typedness of
-$\rho$ and Section~\ref{sec:constants}; sorts, base types, smallness and one-way subsumption by
-Section~1; $\Pi$, $\Sigma$, $\lambda$, application, pairs and projections by the function-space and
+By structural induction on the typing derivation. Variables and constants (\termctor{Var}, \termctor{Const}) hold by typedness of
+$\rho$ and Section~\ref{sec:constants}; sorts and base types (\termctor{TProp}, \termctor{TSet}, \termctor{TClass}, \termctor{TNat}, \termctor{Universe}, \termctor{SmallUniverse}), smallness and one-way subsumption by
+Section~1; $\Pi$, $\Sigma$, $\lambda$, application, pairs and projections (\termctor{Pi}, \termctor{Sigma}, \termctor{Lam}, \termctor{App}, \termctor{Pair}, \termctor{Fst}, \termctor{Snd}) by the function-space and
 Cartesian-product clauses together with the semantic substitution lemma and strong-inaccessibility
-closure; $\refl$ and $\mathsf{transport}$ because semantic conversion gives
+closure; $\Id$-formation (\termctor{Id}) because $\llbracket\Id_A(t,u)\rrbracket_\rho\in\{0,1\}=\llbracket\Prop\rrbracket$; $\refl$ and $\mathsf{transport}$ (\termctor{Refl}, \termctor{Transport}) because semantic conversion gives
 $\llbracket u\rrbracket=\llbracket v\rrbracket$ and $\llbracket P\,x\rrbracket=\llbracket P\,y\rrbracket$,
-each inhabited by $\ast$; the five recursors and constructors by induction on $\omega$, list length,
-sum tag, tree depth, and W-stage ordinal $\alpha<\lambda$; $\mathsf{let}$ by the substitution lemma
+each inhabited by $\ast$; the five recursors and constructors (\termctor{NatLit}, \termctor{Succ}, \termctor{NatRec}, \termctor{TList}, \termctor{Nil}, \termctor{Cons}, \termctor{ListRec}, \termctor{TSum}, \termctor{InL}, \termctor{InR}, \termctor{SumRec}, \termctor{TTree}, \termctor{Leaf}, \termctor{Branch}, \termctor{TreeRec}, \termctor{TW}, \termctor{Sup}, \termctor{WRec}) by induction on $\omega$, list length,
+sum tag, tree depth, and W-stage ordinal $\alpha<\lambda$; $\mathsf{let}$ (\termctor{Let}) by the substitution lemma
 under the typed extension $\rho[x\mapsto\llbracket t\rrbracket_\rho]$; and conversion checking
 because $A\conv B$ implies $\llbracket A\rrbracket_\rho=\llbracket B\rrbracket_\rho$. Since
 $\mathrm{El}(\llbracket\code{False}\rrbracket)=\mathrm{El}(0)=\emptyset$, no closed term can inhabit
@@ -287,6 +291,6 @@ strong normalization (which fails for unrestricted membership rewrites and remai
 acyclic core via CIC translation, \#8156), nor does it provide a machine-checked proof that the SML
 implementation \sourcefile{program/mktd3/kernel/dependent_typechecker.ML}{dependent\_typechecker.ML} and
 the \code{.nbg} elaborator implement the mathematical specification without discrepancy
-(\code{docs/EVIDENCE\_REGISTER.txt}).
+(\code{docs/generated/EVIDENCE\_REGISTER.txt}).
 
 \end{document}
