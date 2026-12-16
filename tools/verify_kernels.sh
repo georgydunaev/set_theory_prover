@@ -19,6 +19,7 @@
 #   3. MKTD3 chain loads: all theorem records, context well-formedness, eliminable postulates,
 #      nbg_compiler, variant_bridge
 #   3b. MKTD3 assistant (higher_order_assistant.ML): .nbg programs, bridge, TProp cross-check
+#   3c. MKTD3 theory export reads back to the same statements and proofs (PLAN 11 step 2, #8420)
 #   4. MKTD3 formation-rule slice (tests/sml_slices/slice_e_mktd3_formation_rules.ML)
 #   5. regenerate docs/generated/MKTD3_AXIOM_FOOTPRINT.txt (fails only if the generator fails)
 #   5c/5d. SML strings contain no Unicode / character codes and no HTML tags (tests/)
@@ -177,6 +178,12 @@ if (cd "${PROG}" && timeout 110 poly -q --maxheap 1500 --use "${TMP}/m2.ML" </de
 step "3b. MKTD3 assistant (.nbg, bridge, elaboration)"
 if (cd "${REPO}" && timeout 110 poly -q --maxheap 1500 --use program/mktd3/assistant.ML </dev/null > "${TMP}/ho.log" 2>&1) \
    && ! grep -q "^\[FAIL\]" "${TMP}/ho.log" && grep -q "Cross-checked .* well-formed TProp" "${TMP}/ho.log"; then ok; else bad "${TMP}/ho.log"; fi
+
+# [WHY] Not tools/mktd3_theory_export.sh: it takes build/kernel-gate.lock, which this gate holds.
+step "3c. MKTD3 theory export reads back (PLAN 11 step 2, #8420)"
+if (cd "${PROG}" && OBELISK_THEORY_EXPORT="${TMP}/theory_export.txt" timeout 110 poly -q --maxheap 1500 \
+      --use mktd3/theories/check_theory_roundtrip.ML </dev/null > "${TMP}/roundtrip.log" 2>&1) \
+   && grep -q "^ROUNDTRIP_OK " "${TMP}/roundtrip.log"; then ok; else bad "${TMP}/roundtrip.log"; fi
 
 # 4. formation-rule slice
 step "4. MKTD3 formation-rule slice"

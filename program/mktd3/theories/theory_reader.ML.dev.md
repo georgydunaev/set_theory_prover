@@ -1,0 +1,34 @@
+# theory_reader.ML
+
+Reads MKTD3 theory-file text into `DependentSyntax.Term` values (PLAN 11 step 2, #8420). The text
+is what `export_theory_file.ML` prints; terms are printed by `DependentSyntax.termToString`.
+
+## Grammar
+
+```
+theory  ::= { "Thm" NAME ":" term ":=" term ";" }
+term    ::= NUM | WORD | "LargeType" NUM | "SmallType" NUM
+          | "let" "val" NAME ":" term "=" term "in" term "end"
+          | "(" inner ")"
+inner   ::= "Pi" "(" NAME ":" term ")" "->" term
+          | "Sigma" "(" NAME ":" term ")" "*" term
+          | "fn" "(" NAME ":" term ")" "=>" term
+          | KEYWORD term ... term          (the arity of KEYWORD, TheoryReader.keywordArity)
+          | term "," term                  (pair)
+          | term term                      (application)
+```
+
+A word is `[A-Za-z0-9_'%]+`; a word of digits only is a number. A line that starts with `#` is a
+comment. The names `Prop`, `Class`, `Nat` are the sorts; `Set` is the constant `Set`.
+
+## Invariants
+
+- The reader inverts `termToString`: for every record of `VerifiedTheorems.allTheorems`, reading
+  the export gives the record's name, statement and proof term, in order. Checked by
+  `check_theory_roundtrip.ML` (`tools/mktd3_theory_export.sh --check`, gate step 3c).
+- Scope first: a word bound by an enclosing `Pi`, `Sigma`, `fn` or `let` is `Var`, even when it
+  spells a keyword or a sort (the library binds a variable `W`); an unbound word is a sort, a
+  keyword or `Const`. The bound variable of `let` scopes over the body only, as in `termToString`.
+- `termToString` prints the sort `TSet` and the constant `Set` alike. No library term uses
+  `TSet`, so the reader returns `Const "Set"`; a record with `TSet` fails the round trip.
+- The reader is not trusted: it builds terms, and the kernel checks them.

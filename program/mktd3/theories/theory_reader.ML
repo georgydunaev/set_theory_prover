@@ -1,0 +1,247 @@
+(**
+  set_theory_prover/program/mktd3/theories/theory_reader.ML
+  PLAN 11 step 2 (#8420): read MKTD3 theory-file text back into DependentSyntax.Term values.
+  The text is that of the step-1 export (export_theory_file.ML): blocks
+      Thm NAME : TERM
+        := TERM;
+  with TERM printed by DependentSyntax.termToString. Grammar and invariants:
+  theory_reader.ML.dev.md. Checked against the printer for every record by
+  check_theory_roundtrip.ML (tools/mktd3_theory_export.sh --check).
+
+  [WHY] The reader is untrusted: it only builds terms, and the kernel checks them as it checks the
+  SML records. It inverts termToString exactly, so it has no notation of its own.
+  [WHY] termToString prints a variable and a constant the same way; a name bound by an enclosing
+  Pi, Sigma, fn or let is read as Var, any other name as Const.
+  [WHY] termToString prints the sort TSet and the constant Set (the predicate "is a set") both as
+  Set. No library term uses TSet, so Set is read as Const "Set"; a term with TSet does not come
+  back, and the round trip reports it.
+  [WHY] termToString reserves no word: a binder may name its variable W or Set. So scope comes
+  first: a bound word is a variable, also where it spells a keyword or a sort; a word in the
+  place of a binder's name is a name.
+**)
+
+structure TheoryReader =
+struct
+  open DependentSyntax
+
+  exception TheoryReadError of string
+
+  datatype Token =
+      LPar | RPar | Comma | Colon | Assign | Arrow | DArrow | Star | Equals | Semi
+    | Word of string
+    | Num of int
+
+  fun tokenText (t : Token) : string =
+    case t of
+        LPar => "(" | RPar => ")" | Comma => "," | Colon => ":" | Assign => ":="
+      | Arrow => "->" | DArrow => "=>" | Star => "*" | Equals => "=" | Semi => ";"
+      | Word w => w | Num n => Int.toString n
+
+  fun isNameChar (c : char) : bool =
+    Char.isAlphaNum c orelse c = #"_" orelse c = #"'" orelse c = #"%"
+
+  fun allDigits (s : string) : bool = List.all Char.isDigit (String.explode s)
+
+  (* Lines that start with # are comments. *)
+  fun tokenize (text : string) : Token vector =
+    let
+      val n = String.size text
+      fun at i = String.sub (text, i)
+      fun skipLine i = if i >= n orelse at i = #"\n" then i else skipLine (i + 1)
+      fun word i j = if j < n andalso isNameChar (at j) then word i (j + 1) else j
+      fun go i lineStart acc =
+        if i >= n then Vector.fromList (List.rev acc)
+        else
+          let val c = at i
+          in
+            if c = #"\n" then go (i + 1) true acc
+            else if Char.isSpace c then go (i + 1) lineStart acc
+            else if c = #"#" andalso lineStart then go (skipLine i) true acc
+            else if c = #"(" then go (i + 1) false (LPar :: acc)
+            else if c = #")" then go (i + 1) false (RPar :: acc)
+            else if c = #"," then go (i + 1) false (Comma :: acc)
+            else if c = #"*" then go (i + 1) false (Star :: acc)
+            else if c = #";" then go (i + 1) false (Semi :: acc)
+            else if c = #":" then
+              if i + 1 < n andalso at (i + 1) = #"=" then go (i + 2) false (Assign :: acc)
+              else go (i + 1) false (Colon :: acc)
+            else if c = #"=" then
+              if i + 1 < n andalso at (i + 1) = #">" then go (i + 2) false (DArrow :: acc)
+              else go (i + 1) false (Equals :: acc)
+            else if c = #"-" andalso i + 1 < n andalso at (i + 1) = #">" then
+              go (i + 2) false (Arrow :: acc)
+            else if isNameChar c then
+              let
+                val j = word i i
+                val s = String.substring (text, i, j - i)
+                val tok = if allDigits s then Num (valOf (Int.fromString s)) else Word s
+              in go j false (tok :: acc) end
+            else raise TheoryReadError ("unexpected character " ^ String.str c ^
+                                        " at offset " ^ Int.toString i)
+          end
+    in go 0 true [] end
+
+  (* Keywords that start a parenthesised form, with their number of arguments. *)
+  val keywordArity : (string * int) list =
+    [("Sum", 2), ("inl", 3), ("inr", 3), ("sum_rec", 6), ("Tree", 1), ("leaf", 2),
+     ("branch", 3), ("W", 2), ("sup", 4), ("wrec", 5), ("tree_rec", 5), ("List", 1),
+     ("nil", 1), ("cons", 3), ("list_rec", 5), ("succ", 1), ("Id", 3), ("fst", 1),
+     ("snd", 1), ("transport", 6), ("refl", 1), ("nat_rec", 4)]
+
+  fun lookup (k : string) (l : (string * int) list) : int option =
+    case List.find (fn (k', _) => k' = k) l of SOME (_, a) => SOME a | NONE => NONE
+
+  fun build (k : string) (args : Term list) : Term =
+    case (k, args) of
+        ("Sum", [a, b]) => TSum (a, b)
+      | ("inl", [a, b, x]) => InL (a, b, x)
+      | ("inr", [a, b, x]) => InR (a, b, x)
+      | ("sum_rec", [a, b, p, l, r, v]) => SumRec (a, b, p, l, r, v)
+      | ("Tree", [a]) => TTree a
+      | ("leaf", [a, x]) => Leaf (a, x)
+      | ("branch", [a, l, r]) => Branch (a, l, r)
+      | ("W", [a, b]) => TW (a, b)
+      | ("sup", [a, b, x, s]) => Sup (a, b, x, s)
+      | ("wrec", [a, b, p, e, t]) => WRec (a, b, p, e, t)
+      | ("tree_rec", [a, p, l, b, t]) => TreeRec (a, p, l, b, t)
+      | ("List", [a]) => TList a
+      | ("nil", [a]) => Nil a
+      | ("cons", [a, h, t]) => Cons (a, h, t)
+      | ("list_rec", [a, p, b, s, t]) => ListRec (a, p, b, s, t)
+      | ("succ", [n]) => Succ n
+      | ("Id", [a, x, y]) => Id (a, x, y)
+      | ("fst", [e]) => Fst e
+      | ("snd", [e]) => Snd e
+      | ("transport", [a, p, x, y, e, px]) => Transport (a, p, x, y, e, px)
+      | ("refl", [x]) => Refl x
+      | ("nat_rec", [p, b, s, t]) => NatRec (p, b, s, t)
+      | _ => raise TheoryReadError ("keyword " ^ k ^ " with a wrong number of arguments")
+
+  (* Words that are never names: termToString prints them for constructors. *)
+  val reserved =
+    ["Prop", "Class", "Nat", "let", "val", "in", "end", "Pi", "Sigma", "fn", "Thm",
+     largeTypeWord, smallTypeWord] @ List.map #1 keywordArity
+
+  fun isReserved (w : string) : bool = List.exists (fn r => r = w) reserved
+
+  (* A parser over a token vector; pos is the index of the next token. *)
+  fun parser (toks : Token vector) =
+    let
+      val pos = ref 0
+      fun peek () = if !pos < Vector.length toks then SOME (Vector.sub (toks, !pos)) else NONE
+      fun next () =
+        case peek () of
+            SOME t => (pos := !pos + 1; t)
+          | NONE => raise TheoryReadError "unexpected end of text"
+      fun fail what =
+        raise TheoryReadError ("expected " ^ what ^ " at token " ^ Int.toString (!pos) ^
+                               (case peek () of SOME t => " (found " ^ tokenText t ^ ")"
+                                              | NONE => " (end of text)"))
+      fun expect (t : Token) = if peek () = SOME t then ignore (next ()) else fail (tokenText t)
+      fun expectWord (w : string) = if peek () = SOME (Word w) then ignore (next ()) else fail w
+      fun name () = case next () of Word w => w | _ => (pos := !pos - 1; fail "a name")
+      fun isBound (bound : string list) (w : string) = List.exists (fn b => b = w) bound
+      fun number () = case next () of Num n => n | _ => (pos := !pos - 1; fail "a number")
+
+      (* term : a name, a number, a sort, LargeType/SmallType n, let ... end, or ( inner ) *)
+      fun term (bound : string list) : Term =
+        case next () of
+            Num n => NatLit n
+          | Word w =>
+              if isBound bound w then Var w else wordTerm bound w
+          | LPar => let val t = inner bound in expect RPar; t end
+          | _ => (pos := !pos - 1; fail "a term")
+
+      (* a word that is not bound: a sort, LargeType/SmallType n, let ... end, or a constant *)
+      and wordTerm (bound : string list) (w : string) : Term =
+        case w of
+            "Prop" => TProp
+          | "Class" => TClass
+          | "Nat" => TNat
+          | "let" =>
+              let
+                val _ = expectWord "val"
+                val x = name ()
+                val _ = expect Colon
+                val ty = term bound
+                val _ = expect Equals
+                val e1 = term bound
+                val _ = expectWord "in"
+                val e2 = term (x :: bound)
+                val _ = expectWord "end"
+              in Let (x, ty, e1, e2) end
+          | _ =>
+              if w = largeTypeWord then Universe (number ())
+              else if w = smallTypeWord then SmallUniverse (number ())
+              else if isReserved w then (pos := !pos - 1; fail "a term")
+              else Const w
+
+      (* the inside of a parenthesised term *)
+      and inner (bound : string list) : Term =
+        case peek () of
+            SOME (Word w) => if isBound bound w then pairOrApp bound else head bound w
+          | _ => pairOrApp bound
+
+      (* a parenthesised term that starts with an unbound word: a binder, a keyword form, or a
+         pair or application whose first term is that word *)
+      and head (bound : string list) (w : string) : Term =
+        case w of
+            "Pi" => binder bound Arrow Pi
+          | "Sigma" => binder bound Star Sigma
+          | "fn" => binder bound DArrow Lam
+          | _ =>
+              (case lookup w keywordArity of
+                   SOME n => (ignore (next ()); build w (List.tabulate (n, fn _ => term bound)))
+                 | NONE => pairOrApp bound)
+
+      (* Pi (x : A) -> B, Sigma (x : A) * B, fn (x : A) => e; x is bound in the body *)
+      and binder bound (sep : Token) (mk : string * Term * Term -> Term) : Term =
+        let
+          val _ = next ()
+          val _ = expect LPar
+          val x = name ()
+          val _ = expect Colon
+          val a = term bound
+          val _ = expect RPar
+          val _ = expect sep
+          val b = term (x :: bound)
+        in mk (x, a, b) end
+
+      (* (e1, e2) or (e1 e2) *)
+      and pairOrApp bound : Term =
+        let val e1 = term bound
+        in
+          if peek () = SOME Comma then (ignore (next ()); Pair (e1, term bound))
+          else App (e1, term bound)
+        end
+
+      (* theory : { Thm NAME : TERM := TERM ; } *)
+      fun theory () : (string * Term * Term) list =
+        let
+          fun loop acc =
+            case peek () of
+                NONE => List.rev acc
+              | SOME _ =>
+                  let
+                    val _ = expectWord "Thm"
+                    val n = case next () of Word w => w | _ => (pos := !pos - 1; fail "a theorem name")
+                    val _ = expect Colon
+                    val st = term []
+                    val _ = expect Assign
+                    val pr = term []
+                    val _ = expect Semi
+                  in loop ((n, st, pr) :: acc) end
+        in loop [] end
+
+      fun wholeTerm () : Term =
+        let val t = term [] in if peek () = NONE then t else fail "end of text" end
+    in
+      {theory = theory, term = wholeTerm}
+    end
+
+  (* The blocks of a theory file: name, statement, proof, in order. *)
+  fun readTheory (text : string) : (string * Term * Term) list = #theory (parser (tokenize text)) ()
+
+  (* One closed term, as printed by termToString. *)
+  fun readTerm (text : string) : Term = #term (parser (tokenize text)) ()
+end;
