@@ -121,7 +121,7 @@ written `∀(𝒲 : Theory). …`; there is no constant for an arbitrary theory.
   inaccessible cardinals, the sets V_κ with the subsets of V_κ as classes form one. Then the
   assumption follows from the consistency of ZFC with such a cardinal, which is itself assumed.
 - *To be proved on paper and reviewed:* soundness of every rule for every admissible structure
-  (AstraTasks ASTRA-03), and the existence claim above. Together they give relative consistency:
+  (#8334), and the existence claim above. Together they give relative consistency:
   if ZFC with such a cardinal is consistent, the kernel does not derive `(ℱ, [] ⊢ ⊥)`.
 - *Limits of the claim:* Gödel II concerns self-consistency for a sufficiently strong,
   consistent, effectively axiomatised theory with an appropriate arithmetised provability

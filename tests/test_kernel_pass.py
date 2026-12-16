@@ -113,7 +113,7 @@ class KernelPassTests(unittest.TestCase):
     def test_unrelated_document_edit_does_not_invalidate(self):
         self.pass_gate()
         self.write("docs/report", "changed")
-        self.write("AstraTasks/pending", "independent work")
+        self.write("docs/pending", "independent work")
         kp.validate(self.repo)
 
     def test_symlink_sources_rejected(self):

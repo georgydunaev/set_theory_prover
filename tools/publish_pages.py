@@ -258,7 +258,7 @@ if __name__ == "__main__":
     parser.add_argument("stage", type=Path)
     parser.add_argument("root", type=Path)
     args = parser.parse_args()
-    # [WHY] tickets/local-2026-12-09-page-publication-space: a full disk while preparing the
+    # [WHY] A full disk while preparing the
     # pages lost a 10-minute render. The stage is kept on any failure, and the message says how
     # to publish it again without Poly/ML; the site is only changed after preparation succeeded.
     try:

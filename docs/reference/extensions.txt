@@ -27,7 +27,7 @@ abbreviations, not statements:
   - types as predicates on classes (∀(x : A) φ abbreviates ∀x (A(x) → φ); Emb in the sources).
 What these need is one argument for each mechanism, not one per use: a checked definition is
 conservative, and the notation translates away with derivability preserved in both directions
-(AstraTasks/ASTRA-04). Until it is written, that argument is an open obligation of the core.
+(#8335). Until it is written, that argument is an open obligation of the core.
 Implementing the core correctly is the minimal programme of Obelisk.
 
 The kernel decides in one place which rules are core: Thm.rule_principle
@@ -81,7 +81,7 @@ Reflection rules Omnis and Credo
   (docs/reference/models/mktd1_model.tex, lemma "Instances of a plain derivation"). Credo on a statement that
   is not in ℱ needs a statement without such variables. What remains is that the literal reading of
   Holds is well-defined (the two conditions in the article's section "Semantics") and the soundness
-  proof as a whole (AstraTasks ASTRA-03).
+  proof as a whole (#8334).
 
 Syntactic predicates inside formulas
   FV, IFV, CtxIFV, FFI and NFV state facts about free variables and substitution as formulas,

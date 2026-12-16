@@ -35,20 +35,20 @@ for every entry with a kernel proof. MKTD3 assumes a different set of postulates
 Next steps. The cardinal order is derived from global choice (thm_card_less_order, 2026-12-12,
 #8243). The principles beyond the core are listed in docs/reference/extensions.txt; the field
 principles_used shows which verified theorems use one. The argument that the definition
-mechanisms are conservative is open (AstraTasks/ASTRA-04).
+mechanisms are conservative is open (#8335).
 
 How to tell it is achieved.
   - FACTBOOK section 3 and mktd1_model.tex list the core axioms separately, and the decision on
     global choice is recorded in docs/decided/decisions.txt.
   - generated/theory_db.json has, for every entry, the principles beyond the core that its proof
     uses; the field is computed from the proof, not written by hand.
-  - One written argument shows that the definition mechanisms are conservative (ASTRA-04).
+  - One written argument shows that the definition mechanisms are conservative (#8335).
   - The basic theorems of the book's class-theory chapters (extensionality, pairs of sets,
     functions, ordinals, omega, transfinite recursion, universes) have the status "Verified"
     and use no principle beyond the core.
   - The same core list appears in MKTD3 (goal 4).
 
-Tickets: #8114; AstraTasks ASTRA-04.
+Tickets: #8114; #8335.
 
 
 2. EVIDENCE THAT THE KERNELS CHECK CORRECTLY, WITH ITS LIMITS STATED
@@ -105,7 +105,7 @@ How to tell it is achieved.
     (c), and "intended model" always means a fixed admissible structure (done in the text on
     2026-11-30; it stays a check for every later edit).
   - Each model article has a section with the soundness argument of (a), covering every rule
-    and axiom, read by a second reader (AstraTasks ASTRA-02, ASTRA-03).
+    and axiom, read by a second reader (#8333, #8334).
   - The evidence register (#8125) has a row for every kernel rule and every extension, naming
     its evidence or saying "none yet", and no page claims more than the register shows.
   - Every commit that touches program/ has a passing gate, every site export has a
@@ -114,7 +114,7 @@ How to tell it is achieved.
   - Each Lean 4 check names what it models, what it proves, and how the model was compared with
     the code (for example differential tests on the same inputs).
 
-Tickets: #8124, #8125, #8116, #8180, #8181, #8182; AstraTasks ASTRA-02, ASTRA-03, ASTRA-04.
+Tickets: #8124, #8125, #8116, #8180, #8181, #8182; #8333, #8334, #8335.
 
 
 3. A CLEAR AND SMALL TYPE THEORY
@@ -144,7 +144,7 @@ How to tell it is achieved.
   - Reader test: a logician who has not seen the code writes down the rules of each calculus
     from the article alone; every disagreement with the code becomes a ticket.
 
-Tickets: #8115; AstraTasks ASTRA-01, ASTRA-05, ASTRA-07.
+Tickets: #8115; #8332, #8336, #8345.
 
 
 4. ONE THEORY IN TWO FORMAL SYSTEMS

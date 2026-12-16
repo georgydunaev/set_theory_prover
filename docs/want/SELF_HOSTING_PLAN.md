@@ -97,10 +97,10 @@ settled. Track the obligations for the rest of the calculus separately.
   of the assistant's own consistency.
 
 Relevant existing obligations:
-[reflective semantics](../../tickets/local-2026-12-03-reflective-model-well-foundedness.md),
-[MKTD3 postulates](../../tickets/local-2026-12-03-mktd3-semantic-postulate-validation.md),
-[elaboration fidelity](../../tickets/local-2026-12-03-bridge-source-target-fidelity.md),
-[product carriers](../../tickets/local-2026-12-03-product-model-scope.md).
+reflective semantics (#8300),
+MKTD3 postulates,
+elaboration fidelity (#8280),
+product carriers (#8296).
 
 Acceptance: the exact subset selected for hosting has a documented semantic
 contract and explicit assumptions. Full reflective MKTD1 is blocked on its

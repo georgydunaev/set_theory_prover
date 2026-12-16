@@ -1,9 +1,0 @@
-# Ticket 8107 — Polish pass: standalone pages, wording, duplications
-
-**Project:** set_theory_prover
-**Importance:** 7/10
-**State:** opened
-**Labels:** batch:operator-2026-11-28b, step:4, repo:set_theory_prover
-
-## Description
-Operator 2026-11-28 (item 4): continue polishing; bring structure where needed; better wording; look at standalone entry and symbol pages for unfortunate wordings and duplications and resolve them. Record each concrete change in the commit messages.

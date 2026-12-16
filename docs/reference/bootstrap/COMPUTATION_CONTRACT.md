@@ -68,7 +68,7 @@ attempting infinite saturation. The regression suite checks that case.
 
 A strong-normalization/canonicity theorem must instead specify a pure calculus
 and allowed signatures, and exclude this unrestricted delta relation. The
-[metatheory ticket](../../tickets/local-2026-12-03-normalization-metatheory.md)
+metatheory ticket (#8295)
 remains open for that proof. Tests, the finite budget, and the following
 constructor descriptions do not discharge it.
 
@@ -116,7 +116,7 @@ on a negative argument to a fully applied entry. A zero-argument entry is an
 SML value. The target uses `IntInf` for arithmetic. `OBELISK_ODL_FUEL` is a positive
 decimal budget for source normalization. Native execution uses the host's time
 and memory. Differential tests compare executions. The
-[preservation ticket](../../tickets/local-2026-12-05-numeric-extraction-preservation.md)
+preservation ticket (#8318)
 records the remaining proof obligation.
 
 ### Agreement for the simply typed residual fragment
