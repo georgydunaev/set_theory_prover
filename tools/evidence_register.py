@@ -33,7 +33,15 @@ THEOREMS = ROOT / "program" / "mktd1" / "kernel" / "07_theorems.ML"
 SYNTAX = ROOT / "program" / "mktd3/kernel/dependent_syntax.ML"
 SLICES = ROOT / "tests" / "sml_slices"
 LIB1 = ROOT / "program" / "mktd1" / "library"
-LIB2 = sorted((ROOT / "program" / "mktd3").glob("library_*.ML"))
+LIB2 = sorted((ROOT / "program" / "mktd3" / "library").glob("*.ML"))
+NBGT_KERNEL = ROOT / "program" / "nbgt" / "nbgt_kernel.ML"
+BASE_KERNEL = ROOT / "program" / "base" / "base_kernel.ML"
+PAPERS = ROOT / "docs" / "reference"
+# [WHY] #8410: a rule is located in the papers only where a naming macro writes it, so that short
+# names (MKTD3 "In", "Pi") are not found in ordinary words.
+NAMING = r"\\(?:code|mathsf|proofctor|texttt|textsf|mathrm)\{"
+SECTION = re.compile(r"\\(?:section|subsection)\*?\{([^}]*)\}")
+SOUNDNESS_TITLE = re.compile(r"sound|valid", re.I)
 OUT = ROOT / "docs" / "generated" / "EVIDENCE_REGISTER.txt"
 
 LEAN1 = "formal/lean/ObeliskModels/MKTD1/"
@@ -81,6 +89,59 @@ SELF = {
     ("MKTD3", "Transport"): "pst_eq_subst, pst_eq_sym, pst_eq_trans are closed terms built with it "
                             "(VerifiedTheorems.derivedEqualityProofs, slice ae)",
 }
+
+
+def paper(system, kind):
+    """(path, text after begin{document}, comments removed) of a reference paper, or None."""
+    path = PAPERS / kind / ("%s_%s.tex" % (system.lower(), "rules" if kind == "rules" else "model"))
+    if not path.exists():
+        return None
+    text = re.sub(r"(?<!\\)%.*", "", path.read_text(encoding="utf-8"))
+    return path, text[text.find("\\begin{document}") + 1:]
+
+
+def sections_naming(name, pap):
+    if pap is None:
+        return []
+    text = pap[1]
+    forms = sorted({name, name.replace("_", "\\_")}, key=len, reverse=True)
+    pat = re.compile(NAMING + "(?:" + "|".join(re.escape(f) for f in forms) + r")\}")
+    heads = [(m.start(), " ".join(m.group(1).split())) for m in SECTION.finditer(text)]
+    out = []
+    for m in pat.finditer(text):
+        title = next((h for s, h in reversed(heads) if s < m.start()), "introduction")
+        if title not in out:
+            out.append(title)
+    return out
+
+
+def paper_columns(name, system):
+    rules, model = paper(system, "rules"), paper(system, "models")
+    spec = sections_naming(name, rules)
+    mod = sections_naming(name, model)
+    sound = [s for s in mod if SOUNDNESS_TITLE.search(s)]
+    return spec, mod, sound, rules is not None, model is not None
+
+
+def list_names(src, start_marker):
+    start = src.index(start_marker)
+    end = src.find("\n    val ", start + len(start_marker))
+    return re.findall(r'\(\s*"([a-z0-9_]+)",', src[start:end if end > 0 else len(src)])
+
+
+def signature_rules(src):
+    sig = re.search(r"^signature [A-Z_]+_KERNEL\b.*?^end", src, re.S | re.M).group(0)
+    return [n for n in re.findall(r"\bval ([a-z_]+)", sig) if n not in ("concl", "axiom")]
+
+
+def hilbert_rows(system, path):
+    src = strip_sml_comments(path.read_text(encoding="utf-8"))
+    rows = []
+    for marker, kind in (("val logic_axioms", "axiom of logic"), ("val axioms", "axiom")):
+        if marker in src:
+            rows += [(n, kind) for n in list_names(src, marker)]
+    rows += [(n, "rule") for n in signature_rules(src)]
+    return rows
 
 
 def strip_sml_comments(src):
@@ -215,9 +276,16 @@ def render():
         lines.append(title)
         lines.append("=" * len(title))
         counts = {"Lean": 0, "Recheck": 0, "Self": 0, "Tests": 0}
-        nlib = 0
-        for name, where, lean, rec, slf, tests, lib in rows:
+        nlib = nspec = nmod = nsound = 0
+        for row in rows:
+            name, where, lean, rec, slf, tests, lib, (spec, mod, sound, has_r, has_m) = row
             lines.append("%s  [%s]" % (name, where))
+            lines.append("  Spec:    " + ("; ".join(spec) if spec else ("not named in the rules paper" if has_r else "no rules paper")))
+            lines.append("  Model:   " + ("; ".join(mod) if mod else ("not named in the models paper" if has_m else "no models paper")))
+            lines.append("  Soundness section: " + ("; ".join(sound) if sound else "not named in one"))
+            nspec += 1 if spec else 0
+            nmod += 1 if mod else 0
+            nsound += 1 if sound else 0
             lines.append("  Lean:    " + (lean or "none yet"))
             lines.append("  Recheck: " + (rec or "none yet"))
             lines.append("  Self:    " + (slf or "none yet"))
@@ -230,6 +298,21 @@ def render():
         lines.append("Rows: %d; with Lean %d, Recheck %d, Self %d, Tests %d, Library %d." % (
             len(rows), counts["Lean"], counts["Recheck"], counts["Self"], counts["Tests"], nlib))
         lines.append("")
+        summary.append("%-6s %5d %9d %10d %13d %6d %6d" % (system_of[title], len(rows), nspec, nmod, nsound,
+                                                        counts["Lean"], counts["Tests"]))
+
+    summary = ["GAP SUMMARY (generated): rows = kernel rules; Spec/Model = named in the reference rules/models",
+               "paper; Soundness = named in a section of the models paper about soundness or validity",
+               "(named, not checked: read the section). Each system's rows follow.", "",
+               "System  Rows  In rules  In models  In soundness  Lean  Tests"]
+    system_of = {}
+    summary_at = len(lines)
+
+    for system, path in (("NBGT", NBGT_KERNEL), ("BASE", BASE_KERNEL)):
+        title = "%s kernel axioms and rules (%s)" % (system, path.relative_to(ROOT))
+        system_of[title] = system
+        block(title, [(n, kind, "", "", "", slices_naming(call_patterns(n), texts), [],
+                       paper_columns(n, system)) for n, kind in hilbert_rows(system, path)])
 
     rows1 = []
     for name, where in m1:
@@ -237,7 +320,8 @@ def render():
         lean = LEAN1 + LEAN_MKTD1[name] if name in LEAN_MKTD1 else ""
         rows1.append((name, where, lean, RECHECK.get(("MKTD1", name), ""),
                       SELF.get(("MKTD1", name), ""), slices_naming(pats, texts),
-                      files_naming(pats[:1], lib1)))
+                      files_naming(pats[:1], lib1), paper_columns(name, "MKTD1")))
+    system_of["MKTD1 kernel rules (Thm.rule_principle)"] = "MKTD1"
     block("MKTD1 kernel rules (Thm.rule_principle)", rows1)
 
     slice_names = {stem.split("_")[1]: dependent_syntax_names(src) for stem, src in texts.items()}
@@ -248,8 +332,11 @@ def render():
         rows2.append((name, "term former", lean, RECHECK.get(("MKTD3", name), ""),
                       SELF.get(("MKTD3", name), ""),
                       [key for key, names in slice_names.items() if name in names],
-                      [key for key, names in library_names.items() if name in names]))
+                      [key for key, names in library_names.items() if name in names],
+                      paper_columns(name, "MKTD3")))
+    system_of["MKTD3 term formers and their typing rules (DependentSyntax.Term)"] = "MKTD3"
     block("MKTD3 term formers and their typing rules (DependentSyntax.Term)", rows2)
+    lines[summary_at:summary_at] = summary + [""]
     return "\n".join(lines) + "\n", errors
 
 

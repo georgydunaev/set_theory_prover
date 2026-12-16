@@ -15,393 +15,1085 @@ By Goedel's second theorem no evidence of kind Self can include the consistency 
 MKTD1 Lean results: soundness, consistent (Sequent.lean); mk_soundness, mk_consistent (MK.lean).
 MKTD3 Lean results: step?_sound, conv?_sound, infer_sound, check_sound (Check.lean).
 
+GAP SUMMARY (generated): rows = kernel rules; Spec/Model = named in the reference rules/models
+paper; Soundness = named in a section of the models paper about soundness or validity
+(named, not checked: read the section). Each system's rows follow.
+
+System  Rows  In rules  In models  In soundness  Lean  Tests
+NBGT      33        31         18             0      0      2
+BASE      20        16         16            16      0      1
+MKTD1     65        49         33            13     25     31
+MKTD3     37         0          1             0     21     37
+
+NBGT kernel axioms and rules (program/nbgt/nbgt_kernel.ML)
+==========================================================
+extensionality  [axiom]
+  Spec:    Axioms
+  Model:   The intended model
+  Soundness section: not named in one
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   none yet
+  Library: none
+upair_members  [axiom]
+  Spec:    Axioms
+  Model:   The intended model
+  Soundness section: not named in one
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   none yet
+  Library: none
+membership  [axiom]
+  Spec:    Axioms
+  Model:   The intended model
+  Soundness section: not named in one
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   slices ag
+  Library: none
+intersection  [axiom]
+  Spec:    Axioms
+  Model:   not named in the models paper
+  Soundness section: not named in one
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   none yet
+  Library: none
+complement  [axiom]
+  Spec:    Axioms
+  Model:   not named in the models paper
+  Soundness section: not named in one
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   none yet
+  Library: none
+domain  [axiom]
+  Spec:    Axioms
+  Model:   not named in the models paper
+  Soundness section: not named in one
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   none yet
+  Library: none
+product_by_v  [axiom]
+  Spec:    Axioms
+  Model:   not named in the models paper
+  Soundness section: not named in one
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   none yet
+  Library: none
+circular_permutation  [axiom]
+  Spec:    Axioms
+  Model:   The intended model
+  Soundness section: not named in one
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   none yet
+  Library: none
+transposition  [axiom]
+  Spec:    Axioms
+  Model:   The intended model
+  Soundness section: not named in one
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   none yet
+  Library: none
+image_members  [axiom]
+  Spec:    Axioms
+  Model:   not named in the models paper
+  Soundness section: not named in one
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   none yet
+  Library: none
+union_members  [axiom]
+  Spec:    Axioms
+  Model:   not named in the models paper
+  Soundness section: not named in one
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   none yet
+  Library: none
+power_members  [axiom]
+  Spec:    Axioms
+  Model:   The intended model
+  Soundness section: not named in one
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   none yet
+  Library: none
+pairing  [axiom]
+  Spec:    Axioms
+  Model:   The intended model
+  Soundness section: not named in one
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   none yet
+  Library: none
+replacement  [axiom]
+  Spec:    Axioms
+  Model:   The intended model
+  Soundness section: not named in one
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   none yet
+  Library: none
+union  [axiom]
+  Spec:    Axioms
+  Model:   The intended model
+  Soundness section: not named in one
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   none yet
+  Library: none
+power_set  [axiom]
+  Spec:    Axioms
+  Model:   The intended model
+  Soundness section: not named in one
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   none yet
+  Library: none
+infinity  [axiom]
+  Spec:    Axioms
+  Model:   The intended model
+  Soundness section: not named in one
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   none yet
+  Library: none
+omega_inductive  [axiom]
+  Spec:    Axioms
+  Model:   The intended model
+  Soundness section: not named in one
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   none yet
+  Library: none
+omega_least  [axiom]
+  Spec:    Axioms
+  Model:   The intended model
+  Soundness section: not named in one
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   none yet
+  Library: none
+regularity  [axiom]
+  Spec:    Axioms
+  Model:   The intended model
+  Soundness section: not named in one
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   none yet
+  Library: none
+global_choice  [axiom]
+  Spec:    Axioms
+  Model:   The intended model
+  Soundness section: not named in one
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   none yet
+  Library: none
+tarski  [axiom]
+  Spec:    Axioms
+  Model:   The intended model
+  Soundness section: not named in one
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   none yet
+  Library: none
+universe_contains  [axiom]
+  Spec:    Axioms
+  Model:   The intended model
+  Soundness section: not named in one
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   none yet
+  Library: none
+universe_least  [axiom]
+  Spec:    Axioms
+  Model:   The intended model
+  Soundness section: not named in one
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   none yet
+  Library: none
+weakening  [rule]
+  Spec:    Axioms of logic
+  Model:   not named in the models paper
+  Soundness section: not named in one
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   none yet
+  Library: none
+frege  [rule]
+  Spec:    Axioms of logic
+  Model:   not named in the models paper
+  Soundness section: not named in one
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   none yet
+  Library: none
+double_negation  [rule]
+  Spec:    Axioms of logic
+  Model:   not named in the models paper
+  Soundness section: not named in one
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   none yet
+  Library: none
+instantiation  [rule]
+  Spec:    Axioms of logic
+  Model:   not named in the models paper
+  Soundness section: not named in one
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   none yet
+  Library: none
+quantified_implication  [rule]
+  Spec:    Axioms of logic
+  Model:   not named in the models paper
+  Soundness section: not named in one
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   none yet
+  Library: none
+refl  [rule]
+  Spec:    Axioms of logic
+  Model:   not named in the models paper
+  Soundness section: not named in one
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   none yet
+  Library: none
+leibniz  [rule]
+  Spec:    Axioms of logic
+  Model:   not named in the models paper
+  Soundness section: not named in one
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   none yet
+  Library: none
+mp  [rule]
+  Spec:    not named in the rules paper
+  Model:   not named in the models paper
+  Soundness section: not named in one
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   none yet
+  Library: none
+gen  [rule]
+  Spec:    not named in the rules paper
+  Model:   not named in the models paper
+  Soundness section: not named in one
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   slices g
+  Library: none
+
+Rows: 33; with Lean 0, Recheck 0, Self 0, Tests 2, Library 0.
+
+BASE kernel axioms and rules (program/base/base_kernel.ML)
+==========================================================
+weakening  [axiom of logic]
+  Spec:    Axioms of logic
+  Model:   Soundness
+  Soundness section: Soundness
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   none yet
+  Library: none
+frege  [axiom of logic]
+  Spec:    Axioms of logic
+  Model:   Soundness
+  Soundness section: Soundness
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   none yet
+  Library: none
+double_negation  [axiom of logic]
+  Spec:    Axioms of logic
+  Model:   Soundness
+  Soundness section: Soundness
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   none yet
+  Library: none
+instantiation  [axiom of logic]
+  Spec:    Axioms of logic
+  Model:   Soundness
+  Soundness section: Soundness
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   none yet
+  Library: none
+quantified_implication  [axiom of logic]
+  Spec:    Axioms of logic
+  Model:   Soundness
+  Soundness section: Soundness
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   none yet
+  Library: none
+refl  [axiom of logic]
+  Spec:    Axioms of logic
+  Model:   Soundness
+  Soundness section: Soundness
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   none yet
+  Library: none
+leibniz  [axiom of logic]
+  Spec:    Axioms of logic
+  Model:   Soundness
+  Soundness section: Soundness
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   none yet
+  Library: none
+extensionality  [axiom]
+  Spec:    Axioms of class theory
+  Model:   Soundness
+  Soundness section: Soundness
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   none yet
+  Library: none
+comprehension_elim  [axiom]
+  Spec:    Axioms of class theory
+  Model:   Soundness
+  Soundness section: Soundness
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   none yet
+  Library: none
+comprehension_intro  [axiom]
+  Spec:    Axioms of class theory
+  Model:   Soundness
+  Soundness section: Soundness
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   none yet
+  Library: none
+set_exists  [axiom]
+  Spec:    Axioms of class theory
+  Model:   Soundness
+  Soundness section: Soundness
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   none yet
+  Library: none
+replacement  [axiom]
+  Spec:    Axioms of class theory
+  Model:   Soundness
+  Soundness section: Soundness
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   none yet
+  Library: none
+union  [axiom]
+  Spec:    Axioms of class theory
+  Model:   Soundness
+  Soundness section: Soundness
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   none yet
+  Library: none
+regularity  [axiom]
+  Spec:    Axioms of class theory
+  Model:   Soundness
+  Soundness section: Soundness
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   none yet
+  Library: none
+global_choice  [axiom]
+  Spec:    Axioms of class theory
+  Model:   Soundness; Definitions are conservative
+  Soundness section: Soundness
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   none yet
+  Library: none
+tarski  [axiom]
+  Spec:    Axioms of class theory
+  Model:   Soundness
+  Soundness section: Soundness
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   none yet
+  Library: none
+mp  [rule]
+  Spec:    not named in the rules paper
+  Model:   not named in the models paper
+  Soundness section: not named in one
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   none yet
+  Library: none
+gen  [rule]
+  Spec:    not named in the rules paper
+  Model:   not named in the models paper
+  Soundness section: not named in one
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   slices g
+  Library: none
+inst_term  [rule]
+  Spec:    not named in the rules paper
+  Model:   not named in the models paper
+  Soundness section: not named in one
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   none yet
+  Library: none
+inst_meta  [rule]
+  Spec:    not named in the rules paper
+  Model:   not named in the models paper
+  Soundness section: not named in one
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   none yet
+  Library: none
+
+Rows: 20; with Lean 0, Recheck 0, Self 0, Tests 1, Library 0.
+
 MKTD1 kernel rules (Thm.rule_principle)
 =======================================
 Omnis  [principle: Reflection rules Omnis and Credo]
+  Spec:    Judgements, contexts, and proof trees; Definitions, conditionals, citations, and conservativity; Reflection, theory transfer, and unchecked postulates
+  Model:   Admissible structures; Soundness and conditional relative consistency
+  Soundness section: Soundness and conditional relative consistency
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.omnis
   Recheck: none yet
   Self:    none yet
   Tests:   slices f, k, n, z
   Library: entry_proofs.ML, foundations.ML, universe_definitions.ML
 Credo  [principle: Reflection rules Omnis and Credo]
+  Spec:    Judgements, contexts, and proof trees; Definitions, conditionals, citations, and conservativity; Reflection, theory transfer, and unchecked postulates
+  Model:   Admissible structures; Soundness and conditional relative consistency
+  Soundness section: Soundness and conditional relative consistency
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.credo
   Recheck: none yet
   Self:    none yet
   Tests:   slices f, h, n, z
   Library: entry_proofs.ML, foundations.ML, universe_definitions.ML
 InT  [principle: Theories as part of the language, and Holds]
+  Spec:    Judgements, contexts, and proof trees; Logical and domain axioms; Definitions, conditionals, citations, and conservativity; Reflection, theory transfer, and unchecked postulates
+  Model:   Soundness and conditional relative consistency
+  Soundness section: Soundness and conditional relative consistency
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   slices o, z
   Library: entry_proofs.ML
 SigmaAx  [core]
+  Spec:    Class-theory axioms and extension rules
+  Model:   Well-definedness: a construction under restriction R; The set-theoretic model \texorpdfstring{$(V_\kappa,\mathcal P(V_\kappa))$
+  Soundness section: not named in one
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   slices h, z
   Library: epsilon_quantifiers.ML, eq_subst.ML, let_subst.ML
 SigmaClassAx  [core]
+  Spec:    Class-theory axioms and extension rules
+  Model:   Well-definedness: a construction under restriction R
+  Soundness section: not named in one
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
   Library: eq_subst.ML, let_subst.ML
 ZetaAx  [core]
+  Spec:    Class-theory axioms and extension rules
+  Model:   The set-theoretic model \texorpdfstring{$(V_\kappa,\mathcal P(V_\kappa))$
+  Soundness section: not named in one
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   slices h
   Library: epsilon_quantifiers.ML, let_subst.ML
 ZetaClassAx  [core]
+  Spec:    Class-theory axioms and extension rules
+  Model:   Well-definedness: a construction under restriction R
+  Soundness section: not named in one
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   slices h
   Library: let_subst.ML
 KernelDef  [core, or an unchecked postulate (decided per definition)]
+  Spec:    Definitions, conditionals, citations, and conservativity
+  Model:   The set-theoretic model \texorpdfstring{$(V_\kappa,\mathcal P(V_\kappa))$
+  Soundness section: not named in one
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   slices h, k, u
   Library: class_preuniverses.ML, def_generators.ML, eq_subst.ML, guarded_definitions.ML, omega_cardinal.ML, universal_class_tightness.ML, universe_definitions.ML
 Weakening  [core]
+  Spec:    Judgements, contexts, and proof trees; Structural and propositional sequent rules
+  Model:   not named in the models paper
+  Soundness section: not named in one
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.weak
   Recheck: none yet
   Self:    none yet
   Tests:   slices l, n, z
   Library: none
 Weak  [core]
+  Spec:    Judgements, contexts, and proof trees; Structural and propositional sequent rules
+  Model:   Soundness and conditional relative consistency
+  Soundness section: Soundness and conditional relative consistency
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.weak
   Recheck: none yet
   Self:    none yet
   Tests:   slices aa, h
   Library: class_equality.ML, def_generators.ML, eq_subst.ML, foundations.ML, guarded_definitions.ML, let_subst.ML, seq_kit_base.ML, universe_definitions.ML
 InCtx  [core]
+  Spec:    Judgements, contexts, and proof trees; Structural and propositional sequent rules
+  Model:   not named in the models paper
+  Soundness section: not named in one
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.ident
   Recheck: none yet
   Self:    none yet
   Tests:   slices aa, ao
   Library: class_equality.ML, def_generators.ML, eq_subst.ML, seq_kit_base.ML, universe_definitions.ML
 A0  [core]
+  Spec:    not named in the rules paper
+  Model:   not named in the models paper
+  Soundness section: not named in one
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
   Library: none
 A1  [core]
+  Spec:    not named in the rules paper
+  Model:   not named in the models paper
+  Soundness section: not named in one
   Lean:    none yet
   Recheck: slice aj: the ODL K/S/MP checker re-checks the same finite proof trees
   Self:    none yet
   Tests:   slices aj, k
   Library: entry_proofs.ML
 A2  [core]
+  Spec:    not named in the rules paper
+  Model:   not named in the models paper
+  Soundness section: not named in one
   Lean:    none yet
   Recheck: slice aj: the ODL K/S/MP checker re-checks the same finite proof trees
   Self:    none yet
   Tests:   slices aj
   Library: none
 A3  [core]
+  Spec:    not named in the rules paper
+  Model:   not named in the models paper
+  Soundness section: not named in one
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
   Library: none
 A4  [core]
+  Spec:    not named in the rules paper
+  Model:   not named in the models paper
+  Soundness section: not named in one
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
   Library: none
 A5  [core]
+  Spec:    not named in the rules paper
+  Model:   not named in the models paper
+  Soundness section: not named in one
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
   Library: none
 A6  [core]
+  Spec:    not named in the rules paper
+  Model:   not named in the models paper
+  Soundness section: not named in one
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
   Library: none
 A7  [core]
+  Spec:    not named in the rules paper
+  Model:   not named in the models paper
+  Soundness section: not named in one
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
   Library: none
 A8  [core]
+  Spec:    not named in the rules paper
+  Model:   not named in the models paper
+  Soundness section: not named in one
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
   Library: seq_kit_base.ML
 A9  [core]
+  Spec:    not named in the rules paper
+  Model:   not named in the models paper
+  Soundness section: not named in one
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
   Library: seq_kit_base.ML, universe_definitions.ML
 A10  [core]
+  Spec:    not named in the rules paper
+  Model:   not named in the models paper
+  Soundness section: not named in one
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
   Library: none
 A11  [core]
+  Spec:    not named in the rules paper
+  Model:   not named in the models paper
+  Soundness section: not named in one
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
   Library: seq_kit_base.ML, universe_definitions.ML
 A12  [core]
+  Spec:    not named in the rules paper
+  Model:   not named in the models paper
+  Soundness section: not named in one
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.em
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
   Library: eq_subst.ML, seq_kit_base.ML, universe_definitions.ML
 A13  [core]
+  Spec:    not named in the rules paper
+  Model:   not named in the models paper
+  Soundness section: not named in one
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   slices f, h, k, l, n, v, z
   Library: card_order_choice.ML, cardinal_bounds.ML, cardinal_squares.ML, class_injection_bounds.ML, entry_proofs.ML, grothendieck_universe.ML, omega_cardinal.ML, regularity.ML, type_conditionals.ML, union_from_tightness.ML, universal_class_size.ML, universal_class_tightness.ML, universe_definitions.ML, von_neumann_stages.ML
 MP  [core]
+  Spec:    Judgements, contexts, and proof trees; Structural and propositional sequent rules
+  Model:   Soundness and conditional relative consistency
+  Soundness section: Soundness and conditional relative consistency
   Lean:    none yet
   Recheck: slice aj: the ODL K/S/MP checker re-checks the same finite proof trees
   Self:    none yet
   Tests:   slices aa, aj, h, k, v
   Library: class_equality.ML, def_generators.ML, entry_proofs.ML, eq_subst.ML, guarded_definitions.ML, let_subst.ML, seq_kit_base.ML, universe_definitions.ML
 Ident  [core]
+  Spec:    Judgements, contexts, and proof trees; Structural and propositional sequent rules
+  Model:   Soundness and conditional relative consistency
+  Soundness section: Soundness and conditional relative consistency
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.ident
   Recheck: none yet
   Self:    none yet
   Tests:   slices aa, ao, d, f, g, h, i, l, n, t, v, z
   Library: class_equality.ML, class_injection_bounds.ML, class_preuniverses.ML, def_generators.ML, eq_subst.ML, foundations.ML, guarded_definitions.ML, let_subst.ML, proper_universe.ML, seq_kit_base.ML, universal_class_tightness.ML, universe_definitions.ML
 Cut  [core]
+  Spec:    Judgements, contexts, and proof trees; Structural and propositional sequent rules; Logical and domain axioms
+  Model:   Soundness and conditional relative consistency
+  Soundness section: Soundness and conditional relative consistency
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.cut
   Recheck: none yet
   Self:    none yet
   Tests:   slices h, v
   Library: none
 And1L  [core]
+  Spec:    Structural and propositional sequent rules
+  Model:   not named in the models paper
+  Soundness section: not named in one
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.andL
   Recheck: none yet
   Self:    none yet
   Tests:   slices ao
   Library: none
 And2L  [core]
+  Spec:    Structural and propositional sequent rules
+  Model:   not named in the models paper
+  Soundness section: not named in one
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.andL
   Recheck: none yet
   Self:    none yet
   Tests:   slices ao
   Library: none
 AndR  [core]
+  Spec:    Structural and propositional sequent rules
+  Model:   not named in the models paper
+  Soundness section: not named in one
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.andR
   Recheck: none yet
   Self:    none yet
   Tests:   slices aa, d, h, o, v
   Library: class_equality.ML, eq_subst.ML, let_subst.ML, seq_kit_base.ML, universe_definitions.ML
 Or1R  [core]
+  Spec:    Structural and propositional sequent rules
+  Model:   not named in the models paper
+  Soundness section: not named in one
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.or
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
   Library: eq_subst.ML, seq_kit_base.ML, universe_definitions.ML
 Or2R  [core]
+  Spec:    Structural and propositional sequent rules
+  Model:   not named in the models paper
+  Soundness section: not named in one
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.or
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
   Library: eq_subst.ML, seq_kit_base.ML, universe_definitions.ML
 OrL  [core]
+  Spec:    Structural and propositional sequent rules
+  Model:   not named in the models paper
+  Soundness section: not named in one
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.orL
   Recheck: none yet
   Self:    none yet
   Tests:   slices v
   Library: eq_subst.ML, universe_definitions.ML
 ImplL  [core]
+  Spec:    Structural and propositional sequent rules
+  Model:   not named in the models paper
+  Soundness section: not named in one
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.impL
   Recheck: none yet
   Self:    none yet
   Tests:   slices ao
   Library: none
 ImplR  [core]
+  Spec:    Structural and propositional sequent rules
+  Model:   Soundness and conditional relative consistency
+  Soundness section: Soundness and conditional relative consistency
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.impR
   Recheck: none yet
   Self:    none yet
   Tests:   slices aa, ao, d, f, h, l, v, z
   Library: class_equality.ML, def_generators.ML, eq_subst.ML, foundations.ML, guarded_definitions.ML, let_subst.ML, seq_kit_base.ML, universe_definitions.ML
 NegL  [core]
+  Spec:    Structural and propositional sequent rules
+  Model:   not named in the models paper
+  Soundness section: not named in one
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.negL
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
   Library: eq_subst.ML
 NegR  [core]
+  Spec:    Structural and propositional sequent rules
+  Model:   not named in the models paper
+  Soundness section: not named in one
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.negR
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
   Library: eq_subst.ML, seq_kit_base.ML, universe_definitions.ML
 ForaL  [core]
+  Spec:    Logical and domain axioms; Quantifier rules and instance guards
+  Model:   Well-definedness: a construction under restriction R; Soundness and conditional relative consistency
+  Soundness section: Soundness and conditional relative consistency
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.allL
   Recheck: none yet
   Self:    none yet
   Tests:   slices aa, f, g, h, l, n
   Library: entry_proofs.ML, universe_definitions.ML
 ExisR  [core]
+  Spec:    Quantifier rules and instance guards
+  Model:   Soundness and conditional relative consistency
+  Soundness section: Soundness and conditional relative consistency
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.exR
   Recheck: none yet
   Self:    none yet
   Tests:   slices h, i, l
   Library: eq_subst.ML, foundations.ML, let_subst.ML, seq_kit_base.ML, universe_definitions.ML
 ForaR  [core]
+  Spec:    Quantifier rules and instance guards
+  Model:   Well-definedness: a construction under restriction R; Soundness and conditional relative consistency
+  Soundness section: Soundness and conditional relative consistency
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.allR
   Recheck: none yet
   Self:    none yet
   Tests:   slices f, h, l, n
   Library: class_equality.ML, def_generators.ML, epsilon_quantifiers.ML, eq_subst.ML, universe_definitions.ML
 ExisL  [core]
+  Spec:    Quantifier rules and instance guards
+  Model:   Soundness and conditional relative consistency
+  Soundness section: Soundness and conditional relative consistency
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.exL
   Recheck: none yet
   Self:    none yet
   Tests:   slices aa, h, n
   Library: entry_proofs.ML, eq_subst.ML, let_subst.ML, seq_kit_base.ML, universe_definitions.ML
 ComprElimAx  [core]
+  Spec:    Class-theory axioms and extension rules
+  Model:   The set-theoretic model \texorpdfstring{$(V_\kappa,\mathcal P(V_\kappa))$
+  Soundness section: not named in one
   Lean:    formal/lean/ObeliskModels/MKTD1/MK.lean MKAx.compr (object-level bodies only)
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
   Library: none
 ComprIntroAx  [core]
+  Spec:    Class-theory axioms and extension rules
+  Model:   The set-theoretic model \texorpdfstring{$(V_\kappa,\mathcal P(V_\kappa))$
+  Soundness section: not named in one
   Lean:    formal/lean/ObeliskModels/MKTD1/MK.lean MKAx.compr (object-level bodies only)
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
   Library: none
 EpsIndAx  [core]
+  Spec:    Class-theory axioms and extension rules
+  Model:   The set-theoretic model \texorpdfstring{$(V_\kappa,\mathcal P(V_\kappa))$
+  Soundness section: not named in one
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
   Library: card_order_choice.ML, omega_cardinal.ML, set_rank.ML, universe_definitions.ML, von_neumann_stages.ML
 PowSetAx  [core]
+  Spec:    Class-theory axioms and extension rules
+  Model:   not named in the models paper
+  Soundness section: not named in one
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
   Library: card_order_choice.ML, entry_proofs.ML, omega_cardinal.ML, set_images.ML, universe_definitions.ML
 EqElemAx  [core]
+  Spec:    Class-theory axioms and extension rules
+  Model:   The set-theoretic model \texorpdfstring{$(V_\kappa,\mathcal P(V_\kappa))$
+  Soundness section: not named in one
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.eqSubst
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
   Library: none
 HeredityAx  [core]
+  Spec:    Class-theory axioms and extension rules
+  Model:   not named in the models paper
+  Soundness section: not named in one
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   slices h
   Library: card_order_choice.ML, cardinal_induction.ML, omega_cardinal.ML, projection_sets.ML, set_images.ML, successor_recursion_approximation.ML, type_former_models.ML, union_from_tarski.ML, union_from_tightness.ML, universal_class_size.ML, universe_definitions.ML, universe_hierarchy_closure.ML, von_neumann_stages.ML
 SizeLimElimAx  [core]
+  Spec:    Class-theory axioms and extension rules
+  Model:   The set-theoretic model \texorpdfstring{$(V_\kappa,\mathcal P(V_\kappa))$
+  Soundness section: not named in one
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
   Library: none
 SizeLimIntroAx  [core]
+  Spec:    Class-theory axioms and extension rules
+  Model:   The set-theoretic model \texorpdfstring{$(V_\kappa,\mathcal P(V_\kappa))$
+  Soundness section: not named in one
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
   Library: none
 PairSetAx  [core]
+  Spec:    Class-theory axioms and extension rules
+  Model:   not named in the models paper
+  Soundness section: not named in one
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   slices h
   Library: m_type_corecursion.ML, omega_cardinal.ML, set_rank.ML, universe_definitions.ML, unordered_set_pair.ML
 EpsChoiceAx  [core]
+  Spec:    Class-theory axioms and extension rules
+  Model:   The set-theoretic model \texorpdfstring{$(V_\kappa,\mathcal P(V_\kappa))$
+  Soundness section: not named in one
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
   Library: card_order_choice.ML, epsilon_quantifiers.ML, limit_recursion_approximation.ML, m_type_corecursion.ML, set_images.ML, von_neumann_stages.ML
 EpsClassAx  [principle: Class epsilon]
+  Spec:    Class-theory axioms and extension rules
+  Model:   Admissible structures; The set-theoretic model \texorpdfstring{$(V_\kappa,\mathcal P(V_\kappa))$
+  Soundness section: not named in one
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
   Library: epsilon_quantifiers.ML
 EncAx  [principle: Coding of syntax by classes]
+  Spec:    Class-theory axioms and extension rules
+  Model:   not named in the models paper
+  Soundness section: not named in one
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
   Library: entries.ML
 IffFwd  [core]
+  Spec:    Logical and domain axioms
+  Model:   The set-theoretic model \texorpdfstring{$(V_\kappa,\mathcal P(V_\kappa))$
+  Soundness section: not named in one
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
   Library: none
 IffBwd  [core]
+  Spec:    Logical and domain axioms
+  Model:   The set-theoretic model \texorpdfstring{$(V_\kappa,\mathcal P(V_\kappa))$
+  Soundness section: not named in one
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
   Library: none
 IffIntro  [core]
+  Spec:    Logical and domain axioms
+  Model:   The set-theoretic model \texorpdfstring{$(V_\kappa,\mathcal P(V_\kappa))$
+  Soundness section: not named in one
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
   Library: def_generators.ML, entry_proofs.ML
 BinderDef  [core]
+  Spec:    Definitions, conditionals, citations, and conservativity
+  Model:   The set-theoretic model \texorpdfstring{$(V_\kappa,\mathcal P(V_\kappa))$
+  Soundness section: not named in one
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   slices h, y
   Library: class_injections.ML, entry_proofs.ML, eq_subst.ML, limit_recursion_approximation.ML, omega_cardinal.ML, set_images.ML, successor_recursion_approximation.ML, type_former_models.ML
 IfDef  [core]
+  Spec:    Definitions, conditionals, citations, and conservativity
+  Model:   Well-definedness: a construction under restriction R; The set-theoretic model \texorpdfstring{$(V_\kappa,\mathcal P(V_\kappa))$
+  Soundness section: not named in one
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   slices h, z
   Library: conditional_from_comprehension.ML
 OmegaSetAx  [core]
+  Spec:    Class-theory axioms and extension rules
+  Model:   The set-theoretic model \texorpdfstring{$(V_\kappa,\mathcal P(V_\kappa))$
+  Soundness section: not named in one
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
   Library: entry_proofs.ML, omega_cardinal.ML, universe_definitions.ML
 Thm  [core]
+  Spec:    Definitions, conditionals, citations, and conservativity; Reflection, theory transfer, and unchecked postulates
+  Model:   Soundness and conditional relative consistency
+  Soundness section: Soundness and conditional relative consistency
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
   Library: def_generators.ML, entry_proofs.ML, eq_subst.ML, guarded_definitions.ML, seq_kit_base.ML, universe_definitions.ML, unordered_conj.ML
 Alias  [core]
+  Spec:    not named in the rules paper
+  Model:   not named in the models paper
+  Soundness section: not named in one
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
   Library: none
 Slot  [core]
+  Spec:    not named in the rules paper
+  Model:   not named in the models paper
+  Soundness section: not named in one
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
   Library: none
 ReflDec  [principle: Syntactic predicates inside formulas]
+  Spec:    Class-theory axioms and extension rules
+  Model:   not named in the models paper
+  Soundness section: not named in one
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
   Library: none
 TarskiAx  [core]
+  Spec:    Class-theory axioms and extension rules
+  Model:   The set-theoretic model \texorpdfstring{$(V_\kappa,\mathcal P(V_\kappa))$
+  Soundness section: not named in one
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -413,227 +1105,338 @@ Rows: 65; with Lean 25, Recheck 3, Self 0, Tests 31, Library 42.
 MKTD3 term formers and their typing rules (DependentSyntax.Term)
 ================================================================
 Universe  [term former]
+  Spec:    not named in the rules paper
+  Model:   Constants, registered definitions, and postulates
+  Soundness section: not named in one
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.srt
   Recheck: none yet
   Self:    none yet
   Tests:   slices ah, ai, ak, al, an, ao, ap, e, j, p
-  Library: none
+  Library: library_base.ML
 SmallUniverse  [term former]
+  Spec:    not named in the rules paper
+  Model:   not named in the models paper
+  Soundness section: not named in one
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   slices ao, ap
-  Library: none
+  Library: library_base.ML
 TProp  [term former]
+  Spec:    not named in the rules paper
+  Model:   not named in the models paper
+  Soundness section: not named in one
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.srt
   Recheck: none yet
   Self:    none yet
   Tests:   slices ao, ap, e, j, m, p, r, s
-  Library: none
+  Library: demo_types.ML, library_base.ML, ordinal_theorems.ML, peano_inductive_recursion.ML
 TSet  [term former]
+  Spec:    not named in the rules paper
+  Model:   not named in the models paper
+  Soundness section: not named in one
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.setT
   Recheck: none yet
   Self:    none yet
   Tests:   slices ao, ap, e
   Library: none
 TClass  [term former]
+  Spec:    not named in the rules paper
+  Model:   not named in the models paper
+  Soundness section: not named in one
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.classT
   Recheck: none yet
   Self:    none yet
   Tests:   slices ab, ac, ag, ah, ai, ao, ap, e, g, j, p, r, s, x
-  Library: none
+  Library: demo_types.ML, library_base.ML, ordinal_theorems.ML
 TSum  [term former]
+  Spec:    not named in the rules paper
+  Model:   not named in the models paper
+  Soundness section: not named in one
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   slices ai, ak, am, ao
   Library: none
 InL  [term former]
+  Spec:    not named in the rules paper
+  Model:   not named in the models paper
+  Soundness section: not named in one
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   slices ai, aj, ak, am
   Library: none
 InR  [term former]
+  Spec:    not named in the rules paper
+  Model:   not named in the models paper
+  Soundness section: not named in one
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   slices ai, aj, ak, am
   Library: none
 SumRec  [term former]
+  Spec:    not named in the rules paper
+  Model:   not named in the models paper
+  Soundness section: not named in one
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   slices ai, ak
   Library: none
 TTree  [term former]
+  Spec:    not named in the rules paper
+  Model:   not named in the models paper
+  Soundness section: not named in one
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   slices ai
   Library: none
 Leaf  [term former]
+  Spec:    not named in the rules paper
+  Model:   not named in the models paper
+  Soundness section: not named in one
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   slices ai, aj
   Library: none
 Branch  [term former]
+  Spec:    not named in the rules paper
+  Model:   not named in the models paper
+  Soundness section: not named in one
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   slices ai, aj
   Library: none
 TreeRec  [term former]
+  Spec:    not named in the rules paper
+  Model:   not named in the models paper
+  Soundness section: not named in one
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   slices ai
   Library: none
 TW  [term former]
+  Spec:    not named in the rules paper
+  Model:   not named in the models paper
+  Soundness section: not named in one
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   slices ak, ao, ap
   Library: none
 Sup  [term former]
+  Spec:    not named in the rules paper
+  Model:   not named in the models paper
+  Soundness section: not named in one
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   slices ak
   Library: none
 WRec  [term former]
+  Spec:    not named in the rules paper
+  Model:   not named in the models paper
+  Soundness section: not named in one
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   slices ak
   Library: none
 TList  [term former]
+  Spec:    not named in the rules paper
+  Model:   not named in the models paper
+  Soundness section: not named in one
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   slices ah, ai, am, ao, ap
   Library: none
 Nil  [term former]
+  Spec:    not named in the rules paper
+  Model:   not named in the models paper
+  Soundness section: not named in one
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   slices ah, ai, am
   Library: none
 Cons  [term former]
+  Spec:    not named in the rules paper
+  Model:   not named in the models paper
+  Soundness section: not named in one
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   slices ah, am
   Library: none
 ListRec  [term former]
+  Spec:    not named in the rules paper
+  Model:   not named in the models paper
+  Soundness section: not named in one
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   slices ah
   Library: none
 TNat  [term former]
+  Spec:    not named in the rules paper
+  Model:   not named in the models paper
+  Soundness section: not named in one
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.nat
   Recheck: none yet
   Self:    none yet
   Tests:   slices ad, ae, ag, ah, ai, aj, al, am, ao, ap, e, p
-  Library: none
+  Library: library_base.ML, peano_inductive_recursion.ML
 Var  [term former]
+  Spec:    not named in the rules paper
+  Model:   not named in the models paper
+  Soundness section: not named in one
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.var
   Recheck: none yet
   Self:    none yet
   Tests:   slices ab, ac, ad, ae, ag, ah, ai, ak, al, ao, ap, e, g, j, m, p, r, s, x
-  Library: none
+  Library: demo_types.ML, library_base.ML, ordinal_theorems.ML, peano_inductive_recursion.ML
 Const  [term former]
+  Spec:    not named in the rules paper
+  Model:   not named in the models paper
+  Soundness section: not named in one
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.const
   Recheck: none yet
   Self:    none yet
   Tests:   slices ab, ac, ae, ag, ah, ai, ap, e, g, j, m, p, r, s
-  Library: none
+  Library: demo_types.ML, library_base.ML, ordinal_theorems.ML, peano_inductive_recursion.ML
 NatLit  [term former]
+  Spec:    not named in the rules paper
+  Model:   not named in the models paper
+  Soundness section: not named in one
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.lit
   Recheck: none yet
   Self:    none yet
   Tests:   slices ad, ae, af, ag, ah, ai, aj, al, am, e, p
-  Library: none
+  Library: library_base.ML, peano_inductive_recursion.ML
 Succ  [term former]
+  Spec:    not named in the rules paper
+  Model:   not named in the models paper
+  Soundness section: not named in one
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.succ
   Recheck: none yet
   Self:    none yet
   Tests:   slices ad, ag, ah, ai, e
-  Library: none
+  Library: library_base.ML, peano_inductive_recursion.ML
 Pi  [term former]
+  Spec:    not named in the rules paper
+  Model:   not named in the models paper
+  Soundness section: not named in one
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.pi
   Recheck: none yet
   Self:    none yet
   Tests:   slices ag, ak, al, ao, ap, e, j, m, p, r, s
-  Library: none
+  Library: demo_types.ML, library_base.ML, ordinal_theorems.ML, peano_inductive_recursion.ML
 Sigma  [term former]
+  Spec:    not named in the rules paper
+  Model:   not named in the models paper
+  Soundness section: not named in one
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.sigma
   Recheck: none yet
   Self:    none yet
   Tests:   slices ag, al, ap, e, j, p, r, s
-  Library: none
+  Library: demo_types.ML, library_base.ML, peano_inductive_recursion.ML
 Id  [term former]
+  Spec:    not named in the rules paper
+  Model:   not named in the models paper
+  Soundness section: not named in one
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.id
   Recheck: none yet
   Self:    none yet
   Tests:   slices ad, ae, ag, ah, ai, al, am, ap, e, p, r, s
-  Library: none
+  Library: demo_types.ML, library_base.ML, peano_inductive_recursion.ML
 Lam  [term former]
+  Spec:    not named in the rules paper
+  Model:   not named in the models paper
+  Soundness section: not named in one
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.lam
   Recheck: none yet
   Self:    none yet
   Tests:   slices ab, ac, ad, ae, ag, ah, ai, ak, al, ao, ap, e, g, j, m, p, r, s
-  Library: none
+  Library: library_base.ML, ordinal_theorems.ML, peano_inductive_recursion.ML
 App  [term former]
+  Spec:    not named in the rules paper
+  Model:   not named in the models paper
+  Soundness section: not named in one
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.app
   Recheck: none yet
   Self:    none yet
   Tests:   slices ab, ac, ag, ak, ao, ap, e, g, j, m, p, r, s
-  Library: none
+  Library: demo_types.ML, library_base.ML, ordinal_theorems.ML, peano_inductive_recursion.ML
 Pair  [term former]
+  Spec:    not named in the rules paper
+  Model:   not named in the models paper
+  Soundness section: not named in one
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.pair
   Recheck: none yet
   Self:    none yet
   Tests:   slices ac, ag, ah, al, p, r, s, x
-  Library: none
+  Library: library_base.ML, ordinal_theorems.ML
 Fst  [term former]
+  Spec:    not named in the rules paper
+  Model:   not named in the models paper
+  Soundness section: not named in one
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.fst
   Recheck: none yet
   Self:    none yet
   Tests:   slices ac, ag, j, x
-  Library: none
+  Library: library_base.ML, ordinal_theorems.ML
 Snd  [term former]
+  Spec:    not named in the rules paper
+  Model:   not named in the models paper
+  Soundness section: not named in one
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.snd
   Recheck: none yet
   Self:    none yet
   Tests:   slices ac, al, j
-  Library: none
+  Library: library_base.ML, ordinal_theorems.ML
 Transport  [term former]
+  Spec:    not named in the rules paper
+  Model:   not named in the models paper
+  Soundness section: not named in one
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.transp
   Recheck: none yet
   Self:    pst_eq_subst, pst_eq_sym, pst_eq_trans are closed terms built with it (VerifiedTheorems.derivedEqualityProofs, slice ae)
   Tests:   slices ae
-  Library: none
+  Library: library_base.ML
 Refl  [term former]
+  Spec:    not named in the rules paper
+  Model:   not named in the models paper
+  Soundness section: not named in one
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.refl
   Recheck: none yet
   Self:    none yet
   Tests:   slices ad, ae, ag, ah, ai, al, am, e, g, j, p, s
-  Library: none
+  Library: library_base.ML, peano_inductive_recursion.ML
 NatRec  [term former]
+  Spec:    not named in the rules paper
+  Model:   not named in the models paper
+  Soundness section: not named in one
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.natrec
   Recheck: none yet
   Self:    none yet
   Tests:   slices ad, ag
-  Library: none
+  Library: library_base.ML, peano_inductive_recursion.ML
 Let  [term former]
+  Spec:    not named in the rules paper
+  Model:   not named in the models paper
+  Soundness section: not named in one
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.letE
   Recheck: none yet
   Self:    none yet
   Tests:   slices ac, ag, al, e, j, m, p, x
-  Library: none
+  Library: library_base.ML, ordinal_theorems.ML
 
-Rows: 37; with Lean 21, Recheck 0, Self 1, Tests 37, Library 0.
+Rows: 37; with Lean 21, Recheck 0, Self 1, Tests 37, Library 21.
 
