@@ -94,7 +94,9 @@ replaced, not kept beside it: its example theorems move into a theory file, and
    that a symbol change is still one change in one file.
 2. A reader for MKTD3, `program/mktd3/theories/theory_reader.ML`: text -> list of blocks
    (`Typ`, `Con` with notation, `Axm`, `Def`, `Thm`/`Lem` with proof term, `Schema`, `= Section`,
-   `{Structure}`, `#` comments), producing `DependentSyntax.Term` values.
+   `{Structure}`, `#` comments), producing `DependentSyntax.Term` values. Its term reader starts
+   from `DependentParser` (`program/mktd3/odl/dependent_parser.ML`), which already reads
+   `DependentSyntax` terms, so that MKTD3 keeps one reader of terms.
 3. **Schemas as a declared construct.** A family of entries made today by an SML generator
    function (in the style of `def_generators.ML`) is one `Schema` block: a name, typed parameters,
    and the statement and proof term over them, plus the list of instances. The loader instantiates
@@ -123,7 +125,9 @@ replaced, not kept beside it: its example theorems move into a theory file, and
 ## Steps (each one block, one commit)
 
 1. **Exporter, MKTD3.** Print every MKTD3 record as a theory-file block (statement and proof term
-   in ASCII notation) as a generated file with a `--check`. No behaviour change.
+   in ASCII notation) as a generated file with a `--check`. No behaviour change. Generator
+   `program/mktd3/theories/export_theory_file.ML`, run by `tools/mktd3_theory_export.sh`, output
+   `docs/generated/MKTD3_THEORY_EXPORT.txt`.
 2. **Grammar and reader, MKTD3.** Read the exported file back; check `parse . print = id` on all
    entries. Failures become tickets (principle 6).
 3. **Schemas, MKTD3.** Replace the SML generator families of the MKTD3 library by `Schema`
