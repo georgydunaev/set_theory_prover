@@ -16,3 +16,6 @@ docs/papers/**/*.pdf
 
 # LaTeX logs of tools/build_tutorials.sh
 docs/tutorials/*.log
+
+# Agent worktrees (Claude Code isolation), never part of the repository
+.claude/worktrees/
