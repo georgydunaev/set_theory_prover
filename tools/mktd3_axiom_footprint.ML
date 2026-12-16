@@ -15,7 +15,7 @@ val _ = PolyML.use "program/mktd3/library/verified_theorems.ML";
 
 local
   open VerifiedTheorems
-  val out = TextIO.openOut ("docs/" ^ nameMKTD3 ^ "_AXIOM_FOOTPRINT.txt")
+  val out = TextIO.openOut ("docs/generated/" ^ nameMKTD3 ^ "_AXIOM_FOOTPRINT.txt")
   fun w s = TextIO.output (out, s ^ "\n")
   val derived = List.filter (fn th => proofKind th = Derived) allTheorems
   fun mem x xs = List.exists (fn y => y = x) xs
@@ -88,5 +88,5 @@ in
             if mem n used orelse List.exists (fn (m, _) => m = n) eliminablePostulates then ()
             else w ("  " ^ n)) ctxPost
   val _ = TextIO.closeOut out
-  val _ = print ("Wrote docs/" ^ nameMKTD3 ^ "_AXIOM_FOOTPRINT.txt\n")
+  val _ = print ("Wrote docs/generated/" ^ nameMKTD3 ^ "_AXIOM_FOOTPRINT.txt\n")
 end;
