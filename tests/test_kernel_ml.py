@@ -8,7 +8,7 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 KERNEL = ["shared/libs/node_memo.ML"] + ["mktd1/kernel/%s.ML" % f for f in (
     "00_preamble", "01_core_ast", "02_globvars", "03_printers", "04_subst", "05_rules",
-    "06_definitions", "07_theorems", "08_tactics")]
+    "06_definitions", "07_theorems")] + ["mktd1/tactics/08_tactics.ML"]
 
 
 class TestKernelMl(unittest.TestCase):

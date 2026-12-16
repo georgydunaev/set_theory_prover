@@ -23,7 +23,7 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCAN_DIRS = ['program', 'tests', 'examples', 'variants', 'stdlib', 'tools']
 SKIP_DIR_NAMES = {'archive', 'frozen', '__pycache__', '.git'}
-ALLOWED = {os.path.join('program', 'shared', 'shared', 'libs', 'unicodedefs.ML')}
+ALLOWED = {os.path.join('program', 'shared', 'libs', 'unicodedefs.ML')}
 SML_EXT = ('.ML', '.sml', '.sig', '.fun')
 
 # Inside a literal: a non-ASCII character, or a numeric or \u escape that is not an escaped backslash.
