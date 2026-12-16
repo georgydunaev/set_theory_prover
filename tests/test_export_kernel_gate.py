@@ -30,13 +30,14 @@ class ExportKernelGateTests(unittest.TestCase):
         self.generated = self.base / "obeliskproofassistant.github.io/generated"
         self.generated.mkdir(parents=True)
         self.published = self.generated / "KERNEL_PASS.json"
-        (self.program / "site").mkdir()
-        for name in ("shared/html/export_common.ML", "nbgt/site/export_NBGT.ML", "base/site/export_BASE.ML", "mktd1/site/export_MKTD1.ML", "mktd2/site/export_MKTD2.ML",
-                     "mktd3/site/export_MKTD3.ML"):
-            shutil.copy(ROOT / "program" / name, self.program / "site")
+        for folder in ("shared/html", "shared/libs", "nbgt/site", "base/site", "mktd1/site",
+                       "mktd2/site", "mktd3/site"):
+            (self.program / folder).mkdir(parents=True)
         # The real html_common.ML loads the system names; the stub below does the same.
-        (self.program / "libs").mkdir()
-        shutil.copy(ROOT / "program/shared/libs/system_names.ML", self.program / "libs")
+        for name in ("shared/html/export_common.ML", "nbgt/site/export_NBGT.ML", "base/site/export_BASE.ML",
+                     "mktd1/site/export_MKTD1.ML", "mktd2/site/export_MKTD2.ML", "mktd3/site/export_MKTD3.ML",
+                     "shared/libs/system_names.ML"):
+            shutil.copy(ROOT / "program" / name, self.program / name)
         shutil.copy(ROOT / "tools/kernel_pass.py", self.repo / "tools")
         shutil.copy(ROOT / "tools/export_site.sh", self.repo / "tools")
         # The fixture exports empty theorem reports and the build record used to validate them.
