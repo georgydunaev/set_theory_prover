@@ -69,7 +69,7 @@ Weakening  [core]
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.weak
   Recheck: none yet
   Self:    none yet
-  Tests:   slices n, z
+  Tests:   slices l, n, z
   Library: none
 Weak  [core]
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.weak
@@ -335,6 +335,12 @@ EpsClassAx  [principle: Class epsilon]
   Self:    none yet
   Tests:   none yet
   Library: epsilon_quantifiers.ML
+EncAx  [principle: Coding of syntax by classes]
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   none yet
+  Library: entries.ML
 IffFwd  [core]
   Lean:    none yet
   Recheck: none yet
@@ -402,7 +408,7 @@ TarskiAx  [core]
   Tests:   slices k, z
   Library: entry_proofs.ML, foundations.ML, union_from_tarski.ML, universe_height.ML
 
-Rows: 64; with Lean 25, Recheck 3, Self 0, Tests 31, Library 41.
+Rows: 65; with Lean 25, Recheck 3, Self 0, Tests 31, Library 42.
 
 MKTD3 term formers and their typing rules (DependentSyntax.Term)
 ================================================================
@@ -411,19 +417,19 @@ Universe  [term former]
   Recheck: none yet
   Self:    none yet
   Tests:   slices ah, ai, ak, al, an, ao, ap, e, j, p
-  Library: library_base.ML
+  Library: none
 SmallUniverse  [term former]
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   slices ao, ap
-  Library: library_base.ML
+  Library: none
 TProp  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.srt
   Recheck: none yet
   Self:    none yet
   Tests:   slices ao, ap, e, j, m, p, r, s
-  Library: library_base.ML
+  Library: none
 TSet  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.setT
   Recheck: none yet
@@ -435,7 +441,7 @@ TClass  [term former]
   Recheck: none yet
   Self:    none yet
   Tests:   slices ab, ac, ag, ah, ai, ao, ap, e, g, j, p, r, s, x
-  Library: library_base.ML
+  Library: none
 TSum  [term former]
   Lean:    none yet
   Recheck: none yet
@@ -531,103 +537,103 @@ TNat  [term former]
   Recheck: none yet
   Self:    none yet
   Tests:   slices ad, ae, ag, ah, ai, aj, al, am, ao, ap, e, p
-  Library: library_base.ML
+  Library: none
 Var  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.var
   Recheck: none yet
   Self:    none yet
   Tests:   slices ab, ac, ad, ae, ag, ah, ai, ak, al, ao, ap, e, g, j, m, p, r, s, x
-  Library: library_base.ML
+  Library: none
 Const  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.const
   Recheck: none yet
   Self:    none yet
   Tests:   slices ab, ac, ae, ag, ah, ai, ap, e, g, j, m, p, r, s
-  Library: library_base.ML
+  Library: none
 NatLit  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.lit
   Recheck: none yet
   Self:    none yet
   Tests:   slices ad, ae, af, ag, ah, ai, aj, al, am, e, p
-  Library: library_base.ML
+  Library: none
 Succ  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.succ
   Recheck: none yet
   Self:    none yet
   Tests:   slices ad, ag, ah, ai, e
-  Library: library_base.ML
+  Library: none
 Pi  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.pi
   Recheck: none yet
   Self:    none yet
   Tests:   slices ag, ak, al, ao, ap, e, j, m, p, r, s
-  Library: library_base.ML
+  Library: none
 Sigma  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.sigma
   Recheck: none yet
   Self:    none yet
   Tests:   slices ag, al, ap, e, j, p, r, s
-  Library: library_base.ML
+  Library: none
 Id  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.id
   Recheck: none yet
   Self:    none yet
   Tests:   slices ad, ae, ag, ah, ai, al, am, ap, e, p, r, s
-  Library: library_base.ML
+  Library: none
 Lam  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.lam
   Recheck: none yet
   Self:    none yet
   Tests:   slices ab, ac, ad, ae, ag, ah, ai, ak, al, ao, ap, e, g, j, m, p, r, s
-  Library: library_base.ML
+  Library: none
 App  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.app
   Recheck: none yet
   Self:    none yet
   Tests:   slices ab, ac, ag, ak, ao, ap, e, g, j, m, p, r, s
-  Library: library_base.ML
+  Library: none
 Pair  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.pair
   Recheck: none yet
   Self:    none yet
   Tests:   slices ac, ag, ah, al, p, r, s, x
-  Library: library_base.ML
+  Library: none
 Fst  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.fst
   Recheck: none yet
   Self:    none yet
   Tests:   slices ac, ag, j, x
-  Library: library_base.ML
+  Library: none
 Snd  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.snd
   Recheck: none yet
   Self:    none yet
   Tests:   slices ac, al, j
-  Library: library_base.ML
+  Library: none
 Transport  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.transp
   Recheck: none yet
   Self:    pst_eq_subst, pst_eq_sym, pst_eq_trans are closed terms built with it (VerifiedTheorems.derivedEqualityProofs, slice ae)
   Tests:   slices ae
-  Library: library_base.ML
+  Library: none
 Refl  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.refl
   Recheck: none yet
   Self:    none yet
   Tests:   slices ad, ae, ag, ah, ai, al, am, e, g, j, p, s
-  Library: library_base.ML
+  Library: none
 NatRec  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.natrec
   Recheck: none yet
   Self:    none yet
   Tests:   slices ad, ag
-  Library: library_base.ML
+  Library: none
 Let  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.letE
   Recheck: none yet
   Self:    none yet
   Tests:   slices ac, ag, al, e, j, m, p, x
-  Library: library_base.ML
+  Library: none
 
-Rows: 37; with Lean 21, Recheck 0, Self 1, Tests 37, Library 21.
+Rows: 37; with Lean 21, Recheck 0, Self 1, Tests 37, Library 0.
 
