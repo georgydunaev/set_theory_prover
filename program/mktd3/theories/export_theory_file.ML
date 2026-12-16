@@ -26,7 +26,7 @@ struct
   val header =
     "# GENERATED FILE - do not edit by hand.\n" ^
     "# Generator: program/mktd3/theories/export_theory_file.ML (PLAN 11 step 1).\n" ^
-    "# Regenerate: bash tools/mktd3_theory_export.sh; check: bash tools/mktd3_theory_export.sh --check\n" ^
+    "# Regenerate: bash tools/mktd3_theory_export.sh [PATH]; check: bash tools/mktd3_theory_export.sh --check\n" ^
     "# The records of VerifiedTheorems.allTheorems in list order; terms printed by\n" ^
     "# DependentSyntax.termToString.\n"
 
@@ -42,5 +42,8 @@ end;
 
 val _ =
   case OS.Process.getEnv "OBELISK_THEORY_EXPORT" of
-      SOME path => (TheoryFileExport.write path; print ("THEORY_EXPORT_WRITTEN " ^ path ^ "\n"))
+      SOME path =>
+        (TheoryFileExport.write path;
+         print ("THEORY_EXPORT_WRITTEN " ^ path ^ " " ^
+                Int.toString (length VerifiedTheorems.allTheorems) ^ "\n"))
     | NONE => print "OBELISK_THEORY_EXPORT is not set\n";

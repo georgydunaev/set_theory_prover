@@ -127,7 +127,7 @@ replaced, not kept beside it: its example theorems move into a theory file, and
 1. **Exporter, MKTD3.** Print every MKTD3 record as a theory-file block (statement and proof term
    in ASCII notation) as a generated file with a `--check`. No behaviour change. Generator
    `program/mktd3/theories/export_theory_file.ML`, run by `tools/mktd3_theory_export.sh`, output
-   `docs/generated/MKTD3_THEORY_EXPORT.txt`.
+   `build/MKTD3_THEORY_EXPORT.txt` (untracked; `--check` checks that every record prints).
 2. **Grammar and reader, MKTD3.** Read the exported file back; check `parse . print = id` on all
    entries. Failures become tickets (principle 6).
 3. **Schemas, MKTD3.** Replace the SML generator families of the MKTD3 library by `Schema`
