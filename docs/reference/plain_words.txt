@@ -624,6 +624,18 @@ For a total class function on V, every set ordinal is the domain of a set functi
 @ thm_m_bisimulation
 If a relation R pairs only M-trees for F with equal root labels, and for every branch at the root pairs the two subtrees at that branch again in R, then any two trees related by R are equal.
 
+@ def_w_algebra_hom
+H sends every tree of WType(F) into X, and H((x, f)) = a((x, k)) whenever k(b) = H(f(b)) for every branch b in F(x).
+
+@ thm_w_type_recursion
+Let a((x, k)) be in X for every x in the domain of F and every set function k from F(x) to X. Then there is a class function H on WType(F) that sends every tree into X and computes H((x, f)) as a((x, k)), where k(b) = H(f(b)). X may be a proper class.
+
+@ thm_w_type_recursion_unique
+Two algebra homomorphisms from WType(F) to the same algebra on X have equal values on every tree of WType(F).
+
+@ thm_m_corecursion
+Let every fibre of F be a set. If each state x of X has a label a(x) in the domain of F and, for each branch b in F(a(x)), a next state s(x)(b) in X, then there is a class function H on X that sends every state to an M-tree with root label a(x) whose subtree at b is the image of the next state. X may be a proper class.
+
 @ thm_m_corecursion_unique
 If two maps H and G send every state x of X to an M-tree with root label a(x), and the subtree of each at a branch b of the root is the image of the next state s(x)(b), which lies in X again, then H and G agree on X.
 
@@ -980,6 +992,9 @@ Let the set of natural numbers inject into X, let K be the successor cardinal of
 
 @ thm_hausdorff_formula
 Let X and Y be infinite sets and let K be the successor cardinal of X. Then the class of functions from Y to K has the same cardinality as the product of the class of functions from Y to X and K.
+
+@ thm_aleph_power
+Let A(0) be the set of natural numbers and let A(n + 1) be the successor cardinal of A(n) for every natural number n. If Y is an infinite set, then for every natural number n the class of functions from Y to A(n) has the same cardinality as the product of P(Y) and A(n).
 
 @ thm_closed_class_is_tight
 A transitive class that is closed under pairs, power classes and unions of families indexed by its members is tight: its members are exactly its subclasses of smaller size.

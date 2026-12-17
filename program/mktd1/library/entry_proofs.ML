@@ -193,6 +193,7 @@ struct
     | "thm_limit_cardinal_closed" => SOME thm_limit_cardinal_closed
     | "thm_functions_into_successor_bounded" => SOME thm_functions_into_successor_bounded
     | "thm_hausdorff_formula" => SOME thm_hausdorff_formula
+    | "thm_aleph_power" => SOME thm_aleph_power
     | "thm_closed_class_is_tight" => SOME thm_closed_class_is_tight
     | "thm_class_universe_iff_grothendieck" => SOME thm_class_universe_iff_grothendieck
     | "thm_class_universe_cardinality" => SOME thm_class_universe_cardinality
@@ -275,6 +276,9 @@ struct
     | "thm_m_root" => SOME thm_m_root
     | "thm_m_branch" => SOME thm_m_branch
     | "thm_m_bisimulation" => SOME thm_m_bisimulation
+    | "thm_w_type_recursion" => SOME thm_w_type_recursion
+    | "thm_w_type_recursion_unique" => SOME thm_w_type_recursion_unique
+    | "thm_m_corecursion" => SOME thm_m_corecursion
     | "thm_m_corecursion_unique" => SOME thm_m_corecursion_unique
     | "thm_w_type_introduction"         => SOME thm_w_intro
     | "thm_w_type_induction"            => SOME thm_w_induction

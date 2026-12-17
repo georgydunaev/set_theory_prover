@@ -162,6 +162,9 @@ def_w_type
 thm_w_type_introduction
 thm_w_type_induction
 thm_w_type_inversion
+def_w_algebra_hom
+thm_w_type_recursion
+thm_w_type_recursion_unique
 axm_global_choice
 axm_class_epsilon
 thm_exists_via_epsilon
@@ -297,6 +300,7 @@ thm_cardinal_induction_by_cases
 thm_limit_cardinal_closed
 thm_functions_into_successor_bounded
 thm_hausdorff_formula
+thm_aleph_power
 thm_closed_class_is_tight
 thm_class_universe_iff_grothendieck
 thm_class_universe_cardinality
@@ -371,6 +375,7 @@ thm_class_product_distributive
 thm_universal_class_is_tight
 thm_m_bisimulation
 def_m_coalgebra_hom
+thm_m_corecursion
 thm_m_corecursion_unique
 axm_pair_set
 thm_set1_singleton

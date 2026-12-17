@@ -2,9 +2,8 @@
   program/mktd1/library/m_type_corecursion.ML
 
   Corecursion into the MKTD1 M-type (GitLab #8201, step 3), by reachability in a coalgebra.
-  Untrusted library code; every step goes through ThmWithPrf. Not yet loaded by foundations.ML
-  and not registered as an entry: the three *_check values at the end are proved (checked by
-  loading this file on a saved heap, 2026-12-09) under the coalgebra hypothesis.
+  Untrusted library code; every step goes through ThmWithPrf. Uniqueness of the map is
+  thm_m_corecursion_unique (m_type_coinduction.ML).
 
   A coalgebra on a class X of states gives each state x a label a(x) in Dom(B) and, for each
   branch b in B(a(x)), a next state s(x)(b) in X. Reach is the least class of quadruples
@@ -19,8 +18,10 @@
     - the unfolded tree T(x) = {(p, a(y)) : (x, (p, (y, n))) in Reach} is a pure set-valued graph
       with root a(x) and MTail(T(x), (a(x), b)) = T(s(x)(b));
     - given that every T(x) is a set (hypothesis `small`), T(x) in MType(B) and
-      h = {(x, T(x)) : x in X} satisfies the root and tail laws (corecursion_given_small_check).
-  Remaining for #8201: discharge `small` (each T(x) is a set), then register the theorem.
+      H = {(x, T(x)) : x in X} satisfies the root and tail laws;
+    - `small` holds when every fibre B(a) is a set: by induction on n, the words of length n
+      that start at x form a set (a union over the branches b in B(a(x))), and T(x) is the image
+      of their union over n in omega. If some fibre used by x is a proper class, so is T(x).
 
   [WHY] The statement parameters B, X, a, s are fresh variables (Bf, Xf, af, sf) inside the proof:
   MPaths binds X, the Dunaev pair binds a and x, and MInvariant binds t, b, p, q, i, so a
@@ -739,51 +740,252 @@ local
   (* the corecursion map h = {(x, T(x)) : x in X} *)
   val HG = classFunctionGraph gS X Tat setT
   val H = #graph HG
-  val hxv' = fresh () and hbv' = fresh () and hhv = fresh ()
-  fun lawsFor h x =
-    And (In (app (h, x)) (mType B)) (And (Eq (root (app (h, x))) (lab x))
-      (Fa hbv' (Impl (In (EVar hbv') (enabled x)) (Eq (mTail (app (h, x)) (pr (lab x, EVar hbv'))) (app (h, nxt x (EVar hbv')))))))
-  val existsH =
+  (* ---- part 3: the unfolded trees are sets when every fibre of B is a set ---- *)
+  structure V = VonNeumannStageKit
+  structure O = OrdinalArithmeticKit
+  val fibres = EInject (HPSetValued B)
+  val gF = fibres :: g0
+  (* gl |- x in X  ==>  gl |- B(a(x)) set *)
+  fun setFibre thX =
+    use (allE (fwd (unf def_set_valued_cert [B]) (lift (gl_of thX) (hyp gF fibres))) [lab (#1 (dest_in (concl thX)))])
+        (andE1 (coalgAt thX))
+  fun pr1 u = CPr1 u
+  fun pr2 u = CPr2 u
+  fun pr1Eq gl (a, b) = lift gl (allE (EqSubst.freshen thm_dunaev_first_projection) [a, b])
+  fun pr2Eq gl (a, b) = lift gl (allE (EqSubst.freshen thm_dunaev_second_projection) [a, b])
+  open TermRangeKit
+  fun setRange thI f = let val K = rangeClass (dest_set (concl thI)) f in (K, rangeSet thI K f) end
+
+  (* The word-state pairs of length n from x. *)
+  val wuv = fresh () and wkv = fresh () and wyv = fresh ()
+  fun words (x, n) =
+    kap wuv (Ex wkv (Ex wyv (And (Eq (pr (EVar wkv, EVar wyv)) (EVar wuv)) (In (tr (x, EVar wkv, EVar wyv, n)) Reach))))
+  fun intoWords thR =
+    let val (z, _) = dest_in (concl thR)
+        val (x, k, y, n) = dest_tr z
+        val sh = inversion thR
+        val iff = kappa_iff (words (x, n)) (pr (k, y))
+        val exFm = #2 (dest_and (#2 (dest_iff (concl iff))))
+    in bwd iff (andI (pairSet (conj 2 sh) (in_set (conj 1 sh)))
+                 (exIn exFm [k, y] (andI (eqRefl (gl_of thR) (pr (k, y))) thR))) end
+
+  (* a in b, succ b = succ a  ==>  Bot *)
+  fun succLess onA onB lt eq =
     let
-      val x = EVar hxv'
-      val h = In x X
-      val g = h :: gS
-      val thX = hyp g h
-      val Cx = tmplAt thX
-      val vx = (#value HG) thX
-      val m = rw (eqSym vx) (In (app (H, x)) (mType B)) (inMType thX)
-      val r = rw (eqSym vx) (Eq (root (app (H, x))) (lab x)) (conj 2 Cx)
-      val bv = hbv'
-      val hb = In (EVar bv) (enabled x)
-      val gb = hb :: g
-      val Lb = lift gb
-      val thB = hyp gb hb
-      val y = nxt x (EVar bv)
-      val vy = (#value HG) (nextIn (Lb thX) thB)
-      val t0 = tailEq (Lb thX) thB
-      val t1 = rw (eqSym (Lb vx)) (Eq (mTail (app (H, x)) (pr (lab x, EVar bv))) (Tat y)) t0
-      val t2 = rw (eqSym vy) (Eq (mTail (app (H, x)) (pr (lab x, EVar bv))) (app (H, y))) t1
-      val laws = andI m (andI r (allI bv (impI t2)))
-      val fm = Ex hhv (Fa hxv' (Impl (In x X) (lawsFor (EVar hhv) x)))
-    in exI fm H (allI hxv' (impI laws)) end
+      val g = gl_of lt
+      val (a, b) = dest_in (concl lt)
+      val mem = rw (lift g eq) (In b (succ a)) (V.selfInSucc (in_set (lift g onB)))
+    in V.succCases a mem
+         (fn l => V.absurdSelf (O.transIn l (lift (gl_of l) lt) (lift (gl_of l) onB)))
+         (fn e => V.absurdSelf (rw e (In a a) (lift (gl_of e) lt)))
+    end
+  (* gl |- m in omega,  gl |- n in omega,  gl |- succ n = succ m  ==>  gl |- m = n *)
+  fun succInj thM thN thEq =
+    let
+      val (m, _) = dest_in (concl thM) and (n, _) = dest_in (concl thN)
+      val onM = O.omToOn thM and onN = O.omToOn thN
+      val goal = Eq m n
+    in V.byCases (V.trichotomy onM onN)
+         (fn lt => botE (succLess onM onN lt thEq) goal)
+         (fn e => e)
+         (fn gt => botE (succLess onN onM gt (eqSym thEq)) goal)
+    end
+  (* gl |- succ m = emp,  gl |- m in omega  ==>  gl |- Bot *)
+  fun succNotEmp thM thEq =
+    let val (m, _) = dest_in (concl thM)
+    in negE (lift (gl_of thM) (allE thm_not_in_emptyset [m]))
+            (rw thEq (In m emp) (V.selfInSucc (in_set thM))) end
+
+  val axv = fresh ()
+  fun allWords n = Fa axv (Impl (In (EVar axv) X) (Set (words (EVar axv, n))))
+  val wordsZero =
+    let
+      val x = EVar axv
+      val hx = In x X
+      val g = hx :: gF
+      val one = succ emp
+      val thOne = in_set (succOmega (empOmega g))
+      val K = words (x, emp)
+      fun f _ = pr (emp, x)
+      val rv = fresh ()
+      fun reps m =
+        let
+          val (z, _) = dest_in (concl m)
+          val target = Ex rv (And (In (EVar rv) one) (Eq (pr (emp, x)) z))
+        in
+          exEn 2 (unpack K m) (fn [k, y] => fn body =>
+            let
+              val gb = gl_of body
+              val sh = inversion (andE2 body)
+              val hb = baseCase x k y emp and hs = stepCase x k y emp
+              val g1' = hb :: gb and g2' = hs :: gb
+              val b = hyp g1' hb
+              val e1 = rw (andE1 b) (Eq (pr (emp, y)) z) (lift g1' (andE1 body))
+              val e2 = rw (andE1 (andE2 b)) (Eq (pr (emp, x)) z) e1
+            in
+              orE (last 5 sh)
+                (exI target emp (andI (V.selfInSucc (setEmp g1')) e2))
+                (exEn 3 (hyp g2' hs) (fn _ => fn st' =>
+                   botE (succNotEmp (conj 2 st') (eqSym (conj 4 st'))) target))
+            end
+            | _ => err "wordsZero")
+        end
+    in allI axv (impI (setOfRange thOne K f reps)) end
+  fun wordsStep thN ih =
+    let
+      val gl = gl_of thN
+      val (n, _) = dest_in (concl thN)
+      val x = EVar axv
+      val hx = In x X
+      val g = hx :: gl
+      val thX = hyp g hx
+      val sn = succ n
+      val W = words (x, sn)
+      fun extend b u = pr (word x b (pr1 u), pr2 u)
+      fun ext b = rangeClass (words (nxt x b, n)) (extend b)
+      (* [WHY] one class expression for ext(b): its bound names are chosen once *)
+      val ebv = fresh ()
+      val extTemplate = ext (EVar ebv)
+      fun ext b = substTerm ebv b extTemplate
+      fun setExt thB =
+        let val b = #1 (dest_in (concl thB))
+            val gb = gl_of thB
+            val setW = use (allE (lift gb ih) [nxt x b]) (nextIn (lift gb thX) thB)
+        in rangeSet setW (ext b) (extend b) end
+      val thFib = setFibre thX
+      val Img = rangeClass (enabled x) ext
+      val setImg = rangeSet thFib Img ext
+      val U = EInject (CHUnion Img)
+      val setU = use (allE (EqSubst.freshen thm_union_set_from_tarski) [Img]) setImg
+      val zv = fresh ()
+      val z = EVar zv
+      val hz = In z W
+      val target = In z U
+      val cover = subI W U zv (exEn 2 (unpack W (hyp (hz :: g) hz)) (fn [k, y] => fn body =>
+        let
+          val gb = gl_of body
+          val sh = inversion (andE2 body)
+          val hb = baseCase x k y sn and hs = stepCase x k y sn
+          val g1' = hb :: gb and g2' = hs :: gb
+        in
+          orE (last 5 sh)
+            (botE (succNotEmp (lift g1' thN) (andE2 (andE2 (hyp g1' hb)))) target)
+            (exEn 3 (hyp g2' hs) (fn [b, q, m] => fn st' =>
+              let
+                val gs = gl_of st'
+                val L = lift gs
+                val mn = succInj (conj 2 st') (L thN) (conj 4 st')
+                val r = rw mn (In (tr (nxt x b, q, y, n)) Reach) (last 5 st')
+                val inW = intoWords r
+                val thB = conj 0 st'
+                val e0 = rw (conj 3 st') (Eq (pr (word x b q, y)) z) (L (andE1 body))
+                val e1 = rw (eqSym (pr1Eq gs (q, y))) (Eq (pr (word x b (pr1 (pr (q, y))), y)) z) e0
+                val e2 = rw (eqSym (pr2Eq gs (q, y))) (Eq (extend b (pr (q, y))) z) e1
+                val inExt = intoRange (ext b) (in_set (L (hyp (hz :: g) hz))) inW e2
+              in V.unionIntro (valueInRange Img (setExt thB) thB) inExt end
+              | _ => err "wordsStep"))
+        end
+        | _ => err "wordsStep"))
+    in allI axv (impI (V.hereditary cover setU)) end
+  val onv = fresh ()
+  val wordsAll = O.omegaInduction gF onv allWords wordsZero wordsStep
+
+  (* gF |- forall x. x in X -> T(x) set *)
+  val thSmall =
+    let
+      val x = EVar slv
+      val hx = In x X
+      val g = hx :: gF
+      val thX = hyp g hx
+      val setOm = lift g (Thm.OmegaSetAx ())
+      fun f n = words (x, n)
+      fun setWordsAt thN = 
+        let val g' = gl_of thN
+            val atN = use (allE (lift g' wordsAll) [#1 (dest_in (concl thN))]) thN
+        in use (allE atN [x]) (lift g' thX) end
+      val (Img, setImg) = setRange setOm f
+      val U = EInject (CHUnion Img)
+      val setU = use (allE (EqSubst.freshen thm_union_set_from_tarski) [Img]) setImg
+      val Tx = Tat x
+      fun node u = pr (pr1 u, lab (pr2 u))
+      val rv = fresh ()
+      fun reps m =
+        let
+          val (e, _) = dest_in (concl m)
+          val gm = gl_of m
+          val target = Ex rv (And (In (EVar rv) U) (Eq (node (EVar rv)) e))
+          val ex = use (allE (conj 1 (tmplAt (lift gm thX))) [e]) m
+        in
+          exEn 3 ex (fn [k, y, n] => fn body =>
+            let
+              val gb = gl_of body
+              val r = andE1 body
+              val thN = conj 4 (inversion r)
+              val inU = V.unionIntro (valueInRange Img (setWordsAt thN) thN) (intoWords r)
+              val e0 = eqSym (andE2 body)
+              val e1 = rw (eqSym (pr1Eq gb (k, y))) (Eq (pr (pr1 (pr (k, y)), lab y)) e) e0
+              val e2 = rw (eqSym (pr2Eq gb (k, y))) (Eq (node (pr (k, y))) e) e1
+            in exI target (pr (k, y)) (andI inU e2) end
+            | _ => err "thSmall")
+        end
+    in allI slv (impI (setOfRange setU Tx node reps)) end
+
+  (* The map H = {(x, T(x)) : x in X} is a homomorphism into the M-type. *)
+  val uv' = fresh ()
+  val domH = eqI (subI (dom H) X uv' ((#fromDomain HG) (hyp (In (EVar uv') (dom H) :: gS) (In (EVar uv') (dom H)))))
+                 (subI X (dom H) uv' ((#inDomain HG) (hyp (In (EVar uv') X :: gS) (In (EVar uv') X))))
+  (* the body of a universal formula at t *)
+  fun forAt fm t =
+    let val (v, body) = dest_fora fm
+    in case Truth_Expression_subst (lo t) Nat.zero v body of SOME f => f | NONE => err "forAt" end
+  val homH =
+    let
+      val iff = unf MTypeCoinduction.def_m_coalgebra_hom_cert [B, X, aF, sF, H]
+      val (_, rhs) = dest_iff (concl iff)
+      val (xv, _) = dest_fora rhs
+    in bwd iff (V.generalize xv (fn x =>
+         let
+           val h = In x X
+           val g = h :: gS
+           val thX = hyp g h
+           val Cx = tmplAt thX
+           val vx = (#value HG) thX
+           val goal = #2 (dest_impl (forAt rhs x))
+           val (memFm, rest) = dest_and goal
+           val (rootFm, branchFm) = dest_and rest
+           val m = rw (eqSym vx) memFm (inMType thX)
+           val r = rw (eqSym vx) rootFm (conj 2 Cx)
+           val (bv, _) = dest_fora branchFm
+         in impI (andI m (andI r (V.generalize bv (fn b =>
+              let
+                val hb = In b (enabled x)
+                val gb = hb :: g
+                val Lb = lift gb
+                val thB = hyp gb hb
+                val thY = nextIn (Lb thX) thB
+                val y = nxt x b
+                val vy = (#value HG) thY
+                val t1 = rw (eqSym (Lb vx)) (Eq (mTail (app (H, x)) (pr (lab x, b))) (Tat y)) (tailEq (Lb thX) thB)
+                val t2 = rw (eqSym vy) (Eq (mTail (app (H, x)) (pr (lab x, b))) (app (H, y))) t1
+              in impI (andI thY t2) end)))) end))
+    end
+  (* |- forall F X a s. (F set-valued /\ coalgebra)  -->
+          exists H. (H class-function /\ Dom(H) = X) /\ MCoalgHom(F, X, a, s, H) *)
+  val corecursion =
+    let
+      val hom = And (And (EInject (HPClassFunc (EVar vH))) (Eq (dom (EVar vH)) X))
+                    (MTypeCoinduction.fmMCoalgHom (B, X, aF, sF, EVar vH))
+      val given = impI (impI (exI (Ex vH hom) H (andI (andI (#cf HG) domH) homH)))   (* coalg --> small --> exists H *)
+      val both = And fibres coalg
+      val g = [both]
+      val h = hyp g both
+      val smallTh = use (use (impI (impI thSmall)) (andE2 h)) (andE1 h)
+      val th = use (use given (andE2 h)) smallTh
+      val closed = allI Bf (allI Xf (allI af (allI sf (impI th))))
+    in List.foldr (fn (v, t) => allI v t) (allE closed (map EVar [vF, vX, va, vs])) [vF, vX, va, vs] end
 
 in
-  (* Exported for the checks below and for part 2: each is a closed statement over the fresh
-     parameters, proved under the coalgebra hypothesis only. *)
-  val reach_inversion_check =
-    let val xv = fresh () and pv = fresh () and yv = fresh () and nv = fresh ()
-        val h = In (tr (EVar xv, EVar pv, EVar yv, EVar nv)) Reach
-        val g = h :: g0
-    in impI (allI xv (allI pv (allI yv (allI nv (impI (inversion (hyp g h))))))) end
-  val corecursion_given_small_check = impI (impI existsH)
-  val reach_functional_check =
-    let val xv = fresh () and pv = fresh () and yv = fresh () and ov = fresh ()
-        val nv = fresh () and mv = fresh ()
-        val h1 = In (tr (EVar xv, EVar pv, EVar yv, EVar nv)) Reach
-        val h2 = In (tr (EVar xv, EVar pv, EVar ov, EVar mv)) Reach
-        val g1 = h1 :: g0
-        val g = h2 :: g1
-    in impI (allI xv (allI pv (allI yv (allI nv (allI ov (allI mv
-         (impI (impI (functional (lift g (hyp g1 h1)) (hyp g h2)))))))))) end
+  val thm_m_corecursion = corecursion
 end
 end;
+val thm_m_corecursion = DefGen.verify "thm_m_corecursion" MTypeCorecursion.thm_m_corecursion;

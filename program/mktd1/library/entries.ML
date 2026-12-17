@@ -1397,6 +1397,16 @@ fun m_coalgebra_hom_def_entry () : Entry =
 };
 
 
+fun w_algebra_hom_def_entry () : Entry =
+{
+  field_title       = "Algebra homomorphism from a W-type",
+  field_yty         = YDef,
+  field_data        = DFm (w_algebra_hom_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_w_algebra_hom, PKernelDef_prf): WAlgHom(F, X, a, H) holds iff H maps WType(F) into X and H((x, f)) = a((x, k)) whenever k(b) = H(f(b)) for every b in F(x). Used in thm_w_type_recursion.",
+  field_cmd         = Unit_id
+};
+
+
 fun recursion_law_def_entry () : Entry =
 {
   field_title       = "Recursion law of a class function on a class of ordinals",
@@ -2401,6 +2411,7 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_limit_cardinal_closed", checked_class_law "A limit cardinal is closed under the successor cardinal" thm_limit_cardinal_closed),
   ("thm_functions_into_successor_bounded", checked_class_law "Functions into a successor cardinal are bounded" thm_functions_into_successor_bounded),
   ("thm_hausdorff_formula", checked_class_law "Hausdorff's formula for the power of a successor cardinal" thm_hausdorff_formula),
+  ("thm_aleph_power", checked_class_law "The infinite powers of the first successor cardinals above omega" thm_aleph_power),
   ("thm_closed_class_is_tight", checked_class_law "A transitive class closed under pairs, powers and indexed unions is tight" thm_closed_class_is_tight),
   ("thm_class_universe_iff_grothendieck", checked_class_law "The class-universes are the Grothendieck universes that contain omega" thm_class_universe_iff_grothendieck),
   ("thm_class_universe_cardinality", checked_class_law "The cardinality of a universe is its class of ordinals" thm_class_universe_cardinality),
@@ -2474,6 +2485,9 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_class_product_distributive", checked_class_law "Multiplication of cardinalities distributes over addition" thm_class_product_distributive),
   ("thm_universal_class_is_tight", checked_class_law "The universal class is tight" thm_universal_class_is_tight),
   ("thm_m_bisimulation", checked_class_law "Coinduction: a bisimulation on an M-type relates only equal trees" thm_m_bisimulation),
+  ("thm_w_type_recursion", checked_class_law "Recursion on a W-type: every algebra has a homomorphism from the W-type" thm_w_type_recursion),
+  ("thm_w_type_recursion_unique", checked_class_law "Uniqueness of recursion on a W-type" thm_w_type_recursion_unique),
+  ("thm_m_corecursion", checked_class_law "Existence of corecursion into an M-type whose fibres are sets" thm_m_corecursion),
   ("thm_m_corecursion_unique", checked_class_law "Uniqueness of corecursion into an M-type" thm_m_corecursion_unique),
   ("thm_set1_singleton", checked_class_law "The ordinal one is the singleton of the empty set" thm_set1_singleton),
   ("thm_set2_pair", checked_class_law "The ordinal two is the pair of zero and one" thm_set2_pair),
@@ -2509,6 +2523,7 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("def_graph_agreement",            graph_agreement_def_entry),
   ("def_recursion_solution",         recursion_solution_def_entry),
   ("def_m_coalgebra_hom",            m_coalgebra_hom_def_entry),
+  ("def_w_algebra_hom",              w_algebra_hom_def_entry),
   ("def_maps_into",                  maps_into_def_entry),
   ("def_total_on",                   total_on_def_entry),
   ("def_single_valued",              single_valued_def_entry),

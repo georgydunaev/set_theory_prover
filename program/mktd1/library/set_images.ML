@@ -715,3 +715,37 @@ val thm_dependent_product_characterization = piCharacterization;
 val thm_dependent_product_abstraction =
   DefGen.verify "thm_dependent_product_abstraction" piFunctionAbstraction;
 end;
+
+(* Classes of values of a term. The unfolded trees of m_type_corecursion.ML and the recursion
+   relation of w_type_recursion.ML are built from them. *)
+structure TermRangeKit =
+struct
+local
+  open GlobVar ThmWithPrf SeqKit
+  fun part sel th = case concl th of EInject (HP (TpIff (_, EInject (HP (TpAnd ab))))) => sel ab | _ => err "TermRangeKit"
+in
+  (* {u | exists v. v in I /\ f(v) = u} *)
+  fun rangeClass I f =
+    let val uv = DefGen.fresh_var () and vv = DefGen.fresh_var ()
+    in CKappa (ClassBound uv (Ex vv (And (In (EVar vv) I) (Eq (f (EVar vv)) (EVar uv))))) end
+  (* gl |- z in {u | exists v. P}  ==>  gl |- exists v. P[z/u] *)
+  fun unpack K m = andE2 (fwd (kappa_iff K (#1 (dest_in (concl m)))) m)
+  (* gl |- I set  ==>  gl |- {f(v) : v in I} set *)
+  fun rangeSet setI K f = setOfRange setI K f (unpack K)
+  (* gl |- z set,  gl |- v in I,  gl |- f(v) = z  ==>  gl |- z in {f(v) : v in I} *)
+  fun intoRange K setZ m eq =
+    let val rule = kappa_iff K (case concl setZ of EInject h => valOf (destHPSet h) | _ => err "intoRange")
+    in bwd rule (andI setZ (exI (part #2 rule) (#1 (dest_in (concl m))) (andI m eq))) end
+  (* the same for z = f(v) *)
+  fun valueInRange K setZ m =
+    intoRange K setZ m (eqRefl (gl_of setZ) (case concl setZ of EInject h => valOf (destHPSet h) | _ => err "valueInRange"))
+  (* gl |- exists x. (p(x) in C)  ==>  gl |- p(eps x. p(x) in C) in C, for the bound class pred *)
+  fun chooseMember pred ex =
+    let val choice = EpsChoiceAx pred
+        val wanted = #1 (dest_impl (concl choice))
+        val v = DefGen.fresh_var ()
+        val nonempty = exE_as v ex (fn h =>
+          let val th = hyp (h :: gl_of ex) h in exI wanted (EVar v) (andI (andE1 th) (andE2 th)) end)
+    in andE2 (fwd (kappa_iff (CKappa pred) (CEps pred)) (use choice nonempty)) end
+end
+end;

@@ -419,6 +419,7 @@ val shared_word_symbols : (string * string * string * string) list = [
   ("ApproxOn", "definitions/def_approximation_on.html", "ApproxOn(G, f, A): f is a G-approximation with domain A", "\\mathrm{ApproxOn}"),
   ("RecSolution", "definitions/def_recursion_solution.html", "RecSolution(G, F): F is a global G-recursion class-function on On", "\\mathrm{RecSolution}"),
   ("MCoalgHom", "definitions/def_m_coalgebra_hom.html", "MCoalgHom(B, X, a, s, h): h is a coalgebra homomorphism from (X, a, s) into MType(B)", "\\mathrm{MCoalgHom}"),
+  ("WAlgHom", "definitions/def_w_algebra_hom.html", "WAlgHom(B, X, a, h): h is an algebra homomorphism from WType(B) to (X, a)", "\\mathrm{WAlgHom}"),
   ("TransfiniteApprox", "symbols/transfinite-approx-pred.html", "Transfinite recursion approximation binary predicate symbol TransfiniteApprox(G, g)", "\\mathrm{TransfiniteApprox}"),
   ("TransfiniteRec", "symbols/transfinite-rec-op.html", "Canonical transfinite recursion class-function graph operator TransfiniteRec(G)", "\\mathrm{TransfiniteRec}"),
   ("VonNeumannStepG", "symbols/von-neumann-step-g-op.html", "Von Neumann cumulative hierarchy transfinite step generator VonNeumannStepG(f)", "\\mathrm{VonNeumannStepG}"),
