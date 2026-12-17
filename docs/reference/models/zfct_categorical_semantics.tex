@@ -1,0 +1,119 @@
+% set_theory_prover/docs/reference/models/zfct_categorical_semantics.tex
+% Categorical semantics of ZFCT: the Lindenbaum-Tarski hyperdoctrine of the theory.
+% Build and publish: bash tools/build_models.sh --publish
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,stmaryrd,booktabs,enumitem,array}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
+\newcommand{\sitelink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
+\newcommand{\sourcefile}[2]{\href{https://github.com/georgydunaev/set_theory_prover/blob/main/#1}{\code{#2}}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\ab}[1]{\mathrm{#1}}
+\newcommand{\Ctx}{\mathbf{Ctx}}
+\newcommand{\LT}{\mathrm{LT}}
+\newtheorem{definition}{Definition}
+\newtheorem{proposition}{Proposition}
+\newtheorem{remark}{Remark}
+
+\title{Categorical Semantics of ZFCT}
+\author{Obelisk project (set\_theory\_prover)}
+\providecommand{\modelcommit}{(unknown)}
+\providecommand{\modeldate}{\today}
+\date{Commit \code{\modelcommit}, \modeldate}
+
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{abstract}
+ZFCT is single-sorted classical first-order logic with equality over the signature $\{\in\}$, so its categorical
+semantics is a Boolean hyperdoctrine over finite contexts of variables. As there are no function symbols, the
+base category is as small as possible: its morphisms only rename variables. The models of
+\sitelink{models/zfct_model.pdf}{\emph{Models of ZFCT}} are the morphisms into powerset hyperdoctrines, and the
+translation into NBGT embeds the Boolean algebra of sentences of ZFCT into that of NBGT. The proofs are sketches on
+paper; nothing here is machine-checked.
+\end{abstract}
+
+\noindent\sitelink{syntaxes/zfct_syntax.pdf}{ZFCT syntax (PDF)} \quad
+\sitelink{rules/zfct_axioms.pdf}{ZFCT axioms (PDF)} \quad
+\sitelink{models/zfct_model.pdf}{ZFCT models (PDF)}
+
+\section{The base category}
+
+\begin{definition}
+$\Ctx$ has as objects the finite sets $\Gamma$ of variables, and as morphisms $\sigma:\Delta\to\Gamma$ the maps from
+$\Gamma$ to $\Delta$, which put a variable of $\Delta$ for each variable of $\Gamma$. Composition is composition of maps.
+\end{definition}
+
+So $\Ctx$ is equivalent to the opposite of the category of finite sets. It has finite products
+$\Gamma\times\Delta=\Gamma\sqcup\Delta$ with the empty context as terminal object; the projection
+$\pi:\Gamma\cup\{x\}\to\Gamma$ for $x\notin\Gamma$ is the inclusion of $\Gamma$. There is no morphism from the empty
+context to $\{x\}$: ZFCT has no closed terms, although it proves that sets exist. This is the difference from
+\sitelink{catmodels/nbgt_categorical_semantics.pdf}{NBGT}, whose function symbols give further morphisms, such as
+$\omega$ from the empty context.
+
+\section{The Lindenbaum--Tarski hyperdoctrine}
+
+Adjoint maps and Boolean hyperdoctrines with equality are Definitions 1 and 2 of
+\sitelink{catmodels/categorical_definitions.pdf}{\emph{Definitions from Category Theory}}.
+
+\begin{definition}
+$\LT(\Gamma)$ is the set of formulas of ZFCT with free variables in $\Gamma$, preordered by $\varphi\le\psi$ iff ZFCT proves
+$\varphi\to\psi$, modulo $\le\cap\ge$. For $\sigma:\Delta\to\Gamma$, $\sigma^*:\LT(\Gamma)\to\LT(\Delta)$ is the
+substitution $\varphi\mapsto\varphi[\sigma]$.
+\end{definition}
+
+A formula is proved iff its universal closure is, so $\le$ does not depend on the context. The domain of a structure is
+nonempty, and $\forall x.\,\bot\to\bot$ is a theorem.
+
+\begin{proposition}
+$\LT$ is a functor from $\Ctx^{op}$ to Boolean algebras, and a Boolean hyperdoctrine with equality: for each projection
+$\pi:\Gamma\cup\{x\}\to\Gamma$, $\pi^*$ has the right adjoint $\forall x$ and the left adjoint $\exists x$, with the
+Beck--Chevalley condition, and $x=y$ satisfies the two conditions of equality.
+\end{proposition}
+\begin{proof}[Sketch]
+As for NBGT. Classical propositional logic makes $\LT(\Gamma)$ a Boolean algebra, and substitution of variables maps proofs
+to proofs. $\pi^*\varphi\le\psi$ iff $\varphi\le\forall x.\,\psi$ is the rule of the universal quantifier for $x$ not free in
+$\varphi$; $\exists x=\neg\forall x\,\neg$ is the left adjoint by Booleanness. Beck--Chevalley says that substitution for the
+other variables commutes with the quantifier, which holds because formulas are taken up to the names of bound variables.
+Reflexivity and Leibniz' law give $\top\le(x=x)$ and $(x=y)\wedge\varphi\le\varphi[y/x]$.
+\end{proof}
+
+\section{Models}
+
+The powerset hyperdoctrine of a nonempty set $M$ sends $\Gamma$ to $\mathcal P(M^\Gamma)$ and $\sigma$ to the inverse image
+under $M^\Delta\to M^\Gamma$, $s\mapsto s\circ\sigma$. A structure $(M,E)$ sends a formula with free variables in $\Gamma$
+to the set of the $s\in M^\Gamma$ that satisfy it.
+
+\begin{proposition}
+This map is well defined on $\LT$, and then a morphism of Boolean hyperdoctrines with equality, iff $(M,E)$ is a model of
+ZFCT. Every morphism from $\LT$ to the powerset hyperdoctrine of $M$ that is the identity on $\Ctx$ comes from exactly one
+model with domain $M$.
+\end{proposition}
+\begin{proof}[Sketch]
+For a model, soundness turns $\varphi\le\psi$ into inclusion, and satisfaction commutes with the connectives, quantifiers and
+equality by definition. Conversely, an axiom is $\top$ in $\LT(\emptyset)$, so it is sent to all of $M^\emptyset$ and
+holds. A morphism is determined by the value $E\subseteq M^{\{x,y\}}$ of $x\in y$, because every formula is built from
+$x\in y$ and $x=y$ by substitution, connectives and quantifiers.
+\end{proof}
+
+\section{The translation into NBGT}
+
+\begin{proposition}
+$\varphi\mapsto\varphi^S$, the restriction of the quantifiers to sets, is an injective homomorphism from the Boolean algebra
+$\LT(\emptyset)$ of ZFCT to that of NBGT.
+\end{proposition}
+\begin{proof}
+$^S$ commutes with $\bot$ and $\to$. It is well defined because $\varphi^S$ is a theorem of NBGT when $\varphi$ is one of ZFCT, and
+injective because NBGT is conservative over ZFCT; both are in
+\sitelink{papers/nbgt/nbgt_and_zfct.pdf}{\emph{NBGT and ZFCT}}.
+\end{proof}
+
+\begin{remark}
+On formulas with free variables the translation holds only for sets: from $\varphi\le\psi$ in ZFCT follows, in NBGT,
+$\ab{Set}(x_1)\wedge\dots\wedge\ab{Set}(x_n)\wedge\varphi^S\le\psi^S$. So it is a morphism into the hyperdoctrine of NBGT
+relativised to $\ab{Set}$, not into that of NBGT itself.
+\end{remark}
+\end{document}

@@ -2,7 +2,7 @@
 #
 # Format (read by program/mktd1/site/glossary_page.ML):
 #   @ part/id | Term       starts an entry on the page of its part: math, nbgt, base, mktd1,
-#                          mktd2 or mktd3 (tools/site_sections.py); id is the anchor
+#                          mktd2, mktd3 or zfct (tools/site_sections.py); id is the anchor
 #                          (lower case, digits, '-')
 #   other lines            text of the entry; an empty line starts a new paragraph
 #   [[id]] [[id|text]]     link to another entry: of the same part, or else of the only part that has id
@@ -401,3 +401,16 @@ Logical symbol: a quantifier, binder or type former, such as ∀, Π, Σ or λ. 
 Judgement symbol: it forms a judgement, which is not a proposition: the colon in (p : A).
 
 Notation includes punctuation, such as the parentheses in ∀(x : A).
+
+# ---- ZFCT ----
+
+@ zfct/zfct | ZFCT
+A set theory: Zermelo–Fraenkel set theory with the axiom of choice (ZFC) and [[math/tarski-axiom|Tarski's axiom]], in classical first-order logic with equality. Every variable stands for a [[math/set|set]], and membership is the only other symbol. See the [site:syntaxes/zfct_syntax.pdf|Syntax of ZFCT] and the [site:rules/zfct_axioms.pdf|Axioms of ZFCT].
+
+ZFCT has no kernel in Obelisk. It is written down in a [[theory-file]]. A .nbg file that begins with "theory ZFCT;" holds theorems about sets only, checked by the kernel of MKTD3.
+
+@ zfct/axiom-schema | Axiom schema
+One axiom for every formula of a given kind. ZFCT has two: separation and replacement. A schema is needed because the language cannot quantify over classes.
+
+@ zfct/theory-file | Theory file
+The file program/obt/zfct.obt, which states the rules of logic and the axioms of ZFCT. The rules of such a file are assumptions; its theorems are checked by these rules alone.

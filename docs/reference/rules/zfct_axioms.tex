@@ -1,7 +1,7 @@
 % set_theory_prover/docs/reference/rules/zfct_axioms.tex
 % The axioms of ZFCT: Zermelo-Fraenkel set theory with choice and Tarski's axiom, a first-order
-% theory in the language {in, =}. Only the axioms: ZFCT is not implemented as a system of the
-% project. Its relation to NBGT: docs/explain/papers/nbgt/nbgt_and_zfct.tex.
+% theory in the language {in, =}, and the logic they are used with. ZFCT has no kernel; the same
+% axioms as a theory file: program/obt/zfct.obt. Its relation to NBGT: docs/explain/papers/nbgt/nbgt_and_zfct.tex.
 % Build and publish: bash tools/build_models.sh --publish
 \documentclass[11pt,a4paper]{article}
 \usepackage[margin=2.3cm]{geometry}
@@ -10,6 +10,7 @@
 \usepackage{amsmath,amssymb,amsthm,booktabs,array}
 \usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
 \newcommand{\sitelink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
+\newcommand{\sourcefile}[2]{\href{https://github.com/georgydunaev/set_theory_prover/blob/main/#1}{\code{#2}}}
 \newcommand{\code}[1]{\texttt{#1}}
 \newcommand{\ab}[1]{\mathrm{#1}}
 \newtheorem{definition}{Definition}
@@ -28,11 +29,38 @@
 \begin{abstract}
 ZFCT is Zermelo--Fraenkel set theory with the axiom of choice and Tarski's axiom of universes. It is
 a theory of classical first-order logic with equality whose only non-logical symbol is the binary
-relation symbol $\in$. This document lists its axioms and nothing else; ZFCT is not implemented in
-the project. Tarski's axiom is stated with the same notion of universe as the axiom \code{tarski}
+relation symbol $\in$ (\sitelink{syntaxes/zfct_syntax.pdf}{\emph{Syntax of ZFCT}}). This document lists its
+logic and its axioms; that they hold in the sets $V_\kappa$ is shown in
+\sitelink{models/zfct_model.pdf}{\emph{Models of ZFCT}}. The project has no kernel for ZFCT; the theory file
+\sourcefile{program/obt/zfct.obt}{program/obt/zfct.obt} states the same axioms. Tarski's axiom is stated with the same notion of universe as the axiom \code{tarski}
 of NBGT (\sitelink{rules/nbgt_rules.pdf}{\emph{Derivation Rules of NBGT}}), clause for clause. How
 the two theories are connected: \sitelink{papers/nbgt/nbgt_and_zfct.pdf}{\emph{NBGT and ZFCT}}.
 \end{abstract}
+
+\section{Logic}
+
+The logic is that of NBGT, with variables as the only terms: classical first-order logic with equality, in
+Hilbert style. $\varphi$, $\psi$, $\chi$ are formulas, $x$, $y$, $z$ variables.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}l l@{}}
+\toprule
+weakening & $\vdash\varphi\to(\psi\to\varphi)$ \\
+frege & $\vdash(\varphi\to(\psi\to\chi))\to((\varphi\to\psi)\to(\varphi\to\chi))$ \\
+double negation & $\vdash((\varphi\to\bot)\to\bot)\to\varphi$ \\
+instantiation & $\vdash(\forall x.\,\varphi)\to\varphi[y/x]$ \\
+quantified implication & $\vdash(\forall x.\,(\varphi\to\psi))\to(\varphi\to\forall x.\,\psi)$, \ $x$ not free in $\varphi$ \\
+reflexivity & $\vdash x=x$ \\
+leibniz & $\vdash x=y\to(\varphi[x/z]\to\varphi[y/z])$ \\
+\midrule
+modus ponens & from $\vdash\varphi\to\psi$ and $\vdash\varphi$ infer $\vdash\psi$ \\
+generalisation & from $\vdash\varphi$ infer $\vdash\forall x.\,\varphi$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The theory file uses natural deduction instead, with a rule of double negation; it proves the same formulas.
 
 \section{Abbreviations}
 

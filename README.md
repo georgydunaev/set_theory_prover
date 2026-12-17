@@ -10,6 +10,8 @@ The repository also contains **NBGT**, a minimalistic proof checker for the fini
 NBG class theory with Tarski's axiom (`program/nbgt/`). **BASE** (`program/base/`) is a minimal
 checker for Morse-Kelley class theory with Tarski's axiom: 14 axioms with metavariables, 4 rules, no
 axiom schema. The proof assistants are, in order, NBGT, BASE, MKTD1, MKTD2, MKTD3 (`FACTBOOK.md` §1).
+**ZFCT** is the set theory ZFC with Tarski's axiom; it has no kernel and is written down as a theory
+file (`program/obt/zfct.obt`).
 
 What the project aims at, and how to tell whether each aim is reached: `GOALS.txt` (in
 general) and `GOALS_DETAILED.txt` (in detail).

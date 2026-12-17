@@ -13,9 +13,10 @@ code (`git grep` it before writing it).
 
 ---
 
-## 1. NBGT, BASE, MKTD1, MKTD2, MKTD3
+## 1. NBGT, BASE, MKTD1, MKTD2, MKTD3, ZFCT
 
-**Five proof assistants**, listed in this order: NBGT, BASE, MKTD1, MKTD2, MKTD3.
+**Five proof assistants**, listed in this order: NBGT, BASE, MKTD1, MKTD2, MKTD3; and one theory
+without a kernel of its own, ZFCT. These are the six theories.
 
 **NBGT** (operator, 2026-12-13) is a minimalistic implementation of the finite axiomatization of NBG
 (von Neumann–Bernays–Gödel class theory) with Tarski's axiom: classical first-order logic with
@@ -39,6 +40,13 @@ term; class comprehension is impredicative. Every other notion is an abbreviatio
 adds no principle. There is no antiquotation, and no metatheorem about BASE is formalised in BASE.
 No equivalence with MKTD1 is proved. Choices:
 `program/base/base_kernel.ML.dev.md`.
+
+**ZFCT** (operator, 2026-12-17) is the set theory ZFC with Tarski's axiom, in classical first-order
+logic with equality: every variable stands for a set, and there are no classes, constants or function
+symbols. It is given by its axioms (`docs/reference/rules/zfct_axioms.tex`) and by the theory file
+`program/obt/zfct.obt`, which states them with the rules of logic. A `.nbg` file of the theory ZFCT holds
+theorems about sets only (`NBGSurfaceCompiler.checkSetFormula`), checked by the MKTD3 kernel. NBGT is
+conservative over ZFCT (`docs/explain/papers/nbgt/nbgt_and_zfct.tex`, on paper).
 
 **The three MKTD systems** (operator decision 2026-12-09, #8229–#8232). **MKTD1** is the
 sequent-calculus system. **MKTD3** is the dependent-type system that was called MKTD2 until

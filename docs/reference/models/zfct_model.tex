@@ -1,0 +1,157 @@
+% set_theory_prover/docs/reference/models/zfct_model.tex
+% Models of ZFCT: first-order semantics, soundness, the natural models V_kappa.
+% Syntax: docs/reference/syntaxes/zfct_syntax.tex; axioms: docs/reference/rules/zfct_axioms.tex.
+% Build and publish: bash tools/build_models.sh --publish
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,stmaryrd,booktabs,enumitem,array}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
+\newcommand{\sitelink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
+\newcommand{\sourcefile}[2]{\href{https://github.com/georgydunaev/set_theory_prover/blob/main/#1}{\code{#2}}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\ab}[1]{\mathrm{#1}}
+\newtheorem{definition}{Definition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}{Theorem}
+\newtheorem{remark}{Remark}
+
+\title{Models of ZFCT}
+\author{Obelisk project (set\_theory\_prover)}
+\providecommand{\modelcommit}{(unknown)}
+\providecommand{\modeldate}{\today}
+\date{Commit \code{\modelcommit}, \modeldate}
+
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{abstract}
+ZFCT is interpreted in the usual first-order structures $(M,E)$ with one binary relation. We recall
+soundness and show, in ZFC with an inaccessible cardinal $\kappa$ below which the inaccessible cardinals are
+unbounded, that $(V_\kappa,\in)$ is a model. So ZFCT is consistent if that extension of ZFC is. The same cardinal
+gives the model $(V_{\kappa+1},\in)$ of NBGT, whose sets are the elements of $V_\kappa$. The arguments are
+standard and are given on paper; they are not machine-checked. Syntax:
+\sitelink{syntaxes/zfct_syntax.pdf}{\emph{Syntax of ZFCT}}; axioms:
+\sitelink{rules/zfct_axioms.pdf}{\emph{Axioms of ZFCT}}.
+\end{abstract}
+
+\noindent\sitelink{syntaxes/zfct_syntax.pdf}{ZFCT syntax (PDF)} \quad
+\sitelink{rules/zfct_axioms.pdf}{ZFCT axioms (PDF)} \quad
+\sitelink{catmodels/zfct_categorical_semantics.pdf}{ZFCT categorical semantics (PDF)}
+
+\section{Structures and satisfaction}
+
+\begin{definition}
+A \emph{structure} is a nonempty set $M$ with a relation $E\subseteq M\times M$. For an assignment $s$ of
+elements of $M$ to the variables,
+\[
+\begin{array}{l@{\quad\text{iff}\quad}l}
+s\models x\in y & (s(x),s(y))\in E\\
+s\models x=y & s(x)=s(y)\\
+s\models\varphi\to\psi & s\not\models\varphi\text{ or }s\models\psi\\
+s\models\forall x.\,\varphi & s[x\mapsto m]\models\varphi\text{ for every }m\in M
+\end{array}
+\]
+and never $s\models\bot$. A \emph{model} of ZFCT is a structure in which every axiom of ZFCT holds for every
+assignment.
+\end{definition}
+
+\begin{theorem}[Soundness]
+A theorem of ZFCT holds in every model of ZFCT, for every assignment.
+\end{theorem}
+\begin{proof}
+Classical first-order logic with equality is sound for these structures; the proof for the calculus of NBGT
+in \sitelink{models/nbgt_model.pdf}{\emph{Models of NBGT}} applies word for word, with variables as the only
+terms.
+\end{proof}
+
+\section{The models \texorpdfstring{$V_\kappa$}{V\_kappa}}
+
+Work in ZFC and assume a strongly inaccessible cardinal $\kappa$ such that for every $\alpha<\kappa$ there is a
+strongly inaccessible $\lambda$ with $\alpha<\lambda<\kappa$. Inaccessible cardinals are uncountable here. Let
+$M=V_\kappa$ and $E$ be membership. We use that $V_\kappa$ is transitive, contains every subset of each of its
+elements, and contains a subset $b\subseteq V_\kappa$ iff $|b|<\kappa$: $|V_\kappa|=\kappa$, the ranks of fewer than
+$\kappa$ elements are bounded below the regular $\kappa$, and every element of $V_\kappa$ has cardinality below the
+strong limit $\kappa$.
+
+\begin{lemma}[Absoluteness]\label{lem:abs}
+For elements of $V_\kappa$, each of the abbreviations $\ab{Sub}$, $\ab{Empty}$, $\ab{IsPair}$, $\ab{IsOPair}$,
+$\ab{OPairIn}$, $\ab{IsSucc}$, $\ab{Inductive}$, $\ab{IsOmega}$, $\ab{Injects}$ and $\ab{Universe}$ holds in
+$(V_\kappa,\in)$ iff it is true.
+\end{lemma}
+\begin{proof}
+In the first seven, every quantifier can be restricted, without changing the meaning, to the parameters, their
+elements and the elements of these, which are in $V_\kappa$ because it is transitive; the two sets $s=\{x\}$,
+$t=\{x,y\}$ of $\ab{IsOPair}$ are in $V_\kappa$ with $x$ and $y$. $\ab{IsOmega}(w)$ quantifies over the inductive sets
+$v$ of $V_\kappa$; $\omega\in V_\kappa$ is one of them and is contained in every inductive set, so in $V_\kappa$ and outside
+$\ab{IsOmega}(w)$ says $w=\omega$. $\ab{Injects}(a,b)$ asks for a set $g$; if some $g$ exists, the set of those of
+its elements that are pairs $\langle x,y\rangle$ with $x\in a$, $y\in b$ has the same properties for $a$ and $b$, and it
+is a subset of $a\times b$, which is in $V_\kappa$. In $\ab{Universe}(u)$ the quantifiers over all sets range over
+subsets of $u$ or of elements of $u$, or over the elements of a power set; all these are in $V_\kappa$.
+\end{proof}
+
+\begin{theorem}\label{thm:model}
+$(V_\kappa,\in)$ is a model of ZFCT.
+\end{theorem}
+\begin{proof}
+Axiom by axiom, with the names of the axioms paper. By Lemma~\ref{lem:abs} the abbreviations may be read as
+they stand.
+\begin{itemize}[nosep]
+\item \emph{extensionality}: the elements of $a,b\in V_\kappa$ are in $V_\kappa$, so sets with the same elements in
+$V_\kappa$ are equal.
+\item \emph{foundation}: an element of $a$ of least rank is in $V_\kappa$ and has no element in common with $a$.
+\item \emph{pairing}, \emph{union}, \emph{power set}: $\{x,y\}$, $\bigcup a$ and $\mathcal P(a)$ have rank at most
+two above those of $x$, $y$, $a$, and $\kappa$ is a limit. Every subset of $a$ is in $V_\kappa$, so $\mathcal P(a)$ is the
+power set in $V_\kappa$ also.
+\item \emph{infinity}: $\omega\in V_\kappa$, as $\kappa$ is uncountable.
+\item \emph{separation}: $\{x\in a\mid (V_\kappa,\in)\models\varphi[x,\vec p]\}$ is a subset of $a\in V_\kappa$.
+\item \emph{replacement}: let $\varphi$ define in $V_\kappa$ exactly one $y_x\in V_\kappa$ for each $x\in a$. The set
+$b=\{y_x\mid x\in a\}\subseteq V_\kappa$ has at most $|a|<\kappa$ elements, so $b\in V_\kappa$.
+\item \emph{choice}: a choice set for $a$ exists by the axiom of choice; its part inside $\bigcup a$ is a subset of
+$\bigcup a\in V_\kappa$ and is also a choice set.
+\item \emph{tarski}: let $x\in V_\kappa$, and let $\lambda<\kappa$ be strongly inaccessible and above the rank of $x$.
+Then $x\in V_\lambda\in V_\kappa$, and $u=V_\lambda$ is a universe: it contains $\omega$, is transitive, and
+contains the subsets and the power set of each of its elements and the pair of any two of them. It is tight: for
+$b\subseteq V_\lambda$, $b\in V_\lambda$ iff $|b|<\lambda=|V_\lambda|$ iff there is no injection of $V_\lambda$ into $b$.
+\qedhere
+\end{itemize}
+\end{proof}
+
+\begin{theorem}[Consistency]
+If ZFC with a cardinal $\kappa$ as above is consistent, then ZFCT is consistent.
+\end{theorem}
+\begin{proof}
+Soundness and Theorem~\ref{thm:model}: $\bot$ holds in no model.
+\end{proof}
+
+\section{Universes in a model}
+
+\begin{theorem}
+Let $\kappa$ be strongly inaccessible. $(V_\kappa,\in)$ is a model of ZFCT iff the strongly inaccessible cardinals
+below $\kappa$ are unbounded in $\kappa$.
+\end{theorem}
+\begin{proof}
+One direction is Theorem~\ref{thm:model}. For the other, let $\alpha<\kappa$. By \emph{tarski} in $V_\kappa$ there is
+$u\in V_\kappa$ with $\alpha\in u$ such that $\ab{Universe}(u)$ holds in $V_\kappa$, hence is true, as
+Lemma~\ref{lem:abs} uses only that $\kappa$ is inaccessible. The universes are the sets $V_\lambda$ for strongly
+inaccessible $\lambda$
+(\sitelink{papers/math/cardinal_arithmetic.pdf}{\emph{Cardinal Arithmetic}}, last section). So $u=V_\lambda$ with
+$\alpha<\lambda<\kappa$.
+\end{proof}
+
+\begin{remark}[The models of NBGT]
+With $\kappa$ as above, $(V_{\kappa+1},\in)$ is a model of NBGT
+(\sitelink{models/nbgt_model.pdf}{\emph{Models of NBGT}}), and its sets are the elements of $V_\kappa$. A formula
+$\varphi$ of ZFCT holds in $V_\kappa$ iff $\varphi^S$ holds in $V_{\kappa+1}$. In general, every model of ZFCT is the part
+of the sets of some model of NBGT, with the definable classes as classes; this gives the conservativity of NBGT over
+ZFCT (\sitelink{papers/nbgt/nbgt_and_zfct.pdf}{\emph{NBGT and ZFCT}}).
+\end{remark}
+
+\begin{remark}[The theory file]
+\sourcefile{program/obt/zfct.obt}{program/obt/zfct.obt} states the rules of logic and the axioms of ZFCT. Read in a
+model, \code{Set} is $M$, a formula is its truth value, and the proofs are not interpreted. The checker shows that its
+theorems follow from its rules; that the rules hold in $V_\kappa$ is the content of this document.
+\end{remark}
+\end{document}

@@ -127,7 +127,7 @@ the rule of which folder may load which are in `program/README.md` (checked by
   `DependentTypeChecker`. Surface extraction retains resolved aliases, the
   declared formula and the theory level of each declaration. Unsupported
   constructs fail; the CLI index is not a certification report.
-- **Reference calculi:** the articles in `docs/reference/syntaxes/`, `docs/reference/rules/` and `docs/reference/models/` specify the syntax, derivation rules and semantic models of MKTD1, MKTD2 and MKTD3
+- **Reference calculi:** the articles in `docs/reference/syntaxes/`, `docs/reference/rules/` and `docs/reference/models/` specify the syntax, derivation rules and semantic models of NBGT, BASE, MKTD1, MKTD2, MKTD3 and ZFCT
   (with a list of where the code departs). `formal/lean/` is an optional development aid for
   checking ideas in those articles; it is not part of them and not a project goal.
 - **Generators** read the libraries and write HTML, JSON and text only. They must not define

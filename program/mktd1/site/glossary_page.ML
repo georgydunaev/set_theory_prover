@@ -4,7 +4,7 @@
   Generates the pages glossary/<part>.html and decisions/<part>.html of the site from
   docs/reference/glossary.txt and docs/decided/decisions.txt (format described at the top of glossary.txt).
 
-  [WHY] Operator 2026-12-14: one page for each part (mathematics and the five systems), no page
+  [WHY] Operator 2026-12-14: one page for each part (mathematics, the five systems, and since 2026-12-17 ZFCT), no page
   about all of them. An entry says what a word means in one part; a word with a different meaning
   in two systems has two entries. The pages are plain and white, for readers who are not familiar
   with the project. The generator refuses dangling links: every [[id]] must be an entry and every
@@ -88,7 +88,8 @@ struct
 
   (* The parts, in display order. The same list is in tools/site_sections.py. *)
   val parts = [("math", "Mathematics"), ("nbgt", nameNBGT), ("base", nameBASE),
-               ("mktd1", nameMKTD1), ("mktd2", nameMKTD2), ("mktd3", nameMKTD3)]
+               ("mktd1", nameMKTD1), ("mktd2", nameMKTD2), ("mktd3", nameMKTD3),
+               ("zfct", nameZFCT)]
 
   fun member x l = List.exists (fn y => y = x) l
 

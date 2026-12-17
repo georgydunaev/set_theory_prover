@@ -137,6 +137,31 @@ class TestLazyComparison(unittest.TestCase):
         self.assertEqual([b["block"] for b in blocks if b["problem"]], ["other"])
 
 
+class TestZFCT(unittest.TestCase):
+    def setUp(self):
+        with open(os.path.join(REPO_DIR, "program", "obt", "zfct.obt"), encoding="ascii") as f:
+            self.text = f.read()
+
+    def test_rules_and_theorems_are_accepted(self):
+        _, blocks = check(self.text)
+        self.assertEqual([(b["block"], b["problem"]) for b in blocks if b["problem"]], [])
+        self.assertIn("no_set_of_all_sets", [b["block"] for b in blocks])
+
+    def test_the_axioms_are_those_of_the_article(self):
+        with open(os.path.join(REPO_DIR, "docs", "reference", "rules", "zfct_axioms.tex"), encoding="utf-8") as f:
+            table = f.read().split("\\section{Axioms}")[1].split("\\end{tabular}")[0]
+        article = {name.replace(" ", "_") for name in re.findall(r"^([a-z][a-z ]*) & ", table, re.M)}
+        stated = set(re.findall(r"^Axm (\w+)", self.text, re.M)) | {"separation", "replacement"}
+        self.assertEqual(stated, article)
+
+    def test_unrestricted_comprehension_is_not_a_rule(self):
+        """The Russell set would need separation without a set to separate from."""
+        bad = "Thm russell : (Ex (b. (All (x. (Iff (In x b) (Not (In x x)))))))" \
+              " := (separation (x. (Not (In x x)))) ;"
+        _, blocks = check(self.text + bad)
+        self.assertEqual([b["block"] for b in blocks if b["problem"]], ["russell"])
+
+
 class TestGenerated(unittest.TestCase):
     def test_examples_are_current_and_proved(self):
         """examples/obt/ is what ./obelisk obt writes now, and each file passes its own rules."""
