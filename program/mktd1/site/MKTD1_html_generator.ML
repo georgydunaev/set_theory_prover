@@ -268,7 +268,7 @@ val _ =
         val clean_title = html_escape (clean_plain_text title)
         val clean_status = html_escape (clean_plain_text status)
         val (sec_id, sec_title, _) = section_info clean_num
-        val row_html = render_entry_row_ctx true ("../" ^ entries_page) e
+        val row_html = render_entry_row ("../" ^ entries_page) e
         val item_hdr = make_html_header (
           outline_position ename ^ " " ^ clean_title,
           clean_status ^ " " ^ htCode ename ^ " in section " ^ sec_title ^ " &mdash; " ^ htAA [htAttr "href" (("../" ^ entries_page ^ "#") ^ ename), htAttr "style" "color: #38bdf8;"] ("see it in its section"),

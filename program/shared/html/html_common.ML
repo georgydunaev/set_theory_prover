@@ -850,6 +850,16 @@ fun outline_proof_line margin href =
   margin ^ htSpanA [htAttr "class" "ol-proof"]
     ("Proof. " ^ htAA [htAttr "class" "ol-dots", htAttr "href" href, htAttr "title" "Show the proof"] "(...)" ^ " QED.") ^ "\n";
 
+(* A record on a page that lists many: its fields (name, HTML), and a link to the page with all of them, which
+   js/formula_display.js opens in the row. *)
+fun record_short_row name fields href =
+  let fun field (label, cell) = htTr (htThA [htAttr "class" "field-name"] label ^ htTdA [htAttr "class" "field-value"] cell)
+  in htTrA [htAttr "id" name, htAttr "class" "external-row"]
+       (htTdA [htAttr "class" "external-entity"] (htTableA [htAttr "class" "internal-entity-table"]
+         (htTbody (String.concat (List.map field
+           (fields @ [("Record", htAA [htAttr "class" "record-link", htAttr "href" href] "All fields")])))))) ^ "\n"
+  end;
+
 type outline_row = {name : string, kind : string, html : string, text : string}
 
 datatype outline_node =
