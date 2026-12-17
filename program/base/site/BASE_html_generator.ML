@@ -62,11 +62,13 @@ local
     in
       [("mp", "modus ponens", "from p and " ^ imp "p" "q" ^ " infer q", [premise, refl], mp premise refl),
        ("gen", "generalisation; a theorem has no hypotheses, so every variable may be generalised",
-        "from p infer " ^ g_for_all ^ "x. p", [refl], gen "x" refl),
-       ("inst_term", "a theorem holds for every value of its free names", "from p infer p[t/x]",
+        "from p infer " ^ g_for_all ^ "x. p, for every variable x", [refl], gen "x" refl),
+       ("inst_term", "a theorem holds for every value of its free names",
+        "from p infer p[t/x], t a well-formed term (every bound variable of t has its binder in t)",
         [refl], inst_term "x" (upair a b) refl),
        ("inst_meta", "a theorem holds for every formula in place of a metavariable",
-        "from p infer p with q[t/x] in place of each F(t)",
+        "from p infer p with q[t1/x1, ..., tn/xn] in place of each F(t1, ..., tn), q a well-formed formula, " ^
+        "x1, ..., xn distinct, F with n arguments wherever it occurs in p",
         [axiom "comprehension_elim"], BaseKernel.inst_meta "F" ["x"] (neg (mem x x)) (axiom "comprehension_elim"))]
     end
 
@@ -80,7 +82,7 @@ local
      ("choice", BasePrint.show_term (choice a), "global choice: an element of a, for every nonempty set a"),
      ("metavariable", BasePrint.formula (mF a), "a formula that is left open, applied to terms")]
 
-  val symbol_records = records_of 1 (List.map (fn (name, form, meaning) => fn num =>
+  val symbol_records = records_of 2 (List.map (fn (name, form, meaning) => fn num =>
     {kind = "Symb", folder = "symbols", badge = ("badge-def", "Primitive"), num = num, name = name,
      fields = [("Meaning", html_escape meaning), ("Form", formula_cell form)], text = form}) primitives)
   (* the library and the model of inference add their own abbreviations to those of the kernel;
@@ -97,7 +99,7 @@ local
         (ListPair.zip (abbrs, List.drop (sides, List.length known)))
     in new term_abbreviations "term" (List.map #name new_terms) (BasePrint.term_definitions_of terms preds) @
        new abbreviations "formula" (List.map #name new_preds) (BasePrint.definitions_of terms preds) end
-  val definition_records = records_of 2
+  val definition_records = records_of 3
     (List.map (definition "term")
        (ListPair.zip (List.map #name term_abbreviations, BasePrint.term_definitions_of term_abbreviations abbreviations)) @
      List.map (definition "formula")
@@ -108,10 +110,10 @@ local
     {kind = "Axm", folder = folder, badge = ("badge-axiom", badge), num = num, name = name,
      fields = [("Meaning", html_escape (meaning table name)), ("Statement", formula_cell (BasePrint.formula p))],
      text = BasePrint.formula p}
-  val logic_records = records_of 3 (List.map (axiom_records "logic" "Axiom of logic" logic_meaning) logic_axioms)
-  val theory_records = records_of 4 (List.map
+  val logic_records = records_of 4 (List.map (axiom_records "logic" "Axiom of logic" logic_meaning) logic_axioms)
+  val theory_records = records_of 5 (List.map
     (axiom_records "axioms" "Axiom of MK with Tarski's axiom" axiom_meaning) axioms)
-  val rule_records = records_of 5 (List.map (fn (name, meaning, schema, premises, result) => fn num =>
+  val rule_records = records_of 1 (List.map (fn (name, meaning, schema, premises, result) => fn num =>
     {kind = "Rul", folder = "rules", badge = ("badge-def", "Inference rule"), num = num, name = name,
      fields = [("Meaning", html_escape meaning), ("Rule", formula_cell schema),
                ("Example premises", String.concatWith htBr (List.map (formula_cell o BasePrint.theorem) premises)),
@@ -152,7 +154,7 @@ in
     {system = nameBASE, generator = "set_theory_prover/program/base/site/BASE_html_generator.ML",
      source = "program/base/", subtitle = "Morse-Kelley class theory with the axiom of Tarski", about = about,
      rules_article = "rules",
-     sections = [("Language", symbol_records), ("Abbreviations", definition_records),
+     sections = [("Inference rules", rule_records), ("Language", symbol_records), ("Abbreviations", definition_records),
                  ("Axioms of logic", logic_records), ("Axioms of MK with Tarski's axiom", theory_records),
-                 ("Inference rules", rule_records), ("Theorems", theorem_records)]}
+                 ("Theorems", theorem_records)]}
 end;
