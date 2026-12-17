@@ -189,7 +189,7 @@ axm_enc_or
 axm_enc_iff
 axm_enc_in
 
-= Inference rules
+= Rules as entries
 rul_modus_ponens
 rul_forall_instantiation
 rul_exists_instantiation

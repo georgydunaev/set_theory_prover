@@ -115,6 +115,57 @@ fun theorem_page (number, title, name, row) =
         htAA [htAttr "href" ("../" ^ outline_mktd1_stem ^ ".html")] (nameMKTD1 ^ " outline"), "../", false)
   in header ^ render_sections [("theorem", "Theorem details", "", [row])] ^ html_footer_sub end;
 
+(* The first section of the outline: the kernel's rules, in the groups of docs/reference/proof_constructors.tsv.
+   [WHY] The pages of the constructors show the same texts, and tools/render_proof_constructors.py refuses the
+   file when its constructors are not those of Prf_p. The group Axioms is left out: each of its rows is an
+   entry in the section Axioms of the outline. *)
+val kernel_rules_file = "docs/reference/proof_constructors.tsv";
+fun kernel_rules () : outline_node list =
+  let
+    val input = TextIO.openIn ("../" ^ kernel_rules_file)
+    val lines = String.tokens (fn c => c = #"\n") (TextIO.inputAll input) before TextIO.closeIn input
+    val heading = "# = "
+    (* a backtick marks mathematics for the pages of the constructors *)
+    val plain = String.translate (fn #"`" => "" | c => String.str c)
+    fun row line =
+      case String.fields (fn c => c = #"\t") line of
+          stem :: _ :: schema :: reading :: _ =>
+            let
+              val name = "P" ^ stem ^ "_prf"
+              val page = if name = #constructor in_context_rule then #page in_context_rule else "rule_" ^ name ^ ".html"
+              val (number, kind, indent) = (outline_pad 7 "", outline_pad 4 "Rul", "         ")
+            in
+              OlItem ({name = name, kind = "Rul",
+                html = htSpanA [htAttr "class" "ol-num"] number ^ htSpanA [htAttr "class" "ol-kind ol-Rul"] kind ^
+                       htAA [htAttr "class" "ol-name", htAttr "href" ("proofs/" ^ page)] name ^ "\n" ^
+                       indent ^ html_escape (plain schema) ^ "\n" ^ indent ^ outline_comment_html (plain reading) ^ "\n",
+                text = number ^ kind ^ name ^ "\n" ^ indent ^ plain schema ^ "\n" ^
+                       indent ^ outline_comment_text (plain reading) ^ "\n"}, [])
+            end
+        | _ => raise Fail (kernel_rules_file ^ ": not a row: " ^ line)
+    (* from the last line to the first: the rows below the heading, the groups below them *)
+    fun add (line, (rows, groups)) =
+      if String.isPrefix heading line then
+        ([], OlSection {title = String.extract (line, size heading, NONE), expanded = true, namespace = NONE,
+                        children = rows} :: groups)
+      else if String.isPrefix "#" line then (rows, groups)
+      else (row line :: rows, groups)
+    val (_, groups) = List.foldr add ([], []) lines
+  in List.filter (fn OlSection {title, ...} => title <> "Axioms" | OlItem _ => true) groups end;
+val kernel_rules_title = "Rules of the kernel";
+val kernel_rules_notes =
+  ["In a rule the premises stand before the double arrow and the conclusion after it. C and D are lists of assumptions.",
+   "The axioms of the kernel are in the section Axioms.",
+   "Every formula, term and context given to a rule must satisfy restriction R (docs/reference/models/mktd1_model.tex)."];
+fun kernel_rules_html rules =
+  htDetailsA [htAttr "class" "ol-sec", htFlag "open"]
+    (htSummaryA [htAttr "class" "ol-head"] kernel_rules_title ^
+     String.concat (List.map (fn n => outline_comment_html n ^ "\n") kernel_rules_notes) ^ outline_tree_html rules);
+fun kernel_rules_text rules =
+  "\n# = " ^ kernel_rules_title ^ "\n\n" ^
+  String.concat (List.map (fn n => outline_comment_text n ^ "\n") kernel_rules_notes) ^
+  outline_tree_text_below 1 rules;
+
 fun write_outline () : int =
   let
     val (rows, lemmas) = outline_rows ()
@@ -618,15 +669,16 @@ fun write_outline () : int =
            List.app remember children)
     val _ = List.app remember tree
     val _ = List.app write_lemma lemmas
+    val rules = kernel_rules ()
     val plain = outline_theory_text
       {system = nameMKTD1,
        source = "set_theory_prover/program/mktd1/library/entries.ML and the library lemmas (DefGen.verify)",
        generator = "set_theory_prover/program/mktd1/site/MKTD1_html_generator.ML (write_outline)",
        sections = SOME "set_theory_prover/program/mktd1/outline.txt",
        kinds = "Sort Var Metavar Param Symb Notation Judgement Def Axm Thm Lem Rul Stm; Schema marks a family",
-       rules = "", tree = tree}
+       rules = kernel_rules_text rules, tree = tree}
     val page =
-      outline_document (nameMKTD1, outline_tree_html tree)
+      outline_document (nameMKTD1, kernel_rules_html rules ^ outline_tree_html tree)
     val _ = write_both (outline_theory_file nameMKTD1) plain
     val _ = write_both (outline_mktd1_stem ^ ".html") page
   in

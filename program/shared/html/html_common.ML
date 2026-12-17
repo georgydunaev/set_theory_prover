@@ -1082,8 +1082,9 @@ fun outline_tree_html (nodes : outline_node list) : string =
   in String.concat (List.map (node NONE) nodes) end;
 
 (* The rows of the tree without the number column: the kind starts the line, the other lines of a row
-   are indented by two or more, lemma rows by four. Section titles and remarks are comments of a theory file. *)
-fun outline_tree_text (nodes : outline_node list) : string =
+   are indented by two or more, lemma rows by four. Section titles and remarks are comments of a theory file.
+   level: the number of sections around the nodes. *)
+fun outline_tree_text_below (level : int) (nodes : outline_node list) : string =
   let
     fun spaces n = CharVector.tabulate (n, fn _ => #" ")
     fun indent n text = String.concat (List.map (fn l => spaces n ^ l ^ "\n") (String.tokens (fn c => c = #"\n") text))
@@ -1113,7 +1114,8 @@ fun outline_tree_text (nodes : outline_node list) : string =
       | node st depth (OlItem (r, ls)) =
           row st r ^ "  " ^ outline_comment_text "lemmas proved for it:" ^ "\n" ^
           indent 4 (String.concat (List.map (node st depth) ls))
-  in String.concat (List.map (node NONE 0) nodes) end;
+  in String.concat (List.map (node NONE level) nodes) end;
+val outline_tree_text = outline_tree_text_below 0;
 
 (* The theory file of an outline whose entries have no .obt source.
    sections: the file that places the entries, if there is one. *)
@@ -1149,7 +1151,7 @@ fun outline_rules_text path notes =
   in "\n# = Rules\n\n" ^ String.concat (List.map (fn n => "# " ^ n ^ "\n") notes) ^ "\n" ^
      String.concatWith "\n" (body lines) end;
 
-(* rules: outline_rules_text, or "" *)
+(* rules: the text of the first section (outline_rules_text; in MKTD1 kernel_rules_text), or "" *)
 fun outline_theory_text {system, source, generator, sections, kinds, rules, tree} =
   String.concat (List.map (fn line => outline_comment_text line ^ "\n")
     ([outline_theory_file system,

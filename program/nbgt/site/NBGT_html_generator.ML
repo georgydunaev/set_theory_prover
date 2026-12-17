@@ -49,7 +49,7 @@ local
     in
       [("mp", "modus ponens", "from p and " ^ imp "p" "q" ^ " infer q", [premise, ab_c], mp premise ab_c),
        ("gen", "generalisation; a theorem has no hypotheses, so every variable may be generalised",
-        "from p infer " ^ forall "x" "p", [ab_c], gen "a" ab_c)]
+        "from p infer " ^ forall "x" "p" ^ ", for every variable x", [ab_c], gen "a" ab_c)]
     end
 
   val primitives =
@@ -75,7 +75,7 @@ local
     | "universe" => "the least set universe that contains the set a (Tarski)"
     | _ => raise Fail ("symbol_meaning: " ^ g)
 
-  val symbol_records = records_of 1 (List.map (fn (name, f, meaning) => fn num =>
+  val symbol_records = records_of 2 (List.map (fn (name, f, meaning) => fn num =>
     {kind = "Symb", folder = "symbols", badge = ("badge-def", "Primitive formula"), num = num, name = name,
      fields = [("Meaning", html_escape meaning), ("Form", formula_cell (NBGTPrint.formula f))],
      text = NBGTPrint.formula f}) primitives @
@@ -86,21 +86,21 @@ local
                    ("Form", formula_cell form)],
          text = form}
       end) functions)
-  val definition_records = records_of 2
+  val definition_records = records_of 3
     (List.map (definition "term") (ListPair.zip (List.map #name term_abbreviations, NBGTPrint.term_definitions)) @
      List.map (definition "formula") (ListPair.zip (List.map #name abbreviations, NBGTPrint.definitions)))
   fun checked_by name = ("Checked", "The example was computed by the kernel function " ^
                                     shown ("NBGTKernel." ^ name) ^ " when this page was generated.")
-  val logic_records = records_of 3 (List.map (fn (name, meaning, schema, instance) => fn num =>
+  val logic_records = records_of 4 (List.map (fn (name, meaning, schema, instance) => fn num =>
     {kind = "Axm", folder = "logic", badge = ("badge-axiom", "Axiom schema of logic"), num = num, name = name,
      fields = [("Meaning", html_escape meaning), ("Schema", formula_cell schema),
                ("Example instance", formula_cell (NBGTPrint.theorem instance)), checked_by name],
      text = schema}) logic_axioms)
-  val axiom_records = records_of 4 (List.map (fn (name, a) => fn num =>
+  val axiom_records = records_of 5 (List.map (fn (name, a) => fn num =>
     {kind = "Axm", folder = "axioms", badge = ("badge-axiom", "Axiom of NBG with Tarski's axiom"), num = num,
      name = name, fields = [("Statement", formula_cell (NBGTPrint.formula a))],
      text = NBGTPrint.formula a}) axioms)
-  val rule_records = records_of 5 (List.map (fn (name, meaning, schema, premises, result) => fn num =>
+  val rule_records = records_of 1 (List.map (fn (name, meaning, schema, premises, result) => fn num =>
     {kind = "Rul", folder = "rules", badge = ("badge-def", "Inference rule"), num = num, name = name,
      fields = [("Meaning", html_escape meaning), ("Rule", formula_cell schema),
                ("Example premises", String.concatWith htBr (List.map (formula_cell o NBGTPrint.theorem) premises)),
@@ -114,8 +114,8 @@ local
                ("Proof", htAA [htAttr "href" (source_url ^ "nbgt_theorems.ML")] (shown "program/nbgt/nbgt_theorems.ML"))],
      text = NBGTPrint.theorem th}) NBGTTheorems.theorems)
   val sections =
-    [("Language", symbol_records), ("Abbreviations", definition_records), ("Axioms of logic", logic_records),
-     ("Axioms of NBG with Tarski's axiom", axiom_records), ("Inference rules", rule_records),
+    [("Inference rules", rule_records), ("Language", symbol_records), ("Abbreviations", definition_records),
+     ("Axioms of logic", logic_records), ("Axioms of NBG with Tarski's axiom", axiom_records),
      ("Theorems", theorem_records)]
 
   val about =
