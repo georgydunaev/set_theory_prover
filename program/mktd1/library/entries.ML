@@ -1407,6 +1407,16 @@ fun w_algebra_hom_def_entry () : Entry =
 };
 
 
+fun aleph_sequence_def_entry () : Entry =
+{
+  field_title       = "Sequence of the alephs",
+  field_yty         = YDef,
+  field_data        = DFm (aleph_sequence_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_aleph_sequence, PKernelDef_prf): AlephSequence(A) holds iff for every ordinal b the members of A(b) are the members of omega and the members of SuccCard(A(c)) for c in b. Used in thm_infinite_cardinal_is_aleph.",
+  field_cmd         = Unit_id
+};
+
+
 fun recursion_law_def_entry () : Entry =
 {
   field_title       = "Recursion law of a class function on a class of ordinals",
@@ -2412,6 +2422,10 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_functions_into_successor_bounded", checked_class_law "Functions into a successor cardinal are bounded" thm_functions_into_successor_bounded),
   ("thm_hausdorff_formula", checked_class_law "Hausdorff's formula for the power of a successor cardinal" thm_hausdorff_formula),
   ("thm_aleph_power", checked_class_law "The infinite powers of the first successor cardinals above omega" thm_aleph_power),
+  ("thm_aleph_sequence_exists", checked_class_law "The sequence of the alephs exists" thm_aleph_sequence_exists),
+  ("thm_aleph_is_cardinal", checked_class_law "Every aleph is a cardinal that includes omega" thm_aleph_is_cardinal),
+  ("thm_aleph_strictly_increasing", checked_class_law "The sequence of the alephs is strictly increasing" thm_aleph_strictly_increasing),
+  ("thm_infinite_cardinal_is_aleph", checked_class_law "Every cardinal that includes omega is an aleph" thm_infinite_cardinal_is_aleph),
   ("thm_closed_class_is_tight", checked_class_law "A transitive class closed under pairs, powers and indexed unions is tight" thm_closed_class_is_tight),
   ("thm_class_universe_iff_grothendieck", checked_class_law "The class-universes are the Grothendieck universes that contain omega" thm_class_universe_iff_grothendieck),
   ("thm_class_universe_cardinality", checked_class_law "The cardinality of a universe is its class of ordinals" thm_class_universe_cardinality),
@@ -2524,6 +2538,7 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("def_recursion_solution",         recursion_solution_def_entry),
   ("def_m_coalgebra_hom",            m_coalgebra_hom_def_entry),
   ("def_w_algebra_hom",              w_algebra_hom_def_entry),
+  ("def_aleph_sequence",             aleph_sequence_def_entry),
   ("def_maps_into",                  maps_into_def_entry),
   ("def_total_on",                   total_on_def_entry),
   ("def_single_valued",              single_valued_def_entry),

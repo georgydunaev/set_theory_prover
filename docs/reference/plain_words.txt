@@ -996,6 +996,21 @@ Let X and Y be infinite sets and let K be the successor cardinal of X. Then the 
 @ thm_aleph_power
 Let A(0) be the set of natural numbers and let A(n + 1) be the successor cardinal of A(n) for every natural number n. If Y is an infinite set, then for every natural number n the class of functions from Y to A(n) has the same cardinality as the product of P(Y) and A(n).
 
+@ def_aleph_sequence
+A is a sequence of the alephs if, for every ordinal b, A(b) has as members exactly the natural numbers and the members of the successor cardinals of all A(c) with c < b.
+
+@ thm_aleph_sequence_exists
+There is a sequence of the alephs.
+
+@ thm_aleph_is_cardinal
+If A is a sequence of the alephs and b is an ordinal, then A(b) is an ordinal, a cardinal, and includes the set of natural numbers.
+
+@ thm_aleph_strictly_increasing
+If A is a sequence of the alephs, b is an ordinal and c < b, then A(c) is a member of A(b).
+
+@ thm_infinite_cardinal_is_aleph
+Let A be a sequence of the alephs. Then every set that is a cardinal and includes the set of natural numbers is A(b) for some ordinal b.
+
 @ thm_closed_class_is_tight
 A transitive class that is closed under pairs, power classes and unions of families indexed by its members is tight: its members are exactly its subclasses of smaller size.
 

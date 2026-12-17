@@ -194,6 +194,10 @@ struct
     | "thm_functions_into_successor_bounded" => SOME thm_functions_into_successor_bounded
     | "thm_hausdorff_formula" => SOME thm_hausdorff_formula
     | "thm_aleph_power" => SOME thm_aleph_power
+    | "thm_aleph_sequence_exists" => SOME thm_aleph_sequence_exists
+    | "thm_aleph_is_cardinal" => SOME thm_aleph_is_cardinal
+    | "thm_aleph_strictly_increasing" => SOME thm_aleph_strictly_increasing
+    | "thm_infinite_cardinal_is_aleph" => SOME thm_infinite_cardinal_is_aleph
     | "thm_closed_class_is_tight" => SOME thm_closed_class_is_tight
     | "thm_class_universe_iff_grothendieck" => SOME thm_class_universe_iff_grothendieck
     | "thm_class_universe_cardinality" => SOME thm_class_universe_cardinality

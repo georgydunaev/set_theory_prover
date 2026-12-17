@@ -1923,6 +1923,7 @@ val _ = CheckSelection.useIfNeeded "mktd1/library/cardinal_power_laws.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/cardinal_induction_cases.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/cardinal_hausdorff.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/cardinal_aleph_powers.ML";
+val _ = CheckSelection.useIfNeeded "mktd1/library/aleph_sequence.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/grothendieck_universe.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/universe_height.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/def_generators_apply.ML";
