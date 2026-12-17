@@ -12,7 +12,7 @@ generated/; physical paths here are relative to the site root (the parent of ROO
 (MKTD1/MKTD1_outline.html, unambiguous for tools and agents) and published under its short
 name MKTD1/outline.html, a relative symlink to it in the same directory (so relative links work
 from both). Links always use the short name. GitHub Pages dereferences symlinks inside the
-repository. Each system's generator publishes its own stage (owner ZFCT, NBGT, MKTD1, MKTD2, MKTD3 or BASE).
+repository. Each system's generator publishes its own stage (owner ZFCT, NBGT, MKTD1, MKTD2, MKTD3, BASE, ROCQ or LEAN).
 """
 import argparse
 from functools import cache
@@ -31,8 +31,8 @@ ONE, TWO = "MKTD1", "MKTD3"
 # [WHY] #8231: the strict MKTD2 shares MKTD3's kernel and symbols; its pages (MKTD2_html_generator.ML)
 # are published under their own tree.
 STRICT = "MKTD2"
-# ZFCT, NBGT and BASE write their record pages at their published addresses <system>/<kind>/<name>.html; they pass unchanged.
-MINIMAL = ("NBGT", "BASE", "ZFCT")
+# ZFCT, NBGT, BASE, ROCQ and LEAN write their record pages at their published addresses <system>/<kind>/<name>.html; they pass unchanged.
+MINIMAL = ("ZFCT", "NBGT", "BASE", "ROCQ", "LEAN")
 SYSTEMS = (*MINIMAL, ONE, STRICT, TWO)  # the owners of a page tree
 KINDS = {"thm": "theorems", "def": "definitions", "axm": "axioms",
          "rul": "rules", "stm": "statements"}
@@ -46,7 +46,7 @@ DATA = "generated"
 # root. The MKTD1 generator renders all of them (docs/reference/glossary.txt, docs/decided/decisions.txt). A link to
 # the logical name glossary.html means the glossary of the system of the page with the link.
 SHARED_PAGES = [f"{kind}/{part}.html" for kind in ("glossary", "decisions") for part, _ in SECTIONS]
-TOP_PAGE = re.compile(r'^(NBGT|BASE|MKTD[123]|ZFCT)/([^/]+\.html)$')
+TOP_PAGE = re.compile(r'^(NBGT|BASE|MKTD[123]|ZFCT|ROCQ|LEAN)/([^/]+\.html)$')
 
 
 def stored(target):
@@ -81,7 +81,7 @@ class Layout:
         """Return the physical URL relative to generated/."""
         folder, _, file = logical.rpartition("/")
         stem = file.removesuffix(".html")
-        if not file.endswith(".html") or logical.startswith(("../", "NBGT/", "BASE/", "MKTD1/", "MKTD2/", "MKTD3/", "ZFCT/")):
+        if not file.endswith(".html") or logical.startswith(("../", *(s + "/" for s in SYSTEMS))):
             return logical
         system, _, rest = logical.partition("_")
         if not folder and system in SYSTEMS and rest:

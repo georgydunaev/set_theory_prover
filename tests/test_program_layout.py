@@ -19,6 +19,8 @@ ALLOWED = {
     "base": {"shared"},
     "mktd1": {"shared"},
     "zfct": {"shared", "obt"},             # its pages are read from obt/zfct.obt by the checker
+    "rocq": {"shared", "obt"},
+    "lean": {"shared", "obt"},
     "mktd3": {"shared", "mktd2"},          # mktd3/site labels MKTD2 records (see README)
     "mktd2": {"shared", "mktd3"},          # MKTD2 is a classification of MKTD3 records
     "bridge": {"shared", "mktd1", "mktd3"},

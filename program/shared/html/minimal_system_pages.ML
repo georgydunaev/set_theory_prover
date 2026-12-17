@@ -1,7 +1,7 @@
-(* program/shared/html/minimal_system_pages.ML: the pages and data files of ZFCT, NBGT and BASE,
+(* program/shared/html/minimal_system_pages.ML: the pages and data files of ZFCT, NBGT, BASE, ROCQ and LEAN,
    in the layout of the MKTD systems: index, outline (.html and .txt), entries, one page per record,
    and <system>_library.json. The generator of the system supplies the records.
-   Loaded by NBGT_html_generator.ML, BASE_html_generator.ML and ZFCT_html_generator.ML, after shared/html/html_common.ML. The
+   Loaded by the generators of these systems, after shared/html/html_common.ML. The
    record pages are written at their published addresses <system>/<kind>/<name>.html
    (tools/publish_pages.py). *)
 

@@ -32,12 +32,12 @@ class ExportKernelGateTests(unittest.TestCase):
         self.generated.mkdir(parents=True)
         self.published = self.generated / "KERNEL_PASS.json"
         for folder in ("shared/html", "shared/libs", "nbgt/site", "base/site", "mktd1/site",
-                       "mktd2/site", "mktd3/site", "zfct/site"):
+                       "mktd2/site", "mktd3/site", "zfct/site", "rocq/site", "lean/site"):
             (self.program / folder).mkdir(parents=True)
         # The real html_common.ML loads the system names; the stub below does the same.
         for name in ("shared/html/export_common.ML", "nbgt/site/export_NBGT.ML", "base/site/export_BASE.ML",
                      "mktd1/site/export_MKTD1.ML", "mktd2/site/export_MKTD2.ML", "mktd3/site/export_MKTD3.ML",
-                     "zfct/site/export_ZFCT.ML",
+                     "zfct/site/export_ZFCT.ML", "rocq/site/export_ROCQ.ML", "lean/site/export_LEAN.ML",
                      "shared/libs/system_names.ML"):
             shutil.copy(ROOT / "program" / name, self.program / name)
         shutil.copy(ROOT / "tools/kernel_pass.py", self.repo / "tools")
@@ -79,7 +79,8 @@ val _ = write_file (OS.Path.concat
         (self.program / "base/site/BASE_html_generator.ML").write_text('val _ = ();\n')
         (self.program / "mktd2/site/MKTD2_html_generator.ML").write_text('val _ = ();\n')
         (self.program / "mktd3/site/MKTD3_html_generator.ML").write_text('val _ = ();\n')
-        (self.program / "zfct/site/ZFCT_html_generator.ML").write_text('val _ = ();\n')
+        for system in ("ZFCT", "ROCQ", "LEAN"):
+            (self.program / f"{system.lower()}/site/{system}_html_generator.ML").write_text('val _ = ();\n')
         kp.git(self.repo, "init", "-q")
         kp.git(self.repo, "config", "user.name", "Test")
         kp.git(self.repo, "config", "user.email", "test@example.invalid")
@@ -190,7 +191,7 @@ val _ = write_file (OS.Path.concat
 
     # The systems are independent processes (operator 2026-12-17). [WHY] A stand-in for poly: only one
     # Poly/ML may run in a small container, and the tests are about the script, not about SML.
-    SYSTEMS = ["ZFCT", "NBGT", "MKTD1", "MKTD2", "MKTD3", "BASE"]
+    SYSTEMS = ["ZFCT", "NBGT", "MKTD1", "MKTD2", "MKTD3", "BASE", "ROCQ", "LEAN"]
 
     def stand_in(self, body, budget):
         """Run the export with a poly that is `body`, a Python program with SYSTEM, STAGE and LOG."""

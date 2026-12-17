@@ -8,12 +8,12 @@
 #   bash tools/export_site.sh --only MKTD3    # one system, no certificate (development aid)
 #
 # Output: OBELISK_GEN_DIR (default ../obeliskproofassistant.github.io/generated) for the data
-# files; the pages of each system go to ZFCT/, NBGT/, MKTD1/, MKTD2/, MKTD3/, BASE/ next to it (tools/publish_pages.py).
+# files; the pages of each system go to ZFCT/, NBGT/, MKTD1/, MKTD2/, MKTD3/, BASE/, ROCQ/, LEAN/ next to it (tools/publish_pages.py).
 # Exit status: 0; 3 when some systems failed (the others are published, no certificate); 1 otherwise.
 #
 # [WHY] Operator 2026-12-09: one export script per system (program/<system>/site/export_<SYSTEM>.ML),
 # so that each can be run and debugged alone; MKTD2 and MKTD3 load only the dependent-type kernel,
-# MKTD1 the full library, NBGT only its own small kernel, ZFCT only the checker of theory files.
+# MKTD1 the full library, NBGT only its own small kernel, ZFCT, ROCQ and LEAN only the checker of theory files.
 # [WHY] Operator 2026-12-17: the systems are decoupled and may run in parallel. Each process
 # writes only to its own stage (OBELISK_STAGE_DIR, shared/html/html_common.ML); this script
 # publishes the stages one after the other when all have finished, MKTD1 before MKTD2 and MKTD3,
@@ -22,10 +22,10 @@
 set -euo pipefail
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 P="${REPO}/program"
-SYSTEMS=(ZFCT NBGT MKTD1 MKTD2 MKTD3 BASE)   # in display order, which is also the order of publication
-declare -A MAXHEAP=([NBGT]=500 [BASE]=1500 [MKTD1]=3300 [MKTD3]=1500 [MKTD2]=1500 [ZFCT]=500)
+SYSTEMS=(ZFCT NBGT MKTD1 MKTD2 MKTD3 BASE ROCQ LEAN)   # in display order, which is also the order of publication
+declare -A MAXHEAP=([NBGT]=500 [BASE]=1500 [MKTD1]=3300 [MKTD3]=1500 [MKTD2]=1500 [ZFCT]=500 [ROCQ]=500 [LEAN]=500)
 # [WHY] Operator 2026-12-17: each process has its own time limit (s); a system that hangs fails alone.
-declare -A LIMIT=([NBGT]=300 [BASE]=300 [MKTD1]=1500 [MKTD3]=600 [MKTD2]=600 [ZFCT]=300)
+declare -A LIMIT=([NBGT]=300 [BASE]=300 [MKTD1]=1500 [MKTD3]=600 [MKTD2]=600 [ZFCT]=300 [ROCQ]=300 [LEAN]=300)
 HEAP=""
 ONLY=""
 while [ $# -gt 0 ]; do
@@ -134,7 +134,7 @@ rm -f "${CERT}"
 (cd "${P}" && python3 ../tools/kernel_pass.py export-start "${START}")
 
 # [WHY] MKTD1 takes longest, so it starts first; the order does not affect the result.
-render_all MKTD1 MKTD3 MKTD2 BASE NBGT ZFCT
+render_all MKTD1 MKTD3 MKTD2 BASE NBGT ZFCT ROCQ LEAN
 publish "${SYSTEMS[@]}"
 if [ ${#FAILED[@]} -gt 0 ]; then
   echo "export_site: FAILED systems: ${FAILED[*]}; the others are published, no certificate" >&2

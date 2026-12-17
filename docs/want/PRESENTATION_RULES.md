@@ -1,9 +1,9 @@
 # Presentation rules
 
-How Obelisk entities are displayed: on the site (`obeliskproofassistant.github.io/ZFCT/`, `NBGT/`, `MKTD1/`, `MKTD2/`, `MKTD3/`, `BASE/`; data in `generated/`),
+How Obelisk entities are displayed: on the site (`obeliskproofassistant.github.io/ZFCT/`, `NBGT/`, `MKTD1/`, `MKTD2/`, `MKTD3/`, `BASE/`, `ROCQ/`, `LEAN/`; data in `generated/`),
 in generated text files and in documentation. These rules are implemented by the SML generators
-in `program/` (`NBGT_html_generator.ML`, `BASE_html_generator.ML`, `ZFCT_html_generator.ML`, `MKTD1_html_generator.ML`, `symbol_pages.ML`, `MKTD2_html_generator.ML`, `MKTD3_html_generator.ML`,
-`export_{ZFCT,NBGT,MKTD1,MKTD2,MKTD3,BASE}.ML`). What the entities *are* is defined in `../FACTBOOK.md`; concrete notation
+in `program/` (`NBGT_html_generator.ML`, `BASE_html_generator.ML`, `ZFCT_html_generator.ML`, `ROCQ_html_generator.ML`, `LEAN_html_generator.ML`, `MKTD1_html_generator.ML`, `symbol_pages.ML`, `MKTD2_html_generator.ML`, `MKTD3_html_generator.ML`,
+`export_{ZFCT,NBGT,MKTD1,MKTD2,MKTD3,BASE,ROCQ,LEAN}.ML`). What the entities *are* is defined in `../FACTBOOK.md`; concrete notation
 is in `../NOTATION.txt`.
 
 ## System names
@@ -47,7 +47,7 @@ Give each published resource one URL. When moving or replacing it, update caller
 
 ## Generation
 
-- Everything in `ZFCT/`, `NBGT/`, `MKTD1/`, `MKTD2/`, `MKTD3/`, `BASE/` and `generated/` of the site is written by the SML generators.
+- Everything in `ZFCT/`, `NBGT/`, `MKTD1/`, `MKTD2/`, `MKTD3/`, `BASE/`, `ROCQ/`, `LEAN/` and `generated/` of the site is written by the SML generators.
   Never edit it by hand, never post-process it with scripts or regular expressions, and never use
   CSS or JS to hide or swap formula tokens.
 - Regenerate with

@@ -1,0 +1,124 @@
+(* program/obt/site/type_theory_pages.ML: the pages and data files of a type theory without a kernel
+   (ROCQ, LEAN), in the layout of shared/html/minimal_system_pages.ML. Every record is read from the theory
+   file after program/obt/obt_checker.ML has accepted it: one section for each Type block of the file, one
+   record for each rule, and the theorems with their proofs.
+   Loaded by ROCQ_html_generator.ML and LEAN_html_generator.ML, after html_common.ML,
+   minimal_system_pages.ML and obt_checker.ML. *)
+
+structure TypeTheoryPages =
+struct
+local
+  open ObtChecker MinimalSystemPages
+
+  fun commas xs = String.concatWith ", " xs
+  (* [WHY] a binder that the checker opened has a % in its name *)
+  fun shown_name x = hd (String.fields (fn c => c = #"%") x)
+
+  fun numeral (Sym ("0", [])) = SOME 0
+    | numeral (Sym ("succ", [([], n)])) = Option.map (fn k => k + 1) (numeral n)
+    | numeral _ = NONE
+
+  (* a term without outer parentheses *)
+  fun shown_term t =
+    case numeral t of SOME n => Int.toString n | NONE =>
+    case t of
+        Var x => shown_name x
+      | Meta (m, args) => application m (List.map (fn a => ([], a)) args)
+      | Par (m, args) => application m (List.map (fn a => ([], a)) args)
+      | Sym ("Pi", [([], a), ([x], b)]) =>
+          if occurs x b then g_greek_cap_pi ^ binder x a ^ ", " ^ shown_term b
+          else (if binds a then "(" ^ shown_term a ^ ")" else shown_term a) ^ " " ^ g_rightwards_arrow ^ " " ^ shown_term b
+      | Sym ("fn", [([], a), ([x], b)]) => g_greek_small_lamda ^ binder x a ^ ", " ^ shown_term b
+      | Sym ("app", [([], f), ([], a)]) => (if binds f then "(" ^ shown_term f ^ ")" else shown_term f) ^ "(" ^ shown_term a ^ ")"
+      | Sym (f, args) => application f args
+  and binder x a = "(" ^ typing (shown_name x) a ^ ")"
+  and binds (Sym (f, _)) = f = "Pi" orelse f = "fn"
+    | binds _ = false
+  and argument (xs, t) = String.concat (List.map (fn x => shown_name x ^ ". ") xs) ^ shown_term t
+  and application f args = if List.null args then f else f ^ "(" ^ commas (List.map argument args) ^ ")"
+  and typing t a = t ^ " : " ^ shown_term a
+
+  fun premise ({ name, params, ty } : Premise) =
+    (if List.null params then name
+     else name ^ "(" ^ commas (List.map (fn (x, a) => typing (shown_name x) a) params) ^ ")") ^ " : " ^
+    (* [WHY] a comma follows the premise, and a comma is also inside a dependent type *)
+    (if binds ty then "(" ^ shown_term ty ^ ")" else shown_term ty)
+  fun rule_text ({ premises, subject, other, ty } : Rule) =
+    (if List.null premises then "" else commas (List.map premise premises) ^ " " ^ s_derives ^ " ") ^
+    typing (shown_term subject ^ (case other of NONE => "" | SOME u => " = " ^ shown_term u)) ty
+
+  (* A rule is named by the symbol it is about. (A : S) |- A : type has no symbol. *)
+  fun rule_name (section, rule as { subject, ... } : Rule) =
+    case subject of
+        Sym _ => about rule ^ (if section = "Computation" orelse section = "Uniqueness"
+                               then "_" ^ String.map Char.toLower section else "")
+      | _ => "element_is_type"
+  (* the second and later rules of one name get a number *)
+  fun distinct names =
+    let
+      fun go (_, []) = []
+        | go (earlier, n :: rest) =
+            let val k = List.length (List.filter (fn m => m = n) earlier)
+            in (if k = 0 then n else n ^ "_" ^ Int.toString (k + 1)) :: go (n :: earlier, rest) end
+    in go ([], names) end
+
+  fun badge_of section =
+    case section of
+        "Formation" => "Formation rule" | "Introduction" => "Introduction rule" | "Elimination" => "Elimination rule"
+      | "Computation" => "Computation rule" | "Uniqueness" => "Uniqueness rule"
+      | _ => raise Fail ("type_theory_pages.ML: unknown section " ^ section)
+in
+  (* title: the heading of a Type block; axiom_block: the block whose rules are axioms *)
+  fun publish_theory {system, file, generator, subtitle, about = about_html, title, axiom_block} =
+    let
+      val source = "program/obt/" ^ file
+      val blocks =
+        let val input = TextIO.openIn ("obt/" ^ file)
+            val text = TextIO.inputAll input
+        in TextIO.closeIn input; read text end
+      (* [WHY] The pages say "accepted", so a rejected block stops the export. *)
+      val () = List.app (fn { block, part, problem, ... } : Verdict =>
+        case problem of NONE => ()
+          | SOME m => raise Fail (source ^ ", " ^ block ^ ", " ^ part ^ ": " ^ m)) (checkBlocks blocks)
+
+      val in_file = htAA [htAttr "href" (source_url source)] (shown source)
+      val assumed = "Assumed. The checker of theory files accepted it as well formed when this page was generated."
+      val rules = List.concat (List.map
+        (fn TypeBlock (b, sections) => List.concat (List.map (fn (s, rs) => List.map (fn r => (b, s, r)) rs) sections)
+          | _ => []) blocks)
+      val named = ListPair.zip (distinct (List.map (fn (_, s, r) => rule_name (s, r)) rules), rules)
+
+      fun rule_record (name, (b, section, rule)) num =
+        let val is_axiom = SOME b = axiom_block in
+          {kind = if is_axiom then "Axm" else "Rul", folder = if is_axiom then "axioms" else "rules",
+           badge = if is_axiom then ("badge-axiom", "Axiom") else ("badge-def", badge_of section),
+           num = num, name = name,
+           fields = [(if is_axiom then "Axiom" else "Rule", formula_cell (rule_text rule)),
+                     ("Type in the file", shown b), ("Status", assumed), ("Source", in_file)],
+           text = rule_text rule}
+        end
+      fun theorem_record (name, statement, proof) num =
+        {kind = "Thm", folder = "theorems", badge = ("badge-theorem", "Theorem"), num = num, name = name,
+         fields = [("Statement", formula_cell (shown_term statement)), ("Proof", formula_cell (shown_term proof)),
+                   ("Check", "The checker of theory files, " ^ shown "program/obt/obt_checker.ML" ^
+                             ", accepted the proof when this page was generated. " ^ system ^ " has no kernel."),
+                   ("Source", in_file)],
+         text = shown_term statement}
+
+      val type_sections = List.mapPartial
+        (fn TypeBlock (b, _) =>
+              SOME (title b, List.map rule_record (List.filter (fn (_, (b', _, _)) => b' = b) named))
+          | _ => NONE) blocks
+      val theorems = List.mapPartial
+        (fn TheoremBlock (name, st, pf) => SOME (theorem_record (name, st, pf)) | _ => NONE) blocks
+      val sections = type_sections @ [("Theorems", theorems)]
+    in
+      publish
+        {system = system, generator = generator, source = source, subtitle = subtitle, rules_article = "rules",
+         about = about_html ^
+           htP ("The entries are read from the theory file " ^ in_file ^ ". A rule is written with its premises before " ^
+                s_derives ^ "; A : type says that A is a type."),
+         sections = ListPair.map (fn (i, (t, rs)) => (t, records_of i rs)) (upto (List.length sections), sections)}
+    end
+end
+end;

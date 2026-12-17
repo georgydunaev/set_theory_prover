@@ -316,9 +316,9 @@ commit_push() {   # <repo> <paths...>
   COMMITTED="${COMMITTED} $(basename "${d}")@$(git -C "${d}" rev-parse --short HEAD)"
 }
 # [WHY] Operator 2026-12-09: the system pages are published at the site root (ZFCT/, NBGT/, MKTD1/,
-# MKTD2/, MKTD3/, BASE/; tools/publish_pages.py), the data files stay in generated/.
+# MKTD2/, MKTD3/, BASE/, ROCQ/, LEAN/; tools/publish_pages.py), the data files stay in generated/.
 SITE_TREES="generated"
-for t in ZFCT NBGT MKTD1 MKTD2 MKTD3 BASE; do
+for t in ZFCT NBGT MKTD1 MKTD2 MKTD3 BASE ROCQ LEAN; do
   if [ -e "${T}/obeliskproofassistant.github.io/${t}" ] \
      || git -C "${T}/obeliskproofassistant.github.io" ls-files --error-unmatch "${t}" >/dev/null 2>&1; then
     SITE_TREES="${SITE_TREES} ${t}"
