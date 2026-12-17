@@ -1,0 +1,100 @@
+% set_theory_prover/docs/reference/syntaxes/lean_syntax.tex
+% Syntax of LEAN (rules: docs/reference/rules/lean_rules.tex; theory file: program/obt/lean.obt).
+% Build and publish: bash tools/build_models.sh --publish
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,booktabs,enumitem,array}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
+\newcommand{\sitelink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
+\newcommand{\sourcefile}[2]{\href{https://github.com/georgydunaev/set_theory_prover/blob/main/#1}{\code{#2}}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\ab}[1]{\mathsf{#1}}
+\newcommand{\sem}[1]{[\![#1]\!]}
+\newtheorem{definition}{Definition}
+\newtheorem{lemma}[definition]{Lemma}
+\newtheorem{proposition}[definition]{Proposition}
+\newtheorem{theorem}[definition]{Theorem}
+\theoremstyle{remark}
+\newtheorem{remark}[definition]{Remark}
+
+\title{Syntax of LEAN}
+\author{Obelisk project (set\_theory\_prover)}
+\providecommand{\modelcommit}{(unknown)}
+\providecommand{\modeldate}{\today}
+\date{Commit \code{\modelcommit}, \modeldate}
+
+\begin{document}
+\sloppy
+\maketitle
+\begin{abstract}
+LEAN is the type theory of the proof assistant Lean 4: dependent functions, universes $\ab{Sort}\,u$, inductive types, quotients
+and three axioms. This document fixes its terms and says how they are written in the theory file
+\sourcefile{program/obt/lean.obt}{program/obt/lean.obt}. The project has no kernel for LEAN and proves no library of
+theorems in it.
+\end{abstract}
+
+\noindent\sitelink{rules/lean_rules.pdf}{LEAN rules (PDF)} \quad
+\sitelink{models/lean_model.pdf}{LEAN models (PDF)} \quad
+\sitelink{catmodels/lean_categorical_semantics.pdf}{LEAN categorical semantics (PDF)}
+
+\section{Terms}
+
+\begin{definition}[Levels]
+Let $u,v,\dots$ range over an infinite set of level variables. The levels are
+\[
+  \ell ::= u \mid 0 \mid \ell+1 \mid \max(\ell,\ell) \mid \ab{imax}(\ell,\ell) .
+\]
+When numbers are put for the variables, a level is a number; $\ab{imax}(m,0)=0$ and $\ab{imax}(m,n)=\max(m,n)$ for $n>0$. Levels
+with the same value for all numbers are identified.
+\end{definition}
+
+\begin{definition}[Terms]
+Let $x,y,\dots$ range over an infinite set of variables, and $c$ over the declared constants: inductive types, their constructors and
+recursors, the constants of quotients, and the axioms. Types and their elements are terms of one grammar:
+\[
+  t,u,A,B ::= x \mid \ab{Sort}\,\ell \mid \Pi x{:}A.\,B \mid \lambda x{:}A.\,t \mid t\;u \mid c .
+\]
+$\ab{Prop}$ is $\ab{Sort}\,0$ and $\ab{Type}\,n$ is $\ab{Sort}\,(n+1)$. $A\to B$ is $\Pi x{:}A.\,B$ with $x$ not free in $B$.
+\end{definition}
+
+$\Pi x{:}A$ and $\lambda x{:}A$ bind $x$ in what follows the dot. Terms that differ only in the names of bound variables are
+identified; $t[u/x]$ is substitution without capture. A proposition is a term of the type $\ab{Prop}$, and a proof of it is a term of
+this type.
+
+\begin{definition}[Contexts and judgements]
+A context $\Gamma$ is a list $x_1{:}A_1,\dots,x_n{:}A_n$ of variables with their types. The judgements are
+$\Gamma\vdash t:A$ ($t$ is a term of type $A$) and $\Gamma\vdash t\equiv u:A$ ($t$ and $u$ are definitionally equal).
+\end{definition}
+
+\section{Inductive types}
+
+A declaration gives the name of an inductive type, its type, and its constructors with their types. Lean adds one constant to them, the
+\emph{recursor}; its kernel has no pattern matching. The theory file does not have the general form of a declaration. It
+has five instances: $\ab{False}$, $\ab{Eq}$, $\ab{Exists}$, $\ab{Nonempty}$ and $\ab{Nat}$.
+
+\section{The theory file}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}lll@{}}
+\toprule
+here & in Lean & in the file \\
+\midrule
+$\ab{Prop}$ & \code{Prop} & \code{(Sort 0)} \\
+$\ab{Sort}\,u$ & \code{Sort u} & \code{(Sort u)} \\
+$\Pi x{:}A.\,B$ & \code{(x : A) -> B} & \code{(Pi (x : A) -> B)} \\
+$\lambda x{:}A.\,t$ & \code{fun x : A => t} & \code{(fn (x : A) => t)} \\
+$t\;u$ & \code{t u} & \code{(t u)} \\
+$a=_A b$ & \code{@Eq A a b} & \code{(Eq A a b)} \\
+$\exists x{:}A.\,P$ & \code{@Exists A (fun x => P)} & \code{(Exists A (x. P))} \\
+$0$, \ $n+1$ & \code{Nat.zero}, \ \code{Nat.succ n} & \code{Nat\_zero}, \ \code{(Nat\_succ n)} \\
+quotient of $A$ by $R$ & \code{@Quot A R} & \code{(Quot A (x. y. (R x y)))} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+An argument \code{(x. t)} binds $x$ in $t$; Lean has a function in its place. A dot in a name of Lean is an underscore in the file.
+Numbers in the file are levels, not elements of $\ab{Nat}$.
+\end{document}

@@ -1,0 +1,99 @@
+% set_theory_prover/docs/reference/models/rocq_categorical_semantics.tex
+% The category with families of ROCQ (definitions: categorical_definitions.tex).
+% Build and publish: bash tools/build_models.sh --publish
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,booktabs,enumitem,array}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
+\newcommand{\sitelink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
+\newcommand{\sourcefile}[2]{\href{https://github.com/georgydunaev/set_theory_prover/blob/main/#1}{\code{#2}}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\ab}[1]{\mathsf{#1}}
+\newcommand{\sem}[1]{[\![#1]\!]}
+\newtheorem{definition}{Definition}
+\newtheorem{lemma}[definition]{Lemma}
+\newtheorem{proposition}[definition]{Proposition}
+\newtheorem{theorem}[definition]{Theorem}
+\theoremstyle{remark}
+\newtheorem{remark}[definition]{Remark}
+
+\title{Categorical Semantics of ROCQ}
+\author{Obelisk project (set\_theory\_prover)}
+\providecommand{\modelcommit}{(unknown)}
+\providecommand{\modeldate}{\today}
+\date{Commit \code{\modelcommit}, \modeldate}
+
+\begin{document}
+\sloppy
+\maketitle
+\begin{abstract}
+The contexts of ROCQ form a category with families with dependent products and an increasing chain of universes, the first of
+which is closed under all products. The set model is a morphism out of it. Rules:
+\sitelink{rules/rocq_rules.pdf}{\emph{Rules of ROCQ}}; set model: \sitelink{models/rocq_model.pdf}{\emph{Models of ROCQ}}.
+\end{abstract}
+
+\noindent\sitelink{syntaxes/rocq_syntax.pdf}{ROCQ syntax (PDF)} \quad
+\sitelink{rules/rocq_rules.pdf}{ROCQ rules (PDF)} \quad
+\sitelink{models/rocq_model.pdf}{ROCQ models (PDF)}
+
+\section{The category of contexts}
+
+Categories with families (CwF) are Definition 3 of
+\sitelink{catmodels/categorical_definitions.pdf}{\emph{Definitions from Category Theory}}. ROCQ is taken here with the rules of the theory file
+\sourcefile{program/obt/rocq.obt}{program/obt/rocq.obt}, without level variables and with $\ab{lift}$ erased.
+
+\begin{definition}
+The objects of $\mathcal C$ are the contexts $\Gamma=(x_1{:}A_1,\dots,x_n{:}A_n)$ of ROCQ, up to $\equiv$ in the types. A morphism
+$\Delta\to\Gamma$ is a list of terms $a_k$ with $\Delta\vdash a_k:A_k[a_1/x_1,\dots,a_{k-1}/x_{k-1}]$, up to $\equiv$. $\ab{Ty}(\Gamma)$ is the set of
+the $A$ with $\Gamma\vdash A:s$ for some sort $s$, and $\ab{Tm}(\Gamma,A)$ the set of the $a$ with $\Gamma\vdash a:A$, both up to $\equiv$.
+\end{definition}
+
+\begin{proposition}
+$\mathcal C$ is a contextual CwF. The empty context is $\diamond$, $\Gamma.A$ is $(\Gamma,x{:}A)$, and $A[\sigma]$, $a[\sigma]$ are substitution.
+\end{proposition}
+\begin{proof}[Sketch]
+Substitution preserves typing and $\equiv$, and is associative. A morphism $\Delta\to\Gamma.A$ is a morphism $\sigma:\Delta\to\Gamma$ with one more term, of the type
+$A[\sigma]$; this is condition 3.
+\end{proof}
+
+\section{Products and universes}
+
+\begin{proposition}
+\begin{enumerate}[nosep]
+\item For $A\in\ab{Ty}(\Gamma)$ and $B\in\ab{Ty}(\Gamma.A)$ there is $\Pi(A,B)\in\ab{Ty}(\Gamma)$ with a bijection
+$\ab{Tm}(\Gamma.A,B)\cong\ab{Tm}(\Gamma,\Pi(A,B))$, and both commute with substitution.
+\item Let $\ab{Ty}_s(\Gamma)\subseteq\ab{Ty}(\Gamma)$ be the types of the sort $s$. Then $\ab{Ty}_s(\Gamma)=\ab{Tm}(\Gamma,s)$, and
+\[
+ \ab{Ty}_{\ab{Prop}}\subseteq\ab{Ty}_{\ab{Type}_0}\subseteq\ab{Ty}_{\ab{Type}_1}\subseteq\cdots,\qquad \bigcup_s\ab{Ty}_s=\ab{Ty}.
+\]
+\item If $A\in\ab{Ty}_s(\Gamma)$ and $B\in\ab{Ty}_t(\Gamma.A)$, then $\Pi(A,B)\in\ab{Ty}_{\ab{prod}(s,t)}(\Gamma)$. So $\ab{Ty}_{\ab{Prop}}$ is closed under
+products over every type, and $\ab{Ty}_{\ab{Type}_i}$ under products over its own types.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(1) The bijection is $b\mapsto\lambda x{:}A.\,b$ with the inverse $f\mapsto f\;x$; they are inverse by $\beta$ and $\eta$. (2) The inclusions are cumulativity. (3) is the formation
+rule of $\Pi$.
+\end{proof}
+
+The inclusions in (2) are what distinguishes ROCQ from \sitelink{catmodels/lean_categorical_semantics.pdf}{LEAN}, where no rule takes a type from one universe to another.
+
+\section{The set model}
+
+Let $\mathcal S$ be the CwF of sets: $\ab{Ty}(X)$ are the families of sets $(A_x)_{x\in X}$, $\ab{Tm}(X,A)$ are the families of elements $a_x\in A_x$, and $X.A=\{(x,a)\mid x\in X,\ a\in A_x\}$. To a context
+$\Gamma$ assign the set $\sem\Gamma$ of the assignments that satisfy it.
+
+\begin{proposition}
+This is a morphism of CwFs $\mathcal C\to\mathcal S$. It sends $\Pi(A,B)$ to $(\ab\Pi(A_x,B_{(x,-)}))_x$, the types of $\ab{Prop}$ to families of the sets
+$\emptyset$ and $\{\emptyset\}$, and the types of $\ab{Type}_i$ to families of elements of $V_{\kappa_i}$.
+\end{proposition}
+\begin{proof}
+Soundness of the set model: equal terms have equal values, and substitution is composition of assignments.
+\end{proof}
+
+\begin{remark}
+For a proposition $P$ the projection $\sem{\Gamma.P}\to\sem\Gamma$ is injective. In $\mathcal C$ the projection $\Gamma.P\to\Gamma$ need not be a monomorphism, because two proofs of $P$ need not be
+equal by computing.
+\end{remark}
+\end{document}

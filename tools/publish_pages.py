@@ -42,7 +42,7 @@ ATTR = re.compile(r'(?P<prefix>\b(?:href|src)="|\\href\{)(?P<url>[^"{}\s<>]+)(?=
 MARKDOWN = re.compile(r'(\]\()([^()\s]+)(?=\))')
 DATA = "generated"
 # [WHY] Operator 2026-12-14: the glossary and the design decisions have one page for each part
-# (mathematics, the five systems and ZFCT), glossary/<part>.html and decisions/<part>.html at the site
+# (mathematics, the five systems, ZFCT, ROCQ and LEAN), glossary/<part>.html and decisions/<part>.html at the site
 # root. The MKTD1 generator renders all of them (docs/reference/glossary.txt, docs/decided/decisions.txt). A link to
 # the logical name glossary.html means the glossary of the system of the page with the link.
 SHARED_PAGES = [f"{kind}/{part}.html" for kind in ("glossary", "decisions") for part, _ in SECTIONS]

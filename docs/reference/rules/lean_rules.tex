@@ -1,0 +1,129 @@
+% set_theory_prover/docs/reference/rules/lean_rules.tex
+% The rules of LEAN, and their names in the theory file program/obt/lean.obt (compared by tests/test_obt.py).
+% Build and publish: bash tools/build_models.sh --publish
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,booktabs,enumitem,array}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
+\newcommand{\sitelink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
+\newcommand{\sourcefile}[2]{\href{https://github.com/georgydunaev/set_theory_prover/blob/main/#1}{\code{#2}}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\ab}[1]{\mathsf{#1}}
+\newcommand{\sem}[1]{[\![#1]\!]}
+\newtheorem{definition}{Definition}
+\newtheorem{lemma}[definition]{Lemma}
+\newtheorem{proposition}[definition]{Proposition}
+\newtheorem{theorem}[definition]{Theorem}
+\theoremstyle{remark}
+\newtheorem{remark}[definition]{Remark}
+
+\title{Rules of LEAN}
+\author{Obelisk project (set\_theory\_prover)}
+\providecommand{\modelcommit}{(unknown)}
+\providecommand{\modeldate}{\today}
+\date{Commit \code{\modelcommit}, \modeldate}
+
+\begin{document}
+\sloppy
+\maketitle
+\begin{abstract}
+The typing rules, the definitional equality and the axioms of LEAN, the type theory of the proof assistant Lean 4. The theory file
+\sourcefile{program/obt/lean.obt}{program/obt/lean.obt} states them with the names given here; where it says less than
+Lean, this is stated. The project has no kernel for LEAN. Terms and judgements:
+\sitelink{syntaxes/lean_syntax.pdf}{\emph{Syntax of LEAN}}. A full description of the theory of Lean 3, which differs little:
+M.~Carneiro, \emph{The type theory of Lean}, 2019.
+\end{abstract}
+
+\noindent\sitelink{syntaxes/lean_syntax.pdf}{LEAN syntax (PDF)} \quad
+\sitelink{models/lean_model.pdf}{LEAN models (PDF)} \quad
+\sitelink{catmodels/lean_categorical_semantics.pdf}{LEAN categorical semantics (PDF)}
+
+\section{Universes and functions}
+
+Every rule may have a context $\Gamma$, which is not written; variables and the formation of contexts are as usual.
+\[
+  \ab{Sort}\,u:\ab{Sort}\,(u+1)\qquad
+  \frac{A:\ab{Sort}\,u\quad x{:}A\vdash B:\ab{Sort}\,v}{\Pi x{:}A.\,B:\ab{Sort}\,\ab{imax}(u,v)}\qquad
+  \frac{x{:}A\vdash b:B}{\lambda x{:}A.\,b:\Pi x{:}A.\,B}\qquad
+  \frac{f:\Pi x{:}A.\,B\quad a:A}{f\;a:B[a/x]}
+\]
+\[
+  (\lambda x{:}A.\,b)\;a\equiv b[a/x]\quad(\beta)\qquad\qquad \lambda x{:}A.\,f\;x\equiv f\quad(\eta)
+\]
+In the file: \code{Level}, \code{Max}, \code{Imax}, \code{Sort}, \code{Pi}. Because $\ab{imax}(u,0)=0$, $\ab{Prop}$ is
+\emph{impredicative}: a statement about all propositions is a proposition. The other universes are predicative. There is no
+cumulativity: a type in $\ab{Sort}\,1$ is not in $\ab{Sort}\,2$, unlike in \sitelink{rules/rocq_rules.pdf}{ROCQ}.
+
+\section{Definitional equality}
+
+If $t:A$ and $A\equiv B$, where $B$ is a type, then $t:B$. $\equiv$ is the least congruence with $\beta$, $\eta$, the computation rules below,
+$\eta$ for structures, and \emph{proof irrelevance}:
+\[
+  \frac{P:\ab{Prop}\quad h:P\quad k:P}{h\equiv k:P}
+\]
+Lean also unfolds definitions.
+
+An equation of a theory file rewrites a symbol to its value, so it cannot state proof irrelevance. The file has instead, as \code{ProofIrrelevance},
+a proof $\ab{proof\_irrel}\,h\,k$ of $h=_P k$; in Lean, $\ab{refl}\,h$ is such a proof. So what the file proves is true in Lean, but a Lean proof may need more steps in the file.
+
+\section{Inductive types}
+
+A declaration of an inductive type $I$ in $\ab{Sort}\,u$ is admitted when $I$ occurs only strictly positively in the arguments of its
+constructors and, unless $u=0$, when the universes of these arguments are at most $u$. Its recursor has one case for each constructor, with an induction
+hypothesis for each recursive argument, and computes on the constructors.
+
+\paragraph{Elimination of propositions.} An inductive proposition is eliminated only into propositions, unless it has no constructor, or one
+constructor each of whose arguments (apart from the parameters) is a proof or occurs in the type of the result. So $\ab{False}$ and $\ab{Eq}$ are eliminated into every universe,
+$\ab{Exists}$ and $\ab{Nonempty}$ only into $\ab{Prop}$.
+
+\paragraph{The instances in the file.} $C$ is the family into which the type is eliminated.
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}llll@{}}
+\toprule
+type & constructors & eliminator & $C$ in \\
+\midrule
+\code{False} $:\ab{Prop}$ & none & $\ab{False.rec}$ & every universe \\
+\code{Eq} $A\,a\,b:\ab{Prop}$ & $\ab{refl}:a=_A a$ & $\ab{Eq.rec}$ & every universe \\
+\code{Exists} $A\,P:\ab{Prop}$ & $\ab{intro}:\Pi a{:}A.\,P\,a\to\exists x{:}A.\,P\,x$ & $\ab{Exists.elim}$ & $\ab{Prop}$ \\
+\code{Nonempty} $A:\ab{Prop}$ & $\ab{intro}:A\to\ab{Nonempty}\,A$ & $\ab{Nonempty.elim}$ & $\ab{Prop}$ \\
+\code{Nat} $:\ab{Sort}\,1$ & $\ab{zero}:\ab{Nat}$, \ $\ab{succ}:\ab{Nat}\to\ab{Nat}$ & $\ab{Nat.rec}$ & every universe \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{gather*}
+\ab{Nat.rec}\,C\,z\,s\,\ab{zero}\equiv z\qquad \ab{Nat.rec}\,C\,z\,s\,(\ab{succ}\,n)\equiv s\,n\,(\ab{Nat.rec}\,C\,z\,s\,n)\\
+\ab{Eq.rec}\,C\,m\,h\equiv m\quad\text{for every }h:a=_A a
+\end{gather*}
+In the last equation $h$ need not be $\ab{refl}$, because it is equal to $\ab{refl}\,a$ by proof irrelevance. The file states it for $h=\ab{refl}\,a$ in general, and for
+every $h$ when $C$ does not depend on the proof. $\ab{Exists.elim}$ and $\ab{Nonempty.elim}$ need no equation in Lean, where two proofs are always equal, and have none in the file.
+
+\section{Quotients}
+
+\code{Quot} is not an inductive type. For $A:\ab{Sort}\,u$ and $R:A\to A\to\ab{Prop}$ there is $\ab{Quot}\,R:\ab{Sort}\,u$, with
+\begin{align*}
+ \ab{Quot.mk} &: A\to\ab{Quot}\,R \\
+ \ab{Quot.lift} &: \Pi f{:}A\to B.\,(\Pi x\,y{:}A.\,R\,x\,y\to f\,x=f\,y)\to\ab{Quot}\,R\to B \\
+ \ab{Quot.ind} &: (\Pi a{:}A.\,C\,(\ab{Quot.mk}\,a))\to\Pi q{:}\ab{Quot}\,R.\,C\,q \qquad\text{for }C:\ab{Quot}\,R\to\ab{Prop}
+\end{align*}
+and the equation $\ab{Quot.lift}\,f\,h\,(\ab{Quot.mk}\,a)\equiv f\,a$.
+
+\section{Axioms}
+
+\code{Axioms} has the three axioms of Lean:
+\begin{align*}
+ \ab{propext} &: \Pi P\,Q{:}\ab{Prop}.\,(P\leftrightarrow Q)\to P=Q \\
+ \ab{Quot.sound} &: \Pi x\,y{:}A.\,R\,x\,y\to\ab{Quot.mk}\,x=\ab{Quot.mk}\,y \\
+ \ab{Classical.choice} &: \ab{Nonempty}\,A\to A \qquad\text{for }A:\ab{Sort}\,u
+\end{align*}
+The file writes $P\leftrightarrow Q$ as the two functions $P\to Q$ and $Q\to P$. The library of Lean derives from these axioms function extensionality (from quotients) and the law of excluded
+middle (R.~Diaconescu's argument, which uses all three).
+
+\section{What the file leaves out}
+
+Definitional proof irrelevance, as said above; the general scheme of inductive types; $\eta$ for structures; $\ab{let}$. The file
+compares levels with variables by the equations of \code{Max} and \code{Imax} only, so $\max(u,v)$ and $\max(v,u)$ are not the same there. Levels without variables
+always compute to a number.
+\end{document}

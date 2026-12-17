@@ -11,7 +11,8 @@ NBG class theory with Tarski's axiom (`program/nbgt/`). **BASE** (`program/base/
 checker for Morse-Kelley class theory with Tarski's axiom: 14 axioms with metavariables, 4 rules, no
 axiom schema. The proof assistants are, in order, NBGT, BASE, MKTD1, MKTD2, MKTD3 (`FACTBOOK.md` §1).
 **ZFCT** is the set theory ZFC with Tarski's axiom; it has no kernel and is written down as a theory
-file (`program/obt/zfct.obt`).
+file (`program/obt/zfct.obt`). **ROCQ** and **LEAN** are the type theories of the proof assistants Rocq
+and Lean 4, written down in the same way (`program/obt/rocq.obt`, `program/obt/lean.obt`).
 
 What the project aims at, and how to tell whether each aim is reached: `GOALS.txt` (in
 general) and `GOALS_DETAILED.txt` (in detail).

@@ -30,7 +30,7 @@ A section may be missing, empty or repeated.
 
 - A rule: the premises and the conclusion have types that are types; both sides of an equation have the
   stated type. A rule `(P : S) |- P : type` says that every element of `S` is a
-  type.
+  type; it may have premises before `P`, which `S` determines: `(u : Level) (A : (Sort u)) |- A : type`.
 - An axiom: its statement is a type. A theorem: its proof has its statement as type, by what is above it.
 - The rules are assumptions. The checker does not show that they are consistent, complete, or true in
   MKTD3 or another system; the output says `rule` for what is assumed and `theorem` for what is proved.
@@ -42,6 +42,10 @@ A section may be missing, empty or repeated.
   `(n : Nat) |- (f n) = 0 : Nat` would rewrite `(f t)` for a `t` of another type
   (`tests/test_obt.py`, `equation_at_another_type`).
 - The left side determines every premise variable of the right side.
+- A type that a rule gives may compute: `(Sort (imax u v))` is `(Sort 0)` for `v` = 0. Only then, when the
+  expected type has not its form, the type is inferred and compared (`tests/test_obt.py`, `type_of_a_rule_computes`).
+- A universe has two rules, `(Sort u) : type` and `(Sort u) : (Sort (succ u))`. Inference takes the second: no premise
+  can ask for an element of `type`.
 - A name never has both rules and a theorem.
 - Opened binders get names with `%`, which a file cannot write.
 - Two terms are equal when they have a common form, found by computing at the root only where they differ.

@@ -7,7 +7,8 @@ how to build and test is in `../PROJECT.dev.md`.
 ```
 shared/libs/   glyph names, notation roles, system names, helpers   (no system code)
 shared/html/   HTML tags, page frame, export frame, outline reader  (no system code)
-obt/           the checker of theory files (.obt), independent of every system; types.obt; zfct.obt
+obt/           the checker of theory files (.obt), independent of every system; types.obt; zfct.obt;
+               rocq.obt; lean.obt
 nbgt/          NBGT: kernel, theorems, site/
 base/          BASE: kernel, theorems, site/
 mktd1/         MKTD1: kernel/ (trusted base) tactics/ library/ main/ site/ outline.txt

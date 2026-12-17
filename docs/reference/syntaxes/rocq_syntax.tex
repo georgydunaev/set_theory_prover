@@ -1,0 +1,99 @@
+% set_theory_prover/docs/reference/syntaxes/rocq_syntax.tex
+% Syntax of ROCQ (rules: docs/reference/rules/rocq_rules.tex; theory file: program/obt/rocq.obt).
+% Build and publish: bash tools/build_models.sh --publish
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,booktabs,enumitem,array}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
+\newcommand{\sitelink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
+\newcommand{\sourcefile}[2]{\href{https://github.com/georgydunaev/set_theory_prover/blob/main/#1}{\code{#2}}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\ab}[1]{\mathsf{#1}}
+\newcommand{\sem}[1]{[\![#1]\!]}
+\newtheorem{definition}{Definition}
+\newtheorem{lemma}[definition]{Lemma}
+\newtheorem{proposition}[definition]{Proposition}
+\newtheorem{theorem}[definition]{Theorem}
+\theoremstyle{remark}
+\newtheorem{remark}[definition]{Remark}
+
+\title{Syntax of ROCQ}
+\author{Obelisk project (set\_theory\_prover)}
+\providecommand{\modelcommit}{(unknown)}
+\providecommand{\modeldate}{\today}
+\date{Commit \code{\modelcommit}, \modeldate}
+
+\begin{document}
+\sloppy
+\maketitle
+\begin{abstract}
+ROCQ is the type theory of the proof assistant Rocq (called Coq until 2025): the predicative calculus of cumulative
+inductive constructions. This document fixes its terms and says how they are written in the theory file
+\sourcefile{program/obt/rocq.obt}{program/obt/rocq.obt}. The project has no kernel for ROCQ and proves no library of
+theorems in it.
+\end{abstract}
+
+\noindent\sitelink{rules/rocq_rules.pdf}{ROCQ rules (PDF)} \quad
+\sitelink{models/rocq_model.pdf}{ROCQ models (PDF)} \quad
+\sitelink{catmodels/rocq_categorical_semantics.pdf}{ROCQ categorical semantics (PDF)}
+
+\section{Terms}
+
+\begin{definition}[Sorts]
+The sorts are $\ab{Prop}$ and $\ab{Type}_i$ for $i=0,1,2,\dots$; $\ab{Set}$ is $\ab{Type}_0$.
+\end{definition}
+
+\begin{definition}[Terms]
+Let $x,y,\dots$ range over an infinite set of variables, $s$ over the sorts, and $I$, $c$ over the names of the declared
+inductive types and of their constructors. Types and their elements are terms of one grammar:
+\[
+  t,u,A,B ::= x \mid s \mid \Pi x{:}A.\,B \mid \lambda x{:}A.\,t \mid t\;u \mid I \mid c \mid \ab{match}\dots \mid \ab{fix}\dots
+\]
+$A\to B$ is $\Pi x{:}A.\,B$ with $x$ not free in $B$.
+\end{definition}
+
+$\Pi x{:}A$ and $\lambda x{:}A$ bind $x$ in what follows the dot. Terms that differ only in the names of bound variables are
+identified; $t[u/x]$ is substitution without capture. Rocq writes \code{forall x : A, B} for $\Pi x{:}A.\,B$ and
+\code{fun x : A => t} for $\lambda x{:}A.\,t$. A proposition is a term of the type $\ab{Prop}$, and a proof of it is a
+term of this type: there is no second language for formulas.
+
+\begin{definition}[Contexts and judgements]
+A context $\Gamma$ is a list $x_1{:}A_1,\dots,x_n{:}A_n$ of variables with their types. The judgements are
+$\Gamma\vdash t:A$ ($t$ is a term of type $A$) and $\Gamma\vdash t\equiv u:A$ ($t$ and $u$ are equal by computing).
+\end{definition}
+
+\section{Inductive types}
+
+A declaration gives the name of an inductive type, its type, and its constructors with their types. The theory file
+does not have the general form of a declaration. It has four instances, each with an eliminator that
+$\ab{match}$ and $\ab{fix}$ define: the empty proposition $\ab{False}$, equality $\ab{eq}$, existence $\ab{ex}$, and the natural
+numbers $\ab{nat}$.
+
+\section{The theory file}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}lll@{}}
+\toprule
+here & in Rocq & in the file \\
+\midrule
+$\ab{Prop}$ & \code{Prop} & \code{(U prop)} \\
+$\ab{Type}_0$ & \code{Set} & \code{(U (typ 0))} \\
+$\ab{Type}_i$ & \code{Type@\{i\}} & \code{(U (typ i))} \\
+$A$, used in the next universe & \code{A} & \code{(lift A)} \\
+$\Pi x{:}A.\,B$ & \code{forall x : A, B} & \code{(Pi (x : A) -> B)} \\
+$\lambda x{:}A.\,t$ & \code{fun x : A => t} & \code{(fn (x : A) => t)} \\
+$t\;u$ & \code{t u} & \code{(t u)} \\
+$a=_A b$ & \code{@eq A a b} & \code{(eq A a b)} \\
+$\exists x{:}A.\,P$ & \code{@ex A (fun x => P)} & \code{(ex A (x. P))} \\
+$0$, \ $n+1$ & \code{O}, \ \code{S n} & \code{O}, \ \code{(S n)} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+An argument \code{(x. t)} binds $x$ in $t$; Rocq has a function in its place. The file treats the sorts as elements of a type \code{Sort}, so one rule
+speaks about all universes; \code{(U s)} is the universe of $s$. Rocq does not write \code{lift}: it finds the places where a
+type passes into a larger universe. Erasing every \code{lift} gives the term of Rocq.
+\end{document}

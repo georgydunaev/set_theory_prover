@@ -2,7 +2,7 @@
 #
 # Format (read by program/mktd1/site/glossary_page.ML):
 #   @ part/id | Term       starts an entry on the page of its part: math, nbgt, base, mktd1,
-#                          mktd2, mktd3 or zfct (tools/site_sections.py); id is the anchor
+#                          mktd2, mktd3, zfct, rocq or lean (tools/site_sections.py); id is the anchor
 #                          (lower case, digits, '-')
 #   other lines            text of the entry; an empty line starts a new paragraph
 #   [[id]] [[id|text]]     link to another entry: of the same part, or else of the only part that has id
@@ -414,3 +414,56 @@ One axiom for every formula of a given kind. ZFCT has two: separation and replac
 
 @ zfct/theory-file | Theory file
 The file program/obt/zfct.obt, which states the rules of logic and the axioms of ZFCT. The rules of such a file are assumptions; its theorems are checked by these rules alone.
+
+# ---- ROCQ ----
+
+@ rocq/rocq | ROCQ
+The type theory of the proof assistant Rocq, which was called Coq until 2025: the predicative calculus of cumulative inductive constructions. Types, propositions and proofs are terms of one language. See the [site:syntaxes/rocq_syntax.pdf|Syntax of ROCQ] and the [site:rules/rocq_rules.pdf|Rules of ROCQ].
+
+ROCQ has no kernel in Obelisk. It is written down in a [[rocq/theory-file|theory file]].
+
+@ rocq/sort | Sort
+Prop, or Typeᵢ for a number i. Set is Type₀. A sort is the type of types: the elements of Prop are the propositions. In the theory file, (U s) is the type of the types of the sort s.
+
+@ rocq/impredicative | Impredicative
+Prop is impredicative: a statement about all propositions is again a proposition. The sorts Typeᵢ are predicative: a type that speaks about all types of Type₀ is in Type₁.
+
+@ rocq/cumulativity | Cumulativity
+A type of one sort is also a type of the next larger sort. Rocq uses this without writing it. The theory file writes (lift A), which computes to A.
+
+@ rocq/inductive-type | Inductive type
+A type given by its constructors, such as the natural numbers by O and S. An element is used by cases (match) and by recursion (fix). The theory file has four of them, each with one eliminator in place of match and fix.
+
+@ rocq/elimination | Elimination of a proposition
+From a proof of a proposition one may in general obtain only proofs, not elements of other types: a proof of ∃x:A. P does not give out an element of A. False and equality are exceptions.
+
+@ rocq/theory-file | Theory file
+The file program/obt/rocq.obt, which states the rules of ROCQ. The rules of such a file are assumptions; its theorems are checked by these rules alone, not by the program Rocq.
+
+# ---- LEAN ----
+
+@ lean/lean | LEAN
+The type theory of the proof assistant Lean 4: dependent functions, universes, inductive types, quotients and three axioms. Types, propositions and proofs are terms of one language. See the [site:syntaxes/lean_syntax.pdf|Syntax of LEAN] and the [site:rules/lean_rules.pdf|Rules of LEAN].
+
+LEAN has no kernel in Obelisk. It is written down in a [[lean/theory-file|theory file]].
+
+@ lean/sort | Sort
+Sort u is the type of the types of level u. Sort 0 is Prop, the type of the propositions; Sort 1 is Type. A type has one level: there is no step from one sort to a larger one, unlike in [[rocq/cumulativity|ROCQ]].
+
+@ lean/imax | imax
+The level of a function type: imax u v is 0 if v is 0, and else the maximum of u and v. So a function type whose values are proofs is a proposition.
+
+@ lean/definitional-equality | Definitional equality
+Two terms are equal by definition if computing, or [[proof-irrelevance]], shows it. Such an equality needs no proof.
+
+@ lean/proof-irrelevance | Proof irrelevance
+Two proofs of the same proposition are equal by definition. A theory file cannot state this, because its equations rewrite one term to another; program/obt/lean.obt gives a proof of the equality instead.
+
+@ lean/quotient | Quotient
+For a type A and a relation R on it, the type Quot R, in which elements related by R are equal. A function on Quot R is a function on A that has equal values on related elements.
+
+@ lean/axioms | Axioms
+LEAN has three: propositional extensionality (equivalent propositions are equal), the soundness of quotients (related elements are equal in the quotient), and choice (an element of every nonempty type). The law of excluded middle follows from them.
+
+@ lean/theory-file | Theory file
+The file program/obt/lean.obt, which states the rules of LEAN. The rules of such a file are assumptions; its theorems are checked by these rules alone, not by the program Lean.

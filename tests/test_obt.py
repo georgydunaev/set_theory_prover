@@ -68,6 +68,17 @@ CASES = {
     "right_side_not_determined": (
         "Type B Introduction c : Nat ; Computation (n : Nat) |- c = n : Nat ; End ;", ["", "does not determine"]),
     "unknown_name": ("Thm t : Nat := zero ;", ["no rule"]),
+    "universes": (
+        "Type U Formation (n : Nat) |- (U n) : type ; (n : Nat) (A : (U n)) |- A : type ; (n : Nat) |- (U n) : (U (succ n)) ;"
+        " Introduction t : (U 0) ; s : t ; End ; Thm a : t := s ; Thm b : s := s ; Thm c : (U 1) := (U 0) ; Thm d : (U 0) := (U 0) ;",
+        ["", "", "", "", "", "", "not a type", "", "expected (U 0)"]),
+    "universe_not_determined": (
+        "Type U Formation U : type ; (n : Nat) (A : U) |- A : type ; End ;", ["", "does not determine"]),
+    "type_of_a_rule_computes": (
+        "Type U Formation (n : Nat) |- (U n) : type ; End ;"
+        " Type k Elimination (n : Nat) |- (k n) : Nat ; Computation (n : Nat) |- (k n) = 0 : Nat ; End ;"
+        " Type e Introduction (n : Nat) |- (e n) : (U (k n)) ; End ;"
+        " Thm a : (U 0) := (e 2) ; Thm b : (U 1) := (e 2) ;", ["", "", "", "", "", "expected"]),
     "only_some_sections": ("Type E Formation E : type ; End ;", [""]),
 }
 SYNTAX = ["Type Nat Formation Nat : T", "Thm t : Nat = 0 ;", "Type N Introduction 0 = 0 : N ; End ;",
@@ -160,6 +171,76 @@ class TestZFCT(unittest.TestCase):
               " := (separation (x. (Not (In x x)))) ;"
         _, blocks = check(self.text + bad)
         self.assertEqual([b["block"] for b in blocks if b["problem"]], ["russell"])
+
+
+class TestRocqAndLean(unittest.TestCase):
+    """program/obt/rocq.obt and lean.obt: the two type theories, and what tells them apart."""
+
+    # name -> (file, theorem, accepted)
+    CASES = {
+        "rocq_universe_in_itself": ("rocq", "(U (typ 0)) := (U (typ 0))", False),
+        "rocq_universe_in_the_next": ("rocq", "(U (typ 1)) := (U (typ 0))", True),
+        "rocq_prop_is_not_small": ("rocq", "(U (typ 0)) := (U prop)", False),
+        "rocq_types_need_a_lift": ("rocq", "(U (typ 1)) := nat", False),
+        "rocq_lift": ("rocq", "(U (typ 1)) := (lift nat)", True),
+        "rocq_lift_computes": ("rocq", "(lift (lift nat)) := (S O)", True),
+        "rocq_predicative_typ": ("rocq", "(U (typ 0)) := (Pi (A : (U (typ 0))) -> A)", False),
+        "rocq_impredicative_prop": ("rocq", "(U prop) := (Pi (A : (U (typ 0))) -> (Pi (P : (U prop)) -> P))", True),
+        "rocq_no_witness_from_ex": (
+            "rocq", "(Pi (e : (ex nat (n. (eq nat n n)))) -> nat)"
+                    " := (fn (e : (ex nat (n. (eq nat n n)))) => (ex_ind (e. nat) (x. h. x) e))", False),
+        "rocq_proofs_are_not_equal_by_computing": (
+            "rocq", "(Pi (P : (U prop)) -> (Pi (h : P) -> (Pi (k : P) -> (eq P h k))))"
+                    " := (fn (P : (U prop)) => (fn (h : P) => (fn (k : P) => (eq_refl h))))", False),
+        "rocq_cast_needs_refl": (
+            "rocq", "(Pi (A : (U (typ 0))) -> (Pi (h : (eq (U (typ 0)) A A)) -> (Pi (a : A) -> (eq A (eq_rect (B. e. B) a h) a))))"
+                    " := (fn (A : (U (typ 0))) => (fn (h : (eq (U (typ 0)) A A)) => (fn (a : A) => (eq_refl a))))", False),
+        "lean_universe_in_itself": ("lean", "(Sort 1) := (Sort 1)", False),
+        "lean_universe_in_the_next": ("lean", "(Sort 2) := (Sort 1)", True),
+        "lean_is_not_cumulative": ("lean", "(Sort 2) := Nat", False),
+        "lean_predicative_type": ("lean", "(Sort 1) := (Pi (A : (Sort 1)) -> A)", False),
+        "lean_impredicative_prop": ("lean", "(Sort 0) := (Pi (A : (Sort 1)) -> (Pi (P : (Sort 0)) -> P))", True),
+        "lean_no_witness_from_exists": (
+            "lean", "(Pi (e : (Nonempty Nat)) -> Nat)"
+                    " := (fn (e : (Nonempty Nat)) => (Nonempty_elim (x. x) e))", False),
+        "lean_choice": ("lean", "(Pi (e : (Nonempty Nat)) -> Nat) := (fn (e : (Nonempty Nat)) => (choice e))", True),
+        "lean_proofs_are_equal": (
+            "lean", "(Pi (P : (Sort 0)) -> (Pi (h : P) -> (Pi (k : P) -> (Eq P h k))))"
+                    " := (fn (P : (Sort 0)) => (fn (h : P) => (fn (k : P) => (proof_irrel h k))))", True),
+        "lean_quotient_computes": (
+            "lean", "(Eq Nat (Quot_lift (n. Nat_zero) (x. y. r. (refl Nat_zero))"
+                    " (Quot_mk (x. y. (Eq Nat x y)) (Nat_succ Nat_zero))) Nat_zero) := (refl Nat_zero)", True),
+    }
+
+    def text(self, name):
+        with open(os.path.join(REPO_DIR, "program", "obt", name + ".obt"), encoding="ascii") as f:
+            return f.read()
+
+    def test_files_are_accepted(self):
+        for name in ("rocq", "lean"):
+            with self.subTest(name):
+                _, blocks = check(self.text(name))
+                self.assertEqual([(b["block"], b["problem"]) for b in blocks if b["problem"]], [])
+                self.assertIn("one_plus_one", [b["block"] for b in blocks])
+
+    def test_cases(self):
+        for name in ("rocq", "lean"):
+            cases = {k: (text, accepted) for k, (file, text, accepted) in self.CASES.items() if file == name}
+            _, blocks = check(self.text(name) + "\n".join(f"Thm {k} : {text} ;" for k, (text, _) in cases.items()))
+            problems = {b["block"]: b["problem"] for b in blocks}
+            for k, (_, accepted) in cases.items():
+                with self.subTest(k):
+                    self.assertEqual(problems[k] is None, accepted, problems[k])
+
+    def test_the_rules_are_those_of_the_article(self):
+        """Every symbol that a rule of the file introduces is in the article on the rules."""
+        for name in ("rocq", "lean"):
+            with open(os.path.join(REPO_DIR, "docs", "reference", "rules", name + "_rules.tex"), encoding="utf-8") as f:
+                article = f.read().replace("\\_", "_")
+            declared = re.findall(r"^Type (\w+)", self.text(name), re.M)
+            for symbol in declared:
+                with self.subTest(f"{name}: {symbol}"):
+                    self.assertIn(f"\\code{{{symbol}}}", article)
 
 
 class TestGenerated(unittest.TestCase):

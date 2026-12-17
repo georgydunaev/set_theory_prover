@@ -1,0 +1,135 @@
+% set_theory_prover/docs/reference/models/lean_model.tex
+% A set model of the rules of program/obt/lean.obt.
+% Build and publish: bash tools/build_models.sh --publish
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,booktabs,enumitem,array}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
+\newcommand{\sitelink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
+\newcommand{\sourcefile}[2]{\href{https://github.com/georgydunaev/set_theory_prover/blob/main/#1}{\code{#2}}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\ab}[1]{\mathsf{#1}}
+\newcommand{\sem}[1]{[\![#1]\!]}
+\newtheorem{definition}{Definition}
+\newtheorem{lemma}[definition]{Lemma}
+\newtheorem{proposition}[definition]{Proposition}
+\newtheorem{theorem}[definition]{Theorem}
+\theoremstyle{remark}
+\newtheorem{remark}[definition]{Remark}
+
+\title{Models of LEAN}
+\author{Obelisk project (set\_theory\_prover)}
+\providecommand{\modelcommit}{(unknown)}
+\providecommand{\modeldate}{\today}
+\date{Commit \code{\modelcommit}, \modeldate}
+
+\begin{document}
+\sloppy
+\maketitle
+\begin{abstract}
+The rules of LEAN that the theory file \sourcefile{program/obt/lean.obt}{program/obt/lean.obt} states, and definitional proof irrelevance, are interpreted in
+sets: $\ab{Prop}$ by $\{\emptyset,\{\emptyset\}\}$, the universe $\ab{Sort}\,(n+1)$ by $V_{\kappa_n}$ for inaccessible cardinals $\kappa_0<\kappa_1<\cdots$. So these rules are
+consistent if ZFCT is. The argument is standard (M.~Carneiro, \emph{The type theory of Lean}, 2019) and is given on paper; it is not machine-checked.
+Rules: \sitelink{rules/lean_rules.pdf}{\emph{Rules of LEAN}}.
+\end{abstract}
+
+\noindent\sitelink{syntaxes/lean_syntax.pdf}{LEAN syntax (PDF)} \quad
+\sitelink{rules/lean_rules.pdf}{LEAN rules (PDF)} \quad
+\sitelink{catmodels/lean_categorical_semantics.pdf}{LEAN categorical semantics (PDF)}
+
+\section{Sets for types}
+
+Work in ZFC and assume strongly inaccessible cardinals $\kappa_0<\kappa_1<\kappa_2<\cdots$, all uncountable. Put
+$0=\emptyset$, $1=\{\emptyset\}$, $2=\{0,1\}$. A type is interpreted by a set, its elements by the elements of the set.
+
+A function is not coded by its graph, because the functions into propositions must form a set in $2$. The following
+coding is due to P.~Aczel (\emph{On relating type theories and set theories}, 1999).
+
+\begin{definition}
+For a set $A$ and sets $b(a)$, $a\in A$, let
+\[
+ \ab{lam}(A,b)=\{(a,y)\mid a\in A,\ y\in b(a)\},\qquad \ab{app}(f,a)=\{y\mid (a,y)\in f\}.
+\]
+For sets $B(a)$, $a\in A$, let $\ab\Pi(A,B)$ be the set of all $\ab{lam}(A,b)$ with $b(a)\in B(a)$ for every $a\in A$.
+\end{definition}
+
+\begin{lemma}\label{lem:pi}
+\begin{enumerate}[nosep]
+\item $\ab{app}(\ab{lam}(A,b),a)=b(a)$ for $a\in A$. If $f\in\ab\Pi(A,B)$, then $\ab{app}(f,a)\in B(a)$ for $a\in A$, and
+$\ab{lam}(A,a\mapsto\ab{app}(f,a))=f$.
+\item If every $B(a)$ is in $2$, then $\ab\Pi(A,B)$ is in $2$, and it is $1$ iff every $B(a)$ is $1$.
+\item If $\kappa$ is strongly inaccessible, $A\in V_\kappa$ and every $B(a)\in V_\kappa$, then $\ab\Pi(A,B)\in V_\kappa$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(1) is immediate from the definitions. (2) If some $B(a)=0$, there is no $b$, and the set is $0$. Otherwise every $B(a)=1$, the only
+$b$ has $b(a)=\emptyset$ for all $a$, and $\ab{lam}(A,b)=\emptyset$; so the set is $1$. (3) $|A|<\kappa$ and $\kappa$ is regular, so there
+is $\beta<\kappa$ with $A\in V_\beta$ and $B(a)\in V_\beta$ for all $a\in A$. Each $\ab{lam}(A,b)$ is a subset of $A\times V_\beta$, so $\ab\Pi(A,B)\subseteq\mathcal P(A\times V_\beta)\in V_\kappa$.
+\end{proof}
+
+\section{The interpretation}
+
+By the axiom of choice there is a function $\gamma$ with $\gamma(A)\in A$ for every nonempty $A\in\bigcup_nV_{\kappa_n}$. Fix one.
+
+\begin{definition}
+For a set $A$ and a relation $R$ on $A$ let $A/R$ be $A$ itself if $A\in2$, and else the set of the classes of the least equivalence
+relation on $A$ that contains $R$. Let $[a]$ be $a$ in the first case and the class of $a$ in the second.
+\end{definition}
+
+In the first case $A$ has at most one element, so in both cases $[a]=[b]$ iff $a$ and $b$ are equivalent.
+
+\begin{definition}
+An assignment $\rho$ gives a number to each level variable and a set to each other variable. Put $\sem{\ab{Sort}\,0}=2$, $\sem{\ab{Sort}\,(n+1)}=V_{\kappa_n}$, and
+\[
+\begin{array}{l@{\;=\;}l@{\qquad}l@{\;=\;}l}
+\sem{\Pi x{:}A.\,B}_\rho & \ab\Pi(\sem A_\rho,\,a\mapsto\sem B_{\rho[x\mapsto a]}) & \sem{\ab{False}} & 0 \\
+\sem{\lambda x{:}A.\,b}_\rho & \ab{lam}(\sem A_\rho,\,a\mapsto\sem b_{\rho[x\mapsto a]}) & \sem{\ab{Nat}} & \omega \\
+\sem{f\;a}_\rho & \ab{app}(\sem f_\rho,\sem a_\rho) & \sem{\ab{Quot}\,A\,R}_\rho & \sem A_\rho/\sem R_\rho \\
+\sem{\ab{Eq}\,A\,a\,b}_\rho & 1\text{ if }\sem a_\rho=\sem b_\rho\text{, else }0 & \sem{\ab{Nonempty}\,A}_\rho & 1\text{ if }\sem A_\rho\ne\emptyset\text{, else }0 \\
+\multicolumn{4}{l}{\sem{\ab{Exists}\,A\,P}_\rho\;=\;1\text{ if }\sem{P\,x}_{\rho[x\mapsto a]}=1\text{ for some }a\in\sem A_\rho\text{, else }0}
+\end{array}
+\]
+Every proof is $\emptyset$. $\ab{Eq.rec}\,C\,m\,h$ is $\sem m_\rho$; $\ab{Nat.rec}$ is defined by recursion on $\omega$; $\ab{Quot.mk}\,a$ is $[\sem a_\rho]$, and
+$\ab{Quot.lift}\,f\,h$ sends $[a]$ to $f(a)$; $\ab{Classical.choice}\,h$ for $h:\ab{Nonempty}\,A$ is $\gamma(\sem A_\rho)$.
+\end{definition}
+
+The type $A$ in the last clause is not written in the term; it is an implicit argument, as in Lean, and the interpretation uses it. An assignment \emph{satisfies} a context
+$x_1{:}A_1,\dots,x_n{:}A_n$ if $\rho(x_k)\in\sem{A_k}_\rho$ for all $k$.
+
+\begin{theorem}[Soundness]\label{thm:sound}
+Let $\rho$ satisfy the context. If $t:A$ is derived with the rules of the theory file and proof irrelevance, then $\sem t_\rho\in\sem A_\rho$. If $t\equiv u:A$ is, then
+$\sem t_\rho=\sem u_\rho$.
+\end{theorem}
+\begin{proof}
+By induction on the derivation, with $\sem{t[u/x]}_\rho=\sem t_{\rho[x\mapsto\sem u_\rho]}$.
+\begin{itemize}[nosep]
+\item \emph{Universes}: $2\in V_{\kappa_0}$ and $V_{\kappa_n}\in V_{\kappa_{n+1}}$.
+\item \emph{Functions}: for $v=0$ formation is Lemma~\ref{lem:pi}(2), for $v>0$ Lemma~\ref{lem:pi}(3), since $2\subseteq V_{\kappa_0}$ and
+$V_{\kappa_m}\subseteq V_{\kappa_n}$ for $m\le n$. Introduction, elimination, $\beta$ and $\eta$ are Lemma~\ref{lem:pi}(1).
+\item \emph{Proof irrelevance}: a set in $2$ has at most the element $\emptyset$. For the same reason a rule whose conclusion is a proof of $P$ holds as soon as $P=1$.
+\item $\ab{False}$: the premise $h:\ab{False}$ has no value.
+\item $\ab{Eq}$: if $h\in\sem{\ab{Eq}\,A\,a\,b}$, then $a$ and $b$ have the same value and $h=\emptyset$, so $C\,a\,(\ab{refl}\,a)$ and $C\,b\,h$ are the same set.
+\item $\ab{Exists}$, $\ab{Nonempty}$: from $e$ there is an $a\in\sem A$ (with a proof of $P\,a$), and the premise on $c$ shows that $C$ is $1$.
+\item $\ab{Nat}$: $\omega\in V_{\kappa_0}$; the rules of $\ab{Nat.rec}$ are induction and recursion on $\omega$.
+\item $\ab{Quot}$: if $A\in2$, then $A/R=A\in2$. If $A\in V_{\kappa_n}$, then $A/R\in V_{\kappa_n}$. The premise $h$ of $\ab{Quot.lift}$ says that $f$ has the same value
+on $a$ and $b$ when $R\,a\,b$, hence on each class. Every element of $A/R$ is some $[a]$, which gives $\ab{Quot.ind}$.
+\item \emph{Axioms}: if each of $P,Q\in2$ has an element when the other has one, then $P=Q$. If $R\,a\,b$, then $[a]=[b]$. If $\ab{Nonempty}\,A$ has an element, then
+$\sem A\neq\emptyset$ and $\gamma(\sem A)\in\sem A$. \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{theorem}[Consistency]
+The rules of the theory file, with proof irrelevance, do not derive a term of type $\ab{False}$ in the empty context, if ZFCT is consistent.
+\end{theorem}
+\begin{proof}
+By Theorem~\ref{thm:sound} such a term would be an element of $\emptyset$. ZFCT proves that there is a strongly inaccessible cardinal above every ordinal
+(\sitelink{rules/zfct_axioms.pdf}{\emph{Axioms of ZFCT}}, last remark), so also the sequence $\kappa_0<\kappa_1<\cdots$.
+\end{proof}
+
+\begin{remark}[How strong LEAN is]
+A derivation uses finitely many universes, so finitely many inaccessible cardinals suffice for it. Carneiro interprets all inductive types of Lean, and shows conversely
+that Lean proves the consistency of ZFC with $n$ inaccessible cardinals, for every number $n$.
+\end{remark}
+\end{document}

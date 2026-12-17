@@ -215,3 +215,19 @@ No (operator, 2026-12-16). An axiom needs no justification: it is a starting poi
 
 @ zfct/no-kernel | Does ZFCT get a kernel of its own?
 No; it is given by its axioms (operator, 2026-12-16, #8430). ZFCT is the sixth theory (operator, 2026-12-17) and has the same reference documents as the five systems: syntax, axioms with their logic, models, categorical semantics. Its axioms are also a theory file, program/obt/zfct.obt, which the checker of theory files checks without any kernel. A .nbg file may name the theory ZFCT: its theorems speak only about sets, and the MKTD3 kernel checks them with the axioms of NBG with global choice. That is sound for ZFCT because such a theory of classes proves about sets only what ZFC proves; a proof may therefore use classes. Tarski's axiom is not among the axioms a .nbg file has, so such a file may prove less than ZFCT does. The relation to NBGT: [site:papers/nbgt/nbgt_and_zfct.pdf|NBGT and ZFCT].
+
+# ---- ROCQ ----
+
+@ rocq/no-kernel | Does ROCQ get a kernel, a .nbg theory or a library of theorems?
+No (operator, 2026-12-17): only the system is of interest. ROCQ is written down as ZFCT is: syntax, rules, models, categorical semantics, and the theory file program/obt/rocq.obt, which the checker of theory files checks without any kernel. Its few theorems show the rules at work; theorems of MKTD1 are not proved again.
+
+@ rocq/lift | How does a theory file state cumulativity, which Rocq does not write?
+With a symbol: (lift A) is a type of the next universe, and it computes to A. So both have the same elements, and erasing every lift gives the term of Rocq. Context: the checker of theory files finds the rule for a term by the symbol of the term, so a rule without a symbol, "A is also in the next universe", cannot be stated.
+
+# ---- LEAN ----
+
+@ lean/no-kernel | Does LEAN get a kernel, a .nbg theory or a library of theorems?
+No (operator, 2026-12-17): only the system is of interest. LEAN is written down as ZFCT is: syntax, rules, models, categorical semantics, and the theory file program/obt/lean.obt, which the checker of theory files checks without any kernel. Its few theorems show the rules at work; theorems of MKTD1 are not proved again.
+
+@ lean/proof-irrelevance | How does a theory file state that two proofs are equal by definition?
+It does not. An equation of a theory file rewrites a symbol to a value, and proof irrelevance has no such direction. The file gives a proof of the equality instead, proof_irrel, and the computation of equality on every proof of a = a for families that do not depend on the proof. What the file proves holds in Lean; the converse is not claimed.

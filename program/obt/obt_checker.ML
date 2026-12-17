@@ -105,9 +105,9 @@ struct
   (* The judgement `A is a type` is written A : type. It is not a term: no rule gives a type to it. *)
   val isType = Sym ("type", [])
 
-  (* typings and equations: the rules so far, oldest first. sorts: the S with a rule (P : S) |- P : type,
-     so that every element of S is a type. theorems: name and statement. *)
-  type Theory = { typings : Rule list, equations : Rule list, sorts : Tm list, theorems : (string * Tm) list }
+  (* typings and equations: the rules so far, oldest first. sorts: ps |- S : type for every rule
+     ps (P : S) |- P : type, so that every element of S is a type. theorems: name and statement. *)
+  type Theory = { typings : Rule list, equations : Rule list, sorts : Rule list, theorems : (string * Tm) list }
 
   (* What stands for each Meta: the names of its arguments and the term. *)
   type Solution = (string * (string list * Tm)) list
@@ -264,6 +264,19 @@ struct
           in if List.exists (fn (xs, _) => not (null xs)) args then try (#typings theory) else plain end
       | _ => []
 
+  (* Is every element of a a type? a, or a form of it, is an S of a rule ps (P : S) |- P : type. *)
+  and isSort (theory : Theory) (ctx : Context) (a : Tm) : bool =
+    let
+      fun instance b (s : Rule) =
+        (ignore (solve theory ctx s b NONE); true)
+        handle ObtError m => if !steps >= limit then raise ObtError m else false
+      fun go b = List.exists (instance b) (#sorts theory)
+                 orelse (case reduce theory ctx b of SOME b' => go b' | NONE => false)
+    in
+      List.exists (fn { premises, subject, ... } : Rule => null premises andalso equal theory ctx a subject) (#sorts theory)
+      orelse (List.exists (fn { premises, ... } : Rule => not (null premises)) (#sorts theory) andalso go a)
+    end
+
   and infer (theory : Theory) (ctx : Context) (t : Tm) : Tm = derive theory ctx t NONE
   and check theory ctx t a = ignore (derive theory ctx t (SOME a))
 
@@ -274,7 +287,7 @@ struct
         case expected of
             SOME b =>
               if same b isType then
-                (if same a isType orelse List.exists (equal theory ctx a) (#sorts theory) then b
+                (if same a isType orelse isSort theory ctx a then b
                  else raise ObtError (show t ^ " is not a type: it has type " ^ show a))
               else if same a isType then raise ObtError (show t ^ " is a type, expected an element of " ^ show b)
               else if equal theory ctx a b then b
@@ -306,12 +319,28 @@ struct
                        | try [] (SOME m) = raise ObtError m
                        | try (r :: rs) problem =
                            (case expected of
-                                SOME b => if same b isType then known (apply theory ctx r t NONE) else apply theory ctx r t expected
-                              | NONE => apply theory ctx r t NONE)
+                                SOME b =>
+                                  if same b isType then known (apply theory ctx r t NONE)
+                                  else (apply theory ctx r t expected
+                                        handle ObtError m =>
+                                          if !steps >= limit orelse not (computes theory (#ty r)) then raise ObtError m
+                                          else known (apply theory ctx r t NONE))
+                              | NONE =>
+                                  if same (#ty r) isType then raise ObtError (show t ^ " is a type, expected an element of a type")
+                                  else apply theory ctx r t NONE)
                            handle ObtError m => if !steps >= limit then raise ObtError m
                                                 else try rs (if isSome problem then problem else SOME m)
                    in try (List.filter heads (#typings theory)) NONE end)
     end
+
+  (* [WHY] The type (Sort (imax u v)) of a rule has not the form of (Sort 0), but it can compute to it.
+     Then the type is inferred first, and compared after that. *)
+  and computes (theory : Theory) (t : Tm) : bool =
+    case t of
+        Sym (f, args) =>
+          List.exists (fn { subject = Sym (g, _), ... } : Rule => f = g | _ => false) (#equations theory)
+          orelse List.exists (computes theory o #2) args
+      | _ => false
 
   and apply theory ctx rule t expected =
     let val sol = solve theory ctx rule t expected
@@ -406,14 +435,30 @@ struct
 
   val empty : Theory = { typings = [], equations = [], sorts = [], theorems = [] }
 
+  (* The context of the premises; their types must be types. *)
+  fun declarePremises (known : Theory) (premises : Premise list) : Context =
+    let
+      fun param ((x, a), ctx) = (checkIsType known ctx (rigid a); extend ctx x (rigid a))
+      fun premise ({ name, params, ty }, ctx : Context) =
+        (distinctNames "the premise" (name :: List.map #name (#pars ctx));
+         distinctNames "the variable" (List.map #1 params);
+         let val inside = List.foldl param ctx params
+         in if same ty isType then () else checkIsType known inside (rigid ty) end;
+         { vars = [], pars = { name = name, params = List.map (fn (x, a) => (x, rigid a)) params, ty = rigid ty } :: #pars ctx })
+    in List.foldl premise { vars = [], pars = [] } premises end
+
   (* Adds a rule. Its types must be types, and both sides of an equation must have the stated type. *)
-  fun declareRule (section : string) (rule : Rule) (theory as { typings, equations, sorts, theorems } : Theory) : Theory =
-    case rule of
-        { premises = [{ name, params = [], ty = s }], subject = Meta (m, []), other = NONE, ty } =>
-          (* (P : S) |- P : type *)
+  fun declareRule (section : string) (rule as { premises, subject, other, ty } : Rule)
+                  (theory as { typings, equations, sorts, theorems } : Theory) : Theory =
+    case (List.rev premises, subject, other) of
+        ({ name, params = [], ty = s } :: earlier, Meta (m, []), NONE) =>
+          (* ps (P : S) |- P : type *)
           if name = m andalso same ty isType andalso section = "Formation" andalso not (same s isType) then
-            (checkIsType theory { vars = [], pars = [] } s;
-             { typings = typings, equations = equations, sorts = sorts @ [s], theorems = theorems })
+            (ignore (declarePremises theory premises);
+             case List.filter (fn n => not (List.exists (fn k => k = n) (metas s))) (List.map #name earlier) of
+                 [] => { typings = typings, equations = equations, theorems = theorems,
+                         sorts = sorts @ [{ premises = List.rev earlier, subject = s, other = NONE, ty = isType }] }
+               | n :: _ => raise ObtError ("the rule uses " ^ n ^ ", which the type of " ^ m ^ " does not determine"))
           else declareSymbolRule rule theory
       | _ => declareSymbolRule rule theory
 
@@ -421,14 +466,7 @@ struct
                   (theory as { typings, equations, sorts, theorems } : Theory) : Theory =
     let
       val known = theory
-      fun param ((x, a), ctx) = (checkIsType known ctx (rigid a); extend ctx x (rigid a))
-      fun premise (p as { name, params, ty }, ctx : Context) =
-        (distinctNames "the premise" (name :: List.map #name (#pars ctx));
-         distinctNames "the variable" (List.map #1 params);
-         let val inside = List.foldl param ctx params
-         in if same ty isType then () else checkIsType known inside (rigid ty) end;
-         { vars = [], pars = { name = name, params = List.map (fn (x, a) => (x, rigid a)) params, ty = rigid ty } :: #pars ctx })
-      val ctx = List.foldl premise { vars = [], pars = [] } premises
+      val ctx = declarePremises known premises
       val _ = if same ty isType then () else checkIsType known ctx (rigid ty)
       (* [WHY] A name is a theorem or a symbol with rules, never both: its type must not change. *)
       val _ = if List.exists (fn (n, _) => n = about rule) theorems

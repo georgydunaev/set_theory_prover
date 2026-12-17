@@ -13,10 +13,10 @@ code (`git grep` it before writing it).
 
 ---
 
-## 1. NBGT, BASE, MKTD1, MKTD2, MKTD3, ZFCT
+## 1. NBGT, BASE, MKTD1, MKTD2, MKTD3, ZFCT, ROCQ, LEAN
 
-**Five proof assistants**, listed in this order: NBGT, BASE, MKTD1, MKTD2, MKTD3; and one theory
-without a kernel of its own, ZFCT. These are the six theories.
+**Five proof assistants**, listed in this order: NBGT, BASE, MKTD1, MKTD2, MKTD3; and three theories
+without a kernel of their own, ZFCT, ROCQ, LEAN. A `.nbg` file names one of the first six.
 
 **NBGT** (operator, 2026-12-13) is a minimalistic implementation of the finite axiomatization of NBG
 (von Neumann–Bernays–Gödel class theory) with Tarski's axiom: classical first-order logic with
@@ -47,6 +47,15 @@ symbols. It is given by its axioms (`docs/reference/rules/zfct_axioms.tex`) and 
 `program/obt/zfct.obt`, which states them with the rules of logic. A `.nbg` file of the theory ZFCT holds
 theorems about sets only (`NBGSurfaceCompiler.checkSetFormula`), checked by the MKTD3 kernel. NBGT is
 conservative over ZFCT (`docs/explain/papers/nbgt/nbgt_and_zfct.tex`, on paper).
+
+**ROCQ** and **LEAN** (operator, 2026-12-17) are the type theories of the proof assistants Rocq and
+Lean 4. Each is given by its rules (`docs/reference/rules/rocq_rules.tex`, `lean_rules.tex`) and by a theory
+file (`program/obt/rocq.obt`, `program/obt/lean.obt`), which has instances of the scheme of inductive types,
+not the scheme. ROCQ has cumulative universes (written with `lift` in the file) and no axioms. LEAN has no
+cumulativity; it has definitional proof irrelevance (in the file only a proof of it, `proof_irrel`),
+quotients and three axioms. There is no `.nbg` theory of these names, and no theorem of the MKTD systems
+is proved again in them. `formal/rocq/`, `formal/lean/` and `program/base/base_rules.v` are something else: text
+for the programs Rocq and Lean.
 
 **The three MKTD systems** (operator decision 2026-12-09, #8229–#8232). **MKTD1** is the
 sequent-calculus system. **MKTD3** is the dependent-type system that was called MKTD2 until

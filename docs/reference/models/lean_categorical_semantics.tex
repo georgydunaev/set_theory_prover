@@ -1,0 +1,100 @@
+% set_theory_prover/docs/reference/models/lean_categorical_semantics.tex
+% The category with families of LEAN (definitions: categorical_definitions.tex).
+% Build and publish: bash tools/build_models.sh --publish
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,booktabs,enumitem,array}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
+\newcommand{\sitelink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
+\newcommand{\sourcefile}[2]{\href{https://github.com/georgydunaev/set_theory_prover/blob/main/#1}{\code{#2}}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\ab}[1]{\mathsf{#1}}
+\newcommand{\sem}[1]{[\![#1]\!]}
+\newtheorem{definition}{Definition}
+\newtheorem{lemma}[definition]{Lemma}
+\newtheorem{proposition}[definition]{Proposition}
+\newtheorem{theorem}[definition]{Theorem}
+\theoremstyle{remark}
+\newtheorem{remark}[definition]{Remark}
+
+\title{Categorical Semantics of LEAN}
+\author{Obelisk project (set\_theory\_prover)}
+\providecommand{\modelcommit}{(unknown)}
+\providecommand{\modeldate}{\today}
+\date{Commit \code{\modelcommit}, \modeldate}
+
+\begin{document}
+\sloppy
+\maketitle
+\begin{abstract}
+The contexts of LEAN form a category with families with dependent products and universes. Propositions are subobjects, because two proofs of a proposition are
+equal by definition, and the quotient types are coequalisers. The set model is a morphism out of this category. Rules:
+\sitelink{rules/lean_rules.pdf}{\emph{Rules of LEAN}}; set model: \sitelink{models/lean_model.pdf}{\emph{Models of LEAN}}.
+\end{abstract}
+
+\noindent\sitelink{syntaxes/lean_syntax.pdf}{LEAN syntax (PDF)} \quad
+\sitelink{rules/lean_rules.pdf}{LEAN rules (PDF)} \quad
+\sitelink{models/lean_model.pdf}{LEAN models (PDF)}
+
+\section{The category of contexts}
+
+Categories with families (CwF) are Definition 3 of
+\sitelink{catmodels/categorical_definitions.pdf}{\emph{Definitions from Category Theory}}. LEAN is taken here with the rules of the theory file
+\sourcefile{program/obt/lean.obt}{program/obt/lean.obt} and definitional proof irrelevance, without level variables.
+
+\begin{definition}
+The objects of $\mathcal C$ are the contexts $\Gamma=(x_1{:}A_1,\dots,x_n{:}A_n)$ of LEAN, up to $\equiv$ in the types. A morphism
+$\Delta\to\Gamma$ is a list of terms $a_k$ with $\Delta\vdash a_k:A_k[a_1/x_1,\dots,a_{k-1}/x_{k-1}]$, up to $\equiv$. $\ab{Ty}(\Gamma)$ is the set of
+the $A$ with $\Gamma\vdash A:\ab{Sort}\,n$ for some $n$, and $\ab{Tm}(\Gamma,A)$ the set of the $a$ with $\Gamma\vdash a:A$, both up to $\equiv$.
+\end{definition}
+
+\begin{proposition}
+$\mathcal C$ is a contextual CwF. The empty context is $\diamond$, $\Gamma.A$ is $(\Gamma,x{:}A)$, and $A[\sigma]$, $a[\sigma]$ are substitution. For
+$A\in\ab{Ty}(\Gamma)$ and $B\in\ab{Ty}(\Gamma.A)$ there is $\Pi(A,B)\in\ab{Ty}(\Gamma)$ with a bijection $\ab{Tm}(\Gamma.A,B)\cong\ab{Tm}(\Gamma,\Pi(A,B))$; both commute with
+substitution. If $A$ is in $\ab{Sort}\,m$ and $B$ in $\ab{Sort}\,n$, then $\Pi(A,B)$ is in $\ab{Sort}\,\ab{imax}(m,n)$.
+\end{proposition}
+\begin{proof}[Sketch]
+Substitution preserves typing and $\equiv$, and is associative. A morphism $\Delta\to\Gamma.A$ is a morphism $\sigma:\Delta\to\Gamma$ with one more term, of the type
+$A[\sigma]$; this is condition 3. The bijection is $b\mapsto\lambda x{:}A.\,b$ with the inverse $f\mapsto f\;x$, by $\beta$ and $\eta$.
+\end{proof}
+
+\section{Propositions are subobjects}
+
+\begin{proposition}
+If $\Gamma\vdash P:\ab{Prop}$, the projection $p:\Gamma.P\to\Gamma$ is a monomorphism.
+\end{proposition}
+\begin{proof}
+Let $p\circ\sigma=p\circ\tau$ for $\sigma,\tau:\Delta\to\Gamma.P$. Then $\sigma=\langle\rho,h\rangle$ and $\tau=\langle\rho,k\rangle$ with the same $\rho$ and with $h,k\in\ab{Tm}(\Delta,P[\rho])$.
+By proof irrelevance $h\equiv k$, so $\sigma=\tau$.
+\end{proof}
+
+For \sitelink{catmodels/rocq_categorical_semantics.pdf}{ROCQ}, which has no such rule, this argument is not available.
+
+\section{Quotients are coequalisers}
+
+Let $A$ be a type and $R$ a relation on $A$ in the empty context, and let $E$ be the context $(x{:}A,\,y{:}A,\,r{:}R\,x\,y)$ with its two morphisms $x,y:E\to(x{:}A)$.
+
+\begin{proposition}
+For closed types $B$, the maps $f:A\to B$ with a proof of $f\,x=f\,y$ in the context $E$ correspond to the maps $g:\ab{Quot}\,A\,R\to B$, by $f=g\circ\ab{Quot.mk}$. Maps are
+compared here by proved equality, $\Pi x.\,f\,x=f'\,x$.
+\end{proposition}
+\begin{proof}
+From $f$ and the proof, $g=\ab{Quot.lift}\,f$ satisfies $g\,(\ab{Quot.mk}\,a)\equiv f\,a$. From $g$, the map $g\circ\ab{Quot.mk}$ has the same value at $x$ and $y$ by $\ab{Quot.sound}$. If
+$g\circ\ab{Quot.mk}$ and $g'\circ\ab{Quot.mk}$ are equal, then $g\,q=g'\,q$ for every $q$ by $\ab{Quot.ind}$.
+\end{proof}
+
+\section{The set model}
+
+Let $\mathcal S$ be the CwF of sets: $\ab{Ty}(X)$ are the families of sets $(A_x)_{x\in X}$, $\ab{Tm}(X,A)$ are the families of elements $a_x\in A_x$, and $X.A=\{(x,a)\mid x\in X,\ a\in A_x\}$. To a context
+$\Gamma$ assign the set $\sem\Gamma$ of the assignments that satisfy it.
+
+\begin{proposition}
+This is a morphism of CwFs $\mathcal C\to\mathcal S$. It sends propositions to families of the sets $\emptyset$ and $\{\emptyset\}$, whose projections are inclusions of subsets up to isomorphism, and
+$\ab{Quot}\,A\,R$ to the quotient of the set $\sem A$ by the equivalence relation that $\sem R$ generates.
+\end{proposition}
+\begin{proof}
+Soundness of the set model: equal terms have equal values, and substitution is composition of assignments.
+\end{proof}
+\end{document}
