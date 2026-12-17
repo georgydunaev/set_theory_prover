@@ -19,12 +19,14 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PROG = os.path.join(REPO, "program")
 OUT = os.path.join(REPO, "docs", "generated", "PROGRAM_FILES.md")
 # [WHY] program/ has one folder per system (nbgt, base, mktd1, mktd2, mktd3), plus shared/,
-# bridge/, site/ and experiments/ (program/README.md). The MKTD1 theory library
+# obt/, bridge/, site/ and experiments/ (program/README.md). The MKTD1 theory library
 # (mktd1/library/, its own order files) is listed in PROJECT.dev.md instead of row by row.
 UNLISTED = ("program/mktd1/library/",)
 
 # [WHY] One place for the role of every top-level program file; the table is generated.
 ROLES = {
+    # theory files (program/obt/obt_checker.ML.dev.md)
+    "obt/obt_checker.ML": ("tool", "checks a theory file (.obt) by the rules the file declares; loads nothing"),
     # NBGT (program/nbgt/nbgt_kernel.ML.dev.md)
     "nbgt/nbgt_kernel.ML": ("kernel", "NBGT kernel: language, axioms and rules of NBG + Tarski"),
     "nbgt/nbgt_theorems.ML": ("library", "NBGT derived rules and the few theorems"),
@@ -87,6 +89,9 @@ ROLES = {
     "mktd3/nbg/nbg_tactics.ML": ("front end", "tactic combinators on NBGCompiler"),
     "bridge/variant_bridge.ML": ("front end", "translation between MKTD1 and MKTD3 displays (moves no proofs)"),
     "mktd3/odl/dependent_lexer.ML": ("front end", "ODL lexer"),
+    "mktd3/theories/theory_reader.ML": ("front end", "reader of the exported MKTD3 theory text"),
+    "mktd3/theories/export_theory_file.ML": ("generator", "prints the MKTD3 records as theory-file text"),
+    "mktd3/theories/check_theory_roundtrip.ML": ("tool", "checks that the exported theory file reads back to the same records"),
     "mktd3/odl/dependent_parser.ML": ("front end", "ODL parser"),
     "mktd3/odl/dependent_computation.ML": ("front end", "inspection of computational normal forms (ODL bootstrap, paused)"),
     "mktd3/odl/odl_module.ML": ("front end", "Checked ODL module loader, entry inspection and numeric interpretation"),

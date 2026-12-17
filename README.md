@@ -37,6 +37,9 @@ proof, a rejected proof, and the commands.
   with `bash tools/mktd1_check.sh FILE.ML`.
 - `docs/explain/tutorials/mktd2_tutorial.pdf`: `.nbg` files under the strict rules, checked with
   `./obelisk compile --strict FILE.nbg`.
+- `program/obt/types.obt`: a theory file, which declares its types by their rules and proves theorems
+  from them. Check it with `./obelisk compile FILE.obt`; show it with colours with
+  `./obelisk view FILE.obt` (`--html PAGE.html` writes a page).
 - `docs/explain/tutorials/mktd3_tutorial.pdf`: proofs as typed terms in `.nbg` files, checked with
   `./obelisk compile FILE.nbg`.
 

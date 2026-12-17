@@ -7,6 +7,7 @@ how to build and test is in `../PROJECT.dev.md`.
 ```
 shared/libs/   glyph names, notation roles, system names, helpers   (no system code)
 shared/html/   HTML tags, page frame, export frame, outline reader  (no system code)
+obt/           the checker of theory files (.obt), independent of every system; types.obt
 nbgt/          NBGT: kernel, theorems, site/
 base/          BASE: kernel, theorems, site/
 mktd1/         MKTD1: kernel/ (trusted base) tactics/ library/ main/ site/ outline.txt
@@ -25,7 +26,7 @@ A file may load files of its own folder and of the folders listed here, nothing 
 
 | Folder | May also load |
 |---|---|
-| `shared/` | nothing |
+| `shared/`, `obt/` | nothing |
 | `nbgt/`, `base/`, `mktd1/` | `shared/` |
 | `mktd3/` | `shared/`, `mktd2/` (its pages label MKTD2 records) |
 | `mktd2/` | `shared/`, `mktd3/` |

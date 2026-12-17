@@ -14,6 +14,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # [WHY] One table: the folder of the loading file -> folders it may load (itself always).
 ALLOWED = {
     "shared": set(),
+    "obt": set(),                          # independent of every kernel
     "nbgt": {"shared"},
     "base": {"shared"},
     "mktd1": {"shared"},

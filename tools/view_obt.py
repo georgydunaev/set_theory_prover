@@ -1,0 +1,195 @@
+#!/usr/bin/env python3
+"""Show a theory file (.obt) with line numbers, colours and symbols, in the terminal or as an HTML page.
+
+  ./obelisk view FILE.obt                    # terminal
+  ./obelisk view FILE.obt --html PAGE.html   # one page that needs no other file
+  options: --ascii (no symbols), --no-numbers, --color always|never
+
+[WHY] Operator 2026-12-17: an .obt file is plain text. Line numbers, colours and symbols are not in
+it; they belong to the viewer. The viewer reads words only: it checks nothing (./obelisk compile
+does) and knows no type: a name is coloured as a type when the file has a formation rule for it.
+"""
+import argparse
+import html
+import os
+import re
+import sys
+
+TOKEN = re.compile(r"(?P<comment>#[^\n]*)|(?P<word>[A-Za-z_][\w']*)|(?P<num>\d+)"
+                   r"|(?P<mark>\|-|:=|->|=>|[():;.*=])|(?P<space>\s+)|(?P<other>.)")
+SECTIONS = ("Formation", "Introduction", "Elimination", "Computation", "Uniqueness")
+SYMBOLS = {"Pi": "Π", "Sigma": "Σ", "fn": "λ", "->": "→", "=>": "⇒", "|-": "⊢", "*": "×", ":=": "≔"}
+
+# role -> (colour, bold); the colours of the outlines on the site (css/obelisk_pages.css, .ol-*)
+STYLE = {
+    "comment": ("#73c097", False),
+    "keyword": ("#60a5fa", True),
+    "theorem": ("#4ade80", True),
+    "name": ("#ffffff", True),
+    "type": ("#f0abfc", False),
+    "bound": ("#f2d794", False),
+    "number": ("#fde68a", False),
+    "mark": ("#9ca3af", False),
+}
+TEXT, PAPER, LINE_NUMBER = "#e5e7eb", "#0b0f19", "#6b7280"
+
+
+def read_tokens(text):
+    """[kind, text, role] for every piece of the text; the pieces joined are the text."""
+    tokens = [[m.lastgroup, m.group(), None] for m in TOKEN.finditer(text)]
+    code = [t for t in tokens if t[0] not in ("space", "comment")]
+    at = lambda i: code[i][1] if 0 <= i < len(code) else ""
+    types, start, section = set(), 0, None
+    blocks = []          # (tokens of one block)
+    for i, (kind, word, _) in enumerate(code):
+        first = i == start
+        if first and word in ("Type", "Thm"):
+            code[i][2] = "keyword" if word == "Type" else "theorem"
+            if i + 1 < len(code):
+                code[i + 1][2] = "name"
+            section = None
+        elif word in SECTIONS and at(start) == "Type":
+            code[i][2], section = "keyword", word
+        elif word == "End" and at(start) == "Type" and at(i + 1) == ";":
+            code[i][2] = "keyword"
+        # the symbol of a formation rule: first after the heading, after ; or after |-
+        if section == "Formation" and at(i - 1) in ("Formation", ";", "|-"):
+            j = i + 1 if word == "(" else i
+            # ( x : A ) is a premise, not the form of a type
+            if at(j + 1) != ":" or word != "(":
+                if j < len(code) and code[j][0] == "word" and not (word == "(" and is_premise(code, i)):
+                    types.add(code[j][1])
+        if word == ";" and (at(start) == "Thm" or at(i - 1) == "End"):
+            blocks.append(code[start:i + 1])
+            start = i + 1
+    blocks.append(code[start:])
+    for block in blocks:
+        bound = {block[i][1] for i in range(len(block) - 1) if block[i][0] == "word" and block[i][2] is None and (
+            block[i + 1][1] == "."
+            or (i > 0 and block[i - 1][1] == "(" and (block[i + 1][1] == ":" or is_premise(block, i - 1))))}
+        for token in block:
+            if token[2] is None:
+                kind, word, _ = token
+                token[2] = ("bound" if word in bound else "type" if word in types else
+                            "number" if kind == "num" else "mark" if kind == "mark" else None)
+    for token in tokens:
+        if token[0] == "comment":
+            token[2] = "comment"
+    return tokens
+
+
+def is_premise(code, i):
+    """( NAME : ... or ( NAME ( x : A ) ... : ..., with i at the first parenthesis"""
+    word = lambda k: code[k][1] if k < len(code) else ""
+    if i + 1 >= len(code) or code[i + 1][0] != "word":
+        return False
+    k = i + 2
+    while word(k) == "(":
+        depth = 0
+        while k < len(code):
+            depth += {"(": 1, ")": -1}.get(word(k), 0)
+            k += 1
+            if depth == 0:
+                break
+    return word(k) == ":"
+
+
+def lines_of(text, symbols):
+    """The lines of the file, each a list of (text, role)."""
+    lines = [[]]
+    for kind, word, role in read_tokens(text):
+        shown = SYMBOLS.get(word, word) if symbols and kind in ("word", "mark") and role not in ("name", "bound") else word
+        for i, part in enumerate(shown.split("\n")):
+            if i:
+                lines.append([])
+            if part:
+                lines[-1].append((part, role))
+    return lines[:-1] if not lines[-1] else lines
+
+
+def terminal(lines, color, numbers):
+    def paint(text, hexcolor, bold=False):
+        if not color:
+            return text
+        r, g, b = (int(hexcolor[i:i + 2], 16) for i in (1, 3, 5))
+        return f"\033[{'1;' if bold else ''}38;2;{r};{g};{b}m{text}\033[0m"
+    width = len(str(len(lines)))
+    out = []
+    for n, line in enumerate(lines, 1):
+        number = paint(f"{n:>{width}}  ", LINE_NUMBER) if numbers else ""
+        # a control character in the file must not reach the terminal
+        safe = lambda s: "".join(c if c.isprintable() or c == "\t" else "\ufffd" for c in s)
+        out.append(number + "".join(paint(safe(t), *STYLE[role]) if role else safe(t) for t, role in line))
+    return "\n".join(out) + "\n"
+
+
+def page(lines, title, numbers):
+    style = "\n".join(f".{role} {{ color: {c};{' font-weight: 700;' if bold else ''} }}" for role, (c, bold) in STYLE.items())
+    width = len(str(len(lines)))
+    rows = []
+    for n, line in enumerate(lines, 1):
+        number = f'<a class="line" href="#L{n}" data-n="{n}"></a>' if numbers else ""
+        body = "".join(f'<span class="{role}">{html.escape(t)}</span>' if role else html.escape(t) for t, role in line)
+        rows.append(f'<span id="L{n}">{number}{body}</span>')
+    body = "\n".join(rows)
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{html.escape(title)}</title>
+<style>
+body {{ margin: 0; padding: 1.5rem; background: {PAPER}; color: {TEXT}; }}
+h1 {{ font: 600 1.1rem system-ui, sans-serif; margin: 0 0 1rem; }}
+pre {{ margin: 0; overflow-x: auto; font: .9rem/1.5 ui-monospace, "DejaVu Sans Mono", Menlo, Consolas, monospace; }}
+/* the number is drawn by the style, so copied text does not contain it */
+.line::before {{ content: attr(data-n); display: inline-block; width: {width}ch; margin-right: 2ch; text-align: right; }}
+.line {{ color: {LINE_NUMBER}; text-decoration: none; }}
+:target {{ background: #1e293b; }}
+{style}
+</style>
+</head>
+<body>
+<h1>{html.escape(title)}</h1>
+<pre>{body}</pre>
+</body>
+</html>
+"""
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(prog="obelisk view", description="Show a theory file (.obt) with colours.")
+    parser.add_argument("file")
+    parser.add_argument("--html", metavar="PAGE", help="write an HTML page instead")
+    parser.add_argument("--ascii", action="store_true", help="show Pi, fn, -> as they are written")
+    parser.add_argument("--no-numbers", action="store_true", help="no line numbers")
+    parser.add_argument("--color", choices=("auto", "always", "never"), default="auto")
+    args = parser.parse_args(argv)
+    if not args.file.endswith(".obt"):
+        print(f"obelisk view: {args.file} is not an .obt file", file=sys.stderr)
+        return 2
+    try:
+        with open(args.file, encoding="utf-8") as f:
+            lines = lines_of(f.read(), not args.ascii)
+        if args.html:
+            if os.path.exists(args.html) and os.path.samefile(args.html, args.file):
+                print("obelisk view: the page would overwrite the file", file=sys.stderr)
+                return 2
+            with open(args.html, "w", encoding="utf-8") as f:
+                f.write(page(lines, os.path.basename(args.file), not args.no_numbers))
+            print(f"wrote {args.html}")
+        else:
+            color = args.color == "always" or (
+                args.color == "auto" and sys.stdout.isatty() and not os.environ.get("NO_COLOR"))
+            sys.stdout.write(terminal(lines, color, not args.no_numbers))
+            sys.stdout.flush()
+    except BrokenPipeError:
+        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
+    except (OSError, UnicodeDecodeError) as error:
+        print(f"obelisk view: {error}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

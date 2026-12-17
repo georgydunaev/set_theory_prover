@@ -6,7 +6,8 @@ obelisk_cli.py — Unified Command-Line Interface for the Obelisk Proof Assistan
 Architected & Rewritten by Gemini 4 Argon (Ticket TKT-634).
 
 Subcommands:
-  obelisk compile <file.nbg|file.odl|file.ML> [--stage nbg|mk|tarski] [--normalize] [--json]
+  obelisk compile <file.nbg|file.obt|file.odl|file.ML> [--stage nbg|mk|tarski] [--normalize] [--json]
+  obelisk view <file.obt> [--html PAGE] [--ascii] [--no-numbers] [--color auto|always|never]
   obelisk interpret <file.odl> <entry> [NAT ...]
   obelisk inspect <file.odl> <entry>
   obelisk extract <file.odl> <entry> [-o <output.sml>]
@@ -719,6 +720,45 @@ def cmd_strict(names) -> int:
     return worst
 
 
+def check_obt(abs_path: str, as_json: bool = False) -> int:
+    """Check a theory file by its own rules (program/obt/obt_checker.ML)."""
+    rc, out, err = run_polyml(f"""
+    PolyML.use {sml_string(os.path.join(PROGRAM_DIR, "obt/obt_checker.ML"))};
+    val verdicts =
+      let val file = TextIO.openIn {sml_string(abs_path)}
+          val text = TextIO.inputAll file
+          val _ = TextIO.closeIn file
+      in ObtChecker.checkBlocks (ObtChecker.read text) end
+      handle ObtChecker.ObtError m => [{{ block = "file", part = "syntax", kind = "file", problem = SOME m }}];
+    val _ = List.app (fn {{ block, part, kind, problem }} =>
+      print ("OBT_VERDICT=" ^ String.toString (kind ^ "|" ^ block ^ "|" ^ part ^ "|" ^ getOpt (problem, "")) ^ "\\n")) verdicts;
+    print "OBT_DONE\\n";
+    """)
+    lines = out.splitlines()
+    if rc != 0 or "OBT_DONE" not in lines:
+        sys.stderr.write(f"[COMPILE ERROR] Failed to check '{abs_path}':\n{out}\n{err}\n")
+        return 1
+    blocks = []
+    for line in lines:
+        if line.startswith("OBT_VERDICT="):
+            kind, block, part, problem = line.split("=", 1)[1].split("|", 3)
+            blocks.append({"block": block, "part": part, "kind": kind, "problem": problem or None})
+    failed = [b for b in blocks if b["problem"]]
+    status = "FAIL" if failed else "PASS"
+    if as_json:
+        print(json.dumps({"file": abs_path, "status": status, "checker": "ObtChecker", "blocks": blocks}, indent=2))
+    else:
+        def accepted(kind):
+            return sum(b["kind"] == kind and not b["problem"] for b in blocks)
+        print(f"[{status}] '{abs_path}': {accepted('rule')} rules assumed, {accepted('theorem')} theorems proved "
+              f"from them, {len(failed)} rejected")
+        for b in blocks:
+            mark = "rejected" if b["problem"] else "proved" if b["kind"] == "theorem" else "assumed"
+            print(f"  {mark:<9} {b['block']}" + (f" {b['part']}" if b["kind"] == "rule" else "")
+                  + (f": {b['problem']}" if b["problem"] else ""))
+    return 1 if failed else 0
+
+
 def cmd_compile(
     file_path: str,
     stage: Optional[str] = None,
@@ -831,6 +871,9 @@ def cmd_compile(
             print(f"  ✓ {e['name']:<28} : {e['formula']}  (AST: {e['proof_size']} -> norm: {e['normalized_size']})")
         return 0
 
+    if abs_path.endswith(".obt"):
+        return check_obt(abs_path, as_json)
+
     if abs_path.endswith(".odl"):
         return check_odl(abs_path, as_json)
 
@@ -845,7 +888,7 @@ def cmd_compile(
             print(f"[PASS] Executed Standard ML file '{file_path}' in Poly/ML.")
         return 0
 
-    sys.stderr.write(f"[ERROR] Unsupported file extension for '{file_path}' (expected .nbg, .odl, or .ML)\n")
+    sys.stderr.write(f"[ERROR] Unsupported file extension for '{file_path}' (expected .nbg, .obt, .odl, or .ML)\n")
     return 1
 
 
@@ -1109,8 +1152,8 @@ def build_arg_parser() -> argparse.ArgumentParser:
         if command == "interpret":
             entry_parser.add_argument("arguments", nargs="*", help="Decimal natural-number arguments")
 
-    p_compile = sub.add_parser("compile", help="Compile a .nbg, .odl, or .ML source file in Poly/ML")
-    p_compile.add_argument("target", help="Path to .nbg, .odl, or .ML file")
+    p_compile = sub.add_parser("compile", help="Compile a .nbg, .obt, .odl, or .ML source file in Poly/ML")
+    p_compile.add_argument("target", help="Path to .nbg, .obt, .odl, or .ML file")
     p_compile.add_argument("entry", nargs="?", help="ODL definition to compile; without it the whole module is compiled")
     p_compile.add_argument("--entry", dest="named_entry", help="Alternative spelling of the positional ODL entry")
     p_compile.add_argument("-o", "--output", help="Output for ODL: a source file (.sml, .ML, .cml) or, with an entry, an executable")
@@ -1121,6 +1164,8 @@ def build_arg_parser() -> argparse.ArgumentParser:
     p_compile.add_argument("--json", action="store_true", help="Output machine-readable JSON")
     p_compile.add_argument("--strict", action="store_true",
                            help="Also check each theorem against the strict rules of MKTD2")
+
+    sub.add_parser("view", help="Show a theory file (.obt) with colours, in the terminal or as an HTML page")
 
     p_strict = sub.add_parser("strict", help="Show whether library records are MKTD2 records (and why not)")
     p_strict.add_argument("names", nargs="+", help="Record names, e.g. thm_d01 thm_small_identity_by_large")
@@ -1173,6 +1218,10 @@ def print_welcome_guide():
 
 
 def main(argv: Optional[List[str]] = None) -> int:
+    # [WHY] The viewer reads its own options, so they are written once, in tools/view_obt.py.
+    if sys.argv[1:2] == ["view"]:
+        return subprocess.call([sys.executable, os.path.join(REPO_DIR, "tools", "view_obt.py")] + sys.argv[2:])
+
     args_list = argv if argv is not None else sys.argv[1:]
 
     if not args_list:

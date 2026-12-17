@@ -1,0 +1,136 @@
+# program/obt/types.obt
+# Types and their rules. This file defines them: the checker knows no type of its own.
+# Check:  ./obelisk compile program/obt/types.obt
+#
+#   premises |- t : A          a typing rule
+#   premises |- t = u : A      an equation; t is replaced by u
+#   (B(x : A) : T)             a premise B that depends on x; (B a) puts a for x
+#   x. t                       an argument t in which x is bound
+#
+# The premises after the name of a type belong to all its rules. No section is required.
+# (f a) applies a function, 1 is (succ 0).
+
+# ---- functions ----
+
+Type Pi (A : (LargeType 0)) (B(x : A) : (LargeType 0))
+  Formation
+    (Pi (x : A) -> (B x)) : (LargeType 0) ;
+  Introduction
+    (b(x : A) : (B x))
+      |- (fn (x : A) => (b x)) : (Pi (x : A) -> (B x)) ;
+  Elimination
+    (f : (Pi (x : A) -> (B x))) (a : A)
+      |- (f a) : (B a) ;
+  Computation
+    (b(x : A) : (B x)) (a : A)
+      |- ((fn (x : A) => (b x)) a) = (b a) : (B a) ;
+  Uniqueness
+    (f : (Pi (x : A) -> (B x)))
+      |- (fn (x : A) => (f x)) = f : (Pi (x : A) -> (B x)) ;
+End ;
+
+# ---- pairs ----
+
+Type Sigma (A : (LargeType 0)) (B(x : A) : (LargeType 0))
+  Formation
+    (Sigma (x : A) * (B x)) : (LargeType 0) ;
+  Introduction
+    (a : A) (b : (B a))
+      |- (pair (x. (B x)) a b) : (Sigma (x : A) * (B x)) ;
+  Elimination
+    (p : (Sigma (x : A) * (B x))) |- (fst p) : A ;
+    (p : (Sigma (x : A) * (B x))) |- (snd p) : (B (fst p)) ;
+  Computation
+    (a : A) (b : (B a)) |- (fst (pair (x. (B x)) a b)) = a : A ;
+    (a : A) (b : (B a)) |- (snd (pair (x. (B x)) a b)) = b : (B a) ;
+  Uniqueness
+    # The MKTD3 kernel does not have this rule.
+    (p : (Sigma (x : A) * (B x)))
+      |- (pair (x. (B x)) (fst p) (snd p)) = p : (Sigma (x : A) * (B x)) ;
+End ;
+
+# ---- natural numbers ----
+
+Type Nat
+  Formation
+    Nat : (LargeType 0) ;
+  Introduction
+    0 : Nat ;
+    (n : Nat) |- (succ n) : Nat ;
+  Elimination
+    (P(n : Nat) : (LargeType 0)) (z : (P 0)) (s(n : Nat) (h : (P n)) : (P (succ n))) (n : Nat)
+      |- (nat_rec (k. (P k)) z (k. h. (s k h)) n) : (P n) ;
+  Computation
+    (P(n : Nat) : (LargeType 0)) (z : (P 0)) (s(n : Nat) (h : (P n)) : (P (succ n)))
+      |- (nat_rec (k. (P k)) z (k. h. (s k h)) 0) = z : (P 0) ;
+    (P(n : Nat) : (LargeType 0)) (z : (P 0)) (s(n : Nat) (h : (P n)) : (P (succ n))) (n : Nat)
+      |- (nat_rec (k. (P k)) z (k. h. (s k h)) (succ n))
+         = (s n (nat_rec (k. (P k)) z (k. h. (s k h)) n)) : (P (succ n)) ;
+End ;
+
+# ---- disjoint sums ----
+
+Type Sum (A : (LargeType 0)) (B : (LargeType 0))
+  Formation
+    (Sum A B) : (LargeType 0) ;
+  Introduction
+    (a : A) |- (inl A B a) : (Sum A B) ;
+    (b : B) |- (inr A B b) : (Sum A B) ;
+  Elimination
+    (P(v : (Sum A B)) : (LargeType 0)) (l(a : A) : (P (inl A B a))) (r(b : B) : (P (inr A B b)))
+    (v : (Sum A B))
+      |- (sum_rec (w. (P w)) (a. (l a)) (b. (r b)) v) : (P v) ;
+  Computation
+    (P(v : (Sum A B)) : (LargeType 0)) (l(a : A) : (P (inl A B a))) (r(b : B) : (P (inr A B b)))
+    (a : A)
+      |- (sum_rec (w. (P w)) (a. (l a)) (b. (r b)) (inl A B a)) = (l a) : (P (inl A B a)) ;
+    (P(v : (Sum A B)) : (LargeType 0)) (l(a : A) : (P (inl A B a))) (r(b : B) : (P (inr A B b)))
+    (b : B)
+      |- (sum_rec (w. (P w)) (a. (l a)) (b. (r b)) (inr A B b)) = (r b) : (P (inr A B b)) ;
+End ;
+
+# ---- identity ----
+
+Type Id (A : (LargeType 0))
+  Formation
+    (x : A) (y : A) |- (Id A x y) : (LargeType 0) ;
+  Introduction
+    (x : A) |- (refl x) : (Id A x x) ;
+  Elimination
+    (P(y : A) : (LargeType 0)) (x : A) (y : A) (e : (Id A x y)) (p : (P x))
+      |- (transport (z. (P z)) e p) : (P y) ;
+  Computation
+    (P(y : A) : (LargeType 0)) (x : A) (p : (P x))
+      |- (transport (z. (P z)) (refl x) p) = p : (P x) ;
+End ;
+
+# ---- theorems ----
+
+# 2 + 2 = 4, by computing
+Thm two_plus_two :
+  (Id Nat (nat_rec (k. Nat) 2 (k. h. (succ h)) 2) 4)
+  := (refl 4) ;
+
+# the sides of a pair can be exchanged
+Thm swap :
+  (Pi (p : (Sigma (x : Nat) * (Sum Nat Nat))) -> (Sigma (y : (Sum Nat Nat)) * Nat))
+  := (fn (p : (Sigma (x : Nat) * (Sum Nat Nat))) => (pair (y. Nat) (snd p) (fst p))) ;
+
+# equality of numbers is symmetric
+Thm id_sym :
+  (Pi (x : Nat) -> (Pi (y : Nat) -> (Pi (e : (Id Nat x y)) -> (Id Nat y x))))
+  := (fn (x : Nat) => (fn (y : Nat) => (fn (e : (Id Nat x y)) =>
+        (transport (z. (Id Nat z x)) e (refl x))))) ;
+
+# n + 0 = n, by induction
+Thm plus_zero :
+  (Pi (n : Nat) -> (Id Nat (nat_rec (k. Nat) 0 (k. h. (succ h)) n) n))
+  := (fn (n : Nat) =>
+       (nat_rec (m. (Id Nat (nat_rec (k. Nat) 0 (k. h. (succ h)) m) m))
+         (refl 0)
+         (m. h. (transport (z. (Id Nat (succ (nat_rec (k. Nat) 0 (k. h. (succ h)) m)) (succ z)))
+                  h (refl (succ (nat_rec (k. Nat) 0 (k. h. (succ h)) m)))))
+         n)) ;
+
+Thm two_plus_zero : (Id Nat (nat_rec (k. Nat) 0 (k. h. (succ h)) 2) 2)
+  := (plus_zero 2) ;

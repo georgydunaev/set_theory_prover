@@ -1,8 +1,8 @@
 # PLAN 11: the outline as the source (theory files)
 
 Design note; the GitLab issues with label `theory-files` track its steps. Related:
-`PLAN_8_LEMMA_INPUT.md` (input notation and proof steps for MKTD1). The choice between extending
-`.nbg` and replacing it is the decision `mktd3/theory-files` in `docs/decided/decisions.txt`.
+`PLAN_8_LEMMA_INPUT.md` (input notation and proof steps for MKTD1). Decisions: `mktd3/theory-files` and
+`mktd3/nbg-and-obt` in `docs/decided/decisions.txt`.
 
 ## The idea
 
@@ -32,26 +32,17 @@ SML kernels as Pure and MKTD1/MKTD3 as object theories.
   "Isar" (Isabelle's).
 - The outline page stays the outline: it is the theory file printed in the site notation.
 
-## MKTD3 has one source format: the theory language replaces `.nbg`
+## The theory language and `.nbg`
 
-MKTD3 already has a text front end, `.nbg` (`program/mktd3/nbg/nbg_surface_compiler.ML`, example
-`program/mktd3/examples/verified_proofs_of.nbg`). Its grammar is the concrete syntax of
-`NBGCompiler.Type` and `NBGCompiler.Expr` (`program/mktd3/nbg/nbg_compiler.ML`), an NBG-specific
-AST: each defined predicate is its own type constructor (`TOrd`, `TPowerful`, `TFamily`, ...),
-each axiom its own proof constructor (`EAxCompr`, `EAxPairing`, ...), and `NBGCompiler.typeCheck`
-is a second, front-end type checker; `NBGKernelBridge` translates the result into
-`DependentSyntax.Term`. The library records in `program/mktd3/library/*.ML` are
-`DependentSyntax.Term` values built directly (universes, `Pi`, `Sigma`, `Id`, `Transport`,
-W-types, lists, trees, declared constants `Const "..."`), which `.nbg` cannot write: a new
-definition would need a new datatype constructor in the front end.
+MKTD3 already has a text format, `.nbg` (`program/mktd3/nbg/nbg_surface_compiler.ML`). Both formats are
+kept (decision `mktd3/nbg-and-obt`): `.nbg` is checked against a kernel, and `.obt` files may be generated
+from it.
 
-The theory language is therefore the concrete syntax of `DependentSyntax.Term` itself, with the
-declared constants and their notation read from the kernel's declarations, and `.nbg` is
-replaced, not kept beside it: its example theorems move into a theory file, and
-`nbg_surface_compiler.ML` and `examples/verified_proofs_of.nbg` are deleted when MKTD3 switches
-(step 4). Its lexer may be reused as code. The SML libraries written in the `NBGCompiler` AST
-(`program/mktd3/nbg/nbg_*.ML`) are a further MKTD3 source format; they are exported through
-`NBGKernelBridge` like the records (step 5).
+A `.obt` file is independent of every kernel. It declares its types by their rules, and its theorems are
+checked by these rules (`program/obt/obt_checker.ML`, example `program/obt/types.obt`). The MKTD3 export
+of step 2 is still the concrete syntax of `DependentSyntax.Term`, without declarations of types. Next:
+the export writes `.obt` files, with the rules of the MKTD3 types (`List`, `Tree`, `W`, `Prop`, `Class` and
+the universes are still to be declared).
 
 ## Why it is a good idea
 
@@ -113,7 +104,6 @@ replaced, not kept beside it: its example theorems move into a theory file, and
 - The record field `id` disappears (positions are generated, `docs/want/PRESENTATION_RULES.md`).
 - The site data file `MKTD3_outline.txt` becomes the pretty-printed theory file.
 - Statement comments in SML (`(* 56. ... *)`) disappear with the records.
-- `.nbg` is deleted (section above).
 
 ## Open questions
 
@@ -133,11 +123,11 @@ replaced, not kept beside it: its example theorems move into a theory file, and
 3. **Schemas, MKTD3.** Replace the SML generator families of the MKTD3 library by `Schema`
    blocks; the exporter prints them as such.
 4. **Switch MKTD3.** The kernel loads `program/mktd3/theories/*.obt`; delete the SML records, the
-   name list, `program/mktd3/outline.txt`, `nbg_surface_compiler.ML` and
-   `examples/verified_proofs_of.nbg` (its theorems moved into a theory file); the generators read
-   the checked blocks.
+   name list and `program/mktd3/outline.txt`, after the operator approved the deletions; the
+   generators read the checked blocks.
 5. **NBG libraries, MKTD3.** Export the `NBGCompiler`-AST libraries (`program/mktd3/nbg/nbg_*.ML`)
-   through `NBGKernelBridge` into theory files and delete them, or ticket what does not translate.
+   through `NBGKernelBridge` into theory files, or ticket what does not translate. Deleting the SML
+   files needs the operator's approval.
 6. **Proof steps for MKTD1** (PLAN 8, points 1 to 3), after the open MKTD1 question is answered.
 7. **Switch MKTD1**, then NBGT and BASE, in the same way.
 8. **Later:** a REPL/session reading theory files (PLAN 8, point 4); an encoding of theory files

@@ -1,0 +1,633 @@
+(**
+  set_theory_prover/program/obt/obt_checker.ML
+  Reads and checks theory files (.obt). It knows no type: a file declares its types and their rules,
+  and the checker applies these rules to the theorems of the file.
+
+  [WHY] Operator 2026-12-17: .obt is independent of the MKTD3 kernel, general and simple. So this file
+  loads nothing. The rules of a file are assumptions: the checker sees that they are well formed, not
+  that they are consistent. A theorem is proved from the rules above it.
+  [WHY] Simplicity before speed (operator 2026-12-17): every comparison computes both normal forms.
+  Language and method: obt_checker.ML.dev.md.
+**)
+
+structure ObtChecker =
+struct
+  exception ObtError of string
+
+  (* ---- terms ---- *)
+
+  (* Sym (s, args): the symbol s with its arguments; an argument binds the names in front of it.
+     Meta: a premise variable of a rule that is being applied, with the terms put for its arguments.
+     Par: a premise variable of the rule that is being declared; it stands for itself. *)
+  datatype Tm =
+      Var of string
+    | Sym of string * (string list * Tm) list
+    | Meta of string * Tm list
+    | Par of string * Tm list
+
+  (* name (x1 : A1) ... : ty *)
+  type Premise = { name : string, params : (string * Tm) list, ty : Tm }
+  (* premises |- subject : ty, or premises |- subject = other : ty *)
+  type Rule = { premises : Premise list, subject : Tm, other : Tm option, ty : Tm }
+
+  datatype Block =
+      TypeBlock of string * (string * Rule list) list      (* name, sections *)
+    | TheoremBlock of string * Tm * Tm                      (* name, statement, proof *)
+
+  (* [WHY] Every binder that is opened gets a new name with %, which no file can write; so a
+     substitution never captures a variable. *)
+  val counter = ref 0
+  fun fresh (x : string) : string =
+    (counter := !counter + 1;
+     hd (String.fields (fn c => c = #"%") x) ^ "%" ^ Int.toString (!counter))
+
+  fun subst (s : (string * Tm) list) (t : Tm) : Tm =
+    case t of
+        Var x => (case List.find (fn (y, _) => y = x) s of SOME (_, u) => u | NONE => t)
+      | Sym (f, args) => Sym (f, List.map (substArg s) args)
+      | Meta (m, args) => Meta (m, List.map (subst s) args)
+      | Par (m, args) => Par (m, List.map (subst s) args)
+
+  and substArg s ([], t) = ([], subst s t)
+    | substArg s (xs, t) =
+        let val ys = List.map fresh xs
+        in (ys, subst (ListPair.zip (xs, List.map Var ys) @ s) t) end
+
+  fun occurs (x : string) (t : Tm) : bool =
+    case t of
+        Var y => x = y
+      | Sym (_, args) => List.exists (fn (ys, u) => not (List.exists (fn y => y = x) ys) andalso occurs x u) args
+      | Meta (_, args) => List.exists (occurs x) args
+      | Par (_, args) => List.exists (occurs x) args
+
+  (* Equal up to the names of bound variables. *)
+  fun same (t : Tm) (u : Tm) : bool =
+    case (t, u) of
+        (Var x, Var y) => x = y
+      | (Sym (f, a), Sym (g, b)) => f = g andalso ListPair.allEq sameArg (a, b)
+      | (Meta (m, a), Meta (n, b)) => m = n andalso ListPair.allEq (fn (x, y) => same x y) (a, b)
+      | (Par (m, a), Par (n, b)) => m = n andalso ListPair.allEq (fn (x, y) => same x y) (a, b)
+      | _ => false
+  and sameArg ((xs, t), (ys, u)) =
+    length xs = length ys andalso
+    (let val zs = List.map (Var o fresh) xs
+     in same (subst (ListPair.zip (xs, zs)) t) (subst (ListPair.zip (ys, zs)) u) end)
+
+  fun show (t : Tm) : string =
+    let
+      fun name x = hd (String.fields (fn c => c = #"%") x)
+      fun numeral (Sym ("0", [])) = SOME 0
+        | numeral (Sym ("succ", [([], n)])) = Option.map (fn k => k + 1) (numeral n)
+        | numeral _ = NONE
+      fun applied m args = if null args then m else "(" ^ String.concatWith " " (m :: List.map show args) ^ ")"
+      fun binder s x a sep b = "(" ^ s ^ " (" ^ name x ^ " : " ^ show a ^ ") " ^ sep ^ " " ^ show b ^ ")"
+    in
+      case numeral t of
+          SOME n => Int.toString n
+        | NONE =>
+            (case t of
+                 Var x => name x
+               | Meta (m, args) => applied m args
+               | Par (m, args) => applied m args
+               | Sym ("Sigma", [([], a), ([x], b)]) => binder "Sigma" x a "*" b
+               | Sym ("fn", [([], a), ([x], b)]) => binder "fn" x a "=>" b
+               | Sym ("app", [([], f), ([], a)]) => "(" ^ show f ^ " " ^ show a ^ ")"
+               | Sym (s, [([], a), ([x], b)]) => binder s x a "->" b
+               | Sym (s, []) => s
+               | Sym (s, args) =>
+                   "(" ^ String.concatWith " "
+                           (s :: List.map (fn (xs, u) => String.concat (List.map (fn x => name x ^ ". ") xs) ^ show u) args) ^ ")")
+    end
+
+  (* ---- rules at work ---- *)
+
+  (* typings and equations: the rules so far, oldest first. sorts: what a formation rule concludes,
+     "A is a type" means that A has one of these types. theorems: name and statement. *)
+  type Theory = { typings : Rule list, equations : Rule list, sorts : Tm list, theorems : (string * Tm) list }
+
+  (* What stands for each Meta: the names of its arguments and the term. *)
+  type Solution = (string * (string list * Tm)) list
+  exception Unsolved of string
+
+  fun instantiate (sol : Solution) (t : Tm) : Tm =
+    case t of
+        Var _ => t
+      | Sym (f, args) =>
+          Sym (f, List.map (fn (xs, u) =>
+            let val ys = List.map fresh xs
+            in (ys, instantiate sol (subst (ListPair.zip (xs, List.map Var ys)) u)) end) args)
+      | Par (m, args) => Par (m, List.map (instantiate sol) args)
+      | Meta (m, args) =>
+          (case List.find (fn (n, _) => n = m) sol of
+               NONE => raise Unsolved m
+             | SOME (_, (xs, u)) => subst (ListPair.zip (xs, List.map (instantiate sol) args)) u)
+
+  (* Find terms for the Metas of p that make it equal to t. NONE: the forms differ. Equations left over
+     are added to `later`: a Meta that is already solved, or whose arguments are not just variables. *)
+  fun match (p : Tm, t : Tm) (bound : string list, state as (sol : Solution, later : (Tm * Tm) list)) =
+    case p of
+        Meta (m, args) =>
+          let
+            val names = List.mapPartial (fn Var x => if List.exists (fn y => y = x) bound then SOME x else NONE | _ => NONE) args
+            fun distinct [] = true
+              | distinct (x :: xs) = not (List.exists (fn y => y = x) xs) andalso distinct xs
+            val solvable = length names = length args andalso distinct names
+                           andalso not (List.exists (fn (n, _) => n = m) sol)
+          in
+            if not solvable then SOME (sol, (p, t) :: later)
+            else if List.exists (fn x => occurs x t andalso not (List.exists (fn y => y = x) names)) bound then NONE
+            else SOME ((m, (names, t)) :: sol, later)
+          end
+      | Sym (f, args) =>
+          (case t of
+               Sym (g, args') =>
+                 if f <> g orelse length args <> length args' then NONE
+                 else
+                   let
+                     fun one (((xs, u), (ys, v)), SOME st) =
+                           if length xs <> length ys then NONE
+                           else
+                             let val zs = List.map fresh xs
+                                 val vs = List.map Var zs
+                             in match (subst (ListPair.zip (xs, vs)) u, subst (ListPair.zip (ys, vs)) v) (zs @ bound, st) end
+                       | one (_, NONE) = NONE
+                   in List.foldl one (SOME state) (ListPair.zip (args, args')) end
+             | _ => NONE)
+      | _ => if same p t then SOME state else NONE
+
+  (* vars: x : A. pars: the premises of the rule that is being declared. *)
+  type Context = { vars : (string * Tm) list, pars : Premise list }
+  fun extend ({ vars, pars } : Context) x a : Context = { vars = (x, a) :: vars, pars = pars }
+
+  (* [WHY] Equations may go on for ever, or grow. The limit is per rule and per theorem. *)
+  val limit = 100000
+  val steps = ref 0
+  fun step () =
+    if !steps >= limit then raise ObtError ("gave up after " ^ Int.toString limit ^ " steps of computation")
+    else steps := !steps + 1
+
+  (* Rewrite with the equations, left to right, inside first, until none applies.
+     [WHY] An equation applies only where its premises hold. By its form alone, an equation
+     (n : Nat) |- (f n) = 0 : Nat would also rewrite (f t) for a t of another type. *)
+  fun normal (theory : Theory) (ctx : Context) (t : Tm) : Tm =
+    (step ();
+     case t of
+         Var _ => t
+       | Meta (m, args) => Meta (m, List.map (normal theory ctx) args)
+       | Par (m, args) => Par (m, List.map (normal theory ctx) args)
+       | Sym (f, args) =>
+           let
+             val t' = Sym (f, ListPair.map (fn (under, (xs, u)) =>
+                        let val ys = List.map fresh xs
+                        in (ys, normal theory (under ys) (subst (ListPair.zip (xs, List.map Var ys)) u)) end)
+                        (binders theory ctx t, args))
+             fun try [] = t'
+               | try (({ premises, subject, other = SOME u, ty } : Rule) :: rest) =
+                   (case match (subject, t') ([], ([], [])) of
+                        NONE => try rest
+                      | SOME _ =>
+                          (case (SOME (solve theory ctx { premises = premises, subject = subject, other = NONE, ty = ty } t' NONE)
+                                 handle ObtError m => if !steps >= limit then raise ObtError m else NONE) of
+                               SOME sol => normal theory ctx (instantiate sol u)
+                             | NONE => try rest))
+               | try (_ :: rest) = try rest
+           in try (#equations theory) end)
+
+  (* For each argument of t: the context inside it, given names for what it binds. The types of these
+     names are in the typing rule of t. Without a type, no equation applies to the name. *)
+  and binders theory ctx t : (string list -> Context) list =
+    case t of
+        Sym (f, args) =>
+          let
+            val plain = List.map (fn _ => fn _ => ctx) args
+            fun inside sol (premises : Premise list) (_, Meta (m, _)) ys =
+                  (case List.find (fn p => #name p = m) premises of
+                       SOME { params, ... } =>
+                         let val renamed = ListPair.zip (List.map #1 params, List.map Var ys)
+                         in ListPair.foldl (fn ((_, a), y, c) => extend c y (instantiate sol (subst renamed a))) ctx (params, ys) end
+                     | NONE => ctx)
+              | inside _ _ _ _ = ctx
+            fun direct (xs, Meta (_, us)) = ListPair.allEq (fn (x, Var y) => x = y | _ => false) (xs, us)
+              | direct _ = false
+            fun try [] = plain
+              | try ((r as { premises, subject = Sym (g, ps), ... } : Rule) :: rest) =
+                  if f <> g then try rest
+                  else
+                    ((let val sol = solve theory ctx r t NONE
+                      in List.map (fn p => if direct p then inside sol premises p else fn _ => ctx) ps end)
+                     handle ObtError m => if !steps >= limit then raise ObtError m else try rest)
+              | try (_ :: rest) = try rest
+          in if List.exists (fn (xs, _) => not (null xs)) args then try (#typings theory) else plain end
+      | _ => []
+
+  and equal theory ctx t u = same t u orelse same (normal theory ctx t) (normal theory ctx u)
+
+  and infer (theory : Theory) (ctx : Context) (t : Tm) : Tm = derive theory ctx t NONE
+  and check theory ctx t a = ignore (derive theory ctx t (SOME a))
+
+  and derive theory ctx t expected =
+    let
+      fun known a =
+        case expected of
+            SOME b =>
+              if equal theory ctx a b then b
+              else raise ObtError (show t ^ " has type " ^ show a ^ ", expected " ^ show b)
+          | NONE => a
+    in
+      case t of
+          Var x =>
+            (case List.find (fn (y, _) => y = x) (#vars ctx) of
+                 SOME (_, a) => known a
+               | NONE => raise ObtError ("unknown variable " ^ show t))
+        | Meta (m, _) => raise Unsolved m
+        | Par (m, args) =>
+            (case List.find (fn p : Premise => #name p = m) (#pars ctx) of
+                 NONE => raise ObtError ("unknown premise " ^ m)
+               | SOME { params, ty, ... } =>
+                   let
+                     fun go ([], [], s) = known (subst s ty)
+                       | go ((x, a) :: ps, u :: us, s) = (check theory ctx u (subst s a); go (ps, us, (x, u) :: s))
+                       | go _ = raise ObtError (m ^ " has " ^ Int.toString (length params) ^ " argument(s)")
+                   in go (params, args, []) end)
+        | Sym (f, args) =>
+            (case List.find (fn (n, _) => n = f andalso null args) (#theorems theory) of
+                 SOME (_, a) => known a
+               | NONE =>
+                   let
+                     fun heads ({ subject = Sym (g, _), ... } : Rule) = f = g | heads _ = false
+                     fun try [] NONE = raise ObtError ("no rule gives a type to " ^ show t)
+                       | try [] (SOME m) = raise ObtError m
+                       | try (r :: rs) problem =
+                           apply theory ctx r t expected
+                           handle ObtError m => if !steps >= limit then raise ObtError m
+                                                else try rs (if isSome problem then problem else SOME m)
+                   in try (List.filter heads (#typings theory)) NONE end)
+    end
+
+  and apply theory ctx rule t expected =
+    let val sol = solve theory ctx rule t expected
+    in case expected of SOME b => b | NONE => instantiate sol (#ty rule) end
+
+  (* What the premise variables of the rule stand for in t; every premise is checked. They come from the form of t, from the
+     expected type, and from the types of the premises already found. *)
+  and solve theory ctx ({ premises, subject, ty, ... } : Rule) t expected : Solution =
+    let
+      val state =
+        case match (subject, t) ([], ([], [])) of
+            SOME st => ref st
+          | NONE => raise ObtError ("the form of " ^ show t ^ " is not " ^ show subject)
+      val _ =
+        case expected of
+            NONE => ()
+          | SOME b =>
+              (case match (ty, normal theory ctx b) ([], !state) of
+                   SOME st => state := st
+                 | NONE => raise ObtError (show t ^ " has a type of the form " ^ show ty ^ ", expected " ^ show b))
+      val stuck = ref (NONE : string option)
+      (* true: the premise holds. false: it must wait for others. *)
+      fun premise ({ name, params, ty, ... } : Premise) : bool =
+        case List.find (fn (n, _) => n = name) (#1 (!state)) of
+            NONE => false
+          | SOME (_, (xs, body)) =>
+              let
+                val ys = List.map (fresh o #1) params
+                val renamed = ListPair.zip (List.map #1 params, List.map Var ys)
+                val ctx' =
+                  ListPair.foldl (fn ((_, a), y, c) => extend c y (instantiate (#1 (!state)) (subst renamed a)))
+                    ctx (params, ys)
+                val u = subst (ListPair.zip (xs, List.map Var ys)) body
+                val a = subst renamed ty
+                val a' = SOME (instantiate (#1 (!state)) a) handle Unsolved _ => NONE
+              in
+                case a' of
+                    SOME b => (check theory ctx' u b; true)
+                  | NONE =>
+                      (case (SOME (normal theory ctx' (infer theory ctx' u))
+                             handle ObtError m => (stuck := SOME m; NONE)) of
+                           NONE => false
+                         | SOME b =>
+                             (case match (a, b) (ys, !state) of
+                                  SOME st => (state := st; true)
+                                | NONE => raise ObtError (show u ^ " has type " ^ show b ^ ", expected the form " ^ show a)))
+              end
+              handle Unsolved _ => false
+      fun loop [] = ()
+        | loop ps =
+            let val waiting = List.filter (not o premise) ps
+            in
+              if length waiting < length ps then loop waiting
+              else raise ObtError (case !stuck of
+                SOME m => m
+              | NONE => "cannot find " ^ String.concatWith ", " (List.map #name waiting) ^ " in " ^ show t)
+            end
+      val _ = loop premises
+      val (sol, later) = !state
+      val _ =
+        List.app (fn (p, u) =>
+          let val v = instantiate sol p
+          in if equal theory ctx v u then () else raise ObtError ("in " ^ show t ^ ": " ^ show v ^ " is not " ^ show u) end) later
+    in sol end
+
+  (* A is a type: it has a sort, or it is one. *)
+  fun checkIsType (theory : Theory) ctx a =
+    if List.exists (equal theory ctx a) (#sorts theory) then ()
+    else
+      let val s = infer theory ctx a
+      in if List.exists (equal theory ctx s) (#sorts theory) then () else raise ObtError (show a ^ " is not a type") end
+
+  (* ---- declarations ---- *)
+
+  (* Inside its own declaration a premise variable stands for itself. *)
+  fun rigid (t : Tm) : Tm =
+    case t of
+        Var _ => t
+      | Sym (f, args) => Sym (f, List.map (fn (xs, u) => (xs, rigid u)) args)
+      | Meta (m, args) => Par (m, List.map rigid args)
+      | Par (m, args) => Par (m, List.map rigid args)
+
+  fun metas (t : Tm) : string list =
+    case t of
+        Var _ => []
+      | Sym (_, args) => List.concat (List.map (metas o #2) args)
+      | Meta (m, args) => m :: List.concat (List.map metas args)
+      | Par (_, args) => List.concat (List.map metas args)
+
+  fun distinctNames what [] = ()
+    | distinctNames what (x :: xs) =
+        if List.exists (fn y => y = x) xs then raise ObtError (what ^ " " ^ x ^ " is declared twice") else distinctNames what xs
+
+  (* The symbol that a rule is about. *)
+  fun about ({ subject = Sym (f, _), ... } : Rule) = f
+    | about _ = raise ObtError "a rule must be about a symbol: its left side begins with one"
+
+  val empty : Theory = { typings = [], equations = [], sorts = [], theorems = [] }
+
+  (* Adds a rule. Its types must be types, and both sides of an equation must have the stated type. *)
+  fun declareRule (section : string) (rule as { premises, subject, other, ty } : Rule)
+                  (theory as { typings, equations, sorts, theorems } : Theory) : Theory =
+    let
+      val sorts' = if section = "Formation" andalso not (List.exists (same ty) sorts) then sorts @ [ty] else sorts
+      val known = { typings = typings, equations = equations, sorts = sorts', theorems = theorems }
+      fun param ((x, a), ctx) = (checkIsType known ctx (rigid a); extend ctx x (rigid a))
+      fun premise (p as { name, params, ty }, ctx : Context) =
+        (distinctNames "the premise" (name :: List.map #name (#pars ctx));
+         distinctNames "the variable" (List.map #1 params);
+         checkIsType known (List.foldl param ctx params) (rigid ty);
+         { vars = [], pars = { name = name, params = List.map (fn (x, a) => (x, rigid a)) params, ty = rigid ty } :: #pars ctx })
+      val ctx = List.foldl premise { vars = [], pars = [] } premises
+      val _ = checkIsType known ctx (rigid ty)
+      (* [WHY] A name is a theorem or a symbol with rules, never both: its type must not change. *)
+      val _ = if List.exists (fn (n, _) => n = about rule) theorems
+              then raise ObtError (about rule ^ " is already a theorem") else ()
+    in
+      case other of
+          NONE => { typings = typings @ [rule], equations = equations, sorts = sorts', theorems = theorems }
+        | SOME u =>
+            (check known ctx (rigid subject) (rigid ty);
+             check known ctx (rigid u) (rigid ty);
+             case List.filter (fn m => not (List.exists (fn n => n = m) (metas subject))) (metas u) of
+                 [] => { typings = typings, equations = equations @ [rule], sorts = sorts', theorems = theorems }
+               | m :: _ => raise ObtError ("the right side uses " ^ m ^ ", which the left side does not determine"))
+    end
+
+  (* kind: "rule" (assumed) or "theorem" (proved from the rules above it) *)
+  type Verdict = { block : string, part : string, kind : string, problem : string option }
+
+  fun checkBlocks (blocks : Block list) : Verdict list =
+    let
+      fun attempt f theory = (steps := 0; (f theory, NONE)) handle ObtError m => (theory, SOME m)
+      fun block (TypeBlock (name, sections), (theory, out)) =
+            let
+              fun rule section (r, (i, th, vs)) =
+                let val (th', problem) = attempt (declareRule section r) th
+                in (i + 1, th', { block = name, part = section ^ " " ^ Int.toString i, kind = "rule", problem = problem } :: vs) end
+              fun sectionRules ((section, rules), (th, vs)) =
+                let val (_, th', vs') = List.foldl (rule section) (1, th, vs) rules in (th', vs') end
+            in List.foldl sectionRules (theory, out) sections end
+        | block (TheoremBlock (name, st, pr), (theory, out)) =
+            let
+              val ctx = { vars = [], pars = [] }
+              fun prove (th as { typings, equations, sorts, theorems } : Theory) =
+                (if List.exists (fn r => about r = name) (typings @ equations)
+                 then raise ObtError (name ^ " already has rules") else ();
+                 checkIsType th ctx st; check th ctx pr st;
+                 { typings = typings, equations = equations, sorts = sorts, theorems = (name, st) :: theorems })
+              val (theory', problem) = attempt prove theory
+            in (theory', { block = name, part = "Theorem", kind = "theorem", problem = problem } :: out) end
+    in List.rev (#2 (List.foldl block (empty, []) blocks)) end
+
+  (* ---- reader ---- *)
+
+  datatype Token = Word of string | Num of int | Mark of string
+
+  fun tokenize (text : string) : (Token * int) list =
+    let
+      fun isName c = Char.isAlphaNum c orelse c = #"_" orelse c = #"'"
+      fun skip (#"\n" :: cs) = #"\n" :: cs
+        | skip (_ :: cs) = skip cs
+        | skip [] = []
+      fun word acc (c :: cs) = if isName c then word (c :: acc) cs else (String.implode (List.rev acc), c :: cs)
+        | word acc [] = (String.implode (List.rev acc), [])
+      fun go _ [] = []
+        | go n (#"\n" :: cs) = go (n + 1) cs
+        | go n (#"#" :: cs) = go n (skip cs)
+        | go n (#":" :: #"=" :: cs) = (Mark ":=", n) :: go n cs
+        | go n (#"-" :: #">" :: cs) = (Mark "->", n) :: go n cs
+        | go n (#"=" :: #">" :: cs) = (Mark "=>", n) :: go n cs
+        | go n (#"|" :: #"-" :: cs) = (Mark "|-", n) :: go n cs
+        | go n (c :: cs) =
+            if Char.isSpace c then go n cs
+            else if Char.contains "():;.*=" c then (Mark (String.str c), n) :: go n cs
+            else if isName c then
+              let val (w, rest) = word [] (c :: cs)
+              in (if List.all Char.isDigit (String.explode w) then Num (valOf (Int.fromString w)) else Word w, n) :: go n rest end
+            else raise ObtError ("line " ^ Int.toString n ^ ": unexpected character " ^ String.str c)
+    in go 1 (String.explode text) end
+
+  (* vars: bound names. metas: the premises of the rule, with their numbers of arguments.
+     theorems: names that take no arguments of their own, so (name a) applies a function. *)
+  type Names = { vars : string list, metas : (string * int) list, theorems : string list }
+
+  fun read (text : string) : Block list =
+    let
+      val toks = ref (tokenize text)
+      fun peek () = case !toks of (t, _) :: _ => SOME t | [] => NONE
+      fun at k = if k < length (List.take (!toks, Int.min (k + 1, length (!toks)))) then SOME (#1 (List.nth (!toks, k))) else NONE
+      fun text' (SOME (Word w)) = w | text' (SOME (Num n)) = Int.toString n | text' (SOME (Mark m)) = m | text' NONE = "the end"
+      fun fail what =
+        raise ObtError ((case !toks of (_, n) :: _ => "line " ^ Int.toString n ^ ": " | [] => "") ^
+                        "expected " ^ what ^ ", found " ^ text' (peek ()))
+      fun advance () = toks := tl (!toks)
+      fun mark m = if peek () = SOME (Mark m) then advance () else fail m
+      fun keyword w = if peek () = SOME (Word w) then advance () else fail w
+      fun name () = case peek () of SOME (Word w) => (advance (); w) | _ => fail "a name"
+
+      fun bind xs ({ vars, metas, theorems } : Names) : Names = { vars = xs @ vars, metas = metas, theorems = theorems }
+      fun numeral 0 = Sym ("0", []) | numeral n = Sym ("succ", [([], numeral (n - 1))])
+      fun applied f [] = f
+        | applied f (a :: rest) = applied (Sym ("app", [([], f), ([], a)])) rest
+
+      fun term (names : Names) : Tm =
+        case peek () of
+            SOME (Num n) => (advance (); numeral n)
+          | SOME (Mark "(") => (advance (); let val t = inner names in mark ")"; t end)
+          | SOME (Word w) => (advance (); word names w)
+          | _ => fail "a term"
+
+      (* a name that is not the head of ( ... ) *)
+      and word (names as { vars, metas, ... } : Names) w =
+        if List.exists (fn x => x = w) vars then Var w
+        else case List.find (fn (m, _) => m = w) metas of
+                 SOME (_, 0) => Meta (w, [])
+               | SOME (_, n) => raise ObtError ("'" ^ w ^ "' has " ^ Int.toString n ^ " argument(s): write (" ^ w ^ " ...)")
+               | NONE => Sym (w, [])
+
+      and arguments names =
+        case peek () of
+            SOME (Mark ")") => []
+          | _ => let val a = argument names in a :: arguments names end
+
+      (* (x. y. t), or t *)
+      and argument names =
+        case (peek (), at 1, at 2) of
+            (SOME (Mark "("), SOME (Word _), SOME (Mark ".")) =>
+              let val _ = advance () val a = abstraction names val _ = mark ")" in a end
+          | _ => ([], term names)
+
+      and abstraction names =
+        case (peek (), at 1) of
+            (SOME (Word x), SOME (Mark ".")) =>
+              let val _ = (advance (); advance ()) val (xs, t) = abstraction (bind [x] names)
+              in distinctNames "the variable" (x :: xs); (x :: xs, t) end
+          | _ => ([], openTerm names)
+
+      (* [WHY] The parentheses of (x. t) also close t, so t is read with or without its own. *)
+      and openTerm names =
+        case (peek (), at 1) of
+            (SOME (Word _), SOME (Mark ")")) => term names
+          | (SOME (Word _), _) => inner names
+          | _ => term names
+
+      and inner (names as { vars, metas, theorems } : Names) =
+        let
+          fun plain args = List.map (fn ([], t) => t | _ => fail "an argument without a bound name") args
+          fun function () = let val f = term names in applied f (plain (arguments names)) end
+          fun form w =
+            case (at 1, at 2, at 3) of
+                (SOME (Mark "("), SOME (Word x), SOME (Mark ":")) =>      (* W (x : A) -> t *)
+                  let
+                    val _ = (advance (); advance (); advance (); advance ())
+                    val a = term names
+                    val _ = mark ")"
+                    val _ = case peek () of
+                                SOME (Mark m) => if List.exists (fn s => s = m) ["->", "=>", "*"] then advance () else fail "->, => or *"
+                              | _ => fail "->, => or *"
+                  in Sym (w, [([], a), ([x], term (bind [x] names))]) end
+              | _ => (advance (); Sym (w, arguments names))
+        in
+          case peek () of
+                SOME (Word w) =>
+                  if List.exists (fn x => x = w) (vars @ theorems) then function ()
+                  else
+                    (case List.find (fn (m, _) => m = w) metas of
+                         SOME (_, 0) => function ()
+                       | SOME (_, n) =>
+                           let val _ = advance () val args = plain (arguments names)
+                           in if length args < n then fail (Int.toString n ^ " argument(s) of " ^ w)
+                              else applied (Meta (w, List.take (args, n))) (List.drop (args, n)) end
+                       | NONE => form w)
+              | _ => function ()
+        end
+
+      (* ( NAME { ( x : A ) } : term ) *)
+      fun premises (names : Names) : Premise list * Names =
+        let
+          fun isPremise () =
+            case (peek (), at 1, at 2) of
+                (SOME (Mark "("), SOME (Word _), SOME (Mark ":")) => true
+              | (SOME (Mark "("), SOME (Word _), SOME (Mark "(")) =>
+                  (case (at 3, at 4) of (SOME (Word _), SOME (Mark ":")) =>
+                     (* a premise, unless it is a form such as (Pi (x : A) -> ...) *)
+                     let
+                       fun close k d = case at k of
+                           SOME (Mark "(") => close (k + 1) (d + 1)
+                         | SOME (Mark ")") => if d = 1 then k + 1 else close (k + 1) (d - 1)
+                         | NONE => k
+                         | _ => close (k + 1) d
+                       fun after k = case at k of
+                           SOME (Mark "(") => after (close k 0)
+                         | SOME (Mark ":") => true
+                         | _ => false
+                     in after 2 end
+                   | _ => false)
+              | _ => false
+          fun params names =
+            if peek () = SOME (Mark "(") then
+              let val _ = advance () val x = name () val _ = mark ":" val a = term names val _ = mark ")"
+                  val (ps, names') = params (bind [x] names)
+              in ((x, a) :: ps, names') end
+            else ([], names)
+        in
+          if isPremise () then
+            let
+              val _ = advance ()
+              val m = name ()
+              val (ps, inside) = params names
+              val _ = mark ":"
+              val a = term inside
+              val _ = mark ")"
+              val { vars, metas, theorems } = names
+              val (rest, names') = premises { vars = vars, metas = (m, length ps) :: metas, theorems = theorems }
+            in ({ name = m, params = ps, ty = a } :: rest, names') end
+          else ([], names)
+        end
+
+      fun rule shared names : Rule =
+        let
+          val (ps, names') = premises names
+          val _ = if null ps then () else mark "|-"
+          val t = term names'
+          val other = if peek () = SOME (Mark "=") then (advance (); SOME (term names')) else NONE
+          val _ = mark ":"
+          val a = term names'
+          val _ = mark ";"
+        in { premises = shared @ ps, subject = t, other = other, ty = a } end
+
+      val headings = ["Formation", "Introduction", "Elimination", "Computation", "Uniqueness"]
+      fun heading () = case peek () of SOME (Word w) => List.exists (fn h => h = w) headings | _ => false
+
+      fun typeBlock theorems =
+        let
+          val _ = keyword "Type"
+          val n = name ()
+          val (shared, names) = premises { vars = [], metas = [], theorems = theorems }
+          fun rules () = if heading () orelse peek () = SOME (Word "End") then [] else let val r = rule shared names in r :: rules () end
+          fun sections () = if heading () then let val h = name () val rs = rules () in (h, rs) :: sections () end else []
+          val ss = sections ()
+          val _ = (keyword "End"; mark ";")
+          fun order (h, rs) = List.app (fn { other, ... } : Rule =>
+            if isSome other <> (h = "Computation" orelse h = "Uniqueness")
+            then raise ObtError (n ^ ", " ^ h ^ ": " ^ (if isSome other then "expected t : A, not an equation" else "expected an equation, t = u : A"))
+            else ()) rs
+          val _ = List.app order ss
+        in TypeBlock (n, ss) end
+
+      fun blocks theorems =
+        case peek () of
+            NONE => []
+          | SOME (Word "Type") => let val b = typeBlock theorems in b :: blocks theorems end
+          | SOME (Word "Thm") =>
+              let
+                val _ = advance ()
+                val n = name ()
+                val _ = if List.exists (fn m => m = n) theorems then raise ObtError ("theorem " ^ n ^ " is declared twice") else ()
+                val names = { vars = [], metas = [], theorems = theorems }
+                val _ = mark ":"
+                val st = term names
+                val _ = mark ":="
+                val pr = term names
+                val _ = mark ";"
+              in TheoremBlock (n, st, pr) :: blocks (n :: theorems) end
+          | _ => fail "Type or Thm"
+    in blocks [] end
+end;
