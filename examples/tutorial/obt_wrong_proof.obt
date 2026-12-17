@@ -1,0 +1,18 @@
+# examples/tutorial/obt_wrong_proof.obt: the rules do not prove this theorem.
+
+Type Switch
+  Formation
+    Switch : type ;
+  Introduction
+    on : Switch ;
+    off : Switch ;
+End ;
+
+Type Same (A : type)
+  Formation
+    (x : A) (y : A) |- (Same A x y) : type ;
+  Introduction
+    (x : A) |- (same x) : (Same A x x) ;
+End ;
+
+Thm wrong : (Same Switch on off) := (same on) ;

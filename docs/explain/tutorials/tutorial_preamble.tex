@@ -2,6 +2,9 @@
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
 \usepackage{lmodern}
+% options such as --json keep both hyphens in typewriter text
+\usepackage{microtype}
+\DisableLigatures[-]{family = tt*}
 \usepackage[margin=2cm]{geometry}
 \usepackage{enumitem}
 \usepackage{booktabs}
@@ -17,6 +20,8 @@
 \lstdefinestyle{output}{style=base, backgroundcolor=\color{green!4}, rulecolor=\color{green!30}}
 \lstdefinestyle{nbg}{style=base, morekeywords={theorem,formula,theory,forall,exists,fn,Lam,tapp,
   pair,fst,snd,inl,inr,case,of,pack,unpack,as,in_let,abort,lem,refl,sym,trans,compr,Set,Bot,Top},
-  keywordstyle=\bfseries, morecomment=[s]{(*}{*)}, commentstyle=\color{black!55}}
+  keywordstyle=\bfseries, morecomment=[s]{(*}{*)}, morecomment=[l]{\#}, commentstyle=\color{black!55}}
+\lstdefinestyle{obt}{style=base, morekeywords={Type,Thm,Axm,End,Formation,Introduction,Elimination,
+  Computation,Uniqueness}, keywordstyle=\bfseries, morecomment=[l]{\#}, commentstyle=\color{black!55}}
 \lstdefinestyle{sml}{style=base, language=ML, keywordstyle=\bfseries, commentstyle=\color{black!55}}
 \sloppy

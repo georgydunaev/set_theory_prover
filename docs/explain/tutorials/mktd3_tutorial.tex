@@ -49,7 +49,9 @@ theorem t_self : forall (z:Class). forall (A:Class). z in A -> z in A =
 theorem t_and_swap (z A B : Class) (h : z in A /\ z in B) : z in B /\ z in A =
   pair(snd(h), fst(h));
 \end{lstlisting}
-A file begins with the name of its theory. A declaration reads \texttt{theorem \emph{name} : \emph{formula} = \emph{proof};}.
+A file begins with the name of its theory, which decides what the file may say: \texttt{NBGT},
+\texttt{BASE}, \texttt{MKTD1}, \texttt{MKTD2}, \texttt{MKTD3}, \texttt{ZFCT} (theorems about sets only), or a part of one of
+them, such as \texttt{NBG\_Predicative}. A declaration reads \texttt{theorem \emph{name} : \emph{formula} = \emph{proof};}.
 \texttt{Lam (z:Class) => \ldots} proves ``for all classes $z$'', \texttt{fn (h : P) => \ldots}
 proves ``$P$ implies \ldots'' and names the assumption \texttt{h}. The second theorem is
 written in the short form: the names before the colon stand both for the \texttt{forall} and

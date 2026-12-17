@@ -1,0 +1,31 @@
+# examples/tutorial/obt_first_steps.obt: two types and three theorems from their rules.
+
+# Switch has two elements; flip exchanges them.
+Type Switch
+  Formation
+    Switch : type ;
+  Introduction
+    on : Switch ;
+    off : Switch ;
+  Elimination
+    (s : Switch) |- (flip s) : Switch ;
+  Computation
+    (flip on) = off : Switch ;
+    (flip off) = on : Switch ;
+End ;
+
+# (Same A x y): x and y are equal elements of A
+Type Same (A : type)
+  Formation
+    (x : A) (y : A) |- (Same A x y) : type ;
+  Introduction
+    (x : A) |- (same x) : (Same A x x) ;
+End ;
+
+Thm flip_on : (Same Switch (flip on) off) := (same off) ;
+
+Thm flip_twice : (Same Switch (flip (flip on)) on) := (same on) ;
+
+Axm some_switch : Switch ;
+
+Thm reflexive : (Same Switch some_switch some_switch) := (same some_switch) ;

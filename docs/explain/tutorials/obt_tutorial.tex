@@ -1,0 +1,138 @@
+% docs/explain/tutorials/obt_tutorial.tex -- a short practical tutorial for theory files (.obt).
+% Build: bash tools/build_tutorials.sh   (PDF next to this file)
+% The examples are examples/tutorial/obt_*.obt; the outputs shown were produced by the commands
+% next to them (see the [WHY] note in tools/build_tutorials.sh).
+\documentclass[10pt,a4paper]{article}
+\input{tutorial_preamble}
+\title{Theory files in half an hour\\\large Types defined by their rules, in \texttt{.obt} files}
+\date{}
+\begin{document}
+\maketitle
+\vspace{-2em}
+
+\section*{What you get}
+A \texttt{.obt} file is a complete small theory in plain text. It says what its types are, by their
+rules, and proves theorems from these rules.
+\begin{itemize}[nosep]
+\item The checker knows no type. \texttt{Pi}, \texttt{Nat} or \texttt{Class} mean what the file says.
+\item The rules are \emph{assumed}; the theorems are \emph{proved} from them.
+\item If the rules contradict each other, everything can be proved. The checker does not notice this:
+the rules are yours to justify.
+\end{itemize}
+A \texttt{.nbg} file is the other format: it names a theory whose types are built in, and a kernel
+checks it (\texttt{mktd3\_tutorial.pdf}).
+
+\section{A first file}
+\texttt{examples/tutorial/obt\_first\_steps.obt} begins with a type of two elements.
+\lstinputlisting[style=obt, firstline=3, lastline=15]{../../../examples/tutorial/obt_first_steps.obt}
+A rule reads \emph{premises} \texttt{|-} \emph{conclusion}\texttt{;}. Without premises the conclusion
+stands alone. A conclusion is one of:
+
+\smallskip
+{\small\begin{tabular}{@{}ll@{}}
+\texttt{A : type} & \texttt{A} is a type\\
+\texttt{t : A} & \texttt{t} is an element of \texttt{A}\\
+\texttt{t = u : A} & \texttt{t} computes to \texttt{u}\\
+\end{tabular}}
+
+\smallskip
+The five headings are the usual kinds of rules. All of them are useful, none is required.
+
+\smallskip
+{\small\begin{tabular}{@{}ll@{}}
+\toprule
+heading & says\\
+\midrule
+\texttt{Formation} & when the type exists\\
+\texttt{Introduction} & how its elements are made\\
+\texttt{Elimination} & how its elements are used\\
+\texttt{Computation} & what using a made element gives\\
+\texttt{Uniqueness} & that every element is a made one\\
+\bottomrule
+\end{tabular}}
+
+\smallskip
+The rest of the file adds equality and proves theorems.
+\lstinputlisting[style=obt, firstline=17]{../../../examples/tutorial/obt_first_steps.obt}
+Premises after the name of a type, here \texttt{(A : type)}, belong to all its rules. A theorem is
+\texttt{Thm} \emph{name} \texttt{:} \emph{statement} \texttt{:=} \emph{proof}\texttt{;}. The proof of
+\texttt{flip\_on} is \texttt{(same off)}, because \texttt{(flip on)} computes to \texttt{off}.
+\texttt{Axm} assumes a statement without a proof. Check the file:
+\begin{lstlisting}[style=shell]
+./obelisk compile examples/tutorial/obt_first_steps.obt
+\end{lstlisting}
+\input{out_obt_pass}
+
+\section{When a proof is wrong}
+Without a computation rule nothing makes \texttt{on} and \texttt{off} equal:
+\begin{lstlisting}[style=obt]
+Thm wrong : (Same Switch on off) := (same on) ;
+\end{lstlisting}
+\begin{lstlisting}[style=shell]
+./obelisk compile examples/tutorial/obt_wrong_proof.obt
+\end{lstlisting}
+\input{out_obt_fail}
+A rejected theorem is not used by the later ones.
+
+\section{Types that depend on elements}
+A premise can itself have parameters, and an argument can bind names. These are the functions:
+\begin{lstlisting}[style=obt]
+Type Pi (A : type) (B(x : A) : type)
+  Formation
+    (Pi (x : A) -> (B x)) : type ;
+  Introduction
+    (b(x : A) : (B x))
+      |- (fn (x : A) => (b x)) : (Pi (x : A) -> (B x)) ;
+  Elimination
+    (f : (Pi (x : A) -> (B x))) (a : A)
+      |- (f a) : (B a) ;
+  Computation
+    (b(x : A) : (B x)) (a : A)
+      |- ((fn (x : A) => (b x)) a) = (b a) : (B a) ;
+End ;
+\end{lstlisting}
+{\small\begin{tabular}{@{}ll@{}}
+\texttt{(B(x : A) : type)} & for every \texttt{x} in \texttt{A} there is a type \texttt{(B x)}\\
+\texttt{(W (x : A) -> t)} & a form that binds \texttt{x} in \texttt{t}; also with \texttt{=>} or \texttt{*}\\
+\texttt{(x. y. t)} & an argument \texttt{t} in which \texttt{x} and \texttt{y} are bound\\
+\texttt{(f a)} & the function \texttt{f} applied to \texttt{a}, when \texttt{f} is not a symbol with rules\\
+\texttt{2} & short for \texttt{(succ (succ 0))}\\
+\texttt{(P : Prop) |- P : type ;} & a formation rule: every element of \texttt{Prop} is a type\\
+\end{tabular}}
+
+\smallskip
+\texttt{program/obt/zfct.obt} is a whole set theory, ZFC with Tarski's axiom, with its logic.
+\texttt{program/obt/types.obt} declares functions, pairs, numbers, sums and equality, and proves
+\texttt{n + 0 = n} by induction.
+
+\section{Reading a file}
+A \texttt{.obt} file has no line numbers, colours or symbols of its own; the viewer adds them.
+\begin{lstlisting}[style=shell]
+./obelisk view FILE.obt                      # in the terminal
+./obelisk view FILE.obt --html PAGE.html     # as a page for the browser
+\end{lstlisting}
+\texttt{--ascii} shows \texttt{Pi} and \texttt{|-} as they are written, \texttt{--no-numbers} leaves the
+line numbers out.
+
+\section{From \texttt{.nbg} to \texttt{.obt}}
+Theorems that a kernel has checked can be written as a theory file. The file contains the rules of the
+types and constants that the theorems use, and is then checked by these rules alone.
+\begin{lstlisting}[style=shell]
+./obelisk obt examples/tutorial/mktd3_first_steps.nbg -o build/first_steps.obt
+\end{lstlisting}
+\input{out_obt_generated}
+One of its theorems, an element of \texttt{A} $\cap$ \texttt{B} lies in \texttt{A}:
+\begin{lstlisting}[style=obt]
+  := (fn (A : Class) =>
+       (fn (B : Class) =>
+         (fn (z : Class) =>
+           (fn (h : (In z (Kappa (fn (x : Class) => (Sigma (_ : (In x A)) * (In x B)))))) =>
+             (fst (snd h)))))) ;
+\end{lstlisting}
+\texttt{(Kappa P)} is the class of the sets with \texttt{P}, and \texttt{(Sigma (\_ : P) * Q)} is
+\emph{P and Q}. \texttt{examples/obt/} has the \texttt{.nbg} examples in this form.
+
+\section*{Where to go next}
+The grammar and what exactly is checked: \texttt{program/obt/obt\_checker.ML.dev.md}. The checker itself
+is one file that loads nothing else: \texttt{program/obt/obt\_checker.ML}.
+\end{document}

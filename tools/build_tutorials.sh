@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# set_theory_prover/tools/build_tutorials.sh -- build docs/explain/tutorials/{nbgt,base,mktd1,mktd2,mktd3}_tutorial.pdf.
+# set_theory_prover/tools/build_tutorials.sh -- build docs/explain/tutorials/{nbgt,base,mktd1,mktd2,mktd3,obt}_tutorial.pdf.
 #
 #   bash tools/build_tutorials.sh            # run the examples, then typeset the PDFs
 #   bash tools/build_tutorials.sh --no-run   # typeset only, with the outputs captured last time
@@ -41,6 +41,11 @@ if [ "${1:-}" != --no-run ]; then
   capture mktd2_pass ./obelisk compile --strict examples/tutorial/mktd3_first_steps.nbg
   capture mktd2_records ./obelisk strict thm_natws_induction thm_d01 thm_natw_induction thm_small_identity_by_large
   capture mktd3_fail ./obelisk compile examples/tutorial/mktd3_wrong_proof.nbg
+  capture obt_pass ./obelisk compile examples/tutorial/obt_first_steps.obt
+  capture obt_fail ./obelisk compile examples/tutorial/obt_wrong_proof.obt
+  capture obt_generated ./obelisk obt examples/tutorial/mktd3_first_steps.nbg -o build/first_steps.obt
+  # [WHY] The first check after a change of program/ saves a heap and prints its progress, so run it once before.
+  (cd "${REPO}" && bash tools/mktd1_check.sh examples/tutorial/mktd1_first_steps.ML) >/dev/null 2>&1
   capture mktd1_pass bash tools/mktd1_check.sh examples/tutorial/mktd1_first_steps.ML
   capture mktd1_fail bash tools/mktd1_check.sh examples/tutorial/mktd1_wrong_proof.ML
   for s in nbgt base; do
@@ -49,7 +54,7 @@ if [ "${1:-}" != --no-run ]; then
 fi
 
 status=0
-for m in nbgt_tutorial base_tutorial mktd1_tutorial mktd2_tutorial mktd3_tutorial; do
+for m in nbgt_tutorial base_tutorial mktd1_tutorial mktd2_tutorial mktd3_tutorial obt_tutorial; do
   (cd "${T}" && for pass in 1 2; do
      timeout 100 pdflatex -interaction=nonstopmode -halt-on-error "${m}.tex" > "${m}.build.log" 2>&1 || exit 1
    done) && echo "built docs/explain/tutorials/${m}.pdf ($(pdfinfo "${T}/${m}.pdf" 2>/dev/null | sed -n 's/^Pages: *//p') pages)" \
