@@ -1901,6 +1901,7 @@ val _ = CheckSelection.useIfNeeded "mktd1/library/von_neumann_stages.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/set_rank.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/class_universe_stages.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/card_order_choice.ML";
+val _ = CheckSelection.useIfNeeded "mktd1/library/tightness_from_union.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/ordinal_arithmetic_iteration.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/ordinal_arithmetic_sum.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/m_type_corecursion.ML";

@@ -2268,6 +2268,7 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_universal_tightness_iff_proper_class_injections", checked_class_law "Tightness of V in terms of injections into proper classes" thm_universal_tightness_iff_proper_class_injections),
   ("thm_universal_tightness_implies_ordinal_injection", checked_class_law "Tightness of V gives an injection of all sets into the ordinals" thm_universal_tightness_implies_ordinal_injection),
   ("thm_tightness_implies_union", checked_class_law "Tightness of V gives the union axiom, without Tarski's axiom" thm_tightness_implies_union),
+  ("thm_union_iff_tightness", checked_class_law "The union axiom and the tightness of V are equivalent, without Tarski's axiom" thm_union_iff_tightness),
   ("thm_epsilon_induction_iff_regularity", checked_class_law ("Regularity is equivalent to " ^ g_element_of ^ "-induction") thm_epsilon_induction_iff_regularity),
   ("thm_regularity", checked_class_law "Regularity: every nonempty class has a member disjoint from it" thm_regularity),
   ("thm_ordinals_cardinal",          on_card_thm_entry),

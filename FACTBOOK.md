@@ -184,7 +184,7 @@ axioms, definitions and logical rules belong to 𝒯; only the reflection rules 
   Tarski's axiom or a substitute: `thm_size_limitation` compares `|X|` with `|V|`, and `|V| = On` when V injects into no
   ordinal, so without `TarskiAx` the other class axioms do not prove it (countermodel on paper:
   `docs/explain/papers/math/union_and_size.tex`). If V is tight, meaning that every proper class admits an injection from V, it
-  follows without `TarskiAx` (`thm_tightness_implies_union`). Levy's proof
+  follows without `TarskiAx` (`thm_tightness_implies_union`), and conversely (`thm_union_iff_tightness`). Levy's proof
   (`foundations/080_azriel_levi_union_thm.tex`, `thm:unionisset`) starts from such a stronger size axiom.
 - Defined binders (D11 option 2, 2026-12-03). Besides the primitive
   binders ∀, ∃, `{x | ·}` and ε, a binder is a *binder symbol* (`TpBinder` for a formula binder,

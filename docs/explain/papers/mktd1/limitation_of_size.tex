@@ -31,7 +31,7 @@ The strong form does, by a proof with very few axioms. The kernel has checked it
 \sourcefile{program/mktd1/library/union_from_tightness.ML}{union\_from\_tightness.ML}. Besides propositional and quantifier logic
 it uses the axioms \code{axm\_class\_comprehension}, \code{axm\_left\_in\_sound},
 \code{axm\_right\_in\_sound}, \code{axm\_heredity} and \code{axm\_pair\_set}. It does not use power set, choice,
-$\in$-induction, infinity, the cardinal form or Tarski's axiom. That conversely the union axiom gives tightness is proved in [U] on paper, not in the kernel.
+$\in$-induction, infinity, the cardinal form or Tarski's axiom. That conversely the union axiom gives tightness is proved in [U]. The kernel has checked the equivalence, \kernelthm{thm_union_iff_tightness}, also without Tarski's axiom; this direction uses power sets and global choice.
 
 \section{Consequences for the system}
 
