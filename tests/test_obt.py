@@ -261,6 +261,23 @@ class TestForallAndPi(unittest.TestCase):
             "(Forall (Q : (Pi (x : Class) -> prop)) -> (Forall (a : Class) -> (Forall (h : (Q a)) -> (Exists (x : Class) * (Q x)))))"
             " := (fn (Q : (Pi (x : Class) -> prop)) => (fn (a : Class) => (fn (h : (Q a)) =>"
             " (fn (C : prop) => (fn (k : (Forall (x : Class) -> (Forall (h : (Q x)) -> C))) => (k a h))))))", True),
+        "exists_by_its_introduction": (
+            "(Forall (Q : (Pi (x : Class) -> prop)) -> (Forall (a : Class) -> (Forall (h : (Q a)) -> (Exists (x : Class) * (Q x)))))"
+            " := (fn (Q : (Pi (x : Class) -> prop)) => (fn (a : Class) => (fn (h : (Q a)) => (exists_intro (x. (Q x)) a h))))", True),
+        "exists_by_its_elimination": (
+            "(Forall (Q : (Pi (x : Class) -> prop)) -> (Forall (e : (Exists (x : Class) * (Q x))) -> (Exists (y : Class) * (Q y))))"
+            " := (fn (Q : (Pi (x : Class) -> prop)) => (fn (e : (Exists (x : Class) * (Q x))) =>"
+            " (exists_elim (x. h. (exists_intro (y. (Q y)) x h)) e)))", True),
+        "exists_elim_gives_no_witness": (
+            "(Pi (e : (Exists (x : Class) * (Forall (P : prop) -> P))) -> Class)"
+            " := (fn (e : (Exists (x : Class) * (Forall (P : prop) -> P))) => (exists_elim (x. h. x) e))", False),
+        "sigma_uniqueness": (
+            "(Forall (p : (Sigma (x : Class) * Class)) -> (Id (Sigma (x : Class) * Class) (pair (x. Class) (fst p) (snd p)) p))"
+            " := (fn (p : (Sigma (x : Class) * Class)) => (refl p))", True),
+        "exists_uniqueness": (
+            "(Forall (Q : (Pi (x : Class) -> prop)) -> (Forall (e : (Exists (x : Class) * (Q x))) ->"
+            " (Id (Exists (x : Class) * (Q x)) (exists_elim (x. h. (exists_intro (y. (Q y)) x h)) e) e)))"
+            " := (fn (Q : (Pi (x : Class) -> prop)) => (fn (e : (Exists (x : Class) * (Q x))) => (refl e)))", True),
         "exists_gives_no_witness": (
             "(Pi (e : (Exists (x : Class) * (Forall (P : prop) -> P))) -> Class)"
             " := (fn (e : (Exists (x : Class) * (Forall (P : prop) -> P))) => (fst e))", False),

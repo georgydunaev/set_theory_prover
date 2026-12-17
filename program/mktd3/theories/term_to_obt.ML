@@ -52,7 +52,7 @@ struct
   (* ---- names ---- *)
 
   val keywords = ["Type", "Thm", "Axm", "End", "Formation", "Introduction", "Elimination", "Computation",
-                  "Uniqueness", "type", "prop", "Class", "Forall", "Pi", "And", "Exists", "Sigma", "Id", "fn", "app", "pair", "fst", "snd",
+                  "Uniqueness", "type", "prop", "Class", "Forall", "Pi", "And", "Exists", "exists_intro", "exists_elim", "Sigma", "Id", "fn", "app", "pair", "fst", "snd",
                   "refl", "transport", "SetSort", "Nat", "succ", "nat_rec", "Sum", "inl", "inr", "sum_rec",
                   "List", "nil", "cons", "list_rec", "Tree", "leaf", "branch", "tree_rec", "W", "sup", "w_rec", "w_ind"]
   fun member x xs = List.exists (fn y => y = x) xs
