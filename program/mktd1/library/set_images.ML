@@ -125,7 +125,7 @@ fun functionGraph base D term setAt =
   in {graph=graph, cf=cf, value=value, inDomain=inDomain, fromDomain=fromDomain,
       pairAt=pairAt, decompose=decompose, pureGraph=pureGraph} end
 
-fun injection base D C term range injective =
+fun injectionCore base D C term range injective =
   let
     val {graph,cf,value,inDomain,fromDomain,...} =
       functionGraph base D term (fn m => in_set (range m))
@@ -154,6 +154,30 @@ fun injection base D C term range injective =
     val result = unf def_card_lesseq_cert [D,C]
     val mapping = bwd (unf def_class_map_cert [graph,D,C]) (andI (andI cf exactDomain) (subI im C nv bounded))
   in bwd result (exI (rhs result) graph (andI mapping inj)) end
+
+(* D injects into C by the map u |-> term u.  range and injective are proved once, at fresh points, and
+   enter the graph construction as two hypotheses: proof terms are trees, and the construction uses
+   them several times, so nested injections would multiply them. *)
+fun injection base D C term range injective =
+  let
+    val uv = DefGen.fresh_var () and wv = DefGen.fresh_var ()
+    val u = EVar uv and w = EVar wv
+    fun name m = #1 (dest_in (concl m))
+    val ranges = allI uv (impI (range (hyp (In u D :: base) (In u D))))
+    val g1 = In u D :: base
+    val g2 = In w D :: g1
+    val same = Eq (term u) (term w)
+    val g3 = same :: g2
+    val cancels = allI uv (allI wv (impI (impI (impI
+      (injective (hyp g3 (In u D)) (hyp g3 (In w D)) (hyp g3 same))))))
+    val R = concl ranges and I = concl cancels
+    val g = I :: R :: base
+    val core = injectionCore g D C term
+      (fn m => use (allE (lift (gl_of m) (hyp g R)) [name m]) m)
+      (fn one => fn two => fn eq =>
+        let fun at th = lift (gl_of eq) th
+        in use (use (use (allE (at (hyp g I)) [name one,name two]) (at one)) (at two)) eq end)
+  in use (use (impI (impI core)) ranges) cancels end
 
 val comparisonByExtension =
   let

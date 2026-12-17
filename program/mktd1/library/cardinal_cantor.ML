@@ -6,22 +6,11 @@ local
 in
   (* Injection of D into C given by a term, from
        range   : fn u => fn m => ..   with m : u in D          |- term u in C
-       cancel  : fn u => fn v => fn mu => fn mv => fn same => ..       |- u = v
-     Both are proved once at fresh points, so the binders of the library graph cannot clash with
-     binders of the term. *)
+       cancel  : fn u => fn v => fn mu => fn mv => fn same => ..       |- u = v *)
   fun injection base D C term range cancel =
-    let
-      val uv = DefGen.fresh_var () and vv = DefGen.fresh_var ()
-      val u = EVar uv and v = EVar vv
-      val ranges = allI uv (suppose base (In u D) (fn m => range u m))
-      val cancels = allI uv (allI vv (suppose base (In u D) (fn mu =>
-        suppose (gl_of mu) (In v D) (fn mv => suppose (gl_of mv) (Eq (term u) (term v)) (fn same =>
-          cancel u v (at mu same) (at mv same) same)))))
-      fun name m = #1 (dest_in (concl m))
-    in classInjectionGraph base D C term (fn m => use (allE (at ranges m) [name m]) m)
-         (fn mu => fn mv => fn same =>
-           use (use (use (allE (at cancels same) [name mu,name mv]) (at mu same)) (at mv same)) same)
-    end
+    let fun name m = #1 (dest_in (concl m))
+    in classInjectionGraph base D C term (fn m => range (name m) m)
+         (fn mu => fn mv => fn same => cancel (name mu) (name mv) mu mv same) end
   (* setA : A set  ==>  {A} set *)
   fun singletonSet setA =
     let
