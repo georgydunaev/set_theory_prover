@@ -18,7 +18,7 @@
 #      name and a second statement under a taken name are rejected
 #   3. MKTD3 chain loads: all theorem records, context well-formedness, eliminable postulates,
 #      nbg_compiler, variant_bridge
-#   3b. MKTD3 assistant (higher_order_assistant.ML): .nbg programs, bridge, TProp cross-check
+#   3b. MKTD3 assistant (mktd3/assistant.ML): .nbg programs, bridge, TProp cross-check
 #   3c. MKTD3 theory export reads back to the same statements and proofs (PLAN 11 step 2, #8420)
 #   4. MKTD3 formation-rule slice (tests/sml_slices/slice_e_mktd3_formation_rules.ML)
 #   5. regenerate docs/generated/MKTD3_AXIOM_FOOTPRINT.txt (fails only if the generator fails)

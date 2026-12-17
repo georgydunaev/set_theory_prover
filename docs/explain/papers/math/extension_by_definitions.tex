@@ -152,4 +152,31 @@ Now use induction on the derivation. The rule for the constant $d$ becomes $\Gam
 \end{proof}
 
 A definition with parameters is the case in which $b$ is a $\lambda$-term.
+
+\subsection*{Restrictions on where symbols occur}
+
+\MKTDtwo{} uses these rules and in addition restricts where an expression of certain types may stand, so that every
+term denotes a set or a class. (\MKTDthree{} has no such restriction.) The restrictions are not schemas that commute
+with replacing a constant by a term, so the theorem says nothing about them. Let $d:A:=b$ be a definition that satisfies them, and let $e$
+satisfy them.
+
+\begin{enumerate}
+\item \emph{A function or a data function type needs a domain whose elements are sets.} The elements of $\ab{Nat}$ are sets, those of $\ab{Class}$ are not. The
+test of a domain unfolds definitions itself, so the domains in $e$ pass after unfolding. But $b$ may be a
+$\lambda$-term over $\ab{Class}$, which is allowed only as the definition of a symbol. Let
+$Q:(\ab{Class}\to\ab{Prop})\to\ab{Prop}$ be a predicate symbol whose argument is a predicate symbol, and
+\[d:\ab{Class}\to\ab{Class}\to\ab{Prop}:=\lambda x.\lambda y.\,R\,y\,x.\]
+The checker accepts $Q\,(d\,c)$ and \emph{refuses} its unfolding $Q\,((\lambda x.\lambda y.\,R\,y\,x)\,c)$: in an application of a
+$\lambda$-term only the binders that receive an argument are parameters, and $\lambda y$ receives none. It accepts $Q\,(\lambda y.\,R\,y\,c)$, the result
+of the $\beta$-step.
+\item \emph{An arity of a $\ab{W}$-type is a small type.} This is preserved. If the family is $d$ itself, then $d:D\to\ab{SmallType}\,m$,
+and the body of $b$ was accepted at the type $\ab{SmallType}\,m$ by the same test of smallness. Otherwise the test looks at a type in which $d$ occurs, and it unfolds definitions itself.
+\item \emph{$\ab{LargeType}\,i$ does not occur in a term.} This is preserved, as it does not occur in $b$ outside the domains of
+parameters. A parameter of $b$ that receives an argument is not a subterm of the result in the sense of the checker.
+\item \emph{A symbol is not a value.} An occurrence of $d$ as a value is allowed only if $A$ is the type of values. The term $b$ has the same type, and the type of an application of $d$ does not change when $d$ is unfolded. So this is preserved.
+\end{enumerate}
+
+So unfolding alone does not respect the first restriction, when a definition with several parameters is applied to some of them
+and the result is the argument of a symbol. The refused term and the accepted one are convertible, and the theorem above
+holds for both in \MKTDthree{}. We do not prove that contracting the new $\beta$-redexes is always enough.
 \end{document}

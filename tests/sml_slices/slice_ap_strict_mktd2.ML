@@ -9,7 +9,9 @@ structure SliceAP =
 struct
   open DependentSyntax DependentEval DependentTypeChecker
   (* the W data constants (with the strict variants, #8231) and one predicate symbol Pr *)
-  val ctx = [("A", SmallUniverse 0), ("Pr", Pi ("_", TClass, TProp))] @
+  val ctx = [("A", SmallUniverse 0), ("Pr", Pi ("_", TClass, TProp)), ("c", TClass),
+             ("Rel", Pi ("_", TClass, Pi ("_", TClass, TProp))),
+             ("OfPred", Pi ("_", Pi ("_", TClass, TProp), TProp))] @
             List.mapPartial (fn DefTerm (c, ty, _) => SOME (c, ty) | _ => NONE) definitionTable
   fun arrow (a, b) = Pi ("_", a, b)
   fun liberal t = (ignore (infer ctx t); true) handle TypeError _ => false
@@ -39,6 +41,12 @@ struct
     ("type parameter after a data binder rejected (R5)", schemaRejected (Pi ("n", TNat, Pi ("X", Universe 0, Var "X")))),
     ("W arity Class rejected (R4)", rejected (TW (TNat, Lam ("n", TNat, TClass)))),
     ("W arity Set rejected: set-elemented is not enough (R4)", rejected (TW (TNat, Lam ("n", TNat, TSet)))),
+    (* docs/explain/papers/math/extension_by_definitions.tex: unfolding a symbol that is applied to
+       some of its arguments leaves a function over Class, until the beta step is done *)
+    ("R7: a partly applied symbol as a symbol argument", strict (App (Const "OfPred", App (Const "Rel", Const "c")))),
+    ("R1: the same with the symbol unfolded is rejected",
+       rejected (App (Const "OfPred", App (Lam ("x", TClass, Lam ("y", TClass, App (App (Const "Rel", Var "y"), Var "x"))), Const "c")))),
+    ("R7: the same after the beta step", strict (App (Const "OfPred", Lam ("y", TClass, App (App (Const "Rel", Var "y"), Const "c"))))),
     ("R7: a symbol applied, Pi (x : Class). Pr x", strict (Pi ("x", TClass, App (Const "Pr", Var "x")))),
     ("R7: schema over a predicate symbol Q", symbolSchema (Pi ("Q", arrow (TClass, TProp), Pi ("x", TClass, arrow (App (Var "Q", Var "x"), App (Var "Q", Var "x")))))),
     ("R7: a symbol parameter after an independent data binder moves to the front",
