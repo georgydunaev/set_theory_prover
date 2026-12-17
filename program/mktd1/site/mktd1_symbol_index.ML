@@ -1,17 +1,11 @@
 (**
   program/mktd1/site/mktd1_symbol_index.ML
-  Writing pages and removing stale ones; pages of registered symbols, symbol index, glossary and
+  Writing pages; pages of registered symbols, symbol index, glossary and
   decisions pages.
   Loaded by MKTD1_html_generator.ML, after the files it loads before this one.
 **)
 
-(* [WHY] #8086: the export owns generated/proofs/ and generated/symbols/. Every page written there
-   is recorded, and prune_unwritten_proofs deletes the others at the end of the export (retired
-   copies such as item-<num>.html or symbols/values-pred.html, pages under former names, pages of
-   removed entries). *)
 fun lemma_statement_page name = "theorems/" ^ name ^ ".html";
-
-val written_proof_pages : string list ref = ref [];
 
 fun write_both rel_path content =
   let
@@ -30,10 +24,6 @@ fun write_both rel_path content =
                Substring.string (Substring.triml (size marker) rest)
          in theory_html InMKTD1 false labelled end
        else content)
-    val _ =
-      if List.exists (fn prefix => String.isPrefix prefix rel_path) ["proofs/", "symbols/", "theorems/"]
-      then written_proof_pages := rel_path :: !written_proof_pages
-      else ()
   in
     ()
   end;
@@ -114,22 +104,6 @@ fun write_symbol_references () =
   in
     write_both "proofs/defined_symbols.html" (header ^ directory ^ "\n" ^ html_footer_sub)
   end;
-
-fun prune_unwritten_in dir =
-  let
-    val d = OS.FileSys.openDir (generated_out_dir ^ "/" ^ dir)
-    fun loop acc = case OS.FileSys.readDir d of NONE => acc | SOME f => loop (f :: acc)
-    val files = loop []
-    val _ = OS.FileSys.closeDir d
-    fun written f = List.exists (fn p => p = dir ^ "/" ^ f) (!written_proof_pages)
-    val stale = List.filter (fn f => String.isSuffix ".html" f andalso not (written f)) files
-  in
-    List.app (fn f => remove_generated (dir ^ "/" ^ f)) stale;
-    print ("Removed " ^ Int.toString (List.length stale) ^ " stale pages from generated/" ^ dir ^ "\n")
-  end
-  handle OS.SysErr _ => ();
-
-fun prune_unwritten_proofs () = List.app prune_unwritten_in ["proofs", "symbols", "theorems"];
 
 use "site/symbol_pages.ML";
 use "mktd1/site/ast_linked_printer.ML";

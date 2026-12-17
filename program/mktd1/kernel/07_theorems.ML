@@ -50,6 +50,8 @@ sig
   val rule_principle : Prf -> string option
   val principles_used : Prf -> string list
   val prev_proofs : Prf -> Prf list
+  (* the hash for a NodeMemo table over proof nodes; NONE for a small subproof *)
+  val node_hash : Prf -> int option
   (* #8220 named theorems: name_theorem nm th enters th under nm and returns the same statement proved
      by the citation PThm_prf nm; named_theorem nm is the theorem with its own proof; named_theorems lists
      the names in the order they were entered. *)
@@ -484,9 +486,10 @@ struct
   (* the immediate subproofs; generated from the datatype, so no constructor can be forgotten *)
   fun prev_proofs (Prf_id p : Prf) : Prf list = ProofPasses.subproofs p;
 
-  (* [WHY] #8222: the bucket of a proof node in NodeMemo, from the rules and context sizes of its
-     first few nodes.  The hash is never trusted, so the catch-all is harmless. *)
-  fun node_hash (p : Prf) : int =
+  (* [WHY] #8222: the bucket of a proof node in NodeMemo, from the rules of its first 24 nodes; NONE
+     when the whole subproof has no more than these, then NodeMemo does not store it (node_memo.ML).  The hash is
+     never trusted, so the catch-all is harmless. *)
+  fun node_hash (p : Prf) : int option =
     let
       fun mark (Prf_id q) =
         case q of
@@ -495,12 +498,13 @@ struct
           | PAlias_prf (nm, _, _) => 300 + String.size nm
           | PSlot_prf i => 400 + i
           | _ => ProofPasses.ctor_index q
-      fun go (0, _, h) = h
-        | go (_, [], h) = h
+      fun go (_, [], _) = NONE
+        | go (0, _, h) = SOME h
         | go (n, q :: qs, h) = go (n - 1, qs @ prev_proofs q, (h * 31 + mark q) mod 1000003)
     in go (24, [p], 7) end
 
-  (* the distinct nodes of a proof, each once, in the order of the first visit *)
+  (* every node of a proof, in the order of the first visit; only a node of a small subproof (node_hash)
+     can occur more than once *)
   fun distinct_nodes (p : Prf) : Prf list =
     let
       val seen = NodeMemo.new node_hash : (Prf, unit) NodeMemo.table

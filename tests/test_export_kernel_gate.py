@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -42,6 +43,8 @@ class ExportKernelGateTests(unittest.TestCase):
         shutil.copy(ROOT / "tools/kernel_pass.py", self.repo / "tools")
         shutil.copy(ROOT / "tools/export_site.sh", self.repo / "tools")
         # The fixture exports empty theorem reports and the build record used to validate them.
+        for name in ("tools/publish_pages.py", "tools/site_sections.py", "program/shared/html/symbol_systems.ML"):
+            shutil.copy(ROOT / name, self.repo / name)
         (self.repo / "tools/check_notation_links.py").write_text("pass\n")
         (self.repo / ".gitignore").write_text("build/\n")
         (self.program / "shared/html/html_common.ML").write_text('''
@@ -183,6 +186,65 @@ val _ = write_file (OS.Path.concat
         self.published.write_text("old certificate")
         result = self.export()
         self.assertNotEqual(result.returncode, 0)
+        self.assertFalse(self.published.exists())
+
+    # The systems are independent processes (operator 2026-12-17). [WHY] A stand-in for poly: only one
+    # Poly/ML may run in a small container, and the tests are about the script, not about SML.
+    SYSTEMS = ["ZFCT", "NBGT", "MKTD1", "MKTD2", "MKTD3", "BASE"]
+
+    def stand_in(self, body, budget):
+        """Run the export with a poly that is `body`, a Python program with SYSTEM, STAGE and LOG."""
+        bin_dir = self.base / "bin"
+        bin_dir.mkdir()
+        (bin_dir / "poly").write_text(
+            f"#!{sys.executable}\nimport os, re, sys, time\n"
+            "SYSTEM = re.search(r'export_(\\w+)\\.ML', ' '.join(sys.argv)).group(1)\n"
+            f"STAGE, LOG = os.environ['OBELISK_STAGE_DIR'], {str(self.base / 'log')!r}\n"
+            "def log(what):\n    with open(LOG, 'a') as f: f.write(f'{what} {SYSTEM}\\n')\n" + body)
+        (bin_dir / "poly").chmod(0o755)
+        self.gate()
+        env = dict(os.environ, PATH=f"{bin_dir}:{os.environ['PATH']}", OBELISK_EXPORT_BUDGET_MB=str(budget))
+        for name in ("OBELISK_SKIP_KERNEL_GATE", "OBELISK_GEN_DIR"):
+            env.pop(name, None)
+        result = subprocess.run(["bash", "tools/export_site.sh"], cwd=self.repo, env=env, text=True,
+                                stdin=subprocess.DEVNULL, capture_output=True, timeout=60)
+        return result, [line.split() for line in (self.base / "log").read_text().splitlines()]
+
+    PAGE = ("log('start'); time.sleep(0.4)\n"
+            "open(f'{STAGE}/{SYSTEM}_index.html', 'w').write(f'<body>{SYSTEM}</body>')\nlog('end')\n"
+            "if SYSTEM == 'MKTD1': open(f'{STAGE}/theory_db.json', 'w').write('{}')\n"
+            "if SYSTEM in ('MKTD2', 'MKTD3'): open(f'{STAGE}/{SYSTEM}_library.json', 'w').write('{}')\n")
+
+    @staticmethod
+    def most_at_once(events):
+        now = most = 0
+        for what, _ in events:
+            now += 1 if what == "start" else -1
+            most = max(most, now)
+        return most
+
+    def test_systems_run_in_parallel_within_the_memory_budget(self):
+        _, events = self.stand_in(self.PAGE, 20000)
+        self.assertEqual(self.most_at_once(events), len(self.SYSTEMS))
+        for system in self.SYSTEMS:
+            self.assertTrue((self.generated.parent / system / "index.html").exists(), system)
+
+    def test_without_a_budget_one_system_runs_at_a_time(self):
+        _, events = self.stand_in(self.PAGE, 0)
+        self.assertEqual(self.most_at_once(events), 1)
+        self.assertEqual(sorted(s for what, s in events if what == "end"), sorted(self.SYSTEMS))
+
+    def test_a_failed_system_does_not_stop_the_others(self):
+        old = self.generated.parent / "MKTD3/MKTD3_index.html"
+        old.parent.mkdir()
+        old.write_text("<body>old</body>")
+        result, _ = self.stand_in("if SYSTEM == 'MKTD3':\n    print('broken'); sys.exit(1)\n" + self.PAGE, 20000)
+        self.assertEqual(result.returncode, 3, result.stdout + result.stderr)
+        self.assertIn("[MKTD3] broken", result.stdout)
+        self.assertIn("FAILED systems: MKTD3;", result.stderr)
+        self.assertEqual(old.read_text(), "<body>old</body>")
+        for system in set(self.SYSTEMS) - {"MKTD3"}:
+            self.assertTrue((self.generated.parent / system / "index.html").exists(), system)
         self.assertFalse(self.published.exists())
 
 

@@ -12,7 +12,7 @@ generated/; physical paths here are relative to the site root (the parent of ROO
 (MKTD1/MKTD1_outline.html, unambiguous for tools and agents) and published under its short
 name MKTD1/outline.html, a relative symlink to it in the same directory (so relative links work
 from both). Links always use the short name. GitHub Pages dereferences symlinks inside the
-repository. Each system's generator publishes its own stage (owner NBGT, BASE, MKTD1, MKTD2, MKTD3 or ZFCT).
+repository. Each system's generator publishes its own stage (owner ZFCT, NBGT, MKTD1, MKTD2, MKTD3 or BASE).
 """
 import argparse
 from functools import cache
@@ -31,7 +31,7 @@ ONE, TWO = "MKTD1", "MKTD3"
 # [WHY] #8231: the strict MKTD2 shares MKTD3's kernel and symbols; its pages (MKTD2_html_generator.ML)
 # are published under their own tree.
 STRICT = "MKTD2"
-# NBGT, BASE and the theory ZFCT write their record pages at their published addresses <system>/<kind>/<name>.html; they pass unchanged.
+# ZFCT, NBGT and BASE write their record pages at their published addresses <system>/<kind>/<name>.html; they pass unchanged.
 MINIMAL = ("NBGT", "BASE", "ZFCT")
 SYSTEMS = (*MINIMAL, ONE, STRICT, TWO)  # the owners of a page tree
 KINDS = {"thm": "theorems", "def": "definitions", "axm": "axioms",

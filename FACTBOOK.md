@@ -13,10 +13,11 @@ code (`git grep` it before writing it).
 
 ---
 
-## 1. NBGT, BASE, MKTD1, MKTD2, MKTD3, ZFCT, ROCQ, LEAN
+## 1. ZFCT, NBGT, MKTD1, MKTD2, MKTD3, BASE, ROCQ, LEAN
 
-**Five proof assistants**, listed in this order: NBGT, BASE, MKTD1, MKTD2, MKTD3; and three theories
-without a kernel of their own, ZFCT, ROCQ, LEAN. A `.nbg` file names one of the first six.
+**Five proof assistants**, NBGT, MKTD1, MKTD2, MKTD3, BASE, and three theories without a kernel of
+their own, ZFCT, ROCQ, LEAN. All eight are listed in the order of the heading (operator, 2026-12-17).
+A `.nbg` file names one of the first six.
 
 **NBGT** (operator, 2026-12-13) is a minimalistic implementation of the finite axiomatization of NBG
 (von Neumann–Bernays–Gödel class theory) with Tarski's axiom: classical first-order logic with

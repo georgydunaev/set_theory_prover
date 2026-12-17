@@ -87,9 +87,9 @@ struct
     end
 
   (* The parts, in display order. The same list is in tools/site_sections.py. *)
-  val parts = [("math", "Mathematics"), ("nbgt", nameNBGT), ("base", nameBASE),
+  val parts = [("math", "Mathematics"), ("zfct", nameZFCT), ("nbgt", nameNBGT),
                ("mktd1", nameMKTD1), ("mktd2", nameMKTD2), ("mktd3", nameMKTD3),
-               ("zfct", nameZFCT), ("rocq", nameROCQ), ("lean", nameLEAN)]
+               ("base", nameBASE), ("rocq", nameROCQ), ("lean", nameLEAN)]
 
   fun member x l = List.exists (fn y => y = x) l
 

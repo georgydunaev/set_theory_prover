@@ -19,7 +19,7 @@
 # The worker, detached (order since 2026-12-05: publish first, test afterwards):
 #   1. waits for its turn (one run at a time; see POLY_LOCK below for memory);
 #   2. resets each clone to the newest gitlab/main;
-#   3. runs tools/export_site.sh (program/site/export_{NBGT,BASE,MKTD1,MKTD2,MKTD3,ZFCT}.ML) and program/site/export_certificates_and_bundles.ML;
+#   3. runs tools/export_site.sh (program/<system>/site/export_<SYSTEM>.ML) and program/site/export_certificates_and_bundles.ML;
 #   4. runs tools/check_references.py and the site's link checker (a failure blocks publishing);
 #   5. commits the generated outputs (site generated/, foundations generated/) as "Regenerate
 #      site from set_theory_prover <sha>" and pushes them to gitlab (rebasing over newer
@@ -256,11 +256,9 @@ fail_publish() {   # a failure before publishing: still report the gate when it 
 EXPORT_ENV=""
 (cd "${S}/program" && python3 ../tools/kernel_pass.py validate >/dev/null 2>&1) \
   || EXPORT_ENV="OBELISK_SKIP_KERNEL_GATE=1"
-# [WHY] 2026-12-08: a full export takes ~15.5 min (library with EntryProofs.check_all ~12.5 min,
-# pages ~3 min); four exports in a row ended at the former 900 s limit and nothing was published.
+# [WHY] 2026-12-08: four exports in a row ended at the former 900 s limit and nothing was published.
 EXPORT_LIMIT=1800
-# [WHY] 2026-12-08: the library load (every proof checked, ~12.5 of the ~15.5 export minutes) is
-# the same for every commit that leaves the library unchanged. It is saved once per library
+# [WHY] 2026-12-08: the library load (every proof checked) is the same for every commit that leaves the library unchanged. It is saved once per library
 # fingerprint (tools/heap_debug.sh: program/ sources except the generators, the entry order
 # files, the load-affecting environment) in the clone's ignored build/heap/, and the export
 # starts from it; `use "mktd1/main/newchecker.ML"` is then a no-op, as in `heap_debug.sh gen`. A commit
@@ -275,24 +273,29 @@ esac
 HEAP_STATE="${HEAP_STATUS#current: }"
 [ -f "${HEAP_STATE}" ] || fail_publish "library heap missing after save"
 status "RUNNING export on ${SHORT}${EXPORT_ENV:+ (kernel pass after the gate)}"
-# [WHY] Operator 2026-12-09: one export per system (program/site/export_{NBGT,BASE,MKTD1,MKTD2,MKTD3,ZFCT}.ML); the
-# certificate steps around them are in tools/export_site.sh.
-env ${EXPORT_ENV} timeout "${EXPORT_LIMIT}" bash "${S}/tools/export_site.sh" --heap "${HEAP_STATE}" \
-  || fail_publish "export"
+# [WHY] Operator 2026-12-09: one export per system (program/<system>/site/export_<SYSTEM>.ML), in parallel
+# when the memory allows; the certificate steps around them are in tools/export_site.sh.
+# Exit 3: some systems failed and the others are published; they are committed, the failure is reported.
+EXPORT_RC=0
+[ -n "${GATE_PID}" ] && export OBELISK_MEMORY_RESERVE_MB=3300   # the gate running alongside
+env ${EXPORT_ENV} timeout "${EXPORT_LIMIT}" bash "${S}/tools/export_site.sh" --heap "${HEAP_STATE}" || EXPORT_RC=$?
+[ "${EXPORT_RC}" = 0 ] || [ "${EXPORT_RC}" = 3 ] || fail_publish "export"
 (cd "${S}/program" && timeout 600 poly -q --maxheap 3300 --use site/export_certificates_and_bundles.ML </dev/null) \
   || fail_publish "bundle export"
 
 status "RUNNING checks"
-CHECKS=ok
-python3 "${S}/tools/check_references.py" --quiet ${EXPORT_ENV:+--just-exported} || CHECKS="references flagged"
-python3 "${T}/obeliskproofassistant.github.io/tools/check_html_links.py" || CHECKS="${CHECKS}; links flagged"
+CHECKS=""
+flag() { CHECKS="${CHECKS:+${CHECKS}; }$1"; }
+[ "${EXPORT_RC}" = 0 ] || flag "export failed for $(sed -n 's/^export_site: FAILED systems: \([^;]*\);.*/\1/p' "${RUN}/log.txt" | tail -1)"
+timeout 300 python3 "${S}/tools/check_references.py" --quiet ${EXPORT_ENV:+--just-exported} || flag "references flagged"
+timeout 300 python3 "${T}/obeliskproofassistant.github.io/tools/check_html_links.py" || flag "links flagged"
 OTHER="$(git -C "${S}" status --porcelain)"
 [ -n "${OTHER}" ] && echo "${OTHER}" > "${RUN}/other_changes.txt"
 # [WHY] Operator 2026-12-05: successful tests are not a requirement for generating, committing
 # or publishing; they are a source of new tasks. The checks still run and are reported in the
 # final status ("checks: ..."), but the generated files are published regardless.
 FINDINGS=""
-[ "${CHECKS}" = ok ] || FINDINGS=", checks: ${CHECKS}"
+[ -z "${CHECKS}" ] || FINDINGS=", checks: ${CHECKS}"
 
 status "RUNNING commit"
 MSG="Regenerate site from set_theory_prover ${SHORT} (${SUBJECT})"
@@ -312,10 +315,10 @@ commit_push() {   # <repo> <paths...>
   done
   COMMITTED="${COMMITTED} $(basename "${d}")@$(git -C "${d}" rev-parse --short HEAD)"
 }
-# [WHY] Operator 2026-12-09: the system pages are published at the site root (NBGT/, BASE/, MKTD1/,
-# MKTD2/, MKTD3/, ZFCT/; tools/publish_pages.py), the data files stay in generated/.
+# [WHY] Operator 2026-12-09: the system pages are published at the site root (ZFCT/, NBGT/, MKTD1/,
+# MKTD2/, MKTD3/, BASE/; tools/publish_pages.py), the data files stay in generated/.
 SITE_TREES="generated"
-for t in NBGT BASE MKTD1 MKTD2 MKTD3 ZFCT; do
+for t in ZFCT NBGT MKTD1 MKTD2 MKTD3 BASE; do
   if [ -e "${T}/obeliskproofassistant.github.io/${t}" ] \
      || git -C "${T}/obeliskproofassistant.github.io" ls-files --error-unmatch "${t}" >/dev/null 2>&1; then
     SITE_TREES="${SITE_TREES} ${t}"

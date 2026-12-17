@@ -1,55 +1,127 @@
 #!/usr/bin/env bash
-# set_theory_prover/tools/export_site.sh -- regenerate the site: one export per system, then
-# the link validation and the report certificate that covers all of them.
+# set_theory_prover/tools/export_site.sh -- regenerate the site: one independent process per
+# system renders its pages, then the pages are published, the links validated and the reports
+# certified together.
 #
-#   bash tools/export_site.sh                 # MKTD1 loads the kernel and library from source (~16 min)
+#   bash tools/export_site.sh                 # MKTD1 loads the kernel and library from source
 #   bash tools/export_site.sh --heap STATE    # MKTD1 starts from a heap saved by tools/heap_debug.sh
 #   bash tools/export_site.sh --only MKTD3    # one system, no certificate (development aid)
 #
 # Output: OBELISK_GEN_DIR (default ../obeliskproofassistant.github.io/generated) for the data
-# files; the pages of each system go to NBGT/, BASE/, MKTD1/, MKTD2/, MKTD3/, ZFCT/ next to it (tools/publish_pages.py).
+# files; the pages of each system go to ZFCT/, NBGT/, MKTD1/, MKTD2/, MKTD3/, BASE/ next to it (tools/publish_pages.py).
+# Exit status: 0; 3 when some systems failed (the others are published, no certificate); 1 otherwise.
 #
-# [WHY] Operator 2026-12-09: one export script per system (program/mktd1/site/export_MKTD1.ML,
-# export_MKTD2.ML, export_MKTD3.ML), so that each can be run and debugged alone; MKTD2 and MKTD3
-# load only the dependent-type kernel (seconds), MKTD1 the full library, NBGT only its own
-# small kernel, ZFCT only the checker of theory files. They run one after the
-# other (4 GiB container: one Poly/ML at a time). The certificate steps that the former single
-# export_theory_db.ML performed around them are here: the old certificate is removed first, the
-# sources are fingerprinted before, and the reports are recorded and certified after all of them.
+# [WHY] Operator 2026-12-09: one export script per system (program/<system>/site/export_<SYSTEM>.ML),
+# so that each can be run and debugged alone; MKTD2 and MKTD3 load only the dependent-type kernel,
+# MKTD1 the full library, NBGT only its own small kernel, ZFCT only the checker of theory files.
+# [WHY] Operator 2026-12-17: the systems are decoupled and may run in parallel. Each process
+# writes only to its own stage (OBELISK_STAGE_DIR, shared/html/html_common.ML); this script
+# publishes the stages one after the other when all have finished, MKTD1 before MKTD2 and MKTD3,
+# whose links to MKTD1 entries are routed with MKTD1's published report. A failed system does not
+# stop the others.
 set -euo pipefail
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 P="${REPO}/program"
+SYSTEMS=(ZFCT NBGT MKTD1 MKTD2 MKTD3 BASE)   # in display order, which is also the order of publication
+declare -A MAXHEAP=([NBGT]=500 [BASE]=1500 [MKTD1]=3300 [MKTD3]=1500 [MKTD2]=1500 [ZFCT]=500)
+# [WHY] Operator 2026-12-17: each process has its own time limit (s); a system that hangs fails alone.
+declare -A LIMIT=([NBGT]=300 [BASE]=300 [MKTD1]=1500 [MKTD3]=600 [MKTD2]=600 [ZFCT]=300)
 HEAP=""
 ONLY=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --heap) HEAP="$2"; shift 2 ;;
     --only) ONLY="$2"; shift 2 ;;
-    *) sed -n 2,11p "$0"; exit 2 ;;
+    *) sed -n 2,13p "$0"; exit 2 ;;
   esac
 done
+[ -z "${ONLY}" ] || [ -n "${MAXHEAP[${ONLY}]:-}" ] || { echo "unknown system ${ONLY}" >&2; exit 2; }
 GEN="${OBELISK_GEN_DIR:-$(cd "${REPO}/.." && pwd)/obeliskproofassistant.github.io/generated}"
 mkdir -p "${GEN}"
 CERT="${GEN}/KERNEL_PASS.json"
+STAGES="$(mktemp -d)"   # <SYSTEM>/ the pages it renders, <SYSTEM>.exit its exit status
+START="$(mktemp)"
+trap 'rm -rf "${START}" "${STAGES}"' EXIT
 
-# poly_run SYSTEM MAXHEAP: run program/export_SYSTEM.ML; an uncaught exception is a failure
-poly_run() {
-  local system="$1" maxheap="$2" load=()
+# parallel_budget: the MiB of --maxheap that may run at once; 0 = one system at a time.
+# [WHY] In a container below 8 GiB only one Poly/ML may run (AGENTS.md section 2; the threshold is
+# that of verify_kernels.sh and regen_site_detached.sh). OBELISK_MEMORY_RESERVE_MB is the memory of
+# another job the caller has just started (the gate); OBELISK_EXPORT_BUDGET_MB replaces the result.
+parallel_budget() {
+  local root=/sys/fs/cgroup limit current file free
+  [ -z "${OBELISK_EXPORT_BUDGET_MB:-}" ] || { echo "${OBELISK_EXPORT_BUDGET_MB}"; return; }
+  free=$(( $(awk '/^MemAvailable:/ {print $2}' /proc/meminfo) / 1024 ))
+  limit="$(cat "${root}/memory.max" 2>/dev/null || echo max)"
+  if [ "${limit}" != max ]; then
+    [ "${limit}" -ge 8589934592 ] || { echo 0; return; }
+    current="$(cat "${root}/memory.current")"
+    file="$(awk '$1 == "file" {print $2}' "${root}/memory.stat")"
+    limit=$(( (limit - current + file) / 1048576 ))
+    [ "${limit}" -lt "${free}" ] && free="${limit}"
+  fi
+  echo $(( free - ${OBELISK_MEMORY_RESERVE_MB:-0} - 500 ))
+}
+
+# render SYSTEM: run its export script into its stage; every output line names the system
+render() {
+  local system="$1" load=() rc=0
   if [ "${system}" = MKTD1 ] && [ -n "${HEAP}" ]; then
     # [WHY] heap_debug.sh: the generators' own `use "mktd1/main/newchecker.ML"` becomes a no-op
     load=(--eval "val () = PolyML.SaveState.loadState \"${HEAP}\";"
           --eval 'fun use f = if f = "mktd1/main/newchecker.ML" then () else PolyML.use f;')
   fi
-  (cd "${P}" && poly -q --maxheap "${maxheap}" </dev/null "${load[@]}" \
+  mkdir "${STAGES}/${system}"
+  # [WHY] --foreground: the process stays in the group that the caller's own timeout or --cancel stops
+  (cd "${P}" && OBELISK_STAGE_DIR="${STAGES}/${system}" timeout --foreground -k 10 "${LIMIT[${system}]}" \
+     poly -q --maxheap "${MAXHEAP[${system}]}" </dev/null "${load[@]}" \
      --eval "val () = (use \"${system,,}/site/export_${system}.ML\"; OS.Process.exit OS.Process.success)
                handle e => (print (\"${system,,}/site/export_${system}.ML failed: \" ^ exnMessage e ^ \"\\n\");
-                            OS.Process.exit OS.Process.failure);")
+                            OS.Process.exit OS.Process.failure);") 2>&1 | sed -u "s/^/[${system}] /" || rc=$?
+  [ "${rc}" != 124 ] || echo "[${system}] stopped at its limit of ${LIMIT[${system}]} s"
+  echo "${rc}" > "${STAGES}/${system}.exit"
+}
+
+# render_all SYSTEM...: every system in its own process, as many at once as the memory allows
+render_all() {
+  local budget used=0 system waiting=("$@") running=() still=()
+  budget="$(parallel_budget)"
+  while [ ${#waiting[@]} -gt 0 ] || [ ${#running[@]} -gt 0 ]; do
+    still=()
+    for system in "${waiting[@]}"; do
+      if [ ${#running[@]} -eq 0 ] || [ $(( used + MAXHEAP[${system}] )) -le "${budget}" ]; then
+        render "${system}" &
+        running+=("${system}"); used=$(( used + MAXHEAP[${system}] ))
+      else
+        still+=("${system}")
+      fi
+    done
+    waiting=("${still[@]}")
+    wait -n || true
+    still=()
+    for system in "${running[@]}"; do
+      if [ -f "${STAGES}/${system}.exit" ]; then used=$(( used - MAXHEAP[${system}] )); else still+=("${system}"); fi
+    done
+    running=("${still[@]}")
+  done
+}
+
+# publish SYSTEM...: publish the stages of the systems that succeeded; the others go to FAILED
+FAILED=()
+publish() {
+  local system
+  for system in "$@"; do
+    if [ "$(cat "${STAGES}/${system}.exit")" != 0 ]; then FAILED+=("${system}"); continue; fi
+    if ! (cd "${P}" && python3 ../tools/publish_pages.py "${system}" "${STAGES}/${system}" "${GEN}"); then
+      trap 'rm -f "${START}"' EXIT   # the stage is kept; the message above says how to retry
+      FAILED+=("${system}")
+    fi
+  done
 }
 
 if [ -n "${ONLY}" ]; then
-  case "${ONLY}" in NBGT) poly_run NBGT 500 ;; BASE) poly_run BASE 1500 ;; ZFCT) poly_run ZFCT 500 ;; MKTD1) poly_run MKTD1 3300 ;; MKTD2|MKTD3) poly_run "${ONLY}" 1500 ;;
-    *) echo "unknown system ${ONLY}" >&2; exit 2 ;; esac
-  exit 0
+  render_all "${ONLY}"
+  publish "${ONLY}"
+  exit "${#FAILED[@]}"
 fi
 
 BYPASS="${OBELISK_SKIP_KERNEL_GATE:-}"
@@ -59,16 +131,15 @@ if [ "${BYPASS}" != 1 ]; then
 fi
 # [WHY] An interrupted export must not retain a certificate for older outputs.
 rm -f "${CERT}"
-START="$(mktemp)"
-trap 'rm -f "${START}"' EXIT
 (cd "${P}" && python3 ../tools/kernel_pass.py export-start "${START}")
 
-poly_run NBGT 500
-poly_run BASE 1500
-poly_run MKTD1 3300
-poly_run MKTD3 1500
-poly_run MKTD2 1500
-poly_run ZFCT 500
+# [WHY] MKTD1 takes longest, so it starts first; the order does not affect the result.
+render_all MKTD1 MKTD3 MKTD2 BASE NBGT ZFCT
+publish "${SYSTEMS[@]}"
+if [ ${#FAILED[@]} -gt 0 ]; then
+  echo "export_site: FAILED systems: ${FAILED[*]}; the others are published, no certificate" >&2
+  exit 3
+fi
 
 # Inspect the actual links after all outlines and their targets exist.
 (cd "${P}" && python3 ../tools/check_notation_links.py "${GEN}") \
@@ -80,4 +151,4 @@ if [ "${BYPASS}" != 1 ]; then
   (cd "${P}" && python3 ../tools/kernel_pass.py publish-reports "${CERT}") \
     || { rm -f "${CERT}"; echo "export_site: sources changed during export; no certificate" >&2; exit 1; }
 fi
-echo "[STP EXPORT] Site export completed (${GEN}: NBGT, BASE, MKTD1, MKTD3, MKTD2, ZFCT)."
+echo "[STP EXPORT] Site export completed (${GEN}: ${SYSTEMS[*]})."

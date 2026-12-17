@@ -26,10 +26,11 @@ fun system_file system rest = system ^ "_" ^ rest;
 fun system_index_page system = system_file system "index.html";
 
 (* [WHY] Operator 2026-12-10: some pages named only MKTD1 and MKTD3. The systems are listed here
-   once, in order; every page links the index pages of the others and of the theory ZFCT, which has no kernel. *)
-val all_systems = [nameNBGT, nameBASE, nameMKTD1, nameMKTD2, nameMKTD3];
+   once, in order (operator 2026-12-17: ZFCT, NBGT, MKTD1, MKTD2, MKTD3, BASE); every page links the
+   index pages of the others and of the theory ZFCT, which has no kernel. *)
+val all_systems = [nameNBGT, nameMKTD1, nameMKTD2, nameMKTD3, nameBASE];
 fun other_systems_nav current =
-  List.map (fn s => (system_index_page s, s)) (List.filter (fn s => s <> current) (all_systems @ [nameZFCT]));
+  List.map (fn s => (system_index_page s, s)) (List.filter (fn s => s <> current) (nameZFCT :: all_systems));
 
 (* [WHY] The list of all MKTD1 entries is named here once; every link and file name uses these.
    The page is an index of names (#8217). The logical address entries_page ^ "#" ^ name stands for
@@ -203,16 +204,26 @@ val generated_out_dir : string =
   resolve_generated_out_dir "../../obeliskproofassistant.github.io/generated";
 
 (* Render with the existing logical URLs in a private directory. Publication
-   resolves those URLs against the final assistant and page role. *)
+   resolves those URLs against the final assistant and page role.
+   [WHY] Operator 2026-12-17: the systems are rendered by independent processes. A generator that
+   publishes its own pages writes to the shared site while another one runs, and MKTD2 and MKTD3
+   pages are routed with the report MKTD1 publishes. tools/export_site.sh therefore names the stage
+   (OBELISK_STAGE_DIR, one per system) and publishes all stages itself, in a fixed order, after
+   every generator has finished. A generator run alone makes its stage and publishes it. *)
+val given_export_stage : string option =
+  case OS.Process.getEnv "OBELISK_STAGE_DIR" of SOME "" => NONE | other => other;
+
 fun page_export_stage () =
-  let val dir = OS.FileSys.tmpName ()
-  in OS.FileSys.remove dir; OS.FileSys.mkDir dir; dir end;
+  case given_export_stage of
+      SOME dir => dir
+    | NONE => let val dir = OS.FileSys.tmpName ()
+              in OS.FileSys.remove dir; OS.FileSys.mkDir dir; dir end;
 
 fun publish_pages owner stage =
   let fun quote s = "'" ^ String.translate (fn #"'" => "'\"'\"'" | c => str c) s ^ "'"
       val command = String.concatWith " " ["python3 ../tools/publish_pages.py", owner,
                                              quote stage, quote generated_out_dir]
-  in if OS.Process.isSuccess (OS.Process.system command) then ()
+  in if Option.isSome given_export_stage orelse OS.Process.isSuccess (OS.Process.system command) then ()
      else raise Fail ("Page publication failed for " ^ owner ^ "; staging directory: " ^ stage)
   end;
 

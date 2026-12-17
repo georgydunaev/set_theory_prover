@@ -29,6 +29,14 @@ use "mktd1/site/mktd1_index_formats.ML";
 use "mktd1/site/mktd1_symbol_index.ML";
 use "mktd1/site/mktd1_outline.ML";
 
+(* [WHY] 2026-12-17: the rendering printed nothing for 17 minutes and looked hung. Each stage prints
+   how long it took. *)
+val stage_timer = ref (Timer.startRealTimer ());
+fun stage_done what =
+  (print ("[STP EXPORT] " ^ nameMKTD1 ^ " " ^ what ^ ": " ^
+          Time.fmt 1 (Timer.checkRealTimer (!stage_timer)) ^ " s\n");
+   TextIO.flushOut TextIO.stdOut; stage_timer := Timer.startRealTimer ());
+
 (* Render ML-Generated Directory Index Page (generated/index.html) *)
 fun render_generated_index_page () =
   let
@@ -83,6 +91,7 @@ val _ =
     val _ = (OS.FileSys.mkDir (generated_out_dir ^ "/glossary") handle _ => ())
     val _ = (OS.FileSys.mkDir (generated_out_dir ^ "/decisions") handle _ => ())
     val _ = generate_all_personal_symbol_pages ()
+    val _ = stage_done "symbol pages"
     val _ = write_both (system_index_page nameMKTD1) (make_html_header (nameMKTD1, "Reference index", "", false) ^
       htUl (String.concat (map (fn (href, label) => htLi (htAA [htAttr "href" href] label))
         [(outline_mktd1_stem ^ ".html", "Outline"), (entries_page, "Index entries"),
@@ -130,7 +139,9 @@ val _ =
     val _ = write_both (entries_stem ^ ".md") full_md
     val _ = write_both entries_header_page entries_header_html
     val _ = write_both "theory_db.json" full_json
+    val _ = stage_done "entries and JSON"
     val _ = write_outline ()
+    val _ = stage_done "outline, derivations and lemmas"
     val _ = List.app remove_generated retired_outputs
     val _ =
       let
@@ -211,10 +222,12 @@ val _ =
     (* 6. Algorithmic Symbol & Type Index (generated/symbols.html, symbols.md) *)
     val _ = write_both "symbols.html" (render_symbols_page ())
     val _ = write_both "symbols.md" (render_symbols_markdown ())
+    val _ = stage_done "indexes"
 
     (* 6a. Changelog; glossary and design decisions (glossary/<part>.html, decisions/<part>.html) *)
     val _ = write_both "changelog.html" (render_changelog_page ())
     val _ = List.app (fn (path, html) => write_both path html) (render_glossary_pages ())
+    val _ = stage_done "glossary and decisions"
 
     (* 7. Individual Section Pages (generated/sections/sec-1.html .. sec-5.html) *)
     val grouped_for_subpages = group_by_section_base ("../" ^ entries_page) all_kernel_entries
@@ -230,6 +243,7 @@ val _ =
       in
         write_both (section_page sec_id) (sec_hdr ^ sec_body ^ html_footer_sub)
       end) grouped_for_subpages
+    val _ = stage_done "section pages"
 
     (* 8. Individual Standalone Entry Pages (generated/proofs/<ename>.html & generated/proofs/index.html) *)
     val proofs_idx_hdr = make_html_header (
@@ -268,15 +282,17 @@ val _ =
       in
         write_both (entry_proof_page ename) page_html
       end) all_kernel_entries
+    val _ = stage_done "entry pages"
     val _ = write_symbol_references ()
-    val _ = prune_unwritten_proofs ()
+    val _ = stage_done "symbol references"
     (* Constructor notes and links also appear on symbol and section pages.
-       Render them after all MKTD1 HTML is written and stale pages are pruned. *)
+       Render them after all MKTD1 HTML is written. *)
     val quoted_dir = "'" ^ String.translate
       (fn #"'" => "'\"'\"'" | c => String.str c) generated_out_dir ^ "'"
     val _ = if OS.Process.isSuccess (OS.Process.system
       ("python3 ../tools/render_proof_constructors.py " ^ quoted_dir)) then ()
       else raise Fail ("Could not render the " ^ nameMKTD1 ^ " proof constructors")
+    val _ = stage_done "proof constructors"
 
     val _ = print ("Successfully generated " ^ total_entry_count_str ^ " verified kernel entries (build-time AST consistency check passed) in generated/\n")
   in

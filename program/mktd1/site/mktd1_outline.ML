@@ -127,7 +127,7 @@ fun write_outline () : int =
        whole subderivation. *)
     type derivation_step = {page: string, line: int, statement: Stmt.Expression}
     type node = {statement: Stmt.Expression, key: string option ref}
-    val buckets : (string * (Prf * node) list ref) list ref = ref []
+    val nodes = NodeMemo.new Thm.node_hash : (Prf, node) NodeMemo.table
     val printed : derivation_step HashArray.hash = HashArray.hash 65536
     (* one string per distinct sequent, however many proof nodes state it *)
     val keys : string HashArray.hash = HashArray.hash 65536
@@ -135,20 +135,7 @@ fun write_outline () : int =
       case HashArray.sub (keys, text) of
           SOME key => key
         | NONE => (HashArray.update (keys, text, text); text)
-    fun bucket rule =
-      case List.find (fn (label, _) => label = rule) (!buckets) of
-          SOME (_, entries) => entries
-        | NONE => let val entries = ref []
-                  in buckets := (rule, entries) :: !buckets; entries end
-    fun rule_name (Prf_id raw : Prf) =
-      let val pieces = ref ([] : string list)
-          val _ = PolyML.prettyPrint (fn s => pieces := s :: !pieces, 80)
-                    (PolyML.prettyRepresentation (raw, 1))
-      in case String.tokens (fn c => Char.isSpace c orelse c = #"(")
-                            (String.concat (List.rev (!pieces))) of
-           rule :: _ => rule
-         | [] => raise Fail "Missing proof constructor"
-      end
+    fun rule_name (Prf_id raw : Prf) = ProofPasses.ctor_name raw
     fun sequent stmt = html_escape (strip_ansi (with_show_types false (fn () =>
                             Stmt.Expression.dStr dStr_init stmt)))
     fun example beforeStmt added afterStmt =
@@ -158,27 +145,22 @@ fun write_outline () : int =
       htP "Conclusion" ^ htPre (sequent afterStmt)
     fun plain show = strip_ansi (with_show_types false show)
     (* The conclusion of an inference, computed once per shared proof object.
-       [WHY] #8214: PolyML.pointerEq is only a cache here and cannot influence the pages. A node
+       [WHY] #8214: NodeMemo compares nodes by identity; it is only a cache here and cannot influence the pages. A node
        holds nothing but the conclusion and its text, which are functions of the proof alone; a
        missed hit computes them again with the same result. Which step a reference names is
        decided in visit from that text. Only proofs outside alias bodies come here (visit passes
        the premises of an alias, never its body), so every key is derived in the empty
        environment; bodies go through Thm.derive_in with their own premises. *)
     fun node_of (p : Prf) : node =
-      let val entries = bucket (rule_name p)
-      in case List.find (fn (old, _) => PolyML.pointerEq (p, old)) (!entries) of
-          SOME (_, nd) => nd
-        | NONE =>
-          let val statement =
-                case p of
-                    (* [WHY] an alias body reads its premises through slots, so it is derived with
-                       the premises' conclusions bound to them *)
-                    Prf_id (PAlias_prf (_, ps, body)) =>
-                      Thm.derive_in (List.map (fn q => #statement (node_of q)) ps) body
-                  | _ => Thm.inference_conclusion (fn q => #statement (node_of q)) p
-              val nd = {statement = statement, key = ref NONE}
-          in entries := (p, nd) :: !entries; nd end
-      end
+      NodeMemo.lookup nodes p (fn () =>
+        {key = ref NONE,
+         statement =
+           case p of
+               (* [WHY] an alias body reads its premises through slots, so it is derived with
+                  the premises' conclusions bound to them *)
+               Prf_id (PAlias_prf (_, ps, body)) =>
+                 Thm.derive_in (List.map (fn q => #statement (node_of q)) ps) body
+             | _ => Thm.inference_conclusion (fn q => #statement (node_of q)) p})
     fun sequent_parts st =
       case st of
           EInject (HA (ApStmt (thy, ctx, fm))) =>

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Build the papers on the syntaxes (docs/reference/syntaxes/*_syntax.tex), derivation
 # rules (docs/reference/rules/*_rules.tex; and the axioms of ZFCT, zfct_axioms.tex), semantic models (docs/reference/models/*_model.tex) and categorical
-# semantics notes (docs/reference/models/*_categorical_semantics.tex) of NBGT, BASE, MKTD1, MKTD2, MKTD3, ZFCT, ROCQ and LEAN.
+# semantics notes (docs/reference/models/*_categorical_semantics.tex) of ZFCT, NBGT, MKTD1, MKTD2, MKTD3, BASE, ROCQ and LEAN.
 # With --papers: the papers docs/explain/papers/<part>/*.tex instead.
 #   --publish  copy the PDFs to ../obeliskproofassistant.github.io/{syntaxes,rules,models,catmodels}/
 #              and remove the retired ../obeliskproofassistant.github.io/articles/ copies (the PDF lane,
