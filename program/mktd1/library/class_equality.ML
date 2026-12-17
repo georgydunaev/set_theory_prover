@@ -7,7 +7,7 @@
     thm_eq_trans  forall X Y Z. ((X = Y) /\ (Y = Z)) -> (X = Z)
   from def_class_eq, def_subclass (with LeftInSound) and axm_equal_elements (with RightInSound).
 
-  [WHY] Operator 2026-12-10 (definitions such as Succ inside other definitions): the derived
+  [WHY] Definitions such as Succ occur inside other definitions: the derived
   equality substitution mktd1/library/eq_subst.ML needs these three lemmas, and definitions in
   mktd1/library/universe_definitions.ML (LimitOrd, VStageLaws, SetRankLaws) now need equality
   substitution to give their proofs the expanded form of a definiens. The proofs were in the

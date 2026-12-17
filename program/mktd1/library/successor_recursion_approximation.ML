@@ -138,7 +138,7 @@ local
   val computed = allI xvar (impI (evalGraph (hyp (In x S :: graphContext) (In x S))))
   val constructed = use (allE (allI vh implication) [graph]) (andI function (andI domain computed))
   val witness = use (use (impI (impI constructed)) (in_set succOrdinal)) typed
-  (* [WHY] Operator 2026-12-10: the statement says ApproxOn(G, g, A) and ApproxOn(G, h, succ(A))
+  (* [WHY] The statement says ApproxOn(G, g, A) and ApproxOn(G, h, succ(A))
      (def_approximation_on) instead of the two conjunctions. The proof above is unchanged; this
      step unfolds the hypothesis and folds the witness. *)
   val expanded = impI (impI (impI (impI witness)))

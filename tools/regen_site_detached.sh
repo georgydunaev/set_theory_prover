@@ -9,7 +9,7 @@
 # Progress: testing/progress.html (newest run; refreshes every 5 s: bars, steps, last log
 # lines) and testing/runs/<run>/progress.{html,txt}, written by tools/run_progress.py every 5 s.
 # Every page has a selector of all runs; testing/runs.html lists all runs with their status.
-# [WHY] Operator 2026-12-05: wait with --wait, never with a hand-written polling loop (a
+# [WHY] Wait with --wait, never with a hand-written polling loop (a
 # `pgrep -f` loop matched itself and never ended; duplicate loops piled up after interruptions).
 #
 # Operator rules (2026-12-03): nobody waits for the gate + export at the end of a task, and
@@ -43,7 +43,7 @@ REPOS=(set_theory_prover foundations obeliskproofassistant.github.io)
 # [WHY] Generated outputs never come from a selected (partial) check.
 [ -z "${OBELISK_CHECK_ONLY:-}" ] || { echo "regen_site_detached.sh refuses to run with OBELISK_CHECK_ONLY set" >&2; exit 2; }
 
-# [WHY] Operator 2026-12-05: a run whose worker was killed (container restart, OOM) kept
+# [WHY] A run whose worker was killed (container restart, OOM) kept
 # "RUNNING ..." for hours, and the waiter ended without saying why. A run whose status is not
 # final, whose worker is gone and whose status is older than 60 s (the worker starts right after
 # QUEUED is written) is marked DIED, in its status, the history and its page.
@@ -149,7 +149,7 @@ if [ "${1:-}" != "--worker" ]; then
   echo "${RUN}" > "${RUNS}/LATEST"
   setsid nohup bash "${RUN}/worker.sh" --worker "${RUN}" "${MODE}" > "${RUN}/log.txt" 2>&1 < /dev/null &
   echo "started pid $! (${MODE}); status: bash tools/regen_site_detached.sh --status"
-  # [WHY] Operator 2026-12-05: PDFs follow each push at once; their lane needs no Poly/ML.
+  # [WHY] PDFs follow each push at once; their lane needs no Poly/ML.
   bash "$(dirname "$0")/publish_pdfs_detached.sh" | tail -1
   exit 0
 fi
@@ -222,7 +222,7 @@ if grep -q " ${SRC} ${MODE} PASS" "${RUNS}/history.log" 2>/dev/null \
 fi
 SHORT="${SRC}"
 
-# [WHY] Operator 2026-12-05: generated pages are published as fast as possible, regardless of
+# [WHY] Generated pages are published as fast as possible, regardless of
 # the tests; the gate runs afterwards (or alongside, with >= 8 GiB) and gives the final status:
 # "PASS" or "PUBLISHED ..., checks: ... / gate FAIL" (published either way; each failure is a task).
 # [WHY] #8189: --full also runs the slow unit tests (step 7, about 9 min) after the full load.
@@ -266,7 +266,7 @@ commit_push() {   # <repo> <paths...>
   done
   COMMITTED="${COMMITTED} $(basename "${d}")@$(git -C "${d}" rev-parse --short HEAD)"
 }
-# [WHY] Operator 2026-12-09: the system pages are published at the site root (ZFCT/, NBGT/, MKTD1/,
+# [WHY] The system pages are published at the site root (ZFCT/, NBGT/, MKTD1/,
 # MKTD2/, MKTD3/, BASE/, ROCQ/, LEAN/; tools/publish_pages.py), the data files stay in generated/.
 ALL_SYSTEMS="ZFCT NBGT MKTD1 MKTD2 MKTD3 BASE ROCQ LEAN"
 site_trees() {   # SYSTEM...: sets SITE_TREES, the paths to commit
@@ -283,7 +283,7 @@ site_trees() {   # SYSTEM...: sets SITE_TREES, the paths to commit
   SITE_TREES="${SITE_TREES} $(python3 "${T}/set_theory_prover/tools/publish_pages.py" --shared-paths)"
 }
 
-# [WHY] Operator 2026-12-17: the outlines of ROCQ and LEAN render in a second and waited for the MKTD1
+# [WHY] The outlines of ROCQ and LEAN render in a second and waited for the MKTD1
 # library and the other systems. The systems that load no large library are published first, on their
 # own. A failure here stops nothing: the export below renders them again with the others.
 LIGHT="ZFCT NBGT ROCQ LEAN"
@@ -319,7 +319,7 @@ esac
 HEAP_STATE="${HEAP_STATUS#current: }"
 [ -f "${HEAP_STATE}" ] || fail_publish "library heap missing after save"
 status "RUNNING export on ${SHORT}${EXPORT_ENV:+ (kernel pass after the gate)}"
-# [WHY] Operator 2026-12-09: one export per system (program/<system>/site/export_<SYSTEM>.ML), in parallel
+# [WHY] One export per system (program/<system>/site/export_<SYSTEM>.ML), in parallel
 # when the memory allows; the certificate steps around them are in tools/export_site.sh.
 # Exit 3: some systems failed and the others are published; they are committed, the failure is reported.
 EXPORT_RC=0
@@ -337,7 +337,7 @@ timeout 300 python3 "${S}/tools/check_references.py" --quiet ${EXPORT_ENV:+--jus
 timeout 300 python3 "${T}/obeliskproofassistant.github.io/tools/check_html_links.py" || flag "links flagged"
 OTHER="$(git -C "${S}" status --porcelain)"
 [ -n "${OTHER}" ] && echo "${OTHER}" > "${RUN}/other_changes.txt"
-# [WHY] Operator 2026-12-05: successful tests are not a requirement for generating, committing
+# [WHY] Successful tests are not a requirement for generating, committing
 # or publishing; they are a source of new tasks. The checks still run and are reported in the
 # final status ("checks: ..."), but the generated files are published regardless.
 FINDINGS=""

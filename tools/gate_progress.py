@@ -5,7 +5,7 @@
 
 LOG has the lines of the gate: "TITLE" when a step begins, "TITLE<tab>SECONDS<tab>PASS|FAIL" when it ends.
 
-[WHY] Operator 2026-12-17: the page shows the state of the last second and keeps the text that is selected
+[WHY] The page shows the state of the last second and keeps the text that is selected
 in the browser. So it is not reloaded: it reads build/gate_progress.js every second (a script, because a
 page opened as a file may not fetch other files) and changes only the parts that differ.
 """

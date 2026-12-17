@@ -544,7 +544,7 @@ else
 (*
 *)
 
-(* [WHY] Operator 2026-12-10: derived from the axioms IffFwd and IffBwd (implication only): from
+(* [WHY] Derived from the axioms IffFwd and IffBwd (implication only): from
    the hypothesis phi <-> psi both implications follow, and their conjunction is discharged. *)
 fun iff_elim2 (phi:Truth.Expression)(psi:Truth.Expression) : Thm =
   let

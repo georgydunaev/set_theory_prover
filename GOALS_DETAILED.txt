@@ -361,6 +361,5 @@ WHAT IS NOT A GOAL, AND WHY
 CURRENT ASSESSMENT (2026-12-05)
 
 The sections above retain the goal structure and historical plans. Proposed
-release requirements are in docs/want/REQUIREMENTS.txt; research is in
-docs/explain/PHENOMENA_RESEARCH.txt. A passing gate is implementation evidence, not
+release requirements are in docs/want/REQUIREMENTS.txt. A passing gate is implementation evidence, not
 completion of all goals or mathematical proof obligations.

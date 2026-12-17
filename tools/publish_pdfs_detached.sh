@@ -16,7 +16,7 @@
 # Runs: testing/runs/<time>-pdf/{status.txt,log.txt}; progress page testing/progress_pdf.html.
 # Started by tools/regen_site_detached.sh on every launch, so PDFs follow each push.
 #
-# [WHY] Operator 2026-12-05: PDFs and generated pages must appear as fast as possible,
+# [WHY] PDFs and generated pages must appear as fast as possible,
 # regardless of the tests. LaTeX needs no Poly/ML, so this lane never takes testing/poly.lock
 # and runs alongside the site run; it has its own lock (testing/pdf.lock).
 set -u
@@ -126,7 +126,7 @@ push_site() {
   done
 }
 
-# [WHY] Nothing that fails may hold back the rest (operator, 2026-12-13: the papers matter most).
+# [WHY] Nothing that fails may hold back the rest (the papers matter most).
 # The papers come first and are pushed before the other documents are built; inside the papers,
 # tools/build_models.sh --papers goes on after a paper that does not build and leaves the last
 # published PDF of that paper in place.
@@ -147,7 +147,7 @@ if changed models set_theory_prover docs/reference/syntaxes docs/reference/rules
   BUILT="${BUILT} models@${S_SHA}"; NEW_STAMPS+=("models ${S_SHA}")
 fi
 
-# [WHY] Operator 2026-12-08: the tutorials are published on the site (tutorials/). They are
+# [WHY] The tutorials are published on the site (tutorials/). They are
 # typeset from the outputs captured by tools/build_tutorials.sh (docs/explain/tutorials/out_*.tex,
 # committed); this lane does not run Poly/ML.
 if changed tutorials set_theory_prover docs/explain/tutorials examples/tutorial tools/build_tutorials.sh; then

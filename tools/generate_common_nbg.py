@@ -4,7 +4,7 @@
   python3 tools/generate_common_nbg.py           # write the files
   python3 tools/generate_common_nbg.py --check   # exit 1 if a file differs from what would be written
 
-[WHY] Operator 2026-12-17: a .nbg file uses only files of its own theory, so a definition wanted in
+[WHY] A .nbg file uses only files of its own theory, so a definition wanted in
 several theories is written here once and generated for each. To change a definition or to add a
 theory, change this script and run it; never edit the generated files.
 """

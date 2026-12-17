@@ -13,7 +13,7 @@ entry_name                    places an entry or a constant
   lem_name                    indented: a lemma proved for the entry above
 ```
 
-Layout (operator 2026-12-08):
+Layout:
 - everything is expanded by default except the lemma groups, which are not needed on their own:
   "Lemmas proved for it" under a theorem, "Congruence rules", "Other lemmas";
 - the outline starts with type declarations and constants. In MKTD1 the intervening "Variables and parameters"
@@ -29,7 +29,7 @@ Layout (operator 2026-12-08):
   (`Symb In : Class × Class → Fm`; MKTD3 `Symb In : Class → Class → Prop`); its notation, if
   any, is the separate command after it (`Notation In   x ∈ y`; in MKTD3 the printer's output
   for the symbol applied to variables); explanations and notes are comments, starting with `#`,
-  shown in the colour halfway between the outline's green and gray (operator, 2026-12-09);
+  shown in the colour halfway between the outline's green and gray;
 - nested sections are indented by 2 characters, with a line on the left; the lemmas proved for an
   entry are indented by the width of the number column (7), so they start under the entry's kind
   and name (page: `ch` units; plain text: spaces);

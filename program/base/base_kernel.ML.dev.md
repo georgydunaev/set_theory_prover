@@ -32,11 +32,11 @@ Axioms of logic (7), axioms of the theory (9) and rules (4) are listed in `BaseL
 - `[WHY]` Locally nameless: formulas that differ in bound names are equal SML values, and neither
   instantiation can capture. A class term binds like a quantifier; therefore `term` and `form` are
   mutually recursive, and `inst_meta` shifts the bound variables of the arguments of F.
-- `[WHY]` Class terms and choice are the only term formers (operator, 2026-12-13). Pair, union,
+- `[WHY]` Class terms and choice are the only term formers. Pair, union,
   power, omega and the rest are SML values that expand to class terms. A definition is an
   abbreviation, eliminated by expansion; the kernel has no rule of definition. An earlier draft had
   one, with existence axioms, and it was dropped.
-- `[WHY]` No metatheorem about BASE is formalised (operator, 2026-12-13). The theorem
+- `[WHY]` No metatheorem about BASE is formalised. The theorem
   `class_term_unique` says inside BASE that {y | F(y)} is the only class with its elements.
 - `[WHY]` `SingleValued` and `OneToOne` quantify over sets. {x, y} = {x} for a proper class y, so
   (x, y) = (x, x); over all classes no f with some (x, x) in it would be single-valued.
@@ -46,12 +46,12 @@ Axioms of logic (7), axioms of the theory (9) and rules (4) are listed in `BaseL
 Separation, pairing, power set and infinity are not axioms. Pairs, subclasses and power classes of
 sets are proved to be sets (`base_pairs.ML`, from `tarski` and `replacement`).
 
-**Several short axioms, not one long one** (operator, 2026-12-14; `docs/decided/decisions.txt`, small-axioms). An
+**Several short axioms, not one long one** (`docs/decided/decisions.txt`, small-axioms). An
 axiom that is a finite conjunction, also under universal quantifiers, is split; a test checks it. The
 conjunction in `tarski` stays: it is under an existential quantifier, and separate axioms would lose the
 common witness. `BaseTheorems.comprehension` is the derived equivalence.
 
-**Some set exists** (`set_exists`, operator, 2026-12-14, ticket 8248). Without it every axiom that speaks
+**Some set exists** (`set_exists`, #8248). Without it every axiom that speaks
 about sets starts with a set that is already there, and a structure whose only class is empty satisfies
 all of them (argument on paper). With it `tarski` puts the set in a universe, so the empty class and
 omega are sets (`empty_is_set`, `omega_is_set`).

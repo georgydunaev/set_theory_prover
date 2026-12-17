@@ -16,7 +16,7 @@
    (eps_class_exists_iff, eps_class_forall_iff; *_let give let x = epsC x. ... in A). They are
    functions of A, because SigmaAx is not yet closed over a formula; the index states them for
    A(x) = (x c= P).
-   [WHY] Operator 2026-12-10. The quantifiers stay primitive: these are theorems, not
+   [WHY] The quantifiers stay primitive: these are theorems, not
    definitions to unfold, since eliminating nested quantifiers into eps-terms copies the
    matrix at each level and grows formulas exponentially. *)
 local

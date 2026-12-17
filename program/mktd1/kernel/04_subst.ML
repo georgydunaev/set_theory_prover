@@ -584,7 +584,7 @@ fun     Restr_Expression_isFree ifz t = Expression_isFree     Restr_isFree ifz t
    shadowed the wired one above (#8095); it was removed. *)
 
 
-(* [WHY] D6 (operator 2026-12-03, docs/decided/decisions.txt "model-differences"): a context is a set
+(* [WHY] D6 (docs/decided/decisions.txt "model-differences"): a context is a set
    of formulas, as in the model; two contexts agree when every formula of one occurs in the other
    (structural equality, no alpha-renaming).  The list order and repetitions do not matter.
    Sound for classical sequents, which have exchange and contraction. *)
@@ -884,7 +884,7 @@ fun
       Option.mymap3 (fn e1 => fn e2 => fn e3 => (e1,e2,e3))
       (    Theory.Expression.simSubst  (ssz:simSubst.state) th )
       (       Ctx.Expression.simSubst  (ssz:simSubst.state) tc )
-      (* [WHY] D1 (operator 2026-12-05, docs/want/plans/PLAN_7_QUOTED_SEQUENT.md): every slot is a formula
+      (* [WHY] D1 (docs/want/plans/PLAN_7_QUOTED_SEQUENT.md): every slot is a formula
          object, so substitution into a statement treats each hypothesis like the conclusion: it is
          refused (NONE) when a substituted variable occurs free in a quotation, and is the identity
          otherwise (a statement inside Holds is a code; slice_f test 6). *)

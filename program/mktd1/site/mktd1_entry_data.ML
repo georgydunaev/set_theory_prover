@@ -554,8 +554,7 @@ fun strip_redcover_sq (s: string) : string =
     res
   end;
 
-(* [WHY] Operator 2026-12-05: "if a name contains both e.g. def and thm, then one needs to
-   go". A name has at most one kind marker among its underscore-separated parts. *)
+(* [WHY] A name has at most one kind marker among its underscore-separated parts. *)
 fun one_kind_marker s =
   let val markers = ["axm", "ax", "def", "thm", "lem", "rul", "stm", "pst"]
       val parts = String.tokens (fn c => c = #"_") s
@@ -568,7 +567,7 @@ fun one_kind_marker s =
    3. rul_exists_abstraction has conclusion ((exists(x:X)alpha)->beta). *)
 fun verify_kernel_entries_consistency () =
   let
-    (* [WHY] Operator 2026-12-05: lowercase snake_case (until then plain English letters in
+    (* [WHY] Lowercase snake_case (until then plain English letters in
        KindCamelCase): lowercase ASCII letters and digits in words joined by single underscores,
        starting with a letter; the kind prefix itself is checked by EntryProofs.check_all. *)
     fun is_snake_case_name s =
@@ -600,7 +599,7 @@ fun verify_kernel_entries_consistency () =
       in
         e1 @ e2
       end
-    (* [WHY] Speed-up plan step 6 (operator 2026-12-05): every failing entry is reported in one
+    (* [WHY] Speed-up plan step 6: every failing entry is reported in one
        run, not only the first; the check is as strict as before. *)
     val errors = List.concat (List.map check_one all_kernel_entries_and_asts)
   in
@@ -659,7 +658,7 @@ fun lookup_thm_axioms_and_defs_used (ename: string) : (string list * string list
     | NONE => ([], []);
 
 (* [WHY] Axioms, definitions and proof size are separate facts about a proof, so they are
-   separate rows/lines (operator, 2026-11-24), not one "Axioms Used" cell. *)
+   separate rows/lines, not one "Axioms Used" cell. *)
 fun format_axioms_used_plain (ename: string) : (string * string * string) option =
   case lookup_thm_kernel_witness ename of
       NONE => NONE
@@ -686,7 +685,7 @@ fun format_axioms_used_plain (ename: string) : (string * string * string) option
         end;
 
 (* [WHY] The new principles beyond MK that a proof uses (class epsilon, reflection, unchecked
-   postulates); definitions and let/substitution are core (operator 2026-12-15).  Computed by the
+   postulates); definitions and let/substitution are core.  Computed by the
    kernel (Thm.principles_used); the names are the items of docs/reference/extensions.txt.  An ordinary
    theorem uses none, and then its page shows no row. *)
 fun principles_used_row row ename th : string =

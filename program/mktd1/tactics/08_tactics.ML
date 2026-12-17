@@ -122,7 +122,7 @@ fun IffBwd f g = axiom_at [f, g] IffBwd_closed c0
 fun IffIntro f g = axiom_at [f, g] IffIntro_closed c0
 
 (** Equivalences derived from the one-directional axioms **)
-(* [WHY] operator 2026-12-14: an axiom that is a (quantified) conjunction or equivalence is stated
+(* [WHY] An axiom that is a (quantified) conjunction or equivalence is stated
    as several smaller axioms.  The library uses the equivalences, so they are derived here, once. *)
 local
   fun lv v = v
@@ -851,7 +851,7 @@ datatype SideCond =
                   Large.Term.Expression
                 * Huge.Col.Expression
               )
-(* [WHY] Operator 2026-12-05: every side condition is data, shown in every view (entries page,
+(* [WHY] Every side condition is data, shown in every view (entries page,
    outlines, JSON), not only in a comment.
    CondFm: a schematic side condition written as a formula of the metalanguage over the
    metavariables of the entry (e.g. not Ctx.IFV(x, Gamma)); it is decided only for an instance.

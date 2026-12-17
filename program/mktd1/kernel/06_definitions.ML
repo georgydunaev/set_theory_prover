@@ -1133,7 +1133,7 @@ struct
 
   (* [WHY] Generators that run over every registered name (mktd1/library/def_generators_apply.ML) must
      skip aliases: an alias is the same definition, and its generated lemma was proved again and
-     shown under the alias name (outline_mktd1, operator 2026-12-05). *)
+     shown under the alias name (outline_mktd1). *)
   val alias_names : string list ref = ref []
   fun is_alias (n: string) : bool = List.exists (fn a => a = n) (!alias_names)
 
@@ -2083,7 +2083,7 @@ val def_pure_graph_cert : KernelDefinitions.def_cert =
 (* def_family:
    forall (F:Class), (F family) <->
      ((F concentrated set values) /\ ((F flat proper values) /\ PureGraph(F)))
-   [WHY] PureGraph added (operator 2026-12-05): with it, a family is determined by its domain
+   [WHY] PureGraph added: with it, a family is determined by its domain
    and its values (thm_family_ext). *)
 val def_family_cert : KernelDefinitions.def_cert =
   let
@@ -2128,7 +2128,7 @@ val def_class_function_cert : KernelDefinitions.def_cert =
     }
   end;
 
-(* def_injective (operator 2026-12-10: defined with the at-most-one quantifier):
+(* def_injective (defined with the at-most-one quantifier):
    forall (F:Class), (F injective) <-> forall (y:Class), !(x:Class). ((x in Dom(F)) /\ (F(x) = y))
    Every value has at most one argument in the domain; F need not be a class-function. *)
 val def_injective_cert : KernelDefinitions.def_cert =
@@ -2429,7 +2429,7 @@ val def_bininter_cert : KernelDefinitions.def_cert =
   end;
 
 (* def_successor:  forall (a:Class), Succ(a) = (a u {a})
-   [WHY] Defined before Ind (operator 2026-12-10): Ind, NatModel, LimitOrd, VStageLaws and
+   [WHY] Defined before Ind: Ind, NatModel, LimitOrd, VStageLaws and
    SetRankLaws say Succ(a) instead of repeating a in a u {a}. *)
 fun ord_succ_of (a: Class.Expression) : Class.Expression =
   EInject (HC (CpSymbol ("Succ", false, [EInject (HLO (VClass a))])));
@@ -2451,7 +2451,7 @@ val def_successor_cert : KernelDefinitions.def_cert =
   end;
 
 (* def_set0, def_set1, def_set2:  set0 = emptyset,  set1 = Succ(set0),  set2 = Succ(set1).
-   [WHY] Operator 2026-12-10: where only distinctness matters (the tags of the Dunaev pair and
+   [WHY] Where only distinctness matters (the tags of the Dunaev pair and
    of mark), statements say set0, set1, set2 instead of spelling the von Neumann numerals. *)
 fun set_numeral (k: int) : Class.Expression =
   EInject (HC (CpSymbol ("set" ^ Int.toString k, false, [])));
@@ -2737,7 +2737,7 @@ fun TarskiAx_Stmt_Expression () : Stmt.Expression =
 
 (** Rule: EpsChoiceAx (axm_global_choice), closed over the formula phi (PLAN_9 section 2.5):
       forall (phi : Fm), (exists (x:Class), (x set) /\ [[phi]]) --> (eps x. [[phi]]) in {x | [[phi]]}
-    [WHY] operator 2026-12-03 (decisions.txt, "global-choice"): eps is a primitive binder (D3)
+    [WHY] (by docs/decided/decisions.txt, "global-choice") eps is a primitive binder (D3)
     and had no axiom, so nothing could be proved about it. This axiom makes eps a global choice
     operator on sets: if some set satisfies phi, eps x. phi is such a set (a member of {x | phi}
     is a set satisfying phi, by ComprIff). Nothing is said when no set satisfies phi. Stating it
@@ -2749,7 +2749,7 @@ fun EpsChoiceAx_Stmt_Expression (x : Variable) : Stmt.Expression =
 
 (** Rule: EpsClassAx (axm_class_epsilon), closed over the formula phi (PLAN_9 section 2.5):
       forall (phi : Fm), (exists (x:Class), [[phi]]) --> [[phi]](|epsC x. [[phi]] / x|)
-    [WHY] operator 2026-12-10: epsC (glyph s_eps_class) chooses among all classes, with no
+    [WHY] epsC (glyph s_eps_class) chooses among all classes, with no
     sethood condition. It is a symbol of the language, not an operation of class theory: its
     "domain" is the conglomerate of all classes. The statement uses the explicit substitution
     node (ESubst), which SigmaAx turns into phi[epsC x. phi / x], so the rule needs no
@@ -2889,7 +2889,7 @@ fun BinderDef_Stmt_Expression (name: string) (x: Variable) (phi: Truth.Expressio
     (KernelDefinitions.binder_formula name x phi aux
      handle KernelDefinitions.KernelDefinitionError msg => ERROR msg);
 
-(** Rule: IfDef (D12, operator 2026-12-04), the definition of the class conditional:
+(** Rule: IfDef (D12), the definition of the class conditional:
       |- (IF phi THEN A ELSE B FI) = {z | (phi /\ z in A) \/ (~phi /\ z in B)}
     for object-level phi, A, B and a variable z that is not free in phi, A or B.
     [WHY] A definition (core): the conditional is a name for this comprehension class,

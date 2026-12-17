@@ -171,7 +171,7 @@ struct
       end
 
     (* [WHY] The kernel compares formulas syntactically (seq_kit.ML). Folding a definition
-       whose bound variable is x into a statement that binds B (MapsInto, operator 2026-12-10)
+       whose bound variable is x into a statement that binds B (MapsInto)
        needs renaming: from (forall y'. b) this gives b2 = b[y/y'] and
          gl |- (forall y'. b) --> (forall y. b2),   gl |- (forall y. b2) --> (forall y'. b).
        The kernel's ForaR refuses it when y is free in forall y'. b or in gl. *)
@@ -319,7 +319,7 @@ struct
         try_certs (certs_for tag)
       end
 
-    (* [WHY] Operator 2026-12-10: definitions use other definitions (Succ(a) for a u {a},
+    (* [WHY] Definitions use other definitions (Succ(a) for a u {a},
        FamEqOver(f, g, A) for forall x in A. f(x) = g(x)), and their proofs work with the expanded
        form. When only one side of a congruence has a defined head, or the heads differ, that
        side is unfolded alone: |- x = Dx  (resp.  |- x <-> Dx). *)
@@ -410,7 +410,7 @@ struct
                   val _ = lemma_in_progress := nm :: !lemma_in_progress
                   val built = (SOME (!lemma_builder cert))
                               handle Interrupt => raise Interrupt | _ => NONE
-                  (* [WHY] Operator 2026-12-08: a congruence lemma exists in the library only if a
+                  (* [WHY] A congruence lemma exists in the library only if a
                      proof needs it. It is registered (DefGen.verify: checkPipeline + slow_check)
                      when it is first built here, not for every definition in advance; the
                      exhaustive pass (def_generators_apply.ML) runs only in the gate. *)
@@ -916,7 +916,7 @@ struct
     fun map_classes_class hook = map_terms_class (hook, fn _ => NONE)
     fun map_classes_truth hook = map_terms_truth (hook, fn _ => NONE)
 
-    (* ---------- abbreviations inside definitions (operator 2026-12-10) ---------- *)
+    (* ---------- abbreviations inside definitions ---------- *)
 
     (* definitions whose left side is expanded by expand_fm / expand_tm (Succ, TotalOn, ...) *)
     val abbreviations : KernelDefinitions.def_cert list ref = ref []
@@ -934,7 +934,7 @@ struct
       List.find (fn c => def_lhs_tag c = SOME tag) (!abbreviations)
 
     (* closed equations |- c = d: an expansion writes d for c, and the congruences behind
-       def_expanded and restate may use them (set1 = {0}, operator 2026-12-10) *)
+       def_expanded and restate may use them (set1 = {0}) *)
     val proof_forms : Thm list ref = ref []
     fun register_proof_form (th: Thm) : unit = proof_forms := !proof_forms @ [th]
     fun proof_env () = mk_env (!proof_forms)

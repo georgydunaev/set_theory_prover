@@ -13,7 +13,7 @@ and copies the page to testing/progress.html (always the newest rendered run).
 Every page has a selector of all runs (newest first), and testing/runs.html lists them all;
 a finished run's page lists only the runs known when it was rendered, runs.html is current.
 
-[WHY] Operator 2026-12-05: a run takes 20-35 min; status.txt alone does not show whether it
+[WHY] A run takes 20-35 min; status.txt alone does not show whether it
 progresses or hangs. The worker calls this every 5 s (a few ms each); no Poly/ML involved.
 Percent: steps finished / steps of the newest earlier passing run of the same mode (its
 progress.json, when present, weights the steps by their durations and gives an ETA).
@@ -91,7 +91,7 @@ RUN_RE = re.compile(r"^(\d{8})-(\d{6})(-pdf)?$")
 
 def all_runs():
     """[(name, kind, status)] of every run directory, newest first.
-    [WHY] Operator 2026-12-05: the progress page showed only the newest run; earlier runs
+    [WHY] The progress page showed only the newest run; earlier runs
     (a failed gate, a killed export) must stay one click away."""
     out = []
     try:

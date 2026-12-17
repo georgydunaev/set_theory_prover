@@ -5,7 +5,7 @@
   lem_power_set_from_tarski:  forall x. (x set) --> (P(x) set)  (same universe u; P(x) in u since
   u is Powerful, so P(x) c= u by transitivity and P(x) is a set by HeredityAx).
 
-  [WHY] Operator, 2026-12-03 (plan 6, now in the git history).  The cardinal
+  [WHY] The cardinal
   form of limitation of size (thm_size_limitation) does not give unions without Tarski's axiom
   (docs/explain/papers/math/union_and_size.tex; mktd1/library/union_from_tightness.ML for the form that does).  Tarski's
   axiom (axm_tarski_universes) gives the short proof used here:

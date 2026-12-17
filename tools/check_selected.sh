@@ -4,7 +4,7 @@
 #   bash tools/check_selected.sh --mktd3 NAME...   # MKTD3 records / registered definitions
 #   bash tools/check_selected.sh --mktd1 NAME...   # MKTD1 library theorems, definitions, entries
 #
-# Operator 2026-12-05: avoid the full load when only a few theorems changed.
+# It avoids the full load when only a few theorems changed.
 #   --mktd3  loads dependent_syntax/eval/typechecker and verified_theorems.ML with the
 #            selection hook set: only the selected records, the definitions they use (closed
 #            under definition bodies) and the eliminable postulates they mention are checked.

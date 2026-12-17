@@ -4,7 +4,7 @@
   Loaded by MKTD1_html_generator.ML, after the files it loads before this one.
 **)
 
-(* ---------------- Outline (operator 2026-12-05) ----------------
+(* ---------------- Outline ----------------
    [WHY] One compact list of every statement in the look of the old terminal demo: number, kind,
    name, statement, side condition. The displayed position is assigned after arranging the declarations,
    index entries and checked library lemmas in reading order. *)
@@ -41,7 +41,7 @@ fun outline_rows () =
        own name; its pages show the lemma with its own proof *)
     val lems = List.filter (fn (_, th) => not (isEntry th))
                  (List.map (fn (l, th) => (l, EntryProofs.own_proof th)) (DefGen.lemmas ()))
-    (* [WHY] Operator 2026-12-05: a library lemma is named lem_<lowercase snake_case>, and each
+    (* [WHY] A library lemma is named lem_<lowercase snake_case>, and each
        name names one lemma. All violations are reported at once. *)
     fun good_name l =
       String.isPrefix "lem_" l andalso one_kind_marker l andalso
@@ -214,7 +214,7 @@ fun write_outline () : int =
           String.concatWith ", " (List.map stepJson premises) ^ "]}"
       (* the order of first use, which the fixed order of the derivation pages makes stable *)
       in "{\n" ^ String.concatWith ",\n" (List.map entry (List.rev (!constructor_examples))) ^ "\n}\n" end
-    (* Proof aliases (operator 2026-12-12): the page of an alias shows its rule and the body of
+    (* Proof aliases: the page of an alias shows its rule and the body of
        its shortest use on the derivation pages, with that use's premises as the slots. *)
     type alias_example = {size: int, step: derivation_step, premises: Stmt.Expression list, body: Prf}
     val alias_examples : (string * alias_example) list ref = ref []
@@ -468,7 +468,7 @@ fun write_outline () : int =
         write_both (lemma_statement_page name) (theorem_page (number, html_escape name, name, row));
         write_both (entry_proof_page name) (header ^ body ^ html_footer_sub)
       end
-    (* [WHY] Operator 2026-12-08: the outline is a tree of collapsible sections
+    (* [WHY] The outline is a tree of collapsible sections
        (program/mktd1/outline.txt). A membership lemma lem_X_membership belongs to its
        definition def_X; congruence lemmas form the collapsed section "Congruence rules"; the
        spec lists the lemmas proved for one theorem under it. Every axiom sits in "Axioms". *)
@@ -476,12 +476,12 @@ fun write_outline () : int =
     fun one (r as (_, kind, name, _, _)) =
       {name = name, kind = kind, html = outline_html_rows [r], text = outline_plain [r]}
     val (lemRows, entryRows) = List.partition (fn (_, kind, _, _, _) => kind = "Lem") rows
-    (* [WHY] The sorts (operator 2026-12-09: "Sort", not "Typ"; a sort family is "Sort Schema")
+    (* [WHY] The sorts ("Sort", not "Typ"; a sort family is "Sort Schema")
        and the constants come first in the outline (operator
        2026-12-08). The types are the MKTD1 sorts of the symbol registry (symbol_systems.ML,
        RoleSort); the non-logical primitives are membership and class comprehension, every other
        symbol is defined (FACTBOOK section 3, "Predefined symbols"). *)
-    (* [WHY] Operator 2026-12-09: a symbol is declared with its type at the metalevel
+    (* [WHY] A symbol is declared with its type at the metalevel
        ("Symb In : Class x Class -> Fm", with the glyphs of shared/libs/notation.ML); its notation is a separate command after the
        declaration ("Notation In   x in y", with the membership glyph); an explanation is a comment, starting with "#"
        (outline_comment in html_common.ML). *)

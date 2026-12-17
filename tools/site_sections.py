@@ -1,4 +1,4 @@
-"""The parts of the site's sections, in display order (operator 2026-12-17): mathematics, then ZFCT, NBGT, MKTD1, MKTD2, MKTD3, BASE, ROCQ, LEAN.
+"""The parts of the site's sections, in display order: mathematics, then ZFCT, NBGT, MKTD1, MKTD2, MKTD3, BASE, ROCQ, LEAN.
 The same list is `parts` in program/mktd1/site/glossary_page.ML.
 
 A document belongs to exactly one part (docs/want/PRESENTATION_RULES.md, "One document, one part").

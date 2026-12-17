@@ -12,7 +12,7 @@ must be refused).
 | `base_rules.v` | the derived rules (`impI`, `allE`, `conjI`, ...) as functions, each proved once from the axioms | hand, in this directory |
 | `base_proofs.v` | the theorems | `base_rocq.ML`, from the record made by `base_recorder.ML` |
 
-- `[WHY]` Functions, not kernel steps (operator, 2026-12-14). `BaseKernel` has no hypotheses, so
+- `[WHY]` Functions, not kernel steps. `BaseKernel` has no hypotheses, so
   each derived rule expands into many kernel steps. A first version exported these steps: 11 MB for
   four theorems. Now a proof has one call for each rule that the source calls.
 - What Rocq checks: that the theorems follow from `base_axioms.v`. It does not check the kernel's own

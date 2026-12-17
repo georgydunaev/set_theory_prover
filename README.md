@@ -17,8 +17,7 @@ and Lean 4, written down in the same way (`program/obt/rocq.obt`, `program/obt/l
 What the project aims at, and how to tell whether each aim is reached: `GOALS.txt` (in
 general) and `GOALS_DETAILED.txt` (in detail).
 Proposed release acceptance
-requirements are in `docs/want/REQUIREMENTS.txt`, with research in
-`docs/explain/PHENOMENA_RESEARCH.txt`.
+requirements are in `docs/want/REQUIREMENTS.txt`.
 
 The systems use different judgments (see `FACTBOOK.md` §1):
 - **NBGT**: classical first-order logic with an abstract type of theorems. Kernel:

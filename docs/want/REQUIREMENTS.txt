@@ -3,7 +3,7 @@ Review date: 2026-12-05
 Basis: GOALS.txt, GOALS_DETAILED.txt, FACTBOOK.md, the model articles,
 bootstrap/COMPUTATION_CONTRACT.md, bootstrap/BOOTSTRAP_CORRECTNESS.md and the local evidence register.
 Status: requirements proposal requested by the user; not a claim of completion,
-not a replacement for recorded operator decisions. See PHENOMENA_RESEARCH.txt for the reasoning and sources.
+not a replacement for recorded operator decisions.
 
 1. A REASONABLE END STATE
 

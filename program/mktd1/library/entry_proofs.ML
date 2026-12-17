@@ -469,7 +469,7 @@ struct
                SOME th => Rule th
              | NONE => NoProof (no_proof_reason ename))
 
-  (* [WHY] Operator 2026-12-05: a rule without premises is an axiom schema. The witness of a
+  (* [WHY] A rule without premises is an axiom schema. The witness of a
      rule-like entry is an instance of a kernel rule; it has premises exactly when its root node
      has subproofs. *)
   fun premise_free (th: Thm) : bool = List.null (Thm.prev_proofs (Thm.prf th))
@@ -515,7 +515,7 @@ struct
       | Rule th => Thm.unchecked_assumptions (Thm.prf th)
       | NoProof _ => []
 
-  (* [WHY] Operator 2026-12-05 (#8195): a quarantined entry is kept in the index, but the kernel
+  (* [WHY] (by #8195) A quarantined entry is kept in the index, but the kernel
      refuses its rule until its statement is settled, so it has no proof term. Only the entries
      listed here are exempt from checks 3 and 7 below; remove a name when its ticket is resolved. *)
   val quarantined_entries : string list = []   (* rul_in_t released 2026-12-05, #8195 *)
@@ -567,7 +567,7 @@ struct
      6. a name starts with the prefix of its kind (Axm, Def, Thm, Rul, Stm);
      7. the kind agrees with the proof: a rule entry has a rule proof with at least one premise;
         an axiom or definition entry has either a proof that uses that entry alone or a rule proof
-        without premises (an axiom or definition schema; operator 2026-12-05); a theorem has no
+        without premises (an axiom or definition schema); a theorem has no
         rule proof; a statement (stm) has no kernel proof;
      8. every former name points to a current entry and is not itself a current name.
      Entries in quarantined_entries are exempt from 3 and 7 (and only from them). *)

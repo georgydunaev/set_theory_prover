@@ -401,8 +401,7 @@ val s_type_arrow = s_func_arrow;
 (* MKTD1 ("for formulas"): one long arrow U+27F7, LaTeX \longleftrightarrow, ASCII <--> *)
 val s_iff      = addws g_long_left_right_arrow;
 (* MKTD3 ("for types"): the type former Iff A B, a pair (A -> B) x (B -> A) (DependentEval
-   definitionTable). Short left-right arrow U+2194 (\leftrightarrow / <->), unused by MKTD1
-   (operator 2026-12-08). *)
+   definitionTable). Short left-right arrow U+2194 (\leftrightarrow / <->), unused by MKTD1. *)
 val s_type_iff  = addws g_left_right_arrow;
 (* MKTD3 ("for types"): Unit type U+1D7D9 (\mathbf{1} / Unit) and Void type U+1D7D8 (\mathbf{0} / Void) *)
 val s_unit_type = g_math_double_struck_digit_one;
@@ -464,7 +463,7 @@ val s_derives  = addws g_right_tack;
 val s_pi       =       g_n_ary_product; (*\226\136\143*)
 val s_maps     = addws g_rightwards_arrow_from_bar; (*\226\134\166*)
 
-(* [WHY] Operator 2026-12-10: two epsilons. s_eps_set (U+03B5, LaTeX \varepsilon) is the
+(* [WHY] Two epsilons. s_eps_set (U+03B5, LaTeX \varepsilon) is the
    choice binder of MKTD1, which chooses among sets (EpsChoiceAx). s_eps_class (U+03F5, LaTeX
    \epsilon) is kept for a binder choosing among classes; no system has one yet. *)
 val s_eps_set   =       g_greek_small_epsilon;
@@ -508,7 +507,7 @@ val symbol_notation : (string * symbol_shape) list = [
 ];
 (* [WHY] D11 option 2: the glyph of each defined binder symbol, printed
    as  glyph x. body.  A binder without a row is printed with its name. *)
-(* [WHY] Operator 2026-12-10: "at most one" is displayed by the plain glyph "!".
+(* [WHY] "at most one" is displayed by the plain glyph "!".
    s_at_most_one_counting (exists, less-or-equal, 1) is a kept alternative display, used nowhere;
    to switch, set s_at_most_one to it. *)
 val s_at_most_one_counting = s_exis ^ g_less_than_or_equal_to ^ "1";

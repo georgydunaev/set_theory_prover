@@ -27,7 +27,7 @@ val _ =
       Int.toString (#axiomatic counts) ^ " Irreducible MK/NBG Axioms)."
 
     val grouped = group_nbg_theorems VerifiedTheorems.allTheorems
-    (* [WHY] #8086 (operator 2026-12-04): MKTD3_library.html lists names and links to one page per
+    (* [WHY] #8086: MKTD3_library.html lists names and links to one page per
        section (mktd3_<section>.html) that carries the full linked formulas. The section pages sit
        next to MKTD3_library.html because the formula links are relative to generated/. *)
     fun section_page sid = "mktd3_" ^ sid ^ ".html"
@@ -112,7 +112,7 @@ val _ =
     val _ = List.app write_declaration (#declarationPages index)
     val _ = List.app (write_reference notationWord) (#notation index)
     val _ = List.app (write_reference judgementWord) (#judgements index)
-    (* [WHY] Operator 2026-12-08: collapsible sections from program/mktd3/outline.txt
+    (* [WHY] Collapsible sections from program/mktd3/outline.txt
        (records by name). The kernel declarations follow the records in o2rows. Type
        declarations and constants are outline items: the spec may place one in a structure, the
        others form the leading sections "Types" and "Constants"; then outline_with_declarations. *)

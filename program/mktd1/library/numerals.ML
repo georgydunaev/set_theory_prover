@@ -5,7 +5,7 @@
   their singleton and unordered-pair forms:
     thm_set1_singleton   set1 = {set0}
     thm_set2_pair        set2 = {set0, set1}
-  [WHY] Operator 2026-12-10: the tags of mark and of the Dunaev pair are set0, set1, set2. The
+  [WHY] The tags of mark and of the Dunaev pair are set0, set1, set2. The
   proofs about pairs work with the spelled-out tags; registering these equations as proof forms
   (EqSubst.register_proof_form) lets DefGen.unfold give them, so those proofs are unchanged.
   Loaded after mktd1/library/eq_subst.ML, before mktd1/library/universe_definitions.ML.

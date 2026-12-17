@@ -437,8 +437,7 @@ conglomerates as types, internal set-theoretic models of dependent types (`def_d
 and `mktd1/library/set_images.ML`; `thm_sigma_model`, `thm_dependent_product_characterization`; `def_omega`, `def_transfinite_recursion_graph`,
 `thm_universe_eq_von_neumann_stage_inter_on`), propositions as types (MKTD3), the SML implementation
 tower, wire-and-box syntax (Vereshchagin and Shen), and internalised metatheory (`Enc`/`Dec`,
-`def_reduced_var_subst`). The explanation is in `docs/explain/MATHEMATICAL_POINTS_OF_VIEW.md` and on the site's
-`points_of_view.html`.
+`def_reduced_var_subst`).
 
 The legacy-named `generated/certificates/recursion_theorem_zf.cert.json` is an
 arithmetic and induction check report. Its statements and proof programs come

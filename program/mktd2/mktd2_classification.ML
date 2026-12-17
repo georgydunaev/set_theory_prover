@@ -12,8 +12,8 @@ struct
   open DependentSyntax DependentTypeChecker
 
   (* Strict: no parameters; Schema: type parameters (R5) or symbol parameters (R7), labelled
-     "Schema" (operator 2026-12-09: "Axm" becomes "Axm Schema"); MKTD3 only, with the first
-     violation. The records of the first three kinds are MKTD2 records (operator 2026-12-09). *)
+     "Schema" ("Axm" becomes "Axm Schema"); MKTD3 only, with the first
+     violation. The records of the first three kinds are MKTD2 records. *)
   datatype membership = Strict | Schema | MKTD3Only of string
 
   fun classifyRecord (th : VerifiedTheorems.TheoremRecord) : membership =
@@ -56,7 +56,7 @@ struct
   fun usedNames (th : VerifiedTheorems.TheoremRecord) =
     dedup (DependentEval.constsOf (#statement th) @ DependentEval.constsOf (#proofProgram th))
 
-  (* [WHY] #8233 (operator 2026-12-10): membership is closed under dependencies. The strict pass
+  (* [WHY] #8233: membership is closed under dependencies. The strict pass
      looks only at a record's own statement and proof program; a record whose proof uses a
      declaration that is not strict (pst_funext) or a record that is MKTD3 only is MKTD3 only
      itself, and the reason names what it uses. *)

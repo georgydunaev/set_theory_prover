@@ -17,7 +17,7 @@ use "shared/libs/unicodedefs.ML"; use "shared/libs/system_names.ML";
 use "shared/html/symbol_systems.ML";
 use "shared/html/htmltags.ML";  (* the only place that spells HTML tags *)
 
-(* [WHY] Operator 2026-12-09: a page or data file that belongs to one system carries the system
+(* [WHY] A page or data file that belongs to one system carries the system
    name as a prefix (MKTD1_outline.html, MKTD3_library.json), never as a postfix, so that the
    internal names are unambiguous. tools/publish_pages.py publishes a page MKTDn_x.html under
    the file MKTDn/MKTDn_x.html with the short URL MKTDn/x.html (a symlink); data files keep the
@@ -25,8 +25,8 @@ use "shared/html/htmltags.ML";  (* the only place that spells HTML tags *)
 fun system_file system rest = system ^ "_" ^ rest;
 fun system_index_page system = system_file system "index.html";
 
-(* [WHY] Operator 2026-12-10: some pages named only MKTD1 and MKTD3. The systems are listed here
-   once, in order (operator 2026-12-17: ZFCT, NBGT, MKTD1, MKTD2, MKTD3, BASE); every page links the
+(* [WHY] Some pages named only MKTD1 and MKTD3. The systems are listed here
+   once, in order (ZFCT, NBGT, MKTD1, MKTD2, MKTD3, BASE); every page links the
    index pages of the others and of the theories ZFCT, ROCQ and LEAN, which have no kernel. *)
 val all_systems = [nameNBGT, nameMKTD1, nameMKTD2, nameMKTD3, nameBASE];
 fun other_systems_nav current =
@@ -205,7 +205,7 @@ val generated_out_dir : string =
 
 (* Render with the existing logical URLs in a private directory. Publication
    resolves those URLs against the final assistant and page role.
-   [WHY] Operator 2026-12-17: the systems are rendered by independent processes. A generator that
+   [WHY] The systems are rendered by independent processes. A generator that
    publishes its own pages writes to the shared site while another one runs, and MKTD2 and MKTD3
    pages are routed with the report MKTD1 publishes. tools/export_site.sh therefore names the stage
    (OBELISK_STAGE_DIR, one per system) and publishes all stages itself, in a fixed order, after
@@ -227,7 +227,7 @@ fun publish_pages owner stage =
      else raise Fail ("Page publication failed for " ^ owner ^ "; staging directory: " ^ stage)
   end;
 
-(* [WHY] #8086 (operator 2026-12-04): every page is written once; copies under a second name
+(* [WHY] #8086: every page is written once; copies under a second name
    (output.html, output.txt, variant1.html, variant1.txt = the list of entries; data/theory_db_raw.json,
    data/theory_database.json = theory_db.json) are retired without redirect stubs. Nothing else
    prunes generated/, so the export itself removes a retired output; the testing pipeline's
@@ -255,7 +255,7 @@ val retired_outputs = [
   "MKTD1_entries.txt", "MKTD3_library.txt", "proofs.txt", "dependent_types.txt",
   "metatheory.txt", "symbols.txt"];
 
-(* [WHY] Operator 2026-12-05: the outlines are named after their language; since 2026-12-09 with
+(* [WHY] The outlines are named after their language; since 2026-12-09 with
    the system as a prefix (system_file above). Every page, link and index entry uses these stems. *)
 val outline_mktd1_stem = system_file nameMKTD1 "outline";
 val outline_mktd3_stem = system_file nameMKTD3 "outline";
@@ -264,17 +264,17 @@ val outline_mktd2_stem = system_file nameMKTD2 "outline";
 val mktd3_library_stem = system_file nameMKTD3 "library";
 val mktd2_library_stem = system_file nameMKTD2 "library";
 val mktd2_entries_page = system_file nameMKTD2 "entries.html";
-(* [WHY] Operator 2026-12-09: a row that stands for a family (type or symbol parameters, or a
+(* [WHY] A row that stands for a family (type or symbol parameters, or a
    sort indexed by a sort) is labelled with its kind and this word: "Thm Schema", "Typ Schema". *)
 val schemaWord = "Schema";
-(* [WHY] Operator 2026-12-09: in the outlines a constant or other symbol is declared with the kind
+(* [WHY] In the outlines a constant or other symbol is declared with the kind
    "Symb" (formerly "Con") and its type at the metalevel; its notation follows as a separate
    command "Notation"; explanations are comments, which start with "#". In the HTML outline a
    comment, "#" included, has the colour exactly halfway between the outline's green (.ol-Thm,
    #4ade80) and its gray (.ol-num, #9ca3af): .ol-comment, #73c097 = color-mix of the two. *)
 val symbolWord = "Symb";
 val notationWord = "Notation";
-(* [WHY] Operator 2026-12-10: the typing colon is not a notation. It is the punctuation of a
+(* [WHY] The typing colon is not a notation. It is the punctuation of a
    judgement (p : A) or of a binder declaration (x : A), so its outline row has its own kind. *)
 val judgementWord = "Judgement";
 val commentMark = "#";
@@ -716,7 +716,7 @@ fun get_git_build_info () = format_git_build_info (git_head_info ());
 fun build_stamp_html (rel_root : string) : string =
   htAA [htAttr "href" (rel_root ^ "BUILD.json"), htFlag "data-build-json"] "Build details";
 
-(* [WHY] operator 2026-12-03: pages are very long, so nothing goes at the end of a page.  The
+(* [WHY] Pages are very long, so nothing goes at the end of a page.  The
    provenance line (generator, sources, build, changelog, notation registry, glossary) is shown
    at the top of every generated page; this is the one place that spells it.  Its look is the
    CSS class "page-provenance" of each generator's stylesheet.
@@ -755,17 +755,17 @@ struct
   val get_git_build_info = get_git_build_info
 end;
 
-(* ---------------- Outline sections (operator 2026-12-08) ----------------
+(* ---------------- Outline sections ----------------
    [WHY] The outlines were one flat list of 300+ statements. They are now a tree of collapsible
    sections defined in program/<system>/outline.txt (format: program/shared/html/outline_format.md).
    Every section is expanded by default; only lemma groups are collapsed (the lemmas proved for
    one theorem, congruence rules, other lemmas: they are not needed on their own), and a spec
-   heading marked [closed] (operator 2026-12-08). The outline starts with the type declarations
+   heading marked [closed]. The outline starts with the type declarations
    ("Types") and the constants ("Constants") that no section places. Inside a
    section its own rows come first, constants, axioms, definitions, theorems (stable, so the spec
    order holds within one kind), then its subsections. A section marked {Name} is a
    namespace: it may hold its own constants and axioms, and gives its rows the derived names
-   Name__row (anchor ids and tooltips only; the real names do not change, operator 2026-12-08).
+   Name__row (anchor ids and tooltips only; the real names do not change).
    Entries keep their numbers; the tree only groups them. Both generators build their rows and
    call outline_tree. *)
 val outline_typing_colon =

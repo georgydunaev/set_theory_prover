@@ -5,7 +5,7 @@
   ./obelisk view FILE.obt --html PAGE.html   # one page that needs no other file
   options: --ascii (no symbols), --no-numbers, --color always|never
 
-[WHY] Operator 2026-12-17: an .obt file is plain text. Line numbers, colours and symbols are not in
+[WHY] An .obt file is plain text. Line numbers, colours and symbols are not in
 it; they belong to the viewer. The viewer reads words only: it checks nothing (./obelisk compile
 does) and knows no type: a name is coloured as a type when the file has a formation rule for it.
 """

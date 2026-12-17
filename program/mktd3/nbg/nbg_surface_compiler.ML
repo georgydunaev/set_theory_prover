@@ -2090,7 +2090,7 @@ struct
                     handle IO.Io _ => raise ParseError ("Cannot read the file \"" ^ full ^ "\"")
                   val after = compileSource emit (full, file :: including) text here
                 in
-                  (* [WHY] Operator 2026-12-17: for simplicity a file uses only files of its own theory;
+                  (* [WHY] For simplicity a file uses only files of its own theory;
                      nothing is carried from one theory to another. The names are
                      compared, because two theories may have one level here. *)
                   if #theoryName after <> theoryName then
@@ -2136,7 +2136,7 @@ struct
         let val decl = parse chunk
         in located (case chunk of (_, n) :: _ => n | [] => 0) (fn () => declare st decl) end
     in
-      (* [WHY] Operator 2026-12-17: the formulas and proofs of a .nbg file mean what its theory says,
+      (* [WHY] The formulas and proofs of a .nbg file mean what its theory says,
          so the file names the theory first; there is no default. *)
       case splitDeclarations (tokenizeLines src) of
         (first as (TokTheory, _) :: _) :: rest =>

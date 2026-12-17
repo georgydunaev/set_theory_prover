@@ -435,7 +435,7 @@ in
   fun single_valued f x y z =
     Fa x (Fa y (Fa z (Impl (And (In (pr (EVar x, EVar y)) f) (In (pr (EVar x, EVar z)) f))
                            (Eq (EVar y) (EVar z)))))
-  (* [WHY] Operator 2026-12-10: "f has a value at every x in A" and "f has at most one value at
+  (* [WHY] "f has a value at every x in A" and "f has at most one value at
      each x" were written out in Pi(B) and Arrow(A, X); they are defined once here. Proofs read
      the expanded bodies (EqSubst.expand_on_unfold), with the bound names x, y, z used below. *)
   fun totalOnP (f, A) = EInject (HP (TpSymbol ("TotalOn", false, [lo f, lo A])))

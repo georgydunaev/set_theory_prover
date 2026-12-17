@@ -427,7 +427,7 @@ struct
   fun startsWithDef (c: string) : bool =
     String.size c >= 4 andalso String.substring (c, 0, 4) = "def_"
 
-  (* [WHY] Operator 2026-12-05: a postulated constant is pst_<name> (context postulate) or
+  (* [WHY] A postulated constant is pst_<name> (context postulate) or
      axm_<name> (the postulate of an axiomatic record); until then ax_<name>. *)
   fun startsWithAx (c: string) : bool =
     String.isPrefix "pst_" c orelse String.isPrefix "axm_" c
@@ -899,7 +899,7 @@ struct
 
   (* ------------------------------------------------------------------------ *)
   (* Selected checking (tools/check_selected.sh; hook in dependent_syntax.ML). *)
-  (* [WHY] Operator 2026-12-05: checking a list of records loads and checks    *)
+  (* [WHY] Checking a list of records loads and checks    *)
   (* only what the list uses: the selected records, the definitions whose     *)
   (* heads occur in them (closed under definition bodies) and the eliminable   *)
   (* postulates they mention. Conversion still sees the whole definitionTable, *)
@@ -1028,7 +1028,7 @@ struct
              | _ => raise Fail ("definition " ^ DependentEval.definitionName d ^ " is not a proposition"))
       end) checkedDefinitions
 
-  (* [WHY] M1 (operator 2026-12-03, ticket #8133): the definitions are declared constants with
+  (* [WHY] M1 (ticket #8133): the definitions are declared constants with
      checked bodies.  Besides the typing above: each definition has its own name; a body uses no
      free variable except its template parameters; and no definition depends on itself, directly
      or through other definitions (the heads are partly ordered), so unfolding terminates and

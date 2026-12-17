@@ -1,5 +1,4 @@
-"""A name has at most one kind marker (operator, 2026-12-05: "If a name contains both e.g. def
-and thm, then one needs to go").
+"""A name has at most one kind marker.
 
 Checked: kind-prefixed names in SML strings and SML value identifiers under program/ (MKTD1
 entries, lemmas, kernel definitions, MKTD3 records). The same rule is enforced on the generated

@@ -1231,7 +1231,7 @@ val (
 (*    (MKTD1-system / TKT-044..TKT-046 Foundational Layer)                    *)
 (* -------------------------------------------------------------------------- *)
 
-(* [WHY] Proofs below work with a u {a}; the definitions say Succ(a) (operator 2026-12-10).
+(* [WHY] Proofs below work with a u {a}; the definitions say Succ(a).
    DefGen.unfold and EqSubst.expanded_cached give their unfolding with Succ expanded. *)
 val _ = EqSubst.register_abbreviation def_successor_cert;
 val _ = List.app EqSubst.expand_on_unfold [def_inductive_class_cert, def_natural_number_models_cert];
@@ -3459,7 +3459,7 @@ val def_indexed_union_closed_cert : KernelDefinitions.def_cert =
     }
   end;
 
-(* [WHY] Operator 2026-12-10: "F maps A into U", forall x. x in A -> F(x) in U, was written out
+(* [WHY] "F maps A into U", forall x. x in A -> F(x) in U, was written out
    in the theorems on universes and von Neumann stages (thm_von_neumann_stage_sub_universe,
    thm_universe_sub_von_neumann_stage, thm_universe_eq_von_neumann_stage_inter_on), with the
    bound variable B or x. It is defined once here; the statements are restated below. *)
@@ -3510,7 +3510,7 @@ fun fold_maps_into (fm: Truth.Expression) : Truth.Expression option =
            | _ => NONE)
     | _ => NONE;
 
-(* [WHY] Operator 2026-12-10: one law, V(A) = U {P(V(B)) | B in A} for every ordinal A, instead
+(* [WHY] One law, V(A) = U {P(V(B)) | B in A} for every ordinal A, instead
    of three recursion equations plus the zero/successor/limit split of ordinals. The three
    equations are theorems below (thm_von_neumann_stage_zero, _successor, _limit). *)
 fun v_stage_family (V_op: Class.Expression) (A: Variable) (B: Variable) (Y: Variable) : Class.Expression =
@@ -4747,7 +4747,7 @@ val (
      th_universe_eq_v_inter_on,
      th_universe_eq_canonical_v_inter_on)
   end;
-(* [WHY] Operator 2026-12-10: stated with MapsInto (def_maps_into) *)
+(* [WHY] Stated with MapsInto (def_maps_into) *)
 val thm_universe_eq_canonical_v_inter_on = EqSubst.fold_with fold_maps_into thm_universe_eq_canonical_v_inter_on;
 val thm_step3_u_sub_v_kappa = EqSubst.fold_with fold_maps_into thm_step3_u_sub_v_kappa;
 val thm_step2_v_kappa_sub_u = EqSubst.fold_with fold_maps_into thm_step2_v_kappa_sub_u;
@@ -4954,7 +4954,7 @@ val def_domain_restriction_cert : KernelDefinitions.def_cert =
     }
   end;
 
-(* [WHY] Operator 2026-12-10: the recursion law "F(B) = G(Restrict(F, B)) for every B in A"
+(* [WHY] The recursion law "F(B) = G(Restrict(F, B)) for every B in A"
    is defined once here before def_transfinite_approximation so TransfiniteApprox(G, g),
    RecSolution(G, F), thm_transfinite_recursion_uniqueness and lem_recursion_values_unique
    all share it (one change in one place, AGENTS.md principle 7). *)
@@ -5027,7 +5027,7 @@ val def_transfinite_approx_cert : KernelDefinitions.def_cert =
 
 val _ = EqSubst.expand_on_unfold def_transfinite_approx_cert;
 
-(* [WHY] Operator 2026-12-10: "f and g agree on A", forall x. x in A -> f(x) = g(x), and
+(* [WHY] "f and g agree on A", forall x. x in A -> f(x) = g(x), and
    "f is fibrewise in B on A", forall x. x in A -> f(x) in B(x), are defined once here. *)
 fun fmFamEqOver (f_t: Class.Expression, g_t: Class.Expression, A_t: Class.Expression) : Truth.Expression =
   EInject (HP (TpSymbol (
@@ -5131,7 +5131,7 @@ end;
 fun family_equality_def_entry_fm () = KernelDefinitions.def_formula def_family_equality_cert;
 fun family_membership_def_entry_fm () = KernelDefinitions.def_formula def_family_membership_cert;
 
-(* [WHY] Operator 2026-12-10: GraphAgree(g, h) <-> forall z. g(pr1(z)) = h(pr1(z)) -> (z in g <-> z in h),
+(* [WHY] GraphAgree(g, h) <-> forall z. g(pr1(z)) = h(pr1(z)) -> (z in g <-> z in h),
    repeated in thm_transfinite_approx_coherence, thm_transfinite_recursion_uniqueness and
    thm_class_function_agreement. *)
 fun fmGraphAgree (g_t: Class.Expression, h_t: Class.Expression) : Truth.Expression =
@@ -5188,7 +5188,7 @@ fun fold_graph_agree (fm: Truth.Expression) : Truth.Expression option =
            | _ => NONE)
     | _ => NONE;
 
-(* [WHY] Operator 2026-12-10: RecSolution(G, F) <-> ((F class-function /\ Dom(F) = On) /\ RecursionLaw(F, G, On)),
+(* [WHY] RecSolution(G, F) <-> ((F class-function /\ Dom(F) = On) /\ RecursionLaw(F, G, On)),
    the class-level global solution predicate on On paired with ApproxOn(G, f, A) on set ordinals. *)
 fun fmRecSolution (G_t: Class.Expression, F_t: Class.Expression) : Truth.Expression =
   EInject (HP (TpSymbol (
@@ -5218,7 +5218,7 @@ val def_recursion_solution_cert : KernelDefinitions.def_cert =
 fun recursion_solution_def_entry_fm () : Truth.Expression =
   KernelDefinitions.def_formula def_recursion_solution_cert;
 
-(* [WHY] Operator 2026-12-10: "TransfiniteApprox(G, f) /\ Dom(f) = A" was written out three times
+(* [WHY] "TransfiniteApprox(G, f) /\ Dom(f) = A" was written out three times
    in thm_limit_recursion_approximation and twice in lem_recursion_approximation_glue (and once in thm_ordinal_recursion_approximation). ApproxOn(G, f, A)
    reads "f is a G-approximation with domain A"; mktd1/library/limit_recursion_approximation.ML builds
    its stages with it. *)
@@ -6725,7 +6725,7 @@ val thm_transfinite_approx_coherence =
   Thm.name_theorem "thm_transfinite_approx_coherence"
     (EqSubst.fold_with fold_graph_agree thm_transfinite_approx_coherence);  (* #8220: cited by name *)
 val thm_transfinite_recursion_equation = Thm.name_theorem "thm_transfinite_recursion_equation" thm_transfinite_recursion_equation;  (* #8220: cited by name *)
-(* [WHY] Operator 2026-12-10: stated with RecursionLaw (def_recursion_law) and GraphAgree (def_graph_agreement). *)
+(* [WHY] Stated with RecursionLaw (def_recursion_law) and GraphAgree (def_graph_agreement). *)
 val thm_transfinite_recursion_uniqueness =
   let
     open GlobVar
@@ -6747,7 +6747,7 @@ val thm_transfinite_recursion_uniqueness =
       (allI vG (allI vF (allI vH (allI vA (impI result)))))
   end;
 val thm_transfinite_recursion_uniqueness = Thm.name_theorem "thm_transfinite_recursion_uniqueness" thm_transfinite_recursion_uniqueness;  (* #8220: cited by name *)
-(* [WHY] Operator 2026-12-10: forall B in A. f(B) = V(B) stated with FamEqOver(f, V, A) *)
+(* [WHY] forall B in A. f(B) = V(B) stated with FamEqOver(f, V, A) *)
 val thm_von_neumann_hierarchy_by_recursion =
   Thm.name_theorem "thm_von_neumann_hierarchy_by_transfinite_recursion"
     (let open GlobVar SeqKitBase

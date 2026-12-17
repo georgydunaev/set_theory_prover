@@ -3,12 +3,12 @@
 Renderers use logical URLs while building formulas and proof dependencies. This
 last export step resolves those URLs together, including MathJax's href form.
 
-[WHY] Operator 2026-12-09: the pages of each system live at the site root
+[WHY] The pages of each system live at the site root
 (https://obeliskproofassistant.github.io/MKTD1/entries.html), not under generated/;
 generated/ keeps the data files (JSON, text, exports). Logical names are relative to
 generated/; physical paths here are relative to the site root (the parent of ROOT).
 
-[WHY] Operator 2026-12-09: a page at the top of a system tree is stored under its full name
+[WHY] A page at the top of a system tree is stored under its full name
 (MKTD1/MKTD1_outline.html, unambiguous for tools and agents) and published under its short
 name MKTD1/outline.html, a relative symlink to it in the same directory (so relative links work
 from both). Links always use the short name. GitHub Pages dereferences symlinks inside the
@@ -41,7 +41,7 @@ SYMBOLS = dict(re.findall(r'\("([^"]+\.html)", \[[^\]]+\], (In\w+)\)', ROLES.rea
 ATTR = re.compile(r'(?P<prefix>\b(?:href|src)="|\\href\{)(?P<url>[^"{}\s<>]+)(?=["}])')
 MARKDOWN = re.compile(r'(\]\()([^()\s]+)(?=\))')
 DATA = "generated"
-# [WHY] Operator 2026-12-14: the glossary and the design decisions have one page for each part
+# [WHY] The glossary and the design decisions have one page for each part
 # (mathematics, the five systems, ZFCT, ROCQ and LEAN), glossary/<part>.html and decisions/<part>.html at the site
 # root. The MKTD1 generator renders all of them (docs/reference/glossary.txt, docs/decided/decisions.txt). A link to
 # the logical name glossary.html means the glossary of the system of the page with the link.

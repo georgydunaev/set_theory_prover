@@ -490,7 +490,7 @@ in
 
   val lem_m_corecursion_unique = DefGen.verify "lem_m_corecursion_unique" thm_m_corecursion_unique
 
-  (* [WHY] Operator 2026-12-10: stated with MCoalgHom(B, X, a, s, _) and FamEqOver(h, k, X) *)
+  (* [WHY] Stated with MCoalgHom(B, X, a, s, _) and FamEqOver(h, k, X) *)
   val thm_m_corecursion_unique : Thm =
     let
       val B = EVar vF and X = EVar vX and a = EVar va and s = EVar vs

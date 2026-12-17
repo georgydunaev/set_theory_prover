@@ -1,7 +1,7 @@
 (* shared/libs/system_names.ML: the names of the five proof assistants and of the theories
    ZFCT, ROCQ and LEAN, written once.
 
-   [WHY] Operator 2026-12-09 (#8229): the dependent-type system called MKTD2 until then became
+   [WHY] (by #8229) The dependent-type system called MKTD2 until then became
    MKTD3, and a new strict MKTD2 (every type a predicate on classes, modelled inside MKTD1)
    follows. SML strings join these names instead of spelling a system, so a renaming is one
    change in this file (AGENTS.md principle 7). Loaded right after shared/libs/unicodedefs.ML by every

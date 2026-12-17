@@ -3,7 +3,7 @@
 
 Non-ASCII and control characters are defined once, as \\ddd escapes, in program/shared/libs/unicodedefs.ML.
 Every other SML file uses them by name.  Only string and character literals are checked: comments
-may contain anything (operator, 2026-12-02).  The gate runs the stricter, repository-wide
+may contain anything.  The gate runs the stricter, repository-wide
 tests/test_unicode_in_source.py; this tool keeps the per-file view and the inventory.
 
   python3 tools/sml_escapes.py check            # exit 1 if a \\ddd escape occurs in a string/char outside unicodedefs.ML

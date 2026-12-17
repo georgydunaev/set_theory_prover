@@ -219,7 +219,7 @@ struct
     end
 
   (* Emit plain LaTeX statement files <EntryId>.tex (#8088) for the book's \kernelstmt.
-     [WHY] Only the book reads them (operator 2026-12-09: the site keeps no copy), so they go to
+     [WHY] Only the book reads them (the site keeps no copy), so they go to
      foundations/generated/latex; with an overridden output directory (heap debugging, tests)
      they go to <override>/latex instead and the book is left alone. *)
   fun emit_latex_statement_files entries_and_asts : int =

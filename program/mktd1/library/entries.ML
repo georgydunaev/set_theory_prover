@@ -157,7 +157,7 @@ fun iff_fwd_axm_entry () : Entry =
   field_title       = "Biconditional elimination, forward",
   field_yty         = YAxm,
   field_data        = DFm (iff_fwd_fm),
-  field_opt_comment = SOME ("With axm_prop_iff_backward and axm_prop_iff_intro it governs the biconditional using implication only (kernel axiom IffFwd, operator 2026-12-10)."),
+  field_opt_comment = SOME ("With axm_prop_iff_backward and axm_prop_iff_intro it governs the biconditional using implication only (kernel axiom IffFwd)."),
   field_cmd         = Unit_id
 };
 
@@ -1821,7 +1821,7 @@ fun omnis_rul_entry () : Entry =
   field_cmd         = Unit_id
 };
 
-(* [WHY] axm_global_choice and rul_in_t, operator 2026-12-03 (docs/decided/decisions.txt, "global-choice" and "D7"). *)
+(* [WHY] axm_global_choice and rul_in_t (by docs/decided/decisions.txt, "global-choice" and "D7"). *)
 fun global_choice_axm_entry () : Entry =
 {
   field_title       = ("Global choice: " ^ s_eps_set ^ " chooses a set"),
@@ -1831,7 +1831,7 @@ fun global_choice_axm_entry () : Entry =
   field_cmd         = Unit_id
 };
 
-(* [WHY] operator 2026-12-10: choice among classes, with no sethood condition. *)
+(* [WHY] Choice among classes, with no sethood condition. *)
 fun class_epsilon_axm_entry () : Entry =
 {
   field_title       = ("Class choice: " ^ s_eps_class ^ " chooses a class"),
@@ -2091,7 +2091,7 @@ fun exis_uniq_def_entry () : Entry =
 
 
 
-(* [WHY] Operator 2026-12-05: side conditions of entries that are not rules (rules carry theirs
+(* [WHY] Side conditions of entries that are not rules (rules carry theirs
    in their SideCond list), shown with the entry in every view. *)
 fun entry_side_conditions (ename : string) : SideCond list =
   case ename of
@@ -2532,7 +2532,7 @@ val entry_registry : (string * (unit -> Entry)) list = [
 
 (* [WHY] An entry name is lowercase snake_case starting with the prefix of its kind: axm_ axiom,
    def_ definition, thm_ theorem, rul_ inference rule, stm_ statement without a kernel rule
-   (EntryProofs.check_all enforces it; operator 2026-12-05, until then KindCamelCase).
+   (EntryProofs.check_all enforces it).
    The registry records former names for lookup. Published entries use their current names. The first 14 pairs are the names changed on 2026-11-28 (and two former
    duplicate registry names); the rest are the CamelCase names used until 2026-12-05. The
    former names of thm_simple_conditional and thm_dependent_conditional were dropped when each was split in two (2026-12-10). *)

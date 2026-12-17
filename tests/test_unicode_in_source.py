@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Unicode in SML string literals: detect and report.
 
-Rule (operator, 2026-12-02): no Unicode characters in SML strings. Every such character is defined
+Rule: no Unicode characters in SML strings. Every such character is defined
 once, in program/shared/libs/unicodedefs.ML, and used elsewhere only as a named variable joined into
 strings, e.g. "text " ^ s_derives ^ " more". Comments may contain any characters.
 

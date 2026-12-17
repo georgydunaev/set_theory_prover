@@ -688,7 +688,7 @@ fun nbg_section_for_id (id: int) =
 
 (* [WHY] VerifiedTheorems.axiomsUsed collects every Ax*, Plan* and Def* constant of the proof
    term.  Definitions are not axioms, so Def* constants are shown in their own
-   "Definitions Used" row/line (operator, 2026-11-24). *)
+   "Definitions Used" row/line. *)
 fun nbg_axioms_and_defs_used (th: VerifiedTheorems.TheoremRecord) : string list * string list =
   List.partition (fn c => not (String.isPrefix "Def" c)) (VerifiedTheorems.axiomsUsed th);
 
@@ -880,7 +880,7 @@ fun thm_to_plain_text (th: VerifiedTheorems.TheoremRecord) =
   end;
 
 
-(* ---------------- MKTD3 outline (operator 2026-12-05) ----------------
+(* ---------------- MKTD3 outline ----------------
    [WHY] Companion of the MKTD1 outline (MKTD1_html_generator.ML, MKTD1_outline.html): one compact list in the
    look of the old terminal demo. Rows: every record of allTheorems (number, kind, name, statement),
    then every postulate of globalTheoremContext (P.n, kind from its classification, name, type).
@@ -901,7 +901,7 @@ fun outline2_rows () =
               VerifiedTheorems.Derived => "Thm"
             | VerifiedTheorems.Definitional => "Def"
             | VerifiedTheorems.Axiomatic => "Axm"
-        (* [WHY] operator 2026-12-09: a record with type or symbol parameters is a schema of
+        (* [WHY] A record with type or symbol parameters is a schema of
            MKTD2, shown as "Thm Schema", "Axm Schema", ... on the MKTD2 pages only: in MKTD3 the
            parameters are ordinary bound variables of the statement. *)
         val shown = if !References.strictPages andalso MKTD2Classification.isSchema (#name th)
@@ -917,14 +917,13 @@ fun outline2_rows () =
     fun postRow (d: References.declaration) =
       let
         (* [WHY] a constant whose type is a sort declares a type (Class, Nat, True, ...): kind
-           Typ, the outline's first section (operator 2026-12-08) *)
+           Typ, the outline's first section *)
         fun isSort (DependentSyntax.Universe _) = true
           | isSort (DependentSyntax.SmallUniverse _) = true
           | isSort DependentSyntax.TProp = true
           | isSort (DependentSyntax.Pi (_, _, b)) = family b
           | isSort _ = false
-        (* a type family such as ListW : LargeType_0 -> LargeType_0 is a type too (operator 2026-12-09:
-           "outlines need to contain datatypes"); a predicate (codomain Prop) stays a constant *)
+        (* a type family such as ListW : LargeType_0 -> LargeType_0 is a type too; a predicate (codomain Prop) stays a constant *)
         and family (DependentSyntax.Universe _) = true
           | family (DependentSyntax.SmallUniverse _) = true
           | family (DependentSyntax.Pi (_, _, b)) = family b
@@ -938,7 +937,7 @@ fun outline2_rows () =
     map recRow (#records index) @ map postRow (#declarations index)
   end;
 
-(* [WHY] Operator 2026-12-09: a symbol row declares the symbol with its type ("Symb In :
+(* [WHY] A symbol row declares the symbol with its type ("Symb In :
    Class → Class → Prop"); its notation follows as a separate "Notation" row; the note of
    a row is a comment ("# ..."). The notation is not written by hand: it is the printer's output
    for the symbol applied to variables, shown only when it differs from plain application. *)

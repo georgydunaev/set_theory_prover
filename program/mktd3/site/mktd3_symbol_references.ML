@@ -235,7 +235,7 @@ struct
                       kind: kind, note: string, href: string, title: string, explanation: string,
                       definition: Kernel.TheoremRecord option, related: (string * string) list}
 
-  (* [WHY] Operator 2026-12-09: "outlines need to contain datatypes too". The type formers of the
+  (* [WHY] The type formers of the
      kernel are not declared in the context, so they are listed here once: name, signature (shown
      at universe level 0; each former exists at every level), and what introduces and eliminates
      its elements. The outline, the symbol index and the pages are generated from this list. *)
@@ -274,7 +274,7 @@ struct
     ]
   end
 
-  (* [WHY] Operator 2026-12-09: each system has its own complete record pages. Every record has
+  (* [WHY] Each system has its own complete record pages. Every record has
      a page under MKTD3/ (MKTD3_html_generator.ML); a record of MKTD2 (mktd2_classification.ML,
      #8231) also has one under MKTD2/ (MKTD2_html_generator.ML, which sets strictPages, so its
      links to MKTD2 records stay in MKTD2/). tools/publish_pages.py routes the logical names.

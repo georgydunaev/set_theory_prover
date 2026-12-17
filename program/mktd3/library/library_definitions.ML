@@ -9,7 +9,7 @@ struct
 
   open LibraryInductiveTypes
 
-  (* [WHY] #8227 (operator 2026-12-09: "justify, keep"): the primitive List and Tree are
+  (* [WHY] #8227: the primitive List and Tree are
      isomorphic to ListW and TreeW. Every round trip computes on constructors, so each proof is
      an induction whose step is congruence (one transport per recursive argument). *)
   local

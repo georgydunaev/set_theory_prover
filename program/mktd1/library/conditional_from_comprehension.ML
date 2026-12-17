@@ -1,7 +1,7 @@
 (**
   program/mktd1/library/conditional_from_comprehension.ML
 
-  D12 (operator 2026-12-04): the two laws of the class conditional, derived in the core.
+  D12: the two laws of the class conditional, derived in the core.
 
       if_true  phi A B  :  |- phi  --> ((IF phi THEN A ELSE B FI) = A)
       if_false phi A B  :  |- ~phi --> ((IF phi THEN A ELSE B FI) = B)

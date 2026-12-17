@@ -33,7 +33,7 @@ from kernel_pass import check_reports
 WS = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 DB = os.path.join(WS, "obeliskproofassistant.github.io/generated/theory_db.json")
 
-# [WHY] Operator 2026-12-05: entry names are lowercase snake_case (thm_omega_cardinal); the
+# [WHY] Entry names are lowercase snake_case (thm_omega_cardinal); the
 # CamelCase names used until then (ThmOmegaCardinal) stay valid as former names of the report.
 NAME = r"(?:(?:Def|Axm|Thm|Rul)[A-Z][A-Za-z0-9]+|(?:def|axm|thm|rul|stm)_[a-z0-9]+(?:_[a-z0-9]+)*)"
 NUM = r"[1-5]\.\d{2,}(?!\d)"
@@ -59,7 +59,7 @@ def code_identifiers():
         for f in files:
             if f.endswith((".ML", ".nbg")):
                 ids.update(BARE.findall(open(os.path.join(dirpath, f), encoding="utf-8", errors="replace").read()))
-    # [WHY] Operator 2026-12-05: theorems declared in .nbg programs are code too.
+    # [WHY] Theorems declared in .nbg programs are code too.
     for dirpath, dirs, files in os.walk(os.path.join(WS, "set_theory_prover/program/mktd3/examples")):
         for f in files:
             if f.endswith(".nbg"):

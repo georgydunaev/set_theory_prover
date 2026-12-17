@@ -18,7 +18,7 @@ struct
   fun err s = raise SeqKitError s
 
   (* ---------------- proof aliases ---------------- *)
-  (* [WHY] operator 2026-12-12: each derived rule below is a proof alias (Thm.alias, PAlias_prf),
+  (* [WHY] Each derived rule below is a proof alias (Thm.alias, PAlias_prf),
      so a derivation page shows one use as one step citing its premises, and the alias page shows
      its body once.  alias_notes: the name and the rule of each alias, read by the site generator. *)
   val alias_notes : (string * string) list ref = ref []

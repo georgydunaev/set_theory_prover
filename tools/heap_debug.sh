@@ -8,8 +8,7 @@
 #                                            # `use "mktd1/main/newchecker.ML"`; output in build/heap/gen/
 #   bash tools/heap_debug.sh status          # is the saved state current?
 #
-# Operator 2026-12-05: "You are allowed to save heap somewhere, to perform debug faster, without
-# rechecking what is already checked." `gen` never writes generated/ (output goes to
+# `gen` never writes generated/ (output goes to
 # OBELISK_GEN_DIR=build/heap/gen unless OBELISK_GEN_DIR is set) and is not a check.
 # Since 2026-12-08 the detached site run (tools/regen_site_detached.sh) also exports from a state
 # saved here in its own clone, once per fingerprint: saving runs the full checked load, so every

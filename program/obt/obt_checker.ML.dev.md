@@ -37,7 +37,7 @@ A section may be missing, empty or repeated.
 
 ## Invariants
 
-- The file loads nothing: it is independent of every kernel (operator, 2026-12-17).
+- The file loads nothing: it is independent of every kernel.
 - An equation rewrites its left side to its right side, only where its premises hold. Without this test,
   `(n : Nat) |- (f n) = 0 : Nat` would rewrite `(f t)` for a `t` of another type
   (`tests/test_obt.py`, `equation_at_another_type`).

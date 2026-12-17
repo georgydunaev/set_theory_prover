@@ -71,7 +71,7 @@ FAILED=0
 : > "${TMP}/progress.log"
 python3 "${REPO}/tools/gate_progress.py" "${TMP}/progress.log" "$$" "${MODE}" </dev/null > "${TMP}/progress.err" 2>&1 8>&- 9>&- &
 echo "Progress page: ${REPO}/build/gate_progress.html"
-# [WHY] Operator 2026-12-05 (speed-up plan): each step shows its duration before the result, so
+# [WHY] Each step shows its duration before the result, so
 # the slow steps can be named; lines still end in PASS/FAIL for the parsers (run_progress.py,
 # regen_site_detached.sh).
 step() { STEP_T0=${SECONDS}; STEP="$1"; printf '%-62s' "$1"; echo "$1" >> "${TMP}/progress.log"; }
@@ -368,7 +368,7 @@ step "4an. MKTD1 left rules And1L, And2L, ImplL (slice ao, #8125)"
 if (cd "${REPO}" && timeout 90 poly -q --maxheap 1500 --use tests/sml_slices/slice_ao_left_rules.ML </dev/null > "${TMP}/ao.log" 2>&1) \
    && grep -q "^slice_ao: OK" "${TMP}/ao.log"; then ok; else bad "${TMP}/ao.log"; fi
 
-# [WHY] Operator 2026-12-16: a stale generated report is not a defect. The gate regenerates the
+# [WHY] A stale generated report is not a defect. The gate regenerates the
 # reports; the detached run commits docs/generated/ (tools/regen_site_detached.sh).
 step "5. regenerate docs/generated/MKTD3_AXIOM_FOOTPRINT.txt"
 if (cd "${REPO}" && timeout 110 poly -q --maxheap 1500 --use tools/mktd3_axiom_footprint.ML </dev/null > "${TMP}/fp.log" 2>&1); then ok
@@ -385,7 +385,7 @@ if python3 -B -m unittest discover -s "${REPO}/tests" -p test_unicode_in_source.
 step "5d. no HTML tags in SML strings outside htmltags.ML"
 if python3 -B -m unittest discover -s "${REPO}/tests" -p test_html_in_source.py > "${TMP}/htmltags.log" 2>&1; then ok; else bad "${TMP}/htmltags.log"; fi
 
-# [WHY] Operator 2026-12-05: a name has at most one kind marker (def, thm, axm, ...).
+# [WHY] A name has at most one kind marker (def, thm, axm, ...).
 step "5k. at most one kind marker per name"
 if python3 -B -m unittest discover -s "${REPO}/tests" -p test_one_kind_marker.py > "${TMP}/markers.log" 2>&1; then ok; else bad "${TMP}/markers.log"; fi
 

@@ -64,7 +64,7 @@ term. The list is `NBGTLanguage.axioms`; the NBGT pages on the site print it (`N
 
 Choices:
 
-- `[WHY]` No axiom is a conjunction (operator, 2026-12-13): a symbol with several properties has one
+- `[WHY]` No axiom is a conjunction: a symbol with several properties has one
   axiom for each (`upair_members` and `pairing`; `infinity`, `omega_inductive`, `omega_least`;
   `tarski`, `universe_contains`, `universe_least`). Checked by `tests/nbgt_kernel.ML`, which
   treats an instance of an abbreviation as one property: `omega_inductive` is `Inductive(omega)`

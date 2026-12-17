@@ -48,7 +48,7 @@ local
       bwd (EqSubst.eq_subst_fm hyps (In e t) (In x X)) th_in
     end
 in
-  (* [WHY] Operator 2026-12-10: each former statement (thm_simple_conditional,
+  (* [WHY] Each former statement (thm_simple_conditional,
      thm_dependent_conditional) was the conjunction of two independent facts, one per Boolean
      value, so each is now two theorems, adjacent in mktd1/library/order_sec3.txt. *)
   fun simple_true_formula () : Truth.Expression =

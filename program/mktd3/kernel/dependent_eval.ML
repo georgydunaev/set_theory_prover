@@ -187,7 +187,7 @@ struct
               Let (y, subst x replacement ty, subst x replacement e1, subst x replacement e2)
           end
 
-  (* [WHY] M5 (operator 2026-12-03, ticket #8136): running out of steps is an error.  Until then
+  (* [WHY] M5 (ticket #8136): running out of steps is an error.  Until then
      evaluation returned the term reached, so a conversion check could compare a partly
      evaluated term without saying so.  Raising keeps conv sound and makes the limit visible. *)
   exception EvalFuelExhausted of int
@@ -735,7 +735,7 @@ struct
     ]
   end
 
-  (* [WHY] #8227 (operator 2026-12-09: "justify, keep"): the primitive List and Tree are kept as
+  (* [WHY] #8227: the primitive List and Tree are kept as
      fast representations and justified by isomorphisms with ListW and TreeW (thm_list_*_round_trip,
      thm_tree_*_round_trip), as Nat is with NatW. Each conversion is a structural recursion. *)
   local
@@ -811,8 +811,7 @@ struct
                  Var "w_n")))
   ] @ dataBridge
 
-  (* [WHY] #8226 (operator 2026-12-09: "define some types via a W-type, which definitely has a
-     model"): data types defined from W, Sum and the propositions True and False. Unit lives in
+  (* [WHY] #8226: data types defined from W, Sum and the propositions True and False. Unit lives in
      Type 0 (Sum of two propositions); its only element is tt up to pst_proof_irrelevance. Empty
      is W over Unit with one child per node, so it has no well-founded element, and wrec gives
      ex falso into every type. Nat has the labels Bool = Unit + Unit: inl is zero (children
@@ -863,7 +862,7 @@ struct
     ] @ listDefinitions @ treeDefinitions @ natBridge
   end
 
-  (* [WHY] #8231 (operator 2026-12-09: "add strict variants"): the W data of MKTD3 computes its
+  (* [WHY] #8231: the W data of MKTD3 computes its
      arities by large elimination (motives into LargeType 0), which breaks R4 of the strict MKTD2
      (docs/reference/rules/mktd2_rules.tex). The strict variants are derived from the same definitions:
      every W constant c becomes c ^ strictWSuffix, the arity motives go into SmallType 0 (a type
@@ -937,7 +936,7 @@ struct
       in Pi (d,TClass,Pi (f,TClass,impl (indexedUnionPremises u (Var d) (Var f),
                                         inT (App (Const "Union",image)) u))) end
 
-    (* [WHY] Operator 2026-12-10: "at most one" is a defined quantifier, AtMostOne P, on a
+    (* [WHY] "at most one" is a defined quantifier, AtMostOne P, on a
        predicate P : Class -> Prop; Injective says that every y has at most one preimage, and
        a class-injection is a class-function that is injective. *)
     fun atMostOneBody p =
@@ -1016,7 +1015,7 @@ struct
       DefOperator ("pr", 2, taggedProjectionBody (v 1) (v 2)),
       DefOperator ("DunaevPr1", 1, taggedProjection (Const "set1") (v 1)),
       DefOperator ("DunaevPr2", 1, taggedProjection (Const "set2") (v 1)),
-      (* [WHY] Operator 2026-12-08: A <--> B is a type of its own, with the single constructor
+      (* [WHY] A <--> B is a type of its own, with the single constructor
          (A -> B) x (B -> A); a statement names A and B once instead of twice. *)
       DefType ("Iff", [TProp, TProp], andP (impl (v 1, v 2), impl (v 2, v 1))),
       (* the weakest proposition that follows from A and from B *)
@@ -1073,7 +1072,7 @@ struct
                        Id (TClass, Var "y", Var "z")))))),
       DefPred ("Card", 1, existsP ("K", TClass, Id (TClass, App (Const "CardOf", Var "K"), v 1))),
       DefPred ("True", 0, Pi ("P", TProp, Pi ("_", Var "P", Var "P"))),
-      (* [WHY] Operator 2026-12-09 ("define some types"): False is the proposition that implies
+      (* [WHY] False is the proposition that implies
          every proposition, as True is defined above; ex falso (pst_false_elim) is then the
          eliminable postulate fn P h => h P. *)
       DefPred ("False", 0, Pi ("P", TProp, Var "P")),

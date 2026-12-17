@@ -3,10 +3,10 @@
   Reads and checks theory files (.obt). It knows no type: a file declares its types and their rules,
   and the checker applies these rules to the theorems of the file.
 
-  [WHY] Operator 2026-12-17: .obt is independent of the MKTD3 kernel, general and simple. So this file
+  [WHY] The .obt format is independent of the MKTD3 kernel, general and simple. So this file
   loads nothing. The rules of a file are assumptions: the checker sees that they are well formed, not
   that they are consistent. A theorem is proved from the rules above it.
-  [WHY] Simplicity before speed (operator 2026-12-17): nothing is remembered between comparisons.
+  [WHY] Simplicity before speed: nothing is remembered between comparisons.
   Language and method: obt_checker.ML.dev.md.
 **)
 

@@ -58,7 +58,7 @@ sig
   val name_theorem : string -> Thm -> Thm
   val named_theorem : string -> Thm
   val named_theorems : unit -> string list
-  (* Proof aliases (operator 2026-12-12): alias nm rule premises is rule premises, with its proof
+  (* Proof aliases: alias nm rule premises is rule premises, with its proof
      recorded as one use of the derived rule nm (PAlias_prf): the body is rule applied to the
      premises' statements as slots, and the premises' proofs are kept once, beside it. *)
   val alias : string -> (Thm list -> Thm) -> Thm list -> Thm
@@ -459,7 +459,7 @@ struct
   fun ZetaClassAx a t x z : Thm = lr_thm (ZetaClassAx_Stmt_Expression a t x z, ZetaClassAx_prf a t x z);
 
 
-  (* [WHY] #8220 (operator 2026-12-09): a proof term is a tree, so a theorem used n times is
+  (* [WHY] #8220: a proof term is a tree, so a theorem used n times is
      copied n times, and the copies multiply at every level of the library (13.9 million tree
      nodes for about 16 thousand distinct sequents in def_transfinite_approximation-thm_von_neumann_hierarchy_by_transfinite_recursion).  A named theorem is entered
      once with its checked statement and proof; PThm_prf nm concludes exactly that statement.
@@ -537,7 +537,7 @@ struct
                                  exts = ref NONE, in_t = ref false, size = ref NONE}) :: !named_table);
      (st, Prf_id (PThm_prf nm)))
 
-  (* [WHY] D7 (operator 2026-12-03): T is the r.e., incomplete theory and F = Th(M) its complete,
+  (* [WHY] D7: T is the r.e., incomplete theory and F = Th(M) its complete,
      non-r.e. extension. The axioms, definitions and logical rules belong to T; only Omnis and
      Credo, and the general definitions that are unchecked assumptions (thm_loeb, thm_second_incompleteness, ...), are
      specific to F. A derivation of (F, G |- phi) that uses none of them is a derivation from the
@@ -822,7 +822,7 @@ struct
     in go pp end
   fun derive p = derive_in [] p;
 
-  (* [WHY] operator 2026-12-12: a derived rule (an SML function building kernel steps) was inlined at
+  (* [WHY] A derived rule (an SML function building kernel steps) was inlined at
      every use, so derivation pages listed hundreds of steps per script line, and a premise proof
      stored next to an expansion containing it would double the size at every nesting level.  The
      rule is therefore run on slot theorems: slot i states the statement of premise i, with proof

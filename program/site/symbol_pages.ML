@@ -1273,7 +1273,7 @@ fun render_detailed_symbol_page (slug, sym_uni, sym_ltx, raw_title, category, si
     val (sub_theory_label, col_theory_label) = symbol_page_theory_info (slug, title, category)
     val hdr = make_html_header (
       "Symbol Reference: " ^ html_escape sym_uni ^ " &mdash; " ^ title,
-      sub_theory_label ^ " &mdash; " ^ htAA [htAttr "href" "index.html", htAttr "style" "color: #38bdf8;"] ("All Symbol Pages") ^ " | " ^ htAA [htAttr "href" "../symbols.html", htAttr "style" "color: #38bdf8;"] ("Full Symbol Registry"),
+      sub_theory_label ^ " &mdash; " ^ htAA [htAttr "href" "index.html", htAttr "style" "color: #38bdf8;"] ("All Symbol Pages"),
       "../",
       false
     )

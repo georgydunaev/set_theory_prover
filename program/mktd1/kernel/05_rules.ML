@@ -62,7 +62,7 @@ L|-A
 fun AStmt_Expression (th, tGamma, tB)
   = (EInject (HA (ApStmt (th, tGamma, tB))));
 
-(* [WHY] D1 (operator 2026-12-05, docs/want/plans/PLAN_7_QUOTED_SEQUENT.md): every slot of a statement is a
+(* [WHY] D1 (docs/want/plans/PLAN_7_QUOTED_SEQUENT.md): every slot of a statement is a
    formula object (type Fm, stored @ Fm.Expression).  A rule reads a slot it must inspect with
    Fm_Unquote and passes the other slots on unchanged (AStmt_Expression).  Stmt_Expression takes a
    plain formula phi and stores <phi>.  Slots are in normal form (mk_quote, #8235): the slot of
@@ -748,7 +748,7 @@ val A10_Stmt_Expression = all2 ((A --> B) --> ((A --> (Neg B)) --> (Neg A)))
 val A11_Stmt_Expression = all1 (Bot --> A)
 val A12_Stmt_Expression = all1 (A \/ (Neg A))
 val A13_Stmt_Expression = closed_axiom [] Top
-(** The biconditional by implication only (operator 2026-12-10); the equivalence
+(** The biconditional by implication only; the equivalence
     (A<->B) <-> ((A-->B)/\(B-->A)) is the theorem thm_iff_conjunction, proved from these. **)
 val IffFwd_Stmt_Expression = all2 ((A<->B)-->(A-->B))
 val IffBwd_Stmt_Expression = all2 ((A<->B)-->(B-->A))
@@ -780,7 +780,7 @@ fun Credo_Stmt_Expression
   | _ => ERROR "Credo: delayed proof is not yet implemented"
 ;
 
-(** Rule InT (D7, operator 2026-12-03): (F, G |- phi) becomes (T, G |- phi).
+(** Rule InT (D7): (F, G |- phi) becomes (T, G |- phi).
     [WHY] T is the r.e., incomplete theory; F = Th(M) is its complete, non-r.e. extension. The
     axioms, definitions and logical rules belong to T; only Omnis and Credo (and the unchecked
     general definitions) are specific to F. The premise's proof is checked for that in

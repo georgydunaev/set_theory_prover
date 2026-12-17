@@ -42,7 +42,7 @@ struct
     | Branch of Term * Term * Term
     | TreeRec of Term * Term * Term * Term * Term
       (* tree_rec A P leafCase branchCase tree; branch case receives l,r,IHl,IHr *)
-    (* W-types (operator 2026-12-09, #8226; foundations, rules of W-types): W A B with the
+    (* W-types (#8226; foundations, rules of W-types): W A B with the
        family B : A -> Type given as a term; sup A B a s; wrec A B P e t *)
     | TW of Term * Term
     | Sup of Term * Term * Term * Term

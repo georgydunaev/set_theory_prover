@@ -189,7 +189,7 @@ val _ = write_file (OS.Path.concat
         self.assertNotEqual(result.returncode, 0)
         self.assertFalse(self.published.exists())
 
-    # The systems are independent processes (operator 2026-12-17). [WHY] A stand-in for poly: only one
+    # The systems are independent processes. [WHY] A stand-in for poly: only one
     # Poly/ML may run in a small container, and the tests are about the script, not about SML.
     SYSTEMS = ["ZFCT", "NBGT", "MKTD1", "MKTD2", "MKTD3", "BASE", "ROCQ", "LEAN"]
 

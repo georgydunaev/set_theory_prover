@@ -83,8 +83,7 @@ struct
     in unfold 1000 u0 end
 
   (* Bidirectional checking: infer type of term *)
-  (* [WHY] A defined type (DependentEval.definitionTable, e.g. Iff A B := (A -> B) x (B -> A),
-     operator 2026-12-08) is an abbreviation: before a rule matches a type former, unfold
+  (* [WHY] A defined type (DependentEval.definitionTable, e.g. Iff A B := (A -> B) x (B -> A)) is an abbreviation: before a rule matches a type former, unfold
      defined heads (delta, as conv does) until the head is not a defined constant. Bounded,
      though the table is acyclic (checked at load, M1). *)
   fun unfoldDefinedHead (t: Term) : Term =
@@ -224,7 +223,7 @@ struct
         end
 
     (* Fixed positive sums and trees live in Type, including Prop carriers. *)
-    (* [WHY] W-types (operator 2026-12-09, #8226): the rules of foundations
+    (* [WHY] W-types (#8226): the rules of foundations
        (130_classes_as_types.tex, "Rules of W-types and M-types"). The family B : A -> Type
        is a term, so W binds nothing. Model: the least class closed under sup (MKTD1
        def_w_type, thm_w_type_introduction / induction / inversion); for a set signature it is
@@ -626,7 +625,7 @@ struct
      "liberal check + no violation" is the strict check, and the liberal rules stay unchanged.
      Motives of recursors and W arities are parts of their formers, not data values: they are
      walked, but R1 does not apply to them. Returns the violations, empty when strict.
-     R7 (operator, 2026-12-09): a symbol type Pi (x1 : A1) ... B with strict B (and each Ai strict
+     R7: a symbol type Pi (x1 : A1) ... B with strict B (and each Ai strict
      or itself a symbol type) is the type of an MKTD1 symbol. A term of such a type is never a
      value: it is applied until its type is strict, or it instantiates a symbol parameter. *)
   fun r1In signatureCtx ctx a what =

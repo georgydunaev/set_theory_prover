@@ -164,7 +164,7 @@ struct
     ("pst_false_elim", Pi ("P", TProp, Pi ("_", Const "False", Var "P"))),
     ("pst_dneg_elim", Pi ("P", TProp, Pi ("_", Impl (Impl (Var "P") (Const "False")) (Const "False"), Var "P"))),
     ("pst_peirce", Pi ("P", TProp, Pi ("Q", TProp, Pi ("_", Impl (Impl (Var "P") (Var "Q")) (Var "P"), Var "P")))),
-    (* [WHY] #8226 (operator 2026-12-09): with W-types, Nat, List and Tree are definitions; their
+    (* [WHY] #8226: with W-types, Nat, List and Tree are definitions; their
        induction principles need function extensionality (a node is sup(a, s) for every family
        s) and the uniqueness of the proof of True (the unit label). Both hold in the set model:
        Pi types are sets of functions (graphs), and Prop = {false, true}. *)
@@ -173,7 +173,7 @@ struct
         Pi ("f", Pi ("x", Var "A", App (Var "B", Var "x")), Pi ("g", Pi ("x", Var "A", App (Var "B", Var "x")),
           Pi ("_", Pi ("x", Var "A", Id (App (Var "B", Var "x"), App (Var "f", Var "x"), App (Var "g", Var "x"))),
             Id (Pi ("x", Var "A", App (Var "B", Var "x")), Var "f", Var "g"))))))),
-    (* [WHY] #8233 (operator 2026-12-10): pst_funext ranges over LargeType 0 and is not strict
+    (* [WHY] #8233: pst_funext ranges over LargeType 0 and is not strict
        (R1), so MKTD2 cannot use it. This is the same law for functions with a small domain (the
        values may be large: ListWS A has a type parameter A); the MKTD2 proofs of W induction
        (thm_natws_induction and its siblings) use it. It holds in the model of MKTD2: such a

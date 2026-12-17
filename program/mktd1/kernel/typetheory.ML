@@ -252,7 +252,7 @@ datatype
   |       PA13_prf
   |     PCredo_prf  of 'Prf_EXPRESSION
   |     POmnis_prf  of 'Prf_EXPRESSION
-  (* rul_in_t (D7, operator 2026-12-03): a derivation in F that uses neither Omnis nor Credo
+  (* rul_in_t (D7): a derivation in F that uses neither Omnis nor Credo
      nor an unchecked postulate is a derivation in T (07_theorems.ML, InT_guard) *)
   |       PInT_prf  of 'Prf_EXPRESSION
 
@@ -284,7 +284,7 @@ datatype
 
   |  PEpsIndAx_prf
   |  PPowSetAx_prf
-  (* [WHY] Operator 2026-12-10: the biconditional is introduced and eliminated by three axioms
+  (* [WHY] The biconditional is introduced and eliminated by three axioms
      that use implication only; (A<->B) <-> ((A->B) /\ (B->A)) is the theorem thm_iff_conjunction. *)
   |    PIffFwd_prf
   |    PIffBwd_prf
@@ -296,7 +296,7 @@ datatype
   | PSizeLimIntroAx_prf
   | PPairSetAx_prf
   | POmegaSetAx_prf
-  (* D12 (operator 2026-12-04): rule IfDef, the definition of the class conditional:
+  (* D12: rule IfDef, the definition of the class conditional:
      IF phi THEN A ELSE B FI = {z | (phi /\ z in A) \/ (~phi /\ z in B)}, z fresh *)
   | PIfDef_prf of 'Truth_EXPRESSION * 'Class_Expression_EXPRESSION * 'Class_Expression_EXPRESSION * 'VARIABLE
   | PTarskiAx_prf  (* axm_tarski_universes: every set lies in a set-sized universe *)
@@ -307,11 +307,11 @@ datatype
   | PBinderDef_prf of string * 'VARIABLE * 'Truth_EXPRESSION * 'VARIABLE list  (* rule BinderDef: the definition of a binder symbol, instantiated at variable x, body phi and auxiliary variables *)
   | PEpsChoiceAx_prf of 'VARIABLE  (* axm_global_choice: (exists set x, phi) --> eps x.phi in {x | phi} *)
   | PEpsClassAx_prf of 'VARIABLE  (* axm_class_epsilon: (exists x, phi) --> phi(|epsC x.phi / x|) *)
-  (* #8220 (operator 2026-12-09): a theorem already checked by the kernel, cited by its name.
+  (* #8220: a theorem already checked by the kernel, cited by its name.
      Only Thm.name_theorem (07_theorems.ML) enters a name, together with the checked statement and its
      proof; the citation concludes exactly that statement. *)
   | PThm_prf of string
-  (* Proof aliases (operator 2026-12-12): PAlias_prf (name, premises, body) is one use of the derived
+  (* Proof aliases: PAlias_prf (name, premises, body) is one use of the derived
      rule name (a proof abbreviation, defined once by an SML function, Thm.alias).  The body is the
      rule's proof with its premises left as slots: PSlot_prf i stands for premise i of the nearest
      enclosing alias.  The use concludes what the body concludes once slot i is given the conclusion
@@ -528,7 +528,7 @@ datatype
   (* in this case, it is automatically assumed that type of the binding variable is OpClass *)
   (** Indefinite description: **)
   | CpEps   of 'Class_Truth_FUNEX
-  (** Choice among classes (operator 2026-12-10): epsilon_C x. phi is a class satisfying phi if
+  (** Choice among classes: epsilon_C x. phi is a class satisfying phi if
       some class does. Not a class-theoretic operation: its "domain" is the conglomerate of all
       classes. **)
   | CpEpsClass of 'Class_Truth_FUNEX
@@ -815,7 +815,7 @@ and Huge_Col_Expre =
 (** there is no Stmt_t, since it's not stored **)
 and Stmt_Expre =
   (*HA of (Theory_Expre sion,Ctx_Expre sion,Fm_Expre sion) pStmt*)
-  (* [WHY] D1 (operator 2026-12-05, docs/want/plans/PLAN_7_QUOTED_SEQUENT.md): the conclusion, like every
+  (* [WHY] D1 (docs/want/plans/PLAN_7_QUOTED_SEQUENT.md): the conclusion, like every
      hypothesis, is a formula object (type Fm, stored @ Fm.Expression).  The plain conclusion of
      62f32b9 stored a formula variable at two sorts in one statement (stm_semantic_completeness_of_full_theory, rul_omnis, ...). *)
   HA of
@@ -859,7 +859,7 @@ and
     ) Prf_p
 (* Contexts: a context is a list of formula objects (D6: compared as sets by the rules). HX
    injects a context into the expressions of sort Ctx, like HP for formulas and HC for class terms.
-   [WHY] D1 (operator 2026-12-05, docs/want/plans/PLAN_7_QUOTED_SEQUENT.md): every slot of a sequent holds an
+   [WHY] D1 (docs/want/plans/PLAN_7_QUOTED_SEQUENT.md): every slot of a sequent holds an
    object of type Fm, stored @ Fm.Expression (SML Truth_Expre sion expre sion): a quotation <b> of
    a formula, or a variable phi : Fm, which stands bare. *)
 and Ctx_Expre =

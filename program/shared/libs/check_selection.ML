@@ -1,7 +1,7 @@
 (**
   program/shared/libs/check_selection.ML
 
-  Selected checking (operator 2026-12-05): OBELISK_CHECK_ONLY="name1,name2,..." restricts the
+  Selected checking: OBELISK_CHECK_ONLY="name1,name2,..." restricts the
   load-time checks to the listed theorems / records / definitions and what they use; nothing
   else is checked. Unset (the gate, the detached site run, every export): everything is
   checked, exactly as before. Driver: tools/check_selected.sh.

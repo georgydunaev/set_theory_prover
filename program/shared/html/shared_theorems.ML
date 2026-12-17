@@ -1,5 +1,5 @@
 (* program/shared/html/shared_theorems.ML: the statements that several formal systems have, and the field
-   "In Systems" of their standalone pages (operator 2026-12-14). Loaded by html_common.ML.
+   "In Systems" of their standalone pages. Loaded by html_common.ML.
 
    [WHY] Every system is exported by its own process, which does not see the entries of the others;
    the names also differ from system to system. This table is the only place that says which entries

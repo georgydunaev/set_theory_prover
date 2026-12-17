@@ -96,7 +96,7 @@ struct
 
     (* |- lhs(args) <-> rhs(args)   (predicates, membership definitions)
        |- lhs(args) =  rhs(args)    (class operators)                          *)
-    (* [WHY] Operator 2026-12-10: a definiens may use an abbreviation (Succ(a) for a u {a}).
+    (* [WHY] A definiens may use an abbreviation (Succ(a) for a u {a}).
        EqSubst.expand_on_unfold sets this hook so that unfold returns the closed theorem with
        the abbreviation expanded, proved from the definition by equality substitution; the
        proofs written against the expanded body stay unchanged. NONE: the definition itself. *)
@@ -180,7 +180,7 @@ struct
           SOME (_, EInject (HC (CpKappa _))) => true
         | _ => false
 
-    (* [WHY] Operator 2026-12-05: names are lowercase snake_case with a lowercase kind prefix;
+    (* [WHY] Names are lowercase snake_case with a lowercase kind prefix;
        a library lemma is lem_<words>. snake "BinaryInter" = "binary_inter",
        snake "ZFSet" = "zf_set": an underscore before an upper-case letter that follows a
        lower-case letter or digit, or that starts a word after an upper-case run. *)

@@ -140,6 +140,5 @@ kept true after every step. Then goal 5 (one extension at a time), 7, 10, 8 and 
 CURRENT REQUIREMENTS REVIEW (2026-12-05)
 
 See docs/want/REQUIREMENTS.txt for a proposed
-finite end state and measurable acceptance criteria, and docs/explain/PHENOMENA_RESEARCH.txt
-for the distinctions behind them. These do not declare the goals achieved or
+finite end state and measurable acceptance criteria. These do not declare the goals achieved or
 restart the paused self-hosting direction.

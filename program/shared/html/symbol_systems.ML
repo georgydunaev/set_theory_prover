@@ -11,7 +11,7 @@ datatype symbol_role =
   | RoleNotation     (* punctuation or part of a binder; carries no meaning of its own *)
   | RoleSort         (* the name of a sort or type *)
   | RoleSortFamily   (* a family of sorts indexed by a sort (A to A.Expression); not itself a
-                        sort, shown as "Typ Schema" (operator 2026-12-09) *)
+                        sort, shown as "Typ Schema" *)
   | RoleVariable     (* letters used as variables *)
   | RoleAnnotation   (* printer annotation, only in displayed schemata of types *)
   | RoleMetatheory   (* notation of the metatheory (semantic values); in neither language *)

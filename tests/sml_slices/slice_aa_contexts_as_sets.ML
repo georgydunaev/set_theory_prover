@@ -1,4 +1,4 @@
-(* D6 (operator 2026-12-03, ticket #8130): contexts are sets.  Left rules find their principal
+(* D6 (ticket #8130): contexts are sets.  Left rules find their principal
    formula anywhere in the context; rules with two premises compare contexts up to order and
    repetition; the eigenvariable condition of ExisL covers every other formula of the context. *)
 val _ = OS.FileSys.chDir "program";

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """HTML tags in SML string literals: detect and report.
 
-Rule (operator, 2026-12-02): HTML is not hard-coded. program/shared/html/htmltags.ML is the only SML file
+Rule: HTML is not hard-coded. program/shared/html/htmltags.ML is the only SML file
 that spells tags; generators call its functions (htCode body, htAA [htAttr "href" url] body,
 htDivOpenA ..., htDoctype, htComment ...). "Style needs to be changed? Then one change in one
 file is enough to change it everywhere."
