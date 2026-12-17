@@ -13,6 +13,8 @@ import unittest
 REPO_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(REPO_DIR, "tools"))
 import view_obt  # noqa: E402
+sys.path.insert(0, REPO_DIR)
+import obelisk_cli  # noqa: E402
 
 TYPES = os.path.join(REPO_DIR, "program", "obt", "types.obt")
 
@@ -287,6 +289,22 @@ class TestForallAndPi(unittest.TestCase):
         for k, (_, accepted) in self.CASES.items():
             with self.subTest(k):
                 self.assertEqual(problems[k] is None, accepted, problems[k])
+
+
+class TestKernelTerms(unittest.TestCase):
+    """mktd3_types.obt and term_to_obt.ML: what the kernel types, the rules of the file type in the same way."""
+
+    def test_every_type_former(self):
+        path = lambda *parts: obelisk_cli.sml_string(os.path.join(REPO_DIR, *parts))
+        _, out, err = obelisk_cli.run_polyml(f"""{obelisk_cli.build_nbg_load_preamble()}
+            PolyML.use {path("program", "mktd3", "theories", "term_to_obt.ML")};
+            PolyML.use {path("tests", "obt_kernel_terms.ML")};""", timeout=110)
+        written = [t.split("\nval ")[0] for t in out.split("@@")[1:]]
+        self.assertGreater(len(written), 10, out[-2000:] + err)
+        with open(os.path.join(REPO_DIR, "program", "mktd3", "theories", "mktd3_types.obt"), encoding="ascii") as f:
+            _, blocks = check(f.read() + "\n" + "\n".join(written))
+        self.assertEqual([(b["block"], b["problem"]) for b in blocks if b["problem"]], [])
+        self.assertEqual(len([b for b in blocks if b["kind"] == "theorem"]), len(written))
 
 
 class TestGenerated(unittest.TestCase):

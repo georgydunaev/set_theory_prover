@@ -721,7 +721,7 @@ def cmd_strict(names) -> int:
     return worst
 
 
-def obt_verdicts(abs_path: str) -> Optional[List[dict]]:
+def obt_verdicts(abs_path: str, timeout: int = 110) -> Optional[List[dict]]:
     """The verdict on each block of a theory file (program/obt/obt_checker.ML); None if the check did not end."""
     rc, out, err = run_polyml(f"""
     PolyML.use {sml_string(os.path.join(PROGRAM_DIR, "obt/obt_checker.ML"))};
@@ -734,7 +734,7 @@ def obt_verdicts(abs_path: str) -> Optional[List[dict]]:
     val _ = List.app (fn {{ block, part, kind, problem }} =>
       print ("OBT_VERDICT=" ^ String.toString (kind ^ "|" ^ block ^ "|" ^ part ^ "|" ^ getOpt (problem, "")) ^ "\\n")) verdicts;
     print "OBT_DONE\\n";
-    """, timeout=110)
+    """, timeout=timeout)
     lines = out.splitlines()
     if rc != 0 or "OBT_DONE" not in lines:
         sys.stderr.write(f"[COMPILE ERROR] Failed to check '{abs_path}':\n{out}\n{err}\n")

@@ -935,23 +935,23 @@ Thm union_sub_right :
                    (fn (_g : (Forall (_ : (In z B)) -> _Ci)) => (_g hInB))))))))) ;
 
 Thm model_stratification_trans :
-  (Forall (W : Class) ->
+  (Forall (W1 : Class) ->
     (Forall (Q : Class) ->
       (Forall (T : Class) ->
         (Forall (F : Class) ->
-          (Forall (_ : (And (_ : (Forall (z : Class) -> (Forall (_ : (In z W)) -> (In z Q)))) *
+          (Forall (_ : (And (_ : (Forall (z : Class) -> (Forall (_ : (In z W1)) -> (In z Q)))) *
                          (And (_ : (Forall (z : Class) -> (Forall (_ : (In z Q)) -> (In z T)))) *
                            (Forall (z : Class) -> (Forall (_ : (In z T)) -> (In z F)))))) ->
-            (Forall (z : Class) -> (Forall (_ : (In z W)) -> (In z F))))))))
-  := (fn (W : Class) =>
+            (Forall (z : Class) -> (Forall (_ : (In z W1)) -> (In z F))))))))
+  := (fn (W1 : Class) =>
        (fn (Q : Class) =>
          (fn (T : Class) =>
            (fn (F : Class) =>
-             (fn (h : (And (_ : (Forall (z : Class) -> (Forall (_ : (In z W)) -> (In z Q)))) *
+             (fn (h : (And (_ : (Forall (z : Class) -> (Forall (_ : (In z W1)) -> (In z Q)))) *
                         (And (_ : (Forall (z : Class) -> (Forall (_ : (In z Q)) -> (In z T)))) *
                           (Forall (z : Class) -> (Forall (_ : (In z T)) -> (In z F)))))) =>
                (fn (z : Class) =>
-                 (fn (hz : (In z W)) => ((snd (snd h)) z ((fst (snd h)) z ((fst h) z hz)))))))))) ;
+                 (fn (hz : (In z W1)) => ((snd (snd h)) z ((fst (snd h)) z ((fst h) z hz)))))))))) ;
 
 Thm inter_idempotent_elim :
   (Forall (A : Class) ->

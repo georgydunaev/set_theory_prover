@@ -1176,7 +1176,7 @@ fun outline_parts () =
 (* The outlines of MKTD3 and MKTD2 begin with the rules of the types that .nbg files use. *)
 val types_file = "mktd3/theories/mktd3_types.obt";
 fun rules_notes system =
-  "The rules of the types that .nbg files use. Not written yet: Nat, SetSort, Sum, List, Tree, W and the universes." ::
+  "The rules of the types. Not written yet: the universes." ::
   (if system = nameMKTD2 then [nameMKTD2 ^ " restricts these rules further (docs/reference/rules/mktd2_rules.tex); the blocks do not show it."] else []);
 fun rules_html system = outline_rules_html types_file (rules_notes system) (valOf (theory_file_fragments types_file "rules"));
 fun rules_text system = outline_rules_text types_file (rules_notes system);

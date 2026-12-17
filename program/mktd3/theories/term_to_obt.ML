@@ -53,7 +53,8 @@ struct
 
   val keywords = ["Type", "Thm", "Axm", "End", "Formation", "Introduction", "Elimination", "Computation",
                   "Uniqueness", "type", "prop", "Class", "Forall", "Pi", "And", "Exists", "Sigma", "Id", "fn", "app", "pair", "fst", "snd",
-                  "refl", "transport", "succ"]
+                  "refl", "transport", "SetSort", "Nat", "succ", "nat_rec", "Sum", "inl", "inr", "sum_rec",
+                  "List", "nil", "cons", "list_rec", "Tree", "leaf", "branch", "tree_rec", "W", "sup", "w_rec", "w_ind"]
   fun member x xs = List.exists (fn y => y = x) xs
 
   (* a name that the file can write and that is not in used *)
@@ -129,6 +130,25 @@ struct
                    term st ((y, a) :: ctx) (E.subst x (Var y) b) (Option.map (fn f => f (Var y)) bodyType)] end
       (* (y. f y) *)
       fun family x a f = let val y = if member "%" (E.freeVars (f (Var "%"))) then name x else "_" in List [Text (y ^ "."), term st ((y, a) :: ctx) (f (Var y)) NONE] end
+      (* (y1. y2. ... f [y1, y2, ...]); binders: for each a name and its type, from the variables before it *)
+      fun under binders f result =
+        let
+          fun go (inner, vs, []) = term st inner (f (List.rev vs)) (SOME (result (List.rev vs)))
+            | go (inner, vs, (x, a) :: rest) =
+                let val y = nameFor (!(#used st) @ List.map #1 inner) x
+                in case go ((y, a (List.rev vs)) :: inner, Var y :: vs, rest) of
+                       List (Text z :: body) => if String.isSuffix "." z then List (Text (y ^ ".") :: Text z :: body)
+                                                else List [Text (y ^ "."), List (Text z :: body)]
+                     | body => List [Text (y ^ "."), body] end
+        in go (ctx, [], binders) end
+      fun applied' s vs = List.foldl (fn (v, g) => atTerm g v) s vs
+      (* an eliminator: its word, the type of its argument, the family, the cases (binders, kernel term, type) and the argument *)
+      fun eliminator word carrier p cases target =
+        List (Text word :: family "w" carrier (atTerm p) ::
+              List.map (fn (binders, s, result) =>
+                if null binders then at s (result []) else under binders (applied' s) result) cases @ [at target carrier])
+      fun always a (_ : Term list) = a
+      fun intoPropositions p = case E.eval [] (K.infer ctx p) of Pi (_, _, TProp) => true | _ => false
       fun piType f =
         case E.eval [] (K.infer ctx f) of
             Pi p => p
@@ -145,6 +165,59 @@ struct
           Var x => Text x
         | TProp => (need st "prop"; Text "prop")
         | TClass => (need st "Class"; Text "Class")
+        | TSet => (need st "SetSort"; Text "SetSort")
+        | TNat => (need st "Nat"; Text "Nat")
+        | NatLit n => (need st "Nat"; Text (Int.toString n))
+        | Succ n => (need st "Nat"; List [Text "succ", at n TNat])
+        | NatRec (p, z, s, n) =>
+            (need st "Nat";
+             eliminator "nat_rec" TNat p
+               [([], z, fn _ => App (p, NatLit 0)),
+                ([("k", always TNat), ("h", fn vs => App (p, hd vs))], s, fn vs => App (p, Succ (hd vs)))] n)
+        | TSum (a, b) => form "Sum" [plain a, plain b]
+        | InL (a, b, u) => (need st "Sum"; List [Text "inl", plain a, plain b, at u a])
+        | InR (a, b, u) => (need st "Sum"; List [Text "inr", plain a, plain b, at u b])
+        | SumRec (a, b, p, l, r, u) =>
+            (need st "Sum";
+             eliminator "sum_rec" (TSum (a, b)) p
+               [([("a", always a)], l, fn vs => App (p, InL (a, b, hd vs))),
+                ([("b", always b)], r, fn vs => App (p, InR (a, b, hd vs)))] u)
+        | TList a => form "List" [plain a]
+        | Nil a => (need st "List"; List [Text "nil", plain a])
+        | Cons (a, u, l) => (need st "List"; List [Text "cons", plain a, at u a, at l (TList a)])
+        | ListRec (a, p, z, s, l) =>
+            (need st "List";
+             eliminator "list_rec" (TList a) p
+               [([], z, fn _ => App (p, Nil a)),
+                ([("a", always a), ("t", always (TList a)), ("h", fn vs => App (p, List.nth (vs, 1)))], s,
+                 fn vs => App (p, Cons (a, hd vs, List.nth (vs, 1))))] l)
+        | TTree a => form "Tree" [plain a]
+        | Leaf (a, u) => (need st "Tree"; List [Text "leaf", plain a, at u a])
+        | Branch (a, l, r) => (need st "Tree"; List [Text "branch", plain a, at l (TTree a), at r (TTree a)])
+        | TreeRec (a, p, z, s, u) =>
+            (need st "Tree";
+             eliminator "tree_rec" (TTree a) p
+               [([("a", always a)], z, fn vs => App (p, Leaf (a, hd vs))),
+                ([("l", always (TTree a)), ("r", always (TTree a)), ("h", fn vs => App (p, hd vs)),
+                  ("k", fn vs => App (p, List.nth (vs, 1)))], s,
+                 fn vs => App (p, Branch (a, hd vs, List.nth (vs, 1))))] u)
+        | TW (a, b) => (need st "W"; let val x = E.fresh "x" (E.freeVars b) in binder "W" x a "*" (atTerm b (Var x)) NONE end)
+        | Sup (a, b, u, s) =>
+            (need st "W";
+             List [Text "sup", family "x" a (atTerm b), at u a, at s (Pi ("_", App (b, u), TW (a, b)))])
+        | WRec (a, b, p, e, u) =>
+            let
+              val tree = TW (a, b)
+              val y = E.fresh "y" (E.freeVars p)
+              fun subtrees v = Pi ("_", App (b, v), tree)
+            in
+              need st "W";
+              eliminator (if intoPropositions p then "w_ind" else "w_rec") tree p
+                [([("a", always a), ("s", fn vs => subtrees (hd vs)),
+                   ("h", fn vs => let val y = E.fresh y (E.freeVars (List.nth (vs, 1)))
+                                  in Pi (y, App (b, hd vs), App (p, App (List.nth (vs, 1), Var y))) end)], e,
+                  fn vs => App (p, Sup (a, b, hd vs, List.nth (vs, 1))))] u
+            end
         | Pi (c, TProp, Pi (k, Pi (x, a, Pi (h, b, Var r)), Var r')) =>
             (* the kernel writes (Exists (x : a) * b) so; it has no name for it *)
             if r = c andalso r' = c andalso k <> c andalso x <> c andalso h <> c
