@@ -17,7 +17,7 @@ val _ = PolyML.use "program/mktd2/mktd2_classification.ML";
 
 local
   open MKTD2Classification VerifiedTheorems
-  val out = TextIO.openOut ("docs/" ^ nameMKTD2 ^ "_STRICT_REPORT.txt")
+  val out = TextIO.openOut ("docs/generated/" ^ nameMKTD2 ^ "_STRICT_REPORT.txt")
   fun w s = TextIO.output (out, s ^ "\n")
   fun firstLine s = case String.fields (fn c => c = #"\n") s of l :: _ => l | [] => s
   val rows = List.map (fn th => (th, valOf (membershipOf (#name th)))) allTheorems
@@ -58,5 +58,5 @@ in
             case m of MKTD3Only _ => ()
             | _ => List.app (fn (c, why) => w (#name th ^ " uses " ^ c ^ ": " ^ firstLine why)) (nonStrictUses th)) rows
   val _ = TextIO.closeOut out
-  val _ = print ("Wrote docs/" ^ nameMKTD2 ^ "_STRICT_REPORT.txt\n")
+  val _ = print ("Wrote docs/generated/" ^ nameMKTD2 ^ "_STRICT_REPORT.txt\n")
 end;

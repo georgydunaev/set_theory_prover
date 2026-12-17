@@ -14,22 +14,41 @@ Type Class
     Class : type ;
 End ;
 
-# for all, implies, functions
-Type Pi (A : type)
+# for all, implies: B is a family of propositions.
+# Forall stands before Pi: every proposition is a type, so the rules of Pi also fit a function whose
+# values are proofs. The checker takes the first rules that fit, and these give it the type Forall.
+Type Forall (A : type) (B(x : A) : Prop)
   Formation
-    (B(x : A) : Prop) |- (Pi (x : A) -> (B x)) : Prop ;
-    (B(x : A) : type) |- (Pi (x : A) -> (B x)) : type ;
+    (Forall (x : A) -> (B x)) : Prop ;
   Introduction
-    (B(x : A) : type) (b(x : A) : (B x))
-      |- (fn (x : A) => (b x)) : (Pi (x : A) -> (B x)) ;
+    (b(x : A) : (B x))
+      |- (fn (x : A) => (b x)) : (Forall (x : A) -> (B x)) ;
   Elimination
-    (B(x : A) : type) (f : (Pi (x : A) -> (B x))) (a : A)
+    (f : (Forall (x : A) -> (B x))) (a : A)
       |- (f a) : (B a) ;
   Computation
-    (B(x : A) : type) (b(x : A) : (B x)) (a : A)
+    (b(x : A) : (B x)) (a : A)
       |- ((fn (x : A) => (b x)) a) = (b a) : (B a) ;
   Uniqueness
-    (B(x : A) : type) (f : (Pi (x : A) -> (B x)))
+    (f : (Forall (x : A) -> (B x)))
+      |- (fn (x : A) => (f x)) = f : (Forall (x : A) -> (B x)) ;
+End ;
+
+# functions: B is a family of types
+Type Pi (A : type) (B(x : A) : type)
+  Formation
+    (Pi (x : A) -> (B x)) : type ;
+  Introduction
+    (b(x : A) : (B x))
+      |- (fn (x : A) => (b x)) : (Pi (x : A) -> (B x)) ;
+  Elimination
+    (f : (Pi (x : A) -> (B x))) (a : A)
+      |- (f a) : (B a) ;
+  Computation
+    (b(x : A) : (B x)) (a : A)
+      |- ((fn (x : A) => (b x)) a) = (b a) : (B a) ;
+  Uniqueness
+    (f : (Pi (x : A) -> (B x)))
       |- (fn (x : A) => (f x)) = f : (Pi (x : A) -> (B x)) ;
 End ;
 

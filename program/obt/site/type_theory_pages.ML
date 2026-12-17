@@ -99,7 +99,7 @@ in
         end
       fun theorem_record (name, statement, proof) num =
         {kind = "Thm", folder = "theorems", badge = ("badge-theorem", "Theorem"), num = num, name = name,
-         fields = [("Statement", formula_cell (shown_term statement)), ("Proof", formula_cell (shown_term proof)),
+         fields = [("Statement", formula_cell (shown_term statement)), 
                    ("Check", "The checker of theory files, " ^ shown "program/obt/obt_checker.ML" ^
                              ", accepted the proof when this page was generated. " ^ system ^ " has no kernel."),
                    ("Source", in_file)],

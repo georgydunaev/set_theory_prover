@@ -96,18 +96,17 @@ fun outline_html_rows (rows) : string =
   String.concat (List.map (fn (num, kind, name, fm, side) =>
     let
       val numHtml = htSpanA [htAttr "class" "ol-num"] (outline_pad 7 num)
+      (* an entry with another evidence (unchecked postulates) shows it and no proof *)
+      val proved = List.exists (fn s => s = outline_evidence (num, kind)) ["kernel proof", "checked library proof"]
     in
       numHtml ^ htSpanA [htAttr "class" ("ol-kind ol-" ^ hd (String.tokens Char.isSpace kind))] (outline_pad 4 kind) ^
       htAA [htAttr "class" "ol-name", htAttr "href" (if kind = "Lem" then lemma_statement_page name else entry_proof_page name)] (html_escape name) ^
-      (case outline_evidence (num, kind) of
-          "" => ""
-        | status => "   [" ^
-            (if status = "kernel proof" orelse status = "checked library proof" then
-               htAA [htAttr "href" ("proofs/" ^ derivation_page name)] (html_escape status)
-             else html_escape status) ^ "]") ^ "\n" ^
+      (if outline_evidence (num, kind) = "" orelse proved then ""
+       else "   [" ^ html_escape (outline_evidence (num, kind)) ^ "]") ^ "\n" ^
       "         " ^ render_occurrences UnicodeView "" name false fm ^ "\n" ^
       (if clean_plain_text side = "" then ""
-       else "         " ^ htSpanA [htAttr "class" "ol-side"] ("side condition: " ^ (if name = "rul_in_t" then transfer_condition_html "" else format_unicode_html_base "" side)) ^ "\n")
+       else "         " ^ htSpanA [htAttr "class" "ol-side"] ("side condition: " ^ (if name = "rul_in_t" then transfer_condition_html "" else format_unicode_html_base "" side)) ^ "\n") ^
+      (if proved then outline_proof_line "         " ("proofs/" ^ derivation_page name) else "")
     end) rows);
 
 fun theorem_page (number, title, name, row) =
@@ -399,8 +398,8 @@ fun write_outline () : int =
           htUl (String.concat (List.rev (!contexts)))
         (* [WHY] a citation of this result links to #conclusion (its last step);
            tools/render_proof_constructors.py reads it the same way *)
-        val body = evidence ^ htPA [htAttr "id" "conclusion"] ("Conclusion at step " ^ reference root ^ ". Premise numbers link to the inferences used; a sequent that occurs again links to its first derivation, and the statement of another named result links to that result.") ^
-                   context_list ^ htOl (String.concat (List.rev (!lines)))
+        val body = htDivA [htAttr "id" proof_id] (evidence ^ htPA [htAttr "id" "conclusion"] ("Conclusion at step " ^ reference root ^ ". Premise numbers link to the inferences used; a sequent that occurs again links to its first derivation, and the statement of another named result links to that result.") ^
+                   context_list ^ htOl (String.concat (List.rev (!lines))))
       in write_both ("proofs/" ^ page) (header ^ body ^ html_footer_sub) end
     fun index_proof (_, "Thm", name, _, _) =
           Option.app (fn th => write_derivation (name, th)) (EntryProofs.witness name)

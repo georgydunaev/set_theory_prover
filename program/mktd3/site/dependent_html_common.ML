@@ -23,6 +23,7 @@ use "mktd3/kernel/dependent_eval.ML";
 use "mktd3/kernel/dependent_typechecker.ML";
 use "mktd3/library/verified_theorems.ML";
 use "shared/html/html_common.ML";
+use "mktd3/theories/term_to_obt.ML";
 use "mktd2/mktd2_classification.ML";
 use "mktd3/site/mktd3_symbol_references.ML";
 (* [WHY] Each generator publishes its own stage (tools/publish_pages.py owner); new_stage starts one. *)
@@ -911,8 +912,8 @@ fun outline2_rows () =
          References.recordPage (#name th), if kind <> "Thm" then "" else
            case List.filter (fn n => VerifiedTheorems.postulateClass n = SOME "theorem")
                             (VerifiedTheorems.irreducibleAxiomsUsed th) of
-             [] => "proof program"
-           | names => "proof program assumes " ^ String.concatWith ", " names)
+             [] => ""
+           | names => "the proof assumes " ^ String.concatWith ", " names)
       end
     fun postRow (d: References.declaration) =
       let
@@ -983,7 +984,8 @@ fun outline2_html rows : string =
         | SOME t => htSpanA [htAttr "class" "ol-num"] (outline2_pad 9 "") ^
                     htSpanA [htAttr "class" "ol-kind ol-Notation"] (outline2_pad 4 notationWord) ^
                     html_escape name ^ "   " ^ linked_term false (fn () => term_to_unicode t) ^ "\n")
-     else "           " ^ linked_term false (fn () => term_to_unicode st) ^ "\n")) rows);
+     else "           " ^ linked_term false (fn () => term_to_unicode st) ^ "\n" ^
+          (if outline2_base_kind kind = "Thm" then outline_proof_line "           " (References.proofPage name) else ""))) rows);
 
 (* [WHY] The navigation of a page names the pages of its own system first (#8231: MKTD2 pages had
    MKTD3's index and JSON), then the other systems (html_common.ML: other_systems_nav). Symbols are MKTD3's for both systems (one kernel signature). *)
@@ -1095,6 +1097,31 @@ fun write_declaration (d: References.declaration) =
 
 (* The page of one record and, for a derived record, the page of its checked proof, under the
    current system (References.strictPages). *)
+(* The proof term in the notation of theory files, with links from the names of records and constants.
+   NONE: it uses a type whose rules are not written in this notation (term_to_obt.ML), or it is longer
+   than the limit because this notation replaces each local definition by its value. *)
+val obt_proof_limit = 20000
+fun obt_proof (th: VerifiedTheorems.TheoremRecord) : string option =
+  let
+    val constants = VerifiedTheorems.citationContext th
+    val state = {constants = constants, used = ref (TermToObt.keywords @ List.map #1 constants), needed = ref []}
+    val text = TermToObt.pretty 0 (TermToObt.term state constants (#proofProgram th) (SOME (#statement th)))
+    fun isWord c = Char.isAlphaNum c orelse c = #"_" orelse c = #"'"
+    fun link word =
+      if List.exists (fn r : VerifiedTheorems.TheoremRecord => #name r = word) (#records index)
+      then htAA [htAttr "class" "sym-link", htAttr "href" (References.recordPage word)] (html_escape word)
+      else case References.lookup word of
+               SOME d => htAA [htAttr "class" "sym-link", htAttr "href" (References.declarationHref d)] (html_escape word)
+             | NONE => html_escape word
+    fun html rest =
+      if Substring.isEmpty rest then []
+      else let val (word, rest) = Substring.splitl isWord rest
+               val (other, rest) = Substring.splitl (not o isWord) rest
+           in (if Substring.isEmpty word then "" else link (Substring.string word)) ^
+              html_escape (Substring.string other) :: html rest end
+  in if size text > obt_proof_limit then NONE else SOME (String.concat (html (Substring.full text))) end
+  handle TermToObt.NotTranslated _ => NONE | DependentTypeChecker.TypeError _ => NONE;
+
 fun write_record (th: VerifiedTheorems.TheoremRecord) =
   let val num = "NBG-" ^ pad3 (#id th)
       val name = #name th
@@ -1119,7 +1146,14 @@ fun write_record (th: VerifiedTheorems.TheoremRecord) =
       val proof = References.proofPage name
       val _ = if derived then write_both proof (make_page ("Proof of " ^ html_escape name,
         htAA [htAttr "href" (References.recordPage name)] "Theorem",
-        htH2 "Checked proof" ^ htPre (linked_term false (fn () => term_to_unicode (#proofProgram th))))) else ()
+        let
+          val term = linked_term false (fn () => term_to_unicode (#proofProgram th))
+        in
+          case obt_proof th of
+              SOME text => htH2 "Checked proof" ^ htPreA [htAttr "id" proof_id] text ^
+                           htH2 "The same term in the notation of the outline, with its type annotations" ^ htPre term
+            | NONE => htH2 "Checked proof" ^ htPreA [htAttr "id" proof_id] term
+        end)) else ()
   in write_both (References.recordPage name)
        (make_page (label ^ html_escape name, num ^ " &middot; " ^ outline_back (), body ^
          (if derived then htP (htAA [htAttr "href" proof] "Checked proof") else ""))) end;

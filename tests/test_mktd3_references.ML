@@ -24,7 +24,7 @@ in
   val _ = rejects "EmptySet: expected checked definition axm_extensionality"
             [entry "empty" (defined "EmptySet" "axm_extensionality")]
   val _ = rejects "bracket: unknown kernel constant Missing" [entry "bracket" (NotationFor "Missing")]
-  val _ = rejects ("Duplicate page destination: " ^ symbolPage "Nat") [entry "Nat" Standalone]
+  val _ = rejects ("Duplicate page destination: " ^ symbolPage "Nat") (entry "Nat" Standalone :: registry)
 
   val _ = check "EmptySet definition"
     (case lookup "EmptySet" of SOME {definition = SOME th, ...} => #name th = "def_empty_set" | _ => false)

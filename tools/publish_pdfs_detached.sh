@@ -157,6 +157,7 @@ if changed tutorials set_theory_prover docs/explain/tutorials examples/tutorial 
   cp "${P}/set_theory_prover/docs/explain/tutorials/mktd1_tutorial.pdf" "${P}/set_theory_prover/docs/explain/tutorials/mktd2_tutorial.pdf" \
      "${P}/set_theory_prover/docs/explain/tutorials/mktd3_tutorial.pdf" \
      "${P}/set_theory_prover/docs/explain/tutorials/nbgt_tutorial.pdf" "${P}/set_theory_prover/docs/explain/tutorials/base_tutorial.pdf" \
+     "${P}/set_theory_prover/docs/explain/tutorials/obt_tutorial.pdf" \
      "${SITE}/tutorials/" || finish "FAIL copy tutorials" 1
   BUILT="${BUILT} tutorials@${S_SHA}"; NEW_STAMPS+=("tutorials ${S_SHA}")
 fi

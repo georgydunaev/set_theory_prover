@@ -125,7 +125,7 @@ local
      fields = [("Statement", formula_cell (shown_term st)),
                ("Check", "The checker of theory files, " ^ shown "program/obt/obt_checker.ML" ^
                          ", accepted the proof when this page was generated. ZFCT has no kernel."),
-               ("Proof", #2 in_file)],
+               in_file],
      text = shown_term st}
   val theorem_records = List.mapPartial
     (fn TheoremBlock (name, st, _) => SOME (theorem_record (name, st)) | _ => NONE) blocks

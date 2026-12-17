@@ -243,6 +243,38 @@ class TestRocqAndLean(unittest.TestCase):
                     self.assertIn(f"\\code{{{symbol}}}", article)
 
 
+class TestForallAndPi(unittest.TestCase):
+    """mktd3_types.obt: Forall for a family of propositions, Pi for a family of types."""
+
+    # name -> (theorem, accepted)
+    CASES = {
+        "forall_is_a_proposition": ("Prop := (Forall (P : Prop) -> P)", True),
+        "pi_is_not_a_proposition": ("Prop := (Pi (P : Prop) -> P)", False),
+        "forall_needs_propositions": ("Prop := (Forall (x : Class) -> Class)", False),
+        "a_proof_is_a_function": ("(Forall (P : Prop) -> (Forall (h : P) -> P)) := (fn (P : Prop) => (fn (h : P) => h))", True),
+        "a_function_into_a_type": ("(Pi (x : Class) -> Class) := (fn (x : Class) => x)", True),
+        "an_applied_proof": (
+            "(Forall (P : Prop) -> (Forall (h : P) -> P))"
+            " := (fn (P : Prop) => (fn (h : P) => ((fn (k : P) => k) h)))", True),
+        "an_applied_predicate": (
+            "(Forall (A : (Pi (x : Class) -> Prop)) -> (Forall (x : Class) -> (Forall (h : (A x)) -> (A x))))"
+            " := (fn (A : (Pi (x : Class) -> Prop)) => (fn (x : Class) => (fn (h : (A x)) => h)))", True),
+        "a_proof_does_not_have_a_pi_type_by_another_name": (
+            "(Forall (P : Prop) -> (Forall (f : (Forall (h : P) -> P)) -> (Pi (h : P) -> P)))"
+            " := (fn (P : Prop) => (fn (f : (Forall (h : P) -> P)) => f))", False),
+    }
+
+    def test_cases(self):
+        with open(os.path.join(REPO_DIR, "program", "mktd3", "theories", "mktd3_types.obt"), encoding="ascii") as f:
+            types = f.read()
+        _, blocks = check(types + "\n".join(f"Thm {k} : {text} ;" for k, (text, _) in self.CASES.items()))
+        problems = {b["block"]: b["problem"] for b in blocks}
+        self.assertEqual([b for b in blocks if b["kind"] == "rule" and b["problem"]], [])
+        for k, (_, accepted) in self.CASES.items():
+            with self.subTest(k):
+                self.assertEqual(problems[k] is None, accepted, problems[k])
+
+
 class TestGenerated(unittest.TestCase):
     def test_examples_are_current_and_proved(self):
         """examples/obt/ is what ./obelisk obt writes now, and each file passes its own rules."""
@@ -288,6 +320,27 @@ class TestViewer(unittest.TestCase):
         lines = view_obt.lines_of("# <script>alert(1)</script> \033[2J\n", True)
         self.assertNotIn("<script>", view_obt.page(lines, "<b>.obt", True))
         self.assertNotIn("\033", view_obt.terminal(lines, False, True))
+
+    def test_fragments_are_the_text_of_the_file(self):
+        """Pages of systems with a theory file show the rules and the proofs exactly as written."""
+        for name in ("zfct", "rocq", "lean", "types"):
+            path = os.path.join(REPO_DIR, "program", "obt", name + ".obt")
+            with open(path, encoding="utf-8") as f, tempfile.TemporaryDirectory() as out:
+                source = f.read()
+                view_obt.fragments(source, out)
+                shown = {}
+                for file in os.listdir(out):
+                    with open(os.path.join(out, file), encoding="utf-8") as g:
+                        shown[file[:-5]] = html.unescape(re.sub(r"<[^>]+>", "", g.read()))
+            rules = shown.pop("rules")
+            self.assertEqual(re.findall(r"^Type \S+", rules, re.M), re.findall(r"^Type \S+", source, re.M))
+            self.assertNotRegex(rules, r"(?m)^(Thm|Axm) ")
+            for block in rules.strip().split("\n\n"):
+                self.assertIn(block, source)
+            self.assertEqual(sorted(shown), sorted("Thm_" + n for n in re.findall(r"^Thm (\S+)", source, re.M)))
+            words = lambda s: " ".join(s.split())
+            for proof in shown.values():
+                self.assertIn(":= " + words(proof) + " ;", words(source))
 
     def test_command(self):
         run = [sys.executable, os.path.join(REPO_DIR, "obelisk_cli.py"), "view"]

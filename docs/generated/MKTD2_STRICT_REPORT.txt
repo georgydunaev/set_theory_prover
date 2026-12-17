@@ -1,10 +1,10 @@
 GENERATED FILE - do not edit by hand.
-Source: program/mktd3/library/verified_theorems.ML; classification: program/mktd2/mktd2_classification.ML; rules: docs/rules/mktd2_rules.tex
+Source: program/mktd3/library/verified_theorems.ML; classification: program/mktd2/mktd2_classification.ML; rules: docs/reference/rules/mktd2_rules.tex
 Generator: tools/mktd2_strict_report.ML
 Regenerate: cd /botworkspace/set_theory_prover && poly -q --maxheap 1500 --use tools/mktd2_strict_report.ML </dev/null
 
-Records: 260; MKTD2 records: 252 (ordinary: 219; schemata with type, predicate or operation metavariables: 33); MKTD3 only: 8
-Signature constants: 162; strict: 56; types and type formers: 15; symbols (R7): 90; not strict: 1
+Records: 373; MKTD2 records: 365 (ordinary: 327; schemata with type, predicate or operation metavariables: 38); MKTD3 only: 8
+Signature constants: 157; strict: 55; types and type formers: 11; symbols (R7): 90; not strict: 1
 
 == Records
 1 thm_a01: MKTD2
@@ -58,7 +58,6 @@ Signature constants: 162; strict: 56; types and type formers: 15; symbols (R7): 
 49 thm_omega_in_on: MKTD2
 50 thm_on_ind: MKTD2
 51 def_is_card: MKTD2
-52 thm_omega_card: MKTD2
 53 thm_on_card: MKTD2
 54 thm_v_not_card: MKTD2
 55 axm_tarski_universes: MKTD2
@@ -114,7 +113,6 @@ Signature constants: 162; strict: 56; types and type formers: 15; symbols (R7): 
 348 thm_union_singleton: MKTD2
 104 thm_family_value_vs_image: MKTD2
 105 thm_indexed_union_closed_elim: MKTD2
-106 thm_dunaev_rel_inverse_involutive: MKTD2
 107 thm_inter_assoc: MKTD2
 108 thm_union_distrib_inter: MKTD2
 109 thm_dunaev_pair_fst_snd_eq: MKTD2
@@ -267,6 +265,121 @@ Signature constants: 162; strict: 56; types and type formers: 15; symbols (R7): 
 335 def_injective: MKTD2
 366 def_class_injection: MKTD2
 336 def_card_less_eq: MKTD2
+585 def_or: MKTD2
+586 def_complement: MKTD2
+587 def_difference: MKTD2
+588 def_rel_converse: MKTD2
+400 thm_inter_comm: MKTD2
+401 thm_union_comm: MKTD2
+402 thm_inter_assoc_eq: MKTD2
+403 thm_union_assoc: MKTD2
+404 thm_inter_idem: MKTD2
+405 thm_union_idem: MKTD2
+406 thm_inter_absorbs_union: MKTD2
+407 thm_union_absorbs_inter: MKTD2
+408 thm_inter_distrib_union: MKTD2
+409 thm_union_distrib_inter_eq: MKTD2
+410 thm_union_emptyset: MKTD2
+411 thm_inter_emptyset: MKTD2
+412 thm_inter_universal_class: MKTD2
+413 thm_union_universal_class: MKTD2
+414 thm_complement_involutive: MKTD2
+415 thm_inter_complement: MKTD2
+416 thm_union_complement: MKTD2
+417 thm_complement_union: MKTD2
+418 thm_complement_inter: MKTD2
+419 thm_complement_emptyset: MKTD2
+420 thm_complement_universal_class: MKTD2
+421 thm_difference_as_inter: MKTD2
+422 thm_difference_self: MKTD2
+423 thm_difference_union: MKTD2
+424 thm_difference_inter: MKTD2
+425 thm_union_difference: MKTD2
+426 thm_inter_difference_disjoint: MKTD2
+427 thm_upair_comm: MKTD2
+430 thm_subset_inter: MKTD2
+431 thm_union_subset: MKTD2
+432 thm_inter_monotone: MKTD2
+433 thm_union_monotone: MKTD2
+434 thm_complement_antitone: MKTD2
+435 thm_big_union_monotone: MKTD2
+436 thm_big_inter_antitone: MKTD2
+437 thm_member_subset_big_union: MKTD2
+438 thm_big_inter_subset_member: MKTD2
+439 thm_power_monotone: MKTD2
+440 thm_big_union_least: MKTD2
+500 thm_membership_induction: MKTD2 schema
+501 thm_no_class_in_itself: MKTD2
+502 thm_no_two_cycle: MKTD2
+503 thm_no_three_cycle: MKTD2
+504 thm_universal_class_proper: MKTD2
+505 thm_minimal_member: MKTD2
+510 thm_member_of_ordinal: MKTD2
+511 thm_ordinals_transitive: MKTD2
+512 thm_ordinals_is_ordinal: MKTD2
+513 thm_ordinals_proper: MKTD2
+514 thm_ordinal_iff_transitive_class_of_ordinals: MKTD2
+515 thm_big_union_of_ordinals: MKTD2
+516 thm_big_inter_of_ordinals: MKTD2
+520 thm_ordinal_trichotomy: MKTD2
+521 thm_ordinal_subset_is_less_or_equal: MKTD2
+522 thm_ordinals_comparable_by_inclusion: MKTD2
+523 thm_least_ordinal: MKTD2
+524 thm_transfinite_induction: MKTD2 schema
+525 thm_ordinal_class_is_ordinal_or_on: MKTD2
+530 thm_member_of_successor: MKTD2
+531 thm_successor_not_equal: MKTD2
+532 thm_successor_injective: MKTD2
+533 thm_successor_least: MKTD2
+534 thm_successor_is_ordinal: MKTD2
+535 thm_successor_monotone: MKTD2
+536 thm_union_of_successor: MKTD2
+537 thm_ordinal_successor_or_limit: MKTD2
+540 thm_relation_graph_edge: MKTD2 schema
+584 thm_rel_converse_edge: MKTD2
+106 thm_dunaev_rel_inverse_involutive: MKTD2
+541 thm_card_less_eq_by_relation: MKTD2 schema
+542 thm_subclass_implies_card_less_eq: MKTD2
+543 thm_card_less_eq_reflexive: MKTD2
+544 thm_empty_class_card_less_eq: MKTD2
+545 thm_class_card_less_eq_universal_class: MKTD2
+546 thm_card_less_eq_transitive: MKTD2
+547 thm_card_less_then_less_eq: MKTD2
+548 thm_card_less_eq_then_less: MKTD2
+550 thm_power_not_card_less_eq: MKTD2
+551 thm_set_card_less_than_power: MKTD2
+552 thm_set_less_than_universal_class: MKTD2
+553 thm_universe_not_card_less_eq_member: MKTD2
+554 thm_universe_inter_on_is_ordinal: MKTD2
+555 thm_universe_inter_on_not_member: MKTD2
+556 thm_universe_card_less_eq_its_ordinals: MKTD2
+557 thm_ordinals_not_card_less_eq_ordinal: MKTD2
+558 thm_set_card_less_eq_some_ordinal: MKTD2
+560 thm_cardinality_without_ordinal_bound: MKTD2
+561 thm_cardinality_of_ordinals: MKTD2
+562 thm_cardinality_of_universal_class: MKTD2
+563 thm_ordinals_is_cardinal: MKTD2
+564 thm_cardinality_is_ordinal: MKTD2
+565 thm_cardinality_monotone: MKTD2
+566 thm_equinumerous_classes_same_cardinality: MKTD2
+567 thm_cardinality_below_ordinal_bound: MKTD2
+568 thm_cardinality_is_least_bound: MKTD2
+569 thm_set_card_less_eq_own_cardinality: MKTD2
+570 thm_cardinality_idempotent: MKTD2
+571 thm_cardinal_iff_own_cardinality: MKTD2
+572 thm_cardinality_is_cardinal: MKTD2
+573 thm_cardinal_is_ordinal: MKTD2
+574 thm_cardinal_is_initial_ordinal: MKTD2
+575 thm_initial_ordinal_is_cardinal: MKTD2
+576 thm_union_of_cardinals_is_cardinal: MKTD2
+577 thm_cardinals_unbounded: MKTD2
+578 thm_cardinal_induction: MKTD2 schema
+579 thm_least_cardinality_among_ordinals: MKTD2
+580 thm_cardinality_of_universe: MKTD2
+581 thm_omega_injection_shrinks: MKTD2
+582 thm_omega_not_card_less_eq_member: MKTD2
+583 thm_cardinality_of_omega: MKTD2
+52 thm_omega_card: MKTD2
 
 == Signature constants that are symbols (R7)
 In
@@ -308,8 +421,9 @@ BinUnion
 BinInter
 Union
 Inter
+Complement
+Difference
 Singleton
-Model
 mu_A
 ValOf
 ClassFunction
@@ -321,7 +435,6 @@ FamIn
 Image
 RelConverse
 Dom
-Ran
 IdMor
 SigmaModel
 PiModel

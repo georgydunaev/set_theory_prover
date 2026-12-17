@@ -160,11 +160,12 @@ local
         val i2 = pairInj (andE2 i1)
         val i3 = pairInj (andE2 i2)
     in (andE1 i1, andE1 i2, andE1 i3, andE2 i3) end
-  val hxv = fresh () and hbv = fresh ()
+  (* bound in the statement of the theorem, so they have names to read *)
   val coalg =
-    Fa hxv (Impl (In (EVar hxv) X)
-      (And (In (lab (EVar hxv)) (dom B))
-           (Fa hbv (Impl (In (EVar hbv) (enabled (EVar hxv))) (In (nxt (EVar hxv) (EVar hbv)) X)))))
+    Fa GlobVar.vx (Impl (In (EVar GlobVar.vx) X)
+      (And (In (lab (EVar GlobVar.vx)) (dom B))
+           (Fa GlobVar.vb (Impl (In (EVar GlobVar.vb) (enabled (EVar GlobVar.vx)))
+                                (In (nxt (EVar GlobVar.vx) (EVar GlobVar.vb)) X)))))
   val g0 = [coalg]
   val hCoalg = hyp g0 coalg
   (* gl |- x in X  ==>  gl |- a(x) in Dom(B) /\ forall b. b in B(a(x)) -> s(x)(b) in X *)

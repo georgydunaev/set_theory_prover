@@ -781,6 +781,14 @@ end;
 val outline_typing_colon =
   htAA [htAttr "href" "symbols/typing-colon.html", htAttr "class" "sym-link"] ":";
 
+(* The line under a theorem of an outline: Proof. (...) QED. The link leads to the page with the proof;
+   js/formula_display.js shows the element proof_id of that page in the outline instead.
+   [WHY] The outline does not contain the proofs: they are many times longer than the statements. *)
+val proof_id = "proof";
+fun outline_proof_line margin href =
+  margin ^ htSpanA [htAttr "class" "ol-proof"]
+    ("Proof. " ^ htAA [htAttr "class" "ol-dots", htAttr "href" href, htAttr "title" "Show the proof"] "(...)" ^ " QED.") ^ "\n";
+
 type outline_row = {name : string, kind : string, html : string, text : string}
 
 datatype outline_node =

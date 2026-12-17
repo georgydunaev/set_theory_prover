@@ -37,6 +37,19 @@ struct
       fun record_href (r : record) = system ^ "/" ^ #folder r ^ "/" ^ #name r ^ ".html"
       val all_records = List.concat (List.map #2 sections)
 
+      (* a system with a theory file: the download is this file, which ./obelisk compile checks; its rule
+         blocks stand first in the outline, and its proofs on the theorem pages, as they are written in the file *)
+      val theory_file = if String.isSuffix ".obt" source then SOME (String.extract (source, size "program/", NONE)) else NONE
+      fun read_file path = let val file = TextIO.openIn path in TextIO.inputAll file before TextIO.closeIn file end
+      val fragments = Option.map (fn path =>
+        let val dir = OS.FileSys.tmpName ()
+            val _ = OS.FileSys.remove dir handle OS.SysErr _ => ()
+            val command = "python3 ../tools/view_obt.py " ^ path ^ " --fragments " ^ dir
+        in if OS.Process.isSuccess (OS.Process.system command) then dir
+           else raise Fail ("the fragments of " ^ path ^ " were not written") end) theory_file
+      fun fragment name = Option.map (fn dir => read_file (dir ^ "/" ^ name ^ ".html")) fragments
+      fun proof_of (rc : record) = if #kind rc = "Thm" then fragment ("Thm_" ^ #name rc) else NONE
+
       (* the page chrome of the MKTD pages (dependent_html_common.ML: make_page), without the formula
          display controls: these systems have one notation. [root] leads from the page to the stage root. *)
       fun page root (title, subtitle, body) =
@@ -83,7 +96,9 @@ struct
             htTableA (htClass "internal-entity-table") (htTbody (String.concatWith "\n" (List.map field
               ([("Num", htAA [htAttr "href" (root ^ outline_stem ^ ".html#" ^ #name rc), htAttr "class" "num-anchor"] (#num rc)),
                 ("Identifier", shown (#name rc)),
-                ("Classification", htSpanA (htClass ("badge " ^ #1 (#badge rc))) (#2 (#badge rc)))] @ in_systems root rc @ #fields rc))))
+                ("Classification", htSpanA (htClass ("badge " ^ #1 (#badge rc))) (#2 (#badge rc)))] @ in_systems root rc @ #fields rc @
+               (case proof_of rc of
+                    SOME html => [("Proof", htPreA [htAttr "id" proof_id, htAttr "class" "obt"] html)] | NONE => [])))))
         in
           htDivA (htClass "table-container")
             (htTableA (htClass "section-external-table")
@@ -102,7 +117,8 @@ struct
          html = htSpanA (htClass "ol-num") (pad 9 (#num rc)) ^
                 htSpanA (htClass ("ol-kind ol-" ^ #kind rc)) (pad 4 (#kind rc)) ^
                 htAA [htAttr "class" "ol-name", htAttr "href" (record_href rc)] (html_escape (#name rc)) ^ "\n" ^
-                "           " ^ html_escape (#text rc) ^ "\n",
+                "           " ^ html_escape (#text rc) ^ "\n" ^
+                (if isSome (proof_of rc) then outline_proof_line "           " (record_href rc) else ""),
          text = pad 9 (#num rc) ^ pad 4 (#kind rc) ^ #name rc ^ "\n           " ^ #text rc ^ "\n"}
       val tree = List.map (fn (title, rs) =>
         OlSection {title = title, expanded = true, namespace = NONE,
@@ -124,11 +140,8 @@ struct
             htLi (htCode (#num rc) ^ " " ^ htSpan (#kind rc) ^ " " ^
                   htAA [htAttr "href" (record_href rc)] (shown (#name rc)))) all_records)))
       val outline_text =
-        if String.isSuffix ".obt" source then
-          (* a system with a theory file: the download is this file, which ./obelisk compile checks *)
-          let val file = TextIO.openIn (String.extract (source, size "program/", NONE))
-          in TextIO.inputAll file before TextIO.closeIn file end
-        else outline_theory_text {system = system, source = "set_theory_prover/" ^ source, generator = generator,
+        case theory_file of SOME path => read_file path | NONE =>
+          outline_theory_text {system = system, source = "set_theory_prover/" ^ source, generator = generator,
                                   sections = NONE, kinds = "Symb Def Rul Axm Thm", tree = tree}
       fun json_record (rc : record) =
         "    {\"num\": \"" ^ #num rc ^ "\", \"kind\": \"" ^ #kind rc ^ "\", \"name\": \"" ^ json_escape (#name rc) ^
@@ -150,7 +163,13 @@ struct
       val _ = write library library_json
       val _ = write (outline_theory_file system) outline_text
       val _ = write (outline_stem ^ ".html")
-                (outline_document (system, outline_tree_html tree))
+                (outline_document (system,
+                  (case fragment "rules" of
+                       NONE => ""
+                     | SOME html => htDetailsA [htAttr "class" "ol-sec", htFlag "open"]
+                         (htSummaryA [htAttr "class" "ol-head"] ("Rules, as written in " ^ html_escape source) ^
+                          htDivA [htAttr "class" "obt"] html)) ^
+                  outline_tree_html tree))
       val _ = print ("Successfully generated the " ^ system ^ " pages (" ^ Int.toString (List.length all_records) ^ " records)\n")
       val _ = publish_pages system stage
     in () end

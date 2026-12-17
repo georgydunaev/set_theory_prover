@@ -16,22 +16,41 @@ Type Class
     Class : type ;
 End ;
 
-# for all, implies, functions
-Type Pi (A : type)
+# for all, implies: B is a family of propositions.
+# Forall stands before Pi: every proposition is a type, so the rules of Pi also fit a function whose
+# values are proofs. The checker takes the first rules that fit, and these give it the type Forall.
+Type Forall (A : type) (B(x : A) : Prop)
   Formation
-    (B(x : A) : Prop) |- (Pi (x : A) -> (B x)) : Prop ;
-    (B(x : A) : type) |- (Pi (x : A) -> (B x)) : type ;
+    (Forall (x : A) -> (B x)) : Prop ;
   Introduction
-    (B(x : A) : type) (b(x : A) : (B x))
-      |- (fn (x : A) => (b x)) : (Pi (x : A) -> (B x)) ;
+    (b(x : A) : (B x))
+      |- (fn (x : A) => (b x)) : (Forall (x : A) -> (B x)) ;
   Elimination
-    (B(x : A) : type) (f : (Pi (x : A) -> (B x))) (a : A)
+    (f : (Forall (x : A) -> (B x))) (a : A)
       |- (f a) : (B a) ;
   Computation
-    (B(x : A) : type) (b(x : A) : (B x)) (a : A)
+    (b(x : A) : (B x)) (a : A)
       |- ((fn (x : A) => (b x)) a) = (b a) : (B a) ;
   Uniqueness
-    (B(x : A) : type) (f : (Pi (x : A) -> (B x)))
+    (f : (Forall (x : A) -> (B x)))
+      |- (fn (x : A) => (f x)) = f : (Forall (x : A) -> (B x)) ;
+End ;
+
+# functions: B is a family of types
+Type Pi (A : type) (B(x : A) : type)
+  Formation
+    (Pi (x : A) -> (B x)) : type ;
+  Introduction
+    (b(x : A) : (B x))
+      |- (fn (x : A) => (b x)) : (Pi (x : A) -> (B x)) ;
+  Elimination
+    (f : (Pi (x : A) -> (B x))) (a : A)
+      |- (f a) : (B a) ;
+  Computation
+    (b(x : A) : (B x)) (a : A)
+      |- ((fn (x : A) => (b x)) a) = (b a) : (B a) ;
+  Uniqueness
+    (f : (Pi (x : A) -> (B x)))
       |- (fn (x : A) => (f x)) = f : (Pi (x : A) -> (B x)) ;
 End ;
 
@@ -80,7 +99,8 @@ Type Set
   Computation
     (A : Class)
       |- (Set A)
-         = (Pi (C : Prop) -> (Pi (_ : (Pi (Y : Class) -> (Pi (_ : (In A Y)) -> C))) -> C)) : Prop ;
+         = (Forall (C : Prop) ->
+             (Forall (_ : (Forall (Y : Class) -> (Forall (_ : (In A Y)) -> C))) -> C)) : Prop ;
 End ;
 
 Type Kappa
@@ -98,7 +118,7 @@ Type False
     False : Prop ;
   Computation
     False
-         = (Pi (P : Prop) -> P) : Prop ;
+         = (Forall (P : Prop) -> P) : Prop ;
 End ;
 
 Type EmptySet
@@ -110,14 +130,14 @@ Type EmptySet
 End ;
 
 Axm pst_false_elim :
-  (Pi (P : Prop) -> (Pi (_ : False) -> P)) ;
+  (Forall (P : Prop) -> (Forall (_ : False) -> P)) ;
 
 Type True
   Formation
     True : Prop ;
   Computation
     True
-         = (Pi (P : Prop) -> (Pi (_ : P) -> P)) : Prop ;
+         = (Forall (P : Prop) -> (Forall (_ : P) -> P)) : Prop ;
 End ;
 
 Type V
@@ -135,8 +155,9 @@ Type BinUnion
   Computation
     (z : Class) (A : Class) (B : Class)
       |- (In z (BinUnion A B))
-         = (Pi (C : Prop) ->
-             (Pi (_ : (Pi (_ : (In z A)) -> C)) -> (Pi (_ : (Pi (_ : (In z B)) -> C)) -> C))) : Prop ;
+         = (Forall (C : Prop) ->
+             (Forall (_ : (Forall (_ : (In z A)) -> C)) ->
+               (Forall (_ : (Forall (_ : (In z B)) -> C)) -> C))) : Prop ;
 End ;
 
 Type Singleton
@@ -157,9 +178,9 @@ Type UPair
     (z : Class) (A : Class) (B : Class)
       |- (In z (UPair A B))
          = (Sigma (_ : (Set z)) *
-             (Pi (C : Prop) ->
-               (Pi (_ : (Pi (_ : (Id Class z A)) -> C)) ->
-                 (Pi (_ : (Pi (_ : (Id Class z B)) -> C)) -> C)))) : Prop ;
+             (Forall (C : Prop) ->
+               (Forall (_ : (Forall (_ : (Id Class z A)) -> C)) ->
+                 (Forall (_ : (Forall (_ : (Id Class z B)) -> C)) -> C)))) : Prop ;
 End ;
 
 Type TaggedElement
@@ -182,10 +203,11 @@ Type Mark
          = (BinUnion (Singleton (UPair EmptySet B))
              (Kappa
                (fn (z : Class) =>
-                 (Pi (C : Prop) ->
-                   (Pi (_ : (Pi (a : Class) ->
-                              (Pi (_ : (Sigma (_ : (In a A)) * (Id Class z (TaggedElement a B)))) ->
-                                C))) ->
+                 (Forall (C : Prop) ->
+                   (Forall (_ : (Forall (a : Class) ->
+                                  (Forall (_ : (Sigma (_ : (In a A)) *
+                                                 (Id Class z (TaggedElement a B)))) ->
+                                    C))) ->
                      C))))) : Class ;
 End ;
 
@@ -246,48 +268,48 @@ Type DunaevPr2
 End ;
 
 Axm pst_dunaev_pr1 :
-  (Pi (A : Class) -> (Pi (B : Class) -> (Id Class (DunaevPr1 (DOPair A B)) A))) ;
+  (Forall (A : Class) -> (Forall (B : Class) -> (Id Class (DunaevPr1 (DOPair A B)) A))) ;
 
 Axm pst_dunaev_pr2 :
-  (Pi (A : Class) -> (Pi (B : Class) -> (Id Class (DunaevPr2 (DOPair A B)) B))) ;
+  (Forall (A : Class) -> (Forall (B : Class) -> (Id Class (DunaevPr2 (DOPair A B)) B))) ;
 
 # ---- theorems ----
 
 Thm thm_russell_not_set :
-  (Pi (_ : (Set (Kappa (fn (x : Class) => (Pi (_ : (In x x)) -> False))))) -> False)
-  := (fn (hSetR : (Set (Kappa (fn (x : Class) => (Pi (_ : (In x x)) -> False))))) =>
-       ((fn (hNotIn : (Pi (_ : (In (Kappa (fn (x : Class) => (Pi (_ : (In x x)) -> False)))
-                                 (Kappa (fn (x : Class) => (Pi (_ : (In x x)) -> False))))) ->
+  (Forall (_ : (Set (Kappa (fn (x : Class) => (Forall (_ : (In x x)) -> False))))) -> False)
+  := (fn (hSetR : (Set (Kappa (fn (x : Class) => (Forall (_ : (In x x)) -> False))))) =>
+       ((fn (hNotIn : (Forall (_ : (In (Kappa (fn (x : Class) => (Forall (_ : (In x x)) -> False)))
+                                     (Kappa (fn (x : Class) => (Forall (_ : (In x x)) -> False))))) ->
                         False)) =>
           (hNotIn
             (pair
               (_.
-                (Pi (_ : (In (Kappa (fn (x : Class) => (Pi (_ : (In x x)) -> False)))
-                           (Kappa (fn (x : Class) => (Pi (_ : (In x x)) -> False))))) ->
+                (Forall (_ : (In (Kappa (fn (x : Class) => (Forall (_ : (In x x)) -> False)))
+                               (Kappa (fn (x : Class) => (Forall (_ : (In x x)) -> False))))) ->
                   False))
               hSetR
               hNotIn)))
-         (fn (hIn : (In (Kappa (fn (x : Class) => (Pi (_ : (In x x)) -> False)))
-                      (Kappa (fn (x : Class) => (Pi (_ : (In x x)) -> False))))) =>
+         (fn (hIn : (In (Kappa (fn (x : Class) => (Forall (_ : (In x x)) -> False)))
+                      (Kappa (fn (x : Class) => (Forall (_ : (In x x)) -> False))))) =>
            ((snd hIn) hIn)))) ;
 
 Thm thm_empty_subset_every_class :
-  (Pi (A : Class) -> (Pi (x : Class) -> (Pi (_ : (In x EmptySet)) -> (In x A))))
+  (Forall (A : Class) -> (Forall (x : Class) -> (Forall (_ : (In x EmptySet)) -> (In x A))))
   := (fn (A : Class) =>
        (fn (x : Class) =>
          (fn (hInEmpty : (In x EmptySet)) => (pst_false_elim (In x A) (snd hInEmpty))))) ;
 
 Thm thm_universal_contains_all_sets :
-  (Pi (x : Class) -> (Pi (_ : (Set x)) -> (In x V)))
+  (Forall (x : Class) -> (Forall (_ : (Set x)) -> (In x V)))
   := (fn (x : Class) =>
        (fn (hSetX : (Set x)) => (pair (_. True) hSetX (fn (P : Prop) => (fn (h : P) => h))))) ;
 
 Thm thm_dunaev_pair_injective :
-  (Pi (A : Class) ->
-    (Pi (B : Class) ->
-      (Pi (C : Class) ->
-        (Pi (D : Class) ->
-          (Pi (_ : (Id Class (DOPair A B) (DOPair C D))) ->
+  (Forall (A : Class) ->
+    (Forall (B : Class) ->
+      (Forall (C : Class) ->
+        (Forall (D : Class) ->
+          (Forall (_ : (Id Class (DOPair A B) (DOPair C D))) ->
             (Sigma (_ : (Id Class A C)) * (Id Class B D)))))))
   := (fn (A : Class) =>
        (fn (B : Class) =>
@@ -377,13 +399,15 @@ Thm thm_dunaev_pair_injective :
                          (pst_dunaev_pr2 C D))))))))))) ;
 
 Thm thm_russell_not_in_v :
-  (Pi (_ : (In (Kappa (fn (x : Class) => (Pi (_ : (In x x)) -> False))) V)) -> False)
-  := (fn (hInV : (In (Kappa (fn (x : Class) => (Pi (_ : (In x x)) -> False))) V)) =>
+  (Forall (_ : (In (Kappa (fn (x : Class) => (Forall (_ : (In x x)) -> False))) V)) -> False)
+  := (fn (hInV : (In (Kappa (fn (x : Class) => (Forall (_ : (In x x)) -> False))) V)) =>
        (thm_russell_not_set
-         ((fn (_h : (In (Kappa (fn (x : Class) => (Pi (_ : (In x x)) -> False))) V)) =>
+         ((fn (_h : (In (Kappa (fn (x : Class) => (Forall (_ : (In x x)) -> False))) V)) =>
             (fn (C : Prop) =>
-              (fn (k : (Pi (Y : Class) ->
-                         (Pi (_ : (In (Kappa (fn (x : Class) => (Pi (_ : (In x x)) -> False))) Y)) ->
+              (fn (k : (Forall (Y : Class) ->
+                         (Forall (_ : (In
+                                        (Kappa (fn (x : Class) => (Forall (_ : (In x x)) -> False)))
+                                        Y)) ->
                            C))) =>
                 (k V _h))))
            hInV))) ;

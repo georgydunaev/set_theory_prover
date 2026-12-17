@@ -18,7 +18,7 @@ import sys
 TOKEN = re.compile(r"(?P<comment>#[^\n]*)|(?P<word>[A-Za-z_][\w']*)|(?P<num>\d+)"
                    r"|(?P<mark>\|-|:=|->|=>|[():;.*=])|(?P<space>\s+)|(?P<other>.)")
 SECTIONS = ("Formation", "Introduction", "Elimination", "Computation", "Uniqueness")
-SYMBOLS = {"Pi": "Π", "Sigma": "Σ", "fn": "λ", "->": "→", "=>": "⇒", "|-": "⊢", "*": "×", ":=": "≔"}
+SYMBOLS = {"Forall": "∀", "Pi": "Π", "Sigma": "Σ", "fn": "λ", "->": "→", "=>": "⇒", "|-": "⊢", "*": "×", ":=": "≔"}
 
 # role -> (colour, bold); the colours of the outlines on the site (css/obelisk_pages.css, .ol-*)
 STYLE = {
@@ -158,10 +158,57 @@ pre {{ margin: 0; overflow-x: auto; font: .9rem/1.5 ui-monospace, "DejaVu Sans M
 """
 
 
+def fragments(text, directory):
+    """rules.html: the Type blocks with the comments above them; Thm_NAME.html: the proof of a theorem.
+    Both exactly as written; the pages of the systems with a theory file show them."""
+    os.makedirs(directory, exist_ok=True)
+    coloured = lines_of(text, False)
+    shown = [[f'<span class="{role}">{html.escape(t)}</span>' if role else html.escape(t) for t, role in line]
+             for line in coloured]
+    source, rules, block = text.split("\n"), [], []
+    for line, parts in zip(source, shown):
+        if not line.strip():
+            block = [] if not any(not l.startswith("#") for l, _ in block) else block + [(line, "")]
+            continue
+        block.append((line, "".join(parts)))
+        if line == "End ;":
+            rules.append("\n".join(p for _, p in block))
+            block = []
+        elif line.rstrip().endswith(";") and any(l.startswith(("Thm ", "Axm ")) for l, _ in block):
+            block = []
+    with open(os.path.join(directory, "rules.html"), "w", encoding="utf-8") as f:
+        f.write("\n\n".join(rules) + "\n")
+    for m in re.finditer(r"^Thm +(\S+) .*?:=\s*(.*?)\s*;[ \t]*$", text, re.S | re.M):
+        start, end = m.span(2)
+        first, last = text.count("\n", 0, start), text.count("\n", 0, end)
+        # the parts of the line with := that follow it; other lines are whole
+        column, lines = start - (text.rfind("\n", 0, start) + 1), []
+        for n in range(first, last + 1):
+            at, kept = 0, []
+            stop = end - (text.rfind("\n", 0, end) + 1) if n == last else len(source[n])
+            for t, role in coloured[n]:
+                a, b = max(at, column if n == first else 0), min(at + len(t), stop)
+                if a < b:
+                    piece = html.escape(t[a - at:b - at])
+                    kept.append(f'<span class="{role}">{piece}</span>' if role else piece)
+                at += len(t)
+            lines.append("".join(kept))
+        with open(os.path.join(directory, f"Thm_{m[1]}.html"), "w", encoding="utf-8") as f:
+            f.write(dedent(lines, column) + "\n")
+
+
+def dedent(lines, column):
+    """The lines after the first without the margin that puts them under the first."""
+    blank = lambda s: len(s) - len(s.lstrip(" "))
+    margin = min([column] + [max(blank(l) - 2, 0) for l in lines[1:] if l.strip()])
+    return "\n".join(lines[:1] + [l[margin:] for l in lines[1:]])
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="obelisk view", description="Show a theory file (.obt) with colours.")
     parser.add_argument("file")
     parser.add_argument("--html", metavar="PAGE", help="write an HTML page instead")
+    parser.add_argument("--fragments", metavar="DIRECTORY", help="write the rules and the proofs as parts of HTML pages")
     parser.add_argument("--ascii", action="store_true", help="show Pi, fn, -> as they are written")
     parser.add_argument("--no-numbers", action="store_true", help="no line numbers")
     parser.add_argument("--color", choices=("auto", "always", "never"), default="auto")
@@ -171,7 +218,11 @@ def main(argv=None):
         return 2
     try:
         with open(args.file, encoding="utf-8") as f:
-            lines = lines_of(f.read(), not args.ascii)
+            text = f.read()
+        if args.fragments:
+            fragments(text, args.fragments)
+            return 0
+        lines = lines_of(text, not args.ascii)
         if args.html:
             if os.path.exists(args.html) and os.path.samefile(args.html, args.file):
                 print("obelisk view: the page would overwrite the file", file=sys.stderr)

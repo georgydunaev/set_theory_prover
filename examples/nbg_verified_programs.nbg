@@ -193,10 +193,10 @@ theorem pi_dependent_product_elim (B f x : Class)
 theorem union_sub_right (A B z : Class) (hInB : z in B) : z in Union(A, B) =
   intro_in(z in Union(A, B), heredity(z, B) hInB, inr(hInB, z in A));
 
-(* 26. Subclass Transitivity on Model Classes (Entry 6.01 Metalevel Stratification) *)
+(* 26. Transitivity of inclusion over four classes *)
 theorem model_stratification_trans (W Q T F : Class)
-    (h : (forall (z : Class). (z in Model(W) -> z in Model(Q))) /\ ((forall (z : Class). (z in Model(Q) -> z in Model(T))) /\ (forall (z : Class). (z in Model(T) -> z in Model(F)))))
-    (z : Class) (hz : z in Model(W)) : z in Model(F) =
+    (h : (forall (z : Class). (z in W -> z in Q)) /\ ((forall (z : Class). (z in Q -> z in T)) /\ (forall (z : Class). (z in T -> z in F))))
+    (z : Class) (hz : z in W) : z in F =
   snd(snd(h))[z] (fst(snd(h))[z] (fst(h)[z] hz));
 
 (* 27. Dependent Conditional True-Branch Elimination (if_dep / Entry 3.24) *)

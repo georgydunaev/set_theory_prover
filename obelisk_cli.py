@@ -778,6 +778,7 @@ def cmd_obt(source: str, target: str) -> int:
     shown = os.path.basename(path) if shown.startswith("..") else shown
     rc, out, err = run_polyml(f"""
     {build_nbg_load_preamble()}
+    PolyML.use {sml_string(os.path.join(PROGRAM_DIR, "mktd3/theories/term_to_obt.ML"))};
     PolyML.use {sml_string(os.path.join(PROGRAM_DIR, "mktd3/theories/nbg_to_obt.ML"))};
     val (written, problems) = NBGToObt.translate
       {{ source = {sml_string(path)}, shown = {sml_string(shown)},
