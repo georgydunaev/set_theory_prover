@@ -21,7 +21,7 @@ this is not available as a formula for $A=\ab{Class}$. Therefore $\mathsf{transp
 \section{Definitions}
 
 A definition is a constant with a type and a body, and the conversion rule unfolds it. The theorem on unfolding in type theory in \sitelink{papers/math/extension_by_definitions.pdf}{\emph{Extension by Definitions}} says that such definitions prove no new propositions. It is about the rules, not about the program. The checker compares types with a bound on the number of steps and may give up, and
-a definition with parameters is unfolded only when all its arguments are present. Both make fewer terms typable. Besides, \MKTDtwo{} restricts where expressions of certain types may occur: a predicate symbol may not be used as a value. We have not shown that unfolding respects this restriction, so we claim the theorem for the rules without it.
+a definition with parameters is unfolded only when all its arguments are present. Both make fewer terms typable. Besides, \MKTDtwo{} restricts where expressions of certain types may occur. Unfolding alone does not respect these restrictions: the last section of \emph{Extension by Definitions} gives an accepted term whose unfolding is refused. So we claim the theorem for the rules without them.
 
 There are also rules of the form $\ab{In}\;z\;(C\,\vec a)\equiv\ab{Set}\,z\wedge\varphi(z,\vec a)$ for membership in some classes. They are not abbreviations, and the theorem does not cover them.
 

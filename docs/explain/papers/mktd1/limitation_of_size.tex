@@ -9,12 +9,12 @@
 \maketitle
 
 \begin{abstract}
-\MKTDone{} postulates neither union nor replacement. It has the axiom that a class is a set iff its cardinality is less than that of $V$, and Tarski's axiom. We say which results about limitation of size apply, and which of them are kernel theorems.
+\MKTDone{} postulates neither union nor replacement. It postulates that a class is a set iff its cardinality is less than that of $V$, and Tarski's axiom. We say which results about limitation of size apply, and which of them are kernel theorems.
 \end{abstract}
 
 \section{The axiom}
 
-The axiom \code{axm\_size\_limitation} says $X\in V\leftrightarrow|X|\prec|V|$ for every class $X$. Here $|X|$ is the least ordinal into which $X$ injects, or $\ab{On}$ if there is none, and $A\prec B$ means that there is no injection of $B$ into $A$.
+The axioms \code{axm\_size\_limitation\_elim} and \code{axm\_size\_limitation\_intro} are the two directions of $X\in V\leftrightarrow|X|\prec|V|$ for every class $X$; the equivalence is the theorem \libthm{MKTD1}{thm_size_limitation}. Here $|X|$ is the least ordinal into which $X$ injects, or $\ab{On}$ if there is none, and $A\prec B$ means that there is no injection of $B$ into $A$.
 This is the \emph{cardinal form} of \sitelink{papers/math/union_and_size.pdf}{\emph{The Union Axiom and Limitation of Size}}, cited as [U]. Its form for proper classes is
 \libthm{MKTD1}{thm_proper_class_iff_cardinality_ordinals}: $X$ is proper iff $|X|=\ab{On}$. Global choice is a separate axiom.
 
@@ -29,9 +29,9 @@ This cannot be avoided, by the countermodel in [U]: the cardinal form does not p
 
 The strong form does, by a proof with very few axioms. The kernel has checked it: \kernelthm{thm_tightness_implies_union}, file
 \sourcefile{program/mktd1/library/union_from_tightness.ML}{union\_from\_tightness.ML}. Besides propositional and quantifier logic
-it uses the axioms \code{axm\_class\_comprehension}, \code{axm\_left\_in\_sound},
-\code{axm\_right\_in\_sound}, \code{axm\_heredity} and \code{axm\_pair\_set}. It does not use power set, choice,
-$\in$-induction, infinity, the cardinal form or Tarski's axiom. That conversely the union axiom gives tightness is proved in [U]. The kernel has checked the equivalence, \kernelthm{thm_union_iff_tightness}, also without Tarski's axiom; this direction uses power sets and global choice.
+it uses the axioms \code{axm\_comprehension\_elim}, \code{axm\_comprehension\_intro},
+\code{axm\_equal\_elements}, \code{axm\_heredity} and \code{axm\_pair\_set}. It does not use power set, choice,
+$\in$-induction, infinity, the cardinal form or Tarski's axiom. That conversely the union axiom gives tightness is proved in [U]. The kernel has checked the equivalence, \kernelthm{thm_union_iff_tightness}, also without Tarski's axiom; this direction also uses the cardinal form, power sets, infinity, $\in$-induction and global choice.
 
 \section{Consequences for the system}
 

@@ -1,7 +1,7 @@
 \documentclass[11pt,a4paper]{article}
 \input{common.tex}
 \title{Equality, Definitions and Postulates in MKTD3}
-\papersummary{The identity type is the equality of Leibniz; definitions can be unfolded, with three differences between the rules and the checker; membership rewrites are not abbreviations; and a postulated proof can be eliminated once the proposition is proved.}
+\papersummary{The identity type is the equality of Leibniz; definitions can be unfolded, with two differences between the rules and the checker; membership rewrites are not abbreviations; and a postulated proof can be eliminated once the proposition is proved.}
 \begin{document}
 \sloppy
 \maketitle
@@ -45,8 +45,7 @@ that identical classes have the same members and belong to the same classes, is 
 \section{Unfolding of definitions}
 
 A definition is a constant with a type and a body, and the conversion rule unfolds it. The theorem on unfolding in type theory in \sitelink{papers/math/extension_by_definitions.pdf}{\emph{Extension by Definitions}} says that such definitions prove no new propositions.
-The theorem is about these rules, not about the program. The checker differs in three ways. It compares types with a bound on the number of steps and may give up. A definition with parameters is unfolded only when all its arguments are present; this is a part of the conversion considered here, with $b$ a $\lambda$-term. Both make fewer terms typable. Third, \MKTDthree{}
-restricts where expressions of certain types may occur. We have not shown that unfolding respects these restrictions, so the theorem is about the rules without them.
+The theorem is about these rules, not about the program. The checker differs in two ways. It compares types with a bound on the number of steps and may give up. A definition with parameters is unfolded only when all its arguments are present; this is a part of the conversion considered here, with $b$ a $\lambda$-term. Both make fewer terms typable.
 
 \paragraph{Membership rewrites are not abbreviations.} \MKTDthree{} also has rules of the form
 \[
@@ -76,7 +75,7 @@ $h{:}A$, declared first in the context, is a derivation of $h{:}A\proves u[h/c]:
 \end{proof}
 
 Part~(1) corresponds to ``from left to right'' in the theorem on extension by a constant: a proof with a postulate is a proof of an implication. Part~(3) is the theorem for an object with a property. It is stated for propositions $B$ only. The generated report
-\sourcefile{docs/generated/MKTD3_AXIOM_FOOTPRINT.txt}{docs/MKTD3\_AXIOM\_FOOTPRINT.txt} lists, under ``Eliminable postulates'', those constants of \MKTDthree{} for which a closed proof $t$ from the other ones is known and is checked when the system is loaded; they are instances of part~(2).
+\sourcefile{docs/generated/MKTD3_AXIOM_FOOTPRINT.txt}{docs/generated/MKTD3\_AXIOM\_FOOTPRINT.txt} lists, under ``Eliminable postulates'', those constants of \MKTDthree{} for which a closed proof $t$ from the other ones is known and is checked when the system is loaded; they are instances of part~(2).
 For the remaining postulates no such proof is recorded there. They are assumptions, and every theorem carries the list of those it uses.
 
 The general theorem about constants is in \sitelink{papers/math/extension_by_constants.pdf}{\emph{Extension by Constants}}.

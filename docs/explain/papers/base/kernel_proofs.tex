@@ -21,19 +21,19 @@ Cantor's theorem, Burali-Forti and induction on $\omega$ are not in the library.
 \section{Sets and pairs}
 
 The elementary facts are in
-\sourcefile{program/base/base_pairs.ML}{base/base\_pairs.ML}, with derivations for the kernel of \BASE:
+\sourcefile{program/base/base_pairs.ML}{program/base/base\_pairs.ML}, with derivations for the kernel of \BASE:
 \begin{itemize}[nosep]
 \item \kernelthm{universe_for_set}, \kernelthm{subclass_of_set_is_set}, \kernelthm{power_of_set_is_set};
 \item \kernelthm{pairing}: unordered pairs of sets are sets, and \kernelthm{pair_of_sets_is_set};
 \item \kernelthm{pair_injective}, on which the uniqueness of codes rests, and \kernelthm{not_in_itself}.
 \end{itemize}
-The file \sourcefile{program/base/base_sets.ML}{base/base\_sets.ML} adds the algebra of classes (intersection, union, complement, power class), found by a proof search whose results are replayed in the kernel. Products, function sets, induction on $\omega$ and least classes are not among these theorems.
+The file \sourcefile{program/base/base_sets.ML}{program/base/base\_sets.ML} adds the algebra of classes (intersection, union, complement, power class), found by a proof search whose results are replayed in the kernel. Products, function sets, induction on $\omega$ and least classes are not among these theorems.
 The proof of \code{pairing} is not trivial, since \BASE{} has no axiom of pairing. For a set $a$ take a universe $u$ with $a\in u$. It contains $\emptyset$, $\{\emptyset\}$ and the pairs $\pair\emptyset a$, $\pair{\{\emptyset\}}a$. So for sets $a,b$ the class $f$ of the two pairs $\pair\emptyset a$, $\pair{\{\emptyset\}}b$ has these as members, and it maps the set
 $\{\emptyset,\{\emptyset\}\}$ onto $\{a,b\}$, which is a set by \code{replacement}. Here the injectivity of pairs is needed before it is known that pairs are sets; therefore the file proves it first for components whose unordered pairs are sets.
 
 \section{A coded first-order logic}
 
-The file \sourcefile{program/base/base_inference.ML}{base/base\_inference.ML} codes classical first-order logic with equality and one relation $\in$, without class terms, choice terms and function symbols. The axioms are Tarski's substitution-free ones, so no substitution has to be coded, and variables are elements of $\omega$ instead of indices.
+The file \sourcefile{program/base/base_inference.ML}{program/base/base\_inference.ML} codes classical first-order logic with equality and one relation $\in$, without class terms, choice terms and function symbols. The axioms are Tarski's substitution-free ones, so no substitution has to be coded, and variables are elements of $\omega$ instead of indices.
 For every class $t$ of axioms, $\ab{Prov}(t)$ is again a least class closed under \textsc{mp} and \textsc{gen}. The kernel of \BASE{} accepts about it:
 \begin{itemize}[nosep]
 \item \kernelthm{provable_induction} and \kernelthm{provable_is_formula}: induction on derivations, and only formulas are provable;

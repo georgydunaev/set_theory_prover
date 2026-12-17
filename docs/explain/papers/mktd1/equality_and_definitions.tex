@@ -14,8 +14,9 @@
 
 In \MKTDone{} equality is not primitive. \code{def\_class\_eq} defines $A=B$ as
 $A\subseteq B\wedge B\subseteq A$, which is $A\doteq B$ by the definition of $\subseteq$, so it adds nothing. The
-axiom \code{axm\_left\_in\_sound}, $X=Y\to\forall z\,(z\in X\leftrightarrow z\in Y)$, follows from the definition. The
-axiom \code{axm\_right\_in\_sound}, $X=Y\to\forall W\,(X\in W\leftrightarrow Y\in W)$, is the principle (E) of \sitelink{papers/math/leibniz_equality.pdf}{\emph{Why Leibniz Equality May Be Added}}.
+theorem \code{thm\_left\_in\_sound}, $X=Y\to\forall z\,(z\in X\leftrightarrow z\in Y)$, follows from the definitions of $=$ and $\subseteq$. The
+theorem \code{thm\_right\_in\_sound}, $X=Y\to\forall W\,(X\in W\leftrightarrow Y\in W)$, follows from the axiom
+\code{axm\_equal\_elements}, $X=Y\to(X\in W\to Y\in W)$, for $X,Y$ and for $Y,X$. This axiom is the principle (E) of \sitelink{papers/math/leibniz_equality.pdf}{\emph{Why Leibniz Equality May Be Added}}.
 
 Call an object-level formula or class term \emph{plain} if it is built from class variables with $\in$, the
 connectives, $\forall$ and $\exists$ over classes, class abstraction $\classof z\varphi$, and predicates and class operations
@@ -31,11 +32,11 @@ symbols other than possibly $\omega$, which has no argument. Use induction on th
 lexicographically. If the head of $e$ is a defined symbol, unfold it on both sides by its defining theorem (if this theorem
 describes the members of a class $f(\vec v)$, read it as $f(\vec v)=\classof z{\dots}$; for $\omega$ there is nothing to show);
 $e^*$ stays the same and the number of steps decreases. This includes $=$, $\subseteq$ and $\ab{set}$. Otherwise the immediate parts
-$e'$ of $e$ have a smaller $e'^*$, and for $s\in t$ use the two axioms above: $s(X)\in t(X)$ gives $s(Y)\in t(X)$ and then $s(Y)\in t(Y)$. For $\classof y\psi$ use
-\code{axm\_class\_comprehension} and the induction hypothesis for $\psi$ with a fresh variable for $y$. Connectives and quantifiers preserve equivalences.
+$e'$ of $e$ have a smaller $e'^*$, and for $s\in t$ use the two theorems above: $s(X)\in t(X)$ gives $s(Y)\in t(X)$ and then $s(Y)\in t(Y)$. For $\classof y\psi$ use
+\code{thm\_class\_comprehension} and the induction hypothesis for $\psi$ with a fresh variable for $y$. Connectives and quantifiers preserve equivalences.
 \end{proof}
 
-This is a recipe, not a theorem inside \MKTDone, and \sourcefile{program/mktd1/library/eq_subst.ML}{types/eq\_subst.ML} carries it out: it walks through the
+This is a recipe, not a theorem inside \MKTDone, and \sourcefile{program/mktd1/library/eq_subst.ML}{program/mktd1/library/eq\_subst.ML} carries it out: it walks through the
 formula and builds a derivation from kernel rules, so no new rule is trusted. It refuses $\varepsilon$. For \emph{sets} the argument ``Leibniz for sets'' of \sitelink{papers/math/leibniz_equality.pdf}{\emph{Why Leibniz Equality May Be Added}} needs no recursion and covers $\varepsilon$ too:
 
 \begin{proposition}
@@ -43,7 +44,7 @@ Let $\varphi$ be an object-level formula without quotations, and let the class t
 $X\,\ab{set}\to X=Y\to(\varphi[X/z]\to\varphi[Y/z])$.
 \end{proposition}
 \begin{proof}
-Let $W=\classof z\varphi$. By \code{axm\_class\_comprehension}, $\ab{set}(X)$ and $\varphi[X/z]$ give $X\in W$; by \code{axm\_right\_in\_sound}
+Let $W=\classof z\varphi$. By \code{thm\_class\_comprehension}, $\ab{set}(X)$ and $\varphi[X/z]$ give $X\in W$; by \code{thm\_right\_in\_sound}
 $Y\in W$; by comprehension again $\varphi[Y/z]$.
 \end{proof}
 
