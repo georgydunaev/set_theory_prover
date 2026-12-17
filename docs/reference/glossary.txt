@@ -229,7 +229,7 @@ The assumption, stated and not proved, that a structure of the kind required for
 A starting sort of the expression grammar. Class and Type are both base sorts. In ∀(x:Class), x ranges over classes. As a type expression, Class denotes the predicate that holds of every class. Listing Type among the base sorts says how to form expressions; it gives no typing judgment Type : Type. Applying .Expression adds one [[metalevel]].
 
 @ mktd1/metalevel | Metalevel
-How many layers of syntax a sort has. Values are at metalevel 0: classes, truth values, types. Expressions are at metalevel 1: class terms, and formulas (sort Fm, which is Bool.Expression; the kernel calls it Truth.Expression). A quoted formula ‹φ› is at metalevel 2 (sort Fm.Expression): it is an expression that names a formula. [[quotation|Quotation]] raises the metalevel by one, [[quotation|antiquotation]] lowers it by one, and on closed expressions they are inverse: ⟦‹φ›⟧ is φ.
+How many layers of syntax a sort has. Values are at metalevel 0: classes, truth values, types. Expressions are at metalevel 1: class terms, and formulas (sort Fm, which is Bool.Expression; the kernel calls it Truth.Expression). A quoted formula ‹φ› is at metalevel 2 (sort Fm.Expression): it is an expression that names a formula. [[quotation|Quotation]] raises the metalevel by one, antiquotation lowers it by one, and on closed expressions they are inverse: ⟦‹φ›⟧ is φ.
 
 A letter has two sorts, one metalevel apart. In <<axm_prop_frege>>, (⟦𝛂⟧ ⟶ (⟦𝛃⟧ ⟶ ⟦𝛄⟧)) ⟶ ((⟦𝛂⟧ ⟶ ⟦𝛃⟧) ⟶ (⟦𝛂⟧ ⟶ ⟦𝛄⟧)), the letter 𝛂 stands for a formula (judgement (𝛂 : Fm)); written inside the formula it is an expression of sort Fm.Expression, and ⟦𝛂⟧ is the formula it stands for. This is how an axiom schema takes formulas as its input.
 
