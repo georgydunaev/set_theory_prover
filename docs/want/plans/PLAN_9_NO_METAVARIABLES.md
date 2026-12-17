@@ -325,7 +325,8 @@ display changes (steps 7, 10, 11).
    variable is not free in `⟦v⟧` at rank 0; `quant_inst_guard` refuses formula, class-term and
    context codes with a free eigen name (`KernelDefinitions.free_vars_fm/_cl`). Rules paper
    updated. Model obligation: `Fm` and `ClassTerm` range over codes with no free reserved name
-   (§4). Open in step 4: `¬IFV(x, 𝛗)` hypotheses read from the context for user names.
+   (§4). Not done: `¬IFV(x, 𝛗)` hypotheses read from the context for user names. Only `IfDef` and
+   `BinderDef` would use them, and these stay rules (step 7).
 5. `ReflDec` (§2.6). Written 2026-12-12 (#8238): `PReflDec_prf p` (`ReflDec_Stmt_Expression`,
    `06_definitions.ML`) for `IFV`, `CtxIFV`, `FFI`; `tests/kernel_refl_dec.ML`. `FV` and `CtxFV` are
    class terms, not formulas, so the rule does not apply to them: "v ∈ FV(𝛗)" is written
