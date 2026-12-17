@@ -137,6 +137,7 @@ ROLES = {
     "mktd2/mktd2_classification.ML": ("front end", "MKTD2 membership of records and constants (strict pass of the shared kernel)"),
     "shared/html/html_common.ML": ("generator", "shared escaping and file helpers"),
     "shared/html/shared_theorems.ML": ("generator", "which entries of the five systems state the same theorem; the field In Systems"),
+    "shared/html/formula_names.ML": ("generator", "names for the subformulas that occur again on a derivation page"),
     "shared/html/htmltags.ML": ("generator", "the only file that spells HTML tags"),
     "mktd1/site/glossary_page.ML": ("generator", "glossary and design decisions, one page for each part, from docs/reference/glossary.txt and docs/decided/decisions.txt"),
     "mktd1/site/symbol_pages.ML": ("generator", "generated/symbols/*.html"),

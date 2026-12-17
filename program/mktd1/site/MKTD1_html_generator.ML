@@ -19,6 +19,7 @@
 
 use "mktd1/main/newchecker.ML";
 use "shared/html/html_common.ML";
+use "shared/html/formula_names.ML";
 val generated_out_dir = page_export_stage ();
 use "mktd1/site/glossary_page.ML";
 use "mktd1/site/mktd1_symbol_words.ML";

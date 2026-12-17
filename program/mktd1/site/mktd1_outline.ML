@@ -328,35 +328,38 @@ fun write_outline () : int =
     fun write_derivation (name, th) =
       let
         val page = derivation_page name
-        val lines = ref ([] : string list)
+        val lines = ref ([] : (string * string * string) list)   (* number, rule, sequent *)
         val count = ref 0
         (* Each nonempty context is listed once per page as Gamma_n; lines refer to it. *)
-        val contexts = ref ([] : string list)
+        val contexts = ref ([] : (string * string) list)
+        (* a formula that occurs again on a long page gets a name; the lines are written after all were seen *)
+        val names = FormulaNames.table ()
         val context_numbers : string HashArray.hash = HashArray.hash 1024
         val context_count = ref 0
-        fun context_link c =
-          let val n = case HashArray.sub (context_numbers, c) of
+        fun context_number c =
+          case HashArray.sub (context_numbers, c) of
                   SOME n => n
                 | NONE =>
                   let val _ = context_count := !context_count + 1
-                      val n = Int.toString (!context_count)
+                      val n = !context_count
                       val _ = HashArray.update (context_numbers, c, n)
-                      val _ = contexts := htElemA "li" [htAttr "id" ("ctx-" ^ n)]
-                                (htCode (s_context_variable ^ htSub n) ^ htPre (html_escape c)) :: !contexts
+                      val _ = contexts := (Int.toString n, FormulaNames.add names c) :: !contexts
                   in n end
+        fun context_link number =
+          let val n = Int.toString number
           in htAA [htAttr "href" ("#ctx-" ^ n)] (s_context_variable ^ htSub n) end
-        (* the key of a sequent (page independent) and its line as HTML *)
+        (* the key of a sequent (page independent) and its line *)
         fun render st =
           case sequent_parts st of
               SOME (t, c, f) =>
                 let
                     (* [WHY] the empty context prints as two characters; a label would be longer *)
-                    fun show () = html_escape ("(" ^ t ^ ",") ^
-                                  (if String.size c <= 2 then html_escape c else context_link c) ^
-                                  html_escape (s_derives ^ f ^ ")")
+                    fun show () = "(" ^ t ^ "," ^
+                                  (if String.size c <= 2 then c else FormulaNames.link (context_number c)) ^
+                                  s_derives ^ f ^ ")"
                 in (String.concatWith "\n" [t, c, f], show) end
             | NONE => let val whole = plain (fn () => Stmt.Expression.dStr dStr_init st)
-                      in (whole, fn () => html_escape whole) end
+                      in (whole, fn () => whole) end
         fun reference ({page=target, line=0, ...}: derivation_step) =
               htAA [htAttr "href" (target ^ "#conclusion")]
                 (String.substring (target, 0, String.size target - String.size "_derivation.html"))
@@ -424,8 +427,7 @@ fun write_outline () : int =
                               htP (htAA [htAttr "href" (page ^ "#step-" ^ n)]
                                   (html_escape name ^ ", step " ^ n)))
                       | _ => ()
-                    val row = htElemA "li" [htAttr "id" ("step-" ^ n)]
-                                (htCode rule_html ^ refs ^ htPre (show ()))
+                    val row = (n, htCode rule_html ^ refs, FormulaNames.add names (show ()))
                     val _ = case raw of
                                 PAlias_prf (nm, ps, body) =>
                                   record_alias_example (nm, String.size key, step,
@@ -443,14 +445,19 @@ fun write_outline () : int =
         val evidence = if null assumptions then "" else
           htP (htStrong "Assumes unchecked postulates" ^ " &mdash; " ^
                String.concatWith ", " (List.map (htCode o html_escape) assumptions) ^ ".")
+        val shown = FormulaNames.shownNumbers names
+        val formula = FormulaNames.html names shown context_link
+        fun context_row (n, c) = htElemA "li" [htAttr "id" ("ctx-" ^ n)] (htCode (s_context_variable ^ htSub n) ^ htPre (formula c))
+        fun step_row (n, rule, sequent) = htElemA "li" [htAttr "id" ("step-" ^ n)] (rule ^ htPre (formula sequent))
         val context_list = if null (!contexts) then "" else
           htP (htStrong "Contexts" ^ " &mdash; a line " ^ htCode ("(&hellip;, " ^ s_context_variable ^ htSub "n" ^ html_escape s_derives ^ "&hellip;)") ^
                " has the context " ^ s_context_variable ^ htSub "n" ^ " listed here.") ^
-          htUl (String.concat (List.rev (!contexts)))
+          htUl (String.concat (List.map context_row (List.rev (!contexts))))
         (* [WHY] a citation of this result links to #conclusion (its last step);
            tools/render_proof_constructors.py reads it the same way *)
         val body = htDivA [htAttr "id" proof_id] (evidence ^ htPA [htAttr "id" "conclusion"] ("Conclusion at step " ^ reference root ^ ". Premise numbers link to the inferences used; a sequent that occurs again links to its first derivation, and the statement of another named result links to that result.") ^
-                   context_list ^ htOl (String.concat (List.rev (!lines))))
+                   context_list ^ htOl (String.concat (List.map step_row (List.rev (!lines)))) ^
+                   FormulaNames.entries names shown context_link)
       in write_both ("proofs/" ^ page) (header ^ body ^ html_footer_sub) end
     fun index_proof (_, "Thm", name, _, _) =
           Option.app (fn th => write_derivation (name, th)) (EntryProofs.witness name)
