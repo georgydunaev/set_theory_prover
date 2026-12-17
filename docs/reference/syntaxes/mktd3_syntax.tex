@@ -106,7 +106,7 @@ non-dependent sums $\Sigma x{:}A.\,B$ with $x\notin\mathrm{FV}(B)$ are written $
 \end{definition}
 
 \paragraph{Syntactic distinctions.}
-The primitive base type $\Set$ (constructor \code{TSet}) is distinct from the library predicate
+The primitive base type $\Set$ (constructor \code{TSet}, written \code{SetSort} in program text) is distinct from the library predicate
 constant $\modellink{MKTD3/symbols/set-pred.html}{\code{Const "Set"}} : \Class\to\Prop$. A binder
 $\Pi x{:}\Class.\,(\code{Set}\,x \to B)$ and a binder $\Pi x{:}\Set.\,B$ are distinct ASTs.
 Likewise, a typing annotation $x{:}\Class$ is a binder domain, whereas class membership is the

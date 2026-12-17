@@ -7,7 +7,7 @@
     - Pi types:   Pi (x : A) -> B(x)    (Dependent function type)
     - Sigma types: Sigma (x : A) * B(x)   (Dependent pair type)
     - Equality:   Id A x y              (Type depending on values x and y)
-    - Sorts:      LargeType i, SmallType i, Set, Class, Prop (FACTBOOK, "Four meanings of Type")
+    - Sorts:      LargeType i, SmallType i, SetSort, Class, Prop (FACTBOOK, "Four meanings of Type")
 **)
 
 (* [WHY] Selected checking (tools/check_selected.sh, shared/libs/check_selection.ML): the driver sets
@@ -18,11 +18,14 @@ val mktd3CheckSelection : (string -> bool) option ref = ref NONE;
 structure DependentSyntax =
 struct
 
-  (* [WHY] The words for the type hierarchies are written once, here: the lexer reads them, the
+  (* [WHY] The words for the type hierarchies and for the sort of sets are written once, here: the lexer reads them, the
      printer writes them and shared/libs/notation.ML names them (principle 7). "Type" alone is the sort of
-     all types (FACTBOOK, "Four meanings of Type"); it is not a sort of the calculus. *)
+     all types (FACTBOOK, "Four meanings of Type"); it is not a sort of the calculus.
+     The sort TSet is not written Set: that is the predicate Const "Set" ("is a set"), and printed
+     text must say which of the two is meant (#8431). *)
   val largeTypeWord = "LargeType"
   val smallTypeWord = "SmallType"
+  val setSortWord = "SetSort"
 
   datatype Term =
       Universe of int                        (* large types LargeType 0, LargeType 1, ...; checker rejects negative indices *)
@@ -120,7 +123,7 @@ struct
       Universe i => largeTypeWord ^ " " ^ Int.toString i
     | SmallUniverse i => smallTypeWord ^ " " ^ Int.toString i
     | TProp => "Prop"
-    | TSet => "Set"
+    | TSet => setSortWord
     | TClass => "Class"
     | TNat => "Nat"
     | TSum (a, b) => "(Sum " ^ termToString a ^ " " ^ termToString b ^ ")"

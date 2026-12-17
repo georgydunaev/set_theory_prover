@@ -446,7 +446,7 @@ in
         Universe i => largeTypeWord ^ "_" ^ Int.toString i
       | SmallUniverse i => smallTypeWord ^ "_" ^ Int.toString i
       | TProp => "Prop"
-      | TSet => term_constant "SetSort" "Set"
+      | TSet => term_constant setSortWord setSortWord
       | TClass => "Class"
       | TNat => "Nat"
       | Var x => term_variable x
@@ -557,7 +557,7 @@ in
         Universe i => largeTypeWord ^ "_" ^ Int.toString i
       | SmallUniverse i => smallTypeWord ^ "_" ^ Int.toString i
       | TProp => "Prop"
-      | TSet => term_constant "SetSort" "Set"
+      | TSet => term_constant setSortWord setSortWord
       | TClass => "Class"
       | TNat => "Nat"
       | Var x => term_variable x

@@ -223,7 +223,7 @@ struct
         (case findLocal env x of
            SOME {tyvar = SOME v, ...} => I.TyVar v
          | _ => reject ("the type variable " ^ x ^ " is not a parameter of the definition"))
-    | TSet => reject "Set has no run-time representation"
+    | TSet => reject (setSortWord ^ " has no run-time representation")
     | TClass => reject "Class has no run-time representation"
     | TW _ => reject "W-types are not supported"
     | t => reject ("a type that is computed from a value: " ^ show t)

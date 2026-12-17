@@ -105,7 +105,7 @@ struct
           INT_LIT i =>
             let val (_, rest) = advance ts in (SmallUniverse i, rest) end
         | _ => (SmallUniverse 0, ts))
-    | KW_Set :: ts => (TSet, ts)
+    | KW_SetSort :: ts => (TSet, ts)
     | KW_Class :: ts => (TClass, ts)
     | KW_Prop :: ts => (TProp, ts)
     | KW_Nat :: ts => (TNat, ts)

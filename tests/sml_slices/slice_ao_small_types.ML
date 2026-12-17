@@ -2,6 +2,8 @@ use "program/shared/libs/unicodedefs.ML"; use "program/shared/libs/system_names.
 use "program/mktd3/kernel/dependent_syntax.ML";
 use "program/mktd3/kernel/dependent_eval.ML";
 use "program/mktd3/kernel/dependent_typechecker.ML";
+use "program/mktd3/odl/dependent_lexer.ML";
+use "program/mktd3/odl/dependent_parser.ML";
 (* Small types in MKTD3 (#8228, FACTBOOK 6a): SmallType n is modelled by the n-th Tarski universe
    U_n, a set. Nat, Prop and propositions are small; small types are closed under the type
    formers; a small type is accepted where a large sort is expected, never the other way. *)
@@ -17,6 +19,9 @@ struct
   val polyId = Lam ("X", Universe 0, Lam ("x", Var "X", Var "x"))
   val smallId = Lam ("X", S0, Lam ("x", Var "X", Var "x"))
 
+  val sortPi = Pi ("x", TSet, TProp)
+  fun readOdl t = DependentParser.parseTerm (DependentLexer.tokenize (termToString t))
+
   val checks = [
     ("SmallType 0 : SmallType 1", conv [] (infer ctx S0) (SmallUniverse 1)),
     ("Nat : SmallType 0", accepts (TNat, S0)),
@@ -30,6 +35,9 @@ struct
     ("small A where a large sort is expected", accepts (Var "A", Universe 0)),
     ("large polymorphic identity applied to small A", conv [] (infer ctx (App (polyId, Var "A"))) (arrow (Var "A", Var "A"))),
     ("printer writes the small word", termToString (SmallUniverse 2) = smallTypeWord ^ " 2"),
+    ("the sort of sets and the predicate Set print apart (#8431)", termToString TSet <> termToString (Const "Set")),
+    ("ODL reads the printed sort of sets", readOdl sortPi = (sortPi, [DependentLexer.EOF])),
+    ("ODL reads Set as a name, not as the sort", #1 (readOdl (App (Const "Set", Var "x"))) = App (Var "Set", Var "x")),
     ("SmallType 0 is not of type SmallType 0", rejects (S0, S0)),
     ("Pi (X : SmallType 0) X is not in SmallType 0", rejects (Pi ("X", S0, Var "X"), S0)),
     ("Set is not small", rejects (TSet, SmallUniverse 5)),

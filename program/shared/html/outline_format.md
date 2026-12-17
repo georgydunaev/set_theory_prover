@@ -19,7 +19,7 @@ Layout (operator 2026-12-08):
 - the outline starts with type declarations and constants. In MKTD1 the intervening "Variables and parameters"
   section distinguishes variables (Var), formula metavariables (Metavar), and the schematic
   theory parameter (Param). These sections include type declarations and constants the spec
-  does not place (MKTD3: the kernel type formers Type, Pi, Sigma, Id, Sum,
+  does not place (MKTD3: the kernel type formers LargeType, SmallType, SetSort, Pi, Sigma, Id, Sum,
   List, Tree, W come first, from `kernelFormers` in `mktd3_symbol_references.ML`;
   kernel declarations whose type is a sort or a type family (`ListW : Type_0 -> Type_0`) are Typ,
   the other constants Symb; MKTD1: the sorts (kind Sort; a family of sorts such as Expression is

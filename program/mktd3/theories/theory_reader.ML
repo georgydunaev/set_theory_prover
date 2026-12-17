@@ -12,9 +12,6 @@
   SML records. It inverts termToString exactly, so it has no notation of its own.
   [WHY] termToString prints a variable and a constant the same way; a name bound by an enclosing
   Pi, Sigma, fn or let is read as Var, any other name as Const.
-  [WHY] termToString prints the sort TSet and the constant Set (the predicate "is a set") both as
-  Set. No library term uses TSet, so Set is read as Const "Set"; a term with TSet does not come
-  back, and the round trip reports it.
   [WHY] termToString reserves no word: a binder may name its variable W or Set. So scope comes
   first: a bound word is a variable, also where it spells a keyword or a sort; a word in the
   place of a binder's name is a name.
@@ -120,7 +117,7 @@ struct
   (* Words that are never names: termToString prints them for constructors. *)
   val reserved =
     ["Prop", "Class", "Nat", "let", "val", "in", "end", "Pi", "Sigma", "fn", "Thm",
-     largeTypeWord, smallTypeWord] @ List.map #1 keywordArity
+     largeTypeWord, smallTypeWord, setSortWord] @ List.map #1 keywordArity
 
   fun isReserved (w : string) : bool = List.exists (fn r => r = w) reserved
 
@@ -173,6 +170,7 @@ struct
           | _ =>
               if w = largeTypeWord then Universe (number ())
               else if w = smallTypeWord then SmallUniverse (number ())
+              else if w = setSortWord then TSet
               else if isReserved w then (pos := !pos - 1; fail "a term")
               else Const w
 

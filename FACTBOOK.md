@@ -465,7 +465,8 @@ or the law premises of `thm_universe_eq_von_neumann_stage_inter_on`.
   MKTD1 types are interpreted by predicates on classes; the `Class` type is
   not a class with every class as a member. Typing and membership stay distinct.
 - MKTD3 `TClass`, `TSet`, `TProp` and `Universe i` (the large sorts `LargeType i`, §6a) are
-  constructors of its own term grammar. `TSet` and the library predicate `Const "Set"` are distinct.
+  constructors of its own term grammar. `TSet`, written `SetSort`, and the library predicate
+  `Const "Set"`, written `Set`, are distinct.
   Raw integer payloads for `Universe` and `NatLit` are checked for nonnegativity.
 - The marker-tagged pair and guarded family value are the current library
   conventions. Recursive pairs and empty-default evaluation retained in the

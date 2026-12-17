@@ -19,7 +19,8 @@ inner   ::= "Pi" "(" NAME ":" term ")" "->" term
 ```
 
 A word is `[A-Za-z0-9_'%]+`; a word of digits only is a number. A line that starts with `#` is a
-comment. The names `Prop`, `Class`, `Nat` are the sorts; `Set` is the constant `Set`.
+comment. The names `Prop`, `Class`, `Nat`, `SetSort` are the sorts; `Set` is
+the constant `Set` (the predicate "is a set").
 
 ## Invariants
 
@@ -29,6 +30,6 @@ comment. The names `Prop`, `Class`, `Nat` are the sorts; `Set` is the constant `
 - Scope first: a word bound by an enclosing `Pi`, `Sigma`, `fn` or `let` is `Var`, even when it
   spells a keyword or a sort (the library binds a variable `W`); an unbound word is a sort, a
   keyword or `Const`. The bound variable of `let` scopes over the body only, as in `termToString`.
-- `termToString` prints the sort `TSet` and the constant `Set` alike. No library term uses
-  `TSet`, so the reader returns `Const "Set"`; a record with `TSet` fails the round trip.
+- The sort `TSet` is printed as `DependentSyntax.setSortWord`, the constant `Set` as `Set` (#8431).
+  No library record uses `TSet`, so `check_theory_roundtrip.ML` also reads back one term of each.
 - The reader is not trusted: it builds terms, and the kernel checks them.

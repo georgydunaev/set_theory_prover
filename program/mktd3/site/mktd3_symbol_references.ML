@@ -250,6 +250,8 @@ struct
        "The large types LargeType_0 : LargeType_1 : ...; modelled by external universes V_lambda_i above the classes; Prop is impredicative and lies in LargeType_0. \"Type\" alone is the sort of all types, not a type."),
       (smallTypeWord, SmallUniverse 1,
        "The small types SmallType_0 : SmallType_1 : ...; SmallType_n is modelled by the n-th Tarski universe U_n, a set. Nat, Prop and every proposition are small, and small types are closed under Pi, Sigma, Sum, List, Tree and W. A small type is accepted where a large sort is expected (U_n is a subset of V_kappa), never the other way (#8228)."),
+      (setSortWord, T0,
+       "The sort of sets, a kernel base type; modelled by V_kappa. It is not small, and it differs from the predicate Set on classes (def_is_set)."),
       ("Pi", family,
        "Dependent functions Pi (x : A) B; introduced by lambda, eliminated by application."),
       ("Sigma", family,

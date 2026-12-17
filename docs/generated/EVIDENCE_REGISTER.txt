@@ -1115,7 +1115,7 @@ Universe  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.srt
   Recheck: none yet
   Self:    none yet
-  Tests:   slices ah, ai, ak, al, an, ao, ap, e, j, p
+  Tests:   slices ah, ai, ak, al, an, ao, ap, e, j, p, w
   Library: library_base.ML
 SmallUniverse  [term former]
   Spec:    Sorts, base types, and small-universe rules
@@ -1313,7 +1313,7 @@ Const  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.const
   Recheck: none yet
   Self:    none yet
-  Tests:   slices ab, ac, ae, ag, ah, ai, ap, e, g, j, m, p, r, s
+  Tests:   slices ab, ac, ae, ag, ah, ai, ao, ap, e, g, j, m, p, r, s
   Library: demo_types.ML, library_base.ML, ordinal_theorems.ML, peano_inductive_recursion.ML
 NatLit  [term former]
   Spec:    Inductive data types, W-types, and identity transport
@@ -1322,7 +1322,7 @@ NatLit  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.lit
   Recheck: none yet
   Self:    none yet
-  Tests:   slices ad, ae, af, ag, ah, ai, aj, al, am, e, p
+  Tests:   slices ad, ae, af, ag, ah, ai, aj, al, am, e, p, w
   Library: library_base.ML, peano_inductive_recursion.ML
 Succ  [term former]
   Spec:    Inductive data types, W-types, and identity transport
@@ -1421,7 +1421,7 @@ Refl  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.refl
   Recheck: none yet
   Self:    none yet
-  Tests:   slices ad, ae, ag, ah, ai, al, am, e, g, j, p, s
+  Tests:   slices ad, ae, ag, ah, ai, al, am, e, g, j, p, s, w
   Library: library_base.ML, peano_inductive_recursion.ML
 NatRec  [term former]
   Spec:    Inductive data types, W-types, and identity transport
@@ -1439,7 +1439,7 @@ Let  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.letE
   Recheck: none yet
   Self:    none yet
-  Tests:   slices ac, ag, al, e, j, m, p, x
+  Tests:   slices ac, ag, al, e, j, m, p, w, x
   Library: library_base.ML, ordinal_theorems.ML
 
 Rows: 37; with Lean 21, Recheck 0, Self 1, Tests 37, Library 21.

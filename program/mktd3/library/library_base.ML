@@ -129,7 +129,6 @@ struct
   val globalTheoremContext : Context = [
     ("Nat", Universe 0),
     ("Prop", Universe 0),
-    ("SetSort", Universe 0),
     ("Class", Universe 1),
     (* [WHY] Prop is the sort of propositions, not a type of truth values: atoms are
        Prop-valued (In x y : Prop), and True / False are the only truth constants (top and
