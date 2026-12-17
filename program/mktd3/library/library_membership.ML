@@ -125,10 +125,10 @@ struct
             Lam ("z", TClass,
               Pair (
                 Lam ("hz", In (Var "z") (Var "X"),
-                  App (App (Const "pst_false_elim", In (Var "z") EmptySet),
+                  App (App (Const "false_elim", In (Var "z") EmptySet),
                        App (App (Var "h", Var "z"), Var "hz"))),
                 Lam ("hz", In (Var "z") EmptySet,
-                  App (App (Const "pst_false_elim", In (Var "z") (Var "X")),
+                  App (App (Const "false_elim", In (Var "z") (Var "X")),
                        App (App (Const "pst_empty_no_elements", Var "z"), Var "hz")))
               )))))
   }
@@ -426,7 +426,7 @@ struct
                         (App (App (below, u), Snd (Var "hs"))))
       val contradiction = App (Var "absent", Snd domain)
       val fromAbsent = Lam ("absent", absent,
-        Let ("bottom", Pi ("P", TProp, Var "P"), contradiction, App (Var "bottom", target)))
+        App (App (Const "false_elim", target), contradiction))
       val intoZ = Lam ("u", TClass, Lam ("hu", In u value,
                     orElim inFibre absent (Snd member) target fromFibre fromAbsent))
     in {

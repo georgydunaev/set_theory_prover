@@ -446,7 +446,7 @@ def get_base_context():
         "Ord": Pi("_", TClass(), TProp()),
         "On": TClass(),
         "choice": Pi("_", TClass(), TClass()),
-        "pst_false_elim": Pi("P", TProp(), Pi("_", Const("False"), Var("P"))),
+        "false_elim": Pi("P", TProp(), Pi("_", Const("False"), Var("P"))),
         "pst_dneg_elim": Pi("P", TProp(), Pi("_", Impl(Impl(Var("P"), Const("False")), Const("False")), Var("P"))),
         "pst_peirce": Pi("P", TProp(), Pi("Q", TProp(), Pi("_", Impl(Impl(Var("P"), Var("Q")), Var("P")), Var("P")))),
         "pst_empty_no_elements": Pi("z", TClass(), Pi("_", In(Var("z"), Const("EmptySet")), Const("False"))),
@@ -663,7 +663,7 @@ class TestVerifiedTheorems(unittest.TestCase):
             # 11. A11
             (11, "thm_a11",
              Pi("A", TProp(), Impl(Const("False"), Var("A"))),
-             Lam("A", TProp(), Lam("falsum", Const("False"), App(App(Const("pst_false_elim"), Var("A")), Var("falsum"))))),
+             Lam("A", TProp(), Lam("falsum", Const("False"), App(App(Const("false_elim"), Var("A")), Var("falsum"))))),
 
             # 12. A12
             (12, "thm_a12",
@@ -739,7 +739,7 @@ class TestVerifiedTheorems(unittest.TestCase):
             (26, "thm_emptyset_is_subclass",
              Pi("X", TClass(), Pi("z", TClass(), Impl(In(Var("z"), Const("EmptySet")), In(Var("z"), Var("X"))))),
              Lam("X", TClass(), Lam("z", TClass(), Lam("h", In(Var("z"), Const("EmptySet")),
-                App(App(Const("pst_false_elim"), In(Var("z"), Var("X"))), App(App(Const("pst_empty_no_elements"), Var("z")), Var("h"))))))),
+                App(App(Const("false_elim"), In(Var("z"), Var("X"))), App(App(Const("pst_empty_no_elements"), Var("z")), Var("h"))))))),
 
             # 27. extensionality
             (27, "axm_extensionality",

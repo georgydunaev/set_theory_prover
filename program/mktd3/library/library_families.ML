@@ -41,7 +41,7 @@ struct
       val emptyDomain = Eq domain EmptySet
       val section = In EmptySet (App (Const "PiGraph", b))
       fun noElem z h = App (App (Const "pst_empty_no_elements", z), h)
-      fun exFalso prop h = App (App (Const "pst_false_elim", prop), h)
+      fun exFalso prop h = App (App (Const "false_elim", prop), h)
       val pureGoal =
         Exists "x" TClass (Exists "y" TClass
           (And (Id (TClass, Var "p", dp (Var "x") (Var "y")))
@@ -219,7 +219,7 @@ struct
             App (App (Var "k", y), Var "hy"))),
           Var "_e")
       val case2 =
-        Lam ("nex", caseB, App (App (Const "pst_false_elim", In z y), App (Var "nex", exUY)))
+        Lam ("nex", caseB, App (App (Const "false_elim", In z y), App (Var "nex", exUY)))
       (* z in ValOf(f, u) ascribed its unfolded type (Set(z) and the two cases), as asPiGraph *)
       val hzU = Let ("_hz", And (IsSet z) (Or caseA caseB), Var "hz", Var "_hz")
       val dir1 = Lam ("hz", In z (valOf f u), orElim caseA caseB (Snd hzU) (In z y) case1 case2)

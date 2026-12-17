@@ -57,6 +57,24 @@ Type Pi (A : type) (B(x : A) : type)
       |- (fn (x : A) => (f x)) =COMP= f : (Pi (x : A) -> (B x)) ;
 End ;
 
+# the empty proposition: a proof of it is a proof of every proposition, and is used only with false_elim
+Type False
+  Formation
+    False : prop ;
+  Introduction
+    (f : (Forall (P : prop) -> P))
+      |- (false_intro f) : False ;
+  Elimination
+    (P : prop) (e : False)
+      |- (false_elim P e) : P ;
+  Computation
+    (P : prop) (f : (Forall (P : prop) -> P))
+      |- (false_elim P (false_intro f)) =COMP= (f P) : P ;
+  Uniqueness
+    (e : False)
+      |- (false_intro (fn (P : prop) => (false_elim P e))) =COMP= e : False ;
+End ;
+
 # and: both parts are propositions. And stands before Sigma, as Forall before Pi.
 Type And (A : prop) (B(x : A) : prop)
   Formation
@@ -71,7 +89,6 @@ Type And (A : prop) (B(x : A) : prop)
     (a : A) (b : (B a)) |- (fst (pair (x. (B x)) a b)) =COMP= a : A ;
     (a : A) (b : (B a)) |- (snd (pair (x. (B x)) a b)) =COMP= b : (B a) ;
   Uniqueness
-    # holds in the model; the conversion of the MKTD3 kernel does not have it
     (p : (And (x : A) * (B x)))
       |- (pair (x. (B x)) (fst p) (snd p)) =COMP= p : (And (x : A) * (B x)) ;
 End ;
@@ -94,7 +111,6 @@ Type Exists (A : type) (B(x : A) : prop)
     (Exists (x : A) * (B x))
       =COMP= (Forall (C : prop) -> (Forall (k : (Forall (x : A) -> (Forall (h : (B x)) -> C))) -> C)) : prop ;
   Uniqueness
-    # holds in the model, where a proposition has at most one proof; the conversion of the MKTD3 kernel does not have it
     (e : (Exists (x : A) * (B x)))
       |- (exists_elim (x. h. (exists_intro (x. (B x)) x h)) e) =COMP= e : (Exists (x : A) * (B x)) ;
 End ;
@@ -111,6 +127,9 @@ Type Id (A : type)
   Computation
     (P(z : A) : prop) (x : A) (p : (P x))
       |- (transport A (z. (P z)) x x (refl x) p) =COMP= p : (P x) ;
+  Uniqueness
+    (x : A) (y : A) (e : (Id A x y))
+      |- (transport A (z. (Id A x z)) x y e (refl x)) =COMP= e : (Id A x y) ;
 End ;
 
 # ---- propositions, classes and axioms ----
@@ -140,17 +159,6 @@ Type Kappa
       |- (In z (Kappa A))
          =COMP= (And (_ : (Set z)) * (A z)) : prop ;
 End ;
-
-Type False
-  Formation
-    False : prop ;
-  Computation
-    False
-         =COMP= (Forall (P : prop) -> P) : prop ;
-End ;
-
-Axm pst_false_elim :
-  (Forall (P : prop) -> (Forall (_ : False) -> P)) ;
 
 Type UPair
   Introduction
@@ -292,7 +300,7 @@ Thm thm_empty_subclass :
   := (fn (X : Class) =>
        (fn (z : Class) =>
          (fn (hIn : (In z (Kappa (fn (_ : Class) => False)))) =>
-           (pst_false_elim (In z X) (thm_empty_no_elements z hIn))))) ;
+           (false_elim (In z X) (thm_empty_no_elements z hIn))))) ;
 
 Thm thm_russell_not_set :
   (Forall (_ : (Set (Kappa (fn (x : Class) => (Forall (_ : (In x x)) -> False))))) -> False)

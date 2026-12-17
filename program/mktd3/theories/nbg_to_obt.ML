@@ -37,7 +37,8 @@ struct
             | E.DefPairMember (_, n, b) =>
                 SOME (("%x", TClass) :: ("%y", TClass) :: bind n,
                       inClass (App (App (Const "DOPair", Var "%x"), Var "%y")) (applied (Const c, vars (bind n))), b)
-            | E.DefTerm (_, _, b) => SOME ([], Const c, b)
+            (* [WHY] applied to its parameters: an equation between two functions would not apply to (c x) *)
+            | E.DefTerm (_, _, b) => SOME (ps, applied (Const c, vars ps), List.foldl (fn (x, f) => atTerm f x) b (vars ps))
     in List.mapPartial one E.definitionTable end
 
   (* premises |- ... , with names the file can write for the parameters *)

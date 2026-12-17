@@ -55,6 +55,24 @@ Type Pi (A : type) (B(x : A) : type)
       |- (fn (x : A) => (f x)) =COMP= f : (Pi (x : A) -> (B x)) ;
 End ;
 
+# the empty proposition: a proof of it is a proof of every proposition, and is used only with false_elim
+Type False
+  Formation
+    False : prop ;
+  Introduction
+    (f : (Forall (P : prop) -> P))
+      |- (false_intro f) : False ;
+  Elimination
+    (P : prop) (e : False)
+      |- (false_elim P e) : P ;
+  Computation
+    (P : prop) (f : (Forall (P : prop) -> P))
+      |- (false_elim P (false_intro f)) =COMP= (f P) : P ;
+  Uniqueness
+    (e : False)
+      |- (false_intro (fn (P : prop) => (false_elim P e))) =COMP= e : False ;
+End ;
+
 # and: both parts are propositions. And stands before Sigma, as Forall before Pi.
 Type And (A : prop) (B(x : A) : prop)
   Formation
@@ -290,6 +308,8 @@ Type SmallType
   Formation
     (u : Level) |- (SmallType u) : type ;
     (u : Level) |- (SmallType u) : (SmallType (succ u)) ;
+  Elimination
+    (u : Level) (A : (SmallType u)) |- A : type ;
   Introduction
     (P : prop) |- P : (SmallType 0) ;
     prop : (SmallType 0) ;
@@ -303,8 +323,6 @@ Type SmallType
     (u : Level) (v : Level) (A : (SmallType u)) (B : (SmallType v)) |- (Sum A B) : (SmallType (max u v)) ;
     (u : Level) (A : (SmallType u)) |- (List A) : (SmallType u) ;
     (u : Level) (A : (SmallType u)) |- (Tree A) : (SmallType u) ;
-  Elimination
-    (u : Level) (A : (SmallType u)) |- A : type ;
 End ;
 
 # The large types of level u. Every small type is one of level 0; no large type is in two levels.
@@ -312,6 +330,8 @@ Type LargeType
   Formation
     (u : Level) |- (LargeType u) : type ;
     (u : Level) |- (LargeType u) : (LargeType (succ u)) ;
+  Elimination
+    (u : Level) (A : (LargeType u)) |- A : type ;
   Introduction
     (u : Level) (A : (SmallType u)) |- A : (LargeType 0) ;
     SetSort : (LargeType 0) ;
@@ -325,6 +345,4 @@ Type LargeType
     (u : Level) (v : Level) (A : (LargeType u)) (B : (LargeType v)) |- (Sum A B) : (LargeType (max u v)) ;
     (u : Level) (A : (LargeType u)) |- (List A) : (LargeType u) ;
     (u : Level) (A : (LargeType u)) |- (Tree A) : (LargeType u) ;
-  Elimination
-    (u : Level) (A : (LargeType u)) |- A : type ;
 End ;

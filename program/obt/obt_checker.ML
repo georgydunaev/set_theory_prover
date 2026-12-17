@@ -307,8 +307,11 @@ struct
     ignore (derive theory ctx t (SOME a))
     handle ObtError m =>
       if !steps >= limit orelse not (isWide theory a) then raise ObtError m
-      else if included theory ctx (infer theory ctx t handle ObtError _ => raise ObtError m) a then ()
-      else raise ObtError m
+      else if included theory ctx (infer theory ctx t handle ObtError _ => raise ObtError m) a handle ObtError _ => false then ()
+      else
+        (* [WHY] A name can be declared in a large universe and stand for a small type. A type that computes to
+           an element of a universe is equal to it, so it is an element too. *)
+        case reduce theory ctx t of SOME t' => check theory ctx t' a | NONE => raise ObtError m
 
   and derive theory ctx t expected =
     let
@@ -424,13 +427,18 @@ struct
                 case a' of
                     SOME b => (check theory ctx' u b; true)
                   | NONE =>
-                      (case (SOME (infer theory ctx' u)
-                             handle ObtError m => (stuck := SOME m; NONE)) of
-                           NONE => false
-                         | SOME b =>
-                             (case fit ctx' ys a b of
-                                  SOME st => (state := st; true)
-                                | NONE => raise ObtError (show u ^ " has type " ^ show b ^ ", expected the form " ^ show a)))
+                      let
+                        fun typed u =
+                          case (SOME (infer theory ctx' u) handle ObtError m => (stuck := SOME m; NONE)) of
+                              NONE => false
+                            | SOME b =>
+                                (case fit ctx' ys a b of
+                                     SOME st => (state := st; true)
+                                   | NONE =>
+                                       (case if isWide theory a then reduce theory ctx' u else NONE of
+                                            SOME u' => typed u'
+                                          | NONE => raise ObtError (show u ^ " has type " ^ show b ^ ", expected the form " ^ show a)))
+                      in typed u end
               end
               handle Unsolved _ => false
       fun loop [] = ()

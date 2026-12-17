@@ -34,7 +34,8 @@ A section may be missing, empty or repeated.
   type; it may have premises before `P`, which `S` determines: `(u : Level) (A : (Sort u)) |- A : type`.
 - A rule `(P : S) |- P : T` (an introduction rule of `T`) says that every element of `S` is an element of `T`:
   `(u : Level) (A : (SmallType u)) |- A : (LargeType 0)`. `S` determines what stands before `P` and what `T` uses. It is used
-  where the types do not agree without it, never to choose between other rules.
+  where the types do not agree without it, never to choose between other rules. There a type that computes to an element of `T`
+  is an element of `T` too: a name for `(Sum A B)` may be declared large and be small.
 - An axiom: its statement is a type. A theorem: its proof has its statement as type, by what is above it.
 - A schema: a theorem with parameters, which may be types, families and proofs: `Schema sym (A : type) (x : A) ...`. Its
   proof is checked once, for the parameters themselves. `(sym Nat 0 ...)` is an instance, and only its arguments are checked.

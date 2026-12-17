@@ -83,7 +83,7 @@ CASES = {
         " Thm a : (U 0) := (e 2) ; Thm b : (U 1) := (e 2) ;", ["", "", "", "", "", "expected"]),
     "schema": (
         "Schema same (A : type) (x : A) : (Id A x x) := (refl x) ; Thm a : (Id Nat 2 2) := (same Nat 2) ;"
-        " Thm b : (Id T 0 0) := (same T 0) ; Thm c : (Id Nat 1 2) := (same Nat 1) ;", ["", "", "expected", "expected"]),
+        " Thm b : (Id T 0 0) := (same T 0) ; Thm c : (Id Nat 1 2) := (same Nat 1) ;", ["", "", "expected", "is not"]),
     "schema_over_a_family": (
         "Schema use (B(x : Nat) : type) (f(x : Nat) : (B x)) (a : Nat) : (B a) := (f a) ;"
         " Thm a : (Id Nat 1 1) := (use (x. (Id Nat x x)) (x. (refl x)) 1) ;"
@@ -96,6 +96,9 @@ CASES = {
         "Type S Formation S : type ; R : type ; Introduction s : S ; r : R ; (x : S) |- x : R ; End ;"
         " Thm a : R := s ; Thm b : S := r ; Thm c : R := 0 ; Thm d : (Id R r s) := (refl r) ;",
         ["", "", "", "", "", "", "expected S", "expected R", "is not"]),
+    "inclusion_after_computing": (
+        "Type S Formation S : type ; R : type ; Introduction s : S ; (x : S) |- x : R ; End ;"
+        " Type c Introduction c : Nat ; Computation c =COMP= 2 : Nat ; End ; Thm a : S := c ;", ["", "", "", "", "", "", "expected S"]),
     "inclusion_not_determined": (
         "Type S Formation S : type ; (n : Nat) |- (R n) : type ; Introduction (n : Nat) (x : S) |- x : (R n) ; End ;",
         ["", "", "does not determine"]),

@@ -31,7 +31,7 @@ struct
     fun memDP a b m = Or (memMark m a tag1) (memMark m b tag2)
     fun asT ty h = Let ("_as", ty, h, Var "_as")
     fun sym x y e = App (App (App (equalityProof "pst_eq_sym", x), y), e)
-    fun exFalso goal f = App (App (Const "pst_false_elim", goal), f)
+    fun exFalso goal f = App (App (Const "false_elim", goal), f)
     fun tr motive x y e px = Transport (TClass, motive, x, y, e, px)
     fun inMotive y = Lam ("w", TClass, In y (Var "w"))
     fun ext x y f = App (App (App (Const "axm_extensionality", x), y), f)

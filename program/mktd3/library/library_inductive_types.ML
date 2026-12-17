@@ -25,7 +25,6 @@ struct
     fun succ n = App (Const "SuccW", n)
     fun apps f xs = List.foldl (fn (x, acc) => App (acc, x)) f xs
     val trueT = Pi ("w_P", TProp, Pi ("_", Var "w_P", Var "w_P"))
-    val falseT = Pi ("w_P", TProp, Var "w_P")
     val trueI = Lam ("w_P", TProp, Lam ("w_h", Var "w_P", Var "w_h"))
     fun kTy lab cod = Pi ("w_y", App (arity, lab), cod)
     val n = Var "n"
@@ -36,7 +35,7 @@ struct
         Lam ("w_p", Const "True",
           Transport (Const "True", Lam ("w_p2", Const "True", Id (unitT, tt, InL (Const "True", Const "False", Var "w_p2"))),
                      trueI, Var "w_p", apps (Const "pst_proof_irrelevance") [Const "True", trueI, Var "w_p"], Refl tt)),
-        Lam ("w_q", falseT, App (Var "w_q", Id (unitT, tt, InR (Const "True", Const "False", Var "w_q")))),
+        Lam ("w_q", Const "False", apps (Const "false_elim") [Id (unitT, tt, InR (Const "True", Const "False", Var "w_q")), Var "w_q"]),
         Var "u"))
     fun eta u = App (unitEta, u)
     fun funext (a, f, g, h) = apps (Const "pst_funext") [a, Lam ("w_fx", a, natT), f, g, h]
@@ -196,13 +195,12 @@ struct
         fun kOf lab = Pi ("w_y", App (ar, lab), Pof (App (Var "s", Var "w_y")))
         fun motiveFor x2 = Pi ("s", kTy x2 listT, Pi ("k", kOf x2, Pof (node x2 (Var "s"))))
         val trueC = Const "True"
-        val falseT = Pi ("w_P", TProp, Var "w_P")
         val unitEta =   (* as thm_unit_eta *)
           Lam ("u", unitT, SumRec (trueC, Const "False", Lam ("w_u2", unitT, Id (unitT, tt, Var "w_u2")),
             Lam ("w_p", trueC,
               Transport (trueC, Lam ("w_p2", trueC, Id (unitT, tt, InL (trueC, Const "False", Var "w_p2"))),
                          trueI, Var "w_p", apps (Const "pst_proof_irrelevance") [trueC, trueI, Var "w_p"], Refl tt)),
-            Lam ("w_q", falseT, App (Var "w_q", Id (unitT, tt, InR (trueC, Const "False", Var "w_q")))),
+            Lam ("w_q", Const "False", apps (Const "false_elim") [Id (unitT, tt, InR (trueC, Const "False", Var "w_q")), Var "w_q"]),
             Var "u"))
         fun funext (dom, f, g, h) = apps (Const "pst_funext") [dom, Lam ("w_fx", dom, listT), f, g, h]
         val z0 = Lam ("w_e", emptyT, apps (Const "EmptyElim") [listT, Var "w_e"])
@@ -306,13 +304,12 @@ struct
         fun kOf lab = Pi ("w_y", App (ar, lab), Pof (App (Var "s", Var "w_y")))
         fun motiveFor x2 = Pi ("s", kTy x2 treeT, Pi ("k", kOf x2, Pof (node x2 (Var "s"))))
         val trueC = Const "True"
-        val falseT = Pi ("w_P", TProp, Var "w_P")
         val unitEta =   (* as thm_unit_eta *)
           Lam ("u", unitT, SumRec (trueC, Const "False", Lam ("w_u2", unitT, Id (unitT, tt, Var "w_u2")),
             Lam ("w_p", trueC,
               Transport (trueC, Lam ("w_p2", trueC, Id (unitT, tt, InL (trueC, Const "False", Var "w_p2"))),
                          trueI, Var "w_p", apps (Const "pst_proof_irrelevance") [trueC, trueI, Var "w_p"], Refl tt)),
-            Lam ("w_q", falseT, App (Var "w_q", Id (unitT, tt, InR (trueC, Const "False", Var "w_q")))),
+            Lam ("w_q", Const "False", apps (Const "false_elim") [Id (unitT, tt, InR (trueC, Const "False", Var "w_q")), Var "w_q"]),
             Var "u"))
         fun funext (dom, f, g, h) = apps (Const "pst_funext") [dom, Lam ("w_fx", dom, treeT), f, g, h]
         val z0 = Lam ("w_e", emptyT, apps (Const "EmptyElim") [treeT, Var "w_e"])

@@ -132,7 +132,11 @@ struct
        bottom).  The lower-case true / false, used only to write atoms as Id(Prop, a, true),
        were removed on 2026-11-24 (docs/reference/models/mktd3_model.tex, M1). *)
     ("True", TProp),
+    (* [WHY] False is a type with one constructor and an eliminator, not a name for (Pi (P : Prop) -> P): a proof
+       of False is used only where false_elim is written. Computation: DependentEval.iotaStep. *)
     ("False", TProp),
+    ("false_intro", Pi ("_", Pi ("P", TProp, Var "P"), Const "False")),
+    ("false_elim", Pi ("P", TProp, Pi ("_", Const "False", Var "P"))),
     ("EmptySet", TClass),
     ("V", TClass),
     ("omega", TClass),
@@ -161,7 +165,6 @@ struct
     ("DunaevPr2", Pi ("_", TClass, TClass)),
 
     (* Foundational axioms and irreducible MK/NBG axiomatic witnesses aligned with foundations.ML & mktd1/main/newchecker.ML *)
-    ("pst_false_elim", Pi ("P", TProp, Pi ("_", Const "False", Var "P"))),
     ("pst_dneg_elim", Pi ("P", TProp, Pi ("_", Impl (Impl (Var "P") (Const "False")) (Const "False"), Var "P"))),
     ("pst_peirce", Pi ("P", TProp, Pi ("Q", TProp, Pi ("_", Impl (Impl (Var "P") (Var "Q")) (Var "P"), Var "P")))),
     (* [WHY] #8226: with W-types, Nat, List and Tree are definitions; their
@@ -332,7 +335,7 @@ struct
          App (Var (if left then "l%" else "r%"), t)))) end
   (* p : a or b, from which l : a -> goal and r : b -> goal give goal *)
   fun orElim a b p goal l r = apply (unfolded (Or a b) p) [goal, l, r]
-  fun exFalso goal p = App (App (Const "pst_false_elim", goal), p)
+  fun exFalso goal p = App (App (Const "false_elim", goal), p)
   (* body : False under h : not goal *)
   fun byContradiction goal h body = App (App (Const "pst_dneg_elim", goal), Lam (h, Not goal, body))
   fun inClass z a p q = asT (In z a) (asT (unfoldStatement (In z a)) (Pair (p, q)))

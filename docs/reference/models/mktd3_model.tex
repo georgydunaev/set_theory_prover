@@ -188,7 +188,8 @@ recursor with $\Prop$-valued motive) by proof irrelevance ($\ast=\ast$).
 Interpret the class-theoretic constants of $\Sigma_0$ directly in the internal structure $M_\kappa$:
 $\modellink{MKTD3/symbols/in-pred.html}{\code{In}}$ as membership on $\mathcal P(V_\kappa)$
 ($X\in V_\kappa\wedge X\in Y$), $\modellink{MKTD3/symbols/True.html}{\code{True}}=1$,
-$\modellink{MKTD3/symbols/False.html}{\code{False}}=0$,
+$\modellink{MKTD3/symbols/False.html}{\code{False}}=0$ (\code{false\_intro} and \code{false\_elim} denote $\ast$: no
+proof of $\Pi P{:}\Prop.\,P$ exists, as $0\in\Prop$, and $0$ has no element),
 $\modellink{MKTD3/symbols/opair-op.html}{\code{DOPair}}$ and
 $\modellink{MKTD3/symbols/pr1-op.html}{\code{DunaevPr1}},
 \modellink{MKTD3/symbols/pr2-op.html}{\code{DunaevPr2}}$ as the Dunaev ordered pair and projections
@@ -227,9 +228,8 @@ Every postulate $(c:A)\in\Sigma_0$ evaluates to $\llbracket A\rrbracket = 1$, he
 $\ast\in\mathrm{El}(1)$:
 \begin{itemize}[nosep]
 \item \emph{Classical logic, funext, and proof irrelevance:}
-      \modellink{MKTD3/postulates/pst_dneg_elim.html}{\code{pst\_dneg\_elim}},
-      \modellink{MKTD3/postulates/pst_peirce.html}{\code{pst\_peirce}} and
-      \modellink{MKTD3/postulates/pst_false_elim.html}{\code{pst\_false\_elim}} hold because
+      \modellink{MKTD3/postulates/pst_dneg_elim.html}{\code{pst\_dneg\_elim}} and
+      \modellink{MKTD3/postulates/pst_peirce.html}{\code{pst\_peirce}} hold because
       $\llbracket\Prop\rrbracket=\{0,1\}$ is two-valued; \code{pst\_funext} holds because function
       spaces denote ZFC function graphs and $\Id$ denotes equality; \code{pst\_proof\_irrelevance}
       holds because all proof terms denote $\ast$.

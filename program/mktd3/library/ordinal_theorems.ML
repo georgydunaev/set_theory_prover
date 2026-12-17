@@ -91,7 +91,7 @@ struct
     proofProgram =
       Lam ("B", TClass,
         Lam ("hIn", In (Var "B") EmptySet,
-          App (App (Const "pst_false_elim", Subset (Var "B") EmptySet),
+          App (App (Const "false_elim", Subset (Var "B") EmptySet),
             App (App (Const "pst_empty_no_elements", Var "B"), Var "hIn"))))
   }
 
@@ -108,7 +108,7 @@ struct
         cite thm_O1_empty_trans [],
         Lam ("B", TClass,
           Lam ("hIn", In (Var "B") EmptySet,
-            App (App (Const "pst_false_elim", Trans (Var "B")),
+            App (App (Const "false_elim", Trans (Var "B")),
               App (App (Const "pst_empty_no_elements", Var "B"), Var "hIn"))))
       )
   }

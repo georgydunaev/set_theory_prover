@@ -56,6 +56,24 @@ Type Pi (A : type) (B(x : A) : type)
       |- (fn (x : A) => (f x)) =COMP= f : (Pi (x : A) -> (B x)) ;
 End ;
 
+# the empty proposition: a proof of it is a proof of every proposition, and is used only with false_elim
+Type False
+  Formation
+    False : prop ;
+  Introduction
+    (f : (Forall (P : prop) -> P))
+      |- (false_intro f) : False ;
+  Elimination
+    (P : prop) (e : False)
+      |- (false_elim P e) : P ;
+  Computation
+    (P : prop) (f : (Forall (P : prop) -> P))
+      |- (false_elim P (false_intro f)) =COMP= (f P) : P ;
+  Uniqueness
+    (e : False)
+      |- (false_intro (fn (P : prop) => (false_elim P e))) =COMP= e : False ;
+End ;
+
 # and: both parts are propositions. And stands before Sigma, as Forall before Pi.
 Type And (A : prop) (B(x : A) : prop)
   Formation
@@ -70,7 +88,6 @@ Type And (A : prop) (B(x : A) : prop)
     (a : A) (b : (B a)) |- (fst (pair (x. (B x)) a b)) =COMP= a : A ;
     (a : A) (b : (B a)) |- (snd (pair (x. (B x)) a b)) =COMP= b : (B a) ;
   Uniqueness
-    # holds in the model; the conversion of the MKTD3 kernel does not have it
     (p : (And (x : A) * (B x)))
       |- (pair (x. (B x)) (fst p) (snd p)) =COMP= p : (And (x : A) * (B x)) ;
 End ;
@@ -93,7 +110,6 @@ Type Exists (A : type) (B(x : A) : prop)
     (Exists (x : A) * (B x))
       =COMP= (Forall (C : prop) -> (Forall (k : (Forall (x : A) -> (Forall (h : (B x)) -> C))) -> C)) : prop ;
   Uniqueness
-    # holds in the model, where a proposition has at most one proof; the conversion of the MKTD3 kernel does not have it
     (e : (Exists (x : A) * (B x)))
       |- (exists_elim (x. h. (exists_intro (x. (B x)) x h)) e) =COMP= e : (Exists (x : A) * (B x)) ;
 End ;
@@ -110,6 +126,9 @@ Type Id (A : type)
   Computation
     (P(z : A) : prop) (x : A) (p : (P x))
       |- (transport A (z. (P z)) x x (refl x) p) =COMP= p : (P x) ;
+  Uniqueness
+    (x : A) (y : A) (e : (Id A x y))
+      |- (transport A (z. (Id A x z)) x y e (refl x)) =COMP= e : (Id A x y) ;
 End ;
 
 # ---- propositions, classes and axioms ----
@@ -128,14 +147,6 @@ Type Set
     (A : Class)
       |- (Set A)
          =COMP= (Exists (Y : Class) * (In A Y)) : prop ;
-End ;
-
-Type False
-  Formation
-    False : prop ;
-  Computation
-    False
-         =COMP= (Forall (P : prop) -> P) : prop ;
 End ;
 
 Type Kappa
@@ -275,9 +286,6 @@ Axm pst_dunaev_pr1 :
 
 Axm pst_dunaev_pr2 :
   (Forall (A : Class) -> (Forall (B : Class) -> (Id Class (DunaevPr2 (DOPair A B)) B))) ;
-
-Axm pst_false_elim :
-  (Forall (P : prop) -> (Forall (_ : False) -> P)) ;
 
 Type ValOf
   Introduction
@@ -958,57 +966,52 @@ Thm prod_elim_left :
                               (Exists (v : Class) *
                                 (And (_ : (And (_ : (In u A)) * (In v B))) *
                                   (Id Class p (DOPair u v))))))))) =>
-               ((snd h) (In x A)
-                 (fn (u0 : Class) =>
-                   (fn (hu : (Exists (v : Class) *
-                               (And (_ : (And (_ : (In u0 A)) * (In v B))) *
-                                 (Id Class (DOPair x y) (DOPair u0 v))))) =>
-                     (hu (In x A)
-                       (fn (v0 : Class) =>
-                         (fn (hv : (And (_ : (And (_ : (In u0 A)) * (In v0 B))) *
-                                     (Id Class (DOPair x y) (DOPair u0 v0)))) =>
+               (exists_elim
+                 (u0. hu.
+                   (exists_elim
+                     (v0. hv.
+                       ((fn (P : (Pi (_ : Class) -> prop)) =>
+                          (fn (x1 : Class) =>
+                            (fn (y1 : Class) =>
+                              (fn (h1 : (Id Class x1 y1)) =>
+                                (fn (px : (P x1)) => (transport Class (z. (P z)) x1 y1 h1 px))))))
+                         (fn (z : Class) => (In z A))
+                         u0
+                         x
+                         ((fn (x1 : Class) =>
+                            (fn (y1 : Class) =>
+                              (fn (z : Class) =>
+                                (fn (h1 : (Id Class x1 y1)) =>
+                                  (fn (h2 : (Id Class y1 z)) =>
+                                    (transport Class (z1. (Id Class x1 z1)) y1 z h2 h1))))))
+                           u0
+                           (DunaevPr1 (DOPair u0 v0))
+                           x
+                           ((fn (x1 : Class) =>
+                              (fn (y1 : Class) =>
+                                (fn (h1 : (Id Class x1 y1)) =>
+                                  (transport Class (z. (Id Class z x1)) x1 y1 h1 (refl x1)))))
+                             (DunaevPr1 (DOPair u0 v0))
+                             u0
+                             (fst
+                               (pair (_. (Id Class (DunaevPr2 (DOPair u0 v0)) v0))
+                                 (pst_dunaev_pr1 u0 v0)
+                                 (pst_dunaev_pr2 u0 v0))))
                            ((fn (P : (Pi (_ : Class) -> prop)) =>
                               (fn (x1 : Class) =>
                                 (fn (y1 : Class) =>
                                   (fn (h1 : (Id Class x1 y1)) =>
                                     (fn (px : (P x1)) => (transport Class (z. (P z)) x1 y1 h1 px))))))
-                             (fn (z : Class) => (In z A))
-                             u0
-                             x
-                             ((fn (x1 : Class) =>
-                                (fn (y1 : Class) =>
-                                  (fn (z : Class) =>
-                                    (fn (h1 : (Id Class x1 y1)) =>
-                                      (fn (h2 : (Id Class y1 z)) =>
-                                        (transport Class (z1. (Id Class x1 z1)) y1 z h2 h1))))))
-                               u0
-                               (DunaevPr1 (DOPair u0 v0))
-                               x
-                               ((fn (x1 : Class) =>
-                                  (fn (y1 : Class) =>
-                                    (fn (h1 : (Id Class x1 y1)) =>
-                                      (transport Class (z. (Id Class z x1)) x1 y1 h1 (refl x1)))))
-                                 (DunaevPr1 (DOPair u0 v0))
-                                 u0
-                                 (fst
-                                   (pair (_. (Id Class (DunaevPr2 (DOPair u0 v0)) v0))
-                                     (pst_dunaev_pr1 u0 v0)
-                                     (pst_dunaev_pr2 u0 v0))))
-                               ((fn (P : (Pi (_ : Class) -> prop)) =>
-                                  (fn (x1 : Class) =>
-                                    (fn (y1 : Class) =>
-                                      (fn (h1 : (Id Class x1 y1)) =>
-                                        (fn (px : (P x1)) =>
-                                          (transport Class (z. (P z)) x1 y1 h1 px))))))
-                                 (fn (q : Class) => (Id Class (DunaevPr1 q) x))
-                                 (DOPair x y)
-                                 (DOPair u0 v0)
-                                 (snd hv)
-                                 (fst
-                                   (pair (_. (Id Class (DunaevPr2 (DOPair x y)) y))
-                                     (pst_dunaev_pr1 x y)
-                                     (pst_dunaev_pr2 x y)))))
-                             (fst (fst hv)))))))))))))) ;
+                             (fn (q : Class) => (Id Class (DunaevPr1 q) x))
+                             (DOPair x y)
+                             (DOPair u0 v0)
+                             (snd hv)
+                             (fst
+                               (pair (_. (Id Class (DunaevPr2 (DOPair x y)) y)) (pst_dunaev_pr1 x y)
+                                 (pst_dunaev_pr2 x y)))))
+                         (fst (fst hv))))
+                     hu))
+                 (snd h))))))) ;
 
 Thm prod_elim_right :
   (Forall (A : Class) ->
@@ -1034,57 +1037,52 @@ Thm prod_elim_right :
                               (Exists (v : Class) *
                                 (And (_ : (And (_ : (In u A)) * (In v B))) *
                                   (Id Class p (DOPair u v))))))))) =>
-               ((snd h) (In y B)
-                 (fn (u0 : Class) =>
-                   (fn (hu : (Exists (v : Class) *
-                               (And (_ : (And (_ : (In u0 A)) * (In v B))) *
-                                 (Id Class (DOPair x y) (DOPair u0 v))))) =>
-                     (hu (In y B)
-                       (fn (v0 : Class) =>
-                         (fn (hv : (And (_ : (And (_ : (In u0 A)) * (In v0 B))) *
-                                     (Id Class (DOPair x y) (DOPair u0 v0)))) =>
+               (exists_elim
+                 (u0. hu.
+                   (exists_elim
+                     (v0. hv.
+                       ((fn (P : (Pi (_ : Class) -> prop)) =>
+                          (fn (x1 : Class) =>
+                            (fn (y1 : Class) =>
+                              (fn (h1 : (Id Class x1 y1)) =>
+                                (fn (px : (P x1)) => (transport Class (z. (P z)) x1 y1 h1 px))))))
+                         (fn (z : Class) => (In z B))
+                         v0
+                         y
+                         ((fn (x1 : Class) =>
+                            (fn (y1 : Class) =>
+                              (fn (z : Class) =>
+                                (fn (h1 : (Id Class x1 y1)) =>
+                                  (fn (h2 : (Id Class y1 z)) =>
+                                    (transport Class (z1. (Id Class x1 z1)) y1 z h2 h1))))))
+                           v0
+                           (DunaevPr2 (DOPair u0 v0))
+                           y
+                           ((fn (x1 : Class) =>
+                              (fn (y1 : Class) =>
+                                (fn (h1 : (Id Class x1 y1)) =>
+                                  (transport Class (z. (Id Class z x1)) x1 y1 h1 (refl x1)))))
+                             (DunaevPr2 (DOPair u0 v0))
+                             v0
+                             (snd
+                               (pair (_. (Id Class (DunaevPr2 (DOPair u0 v0)) v0))
+                                 (pst_dunaev_pr1 u0 v0)
+                                 (pst_dunaev_pr2 u0 v0))))
                            ((fn (P : (Pi (_ : Class) -> prop)) =>
                               (fn (x1 : Class) =>
                                 (fn (y1 : Class) =>
                                   (fn (h1 : (Id Class x1 y1)) =>
                                     (fn (px : (P x1)) => (transport Class (z. (P z)) x1 y1 h1 px))))))
-                             (fn (z : Class) => (In z B))
-                             v0
-                             y
-                             ((fn (x1 : Class) =>
-                                (fn (y1 : Class) =>
-                                  (fn (z : Class) =>
-                                    (fn (h1 : (Id Class x1 y1)) =>
-                                      (fn (h2 : (Id Class y1 z)) =>
-                                        (transport Class (z1. (Id Class x1 z1)) y1 z h2 h1))))))
-                               v0
-                               (DunaevPr2 (DOPair u0 v0))
-                               y
-                               ((fn (x1 : Class) =>
-                                  (fn (y1 : Class) =>
-                                    (fn (h1 : (Id Class x1 y1)) =>
-                                      (transport Class (z. (Id Class z x1)) x1 y1 h1 (refl x1)))))
-                                 (DunaevPr2 (DOPair u0 v0))
-                                 v0
-                                 (snd
-                                   (pair (_. (Id Class (DunaevPr2 (DOPair u0 v0)) v0))
-                                     (pst_dunaev_pr1 u0 v0)
-                                     (pst_dunaev_pr2 u0 v0))))
-                               ((fn (P : (Pi (_ : Class) -> prop)) =>
-                                  (fn (x1 : Class) =>
-                                    (fn (y1 : Class) =>
-                                      (fn (h1 : (Id Class x1 y1)) =>
-                                        (fn (px : (P x1)) =>
-                                          (transport Class (z. (P z)) x1 y1 h1 px))))))
-                                 (fn (q : Class) => (Id Class (DunaevPr2 q) y))
-                                 (DOPair x y)
-                                 (DOPair u0 v0)
-                                 (snd hv)
-                                 (snd
-                                   (pair (_. (Id Class (DunaevPr2 (DOPair x y)) y))
-                                     (pst_dunaev_pr1 x y)
-                                     (pst_dunaev_pr2 x y)))))
-                             (snd (fst hv)))))))))))))) ;
+                             (fn (q : Class) => (Id Class (DunaevPr2 q) y))
+                             (DOPair x y)
+                             (DOPair u0 v0)
+                             (snd hv)
+                             (snd
+                               (pair (_. (Id Class (DunaevPr2 (DOPair x y)) y)) (pst_dunaev_pr1 x y)
+                                 (pst_dunaev_pr2 x y)))))
+                         (snd (fst hv))))
+                     hu))
+                 (snd h))))))) ;
 
 Thm inter_comm_elements1 :
   (Forall (A : Class) ->
@@ -1109,7 +1107,7 @@ Thm contradiction_elim_impl :
        (fn (B : Class) =>
          (fn (x : Class) =>
            (fn (h : (And (_ : (In x A)) * (Forall (_ : (In x A)) -> False))) =>
-             (pst_false_elim (In x B) ((snd h) (fst h))))))) ;
+             (false_elim (In x B) ((snd h) (fst h))))))) ;
 
 Thm dunaev_pair_pr2_eq_trans :
   (Forall (A : Class) ->
@@ -1445,7 +1443,7 @@ Thm sym_diff_left_elim :
                       (Forall (_ : (In x A)) -> False))) =>
              ((fst h) (And (_ : (In x B)) * (Forall (_ : (In x A)) -> False))
                (fn (hL : (And (_ : (In x A)) * (Forall (_ : (In x B)) -> False))) =>
-                 (pst_false_elim (And (_ : (In x B)) * (Forall (_ : (In x A)) -> False))
+                 (false_elim (And (_ : (In x B)) * (Forall (_ : (In x A)) -> False))
                    ((snd h) (fst hL))))
                (fn (hR : (And (_ : (In x B)) * (Forall (_ : (In x A)) -> False))) => hR)))))) ;
 
@@ -1478,7 +1476,7 @@ Thm sym_diff_right_elim :
              ((fst h) (And (_ : (In x A)) * (Forall (_ : (In x B)) -> False))
                (fn (hL : (And (_ : (In x A)) * (Forall (_ : (In x B)) -> False))) => hL)
                (fn (hR : (And (_ : (In x B)) * (Forall (_ : (In x A)) -> False))) =>
-                 (pst_false_elim (And (_ : (In x A)) * (Forall (_ : (In x B)) -> False))
+                 (false_elim (And (_ : (In x A)) * (Forall (_ : (In x B)) -> False))
                    ((snd h) (fst hR))))))))) ;
 
 Thm func_fiber_disjoint :
@@ -2098,7 +2096,7 @@ Thm bool_compl_uniq_fwd :
                (fn (hxB1 : (In x B1)) =>
                  ((fst h) hxB1 (In x B2)
                    (fn (hxA : (In x A)) =>
-                     (pst_false_elim (In x B2) ((snd h) (pair (_. (In x A)) hxB1 hxA))))
+                     (false_elim (In x B2) ((snd h) (pair (_. (In x A)) hxB1 hxA))))
                    (fn (hxB2 : (In x B2)) => hxB2)))))))) ;
 
 Thm bool_compl_uniq_bwd :
@@ -2124,7 +2122,7 @@ Thm bool_compl_uniq_bwd :
                (fn (hxB2 : (In x B2)) =>
                  ((fst h) hxB2 (In x B1)
                    (fn (hxA : (In x A)) =>
-                     (pst_false_elim (In x B1) ((snd h) (pair (_. (In x A)) hxB2 hxA))))
+                     (false_elim (In x B1) ((snd h) (pair (_. (In x A)) hxB2 hxA))))
                    (fn (hxB1 : (In x B1)) => hxB1)))))))) ;
 
 Thm pullback_fiber_proj_left :

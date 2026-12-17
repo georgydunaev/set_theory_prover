@@ -225,6 +225,13 @@ $\mathsf{W}$ and $\mathsf{Sum}$ the library defines \code{Unit}, \code{Empty}, \
 \code{NatW}, \code{ListW} and \code{TreeW} via \code{DefTerm} and derives round-trip isomorphisms
 with primitive $\Nat$, $\mathsf{List}$ and $\mathsf{Tree}$ (\#8227).
 
+\paragraph{The empty proposition.}
+$\modellink{MKTD3/symbols/False.html}{\code{False}}$ is a type of its own, not a name for $\Pi P{:}\Prop.\,P$.
+Its only constructor is $\code{false\_intro}:(\Pi P{:}\Prop.\,P)\to\code{False}$, its eliminator is
+$\code{false\_elim}:\Pi P{:}\Prop.\,\code{False}\to P$, and
+$\code{false\_elim}\,P\,(\code{false\_intro}\,f)\to f\,P$. A proof of \code{False} cannot be applied to a
+proposition directly; the eliminator is written.
+
 \paragraph{Identity eliminator into $\Prop$ (M2).}
 MKTD3 provides equality transport restricted to $\Prop$-valued motives rather than unrestricted
 dependent $J$ into computational universes:
@@ -309,7 +316,6 @@ The library checks against $\Sigma_0 = \code{VerifiedTheorems.globalTheoremConte
 \item \emph{Classical logic and type-theoretic principles:}
       \modellink{MKTD3/postulates/pst_dneg_elim.html}{\code{pst\_dneg\_elim}},
       \modellink{MKTD3/postulates/pst_peirce.html}{\code{pst\_peirce}},
-      \modellink{MKTD3/postulates/pst_false_elim.html}{\code{pst\_false\_elim}} (eliminable),
       \code{pst\_funext} (over large domains), and \code{pst\_proof\_irrelevance}.
 \item \emph{Morse--Kelley, Tarski, choice, Peano, ordinal, cardinal and Dunaev-pair axioms:}
       \modellink{MKTD3/axioms/axm_extensionality.html}{\code{axm\_extensionality}},

@@ -64,10 +64,10 @@ struct
               Lam ("z", TClass,
                 Pair (
                   Lam ("hzX", In (Var "z") (Var "X"),
-                    App (App (Const "pst_false_elim", In (Var "z") EmptySet),
+                    App (App (Const "false_elim", In (Var "z") EmptySet),
                          App (App (Var "hNoElts", Var "z"), Var "hzX"))),
                   Lam ("hzE", In (Var "z") EmptySet,
-                    App (App (Const "pst_false_elim", In (Var "z") (Var "X")),
+                    App (App (Const "false_elim", In (Var "z") (Var "X")),
                          App (App (Const "pst_empty_no_elements", Var "z"), Var "hzE")))))))))
   }
 
@@ -142,7 +142,7 @@ struct
             let
               val falsum = App (App (Const "pst_empty_no_elements", Var "z"), Var "h")
             in
-              App (App (Const "pst_false_elim", In (Var "z") (Var "X")), falsum)
+              App (App (Const "false_elim", In (Var "z") (Var "X")), falsum)
             end)))
   }
 

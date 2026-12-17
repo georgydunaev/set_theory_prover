@@ -26,6 +26,12 @@ struct
 
   val reject : (string * (unit -> bool)) list = [
     ("identity is not a proof of False", fn () => checks (Lam ("x", F, Var "x"), F)),
+    ("a proof of False is not a function: it is used only with false_elim",
+       fn () => checks (Lam ("P", TProp, Lam ("h", F, App (Var "h", Var "P"))), Pi ("P", TProp, Pi ("_", F, Var "P")))),
+    ("False is not the proposition that every proposition holds",
+       fn () => checks (Lam ("h", F, Var "h"), Pi ("_", F, Pi ("P", TProp, Var "P")))),
+    ("false_intro needs a proof of every proposition",
+       fn () => checks (App (Const "false_intro", Lam ("P", TProp, Var "P")), F)),
     ("a variable of type Prop is not a proof of every proposition",
        fn () => checks (Lam ("P", TProp, Var "P"), Pi ("P", TProp, Var "P"))),
     ("refl x is not a proof of x = y",
@@ -56,12 +62,17 @@ struct
                         Pi ("p", pairs, Pi ("q", pairs, Id (pairs, Pair (Fst (Var "p"), Snd (Var "q")), Var "p"))))),
     ("an undeclared constant is rejected", fn () => checks (Const "no_such_axiom", F)),
     ("applying a proof to the wrong argument is rejected",
-       fn () => checks (App (Const "pst_false_elim", Const "pst_empty_set"), F))
+       fn () => checks (App (Const "false_elim", Const "pst_empty_set"), F))
   ]
 
   val accept : (string * (unit -> bool)) list = [
-    ("ex falso", fn () => checks (Lam ("P", TProp, Lam ("h", F, App (App (Const "pst_false_elim", Var "P"), Var "h"))),
+    ("ex falso", fn () => checks (Lam ("P", TProp, Lam ("h", F, App (App (Const "false_elim", Var "P"), Var "h"))),
                                   Pi ("P", TProp, Pi ("_", F, Var "P")))),
+    ("false_elim computes on false_intro",
+       fn () => let val every = Pi ("P", TProp, Var "P")
+                    val left = App (App (Const "false_elim", Var "Q"), App (Const "false_intro", Var "f"))
+                in checks (Lam ("f", every, Lam ("Q", TProp, Refl left)),
+                           Pi ("f", every, Pi ("Q", TProp, Id (Var "Q", left, App (Var "f", Var "Q"))))) end),
     ("uniqueness of pairs",
        fn () => checks (Lam ("p", pairs, Refl (Var "p")),
                         Pi ("p", pairs, Id (pairs, Pair (Fst (Var "p"), Snd (Var "p")), Var "p")))),

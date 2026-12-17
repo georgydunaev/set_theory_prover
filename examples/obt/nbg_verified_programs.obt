@@ -1,8 +1,6 @@
 # GENERATED FILE - DO NOT EDIT BY HAND.
 # From examples/nbg_verified_programs.nbg by ./obelisk obt (program/mktd3/theories/nbg_to_obt.ML).
 # Check:  ./obelisk compile FILE.obt     Show:  ./obelisk view FILE.obt
-# Left out: if_dep_true_elim: Unbound identifier: if_dep
-# Left out: if_dep_false_elim: Unbound identifier: if_dep
 
 # ---- types ----
 
@@ -57,6 +55,24 @@ Type Pi (A : type) (B(x : A) : type)
       |- (fn (x : A) => (f x)) =COMP= f : (Pi (x : A) -> (B x)) ;
 End ;
 
+# the empty proposition: a proof of it is a proof of every proposition, and is used only with false_elim
+Type False
+  Formation
+    False : prop ;
+  Introduction
+    (f : (Forall (P : prop) -> P))
+      |- (false_intro f) : False ;
+  Elimination
+    (P : prop) (e : False)
+      |- (false_elim P e) : P ;
+  Computation
+    (P : prop) (f : (Forall (P : prop) -> P))
+      |- (false_elim P (false_intro f)) =COMP= (f P) : P ;
+  Uniqueness
+    (e : False)
+      |- (false_intro (fn (P : prop) => (false_elim P e))) =COMP= e : False ;
+End ;
+
 # and: both parts are propositions. And stands before Sigma, as Forall before Pi.
 Type And (A : prop) (B(x : A) : prop)
   Formation
@@ -71,7 +87,6 @@ Type And (A : prop) (B(x : A) : prop)
     (a : A) (b : (B a)) |- (fst (pair (x. (B x)) a b)) =COMP= a : A ;
     (a : A) (b : (B a)) |- (snd (pair (x. (B x)) a b)) =COMP= b : (B a) ;
   Uniqueness
-    # holds in the model; the conversion of the MKTD3 kernel does not have it
     (p : (And (x : A) * (B x)))
       |- (pair (x. (B x)) (fst p) (snd p)) =COMP= p : (And (x : A) * (B x)) ;
 End ;
@@ -94,7 +109,6 @@ Type Exists (A : type) (B(x : A) : prop)
     (Exists (x : A) * (B x))
       =COMP= (Forall (C : prop) -> (Forall (k : (Forall (x : A) -> (Forall (h : (B x)) -> C))) -> C)) : prop ;
   Uniqueness
-    # holds in the model, where a proposition has at most one proof; the conversion of the MKTD3 kernel does not have it
     (e : (Exists (x : A) * (B x)))
       |- (exists_elim (x. h. (exists_intro (x. (B x)) x h)) e) =COMP= e : (Exists (x : A) * (B x)) ;
 End ;
@@ -111,6 +125,9 @@ Type Id (A : type)
   Computation
     (P(z : A) : prop) (x : A) (p : (P x))
       |- (transport A (z. (P z)) x x (refl x) p) =COMP= p : (P x) ;
+  Uniqueness
+    (x : A) (y : A) (e : (Id A x y))
+      |- (transport A (z. (Id A x z)) x y e (refl x)) =COMP= e : (Id A x y) ;
 End ;
 
 # ---- propositions, classes and axioms ----
@@ -140,17 +157,6 @@ Type Kappa
       |- (In z (Kappa A))
          =COMP= (And (_ : (Set z)) * (A z)) : prop ;
 End ;
-
-Type False
-  Formation
-    False : prop ;
-  Computation
-    False
-         =COMP= (Forall (P : prop) -> P) : prop ;
-End ;
-
-Axm pst_false_elim :
-  (Forall (P : prop) -> (Forall (_ : False) -> P)) ;
 
 Type True
   Formation
@@ -339,7 +345,7 @@ Thm empty_class_is_subclass :
   := (fn (X : Class) =>
        (fn (z : Class) =>
          (fn (hIn : (In z (Kappa (fn (_ : Class) => False)))) =>
-           (pst_false_elim (In z X) (empty_class_no_elements z hIn))))) ;
+           (false_elim (In z X) (empty_class_no_elements z hIn))))) ;
 
 Thm universal_class_characterization :
   (Forall (z : Class) ->
@@ -546,12 +552,7 @@ Thm quantifier_swap :
   := (fn (R : Class) =>
        (fn (hEx : (Exists (y : Class) * (Forall (x : Class) -> (In (DOPair x y) R)))) =>
          (fn (x : Class) =>
-           (hEx (Exists (y : Class) * (In (DOPair x y) R))
-             (fn (y0 : Class) =>
-               (fn (hAllX : (Forall (x1 : Class) -> (In (DOPair x1 y0) R))) =>
-                 (fn (C : prop) =>
-                   (fn (k : (Forall (y : Class) -> (Forall (_ : (In (DOPair x y) R)) -> C))) =>
-                     (k y0 (hAllX x)))))))))) ;
+           (exists_elim (y0. hAllX. (exists_intro (y. (In (DOPair x y) R)) y0 (hAllX x))) hEx)))) ;
 
 Thm dunaev_tagged_pair_projections :
   (Forall (A : Class) ->
@@ -603,11 +604,7 @@ Thm cantor_diagonal_theorem :
                     ((fst (hEqv c))
                       (pair
                         (_. (And (_ : (In c S)) * (Forall (_ : (In (DOPair c c) R)) -> False)))
-                        ((fn (_h : (In c S)) =>
-                           (fn (C : prop) =>
-                             (fn (k : (Forall (Y : Class) -> (Forall (_ : (In c Y)) -> C))) =>
-                               (k S _h))))
-                          hInS)
+                        ((fn (_h : (In c S)) => (exists_intro (Y. (In c Y)) S _h)) hInS)
                         (pair (_. (Forall (_ : (In (DOPair c c) R)) -> False)) hInS hNotCC)))))
                  (fn (hCC : (In (DOPair c c) R)) => ((snd (snd ((snd (hEqv c)) hCC))) hCC)))))))) ;
 
@@ -655,10 +652,7 @@ Thm class_sub_succ :
                (Forall (C : prop) ->
                  (Forall (_ : (Forall (_ : (In z x)) -> C)) ->
                    (Forall (_ : (Forall (_ : (Id Class z x)) -> C)) -> C))))
-             ((fn (_h : (In z x)) =>
-                (fn (C : prop) =>
-                  (fn (k : (Forall (Y : Class) -> (Forall (_ : (In z Y)) -> C))) => (k x _h))))
-               hInX)
+             ((fn (_h : (In z x)) => (exists_intro (Y. (In z Y)) x _h)) hInX)
              (fn (_Ci : prop) =>
                (fn (_f : (Forall (_ : (In z x)) -> _Ci)) =>
                  (fn (_ : (Forall (_ : (Id Class z x)) -> _Ci)) => (_f hInX)))))))) ;
@@ -827,10 +821,7 @@ Thm union_sub_left :
                  (Forall (C : prop) ->
                    (Forall (_ : (Forall (_ : (In z A)) -> C)) ->
                      (Forall (_ : (Forall (_ : (In z B)) -> C)) -> C))))
-               ((fn (_h : (In z A)) =>
-                  (fn (C : prop) =>
-                    (fn (k : (Forall (Y : Class) -> (Forall (_ : (In z Y)) -> C))) => (k A _h))))
-                 hInA)
+               ((fn (_h : (In z A)) => (exists_intro (Y. (In z Y)) A _h)) hInA)
                (fn (_Ci : prop) =>
                  (fn (_f : (Forall (_ : (In z A)) -> _Ci)) =>
                    (fn (_ : (Forall (_ : (In z B)) -> _Ci)) => (_f hInA))))))))) ;
@@ -888,22 +879,18 @@ Thm sigma_dependent_sum_intro :
                      (And (_ : (And (_ : (In a (Dom B))) * (In b (ValOf B a)))) *
                        (Id Class (DOPair x y) (DOPair a b))))))
                (fst h)
-               (fn (C : prop) =>
-                 (fn (k : (Forall (a : Class) ->
-                            (Forall (_ : (Exists (b : Class) *
-                                           (And (_ : (And (_ : (In a (Dom B))) * (In b (ValOf B a)))) *
-                                             (Id Class (DOPair x y) (DOPair a b))))) ->
-                              C))) =>
-                   (k x
-                     (fn (C1 : prop) =>
-                       (fn (k1 : (Forall (b : Class) ->
-                                   (Forall (_ : (And (_ : (And (_ : (In x (Dom B))) *
-                                                            (In b (ValOf B x)))) *
-                                                  (Id Class (DOPair x y) (DOPair x b)))) ->
-                                     C1))) =>
-                         (k1 y
-                           (pair (_. (Id Class (DOPair x y) (DOPair x y))) (snd h)
-                             (refl (DOPair x y)))))))))))))) ;
+               (exists_intro
+                 (a.
+                   (Exists (b : Class) *
+                     (And (_ : (And (_ : (In a (Dom B))) * (In b (ValOf B a)))) *
+                       (Id Class (DOPair x y) (DOPair a b)))))
+                 x
+                 (exists_intro
+                   (b.
+                     (And (_ : (And (_ : (In x (Dom B))) * (In b (ValOf B x)))) *
+                       (Id Class (DOPair x y) (DOPair x b))))
+                   y
+                   (pair (_. (Id Class (DOPair x y) (DOPair x y))) (snd h) (refl (DOPair x y)))))))))) ;
 
 Thm pi_dependent_product_elim :
   (Forall (B : Class) ->
@@ -941,10 +928,7 @@ Thm union_sub_right :
                  (Forall (C : prop) ->
                    (Forall (_ : (Forall (_ : (In z A)) -> C)) ->
                      (Forall (_ : (Forall (_ : (In z B)) -> C)) -> C))))
-               ((fn (_h : (In z B)) =>
-                  (fn (C : prop) =>
-                    (fn (k : (Forall (Y : Class) -> (Forall (_ : (In z Y)) -> C))) => (k B _h))))
-                 hInB)
+               ((fn (_h : (In z B)) => (exists_intro (Y. (In z Y)) B _h)) hInB)
                (fn (_Ci : prop) =>
                  (fn (_ : (Forall (_ : (In z A)) -> _Ci)) =>
                    (fn (_g : (Forall (_ : (In z B)) -> _Ci)) => (_g hInB))))))))) ;
@@ -967,6 +951,95 @@ Thm model_stratification_trans :
                           (Forall (z : Class) -> (Forall (_ : (In z T)) -> (In z F)))))) =>
                (fn (z : Class) =>
                  (fn (hz : (In z W1)) => ((snd (snd h)) z ((fst (snd h)) z ((fst h) z hz)))))))))) ;
+
+Thm if_dep_true_elim :
+  (Forall (A : Class) ->
+    (Forall (T1 : Class) ->
+      (Forall (T2 : Class) ->
+        (Forall (x : Class) ->
+          (Forall (z : Class) ->
+            (Forall (_ : (In x A)) ->
+              (Forall (_ : (In z
+                             (Kappa
+                               (fn (z1 : Class) =>
+                                 (Forall (C : prop) ->
+                                   (Forall (_ : (Forall (_ : (And (_ : (In x A)) *
+                                                               (In z1 (ValOf T1 x)))) ->
+                                                  C)) ->
+                                     (Forall (_ : (Forall (_ : (And (_ : (Forall (_ : (In x A)) ->
+                                                                           False)) *
+                                                                 (In z1 (ValOf T2 x)))) ->
+                                                    C)) ->
+                                       C))))))) ->
+                (In z (ValOf T1 x)))))))))
+  := (fn (A : Class) =>
+       (fn (T1 : Class) =>
+         (fn (T2 : Class) =>
+           (fn (x : Class) =>
+             (fn (z : Class) =>
+               (fn (hx : (In x A)) =>
+                 (fn (h : (In z
+                            (Kappa
+                              (fn (z1 : Class) =>
+                                (Forall (C : prop) ->
+                                  (Forall (_ : (Forall (_ : (And (_ : (In x A)) *
+                                                              (In z1 (ValOf T1 x)))) ->
+                                                 C)) ->
+                                    (Forall (_ : (Forall (_ : (And (_ : (Forall (_ : (In x A)) ->
+                                                                          False)) *
+                                                                (In z1 (ValOf T2 x)))) ->
+                                                   C)) ->
+                                      C))))))) =>
+                   ((snd h) (In z (ValOf T1 x))
+                     (fn (hTrue : (And (_ : (In x A)) * (In z (ValOf T1 x)))) => (snd hTrue))
+                     (fn (hFalse : (And (_ : (Forall (_ : (In x A)) -> False)) *
+                                     (In z (ValOf T2 x)))) =>
+                       (false_elim (In z (ValOf T1 x)) ((fst hFalse) hx))))))))))) ;
+
+Thm if_dep_false_elim :
+  (Forall (A : Class) ->
+    (Forall (T1 : Class) ->
+      (Forall (T2 : Class) ->
+        (Forall (x : Class) ->
+          (Forall (z : Class) ->
+            (Forall (_ : (Forall (_ : (In x A)) -> False)) ->
+              (Forall (_ : (In z
+                             (Kappa
+                               (fn (z1 : Class) =>
+                                 (Forall (C : prop) ->
+                                   (Forall (_ : (Forall (_ : (And (_ : (In x A)) *
+                                                               (In z1 (ValOf T1 x)))) ->
+                                                  C)) ->
+                                     (Forall (_ : (Forall (_ : (And (_ : (Forall (_ : (In x A)) ->
+                                                                           False)) *
+                                                                 (In z1 (ValOf T2 x)))) ->
+                                                    C)) ->
+                                       C))))))) ->
+                (In z (ValOf T2 x)))))))))
+  := (fn (A : Class) =>
+       (fn (T1 : Class) =>
+         (fn (T2 : Class) =>
+           (fn (x : Class) =>
+             (fn (z : Class) =>
+               (fn (hx : (Forall (_ : (In x A)) -> False)) =>
+                 (fn (h : (In z
+                            (Kappa
+                              (fn (z1 : Class) =>
+                                (Forall (C : prop) ->
+                                  (Forall (_ : (Forall (_ : (And (_ : (In x A)) *
+                                                              (In z1 (ValOf T1 x)))) ->
+                                                 C)) ->
+                                    (Forall (_ : (Forall (_ : (And (_ : (Forall (_ : (In x A)) ->
+                                                                          False)) *
+                                                                (In z1 (ValOf T2 x)))) ->
+                                                   C)) ->
+                                      C))))))) =>
+                   ((snd h) (In z (ValOf T2 x))
+                     (fn (hTrue : (And (_ : (In x A)) * (In z (ValOf T1 x)))) =>
+                       (false_elim (In z (ValOf T2 x)) (hx (fst hTrue))))
+                     (fn (hFalse : (And (_ : (Forall (_ : (In x A)) -> False)) *
+                                     (In z (ValOf T2 x)))) =>
+                       (snd hFalse)))))))))) ;
 
 Thm inter_idempotent_elim :
   (Forall (A : Class) ->

@@ -164,7 +164,7 @@ How to tell it is achieved.
     axiom and its MKTD3 postulate, and the gate fails when either system has an axiom that is
     not in the table.
   - docs/generated/MKTD3_AXIOM_FOOTPRINT.txt shows no plan_* postulate, and every postulate it shows in use
-    is in the table or is a law of classical logic (pst_dneg_elim, pst_peirce, pst_false_elim).
+    is in the table or is a law of classical logic (pst_dneg_elim, pst_peirce).
   - The bridge check of the gate (step 3b) passes for every bridged statement.
 Not required: transferring proofs from one system to the other.
 

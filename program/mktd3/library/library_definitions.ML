@@ -232,7 +232,7 @@ struct
     val thm_empty_limit_ordinal : TheoremRecord =
       let val contradiction = App (App (noZero, b), Var "hb")
           val closure = Lam ("b", TClass, Lam ("hb", In b EmptySet,
-            App (App (Const "pst_false_elim", In (succ b) EmptySet), contradiction)))
+            App (App (Const "false_elim", In (succ b) EmptySet), contradiction)))
       in {id = 350, name = "thm_empty_limit_ordinal", statement = limit EmptySet,
           proofProgram = Pair (Const "pst_empty_ord", closure)} end
 

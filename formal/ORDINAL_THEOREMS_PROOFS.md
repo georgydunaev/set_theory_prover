@@ -68,7 +68,7 @@ Following `program/mktd1/library/foundations.ML`, `generated/theory_db.json`, an
 - **Proof:**
   1. Let $B : \mathrm{Class}$ be arbitrary and assume $B \in \emptyset$.
   2. By `pst_empty_no_elements` (`def_empty_set`), $\forall z.\;z \in \emptyset \implies \bot$. Specializing to $z := B$ yields $\bot$.
-  3. By Principle of Explosion (`pst_false_elim`), $\bot \implies B \subseteq \emptyset$.
+  3. By Principle of Explosion (`false_elim`), $\bot \implies B \subseteq \emptyset$.
   4. Discharging the assumption and generalizing over $B$, $\operatorname{Trans}(\emptyset)$ holds. $\blacksquare$
 
 ---
@@ -78,7 +78,7 @@ Following `program/mktd1/library/foundations.ML`, `generated/theory_db.json`, an
 - **Statement:** $\vdash \operatorname{Ord}(\emptyset)$.
 - **Proof:**
   1. By `thm_o1_empty_trans`, $\operatorname{Trans}(\emptyset)$ holds.
-  2. Let $B : \mathrm{Class}$ be arbitrary and assume $B \in \emptyset$. By `pst_empty_no_elements` and `pst_false_elim`, $\operatorname{Trans}(B)$ holds vacuously.
+  2. Let $B : \mathrm{Class}$ be arbitrary and assume $B \in \emptyset$. By `pst_empty_no_elements` and `false_elim`, $\operatorname{Trans}(B)$ holds vacuously.
   3. Pairing (1) and (2) gives $\operatorname{Ord}(\emptyset)$. Since $\operatorname{isSet}(\emptyset)$ (`pst_empty_set`, derived from heredity and the sethood of omega), $\emptyset \in \mathrm{On}$ also follows by `def_class_of_ordinals`. $\blacksquare$
 
 ---
@@ -265,7 +265,7 @@ Every theorem and auxiliary lemma above corresponds to a typed record verified i
 
 | SML Record Name | Domain & Hypotheses | Upstream Proof Dependencies (Acyclic DAG) |
 | :--- | :--- | :--- |
-| `thm_o1_empty_trans` | $\emptyset : \mathrm{Class}$ | `pst_empty_no_elements`, `pst_false_elim` |
+| `thm_o1_empty_trans` | $\emptyset : \mathrm{Class}$ | `pst_empty_no_elements`, `false_elim` |
 | `thm_o2_empty_ord` | $\emptyset : \mathrm{Class}$ | `thm_o1_empty_trans`, `pst_empty_no_elements` |
 | `thm_o3_succ_trans` | $\alpha : \mathrm{Class}$, $\operatorname{Trans}(\alpha)$ | Successor membership, transitivity and equality transport |
 | `thm_o4_succ_ord` | $\alpha : \mathrm{Class}$, $\operatorname{isSet}(\alpha) \land \operatorname{Ord}(\alpha)$ | `pst_ord_succ_ord` (uses `thm_o3_succ_trans` + singleton sethood) |

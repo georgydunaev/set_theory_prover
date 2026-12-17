@@ -232,7 +232,9 @@ struct
   (* One sentence for each constant that has no row above. *)
   val constantExplanations = [
     ("True", "True is the proposition that every proposition follows from itself, so it has a proof."),
-    ("False", "False is the proposition that every proposition holds. A proof of False gives a proof of every proposition."),
+    ("False", "False is the empty proposition: a type with the one constructor false_intro and the eliminator false_elim."),
+    ("false_intro", "false_intro f is the proof of False from a proof f of every proposition. It is the only constructor of False."),
+    ("false_elim", "false_elim P e is the proof of P from a proof e of False. It computes: false_elim P (false_intro f) is f P."),
     ("Iff", "Iff A B is the proposition that each of A and B implies the other."),
     ("Kappa", "Kappa P is the class of the sets that satisfy P."),
     ("choice", "choice A is a class. The axiom axm_global_choice says that it is a member of A whenever A has a member."),

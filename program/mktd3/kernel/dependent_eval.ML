@@ -218,6 +218,10 @@ struct
     | TreeRec (a, p, l, b, Branch (_, x, y)) =>
         SOME (App (App (App (App (b, x), y),
           TreeRec (a, p, l, b, x)), TreeRec (a, p, l, b, y)))
+    (* [WHY] False is a type of its own, not a name for (Pi (P : Prop) -> P): one constructor,
+       false_intro : (Pi (P : Prop) -> P) -> False, and the eliminator false_elim : Pi (P : Prop) -> False -> P.
+       Their types are in library_base.ML; this is the computation rule. *)
+    | App (App (Const "false_elim", goal), App (Const "false_intro", f)) => SOME (App (f, goal))
     | _ => NONE
 
   (* Bounded eager evaluation; full normal-order normalization is separate. *)
@@ -259,7 +263,9 @@ struct
                   (* [WHY] Membership in EmptySet and V is no longer built in here: it is the
                      registered definitions In_EmptySet and In_V (definitionTable, #8096 step 2),
                      unfolded by conv like every other definition. *)
-                  | _ => App (e1', e2')
+                  | _ =>
+                      let val reduced = App (e1', e2')
+                      in case iotaStep reduced of SOME result => step result | NONE => reduced end
                 end
 
             | Fst e =>
@@ -371,7 +377,9 @@ struct
             (case h f of Lam (x, _, body) => h (subst x arg body)
              | Const "fst" => h (Fst arg)
              | Const "snd" => h (Snd arg)
-             | f' => App (f', arg))
+             | f' =>
+                 let val reduced = App (f', case f' of App (Const "false_elim", _) => h arg | _ => arg)
+                 in case iotaStep reduced of SOME result => h result | NONE => reduced end)
         | Let (x, _, value, body) => h (subst x value body)
         | Fst p =>
             let val reduced = Fst (h p)
@@ -434,7 +442,9 @@ struct
                  Lam (x, _, body) => n (subst x arg body)
                | Const "fst" => n (Fst arg)
                | Const "snd" => n (Snd arg)
-               | f' => App (f', n arg))
+               | f' =>
+                   let val reduced = App (f', n arg)
+                   in case iotaStep reduced of SOME result => n result | NONE => reduced end)
           | Let (x, _, value, body) => n (subst x value body)
           | Pair (a, b) => Pair (n a, n b)
           | Fst p =>
@@ -1072,10 +1082,6 @@ struct
                        Id (TClass, Var "y", Var "z")))))),
       DefPred ("Card", 1, existsP ("K", TClass, Id (TClass, App (Const "CardOf", Var "K"), v 1))),
       DefPred ("True", 0, Pi ("P", TProp, Pi ("_", Var "P", Var "P"))),
-      (* [WHY] False is the proposition that implies
-         every proposition, as True is defined above; ex falso (pst_false_elim) is then the
-         eliminable postulate fn P h => h P. *)
-      DefPred ("False", 0, Pi ("P", TProp, Var "P")),
       (* [WHY] The empty class and the universal class are the comprehensions {x | False} and
          {x | True} (as in NBGCompiler), so membership in them is the Kappa definition. *)
       DefClass ("EmptySet", App (Const "Kappa", Lam ("x", TClass, Const "False"))),

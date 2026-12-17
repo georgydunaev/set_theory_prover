@@ -294,7 +294,7 @@ struct
       val inter = App (Const "Inter", eligible)
       val forward = Lam ("h%", In z cardV, Fst (asType (And (In z on) (In z inter)) (Var "h%")))
       val allMembers = Lam ("a%", TClass, Lam ("ha%", In a eligible,
-        apps (Const "pst_false_elim") [In z a, apps (Var "emptyFamily%") [a,Var "ha%"]]))
+        apps (Const "false_elim") [In z a, apps (Var "emptyFamily%") [a,Var "ha%"]]))
       val backward = Lam ("h%", In z on, asType (And (In z on) (In z inter))
         (Pair (Var "h%", asType (And (IsSet z) (Forall "a%" TClass (Impl (In a eligible) (In z a))))
           (Pair (memberSet z on (Var "h%"), allMembers)))))

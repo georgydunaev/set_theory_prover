@@ -55,7 +55,8 @@ struct
                   "Uniqueness", "type", "prop", "Class", "Forall", "Pi", "And", "Exists", "exists_intro", "exists_elim", "Sigma", "Id", "fn", "app", "pair", "fst", "snd",
                   "refl", "transport", "SetSort", "Nat", "succ", "nat_rec", "Sum", "inl", "inr", "sum_rec",
                   "List", "nil", "cons", "list_rec", "Tree", "leaf", "branch", "tree_rec", "W", "sup", "w_rec", "w_ind",
-                  "Level", "Max", "max", "SmallType", "LargeType"]
+                  "Level", "Max", "max", "SmallType", "LargeType",
+                  "False", "false_intro", "false_elim"]
   fun member x xs = List.exists (fn y => y = x) xs
 
   (* a name that the file can write and that is not in used *)
@@ -80,6 +81,11 @@ struct
       | NONE => raise NotTranslated ("the constant " ^ c ^ " has no type")
   fun isAxiom st c = (E.conv [] (K.sortOf (#constants st) (constantType st c)) TProp) handle K.TypeError _ => false
 
+  (* the type in mktd3_types.obt of which the constant c is a rule *)
+  fun ruleOf "false_intro" = SOME "False"
+    | ruleOf "false_elim" = SOME "False"
+    | ruleOf _ = NONE
+
   (* The premises of the rule of a symbol, the Pis written in its type, and the type of the result. The
      premises are named %1, %2, ... as the parameters of the kernel's definitions are. *)
   fun signatureOf (st : State) c : (string * Term) list * Term =
@@ -89,7 +95,7 @@ struct
                 val (ps, result) = go (i + 1, E.subst x (Var p) b)
             in ((p, a) :: ps, result) end
         | go (_, t) = ([], t)
-    in if isAxiom st c then ([], constantType st c) else go (1, constantType st c) end
+    in if isAxiom st c andalso not (isSome (ruleOf c)) then ([], constantType st c) else go (1, constantType st c) end
   fun parameters st c = #1 (signatureOf st c)
 
   fun applied (f, xs) = List.foldl (fn (x, g) => App (g, x)) f xs
@@ -314,7 +320,7 @@ struct
   and symbol st ctx (f as Const c) xs =
         let
           val ps = parameters st c
-          val _ = need st c
+          val _ = need st (getOpt (ruleOf c, c))
           fun arguments (ty, x :: rest) =
                 (case ty of Pi (y, a, b) => term st ctx x (SOME a) :: arguments (E.subst y x b, rest)
                           | _ => raise NotTranslated c)

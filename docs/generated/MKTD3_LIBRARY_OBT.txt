@@ -2,65 +2,13 @@ GENERATED FILE - DO NOT EDIT BY HAND. Generator: tools/mktd3_library_to_obt.py
 The MKTD3 library, checked without the MKTD3 kernel by program/obt/obt_checker.ML from the rules in
 program/mktd3/theories/mktd3_types.obt and the definitions and axioms of the library.
 
-Not written as a theory file (27)
+Not written as a theory file (0)
 
-  thm_listw_cons_not_nil: no rules are written for LargeType 0
-  thm_listw_cons_inj_head: no rules are written for LargeType 0
-  thm_listw_cons_inj_tail: no rules are written for LargeType 0
-  thm_listw_induction: no rules are written for LargeType 0
-  thm_treew_leaf_not_branch: no rules are written for LargeType 0
-  thm_treew_leaf_inj: no rules are written for LargeType 0
-  thm_treew_branch_inj_left: no rules are written for LargeType 0
-  thm_treew_branch_inj_right: no rules are written for LargeType 0
-  thm_treew_induction: no rules are written for LargeType 0
-  thm_list_to_listw_round_trip: no rules are written for LargeType 0
-  thm_listw_to_list_round_trip: no rules are written for LargeType 0
-  thm_tree_to_treew_round_trip: no rules are written for LargeType 0
-  thm_treew_to_tree_round_trip: no rules are written for LargeType 0
-  thm_small_identity: no rules are written for SmallType 0
-  thm_small_identity_by_large: no rules are written for SmallType 0
-  thm_listws_induction: no rules are written for LargeType 0
-  thm_treews_induction: no rules are written for LargeType 0
-  Unit: no rules are written for LargeType 0
-  NatW: no rules are written for LargeType 0
-  NatArity: no rules are written for LargeType 0
-  Bool: no rules are written for LargeType 0
-  Empty: no rules are written for LargeType 0
-  EmptyElim: no rules are written for LargeType 0
-  pst_funext: no rules are written for LargeType 0
-  NatWS: no rules are written for SmallType 0
-  NatArityS: no rules are written for SmallType 0
-  pst_funext_small: no rules are written for SmallType 0
 
-Written, not accepted (25)
+Written, not accepted (0)
 
-  rule Tt: no rule gives a type to Unit
-  rule Tt: no rule gives a type to Unit
-  rule SuccW: no rule gives a type to NatW
-  rule SuccW: no rule gives a type to NatW
-  rule ZeroW: no rule gives a type to NatW
-  rule ZeroW: no rule gives a type to NatW
-  rule IsZeroW: no rule gives a type to NatW
-  rule IsZeroW: no rule gives a type to NatW
-  rule PredW: no rule gives a type to NatW
-  rule PredW: no rule gives a type to NatW
-  rule NatFromW: no rule gives a type to NatW
-  rule NatFromW: no rule gives a type to NatW
-  rule NatToW: no rule gives a type to NatW
-  rule NatToW: no rule gives a type to NatW
-  rule ZeroWS: no rule gives a type to NatWS
-  rule ZeroWS: no rule gives a type to NatWS
-  rule SuccWS: no rule gives a type to NatWS
-  rule SuccWS: no rule gives a type to NatWS
-  theorem thm_unit_eta: no rule gives a type to Unit
-  theorem thm_natw_zero_not_succ: no rule gives a type to NatW
-  theorem thm_natw_succ_inj: no rule gives a type to NatW
-  theorem thm_natw_induction: no rule gives a type to NatW
-  theorem thm_nat_to_natw_round_trip: no rule gives a type to (NatFromW (NatToW n))
-  theorem thm_natw_to_nat_round_trip: no rule gives a type to NatW
-  theorem thm_natws_induction: no rule gives a type to NatWS
 
-Proved (342)
+Proved (366)
 
   thm_a01
   thm_a02
@@ -259,6 +207,30 @@ Proved (342)
   thm_dunaev_pair_set
   thm_dunaev_pr1_derived
   thm_dunaev_pr2_derived
+  thm_unit_eta
+  thm_natw_zero_not_succ
+  thm_natw_succ_inj
+  thm_natw_induction
+  thm_listw_cons_not_nil
+  thm_listw_cons_inj_head
+  thm_listw_cons_inj_tail
+  thm_listw_induction
+  thm_treew_leaf_not_branch
+  thm_treew_leaf_inj
+  thm_treew_branch_inj_left
+  thm_treew_branch_inj_right
+  thm_treew_induction
+  thm_nat_to_natw_round_trip
+  thm_natw_to_nat_round_trip
+  thm_list_to_listw_round_trip
+  thm_listw_to_list_round_trip
+  thm_tree_to_treew_round_trip
+  thm_treew_to_tree_round_trip
+  thm_small_identity
+  thm_small_identity_by_large
+  thm_natws_induction
+  thm_listws_induction
+  thm_treews_induction
   def_class_function
   def_identity_class_function
   def_indexed_union_closed

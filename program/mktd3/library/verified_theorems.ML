@@ -376,7 +376,7 @@ struct
   (* [WHY] #8114: the class-theory axioms postulated in MKTD3, written once. Each postulate has the
      name of the record that states it; the second column is the MKTD1 index entry with the
      same content; all belong to the core (MK with global choice and Tarski's axiom,
-     docs/reference/extensions.txt). The laws of logic (pst_false_elim, pst_dneg_elim, pst_peirce) and the
+     docs/reference/extensions.txt). The laws of logic (pst_dneg_elim, pst_peirce) and the
      facts about particular classes (pst_cardof_never_v, pst_on_*, pst_ind_*, ...) are not in this table;
      they are classified by the footprint report (docs/generated/MKTD3_AXIOM_FOOTPRINT.txt). *)
   val mktdAxiomTable : (string * string * string) list = [
@@ -622,7 +622,7 @@ struct
     val emptyNoElements =
       Lam ("z", TClass, Lam ("h", In (Var "z") EmptySet,
         Let ("h2", And (IsSet (Var "z")) (Const "False"), Var "h", Snd (Var "h2"))))
-    fun absurd z h p = App (App (Const "pst_false_elim", p), App (App (emptyNoElements, z), h))
+    fun absurd z h p = App (App (Const "false_elim", p), App (App (emptyNoElements, z), h))
     fun fromEmpty p = Lam ("B", TClass, Lam ("h", In (Var "B") EmptySet, absurd (Var "B") (Var "h") (p (Var "B"))))
     val emptySubOmega = Lam ("z", TClass, Lam ("h", In (Var "z") EmptySet, absurd (Var "z") (Var "h") (In (Var "z") Omega)))
     val indBody = And (In EmptySet (Var "X"))
@@ -822,8 +822,6 @@ struct
     val successorTransitivityProof = Lam ("a", TClass, Lam ("h", Trans (Var "a"),
       transSucc (Var "a") (Var "h")))
 
-    (* [WHY] ex falso is eliminable and its justification uses no postulate, so the other
-       justifications may cite it: it is replaced by its proof before they are checked *)
     (* [WHY] #8226: NatRec eliminates into Type, so IsZero and Pred are definable on the primitive
        Nat and the two Peano laws hold by computation (as for NatW). *)
     fun isZeroNat t = NatRec (Lam ("w_m", TNat, TProp), Const "True", Lam ("w_n", TNat, Lam ("w_ih", TProp, Const "False")), t)
@@ -837,12 +835,7 @@ struct
       Lam ("n", TNat, Lam ("m", TNat, Lam ("h", Id (TNat, Succ (Var "n"), Succ (Var "m")),
         Transport (TNat, Lam ("w_q", TNat, Id (TNat, Var "n", predNat (Var "w_q"))),
                    Succ (Var "n"), Succ (Var "m"), Var "h", Refl (Var "n")))))
-    val inlineFalseElim =
-      inlineConsts [("pst_false_elim", Lam ("P", TProp, Lam ("h", Pi ("Q", TProp, Var "Q"), App (Var "h", Var "P"))))]
     val eliminablePostulates : (string * Term) list = [
-      (* h is annotated with the definiens of False: application does not unfold definitions,
-         conversion against the declared type does *)
-      ("pst_false_elim", Lam ("P", TProp, Lam ("h", Pi ("Q", TProp, Var "Q"), App (Var "h", Var "P")))),
       ("pst_peano_zero_not_succ", peanoZeroNotSucc),
       ("pst_peano_succ_inj", peanoSuccInj),
       ("pst_empty_no_elements", emptyNoElements),
@@ -981,7 +974,7 @@ struct
                       SOME (_, t) => t
                     | NONE => raise Fail ("eliminablePostulates: unknown postulate " ^ name)
          in
-           check (contextWithoutEliminable @ citableInJustification) (inlineFalseElim prf) ty
+           check (contextWithoutEliminable @ citableInJustification) prf ty
            handle TypeError msg =>
              raise Fail ("eliminablePostulates: justification of " ^ name ^ " failed: " ^ msg)
          end)

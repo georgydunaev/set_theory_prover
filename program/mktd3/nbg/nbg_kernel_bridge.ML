@@ -378,7 +378,7 @@ struct
                    Lam (x1, trTy l, elab lvl sctx ((x1, l) :: ctx) e1)),
                    Lam (x2, trTy r, elab lvl sctx ((x2, r) :: ctx) e2))
              | _ => raise Elab "case on a non-sum")
-        | N.EAbort (a, ty) => App (App (Const "pst_false_elim", trTy ty), el a)
+        | N.EAbort (a, ty) => App (App (Const "false_elim", trTy ty), el a)
         | N.EDNE (a, ty) => App (App (Const "pst_dneg_elim", trTy ty), el a)
         | N.ELEM ty =>
             let
