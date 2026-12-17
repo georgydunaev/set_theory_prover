@@ -1033,6 +1033,40 @@ fun definition NONE = ""
   | definition (SOME (th: VerifiedTheorems.TheoremRecord)) =
       htH2 "Definition" ^ formula "" (#statement th) ^
       htP (htAA [htAttr "href" (References.recordPage (#name th))] (#name th ^ " (checked proof)"))
+(* The defining equation of a constant without a recorded definition, from the kernel's own table. *)
+fun registered_definition name =
+  let
+    open DependentEval
+    fun apply args = List.foldl (fn (a, f) => App (f, Var a)) (Const name) args
+    fun numbered args = ListPair.zip (List.tabulate (List.length args, fn i => "%" ^ Int.toString (i + 1)), args)
+    fun inst body binds = instantiate body (List.map (fn (p, a) => (p, Var a)) binds)
+    val args = fn n => List.take (["A", "B", "C"], n)
+    fun member x c = App (App (Const "In", x), c)
+    fun equation d =
+      case d of
+        DefPred (_, n, body) => (apply (args n), inst body (numbered (args n)))
+      | DefOperator (_, n, body) => (apply (args n), inst body (numbered (args n)))
+      | DefType (_, tys, body) => let val a = args (List.length tys) in (apply a, inst body (numbered a)) end
+      | DefClass (_, body) => (Const name, body)
+      | DefTerm (_, _, body) => (Const name, body)
+      | DefMember (_, n, body) => (member (Var "z") (apply (args n)), inst body (("%0", "z") :: numbered (args n)))
+      | DefMemberTyped (_, tys, body) =>
+          let val a = List.take (["P", "Q", "R"], List.length tys)
+          in (member (Var "z") (apply a), inst body (("%0", "z") :: numbered a)) end
+      | DefPairMember (_, n, body) =>
+          (member (App (App (Const "DOPair", Var "x"), Var "y")) (apply (args n)),
+           inst body ([("%x", "x"), ("%y", "y")] @ numbered (args n)))
+    fun both latex show (l, r) = linked_term latex (fn () => show l) ^ " := " ^ linked_term latex (fn () => show r)
+  in
+    case List.find (fn d => definitionHead d = name) definitionTable of
+      NONE => ""
+    | SOME d =>
+        let val e = equation d
+        in htH2 "Definition" ^
+           htDivA [htAttr "class" "formula-unicode"] (both false term_to_unicode e) ^
+           htDivA [htAttr "class" "formula-latex"] ("\\(" ^ both true term_to_unicode e ^ "\\)") ^
+           htDivA [htAttr "class" "formula-ansii"] (htCode (both false term_to_ansii e)) end
+  end
 fun evidence links =
   let fun link (id, label) = htAA [htAttr "href" (References.recordPage id)] label
   in case map link links of [] => "" | [one] => htP one | many => htUl (String.concat (map htLi many)) end
@@ -1056,7 +1090,7 @@ fun declaration_systems (d: References.declaration) =
 fun write_declaration (d: References.declaration) =
   let val body = htSectionA [htAttr "class" "entries-section"]
         ((if #explanation d = "" then "" else htP (html_escape (#explanation d))) ^ declaration_systems d ^ declaration (#name d) (#statement d) ^
-         definition (#definition d) ^ evidence (#related d) ^ context_evidence (#name d))
+         (if Option.isSome (#definition d) then definition (#definition d) else registered_definition (#name d)) ^ evidence (#related d) ^ context_evidence (#name d))
   in write_both (References.declarationHref d) (make_page (html_escape (#title d), #number d ^ " &middot; " ^ outline_back (), body)) end
 
 (* The page of one record and, for a derived record, the page of its checked proof, under the

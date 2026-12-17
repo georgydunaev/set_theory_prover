@@ -229,6 +229,71 @@ struct
      explanation = "Pair agrees with DOPair on every pair of class arguments.", related = []}
   ]
 
+  (* One sentence for each constant that has no row above. *)
+  val constantExplanations = [
+    ("True", "True is the proposition that every proposition follows from itself, so it has a proof."),
+    ("False", "False is the proposition that every proposition holds. A proof of False gives a proof of every proposition."),
+    ("Iff", "Iff A B is the proposition that each of A and B implies the other."),
+    ("Kappa", "Kappa P is the class of the sets that satisfy P."),
+    ("choice", "choice A is a class. The axiom axm_global_choice says that it is a member of A whenever A has a member."),
+    ("SuccOrd", "SuccOrd a is the union of a and the singleton of a."),
+    ("Hereditary", "Hereditary U says that every subclass of a member of U is a member of U."),
+    ("Powerful", "Powerful U says that the power class of every member of U is a member of U."),
+    ("Pairful", "Pairful U says that the unordered pair of two members of U is a member of U."),
+    ("Tight", "Tight U says that a subclass B of U is not a member of U exactly when it is not smaller than U."),
+    ("CardLess", "CardLess A B says that there is no class injection from B into A."),
+    ("SigmaModel", "SigmaModel F is the class of the Dunaev pairs (x,y) with x in the domain of F and y in F(x)."),
+    ("PiGraph", "PiGraph F is the class of the functions f, as sets of Dunaev pairs, with domain Dom(F) and f(x) in F(x) for every x in Dom(F)."),
+    ("mu_A", "mu_A is a class operation without a definition and without an axiom: a theorem that mentions it holds for every operation in its place."),
+    ("IdMor", "IdMor is a class operation without a definition and without an axiom: a theorem that mentions it holds for every operation in its place."),
+    ("Unit", "Unit is the sum of the propositions True and False. By proof irrelevance Tt is its only element."),
+    ("Tt", "Tt is the element of Unit given by the proof of True."),
+    ("Empty", "Empty is the type of trees in which every node has a child. A well-founded tree of this kind does not exist."),
+    ("EmptyElim", "EmptyElim gives an element of any type A from an element of Empty."),
+    ("Bool", "Bool is the sum of two copies of Unit, so it has two elements."),
+    ("NatToW", "NatToW maps a number of the primitive type Nat to the same number as a tree."),
+    ("NatFromW", "NatFromW maps a number as a tree to the same number of the primitive type Nat."),
+    ("ListToW", "ListToW A maps a list of the primitive type List A to the same list as a tree."),
+    ("ListFromW", "ListFromW A maps a list as a tree to the same list of the primitive type List A."),
+    ("TreeToW", "TreeToW A maps a tree of the primitive type Tree A to the same tree as an element of TreeW A."),
+    ("TreeFromW", "TreeFromW A maps an element of TreeW A to the same tree of the primitive type Tree A.")]
+  (* The trees of the W-type constants; DependentEval.strictWDefinitions derives a strict variant of
+     each, named with strictWSuffix, and its sentence is derived the same way. *)
+  val treeExplanations = [
+    ("NatArity", "NatArity is the family of arities of the numbers as trees: the first label has no child, the second has one."),
+    ("NatW", "NatW is the type of natural numbers as trees: zero has no child, a successor has one."),
+    ("ZeroW", "ZeroW is the number zero, the tree without children."),
+    ("SuccW", "SuccW n is the successor of n, the tree whose only child is n."),
+    ("IsZeroW", "IsZeroW n is True if n is zero and False if n is a successor."),
+    ("PredW", "PredW n is the predecessor of n. The predecessor of zero is zero."),
+    ("ListArity", "ListArity is the family of arities of lists as trees: the label of the empty list has no child, a label from A has one."),
+    ("ListW", "ListW A is the type of lists over A as trees: a nonempty list has its first element as label and its tail as child."),
+    ("NilW", "NilW A is the empty list over A."),
+    ("ConsW", "ConsW A h t is the list with first element h and tail t."),
+    ("IsNilW", "IsNilW A l is True if the list l is empty and False otherwise."),
+    ("HeadOrW", "HeadOrW A d l is the first element of l, or d if l is empty."),
+    ("TailW", "TailW A l is the list l without its first element. The tail of the empty list is empty."),
+    ("TreeArity", "TreeArity is the family of arities of binary trees: a label from A is a leaf without children, the other label has two children."),
+    ("TreeW", "TreeW A is the type of binary trees with labels from A at the leaves."),
+    ("LeafW", "LeafW A a is the tree that consists of one leaf with label a."),
+    ("BranchW", "BranchW A l r is the tree with left subtree l and right subtree r."),
+    ("IsLeafW", "IsLeafW A t is True if t is a leaf and False if t is a branch."),
+    ("LabelOrW", "LabelOrW A d t is the label of t if t is a leaf, and d if t is a branch."),
+    ("LeftW", "LeftW A t is the left subtree of a branch t. For a leaf t it is t."),
+    ("RightW", "RightW A t is the right subtree of a branch t. For a leaf t it is t.")]
+  fun explanationOf name =
+    let
+      fun find table n = Option.map #2 (List.find (fn (m, _) => m = n) table)
+      val suffix = DependentEval.strictWSuffix
+      val base = String.substring (name, 0, String.size name - Int.min (String.size suffix, String.size name))
+    in
+      case find (constantExplanations @ treeExplanations) name of
+        SOME text => text
+      | NONE => (case if base ^ suffix = name then find treeExplanations base else NONE of
+                   SOME _ => name ^ " is " ^ base ^ " with arities that are small types, as " ^ nameMKTD2 ^ " requires."
+                 | NONE => raise Fail ("mktd3_symbol_references.ML: no explanation for the constant " ^ name))
+    end
+
   (* Former: a type former built into the kernel (dependent_syntax.ML), not a context constant *)
   datatype kind = Constant | Postulate | Axiom | RecordedAxiom | Former
   type declaration = {name: string, number: string, statement: DependentSyntax.Term,
@@ -335,7 +400,7 @@ struct
           val (stem, title, explanation, definition, related) =
             case List.find (fn (n, _) => n = name) primaries of
                 SOME (_, (r, id)) => (#slug r, #title r, #explanation r, Option.map (checkedDefinition name) id, #related r)
-              | NONE => (name, name, if kind = Constant then "" else note, NONE, [])
+              | NONE => (name, name, if kind = Constant then explanationOf name else note, NONE, [])
           val href = case kind of Constant => symbolPage stem
                                 | Postulate => postulatePage name
                                 | _ => recordPage name
