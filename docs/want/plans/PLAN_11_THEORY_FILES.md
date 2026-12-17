@@ -10,7 +10,7 @@ Today the direction is SML -> outline: each entry is an SML record (`id`, `name`
 as an AST, `proofProgram` as an AST, in `program/mktd3/library/*.ML`), the list
 `program/mktd3/library/verified_theorems.ML` collects them, `program/mktd3/outline.txt` places
 them in sections, and `program/mktd3/site/MKTD3_html_generator.ML` prints the outline pages and the
-site data file `MKTD3_outline.txt`.
+site data file `MKTD3.obt`.
 
 Reverse it: a **theory file** that looks like the generated outline, with proofs, is the single
 source of the theory. The SML kernel reads it, checks every entry in order, and the generators
@@ -103,7 +103,7 @@ universes.
 - `program/mktd3/outline.txt` and the name list in `verified_theorems.ML` disappear: order and
   sections come from the theory file.
 - The record field `id` disappears (positions are generated, `docs/want/PRESENTATION_RULES.md`).
-- The site data file `MKTD3_outline.txt` becomes the pretty-printed theory file.
+- The site data file `MKTD3.obt` becomes the pretty-printed theory file.
 - Statement comments in SML (`(* 56. ... *)`) disappear with the records.
 
 ## Open questions

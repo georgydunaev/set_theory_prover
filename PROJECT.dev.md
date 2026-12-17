@@ -135,7 +135,7 @@ the rule of which folder may load which are in `program/README.md` (checked by
   `MKTD3_html_generator.ML` (the last two share `dependent_html_common.ML`), each started by
   `export_MKTDn.ML` and published by `tools/publish_pages.py` (owner `MKTDn`).
 - **Names** (operator, 2026-12-09): a file that belongs to one system has the system as a prefix,
-  never a postfix (`MKTD1_outline.txt`, `MKTD3_library.json`, `MKTD2_html_generator.ML`); the
+  never a postfix (`MKTD1_outline.html`, `MKTD3_library.json`, `MKTD2_html_generator.ML`); the
   prefixed names are built in `program/shared/html/html_common.ML` (`system_file`). On the site a top page
   is stored under its full name (`MKTD1/MKTD1_outline.html`) and published under a short name
   that is a relative symlink next to it (`MKTD1/outline.html`); links use the short names.

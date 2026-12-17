@@ -1,5 +1,5 @@
 (* program/shared/html/minimal_system_pages.ML: the pages and data files of ZFCT, NBGT, BASE, ROCQ and LEAN,
-   in the layout of the MKTD systems: index, outline (.html and .txt), entries, one page per record,
+   in the layout of the MKTD systems: index, outline (.html and .obt), entries, one page per record,
    and <system>_library.json. The generator of the system supplies the records.
    Loaded by the generators of these systems, after shared/html/html_common.ML. The
    record pages are written at their published addresses <system>/<kind>/<name>.html
@@ -110,7 +110,7 @@ struct
 
       val links =
         [(outline_stem ^ ".html", system ^ " outline"), (entries, system ^ " entries"),
-         (library, system ^ " records (JSON)"), (outline_stem ^ ".txt", system ^ " outline (plain text)"),
+         (library, system ^ " records (JSON)"), (outline_theory_file system, system ^ " theory file (" ^ outline_theory_file system ^ ")"),
          ("../syntaxes/" ^ stem ^ "_syntax.pdf", system ^ " syntax (PDF)"),
          ("../rules/" ^ stem ^ "_" ^ rules_article ^ ".pdf", system ^ " " ^ rules_article ^ " (PDF)"),
          ("../models/" ^ stem ^ "_model.pdf", system ^ " model (PDF)")]
@@ -124,12 +124,12 @@ struct
             htLi (htCode (#num rc) ^ " " ^ htSpan (#kind rc) ^ " " ^
                   htAA [htAttr "href" (record_href rc)] (shown (#name rc)))) all_records)))
       val outline_text =
-        system ^ " Outline\n\n" ^
-        "# AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.\n" ^
-        "# Source: set_theory_prover/" ^ source ^ "\n" ^
-        "# Generator: " ^ generator ^ "\n" ^
-        "# Columns: number, kind (Symb Def Rul Axm Thm), name; statement.\n" ^
-        outline_tree_text tree
+        if String.isSuffix ".obt" source then
+          (* a system with a theory file: the download is this file, which ./obelisk compile checks *)
+          let val file = TextIO.openIn (String.extract (source, size "program/", NONE))
+          in TextIO.inputAll file before TextIO.closeIn file end
+        else outline_theory_text {system = system, source = "set_theory_prover/" ^ source, generator = generator,
+                                  sections = NONE, kinds = "Symb Def Rul Axm Thm", tree = tree}
       fun json_record (rc : record) =
         "    {\"num\": \"" ^ #num rc ^ "\", \"kind\": \"" ^ #kind rc ^ "\", \"name\": \"" ^ json_escape (#name rc) ^
         "\", \"statement\": \"" ^ json_escape (#text rc) ^ "\"}"
@@ -148,9 +148,9 @@ struct
       val _ = write index_page index_html
       val _ = write entries entries_html
       val _ = write library library_json
-      val _ = write (outline_stem ^ ".txt") outline_text
+      val _ = write (outline_theory_file system) outline_text
       val _ = write (outline_stem ^ ".html")
-                (outline_document (system, outline_stem ^ ".txt", outline_tree_html tree))
+                (outline_document (system, outline_tree_html tree))
       val _ = print ("Successfully generated the " ^ system ^ " pages (" ^ Int.toString (List.length all_records) ^ " records)\n")
       val _ = publish_pages system stage
     in () end

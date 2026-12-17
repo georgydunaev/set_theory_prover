@@ -1,4 +1,4 @@
-(* program/zfct/site/export_ZFCT.ML: the ZFCT site export: the ZFCT pages (index, outline, entries, one page per record) and ZFCT_library.json, ZFCT_outline.txt.
+(* program/zfct/site/export_ZFCT.ML: the ZFCT site export: the ZFCT pages (index, outline, entries, one page per record) and ZFCT_library.json, ZFCT.obt.
    Usage: bash tools/export_site.sh --only ZFCT *)
 
 use "shared/html/export_common.ML";

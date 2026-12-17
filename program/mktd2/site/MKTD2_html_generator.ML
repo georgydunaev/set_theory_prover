@@ -3,7 +3,7 @@
   The pages and data files of MKTD2, the strict part of the shared dependent-type kernel (every
   type is a predicate on classes; FACTBOOK.md, docs/reference/models/mktd2_model.tex, #8231): one page per
   MKTD2 record and per checked proof, the outline, the list of entries, the index, and the data
-  files MKTD2_library.json and MKTD2_outline.txt. Membership: mktd2_classification.ML.
+  files MKTD2_library.json and MKTD2.obt. Membership: mktd2_classification.ML.
   Symbols are those of the shared kernel, on MKTD3's symbol pages. Rendering is shared with
   MKTD3 (dependent_html_common.ML). Published by tools/publish_pages.py (owner MKTD2).
 
@@ -59,16 +59,15 @@ val _ =
                                         lemmas = [], owner = fn _ => NONE, extra = fn _ => NONE}))
                   (fn k => List.filter strictDecl (declsOf k))
     val tree2 = prepare_dependent_outline tree2
-    val _ = write_both (outline_mktd2_stem ^ ".txt")
-              ((nameMKTD2 ^ " Outline\n\n") ^
-               "# AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.\n" ^
-               "# Source: set_theory_prover/program/mktd3/library/verified_theorems.ML; membership: program/mktd2/mktd2_classification.ML\n" ^
-               "# Generator: set_theory_prover/program/mktd2/site/MKTD2_html_generator.ML (outline2_rows)\n" ^
-               "# Columns: number, kind (Def Axm Thm, with Schema for a schema; declarations: Typ Symb Axm Pst; Notation; # starts a comment), name; statement.\n" ^
-               "# Sections: set_theory_prover/program/mktd3/outline.txt\n" ^
-               outline_tree_text tree2)
+    val _ = write_both (outline_theory_file nameMKTD2) (outline_theory_text
+      {system = nameMKTD2,
+       source = "set_theory_prover/program/mktd3/library/verified_theorems.ML; membership: program/mktd2/mktd2_classification.ML",
+       generator = "set_theory_prover/program/mktd2/site/MKTD2_html_generator.ML (outline2_rows)",
+       sections = SOME "set_theory_prover/program/mktd3/outline.txt",
+       kinds = "Def Axm Thm, with Schema for a schema; declarations: Typ Symb Axm Pst Notation Judgement",
+       tree = tree2})
     val _ = write_both (outline_mktd2_stem ^ ".html")
-              (outline_document (nameMKTD2, outline_mktd2_stem ^ ".txt", outline_tree_html tree2))
+              (outline_document (nameMKTD2, outline_tree_html tree2))
     (* the entries of MKTD2: number, kind (with Schema), name; and the same records as JSON *)
     fun kindLabel th =
       (case VerifiedTheorems.proofKind th of

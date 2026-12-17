@@ -3,7 +3,7 @@
   The pages and data files of MKTD3 (the dependent-type system with the large hierarchy
   LargeType i, FACTBOOK.md): one page per record of verified_theorems.ML, per kernel
   declaration and per notation, the section pages, the library index, the outline, and the
-  data files MKTD3_library.{json,md,txt} and MKTD3_outline.txt. Rendering is shared with MKTD2
+  data files MKTD3_library.{json,md,txt} and MKTD3.obt. Rendering is shared with MKTD2
   (dependent_html_common.ML). Published by tools/publish_pages.py (owner MKTD3).
 
   Run alone: cd set_theory_prover/program && poly -q --use mktd3/site/MKTD3_html_generator.ML </dev/null
@@ -124,16 +124,15 @@ val _ =
                               lemmas = [], owner = fn _ => NONE, extra = fn _ => NONE}
     val tree = outline_with_declarations tree0 declsOf
     val tree = prepare_dependent_outline tree
-    val _ = write_both (outline_mktd3_stem ^ ".txt")
-              ((nameMKTD3 ^ " Outline\n\n") ^
-               "# AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.\n" ^
-               "# Source: set_theory_prover/program/mktd3/library/verified_theorems.ML\n" ^
-               "# Generator: set_theory_prover/program/mktd3/site/MKTD3_html_generator.ML (outline2_rows)\n" ^
-               "# Columns: number, kind (Def Axm Thm; declarations: Typ Symb Axm Pst; Notation; # starts a comment), name; statement.\n" ^
-               "# Sections: set_theory_prover/program/mktd3/outline.txt\n" ^
-               outline_tree_text tree)
+    val _ = write_both (outline_theory_file nameMKTD3) (outline_theory_text
+      {system = nameMKTD3,
+       source = "set_theory_prover/program/mktd3/library/verified_theorems.ML",
+       generator = "set_theory_prover/program/mktd3/site/MKTD3_html_generator.ML (outline2_rows)",
+       sections = SOME "set_theory_prover/program/mktd3/outline.txt",
+       kinds = "Def Axm Thm; declarations: Typ Symb Axm Pst Notation Judgement",
+       tree = tree})
     val _ = write_both (outline_mktd3_stem ^ ".html")
-              (outline_document (nameMKTD3, outline_mktd3_stem ^ ".txt", outline_tree_html tree))
+              (outline_document (nameMKTD3, outline_tree_html tree))
     val _ = print ("Successfully generated the " ^ nameMKTD3 ^ " pages and " ^ mktd3_library_stem ^ ".{html,md,txt,json} (" ^ stats_summary ^ ")\n")
   in
     ()

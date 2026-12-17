@@ -48,15 +48,19 @@ fun formula_display_assets rel_root =
   htLinkA [htAttr "rel" "stylesheet", htAttr "href" (rel_root ^ "../css/formula_display.css")] ^
   "\n  " ^ htScriptA [htAttr "src" (rel_root ^ "../js/formula_display.js"), htFlag "defer"] "";
 
+(* The outline as a theory file, the download of the outline viewer: MKTD2.obt. *)
+fun outline_theory_file system = system ^ ".obt";
+
 (* The portal supplies the persistent toolbar. The same document remains
    navigable when a reader opens an outline directly. *)
-fun outline_document (theory, text_file, rows) =
+fun outline_document (theory, rows) =
   let
+    val text_file = outline_theory_file theory
     val title = theory ^ " outline"
     val standalone = htHeaderA [htAttr "class" "outline-heading"]
       (htH1 title ^ htNavA [htAttr "aria-label" "Outline navigation"]
         (htAA [htAttr "href" "../index.html"] "Obelisk home" ^ " &middot; " ^
-         htAA [htAttr "href" text_file] "Plain text"))
+         htAA [htAttr "href" text_file, htFlag "download"] "Download"))
     val head = htMetaA [htAttr "charset" "UTF-8"] ^
       htMetaA [htAttr "name" "viewport", htAttr "content" "width=device-width, initial-scale=1"] ^
       htTitle title ^ pages_css_link "" ^ formula_display_assets ""
@@ -253,7 +257,10 @@ val retired_outputs = [
   "nbg_library.json", "nbg_library.md", "nbg_library.txt", "mktd2_library.json",
   (* plain-text copies of Markdown mirrors, retired 2026-12-09 (#8218: one text format) *)
   "MKTD1_entries.txt", "MKTD3_library.txt", "proofs.txt", "dependent_types.txt",
-  "metatheory.txt", "symbols.txt"];
+  "metatheory.txt", "symbols.txt"]
+  (* the outlines with line numbers, replaced by outline_theory_file *)
+  @ List.map (fn system => system_file system "outline.txt") all_systems
+  @ List.map (fn system => system_file system "outline.txt") [nameZFCT, nameROCQ, nameLEAN];
 
 (* [WHY] The outlines are named after their language; since 2026-12-09 with
    the system as a prefix (system_file above). Every page, link and index entry uses these stems. *)
@@ -1005,34 +1012,52 @@ fun outline_tree_html (nodes : outline_node list) : string =
                        (String.concat (List.map (node st) ls))
   in String.concat (List.map (node NONE) nodes) end;
 
+(* The rows of the tree without the number column: the kind starts the line, the other lines of a row
+   are indented by two or more, lemma rows by four. Section titles and remarks are comments of a theory file. *)
 fun outline_tree_text (nodes : outline_node list) : string =
   let
-    (* a row text ends with a newline; the derived name goes before it *)
+    fun spaces n = CharVector.tabulate (n, fn _ => #" ")
+    fun indent n text = String.concat (List.map (fn l => spaces n ^ l ^ "\n") (String.tokens (fn c => c = #"\n") text))
     fun row st (r : outline_row) =
-      case st of
-          NONE => #text r
-        | SOME _ =>
-            let val t = #text r
-                val body = if String.isSuffix "\n" t then String.substring (t, 0, String.size t - 1) else t
-            in body ^ "   [" ^ outline_derived_name st (#name r) ^ "]\n" end
-    fun node st depth (OlSection {title, expanded, namespace, children}) =
+      let
+        val (first, others) = case String.tokens (fn c => c = #"\n") (#text r) of
+            l :: ls => (l, ls) | [] => raise Fail ("outline: empty row " ^ #name r)
+        val entry = Substring.dropl Char.isSpace (Substring.dropl (fn c => Char.isDigit c orelse c = #".") (Substring.full first))
+        val column = String.size first - Substring.size entry
+        fun other l =
+          let val text = Substring.dropl Char.isSpace (Substring.full l)
+          in spaces (Int.max (2, String.size l - Substring.size text - column)) ^ Substring.string text ^ "\n" end
+      in
+        Substring.string entry ^
+        (if Option.isSome st then "   " ^ outline_comment_text (outline_derived_name st (#name r)) else "") ^ "\n" ^
+        String.concat (List.map other others)
+      end
+    fun node st depth (OlSection {title, namespace, children, ...}) =
           let val st' = case namespace of SOME _ => namespace | NONE => st in
-            "\n" ^ CharVector.tabulate (depth + 1, fn _ => #"=") ^ " " ^ title ^
-            (case namespace of SOME s => "   {structure " ^ s ^ "}" | NONE => "") ^
-            (if expanded then "" else "   [collapsed on the page]") ^ "\n" ^
+            "\n" ^ commentMark ^ " " ^ CharVector.tabulate (depth + 1, fn _ => #"=") ^ " " ^ title ^
+            (case namespace of SOME s => "   {structure " ^ s ^ "}" | NONE => "") ^ "\n" ^
             (* [WHY] a subsection starts with its own blank line; only rows need one here *)
             (case children of OlSection _ :: _ => "" | _ => "\n") ^
             String.concat (List.map (node st' (depth + 1)) children)
           end
       | node st _ (OlItem (r, [])) = row st r
       | node st depth (OlItem (r, ls)) =
-          row st r ^ "         lemmas proved for it:\n" ^
-          indent (String.concat (List.map (node st depth) ls))
-    (* [WHY] a lemma row is indented by the width of the number column (7), so it starts under
-       the kind and name of the entry it belongs to; the page does the same with 7ch *)
-    and indent text =
-      String.concatWith "\n" (List.map (fn l => if l = "" then l else "       " ^ l)
-                                         (String.fields (fn c => c = #"\n") text))
+          row st r ^ "  " ^ outline_comment_text "lemmas proved for it:" ^ "\n" ^
+          indent 4 (String.concat (List.map (node st depth) ls))
   in String.concat (List.map (node NONE 0) nodes) end;
+
+(* The theory file of an outline whose entries have no .obt source.
+   sections: the file that places the entries, if there is one. *)
+fun outline_theory_text {system, source, generator, sections, kinds, tree} =
+  String.concat (List.map (fn line => outline_comment_text line ^ "\n")
+    ([outline_theory_file system,
+      "AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.",
+      "Source: " ^ source,
+      "Generator: " ^ generator] @
+     (case sections of SOME file => ["Sections: " ^ file] | NONE => []) @
+     ["An entry: kind, name; statement. Kinds: " ^ kinds ^ ".",
+      "The statements are written in the notation of the outline and have no proofs here;",
+      "./obelisk compile does not read this notation."])) ^
+  outline_tree_text tree;
 
 use "shared/html/shared_theorems.ML";  (* the field "In Systems"; uses the outline functions above *)

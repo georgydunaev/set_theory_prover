@@ -31,15 +31,19 @@ Layout:
   for the symbol applied to variables); explanations and notes are comments, starting with `#`,
   shown in the colour halfway between the outline's green and gray;
 - nested sections are indented by 2 characters, with a line on the left; the lemmas proved for an
-  entry are indented by the width of the number column (7), so they start under the entry's kind
-  and name (page: `ch` units; plain text: spaces);
+  entry are indented by the width of the number column (7 `ch`), so they start under the entry's kind
+  and name;
+- the download of an outline is a theory file, `generated/MKTD1.obt` and so on (`outline_theory_file`,
+  `outline_tree_text`): the same rows without numbers, the lines after the first indented by two or more,
+  lemmas by four, section titles and remarks as comments. A system with a theory file of its own
+  (ZFCT, ROCQ, LEAN) offers that file, which `./obelisk compile` checks;
 - inside a section its own rows come first, sorted stably by kind: constants, axioms (and
   postulates), definitions, theorems and rules (types and constants before axioms) (the spec order holds within one kind); then its
   subsections, in spec order;
 - a structure `{Name}` groups a constant with its axioms, definitions and theorems. Its rows get
   the derived names `Name__row` (innermost structure): the anchor id and tooltip on the page
-  (`MKTD3_outline.html#Pairs__thm_dunaev_pair_injectivity`) and a `[Name__row]` note in the
-  plain text. The derived names are for display only; the real names do not change.
+  (`MKTD3_outline.html#Pairs__thm_dunaev_pair_injectivity`) and a comment `# Name__row` in the
+  theory file. The derived names are for display only; the real names do not change.
 
 Rules (checked by the generator):
 - every name must exist, and an entry is placed at most once;

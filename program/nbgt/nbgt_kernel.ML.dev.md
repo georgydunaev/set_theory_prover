@@ -16,7 +16,7 @@ class y, and replacement did not apply to such an f.
 | `nbgt_kernel.ML` | language, abbreviations, axioms, the abstract type `thm`, the axiom schemas of logic and the two rules | yes, all of it; it loads nothing |
 | `nbgt_theorems.ML` | natural deduction derived from the kernel (`NBGTDeduction`), derived rules and a few theorems | no |
 | `nbgt_print.ML` | formulas as text | no, but a wrong display would mislead a reader |
-| `../site/NBGT_html_generator.ML`, `../site/export_NBGT.ML` | the NBGT pages (index, outline, entries, one page per record) and NBGT_library.json, NBGT_outline.txt | no |
+| `../site/NBGT_html_generator.ML`, `../site/export_NBGT.ML` | the NBGT pages (index, outline, entries, one page per record) and NBGT_library.json, NBGT.obt | no |
 
 Test: `python3 tests/test_nbgt_kernel.py` (runs `tests/nbgt_kernel.ML`). It is not named
 `tests/kernel_*.ML`, because those files are loaded after the MKTD1 kernel.

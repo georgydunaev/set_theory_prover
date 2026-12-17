@@ -87,7 +87,7 @@ fun outline_evidence (num, kind) =
 fun outline_plain (rows) : string =
   String.concat (List.map (fn (num, kind, name, fm, side) =>
     outline_pad 7 num ^ outline_pad 4 kind ^ name ^
-    (case outline_evidence (num, kind) of "" => "" | status => "   [" ^ status ^ "]") ^ "\n" ^
+    (case outline_evidence (num, kind) of "" => "" | status => "   " ^ outline_comment_text status) ^ "\n" ^
     "         " ^ clean_plain_text fm ^ "\n" ^
     (if clean_plain_text side = "" then "" else "         side condition: " ^ clean_plain_text side ^ "\n"))
     rows);
@@ -599,17 +599,16 @@ fun write_outline () : int =
            List.app remember children)
     val _ = List.app remember tree
     val _ = List.app write_lemma lemmas
-    val plain =
-      (nameMKTD1 ^ " Outline\n\n") ^
-      "# AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.\n" ^
-      "# Source: set_theory_prover/program/mktd1/library/entries.ML and the library lemmas (DefGen.verify)\n" ^
-      "# Generator: set_theory_prover/program/mktd1/site/MKTD1_html_generator.ML (write_outline)\n" ^
-      "# Columns: number, kind (Sort Var Metavar Param Symb Notation Def Axm Thm Lem Rul Stm; Schema marks a family; # starts a comment), name; statement; side condition.\n" ^
-      "# Sections: set_theory_prover/program/mktd1/outline.txt\n" ^
-      outline_tree_text tree
+    val plain = outline_theory_text
+      {system = nameMKTD1,
+       source = "set_theory_prover/program/mktd1/library/entries.ML and the library lemmas (DefGen.verify)",
+       generator = "set_theory_prover/program/mktd1/site/MKTD1_html_generator.ML (write_outline)",
+       sections = SOME "set_theory_prover/program/mktd1/outline.txt",
+       kinds = "Sort Var Metavar Param Symb Notation Judgement Def Axm Thm Lem Rul Stm; Schema marks a family",
+       tree = tree}
     val page =
-      outline_document (nameMKTD1, outline_mktd1_stem ^ ".txt", outline_tree_html tree)
-    val _ = write_both (outline_mktd1_stem ^ ".txt") plain
+      outline_document (nameMKTD1, outline_tree_html tree)
+    val _ = write_both (outline_theory_file nameMKTD1) plain
     val _ = write_both (outline_mktd1_stem ^ ".html") page
   in
     List.length rows
