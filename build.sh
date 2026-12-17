@@ -200,7 +200,7 @@ SECURITY_FILES=(
     "${REPO_DIR}/program/mktd1/library/entries.ML"
     "${REPO_DIR}/program/mktd1/site/MKTD1_html_generator.ML"
     "${REPO_DIR}/program/mktd3/site/MKTD3_html_generator.ML"
-    "${REPO_DIR}/program/site/symbol_pages.ML"
+    "${REPO_DIR}/program/mktd1/site/symbol_pages.ML"
     "${REPO_DIR}/program/mktd1/site/export_MKTD1.ML"
     "${REPO_DIR}/program/mktd2/site/MKTD2_html_generator.ML"
     "${REPO_DIR}/program/mktd3/site/dependent_html_common.ML"

@@ -43,7 +43,7 @@ ROLES = {
     "base/base_pairs.ML": ("library", "BASE separation, pairing, ordered pairs"),
     "base/base_print.ML": ("generator", "BASE formulas as text"),
     "bridge/bridge_demo.ML": ("tool", "demonstrations of the MKTD1-MKTD3 bridge (typed syntax, quotation, Enc/Dec/Emb)"),
-    "mktd3/assistant.ML": ("tool", "MKTD3 entry point: kernel, library, .nbg front end and bridge; compiles .nbg programs"),
+    "bridge/assistant.ML": ("tool", "MKTD3 entry point: kernel, library, .nbg front end and bridge; compiles .nbg programs"),
     # MKTD3 kernel (trusted base, FACTBOOK section 13)
     "mktd3/kernel/dependent_syntax.ML": ("kernel", "MKTD3 kernel: terms and contexts"),
     "mktd3/kernel/dependent_eval.ML": ("kernel", "MKTD3 kernel: substitution, normalization, definitional equality"),
@@ -139,8 +139,8 @@ ROLES = {
     "shared/html/shared_theorems.ML": ("generator", "which entries of the five systems state the same theorem; the field In Systems"),
     "shared/html/htmltags.ML": ("generator", "the only file that spells HTML tags"),
     "mktd1/site/glossary_page.ML": ("generator", "glossary and design decisions, one page for each part, from docs/reference/glossary.txt and docs/decided/decisions.txt"),
-    "site/symbol_pages.ML": ("generator", "generated/symbols/*.html"),
-    "site/symbol_ontology_registry.ML": ("generator", "symbol specifications for the symbol pages"),
+    "mktd1/site/symbol_pages.ML": ("generator", "generated/symbols/*.html"),
+    "mktd1/site/symbol_ontology_registry.ML": ("generator", "symbol specifications for the symbol pages"),
     "mktd1/site/ast_linked_printer.ML": ("generator", "AST-to-linked-text printer"),
     "site/export_certificates_and_bundles.ML": ("generator", "proof certificates and bundles"),
     "site/certificate_exporter.ML": ("generator", "certificate exporter loader"),
@@ -254,7 +254,7 @@ def entry_points():
         "site export": [os.path.join(PROG, "%s/site/export_%s.ML" % (s.lower(), s))
                         for s in ("NBGT", "BASE", "MKTD1", "MKTD2", "MKTD3", "ZFCT", "ROCQ", "LEAN")],
         "all_obelisk_modules": [os.path.join(PROG, "all_obelisk_modules.ML")],
-        "assistant": [os.path.join(PROG, s, "assistant.ML") for s in ("mktd3",)] + [os.path.join(PROG, "bridge", "bridge_demo.ML")],
+        "assistant": [os.path.join(PROG, "bridge", f) for f in ("assistant.ML", "bridge_demo.ML")],
     }
     # [WHY] export_certificates_and_bundles.ML reads (not `use`s) the files of its list
     # ordered_unfolded_modules and concatenates them into the SML'97 bundle obelisk_unfolded.ML.

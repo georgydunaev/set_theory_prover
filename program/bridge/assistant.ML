@@ -1,5 +1,5 @@
 (**
-  set_theory_prover/program/mktd3/assistant.ML
+  set_theory_prover/program/bridge/assistant.ML
   Executable Entry Point for MKTD3: The Higher-Order Rocq-Style
   Formulas-as-Types Proof Assistant (NBGCompiler + NBGSurfaceCompiler +
   VerifiedTheorems + Bidirectional Bridge to MKTD1).

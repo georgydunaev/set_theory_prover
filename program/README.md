@@ -16,8 +16,8 @@ rocq/ lean/    ROCQ and LEAN: site/ (their rules and theorems: obt/rocq.obt, obt
 mktd1/         MKTD1: kernel/ (trusted base) tactics/ library/ main/ site/ outline.txt
 mktd3/         MKTD3: kernel/ (trusted base) library/ nbg/ odl/ compiler/ site/ examples/ outline.txt
 mktd2/         MKTD2: the classification of MKTD3 records (no kernel of its own), site/
-bridge/        the MKTD1-MKTD3 bridge and its demonstrations
-site/          pages that span systems: symbol pages, certificates, the SML bundle
+bridge/        the MKTD1-MKTD3 bridge, its demonstrations and the MKTD3 session with the bridge
+site/          exports that span systems: certificates, the SML bundle
 experiments/   kept experiments, not part of the kernels or the site
 all_obelisk_modules.ML   loads every module (smoke test)
 ```
@@ -37,9 +37,6 @@ A file may load files of its own folder and of the folders listed here, nothing 
 | `bridge/` | `shared/`, `mktd1/`, `mktd3/` |
 | `experiments/` | `shared/`, `mktd3/` |
 | `site/`, `all_obelisk_modules.ML` | anything |
-
-The few known crossings are listed by name in `EXCEPTIONS` in that test; each is to be removed,
-and the list may only shrink.
 
 ## Where new code goes
 

@@ -11,6 +11,5 @@ The dependent-type system over MK + Tarski (called MKTD2 until 2026-12-09); defi
 - `odl/`, `compiler/`: the ODL bootstrap and its compiler (kept, paused;
   `../../docs/reference/bootstrap/BOOTSTRAP.md`).
 - `site/`: the MKTD3 pages; `outline.txt`: their outline; `examples/`: `.nbg` programs.
-- `assistant.ML`: a session with kernel, library, `.nbg` front end and bridge.
 - Check: `bash tools/check_selected.sh --mktd3 NAME...`.
 - May load: `shared/`, `mktd2/`.

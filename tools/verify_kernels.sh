@@ -18,7 +18,7 @@
 #      name and a second statement under a taken name are rejected
 #   3. MKTD3 chain loads: all theorem records, context well-formedness, eliminable postulates,
 #      nbg_compiler, variant_bridge
-#   3b. MKTD3 assistant (mktd3/assistant.ML): .nbg programs, bridge, TProp cross-check
+#   3b. MKTD3 assistant (program/bridge/assistant.ML): .nbg programs, bridge, TProp cross-check
 #   3c. MKTD3 theory export reads back to the same statements and proofs (PLAN 11 step 2, #8420)
 #   4. MKTD3 formation-rule slice (tests/sml_slices/slice_e_mktd3_formation_rules.ML)
 #   5. regenerate docs/generated/MKTD3_AXIOM_FOOTPRINT.txt (fails only if the generator fails)
@@ -180,7 +180,7 @@ if (cd "${PROG}" && timeout 110 poly -q --maxheap 1500 --use "${TMP}/m2.ML" </de
 #     bridged statement as a well-formed TProp (it failed 143/146 unnoticed until 2026-11-24,
 #     because no gate step ran it).
 step "3b. MKTD3 assistant (.nbg, bridge, elaboration)"
-if (cd "${REPO}" && timeout 110 poly -q --maxheap 1500 --use program/mktd3/assistant.ML </dev/null > "${TMP}/ho.log" 2>&1) \
+if (cd "${REPO}" && timeout 110 poly -q --maxheap 1500 --use program/bridge/assistant.ML </dev/null > "${TMP}/ho.log" 2>&1) \
    && ! grep -q "^\[FAIL\]" "${TMP}/ho.log" && grep -q "Cross-checked .* well-formed TProp" "${TMP}/ho.log"; then ok; else bad "${TMP}/ho.log"; fi
 
 # [WHY] Not tools/mktd3_theory_export.sh: it takes build/kernel-gate.lock, which this gate holds.

@@ -372,29 +372,11 @@ val personal_symbol_pages : (string * string * string * string * string * string
    (g_math_bold_small_alpha ^ " " ^ g_long_rightwards_arrow ^ " (" ^ g_math_bold_small_beta ^ " " ^ g_long_rightwards_arrow ^ " " ^ g_math_bold_small_alpha ^ ")"),
    [rel_entry "axm_prop_weakening", rel_entry "axm_prop_frege", rel_entry "rul_modus_ponens", ("func-arrow.html", ("Function Space Type (" ^ nameMKTD3 ^ "-system)"))]),
 
-  ("func-arrow.html", g_rightwards_arrow, "\\rightarrow", "Function Space Arrow", (("Type Constructor (" ^ nameMKTD3 ^ " kernel notation for ") ^ g_greek_cap_pi ^ " _ : A. B; .nbg constructor TArrow)"), ("Type " ^ g_multiplication_sign ^ " Type " ^ g_rightwards_arrow ^ " Type"),
-   (("Function space / non-dependent arrow type constructor in " ^ nameMKTD3 ^ "-system and type signatures (Unicode: ") ^ htCode ("A " ^ g_rightwards_arrow ^ " B") ^ ", LaTeX: " ^ htCode "\\rightarrow" ^ ", Plain-text ASCII: " ^ htCode "-&gt;" ^ ("), distinct from " ^ nameMKTD1 ^ "-system's formula implication ") ^ htCode (g_long_rightwards_arrow) ^ " (" ^ htCode "\\longrightarrow" ^ " / " ^ htCode "--&gt;" ^ ")."),
-   (htPOpen ^ htStrong ("SML AST Constructor:") ^ " " ^ htCode ("TArrow (A, B)") ^ " in " ^ htCode "mktd3/nbg/nbg_compiler.ML" ^ " and non-dependent " ^ htCode ("Pi (\"_\", A, B)") ^ " in " ^ htCode "mktd3/kernel/dependent_syntax.ML" ^ ", as well as type family signatures such as " ^ htCode ("Bool " ^ g_rightwards_arrow ^ " Type") ^ " in " ^ htCodeOpen) ^ s_if_dep ^ htCodeClose ^ "." ^ htPClose,
-   ("A " ^ g_rightwards_arrow ^ " (B " ^ g_rightwards_arrow ^ " A)"),
-   [("impl-conn.html", ("Material Implication (" ^ nameMKTD1 ^ "-system)")), ("pi-binder.html", ("Dependent Product " ^ g_greek_cap_pi ^ " (Pi)")), rel_entry "thm_dependent_conditional_true"]),
-
   ("iff-conn.html", g_long_left_right_arrow, "\\longleftrightarrow", "Logical Bi-Implication Connective", ("Logical Connective (" ^ nameMKTD1 ^ "-system Formula Equivalence)"), ("Fm " ^ g_multiplication_sign ^ " Fm " ^ g_rightwards_arrow ^ " Fm"),
    (("Binary bi-implication connective on formulas in " ^ nameMKTD1 ^ "-system (Unicode: ") ^ htCode (g_math_bold_small_alpha ^ " " ^ g_long_left_right_arrow ^ " " ^ g_math_bold_small_beta) ^ ", LaTeX: " ^ htCode "\\longleftrightarrow" ^ ", Plain-text ASCII: " ^ htCode "&lt;--&gt;" ^ "), asserting logical equivalence of two formulas."),
    (htP (htStrong ("SML AST Constructor:") ^ " " ^ htCode ("HP (TpIff of ('Truth_EXP * 'Truth_EXP))") ^ " in " ^ htCode "Truth_p" ^ " (" ^ htCode "typetheory.ML:652" ^ "). Semantically equivalent to " ^ htCode ("(" ^ g_math_bold_small_alpha ^ " " ^ g_long_rightwards_arrow ^ " " ^ g_math_bold_small_beta ^ ") " ^ g_logical_and ^ " (" ^ g_math_bold_small_beta ^ " " ^ g_long_rightwards_arrow ^ " " ^ g_math_bold_small_alpha ^ ")") ^ (". Distinguished from " ^ nameMKTD3 ^ "-system's type equivalence ") ^ htCode g_left_right_arrow ^ " (" ^ htCode "\\leftrightarrow" ^ " / " ^ htCode "&lt;-&gt;" ^ ").")),
    ("(" ^ g_math_bold_small_alpha ^ " " ^ g_long_left_right_arrow ^ " " ^ g_math_bold_small_beta ^ ") " ^ g_long_left_right_arrow ^ " ((" ^ g_math_bold_small_alpha ^ " " ^ g_long_rightwards_arrow ^ " " ^ g_math_bold_small_beta ^ ") " ^ g_logical_and ^ " (" ^ g_math_bold_small_beta ^ " " ^ g_long_rightwards_arrow ^ " " ^ g_math_bold_small_alpha ^ "))"),
    [rel_entry "thm_extensionality", ("impl-conn.html", "Implication (TpImpl)"), ("type-iff.html", ("Type Equivalence (" ^ nameMKTD3 ^ "-system)"))]),
-
-  ("type-iff.html", g_left_right_arrow, "\\leftrightarrow", "Type Equivalence Bi-Arrow", ("Defined type constructor (" ^ nameMKTD3 ^ " kernel: constant Iff : Prop ") ^ g_rightwards_arrow ^ " Prop " ^ g_rightwards_arrow ^ " Prop, unfolded by DependentEval.definitionTable; .nbg: TIff)", ("Type " ^ g_multiplication_sign ^ " Type " ^ g_rightwards_arrow ^ " Type"),
-   (("Type-level equivalence / logical isomorphism in " ^ nameMKTD3 ^ "-system (Unicode: ") ^ htCode ("A " ^ g_left_right_arrow ^ " B") ^ ", LaTeX: " ^ htCode "\\leftrightarrow" ^ ", Plain-text ASCII: " ^ htCode "&lt;-&gt;" ^ "), defined as the product of function spaces " ^ htCode ("(A " ^ g_rightwards_arrow ^ " B) " ^ g_multiplication_sign ^ " (B " ^ g_rightwards_arrow ^ " A)") ^ "."),
-   (htP (htStrong ("Kernel term:") ^ " " ^ htCode ("App (App (Const \"Iff\", A), B)") ^ ", definition " ^ htCode ("DefType (\"Iff\", [Prop, Prop], ...)") ^ " in " ^ htCode "mktd3/kernel/dependent_eval.ML" ^ "; .nbg constructor " ^ htCode ("TIff (A, B)") ^ " in " ^ htCode "mktd3/nbg/nbg_compiler.ML" ^ (". Distinguished from " ^ nameMKTD1 ^ "-system's formula bi-implication ") ^ htCode g_long_left_right_arrow ^ " (" ^ htCode "\\longleftrightarrow" ^ " / " ^ htCode "&lt;--&gt;" ^ ").")),
-   ("(A " ^ g_left_right_arrow ^ " B) " ^ g_identical_to ^ " ((A " ^ g_rightwards_arrow ^ " B) " ^ g_multiplication_sign ^ " (B " ^ g_rightwards_arrow ^ " A))"),
-   [("iff-conn.html", ("Formula Bi-Implication (" ^ nameMKTD1 ^ "-system)")), ("func-arrow.html", "Function Space Type"), ("prod-type.html", ("Product Type " ^ g_multiplication_sign))]),
-
-  ("prod-type.html", g_multiplication_sign, "\\times", "Binary Cartesian Product Type", ("Type Constructor (.nbg surface language only (second checker NBGCompiler; not in the " ^ nameMKTD3 ^ " kernel))"), ("Type " ^ g_multiplication_sign ^ " Type " ^ g_rightwards_arrow ^ " Type"),
-   (("Binary Cartesian product type in " ^ nameMKTD3 ^ "-system (Unicode: ") ^ htCode ("A " ^ g_multiplication_sign ^ " B") ^ ", LaTeX: " ^ htCode "\\times" ^ ", Plain-text ASCII: " ^ htCode ("A * B") ^ "), inhabited by pairs " ^ htCode (g_math_left_angle_bracket ^ "a, b" ^ g_math_right_angle_bracket) ^ " with projections " ^ htCode "fst" ^ " and " ^ htCode "snd" ^ "."),
-   (htP (htStrong ("SML AST Constructor:") ^ " " ^ htCode ("UBinaryProduct (A, B)") ^ " in " ^ htCode "typetheory.ML" ^ ", " ^ htCode ("TProd (A, B)") ^ " in " ^ htCode "mktd3/nbg/nbg_compiler.ML" ^ ", and non-dependent " ^ htCode ("Sigma (\"_\", A, B)") ^ " in " ^ htCode "mktd3/kernel/dependent_syntax.ML" ^ (". Distinguished from " ^ nameMKTD1 ^ "-system's formula conjunction ") ^ htCode g_logical_and ^ " (" ^ htCode "\\land" ^ " / " ^ htCode "/\\" ^ ").")),
-   ("(A " ^ g_multiplication_sign ^ " B) " ^ g_rightwards_arrow ^ " A"),
-   [("and-conn.html", ("Formula Conjunction " ^ g_logical_and ^ (" (" ^ nameMKTD1 ^ "-system)"))), ("sigma-binder.html", ("Dependent Sum " ^ g_greek_cap_sigma ^ " (Sigma)"))]),
 
   ("and-conn.html", g_logical_and, "\\land", "Logical Conjunction Connective", ("Logical Connective (" ^ nameMKTD1 ^ "-system Formula Conjunction)"), ("Fm " ^ g_multiplication_sign ^ " Fm " ^ g_rightwards_arrow ^ " Fm"),
    (("Binary logical conjunction connective on formulas in " ^ nameMKTD1 ^ "-system (Unicode: ") ^ htCode (g_math_bold_small_alpha ^ " " ^ g_logical_and ^ " " ^ g_math_bold_small_beta) ^ ", LaTeX: " ^ htCode "\\land" ^ ", Plain-text ASCII: " ^ htCode "/\\" ^ "), governed by axioms A03, A04, and A05."),
@@ -425,18 +407,6 @@ val personal_symbol_pages : (string * string * string * string * string * string
    (htP (htStrong ("SML AST Constructor:") ^ " " ^ htCode ("HP TpBot") ^ " in " ^ htCode "Truth_p" ^ " (" ^ htCode "typetheory.ML:648" ^ "). 0-ary formula constructor of sort " ^ htCode "Fm" ^ (". Strictly distinguished from " ^ nameMKTD3 ^ "-system's Void/Empty type ") ^ htCode g_math_double_struck_digit_zero ^ " (" ^ htCode "Void" ^ " / " ^ htCode "\\mathbf{0}" ^ ") and from the Boolean value " ^ htCode ("false : Bool") ^ " (" ^ htCode "\\mathsf{false}" ^ ").")),
    (g_up_tack ^ " " ^ g_long_rightwards_arrow ^ " " ^ g_math_bold_small_alpha),
    [rel_entry "axm_prop_ex_falso", ("top-const.html", ("Verum Formula " ^ g_down_tack)), ("void-type.html", ("Void Type " ^ g_math_double_struck_digit_zero ^ (" (" ^ nameMKTD3 ^ "-system)"))), ("bool-false.html", "Boolean Value false : Bool")]),
-
-  ("unit-type.html", g_math_double_struck_digit_one, "\\mathbf{1} \\; (\\mathsf{Unit} \\;/\\; \\top)", "Unit Type (Singleton Top Type)", ("Defined type (" ^ nameMKTD3 ^ " library: Unit := Sum True False)"), "Type",
-   (("Singleton / top type in " ^ nameMKTD3 ^ "-system (Unicode: ") ^ htCode g_math_double_struck_digit_one ^ ", LaTeX: " ^ htCode "\\mathbf{1}" ^ " or " ^ htCode "\\mathsf{Unit}" ^ " / " ^ htCode "\\top" ^ ", Plain-text ASCII: " ^ htCode "Unit" ^ ") with canonical inhabitant " ^ htCode "()" ^ "."),
-   (htP (htStrong ("SML AST Constructor:") ^ " " ^ htCode "UUnit" ^ " in " ^ htCode "typetheory.ML" ^ ", " ^ htCode "TTop" ^ " in the .nbg surface language, and the defined type " ^ htCode "Unit" ^ (" in " ^ nameMKTD3 ^ "-system (not the proposition ") ^ htCode "True" ^ ("). Distinguished from " ^ nameMKTD1 ^ "-system's formula Verum ") ^ htCode (g_down_tack ^ " : Fm") ^ " (ASCII " ^ htCode "T" ^ ") and from the Boolean value " ^ htCode ("true : Bool") ^ ".")),
-   ("() : " ^ g_math_double_struck_digit_one),
-   [("void-type.html", ("Void Type " ^ g_math_double_struck_digit_zero ^ (" (" ^ nameMKTD3 ^ "-system)"))), ("top-const.html", ("Formula Verum " ^ g_down_tack ^ (" (" ^ nameMKTD1 ^ "-system)"))), ("bool-true.html", "Boolean Value true : Bool")]),
-
-  ("void-type.html", g_math_double_struck_digit_zero, "\\mathbf{0} \\; (\\mathsf{Void} \\;/\\; \\bot)", "Void Type (Empty Bottom Type)", ("Defined type (" ^ nameMKTD3 ^ " library: Empty := W Unit (fn _ => Unit))"), "Type",
-   (("Uninhabited empty / bottom type in " ^ nameMKTD3 ^ "-system (Unicode: ") ^ htCode g_math_double_struck_digit_zero ^ ", LaTeX: " ^ htCode "\\mathbf{0}" ^ " or " ^ htCode "\\mathsf{Void}" ^ " / " ^ htCode "\\bot" ^ ", Plain-text ASCII: " ^ htCode "Void" ^ ") with empty eliminator " ^ htCode "abort" ^ "."),
-   (htP (htStrong ("SML AST Constructor:") ^ " " ^ htCode "UVoid" ^ " in " ^ htCode "typetheory.ML" ^ ", " ^ htCode "TBottom" ^ " in the .nbg surface language, and the defined type " ^ htCode "Empty" ^ (" in " ^ nameMKTD3 ^ "-system (not the proposition ") ^ htCode "False" ^ ("). Distinguished from " ^ nameMKTD1 ^ "-system's formula Falsum ") ^ htCode (g_up_tack ^ " : Fm") ^ " (ASCII " ^ htCode "F" ^ ") and from the Boolean value " ^ htCode ("false : Bool") ^ ".")),
-   ("EmptyElim A : " ^ g_math_double_struck_digit_zero ^ " " ^ g_rightwards_arrow ^ " A for every large type A of level 0"),
-   [("unit-type.html", ("Unit Type " ^ g_math_double_struck_digit_one ^ (" (" ^ nameMKTD3 ^ "-system)"))), ("bot-const.html", ("Formula Falsum " ^ g_up_tack ^ (" (" ^ nameMKTD1 ^ "-system)"))), ("bool-false.html", "Boolean Value false : Bool")]),
 
   ("bool-true.html", "true", "\\mathsf{true}", "Boolean Truth Value (true : Bool)", ("Semantic Truth Value (metatheory; not a symbol of the " ^ nameMKTD1 ^ " or " ^ nameMKTD3 ^ " language)"), "Bool",
    ("Canonical truth value " ^ htCode ("true : Bool") ^ " (LaTeX: " ^ htCode "\\mathsf{true}" ^ ", Unicode/ASCII: " ^ htCode "true" ^ ") inhabiting the two-element Boolean type " ^ htCode "Bool" ^ "."),
@@ -491,12 +461,6 @@ val personal_symbol_pages : (string * string * string * string * string * string
    (htP (htStrong ("SML AST Constructor:") ^ " " ^ htCode ("HC (CpEpsClass of 'Class_Truth_FUNEX)") ^ " in " ^ htCode "Class_p" ^ " (" ^ htCode "typetheory.ML" ^ "). " ^ htStrong "Classification:" ^ " Binder.")),
    ("(" ^ g_there_exists ^ "(x:Class)" ^ g_math_bold_small_phi ^ "(x)) " ^ g_rightwards_arrow ^ " " ^ g_math_bold_small_phi ^ "(" ^ s_eps_class ^ "(x:Class)" ^ g_math_bold_small_phi ^ "(x))"),
    [rel_entry "axm_class_epsilon", rel_entry "thm_exists_via_class_epsilon", rel_entry "thm_forall_via_class_epsilon", ("eps-binder.html", ("Set Choice " ^ s_eps_set ^ " (CpEps)"))]),
-
-  ("lambda-binder.html", g_greek_small_lamda, "\\lambda", ("Function &amp; Family Abstraction Binder (" ^ g_greek_small_lamda ^ ", Class Lambda)"), "Binder (Function / Family Abstraction)", ("(Variable : A) " ^ g_multiplication_sign ^ " B(x) " ^ g_rightwards_arrow ^ " (" ^ g_greek_cap_pi ^ "(x:A), B(x))"),
-   ("Variable-binding abstraction operator " ^ htCode (g_greek_small_lamda ^ "(x:A). t(x)") ^ " constructing a class-family (") ^ ref_entry "thm_family_evaluation" ^ (") or dependent function in " ^ htCode (g_greek_cap_pi ^ "(x:A), B(x)") ^ " (") ^ ref_entry "thm_sigma_model" ^ ").",
-   htP (htStrong ("SML AST form:") ^ " class-family comprehension " ^ htCode ("{(x,s) | s sss t}") ^ " (Entry " ^ ref_entry "thm_family_evaluation" ^ "). " ^ htStrong "Classification:" ^ " Binder."),
-   ("(" ^ g_greek_small_lamda ^ "(x:Class). t(x))(a) = t(a)"),
-   [rel_entry "thm_family_evaluation", rel_entry "thm_dependent_product_abstraction"]),
 
   ("sigma-binder.html", g_greek_cap_sigma, "\\Sigma", ("Dependent Sum " ^ g_greek_cap_sigma ^ "(B) (Entry ") ^ ref_entry "def_dependent_sum" ^ ")", kind_unary_op, sig_unary_op,
    ("Class model of the dependent sum type: " ^ htCode (g_greek_cap_sigma ^ "(B) = {s | " ^ g_there_exists ^ "a " ^ g_there_exists ^ "b ((s = (a, b)) " ^ g_logical_and ^ " (a " ^ g_element_of ^ " Dom(B)) " ^ g_logical_and ^ " (b " ^ g_element_of ^ " B(a)))}") ^ ", the class of Dunaev pairs whose first coordinate is an index of B and whose second coordinate lies in the value of B at that index (Entry ") ^ ref_entry "def_dependent_sum" ^ ").",
@@ -842,18 +806,6 @@ val personal_symbol_pages : (string * string * string * string * string * string
    [("where-let.html", ("Implicit Let " ^ g_math_bold_small_phi ^ " where x = t")),
     ("explicit-substitution.html", ("Explicit Substitution " ^ g_math_bold_small_alpha ^ g_z_notation_left_image_bracket ^ "t/x" ^ g_z_notation_right_image_bracket)),
     ("binders.html", "Binders")]),
-  ("fst-op.html", "fst", "\\mathrm{fst}", "Dependent Pair First Projection Functional Symbol (fst, Entry " ^ ref_entry "thm_sigma_model" ^ ")", "Functional Symbol (Unary Projection Operator)", (g_greek_cap_sigma ^ "(x:A), B(x) " ^ g_rightwards_arrow ^ " A"),
-   ("First projection functional symbol " ^ htCode "fst(p)" ^ " for dependent pairs in " ^ htCode (g_greek_cap_sigma ^ "(x:A), B(x)") ^ "."),
-   (htPOpen ^ htStrong ("SML AST Constructor:") ^ " Projection on dependent sum " ^ htCode g_greek_cap_sigma ^ " (Entry ") ^ ref_entry "thm_sigma_model" ^ ") and Dunaev class-pair " ^ htCode "pr1" ^ " (Entry " ^ ref_entry "def_dunaev_ordered_pair" ^ ")." ^ htPClose,
-   "fst((a, b)) = a",
-   [("sigma-binder.html", ("Dependent Sum " ^ g_greek_cap_sigma ^ " (Entry ") ^ ref_entry "thm_sigma_model" ^ ")"), ("pr1-op.html", "Class-Pair First Projection pr1 (Entry " ^ ref_entry "def_first_projection" ^ ")")]),
-
-  ("snd-op.html", "snd", "\\mathrm{snd}", "Dependent Pair Second Projection Functional Symbol (snd, Entry " ^ ref_entry "thm_sigma_model" ^ ")", "Functional Symbol (Unary Projection Operator)", ("p : " ^ g_greek_cap_sigma ^ "(x:A), B(x) " ^ g_rightwards_arrow ^ " B(fst(p))"),
-   ("Second projection functional symbol " ^ htCode "snd(p)" ^ " for dependent pairs in " ^ htCode (g_greek_cap_sigma ^ "(x:A), B(x)") ^ "."),
-   (htPOpen ^ htStrong ("SML AST Constructor:") ^ " Projection on dependent sum " ^ htCode g_greek_cap_sigma ^ " (Entry ") ^ ref_entry "thm_sigma_model" ^ ") and Dunaev class-pair " ^ htCode "pr2" ^ " (Entry " ^ ref_entry "thm_dunaev_first_projection" ^ ")." ^ htPClose,
-   "snd((a, b)) = b",
-   [("sigma-binder.html", ("Dependent Sum " ^ g_greek_cap_sigma ^ " (Entry ") ^ ref_entry "thm_sigma_model" ^ ")"), ("pr2-op.html", "Class-Pair Second Projection pr2 (Entry " ^ ref_entry "def_second_projection" ^ ")")]),
-
   ("turnstile-derivability.html", g_right_tack, "\\vdash", "Derivability of a statement (Holds)", "Metatheoretic predicate", ("Stmt.Expression " ^ g_rightwards_arrow ^ " Fm"),
    ("Given a statement " ^ htCode example_sequent ^ ", " ^ htCode "Holds" ^ " asserts that its conclusion is derivable in its theory from its context."),
    htP (htCode "ApStmt" ^ " constructs the sequent from its three components. " ^
@@ -914,12 +866,6 @@ val personal_symbol_pages : (string * string * string * string * string * string
    (htP (htStrong ("SML AST Constructor:") ^ " " ^ htCode ("OpConstructor UTruth") ^ " (" ^ htCode "TTruth" ^ ") in " ^ htCode "typetheory.ML" ^ ". Because " ^ htCode "Bool" ^ " is a semantic type, it cannot contain free or bound variables; Greek formula metavariables always have sort " ^ htCode ("Fm = Bool.Expression") ^ ".")),
    (g_for_all ^ "(b : Bool)((b = " ^ g_down_tack ^ ") " ^ g_logical_or ^ " (b = " ^ g_up_tack ^ "))"),
    [rel_entry "thm_simple_conditional_true", rel_entry "thm_dependent_conditional_true", ("fm-sort.html", "Syntactic Formula Sort Fm")]),
-
-  ("prop-sort.html", "Prop", "\\mathsf{Prop}", ("Propositions-as-Types Universe (Prop, " ^ nameMKTD3 ^ "-system)"), "Conglomerate Types &amp; Sorts", ("Type Universe (" ^ nameMKTD3 ^ "-system Propositions-as-Types)"),
-   ("The propositions-as-types universe " ^ htCode "Prop" ^ (" in " ^ nameMKTD3 ^ "-system, where each proposition ") ^ htCode ("A : Prop") ^ " is a type whose inhabitants are proof terms " ^ htCode ("p : A") ^ "."),
-   (htP (htStrong "Semantics:" ^ (" In " ^ nameMKTD3 ^ "-system (") ^ htCode "mktd3/nbg/nbg_compiler.ML" ^ "), logical connectives and quantifiers construct dependent types in " ^ htCode "Prop" ^ ".")),
-   (g_greek_cap_pi ^ "(A : Prop), A " ^ g_rightwards_arrow ^ " A"),
-   [("bool-sort.html", "Semantic Truth-Value Type Bool"), ("fm-sort.html", "Syntactic Formula Sort Fm"), ("prf-sort.html", "Proof Sort Prf")]),
 
   ("lcewip-sort.html", "Term", "\\mathsf{Term}", "The sort of terms", "Metatheoretic AST Sorts", "Nullary sort",
    ("The nullary constructor UTerm denotes the sort " ^ htCode "Term" ^ ". Applying the expression-sort constructor to Term gives " ^ htCode "Term.Expression" ^ ", used for term syntax in " ^ htCode "mktd1/main/newchecker.ML" ^ " (such as " ^ htCode "[t@Term.Expression]" ^ " in quantifier instantiation schemas)."),
@@ -1079,7 +1025,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
 ];
 
 (* Kernel AST Constructor, Arguments, Binder Classification, and Minimal Defining Law Entry Matchers for Symbol Pages *)
-use "site/symbol_ontology_registry.ML";
+use "mktd1/site/symbol_ontology_registry.ML";
 
 fun symbol_page_kernel_metadata slug =
   SymbolOntologyRegistry.project_kernel_metadata slug;

@@ -1,5 +1,5 @@
 (* ========================================================================= *)
-(* set_theory_prover/program/site/symbol_ontology_registry.ML                     *)
+(* set_theory_prover/program/mktd1/site/symbol_ontology_registry.ML               *)
 (* Single-Source Algebraic Symbol Specification (SymbolSpec) &               *)
 (* Pure Projection Algorithms (Plan 1, GitLab #8076; Plan 3, GitLab #8078)   *)
 (*                                                                           *)

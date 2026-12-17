@@ -14,7 +14,7 @@ large Poly/ML jobs at once (4 GiB container limit).
 | Debug the site generators without reloading the MKTD1 kernel and library (development aid, never writes `generated/`) | `bash tools/heap_debug.sh save` once per kernel/library change, then `bash tools/heap_debug.sh gen [FILE.ML...]` (output in `build/heap/gen/`). The detached site run exports from such a state in its own clone, saved once per library fingerprint. |
 | Quick gate before committing kernel or library changes | `bash tools/verify_kernels.sh` |
 | Full MKTD1 load (every entry and proof) | `bash tools/verify_kernels.sh --full`, or `cd program && poly -q --maxheap 3300 --use mktd1/main/all.ML </dev/null` |
-| MKTD3 library, `.nbg` programs and bridge | `poly -q --maxheap 1500 --use program/mktd3/assistant.ML </dev/null` |
+| MKTD3 library, `.nbg` programs and bridge | `poly -q --maxheap 1500 --use program/bridge/assistant.ML </dev/null` |
 | Test NBGT | `python3 tests/test_nbgt_kernel.py` |
 | Test BASE | `python3 tests/test_base_kernel.py` |
 | Regenerate the website (`../obeliskproofassistant.github.io/`: `ZFCT/`, `NBGT/`, `MKTD1/`, `MKTD2/`, `MKTD3/`, `BASE/`, `ROCQ/`, `LEAN/` pages, `generated/` data) | `bash tools/export_site.sh [--heap STATE]`: runs `program/<system>/site/export_<SYSTEM>.ML` for every system in a process of its own with its own time limit, in parallel where the container has 8 GiB or more (below that one at a time), then publishes their pages in a fixed order, checks the links and certifies the reports. A system that fails does not stop the others (exit status 3). Do not edit sources while it runs. |
@@ -122,7 +122,7 @@ the rule of which folder may load which are in `program/README.md` (checked by
   `program/mktd3/library/verified_theorems.ML` loads `library_*.ML` (one file per subject, listed in
   `mktd3LibraryParts`) and checks every record at load time.
 - **MKTD3 front end:** `program/mktd3/nbg/nbg_kernel_bridge.ML` shares proof elaboration
-  between the CLI and `program/mktd3/assistant.ML`.
+  between the CLI and `program/bridge/assistant.ML`.
   It is untrusted: both the translated statement and its proof must pass
   `DependentTypeChecker`. Surface extraction retains resolved aliases, the
   declared formula and the theory level of each declaration. Unsupported

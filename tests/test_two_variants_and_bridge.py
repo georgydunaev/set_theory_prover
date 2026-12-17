@@ -12,8 +12,8 @@ import re
 import unittest
 
 REPO_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-V2_DIR = os.path.join(REPO_DIR, "program", "mktd3")
 BRIDGE_ML = os.path.join(REPO_DIR, "program", "bridge/variant_bridge.ML")
+ASSISTANT_ML = os.path.join(REPO_DIR, "program", "bridge/assistant.ML")
 
 
 class TestTwoVariantsAndBridge(unittest.TestCase):
@@ -22,7 +22,7 @@ class TestTwoVariantsAndBridge(unittest.TestCase):
         # [WHY] The layout and the READMEs are checked by tests/test_program_layout.py; this
         # test only needs the files it runs.
         for path in (os.path.join(REPO_DIR, "program", "bridge", "bridge_demo.ML"),
-                     os.path.join(V2_DIR, "assistant.ML"), BRIDGE_ML):
+                     ASSISTANT_ML, BRIDGE_ML):
             self.assertTrue(os.path.isfile(path), f"Missing required file: {path}")
 
     def test_variant1_MKTD1_assistant_polyml(self):
@@ -53,7 +53,7 @@ class TestTwoVariantsAndBridge(unittest.TestCase):
         self.assertEqual(m.group(3), m.group(4))
 
     def test_variant2_higher_order_assistant_polyml(self):
-        v2_ml = os.path.join(V2_DIR, "assistant.ML")
+        v2_ml = ASSISTANT_ML
         proc = subprocess.run(
             ["poly", "-q", "--use", v2_ml],
             input=b"",
@@ -109,7 +109,7 @@ class TestTwoVariantsAndBridge(unittest.TestCase):
             os.path.join(REPO_DIR, "program", "mktd1/site/MKTD1_html_generator.ML"),
             os.path.join(REPO_DIR, "program", "mktd3/nbg/nbg_compiler.ML"),
             os.path.join(REPO_DIR, "program", "mktd1/main/newchecker.ML"),
-            os.path.join(REPO_DIR, "program", "site/symbol_pages.ML"),
+            os.path.join(REPO_DIR, "program", "mktd1/site/symbol_pages.ML"),
             BRIDGE_ML,
         ]
         for path in gen_files:

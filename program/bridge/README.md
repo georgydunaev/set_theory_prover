@@ -1,5 +1,6 @@
 # bridge/
 
 Code that relates MKTD1 and MKTD3: `variant_bridge.ML` (translations between the two typed
-syntaxes) and `bridge_demo.ML` (its demonstrations, run by `tests/test_two_variants_and_bridge.py`).
+syntaxes), `bridge_demo.ML` (its demonstrations) and `assistant.ML` (a session with the MKTD3 kernel,
+library and `.nbg` front end, and the bridge). `tests/test_two_variants_and_bridge.py` runs both.
 May load: `shared/`, `mktd1/`, `mktd3/`.

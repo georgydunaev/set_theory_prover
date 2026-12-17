@@ -284,7 +284,7 @@ it is open; nothing is called "proved" before then (principle 4).
 1. `program/mktd1/site/MKTD1_html_generator.ML`: the outline loses the row "Metavar
    formula-metavariables" and the row "Param theory-wau". It gains the sorts `Fm` (codes) and
    `Theory` as binder annotations. Correct the signatures at their source, the symbol
-   registry `site/symbol_ontology_registry.ML`, not in the page:
+   registry `mktd1/site/symbol_ontology_registry.ML`, not in the page:
    - `quotation : A.Expression → A.Expression.Expression` (coding is `Enc`, a different row);
    - `antiquotation : A.Expression.Expression → A.Expression`;
    - `In : Class.Expression × Class.Expression → Fm`, and `class_comprehension : Variable × Fm

@@ -28,13 +28,6 @@ ALLOWED = {
     "experiments": {"shared", "mktd3"},
     "": None,                              # program/all_obelisk_modules.ML
 }
-# [WHY] Known crossings, each to be removed (ticket "remove the three layer exceptions"); no new
-# entry may be added here: move the code to the right layer instead.
-EXCEPTIONS = {
-    ("mktd1/site/MKTD1_html_generator.ML", "site/export_certificates_and_bundles.ML"),
-    ("mktd1/site/mktd1_symbol_index.ML", "site/symbol_pages.ML"),
-    ("mktd3/assistant.ML", "bridge/variant_bridge.ML"),
-}
 
 
 def folder(rel):
@@ -69,7 +62,7 @@ def violations():
         allowed = ALLOWED[src]
         for dep in sorted(loads(rel, files)):
             dst = folder(dep)
-            if allowed is None or dst == src or dst in allowed or (rel, dep) in EXCEPTIONS:
+            if allowed is None or dst == src or dst in allowed:
                 continue
             bad.append("%s loads %s (%s may not load %s)" % (rel, dep, src or "program/", dst))
     return bad
@@ -82,11 +75,6 @@ class ProgramLayout(unittest.TestCase):
 
     def test_each_folder_loads_only_what_it_may(self):
         self.assertEqual(violations(), [])
-
-    def test_exceptions_are_still_needed(self):
-        files = set(tracked())
-        stale = [e for e in EXCEPTIONS if e[0] not in files or e[1] not in loads(e[0], files)]
-        self.assertEqual(stale, [], "delete these entries of EXCEPTIONS")
 
     def test_each_system_has_a_readme(self):
         for system in ("nbgt", "base", "mktd1", "mktd2", "mktd3"):
