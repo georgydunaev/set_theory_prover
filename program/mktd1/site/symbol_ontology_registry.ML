@@ -478,11 +478,6 @@ fun raw_kernel_metadata slug =
          ("1. Bound variable x : Variable (type Class); 2. Matrix formula " ^ g_math_bold_small_phi ^ " : Fm"),
          ("YES " ^ g_em_dash ^ " Hilbert Choice over Classes, Term-Forming Binder (Syntactic Signature: (Variable : Class) " ^ g_multiplication_sign ^ " Fm " ^ g_rightwards_arrow ^ " Class.Expression)"),
          ["axm_class_epsilon"])
-    | "lambda-binder.html" =>
-        ((nameMKTD3 ^ ": Lam of string * Term * Term  [DependentSyntax.Term, dependent_syntax.ML]; " ^ nameMKTD1 ^ " has no lambda"),
-         "1. Domain type A : UCol; 2. Bound variable x : Variable; 3. Body term t(x)",
-         ("YES " ^ g_em_dash ^ " Function / Class-Family Abstraction Binder (Syntactic Signature: (Variable : A) " ^ g_multiplication_sign ^ " B.Expression " ^ g_rightwards_arrow ^ " (" ^ g_greek_cap_pi ^ "(x:A),B(x)).Expression)"),
-         ["thm_dependent_product_abstraction"])
     | "sigma-binder.html" =>
         ("Sigma_def_entry  [Defined Class/Type Constructor, foundations.ML / entries.ML (def_dependent_sum)]",
          "1. Set-and-class-valued family B : Family (or bound variable a : A and family B(a))",
@@ -913,11 +908,6 @@ fun raw_kernel_metadata slug =
          ("0-ary two-element semantic truth-value conglomerate Bool = {" ^ g_down_tack ^ ", " ^ g_up_tack ^ "}"),
          ("No " ^ g_em_dash ^ " Semantic Truth-Value Type (distinct from syntactic formula sort Fm = Bool.Expression)"),
          ["thm_simple_conditional_true", "thm_simple_conditional_false", "thm_dependent_conditional_true", "thm_dependent_conditional_false"])
-    | "prop-sort.html" =>
-        (("TProp  [in datatype Term, dependent_syntax.ML (" ^ nameMKTD3 ^ "-system)]"),
-         ("0-ary propositions-as-types universe Prop in " ^ nameMKTD3 ^ "-system"),
-         ("No " ^ g_em_dash ^ (" Constructive Propositions-as-Types Sort (" ^ nameMKTD3 ^ "-system)")),
-         ["axm_prop_weakening", "axm_prop_frege", "rul_modus_ponens"])
     | "bool-true.html" =>
         ("HP TpTop : Bool / true : Bool  [in datatype Truth_p, typetheory.ML]",
          "0-ary canonical true value of Bool",
@@ -1013,41 +1003,6 @@ fun raw_kernel_metadata slug =
          "0-ary constant denoting the empty hypothesis context [] : Ctx (or empty class list)",
          ("No " ^ g_em_dash ^ " 0-ary Context / List Constant (Syntactic Signature: Ctx)"),
          ["def_class_lists"])
-    | "func-arrow.html" =>
-        (("TArrow (A, B) / Pi (\"_\", A, B)  [in dependent_syntax.ML (" ^ nameMKTD3 ^ "-system)]"),
-         "1. Domain type A : Type; 2. Codomain type B : Type",
-         ("No " ^ g_em_dash ^ (" Binary Function-Space Type Constructor in " ^ nameMKTD3 ^ "-system (Syntactic Signature: Type ") ^ g_multiplication_sign ^ " Type " ^ g_rightwards_arrow ^ " Type)"),
-         ["def_function_space", "thm_dependent_product_characterization"])
-    | "type-iff.html" =>
-        (("Iff A B " ^ g_identical_to ^ " (A " ^ g_rightwards_arrow ^ " B) " ^ g_multiplication_sign ^ " (B " ^ g_rightwards_arrow ^ (" A)  [DefType in dependent_eval.ML (" ^ nameMKTD3 ^ "-system)]")),
-         "1. Left proposition A : Prop; 2. Right proposition B : Prop",
-         ("Yes " ^ g_em_dash ^ " defined constant Iff : Prop " ^ g_rightwards_arrow ^ " Prop " ^ g_rightwards_arrow ^ (" Prop in " ^ nameMKTD3 ^ "-system")),
-         ["thm_iff_conjunction"])
-    | "prod-type.html" =>
-        (("UBinaryProduct (A, B) / TProd (A, B)  [in typetheory.ML / dependent_syntax.ML (" ^ nameMKTD3 ^ "-system)]"),
-         "1. Left factor type A : Type; 2. Right factor type B : Type",
-         ("No " ^ g_em_dash ^ (" Binary Cartesian Product Type Constructor in " ^ nameMKTD3 ^ "-system (Syntactic Signature: Type ") ^ g_multiplication_sign ^ " Type " ^ g_rightwards_arrow ^ " Type)"),
-         ["thm_sigma_model"])
-    | "unit-type.html" =>
-        (("UUnit / Const \"True\"  [in typetheory.ML / dependent_syntax.ML (" ^ nameMKTD3 ^ "-system)]"),
-         ("0-ary canonical singleton/top type " ^ g_math_double_struck_digit_one ^ (" in " ^ nameMKTD3 ^ "-system")),
-         ("No " ^ g_em_dash ^ " 0-ary Constructive Unit Type Constant (" ^ g_math_double_struck_digit_one ^ " : Type)"),
-         ["axm_prop_verum"])
-    | "void-type.html" =>
-        (("UVoid / Const \"False\"  [in typetheory.ML / dependent_syntax.ML (" ^ nameMKTD3 ^ "-system)]"),
-         ("0-ary uninhabited empty/bottom type " ^ g_math_double_struck_digit_zero ^ (" in " ^ nameMKTD3 ^ "-system")),
-         ("No " ^ g_em_dash ^ " 0-ary Constructive Void Type Constant (" ^ g_math_double_struck_digit_zero ^ " : Type)"),
-         ["axm_prop_ex_falso"])
-    | "fst-op.html" =>
-        (("Fst of Term  [in datatype Term, dependent_syntax.ML (" ^ nameMKTD3 ^ "-system)]"),
-         ("1. Dependent pair p : " ^ g_greek_cap_sigma ^ "(x:A), B(x)"),
-         ("No " ^ g_em_dash ^ " Unary First-Projection Functional Symbol (Syntactic Signature: (" ^ g_greek_cap_sigma ^ "(x:A),B(x)).Expression " ^ g_rightwards_arrow ^ " A.Expression)"),
-         ["thm_sigma_model"])
-    | "snd-op.html" =>
-        (("Snd of Term  [in datatype Term, dependent_syntax.ML (" ^ nameMKTD3 ^ "-system)]"),
-         ("1. Dependent pair p : " ^ g_greek_cap_sigma ^ "(x:A), B(x)"),
-         ("No " ^ g_em_dash ^ " Unary Second-Projection Functional Symbol (Syntactic Signature: p : (" ^ g_greek_cap_sigma ^ "(x:A),B(x)).Expression " ^ g_rightwards_arrow ^ " B(fst(p)).Expression)"),
-         ["thm_sigma_model"])
     | "fresh-pred.html" =>
         ("HP (TpIFV / TpCtxIFV Negated Freshness Guard)  [in datatype Truth_p, typetheory.ML-772]",
          "1. Variable v : Variable; 2. Syntactic expression or context e : A.Expression",
@@ -1119,8 +1074,6 @@ fun raw_formation_rule_info lookup_formation_index slug =
             ("FormDescriptionBinder", mk_form_class_binder ("x", g_math_bold_small_phi, "Fm", ("(" ^ g_greek_small_epsilon ^ "(x : Class)" ^ g_math_bold_small_phi ^ ")"), "Class.Expression"))
         | "eps-class-binder.html" =>
             ("FormDescriptionBinder", mk_form_class_binder ("x", g_math_bold_small_phi, "Fm", ("(" ^ g_greek_lunate_epsilon_symbol ^ "(x : Class)" ^ g_math_bold_small_phi ^ ")"), "Class.Expression"))
-        | "lambda-binder.html" =>
-            ("FormDependentBinder", mk_form_typed_binder ("A", "Type", "x", "t", "B", ("(" ^ g_greek_small_lamda ^ "(x : A). t)"), ("(" ^ g_greek_cap_pi ^ "(x : A), B)")))
         | "sigma-binder.html" =>
             ("FormDependentBinder", mk_form_unary (("B", "Class.Expression"), (g_greek_cap_sigma ^ "(B)"), "Class.Expression"))
         | "pi-binder.html" =>
@@ -1181,10 +1134,6 @@ fun raw_formation_rule_info lookup_formation_index slug =
             ("FormUnaryClassOp", mk_form_unary (("L", "Class.Expression"), "pr1(L)", "Class.Expression"))
         | "pr2-op.html" =>
             ("FormUnaryClassOp", mk_form_unary (("L", "Class.Expression"), "pr2(L)", "Class.Expression"))
-        | "fst-op.html" =>
-            ("FormUnaryClassOp", mk_form_unary (("p", "Class.Expression"), "fst(p)", "Class.Expression"))
-        | "snd-op.html" =>
-            ("FormUnaryClassOp", mk_form_unary (("p", "Class.Expression"), "snd(p)", "Class.Expression"))
         | "transfinite-rec-op.html" =>
             ("FormUnaryClassOp", mk_form_unary (("G", "Class.Expression"), "TransfiniteRec(G)", "Class.Expression"))
         | "von-neumann-step-g-op.html" =>
@@ -1317,22 +1266,10 @@ fun raw_formation_rule_info lookup_formation_index slug =
             ("FormMetaHygiene", mk_form_unary (("u", "A.Expression.Expression"), (g_math_left_white_square_bracket ^ "u" ^ g_math_right_white_square_bracket), "A.Expression"))
         | "metalevel-brackets.html" =>
             ("FormMetaHygiene", mk_form_unary (("v", "Variable"), (g_left_white_curly_bracket ^ "v" ^ g_right_white_curly_bracket), "Variable"))
-        | "func-arrow.html" =>
-            ("FormTypeConstructor", mk_form_binary (("A", "Type"), ("B", "Type"), ("(A " ^ g_rightwards_arrow ^ " B)"), "Type"))
-        | "type-iff.html" =>
-            ("FormTypeConstructor", mk_form_binary (("A", "Type"), ("B", "Type"), ("(A " ^ g_left_right_arrow ^ " B)"), "Type"))
-        | "prod-type.html" =>
-            ("FormTypeConstructor", mk_form_binary (("A", "Type"), ("B", "Type"), ("(A " ^ g_multiplication_sign ^ " B)"), "Type"))
-        | "unit-type.html" =>
-            ("FormTypeConstructor", mk_form_nullary ("Unit", "Type"))
-        | "void-type.html" =>
-            ("FormTypeConstructor", mk_form_nullary ("Void", "Type"))
         (* Class and Type have separate MKTD1 and MKTD3 explanations.
            Their shared reference pages have no single formation judgment. *)
         | "bool-sort.html" =>
             ("FormTypeConstructor", mk_form_nullary ("Bool", "Type"))
-        | "prop-sort.html" =>
-            ("FormTypeConstructor", mk_form_nullary ("Prop", "Type"))
         | "bool-true.html" =>
             ("FormTypeConstructor", mk_form_nullary ("true", "Bool"))
         | "bool-false.html" =>
