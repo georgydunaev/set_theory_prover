@@ -233,7 +233,7 @@ struct
         Lam ("b", TClass,
           Lam ("hSSub", And (Ord (Var "a")) (And (Ord (Var "b")) (App (App (Const "StrictSub", Var "a"), Var "b"))),
             App (App (App (App ( App (Const "pst_ord_ssub_in_from_l1", cite thm_O5_ord_heredity []),
-                                 #proofProgram lem_ord_elem_linearity),
+                                 cite lem_ord_elem_linearity []),
                            Var "a"),
                       Var "b"),
                  Var "hSSub"))))
@@ -360,13 +360,25 @@ struct
     thm_O9_proper_on_instance
   ]
 
+  (* The context of a record's check, as VerifiedTheorems.citationContext: the library, then the records before it
+     in this order. So a proof cannot cite itself or a later record. *)
+  val inOrderOfCitation : TheoremRecord list =
+    List.take (allOrdinalTheorems, 8) @ [lem_ord_elem_linearity] @
+    List.take (List.drop (allOrdinalTheorems, 8), 3) @ [thm_O9_set_instance, thm_O9_proper_on_instance, thm_O12_burali_forti]
+  fun contextOf (th: TheoremRecord) : Context =
+    let
+      fun entry (r: TheoremRecord) = (#name r, #statement r)
+      fun earlier [] = raise Fail (#name th ^ " is not in inOrderOfCitation")
+        | earlier ((r: TheoremRecord) :: rest) = if #name r = #name th then [] else entry r :: earlier rest
+    in ordinalContext @ List.map entry allTheorems @ earlier inOrderOfCitation end
+
   (* Check each ordinal theorem individually with detailed reporting *)
   fun runVerification () : int * int * (string * string) list =
     let
       val total = List.length allOrdinalTheorems
       fun checkThm (th: TheoremRecord) : (string * bool * string) =
         let
-          val ok = (check ordinalContext (#proofProgram th) (#statement th); true)
+          val ok = (check (contextOf th) (#proofProgram th) (#statement th); true)
                    handle TypeError msg => false
                         | exn => false
         in
