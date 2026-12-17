@@ -116,7 +116,7 @@ annotation, whereas the latter is a constant symbol applied to class terms to fo
 Propositional connectives and quantifiers are encoded inside the term grammar
 (\sourcefile{program/mktd3/kernel/dependent_eval.ML}{program/mktd3/kernel/dependent\_eval.ML}):
 \begin{gather*}
-\top := \code{Const "True"},\qquad \bot := \code{Const "False"} := \Pi P{:}\Prop.\,P,\\
+\top := \code{Const "True"},\qquad \bot := \code{Const "False"},\\
 A\to B := \Pi\_{:}A.\,B,\qquad \neg A := A\to\bot,\qquad A\wedge B := \Sigma\_{:}A.\,B,\\
 A\vee B := \Pi C{:}\Prop.\,(A\to C)\to(B\to C)\to C\quad(C\notin\mathrm{FV}(A)\cup\mathrm{FV}(B)),\\
 \forall x{:}A.\,B := \Pi x{:}A.\,B,\qquad

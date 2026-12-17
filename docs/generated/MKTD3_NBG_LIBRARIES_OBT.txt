@@ -1,0 +1,233 @@
+GENERATED FILE - DO NOT EDIT BY HAND. Generator: tools/mktd3_library_to_obt.py
+The proofs of program/mktd3/nbg/nbg_*.ML, checked without the MKTD3 kernel by program/obt/obt_checker.ML from the rules in
+program/mktd3/theories/mktd3_types.obt and the definitions and axioms of the library.
+
+Not written as a theory file (67)
+
+  proofSingletonChoiceEq: NBGCompiler finds no formula for it
+  proofChoiceFromNonEmptyClass: elaboration: no elaboration rule for global_choice(x. (x in A))
+  proofCartesianProdIntro: Unknown constant: pst_dunaev_pair_set
+  proofInverseInvolutive: Unknown constant: pst_dunaev_pair_swap_set
+  proofBijectiveInverse: Unknown constant: pst_dunaev_pair_swap_set
+  proofRussellInjectsUniv: elaboration: no elaboration rule for limitation_of_size({ x | ((x in x) -> _|_) })
+  proofUnivInjectionImpliesNotSet: elaboration: no elaboration rule for limitation_of_size(X)
+  proofOmegaIsSet: elaboration: no elaboration rule for infinity_ax
+  proofZeroInOmega: elaboration: no elaboration rule for infinity_ax
+  proofOmegaSuccClosed: elaboration: no elaboration rule for infinity_ax
+  proofSuccPreservesOrdinal: Type mismatch:\n Expected: (Trans (SuccOrd alpha))\n Actual: (Pi (_y : Class) -> (Pi (hYInS : ((In _y) (Kappa (fn (_u : Class) => (Pi (C : Prop) -> (Pi (_ : (Pi (_ : ((In _u) alpha)) -> C)) -> (Pi (_ 
+  proofOrdinalInterIsOrdinal: Type mismatch:\n Expected: (Trans ((BinInter alpha) beta))\n Actual: (Pi (_y : Class) -> (Pi (hYinInter : ((In _y) (Kappa (fn (_u : Class) => (Sigma (_ : ((In _u) alpha)) * ((In _u) beta)))))) -> (Pi 
+  proofOrdinalTrichotomy: Unknown constant: pst_ordinal_trichotomy
+  proofOrdinalUnionSetIsOrdinal: Type mismatch:\n Expected: ((In y) (Kappa (fn (_x : Class) => (Pi (C : Prop) -> (Pi (_ : (Pi (_y : Class) -> (Pi (_ : (Sigma (_ : ((In _x) _y)) * ((In _y) S))) -> C))) -> C)))))\n Actual: ((In y) (Uni
+  proofOrdClassInWellOrdered: Unknown constant: pst_ordinal_trichotomy
+  proofBuraliFortiNotSet: Unknown constant: pst_ordinal_trichotomy
+  proofBuraliFortiProperClass: Unknown constant: pst_ordinal_trichotomy
+  proofTransfiniteInductionSchema: Unbound identifier: P
+  proofTransfiniteRecUniqueness: Unknown constant: pst_transfinite_recursion
+  proofOrdAddZeroRight: Unbound identifier: OrdAdd
+  proofOrdAddZeroLeft: Unbound identifier: OrdAdd
+  proofOrdAddSuccRight: Unbound identifier: OrdAdd
+  proofOrdAddLimitRight: Unbound identifier: OrdAdd
+  proofOrdAddIsOrdinal: Unbound identifier: OrdAdd
+  proofOrdAddAssociative: Unbound identifier: OrdAdd
+  proofOrdAddStrictMonotoneRight: Unbound identifier: OrdAdd
+  proofOrdAddWeakMonotoneLeft: Unbound identifier: OrdAdd
+  proofOrdAddNonCommutative: Unbound identifier: OrdAdd
+  proofOrdMulZeroRight: Unbound identifier: OrdMul
+  proofOrdMulZeroLeft: Unbound identifier: OrdMul
+  proofOrdMulOneRight: Unbound identifier: OrdMul
+  proofOrdMulOneLeft: Unbound identifier: OrdMul
+  proofOrdMulSuccRight: Unbound identifier: OrdMul
+  proofOrdMulLimitRight: Unbound identifier: OrdMul
+  proofOrdMulIsOrdinal: Unbound identifier: OrdMul
+  proofOrdMulAssociative: Unbound identifier: OrdMul
+  proofOrdMulLeftDistributive: Unbound identifier: OrdMul
+  proofOrdMulDistributiveLeft: Unbound identifier: OrdMul
+  proofOrdMulRightNonDistributive: Unbound identifier: OrdMul
+  proofOrdMulStrictMonotoneRight: Unbound identifier: OrdMul
+  proofOrdExpZeroRight: Unbound identifier: OrdExp
+  proofOrdExpSuccRight: Unbound identifier: OrdExp
+  proofOrdExpLimitRight: Unbound identifier: OrdExp
+  proofOrdExpIsOrdinal: Unbound identifier: OrdExp
+  proofOrdExpAddExponent: Unbound identifier: OrdExp
+  proofOrdExpMulExponent: Unbound identifier: OrdExp
+  proofOrdExpNormal: Unbound identifier: OrdExp
+  proofNormalFunctionMonotone: Unknown constant: pst_normal_function_monotone
+  proofNormalFunctionFixedPoint: Unknown constant: pst_normal_function_fixed_point
+  proofOrdExpStrictMonotoneRight: Unbound identifier: OrdExp
+  proofSingletonElimEq: Type mismatch:\n Expected: ((In u) (Kappa (fn (v : Class) => (Id Class v x))))\n Actual: ((In u) (Singleton x))
+  proofInterIdemp: Type mismatch:\n Expected: ((In x) (Kappa (fn (_u : Class) => (Sigma (_ : ((In _u) A)) * ((In _u) A)))))\n Actual: ((In x) ((BinInter A) A))
+  proofUnionIdemp: Type mismatch:\n Expected: ((In x) (Kappa (fn (_u : Class) => (Pi (C : Prop) -> (Pi (_ : (Pi (_ : ((In _u) A)) -> C)) -> (Pi (_ : (Pi (_ : ((In _u) A)) -> C)) -> C))))))\n Actual: ((In x) ((BinUnion A
+  proofInterSubLeft: Type mismatch:\n Expected: ((In z) (Kappa (fn (_u : Class) => (Sigma (_ : ((In _u) A)) * ((In _u) B)))))\n Actual: ((In z) ((BinInter A) B))
+  proofInterSubRight: Type mismatch:\n Expected: ((In z) (Kappa (fn (_u : Class) => (Sigma (_ : ((In _u) A)) * ((In _u) B)))))\n Actual: ((In z) ((BinInter A) B))
+  proofUnionSubLeft: Type mismatch:\n Expected: ((In z) ((BinUnion A) B))\n Actual: ((In z) (Kappa (fn (_u : Class) => (Pi (C : Prop) -> (Pi (_ : (Pi (_ : ((In _u) A)) -> C)) -> (Pi (_ : (Pi (_ : ((In _u) B)) -> C)) -> C)
+  proofUnionSubRight: Type mismatch:\n Expected: ((In z) ((BinUnion A) B))\n Actual: ((In z) (Kappa (fn (_u : Class) => (Pi (C : Prop) -> (Pi (_ : (Pi (_ : ((In _u) A)) -> C)) -> (Pi (_ : (Pi (_ : ((In _u) B)) -> C)) -> C)
+  proofInterEmptyRight: Type mismatch:\n Expected: ((In x) (Kappa (fn (_u : Class) => (Sigma (_ : ((In _u) A)) * ((In _u) EmptySet)))))\n Actual: ((In x) ((BinInter A) EmptySet))
+  proofUnionEmptyRight: Type mismatch:\n Expected: ((In x) (Kappa (fn (_u : Class) => (Pi (C : Prop) -> (Pi (_ : (Pi (_ : ((In _u) A)) -> C)) -> (Pi (_ : (Pi (_ : ((In _u) EmptySet)) -> C)) -> C))))))\n Actual: ((In x) ((Bin
+  proofInterComm: Type mismatch:\n Expected: ((In x) (Kappa (fn (_u : Class) => (Sigma (_ : ((In _u) A)) * ((In _u) B)))))\n Actual: ((In x) ((BinInter A) B))
+  proofUnionComm: Type mismatch:\n Expected: ((In x) (Kappa (fn (_u : Class) => (Pi (C : Prop) -> (Pi (_ : (Pi (_ : ((In _u) A)) -> C)) -> (Pi (_ : (Pi (_ : ((In _u) B)) -> C)) -> C))))))\n Actual: ((In x) ((BinUnion A
+  proofInterEmptyLeft: Type mismatch:\n Expected: ((In x) (Kappa (fn (_u : Class) => (Sigma (_ : ((In _u) EmptySet)) * ((In _u) A)))))\n Actual: ((In x) ((BinInter EmptySet) A))
+  proofUnionEmptyLeft: Type mismatch:\n Expected: ((In x) (Kappa (fn (_u : Class) => (Pi (C : Prop) -> (Pi (_ : (Pi (_ : ((In _u) EmptySet)) -> C)) -> (Pi (_ : (Pi (_ : ((In _u) A)) -> C)) -> C))))))\n Actual: ((In x) ((Bin
+  proofInterSubBoth: Type mismatch:\n Expected: ((In z) ((BinInter A) B))\n Actual: ((In z) (Kappa (fn (_u : Class) => (Sigma (_ : ((In _u) A)) * ((In _u) B)))))
+  proofUnionSubBoth: Type mismatch:\n Expected: ((In z) (Kappa (fn (_u : Class) => (Pi (C : Prop) -> (Pi (_ : (Pi (_ : ((In _u) A)) -> C)) -> (Pi (_ : (Pi (_ : ((In _u) B)) -> C)) -> C))))))\n Actual: ((In z) ((BinUnion A
+  proofInterUnionAbsorb: Type mismatch:\n Expected: ((In x) (Kappa (fn (_u : Class) => (Sigma (_ : ((In _u) A)) * ((In _u) ((BinUnion A) B))))))\n Actual: ((In x) ((BinInter A) ((BinUnion A) B)))
+  proofUnionInterAbsorb: Type mismatch:\n Expected: ((In x) (Kappa (fn (_u : Class) => (Pi (C : Prop) -> (Pi (_ : (Pi (_ : ((In _u) A)) -> C)) -> (Pi (_ : (Pi (_ : ((In _u) ((BinInter A) B))) -> C)) -> C))))))\n Actual: ((In 
+
+Written, not accepted (4)
+
+  theorem proofIdMapIsClassBij: gave up after 100000 steps
+  theorem proofCanonProjIsClassMap: gave up after 100000 steps
+  theorem proofCanonProjIsClassSurj: gave up after 100000 steps
+  theorem proofInducedMapFactorizationElim: gave up after 100000 steps
+
+Proved (150)
+
+  proofRussellClassNotSet
+  proofEmptyClassNoElements
+  proofEmptySetSubclass
+  proofUniversalClassChar
+  proofBinInterComm
+  proofBinUnionComm
+  proofEqSym
+  proofEqTrans
+  proofQuantifierSwap
+  proofDOPairProjections
+  proofCantorDiagonal
+  proofSelfInSingleton
+  proofSelfInSucc
+  proofSubSucc
+  proofRussellProper
+  proofSubclassAntisym
+  proofEmptySetUnique
+  proofBinInterSubLeft
+  proofBinInterSubRight
+  proofBinUnionSubLeft
+  proofIdMapPairIntro
+  proofIdMapPairElim
+  proofIdMapRelBetween
+  proofIdMapSingleValued
+  proofIdMapInjective
+  proofIdMapTotal
+  proofIdMapSurjective
+  proofIdMapIsClassMap
+  proofMapApplyEq
+  proofCompRelBetween
+  proofCompSingleValued
+  proofCompTotal
+  proofCompIsClassMap
+  proofCompPreservesInj
+  proofCompPreservesSurj
+  proofSingleValuedToInjectiveInv
+  proofConverseRelBetween
+  proofCompLeftInverseElim
+  proofCompRightInverseElim
+  proofCompLeftInverseIntro
+  proofCompRightInverseIntro
+  proofSharedRightEndpointEq
+  proofSharedLeftEndpointEq
+  proofSubclassTrans
+  proofSingleValuedElim
+  proofInjectiveRelElim
+  proofSingleValuedComp
+  proofInjectiveComp
+  proofBijectiveElimSV
+  proofBijectiveElimInj
+  proofBijectiveElimSurj
+  proofCartesianProdElimLeft
+  proofCartesianProdElimRight
+  proofPartialOrderRelBetween
+  proofPartialOrderRefl
+  proofPartialOrderAntisym
+  proofPartialOrderTrans
+  proofStrictPartialOrderIrrefl
+  proofStrictPartialOrderTrans
+  proofStrictPartialOrderAsym
+  proofLinearOrderIsPartialOrder
+  proofLinearOrderTrichotomy
+  proofChainTotality
+  proofLinearOrderSubclassIsChain
+  proofLeastIsMinimal
+  proofGreatestIsMaximal
+  proofLeastUnique
+  proofGreatestUnique
+  proofSupremumUnique
+  proofInfimumUnique
+  proofGreatestIsSupremum
+  proofLeastIsInfimum
+  proofStrictMinInSubclass
+  proofStrictMinNotRel
+  proofWellOrderIsStrictLinear
+  proofWellOrderIsWellFounded
+  proofWellOrderNonEmptyHasMin
+  proofInitialSegmentMemberIntro
+  proofInitialSegmentMemberElim
+  proofInitialSegmentIsSubclass
+  proofInitialSegmentDownwardClosed
+  proofInitialSegmentIrreflSelf
+  proofInitialSegmentMonotone
+  proofEmptyIsTransitive
+  proofSuccPreservesTrans
+  proofEmptyIsOrdinal
+  proofOrdinalElementIsOrdinal
+  proofOrdClassTransitive
+  proofOrdClassElementsAreOrdinals
+  proofOrdinalCases
+  proofSubRefl
+  proofSelfInPower
+  proofPowerElimSub
+  proofPowerIntroSub
+  proofEmptyInPower
+  proofEquivRelEndpoints
+  proofEquivRefl
+  proofEquivSym
+  proofEquivTrans
+  proofEquivClassMemberIntro
+  proofEquivClassMemberElim
+  proofEquivClassSelfMember
+  proofEquivClassSubset
+  proofEquivToClassSub
+  proofEquivToClassEq
+  proofClassEqToEquiv
+  proofDisjointOrEqualWitness
+  proofEquivClassInPower
+  proofCanonProjPairIntro
+  proofCanonProjPairElim
+  proofCanonProjSingleValued
+  proofCanonProjTotal
+  proofCanonProjRelBetween
+  proofInducedMapPairIntro
+  proofInducedMapPairElim
+  proofInducedMapRelBetween
+  proofInducedMapSingleValued
+  proofInducedMapTotal
+  proofInducedMapIsClassMap
+  proofInducedMapFactorizationIntro
+  proofNoSelfMembership
+  proofNoTwoCycle
+  proofUniversalClassNotSet
+  proofMembershipIrrefl
+  proofMembershipAsym
+  proofConverseIntro
+  proofConversePairElim
+  proofRestrictPairIntro
+  proofRestrictPairElim
+  proofRestrictDomain
+  proofRestrictSubclass
+  proofImageIntro
+  proofImageElim
+  proofImageMonotone
+  proofCompPairIntro
+  proofCompPairElim
+  proofConverseInvolutiveElim
+  proofConverseInvolutiveIntro
+  proofConverseInvolutiveIff
+  proofInjectiveToSingleValuedInv
+  proofSingleValuedInvRelToInjective
+  proofSingleValuedInvIffInjective
+  proofCompConversePairElim
+  proofCompConverseIntro
+  proofCompConverseFromInverses
+  proofSubTrans
+  proofDiffExcludesRight
+  proofDiffSubclassLeft
+  proofDOPairCongruence
+  proofDOPairInjectivity

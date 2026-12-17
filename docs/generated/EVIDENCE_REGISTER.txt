@@ -26,7 +26,7 @@ Named, not checked: read the section. Each system's rows follow.
 System  Rows  In rules  In models  In soundness  Lean  Tests
 NBGT      33        33         27            27      0      2
 BASE      20        20         20            20      0      1
-MKTD1     65        65         49            46     25     31
+MKTD1     65        65         61            60     25     31
 MKTD3     37        37         37            37     21     37
 
 NBGT kernel axioms and rules (program/nbgt/nbgt_kernel.ML)
@@ -583,8 +583,8 @@ ZetaClassAx  [core]
   Library: let_subst.ML
 KernelDef  [core, or an unchecked postulate (decided per definition)]
   Spec:    Definitions, conditionals, citations, and conservativity
-  Model:   The set-theoretic model (V\_kappa, P(V\_kappa))
-  Soundness: not named individually
+  Model:   The set-theoretic model (V\_kappa, P(V\_kappa)); Soundness and conditional relative consistency
+  Soundness: Soundness and conditional relative consistency
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -592,8 +592,8 @@ KernelDef  [core, or an unchecked postulate (decided per definition)]
   Library: class_preuniverses.ML, def_generators.ML, eq_subst.ML, guarded_definitions.ML, omega_cardinal.ML, universal_class_tightness.ML, universe_definitions.ML
 Weakening  [core]
   Spec:    Judgements, contexts, and proof trees; Structural and propositional sequent rules
-  Model:   not named in the models paper
-  Soundness: not named individually
+  Model:   Soundness and conditional relative consistency
+  Soundness: Soundness and conditional relative consistency
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.weak
   Recheck: none yet
   Self:    none yet
@@ -610,8 +610,8 @@ Weak  [core]
   Library: class_equality.ML, def_generators.ML, eq_subst.ML, foundations.ML, guarded_definitions.ML, let_subst.ML, seq_kit_base.ML, universe_definitions.ML
 InCtx  [core]
   Spec:    Judgements, contexts, and proof trees; Structural and propositional sequent rules
-  Model:   not named in the models paper
-  Soundness: not named individually
+  Model:   Soundness and conditional relative consistency
+  Soundness: Soundness and conditional relative consistency
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.ident
   Recheck: none yet
   Self:    none yet
@@ -772,8 +772,8 @@ Cut  [core]
   Library: none
 And1L  [core]
   Spec:    Structural and propositional sequent rules
-  Model:   not named in the models paper
-  Soundness: not named individually
+  Model:   Soundness and conditional relative consistency
+  Soundness: Soundness and conditional relative consistency
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.andL
   Recheck: none yet
   Self:    none yet
@@ -781,8 +781,8 @@ And1L  [core]
   Library: none
 And2L  [core]
   Spec:    Structural and propositional sequent rules
-  Model:   not named in the models paper
-  Soundness: not named individually
+  Model:   Soundness and conditional relative consistency
+  Soundness: Soundness and conditional relative consistency
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.andL
   Recheck: none yet
   Self:    none yet
@@ -790,8 +790,8 @@ And2L  [core]
   Library: none
 AndR  [core]
   Spec:    Structural and propositional sequent rules
-  Model:   not named in the models paper
-  Soundness: not named individually
+  Model:   Soundness and conditional relative consistency
+  Soundness: Soundness and conditional relative consistency
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.andR
   Recheck: none yet
   Self:    none yet
@@ -799,8 +799,8 @@ AndR  [core]
   Library: class_equality.ML, eq_subst.ML, let_subst.ML, seq_kit_base.ML, universe_definitions.ML
 Or1R  [core]
   Spec:    Structural and propositional sequent rules
-  Model:   not named in the models paper
-  Soundness: not named individually
+  Model:   Soundness and conditional relative consistency
+  Soundness: Soundness and conditional relative consistency
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.or
   Recheck: none yet
   Self:    none yet
@@ -808,8 +808,8 @@ Or1R  [core]
   Library: eq_subst.ML, seq_kit_base.ML, universe_definitions.ML
 Or2R  [core]
   Spec:    Structural and propositional sequent rules
-  Model:   not named in the models paper
-  Soundness: not named individually
+  Model:   Soundness and conditional relative consistency
+  Soundness: Soundness and conditional relative consistency
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.or
   Recheck: none yet
   Self:    none yet
@@ -817,8 +817,8 @@ Or2R  [core]
   Library: eq_subst.ML, seq_kit_base.ML, universe_definitions.ML
 OrL  [core]
   Spec:    Structural and propositional sequent rules
-  Model:   not named in the models paper
-  Soundness: not named individually
+  Model:   Soundness and conditional relative consistency
+  Soundness: Soundness and conditional relative consistency
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.orL
   Recheck: none yet
   Self:    none yet
@@ -826,8 +826,8 @@ OrL  [core]
   Library: eq_subst.ML, universe_definitions.ML
 ImplL  [core]
   Spec:    Structural and propositional sequent rules
-  Model:   not named in the models paper
-  Soundness: not named individually
+  Model:   Soundness and conditional relative consistency
+  Soundness: Soundness and conditional relative consistency
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.impL
   Recheck: none yet
   Self:    none yet
@@ -844,8 +844,8 @@ ImplR  [core]
   Library: class_equality.ML, def_generators.ML, eq_subst.ML, foundations.ML, guarded_definitions.ML, let_subst.ML, seq_kit_base.ML, universe_definitions.ML
 NegL  [core]
   Spec:    Structural and propositional sequent rules
-  Model:   not named in the models paper
-  Soundness: not named individually
+  Model:   Soundness and conditional relative consistency
+  Soundness: Soundness and conditional relative consistency
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.negL
   Recheck: none yet
   Self:    none yet
@@ -853,8 +853,8 @@ NegL  [core]
   Library: eq_subst.ML
 NegR  [core]
   Spec:    Structural and propositional sequent rules
-  Model:   not named in the models paper
-  Soundness: not named individually
+  Model:   Soundness and conditional relative consistency
+  Soundness: Soundness and conditional relative consistency
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.negR
   Recheck: none yet
   Self:    none yet
@@ -898,8 +898,8 @@ ExisL  [core]
   Library: entry_proofs.ML, eq_subst.ML, let_subst.ML, seq_kit_base.ML, universe_definitions.ML
 ComprElimAx  [core]
   Spec:    Class-theory axioms and extension rules
-  Model:   The set-theoretic model (V\_kappa, P(V\_kappa))
-  Soundness: The set-theoretic model (V\_kappa, P(V\_kappa))
+  Model:   The set-theoretic model (V\_kappa, P(V\_kappa)); Soundness and conditional relative consistency
+  Soundness: The set-theoretic model (V\_kappa, P(V\_kappa)); Soundness and conditional relative consistency
   Lean:    formal/lean/ObeliskModels/MKTD1/MK.lean MKAx.compr (object-level bodies only)
   Recheck: none yet
   Self:    none yet
@@ -907,8 +907,8 @@ ComprElimAx  [core]
   Library: none
 ComprIntroAx  [core]
   Spec:    Class-theory axioms and extension rules
-  Model:   The set-theoretic model (V\_kappa, P(V\_kappa))
-  Soundness: The set-theoretic model (V\_kappa, P(V\_kappa))
+  Model:   The set-theoretic model (V\_kappa, P(V\_kappa)); Soundness and conditional relative consistency
+  Soundness: The set-theoretic model (V\_kappa, P(V\_kappa)); Soundness and conditional relative consistency
   Lean:    formal/lean/ObeliskModels/MKTD1/MK.lean MKAx.compr (object-level bodies only)
   Recheck: none yet
   Self:    none yet
@@ -985,7 +985,7 @@ EpsChoiceAx  [core]
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
-  Library: card_order_choice.ML, epsilon_quantifiers.ML, limit_recursion_approximation.ML, m_type_corecursion.ML, set_images.ML, von_neumann_stages.ML
+  Library: card_order_choice.ML, epsilon_quantifiers.ML, limit_recursion_approximation.ML, m_type_corecursion.ML, set_images.ML, von_neumann_stages.ML, w_type_recursion.ML
 EpsClassAx  [principle: Class epsilon]
   Spec:    Class-theory axioms and extension rules
   Model:   Admissible structures; The set-theoretic model (V\_kappa, P(V\_kappa))
@@ -1033,8 +1033,8 @@ IffIntro  [core]
   Library: def_generators.ML, entry_proofs.ML
 BinderDef  [core]
   Spec:    Definitions, conditionals, citations, and conservativity
-  Model:   The set-theoretic model (V\_kappa, P(V\_kappa))
-  Soundness: not named individually
+  Model:   The set-theoretic model (V\_kappa, P(V\_kappa)); Soundness and conditional relative consistency
+  Soundness: Soundness and conditional relative consistency
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -1057,7 +1057,7 @@ OmegaSetAx  [core]
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
-  Library: entry_proofs.ML, omega_cardinal.ML, universe_definitions.ML
+  Library: cardinal_aleph_powers.ML, entry_proofs.ML, m_type_corecursion.ML, omega_cardinal.ML, universe_definitions.ML
 Thm  [core]
   Spec:    Definitions, conditionals, citations, and conservativity; Reflection, theory transfer, and unchecked postulates
   Model:   Soundness and conditional relative consistency
@@ -1087,8 +1087,8 @@ Slot  [core]
   Library: none
 ReflDec  [principle: Syntactic predicates inside formulas]
   Spec:    Class-theory axioms and extension rules
-  Model:   not named in the models paper
-  Soundness: not named individually
+  Model:   Soundness and conditional relative consistency
+  Soundness: Soundness and conditional relative consistency
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -1295,7 +1295,7 @@ TNat  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.nat
   Recheck: none yet
   Self:    none yet
-  Tests:   slices ad, ae, ag, ah, ai, aj, al, am, ao, ap, e, p
+  Tests:   slices ad, ae, ag, ah, ai, aj, al, am, ao, ap, e, j, p
   Library: library_base.ML, peano_inductive_recursion.ML
 Var  [term former]
   Spec:    Signatures, contexts, and bidirectional typing rules
@@ -1322,7 +1322,7 @@ NatLit  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.lit
   Recheck: none yet
   Self:    none yet
-  Tests:   slices ad, ae, af, ag, ah, ai, aj, al, am, e, p, w
+  Tests:   slices ad, ae, af, ag, ah, ai, aj, al, am, e, j, p, w
   Library: library_base.ML, peano_inductive_recursion.ML
 Succ  [term former]
   Spec:    Inductive data types, W-types, and identity transport
@@ -1358,7 +1358,7 @@ Id  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.id
   Recheck: none yet
   Self:    none yet
-  Tests:   slices ad, ae, ag, ah, ai, al, am, ap, e, p, r, s
+  Tests:   slices ad, ae, ag, ah, ai, al, am, ap, e, j, p, r, s
   Library: demo_types.ML, library_base.ML, peano_inductive_recursion.ML
 Lam  [term former]
   Spec:    Signatures, contexts, and bidirectional typing rules
@@ -1385,7 +1385,7 @@ Pair  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.pair
   Recheck: none yet
   Self:    none yet
-  Tests:   slices ac, ag, ah, al, p, r, s, x
+  Tests:   slices ac, ag, ah, al, j, p, r, s, x
   Library: library_base.ML, ordinal_theorems.ML
 Fst  [term former]
   Spec:    Signatures, contexts, and bidirectional typing rules

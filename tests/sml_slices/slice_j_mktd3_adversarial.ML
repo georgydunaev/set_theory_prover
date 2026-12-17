@@ -32,6 +32,9 @@ struct
        fn () => checks (Lam ("h", F, Var "h"), Pi ("_", F, Pi ("P", TProp, Var "P")))),
     ("false_intro needs a proof of every proposition",
        fn () => checks (App (Const "false_intro", Lam ("P", TProp, Var "P")), F)),
+    ("false_elim cannot be declared with another type",
+       fn () => (DependentTypeChecker.check [("false_elim", Pi ("P", TProp, Pi ("_", TNat, Var "P")))] (NatLit 0) TNat; true)
+                handle DependentTypeChecker.TypeError _ => false),
     ("a variable of type Prop is not a proof of every proposition",
        fn () => checks (Lam ("P", TProp, Var "P"), Pi ("P", TProp, Var "P"))),
     ("refl x is not a proof of x = y",

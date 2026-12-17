@@ -131,12 +131,8 @@ struct
        Prop-valued (In x y : Prop), and True / False are the only truth constants (top and
        bottom).  The lower-case true / false, used only to write atoms as Id(Prop, a, true),
        were removed on 2026-11-24 (docs/reference/models/mktd3_model.tex, M1). *)
-    ("True", TProp),
-    (* [WHY] False is a type with one constructor and an eliminator, not a name for (Pi (P : Prop) -> P): a proof
-       of False is used only where false_elim is written. Computation: DependentEval.iotaStep. *)
-    ("False", TProp),
-    ("false_intro", Pi ("_", Pi ("P", TProp, Var "P"), Const "False")),
-    ("false_elim", Pi ("P", TProp, Pi ("_", Const "False", Var "P"))),
+    ("True", TProp)
+    ] @ DependentTypeChecker.falseRules @ [
     ("EmptySet", TClass),
     ("V", TClass),
     ("omega", TClass),

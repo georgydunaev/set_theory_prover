@@ -220,7 +220,7 @@ struct
           TreeRec (a, p, l, b, x)), TreeRec (a, p, l, b, y)))
     (* [WHY] False is a type of its own, not a name for (Pi (P : Prop) -> P): one constructor,
        false_intro : (Pi (P : Prop) -> P) -> False, and the eliminator false_elim : Pi (P : Prop) -> False -> P.
-       Their types are in library_base.ML; this is the computation rule. *)
+       Their types are DependentTypeChecker.falseRules; this is the computation rule. *)
     | App (App (Const "false_elim", goal), App (Const "false_intro", f)) => SOME (App (f, goal))
     | _ => NONE
 

@@ -101,6 +101,13 @@ explicit let-ascription to its unfolded conjunction, as in `thm_pi_family_model_
 comparison are typed and `Fst p` is made only there. Uniqueness for the inductive types and for the existential is not
 part of conversion. Slice j has accepted and rejected cases.
 
+## The type False
+
+`falseRules` holds the types of `False`, `false_intro` and `false_elim`; `lookupConst` knows them in every context, and
+a context that declares one of them with another type is rejected, as for `fst` and `snd`. The computation rule
+`false_elim P (false_intro f) = f P` is in `DependentEval.iotaStep`. `False` is in no definition, so conversion never
+replaces it by `Pi (P : Prop) -> P`. Slice j has accepted and rejected cases.
+
 ## Executable natural-number fragment (2026-12-03)
 
 Slice ad checks literal/successor conversion, NatRec on zero and positive

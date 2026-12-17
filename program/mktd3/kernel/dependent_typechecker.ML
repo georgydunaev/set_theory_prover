@@ -37,7 +37,23 @@ struct
     if projectionName name then
       raise TypeError ("Reserved projection constant: " ^ name)
     else ()
-  fun projectionSignature ctx = List.app (fn (name, _) => declarationName name) ctx
+
+  (* The type False: its formation, its one constructor and its eliminator. The computation rule is in
+     DependentEval.iotaStep.
+     [WHY] They are known in every context, and a context may declare them only with these types: with
+     another type for false_elim, the computation rule would give a term of another type (as for fst, snd). *)
+  val falseRules : Context = [
+    ("False", TProp),
+    ("false_intro", Pi ("_", Pi ("P", TProp, Var "P"), Const "False")),
+    ("false_elim", Pi ("P", TProp, Pi ("_", Const "False", Var "P")))
+  ]
+  fun falseRule name = Option.map #2 (List.find (fn (n, _) => n = name) falseRules)
+  fun declared (name, ty) =
+    (declarationName name;
+     case falseRule name of
+         SOME ty' => if ty = ty' then () else raise TypeError ("A rule of False declared with another type: " ^ name)
+       | NONE => ())
+  fun projectionSignature ctx = List.app declared ctx
 
   fun lookup (ctx: Context) (x: string) : Term =
     case List.find (fn (v, _) => v = x) ctx of
@@ -47,7 +63,9 @@ struct
   (* [WHY] Constants resolve only in the signature supplied at the public entry
      point. Local binders extend a separate variable context, never this list. *)
   fun lookupConst (signatureCtx: Context) (c: string) : Term =
-    case List.foldl (fn ((v, ty), acc) => if v = c then SOME ty else acc) NONE signatureCtx of
+    case (case falseRule c of
+            NONE => List.foldl (fn ((v, ty), acc) => if v = c then SOME ty else acc) NONE signatureCtx
+          | known => known) of
       SOME ty => ty
     | NONE => raise TypeError ("Unknown constant: " ^ c)
 
@@ -841,7 +859,7 @@ struct
     case d of
       ValDecl (name, ty, expr) =>
         let
-          val _ = declarationName name
+          val _ = declared (name, ty)
           val _ = sortOf ctx ty
           val _ = check ctx expr ty
         in
@@ -853,6 +871,7 @@ struct
           val _ = declarationName name
           (* Construct dependent Pi type from parameters *)
           val fullTy = List.foldr (fn ((p, pty), acc) => Pi (p, pty, acc)) retTy params
+          val _ = declared (name, fullTy)
           val _ = sortOf ctx fullTy
           val fullBody = List.foldr (fn ((p, pty), acc) => Lam (p, pty, acc)) body params
           val _ = check ctx fullBody fullTy
@@ -870,6 +889,7 @@ struct
              ordinary term; building a raw bodyCtx would expose locals as constants. *)
           val fullBody = List.foldr (fn ((p, pty), acc) => Lam (p, pty, acc)) body params
           val fullTy = infer ctx fullBody
+          val _ = declared (name, fullTy)
           fun requireSort [] result =
                 (case eval [] result of Universe _ => () | SmallUniverse _ => () | TProp => ()
                  | _ => raise TypeError "TypeDecl body is not a type")
@@ -898,7 +918,7 @@ struct
                 then (name, "declared twice") :: acc
                 else acc
               val acc2 =
-                (declarationName name; ignore (sortOf (List.rev prev) ty); acc1)
+                (declared (name, ty); ignore (sortOf (List.rev prev) ty); acc1)
                 handle TypeError msg => (name, msg) :: acc1
             in
               go ((name, ty) :: prev, rest, acc2)

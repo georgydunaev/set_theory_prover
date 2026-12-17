@@ -5,7 +5,7 @@ Regenerate: cd /botworkspace/set_theory_prover && poly -q --maxheap 1500 --use t
 
 Theorem records: 373 (Derived 320, Definitional 46, Axiomatic 7)
 Derived theorems using no postulate at all: 178 of 320
-Postulates (ax_/def_) declared in context: 31
+Postulates (ax_/def_) declared in context: 30
 
 Class-theory axioms postulated in MKTD3 (mktdAxiomTable; all in the core, docs/reference/extensions.txt):
   axm_extensionality = MKTD1 thm_extensionality: MKTD1 proves it; MKTD3 postulates it
@@ -39,7 +39,6 @@ MKTD1 kernel axiom rules and their MKTD3 counterparts (mktd1AxiomRules):
   ZetaClassAx -> logic: the let term and its reduction
 
 Eliminable postulates (closed proof from the remaining context, re-checked at load time):
-  pst_false_elim
   pst_peano_zero_not_succ
   pst_peano_succ_inj
   pst_empty_no_elements
@@ -126,7 +125,6 @@ with the theorem records whose check unfolds them:
   Func (6): def_relational_func, thm_pigraph_empty_domain, thm_value_of_graph_pair, thm_card_less_eq_by_relation, thm_card_less_eq_transitive, thm_omega_injection_shrinks
   Card (4): def_is_card, thm_ordinals_is_cardinal, thm_cardinal_iff_own_cardinality, thm_omega_card
   True (20): def_universal_class, thm_on_card, thm_unit_eta, thm_natw_zero_not_succ, thm_natw_induction, thm_listw_cons_not_nil, thm_listw_induction, thm_treew_leaf_not_branch, thm_treew_induction, thm_natws_induction, thm_listws_induction, thm_treews_induction, thm_inter_universal_class, thm_union_universal_class, thm_union_complement, thm_complement_emptyset, thm_complement_universal_class, thm_membership_induction, thm_universal_class_proper, thm_class_card_less_eq_universal_class
-  False (11): thm_family_value_eval, thm_unit_eta, thm_natw_zero_not_succ, thm_natw_induction, thm_listw_cons_not_nil, thm_listw_induction, thm_treew_leaf_not_branch, thm_treew_induction, thm_natws_induction, thm_listws_induction, thm_treews_induction
   EmptySet (16): def_dunaev_opair, thm_dunaev_pair_set, thm_dunaev_pr1_derived, thm_dunaev_pr2_derived, thm_omega_not_class_preuniverse, def_mark, def_first_projection, def_second_projection, thm_union_emptyset, thm_inter_emptyset, thm_inter_complement, thm_complement_emptyset, thm_complement_universal_class, thm_difference_self, thm_inter_difference_disjoint, thm_rel_converse_edge
   V (10): def_universal_class, thm_on_card, thm_inter_universal_class, thm_union_universal_class, thm_union_complement, thm_complement_emptyset, thm_complement_universal_class, thm_membership_induction, thm_universal_class_proper, thm_class_card_less_eq_universal_class
   In_Power (4): thm_mark_set, thm_power_monotone, thm_membership_induction, thm_power_not_card_less_eq
