@@ -74,6 +74,10 @@ $\mu^+<\lambda$ for every cardinal $\mu<\lambda$: \kernelthm{thm_limit_cardinal_
 strong limit \kernelthm{thm_class_universe_strong_limit}, regular \kernelthm{thm_class_universe_regular}.
 One direction of the equivalence of Tarski's axiom with inaccessible cardinals above every ordinal, with $|u|$ for a universe $u$ as the inaccessible cardinal:
 \kernelthm{thm_inaccessible_above_ordinal}.
+\item Strongly inaccessible cardinals and universes: if $\kappa$ is strongly inaccessible, then $V_\kappa$ is a class
+universe, \kernelthm{thm_inaccessible_stage_is_class_universe}; if a class universe $U$ is a set, then $|U|$ is strongly
+inaccessible, \kernelthm{thm_class_universe_cardinality_inaccessible}. Every class universe is a stage:
+\libthm{MKTD1}{thm_class_universe_eq_von_neumann_stage}.
 \item The square of an infinite cardinal: $a\times a\inj a$ for every ordinal $a\supseteq\omega$ is
 \kernelthm{thm_infinite_ordinal_square}, and $|X\times X|=|X|$ for every class $X$ with $\omega\inj X$, proper
 classes included, is \kernelthm{thm_infinite_class_square}. The machine proof ranks a pair by the maximum of its
@@ -109,6 +113,6 @@ $\pair{j_\delta\circ f}{\delta}$: \kernelthm{thm_functions_into_successor_bounde
 \item $\omega$ is closed under the ordinal operations: \kernelthm{thm_omega_closed_under_sum},
 \kernelthm{thm_omega_closed_under_product}.
 \end{itemize}
-The alephs as an enumeration, the induction for formulas that reaches $\On$, the other theorems on cofinality, and
-that $V_\kappa$ is a universe for strongly inaccessible $\kappa$ are proved on paper only. Every universe is a stage: \libthm{MKTD1}{thm_class_universe_eq_von_neumann_stage}.
+The induction for formulas that reaches $\On$ is proved on paper only, because its statement quantifies over a formula
+whose bound names are not restricted.
 \end{document}

@@ -204,6 +204,8 @@ struct
     | "thm_class_universe_strong_limit" => SOME thm_class_universe_strong_limit
     | "thm_class_universe_regular" => SOME thm_class_universe_regular
     | "thm_inaccessible_above_ordinal" => SOME thm_inaccessible_above_ordinal
+    | "thm_inaccessible_stage_is_class_universe" => SOME thm_inaccessible_stage_is_class_universe
+    | "thm_class_universe_cardinality_inaccessible" => SOME thm_class_universe_cardinality_inaccessible
     | "thm_ordinal_iteration_solution" => SOME thm_ordinal_iteration_solution
     | "thm_ordinal_iteration_in_on" => SOME thm_ordinal_iteration_in_on
     | "thm_ordinal_iteration_members" => SOME thm_ordinal_iteration_members

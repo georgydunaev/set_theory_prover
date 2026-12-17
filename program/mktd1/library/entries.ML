@@ -1417,6 +1417,16 @@ fun aleph_sequence_def_entry () : Entry =
 };
 
 
+fun inaccessible_def_entry () : Entry =
+{
+  field_title       = "Strongly inaccessible cardinal",
+  field_yty         = YDef,
+  field_data        = DFm (inaccessible_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_inaccessible, PKernelDef_prf): Inaccessible(k) holds iff k is a cardinal in On with omega in k, P(a) is smaller than k for every a in k, and the union of every subclass of k that is smaller than k is in k. Used in thm_inaccessible_stage_is_class_universe.",
+  field_cmd         = Unit_id
+};
+
+
 fun recursion_law_def_entry () : Entry =
 {
   field_title       = "Recursion law of a class function on a class of ordinals",
@@ -2432,6 +2442,8 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_class_universe_strong_limit", checked_class_law "The cardinality of a universe is a strong limit" thm_class_universe_strong_limit),
   ("thm_class_universe_regular", checked_class_law "The cardinality of a universe is regular" thm_class_universe_regular),
   ("thm_inaccessible_above_ordinal", checked_class_law "Every ordinal lies below the cardinality of a universe" thm_inaccessible_above_ordinal),
+  ("thm_inaccessible_stage_is_class_universe", checked_class_law "The stage at a strongly inaccessible cardinal is a universe" thm_inaccessible_stage_is_class_universe),
+  ("thm_class_universe_cardinality_inaccessible", checked_class_law "The cardinality of a universe that is a set is strongly inaccessible" thm_class_universe_cardinality_inaccessible),
   ("def_ordinal_iteration_step", named_definition "One step of an iteration along the ordinals" def_ordinal_iteration_step_cert),
   ("def_ordinal_iteration_solution", named_definition "F solves the iteration of S from a on all ordinals" def_ordinal_iteration_solution_cert),
   ("def_ordinal_iteration", named_definition "The iteration of S from a along the ordinals" def_ordinal_iteration_cert),
@@ -2539,6 +2551,7 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("def_m_coalgebra_hom",            m_coalgebra_hom_def_entry),
   ("def_w_algebra_hom",              w_algebra_hom_def_entry),
   ("def_aleph_sequence",             aleph_sequence_def_entry),
+  ("def_inaccessible",               inaccessible_def_entry),
   ("def_maps_into",                  maps_into_def_entry),
   ("def_total_on",                   total_on_def_entry),
   ("def_single_valued",              single_valued_def_entry),

@@ -1029,6 +1029,15 @@ A class of ordinals below the cardinality of a universe, with fewer members than
 @ thm_inaccessible_above_ordinal
 Every ordinal is below the cardinality of some universe that is a set. So the inaccessible cardinals are unbounded.
 
+@ def_inaccessible
+k is strongly inaccessible if it is a cardinal and a set, the set of natural numbers is a member of k, every member of k has a power class smaller than k, and every subclass of k that is smaller than k has its union in k.
+
+@ thm_inaccessible_stage_is_class_universe
+If k is strongly inaccessible, then the stage of the cumulative hierarchy at k is a class-universe.
+
+@ thm_class_universe_cardinality_inaccessible
+If a class-universe is a set, then its cardinality is strongly inaccessible.
+
 @ def_ordinal_iteration_step
 The step of an iteration of S from a, applied to a function f, joins a with all the classes S(f(c)), where c runs through the domain of f.
 

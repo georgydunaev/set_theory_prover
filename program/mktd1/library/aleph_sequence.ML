@@ -39,22 +39,8 @@ local
   fun own K cardK = fwd (freshAll thm_cardinal_iff_own_cardinality [K]) cardK          (* |K| = K *)
   fun sizeSub xy =                                                  (* X <~ Y  ==>  |X| c= |Y| *)
     let val (x,y) = CardinalKit.leParts xy in fwd (freshAll thm_class_le_iff_cardinality_sub [x,y]) xy end
-  (* a in On  ==>  |a| c= a:  a itself is an ordinal into which a injects *)
-  fun cardSub onA =
-    let
-      val a = subject onA
-      val v = DefGen.fresh_var ()
-      val x = EVar v
-      val c = EInject (CHCard a)
-      val g = In x c :: gl_of onA
-      val m = hyp g (In x c)
-      val df = unf def_cardinality_cert [a]
-      val inter = case #2 (dest_eq (concl df)) of EInject h => #2 (valOf (destCHBinInter h)) | _ => err "cardinality"
-      val parts = fwd (freshAll thm_in_bininter_iff [on,inter,x]) (rw (lift g df) (In x (#2 (dest_eq (concl df)))) m)
-      val K = case inter of EInject h => valOf (destCHInter h) | _ => err "intersection"
-      val above = bwd (kappa_iff K a) (andI (at (in_set onA) m) (andI (at onA m) (leRefl g a)))
-      val every = andE2 (fwd (elem def_unary_intersection_cert [K] x) (andE2 parts))
-    in subI c a v (use (allE every [a]) above) end
+  (* a in On  ==>  |a| c= a *)
+  fun cardSub onA = use (freshAll lem_ordinal_cardinality_sub [subject onA]) onA
   (* K a cardinal, x in K, x in On, K <~ x  ==>  Bot *)
   fun noSmaller K cardK xIn onX small =
     let val g = gl_of small

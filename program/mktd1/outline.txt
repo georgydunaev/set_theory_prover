@@ -123,6 +123,7 @@ def_w_closed
 def_w_type
 def_w_algebra_hom
 def_aleph_sequence
+def_inaccessible
 def_m_paths
 def_m_tail
 def_m_invariant
@@ -361,6 +362,8 @@ thm_class_universe_cardinality
 thm_class_universe_strong_limit
 thm_class_universe_regular
 thm_inaccessible_above_ordinal
+thm_inaccessible_stage_is_class_universe
+thm_class_universe_cardinality_inaccessible
 thm_ordinal_iteration_solution
 thm_ordinal_iteration_in_on
 thm_ordinal_iteration_members
