@@ -63,6 +63,17 @@ class PublishPagesTests(unittest.TestCase):
         self.assertTrue(other.is_file())
         self.assertFalse(stale.exists())
 
+    def test_the_theory_zfct_has_a_tree_of_its_own(self):
+        link = '<body><a href="ZFCT_outline.html#union">outline</a><a href="glossary.html">Glossary</a></body>'
+        result = self.publish("ZFCT", self.stage({"ZFCT_outline.html": "<body>outline</body>", "ZFCT_index.html": link,
+                                                  "ZFCT/axioms/union.html": "<body>union</body>"}))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        page = (self.site / "ZFCT/index.html").read_text()
+        self.assertIn('href="outline.html#union"', page)
+        self.assertIn('href="../glossary/zfct.html"', page)
+        self.assertTrue((self.site / "ZFCT/outline.html").is_symlink())
+        self.assertTrue((self.site / "ZFCT/axioms/union.html").is_file())
+
     def test_links_to_entries_lead_to_the_page_of_their_section(self):
         report = '{"entries": [{"name": "thm_a", "num": "3.07", "former_names": []}]}'
         link = '<body><a href="MKTD1_entries.html#thm_a">a</a><a href="MKTD1_entries.html">all</a></body>'

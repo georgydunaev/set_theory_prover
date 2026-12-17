@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# set_theory_prover/tools/export_site.sh -- regenerate the site: the four system exports, then
+# set_theory_prover/tools/export_site.sh -- regenerate the site: one export per system, then
 # the link validation and the report certificate that covers all of them.
 #
 #   bash tools/export_site.sh                 # MKTD1 loads the kernel and library from source (~16 min)
@@ -7,12 +7,12 @@
 #   bash tools/export_site.sh --only MKTD3    # one system, no certificate (development aid)
 #
 # Output: OBELISK_GEN_DIR (default ../obeliskproofassistant.github.io/generated) for the data
-# files; the pages of each system go to NBGT/, BASE/, MKTD1/, MKTD2/, MKTD3/ next to it (tools/publish_pages.py).
+# files; the pages of each system go to NBGT/, BASE/, MKTD1/, MKTD2/, MKTD3/, ZFCT/ next to it (tools/publish_pages.py).
 #
 # [WHY] Operator 2026-12-09: one export script per system (program/mktd1/site/export_MKTD1.ML,
 # export_MKTD2.ML, export_MKTD3.ML), so that each can be run and debugged alone; MKTD2 and MKTD3
 # load only the dependent-type kernel (seconds), MKTD1 the full library, NBGT only its own
-# small kernel. They run one after the
+# small kernel, ZFCT only the checker of theory files. They run one after the
 # other (4 GiB container: one Poly/ML at a time). The certificate steps that the former single
 # export_theory_db.ML performed around them are here: the old certificate is removed first, the
 # sources are fingerprinted before, and the reports are recorded and certified after all of them.
@@ -47,7 +47,7 @@ poly_run() {
 }
 
 if [ -n "${ONLY}" ]; then
-  case "${ONLY}" in NBGT) poly_run NBGT 500 ;; BASE) poly_run BASE 1500 ;; MKTD1) poly_run MKTD1 3300 ;; MKTD2|MKTD3) poly_run "${ONLY}" 1500 ;;
+  case "${ONLY}" in NBGT) poly_run NBGT 500 ;; BASE) poly_run BASE 1500 ;; ZFCT) poly_run ZFCT 500 ;; MKTD1) poly_run MKTD1 3300 ;; MKTD2|MKTD3) poly_run "${ONLY}" 1500 ;;
     *) echo "unknown system ${ONLY}" >&2; exit 2 ;; esac
   exit 0
 fi
@@ -68,6 +68,7 @@ poly_run BASE 1500
 poly_run MKTD1 3300
 poly_run MKTD3 1500
 poly_run MKTD2 1500
+poly_run ZFCT 500
 
 # Inspect the actual links after all outlines and their targets exist.
 (cd "${P}" && python3 ../tools/check_notation_links.py "${GEN}") \
@@ -79,4 +80,4 @@ if [ "${BYPASS}" != 1 ]; then
   (cd "${P}" && python3 ../tools/kernel_pass.py publish-reports "${CERT}") \
     || { rm -f "${CERT}"; echo "export_site: sources changed during export; no certificate" >&2; exit 1; }
 fi
-echo "[STP EXPORT] Site export completed (${GEN}: NBGT, BASE, MKTD1, MKTD3, MKTD2)."
+echo "[STP EXPORT] Site export completed (${GEN}: NBGT, BASE, MKTD1, MKTD3, MKTD2, ZFCT)."

@@ -136,5 +136,6 @@ local
          htAA [htAttr "href" (source_url ^ "nbgt_kernel.ML")] (shown "program/nbgt/nbgt_kernel.ML") ^ ".")
 in
   val _ = publish {system = nameNBGT, generator = generator, source = "program/nbgt/",
-                   subtitle = "NBG class theory with the axiom of Tarski", about = about, sections = sections}
+                   subtitle = "NBG class theory with the axiom of Tarski", about = about,
+                   rules_article = "rules", sections = sections}
 end;

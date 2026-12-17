@@ -11,6 +11,7 @@ obt/           the checker of theory files (.obt), independent of every system; 
                rocq.obt; lean.obt
 nbgt/          NBGT: kernel, theorems, site/
 base/          BASE: kernel, theorems, site/
+zfct/          ZFCT: site/ (its axioms and theorems: obt/zfct.obt; no kernel)
 mktd1/         MKTD1: kernel/ (trusted base) tactics/ library/ main/ site/ outline.txt
 mktd3/         MKTD3: kernel/ (trusted base) library/ nbg/ odl/ compiler/ site/ examples/ outline.txt
 mktd2/         MKTD2: the classification of MKTD3 records (no kernel of its own), site/
@@ -29,6 +30,7 @@ A file may load files of its own folder and of the folders listed here, nothing 
 |---|---|
 | `shared/`, `obt/` | nothing |
 | `nbgt/`, `base/`, `mktd1/` | `shared/` |
+| `zfct/` | `shared/`, `obt/` |
 | `mktd3/` | `shared/`, `mktd2/` (its pages label MKTD2 records) |
 | `mktd2/` | `shared/`, `mktd3/` |
 | `bridge/` | `shared/`, `mktd1/`, `mktd3/` |

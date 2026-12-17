@@ -26,10 +26,10 @@ fun system_file system rest = system ^ "_" ^ rest;
 fun system_index_page system = system_file system "index.html";
 
 (* [WHY] Operator 2026-12-10: some pages named only MKTD1 and MKTD3. The systems are listed here
-   once, in order; every page links the other systems' index pages from this list. *)
+   once, in order; every page links the index pages of the others and of the theory ZFCT, which has no kernel. *)
 val all_systems = [nameNBGT, nameBASE, nameMKTD1, nameMKTD2, nameMKTD3];
 fun other_systems_nav current =
-  List.map (fn s => (system_index_page s, s)) (List.filter (fn s => s <> current) all_systems);
+  List.map (fn s => (system_index_page s, s)) (List.filter (fn s => s <> current) (all_systems @ [nameZFCT]));
 
 (* [WHY] The list of all MKTD1 entries is named here once; every link and file name uses these.
    The page is an index of names (#8217). The logical address entries_page ^ "#" ^ name stands for

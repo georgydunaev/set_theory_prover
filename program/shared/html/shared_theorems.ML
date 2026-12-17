@@ -12,7 +12,7 @@
    how the quantifiers are restricted to sets; an axiom may be a theorem elsewhere. A weaker or
    stronger statement does not belong to the row: NBGT's regularity (for sets only), the facts about
    Kuratowski pairs (NBGT, BASE) next to those about Dunaev pairs (MKTD1, MKTD2, MKTD3).
-   Definitions and rules of inference are not listed.
+   Definitions and rules of inference are not listed, and the theory ZFCT has no column.
 
    The names are checked when the pages are made (check_shared_theorems): each generator refuses a
    name of its own column that it does not have. The outline anchors of MKTD1, MKTD2 and MKTD3
@@ -134,7 +134,8 @@ val shared_theorems : (string * string * string * string) list = [
 fun shared_names system (nbgt, base, mktd1, mktd23) =
   String.tokens Char.isSpace
     (if system = nameNBGT then nbgt else if system = nameBASE then base
-     else if system = nameMKTD1 then mktd1 else mktd23);
+     else if system = nameMKTD1 then mktd1
+     else if system = nameMKTD2 orelse system = nameMKTD3 then mktd23 else "");
 
 (* The anchors that an outline specification gives to its rows: (name, anchor). *)
 fun outline_spec_anchors fname =
