@@ -250,5 +250,8 @@ All that have an elimination rule with a computation (operator, 2026-12-17): fun
 @ mktd3/levels | How are the levels of the universes written in a theory file?
 As numbers of a type Level, as in rocq.obt and lean.obt: (LargeType 0), (SmallType 1), and (max u v) in the rules. Level has 0 and succ but no elimination, and its numbers are not elements of Nat, so no level can be computed from data. The kernel has only numerals as levels; a theory file can also quantify over a level. A rule (P : S) |- P : T says that every element of S is an element of T. With it a proposition is a small type of level 0 and a small type is a large type of level 0, as the kernel accepts. There is no such rule from one large level to the next, because MKTD3 is not cumulative ([[model-differences]]). The kernel also takes a small type of one level for one of a higher level; the file leaves this out.
 
+@ mktd3/schema-export | Does the exporter write the SML helper functions of the MKTD3 library as Schema blocks?
+No (operator, 2026-12-17): it writes each theorem in full. Context: the helpers are small; most state that a symbol equals its definition, and strictW renames constants, which no Schema can do. Consequence: every exported theorem can be read alone; Schema is for theorems that are written with it.
+
 @ mktd3/schema | What is a Schema block?
 A theorem with parameters, which may be types, families and proofs. Its proof is checked once, with the parameters standing for themselves, and an instance is written (name a b). There is no list of instances in the block: an instance that needs a name of its own is a theorem whose proof is the instance.

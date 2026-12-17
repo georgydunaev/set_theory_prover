@@ -121,8 +121,8 @@ as `.obt` files and reports what their own rules prove.
    `build/MKTD3_THEORY_EXPORT.txt` (untracked; `--check` checks that every record prints).
 2. **Grammar and reader, MKTD3.** Read the exported file back; check `parse . print = id` on all
    entries. Failures become tickets (principle 6).
-3. **Schemas, MKTD3.** Replace the SML generator families of the MKTD3 library by `Schema`
-   blocks; the exporter prints them as such.
+3. **Schemas, MKTD3.** Theory files have `Schema` blocks. The exporter writes the theorems of the SML
+   helper functions in full (decision mktd3/schema-export).
 4. **Switch MKTD3.** The kernel loads `program/mktd3/theories/*.obt`; delete the SML records, the
    name list and `program/mktd3/outline.txt`, after the operator approved the deletions; the
    generators read the checked blocks.
