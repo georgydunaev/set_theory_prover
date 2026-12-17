@@ -72,9 +72,9 @@ render() {
   fi
   mkdir "${STAGES}/${system}"
   # [WHY] --foreground: the process stays in the group that the caller's own timeout or --cancel stops
-  (cd "${P}" && OBELISK_STAGE_DIR="${STAGES}/${system}" timeout --foreground -k 10 "${LIMIT[${system}]}" \
+  (cd "${P}" && OBELISK_PRINT_DEPTH=0 OBELISK_STAGE_DIR="${STAGES}/${system}" timeout --foreground -k 10 "${LIMIT[${system}]}" \
      poly -q --maxheap "${MAXHEAP[${system}]}" </dev/null "${load[@]}" \
-     --eval "val () = (use \"${system,,}/site/export_${system}.ML\"; OS.Process.exit OS.Process.success)
+     --eval "val () = (PolyML.print_depth 0; use \"${system,,}/site/export_${system}.ML\"; OS.Process.exit OS.Process.success)
                handle e => (print (\"${system,,}/site/export_${system}.ML failed: \" ^ exnMessage e ^ \"\\n\");
                             OS.Process.exit OS.Process.failure);") 2>&1 | sed -u "s/^/[${system}] /" || rc=$?
   [ "${rc}" != 124 ] || echo "[${system}] stopped at its limit of ${LIMIT[${system}]} s"

@@ -46,7 +46,7 @@ class ExportKernelGateTests(unittest.TestCase):
         for name in ("tools/publish_pages.py", "tools/site_sections.py", "program/shared/html/symbol_systems.ML"):
             shutil.copy(ROOT / name, self.repo / name)
         (self.repo / "tools/check_notation_links.py").write_text("pass\n")
-        (self.repo / ".gitignore").write_text("build/\n")
+        (self.repo / ".gitignore").write_text("build/\n__pycache__/\n")
         (self.program / "shared/html/html_common.ML").write_text('''
 use "shared/libs/system_names.ML";
 fun write_file path text = let val out = TextIO.openOut path

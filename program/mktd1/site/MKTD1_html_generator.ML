@@ -77,7 +77,7 @@ fun render_generated_index_page () =
       false
     )
     val body =
-      "  " ^ htSectionA [htAttr "class" "entries-section", htAttr "id" "generated-index"] ("\n    " ^ htDivA [htAttr "class" "section-header"] ("\n      " ^ htH2 ("ML-Generated Output Registry (" ^ Int.toString (List.length files) ^ " Primary Artifacts + " ^ total_entry_count_str ^ " Standalone Entry Pages + " ^ personal_sym_count_str ^ " Symbol Pages)") ^ "\n      " ^ htPA [htAttr "class" "section-desc"] ("AI processes are strictly forbidden to edit any file inside " ^ htCode "generated/" ^ " directly; all outputs are produced by running " ^ htCode ("poly -q --use MKTD1_html_generator.ML") ^ ", " ^ htCode ("poly -q --use MKTD3_html_generator.ML") ^ ", and " ^ htCode ("poly -q --use export_certificates_and_bundles.ML") ^ ".") ^ "\n    ") ^ "\n    " ^ htDivA [htAttr "class" "table-container"] ("\n      " ^ htTableA [htAttr "class" "section-external-table"] ("\n        " ^ htThead ("\n          " ^ htTr ("\n            " ^ htThA [htAttr "class" "col-num"] "ID" ^ "\n            " ^ htThA [htAttr "class" "col-entity"] ("Generated Artifact Record (Vertical Field Table)") ^ "\n          ") ^ "\n        ") ^ "\n        " ^ htTbody ("\n" ^ String.concat (List.map render_row files) ^ "        ") ^ "\n      ") ^ "\n    ") ^ "\n  ") ^ "\n"
+      "  " ^ htSectionA [htAttr "class" "entries-section", htAttr "id" "generated-index"] ("\n    " ^ htDivA [htAttr "class" "section-header"] ("\n      " ^ htH2 ("ML-Generated Output Registry (" ^ Int.toString (List.length files) ^ " Primary Artifacts + " ^ total_entry_count_str ^ " Standalone Entry Pages + " ^ personal_sym_count_str ^ " Symbol Pages)") ^ "\n      " ^ htPA [htAttr "class" "section-desc"] ("AI processes are strictly forbidden to edit any file inside " ^ htCode "generated/" ^ " directly; all outputs are produced by running " ^ htCode ("bash tools/export_site.sh --only MKTD1") ^ ", " ^ htCode ("bash tools/export_site.sh --only MKTD3") ^ ", and " ^ htCode ("poly -q --use site/export_certificates_and_bundles.ML") ^ ".") ^ "\n    ") ^ "\n    " ^ htDivA [htAttr "class" "table-container"] ("\n      " ^ htTableA [htAttr "class" "section-external-table"] ("\n        " ^ htThead ("\n          " ^ htTr ("\n            " ^ htThA [htAttr "class" "col-num"] "ID" ^ "\n            " ^ htThA [htAttr "class" "col-entity"] ("Generated Artifact Record (Vertical Field Table)") ^ "\n          ") ^ "\n        ") ^ "\n        " ^ htTbody ("\n" ^ String.concat (List.map render_row files) ^ "        ") ^ "\n      ") ^ "\n    ") ^ "\n  ") ^ "\n"
   in
     hdr ^ body ^ html_footer
   end;
@@ -155,7 +155,7 @@ val _ =
           "# AUTO-GENERATED MIRROR OF set_theory_prover/NOTATION.txt -- DO NOT EDIT DIRECTLY.\n" ^
           "# Source: set_theory_prover/NOTATION.txt\n" ^
           "# Generator: set_theory_prover/program/mktd1/site/MKTD1_html_generator.ML\n" ^
-          "# Regenerate: cd /botworkspace/set_theory_prover/program && poly -q --use MKTD1_html_generator.ML\n\n"
+          "# Regenerate: cd /botworkspace/set_theory_prover && bash tools/export_site.sh --only MKTD1\n\n"
       in
         if notation_src <> "" then write_both "notation.txt" (notation_hdr ^ notation_src) else ()
       end

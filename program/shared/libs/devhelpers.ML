@@ -6,7 +6,11 @@ PolyML.Compiler.reportDiscardFunction := true;
 PolyML.Compiler.reportDiscardNonUnit  := true;
 
 val show_tests  = false;
-val default_depth = 1000;
+(* [WHY] #8261: Poly/ML echoes every value it declares. With a depth of 1000 the exports printed the
+   whole library, most of their time and a log of 40 MB; tools/export_site.sh sets OBELISK_PRINT_DEPTH=0. *)
+val default_depth =
+  case Option.mapPartial Int.fromString (OS.Process.getEnv "OBELISK_PRINT_DEPTH") of
+      SOME depth => depth | NONE => 1000;
 
 fun   mute () = PolyML.print_depth 1;
 fun unmute () = PolyML.print_depth default_depth;

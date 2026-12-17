@@ -6,7 +6,7 @@
   data files MKTD3_library.{json,md,txt} and MKTD3_outline.txt. Rendering is shared with MKTD2
   (dependent_html_common.ML). Published by tools/publish_pages.py (owner MKTD3).
 
-  Run alone: cd set_theory_prover/program && poly -q --use MKTD3_html_generator.ML </dev/null
+  Run alone: cd set_theory_prover/program && poly -q --use mktd3/site/MKTD3_html_generator.ML </dev/null
   (the site export runs it through export_MKTD3.ML, which checks the kernel pass first).
 **)
 
@@ -63,7 +63,7 @@ val _ =
       "  \"generator\": \"set_theory_prover/program/mktd3/site/MKTD3_html_generator.ML\",\n" ^
       "  \"source\": \"set_theory_prover/program/mktd3/library/verified_theorems.ML\",\n" ^
       "  \"checker\": \"DependentTypeChecker.check (program/mktd3/kernel/dependent_typechecker.ML)\",\n" ^
-      "  \"regeneration_command\": \"cd /botworkspace/set_theory_prover/program && poly -q --use export_MKTD3.ML\",\n" ^
+      "  \"regeneration_command\": \"cd /botworkspace/set_theory_prover && bash tools/export_site.sh --only MKTD3\",\n" ^
       "  \"total_count\": " ^ Int.toString total_cnt ^ ",\n" ^
       "  \"verified_count\": " ^ Int.toString verified_cnt ^ ",\n" ^
       "  \"derived_count\": " ^ Int.toString (#derived counts) ^ ",\n" ^
@@ -75,7 +75,7 @@ val _ =
       "}\n"
 
     val md_str =
-      htCommentOpen ^ " AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.\n     Source files: set_theory_prover/program/mktd3/kernel/dependent_syntax.ML,\n                   set_theory_prover/program/mktd3/kernel/dependent_eval.ML,\n                   set_theory_prover/program/mktd3/kernel/dependent_typechecker.ML,\n                   set_theory_prover/program/mktd3/library/verified_theorems.ML\n     Generator:    set_theory_prover/program/mktd3/site/MKTD3_html_generator.ML\n     Regenerate:   cd /botworkspace/set_theory_prover/program && poly -q --use MKTD3_html_generator.ML\n" ^ htCommentClose ^ ("\n\n# " ^ nameMKTD3 ^ " library\n\nAgent-friendly Markdown edition generated directly from `set_theory_prover/program/mktd3/library/verified_theorems.ML` via `MKTD3_html_generator.ML` for **" ^ nameMKTD3 ^ "**.\n\n- **At generation time:** ") ^ stats_summary ^ ("\n- **Machine-Readable JSON Database:** [" ^ mktd3_library_stem ^ ".json](" ^ mktd3_library_stem ^ ".json)\n- **" ^ nameMKTD1 ^ ": all entries (Markdown):** [") ^ entries_stem ^ ".md](" ^ entries_stem ^ ".md)\n\n" ^ String.concat (List.map thm_to_markdown VerifiedTheorems.allTheorems)
+      htCommentOpen ^ " AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.\n     Source files: set_theory_prover/program/mktd3/kernel/dependent_syntax.ML,\n                   set_theory_prover/program/mktd3/kernel/dependent_eval.ML,\n                   set_theory_prover/program/mktd3/kernel/dependent_typechecker.ML,\n                   set_theory_prover/program/mktd3/library/verified_theorems.ML\n     Generator:    set_theory_prover/program/mktd3/site/MKTD3_html_generator.ML\n     Regenerate:   cd /botworkspace/set_theory_prover && bash tools/export_site.sh --only MKTD3\n" ^ htCommentClose ^ ("\n\n# " ^ nameMKTD3 ^ " library\n\nAgent-friendly Markdown edition generated directly from `set_theory_prover/program/mktd3/library/verified_theorems.ML` via `MKTD3_html_generator.ML` for **" ^ nameMKTD3 ^ "**.\n\n- **At generation time:** ") ^ stats_summary ^ ("\n- **Machine-Readable JSON Database:** [" ^ mktd3_library_stem ^ ".json](" ^ mktd3_library_stem ^ ".json)\n- **" ^ nameMKTD1 ^ ": all entries (Markdown):** [") ^ entries_stem ^ ".md](" ^ entries_stem ^ ".md)\n\n" ^ String.concat (List.map thm_to_markdown VerifiedTheorems.allTheorems)
     val _ = write_both (system_index_page nameMKTD3) (make_page ("Index", "Reference index",
       htUl (String.concat (map (fn (href, label) => htLi (htAA [htAttr "href" href] label))
         [(outline_mktd3_stem ^ ".html", "Outline"), (mktd3_library_stem ^ ".html", "Index entries"),

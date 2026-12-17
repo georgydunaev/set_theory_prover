@@ -7,7 +7,7 @@
   Symbols are those of the shared kernel, on MKTD3's symbol pages. Rendering is shared with
   MKTD3 (dependent_html_common.ML). Published by tools/publish_pages.py (owner MKTD2).
 
-  Run alone: cd set_theory_prover/program && poly -q --use MKTD2_html_generator.ML </dev/null
+  Run alone: cd set_theory_prover/program && poly -q --use mktd2/site/MKTD2_html_generator.ML </dev/null
   (the site export runs it through export_MKTD2.ML, which checks the kernel pass first).
 **)
 

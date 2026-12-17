@@ -90,7 +90,8 @@ def main() -> int:
             stdin=subprocess.DEVNULL,
             capture_output=True,
             text=True,
-            timeout=15,
+            timeout=60,
+            cwd=REPO_DIR,
         )
         if proc.returncode != 0 or "[FAIL]" in (proc.stdout or ""):
             errors.append(

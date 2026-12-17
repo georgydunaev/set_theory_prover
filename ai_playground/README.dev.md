@@ -27,5 +27,5 @@ See `/botworkspace/AGENTS.md`, `/botworkspace/FACTBOOK.md`, and `/botworkspace/s
 ## Verification Command
 
 ```bash
-poly -q --use /botworkspace/set_theory_prover/ai_playground/test_symbol_ontology.ML </dev/null
+cd /botworkspace/set_theory_prover && poly -q --use ai_playground/test_symbol_ontology.ML </dev/null
 ```

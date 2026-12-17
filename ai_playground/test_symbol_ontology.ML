@@ -6,7 +6,9 @@
 (* automatic code/instance generation for types actually in use).            *)
 (* ========================================================================= *)
 
-use "/botworkspace/set_theory_prover/ai_playground/symbol_ontology.ML";
+(* run from the root of the repository *)
+use "program/shared/libs/system_names.ML";
+use "ai_playground/symbol_ontology.ML";
 open SymbolOntology;
 
 fun assert_true (label : string, cond : bool) =
