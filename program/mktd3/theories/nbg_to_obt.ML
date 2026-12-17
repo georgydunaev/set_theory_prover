@@ -74,7 +74,7 @@ struct
                " : " ^ flat (term st ctx a NONE) end)
           val es = List.map equation (equations st c)
         in
-          "Type " ^ c ^ "\n  " ^ (if result = TProp then "Formation" else "Introduction") ^ "\n" ^ typing ^
+          "Type " ^ c ^ "\n  " ^ (case result of TProp => "Formation" | Universe _ => "Formation" | SmallUniverse _ => "Formation" | _ => "Introduction") ^ "\n" ^ typing ^
           (if null es then "" else "  Computation\n" ^ String.concat es) ^ "End ;\n"
         end
 

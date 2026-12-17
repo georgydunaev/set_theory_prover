@@ -35,6 +35,9 @@ class Diff(A, B) = { x | x in A /\ (x in B -> Bot) };
 
 class Single(a) = { x | x = a };
 class Couple(a, b) = { x | x = a \/ x = b };
+
+(* T if x is in A, and U if not *)
+class if_dep(x, A, T, U) = { z | (x in A /\ z in T) \/ ((x in A -> Bot) /\ z in U) };
 """
 
 

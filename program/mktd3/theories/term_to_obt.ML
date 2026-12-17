@@ -54,7 +54,8 @@ struct
   val keywords = ["Type", "Thm", "Axm", "End", "Formation", "Introduction", "Elimination", "Computation",
                   "Uniqueness", "type", "prop", "Class", "Forall", "Pi", "And", "Exists", "exists_intro", "exists_elim", "Sigma", "Id", "fn", "app", "pair", "fst", "snd",
                   "refl", "transport", "SetSort", "Nat", "succ", "nat_rec", "Sum", "inl", "inr", "sum_rec",
-                  "List", "nil", "cons", "list_rec", "Tree", "leaf", "branch", "tree_rec", "W", "sup", "w_rec", "w_ind"]
+                  "List", "nil", "cons", "list_rec", "Tree", "leaf", "branch", "tree_rec", "W", "sup", "w_rec", "w_ind",
+                  "Level", "Max", "max", "SmallType", "LargeType"]
   fun member x xs = List.exists (fn y => y = x) xs
 
   (* a name that the file can write and that is not in used *)
@@ -154,6 +155,42 @@ struct
             Pi p => p
           | u => (case Option.map (E.eval []) (E.lookupDefinition u) of
                       SOME (Pi p) => p | _ => raise NotTranslated ("not a function: " ^ termToString f))
+      (* u, or the proposition it is defined as, is (Exists (x : a) * b); the kernel has no name for it and writes
+         for all C : Prop, (for all x : a, b -> C) -> C *)
+      fun existsParts u =
+        case u of
+            Pi (c, TProp, Pi (k, Pi (x, a, Pi (h, b, Var r)), Var r')) =>
+              if r = c andalso r' = c andalso k <> c andalso x <> c andalso h <> c
+                 andalso not (member c (E.freeVars a) orelse member c (E.freeVars b)) andalso isPropositionIn ((x, a) :: ctx) b
+              then SOME (x, a, b) else NONE
+          | _ => NONE
+      (* fn C k => k w p: w and the proof p about it *)
+      fun existsIntro u =
+        case u of
+            Lam (c, TProp, Lam (k, Pi (x, a, Pi (h, b, Var r)), App (App (Var k', w), p))) =>
+              if k' = k andalso not (List.exists (fn v => member c (E.freeVars v) orelse member k (E.freeVars v)) [w, p])
+              then Option.map (fn parts => (parts, w, p)) (existsParts (Pi (c, TProp, Pi ("_", Pi (x, a, Pi (h, b, Var r)), Var c))))
+              else NONE
+          | _ => NONE
+      (* e goal (fn x h => p): e, a proof of an Exists; goal, a proposition; p, its proof from x and h *)
+      fun existsElim u =
+        case u of
+            App (App (e, goal), Lam (x, _, Lam (h, _, p))) =>
+              let
+                fun parts (0, _) = NONE
+                  | parts (n, v) = (case existsParts v of SOME q => SOME q
+                                      | NONE => Option.mapPartial (fn d => parts (n - 1, E.eval [] d)) (E.lookupDefinition v))
+              in Option.map (fn q => (q, e, goal, x, h, p)) (parts (20, E.eval [] (K.infer ctx e))) end
+          | _ => NONE
+      fun eliminated ((y, a, b), e, goal, x, h, p) =
+        let
+          (* the binders are the kernel's; only their types are written with the parts of the Exists *)
+          val case' = Lam (x, a, Lam (h, E.subst y (Var x) b, p))
+        in
+          need st "Exists";
+          List [Text "exists_elim",
+                under [(x, always a), (h, fn vs => E.subst y (hd vs) b)] (applied' case') (fn _ => goal), plain e]
+        end
       fun application f xs =
         let
           fun go (_, []) = []
@@ -218,18 +255,21 @@ struct
                                   in Pi (y, App (b, hd vs), App (p, App (List.nth (vs, 1), Var y))) end)], e,
                   fn vs => App (p, Sup (a, b, hd vs, List.nth (vs, 1))))] u
             end
-        | Pi (c, TProp, Pi (k, Pi (x, a, Pi (h, b, Var r)), Var r')) =>
-            (* the kernel writes (Exists (x : a) * b) so; it has no name for it *)
-            if r = c andalso r' = c andalso k <> c andalso x <> c andalso h <> c
-               andalso not (member c (E.freeVars a) orelse member c (E.freeVars b)) andalso isPropositionIn ((x, a) :: ctx) b
-            then binder "Exists" x a "*" b NONE
-            else binder "Forall" c TProp "->" (Pi (k, Pi (x, a, Pi (h, b, Var r)), Var r')) NONE
+        | Universe i => universe st "LargeType" i
+        | SmallUniverse i => universe st "SmallType" i
         | Pi (x, a, b) =>
-            binder (if isProposition t then "Forall" else "Pi") x a "->" b NONE
+            (case existsParts t of
+                 SOME (y, a', b') => binder "Exists" y a' "*" b' NONE
+               | NONE => binder (if isProposition t then "Forall" else "Pi") x a "->" b NONE)
         | Sigma (x, a, b) => binder (pairType t) x a "*" b NONE
         | Lam (x, a, b) =>
-            binder "fn" x a "=>" b
-              (case Option.map (E.eval []) expected of SOME (Pi (y, _, c)) => SOME (fn v => E.subst y v c) | _ => NONE)
+            (case existsIntro t of
+                 SOME ((y, c, d), w, p) =>
+                   (need st "Exists";
+                    List [Text "exists_intro", family y c (fn v => E.subst y v d), at w c, at p (E.subst y w d)])
+               | NONE =>
+                   binder "fn" x a "=>" b
+                     (case Option.map (E.eval []) expected of SOME (Pi (y, _, c)) => SOME (fn v => E.subst y v c) | _ => NONE))
         | Id (a, u, v) => form "Id" [plain a, at u a, at v a]
         | Refl u =>
             (need st "Id";
@@ -254,6 +294,8 @@ struct
         | Const _ => symbol st ctx t []
         | App (f0, u0) =>
             if isSome (identity f0) then term st ctx u0 (identity f0) else
+            case existsElim t of SOME e => eliminated e | NONE =>
+            if isSome (existsElim f0) then application f0 [u0] (plain f0) else
             (case unapplied t of
                  (Const c, xs) =>
                    let
@@ -263,8 +305,10 @@ struct
                      val head = symbol st ctx (Const c) own
                    in if null rest then head else application (applied (Const c, own)) rest head end
                | (f, xs) => application f xs (plain f))
-        | _ => raise NotTranslated ("no rules are written for " ^ termToString t)
     end
+
+  (* [WHY] The rules of one universe use those of the others, so a file gets all of them. *)
+  and universe (st : State) word i = (List.app (need st) ["Level", "Max", "SmallType", "LargeType"]; List [Text word, Text (Int.toString i)])
 
   (* c with the arguments of its rule; a missing argument becomes a function *)
   and symbol st ctx (f as Const c) xs =

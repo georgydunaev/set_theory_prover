@@ -199,17 +199,19 @@ theorem model_stratification_trans (W Q T F : Class)
     (z : Class) (hz : z in W) : z in F =
   snd(snd(h))[z] (fst(snd(h))[z] (fst(h)[z] hz));
 
-(* 27. Dependent Conditional True-Branch Elimination (if_dep / Entry 3.24) *)
-theorem if_dep_true_elim (A T1 T2 x z : Class)
-    (h : ((x in A -> if_dep(x, A, ValOf(T1, x), ValOf(T2, x)) = ValOf(T1, x)) /\ ((x in A -> Bot) -> if_dep(x, A, ValOf(T1, x), ValOf(T2, x)) = ValOf(T2, x))) /\ (x in A /\ z in if_dep(x, A, ValOf(T1, x), ValOf(T2, x)))) :
-  z in ValOf(T1, x) =
-  rewrite(fst(fst(h)) (fst(snd(h))), u. z in u, snd(snd(h)));
+(* 27. The conditional where x is in A: its elements are those of the first class *)
+theorem if_dep_true_elim (A T1 T2 x z : Class) (hx : x in A)
+    (h : z in if_dep(x, A, ValOf(T1, x), ValOf(T2, x))) : z in ValOf(T1, x) =
+  case snd(elim_in(h)) of
+    inl hTrue => snd(hTrue)
+  | inr hFalse => abort((fst(hFalse) hx), z in ValOf(T1, x));
 
-(* 28. Dependent Conditional False-Branch Elimination (if_dep / Entry 3.24) *)
-theorem if_dep_false_elim (A T1 T2 x z : Class)
-    (h : ((x in A -> if_dep(x, A, ValOf(T1, x), ValOf(T2, x)) = ValOf(T1, x)) /\ ((x in A -> Bot) -> if_dep(x, A, ValOf(T1, x), ValOf(T2, x)) = ValOf(T2, x))) /\ ((x in A -> Bot) /\ z in if_dep(x, A, ValOf(T1, x), ValOf(T2, x)))) :
-  z in ValOf(T2, x) =
-  rewrite(snd(fst(h)) (fst(snd(h))), u. z in u, snd(snd(h)));
+(* 28. The conditional where x is not in A: its elements are those of the second class *)
+theorem if_dep_false_elim (A T1 T2 x z : Class) (hx : x in A -> Bot)
+    (h : z in if_dep(x, A, ValOf(T1, x), ValOf(T2, x))) : z in ValOf(T2, x) =
+  case snd(elim_in(h)) of
+    inl hTrue => abort((hx fst(hTrue)), z in ValOf(T2, x))
+  | inr hFalse => snd(hFalse);
 
 (* 29. Binary Intersection Idempotence Left-to-Right *)
 theorem inter_idempotent_elim (A z : Class) (h : z in Inter(A, A)) : z in A =

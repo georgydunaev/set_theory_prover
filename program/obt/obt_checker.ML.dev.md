@@ -31,6 +31,9 @@ A section may be missing, empty or repeated.
 - A rule: the premises and the conclusion have types that are types; both sides of an equation have the
   stated type. A rule `(P : S) |- P : type` (an elimination rule) says that every element of `S` is a
   type; it may have premises before `P`, which `S` determines: `(u : Level) (A : (Sort u)) |- A : type`.
+- A rule `(P : S) |- P : T` (an introduction rule of `T`) says that every element of `S` is an element of `T`:
+  `(u : Level) (A : (SmallType u)) |- A : (LargeType 0)`. `S` determines what stands before `P` and what `T` uses. It is used
+  where the types do not agree without it, never to choose between other rules.
 - An axiom: its statement is a type. A theorem: its proof has its statement as type, by what is above it.
 - The rules are assumptions. The checker does not show that they are consistent, complete, or true in
   MKTD3 or another system; the output says `rule` for what is assumed and `theorem` for what is proved.

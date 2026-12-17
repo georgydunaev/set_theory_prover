@@ -57,7 +57,7 @@ branches and fresh dependent step binders. This does not relax formation.
 `poly -q --use tests/sml_slices/slice_e_mktd3_formation_rules.ML </dev/null` (run from repo root):
 29 exact assertions (the original 22 formation/scope checks plus seven
 numeric syntax/model boundary regressions).
-`program/mktd3/assistant.ML` (gate step 3b) cross-checks all bridged
+`program/bridge/assistant.ML` (gate step 3b) cross-checks all bridged
 statements.
 
 `tests/sml_slices/slice_p_mktd3_contexts.ML` covers signature/local separation, context
