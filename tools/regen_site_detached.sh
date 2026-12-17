@@ -19,9 +19,10 @@
 # The worker, detached (order since 2026-12-05: publish first, test afterwards):
 #   1. waits for its turn (one run at a time; see POLY_LOCK below for memory);
 #   2. resets each clone to the newest gitlab/main;
-#   3. runs tools/export_site.sh (program/<system>/site/export_<SYSTEM>.ML) and program/site/export_certificates_and_bundles.ML;
-#   4. runs tools/check_references.py and the site's link checker (a failure blocks publishing);
-#   5. commits the generated outputs (site generated/, foundations generated/) as "Regenerate
+#   3. runs tools/export_site.sh (program/<system>/site/export_<SYSTEM>.ML), which commits and pushes the pages
+#      of each system as soon as they are rendered (publish_system), and program/site/export_certificates_and_bundles.ML;
+#   4. runs tools/check_references.py and the site's link checker (a failure is reported);
+#   5. commits the remaining generated outputs (site generated/, foundations generated/) as "Regenerate
 #      site from set_theory_prover <sha>" and pushes them to gitlab (rebasing over newer
 #      pushes); the working repositories in /botworkspace receive them with the usual pull;
 #   6. runs tools/verify_kernels.sh [--full] (with >= 8 GiB of memory: alongside steps 3-5);
@@ -250,7 +251,6 @@ fail_publish() {   # a failure before publishing: still report the gate when it 
   finish "FAIL $1" 1
 }
 
-COMMITTED=""
 commit_push() {   # <repo> <paths...>
   local d="${T}/$1"; shift
   git -C "${d}" add -A -- "$@" || return 1
@@ -264,7 +264,10 @@ commit_push() {   # <repo> <paths...>
       || { git -C "${d}" rebase --abort >/dev/null 2>&1; return 1; }
     [ "${i}" = 3 ] && return 1
   done
-  COMMITTED="${COMMITTED} $(basename "${d}")@$(git -C "${d}" rev-parse --short HEAD)"
+  echo "$(basename "${d}")@$(git -C "${d}" rev-parse --short HEAD)" >> "${RUN}/committed.txt"
+}
+committed() {   # what this run has pushed so far
+  [ -s "${RUN}/committed.txt" ] && printf ' %s' $(cat "${RUN}/committed.txt") || printf ' nothing to commit'
 }
 # [WHY] The system pages are published at the site root (ZFCT/, NBGT/, MKTD1/,
 # MKTD2/, MKTD3/, BASE/, ROCQ/, LEAN/; tools/publish_pages.py), the data files stay in generated/.
@@ -283,18 +286,17 @@ site_trees() {   # SYSTEM...: sets SITE_TREES, the paths to commit
   SITE_TREES="${SITE_TREES} $(python3 "${T}/set_theory_prover/tools/publish_pages.py" --shared-paths)"
 }
 
-# [WHY] The outlines of ROCQ and LEAN render in a second and waited for the MKTD1
-# library and the other systems. The systems that load no large library are published first, on their
-# own. A failure here stops nothing: the export below renders them again with the others.
-LIGHT="ZFCT NBGT ROCQ LEAN"
-status "RUNNING light systems (${LIGHT}) on ${SHORT}"
-if OBELISK_SKIP_KERNEL_GATE=1 timeout 300 bash "${S}/tools/export_site.sh" --only "${LIGHT}"; then
-  MSG="Regenerate ${LIGHT// /, } from set_theory_prover ${SHORT} (${SUBJECT})"
-  site_trees ${LIGHT}
+# [WHY] Each system is committed and pushed as soon as it is rendered (operator, 2026-12-17): nothing waits for the
+# others, and a failure or a cancelled run loses only what was not yet rendered. export_site.sh runs this.
+publish_system() {   # SYSTEM
+  MSG="Regenerate $1 from set_theory_prover ${SHORT} (${SUBJECT})"
+  site_trees "$1"
   # shellcheck disable=SC2086
-  commit_push obeliskproofassistant.github.io ${SITE_TREES} \
-    && echo "[$(date +%H:%M:%S)] PUBLISHED ${LIGHT}:${COMMITTED:- nothing to commit}"
-fi
+  commit_push obeliskproofassistant.github.io ${SITE_TREES} || return 1
+  echo "[$(date +%H:%M:%S)] PUBLISHED $1"
+}
+export -f publish_system site_trees commit_push git_
+export T RUN SHORT SUBJECT OBELISK_ON_PUBLISHED=publish_system
 
 # [WHY] Publish first: the exporter refuses to run without a kernel pass for HEAD, which only
 # the gate produces. Without one yet, export with the gate bypassed (no KERNEL_PASS.json is
@@ -302,29 +304,14 @@ fi
 EXPORT_ENV=""
 (cd "${S}/program" && python3 ../tools/kernel_pass.py validate >/dev/null 2>&1) \
   || EXPORT_ENV="OBELISK_SKIP_KERNEL_GATE=1"
-# [WHY] 2026-12-08: four exports in a row ended at the former 900 s limit and nothing was published.
-EXPORT_LIMIT=1800
-# [WHY] 2026-12-08: the library load (every proof checked) is the same for every commit that leaves the library unchanged. It is saved once per library
-# fingerprint (tools/heap_debug.sh: program/ sources except the generators, the entry order
-# files, the load-affecting environment) in the clone's ignored build/heap/, and the export
-# starts from it; `use "mktd1/main/newchecker.ML"` is then a no-op, as in `heap_debug.sh gen`. A commit
-# that changes only generators or the site exports in a few minutes.
-HEAP_STATUS="$(bash "${S}/tools/heap_debug.sh" status)"
-case "${HEAP_STATUS}" in
-  current:*) echo "[$(date +%H:%M:%S)] library heap reused: ${HEAP_STATUS#current: }" ;;
-  *) status "RUNNING library load and heap save on ${SHORT}"
-     timeout "${EXPORT_LIMIT}" bash "${S}/tools/heap_debug.sh" save || fail_publish "library heap save"
-     HEAP_STATUS="$(bash "${S}/tools/heap_debug.sh" status)" ;;
-esac
-HEAP_STATE="${HEAP_STATUS#current: }"
-[ -f "${HEAP_STATE}" ] || fail_publish "library heap missing after save"
+EXPORT_LIMIT=3600
 status "RUNNING export on ${SHORT}${EXPORT_ENV:+ (kernel pass after the gate)}"
 # [WHY] One export per system (program/<system>/site/export_<SYSTEM>.ML), in parallel
 # when the memory allows; the certificate steps around them are in tools/export_site.sh.
 # Exit 3: some systems failed and the others are published; they are committed, the failure is reported.
 EXPORT_RC=0
 [ -n "${GATE_PID}" ] && export OBELISK_MEMORY_RESERVE_MB=3300   # the gate running alongside
-env ${EXPORT_ENV} timeout "${EXPORT_LIMIT}" bash "${S}/tools/export_site.sh" --heap "${HEAP_STATE}" || EXPORT_RC=$?
+env ${EXPORT_ENV} timeout "${EXPORT_LIMIT}" bash "${S}/tools/export_site.sh" --saved-heap || EXPORT_RC=$?
 [ "${EXPORT_RC}" = 0 ] || [ "${EXPORT_RC}" = 3 ] || fail_publish "export"
 (cd "${S}/program" && timeout 600 poly -q --maxheap 3300 --use site/export_certificates_and_bundles.ML </dev/null) \
   || fail_publish "bundle export"
@@ -352,9 +339,9 @@ commit_push foundations generated || fail_publish "commit/push foundations"
 commit_push set_theory_prover docs/generated || fail_publish "commit/push set_theory_prover reports"
 EXTRA=""
 [ -n "${OTHER}" ] && EXTRA=" (other files changed in the clone: other_changes.txt)"
-echo "[$(date +%H:%M:%S)] PUBLISHED ${SHORT}:${COMMITTED:- nothing to commit}"
+echo "[$(date +%H:%M:%S)] PUBLISHED ${SHORT}:$(committed)"
 
-status "RUNNING gate (${MODE}) on ${SHORT}; published:${COMMITTED:- nothing to commit}"
+status "RUNNING gate (${MODE}) on ${SHORT}; published:$(committed)"
 run_gate
 exec 8>&-
 # [WHY] The certificate certifies the gate that just ran; it is a separate commit because the
@@ -369,6 +356,6 @@ if [ -n "${GATE_OK}" ] && [ -n "${EXPORT_ENV}" ]; then
     EXTRA="${EXTRA} (kernel pass not valid after the gate; KERNEL_PASS.json not published)"
   fi
 fi
-[ -n "${GATE_OK}" ] || finish "PUBLISHED ${SHORT}:${COMMITTED:- nothing to commit}${FINDINGS}, gate FAIL: $(grep -E 'FAIL$' "${RUN}/log.txt" | grep -oE '^[0-9]+[a-z]*' | tr '\n' ' ')${GATE_NOTE}" 1
-[ -z "${FINDINGS}" ] || finish "PUBLISHED ${SHORT}:${COMMITTED:- nothing to commit}${FINDINGS}, gate PASS${EXTRA}" 1
-finish "PASS ${SHORT}:${COMMITTED:- nothing to commit}${EXTRA}" 0
+[ -n "${GATE_OK}" ] || finish "PUBLISHED ${SHORT}:$(committed)${FINDINGS}, gate FAIL: $(grep -E 'FAIL$' "${RUN}/log.txt" | grep -oE '^[0-9]+[a-z]*' | tr '\n' ' ')${GATE_NOTE}" 1
+[ -z "${FINDINGS}" ] || finish "PUBLISHED ${SHORT}:$(committed)${FINDINGS}, gate PASS${EXTRA}" 1
+finish "PASS ${SHORT}:$(committed)${EXTRA}" 0

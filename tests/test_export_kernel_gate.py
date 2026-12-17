@@ -177,7 +177,7 @@ val _ = write_file (OS.Path.concat
         self.published.write_text("old certificate")
         result = self.export()
         self.assertNotEqual(result.returncode, 0)
-        self.assertTrue((self.generated / "ran").exists())
+        self.assertTrue((self.program / "new-source.ML").exists(), result.stdout + result.stderr)
         self.assertFalse(self.published.exists())
 
     def test_generator_failure_removes_old_certificate(self):
@@ -236,6 +236,16 @@ val _ = write_file (OS.Path.concat
         self.assertEqual({system for _, system in events}, {"ROCQ", "LEAN"})
         self.assertEqual(self.most_at_once(events), 2)
         self.assertTrue((self.generated.parent / "LEAN/index.html").exists())
+
+    def test_each_system_is_published_before_the_next_one_starts(self):
+        """With one system at a time, the command of OBELISK_ON_PUBLISHED runs after each of them."""
+        hook = self.base / "hook"
+        hook.write_text(f'#!/bin/sh\ntest -e "{self.generated.parent}/$1/index.html" && echo "published $1" >> "{self.base}/log"\n')
+        hook.chmod(0o755)
+        os.environ["OBELISK_ON_PUBLISHED"] = str(hook)
+        self.addCleanup(os.environ.pop, "OBELISK_ON_PUBLISHED")
+        _, events = self.stand_in(self.PAGE, 0)
+        self.assertEqual([what for what, _ in events], ["start", "end", "published"] * len(self.SYSTEMS))
 
     def test_without_a_budget_one_system_runs_at_a_time(self):
         _, events = self.stand_in(self.PAGE, 0)

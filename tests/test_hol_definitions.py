@@ -281,7 +281,6 @@ class TestHOLDefinitionsAndEta(unittest.TestCase):
             "def_is_set_valued",
             "def_has_concentrated_values",
             "def_flat_values",
-            "def_injective_function",
             "def_set_function",
             "def_card_less_eq",
             "def_cardinality",

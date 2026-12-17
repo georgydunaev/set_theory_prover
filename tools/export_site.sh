@@ -4,7 +4,7 @@
 # certified together.
 #
 #   bash tools/export_site.sh                 # MKTD1 loads the kernel and library from source
-#   bash tools/export_site.sh --heap STATE    # MKTD1 starts from a heap saved by tools/heap_debug.sh
+#   bash tools/export_site.sh --saved-heap    # MKTD1 starts from the heap of tools/heap_debug.sh, saved first when stale
 #   bash tools/export_site.sh --only "ROCQ LEAN"   # the named systems, no certificate
 #
 # Output: OBELISK_GEN_DIR (default ../obeliskproofassistant.github.io/generated) for the data
@@ -22,15 +22,17 @@
 set -euo pipefail
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 P="${REPO}/program"
-SYSTEMS=(ZFCT NBGT MKTD1 MKTD2 MKTD3 BASE ROCQ LEAN)   # in display order, which is also the order of publication
+# The order of rendering. Each system is published as soon as it is rendered: those that take seconds come first.
+# $OBELISK_ON_PUBLISHED, if set, is a command run with the name of each published system (regen_site_detached.sh commits it).
+SYSTEMS=(ZFCT NBGT ROCQ LEAN MKTD3 MKTD2 BASE MKTD1)
 declare -A MAXHEAP=([NBGT]=500 [BASE]=1500 [MKTD1]=3300 [MKTD3]=1500 [MKTD2]=1500 [ZFCT]=500 [ROCQ]=500 [LEAN]=500)
 # [WHY] Each process has its own time limit (s); a system that hangs fails alone.
 declare -A LIMIT=([NBGT]=300 [BASE]=300 [MKTD1]=1500 [MKTD3]=600 [MKTD2]=600 [ZFCT]=300 [ROCQ]=300 [LEAN]=300)
-HEAP=""
+SAVED_HEAP=""
 ONLY=""
 while [ $# -gt 0 ]; do
   case "$1" in
-    --heap) HEAP="$2"; shift 2 ;;
+    --saved-heap) SAVED_HEAP=1; shift ;;
     --only) ONLY="$2"; shift 2 ;;
     *) sed -n 2,13p "$0"; exit 2 ;;
   esac
@@ -68,9 +70,20 @@ parallel_budget() {
 # render SYSTEM: run its export script into its stage; every output line names the system
 render() {
   local system="$1" load=() rc=0
-  if [ "${system}" = MKTD1 ] && [ -n "${HEAP}" ]; then
+  if [ "${system}" = MKTD1 ] && [ -n "${SAVED_HEAP}" ]; then
+    # [WHY] The load of the library (every proof checked) is the same until the library changes, so it is
+    # saved once. It happens here, so that only MKTD1 waits for it, and only MKTD1 fails with it.
+    local heap
+    heap="$(bash "${REPO}/tools/heap_debug.sh" status)"
+    case "${heap}" in current:*) ;; *)
+      timeout --foreground -k 10 1800 bash "${REPO}/tools/heap_debug.sh" save 2>&1 | sed -u "s/^/[${system}] /"
+      heap="$(bash "${REPO}/tools/heap_debug.sh" status)" ;; esac
+    heap="${heap#current: }"
+    if [ ! -f "${heap}" ]; then
+      echo "[${system}] the library heap is missing after its save"; echo 1 > "${STAGES}/${system}.exit"; return
+    fi
     # [WHY] heap_debug.sh: the generators' own `use "mktd1/main/newchecker.ML"` becomes a no-op
-    load=(--eval "val () = PolyML.SaveState.loadState \"${HEAP}\";"
+    load=(--eval "val () = PolyML.SaveState.loadState \"${heap}\";"
           --eval 'fun use f = if f = "mktd1/main/newchecker.ML" then () else PolyML.use f;')
   fi
   mkdir "${STAGES}/${system}"
@@ -84,8 +97,10 @@ render() {
   echo "${rc}" > "${STAGES}/${system}.exit"
 }
 
-# render_all SYSTEM...: every system in its own process, as many at once as the memory allows
-render_all() {
+# export_all SYSTEM...: every system in its own process, as many at once as the memory allows, and each
+# published when it is rendered. The systems that failed go to FAILED.
+FAILED=()
+export_all() {
   local budget used=0 system waiting=("$@") running=() still=()
   budget="$(parallel_budget)"
   while [ ${#waiting[@]} -gt 0 ] || [ ${#running[@]} -gt 0 ]; do
@@ -102,28 +117,26 @@ render_all() {
     wait -n || true
     still=()
     for system in "${running[@]}"; do
-      if [ -f "${STAGES}/${system}.exit" ]; then used=$(( used - MAXHEAP[${system}] )); else still+=("${system}"); fi
+      if [ -f "${STAGES}/${system}.exit" ]; then used=$(( used - MAXHEAP[${system}] )); publish "${system}"
+      else still+=("${system}"); fi
     done
     running=("${still[@]}")
   done
 }
 
-# publish SYSTEM...: publish the stages of the systems that succeeded; the others go to FAILED
-FAILED=()
+# publish SYSTEM: its stage, if it was rendered
 publish() {
-  local system
-  for system in "$@"; do
-    if [ "$(cat "${STAGES}/${system}.exit")" != 0 ]; then FAILED+=("${system}"); continue; fi
-    if ! (cd "${P}" && python3 ../tools/publish_pages.py "${system}" "${STAGES}/${system}" "${GEN}"); then
-      trap 'rm -f "${START}"' EXIT   # the stage is kept; the message above says how to retry
-      FAILED+=("${system}")
-    fi
-  done
+  if [ "$(cat "${STAGES}/$1.exit")" != 0 ]; then FAILED+=("$1")
+  elif ! (cd "${P}" && python3 ../tools/publish_pages.py "$1" "${STAGES}/$1" "${GEN}"); then
+    trap 'rm -f "${START}"' EXIT   # the stage is kept; the message above says how to retry
+    FAILED+=("$1")
+  elif [ -n "${OBELISK_ON_PUBLISHED:-}" ]; then
+    ${OBELISK_ON_PUBLISHED} "$1" || echo "export_site: ${OBELISK_ON_PUBLISHED} $1 failed" >&2
+  fi
 }
 
 if [ ${#ONLY[@]} -gt 0 ]; then
-  render_all "${ONLY[@]}"
-  publish "${ONLY[@]}"
+  export_all "${ONLY[@]}"
   exit "${#FAILED[@]}"
 fi
 
@@ -136,9 +149,7 @@ fi
 rm -f "${CERT}"
 (cd "${P}" && python3 ../tools/kernel_pass.py export-start "${START}")
 
-# [WHY] MKTD1 takes longest, so it starts first; the order does not affect the result.
-render_all MKTD1 MKTD3 MKTD2 BASE NBGT ZFCT ROCQ LEAN
-publish "${SYSTEMS[@]}"
+export_all "${SYSTEMS[@]}"
 if [ ${#FAILED[@]} -gt 0 ]; then
   echo "export_site: FAILED systems: ${FAILED[*]}; the others are published, no certificate" >&2
   exit 3

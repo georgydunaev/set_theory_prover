@@ -225,11 +225,11 @@ Signature constants: 157; strict: 55; types and type formers: 11; symbols (R7): 
 311 thm_treew_branch_inj_right: MKTD2 schema
 312 thm_treew_induction: MKTD3 only -- R4: a W arity is not a set (W (Sum A Unit) (TreeArity A))
 313 thm_nat_to_natw_round_trip: MKTD2
-314 thm_natw_to_nat_round_trip: MKTD3 only -- R4: a W arity is not a set (W Bool NatArity)
+314 thm_natw_to_nat_round_trip: MKTD3 only -- uses thm_natw_induction, outside MKTD2 (R4: a W arity is not a set (W Bool NatArity))
 324 thm_list_to_listw_round_trip: MKTD2 schema
-325 thm_listw_to_list_round_trip: MKTD3 only -- R4: a W arity is not a set (W (Sum Unit A1) (ListArity A1))
+325 thm_listw_to_list_round_trip: MKTD3 only -- uses thm_listw_induction, outside MKTD2 (R4: a W arity is not a set (W (Sum Unit A) (ListArity A)))
 326 thm_tree_to_treew_round_trip: MKTD2 schema
-327 thm_treew_to_tree_round_trip: MKTD3 only -- R4: a W arity is not a set (W (Sum A1 Unit) (TreeArity A1))
+327 thm_treew_to_tree_round_trip: MKTD3 only -- uses thm_treew_induction, outside MKTD2 (R4: a W arity is not a set (W (Sum A Unit) (TreeArity A)))
 328 thm_small_identity: MKTD2 schema
 329 thm_small_identity_by_large: MKTD3 only -- R1: a function over Y, whose elements are not all sets
 330 thm_natws_induction: MKTD2
