@@ -538,9 +538,15 @@ $V(\top,\rho)=1$. $\proofctor{A0}$ is $\exists(x{:}\Class)\,\top$, valid since t
 $\sem{\Class}$ of an admissible structure is non-empty.
 
 First, induction on plain derivations (without $\proofctor{Omnis}$, $\proofctor{Credo}$ or unchecked
-postulates) establishes validity of every plain derivation: structural rules shrink or preserve
-satisfying R-assignments; propositional rules hold by two-valued truth tables; the logical axioms
-hold by the case \emph{Logical axioms} below;
+postulates) establishes validity of every plain derivation. The structural rules
+$\proofctor{Ident}$, $\proofctor{InCtx}$, $\proofctor{Weak}$, $\proofctor{Weakening}$ and
+$\proofctor{Cut}$ shrink or preserve the set of satisfying R-assignments. The propositional rules
+$\proofctor{NegL}$, $\proofctor{NegR}$, $\proofctor{ImplL}$, $\proofctor{ImplR}$, $\proofctor{MP}$,
+$\proofctor{And1L}$, $\proofctor{And2L}$, $\proofctor{AndR}$, $\proofctor{OrL}$,
+$\proofctor{Or1R}$ and $\proofctor{Or2R}$ hold by two-valued truth tables. The logical axioms hold
+by the case \emph{Logical axioms} above. $\proofctor{ReflDec}$ concludes $p$ or $\neg p$ for a
+syntactic predicate $p$ with literal arguments: the kernel computes the relation between finite trees
+by which $V$ evaluates $p$, and refuses when it cannot decide it.
 $\proofctor{ForaL}$ and $\proofctor{ExisR}$ preserve R-assignments by the quantifier instance
 guards, the substitution lemma (for a formula code, Lemma~\ref{lem:splice}), and the typing lemma; $\proofctor{ForaR}$ and $\proofctor{ExisL}$
 vary the fresh eigenvariable across the semantic carrier of its bound annotation (for an
@@ -576,6 +582,25 @@ Second, induction on general $\mathcal L_R$-derivations handles the remaining ru
 \item Allow-listed postulated schemata: valid under R by Section~2.
 \end{itemize}
 \end{proof}
+
+\paragraph{Where the restriction to object-level formulas is used.}
+A liar sentence would be a sentence equivalent to $\neg\Holds(\F,[\,]\vdash\q{L})$ for its own code
+$\q{L}$. No formula contains its own quotation, since the quotation is a larger tree. So $L$ must insert
+its code through a variable: for $D=\neg\Holds(\F,[\,]\vdash p)$ with $p{:}\Fm$ it must give $p$ a value that
+contains $\Holds$ itself. Each way to do so is refused.
+\begin{itemize}[nosep]
+\item As an instance of $\proofctor{ForaL}$ or $\proofctor{ExisR}$: an instance $\q{f}$ of a formula
+      variable needs $f\in\Fmp$, and $\Holds$ does not occur in $\Fmp$.
+\item By $\mathsf{let}\ p=\q{f}\ \mathsf{in}\ e$ or an explicit substitution: condition~3 of $\mathcal L_R$ asks
+      for an object-level code.
+\item By comprehension over codes: $\proofctor{ComprElimAx}$ and $\proofctor{ComprIntroAx}$ quantify over
+      $\varphi{:}\Fm$ and are instantiated by $\proofctor{ForaL}$, so no instance for a formula with $\Holds$ is
+      derived, and the class of the codes of true sentences is not obtained.
+\item By a definition: $\proofctor{KernelDef}$ and $\proofctor{BinderDef}$ accept object-level formulas only.
+\end{itemize}
+The fixed point of L\"ob's argument, a sentence equivalent to $\Holds(\T,[\,]\vdash\q{L})\to\varphi$, is refused for
+the same reasons. This shows that these constructions are not available; that no other one
+leads to a contradiction is the content of the theorem, for derivations in $\mathcal L_R$.
 
 \begin{corollary}[Conditional relative consistency]
 If ZFC with a strongly inaccessible limit of inaccessible cardinals is consistent, then no
