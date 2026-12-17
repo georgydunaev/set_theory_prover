@@ -1,4 +1,4 @@
-(* shared/libs/system_names.ML: the names of the five proof assistants, written once.
+(* shared/libs/system_names.ML: the names of the five proof assistants and of ZFCT, written once.
 
    [WHY] Operator 2026-12-09 (#8229): the dependent-type system called MKTD2 until then became
    MKTD3, and a new strict MKTD2 (every type a predicate on classes, modelled inside MKTD1)
@@ -11,3 +11,4 @@ val nameBASE = "BASE";  (* Morse-Kelley + Tarski, single axioms with metavariabl
 val nameMKTD1 = "MKTD1";  (* Morse-Kelley + Tarski + Dunaev, sequent calculus with reflection *)
 val nameMKTD2 = "MKTD2";  (* strict dependent types: every type a predicate on classes *)
 val nameMKTD3 = "MKTD3";  (* liberal dependent types: large hierarchy LargeType i, Class -> Class *)
+val nameZFCT = "ZFCT";  (* the set theory ZFC + Tarski; a theory without a kernel of its own (program/obt/zfct.obt) *)

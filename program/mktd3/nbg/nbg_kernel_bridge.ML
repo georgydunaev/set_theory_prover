@@ -516,17 +516,38 @@ struct
     end
     handle e => (NONE, SOME ("exception: " ^ exnMessage e))
 
+  (* The strict check of MKTD2 (docs/reference/rules/mktd2_rules.tex) for a formula and its proof that the
+     MKTD3 kernel accepts, as for the library records (mktd2_classification.ML): "MKTD2",
+     "MKTD2 schema", or "MKTD3 only: " with the first violation. *)
+  fun strictVerdict (formula: NBGCompiler.Type, t: DependentSyntax.Term) : bool * string =
+    let
+      val (ps1, v1) = DependentTypeChecker.strictSchema crossCheckContext (translateNBGTypeToDependent [] formula)
+      val (ps2, v2) = DependentTypeChecker.strictSchema crossCheckContext t
+    in
+      case v1 @ v2 of
+        v :: _ => (false, nameMKTD3 ^ " only: " ^ v)
+      | [] => (true, if null ps1 andalso null ps2 then nameMKTD2 else nameMKTD2 ^ " schema")
+    end
+
   (* [WHY] Check the declared formula, not merely the type inferred by the
      untrusted front end. Only successful kernel checks enter the context of
-     subsequent declarations. This also preserves per-declaration theory levels. *)
+     subsequent declarations. This also preserves per-declaration theory levels. A theorem of
+     MKTD2 must also pass the strict check. *)
   fun elaborateDeclarations (decls: NBGSurfaceCompiler.CheckedTheorem list)
       : (string * string option) list =
     let
       fun go [] _ acc = List.rev acc
         | go ((th: NBGSurfaceCompiler.CheckedTheorem) :: rest) prev acc =
             let
-              val {name, theory, formula, proofTerm, ...} = th
-              val (termOpt, err) = elaborateExpectedWith prev (name, theory, formula, proofTerm)
+              val {name, theoryName, theory, formula, proofTerm, ...} = th
+              val (termOpt, err) =
+                case elaborateExpectedWith prev (name, theory, formula, proofTerm) of
+                  (SOME t, NONE) =>
+                    if theoryName <> nameMKTD2 then (SOME t, NONE)
+                    else (case strictVerdict (formula, t) of
+                            (true, _) => (SOME t, NONE)
+                          | (false, verdict) => (NONE, SOME verdict))
+                | rejected => rejected
               val prev' = case termOpt of
                   SOME t => prev @ [(name, formula, t)]
                 | NONE => prev
@@ -537,10 +558,8 @@ struct
       go decls [] []
     end
 
-  (* [WHY] #8231: the strict check of MKTD2 (docs/reference/rules/mktd2_rules.tex) for every declaration
-     the MKTD3 kernel accepts, as for the library records (mktd2_classification.ML): "MKTD2",
-     "MKTD2 schema", or "MKTD3 only: " with the first violation. Rejected declarations are left
-     out; elaborateDeclarations reports them. *)
+  (* #8231: strictVerdict for every declaration the MKTD3 kernel accepts. Rejected declarations are
+     left out; elaborateDeclarations reports them. *)
   fun strictDeclarations (decls: NBGSurfaceCompiler.CheckedTheorem list) : (string * string) list =
     let
       fun go [] _ acc = List.rev acc
@@ -551,15 +570,7 @@ struct
               case #1 (elaborateExpectedWith prev (name, theory, formula, proofTerm)) of
                 NONE => go rest prev acc
               | SOME t =>
-                  let
-                    val stmt = translateNBGTypeToDependent [] formula
-                    val (ps1, v1) = DependentTypeChecker.strictSchema crossCheckContext stmt
-                    val (ps2, v2) = DependentTypeChecker.strictSchema crossCheckContext t
-                    val verdict =
-                      case v1 @ v2 of
-                        v :: _ => nameMKTD3 ^ " only: " ^ v
-                      | [] => if null ps1 andalso null ps2 then nameMKTD2 else nameMKTD2 ^ " schema"
-                  in go rest (prev @ [(name, formula, t)]) ((name, verdict) :: acc) end
+                  go rest (prev @ [(name, formula, t)]) ((name, #2 (strictVerdict (formula, t))) :: acc)
             end
     in
       go decls [] []

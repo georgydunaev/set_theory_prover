@@ -27,11 +27,11 @@ struct
   val mismatch = elaborateExpectedWith []
     ("wrong_statement", NBG_Predicative, TEq (CUniv, CEmpty), ERefl CUniv)
   val bad : CheckedTheorem = {
-    name = "bad", theory = NBG_Predicative, formula = TBottom,
+    name = "bad", theoryName = "NBG", theory = NBG_Predicative, formula = TBottom,
     proofTerm = EUnit, proofSize = 1, normalizedSize = 1
   }
   val dependent : CheckedTheorem = {
-    name = "dependent", theory = NBG_Predicative, formula = TBottom,
+    name = "dependent", theoryName = "NBG", theory = NBG_Predicative, formula = TBottom,
     proofTerm = EVar "bad", proofSize = 1, normalizedSize = 1
   }
   val many = String.concat (List.tabulate (30, fn i =>
@@ -81,6 +81,9 @@ struct
       not (List.exists accepted (elaborateDeclarations unsupported))),
     ("failed proofs never become assumptions for later declarations",
       not (List.exists accepted (elaborateDeclarations [bad, dependent]))),
+    ("the strict check of MKTD2 refuses a proof through a large type",
+      not (#1 (strictVerdict (TTop, DependentSyntax.Let ("T", DependentSyntax.Universe 1, DependentSyntax.Universe 0,
+                                                         DependentSyntax.Refl (DependentSyntax.NatLit 0)))))),
     ("newest declaration shadows an older theorem",
       allAccepted ("theorem lemma : Top -> Top = fn (h : Top) => h; " ^
                    "theorem lemma : Top = unit; theorem latest : Top = lemma;")),

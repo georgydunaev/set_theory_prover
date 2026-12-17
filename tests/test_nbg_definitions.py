@@ -102,6 +102,23 @@ ACCEPTED = {
           | inr k => fst(elim_in(k));""",
 }
 
+# comprehension for a formula that quantifies over all classes: BASE and MKTD2 have it, NBGT has not
+IMPREDICATIVE = "theorem t (z : Class) : z in { x | forall (Y : Class). x in Y -> x in Y } -> Set(z) = " \
+                "fn (h : z in { x | forall (Y : Class). x in Y -> x in Y }) => " \
+                "fst(fst(compr(x. forall (Y : Class). x in Y -> x in Y, z)) h);"
+# a theorem about sets whose proof uses a class
+ABOUT_SETS = """theorem t (x y : Set) (h : y = x) : x = y =
+  let val k : V = V = refl(V) in sym(h) end;"""
+
+# name -> program that names one of the six theories
+IN_THEORY = {
+    "impredicative_in_BASE": "theory BASE; " + IMPREDICATIVE,
+    "impredicative_in_MKTD1": "theory MKTD1; " + IMPREDICATIVE,
+    "impredicative_in_MKTD2": "theory MKTD2; " + IMPREDICATIVE,
+    "sets_in_ZFCT": "theory ZFCT; " + ABOUT_SETS,
+    "sets_in_NBGT": "theory NBGT; " + ABOUT_SETS,
+}
+
 NO_THEORY = ["\ntheorem t (h : Top) : Top = h;", "", "class C = V; theory NBG;"]
 
 # name -> (program, words of the error message)
@@ -132,6 +149,12 @@ REJECTED = {
     "empty_file": (NO_THEORY[1], ["begins with its theory"]),
     "theory_after_a_definition": (NO_THEORY[2], ["begins with its theory"]),
     "weaker_theory_later": ("theory MK; theorem a (h : Top) : Top = h; theory NBG;", ["weaker theory"]),
+    "impredicative_in_NBGT": ("theory NBGT; " + IMPREDICATIVE, ["Predicative Comprehension violation"]),
+    "class_quantifier_in_ZFCT": ("theory ZFCT; theorem t (A : Class) : A = A = refl(A);", ["quantifier over all classes (A)"]),
+    "class_term_in_ZFCT": ("theory ZFCT; theorem t : V = V = refl(V);", ["speaks only about sets"]),
+    "class_definition_in_ZFCT": ("theory ZFCT; class C = { x | Top }; theorem t : C = C = refl(C);", ["speaks only about sets"]),
+    "free_variable_in_ZFCT": ("theory ZFCT; theorem t : a = a = refl(a);", []),
+    "unknown_theory": ("theory ZFD; theorem t : Top = unit;", ["Unknown theory", "NBGT, BASE, MKTD1, MKTD2, MKTD3, ZFCT"]),
     "use_missing_file": ("use \"no_such_file.nbg\";", ["Cannot read the file"]),
 }
 
@@ -161,12 +184,13 @@ fun out s = print ("RESULT " ^ String.toString s ^ "\n");
 
 class TestNBGDefinitions(unittest.TestCase):
     def test_programs(self):
-        names = list(ACCEPTED) + list(REJECTED)
-        sources = [("theory MKTD3; " + ACCEPTED[n]) if n in ACCEPTED else with_theory(REJECTED[n][0]) for n in names]
+        accepted = {**{n: "theory MKTD3; " + p for n, p in ACCEPTED.items()}, **IN_THEORY}
+        names = list(accepted) + list(REJECTED)
+        sources = [accepted[n] if n in accepted else with_theory(REJECTED[n][0]) for n in names]
         results = run([f"extractCheckedTheoremsFromString {sml_string(s)}" for s in sources])
         for name, result in zip(names, results):
             with self.subTest(name):
-                if name in ACCEPTED:
+                if name in accepted:
                     self.assertTrue(result.startswith("ACCEPTED "), result)
                 else:
                     self.assertTrue(result.startswith("REJECTED "), result)

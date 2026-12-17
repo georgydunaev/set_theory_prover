@@ -34,6 +34,12 @@ All of them are expanded before any check, so the checkers see only the long for
 - A file begins with `theory NAME;`; there is no default, because the theory decides what its formulas
   and proofs mean. It may name a stronger theory later, never a weaker one: otherwise a theorem could
   cite what its theory does not prove.
+- The six theories NBGT, BASE, MKTD1, MKTD2, MKTD3 and ZFCT are told apart by their names
+  (`theoryLevelNamed`). All are checked by the MKTD3 kernel; the name restricts what a file may say:
+  NBGT and ZFCT have comprehension only for formulas that quantify over sets; a theorem of ZFCT speaks
+  only about sets, while its proof may use classes (`checkSetFormula`); a theorem of MKTD2 must pass the
+  strict check (`NBGKernelBridge.strictVerdict`). The converse is not claimed: the axioms known here are those of
+  NBG with global choice (`initialNBGContext`), and Tarski's axiom is not among them.
 - A file uses only files that name the same theory (the same name, not only the same level). Definitions
   wanted in several theories are generated, one file per theory (`tools/generate_common_nbg.py`).
 - A used file is read once, also when it is reached by two paths. Its theorems are checked and listed with the others.

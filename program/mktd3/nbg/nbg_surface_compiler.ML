@@ -1440,22 +1440,26 @@ struct
   fun checkDefinable (name: string) : unit =
     if member name builtinNames then raise ParseError ("'" ^ name ^ "' is built in and cannot be defined") else ()
 
+  (* [WHY] The six theories are told apart by name; the level says only which classes exist. NBGT is
+     predicative, so it has the level of NBG; a ZFCT theorem is proved at that level and checkSetFormula
+     looks at its statement; what MKTD2 adds is checked by NBGKernelBridge.elaborateDeclarations. *)
   fun theoryLevelNamed (thName: string) : TheoryLevel =
-    if thName = nameMKTD1 orelse thName = nameMKTD3 then StageIII_MetaQuotation else
+    if member thName [nameMKTD1, nameMKTD2, nameMKTD3] then StageIII_MetaQuotation else
+    if thName = nameBASE then MK_TarskiUniverses else
+    if thName = nameNBGT orelse thName = nameZFCT then NBG_Predicative else
     case thName of
       "NBG_Predicative" => NBG_Predicative
     | "NBG1" => NBG_Predicative
     | "NBG2" => NBG_Predicative
     | "NBG*" => NBG_Predicative
     | "NBG"  => NBG_Predicative
-    | "NBGT1" => MK_TarskiUniverses
-    | "NBGT2" => MK_TarskiUniverses
-    | "NBGT*" => MK_TarskiUniverses
-    | "NBGT"  => MK_TarskiUniverses
-    | "NBGTD1" => StageIII_MetaQuotation
-    | "NBGTD2" => StageIII_MetaQuotation
-    | "NBGTD*" => StageIII_MetaQuotation
-    | "NBGTD"  => StageIII_MetaQuotation
+    | "NBGT1" => NBG_Predicative
+    | "NBGT2" => NBG_Predicative
+    | "NBGT*" => NBG_Predicative
+    | "NBGTD1" => NBG_Predicative
+    | "NBGTD2" => NBG_Predicative
+    | "NBGTD*" => NBG_Predicative
+    | "NBGTD"  => NBG_Predicative
     | "MK_Impredicative" => MK_Impredicative
     | "MK1" => MK_Impredicative
     | "MK2" => MK_Impredicative
@@ -1469,7 +1473,37 @@ struct
     | "StageIII_MetaQuotation" => StageIII_MetaQuotation
     | "MKTD*" => StageIII_MetaQuotation
     | "MKTD"  => StageIII_MetaQuotation
-    | _ => raise ParseError ("Unknown theory variant: " ^ thName ^ (" (expected one of " ^ nameMKTD1 ^ ", " ^ nameMKTD3 ^ ", MKTD*, MKT1..2, MK1..2, NBGTD1..2, NBGT1..2, NBG1..2)"))
+    | _ => raise ParseError ("Unknown theory variant: " ^ thName ^ (" (expected one of " ^ String.concatWith ", " [nameNBGT, nameBASE, nameMKTD1, nameMKTD2, nameMKTD3, nameZFCT] ^ ", MKTD*, MKT1..2, MK1..2, NBGTD1..2, NBGT1..2, NBG1..2)"))
+
+  (* A formula of ZFCT: the variables are bound and stand for sets, and no other term occurs.
+     [WHY] The proof may use classes: NBG with a global choice class proves about sets only what
+     ZFC proves (docs/explain/papers/nbgt/nbgt_and_zfct.tex, "Global choice as a class"). *)
+  fun checkSetFormula (formula: Type) : unit =
+    let
+      fun bad what = raise TypeError (what ^ " in the statement: a theorem of " ^ nameZFCT ^
+        " speaks only about sets (quantify over Set; the only terms are variables)")
+      fun term bound t =
+        case t of
+          FVar x => if member x bound then () else bad ("the free variable " ^ x)
+        | _ => bad ("the class term " ^ termToString t)
+      fun formulaIn bound ty =
+        case ty of
+          TIn (a, b) => (term bound a; term bound b)
+        | TEq (a, b) => (term bound a; term bound b)
+        | TSub (a, b) => (term bound a; term bound b)
+        | TArrow (p, q) => (formulaIn bound p; formulaIn bound q)
+        | TProd (p, q) => (formulaIn bound p; formulaIn bound q)
+        | TOr (p, q) => (formulaIn bound p; formulaIn bound q)
+        | TIff (p, q) => (formulaIn bound p; formulaIn bound q)
+        | TNeg p => formulaIn bound p
+        | TBottom => ()
+        | TTop => ()
+        | TPi (x, SetSort, p) => formulaIn (x :: bound) p
+        | TSigma (x, SetSort, p) => formulaIn (x :: bound) p
+        | TPi (x, ClassSort, _) => bad ("a quantifier over all classes (" ^ x ^ ")")
+        | TSigma (x, ClassSort, _) => bad ("a quantifier over all classes (" ^ x ^ ")")
+        | _ => bad (typeToString ty)
+    in formulaIn [] formula end
 
   (* The parameters of a definition: A, A : Class, P : Formula, P(x) : Formula. *)
   fun parseParams (toks: Token list) : (string * ParamKind) list * Token list =
@@ -1944,7 +1978,7 @@ struct
     | SurfaceCompileFailure of string
 
   type CheckedTheorem = {
-    name: string, theory: TheoryLevel, formula: Type, proofTerm: Expr,
+    name: string, theoryName: string, theory: TheoryLevel, formula: Type, proofTerm: Expr,
     proofSize: int, normalizedSize: int
   }
 
@@ -2073,6 +2107,7 @@ struct
               val scope = { defs = defs, bound = [] }
               val _ = checkNoDefinitionAsProof defs proofTerm
               val resolvedExpected = expandType scope expectedFormula
+              val _ = if theoryName = nameZFCT then checkSetFormula resolvedExpected else ()
               val resolvedProof = expandMembership theory [] ctx (expandExpr scope proofTerm)
               val actualTy = typeCheckWithTheory theory ctx resolvedProof
               val _ =
@@ -2089,7 +2124,7 @@ struct
                 proofSize = proofSize resolvedProof, normalizedSize = proofSize normPrf
               }
               val _ = emit {
-                name = name, theory = theory, formula = resolvedExpected, proofTerm = resolvedProof,
+                name = name, theoryName = theoryName, theory = theory, formula = resolvedExpected, proofTerm = resolvedProof,
                 proofSize = #proofSize info, normalizedSize = #normalizedSize info
               }
             in
