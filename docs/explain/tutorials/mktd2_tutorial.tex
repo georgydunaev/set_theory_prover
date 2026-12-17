@@ -35,7 +35,7 @@ The rules are short (\texttt{docs/reference/models/mktd2\_model.tex} gives them 
 MKTD1):
 \begin{description}[nosep]
 \item[R1] A data function type \texttt{Pi (x : A). B} needs a domain whose elements are all
-sets: \texttt{Set}, \texttt{Nat}, \texttt{Prop}, a small type, or pairs, sums, lists and trees of
+sets: \texttt{SetSort}, \texttt{Nat}, \texttt{Prop}, a small type, or pairs, sums, lists and trees of
 these. \texttt{Pi (x : A). P} into a proposition \texttt{P} is a statement and is always allowed,
 also over \texttt{Class}.
 \item[R3] Pairs, sums, lists and trees are allowed over classes.
@@ -60,7 +60,7 @@ passes through the large universe on purpose.
 {\small\begin{tabular}{@{}ll@{}}
 \texttt{./obelisk compile --strict FILE.nbg [--json]} & check a file in MKTD3 and in MKTD2\\
 \texttt{./obelisk strict NAME...} & the MKTD2 verdict of library records\\
-\texttt{docs/MKTD2\_STRICT\_REPORT.txt} & the verdict of every record and constant (generated)\\
+\texttt{docs/generated/MKTD2\_STRICT\_REPORT.txt} & the verdict of every record and constant (generated)\\
 \end{tabular}}
 
 \smallskip

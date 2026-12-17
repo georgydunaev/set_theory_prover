@@ -37,7 +37,7 @@ git clone https://github.com/georgydunaev/set_theory_prover.git
 cd set_theory_prover
 \end{lstlisting}
 The first check loads the kernel and its whole library, checks every library proof, and saves
-the result as a Poly/ML heap (about 6 minutes, once per change of \texttt{program/}). Later
+the result as a Poly/ML heap (once per change of \texttt{program/}). Later
 checks start from the heap and take seconds.
 
 \section{Your first proofs}
@@ -153,7 +153,7 @@ they cannot clash with bound variables of definitions.
 {\small\begin{tabular}{@{}ll@{}}
 \texttt{bash tools/mktd1\_check.sh FILE.ML...} & check your proofs (heap saved on first use)\\
 \texttt{bash tools/check\_selected.sh --mktd1 NAME...} & re-check library theorems by name\\
-\texttt{bash tools/verify\_kernels.sh} & the project's full gate (several minutes)\\
+\texttt{bash tools/verify\_kernels.sh} & the project's full gate\\
 \end{tabular}}
 
 \smallskip
