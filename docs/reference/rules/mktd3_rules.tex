@@ -68,10 +68,10 @@ implemented in \sourcefile{program/mktd3/kernel/dependent_typechecker.ML}{depend
 The large and propositional sorts are $\mathcal S_{\mathrm{lg}} = \{\Prop\}\cup\{\LargeType i : i\in\mathbb N\}$,
 and the full set of sorts is $\mathcal S = \mathcal S_{\mathrm{lg}}\cup\{\Small n : n\in\mathbb N\}$.
 Inference on sorts and primitive base types assigns:
-\[
-\Prop : \LargeType 0,\quad \LargeType i : \LargeType{i+1},\quad \Small n : \Small{n+1},\quad
+\begin{gather*}
+\Prop : \LargeType 0,\quad \LargeType i : \LargeType{i+1},\quad \Small n : \Small{n+1},\\
 \Nat : \LargeType 0,\quad \Set : \LargeType 0,\quad \Class : \LargeType 1.
-\]
+\end{gather*}
 The kernel constructors of \sourcefile{program/mktd3/kernel/dependent_syntax.ML}{DependentSyntax.Term}
 for these sorts and base types are \termctor{TProp} ($\Prop$), \termctor{Universe} ($\LargeType i$),
 \termctor{SmallUniverse} ($\Small n$), \termctor{TNat} ($\Nat$), \termctor{TSet} ($\Set$) and
@@ -80,16 +80,15 @@ Let $\ell(\Prop)=0$ and $\ell(\LargeType i)=i$. For large/propositional sorts $s
 the $\Pi$-sort relation $\mathcal R$ and the $\Sigma$-sort function $\sigma$ are:
 \begin{gather*}
 \mathcal R = \{(s,\Prop,\Prop) : s\in\mathcal S\}
-  \cup \{(\LargeType i,\LargeType j,\LargeType{\max(i,j)})\}
-  \cup \{(\Prop,\LargeType j,\LargeType j)\},\\
+  \cup \{(\LargeType i,\LargeType j,\LargeType{\max(i,j)})\}\\
+  {}\cup \{(\Prop,\LargeType j,\LargeType j)\},\\
 \sigma(\Prop,\Prop) = \Prop,\qquad
 \sigma(s_1,s_2) = \LargeType{\max(\ell(s_1),\ell(s_2))}\quad\text{if }(s_1,s_2)\ne(\Prop,\Prop).
 \end{gather*}
-When a small sort $\Small m$ participates in $\Pi$ or $\Sigma$ inference alongside a large sort (or
-another small sort), $\Pi$/$\Sigma$ inference treats $\Small m$ at large level~$0$ for $\mathcal R$
-and $\sigma$ (except that $\Pi x{:}A.\,B$ with $A:\Small m$ and $B:\Small n$ infers
-$\Small{\max(m,n)}$ or checks via smallness below), while preserving impredicativity whenever the
-codomain of $\Pi$ is $\Prop$. Restricting $\sigma(s_1,s_2)=\Prop$ to $s_1=s_2=\Prop$ blocks strong
+A small sort $\Small m$ counts as large level~$0$ in the inference of $\Pi$ and $\Sigma$, also when
+both components are small: for $A:\Small m$ and $B:\Small n$, $\Pi x{:}A.\,B$ and $\Sigma x{:}A.\,B$
+infer $\LargeType 0$, and they check against $\Small{\max(m,n)}$ by (Small-Check) below. A $\Pi$-type
+whose codomain is in $\Prop$ is in $\Prop$ for every domain. Restricting $\sigma(s_1,s_2)=\Prop$ to $s_1=s_2=\Prop$ blocks strong
 large sums in $\Prop$ (Coquand's paradox).
 
 \paragraph{Smallness levels and one-way subsumption (\#8228).}
@@ -106,9 +105,8 @@ Checking against universe sorts adds two rules:
 \inferrule{C\vdash A\Rightarrow \Small m \\ i\in\mathbb N}
   {C\vdash A\Leftarrow \LargeType i}\ \text{(Small-to-Large)}
 \end{mathpar}
-Subsumption is strictly one-way: a large type never checks against $\Small n$. Keeping
-$\Nat\Rightarrow\LargeType 0$ under inference preserves principal types of pre-existing records
-while permitting $\Nat\Leftarrow\Small 0$ under (Small-Check).
+Subsumption is strictly one-way: a large type never checks against $\Small n$. So
+$\Nat\Rightarrow\LargeType 0$ under inference, and $\Nat\Leftarrow\Small 0$ by (Small-Check).
 
 \section{Signatures, contexts, and bidirectional typing rules}
 
@@ -182,8 +180,8 @@ $\lambda p.\,\fst\,p$ and $\lambda p.\,\snd\,p$.
 \section{Inductive data types, W-types, and identity transport}
 
 \paragraph{Arithmetic, finite lists, disjoint sums, binary trees, and W-types.}
-Let $\ell_*(s)=0$ for $s\in\{\Prop,\Small m\}$ (or when computing large sort levels) and
-$\ell_*(\LargeType i)=i$.
+Let $\ell_*(s)=0$ for $s\in\{\Prop,\Small m\}$ and $\ell_*(\LargeType i)=i$. Let
+$\Prop^*=\LargeType 0$ and $s^*=s$ for the other sorts $s$.
 \begin{itemize}[nosep]
 \item \emph{Natural numbers} (\termctor{NatLit}, \termctor{Succ}, \termctor{NatRec}): $C\vdash \underline k\Rightarrow\Nat$ ($k\ge 0$);
       $C\vdash \mathsf{succ}\,t\Rightarrow\Nat$ for $C\vdash t\Leftarrow\Nat$; and for
@@ -191,7 +189,7 @@ $\ell_*(\LargeType i)=i$.
       $C\vdash s_0\Leftarrow \Pi n{:}\Nat.\,P\,n\to P(\mathsf{succ}\,n)$ ($n\notin\mathrm{FV}(P)$),
       and $C\vdash t\Leftarrow\Nat$, $C\vdash \natrec(P,b_0,s_0,t)\Rightarrow P\,t$.
 \item \emph{Lists} (\termctor{TList}, \termctor{Nil}, \termctor{Cons}, \termctor{ListRec}): for $C\vdash A\ \mathsf{sort}\ s_A$,
-      $C\vdash \mathsf{List}(A)\Rightarrow \LargeType{\ell_*(s_A)}$,
+      $C\vdash \mathsf{List}(A)\Rightarrow s_A^*$,
       $C\vdash \mathsf{nil}(A)\Rightarrow \mathsf{List}(A)$,
       $C\vdash \mathsf{cons}(A,h,t)\Rightarrow \mathsf{List}(A)$ for $h\Leftarrow A$ and
       $t\Leftarrow\mathsf{List}(A)$; and for $P : \mathsf{List}(A)\to s$,
@@ -205,7 +203,7 @@ $\ell_*(\LargeType i)=i$.
       $P:\mathsf{Sum}(A,B)\to s$, $l\Leftarrow \Pi x{:}A.\,P(\mathsf{inl}(A,B,x))$,
       $r\Leftarrow \Pi y{:}B.\,P(\mathsf{inr}(A,B,y))$, $t\Leftarrow\mathsf{Sum}(A,B)$.
 \item \emph{Binary trees} (\termctor{TTree}, \termctor{Leaf}, \termctor{Branch}, \termctor{TreeRec}): for $C\vdash A\ \mathsf{sort}\ s_A$,
-      $C\vdash \mathsf{Tree}(A)\Rightarrow \LargeType{\ell_*(s_A)}$, with constructors
+      $C\vdash \mathsf{Tree}(A)\Rightarrow s_A^*$, with constructors
       $\mathsf{leaf}(A,x)$ ($x\Leftarrow A$), $\mathsf{branch}(A,l,r)$
       ($l,r\Leftarrow\mathsf{Tree}(A)$), and recursor
       $\mathsf{treerec}(A,P,L,B_0,t)\Rightarrow P\,t$ for $P:\mathsf{Tree}(A)\to s$,
@@ -232,19 +230,19 @@ MKTD3 provides equality transport restricted to $\Prop$-valued motives rather th
 dependent $J$ into computational universes:
 \[
 \inferrule{C\vdash A\ \mathsf{sort}\ s \\ C\vdash P\Leftarrow \Pi z{:}A.\,\Prop \\
-           C\vdash x\Leftarrow A \\ C\vdash y\Leftarrow A \\
+           C\vdash x\Leftarrow A \\ C\vdash y\Leftarrow A \\\\
            C\vdash e\Leftarrow \Id_A(x,y) \\ C\vdash p\Leftarrow P\,x}
           {C\vdash \mathsf{transport}(A,P,x,y,e,p)\Rightarrow P\,y}\ \text{(\termctor{Transport})}
 \]
 This single eliminator yields closed proof terms (\code{VerifiedTheorems.derivedEqualityProofs})
 for substitution, symmetry, transitivity, and congruence over any $A:s$, $B:s'$, $P:A\to\Prop$,
 $f:A\to B$:
-\begin{align*}
-\mathsf{subst}_A &= \lambda P\,x\,y\,e\,p.\,\mathsf{transport}(A,P,x,y,e,p), &
+{\small\begin{align*}
+\mathsf{subst}_A &= \lambda P\,x\,y\,e\,p.\,\mathsf{transport}(A,P,x,y,e,p),\\
 \mathsf{sym}_A &= \lambda x\,y\,e.\,\mathsf{transport}(A,\lambda w{:}A.\,\Id_A(w,x),x,y,e,\refl\,x),\\
-\mathsf{trans}_A &= \lambda x\,y\,z\,e\,d.\,\mathsf{transport}(A,\lambda w{:}A.\,\Id_A(x,w),y,z,d,e), &
+\mathsf{trans}_A &= \lambda x\,y\,z\,e\,d.\,\mathsf{transport}(A,\lambda w{:}A.\,\Id_A(x,w),y,z,d,e),\\
 \mathsf{cong}_{A,B} &= \lambda f\,x\,y\,e.\,\mathsf{transport}(A,\lambda w{:}A.\,\Id_B(f\,x,f\,w),x,y,e,\refl(f\,x)).
-\end{align*}
+\end{align*}}
 
 \section{Conversion, normalization limits, and syntactic preservation}
 
@@ -252,20 +250,19 @@ $f:A\to B$:
 Definitional equality $\conv$ is the congruence generated by $\eta$ for $\Pi$, unfolding of
 registered definitions in \code{DependentEval.definitionTable}, and the contraction rules:
 \begin{align*}
-(\lambda x{:}A.\,t)\,u &\to_\beta t[u/x], &
+(\lambda x{:}A.\,t)\,u &\to_\beta t[u/x],\\
 \mathsf{let}\ x{:}A=t\ \mathsf{in}\ u &\to_\zeta u[t/x],\\
-\fst(t,u) &\to t,\quad \snd(t,u) \to u, &
+\fst(t,u) &\to t,\quad \snd(t,u) \to u,\\
 \mathsf{transport}(A,P,x,y,\refl\,z,p) &\to p,\\
-\natrec(P,b_0,s_0,\underline 0) &\to b_0, &
+\natrec(P,b_0,s_0,\underline 0) &\to b_0,\\
 \natrec(P,b_0,s_0,\mathsf{succ}\,n) &\to s_0\,n\,\natrec(P,b_0,s_0,n),\\
-\mathsf{listrec}(A,P,b_0,s_0,\mathsf{nil}(A)) &\to b_0, &
+\mathsf{listrec}(A,P,b_0,s_0,\mathsf{nil}(A)) &\to b_0,\\
 \mathsf{listrec}(A,P,b_0,s_0,\mathsf{cons}(A,h,t)) &\to s_0\,h\,t\,\mathsf{listrec}(A,P,b_0,s_0,t),\\
-\mathsf{sumrec}(A,B,P,l,r,\mathsf{inl}(A,B,x)) &\to l\,x, &
+\mathsf{sumrec}(A,B,P,l,r,\mathsf{inl}(A,B,x)) &\to l\,x,\\
 \mathsf{sumrec}(A,B,P,l,r,\mathsf{inr}(A,B,y)) &\to r\,y,\\
-\mathsf{treerec}(A,P,L,B_0,\mathsf{leaf}(A,x)) &\to L\,x, &
+\mathsf{treerec}(A,P,L,B_0,\mathsf{leaf}(A,x)) &\to L\,x,\\
 \mathsf{treerec}(A,P,L,B_0,\mathsf{branch}(A,l,r)) &\to B_0\,l\,r\,\mathsf{treerec}(A,P,L,B_0,l)\,\mathsf{treerec}(A,P,L,B_0,r),\\
-\mathsf{wrec}(A,B,P,e,\mathsf{sup}(A,B,x_0,s_0)) &\to
-  e\,x_0\,s_0\,(\lambda y{:}B\,x_0.\,\mathsf{wrec}(A,B,P,e,s_0\,y)). \span\omit
+\mathsf{wrec}(A,B,P,e,\mathsf{sup}(A,B,x_0,s_0)) &\to e\,x_0\,s_0\,(\lambda y{:}B\,x_0.\,\mathsf{wrec}(A,B,P,e,s_0\,y)).
 \end{align*}
 Proofs of the same proposition are \emph{not} identified by $\conv$: proof irrelevance is a
 postulate, not a definitional rule. On the raw $\beta+\mathsf{transport}$ fragment, left-linearity
@@ -281,7 +278,7 @@ on every membership rewrite (\code{DefMember}, \code{DefMemberTyped}, \code{DefP
 rewrites enabled, unrestricted reduction does not terminate: for
 $K = \modellink{MKTD3/symbols/Kappa.html}{\code{Kappa}}(\lambda x{:}\Class.\,\code{In}\,x\,x)$,
 $\code{In}\,K\,K$ unfolds to $\code{Set}\,K \wedge \code{In}\,K\,K$
-(\code{docs/COMPUTATION\_CONTRACT.md}). The implementation (\code{normalizeFuel}, \code{conv})
+(\code{docs/reference/bootstrap/COMPUTATION\_CONTRACT.md}). The implementation (\code{normalizeFuel}, \code{conv})
 therefore shares a finite fuel budget (default $20\,000$ visits) across head normalization, $\eta$,
 and bounded definition exposure, matching common subterms first and raising an exception on
 exhaustion rather than returning false equality or inequality.
@@ -326,7 +323,7 @@ The library checks against $\Sigma_0 = \code{VerifiedTheorems.globalTheoremConte
       ordinal and cardinal postulates, and
       \modellink{MKTD3/postulates/pst_dunaev_pr1.html}{\code{pst\_dunaev\_pr1}},
       \modellink{MKTD3/postulates/pst_dunaev_pr2.html}{\code{pst\_dunaev\_pr2}} (tracked in
-      \code{docs/MKTD3\_AXIOM\_FOOTPRINT.txt}).
+      \code{docs/generated/MKTD3\_AXIOM\_FOOTPRINT.txt}).
 \end{itemize}
 
 \paragraph{Syntactic implementation boundaries.}

@@ -283,7 +283,8 @@ $\proofctor{OmegaSetAx}$ & $\omega\set$ (\indexentry{axm_omega_is_set}) \\
 $\proofctor{TarskiAx}$ & $\forall x\,(x\set\to\exists u\,(\mathsf{Universe}(u)\wedge x\in u\wedge u\set))$ (\indexentry{axm_tarski_universes}) \\
 $\proofctor{EpsChoiceAx}$ & $\forall(\varphi{:}\Fm)\,((\exists(x{:}\Class)\,(x\set\wedge\aq{\varphi}))\to \varepsilon x.\aq{\varphi}\in\{x\mid\aq{\varphi}\})$, for each bound name $x$ (\indexentry{axm_global_choice}) \\
 \midrule
-\multicolumn{2}{@{}l}{\emph{Extension rules (\code{Thm.rule\_extension}; classified in \code{docs/reference/extensions.txt})}}\\
+\multicolumn{2}{@{}l}{\emph{Further rules. \code{Thm.rule\_principle} assigns $\proofctor{EpsClassAx}$, $\proofctor{EncAx}$, $\proofctor{ReflDec}$ to principles beyond the core}}\\
+\multicolumn{2}{@{}l}{\emph{(\code{docs/reference/extensions.txt}); the other four belong to the core.}}\\
 $\proofctor{EpsClassAx}$ & $\forall(\varphi{:}\Fm)\,((\exists(x{:}\Class)\,\aq{\varphi})\to \aq{\varphi}\llparenthesis \epsilon x.\aq{\varphi} / x\rrparenthesis)$, for each bound name $x$ (\indexentry{axm_class_epsilon}) \\
 $\proofctor{EncAx}$ & $\mathsf{Enc}(\q{\neg\aq{\alpha}})=\mathrm{opairK}(2,\mathsf{Enc}(\alpha))$, $\mathsf{Enc}(\q{\aq{\alpha}\to\aq{\beta}})=\mathrm{opairK}(3,\mathrm{opairK}(\mathsf{Enc}(\alpha),\mathsf{Enc}(\beta)))$, \dots: one closed axiom of $\F$ for each of $\bot,\top,\neg,\to,\wedge,\vee,\leftrightarrow,\in$, with Kuratowski pairs and numeral tags $0,\dots,7$ (\indexentry{axm_enc_neg} and its siblings; plan 10, \#8262) \\
 $\proofctor{SigmaAx}$ & $\varphi\llparenthesis t/x\rrparenthesis \leftrightarrow \varphi[t/x]$, for $\varphi\in\Fm_0$, $t\in\Class_0$ \\
@@ -360,7 +361,7 @@ Assume $\varphi$ and let $t$ be any class. By comprehension (\indexentry{thm_cla
 $t\set$ and $(\varphi\wedge t\in A)\vee(\neg\varphi\wedge t\in B)$; under $\varphi$ this reduces to
 $t\set\wedge t\in A$, which is equivalent to $t\in A$ since $t\in A$ implies
 $\exists u\,(t\in u)$, i.e.\ $t\set$. By extensionality, $c(\varphi,A,B)=A$. The case $\neg\varphi$
-is symmetric (\sourcefile{program/mktd1/library/conditional_from_comprehension.ML}{types/conditional\_from\_comprehension.ML};
+is symmetric (\sourcefile{program/mktd1/library/conditional_from_comprehension.ML}{program/mktd1/library/conditional\_from\_comprehension.ML};
 see also \indexentry{thm_simple_conditional_true}, \indexentry{thm_simple_conditional_false},
 \indexentry{thm_dependent_conditional_true}, \indexentry{thm_dependent_conditional_false}).
 \end{proof}

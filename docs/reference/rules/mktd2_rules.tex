@@ -76,7 +76,7 @@ the local context $C$.
 
 \paragraph{Two-pass kernel enforcement.}
 MKTD2 and MKTD3 share one trusted checker
-(\sourcefile{program/mktd3/kernel/dependent_typechecker.ML}{program/mktd3/dependent\_typechecker.ML}). A
+(\sourcefile{program/mktd3/kernel/dependent_typechecker.ML}{program/mktd3/kernel/dependent\_typechecker.ML}). A
 term or record is accepted in MKTD2 iff:
 \begin{enumerate}[nosep]
 \item the bidirectional checker (\code{DependentTypeChecker.check} / \code{infer}) accepts it;
@@ -310,6 +310,6 @@ is classified \code{Strict}; one with a nonempty type/symbol parameter prefix is
 \code{Schema} (displayed as \emph{Thm Schema}, \emph{Axm Schema}, etc.); and by fixed-point closure
 (\code{MKTD2Classification.all}), any record whose statement or proof references a non-strict
 constant (such as \code{pst\_funext}) or an \code{MKTD3Only} record is itself classified
-\code{MKTD3Only} (listed in \code{docs/MKTD2\_STRICT\_REPORT.txt}).
+\code{MKTD3Only} (listed in \code{docs/generated/MKTD2\_STRICT\_REPORT.txt}).
 
 \end{document}

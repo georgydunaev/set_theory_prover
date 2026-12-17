@@ -38,8 +38,7 @@
 \maketitle
 
 \begin{abstract}
-This document specifies the formal syntax of MKTD3 (the liberal dependent-type system of Obelisk,
-formerly called MKTD2 until 2026-12-09): its lexical namespaces, the unified term and type grammar
+This document specifies the formal syntax of MKTD3, the liberal dependent-type system of Obelisk: its lexical namespaces, the unified term and type grammar
 incorporating both $\LargeType{i}$ and $\Small{n}$ universe hierarchies, binding and
 capture-avoiding substitution, logical connective encodings in $\Prop$, context telescopes,
 program declarations, definition-table forms, and untrusted front-end elaboration boundaries.
@@ -55,7 +54,7 @@ presented in \sitelink{models/mktd3_model.pdf}{\emph{Models of MKTD3}}.
 \section{Lexical namespaces and identifiers}
 
 The abstract syntax of MKTD3 is defined once in
-\sourcefile{program/mktd3/kernel/dependent_syntax.ML}{program/mktd3/dependent\_syntax.ML}
+\sourcefile{program/mktd3/kernel/dependent_syntax.ML}{program/mktd3/kernel/dependent\_syntax.ML}
 (\code{structure DependentSyntax}).
 \begin{itemize}[nosep]
 \item \emph{Variables versus constants.} A countable set $\mathcal V$ of variable identifiers and a
@@ -66,8 +65,9 @@ The abstract syntax of MKTD3 is defined once in
       constant names representing checking-directed projection shorthands and cannot be bound as
       declared signature constants; they remain legal as local \code{Var} names.
 \item \emph{Canonical sort words.} The keywords \code{"LargeType"}
-      (\code{DependentSyntax.largeTypeWord}) and \code{"SmallType"}
-      (\code{DependentSyntax.smallTypeWord}) are defined once and shared across lexers and printers;
+      (\code{DependentSyntax.largeTypeWord}), \code{"SmallType"}
+      (\code{DependentSyntax.smallTypeWord}) and \code{"SetSort"}
+      (\code{DependentSyntax.setSortWord}) are defined once and shared across lexers and printers;
       bare \code{"Type"} is the meta-level name for all types (FACTBOOK~\S6a) and is not a token of
       the MKTD3 grammar.
 \item \emph{Integer indices.} Universe levels and natural-number literals are stored as Standard ML
@@ -162,7 +162,7 @@ so that extending $C$ with $(x'{:}A)$ never shadows earlier context variables.
 
 \paragraph{Propositions-as-types encodings.}
 Formulas are terms of sort $\Prop$. Connectives and quantifiers are syntactic encodings in
-\sourcefile{program/mktd3/kernel/dependent_eval.ML}{program/mktd3/dependent\_eval.ML}:
+\sourcefile{program/mktd3/kernel/dependent_eval.ML}{program/mktd3/kernel/dependent\_eval.ML}:
 \begin{gather*}
 \top := \modellink{MKTD3/symbols/True.html}{\code{True}},\qquad
 \bot := \modellink{MKTD3/symbols/False.html}{\code{False}} := \Pi P{:}\Prop.\,P,\qquad
