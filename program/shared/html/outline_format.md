@@ -16,7 +16,10 @@ entry_name                    places an entry or a constant
 Layout:
 - everything is expanded by default except the lemma groups, which are not needed on their own:
   "Lemmas proved for it" under a theorem, "Congruence rules", "Other lemmas";
-- the outline starts with type declarations and constants. In MKTD1 the intervening "Variables and parameters"
+- the outline of every system starts with its rules: the rule blocks of the theory file (MKTD2, MKTD3, ZFCT,
+  ROCQ, LEAN), the records "Inference rules" of the generator (NBGT, BASE), or the rows of
+  `docs/reference/proof_constructors.tsv` without the group Axioms (MKTD1, `kernel_rules` in `mktd1_outline.ML`);
+- after the rules come type declarations and constants. In MKTD1 the intervening "Variables and parameters"
   section distinguishes variables (Var), formula metavariables (Metavar), and the schematic
   theory parameter (Param). These sections include type declarations and constants the spec
   does not place (MKTD3: the kernel type formers LargeType, SmallType, Prop, Class, Nat, SetSort, Pi, Sigma, Id, Sum,
