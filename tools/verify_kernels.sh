@@ -67,16 +67,20 @@ TMP="$(mktemp -d "${log_root}/${revision}.XXXXXXXX")" || exit 1
 echo "Kernel gate logs: ${TMP}"
 python3 "${REPO}/tools/kernel_pass.py" begin "${TMP}/sources.json" || exit 1
 FAILED=0
+# The page ends with this process; it must not keep the locks (8, 9) or the output of the gate.
+: > "${TMP}/progress.log"
+python3 "${REPO}/tools/gate_progress.py" "${TMP}/progress.log" "$$" "${MODE}" </dev/null > "${TMP}/progress.err" 2>&1 8>&- 9>&- &
+echo "Progress page: ${REPO}/build/gate_progress.html"
 # [WHY] Operator 2026-12-05 (speed-up plan): each step shows its duration before the result, so
 # the slow steps can be named; lines still end in PASS/FAIL for the parsers (run_progress.py,
 # regen_site_detached.sh).
-step() { STEP_T0=${SECONDS}; printf '%-62s' "$1"; }
-took() { printf '%5ss ' "$(( SECONDS - ${STEP_T0:-SECONDS} ))"; }
-ok()   { took; echo "PASS"; }
+step() { STEP_T0=${SECONDS}; STEP="$1"; printf '%-62s' "$1"; echo "$1" >> "${TMP}/progress.log"; }
+took() { printf '%5ss ' "$(( SECONDS - ${STEP_T0:-SECONDS} ))"; printf '%s\t%s\t%s\n' "${STEP}" "$(( SECONDS - STEP_T0 ))" "$1" >> "${TMP}/progress.log"; }
+ok()   { took PASS; echo "PASS"; }
 # [WHY] A slice prints "slice_x: <passed>/<total> passed"; the gate requires passed = total
 # without a hard-coded count.
 all_passed() { awk -v s="$1:" '$1 == s { split($2, a, "/"); if (a[1] == a[2] && $3 == "passed") ok = 1 } END { exit !ok }' "$2"; }
-bad()  { took; echo "FAIL"; FAILED=1; [ -n "${1:-}" ] && sed 's/^/    /' "$1" | tail -15; }
+bad()  { took FAIL; echo "FAIL"; FAILED=1; [ -n "${1:-}" ] && sed 's/^/    /' "$1" | tail -15; }
 
 step "0a. every Python regression has one validation tier"
 if python3 "${REPO}/tools/check_gate_coverage.py" > "${TMP}/test-tiers.log" 2>&1; then
