@@ -2,23 +2,26 @@
 
 A theory file defines its types by their rules and proves theorems from them. `types.obt` is an example.
 Check a file: `./obelisk compile FILE.obt`. Show it with colours: `./obelisk view FILE.obt`
-(`--html PAGE.html` for a page).
+(`--html PAGE.html` for a page). Write one from a `.nbg`
+file: `./obelisk obt FILE.nbg -o FILE.obt` (`program/mktd3/theories/nbg_to_obt.ML`).
 
 ## Grammar
 
 ```
-file     ::= { type | theorem }
+file     ::= { type | axiom | theorem }
 type     ::= "Type" NAME { premise } { SECTION { rule } } "End" ";"
 SECTION  ::= "Formation" | "Introduction" | "Elimination" | "Computation" | "Uniqueness"
 rule     ::= [ premise { premise } "|-" ] term [ "=" term ] ":" term ";"
 premise  ::= "(" NAME { "(" NAME ":" term ")" } ":" term ")"
+axiom    ::= "Axm" NAME ":" term ";"
 theorem  ::= "Thm" NAME ":" term ":=" term ";"
 term     ::= NAME | NUMBER | "(" NAME { argument } ")" | "(" term { term } ")"
            | "(" NAME "(" NAME ":" term ")" ("->" | "=>" | "*") term ")"
 argument ::= term | "(" NAME "." { NAME "." } term ")"
 ```
 
-`#` starts a comment. The only names with a fixed meaning: the number `2` is `(succ (succ 0))`, and
+`#` starts a comment. The only names with a fixed meaning: `type` in `A : type`, which says
+that `A` is a type and is not a term; the number `2` is `(succ (succ 0))`, and
 `(f a)` is the application of `f` when `f` is a variable, a premise without parameters, a theorem or a
 term in parentheses (the symbol `app`). Every other name is a symbol, and its rules say what it is.
 A section may be missing, empty or repeated.
@@ -26,9 +29,9 @@ A section may be missing, empty or repeated.
 ## What is checked
 
 - A rule: the premises and the conclusion have types that are types; both sides of an equation have the
-  stated type. "A is a type" means that its type is the conclusion of a formation rule, or that it is
-  such a conclusion itself.
-- A theorem: its proof has its statement as type, by the rules and theorems above it.
+  stated type. A rule `(P : S) |- P : type` says that every element of `S` is a
+  type.
+- An axiom: its statement is a type. A theorem: its proof has its statement as type, by what is above it.
 - The rules are assumptions. The checker does not show that they are consistent, complete, or true in
   MKTD3 or another system; the output says `rule` for what is assumed and `theorem` for what is proved.
 
@@ -37,11 +40,16 @@ A section may be missing, empty or repeated.
 - The file loads nothing: it is independent of every kernel (operator, 2026-12-17).
 - An equation rewrites its left side to its right side, only where its premises hold. Without this test,
   `(n : Nat) |- (f n) = 0 : Nat` would rewrite `(f t)` for a `t` of another type
-  (`tests/test_obt.py`, `attack`).
+  (`tests/test_obt.py`, `equation_at_another_type`).
 - The left side determines every premise variable of the right side.
 - A name never has both rules and a theorem.
 - Opened binders get names with `%`, which a file cannot write.
-- Two terms are equal when their normal forms are the same. The search for premise variables and the
+- Two terms are equal when they have a common form, found by computing at the root only where they differ.
+  They are never computed completely: for the class R of the sets that are not in themselves, the formula
+  `R in R` contains itself (`tests/test_obt.py`, `TestLazyComparison`).
+- An equation is matched against a term without computing that term at its root; otherwise a failed match
+  would try the same equation again, for ever.
+- The search for premise variables and the
   rewriting may fail to find a derivation that exists; then the theorem is rejected. A limit on the
   steps stops rules that compute for ever.
 - Write what cannot be read off: `(pair (x. (B x)) a b)` carries the family `B`, because `a` and `b` do

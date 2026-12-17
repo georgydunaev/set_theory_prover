@@ -6,7 +6,7 @@
   [WHY] Operator 2026-12-17: .obt is independent of the MKTD3 kernel, general and simple. So this file
   loads nothing. The rules of a file are assumptions: the checker sees that they are well formed, not
   that they are consistent. A theorem is proved from the rules above it.
-  [WHY] Simplicity before speed (operator 2026-12-17): every comparison computes both normal forms.
+  [WHY] Simplicity before speed (operator 2026-12-17): nothing is remembered between comparisons.
   Language and method: obt_checker.ML.dev.md.
 **)
 
@@ -32,6 +32,7 @@ struct
 
   datatype Block =
       TypeBlock of string * (string * Rule list) list      (* name, sections *)
+    | AxiomBlock of string * Tm                             (* name, statement *)
     | TheoremBlock of string * Tm * Tm                      (* name, statement, proof *)
 
   (* [WHY] Every binder that is opened gets a new name with %, which no file can write; so a
@@ -101,8 +102,11 @@ struct
 
   (* ---- rules at work ---- *)
 
-  (* typings and equations: the rules so far, oldest first. sorts: what a formation rule concludes,
-     "A is a type" means that A has one of these types. theorems: name and statement. *)
+  (* The judgement `A is a type` is written A : type. It is not a term: no rule gives a type to it. *)
+  val isType = Sym ("type", [])
+
+  (* typings and equations: the rules so far, oldest first. sorts: the S with a rule (P : S) |- P : type,
+     so that every element of S is a type. theorems: name and statement. *)
   type Theory = { typings : Rule list, equations : Rule list, sorts : Tm list, theorems : (string * Tm) list }
 
   (* What stands for each Meta: the names of its arguments and the term. *)
@@ -122,9 +126,37 @@ struct
                NONE => raise Unsolved m
              | SOME (_, (xs, u)) => subst (ListPair.zip (xs, List.map (instantiate sol) args)) u)
 
-  (* Find terms for the Metas of p that make it equal to t. NONE: the forms differ. Equations left over
-     are added to `later`: a Meta that is already solved, or whose arguments are not just variables. *)
-  fun match (p : Tm, t : Tm) (bound : string list, state as (sol : Solution, later : (Tm * Tm) list)) =
+  (* vars: x : A. pars: the premises of the rule that is being declared. *)
+  type Context = { vars : (string * Tm) list, pars : Premise list }
+  fun extend ({ vars, pars } : Context) x a : Context = { vars = (x, a) :: vars, pars = pars }
+
+  (* [WHY] Equations may go on for ever, or grow. The limit is per rule and per theorem. *)
+  val limit = 100000
+  val steps = ref 0
+  fun step () =
+    if !steps >= limit then raise ObtError ("gave up after " ^ Int.toString limit ^ " steps")
+    else steps := !steps + 1
+
+  (* (x. y. (m x y)): what is put for m binds exactly the names of the argument *)
+  fun direct (xs, Meta (_, us)) = ListPair.allEq (fn (x, Var y) => x = y | _ => false) (xs, us)
+    | direct (xs, _) = null xs
+
+  (* Find terms for the Metas of p that make it equal to t. NONE: not found. Equations left over are
+     added to `later`: a Meta that is already solved, or whose arguments are not just variables.
+     [WHY] t is computed only where its form differs from p. A complete computation may not end: for
+     the class R of the sets that are not in themselves, the formula R in R contains itself. *)
+  fun match (theory : Theory) (ctx : Context) (p : Tm, t : Tm)
+            (bound : string list, state : Solution * (Context * Tm * Tm) list) =
+    case matchForm theory ctx (p, t) (bound, state) of
+        SOME st => SOME st
+      | NONE =>
+          (case (p, t) of
+               (Sym _, Sym _) =>
+                 (case reduce theory ctx t of SOME t' => match theory ctx (p, t') (bound, state) | NONE => NONE)
+             | _ => NONE)
+
+  (* the same, without computation at the root of t *)
+  and matchForm theory ctx (p, t) (bound, state as (sol : Solution, later)) =
     case p of
         Meta (m, args) =>
           let
@@ -134,7 +166,7 @@ struct
             val solvable = length names = length args andalso distinct names
                            andalso not (List.exists (fn (n, _) => n = m) sol)
           in
-            if not solvable then SOME (sol, (p, t) :: later)
+            if not solvable then SOME (sol, (ctx, p, t) :: later)
             else if List.exists (fn x => occurs x t andalso not (List.exists (fn y => y = x) names)) bound then NONE
             else SOME ((m, (names, t)) :: sol, later)
           end
@@ -144,54 +176,68 @@ struct
                  if f <> g orelse length args <> length args' then NONE
                  else
                    let
-                     fun one (((xs, u), (ys, v)), SOME st) =
+                     fun one ((under, ((xs, u), (ys, v))), SOME st) =
                            if length xs <> length ys then NONE
                            else
-                             let val zs = List.map fresh xs
+                             let val zs = List.map fresh ys      (* the names of the term, for the messages *)
                                  val vs = List.map Var zs
-                             in match (subst (ListPair.zip (xs, vs)) u, subst (ListPair.zip (ys, vs)) v) (zs @ bound, st) end
+                             in match theory (under zs)
+                                  (subst (ListPair.zip (xs, vs)) u, subst (ListPair.zip (ys, vs)) v) (zs @ bound, st) end
                        | one (_, NONE) = NONE
-                   in List.foldl one (SOME state) (ListPair.zip (args, args')) end
+                     val contexts = if List.all direct args then List.map (fn _ => fn _ => ctx) args'
+                                    else binders theory ctx t
+                   in List.foldl one (SOME state) (ListPair.zip (contexts, ListPair.zip (args, args'))) end
              | _ => NONE)
       | _ => if same p t then SOME state else NONE
 
-  (* vars: x : A. pars: the premises of the rule that is being declared. *)
-  type Context = { vars : (string * Tm) list, pars : Premise list }
-  fun extend ({ vars, pars } : Context) x a : Context = { vars = (x, a) :: vars, pars = pars }
-
-  (* [WHY] Equations may go on for ever, or grow. The limit is per rule and per theorem. *)
-  val limit = 100000
-  val steps = ref 0
-  fun step () =
-    if !steps >= limit then raise ObtError ("gave up after " ^ Int.toString limit ^ " steps of computation")
-    else steps := !steps + 1
-
-  (* Rewrite with the equations, left to right, inside first, until none applies.
+  (* One equation at the root of t, left to right.
      [WHY] An equation applies only where its premises hold. By its form alone, an equation
      (n : Nat) |- (f n) = 0 : Nat would also rewrite (f t) for a t of another type. *)
-  fun normal (theory : Theory) (ctx : Context) (t : Tm) : Tm =
-    (step ();
-     case t of
-         Var _ => t
-       | Meta (m, args) => Meta (m, List.map (normal theory ctx) args)
-       | Par (m, args) => Par (m, List.map (normal theory ctx) args)
-       | Sym (f, args) =>
-           let
-             val t' = Sym (f, ListPair.map (fn (under, (xs, u)) =>
-                        let val ys = List.map fresh xs
-                        in (ys, normal theory (under ys) (subst (ListPair.zip (xs, List.map Var ys)) u)) end)
-                        (binders theory ctx t, args))
-             fun try [] = t'
-               | try (({ premises, subject, other = SOME u, ty } : Rule) :: rest) =
-                   (case match (subject, t') ([], ([], [])) of
-                        NONE => try rest
-                      | SOME _ =>
-                          (case (SOME (solve theory ctx { premises = premises, subject = subject, other = NONE, ty = ty } t' NONE)
-                                 handle ObtError m => if !steps >= limit then raise ObtError m else NONE) of
-                               SOME sol => normal theory ctx (instantiate sol u)
-                             | NONE => try rest))
-               | try (_ :: rest) = try rest
-           in try (#equations theory) end)
+  and reduce (theory : Theory) (ctx : Context) (t : Tm) : Tm option =
+    case t of
+        Sym (f, _) =>
+          let
+            fun try [] = NONE
+              | try (({ premises, subject = subject as Sym (g, _), other = SOME u, ty } : Rule) :: rest) =
+                  if f <> g then try rest
+                  else
+                    (step ();
+                     SOME (instantiate (solve theory ctx { premises = premises, subject = subject, other = NONE, ty = ty } t NONE) u)
+                     handle ObtError m => if !steps >= limit then raise ObtError m else try rest)
+              | try (_ :: rest) = try rest
+          in try (#equations theory) end
+      | _ => NONE
+
+  (* t and u have a common form: the same term, the same symbol with equal arguments, or this after
+     some steps of computation at the root of t and of u, the fewest first. *)
+  and equal (theory : Theory) (ctx : Context) (t : Tm) (u : Tm) : bool =
+    let
+      fun similar (a, b) =
+        same a b orelse
+        (case (a, b) of
+             (Sym (f, xs), Sym (g, ys)) =>
+               f = g andalso length xs = length ys andalso
+               ListPair.all (fn (under, ((x, v), (y, w))) =>
+                   length x = length y andalso
+                   let val zs = List.map fresh x
+                       val vs = List.map Var zs
+                   in equal theory (under zs) (subst (ListPair.zip (x, vs)) v) (subst (ListPair.zip (y, vs)) w) end)
+                 (binders theory ctx a, ListPair.zip (xs, ys))
+           | (Par (m, xs), Par (n, ys)) =>
+               m = n andalso ListPair.allEq (fn (v, w) => equal theory ctx v w) (xs, ys)
+           | _ => false)
+      (* ts, us: the forms of t and of u so far, newest first *)
+      fun search (ts, us) =
+        let
+          val next = reduce theory ctx (hd ts)
+          val next' = reduce theory ctx (hd us)
+          val ts' = case next of SOME a => a :: ts | NONE => ts
+          val us' = case next' of SOME b => b :: us | NONE => us
+          val new =
+            (case next of SOME a => List.map (fn b => (a, b)) (List.rev us') | NONE => []) @
+            (case next' of SOME b => List.map (fn a => (a, b)) (List.rev ts) | NONE => [])
+        in not (null new) andalso (List.exists similar new orelse search (ts', us')) end
+    in step (); similar (t, u) orelse search ([t], [u]) end
 
   (* For each argument of t: the context inside it, given names for what it binds. The types of these
      names are in the typing rule of t. Without a type, no equation applies to the name. *)
@@ -207,30 +253,31 @@ struct
                          in ListPair.foldl (fn ((_, a), y, c) => extend c y (instantiate sol (subst renamed a))) ctx (params, ys) end
                      | NONE => ctx)
               | inside _ _ _ _ = ctx
-            fun direct (xs, Meta (_, us)) = ListPair.allEq (fn (x, Var y) => x = y | _ => false) (xs, us)
-              | direct _ = false
             fun try [] = plain
               | try ((r as { premises, subject = Sym (g, ps), ... } : Rule) :: rest) =
-                  if f <> g then try rest
+                  if f <> g orelse not (List.all direct ps) then try rest
                   else
                     ((let val sol = solve theory ctx r t NONE
-                      in List.map (fn p => if direct p then inside sol premises p else fn _ => ctx) ps end)
+                      in List.map (inside sol premises) ps end)
                      handle ObtError m => if !steps >= limit then raise ObtError m else try rest)
               | try (_ :: rest) = try rest
           in if List.exists (fn (xs, _) => not (null xs)) args then try (#typings theory) else plain end
       | _ => []
-
-  and equal theory ctx t u = same t u orelse same (normal theory ctx t) (normal theory ctx u)
 
   and infer (theory : Theory) (ctx : Context) (t : Tm) : Tm = derive theory ctx t NONE
   and check theory ctx t a = ignore (derive theory ctx t (SOME a))
 
   and derive theory ctx t expected =
     let
+      val _ = step ()
       fun known a =
         case expected of
             SOME b =>
-              if equal theory ctx a b then b
+              if same b isType then
+                (if same a isType orelse List.exists (equal theory ctx a) (#sorts theory) then b
+                 else raise ObtError (show t ^ " is not a type: it has type " ^ show a))
+              else if same a isType then raise ObtError (show t ^ " is a type, expected an element of " ^ show b)
+              else if equal theory ctx a b then b
               else raise ObtError (show t ^ " has type " ^ show a ^ ", expected " ^ show b)
           | NONE => a
     in
@@ -258,7 +305,9 @@ struct
                      fun try [] NONE = raise ObtError ("no rule gives a type to " ^ show t)
                        | try [] (SOME m) = raise ObtError m
                        | try (r :: rs) problem =
-                           apply theory ctx r t expected
+                           (case expected of
+                                SOME b => if same b isType then known (apply theory ctx r t NONE) else apply theory ctx r t expected
+                              | NONE => apply theory ctx r t NONE)
                            handle ObtError m => if !steps >= limit then raise ObtError m
                                                 else try rs (if isSome problem then problem else SOME m)
                    in try (List.filter heads (#typings theory)) NONE end)
@@ -273,14 +322,14 @@ struct
   and solve theory ctx ({ premises, subject, ty, ... } : Rule) t expected : Solution =
     let
       val state =
-        case match (subject, t) ([], ([], [])) of
+        case matchForm theory ctx (subject, t) ([], ([], [])) of
             SOME st => ref st
           | NONE => raise ObtError ("the form of " ^ show t ^ " is not " ^ show subject)
       val _ =
         case expected of
             NONE => ()
           | SOME b =>
-              (case match (ty, normal theory ctx b) ([], !state) of
+              (case match theory ctx (ty, b) ([], !state) of
                    SOME st => state := st
                  | NONE => raise ObtError (show t ^ " has a type of the form " ^ show ty ^ ", expected " ^ show b))
       val stuck = ref (NONE : string option)
@@ -290,7 +339,7 @@ struct
             NONE => false
           | SOME (_, (xs, body)) =>
               let
-                val ys = List.map (fresh o #1) params
+                val ys = List.map fresh (if length xs = length params then xs else List.map #1 params)
                 val renamed = ListPair.zip (List.map #1 params, List.map Var ys)
                 val ctx' =
                   ListPair.foldl (fn ((_, a), y, c) => extend c y (instantiate (#1 (!state)) (subst renamed a)))
@@ -302,11 +351,11 @@ struct
                 case a' of
                     SOME b => (check theory ctx' u b; true)
                   | NONE =>
-                      (case (SOME (normal theory ctx' (infer theory ctx' u))
+                      (case (SOME (infer theory ctx' u)
                              handle ObtError m => (stuck := SOME m; NONE)) of
                            NONE => false
                          | SOME b =>
-                             (case match (a, b) (ys, !state) of
+                             (case match theory ctx' (a, b) (ys, !state) of
                                   SOME st => (state := st; true)
                                 | NONE => raise ObtError (show u ^ " has type " ^ show b ^ ", expected the form " ^ show a)))
               end
@@ -323,17 +372,12 @@ struct
       val _ = loop premises
       val (sol, later) = !state
       val _ =
-        List.app (fn (p, u) =>
+        List.app (fn (ctx, p, u) =>
           let val v = instantiate sol p
           in if equal theory ctx v u then () else raise ObtError ("in " ^ show t ^ ": " ^ show v ^ " is not " ^ show u) end) later
     in sol end
 
-  (* A is a type: it has a sort, or it is one. *)
-  fun checkIsType (theory : Theory) ctx a =
-    if List.exists (equal theory ctx a) (#sorts theory) then ()
-    else
-      let val s = infer theory ctx a
-      in if List.exists (equal theory ctx s) (#sorts theory) then () else raise ObtError (show a ^ " is not a type") end
+  fun checkIsType theory ctx a = check theory ctx a isType
 
   (* ---- declarations ---- *)
 
@@ -363,30 +407,40 @@ struct
   val empty : Theory = { typings = [], equations = [], sorts = [], theorems = [] }
 
   (* Adds a rule. Its types must be types, and both sides of an equation must have the stated type. *)
-  fun declareRule (section : string) (rule as { premises, subject, other, ty } : Rule)
+  fun declareRule (section : string) (rule : Rule) (theory as { typings, equations, sorts, theorems } : Theory) : Theory =
+    case rule of
+        { premises = [{ name, params = [], ty = s }], subject = Meta (m, []), other = NONE, ty } =>
+          (* (P : S) |- P : type *)
+          if name = m andalso same ty isType andalso section = "Formation" andalso not (same s isType) then
+            (checkIsType theory { vars = [], pars = [] } s;
+             { typings = typings, equations = equations, sorts = sorts @ [s], theorems = theorems })
+          else declareSymbolRule rule theory
+      | _ => declareSymbolRule rule theory
+
+  and declareSymbolRule (rule as { premises, subject, other, ty } : Rule)
                   (theory as { typings, equations, sorts, theorems } : Theory) : Theory =
     let
-      val sorts' = if section = "Formation" andalso not (List.exists (same ty) sorts) then sorts @ [ty] else sorts
-      val known = { typings = typings, equations = equations, sorts = sorts', theorems = theorems }
+      val known = theory
       fun param ((x, a), ctx) = (checkIsType known ctx (rigid a); extend ctx x (rigid a))
       fun premise (p as { name, params, ty }, ctx : Context) =
         (distinctNames "the premise" (name :: List.map #name (#pars ctx));
          distinctNames "the variable" (List.map #1 params);
-         checkIsType known (List.foldl param ctx params) (rigid ty);
+         let val inside = List.foldl param ctx params
+         in if same ty isType then () else checkIsType known inside (rigid ty) end;
          { vars = [], pars = { name = name, params = List.map (fn (x, a) => (x, rigid a)) params, ty = rigid ty } :: #pars ctx })
       val ctx = List.foldl premise { vars = [], pars = [] } premises
-      val _ = checkIsType known ctx (rigid ty)
+      val _ = if same ty isType then () else checkIsType known ctx (rigid ty)
       (* [WHY] A name is a theorem or a symbol with rules, never both: its type must not change. *)
       val _ = if List.exists (fn (n, _) => n = about rule) theorems
               then raise ObtError (about rule ^ " is already a theorem") else ()
     in
       case other of
-          NONE => { typings = typings @ [rule], equations = equations, sorts = sorts', theorems = theorems }
+          NONE => { typings = typings @ [rule], equations = equations, sorts = sorts, theorems = theorems }
         | SOME u =>
             (check known ctx (rigid subject) (rigid ty);
              check known ctx (rigid u) (rigid ty);
              case List.filter (fn m => not (List.exists (fn n => n = m) (metas subject))) (metas u) of
-                 [] => { typings = typings, equations = equations @ [rule], sorts = sorts', theorems = theorems }
+                 [] => { typings = typings, equations = equations @ [rule], sorts = sorts, theorems = theorems }
                | m :: _ => raise ObtError ("the right side uses " ^ m ^ ", which the left side does not determine"))
     end
 
@@ -404,16 +458,19 @@ struct
               fun sectionRules ((section, rules), (th, vs)) =
                 let val (_, th', vs') = List.foldl (rule section) (1, th, vs) rules in (th', vs') end
             in List.foldl sectionRules (theory, out) sections end
-        | block (TheoremBlock (name, st, pr), (theory, out)) =
+        | block (AxiomBlock (name, st), done) = statement ("Axiom", "rule", name, st, NONE) done
+        | block (TheoremBlock (name, st, pr), done) = statement ("Theorem", "theorem", name, st, SOME pr) done
+      and statement (part, kind, name, st, proof) (theory, out) =
             let
               val ctx = { vars = [], pars = [] }
-              fun prove (th as { typings, equations, sorts, theorems } : Theory) =
+              fun add (th as { typings, equations, sorts, theorems } : Theory) =
                 (if List.exists (fn r => about r = name) (typings @ equations)
                  then raise ObtError (name ^ " already has rules") else ();
-                 checkIsType th ctx st; check th ctx pr st;
+                 checkIsType th ctx st;
+                 case proof of SOME pr => check th ctx pr st | NONE => ();
                  { typings = typings, equations = equations, sorts = sorts, theorems = (name, st) :: theorems })
-              val (theory', problem) = attempt prove theory
-            in (theory', { block = name, part = "Theorem", kind = "theorem", problem = problem } :: out) end
+              val (theory', problem) = attempt add theory
+            in (theory', { block = name, part = part, kind = kind, problem = problem } :: out) end
     in List.rev (#2 (List.foldl block (empty, []) blocks)) end
 
   (* ---- reader ---- *)
@@ -616,18 +673,20 @@ struct
         case peek () of
             NONE => []
           | SOME (Word "Type") => let val b = typeBlock theorems in b :: blocks theorems end
-          | SOME (Word "Thm") =>
-              let
-                val _ = advance ()
-                val n = name ()
-                val _ = if List.exists (fn m => m = n) theorems then raise ObtError ("theorem " ^ n ^ " is declared twice") else ()
-                val names = { vars = [], metas = [], theorems = theorems }
-                val _ = mark ":"
-                val st = term names
-                val _ = mark ":="
-                val pr = term names
-                val _ = mark ";"
-              in TheoremBlock (n, st, pr) :: blocks (n :: theorems) end
-          | _ => fail "Type or Thm"
+          | SOME (Word w) =>
+              if w <> "Thm" andalso w <> "Axm" then fail "Type, Axm or Thm"
+              else
+                let
+                  val _ = advance ()
+                  val n = name ()
+                  val _ = if List.exists (fn m => m = n) theorems then raise ObtError (n ^ " is declared twice") else ()
+                  val names = { vars = [], metas = [], theorems = theorems }
+                  val _ = mark ":"
+                  val st = term names
+                  val b = if w = "Axm" then AxiomBlock (n, st)
+                          else let val _ = mark ":=" in TheoremBlock (n, st, term names) end
+                  val _ = mark ";"
+                in b :: blocks (n :: theorems) end
+          | _ => fail "Type, Axm or Thm"
     in blocks [] end
 end;

@@ -1,20 +1,21 @@
 # program/obt/types.obt
 # Types and their rules. This file defines them: the checker knows no type of its own.
-# Check:  ./obelisk compile program/obt/types.obt
+# Check:  ./obelisk compile program/obt/types.obt     Show:  ./obelisk view program/obt/types.obt
 #
-#   premises |- t : A          a typing rule
-#   premises |- t = u : A      an equation; t is replaced by u
-#   (B(x : A) : T)             a premise B that depends on x; (B a) puts a for x
-#   x. t                       an argument t in which x is bound
+#   premises |- A : type       A is a type
+#   premises |- t : A          t is an element of A
+#   premises |- t = u : A      t computes to u
+#   (B(x : A) : type)          a premise B that depends on x; (B a) puts a for x
+#   (x. t)                     an argument t in which x is bound
 #
 # The premises after the name of a type belong to all its rules. No section is required.
 # (f a) applies a function, 1 is (succ 0).
 
 # ---- functions ----
 
-Type Pi (A : (LargeType 0)) (B(x : A) : (LargeType 0))
+Type Pi (A : type) (B(x : A) : type)
   Formation
-    (Pi (x : A) -> (B x)) : (LargeType 0) ;
+    (Pi (x : A) -> (B x)) : type ;
   Introduction
     (b(x : A) : (B x))
       |- (fn (x : A) => (b x)) : (Pi (x : A) -> (B x)) ;
@@ -31,9 +32,9 @@ End ;
 
 # ---- pairs ----
 
-Type Sigma (A : (LargeType 0)) (B(x : A) : (LargeType 0))
+Type Sigma (A : type) (B(x : A) : type)
   Formation
-    (Sigma (x : A) * (B x)) : (LargeType 0) ;
+    (Sigma (x : A) * (B x)) : type ;
   Introduction
     (a : A) (b : (B a))
       |- (pair (x. (B x)) a b) : (Sigma (x : A) * (B x)) ;
@@ -53,54 +54,54 @@ End ;
 
 Type Nat
   Formation
-    Nat : (LargeType 0) ;
+    Nat : type ;
   Introduction
     0 : Nat ;
     (n : Nat) |- (succ n) : Nat ;
   Elimination
-    (P(n : Nat) : (LargeType 0)) (z : (P 0)) (s(n : Nat) (h : (P n)) : (P (succ n))) (n : Nat)
+    (P(n : Nat) : type) (z : (P 0)) (s(n : Nat) (h : (P n)) : (P (succ n))) (n : Nat)
       |- (nat_rec (k. (P k)) z (k. h. (s k h)) n) : (P n) ;
   Computation
-    (P(n : Nat) : (LargeType 0)) (z : (P 0)) (s(n : Nat) (h : (P n)) : (P (succ n)))
+    (P(n : Nat) : type) (z : (P 0)) (s(n : Nat) (h : (P n)) : (P (succ n)))
       |- (nat_rec (k. (P k)) z (k. h. (s k h)) 0) = z : (P 0) ;
-    (P(n : Nat) : (LargeType 0)) (z : (P 0)) (s(n : Nat) (h : (P n)) : (P (succ n))) (n : Nat)
+    (P(n : Nat) : type) (z : (P 0)) (s(n : Nat) (h : (P n)) : (P (succ n))) (n : Nat)
       |- (nat_rec (k. (P k)) z (k. h. (s k h)) (succ n))
          = (s n (nat_rec (k. (P k)) z (k. h. (s k h)) n)) : (P (succ n)) ;
 End ;
 
 # ---- disjoint sums ----
 
-Type Sum (A : (LargeType 0)) (B : (LargeType 0))
+Type Sum (A : type) (B : type)
   Formation
-    (Sum A B) : (LargeType 0) ;
+    (Sum A B) : type ;
   Introduction
     (a : A) |- (inl A B a) : (Sum A B) ;
     (b : B) |- (inr A B b) : (Sum A B) ;
   Elimination
-    (P(v : (Sum A B)) : (LargeType 0)) (l(a : A) : (P (inl A B a))) (r(b : B) : (P (inr A B b)))
+    (P(v : (Sum A B)) : type) (l(a : A) : (P (inl A B a))) (r(b : B) : (P (inr A B b)))
     (v : (Sum A B))
       |- (sum_rec (w. (P w)) (a. (l a)) (b. (r b)) v) : (P v) ;
   Computation
-    (P(v : (Sum A B)) : (LargeType 0)) (l(a : A) : (P (inl A B a))) (r(b : B) : (P (inr A B b)))
+    (P(v : (Sum A B)) : type) (l(a : A) : (P (inl A B a))) (r(b : B) : (P (inr A B b)))
     (a : A)
       |- (sum_rec (w. (P w)) (a. (l a)) (b. (r b)) (inl A B a)) = (l a) : (P (inl A B a)) ;
-    (P(v : (Sum A B)) : (LargeType 0)) (l(a : A) : (P (inl A B a))) (r(b : B) : (P (inr A B b)))
+    (P(v : (Sum A B)) : type) (l(a : A) : (P (inl A B a))) (r(b : B) : (P (inr A B b)))
     (b : B)
       |- (sum_rec (w. (P w)) (a. (l a)) (b. (r b)) (inr A B b)) = (r b) : (P (inr A B b)) ;
 End ;
 
 # ---- identity ----
 
-Type Id (A : (LargeType 0))
+Type Id (A : type)
   Formation
-    (x : A) (y : A) |- (Id A x y) : (LargeType 0) ;
+    (x : A) (y : A) |- (Id A x y) : type ;
   Introduction
     (x : A) |- (refl x) : (Id A x x) ;
   Elimination
-    (P(y : A) : (LargeType 0)) (x : A) (y : A) (e : (Id A x y)) (p : (P x))
+    (P(y : A) : type) (x : A) (y : A) (e : (Id A x y)) (p : (P x))
       |- (transport (z. (P z)) e p) : (P y) ;
   Computation
-    (P(y : A) : (LargeType 0)) (x : A) (p : (P x))
+    (P(y : A) : type) (x : A) (p : (P x))
       |- (transport (z. (P z)) (refl x) p) = p : (P x) ;
 End ;
 

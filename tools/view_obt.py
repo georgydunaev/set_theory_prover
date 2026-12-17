@@ -25,6 +25,7 @@ STYLE = {
     "comment": ("#73c097", False),
     "keyword": ("#60a5fa", True),
     "theorem": ("#4ade80", True),
+    "axiom": ("#f87171", True),
     "name": ("#ffffff", True),
     "type": ("#f0abfc", False),
     "bound": ("#f2d794", False),
@@ -43,8 +44,8 @@ def read_tokens(text):
     blocks = []          # (tokens of one block)
     for i, (kind, word, _) in enumerate(code):
         first = i == start
-        if first and word in ("Type", "Thm"):
-            code[i][2] = "keyword" if word == "Type" else "theorem"
+        if first and word in ("Type", "Thm", "Axm"):
+            code[i][2] = {"Type": "keyword", "Thm": "theorem", "Axm": "axiom"}[word]
             if i + 1 < len(code):
                 code[i + 1][2] = "name"
             section = None
@@ -59,7 +60,7 @@ def read_tokens(text):
             if at(j + 1) != ":" or word != "(":
                 if j < len(code) and code[j][0] == "word" and not (word == "(" and is_premise(code, i)):
                     types.add(code[j][1])
-        if word == ";" and (at(start) == "Thm" or at(i - 1) == "End"):
+        if word == ";" and (at(start) in ("Thm", "Axm") or at(i - 1) == "End"):
             blocks.append(code[start:i + 1])
             start = i + 1
     blocks.append(code[start:])

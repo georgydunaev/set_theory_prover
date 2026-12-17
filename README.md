@@ -39,7 +39,9 @@ proof, a rejected proof, and the commands.
   `./obelisk compile --strict FILE.nbg`.
 - `program/obt/types.obt`: a theory file, which declares its types by their rules and proves theorems
   from them. Check it with `./obelisk compile FILE.obt`; show it with colours with
-  `./obelisk view FILE.obt` (`--html PAGE.html` writes a page).
+  `./obelisk view FILE.obt` (`--html PAGE.html` writes a page). `./obelisk obt FILE.nbg -o FILE.obt`
+  writes the theorems of a `.nbg` file in this form; `examples/obt/` is generated so. Tutorial:
+  `docs/explain/tutorials/obt_tutorial.pdf`.
 - `docs/explain/tutorials/mktd3_tutorial.pdf`: proofs as typed terms in `.nbg` files, checked with
   `./obelisk compile FILE.nbg`.
 

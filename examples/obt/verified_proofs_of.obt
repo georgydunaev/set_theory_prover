@@ -1,0 +1,389 @@
+# GENERATED FILE - DO NOT EDIT BY HAND.
+# From program/mktd3/examples/verified_proofs_of.nbg by ./obelisk obt (program/mktd3/theories/nbg_to_obt.ML).
+# Check:  ./obelisk compile FILE.obt     Show:  ./obelisk view FILE.obt
+
+# ---- types ----
+
+# A proposition is a type; its elements are its proofs.
+Type Prop
+  Formation
+    Prop : type ;
+    (P : Prop) |- P : type ;
+End ;
+
+Type Class
+  Formation
+    Class : type ;
+End ;
+
+# for all, implies, functions
+Type Pi (A : type)
+  Formation
+    (B(x : A) : Prop) |- (Pi (x : A) -> (B x)) : Prop ;
+    (B(x : A) : type) |- (Pi (x : A) -> (B x)) : type ;
+  Introduction
+    (B(x : A) : type) (b(x : A) : (B x))
+      |- (fn (x : A) => (b x)) : (Pi (x : A) -> (B x)) ;
+  Elimination
+    (B(x : A) : type) (f : (Pi (x : A) -> (B x))) (a : A)
+      |- (f a) : (B a) ;
+  Computation
+    (B(x : A) : type) (b(x : A) : (B x)) (a : A)
+      |- ((fn (x : A) => (b x)) a) = (b a) : (B a) ;
+  Uniqueness
+    (B(x : A) : type) (f : (Pi (x : A) -> (B x)))
+      |- (fn (x : A) => (f x)) = f : (Pi (x : A) -> (B x)) ;
+End ;
+
+# and, pairs
+Type Sigma
+  Formation
+    (A : Prop) (B(x : A) : Prop) |- (Sigma (x : A) * (B x)) : Prop ;
+    (A : type) (B(x : A) : type) |- (Sigma (x : A) * (B x)) : type ;
+  Introduction
+    (A : type) (B(x : A) : type) (a : A) (b : (B a))
+      |- (pair (x. (B x)) a b) : (Sigma (x : A) * (B x)) ;
+  Elimination
+    (A : type) (B(x : A) : type) (p : (Sigma (x : A) * (B x))) |- (fst p) : A ;
+    (A : type) (B(x : A) : type) (p : (Sigma (x : A) * (B x))) |- (snd p) : (B (fst p)) ;
+  Computation
+    (A : type) (B(x : A) : type) (a : A) (b : (B a)) |- (fst (pair (x. (B x)) a b)) = a : A ;
+    (A : type) (B(x : A) : type) (a : A) (b : (B a)) |- (snd (pair (x. (B x)) a b)) = b : (B a) ;
+End ;
+
+# equality
+Type Id (A : type)
+  Formation
+    (x : A) (y : A) |- (Id A x y) : Prop ;
+  Introduction
+    (x : A) |- (refl x) : (Id A x x) ;
+  Elimination
+    (P(z : A) : Prop) (x : A) (y : A) (e : (Id A x y)) (p : (P x))
+      |- (transport A (z. (P z)) x y e p) : (P y) ;
+  Computation
+    (P(z : A) : Prop) (x : A) (p : (P x))
+      |- (transport A (z. (P z)) x x (refl x) p) = p : (P x) ;
+End ;
+
+# ---- propositions, classes and axioms ----
+
+Type In
+  Formation
+    (A : Class) (B : Class)
+      |- (In A B) : Prop ;
+End ;
+
+Type Set
+  Formation
+    (A : Class)
+      |- (Set A) : Prop ;
+  Computation
+    (A : Class)
+      |- (Set A)
+         = (Pi (C : Prop) -> (Pi (_ : (Pi (Y : Class) -> (Pi (_ : (In A Y)) -> C))) -> C)) : Prop ;
+End ;
+
+Type Kappa
+  Introduction
+    (A : (Pi (_ : Class) -> Prop))
+      |- (Kappa A) : Class ;
+  Computation
+    (z : Class) (A : (Pi (_ : Class) -> Prop))
+      |- (In z (Kappa A))
+         = (Sigma (_ : (Set z)) * (A z)) : Prop ;
+End ;
+
+Type False
+  Formation
+    False : Prop ;
+  Computation
+    False
+         = (Pi (P : Prop) -> P) : Prop ;
+End ;
+
+Type EmptySet
+  Introduction
+    EmptySet : Class ;
+  Computation
+    EmptySet
+         = (Kappa (fn (_ : Class) => False)) : Class ;
+End ;
+
+Axm pst_false_elim :
+  (Pi (P : Prop) -> (Pi (_ : False) -> P)) ;
+
+Type True
+  Formation
+    True : Prop ;
+  Computation
+    True
+         = (Pi (P : Prop) -> (Pi (_ : P) -> P)) : Prop ;
+End ;
+
+Type V
+  Introduction
+    V : Class ;
+  Computation
+    V
+         = (Kappa (fn (_ : Class) => True)) : Class ;
+End ;
+
+Type BinUnion
+  Introduction
+    (A : Class) (B : Class)
+      |- (BinUnion A B) : Class ;
+  Computation
+    (z : Class) (A : Class) (B : Class)
+      |- (In z (BinUnion A B))
+         = (Pi (C : Prop) ->
+             (Pi (_ : (Pi (_ : (In z A)) -> C)) -> (Pi (_ : (Pi (_ : (In z B)) -> C)) -> C))) : Prop ;
+End ;
+
+Type Singleton
+  Introduction
+    (A : Class)
+      |- (Singleton A) : Class ;
+  Computation
+    (z : Class) (A : Class)
+      |- (In z (Singleton A))
+         = (Sigma (_ : (Set A)) * (Id Class z A)) : Prop ;
+End ;
+
+Type UPair
+  Introduction
+    (A : Class) (B : Class)
+      |- (UPair A B) : Class ;
+  Computation
+    (z : Class) (A : Class) (B : Class)
+      |- (In z (UPair A B))
+         = (Sigma (_ : (Set z)) *
+             (Pi (C : Prop) ->
+               (Pi (_ : (Pi (_ : (Id Class z A)) -> C)) ->
+                 (Pi (_ : (Pi (_ : (Id Class z B)) -> C)) -> C)))) : Prop ;
+End ;
+
+Type TaggedElement
+  Introduction
+    (A : Class) (B : Class)
+      |- (TaggedElement A B) : Class ;
+  Computation
+    (A : Class) (B : Class)
+      |- (TaggedElement A B)
+         = (UPair (Singleton (Singleton (Singleton A))) B) : Class ;
+End ;
+
+Type Mark
+  Introduction
+    (A : Class) (B : Class)
+      |- (Mark A B) : Class ;
+  Computation
+    (A : Class) (B : Class)
+      |- (Mark A B)
+         = (BinUnion (Singleton (UPair EmptySet B))
+             (Kappa
+               (fn (z : Class) =>
+                 (Pi (C : Prop) ->
+                   (Pi (_ : (Pi (a : Class) ->
+                              (Pi (_ : (Sigma (_ : (In a A)) * (Id Class z (TaggedElement a B)))) ->
+                                C))) ->
+                     C))))) : Class ;
+End ;
+
+Type set1
+  Introduction
+    set1 : Class ;
+  Computation
+    set1
+         = (Singleton EmptySet) : Class ;
+End ;
+
+Type set2
+  Introduction
+    set2 : Class ;
+  Computation
+    set2
+         = (UPair EmptySet set1) : Class ;
+End ;
+
+Type DOPair
+  Introduction
+    (A : Class) (B : Class)
+      |- (DOPair A B) : Class ;
+  Computation
+    (A : Class) (B : Class)
+      |- (DOPair A B)
+         = (BinUnion (Mark A set1) (Mark B set2)) : Class ;
+End ;
+
+Type pr
+  Introduction
+    (A : Class) (B : Class)
+      |- (pr A B) : Class ;
+  Computation
+    (A : Class) (B : Class)
+      |- (pr A B)
+         = (Kappa (fn (a : Class) => (In (TaggedElement a A) B))) : Class ;
+End ;
+
+Type DunaevPr1
+  Introduction
+    (A : Class)
+      |- (DunaevPr1 A) : Class ;
+  Computation
+    (A : Class)
+      |- (DunaevPr1 A)
+         = (pr set1 A) : Class ;
+End ;
+
+Type DunaevPr2
+  Introduction
+    (A : Class)
+      |- (DunaevPr2 A) : Class ;
+  Computation
+    (A : Class)
+      |- (DunaevPr2 A)
+         = (pr set2 A) : Class ;
+End ;
+
+Axm pst_dunaev_pr1 :
+  (Pi (A : Class) -> (Pi (B : Class) -> (Id Class (DunaevPr1 (DOPair A B)) A))) ;
+
+Axm pst_dunaev_pr2 :
+  (Pi (A : Class) -> (Pi (B : Class) -> (Id Class (DunaevPr2 (DOPair A B)) B))) ;
+
+# ---- theorems ----
+
+Thm thm_russell_not_set :
+  (Pi (_ : (Set (Kappa (fn (x : Class) => (Pi (_ : (In x x)) -> False))))) -> False)
+  := (fn (hSetR : (Set (Kappa (fn (x : Class) => (Pi (_ : (In x x)) -> False))))) =>
+       ((fn (hNotIn : (Pi (_ : (In (Kappa (fn (x : Class) => (Pi (_ : (In x x)) -> False)))
+                                 (Kappa (fn (x : Class) => (Pi (_ : (In x x)) -> False))))) ->
+                        False)) =>
+          (hNotIn
+            (pair
+              (_.
+                (Pi (_ : (In (Kappa (fn (x : Class) => (Pi (_ : (In x x)) -> False)))
+                           (Kappa (fn (x : Class) => (Pi (_ : (In x x)) -> False))))) ->
+                  False))
+              hSetR
+              hNotIn)))
+         (fn (hIn : (In (Kappa (fn (x : Class) => (Pi (_ : (In x x)) -> False)))
+                      (Kappa (fn (x : Class) => (Pi (_ : (In x x)) -> False))))) =>
+           ((snd hIn) hIn)))) ;
+
+Thm thm_empty_subset_every_class :
+  (Pi (A : Class) -> (Pi (x : Class) -> (Pi (_ : (In x EmptySet)) -> (In x A))))
+  := (fn (A : Class) =>
+       (fn (x : Class) =>
+         (fn (hInEmpty : (In x EmptySet)) => (pst_false_elim (In x A) (snd hInEmpty))))) ;
+
+Thm thm_universal_contains_all_sets :
+  (Pi (x : Class) -> (Pi (_ : (Set x)) -> (In x V)))
+  := (fn (x : Class) =>
+       (fn (hSetX : (Set x)) => (pair (_. True) hSetX (fn (P : Prop) => (fn (h : P) => h))))) ;
+
+Thm thm_dunaev_pair_injective :
+  (Pi (A : Class) ->
+    (Pi (B : Class) ->
+      (Pi (C : Class) ->
+        (Pi (D : Class) ->
+          (Pi (_ : (Id Class (DOPair A B) (DOPair C D))) ->
+            (Sigma (_ : (Id Class A C)) * (Id Class B D)))))))
+  := (fn (A : Class) =>
+       (fn (B : Class) =>
+         (fn (C : Class) =>
+           (fn (D : Class) =>
+             (fn (hEq : (Id Class (DOPair A B) (DOPair C D))) =>
+               (pair (_. (Id Class B D))
+                 ((fn (x : Class) =>
+                    (fn (y : Class) =>
+                      (fn (z : Class) =>
+                        (fn (h1 : (Id Class x y)) =>
+                          (fn (h2 : (Id Class y z)) =>
+                            (transport Class (z1. (Id Class x z1)) y z h2 h1))))))
+                   A
+                   (DunaevPr1 (DOPair A B))
+                   C
+                   ((fn (x : Class) =>
+                      (fn (y : Class) =>
+                        (fn (h : (Id Class x y)) =>
+                          (transport Class (z. (Id Class z x)) x y h (refl x)))))
+                     (DunaevPr1 (DOPair A B))
+                     A
+                     (fst
+                       (pair (_. (Id Class (DunaevPr2 (DOPair A B)) B)) (pst_dunaev_pr1 A B)
+                         (pst_dunaev_pr2 A B))))
+                   ((fn (x : Class) =>
+                      (fn (y : Class) =>
+                        (fn (z : Class) =>
+                          (fn (h1 : (Id Class x y)) =>
+                            (fn (h2 : (Id Class y z)) =>
+                              (transport Class (z1. (Id Class x z1)) y z h2 h1))))))
+                     (DunaevPr1 (DOPair A B))
+                     (DunaevPr1 (DOPair C D))
+                     C
+                     ((fn (P : (Pi (_ : Class) -> Prop)) =>
+                        (fn (x : Class) =>
+                          (fn (y : Class) =>
+                            (fn (h : (Id Class x y)) =>
+                              (fn (px : (P x)) => (transport Class (z. (P z)) x y h px))))))
+                       (fn (pPair : Class) => (Id Class (DunaevPr1 (DOPair A B)) (DunaevPr1 pPair)))
+                       (DOPair A B)
+                       (DOPair C D)
+                       hEq
+                       (refl (DunaevPr1 (DOPair A B))))
+                     (fst
+                       (pair (_. (Id Class (DunaevPr2 (DOPair C D)) D)) (pst_dunaev_pr1 C D)
+                         (pst_dunaev_pr2 C D)))))
+                 ((fn (x : Class) =>
+                    (fn (y : Class) =>
+                      (fn (z : Class) =>
+                        (fn (h1 : (Id Class x y)) =>
+                          (fn (h2 : (Id Class y z)) =>
+                            (transport Class (z1. (Id Class x z1)) y z h2 h1))))))
+                   B
+                   (DunaevPr2 (DOPair A B))
+                   D
+                   ((fn (x : Class) =>
+                      (fn (y : Class) =>
+                        (fn (h : (Id Class x y)) =>
+                          (transport Class (z. (Id Class z x)) x y h (refl x)))))
+                     (DunaevPr2 (DOPair A B))
+                     B
+                     (snd
+                       (pair (_. (Id Class (DunaevPr2 (DOPair A B)) B)) (pst_dunaev_pr1 A B)
+                         (pst_dunaev_pr2 A B))))
+                   ((fn (x : Class) =>
+                      (fn (y : Class) =>
+                        (fn (z : Class) =>
+                          (fn (h1 : (Id Class x y)) =>
+                            (fn (h2 : (Id Class y z)) =>
+                              (transport Class (z1. (Id Class x z1)) y z h2 h1))))))
+                     (DunaevPr2 (DOPair A B))
+                     (DunaevPr2 (DOPair C D))
+                     D
+                     ((fn (P : (Pi (_ : Class) -> Prop)) =>
+                        (fn (x : Class) =>
+                          (fn (y : Class) =>
+                            (fn (h : (Id Class x y)) =>
+                              (fn (px : (P x)) => (transport Class (z. (P z)) x y h px))))))
+                       (fn (pPair : Class) => (Id Class (DunaevPr2 (DOPair A B)) (DunaevPr2 pPair)))
+                       (DOPair A B)
+                       (DOPair C D)
+                       hEq
+                       (refl (DunaevPr2 (DOPair A B))))
+                     (snd
+                       (pair (_. (Id Class (DunaevPr2 (DOPair C D)) D)) (pst_dunaev_pr1 C D)
+                         (pst_dunaev_pr2 C D))))))))))) ;
+
+Thm thm_russell_not_in_v :
+  (Pi (_ : (In (Kappa (fn (x : Class) => (Pi (_ : (In x x)) -> False))) V)) -> False)
+  := (fn (hInV : (In (Kappa (fn (x : Class) => (Pi (_ : (In x x)) -> False))) V)) =>
+       (thm_russell_not_set
+         ((fn (_h : (In (Kappa (fn (x : Class) => (Pi (_ : (In x x)) -> False))) V)) =>
+            (fn (C : Prop) =>
+              (fn (k : (Pi (Y : Class) ->
+                         (Pi (_ : (In (Kappa (fn (x : Class) => (Pi (_ : (In x x)) -> False))) Y)) ->
+                           C))) =>
+                (k V _h))))
+           hInV))) ;

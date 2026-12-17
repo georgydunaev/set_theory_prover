@@ -7,6 +7,7 @@ Architected & Rewritten by Gemini 4 Argon (Ticket TKT-634).
 
 Subcommands:
   obelisk compile <file.nbg|file.obt|file.odl|file.ML> [--stage nbg|mk|tarski] [--normalize] [--json]
+  obelisk obt  <file.nbg> -o <file.obt>
   obelisk view <file.obt> [--html PAGE] [--ascii] [--no-numbers] [--color auto|always|never]
   obelisk interpret <file.odl> <entry> [NAT ...]
   obelisk inspect <file.odl> <entry>
@@ -720,8 +721,8 @@ def cmd_strict(names) -> int:
     return worst
 
 
-def check_obt(abs_path: str, as_json: bool = False) -> int:
-    """Check a theory file by its own rules (program/obt/obt_checker.ML)."""
+def obt_verdicts(abs_path: str) -> Optional[List[dict]]:
+    """The verdict on each block of a theory file (program/obt/obt_checker.ML); None if the check did not end."""
     rc, out, err = run_polyml(f"""
     PolyML.use {sml_string(os.path.join(PROGRAM_DIR, "obt/obt_checker.ML"))};
     val verdicts =
@@ -733,16 +734,24 @@ def check_obt(abs_path: str, as_json: bool = False) -> int:
     val _ = List.app (fn {{ block, part, kind, problem }} =>
       print ("OBT_VERDICT=" ^ String.toString (kind ^ "|" ^ block ^ "|" ^ part ^ "|" ^ getOpt (problem, "")) ^ "\\n")) verdicts;
     print "OBT_DONE\\n";
-    """)
+    """, timeout=110)
     lines = out.splitlines()
     if rc != 0 or "OBT_DONE" not in lines:
         sys.stderr.write(f"[COMPILE ERROR] Failed to check '{abs_path}':\n{out}\n{err}\n")
-        return 1
+        return None
     blocks = []
     for line in lines:
         if line.startswith("OBT_VERDICT="):
             kind, block, part, problem = line.split("=", 1)[1].split("|", 3)
             blocks.append({"block": block, "part": part, "kind": kind, "problem": problem or None})
+    return blocks
+
+
+def check_obt(abs_path: str, as_json: bool = False) -> int:
+    """Check a theory file by its own rules."""
+    blocks = obt_verdicts(abs_path)
+    if blocks is None:
+        return 1
     failed = [b for b in blocks if b["problem"]]
     status = "FAIL" if failed else "PASS"
     if as_json:
@@ -757,6 +766,44 @@ def check_obt(abs_path: str, as_json: bool = False) -> int:
             print(f"  {mark:<9} {b['block']}" + (f" {b['part']}" if b["kind"] == "rule" else "")
                   + (f": {b['problem']}" if b["problem"] else ""))
     return 1 if failed else 0
+
+
+def cmd_obt(source: str, target: str) -> int:
+    """Write a .nbg file as a theory file (program/mktd3/theories/nbg_to_obt.ML), and check the result by its own rules."""
+    if not source.endswith(".nbg") or not target.endswith(".obt"):
+        print("obelisk obt: expected FILE.nbg -o FILE.obt", file=sys.stderr)
+        return 2
+    path = os.path.abspath(source)
+    shown = os.path.relpath(path, REPO_DIR)
+    shown = os.path.basename(path) if shown.startswith("..") else shown
+    rc, out, err = run_polyml(f"""
+    {build_nbg_load_preamble()}
+    PolyML.use {sml_string(os.path.join(PROGRAM_DIR, "mktd3/theories/nbg_to_obt.ML"))};
+    val (written, problems) = NBGToObt.translate
+      {{ source = {sml_string(path)}, shown = {sml_string(shown)},
+        typesFile = {sml_string(os.path.join(PROGRAM_DIR, "mktd3/theories/mktd3_types.obt"))},
+        target = {sml_string(os.path.abspath(target))} }};
+    val _ = print ("OBT_WRITTEN=" ^ Int.toString written ^ "\\n");
+    val _ = List.app (fn (n, m) => print ("OBT_LEFT_OUT=" ^ String.toString (n ^ ": " ^ m) ^ "\\n")) problems;
+    """, timeout=110)
+    lines = out.splitlines()
+    written = [line.split("=", 1)[1] for line in lines if line.startswith("OBT_WRITTEN=")]
+    if rc != 0 or not written:
+        sys.stderr.write(f"[ERROR] '{source}' was not translated:\n{out[-3000:]}\n{err}\n")
+        return 1
+    left_out = [line.split("=", 1)[1] for line in lines if line.startswith("OBT_LEFT_OUT=")]
+    print(f"wrote {target}: {written[0]} theorems, {len(left_out)} left out")
+    for line in left_out:
+        print(f"  left out {line[:200]}")
+    blocks = obt_verdicts(os.path.abspath(target))
+    failed = [b for b in blocks or [] if b["problem"]]
+    if blocks is None or failed:
+        for b in failed:
+            print(f"  rejected {b['block']}: {b['problem']}")
+        print(f"[FAIL] {target} does not pass its own rules")
+        return 1
+    print("[PASS] every theorem is proved from the rules in the file")
+    return 0
 
 
 def cmd_compile(
@@ -1167,6 +1214,10 @@ def build_arg_parser() -> argparse.ArgumentParser:
 
     sub.add_parser("view", help="Show a theory file (.obt) with colours, in the terminal or as an HTML page")
 
+    p_obt = sub.add_parser("obt", help="Write a .nbg file as a theory file (.obt) that declares the rules it uses")
+    p_obt.add_argument("source", help="FILE.nbg")
+    p_obt.add_argument("-o", "--output", required=True, help="FILE.obt to write")
+
     p_strict = sub.add_parser("strict", help="Show whether library records are MKTD2 records (and why not)")
     p_strict.add_argument("names", nargs="+", help="Record names, e.g. thm_d01 thm_small_identity_by_large")
 
@@ -1303,6 +1354,9 @@ def main(argv: Optional[List[str]] = None) -> int:
             as_json=args.json,
             strict=args.strict,
         )
+    if args.subcommand == "obt":
+        return cmd_obt(args.source, args.output)
+
     if args.subcommand == "strict":
         return cmd_strict(args.names)
     if args.subcommand in ("check", "verify"):

@@ -90,6 +90,7 @@ ROLES = {
     "bridge/variant_bridge.ML": ("front end", "translation between MKTD1 and MKTD3 displays (moves no proofs)"),
     "mktd3/odl/dependent_lexer.ML": ("front end", "ODL lexer"),
     "mktd3/theories/theory_reader.ML": ("front end", "reader of the exported MKTD3 theory text"),
+    "mktd3/theories/nbg_to_obt.ML": ("generator", "writes a .nbg file as a theory file (.obt) with the rules it uses"),
     "mktd3/theories/export_theory_file.ML": ("generator", "prints the MKTD3 records as theory-file text"),
     "mktd3/theories/check_theory_roundtrip.ML": ("tool", "checks that the exported theory file reads back to the same records"),
     "mktd3/odl/dependent_parser.ML": ("front end", "ODL parser"),
