@@ -250,6 +250,52 @@ fail_publish() {   # a failure before publishing: still report the gate when it 
   finish "FAIL $1" 1
 }
 
+COMMITTED=""
+commit_push() {   # <repo> <paths...>
+  local d="${T}/$1"; shift
+  git -C "${d}" add -A -- "$@" || return 1
+  git -C "${d}" diff --cached --quiet -- "$@" && return 0
+  git_ -C "${d}" commit -q -m "${MSG}" -- "$@" || return 1
+  local i
+  for i in 1 2 3; do
+    timeout 120 git -C "${d}" push -q gitlab HEAD:main && break
+    # [WHY] Someone pushed meanwhile; our commit touches only generated files.
+    timeout 120 git -c commit.gpgsign=false -C "${d}" pull -q --rebase gitlab main \
+      || { git -C "${d}" rebase --abort >/dev/null 2>&1; return 1; }
+    [ "${i}" = 3 ] && return 1
+  done
+  COMMITTED="${COMMITTED} $(basename "${d}")@$(git -C "${d}" rev-parse --short HEAD)"
+}
+# [WHY] Operator 2026-12-09: the system pages are published at the site root (ZFCT/, NBGT/, MKTD1/,
+# MKTD2/, MKTD3/, BASE/, ROCQ/, LEAN/; tools/publish_pages.py), the data files stay in generated/.
+ALL_SYSTEMS="ZFCT NBGT MKTD1 MKTD2 MKTD3 BASE ROCQ LEAN"
+site_trees() {   # SYSTEM...: sets SITE_TREES, the paths to commit
+  SITE_TREES="generated"
+  local t
+  for t in "$@"; do
+    if [ -e "${T}/obeliskproofassistant.github.io/${t}" ] \
+       || git -C "${T}/obeliskproofassistant.github.io" ls-files --error-unmatch "${t}" >/dev/null 2>&1; then
+      SITE_TREES="${SITE_TREES} ${t}"
+    fi
+  done
+  # The pages glossary/<part>.html and decisions/<part>.html are published outside
+  # the system trees; tools/publish_pages.py lists them.
+  SITE_TREES="${SITE_TREES} $(python3 "${T}/set_theory_prover/tools/publish_pages.py" --shared-paths)"
+}
+
+# [WHY] Operator 2026-12-17: the outlines of ROCQ and LEAN render in a second and waited for the MKTD1
+# library and the other systems. The systems that load no large library are published first, on their
+# own. A failure here stops nothing: the export below renders them again with the others.
+LIGHT="ZFCT NBGT ROCQ LEAN"
+status "RUNNING light systems (${LIGHT}) on ${SHORT}"
+if OBELISK_SKIP_KERNEL_GATE=1 timeout 300 bash "${S}/tools/export_site.sh" --only "${LIGHT}"; then
+  MSG="Regenerate ${LIGHT// /, } from set_theory_prover ${SHORT} (${SUBJECT})"
+  site_trees ${LIGHT}
+  # shellcheck disable=SC2086
+  commit_push obeliskproofassistant.github.io ${SITE_TREES} \
+    && echo "[$(date +%H:%M:%S)] PUBLISHED ${LIGHT}:${COMMITTED:- nothing to commit}"
+fi
+
 # [WHY] Publish first: the exporter refuses to run without a kernel pass for HEAD, which only
 # the gate produces. Without one yet, export with the gate bypassed (no KERNEL_PASS.json is
 # published then) and publish the certificate after the gate passes (below).
@@ -299,34 +345,7 @@ FINDINGS=""
 
 status "RUNNING commit"
 MSG="Regenerate site from set_theory_prover ${SHORT} (${SUBJECT})"
-COMMITTED=""
-commit_push() {   # <repo> <paths...>
-  local d="${T}/$1"; shift
-  git -C "${d}" add -A -- "$@" || return 1
-  git -C "${d}" diff --cached --quiet -- "$@" && return 0
-  git_ -C "${d}" commit -q -m "${MSG}" -- "$@" || return 1
-  local i
-  for i in 1 2 3; do
-    timeout 120 git -C "${d}" push -q gitlab HEAD:main && break
-    # [WHY] Someone pushed meanwhile; our commit touches only generated files.
-    timeout 120 git -c commit.gpgsign=false -C "${d}" pull -q --rebase gitlab main \
-      || { git -C "${d}" rebase --abort >/dev/null 2>&1; return 1; }
-    [ "${i}" = 3 ] && return 1
-  done
-  COMMITTED="${COMMITTED} $(basename "${d}")@$(git -C "${d}" rev-parse --short HEAD)"
-}
-# [WHY] Operator 2026-12-09: the system pages are published at the site root (ZFCT/, NBGT/, MKTD1/,
-# MKTD2/, MKTD3/, BASE/, ROCQ/, LEAN/; tools/publish_pages.py), the data files stay in generated/.
-SITE_TREES="generated"
-for t in ZFCT NBGT MKTD1 MKTD2 MKTD3 BASE ROCQ LEAN; do
-  if [ -e "${T}/obeliskproofassistant.github.io/${t}" ] \
-     || git -C "${T}/obeliskproofassistant.github.io" ls-files --error-unmatch "${t}" >/dev/null 2>&1; then
-    SITE_TREES="${SITE_TREES} ${t}"
-  fi
-done
-# The pages glossary/<part>.html and decisions/<part>.html are published outside
-# the system trees; tools/publish_pages.py lists them.
-SITE_TREES="${SITE_TREES} $(python3 "${T}/set_theory_prover/tools/publish_pages.py" --shared-paths)"
+site_trees ${ALL_SYSTEMS}
 # shellcheck disable=SC2086
 commit_push obeliskproofassistant.github.io ${SITE_TREES} || fail_publish "commit/push site"
 commit_push foundations generated || fail_publish "commit/push foundations"

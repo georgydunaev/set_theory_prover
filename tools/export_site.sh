@@ -5,7 +5,7 @@
 #
 #   bash tools/export_site.sh                 # MKTD1 loads the kernel and library from source
 #   bash tools/export_site.sh --heap STATE    # MKTD1 starts from a heap saved by tools/heap_debug.sh
-#   bash tools/export_site.sh --only MKTD3    # one system, no certificate (development aid)
+#   bash tools/export_site.sh --only "ROCQ LEAN"   # the named systems, no certificate
 #
 # Output: OBELISK_GEN_DIR (default ../obeliskproofassistant.github.io/generated) for the data
 # files; the pages of each system go to ZFCT/, NBGT/, MKTD1/, MKTD2/, MKTD3/, BASE/, ROCQ/, LEAN/ next to it (tools/publish_pages.py).
@@ -35,7 +35,10 @@ while [ $# -gt 0 ]; do
     *) sed -n 2,13p "$0"; exit 2 ;;
   esac
 done
-[ -z "${ONLY}" ] || [ -n "${MAXHEAP[${ONLY}]:-}" ] || { echo "unknown system ${ONLY}" >&2; exit 2; }
+read -ra ONLY <<< "${ONLY}"
+for system in "${ONLY[@]}"; do
+  [ -n "${MAXHEAP[${system}]:-}" ] || { echo "unknown system ${system}" >&2; exit 2; }
+done
 GEN="${OBELISK_GEN_DIR:-$(cd "${REPO}/.." && pwd)/obeliskproofassistant.github.io/generated}"
 mkdir -p "${GEN}"
 CERT="${GEN}/KERNEL_PASS.json"
@@ -118,9 +121,9 @@ publish() {
   done
 }
 
-if [ -n "${ONLY}" ]; then
-  render_all "${ONLY}"
-  publish "${ONLY}"
+if [ ${#ONLY[@]} -gt 0 ]; then
+  render_all "${ONLY[@]}"
+  publish "${ONLY[@]}"
   exit "${#FAILED[@]}"
 fi
 

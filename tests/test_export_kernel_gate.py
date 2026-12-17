@@ -193,7 +193,7 @@ val _ = write_file (OS.Path.concat
     # Poly/ML may run in a small container, and the tests are about the script, not about SML.
     SYSTEMS = ["ZFCT", "NBGT", "MKTD1", "MKTD2", "MKTD3", "BASE", "ROCQ", "LEAN"]
 
-    def stand_in(self, body, budget):
+    def stand_in(self, body, budget, *arguments):
         """Run the export with a poly that is `body`, a Python program with SYSTEM, STAGE and LOG."""
         bin_dir = self.base / "bin"
         bin_dir.mkdir()
@@ -207,7 +207,7 @@ val _ = write_file (OS.Path.concat
         env = dict(os.environ, PATH=f"{bin_dir}:{os.environ['PATH']}", OBELISK_EXPORT_BUDGET_MB=str(budget))
         for name in ("OBELISK_SKIP_KERNEL_GATE", "OBELISK_GEN_DIR"):
             env.pop(name, None)
-        result = subprocess.run(["bash", "tools/export_site.sh"], cwd=self.repo, env=env, text=True,
+        result = subprocess.run(["bash", "tools/export_site.sh", *arguments], cwd=self.repo, env=env, text=True,
                                 stdin=subprocess.DEVNULL, capture_output=True, timeout=60)
         return result, [line.split() for line in (self.base / "log").read_text().splitlines()]
 
@@ -229,6 +229,13 @@ val _ = write_file (OS.Path.concat
         self.assertEqual(self.most_at_once(events), len(self.SYSTEMS))
         for system in self.SYSTEMS:
             self.assertTrue((self.generated.parent / system / "index.html").exists(), system)
+
+    def test_named_systems_are_exported_alone(self):
+        result, events = self.stand_in(self.PAGE, 20000, "--only", "ROCQ LEAN")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual({system for _, system in events}, {"ROCQ", "LEAN"})
+        self.assertEqual(self.most_at_once(events), 2)
+        self.assertTrue((self.generated.parent / "LEAN/index.html").exists())
 
     def test_without_a_budget_one_system_runs_at_a_time(self):
         _, events = self.stand_in(self.PAGE, 0)
