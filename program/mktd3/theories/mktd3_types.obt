@@ -52,20 +52,34 @@ Type Pi (A : type) (B(x : A) : type)
       |- (fn (x : A) => (f x)) = f : (Pi (x : A) -> (B x)) ;
 End ;
 
-# and, pairs
-Type Sigma
+# and: both parts are propositions. And stands before Sigma, as Forall before Pi.
+Type And (A : Prop) (B(x : A) : Prop)
   Formation
-    (A : Prop) (B(x : A) : Prop) |- (Sigma (x : A) * (B x)) : Prop ;
-    (A : type) (B(x : A) : type) |- (Sigma (x : A) * (B x)) : type ;
+    (And (x : A) * (B x)) : Prop ;
   Introduction
-    (A : type) (B(x : A) : type) (a : A) (b : (B a))
+    (a : A) (b : (B a))
+      |- (pair (x. (B x)) a b) : (And (x : A) * (B x)) ;
+  Elimination
+    (p : (And (x : A) * (B x))) |- (fst p) : A ;
+    (p : (And (x : A) * (B x))) |- (snd p) : (B (fst p)) ;
+  Computation
+    (a : A) (b : (B a)) |- (fst (pair (x. (B x)) a b)) = a : A ;
+    (a : A) (b : (B a)) |- (snd (pair (x. (B x)) a b)) = b : (B a) ;
+End ;
+
+# pairs: the parts are types
+Type Sigma (A : type) (B(x : A) : type)
+  Formation
+    (Sigma (x : A) * (B x)) : type ;
+  Introduction
+    (a : A) (b : (B a))
       |- (pair (x. (B x)) a b) : (Sigma (x : A) * (B x)) ;
   Elimination
-    (A : type) (B(x : A) : type) (p : (Sigma (x : A) * (B x))) |- (fst p) : A ;
-    (A : type) (B(x : A) : type) (p : (Sigma (x : A) * (B x))) |- (snd p) : (B (fst p)) ;
+    (p : (Sigma (x : A) * (B x))) |- (fst p) : A ;
+    (p : (Sigma (x : A) * (B x))) |- (snd p) : (B (fst p)) ;
   Computation
-    (A : type) (B(x : A) : type) (a : A) (b : (B a)) |- (fst (pair (x. (B x)) a b)) = a : A ;
-    (A : type) (B(x : A) : type) (a : A) (b : (B a)) |- (snd (pair (x. (B x)) a b)) = b : (B a) ;
+    (a : A) (b : (B a)) |- (fst (pair (x. (B x)) a b)) = a : A ;
+    (a : A) (b : (B a)) |- (snd (pair (x. (B x)) a b)) = b : (B a) ;
 End ;
 
 # equality

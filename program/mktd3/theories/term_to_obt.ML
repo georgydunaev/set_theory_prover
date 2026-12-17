@@ -52,7 +52,7 @@ struct
   (* ---- names ---- *)
 
   val keywords = ["Type", "Thm", "Axm", "End", "Formation", "Introduction", "Elimination", "Computation",
-                  "Uniqueness", "type", "Prop", "Class", "Forall", "Pi", "Sigma", "Id", "fn", "app", "pair", "fst", "snd",
+                  "Uniqueness", "type", "Prop", "Class", "Forall", "Pi", "And", "Sigma", "Id", "fn", "app", "pair", "fst", "snd",
                   "refl", "transport", "succ"]
   fun member x xs = List.exists (fn y => y = x) xs
 
@@ -116,6 +116,9 @@ struct
     let
       fun name x = nameFor (!(#used st) @ List.map #1 ctx) x
       fun plain u = term st ctx u NONE
+      (* the kernel has one Pi and one Sigma; a theory file has Forall and And for propositions *)
+      fun isProposition ty = E.conv [] (K.sortOf ctx ty) TProp
+      fun pairType ty = if isProposition ty then "And" else "Sigma"
       fun at u a = term st ctx u (SOME a)
       fun form s xs = (need st s; List (Text s :: xs))
       (* (word (x : a) sep body) *)
@@ -142,9 +145,8 @@ struct
         | TProp => (need st "Prop"; Text "Prop")
         | TClass => (need st "Class"; Text "Class")
         | Pi (x, a, b) =>
-            (* the kernel has one Pi; a theory file has Forall for propositions and Pi for types *)
-            binder (if E.conv [] (K.sortOf ctx t) TProp then "Forall" else "Pi") x a "->" b NONE
-        | Sigma (x, a, b) => binder "Sigma" x a "*" b NONE
+            binder (if isProposition t then "Forall" else "Pi") x a "->" b NONE
+        | Sigma (x, a, b) => binder (pairType t) x a "*" b NONE
         | Lam (x, a, b) =>
             binder "fn" x a "=>" b
               (case Option.map (E.eval []) expected of SOME (Pi (y, _, c)) => SOME (fn v => E.subst y v c) | _ => NONE)
@@ -161,10 +163,10 @@ struct
                 case Option.map (E.eval []) expected of
                     SOME (Sigma s) => s
                   | _ => (case K.infer ctx t of Sigma s => s | _ => raise NotTranslated "a pair without a pair type")
-            in (need st "Sigma";
+            in (need st (pairType (Sigma (x, tyA, tyB)));
                 List [Text "pair", family x tyA (fn v => E.subst x v tyB), at a tyA, at b (E.subst x a tyB)]) end
-        | Fst p => (need st "Sigma"; List [Text "fst", plain p])
-        | Snd p => (need st "Sigma"; List [Text "snd", plain p])
+        | Fst p => (need st (pairType (K.infer ctx p)); List [Text "fst", plain p])
+        | Snd p => (need st (pairType (K.infer ctx p)); List [Text "snd", plain p])
         | Let (x, ty, a, b) =>
             (* as the kernel: the value keeps its stated type *)
             let val v = App (Lam ("v", ty, Var "v"), a)

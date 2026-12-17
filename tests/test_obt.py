@@ -251,6 +251,12 @@ class TestForallAndPi(unittest.TestCase):
         "forall_is_a_proposition": ("Prop := (Forall (P : Prop) -> P)", True),
         "pi_is_not_a_proposition": ("Prop := (Pi (P : Prop) -> P)", False),
         "forall_needs_propositions": ("Prop := (Forall (x : Class) -> Class)", False),
+        "and_of_propositions": ("(Pi (P : Prop) -> Prop) := (fn (P : Prop) => (And (h : P) * P))", True),
+        "sigma_is_not_a_proposition": ("(Pi (P : Prop) -> Prop) := (fn (P : Prop) => (Sigma (h : P) * P))", False),
+        "and_needs_propositions": ("Prop := (And (x : Class) * (Forall (P : Prop) -> P))", False),
+        "pairs_of_classes": ("(Pi (x : Class) -> (Sigma (y : Class) * Class)) := (fn (x : Class) => (pair (y. Class) x x))", True),
+        "a_proof_of_and": ("(Forall (P : Prop) -> (Forall (h : P) -> (And (k : P) * P)))"
+                           " := (fn (P : Prop) => (fn (h : P) => (pair (k. P) h h)))", True),
         "a_proof_is_a_function": ("(Forall (P : Prop) -> (Forall (h : P) -> P)) := (fn (P : Prop) => (fn (h : P) => h))", True),
         "a_function_into_a_type": ("(Pi (x : Class) -> Class) := (fn (x : Class) => x)", True),
         "an_applied_proof": (

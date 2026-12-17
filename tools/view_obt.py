@@ -18,7 +18,7 @@ import sys
 TOKEN = re.compile(r"(?P<comment>#[^\n]*)|(?P<word>[A-Za-z_][\w']*)|(?P<num>\d+)"
                    r"|(?P<mark>\|-|:=|->|=>|[():;.*=])|(?P<space>\s+)|(?P<other>.)")
 SECTIONS = ("Formation", "Introduction", "Elimination", "Computation", "Uniqueness")
-SYMBOLS = {"Forall": "∀", "Pi": "Π", "Sigma": "Σ", "fn": "λ", "->": "→", "=>": "⇒", "|-": "⊢", "*": "×", ":=": "≔"}
+SYMBOLS = {"Forall": "∀", "Pi": "Π", "And": "∧", "Sigma": "Σ", "fn": "λ", "->": "→", "=>": "⇒", "|-": "⊢", "*": "×", ":=": "≔"}
 
 # role -> (colour, bold); the colours of the outlines on the site (css/obelisk_pages.css, .ol-*)
 STYLE = {

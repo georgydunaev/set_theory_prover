@@ -56,20 +56,19 @@ Type Pi (A : type) (B(x : A) : type)
       |- (fn (x : A) => (f x)) = f : (Pi (x : A) -> (B x)) ;
 End ;
 
-# and, pairs
-Type Sigma
+# and: both parts are propositions. And stands before Sigma, as Forall before Pi.
+Type And (A : Prop) (B(x : A) : Prop)
   Formation
-    (A : Prop) (B(x : A) : Prop) |- (Sigma (x : A) * (B x)) : Prop ;
-    (A : type) (B(x : A) : type) |- (Sigma (x : A) * (B x)) : type ;
+    (And (x : A) * (B x)) : Prop ;
   Introduction
-    (A : type) (B(x : A) : type) (a : A) (b : (B a))
-      |- (pair (x. (B x)) a b) : (Sigma (x : A) * (B x)) ;
+    (a : A) (b : (B a))
+      |- (pair (x. (B x)) a b) : (And (x : A) * (B x)) ;
   Elimination
-    (A : type) (B(x : A) : type) (p : (Sigma (x : A) * (B x))) |- (fst p) : A ;
-    (A : type) (B(x : A) : type) (p : (Sigma (x : A) * (B x))) |- (snd p) : (B (fst p)) ;
+    (p : (And (x : A) * (B x))) |- (fst p) : A ;
+    (p : (And (x : A) * (B x))) |- (snd p) : (B (fst p)) ;
   Computation
-    (A : type) (B(x : A) : type) (a : A) (b : (B a)) |- (fst (pair (x. (B x)) a b)) = a : A ;
-    (A : type) (B(x : A) : type) (a : A) (b : (B a)) |- (snd (pair (x. (B x)) a b)) = b : (B a) ;
+    (a : A) (b : (B a)) |- (fst (pair (x. (B x)) a b)) = a : A ;
+    (a : A) (b : (B a)) |- (snd (pair (x. (B x)) a b)) = b : (B a) ;
 End ;
 
 # equality
@@ -112,7 +111,7 @@ Type Kappa
   Computation
     (z : Class) (A : (Pi (_ : Class) -> Prop))
       |- (In z (Kappa A))
-         = (Sigma (_ : (Set z)) * (A z)) : Prop ;
+         = (And (_ : (Set z)) * (A z)) : Prop ;
 End ;
 
 Type False
@@ -133,7 +132,7 @@ Type UPair
   Computation
     (z : Class) (A : Class) (B : Class)
       |- (In z (UPair A B))
-         = (Sigma (_ : (Set z)) *
+         = (And (_ : (Set z)) *
              (Forall (C : Prop) ->
                (Forall (_ : (Forall (_ : (Id Class z A)) -> C)) ->
                  (Forall (_ : (Forall (_ : (Id Class z B)) -> C)) -> C)))) : Prop ;
@@ -146,7 +145,7 @@ Type Singleton
   Computation
     (z : Class) (A : Class)
       |- (In z (Singleton A))
-         = (Sigma (_ : (Set A)) * (Id Class z A)) : Prop ;
+         = (And (_ : (Set A)) * (Id Class z A)) : Prop ;
 End ;
 
 Type TaggedElement
@@ -219,7 +218,7 @@ Type Mark
                (fn (z : Class) =>
                  (Forall (C : Prop) ->
                    (Forall (_ : (Forall (a : Class) ->
-                                  (Forall (_ : (Sigma (_ : (In a A)) *
+                                  (Forall (_ : (And (_ : (In a A)) *
                                                  (Id Class z (TaggedElement a B)))) ->
                                     C))) ->
                      C))))) : Class ;
@@ -294,7 +293,7 @@ Thm thm_russell_not_set :
 Thm thm_dunaev_proj :
   (Forall (A : Class) ->
     (Forall (B : Class) ->
-      (Sigma (_ : (Id Class (DunaevPr1 (DOPair A B)) A)) * (Id Class (DunaevPr2 (DOPair A B)) B))))
+      (And (_ : (Id Class (DunaevPr1 (DOPair A B)) A)) * (Id Class (DunaevPr2 (DOPair A B)) B))))
   := (fn (A : Class) =>
        (fn (B : Class) =>
          (pair (_. (Id Class (DunaevPr2 (DOPair A B)) B)) (pst_dunaev_pr1 A B) (pst_dunaev_pr2 A B)))) ;
@@ -336,7 +335,7 @@ Thm thm_demorgan_union_forward :
                                     (Forall (_ : (Forall (_ : (In z A)) -> C)) ->
                                       (Forall (_ : (Forall (_ : (In z B)) -> C)) -> C)))) ->
                        False)) ->
-          (Sigma (_ : (Forall (_ : (In z A)) -> False)) * (Forall (_ : (In z B)) -> False))))))
+          (And (_ : (Forall (_ : (In z A)) -> False)) * (Forall (_ : (In z B)) -> False))))))
   := (fn (z : Class) =>
        (fn (A : Class) =>
          (fn (B : Class) =>
@@ -360,8 +359,7 @@ Thm thm_demorgan_union_reverse :
   (Forall (z : Class) ->
     (Forall (A : Class) ->
       (Forall (B : Class) ->
-        (Forall (_ : (Sigma (_ : (Forall (_ : (In z A)) -> False)) *
-                       (Forall (_ : (In z B)) -> False))) ->
+        (Forall (_ : (And (_ : (Forall (_ : (In z A)) -> False)) * (Forall (_ : (In z B)) -> False))) ->
           (Forall (_ : (Forall (C : Prop) ->
                          (Forall (_ : (Forall (_ : (In z A)) -> C)) ->
                            (Forall (_ : (Forall (_ : (In z B)) -> C)) -> C)))) ->
@@ -369,7 +367,7 @@ Thm thm_demorgan_union_reverse :
   := (fn (z : Class) =>
        (fn (A : Class) =>
          (fn (B : Class) =>
-           (fn (hPair : (Sigma (_ : (Forall (_ : (In z A)) -> False)) *
+           (fn (hPair : (And (_ : (Forall (_ : (In z A)) -> False)) *
                           (Forall (_ : (In z B)) -> False))) =>
              (fn (hUnion : (Forall (C : Prop) ->
                              (Forall (_ : (Forall (_ : (In z A)) -> C)) ->
@@ -382,14 +380,14 @@ Thm thm_inter_assoc :
     (Forall (A : Class) ->
       (Forall (B : Class) ->
         (Forall (C : Class) ->
-          (Forall (_ : (Sigma (_ : (Sigma (_ : (In z A)) * (In z B))) * (In z C))) ->
-            (Sigma (_ : (In z A)) * (Sigma (_ : (In z B)) * (In z C))))))))
+          (Forall (_ : (And (_ : (And (_ : (In z A)) * (In z B))) * (In z C))) ->
+            (And (_ : (In z A)) * (And (_ : (In z B)) * (In z C))))))))
   := (fn (z : Class) =>
        (fn (A : Class) =>
          (fn (B : Class) =>
            (fn (C : Class) =>
-             (fn (h : (Sigma (_ : (Sigma (_ : (In z A)) * (In z B))) * (In z C))) =>
-               (pair (_. (Sigma (_ : (In z B)) * (In z C))) (fst (fst h))
+             (fn (h : (And (_ : (And (_ : (In z A)) * (In z B))) * (In z C))) =>
+               (pair (_. (And (_ : (In z B)) * (In z C))) (fst (fst h))
                  (pair (_. (In z C)) (snd (fst h)) (snd h)))))))) ;
 
 Thm thm_inter_assoc_reverse :
@@ -397,13 +395,13 @@ Thm thm_inter_assoc_reverse :
     (Forall (A : Class) ->
       (Forall (B : Class) ->
         (Forall (C : Class) ->
-          (Forall (_ : (Sigma (_ : (In z A)) * (Sigma (_ : (In z B)) * (In z C)))) ->
-            (Sigma (_ : (Sigma (_ : (In z A)) * (In z B))) * (In z C)))))))
+          (Forall (_ : (And (_ : (In z A)) * (And (_ : (In z B)) * (In z C)))) ->
+            (And (_ : (And (_ : (In z A)) * (In z B))) * (In z C)))))))
   := (fn (z : Class) =>
        (fn (A : Class) =>
          (fn (B : Class) =>
            (fn (C : Class) =>
-             (fn (h : (Sigma (_ : (In z A)) * (Sigma (_ : (In z B)) * (In z C)))) =>
+             (fn (h : (And (_ : (In z A)) * (And (_ : (In z B)) * (In z C)))) =>
                (pair (_. (In z C)) (pair (_. (In z B)) (fst h) (fst (snd h))) (snd (snd h)))))))) ;
 
 Thm thm_mk_impredicative_compr :
@@ -411,12 +409,12 @@ Thm thm_mk_impredicative_compr :
     (Forall (_ : (In z
                    (Kappa
                      (fn (x : Class) => (Forall (Y : Class) -> (Forall (_ : (In x Y)) -> (In x Y))))))) ->
-      (Sigma (_ : (Set z)) * (Forall (Y : Class) -> (Forall (_ : (In z Y)) -> (In z Y))))))
+      (And (_ : (Set z)) * (Forall (Y : Class) -> (Forall (_ : (In z Y)) -> (In z Y))))))
   := (fn (z : Class) =>
        (fst
          (pair
            (_.
-             (Forall (_ : (Sigma (_ : (Set z)) *
+             (Forall (_ : (And (_ : (Set z)) *
                             (Forall (Y : Class) -> (Forall (_ : (In z Y)) -> (In z Y))))) ->
                (In z
                  (Kappa
@@ -426,6 +424,6 @@ Thm thm_mk_impredicative_compr :
                          (fn (x : Class) =>
                            (Forall (Y : Class) -> (Forall (_ : (In x Y)) -> (In x Y))))))) =>
              _h)
-           (fn (_h : (Sigma (_ : (Set z)) *
+           (fn (_h : (And (_ : (Set z)) *
                        (Forall (Y : Class) -> (Forall (_ : (In z Y)) -> (In z Y))))) =>
              _h)))) ;

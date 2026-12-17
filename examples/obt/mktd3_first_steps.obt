@@ -54,20 +54,19 @@ Type Pi (A : type) (B(x : A) : type)
       |- (fn (x : A) => (f x)) = f : (Pi (x : A) -> (B x)) ;
 End ;
 
-# and, pairs
-Type Sigma
+# and: both parts are propositions. And stands before Sigma, as Forall before Pi.
+Type And (A : Prop) (B(x : A) : Prop)
   Formation
-    (A : Prop) (B(x : A) : Prop) |- (Sigma (x : A) * (B x)) : Prop ;
-    (A : type) (B(x : A) : type) |- (Sigma (x : A) * (B x)) : type ;
+    (And (x : A) * (B x)) : Prop ;
   Introduction
-    (A : type) (B(x : A) : type) (a : A) (b : (B a))
-      |- (pair (x. (B x)) a b) : (Sigma (x : A) * (B x)) ;
+    (a : A) (b : (B a))
+      |- (pair (x. (B x)) a b) : (And (x : A) * (B x)) ;
   Elimination
-    (A : type) (B(x : A) : type) (p : (Sigma (x : A) * (B x))) |- (fst p) : A ;
-    (A : type) (B(x : A) : type) (p : (Sigma (x : A) * (B x))) |- (snd p) : (B (fst p)) ;
+    (p : (And (x : A) * (B x))) |- (fst p) : A ;
+    (p : (And (x : A) * (B x))) |- (snd p) : (B (fst p)) ;
   Computation
-    (A : type) (B(x : A) : type) (a : A) (b : (B a)) |- (fst (pair (x. (B x)) a b)) = a : A ;
-    (A : type) (B(x : A) : type) (a : A) (b : (B a)) |- (snd (pair (x. (B x)) a b)) = b : (B a) ;
+    (a : A) (b : (B a)) |- (fst (pair (x. (B x)) a b)) = a : A ;
+    (a : A) (b : (B a)) |- (snd (pair (x. (B x)) a b)) = b : (B a) ;
 End ;
 
 # equality
@@ -110,7 +109,7 @@ Type Kappa
   Computation
     (z : Class) (A : (Pi (_ : Class) -> Prop))
       |- (In z (Kappa A))
-         = (Sigma (_ : (Set z)) * (A z)) : Prop ;
+         = (And (_ : (Set z)) * (A z)) : Prop ;
 End ;
 
 Type False
@@ -134,11 +133,11 @@ Thm t_and_swap :
   (Forall (z : Class) ->
     (Forall (A : Class) ->
       (Forall (B : Class) ->
-        (Forall (_ : (Sigma (_ : (In z A)) * (In z B))) -> (Sigma (_ : (In z B)) * (In z A))))))
+        (Forall (_ : (And (_ : (In z A)) * (In z B))) -> (And (_ : (In z B)) * (In z A))))))
   := (fn (z : Class) =>
        (fn (A : Class) =>
          (fn (B : Class) =>
-           (fn (h : (Sigma (_ : (In z A)) * (In z B))) => (pair (_. (In z A)) (snd h) (fst h)))))) ;
+           (fn (h : (And (_ : (In z A)) * (In z B))) => (pair (_. (In z A)) (snd h) (fst h)))))) ;
 
 Thm t_or_swap :
   (Forall (z : Class) ->
@@ -173,24 +172,24 @@ Thm t_inter_left :
   (Forall (A : Class) ->
     (Forall (B : Class) ->
       (Forall (z : Class) ->
-        (Forall (_ : (In z (Kappa (fn (x : Class) => (Sigma (_ : (In x A)) * (In x B)))))) ->
+        (Forall (_ : (In z (Kappa (fn (x : Class) => (And (_ : (In x A)) * (In x B)))))) ->
           (In z A)))))
   := (fn (A : Class) =>
        (fn (B : Class) =>
          (fn (z : Class) =>
-           (fn (h : (In z (Kappa (fn (x : Class) => (Sigma (_ : (In x A)) * (In x B)))))) =>
+           (fn (h : (In z (Kappa (fn (x : Class) => (And (_ : (In x A)) * (In x B)))))) =>
              (fst (snd h)))))) ;
 
 Thm t_inter_right :
   (Forall (A : Class) ->
     (Forall (B : Class) ->
       (Forall (z : Class) ->
-        (Forall (_ : (In z (Kappa (fn (x : Class) => (Sigma (_ : (In x A)) * (In x B)))))) ->
+        (Forall (_ : (In z (Kappa (fn (x : Class) => (And (_ : (In x A)) * (In x B)))))) ->
           (In z B)))))
   := (fn (A : Class) =>
        (fn (B : Class) =>
          (fn (z : Class) =>
-           (fn (h : (In z (Kappa (fn (x : Class) => (Sigma (_ : (In x A)) * (In x B)))))) =>
+           (fn (h : (In z (Kappa (fn (x : Class) => (And (_ : (In x A)) * (In x B)))))) =>
              (fst (t_and_swap z A B (snd h))))))) ;
 
 Thm t_lem :

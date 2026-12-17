@@ -1056,7 +1056,40 @@ fun outline_tree_text (nodes : outline_node list) : string =
 
 (* The theory file of an outline whose entries have no .obt source.
    sections: the file that places the entries, if there is one. *)
-fun outline_theory_text {system, source, generator, sections, kinds, tree} =
+(* A theory file as parts of pages, coloured (tools/view_obt.py): "rules" gives its rule blocks with their
+   comments, "Thm_NAME" the proof of a theorem. path: from program/. *)
+fun theory_file_fragments path : string -> string option =
+  let
+    val dir = OS.FileSys.tmpName ()
+    val _ = OS.FileSys.remove dir handle OS.SysErr _ => ()
+    fun read file = let val i = TextIO.openIn file in TextIO.inputAll i before TextIO.closeIn i end
+  in
+    if OS.Process.isSuccess (OS.Process.system ("python3 ../tools/view_obt.py " ^ path ^ " --fragments " ^ dir)) then ()
+    else raise Fail ("the fragments of " ^ path ^ " were not written");
+    fn name => let val file = dir ^ "/" ^ name ^ ".html"
+               in if OS.FileSys.access (file, []) then SOME (read file) else NONE end
+  end;
+
+(* The first section of an outline: the rules of a theory file. notes: what the reader must know about them. *)
+fun outline_rules_html path notes rules =
+  htDetailsA [htAttr "class" "ol-sec", htFlag "open"]
+    (htSummaryA [htAttr "class" "ol-head"] ("Rules, as written in program/" ^ html_escape path) ^
+     htDivA [htAttr "class" "obt"]
+       (String.concat (List.map (fn n => htSpanA [htAttr "class" "comment"] ("# " ^ html_escape n) ^ "\n") notes) ^
+        (if null notes then "" else "\n") ^ rules));
+
+(* The same section in the file that the outline gives for download. *)
+fun outline_rules_text path notes =
+  let
+    val i = TextIO.openIn path
+    val lines = String.fields (fn c => c = #"\n") (TextIO.inputAll i) before TextIO.closeIn i
+    (* the comment at the beginning is about the file *)
+    fun body ("" :: rest) = rest | body (_ :: rest) = body rest | body [] = []
+  in "\n# = Rules\n\n" ^ String.concat (List.map (fn n => "# " ^ n ^ "\n") notes) ^ "\n" ^
+     String.concatWith "\n" (body lines) end;
+
+(* rules: outline_rules_text, or "" *)
+fun outline_theory_text {system, source, generator, sections, kinds, rules, tree} =
   String.concat (List.map (fn line => outline_comment_text line ^ "\n")
     ([outline_theory_file system,
       "AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.",
@@ -1066,6 +1099,6 @@ fun outline_theory_text {system, source, generator, sections, kinds, tree} =
      ["An entry: kind, name; statement. Kinds: " ^ kinds ^ ".",
       "The statements are written in the notation of the outline and have no proofs here;",
       "./obelisk compile does not read this notation."])) ^
-  outline_tree_text tree;
+  rules ^ outline_tree_text tree;
 
 use "shared/html/shared_theorems.ML";  (* the field "In Systems"; uses the outline functions above *)

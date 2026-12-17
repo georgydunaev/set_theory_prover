@@ -604,7 +604,7 @@ fun write_outline () : int =
        generator = "set_theory_prover/program/mktd1/site/MKTD1_html_generator.ML (write_outline)",
        sections = SOME "set_theory_prover/program/mktd1/outline.txt",
        kinds = "Sort Var Metavar Param Symb Notation Judgement Def Axm Thm Lem Rul Stm; Schema marks a family",
-       tree = tree}
+       rules = "", tree = tree}
     val page =
       outline_document (nameMKTD1, outline_tree_html tree)
     val _ = write_both (outline_theory_file nameMKTD1) plain

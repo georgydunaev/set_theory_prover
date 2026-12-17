@@ -130,9 +130,10 @@ val _ =
        generator = "set_theory_prover/program/mktd3/site/MKTD3_html_generator.ML (outline2_rows)",
        sections = SOME "set_theory_prover/program/mktd3/outline.txt",
        kinds = "Def Axm Thm; declarations: Typ Symb Axm Pst Notation Judgement",
+       rules = rules_text nameMKTD3,
        tree = tree})
     val _ = write_both (outline_mktd3_stem ^ ".html")
-              (outline_document (nameMKTD3, outline_tree_html tree))
+              (outline_document (nameMKTD3, rules_html nameMKTD3 ^ outline_tree_html tree))
     val _ = print ("Successfully generated the " ^ nameMKTD3 ^ " pages and " ^ mktd3_library_stem ^ ".{html,md,txt,json} (" ^ stats_summary ^ ")\n")
   in
     ()

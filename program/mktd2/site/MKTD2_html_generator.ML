@@ -65,9 +65,10 @@ val _ =
        generator = "set_theory_prover/program/mktd2/site/MKTD2_html_generator.ML (outline2_rows)",
        sections = SOME "set_theory_prover/program/mktd3/outline.txt",
        kinds = "Def Axm Thm, with Schema for a schema; declarations: Typ Symb Axm Pst Notation Judgement",
+       rules = rules_text nameMKTD2,
        tree = tree2})
     val _ = write_both (outline_mktd2_stem ^ ".html")
-              (outline_document (nameMKTD2, outline_tree_html tree2))
+              (outline_document (nameMKTD2, rules_html nameMKTD2 ^ outline_tree_html tree2))
     (* the entries of MKTD2: number, kind (with Schema), name; and the same records as JSON *)
     fun kindLabel th =
       (case VerifiedTheorems.proofKind th of

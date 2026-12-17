@@ -41,13 +41,8 @@ struct
          blocks stand first in the outline, and its proofs on the theorem pages, as they are written in the file *)
       val theory_file = if String.isSuffix ".obt" source then SOME (String.extract (source, size "program/", NONE)) else NONE
       fun read_file path = let val file = TextIO.openIn path in TextIO.inputAll file before TextIO.closeIn file end
-      val fragments = Option.map (fn path =>
-        let val dir = OS.FileSys.tmpName ()
-            val _ = OS.FileSys.remove dir handle OS.SysErr _ => ()
-            val command = "python3 ../tools/view_obt.py " ^ path ^ " --fragments " ^ dir
-        in if OS.Process.isSuccess (OS.Process.system command) then dir
-           else raise Fail ("the fragments of " ^ path ^ " were not written") end) theory_file
-      fun fragment name = Option.map (fn dir => read_file (dir ^ "/" ^ name ^ ".html")) fragments
+      val fragments = Option.map theory_file_fragments theory_file
+      fun fragment name = Option.mapPartial (fn get => get name) fragments
       fun proof_of (rc : record) = if #kind rc = "Thm" then fragment ("Thm_" ^ #name rc) else NONE
 
       (* the page chrome of the MKTD pages (dependent_html_common.ML: make_page), without the formula
@@ -142,7 +137,7 @@ struct
       val outline_text =
         case theory_file of SOME path => read_file path | NONE =>
           outline_theory_text {system = system, source = "set_theory_prover/" ^ source, generator = generator,
-                                  sections = NONE, kinds = "Symb Def Rul Axm Thm", tree = tree}
+                                  sections = NONE, kinds = "Symb Def Rul Axm Thm", rules = "", tree = tree}
       fun json_record (rc : record) =
         "    {\"num\": \"" ^ #num rc ^ "\", \"kind\": \"" ^ #kind rc ^ "\", \"name\": \"" ^ json_escape (#name rc) ^
         "\", \"statement\": \"" ^ json_escape (#text rc) ^ "\"}"
@@ -164,11 +159,8 @@ struct
       val _ = write (outline_theory_file system) outline_text
       val _ = write (outline_stem ^ ".html")
                 (outline_document (system,
-                  (case fragment "rules" of
-                       NONE => ""
-                     | SOME html => htDetailsA [htAttr "class" "ol-sec", htFlag "open"]
-                         (htSummaryA [htAttr "class" "ol-head"] ("Rules, as written in " ^ html_escape source) ^
-                          htDivA [htAttr "class" "obt"] html)) ^
+                  (case (theory_file, fragment "rules") of
+                       (SOME path, SOME html) => outline_rules_html path [] html | _ => "") ^
                   outline_tree_html tree))
       val _ = print ("Successfully generated the " ^ system ^ " pages (" ^ Int.toString (List.length all_records) ^ " records)\n")
       val _ = publish_pages system stage
