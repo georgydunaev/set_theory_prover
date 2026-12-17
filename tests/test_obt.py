@@ -81,6 +81,24 @@ CASES = {
         " Type k Elimination (n : Nat) |- (k n) : Nat ; Computation (n : Nat) |- (k n) =COMP= 0 : Nat ; End ;"
         " Type e Introduction (n : Nat) |- (e n) : (U (k n)) ; End ;"
         " Thm a : (U 0) := (e 2) ; Thm b : (U 1) := (e 2) ;", ["", "", "", "", "", "expected"]),
+    "schema": (
+        "Schema same (A : type) (x : A) : (Id A x x) := (refl x) ; Thm a : (Id Nat 2 2) := (same Nat 2) ;"
+        " Thm b : (Id T 0 0) := (same T 0) ; Thm c : (Id Nat 1 2) := (same Nat 1) ;", ["", "", "expected", "expected"]),
+    "schema_over_a_family": (
+        "Schema use (B(x : Nat) : type) (f(x : Nat) : (B x)) (a : Nat) : (B a) := (f a) ;"
+        " Thm a : (Id Nat 1 1) := (use (x. (Id Nat x x)) (x. (refl x)) 1) ;"
+        " Thm b : (Id Nat 1 2) := (use (x. (Id Nat x 2)) (x. (refl x)) 1) ;", ["", "", "is not"]),
+    "schema_of_a_false_statement": (
+        "Schema all (A : type) : A := 0 ; Thm a : T := (all T) ;", ["expected", "no rule"]),
+    "schema_proof_uses_one_instance": ("Schema s (x : Nat) : (Id Nat x 0) := (refl 0) ;", ["is not"]),
+    "schema_twice": ("Schema s (x : Nat) : Nat := x ; Schema s (x : Nat) : T := tt ;", ["", "already declared"]),
+    "inclusion": (
+        "Type S Formation S : type ; R : type ; Introduction s : S ; r : R ; (x : S) |- x : R ; End ;"
+        " Thm a : R := s ; Thm b : S := r ; Thm c : R := 0 ; Thm d : (Id R r s) := (refl r) ;",
+        ["", "", "", "", "", "", "expected S", "expected R", "is not"]),
+    "inclusion_not_determined": (
+        "Type S Formation S : type ; (n : Nat) |- (R n) : type ; Introduction (n : Nat) (x : S) |- x : (R n) ; End ;",
+        ["", "", "does not determine"]),
     "only_some_sections": ("Type E Formation E : type ; End ;", [""]),
 }
 SYNTAX = ["Type Nat Formation Nat : T", "Thm t : Nat = 0 ;", "Type N Introduction 0 =COMP= 0 : N ; End ;",
@@ -281,6 +299,41 @@ class TestForallAndPi(unittest.TestCase):
         "exists_gives_no_witness": (
             "(Pi (e : (Exists (x : Class) * (Forall (P : prop) -> P))) -> Class)"
             " := (fn (e : (Exists (x : Class) * (Forall (P : prop) -> P))) => (fst e))", False),
+        "large_type_in_itself": ("(LargeType 0) := (LargeType 0)", False),
+        "large_type_in_the_next": ("(LargeType 1) := (LargeType 0)", True),
+        "large_types_are_not_cumulative": ("(LargeType 2) := Class", False),
+        "small_type_in_itself": ("(SmallType 0) := (SmallType 0)", False),
+        "small_type_is_large": ("(LargeType 0) := (SmallType 3)", True),
+        "class_is_not_small": ("(SmallType 0) := Class", False),
+        "class_is_not_of_level_0": ("(LargeType 0) := Class", False),
+        "class_is_of_level_1": ("(LargeType 1) := Class", True),
+        "a_large_type_is_not_small": ("(Pi (A : (LargeType 0)) -> (SmallType 0)) := (fn (A : (LargeType 0)) => A)", False),
+        "a_small_type_is_a_large_one": ("(Pi (A : (SmallType 0)) -> (LargeType 0)) := (fn (A : (SmallType 0)) => A)", True),
+        "a_proposition_is_a_small_type": ("(Pi (P : prop) -> (SmallType 0)) := (fn (P : prop) => P)", True),
+        "a_small_type_is_not_a_proposition": ("(Pi (A : (SmallType 0)) -> prop) := (fn (A : (SmallType 0)) => A)", False),
+        "lists_of_numbers_are_small": ("(SmallType 0) := (Pi (x : Nat) -> (Sum (List Nat) (Tree prop)))", True),
+        "all_types_of_one_level": ("(LargeType 0) := (Pi (A : (LargeType 0)) -> A)", False),
+        "all_types_of_one_level_are_in_the_next": ("(LargeType 1) := (Pi (A : (LargeType 0)) -> A)", True),
+        "all_propositions_about_types": ("prop := (Forall (A : (LargeType 3)) -> (Forall (x : A) -> (Id A x x)))", True),
+        "a_number_is_not_a_level": ("(Pi (n : Nat) -> (LargeType 1)) := (fn (n : Nat) => (LargeType n))", False),
+        "nat_uniqueness": (
+            "(Forall (n : Nat) -> (Id Nat (nat_rec (k. Nat) 0 (k. h. (succ h)) n) n)) := (fn (n : Nat) => (refl n))", True),
+        "nat_uniqueness_needs_the_constructors": (
+            "(Forall (n : Nat) -> (Id Nat (nat_rec (k. Nat) 1 (k. h. (succ h)) n) n)) := (fn (n : Nat) => (refl n))", False),
+        "id_uniqueness": (
+            "(Forall (x : Class) -> (Forall (y : Class) -> (Forall (e : (Id Class x y)) ->"
+            " (Id (Id Class x y) (transport Class (z. (Id Class x z)) x y e (refl x)) e))))"
+            " := (fn (x : Class) => (fn (y : Class) => (fn (e : (Id Class x y)) => (refl e))))", True),
+        "sum_uniqueness": (
+            "(Forall (s : (Sum Nat Class)) -> (Id (Sum Nat Class)"
+            " (sum_rec (w. (Sum Nat Class)) (a. (inl Nat Class a)) (b. (inr Nat Class b)) s) s))"
+            " := (fn (s : (Sum Nat Class)) => (refl s))", True),
+        "list_uniqueness": (
+            "(Forall (t : (List Nat)) -> (Id (List Nat) (list_rec (w. (List Nat)) (nil Nat) (a. t. h. (cons Nat a h)) t) t))"
+            " := (fn (t : (List Nat)) => (refl t))", True),
+        "tree_uniqueness_keeps_the_sides": (
+            "(Forall (t : (Tree Nat)) -> (Id (Tree Nat) (tree_rec (w. (Tree Nat)) (a. (leaf Nat a)) (l. r. h. k. (branch Nat k h)) t) t))"
+            " := (fn (t : (Tree Nat)) => (refl t))", False),
         "pairs_of_classes": ("(Pi (x : Class) -> (Sigma (y : Class) * Class)) := (fn (x : Class) => (pair (y. Class) x x))", True),
         "a_proof_of_and": ("(Forall (P : prop) -> (Forall (h : P) -> (And (k : P) * P)))"
                            " := (fn (P : prop) => (fn (h : P) => (pair (k. P) h h)))", True),

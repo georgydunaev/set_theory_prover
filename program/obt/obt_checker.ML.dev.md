@@ -8,12 +8,13 @@ file: `./obelisk obt FILE.nbg -o FILE.obt` (`program/mktd3/theories/nbg_to_obt.M
 ## Grammar
 
 ```
-file     ::= { type | axiom | theorem }
+file     ::= { type | axiom | schema | theorem }
 type     ::= "Type" NAME { premise } { SECTION { rule } } "End" ";"
 SECTION  ::= "Formation" | "Introduction" | "Elimination" | "Computation" | "Uniqueness"
 rule     ::= [ premise { premise } "|-" ] term [ "=COMP=" term ] ":" term ";"
 premise  ::= "(" NAME { "(" NAME ":" term ")" } ":" term ")"
 axiom    ::= "Axm" NAME ":" term ";"
+schema   ::= "Schema" NAME premise { premise } ":" term ":=" term ";"
 theorem  ::= "Thm" NAME ":" term ":=" term ";"
 term     ::= NAME | NUMBER | "(" NAME { argument } ")" | "(" term { term } ")"
            | "(" NAME "(" NAME ":" term ")" ("->" | "=>" | "*") term ")"
@@ -35,6 +36,8 @@ A section may be missing, empty or repeated.
   `(u : Level) (A : (SmallType u)) |- A : (LargeType 0)`. `S` determines what stands before `P` and what `T` uses. It is used
   where the types do not agree without it, never to choose between other rules.
 - An axiom: its statement is a type. A theorem: its proof has its statement as type, by what is above it.
+- A schema: a theorem with parameters, which may be types, families and proofs: `Schema sym (A : type) (x : A) ...`. Its
+  proof is checked once, for the parameters themselves. `(sym Nat 0 ...)` is an instance, and only its arguments are checked.
 - The rules are assumptions. The checker does not show that they are consistent, complete, or true in
   MKTD3 or another system; the output says `rule` for what is assumed and `theorem` for what is proved.
 

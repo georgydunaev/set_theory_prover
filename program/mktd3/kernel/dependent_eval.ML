@@ -1427,12 +1427,21 @@ struct
           fun binders x a1 b1 y a2 b2 =
             let val z = fresh "%conv" (x :: y :: freeVars b1 @ freeVars b2)
             in loop a1 a2 andalso loop (subst x (Var z) b1) (subst y (Var z) b2) end
+          (* Uniqueness of pairs: p and (fst p, snd p) are the same element of a Sigma.
+             [WHY] Only for a p that computes no further, so that no comparison goes back to itself: each step
+             takes one Pair away. In the model an element of a Sigma is a pair, and all proofs of an And are one. *)
+          fun neutral t = case t of
+              Var _ => true | App _ => true | Fst _ => true | Snd _ => true | SumRec _ => true | TreeRec _ => true
+            | WRec _ => true | ListRec _ => true | NatRec _ => true | Transport _ => true | _ => false
+          fun parts x y p = loop x (normal (Fst p)) andalso loop y (normal (Snd p))
           fun structural () = case (a, b) of
               (Pi (x, a1, b1), Pi (y, a2, b2)) => binders x a1 b1 y a2 b2
             | (Sigma (x, a1, b1), Sigma (y, a2, b2)) => binders x a1 b1 y a2 b2
             | (Lam (x, a1, b1), Lam (y, a2, b2)) => binders x a1 b1 y a2 b2
             | (App (f, x), App (g, y)) => both [f, x] [g, y]
             | (Pair (x, y), Pair (u, v)) => both [x, y] [u, v]
+            | (Pair (x, y), p) => neutral p andalso parts x y p
+            | (p, Pair (x, y)) => neutral p andalso parts x y p
             | (Id (t, x, y), Id (u, v, w)) => both [t, x, y] [u, v, w]
             | (TSum (a, b), TSum (a2, b2)) => both [a, b] [a2, b2]
             | (InL (a, b, x), InL (a2, b2, x2)) => both [a, b, x] [a2, b2, x2]

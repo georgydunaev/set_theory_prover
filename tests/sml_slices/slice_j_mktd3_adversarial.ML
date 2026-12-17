@@ -20,6 +20,7 @@ struct
   fun checks (t, ty) = (DependentTypeChecker.check ctx t ty; true) handle _ => false
   fun sorts (ty, s) = (DependentTypeChecker.sortOf ctx ty = s) handle _ => false
   val F = Const "False"
+  val pairs = Sigma ("_", TNat, TNat)
   fun In a b = VerifiedTheorems.In a b
   fun Eq a b = VerifiedTheorems.Eq a b
 
@@ -47,6 +48,12 @@ struct
     ("Set x is not convertible to x in x",
        fn () => checks (Lam ("x", TClass, Lam ("h", VerifiedTheorems.IsSet (Var "x"), Var "h")),
                         Pi ("x", TClass, Pi ("_", VerifiedTheorems.IsSet (Var "x"), In (Var "x") (Var "x"))))),
+    ("a pair is not the pair with its sides exchanged",
+       fn () => checks (Lam ("p", pairs, Refl (Var "p")),
+                        Pi ("p", pairs, Id (pairs, Pair (Snd (Var "p"), Fst (Var "p")), Var "p")))),
+    ("the sides of two pairs do not make one of them",
+       fn () => checks (Lam ("p", pairs, Lam ("q", pairs, Refl (Var "p"))),
+                        Pi ("p", pairs, Pi ("q", pairs, Id (pairs, Pair (Fst (Var "p"), Snd (Var "q")), Var "p"))))),
     ("an undeclared constant is rejected", fn () => checks (Const "no_such_axiom", F)),
     ("applying a proof to the wrong argument is rejected",
        fn () => checks (App (Const "pst_false_elim", Const "pst_empty_set"), F))
@@ -55,6 +62,13 @@ struct
   val accept : (string * (unit -> bool)) list = [
     ("ex falso", fn () => checks (Lam ("P", TProp, Lam ("h", F, App (App (Const "pst_false_elim", Var "P"), Var "h"))),
                                   Pi ("P", TProp, Pi ("_", F, Var "P")))),
+    ("uniqueness of pairs",
+       fn () => checks (Lam ("p", pairs, Refl (Var "p")),
+                        Pi ("p", pairs, Id (pairs, Pair (Fst (Var "p"), Snd (Var "p")), Var "p")))),
+    ("uniqueness of pairs in a pair",
+       fn () => checks (Lam ("p", Sigma ("_", pairs, TNat), Refl (Var "p")),
+                        Pi ("p", Sigma ("_", pairs, TNat), Id (Sigma ("_", pairs, TNat),
+                          Pair (Pair (Fst (Fst (Var "p")), Snd (Fst (Var "p"))), Snd (Var "p")), Var "p")))),
     ("LargeType 0 : LargeType 1", fn () => checks (Universe 0, Universe 1)),
     ("Prop : LargeType 0", fn () => checks (TProp, Universe 0)),
     ("the impredicative exists is a proposition",

@@ -145,10 +145,10 @@ struct
             else go (rest, if line = "" then [] else line :: lines)
     in go (String.fields (fn c => c = #"\n") text, []) end
 
-  (* typesFile: mktd3_types.obt. Writes target; the theorems left out, with the reason, are returned. *)
-  fun translate { source : string, shown : string, typesFile : string, target : string } : int * (string * string) list =
+  (* typesFile: mktd3_types.obt. origin: where the theorems come from, for the heading of the file.
+     Writes target; the theorems left out, with the reason, are returned. *)
+  fun write { decls : NBGSurfaceCompiler.CheckedTheorem list, origin : string, typesFile : string, target : string } : int * (string * string) list =
     let
-      val decls = NBGSurfaceCompiler.extractCheckedTheorems source
       val constants = NBGKernelBridge.crossCheckContext
       val st : State = { constants = constants, used = ref (keywords @ List.map #1 constants), needed = ref [] }
       val (out, problems) = theorems st decls
@@ -157,7 +157,7 @@ struct
       val chosen = List.filter (fn (n, _) => member n ["prop", "Class", "Forall", "Pi"] orelse member n needed) types
       fun oneLine s = String.translate (fn #"\n" => " " | c => if Char.isPrint c then String.str c else "?") s
       val text =
-        "# GENERATED FILE - DO NOT EDIT BY HAND.\n# From " ^ shown ^ " by ./obelisk obt (program/mktd3/theories/nbg_to_obt.ML).\n" ^
+        "# GENERATED FILE - DO NOT EDIT BY HAND.\n# From " ^ origin ^ " (program/mktd3/theories/nbg_to_obt.ML).\n" ^
         "# Check:  ./obelisk compile FILE.obt     Show:  ./obelisk view FILE.obt\n" ^
         String.concat (List.map (fn (n, m) => "# Left out: " ^ n ^ ": " ^ oneLine m ^ "\n") problems) ^
         "\n# ---- types ----\n\n" ^ String.concatWith "\n" (List.map #2 chosen) ^
@@ -166,4 +166,13 @@ struct
       val os = TextIO.openOut target
       val _ = (TextIO.output (os, text); TextIO.closeOut os)
     in (length out, problems) end
+
+  fun translate { source : string, shown : string, typesFile : string, target : string } =
+    write { decls = NBGSurfaceCompiler.extractCheckedTheorems source, origin = shown ^ " by ./obelisk obt",
+            typesFile = typesFile, target = target }
+
+  (* A proof of the libraries program/mktd3/nbg/nbg_*.ML, which state no formula: it is the one NBGCompiler finds. *)
+  fun library (name : string, proof : NBGCompiler.Expr) : NBGSurfaceCompiler.CheckedTheorem =
+    { name = name, theoryName = nameMKTD3, theory = NBGCompiler.MK_Impredicative, formula = NBGCompiler.typeCheckWithTheory NBGCompiler.MK_Impredicative [] proof,
+      proofTerm = proof, proofSize = 0, normalizedSize = 0 }
 end;

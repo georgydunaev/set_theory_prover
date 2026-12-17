@@ -25,6 +25,13 @@ local
      ("w_induction", lam "t" w (WRec (N, arity, prop w, lam "a" N (lam "s" (Pi ("y", N, w))
         (lam "h" (Pi ("y", N, Id (w, App (v "s", v "y"), App (v "s", v "y")))) (Refl (Sup (N, arity, v "a", v "s"))))), v "t"))),
      ("w_node", lam "s" (Pi ("y", N, w)) (Sup (N, arity, NatLit 2, v "s"))),
+     ("large_identity", lam "A" (Universe 0) (lam "x" (v "A") (v "x"))),
+     ("small_as_large", lam "A" (SmallUniverse 0) (App (lam "B" (Universe 0) (TList (v "B")), v "A"))),
+     ("some_class", lam "B" (Pi ("_", TClass, TProp)) (lam "c" TClass (lam "b" (App (v "B", v "c"))
+        (VerifiedTheorems.ExIntro ("x", TClass, App (v "B", v "x")) (v "c") (v "b"))))),
+     ("some_class_again", lam "B" (Pi ("_", TClass, TProp)) (lam "e" (VerifiedTheorems.Exists "x" TClass (App (v "B", v "x")))
+        (VerifiedTheorems.ExElim (v "e") (VerifiedTheorems.Exists "y" TClass (App (v "B", v "y"))) ("x", TClass, App (v "B", v "x")) "h"
+          (VerifiedTheorems.ExIntro ("y", TClass, App (v "B", v "y")) (v "x") (v "h"))))),
      ("sets", lam "F" (Pi ("x", TSet, N)) (lam "s" TSet (App (v "F", v "s"))))]
   val constants = NBGKernelBridge.crossCheckContext
   val st : TermToObt.State = {constants = constants, used = ref (TermToObt.keywords @ List.map #1 terms @ List.map #1 constants), needed = ref []}

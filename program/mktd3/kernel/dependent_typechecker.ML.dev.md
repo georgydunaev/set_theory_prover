@@ -94,6 +94,13 @@ represented empty values separately from absent fibres and requires the
 membership sethood guard. Projection of an opaque predicate proof uses an
 explicit let-ascription to its unfolded conjunction, as in `thm_pi_family_model_dependent_product_bridge`.
 
+## Uniqueness of pairs
+
+`convFuel` compares `Pair (x, y)` with a term p that computes no further by comparing x with `Fst p` and y with
+`Snd p`. Conversion is untyped, so the rule looks at the form only; p has a Sigma type because both sides of a
+comparison are typed and `Fst p` is made only there. Uniqueness for the inductive types and for the existential is not
+part of conversion. Slice j has accepted and rejected cases.
+
 ## Executable natural-number fragment (2026-12-03)
 
 Slice ad checks literal/successor conversion, NatRec on zero and positive

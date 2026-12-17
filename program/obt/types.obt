@@ -124,6 +124,13 @@ Thm swap :
   (Pi (p : (Sigma (x : Nat) * (Sum Nat Nat))) -> (Sigma (y : (Sum Nat Nat)) * Nat))
   := (fn (p : (Sigma (x : Nat) * (Sum Nat Nat))) => (pair (y. Nat) (snd p) (fst p))) ;
 
+# a schema: one proof for every type A, and instances of it
+Schema sym (A : type) (x : A) (y : A) (e : (Id A x y)) :
+  (Id A y x)
+  := (transport (z. (Id A z x)) e (refl x)) ;
+
+Thm two_sym : (Id Nat 2 (succ 1)) := (sym Nat (succ 1) 2 (refl 2)) ;
+
 # equality of numbers is symmetric
 Thm id_sym :
   (Pi (x : Nat) -> (Pi (y : Nat) -> (Pi (e : (Id Nat x y)) -> (Id Nat y x))))

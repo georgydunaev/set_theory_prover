@@ -176,6 +176,8 @@ Structural induction on capture-avoiding substitution yields
 $\llbracket t[u/x]\rrbracket_\rho = \llbracket t\rrbracket_{\rho[x\mapsto\llbracket u\rrbracket_\rho]}$.
 Consequently every generating rule of $\conv$ holds as a set-theoretic equality of denotations:
 $\beta$ and $\zeta$ by the substitution lemma; $\eta$ by function extensionality on ZFC graphs;
+$(\fst\,p,\snd\,p)\conv p$ because every element of $\llbracket\Sigma x{:}A.B\rrbracket$ is a pair, or
+is $\ast$ when both components are propositions;
 $\fst/\snd$ and the five recursor equations by the defining clauses of pairs and $r$; acyclic
 $\delta$-unfolding by definition; and $\mathsf{transport}(A,P,x,x,\refl\,x,p)\to p$ (as well as any
 recursor with $\Prop$-valued motive) by proof irrelevance ($\ast=\ast$).

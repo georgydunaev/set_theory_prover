@@ -41,9 +41,9 @@ from it.
 A `.obt` file is independent of every kernel. It declares its types by their rules, and its theorems are
 checked by these rules (`program/obt/obt_checker.ML`, example `program/obt/types.obt`). `./obelisk obt` writes a `.nbg` file in
 this form, with the rules from `program/mktd3/theories/mktd3_types.obt` that it uses. The MKTD3 export of
-step 2 is still the concrete syntax of `DependentSyntax.Term`, without declarations of types. Next: the
-library records as `.obt` files, which needs the rules of `Nat`, `Sum`, `List`, `Tree`, `W` and the
-universes.
+step 2 is still the concrete syntax of `DependentSyntax.Term`, without declarations of types.
+`tools/mktd3_library_to_obt.py` writes the library records, and with `--nbg` the proofs of `program/mktd3/nbg/`,
+as `.obt` files and reports what their own rules prove.
 
 ## Why it is a good idea
 

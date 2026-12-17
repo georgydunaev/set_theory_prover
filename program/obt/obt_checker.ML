@@ -34,6 +34,7 @@ struct
       TypeBlock of string * (string * Rule list) list      (* name, sections *)
     | AxiomBlock of string * Tm                             (* name, statement *)
     | TheoremBlock of string * Tm * Tm                      (* name, statement, proof *)
+    | SchemaBlock of string * Premise list * Tm * Tm        (* name, parameters, statement, proof *)
 
   (* [WHY] Every binder that is opened gets a new name with %, which no file can write; so a
      substitution never captures a variable. *)
@@ -551,6 +552,22 @@ struct
               fun sectionRules ((section, rules), (th, vs)) =
                 let val (_, th', vs') = List.foldl (rule section) (1, th, vs) rules in (th', vs') end
             in List.foldl sectionRules (theory, out) sections end
+        | block (SchemaBlock (name, premises, st, proof), (theory, out)) =
+            let
+              (* [WHY] The proof is checked once, with the parameters standing for themselves. An instance
+                 (name a b) then only needs its arguments checked: the schema is a rule that was proved. *)
+              val subject = Sym (name, List.map (fn { name = p, params, ... } : Premise =>
+                (List.map #1 params, Meta (p, List.map (Var o #1) params))) premises)
+              fun add (th as { typings, equations, theorems, ... } : Theory) =
+                let
+                  val _ = if List.exists (fn r => about r = name) (typings @ equations) orelse List.exists (fn (n, _) => n = name) theorems
+                          then raise ObtError (name ^ " is already declared") else ()
+                  val ctx = declarePremises th premises
+                  val _ = checkIsType th ctx (rigid st)
+                  val _ = check th ctx (rigid proof) (rigid st)
+                in declareSymbolRule { premises = premises, subject = subject, other = NONE, ty = st } th end
+              val (theory', problem) = attempt add theory
+            in (theory', { block = name, part = "Schema", kind = "theorem", problem = problem } :: out) end
         | block (AxiomBlock (name, st), done) = statement ("Axiom", "rule", name, st, NONE) done
         | block (TheoremBlock (name, st, pr), done) = statement ("Theorem", "theorem", name, st, SOME pr) done
       and statement (part, kind, name, st, proof) (theory, out) =
@@ -767,8 +784,20 @@ struct
         case peek () of
             NONE => []
           | SOME (Word "Type") => let val b = typeBlock theorems in b :: blocks theorems end
+          | SOME (Word "Schema") =>
+              let
+                val _ = advance ()
+                val n = name ()
+                val (ps, names) = premises { vars = [], metas = [], theorems = theorems }
+                val _ = if null ps then fail "a parameter, ( NAME : ... )" else ()
+                val _ = mark ":"
+                val st = term names
+                val _ = mark ":="
+                val proof = term names
+                val _ = mark ";"
+              in SchemaBlock (n, ps, st, proof) :: blocks theorems end
           | SOME (Word w) =>
-              if w <> "Thm" andalso w <> "Axm" then fail "Type, Axm or Thm"
+              if w <> "Thm" andalso w <> "Axm" then fail "Type, Axm, Schema or Thm"
               else
                 let
                   val _ = advance ()
@@ -781,6 +810,6 @@ struct
                           else let val _ = mark ":=" in TheoremBlock (n, st, term names) end
                   val _ = mark ";"
                 in b :: blocks (n :: theorems) end
-          | _ => fail "Type, Axm or Thm"
+          | _ => fail "Type, Axm, Schema or Thm"
     in blocks [] end
 end;

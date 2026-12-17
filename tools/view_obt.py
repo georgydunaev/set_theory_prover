@@ -44,8 +44,8 @@ def read_tokens(text):
     blocks = []          # (tokens of one block)
     for i, (kind, word, _) in enumerate(code):
         first = i == start
-        if first and word in ("Type", "Thm", "Axm"):
-            code[i][2] = {"Type": "keyword", "Thm": "theorem", "Axm": "axiom"}[word]
+        if first and word in ("Type", "Schema", "Thm", "Axm"):
+            code[i][2] = {"Type": "keyword", "Schema": "theorem", "Thm": "theorem", "Axm": "axiom"}[word]
             if i + 1 < len(code):
                 code[i + 1][2] = "name"
             section = None
@@ -60,7 +60,7 @@ def read_tokens(text):
             if at(j + 1) != ":" or word != "(":
                 if j < len(code) and code[j][0] == "word" and not (word == "(" and is_premise(code, i)):
                     types.add(code[j][1])
-        if word == ";" and (at(start) in ("Thm", "Axm") or at(i - 1) == "End"):
+        if word == ";" and (at(start) in ("Schema", "Thm", "Axm") or at(i - 1) == "End"):
             blocks.append(code[start:i + 1])
             start = i + 1
     blocks.append(code[start:])
@@ -175,7 +175,7 @@ def fragments(text, directory):
         if line == "End ;":
             rules.append("\n".join(p for _, p in block))
             block = []
-        elif line.rstrip().endswith(";") and any(l.startswith(("Thm ", "Axm ")) for l, _ in block):
+        elif line.rstrip().endswith(";") and any(l.startswith(("Schema ", "Thm ", "Axm ")) for l, _ in block):
             block = []
     with open(os.path.join(directory, "rules.html"), "w", encoding="utf-8") as f:
         f.write("\n\n".join(rules) + "\n")
