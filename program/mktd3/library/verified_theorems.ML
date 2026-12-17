@@ -432,6 +432,10 @@ struct
   fun startsWithAx (c: string) : bool =
     String.isPrefix "pst_" c orelse String.isPrefix "axm_" c
 
+  (* a record with a proof: its name in a term is a citation, not a postulate, also when it begins with def_ *)
+  fun isProved (c: string) : bool =
+    List.exists (fn (r: TheoremRecord) => #name r = c andalso (case #proofProgram r of Const d => d <> c | _ => true)) allTheorems
+
   fun axiomsUsedInTerm (tm: Term) (acc: string list) : string list =
     let
       fun addUnique s xs =
@@ -439,7 +443,7 @@ struct
     in
       case tm of
         Const c =>
-          if startsWithAx c orelse startsWithPlan c orelse startsWithDef c
+          if (startsWithAx c orelse startsWithPlan c orelse startsWithDef c) andalso not (isProved c)
           then addUnique c acc
           else acc
       | Succ u => axiomsUsedInTerm u acc
@@ -498,9 +502,11 @@ struct
             if #name r = #name th then [] else (#name r, #statement r) :: earlier rest
     in globalTheoremContext @ earlier allTheorems end
 
-  fun axiomsUsed (th: TheoremRecord) : string list =
+  (* the postulates in a proof and in the records it cites *)
+  fun axiomsBehind (proof: Term) : string list =
     List.foldl (fn (r: TheoremRecord, acc) => axiomsUsedInTerm (#proofProgram r) acc)
-      (axiomsUsedInTerm (#proofProgram th) []) (recordsCitedIn (#proofProgram th))
+      (axiomsUsedInTerm proof []) (recordsCitedIn proof)
+  fun axiomsUsed (th: TheoremRecord) : string list = axiomsBehind (#proofProgram th)
 
   fun proofKind (th: TheoremRecord) : ProofKind =
     if nameIn definitionalTheoremNames (#name th) then Definitional
@@ -914,7 +920,8 @@ struct
       val named = List.filter (fn (r : TheoremRecord) => selectedName (#name r)) allTheorems
       (* a proof that cites a record is no proof until that record is checked too *)
       val cited = if not selectionActive then []
-                  else List.concat (List.map (fn (r : TheoremRecord) => recordsCitedIn (#proofProgram r)) named)
+                  else List.concat (List.map recordsCitedIn
+                         (List.map (fn (r : TheoremRecord) => #proofProgram r) named @ List.map #2 eliminablePostulates))
       fun isIn l (r : TheoremRecord) = List.exists (fn (q : TheoremRecord) => #name q = #name r) l
     in
       List.filter (fn r => isIn named r orelse isIn cited r) allTheorems
@@ -957,6 +964,15 @@ struct
     List.filter (fn (n, _) => not (List.exists (fn (m, _) => m = n) eliminablePostulates))
                 globalTheoremContext
 
+  (* The records a justification may cite. [WHY] Only those that rest on no eliminable postulate: so no
+     justification depends on a postulate that it, or another justification, is to eliminate. *)
+  val citableInJustification : Context =
+    let
+      fun isEliminable c = List.exists (fn (m, _) => m = c) eliminablePostulates
+      val cited = List.concat (List.map (recordsCitedIn o #2) checkedEliminable)
+    in List.mapPartial (fn r : TheoremRecord =>
+         if List.exists isEliminable (axiomsUsed r) then NONE else SOME (#name r, #statement r)) cited end
+
   val _ =
     List.app
       (fn (name, prf) =>
@@ -965,7 +981,7 @@ struct
                       SOME (_, t) => t
                     | NONE => raise Fail ("eliminablePostulates: unknown postulate " ^ name)
          in
-           check contextWithoutEliminable (inlineFalseElim prf) ty
+           check (contextWithoutEliminable @ citableInJustification) (inlineFalseElim prf) ty
            handle TypeError msg =>
              raise Fail ("eliminablePostulates: justification of " ^ name ^ " failed: " ^ msg)
          end)
@@ -979,7 +995,7 @@ struct
       val viaElim =
         List.concat (List.map (fn (n, prf) =>
           if List.exists (fn d => d = n) direct
-          then axiomsUsedInTerm prf [] else []) eliminablePostulates)
+          then axiomsBehind prf else []) eliminablePostulates)
       fun isElim c = List.exists (fn (n, _) => n = c) eliminablePostulates
       fun addU (c, acc) = if List.exists (fn x => x = c) acc then acc else acc @ [c]
     in

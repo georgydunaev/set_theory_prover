@@ -115,12 +115,12 @@ struct
       (asT (Subset a On) (lam "b" TClass (lam "k" (In b a) (memberOn a (Snd h) b k)))))))
 
   val thm_ordinals_is_ordinal = record 512 "thm_ordinals_is_ordinal" (Ord On)
-    (asT (Ord On) (asT (And (Trans On) (ForallIn "B" On (Trans B))) (Pair (#proofProgram thm_ordinals_transitive,
+    (asT (Ord On) (asT (And (Trans On) (ForallIn "B" On (Trans B))) (Pair (cite thm_ordinals_transitive [],
       lam "B" TClass (lam "h" (In B On) (Fst (Snd h)))))))
 
   val thm_ordinals_proper = record 513 "thm_ordinals_proper" (IsProper On)
     (asT (IsProper On) (lam "h" (IsSet On)
-      (irreflexive On (inOn On h (#proofProgram thm_ordinals_is_ordinal)))))
+      (irreflexive On (inOn On h (cite thm_ordinals_is_ordinal [])))))
 
   val thm_ordinal_iff_transitive_class_of_ordinals = record 514 "thm_ordinal_iff_transitive_class_of_ordinals"
     (Forall "a" TClass (Iff (Ord a) (And (Trans a) (Subset a On))))

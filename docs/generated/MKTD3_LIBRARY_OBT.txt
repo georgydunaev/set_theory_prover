@@ -32,7 +32,7 @@ Not written as a theory file (27)
   NatArityS: no rules are written for SmallType 0
   pst_funext_small: no rules are written for SmallType 0
 
-Written, not accepted (61)
+Written, not accepted (25)
 
   rule Tt: no rule gives a type to Unit
   rule Tt: no rule gives a type to Unit
@@ -52,7 +52,6 @@ Written, not accepted (61)
   rule ZeroWS: no rule gives a type to NatWS
   rule SuccWS: no rule gives a type to NatWS
   rule SuccWS: no rule gives a type to NatWS
-  theorem thm_dunaev_pair_set: gave up after 100000 steps
   theorem thm_unit_eta: no rule gives a type to Unit
   theorem thm_natw_zero_not_succ: no rule gives a type to NatW
   theorem thm_natw_succ_inj: no rule gives a type to NatW
@@ -60,43 +59,8 @@ Written, not accepted (61)
   theorem thm_nat_to_natw_round_trip: no rule gives a type to (NatFromW (NatToW n))
   theorem thm_natw_to_nat_round_trip: no rule gives a type to NatW
   theorem thm_natws_induction: no rule gives a type to NatWS
-  theorem thm_relation_graph_edge: no rule gives a type to thm_dunaev_pair_set
-  theorem thm_rel_converse_edge: no rule gives a type to thm_dunaev_pair_set
-  theorem thm_dunaev_rel_inverse_involutive: gave up after 100000 steps
-  theorem thm_card_less_eq_by_relation: gave up after 100000 steps
-  theorem thm_subclass_implies_card_less_eq: gave up after 100000 steps
-  theorem thm_card_less_eq_reflexive: no rule gives a type to thm_subclass_implies_card_less_eq
-  theorem thm_empty_class_card_less_eq: no rule gives a type to thm_subclass_implies_card_less_eq
-  theorem thm_class_card_less_eq_universal_class: no rule gives a type to thm_subclass_implies_card_less_eq
-  theorem thm_card_less_eq_transitive: gave up after 100000 steps
-  theorem thm_card_less_then_less_eq: no rule gives a type to thm_card_less_eq_transitive
-  theorem thm_card_less_eq_then_less: no rule gives a type to thm_card_less_eq_transitive
-  theorem thm_set_less_than_universal_class: no rule gives a type to thm_class_card_less_eq_universal_class
-  theorem thm_universe_not_card_less_eq_member: no rule gives a type to thm_subclass_implies_card_less_eq
-  theorem thm_ordinals_not_card_less_eq_ordinal: no rule gives a type to thm_subclass_implies_card_less_eq
-  theorem thm_set_card_less_eq_some_ordinal: no rule gives a type to thm_subclass_implies_card_less_eq
-  theorem thm_cardinality_of_ordinals: no rule gives a type to thm_subclass_implies_card_less_eq
-  theorem thm_cardinality_of_universal_class: no rule gives a type to thm_set_less_than_universal_class
-  theorem thm_ordinals_is_cardinal: no rule gives a type to thm_subclass_implies_card_less_eq
-  theorem thm_cardinality_monotone: gave up after 100000 steps
-  theorem thm_equinumerous_classes_same_cardinality: no rule gives a type to thm_cardinality_monotone
-  theorem thm_set_card_less_eq_own_cardinality: no rule gives a type to thm_set_card_less_eq_some_ordinal
-  theorem thm_cardinality_idempotent: gave up after 100000 steps
-  theorem thm_cardinal_iff_own_cardinality: no rule gives a type to thm_cardinality_idempotent
-  theorem thm_cardinality_is_cardinal: no rule gives a type to thm_cardinality_idempotent
-  theorem thm_cardinal_is_ordinal: no rule gives a type to thm_cardinal_iff_own_cardinality
-  theorem thm_cardinal_is_initial_ordinal: gave up after 100000 steps
-  theorem thm_initial_ordinal_is_cardinal: gave up after 100000 steps
-  theorem thm_union_of_cardinals_is_cardinal: gave up after 100000 steps
-  theorem thm_cardinals_unbounded: no rule gives a type to thm_set_card_less_eq_own_cardinality
-  theorem thm_least_cardinality_among_ordinals: no rule gives a type to thm_subclass_implies_card_less_eq
-  theorem thm_cardinality_of_universe: gave up after 100000 steps
-  theorem thm_omega_injection_shrinks: gave up after 100000 steps
-  theorem thm_omega_not_card_less_eq_member: no rule gives a type to thm_omega_injection_shrinks
-  theorem thm_cardinality_of_omega: no rule gives a type to thm_card_less_eq_reflexive
-  theorem thm_omega_card: no rule gives a type to thm_card_less_eq_reflexive
 
-Proved (306)
+Proved (342)
 
   thm_a01
   thm_a02
@@ -292,6 +256,7 @@ Proved (306)
   thm_pigraph_ext
   thm_binary_union_set
   thm_mark_set
+  thm_dunaev_pair_set
   thm_dunaev_pr1_derived
   thm_dunaev_pr2_derived
   def_class_function
@@ -394,13 +359,48 @@ Proved (306)
   thm_successor_monotone
   thm_union_of_successor
   thm_ordinal_successor_or_limit
+  thm_relation_graph_edge
+  thm_rel_converse_edge
+  thm_dunaev_rel_inverse_involutive
+  thm_card_less_eq_by_relation
+  thm_subclass_implies_card_less_eq
+  thm_card_less_eq_reflexive
+  thm_empty_class_card_less_eq
+  thm_class_card_less_eq_universal_class
+  thm_card_less_eq_transitive
+  thm_card_less_then_less_eq
+  thm_card_less_eq_then_less
   thm_power_not_card_less_eq
   thm_set_card_less_than_power
+  thm_set_less_than_universal_class
+  thm_universe_not_card_less_eq_member
   thm_universe_inter_on_is_ordinal
   thm_universe_inter_on_not_member
   thm_universe_card_less_eq_its_ordinals
+  thm_ordinals_not_card_less_eq_ordinal
+  thm_set_card_less_eq_some_ordinal
   thm_cardinality_without_ordinal_bound
+  thm_cardinality_of_ordinals
+  thm_cardinality_of_universal_class
+  thm_ordinals_is_cardinal
   thm_cardinality_is_ordinal
+  thm_cardinality_monotone
+  thm_equinumerous_classes_same_cardinality
   thm_cardinality_below_ordinal_bound
   thm_cardinality_is_least_bound
+  thm_set_card_less_eq_own_cardinality
+  thm_cardinality_idempotent
+  thm_cardinal_iff_own_cardinality
+  thm_cardinality_is_cardinal
+  thm_cardinal_is_ordinal
+  thm_cardinal_is_initial_ordinal
+  thm_initial_ordinal_is_cardinal
+  thm_union_of_cardinals_is_cardinal
+  thm_cardinals_unbounded
   thm_cardinal_induction
+  thm_least_cardinality_among_ordinals
+  thm_cardinality_of_universe
+  thm_omega_injection_shrinks
+  thm_omega_not_card_less_eq_member
+  thm_cardinality_of_omega
+  thm_omega_card

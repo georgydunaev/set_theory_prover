@@ -143,7 +143,7 @@ struct
         id = 314, name = "thm_natw_to_nat_round_trip",
         statement = Pi ("n", natW, Id (natW, toW (fromW (Var "n")), Var "n")),
         proofProgram =
-          Lam ("n", natW, App (App (App (App (#proofProgram thm_303_natw_induction, motive), Refl (Const "ZeroW")), step), Var "n"))
+          Lam ("n", natW, App (App (App (App (cite thm_303_natw_induction [], motive), Refl (Const "ZeroW")), step), Var "n"))
       } end
   end
 

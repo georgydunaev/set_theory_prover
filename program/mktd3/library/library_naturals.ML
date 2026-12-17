@@ -99,7 +99,7 @@ struct
     proofProgram =
       let
         (* vChar : forall z:Class. (z in V -> Set(z)) /\ (Set(z) -> z in V) *)
-        val vChar = App (Fst (App (#proofProgram def_24_universal_class, UnivV)), Refl UnivV)
+        val vChar = App (Fst (App (cite def_24_universal_class [], UnivV)), Refl UnivV)
         val emptyInV = App (Snd (App (vChar, EmptySet)), Const "pst_empty_set")
         val stepInV =
           Lam ("y", TClass,
@@ -142,18 +142,18 @@ struct
     proofProgram =
       let
         val emptyInOmega =
-          App (Snd (App (#proofProgram def_44_omega, EmptySet)),
+          App (Snd (App (cite def_44_omega [], EmptySet)),
             Lam ("Q", TClass,
               Lam ("hIndQ", Ind (Var "Q"),
                 Fst (App (App (Const "pst_ind_elim", Var "Q"), Var "hIndQ")))))
         val stepInOmega =
           Lam ("y", TClass,
             Lam ("hyInOmega", In (Var "y") Omega,
-              App (Snd (App (#proofProgram def_44_omega, App (Const "SuccOrd", Var "y"))),
+              App (Snd (App (cite def_44_omega [], App (Const "SuccOrd", Var "y"))),
                 Lam ("Q", TClass,
                   Lam ("hIndQ", Ind (Var "Q"),
                     let
-                      val hyInQ = App (App (Fst (App (#proofProgram def_44_omega, Var "y")), Var "hyInOmega"), Var "Q")
+                      val hyInQ = App (App (Fst (App (cite def_44_omega [], Var "y")), Var "hyInOmega"), Var "Q")
                       val hyInQProof = App (hyInQ, Var "hIndQ")
                       val hStepQ = Snd (App (App (Const "pst_ind_elim", Var "Q"), Var "hIndQ"))
                     in
@@ -170,7 +170,7 @@ struct
     name = "thm_tr_omega",
     statement = Trans Omega,
     proofProgram =
-      App (App (Const "pst_omega_trans_from_ind", #proofProgram thm_46_omega_ind),
+      App (App (Const "pst_omega_trans_from_ind", cite thm_46_omega_ind []),
         Const "pst_omega_elements_trans")
   }
 
@@ -180,8 +180,8 @@ struct
     name = "thm_ord_omega",
     statement = Ord Omega,
     proofProgram =
-      App (Snd (App (#proofProgram def_31_ord, Omega)),
-        Pair (#proofProgram thm_47_tr_omega, Const "pst_omega_elements_trans"))
+      App (Snd (App (cite def_31_ord [], Omega)),
+        Pair (cite thm_47_tr_omega [], Const "pst_omega_elements_trans"))
   }
 
   (* 49. Omega in On: Omega in On -- Derived from Set(Omega) and Ord(Omega) *)
@@ -191,7 +191,7 @@ struct
     statement = In Omega (Const "On"),
     proofProgram =
       App (App (Const "pst_on_intro", Omega),
-        Pair (#proofProgram thm_45_omega_set, #proofProgram thm_48_ord_omega))
+        Pair (cite thm_45_omega_set [], cite thm_48_ord_omega []))
   }
 
   (* 50. Class of Ordinals is Inductive: Ind(On) *)
@@ -302,7 +302,7 @@ struct
         apps (Const "axm_extensionality") [cardV,on,Lam ("z%", TClass, Pair (forward,backward))])
     in
       {id = 53, name = "thm_on_card", statement = App (Const "Card", on),
-       proofProgram = App (Snd (App (#proofProgram def_51_is_card, on)),
+       proofProgram = App (Snd (App (cite def_51_is_card [], on)),
          ExIntro ("K", TClass, Eq (App (Const "CardOf", Var "K")) on) UnivV cardEq)}
     end
 
@@ -314,7 +314,7 @@ struct
     proofProgram =
       Lam ("hCardV", App (Const "Card", UnivV),
         let
-          val hEx = App (Fst (App (#proofProgram def_51_is_card, UnivV)), Var "hCardV")
+          val hEx = App (Fst (App (cite def_51_is_card [], UnivV)), Var "hCardV")
         in
           ExElim hEx (Const "False") ("K", TClass, Eq (App (Const "CardOf", Var "K")) UnivV) "hEqV"
             (App (App (Const "pst_cardof_never_v", Var "K"), Var "hEqV"))

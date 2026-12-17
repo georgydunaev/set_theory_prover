@@ -38,7 +38,7 @@ struct
     (* Set a -> Set {a}: {a} is a subclass of the set {a, a} (heredity) *)
     fun setSng a h =
       App (App (App (Const "axm_heredity", sng a), UPair a a),
-        Pair (App (App (#proofProgram thm_91_singleton_subset_upair_left, a), a),
+        Pair (App (App (cite thm_91_singleton_subset_upair_left [], a), a),
               App (App (App (Const "axm_pair_set", a), a), Pair (h, h))))
     fun setSS z hz = setSng (sng z) (setSng z hz)
     fun setSSS z hz = setSng (sng (sng z)) (setSS z hz)
@@ -51,12 +51,12 @@ struct
         Lam ("C", TProp, Lam ("k", Pi ("Y", TClass, Pi ("_", In x (Var "Y"), Var "C")),
           App (App (Var "k", cls), h))),
         Var "_sm")
-    fun selfIn a h = App (App (#proofProgram thm_71_singleton_self_in, a), h)          (* a in {a} *)
-    fun elemEq a z h = App (App (App (#proofProgram thm_90_singleton_elem_eq, a), z), h) (* z = a *)
-    fun upL a b h = App (App (App (#proofProgram thm_72_upair_left_in, a), b), h)
-    fun upR a b h = App (App (App (#proofProgram thm_73_upair_right_in, a), b), h)
+    fun selfIn a h = App (App (cite thm_71_singleton_self_in [], a), h)          (* a in {a} *)
+    fun elemEq a z h = App (App (App (cite thm_90_singleton_elem_eq [], a), z), h) (* z = a *)
+    fun upL a b h = App (App (App (cite thm_72_upair_left_in [], a), b), h)
+    fun upR a b h = App (App (App (cite thm_73_upair_right_in [], a), b), h)
     (* w in {p, q} -> w = p \/ w = q *)
-    fun upCases p q w h = Snd (App (Fst (App (App (App (#proofProgram def_61_upair, p), q), w)), h))
+    fun upCases p q w h = Snd (App (Fst (App (App (App (cite def_61_upair [], p), q), w)), h))
     fun orElim ov goal (na, ta, fa) (nb, tb, fb) =
       LibraryBase.orElim ta tb ov goal (Lam (na, ta, fa)) (Lam (nb, tb, fb))
     fun orL a b pa = Lam ("C", TProp, Lam ("l", Impl a (Var "C"), Lam ("r", Impl b (Var "C"), App (Var "l", pa))))
@@ -168,7 +168,7 @@ struct
       fun pairSet x y hx hy = apply (Const "axm_pair_set") [x,y,Pair (hx,hy)]
       fun hereditary x y sub hy = apply (Const "axm_heredity") [x,y,Pair (sub,hy)]
       fun powerSet x hx = apply (Const "axm_exponent") [x,hx]
-      fun law x y = apply (#proofProgram def_25_subclass) [x,y]
+      fun law x y = cite def_25_subclass [x,y]
       fun restrict x y z hsub hz = apply (Fst (law x y)) [hsub,z,hz]
       fun memberFromEq t cls z eq h = tr (Lam ("k",TClass,In (Var "k") cls)) t z (sym z t eq) h
       val y = Var "y" and n = Var "n"
@@ -207,9 +207,9 @@ struct
           val h1 = liftSingleton a vA (Fst (Var "ha"))
           val h2 = liftSingleton (sng a) (Power vA) h1
           val h3 = liftSingleton (sng (sng a)) p2 h2
-          val emptyInP3 = asT (In e0 p3) (Pair (setE0,App (#proofProgram thm_95_emptyset_subset_all,p2)))
-          fun inBase t h = restrict p3 base t (apply (#proofProgram thm_76_union_subset_left) [p3,sng n]) h
-          val nInBase = restrict (sng n) base n (apply (#proofProgram thm_77_union_subset_right) [p3,sng n]) (selfIn n setN)
+          val emptyInP3 = asT (In e0 p3) (Pair (setE0,App (cite thm_95_emptyset_subset_all [],p2)))
+          fun inBase t h = restrict p3 base t (cite thm_76_union_subset_left [p3,sng n]) h
+          val nInBase = restrict (sng n) base n (cite thm_77_union_subset_right [p3,sng n]) (selfIn n setN)
           fun below t ht =
             let val ty = In y base
                 val byCases = orElim (upCases t n y (Var "hy")) ty
@@ -229,7 +229,7 @@ struct
             ("hdr",header z n,headerCase) ("pay",payload z vA n,payloadCase)
           val sub = App (Snd (law (mark vA n) bound),Lam ("z",TClass,Lam ("hz",In z (mark vA n),into)))
           val p3Set = powerSet p2 (powerSet (Power vA) (powerSet vA (Var "hA")))
-          val baseSet = apply (#proofProgram thm_binary_union_set) [p3,sng n,p3Set,setSng n setN]
+          val baseSet = cite thm_binary_union_set [p3,sng n,p3Set,setSng n setN]
           fun bind k t = k ("A",TClass,k ("n",TClass,t))
         in {id = 360,name = "thm_mark_set",
             statement = bind Pi (Impl (IsSet vA) (Impl (IsSet n) (IsSet (mark vA n)))),
@@ -238,13 +238,13 @@ struct
 
       val thm_dunaev_pair_set : TheoremRecord =
         let val first = mark vA tag1 and second = mark vB tag2
-            val firstSet = apply (#proofProgram thm_mark_set) [vA,tag1,Fst (Var "h"),setTag1]
-            val secondSet = apply (#proofProgram thm_mark_set) [vB,tag2,Snd (Var "h"),setTag2]
+            val firstSet = cite thm_mark_set [vA,tag1,Fst (Var "h"),setTag1]
+            val secondSet = cite thm_mark_set [vB,tag2,Snd (Var "h"),setTag2]
             val input = And (IsSet vA) (IsSet vB)
         in {id = 361,name = "thm_dunaev_pair_set",
             statement = Forall "A" TClass (Forall "B" TClass (Impl input (IsSet (dpr vA vB)))),
             proofProgram = Lam ("A",TClass,Lam ("B",TClass,Lam ("h",input,
-              apply (#proofProgram thm_binary_union_set) [first,second,firstSet,secondSet])))} end
+              cite thm_binary_union_set [first,second,firstSet,secondSet])))} end
     end
 
     (* 322. #8114 MKTD1 thm_dunaev_first_projection in MKTD3: pr1((A, B)) = A, from the definitions (was pst_dunaev_pr1). *)

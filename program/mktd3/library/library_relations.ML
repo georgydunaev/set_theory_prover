@@ -19,8 +19,8 @@ struct
     fun asType ty proof = Let ("p%", ty, proof, Var "p%")
     fun sym a b proof = App (App (App (equalityProof "pst_eq_sym", a), b), proof)
     fun setFromMember a b proof = ExIntro ("A", TClass, In a (Var "A")) b proof
-    fun selfIn a proof = App (App (#proofProgram thm_71_singleton_self_in, a), proof)
-    fun elemEq a b proof = App (App (App (#proofProgram thm_90_singleton_elem_eq, a), b), proof)
+    fun selfIn a proof = App (App (cite thm_71_singleton_self_in [], a), proof)
+    fun elemEq a b proof = App (App (App (cite thm_90_singleton_elem_eq [], a), b), proof)
     fun bindFx constructor body = constructor ("F", TClass, constructor ("x", TClass, body))
   in
     val thm_image_of_singleton : TheoremRecord =
@@ -63,8 +63,8 @@ struct
 
     val thm_104_family_value_vs_image : TheoremRecord =
       let val v = value x
-          val imageEq = App (App (App (#proofProgram thm_image_of_singleton, f), x), Var "hx")
-          val collapse = App (App (#proofProgram thm_union_singleton, v), Var "hv")
+          val imageEq = App (App (App (cite thm_image_of_singleton [], f), x), Var "hx")
+          val collapse = App (App (cite thm_union_singleton [], v), Var "hv")
       in {id = 104, name = "thm_family_value_vs_image",
           statement = bindFx Pi (Impl (IsSet x) (Impl (IsSet v) (Eq v (union image)))),
           proofProgram = bindFx Lam (Lam ("hx", IsSet x, Lam ("hv", IsSet v,
@@ -89,8 +89,8 @@ struct
     fun inter x y = App (App (Const "BinInter", x), y)
     fun union x y = App (App (Const "BinUnion", x), y)
     fun membership def x y = App (App (App (def, x), y), z)
-    fun meet x y = membership (#proofProgram def_57_binary_inter) x y
-    fun join x y = membership (#proofProgram def_56_binary_union) x y
+    fun meet x y = membership (cite def_57_binary_inter []) x y
+    fun join x y = membership (cite def_56_binary_union []) x y
     fun use law h = App (Fst law, h)
     fun intro law h = App (Snd law, h)
     fun inJoin x y side h =
@@ -153,7 +153,7 @@ struct
         Lam ("b", TClass,
           Lam ("c", TClass,
             Lam ("d", TClass,
-              App (App (App (App (#proofProgram thm_64_dunaev_pair_injectivity, Var "a"), Var "b"), Var "c"), Var "d")))))
+              App (App (App (App (cite thm_64_dunaev_pair_injectivity [], Var "a"), Var "b"), Var "c"), Var "d")))))
   }
 
   (* 110. Constructive Cantor Diagonalization on Class Subclasses:
@@ -291,9 +291,9 @@ struct
                     Impl (Subset (Var "B") (Var "C"))
                          (Subset (App (App (Const "ValOf", Var "F"), Var "B"))
                                  (App (App (Const "ValOf", Var "F"), Var "C")))))
-              val subElimFAX = Fst (App (App (#proofProgram def_25_subclass, fA), fX))
-              val subElimFXX = Fst (App (App (#proofProgram def_25_subclass, fX), Var "X"))
-              val subIntroFAX = Snd (App (App (#proofProgram def_25_subclass, fA), Var "X"))
+              val subElimFAX = Fst (App (App (cite def_25_subclass [], fA), fX))
+              val subElimFXX = Fst (App (App (cite def_25_subclass [], fX), Var "X"))
+              val subIntroFAX = Snd (App (App (cite def_25_subclass [], fA), Var "X"))
             in
               Lam ("hMono", mono,
                 Lam ("hPost", And (Subset (Var "A") (Var "X")) (Subset fX (Var "X")),

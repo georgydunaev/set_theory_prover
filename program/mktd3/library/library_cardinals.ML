@@ -151,7 +151,7 @@ struct
 
   val thm_empty_class_card_less_eq = record 544 "thm_empty_class_card_less_eq"
     (Forall "A" TClass (CardLessEq EmptySet A))
-    (lam "A" TClass (leOfSubset EmptySet A (apply (#proofProgram thm_95_emptyset_subset_all) [A])))
+    (lam "A" TClass (leOfSubset EmptySet A (cite thm_95_emptyset_subset_all [A])))
 
   val thm_class_card_less_eq_universal_class = record 545 "thm_class_card_less_eq_universal_class"
     (Forall "A" TClass (CardLessEq A UnivV))
@@ -373,14 +373,14 @@ struct
          lam "hz" (In z On) (inCardOf z K (Var "hz") (exFalso (In z y) (apply (Var "no") [y, Var "hy", Var "le"]))))))))))
 
   val thm_cardinality_of_ordinals = record 561 "thm_cardinality_of_ordinals" (Eq (CardOf On) On)
-    (cite thm_cardinality_without_ordinal_bound [On, #proofProgram thm_ordinals_not_card_less_eq_ordinal])
+    (cite thm_cardinality_without_ordinal_bound [On, cite thm_ordinals_not_card_less_eq_ordinal []])
 
   val thm_cardinality_of_universal_class = record 562 "thm_cardinality_of_universal_class" (Eq (CardOf UnivV) On)
     (cite thm_cardinality_without_ordinal_bound [UnivV, lam "a" TClass (lam "ha" (In a On)
        (asT (Not (CardLessEq UnivV a)) (cite thm_set_less_than_universal_class [a, Fst (Var "ha")])))])
 
   val thm_ordinals_is_cardinal = record 563 "thm_ordinals_is_cardinal" (Card On)
-    (asT (Card On) (ExIntro ("K", TClass, Eq (CardOf K) On) On (#proofProgram thm_cardinality_of_ordinals)))
+    (asT (Card On) (ExIntro ("K", TClass, Eq (CardOf K) On) On (cite thm_cardinality_of_ordinals [])))
 
   val thm_cardinality_is_ordinal = record 564 "thm_cardinality_is_ordinal"
     (Forall "K" TClass (Ord (CardOf K)))
@@ -449,7 +449,7 @@ struct
          (cite thm_cardinality_monotone [K, N, Snd at])
        val isOn = cite thm_cardinality_without_ordinal_bound [K, lam "a" TClass (lam "ha" (In a On) (lam "le" (CardLessEq K a)
          (App (Var "nb", ExIntro (boundOf K) a (both (In a On) (CardLessEq K a) (Var "ha") (Var "le"))))))]
-       val unbounded = rewrite ("q", Eq (CardOf (Var "q")) (Var "q")) On N (eqSym N On isOn) (#proofProgram thm_cardinality_of_ordinals)
+       val unbounded = rewrite ("q", Eq (CardOf (Var "q")) (Var "q")) On N (eqSym N On isOn) (cite thm_cardinality_of_ordinals [])
      in
        lam "K" TClass (byContradiction goal "n" (App (lam "nb" (Not (Bounded K)) (App (Var "n", unbounded)),
          lam "b" (Bounded K) (App (Var "n", bounded)))))
@@ -497,7 +497,7 @@ struct
        lam "c" TClass (lam "o" (Ord a) (lam "i" (initial a)
          (orElim (In a On) (Eq a On) (cite thm_ordinal_class_is_ordinal_or_on [a, Var "o"]) (Card a)
            (lam "on" (In a On) small)
-           (lam "e" (Eq a On) (rewrite ("q", Card (Var "q")) On a (eqSym a On (Var "e")) (#proofProgram thm_ordinals_is_cardinal))))))
+           (lam "e" (Eq a On) (rewrite ("q", Card (Var "q")) On a (eqSym a On (Var "e")) (cite thm_ordinals_is_cardinal []))))))
      end)
 
   val allCardinals = ForallIn "k" A (Card k)
@@ -578,7 +578,7 @@ struct
   (* ---- omega is a cardinal ---- *)
 
   val n = Var "n"
-  val omegaIsInductive = App (App (Const "pst_ind_elim", Omega), #proofProgram thm_46_omega_ind)
+  val omegaIsInductive = App (App (Const "pst_ind_elim", Omega), cite thm_46_omega_ind [])
   val zeroInOmega = Fst omegaIsInductive
   fun successorInOmega k hk = apply (Snd omegaIsInductive) [k, hk]
   fun emptyElim goal k p = exFalso goal (apply (Const "pst_empty_no_elements") [k, p])
@@ -659,17 +659,17 @@ struct
        val inductive = apply (Const "pst_ind_intro") [Y, Pair (atZero, atSuccessor)]
      in
        lam "n" TClass (lam "hn" (In n Omega)
-         (Snd (partsY n (apply (Fst (App (#proofProgram def_44_omega, n))) [Var "hn", Y, inductive]))))
+         (Snd (partsY n (apply (Fst (App (cite def_44_omega [], n))) [Var "hn", Y, inductive]))))
      end)
 
   val thm_cardinality_of_omega = record 583 "thm_cardinality_of_omega" (Eq (CardOf Omega) Omega)
     (let
-       val ordOmega = #proofProgram thm_48_ord_omega
-       fun no k hk p = apply (#proofProgram thm_omega_not_card_less_eq_member) [k, hk, p]
+       val ordOmega = cite thm_48_ord_omega []
+       fun no k hk p = cite thm_omega_not_card_less_eq_member [k, hk, p]
        val zOn = memberOn Omega ordOmega z (Var "hz")
      in
        byInclusions (CardOf Omega) Omega
-         (cite thm_cardinality_below_ordinal_bound [Omega, Omega, #proofProgram thm_49_omega_in_on, cite thm_card_less_eq_reflexive [Omega]])
+         (cite thm_cardinality_below_ordinal_bound [Omega, Omega, cite thm_49_omega_in_on [], cite thm_card_less_eq_reflexive [Omega]])
          (asT (Subset Omega (CardOf Omega)) (lam "z" TClass (lam "hz" (In z Omega) (inCardOf z Omega zOn
            (compareOrdinals z y zOn (Var "hy") (In z y)
              (Var "c1")
@@ -678,7 +678,7 @@ struct
      end)
 
   val thm_omega_card = record 52 "thm_omega_card" (Card Omega)
-    (asT (Card Omega) (ExIntro ("K", TClass, Eq (CardOf K) Omega) Omega (#proofProgram thm_cardinality_of_omega)))
+    (asT (Card Omega) (ExIntro ("K", TClass, Eq (CardOf K) Omega) Omega (cite thm_cardinality_of_omega [])))
 
   val cardinalRecords : TheoremRecord list = [
     thm_relation_graph_edge, thm_rel_converse_edge, thm_106_dunaev_rel_inverse_involutive,

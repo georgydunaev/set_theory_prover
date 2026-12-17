@@ -105,7 +105,7 @@ struct
     statement = Ord EmptySet,
     proofProgram =
       Pair (
-        #proofProgram thm_O1_empty_trans,
+        cite thm_O1_empty_trans [],
         Lam ("B", TClass,
           Lam ("hIn", In (Var "B") EmptySet,
             App (App (Const "pst_false_elim", Trans (Var "B")),
@@ -147,7 +147,7 @@ struct
       let
         val a = Var "a" and b = Var "b" and c = Var "c"
         fun unpack ty proof = Let ("unfolded", ty, proof, Var "unfolded")
-        val facts = App (Fst (App (#proofProgram def_31_ord, a)), Var "ordinal")
+        val facts = App (Fst (App (cite def_31_ord [], a)), Var "ordinal")
         val transA = unpack (Forall "t" TClass (Impl (In (Var "t") a) (Subset (Var "t") a)))
                             (Fst (Var "facts"))
         val bSubsetA = App (App (transA, b), Var "member")
@@ -214,8 +214,8 @@ struct
     name = "lem_ord_elem_linearity",
     statement = stmt_L1_linearity_type,
     proofProgram =
-      App (App (Const "pst_class_reg_elem_linearity", #proofProgram thm_O5_ord_heredity),
-           #proofProgram thm_O6_ord_irreflexive)
+      App (App (Const "pst_class_reg_elem_linearity", cite thm_O5_ord_heredity []),
+           cite thm_O6_ord_irreflexive [])
   }
 
   (* -------------------------------------------------------------------------
@@ -232,7 +232,7 @@ struct
       Lam ("a", TClass,
         Lam ("b", TClass,
           Lam ("hSSub", And (Ord (Var "a")) (And (Ord (Var "b")) (App (App (Const "StrictSub", Var "a"), Var "b"))),
-            App (App (App (App ( App (Const "pst_ord_ssub_in_from_l1", #proofProgram thm_O5_ord_heredity),
+            App (App (App (App ( App (Const "pst_ord_ssub_in_from_l1", cite thm_O5_ord_heredity []),
                                  #proofProgram lem_ord_elem_linearity),
                            Var "a"),
                       Var "b"),
@@ -258,7 +258,7 @@ struct
           Lam ("hSetSSub", And (IsSet (Var "a"))
                                (And (IsSet (Var "b"))
                                     (And (Ord (Var "a")) (And (Ord (Var "b")) (App (App (Const "StrictSub", Var "a"), Var "b"))))),
-            App (App (App (#proofProgram thm_O9_ord_ssub_in, Var "a"), Var "b"),
+            App (App (App (cite thm_O9_ord_ssub_in [], Var "a"), Var "b"),
                  Snd (Snd (Var "hSetSSub"))))))
   }
 
@@ -269,11 +269,11 @@ struct
       val on = Const "On" and a = Var "a" and b = Var "b"
       val ordinalA = Snd (Let ("member", And (IsSet a) (Ord a), Var "ha", Var "member"))
       val setB = ExIntro ("container", TClass, In b (Var "container")) a (Var "hb")
-      val ordinalB = App (App (App (App (#proofProgram thm_O5_ord_heredity, a), b),
+      val ordinalB = App (App (App (App (cite thm_O5_ord_heredity [], a), b),
                                ordinalA), Var "hb")
       val transOn = Lam ("a", TClass, Lam ("ha", In a on,
         Lam ("b", TClass, Lam ("hb", In b a, Pair (setB, ordinalB)))))
-      val transA = Fst (App (Fst (App (#proofProgram def_31_ord, a)), ordinalA))
+      val transA = Fst (App (Fst (App (cite def_31_ord [], a)), ordinalA))
     in {
       id = 111,
       name = "thm_o11_on_ord_class",
@@ -297,8 +297,8 @@ struct
     proofProgram =
       Lam ("a", TClass,
         Lam ("hHyp", And (Ord (Var "a")) (App (App (Const "StrictSub", Var "a"), Const "On")),
-          App (App (App (#proofProgram thm_O9_ord_ssub_in, Var "a"), Const "On"),
-               Pair (Fst (Var "hHyp"), Pair (#proofProgram thm_O11_on_ord_class, Snd (Var "hHyp"))))))
+          App (App (App (cite thm_O9_ord_ssub_in [], Var "a"), Const "On"),
+               Pair (Fst (Var "hHyp"), Pair (cite thm_O11_on_ord_class [], Snd (Var "hHyp"))))))
   }
 
   (* -------------------------------------------------------------------------
@@ -315,9 +315,9 @@ struct
         Lam ("b", TClass,
           Lam ("hHyp", And (IsSet (Var "a")) (And (IsSet (Var "b")) (And (Ord (Var "a")) (Ord (Var "b")))),
             App (App (App (App (App (App (Const "pst_ord_trichotomy_from_o8_o9_o6",
-                                          #proofProgram thm_O8_ord_inter),
-                                     #proofProgram thm_O9_ord_ssub_in),
-                                #proofProgram thm_O6_ord_irreflexive),
+                                          cite thm_O8_ord_inter []),
+                                     cite thm_O9_ord_ssub_in []),
+                                cite thm_O6_ord_irreflexive []),
                            Var "a"),
                       Var "b"),
                  Var "hHyp"))))
@@ -328,13 +328,13 @@ struct
   val thm_O12_burali_forti : TheoremRecord =
     let
       val on = Const "On"
-      val self = Let ("self", In on on, Pair (Var "small", #proofProgram thm_O11_on_ord_class), Var "self")
+      val self = Let ("self", In on on, Pair (Var "small", cite thm_O11_on_ord_class []), Var "self")
     in {
       id = 112,
       name = "thm_o12_burali_forti",
       statement = IsProper on,
       proofProgram = Lam ("small", IsSet on,
-        App (App (App (#proofProgram thm_O6_ord_irreflexive, on), Var "small"), self))
+        App (App (App (cite thm_O6_ord_irreflexive [], on), Var "small"), self))
     } end
 
   (* List of the 12 primary Ordinal Theorems listed below *)

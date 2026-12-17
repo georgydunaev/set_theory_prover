@@ -165,7 +165,7 @@ struct
       val x1 = Var "x1"
       val y1 = Var "y1"
       val sym = equalityProof "pst_eq_sym"
-      val inj = App (App (App (App (App (#proofProgram thm_64_dunaev_pair_injectivity, a), b), x1), y1),
+      val inj = App (App (App (App (App (cite thm_64_dunaev_pair_injectivity [], a), b), x1), y1),
                      Fst (Var "e2"))
       val ax = App (App (App (sym, a), x1), Fst inj)      (* x1 = a *)
       val by = App (App (App (sym, b), y1), Snd inj)      (* y1 = b *)
@@ -262,10 +262,10 @@ struct
       val sym = equalityProof "pst_eq_sym"
       val memb = In f (App (Const "PiGraph", bB))
       val gu = In (valOf f u) (valOf bB u)
-      val eqVY = App (App (App (App (App (#proofProgram thm_value_of_graph_pair, f), u), y),
+      val eqVY = App (App (App (App (App (cite thm_value_of_graph_pair [], f), u), y),
                                Snd (Snd (Snd hPG))), Var "hy")
       val eqYV = App (App (App (sym, valOf f u), y), eqVY)
-      val valLaw = App (App (App (App (App (App (#proofProgram thm_319_pigraph_value, bB), f), u), y),
+      val valLaw = App (App (App (App (App (App (cite thm_319_pigraph_value [], bB), f), u), y),
                              Var "h"), Var "hy")
       val mainY = Transport (TClass, Lam ("w", TClass, In (Var "w") (valOf bB u)), y, valOf f u,
                              eqYV, Snd valLaw)
@@ -324,7 +324,7 @@ struct
         end
       val onDomain = Let ("h", familyEqualityOver f g (dom g), Var "hH", Var "h")
       fun atEdge graph hg y edge =
-        App (App (App (App (App (#proofProgram thm_value_of_graph_pair, graph), x), y),
+        App (App (App (App (App (cite thm_value_of_graph_pair [], graph), x), y),
                             Snd (Snd (Snd (asPiGraph bB graph (Var hg))))), edge)
       fun hApp a b inF inG =
         let val setX = ExIntro ("A", TClass, In x (Var "A")) (dom bB) (Fst (Snd (Var "e2")))

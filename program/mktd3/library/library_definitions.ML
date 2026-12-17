@@ -51,7 +51,7 @@ struct
         id = 325, name = "thm_listw_to_list_round_trip",
         statement = forallA (Pi ("l", listW, Id (listW, wRoundL (Var "l"), Var "l"))),
         proofProgram = lamA (Lam ("l", listW,
-          apps (#proofProgram thm_307_listw_induction) [A, motive, Refl (App (Const "NilW", A)), step, Var "l"]))
+          apps (cite thm_307_listw_induction []) [A, motive, Refl (App (Const "NilW", A)), step, Var "l"]))
       } end
     val thm_326_tree_to_treew_round_trip : TheoremRecord =
       let
@@ -78,7 +78,7 @@ struct
         id = 327, name = "thm_treew_to_tree_round_trip",
         statement = forallA (Pi ("t", treeW, eqW (Var "t"))),
         proofProgram = lamA (Lam ("t", treeW,
-          apps (#proofProgram thm_312_treew_induction)
+          apps (cite thm_312_treew_induction [])
             [A, Lam ("w_m", treeW, eqW (Var "w_m")), Lam ("w_a", A, Refl (App (App (Const "LeafW", A), Var "w_a"))), step, Var "t"]))
       } end
   end
@@ -219,8 +219,8 @@ struct
     fun pairfulLaw u =
       Forall "x" TClass (Forall "y" TClass
         (Impl (And (In (Var "x") u) (In (Var "y") u)) (In (UPair (Var "x") (Var "y")) u)))
-    fun memberSubset a b proof = App (Fst (App (App (#proofProgram def_25_subclass, a), b)), proof)
-    fun omegaInd () = App (App (Const "pst_ind_elim", Omega), #proofProgram thm_46_omega_ind)
+    fun memberSubset a b proof = App (Fst (App (App (cite def_25_subclass [], a), b)), proof)
+    fun omegaInd () = App (App (Const "pst_ind_elim", Omega), cite thm_46_omega_ind [])
     val noZero = Const "pst_empty_no_elements"
   in
     val thm_class_preuniverse_pair_closed : TheoremRecord =
@@ -243,7 +243,7 @@ struct
                                     Omega, EmptySet, Var "equal", zeroInOmega)
       in {id = 351, name = "thm_omega_nonempty_limit_ordinal",
           statement = App (Const "NonemptyLimitOrd", Omega),
-          proofProgram = Pair (Pair (#proofProgram thm_48_ord_omega, Snd (omegaInd ())),
+          proofProgram = Pair (Pair (cite thm_48_ord_omega [], Snd (omegaInd ())),
             Lam ("equal", eq, App (App (noZero, EmptySet), inEmpty)))} end
 
     (* If omega were pairful, {1,1} would belong to omega and hence be transitive.
@@ -258,20 +258,20 @@ struct
         val oneIn = App (App (Snd ind, zero), zeroIn)
         val oneSet = ExIntro ("A", TClass, In one (Var "A")) Omega oneIn
         val pairful = asType (pairfulLaw Omega)
-          (App (App (#proofProgram thm_class_preuniverse_pair_closed, Omega), Var "pre"))
+          (App (App (cite thm_class_preuniverse_pair_closed [], Omega), Var "pre"))
         val pairIn = App (App (App (pairful, one), one), Pair (oneIn, oneIn))
-        val membersTrans = Snd (App (Fst (App (#proofProgram def_31_ord, Omega)),
-                                             #proofProgram thm_48_ord_omega))
+        val membersTrans = Snd (App (Fst (App (cite def_31_ord [], Omega)),
+                                             cite thm_48_ord_omega []))
         val pairTrans = asType (Forall "b" TClass (Impl (In b pair) (Subset b pair)))
                                (App (App (membersTrans, pair), pairIn))
-        val oneInPair = App (App (App (#proofProgram thm_72_upair_left_in, one), one), oneSet)
+        val oneInPair = App (App (App (cite thm_72_upair_left_in [], one), one), oneSet)
         val oneSubset = App (App (pairTrans, one), oneInPair)
         val single = App (Const "Singleton", zero)
-        val sub = App (App (#proofProgram thm_77_union_subset_right, zero), single)
-        val selfIn = App (App (#proofProgram thm_71_singleton_self_in, zero), Const "pst_empty_set")
+        val sub = App (App (cite thm_77_union_subset_right [], zero), single)
+        val selfIn = App (App (cite thm_71_singleton_self_in [], zero), Const "pst_empty_set")
         val zeroInOne = App (App (memberSubset single one sub, zero), selfIn)
         val zeroInPair = App (App (memberSubset one pair oneSubset, zero), zeroInOne)
-        val choices = Snd (App (Fst (App (App (App (#proofProgram def_61_upair, one), one), zero)), zeroInPair))
+        val choices = Snd (App (Fst (App (App (App (cite def_61_upair [], one), one), zero)), zeroInPair))
         val eqProof = orElim (Eq zero one) (Eq zero one) choices (Eq zero one)
                         (Lam ("h", Eq zero one, Var "h")) (Lam ("h", Eq zero one, Var "h"))
         val oneEqZero = App (App (App (equalityProof "pst_eq_sym", zero), one), eqProof)
