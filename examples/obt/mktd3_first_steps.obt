@@ -4,11 +4,12 @@
 
 # ---- types ----
 
-# A proposition is a type; its elements are its proofs.
-Type Prop
+# An element of prop is a type; its elements are its proofs.
+Type prop
   Formation
-    Prop : type ;
-    (P : Prop) |- P : type ;
+    prop : type ;
+  Elimination
+    (P : prop) |- P : type ;
 End ;
 
 Type Class
@@ -19,9 +20,9 @@ End ;
 # for all, implies: B is a family of propositions.
 # Forall stands before Pi: every proposition is a type, so the rules of Pi also fit a function whose
 # values are proofs. The checker takes the first rules that fit, and these give it the type Forall.
-Type Forall (A : type) (B(x : A) : Prop)
+Type Forall (A : type) (B(x : A) : prop)
   Formation
-    (Forall (x : A) -> (B x)) : Prop ;
+    (Forall (x : A) -> (B x)) : prop ;
   Introduction
     (b(x : A) : (B x))
       |- (fn (x : A) => (b x)) : (Forall (x : A) -> (B x)) ;
@@ -30,10 +31,10 @@ Type Forall (A : type) (B(x : A) : Prop)
       |- (f a) : (B a) ;
   Computation
     (b(x : A) : (B x)) (a : A)
-      |- ((fn (x : A) => (b x)) a) = (b a) : (B a) ;
+      |- ((fn (x : A) => (b x)) a) =COMP= (b a) : (B a) ;
   Uniqueness
     (f : (Forall (x : A) -> (B x)))
-      |- (fn (x : A) => (f x)) = f : (Forall (x : A) -> (B x)) ;
+      |- (fn (x : A) => (f x)) =COMP= f : (Forall (x : A) -> (B x)) ;
 End ;
 
 # functions: B is a family of types
@@ -48,16 +49,16 @@ Type Pi (A : type) (B(x : A) : type)
       |- (f a) : (B a) ;
   Computation
     (b(x : A) : (B x)) (a : A)
-      |- ((fn (x : A) => (b x)) a) = (b a) : (B a) ;
+      |- ((fn (x : A) => (b x)) a) =COMP= (b a) : (B a) ;
   Uniqueness
     (f : (Pi (x : A) -> (B x)))
-      |- (fn (x : A) => (f x)) = f : (Pi (x : A) -> (B x)) ;
+      |- (fn (x : A) => (f x)) =COMP= f : (Pi (x : A) -> (B x)) ;
 End ;
 
 # and: both parts are propositions. And stands before Sigma, as Forall before Pi.
-Type And (A : Prop) (B(x : A) : Prop)
+Type And (A : prop) (B(x : A) : prop)
   Formation
-    (And (x : A) * (B x)) : Prop ;
+    (And (x : A) * (B x)) : prop ;
   Introduction
     (a : A) (b : (B a))
       |- (pair (x. (B x)) a b) : (And (x : A) * (B x)) ;
@@ -65,22 +66,34 @@ Type And (A : Prop) (B(x : A) : Prop)
     (p : (And (x : A) * (B x))) |- (fst p) : A ;
     (p : (And (x : A) * (B x))) |- (snd p) : (B (fst p)) ;
   Computation
-    (a : A) (b : (B a)) |- (fst (pair (x. (B x)) a b)) = a : A ;
-    (a : A) (b : (B a)) |- (snd (pair (x. (B x)) a b)) = b : (B a) ;
+    (a : A) (b : (B a)) |- (fst (pair (x. (B x)) a b)) =COMP= a : A ;
+    (a : A) (b : (B a)) |- (snd (pair (x. (B x)) a b)) =COMP= b : (B a) ;
+End ;
+
+# there is: A is a type, B a family of propositions. An element of Exists is not a pair: from a proof
+# follow only the propositions that follow from every x with a proof of (B x). With fst into A it
+# would make the rules inconsistent. The kernel defines it by the computation rule; the rules to
+# introduce and to eliminate follow from that: they are those of Forall.
+Type Exists (A : type) (B(x : A) : prop)
+  Formation
+    (Exists (x : A) * (B x)) : prop ;
+  Computation
+    (Exists (x : A) * (B x))
+      =COMP= (Forall (C : prop) -> (Forall (k : (Forall (x : A) -> (Forall (h : (B x)) -> C))) -> C)) : prop ;
 End ;
 
 # equality
 Type Id (A : type)
   Formation
-    (x : A) (y : A) |- (Id A x y) : Prop ;
+    (x : A) (y : A) |- (Id A x y) : prop ;
   Introduction
     (x : A) |- (refl x) : (Id A x x) ;
   Elimination
-    (P(z : A) : Prop) (x : A) (y : A) (e : (Id A x y)) (p : (P x))
+    (P(z : A) : prop) (x : A) (y : A) (e : (Id A x y)) (p : (P x))
       |- (transport A (z. (P z)) x y e p) : (P y) ;
   Computation
-    (P(z : A) : Prop) (x : A) (p : (P x))
-      |- (transport A (z. (P z)) x x (refl x) p) = p : (P x) ;
+    (P(z : A) : prop) (x : A) (p : (P x))
+      |- (transport A (z. (P z)) x x (refl x) p) =COMP= p : (P x) ;
 End ;
 
 # ---- propositions, classes and axioms ----
@@ -88,40 +101,39 @@ End ;
 Type In
   Formation
     (A : Class) (B : Class)
-      |- (In A B) : Prop ;
+      |- (In A B) : prop ;
 End ;
 
 Type Set
   Formation
     (A : Class)
-      |- (Set A) : Prop ;
+      |- (Set A) : prop ;
   Computation
     (A : Class)
       |- (Set A)
-         = (Forall (C : Prop) ->
-             (Forall (_ : (Forall (Y : Class) -> (Forall (_ : (In A Y)) -> C))) -> C)) : Prop ;
+         =COMP= (Exists (Y : Class) * (In A Y)) : prop ;
 End ;
 
 Type Kappa
   Introduction
-    (A : (Pi (_ : Class) -> Prop))
+    (A : (Pi (_ : Class) -> prop))
       |- (Kappa A) : Class ;
   Computation
-    (z : Class) (A : (Pi (_ : Class) -> Prop))
+    (z : Class) (A : (Pi (_ : Class) -> prop))
       |- (In z (Kappa A))
-         = (And (_ : (Set z)) * (A z)) : Prop ;
+         =COMP= (And (_ : (Set z)) * (A z)) : prop ;
 End ;
 
 Type False
   Formation
-    False : Prop ;
+    False : prop ;
   Computation
     False
-         = (Forall (P : Prop) -> P) : Prop ;
+         =COMP= (Forall (P : prop) -> P) : prop ;
 End ;
 
 Axm pst_dneg_elim :
-  (Forall (P : Prop) -> (Forall (_ : (Forall (_ : (Forall (_ : P) -> False)) -> False)) -> P)) ;
+  (Forall (P : prop) -> (Forall (_ : (Forall (_ : (Forall (_ : P) -> False)) -> False)) -> P)) ;
 
 # ---- theorems ----
 
@@ -143,28 +155,28 @@ Thm t_or_swap :
   (Forall (z : Class) ->
     (Forall (A : Class) ->
       (Forall (B : Class) ->
-        (Forall (_ : (Forall (C : Prop) ->
+        (Forall (_ : (Forall (C : prop) ->
                        (Forall (_ : (Forall (_ : (In z A)) -> C)) ->
                          (Forall (_ : (Forall (_ : (In z B)) -> C)) -> C)))) ->
-          (Forall (C : Prop) ->
+          (Forall (C : prop) ->
             (Forall (_ : (Forall (_ : (In z B)) -> C)) ->
               (Forall (_ : (Forall (_ : (In z A)) -> C)) -> C)))))))
   := (fn (z : Class) =>
        (fn (A : Class) =>
          (fn (B : Class) =>
-           (fn (h : (Forall (C : Prop) ->
+           (fn (h : (Forall (C : prop) ->
                       (Forall (_ : (Forall (_ : (In z A)) -> C)) ->
                         (Forall (_ : (Forall (_ : (In z B)) -> C)) -> C)))) =>
              (h
-               (Forall (C : Prop) ->
+               (Forall (C : prop) ->
                  (Forall (_ : (Forall (_ : (In z B)) -> C)) ->
                    (Forall (_ : (Forall (_ : (In z A)) -> C)) -> C)))
                (fn (hA : (In z A)) =>
-                 (fn (_Ci : Prop) =>
+                 (fn (_Ci : prop) =>
                    (fn (_ : (Forall (_ : (In z B)) -> _Ci)) =>
                      (fn (_g : (Forall (_ : (In z A)) -> _Ci)) => (_g hA)))))
                (fn (hB : (In z B)) =>
-                 (fn (_Ci : Prop) =>
+                 (fn (_Ci : prop) =>
                    (fn (_f : (Forall (_ : (In z B)) -> _Ci)) =>
                      (fn (_ : (Forall (_ : (In z A)) -> _Ci)) => (_f hB)))))))))) ;
 
@@ -195,37 +207,35 @@ Thm t_inter_right :
 Thm t_lem :
   (Forall (z : Class) ->
     (Forall (A : Class) ->
-      (Forall (C : Prop) ->
+      (Forall (C : prop) ->
         (Forall (_ : (Forall (_ : (In z A)) -> C)) ->
           (Forall (_ : (Forall (_ : (Forall (_ : (In z A)) -> False)) -> C)) -> C)))))
   := (fn (z : Class) =>
        (fn (A : Class) =>
          (pst_dneg_elim
-           (Forall (C : Prop) ->
+           (Forall (C : prop) ->
              (Forall (_ : (Forall (_ : (In z A)) -> C)) ->
                (Forall (_ : (Forall (_ : (Forall (_ : (In z A)) -> False)) -> C)) -> C)))
-           (fn (_n : (Forall (_ : (Forall (C : Prop) ->
+           (fn (_n : (Forall (_ : (Forall (C : prop) ->
                                     (Forall (_ : (Forall (_ : (In z A)) -> C)) ->
                                       (Forall (_ : (Forall (_ : (Forall (_ : (In z A)) -> False)) ->
                                                      C)) ->
                                         C)))) ->
                        False)) =>
              (_n
-               (fn (_Ci : Prop) =>
+               (fn (_Ci : prop) =>
                  (fn (_ : (Forall (_ : (In z A)) -> _Ci)) =>
                    (fn (_g : (Forall (_ : (Forall (_ : (In z A)) -> False)) -> _Ci)) =>
                      (_g
                        (fn (_a : (In z A)) =>
                          (_n
-                           (fn (_Ci1 : Prop) =>
+                           (fn (_Ci1 : prop) =>
                              (fn (_f : (Forall (_ : (In z A)) -> _Ci1)) =>
                                (fn (_ : (Forall (_ : (Forall (_ : (In z A)) -> False)) -> _Ci1)) =>
                                  (_f _a))))))))))))))) ;
 
 Thm t_exists_equal :
-  (Forall (A : Class) ->
-    (Forall (C : Prop) ->
-      (Forall (_ : (Forall (y : Class) -> (Forall (_ : (Id Class y A)) -> C))) -> C)))
+  (Forall (A : Class) -> (Exists (y : Class) * (Id Class y A)))
   := (fn (A : Class) =>
-       (fn (C : Prop) =>
+       (fn (C : prop) =>
          (fn (k : (Forall (y : Class) -> (Forall (_ : (Id Class y A)) -> C))) => (k A (refl A))))) ;

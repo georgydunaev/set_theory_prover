@@ -16,9 +16,9 @@ import re
 import sys
 
 TOKEN = re.compile(r"(?P<comment>#[^\n]*)|(?P<word>[A-Za-z_][\w']*)|(?P<num>\d+)"
-                   r"|(?P<mark>\|-|:=|->|=>|[():;.*=])|(?P<space>\s+)|(?P<other>.)")
+                   r"|(?P<mark>\|-|:=|->|=>|=COMP=|[():;.*])|(?P<space>\s+)|(?P<other>.)")
 SECTIONS = ("Formation", "Introduction", "Elimination", "Computation", "Uniqueness")
-SYMBOLS = {"Forall": "∀", "Pi": "Π", "And": "∧", "Sigma": "Σ", "fn": "λ", "->": "→", "=>": "⇒", "|-": "⊢", "*": "×", ":=": "≔"}
+SYMBOLS = {"Forall": "∀", "Exists": "∃", "Pi": "Π", "And": "∧", "Sigma": "Σ", "fn": "λ", "->": "→", "=>": "⇒", "|-": "⊢", "*": "×", ":=": "≔", "=COMP=": "≡"}
 
 # role -> (colour, bold); the colours of the outlines on the site (css/obelisk_pages.css, .ol-*)
 STYLE = {
@@ -160,11 +160,12 @@ pre {{ margin: 0; overflow-x: auto; font: .9rem/1.5 ui-monospace, "DejaVu Sans M
 
 def fragments(text, directory):
     """rules.html: the Type blocks with the comments above them; Thm_NAME.html: the proof of a theorem.
-    Both exactly as written; the pages of the systems with a theory file show them."""
+    Both as written, with the symbols of SYMBOLS; the pages of the systems with a theory file show them."""
     os.makedirs(directory, exist_ok=True)
     coloured = lines_of(text, False)
-    shown = [[f'<span class="{role}">{html.escape(t)}</span>' if role else html.escape(t) for t, role in line]
-             for line in coloured]
+    symbol = lambda t, role: SYMBOLS.get(t, t) if role not in ("name", "bound", "comment") else t
+    shown = [[f'<span class="{role}">{html.escape(symbol(t, role))}</span>' if role else html.escape(symbol(t, role))
+              for t, role in line] for line in coloured]
     source, rules, block = text.split("\n"), [], []
     for line, parts in zip(source, shown):
         if not line.strip():
@@ -189,7 +190,7 @@ def fragments(text, directory):
             for t, role in coloured[n]:
                 a, b = max(at, column if n == first else 0), min(at + len(t), stop)
                 if a < b:
-                    piece = html.escape(t[a - at:b - at])
+                    piece = html.escape(symbol(t[a - at:b - at], role))
                     kept.append(f'<span class="{role}">{piece}</span>' if role else piece)
                 at += len(t)
             lines.append("".join(kept))

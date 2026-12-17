@@ -482,7 +482,7 @@ fun write_outline () : int =
        symbol is defined (FACTBOOK section 3, "Predefined symbols"). *)
     (* [WHY] A symbol is declared with its type at the metalevel
        ("Symb In : Class x Class -> Fm", with the glyphs of shared/libs/notation.ML); its notation is a separate command after the
-       declaration ("Notation In   x in y", with the membership glyph); an explanation is a comment, starting with "#"
+       declaration ("Notation In infix "in"", with the membership glyph; the forms: html_common.ML, NotationForm); an explanation is a comment, starting with "#"
        (outline_comment in html_common.ML). *)
     fun declaration_shown kind shown (name, slug, metaType, notation, gloss) =
       let val typed = if metaType = "" then "" else " : " ^ metaType
@@ -522,9 +522,9 @@ fun write_outline () : int =
        symbol_ontology_registry.ML, "Syntactic Signature") *)
     val constants =
       [declaration symbolWord ("In", "in-pred.html", "Class " ^ g_multiplication_sign ^ " Class " ^ g_rightwards_arrow ^ " Fm",
-                   "x " ^ g_element_of ^ " y", "membership: the only primitive predicate"),
+                   notation_form (NfInfix g_element_of), "membership: the only primitive predicate"),
        declaration symbolWord ("class_comprehension", "class-comprehension.html",
-                   "Variable " ^ g_multiplication_sign ^ " Fm " ^ g_rightwards_arrow ^ " Class", "{x | ...}",
+                   "Variable " ^ g_multiplication_sign ^ " Fm " ^ g_rightwards_arrow ^ " Class", notation_form (NfMixfix "{_ | _}"),
                    "the class of all sets x satisfying a formula (binder)")]
     (* A registered definition may be cited by an index entry before it has an
        index entry of its own. Its outline row displays the same checked formula. *)
@@ -552,6 +552,25 @@ fun write_outline () : int =
     val paths = HashArray.hash 256 : bool HashArray.hash
     fun mark path = (HashArray.update (paths, path, true); path)
     val _ = List.app (fn r => ignore (outline_map_hrefs mark (#html r))) (statements @ lemmaItems)
+    (* the form of a notation with the glyph of its symbol page *)
+    fun form_of_page (slug, glyph) =
+      let
+        fun one_of xs = List.exists (fn x => x ^ ".html" = slug) xs
+        (* "l ... r": the two brackets *)
+        fun brackets () = case String.tokens Char.isSpace glyph of
+            [l, "...", r] => NfBrackets (l, r) | _ => raise Fail ("outline: not a pair of brackets: " ^ glyph)
+      in notation_form (
+        if one_of ["formula-metavariables", "variables"] then NfLetters (String.concatWith " " (String.tokens Char.isSpace glyph))
+        else if one_of ["quotation", "antiquotation", "metalevel-brackets"] then brackets ()
+        else if one_of ["impl-conn", "iff-conn", "and-conn", "or-conn", "eq-pred", "turnstile-derivability"] then NfInfix glyph
+        else if one_of ["neg-conn"] then NfPrefix glyph
+        else if one_of ["enc", "eval", "ifv-pred", "ffi-pred", "nfv-pred"] then NfCall glyph
+        else if one_of ["forall-binder", "exists-binder", "eps-binder", "eps-class-binder"] then NfBinder glyph
+        else if one_of ["top-const", "bot-const", "empty-list-const", "theory-tau", "theory-fau"] then NfSymbol glyph
+        else if one_of ["let-binder"] then NfMixfix "let _ = _ in _"
+        else if one_of ["implicit-substitution"] then NfMixfix "_[_/_]"
+        else if one_of ["explicit-substitution"] then NfMixfix ("_" ^ g_z_notation_left_image_bracket ^ "_/_" ^ g_z_notation_right_image_bracket)
+        else raise Fail ("outline: state the form of the notation " ^ slug ^ " (form_of_page): " ^ glyph)) end
     fun syntax (slug, glyph, _, gloss, _, signatureText, _, _, _, _) =
       let val href = "symbols/" ^ slug
           val name = OS.Path.base slug
@@ -563,7 +582,8 @@ fun write_outline () : int =
       in if Option.isSome (HashArray.sub (paths, href)) andalso
             not (List.exists (fn (path,_) => path = href) aliases) andalso
             not (List.exists (fn r => outline_name_href r = href) (types @ constants))
-         then SOME (declaration kind (name, slug, clean_plain_text signatureText, clean_plain_text glyph, gloss))
+         then SOME (declaration kind (name, slug, clean_plain_text signatureText,
+                                      if kind = judgementWord then clean_plain_text glyph else form_of_page (slug, clean_plain_text glyph), gloss))
          else NONE end
     val entryItems = types @ constants @ List.mapPartial syntax personal_symbol_pages @ statements
     fun owner l =

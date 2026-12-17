@@ -10,8 +10,8 @@ Type Switch
   Elimination
     (s : Switch) |- (flip s) : Switch ;
   Computation
-    (flip on) = off : Switch ;
-    (flip off) = on : Switch ;
+    (flip on) =COMP= off : Switch ;
+    (flip off) =COMP= on : Switch ;
 End ;
 
 # (Same A x y): x and y are equal elements of A

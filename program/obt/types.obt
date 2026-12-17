@@ -4,7 +4,7 @@
 #
 #   premises |- A : type       A is a type
 #   premises |- t : A          t is an element of A
-#   premises |- t = u : A      t computes to u
+#   premises |- t =COMP= u : A     t computes to u
 #   (B(x : A) : type)          a premise B that depends on x; (B a) puts a for x
 #   (x. t)                     an argument t in which x is bound
 #
@@ -24,10 +24,10 @@ Type Pi (A : type) (B(x : A) : type)
       |- (f a) : (B a) ;
   Computation
     (b(x : A) : (B x)) (a : A)
-      |- ((fn (x : A) => (b x)) a) = (b a) : (B a) ;
+      |- ((fn (x : A) => (b x)) a) =COMP= (b a) : (B a) ;
   Uniqueness
     (f : (Pi (x : A) -> (B x)))
-      |- (fn (x : A) => (f x)) = f : (Pi (x : A) -> (B x)) ;
+      |- (fn (x : A) => (f x)) =COMP= f : (Pi (x : A) -> (B x)) ;
 End ;
 
 # ---- pairs ----
@@ -42,12 +42,12 @@ Type Sigma (A : type) (B(x : A) : type)
     (p : (Sigma (x : A) * (B x))) |- (fst p) : A ;
     (p : (Sigma (x : A) * (B x))) |- (snd p) : (B (fst p)) ;
   Computation
-    (a : A) (b : (B a)) |- (fst (pair (x. (B x)) a b)) = a : A ;
-    (a : A) (b : (B a)) |- (snd (pair (x. (B x)) a b)) = b : (B a) ;
+    (a : A) (b : (B a)) |- (fst (pair (x. (B x)) a b)) =COMP= a : A ;
+    (a : A) (b : (B a)) |- (snd (pair (x. (B x)) a b)) =COMP= b : (B a) ;
   Uniqueness
     # The MKTD3 kernel does not have this rule.
     (p : (Sigma (x : A) * (B x)))
-      |- (pair (x. (B x)) (fst p) (snd p)) = p : (Sigma (x : A) * (B x)) ;
+      |- (pair (x. (B x)) (fst p) (snd p)) =COMP= p : (Sigma (x : A) * (B x)) ;
 End ;
 
 # ---- natural numbers ----
@@ -63,10 +63,10 @@ Type Nat
       |- (nat_rec (k. (P k)) z (k. h. (s k h)) n) : (P n) ;
   Computation
     (P(n : Nat) : type) (z : (P 0)) (s(n : Nat) (h : (P n)) : (P (succ n)))
-      |- (nat_rec (k. (P k)) z (k. h. (s k h)) 0) = z : (P 0) ;
+      |- (nat_rec (k. (P k)) z (k. h. (s k h)) 0) =COMP= z : (P 0) ;
     (P(n : Nat) : type) (z : (P 0)) (s(n : Nat) (h : (P n)) : (P (succ n))) (n : Nat)
       |- (nat_rec (k. (P k)) z (k. h. (s k h)) (succ n))
-         = (s n (nat_rec (k. (P k)) z (k. h. (s k h)) n)) : (P (succ n)) ;
+         =COMP= (s n (nat_rec (k. (P k)) z (k. h. (s k h)) n)) : (P (succ n)) ;
 End ;
 
 # ---- disjoint sums ----
@@ -84,10 +84,10 @@ Type Sum (A : type) (B : type)
   Computation
     (P(v : (Sum A B)) : type) (l(a : A) : (P (inl A B a))) (r(b : B) : (P (inr A B b)))
     (a : A)
-      |- (sum_rec (w. (P w)) (a. (l a)) (b. (r b)) (inl A B a)) = (l a) : (P (inl A B a)) ;
+      |- (sum_rec (w. (P w)) (a. (l a)) (b. (r b)) (inl A B a)) =COMP= (l a) : (P (inl A B a)) ;
     (P(v : (Sum A B)) : type) (l(a : A) : (P (inl A B a))) (r(b : B) : (P (inr A B b)))
     (b : B)
-      |- (sum_rec (w. (P w)) (a. (l a)) (b. (r b)) (inr A B b)) = (r b) : (P (inr A B b)) ;
+      |- (sum_rec (w. (P w)) (a. (l a)) (b. (r b)) (inr A B b)) =COMP= (r b) : (P (inr A B b)) ;
 End ;
 
 # ---- identity ----
@@ -102,7 +102,7 @@ Type Id (A : type)
       |- (transport (z. (P z)) e p) : (P y) ;
   Computation
     (P(y : A) : type) (x : A) (p : (P x))
-      |- (transport (z. (P z)) (refl x) p) = p : (P x) ;
+      |- (transport (z. (P z)) (refl x) p) =COMP= p : (P x) ;
 End ;
 
 # ---- theorems ----

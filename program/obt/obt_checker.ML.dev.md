@@ -11,7 +11,7 @@ file: `./obelisk obt FILE.nbg -o FILE.obt` (`program/mktd3/theories/nbg_to_obt.M
 file     ::= { type | axiom | theorem }
 type     ::= "Type" NAME { premise } { SECTION { rule } } "End" ";"
 SECTION  ::= "Formation" | "Introduction" | "Elimination" | "Computation" | "Uniqueness"
-rule     ::= [ premise { premise } "|-" ] term [ "=" term ] ":" term ";"
+rule     ::= [ premise { premise } "|-" ] term [ "=COMP=" term ] ":" term ";"
 premise  ::= "(" NAME { "(" NAME ":" term ")" } ":" term ")"
 axiom    ::= "Axm" NAME ":" term ";"
 theorem  ::= "Thm" NAME ":" term ":=" term ";"
@@ -29,7 +29,7 @@ A section may be missing, empty or repeated.
 ## What is checked
 
 - A rule: the premises and the conclusion have types that are types; both sides of an equation have the
-  stated type. A rule `(P : S) |- P : type` says that every element of `S` is a
+  stated type. A rule `(P : S) |- P : type` (an elimination rule) says that every element of `S` is a
   type; it may have premises before `P`, which `S` determines: `(u : Level) (A : (Sort u)) |- A : type`.
 - An axiom: its statement is a type. A theorem: its proof has its statement as type, by what is above it.
 - The rules are assumptions. The checker does not show that they are consistent, complete, or true in
@@ -39,7 +39,7 @@ A section may be missing, empty or repeated.
 
 - The file loads nothing: it is independent of every kernel.
 - An equation rewrites its left side to its right side, only where its premises hold. Without this test,
-  `(n : Nat) |- (f n) = 0 : Nat` would rewrite `(f t)` for a `t` of another type
+  `(n : Nat) |- (f n) =COMP= 0 : Nat` would rewrite `(f t)` for a `t` of another type
   (`tests/test_obt.py`, `equation_at_another_type`).
 - The left side determines every premise variable of the right side.
 - A type that a rule gives may compute: `(Sort (imax u v))` is `(Sort 0)` for `v` = 0. Only then, when the

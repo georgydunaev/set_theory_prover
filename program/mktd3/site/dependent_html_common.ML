@@ -941,7 +941,8 @@ fun outline2_rows () =
 (* [WHY] A symbol row declares the symbol with its type ("Symb In :
    Class → Class → Prop"); its notation follows as a separate "Notation" row; the note of
    a row is a comment ("# ..."). The notation is not written by hand: it is the printer's output
-   for the symbol applied to variables, shown only when it differs from plain application. *)
+   for the symbol applied to variables, shown only when it differs from plain application: first its form
+   (notation_form_of), then an example. *)
 fun outline2_notation name ty =
   let
     fun arity (DependentSyntax.Pi (_, _, b)) = 1 + arity b
@@ -957,7 +958,7 @@ fun outline2_notation name ty =
                            (DependentSyntax.Const name) args
         val plain = String.concatWith " " (name :: args)
         val shown = term_to_unicode t
-      in if shown = plain orelse shown = "(" ^ plain ^ ")" then NONE else SOME t end
+      in if shown = plain orelse shown = "(" ^ plain ^ ")" then NONE else SOME (t, notation_form (notation_form_of args shown)) end
   end;
 
 fun outline2_plain rows : string =
@@ -968,7 +969,8 @@ fun outline2_plain rows : string =
     (if kind = symbolWord then
        (case outline2_notation name st of
           NONE => ""
-        | SOME t => outline2_pad 9 "" ^ outline2_pad 4 notationWord ^ name ^ "   " ^ term_to_unicode t ^ "\n")
+        | SOME (t, form) => outline2_pad 9 "" ^ outline2_pad 4 notationWord ^ name ^ " " ^ form ^ "   " ^
+                            outline_comment_text (term_to_unicode t) ^ "\n")
      else "           " ^ term_to_unicode st ^ "\n")) rows);
 
 fun outline2_html rows : string =
@@ -981,9 +983,9 @@ fun outline2_html rows : string =
     (if kind = symbolWord then
        (case outline2_notation name st of
           NONE => ""
-        | SOME t => htSpanA [htAttr "class" "ol-num"] (outline2_pad 9 "") ^
+        | SOME (t, form) => htSpanA [htAttr "class" "ol-num"] (outline2_pad 9 "") ^
                     htSpanA [htAttr "class" "ol-kind ol-Notation"] (outline2_pad 4 notationWord) ^
-                    html_escape name ^ "   " ^ linked_term false (fn () => term_to_unicode t) ^ "\n")
+                    html_escape (name ^ " " ^ form) ^ "   " ^ linked_term false (fn () => term_to_unicode t) ^ "\n")
      else "           " ^ linked_term false (fn () => term_to_unicode st) ^ "\n" ^
           (if outline2_base_kind kind = "Thm" then outline_proof_line "           " (References.proofPage name) else ""))) rows);
 
@@ -1113,12 +1115,19 @@ fun obt_proof (th: VerifiedTheorems.TheoremRecord) : string option =
       else case References.lookup word of
                SOME d => htAA [htAttr "class" "sym-link", htAttr "href" (References.declarationHref d)] (html_escape word)
              | NONE => html_escape word
+    (* the symbols of tools/view_obt.py *)
+    fun symbol word = case word of
+        "fn" => g_greek_small_lamda | "Forall" => g_for_all | "Exists" => s_exis | "And" => s_and
+      | "Pi" => g_greek_cap_pi | "Sigma" => g_greek_cap_sigma | _ => ""
+    val link = fn word => if symbol word = "" then link word else symbol word
+    val marks = str_replace "=>" g_rightwards_double_arrow o str_replace "->" g_rightwards_arrow
+                o str_replace "*" g_multiplication_sign
     fun html rest =
       if Substring.isEmpty rest then []
       else let val (word, rest) = Substring.splitl isWord rest
                val (other, rest) = Substring.splitl (not o isWord) rest
            in (if Substring.isEmpty word then "" else link (Substring.string word)) ^
-              html_escape (Substring.string other) :: html rest end
+              html_escape (marks (Substring.string other)) :: html rest end
   in if size text > obt_proof_limit then NONE else SOME (String.concat (html (Substring.full text))) end
   handle TermToObt.NotTranslated _ => NONE | DependentTypeChecker.TypeError _ => NONE;
 
@@ -1216,14 +1225,20 @@ fun prepare_dependent_outline tree =
       case target of SOME name => if present name then SOME name else NONE
         | NONE => case List.find (fn (s, n) => s = slug andalso present n) formers of
                     SOME (_, n) => SOME n | NONE => NONE
+    (* the notations that do not belong to one constant *)
+    fun referenceForm slug = case slug of
+        "mktd3-application" => " " ^ notation_form (NfMixfix "_ _")
+      | "exists-binder" => " " ^ notation_form (NfBinder s_exis)
+      | "lambda-binder" => " " ^ notation_form (NfBinder g_greek_small_lamda)
+      | _ => ""
     fun referenceRow kind (slug, title, page) =
       let val num = outline2_pad 9 ""
       in OlItem ({name = slug, kind = kind,
         html = htSpanA [htAttr "class" "ol-num"] num ^
                htSpanA [htAttr "class" ("ol-kind ol-" ^ kind)] (kind ^ " ") ^
                htAA [htAttr "class" "ol-name", htAttr "href" page] (html_escape slug) ^
-               "   " ^ outline_comment_html title ^ "\n",
-        text = num ^ kind ^ " " ^ slug ^ "   " ^ outline_comment_text title ^ "\n"}, []) end
+               html_escape (referenceForm slug) ^ "   " ^ outline_comment_html title ^ "\n",
+        text = num ^ kind ^ " " ^ slug ^ referenceForm slug ^ "   " ^ outline_comment_text title ^ "\n"}, []) end
     val notations = ("mktd3-application", "Function application", legacy "mktd3-application", NONE) ::
       List.map (fn {href, title, target, ...} => (slugOf href, title, href, target)) (#notation index)
     val active = List.filter (fn (s, _, page, _) => used (legacy s) orelse used page) notations

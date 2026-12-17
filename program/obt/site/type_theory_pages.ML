@@ -45,7 +45,7 @@ local
     (if binds ty then "(" ^ shown_term ty ^ ")" else shown_term ty)
   fun rule_text ({ premises, subject, other, ty } : Rule) =
     (if List.null premises then "" else commas (List.map premise premises) ^ " " ^ s_derives ^ " ") ^
-    typing (shown_term subject ^ (case other of NONE => "" | SOME u => " = " ^ shown_term u)) ty
+    typing (shown_term subject ^ (case other of NONE => "" | SOME u => " " ^ s_def_eqv ^ " " ^ shown_term u)) ty
 
   (* A rule is named by the symbol it is about. (A : S) |- A : type has no symbol. *)
   fun rule_name (section, rule as { subject, ... } : Rule) =

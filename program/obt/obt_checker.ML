@@ -453,7 +453,7 @@ struct
     case (List.rev premises, subject, other) of
         ({ name, params = [], ty = s } :: earlier, Meta (m, []), NONE) =>
           (* ps (P : S) |- P : type *)
-          if name = m andalso same ty isType andalso section = "Formation" andalso not (same s isType) then
+          if name = m andalso same ty isType andalso section = "Elimination" andalso not (same s isType) then
             (ignore (declarePremises theory premises);
              case List.filter (fn n => not (List.exists (fn k => k = n) (metas s))) (List.map #name earlier) of
                  [] => { typings = typings, equations = equations, theorems = theorems,
@@ -529,10 +529,11 @@ struct
         | go n (#":" :: #"=" :: cs) = (Mark ":=", n) :: go n cs
         | go n (#"-" :: #">" :: cs) = (Mark "->", n) :: go n cs
         | go n (#"=" :: #">" :: cs) = (Mark "=>", n) :: go n cs
+        | go n (#"=" :: #"C" :: #"O" :: #"M" :: #"P" :: #"=" :: cs) = (Mark "=COMP=", n) :: go n cs
         | go n (#"|" :: #"-" :: cs) = (Mark "|-", n) :: go n cs
         | go n (c :: cs) =
             if Char.isSpace c then go n cs
-            else if Char.contains "():;.*=" c then (Mark (String.str c), n) :: go n cs
+            else if Char.contains "():;.*" c then (Mark (String.str c), n) :: go n cs
             else if isName c then
               let val (w, rest) = word [] (c :: cs)
               in (if List.all Char.isDigit (String.explode w) then Num (valOf (Int.fromString w)) else Word w, n) :: go n rest end
@@ -682,7 +683,7 @@ struct
           val (ps, names') = premises names
           val _ = if null ps then () else mark "|-"
           val t = term names'
-          val other = if peek () = SOME (Mark "=") then (advance (); SOME (term names')) else NONE
+          val other = if peek () = SOME (Mark "=COMP=") then (advance (); SOME (term names')) else NONE
           val _ = mark ":"
           val a = term names'
           val _ = mark ";"

@@ -27,8 +27,8 @@ Layout:
   `mktd1_outline.ML`, `write_outline`);
 - a symbol (kind Symb, formerly Con) is declared with its type at the metalevel
   (`Symb In : Class × Class → Fm`; MKTD3 `Symb In : Class → Class → Prop`); its notation, if
-  any, is the separate command after it (`Notation In   x ∈ y`; in MKTD3 the printer's output
-  for the symbol applied to variables); explanations and notes are comments, starting with `#`,
+  any, is the separate command after it (`Notation In infix "∈"`; the forms are in NOTATION.txt, section 6;
+  in MKTD3 the form is read off the printer's output for the symbol applied to variables, which follows as an example); explanations and notes are comments, starting with `#`,
   shown in the colour halfway between the outline's green and gray;
 - nested sections are indented by 2 characters, with a line on the left; the lemmas proved for an
   entry are indented by the width of the number column (7 `ch`), so they start under the entry's kind

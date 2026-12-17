@@ -31,7 +31,7 @@ End ;
 """
 POLY = """Type poly
   Elimination (A : type) (x : A) |- (f x) : A ;
-  Computation (n : Nat) |- (f n) = 0 : Nat ;
+  Computation (n : Nat) |- (f n) =COMP= 0 : Nat ;
 End ;
 """
 
@@ -52,36 +52,36 @@ CASES = {
     "theorem_is_used": (
         "Thm id : (Pi (x : Nat) -> Nat) := (fn (x : Nat) => x) ; Thm two : Nat := (id 2) ;", ["", ""]),
     "elements_of_a_type_are_types": (
-        "Type Prop Formation Prop : type ; (P : Prop) |- P : type ; True : Prop ; Introduction yes : True ; End ;"
+        "Type Prop Formation Prop : type ; True : Prop ; Elimination (P : Prop) |- P : type ; Introduction yes : True ; End ;"
         " Thm t : True := yes ; Axm a : True ; Thm u : (Id True a a) := (refl a) ; Axm b : yes ;",
         ["", "", "", "", "", "", "", "not a type"]),
     "type_is_not_a_term": ("Thm t : type := Nat ; Thm u : (Id type Nat Nat) := (refl Nat) ;", ["type", "type"]),
     "an_element_is_not_a_type": ("Thm t : Nat := T ;", ["of the form type, expected Nat"]),
     "computes_for_ever": (
-        "Type lp Introduction (n : Nat) |- (lp n) : Nat ; Computation (n : Nat) |- (lp n) = (lp (succ n)) : Nat ; End ;"
+        "Type lp Introduction (n : Nat) |- (lp n) : Nat ; Computation (n : Nat) |- (lp n) =COMP= (lp (succ n)) : Nat ; End ;"
         " Thm t : (Id Nat (lp 0) 0) := (refl 0) ;", ["", "", "gave up"]),
     "theorem_named_as_symbol": ("Thm refl : Nat := 0 ;", ["already has rules"]),
     "symbol_named_as_theorem": ("Thm c : Nat := 0 ; Type D Introduction c : T ; End ;", ["", "already a theorem"]),
     "premise_not_a_type": ("Type B Formation (x : 0) |- (B x) : type ; End ;", ["not a type"]),
     "premise_twice": ("Type B Formation (x : Nat) (x : T) |- (B x) : type ; End ;", ["declared twice"]),
-    "sides_of_two_types": ("Type B Computation (succ 0) = tt : Nat ; End ;", ["expected"]),
+    "sides_of_two_types": ("Type B Computation (succ 0) =COMP= tt : Nat ; End ;", ["expected"]),
     "right_side_not_determined": (
-        "Type B Introduction c : Nat ; Computation (n : Nat) |- c = n : Nat ; End ;", ["", "does not determine"]),
+        "Type B Introduction c : Nat ; Computation (n : Nat) |- c =COMP= n : Nat ; End ;", ["", "does not determine"]),
     "unknown_name": ("Thm t : Nat := zero ;", ["no rule"]),
     "universes": (
-        "Type U Formation (n : Nat) |- (U n) : type ; (n : Nat) (A : (U n)) |- A : type ; (n : Nat) |- (U n) : (U (succ n)) ;"
-        " Introduction t : (U 0) ; s : t ; End ; Thm a : t := s ; Thm b : s := s ; Thm c : (U 1) := (U 0) ; Thm d : (U 0) := (U 0) ;",
+        "Type U Formation (n : Nat) |- (U n) : type ; (n : Nat) |- (U n) : (U (succ n)) ;"
+        " Elimination (n : Nat) (A : (U n)) |- A : type ; Introduction t : (U 0) ; s : t ; End ; Thm a : t := s ; Thm b : s := s ; Thm c : (U 1) := (U 0) ; Thm d : (U 0) := (U 0) ;",
         ["", "", "", "", "", "", "not a type", "", "expected (U 0)"]),
     "universe_not_determined": (
-        "Type U Formation U : type ; (n : Nat) (A : U) |- A : type ; End ;", ["", "does not determine"]),
+        "Type U Formation U : type ; Elimination (n : Nat) (A : U) |- A : type ; End ;", ["", "does not determine"]),
     "type_of_a_rule_computes": (
         "Type U Formation (n : Nat) |- (U n) : type ; End ;"
-        " Type k Elimination (n : Nat) |- (k n) : Nat ; Computation (n : Nat) |- (k n) = 0 : Nat ; End ;"
+        " Type k Elimination (n : Nat) |- (k n) : Nat ; Computation (n : Nat) |- (k n) =COMP= 0 : Nat ; End ;"
         " Type e Introduction (n : Nat) |- (e n) : (U (k n)) ; End ;"
         " Thm a : (U 0) := (e 2) ; Thm b : (U 1) := (e 2) ;", ["", "", "", "", "", "expected"]),
     "only_some_sections": ("Type E Formation E : type ; End ;", [""]),
 }
-SYNTAX = ["Type Nat Formation Nat : T", "Thm t : Nat = 0 ;", "Type N Introduction 0 = 0 : N ; End ;",
+SYNTAX = ["Type Nat Formation Nat : T", "Thm t : Nat = 0 ;", "Type N Introduction 0 =COMP= 0 : N ; End ;",
           "Thm t : Nat := 0 ; Thm t : Nat := 0 ;", "Thm t : Nat := $ ;"]
 
 
@@ -124,7 +124,7 @@ class TestChecker(unittest.TestCase):
 
 
 RUSSELL = """
-Type Prop Formation Prop : type ; False : Prop ; (P : Prop) |- P : type ; End ;
+Type Prop Formation Prop : type ; False : Prop ; Elimination (P : Prop) |- P : type ; End ;
 Type Implies (A : Prop) (B : Prop)
   Formation (Implies A B) : Prop ;
   Introduction (b(x : A) : B) |- (assume A (x. (b x))) : (Implies A B) ;
@@ -134,7 +134,7 @@ Type Class
   Formation Class : type ;
   Elimination (x : Class) (y : Class) |- (In x y) : Prop ;
   Introduction R : Class ;
-  Computation (x : Class) |- (In x R) = (Implies (In x x) False) : Prop ;
+  Computation (x : Class) |- (In x R) =COMP= (Implies (In x x) False) : Prop ;
 End ;
 Thm unfolds : (Implies (In R R) (Implies (In R R) False)) := (assume (In R R) (h. h)) ;
 Thm other : (Implies (In R R) (In R R)) := (assume False (h. h)) ;
@@ -248,26 +248,34 @@ class TestForallAndPi(unittest.TestCase):
 
     # name -> (theorem, accepted)
     CASES = {
-        "forall_is_a_proposition": ("Prop := (Forall (P : Prop) -> P)", True),
-        "pi_is_not_a_proposition": ("Prop := (Pi (P : Prop) -> P)", False),
-        "forall_needs_propositions": ("Prop := (Forall (x : Class) -> Class)", False),
-        "and_of_propositions": ("(Pi (P : Prop) -> Prop) := (fn (P : Prop) => (And (h : P) * P))", True),
-        "sigma_is_not_a_proposition": ("(Pi (P : Prop) -> Prop) := (fn (P : Prop) => (Sigma (h : P) * P))", False),
-        "and_needs_propositions": ("Prop := (And (x : Class) * (Forall (P : Prop) -> P))", False),
+        "forall_is_a_proposition": ("prop := (Forall (P : prop) -> P)", True),
+        "pi_is_not_a_proposition": ("prop := (Pi (P : prop) -> P)", False),
+        "forall_needs_propositions": ("prop := (Forall (x : Class) -> Class)", False),
+        "and_of_propositions": ("(Pi (P : prop) -> prop) := (fn (P : prop) => (And (h : P) * P))", True),
+        "sigma_is_not_a_proposition": ("(Pi (P : prop) -> prop) := (fn (P : prop) => (Sigma (h : P) * P))", False),
+        "and_needs_propositions": ("prop := (And (x : Class) * (Forall (P : prop) -> P))", False),
+        "exists_is_a_proposition": ("prop := (Exists (x : Class) * (Forall (P : prop) -> P))", True),
+        "exists_from_a_witness": (
+            "(Forall (Q : (Pi (x : Class) -> prop)) -> (Forall (a : Class) -> (Forall (h : (Q a)) -> (Exists (x : Class) * (Q x)))))"
+            " := (fn (Q : (Pi (x : Class) -> prop)) => (fn (a : Class) => (fn (h : (Q a)) =>"
+            " (fn (C : prop) => (fn (k : (Forall (x : Class) -> (Forall (h : (Q x)) -> C))) => (k a h))))))", True),
+        "exists_gives_no_witness": (
+            "(Pi (e : (Exists (x : Class) * (Forall (P : prop) -> P))) -> Class)"
+            " := (fn (e : (Exists (x : Class) * (Forall (P : prop) -> P))) => (fst e))", False),
         "pairs_of_classes": ("(Pi (x : Class) -> (Sigma (y : Class) * Class)) := (fn (x : Class) => (pair (y. Class) x x))", True),
-        "a_proof_of_and": ("(Forall (P : Prop) -> (Forall (h : P) -> (And (k : P) * P)))"
-                           " := (fn (P : Prop) => (fn (h : P) => (pair (k. P) h h)))", True),
-        "a_proof_is_a_function": ("(Forall (P : Prop) -> (Forall (h : P) -> P)) := (fn (P : Prop) => (fn (h : P) => h))", True),
+        "a_proof_of_and": ("(Forall (P : prop) -> (Forall (h : P) -> (And (k : P) * P)))"
+                           " := (fn (P : prop) => (fn (h : P) => (pair (k. P) h h)))", True),
+        "a_proof_is_a_function": ("(Forall (P : prop) -> (Forall (h : P) -> P)) := (fn (P : prop) => (fn (h : P) => h))", True),
         "a_function_into_a_type": ("(Pi (x : Class) -> Class) := (fn (x : Class) => x)", True),
         "an_applied_proof": (
-            "(Forall (P : Prop) -> (Forall (h : P) -> P))"
-            " := (fn (P : Prop) => (fn (h : P) => ((fn (k : P) => k) h)))", True),
+            "(Forall (P : prop) -> (Forall (h : P) -> P))"
+            " := (fn (P : prop) => (fn (h : P) => ((fn (k : P) => k) h)))", True),
         "an_applied_predicate": (
-            "(Forall (A : (Pi (x : Class) -> Prop)) -> (Forall (x : Class) -> (Forall (h : (A x)) -> (A x))))"
-            " := (fn (A : (Pi (x : Class) -> Prop)) => (fn (x : Class) => (fn (h : (A x)) => h)))", True),
+            "(Forall (A : (Pi (x : Class) -> prop)) -> (Forall (x : Class) -> (Forall (h : (A x)) -> (A x))))"
+            " := (fn (A : (Pi (x : Class) -> prop)) => (fn (x : Class) => (fn (h : (A x)) => h)))", True),
         "a_proof_does_not_have_a_pi_type_by_another_name": (
-            "(Forall (P : Prop) -> (Forall (f : (Forall (h : P) -> P)) -> (Pi (h : P) -> P)))"
-            " := (fn (P : Prop) => (fn (f : (Forall (h : P) -> P)) => f))", False),
+            "(Forall (P : prop) -> (Forall (f : (Forall (h : P) -> P)) -> (Pi (h : P) -> P)))"
+            " := (fn (P : prop) => (fn (f : (Forall (h : P) -> P)) => f))", False),
     }
 
     def test_cases(self):
@@ -328,25 +336,27 @@ class TestViewer(unittest.TestCase):
         self.assertNotIn("\033", view_obt.terminal(lines, False, True))
 
     def test_fragments_are_the_text_of_the_file(self):
-        """Pages of systems with a theory file show the rules and the proofs exactly as written."""
+        """Pages of systems with a theory file show the rules and the proofs as written, with symbols."""
         for name in ("zfct", "rocq", "lean", "types"):
             path = os.path.join(REPO_DIR, "program", "obt", name + ".obt")
             with open(path, encoding="utf-8") as f, tempfile.TemporaryDirectory() as out:
                 source = f.read()
+                words = {symbol: word for word, symbol in view_obt.SYMBOLS.items()}
                 view_obt.fragments(source, out)
                 shown = {}
                 for file in os.listdir(out):
                     with open(os.path.join(out, file), encoding="utf-8") as g:
-                        shown[file[:-5]] = html.unescape(re.sub(r"<[^>]+>", "", g.read()))
+                        text = html.unescape(re.sub(r"<[^>]+>", "", g.read()))
+                        shown[file[:-5]] = re.sub("|".join(words), lambda m: words[m[0]], text)
             rules = shown.pop("rules")
             self.assertEqual(re.findall(r"^Type \S+", rules, re.M), re.findall(r"^Type \S+", source, re.M))
             self.assertNotRegex(rules, r"(?m)^(Thm|Axm) ")
             for block in rules.strip().split("\n\n"):
                 self.assertIn(block, source)
             self.assertEqual(sorted(shown), sorted("Thm_" + n for n in re.findall(r"^Thm (\S+)", source, re.M)))
-            words = lambda s: " ".join(s.split())
+            one_line = lambda s: " ".join(s.split())
             for proof in shown.values():
-                self.assertIn(":= " + words(proof) + " ;", words(source))
+                self.assertIn(":= " + one_line(proof) + " ;", one_line(source))
 
     def test_command(self):
         run = [sys.executable, os.path.join(REPO_DIR, "obelisk_cli.py"), "view"]

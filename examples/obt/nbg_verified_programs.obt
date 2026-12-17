@@ -6,11 +6,12 @@
 
 # ---- types ----
 
-# A proposition is a type; its elements are its proofs.
-Type Prop
+# An element of prop is a type; its elements are its proofs.
+Type prop
   Formation
-    Prop : type ;
-    (P : Prop) |- P : type ;
+    prop : type ;
+  Elimination
+    (P : prop) |- P : type ;
 End ;
 
 Type Class
@@ -21,9 +22,9 @@ End ;
 # for all, implies: B is a family of propositions.
 # Forall stands before Pi: every proposition is a type, so the rules of Pi also fit a function whose
 # values are proofs. The checker takes the first rules that fit, and these give it the type Forall.
-Type Forall (A : type) (B(x : A) : Prop)
+Type Forall (A : type) (B(x : A) : prop)
   Formation
-    (Forall (x : A) -> (B x)) : Prop ;
+    (Forall (x : A) -> (B x)) : prop ;
   Introduction
     (b(x : A) : (B x))
       |- (fn (x : A) => (b x)) : (Forall (x : A) -> (B x)) ;
@@ -32,10 +33,10 @@ Type Forall (A : type) (B(x : A) : Prop)
       |- (f a) : (B a) ;
   Computation
     (b(x : A) : (B x)) (a : A)
-      |- ((fn (x : A) => (b x)) a) = (b a) : (B a) ;
+      |- ((fn (x : A) => (b x)) a) =COMP= (b a) : (B a) ;
   Uniqueness
     (f : (Forall (x : A) -> (B x)))
-      |- (fn (x : A) => (f x)) = f : (Forall (x : A) -> (B x)) ;
+      |- (fn (x : A) => (f x)) =COMP= f : (Forall (x : A) -> (B x)) ;
 End ;
 
 # functions: B is a family of types
@@ -50,16 +51,16 @@ Type Pi (A : type) (B(x : A) : type)
       |- (f a) : (B a) ;
   Computation
     (b(x : A) : (B x)) (a : A)
-      |- ((fn (x : A) => (b x)) a) = (b a) : (B a) ;
+      |- ((fn (x : A) => (b x)) a) =COMP= (b a) : (B a) ;
   Uniqueness
     (f : (Pi (x : A) -> (B x)))
-      |- (fn (x : A) => (f x)) = f : (Pi (x : A) -> (B x)) ;
+      |- (fn (x : A) => (f x)) =COMP= f : (Pi (x : A) -> (B x)) ;
 End ;
 
 # and: both parts are propositions. And stands before Sigma, as Forall before Pi.
-Type And (A : Prop) (B(x : A) : Prop)
+Type And (A : prop) (B(x : A) : prop)
   Formation
-    (And (x : A) * (B x)) : Prop ;
+    (And (x : A) * (B x)) : prop ;
   Introduction
     (a : A) (b : (B a))
       |- (pair (x. (B x)) a b) : (And (x : A) * (B x)) ;
@@ -67,22 +68,34 @@ Type And (A : Prop) (B(x : A) : Prop)
     (p : (And (x : A) * (B x))) |- (fst p) : A ;
     (p : (And (x : A) * (B x))) |- (snd p) : (B (fst p)) ;
   Computation
-    (a : A) (b : (B a)) |- (fst (pair (x. (B x)) a b)) = a : A ;
-    (a : A) (b : (B a)) |- (snd (pair (x. (B x)) a b)) = b : (B a) ;
+    (a : A) (b : (B a)) |- (fst (pair (x. (B x)) a b)) =COMP= a : A ;
+    (a : A) (b : (B a)) |- (snd (pair (x. (B x)) a b)) =COMP= b : (B a) ;
+End ;
+
+# there is: A is a type, B a family of propositions. An element of Exists is not a pair: from a proof
+# follow only the propositions that follow from every x with a proof of (B x). With fst into A it
+# would make the rules inconsistent. The kernel defines it by the computation rule; the rules to
+# introduce and to eliminate follow from that: they are those of Forall.
+Type Exists (A : type) (B(x : A) : prop)
+  Formation
+    (Exists (x : A) * (B x)) : prop ;
+  Computation
+    (Exists (x : A) * (B x))
+      =COMP= (Forall (C : prop) -> (Forall (k : (Forall (x : A) -> (Forall (h : (B x)) -> C))) -> C)) : prop ;
 End ;
 
 # equality
 Type Id (A : type)
   Formation
-    (x : A) (y : A) |- (Id A x y) : Prop ;
+    (x : A) (y : A) |- (Id A x y) : prop ;
   Introduction
     (x : A) |- (refl x) : (Id A x x) ;
   Elimination
-    (P(z : A) : Prop) (x : A) (y : A) (e : (Id A x y)) (p : (P x))
+    (P(z : A) : prop) (x : A) (y : A) (e : (Id A x y)) (p : (P x))
       |- (transport A (z. (P z)) x y e p) : (P y) ;
   Computation
-    (P(z : A) : Prop) (x : A) (p : (P x))
-      |- (transport A (z. (P z)) x x (refl x) p) = p : (P x) ;
+    (P(z : A) : prop) (x : A) (p : (P x))
+      |- (transport A (z. (P z)) x x (refl x) p) =COMP= p : (P x) ;
 End ;
 
 # ---- propositions, classes and axioms ----
@@ -90,47 +103,46 @@ End ;
 Type In
   Formation
     (A : Class) (B : Class)
-      |- (In A B) : Prop ;
+      |- (In A B) : prop ;
 End ;
 
 Type Set
   Formation
     (A : Class)
-      |- (Set A) : Prop ;
+      |- (Set A) : prop ;
   Computation
     (A : Class)
       |- (Set A)
-         = (Forall (C : Prop) ->
-             (Forall (_ : (Forall (Y : Class) -> (Forall (_ : (In A Y)) -> C))) -> C)) : Prop ;
+         =COMP= (Exists (Y : Class) * (In A Y)) : prop ;
 End ;
 
 Type Kappa
   Introduction
-    (A : (Pi (_ : Class) -> Prop))
+    (A : (Pi (_ : Class) -> prop))
       |- (Kappa A) : Class ;
   Computation
-    (z : Class) (A : (Pi (_ : Class) -> Prop))
+    (z : Class) (A : (Pi (_ : Class) -> prop))
       |- (In z (Kappa A))
-         = (And (_ : (Set z)) * (A z)) : Prop ;
+         =COMP= (And (_ : (Set z)) * (A z)) : prop ;
 End ;
 
 Type False
   Formation
-    False : Prop ;
+    False : prop ;
   Computation
     False
-         = (Forall (P : Prop) -> P) : Prop ;
+         =COMP= (Forall (P : prop) -> P) : prop ;
 End ;
 
 Axm pst_false_elim :
-  (Forall (P : Prop) -> (Forall (_ : False) -> P)) ;
+  (Forall (P : prop) -> (Forall (_ : False) -> P)) ;
 
 Type True
   Formation
-    True : Prop ;
+    True : prop ;
   Computation
     True
-         = (Forall (P : Prop) -> (Forall (_ : P) -> P)) : Prop ;
+         =COMP= (Forall (P : prop) -> (Forall (_ : P) -> P)) : prop ;
 End ;
 
 Type BinUnion
@@ -140,9 +152,9 @@ Type BinUnion
   Computation
     (z : Class) (A : Class) (B : Class)
       |- (In z (BinUnion A B))
-         = (Forall (C : Prop) ->
-             (Forall (_ : (Forall (_ : (In z A)) -> C)) ->
-               (Forall (_ : (Forall (_ : (In z B)) -> C)) -> C))) : Prop ;
+         =COMP= (Forall (C : prop) ->
+                  (Forall (_ : (Forall (_ : (In z A)) -> C)) ->
+                    (Forall (_ : (Forall (_ : (In z B)) -> C)) -> C))) : prop ;
 End ;
 
 Type Singleton
@@ -152,7 +164,7 @@ Type Singleton
   Computation
     (z : Class) (A : Class)
       |- (In z (Singleton A))
-         = (And (_ : (Set A)) * (Id Class z A)) : Prop ;
+         =COMP= (And (_ : (Set A)) * (Id Class z A)) : prop ;
 End ;
 
 Type UPair
@@ -162,10 +174,10 @@ Type UPair
   Computation
     (z : Class) (A : Class) (B : Class)
       |- (In z (UPair A B))
-         = (And (_ : (Set z)) *
-             (Forall (C : Prop) ->
-               (Forall (_ : (Forall (_ : (Id Class z A)) -> C)) ->
-                 (Forall (_ : (Forall (_ : (Id Class z B)) -> C)) -> C)))) : Prop ;
+         =COMP= (And (_ : (Set z)) *
+                  (Forall (C : prop) ->
+                    (Forall (_ : (Forall (_ : (Id Class z A)) -> C)) ->
+                      (Forall (_ : (Forall (_ : (Id Class z B)) -> C)) -> C)))) : prop ;
 End ;
 
 Type EmptySet
@@ -173,7 +185,7 @@ Type EmptySet
     EmptySet : Class ;
   Computation
     EmptySet
-         = (Kappa (fn (_ : Class) => False)) : Class ;
+         =COMP= (Kappa (fn (_ : Class) => False)) : Class ;
 End ;
 
 Type TaggedElement
@@ -183,7 +195,7 @@ Type TaggedElement
   Computation
     (A : Class) (B : Class)
       |- (TaggedElement A B)
-         = (UPair (Singleton (Singleton (Singleton A))) B) : Class ;
+         =COMP= (UPair (Singleton (Singleton (Singleton A))) B) : Class ;
 End ;
 
 Type Mark
@@ -193,15 +205,10 @@ Type Mark
   Computation
     (A : Class) (B : Class)
       |- (Mark A B)
-         = (BinUnion (Singleton (UPair EmptySet B))
-             (Kappa
-               (fn (z : Class) =>
-                 (Forall (C : Prop) ->
-                   (Forall (_ : (Forall (a : Class) ->
-                                  (Forall (_ : (And (_ : (In a A)) *
-                                                 (Id Class z (TaggedElement a B)))) ->
-                                    C))) ->
-                     C))))) : Class ;
+         =COMP= (BinUnion (Singleton (UPair EmptySet B))
+                  (Kappa
+                    (fn (z : Class) =>
+                      (Exists (a : Class) * (And (_ : (In a A)) * (Id Class z (TaggedElement a B))))))) : Class ;
 End ;
 
 Type set1
@@ -209,7 +216,7 @@ Type set1
     set1 : Class ;
   Computation
     set1
-         = (Singleton EmptySet) : Class ;
+         =COMP= (Singleton EmptySet) : Class ;
 End ;
 
 Type set2
@@ -217,7 +224,7 @@ Type set2
     set2 : Class ;
   Computation
     set2
-         = (UPair EmptySet set1) : Class ;
+         =COMP= (UPair EmptySet set1) : Class ;
 End ;
 
 Type DOPair
@@ -227,7 +234,7 @@ Type DOPair
   Computation
     (A : Class) (B : Class)
       |- (DOPair A B)
-         = (BinUnion (Mark A set1) (Mark B set2)) : Class ;
+         =COMP= (BinUnion (Mark A set1) (Mark B set2)) : Class ;
 End ;
 
 Type pr
@@ -237,7 +244,7 @@ Type pr
   Computation
     (A : Class) (B : Class)
       |- (pr A B)
-         = (Kappa (fn (a : Class) => (In (TaggedElement a A) B))) : Class ;
+         =COMP= (Kappa (fn (a : Class) => (In (TaggedElement a A) B))) : Class ;
 End ;
 
 Type DunaevPr1
@@ -247,7 +254,7 @@ Type DunaevPr1
   Computation
     (A : Class)
       |- (DunaevPr1 A)
-         = (pr set1 A) : Class ;
+         =COMP= (pr set1 A) : Class ;
 End ;
 
 Type DunaevPr2
@@ -257,7 +264,7 @@ Type DunaevPr2
   Computation
     (A : Class)
       |- (DunaevPr2 A)
-         = (pr set2 A) : Class ;
+         =COMP= (pr set2 A) : Class ;
 End ;
 
 Axm pst_dunaev_pr1 :
@@ -269,11 +276,11 @@ Axm pst_dunaev_pr2 :
 Type Subset
   Formation
     (A : Class) (B : Class)
-      |- (Subset A B) : Prop ;
+      |- (Subset A B) : prop ;
   Computation
     (A : Class) (B : Class)
       |- (Subset A B)
-         = (Forall (z : Class) -> (Forall (_ : (In z A)) -> (In z B))) : Prop ;
+         =COMP= (Forall (z : Class) -> (Forall (_ : (In z A)) -> (In z B))) : prop ;
 End ;
 
 Type Dom
@@ -283,9 +290,7 @@ Type Dom
   Computation
     (z : Class) (A : Class)
       |- (In z (Dom A))
-         = (And (_ : (Set z)) *
-             (Forall (C : Prop) ->
-               (Forall (_ : (Forall (y : Class) -> (Forall (_ : (In (DOPair z y) A)) -> C))) -> C))) : Prop ;
+         =COMP= (And (_ : (Set z)) * (Exists (y : Class) * (In (DOPair z y) A))) : prop ;
 End ;
 
 Type ValOf
@@ -295,25 +300,16 @@ Type ValOf
   Computation
     (z : Class) (A : Class) (B : Class)
       |- (In z (ValOf A B))
-         = (And (_ : (Set z)) *
-             (Forall (C : Prop) ->
-               (Forall (_ : (Forall (_ : (Forall (C1 : Prop) ->
-                                           (Forall (_ : (Forall (s : Class) ->
-                                                          (Forall (_ : (And (_ : (In (DOPair B s) A)) *
-                                                                         (In z s))) ->
-                                                            C1))) ->
-                                             C1))) ->
-                              C)) ->
-                 (Forall (_ : (Forall (_ : (Forall (_ : (Forall (C1 : Prop) ->
-                                                          (Forall (_ : (Forall (s : Class) ->
-                                                                         (Forall (_ : (In
-                                                                                        (DOPair B s)
-                                                                                        A)) ->
-                                                                           C1))) ->
-                                                            C1))) ->
-                                             False)) ->
-                                C)) ->
-                   C)))) : Prop ;
+         =COMP= (And (_ : (Set z)) *
+                  (Forall (C : prop) ->
+                    (Forall (_ : (Forall (_ : (Exists (s : Class) *
+                                                (And (_ : (In (DOPair B s) A)) * (In z s)))) ->
+                                   C)) ->
+                      (Forall (_ : (Forall (_ : (Forall (_ : (Exists (s : Class) *
+                                                               (In (DOPair B s) A))) ->
+                                                  False)) ->
+                                     C)) ->
+                        C)))) : prop ;
 End ;
 
 # ---- theorems ----
@@ -338,7 +334,7 @@ Thm universal_class_characterization :
        (pair
          (_. (Forall (_ : (Set z)) -> (In z (Kappa (fn (_ : Class) => True)))))
          (fn (hIn : (In z (Kappa (fn (_ : Class) => True)))) => (fst hIn))
-         (fn (hSet : (Set z)) => (pair (_. True) hSet (fn (P : Prop) => (fn (h : P) => h)))))) ;
+         (fn (hSet : (Set z)) => (pair (_. True) hSet (fn (P : prop) => (fn (h : P) => h)))))) ;
 
 Thm russell_class_is_not_a_set :
   (Forall (_ : (Set (Kappa (fn (x : Class) => (Forall (_ : (In x x)) -> False))))) -> False)
@@ -388,25 +384,25 @@ Thm binary_union_comm :
         (And (_ : (Forall (_ : (In z
                                  (Kappa
                                    (fn (x : Class) =>
-                                     (Forall (C : Prop) ->
+                                     (Forall (C : prop) ->
                                        (Forall (_ : (Forall (_ : (In x A)) -> C)) ->
                                          (Forall (_ : (Forall (_ : (In x B)) -> C)) -> C))))))) ->
                     (In z
                       (Kappa
                         (fn (x : Class) =>
-                          (Forall (C : Prop) ->
+                          (Forall (C : prop) ->
                             (Forall (_ : (Forall (_ : (In x B)) -> C)) ->
                               (Forall (_ : (Forall (_ : (In x A)) -> C)) -> C)))))))) *
           (Forall (_ : (In z
                          (Kappa
                            (fn (x : Class) =>
-                             (Forall (C : Prop) ->
+                             (Forall (C : prop) ->
                                (Forall (_ : (Forall (_ : (In x B)) -> C)) ->
                                  (Forall (_ : (Forall (_ : (In x A)) -> C)) -> C))))))) ->
             (In z
               (Kappa
                 (fn (x : Class) =>
-                  (Forall (C : Prop) ->
+                  (Forall (C : prop) ->
                     (Forall (_ : (Forall (_ : (In x A)) -> C)) ->
                       (Forall (_ : (Forall (_ : (In x B)) -> C)) -> C)))))))))))
   := (fn (A : Class) =>
@@ -417,61 +413,61 @@ Thm binary_union_comm :
                (Forall (_ : (In z
                               (Kappa
                                 (fn (x : Class) =>
-                                  (Forall (C : Prop) ->
+                                  (Forall (C : prop) ->
                                     (Forall (_ : (Forall (_ : (In x B)) -> C)) ->
                                       (Forall (_ : (Forall (_ : (In x A)) -> C)) -> C))))))) ->
                  (In z
                    (Kappa
                      (fn (x : Class) =>
-                       (Forall (C : Prop) ->
+                       (Forall (C : prop) ->
                          (Forall (_ : (Forall (_ : (In x A)) -> C)) ->
                            (Forall (_ : (Forall (_ : (In x B)) -> C)) -> C))))))))
              (fn (hIn : (In z
                           (Kappa
                             (fn (x : Class) =>
-                              (Forall (C : Prop) ->
+                              (Forall (C : prop) ->
                                 (Forall (_ : (Forall (_ : (In x A)) -> C)) ->
                                   (Forall (_ : (Forall (_ : (In x B)) -> C)) -> C))))))) =>
                (pair
                  (_.
-                   (Forall (C : Prop) ->
+                   (Forall (C : prop) ->
                      (Forall (_ : (Forall (_ : (In z B)) -> C)) ->
                        (Forall (_ : (Forall (_ : (In z A)) -> C)) -> C))))
                  (fst hIn)
                  ((snd hIn)
-                   (Forall (C : Prop) ->
+                   (Forall (C : prop) ->
                      (Forall (_ : (Forall (_ : (In z B)) -> C)) ->
                        (Forall (_ : (Forall (_ : (In z A)) -> C)) -> C)))
                    (fn (hA : (In z A)) =>
-                     (fn (_Ci : Prop) =>
+                     (fn (_Ci : prop) =>
                        (fn (_ : (Forall (_ : (In z B)) -> _Ci)) =>
                          (fn (_g : (Forall (_ : (In z A)) -> _Ci)) => (_g hA)))))
                    (fn (hB : (In z B)) =>
-                     (fn (_Ci : Prop) =>
+                     (fn (_Ci : prop) =>
                        (fn (_f : (Forall (_ : (In z B)) -> _Ci)) =>
                          (fn (_ : (Forall (_ : (In z A)) -> _Ci)) => (_f hB))))))))
              (fn (hIn : (In z
                           (Kappa
                             (fn (x : Class) =>
-                              (Forall (C : Prop) ->
+                              (Forall (C : prop) ->
                                 (Forall (_ : (Forall (_ : (In x B)) -> C)) ->
                                   (Forall (_ : (Forall (_ : (In x A)) -> C)) -> C))))))) =>
                (pair
                  (_.
-                   (Forall (C : Prop) ->
+                   (Forall (C : prop) ->
                      (Forall (_ : (Forall (_ : (In z A)) -> C)) ->
                        (Forall (_ : (Forall (_ : (In z B)) -> C)) -> C))))
                  (fst hIn)
                  ((snd hIn)
-                   (Forall (C : Prop) ->
+                   (Forall (C : prop) ->
                      (Forall (_ : (Forall (_ : (In z A)) -> C)) ->
                        (Forall (_ : (Forall (_ : (In z B)) -> C)) -> C)))
                    (fn (hB : (In z B)) =>
-                     (fn (_Ci : Prop) =>
+                     (fn (_Ci : prop) =>
                        (fn (_ : (Forall (_ : (In z A)) -> _Ci)) =>
                          (fn (_g : (Forall (_ : (In z B)) -> _Ci)) => (_g hB)))))
                    (fn (hA : (In z A)) =>
-                     (fn (_Ci : Prop) =>
+                     (fn (_Ci : prop) =>
                        (fn (_f : (Forall (_ : (In z A)) -> _Ci)) =>
                          (fn (_ : (Forall (_ : (In z B)) -> _Ci)) => (_f hA)))))))))))) ;
 
@@ -497,7 +493,7 @@ Thm class_eq_sym :
   := (fn (X : Class) =>
        (fn (Y : Class) =>
          (fn (hEq : (Id Class X Y)) =>
-           ((fn (P : (Pi (_ : Class) -> Prop)) =>
+           ((fn (P : (Pi (_ : Class) -> prop)) =>
               (fn (x : Class) =>
                 (fn (y : Class) =>
                   (fn (h : (Id Class x y)) =>
@@ -517,7 +513,7 @@ Thm class_eq_trans :
        (fn (Y : Class) =>
          (fn (Z : Class) =>
            (fn (hConj : (And (_ : (Id Class X Y)) * (Id Class Y Z))) =>
-             ((fn (P : (Pi (_ : Class) -> Prop)) =>
+             ((fn (P : (Pi (_ : Class) -> prop)) =>
                 (fn (x : Class) =>
                   (fn (y : Class) =>
                     (fn (h : (Id Class x y)) =>
@@ -530,25 +526,15 @@ Thm class_eq_trans :
 
 Thm quantifier_swap :
   (Forall (R : Class) ->
-    (Forall (_ : (Forall (C : Prop) ->
-                   (Forall (_ : (Forall (y : Class) ->
-                                  (Forall (_ : (Forall (x : Class) -> (In (DOPair x y) R))) -> C))) ->
-                     C))) ->
-      (Forall (x : Class) ->
-        (Forall (C : Prop) ->
-          (Forall (_ : (Forall (y : Class) -> (Forall (_ : (In (DOPair x y) R)) -> C))) -> C)))))
+    (Forall (_ : (Exists (y : Class) * (Forall (x : Class) -> (In (DOPair x y) R)))) ->
+      (Forall (x : Class) -> (Exists (y : Class) * (In (DOPair x y) R)))))
   := (fn (R : Class) =>
-       (fn (hEx : (Forall (C : Prop) ->
-                    (Forall (_ : (Forall (y : Class) ->
-                                   (Forall (_ : (Forall (x : Class) -> (In (DOPair x y) R))) -> C))) ->
-                      C))) =>
+       (fn (hEx : (Exists (y : Class) * (Forall (x : Class) -> (In (DOPair x y) R)))) =>
          (fn (x : Class) =>
-           (hEx
-             (Forall (C : Prop) ->
-               (Forall (_ : (Forall (y : Class) -> (Forall (_ : (In (DOPair x y) R)) -> C))) -> C))
+           (hEx (Exists (y : Class) * (In (DOPair x y) R))
              (fn (y0 : Class) =>
                (fn (hAllX : (Forall (x1 : Class) -> (In (DOPair x1 y0) R))) =>
-                 (fn (C : Prop) =>
+                 (fn (C : prop) =>
                    (fn (k : (Forall (y : Class) -> (Forall (_ : (In (DOPair x y) R)) -> C))) =>
                      (k y0 (hAllX x)))))))))) ;
 
@@ -603,7 +589,7 @@ Thm cantor_diagonal_theorem :
                       (pair
                         (_. (And (_ : (In c S)) * (Forall (_ : (In (DOPair c c) R)) -> False)))
                         ((fn (_h : (In c S)) =>
-                           (fn (C : Prop) =>
+                           (fn (C : prop) =>
                              (fn (k : (Forall (Y : Class) -> (Forall (_ : (In c Y)) -> C))) =>
                                (k S _h))))
                           hInS)
@@ -621,18 +607,18 @@ Thm self_in_succ :
       (In x
         (Kappa
           (fn (u : Class) =>
-            (Forall (C : Prop) ->
+            (Forall (C : prop) ->
               (Forall (_ : (Forall (_ : (In u x)) -> C)) ->
                 (Forall (_ : (Forall (_ : (Id Class u x)) -> C)) -> C))))))))
   := (fn (x : Class) =>
        (fn (hSetX : (Set x)) =>
          (pair
            (_.
-             (Forall (C : Prop) ->
+             (Forall (C : prop) ->
                (Forall (_ : (Forall (_ : (In x x)) -> C)) ->
                  (Forall (_ : (Forall (_ : (Id Class x x)) -> C)) -> C))))
            hSetX
-           (fn (_Ci : Prop) =>
+           (fn (_Ci : prop) =>
              (fn (_ : (Forall (_ : (In x x)) -> _Ci)) =>
                (fn (_g : (Forall (_ : (Id Class x x)) -> _Ci)) => (_g (refl x)))))))) ;
 
@@ -643,7 +629,7 @@ Thm class_sub_succ :
         (In z
           (Kappa
             (fn (u : Class) =>
-              (Forall (C : Prop) ->
+              (Forall (C : prop) ->
                 (Forall (_ : (Forall (_ : (In u x)) -> C)) ->
                   (Forall (_ : (Forall (_ : (Id Class u x)) -> C)) -> C)))))))))
   := (fn (x : Class) =>
@@ -651,14 +637,14 @@ Thm class_sub_succ :
          (fn (hInX : (In z x)) =>
            (pair
              (_.
-               (Forall (C : Prop) ->
+               (Forall (C : prop) ->
                  (Forall (_ : (Forall (_ : (In z x)) -> C)) ->
                    (Forall (_ : (Forall (_ : (Id Class z x)) -> C)) -> C))))
              ((fn (_h : (In z x)) =>
-                (fn (C : Prop) =>
+                (fn (C : prop) =>
                   (fn (k : (Forall (Y : Class) -> (Forall (_ : (In z Y)) -> C))) => (k x _h))))
                hInX)
-             (fn (_Ci : Prop) =>
+             (fn (_Ci : prop) =>
                (fn (_f : (Forall (_ : (In z x)) -> _Ci)) =>
                  (fn (_ : (Forall (_ : (Id Class z x)) -> _Ci)) => (_f hInX)))))))) ;
 
@@ -702,7 +688,7 @@ Thm dunaev_pair_injective :
                      (DunaevPr1 (DOPair A B))
                      (DunaevPr1 (DOPair C E))
                      C
-                     ((fn (P : (Pi (_ : Class) -> Prop)) =>
+                     ((fn (P : (Pi (_ : Class) -> prop)) =>
                         (fn (x : Class) =>
                           (fn (y : Class) =>
                             (fn (h1 : (Id Class x y)) =>
@@ -742,7 +728,7 @@ Thm dunaev_pair_injective :
                      (DunaevPr2 (DOPair A B))
                      (DunaevPr2 (DOPair C E))
                      E
-                     ((fn (P : (Pi (_ : Class) -> Prop)) =>
+                     ((fn (P : (Pi (_ : Class) -> prop)) =>
                         (fn (x : Class) =>
                           (fn (y : Class) =>
                             (fn (h1 : (Id Class x y)) =>
@@ -763,57 +749,23 @@ Thm dunaev_cartesian_elim :
         (Forall (_ : (In p
                        (Kappa
                          (fn (q : Class) =>
-                           (Forall (C : Prop) ->
-                             (Forall (_ : (Forall (u : Class) ->
-                                            (Forall (_ : (Forall (C1 : Prop) ->
-                                                           (Forall (_ : (Forall (v : Class) ->
-                                                                          (Forall (_ : (And (_ : (And (_ : (In
-                                                                                                             u
-                                                                                                             A)) *
-                                                                                                   (In
-                                                                                                     v
-                                                                                                     B))) *
-                                                                                         (Id Class q
-                                                                                           (DOPair u
-                                                                                             v)))) ->
-                                                                            C1))) ->
-                                                             C1))) ->
-                                              C))) ->
-                               C)))))) ->
-          (Forall (C : Prop) ->
-            (Forall (_ : (Forall (u : Class) ->
-                           (Forall (_ : (Forall (C1 : Prop) ->
-                                          (Forall (_ : (Forall (v : Class) ->
-                                                         (Forall (_ : (And (_ : (And (_ : (In u A)) *
-                                                                                  (In v B))) *
-                                                                        (Id Class p (DOPair u v)))) ->
-                                                           C1))) ->
-                                            C1))) ->
-                             C))) ->
-              C))))))
+                           (Exists (u : Class) *
+                             (Exists (v : Class) *
+                               (And (_ : (And (_ : (In u A)) * (In v B))) *
+                                 (Id Class q (DOPair u v))))))))) ->
+          (Exists (u : Class) *
+            (Exists (v : Class) *
+              (And (_ : (And (_ : (In u A)) * (In v B))) * (Id Class p (DOPair u v)))))))))
   := (fn (A : Class) =>
        (fn (B : Class) =>
          (fn (p : Class) =>
            (fn (h : (In p
                       (Kappa
                         (fn (q : Class) =>
-                          (Forall (C : Prop) ->
-                            (Forall (_ : (Forall (u : Class) ->
-                                           (Forall (_ : (Forall (C1 : Prop) ->
-                                                          (Forall (_ : (Forall (v : Class) ->
-                                                                         (Forall (_ : (And (_ : (And (_ : (In
-                                                                                                            u
-                                                                                                            A)) *
-                                                                                                  (In
-                                                                                                    v
-                                                                                                    B))) *
-                                                                                        (Id Class q
-                                                                                          (DOPair u
-                                                                                            v)))) ->
-                                                                           C1))) ->
-                                                            C1))) ->
-                                             C))) ->
-                              C)))))) =>
+                          (Exists (u : Class) *
+                            (Exists (v : Class) *
+                              (And (_ : (And (_ : (In u A)) * (In v B))) *
+                                (Id Class q (DOPair u v))))))))) =>
              (snd h))))) ;
 
 Thm inter_sub_left :
@@ -848,7 +800,7 @@ Thm union_sub_left :
           (In z
             (Kappa
               (fn (x : Class) =>
-                (Forall (C : Prop) ->
+                (Forall (C : prop) ->
                   (Forall (_ : (Forall (_ : (In x A)) -> C)) ->
                     (Forall (_ : (Forall (_ : (In x B)) -> C)) -> C))))))))))
   := (fn (A : Class) =>
@@ -857,14 +809,14 @@ Thm union_sub_left :
            (fn (hInA : (In z A)) =>
              (pair
                (_.
-                 (Forall (C : Prop) ->
+                 (Forall (C : prop) ->
                    (Forall (_ : (Forall (_ : (In z A)) -> C)) ->
                      (Forall (_ : (Forall (_ : (In z B)) -> C)) -> C))))
                ((fn (_h : (In z A)) =>
-                  (fn (C : Prop) =>
+                  (fn (C : prop) =>
                     (fn (k : (Forall (Y : Class) -> (Forall (_ : (In z Y)) -> C))) => (k A _h))))
                  hInA)
-               (fn (_Ci : Prop) =>
+               (fn (_Ci : prop) =>
                  (fn (_f : (Forall (_ : (In z A)) -> _Ci)) =>
                    (fn (_ : (Forall (_ : (In z B)) -> _Ci)) => (_f hInA))))))))) ;
 
@@ -906,61 +858,29 @@ Thm sigma_dependent_sum_intro :
           (In (DOPair x y)
             (Kappa
               (fn (p : Class) =>
-                (Forall (C : Prop) ->
-                  (Forall (_ : (Forall (a : Class) ->
-                                 (Forall (_ : (Forall (C1 : Prop) ->
-                                                (Forall (_ : (Forall (b : Class) ->
-                                                               (Forall (_ : (And (_ : (And (_ : (In
-                                                                                                  a
-                                                                                                  (Dom
-                                                                                                    B))) *
-                                                                                        (In b
-                                                                                          (ValOf B a)))) *
-                                                                              (Id Class p
-                                                                                (DOPair a b)))) ->
-                                                                 C1))) ->
-                                                  C1))) ->
-                                   C))) ->
-                    C)))))))))
+                (Exists (a : Class) *
+                  (Exists (b : Class) *
+                    (And (_ : (And (_ : (In a (Dom B))) * (In b (ValOf B a)))) *
+                      (Id Class p (DOPair a b))))))))))))
   := (fn (B : Class) =>
        (fn (x : Class) =>
          (fn (y : Class) =>
            (fn (h : (And (_ : (Set (DOPair x y))) * (And (_ : (In x (Dom B))) * (In y (ValOf B x))))) =>
              (pair
                (_.
-                 (Forall (C : Prop) ->
-                   (Forall (_ : (Forall (a : Class) ->
-                                  (Forall (_ : (Forall (C1 : Prop) ->
-                                                 (Forall (_ : (Forall (b : Class) ->
-                                                                (Forall (_ : (And (_ : (And (_ : (In
-                                                                                                   a
-                                                                                                   (Dom
-                                                                                                     B))) *
-                                                                                         (In b
-                                                                                           (ValOf B
-                                                                                             a)))) *
-                                                                               (Id Class
-                                                                                 (DOPair x y)
-                                                                                 (DOPair a b)))) ->
-                                                                  C1))) ->
-                                                   C1))) ->
-                                    C))) ->
-                     C)))
+                 (Exists (a : Class) *
+                   (Exists (b : Class) *
+                     (And (_ : (And (_ : (In a (Dom B))) * (In b (ValOf B a)))) *
+                       (Id Class (DOPair x y) (DOPair a b))))))
                (fst h)
-               (fn (C : Prop) =>
+               (fn (C : prop) =>
                  (fn (k : (Forall (a : Class) ->
-                            (Forall (_ : (Forall (C1 : Prop) ->
-                                           (Forall (_ : (Forall (b : Class) ->
-                                                          (Forall (_ : (And (_ : (And (_ : (In a
-                                                                                             (Dom B))) *
-                                                                                   (In b (ValOf B a)))) *
-                                                                         (Id Class (DOPair x y)
-                                                                           (DOPair a b)))) ->
-                                                            C1))) ->
-                                             C1))) ->
+                            (Forall (_ : (Exists (b : Class) *
+                                           (And (_ : (And (_ : (In a (Dom B))) * (In b (ValOf B a)))) *
+                                             (Id Class (DOPair x y) (DOPair a b))))) ->
                               C))) =>
                    (k x
-                     (fn (C1 : Prop) =>
+                     (fn (C1 : prop) =>
                        (fn (k1 : (Forall (b : Class) ->
                                    (Forall (_ : (And (_ : (And (_ : (In x (Dom B))) *
                                                             (In b (ValOf B x)))) *
@@ -994,7 +914,7 @@ Thm union_sub_right :
           (In z
             (Kappa
               (fn (x : Class) =>
-                (Forall (C : Prop) ->
+                (Forall (C : prop) ->
                   (Forall (_ : (Forall (_ : (In x A)) -> C)) ->
                     (Forall (_ : (Forall (_ : (In x B)) -> C)) -> C))))))))))
   := (fn (A : Class) =>
@@ -1003,14 +923,14 @@ Thm union_sub_right :
            (fn (hInB : (In z B)) =>
              (pair
                (_.
-                 (Forall (C : Prop) ->
+                 (Forall (C : prop) ->
                    (Forall (_ : (Forall (_ : (In z A)) -> C)) ->
                      (Forall (_ : (Forall (_ : (In z B)) -> C)) -> C))))
                ((fn (_h : (In z B)) =>
-                  (fn (C : Prop) =>
+                  (fn (C : prop) =>
                     (fn (k : (Forall (Y : Class) -> (Forall (_ : (In z Y)) -> C))) => (k B _h))))
                  hInB)
-               (fn (_Ci : Prop) =>
+               (fn (_Ci : prop) =>
                  (fn (_ : (Forall (_ : (In z A)) -> _Ci)) =>
                    (fn (_g : (Forall (_ : (In z B)) -> _Ci)) => (_g hInB))))))))) ;
 
@@ -1057,7 +977,7 @@ Thm inter_sub_union :
           (In z
             (Kappa
               (fn (x : Class) =>
-                (Forall (C : Prop) ->
+                (Forall (C : prop) ->
                   (Forall (_ : (Forall (_ : (In x A)) -> C)) ->
                     (Forall (_ : (Forall (_ : (In x B)) -> C)) -> C))))))))))
   := (fn (A : Class) =>
@@ -1066,11 +986,11 @@ Thm inter_sub_union :
            (fn (h : (In z (Kappa (fn (x : Class) => (And (_ : (In x A)) * (In x B)))))) =>
              (pair
                (_.
-                 (Forall (C : Prop) ->
+                 (Forall (C : prop) ->
                    (Forall (_ : (Forall (_ : (In z A)) -> C)) ->
                      (Forall (_ : (Forall (_ : (In z B)) -> C)) -> C))))
                (fst h)
-               (fn (_Ci : Prop) =>
+               (fn (_Ci : prop) =>
                  (fn (_f : (Forall (_ : (In z A)) -> _Ci)) =>
                    (fn (_ : (Forall (_ : (In z B)) -> _Ci)) => (_f (fst (snd h))))))))))) ;
 
@@ -1082,7 +1002,7 @@ Thm singleton_sub_upair_left :
           (In z
             (Kappa
               (fn (x : Class) =>
-                (Forall (C : Prop) ->
+                (Forall (C : prop) ->
                   (Forall (_ : (Forall (_ : (Id Class x a)) -> C)) ->
                     (Forall (_ : (Forall (_ : (Id Class x b)) -> C)) -> C))))))))))
   := (fn (a : Class) =>
@@ -1091,11 +1011,11 @@ Thm singleton_sub_upair_left :
            (fn (h : (In z (Kappa (fn (x : Class) => (Id Class x a))))) =>
              (pair
                (_.
-                 (Forall (C : Prop) ->
+                 (Forall (C : prop) ->
                    (Forall (_ : (Forall (_ : (Id Class z a)) -> C)) ->
                      (Forall (_ : (Forall (_ : (Id Class z b)) -> C)) -> C))))
                (fst h)
-               (fn (_Ci : Prop) =>
+               (fn (_Ci : prop) =>
                  (fn (_f : (Forall (_ : (Id Class z a)) -> _Ci)) =>
                    (fn (_ : (Forall (_ : (Id Class z b)) -> _Ci)) => (_f (snd h)))))))))) ;
 
@@ -1107,7 +1027,7 @@ Thm singleton_sub_upair_right :
           (In z
             (Kappa
               (fn (x : Class) =>
-                (Forall (C : Prop) ->
+                (Forall (C : prop) ->
                   (Forall (_ : (Forall (_ : (Id Class x a)) -> C)) ->
                     (Forall (_ : (Forall (_ : (Id Class x b)) -> C)) -> C))))))))))
   := (fn (a : Class) =>
@@ -1116,11 +1036,11 @@ Thm singleton_sub_upair_right :
            (fn (h : (In z (Kappa (fn (x : Class) => (Id Class x b))))) =>
              (pair
                (_.
-                 (Forall (C : Prop) ->
+                 (Forall (C : prop) ->
                    (Forall (_ : (Forall (_ : (Id Class z a)) -> C)) ->
                      (Forall (_ : (Forall (_ : (Id Class z b)) -> C)) -> C))))
                (fst h)
-               (fn (_Ci : Prop) =>
+               (fn (_Ci : prop) =>
                  (fn (_ : (Forall (_ : (Id Class z a)) -> _Ci)) =>
                    (fn (_g : (Forall (_ : (Id Class z b)) -> _Ci)) => (_g (snd h)))))))))) ;
 
@@ -1142,13 +1062,13 @@ Thm upair_comm_elim :
         (Forall (_ : (In z
                        (Kappa
                          (fn (x : Class) =>
-                           (Forall (C : Prop) ->
+                           (Forall (C : prop) ->
                              (Forall (_ : (Forall (_ : (Id Class x a)) -> C)) ->
                                (Forall (_ : (Forall (_ : (Id Class x b)) -> C)) -> C))))))) ->
           (In z
             (Kappa
               (fn (x : Class) =>
-                (Forall (C : Prop) ->
+                (Forall (C : prop) ->
                   (Forall (_ : (Forall (_ : (Id Class x b)) -> C)) ->
                     (Forall (_ : (Forall (_ : (Id Class x a)) -> C)) -> C))))))))))
   := (fn (a : Class) =>
@@ -1157,24 +1077,24 @@ Thm upair_comm_elim :
            (fn (h : (In z
                       (Kappa
                         (fn (x : Class) =>
-                          (Forall (C : Prop) ->
+                          (Forall (C : prop) ->
                             (Forall (_ : (Forall (_ : (Id Class x a)) -> C)) ->
                               (Forall (_ : (Forall (_ : (Id Class x b)) -> C)) -> C))))))) =>
              (pair
                (_.
-                 (Forall (C : Prop) ->
+                 (Forall (C : prop) ->
                    (Forall (_ : (Forall (_ : (Id Class z b)) -> C)) ->
                      (Forall (_ : (Forall (_ : (Id Class z a)) -> C)) -> C))))
                (fst h)
                ((snd h)
-                 (Forall (C : Prop) ->
+                 (Forall (C : prop) ->
                    (Forall (_ : (Forall (_ : (Id Class z b)) -> C)) ->
                      (Forall (_ : (Forall (_ : (Id Class z a)) -> C)) -> C)))
                  (fn (hA : (Id Class z a)) =>
-                   (fn (_Ci : Prop) =>
+                   (fn (_Ci : prop) =>
                      (fn (_ : (Forall (_ : (Id Class z b)) -> _Ci)) =>
                        (fn (_g : (Forall (_ : (Id Class z a)) -> _Ci)) => (_g hA)))))
                  (fn (hB : (Id Class z b)) =>
-                   (fn (_Ci : Prop) =>
+                   (fn (_Ci : prop) =>
                      (fn (_f : (Forall (_ : (Id Class z b)) -> _Ci)) =>
                        (fn (_ : (Forall (_ : (Id Class z a)) -> _Ci)) => (_f hB))))))))))) ;

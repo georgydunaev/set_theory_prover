@@ -70,7 +70,7 @@ struct
             flat (term st ctx (rename result) NONE))
           fun equation (xs, left, right) = rule st xs (fn ctx => fn rename => fn column =>
             let val a = K.infer ctx (rename left)
-            in flat (term st ctx (rename left) NONE) ^ "\n         = " ^ pretty 11 (term st ctx (rename right) (SOME a)) ^
+            in flat (term st ctx (rename left) NONE) ^ "\n         =COMP= " ^ pretty 16 (term st ctx (rename right) (SOME a)) ^
                " : " ^ flat (term st ctx a NONE) end)
           val es = List.map equation (equations st c)
         in
@@ -154,7 +154,7 @@ struct
       val (out, problems) = theorems st decls
       val types = blocks (readFile typesFile)
       val (declared, needed) = declarations st (List.map #1 types @ ["fn"])
-      val chosen = List.filter (fn (n, _) => member n ["Prop", "Class", "Forall", "Pi"] orelse member n needed) types
+      val chosen = List.filter (fn (n, _) => member n ["prop", "Class", "Forall", "Pi"] orelse member n needed) types
       fun oneLine s = String.translate (fn #"\n" => " " | c => if Char.isPrint c then String.str c else "?") s
       val text =
         "# GENERATED FILE - DO NOT EDIT BY HAND.\n# From " ^ shown ^ " by ./obelisk obt (program/mktd3/theories/nbg_to_obt.ML).\n" ^

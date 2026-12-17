@@ -109,7 +109,7 @@ A sentence $\varphi$ is a theorem of ZFCT iff $\varphi^S$ is a theorem of NBGT
 \section{The theory file}
 
 \sourcefile{program/obt/zfct.obt}{program/obt/zfct.obt} declares the formulas as the elements of a type
-\code{Prop} and the sets as the elements of a type \code{Set}.
+\code{prop} and the sets as the elements of a type \code{Set}.
 \begin{center}
 \renewcommand{\arraystretch}{1.15}
 \begin{tabular}{@{}llll@{}}
@@ -124,7 +124,7 @@ $\neg\varphi$, \ $\varphi\leftrightarrow\psi$ & \code{(Not A)}, \ \code{(Iff A B
 \bottomrule
 \end{tabular}
 \end{center}
-No rule of the file quantifies over the elements of \code{Prop}, so its closed formulas are the sentences
+No rule of the file quantifies over the elements of \code{prop}, so its closed formulas are the sentences
 above and the schemas have the same instances. $\wedge$, $\vee$ and $\exists$ are symbols with their rules
 of natural deduction there, which in classical logic is the same as the abbreviations.
 

@@ -32,7 +32,7 @@ stands alone. A conclusion is one of:
 {\small\begin{tabular}{@{}ll@{}}
 \texttt{A : type} & \texttt{A} is a type\\
 \texttt{t : A} & \texttt{t} is an element of \texttt{A}\\
-\texttt{t = u : A} & \texttt{t} computes to \texttt{u}\\
+\texttt{t =COMP= u : A} & \texttt{t} computes to \texttt{u}\\
 \end{tabular}}
 
 \smallskip
@@ -88,7 +88,7 @@ Type Pi (A : type) (B(x : A) : type)
       |- (f a) : (B a) ;
   Computation
     (b(x : A) : (B x)) (a : A)
-      |- ((fn (x : A) => (b x)) a) = (b a) : (B a) ;
+      |- ((fn (x : A) => (b x)) a) =COMP= (b a) : (B a) ;
 End ;
 \end{lstlisting}
 {\small\begin{tabular}{@{}ll@{}}
@@ -97,7 +97,7 @@ End ;
 \texttt{(x. y. t)} & an argument \texttt{t} in which \texttt{x} and \texttt{y} are bound\\
 \texttt{(f a)} & the function \texttt{f} applied to \texttt{a}, when \texttt{f} is not a symbol with rules\\
 \texttt{2} & short for \texttt{(succ (succ 0))}\\
-\texttt{(P : Prop) |- P : type ;} & a formation rule: every element of \texttt{Prop} is a type\\
+\texttt{(P : prop) |- P : type ;} & an elimination rule: every element of \texttt{prop} is a type\\
 \end{tabular}}
 
 \smallskip

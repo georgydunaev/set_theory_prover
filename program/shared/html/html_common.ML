@@ -281,6 +281,67 @@ val schemaWord = "Schema";
    #4ade80) and its gray (.ol-num, #9ca3af): .ol-comment, #73c097 = color-mix of the two. *)
 val symbolWord = "Symb";
 val notationWord = "Notation";
+
+(* How a name is written with its arguments: the language of the rows "Notation NAME FORM" (NOTATION.txt,
+   section 6). Every form is an instance of the last one, a pattern with one _ for each argument. *)
+datatype NotationForm =
+    NfSymbol of string                (* symbol "T"          T             no arguments *)
+  | NfLetters of string               (* letters "x y"       the letters for variables of this kind *)
+  | NfInfix of string                 (* infix "in"          x in y *)
+  | NfPrefix of string                (* prefix "~"          ~ x *)
+  | NfPostfix of string               (* postfix "set"       x set *)
+  | NfCall of string                  (* call "Ord"          Ord(x), Ord(x, y): the arguments in parentheses *)
+  | NfApply of string                 (* apply "Ord"         (Ord x), (Ord x y): all in parentheses, with spaces *)
+  | NfBrackets of string * string     (* brackets "{" "}"    {x, y} *)
+  | NfBinder of string                (* binder "!"          !(x : A)(b) *)
+  | NfMixfix of string                (* mixfix "_ : _ -> _" *)
+
+fun notation_form form =
+  let fun q s = "\"" ^ s ^ "\""
+  in case form of
+         NfSymbol s => "symbol " ^ q s | NfLetters s => "letters " ^ q s
+       | NfInfix s => "infix " ^ q s | NfPrefix s => "prefix " ^ q s | NfPostfix s => "postfix " ^ q s
+       | NfCall s => "call " ^ q s | NfApply s => "apply " ^ q s
+       | NfBrackets (l, r) => "brackets " ^ q l ^ " " ^ q r
+       | NfBinder s => "binder " ^ q s
+       | NfMixfix s => "mixfix " ^ q s end;
+
+(* The form of what a printer printed for a name applied to the variables args.
+   [WHY] Read off the printer's output, so a row cannot differ from what the pages show. *)
+fun notation_form_of (args : string list) (shown : string) : NotationForm =
+  let
+    val n = size shown
+    val shown = if n > 1 andalso String.sub (shown, 0) = #"(" andalso String.sub (shown, n - 1) = #")"
+                then String.substring (shown, 1, n - 2) else shown
+    val commas = String.concatWith ", " args
+    (* what is left of s without this beginning and this end *)
+    fun between (l, r) s =
+      if String.isPrefix l s andalso String.isSuffix r s andalso size s > size l + size r
+      then SOME (String.substring (s, size l, size s - size l - size r)) else NONE
+    fun isWord c = Char.isAlphaNum c orelse c = #"_" orelse c = #"'"
+    fun one_piece s = not (Char.contains s #" ") andalso not (Char.contains s #"(")
+    fun pattern rest =
+      if Substring.isEmpty rest then ""
+      else let val (w, rest) = Substring.splitl isWord rest
+               val (other, rest) = Substring.splitl (not o isWord) rest
+               val w = Substring.string w
+           in (if List.exists (fn a => a = w) args then "_" else w) ^ Substring.string other ^ pattern rest end
+    fun infixForm () = case args of
+        [x, y] => (case between (x ^ " ", " " ^ y) shown of SOME s => if one_piece s then SOME (NfInfix s) else NONE | NONE => NONE)
+      | _ => NONE
+    fun callForm () = case between ("", "(" ^ commas ^ ")") shown of
+        SOME s => if one_piece s then SOME (NfCall s) else NONE | NONE => NONE
+    fun bracketForm () = case (String.isSubstring commas shown, Substring.position commas (Substring.full shown)) of
+        (true, (l, r)) =>
+          let val l = Substring.string l val r = String.extract (Substring.string r, size commas, NONE)
+              fun outside s = s <> "" andalso not (List.exists isWord (String.explode s)) andalso one_piece s
+          in if outside l andalso outside r then SOME (NfBrackets (l, r)) else NONE end
+      | _ => NONE
+  in
+    case List.mapPartial (fn f => f ()) [infixForm, callForm, bracketForm] of
+        form :: _ => form
+      | [] => NfMixfix (pattern (Substring.full shown))
+  end;
 (* [WHY] The typing colon is not a notation. It is the punctuation of a
    judgement (p : A) or of a binder declaration (x : A), so its outline row has its own kind. *)
 val judgementWord = "Judgement";

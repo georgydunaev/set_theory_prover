@@ -52,7 +52,7 @@ struct
   (* ---- names ---- *)
 
   val keywords = ["Type", "Thm", "Axm", "End", "Formation", "Introduction", "Elimination", "Computation",
-                  "Uniqueness", "type", "Prop", "Class", "Forall", "Pi", "And", "Sigma", "Id", "fn", "app", "pair", "fst", "snd",
+                  "Uniqueness", "type", "prop", "Class", "Forall", "Pi", "And", "Exists", "Sigma", "Id", "fn", "app", "pair", "fst", "snd",
                   "refl", "transport", "succ"]
   fun member x xs = List.exists (fn y => y = x) xs
 
@@ -117,7 +117,8 @@ struct
       fun name x = nameFor (!(#used st) @ List.map #1 ctx) x
       fun plain u = term st ctx u NONE
       (* the kernel has one Pi and one Sigma; a theory file has Forall and And for propositions *)
-      fun isProposition ty = E.conv [] (K.sortOf ctx ty) TProp
+      fun isPropositionIn ctx ty = E.conv [] (K.sortOf ctx ty) TProp
+      val isProposition = isPropositionIn ctx
       fun pairType ty = if isProposition ty then "And" else "Sigma"
       fun at u a = term st ctx u (SOME a)
       fun form s xs = (need st s; List (Text s :: xs))
@@ -142,8 +143,14 @@ struct
     in
       case t of
           Var x => Text x
-        | TProp => (need st "Prop"; Text "Prop")
+        | TProp => (need st "prop"; Text "prop")
         | TClass => (need st "Class"; Text "Class")
+        | Pi (c, TProp, Pi (k, Pi (x, a, Pi (h, b, Var r)), Var r')) =>
+            (* the kernel writes (Exists (x : a) * b) so; it has no name for it *)
+            if r = c andalso r' = c andalso k <> c andalso x <> c andalso h <> c
+               andalso not (member c (E.freeVars a) orelse member c (E.freeVars b)) andalso isPropositionIn ((x, a) :: ctx) b
+            then binder "Exists" x a "*" b NONE
+            else binder "Forall" c TProp "->" (Pi (k, Pi (x, a, Pi (h, b, Var r)), Var r')) NONE
         | Pi (x, a, b) =>
             binder (if isProposition t then "Forall" else "Pi") x a "->" b NONE
         | Sigma (x, a, b) => binder (pairType t) x a "*" b NONE
