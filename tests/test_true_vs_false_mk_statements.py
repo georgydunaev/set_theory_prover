@@ -318,6 +318,8 @@ class TestTrueVsFalseMKStatements(unittest.TestCase):
         # comment prose): they are comment-only, and the Poly/ML string-literal
         # transport used by compileSurfaceString rejects byte sequences > 0x7F.
         src = src.encode("ascii", "ignore").decode("ascii")
+        # The source is compiled as a string, so a used file is named by its full path.
+        src = src.replace('use "', f'use "{os.path.dirname(guide_path)}/')
         ok, out = compile_surface_in_polyml(src)
         self.assertTrue(ok, f"Expected the full MK guide to compile, got:\n{out}")
         self.assertIn("COMPILE_OK:12", out)

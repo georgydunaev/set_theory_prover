@@ -5,7 +5,7 @@
 theory NBG_Predicative;
 
 (* A formula is a type. Naming it proves nothing. *)
-formula SelfImplication = forall (z:Class). forall (A:Class). z in A -> z in A;
+formula SelfImplication = forall (z A : Class). z in A -> z in A;
 
 (* 1. Implication: a proof of P -> P is a function that returns its argument. *)
 theorem t_self : forall (z:Class). forall (A:Class). z in A -> z in A =
@@ -13,53 +13,33 @@ theorem t_self : forall (z:Class). forall (A:Class). z in A -> z in A =
     Lam (A:Class) =>
       fn (h : z in A) => h;
 
-(* 2. Conjunction: pair builds a proof of P /\ Q, fst and snd take it apart. *)
-theorem t_and_swap : forall (z:Class). forall (A:Class). forall (B:Class).
-  (z in A /\ z in B) -> (z in B /\ z in A) =
-  Lam (z:Class) =>
-    Lam (A:Class) =>
-      Lam (B:Class) =>
-        fn (h : z in A /\ z in B) => pair(snd(h), fst(h));
+(* 2. Conjunction: pair builds a proof of P /\ Q, fst and snd take it apart. The names before
+      ":" stand for the forall, the -> , the Lam and the fn of the long form in 1. *)
+theorem t_and_swap (z A B : Class) (h : z in A /\ z in B) : z in B /\ z in A =
+  pair(snd(h), fst(h));
 
 (* 3. Disjunction: inl and inr build it (the second argument names the other side),
       case takes it apart. *)
-theorem t_or_swap : forall (z:Class). forall (A:Class). forall (B:Class).
-  (z in A \/ z in B) -> (z in B \/ z in A) =
-  Lam (z:Class) =>
-    Lam (A:Class) =>
-      Lam (B:Class) =>
-        fn (h : z in A \/ z in B) =>
-          case h of
-            inl hA => inr(hA, z in B)
-          | inr hB => inl(hB, z in A);
+theorem t_or_swap (z A B : Class) (h : z in A \/ z in B) : z in B \/ z in A =
+  case h of
+    inl hA => inr(hA, z in B)
+  | inr hB => inl(hB, z in A);
 
-(* 4. Classes: compr(x. phi, z) is the comprehension axiom for { x | phi } at z.
-      Its first half turns z in { x | phi } into Set(z) /\ phi(z). *)
-theorem t_inter_left : forall (A:Class). forall (B:Class). forall (z:Class).
-  z in { x | x in A /\ x in B } -> z in A =
-  Lam (A:Class) =>
-    Lam (B:Class) =>
-      Lam (z:Class) =>
-        fn (h : z in { x | x in A /\ x in B }) =>
-          fst(snd((fst(compr(x. x in A /\ x in B, z)) h)));
+(* 4. Classes: a class definition with parameters. For h : z in { x | phi }, elim_in(h) proves
+      Set(z) /\ phi(z). *)
+class Inter(A, B) = { x | x in A /\ x in B };
 
-(* 5. Using a proved theorem: tapp instantiates its quantifiers one by one. *)
-theorem t_inter_right : forall (A:Class). forall (B:Class). forall (z:Class).
-  z in { x | x in A /\ x in B } -> z in B =
-  Lam (A:Class) =>
-    Lam (B:Class) =>
-      Lam (z:Class) =>
-        fn (h : z in { x | x in A /\ x in B }) =>
-          fst((tapp(tapp(tapp(t_and_swap, z), A), B)
-                 snd((fst(compr(x. x in A /\ x in B, z)) h))));
+theorem t_inter_left (A B z : Class) (h : z in Inter(A, B)) : z in A =
+  fst(snd(elim_in(h)));
+
+(* 5. Using a proved theorem: [z, A, B] puts classes for its quantifiers. *)
+theorem t_inter_right (A B z : Class) (h : z in Inter(A, B)) : z in B =
+  fst(t_and_swap[z, A, B] snd(elim_in(h)));
 
 (* 6. Classical logic: lem(P) proves P \/ (P -> Bot). *)
-theorem t_lem : forall (z:Class). forall (A:Class). z in A \/ (z in A -> Bot) =
-  Lam (z:Class) =>
-    Lam (A:Class) =>
-      lem(z in A);
+theorem t_lem (z A : Class) : z in A \/ (z in A -> Bot) =
+  lem(z in A);
 
 (* 7. Existence: pack(witness, proof, formula) proves an existential formula. *)
-theorem t_exists_equal : forall (A:Class). exists (y:Class). y = A =
-  Lam (A:Class) =>
-    pack(A, refl(A), exists (y:Class). y = A);
+theorem t_exists_equal (A : Class) : exists (y : Class). y = A =
+  pack(A, refl(A), exists (y : Class). y = A);

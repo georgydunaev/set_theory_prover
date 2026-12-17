@@ -46,14 +46,14 @@ theorem t_self : forall (z:Class). forall (A:Class). z in A -> z in A =
     Lam (A:Class) =>
       fn (h : z in A) => h;
 
-theorem t_and_swap : forall (z:Class). forall (A:Class). forall (B:Class).
-  (z in A /\ z in B) -> (z in B /\ z in A) =
-  Lam (z:Class) => Lam (A:Class) => Lam (B:Class) =>
-    fn (h : z in A /\ z in B) => pair(snd(h), fst(h));
+theorem t_and_swap (z A B : Class) (h : z in A /\ z in B) : z in B /\ z in A =
+  pair(snd(h), fst(h));
 \end{lstlisting}
-A declaration reads \texttt{theorem \emph{name} : \emph{formula} = \emph{proof};}.
+A file begins with the name of its theory. A declaration reads \texttt{theorem \emph{name} : \emph{formula} = \emph{proof};}.
 \texttt{Lam (z:Class) => \ldots} proves ``for all classes $z$'', \texttt{fn (h : P) => \ldots}
-proves ``$P$ implies \ldots'' and names the assumption \texttt{h}. Check the file:
+proves ``$P$ implies \ldots'' and names the assumption \texttt{h}. The second theorem is
+written in the short form: the names before the colon stand both for the \texttt{forall} and
+\texttt{->} of the formula and for the \texttt{Lam} and \texttt{fn} of the proof. Check the file:
 \begin{lstlisting}[style=shell]
 ./obelisk compile examples/tutorial/mktd3_first_steps.nbg
 \end{lstlisting}
@@ -92,7 +92,7 @@ write''.
 formula & prove it with & use a proof \texttt{h} of it\\
 \midrule
 \texttt{P -> Q} & \texttt{fn (h : P) => }\emph{proof of Q} & \texttt{(h p)} where \texttt{p} proves \texttt{P}\\
-\texttt{forall (x:Class). P} & \texttt{Lam (x:Class) => }\emph{proof} & \texttt{tapp(h, a)} gives \texttt{P} at \texttt{a}\\
+\texttt{forall (x:Class). P} & \texttt{Lam (x:Class) => }\emph{proof} & \texttt{h[a]} gives \texttt{P} at \texttt{a}\\
 \texttt{P /\textbackslash{} Q} & \texttt{pair(p, q)} & \texttt{fst(h)}, \texttt{snd(h)}\\
 \texttt{P \textbackslash/ Q} & \texttt{inl(p, Q)}, \texttt{inr(q, P)} & \texttt{case h of inl a => .. | inr b => ..}\\
 \texttt{exists (x:Class). P} & \texttt{pack(a, p, }\emph{formula}\texttt{)} & \texttt{unpack h as (y, hy) in\_let ..}\\
@@ -105,24 +105,36 @@ formula & prove it with & use a proof \texttt{h} of it\\
 \end{tabular}}
 
 \smallskip
-The direction ``$\rightarrow$'' of \texttt{compr} is \texttt{fst(compr(\ldots))}, applied
-like a function; ``$\leftarrow$'' is \texttt{snd(compr(\ldots))}. Example: an element of an
-intersection lies in the first class.
+Two short forms read the class from the membership: \texttt{elim\_in(h)} uses
+\texttt{h : a in \{x|P\}}, and \texttt{intro\_in(a in \{x|P\}, s, p)} proves the membership from
+\texttt{s : Set(a)} and \texttt{p : P(a)}. Example: an element of an intersection lies in the first
+class.
 \begin{lstlisting}[style=nbg]
-theorem t_inter_left : forall (A:Class). forall (B:Class). forall (z:Class).
-  z in { x | x in A /\ x in B } -> z in A =
-  Lam (A:Class) => Lam (B:Class) => Lam (z:Class) =>
-    fn (h : z in { x | x in A /\ x in B }) =>
-      fst(snd((fst(compr(x. x in A /\ x in B, z)) h)));
+class Inter(A, B) = { x | x in A /\ x in B };
+
+theorem t_inter_left (A B z : Class) (h : z in Inter(A, B)) : z in A =
+  fst(snd(elim_in(h)));
 \end{lstlisting}
-Step by step: \texttt{fst(compr(..))} is the implication
-\texttt{z in \{..\} -> Set(z) /\textbackslash{} (z in A /\textbackslash{} z in B)}; applying
-it to \texttt{h} gives that conjunction; \texttt{snd} drops \texttt{Set(z)}; \texttt{fst}
-keeps \texttt{z in A}.
+Step by step: \texttt{elim\_in(h)} proves
+\texttt{Set(z) /\textbackslash{} (z in A /\textbackslash{} z in B)}; \texttt{snd} drops
+\texttt{Set(z)}; \texttt{fst} keeps \texttt{z in A}.
+
+\subsection*{Definitions.}
+A name for a term or a formula that repeats. The checker replaces it by its meaning.
+\begin{lstlisting}[style=nbg]
+class Russell = { x | x in x -> Bot };
+formula Sub(A, B) = forall (z : Class). z in A -> z in B;
+formula Not(P : Formula) = P -> Bot;                    # Not(x in A)
+formula AtMostOne(P(x) : Formula) =                     # AtMostOne(u. u in A)
+  forall (x y : Class). P(x) /\ P(y) -> x = y;
+use "common.nbg";        # another file of the same theory
+\end{lstlisting}
+Every variable of a definition is bound or a parameter. Inside a proof,
+\texttt{let val k : P = p in q end} names a step \texttt{p} that \texttt{q} uses.
 
 \subsection*{Reusing theorems.}
 A checked theorem is a value you can call:
-\texttt{tapp(tapp(tapp(t\_and\_swap, z), A), B)} is a proof of
+\texttt{t\_and\_swap[z, A, B]} is a proof of
 \texttt{(z in A /\textbackslash{} z in B) -> (z in B /\textbackslash{} z in A)}
 (see \texttt{t\_inter\_right} in the example file).
 
@@ -135,7 +147,7 @@ per \texttt{->}.
 \item Work backwards from the goal and forwards from the hypotheses until they meet, using
 the table above.
 \item Check often: a file with only the first theorems is a valid file.
-\item Split long proofs into small theorems and combine them with \texttt{tapp}.
+\item Split long proofs into small theorems and combine them.
 \end{enumerate}
 
 \section{Commands you will use}

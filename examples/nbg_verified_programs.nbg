@@ -13,496 +13,236 @@
 (* ========================================================================== *)
 
 theory MKTD3;
+use "common_MKTD3.nbg";
 
-(* 1. Empty Class Has No Elements: forall z:Class. z in { x | Bot } -> Bot *)
-theorem empty_class_no_elements :
-  forall (z : Class). (z in { x | Bot } -> Bot)
-=
-  Lam (z : Class) =>
-    fn (hIn : z in { x | Bot }) =>
-      snd(fst(compr(x. Bot, z)) hIn);
+(* 1. Empty Class Has No Elements: forall z:Class. z in Nothing -> Bot *)
+theorem empty_class_no_elements (z : Class) (hIn : z in Nothing) : Bot =
+  snd(elim_in(hIn));
 
 (* 2. Empty Class is a Subclass of Every Class (calls lemma empty_class_no_elements!) *)
-theorem empty_class_is_subclass :
-  forall (X : Class). forall (z : Class). (z in { x | Bot } -> z in X)
-=
-  Lam (X : Class) =>
-    Lam (z : Class) =>
-      fn (hIn : z in { x | Bot }) =>
-        abort(tapp(empty_class_no_elements, z) hIn, z in X);
+theorem empty_class_is_subclass (X z : Class) (hIn : z in Nothing) : z in X =
+  abort(empty_class_no_elements[z] hIn, z in X);
 
-(* 3. Universal Class V = { x | Top } Characterization *)
-theorem universal_class_characterization :
-  forall (z : Class). ((z in { x | Top } -> Set(z)) /\ (Set(z) -> z in { x | Top }))
-=
-  Lam (z : Class) =>
-    pair(
-      fn (hIn : z in { x | Top }) => fst(fst(compr(x. Top, z)) hIn),
-      fn (hSet : Set(z)) => snd(compr(x. Top, z)) pair(hSet, unit)
-    );
+(* 3. Universal Class AllSets = { x | Top } Characterization *)
+theorem universal_class_characterization (z : Class) :
+  (z in AllSets -> Set(z)) /\ (Set(z) -> z in AllSets) =
+  pair(
+    fn (hIn : z in AllSets) => fst(elim_in(hIn)),
+    fn (hSet : Set(z)) => intro_in(z in AllSets, hSet, unit)
+  );
 
-(* 4. Russell's Theorem in Pure NBG: Set({ x | x in x -> Bot }) -> Bot *)
-theorem russell_class_is_not_a_set :
-  Set({ x | x in x -> Bot }) -> Bot
-=
-  fn (hSetR : Set({ x | x in x -> Bot })) =>
-    (fn (hNotRInR : { x | x in x -> Bot } in { x | x in x -> Bot } -> Bot) =>
-       hNotRInR (snd(compr(x. (x in x -> Bot), { x | x in x -> Bot })) pair(hSetR, hNotRInR)))
-    (fn (hInR : { x | x in x -> Bot } in { x | x in x -> Bot }) =>
-       snd(fst(compr(x. (x in x -> Bot), { x | x in x -> Bot })) hInR) hInR);
+(* 4. Russell's Theorem in Pure NBG: Set(Russell) -> Bot *)
+theorem russell_class_is_not_a_set (hSetR : Set(Russell)) : Bot =
+  (fn (hNotRInR : Russell in Russell -> Bot) =>
+     hNotRInR intro_in(Russell in Russell, hSetR, hNotRInR))
+  (fn (hInR : Russell in Russell) =>
+     snd(elim_in(hInR)) hInR);
 
 (* 5. Binary Intersection Commutativity via NBG Comprehension *)
-theorem binary_inter_comm :
-  forall (A : Class). forall (B : Class). forall (z : Class).
-    ((z in { x | x in A /\ x in B } -> z in { x | x in B /\ x in A }) /\
-     (z in { x | x in B /\ x in A } -> z in { x | x in A /\ x in B }))
-=
-  Lam (A : Class) =>
-    Lam (B : Class) =>
-      Lam (z : Class) =>
-        pair(
-          fn (hIn : z in { x | x in A /\ x in B }) =>
-            snd(compr(x. (x in B /\ x in A), z))
-              pair(
-                fst(fst(compr(x. (x in A /\ x in B), z)) hIn),
-                pair(
-                  snd(snd(fst(compr(x. (x in A /\ x in B), z)) hIn)),
-                  fst(snd(fst(compr(x. (x in A /\ x in B), z)) hIn))
-                )
-              ),
-          fn (hIn : z in { x | x in B /\ x in A }) =>
-            snd(compr(x. (x in A /\ x in B), z))
-              pair(
-                fst(fst(compr(x. (x in B /\ x in A), z)) hIn),
-                pair(
-                  snd(snd(fst(compr(x. (x in B /\ x in A), z)) hIn)),
-                  fst(snd(fst(compr(x. (x in B /\ x in A), z)) hIn))
-                )
-              )
-        );
+theorem binary_inter_comm (A B z : Class) :
+  (z in Inter(A, B) -> z in Inter(B, A)) /\ (z in Inter(B, A) -> z in Inter(A, B)) =
+  pair(
+    fn (hIn : z in Inter(A, B)) =>
+      intro_in(z in Inter(B, A), fst(elim_in(hIn)),
+          pair(
+            snd(snd(elim_in(hIn))),
+            fst(snd(elim_in(hIn)))
+          )),
+    fn (hIn : z in Inter(B, A)) =>
+      intro_in(z in Inter(A, B), fst(elim_in(hIn)),
+          pair(
+            snd(snd(elim_in(hIn))),
+            fst(snd(elim_in(hIn)))
+          ))
+  );
 
 (* 6. Binary Union Commutativity via NBG Comprehension *)
-theorem binary_union_comm :
-  forall (A : Class). forall (B : Class). forall (z : Class).
-    ((z in { x | x in A \/ x in B } -> z in { x | x in B \/ x in A }) /\
-     (z in { x | x in B \/ x in A } -> z in { x | x in A \/ x in B }))
-=
-  Lam (A : Class) =>
-    Lam (B : Class) =>
-      Lam (z : Class) =>
-        pair(
-          fn (hIn : z in { x | x in A \/ x in B }) =>
-            snd(compr(x. (x in B \/ x in A), z))
-              pair(
-                fst(fst(compr(x. (x in A \/ x in B), z)) hIn),
-                case snd(fst(compr(x. (x in A \/ x in B), z)) hIn) of
-                  inl hA => inr(hA, z in B)
-                | inr hB => inl(hB, z in A)
-              ),
-          fn (hIn : z in { x | x in B \/ x in A }) =>
-            snd(compr(x. (x in A \/ x in B), z))
-              pair(
-                fst(fst(compr(x. (x in B \/ x in A), z)) hIn),
-                case snd(fst(compr(x. (x in B \/ x in A), z)) hIn) of
-                  inl hB => inr(hB, z in A)
-                | inr hA => inl(hA, z in B)
-              )
-        );
+theorem binary_union_comm (A B z : Class) :
+  (z in Union(A, B) -> z in Union(B, A)) /\ (z in Union(B, A) -> z in Union(A, B)) =
+  pair(
+    fn (hIn : z in Union(A, B)) =>
+      intro_in(z in Union(B, A), fst(elim_in(hIn)),
+          case snd(elim_in(hIn)) of
+            inl hA => inr(hA, z in B)
+          | inr hB => inl(hB, z in A)),
+    fn (hIn : z in Union(B, A)) =>
+      intro_in(z in Union(A, B), fst(elim_in(hIn)),
+          case snd(elim_in(hIn)) of
+            inl hB => inr(hB, z in A)
+          | inr hA => inl(hA, z in B))
+  );
 
 (* 7. Class Difference Subclass Law: z in (A \ B) -> z in A *)
-theorem class_diff_subclass_left :
-  forall (A : Class). forall (B : Class). forall (z : Class).
-    (z in { x | x in A /\ (x in B -> Bot) } -> z in A)
-=
-  Lam (A : Class) =>
-    Lam (B : Class) =>
-      Lam (z : Class) =>
-        fn (hIn : z in { x | x in A /\ (x in B -> Bot) }) =>
-          fst(snd(fst(compr(x. (x in A /\ (x in B -> Bot)), z)) hIn));
+theorem class_diff_subclass_left (A B z : Class) (hIn : z in Diff(A, B)) :
+  z in A =
+  fst(snd(elim_in(hIn)));
 
 (* 8. Equality Symmetry via Reflexivity and Leibniz Rewriting *)
-theorem class_eq_sym :
-  forall (X : Class). forall (Y : Class). (X = Y -> Y = X)
-=
-  Lam (X : Class) =>
-    Lam (Y : Class) =>
-      fn (hEq : X = Y) =>
-        rewrite(hEq, u. u = X, refl(X));
+theorem class_eq_sym (X Y : Class) (hEq : X = Y) : Y = X =
+  rewrite(hEq, u. u = X, refl(X));
 
 (* 9. Equality Transitivity via Leibniz Rewriting *)
-theorem class_eq_trans :
-  forall (X : Class). forall (Y : Class). forall (Z : Class).
-    ((X = Y /\ Y = Z) -> X = Z)
-=
-  Lam (X : Class) =>
-    Lam (Y : Class) =>
-      Lam (Z : Class) =>
-        fn (hConj : X = Y /\ Y = Z) =>
-          rewrite(snd(hConj), u. X = u, fst(hConj));
+theorem class_eq_trans (X Y Z : Class) (hConj : X = Y /\ Y = Z) : X = Z =
+  rewrite(snd(hConj), u. X = u, fst(hConj));
 
 (* 10. First-Order Quantifier Swap: forall R:Class. ((exists y:Class. forall x:Class. [x, y]_D in R) -> (forall x:Class. exists y:Class. [x, y]_D in R)) *)
-theorem quantifier_swap :
-  forall (R : Class).
-    ((exists (y : Class). forall (x : Class). [x, y]_D in R) ->
-     (forall (x : Class). exists (y : Class). [x, y]_D in R))
-=
-  Lam (R : Class) =>
-    fn (hEx : exists (y : Class). forall (x : Class). [x, y]_D in R) =>
-      Lam (x : Class) =>
-        unpack hEx as (y0, hAllX) in_let
-          pack(y0, tapp(hAllX, x), exists (y : Class). [x, y]_D in R);
+theorem quantifier_swap (R : Class) (hEx : exists (y : Class). forall (x : Class). [x, y]_D in R)
+    (x : Class) : exists (y : Class). [x, y]_D in R =
+  unpack hEx as (y0, hAllX) in_let pack(y0, hAllX[x], exists (y : Class). [x, y]_D in R);
 
 (* 11. Dunaev Tagged Pair Projections for Arbitrary Classes *)
-theorem dunaev_tagged_pair_projections :
-  forall (A : Class). forall (B : Class).
-    (pr1([A, B]_D) = A /\ pr2([A, B]_D) = B)
-=
-  Lam (A : Class) =>
-    Lam (B : Class) =>
-      dunaev_proj(A, B);
+theorem dunaev_tagged_pair_projections (A B : Class) : pr1([A, B]_D) = A /\ pr2([A, B]_D) = B =
+  dunaev_proj(A, B);
+
+(* The elements x of S that R does not relate to themselves. *)
+class Diagonal(S, R) = { x | x in S /\ ([x, x]_D in R -> Bot) };
 
 (* 12. Cantor's Diagonal Theorem in Pure NBG with Dunaev Tagged Pairs *)
-theorem cantor_diagonal_theorem :
-  forall (S : Class). forall (R : Class). forall (c : Class).
-    (c in S ->
-      ((forall (z : Class).
-         ((z in { x | x in S /\ ([x, x]_D in R -> Bot) } -> [c, z]_D in R) /\
-          ([c, z]_D in R -> z in { x | x in S /\ ([x, x]_D in R -> Bot) }))) -> Bot))
-=
-  Lam (S : Class) =>
-    Lam (R : Class) =>
-      Lam (c : Class) =>
-        fn (hInS : c in S) =>
-          fn (hEqv : forall (z : Class).
-                       ((z in { x | x in S /\ ([x, x]_D in R -> Bot) } -> [c, z]_D in R) /\
-                        ([c, z]_D in R -> z in { x | x in S /\ ([x, x]_D in R -> Bot) }))) =>
-            (fn (hNotCC : [c, c]_D in R -> Bot) =>
-               hNotCC (fst(tapp(hEqv, c)) (snd(compr(x. (x in S /\ ([x, x]_D in R -> Bot)), c))
-                 pair(heredity(c, S) hInS, pair(hInS, hNotCC)))))
-            (fn (hCC : [c, c]_D in R) =>
-               snd(snd(fst(compr(x. (x in S /\ ([x, x]_D in R -> Bot)), c)) (snd(tapp(hEqv, c)) hCC))) hCC);
+theorem cantor_diagonal_theorem (S R c : Class) (hInS : c in S)
+    (hEqv : forall (z : Class). ((z in Diagonal(S, R) -> [c, z]_D in R) /\ ([c, z]_D in R -> z in Diagonal(S, R)))) :
+  Bot =
+  (fn (hNotCC : [c, c]_D in R -> Bot) =>
+     hNotCC (fst(hEqv[c]) intro_in(c in Diagonal(S, R), heredity(c, S) hInS, pair(hInS, hNotCC))))
+  (fn (hCC : [c, c]_D in R) =>
+     snd(snd(elim_in(snd(hEqv[c]) hCC))) hCC);
 
-(* 13. Self-Membership in Singleton Class: forall x:Class. Set(x) -> x in { u | u = x } *)
-theorem self_in_singleton :
-  forall (x : Class). (Set(x) -> x in { u | u = x })
-=
-  Lam (x : Class) =>
-    fn (hSetX : Set(x)) =>
-      snd(compr(u. u = x, x)) pair(hSetX, refl(x));
+(* 13. Self-Membership in Singleton Class: forall x:Class. Set(x) -> x in Single(x) *)
+theorem self_in_singleton (x : Class) (hSetX : Set(x)) : x in Single(x) =
+  intro_in(x in Single(x), hSetX, refl(x));
 
-(* 14. Self-Membership in Ordinal Successor: forall x:Class. Set(x) -> x in { u | u in x \/ u = x } *)
-theorem self_in_succ :
-  forall (x : Class). (Set(x) -> x in { u | u in x \/ u = x })
-=
-  Lam (x : Class) =>
-    fn (hSetX : Set(x)) =>
-      snd(compr(u. (u in x \/ u = x), x)) pair(hSetX, inr(refl(x), x in x));
+class Successor(a) = { u | u in a \/ u = a };
+
+(* 14. Self-Membership in Ordinal Successor: forall x:Class. Set(x) -> x in Successor(x) *)
+theorem self_in_succ (x : Class) (hSetX : Set(x)) : x in Successor(x) =
+  intro_in(x in Successor(x), hSetX, inr(refl(x), x in x));
 
 (* 15. Every Class is a Subclass of its Successor (via NBG Heredity + Comprehension) *)
-theorem class_sub_succ :
-  forall (x : Class). forall (z : Class).
-    (z in x -> z in { u | u in x \/ u = x })
-=
-  Lam (x : Class) =>
-    Lam (z : Class) =>
-      fn (hInX : z in x) =>
-        snd(compr(u. (u in x \/ u = x), z))
-          pair(heredity(z, x) hInX, inl(hInX, z = x));
+theorem class_sub_succ (x z : Class) (hInX : z in x) : z in Successor(x) =
+  intro_in(z in Successor(x), heredity(z, x) hInX, inl(hInX, z = x));
 
 
 (* 16. Dunaev Tagged Pair Injectivity for Arbitrary Classes *)
-theorem dunaev_pair_injective :
-  forall (A : Class). forall (B : Class). forall (C : Class). forall (E : Class).
-    ([A, B]_D = [C, E]_D -> (A = C /\ B = E))
-=
-  Lam (A : Class) =>
-    Lam (B : Class) =>
-      Lam (C : Class) =>
-        Lam (E : Class) =>
-          fn (h : [A, B]_D = [C, E]_D) =>
-            pair(
-              trans(
-                sym(fst(dunaev_proj(A, B))),
-                trans(
-                  rewrite(h, u. pr1([A, B]_D) = pr1(u), refl(pr1([A, B]_D))),
-                  fst(dunaev_proj(C, E))
-                )
-              ),
-              trans(
-                sym(snd(dunaev_proj(A, B))),
-                trans(
-                  rewrite(h, u. pr2([A, B]_D) = pr2(u), refl(pr2([A, B]_D))),
-                  snd(dunaev_proj(C, E))
-                )
-              )
-            );
+theorem dunaev_pair_injective (A B C E : Class) (h : [A, B]_D = [C, E]_D) : A = C /\ B = E =
+  pair(
+    trans(
+      sym(fst(dunaev_proj(A, B))),
+      trans(
+        rewrite(h, u. pr1([A, B]_D) = pr1(u), refl(pr1([A, B]_D))),
+        fst(dunaev_proj(C, E))
+      )
+    ),
+    trans(
+      sym(snd(dunaev_proj(A, B))),
+      trans(
+        rewrite(h, u. pr2([A, B]_D) = pr2(u), refl(pr2([A, B]_D))),
+        snd(dunaev_proj(C, E))
+      )
+    )
+  );
 
 (* 17. Dunaev Cartesian Product Elimination *)
-theorem dunaev_cartesian_elim :
-  forall (A : Class). forall (B : Class). forall (p : Class).
-    (p in { q | exists (u : Class). exists (v : Class). (u in A /\ v in B) /\ q = [u, v]_D } ->
-     exists (u : Class). exists (v : Class). (u in A /\ v in B) /\ p = [u, v]_D)
-=
-  Lam (A : Class) =>
-    Lam (B : Class) =>
-      Lam (p : Class) =>
-        fn (h : p in { q | exists (u : Class). exists (v : Class). (u in A /\ v in B) /\ q = [u, v]_D }) =>
-          snd(fst(compr(q. exists (u : Class). exists (v : Class). (u in A /\ v in B) /\ q = [u, v]_D, p)) h);
+theorem dunaev_cartesian_elim (A B p : Class)
+    (h : p in { q | exists (u : Class). exists (v : Class). (u in A /\ v in B) /\ q = [u, v]_D }) :
+  exists (u : Class). exists (v : Class). (u in A /\ v in B) /\ p = [u, v]_D =
+  snd(elim_in(h));
 
 (* 18. Binary Intersection Left Inclusion *)
-theorem inter_sub_left :
-  forall (A : Class). forall (B : Class). forall (z : Class).
-    (z in { u | u in A /\ u in B } -> z in A)
-=
-  Lam (A : Class) =>
-    Lam (B : Class) =>
-      Lam (z : Class) =>
-        fn (h : z in { u | u in A /\ u in B }) =>
-          fst(snd(fst(compr(u. (u in A /\ u in B), z)) h));
+theorem inter_sub_left (A B z : Class) (h : z in Inter(A, B)) : z in A =
+  fst(snd(elim_in(h)));
 
 (* 19. Binary Intersection Right Inclusion *)
-theorem inter_sub_right :
-  forall (A : Class). forall (B : Class). forall (z : Class).
-    (z in { u | u in A /\ u in B } -> z in B)
-=
-  Lam (A : Class) =>
-    Lam (B : Class) =>
-      Lam (z : Class) =>
-        fn (h : z in { u | u in A /\ u in B }) =>
-          snd(snd(fst(compr(u. (u in A /\ u in B), z)) h));
+theorem inter_sub_right (A B z : Class) (h : z in Inter(A, B)) : z in B =
+  snd(snd(elim_in(h)));
 
 (* 20. Binary Union Left Inclusion (via NBG Heredity + Comprehension) *)
-theorem union_sub_left :
-  forall (A : Class). forall (B : Class). forall (z : Class).
-    (z in A -> z in { u | u in A \/ u in B })
-=
-  Lam (A : Class) =>
-    Lam (B : Class) =>
-      Lam (z : Class) =>
-        fn (hInA : z in A) =>
-          snd(compr(u. (u in A \/ u in B), z))
-            pair(heredity(z, A) hInA, inl(hInA, z in B));
+theorem union_sub_left (A B z : Class) (hInA : z in A) : z in Union(A, B) =
+  intro_in(z in Union(A, B), heredity(z, A) hInA, inl(hInA, z in B));
 
 (* 21. Semi-Singleton Subset Uniqueness & Inclusion (Foundations ch. 110) *)
-theorem semi_singleton_sub_elim :
-  forall (s : Class). forall (A : Class). forall (x : Class). forall (y : Class).
-    (((forall (u : Class). (u in s -> u in A)) /\
-      (forall (u : Class). forall (v : Class). ((u in s /\ v in s) -> u = v))) ->
-     ((x in s /\ y in s) -> (x in A /\ x = y)))
-=
-  Lam (s : Class) =>
-    Lam (A : Class) =>
-      Lam (x : Class) =>
-        Lam (y : Class) =>
-          fn (hSSS : (forall (u : Class). (u in s -> u in A)) /\
-                     (forall (u : Class). forall (v : Class). ((u in s /\ v in s) -> u = v))) =>
-            fn (hXY : x in s /\ y in s) =>
-              pair(tapp(fst(hSSS), x) (fst(hXY)), tapp(tapp(snd(hSSS), x), y) hXY);
+theorem semi_singleton_sub_elim (s A x y : Class)
+    (hSSS : (forall (u : Class). (u in s -> u in A)) /\ (forall (u : Class). forall (v : Class). ((u in s /\ v in s) -> u = v)))
+    (hXY : x in s /\ y in s) : x in A /\ x = y =
+  pair(fst(hSSS)[x] (fst(hXY)), snd(hSSS)[x, y] hXY);
 
 (* 22. Family Value Fiber Comprehension Characterization (Foundations ch. 110) *)
-theorem family_fiber_char :
-  forall (A : Class). forall (s : Class).
-    (s in { u | u c= A } -> (Set(s) /\ s c= A))
-=
-  Lam (A : Class) =>
-    Lam (s : Class) =>
-      fn (h : s in { u | u c= A }) =>
-        fst(compr(u. (u c= A), s)) h;
+theorem family_fiber_char (A s : Class) (h : s in { u | u c= A }) : Set(s) /\ s c= A =
+  elim_in(h);
 
 (* 23. Dependent Sum (Sigma-Type) Fiber Witness Introduction (Foundations ch. 130) *)
-theorem sigma_dependent_sum_intro :
-  forall (B : Class). forall (x : Class). forall (y : Class).
-    ((Set([x, y]_D) /\ (x in Dom(B) /\ y in ValOf(B, x))) ->
-     [x, y]_D in { p | exists (a : Class). exists (b : Class). ((a in Dom(B) /\ b in ValOf(B, a)) /\ p = [a, b]_D) })
-=
-  Lam (B : Class) =>
-    Lam (x : Class) =>
-      Lam (y : Class) =>
-        fn (h : Set([x, y]_D) /\ (x in Dom(B) /\ y in ValOf(B, x))) =>
-          snd(compr(p. exists (a : Class). exists (b : Class). ((a in Dom(B) /\ b in ValOf(B, a)) /\ p = [a, b]_D), [x, y]_D))
-            pair(
-              fst(h),
-              pack(
-                x,
-                pack(
-                  y,
-                  pair(snd(h), refl([x, y]_D)),
-                  exists (b : Class). ((x in Dom(B) /\ b in ValOf(B, x)) /\ [x, y]_D = [x, b]_D)
-                ),
-                exists (a : Class). exists (b : Class). ((a in Dom(B) /\ b in ValOf(B, a)) /\ [x, y]_D = [a, b]_D)
-              )
-            );
+theorem sigma_dependent_sum_intro (B x y : Class)
+    (h : Set([x, y]_D) /\ (x in Dom(B) /\ y in ValOf(B, x))) :
+  [x, y]_D in { p | exists (a : Class). exists (b : Class). ((a in Dom(B) /\ b in ValOf(B, a)) /\ p = [a, b]_D) } =
+  intro_in([x, y]_D in { p | exists (a : Class). exists (b : Class). ((a in Dom(B) /\ b in ValOf(B, a)) /\ p = [a, b]_D) }, fst(h),
+      pack(
+        x,
+        pack(
+          y,
+          pair(snd(h), refl([x, y]_D)),
+          exists (b : Class). ((x in Dom(B) /\ b in ValOf(B, x)) /\ [x, y]_D = [x, b]_D)
+        ),
+        exists (a : Class). exists (b : Class). ((a in Dom(B) /\ b in ValOf(B, a)) /\ [x, y]_D = [a, b]_D)
+      ));
 
 (* 24. Dependent Product (Pi-Type) Section Evaluation Elimination (Foundations ch. 130) *)
-theorem pi_dependent_product_elim :
-  forall (B : Class). forall (f : Class). forall (x : Class).
-    (((forall (u : Class). (u in Dom(B) -> ValOf(f, u) in ValOf(B, u))) /\ x in Dom(B)) ->
-     ValOf(f, x) in ValOf(B, x))
-=
-  Lam (B : Class) =>
-    Lam (f : Class) =>
-      Lam (x : Class) =>
-        fn (h : (forall (u : Class). (u in Dom(B) -> ValOf(f, u) in ValOf(B, u))) /\ x in Dom(B)) =>
-          tapp(fst(h), x) (snd(h));
+theorem pi_dependent_product_elim (B f x : Class)
+    (h : (forall (u : Class). (u in Dom(B) -> ValOf(f, u) in ValOf(B, u))) /\ x in Dom(B)) :
+  ValOf(f, x) in ValOf(B, x) =
+  fst(h)[x] (snd(h));
 
 (* 25. Binary Union Right Inclusion (via NBG Heredity + Comprehension) *)
-theorem union_sub_right :
-  forall (A : Class). forall (B : Class). forall (z : Class).
-    (z in B -> z in { u | u in A \/ u in B })
-=
-  Lam (A : Class) =>
-    Lam (B : Class) =>
-      Lam (z : Class) =>
-        fn (hInB : z in B) =>
-          snd(compr(u. (u in A \/ u in B), z))
-            pair(heredity(z, B) hInB, inr(hInB, z in A));
+theorem union_sub_right (A B z : Class) (hInB : z in B) : z in Union(A, B) =
+  intro_in(z in Union(A, B), heredity(z, B) hInB, inr(hInB, z in A));
 
 (* 26. Subclass Transitivity on Model Classes (Entry 6.01 Metalevel Stratification) *)
-theorem model_stratification_trans :
-  forall (W : Class). forall (Q : Class). forall (T : Class). forall (F : Class).
-    (((forall (z : Class). (z in Model(W) -> z in Model(Q))) /\
-      ((forall (z : Class). (z in Model(Q) -> z in Model(T))) /\
-       (forall (z : Class). (z in Model(T) -> z in Model(F))))) ->
-     (forall (z : Class). (z in Model(W) -> z in Model(F))))
-=
-  Lam (W : Class) =>
-    Lam (Q : Class) =>
-      Lam (T : Class) =>
-        Lam (F : Class) =>
-          fn (h : (forall (z : Class). (z in Model(W) -> z in Model(Q))) /\
-                  ((forall (z : Class). (z in Model(Q) -> z in Model(T))) /\
-                   (forall (z : Class). (z in Model(T) -> z in Model(F))))) =>
-            Lam (z : Class) =>
-              fn (hz : z in Model(W)) =>
-                tapp(snd(snd(h)), z)
-                  (tapp(fst(snd(h)), z)
-                    (tapp(fst(h), z) hz));
+theorem model_stratification_trans (W Q T F : Class)
+    (h : (forall (z : Class). (z in Model(W) -> z in Model(Q))) /\ ((forall (z : Class). (z in Model(Q) -> z in Model(T))) /\ (forall (z : Class). (z in Model(T) -> z in Model(F)))))
+    (z : Class) (hz : z in Model(W)) : z in Model(F) =
+  snd(snd(h))[z] (fst(snd(h))[z] (fst(h)[z] hz));
 
 (* 27. Dependent Conditional True-Branch Elimination (if_dep / Entry 3.24) *)
-theorem if_dep_true_elim :
-  forall (A : Class). forall (T1 : Class). forall (T2 : Class). forall (x : Class). forall (z : Class).
-    ((((x in A -> if_dep(x, A, ValOf(T1, x), ValOf(T2, x)) = ValOf(T1, x)) /\
-       ((x in A -> Bot) -> if_dep(x, A, ValOf(T1, x), ValOf(T2, x)) = ValOf(T2, x))) /\
-      (x in A /\ z in if_dep(x, A, ValOf(T1, x), ValOf(T2, x)))) ->
-     z in ValOf(T1, x))
-=
-  Lam (A : Class) =>
-    Lam (T1 : Class) =>
-      Lam (T2 : Class) =>
-        Lam (x : Class) =>
-          Lam (z : Class) =>
-            fn (h : ((x in A -> if_dep(x, A, ValOf(T1, x), ValOf(T2, x)) = ValOf(T1, x)) /\
-                     ((x in A -> Bot) -> if_dep(x, A, ValOf(T1, x), ValOf(T2, x)) = ValOf(T2, x))) /\
-                    (x in A /\ z in if_dep(x, A, ValOf(T1, x), ValOf(T2, x)))) =>
-              rewrite(fst(fst(h)) (fst(snd(h))), u. z in u, snd(snd(h)));
+theorem if_dep_true_elim (A T1 T2 x z : Class)
+    (h : ((x in A -> if_dep(x, A, ValOf(T1, x), ValOf(T2, x)) = ValOf(T1, x)) /\ ((x in A -> Bot) -> if_dep(x, A, ValOf(T1, x), ValOf(T2, x)) = ValOf(T2, x))) /\ (x in A /\ z in if_dep(x, A, ValOf(T1, x), ValOf(T2, x)))) :
+  z in ValOf(T1, x) =
+  rewrite(fst(fst(h)) (fst(snd(h))), u. z in u, snd(snd(h)));
 
 (* 28. Dependent Conditional False-Branch Elimination (if_dep / Entry 3.24) *)
-theorem if_dep_false_elim :
-  forall (A : Class). forall (T1 : Class). forall (T2 : Class). forall (x : Class). forall (z : Class).
-    ((((x in A -> if_dep(x, A, ValOf(T1, x), ValOf(T2, x)) = ValOf(T1, x)) /\
-       ((x in A -> Bot) -> if_dep(x, A, ValOf(T1, x), ValOf(T2, x)) = ValOf(T2, x))) /\
-      ((x in A -> Bot) /\ z in if_dep(x, A, ValOf(T1, x), ValOf(T2, x)))) ->
-     z in ValOf(T2, x))
-=
-  Lam (A : Class) =>
-    Lam (T1 : Class) =>
-      Lam (T2 : Class) =>
-        Lam (x : Class) =>
-          Lam (z : Class) =>
-            fn (h : ((x in A -> if_dep(x, A, ValOf(T1, x), ValOf(T2, x)) = ValOf(T1, x)) /\
-                     ((x in A -> Bot) -> if_dep(x, A, ValOf(T1, x), ValOf(T2, x)) = ValOf(T2, x))) /\
-                    ((x in A -> Bot) /\ z in if_dep(x, A, ValOf(T1, x), ValOf(T2, x)))) =>
-              rewrite(snd(fst(h)) (fst(snd(h))), u. z in u, snd(snd(h)));
+theorem if_dep_false_elim (A T1 T2 x z : Class)
+    (h : ((x in A -> if_dep(x, A, ValOf(T1, x), ValOf(T2, x)) = ValOf(T1, x)) /\ ((x in A -> Bot) -> if_dep(x, A, ValOf(T1, x), ValOf(T2, x)) = ValOf(T2, x))) /\ ((x in A -> Bot) /\ z in if_dep(x, A, ValOf(T1, x), ValOf(T2, x)))) :
+  z in ValOf(T2, x) =
+  rewrite(snd(fst(h)) (fst(snd(h))), u. z in u, snd(snd(h)));
 
 (* 29. Binary Intersection Idempotence Left-to-Right *)
-theorem inter_idempotent_elim :
-  forall (A : Class). forall (z : Class).
-    (z in { u | u in A /\ u in A } -> z in A)
-=
-  Lam (A : Class) =>
-    Lam (z : Class) =>
-      fn (h : z in { u | u in A /\ u in A }) =>
-        fst(snd(fst(compr(u. (u in A /\ u in A), z)) h));
+theorem inter_idempotent_elim (A z : Class) (h : z in Inter(A, A)) : z in A =
+  fst(snd(elim_in(h)));
 
 (* 30. Singleton Membership Uniqueness *)
-theorem singleton_membership_eq :
-  forall (a : Class). forall (z : Class).
-    (z in { u | u = a } -> z = a)
-=
-  Lam (a : Class) =>
-    Lam (z : Class) =>
-      fn (h : z in { u | u = a }) =>
-        snd(fst(compr(u. (u = a), z)) h);
+theorem singleton_membership_eq (a z : Class) (h : z in Single(a)) : z = a =
+  snd(elim_in(h));
 
 (* 31. Binary Intersection Included in Binary Union *)
-theorem inter_sub_union :
-  forall (A : Class). forall (B : Class). forall (z : Class).
-    (z in { u | u in A /\ u in B } -> z in { u | u in A \/ u in B })
-=
-  Lam (A : Class) =>
-    Lam (B : Class) =>
-      Lam (z : Class) =>
-        fn (h : z in { u | u in A /\ u in B }) =>
-          snd(compr(u. (u in A \/ u in B), z))
-            pair(
-              fst(fst(compr(u. (u in A /\ u in B), z)) h),
-              inl(fst(snd(fst(compr(u. (u in A /\ u in B), z)) h)), z in B)
-            );
+theorem inter_sub_union (A B z : Class) (h : z in Inter(A, B)) :
+  z in Union(A, B) =
+  intro_in(z in Union(A, B), fst(elim_in(h)),
+      inl(fst(snd(elim_in(h))), z in B));
 
 (* 32. Singleton Left Included in Unordered Pair *)
-theorem singleton_sub_upair_left :
-  forall (a : Class). forall (b : Class). forall (z : Class).
-    (z in { u | u = a } -> z in { u | u = a \/ u = b })
-=
-  Lam (a : Class) =>
-    Lam (b : Class) =>
-      Lam (z : Class) =>
-        fn (h : z in { u | u = a }) =>
-          snd(compr(u. (u = a \/ u = b), z))
-            pair(
-              fst(fst(compr(u. (u = a), z)) h),
-              inl(snd(fst(compr(u. (u = a), z)) h), z = b)
-            );
+theorem singleton_sub_upair_left (a b z : Class) (h : z in Single(a)) :
+  z in Couple(a, b) =
+  intro_in(z in Couple(a, b), fst(elim_in(h)), inl(snd(elim_in(h)), z = b));
 
 (* 33. Singleton Right Included in Unordered Pair *)
-theorem singleton_sub_upair_right :
-  forall (a : Class). forall (b : Class). forall (z : Class).
-    (z in { u | u = b } -> z in { u | u = a \/ u = b })
-=
-  Lam (a : Class) =>
-    Lam (b : Class) =>
-      Lam (z : Class) =>
-        fn (h : z in { u | u = b }) =>
-          snd(compr(u. (u = a \/ u = b), z))
-            pair(
-              fst(fst(compr(u. (u = b), z)) h),
-              inr(snd(fst(compr(u. (u = b), z)) h), z = a)
-            );
+theorem singleton_sub_upair_right (a b z : Class) (h : z in Single(b)) :
+  z in Couple(a, b) =
+  intro_in(z in Couple(a, b), fst(elim_in(h)), inr(snd(elim_in(h)), z = a));
 
 (* 34. Binary Intersection Included in Both Operands *)
-theorem inter_sub_both :
-  forall (A : Class). forall (B : Class). forall (z : Class).
-    (z in { u | u in A /\ u in B } -> (z in A /\ z in B))
-=
-  Lam (A : Class) =>
-    Lam (B : Class) =>
-      Lam (z : Class) =>
-        fn (h : z in { u | u in A /\ u in B }) =>
-          snd(fst(compr(u. (u in A /\ u in B), z)) h);
+theorem inter_sub_both (A B z : Class) (h : z in Inter(A, B)) : z in A /\ z in B =
+  snd(elim_in(h));
 
 (* 35. Unordered Pair Commutativity Elimination *)
-theorem upair_comm_elim :
-  forall (a : Class). forall (b : Class). forall (z : Class).
-    (z in { u | u = a \/ u = b } -> z in { u | u = b \/ u = a })
-=
-  Lam (a : Class) =>
-    Lam (b : Class) =>
-      Lam (z : Class) =>
-        fn (h : z in { u | u = a \/ u = b }) =>
-          snd(compr(u. (u = b \/ u = a), z))
-            pair(
-              fst(fst(compr(u. (u = a \/ u = b), z)) h),
-              case snd(fst(compr(u. (u = a \/ u = b), z)) h) of
-                inl hA => inr(hA, z = b)
-              | inr hB => inl(hB, z = a)
-            );
+theorem upair_comm_elim (a b z : Class) (h : z in Couple(a, b)) :
+  z in Couple(b, a) =
+  intro_in(z in Couple(b, a), fst(elim_in(h)),
+      case snd(elim_in(h)) of
+        inl hA => inr(hA, z = b)
+      | inr hB => inl(hB, z = a));

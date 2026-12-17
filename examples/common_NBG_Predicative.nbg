@@ -1,0 +1,19 @@
+(* GENERATED FILE - DO NOT EDIT BY HAND: changes here are overwritten.
+   Generator: tools/generate_common_nbg.py (change it, then run it; it writes this file for every theory).
+
+   Classes shared by the example files of the theory NBG_Predicative:  use "common_NBG_Predicative.nbg"; *)
+
+theory NBG_Predicative;
+
+(* The Russell class: the sets that are not elements of themselves. *)
+class Russell = { x | x in x -> Bot };
+
+class Nothing = { x | Bot };
+class AllSets = { x | Top };
+
+class Inter(A, B) = { x | x in A /\ x in B };
+class Union(A, B) = { x | x in A \/ x in B };
+class Diff(A, B) = { x | x in A /\ (x in B -> Bot) };
+
+class Single(a) = { x | x = a };
+class Couple(a, b) = { x | x = a \/ x = b };

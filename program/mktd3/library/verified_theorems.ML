@@ -493,10 +493,10 @@ struct
   (* the context of a record's check: the postulates, then the records before it, as constants *)
   fun citationContext (th: TheoremRecord) : Context =
     let
-      fun before [] = []
-        | before ((r: TheoremRecord) :: rest) =
-            if #name r = #name th then [] else (#name r, #statement r) :: before rest
-    in globalTheoremContext @ before allTheorems end
+      fun earlier [] = []
+        | earlier ((r: TheoremRecord) :: rest) =
+            if #name r = #name th then [] else (#name r, #statement r) :: earlier rest
+    in globalTheoremContext @ earlier allTheorems end
 
   fun axiomsUsed (th: TheoremRecord) : string list =
     List.foldl (fn (r: TheoremRecord, acc) => axiomsUsedInTerm (#proofProgram r) acc)

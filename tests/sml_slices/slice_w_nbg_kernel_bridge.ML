@@ -14,15 +14,16 @@ struct
   open NBGKernelBridge
   fun accepted (_, NONE) = true | accepted _ = false
   fun allAccepted src =
-    let val results = elaborateDeclarations (extractCheckedTheoremsFromString src)
+    let val text = if String.isPrefix "theory " src then src else "theory NBG; " ^ src
+        val results = elaborateDeclarations (extractCheckedTheoremsFromString text)
     in not (null results) andalso List.all accepted results end
   val aliases = extractCheckedTheoremsFromString
-    ("formula Identity = Top -> Top; " ^
+    ("theory NBG; formula Identity = Top -> Top; " ^
      "theorem first : (Identity) = fn (h : Top) => h; " ^
      "theory MK; theorem second : (Identity) = first; " ^
      "theorem third : Top = second unit;")
   val unsupported = extractCheckedTheoremsFromString
-    "theorem unknown_symbol : forall (x : Class). mystery(x) = mystery(x) = Lam (x : Class) => refl(mystery(x));"
+    "theory NBG; theorem unknown_symbol : forall (x : Class). mystery(x) = mystery(x) = Lam (x : Class) => refl(mystery(x));"
   val mismatch = elaborateExpectedWith []
     ("wrong_statement", NBG_Predicative, TEq (CUniv, CEmpty), ERefl CUniv)
   val bad : CheckedTheorem = {

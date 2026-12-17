@@ -12,7 +12,7 @@
    FUNDAMENTAL PRINCIPLE (Curry-Howard / HOL4 LCF Architecture):
    1. A Formula of NBG / Morse-Kelley is a TYPE (NBGCompiler.Type).
       Defining a formula via `formula <Name> = <Formula>;` defines a TYPE.
-      Even a mathematically FALSE formula (such as `Set({ x | x in x -> Bot })`
+      Even a mathematically FALSE formula (such as `Set(Russell)`
       or `V in V`) is a syntactically well-formed TYPE -- namely an EMPTY type
       (isomorphic to Bottom). Defining a formula NEVER proves anything!
 
@@ -52,19 +52,21 @@
 *)
 
 theory NBG_Predicative;
+(* Russell = { x | x in x -> Bot }, Nothing = { x | Bot }, AllSets = { x | Top }: *)
+use "common_NBG_Predicative.nbg";
 
 (* ------------------------------------------------------------------------- *)
 (* PART I: WELL-FORMED FORMULA DEFINITIONS (TYPES -- PROVABLE AND REFUTABLE)  *)
 (* ------------------------------------------------------------------------- *)
 
 (* Defining a provable formula (inhabited type): *)
-formula EmptyHasNoElements = forall (z:Class). z in { x | Bot } -> Bot;
+formula EmptyHasNoElements = forall (z:Class). z in Nothing -> Bot;
 
 (* Defining refutable (uninhabited) formulas as Types is 100% legal! *)
 (* They are well-formed Types, NOT theorems: *)
-formula False_RussellIsSet     = Set({ x | x in x -> Bot });
+formula False_RussellIsSet     = Set(Russell);
 formula False_EveryClassIsSet  = forall (X:Class). Set(X);
-formula False_UnivInUniv       = { x | Top } in { x | Top };
+formula False_UnivInUniv       = AllSets in AllSets;
 formula False_MembershipSym    = forall (A:Class). forall (B:Class). A in B -> B in A;
 
 (* A WELL-FORMED formula mentioning Dunaev Tagged Ordered Pairs. This is the
@@ -80,25 +82,19 @@ formula DOPairProjSpec =
 (* ------------------------------------------------------------------------- *)
 
 (* Theorem 1: Empty Class Has No Elements *)
-theorem thm_empty_no_elements : forall (z:Class). z in { x | Bot } -> Bot =
-  Lam (z:Class) =>
-    fn (hIn : z in { x | Bot }) =>
-      snd((fst(compr(x. Bot, z)) hIn));
+theorem thm_empty_no_elements (z : Class) (hIn : z in Nothing) : Bot =
+  snd(elim_in(hIn));
 
 (* Theorem 2: Empty Class is a Subclass of Every Class (Ex Falso Quodlibet) *)
-theorem thm_empty_subclass : forall (X:Class). forall (z:Class). z in { x | Bot } -> z in X =
-  Lam (X:Class) =>
-    Lam (z:Class) =>
-      fn (hIn : z in { x | Bot }) =>
-        abort((tapp(thm_empty_no_elements, z) hIn), z in X);
+theorem thm_empty_subclass (X z : Class) (hIn : z in Nothing) : z in X =
+  abort((thm_empty_no_elements[z] hIn), z in X);
 
-(* Theorem 3: Russell's Class R = { x | x in x -> Bot } is NOT a Set *)
-theorem thm_russell_not_set : Set({ x | x in x -> Bot }) -> Bot =
-  fn (hSetR : Set({ x | x in x -> Bot })) =>
-    ((fn (hNotIn : { x | x in x -> Bot } in { x | x in x -> Bot } -> Bot) =>
-       (hNotIn (snd(compr(x. x in x -> Bot, { x | x in x -> Bot })) pair(hSetR, hNotIn))))
-     (fn (hIn : { x | x in x -> Bot } in { x | x in x -> Bot }) =>
-       (snd((fst(compr(x. x in x -> Bot, { x | x in x -> Bot })) hIn)) hIn)));
+(* Theorem 3: Russell's Class { x | x in x -> Bot } is NOT a Set *)
+theorem thm_russell_not_set (hSetR : Set(Russell)) : Bot =
+  ((fn (hNotIn : Russell in Russell -> Bot) =>
+     (hNotIn intro_in(Russell in Russell, hSetR, hNotIn)))
+   (fn (hIn : Russell in Russell) =>
+     (snd(elim_in(hIn)) hIn)));
 
 (* Theorem 4: Dunaev Tagged Ordered Pair Projections for Any Classes A, B
    (the proof term of `DOPairProjSpec` from Part I).
@@ -111,46 +107,30 @@ theorem thm_russell_not_set : Set({ x | x in x -> Bot }) -> Bot =
    `exists y:Set. ...`) is ever produced or required. Compare with Part III,
    REJECTED #5, where the compiler rejects the Kuratowski-flavored attempt
    to treat `[A, B]_D` on class variables as a Set. *)
-theorem thm_dunaev_proj : forall (A:Class). forall (B:Class). pr1([A, B]_D) = A /\ pr2([A, B]_D) = B =
-  Lam (A:Class) =>
-    Lam (B:Class) =>
-      dunaev_proj(A, B);
+theorem thm_dunaev_proj (A B : Class) : pr1([A, B]_D) = A /\ pr2([A, B]_D) = B =
+  dunaev_proj(A, B);
 
 (* Theorem 5a (Ticket 684): Binary Union Commutativity (membership level).   *)
 (*   (z in A \/ z in B) -> (z in B \/ z in A)                                *)
-theorem thm_union_comm : forall (z:Class). forall (A:Class). forall (B:Class).
-  (z in A \/ z in B) -> (z in B \/ z in A) =
-  Lam (z:Class) =>
-    Lam (A:Class) =>
-      Lam (B:Class) =>
-        fn (h : z in A \/ z in B) =>
-          case h of
-            inl hA => inr(hA, z in B)
-          | inr hB => inl(hB, z in A);
+theorem thm_union_comm (z A B : Class) (h : z in A \/ z in B) : z in B \/ z in A =
+  case h of
+    inl hA => inr(hA, z in B)
+  | inr hB => inl(hB, z in A);
 
 (* Theorem 5b (Ticket 684): Constructive De Morgan Class Law (Forward).      *)
 (*   ((z in A \/ z in B) -> Bot) -> ((z in A -> Bot) /\ (z in B -> Bot))     *)
-theorem thm_demorgan_union_forward : forall (z:Class). forall (A:Class). forall (B:Class).
-  ((z in A \/ z in B) -> Bot) -> ((z in A -> Bot) /\ (z in B -> Bot)) =
-  Lam (z:Class) =>
-    Lam (A:Class) =>
-      Lam (B:Class) =>
-        fn (hNotUnion : (z in A \/ z in B) -> Bot) =>
-          pair(fn (hA : z in A) => (hNotUnion inl(hA, z in B)),
-               fn (hB : z in B) => (hNotUnion inr(hB, z in A)));
+theorem thm_demorgan_union_forward (z A B : Class) (hNotUnion : (z in A \/ z in B) -> Bot) :
+  (z in A -> Bot) /\ (z in B -> Bot) =
+  pair(fn (hA : z in A) => (hNotUnion inl(hA, z in B)),
+       fn (hB : z in B) => (hNotUnion inr(hB, z in A)));
 
 (* Theorem 5c (Ticket 684): Constructive De Morgan Class Law (Converse).     *)
 (*   ((z in A -> Bot) /\ (z in B -> Bot)) -> ((z in A \/ z in B) -> Bot)     *)
-theorem thm_demorgan_union_reverse : forall (z:Class). forall (A:Class). forall (B:Class).
-  ((z in A -> Bot) /\ (z in B -> Bot)) -> ((z in A \/ z in B) -> Bot) =
-  Lam (z:Class) =>
-    Lam (A:Class) =>
-      Lam (B:Class) =>
-        fn (hPair : (z in A -> Bot) /\ (z in B -> Bot)) =>
-          fn (hUnion : z in A \/ z in B) =>
-            case hUnion of
-              inl hA => (fst(hPair) hA)
-            | inr hB => (snd(hPair) hB);
+theorem thm_demorgan_union_reverse (z A B : Class) (hPair : (z in A -> Bot) /\ (z in B -> Bot))
+    (hUnion : z in A \/ z in B) : Bot =
+  case hUnion of
+    inl hA => (fst(hPair) hA)
+  | inr hB => (snd(hPair) hB);
 
 (* Theorem 6: Intersection Associativity (membership level).                 *)
 (*   ((z in A /\ z in B) /\ z in C) -> (z in A /\ (z in B /\ z in C))         *)
@@ -160,27 +140,17 @@ theorem thm_demorgan_union_reverse : forall (z:Class). forall (A:Class). forall 
 (* the binary intersection `(A n B)` (see `unfoldTerm (CBinInter ...)`:      *)
 (* `{ v | v in A /\ v in B }`), so this reflexivity-free commutative          *)
 (* groupoid law IS class-intersection associativity.                         *)
-theorem thm_inter_assoc : forall (z:Class). forall (A:Class). forall (B:Class). forall (C:Class).
-  ((z in A /\ z in B) /\ z in C) -> (z in A /\ (z in B /\ z in C)) =
-  Lam (z:Class) =>
-    Lam (A:Class) =>
-      Lam (B:Class) =>
-        Lam (C:Class) =>
-          fn (h : (z in A /\ z in B) /\ z in C) =>
-            pair(fst(fst(h)), pair(snd(fst(h)), snd(h)));
+theorem thm_inter_assoc (z A B C : Class) (h : (z in A /\ z in B) /\ z in C) :
+  z in A /\ (z in B /\ z in C) =
+  pair(fst(fst(h)), pair(snd(fst(h)), snd(h)));
 
 (* Theorem 7: Intersection Associativity (converse direction).               *)
 (*   (z in A /\ (z in B /\ z in C)) -> ((z in A /\ z in B) /\ z in C)         *)
 (* Together with Theorem 6 this makes intersection associativity an          *)
 (* equivalence -- each direction is the mirrored projection/regrouping.       *)
-theorem thm_inter_assoc_reverse : forall (z:Class). forall (A:Class). forall (B:Class). forall (C:Class).
-  (z in A /\ (z in B /\ z in C)) -> ((z in A /\ z in B) /\ z in C) =
-  Lam (z:Class) =>
-    Lam (A:Class) =>
-      Lam (B:Class) =>
-        Lam (C:Class) =>
-          fn (h : z in A /\ (z in B /\ z in C)) =>
-            pair(pair(fst(h), fst(snd(h))), snd(snd(h)));
+theorem thm_inter_assoc_reverse (z A B C : Class) (h : z in A /\ (z in B /\ z in C)) :
+  (z in A /\ z in B) /\ z in C =
+  pair(pair(fst(h), fst(snd(h))), snd(snd(h)));
 
 (* Theorem 8: Intersection Distributes Over Union (forward direction).       *)
 (*   (z in (A u B) /\ z in C) -> ((z in A /\ z in C) \/ (z in B /\ z in C))   *)
@@ -189,16 +159,11 @@ theorem thm_inter_assoc_reverse : forall (z:Class). forall (A:Class). forall (B:
 (* `fst(compr(x. x in A \/ x in B, z)) fst(h)` turns the hypothesis           *)
 (* `z in (A u B)` into `Set(z) /\ (z in A \/ z in B)`; `case` then routes     *)
 (* the disjunct into the matching distributive component, conserved C.       *)
-theorem thm_inter_distrib_union : forall (z:Class). forall (A:Class). forall (B:Class). forall (C:Class).
-  (z in (A u B) /\ z in C) -> ((z in A /\ z in C) \/ (z in B /\ z in C)) =
-  Lam (z:Class) =>
-    Lam (A:Class) =>
-      Lam (B:Class) =>
-        Lam (C:Class) =>
-          fn (h : z in (A u B) /\ z in C) =>
-            case (snd((fst(compr(x. x in A \/ x in B, z)) fst(h)))) of
-              inl hA => inl(pair(hA, snd(h)), (z in B) /\ z in C)
-            | inr hB => inr(pair(hB, snd(h)), (z in A) /\ z in C);
+theorem thm_inter_distrib_union (z A B C : Class) (h : z in (A u B) /\ z in C) :
+  (z in A /\ z in C) \/ (z in B /\ z in C) =
+  case (snd((fst(compr(x. x in A \/ x in B, z)) fst(h)))) of
+    inl hA => inl(pair(hA, snd(h)), (z in B) /\ z in C)
+  | inr hB => inr(pair(hB, snd(h)), (z in A) /\ z in C);
 
 (* Theorem 9: Intersection Distributes Over Union (converse direction).      *)
 (*   ((z in A /\ z in C) \/ (z in B /\ z in C)) -> (z in (A u B) /\ z in C)   *)
@@ -212,31 +177,24 @@ theorem thm_inter_distrib_union : forall (z:Class). forall (A:Class). forall (B:
 (* `Set(z)` from `z in A`. No SetSort packing of A, B, C is involved:        *)
 (* A, B, C remain arbitrary CLASSES throughout, conforming to the            *)
 (* comprehension-based (not Kuratowski-nested) construction.                 *)
-theorem thm_inter_distrib_union_reverse : forall (z:Class). forall (A:Class). forall (B:Class). forall (C:Class).
-  ((z in A /\ z in C) \/ (z in B /\ z in C)) -> (z in (A u B) /\ z in C) =
-  Lam (z:Class) =>
-    Lam (A:Class) =>
-      Lam (B:Class) =>
-        Lam (C:Class) =>
-          fn (h : (z in A /\ z in C) \/ (z in B /\ z in C)) =>
-            case h of
-              inl hAC =>
-                pair(snd(compr(x. x in A \/ x in B, z))
-                       pair(heredity(z, A) fst(hAC), inl(fst(hAC), z in B)),
-                     snd(hAC))
-            | inr hBC =>
-                pair(snd(compr(x. x in A \/ x in B, z))
-                       pair(heredity(z, B) fst(hBC), inr(fst(hBC), z in A)),
-                     snd(hBC));
+theorem thm_inter_distrib_union_reverse (z A B C : Class)
+    (h : (z in A /\ z in C) \/ (z in B /\ z in C)) : z in (A u B) /\ z in C =
+  case h of
+    inl hAC =>
+      pair(snd(compr(x. x in A \/ x in B, z))
+             pair(heredity(z, A) fst(hAC), inl(fst(hAC), z in B)),
+           snd(hAC))
+  | inr hBC =>
+      pair(snd(compr(x. x in A \/ x in B, z))
+             pair(heredity(z, B) fst(hBC), inr(fst(hBC), z in A)),
+           snd(hBC));
 
 (* Theorem 10: Stage II/III MKTD3 Impredicative Comprehension *)
 theory MKTD3;
 
-theorem thm_mk_impredicative_compr :
-  forall (z:Class). (z in { x | forall (Y:Class). x in Y -> x in Y } ->
-    (Set(z) /\ (forall (Y:Class). z in Y -> z in Y))) =
-  Lam (z:Class) =>
-    fst(compr(x. forall (Y:Class). x in Y -> x in Y, z));
+theorem thm_mk_impredicative_compr (z : Class) :
+  z in { x | forall (Y:Class). x in Y -> x in Y } -> (Set(z) /\ (forall (Y:Class). z in Y -> z in Y)) =
+  fst(compr(x. forall (Y:Class). x in Y -> x in Y, z));
 
 (* ------------------------------------------------------------------------- *)
 (* PART III: REFUTABLE CLAIMS DETERMINISTICALLY REJECTED BY THE COMPILER      *)

@@ -14,134 +14,56 @@
 theory MKTD3;
 
 (* 1. Hypothetical Syllogism for Sets *)
-theorem syllogism_sets :
-  forall (A : Class). forall (B : Class). forall (C : Class).
-    ((Set(A) -> Set(B)) ->
-     ((Set(B) -> Set(C)) ->
-      (Set(A) -> Set(C))))
-=
-  Lam (A : Class) =>
-    Lam (B : Class) =>
-      Lam (C : Class) =>
-        fn (f : Set(A) -> Set(B)) =>
-          fn (g : Set(B) -> Set(C)) =>
-            fn (a : Set(A)) =>
-              g (f a);
+theorem syllogism_sets (A B C : Class) (f : Set(A) -> Set(B)) (g : Set(B) -> Set(C)) (a : Set(A)) :
+  Set(C) =
+  g (f a);
 
 (* 2. Contraposition for Sets *)
-theorem contraposition_sets :
-  forall (A : Class). forall (B : Class).
-    ((Set(A) -> Set(B)) ->
-     ((Set(B) -> Bot) ->
-      (Set(A) -> Bot)))
-=
-  Lam (A : Class) =>
-    Lam (B : Class) =>
-      fn (f : Set(A) -> Set(B)) =>
-        fn (notB : Set(B) -> Bot) =>
-          fn (a : Set(A)) =>
-            notB (f a);
+theorem contraposition_sets (A B : Class) (f : Set(A) -> Set(B)) (notB : Set(B) -> Bot) (a : Set(A)) :
+  Bot =
+  notB (f a);
 
 (* 3. De Morgan Law for Sets *)
-theorem demorgan_not_or_sets :
-  forall (A : Class). forall (B : Class).
-    (((Set(A) \/ Set(B)) -> Bot) ->
-     ((Set(A) -> Bot) /\ (Set(B) -> Bot)))
-=
-  Lam (A : Class) =>
-    Lam (B : Class) =>
-      fn (notOr : (Set(A) \/ Set(B)) -> Bot) =>
-        pair(
-          fn (a : Set(A)) => notOr (inl(a, Set(B))),
-          fn (b : Set(B)) => notOr (inr(b, Set(A)))
-        );
+theorem demorgan_not_or_sets (A B : Class) (notOr : (Set(A) \/ Set(B)) -> Bot) :
+  (Set(A) -> Bot) /\ (Set(B) -> Bot) =
+  pair(
+    fn (a : Set(A)) => notOr (inl(a, Set(B))),
+    fn (b : Set(B)) => notOr (inr(b, Set(A)))
+  );
 
 (* 4. Shared Right Endpoint Equality *)
-theorem eq_shared_right :
-  forall (x : Class). forall (y : Class). forall (z : Class).
-    ((x = z /\ y = z) -> x = y)
-=
-  Lam (x : Class) =>
-    Lam (y : Class) =>
-      Lam (z : Class) =>
-        fn (h : x = z /\ y = z) =>
-          trans(fst(h), sym(snd(h)));
+theorem eq_shared_right (x y z : Class) (h : x = z /\ y = z) : x = y =
+  trans(fst(h), sym(snd(h)));
 
 (* 5. Explicit Subclass Transitivity *)
-theorem subclass_trans_explicit :
-  forall (A : Class). forall (B : Class). forall (C : Class).
-    ((forall (z : Class). (z in A -> z in B)) ->
-     ((forall (z : Class). (z in B -> z in C)) ->
-      (forall (z : Class). (z in A -> z in C))))
-=
-  Lam (A : Class) =>
-    Lam (B : Class) =>
-      Lam (C : Class) =>
-        fn (hAB : forall (z : Class). (z in A -> z in B)) =>
-          fn (hBC : forall (z : Class). (z in B -> z in C)) =>
-            Lam (z : Class) =>
-              fn (hzA : z in A) =>
-                (tapp(hBC, z)) ((tapp(hAB, z)) hzA);
+theorem subclass_trans_explicit (A B C : Class) (hAB : forall (z : Class). (z in A -> z in B))
+    (hBC : forall (z : Class). (z in B -> z in C)) (z : Class) (hzA : z in A) : z in C =
+  hBC[z] (hAB[z] hzA);
 
 (* 6. Ordinal Transitivity Membership Composition *)
-theorem ordinal_transitivity_composition :
-  forall (K : Class). forall (B : Class). forall (x : Class).
-    ((forall (y : Class). (y in K -> (forall (z : Class). (z in y -> z in K)))) ->
-     ((B in K /\ x in B) -> x in K))
-=
-  Lam (K : Class) =>
-    Lam (B : Class) =>
-      Lam (x : Class) =>
-        fn (hTransK : forall (y : Class). (y in K -> (forall (z : Class). (z in y -> z in K)))) =>
-          fn (hPair : B in K /\ x in B) =>
-            (tapp((tapp(hTransK, B)) (fst(hPair)), x)) (snd(hPair));
+theorem ordinal_transitivity_composition (K B x : Class)
+    (hTransK : forall (y : Class). (y in K -> (forall (z : Class). (z in y -> z in K))))
+    (hPair : B in K /\ x in B) : x in K =
+  (hTransK[B] (fst(hPair)))[x] (snd(hPair));
 
 (* 7. Grothendieck Universe Hereditary Subclass Elimination *)
-theorem universe_hereditary_subclass_elim :
-  forall (K : Class). forall (A : Class). forall (B : Class).
-    ((forall (X : Class). (X in K -> ((forall (z : Class). (z in A -> z in X)) -> A in K))) ->
-     ((B in K /\ (forall (z : Class). (z in A -> z in B))) -> A in K))
-=
-  Lam (K : Class) =>
-    Lam (A : Class) =>
-      Lam (B : Class) =>
-        fn (hHered : forall (X : Class). (X in K -> ((forall (z : Class). (z in A -> z in X)) -> A in K))) =>
-          fn (hPair : B in K /\ (forall (z : Class). (z in A -> z in B))) =>
-            ((tapp(hHered, B)) (fst(hPair))) (snd(hPair));
+theorem universe_hereditary_subclass_elim (K A B : Class)
+    (hHered : forall (X : Class). (X in K -> ((forall (z : Class). (z in A -> z in X)) -> A in K)))
+    (hPair : B in K /\ (forall (z : Class). (z in A -> z in B))) : A in K =
+  (hHered[B] (fst(hPair))) (snd(hPair));
 
 (* 8. Shared Left Endpoint Equality *)
-theorem eq_shared_left :
-  forall (x : Class). forall (y : Class). forall (z : Class).
-    ((z = x /\ z = y) -> x = y)
-=
-  Lam (x : Class) =>
-    Lam (y : Class) =>
-      Lam (z : Class) =>
-        fn (h : z = x /\ z = y) =>
-          trans(sym(fst(h)), snd(h));
+theorem eq_shared_left (x y z : Class) (h : z = x /\ z = y) : x = y =
+  trans(sym(fst(h)), snd(h));
 
 (* 9. Dunaev Tagged Pair Second Projection Equality Transitivity *)
-theorem dunaev_pair_pr2_trans :
-  forall (A : Class). forall (B : Class). forall (C : Class).
-    (pr2([A, B]_D) = C -> B = C)
-=
-  Lam (A : Class) =>
-    Lam (B : Class) =>
-      Lam (C : Class) =>
-        fn (hEq : pr2([A, B]_D) = C) =>
-          trans(sym(snd(dunaev_proj(A, B))), hEq);
+theorem dunaev_pair_pr2_trans (A B C : Class) (hEq : pr2([A, B]_D) = C) : B = C =
+  trans(sym(snd(dunaev_proj(A, B))), hEq);
 
 (* 10. Converse De Morgan Law for Sets *)
-theorem demorgan_not_or_converse_sets :
-  forall (A : Class). forall (B : Class).
-    (((Set(A) -> Bot) /\ (Set(B) -> Bot)) ->
-     ((Set(A) \/ Set(B)) -> Bot))
-=
-  Lam (A : Class) =>
-    Lam (B : Class) =>
-      fn (hBoth : (Set(A) -> Bot) /\ (Set(B) -> Bot)) =>
-        fn (hOr : Set(A) \/ Set(B)) =>
-          case hOr of
-            inl hA => (fst(hBoth)) hA
-          | inr hB => (snd(hBoth)) hB;
+theorem demorgan_not_or_converse_sets (A B : Class) (hBoth : (Set(A) -> Bot) /\ (Set(B) -> Bot))
+    (hOr : Set(A) \/ Set(B)) : Bot =
+  case hOr of
+    inl hA => (fst(hBoth)) hA
+  | inr hB => (snd(hBoth)) hB;
 

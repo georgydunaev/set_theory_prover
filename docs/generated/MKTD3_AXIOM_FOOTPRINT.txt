@@ -7,7 +7,7 @@ Theorem records: 373 (Derived 320, Definitional 46, Axiomatic 7)
 Derived theorems using no postulate at all: 178 of 320
 Postulates (ax_/def_) declared in context: 31
 
-Class-theory axioms postulated in MKTD3 (mktdAxiomTable; all in the core, docs/extensions.txt):
+Class-theory axioms postulated in MKTD3 (mktdAxiomTable; all in the core, docs/reference/extensions.txt):
   axm_extensionality = MKTD1 thm_extensionality: MKTD1 proves it; MKTD3 postulates it
   axm_heredity = MKTD1 axm_heredity: axiom in both
   axm_exponent = MKTD1 axm_exponent: axiom in both

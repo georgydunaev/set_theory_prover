@@ -272,7 +272,7 @@ theorem missing_sethood : forall (U : Class). (U class-universe) -> (U universe)
     def test_cli_quoted_unicode_paths_and_formula_aliases(self):
         with tempfile.TemporaryDirectory() as tmp:
             source = Path(tmp) / 'proof "é\\.nbg'
-            source.write_text("formula Identity = Top -> Top;\n"
+            source.write_text("theory NBG;\nformula Identity = Top -> Top;\n"
                               "theorem first : (Identity) = fn (h : Top) => h;\n"
                               "theorem second : (Identity) = first;\n", encoding="utf-8")
             proc = subprocess.run(

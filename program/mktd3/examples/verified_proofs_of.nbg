@@ -17,21 +17,23 @@
 (*      and proof subterms                                                    *)
 (*   4. Definitional equality presentation:                                   *)
 (*      Formula (name : Fm) := (<| (phi : Bool) |> : Fm);                     *)
+(*   5. A class definition: class Russell = { x | ... };                      *)
 (* ========================================================================== *)
 
 Theory MKTD3;
 
-Formula (fm_russell_not_set : Fm) :=
-  (<| ((Set({ x | (x \in x) -> \Bot }) -> \Bot) : Bool) |> : Fm);
+class Russell = { x | (x \in x) -> \Bot };
 
-Theorem thm_russell_not_set : ProofsOf(<| Set({ x | (x \in x) -> \Bot }) -> \Bot |>) =
-  fn (hSetR : ProofsOf(<| Set({ x | (x \in x) -> \Bot }) |>)) =>
-    ((fn (hNotIn : ProofsOf(<| ({ x | (x \in x) -> \Bot } \in { x | (x \in x) -> \Bot }) -> \Bot |>)) =>
-       (hNotIn ((snd(compr(x. (x \in x) -> \Bot, { x | (x \in x) -> \Bot }))
-                 pair(hSetR, hNotIn))
-                : ProofsOf(<| { x | (x \in x) -> \Bot } \in { x | (x \in x) -> \Bot } |>))))
-     (fn (hIn : ProofsOf(<| { x | (x \in x) -> \Bot } \in { x | (x \in x) -> \Bot } |>)) =>
-       (snd((fst(compr(x. (x \in x) -> \Bot, { x | (x \in x) -> \Bot })) hIn)) hIn)));
+Formula (fm_russell_not_set : Fm) :=
+  (<| ((Set(Russell) -> \Bot) : Bool) |> : Fm);
+
+Theorem thm_russell_not_set : ProofsOf(<| Set(Russell) -> \Bot |>) =
+  fn (hSetR : ProofsOf(<| Set(Russell) |>)) =>
+    ((fn (hNotIn : ProofsOf(<| (Russell \in Russell) -> \Bot |>)) =>
+       (hNotIn (intro_in(Russell \in Russell, hSetR, hNotIn)
+                : ProofsOf(<| Russell \in Russell |>))))
+     (fn (hIn : ProofsOf(<| Russell \in Russell |>)) =>
+       (snd(elim_in(hIn)) hIn)));
 
 Formula (fm_empty_subset_every_class : Fm) :=
   (<| (\forall (A : Class). \forall (x : Class). ((x \in \emptyset) -> (x \in A))) : Bool |> : Fm);
@@ -63,6 +65,6 @@ Theorem thm_dunaev_pair_injective : ProofsOf(<| \forall (A : Class). \forall (B 
                       snd(dunaev_proj(C, D))))
             );
 
-Theorem thm_russell_not_in_v : ProofsOf(<| ({ x | (x \in x) -> \Bot } \in V) -> \Bot |>) =
-  fn (hInV : ProofsOf(<| { x | (x \in x) -> \Bot } \in V |>)) =>
-    (thm_russell_not_set (heredity({ x | (x \in x) -> \Bot }, V) hInV));
+Theorem thm_russell_not_in_v : ProofsOf(<| (Russell \in V) -> \Bot |>) =
+  fn (hInV : ProofsOf(<| Russell \in V |>)) =>
+    (thm_russell_not_set (heredity(Russell, V) hInV));
