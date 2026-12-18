@@ -270,7 +270,7 @@ term theorem thm_ordinal_class_is_ordinal_or_on :
                                                        (false_elim (In z x)
                                                          (q
                                                            (
-                                                             ((fst (def_subclass z a)) (thm_trans_member_subset a z (fst o) hz))
+                                                             (thm_subset_member z a (thm_trans_member_subset a z (fst o) hz))
                                                              x c4))))))))),
                                            (fst hx)))),
                                      o))))))))))))))));
@@ -319,12 +319,17 @@ term theorem thm_successor_least :
            (or_elim (In z a) (Id Class z a) (thm_successor_member_cases z a hz) (In z b) (fn (s1 : (In z a)) =>
                (thm_subset_member a b (thm_trans_member_subset b a (fst o) h) z s1)) (fn (s2 : (Id Class z a)) => (ms_member_from_eq a b z s2 h))))));
 
+term theorem thm_successor_member_or_equal :
+  (Pi (a b : Class) (_ : (In b On)) (_ : (In a b)) -> (Or (In (SuccOrd a) b) (Id Class (SuccOrd a) b)))
+  := (fn (a b : Class) (hb : (In b On)) (h : (In a b)) =>
+       (thm_ordinal_subset_is_less_or_equal (SuccOrd a) b
+         (thm_successor_is_ordinal a (thm_ordinal_member_in_on b a (snd hb) h))
+         hb (thm_successor_least a b (snd hb) h)));
+
 term theorem thm_successor_monotone :
   (Pi (a b : Class) (_ : (In b On)) (_ : (In a b)) -> (In (SuccOrd a) (SuccOrd b)))
   := (fn (a b : Class) (hb : (In b On)) (h : (In a b)) =>
-       (or_elim (In (SuccOrd a) b) (Id Class (SuccOrd a) b) (thm_ordinal_subset_is_less_or_equal (SuccOrd a) b
-             (thm_successor_is_ordinal a (thm_ordinal_member_in_on b a (snd hb) h))
-             hb (thm_successor_least a b (snd hb) h)) (In (SuccOrd a) (SuccOrd b)) (fn (l : (In (SuccOrd a) b)) =>
+       (or_elim (In (SuccOrd a) b) (Id Class (SuccOrd a) b) (thm_successor_member_or_equal a b hb h) (In (SuccOrd a) (SuccOrd b)) (fn (l : (In (SuccOrd a) b)) =>
            (thm_member_in_successor (SuccOrd a) b l)) (fn (e : (Id Class (SuccOrd a) b)) =>
            (ms_member_from_eq b (SuccOrd b) (SuccOrd a) e
              (thm_member_of_successor b (fst hb))))));
@@ -362,9 +367,7 @@ term theorem thm_ordinal_successor_or_limit :
                  (typed (And (Ord a) (Pi (b : Class) (_ : (In b a)) -> (In (SuccOrd b) a)))
                    ((snd h),
                      (fn (b : Class) (hb : (In b a)) =>
-                       (or_elim (In (SuccOrd b) a) (Id Class (SuccOrd b) a) (thm_ordinal_subset_is_less_or_equal (SuccOrd b) a
-                             (thm_successor_is_ordinal b (thm_ordinal_member_in_on a b (snd h) hb))
-                             h (thm_successor_least b a (snd h) hb)) (In (SuccOrd b) a) (fn (l : (In (SuccOrd b) a)) => l) (fn (e : (Id Class (SuccOrd b) a)) =>
+                       (or_elim (In (SuccOrd b) a) (Id Class (SuccOrd b) a) (thm_successor_member_or_equal b a h hb) (In (SuccOrd b) a) (fn (l : (In (SuccOrd b) a)) => l) (fn (e : (Id Class (SuccOrd b) a)) =>
                            (false_elim (In (SuccOrd b) a)
                              (n
                                (or_inl (Exists Class (fn (x : Class) => (And (In x a) (Id Class a (SuccOrd x))))) (LimitOrd a)

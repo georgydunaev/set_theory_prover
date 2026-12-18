@@ -1,7 +1,7 @@
 GENERATED FILE - DO NOT EDIT BY HAND. Generator: tools/repetitions.py
 The repeated patterns of program/mktd3/theories/*.nbg (decision mktd3/no-repetition).
 
-Repeated patterns: 302
+Repeated patterns: 298
 (6 or more symbols, twice or more; the most text first)
 
 7 symbols, 16 occurrences: ((And ((In ((DOPair (SuccOrd v)) w)) f)) (Not (Id Class w n)))
@@ -138,6 +138,8 @@ Repeated patterns: 302
     in ordinals.nbg thm_least_ordinal (4), cardinals.nbg thm_least_cardinality_among_ordinals
 7 symbols, 5 occurrences: ((Exists Class) (fn (x1 : Class) => ((And ((In x1) n)) ((((shrink_relation f) n) x) x1))))
     in cardinals.nbg thm_omega_injection_shrinks (5)
+27 symbols, 2 occurrences: (fn (c2 : ((Or (Id Class x v)) ((In v) x))) => ((((((or_elim (Id Class x v)) ((In v) x)) c2) ((In x) v)) (fn (c3 : (Id Class x v)) => ((false_elim ((In x) v)) (noVU (transport Class (fn (q : Class) => ((In q) u)) x v c3 hx))))) (fn (c4 : ((In v) x)) => ((false_elim ((In x) v)) (noVU (((((thm_subset_member x) u) ((((thm_trans_member_subset u) x) (fst ou)) hx)) v) c4))))))
+    in ordinals.nbg thm_ordinal_trichotomy, ordinals.nbg thm_ordinal_class_is_ordinal_or_on
 9 symbols, 4 occurrences: (Pi (_ : ((In x) (Dom F))) -> ((Exists Class) (fn (y : Class) => ((In ((DOPair x) y)) f))))
     in families.nbg pigraph_unfolded, families.nbg thm_pigraph_total, families.nbg thm_pigraph_intro (2)
 9 symbols, 4 occurrences: (((BranchW A) (s (inl Unit Unit Tt))) (s (inr Unit Unit Tt)))
@@ -176,8 +178,6 @@ Repeated patterns: 302
     in families.nbg pigraph_unfolded, families.nbg thm_pigraph_intro (2)
 11 symbols, 3 occurrences: ((Or ((Exists Class) (fn (b : Class) => ((And ((In b) a)) (Id Class a (SuccOrd b)))))) (LimitOrd a))
     in ordinals.nbg thm_ordinal_successor_or_limit (3)
-21 symbols, 2 occurrences: (fn (hNoElts : (Pi (z : Class) -> (Not ((In z) X)))) => (((axm_extensionality X) EmptySet) (fn (z : Class) => ((fn (hzX : ((In z) X)) => ((false_elim ((In z) EmptySet)) ((hNoElts z) hzX))), (fn (hzE : ((In z) EmptySet)) => ((false_elim ((In z) X)) ((pst_empty_no_elements z) hzE)))))))
-    in set_axioms.nbg def_empty_set, membership.nbg thm_empty_set_elim
 21 symbols, 2 occurrences: ((false_elim (Id Class y z)) ((snd l1) ((((((thm_func_unique f) ((((thm_class_map_func f) omega) (SuccOrd n)) (fst mf))) (SuccOrd x)) y) n) ((typed ((And ((In ((DOPair (SuccOrd x)) y)) f)) ((In ((DOPair (SuccOrd x)) n)) f))) ((fst l1), (fst r2))))))
     in cardinals.nbg thm_omega_injection_shrinks (2)
 7 symbols, 4 occurrences: ((Exists Class) (fn (y : Class) => ((And ((In y) A)) ((In z) y))))
@@ -256,8 +256,6 @@ Repeated patterns: 302
     in membership_lemmas.nbg thm_reflexive_pair_on_members (2)
 15 symbols, 2 occurrences: ((false_elim (Id Class x u)) ((((dp_not_empty x) (SuccOrd x)) ((thm_member_of_successor x) (((thm_member_is_set x) omega) (fst e1)))) (((((((thm_injective_unique f) (snd mf)) y) (SuccOrd x)) EmptySet) (fst l1)) (snd r2))))
     in cardinals.nbg thm_omega_injection_shrinks (2)
-14 symbols, 2 occurrences: (fn (z : Class) => ((fn (hzX : ((In z) X)) => ((false_elim ((In z) EmptySet)) ((hNoElts z) hzX))), (fn (hzE : ((In z) EmptySet)) => ((false_elim ((In z) X)) ((pst_empty_no_elements z) hzE)))))
-    in set_axioms.nbg def_empty_set, membership.nbg thm_empty_set_elim
 14 symbols, 2 occurrences: ((Exists Class) (fn (R : Class) => ((And (Set R)) (Pi (x : Class) -> ((Iff ((In x) R)) ((And (Set x)) (Not ((In x) x))))))))
     in membership.nbg thm_russell_class_not_set (2)
 14 symbols, 2 occurrences: (Pi (C : Class) -> (Pi (D : Class) -> (Pi (_ : (Id Class ((DOPair A) B) ((DOPair C) D))) -> ((And (Id Class A C)) (Id Class B D)))))
@@ -284,6 +282,8 @@ Repeated patterns: 302
     in dunaev_pairs.nbg dp_projection (3)
 7 symbols, 3 occurrences: ((Exists Class) (fn (G : Class) => ((And (((ClassMap G) A) B)) (Injective G))))
     in class_predicates.nbg def_card_less_eq, cardinals.nbg thm_card_less_eq_transitive (2)
+7 symbols, 3 occurrences: (fn (c4 : ((In v) x)) => ((false_elim ((In x) v)) (noVU (((((thm_subset_member x) u) ((((thm_trans_member_subset u) x) (fst ou)) hx)) v) c4))))
+    in ordinals.nbg thm_ordinal_trichotomy (2), ordinals.nbg thm_ordinal_class_is_ordinal_or_on
 7 symbols, 3 occurrences: (fn (x1 : Class) => ((And ((In x1) B)) ((In ((DOPair x) x1)) (((relation_graph A) B) R))))
     in cardinals.nbg thm_card_less_eq_by_relation (3)
 7 symbols, 3 occurrences: ((Exists Class) (fn (z : Class) => ((And ((In z) C)) ((((rel_comp f) g) x) z))))
@@ -318,8 +318,6 @@ Repeated patterns: 302
     in recursion.nbg thm_transfinite_recursion_equation_step (2)
 12 symbols, 2 occurrences: ((thm_successor_in_omega y) (fst (snd ((typed ((And (Set y)) ((And ((In y) omega)) (Not ((CardLessEq omega) y))))) hy))))
     in cardinals.nbg thm_omega_not_card_less_eq_member (2)
-6 symbols, 3 occurrences: (fn (hzE : ((In z) EmptySet)) => ((false_elim ((In z) X)) ((pst_empty_no_elements z) hzE)))
-    in set_axioms.nbg def_empty_set, set_axioms.nbg thm_emptyset_is_subclass, membership.nbg thm_empty_set_elim
 6 symbols, 3 occurrences: ((And (Set y)) ((And ((In y) On)) ((CardLessEq K) y)))
     in omega_and_on.nbg thm_card_bound_intro, omega_and_on.nbg thm_card_bound_on, omega_and_on.nbg thm_card_bound_le
 6 symbols, 3 occurrences: ((Iff ((In x) R)) ((And (Set x)) (Not ((In x) x))))
@@ -494,10 +492,6 @@ Repeated patterns: 302
     in inductive_types.nbg thm_treew_induction (2)
 7 symbols, 2 occurrences: (Pi (l : (TreeWS A)) -> (Pi (r : (TreeWS A)) -> (Pi (_ : (P l)) -> (Pi (_ : (P r)) -> (P (((BranchWS A) l) r))))))
     in round_trips.nbg thm_treews_induction (2)
-7 symbols, 2 occurrences: (fn (c4 : ((In v) x)) => ((false_elim ((In x) v)) (noVU (((((thm_subset_member x) u) ((((thm_trans_member_subset u) x) (fst ou)) hx)) v) c4))))
-    in ordinals.nbg thm_ordinal_trichotomy (2)
-7 symbols, 2 occurrences: (((((thm_ordinal_subset_is_less_or_equal (SuccOrd a)) b) ((thm_successor_is_ordinal a) ((((thm_ordinal_member_in_on b) a) (snd hb)) h))) hb) ((((thm_successor_least a) b) (snd hb)) h))
-    in ordinals.nbg thm_successor_monotone, ordinals.nbg thm_ordinal_successor_or_limit
 7 symbols, 2 occurrences: ((Iff ((In ((DOPair s) t)) (RelConverse (RelConverse R)))) ((In ((DOPair s) t)) R))
     in cardinals.nbg thm_dunaev_rel_inverse_involutive (2)
 7 symbols, 2 occurrences: (snd (snd ((typed ((And ((In B) U)) ((In B) On))) k)))
@@ -512,8 +506,6 @@ Repeated patterns: 302
     in logic.nbg thm_a03, logic.nbg thm_a04
 6 symbols, 2 occurrences: (Pi (A : Prop) -> (Pi (B : Prop) -> (Pi (_ : A) -> ((Or A) B))))
     in logic.nbg thm_a06, logic.nbg thm_a07
-6 symbols, 2 occurrences: (fst (((fst (def_universal_class V)) (refl V)) y))
-    in naturals.nbg thm_v_ind, membership.nbg thm_in_v_is_set
 6 symbols, 2 occurrences: ((typed ((And ((In y) On)) ((CardLessEq K) y))) (hy, le))
     in omega_and_on.nbg thm_card_bound_intro, cardinals.nbg thm_cardinality_idempotent
 6 symbols, 2 occurrences: (fn (x : Class) => (Id Class (CardOf x) On))

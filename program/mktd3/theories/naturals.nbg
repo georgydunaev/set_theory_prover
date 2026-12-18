@@ -33,10 +33,9 @@ term theorem thm_mathematical_induction :
 term theorem thm_v_ind :
   (Ind V)
   := (pst_ind_intro V
-       (((snd ((fst (def_universal_class V)) (refl V) EmptySet)) pst_empty_set),
+       ((thm_every_set_in_v EmptySet pst_empty_set),
          (fn (y : Class) (hyInV : (In y V)) =>
-           ((snd ((fst (def_universal_class V)) (refl V) (SuccOrd y)))
-             (pst_ord_succ_set y ((fst ((fst (def_universal_class V)) (refl V) y)) hyInV))))));
+           (thm_every_set_in_v (SuccOrd y) (pst_ord_succ_set y (thm_in_v_is_set y hyInV))))));
 
 term theorem def_omega :
   (Pi (x : Class) -> (Iff (In x omega) (Pi (Q : Class) (_ : (Ind Q)) -> (In x Q))))

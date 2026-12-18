@@ -72,7 +72,7 @@ Abbreviations, accepted (61)
   abbrevFm shrink_case
   abbrevFm shrink_relation
 
-Proved (401)
+Proved (402)
 
   thm_a01
   thm_a02
@@ -98,12 +98,14 @@ Proved (401)
   def_is_set
   thm_member_is_set
   def_is_proper
+  thm_emptyset_is_subclass
   def_empty_set
   def_universal_class
+  thm_every_set_in_v
+  thm_in_v_is_set
   def_subclass
   thm_subset_member
   thm_trans_member_subset
-  thm_emptyset_is_subclass
   def_ord
   thm_subset_refl
   thm_subset_trans
@@ -146,8 +148,6 @@ Proved (401)
   thm_dunaev_tagged_pair_proj
   thm_dunaev_pair_injectivity
   thm_empty_set_elim
-  thm_every_set_in_v
-  thm_in_v_is_set
   thm_emptyset_in_v
   thm_omega_in_v
   thm_power_omega_is_set
@@ -424,6 +424,7 @@ Proved (401)
   thm_successor_not_equal
   thm_successor_injective
   thm_successor_least
+  thm_successor_member_or_equal
   thm_successor_monotone
   thm_union_of_successor
   thm_ordinal_successor_or_limit

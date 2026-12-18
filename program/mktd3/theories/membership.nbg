@@ -37,19 +37,7 @@ term theorem thm_dunaev_pair_injectivity :
 
 term theorem thm_empty_set_elim :
   (Pi (X : Class) (_ : (Pi (z : Class) -> (Not (In z X)))) -> (Id Class X EmptySet))
-  := (fn (X : Class) (h : (Pi (z : Class) -> (Not (In z X)))) =>
-       (axm_extensionality X EmptySet
-         (fn (z : Class) =>
-           ((fn (hz : (In z X)) => (false_elim (In z EmptySet) (h z hz))),
-             (fn (hz : (In z EmptySet)) => (false_elim (In z X) (pst_empty_no_elements z hz)))))));
-
-term theorem thm_every_set_in_v :
-  (Pi (x : Class) (_ : (Set x)) -> (In x V))
-  := (fn (x : Class) => (snd ((fst (def_universal_class V)) (refl V) x)));
-
-term theorem thm_in_v_is_set :
-  (Pi (x : Class) (_ : (In x V)) -> (Set x))
-  := (fn (x : Class) => (fst ((fst (def_universal_class V)) (refl V) x)));
+  := (fn (X : Class) => (snd (def_empty_set X)));
 
 term theorem thm_emptyset_in_v :
   (In EmptySet V)
@@ -205,8 +193,8 @@ term theorem thm_inter_subset_union :
   := (fn (A B : Class) =>
        ((snd (def_subclass (BinInter A B) (BinUnion A B)))
          (thm_subset_trans (BinInter A B) A (BinUnion A B)
-           ((fst (def_subclass (BinInter A B) A)) (thm_inter_subset_left A B))
-           ((fst (def_subclass A (BinUnion A B))) (thm_union_subset_left A B)))));
+           (thm_subset_member (BinInter A B) A (thm_inter_subset_left A B))
+           (thm_subset_member A (BinUnion A B) (thm_union_subset_left A B)))));
 
 term theorem thm_inter_set_right :
   (Pi (A B : Class) (_ : (Set B)) -> (Set (BinInter A B)))
@@ -222,7 +210,7 @@ term theorem thm_subset_antisym :
   := (fn (X Y : Class) (hSubPair : (And (Subset X Y) (Subset Y X))) =>
        (axm_extensionality X Y
          (fn (z : Class) =>
-           (((fst (def_subclass X Y)) (fst hSubPair) z), ((fst (def_subclass Y X)) (snd hSubPair) z)))));
+           ((thm_subset_member X Y (fst hSubPair) z), (thm_subset_member Y X (snd hSubPair) z)))));
 
 term theorem thm_subset_v :
   (Pi (A : Class) -> (Subset A V))

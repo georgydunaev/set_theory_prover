@@ -15,6 +15,10 @@ term theorem def_is_proper :
   (Pi (K : Class) -> (Iff (Proper K) (Not (Set K))))
   := (fn (K : Class) => (def_iff (Proper K)));
 
+term theorem thm_emptyset_is_subclass :
+  (Pi (X z : Class) (_ : (In z EmptySet)) -> (In z X))
+  := (fn (X z : Class) (h : (In z EmptySet)) => (false_elim (In z X) (pst_empty_no_elements z h)));
+
 term theorem def_empty_set :
   (Pi (X : Class) -> (Iff (Id Class X EmptySet) (Pi (z : Class) -> (Not (In z X)))))
   := (fn (X : Class) =>
@@ -25,7 +29,7 @@ term theorem def_empty_set :
            (axm_extensionality X EmptySet
              (fn (z : Class) =>
                ((fn (hzX : (In z X)) => (false_elim (In z EmptySet) (hNoElts z hzX))),
-                 (fn (hzE : (In z EmptySet)) => (false_elim (In z X) (pst_empty_no_elements z hzE)))))))));
+                 (thm_emptyset_is_subclass X z)))))));
 
 term theorem def_universal_class :
   (Pi (X : Class) -> (Iff (Id Class X V) (Pi (z : Class) -> (Iff (In z X) (Set z)))))
@@ -43,6 +47,14 @@ term theorem def_universal_class :
                ((fn (_a : (In z X)) => (((fst (hChar z)) _a), thm_true)),
                  (fn (_b : (In z V)) => ((snd (hChar z)) (fst (typed (And (Set z) True) _b))))))))));
 
+term theorem thm_every_set_in_v :
+  (Pi (x : Class) (_ : (Set x)) -> (In x V))
+  := (fn (x : Class) => (snd ((fst (def_universal_class V)) (refl V) x)));
+
+term theorem thm_in_v_is_set :
+  (Pi (x : Class) (_ : (In x V)) -> (Set x))
+  := (fn (x : Class) => (fst ((fst (def_universal_class V)) (refl V) x)));
+
 term theorem def_subclass :
   (Pi (X Y : Class) -> (Iff (Subset X Y) (Pi (z : Class) (_ : (In z X)) -> (In z Y))))
   := (fn (X Y : Class) => (def_iff (Subset X Y)));
@@ -54,10 +66,6 @@ term theorem thm_subset_member :
 term theorem thm_trans_member_subset :
   (Pi (a b : Class) (_ : (Trans a)) (_ : (In b a)) -> (Subset b a))
   := (fn (a b : Class) (t : (Trans a)) (k : (In b a)) => ((typed (Pi (B : Class) (_ : (In B a)) -> (Subset B a)) t) b k));
-
-term theorem thm_emptyset_is_subclass :
-  (Pi (X z : Class) (_ : (In z EmptySet)) -> (In z X))
-  := (fn (X z : Class) (h : (In z EmptySet)) => (false_elim (In z X) (pst_empty_no_elements z h)));
 
 term theorem axm_extensionality :
   (Pi (X Y : Class) (_ : (Pi (z : Class) -> (Iff (In z X) (In z Y)))) -> (Id Class X Y))
