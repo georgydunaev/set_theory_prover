@@ -1153,3 +1153,375 @@ Const read (text : (List Nat)) |- (read text) : (Result (List Block)) ;
   Computation
     (text : (List Nat)) |- (read text) =COMP= (readTokens (tokenize text)) : (Result (List Block)) ;
 End ;
+
+# ==== the rules at work ====
+
+# The words and messages of the checks: each is the list of the codes of the text in its comment.
+# type
+abbrevTerm wType0 : (List Nat) := (cons Nat 116 (cons Nat 121 (cons Nat 112 (cons Nat 101 (nil Nat))))) ;
+# Sigma
+abbrevTerm wSigma : (List Nat) := (cons Nat 83 (cons Nat 105 (cons Nat 103 (cons Nat 109 (cons Nat 97 (nil Nat)))))) ;
+# fn
+abbrevTerm wFn : (List Nat) := (cons Nat 102 (cons Nat 110 (nil Nat))) ;
+# *
+abbrevTerm sStar : (List Nat) := (cons Nat 42 (nil Nat)) ;
+# =>
+abbrevTerm sDArrow : (List Nat) := (cons Nat 61 (cons Nat 62 (nil Nat))) ;
+# ->
+abbrevTerm sArrow : (List Nat) := (cons Nat 45 (cons Nat 62 (nil Nat))) ;
+# (
+abbrevTerm sLp : (List Nat) := (cons Nat 40 (nil Nat)) ;
+# )
+abbrevTerm sRp : (List Nat) := (cons Nat 41 (nil Nat)) ;
+#  : 
+abbrevTerm sColonSp : (List Nat) := (cons Nat 32 (cons Nat 58 (cons Nat 32 (nil Nat)))) ;
+#  
+abbrevTerm sSp : (List Nat) := (cons Nat 32 (nil Nat)) ;
+# . 
+abbrevTerm sDotSp : (List Nat) := (cons Nat 46 (cons Nat 32 (nil Nat))) ;
+# ) 
+abbrevTerm sRpSp : (List Nat) := (cons Nat 41 (cons Nat 32 (nil Nat))) ;
+# gave up after 
+abbrevTerm mGaveUp : (List Nat) := (cons Nat 103 (cons Nat 97 (cons Nat 118 (cons Nat 101 (cons Nat 32 (cons Nat 117 (cons Nat 112 (cons Nat 32 (cons Nat 97 (cons Nat 102 (cons Nat 116 (cons Nat 101 (cons Nat 114 (cons Nat 32 (nil Nat))))))))))))))) ;
+#  steps
+abbrevTerm mSteps : (List Nat) := (cons Nat 32 (cons Nat 115 (cons Nat 116 (cons Nat 101 (cons Nat 112 (cons Nat 115 (nil Nat))))))) ;
+
+Const isNoArg (args : (List Arg)) |- (isNoArg args) : Bool ;
+  Computation
+    (isNoArg (nil Arg)) =COMP= true : Bool ;
+    (a : Arg) (rest : (List Arg)) |- (isNoArg (cons Arg a rest)) =COMP= false : Bool ;
+End ;
+
+Type Unit
+  Formation
+    Unit : type ;
+  Introduction
+    unit : Unit ;
+End ;
+
+# the errors of obt_checker.ML: ObtError and Unsolved
+Type Err
+  Formation
+    Err : type ;
+  Introduction
+    (m : (List Nat)) |- (obtError m) : Err ;
+    (m : (List Nat)) |- (unsolved m) : Err ;
+End ;
+
+# what obt_checker.ML keeps in references: the counter of new names and the steps
+Type State
+  Formation
+    State : type ;
+  Introduction
+    (c : Nat) (n : Nat) |- (st c n) : State ;
+End ;
+
+# Theory of obt_checker.ML
+Type Theory
+  Formation
+    Theory : type ;
+  Introduction
+    (typings : (List Rule)) (equations : (List Rule)) (sorts : (List Rule)) (inclusions : (List Rule)) (theorems : (List (Prod (List Nat) Tm)))
+      |- (theory typings equations sorts inclusions theorems) : Theory ;
+End ;
+
+# Context of obt_checker.ML: x : A, and the premises of the rule that is being declared
+Type Context
+  Formation
+    Context : type ;
+  Introduction
+    (vars : (List (Prod (List Nat) Tm))) (pars : (List Premise)) |- (context vars pars) : Context ;
+End ;
+
+# Verdict of obt_checker.ML
+Type Verdict
+  Formation
+    Verdict : type ;
+  Introduction
+    (block : (List Nat)) (part : (List Nat)) (kind : (List Nat)) (problem : (Option (List Nat))) |- (verdict block part kind problem) : Verdict ;
+End ;
+
+# What a computation in passing style ends with
+Type Ans
+  Formation
+    Ans : type ;
+  Introduction
+    (vs : (List Verdict)) |- (ansVerdicts vs) : Ans ;
+    (e : Err) (s : State) |- (ansErr e s) : Ans ;
+    (t : Tm) (s : State) |- (ansTm t s) : Ans ;
+    (b : Bool) (s : State) |- (ansBool b s) : Ans ;
+    (sol : (List (Prod (List Nat) (Prod (List (List Nat)) Tm)))) (s : State) |- (ansSol sol s) : Ans ;
+    (th : Theory) (s : State) |- (ansTheory th s) : Ans ;
+    (s : State) |- (ansUnit s) : Ans ;
+End ;
+
+Const errMessage (e : Err) |- (errMessage e) : (List Nat) ;
+  Computation
+    (m : (List Nat)) |- (errMessage (obtError m)) =COMP= m : (List Nat) ;
+    (m : (List Nat)) |- (errMessage (unsolved m)) =COMP= m : (List Nat) ;
+End ;
+
+Const thTypings (th : Theory) |- (thTypings th) : (List Rule) ;
+  Computation
+    (a : (List Rule)) (b : (List Rule)) (c : (List Rule)) (d : (List Rule)) (e : (List (Prod (List Nat) Tm))) |- (thTypings (theory a b c d e)) =COMP= a : (List Rule) ;
+End ;
+
+Const thEquations (th : Theory) |- (thEquations th) : (List Rule) ;
+  Computation
+    (a : (List Rule)) (b : (List Rule)) (c : (List Rule)) (d : (List Rule)) (e : (List (Prod (List Nat) Tm))) |- (thEquations (theory a b c d e)) =COMP= b : (List Rule) ;
+End ;
+
+Const thSorts (th : Theory) |- (thSorts th) : (List Rule) ;
+  Computation
+    (a : (List Rule)) (b : (List Rule)) (c : (List Rule)) (d : (List Rule)) (e : (List (Prod (List Nat) Tm))) |- (thSorts (theory a b c d e)) =COMP= c : (List Rule) ;
+End ;
+
+Const thInclusions (th : Theory) |- (thInclusions th) : (List Rule) ;
+  Computation
+    (a : (List Rule)) (b : (List Rule)) (c : (List Rule)) (d : (List Rule)) (e : (List (Prod (List Nat) Tm))) |- (thInclusions (theory a b c d e)) =COMP= d : (List Rule) ;
+End ;
+
+Const thTheorems (th : Theory) |- (thTheorems th) : (List (Prod (List Nat) Tm)) ;
+  Computation
+    (a : (List Rule)) (b : (List Rule)) (c : (List Rule)) (d : (List Rule)) (e : (List (Prod (List Nat) Tm))) |- (thTheorems (theory a b c d e)) =COMP= e : (List (Prod (List Nat) Tm)) ;
+End ;
+
+Const ctxVars (ctx : Context) |- (ctxVars ctx) : (List (Prod (List Nat) Tm)) ;
+  Computation
+    (v : (List (Prod (List Nat) Tm))) (p : (List Premise)) |- (ctxVars (context v p)) =COMP= v : (List (Prod (List Nat) Tm)) ;
+End ;
+
+Const ctxPars (ctx : Context) |- (ctxPars ctx) : (List Premise) ;
+  Computation
+    (v : (List (Prod (List Nat) Tm))) (p : (List Premise)) |- (ctxPars (context v p)) =COMP= p : (List Premise) ;
+End ;
+
+Const extend (ctx : Context) (x : (List Nat)) (a : Tm) |- (extend ctx x a) : Context ;
+  Computation
+    (v : (List (Prod (List Nat) Tm))) (p : (List Premise)) (x : (List Nat)) (a : Tm) |- (extend (context v p) x a) =COMP= (context (cons (Prod (List Nat) Tm) (pair (List Nat) Tm x a) v) p) : Context ;
+End ;
+
+Const twice (n : Nat) |- (twice n) : Nat ;
+  Computation
+    (n : Nat) |- (twice n) =COMP= (plus n n) : Nat ;
+End ;
+
+# [WHY] Equations may go on for ever, or grow: limit of obt_checker.ML, from its binary digits
+abbrevTerm stepLimit : Nat := (twice (twice (twice (twice (twice (plus (twice (twice (plus (twice (twice (plus (twice (plus (twice (twice (twice (twice (twice (plus (twice 1) 1)))))) 1)) 1))) 1))) 1)))))) ;
+
+# step in obt_checker.ML
+Const step (s : State) (k (a1 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (step s (y1. (k y1)) (y1. y2. (h y1 y2))) : Ans ;
+  Computation
+    (c : Nat) (n : Nat) (k (a1 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (step (st c n) (y1. (k y1)) (y1. y2. (h y1 y2)))
+         =COMP= (ite Ans (lt n stepLimit) (k (st c (succ n))) (h (obtError (append Nat mGaveUp (append Nat (decimal stepLimit) mSteps))) (st c n))) : Ans ;
+End ;
+
+Const stSteps (s : State) |- (stSteps s) : Nat ;
+  Computation
+    (c : Nat) (n : Nat) |- (stSteps (st c n)) =COMP= n : Nat ;
+End ;
+
+# the steps are at the limit: an error is passed on, not caught
+Const atLimit (s : State) |- (atLimit s) : Bool ;
+  Computation
+    (s : State) |- (atLimit s) =COMP= (notb (lt (stSteps s) stepLimit)) : Bool ;
+End ;
+
+# handle ObtError m => if !steps >= limit then raise ObtError m else r
+Const recover (e : Err) (s : State) (r : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (recover e s r (y1. y2. (h y1 y2))) : Ans ;
+  Computation
+    (m : (List Nat)) (s : State) (r : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (recover (obtError m) s r (y1. y2. (h y1 y2))) =COMP= (ite Ans (atLimit s) (h (obtError m) s) r) : Ans ;
+    (m : (List Nat)) (s : State) (r : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (recover (unsolved m) s r (y1. y2. (h y1 y2))) =COMP= (h (unsolved m) s) : Ans ;
+End ;
+
+# handle ObtError _ => r
+Const onError (e : Err) (s : State) (r : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (onError e s r (y1. y2. (h y1 y2))) : Ans ;
+  Computation
+    (m : (List Nat)) (s : State) (r : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (onError (obtError m) s r (y1. y2. (h y1 y2))) =COMP= r : Ans ;
+    (m : (List Nat)) (s : State) (r : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (onError (unsolved m) s r (y1. y2. (h y1 y2))) =COMP= (h (unsolved m) s) : Ans ;
+End ;
+
+# handle Unsolved _ => r
+Const onUnsolved (e : Err) (s : State) (r : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (onUnsolved e s r (y1. y2. (h y1 y2))) : Ans ;
+  Computation
+    (m : (List Nat)) (s : State) (r : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (onUnsolved (obtError m) s r (y1. y2. (h y1 y2))) =COMP= (h (obtError m) s) : Ans ;
+    (m : (List Nat)) (s : State) (r : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (onUnsolved (unsolved m) s r (y1. y2. (h y1 y2))) =COMP= r : Ans ;
+End ;
+
+# List.map fresh xs, with the counter of the state
+Const freshNames (xs : (List (List Nat))) (s : State) (k (a1 : (List (List Nat))) (a2 : State) : Ans) |- (freshNames xs s (y1. y2. (k y1 y2))) : Ans ;
+  and freshNamesOf (r : (Prod (List (List Nat)) Nat)) (n : Nat) (k (a1 : (List (List Nat))) (a2 : State) : Ans) |- (freshNamesOf r n (y1. y2. (k y1 y2))) : Ans ;
+  Computation
+    (xs : (List (List Nat))) (c : Nat) (n : Nat) (k (a1 : (List (List Nat))) (a2 : State) : Ans) |- (freshNames xs (st c n) (y1. y2. (k y1 y2))) =COMP= (freshNamesOf (freshAll xs c) n (y1. y2. (k y1 y2))) : Ans ;
+    (ys : (List (List Nat))) (c : Nat) (n : Nat) (k (a1 : (List (List Nat))) (a2 : State) : Ans) |- (freshNamesOf (pair (List (List Nat)) Nat ys c) n (y1. y2. (k y1 y2))) =COMP= (k ys (st c n)) : Ans ;
+End ;
+
+# subst, with the counter of the state
+Const substS (sub : (List (Prod (List Nat) Tm))) (t : Tm) (s : State) (k (a1 : Tm) (a2 : State) : Ans) |- (substS sub t s (y1. y2. (k y1 y2))) : Ans ;
+  and substOf (r : (Prod Tm Nat)) (n : Nat) (k (a1 : Tm) (a2 : State) : Ans) |- (substOf r n (y1. y2. (k y1 y2))) : Ans ;
+  Computation
+    (sub : (List (Prod (List Nat) Tm))) (t : Tm) (c : Nat) (n : Nat) (k (a1 : Tm) (a2 : State) : Ans) |- (substS sub t (st c n) (y1. y2. (k y1 y2))) =COMP= (substOf (subst sub c t) n (y1. y2. (k y1 y2))) : Ans ;
+    (t : Tm) (c : Nat) (n : Nat) (k (a1 : Tm) (a2 : State) : Ans) |- (substOf (pair Tm Nat t c) n (y1. y2. (k y1 y2))) =COMP= (k t (st c n)) : Ans ;
+End ;
+
+# ListPair.zip (xs, ts)
+Const zipSub (xs : (List (List Nat))) (ts : (List Tm)) |- (zipSub xs ts) : (List (Prod (List Nat) Tm)) ;
+  Computation
+    (ts : (List Tm)) |- (zipSub (nil (List Nat)) ts) =COMP= (nil (Prod (List Nat) Tm)) : (List (Prod (List Nat) Tm)) ;
+    (x : (List Nat)) (xs : (List (List Nat))) |- (zipSub (cons (List Nat) x xs) (nil Tm)) =COMP= (nil (Prod (List Nat) Tm)) : (List (Prod (List Nat) Tm)) ;
+    (x : (List Nat)) (xs : (List (List Nat))) (t : Tm) (ts : (List Tm)) |- (zipSub (cons (List Nat) x xs) (cons Tm t ts)) =COMP= (cons (Prod (List Nat) Tm) (pair (List Nat) Tm x t) (zipSub xs ts)) : (List (Prod (List Nat) Tm)) ;
+End ;
+
+Const findSol (m : (List Nat)) (sol : (List (Prod (List Nat) (Prod (List (List Nat)) Tm)))) |- (findSol m sol) : (Option (Prod (List (List Nat)) Tm)) ;
+  Computation
+    (m : (List Nat)) |- (findSol m (nil (Prod (List Nat) (Prod (List (List Nat)) Tm)))) =COMP= (none (Prod (List (List Nat)) Tm)) : (Option (Prod (List (List Nat)) Tm)) ;
+    (m : (List Nat)) (n : (List Nat)) (e : (Prod (List (List Nat)) Tm)) (sol : (List (Prod (List Nat) (Prod (List (List Nat)) Tm))))
+      |- (findSol m (cons (Prod (List Nat) (Prod (List (List Nat)) Tm)) (pair (List Nat) (Prod (List (List Nat)) Tm) n e) sol)) =COMP= (ite (Option (Prod (List (List Nat)) Tm)) (eqName n m) (some (Prod (List (List Nat)) Tm) e) (findSol m sol)) : (Option (Prod (List (List Nat)) Tm)) ;
+End ;
+
+Const isSolved (m : (List Nat)) (sol : (List (Prod (List Nat) (Prod (List (List Nat)) Tm)))) |- (isSolved m sol) : Bool ;
+  Computation
+    (m : (List Nat)) |- (isSolved m (nil (Prod (List Nat) (Prod (List (List Nat)) Tm)))) =COMP= false : Bool ;
+    (m : (List Nat)) (n : (List Nat)) (e : (Prod (List (List Nat)) Tm)) (sol : (List (Prod (List Nat) (Prod (List (List Nat)) Tm))))
+      |- (isSolved m (cons (Prod (List Nat) (Prod (List (List Nat)) Tm)) (pair (List Nat) (Prod (List (List Nat)) Tm) n e) sol)) =COMP= (orb (eqName n m) (isSolved m sol)) : Bool ;
+End ;
+
+# instantiate in obt_checker.ML: the solution put for the Metas of t; Unsolved m for a Meta without one
+Const instantiate (sol : (List (Prod (List Nat) (Prod (List (List Nat)) Tm)))) (t : Tm) (s : State) (k (a1 : Tm) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (instantiate sol t s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+  and instMeta (sol : (List (Prod (List Nat) (Prod (List (List Nat)) Tm)))) (m : (List Nat)) (o : (Option (Prod (List (List Nat)) Tm))) (ts : (List Tm)) (s : State) (k (a1 : Tm) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (instMeta sol m o ts s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+  and instTms (sol : (List (Prod (List Nat) (Prod (List (List Nat)) Tm)))) (ts : (List Tm)) (s : State) (k (a1 : (List Tm)) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (instTms sol ts s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+  and instArgs (sol : (List (Prod (List Nat) (Prod (List (List Nat)) Tm)))) (args : (List Arg)) (s : State) (k (a1 : (List Arg)) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (instArgs sol args s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+  Computation
+    (sol : (List (Prod (List Nat) (Prod (List (List Nat)) Tm)))) (x : (List Nat)) (s : State) (k (a1 : Tm) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (instantiate sol (var x) s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (k (var x) s) : Ans ;
+    (sol : (List (Prod (List Nat) (Prod (List (List Nat)) Tm)))) (f : (List Nat)) (args : (List Arg)) (s : State) (k (a1 : Tm) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (instantiate sol (sym f args) s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (instArgs sol args s (as. s1. (k (sym f as) s1)) (y1. y2. (h y1 y2))) : Ans ;
+    (sol : (List (Prod (List Nat) (Prod (List (List Nat)) Tm)))) (m : (List Nat)) (ts : (List Tm)) (s : State) (k (a1 : Tm) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (instantiate sol (par m ts) s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (instTms sol ts s (us. s1. (k (par m us) s1)) (y1. y2. (h y1 y2))) : Ans ;
+    (sol : (List (Prod (List Nat) (Prod (List (List Nat)) Tm)))) (m : (List Nat)) (ts : (List Tm)) (s : State) (k (a1 : Tm) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (instantiate sol (meta m ts) s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (instMeta sol m (findSol m sol) ts s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+    (sol : (List (Prod (List Nat) (Prod (List (List Nat)) Tm)))) (m : (List Nat)) (ts : (List Tm)) (s : State) (k (a1 : Tm) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (instMeta sol m (none (Prod (List (List Nat)) Tm)) ts s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (h (unsolved m) s) : Ans ;
+    (sol : (List (Prod (List Nat) (Prod (List (List Nat)) Tm)))) (m : (List Nat)) (xs : (List (List Nat))) (u : Tm) (ts : (List Tm)) (s : State) (k (a1 : Tm) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (instMeta sol m (some (Prod (List (List Nat)) Tm) (pair (List (List Nat)) Tm xs u)) ts s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (instTms sol ts s (us. s1. (substS (zipSub xs us) u s1 (y1. y2. (k y1 y2)))) (y1. y2. (h y1 y2))) : Ans ;
+    (sol : (List (Prod (List Nat) (Prod (List (List Nat)) Tm)))) (s : State) (k (a1 : (List Tm)) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (instTms sol (nil Tm) s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (k (nil Tm) s) : Ans ;
+    (sol : (List (Prod (List Nat) (Prod (List (List Nat)) Tm)))) (t : Tm) (ts : (List Tm)) (s : State) (k (a1 : (List Tm)) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (instTms sol (cons Tm t ts) s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (instantiate sol t s (u. s1. (instTms sol ts s1 (us. s2. (k (cons Tm u us) s2)) (y1. y2. (h y1 y2)))) (y1. y2. (h y1 y2))) : Ans ;
+    (sol : (List (Prod (List Nat) (Prod (List (List Nat)) Tm)))) (s : State) (k (a1 : (List Arg)) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (instArgs sol (nil Arg) s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (k (nil Arg) s) : Ans ;
+    (sol : (List (Prod (List Nat) (Prod (List (List Nat)) Tm)))) (xs : (List (List Nat))) (u : Tm) (rest : (List Arg)) (s : State) (k (a1 : (List Arg)) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (instArgs sol (cons Arg (arg xs u) rest) s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (freshNames xs s (ys. s1. (substS (zipSub xs (toVarList ys)) u s1 (u1. s2. (instantiate sol u1 s2 (u2. s3. (instArgs sol rest s3 (as. s4. (k (cons Arg (arg ys u2) as) s4)) (y1. y2. (h y1 y2)))) (y1. y2. (h y1 y2))))))) : Ans ;
+End ;
+
+# show in obt_checker.ML
+Const optSucc (o : (Option Nat)) |- (optSucc o) : (Option Nat) ;
+  Computation
+    (optSucc (none Nat)) =COMP= (none Nat) : (Option Nat) ;
+    (n : Nat) |- (optSucc (some Nat n)) =COMP= (some Nat (succ n)) : (Option Nat) ;
+End ;
+
+# the number of 0 or (succ ... 0)
+Const numeralOf (t : Tm) |- (numeralOf t) : (Option Nat) ;
+  and numeralSym (f : (List Nat)) (args : (List Arg)) |- (numeralSym f args) : (Option Nat) ;
+  Computation
+    (x : (List Nat)) |- (numeralOf (var x)) =COMP= (none Nat) : (Option Nat) ;
+    (m : (List Nat)) (ts : (List Tm)) |- (numeralOf (meta m ts)) =COMP= (none Nat) : (Option Nat) ;
+    (m : (List Nat)) (ts : (List Tm)) |- (numeralOf (par m ts)) =COMP= (none Nat) : (Option Nat) ;
+    (f : (List Nat)) (args : (List Arg)) |- (numeralOf (sym f args)) =COMP= (numeralSym f args) : (Option Nat) ;
+    (f : (List Nat)) |- (numeralSym f (nil Arg)) =COMP= (ite (Option Nat) (eqName f wZero) (some Nat 0) (none Nat)) : (Option Nat) ;
+    (f : (List Nat)) (u : Tm) |- (numeralSym f (cons Arg (arg (nil (List Nat)) u) (nil Arg))) =COMP= (ite (Option Nat) (eqName f wSucc) (optSucc (numeralOf u)) (none Nat)) : (Option Nat) ;
+    (f : (List Nat)) (x : (List Nat)) (xs : (List (List Nat))) (u : Tm) |- (numeralSym f (cons Arg (arg (cons (List Nat) x xs) u) (nil Arg))) =COMP= (none Nat) : (Option Nat) ;
+    (f : (List Nat)) (a : Arg) (b : Arg) (rest : (List Arg)) |- (numeralSym f (cons Arg a (cons Arg b rest))) =COMP= (none Nat) : (Option Nat) ;
+End ;
+
+# the arguments ([], a) ([x], b) of a binder
+Type BinderForm
+  Formation
+    BinderForm : type ;
+  Introduction
+    (a : Tm) (x : (List Nat)) (b : Tm) |- (binderForm a x b) : BinderForm ;
+End ;
+
+Const binderOf (args : (List Arg)) |- (binderOf args) : (Option BinderForm) ;
+  and binderOf2 (a : Tm) (rest : (List Arg)) |- (binderOf2 a rest) : (Option BinderForm) ;
+  Computation
+    (binderOf (nil Arg)) =COMP= (none BinderForm) : (Option BinderForm) ;
+    (a : Tm) (rest : (List Arg)) |- (binderOf (cons Arg (arg (nil (List Nat)) a) rest)) =COMP= (binderOf2 a rest) : (Option BinderForm) ;
+    (x : (List Nat)) (xs : (List (List Nat))) (a : Tm) (rest : (List Arg)) |- (binderOf (cons Arg (arg (cons (List Nat) x xs) a) rest)) =COMP= (none BinderForm) : (Option BinderForm) ;
+    (a : Tm) |- (binderOf2 a (nil Arg)) =COMP= (none BinderForm) : (Option BinderForm) ;
+    (a : Tm) (b : Tm) (rest : (List Arg)) |- (binderOf2 a (cons Arg (arg (nil (List Nat)) b) rest)) =COMP= (none BinderForm) : (Option BinderForm) ;
+    (a : Tm) (x : (List Nat)) (b : Tm) |- (binderOf2 a (cons Arg (arg (cons (List Nat) x (nil (List Nat))) b) (nil Arg))) =COMP= (some BinderForm (binderForm a x b)) : (Option BinderForm) ;
+    (a : Tm) (x : (List Nat)) (b : Tm) (c : Arg) (rest : (List Arg)) |- (binderOf2 a (cons Arg (arg (cons (List Nat) x (nil (List Nat))) b) (cons Arg c rest))) =COMP= (none BinderForm) : (Option BinderForm) ;
+    (a : Tm) (x : (List Nat)) (y : (List Nat)) (ys : (List (List Nat))) (b : Tm) (rest : (List Arg)) |- (binderOf2 a (cons Arg (arg (cons (List Nat) x (cons (List Nat) y ys)) b) rest)) =COMP= (none BinderForm) : (Option BinderForm) ;
+End ;
+
+# the arguments ([], f) ([], a) of app
+Const isPlain2 (args : (List Arg)) |- (isPlain2 args) : Bool ;
+  Computation
+    (isPlain2 (nil Arg)) =COMP= false : Bool ;
+    (a : Tm) |- (isPlain2 (cons Arg (arg (nil (List Nat)) a) (nil Arg))) =COMP= false : Bool ;
+    (a : Tm) (b : Tm) |- (isPlain2 (cons Arg (arg (nil (List Nat)) a) (cons Arg (arg (nil (List Nat)) b) (nil Arg)))) =COMP= true : Bool ;
+    (a : Tm) (b : Tm) (c : Arg) (rest : (List Arg)) |- (isPlain2 (cons Arg (arg (nil (List Nat)) a) (cons Arg (arg (nil (List Nat)) b) (cons Arg c rest)))) =COMP= false : Bool ;
+    (a : Tm) (y : (List Nat)) (ys : (List (List Nat))) (b : Tm) (rest : (List Arg)) |- (isPlain2 (cons Arg (arg (nil (List Nat)) a) (cons Arg (arg (cons (List Nat) y ys) b) rest))) =COMP= false : Bool ;
+    (x : (List Nat)) (xs : (List (List Nat))) (a : Tm) (rest : (List Arg)) |- (isPlain2 (cons Arg (arg (cons (List Nat) x xs) a) rest)) =COMP= false : Bool ;
+End ;
+
+Const firstTm (args : (List Arg)) |- (firstTm args) : Tm ;
+  Computation
+    (firstTm (nil Arg)) =COMP= (var (nil Nat)) : Tm ;
+    (xs : (List (List Nat))) (a : Tm) (rest : (List Arg)) |- (firstTm (cons Arg (arg xs a) rest)) =COMP= a : Tm ;
+End ;
+
+Const secondTm (args : (List Arg)) |- (secondTm args) : Tm ;
+  Computation
+    (secondTm (nil Arg)) =COMP= (var (nil Nat)) : Tm ;
+    (a : Arg) |- (secondTm (cons Arg a (nil Arg))) =COMP= (var (nil Nat)) : Tm ;
+    (a : Arg) (ys : (List (List Nat))) (b : Tm) (rest : (List Arg)) |- (secondTm (cons Arg a (cons Arg (arg ys b) rest))) =COMP= b : Tm ;
+End ;
+
+Const show (t : Tm) |- (show t) : (List Nat) ;
+  and showForm (t : Tm) |- (showForm t) : (List Nat) ;
+  and showSym (f : (List Nat)) (args : (List Arg)) |- (showSym f args) : (List Nat) ;
+  and showBinder (f : (List Nat)) (b : (Option BinderForm)) (args : (List Arg)) |- (showBinder f b args) : (List Nat) ;
+  and showApplied (m : (List Nat)) (ts : (List Tm)) |- (showApplied m ts) : (List Nat) ;
+  and showTms (ts : (List Tm)) |- (showTms ts) : (List Nat) ;
+  and showArgs (args : (List Arg)) |- (showArgs args) : (List Nat) ;
+  and showDots (xs : (List (List Nat))) |- (showDots xs) : (List Nat) ;
+  and showNumber (o : (Option Nat)) (t : Tm) |- (showNumber o t) : (List Nat) ;
+  Computation
+    (t : Tm) |- (show t) =COMP= (showNumber (numeralOf t) t) : (List Nat) ;
+    (n : Nat) (t : Tm) |- (showNumber (some Nat n) t) =COMP= (decimal n) : (List Nat) ;
+    (t : Tm) |- (showNumber (none Nat) t) =COMP= (showForm t) : (List Nat) ;
+    (x : (List Nat)) |- (showForm (var x)) =COMP= (beforePercent x) : (List Nat) ;
+    (m : (List Nat)) (ts : (List Tm)) |- (showForm (meta m ts)) =COMP= (showApplied m ts) : (List Nat) ;
+    (m : (List Nat)) (ts : (List Tm)) |- (showForm (par m ts)) =COMP= (showApplied m ts) : (List Nat) ;
+    (f : (List Nat)) (args : (List Arg)) |- (showForm (sym f args)) =COMP= (showSym f args) : (List Nat) ;
+    (m : (List Nat)) |- (showApplied m (nil Tm)) =COMP= m : (List Nat) ;
+    (m : (List Nat)) (t : Tm) (ts : (List Tm)) |- (showApplied m (cons Tm t ts)) =COMP= (append Nat sLp (append Nat m (append Nat (showTms (cons Tm t ts)) sRp))) : (List Nat) ;
+    (showTms (nil Tm)) =COMP= (nil Nat) : (List Nat) ;
+    (t : Tm) (ts : (List Tm)) |- (showTms (cons Tm t ts)) =COMP= (append Nat sSp (append Nat (show t) (showTms ts))) : (List Nat) ;
+    (f : (List Nat)) (args : (List Arg)) |- (showSym f args) =COMP= (showBinder f (binderOf args) args) : (List Nat) ;
+    (f : (List Nat)) (a : Tm) (x : (List Nat)) (b : Tm) (args : (List Arg))
+      |- (showBinder f (some BinderForm (binderForm a x b)) args)
+         =COMP= (append Nat sLp (append Nat f (append Nat sSp (append Nat sLp (append Nat (beforePercent x) (append Nat sColonSp (append Nat (show a) (append Nat sRpSp (append Nat (ite (List Nat) (eqName f wSigma) sStar (ite (List Nat) (eqName f wFn) sDArrow sArrow)) (append Nat sSp (append Nat (show b) sRp))))))))))) : (List Nat) ;
+    (f : (List Nat)) (args : (List Arg))
+      |- (showBinder f (none BinderForm) args)
+         =COMP= (ite (List Nat) (andb (eqName f wApp) (isPlain2 args)) (append Nat sLp (append Nat (show (firstTm args)) (append Nat sSp (append Nat (show (secondTm args)) sRp))))
+                (ite (List Nat) (isNoArg args) f (append Nat sLp (append Nat f (append Nat (showArgs args) sRp))))) : (List Nat) ;
+    (showArgs (nil Arg)) =COMP= (nil Nat) : (List Nat) ;
+    (xs : (List (List Nat))) (u : Tm) (rest : (List Arg)) |- (showArgs (cons Arg (arg xs u) rest)) =COMP= (append Nat sSp (append Nat (showDots xs) (append Nat (show u) (showArgs rest)))) : (List Nat) ;
+    (showDots (nil (List Nat))) =COMP= (nil Nat) : (List Nat) ;
+    (x : (List Nat)) (xs : (List (List Nat))) |- (showDots (cons (List Nat) x xs)) =COMP= (append Nat (beforePercent x) (append Nat sDotSp (showDots xs))) : (List Nat) ;
+End ;

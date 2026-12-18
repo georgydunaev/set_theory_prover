@@ -81,6 +81,33 @@ fun renamed (T.Sym (f, args)) =
   | renamed (T.Par (m, ts)) = T.Par (m, List.map renamed ts)
   | renamed t = t;
 
+(* terms with the forms that show writes in their own way *)
+fun num 0 = T.Sym ("0", []) | num k = T.Sym ("succ", [([], num (k - 1))]);
+fun rich 0 = (case rand 3 of 0 => T.Var (pick names) | 1 => num (rand 12) | _ => T.Sym (pick ["c", "0"], []))
+  | rich d =
+      case rand 8 of
+          0 => T.Var (pick names)
+        | 1 => num (rand 12)
+        | 2 => T.Meta (pick ["m", "n"], List.tabulate (rand 3, fn _ => rich (d - 1)))
+        | 3 => T.Par ("p", List.tabulate (rand 2, fn _ => rich (d - 1)))
+        | 4 => T.Sym ("app", [([], rich (d - 1)), ([], rich (d - 1))])
+        | 5 => T.Sym (pick ["Sigma", "fn", "Pi", "app"], [([], rich (d - 1)), ([pick names], rich (d - 1))])
+        | 6 => T.Sym ("succ", [([], rich (d - 1))])
+        | _ => T.Sym (pick ["f", "app"], List.tabulate (rand 3, fn _ => (List.tabulate (rand 3, fn _ => pick names), rich (d - 1))));
+val st0 = now (C ("st", [now (N 0), now (N 0)]));
+val answer = now (L (2, fn [a, _] => C ("ansTm", [a]) | _ => raise Fail "k"));
+val failed = now (L (2, fn [e, _] => C ("ansErr", [e]) | _ => raise Fail "h"));
+val namesT = now (C ("List", [nameT]));
+val entryT = now (C ("Prod", [namesT, ty "Tm"]));
+fun solution sol =
+  list (now (C ("Prod", [nameT, entryT]))) (List.map (fn (m, (xs, u)) =>
+    C ("pair", [nameT, entryT, now (name m), now (C ("pair", [namesT, ty "Tm", now (list nameT (List.map name xs)), now (tm u)]))])) sol);
+fun instantiated sol t =
+  case Self.s_instantiate [now (solution sol), now (tm t), st0, answer, failed] of
+      C ("ansTm", [r]) => SOME (back (force r))
+    | C ("ansErr", [e]) => (case force e of C ("unsolved", _) => NONE | v => raise Fail (show v))
+    | v => raise Fail (show v);
+
 val bad = ref 0;
 fun differ what t = (bad := !bad + 1; if !bad < 5 then print ("DIFFER " ^ what ^ " " ^ T.show t ^ "\n") else ());
 val counts = ref 0;
@@ -101,7 +128,18 @@ fun one () =
     counts := !counts + 1;
     if occ <> T.occurs x t then differ "occurs" t else ();
     if sm <> T.same t u then differ "same" t else ();
-    if not (T.same sub (T.subst s t)) then differ "subst" t else ()
+    if not (T.same sub (T.subst s t)) then differ "subst" t else ();
+    let val r = rich 4
+    in if codeName (Self.s_show [now (tm r)]) <> T.show r then differ "show" r else () end;
+    let
+      val sol = [("m", (["y", "z"], term 2))] @ (if rand 2 = 0 then [("n", (["x"], term 2))] else [])
+      val theirs = SOME (T.instantiate sol t) handle T.Unsolved _ => NONE
+    in
+      case (instantiated sol t, theirs) of
+          (SOME a, SOME b) => if T.same a b then () else differ "instantiate" t
+        | (NONE, NONE) => ()
+        | _ => differ "instantiate" t
+    end
   end;
 val _ = List.app (fn _ => one ()) (List.tabulate (300, fn i => i));
 val _ = print ("CASES=" ^ Int.toString (!counts) ^ " DIFFERENT=" ^ Int.toString (!bad) ^ "\n");
