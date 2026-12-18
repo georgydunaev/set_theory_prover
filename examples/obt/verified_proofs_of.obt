@@ -79,16 +79,16 @@ Type And (A : prop) (B(x : A) : prop)
     (And (x : A) * (B x)) : prop ;
   Introduction
     (a : A) (b : (B a))
-      |- (pair (x. (B x)) a b) : (And (x : A) * (B x)) ;
+      |- (pair B a b) : (And (x : A) * (B x)) ;
   Elimination
     (p : (And (x : A) * (B x))) |- (fst p) : A ;
     (p : (And (x : A) * (B x))) |- (snd p) : (B (fst p)) ;
   Computation
-    (a : A) (b : (B a)) |- (fst (pair (x. (B x)) a b)) =COMP= a : A ;
-    (a : A) (b : (B a)) |- (snd (pair (x. (B x)) a b)) =COMP= b : (B a) ;
+    (a : A) (b : (B a)) |- (fst (pair B a b)) =COMP= a : A ;
+    (a : A) (b : (B a)) |- (snd (pair B a b)) =COMP= b : (B a) ;
   Uniqueness
     (p : (And (x : A) * (B x)))
-      |- (pair (x. (B x)) (fst p) (snd p)) =COMP= p : (And (x : A) * (B x)) ;
+      |- (pair B (fst p) (snd p)) =COMP= p : (And (x : A) * (B x)) ;
 End ;
 
 # there is: A is a type, B a family of propositions. From a proof of Exists follow only propositions (C : prop):
@@ -99,18 +99,18 @@ Type Exists (A : type) (B(x : A) : prop)
     (Exists (x : A) * (B x)) : prop ;
   Introduction
     (a : A) (b : (B a))
-      |- (exists_intro (x. (B x)) a b) : (Exists (x : A) * (B x)) ;
+      |- (exists_intro B a b) : (Exists (x : A) * (B x)) ;
   Elimination
     (C : prop) (c(x : A) (h : (B x)) : C) (e : (Exists (x : A) * (B x)))
-      |- (exists_elim (x. h. (c x h)) e) : C ;
+      |- (exists_elim c e) : C ;
   Computation
     (C : prop) (c(x : A) (h : (B x)) : C) (a : A) (b : (B a))
-      |- (exists_elim (x. h. (c x h)) (exists_intro (x. (B x)) a b)) =COMP= (c a b) : C ;
+      |- (exists_elim c (exists_intro B a b)) =COMP= (c a b) : C ;
     (Exists (x : A) * (B x))
       =COMP= (Forall (C : prop) -> (Forall (k : (Forall (x : A) -> (Forall (h : (B x)) -> C))) -> C)) : prop ;
   Uniqueness
     (e : (Exists (x : A) * (B x)))
-      |- (exists_elim (x. h. (exists_intro (x. (B x)) x h)) e) =COMP= e : (Exists (x : A) * (B x)) ;
+      |- (exists_elim (x. h. (exists_intro B x h)) e) =COMP= e : (Exists (x : A) * (B x)) ;
 End ;
 
 # equality
@@ -121,10 +121,10 @@ Type Id (A : type)
     (x : A) |- (refl x) : (Id A x x) ;
   Elimination
     (P(z : A) : prop) (x : A) (y : A) (e : (Id A x y)) (p : (P x))
-      |- (transport A (z. (P z)) x y e p) : (P y) ;
+      |- (transport A P x y e p) : (P y) ;
   Computation
     (P(z : A) : prop) (x : A) (p : (P x))
-      |- (transport A (z. (P z)) x x (refl x) p) =COMP= p : (P x) ;
+      |- (transport A P x x (refl x) p) =COMP= p : (P x) ;
   Uniqueness
     (x : A) (y : A) (e : (Id A x y))
       |- (transport A (z. (Id A x z)) x y e (refl x)) =COMP= e : (Id A x y) ;

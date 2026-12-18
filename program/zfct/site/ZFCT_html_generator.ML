@@ -45,7 +45,10 @@ local
       | Sym ("AllIn", [([], b), ([x], a)]) => g_for_all ^ x ^ " " ^ s_in ^ " " ^ part b ^ ". " ^ scope a
       | Sym ("ExIn", [([], b), ([x], a)]) => s_exis ^ x ^ " " ^ s_in ^ " " ^ part b ^ ". " ^ scope a
       | Sym (f, args) =>
-          application f (List.map (fn (xs, a) => String.concat (List.map (fn x => x ^ ". ") xs) ^ shown_term a) args)
+          (* (x. (P x)) is shown P, as the file may write it *)
+          application f (List.map (fn (xs, Meta (m, ys)) => if not (List.null xs) andalso ys = List.map Var xs then m
+                                                            else String.concat (List.map (fn x => x ^ ". ") xs) ^ shown_term (Meta (m, ys))
+                                    | (xs, a) => String.concat (List.map (fn x => x ^ ". ") xs) ^ shown_term a) args)
   and binary sign a b = part a ^ " " ^ sign ^ " " ^ part b
   and relation (Sym (f, _)) = List.exists (fn g => g = f) ["In", "Eq", "Sub"]
     | relation _ = false

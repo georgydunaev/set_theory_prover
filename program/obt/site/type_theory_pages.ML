@@ -34,7 +34,11 @@ local
   and binder x a = "(" ^ typing (shown_name x) a ^ ")"
   and binds (Sym (f, _)) = f = "Pi" orelse f = "fn"
     | binds _ = false
-  and argument (xs, t) = String.concat (List.map (fn x => shown_name x ^ ". ") xs) ^ shown_term t
+  (* (x. (B x)) is shown B, as the file may write it *)
+  and argument (xs, Meta (m, args)) =
+        if not (List.null xs) andalso args = List.map Var xs then m
+        else String.concat (List.map (fn x => shown_name x ^ ". ") xs) ^ shown_term (Meta (m, args))
+    | argument (xs, t) = String.concat (List.map (fn x => shown_name x ^ ". ") xs) ^ shown_term t
   and application f args = if List.null args then f else f ^ "(" ^ commas (List.map argument args) ^ ")"
   and typing t a = t ^ " : " ^ shown_term a
 

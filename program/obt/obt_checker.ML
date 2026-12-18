@@ -729,11 +729,20 @@ struct
             SOME (Mark ")") => []
           | _ => let val a = argument names in a :: arguments names end
 
-      (* (x. y. t), or t *)
-      and argument names =
+      (* (x. y. t), or t, or B: the name of a premise with n parameters stands for (x1. ... xn. (B x1 ... xn)) *)
+      and argument (names as { vars, metas, ... } : Names) =
         case (peek (), at 1, at 2) of
             (SOME (Mark "("), SOME (Word _), SOME (Mark ".")) =>
               let val _ = advance () val a = abstraction names val _ = mark ")" in a end
+          | (SOME (Word w), _, _) =>
+              (case (List.exists (fn x => x = w) vars, List.find (fn (m, _) => m = w) metas) of
+                   (false, SOME (_, n)) =>
+                     if n = 0 then ([], term names)
+                     else
+                       (* [WHY] x%1 ... cannot be written in a file, so they capture nothing *)
+                       let val _ = advance () val xs = List.tabulate (n, fn i => "x%" ^ Int.toString (i + 1))
+                       in (xs, Meta (w, List.map Var xs)) end
+                 | _ => ([], term names))
           | _ => ([], term names)
 
       and abstraction names =

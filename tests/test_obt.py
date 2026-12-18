@@ -122,10 +122,14 @@ CASES = {
     "constant_rule_about_another_symbol": ("Const k (n : Nat) |- (succ n) : Nat ; End ;", ["is about succ"]),
     "constant_that_is_a_type": ("Const K K : type ; End ;", ["is a type"]),
     "constant_twice": ("Const k k : Nat ; End ; Const k k : T ; End ;", ["", "already"]),
+    "family_written_by_its_name": (
+        "Type S (B(x : Nat) : type) Formation (S B) : type ; Introduction (a : Nat) (b : (B a)) |- (mk B a b) : (S B) ; End ;"
+        " Thm t : (S (y. (Id Nat y y))) := (mk (z. (Id Nat z z)) 1 (refl 1)) ;"
+        " Thm u : (S (y. (Id Nat y 0))) := (mk (z. (Id Nat z 0)) 1 (refl 1)) ;", ["", "", "", "is not"]),
     "only_some_sections": ("Type E Formation E : type ; End ;", [""]),
 }
 SYNTAX = ["Type Nat Formation Nat : T", "Thm t : Nat = 0 ;", "Type N Introduction 0 =COMP= 0 : N ; End ;",
-          "Const k k =COMP= 0 : Nat ; End ;", "Const k k : Nat ; Computation k : Nat ; End ;", "Const k k : Nat ;",
+          "Type S (B(x : Nat) : type) Formation B : type ; End ;", "Const k k =COMP= 0 : Nat ; End ;", "Const k k : Nat ; Computation k : Nat ; End ;", "Const k k : Nat ;",
           "Thm t : Nat := 0 ; Thm t : Nat := 0 ;", "Thm t : Nat := $ ;"]
 
 
