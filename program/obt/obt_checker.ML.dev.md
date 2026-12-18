@@ -13,7 +13,7 @@ type     ::= "Type" NAME { premise } { SECTION { rule } } "End" ";"
 SECTION  ::= "Formation" | "Introduction" | "Elimination" | "Computation" | "Uniqueness"
 rule     ::= [ premise { premise } "|-" ] term [ "=COMP=" term ] ":" term ";"
 premise  ::= "(" NAME { "(" NAME ":" term ")" } ":" term ")"
-const    ::= "Const" NAME rule [ "Computation" { rule } ] "End" ";"
+const    ::= "Const" NAME rule { "and" NAME rule } [ "Computation" { rule } ] "End" ";"
 axiom    ::= "Axm" NAME { premise } ":" term ";"
 schema   ::= "Schema" NAME premise { premise } ":" term ":=" term ";"
 theorem  ::= "Thm" NAME ":" term ":=" term ";"
@@ -37,6 +37,8 @@ A section of a `Type` block may be missing, empty or repeated, except Formation,
   rules whose left side mentions `NAME`; the name has no other rules and is no theorem. Its arguments are
   those of its typing rule, as in a Type block: `(A : type) (x : A) |- (f x) : A` leaves `A` implicit.
   `nbg_to_obt.ML` writes every constant of the `.nbg` library whose type is not a sort so.
+  Constants joined by `and` are declared together before the computation rules, which may then use
+  each of them (mutual recursion); a computation rule mentions one of them.
 - A rule: the premises and the conclusion have types that are types; both sides of an equation have the
   stated type. A rule `(P : S) |- P : type` (an elimination rule) says that every element of `S` is a
   type; it may have premises before `P`, which `S` determines: `(u : Level) (A : (Sort u)) |- A : type`.

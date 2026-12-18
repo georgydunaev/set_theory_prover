@@ -40,6 +40,7 @@ checker proves, the program gives `t` and `v` the same value.
 - Uniqueness rules are not used: they say when two terms are equal, not how a value is computed.
 - The step limit of the checker does not exist: a program can run for ever (a Const may have
   computation rules that do not end).
-- `0` and `succ` are shown as numbers, as in the checker's notation.
+- A number is an integer in the program (`ObtRuntime.N`): the notation gives `0` and `succ` a fixed
+  meaning. `(succ t)` computes `t` at once.
 
 Nothing is proved about the translation; the evidence is the test above.

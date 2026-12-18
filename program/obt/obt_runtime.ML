@@ -12,8 +12,12 @@ structure ObtRuntime =
 struct
   exception Stuck of string
 
-  (* C (s, args): the symbol s with its arguments. L (k, f): an argument that binds k names. *)
-  datatype V = C of string * Th list | L of int * (Th list -> V)
+  (* C (s, args): the symbol s with its arguments. L (k, f): an argument that binds k names.
+     N k: the number k, that is (succ ... (succ 0)) with k times succ.
+     [WHY] The notation of theory files gives 0 and succ a fixed meaning (a numeral is
+     (succ ... 0)), and names are lists of character codes: as k nested symbols a number would
+     make every comparison of names take as many steps as its codes are large. *)
+  datatype V = C of string * Th list | L of int * (Th list -> V) | N of IntInf.int
   and Cell = Done of V | Todo of unit -> V
   withtype Th = Cell ref
 
@@ -24,30 +28,48 @@ struct
         Done v => v
       | Todo f => let val v = f () in r := Done v; v end
 
+  (* (succ t): computes t, which a number does not leave for later *)
+  fun succ (t : Th) : V =
+    case force t of N k => N (k + 1) | v => C ("succ", [now v])
+
+  (* the forms of a number: 0, and (succ t) with t *)
+  fun isZero (v : V) = (case v of N k => k = 0 | C ("0", []) => true | _ => false)
+  fun predecessor (v : V) : Th option =
+    case v of
+        N k => if k > 0 then SOME (now (N (k - 1))) else NONE
+      | C ("succ", [t]) => SOME t
+      | _ => NONE
+
   (* put the arguments for the names that an argument binds *)
   fun ap (L (k, f)) (args : Th list) =
         if length args = k then f args
         else raise Stuck ("a function of " ^ Int.toString k ^ " arguments applied to " ^ Int.toString (length args))
     | ap (C (s, _)) _ = raise Stuck ("the symbol " ^ s ^ " applied as a function")
+    | ap (N _) _ = raise Stuck "a number applied as a function"
 
   (* two values are equal: the same symbol with equal arguments. Functions are not compared. *)
   fun same (a : Th, b : Th) : bool =
     a = b orelse
     (case (force a, force b) of
          (C (s, xs), C (t, ys)) => s = t andalso length xs = length ys andalso ListPair.all same (xs, ys)
+       | (N k, N l) => k = l
+       | (N _, C _) => false
+       | (C _, N _) => false
        | _ => raise Stuck "two functions compared")
 
   (* the value in the notation of theory files; a number for succ ... 0 *)
   fun show (v : V) : string =
     let
-      fun number (C ("0", [])) n = SOME n
+      fun number (N k) n = SOME (IntInf.toString (k + IntInf.fromInt n))
+        | number (C ("0", [])) n = SOME (Int.toString n)
         | number (C ("succ", [r])) n = number (force r) (n + 1)
         | number _ _ = NONE
     in
       case (number v 0, v) of
-          (SOME n, _) => Int.toString n
+          (SOME n, _) => n
         | (NONE, C (s, [])) => s
         | (NONE, C (s, args)) => "(" ^ String.concatWith " " (s :: List.map (show o force) args) ^ ")"
         | (NONE, L (k, _)) => "(fun/" ^ Int.toString k ^ ")"
+        | (NONE, N _) => raise Stuck "show"
     end
 end

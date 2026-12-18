@@ -35,6 +35,11 @@ struct
   fun quote (s : string) = "\"" ^ String.toString s ^ "\""
   fun list (items : string list) = "[" ^ String.concatWith ", " items ^ "]"
 
+  (* the number k of (succ ... (succ 0)) *)
+  fun numeral (Sym ("0", [])) = SOME 0
+    | numeral (Sym ("succ", [([], t)])) = Option.map (fn k => k + 1) (numeral t)
+    | numeral _ = NONE
+
   (* the SML expression of type V for a term; `defined s`: s is computed by a function *)
   fun expr (defined : string -> bool) (t : Tm) : string =
     case t of
@@ -43,6 +48,10 @@ struct
       | Par (m, []) => "force " ^ metaName m
       | Meta (m, args) => "ap (force " ^ metaName m ^ ") " ^ list (List.map (thunk defined) args)
       | Par (m, args) => "ap (force " ^ metaName m ^ ") " ^ list (List.map (thunk defined) args)
+      | Sym ("0", []) => if defined "0" then "(" ^ symbolName "0" ^ " [])" else "N 0"
+      | Sym ("succ", [([], u)]) =>
+          if defined "succ" then "(" ^ symbolName "succ" ^ " [" ^ thunk defined u ^ "])"
+          else (case numeral t of SOME k => "N " ^ Int.toString k | NONE => "succ (" ^ thunk defined u ^ ")")
       | Sym (f, args) =>
           let val items = list (List.map (argument defined) args)
           in if defined f then "(" ^ symbolName f ^ " " ^ items ^ ")"
@@ -93,6 +102,10 @@ struct
 
   (* the SML expression of type (unit -> V) option that makes the tests and then gives body *)
   fun render [] body = body
+    | render (Form (x, "0", []) :: rest) body =
+        "(if isZero (force " ^ x ^ ") then " ^ render rest body ^ " else NONE)"
+    | render (Form (x, "succ", [y]) :: rest) body =
+        "(case predecessor (force " ^ x ^ ") of SOME " ^ y ^ " => " ^ render rest body ^ " | NONE => NONE)"
     | render (Form (x, c, ys) :: rest) body =
         "(case force " ^ x ^ " of C (" ^ quote c ^ ", " ^ list ys ^ ") => " ^ render rest body ^ " | _ => NONE)"
     | render (Bind (m, x) :: rest) body = "let val " ^ metaName m ^ " = " ^ x ^ " in " ^ render rest body ^ " end"
@@ -124,7 +137,7 @@ struct
       fun rules rs defs = List.foldl (fn (r, ds) => add (root r, Rules [r]) ds) defs rs
       fun block (TypeBlock (_, sections), defs) =
             List.foldl (fn ((s, rs), ds) => if s = "Computation" then rules rs ds else ds) defs sections
-        | block (ConstBlock (_, _, rs), defs) = rules rs defs
+        | block (ConstBlock (_, rs), defs) = rules rs defs
         | block (TheoremBlock (name, _, proof), defs) = add (name, Body ([], proof)) defs
         | block (SchemaBlock (name, ps, _, proof), defs) = add (name, Body (ps, proof)) defs
         | block (AbbrevBlock (_, name, ps, _, body), defs) = add (name, Body (ps, body)) defs

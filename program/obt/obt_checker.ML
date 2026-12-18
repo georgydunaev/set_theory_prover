@@ -32,7 +32,7 @@ struct
 
   datatype Block =
       TypeBlock of string * (string * Rule list) list      (* name, sections *)
-    | ConstBlock of string * Rule * Rule list               (* name, typing rule, computation rules *)
+    | ConstBlock of (string * Rule) list * Rule list        (* names with typing rules, computation rules *)
     | AxiomBlock of string * Premise list * Tm              (* name, parameters, statement *)
     | TheoremBlock of string * Tm * Tm                      (* name, statement, proof *)
     | SchemaBlock of string * Premise list * Tm * Tm        (* name, parameters, statement, proof *)
@@ -568,28 +568,35 @@ struct
               fun sectionRules ((section, rules), (th, vs)) =
                 let val (_, th', vs') = List.foldl (rule section) (1, th, vs) rules in (th', vs') end
             in List.foldl sectionRules (theory, out) sections end
-        | block (ConstBlock (name, typing, computations), (theory, out)) =
+        | block (ConstBlock (typings, computations), (theory, out)) =
             let
-              fun mentions (Sym (f, args)) = f = name orelse List.exists (fn (_, t) => mentions t) args
+              val names = List.map #1 typings
+              val name = hd names
+              fun mentions (Sym (f, args)) = List.exists (fn n => n = f) names orelse List.exists (fn (_, t) => mentions t) args
                 | mentions (Meta (_, ts)) = List.exists mentions ts
                 | mentions (Par (_, ts)) = List.exists mentions ts
                 | mentions (Var _) = false
-              fun declareTyping (th as { typings, equations, theorems, ... } : Theory) =
+              fun declareTyping (name, typing : Rule) (th as { typings, equations, theorems, ... } : Theory) =
                 (if List.exists (fn r => about r = name) (typings @ equations) orelse List.exists (fn (n, _) => n = name) theorems
                  then raise ObtError (name ^ " is already declared") else ();
                  if about typing <> name then raise ObtError ("the rule of the constant " ^ name ^ " is about " ^ about typing) else ();
                  if same (#ty typing) isType then raise ObtError (name ^ " is a type: a Type block with a Formation rule declares it") else ();
                  declareSymbolRule typing th)
-              (* [WHY] A computation rule of a constant mentions it: otherwise the block would add rules to
-                 other symbols, which their own blocks state. *)
+              (* [WHY] A computation rule of a constant mentions one of the constants of the block:
+                 otherwise the block would add rules to other symbols, which their own blocks state.
+                 [WHY] The constants of one block are declared before its computation rules, so that
+                 their rules may use each other (mutual recursion). *)
               fun declareComputation (r : Rule) (th : Theory) =
-                (if mentions (#subject r) then () else raise ObtError ("the left side does not mention the constant " ^ name);
+                (if mentions (#subject r) then ()
+                 else raise ObtError ("the left side does not mention the constant " ^ String.concatWith " or " names);
                  declareRule "Computation" r th)
-              val (th1, p1) = attempt declareTyping theory
-              val out1 = { block = name, part = "Typing", kind = "rule", problem = p1 } :: out
+              fun typing ((n, r), (th, out, ok)) =
+                let val (th', p) = attempt (declareTyping (n, r)) th
+                in (th', { block = n, part = "Typing", kind = "rule", problem = p } :: out, ok andalso not (isSome p)) end
+              val (th1, out1, declared) = List.foldl typing (theory, out, true) typings
               fun computation (r, (i, th, vs)) =
                 (* a computation rule of a constant that was not declared is not added *)
-                let val (th', problem) = if isSome p1 then (th, SOME ("the constant " ^ name ^ " was not declared")) else attempt (declareComputation r) th
+                let val (th', problem) = if not declared then (th, SOME ("a constant of the block " ^ name ^ " was not declared")) else attempt (declareComputation r) th
                 in (i + 1, th', { block = name, part = "Computation " ^ Int.toString i, kind = "rule", problem = problem } :: vs) end
               val (_, th2, out2) = List.foldl computation (1, th1, out1) computations
             in (th2, out2) end
@@ -863,14 +870,21 @@ struct
           val _ = List.app order ss
         in TypeBlock (n, ss) end
 
-      (* Const NAME typing-rule [Computation {rule}] End ; each rule has its own premises *)
+      (* Const NAME typing-rule { and NAME typing-rule } [Computation {rule}] End ; each rule has its own premises *)
       fun constBlock theorems =
         let
           val _ = keyword "Const"
-          val n = name ()
           val names = { vars = [], metas = [], theorems = theorems }
-          val typing = rule [] names
-          val _ = if isSome (#other typing) then raise ObtError (n ^ ": expected the typing rule t : A, not an equation") else ()
+          fun typings () =
+            let
+              val n = name ()
+              val typing = rule [] names
+              val _ = if isSome (#other typing) then raise ObtError (n ^ ": expected the typing rule t : A, not an equation") else ()
+            in
+              if peek () = SOME (Word "and") then (advance (); (n, typing) :: typings ()) else [(n, typing)]
+            end
+          val ts = typings ()
+          val n = #1 (hd ts)
           val computations =
             if peek () = SOME (Word "Computation") then
               let
@@ -881,7 +895,7 @@ struct
           val _ = List.app (fn { other, ... } : Rule =>
             if isSome other then () else raise ObtError (n ^ ", Computation: expected an equation, t = u : A")) computations
           val _ = (keyword "End"; mark ";")
-        in ConstBlock (n, typing, computations) end
+        in ConstBlock (ts, computations) end
 
       fun blocks theorems =
         case peek () of
