@@ -97,7 +97,8 @@ def mktd1():
     uses = " ".join(f"PolyML.use {cli.sml_string(m)};" for m in MKTD1_MODULES)
     proc = subprocess.run(
         [cli.find_poly_binary(), "-q", "--maxheap", "3300"] + load +
-        ["--eval", f"""val () = ({uses} List.app (fn l => print ("REPETITION_LINE=" ^ l ^ "\\n"))
+        ["--eval", f"val () = ({uses} ());",
+         "--eval", f"""val () = (List.app (fn l => print ("REPETITION_LINE=" ^ l ^ "\\n"))
                          (Mktd1ProofRepetitions.report ()); OS.Process.exit OS.Process.success)
                    handle e => (print ("failed: " ^ exnMessage e ^ "\\n"); OS.Process.exit OS.Process.failure);"""],
         cwd=cli.PROGRAM_DIR, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=1800)
