@@ -266,8 +266,6 @@ Logical symbol: a connective, quantifier or binder of the logic, such as ⟶ or 
 
 Reflective symbol: a symbol that speaks about syntax or derivability, such as [[quotation]] ‹φ›, [[holds|Holds]] or FV; formulas that use one are [[object-level|reflective]].
 
-Judgement symbol: it forms a judgement, which is not a formula: the turnstile ⊢ in (𝒯, C ⊢ φ).
-
 Notation includes the punctuation in ∀(x : A). A pair of parentheses can group an expression, mark an [[application]], or enclose the arguments of a predicate. Read it with the expression that supplies its meaning.
 
 Printer annotation: [x @ T], shown only in displayed schemata of types.

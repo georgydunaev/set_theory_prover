@@ -28,7 +28,6 @@ fun role_text (r: symbol_role) : string =
       RoleTheory => ("symbol of the theory (a predicate, operation or constant of " ^ nameMKTD1 ^ ")")
     | RoleLogic => "logical symbol (connective, quantifier or type former)"
     | RoleMeta => "reflective symbol (speaks about syntax or derivability)"
-    | RoleJudgement => "judgement symbol (forms a judgement, not a formula)"
     | RoleNotation => "notation (punctuation or part of a binder, no meaning of its own)"
     | RoleSort => "name of a sort or type"
     | RoleSortFamily => "family of sorts indexed by a sort (not itself a sort)"
@@ -42,7 +41,6 @@ fun role_short (r: symbol_role) : string =
       RoleTheory => "theory"
     | RoleLogic => "logical"
     | RoleMeta => "reflective"
-    | RoleJudgement => "judgement"
     | RoleNotation => "notation"
     | RoleSort => "sort"
     | RoleSortFamily => "sort family"
@@ -801,9 +799,11 @@ val personal_symbol_pages : (string * string * string * string * string * string
     ("explicit-substitution.html", ("Explicit Substitution " ^ g_math_bold_small_alpha ^ g_z_notation_left_image_bracket ^ "t/x" ^ g_z_notation_right_image_bracket)),
     ("binders.html", "Binders")]),
   ("turnstile-derivability.html", g_right_tack, "\\vdash", "Derivability of a statement (Holds)", "Metatheoretic predicate", ("Stmt.Expression " ^ g_rightwards_arrow ^ " Fm"),
-   ("Given a statement " ^ htCode example_sequent ^ ", " ^ htCode "Holds" ^ " asserts that its conclusion is derivable in its theory from its context."),
-   htP (htCode "ApStmt" ^ " constructs the sequent from its three components. " ^
-        htCode "TpHolds" ^ " takes the resulting statement expression as its single argument."),
+   ("Given a statement " ^ htCode example_sequent ^ ", " ^ htCode "Holds" ^ " asserts that its conclusion is derivable in its theory from its context. " ^
+    "A formula writes " ^ htCode ("Holds" ^ example_sequent) ^ " as " ^ htCode example_sequent ^ ": there the turnstile stands for this predicate of three arguments, the theory, the context and the conclusion."),
+   htP (htCode "ApStmt" ^ " constructs the statement from its three components. " ^
+        htCode "TpHolds" ^ " takes the resulting statement expression as its single argument. " ^
+        "In an inference rule, " ^ htCode example_sequent ^ " is instead a sequent that the kernel derives: a judgement, not a formula."),
    ("(" ^ g_script_cap_f ^ ", [] " ^ g_right_tack ^ " " ^ g_math_bold_small_psi ^ ") " ^ g_rightwards_arrow ^ " " ^ g_math_left_white_square_bracket ^ g_math_bold_small_psi ^ g_math_right_white_square_bracket),
    [rel_entry "rul_soundness_of_full_theory", rel_entry "axm_meta_instantiation", rel_entry "axm_meta_generalisation", rel_entry "axm_meta_conecessitation"]),
 

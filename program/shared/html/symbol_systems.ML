@@ -7,7 +7,6 @@ datatype symbol_role =
     RoleTheory       (* a predicate, operation or constant of MKTD1, with defining laws *)
   | RoleLogic        (* a connective, quantifier or type former of the logic *)
   | RoleMeta         (* a reflective symbol: speaks about syntax or derivability *)
-  | RoleJudgement    (* forms a judgement of the framework, not part of formulas *)
   | RoleNotation     (* punctuation or part of a binder; carries no meaning of its own *)
   | RoleSort         (* the name of a sort or type *)
   | RoleSortFamily   (* a family of sorts indexed by a sort (A to A.Expression); not itself a
@@ -128,7 +127,7 @@ val symbol_roles : (string * symbol_role list * symbol_system) list = [
   ("let-binder.html", [RoleLogic], InBoth),
   ("fst-op.html", [RoleLogic], InMKTD3),
   ("snd-op.html", [RoleLogic], InMKTD3),
-  ("turnstile-derivability.html", [RoleMeta, RoleJudgement], InMKTD1),
+  ("turnstile-derivability.html", [RoleMeta], InMKTD1),
   ("fv-op.html", [RoleMeta], InMKTD1),
   ("ifv-pred.html", [RoleMeta], InMKTD1),
   ("ffi-pred.html", [RoleMeta], InMKTD1),

@@ -637,7 +637,6 @@ val shared_utf8_operators : (string * string * string * string) list = [
   (g_union,      "symbols/binunion-op.html", "Binary union functional symbol", "\\cup"),
   (g_intersection,      "symbols/bininter-op.html", "Binary intersection functional symbol", "\\cap"),
   (g_right_tack,      "symbols/turnstile-derivability.html", "Formal derivability turnstile predicate symbol", "\\vdash"),
-  ((g_box_drawings_light_horizontal ^ g_box_drawings_light_horizontal ^ g_box_drawings_light_horizontal), "symbols/turnstile-derivability.html", "Gentzen horizontal inference bar separating rule premises (above) from conclusion (below)", "\\dfrac"),
   (* [WHY] must be the glyph of s_less_eq in shared/libs/notation.ML (not loaded yet here), otherwise the
      LaTeX export passes the raw character through and pdflatex fails (#8123). *)
   (g_precedes_or_equal_to,      "symbols/card-leq-pred.html", "Less than or equal in cardinality predicate symbol", "\\preccurlyeq"),
