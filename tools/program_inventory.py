@@ -82,6 +82,7 @@ ROLES = {
     "shared/libs/repetitions.ML": ("generator", "the repeated patterns of a theory, for a view of its terms (tools/repetitions.py)"),
     "mktd3/theories/nbg_repetitions.ML": ("generator", "the repeated patterns and proof fragments of the MKTD3 .nbg library (tools/repetitions.py)"),
     "obt/obt_repetitions.ML": ("generator", "the repeated patterns of a theory file (tools/repetitions.py)"),
+    "mktd3/theories/fact_sources.ML": ("generator", "the facts MKTD3 proves outside its .nbg library, with their counterparts (tools/repetitions.py --sources)"),
     "mktd1/site/mktd1_proof_repetitions.ML": ("generator", "the repeated proof fragments of the MKTD1 named theorems (tools/repetitions.py --mktd1)"),
     "mktd3/theories/library_to_obt.ML": ("generator", "writes the MKTD3 library as a theory file (.obt)"),
     "mktd3/theories/term_to_obt.ML": ("generator", "writes kernel terms in the notation of theory files (.obt)"),

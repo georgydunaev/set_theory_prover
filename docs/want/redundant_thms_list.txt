@@ -32,3 +32,18 @@ thm_union_distrib_inter (relations.nbg)
   program/shared/html/shared_theorems.ML (row distributive_join) and program/mktd3/library/demo_types.ML.
 
 The generated list of all such groups: docs/generated/MKTD3_PROOF_REPETITIONS.txt, last section.
+
+Proofs of the NBG front end (program/mktd3/nbg/nbg_*.ML) that state a fact of the .nbg library, kept
+(operator, #8449): NBGCompiler proofs cannot cite .nbg theorems, and other NBG proofs, tests and the
+examples of obelisk_cli.py use them. Generated list: docs/generated/MKTD3_FACT_SOURCES.txt.
+
+proofDOPairProjections (nbg_compiler.ML): thm_dunaev_tagged_pair_proj (membership.nbg).
+proofOmegaIsSet, proofZeroInOmega, proofOmegaSuccClosed (nbg_ordinal_properties.ML): axm_omega_set
+  (naturals.nbg), thm_emptyset_in_omega, thm_successor_in_omega (omega_and_on.nbg).
+proofSingletonElimEq (nbg_power_theorems.ML): thm_singleton_elem_eq (membership.nbg).
+proofMembershipIrrefl, proofMembershipAsym (nbg_regularity.ML): thm_no_class_in_itself,
+  thm_no_two_cycle (ordinals.nbg).
+proofInterSubLeft, proofInterSubRight, proofUnionSubLeft, proofUnionSubRight (nbg_set_algebra.ML):
+  thm_inter_subset_left, thm_inter_subset_right, thm_union_subset_left, thm_union_subset_right
+  (membership.nbg).
+proofDOPairInjectivity (nbg_tactics.ML): thm_dunaev_pair_injectivity (membership.nbg).
