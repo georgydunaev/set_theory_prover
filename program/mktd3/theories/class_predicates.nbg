@@ -74,48 +74,41 @@ term theorem thm_omega_nonempty_limit_ordinal :
   (NonemptyLimitOrd omega)
   := ((thm_ord_omega, (snd (pst_ind_elim omega thm_omega_ind))),
        (fn (equal : (Id Class omega EmptySet)) =>
-         (pst_empty_no_elements EmptySet
-           (transport Class (fn (c : Class) => (In EmptySet c)) omega EmptySet equal
-             (fst (pst_ind_elim omega thm_omega_ind))))));
+         (dp_not_empty EmptySet omega (fst (pst_ind_elim omega thm_omega_ind)) equal)));
 
 term theorem thm_omega_not_class_preuniverse :
   (Not (ClassPreuniverse omega))
   := (fn (pre : (ClassPreuniverse omega)) =>
-       (pst_empty_no_elements EmptySet
-         (transport Class (fn (c : Class) => (In EmptySet c)) (SuccOrd EmptySet) EmptySet
-           (eq_sym EmptySet (SuccOrd EmptySet)
-             (
-               (typed
-                 (Pi (C : Prop) (_ : (Pi (_ : (Id Class EmptySet (SuccOrd EmptySet))) -> C)) (_ : (Pi (_ : (Id Class EmptySet (SuccOrd EmptySet))) -> C)) ->
-                   C)
-                 (snd
-                   ((fst (def_upair (SuccOrd EmptySet) (SuccOrd EmptySet) EmptySet))
-                     ((fst (def_subclass (SuccOrd EmptySet) (UPair (SuccOrd EmptySet) (SuccOrd EmptySet))))
-                       (
-                         (typed
-                           (Pi (b : Class) (_ : (In b (UPair (SuccOrd EmptySet) (SuccOrd EmptySet)))) ->
-                             (Subset b (UPair (SuccOrd EmptySet) (SuccOrd EmptySet))))
-                           ((snd ((fst (def_ord omega)) thm_ord_omega)) (UPair (SuccOrd EmptySet) (SuccOrd EmptySet))
-                             (
-                               (typed (Pi (x y : Class) (_ : (And (In x omega) (In y omega))) -> (In (UPair x y) omega))
-                                 (thm_class_preuniverse_pair_closed omega pre))
-                               (SuccOrd EmptySet) (SuccOrd EmptySet)
-                               (((snd (pst_ind_elim omega thm_omega_ind)) EmptySet (fst (pst_ind_elim omega thm_omega_ind))),
-                                 ((snd (pst_ind_elim omega thm_omega_ind)) EmptySet (fst (pst_ind_elim omega thm_omega_ind)))))))
-                         (SuccOrd EmptySet)
-                         (thm_upair_left_in (SuccOrd EmptySet) (SuccOrd EmptySet)
-                           (ex_intro Class (fn (A : Class) => (In (SuccOrd EmptySet) A)) omega
-                             ((snd (pst_ind_elim omega thm_omega_ind)) EmptySet (fst (pst_ind_elim omega thm_omega_ind))))))
-                       EmptySet
-                       ((fst (def_subclass (Singleton EmptySet) (SuccOrd EmptySet)))
-                         (thm_union_subset_right EmptySet (Singleton EmptySet)) EmptySet
-                         (thm_singleton_self_in EmptySet pst_empty_set))))))
-               (Id Class EmptySet (SuccOrd EmptySet))
-               (fn (h : (Id Class EmptySet (SuccOrd EmptySet))) => h)
-               (fn (h : (Id Class EmptySet (SuccOrd EmptySet))) => h)))
-           ((fst (def_subclass (Singleton EmptySet) (SuccOrd EmptySet)))
-             (thm_union_subset_right EmptySet (Singleton EmptySet)) EmptySet
-             (thm_singleton_self_in EmptySet pst_empty_set)))));
+       (dp_not_empty EmptySet (SuccOrd EmptySet)
+         (ms_restrict dp_tag1 (SuccOrd EmptySet) EmptySet (thm_union_subset_right EmptySet dp_tag1)
+           (thm_singleton_self_in EmptySet pst_empty_set))
+         (eq_sym EmptySet (SuccOrd EmptySet)
+           (
+             (typed
+               (Pi (C : Prop) (_ : (Pi (_ : (Id Class EmptySet (SuccOrd EmptySet))) -> C)) (_ : (Pi (_ : (Id Class EmptySet (SuccOrd EmptySet))) -> C)) ->
+                 C)
+               (dp_cases (SuccOrd EmptySet) (SuccOrd EmptySet) EmptySet
+                 (ms_restrict (SuccOrd EmptySet) (UPair (SuccOrd EmptySet) (SuccOrd EmptySet)) EmptySet
+                   (
+                     (typed
+                       (Pi (b : Class) (_ : (In b (UPair (SuccOrd EmptySet) (SuccOrd EmptySet)))) ->
+                         (Subset b (UPair (SuccOrd EmptySet) (SuccOrd EmptySet))))
+                       ((snd ((fst (def_ord omega)) thm_ord_omega)) (UPair (SuccOrd EmptySet) (SuccOrd EmptySet))
+                         (
+                           (typed (Pi (x y : Class) (_ : (And (In x omega) (In y omega))) -> (In (UPair x y) omega))
+                             (thm_class_preuniverse_pair_closed omega pre))
+                           (SuccOrd EmptySet) (SuccOrd EmptySet)
+                           (((snd (pst_ind_elim omega thm_omega_ind)) EmptySet (fst (pst_ind_elim omega thm_omega_ind))),
+                             ((snd (pst_ind_elim omega thm_omega_ind)) EmptySet (fst (pst_ind_elim omega thm_omega_ind)))))))
+                     (SuccOrd EmptySet)
+                     (thm_upair_left_in (SuccOrd EmptySet) (SuccOrd EmptySet)
+                       (ex_intro Class (fn (x : Class) => (In (SuccOrd EmptySet) x)) omega
+                         ((snd (pst_ind_elim omega thm_omega_ind)) EmptySet (fst (pst_ind_elim omega thm_omega_ind))))))
+                   (ms_restrict dp_tag1 (SuccOrd EmptySet) EmptySet (thm_union_subset_right EmptySet dp_tag1)
+                     (thm_singleton_self_in EmptySet pst_empty_set)))))
+             (Id Class EmptySet (SuccOrd EmptySet))
+             (fn (h : (Id Class EmptySet (SuccOrd EmptySet))) => h)
+             (fn (h : (Id Class EmptySet (SuccOrd EmptySet))) => h)))));
 
 term theorem def_class_preuniverse :
   (Pi (U : Class) ->

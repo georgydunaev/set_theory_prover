@@ -3,6 +3,13 @@ use "naturals.nbg";
 
 section "Omega, the ordinals On, cardinals and universes";
 
+# The ordinals that K is at most as large as; the cardinality of K is the least of them.
+abbreviation card_bounds (K : Class) := (Kappa (fn (a : Class) => (And (In a On) (CardLessEq K a))));
+
+# Cantor's diagonal class for f from P(A) to A: the values v of f not in their argument.
+abbreviation cantor_diagonal (A f : Class) :=
+  (Kappa (fn (v : Class) => (And (In v A) (Exists Class (fn (w : Class) => (And (In (DOPair w v) f) (Not (In v w))))))));
+
 term theorem thm_omega_ind :
   (Ind omega)
   := (pst_ind_intro omega
@@ -38,14 +45,12 @@ term theorem def_is_card :
 term theorem thm_on_card :
   (Card On)
   := ((snd (def_is_card On))
-       (ex_intro Class (fn (K : Class) => (Id Class (CardOf K) On)) V
-         let val emptyFamily% : (Pi (a% : Class) -> (Not (In a% (Kappa (fn (a% : Class) => (And (In a% On) (CardLessEq V a%))))))) =
-           (fn (a% : Class) (ha% : (In a% (Kappa (fn (a% : Class) => (And (In a% On) (CardLessEq V a%)))))) =>
+       (ex_intro Class (fn (x : Class) => (Id Class (CardOf x) On)) V
+         let val emptyFamily% : (Pi (a% : Class) -> (Not (In a% (card_bounds V)))) =
+           (fn (a% : Class) (ha% : (In a% (card_bounds V))) =>
              let val elig% : (And (Set a%) (And (In a% On) (CardLessEq V a%))) = ha% in
                let val setA% : (Set a%) = (fst elig%) in
-                 (
-                   (typed (Exists Class (fn (f% : Class) => (And (ClassMap f% V a%) (Injective f%))))
-                     (snd (snd elig%)))
+                 ((typed (Exists Class (fn (x : Class) => (And (ClassMap x V a%) (Injective x)))) (snd (snd elig%)))
                    False
                    (fn (f% : Class) (graph% : (And (ClassMap f% V a%) (Injective f%))) =>
                      (
@@ -57,101 +62,66 @@ term theorem thm_on_card :
                                  (Pi (p : Class) (_ : (In p f%)) ->
                                    (Exists Class
                                      (fn (x : Class) =>
-                                       (And (In x V) (Exists Class (fn (y : Class) => (And (In y a%) (Id Class p (DOPair x y)))))))))
+                                       (And (In x V) (Exists Class (fn (x1 : Class) => (And (In x1 a%) (Id Class p (DOPair x x1)))))))))
                                  (Pi (x : Class) (_ : (In x V)) ->
-                                   (Exists Class (fn (y : Class) => (And (In y a%) (In (DOPair x y) f%)))))))
+                                   (Exists Class (fn (x1 : Class) => (And (In x1 a%) (In (DOPair x x1) f%)))))))
                              (fst graph%))))
-                       (Kappa
-                         (fn (z% : Class) =>
-                           (And (In z% a%) (Exists Class (fn (s% : Class) => (And (In (DOPair s% z%) f%) (Not (In z% s%))))))))
-                       (typed
-                         (And
-                           (Set
-                             (Kappa
-                               (fn (z% : Class) =>
-                                 (And (In z% a%) (Exists Class (fn (s% : Class) => (And (In (DOPair s% z%) f%) (Not (In z% s%)))))))))
-                           True)
+                       (cantor_diagonal a% f%)
+                       (typed (And (Set (cantor_diagonal a% f%)) True)
                          (
-                           (axm_heredity
-                             (Kappa
-                               (fn (z% : Class) =>
-                                 (And (In z% a%) (Exists Class (fn (s% : Class) => (And (In (DOPair s% z%) f%) (Not (In z% s%))))))))
-                             a%
+                           (axm_heredity (cantor_diagonal a% f%) a%
                              (
-                               (fn (z% : Class) (hz% : (In z% (Kappa (fn (z% : Class) => (And (In z% a%) (Exists Class (fn (s% : Class) => (And (In (DOPair s% z%) f%) (Not (In z% s%)))))))))) =>
+                               (fn (z% : Class) (hz% : (In z% (cantor_diagonal a% f%))) =>
                                  (fst
                                    (snd
                                      (typed
                                        (And (Set z%)
-                                         (And (In z% a%) (Exists Class (fn (s% : Class) => (And (In (DOPair s% z%) f%) (Not (In z% s%)))))))
+                                         (And (In z% a%) (Exists Class (fn (x : Class) => (And (In (DOPair x z%) f%) (Not (In z% x)))))))
                                        hz%)))),
                                setA%)),
                            (fn (P : Prop) (h : P) => h)))
                        False
-                       (fn (z% : Class) (output% : (And (In z% a%) (In (DOPair (Kappa (fn (z% : Class) => (And (In z% a%) (Exists Class (fn (s% : Class) => (And (In (DOPair s% z%) f%) (Not (In z% s%)))))))) z%) f%))) =>
-                         let val outside% : (Not (In z% (Kappa (fn (z% : Class) => (And (In z% a%) (Exists Class (fn (s% : Class) => (And (In (DOPair s% z%) f%) (Not (In z% s%)))))))))) =
-                           (fn (inside% : (In z% (Kappa (fn (z% : Class) => (And (In z% a%) (Exists Class (fn (s% : Class) => (And (In (DOPair s% z%) f%) (Not (In z% s%)))))))))) =>
+                       (fn (z% : Class) (output% : (And (In z% a%) (In (DOPair (cantor_diagonal a% f%) z%) f%))) =>
+                         let val outside% : (Not (In z% (cantor_diagonal a% f%))) =
+                           (fn (inside% : (In z% (cantor_diagonal a% f%))) =>
                              (
                                (snd
                                  (snd
                                    (typed
                                      (And (Set z%)
-                                       (And (In z% a%) (Exists Class (fn (s% : Class) => (And (In (DOPair s% z%) f%) (Not (In z% s%)))))))
+                                       (And (In z% a%) (Exists Class (fn (x : Class) => (And (In (DOPair x z%) f%) (Not (In z% x)))))))
                                      inside%)))
                                False
                                (fn (s% : Class) (omits% : (And (In (DOPair s% z%) f%) (Not (In z% s%)))) =>
                                  ((snd omits%)
-                                   (transport Class (fn (w% : Class) => (In z% w%))
-                                     (Kappa
-                                       (fn (z% : Class) =>
-                                         (And (In z% a%) (Exists Class (fn (s% : Class) => (And (In (DOPair s% z%) f%) (Not (In z% s%))))))))
-                                     s%
+                                   (transport Class (fn (w% : Class) => (In z% w%)) (cantor_diagonal a% f%) s%
                                      (
                                        (typed
                                          (Pi (x% u% : Class) (_ : (In (DOPair x% z%) f%)) (_ : (In (DOPair u% z%) f%)) -> (Id Class x% u%))
                                          ((typed (Pi (y : Class) -> (AtMostOne (fn (x : Class) => (In (DOPair x y) f%)))) (snd graph%)) z%))
-                                       (Kappa
-                                         (fn (z% : Class) =>
-                                           (And (In z% a%) (Exists Class (fn (s% : Class) => (And (In (DOPair s% z%) f%) (Not (In z% s%))))))))
-                                       s% (snd output%) (fst omits%))
+                                       (cantor_diagonal a% f%) s% (snd output%) (fst omits%))
                                      inside%)))))
                            in
                            (outside%
-                             (typed
-                               (In z%
-                                 (Kappa
-                                   (fn (z% : Class) =>
-                                     (And (In z% a%) (Exists Class (fn (s% : Class) => (And (In (DOPair s% z%) f%) (Not (In z% s%)))))))))
+                             (typed (In z% (cantor_diagonal a% f%))
                                (typed
                                  (And (Set z%)
-                                   (And (In z% a%) (Exists Class (fn (s% : Class) => (And (In (DOPair s% z%) f%) (Not (In z% s%)))))))
-                                 ((ex_intro Class (fn (container% : Class) => (In z% container%)) a% (fst output%)),
+                                   (And (In z% a%) (Exists Class (fn (x : Class) => (And (In (DOPair x z%) f%) (Not (In z% x)))))))
+                                 ((ex_intro Class (fn (x : Class) => (In z% x)) a% (fst output%)),
                                    ((fst output%),
-                                     (ex_intro Class (fn (s% : Class) => (And (In (DOPair s% z%) f%) (Not (In z% s%))))
-                                       (Kappa
-                                         (fn (z% : Class) =>
-                                           (And (In z% a%) (Exists Class (fn (s% : Class) => (And (In (DOPair s% z%) f%) (Not (In z% s%))))))))
-                                       ((snd output%), outside%))))))) end)))) end end)
+                                     (ex_intro Class (fn (x : Class) => (And (In (DOPair x z%) f%) (Not (In z% x))))
+                                       (cantor_diagonal a% f%) ((snd output%), outside%))))))) end)))) end end)
            in
            (axm_extensionality (CardOf V) On
              (fn (z% : Class) =>
                (
-                 (fn (h% : (In z% (CardOf V))) =>
-                   (fst
-                     (typed
-                       (And (In z% On) (In z% (Inter (Kappa (fn (a% : Class) => (And (In a% On) (CardLessEq V a%)))))))
-                       h%))),
+                 (fn (h% : (In z% (CardOf V))) => (fst (typed (And (In z% On) (In z% (Inter (card_bounds V)))) h%))),
                  (fn (h% : (In z% On)) =>
-                   (typed
-                     (And (In z% On) (In z% (Inter (Kappa (fn (a% : Class) => (And (In a% On) (CardLessEq V a%)))))))
+                   (typed (And (In z% On) (In z% (Inter (card_bounds V))))
                      (h%,
-                       (typed
-                         (And (Set z%)
-                           (Pi (a% : Class) (_ : (In a% (Kappa (fn (a% : Class) => (And (In a% On) (CardLessEq V a%)))))) ->
-                             (In z% a%)))
-                         ((ex_intro Class (fn (container% : Class) => (In z% container%)) On h%),
-                           (fn (a% : Class) (ha% : (In a% (Kappa (fn (a% : Class) => (And (In a% On) (CardLessEq V a%)))))) =>
-                             (false_elim (In z% a%) (emptyFamily% a% ha%))))))))))) end));
+                       (typed (And (Set z%) (Pi (a% : Class) (_ : (In a% (card_bounds V))) -> (In z% a%)))
+                         ((ex_intro Class (fn (x : Class) => (In z% x)) On h%),
+                           (fn (a% : Class) (ha% : (In a% (card_bounds V))) => (false_elim (In z% a%) (emptyFamily% a% ha%))))))))))) end));
 
 term theorem thm_v_not_card :
   (Not (Card V))

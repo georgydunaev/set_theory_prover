@@ -87,18 +87,7 @@ term theorem thm_natws_induction :
                (fn (u : Unit) (s : (Pi (w_y : (NatArityS (inl Unit Unit u))) -> NatWS)) (k : (Pi (w_y : (NatArityS (inl Unit Unit u))) -> (P (s w_y)))) =>
                  (transport NatWS P ZeroWS (sup Bool NatArityS (inl Unit Unit u) s)
                    (transport Unit (fn (w_u3 : Unit) => (Id NatWS ZeroWS (sup Bool NatArityS (inl Unit Unit w_u3) s)))
-                     Tt u
-                     (
-                       (fn (u : Unit) =>
-                         (sum_rec True False (fn (w_u2 : Unit) => (Id Unit Tt w_u2))
-                           (fn (w_p : True) =>
-                             (transport True (fn (w_p2 : True) => (Id Unit Tt (inl True False w_p2)))
-                               (fn (w_P : Prop) (w_h : w_P) => w_h) w_p
-                               (pst_proof_irrelevance True (fn (w_P : Prop) (w_h : w_P) => w_h) w_p)
-                               (refl Tt)))
-                           (fn (w_q : False) => (false_elim (Id Unit Tt (inr True False w_q)) w_q))
-                           u))
-                       u)
+                     Tt u (unit_eta_proof u)
                      (transport (Pi (_ : Empty) -> NatWS)
                        (fn (w_f : (Pi (_ : Empty) -> NatWS)) =>
                          (Id NatWS ZeroWS (sup Bool NatArityS (inl Unit Unit Tt) w_f)))
@@ -116,36 +105,14 @@ term theorem thm_natws_induction :
                  (transport NatWS P (SuccWS (s Tt)) (sup Bool NatArityS (inr Unit Unit u) s)
                    (transport Unit
                      (fn (w_u3 : Unit) => (Id NatWS (SuccWS (s Tt)) (sup Bool NatArityS (inr Unit Unit w_u3) s)))
-                     Tt u
-                     (
-                       (fn (u : Unit) =>
-                         (sum_rec True False (fn (w_u2 : Unit) => (Id Unit Tt w_u2))
-                           (fn (w_p : True) =>
-                             (transport True (fn (w_p2 : True) => (Id Unit Tt (inl True False w_p2)))
-                               (fn (w_P : Prop) (w_h : w_P) => w_h) w_p
-                               (pst_proof_irrelevance True (fn (w_P : Prop) (w_h : w_P) => w_h) w_p)
-                               (refl Tt)))
-                           (fn (w_q : False) => (false_elim (Id Unit Tt (inr True False w_q)) w_q))
-                           u))
-                       u)
+                     Tt u (unit_eta_proof u)
                      (transport (Pi (_ : Unit) -> NatWS)
                        (fn (w_f : (Pi (_ : Unit) -> NatWS)) =>
                          (Id NatWS (SuccWS (s Tt)) (sup Bool NatArityS (inr Unit Unit Tt) w_f)))
                        (fn (w_y : Unit) => (s Tt)) s
                        (pst_funext_small Unit (fn (w_fx : Unit) => NatWS) (fn (w_y : Unit) => (s Tt)) s
                          (fn (w_y : Unit) =>
-                           (transport Unit (fn (w_y2 : Unit) => (Id NatWS (s Tt) (s w_y2))) Tt w_y
-                             (
-                               (fn (u : Unit) =>
-                                 (sum_rec True False (fn (w_u2 : Unit) => (Id Unit Tt w_u2))
-                                   (fn (w_p : True) =>
-                                     (transport True (fn (w_p2 : True) => (Id Unit Tt (inl True False w_p2)))
-                                       (fn (w_P : Prop) (w_h : w_P) => w_h) w_p
-                                       (pst_proof_irrelevance True (fn (w_P : Prop) (w_h : w_P) => w_h) w_p)
-                                       (refl Tt)))
-                                   (fn (w_q : False) => (false_elim (Id Unit Tt (inr True False w_q)) w_q))
-                                   u))
-                               w_y)
+                           (transport Unit (fn (w_y2 : Unit) => (Id NatWS (s Tt) (s w_y2))) Tt w_y (unit_eta_proof w_y)
                              (refl (s Tt)))))
                        (refl (SuccWS (s Tt)))))
                    (ps (s Tt) (k Tt))))
@@ -169,18 +136,7 @@ term theorem thm_listws_induction :
                    (transport Unit
                      (fn (w_u3 : Unit) =>
                        (Id (ListWS A) (NilWS A) (sup (Sum Unit A) (ListArityS A) (inl Unit A w_u3) s)))
-                     Tt u
-                     (
-                       (fn (u : Unit) =>
-                         (sum_rec True False (fn (w_u2 : Unit) => (Id Unit Tt w_u2))
-                           (fn (w_p : True) =>
-                             (transport True (fn (w_p2 : True) => (Id Unit Tt (inl True False w_p2)))
-                               (fn (w_P : Prop) (w_h : w_P) => w_h) w_p
-                               (pst_proof_irrelevance True (fn (w_P : Prop) (w_h : w_P) => w_h) w_p)
-                               (refl Tt)))
-                           (fn (w_q : False) => (false_elim (Id Unit Tt (inr True False w_q)) w_q))
-                           u))
-                       u)
+                     Tt u (unit_eta_proof u)
                      (transport (Pi (_ : Empty) -> (ListWS A))
                        (fn (w_f : (Pi (_ : Empty) -> (ListWS A))) =>
                          (Id (ListWS A) (NilWS A) (sup (Sum Unit A) (ListArityS A) (inl Unit A Tt) w_f)))
@@ -204,18 +160,7 @@ term theorem thm_listws_induction :
                      (fn (w_y : Unit) => (s Tt)) s
                      (pst_funext_small Unit (fn (w_fx : Unit) => (ListWS A)) (fn (w_y : Unit) => (s Tt)) s
                        (fn (w_y : Unit) =>
-                         (transport Unit (fn (w_y2 : Unit) => (Id (ListWS A) (s Tt) (s w_y2))) Tt w_y
-                           (
-                             (fn (u : Unit) =>
-                               (sum_rec True False (fn (w_u2 : Unit) => (Id Unit Tt w_u2))
-                                 (fn (w_p : True) =>
-                                   (transport True (fn (w_p2 : True) => (Id Unit Tt (inl True False w_p2)))
-                                     (fn (w_P : Prop) (w_h : w_P) => w_h) w_p
-                                     (pst_proof_irrelevance True (fn (w_P : Prop) (w_h : w_P) => w_h) w_p)
-                                     (refl Tt)))
-                                 (fn (w_q : False) => (false_elim (Id Unit Tt (inr True False w_q)) w_q))
-                                 u))
-                             w_y)
+                         (transport Unit (fn (w_y2 : Unit) => (Id (ListWS A) (s Tt) (s w_y2))) Tt w_y (unit_eta_proof w_y)
                            (refl (s Tt)))))
                      (refl (ConsWS A h (s Tt))))
                    (pc h (s Tt) (k Tt))))
@@ -258,18 +203,7 @@ term theorem thm_treews_induction :
                      (fn (w_u3 : Unit) =>
                        (Id (TreeWS A) (BranchWS A (s (inl Unit Unit Tt)) (s (inr Unit Unit Tt)))
                          (sup (Sum A Unit) (TreeArityS A) (inr A Unit w_u3) s)))
-                     Tt u
-                     (
-                       (fn (u : Unit) =>
-                         (sum_rec True False (fn (w_u2 : Unit) => (Id Unit Tt w_u2))
-                           (fn (w_p : True) =>
-                             (transport True (fn (w_p2 : True) => (Id Unit Tt (inl True False w_p2)))
-                               (fn (w_P : Prop) (w_h : w_P) => w_h) w_p
-                               (pst_proof_irrelevance True (fn (w_P : Prop) (w_h : w_P) => w_h) w_p)
-                               (refl Tt)))
-                           (fn (w_q : False) => (false_elim (Id Unit Tt (inr True False w_q)) w_q))
-                           u))
-                       u)
+                     Tt u (unit_eta_proof u)
                      (transport (Pi (_ : Bool) -> (TreeWS A))
                        (fn (w_f : (Pi (_ : Bool) -> (TreeWS A))) =>
                          (Id (TreeWS A) (BranchWS A (s (inl Unit Unit Tt)) (s (inr Unit Unit Tt)))
@@ -296,35 +230,11 @@ term theorem thm_treews_induction :
                              (fn (w_v : Unit) =>
                                (transport Unit
                                  (fn (w_v2 : Unit) => (Id (TreeWS A) (s (inl Unit Unit Tt)) (s (inl Unit Unit w_v2))))
-                                 Tt w_v
-                                 (
-                                   (fn (u : Unit) =>
-                                     (sum_rec True False (fn (w_u2 : Unit) => (Id Unit Tt w_u2))
-                                       (fn (w_p : True) =>
-                                         (transport True (fn (w_p2 : True) => (Id Unit Tt (inl True False w_p2)))
-                                           (fn (w_P : Prop) (w_h : w_P) => w_h) w_p
-                                           (pst_proof_irrelevance True (fn (w_P : Prop) (w_h : w_P) => w_h) w_p)
-                                           (refl Tt)))
-                                       (fn (w_q : False) => (false_elim (Id Unit Tt (inr True False w_q)) w_q))
-                                       u))
-                                   w_v)
-                                 (refl (s (inl Unit Unit Tt)))))
+                                 Tt w_v (unit_eta_proof w_v) (refl (s (inl Unit Unit Tt)))))
                              (fn (w_v : Unit) =>
                                (transport Unit
                                  (fn (w_v2 : Unit) => (Id (TreeWS A) (s (inr Unit Unit Tt)) (s (inr Unit Unit w_v2))))
-                                 Tt w_v
-                                 (
-                                   (fn (u : Unit) =>
-                                     (sum_rec True False (fn (w_u2 : Unit) => (Id Unit Tt w_u2))
-                                       (fn (w_p : True) =>
-                                         (transport True (fn (w_p2 : True) => (Id Unit Tt (inl True False w_p2)))
-                                           (fn (w_P : Prop) (w_h : w_P) => w_h) w_p
-                                           (pst_proof_irrelevance True (fn (w_P : Prop) (w_h : w_P) => w_h) w_p)
-                                           (refl Tt)))
-                                       (fn (w_q : False) => (false_elim (Id Unit Tt (inr True False w_q)) w_q))
-                                       u))
-                                   w_v)
-                                 (refl (s (inr Unit Unit Tt)))))
+                                 Tt w_v (unit_eta_proof w_v) (refl (s (inr Unit Unit Tt)))))
                              w_b)))
                        (refl (BranchWS A (s (inl Unit Unit Tt)) (s (inr Unit Unit Tt))))))
                    (pb (s (inl Unit Unit Tt)) (s (inr Unit Unit Tt)) (k (inl Unit Unit Tt)) (k (inr Unit Unit Tt)))))

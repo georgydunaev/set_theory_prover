@@ -155,17 +155,8 @@ term theorem thm_mark_set : Pi (A n : Class) (_ : (Set A)) (_ : (Set n)) -> (Set
 term theorem thm_dunaev_pair_set :
   (Pi (A B : Class) (_ : (And (Set A) (Set B))) -> (Set (DOPair A B)))
   := (fn (A B : Class) (h : (And (Set A) (Set B))) =>
-       (thm_binary_union_set (Mark A (Singleton EmptySet)) (Mark B (UPair EmptySet (Singleton EmptySet)))
-         (thm_mark_set A (Singleton EmptySet) (fst h)
-           (axm_heredity (Singleton EmptySet) (UPair EmptySet EmptySet)
-             ((thm_singleton_subset_upair_left EmptySet EmptySet),
-               (axm_pair_set EmptySet EmptySet (pst_empty_set, pst_empty_set)))))
-         (thm_mark_set B (UPair EmptySet (Singleton EmptySet)) (snd h)
-           (axm_pair_set EmptySet (Singleton EmptySet)
-             (pst_empty_set,
-               (axm_heredity (Singleton EmptySet) (UPair EmptySet EmptySet)
-                 ((thm_singleton_subset_upair_left EmptySet EmptySet),
-                   (axm_pair_set EmptySet EmptySet (pst_empty_set, pst_empty_set)))))))));
+       (thm_binary_union_set (Mark A dp_tag1) (Mark B dp_tag2) (thm_mark_set A dp_tag1 (fst h) dp_set_tag1)
+         (thm_mark_set B dp_tag2 (snd h) dp_set_tag2)));
 
 # ---- The projections of a Dunaev pair ----
 # z in pr_i((A, B)) is Set(z) /\ {{{{z}}}, tag_i} in (A, B). Of the four kinds of member of (A, B) only
