@@ -220,7 +220,11 @@ def check(root, inventory):
         assert "Injective(G)" in by_name["def_card_less_eq"], system
     empty_definition = next(record for record in records if record["name"] == "def_empty_set")
     assert "EmptySet : Class" in empty_text and empty_definition["statement_unicode"] in empty_text
-    assert ["symbols/emptyset-const.html", "EmptySet"] in Page((mktd3 / "outline.html").read_text()).links
+    # [WHY] (operator, 2026-12-18) a symbol row's number links to its symbol page, its name to its
+    # definition in the outline
+    outline_links = Page((mktd3 / "outline.html").read_text()).links
+    assert ["#def_empty_set", "EmptySet"] in outline_links
+    assert any(href == "symbols/emptyset-const.html" and text.strip().isdigit() for href, text in outline_links)
     assert ["emptyset-const.html", "EmptySet"] in Page((mktd3 / "symbols/index.html").read_text()).links
 
     pages = sorted(site.glob("MKTD*/symbols/*.html"))
