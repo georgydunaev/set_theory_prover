@@ -39,3 +39,7 @@ abbreviation ex_intro (S : LargeType 0) (P : (Pi (_ : S) -> Prop)) (w : S) (p : 
   fn (C : Prop) (k : (Pi (x : S) (_ : (P x)) -> C)) => (k w p);
 abbreviation or_inl (A B : Prop) (a : A) := fn (C : Prop) (l : (Pi (_ : A) -> C)) (r : (Pi (_ : B) -> C)) => (l a);
 abbreviation or_inr (A B : Prop) (b : B) := fn (C : Prop) (l : (Pi (_ : A) -> C)) (r : (Pi (_ : B) -> C)) => (r b);
+
+# Or elimination: the proof of Or A B used at its unfolded type, applied to the goal and the two cases.
+abbreviation or_elim (A B : Prop) (p : (Or A B)) (G : Prop) (l : (Pi (_ : A) -> G)) (r : (Pi (_ : B) -> G)) :=
+  ((typed (Pi (C : Prop) (_ : (Pi (_ : A) -> C)) (_ : (Pi (_ : B) -> C)) -> C) p) G l r);

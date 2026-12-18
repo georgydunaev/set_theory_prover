@@ -305,942 +305,177 @@ term theorem thm_dunaev_pair_set :
                  ((thm_singleton_subset_upair_left EmptySet EmptySet),
                    (axm_pair_set EmptySet EmptySet (pst_empty_set, pst_empty_set)))))))));
 
-term theorem thm_dunaev_pr1_derived :
-  (Pi (A B : Class) -> (Id Class (DunaevPr1 (DOPair A B)) A))
-  := (fn (A B : Class) =>
-       (axm_extensionality (DunaevPr1 (DOPair A B)) A
-         (fn (z : Class) =>
-           (
-             (fn (hP : (In z (DunaevPr1 (DOPair A B)))) =>
-               (
-                 (typed
-                   (Pi (C : Prop) (_ : (Pi (_ : (Or (And (Set (UPair EmptySet (Singleton EmptySet))) (Id Class (TaggedElement z (Singleton EmptySet)) (UPair EmptySet (Singleton EmptySet)))) (And (Set (TaggedElement z (Singleton EmptySet))) (Exists Class (fn (a : Class) => (And (In a A) (Id Class (TaggedElement z (Singleton EmptySet)) (TaggedElement a (Singleton EmptySet))))))))) -> C)) (_ : (Pi (_ : (Or (And (Set (UPair EmptySet (UPair EmptySet (Singleton EmptySet)))) (Id Class (TaggedElement z (Singleton EmptySet)) (UPair EmptySet (UPair EmptySet (Singleton EmptySet))))) (And (Set (TaggedElement z (Singleton EmptySet))) (Exists Class (fn (a : Class) => (And (In a B) (Id Class (TaggedElement z (Singleton EmptySet)) (TaggedElement a (UPair EmptySet (Singleton EmptySet)))))))))) -> C)) ->
-                     C)
-                   (typed
-                     (Or
-                       (Or
-                         (And (Set (UPair EmptySet (Singleton EmptySet)))
-                           (Id Class (TaggedElement z (Singleton EmptySet)) (UPair EmptySet (Singleton EmptySet))))
-                         (And (Set (TaggedElement z (Singleton EmptySet)))
-                           (Exists Class
-                             (fn (a : Class) =>
-                               (And (In a A)
-                                 (Id Class (TaggedElement z (Singleton EmptySet)) (TaggedElement a (Singleton EmptySet))))))))
-                       (Or
-                         (And (Set (UPair EmptySet (UPair EmptySet (Singleton EmptySet))))
-                           (Id Class (TaggedElement z (Singleton EmptySet))
-                             (UPair EmptySet (UPair EmptySet (Singleton EmptySet)))))
-                         (And (Set (TaggedElement z (Singleton EmptySet)))
-                           (Exists Class
-                             (fn (a : Class) =>
-                               (And (In a B)
-                                 (Id Class (TaggedElement z (Singleton EmptySet))
-                                   (TaggedElement a (UPair EmptySet (Singleton EmptySet))))))))))
-                     (snd (typed (And (Set z) (In (TaggedElement z (Singleton EmptySet)) (DOPair A B))) hP))))
-                 (In z A)
-                 (fn (component : (Or (And (Set (UPair EmptySet (Singleton EmptySet))) (Id Class (TaggedElement z (Singleton EmptySet)) (UPair EmptySet (Singleton EmptySet)))) (And (Set (TaggedElement z (Singleton EmptySet))) (Exists Class (fn (a : Class) => (And (In a A) (Id Class (TaggedElement z (Singleton EmptySet)) (TaggedElement a (Singleton EmptySet))))))))) =>
-                   (
-                     (typed
-                       (Pi (C : Prop) (_ : (Pi (_ : (And (Set (UPair EmptySet (Singleton EmptySet))) (Id Class (TaggedElement z (Singleton EmptySet)) (UPair EmptySet (Singleton EmptySet))))) -> C)) (_ : (Pi (_ : (And (Set (TaggedElement z (Singleton EmptySet))) (Exists Class (fn (a : Class) => (And (In a A) (Id Class (TaggedElement z (Singleton EmptySet)) (TaggedElement a (Singleton EmptySet)))))))) -> C)) ->
-                         C)
-                       component)
-                     (In z A)
-                     (fn (h : (And (Set (UPair EmptySet (Singleton EmptySet))) (Id Class (TaggedElement z (Singleton EmptySet)) (UPair EmptySet (Singleton EmptySet))))) =>
-                       (
-                         (typed
-                           (Pi (C : Prop) (_ : (Pi (_ : (Id Class (Singleton (Singleton (Singleton z))) EmptySet)) -> C)) (_ : (Pi (_ : (Id Class (Singleton (Singleton (Singleton z))) (Singleton EmptySet))) -> C)) ->
-                             C)
-                           (snd
-                             ((fst (def_upair EmptySet (Singleton EmptySet) (Singleton (Singleton (Singleton z)))))
-                               (transport Class (fn (w : Class) => (In (Singleton (Singleton (Singleton z))) w))
-                                 (TaggedElement z (Singleton EmptySet))
-                                 (UPair EmptySet (Singleton EmptySet)) (snd h)
-                                 (thm_upair_left_in (Singleton (Singleton (Singleton z))) (Singleton EmptySet)
-                                   (axm_heredity (Singleton (Singleton (Singleton z)))
-                                     (UPair (Singleton (Singleton z)) (Singleton (Singleton z)))
-                                     ((thm_singleton_subset_upair_left (Singleton (Singleton z)) (Singleton (Singleton z))),
-                                       (axm_pair_set (Singleton (Singleton z)) (Singleton (Singleton z))
-                                         (
-                                           (axm_heredity (Singleton (Singleton z)) (UPair (Singleton z) (Singleton z))
-                                             ((thm_singleton_subset_upair_left (Singleton z) (Singleton z)),
-                                               (axm_pair_set (Singleton z) (Singleton z)
-                                                 (
-                                                   (axm_heredity (Singleton z) (UPair z z)
-                                                     ((thm_singleton_subset_upair_left z z),
-                                                       (axm_pair_set z z
-                                                         ((fst (typed (And (Set z) (In (TaggedElement z (Singleton EmptySet)) (DOPair A B))) hP)),
-                                                           (fst (typed (And (Set z) (In (TaggedElement z (Singleton EmptySet)) (DOPair A B))) hP)))))),
-                                                   (axm_heredity (Singleton z) (UPair z z)
-                                                     ((thm_singleton_subset_upair_left z z),
-                                                       (axm_pair_set z z
-                                                         ((fst (typed (And (Set z) (In (TaggedElement z (Singleton EmptySet)) (DOPair A B))) hP)),
-                                                           (fst (typed (And (Set z) (In (TaggedElement z (Singleton EmptySet)) (DOPair A B))) hP)))))))))),
-                                           (axm_heredity (Singleton (Singleton z)) (UPair (Singleton z) (Singleton z))
-                                             ((thm_singleton_subset_upair_left (Singleton z) (Singleton z)),
-                                               (axm_pair_set (Singleton z) (Singleton z)
-                                                 (
-                                                   (axm_heredity (Singleton z) (UPair z z)
-                                                     ((thm_singleton_subset_upair_left z z),
-                                                       (axm_pair_set z z
-                                                         ((fst (typed (And (Set z) (In (TaggedElement z (Singleton EmptySet)) (DOPair A B))) hP)),
-                                                           (fst (typed (And (Set z) (In (TaggedElement z (Singleton EmptySet)) (DOPair A B))) hP)))))),
-                                                   (axm_heredity (Singleton z) (UPair z z)
-                                                     ((thm_singleton_subset_upair_left z z),
-                                                       (axm_pair_set z z
-                                                         ((fst (typed (And (Set z) (In (TaggedElement z (Singleton EmptySet)) (DOPair A B))) hP)),
-                                                           (fst (typed (And (Set z) (In (TaggedElement z (Singleton EmptySet)) (DOPair A B))) hP)))))))))))))))))))
-                         (In z A)
-                         (fn (c1 : (Id Class (Singleton (Singleton (Singleton z))) EmptySet)) =>
-                           (false_elim (In z A)
-                             (pst_empty_no_elements (Singleton (Singleton z))
-                               (transport Class (fn (w : Class) => (In (Singleton (Singleton z)) w))
-                                 (Singleton (Singleton (Singleton z))) EmptySet c1
-                                 (thm_singleton_self_in (Singleton (Singleton z))
-                                   (axm_heredity (Singleton (Singleton z)) (UPair (Singleton z) (Singleton z))
-                                     ((thm_singleton_subset_upair_left (Singleton z) (Singleton z)),
-                                       (axm_pair_set (Singleton z) (Singleton z)
-                                         (
-                                           (axm_heredity (Singleton z) (UPair z z)
-                                             ((thm_singleton_subset_upair_left z z),
-                                               (axm_pair_set z z
-                                                 ((fst (typed (And (Set z) (In (TaggedElement z (Singleton EmptySet)) (DOPair A B))) hP)),
-                                                   (fst (typed (And (Set z) (In (TaggedElement z (Singleton EmptySet)) (DOPair A B))) hP)))))),
-                                           (axm_heredity (Singleton z) (UPair z z)
-                                             ((thm_singleton_subset_upair_left z z),
-                                               (axm_pair_set z z
-                                                 ((fst (typed (And (Set z) (In (TaggedElement z (Singleton EmptySet)) (DOPair A B))) hP)),
-                                                   (fst (typed (And (Set z) (In (TaggedElement z (Singleton EmptySet)) (DOPair A B))) hP)))))))))))))))
-                         (fn (c2 : (Id Class (Singleton (Singleton (Singleton z))) (Singleton EmptySet))) =>
-                           (false_elim (In z A)
-                             (pst_empty_no_elements (Singleton z)
-                               (transport Class (fn (w : Class) => (In (Singleton z) w)) (Singleton (Singleton z)) EmptySet
-                                 (thm_singleton_elem_eq EmptySet (Singleton (Singleton z))
-                                   (transport Class (fn (w : Class) => (In (Singleton (Singleton z)) w))
-                                     (Singleton (Singleton (Singleton z))) (Singleton EmptySet) c2
-                                     (thm_singleton_self_in (Singleton (Singleton z))
-                                       (axm_heredity (Singleton (Singleton z)) (UPair (Singleton z) (Singleton z))
-                                         ((thm_singleton_subset_upair_left (Singleton z) (Singleton z)),
-                                           (axm_pair_set (Singleton z) (Singleton z)
-                                             (
-                                               (axm_heredity (Singleton z) (UPair z z)
-                                                 ((thm_singleton_subset_upair_left z z),
-                                                   (axm_pair_set z z
-                                                     ((fst (typed (And (Set z) (In (TaggedElement z (Singleton EmptySet)) (DOPair A B))) hP)),
-                                                       (fst (typed (And (Set z) (In (TaggedElement z (Singleton EmptySet)) (DOPair A B))) hP)))))),
-                                               (axm_heredity (Singleton z) (UPair z z)
-                                                 ((thm_singleton_subset_upair_left z z),
-                                                   (axm_pair_set z z
-                                                     ((fst (typed (And (Set z) (In (TaggedElement z (Singleton EmptySet)) (DOPair A B))) hP)),
-                                                       (fst (typed (And (Set z) (In (TaggedElement z (Singleton EmptySet)) (DOPair A B))) hP)))))))))))))
-                                 (thm_singleton_self_in (Singleton z)
-                                   (axm_heredity (Singleton z) (UPair z z)
-                                     ((thm_singleton_subset_upair_left z z),
-                                       (axm_pair_set z z
-                                         ((fst (typed (And (Set z) (In (TaggedElement z (Singleton EmptySet)) (DOPair A B))) hP)),
-                                           (fst (typed (And (Set z) (In (TaggedElement z (Singleton EmptySet)) (DOPair A B))) hP)))))))))))))
-                     (fn (t : (And (Set (TaggedElement z (Singleton EmptySet))) (Exists Class (fn (a : Class) => (And (In a A) (Id Class (TaggedElement z (Singleton EmptySet)) (TaggedElement a (Singleton EmptySet)))))))) =>
-                       ((snd t) (In z A)
-                         (fn (a : Class) (ha : (And (In a A) (Id Class (TaggedElement z (Singleton EmptySet)) (TaggedElement a (Singleton EmptySet))))) =>
-                           (
-                             (typed
-                               (Pi (C : Prop) (_ : (Pi (_ : (Id Class (Singleton (Singleton (Singleton z))) (Singleton (Singleton (Singleton a))))) -> C)) (_ : (Pi (_ : (Id Class (Singleton (Singleton (Singleton z))) (Singleton EmptySet))) -> C)) ->
-                                 C)
-                               (snd
-                                 (
-                                   (fst
-                                     (def_upair (Singleton (Singleton (Singleton a))) (Singleton EmptySet)
-                                       (Singleton (Singleton (Singleton z)))))
-                                   (transport Class (fn (w : Class) => (In (Singleton (Singleton (Singleton z))) w))
-                                     (TaggedElement z (Singleton EmptySet))
-                                     (TaggedElement a (Singleton EmptySet)) (snd ha)
-                                     (thm_upair_left_in (Singleton (Singleton (Singleton z))) (Singleton EmptySet)
-                                       (axm_heredity (Singleton (Singleton (Singleton z)))
-                                         (UPair (Singleton (Singleton z)) (Singleton (Singleton z)))
-                                         ((thm_singleton_subset_upair_left (Singleton (Singleton z)) (Singleton (Singleton z))),
-                                           (axm_pair_set (Singleton (Singleton z)) (Singleton (Singleton z))
-                                             (
-                                               (axm_heredity (Singleton (Singleton z)) (UPair (Singleton z) (Singleton z))
-                                                 ((thm_singleton_subset_upair_left (Singleton z) (Singleton z)),
-                                                   (axm_pair_set (Singleton z) (Singleton z)
-                                                     (
-                                                       (axm_heredity (Singleton z) (UPair z z)
-                                                         ((thm_singleton_subset_upair_left z z),
-                                                           (axm_pair_set z z
-                                                             ((fst (typed (And (Set z) (In (TaggedElement z (Singleton EmptySet)) (DOPair A B))) hP)),
-                                                               (fst (typed (And (Set z) (In (TaggedElement z (Singleton EmptySet)) (DOPair A B))) hP)))))),
-                                                       (axm_heredity (Singleton z) (UPair z z)
-                                                         ((thm_singleton_subset_upair_left z z),
-                                                           (axm_pair_set z z
-                                                             ((fst (typed (And (Set z) (In (TaggedElement z (Singleton EmptySet)) (DOPair A B))) hP)),
-                                                               (fst (typed (And (Set z) (In (TaggedElement z (Singleton EmptySet)) (DOPair A B))) hP)))))))))),
-                                               (axm_heredity (Singleton (Singleton z)) (UPair (Singleton z) (Singleton z))
-                                                 ((thm_singleton_subset_upair_left (Singleton z) (Singleton z)),
-                                                   (axm_pair_set (Singleton z) (Singleton z)
-                                                     (
-                                                       (axm_heredity (Singleton z) (UPair z z)
-                                                         ((thm_singleton_subset_upair_left z z),
-                                                           (axm_pair_set z z
-                                                             ((fst (typed (And (Set z) (In (TaggedElement z (Singleton EmptySet)) (DOPair A B))) hP)),
-                                                               (fst (typed (And (Set z) (In (TaggedElement z (Singleton EmptySet)) (DOPair A B))) hP)))))),
-                                                       (axm_heredity (Singleton z) (UPair z z)
-                                                         ((thm_singleton_subset_upair_left z z),
-                                                           (axm_pair_set z z
-                                                             ((fst (typed (And (Set z) (In (TaggedElement z (Singleton EmptySet)) (DOPair A B))) hP)),
-                                                               (fst (typed (And (Set z) (In (TaggedElement z (Singleton EmptySet)) (DOPair A B))) hP)))))))))))))))))))
-                             (In z A)
-                             (fn (c1 : (Id Class (Singleton (Singleton (Singleton z))) (Singleton (Singleton (Singleton a))))) =>
-                               (transport Class (fn (w : Class) => (In w A)) a z
-                                 (eq_sym z a
-                                   (thm_singleton_elem_eq a z
-                                     (transport Class (fn (w : Class) => (In z w)) (Singleton z) (Singleton a)
-                                       (thm_singleton_elem_eq (Singleton a) (Singleton z)
-                                         (transport Class (fn (w : Class) => (In (Singleton z) w)) (Singleton (Singleton z))
-                                           (Singleton (Singleton a))
-                                           (thm_singleton_elem_eq (Singleton (Singleton a)) (Singleton (Singleton z))
-                                             (transport Class (fn (w : Class) => (In (Singleton (Singleton z)) w))
-                                               (Singleton (Singleton (Singleton z)))
-                                               (Singleton (Singleton (Singleton a))) c1
-                                               (thm_singleton_self_in (Singleton (Singleton z))
-                                                 (axm_heredity (Singleton (Singleton z)) (UPair (Singleton z) (Singleton z))
-                                                   ((thm_singleton_subset_upair_left (Singleton z) (Singleton z)),
-                                                     (axm_pair_set (Singleton z) (Singleton z)
-                                                       (
-                                                         (axm_heredity (Singleton z) (UPair z z)
-                                                           ((thm_singleton_subset_upair_left z z),
-                                                             (axm_pair_set z z
-                                                               ((fst (typed (And (Set z) (In (TaggedElement z (Singleton EmptySet)) (DOPair A B))) hP)),
-                                                                 (fst (typed (And (Set z) (In (TaggedElement z (Singleton EmptySet)) (DOPair A B))) hP)))))),
-                                                         (axm_heredity (Singleton z) (UPair z z)
-                                                           ((thm_singleton_subset_upair_left z z),
-                                                             (axm_pair_set z z
-                                                               ((fst (typed (And (Set z) (In (TaggedElement z (Singleton EmptySet)) (DOPair A B))) hP)),
-                                                                 (fst (typed (And (Set z) (In (TaggedElement z (Singleton EmptySet)) (DOPair A B))) hP)))))))))))))
-                                           (thm_singleton_self_in (Singleton z)
-                                             (axm_heredity (Singleton z) (UPair z z)
-                                               ((thm_singleton_subset_upair_left z z),
-                                                 (axm_pair_set z z
-                                                   ((fst (typed (And (Set z) (In (TaggedElement z (Singleton EmptySet)) (DOPair A B))) hP)),
-                                                     (fst (typed (And (Set z) (In (TaggedElement z (Singleton EmptySet)) (DOPair A B))) hP)))))))))
-                                       (thm_singleton_self_in z
-                                         (fst (typed (And (Set z) (In (TaggedElement z (Singleton EmptySet)) (DOPair A B))) hP))))))
-                                 (fst ha)))
-                             (fn (c2 : (Id Class (Singleton (Singleton (Singleton z))) (Singleton EmptySet))) =>
-                               (false_elim (In z A)
-                                 (pst_empty_no_elements (Singleton z)
-                                   (transport Class (fn (w : Class) => (In (Singleton z) w)) (Singleton (Singleton z)) EmptySet
-                                     (thm_singleton_elem_eq EmptySet (Singleton (Singleton z))
-                                       (transport Class (fn (w : Class) => (In (Singleton (Singleton z)) w))
-                                         (Singleton (Singleton (Singleton z))) (Singleton EmptySet)
-                                         c2
-                                         (thm_singleton_self_in (Singleton (Singleton z))
-                                           (axm_heredity (Singleton (Singleton z)) (UPair (Singleton z) (Singleton z))
-                                             ((thm_singleton_subset_upair_left (Singleton z) (Singleton z)),
-                                               (axm_pair_set (Singleton z) (Singleton z)
-                                                 (
-                                                   (axm_heredity (Singleton z) (UPair z z)
-                                                     ((thm_singleton_subset_upair_left z z),
-                                                       (axm_pair_set z z
-                                                         ((fst (typed (And (Set z) (In (TaggedElement z (Singleton EmptySet)) (DOPair A B))) hP)),
-                                                           (fst (typed (And (Set z) (In (TaggedElement z (Singleton EmptySet)) (DOPair A B))) hP)))))),
-                                                   (axm_heredity (Singleton z) (UPair z z)
-                                                     ((thm_singleton_subset_upair_left z z),
-                                                       (axm_pair_set z z
-                                                         ((fst (typed (And (Set z) (In (TaggedElement z (Singleton EmptySet)) (DOPair A B))) hP)),
-                                                           (fst (typed (And (Set z) (In (TaggedElement z (Singleton EmptySet)) (DOPair A B))) hP)))))))))))))
-                                     (thm_singleton_self_in (Singleton z)
-                                       (axm_heredity (Singleton z) (UPair z z)
-                                         ((thm_singleton_subset_upair_left z z),
-                                           (axm_pair_set z z
-                                             ((fst (typed (And (Set z) (In (TaggedElement z (Singleton EmptySet)) (DOPair A B))) hP)),
-                                               (fst (typed (And (Set z) (In (TaggedElement z (Singleton EmptySet)) (DOPair A B))) hP)))))))))))))))))
-                 (fn (component : (Or (And (Set (UPair EmptySet (UPair EmptySet (Singleton EmptySet)))) (Id Class (TaggedElement z (Singleton EmptySet)) (UPair EmptySet (UPair EmptySet (Singleton EmptySet))))) (And (Set (TaggedElement z (Singleton EmptySet))) (Exists Class (fn (a : Class) => (And (In a B) (Id Class (TaggedElement z (Singleton EmptySet)) (TaggedElement a (UPair EmptySet (Singleton EmptySet)))))))))) =>
-                   (
-                     (typed
-                       (Pi (C : Prop) (_ : (Pi (_ : (And (Set (UPair EmptySet (UPair EmptySet (Singleton EmptySet)))) (Id Class (TaggedElement z (Singleton EmptySet)) (UPair EmptySet (UPair EmptySet (Singleton EmptySet)))))) -> C)) (_ : (Pi (_ : (And (Set (TaggedElement z (Singleton EmptySet))) (Exists Class (fn (a : Class) => (And (In a B) (Id Class (TaggedElement z (Singleton EmptySet)) (TaggedElement a (UPair EmptySet (Singleton EmptySet))))))))) -> C)) ->
-                         C)
-                       component)
-                     (In z A)
-                     (fn (h : (And (Set (UPair EmptySet (UPair EmptySet (Singleton EmptySet)))) (Id Class (TaggedElement z (Singleton EmptySet)) (UPair EmptySet (UPair EmptySet (Singleton EmptySet)))))) =>
-                       (
-                         (typed
-                           (Pi (C : Prop) (_ : (Pi (_ : (Id Class (Singleton EmptySet) EmptySet)) -> C)) (_ : (Pi (_ : (Id Class (Singleton EmptySet) (UPair EmptySet (Singleton EmptySet)))) -> C)) ->
-                             C)
-                           (snd
-                             ((fst (def_upair EmptySet (UPair EmptySet (Singleton EmptySet)) (Singleton EmptySet)))
-                               (transport Class (fn (w : Class) => (In (Singleton EmptySet) w))
-                                 (TaggedElement z (Singleton EmptySet))
-                                 (UPair EmptySet (UPair EmptySet (Singleton EmptySet))) (snd h)
-                                 (thm_upair_right_in (Singleton (Singleton (Singleton z))) (Singleton EmptySet)
-                                   (axm_heredity (Singleton EmptySet) (UPair EmptySet EmptySet)
-                                     ((thm_singleton_subset_upair_left EmptySet EmptySet),
-                                       (axm_pair_set EmptySet EmptySet (pst_empty_set, pst_empty_set)))))))))
-                         (In z A)
-                         (fn (c1 : (Id Class (Singleton EmptySet) EmptySet)) =>
-                           (false_elim (In z A)
-                             (pst_empty_no_elements EmptySet
-                               (transport Class (fn (w : Class) => (In EmptySet w)) (Singleton EmptySet) EmptySet c1
-                                 (thm_singleton_self_in EmptySet pst_empty_set)))))
-                         (fn (c2 : (Id Class (Singleton EmptySet) (UPair EmptySet (Singleton EmptySet)))) =>
-                           (false_elim (In z A)
-                             (pst_empty_no_elements EmptySet
-                               (transport Class (fn (w : Class) => (In EmptySet w)) (Singleton EmptySet) EmptySet
-                                 (thm_singleton_elem_eq EmptySet (Singleton EmptySet)
-                                   (transport Class (fn (w : Class) => (In (Singleton EmptySet) w))
-                                     (UPair EmptySet (Singleton EmptySet)) (Singleton EmptySet)
-                                     (eq_sym (Singleton EmptySet) (UPair EmptySet (Singleton EmptySet)) c2)
-                                     (thm_upair_right_in EmptySet (Singleton EmptySet)
-                                       (axm_heredity (Singleton EmptySet) (UPair EmptySet EmptySet)
-                                         ((thm_singleton_subset_upair_left EmptySet EmptySet),
-                                           (axm_pair_set EmptySet EmptySet (pst_empty_set, pst_empty_set)))))))
-                                 (thm_singleton_self_in EmptySet pst_empty_set)))))))
-                     (fn (t : (And (Set (TaggedElement z (Singleton EmptySet))) (Exists Class (fn (a : Class) => (And (In a B) (Id Class (TaggedElement z (Singleton EmptySet)) (TaggedElement a (UPair EmptySet (Singleton EmptySet))))))))) =>
-                       ((snd t) (In z A)
-                         (fn (a : Class) (ha : (And (In a B) (Id Class (TaggedElement z (Singleton EmptySet)) (TaggedElement a (UPair EmptySet (Singleton EmptySet)))))) =>
-                           (
-                             (typed
-                               (Pi (C : Prop) (_ : (Pi (_ : (Id Class (Singleton EmptySet) (Singleton (Singleton (Singleton a))))) -> C)) (_ : (Pi (_ : (Id Class (Singleton EmptySet) (UPair EmptySet (Singleton EmptySet)))) -> C)) ->
-                                 C)
-                               (snd
-                                 (
-                                   (fst
-                                     (def_upair (Singleton (Singleton (Singleton a))) (UPair EmptySet (Singleton EmptySet))
-                                       (Singleton EmptySet)))
-                                   (transport Class (fn (w : Class) => (In (Singleton EmptySet) w))
-                                     (TaggedElement z (Singleton EmptySet))
-                                     (TaggedElement a (UPair EmptySet (Singleton EmptySet)))
-                                     (snd ha)
-                                     (thm_upair_right_in (Singleton (Singleton (Singleton z))) (Singleton EmptySet)
-                                       (axm_heredity (Singleton EmptySet) (UPair EmptySet EmptySet)
-                                         ((thm_singleton_subset_upair_left EmptySet EmptySet),
-                                           (axm_pair_set EmptySet EmptySet (pst_empty_set, pst_empty_set)))))))))
-                             (In z A)
-                             (fn (c1 : (Id Class (Singleton EmptySet) (Singleton (Singleton (Singleton a))))) =>
-                               (false_elim (In z A)
-                                 (pst_empty_no_elements (Singleton a)
-                                   (transport Class (fn (w : Class) => (In (Singleton a) w)) (Singleton (Singleton a)) EmptySet
-                                     (eq_sym EmptySet (Singleton (Singleton a))
-                                       (thm_singleton_elem_eq (Singleton (Singleton a)) EmptySet
-                                         (transport Class (fn (w : Class) => (In EmptySet w)) (Singleton EmptySet)
-                                           (Singleton (Singleton (Singleton a))) c1
-                                           (thm_singleton_self_in EmptySet pst_empty_set))))
-                                     (thm_singleton_self_in (Singleton a)
-                                       (axm_heredity (Singleton a) (UPair a a)
-                                         ((thm_singleton_subset_upair_left a a),
-                                           (axm_pair_set a a
-                                             (
-                                               (typed (Exists Class (fn (Y : Class) => (In a Y)))
-                                                 (ex_intro Class (fn (Y : Class) => (In a Y)) B (fst ha))),
-                                               (typed (Exists Class (fn (Y : Class) => (In a Y)))
-                                                 (ex_intro Class (fn (Y : Class) => (In a Y)) B (fst ha))))))))))))
-                             (fn (c2 : (Id Class (Singleton EmptySet) (UPair EmptySet (Singleton EmptySet)))) =>
-                               (false_elim (In z A)
-                                 (pst_empty_no_elements EmptySet
-                                   (transport Class (fn (w : Class) => (In EmptySet w)) (Singleton EmptySet) EmptySet
-                                     (thm_singleton_elem_eq EmptySet (Singleton EmptySet)
-                                       (transport Class (fn (w : Class) => (In (Singleton EmptySet) w))
-                                         (UPair EmptySet (Singleton EmptySet)) (Singleton EmptySet)
-                                         (eq_sym (Singleton EmptySet) (UPair EmptySet (Singleton EmptySet)) c2)
-                                         (thm_upair_right_in EmptySet (Singleton EmptySet)
-                                           (axm_heredity (Singleton EmptySet) (UPair EmptySet EmptySet)
-                                             ((thm_singleton_subset_upair_left EmptySet EmptySet),
-                                               (axm_pair_set EmptySet EmptySet (pst_empty_set, pst_empty_set)))))))
-                                     (thm_singleton_self_in EmptySet pst_empty_set))))))))))))),
-             (fn (hzA : (In z A)) =>
-               (
-                 (typed (Exists Class (fn (Y : Class) => (In z Y)))
-                   (ex_intro Class (fn (Y : Class) => (In z Y)) A hzA)),
-                 (typed
-                   (Or
-                     (Or
-                       (And (Set (UPair EmptySet (Singleton EmptySet)))
-                         (Id Class (TaggedElement z (Singleton EmptySet)) (UPair EmptySet (Singleton EmptySet))))
-                       (And (Set (TaggedElement z (Singleton EmptySet)))
-                         (Exists Class
-                           (fn (a : Class) =>
-                             (And (In a A)
-                               (Id Class (TaggedElement z (Singleton EmptySet)) (TaggedElement a (Singleton EmptySet))))))))
-                     (Or
-                       (And (Set (UPair EmptySet (UPair EmptySet (Singleton EmptySet))))
-                         (Id Class (TaggedElement z (Singleton EmptySet))
-                           (UPair EmptySet (UPair EmptySet (Singleton EmptySet)))))
-                       (And (Set (TaggedElement z (Singleton EmptySet)))
-                         (Exists Class
-                           (fn (a : Class) =>
-                             (And (In a B)
-                               (Id Class (TaggedElement z (Singleton EmptySet))
-                                 (TaggedElement a (UPair EmptySet (Singleton EmptySet))))))))))
-                   (or_inl
-                     (Or
-                       (And (Set (UPair EmptySet (Singleton EmptySet)))
-                         (Id Class (TaggedElement z (Singleton EmptySet)) (UPair EmptySet (Singleton EmptySet))))
-                       (And (Set (TaggedElement z (Singleton EmptySet)))
-                         (Exists Class
-                           (fn (a : Class) =>
-                             (And (In a A)
-                               (Id Class (TaggedElement z (Singleton EmptySet)) (TaggedElement a (Singleton EmptySet))))))))
-                     (Or
-                       (And (Set (UPair EmptySet (UPair EmptySet (Singleton EmptySet))))
-                         (Id Class (TaggedElement z (Singleton EmptySet))
-                           (UPair EmptySet (UPair EmptySet (Singleton EmptySet)))))
-                       (And (Set (TaggedElement z (Singleton EmptySet)))
-                         (Exists Class
-                           (fn (a : Class) =>
-                             (And (In a B)
-                               (Id Class (TaggedElement z (Singleton EmptySet))
-                                 (TaggedElement a (UPair EmptySet (Singleton EmptySet)))))))))
-                     (or_inr
-                       (And (Set (UPair EmptySet (Singleton EmptySet)))
-                         (Id Class (TaggedElement z (Singleton EmptySet)) (UPair EmptySet (Singleton EmptySet))))
-                       (And (Set (TaggedElement z (Singleton EmptySet)))
-                         (Exists Class
-                           (fn (a : Class) =>
-                             (And (In a A)
-                               (Id Class (TaggedElement z (Singleton EmptySet)) (TaggedElement a (Singleton EmptySet)))))))
-                       (
-                         (axm_pair_set (Singleton (Singleton (Singleton z))) (Singleton EmptySet)
-                           (
-                             (axm_heredity (Singleton (Singleton (Singleton z)))
-                               (UPair (Singleton (Singleton z)) (Singleton (Singleton z)))
-                               ((thm_singleton_subset_upair_left (Singleton (Singleton z)) (Singleton (Singleton z))),
-                                 (axm_pair_set (Singleton (Singleton z)) (Singleton (Singleton z))
-                                   (
-                                     (axm_heredity (Singleton (Singleton z)) (UPair (Singleton z) (Singleton z))
-                                       ((thm_singleton_subset_upair_left (Singleton z) (Singleton z)),
-                                         (axm_pair_set (Singleton z) (Singleton z)
-                                           (
-                                             (axm_heredity (Singleton z) (UPair z z)
-                                               ((thm_singleton_subset_upair_left z z),
-                                                 (axm_pair_set z z
-                                                   (
-                                                     (typed (Exists Class (fn (Y : Class) => (In z Y)))
-                                                       (ex_intro Class (fn (Y : Class) => (In z Y)) A hzA)),
-                                                     (typed (Exists Class (fn (Y : Class) => (In z Y)))
-                                                       (ex_intro Class (fn (Y : Class) => (In z Y)) A hzA)))))),
-                                             (axm_heredity (Singleton z) (UPair z z)
-                                               ((thm_singleton_subset_upair_left z z),
-                                                 (axm_pair_set z z
-                                                   (
-                                                     (typed (Exists Class (fn (Y : Class) => (In z Y)))
-                                                       (ex_intro Class (fn (Y : Class) => (In z Y)) A hzA)),
-                                                     (typed (Exists Class (fn (Y : Class) => (In z Y)))
-                                                       (ex_intro Class (fn (Y : Class) => (In z Y)) A hzA)))))))))),
-                                     (axm_heredity (Singleton (Singleton z)) (UPair (Singleton z) (Singleton z))
-                                       ((thm_singleton_subset_upair_left (Singleton z) (Singleton z)),
-                                         (axm_pair_set (Singleton z) (Singleton z)
-                                           (
-                                             (axm_heredity (Singleton z) (UPair z z)
-                                               ((thm_singleton_subset_upair_left z z),
-                                                 (axm_pair_set z z
-                                                   (
-                                                     (typed (Exists Class (fn (Y : Class) => (In z Y)))
-                                                       (ex_intro Class (fn (Y : Class) => (In z Y)) A hzA)),
-                                                     (typed (Exists Class (fn (Y : Class) => (In z Y)))
-                                                       (ex_intro Class (fn (Y : Class) => (In z Y)) A hzA)))))),
-                                             (axm_heredity (Singleton z) (UPair z z)
-                                               ((thm_singleton_subset_upair_left z z),
-                                                 (axm_pair_set z z
-                                                   (
-                                                     (typed (Exists Class (fn (Y : Class) => (In z Y)))
-                                                       (ex_intro Class (fn (Y : Class) => (In z Y)) A hzA)),
-                                                     (typed (Exists Class (fn (Y : Class) => (In z Y)))
-                                                       (ex_intro Class (fn (Y : Class) => (In z Y)) A hzA)))))))))))))),
-                             (axm_heredity (Singleton EmptySet) (UPair EmptySet EmptySet)
-                               ((thm_singleton_subset_upair_left EmptySet EmptySet),
-                                 (axm_pair_set EmptySet EmptySet (pst_empty_set, pst_empty_set)))))),
-                         (ex_intro Class
-                           (fn (a : Class) =>
-                             (And (In a A)
-                               (Id Class (TaggedElement z (Singleton EmptySet)) (TaggedElement a (Singleton EmptySet)))))
-                           z (hzA, (refl (TaggedElement z (Singleton EmptySet)))))))))))))));
+# ---- The projections of a Dunaev pair ----
+# z in pr_i((A, B)) is Set(z) /\ {{{{z}}}, tag_i} in (A, B). Of the four kinds of member of (A, B) only
+# the tagged elements of the i-th component fit, by the small facts dp_f1 .. dp_f8 and the injectivity
+# of singletons.
 
-term theorem thm_dunaev_pr2_derived :
-  (Pi (A B : Class) -> (Id Class (DunaevPr2 (DOPair A B)) B))
-  := (fn (A B : Class) =>
-       (axm_extensionality (DunaevPr2 (DOPair A B)) B
-         (fn (z : Class) =>
-           (
-             (fn (hP : (In z (DunaevPr2 (DOPair A B)))) =>
-               (
-                 (typed
-                   (Pi (C : Prop) (_ : (Pi (_ : (Or (And (Set (UPair EmptySet (Singleton EmptySet))) (Id Class (TaggedElement z (UPair EmptySet (Singleton EmptySet))) (UPair EmptySet (Singleton EmptySet)))) (And (Set (TaggedElement z (UPair EmptySet (Singleton EmptySet)))) (Exists Class (fn (a : Class) => (And (In a A) (Id Class (TaggedElement z (UPair EmptySet (Singleton EmptySet))) (TaggedElement a (Singleton EmptySet))))))))) -> C)) (_ : (Pi (_ : (Or (And (Set (UPair EmptySet (UPair EmptySet (Singleton EmptySet)))) (Id Class (TaggedElement z (UPair EmptySet (Singleton EmptySet))) (UPair EmptySet (UPair EmptySet (Singleton EmptySet))))) (And (Set (TaggedElement z (UPair EmptySet (Singleton EmptySet)))) (Exists Class (fn (a : Class) => (And (In a B) (Id Class (TaggedElement z (UPair EmptySet (Singleton EmptySet))) (TaggedElement a (UPair EmptySet (Singleton EmptySet)))))))))) -> C)) ->
-                     C)
-                   (typed
-                     (Or
-                       (Or
-                         (And (Set (UPair EmptySet (Singleton EmptySet)))
-                           (Id Class (TaggedElement z (UPair EmptySet (Singleton EmptySet)))
-                             (UPair EmptySet (Singleton EmptySet))))
-                         (And (Set (TaggedElement z (UPair EmptySet (Singleton EmptySet))))
-                           (Exists Class
-                             (fn (a : Class) =>
-                               (And (In a A)
-                                 (Id Class (TaggedElement z (UPair EmptySet (Singleton EmptySet)))
-                                   (TaggedElement a (Singleton EmptySet))))))))
-                       (Or
-                         (And (Set (UPair EmptySet (UPair EmptySet (Singleton EmptySet))))
-                           (Id Class (TaggedElement z (UPair EmptySet (Singleton EmptySet)))
-                             (UPair EmptySet (UPair EmptySet (Singleton EmptySet)))))
-                         (And (Set (TaggedElement z (UPair EmptySet (Singleton EmptySet))))
-                           (Exists Class
-                             (fn (a : Class) =>
-                               (And (In a B)
-                                 (Id Class (TaggedElement z (UPair EmptySet (Singleton EmptySet)))
-                                   (TaggedElement a (UPair EmptySet (Singleton EmptySet))))))))))
-                     (snd
-                       (typed (And (Set z) (In (TaggedElement z (UPair EmptySet (Singleton EmptySet))) (DOPair A B))) hP))))
-                 (In z B)
-                 (fn (component : (Or (And (Set (UPair EmptySet (Singleton EmptySet))) (Id Class (TaggedElement z (UPair EmptySet (Singleton EmptySet))) (UPair EmptySet (Singleton EmptySet)))) (And (Set (TaggedElement z (UPair EmptySet (Singleton EmptySet)))) (Exists Class (fn (a : Class) => (And (In a A) (Id Class (TaggedElement z (UPair EmptySet (Singleton EmptySet))) (TaggedElement a (Singleton EmptySet))))))))) =>
-                   (
-                     (typed
-                       (Pi (C : Prop) (_ : (Pi (_ : (And (Set (UPair EmptySet (Singleton EmptySet))) (Id Class (TaggedElement z (UPair EmptySet (Singleton EmptySet))) (UPair EmptySet (Singleton EmptySet))))) -> C)) (_ : (Pi (_ : (And (Set (TaggedElement z (UPair EmptySet (Singleton EmptySet)))) (Exists Class (fn (a : Class) => (And (In a A) (Id Class (TaggedElement z (UPair EmptySet (Singleton EmptySet))) (TaggedElement a (Singleton EmptySet)))))))) -> C)) ->
-                         C)
-                       component)
-                     (In z B)
-                     (fn (h : (And (Set (UPair EmptySet (Singleton EmptySet))) (Id Class (TaggedElement z (UPair EmptySet (Singleton EmptySet))) (UPair EmptySet (Singleton EmptySet))))) =>
-                       (
-                         (typed
-                           (Pi (C : Prop) (_ : (Pi (_ : (Id Class (UPair EmptySet (Singleton EmptySet)) EmptySet)) -> C)) (_ : (Pi (_ : (Id Class (UPair EmptySet (Singleton EmptySet)) (Singleton EmptySet))) -> C)) ->
-                             C)
-                           (snd
-                             ((fst (def_upair EmptySet (Singleton EmptySet) (UPair EmptySet (Singleton EmptySet))))
-                               (transport Class (fn (w : Class) => (In (UPair EmptySet (Singleton EmptySet)) w))
-                                 (TaggedElement z (UPair EmptySet (Singleton EmptySet)))
-                                 (UPair EmptySet (Singleton EmptySet)) (snd h)
-                                 (thm_upair_right_in (Singleton (Singleton (Singleton z))) (UPair EmptySet (Singleton EmptySet))
-                                   (axm_pair_set EmptySet (Singleton EmptySet)
-                                     (pst_empty_set,
-                                       (axm_heredity (Singleton EmptySet) (UPair EmptySet EmptySet)
-                                         ((thm_singleton_subset_upair_left EmptySet EmptySet),
-                                           (axm_pair_set EmptySet EmptySet (pst_empty_set, pst_empty_set)))))))))))
-                         (In z B)
-                         (fn (c1 : (Id Class (UPair EmptySet (Singleton EmptySet)) EmptySet)) =>
-                           (false_elim (In z B)
-                             (pst_empty_no_elements EmptySet
-                               (transport Class (fn (w : Class) => (In EmptySet w)) (UPair EmptySet (Singleton EmptySet)) EmptySet
-                                 c1 (thm_upair_left_in EmptySet (Singleton EmptySet) pst_empty_set)))))
-                         (fn (c2 : (Id Class (UPair EmptySet (Singleton EmptySet)) (Singleton EmptySet))) =>
-                           (false_elim (In z B)
-                             (pst_empty_no_elements EmptySet
-                               (transport Class (fn (w : Class) => (In EmptySet w)) (Singleton EmptySet) EmptySet
-                                 (thm_singleton_elem_eq EmptySet (Singleton EmptySet)
-                                   (transport Class (fn (w : Class) => (In (Singleton EmptySet) w))
-                                     (UPair EmptySet (Singleton EmptySet)) (Singleton EmptySet)
-                                     (eq_sym (Singleton EmptySet) (UPair EmptySet (Singleton EmptySet))
-                                       (eq_sym (UPair EmptySet (Singleton EmptySet)) (Singleton EmptySet) c2))
-                                     (thm_upair_right_in EmptySet (Singleton EmptySet)
-                                       (axm_heredity (Singleton EmptySet) (UPair EmptySet EmptySet)
-                                         ((thm_singleton_subset_upair_left EmptySet EmptySet),
-                                           (axm_pair_set EmptySet EmptySet (pst_empty_set, pst_empty_set)))))))
-                                 (thm_singleton_self_in EmptySet pst_empty_set)))))))
-                     (fn (t : (And (Set (TaggedElement z (UPair EmptySet (Singleton EmptySet)))) (Exists Class (fn (a : Class) => (And (In a A) (Id Class (TaggedElement z (UPair EmptySet (Singleton EmptySet))) (TaggedElement a (Singleton EmptySet)))))))) =>
-                       ((snd t) (In z B)
-                         (fn (a : Class) (ha : (And (In a A) (Id Class (TaggedElement z (UPair EmptySet (Singleton EmptySet))) (TaggedElement a (Singleton EmptySet))))) =>
-                           (
-                             (typed
-                               (Pi (C : Prop) (_ : (Pi (_ : (Id Class (UPair EmptySet (Singleton EmptySet)) (Singleton (Singleton (Singleton a))))) -> C)) (_ : (Pi (_ : (Id Class (UPair EmptySet (Singleton EmptySet)) (Singleton EmptySet))) -> C)) ->
-                                 C)
-                               (snd
-                                 (
-                                   (fst
-                                     (def_upair (Singleton (Singleton (Singleton a))) (Singleton EmptySet)
-                                       (UPair EmptySet (Singleton EmptySet))))
-                                   (transport Class (fn (w : Class) => (In (UPair EmptySet (Singleton EmptySet)) w))
-                                     (TaggedElement z (UPair EmptySet (Singleton EmptySet)))
-                                     (TaggedElement a (Singleton EmptySet)) (snd ha)
-                                     (thm_upair_right_in (Singleton (Singleton (Singleton z))) (UPair EmptySet (Singleton EmptySet))
-                                       (axm_pair_set EmptySet (Singleton EmptySet)
-                                         (pst_empty_set,
-                                           (axm_heredity (Singleton EmptySet) (UPair EmptySet EmptySet)
-                                             ((thm_singleton_subset_upair_left EmptySet EmptySet),
-                                               (axm_pair_set EmptySet EmptySet (pst_empty_set, pst_empty_set)))))))))))
-                             (In z B)
-                             (fn (c1 : (Id Class (UPair EmptySet (Singleton EmptySet)) (Singleton (Singleton (Singleton a))))) =>
-                               (false_elim (In z B)
-                                 (pst_empty_no_elements (Singleton a)
-                                   (transport Class (fn (w : Class) => (In (Singleton a) w)) (Singleton (Singleton a)) EmptySet
-                                     (eq_sym EmptySet (Singleton (Singleton a))
-                                       (thm_singleton_elem_eq (Singleton (Singleton a)) EmptySet
-                                         (transport Class (fn (w : Class) => (In EmptySet w)) (UPair EmptySet (Singleton EmptySet))
-                                           (Singleton (Singleton (Singleton a))) c1
-                                           (thm_upair_left_in EmptySet (Singleton EmptySet) pst_empty_set))))
-                                     (thm_singleton_self_in (Singleton a)
-                                       (axm_heredity (Singleton a) (UPair a a)
-                                         ((thm_singleton_subset_upair_left a a),
-                                           (axm_pair_set a a
-                                             (
-                                               (typed (Exists Class (fn (Y : Class) => (In a Y)))
-                                                 (ex_intro Class (fn (Y : Class) => (In a Y)) A (fst ha))),
-                                               (typed (Exists Class (fn (Y : Class) => (In a Y)))
-                                                 (ex_intro Class (fn (Y : Class) => (In a Y)) A (fst ha))))))))))))
-                             (fn (c2 : (Id Class (UPair EmptySet (Singleton EmptySet)) (Singleton EmptySet))) =>
-                               (false_elim (In z B)
-                                 (pst_empty_no_elements EmptySet
-                                   (transport Class (fn (w : Class) => (In EmptySet w)) (Singleton EmptySet) EmptySet
-                                     (thm_singleton_elem_eq EmptySet (Singleton EmptySet)
-                                       (transport Class (fn (w : Class) => (In (Singleton EmptySet) w))
-                                         (UPair EmptySet (Singleton EmptySet)) (Singleton EmptySet)
-                                         (eq_sym (Singleton EmptySet) (UPair EmptySet (Singleton EmptySet))
-                                           (eq_sym (UPair EmptySet (Singleton EmptySet)) (Singleton EmptySet) c2))
-                                         (thm_upair_right_in EmptySet (Singleton EmptySet)
-                                           (axm_heredity (Singleton EmptySet) (UPair EmptySet EmptySet)
-                                             ((thm_singleton_subset_upair_left EmptySet EmptySet),
-                                               (axm_pair_set EmptySet EmptySet (pst_empty_set, pst_empty_set)))))))
-                                     (thm_singleton_self_in EmptySet pst_empty_set)))))))))))
-                 (fn (component : (Or (And (Set (UPair EmptySet (UPair EmptySet (Singleton EmptySet)))) (Id Class (TaggedElement z (UPair EmptySet (Singleton EmptySet))) (UPair EmptySet (UPair EmptySet (Singleton EmptySet))))) (And (Set (TaggedElement z (UPair EmptySet (Singleton EmptySet)))) (Exists Class (fn (a : Class) => (And (In a B) (Id Class (TaggedElement z (UPair EmptySet (Singleton EmptySet))) (TaggedElement a (UPair EmptySet (Singleton EmptySet)))))))))) =>
-                   (
-                     (typed
-                       (Pi (C : Prop) (_ : (Pi (_ : (And (Set (UPair EmptySet (UPair EmptySet (Singleton EmptySet)))) (Id Class (TaggedElement z (UPair EmptySet (Singleton EmptySet))) (UPair EmptySet (UPair EmptySet (Singleton EmptySet)))))) -> C)) (_ : (Pi (_ : (And (Set (TaggedElement z (UPair EmptySet (Singleton EmptySet)))) (Exists Class (fn (a : Class) => (And (In a B) (Id Class (TaggedElement z (UPair EmptySet (Singleton EmptySet))) (TaggedElement a (UPair EmptySet (Singleton EmptySet))))))))) -> C)) ->
-                         C)
-                       component)
-                     (In z B)
-                     (fn (h : (And (Set (UPair EmptySet (UPair EmptySet (Singleton EmptySet)))) (Id Class (TaggedElement z (UPair EmptySet (Singleton EmptySet))) (UPair EmptySet (UPair EmptySet (Singleton EmptySet)))))) =>
-                       (
-                         (typed
-                           (Pi (C : Prop) (_ : (Pi (_ : (Id Class (Singleton (Singleton (Singleton z))) EmptySet)) -> C)) (_ : (Pi (_ : (Id Class (Singleton (Singleton (Singleton z))) (UPair EmptySet (Singleton EmptySet)))) -> C)) ->
-                             C)
-                           (snd
-                             (
-                               (fst
-                                 (def_upair EmptySet (UPair EmptySet (Singleton EmptySet)) (Singleton (Singleton (Singleton z)))))
-                               (transport Class (fn (w : Class) => (In (Singleton (Singleton (Singleton z))) w))
-                                 (TaggedElement z (UPair EmptySet (Singleton EmptySet)))
-                                 (UPair EmptySet (UPair EmptySet (Singleton EmptySet))) (snd h)
-                                 (thm_upair_left_in (Singleton (Singleton (Singleton z))) (UPair EmptySet (Singleton EmptySet))
-                                   (axm_heredity (Singleton (Singleton (Singleton z)))
-                                     (UPair (Singleton (Singleton z)) (Singleton (Singleton z)))
-                                     ((thm_singleton_subset_upair_left (Singleton (Singleton z)) (Singleton (Singleton z))),
-                                       (axm_pair_set (Singleton (Singleton z)) (Singleton (Singleton z))
-                                         (
-                                           (axm_heredity (Singleton (Singleton z)) (UPair (Singleton z) (Singleton z))
-                                             ((thm_singleton_subset_upair_left (Singleton z) (Singleton z)),
-                                               (axm_pair_set (Singleton z) (Singleton z)
-                                                 (
-                                                   (axm_heredity (Singleton z) (UPair z z)
-                                                     ((thm_singleton_subset_upair_left z z),
-                                                       (axm_pair_set z z
-                                                         (
-                                                           (fst
-                                                             (typed (And (Set z) (In (TaggedElement z (UPair EmptySet (Singleton EmptySet))) (DOPair A B))) hP)),
-                                                           (fst
-                                                             (typed (And (Set z) (In (TaggedElement z (UPair EmptySet (Singleton EmptySet))) (DOPair A B))) hP)))))),
-                                                   (axm_heredity (Singleton z) (UPair z z)
-                                                     ((thm_singleton_subset_upair_left z z),
-                                                       (axm_pair_set z z
-                                                         (
-                                                           (fst
-                                                             (typed (And (Set z) (In (TaggedElement z (UPair EmptySet (Singleton EmptySet))) (DOPair A B))) hP)),
-                                                           (fst
-                                                             (typed (And (Set z) (In (TaggedElement z (UPair EmptySet (Singleton EmptySet))) (DOPair A B))) hP)))))))))),
-                                           (axm_heredity (Singleton (Singleton z)) (UPair (Singleton z) (Singleton z))
-                                             ((thm_singleton_subset_upair_left (Singleton z) (Singleton z)),
-                                               (axm_pair_set (Singleton z) (Singleton z)
-                                                 (
-                                                   (axm_heredity (Singleton z) (UPair z z)
-                                                     ((thm_singleton_subset_upair_left z z),
-                                                       (axm_pair_set z z
-                                                         (
-                                                           (fst
-                                                             (typed (And (Set z) (In (TaggedElement z (UPair EmptySet (Singleton EmptySet))) (DOPair A B))) hP)),
-                                                           (fst
-                                                             (typed (And (Set z) (In (TaggedElement z (UPair EmptySet (Singleton EmptySet))) (DOPair A B))) hP)))))),
-                                                   (axm_heredity (Singleton z) (UPair z z)
-                                                     ((thm_singleton_subset_upair_left z z),
-                                                       (axm_pair_set z z
-                                                         (
-                                                           (fst
-                                                             (typed (And (Set z) (In (TaggedElement z (UPair EmptySet (Singleton EmptySet))) (DOPair A B))) hP)),
-                                                           (fst
-                                                             (typed (And (Set z) (In (TaggedElement z (UPair EmptySet (Singleton EmptySet))) (DOPair A B))) hP)))))))))))))))))))
-                         (In z B)
-                         (fn (c1 : (Id Class (Singleton (Singleton (Singleton z))) EmptySet)) =>
-                           (false_elim (In z B)
-                             (pst_empty_no_elements (Singleton (Singleton z))
-                               (transport Class (fn (w : Class) => (In (Singleton (Singleton z)) w))
-                                 (Singleton (Singleton (Singleton z))) EmptySet c1
-                                 (thm_singleton_self_in (Singleton (Singleton z))
-                                   (axm_heredity (Singleton (Singleton z)) (UPair (Singleton z) (Singleton z))
-                                     ((thm_singleton_subset_upair_left (Singleton z) (Singleton z)),
-                                       (axm_pair_set (Singleton z) (Singleton z)
-                                         (
-                                           (axm_heredity (Singleton z) (UPair z z)
-                                             ((thm_singleton_subset_upair_left z z),
-                                               (axm_pair_set z z
-                                                 (
-                                                   (fst
-                                                     (typed (And (Set z) (In (TaggedElement z (UPair EmptySet (Singleton EmptySet))) (DOPair A B))) hP)),
-                                                   (fst
-                                                     (typed (And (Set z) (In (TaggedElement z (UPair EmptySet (Singleton EmptySet))) (DOPair A B))) hP)))))),
-                                           (axm_heredity (Singleton z) (UPair z z)
-                                             ((thm_singleton_subset_upair_left z z),
-                                               (axm_pair_set z z
-                                                 (
-                                                   (fst
-                                                     (typed (And (Set z) (In (TaggedElement z (UPair EmptySet (Singleton EmptySet))) (DOPair A B))) hP)),
-                                                   (fst
-                                                     (typed (And (Set z) (In (TaggedElement z (UPair EmptySet (Singleton EmptySet))) (DOPair A B))) hP)))))))))))))))
-                         (fn (c2 : (Id Class (Singleton (Singleton (Singleton z))) (UPair EmptySet (Singleton EmptySet)))) =>
-                           (false_elim (In z B)
-                             (pst_empty_no_elements z
-                               (transport Class (fn (w : Class) => (In z w)) (Singleton z) EmptySet
-                                 (eq_sym EmptySet (Singleton z)
-                                   (thm_singleton_elem_eq (Singleton z) EmptySet
-                                     (transport Class (fn (w : Class) => (In EmptySet w)) (Singleton EmptySet) (Singleton (Singleton z))
-                                       (thm_singleton_elem_eq (Singleton (Singleton z)) (Singleton EmptySet)
-                                         (transport Class (fn (w : Class) => (In (Singleton EmptySet) w))
-                                           (UPair EmptySet (Singleton EmptySet))
-                                           (Singleton (Singleton (Singleton z)))
-                                           (eq_sym (Singleton (Singleton (Singleton z))) (UPair EmptySet (Singleton EmptySet)) c2)
-                                           (thm_upair_right_in EmptySet (Singleton EmptySet)
-                                             (axm_heredity (Singleton EmptySet) (UPair EmptySet EmptySet)
-                                               ((thm_singleton_subset_upair_left EmptySet EmptySet),
-                                                 (axm_pair_set EmptySet EmptySet (pst_empty_set, pst_empty_set)))))))
-                                       (thm_singleton_self_in EmptySet pst_empty_set))))
-                                 (thm_singleton_self_in z
-                                   (fst
-                                     (typed (And (Set z) (In (TaggedElement z (UPair EmptySet (Singleton EmptySet))) (DOPair A B))) hP)))))))))
-                     (fn (t : (And (Set (TaggedElement z (UPair EmptySet (Singleton EmptySet)))) (Exists Class (fn (a : Class) => (And (In a B) (Id Class (TaggedElement z (UPair EmptySet (Singleton EmptySet))) (TaggedElement a (UPair EmptySet (Singleton EmptySet))))))))) =>
-                       ((snd t) (In z B)
-                         (fn (a : Class) (ha : (And (In a B) (Id Class (TaggedElement z (UPair EmptySet (Singleton EmptySet))) (TaggedElement a (UPair EmptySet (Singleton EmptySet)))))) =>
-                           (
-                             (typed
-                               (Pi (C : Prop) (_ : (Pi (_ : (Id Class (Singleton (Singleton (Singleton z))) (Singleton (Singleton (Singleton a))))) -> C)) (_ : (Pi (_ : (Id Class (Singleton (Singleton (Singleton z))) (UPair EmptySet (Singleton EmptySet)))) -> C)) ->
-                                 C)
-                               (snd
-                                 (
-                                   (fst
-                                     (def_upair (Singleton (Singleton (Singleton a))) (UPair EmptySet (Singleton EmptySet))
-                                       (Singleton (Singleton (Singleton z)))))
-                                   (transport Class (fn (w : Class) => (In (Singleton (Singleton (Singleton z))) w))
-                                     (TaggedElement z (UPair EmptySet (Singleton EmptySet)))
-                                     (TaggedElement a (UPair EmptySet (Singleton EmptySet)))
-                                     (snd ha)
-                                     (thm_upair_left_in (Singleton (Singleton (Singleton z))) (UPair EmptySet (Singleton EmptySet))
-                                       (axm_heredity (Singleton (Singleton (Singleton z)))
-                                         (UPair (Singleton (Singleton z)) (Singleton (Singleton z)))
-                                         ((thm_singleton_subset_upair_left (Singleton (Singleton z)) (Singleton (Singleton z))),
-                                           (axm_pair_set (Singleton (Singleton z)) (Singleton (Singleton z))
-                                             (
-                                               (axm_heredity (Singleton (Singleton z)) (UPair (Singleton z) (Singleton z))
-                                                 ((thm_singleton_subset_upair_left (Singleton z) (Singleton z)),
-                                                   (axm_pair_set (Singleton z) (Singleton z)
-                                                     (
-                                                       (axm_heredity (Singleton z) (UPair z z)
-                                                         ((thm_singleton_subset_upair_left z z),
-                                                           (axm_pair_set z z
-                                                             (
-                                                               (fst
-                                                                 (typed (And (Set z) (In (TaggedElement z (UPair EmptySet (Singleton EmptySet))) (DOPair A B))) hP)),
-                                                               (fst
-                                                                 (typed (And (Set z) (In (TaggedElement z (UPair EmptySet (Singleton EmptySet))) (DOPair A B))) hP)))))),
-                                                       (axm_heredity (Singleton z) (UPair z z)
-                                                         ((thm_singleton_subset_upair_left z z),
-                                                           (axm_pair_set z z
-                                                             (
-                                                               (fst
-                                                                 (typed (And (Set z) (In (TaggedElement z (UPair EmptySet (Singleton EmptySet))) (DOPair A B))) hP)),
-                                                               (fst
-                                                                 (typed (And (Set z) (In (TaggedElement z (UPair EmptySet (Singleton EmptySet))) (DOPair A B))) hP)))))))))),
-                                               (axm_heredity (Singleton (Singleton z)) (UPair (Singleton z) (Singleton z))
-                                                 ((thm_singleton_subset_upair_left (Singleton z) (Singleton z)),
-                                                   (axm_pair_set (Singleton z) (Singleton z)
-                                                     (
-                                                       (axm_heredity (Singleton z) (UPair z z)
-                                                         ((thm_singleton_subset_upair_left z z),
-                                                           (axm_pair_set z z
-                                                             (
-                                                               (fst
-                                                                 (typed (And (Set z) (In (TaggedElement z (UPair EmptySet (Singleton EmptySet))) (DOPair A B))) hP)),
-                                                               (fst
-                                                                 (typed (And (Set z) (In (TaggedElement z (UPair EmptySet (Singleton EmptySet))) (DOPair A B))) hP)))))),
-                                                       (axm_heredity (Singleton z) (UPair z z)
-                                                         ((thm_singleton_subset_upair_left z z),
-                                                           (axm_pair_set z z
-                                                             (
-                                                               (fst
-                                                                 (typed (And (Set z) (In (TaggedElement z (UPair EmptySet (Singleton EmptySet))) (DOPair A B))) hP)),
-                                                               (fst
-                                                                 (typed (And (Set z) (In (TaggedElement z (UPair EmptySet (Singleton EmptySet))) (DOPair A B))) hP)))))))))))))))))))
-                             (In z B)
-                             (fn (c1 : (Id Class (Singleton (Singleton (Singleton z))) (Singleton (Singleton (Singleton a))))) =>
-                               (transport Class (fn (w : Class) => (In w B)) a z
-                                 (eq_sym z a
-                                   (thm_singleton_elem_eq a z
-                                     (transport Class (fn (w : Class) => (In z w)) (Singleton z) (Singleton a)
-                                       (thm_singleton_elem_eq (Singleton a) (Singleton z)
-                                         (transport Class (fn (w : Class) => (In (Singleton z) w)) (Singleton (Singleton z))
-                                           (Singleton (Singleton a))
-                                           (thm_singleton_elem_eq (Singleton (Singleton a)) (Singleton (Singleton z))
-                                             (transport Class (fn (w : Class) => (In (Singleton (Singleton z)) w))
-                                               (Singleton (Singleton (Singleton z)))
-                                               (Singleton (Singleton (Singleton a))) c1
-                                               (thm_singleton_self_in (Singleton (Singleton z))
-                                                 (axm_heredity (Singleton (Singleton z)) (UPair (Singleton z) (Singleton z))
-                                                   ((thm_singleton_subset_upair_left (Singleton z) (Singleton z)),
-                                                     (axm_pair_set (Singleton z) (Singleton z)
-                                                       (
-                                                         (axm_heredity (Singleton z) (UPair z z)
-                                                           ((thm_singleton_subset_upair_left z z),
-                                                             (axm_pair_set z z
-                                                               (
-                                                                 (fst
-                                                                   (typed (And (Set z) (In (TaggedElement z (UPair EmptySet (Singleton EmptySet))) (DOPair A B))) hP)),
-                                                                 (fst
-                                                                   (typed (And (Set z) (In (TaggedElement z (UPair EmptySet (Singleton EmptySet))) (DOPair A B))) hP)))))),
-                                                         (axm_heredity (Singleton z) (UPair z z)
-                                                           ((thm_singleton_subset_upair_left z z),
-                                                             (axm_pair_set z z
-                                                               (
-                                                                 (fst
-                                                                   (typed (And (Set z) (In (TaggedElement z (UPair EmptySet (Singleton EmptySet))) (DOPair A B))) hP)),
-                                                                 (fst
-                                                                   (typed (And (Set z) (In (TaggedElement z (UPair EmptySet (Singleton EmptySet))) (DOPair A B))) hP)))))))))))))
-                                           (thm_singleton_self_in (Singleton z)
-                                             (axm_heredity (Singleton z) (UPair z z)
-                                               ((thm_singleton_subset_upair_left z z),
-                                                 (axm_pair_set z z
-                                                   (
-                                                     (fst
-                                                       (typed (And (Set z) (In (TaggedElement z (UPair EmptySet (Singleton EmptySet))) (DOPair A B))) hP)),
-                                                     (fst
-                                                       (typed (And (Set z) (In (TaggedElement z (UPair EmptySet (Singleton EmptySet))) (DOPair A B))) hP)))))))))
-                                       (thm_singleton_self_in z
-                                         (fst
-                                           (typed (And (Set z) (In (TaggedElement z (UPair EmptySet (Singleton EmptySet))) (DOPair A B))) hP))))))
-                                 (fst ha)))
-                             (fn (c2 : (Id Class (Singleton (Singleton (Singleton z))) (UPair EmptySet (Singleton EmptySet)))) =>
-                               (false_elim (In z B)
-                                 (pst_empty_no_elements z
-                                   (transport Class (fn (w : Class) => (In z w)) (Singleton z) EmptySet
-                                     (eq_sym EmptySet (Singleton z)
-                                       (thm_singleton_elem_eq (Singleton z) EmptySet
-                                         (transport Class (fn (w : Class) => (In EmptySet w)) (Singleton EmptySet) (Singleton (Singleton z))
-                                           (thm_singleton_elem_eq (Singleton (Singleton z)) (Singleton EmptySet)
-                                             (transport Class (fn (w : Class) => (In (Singleton EmptySet) w))
-                                               (UPair EmptySet (Singleton EmptySet))
-                                               (Singleton (Singleton (Singleton z)))
-                                               (eq_sym (Singleton (Singleton (Singleton z))) (UPair EmptySet (Singleton EmptySet)) c2)
-                                               (thm_upair_right_in EmptySet (Singleton EmptySet)
-                                                 (axm_heredity (Singleton EmptySet) (UPair EmptySet EmptySet)
-                                                   ((thm_singleton_subset_upair_left EmptySet EmptySet),
-                                                     (axm_pair_set EmptySet EmptySet (pst_empty_set, pst_empty_set)))))))
-                                           (thm_singleton_self_in EmptySet pst_empty_set))))
-                                     (thm_singleton_self_in z
-                                       (fst
-                                         (typed (And (Set z) (In (TaggedElement z (UPair EmptySet (Singleton EmptySet))) (DOPair A B))) hP))))))))))))))),
-             (fn (hzA : (In z B)) =>
-               (
-                 (typed (Exists Class (fn (Y : Class) => (In z Y)))
-                   (ex_intro Class (fn (Y : Class) => (In z Y)) B hzA)),
-                 (typed
-                   (Or
-                     (Or
-                       (And (Set (UPair EmptySet (Singleton EmptySet)))
-                         (Id Class (TaggedElement z (UPair EmptySet (Singleton EmptySet)))
-                           (UPair EmptySet (Singleton EmptySet))))
-                       (And (Set (TaggedElement z (UPair EmptySet (Singleton EmptySet))))
-                         (Exists Class
-                           (fn (a : Class) =>
-                             (And (In a A)
-                               (Id Class (TaggedElement z (UPair EmptySet (Singleton EmptySet)))
-                                 (TaggedElement a (Singleton EmptySet))))))))
-                     (Or
-                       (And (Set (UPair EmptySet (UPair EmptySet (Singleton EmptySet))))
-                         (Id Class (TaggedElement z (UPair EmptySet (Singleton EmptySet)))
-                           (UPair EmptySet (UPair EmptySet (Singleton EmptySet)))))
-                       (And (Set (TaggedElement z (UPair EmptySet (Singleton EmptySet))))
-                         (Exists Class
-                           (fn (a : Class) =>
-                             (And (In a B)
-                               (Id Class (TaggedElement z (UPair EmptySet (Singleton EmptySet)))
-                                 (TaggedElement a (UPair EmptySet (Singleton EmptySet))))))))))
-                   (or_inr
-                     (Or
-                       (And (Set (UPair EmptySet (Singleton EmptySet)))
-                         (Id Class (TaggedElement z (UPair EmptySet (Singleton EmptySet)))
-                           (UPair EmptySet (Singleton EmptySet))))
-                       (And (Set (TaggedElement z (UPair EmptySet (Singleton EmptySet))))
-                         (Exists Class
-                           (fn (a : Class) =>
-                             (And (In a A)
-                               (Id Class (TaggedElement z (UPair EmptySet (Singleton EmptySet)))
-                                 (TaggedElement a (Singleton EmptySet))))))))
-                     (Or
-                       (And (Set (UPair EmptySet (UPair EmptySet (Singleton EmptySet))))
-                         (Id Class (TaggedElement z (UPair EmptySet (Singleton EmptySet)))
-                           (UPair EmptySet (UPair EmptySet (Singleton EmptySet)))))
-                       (And (Set (TaggedElement z (UPair EmptySet (Singleton EmptySet))))
-                         (Exists Class
-                           (fn (a : Class) =>
-                             (And (In a B)
-                               (Id Class (TaggedElement z (UPair EmptySet (Singleton EmptySet)))
-                                 (TaggedElement a (UPair EmptySet (Singleton EmptySet)))))))))
-                     (or_inr
-                       (And (Set (UPair EmptySet (UPair EmptySet (Singleton EmptySet))))
-                         (Id Class (TaggedElement z (UPair EmptySet (Singleton EmptySet)))
-                           (UPair EmptySet (UPair EmptySet (Singleton EmptySet)))))
-                       (And (Set (TaggedElement z (UPair EmptySet (Singleton EmptySet))))
-                         (Exists Class
-                           (fn (a : Class) =>
-                             (And (In a B)
-                               (Id Class (TaggedElement z (UPair EmptySet (Singleton EmptySet)))
-                                 (TaggedElement a (UPair EmptySet (Singleton EmptySet))))))))
-                       (
-                         (axm_pair_set (Singleton (Singleton (Singleton z))) (UPair EmptySet (Singleton EmptySet))
-                           (
-                             (axm_heredity (Singleton (Singleton (Singleton z)))
-                               (UPair (Singleton (Singleton z)) (Singleton (Singleton z)))
-                               ((thm_singleton_subset_upair_left (Singleton (Singleton z)) (Singleton (Singleton z))),
-                                 (axm_pair_set (Singleton (Singleton z)) (Singleton (Singleton z))
-                                   (
-                                     (axm_heredity (Singleton (Singleton z)) (UPair (Singleton z) (Singleton z))
-                                       ((thm_singleton_subset_upair_left (Singleton z) (Singleton z)),
-                                         (axm_pair_set (Singleton z) (Singleton z)
-                                           (
-                                             (axm_heredity (Singleton z) (UPair z z)
-                                               ((thm_singleton_subset_upair_left z z),
-                                                 (axm_pair_set z z
-                                                   (
-                                                     (typed (Exists Class (fn (Y : Class) => (In z Y)))
-                                                       (ex_intro Class (fn (Y : Class) => (In z Y)) B hzA)),
-                                                     (typed (Exists Class (fn (Y : Class) => (In z Y)))
-                                                       (ex_intro Class (fn (Y : Class) => (In z Y)) B hzA)))))),
-                                             (axm_heredity (Singleton z) (UPair z z)
-                                               ((thm_singleton_subset_upair_left z z),
-                                                 (axm_pair_set z z
-                                                   (
-                                                     (typed (Exists Class (fn (Y : Class) => (In z Y)))
-                                                       (ex_intro Class (fn (Y : Class) => (In z Y)) B hzA)),
-                                                     (typed (Exists Class (fn (Y : Class) => (In z Y)))
-                                                       (ex_intro Class (fn (Y : Class) => (In z Y)) B hzA)))))))))),
-                                     (axm_heredity (Singleton (Singleton z)) (UPair (Singleton z) (Singleton z))
-                                       ((thm_singleton_subset_upair_left (Singleton z) (Singleton z)),
-                                         (axm_pair_set (Singleton z) (Singleton z)
-                                           (
-                                             (axm_heredity (Singleton z) (UPair z z)
-                                               ((thm_singleton_subset_upair_left z z),
-                                                 (axm_pair_set z z
-                                                   (
-                                                     (typed (Exists Class (fn (Y : Class) => (In z Y)))
-                                                       (ex_intro Class (fn (Y : Class) => (In z Y)) B hzA)),
-                                                     (typed (Exists Class (fn (Y : Class) => (In z Y)))
-                                                       (ex_intro Class (fn (Y : Class) => (In z Y)) B hzA)))))),
-                                             (axm_heredity (Singleton z) (UPair z z)
-                                               ((thm_singleton_subset_upair_left z z),
-                                                 (axm_pair_set z z
-                                                   (
-                                                     (typed (Exists Class (fn (Y : Class) => (In z Y)))
-                                                       (ex_intro Class (fn (Y : Class) => (In z Y)) B hzA)),
-                                                     (typed (Exists Class (fn (Y : Class) => (In z Y)))
-                                                       (ex_intro Class (fn (Y : Class) => (In z Y)) B hzA)))))))))))))),
-                             (axm_pair_set EmptySet (Singleton EmptySet)
-                               (pst_empty_set,
-                                 (axm_heredity (Singleton EmptySet) (UPair EmptySet EmptySet)
-                                   ((thm_singleton_subset_upair_left EmptySet EmptySet),
-                                     (axm_pair_set EmptySet EmptySet (pst_empty_set, pst_empty_set)))))))),
-                         (ex_intro Class
-                           (fn (a : Class) =>
-                             (And (In a B)
-                               (Id Class (TaggedElement z (UPair EmptySet (Singleton EmptySet)))
-                                 (TaggedElement a (UPair EmptySet (Singleton EmptySet))))))
-                           z (hzA, (refl (TaggedElement z (UPair EmptySet (Singleton EmptySet))))))))))))))));
+abbreviation dp_tag1 := (Singleton EmptySet);
+abbreviation dp_tag2 := (UPair EmptySet (Singleton EmptySet));
+abbreviation dp_sss (t : Class) := (Singleton (Singleton (Singleton t)));
+abbreviation dp_tagged (K n m : Class) :=
+  (Exists Class (fn (a : Class) => (And (In a K) (Id Class m (TaggedElement a n)))));
+abbreviation dp_header (m n : Class) := (And (Set (UPair EmptySet n)) (Id Class m (UPair EmptySet n)));
+abbreviation dp_payload (m K n : Class) := (And (Set m) (dp_tagged K n m));
+abbreviation dp_mark (m K n : Class) := (Or (dp_header m n) (dp_payload m K n));
+abbreviation dp_member (a b m : Class) := (Or (dp_mark m a dp_tag1) (dp_mark m b dp_tag2));
+abbreviation dp_in (y : Class) := (fn (w : Class) => (In y w));
 
+# Set a -> Set {a}: {a} is a subclass of the set {a, a} (heredity)
+abbreviation dp_set_sng (a : Class) (h : (Set a)) :=
+  (axm_heredity (Singleton a) (UPair a a) ((thm_singleton_subset_upair_left a a), (axm_pair_set a a (h, h))));
+abbreviation dp_set_ss (z : Class) (hz : (Set z)) := (dp_set_sng (Singleton z) (dp_set_sng z hz));
+abbreviation dp_set_sss (z : Class) (hz : (Set z)) := (dp_set_sng (Singleton (Singleton z)) (dp_set_ss z hz));
+abbreviation dp_set_tag1 := (dp_set_sng EmptySet pst_empty_set);
+abbreviation dp_set_tag2 := (axm_pair_set EmptySet dp_tag1 (pst_empty_set, dp_set_tag1));
+# a member of a class is a set
+abbreviation dp_set_of_mem (x K : Class) (h : (In x K)) :=
+  (typed (Exists Class (fn (Y : Class) => (In x Y))) (fn (C : Prop) (k : (Pi (Y : Class) (_ : (In x Y)) -> C)) => (k K h)));
+# w in {p, q} -> w = p \/ w = q
+abbreviation dp_cases (p q w : Class) (h : (In w (UPair p q))) := (snd ((fst (def_upair p q w)) h));
+# y in x, x = 0 -> False
+abbreviation dp_not_empty (y x : Class) (hy : (In y x)) (e : (Id Class x EmptySet)) :=
+  (pst_empty_no_elements y (transport Class (dp_in y) x EmptySet e hy));
+# {x} = {y} -> x = y, for a set x
+abbreviation dp_sng_inj (x y : Class) (hx : (Set x)) (e : (Id Class (Singleton x) (Singleton y))) :=
+  (thm_singleton_elem_eq y x (transport Class (dp_in x) (Singleton x) (Singleton y) e (thm_singleton_self_in x hx)));
+abbreviation dp_sss_inj (z a : Class) (hz : (Set z)) (e : (Id Class (dp_sss z) (dp_sss a))) :=
+  (dp_sng_inj z a hz
+    (dp_sng_inj (Singleton z) (Singleton a) (dp_set_sng z hz)
+      (dp_sng_inj (Singleton (Singleton z)) (Singleton (Singleton a)) (dp_set_ss z hz) e)));
+# {{{z}}} <> 0
+abbreviation dp_f1 (z : Class) (hz : (Set z)) (e : (Id Class (dp_sss z) EmptySet)) :=
+  (dp_not_empty (Singleton (Singleton z)) (dp_sss z) (thm_singleton_self_in (Singleton (Singleton z)) (dp_set_ss z hz)) e);
+# {{{z}}} <> {0}
+abbreviation dp_f2 (z : Class) (hz : (Set z)) (e : (Id Class (dp_sss z) dp_tag1)) :=
+  (dp_not_empty (Singleton z) (Singleton (Singleton z)) (thm_singleton_self_in (Singleton z) (dp_set_sng z hz))
+    (thm_singleton_elem_eq EmptySet (Singleton (Singleton z))
+      (transport Class (dp_in (Singleton (Singleton z))) (dp_sss z) dp_tag1 e
+        (thm_singleton_self_in (Singleton (Singleton z)) (dp_set_ss z hz)))));
+# {0} <> 0
+abbreviation dp_f3 (e : (Id Class dp_tag1 EmptySet)) :=
+  (dp_not_empty EmptySet dp_tag1 (thm_singleton_self_in EmptySet pst_empty_set) e);
+# {0} <> {0, {0}}
+abbreviation dp_f4 (e : (Id Class dp_tag1 dp_tag2)) :=
+  (dp_f3 (thm_singleton_elem_eq EmptySet dp_tag1
+    (transport Class (dp_in dp_tag1) dp_tag2 dp_tag1 (eq_sym dp_tag1 dp_tag2 e) (thm_upair_right_in EmptySet dp_tag1 dp_set_tag1))));
+# 0 notin {{{a}}}
+abbreviation dp_empty_not_in_sss (a : Class) (ha : (Set a)) (h0 : (In EmptySet (dp_sss a))) :=
+  (dp_not_empty (Singleton a) (Singleton (Singleton a)) (thm_singleton_self_in (Singleton a) (dp_set_sng a ha))
+    (eq_sym EmptySet (Singleton (Singleton a)) (thm_singleton_elem_eq (Singleton (Singleton a)) EmptySet h0)));
+# {0} <> {{{a}}}
+abbreviation dp_f5 (a : Class) (ha : (Set a)) (e : (Id Class dp_tag1 (dp_sss a))) :=
+  (dp_empty_not_in_sss a ha (transport Class (dp_in EmptySet) dp_tag1 (dp_sss a) e (thm_singleton_self_in EmptySet pst_empty_set)));
+# {0, {0}} <> {{{a}}}
+abbreviation dp_f6 (a : Class) (ha : (Set a)) (e : (Id Class dp_tag2 (dp_sss a))) :=
+  (dp_empty_not_in_sss a ha (transport Class (dp_in EmptySet) dp_tag2 (dp_sss a) e (thm_upair_left_in EmptySet dp_tag1 pst_empty_set)));
+# {{{z}}} <> {0, {0}}
+abbreviation dp_f7 (z : Class) (hz : (Set z)) (e : (Id Class (dp_sss z) dp_tag2)) :=
+  (dp_not_empty z (Singleton z) (thm_singleton_self_in z hz)
+    (eq_sym EmptySet (Singleton z)
+      (dp_sng_inj EmptySet (Singleton z) pst_empty_set
+        (thm_singleton_elem_eq (Singleton (Singleton z)) dp_tag1
+          (transport Class (dp_in dp_tag1) dp_tag2 (dp_sss z) (eq_sym (dp_sss z) dp_tag2 e)
+            (thm_upair_right_in EmptySet dp_tag1 dp_set_tag1))))));
+# {0, {0}} <> 0
+abbreviation dp_f8 (e : (Id Class dp_tag2 EmptySet)) :=
+  (dp_not_empty EmptySet dp_tag2 (thm_upair_left_in EmptySet dp_tag1 pst_empty_set) e);
+
+# A member z of pr_i((A, B)), tz = {{{{z}}}, own}, in the mark of the own component: z is there.
+# sel chooses the facts of the first or the second projection (dp_projection).
+abbreviation dp_own_component (z own ownCls : Class) (hz : (Set z))
+    (component : (dp_mark (TaggedElement z own) ownCls own)) (sel : (Pi (x y : Class) -> Class)) :=
+  (or_elim (dp_header (TaggedElement z own) own) (dp_payload (TaggedElement z own) ownCls own) component (In z ownCls)
+    (fn (h : (dp_header (TaggedElement z own) own)) =>
+      (or_elim (Id Class (dp_sss z) EmptySet) (Id Class (dp_sss z) own)
+        (dp_cases EmptySet own (dp_sss z)
+          (transport Class (dp_in (dp_sss z)) (TaggedElement z own) (UPair EmptySet own) (snd h)
+            (thm_upair_left_in (dp_sss z) own (dp_set_sss z hz))))
+        (In z ownCls)
+        (fn (c1 : (Id Class (dp_sss z) EmptySet)) => (false_elim (In z ownCls) (dp_f1 z hz c1)))
+        (fn (c2 : (Id Class (dp_sss z) own)) => (false_elim (In z ownCls) (sel (dp_f2 z hz c2) (dp_f7 z hz c2))))))
+    (fn (t : (dp_payload (TaggedElement z own) ownCls own)) =>
+      ((snd t) (In z ownCls)
+        (fn (a : Class) (ha : (And (In a ownCls) (Id Class (TaggedElement z own) (TaggedElement a own)))) =>
+          (or_elim (Id Class (dp_sss z) (dp_sss a)) (Id Class (dp_sss z) own)
+            (dp_cases (dp_sss a) own (dp_sss z)
+              (transport Class (dp_in (dp_sss z)) (TaggedElement z own) (TaggedElement a own) (snd ha)
+                (thm_upair_left_in (dp_sss z) own (dp_set_sss z hz))))
+            (In z ownCls)
+            (fn (c1 : (Id Class (dp_sss z) (dp_sss a))) =>
+              (transport Class (fn (w : Class) => (In w ownCls)) a z (eq_sym z a (dp_sss_inj z a hz c1)) (fst ha)))
+            (fn (c2 : (Id Class (dp_sss z) own)) =>
+              (false_elim (In z ownCls) (sel (dp_f2 z hz c2) (dp_f7 z hz c2)))))))));
+
+# The same tz in the mark of the other component: impossible.
+abbreviation dp_other_component (z own other ownCls otherCls : Class) (hz : (Set z))
+    (component : (dp_mark (TaggedElement z own) otherCls other)) (sel : (Pi (x y : Class) -> Class)) :=
+  (or_elim (dp_header (TaggedElement z own) other) (dp_payload (TaggedElement z own) otherCls other) component (In z ownCls)
+    (fn (h : (dp_header (TaggedElement z own) other)) =>
+      (or_elim (Id Class own EmptySet) (Id Class own other)
+        (dp_cases EmptySet other own
+          (transport Class (dp_in own) (TaggedElement z own) (UPair EmptySet other) (snd h)
+            (thm_upair_right_in (dp_sss z) own (sel dp_set_tag1 dp_set_tag2))))
+        (In z ownCls)
+        (fn (c1 : (Id Class own EmptySet)) => (false_elim (In z ownCls) (sel (dp_f3 c1) (dp_f8 c1))))
+        (fn (c2 : (Id Class own other)) =>
+          (false_elim (In z ownCls) (sel (dp_f4 c2) (dp_f4 (eq_sym own other c2)))))))
+    (fn (t : (dp_payload (TaggedElement z own) otherCls other)) =>
+      ((snd t) (In z ownCls)
+        (fn (a : Class) (ha : (And (In a otherCls) (Id Class (TaggedElement z own) (TaggedElement a other)))) =>
+          (or_elim (Id Class own (dp_sss a)) (Id Class own other)
+            (dp_cases (dp_sss a) other own
+              (transport Class (dp_in own) (TaggedElement z own) (TaggedElement a other) (snd ha)
+                (thm_upair_right_in (dp_sss z) own (sel dp_set_tag1 dp_set_tag2))))
+            (In z ownCls)
+            (fn (c1 : (Id Class own (dp_sss a))) =>
+              (false_elim (In z ownCls)
+                (sel (dp_f5 a (dp_set_of_mem a otherCls (fst ha)) c1) (dp_f6 a (dp_set_of_mem a otherCls (fst ha)) c1))))
+            (fn (c2 : (Id Class own other)) =>
+              (false_elim (In z ownCls) (sel (dp_f4 c2) (dp_f4 (eq_sym own other c2))))))))));
+
+# z in the own component gives tz in its mark, as a payload.
+abbreviation dp_in_mark (z own ownCls : Class) (hzA : (In z ownCls)) (sel : (Pi (x y : Class) -> Class)) :=
+  (or_inr (dp_header (TaggedElement z own) own) (dp_payload (TaggedElement z own) ownCls own)
+    ((axm_pair_set (dp_sss z) own ((dp_set_sss z (dp_set_of_mem z ownCls hzA)), (sel dp_set_tag1 dp_set_tag2))),
+     (ex_intro Class (fn (a : Class) => (And (In a ownCls) (Id Class (TaggedElement z own) (TaggedElement a own))))
+       z (hzA, (refl (TaggedElement z own))))));
+
+# pr_i((A, B)) = the i-th component, i chosen by sel: fn (x y : Class) => x for the first projection,
+# => y for the second.
+abbreviation dp_projection (sel : (Pi (x y : Class) -> Class)) :=
+  fn (A B : Class) =>
+    (axm_extensionality ((sel DunaevPr1 DunaevPr2) (DOPair A B)) (sel A B)
+      (fn (z : Class) =>
+        ((fn (hP : (In z ((sel DunaevPr1 DunaevPr2) (DOPair A B)))) =>
+           (or_elim (dp_mark (TaggedElement z (sel dp_tag1 dp_tag2)) A dp_tag1)
+                    (dp_mark (TaggedElement z (sel dp_tag1 dp_tag2)) B dp_tag2)
+             (typed (dp_member A B (TaggedElement z (sel dp_tag1 dp_tag2)))
+               (snd (typed (And (Set z) (In (TaggedElement z (sel dp_tag1 dp_tag2)) (DOPair A B))) hP)))
+             (In z (sel A B))
+             (fn (component : (dp_mark (TaggedElement z (sel dp_tag1 dp_tag2)) A dp_tag1)) =>
+               (sel
+                 (dp_own_component z dp_tag1 A
+                   (fst (typed (And (Set z) (In (TaggedElement z dp_tag1) (DOPair A B))) hP)) component sel)
+                 (dp_other_component z dp_tag2 dp_tag1 B A
+                   (fst (typed (And (Set z) (In (TaggedElement z dp_tag2) (DOPair A B))) hP)) component sel)))
+             (fn (component : (dp_mark (TaggedElement z (sel dp_tag1 dp_tag2)) B dp_tag2)) =>
+               (sel
+                 (dp_other_component z dp_tag1 dp_tag2 A B
+                   (fst (typed (And (Set z) (In (TaggedElement z dp_tag1) (DOPair A B))) hP)) component sel)
+                 (dp_own_component z dp_tag2 B
+                   (fst (typed (And (Set z) (In (TaggedElement z dp_tag2) (DOPair A B))) hP)) component sel))))),
+         (fn (hzA : (In z (sel A B))) =>
+           ((dp_set_of_mem z (sel A B) hzA),
+            (typed (dp_member A B (TaggedElement z (sel dp_tag1 dp_tag2)))
+              (sel
+                (or_inl (dp_mark (TaggedElement z dp_tag1) A dp_tag1) (dp_mark (TaggedElement z dp_tag1) B dp_tag2)
+                  (dp_in_mark z dp_tag1 A hzA sel))
+                (or_inr (dp_mark (TaggedElement z dp_tag2) A dp_tag1) (dp_mark (TaggedElement z dp_tag2) B dp_tag2)
+                  (dp_in_mark z dp_tag2 B hzA sel)))))))));
+
+term theorem thm_dunaev_pr1_derived : Pi (A B : Class) -> (Id Class (DunaevPr1 (DOPair A B)) A)
+  := (dp_projection (fn (x y : Class) => x));
+
+term theorem thm_dunaev_pr2_derived : Pi (A B : Class) -> (Id Class (DunaevPr2 (DOPair A B)) B)
+  := (dp_projection (fn (x y : Class) => y));
