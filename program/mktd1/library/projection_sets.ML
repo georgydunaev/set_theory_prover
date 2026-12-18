@@ -13,10 +13,7 @@ local
     in bwd rule (andI (in_set inner) (exI ex container (andI outer inner))) end
   fun selfSingleton t setT =
     bwd (elem def_singleton_cert [t] t) (andI setT (eqRefl (gl_of setT) t))
-  fun singletonSet t setT = let
-    val pairSet = andE1 (use (allE (EqSubst.freshen thm_unordered_set_pair) [t,t]) (andI setT setT))
-    in rw (lift (gl_of setT) (allE (EqSubst.freshen thm_upair_diag_eq_singleton) [t]))
-          (Set (sng t)) pairSet end
+  fun singletonSet t setT = use (allE (EqSubst.freshen thm_singleton_is_set) [t]) setT
 
   val projectionSet = let
     val s = EVar vs and l = EVar vL and x = EVar vx

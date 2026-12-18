@@ -267,10 +267,7 @@ in
            choose (andE2 (fwd (kappa_iff (successors Q x) u) (andE1 info))) (fn y => fn yInfo =>
              k y (andE1 yInfo) (rw (andE2 yInfo) (In z (succ (rank y))) (lift (gl_of yInfo) (andE2 info))))) end
     val setEmpty = in_set (andE1 (fwd (unf def_inductive_class_cert [om]) thm_3_59_omega_inductive))
-    fun setSingleton s =
-      let val y = valOf (setPart (concl s))
-          val pair = use (allE (EqSubst.freshen (PairSetAx (vA) (vB))) [y,y]) (andI s s)
-      in rw (lift (gl_of s) (freshAll thm_upair_diag_eq_singleton [y])) (Set (sng y)) pair end
+    fun setSingleton s = use (allE (EqSubst.freshen thm_singleton_is_set) [(valOf (setPart (concl s)))]) s
     val zv = DefGen.fresh_var ()
     val z = EVar zv
     val rankEmpty =

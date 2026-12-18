@@ -496,7 +496,6 @@ local
      (k, k) c= S4 and heredity applies. *)
   val k = EVar vk
   val power_iff_l = EqSubst.freshen thm_in_power_iff
-  val upair_diag_l = EqSubst.freshen thm_upair_diag_eq_singleton
   val emp_sub_l = EqSubst.freshen thm_emptyset_subclass_all
   val th_emp_set = in_set th_emp_in_omega
   fun pow_in thSet thSub =
@@ -510,7 +509,7 @@ local
     end
   fun sng_set thA =
     let val ta = case setPart (concl thA) of SOME t => t | NONE => err "sng_set"
-    in rw (lift (gl_of thA) (allE upair_diag_l [ta])) (Set (sng ta)) (pair_set thA thA) end
+    in use (allE (EqSubst.freshen thm_singleton_is_set) [ta]) thA end
   (* gl |- a in S  ==>  gl |- {a} c= S *)
   fun sng_sub thA =
     let

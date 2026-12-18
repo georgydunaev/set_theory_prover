@@ -51,10 +51,7 @@ local
     let val g = gl_of small
         val s1 = rw (lift g (own K cardK)) (Sub K (EInject (CHCard L))) (sizeSub small)
     in rw (lift g (own L cardL)) (Sub K L) s1 end
-  (* a in On  ==>  a in SuccCard(a) *)
-  fun inNext onA =
-    let val a = subject onA
-    in bwd (elem def_successor_cardinal_cert [a] a) (andI (in_set onA) (andI onA (leRefl (gl_of onA) a))) end
+  fun inNext onA = use (freshAll thm_in_own_successor_cardinal [subject onA]) onA
   fun nextParts X m = andE2 (fwd (elem def_successor_cardinal_cert [X] (subject m)) m)   (* a in On /\ a <~ X *)
 
   (* ---- the members of A(b), for seq : AlephSequence(A) and onB : b in On ---- *)

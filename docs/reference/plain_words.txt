@@ -144,6 +144,9 @@ On is the class of all ordinals that are sets.
 @ thm_ordinals_is_ordinal
 The class On of all ordinals is itself an ordinal (a proper class one).
 
+@ thm_on_member_subclass
+Every ordinal in On is a subclass of On, because On is transitive.
+
 @ def_unary_union
 The union of K consists of the elements of the elements of K.
 
@@ -459,6 +462,9 @@ The cumulative hierarchy is obtained by transfinite recursion with the step of e
 @ def_power_class
 The power class of K consists of all subsets of K.
 
+@ thm_power_member_subclass
+Every member of the power class of a is a subclass of a.
+
 @ thm_union
 The union of a set is a set.
 
@@ -560,6 +566,9 @@ If exactly one class has a property, the description symbol names it; otherwise 
 
 @ thm_unordered_set_pair
 If a and b are sets, their unordered pair is a set. A class belongs to it exactly when it equals a or b.
+
+@ thm_singleton_is_set
+If a is a set, the class {a} is a set: it is the unordered pair of a with itself.
 
 @ thm_class_function_agreement
 Two class functions with the same value at the first projection of an object agree on whether that object belongs to their graphs.
@@ -986,6 +995,9 @@ Let X be a set and let p and q be two different sets. Then the class of function
 
 @ thm_cardinal_induction_by_cases
 Let P be a class that contains the empty set, that contains the successor cardinal of each cardinal in P, and that contains each limit cardinal below which all cardinals are in P. Then every cardinal that is a set is in P.
+
+@ thm_in_own_successor_cardinal
+Every ordinal a in On is a member of SuccCard(a), the least cardinal larger than a.
 
 @ thm_limit_cardinal_closed
 Let k be a limit cardinal that is a set. Then for every cardinal m in k the successor cardinal of m is in k.

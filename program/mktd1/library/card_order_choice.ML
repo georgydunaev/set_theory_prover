@@ -17,10 +17,9 @@ local
     in exE_as v thEx (fn h => k (EVar v) (hyp (h :: gl_of thEx) h)) end
   fun freshAll th ts = allE (EqSubst.freshen th) ts
   fun ctxOf th = gl_of th
-  val transOn = fwd (unf def_transitive_class_cert [on]) thm_on_is_transitive
   val properDef = Thm.ProperClassDef (DefGen.fresh_lvar ())
   val emptySet = in_set (andE1 (fwd (unf def_inductive_class_cert [om]) thm_3_59_omega_inductive))
-  fun onSub m = use (allE (lift (ctxOf m) transOn) [#1 (dest_in (concl m))]) m
+  fun onSub m = use (freshAll thm_on_member_subclass [#1 (dest_in (concl m))]) m
   fun transOf m =
     let val (b,_) = dest_in (concl m)
         val ord = use (allE thm_in_on_to_ordinal [b]) m

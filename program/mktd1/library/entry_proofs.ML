@@ -80,6 +80,10 @@ struct
       "thm_empty_set_is_subclass"        => SOME thm_emptyset_subclass_all
     | "axm_tarski_universes"           => SOME (Thm.TarskiAx ())
     | "thm_unordered_set_pair" => SOME thm_unordered_set_pair
+    | "thm_in_own_successor_cardinal" => SOME thm_in_own_successor_cardinal
+    | "thm_on_member_subclass" => SOME thm_on_member_subclass
+    | "thm_power_member_subclass" => SOME thm_power_member_subclass
+    | "thm_singleton_is_set" => SOME thm_singleton_is_set
     | "thm_class_function_agreement" => SOME thm_class_function_agreement
     | "thm_approx_coherence_on_overlap" => SOME thm_approx_coherence_on_overlap
     | "thm_approximation_unique" => SOME thm_approximation_unique

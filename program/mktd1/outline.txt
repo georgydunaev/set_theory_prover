@@ -16,6 +16,7 @@ def_universal_class
 def_subclass
 def_transitive_class
 def_power_class
+thm_power_member_subclass
 def_unary_union
 def_unary_intersection
 def_binary_union
@@ -211,6 +212,7 @@ thm_intensionality
 thm_transitive_class_induction
 == Operations on classes
 thm_unordered_set_pair
+thm_singleton_is_set
 thm_union
 thm_simple_conditional_true
 thm_simple_conditional_false
@@ -232,6 +234,7 @@ thm_set_domain
 = Ordinals and natural numbers
 == Ordinals {Ordinals}
 thm_ordinals_is_ordinal
+thm_on_member_subclass
 thm_empty_limit_ordinal
 thm_ordinals_inductive
 == Natural numbers {Nat}
@@ -348,6 +351,7 @@ thm_functions_on_product
 thm_functions_on_sum
 thm_two_valued_functions
 thm_cardinal_induction_by_cases
+thm_in_own_successor_cardinal
 thm_limit_cardinal_closed
 thm_functions_into_successor_bounded
 thm_hausdorff_formula

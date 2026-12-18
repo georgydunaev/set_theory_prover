@@ -15,12 +15,14 @@ thm_extensionality
 thm_intensionality
 axm_heredity
 def_power_class
+thm_power_member_subclass
 axm_exponent
 axm_regularity
 def_transitive_class
 def_ordinal_class
 def_class_of_ordinals
 thm_ordinals_is_ordinal
+thm_on_member_subclass
 def_unary_union
 def_unary_intersection
 def_binary_union
@@ -175,6 +177,7 @@ thm_forall_via_class_epsilon
 rul_in_t
 def_description_binder
 thm_unordered_set_pair
+thm_singleton_is_set
 thm_class_function_agreement
 thm_approx_coherence_on_overlap
 thm_approximation_unique
@@ -298,6 +301,7 @@ thm_functions_on_product
 thm_functions_on_sum
 thm_two_valued_functions
 thm_cardinal_induction_by_cases
+thm_in_own_successor_cardinal
 thm_limit_cardinal_closed
 thm_functions_into_successor_bounded
 thm_hausdorff_formula

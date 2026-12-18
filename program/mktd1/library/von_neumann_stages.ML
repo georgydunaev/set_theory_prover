@@ -5,6 +5,14 @@
    same equation holds at the proper class On.  H agrees with every class
    function satisfying VStageLaws, hence H is the graph VStageGraph. *)
 
+(* A member of On is a subclass of On: On is transitive. *)
+local
+  open GlobVar ThmWithPrf SeqKit
+in
+  val thm_on_member_subclass = DefGen.verify "thm_on_member_subclass"
+    (fwd (unf def_transitive_class_cert [on]) thm_on_is_transitive)
+end;
+
 (* Helpers shared with mktd1/library/set_rank.ML and mktd1/library/class_universe_stages.ML. *)
 structure VonNeumannStageKit =
 struct
@@ -84,12 +92,11 @@ in
     in choose (andE2 (fwd (elem def_unary_union_cert [K] x) m)) k end
 
   (* Ordinals. *)
-  val transOn = fwd (unf def_transitive_class_cert [on]) thm_on_is_transitive
   fun ordOf m = use (allE thm_in_on_to_ordinal [#1 (dest_in (concl m))]) m
   fun transOrd ord =
     let val b = case concl ord of EInject h => valOf (destHPOrd h) | _ => err "ordinal"
     in fwd (unf def_transitive_class_cert [b]) (andE1 (fwd (unf def_ordinal_class_cert [b]) ord)) end
-  fun onSub m = use (allE transOn [#1 (dest_in (concl m))]) m
+  fun onSub m = use (allE (EqSubst.freshen thm_on_member_subclass) [#1 (dest_in (concl m))]) m
   (* m : a in b,  n : b in On  ==>  a c= b;  a in On *)
   fun inside m n = use (allE (transOrd (ordOf n)) [#1 (dest_in (concl m))]) m
   fun inOn m n = into (onSub n) m

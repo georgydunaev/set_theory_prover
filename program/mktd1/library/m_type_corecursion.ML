@@ -99,8 +99,7 @@ local
                              | _ => err "tag"
       val pairAx = EqSubst.freshen (PairSetAx (vA) (vB))
       val s0 = setEmp gl
-      val c0c0 = use (allE pairAx [c0, c0]) (andI s0 s0)
-      val s1 = rw (lift gl (allE (EqSubst.freshen thm_upair_diag_eq_singleton) [c0])) (Set c1) c0c0
+      val s1 = use (allE (EqSubst.freshen thm_singleton_is_set) [c0]) s0
       val sE = use (allE pairAx [c0, c1]) (andI s0 s1)
       val inHdr = bwd (elem def_singleton_cert [e] e) (andI sE (eqRefl gl e))
       val inM1 = bwd (elem def_binunion_cert [hdr, k1] e) (andI sE (orI1 (In e k1) inHdr))

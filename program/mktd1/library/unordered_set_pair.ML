@@ -25,3 +25,15 @@ in
   val thm_unordered_set_pair = DefGen.verify "thm_unordered_set_pair"
     (allI va (allI vb (impI (andI pairSet (allI vz (DefGen.iff_intro forward backward))))))
 end;
+
+(* The singleton of a set is a set: {a} is the unordered pair {a, a}. *)
+local
+  open GlobVar ThmWithPrf SeqKit
+  val a = EVar va
+  val h = Set a
+  val setA = hyp [h] h
+  val pairSet = andE1 (use (allE (EqSubst.freshen thm_unordered_set_pair) [a,a]) (andI setA setA))
+in
+  val thm_singleton_is_set = DefGen.verify "thm_singleton_is_set"
+    (allI va (impI (rw (lift [h] (allE (EqSubst.freshen thm_upair_diag_eq_singleton) [a])) (Set (sng a)) pairSet)))
+end;

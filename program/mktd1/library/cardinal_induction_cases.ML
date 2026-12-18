@@ -21,6 +21,15 @@ in
   }
 end;
 
+(* An ordinal is a member of its successor cardinal. *)
+local
+  open GlobVar ThmWithPrf SeqKit CardinalKit
+in
+  val thm_in_own_successor_cardinal = law1 "thm_in_own_successor_cardinal" vX (fn a =>
+    suppose [] (In a on) (fn onA =>
+      bwd (elem def_successor_cardinal_cert [a] a) (andI (in_set onA) (andI onA (leRefl (gl_of onA) a)))))
+end;
+
 local
   open GlobVar ThmWithPrf SeqKit CardinalKit
   val S = eSuccCard
@@ -28,10 +37,7 @@ local
   fun subject m = #1 (dest_in (concl m))
   val successorOf = eSuccessorOf vm
   fun limitLaw k = unf def_limit_cardinal_cert [k]
-  (* a in On  ==>  a in SuccCard(a) *)
-  fun inOwnSuccessor onA =
-    let val a = subject onA
-    in bwd (elem def_successor_cardinal_cert [a] a) (andI (in_set onA) (andI onA (leRefl (gl_of onA) a))) end
+  fun inOwnSuccessor onA = use (freshAll thm_in_own_successor_cardinal [subject onA]) onA
 in
   val thm_cardinal_induction_by_cases = law1 "thm_cardinal_induction_by_cases" vP (fn P =>
     let

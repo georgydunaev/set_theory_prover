@@ -12,16 +12,7 @@ in
     in classInjectionGraph base D C term (fn m => range (name m) m)
          (fn mu => fn mv => fn same => cancel (name mu) (name mv) mu mv same) end
   (* setA : A set  ==>  {A} set *)
-  fun singletonSet setA =
-    let
-      val A = valOf (setPart (concl setA))
-      val zv = DefGen.fresh_var ()
-      val z = EVar zv
-      val g = [In z (sng A)]
-      val info = fwd (elem def_singleton_cert [A] z) (hyp g (In z (sng A)))
-      val sub = subI (sng A) (up (A,A)) zv
-        (bwd (elem def_upair_cert [A,A] z) (andI (andE1 info) (orI1 (Eq z A) (andE2 info))))
-    in subsetSet sub (use (freshAll Thm.PairSetAx_closed [A,A]) (andI setA setA)) end
+  fun singletonSet setA = use (allE (EqSubst.freshen thm_singleton_is_set) [(valOf (setPart (concl setA)))]) setA
 end
 end;
 
@@ -33,7 +24,7 @@ local
   fun powerSub m =
     let val (S,P) = dest_in (concl m)
         val X = case P of EInject h => valOf (destCHPower h) | _ => err "power"
-    in andE2 (fwd (freshAll thm_in_power_iff [X,S]) m) end
+    in use (freshAll thm_power_member_subclass [X,S]) m end
 in
   (* Cantor: the power class of a set does not inject into the set. *)
   val thm_cantor_no_injection = law1 "thm_cantor_no_injection" vX (fn X =>

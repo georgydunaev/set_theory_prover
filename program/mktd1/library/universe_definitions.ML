@@ -3542,6 +3542,17 @@ val def_v_stage_laws_cert : KernelDefinitions.def_cert =
    for ordinals B c= C, V(B) c= V(C), because every P(V(D)) with D in B also occurs for C.
    A class comprehension collects only sets, so the successor and limit equations assume the
    values they collect are sets (Tarski's axiom gives P(x) set for a set x). *)
+(* A member of the power class of a is a subclass of a. *)
+local
+  open GlobVar ThmWithPrf SeqKitBase
+  val a = EVar vA
+  val x = EVar vx
+  val h = In x (EInject (CHPower a))
+in
+  val thm_power_member_subclass = DefGen.verify "thm_power_member_subclass"
+    (allI vA (allI vx (impI (andE2 (fwd (elem def_power_class_cert [a] x) (hyp [h] h))))))
+end;
+
 local
   open GlobVar ThmWithPrf SeqKitBase
   val V = EVar vV
@@ -3613,7 +3624,7 @@ local
   fun powerSub thIn =
     let val (x, p) = dest_in (concl thIn)
         val a = case p of EInject h => valOf (destCHPower h) | _ => err "stage: power"
-    in andE2 (fwd (elem def_power_class_cert [a] x) thIn) end
+    in use (allE (EqSubst.freshen thm_power_member_subclass) [a, x]) thIn end
 
   val zero =
     let
