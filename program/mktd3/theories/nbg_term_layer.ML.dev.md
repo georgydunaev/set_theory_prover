@@ -15,13 +15,14 @@ decl     ::= "use" STRING ";"
 TACTIC   ::= "classEquation" | "routine"
 ```
 
-Comments: `#` to the end of the line and `(* ... *)`. Examples: `class_algebra.nbg`, `set_axioms.nbg`;
-shared abbreviations: `prelude.nbg`.
+Comments: `#` to the end of the line and `(* ... *)`. The library: `library.nbg`, which uses the last
+file of a chain in which each file uses the one before it, in the order of checking; shared
+abbreviations: `prelude.nbg`.
 
 Check a file against the SML records of the same names (from `program/`):
 
 ```
-OBELISK_NBG=mktd3/theories/class_algebra.nbg poly -q --maxheap 3300 --use mktd3/theories/check_nbg_term_layer.ML
+OBELISK_NBG=mktd3/theories/library.nbg poly -q --maxheap 3300 --use mktd3/theories/check_nbg_term_layer.ML
 ```
 
 ## Invariants
@@ -41,7 +42,7 @@ OBELISK_NBG=mktd3/theories/class_algebra.nbg poly -q --maxheap 3300 --use mktd3/
   the body that would capture a free variable of an argument is renamed; the binder's own name comes
   from the body, so `(Exists Class (fn (Y : Class) => phi))` binds `x`, as `prelude.nbg` writes it.
 - A statement or proof may leave out its outermost parentheses; more than one top-level item is read
-  as one parenthesised term.
+  as one parenthesised term, and a `let ... end` is one term.
 - `use` paths are taken from the directory of the using file; a file is read once; a cycle is an error.
 - The files hold only term-layer declarations: `nbg_surface_compiler.ML` does not read them, and the
   layer does not read class-layer declarations.
