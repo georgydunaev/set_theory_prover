@@ -334,7 +334,7 @@ fun write_outline () : int =
         val contexts = ref ([] : (string * string) list)
         (* a formula that occurs again on a long page gets a name; the lines are written after all were seen *)
         val names = FormulaNames.table ()
-        val context_numbers : string HashArray.hash = HashArray.hash 1024
+        val context_numbers : int HashArray.hash = HashArray.hash 1024
         val context_count = ref 0
         fun context_number c =
           case HashArray.sub (context_numbers, c) of
