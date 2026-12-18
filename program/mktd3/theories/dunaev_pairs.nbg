@@ -44,9 +44,6 @@ abbrevPrf dp_set_ss (z : Class) (hz : (Set z)) : (Set (Singleton (Singleton z)))
 abbrevPrf dp_set_sss (z : Class) (hz : (Set z)) : (Set (dp_sss z)) := (dp_set_sng (Singleton (Singleton z)) (dp_set_ss z hz));
 abbrevPrf dp_set_tag1 : (Set dp_tag1) := (dp_set_sng EmptySet pst_empty_set);
 abbrevPrf dp_set_tag2 : (Set dp_tag2) := (axm_pair_set EmptySet dp_tag1 (pst_empty_set, dp_set_tag1));
-# a member of a class is a set
-abbrevPrf dp_set_of_mem (x K : Class) (h : (In x K)) : (Set x) :=
-  (typed (Exists Class (fn (Y : Class) => (In x Y))) (fn (C : Prop) (k : (Pi (Y : Class) (_ : (In x Y)) -> C)) => (k K h)));
 # w in {p, q} -> w = p \/ w = q
 abbrevPrf dp_cases (p q w : Class) (h : (In w (UPair p q))) : (Or (Id Class w p) (Id Class w q)) := (snd ((fst (def_upair p q w)) h));
 # y in x, x = 0 -> False
@@ -109,7 +106,7 @@ abbrevPrf ms_member_from_eq (t K z : Class) (eq : (Id Class z t)) (h : (In t K))
 # t in K gives {t} in P(K)
 abbrevPrf ms_lift (t K : Class) (ht : (In t K)) : (In (Singleton t) (Power K)) :=
   (typed (In (Singleton t) (Power K))
-    ((dp_set_sng t (dp_set_of_mem t K ht)),
+    ((dp_set_sng t (thm_member_is_set t K ht)),
      ((snd (def_subclass (Singleton t) K))
        (fn (y : Class) (hy : (In y (Singleton t))) => (ms_member_from_eq t K y (thm_singleton_elem_eq t y hy) ht)))));
 abbrevPrf ms_in_base (A n t : Class) (h : (In t (ms_p3 A))) : (In t (ms_base A n)) :=
@@ -138,7 +135,7 @@ term theorem thm_mark_set : Pi (A n : Class) (_ : (Set A)) (_ : (Set n)) -> (Set
                   (ms_place EmptySet n z (ms_base A n)
                     (ms_in_base A n EmptySet
                       (typed (In EmptySet (ms_p3 A)) (pst_empty_set, (thm_emptyset_subset_all (Power (Power A))))))
-                    (ms_n_in_base A n hn) (dp_set_of_mem z (Mark A n) hz) (snd hdr)))
+                    (ms_n_in_base A n hn) (thm_member_is_set z (Mark A n) hz) (snd hdr)))
                 (fn (pay : (dp_payload z A n)) =>
                   ((snd pay) (In z (Power (ms_base A n)))
                     (fn (a : Class) (ha : (And (In a A) (Id Class z (TaggedElement a n)))) =>
@@ -146,7 +143,7 @@ term theorem thm_mark_set : Pi (A n : Class) (_ : (Set A)) (_ : (Set n)) -> (Set
                         (ms_in_base A n (dp_sss a)
                           (ms_lift (Singleton (Singleton a)) (Power (Power A))
                             (ms_lift (Singleton a) (Power A) (ms_lift a A (fst ha)))))
-                        (ms_n_in_base A n hn) (dp_set_of_mem z (Mark A n) hz) (snd ha)))))))),
+                        (ms_n_in_base A n hn) (thm_member_is_set z (Mark A n) hz) (snd ha)))))))),
           (axm_exponent (ms_base A n)
             (thm_binary_union_set (ms_p3 A) (Singleton n)
               (axm_exponent (Power (Power A)) (axm_exponent (Power A) (axm_exponent A hA)))
@@ -210,13 +207,13 @@ abbrevPrf dp_other_component (z own other C D : Class) (hz : (Set z)) (own_set :
                 (thm_upair_right_in (dp_sss z) own own_set)))
             (In z C)
             (fn (c1 : (Id Class own (dp_sss a))) =>
-              (false_elim (In z C) (own_ne_sss a (dp_set_of_mem a D (fst ha)) c1)))
+              (false_elim (In z C) (own_ne_sss a (thm_member_is_set a D (fst ha)) c1)))
             (fn (c2 : (Id Class own other)) => (false_elim (In z C) (own_ne_other c2))))))));
 
 # z in C gives tz in the mark of C, as a payload.
 abbrevPrf dp_in_mark (z own C : Class) (hzA : (In z C)) (own_set : (Set own)) : (dp_mark (TaggedElement z own) C own) :=
   (or_inr (dp_header (TaggedElement z own) own) (dp_payload (TaggedElement z own) C own)
-    ((axm_pair_set (dp_sss z) own ((dp_set_sss z (dp_set_of_mem z C hzA)), own_set)),
+    ((axm_pair_set (dp_sss z) own ((dp_set_sss z (thm_member_is_set z C hzA)), own_set)),
      (ex_intro Class (fn (a : Class) => (And (In a C) (Id Class (TaggedElement z own) (TaggedElement a own))))
        z (hzA, (refl (TaggedElement z own))))));
 
@@ -242,7 +239,7 @@ abbrevPrf dp_projection (A B s other C D : Class) (own_set : (Set s))
              (dp_other_component z s other C D (fst (typed (And (Set z) (In (TaggedElement z s) (DOPair A B))) hP))
                own_set own_ne_0 own_ne_other own_ne_sss component)))),
        (fn (hzA : (In z C)) =>
-         ((dp_set_of_mem z C hzA), (from_part (TaggedElement z s) (dp_in_mark z s C hzA own_set)))))));
+         ((thm_member_is_set z C hzA), (from_part (TaggedElement z s) (dp_in_mark z s C hzA own_set)))))));
 
 term theorem thm_dunaev_pr1_derived : Pi (A B : Class) -> (Id Class (DunaevPr1 (DOPair A B)) A)
   := fn (A B : Class) =>

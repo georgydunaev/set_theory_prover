@@ -96,7 +96,7 @@ term theorem thm_value_of_graph_pair :
              (fn (hzy : (In z y)) =>
                (
                  (typed (Exists Class (fn (Y : Class) => (In z Y)))
-                   (ex_intro Class (fn (Y : Class) => (In z Y)) y hzy)),
+                   (thm_member_is_set z y hzy)),
                  (or_inl (Exists Class (fn (s : Class) => (And (In (DOPair u s) F) (In z s))))
                    (Not (Exists Class (fn (s : Class) => (In (DOPair u s) F))))
                    (ex_intro Class (fn (s : Class) => (And (In (DOPair u s) F) (In z s))) y (hy, hzy)))))))));

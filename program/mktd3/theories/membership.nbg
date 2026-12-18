@@ -197,7 +197,7 @@ term theorem thm_singleton_subset_upair_left :
        ((snd (def_subclass (Singleton a) (UPair a b)))
          (fn (z : Class) (hz : (In z (Singleton a))) =>
            ((snd (def_upair a b z))
-             ((ex_intro Class (fn (Y : Class) => (In z Y)) (Singleton a) hz),
+             ((thm_member_is_set z (Singleton a) hz),
                (or_inl (Id Class z a) (Id Class z b) (thm_singleton_elem_eq a z hz)))))));
 
 term theorem thm_singleton_subset_upair_right :
@@ -206,7 +206,7 @@ term theorem thm_singleton_subset_upair_right :
        ((snd (def_subclass (Singleton b) (UPair a b)))
          (fn (z : Class) (hz : (In z (Singleton b))) =>
            ((snd (def_upair a b z))
-             ((ex_intro Class (fn (Y : Class) => (In z Y)) (Singleton b) hz),
+             ((thm_member_is_set z (Singleton b) hz),
                (or_inr (Id Class z a) (Id Class z b) (thm_singleton_elem_eq b z hz)))))));
 
 term theorem thm_inter_subset_union :

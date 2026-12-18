@@ -8,7 +8,7 @@ Not written as a theory file (0)
 Written, not accepted (0)
 
 
-Abbreviations, accepted (63)
+Abbreviations, accepted (61)
 
   abbrevPrf def_iff
   abbrevPrf eq_subst
@@ -37,7 +37,6 @@ Abbreviations, accepted (63)
   abbrevPrf dp_set_sss
   abbrevPrf dp_set_tag1
   abbrevPrf dp_set_tag2
-  abbrevPrf dp_set_of_mem
   abbrevPrf dp_cases
   abbrevPrf dp_not_empty
   abbrevPrf dp_sng_inj
@@ -69,12 +68,11 @@ Abbreviations, accepted (63)
   abbrevFm func_unfolded
   abbrevFm injective_unfolded
   abbrevFm preuniverse_unfolded
-  abbrevPrf ord_member
   abbrevTerm relation_graph
   abbrevFm shrink_case
   abbrevFm shrink_relation
 
-Proved (372)
+Proved (374)
 
   thm_a01
   thm_a02
@@ -120,6 +118,7 @@ Proved (372)
   thm_tr_omega
   thm_ord_omega
   thm_omega_in_on
+  thm_successor_is_ordinal
   thm_on_ind
   def_is_card
   thm_on_card
@@ -373,13 +372,15 @@ Proved (372)
   thm_big_inter_subset_member
   thm_power_monotone
   thm_big_union_least
+  thm_ordinal_member_subset
+  thm_member_of_ordinal
+  thm_ordinal_member_in_on
   thm_membership_induction
   thm_no_class_in_itself
   thm_no_two_cycle
   thm_no_three_cycle
   thm_universal_class_proper
   thm_minimal_member
-  thm_member_of_ordinal
   thm_ordinals_transitive
   thm_ordinals_is_ordinal
   thm_ordinals_proper
@@ -396,7 +397,6 @@ Proved (372)
   thm_successor_not_equal
   thm_successor_injective
   thm_successor_least
-  thm_successor_is_ordinal
   thm_successor_monotone
   thm_union_of_successor
   thm_ordinal_successor_or_limit

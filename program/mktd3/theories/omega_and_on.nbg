@@ -31,12 +31,14 @@ term theorem thm_omega_in_on :
   (In omega On)
   := (pst_on_intro omega (axm_omega_set, thm_ord_omega));
 
+term theorem thm_successor_is_ordinal :
+  (Pi (a : Class) (_ : (In a On)) -> (In (SuccOrd a) On))
+  := (fn (a : Class) (h : (In a On)) =>
+       (pst_on_intro (SuccOrd a) ((pst_ord_succ_set a (fst (pst_on_elim a h))), (pst_ord_succ_ord a (pst_on_elim a h)))));
+
 term theorem thm_on_ind :
   (And (In EmptySet On) (Pi (a : Class) (_ : (In a On)) -> (In (SuccOrd a) On)))
-  := ((pst_on_intro EmptySet (pst_empty_set, pst_empty_ord)),
-       (fn (a : Class) (hIn : (In a On)) =>
-         (pst_on_intro (SuccOrd a)
-           ((pst_ord_succ_set a (fst (pst_on_elim a hIn))), (pst_ord_succ_ord a (pst_on_elim a hIn))))));
+  := ((pst_on_intro EmptySet (pst_empty_set, pst_empty_ord)), thm_successor_is_ordinal);
 
 term theorem def_is_card :
   (Pi (C : Class) -> (Iff (Card C) (Exists Class (fn (K : Class) => (Id Class (CardOf K) C)))))
