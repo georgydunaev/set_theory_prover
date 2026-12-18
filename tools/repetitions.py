@@ -7,8 +7,9 @@
   python3 tools/repetitions.py --obt FILE.obt   # docs/generated/<FILE>_OBT_REPETITIONS.txt
   python3 tools/repetitions.py --sources        # docs/generated/MKTD3_FACT_SOURCES.txt: the facts of
                                                 # ordinal_theorems.ML and nbg/*.ML with their .nbg counterparts
-  python3 tools/repetitions.py --mktd1          # docs/generated/MKTD1_PROOF_REPETITIONS.txt, from the
-                                                # state of bash tools/heap_debug.sh save (minutes: run detached)
+  python3 tools/repetitions.py --mktd1          # docs/generated/MKTD1_PROOF_REPETITIONS.txt, from the state
+                                                # of tools/heap_debug.sh if current, else from the sources
+                                                # (minutes: run detached)
 
 program/shared/libs/repetitions.ML lists every pattern of 6 or more symbols that occurs twice or more,
 in the terms as the files write them (an abbreviation used by its name is an instance, no repetition);
@@ -85,46 +86,24 @@ def obt(path):
 
 
 def mktd1():
-    # [WHY] the MKTD1 library takes minutes to load; the state saved by tools/heap_debug.sh holds it checked
+    # [WHY] the MKTD1 library takes minutes to load: from the state saved by tools/heap_debug.sh when it
+    # is current, else from the sources as heap_debug.sh save loads them
     state = subprocess.run(["bash", os.path.join(REPO, "tools", "heap_debug.sh"), "status"],
                            capture_output=True, text=True).stdout.strip()
-    if not state.startswith("current: "):
-        sys.exit(f"{state}: run bash tools/heap_debug.sh save")
-    path = state.split(": ", 1)[1]
+    if state.startswith("current: "):
+        load = ["--eval", f"val () = PolyML.SaveState.loadState {cli.sml_string(state.split(': ', 1)[1])};"]
+    else:
+        load = ["--eval", 'val () = (use "shared/html/html_common.ML"; use "mktd1/main/newchecker.ML");']
     uses = " ".join(f"PolyML.use {cli.sml_string(m)};" for m in MKTD1_MODULES)
     proc = subprocess.run(
-        [cli.find_poly_binary(), "-q", "--maxheap", "3300", "--eval", f"val () = PolyML.SaveState.loadState {cli.sml_string(path)};",
-         "--eval", f"""val () = ({uses} List.app (fn l => print ("REPETITION_LINE=" ^ l ^ "\\n"))
+        [cli.find_poly_binary(), "-q", "--maxheap", "3300"] + load +
+        ["--eval", f"""val () = ({uses} List.app (fn l => print ("REPETITION_LINE=" ^ l ^ "\\n"))
                          (Mktd1ProofRepetitions.report ()); OS.Process.exit OS.Process.success)
                    handle e => (print ("failed: " ^ exnMessage e ^ "\\n"); OS.Process.exit OS.Process.failure);"""],
         cwd=cli.PROGRAM_DIR, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=1800)
     write(proc.returncode, proc.stdout, proc.stderr,
           os.path.join(REPO, "docs", "generated", "MKTD1_PROOF_REPETITIONS.txt"),
           "The repeated proof fragments of the named theorems of the MKTD1 library (#8450).")
-
-
-def sources():
-    import re
-    folder = os.path.join(cli.PROGRAM_DIR, "mktd3", "nbg")
-    rows, seen = [], set()
-    for name in sorted(os.listdir(folder)):
-        if name.startswith("nbg_") and name.endswith(".ML"):
-            text = open(os.path.join(folder, name), encoding="utf-8").read()
-            structure = re.search(r"^structure (\w+)", text, re.M)
-            for value in re.findall(r"^  val (proof\w+)\s*:\s*(?:NBGCompiler\.)?Expr\b", text, re.M):
-                if value not in seen:      # a value that another library opens is listed once
-                    seen.add(value)
-                    rows.append(f'("{name}", "{value}", fn () => {structure.group(1)}.{value})')
-    library = os.path.join(cli.PROGRAM_DIR, "mktd3", "theories", "library.nbg")
-    uses = "\n".join(f"PolyML.use {cli.sml_string(os.path.join(cli.PROGRAM_DIR, m))};" for m in SOURCES_MODULES)
-    rc, out, err = cli.run_polyml(f"""
-    {cli.build_nbg_load_preamble()}
-    {uses}
-    val _ = List.app (fn l => print ("REPETITION_LINE=" ^ l ^ "\\n"))
-              (FactSources.report {cli.sml_string(library)} [{", ".join(rows)}]);
-    """, timeout=300)
-    write(rc, out, err, os.path.join(REPO, "docs", "generated", "MKTD3_FACT_SOURCES.txt"),
-          "The facts that MKTD3 proves outside program/mktd3/theories/*.nbg, with their counterparts there (#8449).")
 
 
 def main():

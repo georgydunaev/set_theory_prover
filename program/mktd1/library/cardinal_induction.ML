@@ -144,14 +144,9 @@ end;
 (* ---- The order of sizes is total, and it is membership of cardinalities ---- *)
 local
   open GlobVar ThmWithPrf SeqKit CardinalKit
-  val onTrans = fwd (unf def_transitive_class_cert [on]) thm_on_is_transitive
-  (* t in a, a in On  ==>  t c= a for members of the ordinal a *)
   fun memberSub onA member =
     let val (t,a) = dest_in (concl member)
-        val ordA = use (freshAll thm_in_on_to_ordinal [a]) onA
-        val trans = fwd (unf def_transitive_class_cert [a])
-                        (andE1 (fwd (unf def_ordinal_class_cert [a]) ordA))
-    in use (allE (at trans member) [t]) member end
+    in use (use (freshAll lem_ordinal_member_is_subclass [a,t]) (at onA member)) member end
   fun cardOf setX = use (freshAll lem_set_injects_into_ordinal_cardinal [valOf (setPart (concl setX))]) setX
   fun properCard X properX =
     fwd (lift (gl_of properX) (freshAll thm_proper_class_iff_cardinality_ordinals [X])) properX
@@ -160,9 +155,6 @@ local
     let val sub = lift (gl_of eqX) (freshAll thm_cardinality_sub_ordinals [Y])
     in subTrans sub (eq_sub2 eqX) end
 in
-  val lem_ordinal_member_is_subclass = law2 "lem_ordinal_member_is_subclass" (va,vb) (fn a => fn b =>
-    suppose [] (In a on) (fn onA => suppose (gl_of onA) (In b a) (fn m => memberSub (at onA m) m)))
-
   val thm_set_cardinality_in_on = law1 "thm_set_cardinality_in_on" vX (fn X =>
     suppose [] (Set X) (fn s => andE1 (cardOf s)))
 

@@ -13,6 +13,19 @@ in
     (fwd (unf def_transitive_class_cert [on]) thm_on_is_transitive)
 end;
 
+(* A member of an ordinal in On is a subclass of it: an ordinal is transitive. *)
+local
+  open GlobVar ThmWithPrf SeqKit
+  val a = EVar va
+  val b = EVar vb
+  val g = [In b a, In a on]
+  val ordA = use (allE (EqSubst.freshen thm_in_on_to_ordinal) [a]) (hyp g (In a on))
+  val trans = fwd (unf def_transitive_class_cert [a]) (andE1 (fwd (unf def_ordinal_class_cert [a]) ordA))
+in
+  val lem_ordinal_member_is_subclass = DefGen.verify "lem_ordinal_member_is_subclass"
+    (allI va (allI vb (impI (impI (use (allE trans [b]) (hyp g (In b a)))))))
+end;
+
 (* Helpers shared with mktd1/library/set_rank.ML and mktd1/library/class_universe_stages.ML. *)
 structure VonNeumannStageKit =
 struct
@@ -98,7 +111,7 @@ in
     in fwd (unf def_transitive_class_cert [b]) (andE1 (fwd (unf def_ordinal_class_cert [b]) ord)) end
   fun onSub m = use (allE (EqSubst.freshen thm_on_member_subclass) [#1 (dest_in (concl m))]) m
   (* m : a in b,  n : b in On  ==>  a c= b;  a in On *)
-  fun inside m n = use (allE (transOrd (ordOf n)) [#1 (dest_in (concl m))]) m
+  fun inside m n = use (use (allE (EqSubst.freshen lem_ordinal_member_is_subclass) [#1 (dest_in (concl n)), #1 (dest_in (concl m))]) n) m
   fun inOn m n = into (onSub n) m
   fun trichotomy ma mb =
     let val (a,_) = dest_in (concl ma) and (b,_) = dest_in (concl mb)
