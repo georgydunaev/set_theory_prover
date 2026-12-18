@@ -150,8 +150,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
    (htP ("In " ^ htCode "typetheory.ML" ^ " the datatype " ^ htCode "TyPredicate_p" ^ " has the two constructors " ^ htCode "TyTpDef" ^ " and " ^ htCode "TyTpEmb" ^ ". " ^ htCode "Emb" ^ " therefore turns a type, which is a conglomerate (FACTBOOK section 4), into the corresponding predicate on classes. It does not map classes to expressions and is not an inclusion of universes.")),
    "Emb(Class)",
    [("class-type.html", "Default Type Class"),
-    ("type-sort.html", "Type"),
-    ("typing-colon.html", "Typing Colon (x : A)")]),
+    ("type-sort.html", "Type")]),
   ("mu-interpretation.html",
    (g_greek_small_mu ^ "_A  /  " ^ g_greek_small_mu ^ "_" ^ g_greek_small_rho),
    "\\mu_{A} \\; / \\; \\mu^{\\mathrm{val}}_{\\rho}",
@@ -182,10 +181,6 @@ val personal_symbol_pages : (string * string * string * string * string * string
   ("class-type.html", "Class", "\\mathsf{Class}", "The sort of classes, the objects of the theory", "Sort", "",
    "A variable declared x : Class ranges over classes.",
    htP ("Class names a base sort of the expression grammar. As a type expression it denotes the predicate that holds of every class."), "", [("type-sort.html", "Type")]),
-
-  ("typing-colon.html", ":", ":", "Typing colon (:)", "Judgement", "",
-   "The colon is punctuation in a typed declaration. In a quantifier, (x : A) binds a variable named x with type expression A.",
-   htP (htCode (g_for_all ^ "(x : Class) " ^ g_greek_small_phi) ^ (" binds x in the formula " ^ g_greek_small_phi ^ ". The kernel represents the declaration by ") ^ htCode "TyVariable_id (x, A)" ^ ". In a formation rule, " ^ htCode (g_greek_small_phi ^ " : Fm") ^ (" is a metalanguage judgement saying that " ^ g_greek_small_phi ^ (" stands for a formula. It does not form a formula of " ^ nameMKTD1 ^ ". The printer uses [") ^ g_greek_small_phi ^ " @ Fm.Expression] for a stored sort annotation.")), "", [("binders.html", "Binders"), ("stored-type-brackets.html", "Stored sort annotations")]),
 
   ("type-sort.html", "Type", "\\mathsf{Type}", "The sort of all types (not itself a type)", "Sort", "",
    ("Type is the sort of all types; it is a base sort of the " ^ nameMKTD1 ^ " grammar and is not itself a type, so there is no rule Type : Type."),
@@ -343,14 +338,13 @@ val personal_symbol_pages : (string * string * string * string * string * string
    ("Not part of any formula. In the rows " ^ htEm ("Schema of Types") ^ ", the printer writes each variable and constant as " ^ htCode ("[x @ S]") ^ ", where " ^ htCode "S" ^ " is the sort of " ^ htCode "x" ^ " " ^ htEm ("as written inside the formula") ^ ": " ^ htCode ("[z @ Class.Expression]") ^ ", " ^ htCode ("[" ^ g_math_bold_small_alpha ^ " @ Fm.Expression]") ^ ", " ^ htCode ("[Class @ Type]") ^ "."),
    (htP ("The annotation answers the question " ^ g_left_double_quotation_mark ^ "what kind of piece of syntax is written here?" ^ g_right_double_quotation_mark ^ ". The typing colon answers a different question, " ^ g_left_double_quotation_mark ^ "what does this letter stand for?" ^ g_right_double_quotation_mark ^ ", one metalevel lower:") ^ htUl (htLi (htCode ("(X : Class)") ^ " in the " ^ htEm "Judgements" ^ " row: X stands for a class. " ^ htCode ("[X @ Class.Expression]") ^ " in the schema: the written X is a class expression.") ^ htLi (htCode ("(" ^ g_math_bold_small_alpha ^ " : Fm)") ^ ": " ^ g_math_bold_small_alpha ^ " stands for a formula. " ^ htCode ("[" ^ g_math_bold_small_alpha ^ " @ Fm.Expression]") ^ ": the written " ^ g_math_bold_small_alpha ^ " is an expression whose value is a formula, and " ^ htCode (g_math_left_white_square_bracket ^ g_math_bold_small_alpha ^ g_math_right_white_square_bracket) ^ " turns it into that formula (antiquotation lowers the metalevel by one).")) ^ htP ("The square brackets here are not the substitution brackets " ^ htCode (g_math_bold_small_phi ^ "[t/x]") ^ " (" ^ htAA [htAttr "href" "implicit-substitution.html"] ("substitution") ^ ") and not the image " ^ htCode "f[A]" ^ " (" ^ htAA [htAttr "href" "image-op.html"] "image" ^ "). The annotation is produced by the printer of " ^ htCode "program/mktd1/kernel/03_printers.ML" ^ " when it shows types; the kernel stores the same information in the type of each expression.")),
    ("[z @ Class.Expression] " ^ g_element_of ^ " [X @ Class.Expression]"),
-   [("typing-colon.html", "Typing Colon (x : A)"),
-    ("image-op.html", "Relational Image Brackets f[A]"),
+   [("image-op.html", "Relational Image Brackets f[A]"),
     ("fm-sort.html", "Formula Sort Fm"),
     ("antiquotation.html", "Antiquotation")]),
 
   ("variables.html", "x", "x", "Variables", "Notation", "",
    "In x : Class the variable x ranges over classes.",
-   htP (("In a formation rule, " ^ g_greek_small_phi ^ " : Fm declares a metavariable ranging over formulas. In a quantifier the variable named by the binder is bound in its body.")), "", [("typing-colon.html", "Typing colon"), ("formula-metavariables.html", "Formula metavariables")]),
+   htP (("In a formation rule, " ^ g_greek_small_phi ^ " : Fm declares a metavariable ranging over formulas. In a quantifier the variable named by the binder is bound in its body.")), "", [("formula-metavariables.html", "Formula metavariables")]),
 
   ("class-comprehension.html",
    ("{ x | " ^ g_math_bold_small_phi ^ " }  /  " ^ g_greek_small_kappa),
@@ -1290,7 +1284,6 @@ fun render_personal_symbol_page page =
    explain the letters used as variables are not symbols; they are listed separately, unnumbered
    (GitLab #8102). Kind and formal system come from symbol_roles. *)
 fun is_overview_symbol_page slug =
-  slug = "typing-colon.html" orelse
   List.exists (fn r => r = RoleOverview orelse r = RoleVariable) (#1 (symbol_role_info slug));
 
 fun symbol_language slug = system_text (#2 (symbol_role_info slug));
@@ -1392,7 +1385,7 @@ val structured_symbols_rows : (string * string * string * string * string * stri
    [tbl_entry ("axm_prop_ex_falso", ("A11 " ^ g_up_tack ^ " " ^ g_rightwards_arrow ^ " " ^ g_math_bold_small_alpha)), tbl_entry ("axm_prop_verum", ("A13 " ^ g_down_tack ^ " Verum Axiom")), tbl_entry ("axm_discourse_non_empty", ("(" ^ g_there_exists ^ "(K:Class)" ^ g_down_tack)), tbl_entry ("def_universal_class", (g_math_script_cap_v ^ " = {x|" ^ g_down_tack ^ "}"))]),
   ("sym-in", g_element_of, "\\in", "Binary Predicate Symbol (Kernel Primitive)", ("Class " ^ g_multiplication_sign ^ " Class " ^ g_rightwards_arrow ^ " Bool  |  Class.Expression " ^ g_multiplication_sign ^ " Class.Expression " ^ g_rightwards_arrow ^ " Fm"),
    (htStrong ("[Primitive / Undefinable] Natural-Language Definition:") ^ " The fundamental undefinable binary relation of class theory, read " ^ g_left_double_quotation_mark ^ "class " ^ htCode "x" ^ " is a member (element) of class " ^ htCode "Y" ^ g_right_double_quotation_mark ^ ". Because it is the primitive membership relation at the root of the ontology, it is not defined in terms of prior notions; instead, it is governed by Class Comprehension (") ^ ref_entry "thm_class_comprehension" ^ " / " ^ ref_entry "thm_class_comprehension_at_class" ^ "), Sethood (" ^ ref_entry "def_is_set" ^ (": " ^ htCode ("x set " ^ g_long_left_right_arrow ^ " " ^ g_there_exists ^ "(Y:Class)(x " ^ g_element_of ^ " Y)") ^ ", i.e., only sets can be members of classes), and Extensionality (") ^ ref_entry "thm_extensionality" ^ "). Never used for typing (use " ^ htCode ":" ^ ").",
-   "symbols/typing-colon.html",
+   "symbols/bool-sort.html",
    [tbl_entry ("thm_class_comprehension", "Comprehension Rule"), tbl_entry ("def_is_set", "Sethood Def"), tbl_entry ("thm_extensionality", "Extensionality"), tbl_entry ("thm_class_comprehension_at_class", "Comprehension at a class")]),
   ("sym-eq", "=", "=", "Binary Predicate Symbol (Primitive / Extensional)", (g_greek_cap_pi ^ "(A:Type). A " ^ g_multiplication_sign ^ " A " ^ g_rightwards_arrow ^ " Bool"),
    (htStrong ("[Primitive / Axiomatic] Natural-Language &amp; Axiomatic Definition:") ^ " Identity / equality of objects of the same type (" ^ g_left_double_quotation_mark ^ htCode "X" ^ " and " ^ htCode "Y" ^ " denote the exact same mathematical entity" ^ g_right_double_quotation_mark ^ "). On classes, characterized by Left/Right Soundness of Membership (") ^ ref_entry "thm_left_in_sound" ^ ", " ^ ref_entry "thm_right_in_sound" ^ ": equal classes have the same elements and belong to the same classes), Class Extensionality (" ^ ref_entry "thm_extensionality" ^ (": " ^ htCode ("(" ^ g_for_all ^ "(z:Class)((z" ^ g_element_of ^ "X)" ^ g_long_left_right_arrow ^ "(z" ^ g_element_of ^ "Y))) " ^ g_rightwards_arrow ^ " (X=Y)") ^ "), and Intensionality (") ^ ref_entry "thm_intensionality" ^ ").",

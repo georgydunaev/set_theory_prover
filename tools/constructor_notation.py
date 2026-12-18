@@ -53,7 +53,6 @@ GROUPS = {
     # punctuation (comma, dot, parentheses, list brackets) belongs to no symbol (2026-12-09)
     "empty-list-const": "[]",
     "quotation": "‹ ›", "antiquotation": "⟦ ⟧",
-    "typing-colon": ":",
     "rule-inference": "⇒ and", "context-operations": "++ ; minus",
 }
 ROLES = {word: role for role, words in GROUPS.items() for word in words.split()}

@@ -100,10 +100,9 @@ val _ =
       htLi (htAA [htAttr "class" link_class, htAttr "href" href] (html_escape label))) entries))
     val symbols = map (fn d => (#href d, #name d)) (#symbols index)
     val notation = map (fn n => (#href n, #title n)) (#notation index)
-    val judgements = map (fn n => (#href n, #title n)) (#judgements index)
     val shared = map (fn stem => ("symbols/" ^ stem ^ ".html", stem)) (#shared index)
     val _ = write_both (References.symbolPage "index") (make_page ("Symbol index", "Kernel symbols and notation",
-      htH2 "Kernel symbols" ^ index_list "kernel-symbol" symbols ^ htH2 "Judgements" ^ index_list "sym-link" judgements ^
+      htH2 "Kernel symbols" ^ index_list "kernel-symbol" symbols ^
       htH2 "Notation" ^ index_list "sym-link" (notation @ shared)))
     val () = check_shared_theorems nameMKTD3 (fn n =>
                List.exists (fn th => #name th = n) (#records index) orelse
@@ -111,7 +110,6 @@ val _ =
     val _ = List.app write_record (#records index)
     val _ = List.app write_declaration (#declarationPages index)
     val _ = List.app (write_reference notationWord) (#notation index)
-    val _ = List.app (write_reference judgementWord) (#judgements index)
     (* [WHY] Collapsible sections from the .nbg files of program/mktd3/theories
        (records by name). The kernel declarations follow the records in o2rows. Type
        declarations and constants are outline items: the spec may place one in a structure, the
@@ -129,7 +127,7 @@ val _ =
        source = "set_theory_prover/program/mktd3/library/verified_theorems.ML",
        generator = "set_theory_prover/program/mktd3/site/MKTD3_html_generator.ML (outline2_rows)",
        sections = SOME "set_theory_prover/program/mktd3/theories/library.nbg",
-       kinds = "Def Axm Thm; declarations: Typ Symb Axm Pst Notation Judgement",
+       kinds = "Def Axm Thm; declarations: Typ Symb Axm Pst Notation",
        rules = rules_text nameMKTD3,
        tree = tree})
     val _ = write_both (outline_mktd3_stem ^ ".html")

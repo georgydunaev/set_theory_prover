@@ -893,11 +893,6 @@ fun raw_kernel_metadata slug =
          ("Default 0-ary object sort / constant-true conglomerate predicate " ^ g_greek_small_lamda ^ "(C:Class). " ^ g_down_tack),
          ("No " ^ g_em_dash ^ " Primitive Default Object Type / Conglomerate Sort (Class : Type)"),
          ["thm_class_comprehension", "def_is_set"])
-    | "typing-colon.html" =>
-        ("No constructor of its own: part of the typed variable TyVariable_id (x, A) of a binder  [typetheory.ML]",
-         "1. Variable name x : Variable; 2. Type expression A : Type.Expression",
-         ("No " ^ g_em_dash ^ " part of a binder (" ^ g_for_all ^ "(x : A) " ^ g_math_bold_small_phi ^ "), not a binder itself"),
-         [])
     | "type-sort.html" =>
         ("OpConstructor UType (TType = hugf UType)  [in datatype UCol, typetheory.ML]",
          ("0-ary sort of all types (not itself a type); an " ^ nameMKTD1 ^ " type annotation is a large type, a predicate on Class"),

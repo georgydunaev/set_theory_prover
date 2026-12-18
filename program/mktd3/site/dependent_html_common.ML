@@ -993,7 +993,7 @@ fun outline2_html rows : string =
     htSpanA [htAttr "class" "ol-num"] (outline2_pad 9 num) ^
     htSpanA [htAttr "class" ("ol-kind ol-" ^ outline2_base_kind kind)] (outline2_pad 4 kind) ^
     htAA [htAttr "class" "ol-name", htAttr "href" href] (html_escape name) ^
-    (if kind = symbolWord then " " ^ outline_typing_colon ^ " " ^ linked_term false (fn () => term_to_unicode st) else "") ^
+    (if kind = symbolWord then " : " ^ linked_term false (fn () => term_to_unicode st) else "") ^
     (if note = "" then "" else "   " ^ outline_comment_html note) ^ "\n" ^
     (if kind = symbolWord then
        (case outline2_notation name st of
@@ -1259,18 +1259,11 @@ fun prepare_dependent_outline tree =
     val active = List.filter (fn (s, _, page, _) => used (legacy s) orelse used page) notations
     val syntax = List.mapPartial (fn (s, title, page, t) =>
           if Option.isSome (existingTarget s t) then NONE else SOME (referenceRow notationWord (s,title,page))) active
-    val judgementRows = List.mapPartial (fn {href, title, ...} =>
-          if used (legacy (slugOf href)) orelse used href
-          then SOME (referenceRow judgementWord (slugOf href, title, href)) else NONE) (#judgements index)
-    val judgementAliases = List.concat (List.map (fn {href, ...} =>
-          [(legacy (slugOf href), slugOf href), (href, slugOf href)]) (#judgements index))
     val aliases = List.concat (List.map (fn (s, _, page, t) =>
           let val name = case existingTarget s t of SOME n => n | NONE => s
           in [(legacy s, name), (page, name)] end) active)
     val syntaxSection = OlSection {title = "Notation", expanded = true, namespace = NONE, children = syntax}
-    val judgementSection = OlSection {title = "Judgements", expanded = true, namespace = NONE, children = judgementRows}
-    val prepared = outline_prepare {aliases = symbolAliases @ aliases @ judgementAliases,
-                                    tree = judgementSection :: syntaxSection :: tree}
+    val prepared = outline_prepare {aliases = symbolAliases @ aliases, tree = syntaxSection :: tree}
 
     (* Move a declaration ahead of its first local use. Other rows keep their order.
        The type formers use primitive notation in their own signatures. *)

@@ -29,7 +29,6 @@ val symbol_roles : (string * symbol_role list * symbol_system) list = [
   ("mu-interpretation.html", [RoleMetatheory], InNeither),
   ("eval.html", [RoleMeta], InMKTD1),
   ("class-type.html", [RoleSort], InBoth),
-  ("typing-colon.html", [RoleJudgement], InBoth),
   ("type-sort.html", [RoleSort], InBoth),
   ("fm-sort.html", [RoleSort], InMKTD1),
   ("stmt-sort.html", [RoleSort], InMKTD1),

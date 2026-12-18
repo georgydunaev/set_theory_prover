@@ -266,13 +266,11 @@ Logical symbol: a connective, quantifier or binder of the logic, such as ⟶ or 
 
 Reflective symbol: a symbol that speaks about syntax or derivability, such as [[quotation]] ‹φ›, [[holds|Holds]] or FV; formulas that use one are [[object-level|reflective]].
 
-Judgement symbol: it forms a judgement, which is not a formula: the turnstile ⊢ in (𝒯, C ⊢ φ), and the colon in (e : S).
+Judgement symbol: it forms a judgement, which is not a formula: the turnstile ⊢ in (𝒯, C ⊢ φ).
 
 Notation includes the punctuation in ∀(x : A). A pair of parentheses can group an expression, mark an [[application]], or enclose the arguments of a predicate. Read it with the expression that supplies its meaning.
 
 Printer annotation: [x @ T], shown only in displayed schemata of types.
-
-The colon is a judgement symbol, not a notation and never a symbol of the theory. Inside a binder, (x : A) is a typed variable; in a judgement, (e : S) says that e has sort or type S.
 
 @ mktd1/status | Status of an entry
 What the [[kernel]] knows about an [[entry]]. The status follows from the kind of the entry and from its proof by one rule for all entries:
@@ -397,8 +395,6 @@ The word is used in several senses. Each symbol page states which ones apply (ro
 Symbol of the theory: a predicate, operation or constant of MKTD3, such as ∈, set, ⊆, ∅, 𝒫, ω. A definition or an axiom says what it means.
 
 Logical symbol: a quantifier, binder or type former, such as ∀, Π, Σ or λ. Typing rules say what it means.
-
-Judgement symbol: it forms a judgement, which is not a proposition: the colon in (p : A).
 
 Notation includes punctuation, such as the parentheses in ∀(x : A).
 

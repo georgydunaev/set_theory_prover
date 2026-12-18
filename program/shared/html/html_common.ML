@@ -342,9 +342,6 @@ fun notation_form_of (args : string list) (shown : string) : NotationForm =
         form :: _ => form
       | [] => NfMixfix (pattern (Substring.full shown))
   end;
-(* [WHY] The typing colon is not a notation. It is the punctuation of a
-   judgement (p : A) or of a binder declaration (x : A), so its outline row has its own kind. *)
-val judgementWord = "Judgement";
 val commentMark = "#";
 fun outline_comment_text s = if s = "" then "" else commentMark ^ " " ^ s;
 fun outline_comment_html s =
@@ -582,7 +579,6 @@ val shared_utf8_operators : (string * string * string * string) list = [
   ((g_greek_small_mu ^ "_Variable"), "symbols/mu-interpretation.html", "Explicit Typed Term Interpretation / Valuation for Variable sort (mu_Variable)", "\\mu_{\\mathsf{Variable}}"),
   ((g_greek_small_mu ^ "_Nat"),      "symbols/mu-interpretation.html", "Explicit Typed Term Interpretation / Valuation for Nat sort (mu_Nat)", "\\mu_{\\mathsf{Nat}}"),
   ((g_greek_small_mu ^ "_A"),        "symbols/mu-interpretation.html", "Explicit Typed Term Interpretation / Valuation (mu_A : A.Expression -> Class.Expression)", "\\mu_A"),
-  (g_proportion,      "symbols/typing-colon.html", "Meta-level AST constructor typing double-colon :: (Isabelle/Pure style, distinct from object-level typing : and class membership in)", "{::}"),
   (g_long_rightwards_double_arrow_from_bar,      "symbols/func-arrow.html", ("Meta-level functional AST constructor / higher-order binder arrow ==> (Isabelle/HOL4 style: genuine functional type in the metatheory, distinct from formula implication -->, " ^ nameMKTD3 ^ " type arrow ->, and set-function graph notation)"), "{\\color{#c084fc}{\\Longrightarrow}}"),
   (g_rightwards_arrow_from_bar,      "symbols/expression-sort.html", "AST constructor display / surface notation projection |-> (dStr)", "\\mapsto"),
   (g_ring_operator,      "symbols/func-arrow.html", "Meta-level constructor composition (o)", "\\circ"),
@@ -660,7 +656,6 @@ val shared_utf8_operators : (string * string * string * string) list = [
   ("{",                 "symbols/class-comprehension.html", "Class comprehension binder { x | phi }", "\\{"),
   ("}",                 "symbols/class-comprehension.html", "Class comprehension binder { x | phi }", "\\}"),
   ("|",                 "symbols/class-comprehension.html", "Class comprehension binder { x | phi }", "\\mid"),
-  (":",                 "symbols/typing-colon.html", "Typing colon", ":"),
   ("@",                 "symbols/stored-type-brackets.html", "Printer annotation: [x @ S] shows the sort S of the written symbol x (not the typing colon)", "@"),
   ("!",                 "symbols/uniq-binder.html", "At-most-one / uniqueness quantifier binder", "!"),
   ("/",                 "symbols/implicit-substitution.html", "Substitution [t/x]", "/"),
@@ -839,8 +834,6 @@ end;
    Name__row (anchor ids and tooltips only; the real names do not change).
    Entries keep their numbers; the tree only groups them. Both generators build their rows and
    call outline_tree. *)
-val outline_typing_colon =
-  htAA [htAttr "href" "symbols/typing-colon.html", htAttr "class" "sym-link"] ":";
 
 (* The line under a theorem of an outline: Proof. (...) QED. The link leads to the page with the proof;
    js/formula_display.js shows the element proof_id of that page in the outline instead.
@@ -1008,9 +1001,8 @@ fun outline_tree {spec : outline_spec_line list,
     val variables = List.filter isVariable unplaced
     val unplacedConstants = List.filter (fn r => #kind r = symbolWord) unplaced
     val notations = List.filter (fn r => #kind r = notationWord) unplaced
-    val judgements = List.filter (fn r => #kind r = judgementWord) unplaced
     val unplacedOthers = List.filter (fn r => not (isType r orelse isVariable r) andalso
-      #kind r <> symbolWord andalso #kind r <> notationWord andalso #kind r <> judgementWord) unplaced
+      #kind r <> symbolWord andalso #kind r <> notationWord) unplaced
     val orphanLemmas = List.filter (fn r =>
       case ownerOf (#name r) of SOME e => not (isPlaced e) | NONE => true) lemmas
     fun extraName l = case extra l of SOME n => n | NONE => "Other lemmas"
@@ -1024,7 +1016,7 @@ fun outline_tree {spec : outline_spec_line list,
     fun leading (title, rs) = if List.null rs then [] else [section (title, true, NONE, List.map item rs)]
     val unsorted = if List.null unplacedOthers then []
                    else [section ("Not yet sorted", true, NONE, List.map item unplacedOthers)]
-  in leading ("Types", unplacedTypes) @ leading ("Judgements", judgements) @ leading ("Notation", notations) @ leading ("Variables and parameters", variables) @ leading ("Constants", unplacedConstants) @
+  in leading ("Types", unplacedTypes) @ leading ("Notation", notations) @ leading ("Variables and parameters", variables) @ leading ("Constants", unplacedConstants) @
      tree @ unsorted @ extraSections end;
 
 fun outline_count (OlSection {children, ...}) = List.foldl (fn (c, n) => n + outline_count c) 0 children

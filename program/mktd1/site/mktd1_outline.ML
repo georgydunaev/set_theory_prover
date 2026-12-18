@@ -544,9 +544,9 @@ fun write_outline () : int =
        (outline_comment in html_common.ML). *)
     fun declaration_shown kind shown (name, slug, metaType, notation, gloss) =
       let val typed = if metaType = "" then "" else " : " ^ metaType
-          val typedHtml = if metaType = "" then "" else " " ^ outline_typing_colon ^ " " ^ html_escape metaType
-          (* a notation or judgement row shows its glyph itself; it has no separate Notation row *)
-          val inline = kind = notationWord orelse kind = judgementWord
+          val typedHtml = if metaType = "" then "" else " : " ^ html_escape metaType
+          (* a notation row shows its glyph itself; it has no separate Notation row *)
+          val inline = kind = notationWord
           val form = if inline then "   " ^ notation else ""
           val hasNotation = notation <> "" andalso not inline
       in
@@ -635,13 +635,12 @@ fun write_outline () : int =
           val kind = case slug of
               "formula-metavariables.html" => "Metavar"
             | "variables.html" => "Var"
-            | "typing-colon.html" => judgementWord
             | _ => symbolWord
       in if Option.isSome (HashArray.sub (paths, href)) andalso
             not (List.exists (fn (path,_) => path = href) aliases) andalso
             not (List.exists (fn r => outline_name_href r = href) (types @ constants))
          then SOME (declaration kind (name, slug, clean_plain_text signatureText,
-                                      if kind = judgementWord then clean_plain_text glyph else form_of_page (slug, clean_plain_text glyph), gloss))
+                                      form_of_page (slug, clean_plain_text glyph), gloss))
          else NONE end
     val entryItems = types @ constants @ List.mapPartial syntax personal_symbol_pages @ statements
     fun owner l =
@@ -682,7 +681,7 @@ fun write_outline () : int =
        source = "set_theory_prover/program/mktd1/library/entries.ML and the library lemmas (DefGen.verify)",
        generator = "set_theory_prover/program/mktd1/site/MKTD1_html_generator.ML (write_outline)",
        sections = SOME "set_theory_prover/program/mktd1/outline.txt",
-       kinds = "Sort Var Metavar Param Symb Notation Judgement Def Axm Thm Lem Rul Stm; Schema marks a family",
+       kinds = "Sort Var Metavar Param Symb Notation Def Axm Thm Lem Rul Stm; Schema marks a family",
        rules = kernel_rules_text rules, tree = tree}
     val page =
       outline_document (nameMKTD1, kernel_rules_html rules ^ outline_tree_html tree)

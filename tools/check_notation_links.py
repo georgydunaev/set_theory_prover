@@ -177,10 +177,9 @@ def check(root, inventory):
             outline = Outline(source)
             assert outline.numbers == list(range(1, len(outline.numbers) + 1)), path
             plain = (root / f"{path.parent.name}.obt").read_text()
-            colon_rows = re.findall(r"^(\w+) +typing-colon\b", plain, re.M)
-            assert colon_rows == ["Judgement"], (path, colon_rows)
-            assert ["#typing-colon", ":"] in page.links, path
-            assert re.search(r'class="ol-name" href="[^"]+">In</a> <a [^>]*href="#typing-colon"[^>]*>:</a>', source), path
+            # [WHY] The typing colon is no symbol (predicate, function or constant symbol): no outline lists or links it.
+            assert not re.search(r"^Judgement ", plain, re.M), path
+            assert "typing-colon" not in source, path
         if path.name == "outline.html" and path.parent.name == "MKTD1":
             for name, kind in (("Term", "Sort"), ("Expression", "Sort Schema"),
                                ("formula-metavariables", "Metavar"), ("variables", "Var")):
