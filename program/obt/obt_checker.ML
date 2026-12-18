@@ -35,6 +35,7 @@ struct
     | AxiomBlock of string * Tm                             (* name, statement *)
     | TheoremBlock of string * Tm * Tm                      (* name, statement, proof *)
     | SchemaBlock of string * Premise list * Tm * Tm        (* name, parameters, statement, proof *)
+    | AbbrevBlock of string * string * Premise list * Tm option * Tm   (* abbrevType ..., name, parameters, type, body *)
 
   (* [WHY] Every binder that is opened gets a new name with %, which no file can write; so a
      substitution never captures a variable. *)
@@ -560,7 +561,40 @@ struct
               fun sectionRules ((section, rules), (th, vs)) =
                 let val (_, th', vs') = List.foldl (rule section) (1, th, vs) rules in (th', vs') end
             in List.foldl sectionRules (theory, out) sections end
-        | block (SchemaBlock (name, premises, st, proof), (theory, out)) =
+        | block (SchemaBlock (name, premises, st, proof), done) = schema ("Schema", name, premises, st, proof) done
+        | block (AbbrevBlock ("abbrevPrf", name, [], SOME st, proof), done) =
+            statement ("abbrevPrf", "theorem", name, st, SOME proof) done
+        | block (AbbrevBlock ("abbrevPrf", name, premises, SOME st, proof), done) =
+            schema ("abbrevPrf", name, premises, st, proof) done
+        | block (AbbrevBlock (word, name, premises, ty, body), (theory, out)) =
+            let
+              (* [WHY] A formula, type or term abbreviation is a symbol with a typing rule and an equation
+                 to its body: the checker sees through it as through every definition. *)
+              val subject = Sym (name, List.map (fn { name = p, params, ... } : Premise =>
+                (List.map #1 params, Meta (p, List.map (Var o #1) params))) premises)
+              val prop = Sym ("prop", [])
+              fun add (th : Theory) =
+                let
+                  val ctx = declarePremises th premises
+                  fun isProposition a = (check th ctx (rigid a) prop; true) handle ObtError _ => false
+                  val resultType =
+                    case (word, ty) of
+                        ("abbrevFm", NONE) => prop
+                      | ("abbrevType", NONE) => isType
+                      | ("abbrevTerm", SOME a) =>
+                          (checkIsType th ctx (rigid a);
+                           if isProposition a then raise ObtError ("the type of " ^ name ^ " is a proposition: abbrevPrf")
+                           else if same a isType then raise ObtError ("the body of " ^ name ^ " is a type: abbrevType")
+                           else a)
+                      | _ => raise ObtError (word ^ " " ^ name ^ ": a type is stated for abbrevTerm and abbrevPrf only")
+                  val typing = { premises = premises, subject = subject, other = NONE, ty = resultType }
+                in declareSymbolRule { premises = premises, subject = subject, other = SOME body, ty = resultType }
+                     (declareSymbolRule typing th) end
+              val (theory', problem) = attempt add theory
+            in (theory', { block = name, part = word, kind = "definition", problem = problem } :: out) end
+        | block (AxiomBlock (name, st), done) = statement ("Axiom", "rule", name, st, NONE) done
+        | block (TheoremBlock (name, st, pr), done) = statement ("Theorem", "theorem", name, st, SOME pr) done
+      and schema (part, name, premises, st, proof) (theory, out) =
             let
               (* [WHY] The proof is checked once, with the parameters standing for themselves. An instance
                  (name a b) then only needs its arguments checked: the schema is a rule that was proved. *)
@@ -575,9 +609,7 @@ struct
                   val _ = check th ctx (rigid proof) (rigid st)
                 in declareSymbolRule { premises = premises, subject = subject, other = NONE, ty = st } th end
               val (theory', problem) = attempt add theory
-            in (theory', { block = name, part = "Schema", kind = "theorem", problem = problem } :: out) end
-        | block (AxiomBlock (name, st), done) = statement ("Axiom", "rule", name, st, NONE) done
-        | block (TheoremBlock (name, st, pr), done) = statement ("Theorem", "theorem", name, st, SOME pr) done
+            in (theory', { block = name, part = part, kind = "theorem", problem = problem } :: out) end
       and statement (part, kind, name, st, proof) (theory, out) =
             let
               val ctx = { vars = [], pars = [] }
@@ -805,7 +837,19 @@ struct
                 val _ = mark ";"
               in SchemaBlock (n, ps, st, proof) :: blocks theorems end
           | SOME (Word w) =>
-              if w <> "Thm" andalso w <> "Axm" then fail "Type, Axm, Schema or Thm"
+              if List.exists (fn k => k = w) ["abbrevType", "abbrevFm", "abbrevTerm", "abbrevPrf"] then
+                let
+                  val _ = advance ()
+                  val n = name ()
+                  val (ps, names) = premises { vars = [], metas = [], theorems = theorems }
+                  val ty = if w = "abbrevTerm" orelse w = "abbrevPrf" then (mark ":"; SOME (term names)) else NONE
+                  val _ = mark ":="
+                  val body = term names
+                  val _ = mark ";"
+                  (* an abbrevPrf without parameters is a theorem, cited by its name *)
+                  val theorems' = if w = "abbrevPrf" andalso null ps then n :: theorems else theorems
+                in AbbrevBlock (w, n, ps, ty, body) :: blocks theorems' end
+              else if w <> "Thm" andalso w <> "Axm" then fail "Type, Axm, Schema, Thm or an abbreviation"
               else
                 let
                   val _ = advance ()
@@ -818,6 +862,6 @@ struct
                           else let val _ = mark ":=" in TheoremBlock (n, st, term names) end
                   val _ = mark ";"
                 in b :: blocks (n :: theorems) end
-          | _ => fail "Type, Axm, Schema or Thm"
+          | _ => fail "Type, Axm, Schema, Thm or an abbreviation"
     in blocks [] end
 end;

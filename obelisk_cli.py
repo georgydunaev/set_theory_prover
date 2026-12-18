@@ -759,10 +759,11 @@ def check_obt(abs_path: str, as_json: bool = False) -> int:
     else:
         def accepted(kind):
             return sum(b["kind"] == kind and not b["problem"] for b in blocks)
-        print(f"[{status}] '{abs_path}': {accepted('rule')} rules assumed, {accepted('theorem')} theorems proved "
-              f"from them, {len(failed)} rejected")
+        print(f"[{status}] '{abs_path}': {accepted('rule')} rules assumed, {accepted('definition')} abbreviations defined, "
+              f"{accepted('theorem')} theorems proved from them, {len(failed)} rejected")
+        marks = {"theorem": "proved", "definition": "defined", "rule": "assumed"}
         for b in blocks:
-            mark = "rejected" if b["problem"] else "proved" if b["kind"] == "theorem" else "assumed"
+            mark = "rejected" if b["problem"] else marks[b["kind"]]
             print(f"  {mark:<9} {b['block']}" + (f" {b['part']}" if b["kind"] == "rule" else "")
                   + (f": {b['problem']}" if b["problem"] else ""))
     return 1 if failed else 0

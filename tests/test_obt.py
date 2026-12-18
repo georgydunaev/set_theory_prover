@@ -146,6 +146,40 @@ class TestChecker(unittest.TestCase):
                 self.assertEqual((rc, [b["part"] for b in blocks]), (1, ["syntax"]))
 
 
+# decision mktd3/no-repetition: abbreviations of formulas, terms and proofs, seen through by the checker
+ABBREVIATIONS = """
+Type prop Formation prop : type ; Elimination (P : prop) |- P : type ; End ;
+Type Class Formation Class : type ; End ;
+Type In Formation (x : Class) (y : Class) |- (In x y) : prop ; End ;
+Type Forall (A : type) (B(x : A) : prop)
+  Formation (Forall (x : A) -> (B x)) : prop ;
+  Introduction (b(x : A) : (B x)) |- (fn (x : A) => (b x)) : (Forall (x : A) -> (B x)) ;
+  Elimination (f : (Forall (x : A) -> (B x))) (a : A) |- (f a) : (B a) ;
+End ;
+abbrevFm self_in (x : Class) := (In x x) ;
+abbrevTerm same (x : Class) : Class := x ;
+abbrevPrf keep (x : Class) (h : (self_in x)) : (In x x) := h ;
+abbrevPrf idp : (Forall (x : Class) -> (Forall (_ : (self_in x)) -> (In x x))) := (fn (x : Class) => (fn (h : (self_in x)) => h)) ;
+Thm use_keep : (Forall (y : Class) -> (Forall (_ : (In y y)) -> (self_in (same y)))) := (fn (y : Class) => (fn (h : (In y y)) => (keep y h))) ;
+Thm use_idp : (Forall (y : Class) -> (Forall (_ : (In y y)) -> (In y y))) := (fn (y : Class) => (fn (h : (In y y)) => (idp y h))) ;
+abbrevTerm bad_term (x : Class) : (In x x) := x ;
+abbrevFm bad_fm (x : Class) := x ;
+"""
+
+
+class TestAbbreviations(unittest.TestCase):
+    def test_abbreviations(self):
+        rc, blocks = check(ABBREVIATIONS)
+        verdicts = {b["block"]: (b["kind"], b["problem"] or "") for b in blocks if b["part"].startswith("abbrev") or b["kind"] == "theorem"}
+        self.assertEqual(verdicts["self_in"], ("definition", ""))
+        self.assertEqual(verdicts["same"], ("definition", ""))
+        for name in ("keep", "idp", "use_keep", "use_idp"):
+            self.assertEqual(verdicts[name], ("theorem", ""), name)
+        self.assertIn("abbrevPrf", verdicts["bad_term"][1])
+        self.assertIn("expected prop", verdicts["bad_fm"][1])
+        self.assertEqual(rc, 1)
+
+
 RUSSELL = """
 Type Prop Formation Prop : type ; False : Prop ; Elimination (P : Prop) |- P : type ; End ;
 Type Implies (A : Prop) (B : Prop)

@@ -105,13 +105,27 @@ in
                    ("Source", in_file)],
          text = shown_term statement}
 
+      (* an abbreviation: a proof one is proved as a theorem, the others are definitions *)
+      fun abbreviation_record (word, name, premises, ty, body) num =
+        let val proof = word = "abbrevPrf" in
+          {kind = if proof then "Thm" else "Def", folder = if proof then "theorems" else "definitions",
+           badge = if proof then ("badge-theorem", "Abbreviation of a proof") else ("badge-def", "Abbreviation"),
+           num = num, name = name,
+           fields = (if List.null premises then [] else [("Parameters", formula_cell (commas (List.map premise premises)))]) @
+                    (case ty of SOME a => [(if proof then "Statement" else "Type", formula_cell (shown_term a))] | NONE => []) @
+                    [(if proof then "Proof" else "Stands for", formula_cell (shown_term body)), ("Source", in_file)],
+           text = shown_term body}
+        end
+      val abbreviations = List.mapPartial
+        (fn AbbrevBlock a => SOME (abbreviation_record a) | _ => NONE) blocks
       val type_sections = List.mapPartial
         (fn TypeBlock (b, _) =>
               SOME (title b, List.map rule_record (List.filter (fn (_, (b', _, _)) => b' = b) named))
           | _ => NONE) blocks
       val theorems = List.mapPartial
         (fn TheoremBlock (name, st, pf) => SOME (theorem_record (name, st, pf)) | _ => NONE) blocks
-      val sections = type_sections @ [("Theorems", theorems)]
+      val sections = type_sections @ (if List.null abbreviations then [] else [("Abbreviations", abbreviations)]) @
+                     [("Theorems", theorems)]
     in
       publish
         {system = system, generator = generator, source = source, subtitle = subtitle, rules_article = "rules",

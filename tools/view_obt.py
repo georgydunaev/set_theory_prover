@@ -18,6 +18,9 @@ import sys
 TOKEN = re.compile(r"(?P<comment>#[^\n]*)|(?P<word>[A-Za-z_][\w']*)|(?P<num>\d+)"
                    r"|(?P<mark>\|-|:=|->|=>|=COMP=|[():;.*])|(?P<space>\s+)|(?P<other>.)")
 SECTIONS = ("Formation", "Introduction", "Elimination", "Computation", "Uniqueness")
+# the first word of a block, and its colour; an abbreviation of a proof is proved as a theorem
+BLOCK_WORDS = {"Type": "keyword", "Schema": "theorem", "Thm": "theorem", "Axm": "axiom",
+               "abbrevType": "keyword", "abbrevFm": "keyword", "abbrevTerm": "keyword", "abbrevPrf": "theorem"}
 SYMBOLS = {"Forall": "∀", "Exists": "∃", "Pi": "Π", "And": "∧", "Sigma": "Σ", "fn": "λ", "->": "→", "=>": "⇒", "|-": "⊢", "*": "×", ":=": "≔", "=COMP=": "≡"}
 
 # role -> (colour, bold); the colours of the outlines on the site (css/obelisk_pages.css, .ol-*)
@@ -44,8 +47,8 @@ def read_tokens(text):
     blocks = []          # (tokens of one block)
     for i, (kind, word, _) in enumerate(code):
         first = i == start
-        if first and word in ("Type", "Schema", "Thm", "Axm"):
-            code[i][2] = {"Type": "keyword", "Schema": "theorem", "Thm": "theorem", "Axm": "axiom"}[word]
+        if first and word in BLOCK_WORDS:
+            code[i][2] = BLOCK_WORDS[word]
             if i + 1 < len(code):
                 code[i + 1][2] = "name"
             section = None
@@ -60,7 +63,7 @@ def read_tokens(text):
             if at(j + 1) != ":" or word != "(":
                 if j < len(code) and code[j][0] == "word" and not (word == "(" and is_premise(code, i)):
                     types.add(code[j][1])
-        if word == ";" and (at(start) in ("Schema", "Thm", "Axm") or at(i - 1) == "End"):
+        if word == ";" and ((at(start) in BLOCK_WORDS and at(start) != "Type") or at(i - 1) == "End"):
             blocks.append(code[start:i + 1])
             start = i + 1
     blocks.append(code[start:])
