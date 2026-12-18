@@ -105,6 +105,12 @@ V is the class of all sets.
 @ thm_set_in_universal_class
 Every set is a member of the universal class V: if x is a set, then x is in V.
 
+@ thm_not_in_self
+No class x is a member of itself: x is not in x.
+
+@ thm_v_is_proper_class
+The universal class V is not a set: it is a proper class.
+
 @ def_subclass
 X is a subclass of Y when every element of X is an element of Y.
 
@@ -149,6 +155,9 @@ The class On of all ordinals is itself an ordinal (a proper class one).
 
 @ thm_on_member_subclass
 Every ordinal in On is a subclass of On, because On is transitive.
+
+@ thm_burali_forti_on_proper
+The class On of all ordinals is not a set: it is a proper class (the Burali-Forti paradox).
 
 @ def_unary_union
 The union of K consists of the elements of the elements of K.
@@ -395,6 +404,9 @@ The first component A can be recovered from the pair (A, B).
 
 @ thm_dunaev_second_projection
 The second component B can be recovered from the pair (A, B).
+
+@ thm_dunaev_opair_injective
+If the Dunaev pairs (a, b) and (c, d) are equal, then a = c and b = d.
 
 @ def_limit_ordinal
 A limit ordinal class contains the successor of each of its elements. This includes the empty ordinal.

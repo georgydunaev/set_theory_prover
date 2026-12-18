@@ -14,6 +14,8 @@ def_is_proper_class
 def_empty_set
 def_universal_class
 thm_set_in_universal_class
+thm_not_in_self
+thm_v_is_proper_class
 def_subclass
 def_transitive_class
 def_power_class
@@ -222,6 +224,7 @@ thm_dependent_conditional_false
 == Pairs {Pairs}
 thm_dunaev_first_projection
 thm_dunaev_second_projection
+thm_dunaev_opair_injective
 thm_projections_of_pair
 
 = Functions
@@ -236,6 +239,7 @@ thm_set_domain
 == Ordinals {Ordinals}
 thm_ordinals_is_ordinal
 thm_on_member_subclass
+thm_burali_forti_on_proper
 thm_empty_limit_ordinal
 thm_ordinals_inductive
 == Natural numbers {Nat}

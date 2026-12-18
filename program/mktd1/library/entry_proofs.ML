@@ -82,7 +82,10 @@ struct
     | "thm_unordered_set_pair" => SOME thm_unordered_set_pair
     | "thm_in_own_successor_cardinal" => SOME thm_in_own_successor_cardinal
     | "thm_on_member_subclass" => SOME thm_on_member_subclass
+    | "thm_burali_forti_on_proper" => SOME thm_burali_forti_on_proper
     | "thm_set_in_universal_class" => SOME thm_set_in_universal_class
+    | "thm_v_is_proper_class" => SOME thm_v_is_proper_class
+    | "thm_not_in_self" => SOME thm_not_in_self
     | "thm_power_member_subclass" => SOME thm_power_member_subclass
     | "thm_singleton_is_set" => SOME thm_singleton_is_set
     | "thm_class_function_agreement" => SOME thm_class_function_agreement
@@ -320,6 +323,7 @@ struct
     | "thm_transitive_class_induction"  => SOME thm_3_71_transitive_class_induction
     | "thm_dunaev_first_projection"     => SOME thm_dunaev_first_projection
     | "thm_dunaev_second_projection"    => SOME thm_dunaev_second_projection
+    | "thm_dunaev_opair_injective" => SOME thm_dunaev_opair_injective
     | "thm_universe_inter_on_is_ordinal"  => SOME thm_step0_universe_inter_on_is_ordinal
     | "thm_omega_not_class_preuniverse" => SOME thm_omega_not_class_preuniverse
     | "thm_empty_limit_ordinal" => SOME thm_empty_limit_ordinal

@@ -9013,6 +9013,12 @@ val (
      th_On_proper,
      th_V_proper)
   end;
+(* [WHY] #8448: named where proved, so every later use cites them instead of copying the proof
+   (thm_dunaev_opair_injective alone had 16 uses, among them TypeFormerModels.pure_comps). *)
+val thm_dunaev_opair_injective = Thm.name_theorem "thm_dunaev_opair_injective" thm_dunaev_opair_injective;
+val thm_not_in_self = Thm.name_theorem "thm_not_in_self" thm_not_in_self;
+val thm_burali_forti_on_proper = Thm.name_theorem "thm_burali_forti_on_proper" thm_burali_forti_on_proper;
+val thm_v_is_proper_class = Thm.name_theorem "thm_v_is_proper_class" thm_v_is_proper_class;
 local
   open GlobVar SeqKitBase
   val a = EVar vA and b = EVar vB
