@@ -31,7 +31,7 @@ term theorem thm_membership_induction :
                          (H z (fst h)
                            (fn (y : Class) (hy : (In y z)) =>
                              (snd
-                               (thm_subset_member z (Kappa (fn (k : Class) => (P k))) (snd h) y hy)))))))))) x (typed (In x V) (typed (And (Set x) True) (hs, (fn (P : Prop) (h : P) => h)))))));
+                               (thm_subset_member z (Kappa (fn (k : Class) => (P k))) (snd h) y hy)))))))))) x (typed (In x V) (typed (And (Set x) True) (hs, thm_true))))));
 
 term theorem thm_no_class_in_itself :
   (Pi (x : Class) -> (Not (In x x)))
@@ -63,7 +63,7 @@ term theorem thm_universal_class_proper :
   := (typed (Proper V)
        (fn (h : (Set V)) =>
          (thm_no_class_in_itself V
-           (typed (In V V) (typed (And (Set V) True) (h, (fn (P : Prop) (h : P) => h)))))));
+           (typed (In V V) (typed (And (Set V) True) (h, thm_true))))));
 
 term theorem thm_minimal_member :
   (Pi (A : Class) (_ : (Exists Class (fn (x : Class) => (In x A)))) ->

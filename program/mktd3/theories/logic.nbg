@@ -60,6 +60,10 @@ term theorem thm_identity :
   (Pi (A : Prop) (_ : A) -> A)
   := (fn (A : Prop) (x : A) => x);
 
+term theorem thm_true :
+  True
+  := (fn (P : Prop) (h : P) => h);
+
 term theorem thm_modus_ponens :
   (Pi (A B : Prop) (_ : (Pi (_ : A) -> B)) (_ : A) -> B)
   := (fn (A : Prop) => (fn (B : Prop) (f : (Pi (_ : A) -> B)) (a : A) => (f a)));

@@ -80,9 +80,9 @@ term theorem thm_empty_limit_ordinal :
 
 term theorem thm_omega_nonempty_limit_ordinal :
   (NonemptyLimitOrd omega)
-  := ((thm_ord_omega, (snd (pst_ind_elim omega thm_omega_ind))),
+  := ((thm_ord_omega, thm_successor_in_omega),
        (fn (equal : (Id Class omega EmptySet)) =>
-         (dp_not_empty EmptySet omega (fst (pst_ind_elim omega thm_omega_ind)) equal)));
+         (dp_not_empty EmptySet omega thm_emptyset_in_omega equal)));
 
 term theorem thm_omega_not_class_preuniverse :
   (Not (ClassPreuniverse omega))
@@ -98,10 +98,10 @@ term theorem thm_omega_not_class_preuniverse :
                            (typed (Pi (x y : Class) (_ : (And (In x omega) (In y omega))) -> (In (UPair x y) omega))
                              (thm_class_preuniverse_pair_closed omega pre))
                            (SuccOrd EmptySet) (SuccOrd EmptySet)
-                           (((snd (pst_ind_elim omega thm_omega_ind)) EmptySet (fst (pst_ind_elim omega thm_omega_ind))),
-                             ((snd (pst_ind_elim omega thm_omega_ind)) EmptySet (fst (pst_ind_elim omega thm_omega_ind)))))) (thm_upair_left_in (SuccOrd EmptySet) (SuccOrd EmptySet)
+                           ((thm_successor_in_omega EmptySet thm_emptyset_in_omega),
+                             (thm_successor_in_omega EmptySet thm_emptyset_in_omega)))) (thm_upair_left_in (SuccOrd EmptySet) (SuccOrd EmptySet)
                        (ex_intro Class (fn (x : Class) => (In (SuccOrd EmptySet) x)) omega
-                         ((snd (pst_ind_elim omega thm_omega_ind)) EmptySet (fst (pst_ind_elim omega thm_omega_ind))))))
+                         (thm_successor_in_omega EmptySet thm_emptyset_in_omega))))
                    (ms_restrict dp_tag1 (SuccOrd EmptySet) EmptySet (thm_union_subset_right EmptySet dp_tag1)
                      (thm_singleton_self_in EmptySet pst_empty_set)))) (Id Class EmptySet (SuccOrd EmptySet)) (fn (h : (Id Class EmptySet (SuccOrd EmptySet))) => h) (fn (h : (Id Class EmptySet (SuccOrd EmptySet))) => h)))));
 

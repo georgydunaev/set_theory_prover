@@ -36,11 +36,11 @@ term theorem def_universal_class :
              (fn (hzX : (In z X)) =>
                (fst (typed (And (Set z) True) (eq_subst (fn (C : Class) => (In z C)) X V hEq hzX)))),
              (fn (hzSet : (Set z)) =>
-               (eq_subst (fn (C : Class) => (In z C)) V X (eq_sym X V hEq) (hzSet, (fn (P : Prop) (h : P) => h)))))),
+               (eq_subst (fn (C : Class) => (In z C)) V X (eq_sym X V hEq) (hzSet, thm_true))))),
          (fn (hChar : (Pi (z : Class) -> (Iff (In z X) (Set z)))) =>
            (axm_extensionality X V
              (fn (z : Class) =>
-               ((fn (_a : (In z X)) => (((fst (hChar z)) _a), (fn (P : Prop) (h : P) => h))),
+               ((fn (_a : (In z X)) => (((fst (hChar z)) _a), thm_true)),
                  (fn (_b : (In z V)) => ((snd (hChar z)) (fst (typed (And (Set z) True) _b))))))))));
 
 term theorem def_subclass :

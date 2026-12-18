@@ -72,7 +72,7 @@ Abbreviations, accepted (61)
   abbrevFm shrink_case
   abbrevFm shrink_relation
 
-Proved (388)
+Proved (391)
 
   thm_a01
   thm_a02
@@ -87,6 +87,7 @@ Proved (388)
   thm_a11
   thm_a12
   thm_identity
+  thm_true
   thm_modus_ponens
   thm_transitivity
   thm_and_comm
@@ -125,6 +126,8 @@ Proved (388)
   thm_cardinality_member_on
   thm_cardinality_member_below
   thm_omega_ind
+  thm_emptyset_in_omega
+  thm_successor_in_omega
   thm_tr_omega
   thm_ord_omega
   thm_omega_in_on

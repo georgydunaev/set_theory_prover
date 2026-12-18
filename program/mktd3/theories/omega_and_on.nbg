@@ -82,6 +82,14 @@ term theorem thm_omega_ind :
              (fn (Q : Class) (hIndQ : (Ind Q)) =>
                ((snd (pst_ind_elim Q hIndQ)) y ((fst (def_omega y)) hyInOmega Q hIndQ)))))));
 
+term theorem thm_emptyset_in_omega :
+  (In EmptySet omega)
+  := (fst (pst_ind_elim omega thm_omega_ind));
+
+term theorem thm_successor_in_omega :
+  (Pi (x : Class) (_ : (In x omega)) -> (In (SuccOrd x) omega))
+  := (snd (pst_ind_elim omega thm_omega_ind));
+
 term theorem thm_tr_omega :
   (Trans omega)
   := (pst_omega_trans_from_ind thm_omega_ind pst_omega_elements_trans);
@@ -138,7 +146,7 @@ term theorem thm_on_card :
                              (
                                (thm_cantor_diagonal_subset a% f%),
                                setA%)),
-                           (fn (P : Prop) (h : P) => h)))
+                           thm_true))
                        False
                        (fn (z% : Class) (output% : (And (In z% a%) (In (DOPair (cantor_diagonal a% f%) z%) f%))) =>
                          (thm_cantor_diagonal_not_value a% f% z% (fst output%) (snd output%)
