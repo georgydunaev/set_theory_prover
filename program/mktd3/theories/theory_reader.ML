@@ -192,25 +192,39 @@ struct
                    SOME n => (ignore (next ()); build w (List.tabulate (n, fn _ => term bound)))
                  | NONE => pairOrApp bound)
 
-      (* Pi (x : A) -> B, Sigma (x : A) * B, fn (x : A) => e; x is bound in the body *)
+      (* Pi (x : A) -> B, Sigma (x : A) * B, fn (x : A) => e; x is bound in the body.
+         [WHY] PLAN 11 step 4: written sources (.nbg term layer) also use the abbreviations
+         Pi (x y : A) (z : C) -> B, one binder per name, nested from the left; each type is read in
+         the scope of the names before its group. termToString prints one name per group. *)
       and binder bound (sep : Token) (mk : string * Term * Term -> Term) : Term =
         let
           val _ = next ()
-          val _ = expect LPar
-          val x = name ()
-          val _ = expect Colon
-          val a = term bound
-          val _ = expect RPar
+          fun names acc = case peek () of SOME (Word _) => names (name () :: acc) | _ => List.rev acc
+          fun groups bound acc =
+            if peek () = SOME LPar then
+              let
+                val _ = next ()
+                val xs = names []
+                val _ = if List.null xs then fail "a name" else ()
+                val _ = expect Colon
+                val a = term bound
+                val _ = expect RPar
+              in groups (List.rev xs @ bound) (acc @ List.map (fn x => (x, a)) xs) end
+            else (bound, acc)
+          val _ = if peek () = SOME LPar then () else fail (tokenText LPar)
+          val (inner, bs) = groups bound []
           val _ = expect sep
-          val b = term (x :: bound)
-        in mk (x, a, b) end
+          val b = term inner
+        in List.foldr (fn ((x, a), body) => mk (x, a, body)) b bs end
 
-      (* (e1, e2) or (e1 e2) *)
+      (* (e1, e2), or (e1 e2 ... en), the application nested from the left *)
       and pairOrApp bound : Term =
-        let val e1 = term bound
+        let
+          val e1 = term bound
+          fun apps f = if peek () = SOME RPar then f else apps (App (f, term bound))
         in
           if peek () = SOME Comma then (ignore (next ()); Pair (e1, term bound))
-          else App (e1, term bound)
+          else apps (App (e1, term bound))
         end
 
       (* theory : { Thm NAME : TERM := TERM ; } *)
@@ -242,4 +256,7 @@ struct
 
   (* One closed term, as printed by termToString. *)
   fun readTerm (text : string) : Term = #term (parser (tokenize text)) ()
+
+  (* One closed term from tokens already read (the .nbg term layer splits a declaration first). *)
+  fun readTokens (toks : Token vector) : Term = #term (parser toks) ()
 end;

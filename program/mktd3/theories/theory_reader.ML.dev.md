@@ -10,12 +10,13 @@ theory  ::= { "Thm" NAME ":" term ":=" term ";" }
 term    ::= NUM | WORD | "LargeType" NUM | "SmallType" NUM
           | "let" "val" NAME ":" term "=" term "in" term "end"
           | "(" inner ")"
-inner   ::= "Pi" "(" NAME ":" term ")" "->" term
-          | "Sigma" "(" NAME ":" term ")" "*" term
-          | "fn" "(" NAME ":" term ")" "=>" term
+inner   ::= "Pi" group { group } "->" term
+          | "Sigma" group { group } "*" term
+          | "fn" group { group } "=>" term
           | KEYWORD term ... term          (the arity of KEYWORD, TheoryReader.keywordArity)
           | term "," term                  (pair)
-          | term term                      (application)
+          | term term { term }             (application, nested from the left)
+group   ::= "(" NAME { NAME } ":" term ")"   (one binder per name, nested from the left)
 ```
 
 A word is `[A-Za-z0-9_'%]+`; a word of digits only is a number. A line that starts with `#` is a
@@ -32,4 +33,7 @@ the constant `Set` (the predicate "is a set").
   keyword or `Const`. The bound variable of `let` scopes over the body only, as in `termToString`.
 - The sort `TSet` is printed as `DependentSyntax.setSortWord`, the constant `Set` as `Set` (#8431).
   No library record uses `TSet`, so `check_theory_roundtrip.ML` also reads back one term of each.
+- The printer writes one name per group and two terms per application; the longer forms are
+  abbreviations for written sources (the `.nbg` term layer, PLAN 11 step 4), read as the nested
+  forms. A group's type is read in the scope of the names of the groups before it.
 - The reader is not trusted: it builds terms, and the kernel checks them.

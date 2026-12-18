@@ -1,0 +1,61 @@
+theory MKTD3;
+# The algebra of classes: union, intersection, complement, difference, power, big union and big
+# intersection. Equations are proved by extensionality; the searches classEquation and routine
+# return a proof term, which the kernel checks like any other.
+
+section "The algebra of classes";
+
+subsection "The lattice of classes";
+term theorem thm_inter_comm : Pi (A B : Class) -> (Id Class (BinInter A B) (BinInter B A)) by classEquation 3;
+term theorem thm_union_comm : Pi (A B : Class) -> (Id Class (BinUnion A B) (BinUnion B A)) by classEquation 3;
+term theorem thm_inter_assoc_eq : Pi (A B C : Class) -> (Id Class (BinInter (BinInter A B) C) (BinInter A (BinInter B C))) by classEquation 3;
+term theorem thm_union_assoc : Pi (A B C : Class) -> (Id Class (BinUnion (BinUnion A B) C) (BinUnion A (BinUnion B C))) by classEquation 3;
+term theorem thm_inter_idem : Pi (A : Class) -> (Id Class (BinInter A A) A) by classEquation 3;
+term theorem thm_union_idem : Pi (A : Class) -> (Id Class (BinUnion A A) A) by classEquation 3;
+term theorem thm_inter_absorbs_union : Pi (A B : Class) -> (Id Class (BinInter A (BinUnion A B)) A) by classEquation 3;
+term theorem thm_union_absorbs_inter : Pi (A B : Class) -> (Id Class (BinUnion A (BinInter A B)) A) by classEquation 3;
+term theorem thm_inter_distrib_union : Pi (A B C : Class) ->
+  (Id Class (BinInter A (BinUnion B C)) (BinUnion (BinInter A B) (BinInter A C))) by classEquation 3;
+term theorem thm_union_distrib_inter_eq : Pi (A B C : Class) ->
+  (Id Class (BinUnion A (BinInter B C)) (BinInter (BinUnion A B) (BinUnion A C))) by classEquation 3;
+term theorem thm_union_emptyset : Pi (A : Class) -> (Id Class (BinUnion A EmptySet) A) by classEquation 3;
+term theorem thm_inter_emptyset : Pi (A : Class) -> (Id Class (BinInter A EmptySet) EmptySet) by classEquation 3;
+term theorem thm_inter_universal_class : Pi (A : Class) -> (Id Class (BinInter A V) A) by classEquation 3;
+term theorem thm_union_universal_class : Pi (A : Class) -> (Id Class (BinUnion A V) V) by classEquation 3;
+
+subsection "Complement and difference";
+term theorem thm_complement_involutive : Pi (A : Class) -> (Id Class (Complement (Complement A)) A) by classEquation 3;
+term theorem thm_inter_complement : Pi (A : Class) -> (Id Class (BinInter A (Complement A)) EmptySet) by classEquation 3;
+term theorem thm_union_complement : Pi (A : Class) -> (Id Class (BinUnion A (Complement A)) V) by classEquation 3;
+term theorem thm_complement_union : Pi (A B : Class) ->
+  (Id Class (Complement (BinUnion A B)) (BinInter (Complement A) (Complement B))) by classEquation 3;
+term theorem thm_complement_inter : Pi (A B : Class) ->
+  (Id Class (Complement (BinInter A B)) (BinUnion (Complement A) (Complement B))) by classEquation 3;
+term theorem thm_complement_emptyset : (Id Class (Complement EmptySet) V) by classEquation 3;
+term theorem thm_complement_universal_class : (Id Class (Complement V) EmptySet) by classEquation 3;
+term theorem thm_difference_as_inter : Pi (A B : Class) -> (Id Class (Difference A B) (BinInter A (Complement B))) by classEquation 3;
+term theorem thm_difference_self : Pi (A : Class) -> (Id Class (Difference A A) EmptySet) by classEquation 3;
+term theorem thm_difference_union : Pi (A B C : Class) ->
+  (Id Class (Difference A (BinUnion B C)) (BinInter (Difference A B) (Difference A C))) by classEquation 3;
+term theorem thm_difference_inter : Pi (A B C : Class) ->
+  (Id Class (Difference A (BinInter B C)) (BinUnion (Difference A B) (Difference A C))) by classEquation 3;
+term theorem thm_union_difference : Pi (A B : Class) -> (Id Class (BinUnion (Difference A B) B) (BinUnion A B)) by classEquation 3;
+term theorem thm_inter_difference_disjoint : Pi (A B : Class) -> (Id Class (BinInter (Difference A B) B) EmptySet) by classEquation 3;
+
+subsection "Pairs";
+term theorem thm_upair_comm : Pi (A B : Class) -> (Id Class (UPair A B) (UPair B A)) by classEquation 3;
+
+subsection "The order by inclusion";
+term theorem thm_subset_inter : Pi (A B C : Class) ->
+  (Iff (Subset C (BinInter A B)) (Sigma (_ : (Subset C A)) * (Subset C B))) by routine 3;
+term theorem thm_union_subset : Pi (A B C : Class) ->
+  (Iff (Subset (BinUnion A B) C) (Sigma (_ : (Subset A C)) * (Subset B C))) by routine 3;
+term theorem thm_inter_monotone : Pi (A B C : Class) (_ : (Subset A B)) -> (Subset (BinInter A C) (BinInter B C)) by routine 3;
+term theorem thm_union_monotone : Pi (A B C : Class) (_ : (Subset A B)) -> (Subset (BinUnion A C) (BinUnion B C)) by routine 3;
+term theorem thm_complement_antitone : Pi (A B : Class) (_ : (Subset A B)) -> (Subset (Complement B) (Complement A)) by routine 3;
+term theorem thm_big_union_monotone : Pi (A B : Class) (_ : (Subset A B)) -> (Subset (Union A) (Union B)) by routine 4;
+term theorem thm_big_inter_antitone : Pi (A B : Class) (_ : (Subset A B)) -> (Subset (Inter B) (Inter A)) by routine 4;
+term theorem thm_member_subset_big_union : Pi (A x : Class) (_ : (In x A)) -> (Subset x (Union A)) by routine 3;
+term theorem thm_big_inter_subset_member : Pi (A x : Class) (_ : (In x A)) -> (Subset (Inter A) x) by routine 3;
+term theorem thm_power_monotone : Pi (A B : Class) (_ : (Subset A B)) -> (Subset (Power A) (Power B)) by routine 4;
+term theorem thm_big_union_least : Pi (A B : Class) (_ : (Pi (x : Class) (_ : (In x A)) -> (Subset x B))) -> (Subset (Union A) B) by routine 4;

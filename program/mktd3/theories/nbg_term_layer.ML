@@ -1,0 +1,224 @@
+(**
+  set_theory_prover/program/mktd3/theories/nbg_term_layer.ML
+  PLAN 11 step 4 (#8422): the term layer of .nbg files of the theory MKTD3. Declarations:
+      theory MKTD3;
+      use "file.nbg";
+      section "Name";   subsection "Name";
+      constant NAME : TERM;
+      term theorem NAME : TERM := TERM;
+      term theorem NAME : TERM by TACTIC DEPTH;
+  TERM is the concrete syntax of DependentSyntax.Term read by TheoryReader, with its abbreviations.
+  Comments: # to the end of the line, and (* ... *). Invariants: nbg_term_layer.ML.dev.md.
+
+  [WHY] Not trusted: it reads text and runs searches; every statement and proof it returns is
+  checked by DependentTypeChecker before it counts (checkEntries).
+  [WHY] Loaded after the MKTD3 library, because the tactics are the library's search procedures
+  (LibraryBase.routine, LibraryBase.classEquation).
+**)
+
+structure NbgTermLayer =
+struct
+  open DependentSyntax
+
+  exception TermLayerError of string
+
+  datatype Entry =
+      Section of int * string                 (* depth 1 = section, 2 = subsection *)
+    | Constant of string * Term
+    | Theorem of { name: string, statement: Term, proof: Term, file: string }
+
+  datatype ProofSource = ProofTokens of TheoryReader.Token vector | ByTactic of string * int
+
+  fun fail (file : string) (m : string) = raise TermLayerError (file ^ ": " ^ m)
+
+  (* The text without comments; a comment becomes one space, its newlines kept. *)
+  fun stripComments (file : string) (text : string) : string =
+    let
+      fun go [] acc = String.implode (List.rev acc)
+        | go (#"\"" :: cs) acc = str cs (#"\"" :: acc)
+        | go (#"#" :: cs) acc = go (lineEnd cs) (#" " :: acc)
+        | go (#"(" :: #"*" :: cs) acc = block cs (#" " :: acc)
+        | go (c :: cs) acc = go cs (c :: acc)
+      and str [] _ = fail file "unterminated string"
+        | str (#"\"" :: cs) acc = go cs (#"\"" :: acc)
+        | str (c :: cs) acc = str cs (c :: acc)
+      and lineEnd [] = []
+        | lineEnd (cs as #"\n" :: _) = cs
+        | lineEnd (_ :: cs) = lineEnd cs
+      and block [] _ = fail file "unterminated comment (* ... *)"
+        | block (#"*" :: #")" :: cs) acc = go cs acc
+        | block (#"\n" :: cs) acc = block cs (#"\n" :: acc)
+        | block (_ :: cs) acc = block cs acc
+    in go (String.explode text) [] end
+
+  (* The declarations, each without its ";". *)
+  fun declarations (file : string) (text : string) : string list =
+    let
+      fun trim s = Substring.string (Substring.dropr Char.isSpace (Substring.dropl Char.isSpace (Substring.full s)))
+      fun go [] cur acc =
+            if trim (String.implode (List.rev cur)) = "" then List.rev acc
+            else fail file ("the last declaration has no ';': " ^ trim (String.implode (List.rev cur)))
+        | go (#";" :: cs) cur acc = go cs [] (trim (String.implode (List.rev cur)) :: acc)
+        | go (c :: cs) cur acc = go cs (c :: cur) acc
+    in go (String.explode (stripComments file text)) [] [] end
+
+  fun firstWord (s : string) : string * string =
+    let
+      val ss = Substring.dropl Char.isSpace (Substring.full s)
+      val (w, rest) = Substring.splitl (not o Char.isSpace) ss
+    in (Substring.string w, Substring.string (Substring.dropl Char.isSpace rest)) end
+
+  fun quoted (file : string) (s : string) : string =
+    let val n = String.size s
+    in
+      if n >= 2 andalso String.sub (s, 0) = #"\"" andalso String.sub (s, n - 1) = #"\""
+      then String.substring (s, 1, n - 2)
+      else fail file ("expected a name in quotes, got " ^ s)
+    end
+
+  (* NAME : rest *)
+  fun nameAndRest (file : string) (s : string) : string * string =
+    let
+      val (n, rest) = firstWord s
+      val (c, rest2) = firstWord rest
+    in
+      if n = "" then fail file "expected a name"
+      else if c = ":" then (n, rest2)
+      else if String.isPrefix ":" c then (n, String.extract (rest, 1, NONE))
+      else fail file ("expected ':' after " ^ n)
+    end
+
+  (* The tokens of a statement and the rest after it: ":=" TERM, or "by" TACTIC DEPTH. *)
+  fun splitProof (file : string) (toks : TheoryReader.Token vector) =
+    let
+      val n = Vector.length toks
+      fun at i = Vector.sub (toks, i)
+      fun slice i j = VectorSlice.vector (VectorSlice.slice (toks, i, SOME (j - i)))
+      fun find i depth =
+        if i >= n then fail file "a theorem needs ':= PROOF' or 'by TACTIC DEPTH'"
+        else
+          case (at i, depth) of
+              (TheoryReader.LPar, _) => find (i + 1) (depth + 1)
+            | (TheoryReader.RPar, _) => find (i + 1) (depth - 1)
+            | (TheoryReader.Assign, 0) => (slice 0 i, ProofTokens (slice (i + 1) n))
+            | (TheoryReader.Word "by", 0) =>
+                (case (i + 3 = n, if i + 2 < n then SOME (at (i + 1), at (i + 2)) else NONE) of
+                     (true, SOME (TheoryReader.Word t, TheoryReader.Num d)) => (slice 0 i, ByTactic (t, d))
+                   | _ => fail file "expected 'by TACTIC DEPTH'")
+            | _ => find (i + 1) depth
+    in find 0 0 end
+    handle Subscript => fail file "malformed theorem"
+
+  (* [WHY] The statement decides the arguments of a search: classEquation takes the classes bound in
+     front of an equation Id Class lhs rhs, routine takes the whole statement as its goal. *)
+  fun runTactic (file : string) (name : string) (tactic : string) (depth : int) (statement : Term) : Term =
+    let
+      fun classBinders (Pi (x, TClass, body)) acc = classBinders body (x :: acc)
+        | classBinders t acc = (List.rev acc, t)
+    in
+      (case tactic of
+           "routine" => LibraryBase.routine depth statement
+         | "classEquation" =>
+             (case classBinders statement [] of
+                  (xs, Id (TClass, lhs, rhs)) => LibraryBase.classEquation depth xs lhs rhs
+                | _ => fail file (name ^ ": classEquation proves Pi (x ... : Class) -> (Id Class lhs rhs)"))
+         | _ => fail file (name ^ ": unknown tactic " ^ tactic ^ " (known: routine, classEquation)"))
+      handle Fail m => fail file (name ^ ": " ^ tactic ^ " " ^ Int.toString depth ^ " found no proof (" ^ m ^ ")")
+    end
+
+  (* [WHY] A statement or proof may leave out its outermost parentheses, as in
+     Pi (A : Class) -> T; tokens that are more than one term are read as if in parentheses. *)
+  fun readTermTokens (file : string) (what : string) (toks : TheoryReader.Token vector) : Term =
+    let
+      val n = Vector.length toks
+      fun items i depth count =
+        if i >= n then count
+        else
+          case Vector.sub (toks, i) of
+              TheoryReader.LPar => items (i + 1) (depth + 1) (if depth = 0 then count + 1 else count)
+            | TheoryReader.RPar => items (i + 1) (depth - 1) count
+            | _ => items (i + 1) depth (if depth = 0 then count + 1 else count)
+      val whole =
+        if items 0 0 0 > 1
+        then Vector.concat [Vector.fromList [TheoryReader.LPar], toks, Vector.fromList [TheoryReader.RPar]]
+        else toks
+    in
+      TheoryReader.readTokens whole
+      handle TheoryReader.TheoryReadError m => fail file (what ^ ": " ^ m)
+    end
+
+  fun dirOf (path : string) : string =
+    case List.rev (String.fields (fn c => c = #"/") path) of
+        _ :: rest => String.concatWith "/" (List.rev ("" :: rest))
+      | [] => ""
+
+  fun readFile (path : string) : string =
+    let val is = TextIO.openIn path
+    in TextIO.inputAll is before TextIO.closeIn is end
+    handle IO.Io _ => raise TermLayerError ("cannot read " ^ path)
+
+  (* The entries of a file and of the files it uses, in order; a used file is read once. *)
+  fun readEntries (path : string) : Entry list =
+    let
+      val seen = ref ([] : string list)
+      fun file (p : string) (including : string list) : Entry list =
+        if List.exists (fn q => q = p) including then raise TermLayerError ("'use' makes a cycle at " ^ p)
+        else if List.exists (fn q => q = p) (!seen) then []
+        else
+          let
+            val _ = seen := p :: !seen
+            val decls = declarations p (readFile p)
+            fun decl d =
+              case firstWord d of
+                  ("theory", "MKTD3") => []
+                | ("theory", other) => fail p ("the term layer is a part of theory MKTD3, not " ^ other)
+                | ("use", q) => file (dirOf p ^ quoted p q) (p :: including)
+                | ("section", q) => [Section (1, quoted p q)]
+                | ("subsection", q) => [Section (2, quoted p q)]
+                | ("constant", rest) =>
+                    let val (n, t) = nameAndRest p rest
+                    in [Constant (n, readTermTokens p n (TheoryReader.tokenize t handle TheoryReader.TheoryReadError m => fail p (n ^ ": " ^ m)))] end
+                | ("term", rest) =>
+                    (case firstWord rest of
+                         ("theorem", rest2) =>
+                           let
+                             val (n, body) = nameAndRest p rest2
+                             val toks = TheoryReader.tokenize body
+                               handle TheoryReader.TheoryReadError m => fail p (n ^ ": " ^ m)
+                             val (stToks, how) = splitProof p toks
+                             val st = readTermTokens p n stToks
+                             val pr =
+                               case how of
+                                   ProofTokens prToks => readTermTokens p (n ^ " (proof)") prToks
+                                 | ByTactic (t, depth) => runTactic p n t depth st
+                           in [Theorem { name = n, statement = st, proof = pr, file = p }] end
+                       | _ => fail p ("expected 'term theorem', got: term " ^ rest))
+                | (w, _) => fail p ("unknown declaration '" ^ w ^ "'")
+          in
+            case decls of
+                first :: rest =>
+                  (case firstWord first of
+                       ("theory", _) => List.concat (List.map decl decls)
+                     | _ => fail p "a .nbg file begins with its theory, as in 'theory MKTD3;'")
+              | [] => fail p "an empty file"
+          end
+    in file path [] end
+
+  (* Each theorem checked in the context start, the constants and the theorems before it.
+     Returns the theorems, or raises TermLayerError naming the first that fails. *)
+  fun checkEntries (start : DependentTypeChecker.Context) (entries : Entry list)
+        : { name: string, statement: Term, proof: Term, file: string } list =
+    let
+      fun go _ [] acc = List.rev acc
+        | go ctx (Section _ :: rest) acc = go ctx rest acc
+        | go ctx (Constant (n, ty) :: rest) acc =
+            (ignore (DependentTypeChecker.sortOf ctx ty)
+             handle DependentTypeChecker.TypeError m => raise TermLayerError ("constant " ^ n ^ ": " ^ m);
+             go (ctx @ [(n, ty)]) rest acc)
+        | go ctx (Theorem (th as { name, statement, proof, file }) :: rest) acc =
+            (ignore (DependentTypeChecker.sortOf ctx statement);
+             DependentTypeChecker.check ctx proof statement;
+             go (ctx @ [(name, statement)]) rest (th :: acc))
+            handle DependentTypeChecker.TypeError m => raise TermLayerError (file ^ ": " ^ name ^ ": " ^ m)
+    in go start entries [] end
+end;
