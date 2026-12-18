@@ -12,3 +12,23 @@ thm_dunaev_pair_fst_snd_eq (relations.nbg)
 thm_small_identity_by_large (round_trips.nbg)
   same statement as thm_small_identity (round_trips.nbg); its proof goes through LargeType 0, an
   example of cumulativity. Named in obelisk_cli.py (help text of a command).
+
+thm_dunaev_pr1_derived (dunaev_pairs.nbg)
+  same statement as thm_dunaev_pair_fst_beta (membership.nbg). Named in
+  program/mktd3/library/verified_theorems.ML (the derivation of pst_dunaev_pr1) and
+  program/shared/html/shared_theorems.ML (row thm_dunaev_first_projection).
+
+thm_dunaev_pr2_derived (dunaev_pairs.nbg)
+  same statement as thm_dunaev_pair_snd_beta (membership.nbg). Named in
+  program/mktd3/library/verified_theorems.ML (the derivation of pst_dunaev_pr2) and
+  program/shared/html/shared_theorems.ML (row thm_dunaev_second_projection).
+
+thm_inter_assoc (relations.nbg)
+  same statement as thm_inter_assoc_eq (class_algebra.nbg). Named in
+  program/shared/html/shared_theorems.ML (row inter_associative).
+
+thm_union_distrib_inter (relations.nbg)
+  same statement as thm_union_distrib_inter_eq (class_algebra.nbg). Named in
+  program/shared/html/shared_theorems.ML (row distributive_join) and program/mktd3/library/demo_types.ML.
+
+The generated list of all such groups: docs/generated/MKTD3_PROOF_REPETITIONS.txt, last section.

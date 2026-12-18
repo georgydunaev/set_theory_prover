@@ -1,39 +1,35 @@
 GENERATED FILE - DO NOT EDIT BY HAND. Generator: tools/repetitions.py
 The repeated patterns of the theory file build/MKTD3_THEORIES.obt (decision mktd3/no-repetition).
 
-Repeated patterns: 443
+Repeated patterns: 426
 (6 or more symbols, twice or more; the most text first)
 
-9 symbols, 20 occurrences: (fn (C : prop) => (fn (_ : (Forall (_ : (In z_1 B)) -> C)) => (fn (r : (Forall (_ : (In z_1 A)) -> C)) => (r h_3))))
-    in MKTD3_THEORIES.obt thm_union_comm (4), MKTD3_THEORIES.obt thm_union_assoc (4), MKTD3_THEORIES.obt thm_union_idem, MKTD3_THEORIES.obt thm_inter_absorbs_union, MKTD3_THEORIES.obt thm_union_distrib_inter_eq (2), MKTD3_THEORIES.obt thm_complement_union (2), MKTD3_THEORIES.obt thm_difference_union (2), MKTD3_THEORIES.obt thm_union_difference, MKTD3_THEORIES.obt thm_union_subset (2), MKTD3_THEORIES.obt thm_union_monotone
-13 symbols, 8 occurrences: (Exists (x : Class) -> (Exists (y : Class) -> (And (_ : (Id Class p (DOPair x y))) -> (And (_ : (In x (Dom A))) -> (In y (ValOf A x))))))
-    in MKTD3_THEORIES.obt PiGraph, MKTD3_THEORIES.obt pigraph_unfolded, MKTD3_THEORIES.obt thm_pigraph_empty_domain (3), MKTD3_THEORIES.obt thm_pigraph_intro (3)
-8 symbols, 11 occurrences: (And (_ : (In (DOPair (SuccOrd v) w) f)) -> (Forall (_ : (Id Class w n)) -> False))
-    in MKTD3_THEORIES.obt shrink_case, MKTD3_THEORIES.obt thm_omega_injection_shrinks (10)
-26 symbols, 4 occurrences: (fn (h_3 : (Id Class z_1 A)) => (pair _. (Forall (C : prop) -> (Forall (_ : (Forall (_ : (Id Class z_1 B)) -> C)) -> (Forall (_ : (Forall (_ : (Id Class z_1 A)) -> C)) -> C))) (fst h_2) (fn (C : prop) => (fn (_ : (Forall (_ : (Id Class z_1 B)) -> C)) => (fn (r : (Forall (_ : (Id Class z_1 A)) -> C)) => (r h_3))))))
-    in MKTD3_THEORIES.obt thm_upair_comm (4)
-7 symbols, 12 occurrences: (Exists (u : Class) -> (And (_ : (In (DOPair x u) R)) -> (In (DOPair u v) S)))
-    in MKTD3_THEORIES.obt thm_dunaev_rel_comp_assoc_proj (5), MKTD3_THEORIES.obt thm_card_less_eq_transitive (7)
+142 symbols, 2 occurrences: (fn (A : Class) => (fn (B : Class) => (fn (C : Class) => (((axm_extensionality (BinUnion A (BinInter B C))) (BinInter (BinUnion A B) (BinUnion A C))) (fn (z_1 : Class) => (pair _. (Forall (_ : (In z_1 (BinInter (BinUnion A B) (BinUnion A C)))) -> (In z_1 (BinUnion A (BinInter B C)))) (fn (h_2 : (In z_1 (BinUnion A (BinInter B C)))) => (((h_2 (In z_1 (BinInter (BinUnion A B) (BinUnion A C)))) (fn (h_3 : (In z_1 A)) => (pair _. (In z_1 (BinUnion A C)) (((thm_a06 (In z_1 A)) (In z_1 B)) h_3) (((thm_a06 (In z_1 A)) (In z_1 C)) h_3)))) (fn (h_4 : (In z_1 (BinInter B C))) => (pair _. (In z_1 (BinUnion A C)) (((thm_a07 (In z_1 A)) (In z_1 B)) (fst h_4)) (((thm_a07 (In z_1 A)) (In z_1 C)) (snd h_4)))))) (fn (h_9 : (In z_1 (BinInter (BinUnion A B) (BinUnion A C)))) => ((((fst h_9) (In z_1 (BinUnion A (BinInter B C)))) (fn (h_10 : (In z_1 A)) => ((((snd h_9) (In z_1 (BinUnion A (BinInter B C)))) (fn (h_12 : (In z_1 A)) => (((thm_a06 (In z_1 A)) (In z_1 (BinInter B C))) h_12))) (fn (_ : (In z_1 C)) => (((thm_a06 (In z_1 A)) (In z_1 (BinInter B C))) h_10))))) (fn (h_11 : (In z_1 B)) => ((((snd h_9) (In z_1 (BinUnion A (BinInter B C)))) (fn (h_14 : (In z_1 A)) => (((thm_a06 (In z_1 A)) (In z_1 (BinInter B C))) h_14))) (fn (h_15 : (In z_1 C)) => (((thm_a07 (In z_1 A)) (In z_1 (BinInter B C))) (pair _. (In z_1 C) h_11 h_15)))))))))))))
+    in MKTD3_THEORIES.obt thm_union_distrib_inter, MKTD3_THEORIES.obt thm_union_distrib_inter_eq
+138 symbols, 2 occurrences: (fn (C : Class) => (((axm_extensionality (BinUnion A (BinInter B C))) (BinInter (BinUnion A B) (BinUnion A C))) (fn (z_1 : Class) => (pair _. (Forall (_ : (In z_1 (BinInter (BinUnion A B) (BinUnion A C)))) -> (In z_1 (BinUnion A (BinInter B C)))) (fn (h_2 : (In z_1 (BinUnion A (BinInter B C)))) => (((h_2 (In z_1 (BinInter (BinUnion A B) (BinUnion A C)))) (fn (h_3 : (In z_1 A)) => (pair _. (In z_1 (BinUnion A C)) (((thm_a06 (In z_1 A)) (In z_1 B)) h_3) (((thm_a06 (In z_1 A)) (In z_1 C)) h_3)))) (fn (h_4 : (In z_1 (BinInter B C))) => (pair _. (In z_1 (BinUnion A C)) (((thm_a07 (In z_1 A)) (In z_1 B)) (fst h_4)) (((thm_a07 (In z_1 A)) (In z_1 C)) (snd h_4)))))) (fn (h_9 : (In z_1 (BinInter (BinUnion A B) (BinUnion A C)))) => ((((fst h_9) (In z_1 (BinUnion A (BinInter B C)))) (fn (h_10 : (In z_1 A)) => ((((snd h_9) (In z_1 (BinUnion A (BinInter B C)))) (fn (h_12 : (In z_1 A)) => (((thm_a06 (In z_1 A)) (In z_1 (BinInter B C))) h_12))) (fn (_ : (In z_1 C)) => (((thm_a06 (In z_1 A)) (In z_1 (BinInter B C))) h_10))))) (fn (h_11 : (In z_1 B)) => ((((snd h_9) (In z_1 (BinUnion A (BinInter B C)))) (fn (h_14 : (In z_1 A)) => (((thm_a06 (In z_1 A)) (In z_1 (BinInter B C))) h_14))) (fn (h_15 : (In z_1 C)) => (((thm_a07 (In z_1 A)) (In z_1 (BinInter B C))) (pair _. (In z_1 C) h_11 h_15)))))))))))
+    in MKTD3_THEORIES.obt thm_union_distrib_inter, MKTD3_THEORIES.obt thm_union_distrib_inter_eq
+8 symbols, 17 occurrences: (And (_ : (In (DOPair (SuccOrd v) w) f)) -> (Forall (_ : (Id Class w n)) -> False))
+    in MKTD3_THEORIES.obt shrink_case, MKTD3_THEORIES.obt thm_omega_injection_shrinks (16)
+127 symbols, 2 occurrences: (fn (z_1 : Class) => (pair _. (Forall (_ : (In z_1 (BinInter (BinUnion A B) (BinUnion A C)))) -> (In z_1 (BinUnion A (BinInter B C)))) (fn (h_2 : (In z_1 (BinUnion A (BinInter B C)))) => (((h_2 (In z_1 (BinInter (BinUnion A B) (BinUnion A C)))) (fn (h_3 : (In z_1 A)) => (pair _. (In z_1 (BinUnion A C)) (((thm_a06 (In z_1 A)) (In z_1 B)) h_3) (((thm_a06 (In z_1 A)) (In z_1 C)) h_3)))) (fn (h_4 : (In z_1 (BinInter B C))) => (pair _. (In z_1 (BinUnion A C)) (((thm_a07 (In z_1 A)) (In z_1 B)) (fst h_4)) (((thm_a07 (In z_1 A)) (In z_1 C)) (snd h_4)))))) (fn (h_9 : (In z_1 (BinInter (BinUnion A B) (BinUnion A C)))) => ((((fst h_9) (In z_1 (BinUnion A (BinInter B C)))) (fn (h_10 : (In z_1 A)) => ((((snd h_9) (In z_1 (BinUnion A (BinInter B C)))) (fn (h_12 : (In z_1 A)) => (((thm_a06 (In z_1 A)) (In z_1 (BinInter B C))) h_12))) (fn (_ : (In z_1 C)) => (((thm_a06 (In z_1 A)) (In z_1 (BinInter B C))) h_10))))) (fn (h_11 : (In z_1 B)) => ((((snd h_9) (In z_1 (BinUnion A (BinInter B C)))) (fn (h_14 : (In z_1 A)) => (((thm_a06 (In z_1 A)) (In z_1 (BinInter B C))) h_14))) (fn (h_15 : (In z_1 C)) => (((thm_a07 (In z_1 A)) (In z_1 (BinInter B C))) (pair _. (In z_1 C) h_11 h_15)))))))))
+    in MKTD3_THEORIES.obt thm_union_distrib_inter, MKTD3_THEORIES.obt thm_union_distrib_inter_eq
+7 symbols, 17 occurrences: (And (_ : (In (DOPair (SuccOrd v) n) f)) -> (In (DOPair EmptySet w) f))
+    in MKTD3_THEORIES.obt shrink_case, MKTD3_THEORIES.obt thm_omega_injection_shrinks (16)
+13 symbols, 9 occurrences: (Exists (x : Class) -> (Exists (y : Class) -> (And (_ : (Id Class p (DOPair x y))) -> (And (_ : (In x (Dom A))) -> (In y (ValOf A x))))))
+    in MKTD3_THEORIES.obt PiGraph, MKTD3_THEORIES.obt pigraph_unfolded, MKTD3_THEORIES.obt thm_pigraph_pairs, MKTD3_THEORIES.obt thm_pigraph_empty_domain (3), MKTD3_THEORIES.obt thm_pigraph_intro (3)
+17 symbols, 6 occurrences: (Forall (p : Class) -> (Forall (_ : (In p z)) -> (Exists (x : Class) -> (Exists (y : Class) -> (And (_ : (Id Class p (DOPair x y))) -> (And (_ : (In x (Dom A))) -> (In y (ValOf A x))))))))
+    in MKTD3_THEORIES.obt PiGraph, MKTD3_THEORIES.obt pigraph_unfolded, MKTD3_THEORIES.obt thm_pigraph_pairs, MKTD3_THEORIES.obt thm_pigraph_intro (3)
 7 symbols, 12 occurrences: (Forall (y : Class) -> (Forall (_ : (In y x)) -> (Forall (_ : (In y y)) -> False)))
     in MKTD3_THEORIES.obt thm_irreflexivity_from_well_founded_step (2), MKTD3_THEORIES.obt thm_no_class_in_itself, MKTD3_THEORIES.obt thm_no_two_cycle (3), MKTD3_THEORIES.obt thm_minimal_member (6)
-7 symbols, 11 occurrences: (And (_ : (In (DOPair (SuccOrd v) n) f)) -> (In (DOPair EmptySet w) f))
-    in MKTD3_THEORIES.obt shrink_case, MKTD3_THEORIES.obt thm_omega_injection_shrinks (10)
-17 symbols, 5 occurrences: (Forall (p : Class) -> (Forall (_ : (In p z)) -> (Exists (x : Class) -> (Exists (y : Class) -> (And (_ : (Id Class p (DOPair x y))) -> (And (_ : (In x (Dom A))) -> (In y (ValOf A x))))))))
-    in MKTD3_THEORIES.obt PiGraph, MKTD3_THEORIES.obt pigraph_unfolded, MKTD3_THEORIES.obt thm_pigraph_intro (3)
+9 symbols, 9 occurrences: (And (_ : (Id Class p (DOPair x y))) -> (And (_ : (In x (Dom A))) -> (In y (ValOf A x))))
+    in MKTD3_THEORIES.obt PiGraph, MKTD3_THEORIES.obt pigraph_unfolded, MKTD3_THEORIES.obt thm_pigraph_pairs, MKTD3_THEORIES.obt thm_pigraph_empty_domain (3), MKTD3_THEORIES.obt thm_pigraph_intro (3)
+6 symbols, 13 occurrences: (((thm_a06 (In z_1 A)) (In z_1 B)) h_3)
+    in MKTD3_THEORIES.obt thm_union_distrib_inter (2), MKTD3_THEORIES.obt thm_union_comm (2), MKTD3_THEORIES.obt thm_union_assoc (2), MKTD3_THEORIES.obt thm_union_idem, MKTD3_THEORIES.obt thm_inter_absorbs_union, MKTD3_THEORIES.obt thm_union_distrib_inter_eq (2), MKTD3_THEORIES.obt thm_complement_union, MKTD3_THEORIES.obt thm_difference_union, MKTD3_THEORIES.obt thm_union_subset
+68 symbols, 2 occurrences: (fn (h_9 : (In z_1 (BinInter (BinUnion A B) (BinUnion A C)))) => ((((fst h_9) (In z_1 (BinUnion A (BinInter B C)))) (fn (h_10 : (In z_1 A)) => ((((snd h_9) (In z_1 (BinUnion A (BinInter B C)))) (fn (h_12 : (In z_1 A)) => (((thm_a06 (In z_1 A)) (In z_1 (BinInter B C))) h_12))) (fn (_ : (In z_1 C)) => (((thm_a06 (In z_1 A)) (In z_1 (BinInter B C))) h_10))))) (fn (h_11 : (In z_1 B)) => ((((snd h_9) (In z_1 (BinUnion A (BinInter B C)))) (fn (h_14 : (In z_1 A)) => (((thm_a06 (In z_1 A)) (In z_1 (BinInter B C))) h_14))) (fn (h_15 : (In z_1 C)) => (((thm_a07 (In z_1 A)) (In z_1 (BinInter B C))) (pair _. (In z_1 C) h_11 h_15)))))))
+    in MKTD3_THEORIES.obt thm_union_distrib_inter, MKTD3_THEORIES.obt thm_union_distrib_inter_eq
 17 symbols, 5 occurrences: (Kappa (fn (p : Class) => (Exists (x : Class) -> (And (_ : (In x A)) -> (Exists (y : Class) -> (And (_ : (In y B)) -> (And (_ : (Id Class p (DOPair x y))) -> ((R x) y))))))))
     in MKTD3_THEORIES.obt relation_graph, MKTD3_THEORIES.obt thm_relation_graph_edge (2), MKTD3_THEORIES.obt thm_card_less_eq_by_relation (2)
-11 symbols, 7 occurrences: (fn (h_3 : (In z_1 A)) => (fn (C : prop) => (fn (_ : (Forall (_ : (In z_1 B)) -> C)) => (fn (r : (Forall (_ : (In z_1 A)) -> C)) => (r h_3)))))
-    in MKTD3_THEORIES.obt thm_union_comm (4), MKTD3_THEORIES.obt thm_union_idem, MKTD3_THEORIES.obt thm_union_difference, MKTD3_THEORIES.obt thm_union_monotone
-6 symbols, 12 occurrences: (Forall (y : Class) -> (Forall (_ : (In y (card_bounds K))) -> (In z y)))
-    in MKTD3_THEORIES.obt thm_cardinality_without_ordinal_bound (2), MKTD3_THEORIES.obt thm_cardinality_is_ordinal (2), MKTD3_THEORIES.obt thm_cardinality_monotone (2), MKTD3_THEORIES.obt thm_cardinality_is_least_bound (2), MKTD3_THEORIES.obt thm_initial_ordinal_is_cardinal (2), MKTD3_THEORIES.obt thm_cardinality_of_universe (2)
-21 symbols, 4 occurrences: (pair _. (Forall (B' : Class) -> (Forall (_ : (In B' b)) -> (Trans B'))) (((snd o) b) k) (fn (B' : Class) => (fn (hB' : (In B' b)) => (((snd o) B') (((((fst o) b) k) B') hB')))))
-    in MKTD3_THEORIES.obt ord_member, MKTD3_THEORIES.obt thm_member_of_ordinal, MKTD3_THEORIES.obt thm_ordinal_trichotomy (2)
-9 symbols, 8 occurrences: (And (_ : (Id Class p (DOPair x y))) -> (And (_ : (In x (Dom A))) -> (In y (ValOf A x))))
-    in MKTD3_THEORIES.obt PiGraph, MKTD3_THEORIES.obt pigraph_unfolded, MKTD3_THEORIES.obt thm_pigraph_empty_domain (3), MKTD3_THEORIES.obt thm_pigraph_intro (3)
 61 symbols, 2 occurrences: (Or (Or (And (_ : (Set (UPair EmptySet (Singleton EmptySet)))) -> (Id Class (TaggedElement z s) (UPair EmptySet (Singleton EmptySet)))) (And (_ : (Set (TaggedElement z s))) -> (Exists (a1 : Class) -> (And (_ : (In a1 A)) -> (Id Class (TaggedElement z s) (TaggedElement a1 (Singleton EmptySet))))))) (Or (And (_ : (Set (UPair EmptySet (UPair EmptySet (Singleton EmptySet))))) -> (Id Class (TaggedElement z s) (UPair EmptySet (UPair EmptySet (Singleton EmptySet))))) (And (_ : (Set (TaggedElement z s))) -> (Exists (a : Class) -> (And (_ : (In a B)) -> (Id Class (TaggedElement z s) (TaggedElement a (UPair EmptySet (Singleton EmptySet)))))))))
     in MKTD3_THEORIES.obt dp_projection (2)
-61 symbols, 2 occurrences: (fn (h_2 : (In z_1 (UPair A B))) => ((((snd h_2) (In z_1 (UPair B A))) (fn (h_3 : (Id Class z_1 A)) => (pair _. (Forall (C : prop) -> (Forall (_ : (Forall (_ : (Id Class z_1 B)) -> C)) -> (Forall (_ : (Forall (_ : (Id Class z_1 A)) -> C)) -> C))) (fst h_2) (fn (C : prop) => (fn (_ : (Forall (_ : (Id Class z_1 B)) -> C)) => (fn (r : (Forall (_ : (Id Class z_1 A)) -> C)) => (r h_3))))))) (fn (h_4 : (Id Class z_1 B)) => (pair _. (Forall (C : prop) -> (Forall (_ : (Forall (_ : (Id Class z_1 B)) -> C)) -> (Forall (_ : (Forall (_ : (Id Class z_1 A)) -> C)) -> C))) (fst h_2) (fn (C : prop) => (fn (l : (Forall (_ : (Id Class z_1 B)) -> C)) => (fn (_ : (Forall (_ : (Id Class z_1 A)) -> C)) => (l h_4))))))))
-    in MKTD3_THEORIES.obt thm_upair_comm (2)
 6 symbols, 11 occurrences: (And (_ : ((p1 x) A)) -> (Forall (_ : (p2 x)) -> False))
     in MKTD3_THEORIES.obt thm_or_both_cases_left (3), MKTD3_THEORIES.obt thm_xor_elim_left (4), MKTD3_THEORIES.obt thm_xor_elim_right (4)
 29 symbols, 3 occurrences: (And (_ : (Forall (p : Class) -> (Forall (_ : (In p z)) -> (Exists (x : Class) -> (Exists (y : Class) -> (And (_ : (Id Class p (DOPair x y))) -> (And (_ : (In x (Dom A))) -> (In y (ValOf A x))))))))) -> (And (_ : (Forall (x : Class) -> (Forall (_ : (In x (Dom A))) -> (Exists (y : Class) -> (In (DOPair x y) z))))) -> (Func z)))
@@ -42,60 +38,78 @@ Repeated patterns: 443
     in MKTD3_THEORIES.obt ClassMap, MKTD3_THEORIES.obt class_map_unfolded, MKTD3_THEORIES.obt def_class_map
 14 symbols, 5 occurrences: (Exists (x : Class) -> (And (_ : (In x A)) -> (Exists (y : Class) -> (And (_ : (In y B)) -> (And (_ : (Id Class p (DOPair x y))) -> ((R x) y))))))
     in MKTD3_THEORIES.obt relation_graph, MKTD3_THEORIES.obt thm_relation_graph_edge (2), MKTD3_THEORIES.obt thm_card_less_eq_by_relation (2)
+55 symbols, 2 occurrences: (fn (h_2 : (In z_1 (UPair A B))) => ((((snd h_2) (In z_1 (UPair B A))) (fn (h_3 : (Id Class z_1 A)) => (pair _. (Forall (C : prop) -> (Forall (_ : (Forall (_ : (Id Class z_1 B)) -> C)) -> (Forall (_ : (Forall (_ : (Id Class z_1 A)) -> C)) -> C))) (fst h_2) (((thm_a07 (Id Class z_1 B)) (Id Class z_1 A)) h_3)))) (fn (h_4 : (Id Class z_1 B)) => (pair _. (Forall (C : prop) -> (Forall (_ : (Forall (_ : (Id Class z_1 B)) -> C)) -> (Forall (_ : (Forall (_ : (Id Class z_1 A)) -> C)) -> C))) (fst h_2) (((thm_a06 (Id Class z_1 B)) (Id Class z_1 A)) h_4)))))
+    in MKTD3_THEORIES.obt thm_upair_comm (2)
 27 symbols, 3 occurrences: (And (_ : (Forall (x : Class) -> (Forall (_ : (In x (Dom F))) -> (Exists (x1 : Class) -> (In (DOPair x x1) EmptySet))))) -> (Forall (x : Class) -> (Forall (y : Class) -> (Forall (z : Class) -> (Forall (_ : (And (_ : (In (DOPair x y) EmptySet)) -> (In (DOPair x z) EmptySet))) -> (Id Class y z))))))
     in MKTD3_THEORIES.obt thm_pigraph_empty_domain (3)
+9 symbols, 7 occurrences: (fn (h_12 : (In z_1 A)) => (((thm_a06 (In z_1 A)) (In z_1 (BinInter B C))) h_12))
+    in MKTD3_THEORIES.obt thm_union_distrib_inter (3), MKTD3_THEORIES.obt thm_union_absorbs_inter, MKTD3_THEORIES.obt thm_union_distrib_inter_eq (3)
+51 symbols, 2 occurrences: (fn (A : Class) => (fn (B : Class) => (fn (C : Class) => (((axm_extensionality (BinInter (BinInter A B) C)) (BinInter A (BinInter B C))) (fn (z_1 : Class) => (pair _. (Forall (_ : (In z_1 (BinInter A (BinInter B C)))) -> (In z_1 (BinInter (BinInter A B) C))) (fn (h_2 : (In z_1 (BinInter (BinInter A B) C))) => (pair _. (In z_1 (BinInter B C)) (fst (fst h_2)) (pair _. (In z_1 C) (snd (fst h_2)) (snd h_2)))) (fn (h_3 : (In z_1 (BinInter A (BinInter B C)))) => (pair _. (In z_1 C) (pair _. (In z_1 B) (fst h_3) (fst (snd h_3))) (snd (snd h_3))))))))))
+    in MKTD3_THEORIES.obt thm_inter_assoc, MKTD3_THEORIES.obt thm_inter_assoc_eq
 10 symbols, 6 occurrences: (Forall (u : Class) -> (Forall (v : Class) -> (Forall (_ : (In u s)) -> (Forall (_ : (In v s)) -> (Id Class u v)))))
     in MKTD3_THEORIES.obt thm_semi_singleton_eq (2), MKTD3_THEORIES.obt thm_semi_singleton_subclass_proj (4)
+48 symbols, 2 occurrences: (fn (h_2 : (In z_1 (BinUnion A (BinInter B C)))) => (((h_2 (In z_1 (BinInter (BinUnion A B) (BinUnion A C)))) (fn (h_3 : (In z_1 A)) => (pair _. (In z_1 (BinUnion A C)) (((thm_a06 (In z_1 A)) (In z_1 B)) h_3) (((thm_a06 (In z_1 A)) (In z_1 C)) h_3)))) (fn (h_4 : (In z_1 (BinInter B C))) => (pair _. (In z_1 (BinUnion A C)) (((thm_a07 (In z_1 A)) (In z_1 B)) (fst h_4)) (((thm_a07 (In z_1 A)) (In z_1 C)) (snd h_4))))))
+    in MKTD3_THEORIES.obt thm_union_distrib_inter, MKTD3_THEORIES.obt thm_union_distrib_inter_eq
 16 symbols, 4 occurrences: (Forall (x : Class) -> (Forall (y : Class) -> (Forall (z : Class) -> (Forall (_ : (And (_ : (In (DOPair x y) EmptySet)) -> (In (DOPair x z) EmptySet))) -> (Id Class y z)))))
     in MKTD3_THEORIES.obt thm_pigraph_empty_domain (4)
+12 symbols, 5 occurrences: (((((thm_subset_member b) a) ((((thm_trans_member_subset a) b) (fst o)) k)) B') hB')
+    in MKTD3_THEORIES.obt thm_member_of_ordinal, MKTD3_THEORIES.obt thm_ordinal_trichotomy (2), MKTD3_THEORIES.obt thm_successor_least, MKTD3_THEORIES.obt thm_initial_ordinal_is_cardinal
 6 symbols, 9 occurrences: (And (_ : (Forall (_ : (Id Class C B)) -> False)) -> (In z C))
     in MKTD3_THEORIES.obt SubstVar, MKTD3_THEORIES.obt thm_reduced_var_subst_hit_and_miss (5), MKTD3_THEORIES.obt thm_reduced_var_subst_diagonal_eval, MKTD3_THEORIES.obt thm_reduced_var_subst_idempotent_self (2)
+6 symbols, 9 occurrences: (((thm_a07 (In z_1 B)) (In z_1 A)) h_3)
+    in MKTD3_THEORIES.obt thm_union_comm (2), MKTD3_THEORIES.obt thm_union_assoc (2), MKTD3_THEORIES.obt thm_complement_union, MKTD3_THEORIES.obt thm_difference_union, MKTD3_THEORIES.obt thm_union_difference, MKTD3_THEORIES.obt thm_union_subset, MKTD3_THEORIES.obt thm_union_monotone
+47 symbols, 2 occurrences: (fn (C : Class) => (((axm_extensionality (BinInter (BinInter A B) C)) (BinInter A (BinInter B C))) (fn (z_1 : Class) => (pair _. (Forall (_ : (In z_1 (BinInter A (BinInter B C)))) -> (In z_1 (BinInter (BinInter A B) C))) (fn (h_2 : (In z_1 (BinInter (BinInter A B) C))) => (pair _. (In z_1 (BinInter B C)) (fst (fst h_2)) (pair _. (In z_1 C) (snd (fst h_2)) (snd h_2)))) (fn (h_3 : (In z_1 (BinInter A (BinInter B C)))) => (pair _. (In z_1 C) (pair _. (In z_1 B) (fst h_3) (fst (snd h_3))) (snd (snd h_3))))))))
+    in MKTD3_THEORIES.obt thm_inter_assoc, MKTD3_THEORIES.obt thm_inter_assoc_eq
 46 symbols, 2 occurrences: (And (_ : (Forall (p : Class) -> (Forall (_ : (In p EmptySet)) -> (Exists (x : Class) -> (Exists (x1 : Class) -> (And (_ : (Id Class p (DOPair x x1))) -> (And (_ : (In x (Dom F))) -> (In x1 (ValOf F x))))))))) -> (And (_ : (Forall (x : Class) -> (Forall (_ : (In x (Dom F))) -> (Exists (x1 : Class) -> (In (DOPair x x1) EmptySet))))) -> (Forall (x : Class) -> (Forall (y : Class) -> (Forall (z : Class) -> (Forall (_ : (And (_ : (In (DOPair x y) EmptySet)) -> (In (DOPair x z) EmptySet))) -> (Id Class y z)))))))
     in MKTD3_THEORIES.obt thm_pigraph_empty_domain (2)
-46 symbols, 2 occurrences: ((fn (h_19 : (In z_1 A)) => (fn (h_20 : (Forall (_ : (In z_1 C)) -> False)) => (((fn (h_17 : (Set z_1)) => (fn (h_18 : (And (_ : (In z_1 A)) -> (Forall (_ : (In z_1 C)) -> False))) => ((fn (h_12 : (In z_1 (Difference A C))) => (h_11 (fn (C1 : prop) => (fn (_ : (Forall (_ : (In z_1 (Difference A B))) -> C1)) => (fn (r : (Forall (_ : (In z_1 (Difference A C))) -> C1)) => (r h_12)))))) (pair _. (And (_ : (In z_1 A)) -> (Forall (_ : (In z_1 C)) -> False)) h_17 h_18)))) (fst h_2)) (pair _. (Forall (_ : (In z_1 C)) -> False) h_19 h_20)))) (fst (snd h_2)))
-    in MKTD3_THEORIES.obt thm_difference_inter (2)
+15 symbols, 4 occurrences: (((snd h_9) (In z_1 (BinUnion A (BinInter B C)))) (fn (h_12 : (In z_1 A)) => (((thm_a06 (In z_1 A)) (In z_1 (BinInter B C))) h_12)))
+    in MKTD3_THEORIES.obt thm_union_distrib_inter (2), MKTD3_THEORIES.obt thm_union_distrib_inter_eq (2)
 9 symbols, 6 occurrences: (Forall (x : Class) -> (Forall (_ : (In x (Dom A))) -> (Exists (y : Class) -> (In (DOPair x y) z))))
     in MKTD3_THEORIES.obt PiGraph, MKTD3_THEORIES.obt pigraph_unfolded, MKTD3_THEORIES.obt thm_pigraph_intro (4)
+22 symbols, 3 occurrences: ((((((thm_func_unique f) ((((thm_class_map_func f) omega) (SuccOrd n)) (fst mf))) (SuccOrd x)) y) z) (pair _. (In (DOPair (SuccOrd x) z) f) (fst l1) (fst l2)))
+    in MKTD3_THEORIES.obt thm_omega_injection_shrinks (3)
 11 symbols, 5 occurrences: (And (_ : (Forall (X : Class) -> (Forall (_ : (p1 X)) -> (p2 X)))) -> (Forall (X : Class) -> (Forall (_ : (p2 X)) -> (p1 X))))
     in MKTD3_THEORIES.obt thm_forall_iff_split, MKTD3_THEORIES.obt thm_forall_iff_join (2), MKTD3_THEORIES.obt thm_forall_impl_and_intro (2)
+14 symbols, 4 occurrences: (Forall (x : Class) -> (Forall (y : Class) -> (Forall (z : Class) -> (Forall (_ : (And (_ : (In (DOPair x y) A)) -> (In (DOPair x z) A))) -> (Id Class y z)))))
+    in MKTD3_THEORIES.obt Func, MKTD3_THEORIES.obt def_relational_func, MKTD3_THEORIES.obt func_unfolded, MKTD3_THEORIES.obt thm_func_unique
 14 symbols, 4 occurrences: (Forall (x : Class) -> (Forall (y : Class) -> (Forall (z : Class) -> (Forall (_ : (And (_ : ((p1 x) y)) -> ((p1 y) z))) -> ((p1 x) z)))))
     in MKTD3_THEORIES.obt thm_transitive_common_upper_bound (2), MKTD3_THEORIES.obt thm_transitive_common_lower_bound (2)
 7 symbols, 7 occurrences: (Forall (_ : (In x (Dom A))) -> (Exists (y : Class) -> (In (DOPair x y) z)))
     in MKTD3_THEORIES.obt PiGraph, MKTD3_THEORIES.obt pigraph_unfolded, MKTD3_THEORIES.obt thm_pigraph_total, MKTD3_THEORIES.obt thm_pigraph_intro (4)
-6 symbols, 8 occurrences: (fst ((pst_ind_elim omega) thm_omega_ind))
-    in MKTD3_THEORIES.obt thm_omega_nonempty_limit_ordinal, MKTD3_THEORIES.obt thm_omega_not_class_preuniverse (3), MKTD3_THEORIES.obt thm_omega_injection_shrinks, MKTD3_THEORIES.obt thm_omega_not_card_less_eq_member (3)
-41 symbols, 2 occurrences: (fn (h_20 : (Forall (_ : (In z_1 C)) -> False)) => (((fn (h_17 : (Set z_1)) => (fn (h_18 : (And (_ : (In z_1 A)) -> (Forall (_ : (In z_1 C)) -> False))) => ((fn (h_12 : (In z_1 (Difference A C))) => (h_11 (fn (C1 : prop) => (fn (_ : (Forall (_ : (In z_1 (Difference A B))) -> C1)) => (fn (r : (Forall (_ : (In z_1 (Difference A C))) -> C1)) => (r h_12)))))) (pair _. (And (_ : (In z_1 A)) -> (Forall (_ : (In z_1 C)) -> False)) h_17 h_18)))) (fst h_2)) (pair _. (Forall (_ : (In z_1 C)) -> False) h_19 h_20)))
-    in MKTD3_THEORIES.obt thm_difference_inter (2)
+6 symbols, 8 occurrences: (Exists (s : Class) -> (And (_ : (In (DOPair B s) A)) -> (In z s)))
+    in MKTD3_THEORIES.obt ValOf, MKTD3_THEORIES.obt thm_family_value_eval (2), MKTD3_THEORIES.obt thm_value_of_graph_pair (5)
+6 symbols, 8 occurrences: (Forall (_ : (Exists (s : Class) -> (In (DOPair B s) A))) -> False)
+    in MKTD3_THEORIES.obt ValOf, MKTD3_THEORIES.obt thm_family_value_eval (2), MKTD3_THEORIES.obt thm_value_of_graph_pair (5)
 10 symbols, 5 occurrences: (Forall (C : prop) -> (Forall (_ : (Forall (_ : (Id Class z A)) -> C)) -> (Forall (_ : (Forall (_ : (Id Class z B)) -> C)) -> C)))
     in MKTD3_THEORIES.obt UPair, MKTD3_THEORIES.obt thm_upair_comm (4)
-10 symbols, 5 occurrences: (or_inr (In a a) (And (_ : (Set a)) -> (Id Class a a)) (pair _. (Id Class a a) h (refl a)))
-    in MKTD3_THEORIES.obt thm_member_of_successor, MKTD3_THEORIES.obt thm_successor_not_equal, MKTD3_THEORIES.obt thm_successor_injective (2), MKTD3_THEORIES.obt thm_union_of_successor
+10 symbols, 5 occurrences: (((thm_subset_member b) a) ((((thm_trans_member_subset a) b) (fst o)) k))
+    in MKTD3_THEORIES.obt thm_member_of_ordinal, MKTD3_THEORIES.obt thm_ordinal_trichotomy (2), MKTD3_THEORIES.obt thm_successor_least, MKTD3_THEORIES.obt thm_initial_ordinal_is_cardinal
 10 symbols, 5 occurrences: (Exists (y : Class) -> (And (_ : (In y B)) -> (And (_ : (Id Class p (DOPair x y))) -> ((R x) y))))
     in MKTD3_THEORIES.obt relation_graph, MKTD3_THEORIES.obt thm_relation_graph_edge (2), MKTD3_THEORIES.obt thm_card_less_eq_by_relation (2)
 10 symbols, 5 occurrences: (Kappa (fn (n1 : Class) => (And (_ : (In n1 omega)) -> (Forall (_ : (CardLessEq omega n1)) -> False))))
     in MKTD3_THEORIES.obt thm_omega_not_card_less_eq_member (5)
-8 symbols, 6 occurrences: (And (_ : (Set z)) -> (Forall (y : Class) -> (Forall (_ : (In y (card_bounds K))) -> (In z y))))
-    in MKTD3_THEORIES.obt thm_cardinality_without_ordinal_bound, MKTD3_THEORIES.obt thm_cardinality_is_ordinal, MKTD3_THEORIES.obt thm_cardinality_monotone, MKTD3_THEORIES.obt thm_cardinality_is_least_bound, MKTD3_THEORIES.obt thm_initial_ordinal_is_cardinal, MKTD3_THEORIES.obt thm_cardinality_of_universe
 13 symbols, 4 occurrences: (Forall (_ : (And (_ : (In B (Dom h))) -> (Id Class (Restrict g B) (Restrict h B)))) -> (Id Class (ValOf h B) (ValOf G (Restrict g B))))
     in MKTD3_THEORIES.obt thm_transfinite_approx_coherence_step (2), MKTD3_THEORIES.obt thm_transfinite_recursion_equation_step (2)
 19 symbols, 3 occurrences: (In (DOPair s t) (Kappa (fn (p : Class) => (Exists (x : Class) -> (And (_ : (In x A)) -> (Exists (y : Class) -> (And (_ : (In y B)) -> (And (_ : (Id Class p (DOPair x y))) -> ((R x) y)))))))))
     in MKTD3_THEORIES.obt thm_relation_graph_edge (2), MKTD3_THEORIES.obt thm_card_less_eq_by_relation
+37 symbols, 2 occurrences: (fn (z_1 : Class) => (pair _. (Forall (_ : (In z_1 (BinInter A (BinInter B C)))) -> (In z_1 (BinInter (BinInter A B) C))) (fn (h_2 : (In z_1 (BinInter (BinInter A B) C))) => (pair _. (In z_1 (BinInter B C)) (fst (fst h_2)) (pair _. (In z_1 C) (snd (fst h_2)) (snd h_2)))) (fn (h_3 : (In z_1 (BinInter A (BinInter B C)))) => (pair _. (In z_1 C) (pair _. (In z_1 B) (fst h_3) (fst (snd h_3))) (snd (snd h_3))))))
+    in MKTD3_THEORIES.obt thm_inter_assoc, MKTD3_THEORIES.obt thm_inter_assoc_eq
 18 symbols, 3 occurrences: (Forall (C : prop) -> (Forall (_ : (Forall (_ : (Exists (s : Class) -> (And (_ : (In (DOPair B s) A)) -> (In z s)))) -> C)) -> (Forall (_ : (Forall (_ : (Forall (_ : (Exists (s : Class) -> (In (DOPair B s) A))) -> False)) -> C)) -> C)))
     in MKTD3_THEORIES.obt ValOf, MKTD3_THEORIES.obt thm_value_of_graph_pair (2)
+12 symbols, 4 occurrences: (Forall (x : Class) -> (Forall (u : Class) -> (Forall (_ : (In (DOPair x d) f)) -> (Forall (_ : (In (DOPair u d) f)) -> (Id Class x u)))))
+    in MKTD3_THEORIES.obt thm_cantor_diagonal_not_value (2), MKTD3_THEORIES.obt injective_unfolded, MKTD3_THEORIES.obt thm_injective_unique
 12 symbols, 4 occurrences: (Forall (z : Class) -> (Forall (_ : (And (_ : (In (DOPair x y) EmptySet)) -> (In (DOPair x z) EmptySet))) -> (Id Class y z)))
     in MKTD3_THEORIES.obt thm_pigraph_empty_domain (4)
-12 symbols, 4 occurrences: (fn (h_5 : (In z_1 A)) => (fn (C : prop) => (fn (l : (Forall (_ : (In z_1 A)) -> C)) => (fn (_ : (Forall (_ : (In z_1 (BinInter A B))) -> C)) => (l h_5)))))
-    in MKTD3_THEORIES.obt thm_union_absorbs_inter, MKTD3_THEORIES.obt thm_union_distrib_inter_eq (3)
 9 symbols, 5 occurrences: (And (_ : (In x B)) -> (Exists (y : Class) -> (And (_ : (In y C)) -> (Id Class p (DOPair x y)))))
     in MKTD3_THEORIES.obt ClassMap, MKTD3_THEORIES.obt class_map_unfolded, MKTD3_THEORIES.obt def_class_map, MKTD3_THEORIES.obt thm_card_less_eq_by_relation (2)
+9 symbols, 5 occurrences: ((((thm_value_of_graph_pair f) u) y) (((thm_pigraph_func F) f) h))
+    in MKTD3_THEORIES.obt thm_pigraph_sub_pimodel, MKTD3_THEORIES.obt thm_pigraph_ext (4)
 6 symbols, 7 occurrences: (Forall (y : Class) -> (Forall (_ : (In y A)) -> (In (SuccOrd y) A)))
     in MKTD3_THEORIES.obt Ind, MKTD3_THEORIES.obt pst_ind_intro, MKTD3_THEORIES.obt pst_ind_elim, MKTD3_THEORIES.obt LimitOrd, MKTD3_THEORIES.obt thm_limit_ordinal_successor_closure_proj, MKTD3_THEORIES.obt def_limit_ordinal, MKTD3_THEORIES.obt thm_ordinal_successor_or_limit
-6 symbols, 7 occurrences: (And (_ : (In (DOPair w v) f)) -> (Forall (_ : (In v w)) -> False))
-    in MKTD3_THEORIES.obt cantor_diagonal, MKTD3_THEORIES.obt thm_on_card (3), MKTD3_THEORIES.obt thm_power_not_card_less_eq (3)
 6 symbols, 7 occurrences: (Forall (_ : (In u s)) -> (Forall (_ : (In v s)) -> (Id Class u v)))
     in MKTD3_THEORIES.obt thm_semi_singleton_eq (3), MKTD3_THEORIES.obt thm_semi_singleton_subclass_proj (4)
-6 symbols, 7 occurrences: (snd ((pst_ind_elim omega) thm_omega_ind))
-    in MKTD3_THEORIES.obt thm_omega_nonempty_limit_ordinal, MKTD3_THEORIES.obt thm_omega_not_class_preuniverse (3), MKTD3_THEORIES.obt thm_omega_injection_shrinks, MKTD3_THEORIES.obt thm_omega_not_card_less_eq_member (2)
+6 symbols, 7 occurrences: ((thm_a06 (In z_1 A)) (In z_1 (BinInter B C)))
+    in MKTD3_THEORIES.obt thm_union_distrib_inter (3), MKTD3_THEORIES.obt thm_union_absorbs_inter, MKTD3_THEORIES.obt thm_union_distrib_inter_eq (3)
 6 symbols, 7 occurrences: (Or (In a b) (Or (Id Class a b) (In b a)))
     in MKTD3_THEORIES.obt thm_ordinal_trichotomy (7)
 7 symbols, 6 occurrences: (Exists (y : Class) -> (And (_ : (In y C)) -> (Id Class p (DOPair x y))))
@@ -106,10 +120,10 @@ Repeated patterns: 443
     in MKTD3_THEORIES.obt IndexedUnionClosed, MKTD3_THEORIES.obt thm_indexed_union_closed_elim, MKTD3_THEORIES.obt def_indexed_union_closed
 33 symbols, 2 occurrences: (fn (hNoElts : (Forall (z : Class) -> (Forall (_ : (In z X)) -> False))) => (((axm_extensionality X) EmptySet) (fn (z : Class) => (pair _. (Forall (_ : (In z EmptySet)) -> (In z X)) (fn (hzX : (In z X)) => (false_elim (In z EmptySet) ((hNoElts z) hzX))) (fn (hzE : (In z EmptySet)) => (false_elim (In z X) ((pst_empty_no_elements z) hzE)))))))
     in MKTD3_THEORIES.obt def_empty_set, MKTD3_THEORIES.obt thm_empty_set_elim
+33 symbols, 2 occurrences: (((fst h_9) (In z_1 (BinUnion A (BinInter B C)))) (fn (h_10 : (In z_1 A)) => ((((snd h_9) (In z_1 (BinUnion A (BinInter B C)))) (fn (h_12 : (In z_1 A)) => (((thm_a06 (In z_1 A)) (In z_1 (BinInter B C))) h_12))) (fn (_ : (In z_1 C)) => (((thm_a06 (In z_1 A)) (In z_1 (BinInter B C))) h_10)))))
+    in MKTD3_THEORIES.obt thm_union_distrib_inter, MKTD3_THEORIES.obt thm_union_distrib_inter_eq
 33 symbols, 2 occurrences: (And (_ : (And (_ : (Forall (_ : (In B (Dom g))) -> (Id Class (ValOf g B) (ValOf G (Restrict g B))))) -> (Forall (_ : (And (_ : (In B (Dom h))) -> (Id Class (Restrict g B) (Restrict h B)))) -> (Id Class (ValOf h B) (ValOf G (Restrict g B)))))) -> (And (_ : (And (_ : (In B (Dom g))) -> (In B (Dom h)))) -> (Id Class (Restrict g B) (Restrict h B))))
     in MKTD3_THEORIES.obt thm_transfinite_approx_coherence_step (2)
-33 symbols, 2 occurrences: (((((thm_ordinal_subset_is_less_or_equal (SuccOrd a)) b) (pair _. (Ord (SuccOrd a)) ((pst_ord_succ_set a) (fst (ord_member b a (snd hb) h))) ((pst_ord_succ_ord a) (pair _. (Ord a) (fst (ord_member b a (snd hb) h)) (snd (ord_member b a (snd hb) h)))))) hb) ((((thm_successor_least a) b) (snd hb)) h))
-    in MKTD3_THEORIES.obt thm_successor_monotone, MKTD3_THEORIES.obt thm_ordinal_successor_or_limit
 11 symbols, 4 occurrences: (Exists (x : Class) -> (And (_ : (In x B)) -> (Exists (y : Class) -> (And (_ : (In y C)) -> (Id Class p (DOPair x y))))))
     in MKTD3_THEORIES.obt ClassMap, MKTD3_THEORIES.obt class_map_unfolded, MKTD3_THEORIES.obt def_class_map, MKTD3_THEORIES.obt thm_card_less_eq_by_relation
 11 symbols, 4 occurrences: (And (_ : (Forall (x : Class) -> (Forall (_ : (In x (Dom A))) -> (Exists (y : Class) -> (In (DOPair x y) z))))) -> (Func z))
@@ -118,54 +132,42 @@ Repeated patterns: 443
     in MKTD3_THEORIES.obt thm_treew_induction (4)
 11 symbols, 4 occurrences: (BranchWS A (s1 (inl Unit Unit Tt)) (s1 (inr Unit Unit Tt)))
     in MKTD3_THEORIES.obt thm_treews_induction (4)
-11 symbols, 4 occurrences: (fn (C : prop) => (fn (_ : (Forall (_ : (Id Class z_1 B)) -> C)) => (fn (r : (Forall (_ : (Id Class z_1 A)) -> C)) => (r h_3))))
-    in MKTD3_THEORIES.obt thm_upair_comm (4)
-32 symbols, 2 occurrences: ((fn (h_17 : (Set z_1)) => (fn (h_18 : (And (_ : (In z_1 A)) -> (Forall (_ : (In z_1 C)) -> False))) => ((fn (h_12 : (In z_1 (Difference A C))) => (h_11 (fn (C1 : prop) => (fn (_ : (Forall (_ : (In z_1 (Difference A B))) -> C1)) => (fn (r : (Forall (_ : (In z_1 (Difference A C))) -> C1)) => (r h_12)))))) (pair _. (And (_ : (In z_1 A)) -> (Forall (_ : (In z_1 C)) -> False)) h_17 h_18)))) (fst h_2))
-    in MKTD3_THEORIES.obt thm_difference_inter (2)
-8 symbols, 5 occurrences: (Exists (w : Class) -> (And (_ : (In (DOPair w v) f)) -> (Forall (_ : (In v w)) -> False)))
-    in MKTD3_THEORIES.obt cantor_diagonal, MKTD3_THEORIES.obt thm_on_card (2), MKTD3_THEORIES.obt thm_power_not_card_less_eq (2)
-8 symbols, 5 occurrences: ((((thm_value_of_graph_pair f) u) y) (snd (snd (snd h))))
-    in MKTD3_THEORIES.obt thm_pigraph_sub_pimodel, MKTD3_THEORIES.obt thm_pigraph_ext (4)
+11 symbols, 4 occurrences: ((thm_func_unique f) ((((thm_class_map_func f) omega) (SuccOrd n)) (fst mf)))
+    in MKTD3_THEORIES.obt thm_omega_injection_shrinks (4)
 31 symbols, 2 occurrences: (And (_ : (Set z)) -> (And (_ : (Forall (p : Class) -> (Forall (_ : (In p z)) -> (Exists (x : Class) -> (Exists (y : Class) -> (And (_ : (Id Class p (DOPair x y))) -> (And (_ : (In x (Dom A))) -> (In y (ValOf A x))))))))) -> (And (_ : (Forall (x : Class) -> (Forall (_ : (In x (Dom A))) -> (Exists (y : Class) -> (In (DOPair x y) z))))) -> (Func z))))
     in MKTD3_THEORIES.obt PiGraph, MKTD3_THEORIES.obt pigraph_unfolded
-31 symbols, 2 occurrences: (((snd h_2) (In z_1 (UPair B A))) (fn (h_3 : (Id Class z_1 A)) => (pair _. (Forall (C : prop) -> (Forall (_ : (Forall (_ : (Id Class z_1 B)) -> C)) -> (Forall (_ : (Forall (_ : (Id Class z_1 A)) -> C)) -> C))) (fst h_2) (fn (C : prop) => (fn (_ : (Forall (_ : (Id Class z_1 B)) -> C)) => (fn (r : (Forall (_ : (Id Class z_1 A)) -> C)) => (r h_3)))))))
-    in MKTD3_THEORIES.obt thm_upair_comm (2)
+31 symbols, 2 occurrences: (((((thm_successor_injective x) u) (((thm_member_is_set x) omega) (fst e1))) (((thm_member_is_set u) omega) (fst e2))) (((((((thm_injective_unique f) (snd mf)) y) (SuccOrd x)) (SuccOrd u)) (fst l1)) (fst l2)))
+    in MKTD3_THEORIES.obt thm_omega_injection_shrinks (2)
 30 symbols, 2 occurrences: (And (_ : (And (_ : (Forall (_ : (In A On)) -> (Id Class (ValOf F A) (ValOf G (Restrict F A))))) -> (Forall (_ : (And (_ : (In A On)) -> (Id Class (Restrict F A) (Restrict H A)))) -> (Id Class (ValOf H A) (ValOf G (Restrict F A)))))) -> (And (_ : (In A On)) -> (Id Class (Restrict F A) (Restrict H A))))
     in MKTD3_THEORIES.obt thm_transfinite_recursion_uniqueness_step (2)
-30 symbols, 2 occurrences: (fn (h_2 : (In z_1 (BinUnion A B))) => (((h_2 (In z_1 (BinUnion B A))) (fn (h_3 : (In z_1 A)) => (fn (C : prop) => (fn (_ : (Forall (_ : (In z_1 B)) -> C)) => (fn (r : (Forall (_ : (In z_1 A)) -> C)) => (r h_3)))))) (fn (h_4 : (In z_1 B)) => (fn (C : prop) => (fn (l : (Forall (_ : (In z_1 B)) -> C)) => (fn (_ : (Forall (_ : (In z_1 A)) -> C)) => (l h_4)))))))
-    in MKTD3_THEORIES.obt thm_union_comm (2)
 15 symbols, 3 occurrences: (Forall (p : Class) -> (Forall (_ : (In p A)) -> (Exists (x : Class) -> (And (_ : (In x B)) -> (Exists (y : Class) -> (And (_ : (In y C)) -> (Id Class p (DOPair x y))))))))
     in MKTD3_THEORIES.obt ClassMap, MKTD3_THEORIES.obt class_map_unfolded, MKTD3_THEORIES.obt def_class_map
-15 symbols, 3 occurrences: (((snd ((pst_ind_elim omega) thm_omega_ind)) EmptySet) (fst ((pst_ind_elim omega) thm_omega_ind)))
-    in MKTD3_THEORIES.obt thm_omega_not_class_preuniverse (3)
+10 symbols, 4 occurrences: (Forall (z : Class) -> (Forall (_ : (And (_ : (In (DOPair x y) A)) -> (In (DOPair x z) A))) -> (Id Class y z)))
+    in MKTD3_THEORIES.obt Func, MKTD3_THEORIES.obt def_relational_func, MKTD3_THEORIES.obt func_unfolded, MKTD3_THEORIES.obt thm_func_unique
+10 symbols, 4 occurrences: (Forall (x : Class) -> (Forall (_ : (In x B)) -> (Exists (y : Class) -> (And (_ : (In y C)) -> (In (DOPair x y) A)))))
+    in MKTD3_THEORIES.obt ClassMap, MKTD3_THEORIES.obt class_map_unfolded, MKTD3_THEORIES.obt def_class_map, MKTD3_THEORIES.obt thm_class_map_total
 10 symbols, 4 occurrences: (Forall (z : Class) -> (Forall (_ : (And (_ : ((p1 x) y)) -> ((p1 y) z))) -> ((p1 x) z)))
     in MKTD3_THEORIES.obt thm_transitive_common_upper_bound (2), MKTD3_THEORIES.obt thm_transitive_common_lower_bound (2)
 10 symbols, 4 occurrences: (Forall (x : Class) -> (Forall (_ : (In x (Dom F))) -> (Exists (x1 : Class) -> (In (DOPair x x1) EmptySet))))
     in MKTD3_THEORIES.obt thm_pigraph_empty_domain (4)
-10 symbols, 4 occurrences: (r (fn (C11 : prop) => (fn (l : (Forall (_ : (In z_1 B)) -> C11)) => (fn (_ : (Forall (_ : (In z_1 C)) -> C11)) => (l h_6)))))
-    in MKTD3_THEORIES.obt thm_union_assoc (4)
-10 symbols, 4 occurrences: (fn (hB' : (In B' b)) => (((snd o) B') (((((fst o) b) k) B') hB')))
-    in MKTD3_THEORIES.obt ord_member, MKTD3_THEORIES.obt thm_member_of_ordinal, MKTD3_THEORIES.obt thm_ordinal_trichotomy (2)
 6 symbols, 6 occurrences: (Forall (C : prop) -> (Forall (_ : (Forall (_ : A) -> C)) -> (Forall (_ : (Forall (_ : B) -> C)) -> C)))
     in MKTD3_THEORIES.obt Or, MKTD3_THEORIES.obt thm_a08 (2), MKTD3_THEORIES.obt thm_or_and_distrib_right, MKTD3_THEORIES.obt thm_and_or_distrib_left, MKTD3_THEORIES.obt def_or
-6 symbols, 6 occurrences: (Exists (s : Class) -> (And (_ : (In (DOPair B s) A)) -> (In z s)))
-    in MKTD3_THEORIES.obt ValOf, MKTD3_THEORIES.obt thm_family_value_eval, MKTD3_THEORIES.obt thm_value_of_graph_pair (4)
-6 symbols, 6 occurrences: (Forall (_ : (Exists (s : Class) -> (In (DOPair B s) A))) -> False)
-    in MKTD3_THEORIES.obt ValOf, MKTD3_THEORIES.obt thm_family_value_eval, MKTD3_THEORIES.obt thm_value_of_graph_pair (4)
 6 symbols, 6 occurrences: (And (_ : (p1 x)) -> (Forall (_ : ((p2 x) B)) -> False))
     in MKTD3_THEORIES.obt thm_xor_elim_left (3), MKTD3_THEORIES.obt thm_xor_elim_right (3)
-29 symbols, 2 occurrences: (false_elim (Id Class x u) (dp_not_empty x (SuccOrd x) (or_inr (In x x) (And (_ : (Set x)) -> (Id Class x x)) (pair _. (Id Class x x) (exists_intro x1. (In x x1) omega (fst e1)) (refl x))) ((((((snd mf) y) (SuccOrd x)) EmptySet) (fst l1)) (snd r2))))
-    in MKTD3_THEORIES.obt thm_omega_injection_shrinks (2)
-28 symbols, 2 occurrences: ((fn (h_15 : (Set z_1)) => (fn (h_16 : (Forall (_ : (In z_1 B)) -> False)) => ((fn (h_12 : (In z_1 (Complement B))) => (h_11 (fn (C : prop) => (fn (_ : (Forall (_ : (In z_1 (Complement A))) -> C)) => (fn (r : (Forall (_ : (In z_1 (Complement B))) -> C)) => (r h_12)))))) (pair _. (Forall (_ : (In z_1 B)) -> False) h_15 h_16)))) (fst h_2))
-    in MKTD3_THEORIES.obt thm_complement_inter (2)
-28 symbols, 2 occurrences: (fn (h_18 : (And (_ : (In z_1 A)) -> (Forall (_ : (In z_1 C)) -> False))) => ((fn (h_12 : (In z_1 (Difference A C))) => (h_11 (fn (C1 : prop) => (fn (_ : (Forall (_ : (In z_1 (Difference A B))) -> C1)) => (fn (r : (Forall (_ : (In z_1 (Difference A C))) -> C1)) => (r h_12)))))) (pair _. (And (_ : (In z_1 A)) -> (Forall (_ : (In z_1 C)) -> False)) h_17 h_18)))
-    in MKTD3_THEORIES.obt thm_difference_inter (2)
-14 symbols, 3 occurrences: (Forall (x : Class) -> (Forall (y : Class) -> (Forall (z : Class) -> (Forall (_ : (And (_ : (In (DOPair x y) A)) -> (In (DOPair x z) A))) -> (Id Class y z)))))
-    in MKTD3_THEORIES.obt Func, MKTD3_THEORIES.obt def_relational_func, MKTD3_THEORIES.obt func_unfolded
+6 symbols, 6 occurrences: ((((thm_trans_member_subset a) b) (fst o)) k)
+    in MKTD3_THEORIES.obt thm_member_of_ordinal, MKTD3_THEORIES.obt thm_ordinal_trichotomy (2), MKTD3_THEORIES.obt thm_ordinal_class_is_ordinal_or_on, MKTD3_THEORIES.obt thm_successor_least, MKTD3_THEORIES.obt thm_initial_ordinal_is_cardinal
+6 symbols, 6 occurrences: (((thm_member_is_set x) omega) (fst e1))
+    in MKTD3_THEORIES.obt thm_omega_injection_shrinks (6)
+29 symbols, 2 occurrences: (fn (h_11 : (In z_1 B)) => ((((snd h_9) (In z_1 (BinUnion A (BinInter B C)))) (fn (h_14 : (In z_1 A)) => (((thm_a06 (In z_1 A)) (In z_1 (BinInter B C))) h_14))) (fn (h_15 : (In z_1 C)) => (((thm_a07 (In z_1 A)) (In z_1 (BinInter B C))) (pair _. (In z_1 C) h_11 h_15)))))
+    in MKTD3_THEORIES.obt thm_union_distrib_inter, MKTD3_THEORIES.obt thm_union_distrib_inter_eq
+28 symbols, 2 occurrences: (((snd h_2) (In z_1 (UPair B A))) (fn (h_3 : (Id Class z_1 A)) => (pair _. (Forall (C : prop) -> (Forall (_ : (Forall (_ : (Id Class z_1 B)) -> C)) -> (Forall (_ : (Forall (_ : (Id Class z_1 A)) -> C)) -> C))) (fst h_2) (((thm_a07 (Id Class z_1 B)) (Id Class z_1 A)) h_3))))
+    in MKTD3_THEORIES.obt thm_upair_comm (2)
 14 symbols, 3 occurrences: (fn (w_b : Bool) => (sum_rec _. (TreeW A) a1. (s1 (inl Unit Unit Tt)) b1. (s1 (inr Unit Unit Tt)) w_b))
     in MKTD3_THEORIES.obt thm_treew_induction (3)
 14 symbols, 3 occurrences: (fn (w_b : Bool) => (sum_rec _. (TreeWS A) a1. (s1 (inl Unit Unit Tt)) b1. (s1 (inr Unit Unit Tt)) w_b))
     in MKTD3_THEORIES.obt thm_treews_induction (3)
+14 symbols, 3 occurrences: ((((thm_func_unique f) ((((thm_class_map_func f) omega) (SuccOrd n)) (fst mf))) (SuccOrd x)) y)
+    in MKTD3_THEORIES.obt thm_omega_injection_shrinks (3)
 7 symbols, 5 occurrences: ((fst (def_universal_class V)) (refl V))
     in MKTD3_THEORIES.obt thm_v_ind (3), MKTD3_THEORIES.obt thm_every_set_in_v, MKTD3_THEORIES.obt thm_in_v_is_set
 7 symbols, 5 occurrences: (Sigma (y : Class) * (And (_ : (In x (Dom F))) -> (In y (ValOf F x))))
@@ -180,12 +182,14 @@ Repeated patterns: 443
     in MKTD3_THEORIES.obt thm_ordinal_successor_or_limit (5)
 7 symbols, 5 occurrences: (And (_ : (Id Class (DOPair s t) (DOPair x x1))) -> ((R x) x1))
     in MKTD3_THEORIES.obt thm_relation_graph_edge (5)
+7 symbols, 5 occurrences: ((((thm_injective_unique f) (snd mf)) n) (SuccOrd x))
+    in MKTD3_THEORIES.obt thm_omega_injection_shrinks (5)
 7 symbols, 5 occurrences: (And (_ : (In n1 omega)) -> (Forall (_ : (CardLessEq omega n1)) -> False))
     in MKTD3_THEORIES.obt thm_omega_not_card_less_eq_member (5)
-27 symbols, 2 occurrences: (pair _. (And (_ : (In z_1 A)) -> (Forall (_ : (In z_1 B)) -> False)) (fst h_2) (pair _. (Forall (_ : (In z_1 B)) -> False) (fst (snd h_2)) (fn (h_3 : (In z_1 B)) => ((snd (snd h_2)) (fn (C1 : prop) => (fn (l : (Forall (_ : (In z_1 B)) -> C1)) => (fn (_ : (Forall (_ : (In z_1 C)) -> C1)) => (l h_3))))))))
-    in MKTD3_THEORIES.obt thm_difference_union (2)
-9 symbols, 4 occurrences: ((((((snd graph) z1) (cantor_diagonal a1 f)) s) (snd output)) (fst omits))
-    in MKTD3_THEORIES.obt thm_on_card (2), MKTD3_THEORIES.obt thm_power_not_card_less_eq (2)
+27 symbols, 2 occurrences: (false_elim (Id Class y z) ((snd l1) ((((((thm_func_unique f) ((((thm_class_map_func f) omega) (SuccOrd n)) (fst mf))) (SuccOrd x)) y) n) (pair _. (In (DOPair (SuccOrd x) n) f) (fst l1) (fst r2)))))
+    in MKTD3_THEORIES.obt thm_omega_injection_shrinks (2)
+27 symbols, 2 occurrences: (false_elim (Id Class x u) (dp_not_empty x (SuccOrd x) ((thm_member_of_successor x) (((thm_member_is_set x) omega) (fst e1))) (((((((thm_injective_unique f) (snd mf)) y) (SuccOrd x)) EmptySet) (fst l1)) (snd r2))))
+    in MKTD3_THEORIES.obt thm_omega_injection_shrinks (2)
 9 symbols, 4 occurrences: (Sigma (x : Class) * (Sigma (y : Class) * (And (_ : (In x (Dom F))) -> (In y (ValOf F x)))))
     in MKTD3_THEORIES.obt thm_sigma_family_model_dependent_pair_bridge (4)
 9 symbols, 4 occurrences: (Exists (b : Class) -> (And (_ : (p1 a)) -> (And (_ : ((p2 b) a)) -> ((p3 a) b))))
@@ -194,42 +198,42 @@ Repeated patterns: 443
     in MKTD3_THEORIES.obt thm_minimal_member (4)
 9 symbols, 4 occurrences: (And (_ : (In x1 B)) -> (And (_ : (Id Class (DOPair s t) (DOPair x x1))) -> ((R x) x1)))
     in MKTD3_THEORIES.obt thm_relation_graph_edge (4)
-26 symbols, 2 occurrences: ((h_12 (In z_1 (BinUnion (BinUnion A B) C))) (fn (h_13 : (In z_1 A)) => (fn (C1 : prop) => (fn (l : (Forall (_ : (In z_1 (BinUnion A B))) -> C1)) => (fn (_ : (Forall (_ : (In z_1 C)) -> C1)) => (l (fn (C2 : prop) => (fn (l1 : (Forall (_ : (In z_1 A)) -> C2)) => (fn (_ : (Forall (_ : (In z_1 B)) -> C2)) => (l1 h_13))))))))))
-    in MKTD3_THEORIES.obt thm_union_assoc (2)
 13 symbols, 3 occurrences: (Forall (_ : (And (_ : (In D A)) -> (And (_ : (ClassFunction F)) -> (And (_ : (Subset D (Dom F))) -> (Subset (Image F D) A))))) -> (In (Union (Image F D)) A))
     in MKTD3_THEORIES.obt IndexedUnionClosed, MKTD3_THEORIES.obt thm_indexed_union_closed_elim, MKTD3_THEORIES.obt def_indexed_union_closed
-13 symbols, 3 occurrences: (((((fst (fst mf)) (SuccOrd x)) y) z) (pair _. (In (DOPair (SuccOrd x) z) f) (fst l1) (fst l2)))
-    in MKTD3_THEORIES.obt thm_omega_injection_shrinks (3)
-25 symbols, 2 occurrences: (((thm_ordinal_subset_is_less_or_equal (SuccOrd a)) b) (pair _. (Ord (SuccOrd a)) ((pst_ord_succ_set a) (fst (ord_member b a (snd hb) h))) ((pst_ord_succ_ord a) (pair _. (Ord a) (fst (ord_member b a (snd hb) h)) (snd (ord_member b a (snd hb) h))))))
-    in MKTD3_THEORIES.obt thm_successor_monotone, MKTD3_THEORIES.obt thm_ordinal_successor_or_limit
+25 symbols, 2 occurrences: ((((snd h_9) (In z_1 (BinUnion A (BinInter B C)))) (fn (h_12 : (In z_1 A)) => (((thm_a06 (In z_1 A)) (In z_1 (BinInter B C))) h_12))) (fn (_ : (In z_1 C)) => (((thm_a06 (In z_1 A)) (In z_1 (BinInter B C))) h_10)))
+    in MKTD3_THEORIES.obt thm_union_distrib_inter, MKTD3_THEORIES.obt thm_union_distrib_inter_eq
 24 symbols, 2 occurrences: (And (_ : (And (_ : (Forall (_ : (In x U)) -> (In (SuccOrd (ValOf RankOp x)) kap))) -> (Forall (_ : (In x U)) -> (In x (ValOf Vstage (SuccOrd (ValOf RankOp x))))))) -> (Forall (_ : (And (_ : (In (SuccOrd (ValOf RankOp x)) kap)) -> (In x (ValOf Vstage (SuccOrd (ValOf RankOp x)))))) -> (In x (ValOf Vstage kap))))
     in MKTD3_THEORIES.obt thm_universe_sub_von_neumann_stage_rank_step (2)
 24 symbols, 2 occurrences: ((((pb (s1 (inl Unit Unit Tt))) (s1 (inr Unit Unit Tt))) (k (inl Unit Unit Tt))) (k (inr Unit Unit Tt)))
     in MKTD3_THEORIES.obt thm_treew_induction, MKTD3_THEORIES.obt thm_treews_induction
-24 symbols, 2 occurrences: (fn (h_16 : (Forall (_ : (In z_1 B)) -> False)) => ((fn (h_12 : (In z_1 (Complement B))) => (h_11 (fn (C : prop) => (fn (_ : (Forall (_ : (In z_1 (Complement A))) -> C)) => (fn (r : (Forall (_ : (In z_1 (Complement B))) -> C)) => (r h_12)))))) (pair _. (Forall (_ : (In z_1 B)) -> False) h_15 h_16)))
-    in MKTD3_THEORIES.obt thm_complement_inter (2)
-24 symbols, 2 occurrences: (((ihu x) hx) (pair _. (Forall (B' : Class) -> (Forall (_ : (In B' x)) -> (Trans B'))) (((snd ou) x) hx) (fn (B' : Class) => (fn (hB' : (In B' x)) => (((snd ou) B') (((((fst ou) x) hx) B') hB'))))))
-    in MKTD3_THEORIES.obt thm_ordinal_trichotomy (2)
-24 symbols, 2 occurrences: (((((thm_successor_injective x) u) (exists_intro x1. (In x x1) omega (fst e1))) (exists_intro x1. (In u x1) omega (fst e2))) ((((((snd mf) y) (SuccOrd x)) (SuccOrd u)) (fst l1)) (fst l2)))
-    in MKTD3_THEORIES.obt thm_omega_injection_shrinks (2)
+24 symbols, 2 occurrences: (fn (h_2 : (In z_1 (BinUnion A B))) => (((h_2 (In z_1 (BinUnion B A))) (fn (h_3 : (In z_1 A)) => (((thm_a07 (In z_1 B)) (In z_1 A)) h_3))) (fn (h_4 : (In z_1 B)) => (((thm_a06 (In z_1 B)) (In z_1 A)) h_4))))
+    in MKTD3_THEORIES.obt thm_union_comm (2)
 12 symbols, 3 occurrences: (And (_ : (Subset s A)) -> (Forall (u : Class) -> (Forall (v : Class) -> (Forall (_ : (In u s)) -> (Forall (_ : (In v s)) -> (Id Class u v))))))
     in MKTD3_THEORIES.obt thm_semi_singleton_subclass_proj (3)
 12 symbols, 3 occurrences: (((eq_sym a) x1) (fst (((((thm_dunaev_pair_injectivity a) b) x1) y1) (fst e2))))
     in MKTD3_THEORIES.obt thm_pigraph_value (2), MKTD3_THEORIES.obt thm_rel_converse_edge
-8 symbols, 4 occurrences: (fn (l : (Forall (_ : (In z_1 A)) -> C)) => (fn (_ : (Forall (_ : (In z_1 (BinInter A B))) -> C)) => (l h_5)))
-    in MKTD3_THEORIES.obt thm_union_absorbs_inter, MKTD3_THEORIES.obt thm_union_distrib_inter_eq (3)
+8 symbols, 4 occurrences: (Forall (_ : (In (DOPair x d) f)) -> (Forall (_ : (In (DOPair u d) f)) -> (Id Class x u)))
+    in MKTD3_THEORIES.obt thm_cantor_diagonal_not_value (2), MKTD3_THEORIES.obt injective_unfolded, MKTD3_THEORIES.obt thm_injective_unique
+8 symbols, 4 occurrences: (fn (h_3 : (In z_1 A)) => (((thm_a07 (In z_1 B)) (In z_1 A)) h_3))
+    in MKTD3_THEORIES.obt thm_union_comm (2), MKTD3_THEORIES.obt thm_union_difference, MKTD3_THEORIES.obt thm_union_monotone
 8 symbols, 4 occurrences: (((((thm_dunaev_pair_injectivity s) t) x) y) (fst (snd hy)))
     in MKTD3_THEORIES.obt thm_relation_graph_edge (4)
+6 symbols, 5 occurrences: (Forall (y : Class) -> (Forall (_ : (In y (card_bounds K))) -> (In z y)))
+    in MKTD3_THEORIES.obt thm_cardinality_member_intro (4), MKTD3_THEORIES.obt thm_cardinality_member_below
 6 symbols, 5 occurrences: (And (_ : (Id Class p (DOPair x y))) -> ((R x) y))
     in MKTD3_THEORIES.obt relation_graph, MKTD3_THEORIES.obt thm_relation_graph_edge (2), MKTD3_THEORIES.obt thm_card_less_eq_by_relation (2)
 6 symbols, 5 occurrences: (((((thm_relation_graph_edge A) B) R) x) y)
     in MKTD3_THEORIES.obt thm_card_less_eq_by_relation (5)
 6 symbols, 5 occurrences: (Exists (a : Class) -> (And (_ : (In a On)) -> (CardLessEq K a)))
     in MKTD3_THEORIES.obt thm_set_card_less_eq_some_ordinal, MKTD3_THEORIES.obt thm_cardinality_is_least_bound (2), MKTD3_THEORIES.obt thm_cardinality_idempotent (2)
+23 symbols, 2 occurrences: ((h_2 (In z_1 (BinInter (BinUnion A B) (BinUnion A C)))) (fn (h_3 : (In z_1 A)) => (pair _. (In z_1 (BinUnion A C)) (((thm_a06 (In z_1 A)) (In z_1 B)) h_3) (((thm_a06 (In z_1 A)) (In z_1 C)) h_3))))
+    in MKTD3_THEORIES.obt thm_union_distrib_inter, MKTD3_THEORIES.obt thm_union_distrib_inter_eq
+23 symbols, 2 occurrences: (fn (h_4 : (Id Class z_1 B)) => (pair _. (Forall (C : prop) -> (Forall (_ : (Forall (_ : (Id Class z_1 B)) -> C)) -> (Forall (_ : (Forall (_ : (Id Class z_1 A)) -> C)) -> C))) (fst h_2) (((thm_a06 (Id Class z_1 B)) (Id Class z_1 A)) h_4)))
+    in MKTD3_THEORIES.obt thm_upair_comm (2)
 22 symbols, 2 occurrences: (fn (z : Class) => (pair _. (Forall (_ : (In z EmptySet)) -> (In z X)) (fn (hzX : (In z X)) => (false_elim (In z EmptySet) ((hNoElts z) hzX))) (fn (hzE : (In z EmptySet)) => (false_elim (In z X) ((pst_empty_no_elements z) hzE)))))
     in MKTD3_THEORIES.obt def_empty_set, MKTD3_THEORIES.obt thm_empty_set_elim
-22 symbols, 2 occurrences: (fn (e : (In d (cantor_diagonal A f))) => (exists_elim w. hw. ((snd hw) (transport Class z. ((dp_in d) z) (cantor_diagonal A f) w ((((((snd mf) d) (cantor_diagonal A f)) w) (snd hd)) (fst hw)) e)) (snd (snd e))))
-    in MKTD3_THEORIES.obt thm_power_not_card_less_eq (2)
+22 symbols, 2 occurrences: (((((thm_ordinal_subset_is_less_or_equal (SuccOrd a)) b) ((thm_successor_is_ordinal a) ((((thm_ordinal_member_in_on b) a) (snd hb)) h))) hb) ((((thm_successor_least a) b) (snd hb)) h))
+    in MKTD3_THEORIES.obt thm_successor_monotone, MKTD3_THEORIES.obt thm_ordinal_successor_or_limit
 11 symbols, 3 occurrences: (Exists (a : Class) -> (Exists (b : Class) -> (And (_ : (p1 a)) -> (And (_ : ((p2 b) a)) -> ((p3 a) b)))))
     in MKTD3_THEORIES.obt thm_exists_exists_swap (3)
 11 symbols, 3 occurrences: (Forall (y : Class) -> (Forall (z : Class) -> (Forall (_ : (In x y)) -> (Forall (_ : (In y z)) -> (Forall (_ : (In z x)) -> False)))))
@@ -238,42 +242,30 @@ Repeated patterns: 443
     in MKTD3_THEORIES.obt thm_minimal_member (3)
 11 symbols, 3 occurrences: (Exists (x1 : Class) -> (And (_ : (In x1 B)) -> (And (_ : (Id Class (DOPair s t) (DOPair x x1))) -> ((R x) x1))))
     in MKTD3_THEORIES.obt thm_relation_graph_edge (3)
-21 symbols, 2 occurrences: (fn (inside : (In z1 (cantor_diagonal a1 f))) => (exists_elim s. omits. ((snd omits) (transport Class z2. (In z1 z2) (cantor_diagonal a1 f) s ((((((snd graph) z1) (cantor_diagonal a1 f)) s) (snd output)) (fst omits)) inside)) (snd (snd inside))))
-    in MKTD3_THEORIES.obt thm_on_card (2)
-21 symbols, 2 occurrences: (fn (h_6 : (In z_1 B)) => (fn (C1 : prop) => (fn (_ : (Forall (_ : (In z_1 A)) -> C1)) => (fn (r : (Forall (_ : (In z_1 (BinUnion B C))) -> C1)) => (r (fn (C11 : prop) => (fn (l : (Forall (_ : (In z_1 B)) -> C11)) => (fn (_ : (Forall (_ : (In z_1 C)) -> C11)) => (l h_6)))))))))
-    in MKTD3_THEORIES.obt thm_union_assoc (2)
 21 symbols, 2 occurrences: (Forall (C : prop) -> (Forall (_ : (Forall (_ : (And (_ : (In (DOPair (SuccOrd x) y) f)) -> (Forall (_ : (Id Class y n)) -> False))) -> C)) -> (Forall (_ : (Forall (_ : (And (_ : (In (DOPair (SuccOrd x) n) f)) -> (In (DOPair EmptySet y) f))) -> C)) -> C)))
     in MKTD3_THEORIES.obt thm_omega_injection_shrinks (2)
 7 symbols, 4 occurrences: (And (_ : (Forall (h : Phi) -> (T1 h))) -> (Forall (nh : (Forall (_ : Phi) -> False)) -> (T2 nh)))
     in MKTD3_THEORIES.obt thm_if_dep_true_branch (2), MKTD3_THEORIES.obt thm_if_dep_false_branch (2)
+7 symbols, 4 occurrences: (Exists (x : Class) -> (And (_ : (In (DOPair v x) f)) -> (In (DOPair x w) g)))
+    in MKTD3_THEORIES.obt rel_comp, MKTD3_THEORIES.obt thm_dunaev_rel_comp_assoc_proj (3)
 7 symbols, 4 occurrences: (And (_ : (In A On)) -> (Id Class (Restrict F A) (Restrict H A)))
     in MKTD3_THEORIES.obt thm_transfinite_recursion_uniqueness_step (4)
 7 symbols, 4 occurrences: (Sigma (x : Class) * (Sigma (y : Class) * (In (DOPair x y) (SigmaModel F))))
     in MKTD3_THEORIES.obt thm_sigma_family_model_dependent_pair_bridge (4)
-7 symbols, 4 occurrences: (pair _. True (exists_intro Y. (In z_1 Y) A h_3) (fn (P : prop) => (fn (h : P) => h)))
-    in MKTD3_THEORIES.obt thm_inter_universal_class, MKTD3_THEORIES.obt thm_union_universal_class, MKTD3_THEORIES.obt thm_union_complement, MKTD3_THEORIES.obt thm_class_card_less_eq_universal_class
 7 symbols, 4 occurrences: (Forall (_ : (Forall (y : Class) -> (Forall (_ : (In y x)) -> (P y)))) -> (P x))
     in MKTD3_THEORIES.obt thm_membership_induction (2), MKTD3_THEORIES.obt thm_transfinite_induction (2)
 7 symbols, 4 occurrences: (Forall (x : Class) -> (AtMostOne (fn (y : Class) => ((R x) y))))
     in MKTD3_THEORIES.obt thm_card_less_eq_by_relation (4)
 7 symbols, 4 occurrences: (fst (((((thm_relation_graph_edge A) B) R) x) y))
     in MKTD3_THEORIES.obt thm_card_less_eq_by_relation (4)
-20 symbols, 2 occurrences: (pair _. (Exists (v1 : Class) -> (And (_ : (In (DOPair u v1) S)) -> (In (DOPair v1 w) T))) (fst hu) (exists_intro x1. (And (_ : (In (DOPair u x1) S)) -> (In (DOPair x1 w) T)) v (pair _. (In (DOPair v w) T) (snd hu) (snd hv))))
-    in MKTD3_THEORIES.obt thm_dunaev_rel_comp_assoc_proj, MKTD3_THEORIES.obt thm_card_less_eq_transitive
-10 symbols, 3 occurrences: (Forall (z : Class) -> (Forall (_ : (And (_ : (In (DOPair x y) A)) -> (In (DOPair x z) A))) -> (Id Class y z)))
-    in MKTD3_THEORIES.obt Func, MKTD3_THEORIES.obt def_relational_func, MKTD3_THEORIES.obt func_unfolded
-10 symbols, 3 occurrences: (Forall (x : Class) -> (Forall (_ : (In x B)) -> (Exists (y : Class) -> (And (_ : (In y C)) -> (In (DOPair x y) A)))))
-    in MKTD3_THEORIES.obt ClassMap, MKTD3_THEORIES.obt class_map_unfolded, MKTD3_THEORIES.obt def_class_map
-10 symbols, 3 occurrences: (And (_ : (In v A)) -> (Exists (w : Class) -> (And (_ : (In (DOPair w v) f)) -> (Forall (_ : (In v w)) -> False))))
-    in MKTD3_THEORIES.obt cantor_diagonal, MKTD3_THEORIES.obt thm_on_card, MKTD3_THEORIES.obt thm_power_not_card_less_eq
-10 symbols, 3 occurrences: (fn (C1 : prop) => (fn (l : (Forall (_ : (In z_1 B)) -> C1)) => (fn (_ : (Forall (_ : (In z_1 C)) -> C1)) => (l (snd h_8)))))
-    in MKTD3_THEORIES.obt thm_inter_distrib_union (2), MKTD3_THEORIES.obt thm_union_distrib_inter_eq
-10 symbols, 3 occurrences: (fn (C : prop) => (fn (l : (Forall (_ : (In z_1 (Difference A B))) -> C)) => (fn (_ : (Forall (_ : (In z_1 B)) -> C)) => (l h_14))))
-    in MKTD3_THEORIES.obt thm_union_difference (3)
+20 symbols, 2 occurrences: (fn (h_4 : (In z_1 (BinInter B C))) => (pair _. (In z_1 (BinUnion A C)) (((thm_a07 (In z_1 A)) (In z_1 B)) (fst h_4)) (((thm_a07 (In z_1 A)) (In z_1 C)) (snd h_4))))
+    in MKTD3_THEORIES.obt thm_union_distrib_inter, MKTD3_THEORIES.obt thm_union_distrib_inter_eq
+20 symbols, 2 occurrences: (pair _. (Forall (C : prop) -> (Forall (_ : (Forall (_ : (Id Class z_1 B)) -> C)) -> (Forall (_ : (Forall (_ : (Id Class z_1 A)) -> C)) -> C))) (fst h_2) (((thm_a07 (Id Class z_1 B)) (Id Class z_1 A)) h_3))
+    in MKTD3_THEORIES.obt thm_upair_comm (2)
+10 symbols, 3 occurrences: (((((thm_value_of_graph_pair f) u) y) (((thm_pigraph_func F) f) h)) hy)
+    in MKTD3_THEORIES.obt thm_pigraph_sub_pimodel, MKTD3_THEORIES.obt thm_pigraph_ext (2)
 19 symbols, 2 occurrences: (Forall (B : (Pi (_ : A) -> (LargeType 0))) -> (Forall (f : (Pi (x : A) -> (B x))) -> (Forall (g : (Pi (x : A) -> (B x))) -> (Forall (_ : (Forall (x : A) -> (Id (B x) (f x) (g x)))) -> (Id (Pi (x : A) -> (B x)) f g)))))
     in MKTD3_THEORIES.obt pst_funext, MKTD3_THEORIES.obt pst_funext_small
-19 symbols, 2 occurrences: (fn (C1 : prop) => (fn (l : (Forall (_ : (In z_1 (BinUnion A B))) -> C1)) => (fn (_ : (Forall (_ : (In z_1 C)) -> C1)) => (l (fn (C2 : prop) => (fn (l1 : (Forall (_ : (In z_1 A)) -> C2)) => (fn (_ : (Forall (_ : (In z_1 B)) -> C2)) => (l1 h_13))))))))
-    in MKTD3_THEORIES.obt thm_union_assoc (2)
 18 symbols, 2 occurrences: (Forall (A : Class) -> (Forall (B : Class) -> (Forall (C : Class) -> (Forall (D : Class) -> (Forall (_ : (Id Class (DOPair A B) (DOPair C D))) -> (And (_ : (Id Class A C)) -> (Id Class B D)))))))
     in MKTD3_THEORIES.obt thm_dunaev_pair_injectivity, MKTD3_THEORIES.obt thm_dunaev_pair_fst_snd_eq
 18 symbols, 2 occurrences: (((eq_sym (ValOf F x)) y) (exists_elim i. hi. (transport Class z. (Id Class (ValOf F z) y) i x (((thm_singleton_elem_eq x) i) (fst hi)) (snd hi)) (snd hy)))
@@ -282,38 +274,32 @@ Repeated patterns: 443
     in MKTD3_THEORIES.obt thm_intensionality_via_singleton_witness (2)
 18 symbols, 2 occurrences: (Forall (A : (LargeType 0)) -> (Forall (l : (TreeW A)) -> (Forall (r : (TreeW A)) -> (Forall (l2 : (TreeW A)) -> (Forall (r2 : (TreeW A)) -> (Forall (_ : (Id (TreeW A) (BranchW A l r) (BranchW A l2 r2))) -> (Id (TreeW A) l l2)))))))
     in MKTD3_THEORIES.obt thm_treew_branch_inj_left, MKTD3_THEORIES.obt thm_treew_branch_inj_right
-18 symbols, 2 occurrences: (((snd h_9) (In z_1 (BinUnion A (BinInter B C)))) (fn (h_12 : (In z_1 A)) => (fn (C1 : prop) => (fn (l : (Forall (_ : (In z_1 A)) -> C1)) => (fn (_ : (Forall (_ : (In z_1 (BinInter B C))) -> C1)) => (l h_12))))))
-    in MKTD3_THEORIES.obt thm_union_distrib_inter_eq (2)
-18 symbols, 2 occurrences: (pair _. (Forall (_ : (In z_1 A)) -> False) (fst h_2) (fn (h_3 : (In z_1 A)) => ((snd h_2) (fn (C : prop) => (fn (l : (Forall (_ : (In z_1 A)) -> C)) => (fn (_ : (Forall (_ : (In z_1 B)) -> C)) => (l h_3)))))))
-    in MKTD3_THEORIES.obt thm_complement_union (2)
-18 symbols, 2 occurrences: (fn (z_5 : Class) => (fn (h_6 : (In z_5 A_1)) => ((fn (h_7 : (In z_5 A_1)) => ((h_4 z_5) (fn (C : prop) => (fn (l : (Forall (_ : (In z_5 A_1)) -> C)) => (fn (_ : (Forall (_ : (In z_5 B_2)) -> C)) => (l h_7)))))) h_6)))
-    in MKTD3_THEORIES.obt thm_union_subset (2)
-18 symbols, 2 occurrences: (false_elim (Id Class y z) ((snd l1) (((((fst (fst mf)) (SuccOrd x)) y) n) (pair _. (In (DOPair (SuccOrd x) n) f) (fst l1) (fst r2)))))
-    in MKTD3_THEORIES.obt thm_omega_injection_shrinks (2)
 9 symbols, 3 occurrences: (And (_ : (In EmptySet A)) -> (Forall (y : Class) -> (Forall (_ : (In y A)) -> (In (SuccOrd y) A))))
     in MKTD3_THEORIES.obt Ind, MKTD3_THEORIES.obt pst_ind_intro, MKTD3_THEORIES.obt pst_ind_elim
 9 symbols, 3 occurrences: (And (_ : (Trans A)) -> (And (_ : (Hereditary A)) -> (And (_ : (Powerful A)) -> (And (_ : (Pairful A)) -> (Tight A)))))
     in MKTD3_THEORIES.obt ClassPreuniverse, MKTD3_THEORIES.obt preuniverse_unfolded, MKTD3_THEORIES.obt def_class_preuniverse
-9 symbols, 3 occurrences: ((snd (((def_binary_union A) B) z)) (or_inl (In z A) (In z B) hz))
-    in MKTD3_THEORIES.obt thm_union_subset_left, MKTD3_THEORIES.obt thm_union_distrib_inter (2)
-9 symbols, 3 occurrences: (((((thm_value_of_graph_pair f) u) y) (snd (snd (snd h)))) hy)
-    in MKTD3_THEORIES.obt thm_pigraph_sub_pimodel, MKTD3_THEORIES.obt thm_pigraph_ext (2)
-9 symbols, 3 occurrences: (fn (h_3 : (In z_1 A)) => (pair _. True (exists_intro Y. (In z_1 Y) A h_3) (fn (P : prop) => (fn (h : P) => h))))
-    in MKTD3_THEORIES.obt thm_union_universal_class, MKTD3_THEORIES.obt thm_union_complement, MKTD3_THEORIES.obt thm_class_card_less_eq_universal_class
+9 symbols, 3 occurrences: (pair _. True (((thm_member_is_set z_1) A) h_3) (fn (P : prop) => (fn (h : P) => h)))
+    in MKTD3_THEORIES.obt thm_inter_universal_class, MKTD3_THEORIES.obt thm_union_universal_class, MKTD3_THEORIES.obt thm_union_complement
 9 symbols, 3 occurrences: (Forall (_ : (In b On)) -> (Or (In a b) (Or (Id Class a b) (In b a))))
     in MKTD3_THEORIES.obt thm_ordinal_trichotomy (3)
 9 symbols, 3 occurrences: (Or (Exists (b : Class) -> (And (_ : (In b a)) -> (Id Class a (SuccOrd b)))) (LimitOrd a))
     in MKTD3_THEORIES.obt thm_ordinal_successor_or_limit (3)
-6 symbols, 4 occurrences: ((fst (((def_binary_inter A) B) z)) hz)
-    in MKTD3_THEORIES.obt thm_inter_subset_left, MKTD3_THEORIES.obt thm_inter_subset_right, MKTD3_THEORIES.obt thm_union_distrib_inter (2)
-6 symbols, 4 occurrences: (((def_binary_inter (BinUnion A B)) (BinUnion A C)) z)
-    in MKTD3_THEORIES.obt thm_union_distrib_inter (4)
+9 symbols, 3 occurrences: (((((thm_injective_unique f) (snd mf)) n) (SuccOrd x)) EmptySet)
+    in MKTD3_THEORIES.obt thm_omega_injection_shrinks (3)
+6 symbols, 4 occurrences: (Exists (y : Class) -> (And (_ : (In y C)) -> (In (DOPair x y) A)))
+    in MKTD3_THEORIES.obt ClassMap, MKTD3_THEORIES.obt class_map_unfolded, MKTD3_THEORIES.obt def_class_map, MKTD3_THEORIES.obt thm_class_map_total
+6 symbols, 4 occurrences: (And (_ : (In (DOPair w v) f)) -> (Forall (_ : (In v w)) -> False))
+    in MKTD3_THEORIES.obt cantor_diagonal, MKTD3_THEORIES.obt thm_cantor_diagonal_not_value (3)
 6 symbols, 4 occurrences: (Forall (D : Class) -> (Forall (_ : (Subset D C1)) -> (In (Union D) C1)))
     in MKTD3_THEORIES.obt thm_union_in_inter_of_union_closed (4)
 6 symbols, 4 occurrences: (Forall (f : Class) -> (Forall (_ : (In f Pos)) -> (In (ValOf Pt f) Pos)))
     in MKTD3_THEORIES.obt thm_closed_under_composite_value (4)
 6 symbols, 4 occurrences: (UPair EmptySet (UPair EmptySet (Singleton EmptySet)))
     in MKTD3_THEORIES.obt dp_projection (4)
+6 symbols, 4 occurrences: ((((thm_ordinal_member_in_on a) b) (snd h)) k)
+    in MKTD3_THEORIES.obt thm_ordinals_transitive, MKTD3_THEORIES.obt thm_transfinite_induction, MKTD3_THEORIES.obt thm_successor_monotone, MKTD3_THEORIES.obt thm_ordinal_successor_or_limit
+6 symbols, 4 occurrences: (((thm_class_map_func f) omega) (SuccOrd n))
+    in MKTD3_THEORIES.obt thm_omega_injection_shrinks (4)
 17 symbols, 2 occurrences: (And (_ : (Forall (X : Class) -> (Forall (_ : (In X U)) -> (In (Power X) U)))) -> (Forall (X : Class) -> (Forall (Y : Class) -> (Forall (_ : (And (_ : (In X U)) -> (In Y U))) -> (In (DOPair X Y) U)))))
     in MKTD3_THEORIES.obt thm_universe_power_pair_closure (2)
 17 symbols, 2 occurrences: (And (_ : (And (_ : (Subset B C1)) -> (Subset B C2))) -> (And (_ : (Forall (D : Class) -> (Forall (_ : (Subset D C1)) -> (In (Union D) C1)))) -> (Forall (D : Class) -> (Forall (_ : (Subset D C2)) -> (In (Union D) C2)))))
@@ -324,16 +310,10 @@ Repeated patterns: 443
     in MKTD3_THEORIES.obt thm_sigma_family_model_dependent_pair_bridge (2)
 17 symbols, 2 occurrences: (And (_ : (Set (UPair EmptySet (UPair EmptySet (Singleton EmptySet))))) -> (Id Class (TaggedElement z s) (UPair EmptySet (UPair EmptySet (Singleton EmptySet)))))
     in MKTD3_THEORIES.obt dp_projection (2)
-17 symbols, 2 occurrences: (fn (_ : (Forall (_ : (In z_1 A)) -> C1)) => (fn (r : (Forall (_ : (In z_1 (BinUnion B C))) -> C1)) => (r (fn (C11 : prop) => (fn (l : (Forall (_ : (In z_1 B)) -> C11)) => (fn (_ : (Forall (_ : (In z_1 C)) -> C11)) => (l h_6)))))))
-    in MKTD3_THEORIES.obt thm_union_assoc (2)
-17 symbols, 2 occurrences: (fn (h_8 : (In z_1 (BinInter A B))) => (pair _. (In z_1 (BinUnion B C)) (fst h_8) (fn (C1 : prop) => (fn (l : (Forall (_ : (In z_1 B)) -> C1)) => (fn (_ : (Forall (_ : (In z_1 C)) -> C1)) => (l (snd h_8)))))))
-    in MKTD3_THEORIES.obt thm_inter_distrib_union (2)
+17 symbols, 2 occurrences: (fn (c4 : (In v x)) => (false_elim (In x v) (noVU (((((thm_subset_member x) u) ((((thm_trans_member_subset u) x) (fst ou)) hx)) v) c4))))
+    in MKTD3_THEORIES.obt thm_ordinal_trichotomy (2)
 16 symbols, 2 occurrences: (Forall (_ : (In p EmptySet)) -> (Exists (x : Class) -> (Exists (x1 : Class) -> (And (_ : (Id Class p (DOPair x x1))) -> (And (_ : (In x (Dom F))) -> (In x1 (ValOf F x)))))))
     in MKTD3_THEORIES.obt thm_pigraph_empty_domain (2)
-16 symbols, 2 occurrences: (fn (h_3 : (In z_1 B)) => (fn (C1 : prop) => (fn (l : (Forall (_ : (In z_1 (BinInter A B))) -> C1)) => (fn (_ : (Forall (_ : (In z_1 (BinInter A C))) -> C1)) => (l (pair _. (In z_1 B) (fst h_2) h_3))))))
-    in MKTD3_THEORIES.obt thm_inter_distrib_union (2)
-16 symbols, 2 occurrences: ((snd hw) (transport Class z. ((dp_in d) z) (cantor_diagonal A f) w ((((((snd mf) d) (cantor_diagonal A f)) w) (snd hd)) (fst hw)) e))
-    in MKTD3_THEORIES.obt thm_power_not_card_less_eq (2)
 16 symbols, 2 occurrences: (Forall (k : Class) -> (Forall (_ : (In k On)) -> (Forall (_ : (Card k)) -> (Forall (_ : (Forall (j : Class) -> (Forall (_ : (In j k)) -> (Forall (_ : (Card j)) -> (P j))))) -> (P k)))))
     in MKTD3_THEORIES.obt thm_cardinal_induction (2)
 8 symbols, 3 occurrences: (Forall (A : Class) -> (Forall (B : Class) -> (Id Class (DunaevPr1 (DOPair A B)) A)))
@@ -346,16 +326,20 @@ Repeated patterns: 443
     in MKTD3_THEORIES.obt def_empty_set, MKTD3_THEORIES.obt thm_emptyset_is_subclass, MKTD3_THEORIES.obt thm_empty_set_elim
 8 symbols, 3 occurrences: (((fst (def_universal_class V)) (refl V)) y)
     in MKTD3_THEORIES.obt thm_v_ind, MKTD3_THEORIES.obt thm_every_set_in_v, MKTD3_THEORIES.obt thm_in_v_is_set
+8 symbols, 3 occurrences: (Exists (w : Class) -> (And (_ : (In (DOPair w v) f)) -> (Forall (_ : (In v w)) -> False)))
+    in MKTD3_THEORIES.obt cantor_diagonal, MKTD3_THEORIES.obt thm_cantor_diagonal_not_value (2)
+8 symbols, 3 occurrences: (Forall (y : Class) -> (Forall (_ : (In y omega)) -> (In (SuccOrd y) omega)))
+    in MKTD3_THEORIES.obt thm_omega_ind, MKTD3_THEORIES.obt thm_successor_in_omega, MKTD3_THEORIES.obt thm_omega_nonempty_limit_ordinal
 8 symbols, 3 occurrences: (Forall (a : Class) -> (Forall (_ : (In a On)) -> (In (SuccOrd a) On)))
-    in MKTD3_THEORIES.obt thm_on_ind (2), MKTD3_THEORIES.obt thm_successor_is_ordinal
+    in MKTD3_THEORIES.obt thm_successor_is_ordinal, MKTD3_THEORIES.obt thm_on_ind (2)
 8 symbols, 3 occurrences: (fn (hDiff : (And (_ : ((p1 x) A)) -> (Forall (_ : (p2 x)) -> False))) => (fst hDiff))
     in MKTD3_THEORIES.obt thm_or_both_cases_left, MKTD3_THEORIES.obt thm_xor_elim_left, MKTD3_THEORIES.obt thm_xor_elim_right
-8 symbols, 3 occurrences: (pair _. (And (_ : (In y On)) -> (CardLessEq K y)) (fst hy) (pair _. (CardLessEq K y) hy le))
-    in MKTD3_THEORIES.obt thm_cardinality_is_ordinal, MKTD3_THEORIES.obt thm_cardinality_below_ordinal_bound, MKTD3_THEORIES.obt thm_cardinality_is_least_bound
+8 symbols, 3 occurrences: (fn (h_4 : (In z_1 B)) => (((thm_a06 (In z_1 B)) (In z_1 A)) h_4))
+    in MKTD3_THEORIES.obt thm_union_comm (2), MKTD3_THEORIES.obt thm_union_idem
 8 symbols, 3 occurrences: ((thm_set_card_less_eq_own_cardinality (Power a)) ((axm_exponent a) (fst ha)))
     in MKTD3_THEORIES.obt thm_cardinals_unbounded (3)
-15 symbols, 2 occurrences: ((snd omits) (transport Class z2. (In z1 z2) (cantor_diagonal a1 f) s ((((((snd graph) z1) (cantor_diagonal a1 f)) s) (snd output)) (fst omits)) inside))
-    in MKTD3_THEORIES.obt thm_on_card (2)
+15 symbols, 2 occurrences: (pair _. (In z_1 (BinUnion A C)) (((thm_a06 (In z_1 A)) (In z_1 B)) h_3) (((thm_a06 (In z_1 A)) (In z_1 C)) h_3))
+    in MKTD3_THEORIES.obt thm_union_distrib_inter, MKTD3_THEORIES.obt thm_union_distrib_inter_eq
 15 symbols, 2 occurrences: (And (_ : (Forall (f : Class) -> (Forall (_ : (In f Pos)) -> (In (ValOf Pt f) Pos)))) -> (And (_ : (Forall (f : Class) -> (Forall (_ : (In f Pos)) -> (In (ValOf Vpot f) Pos)))) -> (In u Pos)))
     in MKTD3_THEORIES.obt thm_closed_under_composite_value (2)
 15 symbols, 2 occurrences: (And (_ : (Forall (x : Class) -> (Forall (y : Class) -> (Forall (_ : (And (_ : (In x A)) -> (In (DOPair x y) R))) -> (In y A))))) -> (Forall (x : Class) -> (In (DOPair x x) R)))
@@ -364,50 +348,40 @@ Repeated patterns: 443
     in MKTD3_THEORIES.obt thm_universe_inter_on_limit_irreflexivity_step (2)
 15 symbols, 2 occurrences: (And (_ : (Forall (X : Class) -> (Forall (_ : (And (_ : (p1 X)) -> (p2 X))) -> (p3 X)))) -> (Forall (X : Class) -> (Forall (_ : (p4 X)) -> (And (_ : (p1 X)) -> (p2 X)))))
     in MKTD3_THEORIES.obt thm_forall_impl_trans_through_and (2)
+15 symbols, 2 occurrences: (((eq_sym (ValOf f u)) y) (((((thm_value_of_graph_pair f) u) y) (((thm_pigraph_func F) f) h)) hy))
+    in MKTD3_THEORIES.obt thm_pigraph_sub_pimodel, MKTD3_THEORIES.obt thm_pigraph_ext
+15 symbols, 2 occurrences: (((((thm_value_of_graph_pair f) x) y) (((thm_pigraph_func F) f) hf)) (transport Class z. (In z f) p (DOPair x y) (fst e2) hp))
+    in MKTD3_THEORIES.obt thm_pigraph_ext (2)
 15 symbols, 2 occurrences: (And (_ : (Set (TaggedElement z s))) -> (Exists (a : Class) -> (And (_ : (In a B)) -> (Id Class (TaggedElement z s) (TaggedElement a (UPair EmptySet (Singleton EmptySet)))))))
     in MKTD3_THEORIES.obt dp_projection (2)
 15 symbols, 2 occurrences: (ms_restrict dp_tag1 (SuccOrd EmptySet) EmptySet ((thm_union_subset_right EmptySet) dp_tag1) ((thm_singleton_self_in EmptySet) pst_empty_set))
     in MKTD3_THEORIES.obt thm_omega_not_class_preuniverse (2)
-15 symbols, 2 occurrences: ((h_2 (In z_1 (BinUnion B A))) (fn (h_3 : (In z_1 A)) => (fn (C : prop) => (fn (_ : (Forall (_ : (In z_1 B)) -> C)) => (fn (r : (Forall (_ : (In z_1 A)) -> C)) => (r h_3))))))
-    in MKTD3_THEORIES.obt thm_union_comm (2)
-15 symbols, 2 occurrences: (fn (h_12 : (In z_1 (Complement B))) => (h_11 (fn (C : prop) => (fn (_ : (Forall (_ : (In z_1 (Complement A))) -> C)) => (fn (r : (Forall (_ : (In z_1 (Complement B))) -> C)) => (r h_12))))))
-    in MKTD3_THEORIES.obt thm_complement_inter (2)
-15 symbols, 2 occurrences: (fn (h_12 : (In z_1 (Difference A C))) => (h_11 (fn (C1 : prop) => (fn (_ : (Forall (_ : (In z_1 (Difference A B))) -> C1)) => (fn (r : (Forall (_ : (In z_1 (Difference A C))) -> C1)) => (r h_12))))))
-    in MKTD3_THEORIES.obt thm_difference_inter (2)
+15 symbols, 2 occurrences: ((h_2 (In z_1 V)) (fn (h_3 : (In z_1 A)) => (pair _. True (((thm_member_is_set z_1) A) h_3) (fn (P : prop) => (fn (h : P) => h)))))
+    in MKTD3_THEORIES.obt thm_union_universal_class, MKTD3_THEORIES.obt thm_union_complement
+15 symbols, 2 occurrences: (fn (hz : (In z (CardOf A))) => (((((thm_subset_member (CardOf A)) (CardOf B)) (((thm_cardinality_monotone A) B) h)) z) hz))
+    in MKTD3_THEORIES.obt thm_equinumerous_classes_same_cardinality (2)
 14 symbols, 2 occurrences: (BinUnion (Singleton (UPair EmptySet B)) (Kappa (fn (z : Class) => (Exists (a : Class) -> (And (_ : (In a A)) -> (Id Class z (TaggedElement a B)))))))
     in MKTD3_THEORIES.obt Mark, MKTD3_THEORIES.obt def_mark
 14 symbols, 2 occurrences: (Forall (C : Class) -> (Forall (D : Class) -> (Forall (_ : (Id Class (DOPair A B) (DOPair C D))) -> (And (_ : (Id Class A C)) -> (Id Class B D)))))
     in MKTD3_THEORIES.obt thm_dunaev_pair_injectivity, MKTD3_THEORIES.obt thm_dunaev_pair_fst_snd_eq
-14 symbols, 2 occurrences: ((fst (((def_binary_inter A) B) z)) (fst ((fst (((def_binary_inter (BinInter A B)) C) z)) h)))
-    in MKTD3_THEORIES.obt thm_inter_assoc (2)
-14 symbols, 2 occurrences: ((fst (((def_binary_inter B) C) z)) (snd ((fst (((def_binary_inter A) (BinInter B C)) z)) h)))
-    in MKTD3_THEORIES.obt thm_inter_assoc (2)
+14 symbols, 2 occurrences: (fn (h_2 : (In z_1 (BinInter (BinInter A B) C))) => (pair _. (In z_1 (BinInter B C)) (fst (fst h_2)) (pair _. (In z_1 C) (snd (fst h_2)) (snd h_2))))
+    in MKTD3_THEORIES.obt thm_inter_assoc, MKTD3_THEORIES.obt thm_inter_assoc_eq
 14 symbols, 2 occurrences: (And (_ : (And (_ : (p1 T0)) -> (p1 P))) -> (Forall (A : Class) -> (Forall (B : Class) -> (Forall (_ : (And (_ : (p1 A)) -> (p1 B))) -> ((p2 A) B)))))
     in MKTD3_THEORIES.obt thm_binary_rule_apply (2)
-14 symbols, 2 occurrences: (((eq_sym (ValOf f u)) y) (((((thm_value_of_graph_pair f) u) y) (snd (snd (snd h)))) hy))
-    in MKTD3_THEORIES.obt thm_pigraph_sub_pimodel, MKTD3_THEORIES.obt thm_pigraph_ext
-14 symbols, 2 occurrences: (((((thm_value_of_graph_pair f) x) y) (snd (snd (snd hf)))) (transport Class z. (In z f) p (DOPair x y) (fst e2) hp))
-    in MKTD3_THEORIES.obt thm_pigraph_ext (2)
-14 symbols, 2 occurrences: (fn (h_3 : (In z_1 B)) => ((snd (snd h_2)) (fn (C1 : prop) => (fn (l : (Forall (_ : (In z_1 B)) -> C1)) => (fn (_ : (Forall (_ : (In z_1 C)) -> C1)) => (l h_3))))))
-    in MKTD3_THEORIES.obt thm_difference_union (2)
-14 symbols, 2 occurrences: ((fn (h_7 : (In z_5 A_1)) => ((h_4 z_5) (fn (C : prop) => (fn (l : (Forall (_ : (In z_5 A_1)) -> C)) => (fn (_ : (Forall (_ : (In z_5 B_2)) -> C)) => (l h_7)))))) h_6)
-    in MKTD3_THEORIES.obt thm_union_subset (2)
-14 symbols, 2 occurrences: (or_inr (In x x) (And (_ : (Set x)) -> (Id Class x x)) (pair _. (Id Class x x) (exists_intro x1. (In x x1) omega (fst e1)) (refl x)))
-    in MKTD3_THEORIES.obt thm_omega_injection_shrinks (2)
+14 symbols, 2 occurrences: (Forall (y : Class) -> (Forall (x : Class) -> (Forall (u : Class) -> (Forall (_ : (In (DOPair x y) f)) -> (Forall (_ : (In (DOPair u y) f)) -> (Id Class x u))))))
+    in MKTD3_THEORIES.obt injective_unfolded, MKTD3_THEORIES.obt thm_injective_unique
+14 symbols, 2 occurrences: (((thm_ordinal_subset_is_less_or_equal (SuccOrd a)) b) ((thm_successor_is_ordinal a) ((((thm_ordinal_member_in_on b) a) (snd hb)) h)))
+    in MKTD3_THEORIES.obt thm_successor_monotone, MKTD3_THEORIES.obt thm_ordinal_successor_or_limit
 7 symbols, 3 occurrences: (Exists (a : Class) -> (And (_ : (In a A)) -> (Id Class z (TaggedElement a B))))
     in MKTD3_THEORIES.obt Mark, MKTD3_THEORIES.obt dp_tagged, MKTD3_THEORIES.obt def_mark
 7 symbols, 3 occurrences: (Forall (_ : (Exists (s : Class) -> (And (_ : (In (DOPair B s) A)) -> (In z s)))) -> C)
     in MKTD3_THEORIES.obt ValOf, MKTD3_THEORIES.obt thm_value_of_graph_pair (2)
 7 symbols, 3 occurrences: (And (_ : (ClassFunction F)) -> (And (_ : (Subset D (Dom F))) -> (Subset (Image F D) A)))
     in MKTD3_THEORIES.obt IndexedUnionClosed, MKTD3_THEORIES.obt thm_indexed_union_closed_elim, MKTD3_THEORIES.obt def_indexed_union_closed
-7 symbols, 3 occurrences: (fn (z1 : Class) => (fn (hz : (In z1 (cantor_diagonal a1 f))) => (fst (snd hz))))
-    in MKTD3_THEORIES.obt thm_on_card, MKTD3_THEORIES.obt thm_power_not_card_less_eq (2)
 7 symbols, 3 occurrences: (Forall (z : Class) -> (Forall (_ : (In z (Singleton a))) -> (Id Class z a)))
     in MKTD3_THEORIES.obt thm_singleton_elem_eq, MKTD3_THEORIES.obt thm_intensionality_via_singleton_witness (2)
-7 symbols, 3 occurrences: ((fst (((def_binary_inter (BinInter A B)) C) z)) h)
-    in MKTD3_THEORIES.obt thm_inter_assoc (3)
-7 symbols, 3 occurrences: ((fst (((def_binary_inter A) (BinInter B C)) z)) h)
-    in MKTD3_THEORIES.obt thm_inter_assoc (3)
+7 symbols, 3 occurrences: (((thm_a07 (In z_1 A)) (In z_1 C)) (snd h_4))
+    in MKTD3_THEORIES.obt thm_union_distrib_inter, MKTD3_THEORIES.obt thm_inter_distrib_union, MKTD3_THEORIES.obt thm_union_distrib_inter_eq
 7 symbols, 3 occurrences: (Forall (_ : (And (_ : ((p1 x) A)) -> (Forall (_ : (p2 x)) -> False))) -> C)
     in MKTD3_THEORIES.obt thm_or_both_cases_left, MKTD3_THEORIES.obt thm_xor_elim_left, MKTD3_THEORIES.obt thm_xor_elim_right
 7 symbols, 3 occurrences: (Forall (X : Class) -> (Forall (_ : (p1 X)) -> (And (_ : (p2 X)) -> (p3 X))))
@@ -416,22 +390,18 @@ Repeated patterns: 443
     in MKTD3_THEORIES.obt thm_no_three_cycle (3)
 7 symbols, 3 occurrences: (And (_ : (Id Class (DOPair s t) (DOPair x y))) -> (In (DOPair y x) R))
     in MKTD3_THEORIES.obt thm_rel_converse_edge (3)
-7 symbols, 3 occurrences: (fn (z : Class) => (fn (hz : (In z (BinInter U On))) => (fst hz)))
-    in MKTD3_THEORIES.obt thm_universe_card_less_eq_its_ordinals, MKTD3_THEORIES.obt thm_set_card_less_eq_some_ordinal, MKTD3_THEORIES.obt thm_cardinality_of_universe
 7 symbols, 3 occurrences: (Forall (b : Class) -> (Forall (_ : (In b k)) -> (Forall (_ : (CardLessEq k b)) -> False)))
     in MKTD3_THEORIES.obt thm_cardinal_is_initial_ordinal, MKTD3_THEORIES.obt thm_initial_ordinal_is_cardinal (2)
 7 symbols, 3 occurrences: (Forall (j : Class) -> (Forall (_ : (In j k)) -> (Forall (_ : (Card j)) -> (P j))))
     in MKTD3_THEORIES.obt thm_cardinal_induction (3)
-7 symbols, 3 occurrences: ((snd ((pst_ind_elim omega) thm_omega_ind)) x)
-    in MKTD3_THEORIES.obt thm_omega_injection_shrinks, MKTD3_THEORIES.obt thm_omega_not_card_less_eq_member (2)
 13 symbols, 2 occurrences: (Kappa (fn (p : Class) => (Exists (x : Class) -> (Exists (y : Class) -> (And (_ : (Id Class p (DOPair x y))) -> (In (DOPair y x) A))))))
     in MKTD3_THEORIES.obt RelConverse, MKTD3_THEORIES.obt def_rel_converse
 13 symbols, 2 occurrences: (Exists (R : Class) -> (And (_ : (Set R)) -> (Forall (x : Class) -> (Iff (In x R) (And (_ : (Set x)) -> (Forall (_ : (In x x)) -> False))))))
     in MKTD3_THEORIES.obt thm_russell_class_not_set (2)
+13 symbols, 2 occurrences: (fn (h_3 : (In z_1 (BinInter A (BinInter B C)))) => (pair _. (In z_1 C) (pair _. (In z_1 B) (fst h_3) (fst (snd h_3))) (snd (snd h_3))))
+    in MKTD3_THEORIES.obt thm_inter_assoc, MKTD3_THEORIES.obt thm_inter_assoc_eq
 13 symbols, 2 occurrences: (Forall (A : Class) -> (Forall (B : Class) -> (Forall (C : Class) -> (Id Class (BinUnion A (BinInter B C)) (BinInter (BinUnion A B) (BinUnion A C))))))
     in MKTD3_THEORIES.obt thm_union_distrib_inter, MKTD3_THEORIES.obt thm_union_distrib_inter_eq
-13 symbols, 2 occurrences: (fn (hx : (In z A)) => ((snd (((def_binary_union A) (BinInter B C)) z)) (or_inl (In z A) (In z (BinInter B C)) hx)))
-    in MKTD3_THEORIES.obt thm_union_distrib_inter (2)
 13 symbols, 2 occurrences: (Forall (_ : (And (_ : (In A On)) -> (Id Class (Restrict F A) (Restrict H A)))) -> (Id Class (ValOf H A) (ValOf G (Restrict F A))))
     in MKTD3_THEORIES.obt thm_transfinite_recursion_uniqueness_step (2)
 13 symbols, 2 occurrences: (fn (hL : (And (_ : (p1 x)) -> (Forall (_ : ((p2 x) B)) -> False))) => (false_elim ((p2 x) B) ((snd h) (fst hL))))
@@ -442,24 +412,20 @@ Repeated patterns: 443
     in MKTD3_THEORIES.obt dp_projection (2)
 13 symbols, 2 occurrences: (Forall (r : (TreeW A)) -> (Forall (l2 : (TreeW A)) -> (Forall (r2 : (TreeW A)) -> (Forall (_ : (Id (TreeW A) (BranchW A l r) (BranchW A l2 r2))) -> (Id (TreeW A) l l2)))))
     in MKTD3_THEORIES.obt thm_treew_branch_inj_left, MKTD3_THEORIES.obt thm_treew_branch_inj_right
-13 symbols, 2 occurrences: (fn (_ : (Forall (_ : (In z_1 C)) -> C1)) => (l (fn (C2 : prop) => (fn (l1 : (Forall (_ : (In z_1 A)) -> C2)) => (fn (_ : (Forall (_ : (In z_1 B)) -> C2)) => (l1 h_13))))))
-    in MKTD3_THEORIES.obt thm_union_assoc (2)
-13 symbols, 2 occurrences: ((h_2 (In z_1 V)) (fn (h_3 : (In z_1 A)) => (pair _. True (exists_intro Y. (In z_1 Y) A h_3) (fn (P : prop) => (fn (h : P) => h)))))
-    in MKTD3_THEORIES.obt thm_union_universal_class, MKTD3_THEORIES.obt thm_union_complement
 13 symbols, 2 occurrences: (Forall (_ : (Ord w)) -> (Forall (b1 : Class) -> (Forall (_ : (In b1 On)) -> (Or (In w b1) (Or (Id Class w b1) (In b1 w))))))
     in MKTD3_THEORIES.obt thm_ordinal_trichotomy (2)
-13 symbols, 2 occurrences: (fn (e : (In v u)) => (no (or_inr (In u v) (Or (Id Class u v) (In v u)) (or_inr (Id Class u v) (In v u) e))))
+13 symbols, 2 occurrences: (noVU (((((thm_subset_member x) u) ((((thm_trans_member_subset u) x) (fst ou)) hx)) v) c4))
     in MKTD3_THEORIES.obt thm_ordinal_trichotomy (2)
 13 symbols, 2 occurrences: (And (_ : (In x A)) -> (Exists (x1 : Class) -> (And (_ : (In x1 B)) -> (And (_ : (Id Class (DOPair s t) (DOPair x x1))) -> ((R x) x1)))))
     in MKTD3_THEORIES.obt thm_relation_graph_edge (2)
+13 symbols, 2 occurrences: (((((((thm_injective_unique f) (snd mf)) y) (SuccOrd x)) EmptySet) (fst l1)) (snd r2))
+    in MKTD3_THEORIES.obt thm_omega_injection_shrinks (2)
 12 symbols, 2 occurrences: (Forall (g : (Pi (x : A) -> (B x))) -> (Forall (_ : (Forall (x : A) -> (Id (B x) (f x) (g x)))) -> (Id (Pi (x : A) -> (B x)) f g)))
     in MKTD3_THEORIES.obt pst_funext, MKTD3_THEORIES.obt pst_funext_small
 12 symbols, 2 occurrences: (And (_ : (Subset s A)) -> (Forall (u : Class) -> (Forall (v : Class) -> (Forall (_ : (And (_ : (In u s)) -> (In v s))) -> (Id Class u v)))))
     in MKTD3_THEORIES.obt thm_semi_singleton_sub_char (2)
 12 symbols, 2 occurrences: (Forall (A : Class) -> (Forall (B : Class) -> (Forall (C : Class) -> (Id Class (BinInter (BinInter A B) C) (BinInter A (BinInter B C))))))
     in MKTD3_THEORIES.obt thm_inter_assoc, MKTD3_THEORIES.obt thm_inter_assoc_eq
-12 symbols, 2 occurrences: (Exists (v : Class) -> (And (_ : (Exists (u : Class) -> (And (_ : (In (DOPair x u) R)) -> (In (DOPair u v) S)))) -> (In (DOPair v w) T)))
-    in MKTD3_THEORIES.obt thm_dunaev_rel_comp_assoc_proj (2)
 12 symbols, 2 occurrences: (Forall (_ : (And (_ : (In p P)) -> (In x V))) -> (And (_ : (Id Class (DOPair x p) (DOPair x p))) -> (In x V)))
     in MKTD3_THEORIES.obt thm_dunaev_pair_refl_conj (2)
 12 symbols, 2 occurrences: (And (_ : (Id Class (ValOf F A) (ValOf g A))) -> (And (_ : (In A (Dom g))) -> (Id Class (Restrict F A) (Restrict g A))))
@@ -472,16 +438,10 @@ Repeated patterns: 443
     in MKTD3_THEORIES.obt thm_pigraph_value, MKTD3_THEORIES.obt thm_rel_converse_edge
 12 symbols, 2 occurrences: ((pb (s1 (inl Unit Unit Tt))) (s1 (inr Unit Unit Tt)))
     in MKTD3_THEORIES.obt thm_treew_induction, MKTD3_THEORIES.obt thm_treews_induction
-12 symbols, 2 occurrences: (fn (l : (Forall (_ : (In z_1 (BinInter A B))) -> C1)) => (fn (_ : (Forall (_ : (In z_1 (BinInter A C))) -> C1)) => (l (pair _. (In z_1 B) (fst h_2) h_3))))
-    in MKTD3_THEORIES.obt thm_inter_distrib_union (2)
+12 symbols, 2 occurrences: ((h_2 (In z_1 (BinUnion B A))) (fn (h_3 : (In z_1 A)) => (((thm_a07 (In z_1 B)) (In z_1 A)) h_3)))
+    in MKTD3_THEORIES.obt thm_union_comm (2)
 12 symbols, 2 occurrences: (Forall (a : Class) -> (Forall (_ : (In a On)) -> (Forall (_ : (Forall (b : Class) -> (Forall (_ : (In b a)) -> (P b)))) -> (P a))))
     in MKTD3_THEORIES.obt thm_transfinite_induction (2)
-12 symbols, 2 occurrences: (((snd (snd k)) y) (pair _. (And (_ : (In y On)) -> (CardLessEq K y)) (fst hy) (pair _. (CardLessEq K y) hy le)))
-    in MKTD3_THEORIES.obt thm_cardinality_is_ordinal, MKTD3_THEORIES.obt thm_cardinality_below_ordinal_bound
-12 symbols, 2 occurrences: (((snd (snd (fst mf))) EmptySet) (fst ((pst_ind_elim omega) thm_omega_ind)))
-    in MKTD3_THEORIES.obt thm_omega_injection_shrinks, MKTD3_THEORIES.obt thm_omega_not_card_less_eq_member
-6 symbols, 3 occurrences: (Exists (y : Class) -> (And (_ : (In y C)) -> (In (DOPair x y) A)))
-    in MKTD3_THEORIES.obt ClassMap, MKTD3_THEORIES.obt class_map_unfolded, MKTD3_THEORIES.obt def_class_map
 6 symbols, 3 occurrences: (Forall (B : Class) -> (Forall (_ : (In B omega)) -> (Trans B)))
     in MKTD3_THEORIES.obt pst_omega_trans_from_ind, MKTD3_THEORIES.obt pst_omega_elements_trans, MKTD3_THEORIES.obt thm_ord_omega
 6 symbols, 3 occurrences: (Forall (B : Class) -> (Forall (_ : (In B A)) -> (In (Power B) A)))
@@ -490,18 +450,14 @@ Repeated patterns: 443
     in MKTD3_THEORIES.obt LabelOrW, MKTD3_THEORIES.obt LeftW, MKTD3_THEORIES.obt RightW
 6 symbols, 3 occurrences: ((eq_subst (fn (C : Class) => (In z C))) X)
     in MKTD3_THEORIES.obt def_empty_set, MKTD3_THEORIES.obt def_universal_class, MKTD3_THEORIES.obt thm_reduced_var_subst_idempotent_self
-6 symbols, 3 occurrences: ((fst ((def_subclass s) A)) (fst hSSS))
-    in MKTD3_THEORIES.obt thm_semi_singleton_sub_char, MKTD3_THEORIES.obt thm_subset_antisym, MKTD3_THEORIES.obt thm_subclass_transfer_pair_member
 6 symbols, 3 occurrences: (Forall (_ : (In x (Dom F))) -> (In (ValOf f x) (ValOf F x)))
     in MKTD3_THEORIES.obt thm_pi_model_elim, MKTD3_THEORIES.obt thm_pi_family_model_dependent_product_bridge, MKTD3_THEORIES.obt thm_pigraph_sub_pimodel
-6 symbols, 3 occurrences: (fst ((def_subclass (mu_A T)) (mu_A F)))
-    in MKTD3_THEORIES.obt thm_model_stratification_trans (3)
 6 symbols, 3 occurrences: (Forall (_ : (And (_ : (In x A)) -> (In xs L))) -> (In (DOPair x xs) L))
     in MKTD3_THEORIES.obt thm_class_lists_dunaev_step, MKTD3_THEORIES.obt thm_universe_power_pair_closure (2)
 6 symbols, 3 occurrences: (And (_ : (In i (Singleton x))) -> (Id Class (ValOf F i) y))
     in MKTD3_THEORIES.obt thm_image_of_singleton (3)
-6 symbols, 3 occurrences: (snd (((def_binary_union A) (BinInter B C)) z))
-    in MKTD3_THEORIES.obt thm_union_distrib_inter (3)
+6 symbols, 3 occurrences: (((((thm_subset_member x) y) hsub) z) hz)
+    in MKTD3_THEORIES.obt ms_restrict, MKTD3_THEORIES.obt thm_ordinal_subset_is_less_or_equal, MKTD3_THEORIES.obt thm_subclass_implies_card_less_eq
 6 symbols, 3 occurrences: (pair _. True (fst h_5) (fn (P : prop) => (fn (h : P) => h)))
     in MKTD3_THEORIES.obt thm_union_universal_class, MKTD3_THEORIES.obt thm_union_complement, MKTD3_THEORIES.obt thm_complement_emptyset
 6 symbols, 3 occurrences: (pair _. (And (_ : (In z_1 A)) -> (Forall (_ : (In z_1 C)) -> False)) h_17 h_18)
@@ -512,8 +468,6 @@ Repeated patterns: 443
     in MKTD3_THEORIES.obt thm_relation_graph_edge (3)
 6 symbols, 3 occurrences: (((((thm_card_less_eq_transitive B) C) A) k) e)
     in MKTD3_THEORIES.obt thm_card_less_then_less_eq, MKTD3_THEORIES.obt thm_card_less_eq_then_less, MKTD3_THEORIES.obt thm_cardinality_monotone
-6 symbols, 3 occurrences: ((((snd mf) n) (SuccOrd x)) EmptySet)
-    in MKTD3_THEORIES.obt thm_omega_injection_shrinks (3)
 11 symbols, 2 occurrences: (Forall (n : Nat) -> (Forall (m : Nat) -> (Forall (_ : (Id Nat (succ n) (succ m))) -> (Id Nat n m))))
     in MKTD3_THEORIES.obt pst_peano_succ_inj, MKTD3_THEORIES.obt thm_succ_injective
 11 symbols, 2 occurrences: (Kappa (fn (p : Class) => (Exists (x : Class) -> (And (_ : (In x V)) -> (Id Class p (DOPair x x))))))
@@ -522,32 +476,26 @@ Repeated patterns: 443
     in MKTD3_THEORIES.obt thm_model_stratification_trans (2)
 11 symbols, 2 occurrences: (transport Class z. (Id Class (ValOf F z) y) i x (((thm_singleton_elem_eq x) i) (fst hi)) (snd hi))
     in MKTD3_THEORIES.obt thm_image_of_singleton (2)
+11 symbols, 2 occurrences: (fn (h_15 : (In z_1 C)) => (((thm_a07 (In z_1 A)) (In z_1 (BinInter B C))) (pair _. (In z_1 C) h_11 h_15)))
+    in MKTD3_THEORIES.obt thm_union_distrib_inter, MKTD3_THEORIES.obt thm_union_distrib_inter_eq
 11 symbols, 2 occurrences: (fn (hInD : (In a D)) => ((snd ((fst (hDiag a)) hInD)) ((fst ((snd hA) a)) hInD)))
     in MKTD3_THEORIES.obt thm_cantor_no_surjection_power (2)
+11 symbols, 2 occurrences: (exists_intro x1. (And (_ : (In (DOPair u x1) S)) -> (In (DOPair x1 w) T)) v (pair _. (In (DOPair v w) T) (snd hu) (snd hv)))
+    in MKTD3_THEORIES.obt thm_dunaev_rel_comp_assoc_proj, MKTD3_THEORIES.obt thm_rel_comp_total
 11 symbols, 2 occurrences: (Forall (p1 : prop) -> (Forall (p2 : prop) -> (Forall (p3 : prop) -> (Forall (_ : (And (_ : (And (_ : p1) -> p2)) -> (Forall (_ : p1) -> p3))) -> (And (_ : p3) -> p2)))))
     in MKTD3_THEORIES.obt thm_and_map_left, MKTD3_THEORIES.obt thm_and_map_right
 11 symbols, 2 occurrences: (And (_ : (Forall (_ : ((p1 x) A)) -> ((p2 x) A))) -> (Forall (_ : ((p3 x) A)) -> ((p2 x) A)))
     in MKTD3_THEORIES.obt thm_or_elim_common_goal (2)
-11 symbols, 2 occurrences: (h_9 (fn (C : prop) => (fn (_ : (Forall (_ : (In z_1 A)) -> C)) => (fn (r : (Forall (_ : (In z_1 (Complement A))) -> C)) => (r h_10)))))
-    in MKTD3_THEORIES.obt thm_union_complement (2)
-11 symbols, 2 occurrences: ((snd h_2) (fn (C : prop) => (fn (l : (Forall (_ : (In z_1 A)) -> C)) => (fn (_ : (Forall (_ : (In z_1 B)) -> C)) => (l h_3)))))
-    in MKTD3_THEORIES.obt thm_complement_union (2)
-11 symbols, 2 occurrences: (fn (C : prop) => (fn (_ : (Forall (_ : (In z_1 (Complement A))) -> C)) => (fn (r : (Forall (_ : (In z_1 (Complement B))) -> C)) => (r h_12))))
-    in MKTD3_THEORIES.obt thm_complement_inter (2)
-11 symbols, 2 occurrences: (fn (C1 : prop) => (fn (_ : (Forall (_ : (In z_1 (Difference A B))) -> C1)) => (fn (r : (Forall (_ : (In z_1 (Difference A C))) -> C1)) => (r h_12))))
-    in MKTD3_THEORIES.obt thm_difference_inter (2)
-11 symbols, 2 occurrences: (h_13 (fn (C : prop) => (fn (l : (Forall (_ : (In z_1 (Difference A B))) -> C)) => (fn (_ : (Forall (_ : (In z_1 B)) -> C)) => (l h_14)))))
-    in MKTD3_THEORIES.obt thm_union_difference (2)
-11 symbols, 2 occurrences: ((h_4 z_5) (fn (C : prop) => (fn (l : (Forall (_ : (In z_5 A_1)) -> C)) => (fn (_ : (Forall (_ : (In z_5 B_2)) -> C)) => (l h_7)))))
-    in MKTD3_THEORIES.obt thm_union_subset (2)
 11 symbols, 2 occurrences: (Forall (x : Class) -> (Forall (_ : (Set x)) -> (Forall (_ : (Forall (y : Class) -> (Forall (_ : (In y x)) -> (P y)))) -> (P x))))
     in MKTD3_THEORIES.obt thm_membership_induction (2)
-11 symbols, 2 occurrences: ((((((thm_ordinal_trichotomy z) x) (ord_member a z o hz)) hx) (In z x)) (fn (c1 : (In z x)) => c1))
-    in MKTD3_THEORIES.obt thm_ordinal_class_is_ordinal_or_on, MKTD3_THEORIES.obt thm_initial_ordinal_is_cardinal
-11 symbols, 2 occurrences: ((pst_ord_succ_ord a) (pair _. (Ord a) (fst (ord_member b a (snd hb) h)) (snd (ord_member b a (snd hb) h))))
-    in MKTD3_THEORIES.obt thm_successor_monotone, MKTD3_THEORIES.obt thm_ordinal_successor_or_limit
+11 symbols, 2 occurrences: (((((thm_cardinality_member_below K) B) k) y) ((((thm_card_bound_intro K) y) hy) le))
+    in MKTD3_THEORIES.obt thm_cardinality_is_ordinal, MKTD3_THEORIES.obt thm_cardinality_below_ordinal_bound
+11 symbols, 2 occurrences: ((((thm_subset_member (CardOf A)) (CardOf B)) (((thm_cardinality_monotone A) B) h)) z)
+    in MKTD3_THEORIES.obt thm_equinumerous_classes_same_cardinality (2)
 11 symbols, 2 occurrences: (Forall (_ : (Card k)) -> (Forall (_ : (Forall (j : Class) -> (Forall (_ : (In j k)) -> (Forall (_ : (Card j)) -> (P j))))) -> (P k)))
     in MKTD3_THEORIES.obt thm_cardinal_induction (2)
+11 symbols, 2 occurrences: ((((((thm_injective_unique f) (snd mf)) y) (SuccOrd x)) (SuccOrd u)) (fst l1))
+    in MKTD3_THEORIES.obt thm_omega_injection_shrinks (2)
 11 symbols, 2 occurrences: (In y (Kappa (fn (n1 : Class) => (And (_ : (In n1 omega)) -> (Forall (_ : (CardLessEq omega n1)) -> False)))))
     in MKTD3_THEORIES.obt thm_omega_not_card_less_eq_member (2)
 10 symbols, 2 occurrences: (Forall (x : Class) -> (Forall (u : Class) -> (Forall (_ : (A x)) -> (Forall (_ : (A u)) -> (Id Class x u)))))
@@ -558,6 +506,8 @@ Repeated patterns: 443
     in MKTD3_THEORIES.obt Image, MKTD3_THEORIES.obt def_relational_image
 10 symbols, 2 occurrences: (Exists (x : Class) -> (Exists (y : Class) -> (And (_ : (Id Class p (DOPair x y))) -> (In (DOPair y x) A))))
     in MKTD3_THEORIES.obt RelConverse, MKTD3_THEORIES.obt def_rel_converse
+10 symbols, 2 occurrences: (And (_ : (In v A)) -> (Exists (w : Class) -> (And (_ : (In (DOPair w v) f)) -> (Forall (_ : (In v w)) -> False))))
+    in MKTD3_THEORIES.obt cantor_diagonal, MKTD3_THEORIES.obt thm_cantor_diagonal_not_value
 10 symbols, 2 occurrences: (Forall (_ : (Id Class (DOPair A B) (DOPair C D))) -> (And (_ : (Id Class A C)) -> (Id Class B D)))
     in MKTD3_THEORIES.obt thm_dunaev_pair_injectivity, MKTD3_THEORIES.obt thm_dunaev_pair_fst_snd_eq
 10 symbols, 2 occurrences: (Forall (a : Class) -> (Forall (l : Class) -> (Forall (_ : (In a A)) -> (Forall (_ : (In l L)) -> (In (DOPair a l) L)))))
@@ -568,8 +518,6 @@ Repeated patterns: 443
     in MKTD3_THEORIES.obt thm_cantor_no_surjection_power (2)
 10 symbols, 2 occurrences: (And (_ : (Forall (u : Class) -> (Forall (_ : (In u a)) -> (Subset u a)))) -> (Forall (_ : (Subset x a)) -> (Subset x (SuccOrd a))))
     in MKTD3_THEORIES.obt thm_ord_succ_trans (2)
-10 symbols, 2 occurrences: (And (_ : (In (DOPair x u) R)) -> (Exists (v : Class) -> (And (_ : (In (DOPair u v) S)) -> (In (DOPair v w) T))))
-    in MKTD3_THEORIES.obt thm_dunaev_rel_comp_assoc_proj (2)
 10 symbols, 2 occurrences: (And (_ : (Id Class (ValOf g B) (ValOf G (Restrict g B)))) -> (Id Class (ValOf g B) (ValOf h B)))
     in MKTD3_THEORIES.obt thm_transfinite_approx_coherence_step, MKTD3_THEORIES.obt thm_transfinite_recursion_uniqueness_step
 10 symbols, 2 occurrences: (And (_ : (Id Class (ValOf V1 A) (VonNeumannStepG (Restrict V1 A)))) -> (Id Class (VonNeumannStepG (Restrict V1 A)) Ufam))
@@ -582,16 +530,14 @@ Repeated patterns: 443
     in MKTD3_THEORIES.obt thm_treew_induction (2)
 10 symbols, 2 occurrences: (Forall (l : (TreeWS A)) -> (Forall (r : (TreeWS A)) -> (Forall (_ : (P l)) -> (Forall (_ : (P r)) -> (P (BranchWS A l r))))))
     in MKTD3_THEORIES.obt thm_treews_induction (2)
-10 symbols, 2 occurrences: (or_inr (In u v) (Or (Id Class u v) (In v u)) (or_inr (Id Class u v) (In v u) e))
-    in MKTD3_THEORIES.obt thm_ordinal_trichotomy (2)
+10 symbols, 2 occurrences: ((((thm_ordinal_trichotomy z) x) ((((thm_ordinal_member_in_on a) z) o) hz)) hx)
+    in MKTD3_THEORIES.obt thm_ordinal_class_is_ordinal_or_on, MKTD3_THEORIES.obt thm_initial_ordinal_is_cardinal
 10 symbols, 2 occurrences: (Forall (x : Class) -> (Forall (_ : (In x A)) -> (Exists (y : Class) -> (And (_ : (In y B)) -> ((R x) y)))))
     in MKTD3_THEORIES.obt thm_card_less_eq_by_relation (2)
 10 symbols, 2 occurrences: (snd (snd ((fst (((((thm_relation_graph_edge A) B) R) x) y)) e)))
     in MKTD3_THEORIES.obt thm_card_less_eq_by_relation (2)
-10 symbols, 2 occurrences: ((((((snd mf) y) (SuccOrd x)) EmptySet) (fst l1)) (snd r2))
+10 symbols, 2 occurrences: (((thm_successor_injective x) u) (((thm_member_is_set x) omega) (fst e1)))
     in MKTD3_THEORIES.obt thm_omega_injection_shrinks (2)
-10 symbols, 2 occurrences: (((snd ((pst_ind_elim omega) thm_omega_ind)) y) (fst (snd hy)))
-    in MKTD3_THEORIES.obt thm_omega_not_card_less_eq_member (2)
 9 symbols, 2 occurrences: (fn (z : Class) => (Exists (a : Class) -> (And (_ : (In a A)) -> (Id Class z (TaggedElement a B)))))
     in MKTD3_THEORIES.obt Mark, MKTD3_THEORIES.obt def_mark
 9 symbols, 2 occurrences: (Forall (_ : (Forall (z : Class) -> (Forall (_ : (In z X)) -> False))) -> (Id Class X EmptySet))
@@ -618,8 +564,10 @@ Repeated patterns: 443
     in MKTD3_THEORIES.obt dp_other_component, MKTD3_THEORIES.obt dp_projection
 9 symbols, 2 occurrences: (Forall (r2 : (TreeW A)) -> (Forall (_ : (Id (TreeW A) (BranchW A l r) (BranchW A l2 r2))) -> (Id (TreeW A) l l2)))
     in MKTD3_THEORIES.obt thm_treew_branch_inj_left, MKTD3_THEORIES.obt thm_treew_branch_inj_right
-9 symbols, 2 occurrences: (fn (e : (In u v)) => (no (or_inl (In u v) (Or (Id Class u v) (In v u)) e)))
-    in MKTD3_THEORIES.obt thm_ordinal_trichotomy (2)
+9 symbols, 2 occurrences: (fn (b : Class) => (fn (k : (In b a)) => ((((thm_ordinal_member_in_on a) b) h) k)))
+    in MKTD3_THEORIES.obt thm_ordinal_iff_transitive_class_of_ordinals, MKTD3_THEORIES.obt thm_ordinal_class_is_ordinal_or_on
+9 symbols, 2 occurrences: (fn (c3 : (Id Class x v)) => (false_elim (In x v) (noVU (transport Class z. (In z u) x v c3 hx))))
+    in MKTD3_THEORIES.obt thm_ordinal_trichotomy, MKTD3_THEORIES.obt thm_ordinal_class_is_ordinal_or_on
 9 symbols, 2 occurrences: (fst (((((thm_dunaev_pair_injectivity s) t) x) y) (fst (snd hy))))
     in MKTD3_THEORIES.obt thm_relation_graph_edge (2)
 9 symbols, 2 occurrences: (snd (((((thm_dunaev_pair_injectivity s) t) x) y) (fst (snd hy))))
@@ -628,13 +576,13 @@ Repeated patterns: 443
     in MKTD3_THEORIES.obt thm_rel_converse_edge (2)
 9 symbols, 2 occurrences: (fn (e : (CardLessEq C A)) => (h (((((thm_card_less_eq_transitive B) C) A) k) e)))
     in MKTD3_THEORIES.obt thm_card_less_then_less_eq, MKTD3_THEORIES.obt thm_card_less_eq_then_less
-9 symbols, 2 occurrences: (fn (hz : (In z (CardOf A))) => (((((thm_cardinality_monotone A) B) h) z) hz))
-    in MKTD3_THEORIES.obt thm_equinumerous_classes_same_cardinality (2)
 9 symbols, 2 occurrences: (fst ((thm_set_card_less_eq_own_cardinality (Power a)) ((axm_exponent a) (fst ha))))
     in MKTD3_THEORIES.obt thm_cardinals_unbounded (2)
 9 symbols, 2 occurrences: (Forall (_ : (And (_ : (In (DOPair (SuccOrd x) y) f)) -> (Forall (_ : (Id Class y n)) -> False))) -> C)
     in MKTD3_THEORIES.obt thm_omega_injection_shrinks (2)
 9 symbols, 2 occurrences: (Forall (_ : (Forall (_ : (And (_ : (In (DOPair (SuccOrd x) n) f)) -> (In (DOPair EmptySet y) f))) -> C)) -> C)
+    in MKTD3_THEORIES.obt thm_omega_injection_shrinks (2)
+9 symbols, 2 occurrences: ((thm_member_of_successor x) (((thm_member_is_set x) omega) (fst e1)))
     in MKTD3_THEORIES.obt thm_omega_injection_shrinks (2)
 8 symbols, 2 occurrences: (Forall (n : Nat) -> (Forall (_ : (Id Nat (succ n) 0)) -> False))
     in MKTD3_THEORIES.obt pst_peano_zero_not_succ, MKTD3_THEORIES.obt thm_zero_not_succ
@@ -646,8 +594,8 @@ Repeated patterns: 443
     in MKTD3_THEORIES.obt IdentityClassFunction, MKTD3_THEORIES.obt def_identity_class_function
 8 symbols, 2 occurrences: (Kappa (fn (d : Class) => (And (_ : (In d A)) -> (Forall (_ : (In d B)) -> False))))
     in MKTD3_THEORIES.obt Difference, MKTD3_THEORIES.obt def_difference
-8 symbols, 2 occurrences: (Forall (y : Class) -> (Forall (_ : (In y omega)) -> (In (SuccOrd y) omega)))
-    in MKTD3_THEORIES.obt thm_omega_ind, MKTD3_THEORIES.obt thm_omega_nonempty_limit_ordinal
+8 symbols, 2 occurrences: (((((thm_cantor_diagonal_not_value a1) f) z1) (fst output)) (snd output))
+    in MKTD3_THEORIES.obt thm_on_card, MKTD3_THEORIES.obt thm_power_not_card_less_eq
 8 symbols, 2 occurrences: (fn (hIn : (In R R)) => ((snd ((fst ((snd hPairR) R)) hIn)) hIn))
     in MKTD3_THEORIES.obt thm_russell_class_not_set (2)
 8 symbols, 2 occurrences: (Forall (a : Class) -> (Forall (b : Class) -> (Forall (_ : (Set a)) -> (In a (UPair a b)))))
@@ -662,10 +610,8 @@ Repeated patterns: 443
     in MKTD3_THEORIES.obt thm_inter_assoc, MKTD3_THEORIES.obt thm_inter_assoc_eq
 8 symbols, 2 occurrences: ((axm_extensionality (BinUnion A (BinInter B C))) (BinInter (BinUnion A B) (BinUnion A C)))
     in MKTD3_THEORIES.obt thm_union_distrib_inter, MKTD3_THEORIES.obt thm_union_distrib_inter_eq
-8 symbols, 2 occurrences: (Forall (_ : (In z (BinInter (BinUnion A B) (BinUnion A C)))) -> (In z (BinUnion A (BinInter B C))))
+8 symbols, 2 occurrences: (Forall (_ : (In z_1 (BinInter (BinUnion A B) (BinUnion A C)))) -> (In z_1 (BinUnion A (BinInter B C))))
     in MKTD3_THEORIES.obt thm_union_distrib_inter, MKTD3_THEORIES.obt thm_union_distrib_inter_eq
-8 symbols, 2 occurrences: ((fst (((def_binary_inter (BinUnion A B)) (BinUnion A C)) z)) h)
-    in MKTD3_THEORIES.obt thm_union_distrib_inter (2)
 8 symbols, 2 occurrences: (Forall (Y : Class) -> (Forall (_ : (And (_ : (In X U)) -> (In Y U))) -> (In (DOPair X Y) U)))
     in MKTD3_THEORIES.obt thm_universe_power_pair_closure (2)
 8 symbols, 2 occurrences: (Forall (y : Class) -> (Forall (_ : (And (_ : (In x A)) -> (In (DOPair x y) R))) -> (In y A)))
@@ -686,19 +632,21 @@ Repeated patterns: 443
     in MKTD3_THEORIES.obt thm_transitive_common_upper_bound (2)
 8 symbols, 2 occurrences: (And (_ : ((p1 d) b)) -> (And (_ : ((p1 b) a)) -> ((p1 b) c)))
     in MKTD3_THEORIES.obt thm_transitive_common_lower_bound (2)
+8 symbols, 2 occurrences: (((((thm_pigraph_total F) g) x) hg) (fst (snd e2)))
+    in MKTD3_THEORIES.obt thm_pigraph_ext (2)
 8 symbols, 2 occurrences: (And (_ : (In a1 A)) -> (Id Class (TaggedElement z s) (TaggedElement a1 (Singleton EmptySet))))
     in MKTD3_THEORIES.obt dp_projection (2)
-8 symbols, 2 occurrences: (fn (_ : (Forall (_ : (In z_1 A)) -> C)) => (fn (r : (Forall (_ : (In z_1 (Complement A))) -> C)) => (r h_10)))
-    in MKTD3_THEORIES.obt thm_union_complement (2)
+8 symbols, 2 occurrences: (((thm_a06 (Id Class z_1 B)) (Id Class z_1 A)) h_4)
+    in MKTD3_THEORIES.obt thm_upair_comm (2)
 8 symbols, 2 occurrences: (Forall (_ : (Ord w)) -> (Or (In u w) (Or (Id Class u w) (In w u))))
+    in MKTD3_THEORIES.obt thm_ordinal_trichotomy (2)
+8 symbols, 2 occurrences: (((ihu x) hx) ((((thm_member_of_ordinal u) x) ou) hx))
     in MKTD3_THEORIES.obt thm_ordinal_trichotomy (2)
 8 symbols, 2 occurrences: ((fst (((((thm_relation_graph_edge A) B) R) x) y)) e)
     in MKTD3_THEORIES.obt thm_card_less_eq_by_relation (2)
 8 symbols, 2 occurrences: (Forall (a : Class) -> (Forall (_ : (In a On)) -> (Forall (_ : (CardLessEq K a)) -> False)))
     in MKTD3_THEORIES.obt thm_cardinality_without_ordinal_bound (2)
-8 symbols, 2 occurrences: (((thm_successor_injective x) u) (exists_intro x1. (In x x1) omega (fst e1)))
-    in MKTD3_THEORIES.obt thm_omega_injection_shrinks (2)
-8 symbols, 2 occurrences: (((((snd mf) y) (SuccOrd x)) (SuccOrd u)) (fst l1))
+8 symbols, 2 occurrences: ((((thm_class_map_total f) omega) (SuccOrd n)) (fst mf))
     in MKTD3_THEORIES.obt thm_omega_injection_shrinks (2)
 7 symbols, 2 occurrences: (Forall (P : prop) -> (Forall (_ : (Forall (_ : (Forall (_ : P) -> False)) -> False)) -> P))
     in MKTD3_THEORIES.obt pst_dneg_elim, MKTD3_THEORIES.obt thm_a10
@@ -724,20 +672,14 @@ Repeated patterns: 443
     in MKTD3_THEORIES.obt or_inl, MKTD3_THEORIES.obt or_inr
 7 symbols, 2 occurrences: (fn (hzX : (In z X)) => (false_elim (In z EmptySet) ((hNoElts z) hzX)))
     in MKTD3_THEORIES.obt def_empty_set, MKTD3_THEORIES.obt thm_empty_set_elim
-7 symbols, 2 occurrences: (fst ((fst (((def_binary_inter A) B) z)) hz))
-    in MKTD3_THEORIES.obt thm_inter_subset_left, MKTD3_THEORIES.obt thm_union_distrib_inter
-7 symbols, 2 occurrences: (snd ((fst (((def_binary_inter A) B) z)) hz))
-    in MKTD3_THEORIES.obt thm_inter_subset_right, MKTD3_THEORIES.obt thm_union_distrib_inter
-7 symbols, 2 occurrences: (((fst ((def_subclass s) A)) (fst hSSS)) x)
-    in MKTD3_THEORIES.obt thm_semi_singleton_sub_char, MKTD3_THEORIES.obt thm_subset_antisym
 7 symbols, 2 occurrences: (Forall (a : Class) -> (Forall (b : Class) -> (Subset (Singleton a) (UPair a b))))
     in MKTD3_THEORIES.obt thm_singleton_subset_upair_left, MKTD3_THEORIES.obt thm_singleton_subset_upair_right
 7 symbols, 2 occurrences: ((axm_extensionality (BinInter (BinInter A B) C)) (BinInter A (BinInter B C)))
     in MKTD3_THEORIES.obt thm_inter_assoc, MKTD3_THEORIES.obt thm_inter_assoc_eq
-7 symbols, 2 occurrences: (Forall (_ : (In z (BinInter A (BinInter B C)))) -> (In z (BinInter (BinInter A B) C)))
+7 symbols, 2 occurrences: (Forall (_ : (In z_1 (BinInter A (BinInter B C)))) -> (In z_1 (BinInter (BinInter A B) C)))
     in MKTD3_THEORIES.obt thm_inter_assoc, MKTD3_THEORIES.obt thm_inter_assoc_eq
-7 symbols, 2 occurrences: (snd (((def_binary_inter (BinUnion A B)) (BinUnion A C)) z))
-    in MKTD3_THEORIES.obt thm_union_distrib_inter (2)
+7 symbols, 2 occurrences: (((thm_a07 (In z_1 A)) (In z_1 B)) (fst h_4))
+    in MKTD3_THEORIES.obt thm_union_distrib_inter, MKTD3_THEORIES.obt thm_union_distrib_inter_eq
 7 symbols, 2 occurrences: (Forall (_ : (In (ValOf Vstage a) U)) -> (Forall (_ : (In x (ValOf Vstage a))) -> (In x U)))
     in MKTD3_THEORIES.obt thm_von_neumann_stage_sub_universe_step (2)
 7 symbols, 2 occurrences: (Forall (z : Class) -> (Forall (_ : (In z (Singleton x))) -> (In z (Singleton y))))
@@ -752,8 +694,6 @@ Repeated patterns: 443
     in MKTD3_THEORIES.obt thm_member_forall_apply (2)
 7 symbols, 2 occurrences: (pair _. p3 ((fst (fst h)) huP) ((snd (fst h)) huP))
     in MKTD3_THEORIES.obt thm_impl_and3_intro, MKTD3_THEORIES.obt thm_impl_and_intro_then_rule
-7 symbols, 2 occurrences: (((fst (snd (snd hg))) x) (fst (snd e2)))
-    in MKTD3_THEORIES.obt thm_pigraph_ext (2)
 7 symbols, 2 occurrences: (((thm_upair_right_in EmptySet) dp_tag1) dp_set_tag1)
     in MKTD3_THEORIES.obt dp_f4, MKTD3_THEORIES.obt dp_f7
 7 symbols, 2 occurrences: (((thm_upair_left_in EmptySet) dp_tag1) pst_empty_set)
@@ -772,21 +712,27 @@ Repeated patterns: 443
     in MKTD3_THEORIES.obt thm_inter_comm (2)
 7 symbols, 2 occurrences: (pair _. (Forall (_ : (In z_1 B)) -> False) (fst h_2) (snd (snd h_2)))
     in MKTD3_THEORIES.obt thm_difference_as_inter (2)
+7 symbols, 2 occurrences: (((thm_a07 (In z_1 (Difference A B))) (In z_1 B)) h_14)
+    in MKTD3_THEORIES.obt thm_union_difference (2)
+7 symbols, 2 occurrences: ((thm_a07 (Id Class z_1 B)) (Id Class z_1 A))
+    in MKTD3_THEORIES.obt thm_upair_comm (2)
 7 symbols, 2 occurrences: (thm_membership_induction (fn (w : Class) => (Forall (_ : (In w w)) -> False)))
     in MKTD3_THEORIES.obt thm_no_class_in_itself, MKTD3_THEORIES.obt thm_minimal_member
 7 symbols, 2 occurrences: (And (_ : (In m A)) -> (Forall (y : Class) -> (Forall (_ : (In y A)) -> (Subset m y))))
     in MKTD3_THEORIES.obt thm_least_ordinal (2)
 7 symbols, 2 occurrences: (((((thm_rel_converse_edge (RelConverse R)) s) t) hs) ht)
     in MKTD3_THEORIES.obt thm_dunaev_rel_inverse_involutive (2)
+7 symbols, 2 occurrences: ((thm_universe_card_less_eq_its_ordinals U) ((thm_universe_preuniverse U) (fst hU)))
+    in MKTD3_THEORIES.obt thm_ordinals_not_card_less_eq_ordinal, MKTD3_THEORIES.obt thm_set_card_less_eq_some_ordinal
+7 symbols, 2 occurrences: ((thm_preuniverse_trans U) ((thm_universe_preuniverse U) (fst hU)))
+    in MKTD3_THEORIES.obt thm_set_card_less_eq_some_ordinal (2)
 7 symbols, 2 occurrences: (transport Class z2. (CardLessEq c z2) y z1 (((eq_sym z1) y) c3) le)
     in MKTD3_THEORIES.obt thm_initial_ordinal_is_cardinal, MKTD3_THEORIES.obt thm_cardinality_of_universe
 7 symbols, 2 occurrences: (And (_ : (In m A)) -> (Forall (y : Class) -> (Forall (_ : (In y A)) -> (CardLessEq m y))))
     in MKTD3_THEORIES.obt thm_least_cardinality_among_ordinals (2)
-7 symbols, 2 occurrences: ((fst hy) (Exists (x1 : Class) -> (And (_ : (In x1 n)) -> (shrink_relation f n x x1))))
-    in MKTD3_THEORIES.obt thm_omega_injection_shrinks (2)
-7 symbols, 2 occurrences: (transport Class z1. (In (DOPair (SuccOrd x) z1) f) y n (snd s2) (snd hy))
-    in MKTD3_THEORIES.obt thm_omega_injection_shrinks (2)
-7 symbols, 2 occurrences: (Forall (y : Class) -> (Forall (_ : (In y (card_bounds omega))) -> (In z1 y)))
+7 symbols, 2 occurrences: (((thm_universe_not_card_less_eq_member U) z1) ((thm_universe_preuniverse U) hu))
+    in MKTD3_THEORIES.obt thm_cardinality_of_universe (2)
+7 symbols, 2 occurrences: ((((thm_ordinal_member_in_on omega) z1) thm_ord_omega) hz1)
     in MKTD3_THEORIES.obt thm_cardinality_of_omega (2)
 6 symbols, 2 occurrences: (Forall (_ : (A x)) -> (Forall (_ : (A u)) -> (Id Class x u)))
     in MKTD3_THEORIES.obt AtMostOne, MKTD3_THEORIES.obt def_at_most_one
@@ -810,6 +756,8 @@ Repeated patterns: 443
     in MKTD3_THEORIES.obt thm_mathematical_induction (2)
 6 symbols, 2 occurrences: (Forall (A : Class) -> (Forall (B : Class) -> (Subset (BinInter A B) A)))
     in MKTD3_THEORIES.obt thm_inter_subset_left, MKTD3_THEORIES.obt thm_inter_subset_right
+6 symbols, 2 occurrences: ((fst (((def_binary_inter A) B) z)) hz)
+    in MKTD3_THEORIES.obt thm_inter_subset_left, MKTD3_THEORIES.obt thm_inter_subset_right
 6 symbols, 2 occurrences: (Forall (A : Class) -> (Forall (B : Class) -> (Subset A (BinUnion A B))))
     in MKTD3_THEORIES.obt thm_union_subset_left, MKTD3_THEORIES.obt thm_union_subset_right
 6 symbols, 2 occurrences: (Forall (s : Class) -> (Forall (_ : (In (DOPair x s) F)) -> (Subset s z)))
@@ -818,6 +766,8 @@ Repeated patterns: 443
     in MKTD3_THEORIES.obt thm_singleton_subset_upair_left, MKTD3_THEORIES.obt thm_singleton_subset_upair_right
 6 symbols, 2 occurrences: (Forall (_ : (In a A)) -> (Forall (_ : (In l L)) -> (In (DOPair a l) L)))
     in MKTD3_THEORIES.obt thm_class_lists_dunaev_step (2)
+6 symbols, 2 occurrences: ((thm_a07 (In z_1 A)) (In z_1 (BinInter B C)))
+    in MKTD3_THEORIES.obt thm_union_distrib_inter, MKTD3_THEORIES.obt thm_union_distrib_inter_eq
 6 symbols, 2 occurrences: (And (_ : (In x A)) -> (Forall (_ : (In x (ValOf F x))) -> False))
     in MKTD3_THEORIES.obt thm_cantor_no_surjection_power (2)
 6 symbols, 2 occurrences: (Forall (z : Class) -> (Iff (In z D) (In z (ValOf F a))))
@@ -841,6 +791,8 @@ Repeated patterns: 443
 6 symbols, 2 occurrences: (And (_ : (And (_ : (Forall (_ : p1) -> p2)) -> (Forall (_ : p1) -> p3))) -> (Forall (_ : (And (_ : p2) -> p3)) -> p4))
     in MKTD3_THEORIES.obt thm_impl_and_intro_then_rule (2)
 6 symbols, 2 occurrences: (((eq_trans (ValOf f x)) (ValOf g x)) y2)
+    in MKTD3_THEORIES.obt thm_pigraph_ext (2)
+6 symbols, 2 occurrences: (((((thm_pigraph_pairs F) f) hf) p) hp)
     in MKTD3_THEORIES.obt thm_pigraph_ext (2)
 6 symbols, 2 occurrences: (((axm_pair_set A) B) (pair _. (Set B) ha hb))
     in MKTD3_THEORIES.obt thm_binary_union_set, MKTD3_THEORIES.obt dp_set_sng
@@ -868,25 +820,39 @@ Repeated patterns: 443
     in MKTD3_THEORIES.obt thm_treews_induction (2)
 6 symbols, 2 occurrences: (fn (h : (Id Class EmptySet (SuccOrd EmptySet))) => h)
     in MKTD3_THEORIES.obt thm_omega_not_class_preuniverse (2)
+6 symbols, 2 occurrences: ((thm_a07 (In z_1 A)) (In z_1 (BinUnion B C)))
+    in MKTD3_THEORIES.obt thm_union_assoc (2)
+6 symbols, 2 occurrences: ((thm_a06 (In z_1 (BinUnion A B))) (In z_1 C))
+    in MKTD3_THEORIES.obt thm_union_assoc (2)
 6 symbols, 2 occurrences: (And (_ : (In z_1 A)) -> (Forall (_ : (In z_1 (BinInter B C))) -> False))
     in MKTD3_THEORIES.obt thm_difference_inter (2)
 6 symbols, 2 occurrences: (pair _. (In z_5 C_3) ((h_4 z_5) (fst h_6)) (snd h_6))
     in MKTD3_THEORIES.obt thm_inter_monotone, MKTD3_THEORIES.obt thm_big_union_monotone
-6 symbols, 2 occurrences: (or_inl (In u v) (Or (Id Class u v) (In v u)) e)
-    in MKTD3_THEORIES.obt thm_ordinal_trichotomy (2)
-6 symbols, 2 occurrences: ((((thm_ordinal_trichotomy z) x) (ord_member a z o hz)) hx)
-    in MKTD3_THEORIES.obt thm_ordinal_class_is_ordinal_or_on, MKTD3_THEORIES.obt thm_initial_ordinal_is_cardinal
-6 symbols, 2 occurrences: ((pst_ord_succ_set a) (fst (ord_member b a (snd hb) h)))
-    in MKTD3_THEORIES.obt thm_successor_monotone, MKTD3_THEORIES.obt thm_ordinal_successor_or_limit
+6 symbols, 2 occurrences: (fn (c1 : (In a b)) => (or_inl (In a b) (Id Class a b) c1))
+    in MKTD3_THEORIES.obt thm_ordinal_subset_is_less_or_equal, MKTD3_THEORIES.obt thm_successor_member_cases
+6 symbols, 2 occurrences: (((thm_trans_member_subset b) a) (fst (snd hb)))
+    in MKTD3_THEORIES.obt thm_ordinals_comparable_by_inclusion, MKTD3_THEORIES.obt thm_cardinality_is_ordinal
+6 symbols, 2 occurrences: ((((thm_subset_member A) On) s) m)
+    in MKTD3_THEORIES.obt thm_least_ordinal (2)
 6 symbols, 2 occurrences: (((((thm_rel_converse_edge R) t) s) ht) hs)
     in MKTD3_THEORIES.obt thm_dunaev_rel_inverse_involutive (2)
 6 symbols, 2 occurrences: (Exists (y : Class) -> (And (_ : (In y B)) -> ((R x) y)))
     in MKTD3_THEORIES.obt thm_card_less_eq_by_relation (2)
-6 symbols, 2 occurrences: ((thm_universe_card_less_eq_its_ordinals U) (snd (fst (fst hU))))
-    in MKTD3_THEORIES.obt thm_ordinals_not_card_less_eq_ordinal, MKTD3_THEORIES.obt thm_set_card_less_eq_some_ordinal
+6 symbols, 2 occurrences: (((((thm_class_map_total g) B) C) mg) y)
+    in MKTD3_THEORIES.obt thm_rel_comp_total (2)
+6 symbols, 2 occurrences: (Forall (x : Class) -> (AtMostOne (fn (y : Class) => (rel_comp f g x y))))
+    in MKTD3_THEORIES.obt thm_rel_comp_functional, MKTD3_THEORIES.obt thm_rel_comp_injective
+6 symbols, 2 occurrences: (((((thm_func_unique g) fg) n) y) z)
+    in MKTD3_THEORIES.obt thm_rel_comp_functional (2)
+6 symbols, 2 occurrences: (((((thm_injective_unique f) jf) n) x) u)
+    in MKTD3_THEORIES.obt thm_rel_comp_injective (2)
+6 symbols, 2 occurrences: ((((thm_class_map_func f) A) B) (fst mf))
+    in MKTD3_THEORIES.obt thm_card_less_eq_transitive (2)
 6 symbols, 2 occurrences: (And (_ : (In (CardOf K) On)) -> (CardLessEq K (CardOf K)))
     in MKTD3_THEORIES.obt thm_cardinality_is_least_bound, MKTD3_THEORIES.obt thm_set_card_less_eq_own_cardinality
 6 symbols, 2 occurrences: (And (_ : (And (_ : (In k On)) -> (Card k))) -> (In a k))
     in MKTD3_THEORIES.obt thm_cardinals_unbounded (2)
-6 symbols, 2 occurrences: (((thm_universe_not_card_less_eq_member U) z1) (snd (fst hu)))
+6 symbols, 2 occurrences: ((thm_preuniverse_trans U) ((thm_universe_preuniverse U) hu))
     in MKTD3_THEORIES.obt thm_cardinality_of_universe (2)
+6 symbols, 2 occurrences: (transport Class z1. (In (DOPair (SuccOrd x) z1) f) y n s2 (snd hy))
+    in MKTD3_THEORIES.obt thm_omega_injection_shrinks (2)

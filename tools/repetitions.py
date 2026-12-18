@@ -2,16 +2,22 @@
 """List the repeated patterns of a theory (decision mktd3/no-repetition).
 
   python3 tools/repetitions.py                  # the .nbg library of MKTD3 and its theory file
-  python3 tools/repetitions.py --nbg            # docs/generated/MKTD3_REPETITIONS.txt
+  python3 tools/repetitions.py --nbg            # docs/generated/MKTD3_REPETITIONS.txt and
+                                                # docs/generated/MKTD3_PROOF_REPETITIONS.txt
   python3 tools/repetitions.py --obt FILE.obt   # docs/generated/<FILE>_OBT_REPETITIONS.txt
+  python3 tools/repetitions.py --mktd1          # docs/generated/MKTD1_PROOF_REPETITIONS.txt, from the
+                                                # state of bash tools/heap_debug.sh save (minutes: run detached)
 
 program/shared/libs/repetitions.ML lists every pattern of 6 or more symbols that occurs twice or more,
 in the terms as the files write them (an abbreviation used by its name is an instance, no repetition);
-the goal of the decision is met when a report lists none. The theory file of the MKTD3 library is
+the goal of the decision is met when a report lists none. The proof report (#8450) lists the repeated
+proof fragments of the written proofs (subterms that are proofs and no casts typed T e), those in two
+or more declarations first, and the theorems of one statement up to the names of bound variables. The theory file of the MKTD3 library is
 build/MKTD3_THEORIES.obt, which tools/mktd3_library_to_obt.py --theories writes.
 """
 import argparse
 import os
+import subprocess
 import sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -29,6 +35,7 @@ NBG_MODULES = [
     "shared/libs/repetitions.ML",
     "mktd3/theories/nbg_repetitions.ML",
 ]
+MKTD1_MODULES = ["shared/libs/repetitions.ML", "mktd1/site/mktd1_proof_repetitions.ML"]
 OBT_MODULES = ["obt/obt_checker.ML", "shared/libs/repetitions.ML", "obt/obt_repetitions.ML"]
 THEORIES_OBT = os.path.join(REPO, "build", "MKTD3_THEORIES.obt")
 
@@ -39,6 +46,10 @@ def run(modules, call, report, about):
     {uses}
     val _ = List.app (fn l => print ("REPETITION_LINE=" ^ l ^ "\\n")) ({call});
     """, timeout=120)
+    write(rc, out, err, report, about)
+
+
+def write(rc, out, err, report, about):
     lines = [line.split("=", 1)[1] for line in out.splitlines() if line.startswith("REPETITION_LINE=")]
     if rc != 0 or not lines:
         sys.exit(f"the report was not made:\n{out[-3000:]}\n{err}")
@@ -53,6 +64,9 @@ def nbg():
     run(NBG_MODULES, f"NbgRepetitions.report {cli.sml_string(library)}",
         os.path.join(REPO, "docs", "generated", "MKTD3_REPETITIONS.txt"),
         "The repeated patterns of program/mktd3/theories/*.nbg (decision mktd3/no-repetition).")
+    run(NBG_MODULES, f"NbgRepetitions.proofReport {cli.sml_string(library)}",
+        os.path.join(REPO, "docs", "generated", "MKTD3_PROOF_REPETITIONS.txt"),
+        "The repeated proof fragments of program/mktd3/theories/*.nbg (#8450).")
 
 
 def obt(path):
@@ -66,11 +80,34 @@ def obt(path):
         f"The repeated patterns of the theory file {shown} (decision mktd3/no-repetition).")
 
 
+def mktd1():
+    # [WHY] the MKTD1 library takes minutes to load; the state saved by tools/heap_debug.sh holds it checked
+    state = subprocess.run(["bash", os.path.join(REPO, "tools", "heap_debug.sh"), "status"],
+                           capture_output=True, text=True).stdout.strip()
+    if not state.startswith("current: "):
+        sys.exit(f"{state}: run bash tools/heap_debug.sh save")
+    path = state.split(": ", 1)[1]
+    uses = " ".join(f"PolyML.use {cli.sml_string(m)};" for m in MKTD1_MODULES)
+    proc = subprocess.run(
+        [cli.find_poly_binary(), "-q", "--maxheap", "3300", "--eval", f"val () = PolyML.SaveState.loadState {cli.sml_string(path)};",
+         "--eval", f"""val () = ({uses} List.app (fn l => print ("REPETITION_LINE=" ^ l ^ "\\n"))
+                         (Mktd1ProofRepetitions.report ()); OS.Process.exit OS.Process.success)
+                   handle e => (print ("failed: " ^ exnMessage e ^ "\\n"); OS.Process.exit OS.Process.failure);"""],
+        cwd=cli.PROGRAM_DIR, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=1800)
+    write(proc.returncode, proc.stdout, proc.stderr,
+          os.path.join(REPO, "docs", "generated", "MKTD1_PROOF_REPETITIONS.txt"),
+          "The repeated proof fragments of the named theorems of the MKTD1 library (#8450).")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--nbg", action="store_true", help="the .nbg library of MKTD3")
     parser.add_argument("--obt", metavar="FILE", help="a theory file")
+    parser.add_argument("--mktd1", action="store_true", help="the named theorems of the MKTD1 library")
     args = parser.parse_args()
+    if args.mktd1:
+        mktd1()
+        return
     if args.nbg or not args.obt:
         nbg()
     if args.obt:
