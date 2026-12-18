@@ -3,6 +3,7 @@
 
   python3 tools/mktd3_library_to_obt.py            # the records of VerifiedTheorems: build/MKTD3_LIBRARY.obt
   python3 tools/mktd3_library_to_obt.py --nbg      # the proofs of program/mktd3/nbg/nbg_*.ML: build/MKTD3_NBG_LIBRARIES.obt
+  python3 tools/mktd3_library_to_obt.py --theories # program/mktd3/theories/library.nbg, checked by the kernel: build/MKTD3_THEORIES.obt
 
 The .obt files are untracked; the reports are docs/generated/MKTD3_LIBRARY_OBT.txt and MKTD3_NBG_LIBRARIES_OBT.txt.
 A report lists the theorems that program/obt/obt_checker.ML proves from program/mktd3/theories/mktd3_types.obt,
@@ -57,10 +58,21 @@ def nbg_libraries(target):
     """
 
 
+def theories_library(target):
+    return f"""
+    PolyML.use {program("mktd3/theories/theory_reader.ML")};
+    PolyML.use {program("mktd3/theories/nbg_term_layer.ML")};
+    PolyML.use {program("mktd3/theories/library_to_obt.ML")};
+    val {{ written, leftOut }} = LibraryToObt.translateNbg
+      {{ source = {program("mktd3/theories/library.nbg")}, shown = "program/mktd3/theories/library.nbg",
+        typesFile = {program("mktd3/theories/mktd3_types.obt")}, target = {cli.sml_string(target)} }};
+    """
 def main():
     nbg = "--nbg" in sys.argv[1:]
-    name = "MKTD3_NBG_LIBRARIES" if nbg else "MKTD3_LIBRARY"
-    title = "The proofs of program/mktd3/nbg/nbg_*.ML" if nbg else "The MKTD3 library"
+    theories = "--theories" in sys.argv[1:]
+    name = "MKTD3_NBG_LIBRARIES" if nbg else "MKTD3_THEORIES" if theories else "MKTD3_LIBRARY"
+    title = ("The proofs of program/mktd3/nbg/nbg_*.ML" if nbg else
+             "The MKTD3 library from program/mktd3/theories/library.nbg" if theories else "The MKTD3 library")
     target = os.path.join(REPO, "build", name + ".obt")
     report = os.path.join(REPO, "docs", "generated", name + "_OBT.txt")
     os.makedirs(os.path.dirname(target), exist_ok=True)
@@ -68,7 +80,7 @@ def main():
     {cli.build_nbg_load_preamble()}
     PolyML.use {program("mktd3/theories/term_to_obt.ML")};
     PolyML.use {program("mktd3/theories/nbg_to_obt.ML")};
-    {nbg_libraries(target) if nbg else record_library(target)}
+    {nbg_libraries(target) if nbg else theories_library(target) if theories else record_library(target)}
     val _ = List.app (fn (n, m) => print ("OBT_LEFT_OUT=" ^ String.toString (n ^ "|" ^ m) ^ "\\n")) leftOut;
     val _ = print ("OBT_WRITTEN=" ^ Int.toString written ^ "\\n");
     """, timeout=300)
