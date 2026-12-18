@@ -9,10 +9,11 @@ applications of several arguments).
 file     ::= "theory" "MKTD3" ";" { decl }
 decl     ::= "use" STRING ";"
            | ("section" | "subsection") STRING ";"
-           | KIND NAME { "(" NAME { NAME } ":" TERM ")" } ":=" TERM ";"
+           | ("abbrevType" | "abbrevFm") NAME { group } ":=" TERM ";"
+           | ("abbrevTerm" | "abbrevPrf") NAME { group } ":" TERM ":=" TERM ";"
            | "constant" NAME ":" TERM ";"
            | "term" "theorem" NAME ":" TERM (":=" TERM | "by" TACTIC NUMBER) ";"
-KIND     ::= "abbrevType" | "abbrevFm" | "abbrevTerm" | "abbrevPrf"
+group    ::= "(" NAME { NAME } ":" TERM ")"
 TACTIC   ::= "classEquation" | "routine"
 ```
 
@@ -32,8 +33,9 @@ without checking; `VerifiedTheorems.verifyAll` and `tools/verify_kernels.sh` che
   the search returns, so it is the same term the SML record has when the record used the same search.
 - An abbreviation is declared with what its body is (decision `mktd3/no-repetition`): `abbrevType` a
   type (its type is a universe), `abbrevFm` a formula (its type is `Prop`), `abbrevPrf` a proof (its
-  type is a formula), `abbrevTerm` a class or another object. `checkAbbreviation` checks the
-  parameters' types and the body with the parameters at those types, in the context of the
+  type is a formula), `abbrevTerm` a class or another object. An `abbrevPrf` states its statement and an `abbrevTerm` its
+  type, as `.obt` needs them (a `Schema` has its statement); the other two state none. `checkAbbreviation`
+  checks the parameters' types and the body with the parameters at those types, against the stated type, in the context of the
   constants and theorems before it, and refuses a body of another kind; `VerifiedTheorems` runs the
   check for the whole library when it is loaded, and `checkEntries` runs it in stage 1.
 - An abbreviation is replaced by its body, with its arguments for its parameters, before the kernel

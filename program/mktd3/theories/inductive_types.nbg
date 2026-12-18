@@ -4,7 +4,7 @@ use "dunaev_pairs.nbg";
 section "Natural numbers, lists and trees encoded as W-types";
 
 # The proof of thm_unit_eta: every u : Unit is Tt.
-abbrevPrf unit_eta_proof :=
+abbrevPrf unit_eta_proof : (Pi (u : Unit) -> (Id Unit Tt u)) :=
   (fn (u : Unit) =>
     (sum_rec True False (fn (w_u2 : Unit) => (Id Unit Tt w_u2))
       (fn (w_p : True) =>

@@ -4,10 +4,10 @@ use "naturals.nbg";
 section "Omega, the ordinals On, cardinals and universes";
 
 # The ordinals that K is at most as large as; the cardinality of K is the least of them.
-abbrevTerm card_bounds (K : Class) := (Kappa (fn (a : Class) => (And (In a On) (CardLessEq K a))));
+abbrevTerm card_bounds (K : Class) : Class := (Kappa (fn (a : Class) => (And (In a On) (CardLessEq K a))));
 
 # Cantor's diagonal class for f from P(A) to A: the values v of f not in their argument.
-abbrevTerm cantor_diagonal (A f : Class) :=
+abbrevTerm cantor_diagonal (A f : Class) : Class :=
   (Kappa (fn (v : Class) => (And (In v A) (Exists Class (fn (w : Class) => (And (In (DOPair w v) f) (Not (In v w))))))));
 
 term theorem thm_omega_ind :

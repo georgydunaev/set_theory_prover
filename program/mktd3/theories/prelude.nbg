@@ -12,30 +12,30 @@ abbrevFm Exists (S : LargeType 0) (P : (Pi (_ : S) -> Prop)) :=
 
 # A definition read in both directions: a proof of L <-> L, which the kernel accepts as a proof of
 # L <-> R when R is L by definition.
-abbrevPrf def_iff (L : Prop) := ((fn (h : L) => h), (fn (h : L) => h));
+abbrevPrf def_iff (L : Prop) : (Iff L L) := ((fn (h : L) => h), (fn (h : L) => h));
 
 # Leibniz's law for classes, by transport.
-abbrevPrf eq_subst :=
+abbrevPrf eq_subst : (Pi (P : (Pi (_ : Class) -> Prop)) (x y : Class) (h : (Id Class x y)) (px : (P x)) -> (P y)) :=
   fn (P : (Pi (_ : Class) -> Prop)) (x y : Class) (h : (Id Class x y)) (px : (P x)) =>
     (transport Class P x y h px);
-abbrevPrf eq_sym :=
+abbrevPrf eq_sym : (Pi (x y : Class) (h : (Id Class x y)) -> (Id Class y x)) :=
   fn (x y : Class) (h : (Id Class x y)) => (transport Class (fn (w : Class) => (Id Class w x)) x y h (refl x));
-abbrevPrf eq_trans :=
+abbrevPrf eq_trans : (Pi (x y z : Class) (h1 : (Id Class x y)) (h2 : (Id Class y z)) -> (Id Class x z)) :=
   fn (x y z : Class) (h1 : (Id Class x y)) (h2 : (Id Class y z)) =>
     (transport Class (fn (w : Class) => (Id Class x w)) y z h2 h1);
-abbrevPrf eq_cong_pr1 :=
+abbrevPrf eq_cong_pr1 : (Pi (p1 p2 : Class) (h : (Id Class p1 p2)) -> (Id Class (DunaevPr1 p1) (DunaevPr1 p2))) :=
   fn (p1 p2 : Class) (h : (Id Class p1 p2)) =>
     (transport Class (fn (w : Class) => (Id Class (DunaevPr1 p1) (DunaevPr1 w))) p1 p2 h (refl (DunaevPr1 p1)));
-abbrevPrf eq_cong_pr2 :=
+abbrevPrf eq_cong_pr2 : (Pi (p1 p2 : Class) (h : (Id Class p1 p2)) -> (Id Class (DunaevPr2 p1) (DunaevPr2 p2))) :=
   fn (p1 p2 : Class) (h : (Id Class p1 p2)) =>
     (transport Class (fn (w : Class) => (Id Class (DunaevPr2 p1) (DunaevPr2 w))) p1 p2 h (refl (DunaevPr2 p1)));
 
 # The introductions of Exists and Or, both impredicative.
-abbrevPrf ex_intro (S : LargeType 0) (P : (Pi (_ : S) -> Prop)) (w : S) (p : (P w)) :=
+abbrevPrf ex_intro (S : LargeType 0) (P : (Pi (_ : S) -> Prop)) (w : S) (p : (P w)) : (Exists S P) :=
   fn (C : Prop) (k : (Pi (x : S) (_ : (P x)) -> C)) => (k w p);
-abbrevPrf or_inl (A B : Prop) (a : A) := fn (C : Prop) (l : (Pi (_ : A) -> C)) (r : (Pi (_ : B) -> C)) => (l a);
-abbrevPrf or_inr (A B : Prop) (b : B) := fn (C : Prop) (l : (Pi (_ : A) -> C)) (r : (Pi (_ : B) -> C)) => (r b);
+abbrevPrf or_inl (A B : Prop) (a : A) : (Or A B) := fn (C : Prop) (l : (Pi (_ : A) -> C)) (r : (Pi (_ : B) -> C)) => (l a);
+abbrevPrf or_inr (A B : Prop) (b : B) : (Or A B) := fn (C : Prop) (l : (Pi (_ : A) -> C)) (r : (Pi (_ : B) -> C)) => (r b);
 
 # Or elimination: the proof of Or A B used at its unfolded type, applied to the goal and the two cases.
-abbrevPrf or_elim (A B : Prop) (p : (Or A B)) (G : Prop) (l : (Pi (_ : A) -> G)) (r : (Pi (_ : B) -> G)) :=
+abbrevPrf or_elim (A B : Prop) (p : (Or A B)) (G : Prop) (l : (Pi (_ : A) -> G)) (r : (Pi (_ : B) -> G)) : G :=
   ((typed (Pi (C : Prop) (_ : (Pi (_ : A) -> C)) (_ : (Pi (_ : B) -> C)) -> C) p) G l r);

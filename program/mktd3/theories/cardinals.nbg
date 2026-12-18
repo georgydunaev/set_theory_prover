@@ -4,7 +4,7 @@ use "ordinals.nbg";
 section "The order of cardinalities by injections, Cantor's theorem for it, and cardinals";
 
 # The graph of a relation R between A and B: the pairs (x, y) with x in A, y in B and R x y.
-abbrevTerm relation_graph (A B : Class) (R : (Pi (x y : Class) -> Prop)) :=
+abbrevTerm relation_graph (A B : Class) (R : (Pi (x y : Class) -> Prop)) : Class :=
   (Kappa (fn (p : Class) =>
     (Exists Class (fn (x : Class) =>
       (And (In x A) (Exists Class (fn (y : Class) => (And (In y B) (And (Id Class p (DOPair x y)) (R x y))))))))));
