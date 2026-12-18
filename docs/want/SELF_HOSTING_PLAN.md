@@ -13,6 +13,7 @@ programs are theory files (.obt). Tickets: GitLab project 3, label `self-hosting
    (`obt_checker.obt.dev.md`).
 3. The checker of theory files written in a theory file: tokenizer, reader, substitution,
    matching, computation and the checks, in the order of `program/obt/obt_checker.ML`.
+   The tokenizer is written (`tokenize` in `program/obt/obt_checker.obt`).
 4. Stage 1: the extracted program checks theory files and gives the same verdicts as
    `obt_checker.ML` on every `.obt` file of the repository. Stage 2: it checks its own file.
    Fixpoint: the program extracted by the stage-1 program from its own file is the same text.

@@ -308,3 +308,175 @@ Const subst (s : (List (Prod (List Nat) Tm))) (c : Nat) (t : Tm) |- (subst s c t
     (x : (List Nat)) (xs : (List (List Nat))) (y : (List Nat)) (ys : (List (List Nat)))
       |- (toVars (cons (List Nat) x xs) (cons (List Nat) y ys)) =COMP= (cons (Prod (List Nat) Tm) (pair (List Nat) Tm x (var y)) (toVars xs ys)) : (List (Prod (List Nat) Tm)) ;
 End ;
+
+# ==== numbers and characters ====
+
+Const lt (m : Nat) (n : Nat) |- (lt m n) : Bool ;
+  Computation
+    (n : Nat) |- (lt 0 (succ n)) =COMP= true : Bool ;
+    (lt 0 0) =COMP= false : Bool ;
+    (m : Nat) |- (lt (succ m) 0) =COMP= false : Bool ;
+    (m : Nat) (n : Nat) |- (lt (succ m) (succ n)) =COMP= (lt m n) : Bool ;
+End ;
+
+# m - n, and 0 if n > m
+Const minus (m : Nat) (n : Nat) |- (minus m n) : Nat ;
+  Computation
+    (m : Nat) |- (minus m 0) =COMP= m : Nat ;
+    (k : Nat) |- (minus 0 (succ k)) =COMP= 0 : Nat ;
+    (m : Nat) (k : Nat) |- (minus (succ m) (succ k)) =COMP= (minus m k) : Nat ;
+End ;
+
+Const plus (m : Nat) (n : Nat) |- (plus m n) : Nat ;
+  Computation
+    (n : Nat) |- (plus 0 n) =COMP= n : Nat ;
+    (m : Nat) (n : Nat) |- (plus (succ m) n) =COMP= (succ (plus m n)) : Nat ;
+End ;
+
+Const times10 (m : Nat) |- (times10 m) : Nat ;
+  Computation
+    (times10 0) =COMP= 0 : Nat ;
+    (m : Nat) |- (times10 (succ m)) =COMP= (plus 10 (times10 m)) : Nat ;
+End ;
+
+# the digits of n in decimal, as codes
+Const decimal (n : Nat) |- (decimal n) : (List Nat) ;
+  and decimalOf (q : Nat) (r : Nat) |- (decimalOf q r) : (List Nat) ;
+  and divmod10 (n : Nat) (q : Nat) |- (divmod10 n q) : (List Nat) ;
+  Computation
+    (n : Nat) |- (decimal n) =COMP= (divmod10 n 0) : (List Nat) ;
+    (n : Nat) (q : Nat)
+      |- (divmod10 n q) =COMP= (ite (List Nat) (lt n 10) (decimalOf q n) (divmod10 (minus n 10) (succ q))) : (List Nat) ;
+    (q : Nat) (r : Nat)
+      |- (decimalOf q r)
+         =COMP= (append Nat (ite (List Nat) (eqNat q 0) (nil Nat) (decimal q)) (cons Nat (plus 48 r) (nil Nat))) : (List Nat) ;
+End ;
+
+# the value of decimal digits
+Const digitsValue (acc : Nat) (ds : (List Nat)) |- (digitsValue acc ds) : Nat ;
+  Computation
+    (acc : Nat) |- (digitsValue acc (nil Nat)) =COMP= acc : Nat ;
+    (acc : Nat) (d : Nat) (ds : (List Nat))
+      |- (digitsValue acc (cons Nat d ds)) =COMP= (digitsValue (plus (times10 acc) (minus d 48)) ds) : Nat ;
+End ;
+
+Const between (lo : Nat) (c : Nat) (hi : Nat) |- (between lo c hi) : Bool ;
+  Computation
+    (lo : Nat) (c : Nat) (hi : Nat) |- (between lo c hi) =COMP= (andb (notb (lt c lo)) (notb (lt hi c))) : Bool ;
+End ;
+
+Const isDigit (c : Nat) |- (isDigit c) : Bool ;
+  Computation
+    (c : Nat) |- (isDigit c) =COMP= (between 48 c 57) : Bool ;
+End ;
+
+# Char.isSpace: tab, newline, vertical tab, form feed, return, space
+Const isSpace (c : Nat) |- (isSpace c) : Bool ;
+  Computation
+    (c : Nat) |- (isSpace c) =COMP= (orb (between 9 c 13) (eqNat c 32)) : Bool ;
+End ;
+
+# a character of a name: a letter, a digit, _ or '
+Const isNameChar (c : Nat) |- (isNameChar c) : Bool ;
+  Computation
+    (c : Nat) |- (isNameChar c)
+      =COMP= (orb (isDigit c) (orb (between 65 c 90) (orb (between 97 c 122) (orb (eqNat c 95) (eqNat c 39))))) : Bool ;
+End ;
+
+Const isIn1 (c : Nat) (cs : (List Nat)) |- (isIn1 c cs) : Bool ;
+  Computation
+    (c : Nat) |- (isIn1 c (nil Nat)) =COMP= false : Bool ;
+    (c : Nat) (d : Nat) (ds : (List Nat)) |- (isIn1 c (cons Nat d ds)) =COMP= (orb (eqNat c d) (isIn1 c ds)) : Bool ;
+End ;
+
+Const allDigits (cs : (List Nat)) |- (allDigits cs) : Bool ;
+  Computation
+    (allDigits (nil Nat)) =COMP= true : Bool ;
+    (d : Nat) (ds : (List Nat)) |- (allDigits (cons Nat d ds)) =COMP= (andb (isDigit d) (allDigits ds)) : Bool ;
+End ;
+
+Const reverse (A : type) (acc : (List A)) (l : (List A)) |- (reverse A acc l) : (List A) ;
+  Computation
+    (A : type) (acc : (List A)) |- (reverse A acc (nil A)) =COMP= acc : (List A) ;
+    (A : type) (acc : (List A)) (h : A) (t : (List A)) |- (reverse A acc (cons A h t)) =COMP= (reverse A (cons A h acc) t) : (List A) ;
+End ;
+
+Const tl (cs : (List Nat)) |- (tl cs) : (List Nat) ;
+  Computation
+    (tl (nil Nat)) =COMP= (nil Nat) : (List Nat) ;
+    (c : Nat) (cs : (List Nat)) |- (tl (cons Nat c cs)) =COMP= cs : (List Nat) ;
+End ;
+
+Const drop (k : Nat) (cs : (List Nat)) |- (drop k cs) : (List Nat) ;
+  Computation
+    (cs : (List Nat)) |- (drop 0 cs) =COMP= cs : (List Nat) ;
+    (k : Nat) (cs : (List Nat)) |- (drop (succ k) cs) =COMP= (drop k (tl cs)) : (List Nat) ;
+End ;
+
+Const startsWith (cs : (List Nat)) (k : Nat) |- (startsWith cs k) : Bool ;
+  Computation
+    (k : Nat) |- (startsWith (nil Nat) k) =COMP= false : Bool ;
+    (c : Nat) (cs : (List Nat)) (k : Nat) |- (startsWith (cons Nat c cs) k) =COMP= (eqNat c k) : Bool ;
+End ;
+
+# cs starts with the codes ks
+Const startsWithName (cs : (List Nat)) (ks : (List Nat)) |- (startsWithName cs ks) : Bool ;
+  Computation
+    (cs : (List Nat)) |- (startsWithName cs (nil Nat)) =COMP= true : Bool ;
+    (k : Nat) (ks : (List Nat)) |- (startsWithName (nil Nat) (cons Nat k ks)) =COMP= false : Bool ;
+    (c : Nat) (cs : (List Nat)) (k : Nat) (ks : (List Nat))
+      |- (startsWithName (cons Nat c cs) (cons Nat k ks)) =COMP= (andb (eqNat c k) (startsWithName cs ks)) : Bool ;
+End ;
+
+# ==== tokens ====
+
+Type Result (A : type)
+  Formation
+    (Result A) : type ;
+  Introduction
+    (a : A) |- (ok A a) : (Result A) ;
+    (message : (List Nat)) |- (err A message) : (Result A) ;
+End ;
+
+# Word, Num and Mark of obt_checker.ML
+Type Token
+  Formation
+    Token : type ;
+  Introduction
+    (w : (List Nat)) |- (tword w) : Token ;
+    (k : Nat) |- (tnum k) : Token ;
+    (m : (List Nat)) |- (tmark m) : Token ;
+End ;
+
+# The tokens of a text with their line numbers, as tokenize in obt_checker.ML.
+Const tokenize (text : (List Nat)) |- (tokenize text) : (Result (List (Prod Token Nat))) ;
+  and go (n : Nat) (cs : (List Nat)) |- (go n cs) : (Result (List (Prod Token Nat))) ;
+  and goChar (n : Nat) (c : Nat) (cs : (List Nat)) |- (goChar n c cs) : (Result (List (Prod Token Nat))) ;
+  and emit (t : Token) (n : Nat) (rest : (Result (List (Prod Token Nat)))) |- (emit t n rest) : (Result (List (Prod Token Nat))) ;
+  and skipLine (cs : (List Nat)) |- (skipLine cs) : (List Nat) ;
+  and splitWord (acc : (List Nat)) (cs : (List Nat)) |- (splitWord acc cs) : (Prod (List Nat) (List Nat)) ;
+  and wordToken (n : Nat) (r : (Prod (List Nat) (List Nat))) |- (wordToken n r) : (Result (List (Prod Token Nat))) ;
+  Computation
+    (text : (List Nat)) |- (tokenize text) =COMP= (go 1 text) : (Result (List (Prod Token Nat))) ;
+    (n : Nat) |- (go n (nil Nat)) =COMP= (ok (List (Prod Token Nat)) (nil (Prod Token Nat))) : (Result (List (Prod Token Nat))) ;
+    (n : Nat) (c : Nat) (cs : (List Nat)) |- (go n (cons Nat c cs)) =COMP= (goChar n c cs) : (Result (List (Prod Token Nat))) ;
+    (n : Nat) (c : Nat) (cs : (List Nat)) |- (goChar n c cs)
+      =COMP= (ite (Result (List (Prod Token Nat))) (eqNat c 10) (go (succ n) cs)
+           (ite (Result (List (Prod Token Nat))) (eqNat c 35) (go n (skipLine cs))
+           (ite (Result (List (Prod Token Nat))) (andb (eqNat c 58) (startsWith cs 61)) (emit (tmark (cons Nat 58 (cons Nat 61 (nil Nat)))) n (go n (tl cs))) (ite (Result (List (Prod Token Nat))) (andb (eqNat c 45) (startsWith cs 62)) (emit (tmark (cons Nat 45 (cons Nat 62 (nil Nat)))) n (go n (tl cs))) (ite (Result (List (Prod Token Nat))) (andb (eqNat c 61) (startsWith cs 62)) (emit (tmark (cons Nat 61 (cons Nat 62 (nil Nat)))) n (go n (tl cs))) (ite (Result (List (Prod Token Nat))) (andb (eqNat c 61) (startsWithName cs (cons Nat 67 (cons Nat 79 (cons Nat 77 (cons Nat 80 (cons Nat 61 (nil Nat)))))))) (emit (tmark (cons Nat 61 (cons Nat 67 (cons Nat 79 (cons Nat 77 (cons Nat 80 (cons Nat 61 (nil Nat)))))))) n (go n (drop 5 cs))) (ite (Result (List (Prod Token Nat))) (andb (eqNat c 124) (startsWith cs 45)) (emit (tmark (cons Nat 124 (cons Nat 45 (nil Nat)))) n (go n (tl cs))) (ite (Result (List (Prod Token Nat))) (isSpace c) (go n cs)
+           (ite (Result (List (Prod Token Nat))) (isIn1 c (cons Nat 40 (cons Nat 41 (cons Nat 58 (cons Nat 59 (cons Nat 46 (cons Nat 42 (nil Nat)))))))) (emit (tmark (cons Nat c (nil Nat))) n (go n cs))
+           (ite (Result (List (Prod Token Nat))) (isNameChar c) (wordToken n (splitWord (nil Nat) (cons Nat c cs)))
+           (err (List (Prod Token Nat)) (append Nat (cons Nat 108 (cons Nat 105 (cons Nat 110 (cons Nat 101 (cons Nat 32 (nil Nat)))))) (append Nat (decimal n) (append Nat (cons Nat 58 (cons Nat 32 (cons Nat 117 (cons Nat 110 (cons Nat 101 (cons Nat 120 (cons Nat 112 (cons Nat 101 (cons Nat 99 (cons Nat 116 (cons Nat 101 (cons Nat 100 (cons Nat 32 (cons Nat 99 (cons Nat 104 (cons Nat 97 (cons Nat 114 (cons Nat 97 (cons Nat 99 (cons Nat 116 (cons Nat 101 (cons Nat 114 (cons Nat 32 (nil Nat)))))))))))))))))))))))) (cons Nat c (nil Nat)))))))))))))))) : (Result (List (Prod Token Nat))) ;
+    (t : Token) (n : Nat) (ts : (List (Prod Token Nat)))
+      |- (emit t n (ok (List (Prod Token Nat)) ts)) =COMP= (ok (List (Prod Token Nat)) (cons (Prod Token Nat) (pair Token Nat t n) ts)) : (Result (List (Prod Token Nat))) ;
+    (t : Token) (n : Nat) (m : (List Nat)) |- (emit t n (err (List (Prod Token Nat)) m)) =COMP= (err (List (Prod Token Nat)) m) : (Result (List (Prod Token Nat))) ;
+    (skipLine (nil Nat)) =COMP= (nil Nat) : (List Nat) ;
+    (c : Nat) (cs : (List Nat)) |- (skipLine (cons Nat c cs)) =COMP= (ite (List Nat) (eqNat c 10) (cons Nat c cs) (skipLine cs)) : (List Nat) ;
+    (acc : (List Nat)) |- (splitWord acc (nil Nat)) =COMP= (pair (List Nat) (List Nat) (reverse Nat (nil Nat) acc) (nil Nat)) : (Prod (List Nat) (List Nat)) ;
+    (acc : (List Nat)) (c : Nat) (cs : (List Nat))
+      |- (splitWord acc (cons Nat c cs))
+         =COMP= (ite (Prod (List Nat) (List Nat)) (isNameChar c) (splitWord (cons Nat c acc) cs) (pair (List Nat) (List Nat) (reverse Nat (nil Nat) acc) (cons Nat c cs))) : (Prod (List Nat) (List Nat)) ;
+    (n : Nat) (w : (List Nat)) (rest : (List Nat))
+      |- (wordToken n (pair (List Nat) (List Nat) w rest))
+         =COMP= (emit (ite Token (allDigits w) (tnum (digitsValue 0 w)) (tword w)) n (go n rest)) : (Result (List (Prod Token Nat))) ;
+End ;

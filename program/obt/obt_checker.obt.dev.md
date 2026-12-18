@@ -3,12 +3,14 @@
 The same checker as `obt_checker.ML`, written with the rules of a theory file, so that
 `./obelisk extract` makes it a program (plan: `docs/want/SELF_HOSTING_PLAN.md`, tickets with label
 `self-hosting`). `tests/test_obt_checker_obt.py` compares the extracted program with
-`obt_checker.ML` on random terms.
+`obt_checker.ML` on random terms, and the tokens of every `.obt` file of the repository and of
+texts with errors.
 
 ## What is there
 
 The data (`Tm` and `Arg`, `Premise`, `Rule`, `Block`, as the datatypes of `obt_checker.ML`), truth
-values, names, and on terms `occurs`, `same` and `subst`. The tokenizer, the reader, matching,
+values, names, and on terms `occurs`, `same` and `subst`; numbers and characters, and `tokenize`
+(tokens `Word`, `Num`, `Mark` with line numbers, or an error as `Result`). The reader, matching,
 computation and the checks are still to be written (#8453).
 
 ## Choices
@@ -27,3 +29,5 @@ computation and the checks are still to be written (#8453).
 - No rule is a catch-all: a rule `(f t u) = false` after the rules for equal forms would also apply
   to terms with variables, which later become equal, and the rules would contradict each other. Each
   pair of different forms has its own rule.
+- `tokenize` is one chain of `ite` over the first character, in the order of the cases of
+  `tokenize` in `obt_checker.ML`; marks of several characters are tried before marks of one.

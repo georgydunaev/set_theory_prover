@@ -10,7 +10,7 @@ import unittest
 REPO_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 OBT_DIR = os.path.join(REPO_DIR, "program", "obt")
 
-SCRIPT = r"""
+PRELUDE = r"""
 PolyML.use "OBT_DIR/obt_checker.ML";
 PolyML.use "OBT_DIR/obt_runtime.ML";
 PolyML.use "OBT_DIR/obt_extract.ML";
@@ -56,6 +56,9 @@ fun back (v : V) : T.Tm =
 and backArg (C ("arg", [xs, t])) = (List.map codeName (items (force xs)), back (force t))
   | backArg v = raise Fail ("not an argument: " ^ show v);
 fun bool (C ("true", [])) = true | bool (C ("false", [])) = false | bool v = raise Fail (show v);
+"""
+
+TERMS = r"""
 
 (* random terms *)
 val seed = ref 12345;
@@ -104,15 +107,51 @@ val _ = print ("CASES=" ^ Int.toString (!counts) ^ " DIFFERENT=" ^ Int.toString 
 """
 
 
+TOKENS = r"""
+datatype 'a outcome = Value of 'a | Raised of exn;
+fun token (C ("tword", [w])) = T.Word (codeName (force w))
+  | token (C ("tnum", [k])) = (case force k of N k => T.Num (IntInf.toInt k) | v => raise Fail (show v))
+  | token (C ("tmark", [m])) = T.Mark (codeName (force m))
+  | token v = raise Fail (show v);
+fun ours text =
+  case Self.s_tokenize [now (name text)] of
+      C ("ok", [_, ts]) => Value (List.map (fn C ("pair", [_, _, t, n]) => (token (force t), (case force n of N k => IntInf.toInt k | _ => ~1))
+                                                    | v => raise Fail (show v)) (items (force ts)))
+    | C ("err", [_, m]) => Raised (T.ObtError (codeName (force m)))
+    | v => raise Fail (show v);
+fun theirs text = Value (T.tokenize text) handle e => Raised e;
+fun agree (Value a, Value b) = a = b
+  | agree (Raised (T.ObtError m), Raised (T.ObtError n)) = m = n
+  | agree _ = false;
+fun check (label, text) =
+  if agree (ours text, theirs text) then print ("AGREE " ^ label ^ "\n") else print ("DIFFER " ^ label ^ "\n");
+fun file path = let val f = TextIO.openIn path in TextIO.inputAll f before TextIO.closeIn f end;
+val _ = List.app (fn path => check (path, file path)) [FILES];
+val _ = List.app check [("error", "Thm a : b := c ;\n\n x = y"), ("error2", "a\n#c\n$"), ("numbers", "x2 12 0 007 a_b' =COMP= |- -> => :="),
+                        ("partial", "=COM"), ("empty", "")];
+"""
+
+
+def run(body: str) -> str:
+    with tempfile.TemporaryDirectory() as tmp:
+        script = (PRELUDE + body).replace("OBT_DIR", OBT_DIR).replace("TMP", tmp)
+        res = subprocess.run(["poly", "-q", "--maxheap", "3300"], input=script, capture_output=True,
+                             text=True, timeout=110)
+    return res.stdout + res.stderr
+
+
 class TestObtCheckerObt(unittest.TestCase):
     def test_terms_agree_with_obt_checker_ml(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            script = SCRIPT.replace("OBT_DIR", OBT_DIR).replace("TMP", tmp)
-            res = subprocess.run(["poly", "-q", "--maxheap", "3300"], input=script, capture_output=True,
-                                 text=True, timeout=110)
-        out = res.stdout + res.stderr
+        out = run(TERMS)
         self.assertIn("REJECTED=0", out, out)
         self.assertIn("CASES=300 DIFFERENT=0", out, out)
+
+    def test_tokens_agree_with_obt_checker_ml(self):
+        files = sorted(os.path.join(d, f) for d in (OBT_DIR, os.path.join(REPO_DIR, "examples", "obt"))
+                       for f in os.listdir(d) if f.endswith(".obt"))
+        out = run(TOKENS.replace("FILES", ", ".join('"%s"' % f for f in files)))
+        self.assertEqual(out.count("AGREE"), len(files) + 5, out)
+        self.assertNotIn("DIFFER", out, out)
 
 
 if __name__ == "__main__":
