@@ -45,6 +45,8 @@ struct
 
   (* The entries of the library: sections and theorems, in the order of checking. *)
   val libraryEntries : NbgTermLayer.Entry list = NbgTermLayer.readEntries (mktd3Path "theories" "library.nbg")
+  (* every abbreviation of the library is of the kind it is declared (decision mktd3/no-repetition) *)
+  val _ = NbgTermLayer.checkAbbreviations globalTheoremContext libraryEntries
 
   (* [WHY] A record's number is its position (PLAN 11: positions are generated). *)
   val allTheorems : TheoremRecord list =

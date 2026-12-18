@@ -40,7 +40,7 @@ term theorem thm_v_ind :
 
 term theorem def_omega :
   (Pi (x : Class) -> (Iff (In x omega) (Pi (Q : Class) (_ : (Ind Q)) -> (In x Q))))
-  := (fn (x : Class) => (DefIff (In x omega) (Pi (Q : Class) (_ : (Ind Q)) -> (In x Q))));
+  := (fn (x : Class) => (def_iff (In x omega)));
 
 term theorem axm_omega_set :
   (Set omega)

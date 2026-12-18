@@ -5,29 +5,29 @@ section "Unions, intersections, singletons and pairs, defined";
 
 term theorem def_binary_union :
   (Pi (A B z : Class) -> (Iff (In z (BinUnion A B)) (Or (In z A) (In z B))))
-  := (fn (A B z : Class) => (DefIff (In z (BinUnion A B)) (Or (In z A) (In z B))));
+  := (fn (A B z : Class) => (def_iff (In z (BinUnion A B))));
 
 term theorem def_binary_inter :
   (Pi (A B z : Class) -> (Iff (In z (BinInter A B)) (And (In z A) (In z B))))
-  := (fn (A B z : Class) => (DefIff (In z (BinInter A B)) (And (In z A) (In z B))));
+  := (fn (A B z : Class) => (def_iff (In z (BinInter A B))));
 
 term theorem def_unary_union :
   (Pi (A z : Class) ->
     (Iff (In z (Union A)) (Exists Class (fn (y : Class) => (And (In y A) (In z y))))))
   := (fn (A z : Class) =>
-       (DefIff (In z (Union A)) (Exists Class (fn (y : Class) => (And (In y A) (In z y))))));
+       (def_iff (In z (Union A))));
 
 term theorem def_unary_inter :
   (Pi (A z : Class) ->
     (Iff (In z (Inter A)) (And (Set z) (Pi (y : Class) (_ : (In y A)) -> (In z y)))))
   := (fn (A z : Class) =>
-       (DefIff (In z (Inter A)) (And (Set z) (Pi (y : Class) (_ : (In y A)) -> (In z y)))));
+       (def_iff (In z (Inter A))));
 
 term theorem def_singleton :
   (Pi (a z : Class) -> (Iff (In z (Singleton a)) (And (Set a) (Id Class z a))))
-  := (fn (a z : Class) => (DefIff (In z (Singleton a)) (And (Set a) (Id Class z a))));
+  := (fn (a z : Class) => (def_iff (In z (Singleton a))));
 
 term theorem def_upair :
   (Pi (a b z : Class) -> (Iff (In z (UPair a b)) (And (Set z) (Or (Id Class z a) (Id Class z b)))))
-  := (fn (a b z : Class) => (DefIff (In z (UPair a b)) (And (Set z) (Or (Id Class z a) (Id Class z b)))));
+  := (fn (a b z : Class) => (def_iff (In z (UPair a b))));
 

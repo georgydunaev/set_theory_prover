@@ -4,22 +4,22 @@ use "round_trips.nbg";
 section "The definitions of the class predicates";
 
 # The class predicates of this section, unfolded, as a proof uses them.
-abbreviation class_map_unfolded (f A B : Class) :=
+abbrevFm class_map_unfolded (f A B : Class) :=
   (And (Func f)
     (And (Pi (p : Class) (_ : (In p f)) ->
            (Exists Class (fn (x : Class) =>
              (And (In x A) (Exists Class (fn (y : Class) => (And (In y B) (Id Class p (DOPair x y)))))))))
       (Pi (x : Class) (_ : (In x A)) -> (Exists Class (fn (y : Class) => (And (In y B) (In (DOPair x y) f)))))));
-abbreviation func_unfolded (f : Class) :=
+abbrevFm func_unfolded (f : Class) :=
   (Pi (x y z : Class) (_ : (And (In (DOPair x y) f) (In (DOPair x z) f))) -> (Id Class y z));
-abbreviation injective_unfolded (f : Class) :=
+abbrevFm injective_unfolded (f : Class) :=
   (Pi (y x u : Class) (_ : (In (DOPair x y) f)) (_ : (In (DOPair u y) f)) -> (Id Class x u));
-abbreviation preuniverse_unfolded (U : Class) :=
+abbrevFm preuniverse_unfolded (U : Class) :=
   (And (Trans U) (And (Hereditary U) (And (Powerful U) (And (Pairful U) (Tight U)))));
 
 term theorem def_class_function :
   (Pi (F : Class) -> (Iff (ClassFunction F) (ClassMap F (Dom F) V)))
-  := (fn (F : Class) => (DefIff (ClassFunction F) (ClassMap F (Dom F) V)));
+  := (fn (F : Class) => (def_iff (ClassFunction F)));
 
 term theorem def_identity_class_function :
   (Id Class IdentityClassFunction
@@ -33,33 +33,31 @@ term theorem def_indexed_union_closed :
       (Pi (D F : Class) (_ : (And (In D U) (And (ClassFunction F) (And (Subset D (Dom F)) (Subset (Image F D) U))))) ->
         (In (Union (Image F D)) U))))
   := (fn (U : Class) =>
-       (DefIff (IndexedUnionClosed U)
-         (Pi (D F : Class) (_ : (And (In D U) (And (ClassFunction F) (And (Subset D (Dom F)) (Subset (Image F D) U))))) ->
-           (In (Union (Image F D)) U))));
+       (def_iff (IndexedUnionClosed U)));
 
 term theorem def_family_equality_over :
   (Pi (F G A : Class) ->
     (Iff (FamEqOver F G A) (Pi (x : Class) (_ : (In x A)) -> (Id Class (ValOf F x) (ValOf G x)))))
   := (fn (F G A : Class) =>
-       (DefIff (FamEqOver F G A) (Pi (x : Class) (_ : (In x A)) -> (Id Class (ValOf F x) (ValOf G x)))));
+       (def_iff (FamEqOver F G A)));
 
 term theorem def_family_membership_over :
   (Pi (F G A : Class) ->
     (Iff (FamInOver F G A) (Pi (x : Class) (_ : (In x A)) -> (In (ValOf F x) (ValOf G x)))))
   := (fn (F G A : Class) =>
-       (DefIff (FamInOver F G A) (Pi (x : Class) (_ : (In x A)) -> (In (ValOf F x) (ValOf G x)))));
+       (def_iff (FamInOver F G A)));
 
 term theorem def_family_equality :
   (Pi (F G : Class) -> (Iff (FamEq F G) (FamEqOver F G (Dom G))))
-  := (fn (F G : Class) => (DefIff (FamEq F G) (FamEqOver F G (Dom G))));
+  := (fn (F G : Class) => (def_iff (FamEq F G)));
 
 term theorem def_family_membership :
   (Pi (F G : Class) -> (Iff (FamIn F G) (FamInOver F G (Dom G))))
-  := (fn (F G : Class) => (DefIff (FamIn F G) (FamInOver F G (Dom G))));
+  := (fn (F G : Class) => (def_iff (FamIn F G)));
 
 term theorem def_pointwise_product :
   (Pi (F f : Class) -> (Iff (In f (PiModel F)) (And (Set f) (FamIn f F))))
-  := (fn (F f : Class) => (DefIff (In f (PiModel F)) (And (Set f) (FamIn f F))));
+  := (fn (F f : Class) => (def_iff (In f (PiModel F))));
 
 term theorem def_relational_image :
   (Pi (F A : Class) ->
@@ -124,25 +122,25 @@ term theorem def_class_preuniverse :
   (Pi (U : Class) ->
     (Iff (ClassPreuniverse U)
       (And (Trans U) (And (Hereditary U) (And (Powerful U) (And (Pairful U) (Tight U)))))))
-  := (fn (U : Class) => (DefIff (ClassPreuniverse U) (preuniverse_unfolded U)));
+  := (fn (U : Class) => (def_iff (ClassPreuniverse U)));
 
 term theorem def_limit_ordinal :
   (Pi (U : Class) ->
     (Iff (LimitOrd U) (And (Ord U) (Pi (b : Class) (_ : (In b U)) -> (In (SuccOrd b) U)))))
   := (fn (U : Class) =>
-       (DefIff (LimitOrd U) (And (Ord U) (Pi (b : Class) (_ : (In b U)) -> (In (SuccOrd b) U)))));
+       (def_iff (LimitOrd U)));
 
 term theorem def_nonempty_limit_ordinal_class :
   (Pi (U : Class) -> (Iff (NonemptyLimitOrd U) (And (LimitOrd U) (Not (Id Class U EmptySet)))))
-  := (fn (U : Class) => (DefIff (NonemptyLimitOrd U) (And (LimitOrd U) (Not (Id Class U EmptySet)))));
+  := (fn (U : Class) => (def_iff (NonemptyLimitOrd U)));
 
 term theorem def_class_universe :
   (Pi (U : Class) -> (Iff (ClassUniverse U) (And (In omega U) (ClassPreuniverse U))))
-  := (fn (U : Class) => (DefIff (ClassUniverse U) (And (In omega U) (ClassPreuniverse U))));
+  := (fn (U : Class) => (def_iff (ClassUniverse U)));
 
 term theorem def_universe :
   (Pi (U : Class) -> (Iff (Universe U) (And (ClassUniverse U) (Set U))))
-  := (fn (U : Class) => (DefIff (Universe U) (And (ClassUniverse U) (Set U))));
+  := (fn (U : Class) => (def_iff (Universe U)));
 
 term theorem def_set1 :
   (Id Class set1 (Singleton EmptySet))
@@ -188,35 +186,35 @@ term theorem def_class_map :
                 (And (In x A) (Exists Class (fn (y : Class) => (And (In y B) (Id Class p (DOPair x y)))))))))
           (Pi (x : Class) (_ : (In x A)) ->
             (Exists Class (fn (y : Class) => (And (In y B) (In (DOPair x y) F)))))))))
-  := (fn (F A B : Class) => (DefIff (ClassMap F A B) (class_map_unfolded F A B)));
+  := (fn (F A B : Class) => (def_iff (ClassMap F A B)));
 
 term theorem def_at_most_one :
   (Pi (P : (Pi (_ : Class) -> Prop)) ->
     (Iff (AtMostOne P) (Pi (x u : Class) (_ : (P x)) (_ : (P u)) -> (Id Class x u))))
   := (fn (P : (Pi (_ : Class) -> Prop)) =>
-       (DefIff (AtMostOne P) (Pi (x u : Class) (_ : (P x)) (_ : (P u)) -> (Id Class x u))));
+       (def_iff (AtMostOne P)));
 
 term theorem def_injective :
   (Pi (F : Class) ->
     (Iff (Injective F) (Pi (y : Class) -> (AtMostOne (fn (x : Class) => (In (DOPair x y) F))))))
   := (fn (F : Class) =>
-       (DefIff (Injective F) (Pi (y : Class) -> (AtMostOne (fn (x : Class) => (In (DOPair x y) F))))));
+       (def_iff (Injective F)));
 
 term theorem def_class_injection :
   (Pi (F : Class) -> (Iff (ClassInjection F) (And (ClassFunction F) (Injective F))))
-  := (fn (F : Class) => (DefIff (ClassInjection F) (And (ClassFunction F) (Injective F))));
+  := (fn (F : Class) => (def_iff (ClassInjection F)));
 
 term theorem def_card_less_eq :
   (Pi (A B : Class) ->
     (Iff (CardLessEq A B) (Exists Class (fn (G : Class) => (And (ClassMap G A B) (Injective G))))))
   := (fn (A B : Class) =>
-       (DefIff (CardLessEq A B) (Exists Class (fn (G : Class) => (And (ClassMap G A B) (Injective G))))));
+       (def_iff (CardLessEq A B)));
 
 term theorem def_or :
   (Pi (A B : Prop) ->
     (Iff (Or A B) (Pi (C : Prop) (_ : (Pi (_ : A) -> C)) (_ : (Pi (_ : B) -> C)) -> C)))
   := (fn (A B : Prop) =>
-       (DefIff (Or A B) (Pi (C : Prop) (_ : (Pi (_ : A) -> C)) (_ : (Pi (_ : B) -> C)) -> C)));
+       (def_iff (Or A B)));
 
 term theorem def_complement :
   (Pi (A : Class) -> (Id Class (Complement A) (Kappa (fn (c : Class) => (Not (In c A))))))

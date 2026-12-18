@@ -9,9 +9,10 @@ applications of several arguments).
 file     ::= "theory" "MKTD3" ";" { decl }
 decl     ::= "use" STRING ";"
            | ("section" | "subsection") STRING ";"
-           | "abbreviation" NAME { "(" NAME { NAME } ":" TERM ")" } ":=" TERM ";"
+           | KIND NAME { "(" NAME { NAME } ":" TERM ")" } ":=" TERM ";"
            | "constant" NAME ":" TERM ";"
            | "term" "theorem" NAME ":" TERM (":=" TERM | "by" TACTIC NUMBER) ";"
+KIND     ::= "abbrevType" | "abbrevFm" | "abbrevTerm" | "abbrevPrf"
 TACTIC   ::= "classEquation" | "routine"
 ```
 
@@ -29,11 +30,18 @@ without checking; `VerifiedTheorems.verifyAll` and `tools/verify_kernels.sh` che
 - `by TACTIC N` runs the library's search with depth N: `classEquation` on a statement
   `Pi (x ... : Class) -> (Id Class lhs rhs)`, `routine` on the whole statement. The proof is the term
   the search returns, so it is the same term the SML record has when the record used the same search.
+- An abbreviation is declared with what its body is (decision `mktd3/no-repetition`): `abbrevType` a
+  type (its type is a universe), `abbrevFm` a formula (its type is `Prop`), `abbrevPrf` a proof (its
+  type is a formula), `abbrevTerm` a class or another object. `checkAbbreviation` checks the
+  parameters' types and the body with the parameters at those types, in the context of the
+  constants and theorems before it, and refuses a body of another kind; `VerifiedTheorems` runs the
+  check for the whole library when it is loaded, and `checkEntries` runs it in stage 1.
 - An abbreviation is replaced by its body, with its arguments for its parameters, before the kernel
   sees a term; a use gives at least as many arguments as it has parameters, and further ones are
-  applied to the result. The types of the parameters are read, not checked; the kernel checks each
-  expansion where it is used. A body is expanded when it is defined, so it may use earlier
+  applied to the result. A body is expanded when it is defined, so it may use earlier
   abbreviations; a name is defined once.
+- `(typed T e)` is the ascription of the layer, `let val asT : T = e in asT end`, and no abbreviation:
+  `T` may be a type or a formula, which no one kind of parameter covers.
 - Expansion is hereditary: a parameter whose argument is `fn (x : A) => phi` and which the body
   applies, as `(P t)`, gives `phi` with `t` for `x`, so expansion leaves no new redex. A binder of
   the body that would capture a free variable of an argument is renamed; the binder's own name comes

@@ -4,42 +4,38 @@ theory MKTD3;
 # the parameters are read for the reader of the file, and the kernel checks every expansion.
 
 # Logic: implication and conjunction are function and pair types; Exists is impredicative.
-abbreviation Impl (A B : Prop) := Pi (_ : A) -> B;
-abbreviation And (A B : Prop) := Sigma (_ : A) * B;
-abbreviation Not (A : Prop) := Pi (_ : A) -> False;
-abbreviation Exists (S : LargeType 0) (P : (Pi (_ : S) -> Prop)) :=
+abbrevFm Impl (A B : Prop) := Pi (_ : A) -> B;
+abbrevFm And (A B : Prop) := Sigma (_ : A) * B;
+abbrevFm Not (A : Prop) := Pi (_ : A) -> False;
+abbrevFm Exists (S : LargeType 0) (P : (Pi (_ : S) -> Prop)) :=
   Pi (C : Prop) -> (Pi (_ : (Pi (x : S) -> (Pi (_ : (P x)) -> C))) -> C);
 
-# A definition read in both directions: each side is the other, as the kernel unfolds it.
-abbreviation DefIff (L R : Prop) :=
-  ((fn (h : L) => let val res : R = h in res end), (fn (h : R) => let val res : L = h in res end));
+# A definition read in both directions: a proof of L <-> L, which the kernel accepts as a proof of
+# L <-> R when R is L by definition.
+abbrevPrf def_iff (L : Prop) := ((fn (h : L) => h), (fn (h : L) => h));
 
 # Leibniz's law for classes, by transport.
-abbreviation eq_subst :=
+abbrevPrf eq_subst :=
   fn (P : (Pi (_ : Class) -> Prop)) (x y : Class) (h : (Id Class x y)) (px : (P x)) =>
     (transport Class P x y h px);
-abbreviation eq_sym :=
+abbrevPrf eq_sym :=
   fn (x y : Class) (h : (Id Class x y)) => (transport Class (fn (w : Class) => (Id Class w x)) x y h (refl x));
-abbreviation eq_trans :=
+abbrevPrf eq_trans :=
   fn (x y z : Class) (h1 : (Id Class x y)) (h2 : (Id Class y z)) =>
     (transport Class (fn (w : Class) => (Id Class x w)) y z h2 h1);
-abbreviation eq_cong_pr1 :=
+abbrevPrf eq_cong_pr1 :=
   fn (p1 p2 : Class) (h : (Id Class p1 p2)) =>
     (transport Class (fn (w : Class) => (Id Class (DunaevPr1 p1) (DunaevPr1 w))) p1 p2 h (refl (DunaevPr1 p1)));
-abbreviation eq_cong_pr2 :=
+abbrevPrf eq_cong_pr2 :=
   fn (p1 p2 : Class) (h : (Id Class p1 p2)) =>
     (transport Class (fn (w : Class) => (Id Class (DunaevPr2 p1) (DunaevPr2 w))) p1 p2 h (refl (DunaevPr2 p1)));
 
-# e : T with the type written out. [WHY] Application needs the type of a function as a product as it
-# stands; conversion unfolds definitions, application does not (LibraryBase.asT).
-abbreviation typed (T : type) (e : T) := let val asT : T = e in asT end;
-
 # The introductions of Exists and Or, both impredicative.
-abbreviation ex_intro (S : LargeType 0) (P : (Pi (_ : S) -> Prop)) (w : S) (p : (P w)) :=
+abbrevPrf ex_intro (S : LargeType 0) (P : (Pi (_ : S) -> Prop)) (w : S) (p : (P w)) :=
   fn (C : Prop) (k : (Pi (x : S) (_ : (P x)) -> C)) => (k w p);
-abbreviation or_inl (A B : Prop) (a : A) := fn (C : Prop) (l : (Pi (_ : A) -> C)) (r : (Pi (_ : B) -> C)) => (l a);
-abbreviation or_inr (A B : Prop) (b : B) := fn (C : Prop) (l : (Pi (_ : A) -> C)) (r : (Pi (_ : B) -> C)) => (r b);
+abbrevPrf or_inl (A B : Prop) (a : A) := fn (C : Prop) (l : (Pi (_ : A) -> C)) (r : (Pi (_ : B) -> C)) => (l a);
+abbrevPrf or_inr (A B : Prop) (b : B) := fn (C : Prop) (l : (Pi (_ : A) -> C)) (r : (Pi (_ : B) -> C)) => (r b);
 
 # Or elimination: the proof of Or A B used at its unfolded type, applied to the goal and the two cases.
-abbreviation or_elim (A B : Prop) (p : (Or A B)) (G : Prop) (l : (Pi (_ : A) -> G)) (r : (Pi (_ : B) -> G)) :=
+abbrevPrf or_elim (A B : Prop) (p : (Or A B)) (G : Prop) (l : (Pi (_ : A) -> G)) (r : (Pi (_ : B) -> G)) :=
   ((typed (Pi (C : Prop) (_ : (Pi (_ : A) -> C)) (_ : (Pi (_ : B) -> C)) -> C) p) G l r);

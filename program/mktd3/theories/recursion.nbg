@@ -30,7 +30,7 @@ term theorem thm_universe_sub_von_neumann_stage_rank_step :
 
 term theorem thm_domain_restriction_elem_iff :
   (Pi (F A z : Class) -> (Iff (In z (Restrict F A)) (And (In z F) (In (DunaevPr1 z) A))))
-  := (fn (F A z : Class) => (DefIff (In z (Restrict F A)) (And (In z F) (In (DunaevPr1 z) A))));
+  := (fn (F A z : Class) => (def_iff (In z (Restrict F A))));
 
 term theorem thm_transfinite_approx_coherence_step :
   (Pi (G g h B : Class) (_ : (And (And (Pi (_ : (In B (Dom g))) -> (Id Class (ValOf g B) (ValOf G (Restrict g B)))) (Pi (_ : (And (In B (Dom h)) (Id Class (Restrict g B) (Restrict h B)))) -> (Id Class (ValOf h B) (ValOf G (Restrict g B))))) (And (And (In B (Dom g)) (In B (Dom h))) (Id Class (Restrict g B) (Restrict h B))))) ->

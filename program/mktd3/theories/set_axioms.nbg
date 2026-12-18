@@ -5,11 +5,11 @@ section "The definitions and axioms of class theory";
 
 term theorem def_is_set :
   (Pi (X : Class) -> (Iff (Set X) (Exists Class (fn (Y : Class) => (In X Y)))))
-  := (fn (X : Class) => (DefIff (Set X) (Exists Class (fn (Y : Class) => (In X Y)))));
+  := (fn (X : Class) => (def_iff (Set X)));
 
 term theorem def_is_proper :
   (Pi (K : Class) -> (Iff (Proper K) (Not (Set K))))
-  := (fn (K : Class) => (DefIff (Proper K) (Not (Set K))));
+  := (fn (K : Class) => (def_iff (Proper K)));
 
 term theorem def_empty_set :
   (Pi (X : Class) -> (Iff (Id Class X EmptySet) (Pi (z : Class) -> (Not (In z X)))))
@@ -41,7 +41,7 @@ term theorem def_universal_class :
 
 term theorem def_subclass :
   (Pi (X Y : Class) -> (Iff (Subset X Y) (Pi (z : Class) (_ : (In z X)) -> (In z Y))))
-  := (fn (X Y : Class) => (DefIff (Subset X Y) (Pi (z : Class) (_ : (In z X)) -> (In z Y))));
+  := (fn (X Y : Class) => (def_iff (Subset X Y)));
 
 term theorem thm_emptyset_is_subclass :
   (Pi (X z : Class) (_ : (In z EmptySet)) -> (In z X))
@@ -65,7 +65,7 @@ term theorem axm_regularity :
 
 term theorem def_ord :
   (Pi (A : Class) -> (Iff (Ord A) (And (Trans A) (Pi (B : Class) (_ : (In B A)) -> (Trans B)))))
-  := (fn (A : Class) => (DefIff (Ord A) (And (Trans A) (Pi (B : Class) (_ : (In B A)) -> (Trans B)))));
+  := (fn (A : Class) => (def_iff (Ord A)));
 
 term theorem axm_global_choice :
   (Pi (A : Class) (_ : (Exists Class (fn (x : Class) => (In x A)))) -> (In (choice A) A))
@@ -90,6 +90,5 @@ term theorem def_relational_func :
     (Iff (Func F)
       (Pi (x y z : Class) (_ : (And (In (DOPair x y) F) (In (DOPair x z) F))) -> (Id Class y z))))
   := (fn (F : Class) =>
-       (DefIff (Func F)
-         (Pi (x y z : Class) (_ : (And (In (DOPair x y) F) (In (DOPair x z) F))) -> (Id Class y z))));
+       (def_iff (Func F)));
 

@@ -4,7 +4,7 @@ use "logic_lemmas.nbg";
 section "The graph model of dependent products (PiGraph)";
 
 # PiGraph F f, unfolded: f is a set of pairs (x, y) with x in Dom F and y in F x, total on Dom F, a function.
-abbreviation pigraph_unfolded (F f : Class) :=
+abbrevFm pigraph_unfolded (F f : Class) :=
   (And (Set f)
     (And (Pi (p : Class) (_ : (In p f)) ->
            (Exists Class (fn (x : Class) =>

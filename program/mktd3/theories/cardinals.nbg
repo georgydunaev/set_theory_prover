@@ -4,16 +4,16 @@ use "ordinals.nbg";
 section "The order of cardinalities by injections, Cantor's theorem for it, and cardinals";
 
 # The graph of a relation R between A and B: the pairs (x, y) with x in A, y in B and R x y.
-abbreviation relation_graph (A B : Class) (R : (Pi (x y : Class) -> Prop)) :=
+abbrevTerm relation_graph (A B : Class) (R : (Pi (x y : Class) -> Prop)) :=
   (Kappa (fn (p : Class) =>
     (Exists Class (fn (x : Class) =>
       (And (In x A) (Exists Class (fn (y : Class) => (And (In y B) (And (Id Class p (DOPair x y)) (R x y))))))))));
 
 # For an injection f from omega into n + 1: v + 1 goes to w, or, when v + 1 goes to n, 0 goes to w.
-abbreviation shrink_case (f n v w : Class) :=
+abbrevFm shrink_case (f n v w : Class) :=
   (Or (And (In (DOPair (SuccOrd v) w) f) (Not (Id Class w n)))
       (And (In (DOPair (SuccOrd v) n) f) (In (DOPair EmptySet w) f)));
-abbreviation shrink_relation (f n v w : Class) := (And (In v omega) (shrink_case f n v w));
+abbrevFm shrink_relation (f n v w : Class) := (And (In v omega) (shrink_case f n v w));
 
 term theorem thm_relation_graph_edge :
   (Pi (A B : Class) (R : (Pi (_ : Class) (_ : Class) -> Prop)) (s t : Class) ->

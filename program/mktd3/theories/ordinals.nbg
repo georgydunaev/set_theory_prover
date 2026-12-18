@@ -4,7 +4,7 @@ use "class_algebra.nbg";
 section "Membership is well founded, and the order of the ordinals";
 
 # A member b of an ordinal a is an ordinal: o shows Ord a, k shows b in a.
-abbreviation ord_member (a b : Class) (o : (Ord a)) (k : (In b a)) :=
+abbrevPrf ord_member (a b : Class) (o : (Ord a)) (k : (In b a)) :=
   (typed (In b On)
     (typed (And (Set b) (Ord b))
       ((typed (Set b) (ex_intro Class (fn (Y : Class) => (In b Y)) a k)),
