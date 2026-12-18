@@ -8,7 +8,7 @@ Not written as a theory file (0)
 Written, not accepted (0)
 
 
-Abbreviations, accepted (62)
+Abbreviations, accepted (63)
 
   abbrevPrf def_iff
   abbrevPrf eq_subst
@@ -21,6 +21,7 @@ Abbreviations, accepted (62)
   abbrevPrf or_elim
   abbrevTerm card_bounds
   abbrevTerm cantor_diagonal
+  abbrevFm rel_comp
   abbrevFm pigraph_unfolded
   abbrevTerm dp_tag1
   abbrevTerm dp_tag2
@@ -73,7 +74,7 @@ Abbreviations, accepted (62)
   abbrevFm shrink_case
   abbrevFm shrink_relation
 
-Proved (367)
+Proved (372)
 
   thm_a01
   thm_a02
@@ -323,6 +324,8 @@ Proved (367)
   def_first_projection
   def_second_projection
   def_class_map
+  thm_class_map_func
+  thm_class_map_total
   def_at_most_one
   def_injective
   def_class_injection
@@ -405,6 +408,9 @@ Proved (367)
   thm_card_less_eq_reflexive
   thm_empty_class_card_less_eq
   thm_class_card_less_eq_universal_class
+  thm_rel_comp_total
+  thm_rel_comp_functional
+  thm_rel_comp_injective
   thm_card_less_eq_transitive
   thm_card_less_then_less_eq
   thm_card_less_eq_then_less

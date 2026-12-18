@@ -188,6 +188,15 @@ term theorem def_class_map :
             (Exists Class (fn (y : Class) => (And (In y B) (In (DOPair x y) F)))))))))
   := (fn (F A B : Class) => (def_iff (ClassMap F A B)));
 
+term theorem thm_class_map_func :
+  (Pi (f A B : Class) (_ : (ClassMap f A B)) -> (Func f))
+  := (fn (f A B : Class) (m : (ClassMap f A B)) => (fst (typed (class_map_unfolded f A B) m)));
+
+term theorem thm_class_map_total :
+  (Pi (f A B : Class) (_ : (ClassMap f A B)) (x : Class) (_ : (In x A)) ->
+    (Exists Class (fn (y : Class) => (And (In y B) (In (DOPair x y) f)))))
+  := (fn (f A B : Class) (m : (ClassMap f A B)) => (snd (snd (typed (class_map_unfolded f A B) m))));
+
 term theorem def_at_most_one :
   (Pi (P : (Pi (_ : Class) -> Prop)) ->
     (Iff (AtMostOne P) (Pi (x u : Class) (_ : (P x)) (_ : (P u)) -> (Id Class x u))))

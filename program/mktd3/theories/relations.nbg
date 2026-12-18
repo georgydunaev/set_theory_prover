@@ -164,12 +164,12 @@ term theorem thm_knaster_tarski_post_fixed :
            ((fst (def_subclass (ValOf F X) X)) (snd hPost) z
              ((fst (def_subclass (ValOf F A) (ValOf F X))) (hMono A X (fst hPost)) z hz)))));
 
+# (v, w) is in the composite of the relations f and g: some x with (v, x) in f and (x, w) in g
+abbrevFm rel_comp (f g v w : Class) := (Exists Class (fn (x : Class) => (And (In (DOPair v x) f) (In (DOPair x w) g))));
+
 term theorem thm_dunaev_rel_comp_assoc_proj :
-  (Pi (R S T x w : Class) (_ : (Exists Class (fn (v : Class) => (And (Exists Class (fn (u : Class) => (And (In (DOPair x u) R) (In (DOPair u v) S)))) (In (DOPair v w) T))))) ->
-    (Exists Class
-      (fn (u : Class) =>
-        (And (In (DOPair x u) R)
-          (Exists Class (fn (v : Class) => (And (In (DOPair u v) S) (In (DOPair v w) T))))))))
+  (Pi (R S T x w : Class) (_ : (Exists Class (fn (v : Class) => (And (rel_comp R S x v) (In (DOPair v w) T))))) ->
+    (Exists Class (fn (u : Class) => (And (In (DOPair x u) R) (rel_comp S T u w)))))
   := (fn (R S T x w : Class) (hComp : (Exists Class (fn (v : Class) => (And (Exists Class (fn (u : Class) => (And (In (DOPair x u) R) (In (DOPair u v) S)))) (In (DOPair v w) T))))) =>
        (hComp
          (Exists Class
