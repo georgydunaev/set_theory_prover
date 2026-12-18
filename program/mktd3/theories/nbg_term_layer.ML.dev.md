@@ -44,8 +44,10 @@ without checking; `VerifiedTheorems.verifyAll` and `tools/verify_kernels.sh` che
   `T` may be a type or a formula, which no one kind of parameter covers.
 - Expansion is hereditary: a parameter whose argument is `fn (x : A) => phi` and which the body
   applies, as `(P t)`, gives `phi` with `t` for `x`, so expansion leaves no new redex. A binder of
-  the body that would capture a free variable of an argument is renamed; the binder's own name comes
-  from the body, so `(Exists Class (fn (Y : Class) => phi))` binds `x`, as `prelude.nbg` writes it.
+  the body takes the name of the binder of the family argument the body applies to it, so
+  `(Exists Class (fn (a : Class) => phi))` binds `a`, as its author wrote it; it keeps its own name
+  where that name would capture, and a binder that would capture a free variable of an argument is
+  renamed.
 - A statement or proof may leave out its outermost parentheses; more than one top-level item is read
   as one parenthesised term, and a `let ... end` is one term.
 - `use` paths are taken from the directory of the using file; a file is read once; a cycle is an error.

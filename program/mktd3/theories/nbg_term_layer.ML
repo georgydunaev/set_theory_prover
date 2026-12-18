@@ -200,8 +200,29 @@ struct
         | beta f es = applyAll f es
       (* the body of a binder of y: y hides a parameter of its name, and is renamed if it would
          capture a free variable of an argument *)
-      fun under y body (k : string * Term -> Term) : Term =
+      (* [WHY] The name a binder of the body takes: the name of the family argument's own binder,
+         when the body applies that family to it, as Exists S (fn (a : S) => phi) binds a, so that
+         a statement shows the names its author wrote; else its own name. *)
+      fun preferred y body =
         let
+          fun famBinder (App (Var p, Var z)) =
+                if z = y then
+                  (case lookup p of SOME (Lam (a, _, _)) => SOME a | _ => NONE)
+                else NONE
+            | famBinder _ = NONE
+          val found = ref NONE
+          val _ = DependentSyntax.mapTerm
+                    (fn u => (case (!found, famBinder u) of (NONE, SOME a) => found := SOME a | _ => (); NONE)) body
+        in
+          case !found of
+              SOME a => if a <> y andalso a <> "_" andalso not (List.exists (fn v => v = a) (argFree @ DependentEval.freeVars body))
+                        then a else y
+            | NONE => y
+        end
+      fun under y0 body0 (k : string * Term -> Term) : Term =
+        let
+          val y = preferred y0 body0
+          val body = if y = y0 then body0 else DependentEval.subst y0 (Var y) body0
           val env' = List.filter (fn (x, _) => x <> y) env
         in
           if List.exists (fn v => v = y) argFree then
