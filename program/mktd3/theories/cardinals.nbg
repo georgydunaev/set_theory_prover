@@ -71,8 +71,8 @@ term theorem thm_relation_graph_edge :
                  (
                    (thm_dunaev_pair_set s t
                      (typed (And (Set s) (Set t))
-                       ((typed (Set s) (ex_intro Class (fn (x : Class) => (In s x)) A (fst h))),
-                         (typed (Set t) (ex_intro Class (fn (x : Class) => (In t x)) B (fst (snd h))))))),
+                       ((thm_member_is_set s A (fst h)),
+                         (thm_member_is_set t B (fst (snd h)))))),
                    (ex_intro Class
                      (fn (x : Class) =>
                        (And (In x A)
@@ -319,64 +319,12 @@ term theorem thm_power_not_card_less_eq :
                    (axm_heredity (cantor_diagonal A f) A
                      (typed (And (Subset (cantor_diagonal A f) A) (Set A))
                        (
-                         (typed (Subset (cantor_diagonal A f) A)
-                           (fn (z : Class) (hz : (In z (cantor_diagonal A f))) =>
-                             (fst
-                               (snd
-                                 (typed
-                                   (And (Set z)
-                                     (And (In z A) (Exists Class (fn (x : Class) => (And (In (DOPair x z) f) (Not (In z x)))))))
-                                   hz))))),
+                         (thm_cantor_diagonal_subset A f),
                          hs))),
-                   (typed (Subset (cantor_diagonal A f) A)
-                     (fn (z : Class) (hz : (In z (cantor_diagonal A f))) =>
-                       (fst
-                         (snd
-                           (typed
-                             (And (Set z)
-                               (And (In z A) (Exists Class (fn (x : Class) => (And (In (DOPair x z) f) (Not (In z x)))))))
-                             hz))))))))
+                   (thm_cantor_diagonal_subset A f))))
              False
              (fn (d : Class) (hd : (And (In d A) (In (DOPair (cantor_diagonal A f) d) f))) =>
-               (
-                 (fn (e : (In d (cantor_diagonal A f))) =>
-                   (
-                     (snd
-                       (snd
-                         (typed
-                           (And (Set d)
-                             (And (In d A) (Exists Class (fn (x : Class) => (And (In (DOPair x d) f) (Not (In d x)))))))
-                           e)))
-                     False
-                     (fn (w : Class) (hw : (And (In (DOPair w d) f) (Not (In d w)))) =>
-                       ((snd hw)
-                         (transport Class (dp_in d) (cantor_diagonal A f) w
-                           ((typed (injective_unfolded f) (snd mf)) d (cantor_diagonal A f) w (snd hd) (fst hw))
-                           e)))))
-                 (typed (In d (cantor_diagonal A f))
-                   (typed
-                     (And (Set d)
-                       (And (In d A) (Exists Class (fn (x : Class) => (And (In (DOPair x d) f) (Not (In d x)))))))
-                     ((typed (Set d) (ex_intro Class (fn (x : Class) => (In d x)) A (fst hd))),
-                       (typed (And (In d A) (Exists Class (fn (x : Class) => (And (In (DOPair x d) f) (Not (In d x))))))
-                         ((fst hd),
-                           (ex_intro Class (fn (x : Class) => (And (In (DOPair x d) f) (Not (In d x)))) (cantor_diagonal A f)
-                             (typed (And (In (DOPair (cantor_diagonal A f) d) f) (Not (In d (cantor_diagonal A f))))
-                               ((snd hd),
-                                 (fn (e : (In d (cantor_diagonal A f))) =>
-                                   (
-                                     (snd
-                                       (snd
-                                         (typed
-                                           (And (Set d)
-                                             (And (In d A) (Exists Class (fn (x : Class) => (And (In (DOPair x d) f) (Not (In d x)))))))
-                                           e)))
-                                     False
-                                     (fn (w : Class) (hw : (And (In (DOPair w d) f) (Not (In d w)))) =>
-                                       ((snd hw)
-                                         (transport Class (dp_in d) (cantor_diagonal A f) w
-                                           ((typed (injective_unfolded f) (snd mf)) d (cantor_diagonal A f) w (snd hd) (fst hw))
-                                           e)))))))))))))))))));
+               (thm_cantor_diagonal_not_value A f d (fst hd) (snd hd) ((typed (injective_unfolded f) (snd mf)) d)))))));
 
 term theorem thm_set_card_less_than_power :
   (Pi (A : Class) (_ : (Set A)) -> (CardLess A (Power A)))
@@ -391,12 +339,10 @@ term theorem thm_set_less_than_universal_class :
 term theorem thm_universe_not_card_less_eq_member :
   (Pi (U a : Class) (_ : (ClassPreuniverse U)) (_ : (In a U)) -> (Not (CardLessEq U a)))
   := (fn (U a : Class) (pre : (ClassPreuniverse U)) (ha : (In a U)) (h : (CardLessEq U a)) =>
-       (thm_power_not_card_less_eq a (typed (Set a) (ex_intro Class (fn (x : Class) => (In a x)) U ha))
+       (thm_power_not_card_less_eq a (thm_member_is_set a U ha)
          (thm_card_less_eq_transitive (Power a) U a
            (thm_subclass_implies_card_less_eq (Power a) U
-             ((typed (Pi (B : Class) (_ : (In B U)) -> (Subset B U)) (fst (typed (preuniverse_unfolded U) pre)))
-               (Power a)
-               (
+             (thm_trans_member_subset U (Power a) (fst (typed (preuniverse_unfolded U) pre)) (
                  (typed (Pi (B : Class) (_ : (In B U)) -> (In (Power B) U))
                    (fst (snd (snd (typed (preuniverse_unfolded U) pre)))))
                  a ha)))
@@ -461,15 +407,11 @@ term theorem thm_ordinals_not_card_less_eq_ordinal :
        (axm_tarski_universes a (fst ha) False
          (fn (U : Class) (hU : (And (Universe U) (In a U))) =>
            (thm_universe_not_card_less_eq_member U a
-             (snd
-               (typed (And (In omega U) (ClassPreuniverse U))
-                 (fst (typed (And (ClassUniverse U) (Set U)) (fst hU)))))
+             (thm_universe_preuniverse U (fst hU))
              (snd hU)
              (thm_card_less_eq_transitive U (BinInter U On) a
                (thm_universe_card_less_eq_its_ordinals U
-                 (snd
-                   (typed (And (In omega U) (ClassPreuniverse U))
-                     (fst (typed (And (ClassUniverse U) (Set U)) (fst hU))))))
+                 (thm_universe_preuniverse U (fst hU)))
                (thm_card_less_eq_transitive (BinInter U On) On a
                  (thm_subclass_implies_card_less_eq (BinInter U On) On
                    (typed (Subset (BinInter U On) On)
@@ -493,27 +435,16 @@ term theorem thm_set_card_less_eq_some_ordinal :
                            (
                              (typed (Subset (BinInter U On) U)
                                (fn (z : Class) (hz : (In z (BinInter U On))) => (fst (typed (And (In z U) (In z On)) hz)))),
-                             (snd (typed (And (ClassUniverse U) (Set U)) (fst hU)))))),
+                             (thm_universe_set U (fst hU))))),
                        (thm_universe_inter_on_is_ordinal U
                          (fst
                            (typed (preuniverse_unfolded U)
-                             (snd
-                               (typed (And (In omega U) (ClassPreuniverse U))
-                                 (fst (typed (And (ClassUniverse U) (Set U)) (fst hU))))))))))),
+                             (thm_universe_preuniverse U (fst hU)))))))),
                  (thm_card_less_eq_transitive K U (BinInter U On)
                    (thm_subclass_implies_card_less_eq K U
-                     (
-                       (typed (Pi (B : Class) (_ : (In B U)) -> (Subset B U))
-                         (fst
-                           (typed (preuniverse_unfolded U)
-                             (snd
-                               (typed (And (In omega U) (ClassPreuniverse U))
-                                 (fst (typed (And (ClassUniverse U) (Set U)) (fst hU))))))))
-                       K (snd hU)))
+                     (thm_trans_member_subset U K (fst (typed (preuniverse_unfolded U) (thm_universe_preuniverse U (fst hU)))) (snd hU)))
                    (thm_universe_card_less_eq_its_ordinals U
-                     (snd
-                       (typed (And (In omega U) (ClassPreuniverse U))
-                         (fst (typed (And (ClassUniverse U) (Set U)) (fst hU)))))))))))));
+                     (thm_universe_preuniverse U (fst hU))))))))));
 
 term theorem thm_cardinality_without_ordinal_bound :
   (Pi (K : Class) (_ : (Pi (a : Class) (_ : (In a On)) -> (Not (CardLessEq K a)))) ->
@@ -524,18 +455,12 @@ term theorem thm_cardinality_without_ordinal_bound :
            (typed (Iff (In z (CardOf K)) (In z On))
              (
                (fn (hz : (In z (CardOf K))) =>
-                 (fst
-                   (typed (And (In z On) (And (Set z) (Pi (y : Class) (_ : (In y (card_bounds K))) -> (In z y)))) hz))),
+                 (thm_cardinality_member_on K z hz)),
                (fn (hz : (In z On)) =>
-                 (typed (In z (CardOf K))
-                   (typed (And (In z On) (And (Set z) (Pi (y : Class) (_ : (In y (card_bounds K))) -> (In z y))))
-                     (hz,
-                       (typed (And (Set z) (Pi (y : Class) (_ : (In y (card_bounds K))) -> (In z y)))
-                         ((fst hz),
-                           (fn (y : Class) (hb : (In y (card_bounds K))) =>
+                 (thm_cardinality_member_intro K z hz (fn (y : Class) (hb : (In y (card_bounds K))) =>
                              ((fn (hy : (In y On)) (le : (CardLessEq K y)) => (false_elim (In z y) (no y hy le)))
-                               (fst (snd (typed (And (Set y) (And (In y On) (CardLessEq K y))) hb)))
-                               (snd (snd (typed (And (Set y) (And (In y On) (CardLessEq K y))) hb))))))))))))))));
+                               (thm_card_bound_on K y hb)
+                               (thm_card_bound_le K y hb))))))))));
 
 term theorem thm_cardinality_of_ordinals :
   (Id Class (CardOf On) On)
@@ -562,67 +487,37 @@ term theorem thm_cardinality_is_ordinal :
                (fn (B : Class) (k : (In B (CardOf K))) =>
                  (typed (Subset B (CardOf K))
                    (fn (z : Class) (hz : (In z B)) =>
-                     (typed (In z (CardOf K))
-                       (typed (And (In z On) (And (Set z) (Pi (y : Class) (_ : (In y (card_bounds K))) -> (In z y))))
-                         (
-                           (thm_ordinal_member_in_on B z (snd (fst
-                               (typed (And (In B On) (And (Set B) (Pi (y : Class) (_ : (In y (card_bounds K))) -> (In B y)))) k))) hz),
-                           (typed (And (Set z) (Pi (y : Class) (_ : (In y (card_bounds K))) -> (In z y)))
-                             (
-                               (fst
-                                 (thm_ordinal_member_in_on B z (snd (fst
-                                     (typed (And (In B On) (And (Set B) (Pi (y : Class) (_ : (In y (card_bounds K))) -> (In B y)))) k))) hz)),
-                               (fn (y : Class) (hb : (In y (card_bounds K))) =>
+                     (thm_cardinality_member_intro K z (thm_ordinal_member_in_on B z (snd (thm_cardinality_member_on K B k)) hz) (fn (y : Class) (hb : (In y (card_bounds K))) =>
                                  (
                                    (fn (hy : (In y On)) (le : (CardLessEq K y)) =>
                                      (
                                        (typed (Pi (z : Class) (_ : (In z B)) -> (In z y))
-                                         ((typed (Pi (B : Class) (_ : (In B y)) -> (Subset B y)) (fst (snd hy))) B
-                                           (
-                                             (snd
-                                               (snd
-                                                 (typed (And (In B On) (And (Set B) (Pi (y : Class) (_ : (In y (card_bounds K))) -> (In B y)))) k)))
+                                         (thm_trans_member_subset y B (fst (snd hy)) (
+                                             (thm_cardinality_member_below K B k)
                                              y
-                                             (typed (In y (card_bounds K))
-                                               (typed (And (Set y) (And (In y On) (CardLessEq K y)))
-                                                 ((fst hy), (typed (And (In y On) (CardLessEq K y)) (hy, le))))))))
+                                             (thm_card_bound_intro K y hy le))))
                                        z hz))
-                                   (fst (snd (typed (And (Set y) (And (In y On) (CardLessEq K y))) hb)))
-                                   (snd (snd (typed (And (Set y) (And (In y On) (CardLessEq K y))) hb)))))))))))))),
+                                   (thm_card_bound_on K y hb)
+                                   (thm_card_bound_le K y hb)))))))),
              (fn (B : Class) (k : (In B (CardOf K))) =>
                (fst
                  (snd
-                   (fst
-                     (typed (And (In B On) (And (Set B) (Pi (y : Class) (_ : (In y (card_bounds K))) -> (In B y)))) k)))))))));
+                   (thm_cardinality_member_on K B k))))))));
 
 term theorem thm_cardinality_monotone :
   (Pi (A B : Class) (_ : (CardLessEq A B)) -> (Subset (CardOf A) (CardOf B)))
   := (fn (A B : Class) (h : (CardLessEq A B)) =>
        (typed (Subset (CardOf A) (CardOf B))
          (fn (z : Class) (hz : (In z (CardOf A))) =>
-           (typed (In z (CardOf B))
-             (typed (And (In z On) (And (Set z) (Pi (y : Class) (_ : (In y (card_bounds B))) -> (In z y))))
-               (
-                 (fst
-                   (typed (And (In z On) (And (Set z) (Pi (y : Class) (_ : (In y (card_bounds A))) -> (In z y)))) hz)),
-                 (typed (And (Set z) (Pi (y : Class) (_ : (In y (card_bounds B))) -> (In z y)))
-                   (
-                     (fst
-                       (fst
-                         (typed (And (In z On) (And (Set z) (Pi (y : Class) (_ : (In y (card_bounds A))) -> (In z y)))) hz))),
-                     (fn (y : Class) (hb : (In y (card_bounds B))) =>
+           (thm_cardinality_member_intro B z (thm_cardinality_member_on A z hz) (fn (y : Class) (hb : (In y (card_bounds B))) =>
                        (
                          (fn (hy : (In y On)) (le : (CardLessEq B y)) =>
                            (
-                             (snd
-                               (snd
-                                 (typed (And (In z On) (And (Set z) (Pi (y : Class) (_ : (In y (card_bounds A))) -> (In z y)))) hz)))
+                             (thm_cardinality_member_below A z hz)
                              y
-                             (typed (In y (card_bounds A))
-                               (typed (And (Set y) (And (In y On) (CardLessEq A y)))
-                                 ((fst hy), (typed (And (In y On) (CardLessEq A y)) (hy, (thm_card_less_eq_transitive A B y h le))))))))
-                         (fst (snd (typed (And (Set y) (And (In y On) (CardLessEq B y))) hb)))
-                         (snd (snd (typed (And (Set y) (And (In y On) (CardLessEq B y))) hb)))))))))))));
+                             (thm_card_bound_intro A y hy (thm_card_less_eq_transitive A B y h le))))
+                         (thm_card_bound_on B y hb)
+                         (thm_card_bound_le B y hb)))))));
 
 term theorem thm_equinumerous_classes_same_cardinality :
   (Pi (A B : Class) (_ : (CardLessEq A B)) (_ : (CardLessEq B A)) -> (Id Class (CardOf A) (CardOf B)))
@@ -648,13 +543,9 @@ term theorem thm_cardinality_below_ordinal_bound :
        (typed (Subset (CardOf K) a)
          (fn (z : Class) (hz : (In z (CardOf K))) =>
            (
-             (snd
-               (snd
-                 (typed (And (In z On) (And (Set z) (Pi (y : Class) (_ : (In y (card_bounds K))) -> (In z y)))) hz)))
+             (thm_cardinality_member_below K z hz)
              a
-             (typed (In a (card_bounds K))
-               (typed (And (Set a) (And (In a On) (CardLessEq K a)))
-                 ((fst ha), (typed (And (In a On) (CardLessEq K a)) (ha, h)))))))));
+             (thm_card_bound_intro K a ha h)))));
 
 term theorem thm_cardinality_is_least_bound :
   (Pi (K : Class) (_ : (Exists Class (fn (a : Class) => (And (In a On) (CardLessEq K a))))) ->
@@ -663,13 +554,11 @@ term theorem thm_cardinality_is_least_bound :
        (thm_least_ordinal (card_bounds K)
          (typed (Subset (card_bounds K) On)
            (fn (x : Class) (hx : (In x (card_bounds K))) =>
-             (fst (snd (typed (And (Set x) (And (In x On) (CardLessEq K x))) hx)))))
+             (thm_card_bound_on K x hx)))
          (h (Exists Class (fn (x : Class) => (In x (card_bounds K))))
            (fn (a : Class) (ha : (And (In a On) (CardLessEq K a))) =>
              (ex_intro Class (fn (x : Class) => (In x (card_bounds K))) a
-               (typed (In a (card_bounds K))
-                 (typed (And (Set a) (And (In a On) (CardLessEq K a)))
-                   ((fst (fst ha)), (typed (And (In a On) (CardLessEq K a)) ((fst ha), (snd ha)))))))))
+               (thm_card_bound_intro K a (fst ha) (snd ha)))))
          (And (In (CardOf K) On) (CardLessEq K (CardOf K)))
          (fn (m : Class) (hm : (And (In m (card_bounds K)) (Pi (y : Class) (_ : (In y (card_bounds K))) -> (Subset m y)))) =>
            (transport Class (fn (q : Class) => (And (In q On) (CardLessEq K q))) m (CardOf K)
@@ -682,38 +571,28 @@ term theorem thm_cardinality_is_least_bound :
                          (
                            (typed (Pi (z : Class) (_ : (In z (CardOf K))) -> (In z m))
                              (thm_cardinality_below_ordinal_bound K m
-                               (fst (snd (typed (And (Set m) (And (In m On) (CardLessEq K m))) (fst hm))))
-                               (snd (snd (typed (And (Set m) (And (In m On) (CardLessEq K m))) (fst hm))))))
+                               (thm_card_bound_on K m (fst hm))
+                               (thm_card_bound_le K m (fst hm))))
                            z hz)),
                        (fn (hz : (In z m)) =>
                          (
                            (typed (Pi (z : Class) (_ : (In z m)) -> (In z (CardOf K)))
                              (typed (Subset m (CardOf K))
                                (fn (z : Class) (hz : (In z m)) =>
-                                 (typed (In z (CardOf K))
-                                   (typed (And (In z On) (And (Set z) (Pi (y : Class) (_ : (In y (card_bounds K))) -> (In z y))))
-                                     (
-                                       (thm_ordinal_member_in_on m z (snd (fst (snd (typed (And (Set m) (And (In m On) (CardLessEq K m))) (fst hm))))) hz),
-                                       (typed (And (Set z) (Pi (y : Class) (_ : (In y (card_bounds K))) -> (In z y)))
-                                         (
-                                           (fst
-                                             (thm_ordinal_member_in_on m z (snd (fst (snd (typed (And (Set m) (And (In m On) (CardLessEq K m))) (fst hm))))) hz)),
-                                           (fn (y : Class) (hb : (In y (card_bounds K))) =>
+                                 (thm_cardinality_member_intro K z (thm_ordinal_member_in_on m z (snd (thm_card_bound_on K m (fst hm))) hz) (fn (y : Class) (hb : (In y (card_bounds K))) =>
                                              (
                                                (fn (hy : (In y On)) (le : (CardLessEq K y)) =>
                                                  (
                                                    (typed (Pi (z : Class) (_ : (In z m)) -> (In z y))
                                                      ((snd hm) y
-                                                       (typed (In y (card_bounds K))
-                                                         (typed (And (Set y) (And (In y On) (CardLessEq K y)))
-                                                           ((fst hy), (typed (And (In y On) (CardLessEq K y)) (hy, le)))))))
+                                                       (thm_card_bound_intro K y hy le)))
                                                    z hz))
-                                               (fst (snd (typed (And (Set y) (And (In y On) (CardLessEq K y))) hb)))
-                                               (snd (snd (typed (And (Set y) (And (In y On) (CardLessEq K y))) hb)))))))))))))
+                                               (thm_card_bound_on K y hb)
+                                               (thm_card_bound_le K y hb)))))))
                            z hz)))))))
              (typed (And (In m On) (CardLessEq K m))
-               ((fst (snd (typed (And (Set m) (And (In m On) (CardLessEq K m))) (fst hm)))),
-                 (snd (snd (typed (And (Set m) (And (In m On) (CardLessEq K m))) (fst hm))))))))));
+               ((thm_card_bound_on K m (fst hm)),
+                 (thm_card_bound_le K m (fst hm))))))));
 
 term theorem thm_set_card_less_eq_own_cardinality :
   (Pi (K : Class) (_ : (Set K)) -> (And (In (CardOf K) On) (CardLessEq K (CardOf K))))
@@ -814,12 +693,7 @@ term theorem thm_initial_ordinal_is_cardinal :
                          (typed (Pi (z : Class) (_ : (In z c)) -> (In z (CardOf c)))
                            (typed (Subset c (CardOf c))
                              (fn (z : Class) (hz : (In z c)) =>
-                               (typed (In z (CardOf c))
-                                 (typed (And (In z On) (And (Set z) (Pi (y : Class) (_ : (In y (card_bounds c))) -> (In z y))))
-                                   ((thm_ordinal_member_in_on c z o hz),
-                                     (typed (And (Set z) (Pi (y : Class) (_ : (In y (card_bounds c))) -> (In z y)))
-                                       ((fst (thm_ordinal_member_in_on c z o hz)),
-                                         (fn (y : Class) (hb : (In y (card_bounds c))) =>
+                               (thm_cardinality_member_intro c z (thm_ordinal_member_in_on c z o hz) (fn (y : Class) (hb : (In y (card_bounds c))) =>
                                            (
                                              (fn (hy : (In y On)) (le : (CardLessEq c y)) =>
                                                (
@@ -840,11 +714,11 @@ term theorem thm_initial_ordinal_is_cardinal :
                                                          (i y
                                                            (
                                                              (typed (Pi (z1 : Class) (_ : (In z1 z)) -> (In z1 c))
-                                                               ((typed (Pi (B : Class) (_ : (In B c)) -> (Subset B c)) (fst o)) z hz))
+                                                               (thm_trans_member_subset c z (fst o) hz))
                                                              y c4)
                                                            le)))))))
-                                             (fst (snd (typed (And (Set y) (And (In y On) (CardLessEq c y))) hb)))
-                                             (snd (snd (typed (And (Set y) (And (In y On) (CardLessEq c y))) hb)))))))))))))
+                                             (thm_card_bound_on c y hb)
+                                             (thm_card_bound_le c y hb)))))))
                          z hz))))))))
          (fn (e : (Id Class c On)) =>
            (transport Class (fn (q : Class) => (Card q)) On c (eq_sym c On e) thm_ordinals_is_cardinal))));
@@ -937,27 +811,20 @@ term theorem thm_cardinality_of_universe :
                                  (
                                    (typed (Subset (BinInter U On) U)
                                      (fn (z : Class) (hz : (In z (BinInter U On))) => (fst (typed (And (In z U) (In z On)) hz)))),
-                                   (snd (typed (And (ClassUniverse U) (Set U)) hu))))),
+                                   (thm_universe_set U hu)))),
                              (thm_universe_inter_on_is_ordinal U
                                (fst
                                  (typed (preuniverse_unfolded U)
-                                   (snd
-                                     (typed (And (In omega U) (ClassPreuniverse U)) (fst (typed (And (ClassUniverse U) (Set U)) hu))))))))))
+                                   (thm_universe_preuniverse U hu)))))))
                        (thm_universe_card_less_eq_its_ordinals U
-                         (snd
-                           (typed (And (In omega U) (ClassPreuniverse U)) (fst (typed (And (ClassUniverse U) (Set U)) hu)))))))
+                         (thm_universe_preuniverse U hu))))
                    z hz)),
                (fn (hz : (In z (BinInter U On))) =>
                  (
                    (typed (Pi (z : Class) (_ : (In z (BinInter U On))) -> (In z (CardOf U)))
                      (typed (Subset (BinInter U On) (CardOf U))
                        (fn (z : Class) (hz : (In z (BinInter U On))) =>
-                         (typed (In z (CardOf U))
-                           (typed (And (In z On) (And (Set z) (Pi (y : Class) (_ : (In y (card_bounds U))) -> (In z y))))
-                             ((snd (typed (And (In z U) (In z On)) hz)),
-                               (typed (And (Set z) (Pi (y : Class) (_ : (In y (card_bounds U))) -> (In z y)))
-                                 ((fst (snd (typed (And (In z U) (In z On)) hz))),
-                                   (fn (y : Class) (hb : (In y (card_bounds U))) =>
+                         (thm_cardinality_member_intro U z (snd (typed (And (In z U) (In z On)) hz)) (fn (y : Class) (hb : (In y (card_bounds U))) =>
                                      (
                                        (fn (hy : (In y On)) (le : (CardLessEq U y)) =>
                                          (
@@ -973,29 +840,20 @@ term theorem thm_cardinality_of_universe :
                                                (fn (c3 : (Id Class z y)) =>
                                                  (false_elim (In z y)
                                                    (thm_universe_not_card_less_eq_member U z
-                                                     (snd
-                                                       (typed (And (In omega U) (ClassPreuniverse U)) (fst (typed (And (ClassUniverse U) (Set U)) hu))))
+                                                     (thm_universe_preuniverse U hu)
                                                      (fst (typed (And (In z U) (In z On)) hz))
                                                      (transport Class (fn (q : Class) => (CardLessEq U q)) y z (eq_sym z y c3) le))))
                                                (fn (c4 : (In y z)) =>
                                                  (false_elim (In z y)
                                                    (thm_universe_not_card_less_eq_member U y
-                                                     (snd
-                                                       (typed (And (In omega U) (ClassPreuniverse U)) (fst (typed (And (ClassUniverse U) (Set U)) hu))))
+                                                     (thm_universe_preuniverse U hu)
                                                      (
                                                        (typed (Pi (z1 : Class) (_ : (In z1 z)) -> (In z1 U))
-                                                         (
-                                                           (typed (Pi (B : Class) (_ : (In B U)) -> (Subset B U))
-                                                             (fst
-                                                               (typed (preuniverse_unfolded U)
-                                                                 (snd
-                                                                   (typed (And (In omega U) (ClassPreuniverse U)) (fst (typed (And (ClassUniverse U) (Set U)) hu)))))))
-                                                           z
-                                                           (fst (typed (And (In z U) (In z On)) hz))))
+                                                         (thm_trans_member_subset U z (fst (typed (preuniverse_unfolded U) (thm_universe_preuniverse U hu))) (fst (typed (And (In z U) (In z On)) hz))))
                                                        y c4)
                                                      le)))))))
-                                       (fst (snd (typed (And (Set y) (And (In y On) (CardLessEq U y))) hb)))
-                                       (snd (snd (typed (And (Set y) (And (In y On) (CardLessEq U y))) hb)))))))))))))
+                                       (thm_card_bound_on U y hb)
+                                       (thm_card_bound_le U y hb)))))))
                    z hz)))))));
 
 term theorem thm_omega_injection_shrinks :
@@ -1053,11 +911,7 @@ term theorem thm_omega_injection_shrinks :
                              (fn (t2 : (And (Set n) (Id Class z n))) =>
                                (false_elim (Exists Class (fn (x1 : Class) => (And (In x1 n) (shrink_relation f n x x1))))
                                  (dp_not_empty x (SuccOrd x)
-                                   (typed (In x (SuccOrd x))
-                                     (typed (Or (In x x) (And (Set x) (Id Class x x)))
-                                       (or_inr (In x x) (And (Set x) (Id Class x x))
-                                         (typed (And (Set x) (Id Class x x))
-                                           ((typed (Set x) (ex_intro Class (fn (x1 : Class) => (In x x1)) omega hx)), (refl x))))))
+                                   (thm_member_of_successor x (thm_member_is_set x omega hx))
                                    ((typed (injective_unfolded f) (snd mf)) n (SuccOrd x) EmptySet
                                      (transport Class (fn (q : Class) => (In (DOPair (SuccOrd x) q) f)) y n (snd s2) (snd hy))
                                      (transport Class (fn (q : Class) => (In (DOPair EmptySet q) f)) z n (snd t2) (snd hz))))))))))))))
@@ -1118,17 +972,13 @@ term theorem thm_omega_injection_shrinks :
                      (Id Class x u)
                      (fn (l2 : (And (In (DOPair (SuccOrd u) y) f) (Not (Id Class y n)))) =>
                        (thm_successor_injective x u
-                         (typed (Set x) (ex_intro Class (fn (x1 : Class) => (In x x1)) omega (fst e1)))
-                         (typed (Set u) (ex_intro Class (fn (x : Class) => (In u x)) omega (fst e2)))
+                         (thm_member_is_set x omega (fst e1))
+                         (thm_member_is_set u omega (fst e2))
                          ((typed (injective_unfolded f) (snd mf)) y (SuccOrd x) (SuccOrd u) (fst l1) (fst l2))))
                      (fn (r2 : (And (In (DOPair (SuccOrd u) n) f) (In (DOPair EmptySet y) f))) =>
                        (false_elim (Id Class x u)
                          (dp_not_empty x (SuccOrd x)
-                           (typed (In x (SuccOrd x))
-                             (typed (Or (In x x) (And (Set x) (Id Class x x)))
-                               (or_inr (In x x) (And (Set x) (Id Class x x))
-                                 (typed (And (Set x) (Id Class x x))
-                                   ((typed (Set x) (ex_intro Class (fn (x1 : Class) => (In x x1)) omega (fst e1))), (refl x))))))
+                           (thm_member_of_successor x (thm_member_is_set x omega (fst e1)))
                            ((typed (injective_unfolded f) (snd mf)) y (SuccOrd x) EmptySet (fst l1) (snd r2)))))))
                  (fn (r1 : (And (In (DOPair (SuccOrd x) n) f) (In (DOPair EmptySet y) f))) =>
                    (
@@ -1140,16 +990,12 @@ term theorem thm_omega_injection_shrinks :
                      (fn (l2 : (And (In (DOPair (SuccOrd u) y) f) (Not (Id Class y n)))) =>
                        (false_elim (Id Class x u)
                          (dp_not_empty u (SuccOrd u)
-                           (typed (In u (SuccOrd u))
-                             (typed (Or (In u u) (And (Set u) (Id Class u u)))
-                               (or_inr (In u u) (And (Set u) (Id Class u u))
-                                 (typed (And (Set u) (Id Class u u))
-                                   ((typed (Set u) (ex_intro Class (fn (x : Class) => (In u x)) omega (fst e2))), (refl u))))))
+                           (thm_member_of_successor u (thm_member_is_set u omega (fst e2)))
                            ((typed (injective_unfolded f) (snd mf)) y (SuccOrd u) EmptySet (fst l2) (snd r1)))))
                      (fn (r2 : (And (In (DOPair (SuccOrd u) n) f) (In (DOPair EmptySet y) f))) =>
                        (thm_successor_injective x u
-                         (typed (Set x) (ex_intro Class (fn (x1 : Class) => (In x x1)) omega (fst e1)))
-                         (typed (Set u) (ex_intro Class (fn (x : Class) => (In u x)) omega (fst e2)))
+                         (thm_member_is_set x omega (fst e1))
+                         (thm_member_is_set u omega (fst e2))
                          ((typed (injective_unfolded f) (snd mf)) n (SuccOrd x) (SuccOrd u) (fst r1) (fst r2))))))))))));
 
 term theorem thm_omega_not_card_less_eq_member :
@@ -1164,8 +1010,7 @@ term theorem thm_omega_not_card_less_eq_member :
                    (typed (In EmptySet (Kappa (fn (n : Class) => (And (In n omega) (Not (CardLessEq omega n))))))
                      (typed (And (Set EmptySet) (And (In EmptySet omega) (Not (CardLessEq omega EmptySet))))
                        (
-                         (typed (Set EmptySet)
-                           (ex_intro Class (fn (x : Class) => (In EmptySet x)) omega (fst (pst_ind_elim omega thm_omega_ind)))),
+                         (thm_member_is_set EmptySet omega (fst (pst_ind_elim omega thm_omega_ind))),
                          (typed (And (In EmptySet omega) (Not (CardLessEq omega EmptySet)))
                            ((fst (pst_ind_elim omega thm_omega_ind)),
                              (fn (h : (CardLessEq omega EmptySet)) =>
@@ -1179,10 +1024,8 @@ term theorem thm_omega_not_card_less_eq_member :
                      (typed (In (SuccOrd y) (Kappa (fn (n : Class) => (And (In n omega) (Not (CardLessEq omega n))))))
                        (typed (And (Set (SuccOrd y)) (And (In (SuccOrd y) omega) (Not (CardLessEq omega (SuccOrd y)))))
                          (
-                           (typed (Set (SuccOrd y))
-                             (ex_intro Class (fn (x : Class) => (In (SuccOrd y) x)) omega
-                               ((snd (pst_ind_elim omega thm_omega_ind)) y
-                                 (fst (snd (typed (And (Set y) (And (In y omega) (Not (CardLessEq omega y)))) hy)))))),
+                           (thm_member_is_set (SuccOrd y) omega ((snd (pst_ind_elim omega thm_omega_ind)) y
+                                 (fst (snd (typed (And (Set y) (And (In y omega) (Not (CardLessEq omega y)))) hy))))),
                            (typed (And (In (SuccOrd y) omega) (Not (CardLessEq omega (SuccOrd y))))
                              (
                                ((snd (pst_ind_elim omega thm_omega_ind)) y
@@ -1207,12 +1050,7 @@ term theorem thm_cardinality_of_omega :
                  (typed (Pi (z : Class) (_ : (In z omega)) -> (In z (CardOf omega)))
                    (typed (Subset omega (CardOf omega))
                      (fn (z : Class) (hz : (In z omega)) =>
-                       (typed (In z (CardOf omega))
-                         (typed (And (In z On) (And (Set z) (Pi (y : Class) (_ : (In y (card_bounds omega))) -> (In z y))))
-                           ((thm_ordinal_member_in_on omega z thm_ord_omega hz),
-                             (typed (And (Set z) (Pi (y : Class) (_ : (In y (card_bounds omega))) -> (In z y)))
-                               ((fst (thm_ordinal_member_in_on omega z thm_ord_omega hz)),
-                                 (fn (y : Class) (hb : (In y (card_bounds omega))) =>
+                       (thm_cardinality_member_intro omega z (thm_ordinal_member_in_on omega z thm_ord_omega hz) (fn (y : Class) (hb : (In y (card_bounds omega))) =>
                                    (
                                      (fn (hy : (In y On)) (le : (CardLessEq omega y)) =>
                                        (
@@ -1234,11 +1072,11 @@ term theorem thm_cardinality_of_omega :
                                                  (thm_omega_not_card_less_eq_member y
                                                    (
                                                      (typed (Pi (z1 : Class) (_ : (In z1 z)) -> (In z1 omega))
-                                                       ((typed (Pi (B : Class) (_ : (In B omega)) -> (Subset B omega)) (fst thm_ord_omega)) z hz))
+                                                       (thm_trans_member_subset omega z (fst thm_ord_omega) hz))
                                                      y c4)
                                                    le)))))))
-                                     (fst (snd (typed (And (Set y) (And (In y On) (CardLessEq omega y))) hb)))
-                                     (snd (snd (typed (And (Set y) (And (In y On) (CardLessEq omega y))) hb)))))))))))))
+                                     (thm_card_bound_on omega y hb)
+                                     (thm_card_bound_le omega y hb)))))))
                  z hz))))));
 
 term theorem thm_omega_card :

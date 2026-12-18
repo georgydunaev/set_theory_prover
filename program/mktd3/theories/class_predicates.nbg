@@ -142,6 +142,20 @@ term theorem def_universe :
   (Pi (U : Class) -> (Iff (Universe U) (And (ClassUniverse U) (Set U))))
   := (fn (U : Class) => (def_iff (Universe U)));
 
+term theorem thm_universe_preuniverse :
+  (Pi (U : Class) (_ : (Universe U)) -> (ClassPreuniverse U))
+  := (fn (U : Class) (h : (Universe U)) =>
+       (snd (typed (And (In omega U) (ClassPreuniverse U)) (fst (typed (And (ClassUniverse U) (Set U)) h)))));
+
+term theorem thm_universe_has_omega :
+  (Pi (U : Class) (_ : (Universe U)) -> (In omega U))
+  := (fn (U : Class) (h : (Universe U)) =>
+       (fst (typed (And (In omega U) (ClassPreuniverse U)) (fst (typed (And (ClassUniverse U) (Set U)) h)))));
+
+term theorem thm_universe_set :
+  (Pi (U : Class) (_ : (Universe U)) -> (Set U))
+  := (fn (U : Class) (h : (Universe U)) => (snd (typed (And (ClassUniverse U) (Set U)) h)));
+
 term theorem def_set1 :
   (Id Class set1 (Singleton EmptySet))
   := (refl set1);

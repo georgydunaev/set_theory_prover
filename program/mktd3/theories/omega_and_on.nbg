@@ -10,6 +10,69 @@ abbrevTerm card_bounds (K : Class) : Class := (Kappa (fn (a : Class) => (And (In
 abbrevTerm cantor_diagonal (A f : Class) : Class :=
   (Kappa (fn (v : Class) => (And (In v A) (Exists Class (fn (w : Class) => (And (In (DOPair w v) f) (Not (In v w))))))));
 
+# The diagonal class of f is a subclass of A, and it is no argument of f with a value d in A when
+# f has at most one argument for d: d would be in it exactly when it is not.
+term theorem thm_cantor_diagonal_subset :
+  (Pi (A f : Class) -> (Subset (cantor_diagonal A f) A))
+  := (fn (A f : Class) =>
+       (typed (Subset (cantor_diagonal A f) A)
+         (fn (z : Class) (hz : (In z (cantor_diagonal A f))) =>
+           (fst (snd (typed (And (Set z) (And (In z A) (Exists Class (fn (x : Class) => (And (In (DOPair x z) f) (Not (In z x))))))) hz))))));
+
+term theorem thm_cantor_diagonal_not_value :
+  (Pi (A f d : Class) (_ : (In d A)) (_ : (In (DOPair (cantor_diagonal A f) d) f))
+      (_ : (Pi (x u : Class) (_ : (In (DOPair x d) f)) (_ : (In (DOPair u d) f)) -> (Id Class x u))) -> False)
+  := (fn (A f d : Class) (hd : (In d A)) (hv : (In (DOPair (cantor_diagonal A f) d) f))
+         (one : (Pi (x u : Class) (_ : (In (DOPair x d) f)) (_ : (In (DOPair u d) f)) -> (Id Class x u))) =>
+       ((fn (outside : (Not (In d (cantor_diagonal A f)))) =>
+          (outside
+            (typed (In d (cantor_diagonal A f))
+              (typed (And (Set d) (And (In d A) (Exists Class (fn (x : Class) => (And (In (DOPair x d) f) (Not (In d x)))))))
+                ((thm_member_is_set d A hd),
+                  (typed (And (In d A) (Exists Class (fn (x : Class) => (And (In (DOPair x d) f) (Not (In d x))))))
+                    (hd,
+                      (ex_intro Class (fn (x : Class) => (And (In (DOPair x d) f) (Not (In d x)))) (cantor_diagonal A f)
+                        (typed (And (In (DOPair (cantor_diagonal A f) d) f) (Not (In d (cantor_diagonal A f)))) (hv, outside))))))))))
+        (fn (e : (In d (cantor_diagonal A f))) =>
+          ((snd (snd (typed (And (Set d) (And (In d A) (Exists Class (fn (x : Class) => (And (In (DOPair x d) f) (Not (In d x))))))) e)))
+            False
+            (fn (w : Class) (hw : (And (In (DOPair w d) f) (Not (In d w)))) =>
+              ((snd hw) (transport Class (fn (q : Class) => (In d q)) (cantor_diagonal A f) w (one (cantor_diagonal A f) w hv (fst hw)) e)))))));
+
+# Membership in card_bounds K (the ordinals a with K <= a) and in CardOf K (the ordinals below
+# every member of card_bounds K), as the proofs of the cardinals use them.
+term theorem thm_card_bound_intro :
+  (Pi (K y : Class) (_ : (In y On)) (_ : (CardLessEq K y)) -> (In y (card_bounds K)))
+  := (fn (K y : Class) (hy : (In y On)) (le : (CardLessEq K y)) =>
+       (typed (In y (card_bounds K))
+         (typed (And (Set y) (And (In y On) (CardLessEq K y)))
+           ((thm_member_is_set y On hy), (typed (And (In y On) (CardLessEq K y)) (hy, le))))));
+
+term theorem thm_card_bound_on :
+  (Pi (K y : Class) (_ : (In y (card_bounds K))) -> (In y On))
+  := (fn (K y : Class) (h : (In y (card_bounds K))) => (fst (snd (typed (And (Set y) (And (In y On) (CardLessEq K y))) h))));
+
+term theorem thm_card_bound_le :
+  (Pi (K y : Class) (_ : (In y (card_bounds K))) -> (CardLessEq K y))
+  := (fn (K y : Class) (h : (In y (card_bounds K))) => (snd (snd (typed (And (Set y) (And (In y On) (CardLessEq K y))) h))));
+
+term theorem thm_cardinality_member_intro :
+  (Pi (K z : Class) (_ : (In z On)) (_ : (Pi (y : Class) (_ : (In y (card_bounds K))) -> (In z y))) -> (In z (CardOf K)))
+  := (fn (K z : Class) (hz : (In z On)) (below : (Pi (y : Class) (_ : (In y (card_bounds K))) -> (In z y))) =>
+       (typed (In z (CardOf K))
+         (typed (And (In z On) (And (Set z) (Pi (y : Class) (_ : (In y (card_bounds K))) -> (In z y))))
+           (hz, (typed (And (Set z) (Pi (y : Class) (_ : (In y (card_bounds K))) -> (In z y))) ((thm_member_is_set z On hz), below))))));
+
+term theorem thm_cardinality_member_on :
+  (Pi (K z : Class) (_ : (In z (CardOf K))) -> (In z On))
+  := (fn (K z : Class) (h : (In z (CardOf K))) =>
+       (fst (typed (And (In z On) (And (Set z) (Pi (y : Class) (_ : (In y (card_bounds K))) -> (In z y)))) h)));
+
+term theorem thm_cardinality_member_below :
+  (Pi (K z : Class) (_ : (In z (CardOf K))) (y : Class) (_ : (In y (card_bounds K))) -> (In z y))
+  := (fn (K z : Class) (h : (In z (CardOf K))) =>
+       (snd (snd (typed (And (In z On) (And (Set z) (Pi (y : Class) (_ : (In y (card_bounds K))) -> (In z y)))) h))));
+
 term theorem thm_omega_ind :
   (Ind omega)
   := (pst_ind_intro omega
@@ -73,46 +136,15 @@ term theorem thm_on_card :
                          (
                            (axm_heredity (cantor_diagonal a% f%) a%
                              (
-                               (fn (z% : Class) (hz% : (In z% (cantor_diagonal a% f%))) =>
-                                 (fst
-                                   (snd
-                                     (typed
-                                       (And (Set z%)
-                                         (And (In z% a%) (Exists Class (fn (x : Class) => (And (In (DOPair x z%) f%) (Not (In z% x)))))))
-                                       hz%)))),
+                               (thm_cantor_diagonal_subset a% f%),
                                setA%)),
                            (fn (P : Prop) (h : P) => h)))
                        False
                        (fn (z% : Class) (output% : (And (In z% a%) (In (DOPair (cantor_diagonal a% f%) z%) f%))) =>
-                         let val outside% : (Not (In z% (cantor_diagonal a% f%))) =
-                           (fn (inside% : (In z% (cantor_diagonal a% f%))) =>
-                             (
-                               (snd
-                                 (snd
-                                   (typed
-                                     (And (Set z%)
-                                       (And (In z% a%) (Exists Class (fn (x : Class) => (And (In (DOPair x z%) f%) (Not (In z% x)))))))
-                                     inside%)))
-                               False
-                               (fn (s% : Class) (omits% : (And (In (DOPair s% z%) f%) (Not (In z% s%)))) =>
-                                 ((snd omits%)
-                                   (transport Class (fn (w% : Class) => (In z% w%)) (cantor_diagonal a% f%) s%
-                                     (
-                                       (typed
-                                         (Pi (x% u% : Class) (_ : (In (DOPair x% z%) f%)) (_ : (In (DOPair u% z%) f%)) -> (Id Class x% u%))
-                                         ((typed (Pi (y : Class) -> (AtMostOne (fn (x : Class) => (In (DOPair x y) f%)))) (snd graph%)) z%))
-                                       (cantor_diagonal a% f%) s% (snd output%) (fst omits%))
-                                     inside%)))))
-                           in
-                           (outside%
-                             (typed (In z% (cantor_diagonal a% f%))
-                               (typed
-                                 (And (Set z%)
-                                   (And (In z% a%) (Exists Class (fn (x : Class) => (And (In (DOPair x z%) f%) (Not (In z% x)))))))
-                                 ((ex_intro Class (fn (x : Class) => (In z% x)) a% (fst output%)),
-                                   ((fst output%),
-                                     (ex_intro Class (fn (x : Class) => (And (In (DOPair x z%) f%) (Not (In z% x))))
-                                       (cantor_diagonal a% f%) ((snd output%), outside%))))))) end)))) end end)
+                         (thm_cantor_diagonal_not_value a% f% z% (fst output%) (snd output%)
+                           (typed
+                             (Pi (x% u% : Class) (_ : (In (DOPair x% z%) f%)) (_ : (In (DOPair u% z%) f%)) -> (Id Class x% u%))
+                             ((typed (Pi (y : Class) -> (AtMostOne (fn (x : Class) => (In (DOPair x y) f%)))) (snd graph%)) z%))))))) end end)
            in
            (axm_extensionality (CardOf V) On
              (fn (z% : Class) =>
@@ -122,7 +154,7 @@ term theorem thm_on_card :
                    (typed (And (In z% On) (In z% (Inter (card_bounds V))))
                      (h%,
                        (typed (And (Set z%) (Pi (a% : Class) (_ : (In a% (card_bounds V))) -> (In z% a%)))
-                         ((ex_intro Class (fn (x : Class) => (In z% x)) On h%),
+                         ((thm_member_is_set z% On h%),
                            (fn (a% : Class) (ha% : (In a% (card_bounds V))) => (false_elim (In z% a%) (emptyFamily% a% ha%))))))))))) end));
 
 term theorem thm_v_not_card :

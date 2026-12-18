@@ -3,9 +3,9 @@ use "class_algebra.nbg";
 
 section "Membership is well founded, and the order of the ordinals";
 
-term theorem thm_ordinal_member_subset :
-  (Pi (a b : Class) (_ : (Ord a)) (_ : (In b a)) -> (Subset b a))
-  := (fn (a b : Class) (o : (Ord a)) (k : (In b a)) => ((typed (Pi (B : Class) (_ : (In B a)) -> (Subset B a)) (fst o)) b k));
+term theorem thm_trans_member_subset :
+  (Pi (a b : Class) (_ : (Trans a)) (_ : (In b a)) -> (Subset b a))
+  := (fn (a b : Class) (t : (Trans a)) (k : (In b a)) => ((typed (Pi (B : Class) (_ : (In B a)) -> (Subset B a)) t) b k));
 
 term theorem thm_member_of_ordinal :
   (Pi (a b : Class) (_ : (Ord a)) (_ : (In b a)) -> (Ord b))
@@ -14,7 +14,7 @@ term theorem thm_member_of_ordinal :
          (typed (And (Trans b) (Pi (B' : Class) (_ : (In B' b)) -> (Trans B')))
            (((snd o) b k),
              (fn (B' : Class) (hB' : (In B' b)) =>
-               ((snd o) B' ((fst (def_subclass b a)) (thm_ordinal_member_subset a b o k) B' hB')))))));
+               ((snd o) B' ((fst (def_subclass b a)) (thm_trans_member_subset a b (fst o) k) B' hB')))))));
 
 term theorem thm_ordinal_member_in_on :
   (Pi (a b : Class) (_ : (Ord a)) (_ : (In b a)) -> (In b On))
@@ -142,7 +142,7 @@ term theorem thm_big_union_of_ordinals :
                                ((fst hy),
                                  (
                                    (typed (Pi (z : Class) (_ : (In z B)) -> (In z y))
-                                     ((typed (Pi (B : Class) (_ : (In B y)) -> (Subset B y)) (fst (h y (fst hy)))) B (snd hy)))
+                                     (thm_trans_member_subset y B (fst (h y (fst hy))) (snd hy)))
                                    z hz))))))))))),
              (fn (B : Class) (k : (In B (Union A))) =>
                ((typed (Exists Class (fn (y : Class) => (And (In y A) (In B y)))) k) (Trans B)
@@ -165,7 +165,7 @@ term theorem thm_big_inter_of_ordinals :
                            (fn (y : Class) (hy : (In y A)) =>
                              (
                                (typed (Pi (z : Class) (_ : (In z B)) -> (In z y))
-                                 ((typed (Pi (B : Class) (_ : (In B y)) -> (Subset B y)) (fst (h y hy))) B ((snd k) y hy)))
+                                 (thm_trans_member_subset y B (fst (h y hy)) ((snd k) y hy)))
                                z hz))))))))),
              (fn (B : Class) (k : (In B (Inter A))) => ((snd (h c hc)) B ((snd k) c hc)))))));
 
@@ -201,7 +201,7 @@ term theorem thm_ordinal_trichotomy :
                                                  ((snd ou) B'
                                                    (
                                                      (typed (Pi (z : Class) (_ : (In z x)) -> (In z u))
-                                                       ((typed (Pi (B : Class) (_ : (In B u)) -> (Subset B u)) (fst ou)) x hx))
+                                                       (thm_trans_member_subset u x (fst ou) hx))
                                                      B' hB'))))))
                                          v (typed (In v On) (typed (And (Set v) (Ord v)) (sv, ov)))))
                                      (In x v) (fn (c1 : (In x v)) => c1)
@@ -222,7 +222,7 @@ term theorem thm_ordinal_trichotomy :
                                                  (no (or_inr (In u v) (Or (Id Class u v) (In v u)) (or_inr (Id Class u v) (In v u) e))))
                                                (
                                                  (typed (Pi (z : Class) (_ : (In z x)) -> (In z u))
-                                                   ((typed (Pi (B : Class) (_ : (In B u)) -> (Subset B u)) (fst ou)) x hx))
+                                                   (thm_trans_member_subset u x (fst ou) hx))
                                                  v c4)))))))),
                                  (fn (hx : (In x v)) =>
                                    (
@@ -237,7 +237,7 @@ term theorem thm_ordinal_trichotomy :
                                                  ((snd ov) B'
                                                    (
                                                      (typed (Pi (z : Class) (_ : (In z x)) -> (In z v))
-                                                       ((typed (Pi (B : Class) (_ : (In B v)) -> (Subset B v)) (fst ov)) x hx))
+                                                       (thm_trans_member_subset v x (fst ov) hx))
                                                      B' hB'))))))))
                                      (In x u)
                                      (fn (c1 : (In u x)) =>
@@ -245,7 +245,7 @@ term theorem thm_ordinal_trichotomy :
                                          ((fn (e : (In u v)) => (no (or_inl (In u v) (Or (Id Class u v) (In v u)) e)))
                                            (
                                              (typed (Pi (z : Class) (_ : (In z x)) -> (In z v))
-                                               ((typed (Pi (B : Class) (_ : (In B v)) -> (Subset B v)) (fst ov)) x hx))
+                                               (thm_trans_member_subset v x (fst ov) hx))
                                              u c1))))
                                      (fn (c2 : (Or (Id Class u x) (In x u))) =>
                                        (
@@ -289,7 +289,7 @@ term theorem thm_ordinals_comparable_by_inclusion :
          (Or (Subset a b) (In b a))
          (fn (c1 : (In a b)) =>
            (or_inl (Subset a b) (In b a)
-             ((typed (Pi (B : Class) (_ : (In B b)) -> (Subset B b)) (fst (snd hb))) a c1)))
+             (thm_trans_member_subset b a (fst (snd hb)) c1)))
          (fn (c2 : (Or (Id Class a b) (In b a))) =>
            (
              (typed (Pi (C : Prop) (_ : (Pi (_ : (Id Class a b)) -> C)) (_ : (Pi (_ : (In b a)) -> C)) -> C) c2)
@@ -367,7 +367,7 @@ term theorem thm_ordinal_class_is_ordinal_or_on :
                                                        (false_elim (In z x)
                                                          (q
                                                            (
-                                                             ((fst (def_subclass z a)) (thm_ordinal_member_subset a z o hz))
+                                                             ((fst (def_subclass z a)) (thm_trans_member_subset a z (fst o) hz))
                                                              x c4))))))))),
                                            (fst hx)))),
                                      o))))))))))))))));
@@ -405,9 +405,7 @@ term theorem thm_successor_injective :
                  C)
                (typed (Or (In b a) (And (Set a) (Id Class b a)))
                  (transport Class (dp_in b) (SuccOrd b) (SuccOrd a) (eq_sym (SuccOrd a) (SuccOrd b) e)
-                   (typed (In b (SuccOrd b))
-                     (typed (Or (In b b) (And (Set b) (Id Class b b)))
-                       (or_inr (In b b) (And (Set b) (Id Class b b)) (typed (And (Set b) (Id Class b b)) (hb, (refl b)))))))))
+                   (thm_member_of_successor b hb))))
              (Id Class a b)
              (fn (t1 : (In b a)) => (false_elim (Id Class a b) (thm_no_two_cycle b a t1 s1)))
              (fn (t2 : (And (Set a) (Id Class b a))) => (eq_sym b a (snd t2)))))
@@ -427,7 +425,7 @@ term theorem thm_successor_least :
              (fn (s1 : (In z a)) =>
                (
                  (typed (Pi (z : Class) (_ : (In z a)) -> (In z b))
-                   ((typed (Pi (B : Class) (_ : (In B b)) -> (Subset B b)) (fst o)) a h))
+                   (thm_trans_member_subset b a (fst o) h))
                  z s1))
              (fn (s2 : (And (Set a) (Id Class z a))) => (ms_member_from_eq a b z (snd s2) h))))));
 
@@ -448,10 +446,7 @@ term theorem thm_successor_monotone :
                (or_inl (In (SuccOrd a) b) (And (Set b) (Id Class (SuccOrd a) b)) l))))
          (fn (e : (Id Class (SuccOrd a) b)) =>
            (ms_member_from_eq b (SuccOrd b) (SuccOrd a) e
-             (typed (In b (SuccOrd b))
-               (typed (Or (In b b) (And (Set b) (Id Class b b)))
-                 (or_inr (In b b) (And (Set b) (Id Class b b))
-                   (typed (And (Set b) (Id Class b b)) ((fst hb), (refl b))))))))));
+             (thm_member_of_successor b (fst hb))))));
 
 term theorem thm_union_of_successor :
   (Pi (a : Class) (_ : (Set a)) (_ : (Trans a)) -> (Id Class (Union (SuccOrd a)) a))

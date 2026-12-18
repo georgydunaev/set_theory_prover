@@ -72,7 +72,7 @@ Abbreviations, accepted (61)
   abbrevFm shrink_case
   abbrevFm shrink_relation
 
-Proved (374)
+Proved (385)
 
   thm_a01
   thm_a02
@@ -114,6 +114,14 @@ Proved (374)
   thm_mathematical_induction
   thm_v_ind
   def_omega
+  thm_cantor_diagonal_subset
+  thm_cantor_diagonal_not_value
+  thm_card_bound_intro
+  thm_card_bound_on
+  thm_card_bound_le
+  thm_cardinality_member_intro
+  thm_cardinality_member_on
+  thm_cardinality_member_below
   thm_omega_ind
   thm_tr_omega
   thm_ord_omega
@@ -315,6 +323,9 @@ Proved (374)
   def_nonempty_limit_ordinal_class
   def_class_universe
   def_universe
+  thm_universe_preuniverse
+  thm_universe_has_omega
+  thm_universe_set
   def_set1
   def_set2
   def_tagged_element
@@ -372,7 +383,7 @@ Proved (374)
   thm_big_inter_subset_member
   thm_power_monotone
   thm_big_union_least
-  thm_ordinal_member_subset
+  thm_trans_member_subset
   thm_member_of_ordinal
   thm_ordinal_member_in_on
   thm_membership_induction
