@@ -1525,3 +1525,1274 @@ Const show (t : Tm) |- (show t) : (List Nat) ;
     (showDots (nil (List Nat))) =COMP= (nil Nat) : (List Nat) ;
     (x : (List Nat)) (xs : (List (List Nat))) |- (showDots (cons (List Nat) x xs)) =COMP= (append Nat (beforePercent x) (append Nat sDotSp (showDots xs))) : (List Nat) ;
 End ;
+
+# unknown variable 
+abbrevTerm eUnknownVar : (List Nat) := (cons Nat 117 (cons Nat 110 (cons Nat 107 (cons Nat 110 (cons Nat 111 (cons Nat 119 (cons Nat 110 (cons Nat 32 (cons Nat 118 (cons Nat 97 (cons Nat 114 (cons Nat 105 (cons Nat 97 (cons Nat 98 (cons Nat 108 (cons Nat 101 (cons Nat 32 (nil Nat)))))))))))))))))) ;
+# unknown premise 
+abbrevTerm eUnknownPremise : (List Nat) := (cons Nat 117 (cons Nat 110 (cons Nat 107 (cons Nat 110 (cons Nat 111 (cons Nat 119 (cons Nat 110 (cons Nat 32 (cons Nat 112 (cons Nat 114 (cons Nat 101 (cons Nat 109 (cons Nat 105 (cons Nat 115 (cons Nat 101 (cons Nat 32 (nil Nat))))))))))))))))) ;
+#  has 
+abbrevTerm eHas : (List Nat) := (cons Nat 32 (cons Nat 104 (cons Nat 97 (cons Nat 115 (cons Nat 32 (nil Nat)))))) ;
+#  argument(s)
+abbrevTerm eArgs : (List Nat) := (cons Nat 32 (cons Nat 97 (cons Nat 114 (cons Nat 103 (cons Nat 117 (cons Nat 109 (cons Nat 101 (cons Nat 110 (cons Nat 116 (cons Nat 40 (cons Nat 115 (cons Nat 41 (nil Nat))))))))))))) ;
+# no rule gives a type to 
+abbrevTerm eNoRule : (List Nat) := (cons Nat 110 (cons Nat 111 (cons Nat 32 (cons Nat 114 (cons Nat 117 (cons Nat 108 (cons Nat 101 (cons Nat 32 (cons Nat 103 (cons Nat 105 (cons Nat 118 (cons Nat 101 (cons Nat 115 (cons Nat 32 (cons Nat 97 (cons Nat 32 (cons Nat 116 (cons Nat 121 (cons Nat 112 (cons Nat 101 (cons Nat 32 (cons Nat 116 (cons Nat 111 (cons Nat 32 (nil Nat))))))))))))))))))))))))) ;
+#  is a type, expected an element of a type
+abbrevTerm eTypeNoElement : (List Nat) := (cons Nat 32 (cons Nat 105 (cons Nat 115 (cons Nat 32 (cons Nat 97 (cons Nat 32 (cons Nat 116 (cons Nat 121 (cons Nat 112 (cons Nat 101 (cons Nat 44 (cons Nat 32 (cons Nat 101 (cons Nat 120 (cons Nat 112 (cons Nat 101 (cons Nat 99 (cons Nat 116 (cons Nat 101 (cons Nat 100 (cons Nat 32 (cons Nat 97 (cons Nat 110 (cons Nat 32 (cons Nat 101 (cons Nat 108 (cons Nat 101 (cons Nat 109 (cons Nat 101 (cons Nat 110 (cons Nat 116 (cons Nat 32 (cons Nat 111 (cons Nat 102 (cons Nat 32 (cons Nat 97 (cons Nat 32 (cons Nat 116 (cons Nat 121 (cons Nat 112 (cons Nat 101 (nil Nat)))))))))))))))))))))))))))))))))))))))))) ;
+#  is not a type: it has type 
+abbrevTerm eNotType : (List Nat) := (cons Nat 32 (cons Nat 105 (cons Nat 115 (cons Nat 32 (cons Nat 110 (cons Nat 111 (cons Nat 116 (cons Nat 32 (cons Nat 97 (cons Nat 32 (cons Nat 116 (cons Nat 121 (cons Nat 112 (cons Nat 101 (cons Nat 58 (cons Nat 32 (cons Nat 105 (cons Nat 116 (cons Nat 32 (cons Nat 104 (cons Nat 97 (cons Nat 115 (cons Nat 32 (cons Nat 116 (cons Nat 121 (cons Nat 112 (cons Nat 101 (cons Nat 32 (nil Nat))))))))))))))))))))))))))))) ;
+#  is a type, expected an element of 
+abbrevTerm eIsType : (List Nat) := (cons Nat 32 (cons Nat 105 (cons Nat 115 (cons Nat 32 (cons Nat 97 (cons Nat 32 (cons Nat 116 (cons Nat 121 (cons Nat 112 (cons Nat 101 (cons Nat 44 (cons Nat 32 (cons Nat 101 (cons Nat 120 (cons Nat 112 (cons Nat 101 (cons Nat 99 (cons Nat 116 (cons Nat 101 (cons Nat 100 (cons Nat 32 (cons Nat 97 (cons Nat 110 (cons Nat 32 (cons Nat 101 (cons Nat 108 (cons Nat 101 (cons Nat 109 (cons Nat 101 (cons Nat 110 (cons Nat 116 (cons Nat 32 (cons Nat 111 (cons Nat 102 (cons Nat 32 (nil Nat)))))))))))))))))))))))))))))))))))) ;
+#  has type 
+abbrevTerm eHasType : (List Nat) := (cons Nat 32 (cons Nat 104 (cons Nat 97 (cons Nat 115 (cons Nat 32 (cons Nat 116 (cons Nat 121 (cons Nat 112 (cons Nat 101 (cons Nat 32 (nil Nat))))))))))) ;
+# , expected 
+abbrevTerm eExpected : (List Nat) := (cons Nat 44 (cons Nat 32 (cons Nat 101 (cons Nat 120 (cons Nat 112 (cons Nat 101 (cons Nat 99 (cons Nat 116 (cons Nat 101 (cons Nat 100 (cons Nat 32 (nil Nat)))))))))))) ;
+# the form of 
+abbrevTerm eFormOf : (List Nat) := (cons Nat 116 (cons Nat 104 (cons Nat 101 (cons Nat 32 (cons Nat 102 (cons Nat 111 (cons Nat 114 (cons Nat 109 (cons Nat 32 (cons Nat 111 (cons Nat 102 (cons Nat 32 (nil Nat))))))))))))) ;
+#  is not 
+abbrevTerm eIsNot : (List Nat) := (cons Nat 32 (cons Nat 105 (cons Nat 115 (cons Nat 32 (cons Nat 110 (cons Nat 111 (cons Nat 116 (cons Nat 32 (nil Nat))))))))) ;
+#  has a type of the form 
+abbrevTerm eTypeForm : (List Nat) := (cons Nat 32 (cons Nat 104 (cons Nat 97 (cons Nat 115 (cons Nat 32 (cons Nat 97 (cons Nat 32 (cons Nat 116 (cons Nat 121 (cons Nat 112 (cons Nat 101 (cons Nat 32 (cons Nat 111 (cons Nat 102 (cons Nat 32 (cons Nat 116 (cons Nat 104 (cons Nat 101 (cons Nat 32 (cons Nat 102 (cons Nat 111 (cons Nat 114 (cons Nat 109 (cons Nat 32 (nil Nat))))))))))))))))))))))))) ;
+# , expected the form 
+abbrevTerm eExpectedForm : (List Nat) := (cons Nat 44 (cons Nat 32 (cons Nat 101 (cons Nat 120 (cons Nat 112 (cons Nat 101 (cons Nat 99 (cons Nat 116 (cons Nat 101 (cons Nat 100 (cons Nat 32 (cons Nat 116 (cons Nat 104 (cons Nat 101 (cons Nat 32 (cons Nat 102 (cons Nat 111 (cons Nat 114 (cons Nat 109 (cons Nat 32 (nil Nat))))))))))))))))))))) ;
+# cannot find 
+abbrevTerm eCannotFind : (List Nat) := (cons Nat 99 (cons Nat 97 (cons Nat 110 (cons Nat 110 (cons Nat 111 (cons Nat 116 (cons Nat 32 (cons Nat 102 (cons Nat 105 (cons Nat 110 (cons Nat 100 (cons Nat 32 (nil Nat))))))))))))) ;
+#  in 
+abbrevTerm eIn : (List Nat) := (cons Nat 32 (cons Nat 105 (cons Nat 110 (cons Nat 32 (nil Nat))))) ;
+# in 
+abbrevTerm eInStart : (List Nat) := (cons Nat 105 (cons Nat 110 (cons Nat 32 (nil Nat)))) ;
+
+Const isNoName (xs : (List (List Nat))) |- (isNoName xs) : Bool ;
+  Computation
+    (isNoName (nil (List Nat))) =COMP= true : Bool ;
+    (x : (List Nat)) (xs : (List (List Nat))) |- (isNoName (cons (List Nat) x xs)) =COMP= false : Bool ;
+End ;
+
+Const isVarTm (t : Tm) |- (isVarTm t) : Bool ;
+  Computation
+    (x : (List Nat)) |- (isVarTm (var x)) =COMP= true : Bool ;
+    (f : (List Nat)) (a : (List Arg)) |- (isVarTm (sym f a)) =COMP= false : Bool ;
+    (m : (List Nat)) (a : (List Tm)) |- (isVarTm (meta m a)) =COMP= false : Bool ;
+    (m : (List Nat)) (a : (List Tm)) |- (isVarTm (par m a)) =COMP= false : Bool ;
+End ;
+
+Const varName (t : Tm) |- (varName t) : (List Nat) ;
+  Computation
+    (x : (List Nat)) |- (varName (var x)) =COMP= x : (List Nat) ;
+    (f : (List Nat)) (a : (List Arg)) |- (varName (sym f a)) =COMP= (nil Nat) : (List Nat) ;
+    (m : (List Nat)) (a : (List Tm)) |- (varName (meta m a)) =COMP= (nil Nat) : (List Nat) ;
+    (m : (List Nat)) (a : (List Tm)) |- (varName (par m a)) =COMP= (nil Nat) : (List Nat) ;
+End ;
+
+# The judgement `A is a type` is written A : type: isType in obt_checker.ML
+abbrevTerm isTypeTm : Tm := (sym wType0 (nil Arg)) ;
+
+Const isSymTm (t : Tm) |- (isSymTm t) : Bool ;
+  Computation
+    (x : (List Nat)) |- (isSymTm (var x)) =COMP= false : Bool ;
+    (f : (List Nat)) (a : (List Arg)) |- (isSymTm (sym f a)) =COMP= true : Bool ;
+    (m : (List Nat)) (a : (List Tm)) |- (isSymTm (meta m a)) =COMP= false : Bool ;
+    (m : (List Nat)) (a : (List Tm)) |- (isSymTm (par m a)) =COMP= false : Bool ;
+End ;
+
+Const isParTm (t : Tm) |- (isParTm t) : Bool ;
+  Computation
+    (x : (List Nat)) |- (isParTm (var x)) =COMP= false : Bool ;
+    (f : (List Nat)) (a : (List Arg)) |- (isParTm (sym f a)) =COMP= false : Bool ;
+    (m : (List Nat)) (a : (List Tm)) |- (isParTm (meta m a)) =COMP= false : Bool ;
+    (m : (List Nat)) (a : (List Tm)) |- (isParTm (par m a)) =COMP= true : Bool ;
+End ;
+
+# the symbol of a Sym, or the name of a Par; nil for the other forms
+Const headName (t : Tm) |- (headName t) : (List Nat) ;
+  Computation
+    (x : (List Nat)) |- (headName (var x)) =COMP= (nil Nat) : (List Nat) ;
+    (f : (List Nat)) (a : (List Arg)) |- (headName (sym f a)) =COMP= f : (List Nat) ;
+    (m : (List Nat)) (a : (List Tm)) |- (headName (meta m a)) =COMP= (nil Nat) : (List Nat) ;
+    (m : (List Nat)) (a : (List Tm)) |- (headName (par m a)) =COMP= m : (List Nat) ;
+End ;
+
+Const symArgs (t : Tm) |- (symArgs t) : (List Arg) ;
+  Computation
+    (x : (List Nat)) |- (symArgs (var x)) =COMP= (nil Arg) : (List Arg) ;
+    (f : (List Nat)) (a : (List Arg)) |- (symArgs (sym f a)) =COMP= a : (List Arg) ;
+    (m : (List Nat)) (a : (List Tm)) |- (symArgs (meta m a)) =COMP= (nil Arg) : (List Arg) ;
+    (m : (List Nat)) (a : (List Tm)) |- (symArgs (par m a)) =COMP= (nil Arg) : (List Arg) ;
+End ;
+
+Const parArgs (t : Tm) |- (parArgs t) : (List Tm) ;
+  Computation
+    (x : (List Nat)) |- (parArgs (var x)) =COMP= (nil Tm) : (List Tm) ;
+    (f : (List Nat)) (a : (List Arg)) |- (parArgs (sym f a)) =COMP= (nil Tm) : (List Tm) ;
+    (m : (List Nat)) (a : (List Tm)) |- (parArgs (meta m a)) =COMP= (nil Tm) : (List Tm) ;
+    (m : (List Nat)) (a : (List Tm)) |- (parArgs (par m a)) =COMP= a : (List Tm) ;
+End ;
+
+Const ruleTy (r : Rule) |- (ruleTy r) : Tm ;
+  Computation
+    (ps : (List Premise)) (t : Tm) (o : (Option Tm)) (a : Tm) |- (ruleTy (rule ps t o a)) =COMP= a : Tm ;
+End ;
+
+Const rulePremises (r : Rule) |- (rulePremises r) : (List Premise) ;
+  Computation
+    (ps : (List Premise)) (t : Tm) (o : (Option Tm)) (a : Tm) |- (rulePremises (rule ps t o a)) =COMP= ps : (List Premise) ;
+End ;
+
+Const ruleSubject (r : Rule) |- (ruleSubject r) : Tm ;
+  Computation
+    (ps : (List Premise)) (t : Tm) (o : (Option Tm)) (a : Tm) |- (ruleSubject (rule ps t o a)) =COMP= t : Tm ;
+End ;
+
+# the symbol of the subject of a rule: about in obt_checker.ML, nil when it is no symbol
+Const ruleHead (r : Rule) |- (ruleHead r) : (List Nat) ;
+  Computation
+    (r : Rule) |- (ruleHead r) =COMP= (headName (ruleSubject r)) : (List Nat) ;
+End ;
+
+# a rule about f
+Const isAbout (f : (List Nat)) (r : Rule) |- (isAbout f r) : Bool ;
+  Computation
+    (f : (List Nat)) (r : Rule) |- (isAbout f r) =COMP= (andb (isSymTm (ruleSubject r)) (eqName f (ruleHead r))) : Bool ;
+End ;
+
+Const anyAbout (f : (List Nat)) (rs : (List Rule)) |- (anyAbout f rs) : Bool ;
+  Computation
+    (f : (List Nat)) |- (anyAbout f (nil Rule)) =COMP= false : Bool ;
+    (f : (List Nat)) (r : Rule) (rs : (List Rule)) |- (anyAbout f (cons Rule r rs)) =COMP= (orb (isAbout f r) (anyAbout f rs)) : Bool ;
+End ;
+
+Const filterAbout (f : (List Nat)) (rs : (List Rule)) |- (filterAbout f rs) : (List Rule) ;
+  Computation
+    (f : (List Nat)) |- (filterAbout f (nil Rule)) =COMP= (nil Rule) : (List Rule) ;
+    (f : (List Nat)) (r : Rule) (rs : (List Rule)) |- (filterAbout f (cons Rule r rs)) =COMP= (ite (List Rule) (isAbout f r) (cons Rule r (filterAbout f rs)) (filterAbout f rs)) : (List Rule) ;
+End ;
+
+# the symbol of the right side of a rule, nil when it has none or it is no symbol
+Const otherHead (r : Rule) |- (otherHead r) : (List Nat) ;
+  Computation
+    (ps : (List Premise)) (t : Tm) (a : Tm) |- (otherHead (rule ps t (none Tm) a)) =COMP= (nil Nat) : (List Nat) ;
+    (ps : (List Premise)) (t : Tm) (u : Tm) (a : Tm) |- (otherHead (rule ps t (some Tm u) a)) =COMP= (ite (List Nat) (isSymTm u) (headName u) (nil Nat)) : (List Nat) ;
+End ;
+
+Const otherIsSym (r : Rule) |- (otherIsSym r) : Bool ;
+  Computation
+    (ps : (List Premise)) (t : Tm) (a : Tm) |- (otherIsSym (rule ps t (none Tm) a)) =COMP= false : Bool ;
+    (ps : (List Premise)) (t : Tm) (u : Tm) (a : Tm) |- (otherIsSym (rule ps t (some Tm u) a)) =COMP= (isSymTm u) : Bool ;
+End ;
+
+# isWide in obt_checker.ML: a is a type that an inclusion can give
+Const isWide (th : Theory) (a : Tm) |- (isWide th a) : Bool ;
+  and anyOtherHead (f : (List Nat)) (rs : (List Rule)) |- (anyOtherHead f rs) : Bool ;
+  Computation
+    (th : Theory) (a : Tm) |- (isWide th a) =COMP= (andb (isSymTm a) (anyOtherHead (headName a) (thInclusions th))) : Bool ;
+    (f : (List Nat)) |- (anyOtherHead f (nil Rule)) =COMP= false : Bool ;
+    (f : (List Nat)) (r : Rule) (rs : (List Rule)) |- (anyOtherHead f (cons Rule r rs)) =COMP= (orb (andb (otherIsSym r) (eqName f (otherHead r))) (anyOtherHead f rs)) : Bool ;
+End ;
+
+# computes in obt_checker.ML
+Const computes (th : Theory) (t : Tm) |- (computes th t) : Bool ;
+  and computesArgs (th : Theory) (args : (List Arg)) |- (computesArgs th args) : Bool ;
+  Computation
+    (th : Theory) (t : Tm) |- (computes th t) =COMP= (andb (isSymTm t) (orb (anyAbout (headName t) (thEquations th)) (computesArgs th (symArgs t)))) : Bool ;
+    (th : Theory) |- (computesArgs th (nil Arg)) =COMP= false : Bool ;
+    (th : Theory) (xs : (List (List Nat))) (u : Tm) (rest : (List Arg)) |- (computesArgs th (cons Arg (arg xs u) rest)) =COMP= (orb (computes th u) (computesArgs th rest)) : Bool ;
+End ;
+
+# differ in obt_checker.ML: two symbols that no equation rewrites, and not the same one
+Const differ (th : Theory) (a : Tm) (b : Tm) |- (differ th a b) : Bool ;
+  Computation
+    (th : Theory) (a : Tm) (b : Tm) |- (differ th a b) =COMP= (andb (isSymTm a) (andb (isSymTm b) (andb (notb (eqName (headName a) (headName b)))
+      (andb (notb (anyAbout (headName a) (thEquations th))) (notb (anyAbout (headName b) (thEquations th))))))) : Bool ;
+End ;
+
+# direct in obt_checker.ML: (x. y. (m x y)), what is put for m binds exactly the names of the argument
+Const direct (a : Arg) |- (direct a) : Bool ;
+  and sameVars (xs : (List (List Nat))) (us : (List Tm)) |- (sameVars xs us) : Bool ;
+  Computation
+    (xs : (List (List Nat))) (y : (List Nat)) |- (direct (arg xs (var y))) =COMP= (isNoName xs) : Bool ;
+    (xs : (List (List Nat))) (f : (List Nat)) (a : (List Arg)) |- (direct (arg xs (sym f a))) =COMP= (isNoName xs) : Bool ;
+    (xs : (List (List Nat))) (m : (List Nat)) (us : (List Tm)) |- (direct (arg xs (meta m us))) =COMP= (sameVars xs us) : Bool ;
+    (xs : (List (List Nat))) (m : (List Nat)) (us : (List Tm)) |- (direct (arg xs (par m us))) =COMP= (isNoName xs) : Bool ;
+    (sameVars (nil (List Nat)) (nil Tm)) =COMP= true : Bool ;
+    (u : Tm) (us : (List Tm)) |- (sameVars (nil (List Nat)) (cons Tm u us)) =COMP= false : Bool ;
+    (x : (List Nat)) (xs : (List (List Nat))) |- (sameVars (cons (List Nat) x xs) (nil Tm)) =COMP= false : Bool ;
+    (x : (List Nat)) (xs : (List (List Nat))) (u : Tm) (us : (List Tm)) |- (sameVars (cons (List Nat) x xs) (cons Tm u us))
+      =COMP= (andb (andb (isVarTm u) (eqName (varName u) x)) (sameVars xs us)) : Bool ;
+End ;
+
+Const allDirect (args : (List Arg)) |- (allDirect args) : Bool ;
+  Computation
+    (allDirect (nil Arg)) =COMP= true : Bool ;
+    (a : Arg) (rest : (List Arg)) |- (allDirect (cons Arg a rest)) =COMP= (andb (direct a) (allDirect rest)) : Bool ;
+End ;
+
+# an argument binds names
+Const anyBinds (args : (List Arg)) |- (anyBinds args) : Bool ;
+  Computation
+    (anyBinds (nil Arg)) =COMP= false : Bool ;
+    (xs : (List (List Nat))) (u : Tm) (rest : (List Arg)) |- (anyBinds (cons Arg (arg xs u) rest)) =COMP= (orb (notb (isNoName xs)) (anyBinds rest)) : Bool ;
+End ;
+
+Const paramNames (ps : (List (Prod (List Nat) Tm))) |- (paramNames ps) : (List (List Nat)) ;
+  Computation
+    (paramNames (nil (Prod (List Nat) Tm))) =COMP= (nil (List Nat)) : (List (List Nat)) ;
+    (x : (List Nat)) (a : Tm) (ps : (List (Prod (List Nat) Tm))) |- (paramNames (cons (Prod (List Nat) Tm) (pair (List Nat) Tm x a) ps)) =COMP= (cons (List Nat) x (paramNames ps)) : (List (List Nat)) ;
+End ;
+
+Const findPremise (m : (List Nat)) (ps : (List Premise)) |- (findPremise m ps) : (Option Premise) ;
+  Computation
+    (m : (List Nat)) |- (findPremise m (nil Premise)) =COMP= (none Premise) : (Option Premise) ;
+    (m : (List Nat)) (n : (List Nat)) (params : (List (Prod (List Nat) Tm))) (a : Tm) (ps : (List Premise))
+      |- (findPremise m (cons Premise (premise n params a) ps)) =COMP= (ite (Option Premise) (eqName n m) (some Premise (premise n params a)) (findPremise m ps)) : (Option Premise) ;
+End ;
+
+Const lookupTm (x : (List Nat)) (ps : (List (Prod (List Nat) Tm))) |- (lookupTm x ps) : (Option Tm) ;
+  Computation
+    (x : (List Nat)) |- (lookupTm x (nil (Prod (List Nat) Tm))) =COMP= (none Tm) : (Option Tm) ;
+    (x : (List Nat)) (y : (List Nat)) (a : Tm) (ps : (List (Prod (List Nat) Tm))) |- (lookupTm x (cons (Prod (List Nat) Tm) (pair (List Nat) Tm y a) ps)) =COMP= (ite (Option Tm) (eqName y x) (some Tm a) (lookupTm x ps)) : (Option Tm) ;
+End ;
+
+Const fstSS (ss : (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) |- (fstSS ss) : (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) ;
+  Computation
+    (sol : (List (Prod (List Nat) (Prod (List (List Nat)) Tm)))) (later : (List (Prod Context (Prod Tm Tm)))) |- (fstSS (pair (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))) sol later)) =COMP= sol : (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) ;
+End ;
+
+Const consOptTm (o : (Option Tm)) (ts : (List Tm)) |- (consOptTm o ts) : (List Tm) ;
+  Computation
+    (ts : (List Tm)) |- (consOptTm (none Tm) ts) =COMP= ts : (List Tm) ;
+    (t : Tm) (ts : (List Tm)) |- (consOptTm (some Tm t) ts) =COMP= (cons Tm t ts) : (List Tm) ;
+End ;
+
+Const headTm (ts : (List Tm)) |- (headTm ts) : Tm ;
+  Computation
+    (headTm (nil Tm)) =COMP= (var (nil Nat)) : Tm ;
+    (t : Tm) (ts : (List Tm)) |- (headTm (cons Tm t ts)) =COMP= t : Tm ;
+End ;
+
+# (a, b) for each b, when a is there
+Const pairsLeft (o : (Option Tm)) (bs : (List Tm)) |- (pairsLeft o bs) : (List (Prod Tm Tm)) ;
+  Computation
+    (bs : (List Tm)) |- (pairsLeft (none Tm) bs) =COMP= (nil (Prod Tm Tm)) : (List (Prod Tm Tm)) ;
+    (a : Tm) |- (pairsLeft (some Tm a) (nil Tm)) =COMP= (nil (Prod Tm Tm)) : (List (Prod Tm Tm)) ;
+    (a : Tm) (b : Tm) (bs : (List Tm)) |- (pairsLeft (some Tm a) (cons Tm b bs)) =COMP= (cons (Prod Tm Tm) (pair Tm Tm a b) (pairsLeft (some Tm a) bs)) : (List (Prod Tm Tm)) ;
+End ;
+
+# (a, b) for each a, when b is there
+Const pairsRight (o : (Option Tm)) (as : (List Tm)) |- (pairsRight o as) : (List (Prod Tm Tm)) ;
+  Computation
+    (as : (List Tm)) |- (pairsRight (none Tm) as) =COMP= (nil (Prod Tm Tm)) : (List (Prod Tm Tm)) ;
+    (b : Tm) |- (pairsRight (some Tm b) (nil Tm)) =COMP= (nil (Prod Tm Tm)) : (List (Prod Tm Tm)) ;
+    (b : Tm) (a : Tm) (as : (List Tm)) |- (pairsRight (some Tm b) (cons Tm a as)) =COMP= (cons (Prod Tm Tm) (pair Tm Tm a b) (pairsRight (some Tm b) as)) : (List (Prod Tm Tm)) ;
+End ;
+
+Const isNoPair (l : (List (Prod Tm Tm))) |- (isNoPair l) : Bool ;
+  Computation
+    (isNoPair (nil (Prod Tm Tm))) =COMP= true : Bool ;
+    (p : (Prod Tm Tm)) (l : (List (Prod Tm Tm))) |- (isNoPair (cons (Prod Tm Tm) p l)) =COMP= false : Bool ;
+End ;
+
+Const isNoTm (l : (List Tm)) |- (isNoTm l) : Bool ;
+  Computation
+    (isNoTm (nil Tm)) =COMP= true : Bool ;
+    (t : Tm) (l : (List Tm)) |- (isNoTm (cons Tm t l)) =COMP= false : Bool ;
+End ;
+
+Const anyWithPremises (rs : (List Rule)) |- (anyWithPremises rs) : Bool ;
+  Computation
+    (anyWithPremises (nil Rule)) =COMP= false : Bool ;
+    (r : Rule) (rs : (List Rule)) |- (anyWithPremises (cons Rule r rs)) =COMP= (orb (notb (isNoPremise (rulePremises r))) (anyWithPremises rs)) : Bool ;
+End ;
+
+Const isSomeName (o : (Option (List Nat))) |- (isSomeName o) : Bool ;
+  Computation
+    (isSomeName (none (List Nat))) =COMP= false : Bool ;
+    (x : (List Nat)) |- (isSomeName (some (List Nat) x)) =COMP= true : Bool ;
+End ;
+
+# String.concatWith ", " of the names of the premises
+Const premiseNames (ps : (List Premise)) |- (premiseNames ps) : (List Nat) ;
+  and premiseNamesRest (ps : (List Premise)) |- (premiseNamesRest ps) : (List Nat) ;
+  Computation
+    (premiseNames (nil Premise)) =COMP= (nil Nat) : (List Nat) ;
+    (n : (List Nat)) (params : (List (Prod (List Nat) Tm))) (a : Tm) (ps : (List Premise)) |- (premiseNames (cons Premise (premise n params a) ps)) =COMP= (append Nat n (premiseNamesRest ps)) : (List Nat) ;
+    (premiseNamesRest (nil Premise)) =COMP= (nil Nat) : (List Nat) ;
+    (n : (List Nat)) (params : (List (Prod (List Nat) Tm))) (a : Tm) (ps : (List Premise)) |- (premiseNamesRest (cons Premise (premise n params a) ps)) =COMP= (append Nat mComma (append Nat n (premiseNamesRest ps))) : (List Nat) ;
+End ;
+
+# matchForm in obt_checker.ML for a Meta: the names of its arguments that are bound variables
+Const boundNames (args : (List Tm)) (bound : (List (List Nat))) |- (boundNames args bound) : (List (List Nat)) ;
+  Computation
+    (bound : (List (List Nat))) |- (boundNames (nil Tm) bound) =COMP= (nil (List Nat)) : (List (List Nat)) ;
+    (t : Tm) (ts : (List Tm)) (bound : (List (List Nat)))
+      |- (boundNames (cons Tm t ts) bound) =COMP= (ite (List (List Nat)) (andb (isVarTm t) (isIn (varName t) bound)) (cons (List Nat) (varName t) (boundNames ts bound)) (boundNames ts bound)) : (List (List Nat)) ;
+End ;
+
+# a bound name other than names occurs in t
+Const capture (bound : (List (List Nat))) (names : (List (List Nat))) (t : Tm) |- (capture bound names t) : Bool ;
+  Computation
+    (names : (List (List Nat))) (t : Tm) |- (capture (nil (List Nat)) names t) =COMP= false : Bool ;
+    (x : (List Nat)) (bound : (List (List Nat))) (names : (List (List Nat))) (t : Tm)
+      |- (capture (cons (List Nat) x bound) names t) =COMP= (orb (andb (occurs x t) (notb (isIn x names))) (capture bound names t)) : Bool ;
+End ;
+
+Const isNoneName (o : (Option (List Nat))) |- (isNoneName o) : Bool ;
+  Computation
+    (isNoneName (none (List Nat))) =COMP= true : Bool ;
+    (x : (List Nat)) |- (isNoneName (some (List Nat) x)) =COMP= false : Bool ;
+End ;
+
+Const matchMeta (ctx : Context) (m : (List Nat)) (args : (List Tm)) (t : Tm) (bound : (List (List Nat))) (ss : (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) |- (matchMeta ctx m args t bound ss) : (Option (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) ;
+  and matchMetaNames (ctx : Context) (m : (List Nat)) (args : (List Tm)) (names : (List (List Nat))) (t : Tm) (bound : (List (List Nat))) (ss : (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) |- (matchMetaNames ctx m args names t bound ss) : (Option (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) ;
+  Computation
+    (ctx : Context) (m : (List Nat)) (args : (List Tm)) (t : Tm) (bound : (List (List Nat))) (ss : (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm)))))
+      |- (matchMeta ctx m args t bound ss) =COMP= (matchMetaNames ctx m args (boundNames args bound) t bound ss) : (Option (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) ;
+    (ctx : Context) (m : (List Nat)) (args : (List Tm)) (names : (List (List Nat))) (t : Tm) (bound : (List (List Nat))) (sol : (List (Prod (List Nat) (Prod (List (List Nat)) Tm)))) (later : (List (Prod Context (Prod Tm Tm))))
+      |- (matchMetaNames ctx m args names t bound (pair (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))) sol later))
+         =COMP= (ite (Option (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) (notb (andb (eqNat (length (List Nat) names) (length Tm args)) (andb (isNoneName (firstTwice names)) (notb (isSolved m sol)))))
+                  (some (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm)))) (pair (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))) sol (cons (Prod Context (Prod Tm Tm)) (pair Context (Prod Tm Tm) ctx (pair Tm Tm (meta m args) t)) later)))
+                  (ite (Option (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) (capture bound names t) (none (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm)))))
+                    (some (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm)))) (pair (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))) (cons (Prod (List Nat) (Prod (List (List Nat)) Tm)) (pair (List Nat) (Prod (List (List Nat)) Tm) m (pair (List (List Nat)) Tm names t)) sol) later)))) : (Option (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) ;
+End ;
+
+# the context inside an argument, given names for what it binds: binders in obt_checker.ML gives
+# functions; here they are data, applied by underApply
+Type Under
+  Formation
+    Under : type ;
+  Introduction
+    (c : Context) |- (underCtx c) : Under ;
+    (c : Context) (sol : (List (Prod (List Nat) (Prod (List (List Nat)) Tm)))) (ps : (List Premise)) (a : Arg) |- (underIn c sol ps a) : Under ;
+End ;
+
+Const plainUnders (ctx : Context) (args : (List Arg)) |- (plainUnders ctx args) : (List Under) ;
+  Computation
+    (ctx : Context) |- (plainUnders ctx (nil Arg)) =COMP= (nil Under) : (List Under) ;
+    (ctx : Context) (a : Arg) (args : (List Arg)) |- (plainUnders ctx (cons Arg a args)) =COMP= (cons Under (underCtx ctx) (plainUnders ctx args)) : (List Under) ;
+End ;
+
+Const insideUnders (ctx : Context) (sol : (List (Prod (List Nat) (Prod (List (List Nat)) Tm)))) (ps : (List Premise)) (args : (List Arg)) |- (insideUnders ctx sol ps args) : (List Under) ;
+  Computation
+    (ctx : Context) (sol : (List (Prod (List Nat) (Prod (List (List Nat)) Tm)))) (ps : (List Premise)) |- (insideUnders ctx sol ps (nil Arg)) =COMP= (nil Under) : (List Under) ;
+    (ctx : Context) (sol : (List (Prod (List Nat) (Prod (List (List Nat)) Tm)))) (ps : (List Premise)) (a : Arg) (args : (List Arg))
+      |- (insideUnders ctx sol ps (cons Arg a args)) =COMP= (cons Under (underIn ctx sol ps a) (insideUnders ctx sol ps args)) : (List Under) ;
+End ;
+
+Const stuckMessage (o : (Option (List Nat))) (waiting : (List Premise)) (t : Tm) |- (stuckMessage o waiting t) : (List Nat) ;
+  Computation
+    (m : (List Nat)) (waiting : (List Premise)) (t : Tm) |- (stuckMessage (some (List Nat) m) waiting t) =COMP= m : (List Nat) ;
+    (waiting : (List Premise)) (t : Tm) |- (stuckMessage (none (List Nat)) waiting t) =COMP= (append Nat eCannotFind (append Nat (premiseNames waiting) (append Nat eIn (show t)))) : (List Nat) ;
+End ;
+
+# The rules at work, as match ... solve in obt_checker.ML: one block, as the functions call each other
+Const match (th : Theory) (ctx : Context) (p : Tm) (t : Tm) (bound : (List (List Nat))) (ss : (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) (s : State) (k (a1 : (Option (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm)))))) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (match th ctx p t bound ss s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+  and matchAfter (th : Theory) (ctx : Context) (p : Tm) (t : Tm) (bound : (List (List Nat))) (ss : (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) (o : (Option (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm)))))) (s : State) (k (a1 : (Option (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm)))))) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (matchAfter th ctx p t bound ss o s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+  and matchReduced (th : Theory) (ctx : Context) (p : Tm) (bound : (List (List Nat))) (ss : (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) (o : (Option Tm)) (s : State) (k (a1 : (Option (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm)))))) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (matchReduced th ctx p bound ss o s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+  and matchForm (th : Theory) (ctx : Context) (p : Tm) (t : Tm) (bound : (List (List Nat))) (ss : (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) (s : State) (k (a1 : (Option (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm)))))) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (matchForm th ctx p t bound ss s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+  and matchSym (th : Theory) (ctx : Context) (f : (List Nat)) (args : (List Arg)) (t : Tm) (bound : (List (List Nat))) (ss : (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) (s : State) (k (a1 : (Option (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm)))))) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (matchSym th ctx f args t bound ss s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+  and contexts (th : Theory) (ctx : Context) (args : (List Arg)) (t : Tm) (s : State) (k (a1 : (List Under)) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (contexts th ctx args t s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+  and matchArgs (th : Theory) (us : (List Under)) (args : (List Arg)) (args2 : (List Arg)) (bound : (List (List Nat))) (o : (Option (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm)))))) (s : State) (k (a1 : (Option (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm)))))) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (matchArgs th us args args2 bound o s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+  and underApply (u : Under) (ys : (List (List Nat))) (s : State) (k (a1 : Context) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (underApply u ys s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+  and underPremise (c : Context) (sol : (List (Prod (List Nat) (Prod (List (List Nat)) Tm)))) (o : (Option Premise)) (ys : (List (List Nat))) (s : State) (k (a1 : Context) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (underPremise c sol o ys s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+  and underFold (c : Context) (sol : (List (Prod (List Nat) (Prod (List (List Nat)) Tm)))) (params : (List (Prod (List Nat) Tm))) (ys : (List (List Nat))) (renamed : (List (Prod (List Nat) Tm))) (s : State) (k (a1 : Context) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (underFold c sol params ys renamed s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+  and reduce (th : Theory) (ctx : Context) (t : Tm) (s : State) (k (a1 : (Option Tm)) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (reduce th ctx t s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+  and reduceTry (th : Theory) (ctx : Context) (t : Tm) (rs : (List Rule)) (s : State) (k (a1 : (Option Tm)) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (reduceTry th ctx t rs s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+  and reduceRule (th : Theory) (ctx : Context) (t : Tm) (r : Rule) (rs : (List Rule)) (s : State) (k (a1 : (Option Tm)) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (reduceRule th ctx t r rs s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+  and equal (th : Theory) (ctx : Context) (t : Tm) (u : Tm) (s : State) (k (a1 : Bool) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (equal th ctx t u s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+  and similar (th : Theory) (ctx : Context) (a : Tm) (b : Tm) (s : State) (k (a1 : Bool) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (similar th ctx a b s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+  and similarArgs (th : Theory) (us : (List Under)) (xs : (List Arg)) (ys : (List Arg)) (s : State) (k (a1 : Bool) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (similarArgs th us xs ys s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+  and similarPars (th : Theory) (ctx : Context) (xs : (List Tm)) (ys : (List Tm)) (s : State) (k (a1 : Bool) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (similarPars th ctx xs ys s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+  and search (th : Theory) (ctx : Context) (ts : (List Tm)) (us : (List Tm)) (s : State) (k (a1 : Bool) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (search th ctx ts us s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+  and searchNew (th : Theory) (ctx : Context) (ts : (List Tm)) (us : (List Tm)) (n1 : (Option Tm)) (n2 : (Option Tm)) (s : State) (k (a1 : Bool) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (searchNew th ctx ts us n1 n2 s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+  and anySimilar (th : Theory) (ctx : Context) (l : (List (Prod Tm Tm))) (s : State) (k (a1 : Bool) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (anySimilar th ctx l s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+  and binders (th : Theory) (ctx : Context) (t : Tm) (s : State) (k (a1 : (List Under)) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (binders th ctx t s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+  and bindersTry (th : Theory) (ctx : Context) (t : Tm) (rs : (List Rule)) (s : State) (k (a1 : (List Under)) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (bindersTry th ctx t rs s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+  and bindersRule (th : Theory) (ctx : Context) (t : Tm) (r : Rule) (rs : (List Rule)) (s : State) (k (a1 : (List Under)) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (bindersRule th ctx t r rs s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+  and isSort (th : Theory) (ctx : Context) (a : Tm) (s : State) (k (a1 : Bool) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (isSort th ctx a s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+  and sortsEqual (th : Theory) (ctx : Context) (a : Tm) (rs : (List Rule)) (s : State) (k (a1 : Bool) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (sortsEqual th ctx a rs s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+  and sortGo (th : Theory) (ctx : Context) (b : Tm) (s : State) (k (a1 : Bool) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (sortGo th ctx b s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+  and sortGoNext (th : Theory) (ctx : Context) (o : (Option Tm)) (s : State) (k (a1 : Bool) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (sortGoNext th ctx o s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+  and sortInstance (th : Theory) (ctx : Context) (b : Tm) (rs : (List Rule)) (s : State) (k (a1 : Bool) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (sortInstance th ctx b rs s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+  and wider (th : Theory) (ctx : Context) (a : Tm) (s : State) (k (a1 : (List Tm)) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (wider th ctx a s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+  and widerNext (th : Theory) (ctx : Context) (o : (Option Tm)) (s : State) (k (a1 : (List Tm)) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (widerNext th ctx o s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+  and widerAll (th : Theory) (ctx : Context) (a : Tm) (rs : (List Rule)) (s : State) (k (a1 : (List Tm)) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (widerAll th ctx a rs s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+  and widerOne (th : Theory) (ctx : Context) (a : Tm) (r : Rule) (s : State) (k (a1 : (Option Tm)) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (widerOne th ctx a r s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+  and included (th : Theory) (ctx : Context) (a : Tm) (b : Tm) (s : State) (k (a1 : Bool) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (included th ctx a b s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+  and includedAny (th : Theory) (ctx : Context) (ws : (List Tm)) (b : Tm) (s : State) (k (a1 : Bool) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (includedAny th ctx ws b s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+  and infer (th : Theory) (ctx : Context) (t : Tm) (s : State) (k (a1 : Tm) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (infer th ctx t s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+  and check (th : Theory) (ctx : Context) (t : Tm) (a : Tm) (s : State) (k (a1 : Unit) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (check th ctx t a s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+  and checkFailed (th : Theory) (ctx : Context) (t : Tm) (a : Tm) (e : Err) (s : State) (k (a1 : Unit) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (checkFailed th ctx t a e s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+  and checkIncluded (th : Theory) (ctx : Context) (t : Tm) (a : Tm) (m : (List Nat)) (r : Bool) (s : State) (k (a1 : Unit) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (checkIncluded th ctx t a m r s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+  and checkReduced (th : Theory) (ctx : Context) (a : Tm) (m : (List Nat)) (o : (Option Tm)) (s : State) (k (a1 : Unit) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (checkReduced th ctx a m o s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+  and derive (th : Theory) (ctx : Context) (t : Tm) (ex : (Option Tm)) (s : State) (k (a1 : Tm) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (derive th ctx t ex s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+  and known (th : Theory) (ctx : Context) (t : Tm) (ex : (Option Tm)) (a : Tm) (s : State) (k (a1 : Tm) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (known th ctx t ex a s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+  and deriveForm (th : Theory) (ctx : Context) (t : Tm) (ex : (Option Tm)) (s : State) (k (a1 : Tm) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (deriveForm th ctx t ex s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+  and deriveVar (th : Theory) (ctx : Context) (t : Tm) (ex : (Option Tm)) (o : (Option Tm)) (s : State) (k (a1 : Tm) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (deriveVar th ctx t ex o s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+  and derivePar (th : Theory) (ctx : Context) (t : Tm) (ex : (Option Tm)) (o : (Option Premise)) (s : State) (k (a1 : Tm) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (derivePar th ctx t ex o s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+  and parGo (th : Theory) (ctx : Context) (t : Tm) (ex : (Option Tm)) (all : (List (Prod (List Nat) Tm))) (ty : Tm) (ps : (List (Prod (List Nat) Tm))) (us : (List Tm)) (sub : (List (Prod (List Nat) Tm))) (s : State) (k (a1 : Tm) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (parGo th ctx t ex all ty ps us sub s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+  and deriveSym (th : Theory) (ctx : Context) (t : Tm) (ex : (Option Tm)) (o : (Option Tm)) (s : State) (k (a1 : Tm) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (deriveSym th ctx t ex o s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+  and deriveTry (th : Theory) (ctx : Context) (t : Tm) (ex : (Option Tm)) (rs : (List Rule)) (problem : (Option (List Nat))) (s : State) (k (a1 : Tm) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (deriveTry th ctx t ex rs problem s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+  and deriveRule (th : Theory) (ctx : Context) (t : Tm) (ex : (Option Tm)) (r : Rule) (s : State) (k (a1 : Tm) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (deriveRule th ctx t ex r s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+  and deriveRetry (th : Theory) (ctx : Context) (t : Tm) (ex : (Option Tm)) (r : Rule) (b : Tm) (e : Err) (s : State) (k (a1 : Tm) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (deriveRetry th ctx t ex r b e s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+  and apply (th : Theory) (ctx : Context) (r : Rule) (t : Tm) (ex : (Option Tm)) (s : State) (k (a1 : Tm) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (apply th ctx r t ex s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+  and applyResult (sol : (List (Prod (List Nat) (Prod (List (List Nat)) Tm)))) (r : Rule) (ex : (Option Tm)) (s : State) (k (a1 : Tm) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (applyResult sol r ex s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+  and solve (th : Theory) (ctx : Context) (r : Rule) (t : Tm) (ex : (Option Tm)) (s : State) (k (a1 : (List (Prod (List Nat) (Prod (List (List Nat)) Tm)))) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (solve th ctx r t ex s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+  and solveFormed (th : Theory) (ctx : Context) (r : Rule) (t : Tm) (ex : (Option Tm)) (o : (Option (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm)))))) (s : State) (k (a1 : (List (Prod (List Nat) (Prod (List (List Nat)) Tm)))) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (solveFormed th ctx r t ex o s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+  and solveExpected (th : Theory) (ctx : Context) (r : Rule) (t : Tm) (ex : (Option Tm)) (ss : (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) (s : State) (k (a1 : (List (Prod (List Nat) (Prod (List (List Nat)) Tm)))) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (solveExpected th ctx r t ex ss s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+  and solveMatched (th : Theory) (ctx : Context) (r : Rule) (t : Tm) (b : Tm) (o : (Option (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm)))))) (s : State) (k (a1 : (List (Prod (List Nat) (Prod (List (List Nat)) Tm)))) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (solveMatched th ctx r t b o s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+  and solveLoop (th : Theory) (ctx : Context) (t : Tm) (ps : (List Premise)) (ss : (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) (stuck : (Option (List Nat))) (s : State) (k (a1 : (List (Prod (List Nat) (Prod (List (List Nat)) Tm)))) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (solveLoop th ctx t ps ss stuck s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+  and solveFilter (th : Theory) (ctx : Context) (ps : (List Premise)) (ss : (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) (stuck : (Option (List Nat))) (s : State) (k (a1 : (List Premise)) (a2 : (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) (a3 : (Option (List Nat))) (a4 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (solveFilter th ctx ps ss stuck s (y1. y2. y3. y4. (k y1 y2 y3 y4)) (y1. y2. (h y1 y2))) : Ans ;
+  and premiseHolds (th : Theory) (ctx : Context) (p : Premise) (ss : (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) (stuck : (Option (List Nat))) (s : State) (k (a1 : Bool) (a2 : (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) (a3 : (Option (List Nat))) (a4 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (premiseHolds th ctx p ss stuck s (y1. y2. y3. y4. (k y1 y2 y3 y4)) (y1. y2. (h y1 y2))) : Ans ;
+  and premiseFound (th : Theory) (ctx : Context) (params : (List (Prod (List Nat) Tm))) (ty : Tm) (o : (Option (Prod (List (List Nat)) Tm))) (ss : (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) (stuck : (Option (List Nat))) (s : State) (k (a1 : Bool) (a2 : (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) (a3 : (Option (List Nat))) (a4 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (premiseFound th ctx params ty o ss stuck s (y1. y2. y3. y4. (k y1 y2 y3 y4)) (y1. y2. (h y1 y2))) : Ans ;
+  and premiseTyped (th : Theory) (ctx : Context) (ys : (List (List Nat))) (a : Tm) (u : Tm) (ss : (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) (stuck : (Option (List Nat))) (s : State) (k (a1 : Bool) (a2 : (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) (a3 : (Option (List Nat))) (a4 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (premiseTyped th ctx ys a u ss stuck s (y1. y2. y3. y4. (k y1 y2 y3 y4)) (y1. y2. (h y1 y2))) : Ans ;
+  and typedFailed (e : Err) (ss : (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) (stuck : (Option (List Nat))) (s : State) (k (a1 : Bool) (a2 : (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) (a3 : (Option (List Nat))) (a4 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (typedFailed e ss stuck s (y1. y2. y3. y4. (k y1 y2 y3 y4)) (y1. y2. (h y1 y2))) : Ans ;
+  and typedFitted (th : Theory) (ctx : Context) (ys : (List (List Nat))) (a : Tm) (u : Tm) (b : Tm) (o : (Option (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm)))))) (ss : (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) (stuck : (Option (List Nat))) (s : State) (k (a1 : Bool) (a2 : (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) (a3 : (Option (List Nat))) (a4 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (typedFitted th ctx ys a u b o ss stuck s (y1. y2. y3. y4. (k y1 y2 y3 y4)) (y1. y2. (h y1 y2))) : Ans ;
+  and typedReduced (th : Theory) (ctx : Context) (ys : (List (List Nat))) (a : Tm) (u : Tm) (b : Tm) (o : (Option Tm)) (ss : (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) (stuck : (Option (List Nat))) (s : State) (k (a1 : Bool) (a2 : (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) (a3 : (Option (List Nat))) (a4 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (typedReduced th ctx ys a u b o ss stuck s (y1. y2. y3. y4. (k y1 y2 y3 y4)) (y1. y2. (h y1 y2))) : Ans ;
+  and fit (th : Theory) (ctx : Context) (ys : (List (List Nat))) (a : Tm) (b : Tm) (ss : (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) (s : State) (k (a1 : (Option (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm)))))) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (fit th ctx ys a b ss s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+  and fitMatched (th : Theory) (ctx : Context) (ys : (List (List Nat))) (a : Tm) (b : Tm) (ss : (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) (o : (Option (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm)))))) (s : State) (k (a1 : (Option (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm)))))) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (fitMatched th ctx ys a b ss o s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+  and fitFold (th : Theory) (ctx : Context) (ys : (List (List Nat))) (a : Tm) (ss : (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) (ws : (List Tm)) (found : (Option (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm)))))) (s : State) (k (a1 : (Option (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm)))))) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (fitFold th ctx ys a ss ws found s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+  and solveLater (th : Theory) (t : Tm) (ss : (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) (s : State) (k (a1 : (List (Prod (List Nat) (Prod (List (List Nat)) Tm)))) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (solveLater th t ss s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+  and laterAll (th : Theory) (t : Tm) (sol : (List (Prod (List Nat) (Prod (List (List Nat)) Tm)))) (later : (List (Prod Context (Prod Tm Tm)))) (s : State) (k (a1 : Unit) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (laterAll th t sol later s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+  Computation
+    (th : Theory) (ctx : Context) (p : Tm) (t : Tm) (bound : (List (List Nat))) (ss : (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) (s : State) (k (a1 : (Option (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm)))))) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (match th ctx p t bound ss s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (matchForm th ctx p t bound ss s (o. s1. (matchAfter th ctx p t bound ss o s1 (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))) (y1. y2. (h y1 y2))) : Ans ;
+    (th : Theory) (ctx : Context) (p : Tm) (t : Tm) (bound : (List (List Nat))) (ss : (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) (st : (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) (s : State) (k (a1 : (Option (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm)))))) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (matchAfter th ctx p t bound ss (some (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm)))) st) s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (k (some (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm)))) st) s) : Ans ;
+    (th : Theory) (ctx : Context) (p : Tm) (t : Tm) (bound : (List (List Nat))) (ss : (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) (s : State) (k (a1 : (Option (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm)))))) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (matchAfter th ctx p t bound ss (none (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (ite Ans (andb (isSymTm p) (isSymTm t)) (reduce th ctx t s (o. s1. (matchReduced th ctx p bound ss o s1 (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))) (y1. y2. (h y1 y2))) (k (none (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) s)) : Ans ;
+    (th : Theory) (ctx : Context) (p : Tm) (bound : (List (List Nat))) (ss : (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) (u : Tm) (s : State) (k (a1 : (Option (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm)))))) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (matchReduced th ctx p bound ss (some Tm u) s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (match th ctx p u bound ss s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+    (th : Theory) (ctx : Context) (p : Tm) (bound : (List (List Nat))) (ss : (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) (s : State) (k (a1 : (Option (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm)))))) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (matchReduced th ctx p bound ss (none Tm) s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (k (none (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) s) : Ans ;
+    (th : Theory) (ctx : Context) (m : (List Nat)) (args : (List Tm)) (t : Tm) (bound : (List (List Nat))) (ss : (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) (s : State) (k (a1 : (Option (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm)))))) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (matchForm th ctx (meta m args) t bound ss s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (k (matchMeta ctx m args t bound ss) s) : Ans ;
+    (th : Theory) (ctx : Context) (f : (List Nat)) (args : (List Arg)) (t : Tm) (bound : (List (List Nat))) (ss : (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) (s : State) (k (a1 : (Option (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm)))))) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (matchForm th ctx (sym f args) t bound ss s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (matchSym th ctx f args t bound ss s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+    (th : Theory) (ctx : Context) (x : (List Nat)) (t : Tm) (bound : (List (List Nat))) (ss : (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) (s : State) (k (a1 : (Option (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm)))))) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (matchForm th ctx (var x) t bound ss s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (k (ite (Option (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) (same (var x) t) (some (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm)))) ss) (none (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm)))))) s) : Ans ;
+    (th : Theory) (ctx : Context) (m : (List Nat)) (ts : (List Tm)) (t : Tm) (bound : (List (List Nat))) (ss : (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) (s : State) (k (a1 : (Option (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm)))))) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (matchForm th ctx (par m ts) t bound ss s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (k (ite (Option (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) (same (par m ts) t) (some (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm)))) ss) (none (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm)))))) s) : Ans ;
+    (th : Theory) (ctx : Context) (f : (List Nat)) (args : (List Arg)) (t : Tm) (bound : (List (List Nat))) (ss : (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) (s : State) (k (a1 : (Option (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm)))))) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (matchSym th ctx f args t bound ss s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (ite Ans (andb (isSymTm t) (andb (eqName f (headName t)) (eqNat (length Arg args) (length Arg (symArgs t))))) (contexts th ctx args t s (us. s1. (matchArgs th us args (symArgs t) bound (some (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm)))) ss) s1 (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))) (y1. y2. (h y1 y2))) (k (none (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) s)) : Ans ;
+    (th : Theory) (ctx : Context) (args : (List Arg)) (t : Tm) (s : State) (k (a1 : (List Under)) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (contexts th ctx args t s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (ite Ans (allDirect args) (k (plainUnders ctx (symArgs t)) s) (binders th ctx t s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))) : Ans ;
+    (th : Theory) (us : (List Under)) (args : (List Arg)) (args2 : (List Arg)) (bound : (List (List Nat))) (s : State) (k (a1 : (Option (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm)))))) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (matchArgs th us args args2 bound (none (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (k (none (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) s) : Ans ;
+    (th : Theory) (bound : (List (List Nat))) (st : (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) (s : State) (k (a1 : (Option (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm)))))) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (matchArgs th (nil Under) (nil Arg) (nil Arg) bound (some (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm)))) st) s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (k (some (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm)))) st) s) : Ans ;
+    (th : Theory) (u : Under) (us : (List Under)) (xs : (List (List Nat))) (a : Tm) (as : (List Arg)) (ys : (List (List Nat))) (b : Tm) (bs : (List Arg)) (bound : (List (List Nat))) (st : (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) (s : State) (k (a1 : (Option (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm)))))) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (matchArgs th (cons Under u us) (cons Arg (arg xs a) as) (cons Arg (arg ys b) bs) bound (some (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm)))) st) s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (ite Ans (notb (eqNat (length (List Nat) xs) (length (List Nat) ys))) (k (none (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) s) (freshNames ys s (zs. s1. (underApply u zs s1 (c. s2. (substS (zipSub xs (toVarList zs)) a s2 (a1. s3. (substS (zipSub ys (toVarList zs)) b s3 (b1. s4. (match th c a1 b1 (append (List Nat) zs bound) st s4 (o. s5. (matchArgs th us as bs bound o s5 (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))) (y1. y2. (h y1 y2)))))))) (y1. y2. (h y1 y2)))))) : Ans ;
+    (c : Context) (ys : (List (List Nat))) (s : State) (k (a1 : Context) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (underApply (underCtx c) ys s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (k c s) : Ans ;
+    (c : Context) (sol : (List (Prod (List Nat) (Prod (List (List Nat)) Tm)))) (ps : (List Premise)) (xs : (List (List Nat))) (m : (List Nat)) (us : (List Tm)) (ys : (List (List Nat))) (s : State) (k (a1 : Context) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (underApply (underIn c sol ps (arg xs (meta m us))) ys s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (underPremise c sol (findPremise m ps) ys s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+    (c : Context) (sol : (List (Prod (List Nat) (Prod (List (List Nat)) Tm)))) (ps : (List Premise)) (xs : (List (List Nat))) (x : (List Nat)) (ys : (List (List Nat))) (s : State) (k (a1 : Context) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (underApply (underIn c sol ps (arg xs (var x))) ys s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (k c s) : Ans ;
+    (c : Context) (sol : (List (Prod (List Nat) (Prod (List (List Nat)) Tm)))) (ps : (List Premise)) (xs : (List (List Nat))) (f : (List Nat)) (as : (List Arg)) (ys : (List (List Nat))) (s : State) (k (a1 : Context) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (underApply (underIn c sol ps (arg xs (sym f as))) ys s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (k c s) : Ans ;
+    (c : Context) (sol : (List (Prod (List Nat) (Prod (List (List Nat)) Tm)))) (ps : (List Premise)) (xs : (List (List Nat))) (m : (List Nat)) (us : (List Tm)) (ys : (List (List Nat))) (s : State) (k (a1 : Context) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (underApply (underIn c sol ps (arg xs (par m us))) ys s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (k c s) : Ans ;
+    (c : Context) (sol : (List (Prod (List Nat) (Prod (List (List Nat)) Tm)))) (ys : (List (List Nat))) (s : State) (k (a1 : Context) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (underPremise c sol (none Premise) ys s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (k c s) : Ans ;
+    (c : Context) (sol : (List (Prod (List Nat) (Prod (List (List Nat)) Tm)))) (n : (List Nat)) (params : (List (Prod (List Nat) Tm))) (a : Tm) (ys : (List (List Nat))) (s : State) (k (a1 : Context) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (underPremise c sol (some Premise (premise n params a)) ys s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (underFold c sol params ys (zipSub (paramNames params) (toVarList ys)) s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+    (c : Context) (sol : (List (Prod (List Nat) (Prod (List (List Nat)) Tm)))) (ys : (List (List Nat))) (renamed : (List (Prod (List Nat) Tm))) (s : State) (k (a1 : Context) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (underFold c sol (nil (Prod (List Nat) Tm)) ys renamed s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (k c s) : Ans ;
+    (c : Context) (sol : (List (Prod (List Nat) (Prod (List (List Nat)) Tm)))) (p : (Prod (List Nat) Tm)) (params : (List (Prod (List Nat) Tm))) (renamed : (List (Prod (List Nat) Tm))) (s : State) (k (a1 : Context) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (underFold c sol (cons (Prod (List Nat) Tm) p params) (nil (List Nat)) renamed s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (k c s) : Ans ;
+    (c : Context) (sol : (List (Prod (List Nat) (Prod (List (List Nat)) Tm)))) (x : (List Nat)) (a : Tm) (params : (List (Prod (List Nat) Tm))) (y : (List Nat)) (ys : (List (List Nat))) (renamed : (List (Prod (List Nat) Tm))) (s : State) (k (a1 : Context) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (underFold c sol (cons (Prod (List Nat) Tm) (pair (List Nat) Tm x a) params) (cons (List Nat) y ys) renamed s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (substS renamed a s (a1. s1. (instantiate sol a1 s1 (a2. s2. (underFold (extend c y a2) sol params ys renamed s2 (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))) (y1. y2. (h y1 y2))))) : Ans ;
+    (th : Theory) (ctx : Context) (t : Tm) (s : State) (k (a1 : (Option Tm)) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (reduce th ctx t s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (ite Ans (isSymTm t) (reduceTry th ctx t (thEquations th) s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) (k (none Tm) s)) : Ans ;
+    (th : Theory) (ctx : Context) (t : Tm) (s : State) (k (a1 : (Option Tm)) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (reduceTry th ctx t (nil Rule) s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (k (none Tm) s) : Ans ;
+    (th : Theory) (ctx : Context) (t : Tm) (q : Rule) (rs : (List Rule)) (s : State) (k (a1 : (Option Tm)) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (reduceTry th ctx t (cons Rule q rs) s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (reduceRule th ctx t q rs s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+    (th : Theory) (ctx : Context) (t : Tm) (ps : (List Premise)) (subject : Tm) (u : Tm) (a : Tm) (rs : (List Rule)) (s : State) (k (a1 : (Option Tm)) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (reduceRule th ctx t (rule ps subject (some Tm u) a) rs s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (ite Ans (andb (isSymTm subject) (eqName (headName t) (headName subject))) (step s (s1. (solve th ctx (rule ps subject (none Tm) a) t (none Tm) s1 (sol. s2. (instantiate sol u s2 (v. s3. (k (some Tm v) s3)) (e. s9. (recover e s9 (reduceTry th ctx t rs s9 (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) (y1. y2. (h y1 y2)))))) (e. s9. (recover e s9 (reduceTry th ctx t rs s9 (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) (y1. y2. (h y1 y2)))))) (e. s9. (recover e s9 (reduceTry th ctx t rs s9 (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) (y1. y2. (h y1 y2))))) (reduceTry th ctx t rs s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))) : Ans ;
+    (th : Theory) (ctx : Context) (t : Tm) (ps : (List Premise)) (subject : Tm) (a : Tm) (rs : (List Rule)) (s : State) (k (a1 : (Option Tm)) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (reduceRule th ctx t (rule ps subject (none Tm) a) rs s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (reduceTry th ctx t rs s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+    (th : Theory) (ctx : Context) (t : Tm) (u : Tm) (s : State) (k (a1 : Bool) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (equal th ctx t u s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (step s (s1. (similar th ctx t u s1 (b. s2. (ite Ans b (k true s2) (search th ctx (cons Tm t (nil Tm)) (cons Tm u (nil Tm)) s2 (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))))) (y1. y2. (h y1 y2)))) (y1. y2. (h y1 y2))) : Ans ;
+    (th : Theory) (ctx : Context) (a : Tm) (b : Tm) (s : State) (k (a1 : Bool) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (similar th ctx a b s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (ite Ans (same a b) (k true s) (ite Ans (andb (isSymTm a) (isSymTm b)) (ite Ans (andb (eqName (headName a) (headName b)) (eqNat (length Arg (symArgs a)) (length Arg (symArgs b)))) (binders th ctx a s (us. s1. (similarArgs th us (symArgs a) (symArgs b) s1 (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))) (y1. y2. (h y1 y2))) (k false s)) (ite Ans (andb (isParTm a) (isParTm b)) (ite Ans (eqName (headName a) (headName b)) (similarPars th ctx (parArgs a) (parArgs b) s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) (k false s)) (k false s)))) : Ans ;
+    (th : Theory) (xs : (List Arg)) (ys : (List Arg)) (s : State) (k (a1 : Bool) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (similarArgs th (nil Under) xs ys s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (k true s) : Ans ;
+    (th : Theory) (u : Under) (us : (List Under)) (ys : (List Arg)) (s : State) (k (a1 : Bool) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (similarArgs th (cons Under u us) (nil Arg) ys s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (k true s) : Ans ;
+    (th : Theory) (u : Under) (us : (List Under)) (a : Arg) (as : (List Arg)) (s : State) (k (a1 : Bool) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (similarArgs th (cons Under u us) (cons Arg a as) (nil Arg) s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (k true s) : Ans ;
+    (th : Theory) (u : Under) (us : (List Under)) (x : (List (List Nat))) (v : Tm) (xs : (List Arg)) (y : (List (List Nat))) (w : Tm) (ys : (List Arg)) (s : State) (k (a1 : Bool) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (similarArgs th (cons Under u us) (cons Arg (arg x v) xs) (cons Arg (arg y w) ys) s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (ite Ans (notb (eqNat (length (List Nat) x) (length (List Nat) y))) (k false s) (freshNames x s (zs. s1. (underApply u zs s1 (c. s2. (substS (zipSub x (toVarList zs)) v s2 (v1. s3. (substS (zipSub y (toVarList zs)) w s3 (w1. s4. (equal th c v1 w1 s4 (b. s5. (ite Ans b (similarArgs th us xs ys s5 (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) (k false s5))) (y1. y2. (h y1 y2)))))))) (y1. y2. (h y1 y2)))))) : Ans ;
+    (th : Theory) (ctx : Context) (s : State) (k (a1 : Bool) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (similarPars th ctx (nil Tm) (nil Tm) s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (k true s) : Ans ;
+    (th : Theory) (ctx : Context) (w : Tm) (ys : (List Tm)) (s : State) (k (a1 : Bool) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (similarPars th ctx (nil Tm) (cons Tm w ys) s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (k false s) : Ans ;
+    (th : Theory) (ctx : Context) (v : Tm) (xs : (List Tm)) (s : State) (k (a1 : Bool) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (similarPars th ctx (cons Tm v xs) (nil Tm) s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (k false s) : Ans ;
+    (th : Theory) (ctx : Context) (v : Tm) (xs : (List Tm)) (w : Tm) (ys : (List Tm)) (s : State) (k (a1 : Bool) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (similarPars th ctx (cons Tm v xs) (cons Tm w ys) s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (equal th ctx v w s (b. s1. (ite Ans b (similarPars th ctx xs ys s1 (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) (k false s1))) (y1. y2. (h y1 y2))) : Ans ;
+    (th : Theory) (ctx : Context) (ts : (List Tm)) (us : (List Tm)) (s : State) (k (a1 : Bool) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (search th ctx ts us s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (reduce th ctx (headTm ts) s (n1. s1. (reduce th ctx (headTm us) s1 (n2. s2. (searchNew th ctx ts us n1 n2 s2 (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))) (y1. y2. (h y1 y2)))) (y1. y2. (h y1 y2))) : Ans ;
+    (th : Theory) (ctx : Context) (ts : (List Tm)) (us : (List Tm)) (n1 : (Option Tm)) (n2 : (Option Tm)) (s : State) (k (a1 : Bool) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (searchNew th ctx ts us n1 n2 s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (ite Ans (isNoPair (append (Prod Tm Tm) (pairsLeft n1 (reverse Tm (nil Tm) (consOptTm n2 us))) (pairsRight n2 (reverse Tm (nil Tm) ts)))) (k false s) (anySimilar th ctx (append (Prod Tm Tm) (pairsLeft n1 (reverse Tm (nil Tm) (consOptTm n2 us))) (pairsRight n2 (reverse Tm (nil Tm) ts))) s (b. s1. (ite Ans b (k true s1) (search th ctx (consOptTm n1 ts) (consOptTm n2 us) s1 (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))))) (y1. y2. (h y1 y2)))) : Ans ;
+    (th : Theory) (ctx : Context) (s : State) (k (a1 : Bool) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (anySimilar th ctx (nil (Prod Tm Tm)) s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (k false s) : Ans ;
+    (th : Theory) (ctx : Context) (a : Tm) (b : Tm) (l : (List (Prod Tm Tm))) (s : State) (k (a1 : Bool) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (anySimilar th ctx (cons (Prod Tm Tm) (pair Tm Tm a b) l) s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (similar th ctx a b s (c. s1. (ite Ans c (k true s1) (anySimilar th ctx l s1 (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))))) (y1. y2. (h y1 y2))) : Ans ;
+    (th : Theory) (ctx : Context) (t : Tm) (s : State) (k (a1 : (List Under)) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (binders th ctx t s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (ite Ans (isSymTm t) (ite Ans (anyBinds (symArgs t)) (bindersTry th ctx t (thTypings th) s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) (k (plainUnders ctx (symArgs t)) s)) (k (nil Under) s)) : Ans ;
+    (th : Theory) (ctx : Context) (t : Tm) (s : State) (k (a1 : (List Under)) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (bindersTry th ctx t (nil Rule) s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (k (plainUnders ctx (symArgs t)) s) : Ans ;
+    (th : Theory) (ctx : Context) (t : Tm) (q : Rule) (rs : (List Rule)) (s : State) (k (a1 : (List Under)) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (bindersTry th ctx t (cons Rule q rs) s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (bindersRule th ctx t q rs s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+    (th : Theory) (ctx : Context) (t : Tm) (ps : (List Premise)) (subject : Tm) (o : (Option Tm)) (a : Tm) (rs : (List Rule)) (s : State) (k (a1 : (List Under)) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (bindersRule th ctx t (rule ps subject o a) rs s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (ite Ans (orb (notb (isAbout (headName t) (rule ps subject o a))) (notb (allDirect (symArgs subject)))) (bindersTry th ctx t rs s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) (solve th ctx (rule ps subject o a) t (none Tm) s (sol. s1. (k (insideUnders ctx sol ps (symArgs subject)) s1)) (e. s1. (recover e s1 (bindersTry th ctx t rs s1 (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) (y1. y2. (h y1 y2)))))) : Ans ;
+    (th : Theory) (ctx : Context) (a : Tm) (s : State) (k (a1 : Bool) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (isSort th ctx a s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (sortsEqual th ctx a (thSorts th) s (b. s1. (ite Ans b (k true s1) (ite Ans (anyWithPremises (thSorts th)) (sortGo th ctx a s1 (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) (k false s1)))) (y1. y2. (h y1 y2))) : Ans ;
+    (th : Theory) (ctx : Context) (a : Tm) (s : State) (k (a1 : Bool) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (sortsEqual th ctx a (nil Rule) s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (k false s) : Ans ;
+    (th : Theory) (ctx : Context) (a : Tm) (q : Rule) (rs : (List Rule)) (s : State) (k (a1 : Bool) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (sortsEqual th ctx a (cons Rule q rs) s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (ite Ans (isNoPremise (rulePremises q)) (equal th ctx a (ruleSubject q) s (b. s1. (ite Ans b (k true s1) (sortsEqual th ctx a rs s1 (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))))) (y1. y2. (h y1 y2))) (sortsEqual th ctx a rs s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))) : Ans ;
+    (th : Theory) (ctx : Context) (b : Tm) (s : State) (k (a1 : Bool) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (sortGo th ctx b s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (sortInstance th ctx b (thSorts th) s (c. s1. (ite Ans c (k true s1) (reduce th ctx b s1 (o. s2. (sortGoNext th ctx o s2 (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))) (y1. y2. (h y1 y2))))) (y1. y2. (h y1 y2))) : Ans ;
+    (th : Theory) (ctx : Context) (b : Tm) (s : State) (k (a1 : Bool) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (sortGoNext th ctx (some Tm b) s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (sortGo th ctx b s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+    (th : Theory) (ctx : Context) (s : State) (k (a1 : Bool) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (sortGoNext th ctx (none Tm) s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (k false s) : Ans ;
+    (th : Theory) (ctx : Context) (b : Tm) (s : State) (k (a1 : Bool) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (sortInstance th ctx b (nil Rule) s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (k false s) : Ans ;
+    (th : Theory) (ctx : Context) (b : Tm) (q : Rule) (rs : (List Rule)) (s : State) (k (a1 : Bool) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (sortInstance th ctx b (cons Rule q rs) s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (solve th ctx q b (none Tm) s (sol. s1. (k true s1)) (e. s1. (recover e s1 (sortInstance th ctx b rs s1 (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) (y1. y2. (h y1 y2))))) : Ans ;
+    (th : Theory) (ctx : Context) (a : Tm) (s : State) (k (a1 : (List Tm)) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (wider th ctx a s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (step s (s1. (widerAll th ctx a (thInclusions th) s1 (found. s2. (ite Ans (isNoTm found) (reduce th ctx a s2 (o. s3. (widerNext th ctx o s3 (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))) (y1. y2. (h y1 y2))) (k found s2))) (y1. y2. (h y1 y2)))) (y1. y2. (h y1 y2))) : Ans ;
+    (th : Theory) (ctx : Context) (a : Tm) (s : State) (k (a1 : (List Tm)) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (widerNext th ctx (some Tm a) s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (wider th ctx a s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+    (th : Theory) (ctx : Context) (s : State) (k (a1 : (List Tm)) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (widerNext th ctx (none Tm) s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (k (nil Tm) s) : Ans ;
+    (th : Theory) (ctx : Context) (a : Tm) (s : State) (k (a1 : (List Tm)) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (widerAll th ctx a (nil Rule) s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (k (nil Tm) s) : Ans ;
+    (th : Theory) (ctx : Context) (a : Tm) (q : Rule) (rs : (List Rule)) (s : State) (k (a1 : (List Tm)) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (widerAll th ctx a (cons Rule q rs) s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (widerOne th ctx a q s (o. s1. (widerAll th ctx a rs s1 (found. s2. (k (consOptTm o found) s2)) (y1. y2. (h y1 y2)))) (y1. y2. (h y1 y2))) : Ans ;
+    (th : Theory) (ctx : Context) (a : Tm) (ps : (List Premise)) (subject : Tm) (u : Tm) (b : Tm) (s : State) (k (a1 : (Option Tm)) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (widerOne th ctx a (rule ps subject (some Tm u) b) s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (solve th ctx (rule ps subject (none Tm) b) a (none Tm) s (sol. s1. (instantiate sol u s1 (v. s2. (k (some Tm v) s2)) (y1. y2. (h y1 y2)))) (e. s1. (recover e s1 (k (none Tm) s1) (y1. y2. (h y1 y2))))) : Ans ;
+    (th : Theory) (ctx : Context) (a : Tm) (ps : (List Premise)) (subject : Tm) (b : Tm) (s : State) (k (a1 : (Option Tm)) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (widerOne th ctx a (rule ps subject (none Tm) b) s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (k (none Tm) s) : Ans ;
+    (th : Theory) (ctx : Context) (a : Tm) (b : Tm) (s : State) (k (a1 : Bool) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (included th ctx a b s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (wider th ctx a s (ws. s1. (includedAny th ctx ws b s1 (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))) (y1. y2. (h y1 y2))) : Ans ;
+    (th : Theory) (ctx : Context) (b : Tm) (s : State) (k (a1 : Bool) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (includedAny th ctx (nil Tm) b s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (k false s) : Ans ;
+    (th : Theory) (ctx : Context) (w : Tm) (ws : (List Tm)) (b : Tm) (s : State) (k (a1 : Bool) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (includedAny th ctx (cons Tm w ws) b s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (equal th ctx w b s (c. s1. (ite Ans c (k true s1) (included th ctx w b s1 (d. s2. (ite Ans d (k true s2) (includedAny th ctx ws b s2 (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))))) (y1. y2. (h y1 y2))))) (y1. y2. (h y1 y2))) : Ans ;
+    (th : Theory) (ctx : Context) (t : Tm) (s : State) (k (a1 : Tm) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (infer th ctx t s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (derive th ctx t (none Tm) s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+    (th : Theory) (ctx : Context) (t : Tm) (a : Tm) (s : State) (k (a1 : Unit) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (check th ctx t a s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (derive th ctx t (some Tm a) s (x. s1. (k unit s1)) (e. s1. (checkFailed th ctx t a e s1 (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))))) : Ans ;
+    (th : Theory) (ctx : Context) (t : Tm) (a : Tm) (m : (List Nat)) (s : State) (k (a1 : Unit) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (checkFailed th ctx t a (unsolved m) s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (h (unsolved m) s) : Ans ;
+    (th : Theory) (ctx : Context) (t : Tm) (a : Tm) (m : (List Nat)) (s : State) (k (a1 : Unit) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (checkFailed th ctx t a (obtError m) s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (ite Ans (orb (atLimit s) (notb (isWide th a))) (h (obtError m) s) (derive th ctx t (none Tm) s (b. s1. (included th ctx b a s1 (c. s2. (checkIncluded th ctx t a m c s2 (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))) (e. s2. (onError e s2 (checkIncluded th ctx t a m false s2 (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) (y1. y2. (h y1 y2)))))) (e. s1. (onError e s1 (checkIncluded th ctx t a m false s1 (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) (y1. y2. (h y1 y2)))))) : Ans ;
+    (th : Theory) (ctx : Context) (t : Tm) (a : Tm) (m : (List Nat)) (r : Bool) (s : State) (k (a1 : Unit) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (checkIncluded th ctx t a m r s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (ite Ans r (k unit s) (reduce th ctx t s (o. s1. (checkReduced th ctx a m o s1 (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))) (y1. y2. (h y1 y2)))) : Ans ;
+    (th : Theory) (ctx : Context) (a : Tm) (m : (List Nat)) (u : Tm) (s : State) (k (a1 : Unit) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (checkReduced th ctx a m (some Tm u) s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (check th ctx u a s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+    (th : Theory) (ctx : Context) (a : Tm) (m : (List Nat)) (s : State) (k (a1 : Unit) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (checkReduced th ctx a m (none Tm) s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (h (obtError m) s) : Ans ;
+    (th : Theory) (ctx : Context) (t : Tm) (ex : (Option Tm)) (s : State) (k (a1 : Tm) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (derive th ctx t ex s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (step s (s1. (deriveForm th ctx t ex s1 (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))) (y1. y2. (h y1 y2))) : Ans ;
+    (th : Theory) (ctx : Context) (t : Tm) (a : Tm) (s : State) (k (a1 : Tm) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (known th ctx t (none Tm) a s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (k a s) : Ans ;
+    (th : Theory) (ctx : Context) (t : Tm) (b : Tm) (a : Tm) (s : State) (k (a1 : Tm) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (known th ctx t (some Tm b) a s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (ite Ans (same b isTypeTm) (ite Ans (same a isTypeTm) (k b s) (isSort th ctx a s (c. s1. (ite Ans c (k b s1) (h (obtError (append Nat (show t) (append Nat eNotType (show a)))) s1))) (y1. y2. (h y1 y2)))) (ite Ans (same a isTypeTm) (h (obtError (append Nat (show t) (append Nat eIsType (show b)))) s) (equal th ctx a b s (c. s1. (ite Ans c (k b s1) (h (obtError (append Nat (show t) (append Nat eHasType (append Nat (show a) (append Nat eExpected (show b)))))) s1))) (y1. y2. (h y1 y2))))) : Ans ;
+    (th : Theory) (ctx : Context) (x : (List Nat)) (ex : (Option Tm)) (s : State) (k (a1 : Tm) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (deriveForm th ctx (var x) ex s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (deriveVar th ctx (var x) ex (lookupTm x (ctxVars ctx)) s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+    (th : Theory) (ctx : Context) (m : (List Nat)) (ts : (List Tm)) (ex : (Option Tm)) (s : State) (k (a1 : Tm) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (deriveForm th ctx (meta m ts) ex s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (h (unsolved m) s) : Ans ;
+    (th : Theory) (ctx : Context) (m : (List Nat)) (ts : (List Tm)) (ex : (Option Tm)) (s : State) (k (a1 : Tm) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (deriveForm th ctx (par m ts) ex s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (derivePar th ctx (par m ts) ex (findPremise m (ctxPars ctx)) s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+    (th : Theory) (ctx : Context) (f : (List Nat)) (as : (List Arg)) (ex : (Option Tm)) (s : State) (k (a1 : Tm) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (deriveForm th ctx (sym f as) ex s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (deriveSym th ctx (sym f as) ex (ite (Option Tm) (isNoArg as) (lookupTm f (thTheorems th)) (none Tm)) s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+    (th : Theory) (ctx : Context) (t : Tm) (ex : (Option Tm)) (a : Tm) (s : State) (k (a1 : Tm) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (deriveVar th ctx t ex (some Tm a) s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (known th ctx t ex a s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+    (th : Theory) (ctx : Context) (t : Tm) (ex : (Option Tm)) (s : State) (k (a1 : Tm) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (deriveVar th ctx t ex (none Tm) s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (h (obtError (append Nat eUnknownVar (show t))) s) : Ans ;
+    (th : Theory) (ctx : Context) (t : Tm) (ex : (Option Tm)) (s : State) (k (a1 : Tm) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (derivePar th ctx t ex (none Premise) s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (h (obtError (append Nat eUnknownPremise (headName t))) s) : Ans ;
+    (th : Theory) (ctx : Context) (t : Tm) (ex : (Option Tm)) (n : (List Nat)) (params : (List (Prod (List Nat) Tm))) (a : Tm) (s : State) (k (a1 : Tm) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (derivePar th ctx t ex (some Premise (premise n params a)) s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (parGo th ctx t ex params a params (parArgs t) (nil (Prod (List Nat) Tm)) s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+    (th : Theory) (ctx : Context) (t : Tm) (ex : (Option Tm)) (all : (List (Prod (List Nat) Tm))) (ty : Tm) (sub : (List (Prod (List Nat) Tm))) (s : State) (k (a1 : Tm) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (parGo th ctx t ex all ty (nil (Prod (List Nat) Tm)) (nil Tm) sub s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (substS sub ty s (a. s1. (known th ctx t ex a s1 (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))))) : Ans ;
+    (th : Theory) (ctx : Context) (t : Tm) (ex : (Option Tm)) (all : (List (Prod (List Nat) Tm))) (ty : Tm) (x : (List Nat)) (a : Tm) (ps : (List (Prod (List Nat) Tm))) (u : Tm) (us : (List Tm)) (sub : (List (Prod (List Nat) Tm))) (s : State) (k (a1 : Tm) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (parGo th ctx t ex all ty (cons (Prod (List Nat) Tm) (pair (List Nat) Tm x a) ps) (cons Tm u us) sub s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (substS sub a s (a1. s1. (check th ctx u a1 s1 (z. s2. (parGo th ctx t ex all ty ps us (cons (Prod (List Nat) Tm) (pair (List Nat) Tm x u) sub) s2 (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))) (y1. y2. (h y1 y2))))) : Ans ;
+    (th : Theory) (ctx : Context) (t : Tm) (ex : (Option Tm)) (all : (List (Prod (List Nat) Tm))) (ty : Tm) (u : Tm) (us : (List Tm)) (sub : (List (Prod (List Nat) Tm))) (s : State) (k (a1 : Tm) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (parGo th ctx t ex all ty (nil (Prod (List Nat) Tm)) (cons Tm u us) sub s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (h (obtError (append Nat (headName t) (append Nat eHas (append Nat (decimal (length (Prod (List Nat) Tm) all)) eArgs)))) s) : Ans ;
+    (th : Theory) (ctx : Context) (t : Tm) (ex : (Option Tm)) (all : (List (Prod (List Nat) Tm))) (ty : Tm) (p : (Prod (List Nat) Tm)) (ps : (List (Prod (List Nat) Tm))) (sub : (List (Prod (List Nat) Tm))) (s : State) (k (a1 : Tm) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (parGo th ctx t ex all ty (cons (Prod (List Nat) Tm) p ps) (nil Tm) sub s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (h (obtError (append Nat (headName t) (append Nat eHas (append Nat (decimal (length (Prod (List Nat) Tm) all)) eArgs)))) s) : Ans ;
+    (th : Theory) (ctx : Context) (t : Tm) (ex : (Option Tm)) (a : Tm) (s : State) (k (a1 : Tm) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (deriveSym th ctx t ex (some Tm a) s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (known th ctx t ex a s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+    (th : Theory) (ctx : Context) (t : Tm) (ex : (Option Tm)) (s : State) (k (a1 : Tm) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (deriveSym th ctx t ex (none Tm) s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (deriveTry th ctx t ex (filterAbout (headName t) (thTypings th)) (none (List Nat)) s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+    (th : Theory) (ctx : Context) (t : Tm) (ex : (Option Tm)) (s : State) (k (a1 : Tm) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (deriveTry th ctx t ex (nil Rule) (none (List Nat)) s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (h (obtError (append Nat eNoRule (show t))) s) : Ans ;
+    (th : Theory) (ctx : Context) (t : Tm) (ex : (Option Tm)) (m : (List Nat)) (s : State) (k (a1 : Tm) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (deriveTry th ctx t ex (nil Rule) (some (List Nat) m) s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (h (obtError m) s) : Ans ;
+    (th : Theory) (ctx : Context) (t : Tm) (ex : (Option Tm)) (q : Rule) (rs : (List Rule)) (problem : (Option (List Nat))) (s : State) (k (a1 : Tm) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (deriveTry th ctx t ex (cons Rule q rs) problem s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (deriveRule th ctx t ex q s (y1. y2. (k y1 y2)) (e. s1. (recover e s1 (deriveTry th ctx t ex rs (ite (Option (List Nat)) (isSomeName problem) problem (some (List Nat) (errMessage e))) s1 (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) (y1. y2. (h y1 y2))))) : Ans ;
+    (th : Theory) (ctx : Context) (t : Tm) (b : Tm) (q : Rule) (s : State) (k (a1 : Tm) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (deriveRule th ctx t (some Tm b) q s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (ite Ans (same b isTypeTm) (apply th ctx q t (none Tm) s (a. s1. (known th ctx t (some Tm b) a s1 (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))) (y1. y2. (h y1 y2))) (apply th ctx q t (some Tm b) s (y1. y2. (k y1 y2)) (e. s1. (deriveRetry th ctx t (some Tm b) q b e s1 (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))))) : Ans ;
+    (th : Theory) (ctx : Context) (t : Tm) (q : Rule) (s : State) (k (a1 : Tm) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (deriveRule th ctx t (none Tm) q s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (ite Ans (same (ruleTy q) isTypeTm) (h (obtError (append Nat (show t) eTypeNoElement)) s) (apply th ctx q t (none Tm) s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))) : Ans ;
+    (th : Theory) (ctx : Context) (t : Tm) (ex : (Option Tm)) (q : Rule) (b : Tm) (m : (List Nat)) (s : State) (k (a1 : Tm) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (deriveRetry th ctx t ex q b (unsolved m) s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (h (unsolved m) s) : Ans ;
+    (th : Theory) (ctx : Context) (t : Tm) (ex : (Option Tm)) (q : Rule) (b : Tm) (m : (List Nat)) (s : State) (k (a1 : Tm) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (deriveRetry th ctx t ex q b (obtError m) s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (ite Ans (orb (atLimit s) (orb (notb (computes th (ruleTy q))) (differ th (ruleTy q) b))) (h (obtError m) s) (apply th ctx q t (none Tm) s (a. s1. (known th ctx t ex a s1 (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))) (y1. y2. (h y1 y2)))) : Ans ;
+    (th : Theory) (ctx : Context) (q : Rule) (t : Tm) (ex : (Option Tm)) (s : State) (k (a1 : Tm) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (apply th ctx q t ex s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (solve th ctx q t ex s (sol. s1. (applyResult sol q ex s1 (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))) (y1. y2. (h y1 y2))) : Ans ;
+    (sol : (List (Prod (List Nat) (Prod (List (List Nat)) Tm)))) (q : Rule) (b : Tm) (s : State) (k (a1 : Tm) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (applyResult sol q (some Tm b) s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (k b s) : Ans ;
+    (sol : (List (Prod (List Nat) (Prod (List (List Nat)) Tm)))) (q : Rule) (s : State) (k (a1 : Tm) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (applyResult sol q (none Tm) s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (instantiate sol (ruleTy q) s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+    (th : Theory) (ctx : Context) (q : Rule) (t : Tm) (ex : (Option Tm)) (s : State) (k (a1 : (List (Prod (List Nat) (Prod (List (List Nat)) Tm)))) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (solve th ctx q t ex s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (matchForm th ctx (ruleSubject q) t (nil (List Nat)) (pair (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))) (nil (Prod (List Nat) (Prod (List (List Nat)) Tm))) (nil (Prod Context (Prod Tm Tm)))) s (o. s1. (solveFormed th ctx q t ex o s1 (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))) (y1. y2. (h y1 y2))) : Ans ;
+    (th : Theory) (ctx : Context) (q : Rule) (t : Tm) (ex : (Option Tm)) (s : State) (k (a1 : (List (Prod (List Nat) (Prod (List (List Nat)) Tm)))) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (solveFormed th ctx q t ex (none (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (h (obtError (append Nat eFormOf (append Nat (show t) (append Nat eIsNot (show (ruleSubject q)))))) s) : Ans ;
+    (th : Theory) (ctx : Context) (q : Rule) (t : Tm) (ex : (Option Tm)) (ss : (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) (s : State) (k (a1 : (List (Prod (List Nat) (Prod (List (List Nat)) Tm)))) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (solveFormed th ctx q t ex (some (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm)))) ss) s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (solveExpected th ctx q t ex ss s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+    (th : Theory) (ctx : Context) (q : Rule) (t : Tm) (ss : (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) (s : State) (k (a1 : (List (Prod (List Nat) (Prod (List (List Nat)) Tm)))) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (solveExpected th ctx q t (none Tm) ss s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (solveLoop th ctx t (rulePremises q) ss (none (List Nat)) s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+    (th : Theory) (ctx : Context) (q : Rule) (t : Tm) (b : Tm) (ss : (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) (s : State) (k (a1 : (List (Prod (List Nat) (Prod (List (List Nat)) Tm)))) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (solveExpected th ctx q t (some Tm b) ss s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (match th ctx (ruleTy q) b (nil (List Nat)) ss s (o. s1. (solveMatched th ctx q t b o s1 (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))) (y1. y2. (h y1 y2))) : Ans ;
+    (th : Theory) (ctx : Context) (q : Rule) (t : Tm) (b : Tm) (s : State) (k (a1 : (List (Prod (List Nat) (Prod (List (List Nat)) Tm)))) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (solveMatched th ctx q t b (none (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (h (obtError (append Nat (show t) (append Nat eTypeForm (append Nat (show (ruleTy q)) (append Nat eExpected (show b)))))) s) : Ans ;
+    (th : Theory) (ctx : Context) (q : Rule) (t : Tm) (b : Tm) (ss : (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) (s : State) (k (a1 : (List (Prod (List Nat) (Prod (List (List Nat)) Tm)))) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (solveMatched th ctx q t b (some (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm)))) ss) s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (solveLoop th ctx t (rulePremises q) ss (none (List Nat)) s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+    (th : Theory) (ctx : Context) (t : Tm) (ss : (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) (stuck : (Option (List Nat))) (s : State) (k (a1 : (List (Prod (List Nat) (Prod (List (List Nat)) Tm)))) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (solveLoop th ctx t (nil Premise) ss stuck s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (solveLater th t ss s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+    (th : Theory) (ctx : Context) (t : Tm) (p : Premise) (ps : (List Premise)) (ss : (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) (stuck : (Option (List Nat))) (s : State) (k (a1 : (List (Prod (List Nat) (Prod (List (List Nat)) Tm)))) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (solveLoop th ctx t (cons Premise p ps) ss stuck s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (solveFilter th ctx (cons Premise p ps) ss stuck s (w. ss1. st1. s1. (ite Ans (lt (length Premise w) (length Premise (cons Premise p ps))) (solveLoop th ctx t w ss1 st1 s1 (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) (h (obtError (stuckMessage st1 w t)) s1))) (y1. y2. (h y1 y2))) : Ans ;
+    (th : Theory) (ctx : Context) (ss : (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) (stuck : (Option (List Nat))) (s : State) (k (a1 : (List Premise)) (a2 : (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) (a3 : (Option (List Nat))) (a4 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (solveFilter th ctx (nil Premise) ss stuck s (y1. y2. y3. y4. (k y1 y2 y3 y4)) (y1. y2. (h y1 y2)))
+         =COMP= (k (nil Premise) ss stuck s) : Ans ;
+    (th : Theory) (ctx : Context) (p : Premise) (ps : (List Premise)) (ss : (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) (stuck : (Option (List Nat))) (s : State) (k (a1 : (List Premise)) (a2 : (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) (a3 : (Option (List Nat))) (a4 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (solveFilter th ctx (cons Premise p ps) ss stuck s (y1. y2. y3. y4. (k y1 y2 y3 y4)) (y1. y2. (h y1 y2)))
+         =COMP= (premiseHolds th ctx p ss stuck s (b. ss1. st1. s1. (solveFilter th ctx ps ss1 st1 s1 (w. ss2. st2. s2. (k (ite (List Premise) b w (cons Premise p w)) ss2 st2 s2)) (y1. y2. (h y1 y2)))) (y1. y2. (h y1 y2))) : Ans ;
+    (th : Theory) (ctx : Context) (n : (List Nat)) (params : (List (Prod (List Nat) Tm))) (a : Tm) (ss : (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) (stuck : (Option (List Nat))) (s : State) (k (a1 : Bool) (a2 : (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) (a3 : (Option (List Nat))) (a4 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (premiseHolds th ctx (premise n params a) ss stuck s (y1. y2. y3. y4. (k y1 y2 y3 y4)) (y1. y2. (h y1 y2)))
+         =COMP= (premiseFound th ctx params a (findSol n (fstSS ss)) ss stuck s (y1. y2. y3. y4. (k y1 y2 y3 y4)) (y1. y2. (h y1 y2))) : Ans ;
+    (th : Theory) (ctx : Context) (params : (List (Prod (List Nat) Tm))) (ty : Tm) (ss : (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) (stuck : (Option (List Nat))) (s : State) (k (a1 : Bool) (a2 : (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) (a3 : (Option (List Nat))) (a4 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (premiseFound th ctx params ty (none (Prod (List (List Nat)) Tm)) ss stuck s (y1. y2. y3. y4. (k y1 y2 y3 y4)) (y1. y2. (h y1 y2)))
+         =COMP= (k false ss stuck s) : Ans ;
+    (th : Theory) (ctx : Context) (params : (List (Prod (List Nat) Tm))) (ty : Tm) (xs : (List (List Nat))) (body : Tm) (ss : (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) (stuck : (Option (List Nat))) (s : State) (k (a1 : Bool) (a2 : (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) (a3 : (Option (List Nat))) (a4 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (premiseFound th ctx params ty (some (Prod (List (List Nat)) Tm) (pair (List (List Nat)) Tm xs body)) ss stuck s (y1. y2. y3. y4. (k y1 y2 y3 y4)) (y1. y2. (h y1 y2)))
+         =COMP= (freshNames (ite (List (List Nat)) (eqNat (length (List Nat) xs) (length (Prod (List Nat) Tm) params)) xs (paramNames params)) s (ys. s1. (underFold ctx (fstSS ss) params ys (zipSub (paramNames params) (toVarList ys)) s1 (c. s2. (substS (zipSub xs (toVarList ys)) body s2 (u. s3. (substS (zipSub (paramNames params) (toVarList ys)) ty s3 (a. s4. (instantiate (fstSS ss) a s4 (b. s5. (check th c u b s5 (z. s6. (k true ss stuck s6)) (e. s9. (onUnsolved e s9 (k false ss stuck s9) (y1. y2. (h y1 y2)))))) (e. s5. (onUnsolved e s5 (premiseTyped th c ys a u ss stuck s5 (y1. y2. y3. y4. (k y1 y2 y3 y4)) (e. s9. (onUnsolved e s9 (k false ss stuck s9) (y1. y2. (h y1 y2))))) (e. s9. (onUnsolved e s9 (k false ss stuck s9) (y1. y2. (h y1 y2)))))))))))) (e. s9. (onUnsolved e s9 (k false ss stuck s9) (y1. y2. (h y1 y2))))))) : Ans ;
+    (th : Theory) (ctx : Context) (ys : (List (List Nat))) (a : Tm) (u : Tm) (ss : (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) (stuck : (Option (List Nat))) (s : State) (k (a1 : Bool) (a2 : (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) (a3 : (Option (List Nat))) (a4 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (premiseTyped th ctx ys a u ss stuck s (y1. y2. y3. y4. (k y1 y2 y3 y4)) (y1. y2. (h y1 y2)))
+         =COMP= (derive th ctx u (none Tm) s (b. s1. (fit th ctx ys a b ss s1 (o. s2. (typedFitted th ctx ys a u b o ss stuck s2 (y1. y2. y3. y4. (k y1 y2 y3 y4)) (y1. y2. (h y1 y2)))) (y1. y2. (h y1 y2)))) (e. s1. (typedFailed e ss stuck s1 (y1. y2. y3. y4. (k y1 y2 y3 y4)) (y1. y2. (h y1 y2))))) : Ans ;
+    (m : (List Nat)) (ss : (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) (stuck : (Option (List Nat))) (s : State) (k (a1 : Bool) (a2 : (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) (a3 : (Option (List Nat))) (a4 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (typedFailed (obtError m) ss stuck s (y1. y2. y3. y4. (k y1 y2 y3 y4)) (y1. y2. (h y1 y2)))
+         =COMP= (k false ss (some (List Nat) m) s) : Ans ;
+    (m : (List Nat)) (ss : (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) (stuck : (Option (List Nat))) (s : State) (k (a1 : Bool) (a2 : (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) (a3 : (Option (List Nat))) (a4 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (typedFailed (unsolved m) ss stuck s (y1. y2. y3. y4. (k y1 y2 y3 y4)) (y1. y2. (h y1 y2)))
+         =COMP= (h (unsolved m) s) : Ans ;
+    (th : Theory) (ctx : Context) (ys : (List (List Nat))) (a : Tm) (u : Tm) (b : Tm) (st : (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) (ss : (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) (stuck : (Option (List Nat))) (s : State) (k (a1 : Bool) (a2 : (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) (a3 : (Option (List Nat))) (a4 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (typedFitted th ctx ys a u b (some (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm)))) st) ss stuck s (y1. y2. y3. y4. (k y1 y2 y3 y4)) (y1. y2. (h y1 y2)))
+         =COMP= (k true st stuck s) : Ans ;
+    (th : Theory) (ctx : Context) (ys : (List (List Nat))) (a : Tm) (u : Tm) (b : Tm) (ss : (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) (stuck : (Option (List Nat))) (s : State) (k (a1 : Bool) (a2 : (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) (a3 : (Option (List Nat))) (a4 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (typedFitted th ctx ys a u b (none (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) ss stuck s (y1. y2. y3. y4. (k y1 y2 y3 y4)) (y1. y2. (h y1 y2)))
+         =COMP= (ite Ans (isWide th a) (reduce th ctx u s (o. s1. (typedReduced th ctx ys a u b o ss stuck s1 (y1. y2. y3. y4. (k y1 y2 y3 y4)) (y1. y2. (h y1 y2)))) (y1. y2. (h y1 y2))) (typedReduced th ctx ys a u b (none Tm) ss stuck s (y1. y2. y3. y4. (k y1 y2 y3 y4)) (y1. y2. (h y1 y2)))) : Ans ;
+    (th : Theory) (ctx : Context) (ys : (List (List Nat))) (a : Tm) (u : Tm) (b : Tm) (v : Tm) (ss : (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) (stuck : (Option (List Nat))) (s : State) (k (a1 : Bool) (a2 : (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) (a3 : (Option (List Nat))) (a4 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (typedReduced th ctx ys a u b (some Tm v) ss stuck s (y1. y2. y3. y4. (k y1 y2 y3 y4)) (y1. y2. (h y1 y2)))
+         =COMP= (premiseTyped th ctx ys a v ss stuck s (y1. y2. y3. y4. (k y1 y2 y3 y4)) (y1. y2. (h y1 y2))) : Ans ;
+    (th : Theory) (ctx : Context) (ys : (List (List Nat))) (a : Tm) (u : Tm) (b : Tm) (ss : (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) (stuck : (Option (List Nat))) (s : State) (k (a1 : Bool) (a2 : (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) (a3 : (Option (List Nat))) (a4 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (typedReduced th ctx ys a u b (none Tm) ss stuck s (y1. y2. y3. y4. (k y1 y2 y3 y4)) (y1. y2. (h y1 y2)))
+         =COMP= (h (obtError (append Nat (show u) (append Nat eHasType (append Nat (show b) (append Nat eExpectedForm (show a)))))) s) : Ans ;
+    (th : Theory) (ctx : Context) (ys : (List (List Nat))) (a : Tm) (b : Tm) (ss : (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) (s : State) (k (a1 : (Option (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm)))))) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (fit th ctx ys a b ss s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (match th ctx a b ys ss s (o. s1. (fitMatched th ctx ys a b ss o s1 (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))) (y1. y2. (h y1 y2))) : Ans ;
+    (th : Theory) (ctx : Context) (ys : (List (List Nat))) (a : Tm) (b : Tm) (ss : (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) (st : (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) (s : State) (k (a1 : (Option (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm)))))) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (fitMatched th ctx ys a b ss (some (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm)))) st) s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (k (some (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm)))) st) s) : Ans ;
+    (th : Theory) (ctx : Context) (ys : (List (List Nat))) (a : Tm) (b : Tm) (ss : (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) (s : State) (k (a1 : (Option (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm)))))) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (fitMatched th ctx ys a b ss (none (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (ite Ans (notb (isWide th a)) (k (none (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) s) (wider th ctx b s (ws. s1. (fitFold th ctx ys a ss ws (none (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) s1 (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))) (y1. y2. (h y1 y2)))) : Ans ;
+    (th : Theory) (ctx : Context) (ys : (List (List Nat))) (a : Tm) (ss : (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) (found : (Option (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm)))))) (s : State) (k (a1 : (Option (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm)))))) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (fitFold th ctx ys a ss (nil Tm) found s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (k found s) : Ans ;
+    (th : Theory) (ctx : Context) (ys : (List (List Nat))) (a : Tm) (ss : (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) (w : Tm) (ws : (List Tm)) (s : State) (k (a1 : (Option (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm)))))) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (fitFold th ctx ys a ss (cons Tm w ws) (none (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (fit th ctx ys a w ss s (o. s1. (fitFold th ctx ys a ss ws o s1 (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))) (y1. y2. (h y1 y2))) : Ans ;
+    (th : Theory) (ctx : Context) (ys : (List (List Nat))) (a : Tm) (ss : (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) (w : Tm) (ws : (List Tm)) (st : (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))))) (s : State) (k (a1 : (Option (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm)))))) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (fitFold th ctx ys a ss (cons Tm w ws) (some (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm)))) st) s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (k (some (Prod (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm)))) st) s) : Ans ;
+    (th : Theory) (t : Tm) (sol : (List (Prod (List Nat) (Prod (List (List Nat)) Tm)))) (later : (List (Prod Context (Prod Tm Tm)))) (s : State) (k (a1 : (List (Prod (List Nat) (Prod (List (List Nat)) Tm)))) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (solveLater th t (pair (List (Prod (List Nat) (Prod (List (List Nat)) Tm))) (List (Prod Context (Prod Tm Tm))) sol later) s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (laterAll th t sol later s (z. s1. (k sol s1)) (y1. y2. (h y1 y2))) : Ans ;
+    (th : Theory) (t : Tm) (sol : (List (Prod (List Nat) (Prod (List (List Nat)) Tm)))) (s : State) (k (a1 : Unit) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (laterAll th t sol (nil (Prod Context (Prod Tm Tm))) s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (k unit s) : Ans ;
+    (th : Theory) (t : Tm) (sol : (List (Prod (List Nat) (Prod (List (List Nat)) Tm)))) (c : Context) (p : Tm) (u : Tm) (later : (List (Prod Context (Prod Tm Tm)))) (s : State) (k (a1 : Unit) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (laterAll th t sol (cons (Prod Context (Prod Tm Tm)) (pair Context (Prod Tm Tm) c (pair Tm Tm p u)) later) s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (instantiate sol p s (v. s1. (equal th c v u s1 (b. s2. (ite Ans b (laterAll th t sol later s2 (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) (h (obtError (append Nat eInStart (append Nat (show t) (append Nat mColonSp (append Nat (show v) (append Nat eIsNot (show u))))))) s2))) (y1. y2. (h y1 y2)))) (y1. y2. (h y1 y2))) : Ans ;
+End ;
+
+# ==== declarations and the check of the blocks ====
+
+# the premise
+abbrevTerm dThePremise : (List Nat) := (cons Nat 116 (cons Nat 104 (cons Nat 101 (cons Nat 32 (cons Nat 112 (cons Nat 114 (cons Nat 101 (cons Nat 109 (cons Nat 105 (cons Nat 115 (cons Nat 101 (nil Nat)))))))))))) ;
+# a rule must be about a symbol: its left side begins with one
+abbrevTerm dNotAbout : (List Nat) := (cons Nat 97 (cons Nat 32 (cons Nat 114 (cons Nat 117 (cons Nat 108 (cons Nat 101 (cons Nat 32 (cons Nat 109 (cons Nat 117 (cons Nat 115 (cons Nat 116 (cons Nat 32 (cons Nat 98 (cons Nat 101 (cons Nat 32 (cons Nat 97 (cons Nat 98 (cons Nat 111 (cons Nat 117 (cons Nat 116 (cons Nat 32 (cons Nat 97 (cons Nat 32 (cons Nat 115 (cons Nat 121 (cons Nat 109 (cons Nat 98 (cons Nat 111 (cons Nat 108 (cons Nat 58 (cons Nat 32 (cons Nat 105 (cons Nat 116 (cons Nat 115 (cons Nat 32 (cons Nat 108 (cons Nat 101 (cons Nat 102 (cons Nat 116 (cons Nat 32 (cons Nat 115 (cons Nat 105 (cons Nat 100 (cons Nat 101 (cons Nat 32 (cons Nat 98 (cons Nat 101 (cons Nat 103 (cons Nat 105 (cons Nat 110 (cons Nat 115 (cons Nat 32 (cons Nat 119 (cons Nat 105 (cons Nat 116 (cons Nat 104 (cons Nat 32 (cons Nat 111 (cons Nat 110 (cons Nat 101 (nil Nat))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))) ;
+# the rule uses 
+abbrevTerm dRuleUses : (List Nat) := (cons Nat 116 (cons Nat 104 (cons Nat 101 (cons Nat 32 (cons Nat 114 (cons Nat 117 (cons Nat 108 (cons Nat 101 (cons Nat 32 (cons Nat 117 (cons Nat 115 (cons Nat 101 (cons Nat 115 (cons Nat 32 (nil Nat))))))))))))))) ;
+# , which the type of 
+abbrevTerm dWhichType : (List Nat) := (cons Nat 44 (cons Nat 32 (cons Nat 119 (cons Nat 104 (cons Nat 105 (cons Nat 99 (cons Nat 104 (cons Nat 32 (cons Nat 116 (cons Nat 104 (cons Nat 101 (cons Nat 32 (cons Nat 116 (cons Nat 121 (cons Nat 112 (cons Nat 101 (cons Nat 32 (cons Nat 111 (cons Nat 102 (cons Nat 32 (nil Nat))))))))))))))))))))) ;
+#  does not determine
+abbrevTerm dNotDetermine : (List Nat) := (cons Nat 32 (cons Nat 100 (cons Nat 111 (cons Nat 101 (cons Nat 115 (cons Nat 32 (cons Nat 110 (cons Nat 111 (cons Nat 116 (cons Nat 32 (cons Nat 100 (cons Nat 101 (cons Nat 116 (cons Nat 101 (cons Nat 114 (cons Nat 109 (cons Nat 105 (cons Nat 110 (cons Nat 101 (nil Nat)))))))))))))))))))) ;
+#  is already a theorem
+abbrevTerm dIsTheorem : (List Nat) := (cons Nat 32 (cons Nat 105 (cons Nat 115 (cons Nat 32 (cons Nat 97 (cons Nat 108 (cons Nat 114 (cons Nat 101 (cons Nat 97 (cons Nat 100 (cons Nat 121 (cons Nat 32 (cons Nat 97 (cons Nat 32 (cons Nat 116 (cons Nat 104 (cons Nat 101 (cons Nat 111 (cons Nat 114 (cons Nat 101 (cons Nat 109 (nil Nat)))))))))))))))))))))) ;
+# the right side uses 
+abbrevTerm dRightUses : (List Nat) := (cons Nat 116 (cons Nat 104 (cons Nat 101 (cons Nat 32 (cons Nat 114 (cons Nat 105 (cons Nat 103 (cons Nat 104 (cons Nat 116 (cons Nat 32 (cons Nat 115 (cons Nat 105 (cons Nat 100 (cons Nat 101 (cons Nat 32 (cons Nat 117 (cons Nat 115 (cons Nat 101 (cons Nat 115 (cons Nat 32 (nil Nat))))))))))))))))))))) ;
+# , which the left side does not determine
+abbrevTerm dWhichLeft : (List Nat) := (cons Nat 44 (cons Nat 32 (cons Nat 119 (cons Nat 104 (cons Nat 105 (cons Nat 99 (cons Nat 104 (cons Nat 32 (cons Nat 116 (cons Nat 104 (cons Nat 101 (cons Nat 32 (cons Nat 108 (cons Nat 101 (cons Nat 102 (cons Nat 116 (cons Nat 32 (cons Nat 115 (cons Nat 105 (cons Nat 100 (cons Nat 101 (cons Nat 32 (cons Nat 100 (cons Nat 111 (cons Nat 101 (cons Nat 115 (cons Nat 32 (cons Nat 110 (cons Nat 111 (cons Nat 116 (cons Nat 32 (cons Nat 100 (cons Nat 101 (cons Nat 116 (cons Nat 101 (cons Nat 114 (cons Nat 109 (cons Nat 105 (cons Nat 110 (cons Nat 101 (nil Nat))))))))))))))))))))))))))))))))))))))))) ;
+# rule
+abbrevTerm dRule : (List Nat) := (cons Nat 114 (cons Nat 117 (cons Nat 108 (cons Nat 101 (nil Nat))))) ;
+# theorem
+abbrevTerm dTheorem : (List Nat) := (cons Nat 116 (cons Nat 104 (cons Nat 101 (cons Nat 111 (cons Nat 114 (cons Nat 101 (cons Nat 109 (nil Nat)))))))) ;
+# definition
+abbrevTerm dDefinition : (List Nat) := (cons Nat 100 (cons Nat 101 (cons Nat 102 (cons Nat 105 (cons Nat 110 (cons Nat 105 (cons Nat 116 (cons Nat 105 (cons Nat 111 (cons Nat 110 (nil Nat))))))))))) ;
+# the Type block 
+abbrevTerm dTypeBlock : (List Nat) := (cons Nat 116 (cons Nat 104 (cons Nat 101 (cons Nat 32 (cons Nat 84 (cons Nat 121 (cons Nat 112 (cons Nat 101 (cons Nat 32 (cons Nat 98 (cons Nat 108 (cons Nat 111 (cons Nat 99 (cons Nat 107 (cons Nat 32 (nil Nat)))))))))))))))) ;
+#  has no Formation rule: a constant is declared by Const, an axiom by Axm
+abbrevTerm dNoFormation : (List Nat) := (cons Nat 32 (cons Nat 104 (cons Nat 97 (cons Nat 115 (cons Nat 32 (cons Nat 110 (cons Nat 111 (cons Nat 32 (cons Nat 70 (cons Nat 111 (cons Nat 114 (cons Nat 109 (cons Nat 97 (cons Nat 116 (cons Nat 105 (cons Nat 111 (cons Nat 110 (cons Nat 32 (cons Nat 114 (cons Nat 117 (cons Nat 108 (cons Nat 101 (cons Nat 58 (cons Nat 32 (cons Nat 97 (cons Nat 32 (cons Nat 99 (cons Nat 111 (cons Nat 110 (cons Nat 115 (cons Nat 116 (cons Nat 97 (cons Nat 110 (cons Nat 116 (cons Nat 32 (cons Nat 105 (cons Nat 115 (cons Nat 32 (cons Nat 100 (cons Nat 101 (cons Nat 99 (cons Nat 108 (cons Nat 97 (cons Nat 114 (cons Nat 101 (cons Nat 100 (cons Nat 32 (cons Nat 98 (cons Nat 121 (cons Nat 32 (cons Nat 67 (cons Nat 111 (cons Nat 110 (cons Nat 115 (cons Nat 116 (cons Nat 44 (cons Nat 32 (cons Nat 97 (cons Nat 110 (cons Nat 32 (cons Nat 97 (cons Nat 120 (cons Nat 105 (cons Nat 111 (cons Nat 109 (cons Nat 32 (cons Nat 98 (cons Nat 121 (cons Nat 32 (cons Nat 65 (cons Nat 120 (cons Nat 109 (nil Nat))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))) ;
+#  is already declared
+abbrevTerm dDeclared : (List Nat) := (cons Nat 32 (cons Nat 105 (cons Nat 115 (cons Nat 32 (cons Nat 97 (cons Nat 108 (cons Nat 114 (cons Nat 101 (cons Nat 97 (cons Nat 100 (cons Nat 121 (cons Nat 32 (cons Nat 100 (cons Nat 101 (cons Nat 99 (cons Nat 108 (cons Nat 97 (cons Nat 114 (cons Nat 101 (cons Nat 100 (nil Nat))))))))))))))))))))) ;
+# the rule of the constant 
+abbrevTerm dRuleOfConstant : (List Nat) := (cons Nat 116 (cons Nat 104 (cons Nat 101 (cons Nat 32 (cons Nat 114 (cons Nat 117 (cons Nat 108 (cons Nat 101 (cons Nat 32 (cons Nat 111 (cons Nat 102 (cons Nat 32 (cons Nat 116 (cons Nat 104 (cons Nat 101 (cons Nat 32 (cons Nat 99 (cons Nat 111 (cons Nat 110 (cons Nat 115 (cons Nat 116 (cons Nat 97 (cons Nat 110 (cons Nat 116 (cons Nat 32 (nil Nat)))))))))))))))))))))))))) ;
+#  is about 
+abbrevTerm dIsAbout : (List Nat) := (cons Nat 32 (cons Nat 105 (cons Nat 115 (cons Nat 32 (cons Nat 97 (cons Nat 98 (cons Nat 111 (cons Nat 117 (cons Nat 116 (cons Nat 32 (nil Nat))))))))))) ;
+#  is a type: a Type block with a Formation rule declares it
+abbrevTerm dIsTypeBlock : (List Nat) := (cons Nat 32 (cons Nat 105 (cons Nat 115 (cons Nat 32 (cons Nat 97 (cons Nat 32 (cons Nat 116 (cons Nat 121 (cons Nat 112 (cons Nat 101 (cons Nat 58 (cons Nat 32 (cons Nat 97 (cons Nat 32 (cons Nat 84 (cons Nat 121 (cons Nat 112 (cons Nat 101 (cons Nat 32 (cons Nat 98 (cons Nat 108 (cons Nat 111 (cons Nat 99 (cons Nat 107 (cons Nat 32 (cons Nat 119 (cons Nat 105 (cons Nat 116 (cons Nat 104 (cons Nat 32 (cons Nat 97 (cons Nat 32 (cons Nat 70 (cons Nat 111 (cons Nat 114 (cons Nat 109 (cons Nat 97 (cons Nat 116 (cons Nat 105 (cons Nat 111 (cons Nat 110 (cons Nat 32 (cons Nat 114 (cons Nat 117 (cons Nat 108 (cons Nat 101 (cons Nat 32 (cons Nat 100 (cons Nat 101 (cons Nat 99 (cons Nat 108 (cons Nat 97 (cons Nat 114 (cons Nat 101 (cons Nat 115 (cons Nat 32 (cons Nat 105 (cons Nat 116 (nil Nat))))))))))))))))))))))))))))))))))))))))))))))))))))))))))) ;
+# the left side does not mention the constant 
+abbrevTerm dNotMention : (List Nat) := (cons Nat 116 (cons Nat 104 (cons Nat 101 (cons Nat 32 (cons Nat 108 (cons Nat 101 (cons Nat 102 (cons Nat 116 (cons Nat 32 (cons Nat 115 (cons Nat 105 (cons Nat 100 (cons Nat 101 (cons Nat 32 (cons Nat 100 (cons Nat 111 (cons Nat 101 (cons Nat 115 (cons Nat 32 (cons Nat 110 (cons Nat 111 (cons Nat 116 (cons Nat 32 (cons Nat 109 (cons Nat 101 (cons Nat 110 (cons Nat 116 (cons Nat 105 (cons Nat 111 (cons Nat 110 (cons Nat 32 (cons Nat 116 (cons Nat 104 (cons Nat 101 (cons Nat 32 (cons Nat 99 (cons Nat 111 (cons Nat 110 (cons Nat 115 (cons Nat 116 (cons Nat 97 (cons Nat 110 (cons Nat 116 (cons Nat 32 (nil Nat))))))))))))))))))))))))))))))))))))))))))))) ;
+#  or 
+abbrevTerm dOr : (List Nat) := (cons Nat 32 (cons Nat 111 (cons Nat 114 (cons Nat 32 (nil Nat))))) ;
+# Typing
+abbrevTerm dTyping : (List Nat) := (cons Nat 84 (cons Nat 121 (cons Nat 112 (cons Nat 105 (cons Nat 110 (cons Nat 103 (nil Nat))))))) ;
+# a constant of the block 
+abbrevTerm dConstantOf : (List Nat) := (cons Nat 97 (cons Nat 32 (cons Nat 99 (cons Nat 111 (cons Nat 110 (cons Nat 115 (cons Nat 116 (cons Nat 97 (cons Nat 110 (cons Nat 116 (cons Nat 32 (cons Nat 111 (cons Nat 102 (cons Nat 32 (cons Nat 116 (cons Nat 104 (cons Nat 101 (cons Nat 32 (cons Nat 98 (cons Nat 108 (cons Nat 111 (cons Nat 99 (cons Nat 107 (cons Nat 32 (nil Nat))))))))))))))))))))))))) ;
+#  was not declared
+abbrevTerm dNotDeclared : (List Nat) := (cons Nat 32 (cons Nat 119 (cons Nat 97 (cons Nat 115 (cons Nat 32 (cons Nat 110 (cons Nat 111 (cons Nat 116 (cons Nat 32 (cons Nat 100 (cons Nat 101 (cons Nat 99 (cons Nat 108 (cons Nat 97 (cons Nat 114 (cons Nat 101 (cons Nat 100 (nil Nat)))))))))))))))))) ;
+# prop
+abbrevTerm dProp : (List Nat) := (cons Nat 112 (cons Nat 114 (cons Nat 111 (cons Nat 112 (nil Nat))))) ;
+# the type of 
+abbrevTerm dTypeOf : (List Nat) := (cons Nat 116 (cons Nat 104 (cons Nat 101 (cons Nat 32 (cons Nat 116 (cons Nat 121 (cons Nat 112 (cons Nat 101 (cons Nat 32 (cons Nat 111 (cons Nat 102 (cons Nat 32 (nil Nat))))))))))))) ;
+#  is a proposition: abbrevPrf
+abbrevTerm dIsProposition : (List Nat) := (cons Nat 32 (cons Nat 105 (cons Nat 115 (cons Nat 32 (cons Nat 97 (cons Nat 32 (cons Nat 112 (cons Nat 114 (cons Nat 111 (cons Nat 112 (cons Nat 111 (cons Nat 115 (cons Nat 105 (cons Nat 116 (cons Nat 105 (cons Nat 111 (cons Nat 110 (cons Nat 58 (cons Nat 32 (cons Nat 97 (cons Nat 98 (cons Nat 98 (cons Nat 114 (cons Nat 101 (cons Nat 118 (cons Nat 80 (cons Nat 114 (cons Nat 102 (nil Nat))))))))))))))))))))))))))))) ;
+# the body of 
+abbrevTerm dBodyOf : (List Nat) := (cons Nat 116 (cons Nat 104 (cons Nat 101 (cons Nat 32 (cons Nat 98 (cons Nat 111 (cons Nat 100 (cons Nat 121 (cons Nat 32 (cons Nat 111 (cons Nat 102 (cons Nat 32 (nil Nat))))))))))))) ;
+#  is a type: abbrevType
+abbrevTerm dIsTypeAbbrev : (List Nat) := (cons Nat 32 (cons Nat 105 (cons Nat 115 (cons Nat 32 (cons Nat 97 (cons Nat 32 (cons Nat 116 (cons Nat 121 (cons Nat 112 (cons Nat 101 (cons Nat 58 (cons Nat 32 (cons Nat 97 (cons Nat 98 (cons Nat 98 (cons Nat 114 (cons Nat 101 (cons Nat 118 (cons Nat 84 (cons Nat 121 (cons Nat 112 (cons Nat 101 (nil Nat))))))))))))))))))))))) ;
+# : a type is stated for abbrevTerm and abbrevPrf only
+abbrevTerm dTypeStated : (List Nat) := (cons Nat 58 (cons Nat 32 (cons Nat 97 (cons Nat 32 (cons Nat 116 (cons Nat 121 (cons Nat 112 (cons Nat 101 (cons Nat 32 (cons Nat 105 (cons Nat 115 (cons Nat 32 (cons Nat 115 (cons Nat 116 (cons Nat 97 (cons Nat 116 (cons Nat 101 (cons Nat 100 (cons Nat 32 (cons Nat 102 (cons Nat 111 (cons Nat 114 (cons Nat 32 (cons Nat 97 (cons Nat 98 (cons Nat 98 (cons Nat 114 (cons Nat 101 (cons Nat 118 (cons Nat 84 (cons Nat 101 (cons Nat 114 (cons Nat 109 (cons Nat 32 (cons Nat 97 (cons Nat 110 (cons Nat 100 (cons Nat 32 (cons Nat 97 (cons Nat 98 (cons Nat 98 (cons Nat 114 (cons Nat 101 (cons Nat 118 (cons Nat 80 (cons Nat 114 (cons Nat 102 (cons Nat 32 (cons Nat 111 (cons Nat 110 (cons Nat 108 (cons Nat 121 (nil Nat))))))))))))))))))))))))))))))))))))))))))))))))))))) ;
+#  already has rules
+abbrevTerm dHasRules : (List Nat) := (cons Nat 32 (cons Nat 97 (cons Nat 108 (cons Nat 114 (cons Nat 101 (cons Nat 97 (cons Nat 100 (cons Nat 121 (cons Nat 32 (cons Nat 104 (cons Nat 97 (cons Nat 115 (cons Nat 32 (cons Nat 114 (cons Nat 117 (cons Nat 108 (cons Nat 101 (cons Nat 115 (nil Nat))))))))))))))))))) ;
+# Axiom
+abbrevTerm dAxiom : (List Nat) := (cons Nat 65 (cons Nat 120 (cons Nat 105 (cons Nat 111 (cons Nat 109 (nil Nat)))))) ;
+# Theorem
+abbrevTerm dTheoremPart : (List Nat) := (cons Nat 84 (cons Nat 104 (cons Nat 101 (cons Nat 111 (cons Nat 114 (cons Nat 101 (cons Nat 109 (nil Nat)))))))) ;
+
+# rigid in obt_checker.ML: inside its own declaration a premise variable stands for itself
+Const rigid (t : Tm) |- (rigid t) : Tm ;
+  and rigidArgs (args : (List Arg)) |- (rigidArgs args) : (List Arg) ;
+  and rigidTms (ts : (List Tm)) |- (rigidTms ts) : (List Tm) ;
+  Computation
+    (x : (List Nat)) |- (rigid (var x)) =COMP= (var x) : Tm ;
+    (f : (List Nat)) (args : (List Arg)) |- (rigid (sym f args)) =COMP= (sym f (rigidArgs args)) : Tm ;
+    (m : (List Nat)) (ts : (List Tm)) |- (rigid (meta m ts)) =COMP= (par m (rigidTms ts)) : Tm ;
+    (m : (List Nat)) (ts : (List Tm)) |- (rigid (par m ts)) =COMP= (par m (rigidTms ts)) : Tm ;
+    (rigidArgs (nil Arg)) =COMP= (nil Arg) : (List Arg) ;
+    (xs : (List (List Nat))) (u : Tm) (rest : (List Arg)) |- (rigidArgs (cons Arg (arg xs u) rest)) =COMP= (cons Arg (arg xs (rigid u)) (rigidArgs rest)) : (List Arg) ;
+    (rigidTms (nil Tm)) =COMP= (nil Tm) : (List Tm) ;
+    (t : Tm) (ts : (List Tm)) |- (rigidTms (cons Tm t ts)) =COMP= (cons Tm (rigid t) (rigidTms ts)) : (List Tm) ;
+End ;
+
+Const rigidParams (ps : (List (Prod (List Nat) Tm))) |- (rigidParams ps) : (List (Prod (List Nat) Tm)) ;
+  Computation
+    (rigidParams (nil (Prod (List Nat) Tm))) =COMP= (nil (Prod (List Nat) Tm)) : (List (Prod (List Nat) Tm)) ;
+    (x : (List Nat)) (a : Tm) (ps : (List (Prod (List Nat) Tm))) |- (rigidParams (cons (Prod (List Nat) Tm) (pair (List Nat) Tm x a) ps)) =COMP= (cons (Prod (List Nat) Tm) (pair (List Nat) Tm x (rigid a)) (rigidParams ps)) : (List (Prod (List Nat) Tm)) ;
+End ;
+
+# metas in obt_checker.ML: the Metas of t, with repetitions
+Const metas (t : Tm) |- (metas t) : (List (List Nat)) ;
+  and metasArgs (args : (List Arg)) |- (metasArgs args) : (List (List Nat)) ;
+  and metasTms (ts : (List Tm)) |- (metasTms ts) : (List (List Nat)) ;
+  Computation
+    (x : (List Nat)) |- (metas (var x)) =COMP= (nil (List Nat)) : (List (List Nat)) ;
+    (f : (List Nat)) (args : (List Arg)) |- (metas (sym f args)) =COMP= (metasArgs args) : (List (List Nat)) ;
+    (m : (List Nat)) (ts : (List Tm)) |- (metas (meta m ts)) =COMP= (cons (List Nat) m (metasTms ts)) : (List (List Nat)) ;
+    (m : (List Nat)) (ts : (List Tm)) |- (metas (par m ts)) =COMP= (metasTms ts) : (List (List Nat)) ;
+    (metasArgs (nil Arg)) =COMP= (nil (List Nat)) : (List (List Nat)) ;
+    (xs : (List (List Nat))) (u : Tm) (rest : (List Arg)) |- (metasArgs (cons Arg (arg xs u) rest)) =COMP= (append (List Nat) (metas u) (metasArgs rest)) : (List (List Nat)) ;
+    (metasTms (nil Tm)) =COMP= (nil (List Nat)) : (List (List Nat)) ;
+    (t : Tm) (ts : (List Tm)) |- (metasTms (cons Tm t ts)) =COMP= (append (List Nat) (metas t) (metasTms ts)) : (List (List Nat)) ;
+End ;
+
+# the names of xs that are not in ys, in order
+Const without (xs : (List (List Nat))) (ys : (List (List Nat))) |- (without xs ys) : (List (List Nat)) ;
+  Computation
+    (ys : (List (List Nat))) |- (without (nil (List Nat)) ys) =COMP= (nil (List Nat)) : (List (List Nat)) ;
+    (x : (List Nat)) (xs : (List (List Nat))) (ys : (List (List Nat))) |- (without (cons (List Nat) x xs) ys) =COMP= (ite (List (List Nat)) (isIn x ys) (without xs ys) (cons (List Nat) x (without xs ys))) : (List (List Nat)) ;
+End ;
+
+Const premiseNameList (ps : (List Premise)) |- (premiseNameList ps) : (List (List Nat)) ;
+  Computation
+    (premiseNameList (nil Premise)) =COMP= (nil (List Nat)) : (List (List Nat)) ;
+    (n : (List Nat)) (params : (List (Prod (List Nat) Tm))) (a : Tm) (ps : (List Premise)) |- (premiseNameList (cons Premise (premise n params a) ps)) =COMP= (cons (List Nat) n (premiseNameList ps)) : (List (List Nat)) ;
+End ;
+
+Const theoremNames (ths : (List (Prod (List Nat) Tm))) |- (theoremNames ths) : (List (List Nat)) ;
+  Computation
+    (theoremNames (nil (Prod (List Nat) Tm))) =COMP= (nil (List Nat)) : (List (List Nat)) ;
+    (n : (List Nat)) (a : Tm) (ths : (List (Prod (List Nat) Tm))) |- (theoremNames (cons (Prod (List Nat) Tm) (pair (List Nat) Tm n a) ths)) =COMP= (cons (List Nat) n (theoremNames ths)) : (List (List Nat)) ;
+End ;
+
+Const typingNames (tys : (List (Prod (List Nat) Rule))) |- (typingNames tys) : (List (List Nat)) ;
+  Computation
+    (typingNames (nil (Prod (List Nat) Rule))) =COMP= (nil (List Nat)) : (List (List Nat)) ;
+    (n : (List Nat)) (q : Rule) (tys : (List (Prod (List Nat) Rule))) |- (typingNames (cons (Prod (List Nat) Rule) (pair (List Nat) Rule n q) tys)) =COMP= (cons (List Nat) n (typingNames tys)) : (List (List Nat)) ;
+End ;
+
+# String.concatWith w
+Const joinWith (w : (List Nat)) (xs : (List (List Nat))) |- (joinWith w xs) : (List Nat) ;
+  and joinRest (w : (List Nat)) (xs : (List (List Nat))) |- (joinRest w xs) : (List Nat) ;
+  Computation
+    (w : (List Nat)) |- (joinWith w (nil (List Nat))) =COMP= (nil Nat) : (List Nat) ;
+    (w : (List Nat)) (x : (List Nat)) (xs : (List (List Nat))) |- (joinWith w (cons (List Nat) x xs)) =COMP= (append Nat x (joinRest w xs)) : (List Nat) ;
+    (w : (List Nat)) |- (joinRest w (nil (List Nat))) =COMP= (nil Nat) : (List Nat) ;
+    (w : (List Nat)) (x : (List Nat)) (xs : (List (List Nat))) |- (joinRest w (cons (List Nat) x xs)) =COMP= (append Nat w (append Nat x (joinRest w xs))) : (List Nat) ;
+End ;
+
+# mentions in checkBlocks of obt_checker.ML
+Const mentions (names : (List (List Nat))) (t : Tm) |- (mentions names t) : Bool ;
+  and mentionsArgs (names : (List (List Nat))) (args : (List Arg)) |- (mentionsArgs names args) : Bool ;
+  and mentionsTms (names : (List (List Nat))) (ts : (List Tm)) |- (mentionsTms names ts) : Bool ;
+  Computation
+    (names : (List (List Nat))) (x : (List Nat)) |- (mentions names (var x)) =COMP= false : Bool ;
+    (names : (List (List Nat))) (f : (List Nat)) (args : (List Arg)) |- (mentions names (sym f args)) =COMP= (orb (isIn f names) (mentionsArgs names args)) : Bool ;
+    (names : (List (List Nat))) (m : (List Nat)) (ts : (List Tm)) |- (mentions names (meta m ts)) =COMP= (mentionsTms names ts) : Bool ;
+    (names : (List (List Nat))) (m : (List Nat)) (ts : (List Tm)) |- (mentions names (par m ts)) =COMP= (mentionsTms names ts) : Bool ;
+    (names : (List (List Nat))) |- (mentionsArgs names (nil Arg)) =COMP= false : Bool ;
+    (names : (List (List Nat))) (xs : (List (List Nat))) (u : Tm) (rest : (List Arg)) |- (mentionsArgs names (cons Arg (arg xs u) rest)) =COMP= (orb (mentions names u) (mentionsArgs names rest)) : Bool ;
+    (names : (List (List Nat))) |- (mentionsTms names (nil Tm)) =COMP= false : Bool ;
+    (names : (List (List Nat))) (t : Tm) (ts : (List Tm)) |- (mentionsTms names (cons Tm t ts)) =COMP= (orb (mentions names t) (mentionsTms names ts)) : Bool ;
+End ;
+
+# the subject of a schema or an abbreviation: the name applied to its premises
+Const premiseArgs (ps : (List Premise)) |- (premiseArgs ps) : (List Arg) ;
+  Computation
+    (premiseArgs (nil Premise)) =COMP= (nil Arg) : (List Arg) ;
+    (n : (List Nat)) (params : (List (Prod (List Nat) Tm))) (a : Tm) (ps : (List Premise))
+      |- (premiseArgs (cons Premise (premise n params a) ps)) =COMP= (cons Arg (arg (paramNames params) (meta n (toVarList (paramNames params)))) (premiseArgs ps)) : (List Arg) ;
+End ;
+
+Const isNoRule (rs : (List Rule)) |- (isNoRule rs) : Bool ;
+  Computation
+    (isNoRule (nil Rule)) =COMP= true : Bool ;
+    (q : Rule) (rs : (List Rule)) |- (isNoRule (cons Rule q rs)) =COMP= false : Bool ;
+End ;
+
+Const hasFormation (secs : (List (Prod (List Nat) (List Rule)))) |- (hasFormation secs) : Bool ;
+  Computation
+    (hasFormation (nil (Prod (List Nat) (List Rule)))) =COMP= false : Bool ;
+    (n : (List Nat)) (rs : (List Rule)) (secs : (List (Prod (List Nat) (List Rule)))) |- (hasFormation (cons (Prod (List Nat) (List Rule)) (pair (List Nat) (List Rule) n rs) secs))
+      =COMP= (orb (andb (eqName n wFormation) (notb (isNoRule rs))) (hasFormation secs)) : Bool ;
+End ;
+
+Const resetSteps (s : State) |- (resetSteps s) : State ;
+  Computation
+    (c : Nat) (n : Nat) |- (resetSteps (st c n)) =COMP= (st c 0) : State ;
+End ;
+
+Const withRule (rs : (List Rule)) (q : Rule) |- (withRule rs q) : (List Rule) ;
+  Computation
+    (rs : (List Rule)) (q : Rule) |- (withRule rs q) =COMP= (append Rule rs (cons Rule q (nil Rule))) : (List Rule) ;
+End ;
+
+Const addTyping (th : Theory) (q : Rule) |- (addTyping th q) : Theory ;
+  Computation
+    (a : (List Rule)) (b : (List Rule)) (c : (List Rule)) (d : (List Rule)) (e : (List (Prod (List Nat) Tm))) (q : Rule) |- (addTyping (theory a b c d e) q) =COMP= (theory (withRule a q) b c d e) : Theory ;
+End ;
+
+Const addEquation (th : Theory) (q : Rule) |- (addEquation th q) : Theory ;
+  Computation
+    (a : (List Rule)) (b : (List Rule)) (c : (List Rule)) (d : (List Rule)) (e : (List (Prod (List Nat) Tm))) (q : Rule) |- (addEquation (theory a b c d e) q) =COMP= (theory a (withRule b q) c d e) : Theory ;
+End ;
+
+Const addSort (th : Theory) (q : Rule) |- (addSort th q) : Theory ;
+  Computation
+    (a : (List Rule)) (b : (List Rule)) (c : (List Rule)) (d : (List Rule)) (e : (List (Prod (List Nat) Tm))) (q : Rule) |- (addSort (theory a b c d e) q) =COMP= (theory a b (withRule c q) d e) : Theory ;
+End ;
+
+Const addInclusion (th : Theory) (q : Rule) |- (addInclusion th q) : Theory ;
+  Computation
+    (a : (List Rule)) (b : (List Rule)) (c : (List Rule)) (d : (List Rule)) (e : (List (Prod (List Nat) Tm))) (q : Rule) |- (addInclusion (theory a b c d e) q) =COMP= (theory a b c (withRule d q) e) : Theory ;
+End ;
+
+Const addTheorem (th : Theory) (n : (List Nat)) (a : Tm) |- (addTheorem th n a) : Theory ;
+  Computation
+    (a : (List Rule)) (b : (List Rule)) (c : (List Rule)) (d : (List Rule)) (e : (List (Prod (List Nat) Tm))) (n : (List Nat)) (t : Tm)
+      |- (addTheorem (theory a b c d e) n t) =COMP= (theory a b c d (cons (Prod (List Nat) Tm) (pair (List Nat) Tm n t) e)) : Theory ;
+End ;
+
+# the last premise and the earlier ones: List.rev premises in declareRule of obt_checker.ML
+Type Split
+  Formation
+    Split : type ;
+  Introduction
+    (earlier : (List Premise)) (last : Premise) |- (split earlier last) : Split ;
+End ;
+
+Const lastPremise (ps : (List Premise)) |- (lastPremise ps) : (Option Split) ;
+  and lastWith (earlier : (List Premise)) (p : Premise) (ps : (List Premise)) |- (lastWith earlier p ps) : (Option Split) ;
+  Computation
+    (lastPremise (nil Premise)) =COMP= (none Split) : (Option Split) ;
+    (p : Premise) (ps : (List Premise)) |- (lastPremise (cons Premise p ps)) =COMP= (lastWith (nil Premise) p ps) : (Option Split) ;
+    (earlier : (List Premise)) (p : Premise) |- (lastWith earlier p (nil Premise)) =COMP= (some Split (split (reverse Premise (nil Premise) earlier) p)) : (Option Split) ;
+    (earlier : (List Premise)) (p : Premise) (q : Premise) (ps : (List Premise)) |- (lastWith earlier p (cons Premise q ps)) =COMP= (lastWith (cons Premise p earlier) q ps) : (Option Split) ;
+End ;
+
+Const firstOr (xs : (List (List Nat))) |- (firstOr xs) : (List Nat) ;
+  Computation
+    (firstOr (nil (List Nat))) =COMP= (nil Nat) : (List Nat) ;
+    (x : (List Nat)) (xs : (List (List Nat))) |- (firstOr (cons (List Nat) x xs)) =COMP= x : (List Nat) ;
+End ;
+
+Const part (w : (List Nat)) (i : Nat) |- (part w i) : (List Nat) ;
+  Computation
+    (w : (List Nat)) (i : Nat) |- (part w i) =COMP= (append Nat w (append Nat mSpace (decimal i))) : (List Nat) ;
+End ;
+
+Const isNoParam (ps : (List (Prod (List Nat) Tm))) |- (isNoParam ps) : Bool ;
+  Computation
+    (isNoParam (nil (Prod (List Nat) Tm))) =COMP= true : Bool ;
+    (p : (Prod (List Nat) Tm)) (ps : (List (Prod (List Nat) Tm))) |- (isNoParam (cons (Prod (List Nat) Tm) p ps)) =COMP= false : Bool ;
+End ;
+
+Const isNoneTm (o : (Option Tm)) |- (isNoneTm o) : Bool ;
+  Computation
+    (isNoneTm (none Tm)) =COMP= true : Bool ;
+    (t : Tm) |- (isNoneTm (some Tm t)) =COMP= false : Bool ;
+End ;
+
+Const someTm (o : (Option Tm)) |- (someTm o) : Tm ;
+  Computation
+    (someTm (none Tm)) =COMP= (var (nil Nat)) : Tm ;
+    (t : Tm) |- (someTm (some Tm t)) =COMP= t : Tm ;
+End ;
+
+Const optName (o : (Option (List Nat))) |- (optName o) : (List Nat) ;
+  Computation
+    (optName (none (List Nat))) =COMP= (nil Nat) : (List Nat) ;
+    (x : (List Nat)) |- (optName (some (List Nat) x)) =COMP= x : (List Nat) ;
+End ;
+
+# a Meta without arguments, and its name
+Const isMetaNoArg (t : Tm) |- (isMetaNoArg t) : Bool ;
+  Computation
+    (x : (List Nat)) |- (isMetaNoArg (var x)) =COMP= false : Bool ;
+    (f : (List Nat)) (a : (List Arg)) |- (isMetaNoArg (sym f a)) =COMP= false : Bool ;
+    (m : (List Nat)) (a : (List Tm)) |- (isMetaNoArg (meta m a)) =COMP= (isNoTm a) : Bool ;
+    (m : (List Nat)) (a : (List Tm)) |- (isMetaNoArg (par m a)) =COMP= false : Bool ;
+End ;
+
+Const headNameMeta (t : Tm) |- (headNameMeta t) : (List Nat) ;
+  Computation
+    (x : (List Nat)) |- (headNameMeta (var x)) =COMP= (nil Nat) : (List Nat) ;
+    (f : (List Nat)) (a : (List Arg)) |- (headNameMeta (sym f a)) =COMP= (nil Nat) : (List Nat) ;
+    (m : (List Nat)) (a : (List Tm)) |- (headNameMeta (meta m a)) =COMP= m : (List Nat) ;
+    (m : (List Nat)) (a : (List Tm)) |- (headNameMeta (par m a)) =COMP= (nil Nat) : (List Nat) ;
+End ;
+
+# The declarations of obt_checker.ML
+Const distinct (what : (List Nat)) (xs : (List (List Nat))) (s : State) (k (a1 : Unit) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (distinct what xs s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+  and about (q : Rule) (s : State) (k (a1 : (List Nat)) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (about q s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+  and anyAboutName (n : (List Nat)) (rs : (List Rule)) (s : State) (k (a1 : Bool) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (anyAboutName n rs s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+  and declarePremises (th : Theory) (ps : (List Premise)) (ctx : Context) (s : State) (k (a1 : Context) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (declarePremises th ps ctx s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+  and declareParams (th : Theory) (ps : (List (Prod (List Nat) Tm))) (ctx : Context) (s : State) (k (a1 : Context) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (declareParams th ps ctx s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+  and declareRule (sec : (List Nat)) (q : Rule) (th : Theory) (s : State) (k (a1 : Theory) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (declareRule sec q th s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+  and declareSplit (sec : (List Nat)) (q : Rule) (th : Theory) (o : (Option Split)) (s : State) (k (a1 : Theory) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (declareSplit sec q th o s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+  and declareSymbolRule (q : Rule) (th : Theory) (s : State) (k (a1 : Theory) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (declareSymbolRule q th s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+  and symbolRuleTheorems (q : Rule) (th : Theory) (ctx : Context) (s : State) (k (a1 : Theory) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (symbolRuleTheorems q th ctx s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+  and symbolRuleAdd (q : Rule) (th : Theory) (ctx : Context) (s : State) (k (a1 : Theory) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (symbolRuleAdd q th ctx s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+  and declareTyping (n : (List Nat)) (q : Rule) (th : Theory) (s : State) (k (a1 : Theory) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (declareTyping n q th s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+  and declareComputation (names : (List (List Nat))) (q : Rule) (th : Theory) (s : State) (k (a1 : Theory) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (declareComputation names q th s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+  and declareAbbrev (w : (List Nat)) (n : (List Nat)) (ps : (List Premise)) (ty : (Option Tm)) (body : Tm) (th : Theory) (s : State) (k (a1 : Theory) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (declareAbbrev w n ps ty body th s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+  and abbrevType (w : (List Nat)) (n : (List Nat)) (ty : (Option Tm)) (th : Theory) (ctx : Context) (s : State) (k (a1 : Tm) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (abbrevType w n ty th ctx s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+  and declareSchema (n : (List Nat)) (ps : (List Premise)) (st : Tm) (proof : (Option Tm)) (th : Theory) (s : State) (k (a1 : Theory) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (declareSchema n ps st proof th s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+  and declareStatement (n : (List Nat)) (st : Tm) (proof : (Option Tm)) (th : Theory) (s : State) (k (a1 : Theory) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (declareStatement n st proof th s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+  and checkProof (th : Theory) (ctx : Context) (proof : (Option Tm)) (st : Tm) (s : State) (k (a1 : Unit) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (checkProof th ctx proof st s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+  and statementProof (th : Theory) (proof : (Option Tm)) (st : Tm) (s : State) (k (a1 : Unit) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (statementProof th proof st s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+  Computation
+    (what : (List Nat)) (xs : (List (List Nat))) (s : State) (k (a1 : Unit) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (distinct what xs s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (ite Ans (isNoneName (firstTwice xs)) (k unit s) (h (obtError (append Nat what (append Nat mSpace (append Nat (optName (firstTwice xs)) mTwice)))) s)) : Ans ;
+    (ps : (List Premise)) (f : (List Nat)) (as : (List Arg)) (o : (Option Tm)) (a : Tm) (s : State) (k (a1 : (List Nat)) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (about (rule ps (sym f as) o a) s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (k f s) : Ans ;
+    (ps : (List Premise)) (x : (List Nat)) (o : (Option Tm)) (a : Tm) (s : State) (k (a1 : (List Nat)) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (about (rule ps (var x) o a) s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (h (obtError dNotAbout) s) : Ans ;
+    (ps : (List Premise)) (m : (List Nat)) (ts : (List Tm)) (o : (Option Tm)) (a : Tm) (s : State) (k (a1 : (List Nat)) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (about (rule ps (meta m ts) o a) s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (h (obtError dNotAbout) s) : Ans ;
+    (ps : (List Premise)) (m : (List Nat)) (ts : (List Tm)) (o : (Option Tm)) (a : Tm) (s : State) (k (a1 : (List Nat)) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (about (rule ps (par m ts) o a) s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (h (obtError dNotAbout) s) : Ans ;
+    (n : (List Nat)) (s : State) (k (a1 : Bool) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (anyAboutName n (nil Rule) s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (k false s) : Ans ;
+    (n : (List Nat)) (q : Rule) (rs : (List Rule)) (s : State) (k (a1 : Bool) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (anyAboutName n (cons Rule q rs) s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (about q s (f. s1. (ite Ans (eqName f n) (k true s1) (anyAboutName n rs s1 (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))))) (y1. y2. (h y1 y2))) : Ans ;
+    (th : Theory) (ctx : Context) (s : State) (k (a1 : Context) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (declarePremises th (nil Premise) ctx s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (k ctx s) : Ans ;
+    (th : Theory) (n : (List Nat)) (params : (List (Prod (List Nat) Tm))) (ty : Tm) (ps : (List Premise)) (ctx : Context) (s : State) (k (a1 : Context) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (declarePremises th (cons Premise (premise n params ty) ps) ctx s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (distinct dThePremise (cons (List Nat) n (premiseNameList (ctxPars ctx))) s (z. s1. (distinct mTheVariable (paramNames params) s1 (z2. s2. (declareParams th params ctx s2 (inside. s3. (ite Ans (same ty isTypeTm) (declarePremises th ps (context (nil (Prod (List Nat) Tm)) (cons Premise (premise n (rigidParams params) (rigid ty)) (ctxPars ctx))) s3 (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) (check th inside (rigid ty) isTypeTm s3 (z3. s4. (declarePremises th ps (context (nil (Prod (List Nat) Tm)) (cons Premise (premise n (rigidParams params) (rigid ty)) (ctxPars ctx))) s4 (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))) (y1. y2. (h y1 y2))))) (y1. y2. (h y1 y2)))) (y1. y2. (h y1 y2)))) (y1. y2. (h y1 y2))) : Ans ;
+    (th : Theory) (ctx : Context) (s : State) (k (a1 : Context) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (declareParams th (nil (Prod (List Nat) Tm)) ctx s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (k ctx s) : Ans ;
+    (th : Theory) (x : (List Nat)) (a : Tm) (ps : (List (Prod (List Nat) Tm))) (ctx : Context) (s : State) (k (a1 : Context) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (declareParams th (cons (Prod (List Nat) Tm) (pair (List Nat) Tm x a) ps) ctx s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (check th ctx (rigid a) isTypeTm s (z. s1. (declareParams th ps (extend ctx x (rigid a)) s1 (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))) (y1. y2. (h y1 y2))) : Ans ;
+    (sec : (List Nat)) (q : Rule) (th : Theory) (s : State) (k (a1 : Theory) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (declareRule sec q th s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (declareSplit sec q th (lastPremise (rulePremises q)) s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+    (sec : (List Nat)) (q : Rule) (th : Theory) (s : State) (k (a1 : Theory) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (declareSplit sec q th (none Split) s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (declareSymbolRule q th s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+    (sec : (List Nat)) (ps : (List Premise)) (subject : Tm) (o : (Option Tm)) (ty : Tm) (th : Theory) (earlier : (List Premise)) (n : (List Nat)) (params : (List (Prod (List Nat) Tm))) (b : Tm) (s : State) (k (a1 : Theory) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (declareSplit sec (rule ps subject o ty) th (some Split (split earlier (premise n params b))) s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (ite Ans (andb (isNoParam params) (andb (isMetaNoArg subject) (andb (isNoneTm o) (eqName n (headNameMeta subject))))) (ite Ans (andb (same ty isTypeTm) (andb (eqName sec wElimination) (notb (same b isTypeTm)))) (declarePremises th ps (context (nil (Prod (List Nat) Tm)) (nil Premise)) s (z. s1. (ite Ans (isNoName (without (premiseNameList (reverse Premise (nil Premise) earlier)) (metas b))) (k (addSort th (rule earlier b (none Tm) isTypeTm)) s1) (h (obtError (append Nat dRuleUses (append Nat (firstOr (without (premiseNameList (reverse Premise (nil Premise) earlier)) (metas b))) (append Nat dWhichType (append Nat (headNameMeta subject) dNotDetermine))))) s1))) (y1. y2. (h y1 y2))) (ite Ans (andb (eqName sec wIntroduction) (andb (notb (same ty isTypeTm)) (notb (same b isTypeTm)))) (declarePremises th ps (context (nil (Prod (List Nat) Tm)) (nil Premise)) s (c. s0. (check th c (rigid ty) isTypeTm s0 (z. s1. (ite Ans (isNoName (without (append (List Nat) (premiseNameList (reverse Premise (nil Premise) earlier)) (metas ty)) (metas b))) (k (addInclusion th (rule earlier b (some Tm ty) isTypeTm)) s1) (h (obtError (append Nat dRuleUses (append Nat (firstOr (without (append (List Nat) (premiseNameList (reverse Premise (nil Premise) earlier)) (metas ty)) (metas b))) (append Nat dWhichType (append Nat (headNameMeta subject) dNotDetermine))))) s1))) (y1. y2. (h y1 y2)))) (y1. y2. (h y1 y2))) (declareSymbolRule (rule ps subject o ty) th s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))))) (declareSymbolRule (rule ps subject o ty) th s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))) : Ans ;
+    (q : Rule) (th : Theory) (s : State) (k (a1 : Theory) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (declareSymbolRule q th s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (declarePremises th (rulePremises q) (context (nil (Prod (List Nat) Tm)) (nil Premise)) s (ctx. s1. (ite Ans (same (ruleTy q) isTypeTm) (symbolRuleTheorems q th ctx s1 (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) (check th ctx (rigid (ruleTy q)) isTypeTm s1 (z. s2. (symbolRuleTheorems q th ctx s2 (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))) (y1. y2. (h y1 y2))))) (y1. y2. (h y1 y2))) : Ans ;
+    (q : Rule) (th : Theory) (ctx : Context) (s : State) (k (a1 : Theory) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (symbolRuleTheorems q th ctx s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (ite Ans (isNoName (theoremNames (thTheorems th))) (symbolRuleAdd q th ctx s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) (about q s (f. s1. (ite Ans (isIn f (theoremNames (thTheorems th))) (h (obtError (append Nat f dIsTheorem)) s1) (symbolRuleAdd q th ctx s1 (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))))) (y1. y2. (h y1 y2)))) : Ans ;
+    (ps : (List Premise)) (subject : Tm) (ty : Tm) (th : Theory) (ctx : Context) (s : State) (k (a1 : Theory) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (symbolRuleAdd (rule ps subject (none Tm) ty) th ctx s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (k (addTyping th (rule ps subject (none Tm) ty)) s) : Ans ;
+    (ps : (List Premise)) (subject : Tm) (u : Tm) (ty : Tm) (th : Theory) (ctx : Context) (s : State) (k (a1 : Theory) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (symbolRuleAdd (rule ps subject (some Tm u) ty) th ctx s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (check th ctx (rigid subject) (rigid ty) s (z. s1. (check th ctx (rigid u) (rigid ty) s1 (z2. s2. (ite Ans (isNoName (without (metas u) (metas subject))) (k (addEquation th (rule ps subject (some Tm u) ty)) s2) (h (obtError (append Nat dRightUses (append Nat (firstOr (without (metas u) (metas subject))) dWhichLeft))) s2))) (y1. y2. (h y1 y2)))) (y1. y2. (h y1 y2))) : Ans ;
+    (n : (List Nat)) (q : Rule) (th : Theory) (s : State) (k (a1 : Theory) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (declareTyping n q th s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (anyAboutName n (append Rule (thTypings th) (thEquations th)) s (b. s1. (ite Ans (orb b (isIn n (theoremNames (thTheorems th)))) (h (obtError (append Nat n dDeclared)) s1) (about q s1 (f. s2. (ite Ans (notb (eqName f n)) (h (obtError (append Nat dRuleOfConstant (append Nat n (append Nat dIsAbout f)))) s2) (ite Ans (same (ruleTy q) isTypeTm) (h (obtError (append Nat n dIsTypeBlock)) s2) (declareSymbolRule q th s2 (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))))) (y1. y2. (h y1 y2))))) (y1. y2. (h y1 y2))) : Ans ;
+    (names : (List (List Nat))) (q : Rule) (th : Theory) (s : State) (k (a1 : Theory) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (declareComputation names q th s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (ite Ans (mentions names (ruleSubject q)) (declareRule wComputation q th s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) (h (obtError (append Nat dNotMention (joinWith dOr names))) s)) : Ans ;
+    (w : (List Nat)) (n : (List Nat)) (ps : (List Premise)) (ty : (Option Tm)) (body : Tm) (th : Theory) (s : State) (k (a1 : Theory) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (declareAbbrev w n ps ty body th s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (declarePremises th ps (context (nil (Prod (List Nat) Tm)) (nil Premise)) s (ctx. s1. (abbrevType w n ty th ctx s1 (a. s2. (declareSymbolRule (rule ps (sym n (premiseArgs ps)) (none Tm) a) th s2 (th1. s3. (declareSymbolRule (rule ps (sym n (premiseArgs ps)) (some Tm body) a) th1 s3 (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))) (y1. y2. (h y1 y2)))) (y1. y2. (h y1 y2)))) (y1. y2. (h y1 y2))) : Ans ;
+    (w : (List Nat)) (n : (List Nat)) (ty : (Option Tm)) (th : Theory) (ctx : Context) (s : State) (k (a1 : Tm) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (abbrevType w n ty th ctx s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (ite Ans (andb (eqName w wAbbrevFm) (isNoneTm ty)) (k (sym dProp (nil Arg)) s) (ite Ans (andb (eqName w wAbbrevType) (isNoneTm ty)) (k isTypeTm s) (ite Ans (andb (eqName w wAbbrevTerm) (notb (isNoneTm ty))) (check th ctx (rigid (someTm ty)) isTypeTm s (z. s1. (check th ctx (rigid (someTm ty)) (sym dProp (nil Arg)) s1 (z2. s2. (h (obtError (append Nat dTypeOf (append Nat n dIsProposition))) s2)) (e. s2. (onError e s2 (ite Ans (same (someTm ty) isTypeTm) (h (obtError (append Nat dBodyOf (append Nat n dIsTypeAbbrev))) s2) (k (someTm ty) s2)) (y1. y2. (h y1 y2)))))) (y1. y2. (h y1 y2))) (h (obtError (append Nat w (append Nat mSpace (append Nat n dTypeStated)))) s)))) : Ans ;
+    (n : (List Nat)) (ps : (List Premise)) (st : Tm) (proof : (Option Tm)) (th : Theory) (s : State) (k (a1 : Theory) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (declareSchema n ps st proof th s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (anyAboutName n (append Rule (thTypings th) (thEquations th)) s (b. s1. (ite Ans (orb b (isIn n (theoremNames (thTheorems th)))) (h (obtError (append Nat n dDeclared)) s1) (declarePremises th ps (context (nil (Prod (List Nat) Tm)) (nil Premise)) s1 (ctx. s2. (check th ctx (rigid st) isTypeTm s2 (z. s3. (checkProof th ctx proof st s3 (z2. s4. (declareSymbolRule (rule ps (sym n (premiseArgs ps)) (none Tm) st) th s4 (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))) (y1. y2. (h y1 y2)))) (y1. y2. (h y1 y2)))) (y1. y2. (h y1 y2))))) (y1. y2. (h y1 y2))) : Ans ;
+    (th : Theory) (ctx : Context) (st : Tm) (s : State) (k (a1 : Unit) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (checkProof th ctx (none Tm) st s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (k unit s) : Ans ;
+    (th : Theory) (ctx : Context) (pr : Tm) (st : Tm) (s : State) (k (a1 : Unit) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (checkProof th ctx (some Tm pr) st s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (check th ctx (rigid pr) (rigid st) s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+    (n : (List Nat)) (st : Tm) (proof : (Option Tm)) (th : Theory) (s : State) (k (a1 : Theory) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (declareStatement n st proof th s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (anyAboutName n (append Rule (thTypings th) (thEquations th)) s (b. s1. (ite Ans b (h (obtError (append Nat n dHasRules)) s1) (check th (context (nil (Prod (List Nat) Tm)) (nil Premise)) st isTypeTm s1 (z. s2. (statementProof th proof st s2 (z2. s3. (k (addTheorem th n st) s3)) (y1. y2. (h y1 y2)))) (y1. y2. (h y1 y2))))) (y1. y2. (h y1 y2))) : Ans ;
+    (th : Theory) (st : Tm) (s : State) (k (a1 : Unit) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (statementProof th (none Tm) st s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (k unit s) : Ans ;
+    (th : Theory) (pr : Tm) (st : Tm) (s : State) (k (a1 : Unit) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (statementProof th (some Tm pr) st s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
+         =COMP= (check th (context (nil (Prod (List Nat) Tm)) (nil Premise)) pr st s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
+End ;
+
+# checkBlocks in obt_checker.ML: the verdicts of the blocks, in order; Unsolved, which it does not catch, goes to h
+Const blocks (th : Theory) (out : (List Verdict)) (bs : (List Block)) (s : State) (h (a1 : Err) (a2 : State) : Ans) |- (blocks th out bs s (y1. y2. (h y1 y2))) : Ans ;
+  and typeSections (th : Theory) (out : (List Verdict)) (name : (List Nat)) (secs : (List (Prod (List Nat) (List Rule)))) (bs : (List Block)) (s : State) (h (a1 : Err) (a2 : State) : Ans) |- (typeSections th out name secs bs s (y1. y2. (h y1 y2))) : Ans ;
+  and typeRules (th : Theory) (out : (List Verdict)) (name : (List Nat)) (sec : (List Nat)) (i : Nat) (rs : (List Rule)) (secs : (List (Prod (List Nat) (List Rule)))) (bs : (List Block)) (s : State) (h (a1 : Err) (a2 : State) : Ans) |- (typeRules th out name sec i rs secs bs s (y1. y2. (h y1 y2))) : Ans ;
+  and typings (th : Theory) (out : (List Verdict)) (names : (List (List Nat))) (ok : Bool) (tys : (List (Prod (List Nat) Rule))) (cs : (List Rule)) (bs : (List Block)) (s : State) (h (a1 : Err) (a2 : State) : Ans) |- (typings th out names ok tys cs bs s (y1. y2. (h y1 y2))) : Ans ;
+  and computations (th : Theory) (out : (List Verdict)) (names : (List (List Nat))) (ok : Bool) (i : Nat) (cs : (List Rule)) (bs : (List Block)) (s : State) (h (a1 : Err) (a2 : State) : Ans) |- (computations th out names ok i cs bs s (y1. y2. (h y1 y2))) : Ans ;
+  and schema (th : Theory) (out : (List Verdict)) (p : (List Nat)) (kind : (List Nat)) (n : (List Nat)) (ps : (List Premise)) (st : Tm) (proof : (Option Tm)) (bs : (List Block)) (s : State) (h (a1 : Err) (a2 : State) : Ans) |- (schema th out p kind n ps st proof bs s (y1. y2. (h y1 y2))) : Ans ;
+  and statement (th : Theory) (out : (List Verdict)) (p : (List Nat)) (kind : (List Nat)) (n : (List Nat)) (st : Tm) (proof : (Option Tm)) (bs : (List Block)) (s : State) (h (a1 : Err) (a2 : State) : Ans) |- (statement th out p kind n st proof bs s (y1. y2. (h y1 y2))) : Ans ;
+  and abbreviation (th : Theory) (out : (List Verdict)) (w : (List Nat)) (n : (List Nat)) (ps : (List Premise)) (ty : (Option Tm)) (body : Tm) (bs : (List Block)) (s : State) (h (a1 : Err) (a2 : State) : Ans) |- (abbreviation th out w n ps ty body bs s (y1. y2. (h y1 y2))) : Ans ;
+  Computation
+    (th : Theory) (out : (List Verdict)) (s : State) (h (a1 : Err) (a2 : State) : Ans)
+      |- (blocks th out (nil Block) s (y1. y2. (h y1 y2)))
+         =COMP= (ansVerdicts (reverse Verdict (nil Verdict) out)) : Ans ;
+    (th : Theory) (out : (List Verdict)) (name : (List Nat)) (secs : (List (Prod (List Nat) (List Rule)))) (bs : (List Block)) (s : State) (h (a1 : Err) (a2 : State) : Ans)
+      |- (blocks th out (cons Block (typeBlock name secs) bs) s (y1. y2. (h y1 y2)))
+         =COMP= (ite Ans (hasFormation secs) (typeSections th out name secs bs s (y1. y2. (h y1 y2))) (blocks th (cons Verdict (verdict name wType dRule (some (List Nat) (append Nat dTypeBlock (append Nat name dNoFormation)))) out) bs s (y1. y2. (h y1 y2)))) : Ans ;
+    (th : Theory) (out : (List Verdict)) (tys : (List (Prod (List Nat) Rule))) (cs : (List Rule)) (bs : (List Block)) (s : State) (h (a1 : Err) (a2 : State) : Ans)
+      |- (blocks th out (cons Block (constBlock tys cs) bs) s (y1. y2. (h y1 y2)))
+         =COMP= (typings th out (typingNames tys) true tys cs bs s (y1. y2. (h y1 y2))) : Ans ;
+    (th : Theory) (out : (List Verdict)) (n : (List Nat)) (ps : (List Premise)) (st : Tm) (pf : Tm) (bs : (List Block)) (s : State) (h (a1 : Err) (a2 : State) : Ans)
+      |- (blocks th out (cons Block (schemaBlock n ps st pf) bs) s (y1. y2. (h y1 y2)))
+         =COMP= (schema th out wSchema dTheorem n ps st (some Tm pf) bs s (y1. y2. (h y1 y2))) : Ans ;
+    (th : Theory) (out : (List Verdict)) (w : (List Nat)) (n : (List Nat)) (ps : (List Premise)) (ty : (Option Tm)) (body : Tm) (bs : (List Block)) (s : State) (h (a1 : Err) (a2 : State) : Ans)
+      |- (blocks th out (cons Block (abbrevBlock w n ps ty body) bs) s (y1. y2. (h y1 y2)))
+         =COMP= (ite Ans (andb (eqName w wAbbrevPrf) (notb (isNoneTm ty))) (ite Ans (isNoPremise ps) (statement th out wAbbrevPrf dTheorem n (someTm ty) (some Tm body) bs s (y1. y2. (h y1 y2))) (schema th out wAbbrevPrf dTheorem n ps (someTm ty) (some Tm body) bs s (y1. y2. (h y1 y2)))) (abbreviation th out w n ps ty body bs s (y1. y2. (h y1 y2)))) : Ans ;
+    (th : Theory) (out : (List Verdict)) (n : (List Nat)) (ps : (List Premise)) (st : Tm) (bs : (List Block)) (s : State) (h (a1 : Err) (a2 : State) : Ans)
+      |- (blocks th out (cons Block (axiomBlock n ps st) bs) s (y1. y2. (h y1 y2)))
+         =COMP= (ite Ans (isNoPremise ps) (statement th out dAxiom dRule n st (none Tm) bs s (y1. y2. (h y1 y2))) (schema th out dAxiom dRule n ps st (none Tm) bs s (y1. y2. (h y1 y2)))) : Ans ;
+    (th : Theory) (out : (List Verdict)) (n : (List Nat)) (st : Tm) (pf : Tm) (bs : (List Block)) (s : State) (h (a1 : Err) (a2 : State) : Ans)
+      |- (blocks th out (cons Block (theoremBlock n st pf) bs) s (y1. y2. (h y1 y2)))
+         =COMP= (statement th out dTheoremPart dTheorem n st (some Tm pf) bs s (y1. y2. (h y1 y2))) : Ans ;
+    (th : Theory) (out : (List Verdict)) (name : (List Nat)) (bs : (List Block)) (s : State) (h (a1 : Err) (a2 : State) : Ans)
+      |- (typeSections th out name (nil (Prod (List Nat) (List Rule))) bs s (y1. y2. (h y1 y2)))
+         =COMP= (blocks th out bs s (y1. y2. (h y1 y2))) : Ans ;
+    (th : Theory) (out : (List Verdict)) (name : (List Nat)) (sec : (List Nat)) (rs : (List Rule)) (secs : (List (Prod (List Nat) (List Rule)))) (bs : (List Block)) (s : State) (h (a1 : Err) (a2 : State) : Ans)
+      |- (typeSections th out name (cons (Prod (List Nat) (List Rule)) (pair (List Nat) (List Rule) sec rs) secs) bs s (y1. y2. (h y1 y2)))
+         =COMP= (typeRules th out name sec 1 rs secs bs s (y1. y2. (h y1 y2))) : Ans ;
+    (th : Theory) (out : (List Verdict)) (name : (List Nat)) (sec : (List Nat)) (i : Nat) (secs : (List (Prod (List Nat) (List Rule)))) (bs : (List Block)) (s : State) (h (a1 : Err) (a2 : State) : Ans)
+      |- (typeRules th out name sec i (nil Rule) secs bs s (y1. y2. (h y1 y2)))
+         =COMP= (typeSections th out name secs bs s (y1. y2. (h y1 y2))) : Ans ;
+    (th : Theory) (out : (List Verdict)) (name : (List Nat)) (sec : (List Nat)) (i : Nat) (q : Rule) (rs : (List Rule)) (secs : (List (Prod (List Nat) (List Rule)))) (bs : (List Block)) (s : State) (h (a1 : Err) (a2 : State) : Ans)
+      |- (typeRules th out name sec i (cons Rule q rs) secs bs s (y1. y2. (h y1 y2)))
+         =COMP= (declareRule sec q th (resetSteps s) (th1. s1. (typeRules th1 (cons Verdict (verdict name (part sec i) dRule (none (List Nat))) out) name sec (succ i) rs secs bs s1 (y1. y2. (h y1 y2)))) (e. s1. (onError e s1 (typeRules th (cons Verdict (verdict name (part sec i) dRule (some (List Nat) (errMessage e))) out) name sec (succ i) rs secs bs s1 (y1. y2. (h y1 y2))) (y1. y2. (h y1 y2))))) : Ans ;
+    (th : Theory) (out : (List Verdict)) (names : (List (List Nat))) (ok : Bool) (cs : (List Rule)) (bs : (List Block)) (s : State) (h (a1 : Err) (a2 : State) : Ans)
+      |- (typings th out names ok (nil (Prod (List Nat) Rule)) cs bs s (y1. y2. (h y1 y2)))
+         =COMP= (computations th out names ok 1 cs bs s (y1. y2. (h y1 y2))) : Ans ;
+    (th : Theory) (out : (List Verdict)) (names : (List (List Nat))) (ok : Bool) (n : (List Nat)) (q : Rule) (tys : (List (Prod (List Nat) Rule))) (cs : (List Rule)) (bs : (List Block)) (s : State) (h (a1 : Err) (a2 : State) : Ans)
+      |- (typings th out names ok (cons (Prod (List Nat) Rule) (pair (List Nat) Rule n q) tys) cs bs s (y1. y2. (h y1 y2)))
+         =COMP= (declareTyping n q th (resetSteps s) (th1. s1. (typings th1 (cons Verdict (verdict n dTyping dRule (none (List Nat))) out) names ok tys cs bs s1 (y1. y2. (h y1 y2)))) (e. s1. (onError e s1 (typings th (cons Verdict (verdict n dTyping dRule (some (List Nat) (errMessage e))) out) names false tys cs bs s1 (y1. y2. (h y1 y2))) (y1. y2. (h y1 y2))))) : Ans ;
+    (th : Theory) (out : (List Verdict)) (names : (List (List Nat))) (ok : Bool) (i : Nat) (bs : (List Block)) (s : State) (h (a1 : Err) (a2 : State) : Ans)
+      |- (computations th out names ok i (nil Rule) bs s (y1. y2. (h y1 y2)))
+         =COMP= (blocks th out bs s (y1. y2. (h y1 y2))) : Ans ;
+    (th : Theory) (out : (List Verdict)) (names : (List (List Nat))) (ok : Bool) (i : Nat) (q : Rule) (cs : (List Rule)) (bs : (List Block)) (s : State) (h (a1 : Err) (a2 : State) : Ans)
+      |- (computations th out names ok i (cons Rule q cs) bs s (y1. y2. (h y1 y2)))
+         =COMP= (ite Ans ok (declareComputation names q th (resetSteps s) (th1. s1. (computations th1 (cons Verdict (verdict (firstOr names) (part wComputation i) dRule (none (List Nat))) out) names ok (succ i) cs bs s1 (y1. y2. (h y1 y2)))) (e. s1. (onError e s1 (computations th (cons Verdict (verdict (firstOr names) (part wComputation i) dRule (some (List Nat) (errMessage e))) out) names ok (succ i) cs bs s1 (y1. y2. (h y1 y2))) (y1. y2. (h y1 y2))))) (computations th (cons Verdict (verdict (firstOr names) (part wComputation i) dRule (some (List Nat) (append Nat dConstantOf (append Nat (firstOr names) dNotDeclared)))) out) names ok (succ i) cs bs s (y1. y2. (h y1 y2)))) : Ans ;
+    (th : Theory) (out : (List Verdict)) (p : (List Nat)) (kind : (List Nat)) (n : (List Nat)) (ps : (List Premise)) (st : Tm) (proof : (Option Tm)) (bs : (List Block)) (s : State) (h (a1 : Err) (a2 : State) : Ans)
+      |- (schema th out p kind n ps st proof bs s (y1. y2. (h y1 y2)))
+         =COMP= (declareSchema n ps st proof th (resetSteps s) (th1. s1. (blocks th1 (cons Verdict (verdict n p kind (none (List Nat))) out) bs s1 (y1. y2. (h y1 y2)))) (e. s1. (onError e s1 (blocks th (cons Verdict (verdict n p kind (some (List Nat) (errMessage e))) out) bs s1 (y1. y2. (h y1 y2))) (y1. y2. (h y1 y2))))) : Ans ;
+    (th : Theory) (out : (List Verdict)) (p : (List Nat)) (kind : (List Nat)) (n : (List Nat)) (st : Tm) (proof : (Option Tm)) (bs : (List Block)) (s : State) (h (a1 : Err) (a2 : State) : Ans)
+      |- (statement th out p kind n st proof bs s (y1. y2. (h y1 y2)))
+         =COMP= (declareStatement n st proof th (resetSteps s) (th1. s1. (blocks th1 (cons Verdict (verdict n p kind (none (List Nat))) out) bs s1 (y1. y2. (h y1 y2)))) (e. s1. (onError e s1 (blocks th (cons Verdict (verdict n p kind (some (List Nat) (errMessage e))) out) bs s1 (y1. y2. (h y1 y2))) (y1. y2. (h y1 y2))))) : Ans ;
+    (th : Theory) (out : (List Verdict)) (w : (List Nat)) (n : (List Nat)) (ps : (List Premise)) (ty : (Option Tm)) (body : Tm) (bs : (List Block)) (s : State) (h (a1 : Err) (a2 : State) : Ans)
+      |- (abbreviation th out w n ps ty body bs s (y1. y2. (h y1 y2)))
+         =COMP= (declareAbbrev w n ps ty body th (resetSteps s) (th1. s1. (blocks th1 (cons Verdict (verdict n w dDefinition (none (List Nat))) out) bs s1 (y1. y2. (h y1 y2)))) (e. s1. (onError e s1 (blocks th (cons Verdict (verdict n w dDefinition (some (List Nat) (errMessage e))) out) bs s1 (y1. y2. (h y1 y2))) (y1. y2. (h y1 y2))))) : Ans ;
+End ;
+
+abbrevTerm emptyTheory : Theory := (theory (nil Rule) (nil Rule) (nil Rule) (nil Rule) (nil (Prod (List Nat) Tm))) ;
+
+Const checkBlocks (bs : (List Block)) |- (checkBlocks bs) : Ans ;
+  Computation
+    (bs : (List Block)) |- (checkBlocks bs) =COMP= (blocks emptyTheory (nil Verdict) bs (st 0 0) (e. s. (ansErr e s))) : Ans ;
+End ;

@@ -211,6 +211,71 @@ val _ = List.app (fn path => check (path, file path)) [FILES];
 val _ = List.app check [ERRORS];
 """
 
+STAGE1 = r"""
+fun verdict (C ("verdict", [b, p, k, pr])) =
+      { block = pname (force b), part = pname (force p), kind = pname (force k),
+        problem = (case force pr of C ("some", [_, m]) => SOME (pname (force m)) | _ => NONE) } : T.Verdict
+  | verdict v = raise Fail (show v);
+fun line ({ block, part, kind, problem } : T.Verdict) =
+  block ^ "|" ^ part ^ "|" ^ kind ^ "|" ^ (case problem of SOME m => m | NONE => "-");
+(* the verdicts of the extracted checker on a file: it reads the text and checks the blocks *)
+fun ours text =
+  case Self.s_read [now (name text)] of
+      C ("ok", [_, bs]) =>
+        (case Self.s_checkBlocks [bs] of
+             C ("ansVerdicts", [vs]) => List.map (line o verdict) (items (force vs))
+           | v => ["ANSWER " ^ show v])
+    | v => ["READ " ^ show v];
+fun stage1 path =
+  let
+    val text = let val f = TextIO.openIn path in TextIO.inputAll f before TextIO.closeIn f end
+    val theirs = List.map line (T.checkBlocks (T.read text))
+    val mine = ours text
+    fun first (a :: x, b :: y) = if a = b then first (x, y) else " ours: " ^ a ^ " theirs: " ^ b
+      | first _ = " different numbers of verdicts"
+  in
+    if mine = theirs then print ("SAME " ^ path ^ "\n") else print ("DIFFER " ^ path ^ first (mine, theirs) ^ "\n")
+  end;
+fun stageText (label, text) =
+  let val theirs = List.map line (T.checkBlocks (T.read text))
+  in if ours text = theirs then print ("SAME " ^ label ^ "\n") else print ("DIFFER " ^ label ^ "\n") end;
+val _ = List.app stage1 [FILES];
+val _ = List.app stageText [TEXTS];
+"""
+
+
+# theories with faults, after BASE: one for each kind of message of checkBlocks in obt_checker.ML
+BASE = ('Type Nat Formation Nat : type ; Introduction 0 : Nat ; (n : Nat) |- (succ n) : Nat ; End ; '
+        'Type Bool Formation Bool : type ; Introduction true : Bool ; false : Bool ; End ; '
+        'Type Id (A : type) Formation (x : A) (y : A) |- (Id A x y) : type ; Introduction (x : A) |- (refl x) : (Id A x x) ; End ; ')
+CHECK_ERRORS = [
+    'Type T Introduction t : T ; End ;',
+    'Thm a : Nat := true ;',
+    'Thm a : Nat := x ;',
+    'Thm a : true := 0 ;',
+    'Thm a : Nat := Nat ;',
+    'Const f (n : Nat) |- (f n) : Nat ; End ; Const f (n : Nat) |- (f n) : Nat ; End ;',
+    'Const g (n : Nat) |- (succ n) : Nat ; End ;',
+    'Const h h : type ; End ;',
+    'Const f (n : Nat) |- (f n) : Nat ; Computation (n : Nat) |- (succ n) =COMP= n : Nat ; End ;',
+    'Const f (n : Nat) |- (f n) : Nat ; Computation (n : Nat) (m : Nat) |- (f n) =COMP= m : Nat ; End ;',
+    'Thm a : Nat := 0 ; Const a a : Nat ; End ;',
+    'Thm a : Nat := 0 ; Type T Formation T : type ; Introduction (a) : T ; End ;',
+    'Axm s (n : Nat) : Nat ; Thm b : Nat := (s true) ;',
+    'Const f (n : Nat) (n : Nat) |- (f n n) : Nat ; End ;',
+    'abbrevTerm z : type := Nat ;',
+    'abbrevFm q := 0 ;',
+    'Type U Formation U : type ; Elimination (B : Nat) (A : U) |- A : type ; End ;',
+    'Type V Formation V : type ; Introduction (B : Nat) (A : V) |- A : Nat ; End ;',
+    'Const f (n : Nat) |- (f n) : Nat ; Computation (n : Nat) |- (f n) =COMP= true : Nat ; End ;',
+    'Thm d : (Id Nat 0 (succ 0)) := (refl 0) ;',
+    'Const loop (n : Nat) |- (loop n) : Nat ; Computation (n : Nat) |- (loop n) =COMP= (loop (succ n)) : Nat ; End ; Thm x : (Id Nat (loop 0) 0) := (refl 0) ;',
+    'Thm a : (Id Nat 0 0) := (refl true) ;',
+    'Const c (A : type) (x : A) |- (c A x) : A ; End ; Thm a : Nat := (c Bool true) ;',
+    'Thm a : (Id Nat) := 0 ;',
+]
+
+
 # texts with errors: of the tokenizer, and one for each message of read in obt_checker.ML
 ERRORS = [
     "Thm a : b := c ;\n\n x = y",

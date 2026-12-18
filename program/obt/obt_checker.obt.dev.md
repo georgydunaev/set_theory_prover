@@ -3,15 +3,16 @@
 The same checker as `obt_checker.ML`, written with the rules of a theory file, so that
 `./obelisk extract` makes it a program (plan: `docs/want/SELF_HOSTING_PLAN.md`, tickets with label
 `self-hosting`). `tests/test_obt_checker_obt.py` compares the extracted program with
-`obt_checker.ML` on random terms, and the tokens of every `.obt` file of the repository and of
-texts with errors.
+`obt_checker.ML` on random terms (`occurs`, `same`, `subst`, `show`, `instantiate`), and on the tokens
+and blocks of every `.obt` file of the repository and of texts with errors.
+`tests/test_obt_checker_verdicts.py` compares the verdicts of `checkBlocks` on every `.obt` file,
+this one too, and on theories with faults (one for each kind of message, the step limit too).
 
 ## What is there
 
-The data (`Tm` and `Arg`, `Premise`, `Rule`, `Block`, as the datatypes of `obt_checker.ML`), truth
-values, names, and on terms `occurs`, `same` and `subst`; numbers and characters, and `tokenize`
-(tokens `Word`, `Num`, `Mark` with line numbers, or an error as `Result`); and `read`, the blocks of
-a text or its error message. Matching, computation and the checks are still to be written (#8453).
+All of `obt_checker.ML`, in its order: the data, `occurs`, `same`, `subst`; numbers and characters,
+`tokenize` and `read`; the state and the errors, `show`, `instantiate`; the rules at work (`match`
+... `solve`, one block); the declarations and `checkBlocks`.
 
 ## Choices
 
@@ -40,3 +41,16 @@ a text or its error message. Matching, computation and the checks are still to b
   a comment, so that the rules can be read.
 - `eqNat`, `lt`, `minus` and `plus` have exactly the rules that `obt_extract.ML` recognizes, so
   the extracted program compares and adds numbers as integers (`obt_extract.ML.dev.md`).
+- The checks pass on: every function that may fail or count steps takes the state `s` (the
+  counter of new names and the steps, the references of `obt_checker.ML`), a function `k` for its
+  value and the state after it, and a function `h` for an error (`obtError`, `unsolved`) and the
+  state after it. An error keeps the state, as a caught exception keeps the references. A handler
+  is a constant that says which errors it catches: `recover` (ObtError, unless the steps are at
+  the limit), `onError` (ObtError), `onUnsolved` (Unsolved).
+- The functions that `binders` gives in `obt_checker.ML` are data here (`Under`), applied by
+  `underApply`; the references `state` and `stuck` of `solve` are arguments and results.
+- The steps are counted where `obt_checker.ML` counts them, in the same order, so that a theorem
+  gives up at the same step. The limit is written with `twice` and `plus` from its binary digits:
+  as a numeral it would be 100000 nested `succ`, and checking it would itself take as many steps.
+- A new name differs from the one `obt_checker.ML` makes (the counter differs, and it is one code
+  after `%`); names are shown up to `%`, so the verdicts are the same.

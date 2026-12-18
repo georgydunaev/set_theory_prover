@@ -116,7 +116,12 @@ struct
     case (subject, other) of
         (Sym (_, args), SOME u) =>
           let val xs = List.tabulate (length args, fn i => "a" ^ Int.toString i)
-          in "(fn " ^ list xs ^ " => " ^ render (argSteps (ref []) (ListPair.zip (xs, args))) ("SOME (fn () => " ^ expr defined u ^ ")")
+              (* a right side that is an argument is computed by a tail call (ObtRuntime.forceTail) *)
+              val body = case u of
+                             Meta (m, []) => "forceTail " ^ metaName m
+                           | Par (m, []) => "forceTail " ^ metaName m
+                           | _ => expr defined u
+          in "(fn " ^ list xs ^ " => " ^ render (argSteps (ref []) (ListPair.zip (xs, args))) ("SOME (fn () => " ^ body ^ ")")
              ^ " | _ => NONE)" end
       | _ => raise ExtractError "a computation rule whose left side is not a symbol"
 

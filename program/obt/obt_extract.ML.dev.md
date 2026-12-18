@@ -17,6 +17,11 @@ checker proves, the program gives `t` and `v` the same value.
   after computing it; an argument `(x1. ... xk. (m x1 ... xk))` binds `m` to a function of k
   arguments. A premise that occurs twice is a test that the two arguments are equal
   (`ObtRuntime.same`, which stops with `Stuck` on functions).
+- A rule whose right side is one of its premises, such as `(ite A true a b) = a`, gives the value of
+  that argument by a tail call (`ObtRuntime.forceTail`), which does not keep it. [WHY] A program in
+  passing style computes all that follows inside such an argument; keeping the value needs a frame
+  for every one of them until the end, and checking `obt_checker.obt` with its own program ran out
+  of memory. An argument not yet computed is computed again where it is shared.
 - `(fn ...)` and application are symbols like any other: the computation rule of Pi makes the
   application of a `fn` compute.
 - An argument is computed when a rule looks at its form, and once: [WHY] the checker rewrites the

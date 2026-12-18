@@ -28,6 +28,15 @@ struct
         Done v => v
       | Todo f => let val v = f () in r := Done v; v end
 
+  (* [WHY] The value of a rule whose right side is one of its arguments, such as
+     (ite A true a b) = a: a tail call, which force is not (it keeps the value). A program in passing
+     style computes all that follows inside such an argument, so force would keep a frame for every
+     one until the end. An argument not yet computed is then computed again where it is shared. *)
+  fun forceTail (r : Th) : V =
+    case !r of
+        Done v => v
+      | Todo f => f ()
+
   (* (succ t): computes t, which a number does not leave for later *)
   fun succ (t : Th) : V =
     case force t of N k => N (k + 1) | v => C ("succ", [now v])
