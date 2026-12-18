@@ -115,6 +115,60 @@ as `.obt` files and reports what their own rules prove.
 - How a theory file names the kernel's declared postulates and axioms (generated, or a declared
   block checked against the kernel's table).
 
+## Step 4: the extension of `.nbg` (proposal, for the operator's review)
+
+The MKTD3 library records are `DependentSyntax.Term` values; `.nbg` reads only the `NBGCompiler` AST
+(classes, formulas, proofs of class theory), which has no universes, `Pi`/`Sigma` over types, `Id`,
+`transport`, W-types, lists, trees, `Nat` or declared constants. The proposal:
+
+1. **A term layer.** A `.nbg` file of theory MKTD3 may contain declarations whose statement and
+   proof are written in the concrete syntax of `DependentSyntax.Term`, read by
+   `program/mktd3/theories/theory_reader.ML` (its round trip is checked on every record, step 2).
+   They bypass `NBGCompiler` and `NBGKernelBridge` and go to the MKTD3 kernel directly. Reason: MKTD3
+   keeps one reader of terms, and no second AST is built for constructs the kernel already has. The
+   class layer stays for NBGT, BASE and ZFCT files, and a term-layer theorem may cite a class-layer
+   theorem of the same file, since both reach the kernel as terms.
+2. **Readable binders in the term layer.** `Pi (A B : Class) -> T`, `fn (A B : Class) => e` and
+   `(f a b)` as abbreviations, expanded before the kernel, as `.nbg` already does for `forall`/`Lam`;
+   the reader's printed form stays accepted.
+3. **Proofs by search: `by TACTIC N`.** 2 of the library files (`library_base.ML`,
+   `library_class_algebra.ML`) prove by search (`routine`, `classEquation`). The search is not
+   trusted: it runs in stage 1, the kernel checks the term it returns, and the `.obt` file written by
+   stage 1 holds that whole term. Without `by`, the source would hold the expanded terms, the
+   largest over 100 KB on one line (`build/MKTD3_THEORY_EXPORT.txt`).
+4. **Constants.** `constant NAME : T;` for each entry of the constant table in `library_base.ML`.
+5. **Order and sections.** `section NAME;` and `subsection NAME;` lines in the `.nbg` files replace
+   `program/mktd3/outline.txt`; one `.nbg` file per present library file, in
+   `program/mktd3/theories/`, and one file of `use` lines gives the order of the whole library.
+6. **No record numbers.** The field `id` goes; positions are generated.
+
+Example: the beginning of `library_class_algebra.ML` in this form.
+
+```
+theory MKTD3;
+use "definitions.nbg";
+
+section "The algebra of classes";
+subsection "The lattice of classes";
+term theorem thm_inter_comm : Pi (A B : Class) -> (Id Class (BinInter A B) (BinInter B A))
+  by classEquation 3;
+term theorem thm_inter_idem : Pi (A : Class) -> (Id Class (BinInter A A) A)
+  by classEquation 3;
+subsection "The order by inclusion";
+term theorem thm_subset_inter :
+  Pi (A B C : Class) -> (Iff (Subset C (BinInter A B)) (And (Subset C A) (Subset C B)))
+  by routine 3;
+```
+
+Open questions before the compiler is changed:
+
+- How the definitions of constants are written (a `constant NAME : T := body;` form, or the
+  defining axioms as now), after checking how the kernel unfolds them.
+- Whether the term layer uses the keyword `term theorem`, or `theorem` with the layer detected
+  from the statement.
+- Which records the SML helper functions build in a way that no `.nbg` form can state yet; each
+  becomes a ticket and stays in SML until then (#8422).
+
 ## Steps (each one block, one commit)
 
 1. **Exporter, MKTD3.** Print every MKTD3 record as a theory-file block (statement and proof term
