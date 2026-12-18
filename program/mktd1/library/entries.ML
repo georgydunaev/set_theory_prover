@@ -2166,6 +2166,7 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("def_is_proper_class",             isProper_def_entry),
   ("def_empty_set",                  empty_set_def_entry),
   ("def_universal_class",            universal_class_def_entry),
+  ("thm_set_in_universal_class", checked_class_law "Every set is a member of V" thm_set_in_universal_class),
   ("def_subclass",                  subclass_def_entry),
   ("thm_empty_set_is_subclass",        emptyset_is_subclass_thm_entry),
   ("thm_left_in_sound",               left_in_sound_thm_entry),

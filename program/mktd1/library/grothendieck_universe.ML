@@ -126,8 +126,7 @@ in
               val gl = large :: g
               val v = DefGen.fresh_var ()
               val gv = In (EVar v) U :: gl
-              val inV = subI U eSets v (bwd (elem def_universal_class_cert [] (EVar v))
-                (andI (in_set (hyp gv (In (EVar v) U))) (lift gv (A13 (cx [])))))
+              val inV = subI U eSets v (use (allE (EqSubst.freshen thm_set_in_universal_class) [EVar v]) (in_set (hyp gv (In (EVar v) U))))
               val toOn = leTrans (leSub inV) (lift gl thm_universe_injects_into_ordinals)
             in rw (eqSym (hyp gl large)) goal toOn end
           val whenSmall =

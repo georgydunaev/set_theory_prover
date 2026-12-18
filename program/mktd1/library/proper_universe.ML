@@ -30,7 +30,7 @@ local
     val transV = lift g (v_universe_lemma_2_transitive ())
     val everySet = use (allE (EqSubst.freshen thm_3_71_transitive_class_induction) [eSets,u]) (andI transV closed)
     val member = In x u
-    val intoV = subI u eSets vx (use (allE (v_universe_lemma_set_to_in_v ()) [x])
+    val intoV = subI u eSets vx (use (allE thm_set_in_universal_class [x])
                                           (in_set (hyp (member :: g) member)))
   in allI vU (impI (eqI intoV everySet)) end
 
@@ -46,7 +46,7 @@ local
     val g = [xOn,h]
     val m = hyp g xOn
     val setX = in_set m
-    val xV = use (allE (v_universe_lemma_set_to_in_v ()) [x]) setX
+    val xV = use (allE thm_set_in_universal_class [x]) setX
     val xu = rw (eqSym (lift g eqV)) (In x u) xV
     val reverse = subI on trace vx (bwd (elem def_bininter_cert [u,on] x) (andI setX (andI xu m)))
     val traceOn = eqI forward reverse

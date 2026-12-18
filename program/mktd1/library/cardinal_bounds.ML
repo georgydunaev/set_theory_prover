@@ -72,8 +72,7 @@ local
     (allI vX (allI vD (impI cardInclusion)))
   val context = [bounds,Set D]
   val lim = SizeLimIff (DefGen.fresh_lvar ())
-  val iInV = bwd (elem def_universal_class_cert [] D)
-                 (andI (hyp context (Set D)) (lift context (A13 (cx []))))
+  val iInV = use (allE (EqSubst.freshen thm_set_in_universal_class) [D]) (hyp context (Set D))
   val smallI = fwd (allE lim [D]) iInV
   val noInjection = fwd (unf def_card_less_cert [CCard D, CCard eSets]) smallI
   val bad = le (CCard eSets) (CCard X)

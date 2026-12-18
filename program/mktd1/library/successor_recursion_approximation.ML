@@ -35,7 +35,7 @@ local
         val hereditary = HeredityAx (DefGen.fresh_lvar ()) (DefGen.fresh_lvar ())
         val small = use (allE hereditary [r,g]) (andI (lift (gl_of m) subset)
                                                      (lift (gl_of m) (andE2 oldFunction)))
-        val inV = use (allE (v_universe_lemma_set_to_in_v ()) [r]) small
+        val inV = use (allE thm_set_in_universal_class [r]) small
     in use (allE setValues [r])
          (rw (eqSym (lift (gl_of m) (hyp base (Eq (dom G) eSets)))) (In r (dom G)) inV) end
 

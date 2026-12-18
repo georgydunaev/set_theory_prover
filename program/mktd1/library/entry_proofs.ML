@@ -82,6 +82,7 @@ struct
     | "thm_unordered_set_pair" => SOME thm_unordered_set_pair
     | "thm_in_own_successor_cardinal" => SOME thm_in_own_successor_cardinal
     | "thm_on_member_subclass" => SOME thm_on_member_subclass
+    | "thm_set_in_universal_class" => SOME thm_set_in_universal_class
     | "thm_power_member_subclass" => SOME thm_power_member_subclass
     | "thm_singleton_is_set" => SOME thm_singleton_is_set
     | "thm_class_function_agreement" => SOME thm_class_function_agreement

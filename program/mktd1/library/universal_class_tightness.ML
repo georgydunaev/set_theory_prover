@@ -12,7 +12,7 @@ local
   val tightDef = allE (Thm.KernelDef def_tight_class_cert [vU,vB]) [eSets]
   fun inV sethood =
     let val t = case concl sethood of EInject e => valOf (destHPSet e) | _ => err "sethood"
-    in bwd (elem def_universal_class_cert [] t) (andI sethood (lift (gl_of sethood) (A13 (cx [])))) end
+    in use (allE (EqSubst.freshen thm_set_in_universal_class) [t]) sethood end
 
   val subclass = subI b eSets vx (inV (in_set (Ident Fau (In (EVar vx) b))))
   val gp = [proper,tight]

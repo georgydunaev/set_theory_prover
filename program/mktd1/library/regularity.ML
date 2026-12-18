@@ -17,7 +17,7 @@ local
     in exE_as v thEx (fn h => callback (EVar v) (hyp (h :: gl_of thEx) h)) end
   fun power t = EInject (CHPower t)
   fun intoV m =
-    bwd (elem def_universal_class_cert [] (#1 (dest_in (concl m)))) (andI (in_set m) (lift (gl_of m) (A13 (cx []))))
+    use (allE (EqSubst.freshen thm_set_in_universal_class) [#1 (dest_in (concl m))]) (in_set m)
   val (X,A,x,y) = (EVar vX,EVar vA,EVar vx,EVar vy)
   val induction = Fa vX (Impl (Sub (power X) X) (Sub V X))
   fun least A x = And (In x A) (Fa vy (Impl (In y x) (Neg (In y A))))

@@ -28,10 +28,10 @@ local
     in use (allE (use (allE lem_ordinal_trichotomy [a]) ma) [b]) mb end
   fun inV m =
     let val (t,_) = dest_in (concl m)
-    in bwd (elem def_universal_class_cert [] t) (andI (in_set m) (lift (ctxOf m) (A13 (cx [])))) end
+    in use (allE (EqSubst.freshen thm_set_in_universal_class) [t]) (in_set m) end
   fun setInV s =
     let val t = valOf (setPart (concl s))
-    in bwd (elem def_universal_class_cert [] t) (andI s (lift (ctxOf s) (A13 (cx [])))) end
+    in use (allE (EqSubst.freshen thm_set_in_universal_class) [t]) s end
   (* Equality of set parameters transports any formula through its comprehension. *)
   fun transport property eq setLeft fact =
     let val (left,right) = dest_eq (concl eq)

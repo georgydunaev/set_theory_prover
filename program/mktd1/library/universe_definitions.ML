@@ -852,6 +852,11 @@ val (
      fn () => th_6_pairful)
   end;
 
+(* [WHY] #8448: every set is a member of V, proved once and cited; the helpers that proved it
+   again by unfolding def_universal_class cite it. *)
+val thm_set_in_universal_class =
+  DefGen.verify "thm_set_in_universal_class" (v_universe_lemma_set_to_in_v ());
+
 (* -------------------------------------------------------------------------- *)
 (* 5. General Grothendieck Universe Introduction & Projection Helpers         *)
 (*    (Applicable to any class expression U : Class.Expression)               *)
@@ -7537,7 +7542,7 @@ val (
     val e_c1 = EInject (CHSingleton eEmptySet)
     val e_c2 = EInject (CHSingleton e_c1)
     val th_emp_in_V =
-      MP th_emp_set (inst (lo_class eEmptySet) (v_universe_lemma_set_to_in_v ()))
+      MP th_emp_set (inst (lo_class eEmptySet) thm_set_in_universal_class)
     val th_c1_in_V =
       and_elim1_I
         (MP (AndR (v_universe_lemma_6_pairful ()) th_emp_in_V)
@@ -7747,7 +7752,7 @@ val (
     val th_tcik_x_set = in_to_set ctx ctK th_tcik_in_K
     val th_tcik_x_in_V =
       MP th_tcik_x_set
-         (Weak c_xK_tci (inst (lo_class ctx) (v_universe_lemma_set_to_in_v ())))
+         (Weak c_xK_tci (inst (lo_class ctx) thm_set_in_universal_class))
     val th_tcik_x_in_W =
       MP th_tcik_x_in_V (Weak (ctx1 fm_x_in_K) (inst (lo_class ctx) th_tci_V_sub_W_unf))
     val th_tcik_K_imp_A =
@@ -7809,7 +7814,7 @@ val (
     val th_xx_id = Ident Fau fm_x_in_x
     val th_xx_set = in_to_set ctx ctx th_xx_id
     val th_xx_in_V =
-      MP th_xx_set (Weak c_xx (inst (lo_class ctx) (v_universe_lemma_set_to_in_v ())))
+      MP th_xx_set (Weak c_xx (inst (lo_class ctx) thm_set_in_universal_class))
     val th_xx_in_W =
       MP th_xx_in_V (Weak c_xx (inst (lo_class ctx) th_V_sub_Wirr_unf))
     val th_xx_neg =
@@ -7830,7 +7835,7 @@ val (
     val c_V_set = ctx1 (Set eSets)
     val th_V_in_V =
       MP (Ident Fau (Set eSets))
-         (Weak c_V_set (inst (lo_class eSets) (v_universe_lemma_set_to_in_v ())))
+         (Weak c_V_set (inst (lo_class eSets) thm_set_in_universal_class))
     val th_not_V_in_V = Weak c_V_set (inst (lo_class eSets) th_not_in_self)
     val th_V_bot = MP th_V_in_V (MP th_not_V_in_V (A9 c_V_set (In eSets eSets)))
     val th_V_proper =
@@ -7853,7 +7858,7 @@ val (
              (Weak c_x_V (inst (lo_class ctx) (v_universe_lemma_in_v_to_set ())))
         val th_ux_set = MP th_x_set (Weak c_x_V (inst (lo_class ctx) thm_union_set_from_tarski))
         val th_ux_in_V =
-          MP th_ux_set (Weak c_x_V (inst (lo_class e_union_x) (v_universe_lemma_set_to_in_v ())))
+          MP th_ux_set (Weak c_x_V (inst (lo_class e_union_x) thm_set_in_universal_class))
         val th_V_union_closed = close_forall vx th_ux_in_V
         (* forall a, (a in V) -> ((a u {a}) in V) *)
         val fm_a_in_V = In cta eSets
@@ -7962,7 +7967,7 @@ val (
         val th_ySV_V_le_y = and_elim2_I (and_elim2_I th_ySV_unf)
         val th_ySV_in_V =
           MP th_ySV_set
-             (Weak c_ySV (inst (lo_class cty) (v_universe_lemma_set_to_in_v ())))
+             (Weak c_ySV (inst (lo_class cty) thm_set_in_universal_class))
         val th_cl_yV = inst (lo_class eSets) (inst (lo_class cty) (Thm.CardLessDef vA vB))
         val th_ySV_lt_V = MP th_ySV_in_V (Weak c_ySV (inst (lo_class cty) thm_set_less_than_universal_class))
         val th_ySV_not_V_le_y = def_to_elim (Weak c_ySV th_cl_yV) th_ySV_lt_V
@@ -8052,7 +8057,7 @@ val (
         val c_P = ctx1 (Set ctP)
         val th_in_V =
           MP (Ident Fau (Set ctP))
-             (Weak c_P (inst (lo_class ctP) (v_universe_lemma_set_to_in_v ())))
+             (Weak c_P (inst (lo_class ctP) thm_set_in_universal_class))
         val th_sng_in_V =
           and_elim1_I
             (MP (AndR (Weak c_P (v_universe_lemma_6_pairful ())) th_in_V)

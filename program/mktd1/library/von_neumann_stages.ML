@@ -60,7 +60,7 @@ in
   fun into sub m = subE (lift (gl_of m) sub) m
   fun setInV s =
     let val t = valOf (setPart (concl s))
-    in bwd (elem def_universal_class_cert [] t) (andI s (lift (gl_of s) (A13 (cx [])))) end
+    in use (allE (EqSubst.freshen thm_set_in_universal_class) [t]) s end
   val properDef = Thm.ProperClassDef (DefGen.fresh_lvar ())
   fun hereditary sub setY =
     let val (A,Y) = dest_sub (concl sub)

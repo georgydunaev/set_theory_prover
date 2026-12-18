@@ -149,7 +149,7 @@ in
               val (i,outer) = dest_in (concl inner)
               val novel = andE2 (andE1 (stepAt mo))
               val onO = onOf mo
-              val inB = belowIntro r (bwd (elem def_universal_class_cert [] i) (andI (in_set inner) (at (A13 (cx [])) inner))) inner onO
+              val inB = belowIntro r (use (allE (EqSubst.freshen thm_set_in_universal_class) [i]) (in_set inner)) inner onO
               val moved = rw same (In (app F outer) (below (eRestrict (F,outer)) eSets)) inB
             in botE (negE novel moved) C end
           fun cancel u v mu mv same =

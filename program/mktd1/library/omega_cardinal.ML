@@ -218,7 +218,7 @@ local
       val th_v_sub_k = mp (EpsIndAx eK) th_pk_sub_k
       val gl = [In a on]
       val th_a_set = in_set (hyp gl (In a on))
-      val th_a_v = bwd (elem def_universal_class_cert [] a) (andI th_a_set (A13 (cx gl)))
+      val th_a_v = use (allE (EqSubst.freshen thm_set_in_universal_class) [a]) th_a_set
       val th_a_k = fwd (k_at a) (subE (lift gl th_v_sub_k) th_a_v)
     in
       allI va (impI (mp (andE2 th_a_k) (hyp gl (In a on))))

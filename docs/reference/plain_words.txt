@@ -102,6 +102,9 @@ The empty set ∅ is the class with no elements.
 @ def_universal_class
 V is the class of all sets.
 
+@ thm_set_in_universal_class
+Every set is a member of the universal class V: if x is a set, then x is in V.
+
 @ def_subclass
 X is a subclass of Y when every element of X is an element of Y.
 
