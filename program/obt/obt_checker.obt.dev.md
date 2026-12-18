@@ -10,8 +10,8 @@ texts with errors.
 
 The data (`Tm` and `Arg`, `Premise`, `Rule`, `Block`, as the datatypes of `obt_checker.ML`), truth
 values, names, and on terms `occurs`, `same` and `subst`; numbers and characters, and `tokenize`
-(tokens `Word`, `Num`, `Mark` with line numbers, or an error as `Result`). The reader, matching,
-computation and the checks are still to be written (#8453).
+(tokens `Word`, `Num`, `Mark` with line numbers, or an error as `Result`); and `read`, the blocks of
+a text or its error message. Matching, computation and the checks are still to be written (#8453).
 
 ## Choices
 
@@ -31,3 +31,12 @@ computation and the checks are still to be written (#8453).
   pair of different forms has its own rule.
 - `tokenize` is one chain of `ite` over the first character, in the order of the cases of
   `tokenize` in `obt_checker.ML`; marks of several characters are tried before marks of one.
+- The reader passes on: each function of `read` in `obt_checker.ML` takes the tokens and a
+  function `k`, and gives what it has read and the tokens after it to `k`, where `obt_checker.ML`
+  changes a reference. `val x = f () ... ` becomes `(f ... (x. ts1. ...))`, so the steps, and with
+  them the error messages, come in the same order. A check that raises an error after reading
+  (`distinctNames`, the order of sections) is a constant `...Then` with the rest as an argument.
+- The words and messages of the reader are abbreviations (`abbrevTerm tColon ...`) with the text in
+  a comment, so that the rules can be read.
+- Numbers are compared by their rules (`eqNat`, `lt`), one `succ` at a time; this is what makes the
+  extracted tokenizer slow on large files. A typed translation (step 5 of the plan) removes it.

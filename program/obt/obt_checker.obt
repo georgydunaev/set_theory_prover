@@ -480,3 +480,676 @@ Const tokenize (text : (List Nat)) |- (tokenize text) : (Result (List (Prod Toke
       |- (wordToken n (pair (List Nat) (List Nat) w rest))
          =COMP= (emit (ite Token (allDigits w) (tnum (digitsValue 0 w)) (tword w)) n (go n rest)) : (Result (List (Prod Token Nat))) ;
 End ;
+
+# ==== reading ====
+
+# The words and messages of the reader: each is the list of the codes of the text in its comment.
+# (
+abbrevTerm tLparen : (List Nat) := (cons Nat 40 (nil Nat)) ;
+# )
+abbrevTerm tRparen : (List Nat) := (cons Nat 41 (nil Nat)) ;
+# :
+abbrevTerm tColon : (List Nat) := (cons Nat 58 (nil Nat)) ;
+# .
+abbrevTerm tDot : (List Nat) := (cons Nat 46 (nil Nat)) ;
+# ;
+abbrevTerm tSemi : (List Nat) := (cons Nat 59 (nil Nat)) ;
+# |-
+abbrevTerm tTurnstile : (List Nat) := (cons Nat 124 (cons Nat 45 (nil Nat))) ;
+# =COMP=
+abbrevTerm tComp : (List Nat) := (cons Nat 61 (cons Nat 67 (cons Nat 79 (cons Nat 77 (cons Nat 80 (cons Nat 61 (nil Nat))))))) ;
+# :=
+abbrevTerm tDefine : (List Nat) := (cons Nat 58 (cons Nat 61 (nil Nat))) ;
+# ->
+abbrevTerm tArrow : (List Nat) := (cons Nat 45 (cons Nat 62 (nil Nat))) ;
+# =>
+abbrevTerm tDArrow : (List Nat) := (cons Nat 61 (cons Nat 62 (nil Nat))) ;
+# *
+abbrevTerm tStar : (List Nat) := (cons Nat 42 (nil Nat)) ;
+# Type
+abbrevTerm wType : (List Nat) := (cons Nat 84 (cons Nat 121 (cons Nat 112 (cons Nat 101 (nil Nat))))) ;
+# Const
+abbrevTerm wConst : (List Nat) := (cons Nat 67 (cons Nat 111 (cons Nat 110 (cons Nat 115 (cons Nat 116 (nil Nat)))))) ;
+# Schema
+abbrevTerm wSchema : (List Nat) := (cons Nat 83 (cons Nat 99 (cons Nat 104 (cons Nat 101 (cons Nat 109 (cons Nat 97 (nil Nat))))))) ;
+# Axm
+abbrevTerm wAxm : (List Nat) := (cons Nat 65 (cons Nat 120 (cons Nat 109 (nil Nat)))) ;
+# Thm
+abbrevTerm wThm : (List Nat) := (cons Nat 84 (cons Nat 104 (cons Nat 109 (nil Nat)))) ;
+# End
+abbrevTerm wEnd : (List Nat) := (cons Nat 69 (cons Nat 110 (cons Nat 100 (nil Nat)))) ;
+# and
+abbrevTerm wAnd : (List Nat) := (cons Nat 97 (cons Nat 110 (cons Nat 100 (nil Nat)))) ;
+# Formation
+abbrevTerm wFormation : (List Nat) := (cons Nat 70 (cons Nat 111 (cons Nat 114 (cons Nat 109 (cons Nat 97 (cons Nat 116 (cons Nat 105 (cons Nat 111 (cons Nat 110 (nil Nat)))))))))) ;
+# Introduction
+abbrevTerm wIntroduction : (List Nat) := (cons Nat 73 (cons Nat 110 (cons Nat 116 (cons Nat 114 (cons Nat 111 (cons Nat 100 (cons Nat 117 (cons Nat 99 (cons Nat 116 (cons Nat 105 (cons Nat 111 (cons Nat 110 (nil Nat))))))))))))) ;
+# Elimination
+abbrevTerm wElimination : (List Nat) := (cons Nat 69 (cons Nat 108 (cons Nat 105 (cons Nat 109 (cons Nat 105 (cons Nat 110 (cons Nat 97 (cons Nat 116 (cons Nat 105 (cons Nat 111 (cons Nat 110 (nil Nat)))))))))))) ;
+# Computation
+abbrevTerm wComputation : (List Nat) := (cons Nat 67 (cons Nat 111 (cons Nat 109 (cons Nat 112 (cons Nat 117 (cons Nat 116 (cons Nat 97 (cons Nat 116 (cons Nat 105 (cons Nat 111 (cons Nat 110 (nil Nat)))))))))))) ;
+# Uniqueness
+abbrevTerm wUniqueness : (List Nat) := (cons Nat 85 (cons Nat 110 (cons Nat 105 (cons Nat 113 (cons Nat 117 (cons Nat 101 (cons Nat 110 (cons Nat 101 (cons Nat 115 (cons Nat 115 (nil Nat))))))))))) ;
+# abbrevType
+abbrevTerm wAbbrevType : (List Nat) := (cons Nat 97 (cons Nat 98 (cons Nat 98 (cons Nat 114 (cons Nat 101 (cons Nat 118 (cons Nat 84 (cons Nat 121 (cons Nat 112 (cons Nat 101 (nil Nat))))))))))) ;
+# abbrevFm
+abbrevTerm wAbbrevFm : (List Nat) := (cons Nat 97 (cons Nat 98 (cons Nat 98 (cons Nat 114 (cons Nat 101 (cons Nat 118 (cons Nat 70 (cons Nat 109 (nil Nat))))))))) ;
+# abbrevTerm
+abbrevTerm wAbbrevTerm : (List Nat) := (cons Nat 97 (cons Nat 98 (cons Nat 98 (cons Nat 114 (cons Nat 101 (cons Nat 118 (cons Nat 84 (cons Nat 101 (cons Nat 114 (cons Nat 109 (nil Nat))))))))))) ;
+# abbrevPrf
+abbrevTerm wAbbrevPrf : (List Nat) := (cons Nat 97 (cons Nat 98 (cons Nat 98 (cons Nat 114 (cons Nat 101 (cons Nat 118 (cons Nat 80 (cons Nat 114 (cons Nat 102 (nil Nat)))))))))) ;
+# 0
+abbrevTerm wZero : (List Nat) := (cons Nat 48 (nil Nat)) ;
+# succ
+abbrevTerm wSucc : (List Nat) := (cons Nat 115 (cons Nat 117 (cons Nat 99 (cons Nat 99 (nil Nat))))) ;
+# app
+abbrevTerm wApp : (List Nat) := (cons Nat 97 (cons Nat 112 (cons Nat 112 (nil Nat)))) ;
+# x%
+abbrevTerm wXPercent : (List Nat) := (cons Nat 120 (cons Nat 37 (nil Nat))) ;
+# line 
+abbrevTerm mLine : (List Nat) := (cons Nat 108 (cons Nat 105 (cons Nat 110 (cons Nat 101 (cons Nat 32 (nil Nat)))))) ;
+# : 
+abbrevTerm mColonSp : (List Nat) := (cons Nat 58 (cons Nat 32 (nil Nat))) ;
+# expected 
+abbrevTerm mExpected : (List Nat) := (cons Nat 101 (cons Nat 120 (cons Nat 112 (cons Nat 101 (cons Nat 99 (cons Nat 116 (cons Nat 101 (cons Nat 100 (cons Nat 32 (nil Nat)))))))))) ;
+# , found 
+abbrevTerm mFound : (List Nat) := (cons Nat 44 (cons Nat 32 (cons Nat 102 (cons Nat 111 (cons Nat 117 (cons Nat 110 (cons Nat 100 (cons Nat 32 (nil Nat))))))))) ;
+# the end
+abbrevTerm mTheEnd : (List Nat) := (cons Nat 116 (cons Nat 104 (cons Nat 101 (cons Nat 32 (cons Nat 101 (cons Nat 110 (cons Nat 100 (nil Nat)))))))) ;
+# a term
+abbrevTerm mATerm : (List Nat) := (cons Nat 97 (cons Nat 32 (cons Nat 116 (cons Nat 101 (cons Nat 114 (cons Nat 109 (nil Nat))))))) ;
+# a name
+abbrevTerm mAName : (List Nat) := (cons Nat 97 (cons Nat 32 (cons Nat 110 (cons Nat 97 (cons Nat 109 (cons Nat 101 (nil Nat))))))) ;
+# '
+abbrevTerm mQuote : (List Nat) := (cons Nat 39 (nil Nat)) ;
+# ' has 
+abbrevTerm mHas : (List Nat) := (cons Nat 39 (cons Nat 32 (cons Nat 104 (cons Nat 97 (cons Nat 115 (cons Nat 32 (nil Nat))))))) ;
+#  argument(s): write (
+abbrevTerm mWrite : (List Nat) := (cons Nat 32 (cons Nat 97 (cons Nat 114 (cons Nat 103 (cons Nat 117 (cons Nat 109 (cons Nat 101 (cons Nat 110 (cons Nat 116 (cons Nat 40 (cons Nat 115 (cons Nat 41 (cons Nat 58 (cons Nat 32 (cons Nat 119 (cons Nat 114 (cons Nat 105 (cons Nat 116 (cons Nat 101 (cons Nat 32 (cons Nat 40 (nil Nat)))))))))))))))))))))) ;
+#  ...)
+abbrevTerm mDots : (List Nat) := (cons Nat 32 (cons Nat 46 (cons Nat 46 (cons Nat 46 (cons Nat 41 (nil Nat)))))) ;
+# an argument without a bound name
+abbrevTerm mNoBound : (List Nat) := (cons Nat 97 (cons Nat 110 (cons Nat 32 (cons Nat 97 (cons Nat 114 (cons Nat 103 (cons Nat 117 (cons Nat 109 (cons Nat 101 (cons Nat 110 (cons Nat 116 (cons Nat 32 (cons Nat 119 (cons Nat 105 (cons Nat 116 (cons Nat 104 (cons Nat 111 (cons Nat 117 (cons Nat 116 (cons Nat 32 (cons Nat 97 (cons Nat 32 (cons Nat 98 (cons Nat 111 (cons Nat 117 (cons Nat 110 (cons Nat 100 (cons Nat 32 (cons Nat 110 (cons Nat 97 (cons Nat 109 (cons Nat 101 (nil Nat))))))))))))))))))))))))))))))))) ;
+#  argument(s) of 
+abbrevTerm mArgsOf : (List Nat) := (cons Nat 32 (cons Nat 97 (cons Nat 114 (cons Nat 103 (cons Nat 117 (cons Nat 109 (cons Nat 101 (cons Nat 110 (cons Nat 116 (cons Nat 40 (cons Nat 115 (cons Nat 41 (cons Nat 32 (cons Nat 111 (cons Nat 102 (cons Nat 32 (nil Nat))))))))))))))))) ;
+# ->, => or *
+abbrevTerm mArrows : (List Nat) := (cons Nat 45 (cons Nat 62 (cons Nat 44 (cons Nat 32 (cons Nat 61 (cons Nat 62 (cons Nat 32 (cons Nat 111 (cons Nat 114 (cons Nat 32 (cons Nat 42 (nil Nat)))))))))))) ;
+# the variable
+abbrevTerm mTheVariable : (List Nat) := (cons Nat 116 (cons Nat 104 (cons Nat 101 (cons Nat 32 (cons Nat 118 (cons Nat 97 (cons Nat 114 (cons Nat 105 (cons Nat 97 (cons Nat 98 (cons Nat 108 (cons Nat 101 (nil Nat))))))))))))) ;
+#  
+abbrevTerm mSpace : (List Nat) := (cons Nat 32 (nil Nat)) ;
+#  is declared twice
+abbrevTerm mTwice : (List Nat) := (cons Nat 32 (cons Nat 105 (cons Nat 115 (cons Nat 32 (cons Nat 100 (cons Nat 101 (cons Nat 99 (cons Nat 108 (cons Nat 97 (cons Nat 114 (cons Nat 101 (cons Nat 100 (cons Nat 32 (cons Nat 116 (cons Nat 119 (cons Nat 105 (cons Nat 99 (cons Nat 101 (nil Nat))))))))))))))))))) ;
+# , 
+abbrevTerm mComma : (List Nat) := (cons Nat 44 (cons Nat 32 (nil Nat))) ;
+# expected t : A, not an equation
+abbrevTerm mNotEquation : (List Nat) := (cons Nat 101 (cons Nat 120 (cons Nat 112 (cons Nat 101 (cons Nat 99 (cons Nat 116 (cons Nat 101 (cons Nat 100 (cons Nat 32 (cons Nat 116 (cons Nat 32 (cons Nat 58 (cons Nat 32 (cons Nat 65 (cons Nat 44 (cons Nat 32 (cons Nat 110 (cons Nat 111 (cons Nat 116 (cons Nat 32 (cons Nat 97 (cons Nat 110 (cons Nat 32 (cons Nat 101 (cons Nat 113 (cons Nat 117 (cons Nat 97 (cons Nat 116 (cons Nat 105 (cons Nat 111 (cons Nat 110 (nil Nat)))))))))))))))))))))))))))))))) ;
+# expected an equation, t = u : A
+abbrevTerm mNotTyping : (List Nat) := (cons Nat 101 (cons Nat 120 (cons Nat 112 (cons Nat 101 (cons Nat 99 (cons Nat 116 (cons Nat 101 (cons Nat 100 (cons Nat 32 (cons Nat 97 (cons Nat 110 (cons Nat 32 (cons Nat 101 (cons Nat 113 (cons Nat 117 (cons Nat 97 (cons Nat 116 (cons Nat 105 (cons Nat 111 (cons Nat 110 (cons Nat 44 (cons Nat 32 (cons Nat 116 (cons Nat 32 (cons Nat 61 (cons Nat 32 (cons Nat 117 (cons Nat 32 (cons Nat 58 (cons Nat 32 (cons Nat 65 (nil Nat)))))))))))))))))))))))))))))))) ;
+# : expected the typing rule t : A, not an equation
+abbrevTerm mTyping : (List Nat) := (cons Nat 58 (cons Nat 32 (cons Nat 101 (cons Nat 120 (cons Nat 112 (cons Nat 101 (cons Nat 99 (cons Nat 116 (cons Nat 101 (cons Nat 100 (cons Nat 32 (cons Nat 116 (cons Nat 104 (cons Nat 101 (cons Nat 32 (cons Nat 116 (cons Nat 121 (cons Nat 112 (cons Nat 105 (cons Nat 110 (cons Nat 103 (cons Nat 32 (cons Nat 114 (cons Nat 117 (cons Nat 108 (cons Nat 101 (cons Nat 32 (cons Nat 116 (cons Nat 32 (cons Nat 58 (cons Nat 32 (cons Nat 65 (cons Nat 44 (cons Nat 32 (cons Nat 110 (cons Nat 111 (cons Nat 116 (cons Nat 32 (cons Nat 97 (cons Nat 110 (cons Nat 32 (cons Nat 101 (cons Nat 113 (cons Nat 117 (cons Nat 97 (cons Nat 116 (cons Nat 105 (cons Nat 111 (cons Nat 110 (nil Nat)))))))))))))))))))))))))))))))))))))))))))))))))) ;
+# , Computation: expected an equation, t = u : A
+abbrevTerm mComputation : (List Nat) := (cons Nat 44 (cons Nat 32 (cons Nat 67 (cons Nat 111 (cons Nat 109 (cons Nat 112 (cons Nat 117 (cons Nat 116 (cons Nat 97 (cons Nat 116 (cons Nat 105 (cons Nat 111 (cons Nat 110 (cons Nat 58 (cons Nat 32 (cons Nat 101 (cons Nat 120 (cons Nat 112 (cons Nat 101 (cons Nat 99 (cons Nat 116 (cons Nat 101 (cons Nat 100 (cons Nat 32 (cons Nat 97 (cons Nat 110 (cons Nat 32 (cons Nat 101 (cons Nat 113 (cons Nat 117 (cons Nat 97 (cons Nat 116 (cons Nat 105 (cons Nat 111 (cons Nat 110 (cons Nat 44 (cons Nat 32 (cons Nat 116 (cons Nat 32 (cons Nat 61 (cons Nat 32 (cons Nat 117 (cons Nat 32 (cons Nat 58 (cons Nat 32 (cons Nat 65 (nil Nat))))))))))))))))))))))))))))))))))))))))))))))) ;
+# a parameter, ( NAME : ... )
+abbrevTerm mAParameter : (List Nat) := (cons Nat 97 (cons Nat 32 (cons Nat 112 (cons Nat 97 (cons Nat 114 (cons Nat 97 (cons Nat 109 (cons Nat 101 (cons Nat 116 (cons Nat 101 (cons Nat 114 (cons Nat 44 (cons Nat 32 (cons Nat 40 (cons Nat 32 (cons Nat 78 (cons Nat 65 (cons Nat 77 (cons Nat 69 (cons Nat 32 (cons Nat 58 (cons Nat 32 (cons Nat 46 (cons Nat 46 (cons Nat 46 (cons Nat 32 (cons Nat 41 (nil Nat)))))))))))))))))))))))))))) ;
+# Type, Const, Axm, Schema, Thm or an abbreviation
+abbrevTerm mBlockKinds : (List Nat) := (cons Nat 84 (cons Nat 121 (cons Nat 112 (cons Nat 101 (cons Nat 44 (cons Nat 32 (cons Nat 67 (cons Nat 111 (cons Nat 110 (cons Nat 115 (cons Nat 116 (cons Nat 44 (cons Nat 32 (cons Nat 65 (cons Nat 120 (cons Nat 109 (cons Nat 44 (cons Nat 32 (cons Nat 83 (cons Nat 99 (cons Nat 104 (cons Nat 101 (cons Nat 109 (cons Nat 97 (cons Nat 44 (cons Nat 32 (cons Nat 84 (cons Nat 104 (cons Nat 109 (cons Nat 32 (cons Nat 111 (cons Nat 114 (cons Nat 32 (cons Nat 97 (cons Nat 110 (cons Nat 32 (cons Nat 97 (cons Nat 98 (cons Nat 98 (cons Nat 114 (cons Nat 101 (cons Nat 118 (cons Nat 105 (cons Nat 97 (cons Nat 116 (cons Nat 105 (cons Nat 111 (cons Nat 110 (nil Nat))))))))))))))))))))))))))))))))))))))))))))))))) ;
+
+# Names of obt_checker.ML: the bound names, the premises with their numbers of arguments, and the
+# names that take no arguments of their own (theorems)
+Type Names
+  Formation
+    Names : type ;
+  Introduction
+    (vars : (List (List Nat))) (metas : (List (Prod (List Nat) Nat))) (theorems : (List (List Nat))) |- (names vars metas theorems) : Names ;
+End ;
+
+Const varsOf (nm : Names) |- (varsOf nm) : (List (List Nat)) ;
+  Computation
+    (v : (List (List Nat))) (m : (List (Prod (List Nat) Nat))) (t : (List (List Nat))) |- (varsOf (names v m t)) =COMP= v : (List (List Nat)) ;
+End ;
+
+Const metasOf (nm : Names) |- (metasOf nm) : (List (Prod (List Nat) Nat)) ;
+  Computation
+    (v : (List (List Nat))) (m : (List (Prod (List Nat) Nat))) (t : (List (List Nat))) |- (metasOf (names v m t)) =COMP= m : (List (Prod (List Nat) Nat)) ;
+End ;
+
+Const theoremsOf (nm : Names) |- (theoremsOf nm) : (List (List Nat)) ;
+  Computation
+    (v : (List (List Nat))) (m : (List (Prod (List Nat) Nat))) (t : (List (List Nat))) |- (theoremsOf (names v m t)) =COMP= t : (List (List Nat)) ;
+End ;
+
+# bind in obt_checker.ML
+Const bindVars (xs : (List (List Nat))) (nm : Names) |- (bindVars xs nm) : Names ;
+  Computation
+    (xs : (List (List Nat))) (v : (List (List Nat))) (m : (List (Prod (List Nat) Nat))) (t : (List (List Nat))) |- (bindVars xs (names v m t)) =COMP= (names (append (List Nat) xs v) m t) : Names ;
+End ;
+
+Const addMeta (x : (List Nat)) (n : Nat) (nm : Names) |- (addMeta x n nm) : Names ;
+  Computation
+    (x : (List Nat)) (n : Nat) (v : (List (List Nat))) (m : (List (Prod (List Nat) Nat))) (t : (List (List Nat)))
+      |- (addMeta x n (names v m t)) =COMP= (names v (cons (Prod (List Nat) Nat) (pair (List Nat) Nat x n) m) t) : Names ;
+End ;
+
+# the number of arguments of the premise w, the first of that name
+Const findMeta (w : (List Nat)) (ms : (List (Prod (List Nat) Nat))) |- (findMeta w ms) : (Option Nat) ;
+  Computation
+    (w : (List Nat)) |- (findMeta w (nil (Prod (List Nat) Nat))) =COMP= (none Nat) : (Option Nat) ;
+    (w : (List Nat)) (x : (List Nat)) (n : Nat) (ms : (List (Prod (List Nat) Nat)))
+      |- (findMeta w (cons (Prod (List Nat) Nat) (pair (List Nat) Nat x n) ms)) =COMP= (ite (Option Nat) (eqName w x) (some Nat n) (findMeta w ms)) : (Option Nat) ;
+End ;
+
+Const isNoneTok (o : (Option Token)) |- (isNoneTok o) : Bool ;
+  Computation
+    (isNoneTok (none Token)) =COMP= true : Bool ;
+    (t : Token) |- (isNoneTok (some Token t)) =COMP= false : Bool ;
+End ;
+
+# the token is Mark m
+Const isMark (o : (Option Token)) (m : (List Nat)) |- (isMark o m) : Bool ;
+  Computation
+    (m : (List Nat)) |- (isMark (none Token) m) =COMP= false : Bool ;
+    (w : (List Nat)) (m : (List Nat)) |- (isMark (some Token (tword w)) m) =COMP= false : Bool ;
+    (n : Nat) (m : (List Nat)) |- (isMark (some Token (tnum n)) m) =COMP= false : Bool ;
+    (x : (List Nat)) (m : (List Nat)) |- (isMark (some Token (tmark x)) m) =COMP= (eqName x m) : Bool ;
+End ;
+
+# the token is Word w
+Const isWord (o : (Option Token)) (w : (List Nat)) |- (isWord o w) : Bool ;
+  Computation
+    (w : (List Nat)) |- (isWord (none Token) w) =COMP= false : Bool ;
+    (x : (List Nat)) (w : (List Nat)) |- (isWord (some Token (tword x)) w) =COMP= (eqName x w) : Bool ;
+    (n : Nat) (w : (List Nat)) |- (isWord (some Token (tnum n)) w) =COMP= false : Bool ;
+    (x : (List Nat)) (w : (List Nat)) |- (isWord (some Token (tmark x)) w) =COMP= false : Bool ;
+End ;
+
+Const isAnyWord (o : (Option Token)) |- (isAnyWord o) : Bool ;
+  Computation
+    (isAnyWord (none Token)) =COMP= false : Bool ;
+    (x : (List Nat)) |- (isAnyWord (some Token (tword x))) =COMP= true : Bool ;
+    (n : Nat) |- (isAnyWord (some Token (tnum n))) =COMP= false : Bool ;
+    (x : (List Nat)) |- (isAnyWord (some Token (tmark x))) =COMP= false : Bool ;
+End ;
+
+Const isNum (o : (Option Token)) |- (isNum o) : Bool ;
+  Computation
+    (isNum (none Token)) =COMP= false : Bool ;
+    (x : (List Nat)) |- (isNum (some Token (tword x))) =COMP= false : Bool ;
+    (n : Nat) |- (isNum (some Token (tnum n))) =COMP= true : Bool ;
+    (x : (List Nat)) |- (isNum (some Token (tmark x))) =COMP= false : Bool ;
+End ;
+
+# the name of a Word, and nil for other tokens
+Const wordOf (o : (Option Token)) |- (wordOf o) : (List Nat) ;
+  Computation
+    (wordOf (none Token)) =COMP= (nil Nat) : (List Nat) ;
+    (x : (List Nat)) |- (wordOf (some Token (tword x))) =COMP= x : (List Nat) ;
+    (n : Nat) |- (wordOf (some Token (tnum n))) =COMP= (nil Nat) : (List Nat) ;
+    (x : (List Nat)) |- (wordOf (some Token (tmark x))) =COMP= (nil Nat) : (List Nat) ;
+End ;
+
+# the number of a Num, and 0 for other tokens
+Const numOf (o : (Option Token)) |- (numOf o) : Nat ;
+  Computation
+    (numOf (none Token)) =COMP= 0 : Nat ;
+    (x : (List Nat)) |- (numOf (some Token (tword x))) =COMP= 0 : Nat ;
+    (n : Nat) |- (numOf (some Token (tnum n))) =COMP= n : Nat ;
+    (x : (List Nat)) |- (numOf (some Token (tmark x))) =COMP= 0 : Nat ;
+End ;
+
+# text' in obt_checker.ML: a token as the file writes it
+Const shown (o : (Option Token)) |- (shown o) : (List Nat) ;
+  Computation
+    (shown (none Token)) =COMP= mTheEnd : (List Nat) ;
+    (x : (List Nat)) |- (shown (some Token (tword x))) =COMP= x : (List Nat) ;
+    (n : Nat) |- (shown (some Token (tnum n))) =COMP= (decimal n) : (List Nat) ;
+    (x : (List Nat)) |- (shown (some Token (tmark x))) =COMP= x : (List Nat) ;
+End ;
+
+# the next token
+Const peek (ts : (List (Prod Token Nat))) |- (peek ts) : (Option Token) ;
+  Computation
+    (peek (nil (Prod Token Nat))) =COMP= (none Token) : (Option Token) ;
+    (t : Token) (n : Nat) (rest : (List (Prod Token Nat))) |- (peek (cons (Prod Token Nat) (pair Token Nat t n) rest)) =COMP= (some Token t) : (Option Token) ;
+End ;
+
+# the token after k others
+Const at (k : Nat) (ts : (List (Prod Token Nat))) |- (at k ts) : (Option Token) ;
+  Computation
+    (k : Nat) |- (at k (nil (Prod Token Nat))) =COMP= (none Token) : (Option Token) ;
+    (p : (Prod Token Nat)) (rest : (List (Prod Token Nat))) |- (at 0 (cons (Prod Token Nat) p rest)) =COMP= (peek (cons (Prod Token Nat) p rest)) : (Option Token) ;
+    (k : Nat) (p : (Prod Token Nat)) (rest : (List (Prod Token Nat))) |- (at (succ k) (cons (Prod Token Nat) p rest)) =COMP= (at k rest) : (Option Token) ;
+End ;
+
+# advance in obt_checker.ML
+Const adv (ts : (List (Prod Token Nat))) |- (adv ts) : (List (Prod Token Nat)) ;
+  Computation
+    (adv (nil (Prod Token Nat))) =COMP= (nil (Prod Token Nat)) : (List (Prod Token Nat)) ;
+    (p : (Prod Token Nat)) (rest : (List (Prod Token Nat))) |- (adv (cons (Prod Token Nat) p rest)) =COMP= rest : (List (Prod Token Nat)) ;
+End ;
+
+# "line n: " before the next token, as fail in obt_checker.ML
+Const linePrefix (ts : (List (Prod Token Nat))) |- (linePrefix ts) : (List Nat) ;
+  Computation
+    (linePrefix (nil (Prod Token Nat))) =COMP= (nil Nat) : (List Nat) ;
+    (t : Token) (n : Nat) (rest : (List (Prod Token Nat))) |- (linePrefix (cons (Prod Token Nat) (pair Token Nat t n) rest)) =COMP= (append Nat mLine (append Nat (decimal n) mColonSp)) : (List Nat) ;
+End ;
+
+Const fail (what : (List Nat)) (ts : (List (Prod Token Nat))) |- (fail what ts) : (Result (List Block)) ;
+  Computation
+    (what : (List Nat)) (ts : (List (Prod Token Nat))) |- (fail what ts) =COMP= (err (List Block) (append Nat (linePrefix ts) (append Nat mExpected (append Nat what (append Nat mFound (shown (peek ts))))))) : (Result (List Block)) ;
+End ;
+
+Const failWith (message : (List Nat)) |- (failWith message) : (Result (List Block)) ;
+  Computation
+    (message : (List Nat)) |- (failWith message) =COMP= (err (List Block) message) : (Result (List Block)) ;
+End ;
+
+# mark and keyword in obt_checker.ML: the next token is Mark m (Word w), and k goes on after it
+Const expectMark (m : (List Nat)) (ts : (List (Prod Token Nat))) (k (a1 : (List (Prod Token Nat))) : (Result (List Block))) |- (expectMark m ts (y1. (k y1))) : (Result (List Block)) ;
+  Computation
+    (m : (List Nat)) (ts : (List (Prod Token Nat))) (k (a1 : (List (Prod Token Nat))) : (Result (List Block))) |- (expectMark m ts (y1. (k y1))) =COMP= (ite (Result (List Block)) (isMark (peek ts) m) (k (adv ts)) (fail m ts)) : (Result (List Block)) ;
+End ;
+
+Const expectWord (w : (List Nat)) (ts : (List (Prod Token Nat))) (k (a1 : (List (Prod Token Nat))) : (Result (List Block))) |- (expectWord w ts (y1. (k y1))) : (Result (List Block)) ;
+  Computation
+    (w : (List Nat)) (ts : (List (Prod Token Nat))) (k (a1 : (List (Prod Token Nat))) : (Result (List Block))) |- (expectWord w ts (y1. (k y1))) =COMP= (ite (Result (List Block)) (isWord (peek ts) w) (k (adv ts)) (fail w ts)) : (Result (List Block)) ;
+End ;
+
+Const rdName (ts : (List (Prod Token Nat))) (k (a1 : (List Nat)) (a2 : (List (Prod Token Nat))) : (Result (List Block))) |- (rdName ts (y1. y2. (k y1 y2))) : (Result (List Block)) ;
+  Computation
+    (ts : (List (Prod Token Nat))) (k (a1 : (List Nat)) (a2 : (List (Prod Token Nat))) : (Result (List Block))) |- (rdName ts (y1. y2. (k y1 y2))) =COMP= (ite (Result (List Block)) (isAnyWord (peek ts)) (k (wordOf (peek ts)) (adv ts)) (fail mAName ts)) : (Result (List Block)) ;
+End ;
+
+# distinctNames in obt_checker.ML: the first name that comes again later
+Const firstTwice (xs : (List (List Nat))) |- (firstTwice xs) : (Option (List Nat)) ;
+  Computation
+    (firstTwice (nil (List Nat))) =COMP= (none (List Nat)) : (Option (List Nat)) ;
+    (x : (List Nat)) (xs : (List (List Nat))) |- (firstTwice (cons (List Nat) x xs)) =COMP= (ite (Option (List Nat)) (isIn x xs) (some (List Nat) x) (firstTwice xs)) : (Option (List Nat)) ;
+End ;
+
+# r, if no name comes twice
+Const distinctThen (what : (List Nat)) (o : (Option (List Nat))) (r : (Result (List Block))) |- (distinctThen what o r) : (Result (List Block)) ;
+  Computation
+    (what : (List Nat)) (r : (Result (List Block))) |- (distinctThen what (none (List Nat)) r) =COMP= r : (Result (List Block)) ;
+    (what : (List Nat)) (x : (List Nat)) (r : (Result (List Block))) |- (distinctThen what (some (List Nat) x) r) =COMP= (failWith (append Nat what (append Nat mSpace (append Nat x mTwice)))) : (Result (List Block)) ;
+End ;
+
+Const numeral (n : Nat) |- (numeral n) : Tm ;
+  Computation
+    (numeral 0) =COMP= (sym wZero (nil Arg)) : Tm ;
+    (n : Nat) |- (numeral (succ n)) =COMP= (sym wSucc (cons Arg (arg (nil (List Nat)) (numeral n)) (nil Arg))) : Tm ;
+End ;
+
+# f applied to the terms, one after the other
+Const applied (f : Tm) (ts : (List Tm)) |- (applied f ts) : Tm ;
+  Computation
+    (f : Tm) |- (applied f (nil Tm)) =COMP= f : Tm ;
+    (f : Tm) (a : Tm) (rest : (List Tm))
+      |- (applied f (cons Tm a rest)) =COMP= (applied (sym wApp (cons Arg (arg (nil (List Nat)) f) (cons Arg (arg (nil (List Nat)) a) (nil Arg)))) rest) : Tm ;
+End ;
+
+Const consOpt (t : Tm) (o : (Option (List Tm))) |- (consOpt t o) : (Option (List Tm)) ;
+  Computation
+    (t : Tm) |- (consOpt t (none (List Tm))) =COMP= (none (List Tm)) : (Option (List Tm)) ;
+    (t : Tm) (l : (List Tm)) |- (consOpt t (some (List Tm) l)) =COMP= (some (List Tm) (cons Tm t l)) : (Option (List Tm)) ;
+End ;
+
+# the terms of arguments that bind no name, or none
+Const plainArgs (as : (List Arg)) |- (plainArgs as) : (Option (List Tm)) ;
+  Computation
+    (plainArgs (nil Arg)) =COMP= (some (List Tm) (nil Tm)) : (Option (List Tm)) ;
+    (t : Tm) (rest : (List Arg)) |- (plainArgs (cons Arg (arg (nil (List Nat)) t) rest)) =COMP= (consOpt t (plainArgs rest)) : (Option (List Tm)) ;
+    (x : (List Nat)) (xs : (List (List Nat))) (t : Tm) (rest : (List Arg))
+      |- (plainArgs (cons Arg (arg (cons (List Nat) x xs) t) rest)) =COMP= (none (List Tm)) : (Option (List Tm)) ;
+End ;
+
+Const plainThen (o : (Option (List Tm))) (ts : (List (Prod Token Nat))) (k (a1 : (List Tm)) (a2 : (List (Prod Token Nat))) : (Result (List Block))) |- (plainThen o ts (y1. y2. (k y1 y2))) : (Result (List Block)) ;
+  Computation
+    (ts : (List (Prod Token Nat))) (k (a1 : (List Tm)) (a2 : (List (Prod Token Nat))) : (Result (List Block))) |- (plainThen (none (List Tm)) ts (y1. y2. (k y1 y2))) =COMP= (fail mNoBound ts) : (Result (List Block)) ;
+    (l : (List Tm)) (ts : (List (Prod Token Nat))) (k (a1 : (List Tm)) (a2 : (List (Prod Token Nat))) : (Result (List Block))) |- (plainThen (some (List Tm) l) ts (y1. y2. (k y1 y2))) =COMP= (k l ts) : (Result (List Block)) ;
+End ;
+
+Const takeL (A : type) (n : Nat) (l : (List A)) |- (takeL A n l) : (List A) ;
+  Computation
+    (A : type) (l : (List A)) |- (takeL A 0 l) =COMP= (nil A) : (List A) ;
+    (A : type) (n : Nat) |- (takeL A (succ n) (nil A)) =COMP= (nil A) : (List A) ;
+    (A : type) (n : Nat) (h : A) (t : (List A)) |- (takeL A (succ n) (cons A h t)) =COMP= (cons A h (takeL A n t)) : (List A) ;
+End ;
+
+Const dropL (A : type) (n : Nat) (l : (List A)) |- (dropL A n l) : (List A) ;
+  Computation
+    (A : type) (l : (List A)) |- (dropL A 0 l) =COMP= l : (List A) ;
+    (A : type) (n : Nat) |- (dropL A (succ n) (nil A)) =COMP= (nil A) : (List A) ;
+    (A : type) (n : Nat) (h : A) (t : (List A)) |- (dropL A (succ n) (cons A h t)) =COMP= (dropL A n t) : (List A) ;
+End ;
+
+# x%1 ... x%n, from x%i on
+Const xNames (i : Nat) (n : Nat) |- (xNames i n) : (List (List Nat)) ;
+  Computation
+    (i : Nat) |- (xNames i 0) =COMP= (nil (List Nat)) : (List (List Nat)) ;
+    (i : Nat) (n : Nat) |- (xNames i (succ n)) =COMP= (cons (List Nat) (append Nat wXPercent (decimal i)) (xNames (succ i) n)) : (List (List Nat)) ;
+End ;
+
+Const toVarList (xs : (List (List Nat))) |- (toVarList xs) : (List Tm) ;
+  Computation
+    (toVarList (nil (List Nat))) =COMP= (nil Tm) : (List Tm) ;
+    (x : (List Nat)) (xs : (List (List Nat))) |- (toVarList (cons (List Nat) x xs)) =COMP= (cons Tm (var x) (toVarList xs)) : (List Tm) ;
+End ;
+
+Const isArrow (o : (Option Token)) |- (isArrow o) : Bool ;
+  Computation
+    (o : (Option Token)) |- (isArrow o) =COMP= (orb (isMark o tArrow) (orb (isMark o tDArrow) (isMark o tStar))) : Bool ;
+End ;
+
+# The reader of terms, as term ... inner in obt_checker.ML: each function reads from the tokens ts
+# and gives what it has read, with the tokens after it, to k.
+Const rdTerm (nm : Names) (ts : (List (Prod Token Nat))) (k (a1 : Tm) (a2 : (List (Prod Token Nat))) : (Result (List Block))) |- (rdTerm nm ts (y1. y2. (k y1 y2))) : (Result (List Block)) ;
+  and rdWord (nm : Names) (w : (List Nat)) (ts : (List (Prod Token Nat))) (k (a1 : Tm) (a2 : (List (Prod Token Nat))) : (Result (List Block))) |- (rdWord nm w ts (y1. y2. (k y1 y2))) : (Result (List Block)) ;
+  and wordMeta (w : (List Nat)) (o : (Option Nat)) (ts : (List (Prod Token Nat))) (k (a1 : Tm) (a2 : (List (Prod Token Nat))) : (Result (List Block))) |- (wordMeta w o ts (y1. y2. (k y1 y2))) : (Result (List Block)) ;
+  and rdArguments (nm : Names) (ts : (List (Prod Token Nat))) (k (a1 : (List Arg)) (a2 : (List (Prod Token Nat))) : (Result (List Block))) |- (rdArguments nm ts (y1. y2. (k y1 y2))) : (Result (List Block)) ;
+  and rdArgument (nm : Names) (ts : (List (Prod Token Nat))) (k (a1 : Arg) (a2 : (List (Prod Token Nat))) : (Result (List Block))) |- (rdArgument nm ts (y1. y2. (k y1 y2))) : (Result (List Block)) ;
+  and plainArg (nm : Names) (ts : (List (Prod Token Nat))) (k (a1 : Arg) (a2 : (List (Prod Token Nat))) : (Result (List Block))) |- (plainArg nm ts (y1. y2. (k y1 y2))) : (Result (List Block)) ;
+  and argMeta (nm : Names) (w : (List Nat)) (o : (Option Nat)) (ts : (List (Prod Token Nat))) (k (a1 : Arg) (a2 : (List (Prod Token Nat))) : (Result (List Block))) |- (argMeta nm w o ts (y1. y2. (k y1 y2))) : (Result (List Block)) ;
+  and rdAbstraction (nm : Names) (ts : (List (Prod Token Nat))) (k (a1 : Arg) (a2 : (List (Prod Token Nat))) : (Result (List Block))) |- (rdAbstraction nm ts (y1. y2. (k y1 y2))) : (Result (List Block)) ;
+  and absCons (x : (List Nat)) (a : Arg) (ts : (List (Prod Token Nat))) (k (a1 : Arg) (a2 : (List (Prod Token Nat))) : (Result (List Block))) |- (absCons x a ts (y1. y2. (k y1 y2))) : (Result (List Block)) ;
+  and rdOpenTerm (nm : Names) (ts : (List (Prod Token Nat))) (k (a1 : Tm) (a2 : (List (Prod Token Nat))) : (Result (List Block))) |- (rdOpenTerm nm ts (y1. y2. (k y1 y2))) : (Result (List Block)) ;
+  and rdInner (nm : Names) (ts : (List (Prod Token Nat))) (k (a1 : Tm) (a2 : (List (Prod Token Nat))) : (Result (List Block))) |- (rdInner nm ts (y1. y2. (k y1 y2))) : (Result (List Block)) ;
+  and rdFunction (nm : Names) (ts : (List (Prod Token Nat))) (k (a1 : Tm) (a2 : (List (Prod Token Nat))) : (Result (List Block))) |- (rdFunction nm ts (y1. y2. (k y1 y2))) : (Result (List Block)) ;
+  and innerWord (nm : Names) (w : (List Nat)) (ts : (List (Prod Token Nat))) (k (a1 : Tm) (a2 : (List (Prod Token Nat))) : (Result (List Block))) |- (innerWord nm w ts (y1. y2. (k y1 y2))) : (Result (List Block)) ;
+  and innerMeta (nm : Names) (w : (List Nat)) (o : (Option Nat)) (ts : (List (Prod Token Nat))) (k (a1 : Tm) (a2 : (List (Prod Token Nat))) : (Result (List Block))) |- (innerMeta nm w o ts (y1. y2. (k y1 y2))) : (Result (List Block)) ;
+  and rdForm (nm : Names) (w : (List Nat)) (ts : (List (Prod Token Nat))) (k (a1 : Tm) (a2 : (List (Prod Token Nat))) : (Result (List Block))) |- (rdForm nm w ts (y1. y2. (k y1 y2))) : (Result (List Block)) ;
+  Computation
+    (nm : Names) (ts : (List (Prod Token Nat))) (k (a1 : Tm) (a2 : (List (Prod Token Nat))) : (Result (List Block)))
+      |- (rdTerm nm ts (y1. y2. (k y1 y2)))
+         =COMP= (ite (Result (List Block)) (isNum (peek ts)) (k (numeral (numOf (peek ts))) (adv ts)) (ite (Result (List Block)) (isMark (peek ts) tLparen) (rdInner nm (adv ts) (t. ts1. (expectMark tRparen ts1 (ts2. (k t ts2))))) (ite (Result (List Block)) (isAnyWord (peek ts)) (rdWord nm (wordOf (peek ts)) (adv ts) (y1. y2. (k y1 y2))) (fail mATerm ts)))) : (Result (List Block)) ;
+    (nm : Names) (w : (List Nat)) (ts : (List (Prod Token Nat))) (k (a1 : Tm) (a2 : (List (Prod Token Nat))) : (Result (List Block)))
+      |- (rdWord nm w ts (y1. y2. (k y1 y2)))
+         =COMP= (ite (Result (List Block)) (isIn w (varsOf nm)) (k (var w) ts) (wordMeta w (findMeta w (metasOf nm)) ts (y1. y2. (k y1 y2)))) : (Result (List Block)) ;
+    (w : (List Nat)) (ts : (List (Prod Token Nat))) (k (a1 : Tm) (a2 : (List (Prod Token Nat))) : (Result (List Block)))
+      |- (wordMeta w (none Nat) ts (y1. y2. (k y1 y2)))
+         =COMP= (k (sym w (nil Arg)) ts) : (Result (List Block)) ;
+    (w : (List Nat)) (ts : (List (Prod Token Nat))) (k (a1 : Tm) (a2 : (List (Prod Token Nat))) : (Result (List Block)))
+      |- (wordMeta w (some Nat 0) ts (y1. y2. (k y1 y2)))
+         =COMP= (k (meta w (nil Tm)) ts) : (Result (List Block)) ;
+    (w : (List Nat)) (n : Nat) (ts : (List (Prod Token Nat))) (k (a1 : Tm) (a2 : (List (Prod Token Nat))) : (Result (List Block)))
+      |- (wordMeta w (some Nat (succ n)) ts (y1. y2. (k y1 y2)))
+         =COMP= (failWith (append Nat mQuote (append Nat w (append Nat mHas (append Nat (decimal (succ n)) (append Nat mWrite (append Nat w mDots))))))) : (Result (List Block)) ;
+    (nm : Names) (ts : (List (Prod Token Nat))) (k (a1 : (List Arg)) (a2 : (List (Prod Token Nat))) : (Result (List Block)))
+      |- (rdArguments nm ts (y1. y2. (k y1 y2)))
+         =COMP= (ite (Result (List Block)) (isMark (peek ts) tRparen) (k (nil Arg) ts) (rdArgument nm ts (a. ts1. (rdArguments nm ts1 (as. ts2. (k (cons Arg a as) ts2)))))) : (Result (List Block)) ;
+    (nm : Names) (ts : (List (Prod Token Nat))) (k (a1 : Arg) (a2 : (List (Prod Token Nat))) : (Result (List Block)))
+      |- (rdArgument nm ts (y1. y2. (k y1 y2)))
+         =COMP= (ite (Result (List Block)) (andb (isMark (peek ts) tLparen) (andb (isAnyWord (at 1 ts)) (isMark (at 2 ts) tDot))) (rdAbstraction nm (adv ts) (a. ts1. (expectMark tRparen ts1 (ts2. (k a ts2))))) (ite (Result (List Block)) (andb (isAnyWord (peek ts)) (notb (isIn (wordOf (peek ts)) (varsOf nm)))) (argMeta nm (wordOf (peek ts)) (findMeta (wordOf (peek ts)) (metasOf nm)) ts (y1. y2. (k y1 y2))) (plainArg nm ts (y1. y2. (k y1 y2))))) : (Result (List Block)) ;
+    (nm : Names) (ts : (List (Prod Token Nat))) (k (a1 : Arg) (a2 : (List (Prod Token Nat))) : (Result (List Block)))
+      |- (plainArg nm ts (y1. y2. (k y1 y2)))
+         =COMP= (rdTerm nm ts (t. ts1. (k (arg (nil (List Nat)) t) ts1))) : (Result (List Block)) ;
+    (nm : Names) (w : (List Nat)) (ts : (List (Prod Token Nat))) (k (a1 : Arg) (a2 : (List (Prod Token Nat))) : (Result (List Block)))
+      |- (argMeta nm w (none Nat) ts (y1. y2. (k y1 y2)))
+         =COMP= (plainArg nm ts (y1. y2. (k y1 y2))) : (Result (List Block)) ;
+    (nm : Names) (w : (List Nat)) (ts : (List (Prod Token Nat))) (k (a1 : Arg) (a2 : (List (Prod Token Nat))) : (Result (List Block)))
+      |- (argMeta nm w (some Nat 0) ts (y1. y2. (k y1 y2)))
+         =COMP= (plainArg nm ts (y1. y2. (k y1 y2))) : (Result (List Block)) ;
+    (nm : Names) (w : (List Nat)) (n : Nat) (ts : (List (Prod Token Nat))) (k (a1 : Arg) (a2 : (List (Prod Token Nat))) : (Result (List Block)))
+      |- (argMeta nm w (some Nat (succ n)) ts (y1. y2. (k y1 y2)))
+         =COMP= (k (arg (xNames 1 (succ n)) (meta w (toVarList (xNames 1 (succ n))))) (adv ts)) : (Result (List Block)) ;
+    (nm : Names) (ts : (List (Prod Token Nat))) (k (a1 : Arg) (a2 : (List (Prod Token Nat))) : (Result (List Block)))
+      |- (rdAbstraction nm ts (y1. y2. (k y1 y2)))
+         =COMP= (ite (Result (List Block)) (andb (isAnyWord (peek ts)) (isMark (at 1 ts) tDot)) (rdAbstraction (bindVars (cons (List Nat) (wordOf (peek ts)) (nil (List Nat))) nm) (adv (adv ts)) (a. ts1. (absCons (wordOf (peek ts)) a ts1 (y1. y2. (k y1 y2))))) (rdOpenTerm nm ts (t. ts1. (k (arg (nil (List Nat)) t) ts1)))) : (Result (List Block)) ;
+    (x : (List Nat)) (xs : (List (List Nat))) (t : Tm) (ts : (List (Prod Token Nat))) (k (a1 : Arg) (a2 : (List (Prod Token Nat))) : (Result (List Block)))
+      |- (absCons x (arg xs t) ts (y1. y2. (k y1 y2)))
+         =COMP= (distinctThen mTheVariable (firstTwice (cons (List Nat) x xs)) (k (arg (cons (List Nat) x xs) t) ts)) : (Result (List Block)) ;
+    (nm : Names) (ts : (List (Prod Token Nat))) (k (a1 : Tm) (a2 : (List (Prod Token Nat))) : (Result (List Block)))
+      |- (rdOpenTerm nm ts (y1. y2. (k y1 y2)))
+         =COMP= (ite (Result (List Block)) (andb (isAnyWord (peek ts)) (notb (isMark (at 1 ts) tRparen))) (rdInner nm ts (y1. y2. (k y1 y2))) (rdTerm nm ts (y1. y2. (k y1 y2)))) : (Result (List Block)) ;
+    (nm : Names) (ts : (List (Prod Token Nat))) (k (a1 : Tm) (a2 : (List (Prod Token Nat))) : (Result (List Block)))
+      |- (rdInner nm ts (y1. y2. (k y1 y2)))
+         =COMP= (ite (Result (List Block)) (isAnyWord (peek ts)) (innerWord nm (wordOf (peek ts)) ts (y1. y2. (k y1 y2))) (rdFunction nm ts (y1. y2. (k y1 y2)))) : (Result (List Block)) ;
+    (nm : Names) (ts : (List (Prod Token Nat))) (k (a1 : Tm) (a2 : (List (Prod Token Nat))) : (Result (List Block)))
+      |- (rdFunction nm ts (y1. y2. (k y1 y2)))
+         =COMP= (rdTerm nm ts (f. ts1. (rdArguments nm ts1 (as. ts2. (plainThen (plainArgs as) ts2 (l. ts3. (k (applied f l) ts3))))))) : (Result (List Block)) ;
+    (nm : Names) (w : (List Nat)) (ts : (List (Prod Token Nat))) (k (a1 : Tm) (a2 : (List (Prod Token Nat))) : (Result (List Block)))
+      |- (innerWord nm w ts (y1. y2. (k y1 y2)))
+         =COMP= (ite (Result (List Block)) (isIn w (append (List Nat) (varsOf nm) (theoremsOf nm))) (rdFunction nm ts (y1. y2. (k y1 y2))) (innerMeta nm w (findMeta w (metasOf nm)) ts (y1. y2. (k y1 y2)))) : (Result (List Block)) ;
+    (nm : Names) (w : (List Nat)) (ts : (List (Prod Token Nat))) (k (a1 : Tm) (a2 : (List (Prod Token Nat))) : (Result (List Block)))
+      |- (innerMeta nm w (none Nat) ts (y1. y2. (k y1 y2)))
+         =COMP= (rdForm nm w ts (y1. y2. (k y1 y2))) : (Result (List Block)) ;
+    (nm : Names) (w : (List Nat)) (ts : (List (Prod Token Nat))) (k (a1 : Tm) (a2 : (List (Prod Token Nat))) : (Result (List Block)))
+      |- (innerMeta nm w (some Nat 0) ts (y1. y2. (k y1 y2)))
+         =COMP= (rdFunction nm ts (y1. y2. (k y1 y2))) : (Result (List Block)) ;
+    (nm : Names) (w : (List Nat)) (n : Nat) (ts : (List (Prod Token Nat))) (k (a1 : Tm) (a2 : (List (Prod Token Nat))) : (Result (List Block)))
+      |- (innerMeta nm w (some Nat (succ n)) ts (y1. y2. (k y1 y2)))
+         =COMP= (rdArguments nm (adv ts) (as. ts1. (plainThen (plainArgs as) ts1 (l. ts2. (ite (Result (List Block)) (lt (length Tm l) (succ n)) (fail (append Nat (decimal (succ n)) (append Nat mArgsOf w)) ts2) (k (applied (meta w (takeL Tm (succ n) l)) (dropL Tm (succ n) l)) ts2)))))) : (Result (List Block)) ;
+    (nm : Names) (w : (List Nat)) (ts : (List (Prod Token Nat))) (k (a1 : Tm) (a2 : (List (Prod Token Nat))) : (Result (List Block)))
+      |- (rdForm nm w ts (y1. y2. (k y1 y2)))
+         =COMP= (ite (Result (List Block)) (andb (isMark (at 1 ts) tLparen) (andb (isAnyWord (at 2 ts)) (isMark (at 3 ts) tColon))) (rdTerm nm (adv (adv (adv (adv ts)))) (a. ts1. (expectMark tRparen ts1 (ts2. (ite (Result (List Block)) (isArrow (peek ts2)) (rdTerm (bindVars (cons (List Nat) (wordOf (at 2 ts)) (nil (List Nat))) nm) (adv ts2) (b. ts3. (k (sym w (cons Arg (arg (nil (List Nat)) a) (cons Arg (arg (cons (List Nat) (wordOf (at 2 ts)) (nil (List Nat))) b) (nil Arg)))) ts3))) (fail mArrows ts2)))))) (rdArguments nm (adv ts) (as. ts1. (k (sym w as) ts1)))) : (Result (List Block)) ;
+End ;
+
+# isPremise in obt_checker.ML: after the token k, the parentheses that open there are closed
+Const closeAt (ts : (List (Prod Token Nat))) (k : Nat) (d : Nat) |- (closeAt ts k d) : Nat ;
+  Computation
+    (ts : (List (Prod Token Nat))) (k : Nat) (d : Nat)
+      |- (closeAt ts k d) =COMP= (ite Nat (isMark (at k ts) tLparen) (closeAt ts (succ k) (succ d)) (ite Nat (isMark (at k ts) tRparen) (ite Nat (eqNat d 1) (succ k) (closeAt ts (succ k) (minus d 1))) (ite Nat (isNoneTok (at k ts)) k (closeAt ts (succ k) d)))) : Nat ;
+End ;
+
+Const afterParens (ts : (List (Prod Token Nat))) (k : Nat) |- (afterParens ts k) : Bool ;
+  Computation
+    (ts : (List (Prod Token Nat))) (k : Nat) |- (afterParens ts k) =COMP= (ite Bool (isMark (at k ts) tLparen) (afterParens ts (closeAt ts k 0)) (isMark (at k ts) tColon)) : Bool ;
+End ;
+
+# a premise ( NAME ... : ... ) begins, not a form such as (Pi (x : A) -> ...)
+Const isPremise (ts : (List (Prod Token Nat))) |- (isPremise ts) : Bool ;
+  Computation
+    (ts : (List (Prod Token Nat))) |- (isPremise ts) =COMP= (andb (isMark (peek ts) tLparen) (andb (isAnyWord (at 1 ts))
+      (orb (isMark (at 2 ts) tColon) (andb (isMark (at 2 ts) tLparen) (andb (isAnyWord (at 3 ts)) (andb (isMark (at 4 ts) tColon) (afterParens ts 2))))))) : Bool ;
+End ;
+
+# { ( x : A ) }: the parameters of a premise; k gets them and the names inside
+Const rdParams (nm : Names) (ts : (List (Prod Token Nat))) (k (a1 : (List (Prod (List Nat) Tm))) (a2 : Names) (a3 : (List (Prod Token Nat))) : (Result (List Block))) |- (rdParams nm ts (y1. y2. y3. (k y1 y2 y3))) : (Result (List Block)) ;
+  Computation
+    (nm : Names) (ts : (List (Prod Token Nat))) (k (a1 : (List (Prod (List Nat) Tm))) (a2 : Names) (a3 : (List (Prod Token Nat))) : (Result (List Block)))
+      |- (rdParams nm ts (y1. y2. y3. (k y1 y2 y3)))
+         =COMP= (ite (Result (List Block)) (isMark (peek ts) tLparen) (rdName (adv ts) (x. ts1. (expectMark tColon ts1 (ts2. (rdTerm nm ts2 (a. ts3. (expectMark tRparen ts3 (ts4. (rdParams (bindVars (cons (List Nat) x (nil (List Nat))) nm) ts4 (ps. nm2. ts5. (k (cons (Prod (List Nat) Tm) (pair (List Nat) Tm x a) ps) nm2 ts5))))))))))) (k (nil (Prod (List Nat) Tm)) nm ts)) : (Result (List Block)) ;
+End ;
+
+# ( NAME { ( x : A ) } : term ): the premises of a rule; k gets them and the names after them
+Const rdPremises (nm : Names) (ts : (List (Prod Token Nat))) (k (a1 : (List Premise)) (a2 : Names) (a3 : (List (Prod Token Nat))) : (Result (List Block))) |- (rdPremises nm ts (y1. y2. y3. (k y1 y2 y3))) : (Result (List Block)) ;
+  Computation
+    (nm : Names) (ts : (List (Prod Token Nat))) (k (a1 : (List Premise)) (a2 : Names) (a3 : (List (Prod Token Nat))) : (Result (List Block)))
+      |- (rdPremises nm ts (y1. y2. y3. (k y1 y2 y3)))
+         =COMP= (ite (Result (List Block)) (isPremise ts) (rdName (adv ts) (m. ts1. (rdParams nm ts1 (ps. inside. ts2. (expectMark tColon ts2 (ts3. (rdTerm inside ts3 (a. ts4. (expectMark tRparen ts4 (ts5. (rdPremises (addMeta m (length (Prod (List Nat) Tm) ps) nm) ts5 (rest. nm2. ts6. (k (cons Premise (premise m ps a) rest) nm2 ts6))))))))))))) (k (nil Premise) nm ts)) : (Result (List Block)) ;
+End ;
+
+Const turnstile (ps : (List Premise)) (ts : (List (Prod Token Nat))) (k (a1 : (List (Prod Token Nat))) : (Result (List Block))) |- (turnstile ps ts (y1. (k y1))) : (Result (List Block)) ;
+  Computation
+    (ts : (List (Prod Token Nat))) (k (a1 : (List (Prod Token Nat))) : (Result (List Block)))
+      |- (turnstile (nil Premise) ts (y1. (k y1)))
+         =COMP= (k ts) : (Result (List Block)) ;
+    (p : Premise) (ps : (List Premise)) (ts : (List (Prod Token Nat))) (k (a1 : (List (Prod Token Nat))) : (Result (List Block)))
+      |- (turnstile (cons Premise p ps) ts (y1. (k y1)))
+         =COMP= (expectMark tTurnstile ts (y1. (k y1))) : (Result (List Block)) ;
+End ;
+
+Const rdOther (nm : Names) (ts : (List (Prod Token Nat))) (k (a1 : (Option Tm)) (a2 : (List (Prod Token Nat))) : (Result (List Block))) |- (rdOther nm ts (y1. y2. (k y1 y2))) : (Result (List Block)) ;
+  Computation
+    (nm : Names) (ts : (List (Prod Token Nat))) (k (a1 : (Option Tm)) (a2 : (List (Prod Token Nat))) : (Result (List Block)))
+      |- (rdOther nm ts (y1. y2. (k y1 y2)))
+         =COMP= (ite (Result (List Block)) (isMark (peek ts) tComp) (rdTerm nm (adv ts) (t. ts1. (k (some Tm t) ts1))) (k (none Tm) ts)) : (Result (List Block)) ;
+End ;
+
+# premises |- t [=COMP= u] : A ;
+Const rdRule (shared : (List Premise)) (nm : Names) (ts : (List (Prod Token Nat))) (k (a1 : Rule) (a2 : (List (Prod Token Nat))) : (Result (List Block))) |- (rdRule shared nm ts (y1. y2. (k y1 y2))) : (Result (List Block)) ;
+  Computation
+    (shared : (List Premise)) (nm : Names) (ts : (List (Prod Token Nat))) (k (a1 : Rule) (a2 : (List (Prod Token Nat))) : (Result (List Block)))
+      |- (rdRule shared nm ts (y1. y2. (k y1 y2)))
+         =COMP= (rdPremises nm ts (ps. nm2. ts1. (turnstile ps ts1 (ts2. (rdTerm nm2 ts2 (t. ts3. (rdOther nm2 ts3 (o. ts4. (expectMark tColon ts4 (ts5. (rdTerm nm2 ts5 (a. ts6. (expectMark tSemi ts6 (ts7. (k (rule (append Premise shared ps) t o a) ts7))))))))))))))) : (Result (List Block)) ;
+End ;
+
+Const isHeading (o : (Option Token)) |- (isHeading o) : Bool ;
+  Computation
+    (o : (Option Token)) |- (isHeading o) =COMP= (andb (isAnyWord o) (isIn (wordOf o) (cons (List Nat) wFormation (cons (List Nat) wIntroduction (cons (List Nat) wElimination (cons (List Nat) wComputation (cons (List Nat) wUniqueness (nil (List Nat))))))))) : Bool ;
+End ;
+
+Const isSomeTm (o : (Option Tm)) |- (isSomeTm o) : Bool ;
+  Computation
+    (isSomeTm (none Tm)) =COMP= false : Bool ;
+    (t : Tm) |- (isSomeTm (some Tm t)) =COMP= true : Bool ;
+End ;
+
+Const neqb (a : Bool) (b : Bool) |- (neqb a b) : Bool ;
+  Computation
+    (b : Bool) |- (neqb true b) =COMP= (notb b) : Bool ;
+    (b : Bool) |- (neqb false b) =COMP= b : Bool ;
+End ;
+
+# the check of the sections of a Type block (order in obt_checker.ML), then r
+Const orderRules (n : (List Nat)) (h : (List Nat)) (rs : (List Rule)) (r : (Result (List Block))) |- (orderRules n h rs r) : (Result (List Block)) ;
+  Computation
+    (n : (List Nat)) (h : (List Nat)) (r : (Result (List Block))) |- (orderRules n h (nil Rule) r) =COMP= r : (Result (List Block)) ;
+    (n : (List Nat)) (h : (List Nat)) (ps : (List Premise)) (t : Tm) (o : (Option Tm)) (a : Tm) (rs : (List Rule)) (r : (Result (List Block)))
+      |- (orderRules n h (cons Rule (rule ps t o a) rs) r)
+         =COMP= (ite (Result (List Block)) (neqb (isSomeTm o) (orb (eqName h wComputation) (eqName h wUniqueness))) (failWith (append Nat n (append Nat mComma (append Nat h (append Nat mColonSp (ite (List Nat) (isSomeTm o) mNotEquation mNotTyping)))))) (orderRules n h rs r)) : (Result (List Block)) ;
+End ;
+
+Const orderThen (n : (List Nat)) (ss : (List (Prod (List Nat) (List Rule)))) (r : (Result (List Block))) |- (orderThen n ss r) : (Result (List Block)) ;
+  Computation
+    (n : (List Nat)) (r : (Result (List Block))) |- (orderThen n (nil (Prod (List Nat) (List Rule))) r) =COMP= r : (Result (List Block)) ;
+    (n : (List Nat)) (h : (List Nat)) (rs : (List Rule)) (ss : (List (Prod (List Nat) (List Rule)))) (r : (Result (List Block)))
+      |- (orderThen n (cons (Prod (List Nat) (List Rule)) (pair (List Nat) (List Rule) h rs) ss) r) =COMP= (orderRules n h rs (orderThen n ss r)) : (Result (List Block)) ;
+End ;
+
+Const typingThen (n : (List Nat)) (t : Rule) (r : (Result (List Block))) |- (typingThen n t r) : (Result (List Block)) ;
+  Computation
+    (n : (List Nat)) (ps : (List Premise)) (t : Tm) (o : (Option Tm)) (a : Tm) (r : (Result (List Block)))
+      |- (typingThen n (rule ps t o a) r) =COMP= (ite (Result (List Block)) (isSomeTm o) (failWith (append Nat n mTyping)) r) : (Result (List Block)) ;
+End ;
+
+Const computationsThen (n : (List Nat)) (cs : (List Rule)) (r : (Result (List Block))) |- (computationsThen n cs r) : (Result (List Block)) ;
+  Computation
+    (n : (List Nat)) (r : (Result (List Block))) |- (computationsThen n (nil Rule) r) =COMP= r : (Result (List Block)) ;
+    (n : (List Nat)) (ps : (List Premise)) (t : Tm) (o : (Option Tm)) (a : Tm) (cs : (List Rule)) (r : (Result (List Block)))
+      |- (computationsThen n (cons Rule (rule ps t o a) cs) r) =COMP= (ite (Result (List Block)) (isSomeTm o) (computationsThen n cs r) (failWith (append Nat n mComputation))) : (Result (List Block)) ;
+End ;
+
+Const firstName (tys : (List (Prod (List Nat) Rule))) |- (firstName tys) : (List Nat) ;
+  Computation
+    (firstName (nil (Prod (List Nat) Rule))) =COMP= (nil Nat) : (List Nat) ;
+    (n : (List Nat)) (r : Rule) (tys : (List (Prod (List Nat) Rule))) |- (firstName (cons (Prod (List Nat) Rule) (pair (List Nat) Rule n r) tys)) =COMP= n : (List Nat) ;
+End ;
+
+Const isNoPremise (ps : (List Premise)) |- (isNoPremise ps) : Bool ;
+  Computation
+    (isNoPremise (nil Premise)) =COMP= true : Bool ;
+    (p : Premise) (ps : (List Premise)) |- (isNoPremise (cons Premise p ps)) =COMP= false : Bool ;
+End ;
+
+Const consBlock (b : Block) (r : (Result (List Block))) |- (consBlock b r) : (Result (List Block)) ;
+  Computation
+    (b : Block) (bs : (List Block)) |- (consBlock b (ok (List Block) bs)) =COMP= (ok (List Block) (cons Block b bs)) : (Result (List Block)) ;
+    (b : Block) (m : (List Nat)) |- (consBlock b (err (List Block) m)) =COMP= (err (List Block) m) : (Result (List Block)) ;
+End ;
+
+Const rdRules (shared : (List Premise)) (nm : Names) (ts : (List (Prod Token Nat))) (k (a1 : (List Rule)) (a2 : (List (Prod Token Nat))) : (Result (List Block))) |- (rdRules shared nm ts (y1. y2. (k y1 y2))) : (Result (List Block)) ;
+  Computation
+    (shared : (List Premise)) (nm : Names) (ts : (List (Prod Token Nat))) (k (a1 : (List Rule)) (a2 : (List (Prod Token Nat))) : (Result (List Block)))
+      |- (rdRules shared nm ts (y1. y2. (k y1 y2)))
+         =COMP= (ite (Result (List Block)) (orb (isHeading (peek ts)) (isWord (peek ts) wEnd)) (k (nil Rule) ts) (rdRule shared nm ts (r. ts1. (rdRules shared nm ts1 (rs. ts2. (k (cons Rule r rs) ts2)))))) : (Result (List Block)) ;
+End ;
+
+Const rdSections (shared : (List Premise)) (nm : Names) (ts : (List (Prod Token Nat))) (k (a1 : (List (Prod (List Nat) (List Rule)))) (a2 : (List (Prod Token Nat))) : (Result (List Block))) |- (rdSections shared nm ts (y1. y2. (k y1 y2))) : (Result (List Block)) ;
+  Computation
+    (shared : (List Premise)) (nm : Names) (ts : (List (Prod Token Nat))) (k (a1 : (List (Prod (List Nat) (List Rule)))) (a2 : (List (Prod Token Nat))) : (Result (List Block)))
+      |- (rdSections shared nm ts (y1. y2. (k y1 y2)))
+         =COMP= (ite (Result (List Block)) (isHeading (peek ts)) (rdName ts (h. ts1. (rdRules shared nm ts1 (rs. ts2. (rdSections shared nm ts2 (ss. ts3. (k (cons (Prod (List Nat) (List Rule)) (pair (List Nat) (List Rule) h rs) ss) ts3))))))) (k (nil (Prod (List Nat) (List Rule))) ts)) : (Result (List Block)) ;
+End ;
+
+# Type NAME premises { heading { rule } } End ;
+Const rdTypeBlock (ths : (List (List Nat))) (ts : (List (Prod Token Nat))) (k (a1 : Block) (a2 : (List (Prod Token Nat))) : (Result (List Block))) |- (rdTypeBlock ths ts (y1. y2. (k y1 y2))) : (Result (List Block)) ;
+  Computation
+    (ths : (List (List Nat))) (ts : (List (Prod Token Nat))) (k (a1 : Block) (a2 : (List (Prod Token Nat))) : (Result (List Block)))
+      |- (rdTypeBlock ths ts (y1. y2. (k y1 y2)))
+         =COMP= (expectWord wType ts (ts1. (rdName ts1 (n. ts2. (rdPremises (names (nil (List Nat)) (nil (Prod (List Nat) Nat)) ths) ts2 (sh. nm. ts3. (rdSections sh nm ts3 (ss. ts4. (expectWord wEnd ts4 (ts5. (expectMark tSemi ts5 (ts6. (orderThen n ss (k (typeBlock n ss) ts6)))))))))))))) : (Result (List Block)) ;
+End ;
+
+Const rdTypings (nm : Names) (ts : (List (Prod Token Nat))) (k (a1 : (List (Prod (List Nat) Rule))) (a2 : (List (Prod Token Nat))) : (Result (List Block))) |- (rdTypings nm ts (y1. y2. (k y1 y2))) : (Result (List Block)) ;
+  Computation
+    (nm : Names) (ts : (List (Prod Token Nat))) (k (a1 : (List (Prod (List Nat) Rule))) (a2 : (List (Prod Token Nat))) : (Result (List Block)))
+      |- (rdTypings nm ts (y1. y2. (k y1 y2)))
+         =COMP= (rdName ts (n. ts1. (rdRule (nil Premise) nm ts1 (r. ts2. (typingThen n r (ite (Result (List Block)) (isWord (peek ts2) wAnd) (rdTypings nm (adv ts2) (tys. ts3. (k (cons (Prod (List Nat) Rule) (pair (List Nat) Rule n r) tys) ts3))) (k (cons (Prod (List Nat) Rule) (pair (List Nat) Rule n r) (nil (Prod (List Nat) Rule))) ts2))))))) : (Result (List Block)) ;
+End ;
+
+Const rdRulesToEnd (nm : Names) (ts : (List (Prod Token Nat))) (k (a1 : (List Rule)) (a2 : (List (Prod Token Nat))) : (Result (List Block))) |- (rdRulesToEnd nm ts (y1. y2. (k y1 y2))) : (Result (List Block)) ;
+  Computation
+    (nm : Names) (ts : (List (Prod Token Nat))) (k (a1 : (List Rule)) (a2 : (List (Prod Token Nat))) : (Result (List Block)))
+      |- (rdRulesToEnd nm ts (y1. y2. (k y1 y2)))
+         =COMP= (ite (Result (List Block)) (isWord (peek ts) wEnd) (k (nil Rule) ts) (rdRule (nil Premise) nm ts (r. ts1. (rdRulesToEnd nm ts1 (rs. ts2. (k (cons Rule r rs) ts2)))))) : (Result (List Block)) ;
+End ;
+
+Const rdComputationsOpt (nm : Names) (ts : (List (Prod Token Nat))) (k (a1 : (List Rule)) (a2 : (List (Prod Token Nat))) : (Result (List Block))) |- (rdComputationsOpt nm ts (y1. y2. (k y1 y2))) : (Result (List Block)) ;
+  Computation
+    (nm : Names) (ts : (List (Prod Token Nat))) (k (a1 : (List Rule)) (a2 : (List (Prod Token Nat))) : (Result (List Block)))
+      |- (rdComputationsOpt nm ts (y1. y2. (k y1 y2)))
+         =COMP= (ite (Result (List Block)) (isWord (peek ts) wComputation) (rdRulesToEnd nm (adv ts) (y1. y2. (k y1 y2))) (k (nil Rule) ts)) : (Result (List Block)) ;
+End ;
+
+# Const NAME typing-rule { and NAME typing-rule } [ Computation { rule } ] End ;
+Const rdConstBlock (ths : (List (List Nat))) (ts : (List (Prod Token Nat))) (k (a1 : Block) (a2 : (List (Prod Token Nat))) : (Result (List Block))) |- (rdConstBlock ths ts (y1. y2. (k y1 y2))) : (Result (List Block)) ;
+  Computation
+    (ths : (List (List Nat))) (ts : (List (Prod Token Nat))) (k (a1 : Block) (a2 : (List (Prod Token Nat))) : (Result (List Block)))
+      |- (rdConstBlock ths ts (y1. y2. (k y1 y2)))
+         =COMP= (expectWord wConst ts (ts1. (rdTypings (names (nil (List Nat)) (nil (Prod (List Nat) Nat)) ths) ts1 (tys. ts2. (rdComputationsOpt (names (nil (List Nat)) (nil (Prod (List Nat) Nat)) ths) ts2 (cs. ts3. (computationsThen (firstName tys) cs (expectWord wEnd ts3 (ts4. (expectMark tSemi ts4 (ts5. (k (constBlock tys cs) ts5)))))))))))) : (Result (List Block)) ;
+End ;
+
+Const rdAbbrevType (nm : Names) (w : (List Nat)) (ts : (List (Prod Token Nat))) (k (a1 : (Option Tm)) (a2 : (List (Prod Token Nat))) : (Result (List Block))) |- (rdAbbrevType nm w ts (y1. y2. (k y1 y2))) : (Result (List Block)) ;
+  Computation
+    (nm : Names) (w : (List Nat)) (ts : (List (Prod Token Nat))) (k (a1 : (Option Tm)) (a2 : (List (Prod Token Nat))) : (Result (List Block)))
+      |- (rdAbbrevType nm w ts (y1. y2. (k y1 y2)))
+         =COMP= (ite (Result (List Block)) (orb (eqName w wAbbrevTerm) (eqName w wAbbrevPrf)) (expectMark tColon ts (ts1. (rdTerm nm ts1 (t. ts2. (k (some Tm t) ts2))))) (k (none Tm) ts)) : (Result (List Block)) ;
+End ;
+
+Const rdProof (nm : Names) (w : (List Nat)) (n : (List Nat)) (st : Tm) (ts : (List (Prod Token Nat))) (k (a1 : Block) (a2 : (List (Prod Token Nat))) : (Result (List Block))) |- (rdProof nm w n st ts (y1. y2. (k y1 y2))) : (Result (List Block)) ;
+  Computation
+    (nm : Names) (w : (List Nat)) (n : (List Nat)) (st : Tm) (ts : (List (Prod Token Nat))) (k (a1 : Block) (a2 : (List (Prod Token Nat))) : (Result (List Block)))
+      |- (rdProof nm w n st ts (y1. y2. (k y1 y2)))
+         =COMP= (ite (Result (List Block)) (eqName w wAxm) (k (axiomBlock n (nil Premise) st) ts) (expectMark tDefine ts (ts1. (rdTerm nm ts1 (pf. ts2. (k (theoremBlock n st pf) ts2)))))) : (Result (List Block)) ;
+End ;
+
+# The blocks of a file, as blocks in obt_checker.ML; ths: the theorems declared before
+Const rdBlocks (ths : (List (List Nat))) (ts : (List (Prod Token Nat))) |- (rdBlocks ths ts) : (Result (List Block)) ;
+  and rdBlockWord (ths : (List (List Nat))) (w : (List Nat)) (ts : (List (Prod Token Nat))) |- (rdBlockWord ths w ts) : (Result (List Block)) ;
+  and rdSchema (ths : (List (List Nat))) (ts : (List (Prod Token Nat))) |- (rdSchema ths ts) : (Result (List Block)) ;
+  and rdAbbrev (ths : (List (List Nat))) (w : (List Nat)) (ts : (List (Prod Token Nat))) |- (rdAbbrev ths w ts) : (Result (List Block)) ;
+  and rdAxiomSchema (ths : (List (List Nat))) (ts : (List (Prod Token Nat))) |- (rdAxiomSchema ths ts) : (Result (List Block)) ;
+  and rdTheorem (ths : (List (List Nat))) (w : (List Nat)) (ts : (List (Prod Token Nat))) |- (rdTheorem ths w ts) : (Result (List Block)) ;
+  Computation
+    (ths : (List (List Nat))) (ts : (List (Prod Token Nat)))
+      |- (rdBlocks ths ts)
+         =COMP= (ite (Result (List Block)) (isNoneTok (peek ts)) (ok (List Block) (nil Block)) (ite (Result (List Block)) (isAnyWord (peek ts)) (rdBlockWord ths (wordOf (peek ts)) ts) (fail mBlockKinds ts))) : (Result (List Block)) ;
+    (ths : (List (List Nat))) (w : (List Nat)) (ts : (List (Prod Token Nat)))
+      |- (rdBlockWord ths w ts)
+         =COMP= (ite (Result (List Block)) (eqName w wType) (rdTypeBlock ths ts (b. ts1. (consBlock b (rdBlocks ths ts1)))) (ite (Result (List Block)) (eqName w wConst) (rdConstBlock ths ts (b. ts1. (consBlock b (rdBlocks ths ts1)))) (ite (Result (List Block)) (eqName w wSchema) (rdSchema ths (adv ts)) (ite (Result (List Block)) (isIn w (cons (List Nat) wAbbrevType (cons (List Nat) wAbbrevFm (cons (List Nat) wAbbrevTerm (cons (List Nat) wAbbrevPrf (nil (List Nat))))))) (rdAbbrev ths w (adv ts)) (ite (Result (List Block)) (andb (eqName w wAxm) (isMark (at 2 ts) tLparen)) (rdAxiomSchema ths (adv ts)) (ite (Result (List Block)) (andb (notb (eqName w wThm)) (notb (eqName w wAxm))) (fail mBlockKinds ts) (rdTheorem ths w (adv ts)))))))) : (Result (List Block)) ;
+    (ths : (List (List Nat))) (ts : (List (Prod Token Nat)))
+      |- (rdSchema ths ts)
+         =COMP= (rdName ts (n. ts1. (rdPremises (names (nil (List Nat)) (nil (Prod (List Nat) Nat)) ths) ts1 (ps. nm. ts2. (ite (Result (List Block)) (isNoPremise ps) (fail mAParameter ts2) (expectMark tColon ts2 (ts3. (rdTerm nm ts3 (st. ts4. (expectMark tDefine ts4 (ts5. (rdTerm nm ts5 (pf. ts6. (expectMark tSemi ts6 (ts7. (consBlock (schemaBlock n ps st pf) (rdBlocks ths ts7))))))))))))))))) : (Result (List Block)) ;
+    (ths : (List (List Nat))) (w : (List Nat)) (ts : (List (Prod Token Nat)))
+      |- (rdAbbrev ths w ts)
+         =COMP= (rdName ts (n. ts1. (rdPremises (names (nil (List Nat)) (nil (Prod (List Nat) Nat)) ths) ts1 (ps. nm. ts2. (rdAbbrevType nm w ts2 (ty. ts3. (expectMark tDefine ts3 (ts4. (rdTerm nm ts4 (body. ts5. (expectMark tSemi ts5 (ts6. (consBlock (abbrevBlock w n ps ty body) (rdBlocks (ite (List (List Nat)) (andb (eqName w wAbbrevPrf) (isNoPremise ps)) (cons (List Nat) n ths) ths) ts6)))))))))))))) : (Result (List Block)) ;
+    (ths : (List (List Nat))) (ts : (List (Prod Token Nat)))
+      |- (rdAxiomSchema ths ts)
+         =COMP= (rdName ts (n. ts1. (rdPremises (names (nil (List Nat)) (nil (Prod (List Nat) Nat)) ths) ts1 (ps. nm. ts2. (expectMark tColon ts2 (ts3. (rdTerm nm ts3 (st. ts4. (expectMark tSemi ts4 (ts5. (consBlock (axiomBlock n ps st) (rdBlocks ths ts5)))))))))))) : (Result (List Block)) ;
+    (ths : (List (List Nat))) (w : (List Nat)) (ts : (List (Prod Token Nat)))
+      |- (rdTheorem ths w ts)
+         =COMP= (rdName ts (n. ts1. (ite (Result (List Block)) (isIn n ths) (failWith (append Nat n mTwice)) (expectMark tColon ts1 (ts2. (rdTerm (names (nil (List Nat)) (nil (Prod (List Nat) Nat)) ths) ts2 (st. ts3. (rdProof (names (nil (List Nat)) (nil (Prod (List Nat) Nat)) ths) w n st ts3 (b. ts4. (expectMark tSemi ts4 (ts5. (consBlock b (rdBlocks (cons (List Nat) n ths) ts5))))))))))))) : (Result (List Block)) ;
+End ;
+
+Const readTokens (r : (Result (List (Prod Token Nat)))) |- (readTokens r) : (Result (List Block)) ;
+  Computation
+    (ts : (List (Prod Token Nat))) |- (readTokens (ok (List (Prod Token Nat)) ts)) =COMP= (rdBlocks (nil (List Nat)) ts) : (Result (List Block)) ;
+    (m : (List Nat)) |- (readTokens (err (List (Prod Token Nat)) m)) =COMP= (err (List Block) m) : (Result (List Block)) ;
+End ;
+
+# The blocks of a text, as read in obt_checker.ML, or its error message.
+Const read (text : (List Nat)) |- (read text) : (Result (List Block)) ;
+  Computation
+    (text : (List Nat)) |- (read text) =COMP= (readTokens (tokenize text)) : (Result (List Block)) ;
+End ;

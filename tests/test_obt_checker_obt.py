@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """The checker written as a theory file (program/obt/obt_checker.obt), extracted as a program, gives
-the same answers as obt_checker.ML on random terms (occurs, same, subst)."""
+the same answers as obt_checker.ML: on random terms (occurs, same, subst), and on every .obt file of
+the repository and texts with errors (the tokens and the blocks that read gives, or the error)."""
 
 import os
 import subprocess
@@ -107,29 +108,98 @@ val _ = print ("CASES=" ^ Int.toString (!counts) ^ " DIFFERENT=" ^ Int.toString 
 """
 
 
-TOKENS = r"""
+TEXTS = r"""
 datatype 'a outcome = Value of 'a | Raised of exn;
-fun token (C ("tword", [w])) = T.Word (codeName (force w))
+fun same (Value a, Value b) = a = b
+  | same (Raised (T.ObtError m), Raised (T.ObtError n)) = m = n
+  | same _ = false;
+fun message (Raised (T.ObtError m)) = " [" ^ m ^ "]" | message _ = "";
+(* names of the reader are written as they are: x%1 is three characters *)
+fun pname (v : V) : string =
+  implode (List.map (fn N k => chr (IntInf.toInt k) | v => raise Fail (show v)) (items v));
+fun ptm (v : V) : T.Tm =
+  case v of
+      C ("var", [x]) => T.Var (pname (force x))
+    | C ("sym", [f, a]) => T.Sym (pname (force f), List.map parg (items (force a)))
+    | C ("meta", [m, ts]) => T.Meta (pname (force m), List.map ptm (items (force ts)))
+    | C ("par", [m, ts]) => T.Par (pname (force m), List.map ptm (items (force ts)))
+    | _ => raise Fail ("not a term: " ^ show v)
+and parg (C ("arg", [xs, t])) = (List.map pname (items (force xs)), ptm (force t))
+  | parg v = raise Fail ("not an argument: " ^ show v);
+fun pair f g (C ("pair", [_, _, a, b])) = (f (force a), g (force b))
+  | pair _ _ v = raise Fail (show v);
+fun opt (C ("none", _)) = NONE
+  | opt (C ("some", [_, x])) = SOME (ptm (force x))
+  | opt v = raise Fail (show v);
+fun premise (C ("premise", [n, ps, a])) =
+      { name = pname (force n), params = List.map (pair pname ptm) (items (force ps)), ty = ptm (force a) }
+  | premise v = raise Fail (show v);
+fun rule (C ("rule", [ps, t, ot, a])) : T.Rule =
+      { premises = List.map premise (items (force ps)), subject = ptm (force t), other = opt (force ot), ty = ptm (force a) }
+  | rule v = raise Fail (show v);
+fun premises v = List.map premise (items (force v));
+fun block (C ("typeBlock", [n, ss])) = T.TypeBlock (pname (force n), List.map (pair pname (List.map rule o items)) (items (force ss)))
+  | block (C ("constBlock", [tys, cs])) = T.ConstBlock (List.map (pair pname rule) (items (force tys)), List.map rule (items (force cs)))
+  | block (C ("axiomBlock", [n, ps, st])) = T.AxiomBlock (pname (force n), premises ps, ptm (force st))
+  | block (C ("theoremBlock", [n, st, pf])) = T.TheoremBlock (pname (force n), ptm (force st), ptm (force pf))
+  | block (C ("schemaBlock", [n, ps, st, pf])) = T.SchemaBlock (pname (force n), premises ps, ptm (force st), ptm (force pf))
+  | block (C ("abbrevBlock", [w, n, ps, ty, body])) =
+      T.AbbrevBlock (pname (force w), pname (force n), premises ps, opt (force ty), ptm (force body))
+  | block v = raise Fail ("not a block: " ^ show v);
+fun token (C ("tword", [w])) = T.Word (pname (force w))
   | token (C ("tnum", [k])) = (case force k of N k => T.Num (IntInf.toInt k) | v => raise Fail (show v))
-  | token (C ("tmark", [m])) = T.Mark (codeName (force m))
+  | token (C ("tmark", [m])) = T.Mark (pname (force m))
   | token v = raise Fail (show v);
-fun ours text =
-  case Self.s_tokenize [now (name text)] of
-      C ("ok", [_, ts]) => Value (List.map (fn C ("pair", [_, _, t, n]) => (token (force t), (case force n of N k => IntInf.toInt k | _ => ~1))
-                                                    | v => raise Fail (show v)) (items (force ts)))
-    | C ("err", [_, m]) => Raised (T.ObtError (codeName (force m)))
-    | v => raise Fail (show v);
-fun theirs text = Value (T.tokenize text) handle e => Raised e;
-fun agree (Value a, Value b) = a = b
-  | agree (Raised (T.ObtError m), Raised (T.ObtError n)) = m = n
-  | agree _ = false;
+fun result f (C ("ok", [_, x])) = Value (f (force x))
+  | result _ (C ("err", [_, m])) = Raised (T.ObtError (pname (force m)))
+  | result _ v = raise Fail (show v);
+fun tokens v = List.map (fn C ("pair", [_, _, t, n]) => (token (force t), (case force n of N k => IntInf.toInt k | _ => ~1))
+                          | v => raise Fail (show v)) (items v);
+(* the text is tokenized once: the tokens are compared, then the blocks read from them *)
 fun check (label, text) =
-  if agree (ours text, theirs text) then print ("AGREE " ^ label ^ "\n") else print ("DIFFER " ^ label ^ "\n");
+  let
+    val toks = Self.s_tokenize [now (name text)]
+    val theirTokens = Value (T.tokenize text) handle e => Raised e
+    val ourTokens = result tokens toks
+    val theirBlocks = Value (T.read text) handle e => Raised e
+    val ourBlocks = result (List.map block o items) (Self.s_readTokens [now toks])
+  in
+    if not (same (ourTokens, theirTokens)) then print ("DIFFER tokens " ^ label ^ message ourTokens ^ message theirTokens ^ "\n")
+    else if not (same (ourBlocks, theirBlocks)) then print ("DIFFER blocks " ^ label ^ message ourBlocks ^ message theirBlocks ^ "\n")
+    else print ("AGREE " ^ label ^ "\n")
+  end;
 fun file path = let val f = TextIO.openIn path in TextIO.inputAll f before TextIO.closeIn f end;
 val _ = List.app (fn path => check (path, file path)) [FILES];
-val _ = List.app check [("error", "Thm a : b := c ;\n\n x = y"), ("error2", "a\n#c\n$"), ("numbers", "x2 12 0 007 a_b' =COMP= |- -> => :="),
-                        ("partial", "=COM"), ("empty", "")];
+val _ = List.app check [ERRORS];
 """
+
+# texts with errors: of the tokenizer, and one for each message of read in obt_checker.ML
+ERRORS = [
+    "Thm a : b := c ;\n\n x = y",
+    "a\n#c\n$",
+    "x2 12 0 007 a_b' =COMP= |- -> => :=",
+    "=COM",
+    "",
+    "Thm a : b := c ; Thm a : b := c ;",
+    "Thm a : (f x. x. y) := c ;",
+    "Thm a : (f (x. x. y)) := c ;",
+    "Type T (B (x : A) : type) Formation (T B) : B ; End ;",
+    "Type T (B (x : A) (y : A) : type) Formation (B x) : type ; End ;",
+    "Type T Formation (T) =COMP= (T) : type ; End ;",
+    "Type T Computation (T) : type ; End ;",
+    "Const f (f) =COMP= (f) : A ; End ;",
+    "Const f (f) : A ; Computation (f) : A ; End ;",
+    "Schema s : a := b ;",
+    "Thm a : (Pi (x : A) ~ B) := c ;",
+    "Thm a : (Pi (x : A) ; B) := c ;",
+    "Type T (B (x : A) : type) Formation (B (y. y)) : type ; End ;",
+    "foo bar ;",
+    "Thm a : b := c",
+    "Thm a : ( := c ;",
+    "Thm : b := c ;",
+    "( a",
+    "Thm a : b := c ; 12",
+]
 
 
 def run(body: str) -> str:
@@ -146,11 +216,13 @@ class TestObtCheckerObt(unittest.TestCase):
         self.assertIn("REJECTED=0", out, out)
         self.assertIn("CASES=300 DIFFERENT=0", out, out)
 
-    def test_tokens_agree_with_obt_checker_ml(self):
+    def test_tokens_and_blocks_agree_with_obt_checker_ml(self):
         files = sorted(os.path.join(d, f) for d in (OBT_DIR, os.path.join(REPO_DIR, "examples", "obt"))
                        for f in os.listdir(d) if f.endswith(".obt"))
-        out = run(TOKENS.replace("FILES", ", ".join('"%s"' % f for f in files)))
-        self.assertEqual(out.count("AGREE"), len(files) + 5, out)
+        errors = ", ".join('("error %d", "%s")' % (i, e.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n"))
+                           for i, e in enumerate(ERRORS))
+        out = run(TEXTS.replace("FILES", ", ".join('"%s"' % f for f in files)).replace("ERRORS", errors))
+        self.assertEqual(out.count("AGREE"), len(files) + len(ERRORS), out)
         self.assertNotIn("DIFFER", out, out)
 
 
