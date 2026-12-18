@@ -119,8 +119,8 @@ the rule of which folder may load which are in `program/README.md` (checked by
   `mktd1/site/mktd1_entry_data.ML` (`lookup_thm_kernel_witness`).
 - **MKTD3 trusted base:** `program/mktd3/kernel/dependent_syntax.ML`, `dependent_eval.ML`,
   `dependent_typechecker.ML` (invariants in `dependent_typechecker.ML.dev.md`). The library
-  `program/mktd3/library/verified_theorems.ML` loads `library_*.ML` (one file per subject, listed in
-  `mktd3LibraryParts`) and checks every record at load time.
+  is written in `program/mktd3/theories/*.nbg` (`library.nbg` reaches all of them);
+  `program/mktd3/library/verified_theorems.ML` reads it, and `tools/verify_kernels.sh` checks every record.
 - **MKTD3 front end:** `program/mktd3/nbg/nbg_kernel_bridge.ML` shares proof elaboration
   between the CLI and `program/bridge/assistant.ML`.
   It is untrusted: both the translated statement and its proof must pass

@@ -26,6 +26,21 @@ use "shared/html/html_common.ML";
 use "mktd3/theories/term_to_obt.ML";
 use "mktd2/mktd2_classification.ML";
 use "mktd3/site/mktd3_symbol_references.ML";
+(* [WHY] The page of thm_a03 also shows that its proof equals the eta-reduced form (fn A B => fst):
+   both forms are checked against its statement, and their equality by refl. These two terms are
+   checked here for that page; they are not library records. *)
+local
+  open DependentSyntax
+  val a03Statement = Pi ("A", TProp, Pi ("B", TProp, LibraryBase.Impl (LibraryBase.And (Var "A") (Var "B")) (Var "A")))
+  val a03Expanded = Lam ("A", TProp, Lam ("B", TProp, Lam ("p", LibraryBase.And (Var "A") (Var "B"), Fst (Var "p"))))
+in
+  val a03EtaProgram = Lam ("A", TProp, Lam ("B", TProp, Const "fst"))
+  val a03Eta : LibraryBase.TheoremRecord =
+    { id = 0, name = "thm_a03_eta", statement = a03Statement, proofProgram = a03EtaProgram }
+  val a03EtaEquiv : LibraryBase.TheoremRecord =
+    { id = 0, name = "thm_a03_eta_equiv", statement = Id (a03Statement, a03Expanded, a03EtaProgram),
+      proofProgram = Refl a03Expanded }
+end;
 (* [WHY] Each generator publishes its own stage (tools/publish_pages.py owner); new_stage starts one. *)
 val stage_dir = ref "";
 fun new_stage () = stage_dir := page_export_stage ();
@@ -729,9 +744,9 @@ fun render_nbg_row_with in_systems_row (th: VerifiedTheorems.TheoremRecord) =
     val ver_status =
       case VerifiedTheorems.verifyTheorem th of
           VerifiedTheorems.Verified _ =>
-            (if id = 3 then
-               case (VerifiedTheorems.verifyTheorem VerifiedTheorems.thm_03_A03_eta,
-                     VerifiedTheorems.verifyTheorem VerifiedTheorems.thm_03_A03_eta_equiv) of
+            (if name = "thm_a03" then
+               case (VerifiedTheorems.verifyTheorem a03Eta,
+                     VerifiedTheorems.verifyTheorem a03EtaEquiv) of
                    (VerifiedTheorems.Verified _, VerifiedTheorems.Verified _) =>
                      (htSpanA [htAttr "class" "ansi-bold-green"] ("Mechanically Type-Checked (DependentTypeChecker.check; both expanded &amp; " ^ g_greek_small_eta ^ "-reduced fst forms verified equal via refl)"))
                  | _ => (htSpanA [htAttr "class" "ansi-bold-red"] ("FAILED: thm_a03 eta equivalence check"))
@@ -739,7 +754,7 @@ fun render_nbg_row_with in_systems_row (th: VerifiedTheorems.TheoremRecord) =
                (htSpanA [htAttr "class" "ansi-bold-green"] ("Mechanically Type-Checked (DependentTypeChecker.check)")))
         | VerifiedTheorems.VerificationFailed {error, ...} => htSpanA [htAttr "class" "ansi-bold-red"] ("FAILED: " ^ html_escape error)
     fun program print separator () =
-      if id = 3 then print prog ^ separator ^ print VerifiedTheorems.thm_03_A03_eta_prog
+      if name = "thm_a03" then print prog ^ separator ^ print a03EtaProgram
       else print prog
     val stmt_html = linked_term false (fn () => term_to_unicode stmt)
     val stmt_latex = linked_term true (fn () => term_to_unicode stmt)
@@ -815,8 +830,8 @@ fun thm_to_json (th: VerifiedTheorems.TheoremRecord) =
     val name = #name th
     val stmt_uni = term_to_unicode (#statement th)
     val prog_uni =
-      if id = 3 then
-        term_to_unicode (#proofProgram th) ^ (" " ^ g_identical_to ^ " ") ^ term_to_unicode VerifiedTheorems.thm_03_A03_eta_prog
+      if name = "thm_a03" then
+        term_to_unicode (#proofProgram th) ^ (" " ^ g_identical_to ^ " ") ^ term_to_unicode a03EtaProgram
       else
         term_to_unicode (#proofProgram th)
     val kind_str = VerifiedTheorems.proofKindName (VerifiedTheorems.proofKind th)
@@ -844,8 +859,8 @@ fun thm_to_markdown (th: VerifiedTheorems.TheoremRecord) =
     val stmt_uni = term_to_unicode (#statement th)
     val stmt_ansii = term_to_ansii (#statement th)
     val prog_uni =
-      if id = 3 then
-        term_to_unicode (#proofProgram th) ^ (" " ^ g_identical_to ^ " ") ^ term_to_unicode VerifiedTheorems.thm_03_A03_eta_prog
+      if name = "thm_a03" then
+        term_to_unicode (#proofProgram th) ^ (" " ^ g_identical_to ^ " ") ^ term_to_unicode a03EtaProgram
       else
         term_to_unicode (#proofProgram th)
     val kind_str = VerifiedTheorems.proofKindName (VerifiedTheorems.proofKind th)
@@ -866,8 +881,8 @@ fun thm_to_plain_text (th: VerifiedTheorems.TheoremRecord) =
     val name = #name th
     val stmt_uni = term_to_unicode (#statement th)
     val prog_uni =
-      if id = 3 then
-        term_to_unicode (#proofProgram th) ^ (" " ^ g_identical_to ^ " ") ^ term_to_unicode VerifiedTheorems.thm_03_A03_eta_prog
+      if name = "thm_a03" then
+        term_to_unicode (#proofProgram th) ^ (" " ^ g_identical_to ^ " ") ^ term_to_unicode a03EtaProgram
       else
         term_to_unicode (#proofProgram th)
     val kind_str = VerifiedTheorems.proofKindName (VerifiedTheorems.proofKind th)

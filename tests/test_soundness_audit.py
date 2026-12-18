@@ -98,8 +98,8 @@ open ObeliskCompiler;
 
 (* Check 1: Classical Logic & Global Choice check statically without bytecode *)
 val _ = check VerifiedTheorems.globalTheoremContext
-              (#proofProgram VerifiedTheorems.axm_32_global_choice)
-              (#statement VerifiedTheorems.axm_32_global_choice);
+              (#proofProgram (VerifiedTheorems.theoremNamed "axm_global_choice"))
+              (#statement (VerifiedTheorems.theoremNamed "axm_global_choice"));
 
 (* Check 2: ObeliskCompiler compiles strictly to check without generating bytecode *)
 val sampleSrc = "val x : Nat = 0; fun id (n:Nat) : Nat = n;";

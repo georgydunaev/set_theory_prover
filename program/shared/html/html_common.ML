@@ -899,6 +899,39 @@ fun read_outline_spec (fname: string) : outline_spec_line list =
       end
   in List.mapPartial parse (String.fields (fn c => c = #"\n") (try_open candidates)) end;
 
+(* The outline of a library written in .nbg files (PLAN 11 step 4, #8422): section "T" and
+   subsection "T" are headings, term theorem NAME an entry, use "f" the entries of f where it is used
+   first, as the MKTD3 loader (program/mktd3/theories/nbg_term_layer.ML) reads them.
+   [WHY] Display only: the loader decides what the theorems are; this reads the same lines for the
+   pages, also in generators that do not load the MKTD3 kernel. *)
+fun read_nbg_outline_spec (fname: string) : outline_spec_line list =
+  let
+    val seen = ref ([] : string list)
+    fun locate f =
+      case List.find (fn p => OS.FileSys.access (p, []))
+             [f, "program/" ^ f, "../program/" ^ f, "/botworkspace/set_theory_prover/program/" ^ f] of
+        SOME p => p
+      | NONE => raise Fail ("Cannot open .nbg file: " ^ f)
+    fun dirOf f = case List.rev (String.fields (fn c => c = #"/") f) of
+                    _ :: rest => String.concatWith "/" (List.rev ("" :: rest)) | [] => ""
+    fun quoted line = case String.fields (fn c => c = #"\"") line of _ :: q :: _ => q | _ => ""
+    fun words line = String.tokens Char.isSpace line
+    fun file f =
+      if List.exists (fn g => g = f) (!seen) then []
+      else
+        let
+          val _ = seen := f :: !seen
+          val text = let val ins = TextIO.openIn (locate f) val c = TextIO.inputAll ins in TextIO.closeIn ins; c end
+          fun line l =
+            case words l of
+              "use" :: _ => file (dirOf f ^ quoted l)
+            | "section" :: _ => [OlsHeading (1, quoted l, true, NONE)]
+            | "subsection" :: _ => [OlsHeading (2, quoted l, true, NONE)]
+            | "term" :: "theorem" :: name :: _ => [OlsEntry name]
+            | _ => []
+        in List.concat (List.map line (String.fields (fn c => c = #"\n") text)) end
+  in file fname end;
+
 (* Order of the kinds inside a section: type declarations, constants, axioms (and postulates),
    definitions, theorems and rules. *)
 fun outline_kind_rank (k : string) : int =

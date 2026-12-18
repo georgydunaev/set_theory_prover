@@ -6,7 +6,7 @@ Design note; the GitLab issues with label `theory-files` track its steps. Relate
 
 ## The idea
 
-Today the direction is SML -> outline: each entry is an SML record (`id`, `name`, `statement`
+Before step 4 the direction was SML -> outline: each entry is an SML record (`id`, `name`, `statement`
 as an AST, `proofProgram` as an AST, in `program/mktd3/library/*.ML`), the list
 `program/mktd3/library/verified_theorems.ML` collects them, `program/mktd3/outline.txt` places
 them in sections, and `program/mktd3/site/MKTD3_html_generator.ML` prints the outline pages and the

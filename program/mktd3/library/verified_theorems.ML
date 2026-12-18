@@ -26,292 +26,40 @@
     to load an unclassified one or any `plan_` postulate (#8114).
 **)
 
-(* The files of the library, in load order. [WHY] The list is written once, here: every loader loads
-   only this file, and the bundle exporter reads the list. The loader works from the repository
-   root and from program/. *)
-val mktd3LibraryParts : string list =
-  ["library_base.ML", "library_logic.ML", "library_set_axioms.ML", "library_naturals.ML",
-   "library_membership.ML", "library_relations.ML", "library_recursion.ML",
-   "library_families.ML", "library_dunaev_pairs.ML", "library_inductive_types.ML",
-   "library_definitions.ML", "library_class_algebra.ML", "library_ordinals.ML",
-   "library_cardinals.ML"];
-fun mktd3LibraryPath part =
-  case List.find (fn d => OS.FileSys.access (d ^ part, [])) ["mktd3/library/", "program/mktd3/library/", "/botworkspace/set_theory_prover/program/mktd3/library/"] of
-    SOME d => d ^ part
-  | NONE => raise Fail ("library file not found: " ^ part);
-val _ = List.app (use o mktd3LibraryPath) mktd3LibraryParts;
+(* [WHY] PLAN 11 step 4 (#8422, decision mktd3/two-stages): the records are read from the .nbg files of
+   program/mktd3/theories (library.nbg and the files it uses), which are their only source. library_base.ML
+   stays SML: the constants, postulates and search procedures of the prover. The loader works from the
+   repository root and from program/. *)
+fun mktd3Path (dir : string) (file : string) : string =
+  case List.find (fn d => OS.FileSys.access (d ^ file, []))
+         ["mktd3/" ^ dir ^ "/", "program/mktd3/" ^ dir ^ "/", "/botworkspace/set_theory_prover/program/mktd3/" ^ dir ^ "/"] of
+    SOME d => d ^ file
+  | NONE => raise Fail ("file not found: mktd3/" ^ dir ^ "/" ^ file);
+val _ = use (mktd3Path "library" "library_base.ML");
+val _ = use (mktd3Path "theories" "theory_reader.ML");
+val _ = use (mktd3Path "theories" "nbg_term_layer.ML");
 
 structure VerifiedTheorems =
 struct
-  open LibraryCardinals
+  open LibraryBase
 
-  val allTheorems : TheoremRecord list = [
-    thm_01_A01,
-    thm_02_A02,
-    thm_03_A03,
-    thm_04_A04,
-    thm_05_A05,
-    thm_06_A06,
-    thm_07_A07,
-    thm_08_A08,
-    thm_09_A09,
-    thm_10_A10,
-    thm_11_A11,
-    thm_12_A12,
-    thm_13_identity,
-    thm_14_modus_ponens,
-    thm_15_transitivity,
-    thm_16_and_comm,
-    thm_17_contraposition,
-    thm_18_D01,
-    thm_19_forall_inst,
-    thm_20_exists_intro,
-    def_21_is_set,
-    def_22_is_proper,
-    def_23_empty_set,
-    def_24_universal_class,
-    def_25_subclass,
-    thm_26_emptyset_is_subclass,
-    axm_27_extensionality,
-    axm_28_heredity,
-    axm_29_exponent,
-    axm_30_regularity,
-    def_31_ord,
-    axm_32_global_choice,
-    thm_33_subset_refl,
-    thm_34_subset_trans,
-    def_35_dunaev_opair,
-    def_36_relational_func,
-    thm_37_zero_is_nat,
-    thm_38_succ_preserves_nat,
-    thm_39_zero_not_succ,
-    thm_40_succ_injective,
-    thm_41_add_zero_left,
-    thm_42_mathematical_induction,
-    thm_43_v_ind,
-    def_44_omega,
-    thm_45_omega_set,
-    thm_46_omega_ind,
-    thm_47_tr_omega,
-    thm_48_ord_omega,
-    thm_49_omega_in_on,
-    thm_50_on_ind,
-    def_51_is_card,
-    thm_53_on_card,
-    thm_54_v_not_card,
-    axm_55_tarski_universes,
-    def_56_binary_union,
-    def_57_binary_inter,
-    def_58_unary_union,
-    def_59_unary_inter,
-    def_60_singleton,
-    def_61_upair,
-    thm_62_russell_class_not_set,
-    thm_63_dunaev_tagged_pair_proj,
-    thm_64_dunaev_pair_injectivity,
-    thm_65_empty_set_elim,
-    thm_66_every_set_in_v,
-    thm_67_in_v_is_set,
-    thm_68_emptyset_in_v,
-    thm_69_omega_in_v,
-    thm_70_power_omega_is_set,
-    thm_71_singleton_self_in,
-    thm_72_upair_left_in,
-    thm_73_upair_right_in,
-    thm_74_inter_subset_left,
-    thm_75_inter_subset_right,
-    thm_76_union_subset_left,
-    thm_77_union_subset_right,
-    thm_78_inter_idem_subset,
-    thm_79_union_idem_subset,
-    thm_80_inter_set_left,
-    thm_81_semi_singleton_sub_char,
-    thm_82_family_value_eval,
-    thm_83_sigma_model_proj,
-    thm_84_pi_model_elim,
-    thm_85_if_dep_true_branch,
-    thm_86_if_dep_false_branch,
-    thm_87_model_stratification_trans,
-    thm_88_dunaev_pair_fst_beta,
-    thm_89_dunaev_pair_snd_beta,
-    thm_90_singleton_elem_eq,
-    thm_91_singleton_subset_upair_left,
-    thm_92_singleton_subset_upair_right,
-    thm_93_inter_subset_union,
-    thm_94_inter_set_right,
-    thm_95_emptyset_subset_all,
-    thm_96_subset_antisym,
-    thm_97_every_set_subset_v,
-    thm_98_singleton_in_v_if_set,
-    thm_99_power_omega_in_v,
-    thm_100_inter_subset_both,
-    thm_101_semi_singleton_eq,
-    thm_102_semi_singleton_subclass_proj,
-    thm_103_class_lists_dunaev_step,
-    thm_image_of_singleton,
-    thm_union_singleton,
-    thm_104_family_value_vs_image,
-    thm_indexed_union_closed_elim,
-    thm_107_inter_assoc,
-    thm_108_union_distrib_inter,
-    thm_109_dunaev_pair_fst_snd_eq,
-    thm_110_cantor_no_surjection_power,
-    thm_111_ord_succ_trans,
-    thm_112_knaster_tarski_post_fixed,
-    thm_113_dunaev_rel_comp_assoc_proj,
-    thm_114_universe_power_pair_closure,
-    thm_dunaev_pair_refl_conj,
-    thm_eq_sym_with_ord,
-    thm_union_in_inter_of_union_closed,
-    thm_eq_sym_with_pair_member,
-    thm_subclass_union_empty,
-    thm_subclass_transfer_pair_member,
-    thm_eq_sym_mutual_inverse_values,
-    thm_closed_under_composite_value,
-    thm_reflexive_pair_on_members,
-    thm_221_limit_ordinal_successor_closure_proj,
-    thm_223_universe_inter_on_limit_irreflexivity_step,
-    thm_224_von_neumann_stage_sub_universe_step,
-    thm_225_universe_sub_von_neumann_stage_rank_step,
-    thm_226_domain_restriction_elem_iff,
-    thm_227_transfinite_approx_coherence_step,
-    thm_228_transfinite_recursion_equation_step,
-    thm_229_transfinite_recursion_uniqueness_step,
-    thm_230_von_neumann_hierarchy_by_transfinite_recursion_step,
-    thm_231_sigma_family_model_dependent_pair_bridge,
-    thm_232_pi_family_model_dependent_product_bridge,
-    thm_233_reduced_var_subst_hit_and_miss,
-    thm_234_unary_inter_subset_bin_inter,
-    thm_235_reduced_var_subst_diagonal_eval,
-    thm_236_reduced_var_subst_idempotent_self,
-    thm_237_intensionality_via_singleton_witness,
-    thm_238_irreflexivity_from_well_founded_step,
-    thm_239_burali_forti_ordinal_proper_class_step,
-    thm_exists_exists_swap,
-    thm_not_and_to_impl_not,
-    thm_and_modus_ponens_exists,
-    thm_forall_impl_apply,
-    thm_binary_rule_apply,
-    thm_and_modus_ponens,
-    thm_and_impl_carry,
-    thm_or_and_distrib_right,
-    thm_and_or_distrib_left,
-    thm_and_interchange,
-    thm_or_both_cases_left,
-    thm_forall_iff_split,
-    thm_forall_iff_join,
-    thm_and_map_left,
-    thm_and_map_right,
-    thm_xor_elim_left,
-    thm_xor_elim_right,
-    thm_modus_ponens_absurd,
-    thm_and_map_both,
-    thm_impl_then_and_rule,
-    thm_forall_impl_and_intro,
-    thm_forall_impl_trans_through_and,
-    thm_impl_trans_and,
-    thm_modus_tollens_absurd,
-    thm_impl_and_to_two_ors,
-    thm_impl_back_and_forth,
-    thm_transitive_common_upper_bound,
-    thm_transitive_common_lower_bound,
-    thm_not_conclusion_to_not_and,
-    thm_impl_chain_apply,
-    thm_or_elim_common_goal,
-    thm_impl_and_intro,
-    thm_and_rule_then_rule,
-    thm_member_forall_apply,
-    thm_impl_trans_keep_premise,
-    thm_apply_hypothesis,
-    thm_impl_and_apply_swap,
-    thm_modus_ponens_then_impl,
-    thm_curry,
-    thm_uncurry,
-    thm_or_both_refuted,
-    thm_disjunctive_syllogism_under_impl,
-    thm_and3_drop_middle,
-    thm_and3_drop_first,
-    thm_impl_and3_intro,
-    thm_impl_and_proj_right,
-    thm_impl_trans_three,
-    thm_and_right_impl,
-    thm_impl_and_intro_then_rule,
-    thm_modus_ponens_and,
-    thm_315_pigraph_empty_domain,
-    thm_316_pigraph_set_func,
-    thm_317_pigraph_total,
-    thm_318_pigraph_intro,
-    thm_value_of_graph_pair,
-    thm_319_pigraph_value,
-    thm_320_pigraph_sub_pimodel,
-    thm_321_pigraph_ext,
-    thm_binary_union_set, thm_mark_set, thm_dunaev_pair_set,
-    thm_322_dunaev_pr1_derived,
-    thm_323_dunaev_pr2_derived,
-    thm_300_unit_eta,
-    thm_301_natw_zero_not_succ,
-    thm_302_natw_succ_inj,
-    thm_303_natw_induction,
-    thm_304_listw_cons_not_nil,
-    thm_305_listw_cons_inj_head,
-    thm_306_listw_cons_inj_tail,
-    thm_307_listw_induction,
-    thm_308_treew_leaf_not_branch,
-    thm_309_treew_leaf_inj,
-    thm_310_treew_branch_inj_left,
-    thm_311_treew_branch_inj_right,
-    thm_312_treew_induction,
-    thm_313_nat_to_natw_round_trip,
-    thm_314_natw_to_nat_round_trip,
-    thm_324_list_to_listw_round_trip,
-    thm_325_listw_to_list_round_trip,
-    thm_326_tree_to_treew_round_trip,
-    thm_327_treew_to_tree_round_trip,
-    thm_328_small_identity,
-    thm_329_small_identity_by_large,
-    thm_330_natws_induction,
-    thm_331_listws_induction,
-    thm_332_treews_induction,
-    def_class_function, def_identity_class_function, def_indexed_union_closed,
-    def_family_equality_over, def_family_membership_over, def_family_equality, def_family_membership,
-    def_pointwise_product, def_relational_image,
-    thm_class_preuniverse_pair_closed,
-    thm_empty_limit_ordinal,
-    thm_omega_nonempty_limit_ordinal,
-    thm_omega_not_class_preuniverse,
-    def_class_preuniverse,
-    def_limit_ordinal,
-    def_nonempty_limit_ordinal_class,
-    def_class_universe,
-    def_universe,
-    def_set1,
-    def_set2,
-    def_tagged_element,
-    def_mark,
-    def_tagged_projection,
-    def_first_projection,
-    def_second_projection,
-    def_class_map,
-    def_at_most_one,
-    def_injective,
-    def_class_injection,
-    def_card_less_eq,
-    def_or, def_complement, def_difference, def_rel_converse
-  ] @ setRecords @ ordinalRecords @ cardinalRecords
+  (* The entries of the library: sections and theorems, in the order of checking. *)
+  val libraryEntries : NbgTermLayer.Entry list = NbgTermLayer.readEntries (mktd3Path "theories" "library.nbg")
 
-  (* #8213: a record number names one record (entry and outline enumeration must be unambiguous) *)
-  val _ =
+  (* [WHY] A record's number is its position (PLAN 11: positions are generated). *)
+  val allTheorems : TheoremRecord list =
     let
-      fun dup [] = NONE
-        | dup ((th : TheoremRecord) :: r) =
-            (case List.find (fn (o' : TheoremRecord) => #id o' = #id th) r of
-               SOME o' => SOME (#id th, #name th, #name o')
-             | NONE => dup r)
+      val theorems = List.mapPartial (fn NbgTermLayer.Theorem th => SOME th | _ => NONE) libraryEntries
     in
-      case dup allTheorems of
-        NONE => ()
-      | SOME (i, a, b) => raise Fail ("record number " ^ Int.toString i ^ " is used by " ^ a ^ " and " ^ b)
+      ListPair.map (fn ({ name, statement, proof, ... }, i) =>
+                      { id = i, name = name, statement = statement, proofProgram = proof })
+        (theorems, List.tabulate (List.length theorems, fn i => i + 1))
     end
+
+  fun theoremNamed (c : string) : TheoremRecord =
+    case List.find (fn (r : TheoremRecord) => #name r = c) allTheorems of
+      SOME r => r
+    | NONE => raise Fail ("no MKTD3 record named " ^ c)
 
   (* Verification Result Datatype *)
   datatype VerificationResult =
@@ -850,8 +598,8 @@ struct
       ("pst_cardof_never_v", cardOfNeverV),
       ("pst_omega_elements_trans", omegaElementsTrans),
       ("pst_omega_trans_from_ind", omegaTransFromInd),
-      ("pst_dunaev_pr1", inlineEmpty (#proofProgram thm_322_dunaev_pr1_derived)),
-      ("pst_dunaev_pr2", inlineEmpty (#proofProgram thm_323_dunaev_pr2_derived))
+      ("pst_dunaev_pr1", inlineEmpty (#proofProgram (theoremNamed "thm_dunaev_pr1_derived"))),
+      ("pst_dunaev_pr2", inlineEmpty (#proofProgram (theoremNamed "thm_dunaev_pr2_derived")))
     ]
   end
 

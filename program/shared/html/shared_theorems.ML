@@ -138,7 +138,7 @@ fun shared_names system (nbgt, base, mktd1, mktd23) =
      else if system = nameMKTD2 orelse system = nameMKTD3 then mktd23 else "");
 
 (* The anchors that an outline specification gives to its rows: (name, anchor). *)
-fun outline_spec_anchors fname =
+fun outline_spec_anchors (spec : outline_spec_line list) =
   let
     fun scope ((_, ns) :: _) = ns | scope [] = NONE
     fun leave level ((l, ns) :: up) = if l >= level then leave level up else (l, ns) :: up
@@ -148,11 +148,11 @@ fun outline_spec_anchors fname =
           in ((level, if isSome ns then ns else scope outer) :: outer, found) end
       | step (OlsEntry n, (up, found)) = (up, (n, outline_derived_name (scope up) n) :: found)
       | step (OlsLemma n, (up, found)) = (up, (n, outline_derived_name (scope up) n) :: found)
-  in #2 (List.foldl step ([], []) (read_outline_spec fname)) end;
+  in #2 (List.foldl step ([], []) spec) end;
 
 local
-  val mktd1_anchors = outline_spec_anchors "mktd1/outline.txt"
-  val mktd23_anchors = outline_spec_anchors "mktd3/outline.txt"
+  val mktd1_anchors = outline_spec_anchors (read_outline_spec "mktd1/outline.txt")
+  val mktd23_anchors = outline_spec_anchors (read_nbg_outline_spec "mktd3/theories/library.nbg")
 in
   fun outline_anchor system name =
     let

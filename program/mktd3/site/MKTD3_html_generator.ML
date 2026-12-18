@@ -112,14 +112,14 @@ val _ =
     val _ = List.app write_declaration (#declarationPages index)
     val _ = List.app (write_reference notationWord) (#notation index)
     val _ = List.app (write_reference judgementWord) (#judgements index)
-    (* [WHY] Collapsible sections from program/mktd3/outline.txt
+    (* [WHY] Collapsible sections from the .nbg files of program/mktd3/theories
        (records by name). The kernel declarations follow the records in o2rows. Type
        declarations and constants are outline items: the spec may place one in a structure, the
        others form the leading sections "Types" and "Constants"; then outline_with_declarations. *)
     val (recRows, declRows) = outline_parts ()
     val row = outline_row
     val declsOf = outline_decls_of declRows
-    val tree0 = outline_tree {spec = read_outline_spec "mktd3/outline.txt",
+    val tree0 = outline_tree {spec = read_nbg_outline_spec "mktd3/theories/library.nbg",
                               items = List.map row recRows @ List.map row (declsOf "Typ" @ declsOf symbolWord),
                               lemmas = [], owner = fn _ => NONE, extra = fn _ => NONE}
     val tree = outline_with_declarations tree0 declsOf
@@ -128,7 +128,7 @@ val _ =
       {system = nameMKTD3,
        source = "set_theory_prover/program/mktd3/library/verified_theorems.ML",
        generator = "set_theory_prover/program/mktd3/site/MKTD3_html_generator.ML (outline2_rows)",
-       sections = SOME "set_theory_prover/program/mktd3/outline.txt",
+       sections = SOME "set_theory_prover/program/mktd3/theories/library.nbg",
        kinds = "Def Axm Thm; declarations: Typ Symb Axm Pst Notation Judgement",
        rules = rules_text nameMKTD3,
        tree = tree})

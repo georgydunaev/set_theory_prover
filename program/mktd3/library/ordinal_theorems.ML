@@ -147,7 +147,7 @@ struct
       let
         val a = Var "a" and b = Var "b" and c = Var "c"
         fun unpack ty proof = Let ("unfolded", ty, proof, Var "unfolded")
-        val facts = App (Fst (App (cite def_31_ord [], a)), Var "ordinal")
+        val facts = App (Fst (App (cite (theoremNamed "def_ord") [], a)), Var "ordinal")
         val transA = unpack (Forall "t" TClass (Impl (In (Var "t") a) (Subset (Var "t") a)))
                             (Fst (Var "facts"))
         val bSubsetA = App (App (transA, b), Var "member")
@@ -273,7 +273,7 @@ struct
                                ordinalA), Var "hb")
       val transOn = Lam ("a", TClass, Lam ("ha", In a on,
         Lam ("b", TClass, Lam ("hb", In b a, Pair (setB, ordinalB)))))
-      val transA = Fst (App (Fst (App (cite def_31_ord [], a)), ordinalA))
+      val transA = Fst (App (Fst (App (cite (theoremNamed "def_ord") [], a)), ordinalA))
     in {
       id = 111,
       name = "thm_o11_on_ord_class",

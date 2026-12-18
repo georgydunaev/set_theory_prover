@@ -1,8 +1,10 @@
 # Outline sections
 
-`program/mktd1/outline.txt` and `program/mktd3/outline.txt` define the sections of the generated outlines
-(`MKTD1/MKTD1_outline.html`, `MKTD2/MKTD2_outline.html`, `MKTD3/MKTD3_outline.html`; short names `MKTDn/outline.html`). They are read by
-`html_common.ML` (`read_outline_spec`, `outline_tree`); the generators supply the rows.
+`program/mktd1/outline.txt` defines the sections of the generated MKTD1 outline
+(`MKTD1/MKTD1_outline.html`; short name `MKTD1/outline.html`), read by `html_common.ML` (`read_outline_spec`,
+`outline_tree`). The MKTD2 and MKTD3 outlines take their sections from the `section` and `subsection` lines of
+`program/mktd3/theories/library.nbg` and the files it uses (`read_nbg_outline_spec`), in the order of checking.
+The generators supply the rows.
 
 ```
 # comment

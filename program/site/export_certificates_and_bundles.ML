@@ -48,10 +48,12 @@ fun read_all_lines (path: string) : string list =
     loop []
   end;
 
-(* verified_theorems.ML loads the files of mktd3LibraryParts; the bundle lists them before it *)
+(* verified_theorems.ML loads these files; the bundle lists them before it. [WHY] It reads the records
+   from program/mktd3/theories/library.nbg when it is loaded, so the bundle needs those files beside it. *)
+val library_parts = ["mktd3/library/library_base.ML", "mktd3/theories/theory_reader.ML", "mktd3/theories/nbg_term_layer.ML"];
 fun with_library_parts (modules: string list) : string list =
   List.concat (List.map (fn m =>
-    if m = "mktd3/library/verified_theorems.ML" then List.map (fn p => "mktd3/library/" ^ p) mktd3LibraryParts @ [m] else [m]) modules);
+    if m = "mktd3/library/verified_theorems.ML" then library_parts @ [m] else [m]) modules);
 
 val ordered_unfolded_modules : string list = with_library_parts [
   "shared/libs/unicodedefs.ML",
@@ -105,7 +107,7 @@ val ordered_unfolded_modules : string list = with_library_parts [
 ];
 
 val poly_use_tag = "PolyML" ^ ".use";
-val library_use_tag = "use o " ^ "mktd3LibraryPath";
+val library_use_tag = "use (" ^ "mktd3Path";
 val os_exit_tag = "OS.Process" ^ ".exit";
 
 fun filter_module_lines (lines: string list) : string list =

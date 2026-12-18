@@ -19,11 +19,8 @@ Comments: `#` to the end of the line and `(* ... *)`. The library: `library.nbg`
 file of a chain in which each file uses the one before it, in the order of checking; shared
 abbreviations: `prelude.nbg`.
 
-Check a file against the SML records of the same names (from `program/`):
-
-```
-OBELISK_NBG=mktd3/theories/library.nbg poly -q --maxheap 3300 --use mktd3/theories/check_nbg_term_layer.ML
-```
+`VerifiedTheorems` (`program/mktd3/library/verified_theorems.ML`) reads `library.nbg` when it is loaded,
+without checking; `VerifiedTheorems.verifyAll` and `tools/verify_kernels.sh` check every theorem.
 
 ## Invariants
 
@@ -46,7 +43,4 @@ OBELISK_NBG=mktd3/theories/library.nbg poly -q --maxheap 3300 --use mktd3/theori
 - `use` paths are taken from the directory of the using file; a file is read once; a cycle is an error.
 - The files hold only term-layer declarations: `nbg_surface_compiler.ML` does not read them, and the
   layer does not read class-layer declarations.
-- While the SML records exist, `check_nbg_term_layer.ML` requires each theorem's statement to equal
-  the record's up to the names of bound variables, checked in the context of the first of them
-  (`VerifiedTheorems.citationContext`); it counts the statements that differ in bound names and the
-  proofs that differ from the record's (a proof may cite a lemma that the record inlines).
+- A theorem's number (`id` of `TheoremRecord`) is its position in the library, counted from 1.

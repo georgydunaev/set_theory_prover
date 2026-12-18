@@ -1,11 +1,8 @@
 (**
   set_theory_prover/program/mktd3/library/library_base.ML
-  The common part of the MKTD3 library: term constructors, the typing context with the axioms and
-  postulates, the record type, and the functions that build proof terms.
-
-  Every library_*.ML file opens the one before it (the order is mktd3LibraryParts in
-  verified_theorems.ML) and ends with the list of its records; verified_theorems.ML joins the
-  lists and checks every record when it loads.
+  The SML part of the MKTD3 library: term constructors, the typing context with the axioms and
+  postulates, the record type, and the searches that build proof terms (by classEquation N,
+  by routine N in the .nbg files). The records are in program/mktd3/theories/*.nbg.
 **)
 
 structure LibraryBase =

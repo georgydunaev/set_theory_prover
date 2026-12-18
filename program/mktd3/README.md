@@ -5,8 +5,10 @@ The dependent-type system over MK + Tarski (called MKTD2 until 2026-12-09); defi
 
 - `kernel/`: the trusted base, exactly: `dependent_syntax.ML`, `dependent_eval.ML`,
   `dependent_typechecker.ML` (invariants in `dependent_typechecker.ML.dev.md`).
-- `library/`: the records; `verified_theorems.ML` loads `library_*.ML` (list
-  `mktd3LibraryParts`) and checks every record at load time.
+- `theories/`: the library, written in `.nbg` files (`library.nbg`, `nbg_term_layer.ML.dev.md`), and the
+  writers of theory files (`.obt`).
+- `library/`: `library_base.ML` (constants, postulates, proof search) and `verified_theorems.ML`, which
+  reads the records from `theories/library.nbg`.
 - `nbg/`: the NBG surface language and its compiler into MKTD3 (untrusted front end).
 - `odl/`, `compiler/`: the ODL bootstrap and its compiler (kept, paused;
   `../../docs/reference/bootstrap/BOOTSTRAP.md`).

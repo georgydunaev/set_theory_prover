@@ -538,7 +538,7 @@ class TestVerifiedTheorems(unittest.TestCase):
                        Int.toString (#axiomatic c) ^ " " ^
                        Int.toString (#total c) ^ "\\n");
         val _ =
-          case verifyTheorem thm_65_empty_set_elim of
+          case verifyTheorem (theoremNamed "thm_empty_set_elim") of
             Verified _ => print "THM65_OK\\n"
           | VerificationFailed {{ error, ... }} => raise Fail ("thm_65 failed: " ^ error);
         val _ =
@@ -577,7 +577,7 @@ class TestVerifiedTheorems(unittest.TestCase):
     def test_general_pair_and_func_use_dunaev_not_kuratowski(self):
         """The class-level Pair/Func interface must not use Kuratowski pairs."""
         for filename, expected, forbidden in [
-            ("mktd3/library/library_set_axioms.ML", "def_dunaev_opair", "def_kuratowski_opair"),
+            ("mktd3/theories/set_axioms.nbg", "def_dunaev_opair", "def_kuratowski_opair"),
             ("mktd3/library/demo_types.ML", "type_dunaev_opair_def", "type_kuratowski_opair_def"),
         ]:
             path = os.path.join(REPO_DIR, "program", filename)
@@ -586,12 +586,11 @@ class TestVerifiedTheorems(unittest.TestCase):
             self.assertIn(expected, content)
             self.assertNotIn(forbidden, content)
 
-        path = os.path.join(REPO_DIR, "program", "mktd3/library/library_set_axioms.ML")
+        path = os.path.join(REPO_DIR, "program", "mktd3/theories/set_axioms.nbg")
         with open(path, "r", encoding="utf-8") as f:
             content = f.read()
-        thm35_start = content.index("val def_35_dunaev_opair")
-        thm35_end = content.index("val def_36_relational_func")
-        class_pair_block = content[thm35_start:content.index("val axm_55_tarski_universes", thm35_end)]
+        thm35_start = content.index("term theorem def_dunaev_opair ")
+        class_pair_block = content[thm35_start:content.index("term theorem def_relational_func ", thm35_start)]
         self.assertIn("DOPair", class_pair_block)
         self.assertNotRegex(class_pair_block, r"\bOPair\b")
 
