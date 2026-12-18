@@ -22,293 +22,9 @@ term theorem thm_binary_union_set :
                      ((thm_upair_right_in A B hb), hs)))))),
            (axm_union_set (UPair A B) (axm_pair_set A B (ha, hb))))));
 
-term theorem thm_mark_set :
-  (Pi (A n : Class) (_ : (Set A)) (_ : (Set n)) -> (Set (Mark A n)))
-  := (fn (A n : Class) (hA : (Set A)) (hn : (Set n)) =>
-       (axm_heredity (Mark A n) (Power (BinUnion (Power (Power (Power A))) (Singleton n)))
-         (
-           ((snd (def_subclass (Mark A n) (Power (BinUnion (Power (Power (Power A))) (Singleton n)))))
-             (fn (z : Class) (hz : (In z (Mark A n))) =>
-               (
-                 (typed
-                   (Pi (C : Prop) (_ : (Pi (_ : (And (Set (UPair EmptySet n)) (Id Class z (UPair EmptySet n)))) -> C)) (_ : (Pi (_ : (And (Set z) (Exists Class (fn (a : Class) => (And (In a A) (Id Class z (TaggedElement a n))))))) -> C)) ->
-                     C)
-                   (typed
-                     (Or (And (Set (UPair EmptySet n)) (Id Class z (UPair EmptySet n)))
-                       (And (Set z) (Exists Class (fn (a : Class) => (And (In a A) (Id Class z (TaggedElement a n)))))))
-                     hz))
-                 (In z (Power (BinUnion (Power (Power (Power A))) (Singleton n))))
-                 (fn (hdr : (And (Set (UPair EmptySet n)) (Id Class z (UPair EmptySet n)))) =>
-                   (typed (In z (Power (BinUnion (Power (Power (Power A))) (Singleton n))))
-                     (
-                       (typed (Exists Class (fn (Y : Class) => (In z Y)))
-                         (ex_intro Class (fn (Y : Class) => (In z Y)) (Mark A n) hz)),
-                       (transport Class (fn (q : Class) => (Subset q (BinUnion (Power (Power (Power A))) (Singleton n))))
-                         (UPair EmptySet n) z (eq_sym z (UPair EmptySet n) (snd hdr))
-                         ((snd (def_subclass (UPair EmptySet n) (BinUnion (Power (Power (Power A))) (Singleton n))))
-                           (fn (y : Class) (hy : (In y (UPair EmptySet n))) =>
-                             (
-                               (typed
-                                 (Pi (C : Prop) (_ : (Pi (_ : (Id Class y EmptySet)) -> C)) (_ : (Pi (_ : (Id Class y n)) -> C)) ->
-                                   C)
-                                 (snd ((fst (def_upair EmptySet n y)) hy)))
-                               (In y (BinUnion (Power (Power (Power A))) (Singleton n)))
-                               (fn (e : (Id Class y EmptySet)) =>
-                                 (transport Class (fn (k : Class) => (In k (BinUnion (Power (Power (Power A))) (Singleton n))))
-                                   EmptySet y (eq_sym y EmptySet e)
-                                   ((fst (def_subclass (Power (Power (Power A))) (BinUnion (Power (Power (Power A))) (Singleton n))))
-                                     (thm_union_subset_left (Power (Power (Power A))) (Singleton n))
-                                     EmptySet
-                                     (typed (In EmptySet (Power (Power (Power A))))
-                                       (pst_empty_set, (thm_emptyset_subset_all (Power (Power A))))))))
-                               (fn (e : (Id Class y n)) =>
-                                 (transport Class (fn (k : Class) => (In k (BinUnion (Power (Power (Power A))) (Singleton n)))) n y
-                                   (eq_sym y n e)
-                                   ((fst (def_subclass (Singleton n) (BinUnion (Power (Power (Power A))) (Singleton n))))
-                                     (thm_union_subset_right (Power (Power (Power A))) (Singleton n))
-                                     n (thm_singleton_self_in n hn)))))))))))
-                 (fn (pay : (And (Set z) (Exists Class (fn (a : Class) => (And (In a A) (Id Class z (TaggedElement a n))))))) =>
-                   ((snd pay) (In z (Power (BinUnion (Power (Power (Power A))) (Singleton n))))
-                     (fn (a : Class) (ha : (And (In a A) (Id Class z (TaggedElement a n)))) =>
-                       (typed (In z (Power (BinUnion (Power (Power (Power A))) (Singleton n))))
-                         (
-                           (typed (Exists Class (fn (Y : Class) => (In z Y)))
-                             (ex_intro Class (fn (Y : Class) => (In z Y)) (Mark A n) hz)),
-                           (transport Class (fn (q : Class) => (Subset q (BinUnion (Power (Power (Power A))) (Singleton n))))
-                             (UPair (Singleton (Singleton (Singleton a))) n) z
-                             (eq_sym z (UPair (Singleton (Singleton (Singleton a))) n) (snd ha))
-                             (
-                               (snd
-                                 (def_subclass (UPair (Singleton (Singleton (Singleton a))) n)
-                                   (BinUnion (Power (Power (Power A))) (Singleton n))))
-                               (fn (y : Class) (hy : (In y (UPair (Singleton (Singleton (Singleton a))) n))) =>
-                                 (
-                                   (typed
-                                     (Pi (C : Prop) (_ : (Pi (_ : (Id Class y (Singleton (Singleton (Singleton a))))) -> C)) (_ : (Pi (_ : (Id Class y n)) -> C)) ->
-                                       C)
-                                     (snd ((fst (def_upair (Singleton (Singleton (Singleton a))) n y)) hy)))
-                                   (In y (BinUnion (Power (Power (Power A))) (Singleton n)))
-                                   (fn (e : (Id Class y (Singleton (Singleton (Singleton a))))) =>
-                                     (transport Class (fn (k : Class) => (In k (BinUnion (Power (Power (Power A))) (Singleton n))))
-                                       (Singleton (Singleton (Singleton a))) y
-                                       (eq_sym y (Singleton (Singleton (Singleton a))) e)
-                                       ((fst (def_subclass (Power (Power (Power A))) (BinUnion (Power (Power (Power A))) (Singleton n))))
-                                         (thm_union_subset_left (Power (Power (Power A))) (Singleton n))
-                                         (Singleton (Singleton (Singleton a)))
-                                         (typed (In (Singleton (Singleton (Singleton a))) (Power (Power (Power A))))
-                                           (
-                                             (axm_heredity (Singleton (Singleton (Singleton a)))
-                                               (UPair (Singleton (Singleton a)) (Singleton (Singleton a)))
-                                               ((thm_singleton_subset_upair_left (Singleton (Singleton a)) (Singleton (Singleton a))),
-                                                 (axm_pair_set (Singleton (Singleton a)) (Singleton (Singleton a))
-                                                   (
-                                                     (typed (Exists Class (fn (Y : Class) => (In (Singleton (Singleton a)) Y)))
-                                                       (ex_intro Class (fn (Y : Class) => (In (Singleton (Singleton a)) Y)) (Power (Power A))
-                                                         (typed (In (Singleton (Singleton a)) (Power (Power A)))
-                                                           (
-                                                             (axm_heredity (Singleton (Singleton a)) (UPair (Singleton a) (Singleton a))
-                                                               ((thm_singleton_subset_upair_left (Singleton a) (Singleton a)),
-                                                                 (axm_pair_set (Singleton a) (Singleton a)
-                                                                   (
-                                                                     (typed (Exists Class (fn (Y : Class) => (In (Singleton a) Y)))
-                                                                       (ex_intro Class (fn (Y : Class) => (In (Singleton a) Y)) (Power A)
-                                                                         (typed (In (Singleton a) (Power A))
-                                                                           (
-                                                                             (axm_heredity (Singleton a) (UPair a a)
-                                                                               ((thm_singleton_subset_upair_left a a),
-                                                                                 (axm_pair_set a a
-                                                                                   (
-                                                                                     (typed (Exists Class (fn (Y : Class) => (In a Y)))
-                                                                                       (ex_intro Class (fn (Y : Class) => (In a Y)) A (fst ha))),
-                                                                                     (typed (Exists Class (fn (Y : Class) => (In a Y)))
-                                                                                       (ex_intro Class (fn (Y : Class) => (In a Y)) A (fst ha))))))),
-                                                                             ((snd (def_subclass (Singleton a) A))
-                                                                               (fn (y : Class) (hy : (In y (Singleton a))) =>
-                                                                                 (transport Class (fn (k : Class) => (In k A)) a y (eq_sym y a (thm_singleton_elem_eq a y hy))
-                                                                                   (fst ha)))))))),
-                                                                     (typed (Exists Class (fn (Y : Class) => (In (Singleton a) Y)))
-                                                                       (ex_intro Class (fn (Y : Class) => (In (Singleton a) Y)) (Power A)
-                                                                         (typed (In (Singleton a) (Power A))
-                                                                           (
-                                                                             (axm_heredity (Singleton a) (UPair a a)
-                                                                               ((thm_singleton_subset_upair_left a a),
-                                                                                 (axm_pair_set a a
-                                                                                   (
-                                                                                     (typed (Exists Class (fn (Y : Class) => (In a Y)))
-                                                                                       (ex_intro Class (fn (Y : Class) => (In a Y)) A (fst ha))),
-                                                                                     (typed (Exists Class (fn (Y : Class) => (In a Y)))
-                                                                                       (ex_intro Class (fn (Y : Class) => (In a Y)) A (fst ha))))))),
-                                                                             ((snd (def_subclass (Singleton a) A))
-                                                                               (fn (y : Class) (hy : (In y (Singleton a))) =>
-                                                                                 (transport Class (fn (k : Class) => (In k A)) a y (eq_sym y a (thm_singleton_elem_eq a y hy))
-                                                                                   (fst ha)))))))))))),
-                                                             ((snd (def_subclass (Singleton (Singleton a)) (Power A)))
-                                                               (fn (y : Class) (hy : (In y (Singleton (Singleton a)))) =>
-                                                                 (transport Class (fn (k : Class) => (In k (Power A))) (Singleton a) y
-                                                                   (eq_sym y (Singleton a) (thm_singleton_elem_eq (Singleton a) y hy))
-                                                                   (typed (In (Singleton a) (Power A))
-                                                                     (
-                                                                       (axm_heredity (Singleton a) (UPair a a)
-                                                                         ((thm_singleton_subset_upair_left a a),
-                                                                           (axm_pair_set a a
-                                                                             (
-                                                                               (typed (Exists Class (fn (Y : Class) => (In a Y)))
-                                                                                 (ex_intro Class (fn (Y : Class) => (In a Y)) A (fst ha))),
-                                                                               (typed (Exists Class (fn (Y : Class) => (In a Y)))
-                                                                                 (ex_intro Class (fn (Y : Class) => (In a Y)) A (fst ha))))))),
-                                                                       ((snd (def_subclass (Singleton a) A))
-                                                                         (fn (y : Class) (hy : (In y (Singleton a))) =>
-                                                                           (transport Class (fn (k : Class) => (In k A)) a y (eq_sym y a (thm_singleton_elem_eq a y hy))
-                                                                             (fst ha))))))))))))),
-                                                     (typed (Exists Class (fn (Y : Class) => (In (Singleton (Singleton a)) Y)))
-                                                       (ex_intro Class (fn (Y : Class) => (In (Singleton (Singleton a)) Y)) (Power (Power A))
-                                                         (typed (In (Singleton (Singleton a)) (Power (Power A)))
-                                                           (
-                                                             (axm_heredity (Singleton (Singleton a)) (UPair (Singleton a) (Singleton a))
-                                                               ((thm_singleton_subset_upair_left (Singleton a) (Singleton a)),
-                                                                 (axm_pair_set (Singleton a) (Singleton a)
-                                                                   (
-                                                                     (typed (Exists Class (fn (Y : Class) => (In (Singleton a) Y)))
-                                                                       (ex_intro Class (fn (Y : Class) => (In (Singleton a) Y)) (Power A)
-                                                                         (typed (In (Singleton a) (Power A))
-                                                                           (
-                                                                             (axm_heredity (Singleton a) (UPair a a)
-                                                                               ((thm_singleton_subset_upair_left a a),
-                                                                                 (axm_pair_set a a
-                                                                                   (
-                                                                                     (typed (Exists Class (fn (Y : Class) => (In a Y)))
-                                                                                       (ex_intro Class (fn (Y : Class) => (In a Y)) A (fst ha))),
-                                                                                     (typed (Exists Class (fn (Y : Class) => (In a Y)))
-                                                                                       (ex_intro Class (fn (Y : Class) => (In a Y)) A (fst ha))))))),
-                                                                             ((snd (def_subclass (Singleton a) A))
-                                                                               (fn (y : Class) (hy : (In y (Singleton a))) =>
-                                                                                 (transport Class (fn (k : Class) => (In k A)) a y (eq_sym y a (thm_singleton_elem_eq a y hy))
-                                                                                   (fst ha)))))))),
-                                                                     (typed (Exists Class (fn (Y : Class) => (In (Singleton a) Y)))
-                                                                       (ex_intro Class (fn (Y : Class) => (In (Singleton a) Y)) (Power A)
-                                                                         (typed (In (Singleton a) (Power A))
-                                                                           (
-                                                                             (axm_heredity (Singleton a) (UPair a a)
-                                                                               ((thm_singleton_subset_upair_left a a),
-                                                                                 (axm_pair_set a a
-                                                                                   (
-                                                                                     (typed (Exists Class (fn (Y : Class) => (In a Y)))
-                                                                                       (ex_intro Class (fn (Y : Class) => (In a Y)) A (fst ha))),
-                                                                                     (typed (Exists Class (fn (Y : Class) => (In a Y)))
-                                                                                       (ex_intro Class (fn (Y : Class) => (In a Y)) A (fst ha))))))),
-                                                                             ((snd (def_subclass (Singleton a) A))
-                                                                               (fn (y : Class) (hy : (In y (Singleton a))) =>
-                                                                                 (transport Class (fn (k : Class) => (In k A)) a y (eq_sym y a (thm_singleton_elem_eq a y hy))
-                                                                                   (fst ha)))))))))))),
-                                                             ((snd (def_subclass (Singleton (Singleton a)) (Power A)))
-                                                               (fn (y : Class) (hy : (In y (Singleton (Singleton a)))) =>
-                                                                 (transport Class (fn (k : Class) => (In k (Power A))) (Singleton a) y
-                                                                   (eq_sym y (Singleton a) (thm_singleton_elem_eq (Singleton a) y hy))
-                                                                   (typed (In (Singleton a) (Power A))
-                                                                     (
-                                                                       (axm_heredity (Singleton a) (UPair a a)
-                                                                         ((thm_singleton_subset_upair_left a a),
-                                                                           (axm_pair_set a a
-                                                                             (
-                                                                               (typed (Exists Class (fn (Y : Class) => (In a Y)))
-                                                                                 (ex_intro Class (fn (Y : Class) => (In a Y)) A (fst ha))),
-                                                                               (typed (Exists Class (fn (Y : Class) => (In a Y)))
-                                                                                 (ex_intro Class (fn (Y : Class) => (In a Y)) A (fst ha))))))),
-                                                                       ((snd (def_subclass (Singleton a) A))
-                                                                         (fn (y : Class) (hy : (In y (Singleton a))) =>
-                                                                           (transport Class (fn (k : Class) => (In k A)) a y (eq_sym y a (thm_singleton_elem_eq a y hy))
-                                                                             (fst ha))))))))))))))))),
-                                             ((snd (def_subclass (Singleton (Singleton (Singleton a))) (Power (Power A))))
-                                               (fn (y : Class) (hy : (In y (Singleton (Singleton (Singleton a))))) =>
-                                                 (transport Class (fn (k : Class) => (In k (Power (Power A)))) (Singleton (Singleton a)) y
-                                                   (eq_sym y (Singleton (Singleton a)) (thm_singleton_elem_eq (Singleton (Singleton a)) y hy))
-                                                   (typed (In (Singleton (Singleton a)) (Power (Power A)))
-                                                     (
-                                                       (axm_heredity (Singleton (Singleton a)) (UPair (Singleton a) (Singleton a))
-                                                         ((thm_singleton_subset_upair_left (Singleton a) (Singleton a)),
-                                                           (axm_pair_set (Singleton a) (Singleton a)
-                                                             (
-                                                               (typed (Exists Class (fn (Y : Class) => (In (Singleton a) Y)))
-                                                                 (ex_intro Class (fn (Y : Class) => (In (Singleton a) Y)) (Power A)
-                                                                   (typed (In (Singleton a) (Power A))
-                                                                     (
-                                                                       (axm_heredity (Singleton a) (UPair a a)
-                                                                         ((thm_singleton_subset_upair_left a a),
-                                                                           (axm_pair_set a a
-                                                                             (
-                                                                               (typed (Exists Class (fn (Y : Class) => (In a Y)))
-                                                                                 (ex_intro Class (fn (Y : Class) => (In a Y)) A (fst ha))),
-                                                                               (typed (Exists Class (fn (Y : Class) => (In a Y)))
-                                                                                 (ex_intro Class (fn (Y : Class) => (In a Y)) A (fst ha))))))),
-                                                                       ((snd (def_subclass (Singleton a) A))
-                                                                         (fn (y : Class) (hy : (In y (Singleton a))) =>
-                                                                           (transport Class (fn (k : Class) => (In k A)) a y (eq_sym y a (thm_singleton_elem_eq a y hy))
-                                                                             (fst ha)))))))),
-                                                               (typed (Exists Class (fn (Y : Class) => (In (Singleton a) Y)))
-                                                                 (ex_intro Class (fn (Y : Class) => (In (Singleton a) Y)) (Power A)
-                                                                   (typed (In (Singleton a) (Power A))
-                                                                     (
-                                                                       (axm_heredity (Singleton a) (UPair a a)
-                                                                         ((thm_singleton_subset_upair_left a a),
-                                                                           (axm_pair_set a a
-                                                                             (
-                                                                               (typed (Exists Class (fn (Y : Class) => (In a Y)))
-                                                                                 (ex_intro Class (fn (Y : Class) => (In a Y)) A (fst ha))),
-                                                                               (typed (Exists Class (fn (Y : Class) => (In a Y)))
-                                                                                 (ex_intro Class (fn (Y : Class) => (In a Y)) A (fst ha))))))),
-                                                                       ((snd (def_subclass (Singleton a) A))
-                                                                         (fn (y : Class) (hy : (In y (Singleton a))) =>
-                                                                           (transport Class (fn (k : Class) => (In k A)) a y (eq_sym y a (thm_singleton_elem_eq a y hy))
-                                                                             (fst ha)))))))))))),
-                                                       ((snd (def_subclass (Singleton (Singleton a)) (Power A)))
-                                                         (fn (y : Class) (hy : (In y (Singleton (Singleton a)))) =>
-                                                           (transport Class (fn (k : Class) => (In k (Power A))) (Singleton a) y
-                                                             (eq_sym y (Singleton a) (thm_singleton_elem_eq (Singleton a) y hy))
-                                                             (typed (In (Singleton a) (Power A))
-                                                               (
-                                                                 (axm_heredity (Singleton a) (UPair a a)
-                                                                   ((thm_singleton_subset_upair_left a a),
-                                                                     (axm_pair_set a a
-                                                                       (
-                                                                         (typed (Exists Class (fn (Y : Class) => (In a Y)))
-                                                                           (ex_intro Class (fn (Y : Class) => (In a Y)) A (fst ha))),
-                                                                         (typed (Exists Class (fn (Y : Class) => (In a Y)))
-                                                                           (ex_intro Class (fn (Y : Class) => (In a Y)) A (fst ha))))))),
-                                                                 ((snd (def_subclass (Singleton a) A))
-                                                                   (fn (y : Class) (hy : (In y (Singleton a))) =>
-                                                                     (transport Class (fn (k : Class) => (In k A)) a y (eq_sym y a (thm_singleton_elem_eq a y hy))
-                                                                       (fst ha)))))))))))))))))))
-                                   (fn (e : (Id Class y n)) =>
-                                     (transport Class (fn (k : Class) => (In k (BinUnion (Power (Power (Power A))) (Singleton n)))) n y
-                                       (eq_sym y n e)
-                                       ((fst (def_subclass (Singleton n) (BinUnion (Power (Power (Power A))) (Singleton n))))
-                                         (thm_union_subset_right (Power (Power (Power A))) (Singleton n))
-                                         n (thm_singleton_self_in n hn)))))))))))))))),
-           (axm_exponent (BinUnion (Power (Power (Power A))) (Singleton n))
-             (thm_binary_union_set (Power (Power (Power A))) (Singleton n)
-               (axm_exponent (Power (Power A)) (axm_exponent (Power A) (axm_exponent A hA)))
-               (axm_heredity (Singleton n) (UPair n n)
-                 ((thm_singleton_subset_upair_left n n), (axm_pair_set n n (hn, hn)))))))));
-
-term theorem thm_dunaev_pair_set :
-  (Pi (A B : Class) (_ : (And (Set A) (Set B))) -> (Set (DOPair A B)))
-  := (fn (A B : Class) (h : (And (Set A) (Set B))) =>
-       (thm_binary_union_set (Mark A (Singleton EmptySet)) (Mark B (UPair EmptySet (Singleton EmptySet)))
-         (thm_mark_set A (Singleton EmptySet) (fst h)
-           (axm_heredity (Singleton EmptySet) (UPair EmptySet EmptySet)
-             ((thm_singleton_subset_upair_left EmptySet EmptySet),
-               (axm_pair_set EmptySet EmptySet (pst_empty_set, pst_empty_set)))))
-         (thm_mark_set B (UPair EmptySet (Singleton EmptySet)) (snd h)
-           (axm_pair_set EmptySet (Singleton EmptySet)
-             (pst_empty_set,
-               (axm_heredity (Singleton EmptySet) (UPair EmptySet EmptySet)
-                 ((thm_singleton_subset_upair_left EmptySet EmptySet),
-                   (axm_pair_set EmptySet EmptySet (pst_empty_set, pst_empty_set)))))))));
-
-# ---- The projections of a Dunaev pair ----
-# z in pr_i((A, B)) is Set(z) /\ {{{{z}}}, tag_i} in (A, B). Of the four kinds of member of (A, B) only
-# the tagged elements of the i-th component fit, by the small facts dp_f1 .. dp_f8 and the injectivity
-# of singletons.
+# ---- Tags, marks and small facts about singletons ----
+# A Dunaev pair (A, B) is the union of the marks of A with tag {0} and of B with tag {0, {0}}; a mark has
+# a header {0, tag} and payloads {{{{a}}}, tag} for a in the class. dp_f1 .. dp_f8 tell the pieces apart.
 
 abbreviation dp_tag1 := (Singleton EmptySet);
 abbreviation dp_tag2 := (UPair EmptySet (Singleton EmptySet));
@@ -380,6 +96,80 @@ abbreviation dp_f7 (z : Class) (hz : (Set z)) (e : (Id Class (dp_sss z) dp_tag2)
 # {0, {0}} <> 0
 abbreviation dp_f8 (e : (Id Class dp_tag2 EmptySet)) :=
   (dp_not_empty EmptySet dp_tag2 (thm_upair_left_in EmptySet dp_tag1 pst_empty_set) e);
+
+# ---- Marked elements are sets ----
+# Every marked element is a subset of P(P(P(A))) union {n}: its first coordinate is empty or the triple
+# singleton of a member of A.
+
+abbreviation ms_p3 (A : Class) := (Power (Power (Power A)));
+abbreviation ms_base (A n : Class) := (BinUnion (ms_p3 A) (Singleton n));
+abbreviation ms_restrict (x y z : Class) (hsub : (Subset x y)) (hz : (In z x)) := ((fst (def_subclass x y)) hsub z hz);
+abbreviation ms_member_from_eq (t K z : Class) (eq : (Id Class z t)) (h : (In t K)) :=
+  (transport Class (fn (k : Class) => (In k K)) t z (eq_sym z t eq) h);
+# t in K gives {t} in P(K)
+abbreviation ms_lift (t K : Class) (ht : (In t K)) :=
+  (typed (In (Singleton t) (Power K))
+    ((dp_set_sng t (dp_set_of_mem t K ht)),
+     ((snd (def_subclass (Singleton t) K))
+       (fn (y : Class) (hy : (In y (Singleton t))) => (ms_member_from_eq t K y (thm_singleton_elem_eq t y hy) ht)))));
+abbreviation ms_in_base (A n t : Class) (h : (In t (ms_p3 A))) :=
+  (ms_restrict (ms_p3 A) (ms_base A n) t (thm_union_subset_left (ms_p3 A) (Singleton n)) h);
+abbreviation ms_n_in_base (A n : Class) (hn : (Set n)) :=
+  (ms_restrict (Singleton n) (ms_base A n) n (thm_union_subset_right (ms_p3 A) (Singleton n)) (thm_singleton_self_in n hn));
+# t, n in B gives {t, n} a subclass of B
+abbreviation ms_below (t n B : Class) (tInB : (In t B)) (nInB : (In n B)) :=
+  ((snd (def_subclass (UPair t n) B))
+    (fn (y : Class) (hy : (In y (UPair t n))) =>
+      (or_elim (Id Class y t) (Id Class y n) (dp_cases t n y hy) (In y B)
+        (fn (e : (Id Class y t)) => (ms_member_from_eq t B y e tInB))
+        (fn (e : (Id Class y n)) => (ms_member_from_eq n B y e nInB)))));
+# z = {t, n}, a set, is in P(B)
+abbreviation ms_place (t n z B : Class) (tInB : (In t B)) (nInB : (In n B)) (setZ : (Set z)) (eq : (Id Class z (UPair t n))) :=
+  (typed (In z (Power B))
+    (setZ, (transport Class (fn (q : Class) => (Subset q B)) (UPair t n) z (eq_sym z (UPair t n) eq) (ms_below t n B tInB nInB))));
+
+term theorem thm_mark_set : Pi (A n : Class) (_ : (Set A)) (_ : (Set n)) -> (Set (Mark A n))
+  := fn (A n : Class) (hA : (Set A)) (hn : (Set n)) =>
+       (axm_heredity (Mark A n) (Power (ms_base A n))
+         (((snd (def_subclass (Mark A n) (Power (ms_base A n))))
+            (fn (z : Class) (hz : (In z (Mark A n))) =>
+              (or_elim (dp_header z n) (dp_payload z A n) (typed (dp_mark z A n) hz) (In z (Power (ms_base A n)))
+                (fn (hdr : (dp_header z n)) =>
+                  (ms_place EmptySet n z (ms_base A n)
+                    (ms_in_base A n EmptySet
+                      (typed (In EmptySet (ms_p3 A)) (pst_empty_set, (thm_emptyset_subset_all (Power (Power A))))))
+                    (ms_n_in_base A n hn) (dp_set_of_mem z (Mark A n) hz) (snd hdr)))
+                (fn (pay : (dp_payload z A n)) =>
+                  ((snd pay) (In z (Power (ms_base A n)))
+                    (fn (a : Class) (ha : (And (In a A) (Id Class z (TaggedElement a n)))) =>
+                      (ms_place (dp_sss a) n z (ms_base A n)
+                        (ms_in_base A n (dp_sss a)
+                          (ms_lift (Singleton (Singleton a)) (Power (Power A))
+                            (ms_lift (Singleton a) (Power A) (ms_lift a A (fst ha)))))
+                        (ms_n_in_base A n hn) (dp_set_of_mem z (Mark A n) hz) (snd ha)))))))),
+          (axm_exponent (ms_base A n)
+            (thm_binary_union_set (ms_p3 A) (Singleton n)
+              (axm_exponent (Power (Power A)) (axm_exponent (Power A) (axm_exponent A hA)))
+              (dp_set_sng n hn)))));
+
+term theorem thm_dunaev_pair_set :
+  (Pi (A B : Class) (_ : (And (Set A) (Set B))) -> (Set (DOPair A B)))
+  := (fn (A B : Class) (h : (And (Set A) (Set B))) =>
+       (thm_binary_union_set (Mark A (Singleton EmptySet)) (Mark B (UPair EmptySet (Singleton EmptySet)))
+         (thm_mark_set A (Singleton EmptySet) (fst h)
+           (axm_heredity (Singleton EmptySet) (UPair EmptySet EmptySet)
+             ((thm_singleton_subset_upair_left EmptySet EmptySet),
+               (axm_pair_set EmptySet EmptySet (pst_empty_set, pst_empty_set)))))
+         (thm_mark_set B (UPair EmptySet (Singleton EmptySet)) (snd h)
+           (axm_pair_set EmptySet (Singleton EmptySet)
+             (pst_empty_set,
+               (axm_heredity (Singleton EmptySet) (UPair EmptySet EmptySet)
+                 ((thm_singleton_subset_upair_left EmptySet EmptySet),
+                   (axm_pair_set EmptySet EmptySet (pst_empty_set, pst_empty_set)))))))));
+
+# ---- The projections of a Dunaev pair ----
+# z in pr_i((A, B)) is Set(z) /\ {{{{z}}}, tag_i} in (A, B). Of the four kinds of member of (A, B) only
+# the tagged elements of the i-th component fit.
 
 # A member z of pr_i((A, B)), tz = {{{{z}}}, own}, in the mark of the own component: z is there.
 # sel chooses the facts of the first or the second projection (dp_projection).
