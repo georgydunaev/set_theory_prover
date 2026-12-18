@@ -17,6 +17,14 @@ abbrevFm injective_unfolded (f : Class) :=
 abbrevFm preuniverse_unfolded (U : Class) :=
   (And (Trans U) (And (Hereditary U) (And (Powerful U) (And (Pairful U) (Tight U)))));
 
+term theorem thm_func_unique :
+  (Pi (f : Class) (_ : (Func f)) (x y z : Class) (_ : (And (In (DOPair x y) f) (In (DOPair x z) f))) -> (Id Class y z))
+  := (fn (f : Class) (F : (Func f)) => (typed (func_unfolded f) F));
+
+term theorem thm_injective_unique :
+  (Pi (f : Class) (_ : (Injective f)) (y x u : Class) (_ : (In (DOPair x y) f)) (_ : (In (DOPair u y) f)) -> (Id Class x u))
+  := (fn (f : Class) (J : (Injective f)) => (typed (injective_unfolded f) J));
+
 term theorem thm_preuniverse_trans :
   (Pi (U : Class) (_ : (ClassPreuniverse U)) -> (Trans U))
   := (fn (U : Class) (p : (ClassPreuniverse U)) => (fst (typed (preuniverse_unfolded U) p)));

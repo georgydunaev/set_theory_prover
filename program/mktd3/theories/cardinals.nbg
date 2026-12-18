@@ -258,11 +258,9 @@ term theorem thm_rel_comp_functional :
              (fn (m : Class) (hm : (And (In (DOPair x m) f) (In (DOPair m y) g))) =>
                ((typed (Exists Class (fn (x1 : Class) => (And (In (DOPair x x1) f) (In (DOPair x1 z) g)))) e') (Id Class y z)
                  (fn (n : Class) (hn : (And (In (DOPair x n) f) (In (DOPair n z) g))) =>
-                   ((typed (func_unfolded g) fg) n y z
-                     (typed (And (In (DOPair n y) g) (In (DOPair n z) g))
+                   (thm_func_unique g fg n y z (typed (And (In (DOPair n y) g) (In (DOPair n z) g))
                        ((transport Class (fn (q : Class) => (In (DOPair q y) g)) m n
-                          ((typed (func_unfolded f) ff) x m n
-                            (typed (And (In (DOPair x m) f) (In (DOPair x n) f)) ((fst hm), (fst hn))))
+                          (thm_func_unique f ff x m n (typed (And (In (DOPair x m) f) (In (DOPair x n) f)) ((fst hm), (fst hn))))
                           (snd hm)),
                         (snd hn)))))))))));
 
@@ -275,11 +273,9 @@ term theorem thm_rel_comp_injective :
              (fn (m : Class) (hm : (And (In (DOPair x m) f) (In (DOPair m y) g))) =>
                ((typed (Exists Class (fn (x1 : Class) => (And (In (DOPair u x1) f) (In (DOPair x1 y) g)))) e') (Id Class x u)
                  (fn (n : Class) (hn : (And (In (DOPair u n) f) (In (DOPair n y) g))) =>
-                   ((typed (injective_unfolded f) jf) n x u
-                     (transport Class (fn (q : Class) => (In (DOPair x q) f)) m n
-                       ((typed (injective_unfolded g) jg) y m n (snd hm) (snd hn))
-                       (fst hm))
-                     (fst hn)))))))));
+                   (thm_injective_unique f jf n x u (transport Class (fn (q : Class) => (In (DOPair x q) f)) m n
+                       (thm_injective_unique g jg y m n (snd hm) (snd hn))
+                       (fst hm)) (fst hn)))))))));
 
 term theorem thm_card_less_eq_transitive :
   (Pi (A B C : Class) (_ : (CardLessEq A B)) (_ : (CardLessEq B C)) -> (CardLessEq A C))
@@ -324,7 +320,7 @@ term theorem thm_power_not_card_less_eq :
                    (thm_cantor_diagonal_subset A f))))
              False
              (fn (d : Class) (hd : (And (In d A) (In (DOPair (cantor_diagonal A f) d) f))) =>
-               (thm_cantor_diagonal_not_value A f d (fst hd) (snd hd) ((typed (injective_unfolded f) (snd mf)) d)))))));
+               (thm_cantor_diagonal_not_value A f d (fst hd) (snd hd) (thm_injective_unique f (snd mf) d)))))));
 
 term theorem thm_set_card_less_than_power :
   (Pi (A : Class) (_ : (Set A)) -> (CardLess A (Power A)))
@@ -807,49 +803,39 @@ term theorem thm_omega_injection_shrinks :
                                                (snd hz)))))))))) (fn (t2 : (Id Class z n)) => (false_elim (Exists Class (fn (x1 : Class) => (And (In x1 n) (shrink_relation f n x x1))))
                                  (dp_not_empty x (SuccOrd x)
                                    (thm_member_of_successor x (thm_member_is_set x omega hx))
-                                   ((typed (injective_unfolded f) (snd mf)) n (SuccOrd x) EmptySet
-                                     (transport Class (fn (q : Class) => (In (DOPair (SuccOrd x) q) f)) y n s2 (snd hy))
-                                     (transport Class (fn (q : Class) => (In (DOPair EmptySet q) f)) z n t2 (snd hz))))))))))))))
+                                   (thm_injective_unique f (snd mf) n (SuccOrd x) EmptySet (transport Class (fn (q : Class) => (In (DOPair (SuccOrd x) q) f)) y n s2 (snd hy)) (transport Class (fn (q : Class) => (In (DOPair EmptySet q) f)) z n t2 (snd hz))))))))))))))
              (fn (x y z : Class) (e1 : (shrink_relation f n x y)) (e2 : (shrink_relation f n x z)) =>
                (or_elim (And (In (DOPair (SuccOrd x) y) f) (Not (Id Class y n))) (And (In (DOPair (SuccOrd x) n) f) (In (DOPair EmptySet y) f)) (snd e1) (Id Class y z) (fn (l1 : (And (In (DOPair (SuccOrd x) y) f) (Not (Id Class y n)))) =>
                    (or_elim (And (In (DOPair (SuccOrd x) z) f) (Not (Id Class z n))) (And (In (DOPair (SuccOrd x) n) f) (In (DOPair EmptySet z) f)) (snd e2) (Id Class y z) (fn (l2 : (And (In (DOPair (SuccOrd x) z) f) (Not (Id Class z n)))) =>
-                       ((typed (func_unfolded f) (thm_class_map_func f omega (SuccOrd n) (fst mf)))
-                         (SuccOrd x) y z
-                         (typed (And (In (DOPair (SuccOrd x) y) f) (In (DOPair (SuccOrd x) z) f)) ((fst l1), (fst l2))))) (fn (r2 : (And (In (DOPair (SuccOrd x) n) f) (In (DOPair EmptySet z) f))) =>
+                       (thm_func_unique f (thm_class_map_func f omega (SuccOrd n) (fst mf)) (SuccOrd x) y z (typed (And (In (DOPair (SuccOrd x) y) f) (In (DOPair (SuccOrd x) z) f)) ((fst l1), (fst l2))))) (fn (r2 : (And (In (DOPair (SuccOrd x) n) f) (In (DOPair EmptySet z) f))) =>
                        (false_elim (Id Class y z)
                          ((snd l1)
-                           ((typed (func_unfolded f) (thm_class_map_func f omega (SuccOrd n) (fst mf)))
-                             (SuccOrd x) y n
-                             (typed (And (In (DOPair (SuccOrd x) y) f) (In (DOPair (SuccOrd x) n) f)) ((fst l1), (fst r2))))))))) (fn (r1 : (And (In (DOPair (SuccOrd x) n) f) (In (DOPair EmptySet y) f))) =>
+                           (thm_func_unique f (thm_class_map_func f omega (SuccOrd n) (fst mf)) (SuccOrd x) y n (typed (And (In (DOPair (SuccOrd x) y) f) (In (DOPair (SuccOrd x) n) f)) ((fst l1), (fst r2))))))))) (fn (r1 : (And (In (DOPair (SuccOrd x) n) f) (In (DOPair EmptySet y) f))) =>
                    (or_elim (And (In (DOPair (SuccOrd x) z) f) (Not (Id Class z n))) (And (In (DOPair (SuccOrd x) n) f) (In (DOPair EmptySet z) f)) (snd e2) (Id Class y z) (fn (l2 : (And (In (DOPair (SuccOrd x) z) f) (Not (Id Class z n)))) =>
                        (false_elim (Id Class y z)
                          ((snd l2)
-                           ((typed (func_unfolded f) (thm_class_map_func f omega (SuccOrd n) (fst mf)))
-                             (SuccOrd x) z n
-                             (typed (And (In (DOPair (SuccOrd x) z) f) (In (DOPair (SuccOrd x) n) f)) ((fst l2), (fst r1))))))) (fn (r2 : (And (In (DOPair (SuccOrd x) n) f) (In (DOPair EmptySet z) f))) =>
-                       ((typed (func_unfolded f) (thm_class_map_func f omega (SuccOrd n) (fst mf))) EmptySet
-                         y z
-                         (typed (And (In (DOPair EmptySet y) f) (In (DOPair EmptySet z) f)) ((snd r1), (snd r2)))))))))
+                           (thm_func_unique f (thm_class_map_func f omega (SuccOrd n) (fst mf)) (SuccOrd x) z n (typed (And (In (DOPair (SuccOrd x) z) f) (In (DOPair (SuccOrd x) n) f)) ((fst l2), (fst r1))))))) (fn (r2 : (And (In (DOPair (SuccOrd x) n) f) (In (DOPair EmptySet z) f))) =>
+                       (thm_func_unique f (thm_class_map_func f omega (SuccOrd n) (fst mf)) EmptySet y z (typed (And (In (DOPair EmptySet y) f) (In (DOPair EmptySet z) f)) ((snd r1), (snd r2)))))))))
              (fn (y x u : Class) (e1 : (shrink_relation f n x y)) (e2 : (shrink_relation f n u y)) =>
                (or_elim (And (In (DOPair (SuccOrd x) y) f) (Not (Id Class y n))) (And (In (DOPair (SuccOrd x) n) f) (In (DOPair EmptySet y) f)) (snd e1) (Id Class x u) (fn (l1 : (And (In (DOPair (SuccOrd x) y) f) (Not (Id Class y n)))) =>
                    (or_elim (And (In (DOPair (SuccOrd u) y) f) (Not (Id Class y n))) (And (In (DOPair (SuccOrd u) n) f) (In (DOPair EmptySet y) f)) (snd e2) (Id Class x u) (fn (l2 : (And (In (DOPair (SuccOrd u) y) f) (Not (Id Class y n)))) =>
                        (thm_successor_injective x u
                          (thm_member_is_set x omega (fst e1))
                          (thm_member_is_set u omega (fst e2))
-                         ((typed (injective_unfolded f) (snd mf)) y (SuccOrd x) (SuccOrd u) (fst l1) (fst l2)))) (fn (r2 : (And (In (DOPair (SuccOrd u) n) f) (In (DOPair EmptySet y) f))) =>
+                         (thm_injective_unique f (snd mf) y (SuccOrd x) (SuccOrd u) (fst l1) (fst l2)))) (fn (r2 : (And (In (DOPair (SuccOrd u) n) f) (In (DOPair EmptySet y) f))) =>
                        (false_elim (Id Class x u)
                          (dp_not_empty x (SuccOrd x)
                            (thm_member_of_successor x (thm_member_is_set x omega (fst e1)))
-                           ((typed (injective_unfolded f) (snd mf)) y (SuccOrd x) EmptySet (fst l1) (snd r2))))))) (fn (r1 : (And (In (DOPair (SuccOrd x) n) f) (In (DOPair EmptySet y) f))) =>
+                           (thm_injective_unique f (snd mf) y (SuccOrd x) EmptySet (fst l1) (snd r2))))))) (fn (r1 : (And (In (DOPair (SuccOrd x) n) f) (In (DOPair EmptySet y) f))) =>
                    (or_elim (And (In (DOPair (SuccOrd u) y) f) (Not (Id Class y n))) (And (In (DOPair (SuccOrd u) n) f) (In (DOPair EmptySet y) f)) (snd e2) (Id Class x u) (fn (l2 : (And (In (DOPair (SuccOrd u) y) f) (Not (Id Class y n)))) =>
                        (false_elim (Id Class x u)
                          (dp_not_empty u (SuccOrd u)
                            (thm_member_of_successor u (thm_member_is_set u omega (fst e2)))
-                           ((typed (injective_unfolded f) (snd mf)) y (SuccOrd u) EmptySet (fst l2) (snd r1))))) (fn (r2 : (And (In (DOPair (SuccOrd u) n) f) (In (DOPair EmptySet y) f))) =>
+                           (thm_injective_unique f (snd mf) y (SuccOrd u) EmptySet (fst l2) (snd r1))))) (fn (r2 : (And (In (DOPair (SuccOrd u) n) f) (In (DOPair EmptySet y) f))) =>
                        (thm_successor_injective x u
                          (thm_member_is_set x omega (fst e1))
                          (thm_member_is_set u omega (fst e2))
-                         ((typed (injective_unfolded f) (snd mf)) n (SuccOrd x) (SuccOrd u) (fst r1) (fst r2))))))))))));
+                         (thm_injective_unique f (snd mf) n (SuccOrd x) (SuccOrd u) (fst r1) (fst r2))))))))))));
 
 term theorem thm_omega_not_card_less_eq_member :
   (Pi (n : Class) (_ : (In n omega)) -> (Not (CardLessEq omega n)))

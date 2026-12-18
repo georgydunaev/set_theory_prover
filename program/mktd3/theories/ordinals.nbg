@@ -167,7 +167,8 @@ term theorem thm_ordinal_trichotomy :
              (fn (v : Class) (sv : (Set v)) (ihv : (Pi (y : Class) (_ : (In y v)) (_ : (Ord y)) -> (Or (In u y) (Or (Id Class u y) (In y u))))) (ov : (Ord v)) =>
                (pst_dneg_elim (Or (In u v) (Or (Id Class u v) (In v u)))
                  (fn (no : (Not (Or (In u v) (Or (Id Class u v) (In v u))))) =>
-                   (no
+                   ((fn (noUV : (Not (In u v))) (noVU : (Not (In v u))) =>
+                     (no
                      (or_inr (In u v) (Or (Id Class u v) (In v u))
                        (or_inl (Id Class u v) (In v u)
                          (axm_extensionality u v
@@ -176,39 +177,23 @@ term theorem thm_ordinal_trichotomy :
                                (
                                  (fn (hx : (In x u)) =>
                                    (or_elim (In x v) (Or (Id Class x v) (In v x)) (ihu x hx
-                                         (typed (Ord x)
-                                           (typed (And (Trans x) (Pi (B' : Class) (_ : (In B' x)) -> (Trans B')))
-                                             (((snd ou) x hx),
-                                               (fn (B' : Class) (hB' : (In B' x)) =>
-                                                 ((snd ou) B'
-                                                   (thm_subset_member x u (thm_trans_member_subset u x (fst ou) hx) B' hB'))))))
+                                         (thm_member_of_ordinal u x ou hx)
                                          v (typed (In v On) (typed (And (Set v) (Ord v)) (sv, ov)))) (In x v) (fn (c1 : (In x v)) => c1) (fn (c2 : (Or (Id Class x v) (In v x))) =>
                                        (or_elim (Id Class x v) (In v x) c2 (In x v) (fn (c3 : (Id Class x v)) =>
                                            (false_elim (In x v)
-                                             (
-                                               (fn (e : (In v u)) =>
-                                                 (no (or_inr (In u v) (Or (Id Class u v) (In v u)) (or_inr (Id Class u v) (In v u) e))))
-                                               (transport Class (fn (q : Class) => (In q u)) x v c3 hx)))) (fn (c4 : (In v x)) =>
+                                             (noVU (transport Class (fn (q : Class) => (In q u)) x v c3 hx)))) (fn (c4 : (In v x)) =>
                                            (false_elim (In x v)
-                                             (
-                                               (fn (e : (In v u)) =>
-                                                 (no (or_inr (In u v) (Or (Id Class u v) (In v u)) (or_inr (Id Class u v) (In v u) e))))
-                                               (thm_subset_member x u (thm_trans_member_subset u x (fst ou) hx) v c4)))))))),
+                                             (noVU (thm_subset_member x u (thm_trans_member_subset u x (fst ou) hx) v c4)))))))),
                                  (fn (hx : (In x v)) =>
                                    (or_elim (In u x) (Or (Id Class u x) (In x u)) (ihv x hx
-                                         (typed (Ord x)
-                                           (typed (And (Trans x) (Pi (B' : Class) (_ : (In B' x)) -> (Trans B')))
-                                             (((snd ov) x hx),
-                                               (fn (B' : Class) (hB' : (In B' x)) =>
-                                                 ((snd ov) B'
-                                                   (thm_subset_member x v (thm_trans_member_subset v x (fst ov) hx) B' hB'))))))) (In x u) (fn (c1 : (In u x)) =>
+                                         (thm_member_of_ordinal v x ov hx)) (In x u) (fn (c1 : (In u x)) =>
                                        (false_elim (In x u)
-                                         ((fn (e : (In u v)) => (no (or_inl (In u v) (Or (Id Class u v) (In v u)) e)))
-                                           (thm_subset_member x v (thm_trans_member_subset v x (fst ov) hx) u c1)))) (fn (c2 : (Or (Id Class u x) (In x u))) =>
+                                         (noUV (thm_subset_member x v (thm_trans_member_subset v x (fst ov) hx) u c1)))) (fn (c2 : (Or (Id Class u x) (In x u))) =>
                                        (or_elim (Id Class u x) (In x u) c2 (In x u) (fn (c3 : (Id Class u x)) =>
                                            (false_elim (In x u)
-                                             ((fn (e : (In u v)) => (no (or_inl (In u v) (Or (Id Class u v) (In v u)) e)))
-                                               (transport Class (fn (q : Class) => (In q v)) x u (eq_sym u x c3) hx)))) (fn (c4 : (In x u)) => c4)))))))))))))))
+                                             (noUV (transport Class (fn (q : Class) => (In q v)) x u (eq_sym u x c3) hx)))) (fn (c4 : (In x u)) => c4)))))))))))))
+                    (fn (e : (In u v)) => (no (or_inl (In u v) (Or (Id Class u v) (In v u)) e)))
+                    (fn (e : (In v u)) => (no (or_inr (In u v) (Or (Id Class u v) (In v u)) (or_inr (Id Class u v) (In v u) e))))))))
              b (fst hb) (snd hb)))
          a (fst h) (snd h) b k));
 
