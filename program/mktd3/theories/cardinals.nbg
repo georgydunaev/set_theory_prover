@@ -9,16 +9,6 @@ abbreviation relation_graph (A B : Class) (R : (Pi (x y : Class) -> Prop)) :=
     (Exists Class (fn (x : Class) =>
       (And (In x A) (Exists Class (fn (y : Class) => (And (In y B) (And (Id Class p (DOPair x y)) (R x y))))))))));
 
-# ClassMap f A B and Func f, unfolded.
-abbreviation class_map_unfolded (f A B : Class) :=
-  (And (Func f)
-    (And (Pi (p : Class) (_ : (In p f)) ->
-           (Exists Class (fn (x : Class) =>
-             (And (In x A) (Exists Class (fn (y : Class) => (And (In y B) (Id Class p (DOPair x y)))))))))
-      (Pi (x : Class) (_ : (In x A)) -> (Exists Class (fn (y : Class) => (And (In y B) (In (DOPair x y) f)))))));
-abbreviation func_unfolded (f : Class) :=
-  (Pi (x y z : Class) (_ : (And (In (DOPair x y) f) (In (DOPair x z) f))) -> (Id Class y z));
-
 # For an injection f from omega into n + 1: v + 1 goes to w, or, when v + 1 goes to n, 0 goes to w.
 abbreviation shrink_case (f n v w : Class) :=
   (Or (And (In (DOPair (SuccOrd v) w) f) (Not (Id Class w n)))
@@ -299,15 +289,9 @@ term theorem thm_card_less_eq_transitive :
                      (fn (m : Class) (hm : (And (In (DOPair x m) f) (In (DOPair m y) g))) =>
                        (e' (Id Class x u)
                          (fn (n : Class) (hn : (And (In (DOPair u n) f) (In (DOPair n y) g))) =>
-                           (
-                             (typed (Pi (y x u : Class) (_ : (In (DOPair x y) f)) (_ : (In (DOPair u y) f)) -> (Id Class x u))
-                               (snd mf))
-                             n x u
+                           ((typed (injective_unfolded f) (snd mf)) n x u
                              (transport Class (fn (q : Class) => (In (DOPair x q) f)) m n
-                               (
-                                 (typed (Pi (y x u : Class) (_ : (In (DOPair x y) g)) (_ : (In (DOPair u y) g)) -> (Id Class x u))
-                                   (snd mg))
-                                 y m n (snd hm) (snd hn))
+                               ((typed (injective_unfolded g) (snd mg)) y m n (snd hm) (snd hn))
                                (fst hm))
                              (fst hn)))))))))))));
 
@@ -368,11 +352,8 @@ term theorem thm_power_not_card_less_eq :
                      False
                      (fn (w : Class) (hw : (And (In (DOPair w d) f) (Not (In d w)))) =>
                        ((snd hw)
-                         (transport Class (fn (q : Class) => (In d q)) (cantor_diagonal A f) w
-                           (
-                             (typed (Pi (y x u : Class) (_ : (In (DOPair x y) f)) (_ : (In (DOPair u y) f)) -> (Id Class x u))
-                               (snd mf))
-                             d (cantor_diagonal A f) w (snd hd) (fst hw))
+                         (transport Class (dp_in d) (cantor_diagonal A f) w
+                           ((typed (injective_unfolded f) (snd mf)) d (cantor_diagonal A f) w (snd hd) (fst hw))
                            e)))))
                  (typed (In d (cantor_diagonal A f))
                    (typed
@@ -395,11 +376,8 @@ term theorem thm_power_not_card_less_eq :
                                      False
                                      (fn (w : Class) (hw : (And (In (DOPair w d) f) (Not (In d w)))) =>
                                        ((snd hw)
-                                         (transport Class (fn (q : Class) => (In d q)) (cantor_diagonal A f) w
-                                           (
-                                             (typed (Pi (y x u : Class) (_ : (In (DOPair x y) f)) (_ : (In (DOPair u y) f)) -> (Id Class x u))
-                                               (snd mf))
-                                             d (cantor_diagonal A f) w (snd hd) (fst hw))
+                                         (transport Class (dp_in d) (cantor_diagonal A f) w
+                                           ((typed (injective_unfolded f) (snd mf)) d (cantor_diagonal A f) w (snd hd) (fst hw))
                                            e)))))))))))))))))));
 
 term theorem thm_set_card_less_than_power :
@@ -415,20 +393,14 @@ term theorem thm_set_less_than_universal_class :
 term theorem thm_universe_not_card_less_eq_member :
   (Pi (U a : Class) (_ : (ClassPreuniverse U)) (_ : (In a U)) -> (Not (CardLessEq U a)))
   := (fn (U a : Class) (pre : (ClassPreuniverse U)) (ha : (In a U)) (h : (CardLessEq U a)) =>
-       (thm_power_not_card_less_eq a (typed (Set a) (ex_intro Class (fn (Y : Class) => (In a Y)) U ha))
+       (thm_power_not_card_less_eq a (typed (Set a) (ex_intro Class (fn (x : Class) => (In a x)) U ha))
          (thm_card_less_eq_transitive (Power a) U a
            (thm_subclass_implies_card_less_eq (Power a) U
-             (
-               (typed (Pi (B : Class) (_ : (In B U)) -> (Subset B U))
-                 (fst
-                   (typed (And (Trans U) (And (Hereditary U) (And (Powerful U) (And (Pairful U) (Tight U))))) pre)))
+             ((typed (Pi (B : Class) (_ : (In B U)) -> (Subset B U)) (fst (typed (preuniverse_unfolded U) pre)))
                (Power a)
                (
                  (typed (Pi (B : Class) (_ : (In B U)) -> (In (Power B) U))
-                   (fst
-                     (snd
-                       (snd
-                         (typed (And (Trans U) (And (Hereditary U) (And (Powerful U) (And (Pairful U) (Tight U))))) pre)))))
+                   (fst (snd (snd (typed (preuniverse_unfolded U) pre)))))
                  a ha)))
            h)));
 
@@ -478,17 +450,11 @@ term theorem thm_universe_card_less_eq_its_ordinals :
                    (Pi (B : Class) (_ : (Subset B U)) ->
                      (And (Pi (_ : (Not (In B U))) -> (Not (CardLess B U)))
                        (Pi (_ : (Not (CardLess B U))) -> (Not (In B U)))))
-                   (snd
-                     (snd
-                       (snd
-                         (snd
-                           (typed (And (Trans U) (And (Hereditary U) (And (Powerful U) (And (Pairful U) (Tight U))))) pre))))))
+                   (snd (snd (snd (snd (typed (preuniverse_unfolded U) pre))))))
                  (BinInter U On)
                  (typed (Subset (BinInter U On) U)
                    (fn (z : Class) (hz : (In z (BinInter U On))) => (fst (typed (And (In z U) (In z On)) hz))))))
-             (thm_universe_inter_on_not_member U
-               (fst
-                 (typed (And (Trans U) (And (Hereditary U) (And (Powerful U) (And (Pairful U) (Tight U))))) pre)))
+             (thm_universe_inter_on_not_member U (fst (typed (preuniverse_unfolded U) pre)))
              (typed (CardLess (BinInter U On) U) n)))));
 
 term theorem thm_ordinals_not_card_less_eq_ordinal :
@@ -516,9 +482,9 @@ term theorem thm_set_card_less_eq_some_ordinal :
   (Pi (K : Class) (_ : (Set K)) ->
     (Exists Class (fn (a : Class) => (And (In a On) (CardLessEq K a)))))
   := (fn (K : Class) (hs : (Set K)) =>
-       (axm_tarski_universes K hs (Exists Class (fn (a : Class) => (And (In a On) (CardLessEq K a))))
+       (axm_tarski_universes K hs (Exists Class (fn (x : Class) => (And (In x On) (CardLessEq K x))))
          (fn (U : Class) (hU : (And (Universe U) (In K U))) =>
-           (ex_intro Class (fn (a : Class) => (And (In a On) (CardLessEq K a))) (BinInter U On)
+           (ex_intro Class (fn (x : Class) => (And (In x On) (CardLessEq K x))) (BinInter U On)
              (typed (And (In (BinInter U On) On) (CardLessEq K (BinInter U On)))
                (
                  (typed (In (BinInter U On) On)
@@ -532,7 +498,7 @@ term theorem thm_set_card_less_eq_some_ordinal :
                              (snd (typed (And (ClassUniverse U) (Set U)) (fst hU)))))),
                        (thm_universe_inter_on_is_ordinal U
                          (fst
-                           (typed (And (Trans U) (And (Hereditary U) (And (Powerful U) (And (Pairful U) (Tight U)))))
+                           (typed (preuniverse_unfolded U)
                              (snd
                                (typed (And (In omega U) (ClassPreuniverse U))
                                  (fst (typed (And (ClassUniverse U) (Set U)) (fst hU))))))))))),
@@ -541,7 +507,7 @@ term theorem thm_set_card_less_eq_some_ordinal :
                      (
                        (typed (Pi (B : Class) (_ : (In B U)) -> (Subset B U))
                          (fst
-                           (typed (And (Trans U) (And (Hereditary U) (And (Powerful U) (And (Pairful U) (Tight U)))))
+                           (typed (preuniverse_unfolded U)
                              (snd
                                (typed (And (In omega U) (ClassPreuniverse U))
                                  (fst (typed (And (ClassUniverse U) (Set U)) (fst hU))))))))
@@ -976,7 +942,7 @@ term theorem thm_cardinality_of_universe :
                                    (snd (typed (And (ClassUniverse U) (Set U)) hu))))),
                              (thm_universe_inter_on_is_ordinal U
                                (fst
-                                 (typed (And (Trans U) (And (Hereditary U) (And (Powerful U) (And (Pairful U) (Tight U)))))
+                                 (typed (preuniverse_unfolded U)
                                    (snd
                                      (typed (And (In omega U) (ClassPreuniverse U)) (fst (typed (And (ClassUniverse U) (Set U)) hu))))))))))
                        (thm_universe_card_less_eq_its_ordinals U
@@ -1023,7 +989,7 @@ term theorem thm_cardinality_of_universe :
                                                          (
                                                            (typed (Pi (B : Class) (_ : (In B U)) -> (Subset B U))
                                                              (fst
-                                                               (typed (And (Trans U) (And (Hereditary U) (And (Powerful U) (And (Pairful U) (Tight U)))))
+                                                               (typed (preuniverse_unfolded U)
                                                                  (snd
                                                                    (typed (And (In omega U) (ClassPreuniverse U)) (fst (typed (And (ClassUniverse U) (Set U)) hu)))))))
                                                            z
@@ -1094,10 +1060,7 @@ term theorem thm_omega_injection_shrinks :
                                        (or_inr (In x x) (And (Set x) (Id Class x x))
                                          (typed (And (Set x) (Id Class x x))
                                            ((typed (Set x) (ex_intro Class (fn (x1 : Class) => (In x x1)) omega hx)), (refl x))))))
-                                   (
-                                     (typed (Pi (y x u : Class) (_ : (In (DOPair x y) f)) (_ : (In (DOPair u y) f)) -> (Id Class x u))
-                                       (snd mf))
-                                     n (SuccOrd x) EmptySet
+                                   ((typed (injective_unfolded f) (snd mf)) n (SuccOrd x) EmptySet
                                      (transport Class (fn (q : Class) => (In (DOPair (SuccOrd x) q) f)) y n (snd s2) (snd hy))
                                      (transport Class (fn (q : Class) => (In (DOPair EmptySet q) f)) z n (snd t2) (snd hz))))))))))))))
              (fn (x y z : Class) (e1 : (shrink_relation f n x y)) (e2 : (shrink_relation f n x z)) =>
@@ -1159,10 +1122,7 @@ term theorem thm_omega_injection_shrinks :
                        (thm_successor_injective x u
                          (typed (Set x) (ex_intro Class (fn (x1 : Class) => (In x x1)) omega (fst e1)))
                          (typed (Set u) (ex_intro Class (fn (x : Class) => (In u x)) omega (fst e2)))
-                         (
-                           (typed (Pi (y x u : Class) (_ : (In (DOPair x y) f)) (_ : (In (DOPair u y) f)) -> (Id Class x u))
-                             (snd mf))
-                           y (SuccOrd x) (SuccOrd u) (fst l1) (fst l2))))
+                         ((typed (injective_unfolded f) (snd mf)) y (SuccOrd x) (SuccOrd u) (fst l1) (fst l2))))
                      (fn (r2 : (And (In (DOPair (SuccOrd u) n) f) (In (DOPair EmptySet y) f))) =>
                        (false_elim (Id Class x u)
                          (dp_not_empty x (SuccOrd x)
@@ -1171,10 +1131,7 @@ term theorem thm_omega_injection_shrinks :
                                (or_inr (In x x) (And (Set x) (Id Class x x))
                                  (typed (And (Set x) (Id Class x x))
                                    ((typed (Set x) (ex_intro Class (fn (x1 : Class) => (In x x1)) omega (fst e1))), (refl x))))))
-                           (
-                             (typed (Pi (y x u : Class) (_ : (In (DOPair x y) f)) (_ : (In (DOPair u y) f)) -> (Id Class x u))
-                               (snd mf))
-                             y (SuccOrd x) EmptySet (fst l1) (snd r2)))))))
+                           ((typed (injective_unfolded f) (snd mf)) y (SuccOrd x) EmptySet (fst l1) (snd r2)))))))
                  (fn (r1 : (And (In (DOPair (SuccOrd x) n) f) (In (DOPair EmptySet y) f))) =>
                    (
                      (typed
@@ -1190,18 +1147,12 @@ term theorem thm_omega_injection_shrinks :
                                (or_inr (In u u) (And (Set u) (Id Class u u))
                                  (typed (And (Set u) (Id Class u u))
                                    ((typed (Set u) (ex_intro Class (fn (x : Class) => (In u x)) omega (fst e2))), (refl u))))))
-                           (
-                             (typed (Pi (y x u : Class) (_ : (In (DOPair x y) f)) (_ : (In (DOPair u y) f)) -> (Id Class x u))
-                               (snd mf))
-                             y (SuccOrd u) EmptySet (fst l2) (snd r1)))))
+                           ((typed (injective_unfolded f) (snd mf)) y (SuccOrd u) EmptySet (fst l2) (snd r1)))))
                      (fn (r2 : (And (In (DOPair (SuccOrd u) n) f) (In (DOPair EmptySet y) f))) =>
                        (thm_successor_injective x u
                          (typed (Set x) (ex_intro Class (fn (x1 : Class) => (In x x1)) omega (fst e1)))
                          (typed (Set u) (ex_intro Class (fn (x : Class) => (In u x)) omega (fst e2)))
-                         (
-                           (typed (Pi (y x u : Class) (_ : (In (DOPair x y) f)) (_ : (In (DOPair u y) f)) -> (Id Class x u))
-                             (snd mf))
-                           n (SuccOrd x) (SuccOrd u) (fst r1) (fst r2))))))))))));
+                         ((typed (injective_unfolded f) (snd mf)) n (SuccOrd x) (SuccOrd u) (fst r1) (fst r2))))))))))));
 
 term theorem thm_omega_not_card_less_eq_member :
   (Pi (n : Class) (_ : (In n omega)) -> (Not (CardLessEq omega n)))
