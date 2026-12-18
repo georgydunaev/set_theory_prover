@@ -415,11 +415,15 @@ struct
                      when it is first built here, not for every definition in advance; the
                      exhaustive pass (def_generators_apply.ML) runs only in the gate. *)
                   val label = DefGen.lemma_name nm "congruence"
-                  val _ = case built of
-                              SOME th => if List.exists (fn (l, _) => l = label) (DefGen.lemmas ()) then ()
-                                         else ignore (DefGen.verify label th)
-                            | NONE => ()
-                  val r = Option.map freshen built
+                  (* [WHY] #8448: the cache holds the named lemma (its proof a citation), so every
+                     use cites lem_<def>_congruence; caching the built theorem copied its whole
+                     derivation into each use (lem_mark_congruence 35 times, MKTD1_PROOF_REPETITIONS). *)
+                  val named = case built of
+                              SOME th => SOME (if List.exists (fn (l, _) => l = label) (DefGen.lemmas ())
+                                               then Thm.name_theorem label th
+                                               else DefGen.verify label th)
+                            | NONE => NONE
+                  val r = Option.map freshen named
                   val _ = lemma_in_progress := List.filter (fn n => n <> nm) (!lemma_in_progress)
                   val _ = congruence_fuel := saved
                   val _ = lemma_cache := (nm, r) :: !lemma_cache
