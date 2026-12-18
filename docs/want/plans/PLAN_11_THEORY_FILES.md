@@ -1,8 +1,8 @@
 # PLAN 11: the outline as the source (theory files)
 
 Design note; the GitLab issues with label `theory-files` track its steps. Related:
-`PLAN_8_LEMMA_INPUT.md` (input notation and proof steps for MKTD1). Decisions: `mktd3/theory-files` and
-`mktd3/nbg-and-obt` in `docs/decided/decisions.txt`.
+`PLAN_8_LEMMA_INPUT.md` (input notation and proof steps for MKTD1). Decisions: `mktd3/theory-files`,
+`mktd3/nbg-and-obt` and `mktd3/two-stages` in `docs/decided/decisions.txt`.
 
 ## The idea
 
@@ -12,10 +12,12 @@ as an AST, `proofProgram` as an AST, in `program/mktd3/library/*.ML`), the list
 them in sections, and `program/mktd3/site/MKTD3_html_generator.ML` prints the outline pages and the
 site data file `MKTD3.obt`.
 
-Reverse it: a **theory file** that looks like the generated outline, with proofs, is the single
-source of the theory. The SML kernel reads it, checks every entry in order, and the generators
-print the pages from what was checked. The SML program becomes the prover (kernel, parser,
-printer, tactics, generators); the mathematics lives in theory files.
+Reverse it, in two stages (decision `mktd3/two-stages`). A text file is the single source of the
+theory: for MKTD3 a `.nbg` file. Stage 1, the kernel, checks it against the MKTD3 kernel and writes a
+**theory file** (`.obt`). Stage 2, the checker and printer, checks the `.obt` file by its own rules
+and prints the pages from what was checked. Theories without a kernel (ROCQ, LEAN, ZFCT) are written
+in `.obt` directly and use stage 2 alone. The SML program becomes the prover (kernel, parser,
+printer, tactics, generators); the mathematics lives in text files.
 
 This is the Isabelle architecture: Isabelle is itself a generic LCF-style prover. Its
 kernel (Pure, a logical framework) is written in ML; object logics (HOL, ZF, FOL) and their
@@ -95,7 +97,7 @@ as `.obt` files and reports what their own rules prove.
    it; entries stay data. MKTD3 theory files have no ML escape block.
 4. An exporter (SML generator under `program/mktd3/`) that prints today's records as theory-file
    text, so the translation is mechanical and the round-trip check is possible.
-5. A loader that checks a theory file block by block with the kernel and reports failures in
+5. A loader that checks a file block by block (stage 1 with the kernel, stage 2 with `obt_checker`) and reports failures in
    words with the line number (PLAN 8, point 3).
 
 ## What to change
@@ -103,7 +105,7 @@ as `.obt` files and reports what their own rules prove.
 - `program/mktd3/outline.txt` and the name list in `verified_theorems.ML` disappear: order and
   sections come from the theory file.
 - The record field `id` disappears (positions are generated, `docs/want/PRESENTATION_RULES.md`).
-- The site data file `MKTD3.obt` becomes the pretty-printed theory file.
+- The site data file `MKTD3.obt` becomes the theory file written by stage 1.
 - Statement comments in SML (`(* 56. ... *)`) disappear with the records.
 
 ## Open questions
@@ -123,9 +125,13 @@ as `.obt` files and reports what their own rules prove.
    entries. Failures become tickets (principle 6).
 3. **Schemas, MKTD3.** Theory files have `Schema` blocks. The exporter writes the theorems of the SML
    helper functions in full (decision mktd3/schema-export).
-4. **Switch MKTD3.** The kernel loads `program/mktd3/theories/*.obt`; delete the SML records, the
-   name list and `program/mktd3/outline.txt`, after the operator approved the deletions; the
-   generators read the checked blocks.
+4. **Switch MKTD3.** The library is written in `.nbg` files, which the kernel checks and turns into
+   `.obt` files (stage 1); `.nbg` is extended where the records use constructs it cannot write. Delete
+   the SML records, the name list and `program/mktd3/outline.txt`, after the operator approved the
+   deletions.
+4a. **One printer of pages.** The MKTD3 pages are printed from the generated `.obt` files by
+   `program/obt/site/` after `obt_checker` (stage 2); a `.obt` file from stage 1 says which system
+   checked each entry and which axioms its proof uses; `MKTD3_html_generator.ML` goes.
 5. **NBG libraries, MKTD3.** Export the `NBGCompiler`-AST libraries (`program/mktd3/nbg/nbg_*.ML`)
    through `NBGKernelBridge` into theory files, or ticket what does not translate. Deleting the SML
    files needs the operator's approval.
