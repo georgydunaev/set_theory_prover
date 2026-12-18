@@ -3,6 +3,35 @@ use "ordinals.nbg";
 
 section "The order of cardinalities by injections, Cantor's theorem for it, and cardinals";
 
+# The graph of a relation R between A and B: the pairs (x, y) with x in A, y in B and R x y.
+abbreviation relation_graph (A B : Class) (R : (Pi (x y : Class) -> Prop)) :=
+  (Kappa (fn (p : Class) =>
+    (Exists Class (fn (x : Class) =>
+      (And (In x A) (Exists Class (fn (y : Class) => (And (In y B) (And (Id Class p (DOPair x y)) (R x y))))))))));
+
+# ClassMap f A B and Func f, unfolded.
+abbreviation class_map_unfolded (f A B : Class) :=
+  (And (Func f)
+    (And (Pi (p : Class) (_ : (In p f)) ->
+           (Exists Class (fn (x : Class) =>
+             (And (In x A) (Exists Class (fn (y : Class) => (And (In y B) (Id Class p (DOPair x y)))))))))
+      (Pi (x : Class) (_ : (In x A)) -> (Exists Class (fn (y : Class) => (And (In y B) (In (DOPair x y) f)))))));
+abbreviation func_unfolded (f : Class) :=
+  (Pi (x y z : Class) (_ : (And (In (DOPair x y) f) (In (DOPair x z) f))) -> (Id Class y z));
+
+# The ordinals that K is at most as large as; the cardinality of K is the least of them.
+abbreviation card_bounds (K : Class) := (Kappa (fn (a : Class) => (And (In a On) (CardLessEq K a))));
+
+# Cantor's diagonal class for f from P(A) to A: the values v of f not in their argument.
+abbreviation cantor_diagonal (A f : Class) :=
+  (Kappa (fn (v : Class) => (And (In v A) (Exists Class (fn (w : Class) => (And (In (DOPair w v) f) (Not (In v w))))))));
+
+# For an injection f from omega into n + 1: v + 1 goes to w, or, when v + 1 goes to n, 0 goes to w.
+abbreviation shrink_case (f n v w : Class) :=
+  (Or (And (In (DOPair (SuccOrd v) w) f) (Not (Id Class w n)))
+      (And (In (DOPair (SuccOrd v) n) f) (In (DOPair EmptySet w) f)));
+abbreviation shrink_relation (f n v w : Class) := (And (In v omega) (shrink_case f n v w));
+
 term theorem thm_relation_graph_edge :
   (Pi (A B : Class) (R : (Pi (_ : Class) (_ : Class) -> Prop)) (s t : Class) ->
     (Iff
@@ -15,34 +44,27 @@ term theorem thm_relation_graph_edge :
                   (Exists Class (fn (y : Class) => (And (In y B) (And (Id Class p (DOPair x y)) (R x y)))))))))))
       (And (In s A) (And (In t B) (R s t)))))
   := (fn (A B : Class) (R : (Pi (_ : Class) (_ : Class) -> Prop)) (s t : Class) =>
-       (typed
-         (Iff
-           (In (DOPair s t)
-             (Kappa
-               (fn (p : Class) =>
-                 (Exists Class
-                   (fn (x : Class) =>
-                     (And (In x A)
-                       (Exists Class (fn (y : Class) => (And (In y B) (And (Id Class p (DOPair x y)) (R x y)))))))))))
-           (And (In s A) (And (In t B) (R s t))))
+       (typed (Iff (In (DOPair s t) (relation_graph A B R)) (And (In s A) (And (In t B) (R s t))))
          (
-           (fn (h : (In (DOPair s t) (Kappa (fn (p : Class) => (Exists Class (fn (x : Class) => (And (In x A) (Exists Class (fn (y : Class) => (And (In y B) (And (Id Class p (DOPair x y)) (R x y)))))))))))) =>
+           (fn (h : (In (DOPair s t) (relation_graph A B R))) =>
              (
                (typed
                  (Exists Class
                    (fn (x : Class) =>
                      (And (In x A)
-                       (Exists Class (fn (y : Class) => (And (In y B) (And (Id Class (DOPair s t) (DOPair x y)) (R x y))))))))
+                       (Exists Class
+                         (fn (x1 : Class) => (And (In x1 B) (And (Id Class (DOPair s t) (DOPair x x1)) (R x x1))))))))
                  (snd
                    (typed
                      (And (Set (DOPair s t))
                        (Exists Class
                          (fn (x : Class) =>
                            (And (In x A)
-                             (Exists Class (fn (y : Class) => (And (In y B) (And (Id Class (DOPair s t) (DOPair x y)) (R x y)))))))))
+                             (Exists Class
+                               (fn (x1 : Class) => (And (In x1 B) (And (Id Class (DOPair s t) (DOPair x x1)) (R x x1)))))))))
                      h)))
                (And (In s A) (And (In t B) (R s t)))
-               (fn (x : Class) (hx : (And (In x A) (Exists Class (fn (y : Class) => (And (In y B) (And (Id Class (DOPair s t) (DOPair x y)) (R x y))))))) =>
+               (fn (x : Class) (hx : (And (In x A) (Exists Class (fn (x1 : Class) => (And (In x1 B) (And (Id Class (DOPair s t) (DOPair x x1)) (R x x1))))))) =>
                  ((snd hx) (And (In s A) (And (In t B) (R s t)))
                    (fn (y : Class) (hy : (And (In y B) (And (Id Class (DOPair s t) (DOPair x y)) (R x y)))) =>
                      (typed (And (In s A) (And (In t B) (R s t)))
@@ -61,36 +83,31 @@ term theorem thm_relation_graph_edge :
                                  (eq_sym s x (fst (thm_dunaev_pair_injectivity s t x y (fst (snd hy)))))
                                  (snd (snd hy))))))))))))),
            (fn (h : (And (In s A) (And (In t B) (R s t)))) =>
-             (typed
-               (In (DOPair s t)
-                 (Kappa
-                   (fn (p : Class) =>
-                     (Exists Class
-                       (fn (x : Class) =>
-                         (And (In x A)
-                           (Exists Class (fn (y : Class) => (And (In y B) (And (Id Class p (DOPair x y)) (R x y)))))))))))
+             (typed (In (DOPair s t) (relation_graph A B R))
                (typed
                  (And (Set (DOPair s t))
                    (Exists Class
                      (fn (x : Class) =>
                        (And (In x A)
-                         (Exists Class (fn (y : Class) => (And (In y B) (And (Id Class (DOPair s t) (DOPair x y)) (R x y)))))))))
+                         (Exists Class
+                           (fn (x1 : Class) => (And (In x1 B) (And (Id Class (DOPair s t) (DOPair x x1)) (R x x1)))))))))
                  (
                    (thm_dunaev_pair_set s t
                      (typed (And (Set s) (Set t))
-                       ((typed (Set s) (ex_intro Class (fn (Y : Class) => (In s Y)) A (fst h))),
-                         (typed (Set t) (ex_intro Class (fn (Y : Class) => (In t Y)) B (fst (snd h))))))),
+                       ((typed (Set s) (ex_intro Class (fn (x : Class) => (In s x)) A (fst h))),
+                         (typed (Set t) (ex_intro Class (fn (x : Class) => (In t x)) B (fst (snd h))))))),
                    (ex_intro Class
                      (fn (x : Class) =>
                        (And (In x A)
-                         (Exists Class (fn (y : Class) => (And (In y B) (And (Id Class (DOPair s t) (DOPair x y)) (R x y)))))))
+                         (Exists Class
+                           (fn (x1 : Class) => (And (In x1 B) (And (Id Class (DOPair s t) (DOPair x x1)) (R x x1)))))))
                      s
                      (typed
                        (And (In s A)
-                         (Exists Class (fn (y : Class) => (And (In y B) (And (Id Class (DOPair s t) (DOPair s y)) (R s y))))))
+                         (Exists Class (fn (x : Class) => (And (In x B) (And (Id Class (DOPair s t) (DOPair s x)) (R s x))))))
                        ((fst h),
                          (ex_intro Class
-                           (fn (y : Class) => (And (In y B) (And (Id Class (DOPair s t) (DOPair s y)) (R s y))))
+                           (fn (x : Class) => (And (In x B) (And (Id Class (DOPair s t) (DOPair s x)) (R s x))))
                            t
                            (typed (And (In t B) (And (Id Class (DOPair s t) (DOPair s t)) (R s t)))
                              ((fst (snd h)),
@@ -150,182 +167,69 @@ term theorem thm_dunaev_rel_inverse_involutive :
 term theorem thm_card_less_eq_by_relation :
   (Pi (A B : Class) (R : (Pi (_ : Class) (_ : Class) -> Prop)) (_ : (Pi (x : Class) (_ : (In x A)) -> (Exists Class (fn (y : Class) => (And (In y B) (R x y)))))) (_ : (Pi (x : Class) -> (AtMostOne (fn (y : Class) => (R x y))))) (_ : (Pi (y : Class) -> (AtMostOne (fn (x : Class) => (R x y))))) ->
     (CardLessEq A B))
-  := (fn (A B : Class) (R : (Pi (_ : Class) (_ : Class) -> Prop)) (total : (Pi (x : Class) (_ : (In x A)) -> (Exists Class (fn (y : Class) => (And (In y B) (R x y)))))) (single : (Pi (x : Class) -> (AtMostOne (fn (y : Class) => (R x y))))) (injective : (Pi (y : Class) -> (AtMostOne (fn (x : Class) => (R x y))))) =>
+  := (fn (A B : Class) (R : (Pi (_ : Class) (_ : Class) -> Prop)) (total : (Pi (x : Class) (_ : (In x A)) -> (Exists Class (fn (x1 : Class) => (And (In x1 B) (R x x1)))))) (single : (Pi (x : Class) -> (AtMostOne (fn (y : Class) => (R x y))))) (injective : (Pi (y : Class) -> (AtMostOne (fn (x : Class) => (R x y))))) =>
        (typed (CardLessEq A B)
-         (ex_intro Class (fn (G : Class) => (And (ClassMap G A B) (Injective G)))
-           (Kappa
-             (fn (p : Class) =>
-               (Exists Class
-                 (fn (x : Class) =>
-                   (And (In x A)
-                     (Exists Class (fn (y : Class) => (And (In y B) (And (Id Class p (DOPair x y)) (R x y))))))))))
-           (typed
-             (And
-               (ClassMap
-                 (Kappa
-                   (fn (p : Class) =>
-                     (Exists Class
-                       (fn (x : Class) =>
-                         (And (In x A)
-                           (Exists Class (fn (y : Class) => (And (In y B) (And (Id Class p (DOPair x y)) (R x y))))))))))
-                 A B)
-               (Injective
-                 (Kappa
-                   (fn (p : Class) =>
-                     (Exists Class
-                       (fn (x : Class) =>
-                         (And (In x A)
-                           (Exists Class (fn (y : Class) => (And (In y B) (And (Id Class p (DOPair x y)) (R x y))))))))))))
+         (ex_intro Class (fn (x : Class) => (And (ClassMap x A B) (Injective x))) (relation_graph A B R)
+           (typed (And (ClassMap (relation_graph A B R) A B) (Injective (relation_graph A B R)))
              (
-               (typed
-                 (ClassMap
-                   (Kappa
-                     (fn (p : Class) =>
-                       (Exists Class
-                         (fn (x : Class) =>
-                           (And (In x A)
-                             (Exists Class (fn (y : Class) => (And (In y B) (And (Id Class p (DOPair x y)) (R x y))))))))))
-                   A B)
-                 (typed
-                   (And
-                     (Func
-                       (Kappa
-                         (fn (p : Class) =>
-                           (Exists Class
-                             (fn (x : Class) =>
-                               (And (In x A)
-                                 (Exists Class (fn (y : Class) => (And (In y B) (And (Id Class p (DOPair x y)) (R x y)))))))))))
-                     (And
-                       (Pi (p : Class) (_ : (In p (Kappa (fn (p : Class) => (Exists Class (fn (x : Class) => (And (In x A) (Exists Class (fn (y : Class) => (And (In y B) (And (Id Class p (DOPair x y)) (R x y)))))))))))) ->
-                         (Exists Class
-                           (fn (x : Class) =>
-                             (And (In x A) (Exists Class (fn (y : Class) => (And (In y B) (Id Class p (DOPair x y)))))))))
-                       (Pi (x : Class) (_ : (In x A)) ->
-                         (Exists Class
-                           (fn (y : Class) =>
-                             (And (In y B)
-                               (In (DOPair x y)
-                                 (Kappa
-                                   (fn (p : Class) =>
-                                     (Exists Class
-                                       (fn (x : Class) =>
-                                         (And (In x A)
-                                           (Exists Class (fn (y : Class) => (And (In y B) (And (Id Class p (DOPair x y)) (R x y)))))))))))))))))
+               (typed (ClassMap (relation_graph A B R) A B)
+                 (typed (class_map_unfolded (relation_graph A B R) A B)
                    (
-                     (typed
-                       (Func
-                         (Kappa
-                           (fn (p : Class) =>
-                             (Exists Class
-                               (fn (x : Class) =>
-                                 (And (In x A)
-                                   (Exists Class (fn (y : Class) => (And (In y B) (And (Id Class p (DOPair x y)) (R x y)))))))))))
-                       (fn (x y z : Class) (e : (And (In (DOPair x y) (Kappa (fn (p : Class) => (Exists Class (fn (x : Class) => (And (In x A) (Exists Class (fn (y : Class) => (And (In y B) (And (Id Class p (DOPair x y)) (R x y))))))))))) (In (DOPair x z) (Kappa (fn (p : Class) => (Exists Class (fn (x : Class) => (And (In x A) (Exists Class (fn (y : Class) => (And (In y B) (And (Id Class p (DOPair x y)) (R x y))))))))))))) =>
+                     (typed (Func (relation_graph A B R))
+                       (fn (x y z : Class) (e : (And (In (DOPair x y) (relation_graph A B R)) (In (DOPair x z) (relation_graph A B R)))) =>
                          ((typed (Pi (x1 u : Class) (_ : (R x x1)) (_ : (R x u)) -> (Id Class x1 u)) (single x)) y z
                            (snd (snd ((fst (thm_relation_graph_edge A B R x y)) (fst e))))
                            (snd (snd ((fst (thm_relation_graph_edge A B R x z)) (snd e))))))),
                      (typed
                        (And
-                         (Pi (p : Class) (_ : (In p (Kappa (fn (p : Class) => (Exists Class (fn (x : Class) => (And (In x A) (Exists Class (fn (y : Class) => (And (In y B) (And (Id Class p (DOPair x y)) (R x y)))))))))))) ->
+                         (Pi (p : Class) (_ : (In p (relation_graph A B R))) ->
                            (Exists Class
                              (fn (x : Class) =>
-                               (And (In x A) (Exists Class (fn (y : Class) => (And (In y B) (Id Class p (DOPair x y)))))))))
+                               (And (In x A) (Exists Class (fn (x1 : Class) => (And (In x1 B) (Id Class p (DOPair x x1)))))))))
                          (Pi (x : Class) (_ : (In x A)) ->
-                           (Exists Class
-                             (fn (y : Class) =>
-                               (And (In y B)
-                                 (In (DOPair x y)
-                                   (Kappa
-                                     (fn (p : Class) =>
-                                       (Exists Class
-                                         (fn (x : Class) =>
-                                           (And (In x A)
-                                             (Exists Class (fn (y : Class) => (And (In y B) (And (Id Class p (DOPair x y)) (R x y))))))))))))))))
+                           (Exists Class (fn (x1 : Class) => (And (In x1 B) (In (DOPair x x1) (relation_graph A B R)))))))
                        (
-                         (fn (p : Class) (hp : (In p (Kappa (fn (p : Class) => (Exists Class (fn (x : Class) => (And (In x A) (Exists Class (fn (y : Class) => (And (In y B) (And (Id Class p (DOPair x y)) (R x y)))))))))))) =>
+                         (fn (p : Class) (hp : (In p (relation_graph A B R))) =>
                            (
                              (typed
                                (Exists Class
                                  (fn (x : Class) =>
                                    (And (In x A)
-                                     (Exists Class (fn (y : Class) => (And (In y B) (And (Id Class p (DOPair x y)) (R x y))))))))
+                                     (Exists Class (fn (x1 : Class) => (And (In x1 B) (And (Id Class p (DOPair x x1)) (R x x1))))))))
                                (snd
                                  (typed
                                    (And (Set p)
                                      (Exists Class
                                        (fn (x : Class) =>
                                          (And (In x A)
-                                           (Exists Class (fn (y : Class) => (And (In y B) (And (Id Class p (DOPair x y)) (R x y)))))))))
+                                           (Exists Class (fn (x1 : Class) => (And (In x1 B) (And (Id Class p (DOPair x x1)) (R x x1)))))))))
                                    hp)))
                              (Exists Class
                                (fn (x : Class) =>
-                                 (And (In x A) (Exists Class (fn (y : Class) => (And (In y B) (Id Class p (DOPair x y))))))))
-                             (fn (x : Class) (hx : (And (In x A) (Exists Class (fn (y : Class) => (And (In y B) (And (Id Class p (DOPair x y)) (R x y))))))) =>
+                                 (And (In x A) (Exists Class (fn (x1 : Class) => (And (In x1 B) (Id Class p (DOPair x x1))))))))
+                             (fn (x : Class) (hx : (And (In x A) (Exists Class (fn (x1 : Class) => (And (In x1 B) (And (Id Class p (DOPair x x1)) (R x x1))))))) =>
                                (ex_intro Class
-                                 (fn (x : Class) =>
-                                   (And (In x A) (Exists Class (fn (y : Class) => (And (In y B) (Id Class p (DOPair x y)))))))
+                                 (fn (x1 : Class) =>
+                                   (And (In x1 A) (Exists Class (fn (x11 : Class) => (And (In x11 B) (Id Class p (DOPair x1 x11)))))))
                                  x
-                                 (typed (And (In x A) (Exists Class (fn (y : Class) => (And (In y B) (Id Class p (DOPair x y))))))
+                                 (typed (And (In x A) (Exists Class (fn (x1 : Class) => (And (In x1 B) (Id Class p (DOPair x x1))))))
                                    ((fst hx),
-                                     ((snd hx) (Exists Class (fn (y : Class) => (And (In y B) (Id Class p (DOPair x y)))))
+                                     ((snd hx) (Exists Class (fn (x1 : Class) => (And (In x1 B) (Id Class p (DOPair x x1)))))
                                        (fn (y : Class) (hy : (And (In y B) (And (Id Class p (DOPair x y)) (R x y)))) =>
-                                         (ex_intro Class (fn (y : Class) => (And (In y B) (Id Class p (DOPair x y)))) y
+                                         (ex_intro Class (fn (x1 : Class) => (And (In x1 B) (Id Class p (DOPair x x1)))) y
                                            (typed (And (In y B) (Id Class p (DOPair x y))) ((fst hy), (fst (snd hy))))))))))))),
                          (fn (x : Class) (hx : (In x A)) =>
                            (total x hx
-                             (Exists Class
-                               (fn (y : Class) =>
-                                 (And (In y B)
-                                   (In (DOPair x y)
-                                     (Kappa
-                                       (fn (p : Class) =>
-                                         (Exists Class
-                                           (fn (x : Class) =>
-                                             (And (In x A)
-                                               (Exists Class (fn (y : Class) => (And (In y B) (And (Id Class p (DOPair x y)) (R x y))))))))))))))
+                             (Exists Class (fn (x1 : Class) => (And (In x1 B) (In (DOPair x x1) (relation_graph A B R)))))
                              (fn (y : Class) (hy : (And (In y B) (R x y))) =>
-                               (ex_intro Class
-                                 (fn (y : Class) =>
-                                   (And (In y B)
-                                     (In (DOPair x y)
-                                       (Kappa
-                                         (fn (p : Class) =>
-                                           (Exists Class
-                                             (fn (x : Class) =>
-                                               (And (In x A)
-                                                 (Exists Class (fn (y : Class) => (And (In y B) (And (Id Class p (DOPair x y)) (R x y)))))))))))))
-                                 y
-                                 (typed
-                                   (And (In y B)
-                                     (In (DOPair x y)
-                                       (Kappa
-                                         (fn (p : Class) =>
-                                           (Exists Class
-                                             (fn (x : Class) =>
-                                               (And (In x A)
-                                                 (Exists Class (fn (y : Class) => (And (In y B) (And (Id Class p (DOPair x y)) (R x y))))))))))))
+                               (ex_intro Class (fn (x1 : Class) => (And (In x1 B) (In (DOPair x x1) (relation_graph A B R)))) y
+                                 (typed (And (In y B) (In (DOPair x y) (relation_graph A B R)))
                                    ((fst hy),
                                      ((snd (thm_relation_graph_edge A B R x y)) (typed (And (In x A) (And (In y B) (R x y))) (hx, hy)))))))))))))),
-               (typed
-                 (Injective
-                   (Kappa
-                     (fn (p : Class) =>
-                       (Exists Class
-                         (fn (x : Class) =>
-                           (And (In x A)
-                             (Exists Class (fn (y : Class) => (And (In y B) (And (Id Class p (DOPair x y)) (R x y)))))))))))
+               (typed (Injective (relation_graph A B R))
                  (fn (y : Class) =>
-                   (typed
-                     (AtMostOne
-                       (fn (x : Class) =>
-                         (In (DOPair x y)
-                           (Kappa
-                             (fn (p : Class) =>
-                               (Exists Class
-                                 (fn (x : Class) =>
-                                   (And (In x A)
-                                     (Exists Class (fn (y : Class) => (And (In y B) (And (Id Class p (DOPair x y)) (R x y)))))))))))))
-                     (fn (x u : Class) (e : (In (DOPair x y) (Kappa (fn (p : Class) => (Exists Class (fn (x : Class) => (And (In x A) (Exists Class (fn (y : Class) => (And (In y B) (And (Id Class p (DOPair x y)) (R x y)))))))))))) (f : (In (DOPair u y) (Kappa (fn (p : Class) => (Exists Class (fn (x : Class) => (And (In x A) (Exists Class (fn (y : Class) => (And (In y B) (And (Id Class p (DOPair x y)) (R x y)))))))))))) =>
+                   (typed (AtMostOne (fn (x : Class) => (In (DOPair x y) (relation_graph A B R))))
+                     (fn (x u : Class) (e : (In (DOPair x y) (relation_graph A B R))) (f : (In (DOPair u y) (relation_graph A B R))) =>
                        ((typed (Pi (x u : Class) (_ : (R x y)) (_ : (R u y)) -> (Id Class x u)) (injective y)) x u
                          (snd (snd ((fst (thm_relation_graph_edge A B R x y)) e)))
                          (snd (snd ((fst (thm_relation_graph_edge A B R u y)) f)))))))))))));
@@ -363,99 +267,47 @@ term theorem thm_class_card_less_eq_universal_class :
 term theorem thm_card_less_eq_transitive :
   (Pi (A B C : Class) (_ : (CardLessEq A B)) (_ : (CardLessEq B C)) -> (CardLessEq A C))
   := (fn (A B C : Class) (h : (CardLessEq A B)) (k : (CardLessEq B C)) =>
-       ((typed (Exists Class (fn (f : Class) => (And (ClassMap f A B) (Injective f)))) h) (CardLessEq A C)
+       ((typed (Exists Class (fn (x : Class) => (And (ClassMap x A B) (Injective x)))) h) (CardLessEq A C)
          (fn (f : Class) (mf : (And (ClassMap f A B) (Injective f))) =>
-           ((typed (Exists Class (fn (g : Class) => (And (ClassMap g B C) (Injective g)))) k) (CardLessEq A C)
+           ((typed (Exists Class (fn (x : Class) => (And (ClassMap x B C) (Injective x)))) k) (CardLessEq A C)
              (fn (g : Class) (mg : (And (ClassMap g B C) (Injective g))) =>
                (thm_card_less_eq_by_relation A C
                  (fn (v w : Class) =>
-                   (Exists Class (fn (m : Class) => (And (In (DOPair v m) f) (In (DOPair m w) g)))))
+                   (Exists Class (fn (x : Class) => (And (In (DOPair v x) f) (In (DOPair x w) g)))))
                  (fn (x : Class) (hx : (In x A)) =>
-                   (
-                     (snd
-                       (snd
-                         (typed
-                           (And (Func f)
-                             (And
-                               (Pi (p : Class) (_ : (In p f)) ->
-                                 (Exists Class
-                                   (fn (x : Class) =>
-                                     (And (In x A) (Exists Class (fn (y : Class) => (And (In y B) (Id Class p (DOPair x y)))))))))
-                               (Pi (x : Class) (_ : (In x A)) ->
-                                 (Exists Class (fn (y : Class) => (And (In y B) (In (DOPair x y) f)))))))
-                           (fst mf))))
-                     x hx
+                   ((snd (snd (typed (class_map_unfolded f A B) (fst mf)))) x hx
                      (Exists Class
-                       (fn (z : Class) =>
-                         (And (In z C) (Exists Class (fn (m : Class) => (And (In (DOPair x m) f) (In (DOPair m z) g)))))))
+                       (fn (x1 : Class) =>
+                         (And (In x1 C) (Exists Class (fn (x2 : Class) => (And (In (DOPair x x2) f) (In (DOPair x2 x1) g)))))))
                      (fn (y : Class) (hy : (And (In y B) (In (DOPair x y) f))) =>
-                       (
-                         (snd
-                           (snd
-                             (typed
-                               (And (Func g)
-                                 (And
-                                   (Pi (p : Class) (_ : (In p g)) ->
-                                     (Exists Class
-                                       (fn (x : Class) =>
-                                         (And (In x B) (Exists Class (fn (y : Class) => (And (In y C) (Id Class p (DOPair x y)))))))))
-                                   (Pi (x : Class) (_ : (In x B)) ->
-                                     (Exists Class (fn (y : Class) => (And (In y C) (In (DOPair x y) g)))))))
-                               (fst mg))))
-                         y (fst hy)
+                       ((snd (snd (typed (class_map_unfolded g B C) (fst mg)))) y (fst hy)
                          (Exists Class
-                           (fn (z : Class) =>
-                             (And (In z C) (Exists Class (fn (m : Class) => (And (In (DOPair x m) f) (In (DOPair m z) g)))))))
+                           (fn (x1 : Class) =>
+                             (And (In x1 C) (Exists Class (fn (x2 : Class) => (And (In (DOPair x x2) f) (In (DOPair x2 x1) g)))))))
                          (fn (z : Class) (hz : (And (In z C) (In (DOPair y z) g))) =>
                            (ex_intro Class
-                             (fn (z : Class) =>
-                               (And (In z C) (Exists Class (fn (m : Class) => (And (In (DOPair x m) f) (In (DOPair m z) g))))))
+                             (fn (x1 : Class) =>
+                               (And (In x1 C) (Exists Class (fn (x2 : Class) => (And (In (DOPair x x2) f) (In (DOPair x2 x1) g))))))
                              z
                              (typed
-                               (And (In z C) (Exists Class (fn (m : Class) => (And (In (DOPair x m) f) (In (DOPair m z) g)))))
+                               (And (In z C) (Exists Class (fn (x1 : Class) => (And (In (DOPair x x1) f) (In (DOPair x1 z) g)))))
                                ((fst hz),
-                                 (ex_intro Class (fn (m : Class) => (And (In (DOPair x m) f) (In (DOPair m z) g))) y
+                                 (ex_intro Class (fn (x1 : Class) => (And (In (DOPair x x1) f) (In (DOPair x1 z) g))) y
                                    (typed (And (In (DOPair x y) f) (In (DOPair y z) g)) ((snd hy), (snd hz))))))))))))
-                 (fn (x y z : Class) (e : (Exists Class (fn (m : Class) => (And (In (DOPair x m) f) (In (DOPair m y) g))))) (e' : (Exists Class (fn (m : Class) => (And (In (DOPair x m) f) (In (DOPair m z) g))))) =>
+                 (fn (x y z : Class) (e : (Exists Class (fn (x1 : Class) => (And (In (DOPair x x1) f) (In (DOPair x1 y) g))))) (e' : (Exists Class (fn (x1 : Class) => (And (In (DOPair x x1) f) (In (DOPair x1 z) g))))) =>
                    (e (Id Class y z)
                      (fn (m : Class) (hm : (And (In (DOPair x m) f) (In (DOPair m y) g))) =>
                        (e' (Id Class y z)
                          (fn (n : Class) (hn : (And (In (DOPair x n) f) (In (DOPair n z) g))) =>
-                           (
-                             (typed (Pi (x y z : Class) (_ : (And (In (DOPair x y) g) (In (DOPair x z) g))) -> (Id Class y z))
-                               (fst
-                                 (typed
-                                   (And (Func g)
-                                     (And
-                                       (Pi (p : Class) (_ : (In p g)) ->
-                                         (Exists Class
-                                           (fn (x : Class) =>
-                                             (And (In x B) (Exists Class (fn (y : Class) => (And (In y C) (Id Class p (DOPair x y)))))))))
-                                       (Pi (x : Class) (_ : (In x B)) ->
-                                         (Exists Class (fn (y : Class) => (And (In y C) (In (DOPair x y) g)))))))
-                                   (fst mg))))
-                             n y z
+                           ((typed (func_unfolded g) (fst (typed (class_map_unfolded g B C) (fst mg)))) n y z
                              (typed (And (In (DOPair n y) g) (In (DOPair n z) g))
                                (
                                  (transport Class (fn (q : Class) => (In (DOPair q y) g)) m n
-                                   (
-                                     (typed (Pi (x y z : Class) (_ : (And (In (DOPair x y) f) (In (DOPair x z) f))) -> (Id Class y z))
-                                       (fst
-                                         (typed
-                                           (And (Func f)
-                                             (And
-                                               (Pi (p : Class) (_ : (In p f)) ->
-                                                 (Exists Class
-                                                   (fn (x : Class) =>
-                                                     (And (In x A) (Exists Class (fn (y : Class) => (And (In y B) (Id Class p (DOPair x y)))))))))
-                                               (Pi (x : Class) (_ : (In x A)) ->
-                                                 (Exists Class (fn (y : Class) => (And (In y B) (In (DOPair x y) f)))))))
-                                           (fst mf))))
-                                     x m n
+                                   ((typed (func_unfolded f) (fst (typed (class_map_unfolded f A B) (fst mf)))) x m n
                                      (typed (And (In (DOPair x m) f) (In (DOPair x n) f)) ((fst hm), (fst hn))))
                                    (snd hm)),
                                  (snd hn)))))))))
-                 (fn (y x u : Class) (e : (Exists Class (fn (m : Class) => (And (In (DOPair x m) f) (In (DOPair m y) g))))) (e' : (Exists Class (fn (m : Class) => (And (In (DOPair u m) f) (In (DOPair m y) g))))) =>
+                 (fn (y x u : Class) (e : (Exists Class (fn (x1 : Class) => (And (In (DOPair x x1) f) (In (DOPair x1 y) g))))) (e' : (Exists Class (fn (x : Class) => (And (In (DOPair u x) f) (In (DOPair x y) g))))) =>
                    (e (Id Class x u)
                      (fn (m : Class) (hm : (And (In (DOPair x m) f) (In (DOPair m y) g))) =>
                        (e' (Id Class x u)
@@ -489,165 +341,78 @@ term theorem thm_card_less_eq_then_less :
 term theorem thm_power_not_card_less_eq :
   (Pi (A : Class) (_ : (Set A)) -> (Not (CardLessEq (Power A) A)))
   := (fn (A : Class) (hs : (Set A)) (h : (CardLessEq (Power A) A)) =>
-       ((typed (Exists Class (fn (f : Class) => (And (ClassMap f (Power A) A) (Injective f)))) h) False
+       ((typed (Exists Class (fn (x : Class) => (And (ClassMap x (Power A) A) (Injective x)))) h) False
          (fn (f : Class) (mf : (And (ClassMap f (Power A) A) (Injective f))) =>
-           (
-             (snd
-               (snd
-                 (typed
-                   (And (Func f)
-                     (And
-                       (Pi (p : Class) (_ : (In p f)) ->
-                         (Exists Class
-                           (fn (x : Class) =>
-                             (And (In x (Power A)) (Exists Class (fn (y : Class) => (And (In y A) (Id Class p (DOPair x y)))))))))
-                       (Pi (x : Class) (_ : (In x (Power A))) ->
-                         (Exists Class (fn (y : Class) => (And (In y A) (In (DOPair x y) f)))))))
-                   (fst mf))))
-             (Kappa
-               (fn (v : Class) =>
-                 (And (In v A) (Exists Class (fn (w : Class) => (And (In (DOPair w v) f) (Not (In v w))))))))
-             (typed
-               (In
-                 (Kappa
-                   (fn (v : Class) =>
-                     (And (In v A) (Exists Class (fn (w : Class) => (And (In (DOPair w v) f) (Not (In v w))))))))
-                 (Power A))
-               (typed
-                 (And
-                   (Set
-                     (Kappa
-                       (fn (v : Class) =>
-                         (And (In v A) (Exists Class (fn (w : Class) => (And (In (DOPair w v) f) (Not (In v w)))))))))
-                   (Subset
-                     (Kappa
-                       (fn (v : Class) =>
-                         (And (In v A) (Exists Class (fn (w : Class) => (And (In (DOPair w v) f) (Not (In v w))))))))
-                     A))
+           ((snd (snd (typed (class_map_unfolded f (Power A) A) (fst mf)))) (cantor_diagonal A f)
+             (typed (In (cantor_diagonal A f) (Power A))
+               (typed (And (Set (cantor_diagonal A f)) (Subset (cantor_diagonal A f) A))
                  (
-                   (axm_heredity
-                     (Kappa
-                       (fn (v : Class) =>
-                         (And (In v A) (Exists Class (fn (w : Class) => (And (In (DOPair w v) f) (Not (In v w))))))))
-                     A
-                     (typed
-                       (And
-                         (Subset
-                           (Kappa
-                             (fn (v : Class) =>
-                               (And (In v A) (Exists Class (fn (w : Class) => (And (In (DOPair w v) f) (Not (In v w))))))))
-                           A)
-                         (Set A))
+                   (axm_heredity (cantor_diagonal A f) A
+                     (typed (And (Subset (cantor_diagonal A f) A) (Set A))
                        (
-                         (typed
-                           (Subset
-                             (Kappa
-                               (fn (v : Class) =>
-                                 (And (In v A) (Exists Class (fn (w : Class) => (And (In (DOPair w v) f) (Not (In v w))))))))
-                             A)
-                           (fn (z : Class) (hz : (In z (Kappa (fn (v : Class) => (And (In v A) (Exists Class (fn (w : Class) => (And (In (DOPair w v) f) (Not (In v w)))))))))) =>
+                         (typed (Subset (cantor_diagonal A f) A)
+                           (fn (z : Class) (hz : (In z (cantor_diagonal A f))) =>
                              (fst
                                (snd
                                  (typed
                                    (And (Set z)
-                                     (And (In z A) (Exists Class (fn (w : Class) => (And (In (DOPair w z) f) (Not (In z w)))))))
+                                     (And (In z A) (Exists Class (fn (x : Class) => (And (In (DOPair x z) f) (Not (In z x)))))))
                                    hz))))),
                          hs))),
-                   (typed
-                     (Subset
-                       (Kappa
-                         (fn (v : Class) =>
-                           (And (In v A) (Exists Class (fn (w : Class) => (And (In (DOPair w v) f) (Not (In v w))))))))
-                       A)
-                     (fn (z : Class) (hz : (In z (Kappa (fn (v : Class) => (And (In v A) (Exists Class (fn (w : Class) => (And (In (DOPair w v) f) (Not (In v w)))))))))) =>
+                   (typed (Subset (cantor_diagonal A f) A)
+                     (fn (z : Class) (hz : (In z (cantor_diagonal A f))) =>
                        (fst
                          (snd
                            (typed
                              (And (Set z)
-                               (And (In z A) (Exists Class (fn (w : Class) => (And (In (DOPair w z) f) (Not (In z w)))))))
+                               (And (In z A) (Exists Class (fn (x : Class) => (And (In (DOPair x z) f) (Not (In z x)))))))
                              hz))))))))
              False
-             (fn (d : Class) (hd : (And (In d A) (In (DOPair (Kappa (fn (v : Class) => (And (In v A) (Exists Class (fn (w : Class) => (And (In (DOPair w v) f) (Not (In v w)))))))) d) f))) =>
+             (fn (d : Class) (hd : (And (In d A) (In (DOPair (cantor_diagonal A f) d) f))) =>
                (
-                 (fn (e : (In d (Kappa (fn (v : Class) => (And (In v A) (Exists Class (fn (w : Class) => (And (In (DOPair w v) f) (Not (In v w)))))))))) =>
+                 (fn (e : (In d (cantor_diagonal A f))) =>
                    (
                      (snd
                        (snd
                          (typed
                            (And (Set d)
-                             (And (In d A) (Exists Class (fn (w : Class) => (And (In (DOPair w d) f) (Not (In d w)))))))
+                             (And (In d A) (Exists Class (fn (x : Class) => (And (In (DOPair x d) f) (Not (In d x)))))))
                            e)))
                      False
                      (fn (w : Class) (hw : (And (In (DOPair w d) f) (Not (In d w)))) =>
                        ((snd hw)
-                         (transport Class (fn (q : Class) => (In d q))
-                           (Kappa
-                             (fn (v : Class) =>
-                               (And (In v A) (Exists Class (fn (w : Class) => (And (In (DOPair w v) f) (Not (In v w))))))))
-                           w
+                         (transport Class (fn (q : Class) => (In d q)) (cantor_diagonal A f) w
                            (
                              (typed (Pi (y x u : Class) (_ : (In (DOPair x y) f)) (_ : (In (DOPair u y) f)) -> (Id Class x u))
                                (snd mf))
-                             d
-                             (Kappa
-                               (fn (v : Class) =>
-                                 (And (In v A) (Exists Class (fn (w : Class) => (And (In (DOPair w v) f) (Not (In v w))))))))
-                             w (snd hd) (fst hw))
+                             d (cantor_diagonal A f) w (snd hd) (fst hw))
                            e)))))
-                 (typed
-                   (In d
-                     (Kappa
-                       (fn (v : Class) =>
-                         (And (In v A) (Exists Class (fn (w : Class) => (And (In (DOPair w v) f) (Not (In v w)))))))))
+                 (typed (In d (cantor_diagonal A f))
                    (typed
                      (And (Set d)
-                       (And (In d A) (Exists Class (fn (w : Class) => (And (In (DOPair w d) f) (Not (In d w)))))))
-                     ((typed (Set d) (ex_intro Class (fn (Y : Class) => (In d Y)) A (fst hd))),
-                       (typed (And (In d A) (Exists Class (fn (w : Class) => (And (In (DOPair w d) f) (Not (In d w))))))
+                       (And (In d A) (Exists Class (fn (x : Class) => (And (In (DOPair x d) f) (Not (In d x)))))))
+                     ((typed (Set d) (ex_intro Class (fn (x : Class) => (In d x)) A (fst hd))),
+                       (typed (And (In d A) (Exists Class (fn (x : Class) => (And (In (DOPair x d) f) (Not (In d x))))))
                          ((fst hd),
-                           (ex_intro Class (fn (w : Class) => (And (In (DOPair w d) f) (Not (In d w))))
-                             (Kappa
-                               (fn (v : Class) =>
-                                 (And (In v A) (Exists Class (fn (w : Class) => (And (In (DOPair w v) f) (Not (In v w))))))))
-                             (typed
-                               (And
-                                 (In
-                                   (DOPair
-                                     (Kappa
-                                       (fn (v : Class) =>
-                                         (And (In v A) (Exists Class (fn (w : Class) => (And (In (DOPair w v) f) (Not (In v w))))))))
-                                     d)
-                                   f)
-                                 (Not
-                                   (In d
-                                     (Kappa
-                                       (fn (v : Class) =>
-                                         (And (In v A) (Exists Class (fn (w : Class) => (And (In (DOPair w v) f) (Not (In v w)))))))))))
+                           (ex_intro Class (fn (x : Class) => (And (In (DOPair x d) f) (Not (In d x)))) (cantor_diagonal A f)
+                             (typed (And (In (DOPair (cantor_diagonal A f) d) f) (Not (In d (cantor_diagonal A f))))
                                ((snd hd),
-                                 (fn (e : (In d (Kappa (fn (v : Class) => (And (In v A) (Exists Class (fn (w : Class) => (And (In (DOPair w v) f) (Not (In v w)))))))))) =>
+                                 (fn (e : (In d (cantor_diagonal A f))) =>
                                    (
                                      (snd
                                        (snd
                                          (typed
                                            (And (Set d)
-                                             (And (In d A) (Exists Class (fn (w : Class) => (And (In (DOPair w d) f) (Not (In d w)))))))
+                                             (And (In d A) (Exists Class (fn (x : Class) => (And (In (DOPair x d) f) (Not (In d x)))))))
                                            e)))
                                      False
                                      (fn (w : Class) (hw : (And (In (DOPair w d) f) (Not (In d w)))) =>
                                        ((snd hw)
-                                         (transport Class (fn (q : Class) => (In d q))
-                                           (Kappa
-                                             (fn (v : Class) =>
-                                               (And (In v A) (Exists Class (fn (w : Class) => (And (In (DOPair w v) f) (Not (In v w))))))))
-                                           w
+                                         (transport Class (fn (q : Class) => (In d q)) (cantor_diagonal A f) w
                                            (
                                              (typed (Pi (y x u : Class) (_ : (In (DOPair x y) f)) (_ : (In (DOPair u y) f)) -> (Id Class x u))
                                                (snd mf))
-                                             d
-                                             (Kappa
-                                               (fn (v : Class) =>
-                                                 (And (In v A) (Exists Class (fn (w : Class) => (And (In (DOPair w v) f) (Not (In v w))))))))
-                                             w (snd hd) (fst hw))
+                                             d (cantor_diagonal A f) w (snd hd) (fst hw))
                                            e)))))))))))))))))));
 
 term theorem thm_set_card_less_than_power :
@@ -823,26 +588,14 @@ term theorem thm_cardinality_without_ordinal_bound :
              (
                (fn (hz : (In z (CardOf K))) =>
                  (fst
-                   (typed
-                     (And (In z On)
-                       (And (Set z)
-                         (Pi (y : Class) (_ : (In y (Kappa (fn (a : Class) => (And (In a On) (CardLessEq K a)))))) ->
-                           (In z y))))
-                     hz))),
+                   (typed (And (In z On) (And (Set z) (Pi (y : Class) (_ : (In y (card_bounds K))) -> (In z y)))) hz))),
                (fn (hz : (In z On)) =>
                  (typed (In z (CardOf K))
-                   (typed
-                     (And (In z On)
-                       (And (Set z)
-                         (Pi (y : Class) (_ : (In y (Kappa (fn (a : Class) => (And (In a On) (CardLessEq K a)))))) ->
-                           (In z y))))
+                   (typed (And (In z On) (And (Set z) (Pi (y : Class) (_ : (In y (card_bounds K))) -> (In z y))))
                      (hz,
-                       (typed
-                         (And (Set z)
-                           (Pi (y : Class) (_ : (In y (Kappa (fn (a : Class) => (And (In a On) (CardLessEq K a)))))) ->
-                             (In z y)))
+                       (typed (And (Set z) (Pi (y : Class) (_ : (In y (card_bounds K))) -> (In z y)))
                          ((fst hz),
-                           (fn (y : Class) (hb : (In y (Kappa (fn (a : Class) => (And (In a On) (CardLessEq K a)))))) =>
+                           (fn (y : Class) (hb : (In y (card_bounds K))) =>
                              ((fn (hy : (In y On)) (le : (CardLessEq K y)) => (false_elim (In z y) (no y hy le)))
                                (fst (snd (typed (And (Set y) (And (In y On) (CardLessEq K y))) hb)))
                                (snd (snd (typed (And (Set y) (And (In y On) (CardLessEq K y))) hb))))))))))))))));
@@ -873,15 +626,11 @@ term theorem thm_cardinality_is_ordinal :
                  (typed (Subset B (CardOf K))
                    (fn (z : Class) (hz : (In z B)) =>
                      (typed (In z (CardOf K))
-                       (typed
-                         (And (In z On)
-                           (And (Set z)
-                             (Pi (y : Class) (_ : (In y (Kappa (fn (a : Class) => (And (In a On) (CardLessEq K a)))))) ->
-                               (In z y))))
+                       (typed (And (In z On) (And (Set z) (Pi (y : Class) (_ : (In y (card_bounds K))) -> (In z y))))
                          (
                            (typed (In z On)
                              (typed (And (Set z) (Ord z))
-                               ((typed (Set z) (ex_intro Class (fn (Y : Class) => (In z Y)) B hz)),
+                               ((typed (Set z) (ex_intro Class (fn (x : Class) => (In z x)) B hz)),
                                  (typed (Ord z)
                                    (typed (And (Trans z) (Pi (B' : Class) (_ : (In B' z)) -> (Trans B')))
                                      (
@@ -889,24 +638,14 @@ term theorem thm_cardinality_is_ordinal :
                                          (snd
                                            (snd
                                              (fst
-                                               (typed
-                                                 (And (In B On)
-                                                   (And (Set B)
-                                                     (Pi (y : Class) (_ : (In y (Kappa (fn (a : Class) => (And (In a On) (CardLessEq K a)))))) ->
-                                                       (In B y))))
-                                                 k))))
+                                               (typed (And (In B On) (And (Set B) (Pi (y : Class) (_ : (In y (card_bounds K))) -> (In B y)))) k))))
                                          z hz),
                                        (fn (B' : Class) (hB' : (In B' z)) =>
                                          (
                                            (snd
                                              (snd
                                                (fst
-                                                 (typed
-                                                   (And (In B On)
-                                                     (And (Set B)
-                                                       (Pi (y : Class) (_ : (In y (Kappa (fn (a : Class) => (And (In a On) (CardLessEq K a)))))) ->
-                                                         (In B y))))
-                                                   k))))
+                                                 (typed (And (In B On) (And (Set B) (Pi (y : Class) (_ : (In y (card_bounds K))) -> (In B y)))) k))))
                                            B'
                                            (
                                              (typed (Pi (z1 : Class) (_ : (In z1 z)) -> (In z1 B))
@@ -915,23 +654,15 @@ term theorem thm_cardinality_is_ordinal :
                                                    (fst
                                                      (snd
                                                        (fst
-                                                         (typed
-                                                           (And (In B On)
-                                                             (And (Set B)
-                                                               (Pi (y : Class) (_ : (In y (Kappa (fn (a : Class) => (And (In a On) (CardLessEq K a)))))) ->
-                                                                 (In B y))))
-                                                           k)))))
+                                                         (typed (And (In B On) (And (Set B) (Pi (y : Class) (_ : (In y (card_bounds K))) -> (In B y)))) k)))))
                                                  z hz))
                                              B' hB'))))))))),
-                           (typed
-                             (And (Set z)
-                               (Pi (y : Class) (_ : (In y (Kappa (fn (a : Class) => (And (In a On) (CardLessEq K a)))))) ->
-                                 (In z y)))
+                           (typed (And (Set z) (Pi (y : Class) (_ : (In y (card_bounds K))) -> (In z y)))
                              (
                                (fst
                                  (typed (In z On)
                                    (typed (And (Set z) (Ord z))
-                                     ((typed (Set z) (ex_intro Class (fn (Y : Class) => (In z Y)) B hz)),
+                                     ((typed (Set z) (ex_intro Class (fn (x : Class) => (In z x)) B hz)),
                                        (typed (Ord z)
                                          (typed (And (Trans z) (Pi (B' : Class) (_ : (In B' z)) -> (Trans B')))
                                            (
@@ -939,24 +670,14 @@ term theorem thm_cardinality_is_ordinal :
                                                (snd
                                                  (snd
                                                    (fst
-                                                     (typed
-                                                       (And (In B On)
-                                                         (And (Set B)
-                                                           (Pi (y : Class) (_ : (In y (Kappa (fn (a : Class) => (And (In a On) (CardLessEq K a)))))) ->
-                                                             (In B y))))
-                                                       k))))
+                                                     (typed (And (In B On) (And (Set B) (Pi (y : Class) (_ : (In y (card_bounds K))) -> (In B y)))) k))))
                                                z hz),
                                              (fn (B' : Class) (hB' : (In B' z)) =>
                                                (
                                                  (snd
                                                    (snd
                                                      (fst
-                                                       (typed
-                                                         (And (In B On)
-                                                           (And (Set B)
-                                                             (Pi (y : Class) (_ : (In y (Kappa (fn (a : Class) => (And (In a On) (CardLessEq K a)))))) ->
-                                                               (In B y))))
-                                                         k))))
+                                                       (typed (And (In B On) (And (Set B) (Pi (y : Class) (_ : (In y (card_bounds K))) -> (In B y)))) k))))
                                                  B'
                                                  (
                                                    (typed (Pi (z1 : Class) (_ : (In z1 z)) -> (In z1 B))
@@ -965,15 +686,10 @@ term theorem thm_cardinality_is_ordinal :
                                                          (fst
                                                            (snd
                                                              (fst
-                                                               (typed
-                                                                 (And (In B On)
-                                                                   (And (Set B)
-                                                                     (Pi (y : Class) (_ : (In y (Kappa (fn (a : Class) => (And (In a On) (CardLessEq K a)))))) ->
-                                                                       (In B y))))
-                                                                 k)))))
+                                                               (typed (And (In B On) (And (Set B) (Pi (y : Class) (_ : (In y (card_bounds K))) -> (In B y)))) k)))))
                                                        z hz))
                                                    B' hB')))))))))),
-                               (fn (y : Class) (hb : (In y (Kappa (fn (a : Class) => (And (In a On) (CardLessEq K a)))))) =>
+                               (fn (y : Class) (hb : (In y (card_bounds K))) =>
                                  (
                                    (fn (hy : (In y On)) (le : (CardLessEq K y)) =>
                                      (
@@ -982,14 +698,9 @@ term theorem thm_cardinality_is_ordinal :
                                            (
                                              (snd
                                                (snd
-                                                 (typed
-                                                   (And (In B On)
-                                                     (And (Set B)
-                                                       (Pi (y : Class) (_ : (In y (Kappa (fn (a : Class) => (And (In a On) (CardLessEq K a)))))) ->
-                                                         (In B y))))
-                                                   k)))
+                                                 (typed (And (In B On) (And (Set B) (Pi (y : Class) (_ : (In y (card_bounds K))) -> (In B y)))) k)))
                                              y
-                                             (typed (In y (Kappa (fn (a : Class) => (And (In a On) (CardLessEq K a)))))
+                                             (typed (In y (card_bounds K))
                                                (typed (And (Set y) (And (In y On) (CardLessEq K y)))
                                                  ((fst hy), (typed (And (In y On) (CardLessEq K y)) (hy, le))))))))
                                        z hz))
@@ -999,12 +710,7 @@ term theorem thm_cardinality_is_ordinal :
                (fst
                  (snd
                    (fst
-                     (typed
-                       (And (In B On)
-                         (And (Set B)
-                           (Pi (y : Class) (_ : (In y (Kappa (fn (a : Class) => (And (In a On) (CardLessEq K a)))))) ->
-                             (In B y))))
-                       k)))))))));
+                     (typed (And (In B On) (And (Set B) (Pi (y : Class) (_ : (In y (card_bounds K))) -> (In B y)))) k)))))))));
 
 term theorem thm_cardinality_monotone :
   (Pi (A B : Class) (_ : (CardLessEq A B)) -> (Subset (CardOf A) (CardOf B)))
@@ -1012,46 +718,24 @@ term theorem thm_cardinality_monotone :
        (typed (Subset (CardOf A) (CardOf B))
          (fn (z : Class) (hz : (In z (CardOf A))) =>
            (typed (In z (CardOf B))
-             (typed
-               (And (In z On)
-                 (And (Set z)
-                   (Pi (y : Class) (_ : (In y (Kappa (fn (a : Class) => (And (In a On) (CardLessEq B a)))))) ->
-                     (In z y))))
+             (typed (And (In z On) (And (Set z) (Pi (y : Class) (_ : (In y (card_bounds B))) -> (In z y))))
                (
                  (fst
-                   (typed
-                     (And (In z On)
-                       (And (Set z)
-                         (Pi (y : Class) (_ : (In y (Kappa (fn (a : Class) => (And (In a On) (CardLessEq A a)))))) ->
-                           (In z y))))
-                     hz)),
-                 (typed
-                   (And (Set z)
-                     (Pi (y : Class) (_ : (In y (Kappa (fn (a : Class) => (And (In a On) (CardLessEq B a)))))) ->
-                       (In z y)))
+                   (typed (And (In z On) (And (Set z) (Pi (y : Class) (_ : (In y (card_bounds A))) -> (In z y)))) hz)),
+                 (typed (And (Set z) (Pi (y : Class) (_ : (In y (card_bounds B))) -> (In z y)))
                    (
                      (fst
                        (fst
-                         (typed
-                           (And (In z On)
-                             (And (Set z)
-                               (Pi (y : Class) (_ : (In y (Kappa (fn (a : Class) => (And (In a On) (CardLessEq A a)))))) ->
-                                 (In z y))))
-                           hz))),
-                     (fn (y : Class) (hb : (In y (Kappa (fn (a : Class) => (And (In a On) (CardLessEq B a)))))) =>
+                         (typed (And (In z On) (And (Set z) (Pi (y : Class) (_ : (In y (card_bounds A))) -> (In z y)))) hz))),
+                     (fn (y : Class) (hb : (In y (card_bounds B))) =>
                        (
                          (fn (hy : (In y On)) (le : (CardLessEq B y)) =>
                            (
                              (snd
                                (snd
-                                 (typed
-                                   (And (In z On)
-                                     (And (Set z)
-                                       (Pi (y : Class) (_ : (In y (Kappa (fn (a : Class) => (And (In a On) (CardLessEq A a)))))) ->
-                                         (In z y))))
-                                   hz)))
+                                 (typed (And (In z On) (And (Set z) (Pi (y : Class) (_ : (In y (card_bounds A))) -> (In z y)))) hz)))
                              y
-                             (typed (In y (Kappa (fn (a : Class) => (And (In a On) (CardLessEq A a)))))
+                             (typed (In y (card_bounds A))
                                (typed (And (Set y) (And (In y On) (CardLessEq A y)))
                                  ((fst hy), (typed (And (In y On) (CardLessEq A y)) (hy, (thm_card_less_eq_transitive A B y h le))))))))
                          (fst (snd (typed (And (Set y) (And (In y On) (CardLessEq B y))) hb)))
@@ -1083,37 +767,28 @@ term theorem thm_cardinality_below_ordinal_bound :
            (
              (snd
                (snd
-                 (typed
-                   (And (In z On)
-                     (And (Set z)
-                       (Pi (y : Class) (_ : (In y (Kappa (fn (a : Class) => (And (In a On) (CardLessEq K a)))))) ->
-                         (In z y))))
-                   hz)))
+                 (typed (And (In z On) (And (Set z) (Pi (y : Class) (_ : (In y (card_bounds K))) -> (In z y)))) hz)))
              a
-             (typed (In a (Kappa (fn (a : Class) => (And (In a On) (CardLessEq K a)))))
+             (typed (In a (card_bounds K))
                (typed (And (Set a) (And (In a On) (CardLessEq K a)))
                  ((fst ha), (typed (And (In a On) (CardLessEq K a)) (ha, h)))))))));
 
 term theorem thm_cardinality_is_least_bound :
   (Pi (K : Class) (_ : (Exists Class (fn (a : Class) => (And (In a On) (CardLessEq K a))))) ->
     (And (In (CardOf K) On) (CardLessEq K (CardOf K))))
-  := (fn (K : Class) (h : (Exists Class (fn (a : Class) => (And (In a On) (CardLessEq K a))))) =>
-       (thm_least_ordinal (Kappa (fn (a : Class) => (And (In a On) (CardLessEq K a))))
-         (typed (Subset (Kappa (fn (a : Class) => (And (In a On) (CardLessEq K a)))) On)
-           (fn (x : Class) (hx : (In x (Kappa (fn (a : Class) => (And (In a On) (CardLessEq K a)))))) =>
+  := (fn (K : Class) (h : (Exists Class (fn (x : Class) => (And (In x On) (CardLessEq K x))))) =>
+       (thm_least_ordinal (card_bounds K)
+         (typed (Subset (card_bounds K) On)
+           (fn (x : Class) (hx : (In x (card_bounds K))) =>
              (fst (snd (typed (And (Set x) (And (In x On) (CardLessEq K x))) hx)))))
-         (h
-           (Exists Class
-             (fn (x : Class) => (In x (Kappa (fn (a : Class) => (And (In a On) (CardLessEq K a)))))))
+         (h (Exists Class (fn (x : Class) => (In x (card_bounds K))))
            (fn (a : Class) (ha : (And (In a On) (CardLessEq K a))) =>
-             (ex_intro Class
-               (fn (x : Class) => (In x (Kappa (fn (a : Class) => (And (In a On) (CardLessEq K a))))))
-               a
-               (typed (In a (Kappa (fn (a : Class) => (And (In a On) (CardLessEq K a)))))
+             (ex_intro Class (fn (x : Class) => (In x (card_bounds K))) a
+               (typed (In a (card_bounds K))
                  (typed (And (Set a) (And (In a On) (CardLessEq K a)))
                    ((fst (fst ha)), (typed (And (In a On) (CardLessEq K a)) ((fst ha), (snd ha)))))))))
          (And (In (CardOf K) On) (CardLessEq K (CardOf K)))
-         (fn (m : Class) (hm : (And (In m (Kappa (fn (a : Class) => (And (In a On) (CardLessEq K a))))) (Pi (y : Class) (_ : (In y (Kappa (fn (a : Class) => (And (In a On) (CardLessEq K a)))))) -> (Subset m y)))) =>
+         (fn (m : Class) (hm : (And (In m (card_bounds K)) (Pi (y : Class) (_ : (In y (card_bounds K))) -> (Subset m y)))) =>
            (transport Class (fn (q : Class) => (And (In q On) (CardLessEq K q))) m (CardOf K)
              (eq_sym (CardOf K) m
                (axm_extensionality (CardOf K) m
@@ -1133,15 +808,11 @@ term theorem thm_cardinality_is_least_bound :
                              (typed (Subset m (CardOf K))
                                (fn (z : Class) (hz : (In z m)) =>
                                  (typed (In z (CardOf K))
-                                   (typed
-                                     (And (In z On)
-                                       (And (Set z)
-                                         (Pi (y : Class) (_ : (In y (Kappa (fn (a : Class) => (And (In a On) (CardLessEq K a)))))) ->
-                                           (In z y))))
+                                   (typed (And (In z On) (And (Set z) (Pi (y : Class) (_ : (In y (card_bounds K))) -> (In z y))))
                                      (
                                        (typed (In z On)
                                          (typed (And (Set z) (Ord z))
-                                           ((typed (Set z) (ex_intro Class (fn (Y : Class) => (In z Y)) m hz)),
+                                           ((typed (Set z) (ex_intro Class (fn (x : Class) => (In z x)) m hz)),
                                              (typed (Ord z)
                                                (typed (And (Trans z) (Pi (B' : Class) (_ : (In B' z)) -> (Trans B')))
                                                  (((snd (snd (fst (snd (typed (And (Set m) (And (In m On) (CardLessEq K m))) (fst hm)))))) z hz),
@@ -1154,15 +825,12 @@ term theorem thm_cardinality_is_least_bound :
                                                                (fst (snd (fst (snd (typed (And (Set m) (And (In m On) (CardLessEq K m))) (fst hm)))))))
                                                              z hz))
                                                          B' hB'))))))))),
-                                       (typed
-                                         (And (Set z)
-                                           (Pi (y : Class) (_ : (In y (Kappa (fn (a : Class) => (And (In a On) (CardLessEq K a)))))) ->
-                                             (In z y)))
+                                       (typed (And (Set z) (Pi (y : Class) (_ : (In y (card_bounds K))) -> (In z y)))
                                          (
                                            (fst
                                              (typed (In z On)
                                                (typed (And (Set z) (Ord z))
-                                                 ((typed (Set z) (ex_intro Class (fn (Y : Class) => (In z Y)) m hz)),
+                                                 ((typed (Set z) (ex_intro Class (fn (x : Class) => (In z x)) m hz)),
                                                    (typed (Ord z)
                                                      (typed (And (Trans z) (Pi (B' : Class) (_ : (In B' z)) -> (Trans B')))
                                                        (((snd (snd (fst (snd (typed (And (Set m) (And (In m On) (CardLessEq K m))) (fst hm)))))) z hz),
@@ -1175,13 +843,13 @@ term theorem thm_cardinality_is_least_bound :
                                                                      (fst (snd (fst (snd (typed (And (Set m) (And (In m On) (CardLessEq K m))) (fst hm)))))))
                                                                    z hz))
                                                                B' hB')))))))))),
-                                           (fn (y : Class) (hb : (In y (Kappa (fn (a : Class) => (And (In a On) (CardLessEq K a)))))) =>
+                                           (fn (y : Class) (hb : (In y (card_bounds K))) =>
                                              (
                                                (fn (hy : (In y On)) (le : (CardLessEq K y)) =>
                                                  (
                                                    (typed (Pi (z : Class) (_ : (In z m)) -> (In z y))
                                                      ((snd hm) y
-                                                       (typed (In y (Kappa (fn (a : Class) => (And (In a On) (CardLessEq K a)))))
+                                                       (typed (In y (card_bounds K))
                                                          (typed (And (Set y) (And (In y On) (CardLessEq K y)))
                                                            ((fst hy), (typed (And (In y On) (CardLessEq K y)) (hy, le)))))))
                                                    z hz))
@@ -1305,15 +973,11 @@ term theorem thm_initial_ordinal_is_cardinal :
                            (typed (Subset c (CardOf c))
                              (fn (z : Class) (hz : (In z c)) =>
                                (typed (In z (CardOf c))
-                                 (typed
-                                   (And (In z On)
-                                     (And (Set z)
-                                       (Pi (y : Class) (_ : (In y (Kappa (fn (a : Class) => (And (In a On) (CardLessEq c a)))))) ->
-                                         (In z y))))
+                                 (typed (And (In z On) (And (Set z) (Pi (y : Class) (_ : (In y (card_bounds c))) -> (In z y))))
                                    (
                                      (typed (In z On)
                                        (typed (And (Set z) (Ord z))
-                                         ((typed (Set z) (ex_intro Class (fn (Y : Class) => (In z Y)) c hz)),
+                                         ((typed (Set z) (ex_intro Class (fn (x : Class) => (In z x)) c hz)),
                                            (typed (Ord z)
                                              (typed (And (Trans z) (Pi (B' : Class) (_ : (In B' z)) -> (Trans B')))
                                                (((snd o) z hz),
@@ -1323,15 +987,12 @@ term theorem thm_initial_ordinal_is_cardinal :
                                                        (typed (Pi (z1 : Class) (_ : (In z1 z)) -> (In z1 c))
                                                          ((typed (Pi (B : Class) (_ : (In B c)) -> (Subset B c)) (fst o)) z hz))
                                                        B' hB'))))))))),
-                                     (typed
-                                       (And (Set z)
-                                         (Pi (y : Class) (_ : (In y (Kappa (fn (a : Class) => (And (In a On) (CardLessEq c a)))))) ->
-                                           (In z y)))
+                                     (typed (And (Set z) (Pi (y : Class) (_ : (In y (card_bounds c))) -> (In z y)))
                                        (
                                          (fst
                                            (typed (In z On)
                                              (typed (And (Set z) (Ord z))
-                                               ((typed (Set z) (ex_intro Class (fn (Y : Class) => (In z Y)) c hz)),
+                                               ((typed (Set z) (ex_intro Class (fn (x : Class) => (In z x)) c hz)),
                                                  (typed (Ord z)
                                                    (typed (And (Trans z) (Pi (B' : Class) (_ : (In B' z)) -> (Trans B')))
                                                      (((snd o) z hz),
@@ -1341,7 +1002,7 @@ term theorem thm_initial_ordinal_is_cardinal :
                                                              (typed (Pi (z1 : Class) (_ : (In z1 z)) -> (In z1 c))
                                                                ((typed (Pi (B : Class) (_ : (In B c)) -> (Subset B c)) (fst o)) z hz))
                                                              B' hB')))))))))),
-                                         (fn (y : Class) (hb : (In y (Kappa (fn (a : Class) => (And (In a On) (CardLessEq c a)))))) =>
+                                         (fn (y : Class) (hb : (In y (card_bounds c))) =>
                                            (
                                              (fn (hy : (In y On)) (le : (CardLessEq c y)) =>
                                                (
@@ -1351,7 +1012,7 @@ term theorem thm_initial_ordinal_is_cardinal :
                                                    (thm_ordinal_trichotomy z y
                                                      (typed (In z On)
                                                        (typed (And (Set z) (Ord z))
-                                                         ((typed (Set z) (ex_intro Class (fn (Y : Class) => (In z Y)) c hz)),
+                                                         ((typed (Set z) (ex_intro Class (fn (x : Class) => (In z x)) c hz)),
                                                            (typed (Ord z)
                                                              (typed (And (Trans z) (Pi (B' : Class) (_ : (In B' z)) -> (Trans B')))
                                                                (((snd o) z hz),
@@ -1488,18 +1149,11 @@ term theorem thm_cardinality_of_universe :
                      (typed (Subset (BinInter U On) (CardOf U))
                        (fn (z : Class) (hz : (In z (BinInter U On))) =>
                          (typed (In z (CardOf U))
-                           (typed
-                             (And (In z On)
-                               (And (Set z)
-                                 (Pi (y : Class) (_ : (In y (Kappa (fn (a : Class) => (And (In a On) (CardLessEq U a)))))) ->
-                                   (In z y))))
+                           (typed (And (In z On) (And (Set z) (Pi (y : Class) (_ : (In y (card_bounds U))) -> (In z y))))
                              ((snd (typed (And (In z U) (In z On)) hz)),
-                               (typed
-                                 (And (Set z)
-                                   (Pi (y : Class) (_ : (In y (Kappa (fn (a : Class) => (And (In a On) (CardLessEq U a)))))) ->
-                                     (In z y)))
+                               (typed (And (Set z) (Pi (y : Class) (_ : (In y (card_bounds U))) -> (In z y)))
                                  ((fst (snd (typed (And (In z U) (In z On)) hz))),
-                                   (fn (y : Class) (hb : (In y (Kappa (fn (a : Class) => (And (In a On) (CardLessEq U a)))))) =>
+                                   (fn (y : Class) (hb : (In y (card_bounds U))) =>
                                      (
                                        (fn (hy : (In y On)) (le : (CardLessEq U y)) =>
                                          (
@@ -1543,66 +1197,26 @@ term theorem thm_cardinality_of_universe :
 term theorem thm_omega_injection_shrinks :
   (Pi (n : Class) (_ : (CardLessEq omega (SuccOrd n))) -> (CardLessEq omega n))
   := (fn (n : Class) (h : (CardLessEq omega (SuccOrd n))) =>
-       ((typed (Exists Class (fn (f : Class) => (And (ClassMap f omega (SuccOrd n)) (Injective f)))) h)
+       ((typed (Exists Class (fn (x : Class) => (And (ClassMap x omega (SuccOrd n)) (Injective x)))) h)
          (CardLessEq omega n)
          (fn (f : Class) (mf : (And (ClassMap f omega (SuccOrd n)) (Injective f))) =>
-           (thm_card_less_eq_by_relation omega n
-             (fn (v w : Class) =>
-               (And (In v omega)
-                 (Or (And (In (DOPair (SuccOrd v) w) f) (Not (Id Class w n)))
-                   (And (In (DOPair (SuccOrd v) n) f) (In (DOPair EmptySet w) f)))))
+           (thm_card_less_eq_by_relation omega n (fn (v w : Class) => (shrink_relation f n v w))
              (fn (x : Class) (hx : (In x omega)) =>
-               (
-                 (snd
-                   (snd
-                     (typed
-                       (And (Func f)
-                         (And
-                           (Pi (p : Class) (_ : (In p f)) ->
-                             (Exists Class
-                               (fn (x : Class) =>
-                                 (And (In x omega)
-                                   (Exists Class (fn (y : Class) => (And (In y (SuccOrd n)) (Id Class p (DOPair x y)))))))))
-                           (Pi (x : Class) (_ : (In x omega)) ->
-                             (Exists Class (fn (y : Class) => (And (In y (SuccOrd n)) (In (DOPair x y) f)))))))
-                       (fst mf))))
-                 (SuccOrd x) ((snd (pst_ind_elim omega thm_omega_ind)) x hx)
-                 (Exists Class
-                   (fn (y : Class) =>
-                     (And (In y n)
-                       (And (In x omega)
-                         (Or (And (In (DOPair (SuccOrd x) y) f) (Not (Id Class y n)))
-                           (And (In (DOPair (SuccOrd x) n) f) (In (DOPair EmptySet y) f)))))))
+               ((snd (snd (typed (class_map_unfolded f omega (SuccOrd n)) (fst mf)))) (SuccOrd x)
+                 ((snd (pst_ind_elim omega thm_omega_ind)) x hx)
+                 (Exists Class (fn (x1 : Class) => (And (In x1 n) (shrink_relation f n x x1))))
                  (fn (y : Class) (hy : (And (In y (SuccOrd n)) (In (DOPair (SuccOrd x) y) f))) =>
                    (
                      (typed
                        (Pi (C : Prop) (_ : (Pi (_ : (In y n)) -> C)) (_ : (Pi (_ : (And (Set n) (Id Class y n))) -> C)) ->
                          C)
                        (typed (Or (In y n) (And (Set n) (Id Class y n))) (fst hy)))
-                     (Exists Class
-                       (fn (y : Class) =>
-                         (And (In y n)
-                           (And (In x omega)
-                             (Or (And (In (DOPair (SuccOrd x) y) f) (Not (Id Class y n)))
-                               (And (In (DOPair (SuccOrd x) n) f) (In (DOPair EmptySet y) f)))))))
+                     (Exists Class (fn (x1 : Class) => (And (In x1 n) (shrink_relation f n x x1))))
                      (fn (s1 : (In y n)) =>
-                       (ex_intro Class
-                         (fn (y : Class) =>
-                           (And (In y n)
-                             (And (In x omega)
-                               (Or (And (In (DOPair (SuccOrd x) y) f) (Not (Id Class y n)))
-                                 (And (In (DOPair (SuccOrd x) n) f) (In (DOPair EmptySet y) f))))))
-                         y
-                         (typed
-                           (And (In y n)
-                             (And (In x omega)
-                               (Or (And (In (DOPair (SuccOrd x) y) f) (Not (Id Class y n)))
-                                 (And (In (DOPair (SuccOrd x) n) f) (In (DOPair EmptySet y) f)))))
+                       (ex_intro Class (fn (x1 : Class) => (And (In x1 n) (shrink_relation f n x x1))) y
+                         (typed (And (In y n) (shrink_relation f n x y))
                            (s1,
-                             (typed
-                               (And (In x omega)
-                                 (Or (And (In (DOPair (SuccOrd x) y) f) (Not (Id Class y n)))
-                                   (And (In (DOPair (SuccOrd x) n) f) (In (DOPair EmptySet y) f))))
+                             (typed (shrink_relation f n x y)
                                (hx,
                                  (or_inl (And (In (DOPair (SuccOrd x) y) f) (Not (Id Class y n)))
                                    (And (In (DOPair (SuccOrd x) n) f) (In (DOPair EmptySet y) f))
@@ -1611,57 +1225,21 @@ term theorem thm_omega_injection_shrinks :
                                        (fn (e : (Id Class y n)) =>
                                          (thm_no_class_in_itself n (transport Class (fn (q : Class) => (In q n)) y n e s1))))))))))))
                      (fn (s2 : (And (Set n) (Id Class y n))) =>
-                       (
-                         (snd
-                           (snd
-                             (typed
-                               (And (Func f)
-                                 (And
-                                   (Pi (p : Class) (_ : (In p f)) ->
-                                     (Exists Class
-                                       (fn (x : Class) =>
-                                         (And (In x omega)
-                                           (Exists Class (fn (y : Class) => (And (In y (SuccOrd n)) (Id Class p (DOPair x y)))))))))
-                                   (Pi (x : Class) (_ : (In x omega)) ->
-                                     (Exists Class (fn (y : Class) => (And (In y (SuccOrd n)) (In (DOPair x y) f)))))))
-                               (fst mf))))
-                         EmptySet (fst (pst_ind_elim omega thm_omega_ind))
-                         (Exists Class
-                           (fn (y : Class) =>
-                             (And (In y n)
-                               (And (In x omega)
-                                 (Or (And (In (DOPair (SuccOrd x) y) f) (Not (Id Class y n)))
-                                   (And (In (DOPair (SuccOrd x) n) f) (In (DOPair EmptySet y) f)))))))
+                       ((snd (snd (typed (class_map_unfolded f omega (SuccOrd n)) (fst mf)))) EmptySet
+                         (fst (pst_ind_elim omega thm_omega_ind))
+                         (Exists Class (fn (x1 : Class) => (And (In x1 n) (shrink_relation f n x x1))))
                          (fn (z : Class) (hz : (And (In z (SuccOrd n)) (In (DOPair EmptySet z) f))) =>
                            (
                              (typed
                                (Pi (C : Prop) (_ : (Pi (_ : (In z n)) -> C)) (_ : (Pi (_ : (And (Set n) (Id Class z n))) -> C)) ->
                                  C)
                                (typed (Or (In z n) (And (Set n) (Id Class z n))) (fst hz)))
-                             (Exists Class
-                               (fn (y : Class) =>
-                                 (And (In y n)
-                                   (And (In x omega)
-                                     (Or (And (In (DOPair (SuccOrd x) y) f) (Not (Id Class y n)))
-                                       (And (In (DOPair (SuccOrd x) n) f) (In (DOPair EmptySet y) f)))))))
+                             (Exists Class (fn (x1 : Class) => (And (In x1 n) (shrink_relation f n x x1))))
                              (fn (t1 : (In z n)) =>
-                               (ex_intro Class
-                                 (fn (y : Class) =>
-                                   (And (In y n)
-                                     (And (In x omega)
-                                       (Or (And (In (DOPair (SuccOrd x) y) f) (Not (Id Class y n)))
-                                         (And (In (DOPair (SuccOrd x) n) f) (In (DOPair EmptySet y) f))))))
-                                 z
-                                 (typed
-                                   (And (In z n)
-                                     (And (In x omega)
-                                       (Or (And (In (DOPair (SuccOrd x) z) f) (Not (Id Class z n)))
-                                         (And (In (DOPair (SuccOrd x) n) f) (In (DOPair EmptySet z) f)))))
+                               (ex_intro Class (fn (x1 : Class) => (And (In x1 n) (shrink_relation f n x x1))) z
+                                 (typed (And (In z n) (shrink_relation f n x z))
                                    (t1,
-                                     (typed
-                                       (And (In x omega)
-                                         (Or (And (In (DOPair (SuccOrd x) z) f) (Not (Id Class z n)))
-                                           (And (In (DOPair (SuccOrd x) n) f) (In (DOPair EmptySet z) f))))
+                                     (typed (shrink_relation f n x z)
                                        (hx,
                                          (or_inr (And (In (DOPair (SuccOrd x) z) f) (Not (Id Class z n)))
                                            (And (In (DOPair (SuccOrd x) n) f) (In (DOPair EmptySet z) f))
@@ -1669,13 +1247,7 @@ term theorem thm_omega_injection_shrinks :
                                              ((transport Class (fn (q : Class) => (In (DOPair (SuccOrd x) q) f)) y n (snd s2) (snd hy)),
                                                (snd hz))))))))))
                              (fn (t2 : (And (Set n) (Id Class z n))) =>
-                               (false_elim
-                                 (Exists Class
-                                   (fn (y : Class) =>
-                                     (And (In y n)
-                                       (And (In x omega)
-                                         (Or (And (In (DOPair (SuccOrd x) y) f) (Not (Id Class y n)))
-                                           (And (In (DOPair (SuccOrd x) n) f) (In (DOPair EmptySet y) f)))))))
+                               (false_elim (Exists Class (fn (x1 : Class) => (And (In x1 n) (shrink_relation f n x x1))))
                                  (pst_empty_no_elements x
                                    (transport Class (fn (q : Class) => (In x q)) (SuccOrd x) EmptySet
                                      (
@@ -1688,8 +1260,8 @@ term theorem thm_omega_injection_shrinks :
                                        (typed (Or (In x x) (And (Set x) (Id Class x x)))
                                          (or_inr (In x x) (And (Set x) (Id Class x x))
                                            (typed (And (Set x) (Id Class x x))
-                                             ((typed (Set x) (ex_intro Class (fn (Y : Class) => (In x Y)) omega hx)), (refl x))))))))))))))))))
-             (fn (x y z : Class) (e1 : (And (In x omega) (Or (And (In (DOPair (SuccOrd x) y) f) (Not (Id Class y n))) (And (In (DOPair (SuccOrd x) n) f) (In (DOPair EmptySet y) f))))) (e2 : (And (In x omega) (Or (And (In (DOPair (SuccOrd x) z) f) (Not (Id Class z n))) (And (In (DOPair (SuccOrd x) n) f) (In (DOPair EmptySet z) f))))) =>
+                                             ((typed (Set x) (ex_intro Class (fn (x1 : Class) => (In x x1)) omega hx)), (refl x))))))))))))))))))
+             (fn (x y z : Class) (e1 : (shrink_relation f n x y)) (e2 : (shrink_relation f n x z)) =>
                (
                  (typed
                    (Pi (C : Prop) (_ : (Pi (_ : (And (In (DOPair (SuccOrd x) y) f) (Not (Id Class y n)))) -> C)) (_ : (Pi (_ : (And (In (DOPair (SuccOrd x) n) f) (In (DOPair EmptySet y) f))) -> C)) ->
@@ -1704,39 +1276,13 @@ term theorem thm_omega_injection_shrinks :
                        (snd e2))
                      (Id Class y z)
                      (fn (l2 : (And (In (DOPair (SuccOrd x) z) f) (Not (Id Class z n)))) =>
-                       (
-                         (typed (Pi (x y z : Class) (_ : (And (In (DOPair x y) f) (In (DOPair x z) f))) -> (Id Class y z))
-                           (fst
-                             (typed
-                               (And (Func f)
-                                 (And
-                                   (Pi (p : Class) (_ : (In p f)) ->
-                                     (Exists Class
-                                       (fn (x : Class) =>
-                                         (And (In x omega)
-                                           (Exists Class (fn (y : Class) => (And (In y (SuccOrd n)) (Id Class p (DOPair x y)))))))))
-                                   (Pi (x : Class) (_ : (In x omega)) ->
-                                     (Exists Class (fn (y : Class) => (And (In y (SuccOrd n)) (In (DOPair x y) f)))))))
-                               (fst mf))))
+                       ((typed (func_unfolded f) (fst (typed (class_map_unfolded f omega (SuccOrd n)) (fst mf))))
                          (SuccOrd x) y z
                          (typed (And (In (DOPair (SuccOrd x) y) f) (In (DOPair (SuccOrd x) z) f)) ((fst l1), (fst l2)))))
                      (fn (r2 : (And (In (DOPair (SuccOrd x) n) f) (In (DOPair EmptySet z) f))) =>
                        (false_elim (Id Class y z)
                          ((snd l1)
-                           (
-                             (typed (Pi (x y z : Class) (_ : (And (In (DOPair x y) f) (In (DOPair x z) f))) -> (Id Class y z))
-                               (fst
-                                 (typed
-                                   (And (Func f)
-                                     (And
-                                       (Pi (p : Class) (_ : (In p f)) ->
-                                         (Exists Class
-                                           (fn (x : Class) =>
-                                             (And (In x omega)
-                                               (Exists Class (fn (y : Class) => (And (In y (SuccOrd n)) (Id Class p (DOPair x y)))))))))
-                                       (Pi (x : Class) (_ : (In x omega)) ->
-                                         (Exists Class (fn (y : Class) => (And (In y (SuccOrd n)) (In (DOPair x y) f)))))))
-                                   (fst mf))))
+                           ((typed (func_unfolded f) (fst (typed (class_map_unfolded f omega (SuccOrd n)) (fst mf))))
                              (SuccOrd x) y n
                              (typed (And (In (DOPair (SuccOrd x) y) f) (In (DOPair (SuccOrd x) n) f)) ((fst l1), (fst r2)))))))))
                  (fn (r1 : (And (In (DOPair (SuccOrd x) n) f) (In (DOPair EmptySet y) f))) =>
@@ -1749,40 +1295,14 @@ term theorem thm_omega_injection_shrinks :
                      (fn (l2 : (And (In (DOPair (SuccOrd x) z) f) (Not (Id Class z n)))) =>
                        (false_elim (Id Class y z)
                          ((snd l2)
-                           (
-                             (typed (Pi (x y z : Class) (_ : (And (In (DOPair x y) f) (In (DOPair x z) f))) -> (Id Class y z))
-                               (fst
-                                 (typed
-                                   (And (Func f)
-                                     (And
-                                       (Pi (p : Class) (_ : (In p f)) ->
-                                         (Exists Class
-                                           (fn (x : Class) =>
-                                             (And (In x omega)
-                                               (Exists Class (fn (y : Class) => (And (In y (SuccOrd n)) (Id Class p (DOPair x y)))))))))
-                                       (Pi (x : Class) (_ : (In x omega)) ->
-                                         (Exists Class (fn (y : Class) => (And (In y (SuccOrd n)) (In (DOPair x y) f)))))))
-                                   (fst mf))))
+                           ((typed (func_unfolded f) (fst (typed (class_map_unfolded f omega (SuccOrd n)) (fst mf))))
                              (SuccOrd x) z n
                              (typed (And (In (DOPair (SuccOrd x) z) f) (In (DOPair (SuccOrd x) n) f)) ((fst l2), (fst r1)))))))
                      (fn (r2 : (And (In (DOPair (SuccOrd x) n) f) (In (DOPair EmptySet z) f))) =>
-                       (
-                         (typed (Pi (x y z : Class) (_ : (And (In (DOPair x y) f) (In (DOPair x z) f))) -> (Id Class y z))
-                           (fst
-                             (typed
-                               (And (Func f)
-                                 (And
-                                   (Pi (p : Class) (_ : (In p f)) ->
-                                     (Exists Class
-                                       (fn (x : Class) =>
-                                         (And (In x omega)
-                                           (Exists Class (fn (y : Class) => (And (In y (SuccOrd n)) (Id Class p (DOPair x y)))))))))
-                                   (Pi (x : Class) (_ : (In x omega)) ->
-                                     (Exists Class (fn (y : Class) => (And (In y (SuccOrd n)) (In (DOPair x y) f)))))))
-                               (fst mf))))
-                         EmptySet y z
+                       ((typed (func_unfolded f) (fst (typed (class_map_unfolded f omega (SuccOrd n)) (fst mf)))) EmptySet
+                         y z
                          (typed (And (In (DOPair EmptySet y) f) (In (DOPair EmptySet z) f)) ((snd r1), (snd r2)))))))))
-             (fn (y x u : Class) (e1 : (And (In x omega) (Or (And (In (DOPair (SuccOrd x) y) f) (Not (Id Class y n))) (And (In (DOPair (SuccOrd x) n) f) (In (DOPair EmptySet y) f))))) (e2 : (And (In u omega) (Or (And (In (DOPair (SuccOrd u) y) f) (Not (Id Class y n))) (And (In (DOPair (SuccOrd u) n) f) (In (DOPair EmptySet y) f))))) =>
+             (fn (y x u : Class) (e1 : (shrink_relation f n x y)) (e2 : (shrink_relation f n u y)) =>
                (
                  (typed
                    (Pi (C : Prop) (_ : (Pi (_ : (And (In (DOPair (SuccOrd x) y) f) (Not (Id Class y n)))) -> C)) (_ : (Pi (_ : (And (In (DOPair (SuccOrd x) n) f) (In (DOPair EmptySet y) f))) -> C)) ->
@@ -1798,8 +1318,8 @@ term theorem thm_omega_injection_shrinks :
                      (Id Class x u)
                      (fn (l2 : (And (In (DOPair (SuccOrd u) y) f) (Not (Id Class y n)))) =>
                        (thm_successor_injective x u
-                         (typed (Set x) (ex_intro Class (fn (Y : Class) => (In x Y)) omega (fst e1)))
-                         (typed (Set u) (ex_intro Class (fn (Y : Class) => (In u Y)) omega (fst e2)))
+                         (typed (Set x) (ex_intro Class (fn (x1 : Class) => (In x x1)) omega (fst e1)))
+                         (typed (Set u) (ex_intro Class (fn (x : Class) => (In u x)) omega (fst e2)))
                          (
                            (typed (Pi (y x u : Class) (_ : (In (DOPair x y) f)) (_ : (In (DOPair u y) f)) -> (Id Class x u))
                              (snd mf))
@@ -1816,7 +1336,7 @@ term theorem thm_omega_injection_shrinks :
                                (typed (Or (In x x) (And (Set x) (Id Class x x)))
                                  (or_inr (In x x) (And (Set x) (Id Class x x))
                                    (typed (And (Set x) (Id Class x x))
-                                     ((typed (Set x) (ex_intro Class (fn (Y : Class) => (In x Y)) omega (fst e1))), (refl x))))))))))))
+                                     ((typed (Set x) (ex_intro Class (fn (x1 : Class) => (In x x1)) omega (fst e1))), (refl x))))))))))))
                  (fn (r1 : (And (In (DOPair (SuccOrd x) n) f) (In (DOPair EmptySet y) f))) =>
                    (
                      (typed
@@ -1836,11 +1356,11 @@ term theorem thm_omega_injection_shrinks :
                                (typed (Or (In u u) (And (Set u) (Id Class u u)))
                                  (or_inr (In u u) (And (Set u) (Id Class u u))
                                    (typed (And (Set u) (Id Class u u))
-                                     ((typed (Set u) (ex_intro Class (fn (Y : Class) => (In u Y)) omega (fst e2))), (refl u))))))))))
+                                     ((typed (Set u) (ex_intro Class (fn (x : Class) => (In u x)) omega (fst e2))), (refl u))))))))))
                      (fn (r2 : (And (In (DOPair (SuccOrd u) n) f) (In (DOPair EmptySet y) f))) =>
                        (thm_successor_injective x u
-                         (typed (Set x) (ex_intro Class (fn (Y : Class) => (In x Y)) omega (fst e1)))
-                         (typed (Set u) (ex_intro Class (fn (Y : Class) => (In u Y)) omega (fst e2)))
+                         (typed (Set x) (ex_intro Class (fn (x1 : Class) => (In x x1)) omega (fst e1)))
+                         (typed (Set u) (ex_intro Class (fn (x : Class) => (In u x)) omega (fst e2)))
                          (
                            (typed (Pi (y x u : Class) (_ : (In (DOPair x y) f)) (_ : (In (DOPair u y) f)) -> (Id Class x u))
                              (snd mf))
@@ -1859,27 +1379,14 @@ term theorem thm_omega_not_card_less_eq_member :
                      (typed (And (Set EmptySet) (And (In EmptySet omega) (Not (CardLessEq omega EmptySet))))
                        (
                          (typed (Set EmptySet)
-                           (ex_intro Class (fn (Y : Class) => (In EmptySet Y)) omega (fst (pst_ind_elim omega thm_omega_ind)))),
+                           (ex_intro Class (fn (x : Class) => (In EmptySet x)) omega (fst (pst_ind_elim omega thm_omega_ind)))),
                          (typed (And (In EmptySet omega) (Not (CardLessEq omega EmptySet)))
                            ((fst (pst_ind_elim omega thm_omega_ind)),
                              (fn (h : (CardLessEq omega EmptySet)) =>
-                               ((typed (Exists Class (fn (f : Class) => (And (ClassMap f omega EmptySet) (Injective f)))) h) False
+                               ((typed (Exists Class (fn (x : Class) => (And (ClassMap x omega EmptySet) (Injective x)))) h) False
                                  (fn (f : Class) (mf : (And (ClassMap f omega EmptySet) (Injective f))) =>
-                                   (
-                                     (snd
-                                       (snd
-                                         (typed
-                                           (And (Func f)
-                                             (And
-                                               (Pi (p : Class) (_ : (In p f)) ->
-                                                 (Exists Class
-                                                   (fn (x : Class) =>
-                                                     (And (In x omega)
-                                                       (Exists Class (fn (y : Class) => (And (In y EmptySet) (Id Class p (DOPair x y)))))))))
-                                               (Pi (x : Class) (_ : (In x omega)) ->
-                                                 (Exists Class (fn (y : Class) => (And (In y EmptySet) (In (DOPair x y) f)))))))
-                                           (fst mf))))
-                                     EmptySet (fst (pst_ind_elim omega thm_omega_ind)) False
+                                   ((snd (snd (typed (class_map_unfolded f omega EmptySet) (fst mf)))) EmptySet
+                                     (fst (pst_ind_elim omega thm_omega_ind)) False
                                      (fn (y : Class) (hy : (And (In y EmptySet) (In (DOPair EmptySet y) f))) =>
                                        (false_elim False (pst_empty_no_elements y (fst hy))))))))))))),
                    (fn (y : Class) (hy : (In y (Kappa (fn (n : Class) => (And (In n omega) (Not (CardLessEq omega n))))))) =>
@@ -1887,7 +1394,7 @@ term theorem thm_omega_not_card_less_eq_member :
                        (typed (And (Set (SuccOrd y)) (And (In (SuccOrd y) omega) (Not (CardLessEq omega (SuccOrd y)))))
                          (
                            (typed (Set (SuccOrd y))
-                             (ex_intro Class (fn (Y : Class) => (In (SuccOrd y) Y)) omega
+                             (ex_intro Class (fn (x : Class) => (In (SuccOrd y) x)) omega
                                ((snd (pst_ind_elim omega thm_omega_ind)) y
                                  (fst (snd (typed (And (Set y) (And (In y omega) (Not (CardLessEq omega y)))) hy)))))),
                            (typed (And (In (SuccOrd y) omega) (Not (CardLessEq omega (SuccOrd y))))
@@ -1915,15 +1422,11 @@ term theorem thm_cardinality_of_omega :
                    (typed (Subset omega (CardOf omega))
                      (fn (z : Class) (hz : (In z omega)) =>
                        (typed (In z (CardOf omega))
-                         (typed
-                           (And (In z On)
-                             (And (Set z)
-                               (Pi (y : Class) (_ : (In y (Kappa (fn (a : Class) => (And (In a On) (CardLessEq omega a)))))) ->
-                                 (In z y))))
+                         (typed (And (In z On) (And (Set z) (Pi (y : Class) (_ : (In y (card_bounds omega))) -> (In z y))))
                            (
                              (typed (In z On)
                                (typed (And (Set z) (Ord z))
-                                 ((typed (Set z) (ex_intro Class (fn (Y : Class) => (In z Y)) omega hz)),
+                                 ((typed (Set z) (ex_intro Class (fn (x : Class) => (In z x)) omega hz)),
                                    (typed (Ord z)
                                      (typed (And (Trans z) (Pi (B' : Class) (_ : (In B' z)) -> (Trans B')))
                                        (((snd thm_ord_omega) z hz),
@@ -1933,15 +1436,12 @@ term theorem thm_cardinality_of_omega :
                                                (typed (Pi (z1 : Class) (_ : (In z1 z)) -> (In z1 omega))
                                                  ((typed (Pi (B : Class) (_ : (In B omega)) -> (Subset B omega)) (fst thm_ord_omega)) z hz))
                                                B' hB'))))))))),
-                             (typed
-                               (And (Set z)
-                                 (Pi (y : Class) (_ : (In y (Kappa (fn (a : Class) => (And (In a On) (CardLessEq omega a)))))) ->
-                                   (In z y)))
+                             (typed (And (Set z) (Pi (y : Class) (_ : (In y (card_bounds omega))) -> (In z y)))
                                (
                                  (fst
                                    (typed (In z On)
                                      (typed (And (Set z) (Ord z))
-                                       ((typed (Set z) (ex_intro Class (fn (Y : Class) => (In z Y)) omega hz)),
+                                       ((typed (Set z) (ex_intro Class (fn (x : Class) => (In z x)) omega hz)),
                                          (typed (Ord z)
                                            (typed (And (Trans z) (Pi (B' : Class) (_ : (In B' z)) -> (Trans B')))
                                              (((snd thm_ord_omega) z hz),
@@ -1951,7 +1451,7 @@ term theorem thm_cardinality_of_omega :
                                                      (typed (Pi (z1 : Class) (_ : (In z1 z)) -> (In z1 omega))
                                                        ((typed (Pi (B : Class) (_ : (In B omega)) -> (Subset B omega)) (fst thm_ord_omega)) z hz))
                                                      B' hB')))))))))),
-                                 (fn (y : Class) (hb : (In y (Kappa (fn (a : Class) => (And (In a On) (CardLessEq omega a)))))) =>
+                                 (fn (y : Class) (hb : (In y (card_bounds omega))) =>
                                    (
                                      (fn (hy : (In y On)) (le : (CardLessEq omega y)) =>
                                        (
@@ -1961,7 +1461,7 @@ term theorem thm_cardinality_of_omega :
                                            (thm_ordinal_trichotomy z y
                                              (typed (In z On)
                                                (typed (And (Set z) (Ord z))
-                                                 ((typed (Set z) (ex_intro Class (fn (Y : Class) => (In z Y)) omega hz)),
+                                                 ((typed (Set z) (ex_intro Class (fn (x : Class) => (In z x)) omega hz)),
                                                    (typed (Ord z)
                                                      (typed (And (Trans z) (Pi (B' : Class) (_ : (In B' z)) -> (Trans B')))
                                                        (((snd thm_ord_omega) z hz),
