@@ -175,16 +175,36 @@ in
         val ex = #2 (conj (rhsOf rule))
     in TypeFormerModels.pure_comps pure pair (fn g => fn small => fn _ =>
          bwd rule (andI small (exI ex (app F k) (lift g pair)))) end
+  (* [WHY] #8448: proved once; classFnSub built this derivation again for each of its uses
+     (lem_stage_function_unique, lem_set_rank_function_unique,
+     lem_ordinal_iteration_solution_unique: 261731 symbols each, MKTD1_PROOF_REPETITIONS).
+     H, F class functions, Dom H = D, H(t) = F(t) for every t in D  ==>  H c= F. *)
+  (* the bound variable of the agreement premise: MP compares formulas with their bound names, so
+     classFnSub states the premise with this one *)
+  val agreementVar = DefGen.fresh_var ()
+  val lem_class_function_sub =
+    let
+      val (hv, fv, dv, tv) = (DefGen.fresh_var (), DefGen.fresh_var (), DefGen.fresh_var (), agreementVar)
+      val (H, F, D, t) = (EVar hv, EVar fv, EVar dv, EVar tv)
+      val agreeOn = Fa tv (Impl (In t D) (Eq (app H t) (app F t)))
+      val g = [agreeOn, Eq (dom H) D, classFn F, classFn H]
+      val cfH = hyp g (classFn H)
+      val agreement = use (use (freshAll lem_class_function_agreement [H,F]) cfH) (hyp g (classFn F))
+      val pv = DefGen.fresh_var ()
+      val p = EVar pv
+      val m = hyp (In p H :: g) (In p H)
+      val k = CPr1 p
+      val kD = rw (lift (gl_of m) (hyp g (Eq (dom H) D))) (In k D) (firstInDomain H cfH m)
+      val same = use (allE (hyp (gl_of kD) agreeOn) [k]) kD
+      val sub = subI H F pv (fwd (use (allE agreement [p]) same) m)
+    in DefGen.verify "lem_class_function_sub"
+         (allI hv (allI fv (allI dv (impI (impI (impI (impI sub))))))) end
   (* cfH, cfF : class functions;  domH : Dom H = D;  same m : H(t) = F(t) for m : t in D.
      Then H c= F. *)
   fun classFnSub H F cfH cfF D domH same =
-    let val agreement = use (use (freshAll lem_class_function_agreement [H,F]) cfH) cfF
-        val pv = DefGen.fresh_var ()
-        val p = EVar pv
-        val m = hyp (In p H :: gl_of cfH) (In p H)
-        val k = CPr1 p
-        val kD = rw domH (In k D) (firstInDomain H cfH m)
-    in subI H F pv (fwd (use (allE agreement [p]) (same kD)) m) end
+    let val t = EVar agreementVar
+        val agree = allI agreementVar (impI (same (hyp (In t D :: gl_of cfH) (In t D))))
+    in use (use (use (use (freshAll lem_class_function_sub [H,F,D]) cfH) cfF) domH) agree end
 
   (* The collected family {P(H(b)) | b in A}, with the binders of def_v_stage_laws. *)
   fun family H A = CKappa (ClassBound vy
