@@ -4,29 +4,56 @@ use "relations.nbg";
 section "Membership, inclusion, singletons, unordered pairs, unions and intersections";
 
 term theorem thm_dunaev_pair_refl_conj :
-  (Pi (P x p : Class) -> (And (Id Class (DOPair x p) (DOPair x p)) (Pi (_ : (And (In p P) (In x V))) -> (And (Id Class (DOPair x p) (DOPair x p)) (In x V)))))
-  := (fn (P x p : Class) => ((refl (DOPair x p)), (fn (hCond : (And (In p P) (In x V))) => ((refl (DOPair x p)), (snd hCond)))));
+  (Pi (P x p : Class) ->
+    (And (Id Class (DOPair x p) (DOPair x p))
+      (Pi (_ : (And (In p P) (In x V))) -> (And (Id Class (DOPair x p) (DOPair x p)) (In x V)))))
+  := (fn (P x p : Class) =>
+       ((refl (DOPair x p)), (fn (hCond : (And (In p P) (In x V))) => ((refl (DOPair x p)), (snd hCond)))));
+
 term theorem thm_eq_sym_with_ord :
-  (Pi (F a : Class) (_ : (And (Ord a) (Id Class (ValOf F a) a))) -> (And (Ord a) (Id Class a (ValOf F a))))
-  := (fn (F a : Class) (hFix : (And (Ord a) (Id Class (ValOf F a) a))) => ((fst hFix), (eq_sym (ValOf F a) a (snd hFix))));
+  (Pi (F a : Class) (_ : (And (Ord a) (Id Class (ValOf F a) a))) ->
+    (And (Ord a) (Id Class a (ValOf F a))))
+  := (fn (F a : Class) (hFix : (And (Ord a) (Id Class (ValOf F a) a))) =>
+       ((fst hFix), (eq_sym (ValOf F a) a (snd hFix))));
+
 term theorem thm_union_in_inter_of_union_closed :
-  (Pi (C1 C2 B : Class) (_ : (And (And (Subset B C1) (Subset B C2)) (And (Pi (D : Class) (_ : (Subset D C1)) -> (In (Union D) C1)) (Pi (D : Class) (_ : (Subset D C2)) -> (In (Union D) C2))))) -> (In (Union B) (BinInter C1 C2)))
-  := (fn (C1 C2 B : Class) (hClub : (And (And (Subset B C1) (Subset B C2)) (And (Pi (D : Class) (_ : (Subset D C1)) -> (In (Union D) C1)) (Pi (D : Class) (_ : (Subset D C2)) -> (In (Union D) C2))))) => ((snd (def_binary_inter C1 C2 (Union B))) (((fst (snd hClub)) B (fst (fst hClub))), ((snd (snd hClub)) B (snd (fst hClub))))));
+  (Pi (C1 C2 B : Class) (_ : (And (And (Subset B C1) (Subset B C2)) (And (Pi (D : Class) (_ : (Subset D C1)) -> (In (Union D) C1)) (Pi (D : Class) (_ : (Subset D C2)) -> (In (Union D) C2))))) ->
+    (In (Union B) (BinInter C1 C2)))
+  := (fn (C1 C2 B : Class) (hClub : (And (And (Subset B C1) (Subset B C2)) (And (Pi (D : Class) (_ : (Subset D C1)) -> (In (Union D) C1)) (Pi (D : Class) (_ : (Subset D C2)) -> (In (Union D) C2))))) =>
+       ((snd (def_binary_inter C1 C2 (Union B)))
+         (((fst (snd hClub)) B (fst (fst hClub))), ((snd (snd hClub)) B (snd (fst hClub))))));
+
 term theorem thm_eq_sym_with_pair_member :
-  (Pi (u v p b : Class) (_ : (And (In (DOPair u p) b) (Id Class u v))) -> (And (In (DOPair u p) b) (Id Class v u)))
-  := (fn (u v p b : Class) (hBval : (And (In (DOPair u p) b) (Id Class u v))) => ((fst hBval), (eq_sym u v (snd hBval))));
+  (Pi (u v p b : Class) (_ : (And (In (DOPair u p) b) (Id Class u v))) ->
+    (And (In (DOPair u p) b) (Id Class v u)))
+  := (fn (u v p b : Class) (hBval : (And (In (DOPair u p) b) (Id Class u v))) =>
+       ((fst hBval), (eq_sym u v (snd hBval))));
+
 term theorem thm_subclass_union_empty :
   (Pi (L : Class) -> (And (Subset L (BinUnion L EmptySet)) (Subset EmptySet L)))
   := (fn (L : Class) => ((thm_union_subset_left L EmptySet), (thm_emptyset_is_subclass L)));
+
 term theorem thm_subclass_transfer_pair_member :
-  (Pi (F B x y : Class) (_ : (And (Subset F B) (And (In x B) (In (DOPair x y) F)))) -> (And (In x B) (In (DOPair x y) B)))
-  := (fn (F B x y : Class) (hFam : (And (Subset F B) (And (In x B) (In (DOPair x y) F)))) => ((fst (snd hFam)), ((fst (def_subclass F B)) (fst hFam) (DOPair x y) (snd (snd hFam)))));
+  (Pi (F B x y : Class) (_ : (And (Subset F B) (And (In x B) (In (DOPair x y) F)))) ->
+    (And (In x B) (In (DOPair x y) B)))
+  := (fn (F B x y : Class) (hFam : (And (Subset F B) (And (In x B) (In (DOPair x y) F)))) =>
+       ((fst (snd hFam)), ((fst (def_subclass F B)) (fst hFam) (DOPair x y) (snd (snd hFam)))));
+
 term theorem thm_eq_sym_mutual_inverse_values :
-  (Pi (Phi Psi u : Class) (_ : (And (Id Class (ValOf Phi (ValOf Psi u)) u) (Id Class (ValOf Psi (ValOf Phi u)) u))) -> (And (Id Class u (ValOf Phi (ValOf Psi u))) (Id Class u (ValOf Psi (ValOf Phi u)))))
-  := (fn (Phi Psi u : Class) (hRT : (And (Id Class (ValOf Phi (ValOf Psi u)) u) (Id Class (ValOf Psi (ValOf Phi u)) u))) => ((eq_sym (ValOf Phi (ValOf Psi u)) u (fst hRT)), (eq_sym (ValOf Psi (ValOf Phi u)) u (snd hRT))));
+  (Pi (Phi Psi u : Class) (_ : (And (Id Class (ValOf Phi (ValOf Psi u)) u) (Id Class (ValOf Psi (ValOf Phi u)) u))) ->
+    (And (Id Class u (ValOf Phi (ValOf Psi u))) (Id Class u (ValOf Psi (ValOf Phi u)))))
+  := (fn (Phi Psi u : Class) (hRT : (And (Id Class (ValOf Phi (ValOf Psi u)) u) (Id Class (ValOf Psi (ValOf Phi u)) u))) =>
+       ((eq_sym (ValOf Phi (ValOf Psi u)) u (fst hRT)), (eq_sym (ValOf Psi (ValOf Phi u)) u (snd hRT))));
+
 term theorem thm_closed_under_composite_value :
-  (Pi (Pos Pt Vpot u : Class) (_ : (And (Pi (f : Class) (_ : (In f Pos)) -> (In (ValOf Pt f) Pos)) (And (Pi (f : Class) (_ : (In f Pos)) -> (In (ValOf Vpot f) Pos)) (In u Pos)))) -> (In (ValOf Pt (ValOf Vpot u)) Pos))
-  := (fn (Pos Pt Vpot u : Class) (hFK : (And (Pi (f : Class) (_ : (In f Pos)) -> (In (ValOf Pt f) Pos)) (And (Pi (f : Class) (_ : (In f Pos)) -> (In (ValOf Vpot f) Pos)) (In u Pos)))) => ((fst hFK) (ValOf Vpot u) ((fst (snd hFK)) u (snd (snd hFK)))));
+  (Pi (Pos Pt Vpot u : Class) (_ : (And (Pi (f : Class) (_ : (In f Pos)) -> (In (ValOf Pt f) Pos)) (And (Pi (f : Class) (_ : (In f Pos)) -> (In (ValOf Vpot f) Pos)) (In u Pos)))) ->
+    (In (ValOf Pt (ValOf Vpot u)) Pos))
+  := (fn (Pos Pt Vpot u : Class) (hFK : (And (Pi (f : Class) (_ : (In f Pos)) -> (In (ValOf Pt f) Pos)) (And (Pi (f : Class) (_ : (In f Pos)) -> (In (ValOf Vpot f) Pos)) (In u Pos)))) =>
+       ((fst hFK) (ValOf Vpot u) ((fst (snd hFK)) u (snd (snd hFK)))));
+
 term theorem thm_reflexive_pair_on_members :
-  (Pi (R A : Class) (_ : (And (Pi (x y : Class) (_ : (And (In x A) (In (DOPair x y) R))) -> (In y A)) (Pi (x : Class) -> (In (DOPair x x) R)))) (x : Class) (_ : (In x A)) -> (And (In x A) (In (DOPair x x) R)))
-  := (fn (R A : Class) (hSatRefl : (And (Pi (x y : Class) (_ : (And (In x A) (In (DOPair x y) R))) -> (In y A)) (Pi (x : Class) -> (In (DOPair x x) R)))) (x : Class) (hxA : (In x A)) => (((fst hSatRefl) x x (hxA, ((snd hSatRefl) x))), ((snd hSatRefl) x)));
+  (Pi (R A : Class) (_ : (And (Pi (x y : Class) (_ : (And (In x A) (In (DOPair x y) R))) -> (In y A)) (Pi (x : Class) -> (In (DOPair x x) R)))) (x : Class) (_ : (In x A)) ->
+    (And (In x A) (In (DOPair x x) R)))
+  := (fn (R A : Class) (hSatRefl : (And (Pi (x y : Class) (_ : (And (In x A) (In (DOPair x y) R))) -> (In y A)) (Pi (x : Class) -> (In (DOPair x x) R)))) (x : Class) (hxA : (In x A)) =>
+       (((fst hSatRefl) x x (hxA, ((snd hSatRefl) x))), ((snd hSatRefl) x)));
+

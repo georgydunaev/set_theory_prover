@@ -6,27 +6,43 @@ section "The natural numbers, omega, On and the cardinality postulates on them";
 term theorem thm_zero_is_nat :
   (Id Nat 0 0)
   := (refl 0);
+
 term theorem thm_succ_preserves_nat :
   (Pi (n : Nat) -> (Id Nat (succ n) (succ n)))
   := (fn (n : Nat) => (refl (succ n)));
+
 term theorem thm_zero_not_succ :
   (Pi (n : Nat) (h : (Id Nat (succ n) 0)) -> False)
   := (fn (n : Nat) (h : (Id Nat (succ n) 0)) => (pst_peano_zero_not_succ n h));
+
 term theorem thm_succ_injective :
   (Pi (n m : Nat) (h : (Id Nat (succ n) (succ m))) -> (Id Nat n m))
   := (fn (n m : Nat) (h : (Id Nat (succ n) (succ m))) => (pst_peano_succ_inj n m h));
+
 term theorem thm_add_zero_left :
-  (Pi (n : Nat) -> (Id Nat (nat_rec (fn (_ : Nat) => Nat) n (fn (_ : Nat) (ih : Nat) => (succ ih)) 0) n))
+  (Pi (n : Nat) ->
+    (Id Nat (nat_rec (fn (_ : Nat) => Nat) n (fn (_ : Nat) (ih : Nat) => (succ ih)) 0) n))
   := (fn (n : Nat) => (refl n));
+
 term theorem thm_mathematical_induction :
-  (Pi (P : (Pi (_ : Nat) -> Prop)) (base : (P 0)) (step : (Pi (n : Nat) (ih : (P n)) -> (P (succ n)))) (n : Nat) -> (P n))
-  := (fn (P : (Pi (_ : Nat) -> Prop)) (base : (P 0)) (step : (Pi (n : Nat) (ih : (P n)) -> (P (succ n)))) (n : Nat) => (nat_rec P base step n));
+  (Pi (P : (Pi (_ : Nat) -> Prop)) (base : (P 0)) (step : (Pi (n : Nat) (ih : (P n)) -> (P (succ n)))) (n : Nat) ->
+    (P n))
+  := (fn (P : (Pi (_ : Nat) -> Prop)) (base : (P 0)) (step : (Pi (n : Nat) (ih : (P n)) -> (P (succ n)))) (n : Nat) =>
+       (nat_rec P base step n));
+
 term theorem thm_v_ind :
   (Ind V)
-  := (pst_ind_intro V (((snd ((fst (def_universal_class V)) (refl V) EmptySet)) pst_empty_set), (fn (y : Class) (hyInV : (In y V)) => ((snd ((fst (def_universal_class V)) (refl V) (SuccOrd y))) (pst_ord_succ_set y ((fst ((fst (def_universal_class V)) (refl V) y)) hyInV))))));
+  := (pst_ind_intro V
+       (((snd ((fst (def_universal_class V)) (refl V) EmptySet)) pst_empty_set),
+         (fn (y : Class) (hyInV : (In y V)) =>
+           ((snd ((fst (def_universal_class V)) (refl V) (SuccOrd y)))
+             (pst_ord_succ_set y ((fst ((fst (def_universal_class V)) (refl V) y)) hyInV))))));
+
 term theorem def_omega :
   (Pi (x : Class) -> (Iff (In x omega) (Pi (Q : Class) (_ : (Ind Q)) -> (In x Q))))
   := (fn (x : Class) => (DefIff (In x omega) (Pi (Q : Class) (_ : (Ind Q)) -> (In x Q))));
+
 term theorem axm_omega_set :
   (Set omega)
   := axm_omega_set;
+

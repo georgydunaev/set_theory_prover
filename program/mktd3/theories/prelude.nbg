@@ -29,3 +29,13 @@ abbreviation eq_cong_pr1 :=
 abbreviation eq_cong_pr2 :=
   fn (p1 p2 : Class) (h : (Id Class p1 p2)) =>
     (transport Class (fn (w : Class) => (Id Class (DunaevPr2 p1) (DunaevPr2 w))) p1 p2 h (refl (DunaevPr2 p1)));
+
+# e : T with the type written out. [WHY] Application needs the type of a function as a product as it
+# stands; conversion unfolds definitions, application does not (LibraryBase.asT).
+abbreviation typed (T : type) (e : T) := let val asT : T = e in asT end;
+
+# The introductions of Exists and Or, both impredicative.
+abbreviation ex_intro (S : LargeType 0) (P : (Pi (_ : S) -> Prop)) (w : S) (p : (P w)) :=
+  fn (C : Prop) (k : (Pi (x : S) (_ : (P x)) -> C)) => (k w p);
+abbreviation or_inl (A B : Prop) (a : A) := fn (C : Prop) (l : (Pi (_ : A) -> C)) (r : (Pi (_ : B) -> C)) => (l a);
+abbreviation or_inr (A B : Prop) (b : B) := fn (C : Prop) (l : (Pi (_ : A) -> C)) (r : (Pi (_ : B) -> C)) => (r b);

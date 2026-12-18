@@ -5,25 +5,403 @@ section "The graph model of dependent products (PiGraph)";
 
 term theorem thm_pigraph_empty_domain :
   (Pi (F : Class) -> (Iff (In EmptySet (PiGraph F)) (Id Class (Dom F) EmptySet)))
-  := (fn (F : Class) => ((fn (section : (In EmptySet (PiGraph F))) => let val total : (Pi (x : Class) (_ : (In x (Dom F))) -> (Exists Class (fn (y : Class) => (In (DOPair x y) EmptySet)))) = (fst (snd (snd let val _pg : (And (Set EmptySet) (And (Pi (p : Class) (_ : (In p EmptySet)) -> (Exists Class (fn (x : Class) => (Exists Class (fn (y : Class) => (And (Id Class p (DOPair x y)) (And (In x (Dom F)) (In y (ValOf F x))))))))) (And (Pi (x : Class) (_ : (In x (Dom F))) -> (Exists Class (fn (y : Class) => (In (DOPair x y) EmptySet)))) (Func EmptySet)))) = section in _pg end))) in (axm_extensionality (Dom F) EmptySet (fn (x : Class) => ((fn (hx : (In x (Dom F))) => (total x hx (In x EmptySet) (fn (y : Class) (entry : (In (DOPair x y) EmptySet)) => (false_elim (In x EmptySet) (pst_empty_no_elements (DOPair x y) entry))))), (fn (hx : (In x EmptySet)) => (false_elim (In x (Dom F)) (pst_empty_no_elements x hx)))))) end), (fn (empty : (Id Class (Dom F) EmptySet)) => (pst_empty_set, ((fn (p : Class) (hp : (In p EmptySet)) => (false_elim (Exists Class (fn (x : Class) => (Exists Class (fn (y : Class) => (And (Id Class p (DOPair x y)) (And (In x (Dom F)) (In y (ValOf F x)))))))) (pst_empty_no_elements p hp))), ((fn (x : Class) (hx : (In x (Dom F))) => (false_elim (Exists Class (fn (y : Class) => (In (DOPair x y) EmptySet))) (pst_empty_no_elements x (transport Class (fn (D : Class) => (In x D)) (Dom F) EmptySet empty hx)))), (fn (x y z : Class) (h : (And (In (DOPair x y) EmptySet) (In (DOPair x z) EmptySet))) => (false_elim (Id Class y z) (pst_empty_no_elements (DOPair x y) (fst h))))))))));
+  := (fn (F : Class) =>
+       (
+         (fn (section : (In EmptySet (PiGraph F))) =>
+           let val total : (Pi (x : Class) (_ : (In x (Dom F))) -> (Exists Class (fn (y : Class) => (In (DOPair x y) EmptySet)))) =
+             (fst
+               (snd
+                 (snd
+                   (typed
+                     (And (Set EmptySet)
+                       (And
+                         (Pi (p : Class) (_ : (In p EmptySet)) ->
+                           (Exists Class
+                             (fn (x : Class) =>
+                               (Exists Class
+                                 (fn (y : Class) => (And (Id Class p (DOPair x y)) (And (In x (Dom F)) (In y (ValOf F x)))))))))
+                         (And
+                           (Pi (x : Class) (_ : (In x (Dom F))) ->
+                             (Exists Class (fn (y : Class) => (In (DOPair x y) EmptySet))))
+                           (Func EmptySet))))
+                     section))))
+             in
+             (axm_extensionality (Dom F) EmptySet
+               (fn (x : Class) =>
+                 (
+                   (fn (hx : (In x (Dom F))) =>
+                     (total x hx (In x EmptySet)
+                       (fn (y : Class) (entry : (In (DOPair x y) EmptySet)) =>
+                         (false_elim (In x EmptySet) (pst_empty_no_elements (DOPair x y) entry))))),
+                   (fn (hx : (In x EmptySet)) => (false_elim (In x (Dom F)) (pst_empty_no_elements x hx)))))) end),
+         (fn (empty : (Id Class (Dom F) EmptySet)) =>
+           (pst_empty_set,
+             (
+               (fn (p : Class) (hp : (In p EmptySet)) =>
+                 (false_elim
+                   (Exists Class
+                     (fn (x : Class) =>
+                       (Exists Class
+                         (fn (y : Class) => (And (Id Class p (DOPair x y)) (And (In x (Dom F)) (In y (ValOf F x))))))))
+                   (pst_empty_no_elements p hp))),
+               (
+                 (fn (x : Class) (hx : (In x (Dom F))) =>
+                   (false_elim (Exists Class (fn (y : Class) => (In (DOPair x y) EmptySet)))
+                     (pst_empty_no_elements x (transport Class (fn (D : Class) => (In x D)) (Dom F) EmptySet empty hx)))),
+                 (fn (x y z : Class) (h : (And (In (DOPair x y) EmptySet) (In (DOPair x z) EmptySet))) =>
+                   (false_elim (Id Class y z) (pst_empty_no_elements (DOPair x y) (fst h))))))))));
+
 term theorem thm_pigraph_set_func :
   (Pi (F f : Class) (_ : (In f (PiGraph F))) -> (And (Set f) (Func f)))
-  := (fn (F f : Class) (h : (In f (PiGraph F))) => ((fst let val _pg : (And (Set f) (And (Pi (p : Class) (_ : (In p f)) -> (Exists Class (fn (x : Class) => (Exists Class (fn (y : Class) => (And (Id Class p (DOPair x y)) (And (In x (Dom F)) (In y (ValOf F x))))))))) (And (Pi (x : Class) (_ : (In x (Dom F))) -> (Exists Class (fn (y : Class) => (In (DOPair x y) f)))) (Func f)))) = h in _pg end), (snd (snd (snd let val _pg : (And (Set f) (And (Pi (p : Class) (_ : (In p f)) -> (Exists Class (fn (x : Class) => (Exists Class (fn (y : Class) => (And (Id Class p (DOPair x y)) (And (In x (Dom F)) (In y (ValOf F x))))))))) (And (Pi (x : Class) (_ : (In x (Dom F))) -> (Exists Class (fn (y : Class) => (In (DOPair x y) f)))) (Func f)))) = h in _pg end)))));
+  := (fn (F f : Class) (h : (In f (PiGraph F))) =>
+       (
+         (fst
+           (typed
+             (And (Set f)
+               (And
+                 (Pi (p : Class) (_ : (In p f)) ->
+                   (Exists Class
+                     (fn (x : Class) =>
+                       (Exists Class
+                         (fn (y : Class) => (And (Id Class p (DOPair x y)) (And (In x (Dom F)) (In y (ValOf F x)))))))))
+                 (And (Pi (x : Class) (_ : (In x (Dom F))) -> (Exists Class (fn (y : Class) => (In (DOPair x y) f))))
+                   (Func f))))
+             h)),
+         (snd
+           (snd
+             (snd
+               (typed
+                 (And (Set f)
+                   (And
+                     (Pi (p : Class) (_ : (In p f)) ->
+                       (Exists Class
+                         (fn (x : Class) =>
+                           (Exists Class
+                             (fn (y : Class) => (And (Id Class p (DOPair x y)) (And (In x (Dom F)) (In y (ValOf F x)))))))))
+                     (And (Pi (x : Class) (_ : (In x (Dom F))) -> (Exists Class (fn (y : Class) => (In (DOPair x y) f))))
+                       (Func f))))
+                 h))))));
+
 term theorem thm_pigraph_total :
-  (Pi (F f x : Class) (_ : (In f (PiGraph F))) (_ : (In x (Dom F))) -> (Exists Class (fn (y : Class) => (In (DOPair x y) f))))
-  := (fn (F f x : Class) (h : (In f (PiGraph F))) (hx : (In x (Dom F))) => ((fst (snd (snd let val _pg : (And (Set f) (And (Pi (p : Class) (_ : (In p f)) -> (Exists Class (fn (x : Class) => (Exists Class (fn (y : Class) => (And (Id Class p (DOPair x y)) (And (In x (Dom F)) (In y (ValOf F x))))))))) (And (Pi (x : Class) (_ : (In x (Dom F))) -> (Exists Class (fn (y : Class) => (In (DOPair x y) f)))) (Func f)))) = h in _pg end))) x hx));
+  (Pi (F f x : Class) (_ : (In f (PiGraph F))) (_ : (In x (Dom F))) ->
+    (Exists Class (fn (y : Class) => (In (DOPair x y) f))))
+  := (fn (F f x : Class) (h : (In f (PiGraph F))) (hx : (In x (Dom F))) =>
+       (
+         (fst
+           (snd
+             (snd
+               (typed
+                 (And (Set f)
+                   (And
+                     (Pi (p : Class) (_ : (In p f)) ->
+                       (Exists Class
+                         (fn (x : Class) =>
+                           (Exists Class
+                             (fn (y : Class) => (And (Id Class p (DOPair x y)) (And (In x (Dom F)) (In y (ValOf F x)))))))))
+                     (And (Pi (x : Class) (_ : (In x (Dom F))) -> (Exists Class (fn (y : Class) => (In (DOPair x y) f))))
+                       (Func f))))
+                 h))))
+         x hx));
+
 term theorem thm_pigraph_intro :
-  (Pi (F f : Class) (_ : (Set f)) (_ : (Pi (p : Class) (_ : (In p f)) -> (Exists Class (fn (x : Class) => (Exists Class (fn (y : Class) => (And (Id Class p (DOPair x y)) (And (In x (Dom F)) (In y (ValOf F x)))))))))) (_ : (Pi (x : Class) (_ : (In x (Dom F))) -> (Exists Class (fn (y : Class) => (In (DOPair x y) f))))) (_ : (Func f)) -> (In f (PiGraph F)))
-  := (fn (F f : Class) (hs : (Set f)) (hp : (Pi (p : Class) (_ : (In p f)) -> (Exists Class (fn (x : Class) => (Exists Class (fn (y : Class) => (And (Id Class p (DOPair x y)) (And (In x (Dom F)) (In y (ValOf F x)))))))))) (ht : (Pi (x : Class) (_ : (In x (Dom F))) -> (Exists Class (fn (y : Class) => (In (DOPair x y) f))))) (hf : (Func f)) => (hs, (hp, (ht, hf))));
+  (Pi (F f : Class) (_ : (Set f)) (_ : (Pi (p : Class) (_ : (In p f)) -> (Exists Class (fn (x : Class) => (Exists Class (fn (y : Class) => (And (Id Class p (DOPair x y)) (And (In x (Dom F)) (In y (ValOf F x)))))))))) (_ : (Pi (x : Class) (_ : (In x (Dom F))) -> (Exists Class (fn (y : Class) => (In (DOPair x y) f))))) (_ : (Func f)) ->
+    (In f (PiGraph F)))
+  := (fn (F f : Class) (hs : (Set f)) (hp : (Pi (p : Class) (_ : (In p f)) -> (Exists Class (fn (x : Class) => (Exists Class (fn (y : Class) => (And (Id Class p (DOPair x y)) (And (In x (Dom F)) (In y (ValOf F x)))))))))) (ht : (Pi (x : Class) (_ : (In x (Dom F))) -> (Exists Class (fn (y : Class) => (In (DOPair x y) f))))) (hf : (Func f)) =>
+       (hs, (hp, (ht, hf))));
+
 term theorem thm_value_of_graph_pair :
   (Pi (F u y : Class) (_ : (Func F)) (_ : (In (DOPair u y) F)) -> (Id Class (ValOf F u) y))
-  := (fn (F u y : Class) (single : (Func F)) (hy : (In (DOPair u y) F)) => (axm_extensionality (ValOf F u) y (fn (z : Class) => ((fn (hz : (In z (ValOf F u))) => (let val asT : (Pi (C : Prop) (_ : (Pi (_ : (Exists Class (fn (s : Class) => (And (In (DOPair u s) F) (In z s))))) -> C)) (_ : (Pi (_ : (Not (Exists Class (fn (s : Class) => (In (DOPair u s) F))))) -> C)) -> C) = (snd let val _hz : (And (Set z) (Or (Exists Class (fn (s : Class) => (And (In (DOPair u s) F) (In z s)))) (Not (Exists Class (fn (s : Class) => (In (DOPair u s) F)))))) = hz in _hz end) in asT end (In z y) (fn (ex1 : (Exists Class (fn (s : Class) => (And (In (DOPair u s) F) (In z s))))) => (ex1 (In z y) (fn (s : Class) (hs : (And (In (DOPair u s) F) (In z s))) => (transport Class (fn (w : Class) => (In z w)) s y (let val _fn : (Pi (x y z : Class) (_ : (And (In (DOPair x y) F) (In (DOPair x z) F))) -> (Id Class y z)) = single in _fn end u s y ((fst hs), hy)) (snd hs))))) (fn (nex : (Not (Exists Class (fn (s : Class) => (In (DOPair u s) F))))) => (false_elim (In z y) (nex let val _e : (Exists Class (fn (s : Class) => (In (DOPair u s) F))) = (fn (C : Prop) (k : (Pi (s : Class) (_ : (In (DOPair u s) F)) -> C)) => (k y hy)) in _e end))))), (fn (hzy : (In z y)) => (let val _s : (Exists Class (fn (Y : Class) => (In z Y))) = (fn (C : Prop) (k : (Pi (Y : Class) (_ : (In z Y)) -> C)) => (k y hzy)) in _s end, (fn (C : Prop) (l : (Pi (_ : (Exists Class (fn (s : Class) => (And (In (DOPair u s) F) (In z s))))) -> C)) (r : (Pi (_ : (Not (Exists Class (fn (s : Class) => (In (DOPair u s) F))))) -> C)) => (l (fn (C2 : Prop) (k : (Pi (s : Class) (_ : (And (In (DOPair u s) F) (In z s))) -> C2)) => (k y (hy, hzy)))))))))));
+  := (fn (F u y : Class) (single : (Func F)) (hy : (In (DOPair u y) F)) =>
+       (axm_extensionality (ValOf F u) y
+         (fn (z : Class) =>
+           (
+             (fn (hz : (In z (ValOf F u))) =>
+               (
+                 (typed
+                   (Pi (C : Prop) (_ : (Pi (_ : (Exists Class (fn (s : Class) => (And (In (DOPair u s) F) (In z s))))) -> C)) (_ : (Pi (_ : (Not (Exists Class (fn (s : Class) => (In (DOPair u s) F))))) -> C)) ->
+                     C)
+                   (snd
+                     (typed
+                       (And (Set z)
+                         (Or (Exists Class (fn (s : Class) => (And (In (DOPair u s) F) (In z s))))
+                           (Not (Exists Class (fn (s : Class) => (In (DOPair u s) F))))))
+                       hz)))
+                 (In z y)
+                 (fn (ex1 : (Exists Class (fn (s : Class) => (And (In (DOPair u s) F) (In z s))))) =>
+                   (ex1 (In z y)
+                     (fn (s : Class) (hs : (And (In (DOPair u s) F) (In z s))) =>
+                       (transport Class (fn (w : Class) => (In z w)) s y
+                         (
+                           (typed (Pi (x y z : Class) (_ : (And (In (DOPair x y) F) (In (DOPair x z) F))) -> (Id Class y z))
+                             single)
+                           u s y ((fst hs), hy))
+                         (snd hs)))))
+                 (fn (nex : (Not (Exists Class (fn (s : Class) => (In (DOPair u s) F))))) =>
+                   (false_elim (In z y)
+                     (nex
+                       (typed (Exists Class (fn (s : Class) => (In (DOPair u s) F)))
+                         (ex_intro Class (fn (s : Class) => (In (DOPair u s) F)) y hy))))))),
+             (fn (hzy : (In z y)) =>
+               (
+                 (typed (Exists Class (fn (Y : Class) => (In z Y)))
+                   (ex_intro Class (fn (Y : Class) => (In z Y)) y hzy)),
+                 (or_inl (Exists Class (fn (s : Class) => (And (In (DOPair u s) F) (In z s))))
+                   (Not (Exists Class (fn (s : Class) => (In (DOPair u s) F))))
+                   (ex_intro Class (fn (s : Class) => (And (In (DOPair u s) F) (In z s))) y (hy, hzy)))))))));
+
 term theorem thm_pigraph_value :
-  (Pi (F f a b : Class) (_ : (In f (PiGraph F))) (_ : (In (DOPair a b) f)) -> (And (In a (Dom F)) (In b (ValOf F a))))
-  := (fn (F f a b : Class) (h : (In f (PiGraph F))) (hab : (In (DOPair a b) f)) => ((fst (snd let val _pg : (And (Set f) (And (Pi (p : Class) (_ : (In p f)) -> (Exists Class (fn (x : Class) => (Exists Class (fn (y : Class) => (And (Id Class p (DOPair x y)) (And (In x (Dom F)) (In y (ValOf F x))))))))) (And (Pi (x : Class) (_ : (In x (Dom F))) -> (Exists Class (fn (y : Class) => (In (DOPair x y) f)))) (Func f)))) = h in _pg end)) (DOPair a b) hab (And (In a (Dom F)) (In b (ValOf F a))) (fn (x1 : Class) (e1 : (Exists Class (fn (y : Class) => (And (Id Class (DOPair a b) (DOPair x1 y)) (And (In x1 (Dom F)) (In y (ValOf F x1))))))) => (e1 (And (In a (Dom F)) (In b (ValOf F a))) (fn (y1 : Class) (e2 : (And (Id Class (DOPair a b) (DOPair x1 y1)) (And (In x1 (Dom F)) (In y1 (ValOf F x1))))) => ((transport Class (fn (w : Class) => (In w (Dom F))) x1 a (eq_sym a x1 (fst (thm_dunaev_pair_injectivity a b x1 y1 (fst e2)))) (fst (snd e2))), (transport Class (fn (w : Class) => (In b (ValOf F w))) x1 a (eq_sym a x1 (fst (thm_dunaev_pair_injectivity a b x1 y1 (fst e2)))) (transport Class (fn (w : Class) => (In w (ValOf F x1))) y1 b (eq_sym b y1 (snd (thm_dunaev_pair_injectivity a b x1 y1 (fst e2)))) (snd (snd e2))))))))));
+  (Pi (F f a b : Class) (_ : (In f (PiGraph F))) (_ : (In (DOPair a b) f)) ->
+    (And (In a (Dom F)) (In b (ValOf F a))))
+  := (fn (F f a b : Class) (h : (In f (PiGraph F))) (hab : (In (DOPair a b) f)) =>
+       (
+         (fst
+           (snd
+             (typed
+               (And (Set f)
+                 (And
+                   (Pi (p : Class) (_ : (In p f)) ->
+                     (Exists Class
+                       (fn (x : Class) =>
+                         (Exists Class
+                           (fn (y : Class) => (And (Id Class p (DOPair x y)) (And (In x (Dom F)) (In y (ValOf F x)))))))))
+                   (And (Pi (x : Class) (_ : (In x (Dom F))) -> (Exists Class (fn (y : Class) => (In (DOPair x y) f))))
+                     (Func f))))
+               h)))
+         (DOPair a b) hab (And (In a (Dom F)) (In b (ValOf F a)))
+         (fn (x1 : Class) (e1 : (Exists Class (fn (y : Class) => (And (Id Class (DOPair a b) (DOPair x1 y)) (And (In x1 (Dom F)) (In y (ValOf F x1))))))) =>
+           (e1 (And (In a (Dom F)) (In b (ValOf F a)))
+             (fn (y1 : Class) (e2 : (And (Id Class (DOPair a b) (DOPair x1 y1)) (And (In x1 (Dom F)) (In y1 (ValOf F x1))))) =>
+               (
+                 (transport Class (fn (w : Class) => (In w (Dom F))) x1 a
+                   (eq_sym a x1 (fst (thm_dunaev_pair_injectivity a b x1 y1 (fst e2))))
+                   (fst (snd e2))),
+                 (transport Class (fn (w : Class) => (In b (ValOf F w))) x1 a
+                   (eq_sym a x1 (fst (thm_dunaev_pair_injectivity a b x1 y1 (fst e2))))
+                   (transport Class (fn (w : Class) => (In w (ValOf F x1))) y1 b
+                     (eq_sym b y1 (snd (thm_dunaev_pair_injectivity a b x1 y1 (fst e2))))
+                     (snd (snd e2))))))))));
+
 term theorem thm_pigraph_sub_pimodel :
   (Pi (F f : Class) (_ : (In f (PiGraph F))) -> (In f (PiModel F)))
-  := (fn (F f : Class) (h : (In f (PiGraph F))) => ((fst let val _pg : (And (Set f) (And (Pi (p : Class) (_ : (In p f)) -> (Exists Class (fn (x : Class) => (Exists Class (fn (y : Class) => (And (Id Class p (DOPair x y)) (And (In x (Dom F)) (In y (ValOf F x))))))))) (And (Pi (x : Class) (_ : (In x (Dom F))) -> (Exists Class (fn (y : Class) => (In (DOPair x y) f)))) (Func f)))) = h in _pg end), (fn (u : Class) (hu : (In u (Dom F))) => ((fst (snd (snd let val _pg : (And (Set f) (And (Pi (p : Class) (_ : (In p f)) -> (Exists Class (fn (x : Class) => (Exists Class (fn (y : Class) => (And (Id Class p (DOPair x y)) (And (In x (Dom F)) (In y (ValOf F x))))))))) (And (Pi (x : Class) (_ : (In x (Dom F))) -> (Exists Class (fn (y : Class) => (In (DOPair x y) f)))) (Func f)))) = h in _pg end))) u hu (In (ValOf f u) (ValOf F u)) (fn (y : Class) (hy : (In (DOPair u y) f)) => (transport Class (fn (w : Class) => (In w (ValOf F u))) y (ValOf f u) (eq_sym (ValOf f u) y (thm_value_of_graph_pair f u y (snd (snd (snd let val _pg : (And (Set f) (And (Pi (p : Class) (_ : (In p f)) -> (Exists Class (fn (x : Class) => (Exists Class (fn (y : Class) => (And (Id Class p (DOPair x y)) (And (In x (Dom F)) (In y (ValOf F x))))))))) (And (Pi (x : Class) (_ : (In x (Dom F))) -> (Exists Class (fn (y : Class) => (In (DOPair x y) f)))) (Func f)))) = h in _pg end))) hy)) (snd (thm_pigraph_value F f u y h hy))))))));
+  := (fn (F f : Class) (h : (In f (PiGraph F))) =>
+       (
+         (fst
+           (typed
+             (And (Set f)
+               (And
+                 (Pi (p : Class) (_ : (In p f)) ->
+                   (Exists Class
+                     (fn (x : Class) =>
+                       (Exists Class
+                         (fn (y : Class) => (And (Id Class p (DOPair x y)) (And (In x (Dom F)) (In y (ValOf F x)))))))))
+                 (And (Pi (x : Class) (_ : (In x (Dom F))) -> (Exists Class (fn (y : Class) => (In (DOPair x y) f))))
+                   (Func f))))
+             h)),
+         (fn (u : Class) (hu : (In u (Dom F))) =>
+           (
+             (fst
+               (snd
+                 (snd
+                   (typed
+                     (And (Set f)
+                       (And
+                         (Pi (p : Class) (_ : (In p f)) ->
+                           (Exists Class
+                             (fn (x : Class) =>
+                               (Exists Class
+                                 (fn (y : Class) => (And (Id Class p (DOPair x y)) (And (In x (Dom F)) (In y (ValOf F x)))))))))
+                         (And (Pi (x : Class) (_ : (In x (Dom F))) -> (Exists Class (fn (y : Class) => (In (DOPair x y) f))))
+                           (Func f))))
+                     h))))
+             u hu (In (ValOf f u) (ValOf F u))
+             (fn (y : Class) (hy : (In (DOPair u y) f)) =>
+               (transport Class (fn (w : Class) => (In w (ValOf F u))) y (ValOf f u)
+                 (eq_sym (ValOf f u) y
+                   (thm_value_of_graph_pair f u y
+                     (snd
+                       (snd
+                         (snd
+                           (typed
+                             (And (Set f)
+                               (And
+                                 (Pi (p : Class) (_ : (In p f)) ->
+                                   (Exists Class
+                                     (fn (x : Class) =>
+                                       (Exists Class
+                                         (fn (y : Class) => (And (Id Class p (DOPair x y)) (And (In x (Dom F)) (In y (ValOf F x)))))))))
+                                 (And (Pi (x : Class) (_ : (In x (Dom F))) -> (Exists Class (fn (y : Class) => (In (DOPair x y) f))))
+                                   (Func f))))
+                             h))))
+                     hy))
+                 (snd (thm_pigraph_value F f u y h hy))))))));
+
 term theorem thm_pigraph_ext :
-  (Pi (F f g : Class) (_ : (In f (PiGraph F))) (_ : (In g (PiGraph F))) (_ : (FamEq f g)) -> (Id Class f g))
-  := (fn (F f g : Class) (hf : (In f (PiGraph F))) (hg : (In g (PiGraph F))) (hH : (FamEq f g)) => (axm_extensionality f g (fn (p : Class) => ((fn (hp : (In p f)) => ((fst (snd let val _pg : (And (Set f) (And (Pi (p : Class) (_ : (In p f)) -> (Exists Class (fn (x : Class) => (Exists Class (fn (y : Class) => (And (Id Class p (DOPair x y)) (And (In x (Dom F)) (In y (ValOf F x))))))))) (And (Pi (x : Class) (_ : (In x (Dom F))) -> (Exists Class (fn (y : Class) => (In (DOPair x y) f)))) (Func f)))) = hf in _pg end)) p hp (In p g) (fn (x : Class) (e1 : (Exists Class (fn (y : Class) => (And (Id Class p (DOPair x y)) (And (In x (Dom F)) (In y (ValOf F x))))))) => (e1 (In p g) (fn (y : Class) (e2 : (And (Id Class p (DOPair x y)) (And (In x (Dom F)) (In y (ValOf F x))))) => ((fst (snd (snd let val _pg : (And (Set g) (And (Pi (p : Class) (_ : (In p g)) -> (Exists Class (fn (x : Class) => (Exists Class (fn (y : Class) => (And (Id Class p (DOPair x y)) (And (In x (Dom F)) (In y (ValOf F x))))))))) (And (Pi (x : Class) (_ : (In x (Dom F))) -> (Exists Class (fn (y : Class) => (In (DOPair x y) g)))) (Func g)))) = hg in _pg end))) x (fst (snd e2)) (In p g) (fn (y2 : Class) (hy2 : (In (DOPair x y2) g)) => (transport Class (fn (w : Class) => (In w g)) (DOPair x y2) p (eq_sym p (DOPair x y2) (transport Class (fn (w : Class) => (Id Class p (DOPair x w))) y y2 (eq_trans y (ValOf f x) y2 (eq_sym (ValOf f x) y (thm_value_of_graph_pair f x y (snd (snd (snd let val _pg : (And (Set f) (And (Pi (p : Class) (_ : (In p f)) -> (Exists Class (fn (x : Class) => (Exists Class (fn (y : Class) => (And (Id Class p (DOPair x y)) (And (In x (Dom F)) (In y (ValOf F x))))))))) (And (Pi (x : Class) (_ : (In x (Dom F))) -> (Exists Class (fn (y : Class) => (In (DOPair x y) f)))) (Func f)))) = hf in _pg end))) (transport Class (fn (w : Class) => (In w f)) p (DOPair x y) (fst e2) hp))) (eq_trans (ValOf f x) (ValOf g x) y2 (let val h : (Pi (x : Class) (_ : (In x (Dom g))) -> (Id Class (ValOf f x) (ValOf g x))) = hH in h end x let val domain : (In x (Dom g)) = ((fn (C : Prop) (k : (Pi (A : Class) (_ : (In x A)) -> C)) => (k (Dom F) (fst (snd e2)))), (fn (C : Prop) (k : (Pi (v : Class) (_ : (In (DOPair x v) g)) -> C)) => (k y2 hy2))) in domain end) (thm_value_of_graph_pair g x y2 (snd (snd (snd let val _pg : (And (Set g) (And (Pi (p : Class) (_ : (In p g)) -> (Exists Class (fn (x : Class) => (Exists Class (fn (y : Class) => (And (Id Class p (DOPair x y)) (And (In x (Dom F)) (In y (ValOf F x))))))))) (And (Pi (x : Class) (_ : (In x (Dom F))) -> (Exists Class (fn (y : Class) => (In (DOPair x y) g)))) (Func g)))) = hg in _pg end))) hy2))) (fst e2))) hy2)))))))), (fn (hp : (In p g)) => ((fst (snd let val _pg : (And (Set g) (And (Pi (p : Class) (_ : (In p g)) -> (Exists Class (fn (x : Class) => (Exists Class (fn (y : Class) => (And (Id Class p (DOPair x y)) (And (In x (Dom F)) (In y (ValOf F x))))))))) (And (Pi (x : Class) (_ : (In x (Dom F))) -> (Exists Class (fn (y : Class) => (In (DOPair x y) g)))) (Func g)))) = hg in _pg end)) p hp (In p f) (fn (x : Class) (e1 : (Exists Class (fn (y : Class) => (And (Id Class p (DOPair x y)) (And (In x (Dom F)) (In y (ValOf F x))))))) => (e1 (In p f) (fn (y : Class) (e2 : (And (Id Class p (DOPair x y)) (And (In x (Dom F)) (In y (ValOf F x))))) => ((fst (snd (snd let val _pg : (And (Set f) (And (Pi (p : Class) (_ : (In p f)) -> (Exists Class (fn (x : Class) => (Exists Class (fn (y : Class) => (And (Id Class p (DOPair x y)) (And (In x (Dom F)) (In y (ValOf F x))))))))) (And (Pi (x : Class) (_ : (In x (Dom F))) -> (Exists Class (fn (y : Class) => (In (DOPair x y) f)))) (Func f)))) = hf in _pg end))) x (fst (snd e2)) (In p f) (fn (y2 : Class) (hy2 : (In (DOPair x y2) f)) => (transport Class (fn (w : Class) => (In w f)) (DOPair x y2) p (eq_sym p (DOPair x y2) (transport Class (fn (w : Class) => (Id Class p (DOPair x w))) y y2 (eq_sym y2 y (eq_trans y2 (ValOf f x) y (eq_sym (ValOf f x) y2 (thm_value_of_graph_pair f x y2 (snd (snd (snd let val _pg : (And (Set f) (And (Pi (p : Class) (_ : (In p f)) -> (Exists Class (fn (x : Class) => (Exists Class (fn (y : Class) => (And (Id Class p (DOPair x y)) (And (In x (Dom F)) (In y (ValOf F x))))))))) (And (Pi (x : Class) (_ : (In x (Dom F))) -> (Exists Class (fn (y : Class) => (In (DOPair x y) f)))) (Func f)))) = hf in _pg end))) hy2)) (eq_trans (ValOf f x) (ValOf g x) y (let val h : (Pi (x : Class) (_ : (In x (Dom g))) -> (Id Class (ValOf f x) (ValOf g x))) = hH in h end x let val domain : (In x (Dom g)) = ((fn (C : Prop) (k : (Pi (A : Class) (_ : (In x A)) -> C)) => (k (Dom F) (fst (snd e2)))), (fn (C : Prop) (k : (Pi (v : Class) (_ : (In (DOPair x v) g)) -> C)) => (k y (transport Class (fn (w : Class) => (In w g)) p (DOPair x y) (fst e2) hp)))) in domain end) (thm_value_of_graph_pair g x y (snd (snd (snd let val _pg : (And (Set g) (And (Pi (p : Class) (_ : (In p g)) -> (Exists Class (fn (x : Class) => (Exists Class (fn (y : Class) => (And (Id Class p (DOPair x y)) (And (In x (Dom F)) (In y (ValOf F x))))))))) (And (Pi (x : Class) (_ : (In x (Dom F))) -> (Exists Class (fn (y : Class) => (In (DOPair x y) g)))) (Func g)))) = hg in _pg end))) (transport Class (fn (w : Class) => (In w g)) p (DOPair x y) (fst e2) hp))))) (fst e2))) hy2))))))))))));
+  (Pi (F f g : Class) (_ : (In f (PiGraph F))) (_ : (In g (PiGraph F))) (_ : (FamEq f g)) ->
+    (Id Class f g))
+  := (fn (F f g : Class) (hf : (In f (PiGraph F))) (hg : (In g (PiGraph F))) (hH : (FamEq f g)) =>
+       (axm_extensionality f g
+         (fn (p : Class) =>
+           (
+             (fn (hp : (In p f)) =>
+               (
+                 (fst
+                   (snd
+                     (typed
+                       (And (Set f)
+                         (And
+                           (Pi (p : Class) (_ : (In p f)) ->
+                             (Exists Class
+                               (fn (x : Class) =>
+                                 (Exists Class
+                                   (fn (y : Class) => (And (Id Class p (DOPair x y)) (And (In x (Dom F)) (In y (ValOf F x)))))))))
+                           (And (Pi (x : Class) (_ : (In x (Dom F))) -> (Exists Class (fn (y : Class) => (In (DOPair x y) f))))
+                             (Func f))))
+                       hf)))
+                 p hp (In p g)
+                 (fn (x : Class) (e1 : (Exists Class (fn (y : Class) => (And (Id Class p (DOPair x y)) (And (In x (Dom F)) (In y (ValOf F x))))))) =>
+                   (e1 (In p g)
+                     (fn (y : Class) (e2 : (And (Id Class p (DOPair x y)) (And (In x (Dom F)) (In y (ValOf F x))))) =>
+                       (
+                         (fst
+                           (snd
+                             (snd
+                               (typed
+                                 (And (Set g)
+                                   (And
+                                     (Pi (p : Class) (_ : (In p g)) ->
+                                       (Exists Class
+                                         (fn (x : Class) =>
+                                           (Exists Class
+                                             (fn (y : Class) => (And (Id Class p (DOPair x y)) (And (In x (Dom F)) (In y (ValOf F x)))))))))
+                                     (And (Pi (x : Class) (_ : (In x (Dom F))) -> (Exists Class (fn (y : Class) => (In (DOPair x y) g))))
+                                       (Func g))))
+                                 hg))))
+                         x (fst (snd e2)) (In p g)
+                         (fn (y2 : Class) (hy2 : (In (DOPair x y2) g)) =>
+                           (transport Class (fn (w : Class) => (In w g)) (DOPair x y2) p
+                             (eq_sym p (DOPair x y2)
+                               (transport Class (fn (w : Class) => (Id Class p (DOPair x w))) y y2
+                                 (eq_trans y (ValOf f x) y2
+                                   (eq_sym (ValOf f x) y
+                                     (thm_value_of_graph_pair f x y
+                                       (snd
+                                         (snd
+                                           (snd
+                                             (typed
+                                               (And (Set f)
+                                                 (And
+                                                   (Pi (p : Class) (_ : (In p f)) ->
+                                                     (Exists Class
+                                                       (fn (x : Class) =>
+                                                         (Exists Class
+                                                           (fn (y : Class) => (And (Id Class p (DOPair x y)) (And (In x (Dom F)) (In y (ValOf F x)))))))))
+                                                   (And (Pi (x : Class) (_ : (In x (Dom F))) -> (Exists Class (fn (y : Class) => (In (DOPair x y) f))))
+                                                     (Func f))))
+                                               hf))))
+                                       (transport Class (fn (w : Class) => (In w f)) p (DOPair x y) (fst e2) hp)))
+                                   (eq_trans (ValOf f x) (ValOf g x) y2
+                                     ((typed (Pi (x : Class) (_ : (In x (Dom g))) -> (Id Class (ValOf f x) (ValOf g x))) hH) x
+                                       (typed (In x (Dom g))
+                                         ((ex_intro Class (fn (A : Class) => (In x A)) (Dom F) (fst (snd e2))),
+                                           (ex_intro Class (fn (v : Class) => (In (DOPair x v) g)) y2 hy2))))
+                                     (thm_value_of_graph_pair g x y2
+                                       (snd
+                                         (snd
+                                           (snd
+                                             (typed
+                                               (And (Set g)
+                                                 (And
+                                                   (Pi (p : Class) (_ : (In p g)) ->
+                                                     (Exists Class
+                                                       (fn (x : Class) =>
+                                                         (Exists Class
+                                                           (fn (y : Class) => (And (Id Class p (DOPair x y)) (And (In x (Dom F)) (In y (ValOf F x)))))))))
+                                                   (And (Pi (x : Class) (_ : (In x (Dom F))) -> (Exists Class (fn (y : Class) => (In (DOPair x y) g))))
+                                                     (Func g))))
+                                               hg))))
+                                       hy2)))
+                                 (fst e2)))
+                             hy2)))))))),
+             (fn (hp : (In p g)) =>
+               (
+                 (fst
+                   (snd
+                     (typed
+                       (And (Set g)
+                         (And
+                           (Pi (p : Class) (_ : (In p g)) ->
+                             (Exists Class
+                               (fn (x : Class) =>
+                                 (Exists Class
+                                   (fn (y : Class) => (And (Id Class p (DOPair x y)) (And (In x (Dom F)) (In y (ValOf F x)))))))))
+                           (And (Pi (x : Class) (_ : (In x (Dom F))) -> (Exists Class (fn (y : Class) => (In (DOPair x y) g))))
+                             (Func g))))
+                       hg)))
+                 p hp (In p f)
+                 (fn (x : Class) (e1 : (Exists Class (fn (y : Class) => (And (Id Class p (DOPair x y)) (And (In x (Dom F)) (In y (ValOf F x))))))) =>
+                   (e1 (In p f)
+                     (fn (y : Class) (e2 : (And (Id Class p (DOPair x y)) (And (In x (Dom F)) (In y (ValOf F x))))) =>
+                       (
+                         (fst
+                           (snd
+                             (snd
+                               (typed
+                                 (And (Set f)
+                                   (And
+                                     (Pi (p : Class) (_ : (In p f)) ->
+                                       (Exists Class
+                                         (fn (x : Class) =>
+                                           (Exists Class
+                                             (fn (y : Class) => (And (Id Class p (DOPair x y)) (And (In x (Dom F)) (In y (ValOf F x)))))))))
+                                     (And (Pi (x : Class) (_ : (In x (Dom F))) -> (Exists Class (fn (y : Class) => (In (DOPair x y) f))))
+                                       (Func f))))
+                                 hf))))
+                         x (fst (snd e2)) (In p f)
+                         (fn (y2 : Class) (hy2 : (In (DOPair x y2) f)) =>
+                           (transport Class (fn (w : Class) => (In w f)) (DOPair x y2) p
+                             (eq_sym p (DOPair x y2)
+                               (transport Class (fn (w : Class) => (Id Class p (DOPair x w))) y y2
+                                 (eq_sym y2 y
+                                   (eq_trans y2 (ValOf f x) y
+                                     (eq_sym (ValOf f x) y2
+                                       (thm_value_of_graph_pair f x y2
+                                         (snd
+                                           (snd
+                                             (snd
+                                               (typed
+                                                 (And (Set f)
+                                                   (And
+                                                     (Pi (p : Class) (_ : (In p f)) ->
+                                                       (Exists Class
+                                                         (fn (x : Class) =>
+                                                           (Exists Class
+                                                             (fn (y : Class) => (And (Id Class p (DOPair x y)) (And (In x (Dom F)) (In y (ValOf F x)))))))))
+                                                     (And (Pi (x : Class) (_ : (In x (Dom F))) -> (Exists Class (fn (y : Class) => (In (DOPair x y) f))))
+                                                       (Func f))))
+                                                 hf))))
+                                         hy2))
+                                     (eq_trans (ValOf f x) (ValOf g x) y
+                                       ((typed (Pi (x : Class) (_ : (In x (Dom g))) -> (Id Class (ValOf f x) (ValOf g x))) hH) x
+                                         (typed (In x (Dom g))
+                                           ((ex_intro Class (fn (A : Class) => (In x A)) (Dom F) (fst (snd e2))),
+                                             (ex_intro Class (fn (v : Class) => (In (DOPair x v) g)) y
+                                               (transport Class (fn (w : Class) => (In w g)) p (DOPair x y) (fst e2) hp)))))
+                                       (thm_value_of_graph_pair g x y
+                                         (snd
+                                           (snd
+                                             (snd
+                                               (typed
+                                                 (And (Set g)
+                                                   (And
+                                                     (Pi (p : Class) (_ : (In p g)) ->
+                                                       (Exists Class
+                                                         (fn (x : Class) =>
+                                                           (Exists Class
+                                                             (fn (y : Class) => (And (Id Class p (DOPair x y)) (And (In x (Dom F)) (In y (ValOf F x)))))))))
+                                                     (And (Pi (x : Class) (_ : (In x (Dom F))) -> (Exists Class (fn (y : Class) => (In (DOPair x y) g))))
+                                                       (Func g))))
+                                                 hg))))
+                                         (transport Class (fn (w : Class) => (In w g)) p (DOPair x y) (fst e2) hp)))))
+                                 (fst e2)))
+                             hy2))))))))))));
+
