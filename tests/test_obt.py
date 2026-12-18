@@ -92,6 +92,15 @@ CASES = {
         "Schema all (A : type) : A := 0 ; Thm a : T := (all T) ;", ["expected", "no rule"]),
     "schema_proof_uses_one_instance": ("Schema s (x : Nat) : (Id Nat x 0) := (refl 0) ;", ["is not"]),
     "schema_twice": ("Schema s (x : Nat) : Nat := x ; Schema s (x : Nat) : T := tt ;", ["", "already declared"]),
+    "axiom_with_parameters": (
+        "Axm same (A : type) (x : A) : (Id A x x) ; Thm a : (Id Nat 2 2) := (same Nat 2) ;"
+        " Thm b : (Id T 0 0) := (same T 0) ; Thm c : (Id Nat 1 2) := (same Nat 1) ;", ["", "", "expected", "is not"]),
+    "axiom_with_parameters_over_a_family": (
+        "Axm use (B(x : Nat) : type) (a : Nat) : (B a) ; Thm a : (Id Nat 1 1) := (use (x. (Id Nat x x)) 1) ;", ["", ""]),
+    "axiom_with_a_parameter_that_is_not_a_type": ("Axm bad (x : 0) : T ;", ["not a type"]),
+    "axiom_with_a_statement_that_is_not_a_type": ("Axm bad (x : Nat) : x ;", ["not a type"]),
+    "axiom_with_parameters_twice": ("Axm s (x : Nat) : T ; Axm s (x : Nat) : Nat ;", ["", "already declared"]),
+    "axiom_with_parameters_named_as_symbol": ("Axm refl (x : Nat) : T ;", ["already declared"]),
     "inclusion": (
         "Type S Formation S : type ; R : type ; Introduction s : S ; r : R ; (x : S) |- x : R ; End ;"
         " Thm a : R := s ; Thm b : S := r ; Thm c : R := 0 ; Thm d : (Id R r s) := (refl r) ;",
@@ -219,7 +228,8 @@ class TestZFCT(unittest.TestCase):
         with open(os.path.join(REPO_DIR, "docs", "reference", "rules", "zfct_axioms.tex"), encoding="utf-8") as f:
             table = f.read().split("\\section{Axioms}")[1].split("\\end{tabular}")[0]
         article = {name.replace(" ", "_") for name in re.findall(r"^([a-z][a-z ]*) & ", table, re.M)}
-        stated = set(re.findall(r"^Axm (\w+)", self.text, re.M)) | {"separation", "replacement"}
+        # classical is a rule of the logic, not an axiom of set theory
+        stated = set(re.findall(r"^Axm (\w+)", self.text, re.M)) - {"classical"}
         self.assertEqual(stated, article)
 
     def test_unrestricted_comprehension_is_not_a_rule(self):
@@ -260,10 +270,10 @@ class TestRocqAndLean(unittest.TestCase):
         "lean_no_witness_from_exists": (
             "lean", "(Pi (e : (Nonempty Nat)) -> Nat)"
                     " := (fn (e : (Nonempty Nat)) => (Nonempty_elim (x. x) e))", False),
-        "lean_choice": ("lean", "(Pi (e : (Nonempty Nat)) -> Nat) := (fn (e : (Nonempty Nat)) => (choice e))", True),
+        "lean_choice": ("lean", "(Pi (e : (Nonempty Nat)) -> Nat) := (fn (e : (Nonempty Nat)) => (choice 1 Nat e))", True),
         "lean_proofs_are_equal": (
             "lean", "(Pi (P : (Sort 0)) -> (Pi (h : P) -> (Pi (k : P) -> (Eq P h k))))"
-                    " := (fn (P : (Sort 0)) => (fn (h : P) => (fn (k : P) => (proof_irrel h k))))", True),
+                    " := (fn (P : (Sort 0)) => (fn (h : P) => (fn (k : P) => (proof_irrel P h k))))", True),
         "lean_quotient_computes": (
             "lean", "(Eq Nat (Quot_lift (n. Nat_zero) (x. y. r. (refl Nat_zero))"
                     " (Quot_mk (x. y. (Eq Nat x y)) (Nat_succ Nat_zero))) Nat_zero) := (refl Nat_zero)", True),

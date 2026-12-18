@@ -32,7 +32,7 @@ struct
 
   datatype Block =
       TypeBlock of string * (string * Rule list) list      (* name, sections *)
-    | AxiomBlock of string * Tm                             (* name, statement *)
+    | AxiomBlock of string * Premise list * Tm              (* name, parameters, statement *)
     | TheoremBlock of string * Tm * Tm                      (* name, statement, proof *)
     | SchemaBlock of string * Premise list * Tm * Tm        (* name, parameters, statement, proof *)
     | AbbrevBlock of string * string * Premise list * Tm option * Tm   (* abbrevType ..., name, parameters, type, body *)
@@ -561,11 +561,11 @@ struct
               fun sectionRules ((section, rules), (th, vs)) =
                 let val (_, th', vs') = List.foldl (rule section) (1, th, vs) rules in (th', vs') end
             in List.foldl sectionRules (theory, out) sections end
-        | block (SchemaBlock (name, premises, st, proof), done) = schema ("Schema", name, premises, st, proof) done
+        | block (SchemaBlock (name, premises, st, proof), done) = schema ("Schema", "theorem", name, premises, st, SOME proof) done
         | block (AbbrevBlock ("abbrevPrf", name, [], SOME st, proof), done) =
             statement ("abbrevPrf", "theorem", name, st, SOME proof) done
         | block (AbbrevBlock ("abbrevPrf", name, premises, SOME st, proof), done) =
-            schema ("abbrevPrf", name, premises, st, proof) done
+            schema ("abbrevPrf", "theorem", name, premises, st, SOME proof) done
         | block (AbbrevBlock (word, name, premises, ty, body), (theory, out)) =
             let
               (* [WHY] A formula, type or term abbreviation is a symbol with a typing rule and an equation
@@ -592,12 +592,14 @@ struct
                      (declareSymbolRule typing th) end
               val (theory', problem) = attempt add theory
             in (theory', { block = name, part = word, kind = "definition", problem = problem } :: out) end
-        | block (AxiomBlock (name, st), done) = statement ("Axiom", "rule", name, st, NONE) done
+        | block (AxiomBlock (name, [], st), done) = statement ("Axiom", "rule", name, st, NONE) done
+        | block (AxiomBlock (name, premises, st), done) = schema ("Axiom", "rule", name, premises, st, NONE) done
         | block (TheoremBlock (name, st, pr), done) = statement ("Theorem", "theorem", name, st, SOME pr) done
-      and schema (part, name, premises, st, proof) (theory, out) =
+      and schema (part, kind, name, premises, st, proof) (theory, out) =
             let
               (* [WHY] The proof is checked once, with the parameters standing for themselves. An instance
-                 (name a b) then only needs its arguments checked: the schema is a rule that was proved. *)
+                 (name a b) then only needs its arguments checked: the schema is a rule that was proved.
+                 An axiom with parameters is such a rule without a proof. *)
               val subject = Sym (name, List.map (fn { name = p, params, ... } : Premise =>
                 (List.map #1 params, Meta (p, List.map (Var o #1) params))) premises)
               fun add (th as { typings, equations, theorems, ... } : Theory) =
@@ -606,10 +608,10 @@ struct
                           then raise ObtError (name ^ " is already declared") else ()
                   val ctx = declarePremises th premises
                   val _ = checkIsType th ctx (rigid st)
-                  val _ = check th ctx (rigid proof) (rigid st)
+                  val _ = case proof of SOME pr => check th ctx (rigid pr) (rigid st) | NONE => ()
                 in declareSymbolRule { premises = premises, subject = subject, other = NONE, ty = st } th end
               val (theory', problem) = attempt add theory
-            in (theory', { block = name, part = part, kind = "theorem", problem = problem } :: out) end
+            in (theory', { block = name, part = part, kind = kind, problem = problem } :: out) end
       and statement (part, kind, name, st, proof) (theory, out) =
             let
               val ctx = { vars = [], pars = [] }
@@ -849,6 +851,16 @@ struct
                   (* an abbrevPrf without parameters is a theorem, cited by its name *)
                   val theorems' = if w = "abbrevPrf" andalso null ps then n :: theorems else theorems
                 in AbbrevBlock (w, n, ps, ty, body) :: blocks theorems' end
+              else if w = "Axm" andalso (case at 2 of SOME (Mark "(") => true | _ => false) then
+                let
+                  (* Axm NAME (premise) ... : statement ; is cited with its arguments, as a schema *)
+                  val _ = advance ()
+                  val n = name ()
+                  val (ps, names) = premises { vars = [], metas = [], theorems = theorems }
+                  val _ = mark ":"
+                  val st = term names
+                  val _ = mark ";"
+                in AxiomBlock (n, ps, st) :: blocks theorems end
               else if w <> "Thm" andalso w <> "Axm" then fail "Type, Axm, Schema, Thm or an abbreviation"
               else
                 let
@@ -858,7 +870,7 @@ struct
                   val names = { vars = [], metas = [], theorems = theorems }
                   val _ = mark ":"
                   val st = term names
-                  val b = if w = "Axm" then AxiomBlock (n, st)
+                  val b = if w = "Axm" then AxiomBlock (n, [], st)
                           else let val _ = mark ":=" in TheoremBlock (n, st, term names) end
                   val _ = mark ";"
                 in b :: blocks (n :: theorems) end

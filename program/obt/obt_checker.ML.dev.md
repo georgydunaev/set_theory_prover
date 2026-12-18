@@ -13,7 +13,7 @@ type     ::= "Type" NAME { premise } { SECTION { rule } } "End" ";"
 SECTION  ::= "Formation" | "Introduction" | "Elimination" | "Computation" | "Uniqueness"
 rule     ::= [ premise { premise } "|-" ] term [ "=COMP=" term ] ":" term ";"
 premise  ::= "(" NAME { "(" NAME ":" term ")" } ":" term ")"
-axiom    ::= "Axm" NAME ":" term ";"
+axiom    ::= "Axm" NAME { premise } ":" term ";"
 schema   ::= "Schema" NAME premise { premise } ":" term ":=" term ";"
 theorem  ::= "Thm" NAME ":" term ":=" term ";"
 abbrev   ::= ("abbrevType" | "abbrevFm") NAME { premise } ":=" term ";"
@@ -39,6 +39,10 @@ A section may be missing, empty or repeated.
   where the types do not agree without it, never to choose between other rules. There a type that computes to an element of `T`
   is an element of `T` too: a name for `(Sum A B)` may be declared large and be small.
 - An axiom: its statement is a type. A theorem: its proof has its statement as type, by what is above it.
+- An axiom with parameters: a schema without a proof, one axiom for every instance:
+  `Axm separation (P(x : Set) : prop) (a : Set) : ... ;`. It is cited with all its parameters,
+  `(separation (x. (Not (In x x))) v)`; the output says `rule`. An axiom over a formula or with premises is
+  written so, not as a `Type` block, whose rules declare a type and its symbols.
 - A schema: a theorem with parameters, which may be types, families and proofs: `Schema sym (A : type) (x : A) ...`. Its
   proof is checked once, for the parameters themselves. `(sym Nat 0 ...)` is an instance, and only its arguments are checked.
 - An abbreviation (decision `mktd3/no-repetition`): `abbrevFm` a formula (its body has type `prop`),

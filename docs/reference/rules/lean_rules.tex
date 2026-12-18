@@ -65,8 +65,8 @@ $\eta$ for structures, and \emph{proof irrelevance}:
 \]
 Lean also unfolds definitions.
 
-An equation of a theory file rewrites a symbol to its value, so it cannot state proof irrelevance. The file has instead, as \code{ProofIrrelevance},
-a proof $\ab{proof\_irrel}\,h\,k$ of $h=_P k$; in Lean, $\ab{refl}\,h$ is such a proof. So what the file proves is true in Lean, but a Lean proof may need more steps in the file.
+An equation of a theory file rewrites a symbol to its value, so it cannot state proof irrelevance. The file has instead, as an axiom with parameters,
+a proof $\ab{proof\_irrel}\,P\,h\,k$ of $h=_P k$; in Lean, $\ab{refl}\,h$ is such a proof. So what the file proves is true in Lean, but a Lean proof may need more steps in the file.
 
 \section{Inductive types}
 

@@ -74,10 +74,8 @@ local
   (* (P : Prop) |- P : type; it has no symbol of its own *)
   fun is_sort_rule (_, _, { subject = Meta _, ... } : Rule) = true
     | is_sort_rule _ = false
-  fun is_schema (b, _, _) = b = "Schemas"
   fun is_symbol (r as (_, s, rule)) = s = "Formation" andalso not (is_sort_rule r) andalso not (defined (about rule))
-  fun is_logic (r as (_, s, _)) = is_sort_rule r orelse
-    ((s = "Introduction" orelse s = "Elimination") andalso not (is_schema r))
+  fun is_logic (r as (_, s, _)) = is_sort_rule r orelse s = "Introduction" orelse s = "Elimination"
 
   val in_file = ("Source", htAA [htAttr "href" (source_url source)] (shown source))
   val assumed = ("Status", "Assumed. The checker of theory files accepted it as well formed when this page was generated.")
@@ -98,6 +96,26 @@ local
      fields = [("Rule", formula_cell (rule_text rule)), ("Section", html_escape (b ^ ", " ^ s)), assumed, in_file],
      text = rule_text rule}
 
+  (* an axiom with parameters is cited with all of them, as a rule whose subject is its name *)
+  fun axiom_rule (name, premises, st) =
+    { premises = premises, other = NONE, ty = st,
+      subject = Sym (name, List.map (fn { name = p, params, ... } : Premise =>
+        (List.map #1 params, Meta (p, List.map (Var o #1) params))) premises) }
+  (* [WHY] classical is a rule of the logic, not an axiom of set theory: it is listed with the rules of logic *)
+  val logic_axioms = ["classical"]
+  fun is_logic_axiom (AxiomBlock (name, _, _)) = List.exists (fn a => a = name) logic_axioms
+    | is_logic_axiom _ = false
+  fun logic_axiom_record (AxiomBlock (a as (name, _, _))) num =
+        let val rule = axiom_rule a in
+          {kind = "Rul", folder = "rules", badge = ("badge-def", "Rule of logic"), num = num, name = name,
+           fields = [("Rule", formula_cell (rule_text rule)), assumed, in_file], text = rule_text rule}
+        end
+    | logic_axiom_record _ _ = raise Fail "ZFCT generator: a rule of logic is an Axm block"
+  (* in the order of the file *)
+  val logic_records = List.concat (List.map
+    (fn TypeBlock (b, _) => List.map logic_record (List.filter (fn r as (b', _, _) => b' = b andalso is_logic r) rules)
+      | b => if is_logic_axiom b then [logic_axiom_record b] else []) blocks)
+
   fun meaning name =
     case name of
         "extensionality" => "sets with the same elements are equal"
@@ -115,9 +133,9 @@ local
     {kind = "Axm", folder = "axioms", badge = ("badge-axiom", badge), num = num, name = name,
      fields = [("Meaning", html_escape (meaning name)), ("Statement", formula_cell text), assumed, in_file], text = text}
   val axiom_records = List.concat (List.map
-    (fn AxiomBlock (name, st) => [axiom_record "Axiom" name (shown_term st)]
-      | TypeBlock ("Schemas", sections) =>
-          List.map (fn r => axiom_record "Axiom schema" (about r) (rule_text r)) (List.concat (List.map #2 sections))
+    (fn b as AxiomBlock (name, [], st) => if is_logic_axiom b then [] else [axiom_record "Axiom" name (shown_term st)]
+      | b as AxiomBlock (a as (name, _, _)) =>
+          if is_logic_axiom b then [] else [axiom_record "Axiom schema" name (rule_text (axiom_rule a))]
       | _ => []) blocks)
 
   fun theorem_record (name, st) num =
@@ -142,7 +160,7 @@ in
      source = source, subtitle = "ZFC set theory with the axiom of Tarski", about = about, rules_article = "axioms",
      sections = [("Language", records_of 1 (List.map symbol_record (List.filter is_symbol rules))),
                  ("Abbreviations", records_of 2 (List.map definition_record (List.filter is_definition rules))),
-                 ("Rules of logic", records_of 3 (List.map logic_record (List.filter is_logic rules))),
+                 ("Rules of logic", records_of 3 logic_records),
                  ("Axioms of ZFC with Tarski's axiom", records_of 4 axiom_records),
                  ("Theorems", records_of 5 theorem_records)]}
 end;

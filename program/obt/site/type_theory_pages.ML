@@ -1,7 +1,7 @@
 (* program/obt/site/type_theory_pages.ML: the pages and data files of a type theory without a kernel
    (ROCQ, LEAN), in the layout of shared/html/minimal_system_pages.ML. Every record is read from the theory
    file after program/obt/obt_checker.ML has accepted it: one section for each Type block of the file, one
-   record for each rule, and the theorems with their proofs.
+   record for each rule and each Axm block, and the theorems with their proofs.
    Loaded by ROCQ_html_generator.ML and LEAN_html_generator.ML, after html_common.ML,
    minimal_system_pages.ML and obt_checker.ML. *)
 
@@ -68,8 +68,9 @@ local
       | "Computation" => "Computation rule" | "Uniqueness" => "Uniqueness rule"
       | _ => raise Fail ("type_theory_pages.ML: unknown section " ^ section)
 in
-  (* title: the heading of a Type block; axiom_block: the block whose rules are axioms *)
-  fun publish_theory {system, file, generator, subtitle, about = about_html, title, axiom_block} =
+  (* title: the heading of the section of a Type or Axm block; axioms: the Axm blocks that are axioms of the
+     system, the others are rules of its type theory that the file states with parameters *)
+  fun publish_theory {system, file, generator, subtitle, about = about_html, title, axioms} =
     let
       val source = "program/obt/" ^ file
       val blocks =
@@ -89,13 +90,22 @@ in
       val named = ListPair.zip (distinct (List.map (fn (_, s, r) => rule_name (s, r)) rules), rules)
 
       fun rule_record (name, (b, section, rule)) num =
-        let val is_axiom = SOME b = axiom_block in
+        {kind = "Rul", folder = "rules", badge = ("badge-def", badge_of section), num = num, name = name,
+         fields = [("Rule", formula_cell (rule_text rule)), ("Type in the file", shown b), ("Status", assumed),
+                   ("Source", in_file)],
+         text = rule_text rule}
+      (* [WHY] An axiom with parameters is cited with all of them, as the checker declares it. *)
+      fun axiom_record (name, premises, st) num =
+        let
+          val is_axiom = List.exists (fn a => a = name) axioms
+          val subject = Sym (name, List.map (fn { name = p, params, ... } : Premise =>
+            (List.map #1 params, Meta (p, List.map (Var o #1) params))) premises)
+          val text = rule_text { premises = premises, subject = subject, other = NONE, ty = st }
+        in
           {kind = if is_axiom then "Axm" else "Rul", folder = if is_axiom then "axioms" else "rules",
-           badge = if is_axiom then ("badge-axiom", "Axiom") else ("badge-def", badge_of section),
-           num = num, name = name,
-           fields = [(if is_axiom then "Axiom" else "Rule", formula_cell (rule_text rule)),
-                     ("Type in the file", shown b), ("Status", assumed), ("Source", in_file)],
-           text = rule_text rule}
+           badge = if is_axiom then ("badge-axiom", "Axiom") else ("badge-def", "Rule"), num = num, name = name,
+           fields = [(if is_axiom then "Axiom" else "Rule", formula_cell text), ("Status", assumed), ("Source", in_file)],
+           text = text}
         end
       fun theorem_record (name, statement, proof) num =
         {kind = "Thm", folder = "theorems", badge = ("badge-theorem", "Theorem"), num = num, name = name,
@@ -118,10 +128,14 @@ in
         end
       val abbreviations = List.mapPartial
         (fn AbbrevBlock a => SOME (abbreviation_record a) | _ => NONE) blocks
-      val type_sections = List.mapPartial
+      (* the Type and Axm blocks in the order of the file; neighbours with one title share a section *)
+      fun merge ((t, rs) :: (t', rs') :: rest) = if t = t' then merge ((t, rs @ rs') :: rest) else (t, rs) :: merge ((t', rs') :: rest)
+        | merge groups = groups
+      val type_sections = merge (List.mapPartial
         (fn TypeBlock (b, _) =>
               SOME (title b, List.map rule_record (List.filter (fn (_, (b', _, _)) => b' = b) named))
-          | _ => NONE) blocks
+          | AxiomBlock (a as (name, _, _)) => SOME (title name, [axiom_record a])
+          | _ => NONE) blocks)
       val theorems = List.mapPartial
         (fn TheoremBlock (name, st, pf) => SOME (theorem_record (name, st, pf)) | _ => NONE) blocks
       val sections = type_sections @ (if List.null abbreviations then [] else [("Abbreviations", abbreviations)]) @

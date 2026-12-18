@@ -24,6 +24,6 @@ local
 in
   val _ = TypeTheoryPages.publish_theory
     {system = nameROCQ, file = "rocq.obt", generator = "set_theory_prover/program/rocq/site/ROCQ_html_generator.ML",
-     subtitle = "the type theory of the proof assistant Rocq", title = title, axiom_block = NONE,
+     subtitle = "the type theory of the proof assistant Rocq", title = title, axioms = [],
      about = htP (nameROCQ ^ " is the type theory of the proof assistant Rocq (called Coq until 2025): dependent functions, the proposition universe, an infinite sequence of universes of types, and inductive types. It has no kernel here: it is given by its rules. Rocq has one rule scheme for all inductive types; the file has some instances.")}
 end;

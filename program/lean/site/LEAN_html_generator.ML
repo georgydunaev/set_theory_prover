@@ -16,16 +16,16 @@ local
       | "Pi" => "Functions"
       | "False" => "The proposition without proofs"
       | "Eq" => "Equality"
-      | "ProofIrrelevance" => "Proof irrelevance"
+      | "proof_irrel" => "Proof irrelevance"
       | "Exists" => "Existence"
       | "Nonempty" => "Nonempty types"
       | "Nat" => "Natural numbers"
       | "Quot" => "Quotients"
-      | "Axioms" => "Axioms"
+      | "propext" => "Axioms" | "Quot_sound" => "Axioms" | "choice" => "Axioms"
       | _ => raise Fail ("LEAN generator: no title of the block " ^ block)
 in
   val _ = TypeTheoryPages.publish_theory
     {system = nameLEAN, file = "lean.obt", generator = "set_theory_prover/program/lean/site/LEAN_html_generator.ML",
-     subtitle = "the type theory of the proof assistant Lean 4", title = title, axiom_block = SOME "Axioms",
+     subtitle = "the type theory of the proof assistant Lean 4", title = title, axioms = ["propext", "Quot_sound", "choice"],
      about = htP (nameLEAN ^ " is the type theory of the proof assistant Lean 4: dependent functions, the universe of propositions, an infinite sequence of universes of types, inductive types, quotients and three axioms. It has no kernel here: it is given by its rules. Lean has one rule scheme for all inductive types; the file has some instances.")}
 end;
