@@ -988,6 +988,39 @@ fun outline2_plain rows : string =
                             outline_comment_text (term_to_unicode t) ^ "\n")
      else "           " ^ term_to_unicode st ^ "\n")) rows);
 
+(* The symbol a definitional statement defines, after its Pi binders: the head S of
+   Iff (S ...) _, Iff (In z (S ...)) _ (by its members), Iff (Id Class X (S ...)) _ (X bound) or
+   Id _ (S ...) _ (outline_prepare links a symbol row's name to its definition). *)
+fun outline2_defined_symbol (st : DependentSyntax.Term) : string option =
+  let
+    open DependentSyntax
+    fun body (Pi (_, _, b)) = body b
+      | body t = t
+    fun head (App (f, _)) = head f
+      | head (Const c) = SOME c
+      | head _ = NONE
+    fun defined (App (App (Const "In", _), t)) = head t
+      | defined (Id (_, Var _, r)) = head r
+      | defined l = head l
+  in
+    case body st of
+        App (App (Const "Iff", l), _) => defined l
+      | Id (_, l, _) => head l
+      | _ => NONE
+  end;
+
+(* (symbol, definition) for the definitional records of the library *)
+val outline2_definitions_cache : (string * string) list option ref = ref NONE;
+fun outline2_definitions () =
+  case !outline2_definitions_cache of
+      SOME ds => ds
+    | NONE =>
+        let val ds = List.mapPartial (fn (th : VerifiedTheorems.TheoremRecord) =>
+                       if VerifiedTheorems.proofKind th = VerifiedTheorems.Definitional
+                       then Option.map (fn c => (c, #name th)) (outline2_defined_symbol (#statement th)) else NONE)
+                       VerifiedTheorems.allTheorems
+        in outline2_definitions_cache := SOME ds; ds end;
+
 fun outline2_html rows : string =
   String.concat (List.map (fn (num, kind, name, st, href, note) =>
     htSpanA [htAttr "class" "ol-num"] (outline2_pad 9 num) ^
@@ -1263,7 +1296,7 @@ fun prepare_dependent_outline tree =
           let val name = case existingTarget s t of SOME n => n | NONE => s
           in [(legacy s, name), (page, name)] end) active)
     val syntaxSection = OlSection {title = "Notation", expanded = true, namespace = NONE, children = syntax}
-    val prepared = outline_prepare {aliases = symbolAliases @ aliases, tree = syntaxSection :: tree}
+    val prepared = outline_prepare {aliases = symbolAliases @ aliases, definitions = [], tree = syntaxSection :: tree}
 
     (* Move a declaration ahead of its first local use. Other rows keep their order.
        The type formers use primitive notation in their own signatures. *)
@@ -1290,4 +1323,6 @@ fun prepare_dependent_outline tree =
                         children = List.concat (List.map (emit []) children')} end
       | arrange _ n = n
     val ordered = List.map (arrange NONE) prepared
-  in outline_prepare {aliases = [], tree = ordered} end;
+  (* [WHY] the definitions only in this last pass: it renumbers, and a number that is a link already
+     would not be read as a number column *)
+  in outline_prepare {aliases = [], definitions = outline2_definitions (), tree = ordered} end;

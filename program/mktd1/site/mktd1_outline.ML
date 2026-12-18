@@ -666,7 +666,7 @@ fun write_outline () : int =
       in walk spec [] [] end
     val _ = if List.null misplacedAxioms then ()
             else raise Fail ("outline: axioms outside the section Axioms and outside every structure: " ^ String.concatWith ", " misplacedAxioms)
-    val tree = outline_prepare {aliases = aliases, tree = outline_tree
+    val tree = outline_prepare {aliases = aliases, definitions = [], tree = outline_tree
       {spec = spec, items = entryItems, lemmas = lemmaItems, owner = owner, extra = extra}}
     fun remember (OlSection {children,...}) = List.app remember children
       | remember (OlItem (row, children)) =

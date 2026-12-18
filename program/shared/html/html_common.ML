@@ -1049,7 +1049,10 @@ fun outline_name_href (r : outline_row) =
   in if Substring.isEmpty tail then raise Fail ("outline: missing name link for " ^ #name r)
      else Substring.string (Substring.takel (fn c => c <> #"\"") (Substring.triml (size marker) tail)) end;
 
-fun outline_prepare {aliases, tree} =
+(* [WHY] (operator, 2026-12-18) definitions: (row, definition) pairs. When both rows are in the tree,
+   the row's number links to its own page (where its name linked) and its name to the definition's
+   row in the outline: "92 Symb IndexedUnionClosed" goes to "Def def_indexed_union_closed". *)
+fun outline_prepare {aliases, definitions, tree} =
   let
     val paths = HashArray.hash 512 : string HashArray.hash
     val anchors = HashArray.hash 512 : string HashArray.hash
@@ -1075,7 +1078,21 @@ fun outline_prepare {aliases, tree} =
               val width = Substring.size old - 1
               val number = n ^ CharVector.tabulate (Int.max (1, width - size n), fn _ => #" ")
               val (nameLink, afterName) = Substring.position htAClose tail
-              val html = Substring.string tag ^ ">" ^ number ^ Substring.string nameLink ^
+              val definition =
+                case List.find (fn (row, _) => row = #name r) definitions of
+                    SOME (_, d) => Option.map (fn a => (d, a)) (HashArray.sub (anchors, d))
+                  | NONE => NONE
+              val (shownNumber, shownName) =
+                case definition of
+                    NONE => (number, Substring.string nameLink)
+                  | SOME (_, anchor) =>
+                      let val own = outline_name_href r
+                          val marker = "href=\"" ^ own ^ "\""
+                          val (head, rest) = Substring.position marker nameLink
+                      in (htAA [htAttr "href" own] n ^ String.extract (number, size n, NONE),
+                          Substring.string head ^ "href=\"#" ^ anchor ^ "\"" ^
+                          Substring.string (Substring.triml (size marker) rest)) end
+              val html = Substring.string tag ^ ">" ^ shownNumber ^ shownName ^
                          outline_map_hrefs target (Substring.string afterName)
               val row = {name = #name r, kind = #kind r, html = html,
                          text = number ^ String.extract (#text r, width, NONE)}
