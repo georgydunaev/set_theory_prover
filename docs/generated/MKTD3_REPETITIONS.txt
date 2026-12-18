@@ -1,4 +1,4 @@
-GENERATED FILE - DO NOT EDIT BY HAND. Generator: tools/mktd3_repetitions.py
+GENERATED FILE - DO NOT EDIT BY HAND. Generator: tools/repetitions.py
 The repeated patterns of program/mktd3/theories/*.nbg (decision mktd3/no-repetition).
 
 Repeated patterns: 379

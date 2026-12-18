@@ -5,7 +5,7 @@ The dependent-type system over MK + Tarski (called MKTD2 until 2026-12-09); defi
 
 - `kernel/`: the trusted base, exactly: `dependent_syntax.ML`, `dependent_eval.ML`,
   `dependent_typechecker.ML` (invariants in `dependent_typechecker.ML.dev.md`).
-- `theories/`: the library, written in `.nbg` files (`library.nbg`, `nbg_term_layer.ML.dev.md`; repeated patterns: `repetitions.ML.dev.md`), and the
+- `theories/`: the library, written in `.nbg` files (`library.nbg`, `nbg_term_layer.ML.dev.md`; repeated patterns: `nbg_repetitions.ML`), and the
   writers of theory files (`.obt`).
 - `library/`: `library_base.ML` (constants, postulates, proof search) and `verified_theorems.ML`, which
   reads the records from `theories/library.nbg`.
