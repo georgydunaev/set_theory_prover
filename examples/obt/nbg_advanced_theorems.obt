@@ -148,8 +148,7 @@ Type Set
          =COMP= (Exists (Y : Class) * (In A Y)) : prop ;
 End ;
 
-Type Kappa
-  Introduction
+Const Kappa
     (A : (Pi (_ : Class) -> prop))
       |- (Kappa A) : Class ;
   Computation
@@ -158,8 +157,7 @@ Type Kappa
          =COMP= (And (_ : (Set z)) * (A z)) : prop ;
 End ;
 
-Type UPair
-  Introduction
+Const UPair
     (A : Class) (B : Class)
       |- (UPair A B) : Class ;
   Computation
@@ -171,8 +169,7 @@ Type UPair
                       (Forall (_ : (Forall (_ : (Id Class z B)) -> C)) -> C)))) : prop ;
 End ;
 
-Type Singleton
-  Introduction
+Const Singleton
     (A : Class)
       |- (Singleton A) : Class ;
   Computation
@@ -181,8 +178,7 @@ Type Singleton
          =COMP= (And (_ : (Set A)) * (Id Class z A)) : prop ;
 End ;
 
-Type TaggedElement
-  Introduction
+Const TaggedElement
     (A : Class) (B : Class)
       |- (TaggedElement A B) : Class ;
   Computation
@@ -191,8 +187,7 @@ Type TaggedElement
          =COMP= (UPair (Singleton (Singleton (Singleton A))) B) : Class ;
 End ;
 
-Type pr
-  Introduction
+Const pr
     (A : Class) (B : Class)
       |- (pr A B) : Class ;
   Computation
@@ -201,32 +196,28 @@ Type pr
          =COMP= (Kappa (fn (a : Class) => (In (TaggedElement a A) B))) : Class ;
 End ;
 
-Type EmptySet
-  Introduction
+Const EmptySet
     EmptySet : Class ;
   Computation
     EmptySet
          =COMP= (Kappa (fn (_ : Class) => False)) : Class ;
 End ;
 
-Type set1
-  Introduction
+Const set1
     set1 : Class ;
   Computation
     set1
          =COMP= (Singleton EmptySet) : Class ;
 End ;
 
-Type set2
-  Introduction
+Const set2
     set2 : Class ;
   Computation
     set2
          =COMP= (UPair EmptySet set1) : Class ;
 End ;
 
-Type DunaevPr2
-  Introduction
+Const DunaevPr2
     (A : Class)
       |- (DunaevPr2 A) : Class ;
   Computation
@@ -235,8 +226,7 @@ Type DunaevPr2
          =COMP= (pr set2 A) : Class ;
 End ;
 
-Type BinUnion
-  Introduction
+Const BinUnion
     (A : Class) (B : Class)
       |- (BinUnion A B) : Class ;
   Computation
@@ -247,8 +237,7 @@ Type BinUnion
                     (Forall (_ : (Forall (_ : (In z B)) -> C)) -> C))) : prop ;
 End ;
 
-Type Mark
-  Introduction
+Const Mark
     (A : Class) (B : Class)
       |- (Mark A B) : Class ;
   Computation
@@ -260,8 +249,7 @@ Type Mark
                       (Exists (a : Class) * (And (_ : (In a A)) * (Id Class z (TaggedElement a B))))))) : Class ;
 End ;
 
-Type DOPair
-  Introduction
+Const DOPair
     (A : Class) (B : Class)
       |- (DOPair A B) : Class ;
   Computation
@@ -270,8 +258,7 @@ Type DOPair
          =COMP= (BinUnion (Mark A set1) (Mark B set2)) : Class ;
 End ;
 
-Type DunaevPr1
-  Introduction
+Const DunaevPr1
     (A : Class)
       |- (DunaevPr1 A) : Class ;
   Computation

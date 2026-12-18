@@ -148,8 +148,7 @@ Type Set
          =COMP= (Exists (Y : Class) * (In A Y)) : prop ;
 End ;
 
-Type Kappa
-  Introduction
+Const Kappa
     (A : (Pi (_ : Class) -> prop))
       |- (Kappa A) : Class ;
   Computation

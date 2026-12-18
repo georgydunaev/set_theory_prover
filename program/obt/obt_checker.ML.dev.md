@@ -8,11 +8,12 @@ file: `./obelisk obt FILE.nbg -o FILE.obt` (`program/mktd3/theories/nbg_to_obt.M
 ## Grammar
 
 ```
-file     ::= { type | axiom | schema | theorem | abbrev }
+file     ::= { type | const | axiom | schema | theorem | abbrev }
 type     ::= "Type" NAME { premise } { SECTION { rule } } "End" ";"
 SECTION  ::= "Formation" | "Introduction" | "Elimination" | "Computation" | "Uniqueness"
 rule     ::= [ premise { premise } "|-" ] term [ "=COMP=" term ] ":" term ";"
 premise  ::= "(" NAME { "(" NAME ":" term ")" } ":" term ")"
+const    ::= "Const" NAME rule [ "Computation" { rule } ] "End" ";"
 axiom    ::= "Axm" NAME { premise } ":" term ";"
 schema   ::= "Schema" NAME premise { premise } ":" term ":=" term ";"
 theorem  ::= "Thm" NAME ":" term ":=" term ";"
@@ -27,10 +28,15 @@ argument ::= term | "(" NAME "." { NAME "." } term ")"
 that `A` is a type and is not a term; the number `2` is `(succ (succ 0))`, and
 `(f a)` is the application of `f` when `f` is a variable, a premise without parameters, a theorem or a
 term in parentheses (the symbol `app`). Every other name is a symbol, and its rules say what it is.
-A section may be missing, empty or repeated.
+A section of a `Type` block may be missing, empty or repeated, except Formation, which has a rule.
 
 ## What is checked
 
+- A `Type` block declares a type: it has a Formation rule, or the block is refused and none of its rules is added.
+- A constant (`Const`): one typing rule `premises |- (NAME ...) : A`, where `A` is not `type`, and computation
+  rules whose left side mentions `NAME`; the name has no other rules and is no theorem. Its arguments are
+  those of its typing rule, as in a Type block: `(A : type) (x : A) |- (f x) : A` leaves `A` implicit.
+  `nbg_to_obt.ML` writes every constant of the `.nbg` library whose type is not a sort so.
 - A rule: the premises and the conclusion have types that are types; both sides of an equation have the
   stated type. A rule `(P : S) |- P : type` (an elimination rule) says that every element of `S` is a
   type; it may have premises before `P`, which `S` determines: `(u : Level) (A : (Sort u)) |- A : type`.
@@ -42,7 +48,7 @@ A section may be missing, empty or repeated.
 - An axiom with parameters: a schema without a proof, one axiom for every instance:
   `Axm separation (P(x : Set) : prop) (a : Set) : ... ;`. It is cited with all its parameters,
   `(separation (x. (Not (In x x))) v)`; the output says `rule`. An axiom over a formula or with premises is
-  written so, not as a `Type` block, whose rules declare a type and its symbols.
+  written so, not as a `Type` block.
 - A schema: a theorem with parameters, which may be types, families and proofs: `Schema sym (A : type) (x : A) ...`. Its
   proof is checked once, for the parameters themselves. `(sym Nat 0 ...)` is an instance, and only its arguments are checked.
 - An abbreviation (decision `mktd3/no-repetition`): `abbrevFm` a formula (its body has type `prop`),

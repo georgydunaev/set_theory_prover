@@ -27,6 +27,8 @@ struct
   (* (block, term) for every term of the blocks *)
   fun blockTerms (TypeBlock (name, sections)) =
         List.map (fn t => (name, t)) (List.concat (List.map ruleTerms (List.concat (List.map #2 sections))))
+    | blockTerms (ConstBlock (name, typing, computations)) =
+        List.map (fn t => (name, t)) (List.concat (List.map ruleTerms (typing :: computations)))
     | blockTerms (AxiomBlock (name, premises, st)) =
         List.map (fn t => (name, t)) (List.concat (List.map premiseTerms premises) @ [st])
     | blockTerms (TheoremBlock (name, st, pf)) = [(name, st), (name, pf)]

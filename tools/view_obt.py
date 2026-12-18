@@ -19,7 +19,7 @@ TOKEN = re.compile(r"(?P<comment>#[^\n]*)|(?P<word>[A-Za-z_][\w']*)|(?P<num>\d+)
                    r"|(?P<mark>\|-|:=|->|=>|=COMP=|[():;.*])|(?P<space>\s+)|(?P<other>.)")
 SECTIONS = ("Formation", "Introduction", "Elimination", "Computation", "Uniqueness")
 # the first word of a block, and its colour; an abbreviation of a proof is proved as a theorem
-BLOCK_WORDS = {"Type": "keyword", "Schema": "theorem", "Thm": "theorem", "Axm": "axiom",
+BLOCK_WORDS = {"Type": "keyword", "Const": "keyword", "Schema": "theorem", "Thm": "theorem", "Axm": "axiom",
                "abbrevType": "keyword", "abbrevFm": "keyword", "abbrevTerm": "keyword", "abbrevPrf": "theorem"}
 SYMBOLS = {"Forall": "∀", "Exists": "∃", "Pi": "Π", "And": "∧", "Sigma": "Σ", "fn": "λ", "->": "→", "=>": "⇒", "|-": "⊢", "*": "×", ":=": "≔", "=COMP=": "≡"}
 
@@ -52,9 +52,9 @@ def read_tokens(text):
             if i + 1 < len(code):
                 code[i + 1][2] = "name"
             section = None
-        elif word in SECTIONS and at(start) == "Type":
+        elif word in SECTIONS and at(start) in ("Type", "Const"):
             code[i][2], section = "keyword", word
-        elif word == "End" and at(start) == "Type" and at(i + 1) == ";":
+        elif word == "End" and at(start) in ("Type", "Const") and at(i + 1) == ";":
             code[i][2] = "keyword"
         # the symbol of a formation rule: first after the heading, after ; or after |-
         if section == "Formation" and at(i - 1) in ("Formation", ";", "|-"):
@@ -63,7 +63,7 @@ def read_tokens(text):
             if at(j + 1) != ":" or word != "(":
                 if j < len(code) and code[j][0] == "word" and not (word == "(" and is_premise(code, i)):
                     types.add(code[j][1])
-        if word == ";" and ((at(start) in BLOCK_WORDS and at(start) != "Type") or at(i - 1) == "End"):
+        if word == ";" and ((at(start) in BLOCK_WORDS and at(start) not in ("Type", "Const")) or at(i - 1) == "End"):
             blocks.append(code[start:i + 1])
             start = i + 1
     blocks.append(code[start:])

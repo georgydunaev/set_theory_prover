@@ -32,6 +32,7 @@ struct
 
   datatype Block =
       TypeBlock of string * (string * Rule list) list      (* name, sections *)
+    | ConstBlock of string * Rule * Rule list               (* name, typing rule, computation rules *)
     | AxiomBlock of string * Premise list * Tm              (* name, parameters, statement *)
     | TheoremBlock of string * Tm * Tm                      (* name, statement, proof *)
     | SchemaBlock of string * Premise list * Tm * Tm        (* name, parameters, statement, proof *)
@@ -554,6 +555,12 @@ struct
     let
       fun attempt f theory = (steps := 0; (f theory, NONE)) handle ObtError m => (theory, SOME m)
       fun block (TypeBlock (name, sections), (theory, out)) =
+            (* [WHY] A Type block declares a type: without a formation rule it would be a constant or an
+               axiom written as a type, which Const and Axm declare. *)
+            if not (List.exists (fn (s, rs) => s = "Formation" andalso not (null rs)) sections) then
+              (theory, { block = name, part = "Type", kind = "rule",
+                         problem = SOME ("the Type block " ^ name ^ " has no Formation rule: a constant is declared by Const, an axiom by Axm") } :: out)
+            else
             let
               fun rule section (r, (i, th, vs)) =
                 let val (th', problem) = attempt (declareRule section r) th
@@ -561,6 +568,31 @@ struct
               fun sectionRules ((section, rules), (th, vs)) =
                 let val (_, th', vs') = List.foldl (rule section) (1, th, vs) rules in (th', vs') end
             in List.foldl sectionRules (theory, out) sections end
+        | block (ConstBlock (name, typing, computations), (theory, out)) =
+            let
+              fun mentions (Sym (f, args)) = f = name orelse List.exists (fn (_, t) => mentions t) args
+                | mentions (Meta (_, ts)) = List.exists mentions ts
+                | mentions (Par (_, ts)) = List.exists mentions ts
+                | mentions (Var _) = false
+              fun declareTyping (th as { typings, equations, theorems, ... } : Theory) =
+                (if List.exists (fn r => about r = name) (typings @ equations) orelse List.exists (fn (n, _) => n = name) theorems
+                 then raise ObtError (name ^ " is already declared") else ();
+                 if about typing <> name then raise ObtError ("the rule of the constant " ^ name ^ " is about " ^ about typing) else ();
+                 if same (#ty typing) isType then raise ObtError (name ^ " is a type: a Type block with a Formation rule declares it") else ();
+                 declareSymbolRule typing th)
+              (* [WHY] A computation rule of a constant mentions it: otherwise the block would add rules to
+                 other symbols, which their own blocks state. *)
+              fun declareComputation (r : Rule) (th : Theory) =
+                (if mentions (#subject r) then () else raise ObtError ("the left side does not mention the constant " ^ name);
+                 declareRule "Computation" r th)
+              val (th1, p1) = attempt declareTyping theory
+              val out1 = { block = name, part = "Typing", kind = "rule", problem = p1 } :: out
+              fun computation (r, (i, th, vs)) =
+                (* a computation rule of a constant that was not declared is not added *)
+                let val (th', problem) = if isSome p1 then (th, SOME ("the constant " ^ name ^ " was not declared")) else attempt (declareComputation r) th
+                in (i + 1, th', { block = name, part = "Computation " ^ Int.toString i, kind = "rule", problem = problem } :: vs) end
+              val (_, th2, out2) = List.foldl computation (1, th1, out1) computations
+            in (th2, out2) end
         | block (SchemaBlock (name, premises, st, proof), done) = schema ("Schema", "theorem", name, premises, st, SOME proof) done
         | block (AbbrevBlock ("abbrevPrf", name, [], SOME st, proof), done) =
             statement ("abbrevPrf", "theorem", name, st, SOME proof) done
@@ -822,10 +854,31 @@ struct
           val _ = List.app order ss
         in TypeBlock (n, ss) end
 
+      (* Const NAME typing-rule [Computation {rule}] End ; each rule has its own premises *)
+      fun constBlock theorems =
+        let
+          val _ = keyword "Const"
+          val n = name ()
+          val names = { vars = [], metas = [], theorems = theorems }
+          val typing = rule [] names
+          val _ = if isSome (#other typing) then raise ObtError (n ^ ": expected the typing rule t : A, not an equation") else ()
+          val computations =
+            if peek () = SOME (Word "Computation") then
+              let
+                val _ = advance ()
+                fun rules () = if peek () = SOME (Word "End") then [] else let val r = rule [] names in r :: rules () end
+              in rules () end
+            else []
+          val _ = List.app (fn { other, ... } : Rule =>
+            if isSome other then () else raise ObtError (n ^ ", Computation: expected an equation, t = u : A")) computations
+          val _ = (keyword "End"; mark ";")
+        in ConstBlock (n, typing, computations) end
+
       fun blocks theorems =
         case peek () of
             NONE => []
           | SOME (Word "Type") => let val b = typeBlock theorems in b :: blocks theorems end
+          | SOME (Word "Const") => let val b = constBlock theorems in b :: blocks theorems end
           | SOME (Word "Schema") =>
               let
                 val _ = advance ()
@@ -861,7 +914,7 @@ struct
                   val st = term names
                   val _ = mark ";"
                 in AxiomBlock (n, ps, st) :: blocks theorems end
-              else if w <> "Thm" andalso w <> "Axm" then fail "Type, Axm, Schema, Thm or an abbreviation"
+              else if w <> "Thm" andalso w <> "Axm" then fail "Type, Const, Axm, Schema, Thm or an abbreviation"
               else
                 let
                   val _ = advance ()
@@ -874,6 +927,6 @@ struct
                           else let val _ = mark ":=" in TheoremBlock (n, st, term names) end
                   val _ = mark ";"
                 in b :: blocks (n :: theorems) end
-          | _ => fail "Type, Axm, Schema, Thm or an abbreviation"
+          | _ => fail "Type, Const, Axm, Schema, Thm or an abbreviation"
     in blocks [] end
 end;

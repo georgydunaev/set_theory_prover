@@ -31,8 +31,8 @@ Type Pi (A : type) (B(x : A) : type)
   Elimination (f : (Pi (x : A) -> (B x))) (a : A) |- (f a) : (B a) ;
 End ;
 """
-POLY = """Type poly
-  Elimination (A : type) (x : A) |- (f x) : A ;
+POLY = """Const f
+  (A : type) (x : A) |- (f x) : A ;
   Computation (n : Nat) |- (f n) =COMP= 0 : Nat ;
 End ;
 """
@@ -60,15 +60,16 @@ CASES = {
     "type_is_not_a_term": ("Thm t : type := Nat ; Thm u : (Id type Nat Nat) := (refl Nat) ;", ["type", "type"]),
     "an_element_is_not_a_type": ("Thm t : Nat := T ;", ["of the form type, expected Nat"]),
     "computes_for_ever": (
-        "Type lp Introduction (n : Nat) |- (lp n) : Nat ; Computation (n : Nat) |- (lp n) =COMP= (lp (succ n)) : Nat ; End ;"
+        "Const lp (n : Nat) |- (lp n) : Nat ; Computation (n : Nat) |- (lp n) =COMP= (lp (succ n)) : Nat ; End ;"
         " Thm t : (Id Nat (lp 0) 0) := (refl 0) ;", ["", "", "gave up"]),
     "theorem_named_as_symbol": ("Thm refl : Nat := 0 ;", ["already has rules"]),
-    "symbol_named_as_theorem": ("Thm c : Nat := 0 ; Type D Introduction c : T ; End ;", ["", "already a theorem"]),
+    "rule_named_as_theorem": ("Thm c : Nat := 0 ; Type D Formation D : type ; Introduction c : D ; End ;", ["", "", "already a theorem"]),
+    "symbol_named_as_theorem": ("Thm c : Nat := 0 ; Const c c : T ; End ;", ["", "already"]),
     "premise_not_a_type": ("Type B Formation (x : 0) |- (B x) : type ; End ;", ["not a type"]),
     "premise_twice": ("Type B Formation (x : Nat) (x : T) |- (B x) : type ; End ;", ["declared twice"]),
-    "sides_of_two_types": ("Type B Computation (succ 0) =COMP= tt : Nat ; End ;", ["expected"]),
+    "sides_of_two_types": ("Const B B : Nat ; Computation (succ B) =COMP= tt : Nat ; End ;", ["", "expected"]),
     "right_side_not_determined": (
-        "Type B Introduction c : Nat ; Computation (n : Nat) |- c =COMP= n : Nat ; End ;", ["", "does not determine"]),
+        "Const c c : Nat ; Computation (n : Nat) |- c =COMP= n : Nat ; End ;", ["", "does not determine"]),
     "unknown_name": ("Thm t : Nat := zero ;", ["no rule"]),
     "universes": (
         "Type U Formation (n : Nat) |- (U n) : type ; (n : Nat) |- (U n) : (U (succ n)) ;"
@@ -78,8 +79,8 @@ CASES = {
         "Type U Formation U : type ; Elimination (n : Nat) (A : U) |- A : type ; End ;", ["", "does not determine"]),
     "type_of_a_rule_computes": (
         "Type U Formation (n : Nat) |- (U n) : type ; End ;"
-        " Type k Elimination (n : Nat) |- (k n) : Nat ; Computation (n : Nat) |- (k n) =COMP= 0 : Nat ; End ;"
-        " Type e Introduction (n : Nat) |- (e n) : (U (k n)) ; End ;"
+        " Const k (n : Nat) |- (k n) : Nat ; Computation (n : Nat) |- (k n) =COMP= 0 : Nat ; End ;"
+        " Const e (n : Nat) |- (e n) : (U (k n)) ; End ;"
         " Thm a : (U 0) := (e 2) ; Thm b : (U 1) := (e 2) ;", ["", "", "", "", "", "expected"]),
     "schema": (
         "Schema same (A : type) (x : A) : (Id A x x) := (refl x) ; Thm a : (Id Nat 2 2) := (same Nat 2) ;"
@@ -107,13 +108,24 @@ CASES = {
         ["", "", "", "", "", "", "expected S", "expected R", "is not"]),
     "inclusion_after_computing": (
         "Type S Formation S : type ; R : type ; Introduction s : S ; (x : S) |- x : R ; End ;"
-        " Type c Introduction c : Nat ; Computation c =COMP= 2 : Nat ; End ; Thm a : S := c ;", ["", "", "", "", "", "", "expected S"]),
+        " Const c c : Nat ; Computation c =COMP= 2 : Nat ; End ; Thm a : S := c ;", ["", "", "", "", "", "", "expected S"]),
     "inclusion_not_determined": (
         "Type S Formation S : type ; (n : Nat) |- (R n) : type ; Introduction (n : Nat) (x : S) |- x : (R n) ; End ;",
         ["", "", "does not determine"]),
+    "type_without_formation_rule": ("Type B Introduction b : Nat ; End ; Thm t : Nat := b ;", ["no Formation rule", "no rule"]),
+    "constant": (
+        "Const two two : Nat ; Computation two =COMP= 2 : Nat ; End ; Thm t : (Id Nat two 2) := (refl 2) ;", ["", "", ""]),
+    "constant_without_computation": ("Const k k : Nat ; End ; Thm t : Nat := k ;", ["", ""]),
+    "constant_with_a_rule_about_another_symbol": (
+        "Const k k : Nat ; Computation (succ 0) =COMP= 0 : Nat ; End ; Thm t : (Id Nat 1 0) := (refl 0) ;",
+        ["", "does not mention", "is not"]),
+    "constant_rule_about_another_symbol": ("Const k (n : Nat) |- (succ n) : Nat ; End ;", ["is about succ"]),
+    "constant_that_is_a_type": ("Const K K : type ; End ;", ["is a type"]),
+    "constant_twice": ("Const k k : Nat ; End ; Const k k : T ; End ;", ["", "already"]),
     "only_some_sections": ("Type E Formation E : type ; End ;", [""]),
 }
 SYNTAX = ["Type Nat Formation Nat : T", "Thm t : Nat = 0 ;", "Type N Introduction 0 =COMP= 0 : N ; End ;",
+          "Const k k =COMP= 0 : Nat ; End ;", "Const k k : Nat ; Computation k : Nat ; End ;", "Const k k : Nat ;",
           "Thm t : Nat := 0 ; Thm t : Nat := 0 ;", "Thm t : Nat := $ ;"]
 
 
