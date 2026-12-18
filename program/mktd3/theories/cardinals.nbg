@@ -450,7 +450,7 @@ term theorem thm_universe_inter_on_is_ordinal :
                                ((typed (Pi (B : Class) (_ : (In B U)) -> (Subset B U)) t) B
                                  (fst (typed (And (In B U) (In B On)) k))))
                              z hz),
-                           (ordinal_member B z (snd (typed (And (In B U) (In B On)) k)) hz)))))))),
+                           (ord_member B z (snd (snd (typed (And (In B U) (In B On)) k))) hz)))))))),
              (fn (B : Class) (k : (In B (BinInter U On))) =>
                (fst (snd (snd (typed (And (In B U) (In B On)) k)))))))));
 
@@ -601,17 +601,13 @@ term theorem thm_cardinality_is_ordinal :
                      (typed (In z (CardOf K))
                        (typed (And (In z On) (And (Set z) (Pi (y : Class) (_ : (In y (card_bounds K))) -> (In z y))))
                          (
-                           (ordinal_member B z
-                             (fst
-                               (typed (And (In B On) (And (Set B) (Pi (y : Class) (_ : (In y (card_bounds K))) -> (In B y)))) k))
-                             hz),
+                           (ord_member B z (snd (fst
+                               (typed (And (In B On) (And (Set B) (Pi (y : Class) (_ : (In y (card_bounds K))) -> (In B y)))) k))) hz),
                            (typed (And (Set z) (Pi (y : Class) (_ : (In y (card_bounds K))) -> (In z y)))
                              (
                                (fst
-                                 (ordinal_member B z
-                                   (fst
-                                     (typed (And (In B On) (And (Set B) (Pi (y : Class) (_ : (In y (card_bounds K))) -> (In B y)))) k))
-                                   hz)),
+                                 (ord_member B z (snd (fst
+                                     (typed (And (In B On) (And (Set B) (Pi (y : Class) (_ : (In y (card_bounds K))) -> (In B y)))) k))) hz)),
                                (fn (y : Class) (hb : (In y (card_bounds K))) =>
                                  (
                                    (fn (hy : (In y On)) (le : (CardLessEq K y)) =>
@@ -733,11 +729,11 @@ term theorem thm_cardinality_is_least_bound :
                                  (typed (In z (CardOf K))
                                    (typed (And (In z On) (And (Set z) (Pi (y : Class) (_ : (In y (card_bounds K))) -> (In z y))))
                                      (
-                                       (ordinal_member m z (fst (snd (typed (And (Set m) (And (In m On) (CardLessEq K m))) (fst hm)))) hz),
+                                       (ord_member m z (snd (fst (snd (typed (And (Set m) (And (In m On) (CardLessEq K m))) (fst hm))))) hz),
                                        (typed (And (Set z) (Pi (y : Class) (_ : (In y (card_bounds K))) -> (In z y)))
                                          (
                                            (fst
-                                             (ordinal_member m z (fst (snd (typed (And (Set m) (And (In m On) (CardLessEq K m))) (fst hm)))) hz)),
+                                             (ord_member m z (snd (fst (snd (typed (And (Set m) (And (In m On) (CardLessEq K m))) (fst hm))))) hz)),
                                            (fn (y : Class) (hb : (In y (card_bounds K))) =>
                                              (
                                                (fn (hy : (In y On)) (le : (CardLessEq K y)) =>
@@ -825,22 +821,9 @@ term theorem thm_cardinal_is_initial_ordinal :
        (thm_no_class_in_itself b
          (
            (typed (Pi (z : Class) (_ : (In z (CardOf k))) -> (In z b))
-             (thm_cardinality_below_ordinal_bound k b
-               (typed (In b On)
-                 (typed (And (Set b) (Ord b))
-                   ((typed (Set b) (ex_intro Class (fn (Y : Class) => (In b Y)) k hb)),
-                     (typed (Ord b)
-                       (typed (And (Trans b) (Pi (B' : Class) (_ : (In B' b)) -> (Trans B')))
-                         (((snd (thm_cardinal_is_ordinal k h)) b hb),
-                           (fn (B' : Class) (hB' : (In B' b)) =>
-                             ((snd (thm_cardinal_is_ordinal k h)) B'
-                               (
-                                 (typed (Pi (z : Class) (_ : (In z b)) -> (In z k))
-                                   ((typed (Pi (B : Class) (_ : (In B k)) -> (Subset B k)) (fst (thm_cardinal_is_ordinal k h))) b hb))
-                                 B' hB')))))))))
-               le))
+             (thm_cardinality_below_ordinal_bound k b (ord_member k b (thm_cardinal_is_ordinal k h) hb) le))
            b
-           (transport Class (fn (q : Class) => (In b q)) k (CardOf k)
+           (transport Class (dp_in b) k (CardOf k)
              (eq_sym (CardOf k) k ((fst (thm_cardinal_iff_own_cardinality k)) h)) hb))));
 
 term theorem thm_initial_ordinal_is_cardinal :
@@ -869,34 +852,9 @@ term theorem thm_initial_ordinal_is_cardinal :
                              (fn (z : Class) (hz : (In z c)) =>
                                (typed (In z (CardOf c))
                                  (typed (And (In z On) (And (Set z) (Pi (y : Class) (_ : (In y (card_bounds c))) -> (In z y))))
-                                   (
-                                     (typed (In z On)
-                                       (typed (And (Set z) (Ord z))
-                                         ((typed (Set z) (ex_intro Class (fn (x : Class) => (In z x)) c hz)),
-                                           (typed (Ord z)
-                                             (typed (And (Trans z) (Pi (B' : Class) (_ : (In B' z)) -> (Trans B')))
-                                               (((snd o) z hz),
-                                                 (fn (B' : Class) (hB' : (In B' z)) =>
-                                                   ((snd o) B'
-                                                     (
-                                                       (typed (Pi (z1 : Class) (_ : (In z1 z)) -> (In z1 c))
-                                                         ((typed (Pi (B : Class) (_ : (In B c)) -> (Subset B c)) (fst o)) z hz))
-                                                       B' hB'))))))))),
+                                   ((ord_member c z o hz),
                                      (typed (And (Set z) (Pi (y : Class) (_ : (In y (card_bounds c))) -> (In z y)))
-                                       (
-                                         (fst
-                                           (typed (In z On)
-                                             (typed (And (Set z) (Ord z))
-                                               ((typed (Set z) (ex_intro Class (fn (x : Class) => (In z x)) c hz)),
-                                                 (typed (Ord z)
-                                                   (typed (And (Trans z) (Pi (B' : Class) (_ : (In B' z)) -> (Trans B')))
-                                                     (((snd o) z hz),
-                                                       (fn (B' : Class) (hB' : (In B' z)) =>
-                                                         ((snd o) B'
-                                                           (
-                                                             (typed (Pi (z1 : Class) (_ : (In z1 z)) -> (In z1 c))
-                                                               ((typed (Pi (B : Class) (_ : (In B c)) -> (Subset B c)) (fst o)) z hz))
-                                                             B' hB')))))))))),
+                                       ((fst (ord_member c z o hz)),
                                          (fn (y : Class) (hb : (In y (card_bounds c))) =>
                                            (
                                              (fn (hy : (In y On)) (le : (CardLessEq c y)) =>
@@ -904,20 +862,7 @@ term theorem thm_initial_ordinal_is_cardinal :
                                                  (typed
                                                    (Pi (C : Prop) (_ : (Pi (_ : (In z y)) -> C)) (_ : (Pi (_ : (Or (Id Class z y) (In y z))) -> C)) ->
                                                      C)
-                                                   (thm_ordinal_trichotomy z y
-                                                     (typed (In z On)
-                                                       (typed (And (Set z) (Ord z))
-                                                         ((typed (Set z) (ex_intro Class (fn (x : Class) => (In z x)) c hz)),
-                                                           (typed (Ord z)
-                                                             (typed (And (Trans z) (Pi (B' : Class) (_ : (In B' z)) -> (Trans B')))
-                                                               (((snd o) z hz),
-                                                                 (fn (B' : Class) (hB' : (In B' z)) =>
-                                                                   ((snd o) B'
-                                                                     (
-                                                                       (typed (Pi (z1 : Class) (_ : (In z1 z)) -> (In z1 c))
-                                                                         ((typed (Pi (B : Class) (_ : (In B c)) -> (Subset B c)) (fst o)) z hz))
-                                                                       B' hB')))))))))
-                                                     hy))
+                                                   (thm_ordinal_trichotomy z y (ord_member c z o hz) hy))
                                                  (In z y) (fn (c1 : (In z y)) => c1)
                                                  (fn (c2 : (Or (Id Class z y) (In y z))) =>
                                                    (
@@ -1315,34 +1260,9 @@ term theorem thm_cardinality_of_omega :
                      (fn (z : Class) (hz : (In z omega)) =>
                        (typed (In z (CardOf omega))
                          (typed (And (In z On) (And (Set z) (Pi (y : Class) (_ : (In y (card_bounds omega))) -> (In z y))))
-                           (
-                             (typed (In z On)
-                               (typed (And (Set z) (Ord z))
-                                 ((typed (Set z) (ex_intro Class (fn (x : Class) => (In z x)) omega hz)),
-                                   (typed (Ord z)
-                                     (typed (And (Trans z) (Pi (B' : Class) (_ : (In B' z)) -> (Trans B')))
-                                       (((snd thm_ord_omega) z hz),
-                                         (fn (B' : Class) (hB' : (In B' z)) =>
-                                           ((snd thm_ord_omega) B'
-                                             (
-                                               (typed (Pi (z1 : Class) (_ : (In z1 z)) -> (In z1 omega))
-                                                 ((typed (Pi (B : Class) (_ : (In B omega)) -> (Subset B omega)) (fst thm_ord_omega)) z hz))
-                                               B' hB'))))))))),
+                           ((ord_member omega z thm_ord_omega hz),
                              (typed (And (Set z) (Pi (y : Class) (_ : (In y (card_bounds omega))) -> (In z y)))
-                               (
-                                 (fst
-                                   (typed (In z On)
-                                     (typed (And (Set z) (Ord z))
-                                       ((typed (Set z) (ex_intro Class (fn (x : Class) => (In z x)) omega hz)),
-                                         (typed (Ord z)
-                                           (typed (And (Trans z) (Pi (B' : Class) (_ : (In B' z)) -> (Trans B')))
-                                             (((snd thm_ord_omega) z hz),
-                                               (fn (B' : Class) (hB' : (In B' z)) =>
-                                                 ((snd thm_ord_omega) B'
-                                                   (
-                                                     (typed (Pi (z1 : Class) (_ : (In z1 z)) -> (In z1 omega))
-                                                       ((typed (Pi (B : Class) (_ : (In B omega)) -> (Subset B omega)) (fst thm_ord_omega)) z hz))
-                                                     B' hB')))))))))),
+                               ((fst (ord_member omega z thm_ord_omega hz)),
                                  (fn (y : Class) (hb : (In y (card_bounds omega))) =>
                                    (
                                      (fn (hy : (In y On)) (le : (CardLessEq omega y)) =>
@@ -1350,20 +1270,7 @@ term theorem thm_cardinality_of_omega :
                                          (typed
                                            (Pi (C : Prop) (_ : (Pi (_ : (In z y)) -> C)) (_ : (Pi (_ : (Or (Id Class z y) (In y z))) -> C)) ->
                                              C)
-                                           (thm_ordinal_trichotomy z y
-                                             (typed (In z On)
-                                               (typed (And (Set z) (Ord z))
-                                                 ((typed (Set z) (ex_intro Class (fn (x : Class) => (In z x)) omega hz)),
-                                                   (typed (Ord z)
-                                                     (typed (And (Trans z) (Pi (B' : Class) (_ : (In B' z)) -> (Trans B')))
-                                                       (((snd thm_ord_omega) z hz),
-                                                         (fn (B' : Class) (hB' : (In B' z)) =>
-                                                           ((snd thm_ord_omega) B'
-                                                             (
-                                                               (typed (Pi (z1 : Class) (_ : (In z1 z)) -> (In z1 omega))
-                                                                 ((typed (Pi (B : Class) (_ : (In B omega)) -> (Subset B omega)) (fst thm_ord_omega)) z hz))
-                                                               B' hB')))))))))
-                                             hy))
+                                           (thm_ordinal_trichotomy z y (ord_member omega z thm_ord_omega hz) hy))
                                          (In z y) (fn (c1 : (In z y)) => c1)
                                          (fn (c2 : (Or (Id Class z y) (In y z))) =>
                                            (
