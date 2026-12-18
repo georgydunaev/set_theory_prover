@@ -79,6 +79,7 @@ ROLES = {
     "mktd3/odl/dependent_lexer.ML": ("front end", "ODL lexer"),
     "mktd3/theories/theory_reader.ML": ("front end", "reader of MKTD3 terms: the exported theory text and the .nbg term layer"),
     "mktd3/theories/nbg_term_layer.ML": ("front end", "reads the .nbg files of the MKTD3 library: abbreviations, sections, theorems, proofs by search"),
+    "mktd3/theories/repetitions.ML": ("generator", "the repeated patterns of the MKTD3 .nbg library (tools/mktd3_repetitions.py)"),
     "mktd3/theories/library_to_obt.ML": ("generator", "writes the MKTD3 library as a theory file (.obt)"),
     "mktd3/theories/term_to_obt.ML": ("generator", "writes kernel terms in the notation of theory files (.obt)"),
     "mktd3/theories/nbg_to_obt.ML": ("generator", "writes a .nbg file as a theory file (.obt) with the rules it uses"),
