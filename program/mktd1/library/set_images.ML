@@ -267,8 +267,10 @@ fun setOfRange setI D operation representatives =
       in injection g D C term range distinct end)
   in use transfer (allI alpha (impI (impI bounded))) end
 
-  (* Recover the input and the value from each member of a class function. *)
-  val representedPair =
+  (* Recover the input and the value from each member of a class function.
+     [WHY] #8448: named, so its uses (set_images, card_order_choice, von_neumann_stages,
+     successor_recursion_approximation) cite it instead of copying its derivation. *)
+  val representedPair = DefGen.verify "lem_class_function_member_pair" (
     let
       val F = EVar vF
       val pv = DefGen.fresh_var ()
@@ -296,7 +298,7 @@ fun setOfRange setI D operation representatives =
                            (lift g (TypeFormerModels.pr1_pair a b))
           val usingValue = rw (eqSym eval) (Eq p (pr (a,app F a))) pairEq
         in rw (eqSym p1) (Eq p (pr (CPr1 p,app F (CPr1 p)))) usingValue end))
-    in allI vF (impI (allI pv (impI result))) end
+    in allI vF (impI (allI pv (impI result))) end)
 
 (* Dependent sum and product over a set of indices and set fibres. *)
 val typeSizes =
