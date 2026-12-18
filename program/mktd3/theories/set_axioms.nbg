@@ -7,6 +7,10 @@ term theorem def_is_set :
   (Pi (X : Class) -> (Iff (Set X) (Exists Class (fn (Y : Class) => (In X Y)))))
   := (fn (X : Class) => (def_iff (Set X)));
 
+term theorem thm_member_is_set :
+  (Pi (z A : Class) (_ : (In z A)) -> (Set z))
+  := (fn (z A : Class) (h : (In z A)) => (typed (Set z) (ex_intro Class (fn (Y : Class) => (In z Y)) A h)));
+
 term theorem def_is_proper :
   (Pi (K : Class) -> (Iff (Proper K) (Not (Set K))))
   := (fn (K : Class) => (def_iff (Proper K)));

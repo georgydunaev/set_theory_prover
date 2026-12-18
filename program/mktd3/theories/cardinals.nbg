@@ -233,13 +233,7 @@ term theorem thm_empty_class_card_less_eq :
 
 term theorem thm_class_card_less_eq_universal_class :
   (Pi (A : Class) -> (CardLessEq A V))
-  := (fn (A : Class) =>
-       (thm_subclass_implies_card_less_eq A V
-         (typed (Subset A V)
-           (fn (z : Class) (hz : (In z A)) =>
-             (typed (In z V)
-               (typed (And (Set z) True)
-                 ((typed (Set z) (ex_intro Class (fn (Y : Class) => (In z Y)) A hz)), (fn (P : Prop) (h : P) => h))))))));
+  := (fn (A : Class) => (thm_subclass_implies_card_less_eq A V (thm_subset_v A)));
 
 term theorem thm_card_less_eq_transitive :
   (Pi (A B C : Class) (_ : (CardLessEq A B)) (_ : (CardLessEq B C)) -> (CardLessEq A C))
@@ -435,7 +429,7 @@ term theorem thm_universe_inter_on_not_member :
              (h,
                (typed (In (BinInter U On) On)
                  (typed (And (Set (BinInter U On)) (Ord (BinInter U On)))
-                   ((typed (Set (BinInter U On)) (ex_intro Class (fn (Y : Class) => (In (BinInter U On) Y)) U h)),
+                   ((thm_member_is_set (BinInter U On) U h),
                      (thm_universe_inter_on_is_ordinal U t)))))))));
 
 term theorem thm_universe_card_less_eq_its_ordinals :

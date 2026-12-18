@@ -233,11 +233,11 @@ term theorem thm_subset_antisym :
          (fn (z : Class) =>
            (((fst (def_subclass X Y)) (fst hSubPair) z), ((fst (def_subclass Y X)) (snd hSubPair) z)))));
 
-term theorem thm_every_set_subset_v :
-  (Pi (A : Class) (_ : (Pi (z : Class) (_ : (In z A)) -> (Set z))) -> (Subset A V))
-  := (fn (A : Class) (hElemSet : (Pi (z : Class) (_ : (In z A)) -> (Set z))) =>
+term theorem thm_subset_v :
+  (Pi (A : Class) -> (Subset A V))
+  := (fn (A : Class) =>
        ((snd (def_subclass A V))
-         (fn (z : Class) (hz : (In z A)) => (thm_every_set_in_v z (hElemSet z hz)))));
+         (fn (z : Class) (hz : (In z A)) => (thm_every_set_in_v z (thm_member_is_set z A hz)))));
 
 term theorem thm_singleton_in_v_if_set :
   (Pi (a : Class) (_ : (Set (Singleton a))) -> (In (Singleton a) V))

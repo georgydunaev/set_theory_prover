@@ -7,7 +7,7 @@ section "Membership is well founded, and the order of the ordinals";
 abbrevPrf ord_member (a b : Class) (o : (Ord a)) (k : (In b a)) : (In b On) :=
   (typed (In b On)
     (typed (And (Set b) (Ord b))
-      ((typed (Set b) (ex_intro Class (fn (Y : Class) => (In b Y)) a k)),
+      ((thm_member_is_set b a k),
        (typed (Ord b)
          (typed (And (Trans b) (Pi (B' : Class) (_ : (In B' b)) -> (Trans B')))
            (((snd o) b k),
@@ -43,7 +43,7 @@ term theorem thm_no_class_in_itself :
        (thm_membership_induction (fn (w : Class) => (Not (In w w)))
          (fn (v : Class) (hs : (Set v)) (ih : (Pi (y : Class) (_ : (In y v)) -> (Not (In y y)))) (e : (In v v)) =>
            (ih v e e))
-         x (typed (Set x) (ex_intro Class (fn (Y : Class) => (In x Y)) x h)) h));
+         x (thm_member_is_set x x h) h));
 
 term theorem thm_no_two_cycle :
   (Pi (x y : Class) (_ : (In x y)) -> (Not (In y x)))
@@ -51,7 +51,7 @@ term theorem thm_no_two_cycle :
        (thm_membership_induction (fn (w : Class) => (Pi (u : Class) (_ : (In w u)) -> (Not (In u w))))
          (fn (v : Class) (hs : (Set v)) (ih : (Pi (y : Class) (_ : (In y v)) (u : Class) (_ : (In y u)) -> (Not (In u y)))) (u : Class) (e : (In v u)) (f : (In u v)) =>
            (ih u f v f e))
-         x (typed (Set x) (ex_intro Class (fn (Y : Class) => (In x Y)) y h)) y h));
+         x (thm_member_is_set x y h) y h));
 
 term theorem thm_no_three_cycle :
   (Pi (x y z : Class) (_ : (In x y)) (_ : (In y z)) -> (Not (In z x)))
@@ -60,7 +60,7 @@ term theorem thm_no_three_cycle :
          (fn (w : Class) => (Pi (u t : Class) (_ : (In w u)) (_ : (In u t)) -> (Not (In t w))))
          (fn (v : Class) (hs : (Set v)) (ih : (Pi (y : Class) (_ : (In y v)) (u t : Class) (_ : (In y u)) (_ : (In u t)) -> (Not (In t y)))) (u t : Class) (e : (In v u)) (f : (In u t)) (g : (In t v)) =>
            (ih t g v u g e f))
-         x (typed (Set x) (ex_intro Class (fn (Y : Class) => (In x Y)) y h)) y z h));
+         x (thm_member_is_set x y h) y z h));
 
 term theorem thm_universal_class_proper :
   (Proper V)
@@ -84,7 +84,7 @@ term theorem thm_minimal_member :
                      (ex_intro Class (fn (m : Class) => (And (In m A) (Pi (y : Class) (_ : (In y m)) -> (Not (In y A)))))
                        v
                        (typed (And (In v A) (Pi (y : Class) (_ : (In y v)) -> (Not (In y A)))) (e, ih)))))
-                 x (typed (Set x) (ex_intro Class (fn (Y : Class) => (In x Y)) A hx)) hx))))));
+                 x (thm_member_is_set x A hx) hx))))));
 
 term theorem thm_member_of_ordinal :
   (Pi (a b : Class) (_ : (Ord a)) (_ : (In b a)) -> (Ord b))
@@ -170,7 +170,7 @@ term theorem thm_big_inter_of_ordinals :
                    (fn (z : Class) (hz : (In z B)) =>
                      (typed (In z (Inter A))
                        (typed (And (Set z) (Pi (y : Class) (_ : (In y A)) -> (In z y)))
-                         ((typed (Set z) (ex_intro Class (fn (Y : Class) => (In z Y)) B hz)),
+                         ((thm_member_is_set z B hz),
                            (fn (y : Class) (hy : (In y A)) =>
                              (
                                (typed (Pi (z : Class) (_ : (In z B)) -> (In z y))
