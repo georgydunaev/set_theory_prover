@@ -52,7 +52,7 @@ Every rule may have a context $\Gamma$, which is not written; variables and the 
 \[
   (\lambda x{:}A.\,b)\;a\equiv b[a/x]\quad(\beta)\qquad\qquad \lambda x{:}A.\,f\;x\equiv f\quad(\eta)
 \]
-In the file: \code{Level}, \code{Max}, \code{Imax}, \code{Sort}, \code{Pi}. Because $\ab{imax}(u,0)=0$, $\ab{Prop}$ is
+In the file: \code{Level} (with \code{max} and \code{imax}), \code{Sort}, \code{Pi}. Because $\ab{imax}(u,0)=0$, $\ab{Prop}$ is
 \emph{impredicative}: a statement about all propositions is a proposition. The other universes are predicative. There is no
 cumulativity: a type in $\ab{Sort}\,1$ is not in $\ab{Sort}\,2$, unlike in \sitelink{rules/rocq_rules.pdf}{ROCQ}.
 
@@ -124,6 +124,6 @@ middle (R.~Diaconescu's argument, which uses all three).
 \section{What the file leaves out}
 
 Definitional proof irrelevance, as said above; the general scheme of inductive types; $\eta$ for structures; $\ab{let}$. The file
-compares levels with variables by the equations of \code{Max} and \code{Imax} only, so $\max(u,v)$ and $\max(v,u)$ are not the same there. Levels without variables
+compares levels with variables by the equations of \code{max} and \code{imax} only, so $\max(u,v)$ and $\max(v,u)$ are not the same there. Levels without variables
 always compute to a number.
 \end{document}

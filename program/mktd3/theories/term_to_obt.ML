@@ -55,7 +55,7 @@ struct
                   "Uniqueness", "type", "prop", "Class", "Forall", "Pi", "And", "Exists", "exists_intro", "exists_elim", "Sigma", "Id", "fn", "app", "pair", "fst", "snd",
                   "refl", "transport", "SetSort", "Nat", "succ", "nat_rec", "Sum", "inl", "inr", "sum_rec",
                   "List", "nil", "cons", "list_rec", "Tree", "leaf", "branch", "tree_rec", "W", "sup", "w_rec", "w_ind",
-                  "Level", "Max", "max", "SmallType", "LargeType",
+                  "Level", "max", "SmallType", "LargeType",
                   "False", "false_intro", "false_elim"]
   fun member x xs = List.exists (fn y => y = x) xs
 
@@ -338,7 +338,7 @@ struct
     end
 
   (* [WHY] The rules of one universe use those of the others, so a file gets all of them. *)
-  and universe (st : State) word i = (List.app (need st) ["Level", "Max", "SmallType", "LargeType"]; List [Text word, Text (Int.toString i)])
+  and universe (st : State) word i = (List.app (need st) ["Level", "SmallType", "LargeType"]; List [Text word, Text (Int.toString i)])
 
   (* c with the arguments of its rule; a missing argument becomes a function *)
   and symbol st ctx (f as Const c) xs =

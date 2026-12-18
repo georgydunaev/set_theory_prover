@@ -46,8 +46,8 @@ Every rule may have a context $\Gamma$, which is not written; variables and the 
   \ab{Prop}:\ab{Type}_1 \qquad \ab{Type}_i:\ab{Type}_{i+1} \qquad
   \frac{A:\ab{Prop}}{A:\ab{Type}_0} \qquad \frac{A:\ab{Type}_i}{A:\ab{Type}_{i+1}}
 \]
-The last two rules are \emph{cumulativity}. In the file, \code{Level} has the indices $i$, \code{Max} their maximum, and
-\code{Sort} the sorts. \code{SortFunctions} has the sort \code{above} of a universe, the \code{next} larger sort, and the sort \code{product} of a function type. \code{U} has the universes.
+The last two rules are \emph{cumulativity}. In the file, \code{Level} has the indices $i$ and their maximum \code{max}, and
+\code{Sort} the sorts, with the sort \code{above} of a universe, the \code{next} larger sort, and the sort \code{product} of a function type. \code{U} has the universes.
 Cumulativity is \code{Lift}: \code{(lift A)} is a type of the next universe and computes to $A$.
 
 \section{Functions}
@@ -114,5 +114,5 @@ extensionality, or that two proofs of a proposition are equal; all four hold in 
 
 The general scheme of inductive types, with $\ab{match}$ and $\ab{fix}$; coinductive types; the universe $\ab{SProp}$;
 primitive records; $\ab{let}$; modules; universe polymorphism and the inference of universe levels. The file compares levels with
-variables by the equations of \code{Max} only, so $\max(i,j)$ and $\max(j,i)$ are not the same there. Levels without variables always compute to a number.
+variables by the equations of \code{max} only, so $\max(i,j)$ and $\max(j,i)$ are not the same there. Levels without variables always compute to a number.
 \end{document}

@@ -12,9 +12,7 @@ local
   fun title block =
     case block of
         "Level" => "Universe levels"
-      | "Max" => "The maximum of two levels"
       | "Sort" => "Sorts"
-      | "SortFunctions" => "Functions on sorts"
       | "U" => "Universes"
       | "Lift" => "Cumulativity"
       | "Pi" => "Functions"

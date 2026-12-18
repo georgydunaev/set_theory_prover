@@ -12,8 +12,6 @@ local
   fun title block =
     case block of
         "Level" => "Universe levels"
-      | "Max" => "The maximum of two levels"
-      | "Imax" => "The level of a function type"
       | "Sort" => "Universes"
       | "Pi" => "Functions"
       | "False" => "The proposition without proofs"
