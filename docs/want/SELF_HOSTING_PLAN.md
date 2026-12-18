@@ -1,12 +1,25 @@
 # Toward a proof assistant written in its own language
 
-Status: paused proposal; no new self-hosting features (decisions.txt,
-astra-2026-12-03). Existing pilots are retained and tested. This document records
-a possible sequence if explicitly resumed, not the current release requirements.
-Original proposal: 2026-12-03. Priority: clarity and a small,
-reviewable trusted base. Jech is outside scope. This plan does not declare either
-specification complete and does not authorize replacing the existing checker with
-an experimental checker.
+Decision: [decisions.txt, mktd3/self-hosting](../decided/decisions.txt) (operator, 2026-12-18): the
+programs are theory files (.obt). Tickets: GitLab project 3, label `self-hosting`.
+
+## The route through theory files
+
+1. A theory file of programs: the types they use and functions defined by computation rules
+   (`examples/obt/programs.obt`). Done: `program/obt/obt_extract.ML` writes a checked file as
+   an SML program (`obt_extract.ML.dev.md`).
+2. The data of the checker in a theory file: strings as lists of numbers, terms, rules, blocks,
+   a result type for errors.
+3. The checker of theory files written in a theory file: tokenizer, reader, substitution,
+   matching, computation and the checks, in the order of `program/obt/obt_checker.ML`.
+4. Stage 1: the extracted program checks theory files and gives the same verdicts as
+   `obt_checker.ML` on every `.obt` file of the repository. Stage 2: it checks its own file.
+   Fixpoint: the program extracted by the stage-1 program from its own file is the same text.
+   This needs the extractor in a theory file too.
+5. A typed translation (numbers as integers, datatypes instead of one universal value), learned
+   from the ODL compiler (`program/mktd3/compiler/compiler.dev.md`), and CakeML as the target.
+
+## The route through ODL (proposal of 2026-12-03)
 
 The intended first target is the **MKTD1 proof checker implemented in MKTD3's
 executable dependent language (ODL)**. This is a hosted checker. Implementing

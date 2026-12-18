@@ -1,0 +1,45 @@
+# obt_extract.ML: a theory file as an SML program
+
+`./obelisk extract FILE.obt [NAME] [-o OUT.sml]` checks the file, writes it as the SML structure
+`Extracted` (on `obt_runtime.ML`), and with NAME computes the closed term NAME and prints its value.
+A file that the checker rejects in any block is not extracted. `examples/obt/programs.obt` is an
+example; `tests/test_obt_extract.py` tests that, for every theorem `(Id A t v)` of it that the
+checker proves, the program gives `t` and `v` the same value.
+
+## Translation
+
+- Every computation rule (the Computation sections of Type and Const blocks) is a clause of the
+  function of the symbol at the root of its left side, in the order of the file. A function tries
+  its clauses in order; if none applies, the value is the symbol with its arguments, as for a symbol
+  without computation rules (an introduction form, a type, an axiom).
+- An abbreviation, a theorem and a schema are functions of their parameters; their body is the value.
+- A left side is a pattern: a premise binds the argument; a symbol tests the form of the argument,
+  after computing it; an argument `(x1. ... xk. (m x1 ... xk))` binds `m` to a function of k
+  arguments. A premise that occurs twice is a test that the two arguments are equal
+  (`ObtRuntime.same`, which stops with `Stuck` on functions).
+- `(fn ...)` and application are symbols like any other: the computation rule of Pi makes the
+  application of a `fn` compute.
+- An argument is computed when a rule looks at its form, and once: [WHY] the checker rewrites the
+  outermost symbol first, and an argument that a rule never looks at may not end.
+
+## Refused, with an error that names the reason
+
+- an argument on the left side that binds names its premise does not use, such as
+  `(Eq_rec (y. e. (C y)) m h)` of `lean.obt`: [WHY] whether a function ignores an argument cannot
+  be tested on a value;
+- a left side that is not a symbol, a variable in a pattern, a pattern under a binder;
+- a name with two definitions.
+
+## Differences from the checker
+
+- The premises of a rule are not looked at: [WHY] a checked file applies a rule only to terms of the
+  types the premises name, so the program does the same for a closed term that the file checks.
+  A term of `values` that the file does not check may compute where the checker would not.
+- A theorem is computed. The checker does not unfold a theorem, so `(double 4)` for a theorem
+  `double` is 8 in the program, not in the checker.
+- Uniqueness rules are not used: they say when two terms are equal, not how a value is computed.
+- The step limit of the checker does not exist: a program can run for ever (a Const may have
+  computation rules that do not end).
+- `0` and `succ` are shown as numbers, as in the checker's notation.
+
+Nothing is proved about the translation; the evidence is the test above.

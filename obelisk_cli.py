@@ -12,6 +12,7 @@ Subcommands:
   obelisk interpret <file.odl> <entry> [NAT ...]
   obelisk inspect <file.odl> <entry>
   obelisk extract <file.odl> <entry> [-o <output.sml>]
+  obelisk extract <file.obt> [<name>] [-o <output.sml>]
   obelisk compile <file.odl> [<entry>] [--target sml|cakeml] [-o <out.sml|out.cml|executable>]
   obelisk check   <file_or_theorem>           [--stage nbg|mk|tarski] [--normalize]
   obelisk theorem <name>                      [--normalize] [--show-term] [--json]
@@ -770,6 +771,56 @@ def check_obt(abs_path: str, as_json: bool = False) -> int:
     return 1 if failed else 0
 
 
+def cmd_extract_obt(target: str, name: Optional[str], output: Optional[str]) -> int:
+    """Write a theory file that the checker accepts as an SML program (program/obt/obt_extract.ML);
+    with NAME, compute the closed term NAME with it and print the value."""
+    abs_path = resolve_file_path(target)
+    if not abs_path:
+        print(f"obelisk extract: no such file: {target}", file=sys.stderr)
+        return 2
+    blocks = obt_verdicts(abs_path)
+    if blocks is None:
+        return 1
+    failed = [b for b in blocks if b["problem"]]
+    if failed:
+        print(f"obelisk extract: the checker rejects {len(failed)} blocks of '{abs_path}'; nothing is extracted", file=sys.stderr)
+        return 1
+    out_path = os.path.abspath(output) if output else os.path.join(tempfile.mkdtemp(), "extracted.sml")
+    terms = f'[({sml_string(name)}, ObtChecker.Sym ({sml_string(name)}, []))]' if name else "[]"
+    rc, out, err = run_polyml(f"""
+    PolyML.use {sml_string(os.path.join(PROGRAM_DIR, "obt/obt_checker.ML"))};
+    PolyML.use {sml_string(os.path.join(PROGRAM_DIR, "obt/obt_runtime.ML"))};
+    PolyML.use {sml_string(os.path.join(PROGRAM_DIR, "obt/obt_extract.ML"))};
+    val _ =
+      let val file = TextIO.openIn {sml_string(abs_path)}
+          val text = TextIO.inputAll file before TextIO.closeIn file
+          val code = ObtExtract.program "Extracted" (ObtChecker.read text) {terms}
+          val out = TextIO.openOut {sml_string(out_path)}
+      in TextIO.output (out, code); TextIO.closeOut out; print "OBT_EXTRACTED\\n" end
+      handle ObtExtract.ExtractError m => print ("OBT_EXTRACT_ERROR=" ^ m ^ "\\n");
+    PolyML.use {sml_string(out_path)};
+    val _ = List.app (fn (l, v) => print ("OBT_VALUE=" ^ l ^ " = " ^ ObtRuntime.show (v ()) ^ "\\n")) Extracted.values
+      handle ObtRuntime.Stuck m => print ("OBT_STUCK=" ^ m ^ "\\n");
+    """, timeout=110)
+    lines = out.splitlines()
+    for line in lines:
+        if line.startswith("OBT_EXTRACT_ERROR="):
+            print(f"obelisk extract: {line.split('=', 1)[1]}", file=sys.stderr)
+            return 1
+        if line.startswith("OBT_STUCK="):
+            print(f"obelisk extract: the computation is stuck: {line.split('=', 1)[1]}", file=sys.stderr)
+            return 1
+    if rc != 0 or "OBT_EXTRACTED" not in lines:
+        sys.stderr.write(f"obelisk extract: failed on '{abs_path}':\n{out}\n{err}\n")
+        return 1
+    if output:
+        print(f"[PASS] wrote {out_path}")
+    for line in lines:
+        if line.startswith("OBT_VALUE="):
+            print(line.split("=", 1)[1])
+    return 0
+
+
 def cmd_obt(source: str, target: str) -> int:
     """Write a .nbg file as a theory file (program/mktd3/theories/nbg_to_obt.ML), and check the result by its own rules."""
     if not source.endswith(".nbg") or not target.endswith(".obt"):
@@ -1193,10 +1244,11 @@ def build_arg_parser() -> argparse.ArgumentParser:
 
     for command, help_text in (("inspect", "Show the type and checked normal form of an ODL declaration"),
                                ("interpret", "Interpret a checked numeric ODL entry"),
-                               ("extract", "Write standalone Standard ML for a checked numeric ODL entry")):
+                               ("extract", "Write Standard ML for a checked numeric ODL entry, or for a checked theory file (.obt)")):
         entry_parser = sub.add_parser(command, help=help_text)
-        entry_parser.add_argument("target", help="ODL source file")
-        entry_parser.add_argument("entry", help="Declaration to execute or extract")
+        entry_parser.add_argument("target", help="ODL source file, or for extract a theory file (.obt)")
+        entry_parser.add_argument("entry", nargs="?" if command == "extract" else None,
+                                  help="Declaration to execute or extract; for a theory file, a closed term to compute")
         if command == "extract":
             entry_parser.add_argument("-o", "--output", help="Write SML to this file (default: standard output)")
         if command == "interpret":
@@ -1336,7 +1388,11 @@ def main(argv: Optional[List[str]] = None) -> int:
             show_term=args.show_term,
             as_json=args.json,
         )
+    if args.subcommand == "extract" and args.target.endswith(".obt"):
+        return cmd_extract_obt(args.target, args.entry, args.output)
     if args.subcommand in ("inspect", "interpret", "extract"):
+        if args.entry is None:
+            parser.error("an ODL entry name is required")
         return cmd_odl_entry(args.target, args.entry, args.subcommand,
                              getattr(args, "arguments", ()), getattr(args, "output", None))
     if args.subcommand == "compile":
