@@ -342,9 +342,9 @@ term theorem thm_universe_not_card_less_eq_member :
        (thm_power_not_card_less_eq a (thm_member_is_set a U ha)
          (thm_card_less_eq_transitive (Power a) U a
            (thm_subclass_implies_card_less_eq (Power a) U
-             (thm_trans_member_subset U (Power a) (fst (typed (preuniverse_unfolded U) pre)) (
+             (thm_trans_member_subset U (Power a) (thm_preuniverse_trans U pre) (
                  (typed (Pi (B : Class) (_ : (In B U)) -> (In (Power B) U))
-                   (fst (snd (snd (typed (preuniverse_unfolded U) pre)))))
+                   (thm_preuniverse_powerful U pre))
                  a ha)))
            h)));
 
@@ -390,10 +390,10 @@ term theorem thm_universe_card_less_eq_its_ordinals :
                    (Pi (B : Class) (_ : (Subset B U)) ->
                      (And (Pi (_ : (Not (In B U))) -> (Not (CardLess B U)))
                        (Pi (_ : (Not (CardLess B U))) -> (Not (In B U)))))
-                   (snd (snd (snd (snd (typed (preuniverse_unfolded U) pre))))))
+                   (thm_preuniverse_tight U pre))
                  (BinInter U On)
                  (thm_inter_subset_left U On)))
-             (thm_universe_inter_on_not_member U (fst (typed (preuniverse_unfolded U) pre)))
+             (thm_universe_inter_on_not_member U (thm_preuniverse_trans U pre))
              (typed (CardLess (BinInter U On) U) n)))));
 
 term theorem thm_ordinals_not_card_less_eq_ordinal :
@@ -431,12 +431,10 @@ term theorem thm_set_card_less_eq_some_ordinal :
                              (thm_inter_subset_left U On),
                              (thm_universe_set U (fst hU))))),
                        (thm_universe_inter_on_is_ordinal U
-                         (fst
-                           (typed (preuniverse_unfolded U)
-                             (thm_universe_preuniverse U (fst hU)))))))),
+                         (thm_preuniverse_trans U (thm_universe_preuniverse U (fst hU))))))),
                  (thm_card_less_eq_transitive K U (BinInter U On)
                    (thm_subclass_implies_card_less_eq K U
-                     (thm_trans_member_subset U K (fst (typed (preuniverse_unfolded U) (thm_universe_preuniverse U (fst hU)))) (snd hU)))
+                     (thm_trans_member_subset U K (thm_preuniverse_trans U (thm_universe_preuniverse U (fst hU))) (snd hU)))
                    (thm_universe_card_less_eq_its_ordinals U
                      (thm_universe_preuniverse U (fst hU))))))))));
 
@@ -745,9 +743,7 @@ term theorem thm_cardinality_of_universe :
                                    (thm_inter_subset_left U On),
                                    (thm_universe_set U hu)))),
                              (thm_universe_inter_on_is_ordinal U
-                               (fst
-                                 (typed (preuniverse_unfolded U)
-                                   (thm_universe_preuniverse U hu)))))))
+                               (thm_preuniverse_trans U (thm_universe_preuniverse U hu))))))
                        (thm_universe_card_less_eq_its_ordinals U
                          (thm_universe_preuniverse U hu))) z hz)),
                (fn (hz : (In z (BinInter U On))) =>
@@ -766,7 +762,7 @@ term theorem thm_cardinality_of_universe :
                                                  (false_elim (In z y)
                                                    (thm_universe_not_card_less_eq_member U y
                                                      (thm_universe_preuniverse U hu)
-                                                     (thm_subset_member z U (thm_trans_member_subset U z (fst (typed (preuniverse_unfolded U) (thm_universe_preuniverse U hu))) (fst (typed (And (In z U) (In z On)) hz))) y c4)
+                                                     (thm_subset_member z U (thm_trans_member_subset U z (thm_preuniverse_trans U (thm_universe_preuniverse U hu)) (fst (typed (And (In z U) (In z On)) hz))) y c4)
                                                      le)))))))
                                        (thm_card_bound_on U y hb)
                                        (thm_card_bound_le U y hb)))))) z hz)))))));

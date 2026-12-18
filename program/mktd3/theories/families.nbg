@@ -12,13 +12,31 @@ abbrevFm pigraph_unfolded (F f : Class) :=
       (And (Pi (x : Class) (_ : (In x (Dom F))) -> (Exists Class (fn (y : Class) => (In (DOPair x y) f))))
         (Func f))));
 
+term theorem thm_pigraph_set :
+  (Pi (F f : Class) (_ : (In f (PiGraph F))) -> (Set f))
+  := (fn (F f : Class) (h : (In f (PiGraph F))) => (fst (typed (pigraph_unfolded F f) h)));
+
+term theorem thm_pigraph_pairs :
+  (Pi (F f : Class) (_ : (In f (PiGraph F))) -> (Pi (p : Class) (_ : (In p f)) -> (Exists Class (fn (x : Class) => (Exists Class (fn (y : Class) => (And (Id Class p (DOPair x y)) (And (In x (Dom F)) (In y (ValOf F x))))))))))
+  := (fn (F f : Class) (h : (In f (PiGraph F))) => (fst (snd (typed (pigraph_unfolded F f) h))));
+
+term theorem thm_pigraph_func :
+  (Pi (F f : Class) (_ : (In f (PiGraph F))) -> (Func f))
+  := (fn (F f : Class) (h : (In f (PiGraph F))) => (snd (snd (snd (typed (pigraph_unfolded F f) h)))));
+
+term theorem thm_pigraph_total :
+  (Pi (F f x : Class) (_ : (In f (PiGraph F))) (_ : (In x (Dom F))) ->
+    (Exists Class (fn (y : Class) => (In (DOPair x y) f))))
+  := (fn (F f x : Class) (h : (In f (PiGraph F))) (hx : (In x (Dom F))) =>
+       ((fst (snd (snd (typed (pigraph_unfolded F f) h)))) x hx));
+
 term theorem thm_pigraph_empty_domain :
   (Pi (F : Class) -> (Iff (In EmptySet (PiGraph F)) (Id Class (Dom F) EmptySet)))
   := (fn (F : Class) =>
        (
          (fn (section : (In EmptySet (PiGraph F))) =>
            let val total : (Pi (x : Class) (_ : (In x (Dom F))) -> (Exists Class (fn (x1 : Class) => (In (DOPair x x1) EmptySet)))) =
-             (fst (snd (snd (typed (pigraph_unfolded F EmptySet) section)))) in
+             (fn (x : Class) (hx : (In x (Dom F))) => (thm_pigraph_total F EmptySet x section hx)) in
              (axm_extensionality (Dom F) EmptySet
                (fn (x : Class) =>
                  (
@@ -47,13 +65,7 @@ term theorem thm_pigraph_empty_domain :
 term theorem thm_pigraph_set_func :
   (Pi (F f : Class) (_ : (In f (PiGraph F))) -> (And (Set f) (Func f)))
   := (fn (F f : Class) (h : (In f (PiGraph F))) =>
-       ((fst (typed (pigraph_unfolded F f) h)), (snd (snd (snd (typed (pigraph_unfolded F f) h))))));
-
-term theorem thm_pigraph_total :
-  (Pi (F f x : Class) (_ : (In f (PiGraph F))) (_ : (In x (Dom F))) ->
-    (Exists Class (fn (y : Class) => (In (DOPair x y) f))))
-  := (fn (F f x : Class) (h : (In f (PiGraph F))) (hx : (In x (Dom F))) =>
-       ((fst (snd (snd (typed (pigraph_unfolded F f) h)))) x hx));
+       ((thm_pigraph_set F f h), (thm_pigraph_func F f h)));
 
 term theorem thm_pigraph_intro :
   (Pi (F f : Class) (_ : (Set f)) (_ : (Pi (p : Class) (_ : (In p f)) -> (Exists Class (fn (x : Class) => (Exists Class (fn (y : Class) => (And (Id Class p (DOPair x y)) (And (In x (Dom F)) (In y (ValOf F x)))))))))) (_ : (Pi (x : Class) (_ : (In x (Dom F))) -> (Exists Class (fn (y : Class) => (In (DOPair x y) f))))) (_ : (Func f)) ->
@@ -98,7 +110,7 @@ term theorem thm_pigraph_value :
   (Pi (F f a b : Class) (_ : (In f (PiGraph F))) (_ : (In (DOPair a b) f)) ->
     (And (In a (Dom F)) (In b (ValOf F a))))
   := (fn (F f a b : Class) (h : (In f (PiGraph F))) (hab : (In (DOPair a b) f)) =>
-       ((fst (snd (typed (pigraph_unfolded F f) h))) (DOPair a b) hab
+       ((thm_pigraph_pairs F f h) (DOPair a b) hab
          (And (In a (Dom F)) (In b (ValOf F a)))
          (fn (x1 : Class) (e1 : (Exists Class (fn (x : Class) => (And (Id Class (DOPair a b) (DOPair x1 x)) (And (In x1 (Dom F)) (In x (ValOf F x1))))))) =>
            (e1 (And (In a (Dom F)) (In b (ValOf F a)))
@@ -116,13 +128,13 @@ term theorem thm_pigraph_value :
 term theorem thm_pigraph_sub_pimodel :
   (Pi (F f : Class) (_ : (In f (PiGraph F))) -> (In f (PiModel F)))
   := (fn (F f : Class) (h : (In f (PiGraph F))) =>
-       ((fst (typed (pigraph_unfolded F f) h)),
+       ((thm_pigraph_set F f h),
          (fn (u : Class) (hu : (In u (Dom F))) =>
-           ((fst (snd (snd (typed (pigraph_unfolded F f) h)))) u hu (In (ValOf f u) (ValOf F u))
+           (thm_pigraph_total F f u h hu (In (ValOf f u) (ValOf F u))
              (fn (y : Class) (hy : (In (DOPair u y) f)) =>
                (transport Class (fn (w : Class) => (In w (ValOf F u))) y (ValOf f u)
                  (eq_sym (ValOf f u) y
-                   (thm_value_of_graph_pair f u y (snd (snd (snd (typed (pigraph_unfolded F f) h)))) hy))
+                   (thm_value_of_graph_pair f u y (thm_pigraph_func F f h) hy))
                  (snd (thm_pigraph_value F f u y h hy))))))));
 
 term theorem thm_pigraph_ext :
@@ -133,33 +145,33 @@ term theorem thm_pigraph_ext :
          (fn (p : Class) =>
            (
              (fn (hp : (In p f)) =>
-               ((fst (snd (typed (pigraph_unfolded F f) hf))) p hp (In p g)
+               ((thm_pigraph_pairs F f hf) p hp (In p g)
                  (fn (x : Class) (e1 : (Exists Class (fn (x1 : Class) => (And (Id Class p (DOPair x x1)) (And (In x (Dom F)) (In x1 (ValOf F x))))))) =>
                    (e1 (In p g)
                      (fn (y : Class) (e2 : (And (Id Class p (DOPair x y)) (And (In x (Dom F)) (In y (ValOf F x))))) =>
-                       ((fst (snd (snd (typed (pigraph_unfolded F g) hg)))) x (fst (snd e2)) (In p g)
+                       (thm_pigraph_total F g x hg (fst (snd e2)) (In p g)
                          (fn (y2 : Class) (hy2 : (In (DOPair x y2) g)) =>
                            (transport Class (fn (w : Class) => (In w g)) (DOPair x y2) p
                              (eq_sym p (DOPair x y2)
                                (transport Class (fn (w : Class) => (Id Class p (DOPair x w))) y y2
                                  (eq_trans y (ValOf f x) y2
                                    (eq_sym (ValOf f x) y
-                                     (thm_value_of_graph_pair f x y (snd (snd (snd (typed (pigraph_unfolded F f) hf))))
+                                     (thm_value_of_graph_pair f x y (thm_pigraph_func F f hf)
                                        (transport Class (fn (w : Class) => (In w f)) p (DOPair x y) (fst e2) hp)))
                                    (eq_trans (ValOf f x) (ValOf g x) y2
                                      ((typed (Pi (x : Class) (_ : (In x (Dom g))) -> (Id Class (ValOf f x) (ValOf g x))) hH) x
                                        (typed (In x (Dom g))
                                          ((ex_intro Class (fn (x1 : Class) => (In x x1)) (Dom F) (fst (snd e2))),
                                            (ex_intro Class (fn (x1 : Class) => (In (DOPair x x1) g)) y2 hy2))))
-                                     (thm_value_of_graph_pair g x y2 (snd (snd (snd (typed (pigraph_unfolded F g) hg)))) hy2)))
+                                     (thm_value_of_graph_pair g x y2 (thm_pigraph_func F g hg) hy2)))
                                  (fst e2)))
                              hy2)))))))),
              (fn (hp : (In p g)) =>
-               ((fst (snd (typed (pigraph_unfolded F g) hg))) p hp (In p f)
+               ((thm_pigraph_pairs F g hg) p hp (In p f)
                  (fn (x : Class) (e1 : (Exists Class (fn (x1 : Class) => (And (Id Class p (DOPair x x1)) (And (In x (Dom F)) (In x1 (ValOf F x))))))) =>
                    (e1 (In p f)
                      (fn (y : Class) (e2 : (And (Id Class p (DOPair x y)) (And (In x (Dom F)) (In y (ValOf F x))))) =>
-                       ((fst (snd (snd (typed (pigraph_unfolded F f) hf)))) x (fst (snd e2)) (In p f)
+                       (thm_pigraph_total F f x hf (fst (snd e2)) (In p f)
                          (fn (y2 : Class) (hy2 : (In (DOPair x y2) f)) =>
                            (transport Class (fn (w : Class) => (In w f)) (DOPair x y2) p
                              (eq_sym p (DOPair x y2)
@@ -167,14 +179,14 @@ term theorem thm_pigraph_ext :
                                  (eq_sym y2 y
                                    (eq_trans y2 (ValOf f x) y
                                      (eq_sym (ValOf f x) y2
-                                       (thm_value_of_graph_pair f x y2 (snd (snd (snd (typed (pigraph_unfolded F f) hf)))) hy2))
+                                       (thm_value_of_graph_pair f x y2 (thm_pigraph_func F f hf) hy2))
                                      (eq_trans (ValOf f x) (ValOf g x) y
                                        ((typed (Pi (x : Class) (_ : (In x (Dom g))) -> (Id Class (ValOf f x) (ValOf g x))) hH) x
                                          (typed (In x (Dom g))
                                            ((ex_intro Class (fn (x1 : Class) => (In x x1)) (Dom F) (fst (snd e2))),
                                              (ex_intro Class (fn (x1 : Class) => (In (DOPair x x1) g)) y
                                                (transport Class (fn (w : Class) => (In w g)) p (DOPair x y) (fst e2) hp)))))
-                                       (thm_value_of_graph_pair g x y (snd (snd (snd (typed (pigraph_unfolded F g) hg))))
+                                       (thm_value_of_graph_pair g x y (thm_pigraph_func F g hg)
                                          (transport Class (fn (w : Class) => (In w g)) p (DOPair x y) (fst e2) hp)))))
                                  (fst e2)))
                              hy2))))))))))));

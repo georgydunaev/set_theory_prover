@@ -67,51 +67,11 @@ term theorem thm_indexed_union_closed_elim :
          closed));
 
 term theorem thm_inter_assoc :
-  (Pi (A B C : Class) -> (Id Class (BinInter (BinInter A B) C) (BinInter A (BinInter B C))))
-  := (fn (A B C : Class) =>
-       (axm_extensionality (BinInter (BinInter A B) C) (BinInter A (BinInter B C))
-         (fn (z : Class) =>
-           (
-             (fn (h : (In z (BinInter (BinInter A B) C))) =>
-               ((snd (def_binary_inter A (BinInter B C) z))
-                 ((fst ((fst (def_binary_inter A B z)) (fst ((fst (def_binary_inter (BinInter A B) C z)) h)))),
-                   ((snd (def_binary_inter B C z))
-                     ((snd ((fst (def_binary_inter A B z)) (fst ((fst (def_binary_inter (BinInter A B) C z)) h)))),
-                       (snd ((fst (def_binary_inter (BinInter A B) C z)) h))))))),
-             (fn (h : (In z (BinInter A (BinInter B C)))) =>
-               ((snd (def_binary_inter (BinInter A B) C z))
-                 (
-                   ((snd (def_binary_inter A B z))
-                     ((fst ((fst (def_binary_inter A (BinInter B C) z)) h)),
-                       (fst ((fst (def_binary_inter B C z)) (snd ((fst (def_binary_inter A (BinInter B C) z)) h)))))),
-                   (snd ((fst (def_binary_inter B C z)) (snd ((fst (def_binary_inter A (BinInter B C) z)) h)))))))))));
+  (Pi (A B C : Class) -> (Id Class (BinInter (BinInter A B) C) (BinInter A (BinInter B C)))) by classEquation 3;
 
 term theorem thm_union_distrib_inter :
   (Pi (A B C : Class) ->
-    (Id Class (BinUnion A (BinInter B C)) (BinInter (BinUnion A B) (BinUnion A C))))
-  := (fn (A B C : Class) =>
-       (axm_extensionality (BinUnion A (BinInter B C)) (BinInter (BinUnion A B) (BinUnion A C))
-         (fn (z : Class) =>
-           (
-             (fn (h : (In z (BinUnion A (BinInter B C)))) =>
-               (or_elim (In z A) (In z (BinInter B C)) ((fst (def_binary_union A (BinInter B C) z)) h) (In z (BinInter (BinUnion A B) (BinUnion A C))) (fn (hx : (In z A)) =>
-                   ((snd (def_binary_inter (BinUnion A B) (BinUnion A C) z))
-                     (((snd (def_binary_union A B z)) (or_inl (In z A) (In z B) hx)),
-                       ((snd (def_binary_union A C z)) (or_inl (In z A) (In z C) hx))))) (fn (hy : (In z (BinInter B C))) =>
-                   ((snd (def_binary_inter (BinUnion A B) (BinUnion A C) z))
-                     (
-                       ((snd (def_binary_union A B z))
-                         (or_inr (In z A) (In z B) (fst ((fst (def_binary_inter B C z)) hy)))),
-                       ((snd (def_binary_union A C z))
-                         (or_inr (In z A) (In z C) (snd ((fst (def_binary_inter B C z)) hy))))))))),
-             (fn (h : (In z (BinInter (BinUnion A B) (BinUnion A C)))) =>
-               (or_elim (In z A) (In z B) ((fst (def_binary_union A B z)) (fst ((fst (def_binary_inter (BinUnion A B) (BinUnion A C) z)) h))) (In z (BinUnion A (BinInter B C))) (fn (hx : (In z A)) =>
-                   ((snd (def_binary_union A (BinInter B C) z)) (or_inl (In z A) (In z (BinInter B C)) hx))) (fn (hy : (In z B)) =>
-                   let val hb : (In z B) = hy in
-                     (or_elim (In z A) (In z C) ((fst (def_binary_union A C z)) (snd ((fst (def_binary_inter (BinUnion A B) (BinUnion A C) z)) h))) (In z (BinUnion A (BinInter B C))) (fn (hx : (In z A)) =>
-                         ((snd (def_binary_union A (BinInter B C) z)) (or_inl (In z A) (In z (BinInter B C)) hx))) (fn (hy : (In z C)) =>
-                         ((snd (def_binary_union A (BinInter B C) z))
-                           (or_inr (In z A) (In z (BinInter B C)) ((snd (def_binary_inter B C z)) (hb, hy)))))) end)))))));
+    (Id Class (BinUnion A (BinInter B C)) (BinInter (BinUnion A B) (BinUnion A C)))) by classEquation 3;
 
 term theorem thm_dunaev_pair_fst_snd_eq :
   (Pi (a b c d : Class) (_ : (Id Class (DOPair a b) (DOPair c d))) ->

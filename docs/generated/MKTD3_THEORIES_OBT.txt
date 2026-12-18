@@ -72,7 +72,7 @@ Abbreviations, accepted (61)
   abbrevFm shrink_case
   abbrevFm shrink_relation
 
-Proved (391)
+Proved (399)
 
   thm_a01
   thm_a02
@@ -273,9 +273,12 @@ Proved (391)
   thm_and_right_impl
   thm_impl_and_intro_then_rule
   thm_modus_ponens_and
+  thm_pigraph_set
+  thm_pigraph_pairs
+  thm_pigraph_func
+  thm_pigraph_total
   thm_pigraph_empty_domain
   thm_pigraph_set_func
-  thm_pigraph_total
   thm_pigraph_intro
   thm_value_of_graph_pair
   thm_pigraph_value
@@ -310,6 +313,11 @@ Proved (391)
   thm_natws_induction
   thm_listws_induction
   thm_treews_induction
+  thm_preuniverse_trans
+  thm_preuniverse_hereditary
+  thm_preuniverse_powerful
+  thm_preuniverse_pairful
+  thm_preuniverse_tight
   def_class_function
   def_identity_class_function
   def_indexed_union_closed

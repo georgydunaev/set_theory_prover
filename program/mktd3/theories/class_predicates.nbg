@@ -17,6 +17,26 @@ abbrevFm injective_unfolded (f : Class) :=
 abbrevFm preuniverse_unfolded (U : Class) :=
   (And (Trans U) (And (Hereditary U) (And (Powerful U) (And (Pairful U) (Tight U)))));
 
+term theorem thm_preuniverse_trans :
+  (Pi (U : Class) (_ : (ClassPreuniverse U)) -> (Trans U))
+  := (fn (U : Class) (p : (ClassPreuniverse U)) => (fst (typed (preuniverse_unfolded U) p)));
+
+term theorem thm_preuniverse_hereditary :
+  (Pi (U : Class) (_ : (ClassPreuniverse U)) -> (Hereditary U))
+  := (fn (U : Class) (p : (ClassPreuniverse U)) => (fst (snd (typed (preuniverse_unfolded U) p))));
+
+term theorem thm_preuniverse_powerful :
+  (Pi (U : Class) (_ : (ClassPreuniverse U)) -> (Powerful U))
+  := (fn (U : Class) (p : (ClassPreuniverse U)) => (fst (snd (snd (typed (preuniverse_unfolded U) p)))));
+
+term theorem thm_preuniverse_pairful :
+  (Pi (U : Class) (_ : (ClassPreuniverse U)) -> (Pairful U))
+  := (fn (U : Class) (p : (ClassPreuniverse U)) => (fst (snd (snd (snd (typed (preuniverse_unfolded U) p))))));
+
+term theorem thm_preuniverse_tight :
+  (Pi (U : Class) (_ : (ClassPreuniverse U)) -> (Tight U))
+  := (fn (U : Class) (p : (ClassPreuniverse U)) => (snd (snd (snd (snd (typed (preuniverse_unfolded U) p))))));
+
 term theorem def_class_function :
   (Pi (F : Class) -> (Iff (ClassFunction F) (ClassMap F (Dom F) V)))
   := (fn (F : Class) => (def_iff (ClassFunction F)));
@@ -70,7 +90,7 @@ term theorem thm_class_preuniverse_pair_closed :
   (Pi (U : Class) (_ : (ClassPreuniverse U)) (x y : Class) (_ : (And (In x U) (In y U))) ->
     (In (UPair x y) U))
   := (fn (U : Class) (pre : (ClassPreuniverse U)) =>
-       (fst (snd (snd (snd (typed (preuniverse_unfolded U) pre))))));
+       (thm_preuniverse_pairful U pre));
 
 term theorem thm_empty_limit_ordinal :
   (LimitOrd EmptySet)
