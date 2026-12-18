@@ -4,6 +4,7 @@
       theory MKTD3;
       use "file.nbg";
       section "Name";   subsection "Name";
+      abbreviation NAME (x y : TERM) (z : TERM) := TERM;
       constant NAME : TERM;
       term theorem NAME : TERM := TERM;
       term theorem NAME : TERM by TACTIC DEPTH;
@@ -128,7 +129,7 @@ struct
 
   (* [WHY] A statement or proof may leave out its outermost parentheses, as in
      Pi (A : Class) -> T; tokens that are more than one term are read as if in parentheses. *)
-  fun readTermTokens (file : string) (what : string) (toks : TheoryReader.Token vector) : Term =
+  fun parenthesise (toks : TheoryReader.Token vector) : TheoryReader.Token vector =
     let
       val n = Vector.length toks
       fun items i depth count =
@@ -138,14 +139,128 @@ struct
               TheoryReader.LPar => items (i + 1) (depth + 1) (if depth = 0 then count + 1 else count)
             | TheoryReader.RPar => items (i + 1) (depth - 1) count
             | _ => items (i + 1) depth (if depth = 0 then count + 1 else count)
-      val whole =
-        if items 0 0 0 > 1
-        then Vector.concat [Vector.fromList [TheoryReader.LPar], toks, Vector.fromList [TheoryReader.RPar]]
-        else toks
     in
-      TheoryReader.readTokens whole
-      handle TheoryReader.TheoryReadError m => fail file (what ^ ": " ^ m)
+      if items 0 0 0 > 1
+      then Vector.concat [Vector.fromList [TheoryReader.LPar], toks, Vector.fromList [TheoryReader.RPar]]
+      else toks
     end
+
+  fun readTermTokens (file : string) (what : string) (toks : TheoryReader.Token vector) : Term =
+    TheoryReader.readTokens (parenthesise toks)
+    handle TheoryReader.TheoryReadError m => fail file (what ^ ": " ^ m)
+
+  (* ---- Abbreviations ---- *)
+
+  (* name, parameters, body with the parameters free; the body is already expanded *)
+  type Abbreviation = string * string list * Term
+
+  fun spine (App (f, a)) args = spine f (a :: args)
+    | spine h args = (h, args)
+
+  fun applyAll f args = List.foldl (fn (a, g) => App (g, a)) f args
+
+  (* [WHY] Hereditary instantiation: a parameter given a family fn (x : A) => phi and applied in the
+     body, as (P t), becomes phi with t for x, so expansion leaves no redex that the SML helpers
+     never built. Binders of the body are renamed only where they would capture a free variable
+     of an argument, so the result is the term the SML helper builds. *)
+  fun instantiate (env : (string * Term) list) (t : Term) : Term =
+    let
+      val argFree = List.concat (List.map (fn (_, a) => DependentEval.freeVars a) env)
+      fun lookup x = Option.map #2 (List.find (fn (y, _) => y = x) env)
+      fun beta (Lam (y, _, b)) (e :: es) = beta (DependentEval.subst y e b) es
+        | beta f es = applyAll f es
+      (* the body of a binder of y: y hides a parameter of its name, and is renamed if it would
+         capture a free variable of an argument *)
+      fun under y body (k : string * Term -> Term) : Term =
+        let
+          val env' = List.filter (fn (x, _) => x <> y) env
+        in
+          if List.exists (fn v => v = y) argFree then
+            let val y' = DependentEval.fresh y (argFree @ DependentEval.freeVars body)
+            in k (y', instantiate env' (DependentEval.subst y (Var y') body)) end
+          else k (y, instantiate env' body)
+        end
+      fun f (u : Term) : Term option =
+        case u of
+            Var x => lookup x
+          | App _ =>
+              (case spine u [] of
+                   (Var x, args) =>
+                     (case lookup x of
+                          SOME a => SOME (beta a (List.map go args))
+                        | NONE => NONE)
+                 | _ => NONE)
+          | Pi (y, a, b) => SOME (under y b (fn (y', b') => Pi (y', go a, b')))
+          | Sigma (y, a, b) => SOME (under y b (fn (y', b') => Sigma (y', go a, b')))
+          | Lam (y, a, b) => SOME (under y b (fn (y', b') => Lam (y', go a, b')))
+          | Let (y, ty, e1, e2) => SOME (under y e2 (fn (y', e2') => Let (y', go ty, go e1, e2')))
+          | _ => NONE
+      and go u = DependentSyntax.mapTerm f u
+    in if List.null env then t else go t end
+
+  (* Every use of an abbreviation replaced by its body; a use gives at least its parameters. *)
+  fun expand (file : string) (abbrevs : Abbreviation list) (t : Term) : Term =
+    let
+      fun find c = List.find (fn (n, _, _) => n = c) abbrevs
+      fun f (u : Term) : Term option =
+        case spine u [] of
+            (Const c, args) =>
+              (case find c of
+                   NONE => NONE
+                 | SOME (_, params, body) =>
+                     let
+                       val k = List.length params
+                       val args' = List.map go args
+                     in
+                       if List.length args' < k then
+                         fail file ("the abbreviation " ^ c ^ " takes " ^ Int.toString k ^ " arguments")
+                       else
+                         SOME (applyAll (instantiate (ListPair.zip (params, List.take (args', k))) body)
+                                        (List.drop (args', k)))
+                     end)
+          | _ => NONE
+      and go u = DependentSyntax.mapTerm f u
+    in go t end
+
+  (* NAME (x y : A) (z : B) := TERM, or NAME := TERM. The body is read as fn (x y : A) (z : B) => TERM,
+     so that the parameters are variables, and the binders are taken off again. *)
+  fun readAbbreviation (file : string) (abbrevs : Abbreviation list) (text : string) : Abbreviation =
+    let
+      val toks = TheoryReader.tokenize text
+        handle TheoryReader.TheoryReadError m => fail file ("abbreviation: " ^ m)
+      val n = Vector.length toks
+      val name = case (if n > 0 then SOME (Vector.sub (toks, 0)) else NONE) of
+                     SOME (TheoryReader.Word w) => w
+                   | _ => fail file "an abbreviation begins with its name"
+      val _ = if List.exists (fn (m, _, _) => m = name) abbrevs
+              then fail file ("the abbreviation " ^ name ^ " is defined twice") else ()
+      fun assignAt i = if i >= n then fail file (name ^ ": expected ':='")
+                       else if Vector.sub (toks, i) = TheoryReader.Assign then i else assignAt (i + 1)
+      val a = assignAt 1
+      fun slice i j = VectorSlice.vector (VectorSlice.slice (toks, i, SOME (j - i)))
+      val groups = slice 1 a
+      val body = slice (a + 1) n
+      (* the names of the groups: the words after an outermost "(" up to its ":" *)
+      fun names i depth inNames acc =
+        if i >= Vector.length groups then List.rev acc
+        else case Vector.sub (groups, i) of
+                 TheoryReader.LPar => names (i + 1) (depth + 1) (depth = 0) acc
+               | TheoryReader.RPar => names (i + 1) (depth - 1) false acc
+               | TheoryReader.Colon => names (i + 1) depth false acc
+               | TheoryReader.Word w => names (i + 1) depth inNames (if inNames andalso depth = 1 then w :: acc else acc)
+               | _ => names (i + 1) depth false acc
+      val params = names 0 0 false []
+      val term =
+        if List.null params then readTermTokens file name body
+        else
+          readTermTokens file name
+            (Vector.concat [Vector.fromList [TheoryReader.LPar, TheoryReader.Word "fn"], groups,
+                            Vector.fromList [TheoryReader.DArrow], parenthesise body,
+                            Vector.fromList [TheoryReader.RPar]])
+      fun peel 0 t = t
+        | peel k (Lam (_, _, b)) = peel (k - 1) b
+        | peel _ _ = fail file (name ^ ": malformed parameters")
+    in (name, params, expand file abbrevs (peel (List.length params) term)) end
 
   fun dirOf (path : string) : string =
     case List.rev (String.fields (fn c => c = #"/") path) of
@@ -161,6 +276,7 @@ struct
   fun readEntries (path : string) : Entry list =
     let
       val seen = ref ([] : string list)
+      val abbrevs = ref ([] : Abbreviation list)
       fun file (p : string) (including : string list) : Entry list =
         if List.exists (fn q => q = p) including then raise TermLayerError ("'use' makes a cycle at " ^ p)
         else if List.exists (fn q => q = p) (!seen) then []
@@ -175,9 +291,10 @@ struct
                 | ("use", q) => file (dirOf p ^ quoted p q) (p :: including)
                 | ("section", q) => [Section (1, quoted p q)]
                 | ("subsection", q) => [Section (2, quoted p q)]
+                | ("abbreviation", rest) => (abbrevs := readAbbreviation p (!abbrevs) rest :: !abbrevs; [])
                 | ("constant", rest) =>
                     let val (n, t) = nameAndRest p rest
-                    in [Constant (n, readTermTokens p n (TheoryReader.tokenize t handle TheoryReader.TheoryReadError m => fail p (n ^ ": " ^ m)))] end
+                    in [Constant (n, expand p (!abbrevs) (readTermTokens p n (TheoryReader.tokenize t handle TheoryReader.TheoryReadError m => fail p (n ^ ": " ^ m))))] end
                 | ("term", rest) =>
                     (case firstWord rest of
                          ("theorem", rest2) =>
@@ -186,10 +303,10 @@ struct
                              val toks = TheoryReader.tokenize body
                                handle TheoryReader.TheoryReadError m => fail p (n ^ ": " ^ m)
                              val (stToks, how) = splitProof p toks
-                             val st = readTermTokens p n stToks
+                             val st = expand p (!abbrevs) (readTermTokens p n stToks)
                              val pr =
                                case how of
-                                   ProofTokens prToks => readTermTokens p (n ^ " (proof)") prToks
+                                   ProofTokens prToks => expand p (!abbrevs) (readTermTokens p (n ^ " (proof)") prToks)
                                  | ByTactic (t, depth) => runTactic p n t depth st
                            in [Theorem { name = n, statement = st, proof = pr, file = p }] end
                        | _ => fail p ("expected 'term theorem', got: term " ^ rest))

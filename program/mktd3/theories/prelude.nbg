@@ -1,0 +1,20 @@
+theory MKTD3;
+# Notations and proof abbreviations shared by the .nbg files of the MKTD3 library. Each one is
+# replaced by its body before the kernel checks anything (nbg_term_layer.ML.dev.md); the types of
+# the parameters are read for the reader of the file, and the kernel checks every expansion.
+
+# Logic: implication and conjunction are function and pair types; Exists is impredicative.
+abbreviation Impl (A B : Prop) := Pi (_ : A) -> B;
+abbreviation And (A B : Prop) := Sigma (_ : A) * B;
+abbreviation Not (A : Prop) := Pi (_ : A) -> False;
+abbreviation Exists (S : LargeType 0) (P : (Pi (_ : S) -> Prop)) :=
+  Pi (C : Prop) -> (Pi (_ : (Pi (x : S) -> (Pi (_ : (P x)) -> C))) -> C);
+
+# A definition read in both directions: each side is the other, as the kernel unfolds it.
+abbreviation DefIff (L R : Prop) :=
+  ((fn (h : L) => let val res : R = h in res end), (fn (h : R) => let val res : L = h in res end));
+
+# Leibniz's law for classes, by transport.
+abbreviation eq_subst :=
+  fn (P : (Pi (_ : Class) -> Prop)) (x y : Class) (h : (Id Class x y)) (px : (P x)) =>
+    (transport Class P x y h px);
