@@ -1,0 +1,107 @@
+theory MKTD3;
+use "definitions.nbg";
+
+section "Small types and the definitional records of the class predicates";
+
+term theorem def_class_function :
+  (Pi (F : Class) -> (Iff (ClassFunction F) (ClassMap F (Dom F) V)))
+  := (fn (F : Class) => (DefIff (ClassFunction F) (ClassMap F (Dom F) V)));
+term theorem def_identity_class_function :
+  (Id Class IdentityClassFunction (Kappa (fn (p : Class) => (Exists Class (fn (x : Class) => (And (In x V) (Id Class p (DOPair x x))))))))
+  := (refl IdentityClassFunction);
+term theorem def_indexed_union_closed :
+  (Pi (U : Class) -> (Iff (IndexedUnionClosed U) (Pi (D F : Class) (_ : (And (In D U) (And (ClassFunction F) (And (Subset D (Dom F)) (Subset (Image F D) U))))) -> (In (Union (Image F D)) U))))
+  := (fn (U : Class) => (DefIff (IndexedUnionClosed U) (Pi (D F : Class) (_ : (And (In D U) (And (ClassFunction F) (And (Subset D (Dom F)) (Subset (Image F D) U))))) -> (In (Union (Image F D)) U))));
+term theorem def_family_equality_over :
+  (Pi (F G A : Class) -> (Iff (FamEqOver F G A) (Pi (x : Class) (_ : (In x A)) -> (Id Class (ValOf F x) (ValOf G x)))))
+  := (fn (F G A : Class) => (DefIff (FamEqOver F G A) (Pi (x : Class) (_ : (In x A)) -> (Id Class (ValOf F x) (ValOf G x)))));
+term theorem def_family_membership_over :
+  (Pi (F G A : Class) -> (Iff (FamInOver F G A) (Pi (x : Class) (_ : (In x A)) -> (In (ValOf F x) (ValOf G x)))))
+  := (fn (F G A : Class) => (DefIff (FamInOver F G A) (Pi (x : Class) (_ : (In x A)) -> (In (ValOf F x) (ValOf G x)))));
+term theorem def_family_equality :
+  (Pi (F G : Class) -> (Iff (FamEq F G) (FamEqOver F G (Dom G))))
+  := (fn (F G : Class) => (DefIff (FamEq F G) (FamEqOver F G (Dom G))));
+term theorem def_family_membership :
+  (Pi (F G : Class) -> (Iff (FamIn F G) (FamInOver F G (Dom G))))
+  := (fn (F G : Class) => (DefIff (FamIn F G) (FamInOver F G (Dom G))));
+term theorem def_pointwise_product :
+  (Pi (F f : Class) -> (Iff (In f (PiModel F)) (And (Set f) (FamIn f F))))
+  := (fn (F f : Class) => (DefIff (In f (PiModel F)) (And (Set f) (FamIn f F))));
+term theorem def_relational_image :
+  (Pi (F A : Class) -> (Id Class (Image F A) (Kappa (fn (y : Class) => (Exists Class (fn (x : Class) => (And (In x A) (Id Class (ValOf F x) y))))))))
+  := (fn (F A : Class) => (refl (Image F A)));
+term theorem thm_class_preuniverse_pair_closed :
+  (Pi (U : Class) (_ : (ClassPreuniverse U)) (x y : Class) (_ : (And (In x U) (In y U))) -> (In (UPair x y) U))
+  := (fn (U : Class) (pre : (ClassPreuniverse U)) => (fst (snd (snd (snd let val p% : (And (Trans U) (And (Hereditary U) (And (Powerful U) (And (Pairful U) (Tight U))))) = pre in p% end)))));
+term theorem thm_empty_limit_ordinal :
+  (LimitOrd EmptySet)
+  := (pst_empty_ord, (fn (b : Class) (hb : (In b EmptySet)) => (false_elim (In (SuccOrd b) EmptySet) (pst_empty_no_elements b hb))));
+term theorem thm_omega_nonempty_limit_ordinal :
+  (NonemptyLimitOrd omega)
+  := ((thm_ord_omega, (snd (pst_ind_elim omega thm_omega_ind))), (fn (equal : (Id Class omega EmptySet)) => (pst_empty_no_elements EmptySet (transport Class (fn (c : Class) => (In EmptySet c)) omega EmptySet equal (fst (pst_ind_elim omega thm_omega_ind))))));
+term theorem thm_omega_not_class_preuniverse :
+  (Not (ClassPreuniverse omega))
+  := (fn (pre : (ClassPreuniverse omega)) => (pst_empty_no_elements EmptySet (transport Class (fn (c : Class) => (In EmptySet c)) (SuccOrd EmptySet) EmptySet (eq_sym EmptySet (SuccOrd EmptySet) (let val asT : (Pi (C : Prop) (_ : (Pi (_ : (Id Class EmptySet (SuccOrd EmptySet))) -> C)) (_ : (Pi (_ : (Id Class EmptySet (SuccOrd EmptySet))) -> C)) -> C) = (snd ((fst (def_upair (SuccOrd EmptySet) (SuccOrd EmptySet) EmptySet)) ((fst (def_subclass (SuccOrd EmptySet) (UPair (SuccOrd EmptySet) (SuccOrd EmptySet)))) (let val p% : (Pi (b : Class) (_ : (In b (UPair (SuccOrd EmptySet) (SuccOrd EmptySet)))) -> (Subset b (UPair (SuccOrd EmptySet) (SuccOrd EmptySet)))) = ((snd ((fst (def_ord omega)) thm_ord_omega)) (UPair (SuccOrd EmptySet) (SuccOrd EmptySet)) (let val p% : (Pi (x y : Class) (_ : (And (In x omega) (In y omega))) -> (In (UPair x y) omega)) = (thm_class_preuniverse_pair_closed omega pre) in p% end (SuccOrd EmptySet) (SuccOrd EmptySet) (((snd (pst_ind_elim omega thm_omega_ind)) EmptySet (fst (pst_ind_elim omega thm_omega_ind))), ((snd (pst_ind_elim omega thm_omega_ind)) EmptySet (fst (pst_ind_elim omega thm_omega_ind)))))) in p% end (SuccOrd EmptySet) (thm_upair_left_in (SuccOrd EmptySet) (SuccOrd EmptySet) (fn (C : Prop) (k : (Pi (A : Class) (_ : (In (SuccOrd EmptySet) A)) -> C)) => (k omega ((snd (pst_ind_elim omega thm_omega_ind)) EmptySet (fst (pst_ind_elim omega thm_omega_ind))))))) EmptySet ((fst (def_subclass (Singleton EmptySet) (SuccOrd EmptySet))) (thm_union_subset_right EmptySet (Singleton EmptySet)) EmptySet (thm_singleton_self_in EmptySet pst_empty_set))))) in asT end (Id Class EmptySet (SuccOrd EmptySet)) (fn (h : (Id Class EmptySet (SuccOrd EmptySet))) => h) (fn (h : (Id Class EmptySet (SuccOrd EmptySet))) => h))) ((fst (def_subclass (Singleton EmptySet) (SuccOrd EmptySet))) (thm_union_subset_right EmptySet (Singleton EmptySet)) EmptySet (thm_singleton_self_in EmptySet pst_empty_set)))));
+term theorem def_class_preuniverse :
+  (Pi (U : Class) -> (Iff (ClassPreuniverse U) (And (Trans U) (And (Hereditary U) (And (Powerful U) (And (Pairful U) (Tight U)))))))
+  := (fn (U : Class) => (DefIff (ClassPreuniverse U) (And (Trans U) (And (Hereditary U) (And (Powerful U) (And (Pairful U) (Tight U)))))));
+term theorem def_limit_ordinal :
+  (Pi (U : Class) -> (Iff (LimitOrd U) (And (Ord U) (Pi (b : Class) (_ : (In b U)) -> (In (SuccOrd b) U)))))
+  := (fn (U : Class) => (DefIff (LimitOrd U) (And (Ord U) (Pi (b : Class) (_ : (In b U)) -> (In (SuccOrd b) U)))));
+term theorem def_nonempty_limit_ordinal_class :
+  (Pi (U : Class) -> (Iff (NonemptyLimitOrd U) (And (LimitOrd U) (Not (Id Class U EmptySet)))))
+  := (fn (U : Class) => (DefIff (NonemptyLimitOrd U) (And (LimitOrd U) (Not (Id Class U EmptySet)))));
+term theorem def_class_universe :
+  (Pi (U : Class) -> (Iff (ClassUniverse U) (And (In omega U) (ClassPreuniverse U))))
+  := (fn (U : Class) => (DefIff (ClassUniverse U) (And (In omega U) (ClassPreuniverse U))));
+term theorem def_universe :
+  (Pi (U : Class) -> (Iff (Universe U) (And (ClassUniverse U) (Set U))))
+  := (fn (U : Class) => (DefIff (Universe U) (And (ClassUniverse U) (Set U))));
+term theorem def_set1 :
+  (Id Class set1 (Singleton EmptySet))
+  := (refl set1);
+term theorem def_set2 :
+  (Id Class set2 (UPair EmptySet set1))
+  := (refl set2);
+term theorem def_tagged_element :
+  (Pi (a n : Class) -> (Id Class (TaggedElement a n) (UPair (Singleton (Singleton (Singleton a))) n)))
+  := (fn (a n : Class) => (refl (TaggedElement a n)));
+term theorem def_mark :
+  (Pi (A n : Class) -> (Id Class (Mark A n) (BinUnion (Singleton (UPair EmptySet n)) (Kappa (fn (z : Class) => (Exists Class (fn (a : Class) => (And (In a A) (Id Class z (TaggedElement a n))))))))))
+  := (fn (A n : Class) => (refl (Mark A n)));
+term theorem def_tagged_projection :
+  (Pi (s L : Class) -> (Id Class (pr s L) (Kappa (fn (a : Class) => (In (TaggedElement a s) L)))))
+  := (fn (s L : Class) => (refl (pr s L)));
+term theorem def_first_projection :
+  (Pi (L : Class) -> (Id Class (DunaevPr1 L) (pr set1 L)))
+  := (fn (L : Class) => (refl (DunaevPr1 L)));
+term theorem def_second_projection :
+  (Pi (L : Class) -> (Id Class (DunaevPr2 L) (pr set2 L)))
+  := (fn (L : Class) => (refl (DunaevPr2 L)));
+term theorem def_class_map :
+  (Pi (F A B : Class) -> (Iff (ClassMap F A B) (And (Func F) (And (Pi (p : Class) (_ : (In p F)) -> (Exists Class (fn (x : Class) => (And (In x A) (Exists Class (fn (y : Class) => (And (In y B) (Id Class p (DOPair x y))))))))) (Pi (x : Class) (_ : (In x A)) -> (Exists Class (fn (y : Class) => (And (In y B) (In (DOPair x y) F)))))))))
+  := (fn (F A B : Class) => (DefIff (ClassMap F A B) (And (Func F) (And (Pi (p : Class) (_ : (In p F)) -> (Exists Class (fn (x : Class) => (And (In x A) (Exists Class (fn (y : Class) => (And (In y B) (Id Class p (DOPair x y))))))))) (Pi (x : Class) (_ : (In x A)) -> (Exists Class (fn (y : Class) => (And (In y B) (In (DOPair x y) F)))))))));
+term theorem def_at_most_one :
+  (Pi (P : (Pi (_ : Class) -> Prop)) -> (Iff (AtMostOne P) (Pi (x u : Class) (_ : (P x)) (_ : (P u)) -> (Id Class x u))))
+  := (fn (P : (Pi (_ : Class) -> Prop)) => (DefIff (AtMostOne P) (Pi (x u : Class) (_ : (P x)) (_ : (P u)) -> (Id Class x u))));
+term theorem def_injective :
+  (Pi (F : Class) -> (Iff (Injective F) (Pi (y : Class) -> (AtMostOne (fn (x : Class) => (In (DOPair x y) F))))))
+  := (fn (F : Class) => (DefIff (Injective F) (Pi (y : Class) -> (AtMostOne (fn (x : Class) => (In (DOPair x y) F))))));
+term theorem def_class_injection :
+  (Pi (F : Class) -> (Iff (ClassInjection F) (And (ClassFunction F) (Injective F))))
+  := (fn (F : Class) => (DefIff (ClassInjection F) (And (ClassFunction F) (Injective F))));
+term theorem def_card_less_eq :
+  (Pi (A B : Class) -> (Iff (CardLessEq A B) (Exists Class (fn (G : Class) => (And (ClassMap G A B) (Injective G))))))
+  := (fn (A B : Class) => (DefIff (CardLessEq A B) (Exists Class (fn (G : Class) => (And (ClassMap G A B) (Injective G))))));
+term theorem def_or :
+  (Pi (A B : Prop) -> (Iff (Or A B) (Pi (C : Prop) (_ : (Pi (_ : A) -> C)) (_ : (Pi (_ : B) -> C)) -> C)))
+  := (fn (A B : Prop) => (DefIff (Or A B) (Pi (C : Prop) (_ : (Pi (_ : A) -> C)) (_ : (Pi (_ : B) -> C)) -> C)));
+term theorem def_complement :
+  (Pi (A : Class) -> (Id Class (Complement A) (Kappa (fn (c : Class) => (Not (In c A))))))
+  := (fn (A : Class) => (refl (Complement A)));
+term theorem def_difference :
+  (Pi (A B : Class) -> (Id Class (Difference A B) (Kappa (fn (d : Class) => (And (In d A) (Not (In d B)))))))
+  := (fn (A B : Class) => (refl (Difference A B)));
+term theorem def_rel_converse :
+  (Pi (R : Class) -> (Id Class (RelConverse R) (Kappa (fn (p : Class) => (Exists Class (fn (x : Class) => (Exists Class (fn (y : Class) => (And (Id Class p (DOPair x y)) (In (DOPair y x) R))))))))))
+  := (fn (R : Class) => (refl (RelConverse R)));

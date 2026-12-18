@@ -1,0 +1,152 @@
+theory MKTD3;
+use "recursion.nbg";
+
+section "Propositional and predicate logic";
+
+term theorem thm_not_and_to_impl_not :
+  (Pi (p1 p2 : Prop) (_ : (Not (And p1 p2))) (_ : p1) -> (Not p2))
+  := (fn (p1 p2 : Prop) (hExcl : (Not (And p1 p2))) (h1 : p1) (h2 : p2) => (hExcl (h1, h2)));
+term theorem thm_and_modus_ponens_exists :
+  (Pi (p1 : Prop) (p2 : (Pi (_ : Class) -> Prop)) (_ : (And p1 (Pi (_ : p1) -> (Exists Class (fn (s : Class) => (p2 s)))))) -> (Exists Class (fn (s : Class) => (p2 s))))
+  := (fn (p1 : Prop) (p2 : (Pi (_ : Class) -> Prop)) (h : (And p1 (Pi (_ : p1) -> (Exists Class (fn (s : Class) => (p2 s)))))) => ((snd h) (fst h)));
+term theorem thm_forall_impl_apply :
+  (Pi (p1 p2 : (Pi (_ : Class) -> Prop)) (g : Class) (_ : (And (Pi (x : Class) (_ : (p1 x)) -> (p2 x)) (p1 g))) -> (p2 g))
+  := (fn (p1 p2 : (Pi (_ : Class) -> Prop)) (g : Class) (hBorel : (And (Pi (x : Class) (_ : (p1 x)) -> (p2 x)) (p1 g))) => ((fst hBorel) g (snd hBorel)));
+term theorem thm_binary_rule_apply :
+  (Pi (p1 : (Pi (_ : Class) -> Prop)) (p2 : (Pi (_ : Class) (_ : Class) -> Prop)) (T0 P : Class) (_ : (And (And (p1 T0) (p1 P)) (Pi (A B : Class) (_ : (And (p1 A) (p1 B))) -> (p2 A B)))) -> (p2 T0 P))
+  := (fn (p1 : (Pi (_ : Class) -> Prop)) (p2 : (Pi (_ : Class) (_ : Class) -> Prop)) (T0 P : Class) (hDP : (And (And (p1 T0) (p1 P)) (Pi (A B : Class) (_ : (And (p1 A) (p1 B))) -> (p2 A B)))) => ((snd hDP) T0 P (fst hDP)));
+term theorem thm_and_modus_ponens :
+  (Pi (p1 p2 : Prop) (_ : (And p1 (Pi (_ : p1) -> p2))) -> p2)
+  := (fn (p1 p2 : Prop) (hYon : (And p1 (Pi (_ : p1) -> p2))) => ((snd hYon) (fst hYon)));
+term theorem thm_and_impl_carry :
+  (Pi (p1 p2 p3 : Prop) (_ : (And p1 (Pi (_ : p2) -> p3))) (_ : p2) -> (And p1 p3))
+  := (fn (p1 p2 p3 : Prop) (hKan : (And p1 (Pi (_ : p2) -> p3))) (hSubG : p2) => ((fst hKan), ((snd hKan) hSubG)));
+term theorem thm_or_and_distrib_right :
+  (Pi (p1 p2 p3 : Prop) (_ : (And (Or p1 p2) p3)) -> (Or (And p1 p3) (And p2 p3)))
+  := (fn (p1 p2 p3 : Prop) (h : (And (Pi (C : Prop) (_ : (Pi (_ : p1) -> C)) (_ : (Pi (_ : p2) -> C)) -> C) p3)) (C : Prop) (fL : (Pi (_ : (And p1 p3)) -> C)) (fR : (Pi (_ : (And p2 p3)) -> C)) => ((fst h) C (fn (hxX : p1) => (fL (hxX, (snd h)))) (fn (hxY : p2) => (fR (hxY, (snd h))))));
+term theorem thm_and_or_distrib_left :
+  (Pi (p1 p2 p3 : Prop) (_ : (And p1 (Or p2 p3))) -> (Or (And p1 p2) (And p1 p3)))
+  := (fn (p1 p2 p3 : Prop) (h : (And p1 (Pi (C : Prop) (_ : (Pi (_ : p2) -> C)) (_ : (Pi (_ : p3) -> C)) -> C))) (C : Prop) (fL : (Pi (_ : (And p1 p2)) -> C)) (fR : (Pi (_ : (And p1 p3)) -> C)) => ((snd h) C (fn (hyY : p2) => (fL ((fst h), hyY))) (fn (hyZ : p3) => (fR ((fst h), hyZ)))));
+term theorem thm_and_interchange :
+  (Pi (p1 p2 p3 p4 : Prop) (_ : (And (And p1 p2) (And p3 p4))) -> (And (And p1 p3) (And p2 p4)))
+  := (fn (p1 p2 p3 p4 : Prop) (h : (And (And p1 p2) (And p3 p4))) => (((fst (fst h)), (fst (snd h))), ((snd (fst h)), (snd (snd h)))));
+term theorem thm_or_both_cases_left :
+  (Pi (p1 : (Pi (_ : Class) (_ : Class) -> Prop)) (p2 : (Pi (_ : Class) -> Prop)) (x A : Class) (_ : (Or (And (p1 x A) (Not (p2 x))) (And (p1 x A) (p2 x)))) -> (p1 x A))
+  := (fn (p1 : (Pi (_ : Class) (_ : Class) -> Prop)) (p2 : (Pi (_ : Class) -> Prop)) (x A : Class) (hOr : (Pi (C : Prop) (_ : (Pi (_ : (And (p1 x A) (Not (p2 x)))) -> C)) (_ : (Pi (_ : (And (p1 x A) (p2 x))) -> C)) -> C)) => (hOr (p1 x A) (fn (hDiff : (And (p1 x A) (Not (p2 x)))) => (fst hDiff)) (fn (hInter : (And (p1 x A) (p2 x))) => (fst hInter))));
+term theorem thm_forall_iff_split :
+  (Pi (p1 p2 : (Pi (_ : Class) -> Prop)) (_ : (Pi (X : Class) -> (Iff (p1 X) (p2 X)))) -> (And (Pi (X : Class) (_ : (p1 X)) -> (p2 X)) (Pi (X : Class) (_ : (p2 X)) -> (p1 X))))
+  := (fn (p1 p2 : (Pi (_ : Class) -> Prop)) (hIff : (Pi (X : Class) -> (Iff (p1 X) (p2 X)))) => ((fn (X : Class) => (fst (hIff X))), (fn (X : Class) => (snd (hIff X)))));
+term theorem thm_forall_iff_join :
+  (Pi (p1 p2 : (Pi (_ : Class) -> Prop)) (_ : (And (Pi (X : Class) (_ : (p1 X)) -> (p2 X)) (Pi (X : Class) (_ : (p2 X)) -> (p1 X)))) (X : Class) -> (Iff (p1 X) (p2 X)))
+  := (fn (p1 p2 : (Pi (_ : Class) -> Prop)) (hConj : (And (Pi (X : Class) (_ : (p1 X)) -> (p2 X)) (Pi (X : Class) (_ : (p2 X)) -> (p1 X)))) (X : Class) => (((fst hConj) X), ((snd hConj) X)));
+term theorem thm_and_map_left :
+  (Pi (p1 p2 p3 : Prop) (_ : (And (And p1 p2) (Pi (_ : p1) -> p3))) -> (And p3 p2))
+  := (fn (p1 p2 p3 : Prop) (h : (And (And p1 p2) (Pi (_ : p1) -> p3))) => (((snd h) (fst (fst h))), (snd (fst h))));
+term theorem thm_and_map_right :
+  (Pi (p1 p2 p3 : Prop) (_ : (And (And p1 p2) (Pi (_ : p2) -> p3))) -> (And p1 p3))
+  := (fn (p1 p2 p3 : Prop) (h : (And (And p1 p2) (Pi (_ : p2) -> p3))) => ((fst (fst h)), ((snd h) (snd (fst h)))));
+term theorem thm_xor_elim_left :
+  (Pi (p1 : (Pi (_ : Class) -> Prop)) (p2 : (Pi (_ : Class) (_ : Class) -> Prop)) (x B : Class) (_ : (And (Or (And (p1 x) (Not (p2 x B))) (And (p2 x B) (Not (p1 x)))) (Not (p1 x)))) -> (And (p2 x B) (Not (p1 x))))
+  := (fn (p1 : (Pi (_ : Class) -> Prop)) (p2 : (Pi (_ : Class) (_ : Class) -> Prop)) (x B : Class) (h : (And (Pi (C : Prop) (_ : (Pi (_ : (And (p1 x) (Not (p2 x B)))) -> C)) (_ : (Pi (_ : (And (p2 x B) (Not (p1 x)))) -> C)) -> C) (Not (p1 x)))) => (((fst h) (p2 x B) (fn (hL : (And (p1 x) (Not (p2 x B)))) => (false_elim (p2 x B) ((snd h) (fst hL)))) (fn (hR : (And (p2 x B) (Not (p1 x)))) => (fst hR))), (snd h)));
+term theorem thm_xor_elim_right :
+  (Pi (p1 : (Pi (_ : Class) (_ : Class) -> Prop)) (p2 : (Pi (_ : Class) -> Prop)) (x A : Class) (_ : (And (Or (And (p1 x A) (Not (p2 x))) (And (p2 x) (Not (p1 x A)))) (Not (p2 x)))) -> (And (p1 x A) (Not (p2 x))))
+  := (fn (p1 : (Pi (_ : Class) (_ : Class) -> Prop)) (p2 : (Pi (_ : Class) -> Prop)) (x A : Class) (h : (And (Pi (C : Prop) (_ : (Pi (_ : (And (p1 x A) (Not (p2 x)))) -> C)) (_ : (Pi (_ : (And (p2 x) (Not (p1 x A)))) -> C)) -> C) (Not (p2 x)))) => (((fst h) (p1 x A) (fn (hL : (And (p1 x A) (Not (p2 x)))) => (fst hL)) (fn (hR : (And (p2 x) (Not (p1 x A)))) => (false_elim (p1 x A) ((snd h) (fst hR))))), (snd h)));
+term theorem thm_modus_ponens_absurd :
+  (Pi (p1 p2 p3 : Prop) -> (Not (And (And p1 (Pi (_ : p1) -> p2)) (And p3 (Not p2)))))
+  := (fn (p1 p2 p3 : Prop) (h : (And (And p1 (Pi (_ : p1) -> p2)) (And p3 (Not p2)))) => ((snd (snd h)) ((snd (fst h)) (fst (fst h)))));
+term theorem thm_and_map_both :
+  (Pi (p1 p2 p3 p4 : Prop) (_ : (And (And p1 p2) (And (Pi (_ : p1) -> p3) (Pi (_ : p2) -> p4)))) -> (And p3 p4))
+  := (fn (p1 p2 p3 p4 : Prop) (h : (And (And p1 p2) (And (Pi (_ : p1) -> p3) (Pi (_ : p2) -> p4)))) => (((fst (snd h)) (fst (fst h))), ((snd (snd h)) (snd (fst h)))));
+term theorem thm_impl_then_and_rule :
+  (Pi (p1 p2 p3 p4 : Prop) (_ : (And (Pi (_ : p1) -> p2) (Pi (_ : (And p2 p3)) -> p4))) (_ : (And p1 p3)) -> p4)
+  := (fn (p1 p2 p3 p4 : Prop) (hSymTrans : (And (Pi (_ : p1) -> p2) (Pi (_ : (And p2 p3)) -> p4))) (hPair : (And p1 p3)) => ((snd hSymTrans) (((fst hSymTrans) (fst hPair)), (snd hPair))));
+term theorem thm_forall_impl_and_intro :
+  (Pi (p1 p2 p3 : (Pi (_ : Class) -> Prop)) (_ : (And (Pi (X : Class) (_ : (p1 X)) -> (p2 X)) (Pi (X : Class) (_ : (p1 X)) -> (p3 X)))) (X : Class) (_ : (p1 X)) -> (And (p2 X) (p3 X)))
+  := (fn (p1 p2 p3 : (Pi (_ : Class) -> Prop)) (hBoth : (And (Pi (X : Class) (_ : (p1 X)) -> (p2 X)) (Pi (X : Class) (_ : (p1 X)) -> (p3 X)))) (X : Class) (hxA : (p1 X)) => (((fst hBoth) X hxA), ((snd hBoth) X hxA)));
+term theorem thm_forall_impl_trans_through_and :
+  (Pi (p1 p2 p3 p4 : (Pi (_ : Class) -> Prop)) (_ : (And (Pi (X : Class) (_ : (And (p1 X) (p2 X))) -> (p3 X)) (Pi (X : Class) (_ : (p4 X)) -> (And (p1 X) (p2 X))))) (X : Class) (_ : (p4 X)) -> (p3 X))
+  := (fn (p1 p2 p3 p4 : (Pi (_ : Class) -> Prop)) (h : (And (Pi (X : Class) (_ : (And (p1 X) (p2 X))) -> (p3 X)) (Pi (X : Class) (_ : (p4 X)) -> (And (p1 X) (p2 X))))) (X : Class) (hxD : (p4 X)) => ((fst h) X ((snd h) X hxD)));
+term theorem thm_impl_trans_and :
+  (Pi (p1 p2 p3 : Prop) (_ : (And (Pi (_ : p1) -> p2) (Pi (_ : p2) -> p3))) (_ : p1) -> p3)
+  := (fn (p1 p2 p3 : Prop) (h : (And (Pi (_ : p1) -> p2) (Pi (_ : p2) -> p3))) (hxy : p1) => ((snd h) ((fst h) hxy)));
+term theorem thm_modus_tollens_absurd :
+  (Pi (p1 p2 : Prop) -> (Not (And (Pi (_ : p1) -> p2) (And (Not p2) p1))))
+  := (fn (p1 p2 : Prop) (h : (And (Pi (_ : p1) -> p2) (And (Not p2) p1))) => ((fst (snd h)) ((fst h) (snd (snd h)))));
+term theorem thm_impl_and_to_two_ors :
+  (Pi (p1 p2 p3 p4 p5 : Prop) (_ : (And (Pi (_ : p1) -> (And p2 p3)) p1)) -> (And (Or p2 p4) (Or p5 p3)))
+  := (fn (p1 p2 p3 p4 p5 : Prop) (h : (And (Pi (_ : p1) -> (And p2 p3)) p1)) => ((fn (C : Prop) (fL : (Pi (_ : p2) -> C)) (fR : (Pi (_ : p4) -> C)) => (fL (fst ((fst h) (snd h))))), (fn (C : Prop) (gL : (Pi (_ : p5) -> C)) (gR : (Pi (_ : p3) -> C)) => (gR (snd ((fst h) (snd h)))))));
+term theorem thm_impl_back_and_forth :
+  (Pi (p1 p2 : Prop) (_ : (And (Pi (_ : p1) -> p2) (Pi (_ : p2) -> (And p1 p1)))) (_ : p1) -> (And p1 p2))
+  := (fn (p1 p2 : Prop) (hDiag : (And (Pi (_ : p1) -> p2) (Pi (_ : p2) -> (And p1 p1)))) (hxA : p1) => ((fst ((snd hDiag) ((fst hDiag) hxA))), ((fst hDiag) hxA)));
+term theorem thm_transitive_common_upper_bound :
+  (Pi (p1 : (Pi (_ : Class) (_ : Class) -> Prop)) (a b c d : Class) (_ : (Pi (x y z : Class) (_ : (And (p1 x y) (p1 y z))) -> (p1 x z))) (_ : (And (And (p1 a b) (p1 c b)) (p1 b d))) -> (And (p1 a d) (p1 c d)))
+  := (fn (p1 : (Pi (_ : Class) (_ : Class) -> Prop)) (a b c d : Class) (hTrans : (Pi (x y z : Class) (_ : (And (p1 x y) (p1 y z))) -> (p1 x z))) (hUB : (And (And (p1 a b) (p1 c b)) (p1 b d))) => ((hTrans a b d ((fst (fst hUB)), (snd hUB))), (hTrans c b d ((snd (fst hUB)), (snd hUB)))));
+term theorem thm_transitive_common_lower_bound :
+  (Pi (p1 : (Pi (_ : Class) (_ : Class) -> Prop)) (a b c d : Class) (_ : (Pi (x y z : Class) (_ : (And (p1 x y) (p1 y z))) -> (p1 x z))) (_ : (And (p1 d b) (And (p1 b a) (p1 b c)))) -> (And (p1 d a) (p1 d c)))
+  := (fn (p1 : (Pi (_ : Class) (_ : Class) -> Prop)) (a b c d : Class) (hTrans : (Pi (x y z : Class) (_ : (And (p1 x y) (p1 y z))) -> (p1 x z))) (hLB : (And (p1 d b) (And (p1 b a) (p1 b c)))) => ((hTrans d b a ((fst hLB), (fst (snd hLB)))), (hTrans d b c ((fst hLB), (snd (snd hLB))))));
+term theorem thm_not_conclusion_to_not_and :
+  (Pi (p1 p2 p3 : Prop) (_ : (And (Pi (_ : (And p1 p2)) -> p3) (Not p3))) (_ : p1) -> (Not p2))
+  := (fn (p1 p2 p3 : Prop) (h : (And (Pi (_ : (And p1 p2)) -> p3) (Not p3))) (h1 : p1) (h2 : p2) => ((snd h) ((fst h) (h1, h2))));
+term theorem thm_impl_chain_apply :
+  (Pi (p1 p2 p3 : Prop) (_ : (And (And (Pi (_ : p1) -> p2) (Pi (_ : p2) -> p3)) p1)) -> p3)
+  := (fn (p1 p2 p3 : Prop) (h : (And (And (Pi (_ : p1) -> p2) (Pi (_ : p2) -> p3)) p1)) => ((snd (fst h)) ((fst (fst h)) (snd h))));
+term theorem thm_or_elim_common_goal :
+  (Pi (p1 p2 p3 : (Pi (_ : Class) (_ : Class) -> Prop)) (x A : Class) (_ : (And (Pi (_ : (p1 x A)) -> (p2 x A)) (Pi (_ : (p3 x A)) -> (p2 x A)))) (_ : (Or (p1 x A) (p3 x A))) -> (p2 x A))
+  := (fn (p1 p2 p3 : (Pi (_ : Class) (_ : Class) -> Prop)) (x A : Class) (h : (And (Pi (_ : (p1 x A)) -> (p2 x A)) (Pi (_ : (p3 x A)) -> (p2 x A)))) (hOr : (Pi (C : Prop) (_ : (Pi (_ : (p1 x A)) -> C)) (_ : (Pi (_ : (p3 x A)) -> C)) -> C)) => (hOr (p2 x A) (fst h) (snd h)));
+term theorem thm_impl_and_intro :
+  (Pi (p1 p2 p3 : Prop) (_ : (And (Pi (_ : p1) -> p2) (Pi (_ : p1) -> p3))) (_ : p1) -> (And p2 p3))
+  := (fn (p1 p2 p3 : Prop) (h : (And (Pi (_ : p1) -> p2) (Pi (_ : p1) -> p3))) (hx : p1) => (((fst h) hx), ((snd h) hx)));
+term theorem thm_and_rule_then_rule :
+  (Pi (p1 p2 p3 p4 p5 : Prop) (_ : (And (Pi (_ : (And p1 p2)) -> p3) (Pi (_ : (And p4 p3)) -> p5))) (_ : (And (And p1 p2) p4)) -> p5)
+  := (fn (p1 p2 p3 p4 p5 : Prop) (h : (And (Pi (_ : (And p1 p2)) -> p3) (Pi (_ : (And p4 p3)) -> p5))) (hIn : (And (And p1 p2) p4)) => ((snd h) ((snd hIn), ((fst h) (fst hIn)))));
+term theorem thm_member_forall_apply :
+  (Pi (p1 p2 : (Pi (_ : Class) -> Prop)) (x : Class) (_ : (And (p1 x) (Pi (Z : Class) (_ : (p1 Z)) -> (p2 Z)))) -> (p2 x))
+  := (fn (p1 p2 : (Pi (_ : Class) -> Prop)) (x : Class) (h : (And (p1 x) (Pi (Z : Class) (_ : (p1 Z)) -> (p2 Z)))) => ((snd h) x (fst h)));
+term theorem thm_impl_trans_keep_premise :
+  (Pi (p1 p2 p3 : Prop) (_ : (And (Pi (_ : p1) -> p2) (Pi (_ : (And p1 p2)) -> p3))) (_ : p1) -> p3)
+  := (fn (p1 p2 p3 : Prop) (h : (And (Pi (_ : p1) -> p2) (Pi (_ : (And p1 p2)) -> p3))) (hxfx : p1) => ((snd h) (hxfx, ((fst h) hxfx))));
+term theorem thm_apply_hypothesis :
+  (Pi (p1 p2 : (Pi (_ : Class) -> Prop)) (p3 : Prop) (_ : (And (Pi (Y : Class) (_ : (p1 Y)) -> (p2 Y)) (Pi (_ : (Pi (Y : Class) (_ : (p1 Y)) -> (p2 Y))) -> p3))) -> p3)
+  := (fn (p1 p2 : (Pi (_ : Class) -> Prop)) (p3 : Prop) (h : (And (Pi (Y : Class) (_ : (p1 Y)) -> (p2 Y)) (Pi (_ : (Pi (Y : Class) (_ : (p1 Y)) -> (p2 Y))) -> p3))) => ((snd h) (fst h)));
+term theorem thm_impl_and_apply_swap :
+  (Pi (p1 p2 p3 : Prop) (_ : (And (Pi (_ : p1) -> (And p2 p3)) p1)) -> (And p3 p2))
+  := (fn (p1 p2 p3 : Prop) (h : (And (Pi (_ : p1) -> (And p2 p3)) p1)) => ((snd ((fst h) (snd h))), (fst ((fst h) (snd h)))));
+term theorem thm_modus_ponens_then_impl :
+  (Pi (p1 p2 p3 : Prop) (_ : (And (And p1 (Pi (_ : p1) -> p2)) (Pi (_ : p2) -> p3))) -> (And p1 p3))
+  := (fn (p1 p2 p3 : Prop) (h : (And (And p1 (Pi (_ : p1) -> p2)) (Pi (_ : p2) -> p3))) => ((fst (fst h)), ((snd h) ((snd (fst h)) (fst (fst h))))));
+term theorem thm_curry :
+  (Pi (p1 p2 p3 : Prop) (_ : (Pi (_ : (And p1 p2)) -> p3)) (_ : p1) (_ : p2) -> p3)
+  := (fn (p1 p2 p3 : Prop) (h : (Pi (_ : (And p1 p2)) -> p3)) (hxA : p1) (hxB : p2) => (h (hxA, hxB)));
+term theorem thm_uncurry :
+  (Pi (p1 p2 p3 : Prop) (_ : (Pi (_ : p1) (_ : p2) -> p3)) (_ : (And p1 p2)) -> p3)
+  := (fn (p1 p2 p3 : Prop) (h : (Pi (_ : p1) (_ : p2) -> p3)) (hAB : (And p1 p2)) => (h (fst hAB) (snd hAB)));
+term theorem thm_or_both_refuted :
+  (Pi (p1 p2 p3 : Prop) -> (Not (And (And (Or p1 (And p2 p3)) (Not p1)) (Not p3))))
+  := (fn (p1 p2 p3 : Prop) (h : (And (And (Pi (C : Prop) (_ : (Pi (_ : p1) -> C)) (_ : (Pi (_ : (And p2 p3)) -> C)) -> C) (Not p1)) (Not p3))) => ((fst (fst h)) False (snd (fst h)) (fn (hR : (And p2 p3)) => ((snd h) (snd hR)))));
+term theorem thm_disjunctive_syllogism_under_impl :
+  (Pi (p1 p2 : (Pi (_ : Class) -> Prop)) (p3 : (Pi (_ : Class) (_ : Class) -> Prop)) (x B2 : Class) (_ : (And (Pi (_ : (p1 x)) -> (Or (p2 x) (p3 x B2))) (Not (And (p1 x) (p2 x))))) (_ : (p1 x)) -> (p3 x B2))
+  := (fn (p1 p2 : (Pi (_ : Class) -> Prop)) (p3 : (Pi (_ : Class) (_ : Class) -> Prop)) (x B2 : Class) (h : (And (Pi (_ : (p1 x)) (C : Prop) (_ : (Pi (_ : (p2 x)) -> C)) (_ : (Pi (_ : (p3 x B2)) -> C)) -> C) (Not (And (p1 x) (p2 x))))) (hxB1 : (p1 x)) => ((fst h) hxB1 (p3 x B2) (fn (hxA : (p2 x)) => (false_elim (p3 x B2) ((snd h) (hxB1, hxA)))) (fn (hxB2 : (p3 x B2)) => hxB2)));
+term theorem thm_and3_drop_middle :
+  (Pi (p1 p2 p3 : Prop) (_ : (And (And p1 p2) p3)) -> (And p1 p3))
+  := (fn (p1 p2 p3 : Prop) (h : (And (And p1 p2) p3)) => ((fst (fst h)), (snd h)));
+term theorem thm_and3_drop_first :
+  (Pi (p1 p2 p3 : Prop) (_ : (And (And p1 p2) p3)) -> (And p2 p3))
+  := (fn (p1 p2 p3 : Prop) (h : (And (And p1 p2) p3)) => ((snd (fst h)), (snd h)));
+term theorem thm_impl_and3_intro :
+  (Pi (p1 p2 p3 p4 : Prop) (_ : (And (And (Pi (_ : p1) -> p2) (Pi (_ : p1) -> p3)) (Pi (_ : p1) -> p4))) (_ : p1) -> (And (And p2 p3) p4))
+  := (fn (p1 p2 p3 p4 : Prop) (h : (And (And (Pi (_ : p1) -> p2) (Pi (_ : p1) -> p3)) (Pi (_ : p1) -> p4))) (huP : p1) => ((((fst (fst h)) huP), ((snd (fst h)) huP)), ((snd h) huP)));
+term theorem thm_impl_and_proj_right :
+  (Pi (p1 p2 p3 : Prop) (_ : (Pi (_ : p1) -> (And p2 p3))) (_ : p1) -> p3)
+  := (fn (p1 p2 p3 : Prop) (h : (Pi (_ : p1) -> (And p2 p3))) (hxEq : p1) => (snd (h hxEq)));
+term theorem thm_impl_trans_three :
+  (Pi (p1 p2 p3 p4 : Prop) (_ : (And (And (Pi (_ : p1) -> p2) (Pi (_ : p3) -> p4)) (Pi (_ : p1) -> p3))) (_ : p1) -> p4)
+  := (fn (p1 p2 p3 p4 : Prop) (h : (And (And (Pi (_ : p1) -> p2) (Pi (_ : p3) -> p4)) (Pi (_ : p1) -> p3))) (huX : p1) => ((snd (fst h)) ((snd h) huX)));
+term theorem thm_and_right_impl :
+  (Pi (p1 p2 p3 : Prop) (_ : (And (And p1 p2) (Pi (_ : p2) -> p3))) (_ : p1) -> p3)
+  := (fn (p1 p2 p3 : Prop) (h : (And (And p1 p2) (Pi (_ : p2) -> p3))) (hfHom : p1) => ((snd h) (snd (fst h))));
+term theorem thm_impl_and_intro_then_rule :
+  (Pi (p1 p2 p3 p4 : Prop) (_ : (And (And (Pi (_ : p1) -> p2) (Pi (_ : p1) -> p3)) (Pi (_ : (And p2 p3)) -> p4))) (_ : p1) -> p4)
+  := (fn (p1 p2 p3 p4 : Prop) (h : (And (And (Pi (_ : p1) -> p2) (Pi (_ : p1) -> p3)) (Pi (_ : (And p2 p3)) -> p4))) (hpOm : p1) => ((snd h) (((fst (fst h)) hpOm), ((snd (fst h)) hpOm))));
+term theorem thm_modus_ponens_and :
+  (Pi (p1 p2 : Prop) (_ : (And (Pi (_ : p1) -> p2) p1)) -> p2)
+  := (fn (p1 p2 : Prop) (h : (And (Pi (_ : p1) -> p2) p1)) => ((fst h) (snd h)));

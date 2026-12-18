@@ -1,19 +1,53 @@
 theory MKTD3;
-use "prelude.nbg";
-# The definitions of set theory and the set axioms.
+use "logic.nbg";
 
-section "Definitions";
-term theorem def_is_set : Pi (X : Class) -> (Iff (Set X) (Exists Class (fn (Y : Class) => (In X Y))))
-  := fn (X : Class) => (DefIff (Set X) (Exists Class (fn (Y : Class) => (In X Y))));
-term theorem def_is_proper : Pi (K : Class) -> (Iff (Proper K) (Not (Set K)))
-  := fn (K : Class) => (DefIff (Proper K) (Not (Set K)));
+section "The definitions of set theory and the set axioms as records";
+
+term theorem def_is_set :
+  (Pi (X : Class) -> (Iff (Set X) (Exists Class (fn (Y : Class) => (In X Y)))))
+  := (fn (X : Class) => (DefIff (Set X) (Exists Class (fn (Y : Class) => (In X Y)))));
+term theorem def_is_proper :
+  (Pi (K : Class) -> (Iff (Proper K) (Not (Set K))))
+  := (fn (K : Class) => (DefIff (Proper K) (Not (Set K))));
 term theorem def_empty_set :
-  Pi (X : Class) -> (Iff (Id Class X EmptySet) (Pi (z : Class) -> (Not (In z X))))
-  := fn (X : Class) =>
-       ((fn (hEq : (Id Class X EmptySet)) (z : Class) (hzX : (In z X)) =>
-           (pst_empty_no_elements z (eq_subst (fn (C : Class) => (In z C)) X EmptySet hEq hzX))),
-        (fn (hNoElts : (Pi (z : Class) -> (Not (In z X)))) =>
-           (axm_extensionality X EmptySet
-             (fn (z : Class) =>
-               ((fn (hzX : (In z X)) => (false_elim (In z EmptySet) (hNoElts z hzX))),
-                (fn (hzE : (In z EmptySet)) => (false_elim (In z X) (pst_empty_no_elements z hzE))))))));
+  (Pi (X : Class) -> (Iff (Id Class X EmptySet) (Pi (z : Class) -> (Not (In z X)))))
+  := (fn (X : Class) => ((fn (hEq : (Id Class X EmptySet)) (z : Class) (hzX : (In z X)) => (pst_empty_no_elements z (eq_subst (fn (C : Class) => (In z C)) X EmptySet hEq hzX))), (fn (hNoElts : (Pi (z : Class) -> (Not (In z X)))) => (axm_extensionality X EmptySet (fn (z : Class) => ((fn (hzX : (In z X)) => (false_elim (In z EmptySet) (hNoElts z hzX))), (fn (hzE : (In z EmptySet)) => (false_elim (In z X) (pst_empty_no_elements z hzE)))))))));
+term theorem def_universal_class :
+  (Pi (X : Class) -> (Iff (Id Class X V) (Pi (z : Class) -> (Iff (In z X) (Set z)))))
+  := (fn (X : Class) => ((fn (hEq : (Id Class X V)) (z : Class) => ((fn (hzX : (In z X)) => (fst let val _u : (And (Set z) True) = (eq_subst (fn (C : Class) => (In z C)) X V hEq hzX) in _u end)), (fn (hzSet : (Set z)) => (eq_subst (fn (C : Class) => (In z C)) V X (eq_sym X V hEq) (hzSet, (fn (P : Prop) (h : P) => h)))))), (fn (hChar : (Pi (z : Class) -> (Iff (In z X) (Set z)))) => (axm_extensionality X V (fn (z : Class) => ((fn (_a : (In z X)) => (((fst (hChar z)) _a), (fn (P : Prop) (h : P) => h))), (fn (_b : (In z V)) => ((snd (hChar z)) (fst let val _u : (And (Set z) True) = _b in _u end)))))))));
+term theorem def_subclass :
+  (Pi (X Y : Class) -> (Iff (Subset X Y) (Pi (z : Class) (_ : (In z X)) -> (In z Y))))
+  := (fn (X Y : Class) => (DefIff (Subset X Y) (Pi (z : Class) (_ : (In z X)) -> (In z Y))));
+term theorem thm_emptyset_is_subclass :
+  (Pi (X z : Class) (_ : (In z EmptySet)) -> (In z X))
+  := (fn (X z : Class) (h : (In z EmptySet)) => (false_elim (In z X) (pst_empty_no_elements z h)));
+term theorem axm_extensionality :
+  (Pi (X Y : Class) (_ : (Pi (z : Class) -> (Iff (In z X) (In z Y)))) -> (Id Class X Y))
+  := axm_extensionality;
+term theorem axm_heredity :
+  (Pi (A B : Class) (_ : (And (Subset A B) (Set B))) -> (Set A))
+  := axm_heredity;
+term theorem axm_exponent :
+  (Pi (x : Class) (_ : (Set x)) -> (Set (Power x)))
+  := axm_exponent;
+term theorem axm_regularity :
+  (Pi (X : Class) (_ : (Subset (Power X) X)) -> (Subset V X))
+  := axm_regularity;
+term theorem def_ord :
+  (Pi (A : Class) -> (Iff (Ord A) (And (Trans A) (Pi (B : Class) (_ : (In B A)) -> (Trans B)))))
+  := (fn (A : Class) => (DefIff (Ord A) (And (Trans A) (Pi (B : Class) (_ : (In B A)) -> (Trans B)))));
+term theorem axm_global_choice :
+  (Pi (A : Class) (_ : (Exists Class (fn (x : Class) => (In x A)))) -> (In (choice A) A))
+  := axm_global_choice;
+term theorem thm_subset_refl :
+  (Pi (X z : Class) (_ : (In z X)) -> (In z X))
+  := (fn (X z : Class) (hz : (In z X)) => hz);
+term theorem thm_subset_trans :
+  (Pi (X Y Z : Class) (_ : (Pi (z : Class) (_ : (In z X)) -> (In z Y))) (_ : (Pi (z : Class) (_ : (In z Y)) -> (In z Z))) (z : Class) (_ : (In z X)) -> (In z Z))
+  := (fn (X Y Z : Class) (h1 : (Pi (z : Class) (_ : (In z X)) -> (In z Y))) (h2 : (Pi (z : Class) (_ : (In z Y)) -> (In z Z))) (z : Class) (hz : (In z X)) => (h2 z (h1 z hz)));
+term theorem def_dunaev_opair :
+  (Pi (a b : Class) -> (Id Class (Pair a b) (DOPair a b)))
+  := (fn (a b : Class) => (refl (DOPair a b)));
+term theorem def_relational_func :
+  (Pi (F : Class) -> (Iff (Func F) (Pi (x y z : Class) (_ : (And (In (DOPair x y) F) (In (DOPair x z) F))) -> (Id Class y z))))
+  := (fn (F : Class) => (DefIff (Func F) (Pi (x y z : Class) (_ : (And (In (DOPair x y) F) (In (DOPair x z) F))) -> (Id Class y z))));

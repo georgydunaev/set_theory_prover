@@ -1,0 +1,65 @@
+theory MKTD3;
+use "prelude.nbg";
+
+section "Propositional and predicate logic";
+
+term theorem thm_a01 :
+  (Pi (A B : Prop) (_ : A) (_ : B) -> A)
+  := (fn (A B : Prop) (a : A) (b : B) => a);
+term theorem thm_a02 :
+  (Pi (A B C : Prop) (_ : (Pi (_ : A) (_ : B) -> C)) (_ : (Pi (_ : A) -> B)) (_ : A) -> C)
+  := (fn (A B C : Prop) (f : (Pi (_ : A) (_ : B) -> C)) (g : (Pi (_ : A) -> B)) (x : A) => (f x (g x)));
+term theorem thm_a03 :
+  (Pi (A B : Prop) (_ : (And A B)) -> A)
+  := (fn (A B : Prop) (p : (And A B)) => (fst p));
+term theorem thm_a04 :
+  (Pi (A B : Prop) (_ : (And A B)) -> B)
+  := (fn (A B : Prop) (p : (And A B)) => (snd p));
+term theorem thm_a05 :
+  (Pi (A B : Prop) (_ : A) (_ : B) -> (And A B))
+  := (fn (A B : Prop) (a : A) (b : B) => (a, b));
+term theorem thm_a06 :
+  (Pi (A B : Prop) (_ : A) -> (Or A B))
+  := (fn (A B : Prop) (a : A) (C : Prop) (fa : (Pi (_ : A) -> C)) (fb : (Pi (_ : B) -> C)) => (fa a));
+term theorem thm_a07 :
+  (Pi (A B : Prop) (_ : B) -> (Or A B))
+  := (fn (A B : Prop) (b : B) (C : Prop) (fa : (Pi (_ : A) -> C)) (fb : (Pi (_ : B) -> C)) => (fb b));
+term theorem thm_a08 :
+  (Pi (A B C : Prop) (_ : (Pi (_ : A) -> C)) (_ : (Pi (_ : B) -> C)) (_ : (Pi (D : Prop) (_ : (Pi (_ : A) -> D)) (_ : (Pi (_ : B) -> D)) -> D)) -> C)
+  := (fn (A B C : Prop) (fa : (Pi (_ : A) -> C)) (fb : (Pi (_ : B) -> C)) (disj : (Pi (D : Prop) (_ : (Pi (_ : A) -> D)) (_ : (Pi (_ : B) -> D)) -> D)) => (disj C fa fb));
+term theorem thm_a09 :
+  (Pi (A B : Prop) (_ : (Pi (_ : A) -> B)) (_ : (Pi (_ : A) -> (Not B))) -> (Not A))
+  := (fn (A B : Prop) (f : (Pi (_ : A) -> B)) (g : (Pi (_ : A) -> (Not B))) (a : A) => (g a (f a)));
+term theorem thm_a10 :
+  (Pi (A : Prop) (_ : (Not (Not A))) -> A)
+  := (fn (A : Prop) (dneg : (Not (Not A))) => (pst_dneg_elim A dneg));
+term theorem thm_a11 :
+  (Pi (A : Prop) (_ : False) -> A)
+  := (fn (A : Prop) (falsum : False) => (false_elim A falsum));
+term theorem thm_a12 :
+  (Pi (A B : Prop) (_ : (Pi (_ : (Pi (_ : A) -> B)) -> A)) -> A)
+  := (fn (A B : Prop) (h : (Pi (_ : (Pi (_ : A) -> B)) -> A)) => (pst_peirce A B h));
+term theorem thm_identity :
+  (Pi (A : Prop) (_ : A) -> A)
+  := (fn (A : Prop) (x : A) => x);
+term theorem thm_modus_ponens :
+  (Pi (A B : Prop) (_ : (Pi (_ : A) -> B)) (_ : A) -> B)
+  := (fn (A B : Prop) (f : (Pi (_ : A) -> B)) (a : A) => (f a));
+term theorem thm_transitivity :
+  (Pi (A B C : Prop) (_ : (Pi (_ : A) -> B)) (_ : (Pi (_ : B) -> C)) (_ : A) -> C)
+  := (fn (A B C : Prop) (f : (Pi (_ : A) -> B)) (g : (Pi (_ : B) -> C)) (a : A) => (g (f a)));
+term theorem thm_and_comm :
+  (Pi (A B : Prop) (_ : (And A B)) -> (And B A))
+  := (fn (A B : Prop) (p : (And A B)) => ((snd p), (fst p)));
+term theorem thm_contraposition :
+  (Pi (A B : Prop) (_ : (Pi (_ : A) -> B)) (_ : (Not B)) -> (Not A))
+  := (fn (A B : Prop) (f : (Pi (_ : A) -> B)) (nb : (Not B)) (a : A) => (nb (f a)));
+term theorem thm_d01 :
+  (Pi (A : Prop) (B : (Pi (_ : Class) -> Prop)) (_ : (Pi (x : Class) (_ : A) -> (B x))) (_ : A) (x : Class) -> (B x))
+  := (fn (A : Prop) (B : (Pi (_ : Class) -> Prop)) (h : (Pi (x : Class) (_ : A) -> (B x))) (a : A) (x : Class) => (h x a));
+term theorem thm_forall_inst :
+  (Pi (B : (Pi (_ : Class) -> Prop)) (c : Class) (_ : (Pi (x : Class) -> (B x))) -> (B c))
+  := (fn (B : (Pi (_ : Class) -> Prop)) (c : Class) (h : (Pi (x : Class) -> (B x))) => (h c));
+term theorem thm_exists_intro :
+  (Pi (B : (Pi (_ : Class) -> Prop)) (c : Class) (_ : (B c)) -> (Exists Class (fn (x : Class) => (B x))))
+  := (fn (B : (Pi (_ : Class) -> Prop)) (c : Class) (witness : (B c)) (C : Prop) (k : (Pi (x : Class) (_ : (B x)) -> C)) => (k c witness));

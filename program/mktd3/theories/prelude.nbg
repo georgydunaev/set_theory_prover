@@ -18,3 +18,14 @@ abbreviation DefIff (L R : Prop) :=
 abbreviation eq_subst :=
   fn (P : (Pi (_ : Class) -> Prop)) (x y : Class) (h : (Id Class x y)) (px : (P x)) =>
     (transport Class P x y h px);
+abbreviation eq_sym :=
+  fn (x y : Class) (h : (Id Class x y)) => (transport Class (fn (w : Class) => (Id Class w x)) x y h (refl x));
+abbreviation eq_trans :=
+  fn (x y z : Class) (h1 : (Id Class x y)) (h2 : (Id Class y z)) =>
+    (transport Class (fn (w : Class) => (Id Class x w)) y z h2 h1);
+abbreviation eq_cong_pr1 :=
+  fn (p1 p2 : Class) (h : (Id Class p1 p2)) =>
+    (transport Class (fn (w : Class) => (Id Class (DunaevPr1 p1) (DunaevPr1 w))) p1 p2 h (refl (DunaevPr1 p1)));
+abbreviation eq_cong_pr2 :=
+  fn (p1 p2 : Class) (h : (Id Class p1 p2)) =>
+    (transport Class (fn (w : Class) => (Id Class (DunaevPr2 p1) (DunaevPr2 w))) p1 p2 h (refl (DunaevPr2 p1)));

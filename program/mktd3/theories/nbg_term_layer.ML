@@ -140,7 +140,9 @@ struct
             | TheoryReader.RPar => items (i + 1) (depth - 1) count
             | _ => items (i + 1) depth (if depth = 0 then count + 1 else count)
     in
-      if items 0 0 0 > 1
+      (* a let ... end is one term, whatever it contains at depth 0 *)
+      if n > 0 andalso Vector.sub (toks, 0) = TheoryReader.Word "let" then toks
+      else if items 0 0 0 > 1
       then Vector.concat [Vector.fromList [TheoryReader.LPar], toks, Vector.fromList [TheoryReader.RPar]]
       else toks
     end
