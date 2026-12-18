@@ -1,7 +1,7 @@
 theory MKTD3;
 use "class_algebra.nbg";
 
-section "Membership is well founded (from axm_regularity), and the order of the ordinals: trichotomy,";
+section "Membership is well founded, and the order of the ordinals";
 
 term theorem thm_membership_induction :
   (Pi (P : (Pi (_ : Class) -> Prop)) (_ : (Pi (x : Class) (_ : (Set x)) (_ : (Pi (y : Class) (_ : (In y x)) -> (P y))) -> (P x))) (x : Class) (_ : (Set x)) ->

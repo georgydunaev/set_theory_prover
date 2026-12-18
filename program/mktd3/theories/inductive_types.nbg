@@ -1,7 +1,7 @@
 theory MKTD3;
 use "dunaev_pairs.nbg";
 
-section "Natural numbers, lists and trees encoded as W-types, and their comparison with the primitive types";
+section "Natural numbers, lists and trees encoded as W-types";
 
 term theorem thm_unit_eta :
   (Pi (u : Unit) -> (Id Unit Tt u))

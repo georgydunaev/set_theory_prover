@@ -1,7 +1,7 @@
 theory MKTD3;
 use "inductive_types.nbg";
 
-section "Small types and the definitional records of the class predicates";
+section "Primitive and W-encoded lists and trees agree; small types";
 
 term theorem thm_list_to_listw_round_trip :
   (Pi (A : LargeType 0) (l : (List A)) -> (Id (List A) (ListFromW A (ListToW A l)) l))

@@ -1,7 +1,7 @@
 theory MKTD3;
-use "definitions.nbg";
+use "round_trips.nbg";
 
-section "Small types and the definitional records of the class predicates";
+section "The definitions of the class predicates";
 
 term theorem def_class_function :
   (Pi (F : Class) -> (Iff (ClassFunction F) (ClassMap F (Dom F) V)))

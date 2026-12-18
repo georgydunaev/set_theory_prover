@@ -1,7 +1,7 @@
 theory MKTD3;
 use "recursion.nbg";
 
-section "Propositional and predicate logic";
+section "Lemmas of propositional and predicate logic";
 
 term theorem thm_not_and_to_impl_not :
   (Pi (p1 p2 : Prop) (_ : (Not (And p1 p2))) (_ : p1) -> (Not p2))

@@ -1,7 +1,7 @@
 theory MKTD3;
 use "logic.nbg";
 
-section "The definitions of set theory and the set axioms as records";
+section "The definitions and axioms of class theory";
 
 term theorem def_is_set :
   (Pi (X : Class) -> (Iff (Set X) (Exists Class (fn (Y : Class) => (In X Y)))))

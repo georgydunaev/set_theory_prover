@@ -1,5 +1,5 @@
 theory MKTD3;
-use "set_axioms_2.nbg";
+use "class_operations.nbg";
 
 section "Membership, inclusion, singletons, unordered pairs, unions and intersections";
 

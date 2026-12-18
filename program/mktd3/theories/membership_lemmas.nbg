@@ -1,7 +1,7 @@
 theory MKTD3;
 use "relations.nbg";
 
-section "Membership, inclusion, singletons, unordered pairs, unions and intersections";
+section "Lemmas on membership, equality and pairs";
 
 term theorem thm_dunaev_pair_refl_conj :
   (Pi (P x p : Class) ->

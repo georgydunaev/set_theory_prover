@@ -1,7 +1,7 @@
 theory MKTD3;
 use "naturals.nbg";
 
-section "The natural numbers, omega, On and the cardinality postulates on them";
+section "Omega, the ordinals On, cardinals and universes";
 
 term theorem thm_omega_ind :
   (Ind omega)

@@ -1,7 +1,7 @@
 theory MKTD3;
 use "set_axioms.nbg";
 
-section "The natural numbers, omega, On and the cardinality postulates on them";
+section "The natural numbers and omega";
 
 term theorem thm_zero_is_nat :
   (Id Nat 0 0)

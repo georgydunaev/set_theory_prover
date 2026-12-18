@@ -1,7 +1,7 @@
 theory MKTD3;
-use "naturals_2.nbg";
+use "omega_and_on.nbg";
 
-section "The definitions of set theory and the set axioms as records";
+section "Unions, intersections, singletons and pairs, defined";
 
 term theorem def_binary_union :
   (Pi (A B z : Class) -> (Iff (In z (BinUnion A B)) (Or (In z A) (In z B))))

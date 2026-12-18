@@ -60,7 +60,12 @@ struct
             if trim (String.implode (List.rev cur)) = "" then List.rev acc
             else fail file ("the last declaration has no ';': " ^ trim (String.implode (List.rev cur)))
         | go (#";" :: cs) cur acc = go cs [] (trim (String.implode (List.rev cur)) :: acc)
+        | go (#"\"" :: cs) cur acc = inString cs (#"\"" :: cur) acc
         | go (c :: cs) cur acc = go cs (c :: cur) acc
+      (* a ";" inside a string, as in a section title, ends nothing *)
+      and inString [] _ _ = fail file "unterminated string"
+        | inString (#"\"" :: cs) cur acc = go cs (#"\"" :: cur) acc
+        | inString (c :: cs) cur acc = inString cs (c :: cur) acc
     in go (String.explode (stripComments file text)) [] [] end
 
   fun firstWord (s : string) : string * string =

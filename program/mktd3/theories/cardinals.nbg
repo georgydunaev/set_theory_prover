@@ -1,7 +1,7 @@
 theory MKTD3;
 use "ordinals.nbg";
 
-section "The order of cardinalities K <= L (an injection, CardLessEq), Cantor's theorem for it, and the";
+section "The order of cardinalities by injections, Cantor's theorem for it, and cardinals";
 
 term theorem thm_relation_graph_edge :
   (Pi (A B : Class) (R : (Pi (_ : Class) (_ : Class) -> Prop)) (s t : Class) ->

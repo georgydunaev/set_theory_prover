@@ -1,7 +1,7 @@
 theory MKTD3;
 use "prelude.nbg";
 
-section "Propositional and predicate logic";
+section "The propositional axioms and first proofs";
 
 term theorem thm_a01 :
   (Pi (A B : Prop) (_ : A) (_ : B) -> A)

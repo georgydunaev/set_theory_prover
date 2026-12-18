@@ -1,5 +1,5 @@
 theory MKTD3;
-use "definitions_2.nbg";
+use "class_predicates.nbg";
 # The algebra of classes: union, intersection, complement, difference, power, big union and big
 # intersection. Equations are proved by extensionality; the searches classEquation and routine
 # return a proof term, which the kernel checks like any other.
