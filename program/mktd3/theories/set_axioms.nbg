@@ -47,6 +47,14 @@ term theorem def_subclass :
   (Pi (X Y : Class) -> (Iff (Subset X Y) (Pi (z : Class) (_ : (In z X)) -> (In z Y))))
   := (fn (X Y : Class) => (def_iff (Subset X Y)));
 
+term theorem thm_subset_member :
+  (Pi (A B : Class) (_ : (Subset A B)) (z : Class) (_ : (In z A)) -> (In z B))
+  := (fn (A B : Class) (s : (Subset A B)) => ((fst (def_subclass A B)) s));
+
+term theorem thm_trans_member_subset :
+  (Pi (a b : Class) (_ : (Trans a)) (_ : (In b a)) -> (Subset b a))
+  := (fn (a b : Class) (t : (Trans a)) (k : (In b a)) => ((typed (Pi (B : Class) (_ : (In B a)) -> (Subset B a)) t) b k));
+
 term theorem thm_emptyset_is_subclass :
   (Pi (X z : Class) (_ : (In z EmptySet)) -> (In z X))
   := (fn (X z : Class) (h : (In z EmptySet)) => (false_elim (In z X) (pst_empty_no_elements z h)));

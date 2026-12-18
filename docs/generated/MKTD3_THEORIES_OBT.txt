@@ -72,7 +72,7 @@ Abbreviations, accepted (61)
   abbrevFm shrink_case
   abbrevFm shrink_relation
 
-Proved (385)
+Proved (388)
 
   thm_a01
   thm_a02
@@ -100,6 +100,8 @@ Proved (385)
   def_empty_set
   def_universal_class
   def_subclass
+  thm_subset_member
+  thm_trans_member_subset
   thm_emptyset_is_subclass
   def_ord
   thm_subset_refl
@@ -383,7 +385,6 @@ Proved (385)
   thm_big_inter_subset_member
   thm_power_monotone
   thm_big_union_least
-  thm_trans_member_subset
   thm_member_of_ordinal
   thm_ordinal_member_in_on
   thm_membership_induction
@@ -404,6 +405,8 @@ Proved (385)
   thm_least_ordinal
   thm_transfinite_induction
   thm_ordinal_class_is_ordinal_or_on
+  thm_successor_member_cases
+  thm_member_in_successor
   thm_member_of_successor
   thm_successor_not_equal
   thm_successor_injective

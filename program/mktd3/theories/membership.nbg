@@ -118,7 +118,7 @@ term theorem thm_semi_singleton_sub_char :
   (Pi (s A x y : Class) (_ : (And (Subset s A) (Pi (u v : Class) (_ : (And (In u s) (In v s))) -> (Id Class u v)))) (_ : (And (In x s) (In y s))) ->
     (And (In x A) (Id Class x y)))
   := (fn (s A x y : Class) (hSSS : (And (Subset s A) (Pi (u v : Class) (_ : (And (In u s) (In v s))) -> (Id Class u v)))) (hXY : (And (In x s) (In y s))) =>
-       (((fst (def_subclass s A)) (fst hSSS) x (fst hXY)), ((snd hSSS) x y hXY)));
+       ((thm_subset_member s A (fst hSSS) x (fst hXY)), ((snd hSSS) x y hXY)));
 
 term theorem thm_family_value_eval :
   (Pi (F x z : Class) (_ : (In x (Dom F))) (_ : (Pi (s : Class) (_ : (In (DOPair x s) F)) -> (Subset s z))) ->
@@ -126,22 +126,15 @@ term theorem thm_family_value_eval :
   := (fn (F x z : Class) (hx : (In x (Dom F))) (bound : (Pi (s : Class) (_ : (In (DOPair x s) F)) -> (Subset s z))) =>
        ((snd (def_subclass (ValOf F x) z))
          (fn (u : Class) (hu : (In u (ValOf F x))) =>
-           (
-             (typed
-               (Pi (C : Prop) (_ : (Pi (_ : (Exists Class (fn (s : Class) => (And (In (DOPair x s) F) (In u s))))) -> C)) (_ : (Pi (_ : (Not (Exists Class (fn (s : Class) => (In (DOPair x s) F))))) -> C)) ->
-                 C)
-               (snd
+           (or_elim (Exists Class (fn (s : Class) => (And (In (DOPair x s) F) (In u s)))) (Not (Exists Class (fn (s : Class) => (In (DOPair x s) F)))) (snd
                  (typed
                    (And (Set u)
                      (Or (Exists Class (fn (s : Class) => (And (In (DOPair x s) F) (In u s))))
                        (Not (Exists Class (fn (s : Class) => (In (DOPair x s) F))))))
-                   hu)))
-             (In u z)
-             (fn (e : (Exists Class (fn (s : Class) => (And (In (DOPair x s) F) (In u s))))) =>
+                   hu)) (In u z) (fn (e : (Exists Class (fn (s : Class) => (And (In (DOPair x s) F) (In u s))))) =>
                (e (In u z)
                  (fn (s : Class) (hs : (And (In (DOPair x s) F) (In u s))) =>
-                   ((fst (def_subclass s z)) (bound s (fst hs)) u (snd hs)))))
-             (fn (absent : (Not (Exists Class (fn (s : Class) => (In (DOPair x s) F))))) =>
+                   (thm_subset_member s z (bound s (fst hs)) u (snd hs))))) (fn (absent : (Not (Exists Class (fn (s : Class) => (In (DOPair x s) F))))) =>
                (false_elim (In u z)
                  (absent (snd (typed (And (Set x) (Exists Class (fn (s : Class) => (In (DOPair x s) F)))) hx)))))))));
 
@@ -175,9 +168,7 @@ term theorem thm_model_stratification_trans :
   := (fn (W E T F : Class) (hStrat : (And (Subset (mu_A W) (mu_A E)) (And (Subset (mu_A E) (mu_A T)) (Subset (mu_A T) (mu_A F))))) =>
        ((snd (def_subclass (mu_A W) (mu_A F)))
          (fn (z : Class) (hz : (In z (mu_A W))) =>
-           ((fst (def_subclass (mu_A T) (mu_A F))) (snd (snd hStrat)) z
-             ((fst (def_subclass (mu_A E) (mu_A T))) (fst (snd hStrat)) z
-               ((fst (def_subclass (mu_A W) (mu_A E))) (fst hStrat) z hz))))));
+           (thm_subset_member (mu_A T) (mu_A F) (snd (snd hStrat)) z (thm_subset_member (mu_A E) (mu_A T) (fst (snd hStrat)) z (thm_subset_member (mu_A W) (mu_A E) (fst hStrat) z hz))))));
 
 term theorem thm_dunaev_pair_fst_beta :
   (Pi (x y : Class) -> (Id Class (DunaevPr1 (DOPair x y)) x))

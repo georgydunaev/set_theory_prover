@@ -68,18 +68,12 @@ term theorem thm_value_of_graph_pair :
          (fn (z : Class) =>
            (
              (fn (hz : (In z (ValOf F u))) =>
-               (
-                 (typed
-                   (Pi (C : Prop) (_ : (Pi (_ : (Exists Class (fn (s : Class) => (And (In (DOPair u s) F) (In z s))))) -> C)) (_ : (Pi (_ : (Not (Exists Class (fn (s : Class) => (In (DOPair u s) F))))) -> C)) ->
-                     C)
-                   (snd
+               (or_elim (Exists Class (fn (s : Class) => (And (In (DOPair u s) F) (In z s)))) (Not (Exists Class (fn (s : Class) => (In (DOPair u s) F)))) (snd
                      (typed
                        (And (Set z)
                          (Or (Exists Class (fn (s : Class) => (And (In (DOPair u s) F) (In z s))))
                            (Not (Exists Class (fn (s : Class) => (In (DOPair u s) F))))))
-                       hz)))
-                 (In z y)
-                 (fn (ex1 : (Exists Class (fn (s : Class) => (And (In (DOPair u s) F) (In z s))))) =>
+                       hz)) (In z y) (fn (ex1 : (Exists Class (fn (s : Class) => (And (In (DOPair u s) F) (In z s))))) =>
                    (ex1 (In z y)
                      (fn (s : Class) (hs : (And (In (DOPair u s) F) (In z s))) =>
                        (transport Class (fn (w : Class) => (In z w)) s y
@@ -87,8 +81,7 @@ term theorem thm_value_of_graph_pair :
                            (typed (Pi (x y z : Class) (_ : (And (In (DOPair x y) F) (In (DOPair x z) F))) -> (Id Class y z))
                              single)
                            u s y ((fst hs), hy))
-                         (snd hs)))))
-                 (fn (nex : (Not (Exists Class (fn (s : Class) => (In (DOPair u s) F))))) =>
+                         (snd hs))))) (fn (nex : (Not (Exists Class (fn (s : Class) => (In (DOPair u s) F))))) =>
                    (false_elim (In z y)
                      (nex
                        (typed (Exists Class (fn (s : Class) => (In (DOPair u s) F)))

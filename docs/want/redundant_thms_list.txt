@@ -1,0 +1,14 @@
+Redundant theorems of the MKTD3 library (program/mktd3/theories/*.nbg), kept for now: each states
+what another theorem states (the same statement up to the names of bound variables). Decide later
+whether to delete one of each pair; tools that name them are listed.
+
+thm_on_card (omega_and_on.nbg)
+  same statement as thm_ordinals_is_cardinal (cardinals.nbg): (Card On).
+  Named in program/shared/html/shared_theorems.ML (row thm_ordinals_cardinal).
+
+thm_dunaev_pair_fst_snd_eq (relations.nbg)
+  same statement as thm_dunaev_pair_injectivity (membership.nbg), whose proof it is; nothing cites it.
+
+thm_small_identity_by_large (round_trips.nbg)
+  same statement as thm_small_identity (round_trips.nbg); its proof goes through LargeType 0, an
+  example of cumulativity. Named in obelisk_cli.py (help text of a command).

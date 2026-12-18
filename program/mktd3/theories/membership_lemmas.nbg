@@ -37,7 +37,7 @@ term theorem thm_subclass_transfer_pair_member :
   (Pi (F B x y : Class) (_ : (And (Subset F B) (And (In x B) (In (DOPair x y) F)))) ->
     (And (In x B) (In (DOPair x y) B)))
   := (fn (F B x y : Class) (hFam : (And (Subset F B) (And (In x B) (In (DOPair x y) F)))) =>
-       ((fst (snd hFam)), ((fst (def_subclass F B)) (fst hFam) (DOPair x y) (snd (snd hFam)))));
+       ((fst (snd hFam)), (thm_subset_member F B (fst hFam) (DOPair x y) (snd (snd hFam)))));
 
 term theorem thm_eq_sym_mutual_inverse_values :
   (Pi (Phi Psi u : Class) (_ : (And (Id Class (ValOf Phi (ValOf Psi u)) u) (Id Class (ValOf Psi (ValOf Phi u)) u))) ->

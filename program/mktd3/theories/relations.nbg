@@ -94,16 +94,10 @@ term theorem thm_union_distrib_inter :
          (fn (z : Class) =>
            (
              (fn (h : (In z (BinUnion A (BinInter B C)))) =>
-               (
-                 (typed
-                   (Pi (C1 : Prop) (_ : (Pi (_ : (In z A)) -> C1)) (_ : (Pi (_ : (In z (BinInter B C))) -> C1)) -> C1)
-                   ((fst (def_binary_union A (BinInter B C) z)) h))
-                 (In z (BinInter (BinUnion A B) (BinUnion A C)))
-                 (fn (hx : (In z A)) =>
+               (or_elim (In z A) (In z (BinInter B C)) ((fst (def_binary_union A (BinInter B C) z)) h) (In z (BinInter (BinUnion A B) (BinUnion A C))) (fn (hx : (In z A)) =>
                    ((snd (def_binary_inter (BinUnion A B) (BinUnion A C) z))
                      (((snd (def_binary_union A B z)) (or_inl (In z A) (In z B) hx)),
-                       ((snd (def_binary_union A C z)) (or_inl (In z A) (In z C) hx)))))
-                 (fn (hy : (In z (BinInter B C))) =>
+                       ((snd (def_binary_union A C z)) (or_inl (In z A) (In z C) hx))))) (fn (hy : (In z (BinInter B C))) =>
                    ((snd (def_binary_inter (BinUnion A B) (BinUnion A C) z))
                      (
                        ((snd (def_binary_union A B z))
@@ -111,21 +105,11 @@ term theorem thm_union_distrib_inter :
                        ((snd (def_binary_union A C z))
                          (or_inr (In z A) (In z C) (snd ((fst (def_binary_inter B C z)) hy))))))))),
              (fn (h : (In z (BinInter (BinUnion A B) (BinUnion A C)))) =>
-               (
-                 (typed (Pi (C : Prop) (_ : (Pi (_ : (In z A)) -> C)) (_ : (Pi (_ : (In z B)) -> C)) -> C)
-                   ((fst (def_binary_union A B z)) (fst ((fst (def_binary_inter (BinUnion A B) (BinUnion A C) z)) h))))
-                 (In z (BinUnion A (BinInter B C)))
-                 (fn (hx : (In z A)) =>
-                   ((snd (def_binary_union A (BinInter B C) z)) (or_inl (In z A) (In z (BinInter B C)) hx)))
-                 (fn (hy : (In z B)) =>
+               (or_elim (In z A) (In z B) ((fst (def_binary_union A B z)) (fst ((fst (def_binary_inter (BinUnion A B) (BinUnion A C) z)) h))) (In z (BinUnion A (BinInter B C))) (fn (hx : (In z A)) =>
+                   ((snd (def_binary_union A (BinInter B C) z)) (or_inl (In z A) (In z (BinInter B C)) hx))) (fn (hy : (In z B)) =>
                    let val hb : (In z B) = hy in
-                     (
-                       (typed (Pi (C1 : Prop) (_ : (Pi (_ : (In z A)) -> C1)) (_ : (Pi (_ : (In z C)) -> C1)) -> C1)
-                         ((fst (def_binary_union A C z)) (snd ((fst (def_binary_inter (BinUnion A B) (BinUnion A C) z)) h))))
-                       (In z (BinUnion A (BinInter B C)))
-                       (fn (hx : (In z A)) =>
-                         ((snd (def_binary_union A (BinInter B C) z)) (or_inl (In z A) (In z (BinInter B C)) hx)))
-                       (fn (hy : (In z C)) =>
+                     (or_elim (In z A) (In z C) ((fst (def_binary_union A C z)) (snd ((fst (def_binary_inter (BinUnion A B) (BinUnion A C) z)) h))) (In z (BinUnion A (BinInter B C))) (fn (hx : (In z A)) =>
+                         ((snd (def_binary_union A (BinInter B C) z)) (or_inl (In z A) (In z (BinInter B C)) hx))) (fn (hy : (In z C)) =>
                          ((snd (def_binary_union A (BinInter B C) z))
                            (or_inr (In z A) (In z (BinInter B C)) ((snd (def_binary_inter B C z)) (hb, hy)))))) end)))))));
 
@@ -161,8 +145,7 @@ term theorem thm_knaster_tarski_post_fixed :
   := (fn (F A X : Class) (hMono : (Pi (B C : Class) (_ : (Subset B C)) -> (Subset (ValOf F B) (ValOf F C)))) (hPost : (And (Subset A X) (Subset (ValOf F X) X))) =>
        ((snd (def_subclass (ValOf F A) X))
          (fn (z : Class) (hz : (In z (ValOf F A))) =>
-           ((fst (def_subclass (ValOf F X) X)) (snd hPost) z
-             ((fst (def_subclass (ValOf F A) (ValOf F X))) (hMono A X (fst hPost)) z hz)))));
+           (thm_subset_member (ValOf F X) X (snd hPost) z (thm_subset_member (ValOf F A) (ValOf F X) (hMono A X (fst hPost)) z hz)))));
 
 # (v, w) is in the composite of the relations f and g: some x with (v, x) in f and (x, w) in g
 abbrevFm rel_comp (f g v w : Class) := (Exists Class (fn (x : Class) => (And (In (DOPair v x) f) (In (DOPair x w) g))));

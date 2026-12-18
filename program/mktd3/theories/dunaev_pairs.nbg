@@ -10,14 +10,9 @@ term theorem thm_binary_union_set :
          (
            ((snd (def_subclass (BinUnion A B) (Union (UPair A B))))
              (fn (z : Class) (hz : (In z (BinUnion A B))) =>
-               (
-                 (typed (Pi (C : Prop) (_ : (Pi (_ : (In z A)) -> C)) (_ : (Pi (_ : (In z B)) -> C)) -> C)
-                   (typed (Or (In z A) (In z B)) hz))
-                 (Exists Class (fn (w : Class) => (And (In w (UPair A B)) (In z w))))
-                 (fn (hs : (In z A)) =>
+               (or_elim (In z A) (In z B) (typed (Or (In z A) (In z B)) hz) (Exists Class (fn (w : Class) => (And (In w (UPair A B)) (In z w)))) (fn (hs : (In z A)) =>
                    (ex_intro Class (fn (w : Class) => (And (In w (UPair A B)) (In z w))) A
-                     ((thm_upair_left_in A B ha), hs)))
-                 (fn (hs : (In z B)) =>
+                     ((thm_upair_left_in A B ha), hs))) (fn (hs : (In z B)) =>
                    (ex_intro Class (fn (w : Class) => (And (In w (UPair A B)) (In z w))) B
                      ((thm_upair_right_in A B hb), hs)))))),
            (axm_union_set (UPair A B) (axm_pair_set A B (ha, hb))))));
@@ -100,7 +95,7 @@ abbrevPrf dp_f8 (e : (Id Class dp_tag2 EmptySet)) : False :=
 
 abbrevTerm ms_p3 (A : Class) : Class := (Power (Power (Power A)));
 abbrevTerm ms_base (A n : Class) : Class := (BinUnion (ms_p3 A) (Singleton n));
-abbrevPrf ms_restrict (x y z : Class) (hsub : (Subset x y)) (hz : (In z x)) : (In z y) := ((fst (def_subclass x y)) hsub z hz);
+abbrevPrf ms_restrict (x y z : Class) (hsub : (Subset x y)) (hz : (In z x)) : (In z y) := (thm_subset_member x y hsub z hz);
 abbrevPrf ms_member_from_eq (t K z : Class) (eq : (Id Class z t)) (h : (In t K)) : (In z K) :=
   (transport Class (fn (k : Class) => (In k K)) t z (eq_sym z t eq) h);
 # t in K gives {t} in P(K)

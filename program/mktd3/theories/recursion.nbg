@@ -114,15 +114,9 @@ term theorem thm_reduced_var_subst_idempotent_self :
   (Pi (x v u : Class) (_ : (And (Or (Id Class v x) (Not (Id Class v x))) (In u v))) ->
     (In u (SubstVar x x v)))
   := (fn (x v u : Class) (h : (And (Or (Id Class v x) (Not (Id Class v x))) (In u v))) =>
-       (
-         (typed
-           (Pi (C : Prop) (_ : (Pi (_ : (Id Class v x)) -> C)) (_ : (Pi (_ : (Not (Id Class v x))) -> C)) -> C)
-           (fst h))
-         (In u (SubstVar x x v))
-         (fn (hEq : (Id Class v x)) =>
+       (or_elim (Id Class v x) (Not (Id Class v x)) (fst h) (In u (SubstVar x x v)) (fn (hEq : (Id Class v x)) =>
            (or_inl (And (Id Class v x) (In u x)) (And (Not (Id Class v x)) (In u v))
-             (hEq, (eq_subst (fn (w : Class) => (In u w)) v x hEq (snd h)))))
-         (fn (hNeq : (Not (Id Class v x))) =>
+             (hEq, (eq_subst (fn (w : Class) => (In u w)) v x hEq (snd h))))) (fn (hNeq : (Not (Id Class v x))) =>
            (or_inr (And (Id Class v x) (In u x)) (And (Not (Id Class v x)) (In u v)) (hNeq, (snd h))))));
 
 term theorem thm_intensionality_via_singleton_witness :
