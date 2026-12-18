@@ -130,6 +130,7 @@ val _ =
        kinds = "Def Axm Thm; declarations: Typ Symb Axm Pst Notation",
        rules = rules_text nameMKTD3,
        tree = tree})
+    val _ = write_both outline_nbg_file (nbg_bundle "mktd3/theories/library.nbg")
     val _ = write_both (outline_mktd3_stem ^ ".html")
               (outline_document (nameMKTD3, rules_html nameMKTD3 ^ outline_tree_html tree))
     val _ = print ("Successfully generated the " ^ nameMKTD3 ^ " pages and " ^ mktd3_library_stem ^ ".{html,md,txt,json} (" ^ stats_summary ^ ")\n")

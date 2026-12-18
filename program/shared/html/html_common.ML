@@ -51,16 +51,29 @@ fun formula_display_assets rel_root =
 (* The outline as a theory file, the download of the outline viewer: MKTD2.obt. *)
 fun outline_theory_file system = system ^ ".obt";
 
+(* [WHY] (operator, 2026-12-18) An outline is downloadable in every format it has, shown as
+   "[nbg|obt|html|pdf]": nbg the MKTD3 library as one .nbg file (MKTD3 and MKTD2 check the same
+   records; written by MKTD3_html_generator.ML), obt the theory file, html the outline page, pdf the
+   theory file typeset (tools/outline_pdfs.py, in the PDF lane; a site path, not under generated/).
+   Links are logical names, relative to generated/. *)
+val outline_nbg_file = nameMKTD3 ^ ".nbg";
+fun outline_formats system =
+  (if system = nameMKTD3 orelse system = nameMKTD2 then [("nbg", outline_nbg_file)] else []) @
+  [("obt", outline_theory_file system), ("html", system_file system "outline" ^ ".html"),
+   ("pdf", "../outlines/" ^ system ^ ".pdf")];
+fun outline_downloads system =
+  "[" ^ String.concatWith "|" (List.map (fn (format, file) =>
+    htAA [htAttr "href" file, htFlag "download"] format) (outline_formats system)) ^ "]";
+
 (* The portal supplies the persistent toolbar. The same document remains
    navigable when a reader opens an outline directly. *)
 fun outline_document (theory, rows) =
   let
-    val text_file = outline_theory_file theory
     val title = theory ^ " outline"
     val standalone = htHeaderA [htAttr "class" "outline-heading"]
       (htH1 title ^ htNavA [htAttr "aria-label" "Outline navigation"]
         (htAA [htAttr "href" "../index.html"] "Obelisk home" ^ " &middot; " ^
-         htAA [htAttr "href" text_file, htFlag "download"] "Download"))
+         outline_downloads theory))
     val head = htMetaA [htAttr "charset" "UTF-8"] ^
       htMetaA [htAttr "name" "viewport", htAttr "content" "width=device-width, initial-scale=1"] ^
       htTitle title ^ pages_css_link "" ^ formula_display_assets ""

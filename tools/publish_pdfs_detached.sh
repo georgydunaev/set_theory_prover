@@ -11,6 +11,7 @@
 #   set_theory_prover/docs/explain/papers/math/*.tex          -> site mathematics/  (tools/math_entries.py: outline, entries, JSON)
 #   docs/explain/tutorials/{nbgt,base,mktd{1,2,3}}_tutorial.tex -> site tutorials/    (tools/build_tutorials.sh --no-run)
 #   foundations/001_foundations.tex                   -> site foundations.pdf (pdflatex, biber)
+#   site generated/<SYSTEM>.obt                       -> site outlines/<SYSTEM>.pdf (tools/outline_pdfs.py)
 # only when its sources changed since the last published build (testing/pdf/stamps), then
 # commits and pushes the PDFs to obeliskproofassistant.github.io on gitlab.
 # Runs: testing/runs/<time>-pdf/{status.txt,log.txt}; progress page testing/progress_pdf.html.
@@ -106,7 +107,7 @@ push_site() {
   local msg="PDFs rebuilt:${BUILT} (PDF lane)" ok d s k
   # [WHY] catmodels/ was missing here: build_models.sh copied the categorical semantics notes but
   # they were never committed (mktd2_categorical_semantics.pdf, linked from catmodels/index.html).
-  for d in foundations.pdf syntaxes rules models catmodels papers mathematics tutorials; do
+  for d in foundations.pdf syntaxes rules models catmodels papers mathematics tutorials outlines; do
     [ ! -e "${SITE}/${d}" ] || git -C "${SITE}" add -A -- "${d}" || finish "FAIL commit PDFs" 1
   done
   git -C "${SITE}" rm -rf --ignore-unmatch --quiet articles >/dev/null 2>&1 || true
@@ -162,6 +163,19 @@ if changed tutorials set_theory_prover docs/explain/tutorials examples/tutorial 
   BUILT="${BUILT} tutorials@${S_SHA}"; NEW_STAMPS+=("tutorials ${S_SHA}")
 fi
 
+# [WHY] (operator, 2026-12-18) the outlines are downloadable as PDF ("[nbg|obt|html|pdf]"): the
+# theory files generated/<SYSTEM>.obt of the site, typeset. The site run publishes the .obt files;
+# this lane follows at its next start.
+O_SHA="$(git -C "${SITE}" rev-parse --short HEAD)"
+if changed outlines "${SITE_NAME}" generated || changed outlinetool set_theory_prover tools/outline_pdfs.py; then
+  status "RUNNING build outline PDFs (${SITE_NAME} ${O_SHA})"
+  if timeout 600 python3 "${P}/set_theory_prover/tools/outline_pdfs.py" "${SITE}"; then
+    NEW_STAMPS+=("outlines ${O_SHA}" "outlinetool ${S_SHA}")
+  else
+    FAILED="${FAILED} outlines"
+  fi
+  BUILT="${BUILT} outlines@${O_SHA}"
+fi
 CORE=program/mktd1/kernel/01_core_ast.ML
 C_SHA="$(git -C "${P}/set_theory_prover" log -1 --format=%h -- "${CORE}")"
 if changed book foundations . || changed bookcore set_theory_prover "${CORE}"; then

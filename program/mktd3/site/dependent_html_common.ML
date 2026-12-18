@@ -1062,6 +1062,31 @@ fun write_both rel_path content =
          (theory_html InMKTD3 false content)
      else content);
 
+(* [WHY] The library as one .nbg file, the "nbg" download of the outlines: each line
+   use "f.nbg"; is replaced by the file f (its own use lines first), a file at most once, under one
+   "theory MKTD3;" line, so the result is checked like library.nbg itself. *)
+fun nbg_bundle (path : string) : string =
+  let
+    val dir = OS.Path.dir path
+    val seen = ref ([] : string list)
+    fun lines file =
+      let val ins = TextIO.openIn (OS.Path.concat (dir, file))
+          val text = TextIO.inputAll ins before TextIO.closeIn ins
+      in String.fields (fn c => c = #"\n") text end
+    fun used line =
+      case String.tokens (fn c => c = #"\"") line of
+          [u, f, ";"] => if String.isPrefix "use" (String.concat (String.tokens Char.isSpace u)) andalso
+                            String.isSuffix ".nbg" f then SOME f else NONE
+        | _ => NONE
+    fun file f =
+      if List.exists (fn g => g = f) (!seen) then []
+      else (seen := f :: !seen;
+            ["# ---- " ^ f ^ " ----"] @
+            List.concat (List.map (fn l => case used l of SOME g => file g | NONE => [l]) (lines f)))
+    val header = "theory MKTD3;"
+    fun theoryLine l = String.concat (String.tokens Char.isSpace l) = "theoryMKTD3;"
+  in String.concatWith "\n" (header :: List.filter (not o theoryLine) (file (OS.Path.file path))) end;
+
 (* The link from a page of the current system back to that system's outline. *)
 fun outline_back () =
   htAA [htAttr "href" ((if !page_system = nameMKTD2 then outline_mktd2_stem else outline_mktd3_stem) ^ ".html")]
