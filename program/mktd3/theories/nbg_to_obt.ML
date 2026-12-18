@@ -88,7 +88,7 @@ struct
         else if member c forms then (c :: done, out, c :: types)
         else
           let
-            val inner : State = { constants = #constants st, used = #used st, needed = ref [] }
+            val inner : State = { constants = #constants st, used = #used st, needed = ref [], abbrevs = [], expand = fn t => t }
             val text = declaration inner c
             val (done', out', types') = List.foldl visit (c :: done, out, types) (List.rev (!(#needed inner)))
           in (done', out' @ [text], types') end
@@ -151,7 +151,7 @@ struct
   fun write { decls : NBGSurfaceCompiler.CheckedTheorem list, origin : string, typesFile : string, target : string } : int * (string * string) list =
     let
       val constants = NBGKernelBridge.crossCheckContext
-      val st : State = { constants = constants, used = ref (keywords @ List.map #1 constants), needed = ref [] }
+      val st : State = { constants = constants, used = ref (keywords @ List.map #1 constants), needed = ref [], abbrevs = [], expand = fn t => t }
       val (out, problems) = theorems st decls
       val types = blocks (readFile typesFile)
       val (declared, needed) = declarations st (List.map #1 types @ ["fn"])

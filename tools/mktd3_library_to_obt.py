@@ -91,7 +91,8 @@ def main():
     blocks = cli.obt_verdicts(target, timeout=1500)
     if blocks is None:
         sys.exit("the check did not end")
-    proved = [b["block"] for b in blocks if b["kind"] == "theorem" and not b["problem"]]
+    proved = [b["block"] for b in blocks if b["kind"] == "theorem" and b["part"] != "abbrevPrf" and not b["problem"]]
+    abbreviations = [f'{b["part"]} {b["block"]}' for b in blocks if b["part"].startswith("abbrev") and not b["problem"]]
     rejected = [(f'{b["kind"]} {b["block"]}', b["problem"]) for b in blocks if b["problem"]]
 
     def listed(title, rows):
@@ -103,8 +104,10 @@ def main():
              f"{title}, checked without the MKTD3 kernel by program/obt/obt_checker.ML from the rules in",
              "program/mktd3/theories/mktd3_types.obt and the definitions and axioms of the library.", ""]
             + listed("Not written as a theory file", left_out) + listed("Written, not accepted", rejected)
+            + [f"Abbreviations, accepted ({len(abbreviations)})", ""] + [f"  {a}" for a in abbreviations] + [""]
             + [f"Proved ({len(proved)})", ""] + [f"  {name}" for name in proved]) + "\n")
-    print(f"{report}: proved {len(proved)}, not accepted {len(rejected)}, not written {len(left_out)}")
+    print(f"{report}: proved {len(proved)}, abbreviations {len(abbreviations)}, not accepted {len(rejected)}, "
+          f"not written {len(left_out)}")
 
 
 if __name__ == "__main__":

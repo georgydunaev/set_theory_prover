@@ -417,34 +417,58 @@ struct
                  | NONE => fail p ("unknown declaration '" ^ w ^ "'"))
     in walkFiles path decl end
 
-  (* The terms as the files write them, abbreviations not expanded: (file, declaration, term) for
-     each abbreviation (as fn (params) => body), constant, statement and written proof. *)
-  fun sourceTerms (path : string) : (string * string * Term) list =
+  (* The declarations as the files write them, abbreviations not expanded. An abbreviation's type and
+     body are read under fn (params) => ..., so that the parameters are variables. *)
+  datatype SourceEntry =
+      SourceAbbrev of { kind: Kind, name: string, params: string list, ty: Term option, term: Term }
+    | SourceConstant of string * Term
+    | SourceTheorem of { name: string, statement: Term, proof: Term option }
+
+  fun sourceEntries (path : string) : (string * SourceEntry) list =
     let
       fun decl p d =
         case firstWord d of
             ("constant", rest) =>
-              let val (n, t) = nameAndRest p rest in [(p, n, readTermTokens p n (tokens p n t))] end
+              let val (n, t) = nameAndRest p rest in [(p, SourceConstant (n, readTermTokens p n (tokens p n t)))] end
           | ("term", rest) =>
               (case firstWord rest of
                    ("theorem", rest2) =>
                      let
                        val (n, body) = nameAndRest p rest2
                        val (stToks, how) = splitProof p (tokens p n body)
-                       val st = (p, n, readTermTokens p n stToks)
-                     in
-                       case how of
-                           ProofTokens prToks => [st, (p, n, readTermTokens p (n ^ " (proof)") prToks)]
-                         | ByTactic _ => [st]
-                     end
+                       val proof = case how of
+                                       ProofTokens prToks => SOME (readTermTokens p (n ^ " (proof)") prToks)
+                                     | ByTactic _ => NONE
+                     in [(p, SourceTheorem { name = n, statement = readTermTokens p n stToks, proof = proof })] end
                  | _ => [])
           | (w, rest) =>
               (case kindOfWord w of
-                   SOME _ =>
-                     let val (n, _, ty, t) = abbreviationSource p rest
-                     in (case ty of SOME u => [(p, n, u)] | NONE => []) @ [(p, n, t)] end
+                   SOME kind =>
+                     let val (n, params, ty, t) = abbreviationSource p rest
+                     in [(p, SourceAbbrev { kind = kind, name = n, params = params, ty = ty, term = t })] end
                  | NONE => [])
     in walkFiles path decl end
+
+  (* (file, declaration, term) for every term of sourceEntries *)
+  fun sourceTerms (path : string) : (string * string * Term) list =
+    List.concat (List.map
+      (fn (p, SourceAbbrev { name, ty, term, ... }) => List.map (fn t => (p, name, t)) (getOpt (Option.map (fn u => [u]) ty, []) @ [term])
+        | (p, SourceConstant (n, t)) => [(p, n, t)]
+        | (p, SourceTheorem { name, statement, proof }) =>
+            List.map (fn t => (p, name, t)) (statement :: getOpt (Option.map (fn u => [u]) proof, [])))
+      (sourceEntries path))
+
+  (* the abbreviations of a file and of the files it uses, read in order, the latest first *)
+  fun abbreviationsOf (path : string) : Abbreviation list =
+    let
+      val abbrevs = ref ([] : Abbreviation list)
+      fun decl p d =
+        case firstWord d of
+            (w, rest) =>
+              (case kindOfWord w of
+                   SOME _ => (abbrevs := #1 (readAbbreviation p (!abbrevs) rest) :: !abbrevs; [])
+                 | NONE => [])
+    in ignore (walkFiles path decl); !abbrevs end
 
   (* [WHY] An abbreviation is checked on its own, its parameters at their declared types, so that
      an error is reported where it is made and a body is of the kind its declaration names. *)

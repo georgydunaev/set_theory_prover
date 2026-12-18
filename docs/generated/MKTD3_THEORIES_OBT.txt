@@ -8,6 +8,71 @@ Not written as a theory file (0)
 Written, not accepted (0)
 
 
+Abbreviations, accepted (62)
+
+  abbrevPrf def_iff
+  abbrevPrf eq_subst
+  abbrevPrf eq_sym
+  abbrevPrf eq_trans
+  abbrevPrf eq_cong_pr1
+  abbrevPrf eq_cong_pr2
+  abbrevPrf or_inl
+  abbrevPrf or_inr
+  abbrevPrf or_elim
+  abbrevTerm card_bounds
+  abbrevTerm cantor_diagonal
+  abbrevFm pigraph_unfolded
+  abbrevTerm dp_tag1
+  abbrevTerm dp_tag2
+  abbrevTerm dp_sss
+  abbrevFm dp_tagged
+  abbrevFm dp_header
+  abbrevFm dp_payload
+  abbrevFm dp_mark
+  abbrevFm dp_member
+  abbrevTerm dp_in
+  abbrevPrf dp_set_sng
+  abbrevPrf dp_set_ss
+  abbrevPrf dp_set_sss
+  abbrevPrf dp_set_tag1
+  abbrevPrf dp_set_tag2
+  abbrevPrf dp_set_of_mem
+  abbrevPrf dp_cases
+  abbrevPrf dp_not_empty
+  abbrevPrf dp_sng_inj
+  abbrevPrf dp_sss_inj
+  abbrevPrf dp_f1
+  abbrevPrf dp_f2
+  abbrevPrf dp_f3
+  abbrevPrf dp_f4
+  abbrevPrf dp_empty_not_in_sss
+  abbrevPrf dp_f5
+  abbrevPrf dp_f6
+  abbrevPrf dp_f7
+  abbrevPrf dp_f8
+  abbrevTerm ms_p3
+  abbrevTerm ms_base
+  abbrevPrf ms_restrict
+  abbrevPrf ms_member_from_eq
+  abbrevPrf ms_lift
+  abbrevPrf ms_in_base
+  abbrevPrf ms_n_in_base
+  abbrevPrf ms_below
+  abbrevPrf ms_place
+  abbrevPrf dp_own_component
+  abbrevPrf dp_other_component
+  abbrevPrf dp_in_mark
+  abbrevPrf dp_projection
+  abbrevPrf unit_eta_proof
+  abbrevFm class_map_unfolded
+  abbrevFm func_unfolded
+  abbrevFm injective_unfolded
+  abbrevFm preuniverse_unfolded
+  abbrevPrf ord_member
+  abbrevTerm relation_graph
+  abbrevFm shrink_case
+  abbrevFm shrink_relation
+
 Proved (366)
 
   thm_a01

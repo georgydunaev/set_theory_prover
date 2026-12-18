@@ -3,6 +3,11 @@
   Writes the MKTD3 library as one theory file, which obt_checker.ML then checks without the MKTD3 kernel:
   the records of VerifiedTheorems.allTheorems (translate), or the .nbg files of the term layer, checked
   by the kernel first (translateNbg). Run by tools/mktd3_library_to_obt.py.
+  translateNbg writes the abbreviations of the term layer as abbreviations of the theory file, in their
+  places, and the terms as the files write them: an abbreviation is used by its name, each parameter is a
+  premise without parameters, and the kernel is asked about the expanded term only for types (decision
+  mktd3/no-repetition). The notations that a theory file writes in its own way (Impl, And, Not, Exists,
+  ex_intro) are expanded.
 
   [WHY] Not trusted, as nbg_to_obt.ML, whose declarations it uses: a mistake here gives a theorem that
   obt_checker.ML rejects, or one whose statement is there to read. What cannot be written is returned by name.
@@ -18,17 +23,29 @@ struct
 
   type Theorem = { name : string, statement : Term, proof : Term }
 
+  (* What a theory file declares in order: a theorem, or an abbreviation of the term layer with its word
+     (abbrevFm, ...), its parameters and its type as the file writes them, and its body. *)
+  datatype Item =
+      ThmItem of Theorem
+    | AbbrevItem of { word : string, name : string, params : (string * Term) list, ty : Term option, body : Term }
+
+  type Folding = { abbrevs : (string * (string * Term) list) list, expand : Term -> Term }
+
   (* theorems: name, statement, proof, in order. origin: where they come from, for the heading.
      written: the number of theorems; leftOut: the constants and theorems that are not written, with the reason *)
-  fun translateTheorems { theorems = records : Theorem list, origin : string, typesFile : string, target : string }
+  fun translateItems { items : Item list, folding : Folding, origin : string, typesFile : string, target : string }
         : { written : int, leftOut : (string * string) list } =
     let
       val own = NBGKernelBridge.crossCheckContext
       fun isOwn n = List.exists (fn (m, _) => m = n) own
+      val records = List.mapPartial (fn ThmItem r => SOME r | _ => NONE) items
       (* a theorem may cite another one by its name *)
-      val cited = List.filter (not o isOwn o #1) (List.map (fn r : Theorem => (#name r, #statement r)) records)
+      val cited = List.filter (not o isOwn o #1) (List.map (fn r : Theorem => (#name r, (#expand folding) (#statement r))) records)
       val constants = own @ cited
-      val st : State = { constants = constants, used = ref (keywords @ List.map #1 constants), needed = ref [] }
+      val abbrevNames = List.map #1 (#abbrevs folding)
+      val st : State = { constants = constants, used = ref (keywords @ abbrevNames @ List.map #1 constants), needed = ref [],
+                         abbrevs = #abbrevs folding, expand = #expand folding }
+      val X = #expand folding
       val leftOut = ref ([] : (string * string) list)
       fun attempt name f = SOME (f ()) handle e as NotTranslated _ => (leftOut := (name, reason e) :: !leftOut; NONE)
                                             | e as K.TypeError _ => (leftOut := (name, reason e) :: !leftOut; NONE)
@@ -37,8 +54,21 @@ struct
         if #proof r = Const (#name r) then (need st (#name r); NONE)
         else attempt (#name r) (fn () =>
           "Thm " ^ #name r ^ " :\n  " ^ pretty 2 (term st constants (#statement r) NONE) ^ "\n  := " ^
-          pretty 5 (term st constants (#proof r) (SOME (#statement r))) ^ " ;\n")
-      val theorems = List.mapPartial theorem records
+          pretty 5 (term st constants (#proof r) (SOME (X (#statement r)))) ^ " ;\n")
+      (* each parameter becomes a premise without parameters, as TermToObt writes its arguments *)
+      fun abbreviation { word, name, params, ty, body } =
+        attempt name (fn () =>
+          let
+            fun premise ((x, a), (ctx, out)) =
+              ((x, X a) :: ctx, out @ ["(" ^ x ^ " : " ^ pretty 6 (term st ctx a NONE) ^ ")"])
+            val (ctx, premises) = List.foldl premise (constants, []) params
+            val expected = case ty of SOME a => SOME (X a) | NONE => if word = "abbrevFm" then SOME TProp else NONE
+          in
+            word ^ " " ^ name ^ String.concat (List.map (fn t => "\n    " ^ t) premises) ^
+            (case ty of SOME a => " :\n  " ^ pretty 2 (term st ctx a NONE) | NONE => "") ^
+            "\n  := " ^ pretty 5 (term st ctx body expected) ^ " ;\n"
+          end)
+      val theorems = List.mapPartial (fn ThmItem r => theorem r | AbbrevItem a => abbreviation a) items
       val types = readFile typesFile
       val known = "fn" :: List.map #1 (blocks types) @ List.map #1 cited
       (* as NBGToObt.declarations, but a constant that cannot be written does not stop the others *)
@@ -46,7 +76,7 @@ struct
         if member c done orelse member c known then (done, out)
         else
           let
-            val inner : State = { constants = constants, used = #used st, needed = ref [] }
+            val inner : State = { constants = constants, used = #used st, needed = ref [], abbrevs = [], expand = fn t => t }
             val text = attempt c (fn () => declaration inner c)
             val (done', out') = List.foldl visit (c :: done, out) (List.rev (!(#needed inner)))
           in (done', case text of SOME s => out' @ [s] | NONE => out') end
@@ -55,7 +85,13 @@ struct
       val _ = (TextIO.output (os, String.concatWith "\n"
                  ("# GENERATED FILE - DO NOT EDIT BY HAND. From " ^ origin ^ " by tools/mktd3_library_to_obt.py." ::
                   types :: declared @ theorems)); TextIO.closeOut os)
-    in { written = length theorems, leftOut = List.rev (!leftOut) } end
+    in { written = List.length (List.filter (fn ThmItem r => #proof r <> Const (#name r) | _ => false) items)
+                   - List.length (List.filter (fn (n, _) => List.exists (fn r : Theorem => #name r = n) records) (!leftOut)),
+         leftOut = List.rev (!leftOut) } end
+
+  fun translateTheorems { theorems : Theorem list, origin : string, typesFile : string, target : string } =
+    translateItems { items = List.map ThmItem theorems, folding = { abbrevs = [], expand = fn t => t },
+                     origin = origin, typesFile = typesFile, target = target }
 
   (* the records of VerifiedTheorems.allTheorems *)
   fun translate { typesFile : string, target : string } =
@@ -64,14 +100,40 @@ struct
                      VerifiedTheorems.allTheorems,
         origin = "program/mktd3/library/verified_theorems.ML", typesFile = typesFile, target = target }
 
-  (* the theorems of a .nbg file of the term layer and the files it uses, each checked by the MKTD3 kernel
-     first (stage 1, decision mktd3/two-stages) *)
+  (* The theorems and abbreviations of a .nbg file of the term layer and the files it uses, each checked by
+     the MKTD3 kernel first (stage 1, decision mktd3/two-stages). [WHY] The terms are written as the files
+     write them, each abbreviation used by its name (decision mktd3/no-repetition); only the notations that
+     a theory file writes in its own way are expanded. *)
   fun translateNbg { source : string, shown : string, typesFile : string, target : string } =
     let
       val checked = NbgTermLayer.checkEntries LibraryBase.globalTheoremContext (NbgTermLayer.readEntries source)
+      val all = NbgTermLayer.abbreviationsOf source
+      val notations = ["Impl", "And", "Not", "Exists", "ex_intro"]
+      fun isNotation n = List.exists (fn m => m = n) notations
+      fun N t = NbgTermLayer.expand source (List.filter (isNotation o #1) all) t
+      fun X t = NbgTermLayer.expand source all t
+      fun peel 0 t acc = (List.rev acc, t)
+        | peel k (Lam (x, a, b)) acc = peel (k - 1) b ((x, a) :: acc)
+        | peel _ t acc = (List.rev acc, t)
+      fun item (_, NbgTermLayer.SourceAbbrev { kind, name, params, ty, term }) =
+            if isNotation name then NONE
+            else
+              let
+                val k = List.length params
+                val (ps, body) = peel k (N term) []
+              in SOME (AbbrevItem { word = NbgTermLayer.kindWord kind, name = name, params = ps,
+                                    ty = Option.map (fn t => #2 (peel k (N t) [])) ty, body = body }) end
+        | item (_, NbgTermLayer.SourceTheorem { name, statement, proof }) =
+            let
+              val proof' = case proof of
+                               SOME p => N p
+                             | NONE => #proof (valOf (List.find (fn th => #name th = name) checked))
+            in SOME (ThmItem { name = name, statement = N statement, proof = proof' }) end
+        | item _ = NONE
+      val items = List.mapPartial item (NbgTermLayer.sourceEntries source)
+      val abbrevs = List.mapPartial (fn AbbrevItem { name, params, ... } => SOME (name, params) | _ => NONE) items
     in
-      translateTheorems
-        { theorems = List.map (fn { name, statement, proof, ... } => { name = name, statement = statement, proof = proof }) checked,
-          origin = shown, typesFile = typesFile, target = target }
+      translateItems { items = items, folding = { abbrevs = abbrevs, expand = X },
+                       origin = shown, typesFile = typesFile, target = target }
     end
 end;

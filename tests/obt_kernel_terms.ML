@@ -34,7 +34,7 @@ local
           (VerifiedTheorems.ExIntro ("y", TClass, App (v "B", v "y")) (v "x") (v "h"))))),
      ("sets", lam "F" (Pi ("x", TSet, N)) (lam "s" TSet (App (v "F", v "s"))))]
   val constants = NBGKernelBridge.crossCheckContext
-  val st : TermToObt.State = {constants = constants, used = ref (TermToObt.keywords @ List.map #1 terms @ List.map #1 constants), needed = ref []}
+  val st : TermToObt.State = {constants = constants, used = ref (TermToObt.keywords @ List.map #1 terms @ List.map #1 constants), needed = ref [], abbrevs = [], expand = fn t => t}
   fun theorem (n, t) =
     let val ty = DependentTypeChecker.infer constants t
     in "Thm " ^ n ^ " :\n  " ^ TermToObt.pretty 2 (TermToObt.term st constants ty NONE) ^ "\n  := " ^

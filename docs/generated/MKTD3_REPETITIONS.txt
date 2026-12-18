@@ -1,7 +1,7 @@
 GENERATED FILE - DO NOT EDIT BY HAND. Generator: tools/mktd3_repetitions.py
 The repeated patterns of program/mktd3/theories/*.nbg (decision mktd3/no-repetition).
 
-Repeated patterns: 376
+Repeated patterns: 379
 (6 or more symbols, twice or more; the most text first)
 
 8 symbols, 21 occurrences: ((And (Set z)) (Pi (y : Class) -> (Pi (_ : ((In y) (card_bounds K))) -> ((In z) y))))
@@ -254,6 +254,8 @@ Repeated patterns: 376
     in ordinals.nbg thm_minimal_member (3)
 8 symbols, 4 occurrences: (Pi (x : Class) -> (Pi (y : Class) -> (Pi (z : Class) -> (Pi (_ : ((And ((p1 x) y)) ((p1 y) z))) -> ((p1 x) z)))))
     in logic_lemmas.nbg thm_transitive_common_upper_bound (2), logic_lemmas.nbg thm_transitive_common_lower_bound (2)
+8 symbols, 4 occurrences: (Pi (a : Class) -> (Pi (_ : (Set a)) -> (Not (Id Class own (dp_sss a)))))
+    in dunaev_pairs.nbg dp_other_component (2), dunaev_pairs.nbg dp_projection (2)
 8 symbols, 4 occurrences: ((And (Set n)) ((And ((In n) omega)) (Not ((CardLessEq omega) n))))
     in cardinals.nbg thm_omega_not_card_less_eq_member (4)
 6 symbols, 5 occurrences: (fst ((typed ((And (ClassUniverse U)) (Set U))) (fst hU)))
@@ -588,8 +590,8 @@ Repeated patterns: 376
     in families.nbg thm_pigraph_sub_pimodel, families.nbg thm_pigraph_ext
 8 symbols, 2 occurrences: ((((ex_intro Class) (fn (x1 : Class) => ((In x) x1))) (Dom F)) (fst (snd e2)))
     in families.nbg thm_pigraph_ext (2)
-8 symbols, 2 occurrences: (Pi (a : Class) -> (Pi (_ : (Set a)) -> (Not (Id Class own (dp_sss a)))))
-    in dunaev_pairs.nbg dp_other_component, dunaev_pairs.nbg dp_projection
+8 symbols, 2 occurrences: (Pi (z : Class) -> (Pi (_ : (Set z)) -> (Not (Id Class (dp_sss z) s))))
+    in dunaev_pairs.nbg dp_projection (2)
 8 symbols, 2 occurrences: (Pi (_ : (Ord w)) -> ((Or ((In u) w)) ((Or (Id Class u w)) ((In w) u))))
     in ordinals.nbg thm_ordinal_trichotomy (2)
 8 symbols, 2 occurrences: (fn (e : ((In u) v)) => (no (((or_inl ((In u) v)) ((Or (Id Class u v)) ((In v) u))) e)))
@@ -630,6 +632,8 @@ Repeated patterns: 376
     in families.nbg thm_pigraph_empty_domain (2)
 7 symbols, 2 occurrences: (fn (a : Class) => ((And ((In a) K)) (Id Class m ((TaggedElement a) n))))
     in dunaev_pairs.nbg dp_tagged, class_predicates.nbg def_mark
+7 symbols, 2 occurrences: (Pi (m : Class) -> (Pi (_ : (((dp_member A) B) m)) -> ((Or (((dp_mark m) C) s)) (((dp_mark m) D) other))))
+    in dunaev_pairs.nbg dp_projection (2)
 7 symbols, 2 occurrences: (Pi (l : (TreeW A)) -> (Pi (r : (TreeW A)) -> (Pi (_ : (P l)) -> (Pi (_ : (P r)) -> (P (((BranchW A) l) r))))))
     in inductive_types.nbg thm_treew_induction (2)
 7 symbols, 2 occurrences: (Pi (l : (TreeWS A)) -> (Pi (r : (TreeWS A)) -> (Pi (_ : (P l)) -> (Pi (_ : (P r)) -> (P (((BranchWS A) l) r))))))
@@ -650,6 +654,8 @@ Repeated patterns: 376
     in cardinals.nbg thm_omega_injection_shrinks (2)
 7 symbols, 2 occurrences: ((And (Set y)) ((And ((In y) On)) ((CardLessEq omega) y)))
     in cardinals.nbg thm_cardinality_of_omega (2)
+6 symbols, 2 occurrences: (fn (A : Prop) => (fn (B : Prop) => (fn (a : A) => ((Or A) B))))
+    in prelude.nbg or_inl, prelude.nbg or_inr
 6 symbols, 2 occurrences: (Pi (A : Prop) -> (Pi (B : Prop) -> (Pi (_ : ((And A) B)) -> A)))
     in logic.nbg thm_a03, logic.nbg thm_a04
 6 symbols, 2 occurrences: (Pi (A : Prop) -> (Pi (B : Prop) -> (Pi (_ : A) -> ((Or A) B))))

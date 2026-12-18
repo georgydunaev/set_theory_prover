@@ -72,7 +72,11 @@ struct
   (* ---- terms ---- *)
 
   (* Constants of the kernel whose type is a proposition are axioms; the others are symbols with rules. *)
-  type State = { constants : K.Context, used : string list ref, needed : string list ref }
+  (* abbrevs: the abbreviations of the term layer that are written as such, with their parameters and the
+     types as the file writes them; expand: the term as the kernel sees it, every abbreviation replaced
+     (decision mktd3/no-repetition). Without abbreviations: [] and fn t => t. *)
+  type State = { constants : K.Context, used : string list ref, needed : string list ref,
+                 abbrevs : (string * (string * Term) list) list, expand : Term -> Term }
 
   fun need (st : State) name = if member name (!(#needed st)) then () else #needed st := name :: !(#needed st)
   fun constantType (st : State) c =
@@ -125,7 +129,8 @@ struct
       fun name x = nameFor (!(#used st) @ List.map #1 ctx) x
       fun plain u = term st ctx u NONE
       (* the kernel has one Pi and one Sigma; a theory file has Forall and And for propositions *)
-      fun isPropositionIn ctx ty = E.conv [] (K.sortOf ctx ty) TProp
+      val X = #expand st
+      fun isPropositionIn ctx ty = E.conv [] (K.sortOf ctx (X ty)) TProp
       val isProposition = isPropositionIn ctx
       fun pairType ty = if isProposition ty then "And" else "Sigma"
       fun at u a = term st ctx u (SOME a)
@@ -134,16 +139,16 @@ struct
       fun binder s x a sep b bodyType =
         let val y = if member x (E.freeVars b) then name x else "_"
         in form s [List [Text y, Text ":", plain a], Text sep,
-                   term st ((y, a) :: ctx) (E.subst x (Var y) b) (Option.map (fn f => f (Var y)) bodyType)] end
+                   term st ((y, X a) :: ctx) (E.subst x (Var y) b) (Option.map (fn f => f (Var y)) bodyType)] end
       (* (y. f y) *)
-      fun family x a f = let val y = if member "%" (E.freeVars (f (Var "%"))) then name x else "_" in List [Text (y ^ "."), term st ((y, a) :: ctx) (f (Var y)) NONE] end
+      fun family x a f = let val y = if member "%" (E.freeVars (f (Var "%"))) then name x else "_" in List [Text (y ^ "."), term st ((y, X a) :: ctx) (f (Var y)) NONE] end
       (* (y1. y2. ... f [y1, y2, ...]); binders: for each a name and its type, from the variables before it *)
       fun under binders f result =
         let
           fun go (inner, vs, []) = term st inner (f (List.rev vs)) (SOME (result (List.rev vs)))
             | go (inner, vs, (x, a) :: rest) =
                 let val y = nameFor (!(#used st) @ List.map #1 inner) x
-                in case go ((y, a (List.rev vs)) :: inner, Var y :: vs, rest) of
+                in case go ((y, X (a (List.rev vs))) :: inner, Var y :: vs, rest) of
                        List (Text z :: body) => if String.isSuffix "." z then List (Text (y ^ ".") :: Text z :: body)
                                                 else List [Text (y ^ "."), List (Text z :: body)]
                      | body => List [Text (y ^ "."), body] end
@@ -155,9 +160,9 @@ struct
               List.map (fn (binders, s, result) =>
                 if null binders then at s (result []) else under binders (applied' s) result) cases @ [at target carrier])
       fun always a (_ : Term list) = a
-      fun intoPropositions p = case E.eval [] (K.infer ctx p) of Pi (_, _, TProp) => true | _ => false
+      fun intoPropositions p = case E.eval [] (K.infer ctx (X p)) of Pi (_, _, TProp) => true | _ => false
       fun piType f =
-        case E.eval [] (K.infer ctx f) of
+        case E.eval [] (K.infer ctx (X f)) of
             Pi p => p
           | u => (case Option.map (E.eval []) (E.lookupDefinition u) of
                       SOME (Pi p) => p | _ => raise NotTranslated ("not a function: " ^ termToString f))
@@ -186,7 +191,7 @@ struct
                 fun parts (0, _) = NONE
                   | parts (n, v) = (case existsParts v of SOME q => SOME q
                                       | NONE => Option.mapPartial (fn d => parts (n - 1, E.eval [] d)) (E.lookupDefinition v))
-              in Option.map (fn q => (q, e, goal, x, h, p)) (parts (20, E.eval [] (K.infer ctx e))) end
+              in Option.map (fn q => (q, e, goal, x, h, p)) (parts (20, E.eval [] (K.infer ctx (X e)))) end
           | _ => NONE
       fun eliminated ((y, a, b), e, goal, x, h, p) =
         let
@@ -197,7 +202,23 @@ struct
           List [Text "exists_elim",
                 under [(x, always a), (h, fn vs => E.subst y (hd vs) b)] (applied' case') (fn _ => goal), plain e]
         end
-      fun application f xs =
+      fun abbreviation c = Option.map #2 (List.find (fn (n, _) => n = c) (#abbrevs st))
+      fun substAll (names, vs) u = ListPair.foldl (fn (y, v, w) => E.subst y v w) u (names, vs)
+      (* [WHY] Every parameter of an abbreviation is a premise without parameters in .obt, also one of
+         a function type; so its argument is a term like any other, and the parameter may be passed on. *)
+      fun argument a u = at u a
+      (* (c x1 ... xk) for the abbreviation c with the parameters ps, then the further arguments *)
+      fun abbreviationUse c ps xs =
+        let
+          val k = length ps
+          val _ = if length xs < k then raise NotTranslated ("the abbreviation " ^ c ^ " without all its arguments") else ()
+          val (own, rest) = (List.take (xs, k), List.drop (xs, k))
+          fun go ([], [], _) = []
+            | go ((x, a) :: more, u :: us, env) = argument (substAll (List.map #1 env, List.map #2 env) a) u :: go (more, us, env @ [(x, u)])
+            | go _ = raise NotTranslated c
+          val head = if k = 0 then Text c else List (Text c :: go (ps, own, []))
+        in if null rest then head else application (applied (Const c, own)) rest head end
+      and application f xs =
         let
           fun go (_, []) = []
             | go (g, x :: rest) = let val (_, a, _) = piType g in at x a :: go (App (g, x), rest) end
@@ -288,17 +309,20 @@ struct
               val (x, tyA, tyB) =
                 case Option.map (E.eval []) expected of
                     SOME (Sigma s) => s
-                  | _ => (case K.infer ctx t of Sigma s => s | _ => raise NotTranslated "a pair without a pair type")
+                  | _ => (case K.infer ctx (X t) of Sigma s => s | _ => raise NotTranslated "a pair without a pair type")
             in (need st (pairType (Sigma (x, tyA, tyB)));
                 List [Text "pair", family x tyA (fn v => E.subst x v tyB), at a tyA, at b (E.subst x a tyB)]) end
-        | Fst p => (need st (pairType (K.infer ctx p)); List [Text "fst", plain p])
-        | Snd p => (need st (pairType (K.infer ctx p)); List [Text "snd", plain p])
+        | Fst p => (need st (pairType (K.infer ctx (X p))); List [Text "fst", plain p])
+        | Snd p => (need st (pairType (K.infer ctx (X p))); List [Text "snd", plain p])
         | Let (x, ty, a, b) =>
             (* as the kernel: the value keeps its stated type *)
             let val v = App (Lam ("v", ty, Var "v"), a)
             in if b = Var x then at a ty else term st ctx (E.subst x v b) expected end
-        | Const _ => symbol st ctx t []
+        | Const c => (case abbreviation c of SOME ps => abbreviationUse c ps [] | NONE => symbol st ctx t [])
         | App (f0, u0) =>
+            (case (case unapplied t of (Const c, xs) => Option.map (fn ps => (c, ps, xs)) (abbreviation c) | _ => NONE) of
+                 SOME (c, ps, xs) => abbreviationUse c ps xs
+               | NONE =>
             if isSome (identity f0) then term st ctx u0 (identity f0) else
             case existsElim t of SOME e => eliminated e | NONE =>
             if isSome (existsElim f0) then application f0 [u0] (plain f0) else
@@ -310,7 +334,7 @@ struct
                      val (own, rest) = (List.take (xs, k), List.drop (xs, k))
                      val head = symbol st ctx (Const c) own
                    in if null rest then head else application (applied (Const c, own)) rest head end
-               | (f, xs) => application f xs (plain f))
+               | (f, xs) => application f xs (plain f)))
     end
 
   (* [WHY] The rules of one universe use those of the others, so a file gets all of them. *)
