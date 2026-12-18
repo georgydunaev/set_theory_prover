@@ -3,6 +3,7 @@
 (program/obt/obt_extract.ML, examples/obt/programs.obt)."""
 
 import os
+import re
 import subprocess
 import tempfile
 import unittest
@@ -72,6 +73,56 @@ class TestObtExtract(unittest.TestCase):
                 handle ObtExtract.ExtractError m => print ("REFUSED " ^ m ^ "\\n");
         """)
         self.assertIn("REFUSED the argument of C on the left side is not its bound names", out, out)
+
+    def test_arithmetic_on_integers_agrees_with_its_rules(self):
+        """eq, lt, minus and plus with the rules of obt_extract.ML compute on integers; the same rules
+        in another order are not recognized and compute by the rules: the values are the same."""
+        nat = "Type Nat Formation Nat : type ; Introduction 0 : Nat ; (n : Nat) |- (succ n) : Nat ; End ; "
+        boolean = "Type Bool Formation Bool : type ; Introduction true : Bool ; false : Bool ; End ; "
+        def const(name, res, rules):
+            return (f"Const {name} (m : Nat) (n : Nat) |- ({name} m n) : {res} ; Computation "
+                    + " ".join(re.sub(r"\bf\b", name, r) for r in rules) + " End ; ")
+        eq = ["(f 0 0) =COMP= true : Bool ;", "(n : Nat) |- (f 0 (succ n)) =COMP= false : Bool ;",
+              "(m : Nat) |- (f (succ m) 0) =COMP= false : Bool ;",
+              "(m : Nat) (n : Nat) |- (f (succ m) (succ n)) =COMP= (f m n) : Bool ;"]
+        lt = ["(n : Nat) |- (f 0 (succ n)) =COMP= true : Bool ;", "(f 0 0) =COMP= false : Bool ;",
+              "(m : Nat) |- (f (succ m) 0) =COMP= false : Bool ;",
+              "(m : Nat) (n : Nat) |- (f (succ m) (succ n)) =COMP= (f m n) : Bool ;"]
+        minus = ["(m : Nat) |- (f m 0) =COMP= m : Nat ;", "(k : Nat) |- (f 0 (succ k)) =COMP= 0 : Nat ;",
+                 "(m : Nat) (k : Nat) |- (f (succ m) (succ k)) =COMP= (f m k) : Nat ;"]
+        plus = ["(n : Nat) |- (f 0 n) =COMP= n : Nat ;",
+                "(m : Nat) (n : Nat) |- (f (succ m) n) =COMP= (succ (f m n)) : Nat ;"]
+        text = nat + boolean + "".join(
+            const(n, res, rules) + const(n + "R", res, rules[::-1])
+            for n, res, rules in [("eq", "Bool", eq), ("lt", "Bool", lt), ("minus", "Nat", minus), ("plus", "Nat", plus)])
+        out = run_sml(f"""
+        val text = {sml(text)};
+        val blocks = ObtChecker.read text;
+        val failed = List.filter (fn v => isSome (#problem v)) (ObtChecker.checkBlocks blocks);
+        val _ = print ("REJECTED=" ^ Int.toString (length failed) ^ "\\n");
+        val code = ObtExtract.program "P" blocks [];
+        val _ = print ("NATIVE=" ^ Int.toString (length (List.filter (String.isSubstring "case native")
+                         (String.fields (fn c => c = #"\\n") code))) ^ "\\n");
+        open ObtChecker;
+        fun num 0 = Sym ("0", []) | num k = Sym ("succ", [([], num (k - 1))]);
+        val stuck = Sym ("x", []);
+        val args = List.concat (List.tabulate (9, fn m => List.tabulate (9, fn n => (num m, num n)))) @ [(stuck, num 2), (num 2, stuck)];
+        val terms = List.concat (List.map (fn f => List.map (fn (a, b) =>
+                      ("(" ^ f ^ " " ^ show a ^ " " ^ show b ^ ")", Sym (f, [([], a), ([], b)]), Sym (f ^ "R", [([], a), ([], b)]))) args)
+                      ["eq", "lt", "minus", "plus"]);
+        val _ = extract text (List.concat (List.map (fn (l, t, u) => [(l, t), (l, u)]) terms));
+        fun pairs (a :: b :: rest) = (a, b) :: pairs rest | pairs _ = [];
+        val _ = List.app (fn ((l, t), (_, u)) =>
+          let val (a, b) = (ObtRuntime.show (t ()), ObtRuntime.show (u ()))
+          in print ("VALUE " ^ l ^ "|" ^ a ^ "|" ^ b ^ "\\n") end) (pairs P.values);
+        """)
+        self.assertIn("REJECTED=0", out, out)
+        self.assertIn("NATIVE=4", out, out)
+        values = [line[6:].split("|") for line in out.splitlines() if line.startswith("VALUE ")]
+        self.assertEqual(len(values), 4 * (81 + 2), out)
+        for label, ours, rules in values:
+            f = label[1:].split()[0]
+            self.assertEqual(ours, rules.replace(f + "R", f), label)
 
 
 def sml(s: str) -> str:

@@ -120,6 +120,45 @@ struct
              ^ " | _ => NONE)" end
       | _ => raise ExtractError "a computation rule whose left side is not a symbol"
 
+  (* [WHY] Rules that compute on numbers one succ at a time: a symbol whose computation rules are
+     these, up to its own name and the names of the premises, computes on integers
+     (ObtRuntime.native). The notation fixes 0 and succ, and the rules fix the value on numbers. *)
+  val arithmetic : (string * Rule list) list =
+    List.map (fn (kind, text) =>
+      case read ("Const f (m : Nat) (n : Nat) |- (f m n) : A ; Computation " ^ text ^ " End ;") of
+          [ConstBlock (_, rules)] => (kind, rules)
+        | _ => raise ExtractError "arithmetic")
+      [("eq", "(f 0 0) =COMP= true : A ; (n : Nat) |- (f 0 (succ n)) =COMP= false : A ;\n"
+              ^ "(m : Nat) |- (f (succ m) 0) =COMP= false : A ; (m : Nat) (n : Nat) |- (f (succ m) (succ n)) =COMP= (f m n) : A ;"),
+       ("lt", "(n : Nat) |- (f 0 (succ n)) =COMP= true : A ; (f 0 0) =COMP= false : A ;\n"
+              ^ "(m : Nat) |- (f (succ m) 0) =COMP= false : A ; (m : Nat) (n : Nat) |- (f (succ m) (succ n)) =COMP= (f m n) : A ;"),
+       ("minus", "(m : Nat) |- (f m 0) =COMP= m : A ; (k : Nat) |- (f 0 (succ k)) =COMP= 0 : A ;\n"
+                 ^ "(m : Nat) (k : Nat) |- (f (succ m) (succ k)) =COMP= (f m k) : A ;"),
+       ("plus", "(n : Nat) |- (f 0 n) =COMP= n : A ; (m : Nat) (n : Nat) |- (f (succ m) n) =COMP= (succ (f m n)) : A ;")]
+
+  (* the rule r of g is the rule p of f, with g for f and the premises renamed one to one *)
+  fun alike (g : string) (p : Rule, r : Rule) : bool =
+    let
+      val pairs = ref ([] : (string * string) list)
+      fun rename (m, n) =
+        case (List.find (fn (a, _) => a = m) (!pairs), List.find (fn (_, b) => b = n) (!pairs)) of
+            (NONE, NONE) => (pairs := (m, n) :: !pairs; true)
+          | (SOME (_, b), SOME (a, _)) => a = m andalso b = n
+          | _ => false
+      fun go (Sym (a, xs), Sym (b, ys)) =
+            (a = "f") = (b = g) andalso (a = "f" orelse a = b) andalso length xs = length ys
+            andalso ListPair.all (fn ((xs', t), (ys', u)) => null xs' andalso null ys' andalso go (t, u)) (xs, ys)
+        | go (Meta (m, []), Meta (n, [])) = rename (m, n)
+        | go _ = false
+    in
+      case (p, r) of
+          ({ subject = s, other = SOME u, ... }, { subject = s', other = SOME u', ... }) => go (s, s') andalso go (u, u')
+        | _ => false
+    end
+
+  fun arithmeticKind (g : string) (rs : Rule list) : string option =
+    Option.map #1 (List.find (fn (_, ps) => length ps = length rs andalso ListPair.all (alike g) (ps, rs)) arithmetic)
+
   datatype Definition =
       Rules of Rule list                      (* computation rules, in the order of the file *)
     | Body of Premise list * Tm               (* parameters and body *)
@@ -151,7 +190,11 @@ struct
       val defs = definitions blocks
       fun defined s = List.exists (fn (n, _) => n = s) defs
       fun function (s, Rules rs) =
-            symbolName s ^ " (args : Th list) : V =\n    let val clauses = "
+            symbolName s ^ " (args : Th list) : V =\n"
+            ^ (case arithmeticKind s rs of
+                   SOME kind => "    case native " ^ quote kind ^ " args of SOME v => v | NONE =>\n"
+                 | NONE => "")
+            ^ "    let val clauses = "
             ^ list (List.map (clause defined) rs) ^ "\n"
             ^ "        fun first [] = C (" ^ quote s ^ ", args)\n"
             ^ "          | first (c :: cs) = (case c args of SOME k => k () | NONE => first cs)\n"

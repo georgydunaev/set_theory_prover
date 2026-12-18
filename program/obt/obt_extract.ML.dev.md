@@ -42,5 +42,12 @@ checker proves, the program gives `t` and `v` the same value.
   computation rules that do not end).
 - A number is an integer in the program (`ObtRuntime.N`): the notation gives `0` and `succ` a fixed
   meaning. `(succ t)` computes `t` at once.
+- A symbol whose computation rules are, in this order and up to its own name and the names of the
+  premises, those of equality, order, subtraction (with 0 for `m - n` when `n > m`) or addition of
+  numbers (`ObtExtract.arithmetic`) computes on integers (`ObtRuntime.native`) when both arguments
+  are numbers, and by its rules otherwise. [WHY] The rules fix the value on numbers, and they take
+  a step for every `succ`. On every path these rules compute both arguments, the first first, and so
+  does the program. `tests/test_obt_extract.py` compares the two on numbers and on other terms, with
+  the same rules in another order, which are not recognized.
 
 Nothing is proved about the translation; the evidence is the test above.

@@ -38,5 +38,5 @@ a text or its error message. Matching, computation and the checks are still to b
   (`distinctNames`, the order of sections) is a constant `...Then` with the rest as an argument.
 - The words and messages of the reader are abbreviations (`abbrevTerm tColon ...`) with the text in
   a comment, so that the rules can be read.
-- Numbers are compared by their rules (`eqNat`, `lt`), one `succ` at a time; this is what makes the
-  extracted tokenizer slow on large files. A typed translation (step 5 of the plan) removes it.
+- `eqNat`, `lt`, `minus` and `plus` have exactly the rules that `obt_extract.ML` recognizes, so
+  the extracted program compares and adds numbers as integers (`obt_extract.ML.dev.md`).
