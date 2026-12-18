@@ -1,17 +1,15 @@
 GENERATED FILE - DO NOT EDIT BY HAND. Generator: tools/repetitions.py
 The repeated proof fragments of program/mktd3/theories/*.nbg (#8450).
 
-Repeated proof fragments: 19 in two or more declarations, 23 inside one; theorems of one statement: 7 groups
+Repeated proof fragments: 17 in two or more declarations, 23 inside one; theorems of one statement: 7 groups
 (a fragment: a subterm of a written proof that is a proof and no cast (typed T e), 6 or more symbols, variables abstracted; the most text first)
 
-In two or more declarations: 19
+In two or more declarations: 17
 
 6 symbols, 6 occurrences: (fn (w_u : Unit) => (s (inl Unit Unit Tt)))
     in inductive_types.nbg thm_treew_induction (3), round_trips.nbg thm_treews_induction (3)
 6 symbols, 6 occurrences: (fn (w_u : Unit) => (s (inr Unit Unit Tt)))
     in inductive_types.nbg thm_treew_induction (3), round_trips.nbg thm_treews_induction (3)
-27 symbols, 2 occurrences: (fn (c2 : ((Or (Id Class x v)) ((In v) x))) => ((((((or_elim (Id Class x v)) ((In v) x)) c2) ((In x) v)) (fn (c3 : (Id Class x v)) => ((false_elim ((In x) v)) (noVU (transport Class (fn (q : Class) => ((In q) u)) x v c3 hx))))) (fn (c4 : ((In v) x)) => ((false_elim ((In x) v)) (noVU (((((thm_subset_member x) u) ((((thm_trans_member_subset u) x) (fst ou)) hx)) v) c4))))))
-    in ordinals.nbg thm_ordinal_trichotomy, ordinals.nbg thm_ordinal_class_is_ordinal_or_on
 6 symbols, 5 occurrences: (snd ((typed ((And ((In B) U)) ((In B) On))) k))
     in cardinals.nbg thm_universe_inter_on_is_ordinal (2), cardinals.nbg thm_ordinals_not_card_less_eq_ordinal, cardinals.nbg thm_cardinality_of_universe (2)
 20 symbols, 2 occurrences: (snd ((typed ((And (Set u)) ((Or ((Exists Class) (fn (s : Class) => ((And ((In ((DOPair x) s)) F)) ((In u) s))))) (Not ((Exists Class) (fn (s : Class) => ((In ((DOPair x) s)) F))))))) hu))
@@ -20,16 +18,14 @@ In two or more declarations: 19
     in inductive_types.nbg thm_treew_induction, round_trips.nbg thm_treews_induction
 15 symbols, 2 occurrences: (snd ((typed ((And (Set z)) ((And ((In z) A)) ((Exists Class) (fn (x : Class) => ((And ((In ((DOPair x) z)) f)) (Not ((In z) x)))))))) hz))
     in omega_and_on.nbg thm_cantor_diagonal_subset, omega_and_on.nbg thm_cantor_diagonal_not_value
-7 symbols, 3 occurrences: (fn (c4 : ((In v) x)) => ((false_elim ((In x) v)) (noVU (((((thm_subset_member x) u) ((((thm_trans_member_subset u) x) (fst ou)) hx)) v) c4))))
-    in ordinals.nbg thm_ordinal_trichotomy (2), ordinals.nbg thm_ordinal_class_is_ordinal_or_on
 6 symbols, 3 occurrences: (fst ((typed ((And ((In B) U)) ((In B) On))) k))
     in cardinals.nbg thm_universe_inter_on_is_ordinal, cardinals.nbg thm_cardinality_of_universe (2)
 11 symbols, 2 occurrences: (fn (A : Prop) => (fn (B : Prop) => (fn (a : A) => (fn (C : Prop) => (fn (l : (Pi (_ : A) -> C)) => (fn (r : (Pi (_ : B) -> C)) => (l a)))))))
     in prelude.nbg or_inl, prelude.nbg or_inr
-10 symbols, 2 occurrences: (fn (c3 : (Id Class x v)) => ((false_elim ((In x) v)) (noVU (transport Class (fn (q : Class) => ((In q) u)) x v c3 hx))))
-    in ordinals.nbg thm_ordinal_trichotomy, ordinals.nbg thm_ordinal_class_is_ordinal_or_on
 8 symbols, 2 occurrences: (snd ((typed ((And (Set y)) ((And ((In y) On)) ((CardLessEq K) y)))) h))
     in omega_and_on.nbg thm_card_bound_on, omega_and_on.nbg thm_card_bound_le
+8 symbols, 2 occurrences: (fn (c2 : ((Or (Id Class x v)) ((In v) x))) => ((false_elim ((In x) v)) (noVU ((((((thm_ordinal_member_reaches u) x) v) ou) hx) c2))))
+    in ordinals.nbg thm_ordinal_trichotomy, ordinals.nbg thm_ordinal_class_is_ordinal_or_on
 7 symbols, 2 occurrences: (fn (a : A) => (fn (C : Prop) => (fn (l : (Pi (_ : A) -> C)) => (fn (r : (Pi (_ : B) -> C)) => (l a)))))
     in prelude.nbg or_inl, prelude.nbg or_inr
 6 symbols, 2 occurrences: ((snd h) (((fst (fst h)) hxU), ((snd (fst h)) hxU)))

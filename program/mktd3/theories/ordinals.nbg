@@ -155,6 +155,13 @@ term theorem thm_big_inter_of_ordinals :
                              (thm_subset_member B y (thm_trans_member_subset y B (fst (h y hy)) ((snd k) y hy)) z hz))))))))),
              (fn (B : Class) (k : (In B (Inter A))) => ((snd (h c hc)) B ((snd k) c hc)))))));
 
+term theorem thm_ordinal_member_reaches :
+  (Pi (u x v : Class) (_ : (Ord u)) (_ : (In x u)) (_ : (Or (Id Class x v) (In v x))) -> (In v u))
+  := (fn (u x v : Class) (ou : (Ord u)) (hx : (In x u)) (c : (Or (Id Class x v) (In v x))) =>
+       (or_elim (Id Class x v) (In v x) c (In v u)
+         (fn (e : (Id Class x v)) => (transport Class (fn (q : Class) => (In q u)) x v e hx))
+         (fn (m : (In v x)) => (thm_subset_member x u (thm_trans_member_subset u x (fst ou) hx) v m))));
+
 term theorem thm_ordinal_trichotomy :
   (Pi (a b : Class) (_ : (In a On)) (_ : (In b On)) -> (Or (In a b) (Or (Id Class a b) (In b a))))
   := (fn (a b : Class) (h : (In a On)) (k : (In b On)) =>
@@ -178,12 +185,7 @@ term theorem thm_ordinal_trichotomy :
                                  (fn (hx : (In x u)) =>
                                    (or_elim (In x v) (Or (Id Class x v) (In v x)) (ihu x hx
                                          (thm_member_of_ordinal u x ou hx)
-                                         v (typed (In v On) (typed (And (Set v) (Ord v)) (sv, ov)))) (In x v) (fn (c1 : (In x v)) => c1) (fn (c2 : (Or (Id Class x v) (In v x))) =>
-                                       (or_elim (Id Class x v) (In v x) c2 (In x v) (fn (c3 : (Id Class x v)) =>
-                                           (false_elim (In x v)
-                                             (noVU (transport Class (fn (q : Class) => (In q u)) x v c3 hx)))) (fn (c4 : (In v x)) =>
-                                           (false_elim (In x v)
-                                             (noVU (thm_subset_member x u (thm_trans_member_subset u x (fst ou) hx) v c4)))))))),
+                                         v (typed (In v On) (typed (And (Set v) (Ord v)) (sv, ov)))) (In x v) (fn (c1 : (In x v)) => c1) (fn (c2 : (Or (Id Class x v) (In v x))) => (false_elim (In x v) (noVU (thm_ordinal_member_reaches u x v ou hx c2)))))),
                                  (fn (hx : (In x v)) =>
                                    (or_elim (In u x) (Or (Id Class u x) (In x u)) (ihv x hx
                                          (thm_member_of_ordinal v x ov hx)) (In x u) (fn (c1 : (In u x)) =>
@@ -264,14 +266,7 @@ term theorem thm_ordinal_class_is_ordinal_or_on :
                                          (
                                            (typed (Subset a x)
                                              (fn (z : Class) (hz : (In z a)) =>
-                                               (or_elim (In z x) (Or (Id Class z x) (In x z)) (thm_ordinal_trichotomy z x (thm_ordinal_member_in_on a z o hz) hx) (In z x) (fn (c1 : (In z x)) => c1) (fn (c2 : (Or (Id Class z x) (In x z))) =>
-                                                   (or_elim (Id Class z x) (In x z) c2 (In z x) (fn (c3 : (Id Class z x)) =>
-                                                       (false_elim (In z x) (q (transport Class (fn (p : Class) => (In p a)) z x c3 hz)))) (fn (c4 : (In x z)) =>
-                                                       (false_elim (In z x)
-                                                         (q
-                                                           (
-                                                             (thm_subset_member z a (thm_trans_member_subset a z (fst o) hz))
-                                                             x c4))))))))),
+                                               (or_elim (In z x) (Or (Id Class z x) (In x z)) (thm_ordinal_trichotomy z x (thm_ordinal_member_in_on a z o hz) hx) (In z x) (fn (c1 : (In z x)) => c1) (fn (c2 : (Or (Id Class z x) (In x z))) => (false_elim (In z x) (q (thm_ordinal_member_reaches a z x o hz c2))))))),
                                            (fst hx)))),
                                      o))))))))))))))));
 

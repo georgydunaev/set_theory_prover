@@ -72,7 +72,7 @@ Abbreviations, accepted (61)
   abbrevFm shrink_case
   abbrevFm shrink_relation
 
-Proved (402)
+Proved (403)
 
   thm_a01
   thm_a02
@@ -412,6 +412,7 @@ Proved (402)
   thm_ordinal_iff_transitive_class_of_ordinals
   thm_big_union_of_ordinals
   thm_big_inter_of_ordinals
+  thm_ordinal_member_reaches
   thm_ordinal_trichotomy
   thm_ordinal_subset_is_less_or_equal
   thm_ordinals_comparable_by_inclusion
