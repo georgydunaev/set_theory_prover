@@ -108,23 +108,27 @@ term theorem thm_semi_singleton_sub_char :
   := (fn (s A x y : Class) (hSSS : (And (Subset s A) (Pi (u v : Class) (_ : (And (In u s) (In v s))) -> (Id Class u v)))) (hXY : (And (In x s) (In y s))) =>
        ((thm_subset_member s A (fst hSSS) x (fst hXY)), ((snd hSSS) x y hXY)));
 
+# x has a value in the class of pairs F; u is a member of one of the values.
+abbrevFm has_value (F x : Class) := (Exists Class (fn (s : Class) => (In (DOPair x s) F)));
+abbrevFm in_some_value (F x u : Class) := (Exists Class (fn (s : Class) => (And (In (DOPair x s) F) (In u s))));
+
 term theorem thm_family_value_eval :
   (Pi (F x z : Class) (_ : (In x (Dom F))) (_ : (Pi (s : Class) (_ : (In (DOPair x s) F)) -> (Subset s z))) ->
     (Subset (ValOf F x) z))
   := (fn (F x z : Class) (hx : (In x (Dom F))) (bound : (Pi (s : Class) (_ : (In (DOPair x s) F)) -> (Subset s z))) =>
        ((snd (def_subclass (ValOf F x) z))
          (fn (u : Class) (hu : (In u (ValOf F x))) =>
-           (or_elim (Exists Class (fn (s : Class) => (And (In (DOPair x s) F) (In u s)))) (Not (Exists Class (fn (s : Class) => (In (DOPair x s) F)))) (snd
+           (or_elim (in_some_value F x u) (Not (has_value F x)) (snd
                  (typed
                    (And (Set u)
-                     (Or (Exists Class (fn (s : Class) => (And (In (DOPair x s) F) (In u s))))
-                       (Not (Exists Class (fn (s : Class) => (In (DOPair x s) F))))))
-                   hu)) (In u z) (fn (e : (Exists Class (fn (s : Class) => (And (In (DOPair x s) F) (In u s))))) =>
+                     (Or (in_some_value F x u)
+                       (Not (has_value F x))))
+                   hu)) (In u z) (fn (e : (in_some_value F x u)) =>
                (e (In u z)
                  (fn (s : Class) (hs : (And (In (DOPair x s) F) (In u s))) =>
-                   (thm_subset_member s z (bound s (fst hs)) u (snd hs))))) (fn (absent : (Not (Exists Class (fn (s : Class) => (In (DOPair x s) F))))) =>
+                   (thm_subset_member s z (bound s (fst hs)) u (snd hs))))) (fn (absent : (Not (has_value F x))) =>
                (false_elim (In u z)
-                 (absent (snd (typed (And (Set x) (Exists Class (fn (s : Class) => (In (DOPair x s) F)))) hx)))))))));
+                 (absent (snd (typed (And (Set x) (has_value F x)) hx)))))))));
 
 term theorem thm_sigma_model_proj :
   (Pi (F x y : Class) (_ : (In (DOPair x y) (SigmaModel F))) ->

@@ -413,11 +413,11 @@ term theorem thm_ordinals_not_card_less_eq_ordinal :
 
 term theorem thm_set_card_less_eq_some_ordinal :
   (Pi (K : Class) (_ : (Set K)) ->
-    (Exists Class (fn (a : Class) => (And (In a On) (CardLessEq K a)))))
+    (Exists Class (fn (a : Class) => (card_bound K a))))
   := (fn (K : Class) (hs : (Set K)) =>
-       (axm_tarski_universes K hs (Exists Class (fn (x : Class) => (And (In x On) (CardLessEq K x))))
+       (axm_tarski_universes K hs (Exists Class (fn (x : Class) => (card_bound K x)))
          (fn (U : Class) (hU : (And (Universe U) (In K U))) =>
-           (ex_intro Class (fn (x : Class) => (And (In x On) (CardLessEq K x))) (BinInter U On)
+           (ex_intro Class (fn (x : Class) => (card_bound K x)) (BinInter U On)
              (typed (And (In (BinInter U On) On) (CardLessEq K (BinInter U On)))
                (
                  (typed (In (BinInter U On) On)
@@ -529,20 +529,20 @@ term theorem thm_cardinality_below_ordinal_bound :
              (thm_card_bound_intro K a ha h)))));
 
 term theorem thm_cardinality_is_least_bound :
-  (Pi (K : Class) (_ : (Exists Class (fn (a : Class) => (And (In a On) (CardLessEq K a))))) ->
+  (Pi (K : Class) (_ : (Exists Class (fn (a : Class) => (card_bound K a)))) ->
     (And (In (CardOf K) On) (CardLessEq K (CardOf K))))
-  := (fn (K : Class) (h : (Exists Class (fn (x : Class) => (And (In x On) (CardLessEq K x))))) =>
+  := (fn (K : Class) (h : (Exists Class (fn (x : Class) => (card_bound K x)))) =>
        (thm_least_ordinal (card_bounds K)
          (typed (Subset (card_bounds K) On)
            (fn (x : Class) (hx : (In x (card_bounds K))) =>
              (thm_card_bound_on K x hx)))
          (h (Exists Class (fn (x : Class) => (In x (card_bounds K))))
-           (fn (a : Class) (ha : (And (In a On) (CardLessEq K a))) =>
+           (fn (a : Class) (ha : (card_bound K a)) =>
              (ex_intro Class (fn (x : Class) => (In x (card_bounds K))) a
                (thm_card_bound_intro K a (fst ha) (snd ha)))))
          (And (In (CardOf K) On) (CardLessEq K (CardOf K)))
          (fn (m : Class) (hm : (And (In m (card_bounds K)) (Pi (y : Class) (_ : (In y (card_bounds K))) -> (Subset m y)))) =>
-           (transport Class (fn (q : Class) => (And (In q On) (CardLessEq K q))) m (CardOf K)
+           (transport Class (fn (q : Class) => (card_bound K q)) m (CardOf K)
              (eq_sym (CardOf K) m
                (axm_extensionality (CardOf K) m
                  (fn (z : Class) =>
@@ -562,7 +562,7 @@ term theorem thm_cardinality_is_least_bound :
                                                        (thm_card_bound_intro K y hy le)) z hz))
                                                (thm_card_bound_on K y hb)
                                                (thm_card_bound_le K y hb)))))) z hz)))))))
-             (typed (And (In m On) (CardLessEq K m))
+             (typed (card_bound K m)
                ((thm_card_bound_on K m (fst hm)),
                  (thm_card_bound_le K m (fst hm))))))));
 
@@ -577,17 +577,17 @@ term theorem thm_cardinality_idempotent :
        (pst_dneg_elim (Id Class (CardOf (CardOf K)) (CardOf K))
          (fn (n : (Not (Id Class (CardOf (CardOf K)) (CardOf K)))) =>
            (
-             (fn (nb : (Not (Exists Class (fn (a : Class) => (And (In a On) (CardLessEq K a)))))) =>
+             (fn (nb : (Not (Exists Class (fn (a : Class) => (card_bound K a))))) =>
                (n
                  (transport Class (fn (q : Class) => (Id Class (CardOf q) q)) On (CardOf K)
                    (eq_sym (CardOf K) On
                      (thm_cardinality_without_ordinal_bound K
                        (fn (a : Class) (ha : (In a On)) (le : (CardLessEq K a)) =>
                          (nb
-                           (ex_intro Class (fn (a : Class) => (And (In a On) (CardLessEq K a))) a
-                             (typed (And (In a On) (CardLessEq K a)) (ha, le)))))))
+                           (ex_intro Class (fn (a : Class) => (card_bound K a)) a
+                             (typed (card_bound K a) (ha, le)))))))
                    thm_cardinality_of_ordinals)))
-             (fn (b : (Exists Class (fn (a : Class) => (And (In a On) (CardLessEq K a))))) =>
+             (fn (b : (Exists Class (fn (a : Class) => (card_bound K a)))) =>
                (n
                  (axm_extensionality (CardOf (CardOf K)) (CardOf K)
                    (fn (z : Class) =>

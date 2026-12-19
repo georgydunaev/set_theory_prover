@@ -8,7 +8,7 @@ Not written as a theory file (0)
 Written, not accepted (0)
 
 
-Abbreviations, accepted (69)
+Abbreviations, accepted (72)
 
   abbrevPrf def_iff
   abbrevPrf eq_subst
@@ -19,8 +19,11 @@ Abbreviations, accepted (69)
   abbrevPrf or_inl
   abbrevPrf or_inr
   abbrevPrf or_elim
+  abbrevFm card_bound
   abbrevTerm card_bounds
   abbrevTerm cantor_diagonal
+  abbrevFm has_value
+  abbrevFm in_some_value
   abbrevFm comp_step
   abbrevFm rel_comp
   abbrevFm family_entry

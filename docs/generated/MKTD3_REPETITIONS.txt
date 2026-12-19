@@ -1,25 +1,19 @@
 GENERATED FILE - DO NOT EDIT BY HAND. Generator: tools/repetitions.py
 The repeated patterns of program/mktd3/theories/*.nbg (decision mktd3/no-repetition).
 
-Repeated patterns: 280
+Repeated patterns: 270
 (6 or more symbols, twice or more; the most text first)
 
-6 symbols, 13 occurrences: ((Exists Class) (fn (s : Class) => ((In ((DOPair x) s)) F)))
-    in membership.nbg thm_family_value_eval (4), families.nbg pigraph_unfolded, families.nbg thm_pigraph_total, families.nbg thm_pigraph_intro (2), families.nbg thm_value_of_graph_pair (5)
 9 symbols, 8 occurrences: ((Exists Class) (fn (x1 : Class) => ((And ((In x1) a%)) (Id Class p ((DOPair x) x1)))))
     in omega_and_on.nbg thm_on_card, class_predicates.nbg class_map_unfolded, class_predicates.nbg def_class_map, cardinals.nbg thm_card_less_eq_by_relation (5)
 7 symbols, 9 occurrences: (fn (x1 : Class) => ((And ((In x1) a%)) (Id Class p ((DOPair x) x1))))
     in omega_and_on.nbg thm_on_card, class_predicates.nbg class_map_unfolded, class_predicates.nbg def_class_map, cardinals.nbg thm_card_less_eq_by_relation (6)
 11 symbols, 6 occurrences: ((And ((In x) A)) ((Exists Class) (fn (y : Class) => ((And ((In y) B)) (Id Class p ((DOPair x) y))))))
     in class_predicates.nbg class_map_unfolded, class_predicates.nbg def_class_map, cardinals.nbg thm_card_less_eq_by_relation (4)
-6 symbols, 10 occurrences: (fn (a : Class) => ((And ((In a) On)) ((CardLessEq K) a)))
-    in omega_and_on.nbg card_bounds, cardinals.nbg thm_set_card_less_eq_some_ordinal (3), cardinals.nbg thm_cardinality_is_least_bound (3), cardinals.nbg thm_cardinality_idempotent (3)
 13 symbols, 5 occurrences: (fn (x : Class) => ((And ((In x) A)) ((Exists Class) (fn (y : Class) => ((And ((In y) B)) (Id Class p ((DOPair x) y)))))))
     in class_predicates.nbg class_map_unfolded, class_predicates.nbg def_class_map, cardinals.nbg thm_card_less_eq_by_relation (3)
 12 symbols, 5 occurrences: (Pi (x : Class) -> (Pi (u : Class) -> (Pi (_ : ((In ((DOPair x) d)) f)) -> (Pi (_ : ((In ((DOPair u) d)) f)) -> (Id Class x u)))))
     in omega_and_on.nbg thm_cantor_diagonal_not_value (2), omega_and_on.nbg thm_on_card, class_predicates.nbg injective_unfolded, class_predicates.nbg thm_injective_unique
-8 symbols, 7 occurrences: ((Exists Class) (fn (s : Class) => ((And ((In ((DOPair x) s)) F)) ((In u) s))))
-    in membership.nbg thm_family_value_eval (3), families.nbg thm_value_of_graph_pair (4)
 6 symbols, 9 occurrences: ((And ((In n) omega)) (Not ((CardLessEq omega) n)))
     in cardinals.nbg thm_omega_not_card_less_eq_member (9)
 15 symbols, 4 occurrences: ((Exists Class) (fn (x : Class) => ((And ((In x) A)) ((Exists Class) (fn (y : Class) => ((And ((In y) B)) (Id Class p ((DOPair x) y))))))))
@@ -28,12 +22,8 @@ Repeated patterns: 280
     in omega_and_on.nbg cantor_diagonal, omega_and_on.nbg thm_cantor_diagonal_subset, omega_and_on.nbg thm_cantor_diagonal_not_value (3)
 14 symbols, 4 occurrences: (Pi (x : Class) -> (Pi (y : Class) -> (Pi (z : Class) -> (Pi (_ : ((And ((In ((DOPair x) y)) F)) ((In ((DOPair x) z)) F))) -> (Id Class y z)))))
     in set_axioms.nbg def_relational_func, families.nbg thm_value_of_graph_pair, class_predicates.nbg func_unfolded, class_predicates.nbg thm_func_unique
-7 symbols, 7 occurrences: (Not ((Exists Class) (fn (s : Class) => ((In ((DOPair x) s)) F))))
-    in membership.nbg thm_family_value_eval (3), families.nbg thm_value_of_graph_pair (4)
 7 symbols, 7 occurrences: ((And (Id Class ((DOPair s) t) ((DOPair x) y))) ((In ((DOPair y) x)) R))
     in cardinals.nbg thm_rel_converse_edge (7)
-6 symbols, 8 occurrences: (fn (s : Class) => ((And ((In ((DOPair x) s)) F)) ((In u) s)))
-    in membership.nbg thm_family_value_eval (3), families.nbg thm_value_of_graph_pair (5)
 6 symbols, 8 occurrences: (Pi (y : Class) -> (Pi (_ : ((In y) x)) -> (Not ((In y) y))))
     in recursion.nbg thm_irreflexivity_from_well_founded_step (2), ordinals.nbg thm_no_class_in_itself, ordinals.nbg thm_no_two_cycle (3), ordinals.nbg no_common_member, ordinals.nbg thm_least_ordinal
 20 symbols, 3 occurrences: (fn (w_b : Bool) => (sum_rec Unit Unit (fn (w_b2 : Bool) => (TreeW A)) (fn (w_u : Unit) => (s (inl Unit Unit Tt))) (fn (w_u : Unit) => (s (inr Unit Unit Tt))) w_b))
@@ -46,8 +36,6 @@ Repeated patterns: 280
     in recursion.nbg thm_exists_exists_swap (5)
 8 symbols, 6 occurrences: (fn (a : Class) => ((Exists Class) (fn (b : Class) => ((And (p1 a)) ((And ((p2 b) a)) ((p3 a) b))))))
     in recursion.nbg thm_exists_exists_swap (6)
-8 symbols, 6 occurrences: ((Exists Class) (fn (a : Class) => ((And ((In a) On)) ((CardLessEq K) a))))
-    in cardinals.nbg thm_set_card_less_eq_some_ordinal (2), cardinals.nbg thm_cardinality_is_least_bound (2), cardinals.nbg thm_cardinality_idempotent (2)
 13 symbols, 4 occurrences: (Pi (_ : ((And ((In B) (Dom h))) (Id Class ((Restrict g) B) ((Restrict h) B)))) -> (Id Class ((ValOf h) B) ((ValOf G) ((Restrict g) B))))
     in recursion.nbg thm_transfinite_approx_coherence_step (2), recursion.nbg thm_transfinite_recursion_equation_step (2)
 9 symbols, 5 occurrences: ((Exists Class) (fn (b : Class) => ((And ((In b) a)) (Id Class a (SuccOrd b)))))
@@ -98,8 +86,6 @@ Repeated patterns: 280
     in ordinals.nbg thm_least_ordinal (4), cardinals.nbg thm_least_cardinality_among_ordinals
 7 symbols, 5 occurrences: ((Exists Class) (fn (x1 : Class) => ((And ((In x1) n)) ((((shrink_relation f) n) x) x1))))
     in cardinals.nbg thm_omega_injection_shrinks (5)
-9 symbols, 4 occurrences: (Pi (_ : ((In x) (Dom F))) -> ((Exists Class) (fn (y : Class) => ((In ((DOPair x) y)) f))))
-    in families.nbg pigraph_unfolded, families.nbg thm_pigraph_total, families.nbg thm_pigraph_intro (2)
 9 symbols, 4 occurrences: (((BranchW A) (s (inl Unit Unit Tt))) (s (inr Unit Unit Tt)))
     in inductive_types.nbg thm_treew_induction (4)
 9 symbols, 4 occurrences: (((BranchWS A) (s (inl Unit Unit Tt))) (s (inr Unit Unit Tt)))
@@ -130,8 +116,6 @@ Repeated patterns: 280
     in cardinals.nbg thm_universe_inter_on_is_ordinal (2), cardinals.nbg thm_ordinals_not_card_less_eq_ordinal, cardinals.nbg thm_cardinality_of_universe (2)
 11 symbols, 3 occurrences: ((And ((In z) On)) ((And (Set z)) (Pi (y : Class) -> (Pi (_ : ((In y) (card_bounds K))) -> ((In z) y)))))
     in omega_and_on.nbg thm_cardinality_member_intro, omega_and_on.nbg thm_cardinality_member_on, omega_and_on.nbg thm_cardinality_member_below
-11 symbols, 3 occurrences: (Pi (x : Class) -> (Pi (_ : ((In x) (Dom F))) -> ((Exists Class) (fn (y : Class) => ((In ((DOPair x) y)) f)))))
-    in families.nbg pigraph_unfolded, families.nbg thm_pigraph_intro (2)
 11 symbols, 3 occurrences: ((Or ((Exists Class) (fn (b : Class) => ((And ((In b) a)) (Id Class a (SuccOrd b)))))) (LimitOrd a))
     in ordinals.nbg thm_ordinal_successor_or_limit (3)
 21 symbols, 2 occurrences: ((false_elim (Id Class y z)) ((snd l1) ((((((thm_func_unique f) ((((thm_class_map_func f) omega) (SuccOrd n)) (fst mf))) (SuccOrd x)) y) n) ((typed ((And ((In ((DOPair (SuccOrd x)) y)) f)) ((In ((DOPair (SuccOrd x)) n)) f))) ((fst l1), (fst r2))))))
@@ -144,8 +128,6 @@ Repeated patterns: 280
     in cardinals.nbg relation_graph, cardinals.nbg thm_relation_graph_edge, cardinals.nbg thm_card_less_eq_by_relation (2)
 7 symbols, 4 occurrences: ((And ((In m) A)) (Pi (y : Class) -> (Pi (_ : ((In y) A)) -> ((CardLessEq m) y))))
     in cardinals.nbg thm_least_cardinality_among_ordinals (4)
-20 symbols, 2 occurrences: (snd ((typed ((And (Set u)) ((Or ((Exists Class) (fn (s : Class) => ((And ((In ((DOPair x) s)) F)) ((In u) s))))) (Not ((Exists Class) (fn (s : Class) => ((In ((DOPair x) s)) F))))))) hu))
-    in membership.nbg thm_family_value_eval, families.nbg thm_value_of_graph_pair
 10 symbols, 3 occurrences: ((And (Set R)) (Pi (x : Class) -> ((Iff ((In x) R)) ((And (Set x)) (Not ((In x) x))))))
     in membership.nbg thm_russell_class_not_set (3)
 10 symbols, 3 occurrences: (Pi (y : Class) -> (Pi (z : Class) -> (Pi (_ : ((In x) y)) -> (Pi (_ : ((In y) z)) -> (Not ((In z) x))))))
@@ -156,8 +138,6 @@ Repeated patterns: 280
     in class_predicates.nbg class_map_unfolded, class_predicates.nbg def_class_map
 18 symbols, 2 occurrences: (Pi (A : Class) -> (Pi (B : Class) -> (Pi (C : Class) -> (Pi (D : Class) -> (Pi (_ : (Id Class ((DOPair A) B) ((DOPair C) D))) -> ((And (Id Class A C)) (Id Class B D)))))))
     in membership.nbg thm_dunaev_pair_injectivity, relations.nbg thm_dunaev_pair_fst_snd_eq
-18 symbols, 2 occurrences: ((And (Set u)) ((Or ((Exists Class) (fn (s : Class) => ((And ((In ((DOPair x) s)) F)) ((In u) s))))) (Not ((Exists Class) (fn (s : Class) => ((In ((DOPair x) s)) F))))))
-    in membership.nbg thm_family_value_eval, families.nbg thm_value_of_graph_pair
 18 symbols, 2 occurrences: ((And ((In x) (Singleton x))) ((And (Pi (z : Class) -> (Pi (_ : ((In z) (Singleton x))) -> ((In z) (Singleton y))))) (Pi (z : Class) -> (Pi (_ : ((In z) (Singleton y))) -> (Id Class z y)))))
     in recursion.nbg thm_intensionality_via_singleton_witness (2)
 18 symbols, 2 occurrences: ((And (Set ((DOPair s) t))) ((Exists Class) (fn (x : Class) => ((Exists Class) (fn (y : Class) => ((And (Id Class ((DOPair s) t) ((DOPair x) y))) ((In ((DOPair y) x)) R)))))))
@@ -276,14 +256,14 @@ Repeated patterns: 280
     in recursion.nbg thm_transfinite_recursion_equation_step (2)
 12 symbols, 2 occurrences: ((thm_successor_in_omega y) (fst (snd ((typed ((And (Set y)) ((And ((In y) omega)) (Not ((CardLessEq omega) y))))) hy))))
     in cardinals.nbg thm_omega_not_card_less_eq_member (2)
-6 symbols, 3 occurrences: ((And (Set y)) ((And ((In y) On)) ((CardLessEq K) y)))
-    in omega_and_on.nbg thm_card_bound_intro, omega_and_on.nbg thm_card_bound_on, omega_and_on.nbg thm_card_bound_le
 6 symbols, 3 occurrences: ((Iff ((In x) R)) ((And (Set x)) (Not ((In x) x))))
     in membership.nbg thm_russell_class_not_set (3)
 6 symbols, 3 occurrences: (Pi (_ : ((And ((In x) A)) ((In xs) L))) -> ((In ((DOPair x) xs)) L))
     in membership.nbg thm_class_lists_dunaev_step, relations.nbg thm_universe_power_pair_closure (2)
 6 symbols, 3 occurrences: (Pi (X : Class) -> (Pi (_ : ((In X) U)) -> ((In (Power X)) U)))
     in relations.nbg thm_universe_power_pair_closure (2), cardinals.nbg thm_universe_not_card_less_eq_member
+6 symbols, 3 occurrences: (Pi (x : Class) -> (Pi (_ : ((In x) (Dom F))) -> ((has_value f) x)))
+    in families.nbg pigraph_unfolded, families.nbg thm_pigraph_intro (2)
 6 symbols, 3 occurrences: (fn (w : Class) => ((And ((In w) ((UPair A) B))) ((In z) w)))
     in dunaev_pairs.nbg thm_binary_union_set (3)
 6 symbols, 3 occurrences: ((And ((In a) C)) (Id Class ((TaggedElement z) own) ((TaggedElement a) own)))
@@ -366,8 +346,6 @@ Repeated patterns: 280
     in cardinals.nbg thm_card_less_eq_by_relation (2)
 9 symbols, 2 occurrences: (Pi (_ : (Card k)) -> (Pi (_ : (Pi (j : Class) -> (Pi (_ : ((In j) k)) -> (Pi (_ : (Card j)) -> (P j))))) -> (P k)))
     in cardinals.nbg thm_cardinal_induction (2)
-8 symbols, 2 occurrences: (snd ((typed ((And (Set y)) ((And ((In y) On)) ((CardLessEq K) y)))) h))
-    in omega_and_on.nbg thm_card_bound_on, omega_and_on.nbg thm_card_bound_le
 8 symbols, 2 occurrences: (Pi (a : Class) -> (Pi (_ : ((In a) On)) -> ((In (SuccOrd a)) On)))
     in omega_and_on.nbg thm_successor_is_ordinal, omega_and_on.nbg thm_on_ind
 8 symbols, 2 occurrences: (Pi (a : Class) -> (Pi (b : Class) -> (Pi (_ : (Set a)) -> ((In a) ((UPair a) b)))))
@@ -376,6 +354,8 @@ Repeated patterns: 280
     in membership.nbg thm_inter_set_left, membership.nbg thm_inter_set_right
 8 symbols, 2 occurrences: (Pi (v : Class) -> (Pi (_ : ((And ((In u) s)) ((In v) s))) -> (Id Class u v)))
     in membership.nbg thm_semi_singleton_sub_char (2)
+8 symbols, 2 occurrences: (snd ((typed ((And (Set u)) ((Or (((in_some_value F) x) u)) (Not ((has_value F) x))))) hu))
+    in membership.nbg thm_family_value_eval, families.nbg thm_value_of_graph_pair
 8 symbols, 2 occurrences: (Pi (x : Class) -> (Pi (y : Class) -> (Id Class (DunaevPr1 ((DOPair x) y)) x)))
     in membership.nbg thm_dunaev_pair_fst_beta, dunaev_pairs.nbg thm_dunaev_pr1_derived
 8 symbols, 2 occurrences: (Pi (x : Class) -> (Pi (y : Class) -> (Id Class (DunaevPr2 ((DOPair x) y)) y)))
@@ -446,8 +426,6 @@ Repeated patterns: 280
     in recursion.nbg thm_intensionality_via_singleton_witness (2)
 7 symbols, 2 occurrences: (Pi (p3 : Prop) -> (Pi (_ : ((And ((And p1) p2)) (Pi (_ : p1) -> p3))) -> ((And p3) p2)))
     in logic_lemmas.nbg thm_and_map_left, logic_lemmas.nbg thm_and_map_right
-7 symbols, 2 occurrences: ((Exists Class) (fn (x1 : Class) => ((In ((DOPair x) x1)) EmptySet)))
-    in families.nbg thm_pigraph_empty_domain (2)
 7 symbols, 2 occurrences: (fn (a : Class) => ((And ((In a) K)) (Id Class m ((TaggedElement a) n))))
     in dunaev_pairs.nbg dp_tagged, class_predicates.nbg def_mark
 7 symbols, 2 occurrences: (Pi (m : Class) -> (Pi (_ : (((dp_member A) B) m)) -> ((Or (((dp_mark m) C) s)) (((dp_mark m) D) other))))
@@ -470,16 +448,18 @@ Repeated patterns: 280
     in logic.nbg thm_a03, logic.nbg thm_a04
 6 symbols, 2 occurrences: (Pi (A : Prop) -> (Pi (B : Prop) -> (Pi (_ : A) -> ((Or A) B))))
     in logic.nbg thm_a06, logic.nbg thm_a07
-6 symbols, 2 occurrences: ((typed ((And ((In y) On)) ((CardLessEq K) y))) (hy, le))
-    in omega_and_on.nbg thm_card_bound_intro, cardinals.nbg thm_cardinality_idempotent
 6 symbols, 2 occurrences: (fn (x : Class) => (Id Class (CardOf x) On))
     in omega_and_on.nbg thm_on_card, cardinals.nbg thm_ordinals_is_cardinal
 6 symbols, 2 occurrences: (Pi (A : Class) -> (Pi (B : Class) -> ((Subset ((BinInter A) B)) A)))
     in membership.nbg thm_inter_subset_left, membership.nbg thm_inter_subset_right
 6 symbols, 2 occurrences: (Pi (A : Class) -> (Pi (B : Class) -> ((Subset A) ((BinUnion A) B))))
     in membership.nbg thm_union_subset_left, membership.nbg thm_union_subset_right
+6 symbols, 2 occurrences: (fn (s : Class) => ((And ((In ((DOPair x) s)) F)) ((In u) s)))
+    in membership.nbg in_some_value, families.nbg thm_value_of_graph_pair
 6 symbols, 2 occurrences: (Pi (s : Class) -> (Pi (_ : ((In ((DOPair x) s)) F)) -> ((Subset s) z)))
     in membership.nbg thm_family_value_eval (2)
+6 symbols, 2 occurrences: ((And (Set u)) ((Or (((in_some_value F) x) u)) (Not ((has_value F) x))))
+    in membership.nbg thm_family_value_eval, families.nbg thm_value_of_graph_pair
 6 symbols, 2 occurrences: (Pi (_ : ((In a) A)) -> (Pi (_ : ((In l) L)) -> ((In ((DOPair a) l)) L)))
     in membership.nbg thm_class_lists_dunaev_step (2)
 6 symbols, 2 occurrences: (fn (i : Class) => ((And ((In i) (Singleton A))) ((In y) i)))
