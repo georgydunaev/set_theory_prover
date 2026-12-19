@@ -3,7 +3,10 @@
 
 import os
 import random
+import shutil
 import subprocess
+import sys
+import tempfile
 import unittest
 
 REPO_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
@@ -39,6 +42,27 @@ class TestObtRun(unittest.TestCase):
         code, out, err = run("calculator.obt", "\n".join(lines) + "\n\n")
         self.assertEqual((code, err), (0, ""))
         self.assertEqual(out.split("> ")[1:], answers + [""])
+
+    @unittest.skipUnless(shutil.which("gcc") and shutil.which("polyc"), "polyc links with gcc")
+    def test_executable(self):
+        def compile_to(target, output):
+            return subprocess.run([sys.executable, os.path.join(REPO_DIR, "obelisk_cli.py"), "compile", target, "-o", output],
+                                  capture_output=True, text=True, timeout=110)
+        examples = os.path.join(REPO_DIR, "examples", "obt")
+        with tempfile.TemporaryDirectory() as tmp:
+            for name, typed, answer in (("hello", "", "Hello, World!\n"), ("calculator", "6 * 7\n", "42\n")):
+                program = os.path.join(tmp, name)
+                done = compile_to(os.path.join(examples, name + ".obt"), program)
+                self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+                # it needs neither Poly/ML nor the repository
+                res = subprocess.run([program], input=typed, capture_output=True, text=True, timeout=30, cwd=tmp, env={}, check=False)
+                self.assertEqual((res.returncode, res.stderr), (0, ""))
+                self.assertIn(answer, res.stdout)
+            none = compile_to(os.path.join(examples, "programs.obt"), os.path.join(tmp, "none"))
+            self.assertEqual(none.returncode, 1)
+            self.assertIn("no function main", none.stderr)
+            self.assertFalse(os.path.exists(os.path.join(tmp, "none")))
+            self.assertEqual(sorted(os.listdir(tmp)), ["calculator", "hello"])
 
     def test_calculator_end_of_input(self):
         self.assertEqual(run("calculator.obt", "2*3")[1].split("> ")[1], "\n6\n")

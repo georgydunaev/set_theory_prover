@@ -14,6 +14,7 @@ Subcommands:
   obelisk extract <file.odl> <entry> [-o <output.sml>]
   obelisk extract <file.obt> [<name>] [-o <output.sml>]
   obelisk run <file.obt>
+  obelisk compile <file.obt> -o <executable>
   obelisk compile <file.odl> [<entry>] [--target sml|cakeml] [-o <out.sml|out.cml|executable>]
   obelisk check   <file_or_theorem>           [--stage nbg|mk|tarski] [--normalize]
   obelisk theorem <name>                      [--normalize] [--show-term] [--json]
@@ -646,6 +647,18 @@ def check_odl(source, as_json):
     return 0
 
 
+def native_program(work: str, source: str) -> str:
+    """Compile the SML file `source` of the directory `work`, which defines main, to an executable there."""
+    compiler = shutil.which(os.environ.get("POLYC_BIN") or "polyc")
+    if compiler is None:
+        raise FileNotFoundError("native compilation requires polyc (or POLYC_BIN)")
+    linker = os.environ.get("CXX") or "gcc"
+    if shutil.which(linker) is None:
+        raise FileNotFoundError(f"native compilation requires a C compiler: polyc links with {linker}")
+    subprocess.run([os.path.abspath(compiler), "-o", "program", source], cwd=work, check=True)
+    return os.path.join(work, "program")
+
+
 def cmd_odl_entry(target, entry, operation, arguments=(), output=None):
     source = resolve_file_path(target)
     if not source or not source.endswith(".odl"):
@@ -668,14 +681,7 @@ def cmd_odl_entry(target, entry, operation, arguments=(), output=None):
             if status:
                 return status
             if mode == "compile-program":
-                compiler = shutil.which(os.environ.get("POLYC_BIN") or "polyc")
-                if compiler is None:
-                    raise FileNotFoundError("native compilation requires polyc (or POLYC_BIN)")
-                linker = os.environ.get("CXX") or "gcc"
-                if shutil.which(linker) is None:
-                    raise FileNotFoundError(f"native compilation requires a C compiler: polyc links with {linker}")
-                subprocess.run([os.path.abspath(compiler), "-o", "program", "entry.sml"], cwd=work, check=True)
-                artifact = os.path.join(work, "program")
+                artifact = native_program(work, "entry.sml")
             os.replace(artifact, destination)
         return 0
     except (OSError, RuntimeError, subprocess.CalledProcessError) as error:
@@ -862,18 +868,55 @@ def cmd_extract_obt(target: str, name: Optional[str], output: Optional[str], qui
     return 0
 
 
+def extract_main(command: str, target: str, program: str) -> int:
+    """Write the theory file as the SML program `program`; an error if it has no function main."""
+    rc = cmd_extract_obt(target, None, program, quiet=True)
+    if rc != 0:
+        return rc
+    with open(program, encoding="utf-8") as f:
+        if " s_main (args" not in f.read():
+            print(f"obelisk {command}: '{target}' has no function main with computation rules", file=sys.stderr)
+            return 1
+    return 0
+
+
+def cmd_compile_obt(target: str, output: str) -> int:
+    """Compile a theory file that the checker accepts to an executable: what `obelisk run` does, without Poly/ML at run time."""
+    destination = os.path.abspath(output)
+    if output.endswith((".obt", ".sml", ".ML")) or os.path.isdir(destination):
+        print("obelisk compile: -o names an executable; `obelisk extract FILE.obt -o FILE.sml` writes the SML program", file=sys.stderr)
+        return 2
+    try:
+        with tempfile.TemporaryDirectory(dir=os.path.dirname(destination)) as work:
+            program = os.path.join(work, "extracted.sml")
+            rc = extract_main("compile", target, program)
+            if rc != 0:
+                return rc
+            with open(os.path.join(work, "program.sml"), "w", encoding="utf-8") as out:
+                for part in (os.path.join(PROGRAM_DIR, "obt/obt_runtime.ML"), os.path.join(PROGRAM_DIR, "obt/obt_console.ML"), program):
+                    with open(part, encoding="utf-8") as f:
+                        out.write(f.read() + ";\n")
+                out.write("""
+fun main () = ObtConsole.run Extracted.s_main
+  handle ObtRuntime.Stuck m =>
+    (TextIO.output (TextIO.stdErr, "the computation is stuck: " ^ m ^ "\\n"); OS.Process.exit OS.Process.failure);
+""")
+            os.replace(native_program(work, "program.sml"), destination)
+    except (OSError, subprocess.CalledProcessError) as error:
+        print(f"obelisk compile: {error}", file=sys.stderr)
+        return 1
+    print(f"[PASS] wrote {destination}")
+    return 0
+
+
 def cmd_run_obt(target: str) -> int:
     """Run `main` of a theory file that the checker accepts, with the terminal as its input and output
     (program/obt/obt_console.ML)."""
     with tempfile.TemporaryDirectory() as tmp:
         program = os.path.join(tmp, "program.sml")
-        rc = cmd_extract_obt(target, None, program, quiet=True)
+        rc = extract_main("run", target, program)
         if rc != 0:
             return rc
-        with open(program, encoding="utf-8") as f:
-            if " s_main (args" not in f.read():
-                print(f"obelisk run: '{target}' has no function main with computation rules", file=sys.stderr)
-                return 1
         script = os.path.join(tmp, "run.ML")
         with open(script, "w", encoding="utf-8") as f:
             f.write(f"""
@@ -1333,7 +1376,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
     p_compile.add_argument("target", help="Path to .nbg, .obt, .odl, or .ML file")
     p_compile.add_argument("entry", nargs="?", help="ODL definition to compile; without it the whole module is compiled")
     p_compile.add_argument("--entry", dest="named_entry", help="Alternative spelling of the positional ODL entry")
-    p_compile.add_argument("-o", "--output", help="Output for ODL: a source file (.sml, .ML, .cml) or, with an entry, an executable")
+    p_compile.add_argument("-o", "--output", help="Output for ODL: a source file (.sml, .ML, .cml) or, with an entry, an executable; for .obt: the executable that runs main")
     p_compile.add_argument("--target", dest="language", choices=["sml", "cakeml"], default="sml",
                            help="Language generated from ODL")
     p_compile.add_argument("--stage", default=None, choices=["nbg", "mk", "tarski"], help="NBG theory stage")
@@ -1481,8 +1524,12 @@ def main(argv: Optional[List[str]] = None) -> int:
             if args.stage or args.normalize or args.strict:
                 parser.error("--stage, --normalize and --strict do not apply to ODL")
             return cmd_odl_compile(args.target, entry, args.language, args.output)
+        if args.target.endswith(".obt") and args.output is not None:
+            if entry is not None or args.stage or args.normalize or args.strict or args.json:
+                parser.error("a theory file is compiled with -o only; its entry is main")
+            return cmd_compile_obt(args.target, args.output)
         if entry is not None or args.output is not None:
-            parser.error("an entry name and -o apply only to ODL sources")
+            parser.error("an entry name applies only to ODL sources, and -o to ODL and .obt sources")
         return cmd_compile(
             args.target,
             stage=args.stage,

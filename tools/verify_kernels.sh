@@ -424,7 +424,7 @@ FAST_TESTS="test_book_citations test_formula_names test_program_layout test_entr
 SLOW_TESTS="test_obt test_base_rocq test_hol_definitions test_nbg_function_spaces test_nbg_orders test_nbg_ordinal_arithmetic
   test_nbg_ordinals test_nbg_quotients test_nbg_relational_algebra test_obelisk_cli
   test_true_vs_false_mk_statements
-  test_obt_checker_obt test_obt_checker_verdicts test_obt_fixpoint test_sml_modules"
+  test_obt_checker_obt test_obt_checker_verdicts test_obt_fixpoint test_obt_programs test_sml_modules"
 run_tests() {  # run_tests <log> <test>...: every test must pass; the log names the failures
   local log="$1" t t0 rc=0; shift
   : > "${log}"; : > "${log}.times"

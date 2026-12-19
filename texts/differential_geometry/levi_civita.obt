@@ -29,7 +29,7 @@ Schema christoffel_formula (I : type) (R : type) (add(x : R) (y : R) : R)
     (add (D k i j) (D i k j))
     (add (add (G k i j) (G k j i)) (add (G k i j) (G i j k)))
     (add (add (G k i j) (G k i j)) (D j i k))
-    (eq_map2 R R R (x. y. (add x y)) (D k i j) (add (G k i j) (G k j i)) (D i k j) (add (G k i j) (G i j k))
+    (eq_map2 R R R add (D k i j) (add (G k i j) (G k j i)) (D i k j) (add (G k i j) (G i j k))
       (metric k i j)
       (eq_trans R (D i k j) (add (G i k j) (G i j k)) (add (G k i j) (G i j k))
         (metric i k j)
@@ -38,13 +38,13 @@ Schema christoffel_formula (I : type) (R : type) (add(x : R) (y : R) : R)
       (add (add (G k i j) (G k j i)) (add (G k i j) (G i j k)))
       (add (add (G k i j) (G k i j)) (add (G k j i) (G i j k)))
       (add (add (G k i j) (G k i j)) (D j i k))
-      (add_medial R (x. y. (add x y)) (x. y. (comm x y)) (x. y. z. (assoc x y z)) (G k i j) (G k j i) (G k i j) (G i j k))
+      (add_medial R add comm assoc (G k i j) (G k j i) (G k i j) (G i j k))
       (eq_map R R (z. (add (add (G k i j) (G k i j)) z)) (add (G k j i) (G i j k)) (D j i k)
         # G k j i + G i j k = G i j k + G k j i = G j i k + G j k i = D j i k
         (eq_trans R (add (G k j i) (G i j k)) (add (G i j k) (G k j i)) (D j i k)
           (comm (G k j i) (G i j k))
           (eq_trans R (add (G i j k) (G k j i)) (add (G j i k) (G j k i)) (D j i k)
-            (eq_map2 R R R (x. y. (add x y)) (G i j k) (G j i k) (G k j i) (G j k i)
+            (eq_map2 R R R add (G i j k) (G j i k) (G k j i) (G j k i)
               (torsion_free i j k) (torsion_free k j i))
             (eq_sym R (D j i k) (add (G j i k) (G j k i)) (metric j i k))))))) ;
 
@@ -70,12 +70,12 @@ Schema christoffel_lowered_unique (I : type) (R : type) (add(x : R) (y : R) : R)
         (add (D k i j) (D i k j))
         (add (add (H k i j) (H k i j)) (D j i k))
         (eq_sym R (add (D k i j) (D i k j)) (add (add (G k i j) (G k i j)) (D j i k))
-          (christoffel_formula I R (x. y. (add x y)) (x. y. (comm x y)) (x. y. z. (assoc x y z))
-            (x. y. z. (D x y z)) (x. y. z. (G x y z))
-            (x. y. z. (G_torsion_free x y z)) (x. y. z. (G_metric x y z)) k i j))
-        (christoffel_formula I R (x. y. (add x y)) (x. y. (comm x y)) (x. y. z. (assoc x y z))
-          (x. y. z. (D x y z)) (x. y. z. (H x y z))
-          (x. y. z. (H_torsion_free x y z)) (x. y. z. (H_metric x y z)) k i j)))) ;
+          (christoffel_formula I R add comm assoc
+            D G
+            G_torsion_free G_metric k i j))
+        (christoffel_formula I R add comm assoc
+          D H
+          H_torsion_free H_metric k i j)))) ;
 
 # Two torsion-free metric connections have the same Christoffel symbols: a vector is determined by its
 # products with the coordinate vectors, since g is non-degenerate.
@@ -97,12 +97,12 @@ Schema levi_civita_unique (I : type) (R : type) (V : type) (add(x : R) (y : R) :
     : (Id V (Gamma k i) (Delta k i)) :=
   (nondegenerate (Gamma k i) (Delta k i)
     (fn (j : I) =>
-      (christoffel_lowered_unique I R (x. y. (add x y)) (x. y. (comm x y)) (x. y. z. (assoc x y z))
-        (x. y. z. e. (cancel x y z e)) (x. y. e. (halve x y e)) (x. y. z. (D x y z))
+      (christoffel_lowered_unique I R add comm assoc
+        cancel halve D
         (x. y. z. (lower (Gamma x y) z))
         (x. y. z. (eq_map V R (v. (lower v z)) (Gamma x y) (Gamma y x) (Gamma_torsion_free x y)))
-        (x. y. z. (Gamma_metric x y z))
+        Gamma_metric
         (x. y. z. (lower (Delta x y) z))
         (x. y. z. (eq_map V R (v. (lower v z)) (Delta x y) (Delta y x) (Delta_torsion_free x y)))
-        (x. y. z. (Delta_metric x y z))
+        Delta_metric
         k i j))) ;

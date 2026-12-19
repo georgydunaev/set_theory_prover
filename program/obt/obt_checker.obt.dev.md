@@ -16,7 +16,12 @@ All of `obt_checker.ML`, in its order: the data, `occurs`, `same`, `subst`; numb
 `tokenize` and `read`; the state and the errors, `show`, `instantiate`; the rules at work (`match`
 ... `solve`, one block); the declarations and `checkBlocks`. Then all of `obt_extract.ML`:
 `(extract n (read text) vs)` is the program `n` of a text, with the labelled terms `vs`, or an error.
-[WHY] One file: theory files cannot import, and the program of the fixpoint needs `read`.
+[WHY] One file: the program of the fixpoint needs `read`, and reads one text.
+
+`programs/check.obt` and `programs/compile.obt` use this file and add a `main`: the checker and the translation to SML as
+executables that read a theory file from their input (`./obelisk compile program/obt/programs/check.obt -o check`).
+They read one text and open no file, so a file with `use` lines is checked by `./obelisk compile` only.
+`tests/test_obt_programs.py` compares them with `obt_checker.ML` and `obt_extract.ML`, on this file too.
 
 ## Choices
 

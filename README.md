@@ -83,7 +83,8 @@ To validate the reports against this checkout and its kernel pass receipt, run
 ./certifiedAdd 4 9
 ```
 
-Both commands that execute the program print `13`. The [extraction walkthrough](docs/reference/bootstrap/BOOTSTRAP.md)
+Both commands that execute the program print `13`. A theory file with a function `main` becomes an executable with
+`./obelisk compile examples/obt/calculator.obt -o ./calculator`. The [extraction walkthrough](docs/reference/bootstrap/BOOTSTRAP.md)
 also shows how to export the standalone Standard ML source.
 
 ### Command-line proof checking

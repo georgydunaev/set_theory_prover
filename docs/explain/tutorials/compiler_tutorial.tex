@@ -84,15 +84,27 @@ needed. The output of \texttt{compile} is long; these are its lines about \textt
 
 \section{Keep the compiled program}
 \begin{lstlisting}[style=shell]
+./obelisk compile examples/obt/calculator.obt -o calculator
+./calculator
+\end{lstlisting}
+The first command checks the file and writes an executable, which needs neither Poly/ML nor the repository.
+To write it you need \texttt{polyc}, which comes with Poly/ML, and \texttt{gcc}. The intermediate program
+can be kept too:
+\begin{lstlisting}[style=shell]
 ./obelisk extract examples/tutorial/obt_first_program.obt -o first_program.sml
 \end{lstlisting}
 This writes a Standard ML structure. It needs the small runtime \texttt{program/obt/obt\_runtime.ML}.
 Numbers become integers, and addition, subtraction and comparison are recognized by their rules and
 computed directly. Other functions on numbers take a step for every \texttt{succ}.
 
+\section{Several files}
+A file may begin with lines such as \texttt{use "types.obt";}. The path starts at the directory of the file. It can then
+use all that the other file declares. The other file is checked on its own, and again only when it changes.
+
 \section*{The compiler compiles itself}
 \texttt{program/obt/obt\_checker.obt} is the checker and the compiler, written as such a program. From
 its own file it writes the same text as the compiler written in Standard ML; a test compares the two.
+\texttt{program/obt/programs/check.obt} and \texttt{compile.obt} make executables of it.
 That the compiled program always does what the rules say is tested, not proved. What exactly is
 translated, and how: \texttt{program/obt/obt\_extract.ML.dev.md}.
 \end{document}
