@@ -45,7 +45,7 @@ class TestObtPrograms(unittest.TestCase):
 
     def test_verdicts(self):
         wrong = self.path("wrong.obt", WRONG)
-        for path in (OWN, os.path.join(OBT, "hott.obt"), wrong):
+        for path in (OWN, os.path.join(OBT, "hott.obt"), os.path.join(OBT, "antt.obt"), wrong):
             with self.subTest(path):
                 expected = [f"{b['block']}|{b['part']}|{b['kind']}|{b['problem'] or '-'}" for b in cli.obt_verdicts(path)]
                 self.assertEqual(self.output("check", path).splitlines(), expected)

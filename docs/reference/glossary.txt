@@ -492,3 +492,37 @@ Functions with equal values are equal. In HoTT it is the theorem funext, proved 
 
 @ hott/theory-file | Theory file
 The file program/obt/hott.obt, which states the rules of HoTT and the univalence axiom. The rules of such a file are assumptions; its theorems are checked by these rules alone.
+
+# ---- AnTT ----
+
+@ antt/antt | AnTT
+The type theory of the proof assistant AnTT by Anthropic: a predicative Cartesian cubical type theory. Paths are functions on an [[antt/interval|interval]], and [[antt/univalence|univalence]] needs no axiom. See the [site:rules/antt_rules.pdf|Rules of AnTT].
+
+AnTT has no kernel in Obelisk. A part of it is written down in a [[antt/theory-file|theory file]].
+
+@ antt/interval | Interval
+What the dimension variables range over: it has the ends 0 and 1, and no other closed element. It is not a type, so nothing maps into it.
+
+@ antt/cofibration | Cofibration
+A condition on dimensions, built from equations r = s with "and" and "or". Where such a condition holds, a term or a type may compute to a simpler one.
+
+@ antt/extent | Extent
+The elements of a type that are equal to a given partial element where a [[antt/cofibration|cofibration]] holds.
+
+@ antt/path | Path
+A function on the interval with given values at the two ends 0 and 1. The path from a to a is the constant function.
+
+@ antt/coercion | Coercion
+The operation coe: it takes an element of a line of types over the dimension r to an element over the dimension s. Every type has it. From r to r it does nothing.
+
+@ antt/composition | Composition
+The operation hcom: it closes an open box. From an element and lines that start in it where a cofibration holds, it gives an element that agrees with the other ends of these lines. Every type has it.
+
+@ antt/v-type | V type
+A type over a dimension r which is A where r = 0 and B where r = 1, made from an equivalence of A and B. As a function of r it is a path from A to B.
+
+@ antt/univalence | Univalence
+In AnTT it is a construction, not an axiom: an equivalence of A and B gives the path ua from A to B by a [[antt/v-type|V type]], and transport along ua is the function of the equivalence, up to a path.
+
+@ antt/theory-file | Theory file
+The file program/obt/antt.obt, which states a part of the rules of AnTT. The rules of such a file are assumptions; its theorems are checked by these rules alone, not by the program AnTT.

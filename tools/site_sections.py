@@ -1,4 +1,4 @@
-"""The parts of the site's sections, in display order: mathematics, then ZFCT, NBGT, MKTD1, MKTD2, MKTD3, BASE, ROCQ, LEAN, HoTT.
+"""The parts of the site's sections, in display order: mathematics, then ZFCT, NBGT, MKTD1, MKTD2, MKTD3, BASE, ROCQ, LEAN, HoTT, AnTT.
 The same list is `parts` in program/mktd1/site/glossary_page.ML.
 
 A document belongs to exactly one part (docs/want/PRESENTATION_RULES.md, "One document, one part").
@@ -8,10 +8,10 @@ decisions/<key>.html, and of the tag in docs/reference/glossary.txt and docs/dec
 MATH = "math"
 SECTIONS = [(MATH, "Mathematics"), ("zfct", "ZFCT"), ("nbgt", "NBGT"),
             ("mktd1", "MKTD1"), ("mktd2", "MKTD2"), ("mktd3", "MKTD3"), ("base", "BASE"),
-            ("rocq", "ROCQ"), ("lean", "LEAN"), ("hott", "HoTT")]
+            ("rocq", "ROCQ"), ("lean", "LEAN"), ("hott", "HoTT"), ("antt", "AnTT")]
 TITLE = dict(SECTIONS)
 
-# The LaTeX macro of each system (docs/explain/papers/common.tex). ZFCT, ROCQ, LEAN and HoTT, theories
+# The LaTeX macro of each system (docs/explain/papers/common.tex). ZFCT, ROCQ, LEAN, HoTT and AnTT, theories
 # without a kernel, are not among them: a paper of a system may compare the system with them. \MKT is the name of a theory, not of a system.
 MACRO = {"nbgt": r"\NBGT", "base": r"\BASE", "mktd1": r"\MKTDone", "mktd2": r"\MKTDtwo",
          "mktd3": r"\MKTDthree"}

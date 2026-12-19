@@ -317,7 +317,7 @@ class TestRocqAndLean(unittest.TestCase):
 
     def test_the_rules_are_those_of_the_article(self):
         """Every symbol that a rule of the file introduces is in the article on the rules."""
-        for name in ("rocq", "lean", "hott"):
+        for name in ("rocq", "lean", "hott", "antt"):
             with open(os.path.join(REPO_DIR, "docs", "reference", "rules", name + "_rules.tex"), encoding="utf-8") as f:
                 article = f.read().replace("\\_", "_")
             declared = re.findall(r"^Type (\w+)", self.text(name), re.M)
@@ -367,6 +367,52 @@ class TestHoTT(unittest.TestCase):
         _, blocks = check(self.text[:i] + self.text[self.text.index("# ==== function extensionality"):])
         refused = [b["block"] for b in blocks if b["problem"]]
         self.assertEqual(refused, ["post_equiv", "functions_to_contractible", "funext"])
+
+    def test_cases(self):
+        _, blocks = check(self.text + "\n".join(f"Thm {k} : {text} ;" for k, (text, _) in self.CASES.items()))
+        problems = {b["block"]: b["problem"] for b in blocks}
+        for k, (_, accepted) in self.CASES.items():
+            with self.subTest(k):
+                self.assertEqual(problems[k] is None, accepted, problems[k])
+
+
+class TestAnTT(unittest.TestCase):
+    """program/obt/antt.obt: paths are lines, and neither function extensionality nor ua needs an axiom."""
+
+    CASES = {
+        "universe_in_itself": ("(U 0) := (U 0)", False),
+        "universes_are_not_cumulative": ("(U 1) := Nat", False),
+        "predicative": ("(U 0) := (Pi (A : (U 0)) -> A)", False),
+        "the_interval_is_no_small_type": ("(U 0) := I", False),
+        "an_extent_is_no_small_type": ("(U 0) := (Sub Nat top (p. zero))", False),
+        "the_ends_of_a_line_count": ("(Path (i. Nat) zero (suc zero)) := (line (i. zero))", False),
+        "the_ends_are_not_equal": ("(Holds (eq i0 i1)) := tt", False),
+        "the_loop_is_not_constant": ("(Path (i. (Path (i. Circle) base base)) (line (i. (loop i))) (line (i. base)))"
+                                     " := (line (j. (line (i. (loop i)))))", False),
+        # coe along a data type computes, along a type in general it does not
+        "coe_at_nat": ("(Path (i. Nat) (coe (z. Nat) i0 i1 zero) zero) := (line (i. zero))", True),
+        "coe_is_not_the_identity": ("(Pi (A : (U 0)) -> (Pi (a : A) -> (Path (i. A) (coe (z. A) i0 i1 a) a)))"
+                                    " := (fn (A : (U 0)) => (fn (a : A) => (line (i. a))))", False),
+        # a composition starts in an element that agrees with the tubes
+        "open_box": ("Nat := (hcom Nat i0 i1 top (z. p. zero) (in_s top zero))", True),
+        "box_that_does_not_close": ("Nat := (hcom Nat i0 i1 top (z. p. zero) (in_s top (suc zero)))", False),
+        "cases_that_agree": ("Nat := (split Nat top top (p. zero) (q. (in_s top zero)) tt)", True),
+        "cases_that_do_not_agree": ("Nat := (split Nat top top (p. zero) (q. (in_s top (suc zero))) tt)", False),
+        "transport_along_ua": ("(Pi (e : (Equiv Nat Nat)) -> (Path (i. Nat) ((transport 1 0 (U 0) (X. X) Nat Nat (ua 0 Nat Nat e)) zero)"
+                               " ((fun Nat Nat e) zero))) := (fn (e : (Equiv Nat Nat)) => (line (i. ((fun Nat Nat e) zero))))", True),
+    }
+
+    @classmethod
+    def setUpClass(cls):
+        with open(os.path.join(REPO_DIR, "program", "obt", "antt.obt"), encoding="ascii") as f:
+            cls.text = f.read()
+
+    def test_the_file_is_accepted_and_has_no_axiom(self):
+        _, blocks = check(self.text)
+        self.assertEqual([(b["block"], b["problem"]) for b in blocks if b["problem"]], [])
+        kinds = {b["block"]: b["kind"] for b in blocks}
+        self.assertEqual([kinds.get("funext"), kinds.get("ua_beta")], ["theorem", "theorem"])
+        self.assertEqual(re.findall(r"^Axm (\w+)", self.text, re.M), [])
 
     def test_cases(self):
         _, blocks = check(self.text + "\n".join(f"Thm {k} : {text} ;" for k, (text, _) in self.CASES.items()))
@@ -558,7 +604,7 @@ class TestViewer(unittest.TestCase):
 
     def test_fragments_are_the_text_of_the_file(self):
         """Pages of systems with a theory file show the rules and the proofs as written, with symbols."""
-        for name in ("zfct", "rocq", "lean", "hott", "types"):
+        for name in ("zfct", "rocq", "lean", "hott", "antt", "types"):
             path = os.path.join(REPO_DIR, "program", "obt", name + ".obt")
             with open(path, encoding="utf-8") as f, tempfile.TemporaryDirectory() as out:
                 source = f.read()

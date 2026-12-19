@@ -1,5 +1,5 @@
 (* program/obt/site/type_theory_pages.ML: the pages and data files of a type theory without a kernel
-   (ROCQ, LEAN, HoTT), in the layout of shared/html/minimal_system_pages.ML. Every record is read from the theory
+   (ROCQ, LEAN, HoTT, AnTT), in the layout of shared/html/minimal_system_pages.ML. Every record is read from the theory
    file after program/obt/obt_checker.ML has accepted it: one section for each Type block of the file, one
    record for each rule and each Axm block, the definitions (Const and abbreviations), and the theorems
    (Thm and Schema) with their proofs.
@@ -71,12 +71,13 @@ local
   fun badge_of section =
     case section of
         "Formation" => "Formation rule" | "Introduction" => "Introduction rule" | "Elimination" => "Elimination rule"
-      | "Computation" => "Computation rule" | "Uniqueness" => "Uniqueness rule"
+      | "Typing" => "Typing rule" | "Computation" => "Computation rule" | "Uniqueness" => "Uniqueness rule"
       | _ => raise Fail ("type_theory_pages.ML: unknown section " ^ section)
 in
   (* articles: see MinimalSystemPages.publish; title: the heading of the section of a Type or Axm block; axioms: the Axm blocks that are axioms of the
-     system, the others are rules of its type theory that the file states with parameters *)
-  fun publish_theory {system, file, generator, subtitle, about = about_html, articles, title, axioms} =
+     system, the others are rules of its type theory that the file states with parameters; operations: the Const blocks that are rules of the
+     system and no definitions, each with a title *)
+  fun publish_theory {system, file, generator, subtitle, about = about_html, articles, title, axioms, operations} =
     let
       val source = "program/obt/" ^ file
       val blocks =
@@ -90,14 +91,21 @@ in
 
       val in_file = htAA [htAttr "href" (source_url source)] (shown source)
       val assumed = "Assumed. The checker of theory files accepted it as well formed when this page was generated."
+      fun is_operation ((name, _) :: _) = List.exists (fn c => c = name) operations
+        | is_operation [] = false
       val rules = List.concat (List.map
         (fn TypeBlock (b, sections) => List.concat (List.map (fn (s, rs) => List.map (fn r => (b, s, r)) rs) sections)
+          | ConstBlock (typings, computations) =>
+              if is_operation typings
+              then List.map (fn (_, r) => (#1 (hd typings), "Typing", r)) typings @
+                   List.map (fn r => (#1 (hd typings), "Computation", r)) computations
+              else []
           | _ => []) blocks)
       val named = ListPair.zip (distinct (List.map (fn (_, s, r) => rule_name (s, r)) rules), rules)
 
       fun rule_record (name, (b, section, rule)) num =
         {kind = "Rul", folder = "rules", badge = ("badge-def", badge_of section), num = num, name = name,
-         fields = [("Rule", formula_cell (rule_text rule)), ("Type in the file", shown b), ("Status", assumed),
+         fields = [("Rule", formula_cell (rule_text rule)), ("Block of the file", shown b), ("Status", assumed),
                    ("Source", in_file)],
          text = rule_text rule}
       (* [WHY] An axiom with parameters is cited with all of them, as the checker declares it. *)
@@ -146,14 +154,16 @@ in
         end
       val definitions = List.concat (List.map
         (fn AbbrevBlock a => [abbreviation_record a]
-          | ConstBlock (typings, computations) => List.map (constant_record computations) typings
+          | ConstBlock (typings, computations) =>
+              if is_operation typings then [] else List.map (constant_record computations) typings
           | _ => []) blocks)
-      (* the Type and Axm blocks in the order of the file; neighbours with one title share a section *)
+      (* the Type and Axm blocks and the operations in the order of the file; neighbours with one title share a section *)
       fun merge ((t, rs) :: (t', rs') :: rest) = if t = t' then merge ((t, rs @ rs') :: rest) else (t, rs) :: merge ((t', rs') :: rest)
         | merge groups = groups
+      fun rules_of b = (title b, List.map rule_record (List.filter (fn (_, (b', _, _)) => b' = b) named))
       val type_sections = merge (List.mapPartial
-        (fn TypeBlock (b, _) =>
-              SOME (title b, List.map rule_record (List.filter (fn (_, (b', _, _)) => b' = b) named))
+        (fn TypeBlock (b, _) => SOME (rules_of b)
+          | ConstBlock (typings as (b, _) :: _, _) => if is_operation typings then SOME (rules_of b) else NONE
           | AxiomBlock (a as (name, _, _)) => SOME (title name, [axiom_record a])
           | _ => NONE) blocks)
       val theorems = List.mapPartial

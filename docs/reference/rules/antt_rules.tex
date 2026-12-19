@@ -1,0 +1,175 @@
+% set_theory_prover/docs/reference/rules/antt_rules.tex
+% The rules of AnTT, and their names in the theory file program/obt/antt.obt (compared by tests/test_obt.py).
+% Build and publish: bash tools/build_models.sh --publish
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,booktabs,enumitem,array}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
+\newcommand{\sitelink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
+\newcommand{\sourcefile}[2]{\href{https://github.com/georgydunaev/set_theory_prover/blob/main/#1}{\code{#2}}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\ab}[1]{\mathsf{#1}}
+\newcommand{\sem}[1]{[\![#1]\!]}
+\newtheorem{definition}{Definition}
+\newtheorem{lemma}[definition]{Lemma}
+\newtheorem{proposition}[definition]{Proposition}
+\newtheorem{theorem}[definition]{Theorem}
+\theoremstyle{remark}
+\newtheorem{remark}[definition]{Remark}
+
+\title{Rules of AnTT}
+\author{Obelisk project (set\_theory\_prover)}
+\providecommand{\modelcommit}{(unknown)}
+\providecommand{\modeldate}{\today}
+\date{Commit \code{\modelcommit}, \modeldate}
+
+\begin{document}
+\sloppy
+\maketitle
+\begin{abstract}
+The rules of AnTT, the type theory of Anthropic's proof assistant AnTT: a predicative Cartesian cubical type theory. They are
+written after the description of the theory in the repository of AnTT,
+\href{https://github.com/anthropics/rattle/blob/main/antt/docs/kernel/theory.md}{antt/docs/kernel/theory.md} and
+\href{https://github.com/anthropics/rattle/blob/main/antt/docs/kernel/theory-universe.md}{theory-universe.md} (Apache License 2.0); a
+name in brackets, as [H2], is a row of their tables. That description in turn follows the doctoral thesis of Jonathan Sterling,
+\emph{First Steps in Synthetic Tait Computability} (Carnegie Mellon University, 2021). The theory file
+\sourcefile{program/obt/antt.obt}{program/obt/antt.obt} states the rules with the names given here. It is a part of AnTT: the last
+section says what is left out. The project has no kernel for AnTT, and Anthropic has not checked this article.
+\end{abstract}
+
+\section{Universes}
+
+Every rule may have a context $\Gamma$, which is not written. $\mathcal U_k$ is \code{(U k)}, in AnTT \code{Type k}.
+\[
+  \mathcal U_k:\mathcal U_{k+1} \qquad \frac{A:\mathcal U_k}{A\ \text{type}}
+\]
+\code{Level} has the indices $k$ and their maximum, \code{U} the universes. They are \emph{not} cumulative: a type is in one universe
+only [T3].
+
+\section{Dimensions and cofibrations}
+
+The interval $\mathbb I$ (\code{I}) has the ends $0$ (\code{i0}) and $1$ (\code{i1}) [I1]. A \emph{cofibration} (\code{Cof}) is a condition
+on dimensions [C1--C8]:
+\[
+  \varphi,\psi\;::=\;\top\mid\bot\mid r=s\mid\varphi\wedge\psi\mid\varphi\vee\psi .
+\]
+They are written \code{top}, \code{bot}, \code{(eq r s)}, \code{(and phi psi)}, \code{(or phi psi)}. $(r=r)$ computes to $\top$ and $(0=1)$ to
+$\bot$; $\wedge$ and $\vee$ compute when one side is $\top$ or $\bot$. $[\varphi]$ (\code{Holds}) has a proof, \code{tt}, if $\varphi$ is
+$\top$. From a proof of $\bot$ follows an element of every type (\code{abort}) [L1]. $\mathbb I$, the cofibrations and $[\varphi]$ are in no
+universe, so no type of a universe is a type of dimensions.
+
+\section{Extents and systems}
+
+A \emph{partial element} $u$ of $A$ on $\varphi$ is an element of $A$ under the assumption $[\varphi]$. The \emph{extent} (\code{Sub}) \code{(Sub A phi u)}
+[J6] has the elements of $A$ that are equal to $u$ where $\varphi$ holds:
+\[
+\frac{a:A}{\ab{in}(a):\{A\mid\varphi\hookrightarrow a\}}\qquad
+\frac{a:\{A\mid\varphi\hookrightarrow u\}}{\ab{out}(a):A}\qquad
+\ab{out}(\ab{in}(a))\equiv a\qquad \ab{out}(a)\equiv u\ \text{ if }\varphi\equiv\top .
+\]
+A \emph{system} \code{split} [L2] is an element given by cases: from $x:A$ on $\varphi$ and $y:\{A\mid\varphi\hookrightarrow x\}$ on $\psi$
+it gives an element of $A$ on $\varphi\vee\psi$. The type of $y$ says that the cases agree where both hold.
+
+In AnTT an assumption $r=s$ makes $r$ and $s$ equal by definition [C4]. A theory file has no such rule. Three rules of the file state
+what AnTT concludes from it; in AnTT they need no rule of their own.
+\begin{itemize}[nosep]
+\item \code{Sub\_map}: a function takes $\{A\mid\varphi\hookrightarrow u\}$ to $\{B\mid\varphi\hookrightarrow f(u)\}$.
+\item \code{ends}: for a line of types $A(i)$, $a:A(0)$ and $b:A(1)$ give an element of $A(i)$ on $i=0\vee i=1$. The two cases never meet.
+\item \code{in\_ends}: every $t(i):A(i)$ agrees with its own ends $t(0)$ and $t(1)$ on $i=0\vee i=1$.
+\end{itemize}
+
+\section{The operations of every type}
+
+\emph{Coercion} \code{coe} [H2] moves an element along a line of types, and \emph{composition} \code{hcom} [H1] closes an open box:
+\[
+\frac{A:\mathbb I\to\mathcal U_k\quad a:A(r)}{\ab{coe}^{r\to s}_A\,a:A(s)}\qquad
+\frac{u:\mathbb I\to[\varphi]\to A\quad a:\{A\mid\varphi\hookrightarrow u(r)\}}{\ab{hcom}^{r\to s}_A\,[\varphi\mapsto u]\,a:A}
+\]
+\[
+\ab{coe}^{r\to r}_A\,a\equiv a\qquad \ab{hcom}^{r\to r}_A\,[\varphi\mapsto u]\,a\equiv\ab{out}(a)\qquad
+\ab{hcom}^{r\to s}_A\,[\varphi\mapsto u]\,a\equiv u(s)\ \text{ if }\varphi\equiv\top .
+\]
+\code{com} [H3] is composition along a line of types, defined by the two. They compute at the types as follows; $x_z$ is
+$\ab{coe}^{s\to z}_A\,x$, and $p_z$ is $\ab{coe}^{r\to z}_A(p.0)$.
+\[
+\begin{array}{l@{\quad\equiv\quad}l}
+\ab{coe}^{r\to s}_{z.\,\mathcal U_k}\,X & X\\
+\ab{coe}^{r\to s}_{z.\,\Pi x:A(z).B(z,x)}\,f & \lambda x.\;\ab{coe}^{r\to s}_{z.\,B(z,x_z)}\,f(x_r)\\
+\ab{hcom}^{r\to s}_{\Pi x:A.B(x)}\,[\varphi\mapsto u]\,f & \lambda x.\;\ab{hcom}^{r\to s}_{B(x)}\,[\varphi\mapsto z.\,u(z)(x)]\,f(x)\\
+\ab{coe}^{r\to s}_{z.\,\Sigma x:A(z).B(z,x)}\,p & (p_s,\;\ab{coe}^{r\to s}_{z.\,B(z,p_z)}\,p.1)\\
+\ab{coe}^{r\to s}_{z.\,\ab{Path}_{A(z)}(a(z),b(z))}\,p & \langle i\rangle\,\ab{com}^{r\to s}_{z.\,A(z,i)}\,[i=0\mapsto a,\;i=1\mapsto b]\,(p\,@\,i)
+\end{array}
+\]
+Along one and the same type $A$, $\ab{coe}$ is in general not the identity by computing. The file proves a path between them,
+\code{coe\_constant}.
+
+\section{Types}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}llll@{}}
+\toprule
+type & in the file & elements & use \\
+\midrule
+$\Pi x{:}A.\,B$ & \code{Pi} [P1] & $\lambda x{:}A.\,b$ & application $f\,a$ \\
+$\Sigma x{:}A.\,B$ & \code{Sigma} [P3] & $(a,b)$: \code{(pair B a b)} & $p.0$, $p.1$: \code{fst}, \code{snd} \\
+$\ab{Path}_A(a,b)$ & \code{Path} [P4] & $\langle i\rangle\,t$: \code{(line t)} & $p\,@\,r$: \code{(at A a b p r)} \\
+$\ab V_r(A,B,e)$ & \code{V} [P6] & \code{vin} & \code{vproj} \\
+$\mathbb N$ & \code{Nat} & \code{zero}, \code{suc} & \code{ind\_Nat} \\
+$S^1$ & \code{Circle} & \code{base}, \code{(loop i)} & \code{ind\_Circle} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Functions, pairs and paths have a computation and a uniqueness rule. A path $\langle i\rangle\,t$ goes from $t(0)$ to $t(1)$, and
+$p\,@\,0\equiv a$, $p\,@\,1\equiv b$ for every $p:\ab{Path}_A(a,b)$. On the circle $\ab{loop}(0)\equiv\ab{loop}(1)\equiv\ab{base}$. Along $\mathbb N$ and
+$S^1$, which have no parameters, $\ab{coe}$ is the identity [G3].
+
+\section{Equivalences and V types}
+
+As in AnTT [EQ1--EQ3]:
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\code{(Fiber A B f b)} & $\Sigma a{:}A.\;\ab{Path}_B(f(a),b)$ \\
+\code{(IsContr C)} & $\Sigma c{:}C.\,\Pi x{:}C.\;\ab{Path}_C(x,c)$ \\
+\code{(Equiv A B)} & $\Sigma f{:}A\to B.\,\Pi b{:}B.\;\ab{IsContr}(\ab{Fiber}\,f\,b)$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\code{(fun A B e)} is the function of $e:\ab{Equiv}(A,B)$ and \code{(inv A B e)} takes $b$ to the center of its fiber. For $B:\mathcal U_k$, and $A$
+and $e:\ab{Equiv}(A,B)$ given where $r=0$, the type $\ab V_r(A,B,e)$ is $A$ where $r=0$ and $B$ where $r=1$. Its elements are made from
+$a:A$ on $r=0$ and $b:B$ that agrees there with $e(a)$:
+\[
+\ab{vproj}(\ab{vin}(a,b))\equiv b\qquad
+\ab{vproj}_0(t)\equiv e(t)\qquad \ab{vproj}_1(t)\equiv t .
+\]
+Coercion along the line $z\mapsto\ab V_z(A,B,e)$, from one end to the other, is the equivalence [HV3]:
+\[
+\ab{coe}^{0\to1}\,a\equiv\ab{coe}^{0\to1}_{z.B}(e(a))\qquad
+\ab{coe}^{1\to0}\,b\equiv e^{-1}(\ab{coe}^{1\to0}_{z.B}\,b) .
+\]
+
+\section{What the file proves}
+
+There is no axiom. Function extensionality is \code{funext}: from $h:\Pi x{:}A.\;\ab{Path}(f(x),g(x))$ the path
+$\langle i\rangle\,\lambda x.\;h(x)\,@\,i$. Equivalent types are equal by \code{ua}: $\langle i\rangle\,\ab V_i(A,B,e):\ab{Path}_{\mathcal U_k}(A,B)$, and
+\code{ua\_beta} says that transport along it is the function of $e$, up to a path. Paths are inverted and composed by open boxes (\code{inverse},
+\code{compose}). In \sitelink{rules/hott_rules.pdf}{HoTT} univalence is an axiom, and a proof that uses it does not compute. The file does not
+prove that \code{ua} itself is an equivalence.
+
+\section{What the file leaves out}
+
+\begin{itemize}[nosep]
+\item Definitional equality under an assumption $[\varphi]$ (above). So the checker of theory files finds fewer equations than AnTT; it does
+  not find, for example, the uniqueness rules of \code{V} and of extents, which the file does not state.
+\item Extension types with other faces than the two ends of one line, and records with named fields [P3, P4].
+\item Composites of types: $\ab{hcom}$ at a universe is a type with elements \code{box} and the use \code{cap} [P7].
+\item $\ab{hcom}$ at $\Sigma$, paths, $\ab V$ and data types, and $\ab{coe}$ at $\ab V$ in general [HV1--HV3, G1--G8].
+\item The schema of data types, with parameters, indices and constructors of paths [$\Delta3$]; $\mathbb N$ and $S^1$ are instances.
+\item Level parameters are ordinary variables here, and $\max(k,l)$ and $\max(l,k)$ are not the same; in AnTT they are [T5].
+\item Sealed definitions and the proposition symbols that control their unfolding [$\Delta6$, $\Delta7$].
+\end{itemize}
+\end{document}

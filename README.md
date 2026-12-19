@@ -13,7 +13,8 @@ axiom schema. The proof assistants are, in order, NBGT, MKTD1, MKTD2, MKTD3, BAS
 **ZFCT** is the set theory ZFC with Tarski's axiom; it has no kernel and is written down as a theory
 file (`program/obt/zfct.obt`). **ROCQ** and **LEAN** are the type theories of the proof assistants Rocq
 and Lean 4, written down in the same way (`program/obt/rocq.obt`, `program/obt/lean.obt`). **HoTT** is homotopy type
-theory, with function extensionality proved from univalence (`program/obt/hott.obt`).
+theory, with function extensionality proved from univalence (`program/obt/hott.obt`). **AnTT** is the cubical
+type theory of Anthropic's proof assistant AnTT (`program/obt/antt.obt`).
 
 What the project aims at, and how to tell whether each aim is reached: `GOALS.txt` (in
 general) and `GOALS_DETAILED.txt` (in detail).

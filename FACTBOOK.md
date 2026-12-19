@@ -13,10 +13,10 @@ code (`git grep` it before writing it).
 
 ---
 
-## 1. ZFCT, NBGT, MKTD1, MKTD2, MKTD3, BASE, ROCQ, LEAN, HoTT
+## 1. ZFCT, NBGT, MKTD1, MKTD2, MKTD3, BASE, ROCQ, LEAN, HoTT, AnTT
 
-**Five proof assistants**, NBGT, MKTD1, MKTD2, MKTD3, BASE, and four theories without a kernel of
-their own, ZFCT, ROCQ, LEAN, HoTT. All nine are listed in the order of the heading (operator, 2026-12-17).
+**Five proof assistants**, NBGT, MKTD1, MKTD2, MKTD3, BASE, and five theories without a kernel of
+their own, ZFCT, ROCQ, LEAN, HoTT, AnTT. All ten are listed in the order of the heading (operator, 2026-12-17).
 A `.nbg` file names one of the first six.
 
 **NBGT** (operator, 2026-12-13) is a minimalistic implementation of the finite axiomatization of NBG
@@ -62,6 +62,12 @@ for the programs Rocq and Lean.
 (`docs/reference/rules/hott_rules.tex`) and by the theory file `program/obt/hott.obt`. Its only axiom is univalence;
 function extensionality is the theorem `funext`. Univalence contradicts the uniqueness of proofs of equality, so nothing proved
 with it may be used in a system that has this uniqueness. The file has no higher inductive types.
+
+**AnTT** (operator, 2026-12-19) is the type theory of Anthropic's proof assistant AnTT, a predicative Cartesian cubical type
+theory, after its description in the repository `anthropics/rattle` (`antt/docs/kernel/theory.md`). It is given by its rules
+(`docs/reference/rules/antt_rules.tex`) and by the theory file `program/obt/antt.obt`, which has no axiom: function extensionality
+and the path `ua` between equivalent types are theorems. The file is a part of that theory; the article lists what is left out.
+The kernel of AnTT is a program of Anthropic and no part of this repository.
 
 **The three MKTD systems** (operator decision 2026-12-09, #8229–#8232). **MKTD1** is the
 sequent-calculus system. **MKTD3** is the dependent-type system that was called MKTD2 until
