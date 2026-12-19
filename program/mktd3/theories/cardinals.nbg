@@ -92,6 +92,9 @@ term theorem thm_relation_graph_edge :
                              ((fst (snd h)),
                                (typed (And (Id Class (DOPair s t) (DOPair s t)) (R s t)) ((refl (DOPair s t)), (snd (snd h)))))))))))))))));
 
+# p is the pair (x, y), where (y, x) is in R.
+abbrevFm converse_edge (R p x y : Class) := (And (Id Class p (DOPair x y)) (In (DOPair y x) R));
+
 term theorem thm_rel_converse_edge :
   (Pi (R s t : Class) (_ : (Set s)) (_ : (Set t)) ->
     (Iff (In (DOPair s t) (RelConverse R)) (In (DOPair t s) R)))
@@ -105,12 +108,12 @@ term theorem thm_rel_converse_edge :
                    (And (Set (DOPair s t))
                      (Exists Class
                        (fn (x : Class) =>
-                         (Exists Class (fn (y : Class) => (And (Id Class (DOPair s t) (DOPair x y)) (In (DOPair y x) R)))))))
+                         (Exists Class (fn (y : Class) => (converse_edge R (DOPair s t) x y))))))
                    h))
                (In (DOPair t s) R)
-               (fn (x : Class) (hx : (Exists Class (fn (y : Class) => (And (Id Class (DOPair s t) (DOPair x y)) (In (DOPair y x) R))))) =>
+               (fn (x : Class) (hx : (Exists Class (fn (y : Class) => (converse_edge R (DOPair s t) x y)))) =>
                  (hx (In (DOPair t s) R)
-                   (fn (y : Class) (hy : (And (Id Class (DOPair s t) (DOPair x y)) (In (DOPair y x) R))) =>
+                   (fn (y : Class) (hy : (converse_edge R (DOPair s t) x y)) =>
                      (transport Class (fn (q : Class) => (In (DOPair t q) R)) x s
                        (eq_sym s x (fst (thm_dunaev_pair_injectivity s t x y (fst hy))))
                        (transport Class (fn (q : Class) => (In (DOPair q x) R)) y t
@@ -121,14 +124,14 @@ term theorem thm_rel_converse_edge :
                  (And (Set (DOPair s t))
                    (Exists Class
                      (fn (x : Class) =>
-                       (Exists Class (fn (y : Class) => (And (Id Class (DOPair s t) (DOPair x y)) (In (DOPair y x) R)))))))
+                       (Exists Class (fn (y : Class) => (converse_edge R (DOPair s t) x y))))))
                  ((thm_dunaev_pair_set s t (typed (And (Set s) (Set t)) (hs, ht))),
                    (ex_intro Class
                      (fn (x : Class) =>
-                       (Exists Class (fn (y : Class) => (And (Id Class (DOPair s t) (DOPair x y)) (In (DOPair y x) R)))))
+                       (Exists Class (fn (y : Class) => (converse_edge R (DOPair s t) x y))))
                      s
-                     (ex_intro Class (fn (y : Class) => (And (Id Class (DOPair s t) (DOPair s y)) (In (DOPair y s) R))) t
-                       (typed (And (Id Class (DOPair s t) (DOPair s t)) (In (DOPair t s) R)) ((refl (DOPair s t)), h)))))))))));
+                     (ex_intro Class (fn (y : Class) => (converse_edge R (DOPair s t) s y)) t
+                       (typed (converse_edge R (DOPair s t) s t) ((refl (DOPair s t)), h)))))))))));
 
 term theorem thm_dunaev_rel_inverse_involutive :
   (Pi (R s t : Class) (_ : (Set s)) (_ : (Set t)) ->
