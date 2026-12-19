@@ -485,7 +485,7 @@ The fiber of a function f over b has the elements a, each with a path from f(a) 
 A function whose fibers are all contractible. Two types are equivalent if there is an equivalence from one to the other.
 
 @ hott/univalence | Univalence
-The axiom that equal types and equivalent types are the same: the function from the paths between two types to their equivalences is itself an equivalence. It contradicts the rule that any two proofs of an equality are equal.
+The axiom that equal types and equivalent types are the same: the function from the paths between two types to their equivalences is itself an equivalence. It contradicts the rule that any two proofs of an equality are equal. In [[antt/univalence|AnTT]] it needs no axiom.
 
 @ hott/function-extensionality | Function extensionality
 Functions with equal values are equal. In HoTT it is the theorem funext, proved from [[hott/univalence|univalence]].

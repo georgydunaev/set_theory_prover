@@ -19,7 +19,7 @@ Layout:
 - everything is expanded by default except the lemma groups, which are not needed on their own:
   "Lemmas proved for it" under a theorem, "Congruence rules", "Other lemmas";
 - the outline of every system starts with its rules: the rule blocks of the theory file (MKTD2, MKTD3, ZFCT,
-  ROCQ, LEAN), the records "Inference rules" of the generator (NBGT, BASE), or the rows of
+  ROCQ, LEAN, HoTT, AnTT), the records "Inference rules" of the generator (NBGT, BASE), or the rows of
   `docs/reference/proof_constructors.tsv` without the group Axioms (MKTD1, `kernel_rules` in `mktd1_outline.ML`);
 - after the rules come type declarations and constants. In MKTD1 the intervening "Variables and parameters"
   section distinguishes variables (Var), formula metavariables (Metavar), and the schematic
@@ -41,7 +41,7 @@ Layout:
 - the download of an outline is a theory file, `generated/MKTD1.obt` and so on (`outline_theory_file`,
   `outline_tree_text`): the same rows without numbers, the lines after the first indented by two or more,
   lemmas by four, section titles and remarks as comments. A system with a theory file of its own
-  (ZFCT, ROCQ, LEAN) offers that file, which `./obelisk compile` checks;
+  (ZFCT, ROCQ, LEAN, HoTT, AnTT) offers that file, which `./obelisk compile` checks;
 - inside a section its own rows come first, sorted stably by kind: constants, axioms (and
   postulates), definitions, theorems and rules (types and constants before axioms) (the spec order holds within one kind); then its
   subsections, in spec order;

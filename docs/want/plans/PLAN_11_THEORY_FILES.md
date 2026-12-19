@@ -15,7 +15,7 @@ site data file `MKTD3.obt`.
 Reverse it, in two stages (decision `mktd3/two-stages`). A text file is the single source of the
 theory: for MKTD3 a `.nbg` file. Stage 1, the kernel, checks it against the MKTD3 kernel and writes a
 **theory file** (`.obt`). Stage 2, the checker and printer, checks the `.obt` file by its own rules
-and prints the pages from what was checked. Theories without a kernel (ROCQ, LEAN, ZFCT) are written
+and prints the pages from what was checked. Theories without a kernel (ZFCT, ROCQ, LEAN, HoTT, AnTT) are written
 in `.obt` directly and use stage 2 alone. The SML program becomes the prover (kernel, parser,
 printer, tactics, generators); the mathematics lives in text files.
 

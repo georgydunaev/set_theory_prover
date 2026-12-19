@@ -1,6 +1,6 @@
 # set_theory_prover (Obelisk)
 
-Obelisk is a proof assistant for **MKTD1 and MKTD3**, which formalize Morse–Kelley class theory with global choice and Tarski's axiom of
+Obelisk is a proof assistant for **MKTD1, MKTD2 and MKTD3**, which formalize Morse–Kelley class theory with global choice and Tarski's axiom of
 universes (the core), together with experimental extensions of the project's own, listed in
 `docs/reference/extensions.txt`. It is written in Standard ML (Poly/ML, kept portable to
 CakeML). The project website, generated from this repository, is

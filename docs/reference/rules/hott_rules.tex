@@ -123,6 +123,9 @@ Two proofs of $a=_A b$ need not be equal. The rule or axiom that they are, which
 \sitelink{rules/lean_rules.pdf}{LEAN} for proofs of a proposition, contradicts univalence for types.
 So no theorem of HoTT that uses univalence may be carried to a system that has it.
 
+In HoTT univalence is an axiom, so a term that uses it need not compute. In \sitelink{rules/antt_rules.pdf}{AnTT} a path between
+equivalent types is built from other rules, and transport along it has computation rules.
+
 \section{What the file leaves out}
 
 Higher inductive types, $W$-types and the general scheme of inductive types. The file compares levels with variables by
