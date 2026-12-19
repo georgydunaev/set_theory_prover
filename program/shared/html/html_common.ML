@@ -54,7 +54,7 @@ fun outline_theory_file system = system ^ ".obt";
 (* [WHY] (operator, 2026-12-18) An outline is downloadable in every format it has, shown as
    "[nbg|obt|html|pdf]": nbg the MKTD3 library as one .nbg file (MKTD3 and MKTD2 check the same
    records; written by MKTD3_html_generator.ML), obt the theory file, html the outline page, pdf the
-   theory file typeset (tools/outline_pdfs.py, in the PDF lane; a site path, not under generated/).
+   outline page typeset (tools/outline_pdfs.py, in the PDF lane; a site path, not under generated/).
    Links are logical names, relative to generated/. *)
 val outline_nbg_file = nameMKTD3 ^ ".nbg";
 fun outline_formats system =

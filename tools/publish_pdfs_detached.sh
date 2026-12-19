@@ -13,7 +13,7 @@
 #   docs/explain/tutorials/{nbgt,base,mktd{1,2,3},obt,compiler}_tutorial.tex -> site tutorials/    (tools/build_tutorials.sh --no-run)
 #   theory files that are programs                    -> site compiler/ and the list in about.html (tools/compiler_pages.py)
 #   foundations/001_foundations.tex                   -> site foundations.pdf (pdflatex, biber)
-#   site generated/<SYSTEM>.obt                       -> site outlines/<SYSTEM>.pdf (tools/outline_pdfs.py)
+#   site <SYSTEM>/<SYSTEM>_outline.html, css/         -> site outlines/<SYSTEM>.pdf (tools/outline_pdfs.py)
 # only when its sources changed since the last published build (testing/pdf/stamps), then
 # commits and pushes the PDFs to obeliskproofassistant.github.io on gitlab.
 # Runs: testing/runs/<time>-pdf/{status.txt,log.txt}; progress page testing/progress_pdf.html.
@@ -190,10 +190,11 @@ if changed compiler set_theory_prover examples/obt examples/tutorial program/obt
 fi
 
 # [WHY] (operator, 2026-12-18) the outlines are downloadable as PDF ("[nbg|obt|html|pdf]"): the
-# theory files generated/<SYSTEM>.obt of the site, typeset. The site run publishes the .obt files;
-# this lane follows at its next start.
+# outline pages of the site with their colours and with links inside the PDF (operator, 2026-12-19). The site run
+# publishes the pages; this lane follows at its next start.
 O_SHA="$(git -C "${SITE}" rev-parse --short HEAD)"
-if changed outlines "${SITE_NAME}" generated || changed outlinetool set_theory_prover tools/outline_pdfs.py; then
+if changed outlines "${SITE_NAME}" '*_outline.html' 'generated/*.obt' css \
+    || changed outlinetool set_theory_prover tools/outline_pdfs.py tools/view_obt.py; then
   status "RUNNING build outline PDFs (${SITE_NAME} ${O_SHA})"
   if timeout 600 python3 "${P}/set_theory_prover/tools/outline_pdfs.py" "${SITE}"; then
     NEW_STAMPS+=("outlines ${O_SHA}" "outlinetool ${S_SHA}")
