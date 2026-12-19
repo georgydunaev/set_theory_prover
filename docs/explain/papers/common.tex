@@ -23,7 +23,7 @@
 %   \code{..}          typewriter (escape underscores)   \raw{..}  typewriter, underscores as they are
 %   \ab{Set}           upright name of an abbreviation, predicate or function (text and math)
 %   \sitelink{path}{text}    link into the Obelisk site
-%   \sourcefile{path}{text}  link to a file of this repository
+%   \sourcefile{path}{text}  a file of this repository, which is not public: no link
 %   \NBGT \BASE \MKTDone \MKTDtwo \MKTDthree \MKT   names of the systems
 %   \proves  \entails  \sem{t}  \iffdef  \Pow  \pair{a}{b}  \set{..}  \classof{x}{phi}  \dom  \ran  \rk
 % Environments, one counter for all, numbered within the section:
@@ -37,7 +37,7 @@
 \usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
 
 \newcommand{\sitelink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
-\newcommand{\sourcefile}[2]{\href{https://github.com/georgydunaev/set_theory_prover/blob/main/#1}{\code{#2}}}
+\newcommand{\sourcefile}[2]{\code{#2}}
 \newcommand{\code}[1]{\texttt{#1}}
 \newcommand{\raw}[1]{\texttt{\detokenize{#1}}}
 \newcommand{\ab}[1]{\mathrm{#1}}

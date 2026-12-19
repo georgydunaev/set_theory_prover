@@ -473,18 +473,16 @@ fun write_outline () : int =
         val added = Ctx_EQuote (XCtx_of_formulas [EAnti (EVar GlobVar.vbeta)])
         val extended = Thm.InCtx added initial
         val header = make_html_header (#title in_context_rule, htCode (#constructor in_context_rule), "../", false)
-        fun kernel_source file label =
-          htAA [htAttr "href" "../BUILD.json", htAttr "data-build-source" file] label
         val body = htP (#description in_context_rule) ^
           htH2 "Inference rule" ^ htPre "T, &Gamma; &#8866; A\n&mdash;&mdash;&mdash;&mdash;&mdash;&mdash;&mdash;&mdash;&mdash;&mdash;&mdash;&mdash;\nT, &Gamma; ++ &Delta; &#8866; A" ^
           htP "Here ++ concatenates the two lists of assumptions." ^
           htH2 "Starting from identity" ^ example (Thm.Stmt_Expression initial) added (Thm.Stmt_Expression extended) ^
           (case !library_example of NONE => "" | SOME ex => htH2 "In the library" ^ ex) ^
-          htH2 "Defined in the kernel" ^ htP (kernel_source "05_rules.ML" "InCtx_Stmt_Expression" ^
-            " computes the extended sequent. " ^ kernel_source "07_theorems.ML" "Thm.InCtx and proof replay" ^
+          htH2 "Defined in the kernel" ^ htP (htCode "InCtx_Stmt_Expression" ^ " in " ^ htCode "program/mktd1/kernel/05_rules.ML" ^
+            " computes the extended sequent. " ^ htCode "Thm.InCtx" ^ " and the proof replay in " ^ htCode "program/mktd1/kernel/07_theorems.ML" ^
             " record the constructor and reconstruct its conclusion from its single premise.")
       in write_both ("proofs/" ^ #page in_context_rule)
-           (header ^ body ^ htScriptA [htAttr "src" "../../js/build_sources.js", htFlag "defer"] "" ^ html_footer_sub) end
+           (header ^ body ^ html_footer_sub) end
     val _ = if OS.FileSys.isDir (generated_out_dir ^ "/theorems") handle OS.SysErr _ => false
             then () else OS.FileSys.mkDir (generated_out_dir ^ "/theorems")
     fun write_lemma (name, th) =

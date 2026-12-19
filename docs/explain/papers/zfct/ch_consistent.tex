@@ -5,8 +5,8 @@
 \newcommand{\CH}{\mathrm{CH}}
 \newcommand{\forces}{\Vdash}
 \newcommand{\PP}{\mathbb{P}}
-\newcommand{\lean}[1]{\href{https://github.com/georgydunaev/set_theory_prover/blob/main/formal/lean/ContinuumHypothesis/#1.lean}{\raw{#1.lean}}}
-\newcommand{\obt}[1]{\href{https://github.com/georgydunaev/set_theory_prover/blob/main/texts/continuum_hypothesis/#1.obt}{\raw{#1.obt}}}
+\newcommand{\lean}[1]{\raw{#1.lean}}
+\newcommand{\obt}[1]{\sitelink{texts/continuum_hypothesis/#1.html}{\raw{#1.obt}}}
 \title{The Continuum Hypothesis Is Consistent with ZFC}
 \papersummary{If ZF is consistent, so is ZFC with the continuum hypothesis: Gödel's proof by the constructible sets, and a second proof by forcing that is checked by Lean.}
 \begin{document}
@@ -31,7 +31,7 @@ if there is an injection from $a$ to $b$.
 $\CH$ is the sentence: every set $S$ of subsets of $\omega$ satisfies $S\preccurlyeq\omega$ or $\Pow(\omega)\preccurlyeq S$.
 \end{definition}
 
-This is the formula $\ab{CH}$ of \emph{Axioms of ZFCT} and of \sourcefile{program/obt/zfct.obt}{program/obt/zfct.obt}, where $\omega$ and $\Pow(\omega)$
+This is the formula $\ab{CH}$ of \emph{Axioms of ZFCT} and of \sitelink{generated/ZFCT.obt}{\code{program/obt/zfct.obt}}, where $\omega$ and $\Pow(\omega)$
 are described by formulas.
 
 \begin{lemma}[ZFC]\label{lem:aleph}

@@ -8,7 +8,6 @@
 \usepackage{amsmath,amssymb,amsthm,stmaryrd,booktabs,enumitem,array}
 \usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
 \newcommand{\sitelink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
-\newcommand{\sourcefile}[2]{\href{https://github.com/georgydunaev/set_theory_prover/blob/main/#1}{\code{#2}}}
 \newcommand{\code}[1]{\texttt{#1}}
 \newcommand{\ab}[1]{\mathrm{#1}}
 \newtheorem{definition}{Definition}
@@ -32,7 +31,7 @@ formulas, substitution and the derived connectives, and compares the language wi
 axioms and the abbreviations used in them are in \sitelink{rules/zfct_axioms.pdf}{\emph{Axioms of ZFCT}}, the
 interpretation in \sitelink{models/zfct_model.pdf}{\emph{Models of ZFCT}}. The project has no kernel for
 ZFCT; it is written down as a theory file,
-\sourcefile{program/obt/zfct.obt}{program/obt/zfct.obt}.
+\sitelink{generated/ZFCT.obt}{\code{program/obt/zfct.obt}}.
 \end{abstract}
 
 \noindent\sitelink{rules/zfct_axioms.pdf}{ZFCT axioms (PDF)} \quad
@@ -108,7 +107,7 @@ A sentence $\varphi$ is a theorem of ZFCT iff $\varphi^S$ is a theorem of NBGT
 
 \section{The theory file}
 
-\sourcefile{program/obt/zfct.obt}{program/obt/zfct.obt} declares the formulas as the elements of a type
+\sitelink{generated/ZFCT.obt}{\code{program/obt/zfct.obt}} declares the formulas as the elements of a type
 \code{prop} and the sets as the elements of a type \code{Set}.
 \begin{center}
 \renewcommand{\arraystretch}{1.15}

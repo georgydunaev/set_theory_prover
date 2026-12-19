@@ -40,7 +40,7 @@ A design for proof checkers, named after the LCF system of Robin Milner (1972). 
 Reference: [https://en.wikipedia.org/wiki/Logic_for_Computable_Functions|Wikipedia: Logic for Computable Functions].
 
 @ math/trusted-base | Trusted computing base
-The parts of a proof checker that must be correct for an accepted proof to be correct: the [[kernel]], the axioms and postulates it assumes, and the compiler that runs it. Everything else can only propose proofs. For Obelisk the compiler is Poly/ML, and the exact list is section 13 of [https://github.com/georgydunaev/set_theory_prover/blob/main/FACTBOOK.md|the FACTBOOK].
+The parts of a proof checker that must be correct for an accepted proof to be correct: the [[kernel]], the axioms and postulates it assumes, and the compiler that runs it. Everything else can only propose proofs. For Obelisk the compiler is Poly/ML, and the exact list is section 13 of the file FACTBOOK.md of the prover.
 
 @ math/propositions-as-types | Propositions as types
 The reading of logic in which a proposition is a type, and a proof of it is a term of that type. For example, a proof of "A implies B" is a function that turns proofs of A into proofs of B.
@@ -405,6 +405,9 @@ ZFCT has no kernel in Obelisk. It is written down in a [[theory-file]]. A .nbg f
 
 @ zfct/axiom-schema | Axiom schema
 One axiom for every formula of a given kind. ZFCT has two: separation and replacement. A schema is needed because the language cannot quantify over classes.
+
+@ zfct/continuum-hypothesis | Continuum hypothesis
+The sentence CH: every set of sets of natural numbers is countable or has the size of the set of all sets of natural numbers. In the theory file it is a defined name and not an axiom. If ZFC is consistent, it proves neither CH nor its negation: [site:papers/zfct/ch_consistent.pdf|the first proof], [site:papers/zfct/not_ch_consistent.pdf|the second].
 
 @ zfct/theory-file | Theory file
 The file program/obt/zfct.obt, which states the rules of logic and the axioms of ZFCT. The rules of such a file are assumptions; its theorems are checked by these rules alone.

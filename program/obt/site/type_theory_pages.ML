@@ -89,7 +89,7 @@ in
         case problem of NONE => ()
           | SOME m => raise Fail (source ^ ", " ^ block ^ ", " ^ part ^ ": " ^ m)) (checkBlocks blocks)
 
-      val in_file = htAA [htAttr "href" (source_url source)] (shown source)
+      val in_file = theory_file_link system source
       val assumed = "Assumed. The checker of theory files accepted it as well formed when this page was generated."
       fun is_operation ((name, _) :: _) = List.exists (fn c => c = name) operations
         | is_operation [] = false

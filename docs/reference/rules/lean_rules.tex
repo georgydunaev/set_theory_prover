@@ -8,7 +8,6 @@
 \usepackage{amsmath,amssymb,amsthm,booktabs,enumitem,array}
 \usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
 \newcommand{\sitelink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
-\newcommand{\sourcefile}[2]{\href{https://github.com/georgydunaev/set_theory_prover/blob/main/#1}{\code{#2}}}
 \newcommand{\code}[1]{\texttt{#1}}
 \newcommand{\ab}[1]{\mathsf{#1}}
 \newcommand{\sem}[1]{[\![#1]\!]}
@@ -30,7 +29,7 @@
 \maketitle
 \begin{abstract}
 The typing rules, the definitional equality and the axioms of LEAN, the type theory of the proof assistant Lean 4. The theory file
-\sourcefile{program/obt/lean.obt}{program/obt/lean.obt} states them with the names given here; where it says less than
+\sitelink{generated/LEAN.obt}{\code{program/obt/lean.obt}} states them with the names given here; where it says less than
 Lean, this is stated. The project has no kernel for LEAN. Terms and judgements:
 \sitelink{syntaxes/lean_syntax.pdf}{\emph{Syntax of LEAN}}. A full description of the theory of Lean 3, which differs little:
 M.~Carneiro, \emph{The type theory of Lean}, 2019.

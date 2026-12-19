@@ -190,10 +190,8 @@ def render(directory):
             body += "<h2>Worked instance</h2><p>" + notation.inline(sample[0], stem) + "</p>"
         count = "1 proof premise" if arity == 1 else f"{arity} proof premises"
         body += (f'<h2>Kernel declaration</h2><p>{count} · '
-                 f'<a href="../BUILD.json" data-build-source="typetheory.ML" data-source-line="{line}">'
-                 'Prf_p in typetheory.ML</a></p>'
-                 f'<pre>{escape((name + " " + args).rstrip())}</pre>'
-                 '<script defer src="../../js/build_sources.js"></script>')
+                 f'<code>Prf_p</code> in <code>program/mktd1/kernel/typetheory.ML:{line}</code></p>'
+                 f'<pre>{escape((name + " " + args).rstrip())}</pre>')
         (proofs / page).write_text(document(title, body))
     (proofs / INDEX).write_text(document("MKTD1 proof constructors", "<ul>" + "".join(links) + "</ul>"))
 

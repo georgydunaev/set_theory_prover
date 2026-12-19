@@ -17,7 +17,6 @@ use "nbgt/nbgt_print.ML";
 local
   open NBGTLanguage MinimalSystemPages
   val generator = "set_theory_prover/program/nbgt/site/NBGT_html_generator.ML"
-  val source_url = source_url "program/nbgt/"
 
   (* the axioms of logic and the two rules: a schema in letters, and an instance computed by the
      kernel. p, q, r stand for formulas; x for a variable; s, t for terms. *)
@@ -111,7 +110,7 @@ local
      fields = [("Statement", formula_cell (NBGTPrint.theorem th)),
                ("Kernel check", "A value of the abstract type " ^ shown "NBGTKernel.thm" ^
                                 ", built only by modus ponens and generalisation from the axioms when this page was generated."),
-               ("Proof", htAA [htAttr "href" (source_url ^ "nbgt_theorems.ML")] (shown "program/nbgt/nbgt_theorems.ML"))],
+               ("Proof", shown "program/nbgt/nbgt_theorems.ML")],
      text = NBGTPrint.theorem th}) NBGTTheorems.theorems)
   val sections =
     [("Inference rules", rule_records), ("Language", symbol_records), ("Abbreviations", definition_records),
@@ -133,7 +132,7 @@ local
     htP ("Axioms: the finite axiomatisation of G&ouml;del and Bernays as presented in " ^
          htAA [htAttr "href" "https://en.wikipedia.org/wiki/Von_Neumann%E2%80%93Bernays%E2%80%93G%C3%B6del_set_theory"]
            "Wikipedia" ^ ", with Kuratowski pairs, global choice and the axiom of Tarski. Kernel: " ^
-         htAA [htAttr "href" (source_url ^ "nbgt_kernel.ML")] (shown "program/nbgt/nbgt_kernel.ML") ^ ".")
+         shown "program/nbgt/nbgt_kernel.ML" ^ ".")
 in
   val _ = publish {system = nameNBGT, generator = generator, source = "program/nbgt/",
                    subtitle = "NBG class theory with the axiom of Tarski", about = about,

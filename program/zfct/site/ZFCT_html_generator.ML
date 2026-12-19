@@ -80,7 +80,7 @@ local
   fun is_symbol (r as (_, s, rule)) = s = "Formation" andalso not (is_sort_rule r) andalso not (defined (about rule))
   fun is_logic (r as (_, s, _)) = is_sort_rule r orelse s = "Introduction" orelse s = "Elimination"
 
-  val in_file = ("Source", htAA [htAttr "href" (source_url source)] (shown source))
+  val in_file = ("Source", theory_file_link nameZFCT source)
   val assumed = ("Status", "Assumed. The checker of theory files accepted it as well formed when this page was generated.")
 
   fun symbol_record (_, _, rule as { subject, ... } : Rule) num =

@@ -106,18 +106,12 @@ val _ =
     val _ = write_both "index.html" (render_generated_index_page ())
     val build_info = git_head_info ()
     val (build_hash, build_datetime_iso, build_datetime_display, build_date_ymd) = format_git_build_info build_info
-    val kernel_url = "https://github.com/georgydunaev/set_theory_prover/blob/" ^ #1 build_info ^ "/program/"
     val build_json =
       "{\n" ^
       "  \"commit\": \"" ^ json_escape build_hash ^ "\",\n" ^
       "  \"datetime_iso\": \"" ^ json_escape build_datetime_iso ^ "\",\n" ^
       "  \"datetime_display\": \"" ^ json_escape build_datetime_display ^ "\",\n" ^
       "  \"date_ymd\": \"" ^ json_escape build_date_ymd ^ "\",\n" ^
-      "  \"kernel_sources\": {\n" ^
-      "    \"05_rules.ML\": \"" ^ kernel_url ^ "mktd1/kernel/05_rules.ML\",\n" ^
-      "    \"07_theorems.ML\": \"" ^ kernel_url ^ "mktd1/kernel/07_theorems.ML\",\n" ^
-      "    \"typetheory.ML\": \"" ^ kernel_url ^ "mktd1/kernel/typetheory.ML\"\n" ^
-      "  },\n" ^
       "  \"mktd1_entries\": " ^ total_entry_count_str ^ ",\n" ^
       "  \"personal_symbol_pages\": " ^ personal_sym_count_str ^ "\n" ^
       "}\n"

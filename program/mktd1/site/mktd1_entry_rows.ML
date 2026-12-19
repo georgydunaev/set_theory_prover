@@ -207,9 +207,6 @@ val format_latex_linked = format_latex_linked_base "";
    states the system, the checker, the file whose load runs the check and the commit; the rows
    above it list the axioms and definitions used. The status string itself (EntryProofs.status,
    theory_db.json) is unchanged. *)
-val factbook_tcb_url =
-  "https://github.com/georgydunaev/set_theory_prover/blob/main/FACTBOOK.md#13-trusted-computing-base";
-
 fun verification_cell (base_href: string) (proof_status: string) : string =
   if String.isPrefix "Verified" proof_status then
     let
@@ -223,8 +220,7 @@ fun verification_cell (base_href: string) (proof_status: string) : string =
       htCode "program/mktd1/library/entry_proofs.ML" ^ " loads (gate " ^ htCode "tools/verify_kernels.sh" ^
       "). Axioms, definitions and extensions used: rows above" ^
       (if rest = "" then "" else "; " ^ ansi_to_html rest) ^ ". " ^
-      htAA [htAttr "href" glossary] "What the statuses mean" ^ "; " ^
-      htAA [htAttr "href" factbook_tcb_url] "what the kernel trusts" ^ "."
+      htAA [htAttr "href" glossary] "What the statuses mean" ^ "."
     end
   else ansi_to_html proof_status;
 
@@ -424,9 +420,8 @@ fun render_entry_row_ctx is_standalone base_href ((num, title, status, formula, 
                                               htTdA [htAttr "class" "field-value"] cell) ^ "\n"
     val src_line = lookup_entry_source_line ename
     val src_line_str = Int.toString src_line
-    val src_url = "https://github.com/georgydunaev/set_theory_prover/blob/main/program/mktd1/library/entries.ML#L" ^ src_line_str
     val source_row =
-      "            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("Source Line") ^ "\n              " ^ htTdA [htAttr "class" "field-value proof-cell"] (htAA [htAttr "href" src_url, htAttr "class" "sym-link", htAttr "target" "_blank", htAttr "title" ("View definition in set_theory_prover/program/mktd1/library/entries.ML at line " ^ src_line_str)] (htCode ("entries.ML:L" ^ src_line_str))) ^ "\n            ") ^ "\n"
+      "            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("Source Line") ^ "\n              " ^ htTdA [htAttr "class" "field-value proof-cell"] (htCode ("program/mktd1/library/entries.ML:" ^ src_line_str)) ^ "\n            ") ^ "\n"
   in
     "      " ^ htTrA [htAttr "id" ename, htAttr "class" "external-row"] ("\n        " ^ htTdA [htAttr "class" "external-entity"] ("\n          " ^ htTableA [htAttr "class" "internal-entity-table"] ("\n            " ^ htTbody ("\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Num" ^ "\n              " ^ htTdA [htAttr "class" "field-value entry-num-cell"] (htSpanA [htAttr "id" ml_label] "" ^ htAA [htAttr "href" name_href, htAttr "class" "num-anchor", htAttr "title" ename] displayNum) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Title" ^ "\n              " ^ htTdA [htAttr "class" "field-value entry-title-cell"] (clean_title ^ " " ^ htAA [htAttr "href" name_href, htAttr "class" "sym-link", htAttr "style" "font-size:0.78rem; margin-left:0.5rem;"] (htCode ("#" ^ ename))) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Classification" ^ "\n              " ^ htTdA [htAttr "class" "field-value"] (htSpanA [htAttr "class" ("badge " ^ b_class)] clean_status) ^ "\n            ") ^ "\n" ^ in_systems_row ^ plain_words_row base_href ename ^ "            " ^ htTrA [htAttr "class" "row-unicode"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Formula (Unicode)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-unicode"] (badge0 ^ html_formula) ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTrA [htAttr "class" "row-latex"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Formula (LaTeX)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-latex"] (badge0 ^ "\\(" ^ latex_formula ^ "\\)") ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTrA [htAttr "class" "row-ansii"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Formula (ASCII)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-ansii"] (badge0 ^ ansii_formula) ^ "\n              ") ^ "\n            ") ^ "\n" ^ judg_row ^ side_row ^ schema_rows ^ proof_term_row ^ comment_row ^ axioms_used_row ^ source_row ^ "            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Verification" ^ "\n              " ^ htTdA [htAttr "class" "field-value proof-cell"] (verification_cell base_href proof_status) ^ "\n            ") ^ "\n" ^ (if is_standalone then "" else
     "            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("Standalone Page") ^ "\n              " ^ htTdA [htAttr "class" "field-value"] (htAA [htAttr "href" cert_href, htAttr "class" "sym-link"] (htCode ename)) ^ "\n            ") ^ "\n") ^ "            ") ^ "\n          ") ^ "\n        ") ^ "\n      ") ^ "\n"

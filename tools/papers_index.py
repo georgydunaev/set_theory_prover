@@ -21,7 +21,6 @@ from formalised import Formalised, publish_texts, table
 from site_sections import MACRO, SECTIONS, TITLE
 
 MACROS = {**{m: TITLE[k] for k, m in MACRO.items()}, r"\MKT": "MKT", r"\MK": "MK", r"\NBG": "NBG"}
-SOURCE = "https://github.com/georgydunaev/set_theory_prover/blob/main/docs/explain/papers/"
 
 
 def argument(text, macro):
@@ -94,8 +93,7 @@ def main(src, dst):
         cards[part].append(
             f'  <section class="card">\n    <h3><a href="{rel}">{title}</a> (PDF){formalised.labels(document)}</h3>\n'
             f'    <p>{html.escape(argument(text, "papersummary"))}</p>\n'
-            f'{formalised.details(document)}'
-            f'    <p><a href="{SOURCE}{part}/{name}.tex">TeX source</a></p>\n  </section>\n')
+            f'{formalised.details(document)}  </section>\n')
     for folder, _, files in os.walk(dst):
         for f in files:
             path = os.path.join(folder, f)

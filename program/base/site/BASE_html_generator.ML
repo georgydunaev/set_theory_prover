@@ -28,7 +28,6 @@ val _ = List.app BASE_library_file ["base_sets.ML", "base_relations.ML"];
 
 local
   open BaseLanguage MinimalSystemPages
-  val source_url = source_url "program/base/"
   val (a, b, x) = (v "a", v "b", v "x")
   fun imp a b = "(" ^ a ^ " " ^ s_impl ^ " " ^ b ^ ")"
 
@@ -130,7 +129,7 @@ local
      fields = [("Statement", formula_cell (show th)),
                ("Kernel check", "A value of the abstract type " ^ shown "BaseKernel.thm" ^
                                 ", built only by the kernel's axioms and rules when this page was generated."),
-               ("Proof", htAA [htAttr "href" (source_url ^ file)] (shown ("program/base/" ^ file)))],
+               ("Proof", shown ("program/base/" ^ file))],
      text = show th}) theorems)
     ([("base_theorems.ML", BasePrint.theorem, BaseTheorems.theorems),
       ("base_pairs.ML", BasePrint.theorem, BasePairs.theorems)] @ library_files @
@@ -148,7 +147,7 @@ local
          "with the kernels of the other systems.") ^
     htP ("No axiom is a conjunction: several short axioms are stated in place of a long one. The axiom set_exists " ^
          "gives a first set; that the empty class is a set and that omega is a set are theorems.") ^
-    htP ("Kernel: " ^ htAA [htAttr "href" (source_url ^ "base_kernel.ML")] (shown "program/base/base_kernel.ML") ^ ".")
+    htP ("Kernel: " ^ shown "program/base/base_kernel.ML" ^ ".")
 in
   val _ = publish
     {system = nameBASE, generator = "set_theory_prover/program/base/site/BASE_html_generator.ML",

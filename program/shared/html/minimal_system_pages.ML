@@ -14,7 +14,9 @@ struct
   type record = {kind : string, folder : string, badge : string * string, num : string,
                  name : string, fields : (string * string) list, text : string}
   fun formula_cell text = htDivA (htClass "formula-unicode") (html_escape text)
-  fun source_url source = "https://github.com/georgydunaev/set_theory_prover/blob/main/" ^ source
+  (* [WHY] The repository of the prover is not public: a page names a file of it without a link. The theory file of a
+     system is on the site, so a record page (one folder down) links to it. *)
+  fun theory_file_link system source = htAA [htAttr "href" ("../" ^ outline_theory_file system)] (shown source)
 
   fun numbered sec = ListPair.map (fn (i, f) => f (Int.toString sec ^ "." ^ Int.toString i))
   fun upto n = List.tabulate (n, fn i => i + 1)

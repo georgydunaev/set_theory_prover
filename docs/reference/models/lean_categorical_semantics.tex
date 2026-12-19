@@ -8,7 +8,6 @@
 \usepackage{amsmath,amssymb,amsthm,booktabs,enumitem,array}
 \usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
 \newcommand{\sitelink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
-\newcommand{\sourcefile}[2]{\href{https://github.com/georgydunaev/set_theory_prover/blob/main/#1}{\code{#2}}}
 \newcommand{\code}[1]{\texttt{#1}}
 \newcommand{\ab}[1]{\mathsf{#1}}
 \newcommand{\sem}[1]{[\![#1]\!]}
@@ -42,7 +41,7 @@ equal by definition, and the quotient types are coequalisers. The set model is a
 
 Categories with families (CwF) are Definition 3 of
 \sitelink{catmodels/categorical_definitions.pdf}{\emph{Definitions from Category Theory}}. LEAN is taken here with the rules of the theory file
-\sourcefile{program/obt/lean.obt}{program/obt/lean.obt} and definitional proof irrelevance, without level variables.
+\sitelink{generated/LEAN.obt}{\code{program/obt/lean.obt}} and definitional proof irrelevance, without level variables.
 
 \begin{definition}
 The objects of $\mathcal C$ are the contexts $\Gamma=(x_1{:}A_1,\dots,x_n{:}A_n)$ of LEAN, up to $\equiv$ in the types. A morphism
