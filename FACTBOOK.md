@@ -50,7 +50,8 @@ theorems about sets only (`NBGSurfaceCompiler.checkSetFormula`), checked by the 
 conservative over ZFCT (`docs/explain/papers/nbgt/nbgt_and_zfct.tex`, on paper).
 The continuum hypothesis is the defined sentence `CH` of the theory file, not an axiom. That it is consistent with
 ZFCT and that its negation is: `docs/explain/papers/zfct/` (on paper; steps of the first proof are in
-`texts/continuum_hypothesis/`).
+`texts/continuum_hypothesis/`). That ZFC + CH is consistent is proved in Lean, by forcing: `consistent_ZFC_CH` in
+`formal/lean/ContinuumHypothesis/Main.lean`.
 
 **ROCQ** and **LEAN** (operator, 2026-12-17) are the type theories of the proof assistants Rocq and
 Lean 4. Each is given by its rules (`docs/reference/rules/rocq_rules.tex`, `lean_rules.tex`) and by a theory

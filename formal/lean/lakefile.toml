@@ -1,5 +1,8 @@
 name = "ObeliskModels"
-defaultTargets = ["ObeliskModels"]
+defaultTargets = ["ObeliskModels", "ContinuumHypothesis"]
 
 [[lean_lib]]
 name = "ObeliskModels"
+
+[[lean_lib]]
+name = "ContinuumHypothesis"

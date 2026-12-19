@@ -3,18 +3,21 @@
 \newcommand{\On}{\mathrm{On}}
 \newcommand{\Def}{\operatorname{Def}}
 \newcommand{\CH}{\mathrm{CH}}
-\newcommand{\Con}{\operatorname{Con}}
+\newcommand{\forces}{\Vdash}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\lean}[1]{\href{https://github.com/georgydunaev/set_theory_prover/blob/main/formal/lean/ContinuumHypothesis/#1.lean}{\raw{#1.lean}}}
 \newcommand{\obt}[1]{\href{https://github.com/georgydunaev/set_theory_prover/blob/main/texts/continuum_hypothesis/#1.obt}{\raw{#1.obt}}}
 \title{The Continuum Hypothesis Is Consistent with ZFC}
-\papersummary{If ZF is consistent, so is ZFC with the continuum hypothesis: Gödel's proof by the constructible sets. The last section says which steps are proved in theory files and which are not.}
+\papersummary{If ZF is consistent, so is ZFC with the continuum hypothesis: Gödel's proof by the constructible sets, and a second proof by forcing that is checked by Lean.}
 \begin{document}
 \sloppy
 \maketitle
 
 \begin{abstract}
 We prove G\"odel's theorem \cite{Godel40}: if ZF is consistent, then ZFC $+\,\CH$ is consistent. The proof restricts
-the quantifiers to the class $L$ of the constructible sets. The same proof works with Tarski's axiom, for ZFCT. The proof
-is on paper; its first steps are also proved in theory files (Section~\ref{sec:files}). That ZFC does not prove $\CH$ is the subject of
+the quantifiers to the class $L$ of the constructible sets. The same proof works with Tarski's axiom, for ZFCT. This proof
+is on paper; its first steps are also proved in theory files (Section~\ref{sec:files}). Section~\ref{sec:lean} gives a second proof, by forcing, of the
+consistency of ZFC $+\,\CH$; it is formalised in Lean, completely. That ZFC does not prove $\CH$ is the subject of
 \sitelink{papers/zfct/not_ch_consistent.pdf}{\emph{The Negation of the Continuum Hypothesis Is Consistent with ZFC}}.
 \end{abstract}
 
@@ -265,7 +268,37 @@ Not in the files, in the order of the proof:
 \item Theorem~\ref{thm:AC}, Lemmas~\ref{lem:count} and~\ref{lem:most}, Theorem~\ref{thm:cond}, and $\CH$ in $L$.
 \item Theorem~\ref{thm:tarski}.
 \end{enumerate}
-So the consistency of ZFC $+\,\CH$ relative to ZF is proved here on paper, with Theorem~\ref{thm:abs} cited, and is not verified by a program of the project.
+So the proof by $L$, which is finitary and starts from ZF, is on paper, with Theorem~\ref{thm:abs} cited. No program of the project verifies it.
+
+\section{A second proof, checked by Lean}\label{sec:lean}
+
+\begin{theorem}[Lean]\label{thm:lean}
+ZFC $+\,\CH$ is consistent. ZFC does not prove $\neg\CH$.
+\end{theorem}
+
+The theorems are \raw{consistent_ZFC_CH} and \raw{ZFC_not_proves_not_CH} in \lean{Main}. Formulas and derivations are objects there: \lean{Syntax} defines the Hilbert system and the
+axioms of \emph{Axioms of ZFCT} without \emph{tarski}, and the formula $\CH$ of the theory file, symbol for symbol. The metatheory is the type theory of Lean with its three axioms (propositional extensionality, choice, quotients). It
+proves the consistency of ZFC, so the statement has no hypothesis ``if ZF is consistent''. This is weaker than Theorem~\ref{thm:main} in one respect: that theorem needs no more than arithmetic for its proof.
+\lean{Reading} proves what $\CH$ and each axiom say in an arbitrary structure, as a check of the formulas.
+
+\paragraph{Names.} Let $\PP$ be a set with a reflexive transitive relation $\le$. A name is a family of names $a_i$ ($i\in I$, $I$ a type of the lowest universe) with sets $w_i\subseteq\PP$ that are closed under extension. $p\forces\varphi$ is defined for all $p\in\PP$
+by the clauses of
+\sitelink{papers/zfct/not_ch_consistent.pdf}{\emph{The Negation of the Continuum Hypothesis Is Consistent with ZFC}}, Definition~3.1, where the quantifiers of $\varphi$ range over all names. There is no countable model and no generic set. By induction on derivations, what is derivable from
+forced formulas is forced (\lean{Forcing}). $\bot$ is not forced. Every axiom of ZFC is forced by every condition, for every $\PP$ (\lean{Axioms}).
+
+\paragraph{The order.} Let $R=\Pow(\omega)$. A \emph{letter} is a pair $(t,x)\in R\times R$, and $x$ is its \emph{value}. A \emph{word} is a countable set of letters with a well-order. $q\le p$ if $p$ is an initial segment of $q$. A descending sequence of words has a lower bound, its union. So no subsets of $\omega$ are
+added: if $p\forces y\subseteq\omega$, the $q$ with $q\forces y=\check x$ for some $x\in R$ are dense below $p$ (\lean{Injections}, \lean{Words}).
+
+\paragraph{$\CH$.} Let $r\forces S\subseteq\Pow(\omega)$, and $t\le r$.
+
+\emph{First case:} some $u\le t$ has this property: if $v\le u$ and $v\forces\check s\in S$, then $s$ is a value of $u$. The values of $u$ are countable. So $u\forces S\preccurlyeq\omega$.
+
+\emph{Second case:} there is no such $u$. Say that $s\in R$ is \emph{known} at $w$ if $w\forces\check s\in S$ and $s$ is a value of $w$. A letter $l$ of $w$ is a \emph{hit} if some $s$ is known at the part of $w$ below $l$ and at no proper initial segment of that part. Choose one such $s$ for each such part, and call it the target of $l$. The target determines the hit:
+of two different hits in a word with the same target, the target would be known at a proper initial segment of the part below the later one. Let
+$H$ be the name of the set of the pairs $\langle x,s\rangle$ such that $s$ is the target of the first hit with the value $x$. $H$ is a function, and it is injective, since $s$ determines the hit and the hit determines $x$. It is defined on all of $\Pow(\omega)$: let $u\le t$ and $x\in R$. Since $u$ is not as in the first case, there are $v\le u$ and $s$, not a value of
+$u$, with $v\forces\check s\in S$. Extend $v$ by a letter with the value $s$. Let $w$ be the shortest initial segment at which $s$ is known. $w$ extends $u$ properly, since $s$ is not a value of $u$. Add to $w$ a new letter $(t',x)$; there is one, because $R$ is not countable. It is a hit with the value $x$, so there is a first one. So $t\forces\Pow(\omega)\preccurlyeq S$ (\lean{Main}).
+
+Build and check: \code{cd formal/lean \&\& lake build}. Not formalised: the same statement for ZFCT, with \emph{tarski}.
 
 \begin{thebibliography}{9}
 \bibitem{Godel40} K.~G\"odel, \emph{The Consistency of the Continuum Hypothesis}, Annals of Mathematics Studies 3, Princeton University Press, 1940.

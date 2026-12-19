@@ -31,3 +31,19 @@ two kernel contradictions of that report (#8109, #8110) lay exactly in these par
 tests are SML slices `l` and `m` of `tools/verify_kernels.sh`.
 
 Check the axioms of a theorem with `#print axioms` (e.g. `check_sound` uses only `propext` and `Quot.sound`).
+
+# ContinuumHypothesis: ZFC + CH is consistent
+
+A complete proof, Lean core only: `consistent_ZFC_CH : Consistent (plus ZFC .CH)`. Explained in
+`docs/explain/papers/zfct/ch_consistent.tex`, section "A second proof, checked by Lean". It is built with the aid above.
+
+| File | Content |
+|---|---|
+| `Syntax.lean` | formulas, the Hilbert system, the axioms of ZFC (`docs/reference/rules/zfct_axioms.tex`), `CH` (`program/obt/zfct.obt`) |
+| `Forcing.lean` | names, the forcing relation, soundness of the Hilbert system |
+| `WellOrder.lean` | Zermelo's theorem, used for the axiom of choice |
+| `Axioms.lean` | every axiom of ZFC is forced, for every forcing order |
+| `Injections.lean` | ordered pairs, injections, omega and reals under forcing |
+| `Words.lean` | the forcing order: countable well-ordered sets of letters |
+| `Main.lean` | CH is forced; the two theorems |
+| `Reading.lean` | what CH and the axioms say in an arbitrary structure; the Lean axioms used |
