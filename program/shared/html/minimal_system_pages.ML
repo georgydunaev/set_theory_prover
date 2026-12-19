@@ -135,7 +135,7 @@ struct
             htLi (htCode (#num rc) ^ " " ^ htSpan (#kind rc) ^ " " ^
                   htAA [htAttr "href" (record_href rc)] (shown (#name rc)))) all_records)))
       val outline_text =
-        case theory_file of SOME path => read_file path | NONE =>
+        case theory_file of SOME path => outline_intro_text system ^ "\n" ^ read_file path | NONE =>
           outline_theory_text {system = system, source = "set_theory_prover/" ^ source, generator = generator,
                                   sections = NONE, kinds = "Symb Def Rul Axm Thm", rules = "", tree = tree}
       fun json_record (rc : record) =

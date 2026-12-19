@@ -65,22 +65,6 @@ fun outline_downloads system =
   "[" ^ String.concatWith "|" (List.map (fn (format, file) =>
     htAA [htAttr "href" file, htFlag "download"] format) (outline_formats system)) ^ "]";
 
-(* The portal supplies the persistent toolbar. The same document remains
-   navigable when a reader opens an outline directly. *)
-fun outline_document (theory, rows) =
-  let
-    val title = theory ^ " outline"
-    val standalone = htHeaderA [htAttr "class" "outline-heading"]
-      (htH1 title ^ htNavA [htAttr "aria-label" "Outline navigation"]
-        (htAA [htAttr "href" "../index.html"] "Obelisk home" ^ " &middot; " ^
-         outline_downloads theory))
-    val head = htMetaA [htAttr "charset" "UTF-8"] ^
-      htMetaA [htAttr "name" "viewport", htAttr "content" "width=device-width, initial-scale=1"] ^
-      htTitle title ^ pages_css_link "" ^ formula_display_assets ""
-  in htDoctype ^ "\n" ^ htHtmlA [htAttr "lang" "en"]
-       (htHead head ^ htBodyA [htAttr "class" "outline-page"]
-         (standalone ^ htMain (htDivA [htAttr "class" "outline"] rows))) end;
-
 
 fun formula_toggle_button (fmt, label, active) =
   htButtonA [htAttr "id" ("btn-hide-" ^ fmt),
@@ -359,6 +343,46 @@ val commentMark = "#";
 fun outline_comment_text s = if s = "" then "" else commentMark ^ " " ^ s;
 fun outline_comment_html s =
   if s = "" then "" else htSpanA [htAttr "class" "ol-comment"] (html_escape (outline_comment_text s));
+
+(* [WHY] (operator, 2026-12-19) Every outline begins with a comment: what the theory is, why it is called so, what
+   it is good for, and a link to its official source. The texts are docs/reference/outline_intros.txt. An outline
+   without a text there is an error, so a new system cannot be published without one. *)
+val outline_intros_file = "../docs/reference/outline_intros.txt";
+fun outline_intro system =
+  let
+    val file = TextIO.openIn outline_intros_file
+    val lines = String.fields (fn c => c = #"\n") (TextIO.inputAll file) before TextIO.closeIn file
+    fun section [] = raise Fail (outline_intros_file ^ " has no text for " ^ system)
+      | section (line :: rest) = if line = "@ " ^ system then body rest else section rest
+    and body [] = []
+      | body (line :: rest) = if line = "" orelse String.isPrefix "@ " line then [] else line :: body rest
+  in section lines end;
+fun outline_intro_text system = String.concat (List.map (fn line => outline_comment_text line ^ "\n") (outline_intro system));
+fun outline_intro_html system =
+  let
+    (* the page is shown in a frame of the portal, so an outside page opens in a tab of its own *)
+    fun word w = if String.isPrefix "https://" w
+                 then htAA [htAttr "href" w, htAttr "target" "_blank", htAttr "rel" "noopener"] w
+                 else html_escape w
+    fun line s = htSpanA [htAttr "class" "ol-comment"]
+      (commentMark ^ " " ^ String.concatWith " " (List.map word (String.fields (fn c => c = #" ") s)))
+  in String.concat (List.map (fn s => line s ^ "\n") (outline_intro system)) end;
+
+(* The portal supplies the persistent toolbar. The same document remains
+   navigable when a reader opens an outline directly. *)
+fun outline_document (theory, rows) =
+  let
+    val title = theory ^ " outline"
+    val standalone = htHeaderA [htAttr "class" "outline-heading"]
+      (htH1 title ^ htNavA [htAttr "aria-label" "Outline navigation"]
+        (htAA [htAttr "href" "../index.html"] "Obelisk home" ^ " &middot; " ^
+         outline_downloads theory))
+    val head = htMetaA [htAttr "charset" "UTF-8"] ^
+      htMetaA [htAttr "name" "viewport", htAttr "content" "width=device-width, initial-scale=1"] ^
+      htTitle title ^ pages_css_link "" ^ formula_display_assets ""
+  in htDoctype ^ "\n" ^ htHtmlA [htAttr "lang" "en"]
+       (htHead head ^ htBodyA [htAttr "class" "outline-page"]
+         (standalone ^ htMain (htDivA [htAttr "class" "outline"] (outline_intro_html theory ^ rows)))) end;
 
 
 (* Names used in the tables below; the same values as shared/libs/unicodedefs.ML, repeated because
@@ -1216,6 +1240,7 @@ fun outline_theory_text {system, source, generator, sections, kinds, rules, tree
      ["An entry: kind, name; statement. Kinds: " ^ kinds ^ ".",
       "The statements are written in the notation of the outline and have no proofs here;",
       "./obelisk compile does not read this notation."])) ^
+  "\n" ^ outline_intro_text system ^
   rules ^ outline_tree_text tree;
 
 use "shared/html/shared_theorems.ML";  (* the field "In Systems"; uses the outline functions above *)

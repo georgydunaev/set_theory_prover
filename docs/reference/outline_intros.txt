@@ -1,0 +1,77 @@
+The comment at the beginning of each outline: what the theory is, why it is called so, what it is good for, and where its source is.
+Read by program/shared/html/html_common.ML (the page and the theory file) and tools/math_entries.py (Mathematics); the PDF of an outline is made from the page.
+"@ NAME" starts the comment of the outline NAME; each line after it is a line of the comment, and an address in it becomes a link.
+
+@ Mathematics
+Mathematics is not a theory of its own: this is the outline of the mathematics papers of Obelisk, written for readers.
+Official source, the papers: https://obeliskproofassistant.github.io/papers/index.html#math
+
+@ ZFCT
+ZFCT is the usual set theory ZFC with Tarski's axiom of universes. Every variable stands for a set.
+Name: Zermelo, Fraenkel, Choice, Tarski.
+Good for: the common foundation of mathematics. Most textbooks use ZFC; Tarski's axiom adds universes, which category theory uses.
+Official source of this version: https://obeliskproofassistant.github.io/rules/zfct_axioms.pdf
+About set theory and ZFC: https://plato.stanford.edu/entries/set-theory/
+
+@ NBGT
+NBGT is the class theory NBG with Tarski's axiom of universes. It has classes next to sets, and finitely many axioms of the theory.
+Name: von Neumann, Bernays, Gödel, Tarski.
+Good for: a small kernel, since no axiom schema of the theory is needed, and for speaking about classes such as that of all ordinals.
+Official source of this version: https://obeliskproofassistant.github.io/rules/nbgt_rules.pdf
+About NBG: https://en.wikipedia.org/wiki/Von_Neumann–Bernays–Gödel_set_theory
+
+@ MKTD1
+MKTD1 is Morse–Kelley class theory with Tarski's axiom of universes and Dunaev pairs, written as a sequent calculus. It is developed in Obelisk.
+Name: Morse, Kelley, Tarski, Dunaev. The number tells the three systems of this name apart.
+Good for: set theory with classes, where a class may be defined by a formula that speaks about all classes, and for statements about its own formulas and proofs.
+Official source: https://obeliskproofassistant.github.io/rules/mktd1_rules.pdf
+About Morse–Kelley class theory: https://en.wikipedia.org/wiki/Morse–Kelley_set_theory
+
+@ MKTD2
+MKTD2 is the strict part of the dependent type theory MKTD3: every type is a predicate on classes. It is developed in Obelisk.
+Name: Morse, Kelley, Tarski, Dunaev. The number tells the three systems of this name apart.
+Good for: dependent types that keep a direct meaning in class theory; the rule on types is there so that the system can be modelled inside MKTD1.
+Official source: https://obeliskproofassistant.github.io/rules/mktd2_rules.pdf
+About Morse–Kelley class theory: https://en.wikipedia.org/wiki/Morse–Kelley_set_theory
+
+@ MKTD3
+MKTD3 is Morse–Kelley class theory with Tarski's axiom of universes and Dunaev pairs, written as a dependent type theory. It is developed in Obelisk.
+Name: Morse, Kelley, Tarski, Dunaev. The number tells the three systems of this name apart.
+Good for: set theory and type theory in one system. A proof is a term, and types such as Class → Class and a hierarchy of large types are allowed.
+Official source: https://obeliskproofassistant.github.io/rules/mktd3_rules.pdf
+About Morse–Kelley class theory: https://en.wikipedia.org/wiki/Morse–Kelley_set_theory
+
+@ BASE
+BASE is a minimal system for the common core of the MKTD systems: Morse–Kelley class theory with global choice and Tarski's axiom. It is developed in Obelisk.
+Name: it is the base that the MKTD systems extend. The letters stand for nothing.
+Good for: a kernel that is short enough to read in full. Each axiom is a single formula, and every other notion is an abbreviation.
+Official source: https://obeliskproofassistant.github.io/rules/base_rules.pdf
+About Morse–Kelley class theory: https://en.wikipedia.org/wiki/Morse–Kelley_set_theory
+
+@ ROCQ
+ROCQ is the type theory of the proof assistant Rocq, which was called Coq until 2025: the calculus of inductive constructions.
+Name: that of the program, which honours Inria Rocquencourt, where it was first developed, and alludes to the mythical bird Roc.
+Good for: verified programs and formal mathematics, with proofs that compute.
+Official source: https://rocq-prover.org/about
+Its typing rules in the manual of Rocq: https://rocq-prover.org/doc/V9.0.0/refman/language/cic.html
+
+@ LEAN
+LEAN is the type theory of Lean 4, a proof assistant and programming language: dependent types with proof irrelevance and quotients.
+Name: that of the program.
+Good for: formal mathematics, above all with the library Mathlib, and verified programs.
+Official source: https://lean-lang.org/
+Its type system in the reference of Lean: https://lean-lang.org/doc/reference/latest/The-Type-System/
+
+@ HoTT
+HoTT is homotopy type theory, after the appendix of the book "Homotopy Type Theory: Univalent Foundations of Mathematics" (2013).
+Name: homotopy type theory. Types are read as spaces, as in homotopy theory, and a proof of an equality is a path between two points.
+Good for: homotopy theory inside a formal system, and for mathematics up to equivalence: by the univalence axiom equivalent types are equal.
+Official source, the book: https://homotopytypetheory.org/book/
+
+@ AnTT
+AnTT is the type theory of the proof assistant AnTT, which Anthropic developed and published on 17 December 2026 as a research preview.
+It is a predicative Cartesian cubical type theory: a path is a function on an interval. This outline has a part of it; Anthropic did not check it.
+Name: that of the program, pronounced "ant". Its description does not say what the letters stand for.
+Good for: univalence that computes, so it is no axiom. Anthropic made it for large verification projects whose code is written mostly by AI agents.
+Official source: https://github.com/anthropics/rattle/blob/main/antt/README.md
+The theory of its kernel: https://github.com/anthropics/rattle/blob/main/antt/docs/kernel/theory.md

@@ -4,7 +4,8 @@
     python3 tools/outline_pdfs.py SITE [SYSTEM...]
 
 The PDF has the text and the colours of the outline page. A link of the page to another place of the page is
-a link inside the PDF; no link leads out of the PDF. The proofs that generated/<SYSTEM>.obt contains stand in
+a link inside the PDF. The only links that lead out of the PDF are those to an address https://..., the sources
+named in the comment at the beginning; a link to another page of the site is none. The proofs that generated/<SYSTEM>.obt contains stand in
 place of "(...)". The bookmarks are the sections and the entries. Run by tools/publish_pdfs_detached.sh when an
 outline, a style file or this tool changed. Exit status 1 if a system did not build; the others are written.
 """
@@ -188,6 +189,8 @@ class Outline(HTMLParser):
         href = attrs.get("href", "")
         if href.startswith("#"):
             target = href[1:]
+        elif href.startswith("https://"):
+            target = href
         self.stack.append((tag, attrs, shade, bold, variables, target))
         if tag == "main":
             self.reading = True
@@ -261,7 +264,7 @@ class Outline(HTMLParser):
     def link_words(self):
         """A word that is the name of an entry links to it, where the page has no links of its own:
         in the text of a theory file, and everywhere if no word of the page is linked."""
-        linked = any(c[3] for line in self.lines for c in line)
+        linked = any(c[3] and not c[3].startswith("https://") for line in self.lines for c in line)
         for n, first, last, word, kind, theory in self.plain:
             if word in self.places and (theory or not linked) and kind not in ("bound", "name", "keyword") \
                     and (kind not in ("comment", "ol-comment") or "_" in word) \
@@ -399,9 +402,11 @@ def build(site: Path, system: str, faces: dict, rules: list) -> bool:
                     pdf.setFillColor(HexColor(shade))
                     pdf.drawString(MARGIN + x * advance, y, text)
                 for a, b, name in links(row):
+                    box = (MARGIN + a * advance, y - 2, MARGIN + b * advance, y + SIZE - 0.5)
                     if name in used:
-                        pdf.linkRect("", "to-" + name, (MARGIN + a * advance, y - 2, MARGIN + b * advance, y + SIZE - 0.5),
-                                     relative=0, thickness=0)
+                        pdf.linkRect("", "to-" + name, box, relative=0, thickness=0)
+                    elif name.startswith("https://"):
+                        pdf.linkURL(name, box, relative=0, thickness=0)
             pdf.setFont(faces["mono"][0], SIZE)
             pdf.setFillColor(HexColor("#9ca3af"))
             pdf.drawRightString(page_w - MARGIN, MARGIN / 2, f"{system} outline, page {first // per_page + 1}")
