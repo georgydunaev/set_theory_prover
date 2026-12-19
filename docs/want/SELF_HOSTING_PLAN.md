@@ -11,12 +11,12 @@ programs are theory files (.obt). Tickets: GitLab project 3, label `self-hosting
 2. The data of the checker in a theory file: names as lists of numbers, terms, rules, blocks.
    Done: `program/obt/obt_checker.obt` with `occurs`, `same` and `subst`
    (`obt_checker.obt.dev.md`).
-3. The checker of theory files written in a theory file: tokenizer, reader, substitution,
-   matching, computation and the checks, in the order of `program/obt/obt_checker.ML`.
+3. The checker of theory files written in a theory file, in the order of
+   `program/obt/obt_checker.ML`. Done: `program/obt/obt_checker.obt` (`obt_checker.obt.dev.md`).
 4. Stage 1: the extracted program checks theory files and gives the same verdicts as
    `obt_checker.ML` on every `.obt` file of the repository. Stage 2: it checks its own file.
-   Fixpoint: the program extracted by the stage-1 program from its own file is the same text.
-   This needs the extractor in a theory file too.
+   Done: `tests/test_obt_checker_verdicts.py`. Fixpoint: the program extracted by the stage-1
+   program from its own file is the same text. This needs the extractor in a theory file too.
 5. A typed translation (numbers as integers, datatypes instead of one universal value), learned
    from the ODL compiler (`program/mktd3/compiler/compiler.dev.md`), and CakeML as the target.
 

@@ -28,6 +28,15 @@ struct
         Done v => v
       | Todo f => let val v = f () in r := Done v; v end
 
+  (* [WHY] The value of a rule whose right side is one of its arguments, such as
+     (ite A true a b) = a: a tail call, which force is not (it keeps the value). A program in passing
+     style computes all that follows inside such an argument, so force would keep a frame for every
+     one until the end. An argument not yet computed is then computed again where it is shared. *)
+  fun forceTail (r : Th) : V =
+    case !r of
+        Done v => v
+      | Todo f => f ()
+
   (* (succ t): computes t, which a number does not leave for later *)
   fun succ (t : Th) : V =
     case force t of N k => N (k + 1) | v => C ("succ", [now v])
@@ -39,6 +48,37 @@ struct
         N k => if k > 0 then SOME (now (N (k - 1))) else NONE
       | C ("succ", [t]) => SOME t
       | _ => NONE
+
+  (* the number of a value, computing its succ ... 0; NONE for another form *)
+  fun number (t : Th) : IntInf.int option =
+    case force t of
+        N k => SOME k
+      | C ("0", []) => SOME 0
+      | C ("succ", [u]) => Option.map (fn k => k + 1) (number u)
+      | _ => NONE
+
+  (* [WHY] The functions whose rules are those of equality, order, subtraction (0 below 0) and
+     addition of numbers (obt_extract.ML recognizes them) compute here on integers; their rules
+     would take a step for every succ. NONE: an argument is not a number, and the rules apply. *)
+  fun native (kind : string) (args : Th list) : V option =
+    let fun truth b = C (if b then "true" else "false", [])
+    in
+      case args of
+          [a, b] =>
+            (case number a of
+                 NONE => NONE
+               | SOME m =>
+                   (case number b of
+                        NONE => NONE
+                      | SOME n =>
+                          (case kind of
+                               "eq" => SOME (truth (m = n))
+                             | "lt" => SOME (truth (m < n))
+                             | "minus" => SOME (N (if m > n then m - n else 0))
+                             | "plus" => SOME (N (m + n))
+                             | _ => NONE)))
+        | _ => NONE
+    end
 
   (* put the arguments for the names that an argument binds *)
   fun ap (L (k, f)) (args : Th list) =

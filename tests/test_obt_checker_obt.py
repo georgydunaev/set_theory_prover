@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """The checker written as a theory file (program/obt/obt_checker.obt), extracted as a program, gives
-the same answers as obt_checker.ML on random terms (occurs, same, subst)."""
+the same answers as obt_checker.ML: on random terms (occurs, same, subst), and on every .obt file of
+the repository and texts with errors (the tokens and the blocks that read gives, or the error)."""
 
 import os
 import subprocess
@@ -10,7 +11,7 @@ import unittest
 REPO_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 OBT_DIR = os.path.join(REPO_DIR, "program", "obt")
 
-SCRIPT = r"""
+PRELUDE = r"""
 PolyML.use "OBT_DIR/obt_checker.ML";
 PolyML.use "OBT_DIR/obt_runtime.ML";
 PolyML.use "OBT_DIR/obt_extract.ML";
@@ -56,6 +57,9 @@ fun back (v : V) : T.Tm =
 and backArg (C ("arg", [xs, t])) = (List.map codeName (items (force xs)), back (force t))
   | backArg v = raise Fail ("not an argument: " ^ show v);
 fun bool (C ("true", [])) = true | bool (C ("false", [])) = false | bool v = raise Fail (show v);
+"""
+
+TERMS = r"""
 
 (* random terms *)
 val seed = ref 12345;
@@ -77,6 +81,33 @@ fun renamed (T.Sym (f, args)) =
   | renamed (T.Par (m, ts)) = T.Par (m, List.map renamed ts)
   | renamed t = t;
 
+(* terms with the forms that show writes in their own way *)
+fun num 0 = T.Sym ("0", []) | num k = T.Sym ("succ", [([], num (k - 1))]);
+fun rich 0 = (case rand 3 of 0 => T.Var (pick names) | 1 => num (rand 12) | _ => T.Sym (pick ["c", "0"], []))
+  | rich d =
+      case rand 8 of
+          0 => T.Var (pick names)
+        | 1 => num (rand 12)
+        | 2 => T.Meta (pick ["m", "n"], List.tabulate (rand 3, fn _ => rich (d - 1)))
+        | 3 => T.Par ("p", List.tabulate (rand 2, fn _ => rich (d - 1)))
+        | 4 => T.Sym ("app", [([], rich (d - 1)), ([], rich (d - 1))])
+        | 5 => T.Sym (pick ["Sigma", "fn", "Pi", "app"], [([], rich (d - 1)), ([pick names], rich (d - 1))])
+        | 6 => T.Sym ("succ", [([], rich (d - 1))])
+        | _ => T.Sym (pick ["f", "app"], List.tabulate (rand 3, fn _ => (List.tabulate (rand 3, fn _ => pick names), rich (d - 1))));
+val st0 = now (C ("st", [now (N 0), now (N 0)]));
+val answer = now (L (2, fn [a, _] => C ("ansTm", [a]) | _ => raise Fail "k"));
+val failed = now (L (2, fn [e, _] => C ("ansErr", [e]) | _ => raise Fail "h"));
+val namesT = now (C ("List", [nameT]));
+val entryT = now (C ("Prod", [namesT, ty "Tm"]));
+fun solution sol =
+  list (now (C ("Prod", [nameT, entryT]))) (List.map (fn (m, (xs, u)) =>
+    C ("pair", [nameT, entryT, now (name m), now (C ("pair", [namesT, ty "Tm", now (list nameT (List.map name xs)), now (tm u)]))])) sol);
+fun instantiated sol t =
+  case Self.s_instantiate [now (solution sol), now (tm t), st0, answer, failed] of
+      C ("ansTm", [r]) => SOME (back (force r))
+    | C ("ansErr", [e]) => (case force e of C ("unsolved", _) => NONE | v => raise Fail (show v))
+    | v => raise Fail (show v);
+
 val bad = ref 0;
 fun differ what t = (bad := !bad + 1; if !bad < 5 then print ("DIFFER " ^ what ^ " " ^ T.show t ^ "\n") else ());
 val counts = ref 0;
@@ -97,22 +128,205 @@ fun one () =
     counts := !counts + 1;
     if occ <> T.occurs x t then differ "occurs" t else ();
     if sm <> T.same t u then differ "same" t else ();
-    if not (T.same sub (T.subst s t)) then differ "subst" t else ()
+    if not (T.same sub (T.subst s t)) then differ "subst" t else ();
+    let val r = rich 4
+    in if codeName (Self.s_show [now (tm r)]) <> T.show r then differ "show" r else () end;
+    let
+      val sol = [("m", (["y", "z"], term 2))] @ (if rand 2 = 0 then [("n", (["x"], term 2))] else [])
+      val theirs = SOME (T.instantiate sol t) handle T.Unsolved _ => NONE
+    in
+      case (instantiated sol t, theirs) of
+          (SOME a, SOME b) => if T.same a b then () else differ "instantiate" t
+        | (NONE, NONE) => ()
+        | _ => differ "instantiate" t
+    end
   end;
 val _ = List.app (fn _ => one ()) (List.tabulate (300, fn i => i));
 val _ = print ("CASES=" ^ Int.toString (!counts) ^ " DIFFERENT=" ^ Int.toString (!bad) ^ "\n");
 """
 
 
+TEXTS = r"""
+datatype 'a outcome = Value of 'a | Raised of exn;
+fun same (Value a, Value b) = a = b
+  | same (Raised (T.ObtError m), Raised (T.ObtError n)) = m = n
+  | same _ = false;
+fun message (Raised (T.ObtError m)) = " [" ^ m ^ "]" | message _ = "";
+(* names of the reader are written as they are: x%1 is three characters *)
+fun pname (v : V) : string =
+  implode (List.map (fn N k => chr (IntInf.toInt k) | v => raise Fail (show v)) (items v));
+fun ptm (v : V) : T.Tm =
+  case v of
+      C ("var", [x]) => T.Var (pname (force x))
+    | C ("sym", [f, a]) => T.Sym (pname (force f), List.map parg (items (force a)))
+    | C ("meta", [m, ts]) => T.Meta (pname (force m), List.map ptm (items (force ts)))
+    | C ("par", [m, ts]) => T.Par (pname (force m), List.map ptm (items (force ts)))
+    | _ => raise Fail ("not a term: " ^ show v)
+and parg (C ("arg", [xs, t])) = (List.map pname (items (force xs)), ptm (force t))
+  | parg v = raise Fail ("not an argument: " ^ show v);
+fun pair f g (C ("pair", [_, _, a, b])) = (f (force a), g (force b))
+  | pair _ _ v = raise Fail (show v);
+fun opt (C ("none", _)) = NONE
+  | opt (C ("some", [_, x])) = SOME (ptm (force x))
+  | opt v = raise Fail (show v);
+fun premise (C ("premise", [n, ps, a])) =
+      { name = pname (force n), params = List.map (pair pname ptm) (items (force ps)), ty = ptm (force a) }
+  | premise v = raise Fail (show v);
+fun rule (C ("rule", [ps, t, ot, a])) : T.Rule =
+      { premises = List.map premise (items (force ps)), subject = ptm (force t), other = opt (force ot), ty = ptm (force a) }
+  | rule v = raise Fail (show v);
+fun premises v = List.map premise (items (force v));
+fun block (C ("typeBlock", [n, ss])) = T.TypeBlock (pname (force n), List.map (pair pname (List.map rule o items)) (items (force ss)))
+  | block (C ("constBlock", [tys, cs])) = T.ConstBlock (List.map (pair pname rule) (items (force tys)), List.map rule (items (force cs)))
+  | block (C ("axiomBlock", [n, ps, st])) = T.AxiomBlock (pname (force n), premises ps, ptm (force st))
+  | block (C ("theoremBlock", [n, st, pf])) = T.TheoremBlock (pname (force n), ptm (force st), ptm (force pf))
+  | block (C ("schemaBlock", [n, ps, st, pf])) = T.SchemaBlock (pname (force n), premises ps, ptm (force st), ptm (force pf))
+  | block (C ("abbrevBlock", [w, n, ps, ty, body])) =
+      T.AbbrevBlock (pname (force w), pname (force n), premises ps, opt (force ty), ptm (force body))
+  | block v = raise Fail ("not a block: " ^ show v);
+fun token (C ("tword", [w])) = T.Word (pname (force w))
+  | token (C ("tnum", [k])) = (case force k of N k => T.Num (IntInf.toInt k) | v => raise Fail (show v))
+  | token (C ("tmark", [m])) = T.Mark (pname (force m))
+  | token v = raise Fail (show v);
+fun result f (C ("ok", [_, x])) = Value (f (force x))
+  | result _ (C ("err", [_, m])) = Raised (T.ObtError (pname (force m)))
+  | result _ v = raise Fail (show v);
+fun tokens v = List.map (fn C ("pair", [_, _, t, n]) => (token (force t), (case force n of N k => IntInf.toInt k | _ => ~1))
+                          | v => raise Fail (show v)) (items v);
+(* the text is tokenized once: the tokens are compared, then the blocks read from them *)
+fun check (label, text) =
+  let
+    val toks = Self.s_tokenize [now (name text)]
+    val theirTokens = Value (T.tokenize text) handle e => Raised e
+    val ourTokens = result tokens toks
+    val theirBlocks = Value (T.read text) handle e => Raised e
+    val ourBlocks = result (List.map block o items) (Self.s_readTokens [now toks])
+  in
+    if not (same (ourTokens, theirTokens)) then print ("DIFFER tokens " ^ label ^ message ourTokens ^ message theirTokens ^ "\n")
+    else if not (same (ourBlocks, theirBlocks)) then print ("DIFFER blocks " ^ label ^ message ourBlocks ^ message theirBlocks ^ "\n")
+    else print ("AGREE " ^ label ^ "\n")
+  end;
+fun file path = let val f = TextIO.openIn path in TextIO.inputAll f before TextIO.closeIn f end;
+val _ = List.app (fn path => check (path, file path)) [FILES];
+val _ = List.app check [ERRORS];
+"""
+
+STAGE1 = r"""
+fun verdict (C ("verdict", [b, p, k, pr])) =
+      { block = pname (force b), part = pname (force p), kind = pname (force k),
+        problem = (case force pr of C ("some", [_, m]) => SOME (pname (force m)) | _ => NONE) } : T.Verdict
+  | verdict v = raise Fail (show v);
+fun line ({ block, part, kind, problem } : T.Verdict) =
+  block ^ "|" ^ part ^ "|" ^ kind ^ "|" ^ (case problem of SOME m => m | NONE => "-");
+(* the verdicts of the extracted checker on a file: it reads the text and checks the blocks *)
+fun ours text =
+  case Self.s_read [now (name text)] of
+      C ("ok", [_, bs]) =>
+        (case Self.s_checkBlocks [bs] of
+             C ("ansVerdicts", [vs]) => List.map (line o verdict) (items (force vs))
+           | v => ["ANSWER " ^ show v])
+    | v => ["READ " ^ show v];
+fun stage1 path =
+  let
+    val text = let val f = TextIO.openIn path in TextIO.inputAll f before TextIO.closeIn f end
+    val theirs = List.map line (T.checkBlocks (T.read text))
+    val mine = ours text
+    fun first (a :: x, b :: y) = if a = b then first (x, y) else " ours: " ^ a ^ " theirs: " ^ b
+      | first _ = " different numbers of verdicts"
+  in
+    if mine = theirs then print ("SAME " ^ path ^ "\n") else print ("DIFFER " ^ path ^ first (mine, theirs) ^ "\n")
+  end;
+fun stageText (label, text) =
+  let val theirs = List.map line (T.checkBlocks (T.read text))
+  in if ours text = theirs then print ("SAME " ^ label ^ "\n") else print ("DIFFER " ^ label ^ "\n") end;
+val _ = List.app stage1 [FILES];
+val _ = List.app stageText [TEXTS];
+"""
+
+
+# theories with faults, after BASE: one for each kind of message of checkBlocks in obt_checker.ML
+BASE = ('Type Nat Formation Nat : type ; Introduction 0 : Nat ; (n : Nat) |- (succ n) : Nat ; End ; '
+        'Type Bool Formation Bool : type ; Introduction true : Bool ; false : Bool ; End ; '
+        'Type Id (A : type) Formation (x : A) (y : A) |- (Id A x y) : type ; Introduction (x : A) |- (refl x) : (Id A x x) ; End ; ')
+CHECK_ERRORS = [
+    'Type T Introduction t : T ; End ;',
+    'Thm a : Nat := true ;',
+    'Thm a : Nat := x ;',
+    'Thm a : true := 0 ;',
+    'Thm a : Nat := Nat ;',
+    'Const f (n : Nat) |- (f n) : Nat ; End ; Const f (n : Nat) |- (f n) : Nat ; End ;',
+    'Const g (n : Nat) |- (succ n) : Nat ; End ;',
+    'Const h h : type ; End ;',
+    'Const f (n : Nat) |- (f n) : Nat ; Computation (n : Nat) |- (succ n) =COMP= n : Nat ; End ;',
+    'Const f (n : Nat) |- (f n) : Nat ; Computation (n : Nat) (m : Nat) |- (f n) =COMP= m : Nat ; End ;',
+    'Thm a : Nat := 0 ; Const a a : Nat ; End ;',
+    'Thm a : Nat := 0 ; Type T Formation T : type ; Introduction (a) : T ; End ;',
+    'Axm s (n : Nat) : Nat ; Thm b : Nat := (s true) ;',
+    'Const f (n : Nat) (n : Nat) |- (f n n) : Nat ; End ;',
+    'abbrevTerm z : type := Nat ;',
+    'abbrevFm q := 0 ;',
+    'Type U Formation U : type ; Elimination (B : Nat) (A : U) |- A : type ; End ;',
+    'Type V Formation V : type ; Introduction (B : Nat) (A : V) |- A : Nat ; End ;',
+    'Const f (n : Nat) |- (f n) : Nat ; Computation (n : Nat) |- (f n) =COMP= true : Nat ; End ;',
+    'Thm d : (Id Nat 0 (succ 0)) := (refl 0) ;',
+    'Const loop (n : Nat) |- (loop n) : Nat ; Computation (n : Nat) |- (loop n) =COMP= (loop (succ n)) : Nat ; End ; Thm x : (Id Nat (loop 0) 0) := (refl 0) ;',
+    'Thm a : (Id Nat 0 0) := (refl true) ;',
+    'Const c (A : type) (x : A) |- (c A x) : A ; End ; Thm a : Nat := (c Bool true) ;',
+    'Thm a : (Id Nat) := 0 ;',
+]
+
+
+# texts with errors: of the tokenizer, and one for each message of read in obt_checker.ML
+ERRORS = [
+    "Thm a : b := c ;\n\n x = y",
+    "a\n#c\n$",
+    "x2 12 0 007 a_b' =COMP= |- -> => :=",
+    "=COM",
+    "",
+    "Thm a : b := c ; Thm a : b := c ;",
+    "Thm a : (f x. x. y) := c ;",
+    "Thm a : (f (x. x. y)) := c ;",
+    "Type T (B (x : A) : type) Formation (T B) : B ; End ;",
+    "Type T (B (x : A) (y : A) : type) Formation (B x) : type ; End ;",
+    "Type T Formation (T) =COMP= (T) : type ; End ;",
+    "Type T Computation (T) : type ; End ;",
+    "Const f (f) =COMP= (f) : A ; End ;",
+    "Const f (f) : A ; Computation (f) : A ; End ;",
+    "Schema s : a := b ;",
+    "Thm a : (Pi (x : A) ~ B) := c ;",
+    "Thm a : (Pi (x : A) ; B) := c ;",
+    "Type T (B (x : A) : type) Formation (B (y. y)) : type ; End ;",
+    "foo bar ;",
+    "Thm a : b := c",
+    "Thm a : ( := c ;",
+    "Thm : b := c ;",
+    "( a",
+    "Thm a : b := c ; 12",
+]
+
+
+def run(body: str) -> str:
+    with tempfile.TemporaryDirectory() as tmp:
+        script = (PRELUDE + body).replace("OBT_DIR", OBT_DIR).replace("TMP", tmp)
+        res = subprocess.run(["poly", "-q", "--maxheap", "3300"], input=script, capture_output=True,
+                             text=True, timeout=110)
+    return res.stdout + res.stderr
+
+
 class TestObtCheckerObt(unittest.TestCase):
     def test_terms_agree_with_obt_checker_ml(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            script = SCRIPT.replace("OBT_DIR", OBT_DIR).replace("TMP", tmp)
-            res = subprocess.run(["poly", "-q", "--maxheap", "3300"], input=script, capture_output=True,
-                                 text=True, timeout=110)
-        out = res.stdout + res.stderr
+        out = run(TERMS)
         self.assertIn("REJECTED=0", out, out)
         self.assertIn("CASES=300 DIFFERENT=0", out, out)
+
+    def test_tokens_and_blocks_agree_with_obt_checker_ml(self):
+        files = sorted(os.path.join(d, f) for d in (OBT_DIR, os.path.join(REPO_DIR, "examples", "obt"))
+                       for f in os.listdir(d) if f.endswith(".obt"))
+        errors = ", ".join('("error %d", "%s")' % (i, e.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n"))
+                           for i, e in enumerate(ERRORS))
+        out = run(TEXTS.replace("FILES", ", ".join('"%s"' % f for f in files)).replace("ERRORS", errors))
+        self.assertEqual(out.count("AGREE"), len(files) + len(ERRORS), out)
+        self.assertNotIn("DIFFER", out, out)
 
 
 if __name__ == "__main__":
