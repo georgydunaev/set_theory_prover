@@ -1,0 +1,79 @@
+# texts/common/abelian_group.obt
+# Abelian groups: an operation add with zero and neg. Every schema has the group as its first parameters.
+use "addition.obt";
+
+# x + y = x + z gives y = z
+Schema group_cancel (R : type) (add(x : R) (y : R) : R) (zero : R) (neg(x : R) : R)
+    (comm(x : R) (y : R) : (Id R (add x y) (add y x)))
+    (assoc(x : R) (y : R) (z : R) : (Id R (add (add x y) z) (add x (add y z))))
+    (zero_left(x : R) : (Id R (add zero x) x))
+    (neg_left(x : R) : (Id R (add (neg x) x) zero))
+    (x : R) (y : R) (z : R) (e : (Id R (add x y) (add x z)))
+    : (Id R y z) :=
+  (eq_trans R y (add zero y) z
+    (eq_sym R (add zero y) y (zero_left y))
+    (eq_trans R (add zero y) (add (add (neg x) x) y) z
+      (eq_map R R (u. (add u y)) zero (add (neg x) x) (eq_sym R (add (neg x) x) zero (neg_left x)))
+      (eq_trans R (add (add (neg x) x) y) (add (neg x) (add x y)) z
+        (assoc (neg x) x y)
+        (eq_trans R (add (neg x) (add x y)) (add (neg x) (add x z)) z
+          (eq_map R R (u. (add (neg x) u)) (add x y) (add x z) e)
+          (eq_trans R (add (neg x) (add x z)) (add (add (neg x) x) z) z
+            (eq_sym R (add (add (neg x) x) z) (add (neg x) (add x z)) (assoc (neg x) x z))
+            (eq_trans R (add (add (neg x) x) z) (add zero z) z
+              (eq_map R R (u. (add u z)) (add (neg x) x) zero (neg_left x))
+              (zero_left z))))))) ;
+
+# -x + y = 0 gives y = x
+Schema group_neg_solve (R : type) (add(x : R) (y : R) : R) (zero : R) (neg(x : R) : R)
+    (comm(x : R) (y : R) : (Id R (add x y) (add y x)))
+    (assoc(x : R) (y : R) (z : R) : (Id R (add (add x y) z) (add x (add y z))))
+    (zero_left(x : R) : (Id R (add zero x) x))
+    (neg_left(x : R) : (Id R (add (neg x) x) zero))
+    (x : R) (y : R) (e : (Id R (add (neg x) y) zero))
+    : (Id R y x) :=
+  (group_cancel R add zero neg comm assoc zero_left neg_left (neg x) y x
+    (eq_trans R (add (neg x) y) zero (add (neg x) x) e (eq_sym R (add (neg x) x) zero (neg_left x)))) ;
+
+# -(-x) = x
+Schema group_neg_neg (R : type) (add(x : R) (y : R) : R) (zero : R) (neg(x : R) : R)
+    (comm(x : R) (y : R) : (Id R (add x y) (add y x)))
+    (assoc(x : R) (y : R) (z : R) : (Id R (add (add x y) z) (add x (add y z))))
+    (zero_left(x : R) : (Id R (add zero x) x))
+    (neg_left(x : R) : (Id R (add (neg x) x) zero))
+    (x : R)
+    : (Id R (neg (neg x)) x) :=
+  (group_neg_solve R add zero neg comm assoc zero_left neg_left x (neg (neg x))
+    (eq_trans R (add (neg x) (neg (neg x))) (add (neg (neg x)) (neg x)) zero (comm (neg x) (neg (neg x))) (neg_left (neg x)))) ;
+
+# (-x + y) + z = 0 gives y + z = x
+Schema group_neg_sum (R : type) (add(x : R) (y : R) : R) (zero : R) (neg(x : R) : R)
+    (comm(x : R) (y : R) : (Id R (add x y) (add y x)))
+    (assoc(x : R) (y : R) (z : R) : (Id R (add (add x y) z) (add x (add y z))))
+    (zero_left(x : R) : (Id R (add zero x) x))
+    (neg_left(x : R) : (Id R (add (neg x) x) zero))
+    (x : R) (y : R) (z : R) (e : (Id R (add (add (neg x) y) z) zero))
+    : (Id R (add y z) x) :=
+  (group_neg_solve R add zero neg comm assoc zero_left neg_left x (add y z)
+    (eq_trans R (add (neg x) (add y z)) (add (add (neg x) y) z) zero (eq_sym R (add (add (neg x) y) z) (add (neg x) (add y z)) (assoc (neg x) y z)) e)) ;
+
+# (-x + -y) + z = 0 gives z = x + y
+Schema group_neg_neg_sum (R : type) (add(x : R) (y : R) : R) (zero : R) (neg(x : R) : R)
+    (comm(x : R) (y : R) : (Id R (add x y) (add y x)))
+    (assoc(x : R) (y : R) (z : R) : (Id R (add (add x y) z) (add x (add y z))))
+    (zero_left(x : R) : (Id R (add zero x) x))
+    (neg_left(x : R) : (Id R (add (neg x) x) zero))
+    (x : R) (y : R) (z : R) (e : (Id R (add (add (neg x) (neg y)) z) zero))
+    : (Id R z (add x y)) :=
+  (group_cancel R add zero neg comm assoc zero_left neg_left (neg y) z (add x y)
+    (eq_trans R (add (neg y) z) x (add (neg y) (add x y))
+      (group_neg_sum R add zero neg comm assoc zero_left neg_left x (neg y) z e)
+      (eq_trans R x (add x zero) (add (neg y) (add x y))
+        (eq_sym R (add x zero) x (eq_trans R (add x zero) (add zero x) x (comm x zero) (zero_left x)))
+        (eq_trans R (add x zero) (add x (add (neg y) y)) (add (neg y) (add x y))
+          (eq_map R R (u. (add x u)) zero (add (neg y) y) (eq_sym R (add (neg y) y) zero (neg_left y)))
+          (eq_trans R (add x (add (neg y) y)) (add x (add y (neg y))) (add (neg y) (add x y))
+            (eq_map R R (u. (add x u)) (add (neg y) y) (add y (neg y)) (comm (neg y) y))
+            (eq_trans R (add x (add y (neg y))) (add (add x y) (neg y)) (add (neg y) (add x y))
+              (eq_sym R (add (add x y) (neg y)) (add x (add y (neg y))) (assoc x y (neg y)))
+              (comm (add x y) (neg y)))))))) ;
