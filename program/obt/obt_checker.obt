@@ -132,13 +132,15 @@ Const eqNat (m : Nat) (n : Nat) |- (eqNat m n) : Bool ;
     (m : Nat) (n : Nat) |- (eqNat (succ m) (succ n)) =COMP= (eqNat m n) : Bool ;
 End ;
 
+# The rule for two names that are not empty stands first: the program tries the rules in their order, and
+# most of the time of the checker goes into this function.
 Const eqName (x : (List Nat)) (y : (List Nat)) |- (eqName x y) : Bool ;
   Computation
+    (h : Nat) (t : (List Nat)) (k : Nat) (u : (List Nat))
+      |- (eqName (cons Nat h t) (cons Nat k u)) =COMP= (andb (eqNat h k) (eqName t u)) : Bool ;
     (eqName (nil Nat) (nil Nat)) =COMP= true : Bool ;
     (h : Nat) (t : (List Nat)) |- (eqName (nil Nat) (cons Nat h t)) =COMP= false : Bool ;
     (h : Nat) (t : (List Nat)) |- (eqName (cons Nat h t) (nil Nat)) =COMP= false : Bool ;
-    (h : Nat) (t : (List Nat)) (k : Nat) (u : (List Nat))
-      |- (eqName (cons Nat h t) (cons Nat k u)) =COMP= (andb (eqNat h k) (eqName t u)) : Bool ;
 End ;
 
 Const isIn (x : (List Nat)) (ys : (List (List Nat))) |- (isIn x ys) : Bool ;

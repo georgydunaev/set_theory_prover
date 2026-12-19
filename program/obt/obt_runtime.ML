@@ -61,22 +61,26 @@ struct
      addition of numbers (obt_extract.ML recognizes them) compute here on integers; their rules
      would take a step for every succ. NONE: an argument is not a number, and the rules apply. *)
   fun native (kind : string) (args : Th list) : V option =
-    let fun truth b = C (if b then "true" else "false", [])
+    let
+      fun truth b = C (if b then "true" else "false", [])
+      fun compute (m, n) =
+        case kind of
+            "eq" => SOME (truth (m = n))
+          | "lt" => SOME (truth (m < n))
+          | "minus" => SOME (N (if m > n then m - n else 0))
+          | "plus" => SOME (N (m + n))
+          | _ => NONE
     in
       case args of
           [a, b] =>
-            (case number a of
-                 NONE => NONE
-               | SOME m =>
-                   (case number b of
+            (case force a of
+                 N m => (case force b of
+                             N n => compute (m, n)
+                           | _ => (case number b of SOME n => compute (m, n) | NONE => NONE))
+               | _ =>
+                   (case number a of
                         NONE => NONE
-                      | SOME n =>
-                          (case kind of
-                               "eq" => SOME (truth (m = n))
-                             | "lt" => SOME (truth (m < n))
-                             | "minus" => SOME (N (if m > n then m - n else 0))
-                             | "plus" => SOME (N (m + n))
-                             | _ => NONE)))
+                      | SOME m => (case number b of SOME n => compute (m, n) | NONE => NONE)))
         | _ => NONE
     end
 
