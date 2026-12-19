@@ -9,6 +9,7 @@
 #   set_theory_prover/docs/reference/{syntaxes,rules,models}/*.tex -> site syntaxes/, rules/, models/, catmodels/ (tools/build_models.sh)
 #   set_theory_prover/docs/explain/papers/<part>/*.tex        -> site papers/       (tools/build_models.sh --papers)
 #   set_theory_prover/docs/explain/papers/math/*.tex          -> site mathematics/  (tools/math_entries.py: outline, entries, JSON)
+#   docs/reference/{formalised,textbooks}.tsv, texts/ -> labels [.mktd3] in papers/ and mathematics/; site texts/
 #   docs/explain/tutorials/{nbgt,base,mktd{1,2,3},obt,compiler}_tutorial.tex -> site tutorials/    (tools/build_tutorials.sh --no-run)
 #   theory files that are programs                    -> site compiler/ and the list in about.html (tools/compiler_pages.py)
 #   foundations/001_foundations.tex                   -> site foundations.pdf (pdflatex, biber)
@@ -108,7 +109,7 @@ push_site() {
   local msg="PDFs rebuilt:${BUILT} (PDF lane)" ok d s k
   # [WHY] catmodels/ was missing here: build_models.sh copied the categorical semantics notes but
   # they were never committed (mktd2_categorical_semantics.pdf, linked from catmodels/index.html).
-  for d in foundations.pdf syntaxes rules models catmodels papers mathematics tutorials outlines compiler about.html; do
+  for d in foundations.pdf syntaxes rules models catmodels papers mathematics texts tutorials outlines compiler about.html; do
     [ ! -e "${SITE}/${d}" ] || git -C "${SITE}" add -A -- "${d}" || finish "FAIL commit PDFs" 1
   done
   git -C "${SITE}" rm -rf --ignore-unmatch --quiet articles >/dev/null 2>&1 || true
@@ -141,6 +142,18 @@ if changed papers set_theory_prover docs/explain/papers tools/build_models.sh to
   esac
   BUILT="${BUILT} papers@${S_SHA}"
   push_site
+fi
+
+# The labels beside the links to the papers, and the formalised texts: the same pages, without LaTeX.
+if changed formalised set_theory_prover docs/reference/formalised.tsv docs/reference/textbooks.tsv texts tools/formalised.py tools/view_obt.py; then
+  status "RUNNING formalised texts (set_theory_prover ${S_SHA})"
+  if timeout 100 python3 "${P}/set_theory_prover/tools/papers_index.py" "${P}/set_theory_prover/docs/explain/papers" "${SITE}/papers" \
+    && timeout 100 python3 "${P}/set_theory_prover/tools/math_entries.py" "${P}/set_theory_prover/docs/explain/papers" "${SITE}"; then
+    NEW_STAMPS+=("formalised ${S_SHA}")
+  else
+    FAILED="${FAILED} formalised"
+  fi
+  BUILT="${BUILT} formalised@${S_SHA}"
 fi
 
 if changed models set_theory_prover docs/reference/syntaxes docs/reference/rules docs/reference/models tools/build_models.sh; then
