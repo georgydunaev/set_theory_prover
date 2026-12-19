@@ -24,11 +24,11 @@ thm_dunaev_pr2_derived (dunaev_pairs.nbg)
   program/shared/html/shared_theorems.ML (row thm_dunaev_second_projection).
 
 thm_inter_assoc (relations.nbg)
-  same statement as thm_inter_assoc_eq (class_algebra.nbg). Named in
+  same statement as thm_inter_assoc_eq (class_algebra.nbg), which cites it. Named in
   program/shared/html/shared_theorems.ML (row inter_associative).
 
 thm_union_distrib_inter (relations.nbg)
-  same statement as thm_union_distrib_inter_eq (class_algebra.nbg). Named in
+  same statement as thm_union_distrib_inter_eq (class_algebra.nbg), which cites it. Named in
   program/shared/html/shared_theorems.ML (row distributive_join) and program/mktd3/library/demo_types.ML.
 
 The generated list of all such groups: docs/generated/MKTD3_PROOF_REPETITIONS.txt, last section.

@@ -9,7 +9,8 @@ section "The algebra of classes";
 subsection "The lattice of classes";
 term theorem thm_inter_comm : Pi (A B : Class) -> (Id Class (BinInter A B) (BinInter B A)) by classEquation 3;
 term theorem thm_union_comm : Pi (A B : Class) -> (Id Class (BinUnion A B) (BinUnion B A)) by classEquation 3;
-term theorem thm_inter_assoc_eq : Pi (A B C : Class) -> (Id Class (BinInter (BinInter A B) C) (BinInter A (BinInter B C))) by classEquation 3;
+term theorem thm_inter_assoc_eq : Pi (A B C : Class) -> (Id Class (BinInter (BinInter A B) C) (BinInter A (BinInter B C)))
+  := (fn (A B C : Class) => (thm_inter_assoc A B C));
 term theorem thm_union_assoc : Pi (A B C : Class) -> (Id Class (BinUnion (BinUnion A B) C) (BinUnion A (BinUnion B C))) by classEquation 3;
 term theorem thm_inter_idem : Pi (A : Class) -> (Id Class (BinInter A A) A) by classEquation 3;
 term theorem thm_union_idem : Pi (A : Class) -> (Id Class (BinUnion A A) A) by classEquation 3;
@@ -18,7 +19,8 @@ term theorem thm_union_absorbs_inter : Pi (A B : Class) -> (Id Class (BinUnion A
 term theorem thm_inter_distrib_union : Pi (A B C : Class) ->
   (Id Class (BinInter A (BinUnion B C)) (BinUnion (BinInter A B) (BinInter A C))) by classEquation 3;
 term theorem thm_union_distrib_inter_eq : Pi (A B C : Class) ->
-  (Id Class (BinUnion A (BinInter B C)) (BinInter (BinUnion A B) (BinUnion A C))) by classEquation 3;
+  (Id Class (BinUnion A (BinInter B C)) (BinInter (BinUnion A B) (BinUnion A C)))
+  := (fn (A B C : Class) => (thm_union_distrib_inter A B C));
 term theorem thm_union_emptyset : Pi (A : Class) -> (Id Class (BinUnion A EmptySet) A) by classEquation 3;
 term theorem thm_inter_emptyset : Pi (A : Class) -> (Id Class (BinInter A EmptySet) EmptySet) by classEquation 3;
 term theorem thm_inter_universal_class : Pi (A : Class) -> (Id Class (BinInter A V) A) by classEquation 3;
