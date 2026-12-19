@@ -16,7 +16,9 @@ programs are theory files (.obt). Tickets: GitLab project 3, label `self-hosting
 4. Stage 1: the extracted program checks theory files and gives the same verdicts as
    `obt_checker.ML` on every `.obt` file of the repository. Stage 2: it checks its own file.
    Done: `tests/test_obt_checker_verdicts.py`. Fixpoint: the program extracted by the stage-1
-   program from its own file is the same text. This needs the extractor in a theory file too.
+   program from its own file is the same text. Done: the extractor is in the same theory file
+   (`extract`), and `tests/test_obt_fixpoint.py` compares the texts. The runtime
+   (`obt_runtime.ML`) and the SML compiler stay outside.
 5. A typed translation (numbers as integers, datatypes instead of one universal value), learned
    from the ODL compiler (`program/mktd3/compiler/compiler.dev.md`), and CakeML as the target.
 

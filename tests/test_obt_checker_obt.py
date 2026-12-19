@@ -305,11 +305,11 @@ ERRORS = [
 ]
 
 
-def run(body: str) -> str:
+def run(body: str, timeout: int = 110) -> str:
     with tempfile.TemporaryDirectory() as tmp:
         script = (PRELUDE + body).replace("OBT_DIR", OBT_DIR).replace("TMP", tmp)
         res = subprocess.run(["poly", "-q", "--maxheap", "3300"], input=script, capture_output=True,
-                             text=True, timeout=110)
+                             text=True, timeout=timeout)
     return res.stdout + res.stderr
 
 

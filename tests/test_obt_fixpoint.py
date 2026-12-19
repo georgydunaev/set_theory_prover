@@ -1,0 +1,87 @@
+#!/usr/bin/env python3
+"""The fixpoint of docs/want/SELF_HOSTING_PLAN.md: the program that obt_extract.ML writes from
+program/obt/obt_checker.obt writes, from the same file, the same program. The extractor in that file
+(extract) also gives the text or the error of obt_extract.ML on every .obt file of the repository
+and on texts that it refuses or that are easy to get wrong."""
+
+import os
+import sys
+import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from test_obt_checker_obt import OBT_DIR, REPO_DIR, run
+
+EXTRACT = r"""
+fun plain (v : V) : string =
+  let fun go (C ("cons", [_, h, t]), acc) =
+            (case force h of N k => go (force t, chr (IntInf.toInt k) :: acc) | w => raise Fail (show w))
+        | go (C ("nil", _), acc) = String.implode (List.rev acc)
+        | go (w, _) = raise Fail (show w)
+  in go (v, []) end;
+val termT = ty "Tm";
+val labelled = now (C ("Prod", [nameT, termT]));
+fun ours terms text =
+  (case Self.s_extract [now (name "Self"), delay (fn () => Self.s_read [now (name text)]),
+                        now (list labelled (List.map (fn (l, t) => C ("pair", [nameT, termT, now (name l), now (tm t)])) terms))] of
+       C ("ok", [_, v]) => "TEXT " ^ plain (force v)
+     | C ("err", [_, m]) => "ERROR " ^ plain (force m)
+     | v => "STUCK " ^ show v);
+fun theirs terms text =
+  ("TEXT " ^ ObtExtract.program "Self" (T.read text) terms)
+  handle ObtExtract.ExtractError m => "ERROR " ^ m | T.ObtError m => "ERROR " ^ m;
+fun compare (label, terms, text) =
+  let val a = ours terms text val b = theirs terms text
+  in print ((if a = b then "SAME " else "DIFFER ") ^ label ^ " " ^ hd (String.fields (fn c => c = #"\n") (String.substring (b, 0, Int.min (size b, 90)))) ^ "\n") end;
+fun file path = let val f = TextIO.openIn path in TextIO.inputAll f before TextIO.closeIn f end;
+"""
+
+# texts that the reader or the extractor refuses, with a part of the message, or None where there is a program
+ADD = 'Const g (a : Nat) (b : Nat) |- (g a b) : Nat ; Computation '
+CASES = [
+    ('Type T Computation (n : Nat) |- (f n) =COMP= n : Nat ; End ; Thm f : Nat := 0 ;', "f is defined twice"),
+    ('abbrevTerm f : Nat := 0 ; Type T Computation (n : Nat) |- (f n) =COMP= n : Nat ; End ;', "f is defined twice"),
+    ('Const f (n : Nat) |- (f n) : Nat ; Computation (n : Nat) |- (f n) =COMP= n : Nat ; End ; Thm f : Nat := 0 ;', "is defined twice"),
+    ('Type T Computation (n : Nat) |- n =COMP= n : Nat ; End ;', "not a symbol"),
+    ('Type T Computation (C (y : Nat) : type) (m : Nat) |- (E (y. (C 0)) m) =COMP= m : Nat ; End ;', "not its bound names"),
+    ('Type T Computation (m : Nat) |- (E (y. z. (pair y z)) m) =COMP= m : Nat ; End ;', "a pattern under a binder"),
+    # the rules of plus, with other names; the same in another order; with the names crossed; with another end
+    (ADD + '(b : Nat) |- (g 0 b) =COMP= b : Nat ; (a : Nat) (b : Nat) |- (g (succ a) b) =COMP= (succ (g a b)) : Nat ; End ;', None),
+    (ADD + '(a : Nat) (b : Nat) |- (g (succ a) b) =COMP= (succ (g a b)) : Nat ; (b : Nat) |- (g 0 b) =COMP= b : Nat ; End ;', None),
+    (ADD + '(b : Nat) |- (g 0 b) =COMP= b : Nat ; (a : Nat) (b : Nat) |- (g (succ a) b) =COMP= (succ (g b a)) : Nat ; End ;', None),
+    (ADD + '(b : Nat) |- (g 0 b) =COMP= b : Nat ; (a : Nat) (b : Nat) |- (g (succ a) b) =COMP= (succ (h a b)) : Nat ; End ;', None),
+    # a premise twice, names with _ and ', numerals, 0 and succ with rules
+    ('Const g (a : Nat) (b : Nat) |- (g a b) : Nat ; Computation (u_1 : Nat) |- (g u_1 u_1) =COMP= u_1 : Nat ; End ;', None),
+    ("Thm a' : Nat := (f (x. y. (pair x y)) 12 (succ z)) ;", None),
+    ('Const k (a : Nat) |- (k a) : Nat ; Computation (k 2) =COMP= 103 : Nat ; End ;', None),
+    ('Const succ (a : Nat) |- (succ a) : Nat ; Computation (a : Nat) |- (succ a) =COMP= 0 : Nat ; End ; Thm b : Nat := 3 ;', None),
+    ('', None),
+    ('Thm a : Nat ;', "expected :="),
+]
+
+
+class TestObtFixpoint(unittest.TestCase):
+    def test_fixpoint(self):
+        out = run(EXTRACT + r"""
+val mine = ours [] text;
+val _ = print (if mine = "TEXT " ^ code then "FIXPOINT\n" else "NO FIXPOINT\n");
+""")
+        self.assertIn("REJECTED=0", out, out[-3000:])
+        self.assertIn("\nFIXPOINT", "\n" + out, out[-3000:])
+
+    def test_files_and_texts(self):
+        files = sorted(os.path.join(d, f) for d in (OBT_DIR, os.path.join(REPO_DIR, "examples", "obt"))
+                       for f in os.listdir(d) if f.endswith(".obt") and f != "obt_checker.obt")
+        terms = ('[("one", T.Sym ("succ", [([], T.Sym ("0", []))])), ("two", T.Sym ("ones", [])), '
+                 '("hidden", T.Sym ("f", [(["x", "x", "y"], T.Var "x")]))]')
+        body = "".join('val _ = compare ("file", %s, file "%s");\n' % (terms, f) for f in files)
+        body += "".join('val _ = compare ("text", [], "%s");\n' % text for text, _ in CASES)
+        lines = [l for l in run(EXTRACT + body).splitlines() if l.startswith(("SAME ", "DIFFER "))]
+        self.assertEqual([l for l in lines if l.startswith("DIFFER")], [])
+        self.assertEqual(len(lines), len(files) + len(CASES))
+        for line, (text, message) in zip(lines[len(files):], CASES):
+            self.assertTrue(line.startswith("SAME text TEXT") if message is None
+                            else line.startswith("SAME text ERROR") and message in line, (text, line))
+
+
+if __name__ == "__main__":
+    unittest.main()

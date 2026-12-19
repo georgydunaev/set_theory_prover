@@ -1,18 +1,22 @@
-# obt_checker.obt: the checker of theory files as a theory file
+# obt_checker.obt: the checker and the extractor of theory files as a theory file
 
-The same checker as `obt_checker.ML`, written with the rules of a theory file, so that
+The same checker as `obt_checker.ML` and the same extractor as `obt_extract.ML`, written with the rules of a theory file, so that
 `./obelisk extract` makes it a program (plan: `docs/want/SELF_HOSTING_PLAN.md`, tickets with label
 `self-hosting`). `tests/test_obt_checker_obt.py` compares the extracted program with
 `obt_checker.ML` on random terms (`occurs`, `same`, `subst`, `show`, `instantiate`), and on the tokens
 and blocks of every `.obt` file of the repository and of texts with errors.
 `tests/test_obt_checker_verdicts.py` compares the verdicts of `checkBlocks` on every `.obt` file,
 this one too, and on theories with faults (one for each kind of message, the step limit too).
+`tests/test_obt_fixpoint.py` compares the programs that the two extractors write: from this file (the
+fixpoint), from every other `.obt` file, and from texts that are refused or easy to get wrong.
 
 ## What is there
 
 All of `obt_checker.ML`, in its order: the data, `occurs`, `same`, `subst`; numbers and characters,
 `tokenize` and `read`; the state and the errors, `show`, `instantiate`; the rules at work (`match`
-... `solve`, one block); the declarations and `checkBlocks`.
+... `solve`, one block); the declarations and `checkBlocks`. Then all of `obt_extract.ML`:
+`(extract n (read text) vs)` is the program `n` of a text, with the labelled terms `vs`, or an error.
+[WHY] One file: theory files cannot import, and the program of the fixpoint needs `read`.
 
 ## Choices
 
@@ -54,3 +58,14 @@ All of `obt_checker.ML`, in its order: the data, `occurs`, `same`, `subst`; numb
   as a numeral it would be 100000 nested `succ`, and checking it would itself take as many steps.
 - A new name differs from the one `obt_checker.ML` makes (the counter differs, and it is one code
   after `%`); names are shown up to `%`, so the verdicts are the same.
+- A function of the extraction that writes a text takes the text `r` that comes after it, and puts its
+  own in front: appending to the end would copy the text at every level of a term.
+- The tests of a left side are written to a list, the last one first, which also says which premises
+  are bound; `obt_extract.ML` has a reference for them. `(bad w)` in the list stands for the
+  `ExtractError w` of `obt_extract.ML`, and `defsBad` looks for the first one, in the order in which
+  `obt_extract.ML` would raise it, before any text is written.
+- The names that are defined are a search tree (`Tree`), where `obt_extract.ML` looks through the list
+  of the definitions: every symbol of the file is looked up.
+- `quoted` writes a name as it is: a name that `read` gives needs no escape in an SML string.
+- The rules `arithmetic` are read from their text, as in `obt_extract.ML`; a change of the rules there
+  is made here too (the fixpoint test fails otherwise).
