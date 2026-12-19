@@ -94,7 +94,7 @@ fun rich 0 = (case rand 3 of 0 => T.Var (pick names) | 1 => num (rand 12) | _ =>
         | 5 => T.Sym (pick ["Sigma", "fn", "Pi", "app", "W", "M"], [([], rich (d - 1)), ([pick names], rich (d - 1))])
         | 6 => T.Sym ("succ", [([], rich (d - 1))])
         | _ => T.Sym (pick ["f", "app"], List.tabulate (rand 3, fn _ => (List.tabulate (rand 3, fn _ => pick names), rich (d - 1))));
-val st0 = now (C ("st", [now (N 0), now (N 0)]));
+val st0 = now (C ("st", [now (N 0), now (N 0), now (C ("nil", [ty "Inferred"]))]));
 val answer = now (L (2, fn [a, _] => C ("ansTm", [a]) | _ => raise Fail "k"));
 val failed = now (L (2, fn [e, _] => C ("ansErr", [e]) | _ => raise Fail "h"));
 val namesT = now (C ("List", [nameT]));

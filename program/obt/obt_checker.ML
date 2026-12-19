@@ -147,6 +147,25 @@ struct
     if !steps >= limit then raise ObtError ("gave up after " ^ Int.toString limit ^ " steps")
     else steps := !steps + 1
 
+  (* [WHY] The rules of a symbol are tried one after another, and each infers the types of the arguments:
+     without a memory, two rules double the steps at every level of nested arguments. An entry is what
+     `infer` answered for this context and this term. The answer depends on the theory too, so the memory
+     is emptied whenever the theory changes. Only the last answers are kept: every one is looked through. *)
+  datatype Inferred = HasType of Context * Tm * Tm | NoType of Context * Tm * string
+  val kept = 100
+  val memory = ref ([] : Inferred list)
+  fun remember entry =
+    memory := (if length (!memory) < kept then entry :: !memory else List.take (entry :: !memory, kept))
+
+  fun sameTyped (xs, ys) = ListPair.allEq (fn ((x, a), (y, b)) => x = y andalso same a b) (xs, ys)
+  fun samePremise (p : Premise, q : Premise) =
+    #name p = #name q andalso sameTyped (#params p, #params q) andalso same (#ty p) (#ty q)
+  fun sameContext (c : Context, d : Context) =
+    sameTyped (#vars c, #vars d) andalso ListPair.allEq samePremise (#pars c, #pars d)
+  fun recall ctx t =
+    let fun fits (c, u) = same u t andalso sameContext (c, ctx)
+    in List.find (fn HasType (c, u, _) => fits (c, u) | NoType (c, u, _) => fits (c, u)) (!memory) end
+
   (* (x. y. (m x y)): what is put for m binds exactly the names of the argument *)
   fun direct (xs, Meta (_, us)) = ListPair.allEq (fn (x, Var y) => x = y | _ => false) (xs, us)
     | direct (xs, _) = null xs
@@ -315,7 +334,13 @@ struct
   and included theory ctx a b =
     List.exists (fn a' => equal theory ctx a' b orelse included theory ctx a' b) (wider theory ctx a)
 
-  and infer (theory : Theory) (ctx : Context) (t : Tm) : Tm = derive theory ctx t NONE
+  and infer (theory : Theory) (ctx : Context) (t : Tm) : Tm =
+    case recall ctx t of
+        SOME (HasType (_, _, a)) => a
+      | SOME (NoType (_, _, m)) => raise ObtError m
+      | NONE =>
+          let val a = derive theory ctx t NONE handle ObtError m => (remember (NoType (ctx, t, m)); raise ObtError m)
+          in remember (HasType (ctx, t, a)); a end
   and check theory ctx t a =
     ignore (derive theory ctx t (SOME a))
     handle ObtError m =>
@@ -565,7 +590,7 @@ struct
   (* what the blocks add to a theory, and the verdicts on them *)
   fun checkFrom (theory : Theory) (blocks : Block list) : Theory * Verdict list =
     let
-      fun attempt f theory = (steps := 0; (f theory, NONE)) handle ObtError m => (theory, SOME m)
+      fun attempt f theory = (steps := 0; memory := []; (f theory, NONE)) handle ObtError m => (theory, SOME m)
       fun block (TypeBlock (name, sections), (theory, out)) =
             (* [WHY] A Type block declares a type: without a formation rule it would be a constant or an
                axiom written as a type, which Const and Axm declare. *)
@@ -639,8 +664,9 @@ struct
                            else a)
                       | _ => raise ObtError (word ^ " " ^ name ^ ": a type is stated for abbrevTerm and abbrevPrf only")
                   val typing = { premises = premises, subject = subject, other = NONE, ty = resultType }
-                in declareSymbolRule { premises = premises, subject = subject, other = SOME body, ty = resultType }
-                     (declareSymbolRule typing th) end
+                  val th' = declareSymbolRule typing th
+                  val _ = memory := []
+                in declareSymbolRule { premises = premises, subject = subject, other = SOME body, ty = resultType } th' end
               val (theory', problem) = attempt add theory
             in (theory', { block = name, part = word, kind = "definition", problem = problem } :: out) end
         | block (AxiomBlock (name, [], st), done) = statement ("Axiom", "rule", name, st, NONE) done

@@ -51,13 +51,15 @@ They read one text and open no file, so a file with `use` lines is checked by `.
 - `eqNat`, `lt`, `minus` and `plus` have exactly the rules that `obt_extract.ML` recognizes, so
   the extracted program compares and adds numbers as integers (`obt_extract.ML.dev.md`).
 - The checks pass on: every function that may fail or count steps takes the state `s` (the
-  counter of new names and the steps, the references of `obt_checker.ML`), a function `k` for its
+  counter of new names, the steps and the memory, the references of `obt_checker.ML`), a function `k` for its
   value and the state after it, and a function `h` for an error (`obtError`, `unsolved`) and the
   state after it. An error keeps the state, as a caught exception keeps the references. A handler
   is a constant that says which errors it catches: `recover` (ObtError, unless the steps are at
   the limit), `onError` (ObtError), `onUnsolved` (Unsolved).
 - The functions that `binders` gives in `obt_checker.ML` are data here (`Under`), applied by
   `underApply`; the references `state` and `stuck` of `solve` are arguments and results.
+- The memory of `infer` is the third part of the state `s`, the list of `obt_checker.ML` as a value, so an error keeps
+  it as well. `recall` and `remember` find and drop the same entries on both sides: the steps depend on it.
 - The steps are counted where `obt_checker.ML` counts them, in the same order, so that a theorem
   gives up at the same step. The limit is written with `twice` and `plus` from its binary digits:
   as a numeral it would be 100000 nested `succ`, and checking it would itself take as many steps.
