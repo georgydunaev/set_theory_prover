@@ -8,7 +8,7 @@ Not written as a theory file (0)
 Written, not accepted (0)
 
 
-Abbreviations, accepted (65)
+Abbreviations, accepted (66)
 
   abbrevPrf def_iff
   abbrevPrf eq_subst
@@ -70,6 +70,7 @@ Abbreviations, accepted (65)
   abbrevFm func_unfolded
   abbrevFm injective_unfolded
   abbrevFm preuniverse_unfolded
+  abbrevFm no_common_member
   abbrevTerm relation_graph
   abbrevFm shrink_kept
   abbrevFm shrink_moved

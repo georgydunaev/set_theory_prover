@@ -65,21 +65,22 @@ term theorem thm_universal_class_proper :
          (thm_no_class_in_itself V
            (typed (In V V) (typed (And (Set V) True) (h, thm_true))))));
 
+abbrevFm no_common_member (m A : Class) := (Pi (y : Class) (_ : (In y m)) -> (Not (In y A)));
 term theorem thm_minimal_member :
   (Pi (A : Class) (_ : (Exists Class (fn (x : Class) => (In x A)))) ->
-    (Exists Class (fn (m : Class) => (And (In m A) (Pi (y : Class) (_ : (In y m)) -> (Not (In y A)))))))
+    (Exists Class (fn (m : Class) => (And (In m A) (no_common_member m A)))))
   := (fn (A : Class) (h : (Exists Class (fn (x : Class) => (In x A)))) =>
        (pst_dneg_elim
-         (Exists Class (fn (m : Class) => (And (In m A) (Pi (y : Class) (_ : (In y m)) -> (Not (In y A))))))
-         (fn (n : (Not (Exists Class (fn (m : Class) => (And (In m A) (Pi (y : Class) (_ : (In y m)) -> (Not (In y A)))))))) =>
+         (Exists Class (fn (m : Class) => (And (In m A) (no_common_member m A))))
+         (fn (n : (Not (Exists Class (fn (m : Class) => (And (In m A) (no_common_member m A)))))) =>
            (h False
              (fn (x : Class) (hx : (In x A)) =>
                (thm_membership_induction (fn (w : Class) => (Not (In w A)))
-                 (fn (v : Class) (hs : (Set v)) (ih : (Pi (y : Class) (_ : (In y v)) -> (Not (In y A)))) (e : (In v A)) =>
+                 (fn (v : Class) (hs : (Set v)) (ih : (no_common_member v A)) (e : (In v A)) =>
                    (n
-                     (ex_intro Class (fn (m : Class) => (And (In m A) (Pi (y : Class) (_ : (In y m)) -> (Not (In y A)))))
+                     (ex_intro Class (fn (m : Class) => (And (In m A) (no_common_member m A)))
                        v
-                       (typed (And (In v A) (Pi (y : Class) (_ : (In y v)) -> (Not (In y A)))) (e, ih)))))
+                       (typed (And (In v A) (no_common_member v A)) (e, ih)))))
                  x (thm_member_is_set x A hx) hx))))));
 
 term theorem thm_ordinals_transitive :
