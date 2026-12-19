@@ -26,6 +26,24 @@ class TestObtRun(unittest.TestCase):
     def test_hello(self):
         self.assertEqual(run("hello.obt", ""), (0, "Hello, World!\n", ""))
 
+    def test_hello_characters_have_8_bits(self):
+        # [WHY] the checker gives up on chr of a code above about 8; the program computes all of them
+        with open(os.path.join(REPO_DIR, "examples", "obt", "hello.obt"), encoding="utf-8") as file:
+            text = file.read()
+        codes = list(range(301))
+        listed = "(nil Nat)"
+        for code in reversed(codes):
+            listed = "(cons Nat %d %s)" % (code, listed)
+        self.assertEqual(text.count("(line (explode hello))"), 1)
+        text = text.replace("(line (explode hello))", "(line (explode (implode (chars %s))))" % listed)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "codes.obt")
+            with open(path, "w", encoding="utf-8") as file:
+                file.write(text)
+            res = subprocess.run(command(path), input=b"", capture_output=True, timeout=110, check=False)
+        self.assertEqual((res.returncode, res.stderr), (0, b""))
+        self.assertEqual(res.stdout, bytes(code % 256 for code in codes) + b"\n")
+
     def test_calculator_answers(self):
         rng = random.Random(1)
         numbers = [0, 1, 9, 10, 99, 2 ** 32 - 1, 2 ** 64 - 1] + [rng.randrange(10 ** rng.randrange(1, 30)) for _ in range(20)]
