@@ -6,6 +6,12 @@ A file that the checker rejects in any block is not extracted. `examples/obt/pro
 example; `tests/test_obt_extract.py` tests that, for every theorem `(Id A t v)` of it that the
 checker proves, the program gives `t` and `v` the same value.
 
+`./obelisk run FILE.obt` runs `main` of a checked file in the terminal (`obt_console.ML`): `(main input)`
+is the text that is printed, where `input` is the text that is typed, both lists of character codes.
+[WHY] An argument is computed when it is looked at, so the program prints as far as it can before it
+reads a line; the theory file needs no input and output. `examples/obt/hello.obt` and
+`examples/obt/calculator.obt` are examples (`tests/test_obt_run.py`).
+
 ## Translation
 
 - Every computation rule (the Computation sections of Type and Const blocks) is a clause of the

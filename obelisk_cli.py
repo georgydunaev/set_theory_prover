@@ -13,6 +13,7 @@ Subcommands:
   obelisk inspect <file.odl> <entry>
   obelisk extract <file.odl> <entry> [-o <output.sml>]
   obelisk extract <file.obt> [<name>] [-o <output.sml>]
+  obelisk run <file.obt>
   obelisk compile <file.odl> [<entry>] [--target sml|cakeml] [-o <out.sml|out.cml|executable>]
   obelisk check   <file_or_theorem>           [--stage nbg|mk|tarski] [--normalize]
   obelisk theorem <name>                      [--normalize] [--show-term] [--json]
@@ -771,7 +772,7 @@ def check_obt(abs_path: str, as_json: bool = False) -> int:
     return 1 if failed else 0
 
 
-def cmd_extract_obt(target: str, name: Optional[str], output: Optional[str]) -> int:
+def cmd_extract_obt(target: str, name: Optional[str], output: Optional[str], quiet: bool = False) -> int:
     """Write a theory file that the checker accepts as an SML program (program/obt/obt_extract.ML);
     with NAME, compute the closed term NAME with it and print the value."""
     abs_path = resolve_file_path(target)
@@ -813,12 +814,43 @@ def cmd_extract_obt(target: str, name: Optional[str], output: Optional[str]) -> 
     if rc != 0 or "OBT_EXTRACTED" not in lines:
         sys.stderr.write(f"obelisk extract: failed on '{abs_path}':\n{out}\n{err}\n")
         return 1
-    if output:
+    if output and not quiet:
         print(f"[PASS] wrote {out_path}")
     for line in lines:
         if line.startswith("OBT_VALUE="):
             print(line.split("=", 1)[1])
     return 0
+
+
+def cmd_run_obt(target: str) -> int:
+    """Run `main` of a theory file that the checker accepts, with the terminal as its input and output
+    (program/obt/obt_console.ML)."""
+    with tempfile.TemporaryDirectory() as tmp:
+        program = os.path.join(tmp, "program.sml")
+        rc = cmd_extract_obt(target, None, program, quiet=True)
+        if rc != 0:
+            return rc
+        with open(program, encoding="utf-8") as f:
+            if " s_main (args" not in f.read():
+                print(f"obelisk run: '{target}' has no function main with computation rules", file=sys.stderr)
+                return 1
+        script = os.path.join(tmp, "run.ML")
+        with open(script, "w", encoding="utf-8") as f:
+            f.write(f"""
+PolyML.print_depth 0;
+PolyML.use {sml_string(os.path.join(PROGRAM_DIR, "obt/obt_runtime.ML"))};
+PolyML.use {sml_string(os.path.join(PROGRAM_DIR, "obt/obt_console.ML"))};
+PolyML.use {sml_string(program)};
+val _ = ObtConsole.run Extracted.s_main
+  handle ObtRuntime.Stuck m =>
+    (TextIO.output (TextIO.stdErr, "obelisk run: the computation is stuck: " ^ m ^ "\\n"); OS.Process.exit OS.Process.failure);
+val _ = OS.Process.exit OS.Process.success;
+""")
+        try:
+            return subprocess.run([find_poly_binary(), "-q", "--error-exit", "--maxheap", "1500", "--script", script]).returncode
+        except KeyboardInterrupt:
+            print()
+            return 130
 
 
 def cmd_obt(source: str, target: str) -> int:
@@ -1254,6 +1286,9 @@ def build_arg_parser() -> argparse.ArgumentParser:
         if command == "interpret":
             entry_parser.add_argument("arguments", nargs="*", help="Decimal natural-number arguments")
 
+    p_run = sub.add_parser("run", help="Run main of a theory file (.obt) in the terminal")
+    p_run.add_argument("target", help="Path to the .obt file")
+
     p_compile = sub.add_parser("compile", help="Compile a .nbg, .obt, .odl, or .ML source file in Poly/ML")
     p_compile.add_argument("target", help="Path to .nbg, .obt, .odl, or .ML file")
     p_compile.add_argument("entry", nargs="?", help="ODL definition to compile; without it the whole module is compiled")
@@ -1388,6 +1423,8 @@ def main(argv: Optional[List[str]] = None) -> int:
             show_term=args.show_term,
             as_json=args.json,
         )
+    if args.subcommand == "run":
+        return cmd_run_obt(args.target)
     if args.subcommand == "extract" and args.target.endswith(".obt"):
         return cmd_extract_obt(args.target, args.entry, args.output)
     if args.subcommand in ("inspect", "interpret", "extract"):
