@@ -348,9 +348,7 @@ struct
       | [] => ""
 
   fun readFile (path : string) : string =
-    let val is = TextIO.openIn path
-    in TextIO.inputAll is before TextIO.closeIn is end
-    handle IO.Io _ => raise TermLayerError ("cannot read " ^ path)
+    TheorySource.read path handle IO.Io _ => raise TermLayerError ("cannot read " ^ path)
 
   (* What decl gives for each declaration of a file and of the files it uses, in order; theory and
      use are handled here, and a used file is read once. *)

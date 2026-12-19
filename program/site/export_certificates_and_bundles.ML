@@ -48,9 +48,9 @@ fun read_all_lines (path: string) : string list =
     loop []
   end;
 
-(* verified_theorems.ML loads these files; the bundle lists them before it. [WHY] It reads the records
-   from program/mktd3/theories/library.nbg when it is loaded, so the bundle needs those files beside it. *)
-val library_parts = ["mktd3/library/library_base.ML", "mktd3/theories/theory_reader.ML", "mktd3/theories/nbg_term_layer.ML"];
+(* verified_theorems.ML loads these files; the bundle lists them before it. *)
+val theory_source = "mktd3/theories/theory_source.ML";
+val library_parts = ["mktd3/library/library_base.ML", "mktd3/theories/theory_reader.ML", theory_source, "mktd3/theories/nbg_term_layer.ML"];
 fun with_library_parts (modules: string list) : string list =
   List.concat (List.map (fn m =>
     if m = "mktd3/library/verified_theorems.ML" then library_parts @ [m] else [m]) modules);
@@ -116,6 +116,28 @@ fun filter_module_lines (lines: string list) : string list =
     not (String.isSubstring library_use_tag line) andalso
     not (String.isSubstring os_exit_tag line)
   ) lines;
+
+(* [WHY] (#8438) verified_theorems.ML reads the records from the .nbg files when it is loaded. The bundle has
+   their texts in it, so it loads in an empty folder: this structure stands there for theory_source.ML. *)
+fun embedded_theory_source () : string list =
+  let
+    val folder = "mktd3/theories/"
+    val dir = OS.FileSys.openDir folder
+    fun names acc = case OS.FileSys.readDir dir of NONE => acc | SOME f => names (f :: acc)
+    val files = List.filter (String.isSuffix ".nbg") (names [])
+    val _ = OS.FileSys.closeDir dir
+    (* the folder lists its files in no fixed order *)
+    fun insert (x : string, []) = [x]
+      | insert (x, y :: ys) = if x < y then x :: y :: ys else y :: insert (x, ys)
+    fun text f =
+      "    (\"" ^ f ^ "\", String.concat [\n" ^
+      String.concatWith ",\n" (List.map (fn l => "      \"" ^ String.toString l ^ "\"") (read_all_lines (folder ^ f))) ^ "])"
+  in
+    ["structure TheorySource =\nstruct\n  val library : string = \"library.nbg\"\n  val files : (string * string) list = [\n",
+     String.concatWith ",\n" (List.map text (List.foldl insert [] files)),
+     "]\n  fun read (path : string) : string =\n    case List.find (fn (f, _) => f = path) files of\n" ^
+     "        SOME (_, text) => text\n      | NONE => raise Fail (\"not in the bundle: \" ^ path)\nend;\n"]
+  end;
 
 (* Share the checked report renderer; do not duplicate provenance claims. *)
 val render_recursion_theorem_cert_json = CertificateExporter.renderRecursionTheoremCertJson;
@@ -221,7 +243,7 @@ fun render_unfolded_sml_bundle () : string =
     val module_blocks =
       List.map (fn rel_path =>
         let
-          val raw_lines = read_all_lines rel_path
+          val raw_lines = if rel_path = theory_source then embedded_theory_source () else read_all_lines rel_path
           val clean_lines = filter_module_lines raw_lines
         in
           "(*** BEGIN MODULE: " ^ rel_path ^ " ***)\n" ^

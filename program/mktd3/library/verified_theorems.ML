@@ -37,6 +37,7 @@ fun mktd3Path (dir : string) (file : string) : string =
   | NONE => raise Fail ("file not found: mktd3/" ^ dir ^ "/" ^ file);
 val _ = use (mktd3Path "library" "library_base.ML");
 val _ = use (mktd3Path "theories" "theory_reader.ML");
+val _ = use (mktd3Path "theories" "theory_source.ML");
 val _ = use (mktd3Path "theories" "nbg_term_layer.ML");
 
 structure VerifiedTheorems =
@@ -44,7 +45,7 @@ struct
   open LibraryBase
 
   (* The entries of the library: sections and theorems, in the order of checking. *)
-  val libraryEntries : NbgTermLayer.Entry list = NbgTermLayer.readEntries (mktd3Path "theories" "library.nbg")
+  val libraryEntries : NbgTermLayer.Entry list = NbgTermLayer.readEntries TheorySource.library
   (* every abbreviation of the library is of the kind it is declared (decision mktd3/no-repetition) *)
   val _ = NbgTermLayer.checkAbbreviations globalTheoremContext libraryEntries
 

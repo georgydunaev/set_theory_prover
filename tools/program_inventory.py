@@ -79,6 +79,7 @@ ROLES = {
     "bridge/variant_bridge.ML": ("front end", "translation between MKTD1 and MKTD3 displays (moves no proofs)"),
     "mktd3/odl/dependent_lexer.ML": ("front end", "ODL lexer"),
     "mktd3/theories/theory_reader.ML": ("front end", "reader of MKTD3 terms: the exported theory text and the .nbg term layer"),
+    "mktd3/theories/theory_source.ML": ("front end", "gives the texts of the .nbg files; the SML bundle has the texts in it instead"),
     "mktd3/theories/nbg_term_layer.ML": ("front end", "reads the .nbg files of the MKTD3 library: abbreviations, sections, theorems, proofs by search"),
     "shared/libs/repetitions.ML": ("generator", "the repeated patterns of a theory, for a view of its terms (tools/repetitions.py)"),
     "mktd3/theories/nbg_repetitions.ML": ("generator", "the repeated patterns and proof fragments of the MKTD3 .nbg library (tools/repetitions.py)"),

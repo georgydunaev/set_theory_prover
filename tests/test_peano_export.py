@@ -53,9 +53,14 @@ class PeanoExportTests(unittest.TestCase):
             self.assertNotIn(field, self.report)
 
     def test_downloadable_bundle_compiles_and_checks(self):
+        """In a folder with nothing else, and without the files of this repository (#8438)."""
+        bundle = (self.output / "export/obelisk_unfolded.ML").read_text()
+        self.assertNotIn('mktd3Path "', bundle)   # the only way to the files of the repository
+        empty = self.output / "empty"
+        empty.mkdir()
         result = subprocess.run(
             ["poly", "-q", "--maxheap", "2000", "--use", str(self.output / "export/obelisk_unfolded.ML")],
-            cwd=ROOT / "program", stdin=subprocess.DEVNULL,
+            cwd=empty, stdin=subprocess.DEVNULL,
             capture_output=True, text=True, timeout=90)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("[ObeliskMonolithicMain] Verified", result.stdout)
