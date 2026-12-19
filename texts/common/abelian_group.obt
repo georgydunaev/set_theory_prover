@@ -176,3 +176,65 @@ Schema group_neg_neg_sum (G : AbelianGroup)
             (eq_trans (el G) (gadd G x (gadd G y (gneg G y))) (gadd G (gadd G x y) (gneg G y)) (gadd G (gneg G y) (gadd G x y))
               (eq_sym (el G) (gadd G (gadd G x y) (gneg G y)) (gadd G x (gadd G y (gneg G y))) (gassoc G x y (gneg G y)))
               (gcomm G (gadd G x y) (gneg G y)))))))) ;
+
+# ---- sums, differences and additive maps ----
+
+# x + 0 = x and x + -x = 0
+Schema group_zero_right (G : AbelianGroup) (x : (el G))
+    : (Id (el G) (gadd G x (gzero G)) x) :=
+  (eq_trans (el G) (gadd G x (gzero G)) (gadd G (gzero G) x) x
+    (gcomm G x (gzero G))
+    (gzero_left G x)) ;
+
+Schema group_neg_right (G : AbelianGroup) (x : (el G))
+    : (Id (el G) (gadd G x (gneg G x)) (gzero G)) :=
+  (eq_trans (el G) (gadd G x (gneg G x)) (gadd G (gneg G x) x) (gzero G)
+    (gcomm G x (gneg G x))
+    (gneg_left G x)) ;
+
+# (x + y) + (-x + -y) = 0, and -(x + y) = -x + -y
+Schema group_sum_neg (G : AbelianGroup) (x : (el G)) (y : (el G))
+    : (Id (el G) (gadd G (gadd G x y) (gadd G (gneg G x) (gneg G y))) (gzero G)) :=
+  (eq_trans (el G) (gadd G (gadd G x y) (gadd G (gneg G x) (gneg G y))) (gadd G (gadd G x (gneg G x)) (gadd G y (gneg G y))) (gzero G)
+    (group_medial G x y (gneg G x) (gneg G y))
+    (eq_trans (el G) (gadd G (gadd G x (gneg G x)) (gadd G y (gneg G y))) (gadd G (gzero G) (gzero G)) (gzero G)
+      (group_add_eq G (gadd G x (gneg G x)) (gzero G) (gadd G y (gneg G y)) (gzero G) (group_neg_right G x) (group_neg_right G y))
+      (gzero_left G (gzero G)))) ;
+
+Schema group_neg_add (G : AbelianGroup) (x : (el G)) (y : (el G))
+    : (Id (el G) (gneg G (gadd G x y)) (gadd G (gneg G x) (gneg G y))) :=
+  (group_cancel G (gadd G x y) (gneg G (gadd G x y)) (gadd G (gneg G x) (gneg G y))
+    (eq_trans (el G) (gadd G (gadd G x y) (gneg G (gadd G x y))) (gzero G) (gadd G (gadd G x y) (gadd G (gneg G x) (gneg G y))) (group_neg_right G (gadd G x y))
+      (eq_sym (el G) (gadd G (gadd G x y) (gadd G (gneg G x) (gneg G y))) (gzero G) (group_sum_neg G x y)))) ;
+
+# An additive map keeps 0, negatives and differences.
+Schema group_hom_zero (G : AbelianGroup) (H : AbelianGroup) (f(x : (el G)) : (el H))
+    (f_add(x : (el G)) (y : (el G)) : (Id (el H) (f (gadd G x y)) (gadd H (f x) (f y))))
+    : (Id (el H) (f (gzero G)) (gzero H)) :=
+  (group_cancel H (f (gzero G)) (f (gzero G)) (gzero H)
+    (eq_trans (el H) (gadd H (f (gzero G)) (f (gzero G))) (f (gadd G (gzero G) (gzero G))) (gadd H (f (gzero G)) (gzero H))
+      (eq_sym (el H) (f (gadd G (gzero G) (gzero G))) (gadd H (f (gzero G)) (f (gzero G))) (f_add (gzero G) (gzero G)))
+      (eq_trans (el H) (f (gadd G (gzero G) (gzero G))) (f (gzero G)) (gadd H (f (gzero G)) (gzero H))
+        (eq_map (el G) (el H) f (gadd G (gzero G) (gzero G)) (gzero G) (gzero_left G (gzero G)))
+        (eq_sym (el H) (gadd H (f (gzero G)) (gzero H)) (f (gzero G)) (group_zero_right H (f (gzero G))))))) ;
+
+Schema group_hom_neg (G : AbelianGroup) (H : AbelianGroup) (f(x : (el G)) : (el H))
+    (f_add(x : (el G)) (y : (el G)) : (Id (el H) (f (gadd G x y)) (gadd H (f x) (f y))))
+    (x : (el G))
+    : (Id (el H) (f (gneg G x)) (gneg H (f x))) :=
+  (group_cancel H (f x) (f (gneg G x)) (gneg H (f x))
+    (eq_trans (el H) (gadd H (f x) (f (gneg G x))) (f (gadd G x (gneg G x))) (gadd H (f x) (gneg H (f x)))
+      (eq_sym (el H) (f (gadd G x (gneg G x))) (gadd H (f x) (f (gneg G x))) (f_add x (gneg G x)))
+      (eq_trans (el H) (f (gadd G x (gneg G x))) (f (gzero G)) (gadd H (f x) (gneg H (f x)))
+        (eq_map (el G) (el H) f (gadd G x (gneg G x)) (gzero G) (group_neg_right G x))
+        (eq_trans (el H) (f (gzero G)) (gzero H) (gadd H (f x) (gneg H (f x)))
+          (group_hom_zero G H f f_add)
+          (eq_sym (el H) (gadd H (f x) (gneg H (f x))) (gzero H) (group_neg_right H (f x))))))) ;
+
+Schema group_hom_sub (G : AbelianGroup) (H : AbelianGroup) (f(x : (el G)) : (el H))
+    (f_add(x : (el G)) (y : (el G)) : (Id (el H) (f (gadd G x y)) (gadd H (f x) (f y))))
+    (x : (el G)) (y : (el G))
+    : (Id (el H) (f (gadd G x (gneg G y))) (gadd H (f x) (gneg H (f y)))) :=
+  (eq_trans (el H) (f (gadd G x (gneg G y))) (gadd H (f x) (f (gneg G y))) (gadd H (f x) (gneg H (f y)))
+    (f_add x (gneg G y))
+    (eq_map (el H) (el H) (u. (gadd H (f x) u)) (f (gneg G y)) (gneg H (f y)) (group_hom_neg G H f f_add y))) ;
