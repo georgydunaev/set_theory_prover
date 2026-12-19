@@ -36,6 +36,7 @@ import tempfile
 import time
 from typing import Dict, List, Optional, Tuple
 
+from tools import theory_files
 from tools.sml_utils import sml_string
 
 
@@ -387,13 +388,13 @@ def build_nbg_load_preamble() -> str:
     return "\n".join(lines)
 
 
-def run_polyml(sml_code: str, timeout: int = 20) -> Tuple[int, str, str]:
+def run_polyml(sml_code: str, timeout: int = 20, heap: int = 1500) -> Tuple[int, str, str]:
     marker = "OBELISK_RUN_COMPLETE_" + secrets.token_hex(16)
     full_script = sml_code + f'\nval _ = print "\\n{marker}\\n";\nval _ = OS.Process.exit OS.Process.success;\n'
     try:
         poly_bin = find_poly_binary()
         proc = subprocess.run(
-            [poly_bin, "-q", "--error-exit", "--maxheap", "1500"],
+            [poly_bin, "-q", "--error-exit", "--maxheap", str(heap)],
             input=full_script,
             text=True,
             capture_output=True,
@@ -726,23 +727,28 @@ def cmd_strict(names) -> int:
     return worst
 
 
-def obt_verdicts(abs_path: str, timeout: int = 110) -> Optional[List[dict]]:
-    """The verdict on each block of a theory file (program/obt/obt_checker.ML); None if the check did not end."""
-    rc, out, err = run_polyml(f"""
-    PolyML.use {sml_string(os.path.join(PROGRAM_DIR, "obt/obt_checker.ML"))};
-    val verdicts =
-      let val file = TextIO.openIn {sml_string(abs_path)}
-          val text = TextIO.inputAll file
-          val _ = TextIO.closeIn file
-      in ObtChecker.checkBlocks (ObtChecker.read text) end
-      handle ObtChecker.ObtError m => [{{ block = "file", part = "syntax", kind = "file", problem = SOME m }}];
-    val _ = List.app (fn {{ block, part, kind, problem }} =>
-      print ("OBT_VERDICT=" ^ String.toString (kind ^ "|" ^ block ^ "|" ^ part ^ "|" ^ getOpt (problem, "")) ^ "\\n")) verdicts;
-    print "OBT_DONE\\n";
-    """, timeout=timeout)
+def obt_check(texts: List[str], timeout: int, heap: int = 1500) -> Optional[List[dict]]:
+    """The verdicts of program/obt/obt_files.ML on the last of the texts, after those it uses; None if the check did not end."""
+    with tempfile.TemporaryDirectory() as tmp:
+        paths = []
+        for i, text in enumerate(texts):
+            paths.append(os.path.join(tmp, f"{i}.obt"))
+            with open(paths[-1], "w", encoding="utf-8") as f:
+                f.write(text)
+        rc, out, err = run_polyml(f"""
+        PolyML.use {sml_string(os.path.join(PROGRAM_DIR, "obt/obt_checker.ML"))};
+        PolyML.use {sml_string(os.path.join(PROGRAM_DIR, "obt/obt_files.ML"))};
+        val verdicts =
+          let fun text path = let val file = TextIO.openIn path in TextIO.inputAll file before TextIO.closeIn file end
+          in ObtFiles.check (List.map text [{", ".join(sml_string(p) for p in paths[:-1])}], text {sml_string(paths[-1])}) end
+          handle ObtChecker.ObtError m => [{{ block = "file", part = "syntax", kind = "file", problem = SOME m }}];
+        val _ = List.app (fn {{ block, part, kind, problem }} =>
+          print ("OBT_VERDICT=" ^ String.toString (kind ^ "|" ^ block ^ "|" ^ part ^ "|" ^ getOpt (problem, "")) ^ "\\n")) verdicts;
+        print "OBT_DONE\\n";
+        """, timeout=timeout, heap=heap)
     lines = out.splitlines()
     if rc != 0 or "OBT_DONE" not in lines:
-        sys.stderr.write(f"[COMPILE ERROR] Failed to check '{abs_path}':\n{out}\n{err}\n")
+        sys.stderr.write(f"[COMPILE ERROR] the check did not end:\n{out[-3000:]}\n{err}\n")
         return None
     blocks = []
     for line in lines:
@@ -750,6 +756,36 @@ def obt_verdicts(abs_path: str, timeout: int = 110) -> Optional[List[dict]]:
             kind, block, part, problem = line.split("=", 1)[1].split("|", 3)
             blocks.append({"block": block, "part": part, "kind": kind, "problem": problem or None})
     return blocks
+
+
+def obt_verdicts(abs_path: str, timeout: int = 110, heap: int = 1500, fresh: bool = False,
+                 files: Optional[theory_files.Files] = None, recheck: bool = True) -> Optional[List[dict]]:
+    """The verdict on each block of a theory file; None if a check did not end. The files it uses are
+    checked first, unless their verdicts are remembered; `recheck`: the file itself is checked in any case;
+    `fresh`: only the verdicts that `files` has seen checked count."""
+    files = files or theory_files.Files()
+
+    def refused(message):
+        return [{"block": "file", "part": "use", "kind": "file", "problem": message}]
+    try:
+        order = files.closure(abs_path)
+        for path in order:
+            key = files.key(path)
+            again = key not in files.checked if fresh else recheck and path == order[-1]
+            blocks = None if again else theory_files.remembered(key)
+            if blocks is None:
+                blocks = obt_check([files.texts[p] for p in files.closure(path)], timeout, heap)
+                if blocks is None:
+                    sys.stderr.write(f"'{path}' was not checked\n")
+                    return None
+                theory_files.remember(key, blocks)
+                files.checked.add(key)
+            failed = [b for b in blocks if b["problem"]]
+            if failed and path != order[-1]:
+                return refused(f"it uses {os.path.relpath(path, os.path.dirname(order[-1]))}, where {failed[0]['block']} is rejected: {failed[0]['problem']}")
+        return blocks
+    except theory_files.UseError as e:
+        return refused(str(e))
 
 
 def check_obt(abs_path: str, as_json: bool = False) -> int:
@@ -790,15 +826,16 @@ def cmd_extract_obt(target: str, name: Optional[str], output: Optional[str], qui
         print(f"obelisk extract: the checker rejects {len(failed)} blocks of '{abs_path}'; nothing is extracted", file=sys.stderr)
         return 1
     out_path = os.path.abspath(output) if output else os.path.join(tempfile.mkdtemp(), "extracted.sml")
+    files = theory_files.Files()
+    texts = ", ".join(sml_string(files.texts[p]) for p in files.closure(abs_path))
     terms = f'[({sml_string(name)}, ObtChecker.Sym ({sml_string(name)}, []))]' if name else "[]"
     rc, out, err = run_polyml(f"""
     PolyML.use {sml_string(os.path.join(PROGRAM_DIR, "obt/obt_checker.ML"))};
+    PolyML.use {sml_string(os.path.join(PROGRAM_DIR, "obt/obt_files.ML"))};
     PolyML.use {sml_string(os.path.join(PROGRAM_DIR, "obt/obt_runtime.ML"))};
     PolyML.use {sml_string(os.path.join(PROGRAM_DIR, "obt/obt_extract.ML"))};
     val _ =
-      let val file = TextIO.openIn {sml_string(abs_path)}
-          val text = TextIO.inputAll file before TextIO.closeIn file
-          val code = ObtExtract.program "Extracted" (ObtChecker.read text) {terms}
+      let val code = ObtExtract.program "Extracted" (List.concat (ObtFiles.readAll [{texts}])) {terms}
           val out = TextIO.openOut {sml_string(out_path)}
       in TextIO.output (out, code); TextIO.closeOut out; print "OBT_EXTRACTED\\n" end
       handle ObtExtract.ExtractError m => print ("OBT_EXTRACT_ERROR=" ^ m ^ "\\n");

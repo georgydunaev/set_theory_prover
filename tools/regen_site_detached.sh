@@ -344,6 +344,9 @@ echo "[$(date +%H:%M:%S)] PUBLISHED ${SHORT}:$(committed)"
 status "RUNNING gate (${MODE}) on ${SHORT}; published:$(committed)"
 run_gate
 exec 8>&-
+# [WHY] (operator, 2026-12-19) the large texts (texts/) are outside the gate and checked completely
+# at least once a week, detached: they neither delay nor fail this run.
+[ ! -d "${S}/texts" ] || python3 "${S}/tools/check_texts.py" --detach --if-older 6
 # [WHY] The certificate certifies the gate that just ran; it is a separate commit because the
 # pages were published before the gate.
 if [ -n "${GATE_OK}" ] && [ -n "${EXPORT_ENV}" ]; then

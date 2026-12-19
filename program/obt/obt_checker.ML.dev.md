@@ -8,7 +8,7 @@ file: `./obelisk obt FILE.nbg -o FILE.obt` (`program/mktd3/theories/nbg_to_obt.M
 ## Grammar
 
 ```
-file     ::= { type | const | axiom | schema | theorem | abbrev }
+file     ::= { "use" STRING ";" } { type | const | axiom | schema | theorem | abbrev }
 type     ::= "Type" NAME { premise } { SECTION { rule } } "End" ";"
 SECTION  ::= "Formation" | "Introduction" | "Elimination" | "Computation" | "Uniqueness"
 rule     ::= [ premise { premise } "|-" ] term [ "=COMP=" term ] ":" term ";"
@@ -28,6 +28,13 @@ argument ::= term | "(" NAME "." { NAME "." } term ")"
 `W` and `M` (well-founded trees, and possibly infinite ones) are written with `|` and no other mark: an element of
 `(W (x : A) | (B x))` is no pair, as one of `(Sigma (x : A) * (B x))` is. Each `x` is a constructor, and `(B x)` says how
 many subtrees it has. There are no rules of `M` yet.
+
+`use "FILE.obt";` stands alone on a line, before the first block; the path starts at the directory of the file
+(`tools/theory_files.py`). The checker itself reads one text without such lines; `obt_files.ML` gives it the used files:
+their rules and definitions, and the statements of their theorems as axioms. Each used file is checked on its own
+first, and a file that uses a rejected one is refused. So a proof is checked once, and the output calls nothing of a used
+file an axiom or a theorem: it lists the blocks of the file itself. Verdicts of used files are kept in `build/obt_verdicts/`
+under a hash of the checker and of all texts read.
 
 `#` starts a comment. The only names with a fixed meaning: `type` in `A : type`, which says
 that `A` is a type and is not a term; the number `2` is `(succ (succ 0))`, and

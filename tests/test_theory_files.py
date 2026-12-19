@@ -1,0 +1,143 @@
+#!/usr/bin/env python3
+"""Theory files that use others: tools/theory_files.py, program/obt/obt_files.ML and the commands."""
+
+import contextlib
+import io
+import os
+import sys
+import tempfile
+import unittest
+from unittest import mock
+
+REPO_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, REPO_DIR)
+import obelisk_cli as cli  # noqa: E402
+from tools import theory_files  # noqa: E402
+
+NAT = """
+Type Nat Formation Nat : type ; Introduction 0 : Nat ; (n : Nat) |- (succ n) : Nat ; End ;
+Type Id (A : type)
+  Formation (x : A) (y : A) |- (Id A x y) : type ;
+  Introduction (x : A) |- (refl x) : (Id A x x) ;
+End ;
+Type Pi (A : type) (B(x : A) : type)
+  Formation (Pi (x : A) -> (B x)) : type ;
+  Introduction (b(x : A) : (B x)) |- (fn (x : A) => (b x)) : (Pi (x : A) -> (B x)) ;
+  Elimination (f : (Pi (x : A) -> (B x))) (a : A) |- (f a) : (B a) ;
+End ;
+Const double (n : Nat) |- (double n) : Nat ;
+  Computation (double 0) =COMP= 0 : Nat ; (n : Nat) |- (double (succ n)) =COMP= (succ (succ (double n))) : Nat ;
+End ;
+"""
+FILES = {
+    "nat.obt": NAT,
+    "left.obt": 'use "nat.obt";\nThm same : (Pi (x : Nat) -> (Id Nat x x)) := (fn (x : Nat) => (refl x)) ;\n'
+                "abbrevPrf zero : (Id Nat 0 0) := (refl 0) ;\n",
+    "right.obt": '# a comment first\nuse "nat.obt";  # and one here\nSchema self (A : type) (x : A) : (Id A x x) := (refl x) ;\n',
+    # nat.obt is reached twice; a theorem is applied, a schema is cited, a definition of a used file computes
+    "both.obt": 'use "left.obt";\nuse "right.obt";\nThm a : (Id Nat 2 2) := (same 2) ;\nThm b : (Id Nat 1 1) := (self Nat 1) ;\n'
+                "Thm c : (Id Nat (double 2) 4) := (refl 4) ;\nThm d : (Id Nat 0 0) := zero ;\n",
+    "wrong_use.obt": 'use "left.obt";\nThm a : (Id Nat 1 2) := (same 1) ;\n',
+    "opaque.obt": 'use "nat.obt";\nThm two : Nat := 2 ;\n',
+    # a theorem is its statement, in its own file as in another one
+    "opens.obt": 'use "opaque.obt";\nThm a : (Id Nat two 2) := (refl 2) ;\n',
+    "false.obt": 'use "nat.obt";\nThm bad : (Id Nat 0 1) := (refl 0) ;\n',
+    "uses_false.obt": 'use "false.obt";\nThm worse : (Id Nat 0 1) := bad ;\n',
+    "cycle_a.obt": 'use "cycle_b.obt";\n',
+    "cycle_b.obt": 'use "cycle_a.obt";\n',
+    "missing.obt": 'use "no_such_file.obt";\n',
+    "late.obt": NAT + 'use "left.obt";\n',
+    "twice.obt": 'use "left.obt";\nThm same : Nat := 0 ;\n',
+    "left_again.obt": 'use "nat.obt";\nThm same : Nat := 0 ;\n',
+    "clash.obt": 'use "left.obt";\nuse "left_again.obt";\nThm a : Nat := same ;\n',
+    "left_const.obt": 'use "nat.obt";\nConst k k : Nat ; End ;\n',
+    "right_const.obt": 'use "nat.obt";\nConst k k : (Id Nat 0 0) ; End ;\n',
+    "const_clash.obt": 'use "left_const.obt";\nuse "right_const.obt";\nThm a : Nat := k ;\n',
+    "program.obt": 'use "nat.obt";\nConst answer answer : Nat ; Computation answer =COMP= (double 3) : Nat ; End ;\n',
+}
+
+
+class TestTheoryFiles(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        tmp = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(tmp.cleanup)
+        cls.dir = tmp.name
+        for name, text in FILES.items():
+            with open(os.path.join(cls.dir, name), "w", encoding="utf-8") as f:
+                f.write(text)
+
+    def setUp(self):
+        store = tempfile.TemporaryDirectory()
+        self.addCleanup(store.cleanup)
+        patch = mock.patch.object(theory_files, "STORE", store.name)
+        patch.start()
+        self.addCleanup(patch.stop)
+
+    def path(self, name):
+        return os.path.join(self.dir, name)
+
+    def verdicts(self, name, **options):
+        blocks = cli.obt_verdicts(self.path(name), **options)
+        self.assertIsNotNone(blocks)
+        return blocks
+
+    def problems(self, name):
+        return [b["problem"] for b in self.verdicts(name) if b["problem"]]
+
+    def test_a_file_cites_the_files_it_uses(self):
+        blocks = self.verdicts("both.obt")
+        self.assertEqual([(b["block"], b["kind"], b["problem"]) for b in blocks],
+                         [(n, "theorem", None) for n in "abcd"])  # only its own blocks
+
+    def test_rejected(self):
+        for name, words in {
+                "wrong_use.obt": "is not", "opens.obt": "is not", "uses_false.obt": "where bad is rejected",
+                "cycle_a.obt": "files use each other", "missing.obt": "No such file",
+                "late.obt": "before the first block", "twice.obt": "declared twice",
+                "clash.obt": "declared twice",
+                "const_clash.obt": "do not fit together"}.items():
+            with self.subTest(name):
+                problems = self.problems(name)
+                self.assertEqual(len(problems), 1, problems)
+                self.assertIn(words, problems[0])
+
+    def test_a_used_file_is_checked_once_until_a_text_changes(self):
+        checked = []
+        check = cli.obt_check
+
+        def counted(texts, *rest, **options):
+            checked.append(texts[-1])
+            return check(texts, *rest, **options)
+        with mock.patch.object(cli, "obt_check", counted):
+            self.verdicts("both.obt")
+            self.assertEqual(len(checked), 4)
+            checked.clear()
+            self.verdicts("both.obt")
+            self.assertEqual(len(checked), 1)
+            checked.clear()
+            self.verdicts("both.obt", recheck=False)
+            self.assertEqual(len(checked), 0)
+            files = theory_files.Files()
+            self.verdicts("both.obt", fresh=True, files=files)
+            self.verdicts("right.obt", fresh=True, files=files)
+            self.assertEqual(len(checked), 4)
+            checked.clear()
+            try:
+                with open(self.path("nat.obt"), "a", encoding="utf-8") as f:
+                    f.write("Thm one : Nat := 1 ;\n")
+                self.verdicts("both.obt")
+            finally:
+                with open(self.path("nat.obt"), "w", encoding="utf-8") as f:
+                    f.write(NAT)
+            self.assertEqual(len(checked), 4)  # every file stands on nat.obt
+
+    def test_extract(self):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(cli.main(["extract", self.path("program.obt"), "answer"]), 0)
+        self.assertIn("answer = 6", out.getvalue())
+
+
+if __name__ == "__main__":
+    unittest.main()

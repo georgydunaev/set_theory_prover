@@ -562,7 +562,8 @@ struct
   (* kind: "rule" (assumed) or "theorem" (proved from the rules above it) *)
   type Verdict = { block : string, part : string, kind : string, problem : string option }
 
-  fun checkBlocks (blocks : Block list) : Verdict list =
+  (* what the blocks add to a theory, and the verdicts on them *)
+  fun checkFrom (theory : Theory) (blocks : Block list) : Theory * Verdict list =
     let
       fun attempt f theory = (steps := 0; (f theory, NONE)) handle ObtError m => (theory, SOME m)
       fun block (TypeBlock (name, sections), (theory, out)) =
@@ -673,7 +674,10 @@ struct
                  { typings = typings, equations = equations, sorts = sorts, inclusions = inclusions, theorems = (name, st) :: theorems })
               val (theory', problem) = attempt add theory
             in (theory', { block = name, part = part, kind = kind, problem = problem } :: out) end
-    in List.rev (#2 (List.foldl block (empty, []) blocks)) end
+      val (theory', verdicts) = List.foldl block (theory, []) blocks
+    in (theory', List.rev verdicts) end
+
+  fun checkBlocks (blocks : Block list) : Verdict list = #2 (checkFrom empty blocks)
 
   (* ---- reader ---- *)
 
@@ -708,7 +712,8 @@ struct
      theorems: names that take no arguments of their own, so (name a) applies a function. *)
   type Names = { vars : string list, metas : (string * int) list, theorems : string list }
 
-  fun read (text : string) : Block list =
+  (* cited: the theorems of the files that this one uses *)
+  fun readAfter (cited : string list) (text : string) : Block list =
     let
       val toks = ref (tokenize text)
       fun peek () = case !toks of (t, _) :: _ => SOME t | [] => NONE
@@ -966,5 +971,7 @@ struct
                   val _ = mark ";"
                 in b :: blocks (n :: theorems) end
           | _ => fail "Type, Const, Axm, Schema, Thm or an abbreviation"
-    in blocks [] end
+    in blocks cited end
+
+  fun read (text : string) : Block list = readAfter [] text
 end;
