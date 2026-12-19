@@ -25,14 +25,14 @@ REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 P="${REPO}/program"
 H="${REPO}/build/heap"
 mkdir -p "${H}"
-GENERATORS='^program/(nbgt|base|mktd1|mktd2|mktd3|zfct|rocq|lean|obt)/site/[A-Za-z][A-Za-z0-9_]*\.ML$'
+GENERATORS='^program/(nbgt|base|mktd1|mktd2|mktd3|zfct|rocq|lean|hott|antt|obt)/site/[A-Za-z][A-Za-z0-9_]*\.ML$'
 
 # [WHY] 2026-12-08: the site export also loads from this heap, so everything the library load
 # reads is fingerprinted: the .ML sources, the entry order files program/mktd1/library/*.txt
 # (mktd1/library/entries.ML), and the environment variables that change what is loaded.
 # [WHY] 2026-12-14: the load itself writes these ignored files. Counted in the fingerprint, they made
 # the first state saved in a fresh clone stale at once.
-WRITTEN_BY_LOAD='^program/(tmp/.*|tmpTEST)\.ML$'
+WRITTEN_BY_LOAD='^program/tmp/.*\.ML$'
 fingerprint() {
   (cd "${REPO}" && { find program -name '*.ML' -type f; find program/mktd1/library -name '*.txt' -type f; } \
      | LC_ALL=C sort | grep -Ev "${GENERATORS}" | grep -Ev "${WRITTEN_BY_LOAD}" | xargs sha256sum
