@@ -8,76 +8,64 @@
 use "../common/abelian_group.obt";
 
 # ((a + b) - c) + ((a + c) - b) = a + a
-Schema christoffel_sum (R : type) (add(x : R) (y : R) : R) (zero : R) (neg(x : R) : R)
-    (comm(x : R) (y : R) : (Id R (add x y) (add y x)))
-    (assoc(x : R) (y : R) (z : R) : (Id R (add (add x y) z) (add x (add y z))))
-    (zero_left(x : R) : (Id R (add zero x) x))
-    (neg_left(x : R) : (Id R (add (neg x) x) zero))
-    (a : R) (b : R) (c : R)
-    : (Id R (add (add (add a b) (neg c)) (add (add a c) (neg b))) (add a a)) :=
-  (eq_trans R (add (add (add a b) (neg c)) (add (add a c) (neg b))) (add (add (add a b) (add a c)) (add (neg c) (neg b))) (add a a)
-    (add_medial R add comm assoc (add a b) (neg c) (add a c) (neg b))
-    (eq_trans R (add (add (add a b) (add a c)) (add (neg c) (neg b))) (add (add (add a a) (add b c)) (add (neg c) (neg b))) (add a a)
-      (eq_map R R (u. (add u (add (neg c) (neg b)))) (add (add a b) (add a c)) (add (add a a) (add b c)) (add_medial R add comm assoc a b a c))
-      (eq_trans R (add (add (add a a) (add b c)) (add (neg c) (neg b))) (add (add a a) (add (add b c) (add (neg c) (neg b)))) (add a a)
-        (assoc (add a a) (add b c) (add (neg c) (neg b)))
-        (eq_trans R (add (add a a) (add (add b c) (add (neg c) (neg b)))) (add (add a a) zero) (add a a)
-          (eq_map R R (u. (add (add a a) u)) (add (add b c) (add (neg c) (neg b))) zero
-        (eq_trans R (add (add b c) (add (neg c) (neg b))) (add (add b c) (add (neg b) (neg c))) zero
-          (eq_map R R (u. (add (add b c) u)) (add (neg c) (neg b)) (add (neg b) (neg c)) (comm (neg c) (neg b)))
-          (eq_trans R (add (add b c) (add (neg b) (neg c))) (add (add b (neg b)) (add c (neg c))) zero
-            (add_medial R add comm assoc b c (neg b) (neg c))
-            (eq_trans R (add (add b (neg b)) (add c (neg c))) (add zero zero) zero
-              (eq_map2 R R R add (add b (neg b)) zero (add c (neg c)) zero (eq_trans R (add b (neg b)) (add (neg b) b) zero (comm b (neg b)) (neg_left b)) (eq_trans R (add c (neg c)) (add (neg c) c) zero (comm c (neg c)) (neg_left c)))
-              (zero_left zero)))))
-          (eq_trans R (add (add a a) zero) (add zero (add a a)) (add a a)
-            (comm (add a a) zero)
-            (zero_left (add a a))))))) ;
+Schema christoffel_sum (R : AbelianGroup)
+    (a : (el R)) (b : (el R)) (c : (el R))
+    : (Id (el R) (gadd R (gadd R (gadd R a b) (gneg R c)) (gadd R (gadd R a c) (gneg R b))) (gadd R a a)) :=
+  (eq_trans (el R) (gadd R (gadd R (gadd R a b) (gneg R c)) (gadd R (gadd R a c) (gneg R b))) (gadd R (gadd R (gadd R a b) (gadd R a c)) (gadd R (gneg R c) (gneg R b))) (gadd R a a)
+    (group_medial R (gadd R a b) (gneg R c) (gadd R a c) (gneg R b))
+    (eq_trans (el R) (gadd R (gadd R (gadd R a b) (gadd R a c)) (gadd R (gneg R c) (gneg R b))) (gadd R (gadd R (gadd R a a) (gadd R b c)) (gadd R (gneg R c) (gneg R b))) (gadd R a a)
+      (eq_map (el R) (el R) (u. (gadd R u (gadd R (gneg R c) (gneg R b)))) (gadd R (gadd R a b) (gadd R a c)) (gadd R (gadd R a a) (gadd R b c)) (group_medial R a b a c))
+      (eq_trans (el R) (gadd R (gadd R (gadd R a a) (gadd R b c)) (gadd R (gneg R c) (gneg R b))) (gadd R (gadd R a a) (gadd R (gadd R b c) (gadd R (gneg R c) (gneg R b)))) (gadd R a a)
+        (gassoc R (gadd R a a) (gadd R b c) (gadd R (gneg R c) (gneg R b)))
+        (eq_trans (el R) (gadd R (gadd R a a) (gadd R (gadd R b c) (gadd R (gneg R c) (gneg R b)))) (gadd R (gadd R a a) (gzero R)) (gadd R a a)
+          (eq_map (el R) (el R) (u. (gadd R (gadd R a a) u)) (gadd R (gadd R b c) (gadd R (gneg R c) (gneg R b))) (gzero R)
+        (eq_trans (el R) (gadd R (gadd R b c) (gadd R (gneg R c) (gneg R b))) (gadd R (gadd R b c) (gadd R (gneg R b) (gneg R c))) (gzero R)
+          (eq_map (el R) (el R) (u. (gadd R (gadd R b c) u)) (gadd R (gneg R c) (gneg R b)) (gadd R (gneg R b) (gneg R c)) (gcomm R (gneg R c) (gneg R b)))
+          (eq_trans (el R) (gadd R (gadd R b c) (gadd R (gneg R b) (gneg R c))) (gadd R (gadd R b (gneg R b)) (gadd R c (gneg R c))) (gzero R)
+            (group_medial R b c (gneg R b) (gneg R c))
+            (eq_trans (el R) (gadd R (gadd R b (gneg R b)) (gadd R c (gneg R c))) (gadd R (gzero R) (gzero R)) (gzero R)
+              (group_add_eq R (gadd R b (gneg R b)) (gzero R) (gadd R c (gneg R c)) (gzero R) (eq_trans (el R) (gadd R b (gneg R b)) (gadd R (gneg R b) b) (gzero R) (gcomm R b (gneg R b)) (gneg_left R b)) (eq_trans (el R) (gadd R c (gneg R c)) (gadd R (gneg R c) c) (gzero R) (gcomm R c (gneg R c)) (gneg_left R c)))
+              (gzero_left R (gzero R))))))
+          (eq_trans (el R) (gadd R (gadd R a a) (gzero R)) (gadd R (gzero R) (gadd R a a)) (gadd R a a)
+            (gcomm R (gadd R a a) (gzero R))
+            (gzero_left R (gadd R a a))))))) ;
 
 # (2.9): 2 G k i j = D k i j + D i k j - D j i k
-abbrevTerm christoffel (I : type) (R : type) (add(x : R) (y : R) : R) (neg(x : R) : R) (half(x : R) : R)
-    (D(k : I) (i : I) (j : I) : R) (k : I) (i : I) (j : I) : R :=
-  (half (add (add (D k i j) (D i k j)) (neg (D j i k)))) ;
+abbrevTerm christoffel (I : type) (R : AbelianGroup) (half(x : (el R)) : (el R))
+    (D(k : I) (i : I) (j : I) : (el R)) (k : I) (i : I) (j : I) : (el R) :=
+  (half (gadd R (gadd R (D k i j) (D i k j)) (gneg R (D j i k)))) ;
 
 # symmetric in the two lower indices: the connection is torsion-free
-Schema christoffel_torsion_free (I : type) (R : type) (add(x : R) (y : R) : R) (zero : R) (neg(x : R) : R)
-    (comm(x : R) (y : R) : (Id R (add x y) (add y x)))
-    (assoc(x : R) (y : R) (z : R) : (Id R (add (add x y) z) (add x (add y z))))
-    (zero_left(x : R) : (Id R (add zero x) x))
-    (neg_left(x : R) : (Id R (add (neg x) x) zero))
-    (half(x : R) : R)
-    (half_add(x : R) (y : R) : (Id R (half (add x y)) (add (half x) (half y))))
-    (half_double(x : R) : (Id R (half (add x x)) x))
-    (D(k : I) (i : I) (j : I) : R)
-    (symmetric(k : I) (i : I) (j : I) : (Id R (D k i j) (D k j i)))
+Schema christoffel_torsion_free (I : type) (R : AbelianGroup)
+    (half(x : (el R)) : (el R))
+    (half_add(x : (el R)) (y : (el R)) : (Id (el R) (half (gadd R x y)) (gadd R (half x) (half y))))
+    (half_double(x : (el R)) : (Id (el R) (half (gadd R x x)) x))
+    (D(k : I) (i : I) (j : I) : (el R))
+    (symmetric(k : I) (i : I) (j : I) : (Id (el R) (D k i j) (D k j i)))
     (k : I) (i : I) (j : I)
-    : (Id R (christoffel I R add neg half D k i j) (christoffel I R add neg half D i k j)) :=
-  (eq_map R R half (add (add (D k i j) (D i k j)) (neg (D j i k))) (add (add (D i k j) (D k i j)) (neg (D j k i)))
-    (eq_map2 R R R add (add (D k i j) (D i k j)) (add (D i k j) (D k i j)) (neg (D j i k)) (neg (D j k i)) 
-      (comm (D k i j) (D i k j)) 
-      (eq_map R R neg (D j i k) (D j k i) (symmetric j i k)))) ;
+    : (Id (el R) (christoffel I R half D k i j) (christoffel I R half D i k j)) :=
+  (eq_map (el R) (el R) half (gadd R (gadd R (D k i j) (D i k j)) (gneg R (D j i k))) (gadd R (gadd R (D i k j) (D k i j)) (gneg R (D j k i)))
+    (group_add_eq R (gadd R (D k i j) (D i k j)) (gadd R (D i k j) (D k i j)) (gneg R (D j i k)) (gneg R (D j k i)) 
+      (gcomm R (D k i j) (D i k j)) 
+      (group_neg_eq R (D j i k) (D j k i) (symmetric j i k)))) ;
 
 # (2.6): the connection is metric
-Schema christoffel_metric (I : type) (R : type) (add(x : R) (y : R) : R) (zero : R) (neg(x : R) : R)
-    (comm(x : R) (y : R) : (Id R (add x y) (add y x)))
-    (assoc(x : R) (y : R) (z : R) : (Id R (add (add x y) z) (add x (add y z))))
-    (zero_left(x : R) : (Id R (add zero x) x))
-    (neg_left(x : R) : (Id R (add (neg x) x) zero))
-    (half(x : R) : R)
-    (half_add(x : R) (y : R) : (Id R (half (add x y)) (add (half x) (half y))))
-    (half_double(x : R) : (Id R (half (add x x)) x))
-    (D(k : I) (i : I) (j : I) : R)
-    (symmetric(k : I) (i : I) (j : I) : (Id R (D k i j) (D k j i)))
+Schema christoffel_metric (I : type) (R : AbelianGroup)
+    (half(x : (el R)) : (el R))
+    (half_add(x : (el R)) (y : (el R)) : (Id (el R) (half (gadd R x y)) (gadd R (half x) (half y))))
+    (half_double(x : (el R)) : (Id (el R) (half (gadd R x x)) x))
+    (D(k : I) (i : I) (j : I) : (el R))
+    (symmetric(k : I) (i : I) (j : I) : (Id (el R) (D k i j) (D k j i)))
     (k : I) (i : I) (j : I)
-    : (Id R (D k i j) (add (christoffel I R add neg half D k i j) (christoffel I R add neg half D k j i))) :=
-  (eq_sym R (add (half (add (add (D k i j) (D i k j)) (neg (D j i k)))) (half (add (add (D k j i) (D j k i)) (neg (D i j k))))) (D k i j) 
-    (eq_trans R (add (half (add (add (D k i j) (D i k j)) (neg (D j i k)))) (half (add (add (D k j i) (D j k i)) (neg (D i j k))))) (add (half (add (add (D k i j) (D i k j)) (neg (D j i k)))) (half (add (add (D k i j) (D j i k)) (neg (D i k j))))) (D k i j)
-      (eq_map R R (u. (add (half (add (add (D k i j) (D i k j)) (neg (D j i k)))) (half u))) (add (add (D k j i) (D j k i)) (neg (D i j k))) (add (add (D k i j) (D j i k)) (neg (D i k j)))
-      (eq_map2 R R R add (add (D k j i) (D j k i)) (add (D k i j) (D j i k)) (neg (D i j k)) (neg (D i k j)) 
-        (eq_map2 R R R add (D k j i) (D k i j) (D j k i) (D j i k) (symmetric k j i) (symmetric j k i)) 
-        (eq_map R R neg (D i j k) (D i k j) (symmetric i j k))))
-      (eq_trans R (add (half (add (add (D k i j) (D i k j)) (neg (D j i k)))) (half (add (add (D k i j) (D j i k)) (neg (D i k j))))) (half (add (add (add (D k i j) (D i k j)) (neg (D j i k))) (add (add (D k i j) (D j i k)) (neg (D i k j))))) (D k i j)
-        (eq_sym R (half (add (add (add (D k i j) (D i k j)) (neg (D j i k))) (add (add (D k i j) (D j i k)) (neg (D i k j))))) (add (half (add (add (D k i j) (D i k j)) (neg (D j i k)))) (half (add (add (D k i j) (D j i k)) (neg (D i k j))))) (half_add (add (add (D k i j) (D i k j)) (neg (D j i k))) (add (add (D k i j) (D j i k)) (neg (D i k j)))))
-        (eq_trans R (half (add (add (add (D k i j) (D i k j)) (neg (D j i k))) (add (add (D k i j) (D j i k)) (neg (D i k j))))) (half (add (D k i j) (D k i j))) (D k i j)
-          (eq_map R R half (add (add (add (D k i j) (D i k j)) (neg (D j i k))) (add (add (D k i j) (D j i k)) (neg (D i k j)))) (add (D k i j) (D k i j)) (christoffel_sum R add zero neg comm assoc zero_left neg_left (D k i j) (D i k j) (D j i k)))
+    : (Id (el R) (D k i j) (gadd R (christoffel I R half D k i j) (christoffel I R half D k j i))) :=
+  (eq_sym (el R) (gadd R (half (gadd R (gadd R (D k i j) (D i k j)) (gneg R (D j i k)))) (half (gadd R (gadd R (D k j i) (D j k i)) (gneg R (D i j k))))) (D k i j) 
+    (eq_trans (el R) (gadd R (half (gadd R (gadd R (D k i j) (D i k j)) (gneg R (D j i k)))) (half (gadd R (gadd R (D k j i) (D j k i)) (gneg R (D i j k))))) (gadd R (half (gadd R (gadd R (D k i j) (D i k j)) (gneg R (D j i k)))) (half (gadd R (gadd R (D k i j) (D j i k)) (gneg R (D i k j))))) (D k i j)
+      (eq_map (el R) (el R) (u. (gadd R (half (gadd R (gadd R (D k i j) (D i k j)) (gneg R (D j i k)))) (half u))) (gadd R (gadd R (D k j i) (D j k i)) (gneg R (D i j k))) (gadd R (gadd R (D k i j) (D j i k)) (gneg R (D i k j)))
+      (group_add_eq R (gadd R (D k j i) (D j k i)) (gadd R (D k i j) (D j i k)) (gneg R (D i j k)) (gneg R (D i k j)) 
+        (group_add_eq R (D k j i) (D k i j) (D j k i) (D j i k) (symmetric k j i) (symmetric j k i)) 
+        (group_neg_eq R (D i j k) (D i k j) (symmetric i j k))))
+      (eq_trans (el R) (gadd R (half (gadd R (gadd R (D k i j) (D i k j)) (gneg R (D j i k)))) (half (gadd R (gadd R (D k i j) (D j i k)) (gneg R (D i k j))))) (half (gadd R (gadd R (gadd R (D k i j) (D i k j)) (gneg R (D j i k))) (gadd R (gadd R (D k i j) (D j i k)) (gneg R (D i k j))))) (D k i j)
+        (eq_sym (el R) (half (gadd R (gadd R (gadd R (D k i j) (D i k j)) (gneg R (D j i k))) (gadd R (gadd R (D k i j) (D j i k)) (gneg R (D i k j))))) (gadd R (half (gadd R (gadd R (D k i j) (D i k j)) (gneg R (D j i k)))) (half (gadd R (gadd R (D k i j) (D j i k)) (gneg R (D i k j))))) (half_add (gadd R (gadd R (D k i j) (D i k j)) (gneg R (D j i k))) (gadd R (gadd R (D k i j) (D j i k)) (gneg R (D i k j)))))
+        (eq_trans (el R) (half (gadd R (gadd R (gadd R (D k i j) (D i k j)) (gneg R (D j i k))) (gadd R (gadd R (D k i j) (D j i k)) (gneg R (D i k j))))) (half (gadd R (D k i j) (D k i j))) (D k i j)
+          (eq_map (el R) (el R) half (gadd R (gadd R (gadd R (D k i j) (D i k j)) (gneg R (D j i k))) (gadd R (gadd R (D k i j) (D j i k)) (gneg R (D i k j)))) (gadd R (D k i j) (D k i j)) (christoffel_sum R (D k i j) (D i k j) (D j i k)))
           (half_double (D k i j)))))) ;

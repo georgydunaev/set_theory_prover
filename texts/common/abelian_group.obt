@@ -1,79 +1,178 @@
 # texts/common/abelian_group.obt
-# Abelian groups: an operation add with zero and neg. Every schema has the group as its first parameters.
-use "addition.obt";
+# Abelian groups: the structure, and lemmas with the group as one parameter.
+# [WHY] The rules of the structure are assumptions: they say that a group is a record, a nested Sigma type with its
+# projections. abelian_group_model.obt checks them for such records. The carrier is an element of (LargeType 0)
+# and not any type, as the record is of level 1: else the type of all groups could be the carrier of a group,
+# which no record allows.
+use "equality.obt";
+
+Type AbelianGroup
+  Formation
+    AbelianGroup : type ;
+  Introduction
+    (R : (LargeType 0)) (add(x : R) (y : R) : R) (zero : R) (neg(x : R) : R)
+      (comm(x : R) (y : R) : (Id R (add x y) (add y x)))
+      (assoc(x : R) (y : R) (z : R) : (Id R (add (add x y) z) (add x (add y z))))
+      (zero_left(x : R) : (Id R (add zero x) x))
+      (neg_left(x : R) : (Id R (add (neg x) x) zero))
+      |- (mkAbelianGroup R (x. y. (add x y)) zero (x. (neg x)) (x. y. (comm x y)) (x. y. z. (assoc x y z)) (x. (zero_left x)) (x. (neg_left x)))
+         : AbelianGroup ;
+  Elimination
+    (G : AbelianGroup) |- (el G) : (LargeType 0) ;
+    (G : AbelianGroup) (x : (el G)) (y : (el G)) |- (gadd G x y) : (el G) ;
+    (G : AbelianGroup) |- (gzero G) : (el G) ;
+    (G : AbelianGroup) (x : (el G)) |- (gneg G x) : (el G) ;
+    (G : AbelianGroup) (x : (el G)) (y : (el G)) |- (gcomm G x y) : (Id (el G) (gadd G x y) (gadd G y x)) ;
+    (G : AbelianGroup) (x : (el G)) (y : (el G)) (z : (el G)) |- (gassoc G x y z) : (Id (el G) (gadd G (gadd G x y) z) (gadd G x (gadd G y z))) ;
+    (G : AbelianGroup) (x : (el G)) |- (gzero_left G x) : (Id (el G) (gadd G (gzero G) x) x) ;
+    (G : AbelianGroup) (x : (el G)) |- (gneg_left G x) : (Id (el G) (gadd G (gneg G x) x) (gzero G)) ;
+  Computation
+    (R : (LargeType 0)) (add(x : R) (y : R) : R) (zero : R) (neg(x : R) : R)
+      (comm(x : R) (y : R) : (Id R (add x y) (add y x)))
+      (assoc(x : R) (y : R) (z : R) : (Id R (add (add x y) z) (add x (add y z))))
+      (zero_left(x : R) : (Id R (add zero x) x))
+      (neg_left(x : R) : (Id R (add (neg x) x) zero))
+      |- (el (mkAbelianGroup R (x. y. (add x y)) zero (x. (neg x)) (x. y. (comm x y)) (x. y. z. (assoc x y z)) (x. (zero_left x)) (x. (neg_left x))))
+         =COMP= R : (LargeType 0) ;
+    (R : (LargeType 0)) (add(x : R) (y : R) : R) (zero : R) (neg(x : R) : R)
+      (comm(x : R) (y : R) : (Id R (add x y) (add y x)))
+      (assoc(x : R) (y : R) (z : R) : (Id R (add (add x y) z) (add x (add y z))))
+      (zero_left(x : R) : (Id R (add zero x) x))
+      (neg_left(x : R) : (Id R (add (neg x) x) zero)) (x : R) (y : R)
+      |- (gadd (mkAbelianGroup R (x. y. (add x y)) zero (x. (neg x)) (x. y. (comm x y)) (x. y. z. (assoc x y z)) (x. (zero_left x)) (x. (neg_left x))) x y)
+         =COMP= (add x y) : R ;
+    (R : (LargeType 0)) (add(x : R) (y : R) : R) (zero : R) (neg(x : R) : R)
+      (comm(x : R) (y : R) : (Id R (add x y) (add y x)))
+      (assoc(x : R) (y : R) (z : R) : (Id R (add (add x y) z) (add x (add y z))))
+      (zero_left(x : R) : (Id R (add zero x) x))
+      (neg_left(x : R) : (Id R (add (neg x) x) zero))
+      |- (gzero (mkAbelianGroup R (x. y. (add x y)) zero (x. (neg x)) (x. y. (comm x y)) (x. y. z. (assoc x y z)) (x. (zero_left x)) (x. (neg_left x))))
+         =COMP= zero : R ;
+    (R : (LargeType 0)) (add(x : R) (y : R) : R) (zero : R) (neg(x : R) : R)
+      (comm(x : R) (y : R) : (Id R (add x y) (add y x)))
+      (assoc(x : R) (y : R) (z : R) : (Id R (add (add x y) z) (add x (add y z))))
+      (zero_left(x : R) : (Id R (add zero x) x))
+      (neg_left(x : R) : (Id R (add (neg x) x) zero)) (x : R)
+      |- (gneg (mkAbelianGroup R (x. y. (add x y)) zero (x. (neg x)) (x. y. (comm x y)) (x. y. z. (assoc x y z)) (x. (zero_left x)) (x. (neg_left x))) x)
+         =COMP= (neg x) : R ;
+    (R : (LargeType 0)) (add(x : R) (y : R) : R) (zero : R) (neg(x : R) : R)
+      (comm(x : R) (y : R) : (Id R (add x y) (add y x)))
+      (assoc(x : R) (y : R) (z : R) : (Id R (add (add x y) z) (add x (add y z))))
+      (zero_left(x : R) : (Id R (add zero x) x))
+      (neg_left(x : R) : (Id R (add (neg x) x) zero)) (x : R) (y : R)
+      |- (gcomm (mkAbelianGroup R (x. y. (add x y)) zero (x. (neg x)) (x. y. (comm x y)) (x. y. z. (assoc x y z)) (x. (zero_left x)) (x. (neg_left x))) x y)
+         =COMP= (comm x y) : (Id R (add x y) (add y x)) ;
+    (R : (LargeType 0)) (add(x : R) (y : R) : R) (zero : R) (neg(x : R) : R)
+      (comm(x : R) (y : R) : (Id R (add x y) (add y x)))
+      (assoc(x : R) (y : R) (z : R) : (Id R (add (add x y) z) (add x (add y z))))
+      (zero_left(x : R) : (Id R (add zero x) x))
+      (neg_left(x : R) : (Id R (add (neg x) x) zero)) (x : R) (y : R) (z : R)
+      |- (gassoc (mkAbelianGroup R (x. y. (add x y)) zero (x. (neg x)) (x. y. (comm x y)) (x. y. z. (assoc x y z)) (x. (zero_left x)) (x. (neg_left x))) x y z)
+         =COMP= (assoc x y z) : (Id R (add (add x y) z) (add x (add y z))) ;
+    (R : (LargeType 0)) (add(x : R) (y : R) : R) (zero : R) (neg(x : R) : R)
+      (comm(x : R) (y : R) : (Id R (add x y) (add y x)))
+      (assoc(x : R) (y : R) (z : R) : (Id R (add (add x y) z) (add x (add y z))))
+      (zero_left(x : R) : (Id R (add zero x) x))
+      (neg_left(x : R) : (Id R (add (neg x) x) zero)) (x : R)
+      |- (gzero_left (mkAbelianGroup R (x. y. (add x y)) zero (x. (neg x)) (x. y. (comm x y)) (x. y. z. (assoc x y z)) (x. (zero_left x)) (x. (neg_left x))) x)
+         =COMP= (zero_left x) : (Id R (add zero x) x) ;
+    (R : (LargeType 0)) (add(x : R) (y : R) : R) (zero : R) (neg(x : R) : R)
+      (comm(x : R) (y : R) : (Id R (add x y) (add y x)))
+      (assoc(x : R) (y : R) (z : R) : (Id R (add (add x y) z) (add x (add y z))))
+      (zero_left(x : R) : (Id R (add zero x) x))
+      (neg_left(x : R) : (Id R (add (neg x) x) zero)) (x : R)
+      |- (gneg_left (mkAbelianGroup R (x. y. (add x y)) zero (x. (neg x)) (x. y. (comm x y)) (x. y. z. (assoc x y z)) (x. (zero_left x)) (x. (neg_left x))) x)
+         =COMP= (neg_left x) : (Id R (add (neg x) x) zero) ;
+  Uniqueness
+    (G : AbelianGroup)
+      |- (mkAbelianGroup (el G) (x. y. (gadd G x y)) (gzero G) (x. (gneg G x))
+           (x. y. (gcomm G x y)) (x. y. z. (gassoc G x y z)) (x. (gzero_left G x)) (x. (gneg_left G x)))
+         =COMP= G : AbelianGroup ;
+End ;
+
+# equal arguments give equal sums and negatives
+Schema group_add_eq (G : AbelianGroup) (x : (el G)) (x' : (el G)) (y : (el G)) (y' : (el G))
+    (e : (Id (el G) x x')) (d : (Id (el G) y y')) : (Id (el G) (gadd G x y) (gadd G x' y')) :=
+  (eq_map2 (el G) (el G) (el G) (u. v. (gadd G u v)) x x' y y' e d) ;
+
+Schema group_neg_eq (G : AbelianGroup) (x : (el G)) (y : (el G)) (e : (Id (el G) x y)) : (Id (el G) (gneg G x) (gneg G y)) :=
+  (eq_map (el G) (el G) (u. (gneg G u)) x y e) ;
+
+# (a + b) + (c + d) = (a + c) + (b + d)
+Schema group_medial (G : AbelianGroup)
+    (a : (el G)) (b : (el G)) (c : (el G)) (d : (el G))
+    : (Id (el G) (gadd G (gadd G a b) (gadd G c d)) (gadd G (gadd G a c) (gadd G b d))) :=
+  (eq_trans (el G) (gadd G (gadd G a b) (gadd G c d)) (gadd G a (gadd G b (gadd G c d))) (gadd G (gadd G a c) (gadd G b d))
+    (gassoc G a b (gadd G c d))
+    (eq_trans (el G) (gadd G a (gadd G b (gadd G c d))) (gadd G a (gadd G c (gadd G b d))) (gadd G (gadd G a c) (gadd G b d))
+      (eq_map (el G) (el G) (z. (gadd G a z)) (gadd G b (gadd G c d)) (gadd G c (gadd G b d))
+        # b + (c + d) = (b + c) + d = (c + b) + d = c + (b + d)
+        (eq_trans (el G) (gadd G b (gadd G c d)) (gadd G (gadd G b c) d) (gadd G c (gadd G b d))
+          (eq_sym (el G) (gadd G (gadd G b c) d) (gadd G b (gadd G c d)) (gassoc G b c d))
+          (eq_trans (el G) (gadd G (gadd G b c) d) (gadd G (gadd G c b) d) (gadd G c (gadd G b d))
+            (eq_map (el G) (el G) (z. (gadd G z d)) (gadd G b c) (gadd G c b) (gcomm G b c))
+            (gassoc G c b d))))
+      (eq_sym (el G) (gadd G (gadd G a c) (gadd G b d)) (gadd G a (gadd G c (gadd G b d))) (gassoc G a c (gadd G b d))))) ;
 
 # x + y = x + z gives y = z
-Schema group_cancel (R : type) (add(x : R) (y : R) : R) (zero : R) (neg(x : R) : R)
-    (comm(x : R) (y : R) : (Id R (add x y) (add y x)))
-    (assoc(x : R) (y : R) (z : R) : (Id R (add (add x y) z) (add x (add y z))))
-    (zero_left(x : R) : (Id R (add zero x) x))
-    (neg_left(x : R) : (Id R (add (neg x) x) zero))
-    (x : R) (y : R) (z : R) (e : (Id R (add x y) (add x z)))
-    : (Id R y z) :=
-  (eq_trans R y (add zero y) z
-    (eq_sym R (add zero y) y (zero_left y))
-    (eq_trans R (add zero y) (add (add (neg x) x) y) z
-      (eq_map R R (u. (add u y)) zero (add (neg x) x) (eq_sym R (add (neg x) x) zero (neg_left x)))
-      (eq_trans R (add (add (neg x) x) y) (add (neg x) (add x y)) z
-        (assoc (neg x) x y)
-        (eq_trans R (add (neg x) (add x y)) (add (neg x) (add x z)) z
-          (eq_map R R (u. (add (neg x) u)) (add x y) (add x z) e)
-          (eq_trans R (add (neg x) (add x z)) (add (add (neg x) x) z) z
-            (eq_sym R (add (add (neg x) x) z) (add (neg x) (add x z)) (assoc (neg x) x z))
-            (eq_trans R (add (add (neg x) x) z) (add zero z) z
-              (eq_map R R (u. (add u z)) (add (neg x) x) zero (neg_left x))
-              (zero_left z))))))) ;
+Schema group_cancel (G : AbelianGroup)
+    (x : (el G)) (y : (el G)) (z : (el G)) (e : (Id (el G) (gadd G x y) (gadd G x z)))
+    : (Id (el G) y z) :=
+  (eq_trans (el G) y (gadd G (gzero G) y) z
+    (eq_sym (el G) (gadd G (gzero G) y) y (gzero_left G y))
+    (eq_trans (el G) (gadd G (gzero G) y) (gadd G (gadd G (gneg G x) x) y) z
+      (eq_map (el G) (el G) (u. (gadd G u y)) (gzero G) (gadd G (gneg G x) x) (eq_sym (el G) (gadd G (gneg G x) x) (gzero G) (gneg_left G x)))
+      (eq_trans (el G) (gadd G (gadd G (gneg G x) x) y) (gadd G (gneg G x) (gadd G x y)) z
+        (gassoc G (gneg G x) x y)
+        (eq_trans (el G) (gadd G (gneg G x) (gadd G x y)) (gadd G (gneg G x) (gadd G x z)) z
+          (eq_map (el G) (el G) (u. (gadd G (gneg G x) u)) (gadd G x y) (gadd G x z) e)
+          (eq_trans (el G) (gadd G (gneg G x) (gadd G x z)) (gadd G (gadd G (gneg G x) x) z) z
+            (eq_sym (el G) (gadd G (gadd G (gneg G x) x) z) (gadd G (gneg G x) (gadd G x z)) (gassoc G (gneg G x) x z))
+            (eq_trans (el G) (gadd G (gadd G (gneg G x) x) z) (gadd G (gzero G) z) z
+              (eq_map (el G) (el G) (u. (gadd G u z)) (gadd G (gneg G x) x) (gzero G) (gneg_left G x))
+              (gzero_left G z))))))) ;
+
+# x + z = y + z gives x = y
+Schema group_cancel_right (G : AbelianGroup) (x : (el G)) (y : (el G)) (z : (el G))
+    (e : (Id (el G) (gadd G x z) (gadd G y z))) : (Id (el G) x y) :=
+  (group_cancel G z x y
+    (eq_trans (el G) (gadd G z x) (gadd G x z) (gadd G z y) (gcomm G z x)
+      (eq_trans (el G) (gadd G x z) (gadd G y z) (gadd G z y) e (gcomm G y z)))) ;
 
 # -x + y = 0 gives y = x
-Schema group_neg_solve (R : type) (add(x : R) (y : R) : R) (zero : R) (neg(x : R) : R)
-    (comm(x : R) (y : R) : (Id R (add x y) (add y x)))
-    (assoc(x : R) (y : R) (z : R) : (Id R (add (add x y) z) (add x (add y z))))
-    (zero_left(x : R) : (Id R (add zero x) x))
-    (neg_left(x : R) : (Id R (add (neg x) x) zero))
-    (x : R) (y : R) (e : (Id R (add (neg x) y) zero))
-    : (Id R y x) :=
-  (group_cancel R add zero neg comm assoc zero_left neg_left (neg x) y x
-    (eq_trans R (add (neg x) y) zero (add (neg x) x) e (eq_sym R (add (neg x) x) zero (neg_left x)))) ;
+Schema group_neg_solve (G : AbelianGroup)
+    (x : (el G)) (y : (el G)) (e : (Id (el G) (gadd G (gneg G x) y) (gzero G)))
+    : (Id (el G) y x) :=
+  (group_cancel G (gneg G x) y x
+    (eq_trans (el G) (gadd G (gneg G x) y) (gzero G) (gadd G (gneg G x) x) e (eq_sym (el G) (gadd G (gneg G x) x) (gzero G) (gneg_left G x)))) ;
 
 # -(-x) = x
-Schema group_neg_neg (R : type) (add(x : R) (y : R) : R) (zero : R) (neg(x : R) : R)
-    (comm(x : R) (y : R) : (Id R (add x y) (add y x)))
-    (assoc(x : R) (y : R) (z : R) : (Id R (add (add x y) z) (add x (add y z))))
-    (zero_left(x : R) : (Id R (add zero x) x))
-    (neg_left(x : R) : (Id R (add (neg x) x) zero))
-    (x : R)
-    : (Id R (neg (neg x)) x) :=
-  (group_neg_solve R add zero neg comm assoc zero_left neg_left x (neg (neg x))
-    (eq_trans R (add (neg x) (neg (neg x))) (add (neg (neg x)) (neg x)) zero (comm (neg x) (neg (neg x))) (neg_left (neg x)))) ;
+Schema group_neg_neg (G : AbelianGroup)
+    (x : (el G))
+    : (Id (el G) (gneg G (gneg G x)) x) :=
+  (group_neg_solve G x (gneg G (gneg G x))
+    (eq_trans (el G) (gadd G (gneg G x) (gneg G (gneg G x))) (gadd G (gneg G (gneg G x)) (gneg G x)) (gzero G) (gcomm G (gneg G x) (gneg G (gneg G x))) (gneg_left G (gneg G x)))) ;
 
 # (-x + y) + z = 0 gives y + z = x
-Schema group_neg_sum (R : type) (add(x : R) (y : R) : R) (zero : R) (neg(x : R) : R)
-    (comm(x : R) (y : R) : (Id R (add x y) (add y x)))
-    (assoc(x : R) (y : R) (z : R) : (Id R (add (add x y) z) (add x (add y z))))
-    (zero_left(x : R) : (Id R (add zero x) x))
-    (neg_left(x : R) : (Id R (add (neg x) x) zero))
-    (x : R) (y : R) (z : R) (e : (Id R (add (add (neg x) y) z) zero))
-    : (Id R (add y z) x) :=
-  (group_neg_solve R add zero neg comm assoc zero_left neg_left x (add y z)
-    (eq_trans R (add (neg x) (add y z)) (add (add (neg x) y) z) zero (eq_sym R (add (add (neg x) y) z) (add (neg x) (add y z)) (assoc (neg x) y z)) e)) ;
+Schema group_neg_sum (G : AbelianGroup)
+    (x : (el G)) (y : (el G)) (z : (el G)) (e : (Id (el G) (gadd G (gadd G (gneg G x) y) z) (gzero G)))
+    : (Id (el G) (gadd G y z) x) :=
+  (group_neg_solve G x (gadd G y z)
+    (eq_trans (el G) (gadd G (gneg G x) (gadd G y z)) (gadd G (gadd G (gneg G x) y) z) (gzero G) (eq_sym (el G) (gadd G (gadd G (gneg G x) y) z) (gadd G (gneg G x) (gadd G y z)) (gassoc G (gneg G x) y z)) e)) ;
 
 # (-x + -y) + z = 0 gives z = x + y
-Schema group_neg_neg_sum (R : type) (add(x : R) (y : R) : R) (zero : R) (neg(x : R) : R)
-    (comm(x : R) (y : R) : (Id R (add x y) (add y x)))
-    (assoc(x : R) (y : R) (z : R) : (Id R (add (add x y) z) (add x (add y z))))
-    (zero_left(x : R) : (Id R (add zero x) x))
-    (neg_left(x : R) : (Id R (add (neg x) x) zero))
-    (x : R) (y : R) (z : R) (e : (Id R (add (add (neg x) (neg y)) z) zero))
-    : (Id R z (add x y)) :=
-  (group_cancel R add zero neg comm assoc zero_left neg_left (neg y) z (add x y)
-    (eq_trans R (add (neg y) z) x (add (neg y) (add x y))
-      (group_neg_sum R add zero neg comm assoc zero_left neg_left x (neg y) z e)
-      (eq_trans R x (add x zero) (add (neg y) (add x y))
-        (eq_sym R (add x zero) x (eq_trans R (add x zero) (add zero x) x (comm x zero) (zero_left x)))
-        (eq_trans R (add x zero) (add x (add (neg y) y)) (add (neg y) (add x y))
-          (eq_map R R (u. (add x u)) zero (add (neg y) y) (eq_sym R (add (neg y) y) zero (neg_left y)))
-          (eq_trans R (add x (add (neg y) y)) (add x (add y (neg y))) (add (neg y) (add x y))
-            (eq_map R R (u. (add x u)) (add (neg y) y) (add y (neg y)) (comm (neg y) y))
-            (eq_trans R (add x (add y (neg y))) (add (add x y) (neg y)) (add (neg y) (add x y))
-              (eq_sym R (add (add x y) (neg y)) (add x (add y (neg y))) (assoc x y (neg y)))
-              (comm (add x y) (neg y)))))))) ;
+Schema group_neg_neg_sum (G : AbelianGroup)
+    (x : (el G)) (y : (el G)) (z : (el G)) (e : (Id (el G) (gadd G (gadd G (gneg G x) (gneg G y)) z) (gzero G)))
+    : (Id (el G) z (gadd G x y)) :=
+  (group_cancel G (gneg G y) z (gadd G x y)
+    (eq_trans (el G) (gadd G (gneg G y) z) x (gadd G (gneg G y) (gadd G x y))
+      (group_neg_sum G x (gneg G y) z e)
+      (eq_trans (el G) x (gadd G x (gzero G)) (gadd G (gneg G y) (gadd G x y))
+        (eq_sym (el G) (gadd G x (gzero G)) x (eq_trans (el G) (gadd G x (gzero G)) (gadd G (gzero G) x) x (gcomm G x (gzero G)) (gzero_left G x)))
+        (eq_trans (el G) (gadd G x (gzero G)) (gadd G x (gadd G (gneg G y) y)) (gadd G (gneg G y) (gadd G x y))
+          (eq_map (el G) (el G) (u. (gadd G x u)) (gzero G) (gadd G (gneg G y) y) (eq_sym (el G) (gadd G (gneg G y) y) (gzero G) (gneg_left G y)))
+          (eq_trans (el G) (gadd G x (gadd G (gneg G y) y)) (gadd G x (gadd G y (gneg G y))) (gadd G (gneg G y) (gadd G x y))
+            (eq_map (el G) (el G) (u. (gadd G x u)) (gadd G (gneg G y) y) (gadd G y (gneg G y)) (gcomm G (gneg G y) y))
+            (eq_trans (el G) (gadd G x (gadd G y (gneg G y))) (gadd G (gadd G x y) (gneg G y)) (gadd G (gneg G y) (gadd G x y))
+              (eq_sym (el G) (gadd G (gadd G x y) (gneg G y)) (gadd G x (gadd G y (gneg G y))) (gassoc G x y (gneg G y)))
+              (gcomm G (gadd G x y) (gneg G y)))))))) ;
