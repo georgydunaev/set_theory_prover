@@ -137,5 +137,5 @@ local
 in
   val _ = publish {system = nameNBGT, generator = generator, source = "program/nbgt/",
                    subtitle = "NBG class theory with the axiom of Tarski", about = about,
-                   rules_article = "rules", sections = sections}
+                   articles = ["syntax", "rules", "model"], sections = sections}
 end;

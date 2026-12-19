@@ -162,7 +162,7 @@ pre {{ margin: 0; overflow-x: auto; font: .9rem/1.5 ui-monospace, "DejaVu Sans M
 
 
 def fragments(text, directory):
-    """rules.html: the Type blocks with the comments above them; Thm_NAME.html: the proof of a theorem.
+    """rules.html: the Type blocks with the comments above them; Thm_NAME.html: the proof of a theorem (Thm or Schema).
     Both as written, with the symbols of SYMBOLS; the pages of the systems with a theory file show them."""
     os.makedirs(directory, exist_ok=True)
     coloured = lines_of(text, False)
@@ -182,7 +182,7 @@ def fragments(text, directory):
             block = []
     with open(os.path.join(directory, "rules.html"), "w", encoding="utf-8") as f:
         f.write("\n\n".join(rules) + "\n")
-    for m in re.finditer(r"^Thm +(\S+) .*?:=\s*(.*?)\s*;[ \t]*$", text, re.S | re.M):
+    for m in re.finditer(r"^(?:Thm|Schema) +(\S+) .*?:=\s*(.*?)\s*;[ \t]*$", text, re.S | re.M):
         start, end = m.span(2)
         first, last = text.count("\n", 0, start), text.count("\n", 0, end)
         # the parts of the line with := that follow it; other lines are whole

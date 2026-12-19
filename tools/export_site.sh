@@ -8,12 +8,12 @@
 #   bash tools/export_site.sh --only "ROCQ LEAN"   # the named systems, no certificate
 #
 # Output: OBELISK_GEN_DIR (default ../obeliskproofassistant.github.io/generated) for the data
-# files; the pages of each system go to ZFCT/, NBGT/, MKTD1/, MKTD2/, MKTD3/, BASE/, ROCQ/, LEAN/ next to it (tools/publish_pages.py).
+# files; the pages of each system go to ZFCT/, NBGT/, MKTD1/, MKTD2/, MKTD3/, BASE/, ROCQ/, LEAN/, HoTT/ next to it (tools/publish_pages.py).
 # Exit status: 0; 3 when some systems failed (the others are published, no certificate); 1 otherwise.
 #
 # [WHY] One export script per system (program/<system>/site/export_<SYSTEM>.ML),
 # so that each can be run and debugged alone; MKTD2 and MKTD3 load only the dependent-type kernel,
-# MKTD1 the full library, NBGT only its own small kernel, ZFCT, ROCQ and LEAN only the checker of theory files.
+# MKTD1 the full library, NBGT only its own small kernel, ZFCT, ROCQ, LEAN and HoTT only the checker of theory files.
 # [WHY] The systems are decoupled and may run in parallel. Each process
 # writes only to its own stage (OBELISK_STAGE_DIR, shared/html/html_common.ML); this script
 # publishes the stages one after the other when all have finished, MKTD1 before MKTD2 and MKTD3,
@@ -24,10 +24,10 @@ REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 P="${REPO}/program"
 # The order of rendering. Each system is published as soon as it is rendered: those that take seconds come first.
 # $OBELISK_ON_PUBLISHED, if set, is a command run with the name of each published system (regen_site_detached.sh commits it).
-SYSTEMS=(ZFCT NBGT ROCQ LEAN MKTD3 MKTD2 BASE MKTD1)
-declare -A MAXHEAP=([NBGT]=500 [BASE]=1500 [MKTD1]=3300 [MKTD3]=1500 [MKTD2]=1500 [ZFCT]=500 [ROCQ]=500 [LEAN]=500)
+SYSTEMS=(ZFCT NBGT ROCQ LEAN HoTT MKTD3 MKTD2 BASE MKTD1)
+declare -A MAXHEAP=([NBGT]=500 [BASE]=1500 [MKTD1]=3300 [MKTD3]=1500 [MKTD2]=1500 [ZFCT]=500 [ROCQ]=500 [LEAN]=500 [HoTT]=500)
 # [WHY] Each process has its own time limit (s); a system that hangs fails alone.
-declare -A LIMIT=([NBGT]=300 [BASE]=300 [MKTD1]=1500 [MKTD3]=600 [MKTD2]=600 [ZFCT]=300 [ROCQ]=300 [LEAN]=300)
+declare -A LIMIT=([NBGT]=300 [BASE]=300 [MKTD1]=1500 [MKTD3]=600 [MKTD2]=600 [ZFCT]=300 [ROCQ]=300 [LEAN]=300 [HoTT]=300)
 SAVED_HEAP=""
 ONLY=""
 while [ $# -gt 0 ]; do

@@ -1,4 +1,4 @@
-(* program/shared/html/minimal_system_pages.ML: the pages and data files of ZFCT, NBGT, BASE, ROCQ and LEAN,
+(* program/shared/html/minimal_system_pages.ML: the pages and data files of ZFCT, NBGT, BASE, ROCQ, LEAN and HoTT,
    in the layout of the MKTD systems: index, outline (.html and .obt), entries, one page per record,
    and <system>_library.json. The generator of the system supplies the records.
    Loaded by the generators of these systems, after shared/html/html_common.ML. The
@@ -26,9 +26,9 @@ struct
                ("Status", "An SML value that expands to a " ^ kind ^ "; it is not a symbol of the language.")],
      text = left ^ " := " ^ right}
 
-  (* generator and source: paths in the repository; about: html; rules_article: "rules" for the article
-     rules/<system>_rules.pdf; sections: (title, records) *)
-  fun publish {system, generator, source, subtitle, about, rules_article, sections : (string * record list) list} =
+  (* generator and source: paths in the repository; about: html; articles: the articles that the system
+     has, "rules" for rules/<system>_rules.pdf; sections: (title, records) *)
+  fun publish {system, generator, source, subtitle, about, articles, sections : (string * record list) list} =
     let
       val page_of = system_file system
       val (index_page, outline_stem, entries, library) =
@@ -121,10 +121,10 @@ struct
 
       val links =
         [(outline_stem ^ ".html", system ^ " outline"), (entries, system ^ " entries"),
-         (library, system ^ " records (JSON)"), (outline_theory_file system, system ^ " theory file (" ^ outline_theory_file system ^ ")"),
-         ("../syntaxes/" ^ stem ^ "_syntax.pdf", system ^ " syntax (PDF)"),
-         ("../rules/" ^ stem ^ "_" ^ rules_article ^ ".pdf", system ^ " " ^ rules_article ^ " (PDF)"),
-         ("../models/" ^ stem ^ "_model.pdf", system ^ " model (PDF)")]
+         (library, system ^ " records (JSON)"), (outline_theory_file system, system ^ " theory file (" ^ outline_theory_file system ^ ")")] @
+        List.map (fn a =>
+          ("../" ^ (case a of "syntax" => "syntaxes" | "model" => "models" | _ => "rules") ^ "/" ^ stem ^ "_" ^ a ^ ".pdf",
+           system ^ " " ^ a ^ " (PDF)")) articles
       val index_html =
         page "" ("Index", subtitle,
           section_block "about" "About" "" (about ^

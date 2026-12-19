@@ -270,8 +270,8 @@ committed() {   # what this run has pushed so far
   [ -s "${RUN}/committed.txt" ] && printf ' %s' $(cat "${RUN}/committed.txt") || printf ' nothing to commit'
 }
 # [WHY] The system pages are published at the site root (ZFCT/, NBGT/, MKTD1/,
-# MKTD2/, MKTD3/, BASE/, ROCQ/, LEAN/; tools/publish_pages.py), the data files stay in generated/.
-ALL_SYSTEMS="ZFCT NBGT MKTD1 MKTD2 MKTD3 BASE ROCQ LEAN"
+# MKTD2/, MKTD3/, BASE/, ROCQ/, LEAN/, HoTT/; tools/publish_pages.py), the data files stay in generated/.
+ALL_SYSTEMS="ZFCT NBGT MKTD1 MKTD2 MKTD3 BASE ROCQ LEAN HoTT"
 site_trees() {   # SYSTEM...: sets SITE_TREES, the paths to commit
   SITE_TREES="generated"
   local t

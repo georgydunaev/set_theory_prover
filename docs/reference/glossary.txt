@@ -461,3 +461,34 @@ LEAN has three: propositional extensionality (equivalent propositions are equal)
 
 @ lean/theory-file | Theory file
 The file program/obt/lean.obt, which states the rules of LEAN. The rules of such a file are assumptions; its theorems are checked by these rules alone, not by the program Lean.
+
+# ---- HoTT ----
+
+@ hott/hott | HoTT
+Homotopy type theory, as in the book Homotopy Type Theory: Univalent Foundations of Mathematics (2013): dependent functions and pairs, universes, paths, and the univalence axiom. Types are thought of as spaces and proofs of equality as paths in them. See the [site:rules/hott_rules.pdf|Rules of HoTT].
+
+HoTT has no kernel in Obelisk. It is written down in a [[hott/theory-file|theory file]].
+
+@ hott/path | Path
+An element of the type a = b: a proof that a and b are equal. There may be several different paths from a to b.
+
+@ hott/path-induction | Path induction
+The rule for using paths: to prove something for every path, it is enough to prove it for the path refl from a point to itself. Both ends of the path are free.
+
+@ hott/contractible | Contractible
+A type is contractible if it has an element to which every element is equal.
+
+@ hott/fiber | Fiber
+The fiber of a function f over b has the elements a, each with a path from f(a) to b.
+
+@ hott/equivalence | Equivalence
+A function whose fibers are all contractible. Two types are equivalent if there is an equivalence from one to the other.
+
+@ hott/univalence | Univalence
+The axiom that equal types and equivalent types are the same: the function from the paths between two types to their equivalences is itself an equivalence. It contradicts the rule that any two proofs of an equality are equal.
+
+@ hott/function-extensionality | Function extensionality
+Functions with equal values are equal. In HoTT it is the theorem funext, proved from [[hott/univalence|univalence]].
+
+@ hott/theory-file | Theory file
+The file program/obt/hott.obt, which states the rules of HoTT and the univalence axiom. The rules of such a file are assumptions; its theorems are checked by these rules alone.

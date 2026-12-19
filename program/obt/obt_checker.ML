@@ -190,7 +190,12 @@ struct
                              in match theory (under zs)
                                   (subst (ListPair.zip (xs, vs)) u, subst (ListPair.zip (ys, vs)) v) (zs @ bound, st) end
                        | one (_, NONE) = NONE
-                     val contexts = if List.all direct args then List.map (fn _ => fn _ => ctx) args'
+                     (* [WHY] A Meta that is solved already leaves an equation for later, and that needs the
+                        types of the bound names: without them no computation rule applies to a name. *)
+                     fun settled (_ :: _, Meta (m, _)) = List.exists (fn (n, _) => n = m) sol
+                       | settled _ = false
+                     val contexts = if List.all direct args andalso not (List.exists settled args)
+                                    then List.map (fn _ => fn _ => ctx) args'
                                     else binders theory ctx t
                    in List.foldl one (SOME state) (ListPair.zip (contexts, ListPair.zip (args, args'))) end
              | _ => NONE)

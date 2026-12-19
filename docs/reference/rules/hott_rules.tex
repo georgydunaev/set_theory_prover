@@ -1,0 +1,130 @@
+% set_theory_prover/docs/reference/rules/hott_rules.tex
+% The rules of HoTT, and their names in the theory file program/obt/hott.obt (compared by tests/test_obt.py).
+% Build and publish: bash tools/build_models.sh --publish
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,booktabs,enumitem,array}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
+\newcommand{\sitelink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
+\newcommand{\sourcefile}[2]{\href{https://github.com/georgydunaev/set_theory_prover/blob/main/#1}{\code{#2}}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\ab}[1]{\mathsf{#1}}
+\newcommand{\sem}[1]{[\![#1]\!]}
+\newtheorem{definition}{Definition}
+\newtheorem{lemma}[definition]{Lemma}
+\newtheorem{proposition}[definition]{Proposition}
+\newtheorem{theorem}[definition]{Theorem}
+\theoremstyle{remark}
+\newtheorem{remark}[definition]{Remark}
+
+\title{Rules of HoTT}
+\author{Obelisk project (set\_theory\_prover)}
+\providecommand{\modelcommit}{(unknown)}
+\providecommand{\modeldate}{\today}
+\date{Commit \code{\modelcommit}, \modeldate}
+
+\begin{document}
+\sloppy
+\maketitle
+\begin{abstract}
+The rules of HoTT, homotopy type theory, after the appendix ``Formal type theory'' of the book \emph{Homotopy Type Theory:
+Univalent Foundations of Mathematics} (2013), \href{https://homotopytypetheory.org/book/}{homotopytypetheory.org/book}. The theory file
+\sourcefile{program/obt/hott.obt}{program/obt/hott.obt} states them with the names given here. Its only axiom is univalence;
+function extensionality is a theorem. The project has no kernel for HoTT.
+\end{abstract}
+
+\section{Universes}
+
+Every rule may have a context $\Gamma$, which is not written; variables and the formation of contexts are as usual.
+$\mathcal U_i$ is \code{(U i)}.
+\[
+  \mathcal U_i:\mathcal U_{i+1} \qquad \frac{A:\mathcal U_i}{A:\mathcal U_{i+1}}
+\]
+The second rule is \emph{cumulativity}. In the file, \code{Level} has the indices $i$ and their maximum \code{max}, \code{U} the
+universes, and cumulativity is \code{Lift}: \code{(lift A)} is a type of the next universe and computes to $A$. The book forms a
+type from types of one universe $\mathcal U_i$; the file allows $\mathcal U_i$ and $\mathcal U_j$ and puts the result into
+$\mathcal U_{\max(i,j)}$, which cumulativity gives too.
+
+\section{Types}
+
+$C$ is a family of types over the eliminated type, in any universe.
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}llll@{}}
+\toprule
+type & in the file & elements & use \\
+\midrule
+$\Pi x{:}A.\,B$ & \code{Pi} & $\lambda x{:}A.\,b$ & application $f\,a$ \\
+$\Sigma x{:}A.\,B$ & \code{Sigma} & $(a,b)$: \code{(pair B a b)} & \code{ind\_Sigma} \\
+$A+B$ & \code{Sum} & \code{inl}, \code{inr} & \code{ind\_Sum} \\
+$\mathbf 0$ & \code{Empty} & none & \code{ind\_Empty} \\
+$\mathbf 1$ & \code{Unit} & \code{star} & \code{ind\_Unit} \\
+$\mathbb N$ & \code{Nat} & \code{zero}, \code{suc} & \code{ind\_Nat} \\
+$a=_A b$ & \code{Id} & $\ab{refl}_a:a=_A a$ & \code{ind\_Id}, path induction \\
+\bottomrule
+\end{tabular}
+\end{center}
+Path induction: from $c(x):C(x,x,\ab{refl}_x)$ for every $x:A$ it gives an element of $C(a,b,p)$ for every $p:a=_A b$.
+
+\section{Computation}
+
+\[
+\begin{array}{r@{\;\equiv\;}l@{\qquad}r@{\;\equiv\;}l}
+(\lambda x{:}A.\,b)\,a & b[a/x] & \lambda x{:}A.\,f\,x & f \\
+\ab{ind}_\Sigma(g,(a,b)) & g(a,b) & \ab{ind}_=(c,\ab{refl}_a) & c(a) \\
+\ab{ind}_+(c,d,\ab{inl}\,a) & c(a) & \ab{ind}_+(c,d,\ab{inr}\,b) & d(b) \\
+\ab{ind}_{\mathbb N}(z,s,0) & z & \ab{ind}_{\mathbb N}(z,s,n{+}1) & s(n,\ab{ind}_{\mathbb N}(z,s,n)) \\
+\ab{ind}_{\mathbf 1}(c,\star) & c
+\end{array}
+\]
+Functions have the uniqueness rule, as in the book; the other types do not.
+
+\section{Definitions}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\code{(isContr A)} & $\Sigma a{:}A.\,\Pi x{:}A.\;a=x$ \\
+\code{(fiber A B f b)} & $\Sigma a{:}A.\;f(a)=b$ \\
+\code{(isEquiv A B f)} & $\Pi b{:}B.\;\ab{isContr}(\ab{fiber}\,f\,b)$ \\
+\code{(Equiv A B)} & $A\simeq B$: $\Sigma f{:}A\to B.\;\ab{isEquiv}(f)$ \\
+\code{(idtoeqv i A B p)} & $(A=B)\to(A\simeq B)$, by path induction: $\ab{refl}$ goes to the identity \\
+\bottomrule
+\end{tabular}
+\end{center}
+The book uses another definition of an equivalence, half adjoint equivalences, and proves it equivalent to this one
+(section 4.4).
+
+\section{The axiom}
+
+\code{univalence}: for $A,B:\mathcal U_i$ the function $\ab{idtoeqv}:(A=_{\mathcal U_i}B)\to(A\simeq B)$ is an equivalence.
+
+\section{Function extensionality}
+
+The appendix has function extensionality as a second axiom. The file proves it as \code{funext}: if $f,g:\Pi x{:}A.\,B(x)$ and
+$h:\Pi x{:}A.\;f(x)=g(x)$, then $f=g$, for $A$ and $B$ in one universe $\mathcal U_i$. The proof follows section 4.9 of the book.
+\begin{enumerate}[nosep]
+\item Composition with an equivalence $e:X\simeq Y$ is an equivalence $(A\to X)\to(A\to Y)$ (\code{post\_equiv}). By univalence $e$
+  comes from an equality of types, and by path induction this is the identity.
+\item If every $P(x)$ is contractible, the projection $(\Sigma x{:}A.\,P(x))\to A$ is an equivalence (\code{proj\_isEquiv}).
+\item Then any two $f,g:\Pi x{:}A.\,P(x)$ are equal (\code{functions\_to\_contractible}): $x\mapsto(x,f(x))$ and $x\mapsto(x,g(x))$ are in
+  the fiber over the identity of the composition with this projection, and the fiber is contractible.
+\item Take $P(x)=\Sigma u{:}B(x).\;f(x)=u$, which is contractible. So $x\mapsto(f(x),\ab{refl})$ and $x\mapsto(g(x),h(x))$ are equal,
+  and the first components give $f=g$.
+\end{enumerate}
+The axiom of the appendix says more: the function $(f=g)\to\Pi x{:}A.\;f(x)=g(x)$ is an equivalence. The file does not prove this.
+
+\section{What HoTT does not have}
+
+Two proofs of $a=_A b$ need not be equal. The rule or axiom that they are, which holds in
+\sitelink{rules/lean_rules.pdf}{LEAN} for proofs of a proposition, contradicts univalence for types.
+So no theorem of HoTT that uses univalence may be carried to a system that has it.
+
+\section{What the file leaves out}
+
+Higher inductive types, $W$-types and the general scheme of inductive types. The file compares levels with variables by
+the equations of \code{max} only, so $\max(i,j)$ and $\max(j,i)$ are not the same there.
+\end{document}

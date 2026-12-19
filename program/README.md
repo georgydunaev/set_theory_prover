@@ -8,11 +8,12 @@ how to build and test is in `../PROJECT.dev.md`.
 shared/libs/   glyph names, notation roles, system names, helpers   (no system code)
 shared/html/   HTML tags, page frame, export frame, outline reader  (no system code)
 obt/           the checker of theory files (.obt), independent of every system; types.obt; zfct.obt;
-               rocq.obt; lean.obt
+               rocq.obt; lean.obt; hott.obt
 nbgt/          NBGT: kernel, theorems, site/
 base/          BASE: kernel, theorems, site/
 zfct/          ZFCT: site/ (its axioms and theorems: obt/zfct.obt; no kernel)
 rocq/ lean/    ROCQ and LEAN: site/ (their rules and theorems: obt/rocq.obt, obt/lean.obt; no kernel)
+hott/          HoTT: site/ (its rules, axiom and theorems: obt/hott.obt; no kernel)
 mktd1/         MKTD1: kernel/ (trusted base) tactics/ library/ main/ site/ outline.txt
 mktd3/         MKTD3: kernel/ (trusted base) library/ nbg/ odl/ compiler/ site/ examples/ outline.txt
 mktd2/         MKTD2: the classification of MKTD3 records (no kernel of its own), site/

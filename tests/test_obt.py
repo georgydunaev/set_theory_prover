@@ -317,13 +317,63 @@ class TestRocqAndLean(unittest.TestCase):
 
     def test_the_rules_are_those_of_the_article(self):
         """Every symbol that a rule of the file introduces is in the article on the rules."""
-        for name in ("rocq", "lean"):
+        for name in ("rocq", "lean", "hott"):
             with open(os.path.join(REPO_DIR, "docs", "reference", "rules", name + "_rules.tex"), encoding="utf-8") as f:
                 article = f.read().replace("\\_", "_")
             declared = re.findall(r"^Type (\w+)", self.text(name), re.M)
             for symbol in declared:
                 with self.subTest(f"{name}: {symbol}"):
                     self.assertIn(f"\\code{{{symbol}}}", article)
+
+
+class TestHoTT(unittest.TestCase):
+    """program/obt/hott.obt: univalence is its only axiom, and function extensionality is proved from it."""
+
+    PATH = "(Pi (A : (U 0)) -> (Pi (a : A) -> (Pi (p : (Id A a a)) -> (Id (Id A a a) p (refl a)))))"
+    CASES = {
+        "universe_in_itself": ("(U 0) := (U 0)", False),
+        "universe_in_the_next": ("(U 1) := (U 0)", True),
+        "types_need_a_lift": ("(U 1) := Nat", False),
+        "lifted_type": ("(U 1) := (lift Nat)", True),
+        "predicative": ("(U 0) := (Pi (A : (U 0)) -> A)", False),
+        # a loop is not eliminated by path induction: this would contradict univalence
+        "loops_are_not_trivial": (PATH + " := (fn (A : (U 0)) => (fn (a : A) => (fn (p : (Id A a a)) =>"
+                                  " (ind_Id (x. y. q. (Id (Id A x x) q (refl x))) (x. (refl (refl x))) p))))", False),
+        "equal_values_do_not_compute_to_equal_functions": (
+            "(Pi (f : (Pi (n : Nat) -> Nat)) -> (Pi (g : (Pi (n : Nat) -> Nat)) ->"
+            " (Pi (h : (Pi (n : Nat) -> (Id Nat (f n) (g n)))) -> (Id (Pi (n : Nat) -> Nat) f g))))"
+            " := (fn (f : (Pi (n : Nat) -> Nat)) => (fn (g : (Pi (n : Nat) -> Nat)) =>"
+            " (fn (h : (Pi (n : Nat) -> (Id Nat (f n) (g n)))) => (refl f))))", False),
+        "pairs_are_not_unique_by_computing": (
+            "(Pi (p : (Sigma (x : Nat) * Nat)) -> (Id (Sigma (x : Nat) * Nat)"
+            " (pair (x. Nat) (fst Nat (x. Nat) p) (snd Nat (x. Nat) p)) p))"
+            " := (fn (p : (Sigma (x : Nat) * Nat)) => (refl p))", False),
+    }
+
+    @classmethod
+    def setUpClass(cls):
+        with open(os.path.join(REPO_DIR, "program", "obt", "hott.obt"), encoding="ascii") as f:
+            cls.text = f.read()
+
+    def test_the_file_is_accepted_and_univalence_is_its_axiom(self):
+        _, blocks = check(self.text)
+        self.assertEqual([(b["block"], b["problem"]) for b in blocks if b["problem"]], [])
+        self.assertIn(("funext", "theorem"), [(b["block"], b["kind"]) for b in blocks])
+        self.assertEqual(re.findall(r"^Axm (\w+)", self.text, re.M), ["univalence"])
+
+    def test_funext_needs_univalence(self):
+        """Without the axiom the same proof is refused."""
+        i = self.text.index("Axm univalence")
+        _, blocks = check(self.text[:i] + self.text[self.text.index("# ==== function extensionality"):])
+        refused = [b["block"] for b in blocks if b["problem"]]
+        self.assertEqual(refused, ["post_equiv", "functions_to_contractible", "funext"])
+
+    def test_cases(self):
+        _, blocks = check(self.text + "\n".join(f"Thm {k} : {text} ;" for k, (text, _) in self.CASES.items()))
+        problems = {b["block"]: b["problem"] for b in blocks}
+        for k, (_, accepted) in self.CASES.items():
+            with self.subTest(k):
+                self.assertEqual(problems[k] is None, accepted, problems[k])
 
 
 class TestForallAndPi(unittest.TestCase):
@@ -488,7 +538,7 @@ class TestViewer(unittest.TestCase):
 
     def test_fragments_are_the_text_of_the_file(self):
         """Pages of systems with a theory file show the rules and the proofs as written, with symbols."""
-        for name in ("zfct", "rocq", "lean", "types"):
+        for name in ("zfct", "rocq", "lean", "hott", "types"):
             path = os.path.join(REPO_DIR, "program", "obt", name + ".obt")
             with open(path, encoding="utf-8") as f, tempfile.TemporaryDirectory() as out:
                 source = f.read()
@@ -504,7 +554,7 @@ class TestViewer(unittest.TestCase):
             self.assertNotRegex(rules, r"(?m)^(Thm|Axm) ")
             for block in rules.strip().split("\n\n"):
                 self.assertIn(block, source)
-            self.assertEqual(sorted(shown), sorted("Thm_" + n for n in re.findall(r"^Thm (\S+)", source, re.M)))
+            self.assertEqual(sorted(shown), sorted("Thm_" + n for n in re.findall(r"^(?:Thm|Schema) (\S+)", source, re.M)))
             one_line = lambda s: " ".join(s.split())
             for proof in shown.values():
                 self.assertIn(":= " + one_line(proof) + " ;", one_line(source))

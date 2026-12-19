@@ -13,10 +13,10 @@ code (`git grep` it before writing it).
 
 ---
 
-## 1. ZFCT, NBGT, MKTD1, MKTD2, MKTD3, BASE, ROCQ, LEAN
+## 1. ZFCT, NBGT, MKTD1, MKTD2, MKTD3, BASE, ROCQ, LEAN, HoTT
 
-**Five proof assistants**, NBGT, MKTD1, MKTD2, MKTD3, BASE, and three theories without a kernel of
-their own, ZFCT, ROCQ, LEAN. All eight are listed in the order of the heading (operator, 2026-12-17).
+**Five proof assistants**, NBGT, MKTD1, MKTD2, MKTD3, BASE, and four theories without a kernel of
+their own, ZFCT, ROCQ, LEAN, HoTT. All nine are listed in the order of the heading (operator, 2026-12-17).
 A `.nbg` file names one of the first six.
 
 **NBGT** (operator, 2026-12-13) is a minimalistic implementation of the finite axiomatization of NBG
@@ -57,6 +57,11 @@ cumulativity; it has definitional proof irrelevance (in the file only a proof of
 quotients and three axioms. There is no `.nbg` theory of these names, and no theorem of the MKTD systems
 is proved again in them. `formal/rocq/`, `formal/lean/` and `program/base/base_rules.v` are something else: text
 for the programs Rocq and Lean.
+
+**HoTT** (operator, 2026-12-19) is homotopy type theory after the appendix of the HoTT book. It is given by its rules
+(`docs/reference/rules/hott_rules.tex`) and by the theory file `program/obt/hott.obt`. Its only axiom is univalence;
+function extensionality is the theorem `funext`. Univalence contradicts the uniqueness of proofs of equality, so nothing proved
+with it may be used in a system that has this uniqueness. The file has no higher inductive types.
 
 **The three MKTD systems** (operator decision 2026-12-09, #8229–#8232). **MKTD1** is the
 sequent-calculus system. **MKTD3** is the dependent-type system that was called MKTD2 until

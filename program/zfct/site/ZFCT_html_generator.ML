@@ -160,7 +160,7 @@ local
 in
   val _ = publish
     {system = nameZFCT, generator = "set_theory_prover/program/zfct/site/ZFCT_html_generator.ML",
-     source = source, subtitle = "ZFC set theory with the axiom of Tarski", about = about, rules_article = "axioms",
+     source = source, subtitle = "ZFC set theory with the axiom of Tarski", about = about, articles = ["syntax", "axioms", "model"],
      sections = [("Language", records_of 1 (List.map symbol_record (List.filter is_symbol rules))),
                  ("Abbreviations", records_of 2 (List.map definition_record (List.filter is_definition rules))),
                  ("Rules of logic", records_of 3 logic_records),

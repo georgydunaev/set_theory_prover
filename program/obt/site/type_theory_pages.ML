@@ -1,8 +1,9 @@
 (* program/obt/site/type_theory_pages.ML: the pages and data files of a type theory without a kernel
-   (ROCQ, LEAN), in the layout of shared/html/minimal_system_pages.ML. Every record is read from the theory
+   (ROCQ, LEAN, HoTT), in the layout of shared/html/minimal_system_pages.ML. Every record is read from the theory
    file after program/obt/obt_checker.ML has accepted it: one section for each Type block of the file, one
-   record for each rule and each Axm block, and the theorems with their proofs.
-   Loaded by ROCQ_html_generator.ML and LEAN_html_generator.ML, after html_common.ML,
+   record for each rule and each Axm block, the definitions (Const and abbreviations), and the theorems
+   (Thm and Schema) with their proofs.
+   Loaded by the generators of these systems, after html_common.ML,
    minimal_system_pages.ML and obt_checker.ML. *)
 
 structure TypeTheoryPages =
@@ -28,11 +29,12 @@ local
       | Sym ("Pi", [([], a), ([x], b)]) =>
           if occurs x b then g_greek_cap_pi ^ binder x a ^ ", " ^ shown_term b
           else (if binds a then "(" ^ shown_term a ^ ")" else shown_term a) ^ " " ^ g_rightwards_arrow ^ " " ^ shown_term b
+      | Sym ("Sigma", [([], a), ([x], b)]) => g_greek_cap_sigma ^ binder x a ^ ", " ^ shown_term b
       | Sym ("fn", [([], a), ([x], b)]) => g_greek_small_lamda ^ binder x a ^ ", " ^ shown_term b
       | Sym ("app", [([], f), ([], a)]) => (if binds f then "(" ^ shown_term f ^ ")" else shown_term f) ^ "(" ^ shown_term a ^ ")"
       | Sym (f, args) => application f args
   and binder x a = "(" ^ typing (shown_name x) a ^ ")"
-  and binds (Sym (f, _)) = f = "Pi" orelse f = "fn"
+  and binds (Sym (f, _)) = f = "Pi" orelse f = "Sigma" orelse f = "fn"
     | binds _ = false
   (* (x. (B x)) is shown B, as the file may write it *)
   and argument (xs, Meta (m, args)) =
@@ -72,9 +74,9 @@ local
       | "Computation" => "Computation rule" | "Uniqueness" => "Uniqueness rule"
       | _ => raise Fail ("type_theory_pages.ML: unknown section " ^ section)
 in
-  (* title: the heading of the section of a Type or Axm block; axioms: the Axm blocks that are axioms of the
+  (* articles: see MinimalSystemPages.publish; title: the heading of the section of a Type or Axm block; axioms: the Axm blocks that are axioms of the
      system, the others are rules of its type theory that the file states with parameters *)
-  fun publish_theory {system, file, generator, subtitle, about = about_html, title, axioms} =
+  fun publish_theory {system, file, generator, subtitle, about = about_html, articles, title, axioms} =
     let
       val source = "program/obt/" ^ file
       val blocks =
@@ -111,13 +113,25 @@ in
            fields = [(if is_axiom then "Axiom" else "Rule", formula_cell text), ("Status", assumed), ("Source", in_file)],
            text = text}
         end
-      fun theorem_record (name, statement, proof) num =
-        {kind = "Thm", folder = "theorems", badge = ("badge-theorem", "Theorem"), num = num, name = name,
-         fields = [("Statement", formula_cell (shown_term statement)), 
+      fun parameters premises = if List.null premises then [] else [("Parameters", formula_cell (commas (List.map premise premises)))]
+      fun theorem_record (name, premises, statement) num =
+        {kind = "Thm", folder = "theorems",
+         badge = ("badge-theorem", if List.null premises then "Theorem" else "Theorem with parameters"), num = num, name = name,
+         fields = parameters premises @
+                  [("Statement", formula_cell (shown_term statement)),
                    ("Check", "The checker of theory files, " ^ shown "program/obt/obt_checker.ML" ^
                              ", accepted the proof when this page was generated. " ^ system ^ " has no kernel."),
                    ("Source", in_file)],
-         text = shown_term statement}
+         text = (if List.null premises then "" else commas (List.map premise premises) ^ " " ^ s_derives ^ " ") ^ shown_term statement}
+
+      (* a constant with the computation rules about it *)
+      fun constant_record computations (name, typing) num =
+        let val equations = List.map rule_text (List.filter (fn r => about r = name) computations) in
+          {kind = "Def", folder = "definitions", badge = ("badge-def", "Definition"), num = num, name = name,
+           fields = [("Type", formula_cell (rule_text typing)), ("Computation", String.concat (List.map formula_cell equations)),
+                     ("Source", in_file)],
+           text = String.concatWith "; " equations}
+        end
 
       (* an abbreviation: a proof one is proved as a theorem, the others are definitions *)
       fun abbreviation_record (word, name, premises, ty, body) num =
@@ -125,13 +139,15 @@ in
           {kind = if proof then "Thm" else "Def", folder = if proof then "theorems" else "definitions",
            badge = if proof then ("badge-theorem", "Abbreviation of a proof") else ("badge-def", "Abbreviation"),
            num = num, name = name,
-           fields = (if List.null premises then [] else [("Parameters", formula_cell (commas (List.map premise premises)))]) @
+           fields = parameters premises @
                     (case ty of SOME a => [(if proof then "Statement" else "Type", formula_cell (shown_term a))] | NONE => []) @
                     [(if proof then "Proof" else "Stands for", formula_cell (shown_term body)), ("Source", in_file)],
            text = shown_term body}
         end
-      val abbreviations = List.mapPartial
-        (fn AbbrevBlock a => SOME (abbreviation_record a) | _ => NONE) blocks
+      val definitions = List.concat (List.map
+        (fn AbbrevBlock a => [abbreviation_record a]
+          | ConstBlock (typings, computations) => List.map (constant_record computations) typings
+          | _ => []) blocks)
       (* the Type and Axm blocks in the order of the file; neighbours with one title share a section *)
       fun merge ((t, rs) :: (t', rs') :: rest) = if t = t' then merge ((t, rs @ rs') :: rest) else (t, rs) :: merge ((t', rs') :: rest)
         | merge groups = groups
@@ -141,12 +157,16 @@ in
           | AxiomBlock (a as (name, _, _)) => SOME (title name, [axiom_record a])
           | _ => NONE) blocks)
       val theorems = List.mapPartial
-        (fn TheoremBlock (name, st, pf) => SOME (theorem_record (name, st, pf)) | _ => NONE) blocks
-      val sections = type_sections @ (if List.null abbreviations then [] else [("Abbreviations", abbreviations)]) @
-                     [("Theorems", theorems)]
+        (fn TheoremBlock (name, st, _) => SOME (theorem_record (name, [], st))
+          | SchemaBlock (name, premises, st, _) => SOME (theorem_record (name, premises, st))
+          | _ => NONE) blocks
+      (* the axioms after the definitions, which they may use *)
+      val (axiom_sections, rule_sections) = List.partition (fn (t, _) => List.exists (fn a => title a = t) axioms) type_sections
+      val sections = rule_sections @ (if List.null definitions then [] else [("Definitions", definitions)]) @
+                     axiom_sections @ [("Theorems", theorems)]
     in
       publish
-        {system = system, generator = generator, source = source, subtitle = subtitle, rules_article = "rules",
+        {system = system, generator = generator, source = source, subtitle = subtitle, articles = articles,
          about = about_html ^
            htP ("The entries are read from the theory file " ^ in_file ^ ". A rule is written with its premises before " ^
                 s_derives ^ "; A : type says that A is a type."),
