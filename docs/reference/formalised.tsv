@@ -19,3 +19,6 @@ papers/mktd3/classes_without_replacement	mktd3	MKTD3/theorems/thm_russell_class_
 papers/base/kernel_proofs	base	BASE/theorems/deduction.html	the theorems that the paper names; not what it marks as proved on paper only
 textbooks/differential_geometry	mktd3	texts/differential_geometry/levi_civita.html	a step of Theorem 2.3.8: the algebra of the uniqueness of the Levi-Civita connection; the manifold and the derivatives are premises
 textbooks/differential_geometry	mktd3	texts/differential_geometry/curvature_symmetry.html	a step of Proposition 3.1.7 (5): the pair symmetry of the curvature tensor from (2), (3) and (4), which are premises
+textbooks/differential_geometry	mktd3	texts/differential_geometry/levi_civita_existence.html	a step of Theorem 2.3.8: formula (2.9) gives a symmetric solution of the metric equations (2.6); the manifold and the derivatives are premises
+textbooks/differential_geometry	mktd3	texts/differential_geometry/second_fundamental_form.html	a step of Lemma 4.2.11: the algebra of the symmetry and bilinearity of the second fundamental form; the manifold and the connection are premises
+textbooks/differential_geometry	mktd3	texts/differential_geometry/gauss_formula.html	a step of Theorem 4.2.14: the algebra of the Gauss formula; the manifold, the metric and the connections are premises

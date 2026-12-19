@@ -19,3 +19,5 @@ docs/explain/tutorials/*.log
 
 # Agent worktrees (Claude Code isolation), never part of the repository
 .claude/worktrees/
+# lecture notes of other authors, kept locally for #8467: never committed
+/Functional_Analysis_*.pdf
