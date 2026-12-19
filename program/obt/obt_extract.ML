@@ -67,6 +67,9 @@ struct
 
   and argument defined ([], t) = thunk defined t
     | argument defined (xs, t) =
+        (* [WHY] (x. y. (k x y)) is k. A program in passing style hands k on so at every step; a new
+           function each time would be a chain as long as the steps, gone through when k is used. *)
+        if direct (xs, t) then (case t of Meta (m, _) => metaName m | _ => raise ExtractError "argument") else
         "now (L (" ^ Int.toString (length xs) ^ ", fn " ^ list (binderNames xs) ^ " => "
         ^ expr defined t ^ " | _ => raise Stuck \"arity\"))"
 

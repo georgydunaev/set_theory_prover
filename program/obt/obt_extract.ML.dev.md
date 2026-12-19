@@ -33,6 +33,8 @@ reads a line; the theory file needs no input and output. `examples/obt/hello.obt
   passing style computes all that follows inside such an argument; keeping the value needs a frame
   for every one of them until the end, and checking `obt_checker.obt` with its own program ran out
   of memory. An argument not yet computed is computed again where it is shared.
+- An argument `(x. y. (k x y))` that only repeats the premise `k` is `k` itself, no new function (`ObtChecker.direct`;
+  the reader refuses a name bound twice). [WHY] A program in passing style hands `k` on so at every step.
 - `(fn ...)` and application are symbols like any other: the computation rule of Pi makes the
   application of a `fn` compute.
 - An argument is computed when a rule looks at its form, and once: [WHY] the checker rewrites the
