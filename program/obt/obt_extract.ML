@@ -100,19 +100,20 @@ struct
           val here = steps bound (y, p')
         in here @ argSteps bound rest end
 
-  (* the SML expression of type (unit -> V) option that makes the tests and then gives body *)
-  fun render [] body = body
-    | render (Form (x, "0", []) :: rest) body =
-        "(if isZero (force " ^ x ^ ") then " ^ render rest body ^ " else NONE)"
-    | render (Form (x, "succ", [y]) :: rest) body =
-        "(case predecessor (force " ^ x ^ ") of SOME " ^ y ^ " => " ^ render rest body ^ " | NONE => NONE)"
-    | render (Form (x, c, ys) :: rest) body =
-        "(case force " ^ x ^ " of C (" ^ quote c ^ ", " ^ list ys ^ ") => " ^ render rest body ^ " | _ => NONE)"
-    | render (Bind (m, x) :: rest) body = "let val " ^ metaName m ^ " = " ^ x ^ " in " ^ render rest body ^ " end"
-    | render (Equal (m, x) :: rest) body = "(if same (" ^ metaName m ^ ", " ^ x ^ ") then " ^ render rest body ^ " else NONE)"
+  (* the SML expression of type V that makes the tests and then gives body; when one fails, that of the
+     call `next`, which lacks its last argument *)
+  fun render _ [] body = body
+    | render next (Form (x, "0", []) :: rest) body =
+        "(if isZero (force " ^ x ^ ") then " ^ render next rest body ^ " else " ^ next ^ ", args))"
+    | render next (Form (x, "succ", [y]) :: rest) body =
+        "(case predecessor (force " ^ x ^ ") of SOME " ^ y ^ " => " ^ render next rest body ^ " | NONE => " ^ next ^ ", args))"
+    | render next (Form (x, c, ys) :: rest) body =
+        "(case force " ^ x ^ " of C (" ^ quote c ^ ", " ^ list ys ^ ") => " ^ render next rest body ^ " | _ => " ^ next ^ ", args))"
+    | render next (Bind (m, x) :: rest) body = "let val " ^ metaName m ^ " = " ^ x ^ " in " ^ render next rest body ^ " end"
+    | render next (Equal (m, x) :: rest) body = "(if same (" ^ metaName m ^ ", " ^ x ^ ") then " ^ render next rest body ^ " else " ^ next ^ ", args))"
 
-  (* one computation rule: a function from the arguments to (unit -> V) option *)
-  fun clause defined ({ subject, other, ... } : Rule) : string =
+  (* one computation rule: its value, or that of the call `next` if it does not apply *)
+  fun clause defined (next : string) ({ subject, other, ... } : Rule) : string =
     case (subject, other) of
         (Sym (_, args), SOME u) =>
           let val xs = List.tabulate (length args, fn i => "a" ^ Int.toString i)
@@ -121,8 +122,8 @@ struct
                              Meta (m, []) => "forceTail " ^ metaName m
                            | Par (m, []) => "forceTail " ^ metaName m
                            | _ => expr defined u
-          in "(fn " ^ list xs ^ " => " ^ render (argSteps (ref []) (ListPair.zip (xs, args))) ("SOME (fn () => " ^ body ^ ")")
-             ^ " | _ => NONE)" end
+          in "(case args of " ^ list xs ^ " => " ^ render next (argSteps (ref []) (ListPair.zip (xs, args))) body
+             ^ " | _ => " ^ next ^ ", args))" end
       | _ => raise ExtractError "a computation rule whose left side is not a symbol"
 
   (* [WHY] Rules that compute on numbers one succ at a time: a symbol whose computation rules are
@@ -194,16 +195,25 @@ struct
     let
       val defs = definitions blocks
       fun defined s = List.exists (fn (n, _) => n = s) defs
+      (* [WHY] name' (i, args) is the value by the rules from number i on, and a rule that does not apply calls it
+         with the next number. A list of the rules as functions would be made anew at every call; and a
+         function for each rule, which is not recursive, Poly/ML copies into every place that calls it, so
+         that the code grows exponentially with the rules. *)
       fun function (s, Rules rs) =
-            symbolName s ^ " (args : Th list) : V =\n"
-            ^ (case arithmeticKind s rs of
-                   SOME kind => "    case native " ^ quote kind ^ " args of SOME v => v | NONE =>\n"
-                 | NONE => "")
-            ^ "    let val clauses = "
-            ^ list (List.map (clause defined) rs) ^ "\n"
-            ^ "        fun first [] = C (" ^ quote s ^ ", args)\n"
-            ^ "          | first (c :: cs) = (case c args of SOME k => k () | NONE => first cs)\n"
-            ^ "    in first clauses end"
+            let
+              val name = symbolName s
+              fun call i = name ^ "' (" ^ Int.toString i
+              fun alternatives (_, []) = "_ => C (" ^ quote s ^ ", args)"
+                | alternatives (i, r :: rest) =
+                    Int.toString i ^ " => " ^ clause defined (call (i + 1)) r ^ "\n    | " ^ alternatives (i + 1, rest)
+            in
+              name ^ " (args : Th list) : V =\n"
+              ^ (case arithmeticKind s rs of
+                     SOME kind => "    case native " ^ quote kind ^ " args of SOME v => v | NONE =>\n"
+                   | NONE => "")
+              ^ "    " ^ call 0 ^ ", args)\n  and " ^ name ^ "' (i : int, args : Th list) : V =\n    case i of\n      "
+              ^ alternatives (0, rs)
+            end
         | function (s, Body (ps, body)) =
             symbolName s ^ " " ^ list (List.map (metaName o #name) ps) ^ " : V = " ^ expr defined body ^ "\n"
             ^ "  | " ^ symbolName s ^ " _ = raise Stuck " ^ quote ("the arguments of " ^ s)

@@ -420,10 +420,12 @@ FAST_TESTS="test_book_citations test_formula_names test_program_layout test_entr
   test_nbg_choice_theorems test_nbg_compiler test_nbg_definitions test_nbg_functions test_nbg_kernel_soundness_bounds
   test_nbg_limitation_of_size test_nbg_ordinal_properties test_nbg_power_theorems test_nbg_quat_ext
   test_nbg_regularity test_nbg_set_algebra test_ordinal_theorems test_publish_pages test_report_consistency
-  test_run_ml_safe test_soundness_audit test_theorem_lookup test_two_variants_and_bridge test_verified_theorems"
+  test_run_ml_safe test_soundness_audit test_theorem_lookup test_two_variants_and_bridge test_verified_theorems
+  test_obt_extract test_obt_run"
 SLOW_TESTS="test_obt test_base_rocq test_hol_definitions test_nbg_function_spaces test_nbg_orders test_nbg_ordinal_arithmetic
   test_nbg_ordinals test_nbg_quotients test_nbg_relational_algebra test_obelisk_cli
-  test_true_vs_false_mk_statements"
+  test_true_vs_false_mk_statements
+  test_obt_checker_obt test_obt_checker_verdicts test_obt_fixpoint"
 run_tests() {  # run_tests <log> <test>...: every test must pass; the log names the failures
   local log="$1" t t0 rc=0; shift
   : > "${log}"; : > "${log}.times"

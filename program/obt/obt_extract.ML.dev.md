@@ -18,6 +18,11 @@ reads a line; the theory file needs no input and output. `examples/obt/hello.obt
   function of the symbol at the root of its left side, in the order of the file. A function tries
   its clauses in order; if none applies, the value is the symbol with its arguments, as for a symbol
   without computation rules (an introduction form, a type, an axiom).
+- The rules of a symbol `f` are the branches of one function `s_f' (i, args)`: the value by the rules
+  from number `i` on. A rule that does not apply calls it with the next number. [WHY] A list of the
+  rules as functions would be made anew at every call. A function for each rule, or a local function
+  for the rules after it, is not recursive: Poly/ML copies it into every place that calls it, the code
+  grows exponentially with the number of rules, and compiling `obt_checker.obt` ran out of memory.
 - An abbreviation, a theorem and a schema are functions of their parameters; their body is the value.
 - A left side is a pattern: a premise binds the argument; a symbol tests the form of the argument,
   after computing it; an argument `(x1. ... xk. (m x1 ... xk))` binds `m` to a function of k

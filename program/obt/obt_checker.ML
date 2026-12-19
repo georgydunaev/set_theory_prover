@@ -45,7 +45,9 @@ struct
     (counter := !counter + 1;
      hd (String.fields (fn c => c = #"%") x) ^ "%" ^ Int.toString (!counter))
 
-  fun subst (s : (string * Tm) list) (t : Tm) : Tm =
+  (* [WHY] Most premises have no parameters, so nothing is put in: the term itself, not a copy. *)
+  fun subst ([] : (string * Tm) list) (t : Tm) : Tm = t
+    | subst s t =
     case t of
         Var x => (case List.find (fn (y, _) => y = x) s of SOME (_, u) => u | NONE => t)
       | Sym (f, args) => Sym (f, List.map (substArg s) args)
@@ -701,7 +703,11 @@ struct
     let
       val toks = ref (tokenize text)
       fun peek () = case !toks of (t, _) :: _ => SOME t | [] => NONE
-      fun at k = if k < length (List.take (!toks, Int.min (k + 1, length (!toks)))) then SOME (#1 (List.nth (!toks, k))) else NONE
+      (* the token k places ahead. [WHY] It walks k tokens, not all that are left: the length of the rest at
+         every look ahead makes the time grow with the square of the size of the file. *)
+      fun at k =
+        let fun go (_, []) = NONE | go (0, (t, _) :: _) = SOME t | go (i, _ :: rest) = go (i - 1, rest)
+        in go (k, !toks) end
       fun text' (SOME (Word w)) = w | text' (SOME (Num n)) = Int.toString n | text' (SOME (Mark m)) = m | text' NONE = "the end"
       fun fail what =
         raise ObtError ((case !toks of (_, n) :: _ => "line " ^ Int.toString n ^ ": " | [] => "") ^

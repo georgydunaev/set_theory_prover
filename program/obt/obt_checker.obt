@@ -1358,11 +1358,12 @@ Const freshNames (xs : (List (List Nat))) (s : State) (k (a1 : (List (List Nat))
     (ys : (List (List Nat))) (c : Nat) (n : Nat) (k (a1 : (List (List Nat))) (a2 : State) : Ans) |- (freshNamesOf (pair (List (List Nat)) Nat ys c) n (y1. y2. (k y1 y2))) =COMP= (k ys (st c n)) : Ans ;
 End ;
 
-# subst, with the counter of the state
+# subst, with the counter of the state; nothing to put in: the term itself
 Const substS (sub : (List (Prod (List Nat) Tm))) (t : Tm) (s : State) (k (a1 : Tm) (a2 : State) : Ans) |- (substS sub t s (y1. y2. (k y1 y2))) : Ans ;
   and substOf (r : (Prod Tm Nat)) (n : Nat) (k (a1 : Tm) (a2 : State) : Ans) |- (substOf r n (y1. y2. (k y1 y2))) : Ans ;
   Computation
-    (sub : (List (Prod (List Nat) Tm))) (t : Tm) (c : Nat) (n : Nat) (k (a1 : Tm) (a2 : State) : Ans) |- (substS sub t (st c n) (y1. y2. (k y1 y2))) =COMP= (substOf (subst sub c t) n (y1. y2. (k y1 y2))) : Ans ;
+    (t : Tm) (c : Nat) (n : Nat) (k (a1 : Tm) (a2 : State) : Ans) |- (substS (nil (Prod (List Nat) Tm)) t (st c n) (y1. y2. (k y1 y2))) =COMP= (k t (st c n)) : Ans ;
+    (e : (Prod (List Nat) Tm)) (sub : (List (Prod (List Nat) Tm))) (t : Tm) (c : Nat) (n : Nat) (k (a1 : Tm) (a2 : State) : Ans) |- (substS (cons (Prod (List Nat) Tm) e sub) t (st c n) (y1. y2. (k y1 y2))) =COMP= (substOf (subst (cons (Prod (List Nat) Tm) e sub) c t) n (y1. y2. (k y1 y2))) : Ans ;
     (t : Tm) (c : Nat) (n : Nat) (k (a1 : Tm) (a2 : State) : Ans) |- (substOf (pair Tm Nat t c) n (y1. y2. (k y1 y2))) =COMP= (k t (st c n)) : Ans ;
 End ;
 
@@ -2879,8 +2880,8 @@ abbrevTerm xIfZero : (List Nat) := (cons Nat 40 (cons Nat 105 (cons Nat 102 (con
 # ) then 
 abbrevTerm xThenSp : (List Nat) := (cons Nat 41 (cons Nat 32 (cons Nat 116 (cons Nat 104 (cons Nat 101 (cons Nat 110 (cons Nat 32 (nil Nat)))))))) ;
 
-#  else NONE)
-abbrevTerm xElseNone : (List Nat) := (cons Nat 32 (cons Nat 101 (cons Nat 108 (cons Nat 115 (cons Nat 101 (cons Nat 32 (cons Nat 78 (cons Nat 79 (cons Nat 78 (cons Nat 69 (cons Nat 41 (nil Nat)))))))))))) ;
+#  else 
+abbrevTerm xElse : (List Nat) := (cons Nat 32 (cons Nat 101 (cons Nat 108 (cons Nat 115 (cons Nat 101 (cons Nat 32 (nil Nat))))))) ;
 
 # (case predecessor (force 
 abbrevTerm xPred : (List Nat) := (cons Nat 40 (cons Nat 99 (cons Nat 97 (cons Nat 115 (cons Nat 101 (cons Nat 32 (cons Nat 112 (cons Nat 114 (cons Nat 101 (cons Nat 100 (cons Nat 101 (cons Nat 99 (cons Nat 101 (cons Nat 115 (cons Nat 115 (cons Nat 111 (cons Nat 114 (cons Nat 32 (cons Nat 40 (cons Nat 102 (cons Nat 111 (cons Nat 114 (cons Nat 99 (cons Nat 101 (cons Nat 32 (nil Nat)))))))))))))))))))))))))) ;
@@ -2888,8 +2889,8 @@ abbrevTerm xPred : (List Nat) := (cons Nat 40 (cons Nat 99 (cons Nat 97 (cons Na
 # ) of SOME 
 abbrevTerm xOfSome : (List Nat) := (cons Nat 41 (cons Nat 32 (cons Nat 111 (cons Nat 102 (cons Nat 32 (cons Nat 83 (cons Nat 79 (cons Nat 77 (cons Nat 69 (cons Nat 32 (nil Nat))))))))))) ;
 
-#  | NONE => NONE)
-abbrevTerm xNoneNone : (List Nat) := (cons Nat 32 (cons Nat 124 (cons Nat 32 (cons Nat 78 (cons Nat 79 (cons Nat 78 (cons Nat 69 (cons Nat 32 (cons Nat 61 (cons Nat 62 (cons Nat 32 (cons Nat 78 (cons Nat 79 (cons Nat 78 (cons Nat 69 (cons Nat 41 (nil Nat))))))))))))))))) ;
+#  | NONE => 
+abbrevTerm xNoneThen : (List Nat) := (cons Nat 32 (cons Nat 124 (cons Nat 32 (cons Nat 78 (cons Nat 79 (cons Nat 78 (cons Nat 69 (cons Nat 32 (cons Nat 61 (cons Nat 62 (cons Nat 32 (nil Nat)))))))))))) ;
 
 # (case force 
 abbrevTerm xCaseForce : (List Nat) := (cons Nat 40 (cons Nat 99 (cons Nat 97 (cons Nat 115 (cons Nat 101 (cons Nat 32 (cons Nat 102 (cons Nat 111 (cons Nat 114 (cons Nat 99 (cons Nat 101 (cons Nat 32 (nil Nat))))))))))))) ;
@@ -2900,8 +2901,8 @@ abbrevTerm xOfC : (List Nat) := (cons Nat 32 (cons Nat 111 (cons Nat 102 (cons N
 # ) => 
 abbrevTerm xThen2 : (List Nat) := (cons Nat 41 (cons Nat 32 (cons Nat 61 (cons Nat 62 (cons Nat 32 (nil Nat)))))) ;
 
-#  | _ => NONE)
-abbrevTerm xElse2 : (List Nat) := (cons Nat 32 (cons Nat 124 (cons Nat 32 (cons Nat 95 (cons Nat 32 (cons Nat 61 (cons Nat 62 (cons Nat 32 (cons Nat 78 (cons Nat 79 (cons Nat 78 (cons Nat 69 (cons Nat 41 (nil Nat)))))))))))))) ;
+#  | _ => 
+abbrevTerm xOtherThen : (List Nat) := (cons Nat 32 (cons Nat 124 (cons Nat 32 (cons Nat 95 (cons Nat 32 (cons Nat 61 (cons Nat 62 (cons Nat 32 (nil Nat))))))))) ;
 
 # let val 
 abbrevTerm xLet : (List Nat) := (cons Nat 108 (cons Nat 101 (cons Nat 116 (cons Nat 32 (cons Nat 118 (cons Nat 97 (cons Nat 108 (cons Nat 32 (nil Nat))))))))) ;
@@ -2921,11 +2922,14 @@ abbrevTerm xIfSame : (List Nat) := (cons Nat 40 (cons Nat 105 (cons Nat 102 (con
 # forceTail 
 abbrevTerm xForceTail : (List Nat) := (cons Nat 102 (cons Nat 111 (cons Nat 114 (cons Nat 99 (cons Nat 101 (cons Nat 84 (cons Nat 97 (cons Nat 105 (cons Nat 108 (cons Nat 32 (nil Nat))))))))))) ;
 
-# SOME (fn () => 
-abbrevTerm xSomeFn : (List Nat) := (cons Nat 83 (cons Nat 79 (cons Nat 77 (cons Nat 69 (cons Nat 32 (cons Nat 40 (cons Nat 102 (cons Nat 110 (cons Nat 32 (cons Nat 40 (cons Nat 41 (cons Nat 32 (cons Nat 61 (cons Nat 62 (cons Nat 32 (nil Nat)))))))))))))))) ;
+# , args))
+abbrevTerm xArgsCloseCase : (List Nat) := (cons Nat 44 (cons Nat 32 (cons Nat 97 (cons Nat 114 (cons Nat 103 (cons Nat 115 (cons Nat 41 (cons Nat 41 (nil Nat))))))))) ;
 
-# (fn 
-abbrevTerm xFnOpen : (List Nat) := (cons Nat 40 (cons Nat 102 (cons Nat 110 (cons Nat 32 (nil Nat))))) ;
+# , args)
+abbrevTerm xArgsClose : (List Nat) := (cons Nat 44 (cons Nat 32 (cons Nat 97 (cons Nat 114 (cons Nat 103 (cons Nat 115 (cons Nat 41 (nil Nat)))))))) ;
+
+# (case args of 
+abbrevTerm xFnOpen : (List Nat) := (cons Nat 40 (cons Nat 99 (cons Nat 97 (cons Nat 115 (cons Nat 101 (cons Nat 32 (cons Nat 97 (cons Nat 114 (cons Nat 103 (cons Nat 115 (cons Nat 32 (cons Nat 111 (cons Nat 102 (cons Nat 32 (nil Nat))))))))))))))) ;
 
 # a
 abbrevTerm xArgPre : (List Nat) := (cons Nat 97 (nil Nat)) ;
@@ -2939,14 +2943,23 @@ abbrevTerm xNative : (List Nat) := (cons Nat 32 (cons Nat 32 (cons Nat 32 (cons 
 #  args of SOME v => v | NONE =>\n
 abbrevTerm xNativeOf : (List Nat) := (cons Nat 32 (cons Nat 97 (cons Nat 114 (cons Nat 103 (cons Nat 115 (cons Nat 32 (cons Nat 111 (cons Nat 102 (cons Nat 32 (cons Nat 83 (cons Nat 79 (cons Nat 77 (cons Nat 69 (cons Nat 32 (cons Nat 118 (cons Nat 32 (cons Nat 61 (cons Nat 62 (cons Nat 32 (cons Nat 118 (cons Nat 32 (cons Nat 124 (cons Nat 32 (cons Nat 78 (cons Nat 79 (cons Nat 78 (cons Nat 69 (cons Nat 32 (cons Nat 61 (cons Nat 62 (cons Nat 10 (nil Nat)))))))))))))))))))))))))))))))) ;
 
-#     let val clauses = 
-abbrevTerm xClauses : (List Nat) := (cons Nat 32 (cons Nat 32 (cons Nat 32 (cons Nat 32 (cons Nat 108 (cons Nat 101 (cons Nat 116 (cons Nat 32 (cons Nat 118 (cons Nat 97 (cons Nat 108 (cons Nat 32 (cons Nat 99 (cons Nat 108 (cons Nat 97 (cons Nat 117 (cons Nat 115 (cons Nat 101 (cons Nat 115 (cons Nat 32 (cons Nat 61 (cons Nat 32 (nil Nat))))))))))))))))))))))) ;
+# ' (
+abbrevTerm xCall : (List Nat) := (cons Nat 39 (cons Nat 32 (cons Nat 40 (nil Nat)))) ;
 
-# \n        fun first [] = C (
-abbrevTerm xFirst : (List Nat) := (cons Nat 10 (cons Nat 32 (cons Nat 32 (cons Nat 32 (cons Nat 32 (cons Nat 32 (cons Nat 32 (cons Nat 32 (cons Nat 32 (cons Nat 102 (cons Nat 117 (cons Nat 110 (cons Nat 32 (cons Nat 102 (cons Nat 105 (cons Nat 114 (cons Nat 115 (cons Nat 116 (cons Nat 32 (cons Nat 91 (cons Nat 93 (cons Nat 32 (cons Nat 61 (cons Nat 32 (cons Nat 67 (cons Nat 32 (cons Nat 40 (nil Nat)))))))))))))))))))))))))))) ;
+# ' (i : int, args : Th list) : V =\n    case i of\n      
+abbrevTerm xCaseOf : (List Nat) := (cons Nat 39 (cons Nat 32 (cons Nat 40 (cons Nat 105 (cons Nat 32 (cons Nat 58 (cons Nat 32 (cons Nat 105 (cons Nat 110 (cons Nat 116 (cons Nat 44 (cons Nat 32 (cons Nat 97 (cons Nat 114 (cons Nat 103 (cons Nat 115 (cons Nat 32 (cons Nat 58 (cons Nat 32 (cons Nat 84 (cons Nat 104 (cons Nat 32 (cons Nat 108 (cons Nat 105 (cons Nat 115 (cons Nat 116 (cons Nat 41 (cons Nat 32 (cons Nat 58 (cons Nat 32 (cons Nat 86 (cons Nat 32 (cons Nat 61 (cons Nat 10 (cons Nat 32 (cons Nat 32 (cons Nat 32 (cons Nat 32 (cons Nat 99 (cons Nat 97 (cons Nat 115 (cons Nat 101 (cons Nat 32 (cons Nat 105 (cons Nat 32 (cons Nat 111 (cons Nat 102 (cons Nat 10 (cons Nat 32 (cons Nat 32 (cons Nat 32 (cons Nat 32 (cons Nat 32 (cons Nat 32 (nil Nat))))))))))))))))))))))))))))))))))))))))))))))))))))))) ;
 
-# , args)\n          | first (c :: cs) = (case c args of SOME k => k () | NONE => first cs)\n    in first clauses end
-abbrevTerm xFirstRest : (List Nat) := (cons Nat 44 (cons Nat 32 (cons Nat 97 (cons Nat 114 (cons Nat 103 (cons Nat 115 (cons Nat 41 (cons Nat 10 (cons Nat 32 (cons Nat 32 (cons Nat 32 (cons Nat 32 (cons Nat 32 (cons Nat 32 (cons Nat 32 (cons Nat 32 (cons Nat 32 (cons Nat 32 (cons Nat 124 (cons Nat 32 (cons Nat 102 (cons Nat 105 (cons Nat 114 (cons Nat 115 (cons Nat 116 (cons Nat 32 (cons Nat 40 (cons Nat 99 (cons Nat 32 (cons Nat 58 (cons Nat 58 (cons Nat 32 (cons Nat 99 (cons Nat 115 (cons Nat 41 (cons Nat 32 (cons Nat 61 (cons Nat 32 (cons Nat 40 (cons Nat 99 (cons Nat 97 (cons Nat 115 (cons Nat 101 (cons Nat 32 (cons Nat 99 (cons Nat 32 (cons Nat 97 (cons Nat 114 (cons Nat 103 (cons Nat 115 (cons Nat 32 (cons Nat 111 (cons Nat 102 (cons Nat 32 (cons Nat 83 (cons Nat 79 (cons Nat 77 (cons Nat 69 (cons Nat 32 (cons Nat 107 (cons Nat 32 (cons Nat 61 (cons Nat 62 (cons Nat 32 (cons Nat 107 (cons Nat 32 (cons Nat 40 (cons Nat 41 (cons Nat 32 (cons Nat 124 (cons Nat 32 (cons Nat 78 (cons Nat 79 (cons Nat 78 (cons Nat 69 (cons Nat 32 (cons Nat 61 (cons Nat 62 (cons Nat 32 (cons Nat 102 (cons Nat 105 (cons Nat 114 (cons Nat 115 (cons Nat 116 (cons Nat 32 (cons Nat 99 (cons Nat 115 (cons Nat 41 (cons Nat 10 (cons Nat 32 (cons Nat 32 (cons Nat 32 (cons Nat 32 (cons Nat 105 (cons Nat 110 (cons Nat 32 (cons Nat 102 (cons Nat 105 (cons Nat 114 (cons Nat 115 (cons Nat 116 (cons Nat 32 (cons Nat 99 (cons Nat 108 (cons Nat 97 (cons Nat 117 (cons Nat 115 (cons Nat 101 (cons Nat 115 (cons Nat 32 (cons Nat 101 (cons Nat 110 (cons Nat 100 (nil Nat)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))) ;
+#     
+abbrevTerm xIndent : (List Nat) := (cons Nat 32 (cons Nat 32 (cons Nat 32 (cons Nat 32 (nil Nat))))) ;
+
+# _ => C (
+abbrevTerm xAsIs : (List Nat) := (cons Nat 95 (cons Nat 32 (cons Nat 61 (cons Nat 62 (cons Nat 32 (cons Nat 67 (cons Nat 32 (cons Nat 40 (nil Nat))))))))) ;
+
+# , args)\n  and 
+abbrevTerm xArgsAnd : (List Nat) := (cons Nat 44 (cons Nat 32 (cons Nat 97 (cons Nat 114 (cons Nat 103 (cons Nat 115 (cons Nat 41 (cons Nat 10 (cons Nat 32 (cons Nat 32 (cons Nat 97 (cons Nat 110 (cons Nat 100 (cons Nat 32 (nil Nat))))))))))))))) ;
+
+# \n    | 
+abbrevTerm xOrRule : (List Nat) := (cons Nat 10 (cons Nat 32 (cons Nat 32 (cons Nat 32 (cons Nat 32 (cons Nat 124 (cons Nat 32 (nil Nat)))))))) ;
 
 #  : V = 
 abbrevTerm xBodyOf : (List Nat) := (cons Nat 32 (cons Nat 58 (cons Nat 32 (cons Nat 86 (cons Nat 32 (cons Nat 61 (cons Nat 32 (nil Nat)))))))) ;
@@ -3381,7 +3394,7 @@ Const leftSteps (args : (List Arg)) |- (leftSteps args) : (List Step) ;
          =COMP= (reverse Step (nil Step) (stepArgs (nil Step) xArgPre 0 args)) : (List Step) ;
 End ;
 
-# the SML expression that makes the tests and then gives the right side u
+# the SML expression that makes the tests and then gives the right side u; when one fails, that of the call nx, which lacks its last argument
 Const isOneName (xs : (List (List Nat))) |- (isOneName xs) : Bool ;
   Computation
     (isOneName (nil (List Nat)))
@@ -3418,27 +3431,27 @@ Const rightSide (d : Tree) (t : Tm) (r : (List Nat)) |- (rightSide d t r) : (Lis
          =COMP= (exprMeta d m (cons Tm t ts) r) : (List Nat) ;
 End ;
 
-Const render (d : Tree) (ss : (List Step)) (u : Tm) (r : (List Nat)) |- (render d ss u r) : (List Nat) ;
-  and renderForm (d : Tree) (x : (List Nat)) (y : (List Nat)) (xs : (List (List Nat))) (ss : (List Step)) (u : Tm) (r : (List Nat)) |- (renderForm d x y xs ss u r) : (List Nat) ;
+Const render (d : Tree) (nx : (List Nat)) (ss : (List Step)) (u : Tm) (r : (List Nat)) |- (render d nx ss u r) : (List Nat) ;
+  and renderForm (d : Tree) (nx : (List Nat)) (x : (List Nat)) (y : (List Nat)) (xs : (List (List Nat))) (ss : (List Step)) (u : Tm) (r : (List Nat)) |- (renderForm d nx x y xs ss u r) : (List Nat) ;
   Computation
-    (d : Tree) (u : Tm) (r : (List Nat))
-      |- (render d (nil Step) u r)
-         =COMP= (append Nat xSomeFn (rightSide d u (append Nat xClose r))) : (List Nat) ;
-    (d : Tree) (x : (List Nat)) (y : (List Nat)) (xs : (List (List Nat))) (ss : (List Step)) (u : Tm) (r : (List Nat))
-      |- (render d (cons Step (form x y xs) ss) u r)
-         =COMP= (renderForm d x y xs ss u r) : (List Nat) ;
-    (d : Tree) (m : (List Nat)) (x : (List Nat)) (ss : (List Step)) (u : Tm) (r : (List Nat))
-      |- (render d (cons Step (bind m x) ss) u r)
-         =COMP= (append Nat xLet (metaName m (append Nat xEq (append Nat x (append Nat xIn (render d ss u (append Nat xEnd r))))))) : (List Nat) ;
-    (d : Tree) (m : (List Nat)) (x : (List Nat)) (ss : (List Step)) (u : Tm) (r : (List Nat))
-      |- (render d (cons Step (eqPremise m x) ss) u r)
-         =COMP= (append Nat xIfSame (metaName m (append Nat xComma (append Nat x (append Nat xThenSp (render d ss u (append Nat xElseNone r))))))) : (List Nat) ;
-    (d : Tree) (w : (List Nat)) (ss : (List Step)) (u : Tm) (r : (List Nat))
-      |- (render d (cons Step (bad w) ss) u r)
-         =COMP= (render d ss u r) : (List Nat) ;
-    (d : Tree) (x : (List Nat)) (y : (List Nat)) (xs : (List (List Nat))) (ss : (List Step)) (u : Tm) (r : (List Nat))
-      |- (renderForm d x y xs ss u r)
-         =COMP= (ite (List Nat) (andb (eqName y wZero) (isNoName xs)) (append Nat xIfZero (append Nat x (append Nat xThenSp (render d ss u (append Nat xElseNone r))))) (ite (List Nat) (andb (eqName y wSucc) (isOneName xs)) (append Nat xPred (append Nat x (append Nat xOfSome (joined (List Nat) xComma (y1. y2. (append Nat y1 y2)) xs (append Nat xThen1 (render d ss u (append Nat xNoneNone r))))))) (append Nat xCaseForce (append Nat x (append Nat xOfC (quoted y (append Nat xComma (listed (List Nat) (y1. y2. (append Nat y1 y2)) xs (append Nat xThen2 (render d ss u (append Nat xElse2 r))))))))))) : (List Nat) ;
+    (d : Tree) (nx : (List Nat)) (u : Tm) (r : (List Nat))
+      |- (render d nx (nil Step) u r)
+         =COMP= (rightSide d u r) : (List Nat) ;
+    (d : Tree) (nx : (List Nat)) (x : (List Nat)) (y : (List Nat)) (xs : (List (List Nat))) (ss : (List Step)) (u : Tm) (r : (List Nat))
+      |- (render d nx (cons Step (form x y xs) ss) u r)
+         =COMP= (renderForm d nx x y xs ss u r) : (List Nat) ;
+    (d : Tree) (nx : (List Nat)) (m : (List Nat)) (x : (List Nat)) (ss : (List Step)) (u : Tm) (r : (List Nat))
+      |- (render d nx (cons Step (bind m x) ss) u r)
+         =COMP= (append Nat xLet (metaName m (append Nat xEq (append Nat x (append Nat xIn (render d nx ss u (append Nat xEnd r))))))) : (List Nat) ;
+    (d : Tree) (nx : (List Nat)) (m : (List Nat)) (x : (List Nat)) (ss : (List Step)) (u : Tm) (r : (List Nat))
+      |- (render d nx (cons Step (eqPremise m x) ss) u r)
+         =COMP= (append Nat xIfSame (metaName m (append Nat xComma (append Nat x (append Nat xThenSp (render d nx ss u (append Nat xElse (append Nat nx (append Nat xArgsCloseCase r))))))))) : (List Nat) ;
+    (d : Tree) (nx : (List Nat)) (w : (List Nat)) (ss : (List Step)) (u : Tm) (r : (List Nat))
+      |- (render d nx (cons Step (bad w) ss) u r)
+         =COMP= (render d nx ss u r) : (List Nat) ;
+    (d : Tree) (nx : (List Nat)) (x : (List Nat)) (y : (List Nat)) (xs : (List (List Nat))) (ss : (List Step)) (u : Tm) (r : (List Nat))
+      |- (renderForm d nx x y xs ss u r)
+         =COMP= (ite (List Nat) (andb (eqName y wZero) (isNoName xs)) (append Nat xIfZero (append Nat x (append Nat xThenSp (render d nx ss u (append Nat xElse (append Nat nx (append Nat xArgsCloseCase r))))))) (ite (List Nat) (andb (eqName y wSucc) (isOneName xs)) (append Nat xPred (append Nat x (append Nat xOfSome (joined (List Nat) xComma (y1. y2. (append Nat y1 y2)) xs (append Nat xThen1 (render d nx ss u (append Nat xNoneThen (append Nat nx (append Nat xArgsCloseCase r))))))))) (append Nat xCaseForce (append Nat x (append Nat xOfC (quoted y (append Nat xComma (listed (List Nat) (y1. y2. (append Nat y1 y2)) xs (append Nat xThen2 (render d nx ss u (append Nat xOtherThen (append Nat nx (append Nat xArgsCloseCase r))))))))))))) : (List Nat) ;
 End ;
 
 Const argsOf (t : Tm) |- (argsOf t) : (List Arg) ;
@@ -3457,19 +3470,19 @@ Const argsOf (t : Tm) |- (argsOf t) : (List Arg) ;
          =COMP= (nil Arg) : (List Arg) ;
 End ;
 
-# one computation rule: a function from the arguments to (unit -> V) option
-Const clause (d : Tree) (q : Rule) (r : (List Nat)) |- (clause d q r) : (List Nat) ;
-  and clauseOf (d : Tree) (args : (List Arg)) (o : (Option Tm)) (r : (List Nat)) |- (clauseOf d args o r) : (List Nat) ;
+# one computation rule: its value, or that of the call nx if it does not apply
+Const clause (d : Tree) (nx : (List Nat)) (q : Rule) (r : (List Nat)) |- (clause d nx q r) : (List Nat) ;
+  and clauseOf (d : Tree) (nx : (List Nat)) (args : (List Arg)) (o : (Option Tm)) (r : (List Nat)) |- (clauseOf d nx args o r) : (List Nat) ;
   Computation
-    (d : Tree) (ps : (List Premise)) (t : Tm) (o : (Option Tm)) (ty : Tm) (r : (List Nat))
-      |- (clause d (rule ps t o ty) r)
-         =COMP= (clauseOf d (argsOf t) o r) : (List Nat) ;
-    (d : Tree) (args : (List Arg)) (r : (List Nat))
-      |- (clauseOf d args (none Tm) r)
+    (d : Tree) (nx : (List Nat)) (ps : (List Premise)) (t : Tm) (o : (Option Tm)) (ty : Tm) (r : (List Nat))
+      |- (clause d nx (rule ps t o ty) r)
+         =COMP= (clauseOf d nx (argsOf t) o r) : (List Nat) ;
+    (d : Tree) (nx : (List Nat)) (args : (List Arg)) (r : (List Nat))
+      |- (clauseOf d nx args (none Tm) r)
          =COMP= r : (List Nat) ;
-    (d : Tree) (args : (List Arg)) (u : Tm) (r : (List Nat))
-      |- (clauseOf d args (some Tm u) r)
-         =COMP= (append Nat xFnOpen (listed (List Nat) (y1. y2. (append Nat y1 y2)) (argNames xArgPre 0 args) (append Nat xThen1 (render d (leftSteps args) u (append Nat xElse2 r))))) : (List Nat) ;
+    (d : Tree) (nx : (List Nat)) (args : (List Arg)) (u : Tm) (r : (List Nat))
+      |- (clauseOf d nx args (some Tm u) r)
+         =COMP= (append Nat xFnOpen (listed (List Nat) (y1. y2. (append Nat y1 y2)) (argNames xArgPre 0 args) (append Nat xThen1 (render d nx (leftSteps args) u (append Nat xOtherThen (append Nat nx (append Nat xArgsCloseCase r))))))) : (List Nat) ;
 End ;
 
 # Rules that compute on numbers: alike, arithmetic and arithmeticKind of obt_extract.ML. The premises
@@ -3860,11 +3873,30 @@ Const premiseName (pr : Premise) (r : (List Nat)) |- (premiseName pr r) : (List 
          =COMP= (metaName n r) : (List Nat) ;
 End ;
 
+# the call for the rules of n from number i on, without its last argument
+Const ruleCall (n : (List Nat)) (i : Nat) (r : (List Nat)) |- (ruleCall n i r) : (List Nat) ;
+  Computation
+    (n : (List Nat)) (i : Nat) (r : (List Nat))
+      |- (ruleCall n i r)
+         =COMP= (symbolName n (append Nat xCall (append Nat (decimal i) r))) : (List Nat) ;
+End ;
+
+# the rules of n, from number i on
+Const alternatives (d : Tree) (n : (List Nat)) (i : Nat) (rs : (List Rule)) (r : (List Nat)) |- (alternatives d n i rs r) : (List Nat) ;
+  Computation
+    (d : Tree) (n : (List Nat)) (i : Nat) (r : (List Nat))
+      |- (alternatives d n i (nil Rule) r)
+         =COMP= (append Nat xAsIs (quoted n (append Nat xArgsClose r))) : (List Nat) ;
+    (d : Tree) (n : (List Nat)) (i : Nat) (q : Rule) (rs : (List Rule)) (r : (List Nat))
+      |- (alternatives d n i (cons Rule q rs) r)
+         =COMP= (append Nat (decimal i) (append Nat xThen1 (clause d (ruleCall n (succ i) (nil Nat)) q (append Nat xOrRule (alternatives d n (succ i) rs r))))) : (List Nat) ;
+End ;
+
 Const function (tb : (List (Prod (List Nat) (List Rule)))) (d : Tree) (n : (List Nat)) (e : Def) (r : (List Nat)) |- (function tb d n e r) : (List Nat) ;
   Computation
     (tb : (List (Prod (List Nat) (List Rule)))) (d : Tree) (n : (List Nat)) (rs : (List Rule)) (r : (List Nat))
       |- (function tb d n (rulesDef rs) r)
-         =COMP= (symbolName n (append Nat xHead (kindText (arithmeticKind n rs tb) (append Nat xClauses (listed Rule (y1. y2. (clause d y1 y2)) rs (append Nat xFirst (quoted n (append Nat xFirstRest r)))))))) : (List Nat) ;
+         =COMP= (symbolName n (append Nat xHead (kindText (arithmeticKind n rs tb) (append Nat xIndent (ruleCall n 0 (append Nat xArgsAnd (symbolName n (append Nat xCaseOf (alternatives d n 0 rs r))))))))) : (List Nat) ;
     (tb : (List (Prod (List Nat) (List Rule)))) (d : Tree) (n : (List Nat)) (ps : (List Premise)) (t : Tm) (r : (List Nat))
       |- (function tb d n (bodyDef ps t) r)
          =COMP= (symbolName n (append Nat xBlank (listed Premise (y1. y2. (premiseName y1 y2)) ps (append Nat xBodyOf (expr d t (append Nat xOr (symbolName n (append Nat xStuck (quoted (append Nat xArgsOf n) r))))))))) : (List Nat) ;

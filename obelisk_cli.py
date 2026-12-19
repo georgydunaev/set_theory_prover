@@ -670,6 +670,9 @@ def cmd_odl_entry(target, entry, operation, arguments=(), output=None):
                 compiler = shutil.which(os.environ.get("POLYC_BIN") or "polyc")
                 if compiler is None:
                     raise FileNotFoundError("native compilation requires polyc (or POLYC_BIN)")
+                linker = os.environ.get("CXX") or "gcc"
+                if shutil.which(linker) is None:
+                    raise FileNotFoundError(f"native compilation requires a C compiler: polyc links with {linker}")
                 subprocess.run([os.path.abspath(compiler), "-o", "program", "entry.sml"], cwd=work, check=True)
                 artifact = os.path.join(work, "program")
             os.replace(artifact, destination)

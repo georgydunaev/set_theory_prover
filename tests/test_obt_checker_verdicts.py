@@ -15,20 +15,19 @@ OWN = os.path.join(OBT_DIR, "obt_checker.obt")
 
 
 class TestObtCheckerVerdicts(unittest.TestCase):
-    def same(self, files, timeout):
-        out = run(HELPERS + STAGE1.replace("FILES", ", ".join('"%s"' % f for f in files)).replace("[TEXTS]", "[]"), timeout)
+    def same(self, files):
+        out = run(HELPERS + STAGE1.replace("FILES", ", ".join('"%s"' % f for f in files)).replace("[TEXTS]", "[]"))
         self.assertEqual(out.count("SAME"), len(files), out)
         self.assertNotIn("DIFFER", out, out)
 
     def test_own_file(self):
-        # [WHY] The extracted checker takes minutes on its own file: more than the limit of the other tests.
-        self.same([OWN], 600)
+        self.same([OWN])
 
     def test_files(self):
         files = sorted(os.path.join(d, f) for d in (OBT_DIR, os.path.join(REPO_DIR, "examples", "obt"))
                        for f in os.listdir(d) if f.endswith(".obt"))
         files.remove(OWN)
-        self.same(files, 110)
+        self.same(files)
 
     def test_faults(self):
         texts = ", ".join('("fault %d", "%s")' % (i, (BASE + e).replace('"', '\\"')) for i, e in enumerate(CHECK_ERRORS))

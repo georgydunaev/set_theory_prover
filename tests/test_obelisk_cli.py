@@ -6,6 +6,7 @@ backed by native Poly/ML 5.7.1 (Ticket TKT-634).
 
 import json
 import os
+import shutil
 import subprocess
 import sys
 import unittest
@@ -104,7 +105,7 @@ fun result (n : Nat) : Nat = sum_rec Nat Nat (fn (s : S) => Nat)
             pair = "val p : Sigma (n : Nat) * Nat = pair 1 2;"
             for program, entry, commands in [
                 ("val p : Id Nat 0 0 = refl 0;", "p", ("extract", "compile")),
-                (pair, "p", ("extract",)),  # `compile` prints pairs, see below
+                (pair, "p", ("extract",)),  # `compile` prints pairs, see the next test
                 ("val n : Nat = 1; val bad : Id Nat 0 1 = refl 0;", "n", ("extract", "compile")),
                 ("val n : Nat = 1;", "missing", ("extract", "compile")),
             ]:
@@ -120,7 +121,13 @@ fun result (n : Nat) : Nat = sum_rec Nat Nat (fn (s : S) => Nat)
                                     capture_output=True)
             self.assertNotEqual(failed.returncode, 0)
             self.assertEqual(source.read_bytes(), original)
-            source.write_text(pair)
+
+    # [WHY] polyc links with a C compiler, which the worker container does not have (#8190).
+    @unittest.skipUnless(shutil.which(os.environ.get("CXX") or "gcc"), "polyc needs a C compiler to link")
+    def test_compiled_program_prints_a_pair(self):
+        with tempfile.TemporaryDirectory() as work:
+            source, output = Path(work, "program.odl"), Path(work, "executable")
+            source.write_text("val p : Sigma (n : Nat) * Nat = pair 1 2;")
             subprocess.run([sys.executable, OBELISK_CLI, "compile", source, "p", "-o", output], check=True,
                            capture_output=True)
             self.assertEqual(subprocess.check_output([output]).strip(), b"(1, 2)")
@@ -224,17 +231,26 @@ theorem missing_sethood : forall (U : Class). (U class-universe) -> (U universe)
         self.assertIn("STRATIFICATION", proc_fail.stderr)
 
     def test_cli_rejects_frontend_only_proofs(self):
-        cases = [
-            (["theorem", "proofOrdinalTrichotomy", "--json"], "Unknown constant: pst_ordinal_trichotomy"),
-            (["compile", os.path.join(REPO_DIR, "examples", "nbg_verified_programs.nbg"), "--json"], "if_dep"),
-        ]
-        for args, reason in cases:
-            with self.subTest(args=args):
-                proc = subprocess.run([sys.executable, OBELISK_CLI, *args], capture_output=True, text=True, timeout=20)
-                self.assertNotEqual(proc.returncode, 0)
-                self.assertIn("MKTD3 kernel rejected", proc.stderr)
-                self.assertIn(reason, proc.stderr)
-                self.assertNotIn('"status": "PASS"', proc.stdout)
+        # the front end knows that {a, b} is a set when a and b are; the kernel asks for a proof
+        surface = """theory NBG_Predicative;
+
+theorem pair_set_witness (a b : Class) (h : Set(a) /\\ Set(b)) : exists (x : Set). x = {a, b} =
+  pack({a, b}, refl({a, b}), exists (x : Set). x = {a, b});
+"""
+        with tempfile.TemporaryDirectory() as work:
+            source = Path(work, "pair_set_witness.nbg")
+            source.write_text(surface)
+            cases = [
+                (["theorem", "proofOrdinalTrichotomy", "--json"], "Unknown constant: pst_ordinal_trichotomy"),
+                (["compile", str(source), "--json"], "no explicit proof that {a, b} is a set"),
+            ]
+            for args, reason in cases:
+                with self.subTest(args=args):
+                    proc = subprocess.run([sys.executable, OBELISK_CLI, *args], capture_output=True, text=True, timeout=20)
+                    self.assertNotEqual(proc.returncode, 0)
+                    self.assertIn("MKTD3 kernel rejected", proc.stderr)
+                    self.assertIn(reason, proc.stderr)
+                    self.assertNotIn('"status": "PASS"', proc.stdout)
 
     def test_cli_foundation_proof_reaches_kernel(self):
         proc = subprocess.run(

@@ -1256,10 +1256,10 @@ fun rules_text system = outline_rules_text types_file (rules_notes system);
 fun outline_row (r as (_, kind, name, _, _, _)) =
   {name = name, kind = kind, html = outline2_html [r], text = outline2_plain [r]};
 fun outline_decls_of declRows k = List.filter (fn (_, kind, _, _, _, _) => kind = k) declRows;
-(* [WHY] Postulates and the axioms as declared in the kernel stay collapsed: the declared axioms
-   under "Axioms", the postulates at the end. Shared by the MKTD3 and MKTD2 outlines (#8233). The
-   declared axioms share their names with the records: the namespace "kernel" keeps their anchors
-   distinct (kernel__axm_...). *)
+(* [WHY] The axioms as declared in the kernel and the postulates are the last two sections, whatever
+   the sections of the .nbg files are called: the pages link to the rows of the declared axioms.
+   Shared by the MKTD3 and MKTD2 outlines (#8233). The declared axioms share their names with the
+   records: the namespace "kernel" keeps their anchors distinct (kernel__axm_...). *)
 fun outline_with_declarations tree0 declsOf =
   let
     fun collapsed (title, st, rs) =
@@ -1267,11 +1267,7 @@ fun outline_with_declarations tree0 declsOf =
                  children = List.map (fn r => OlItem (outline_row r, [])) rs}
     val declaredAxioms = collapsed ("Axioms as declared in the kernel", SOME "kernel", declsOf "Axm")
   in
-    List.map (fn OlSection (s as {title = "Axioms", children, ...}) =>
-                   OlSection {title = #title s, expanded = #expanded s, namespace = #namespace s,
-                              children = children @ [declaredAxioms]}
-               | n => n) tree0 @
-    [collapsed ("Postulates", NONE, declsOf "Pst")]
+    tree0 @ [declaredAxioms, collapsed ("Postulates", NONE, declsOf "Pst")]
   end;
 
 (* Outline occurrences use the declaration of their symbol. The legacy notation printer
