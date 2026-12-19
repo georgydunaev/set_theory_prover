@@ -531,6 +531,26 @@ class TestViewer(unittest.TestCase):
         self.assertEqual(roles["nat_rec"], {None})
         self.assertEqual({w for w, r in roles.items() if "type" in r}, {"Pi", "Sigma", "Nat", "Sum", "Id"})
 
+    def test_links(self):
+        """A name links to its declaration, also in a used file whose page stands beside it."""
+        with tempfile.TemporaryDirectory() as work:
+            texts = {"a/nat.obt": "Type Nat\n  Formation\n    Nat : type ;\n  Introduction\n    0 : Nat ;\n    (n : Nat) |- (succ n) : Nat ;\nEnd ;\n",
+                     "b/one.obt": 'use "../a/nat.obt";\nThm one : Nat := (succ 0) ;\nThm same (Nat0 : Nat) : Nat := one ;\n'}
+            for name, text in texts.items():
+                os.makedirs(os.path.join(work, os.path.dirname(name)))
+                with open(os.path.join(work, name), "w", encoding="ascii") as f:
+                    f.write(text)
+            self.assertEqual(view_obt.declarations(texts["a/nat.obt"]), {"Nat": 1, "0": 5, "succ": 6})
+            path, text = os.path.join(work, "b/one.obt"), texts["b/one.obt"]
+            lines = view_obt.lines_of(text, True)
+            page = view_obt.page(lines, "one.obt", True, None, view_obt.links_of(path, text, True))
+            self.assertIn('use &quot;<a href="../a/nat.html">../a/nat.obt</a>&quot;;', page)
+            self.assertIn('<span class="theorem">Thm</span> <span class="name">one</span>', page)
+            self.assertIn('(</span><a href="../a/nat.html#L6">succ</a>', page)
+            self.assertIn('<a href="#L2">one</a>', page)
+            self.assertNotIn(">Nat0</a>", page)
+            self.assertNotIn("nat.html", view_obt.page(lines, "one.obt", True, None, view_obt.links_of(path, text, False)))
+
     def test_hostile_text(self):
         lines = view_obt.lines_of("# <script>alert(1)</script> \033[2J\n", True)
         self.assertNotIn("<script>", view_obt.page(lines, "<b>.obt", True))

@@ -6,7 +6,7 @@
   options: --ascii (no symbols), --no-numbers, --color always|never
 
 [WHY] An .obt file is plain text. Line numbers, colours and symbols are not in
-it; they belong to the viewer. The viewer reads words only: it checks nothing (./obelisk compile
+it; they belong to the viewer. On a page every name links to its declaration. The viewer reads words only: it checks nothing (./obelisk compile
 does) and knows no type: a name is coloured as a type when the file has a formation rule for it.
 """
 import argparse
@@ -63,7 +63,7 @@ def read_tokens(text):
             if at(j + 1) != ":" or word != "(":
                 if j < len(code) and code[j][0] == "word" and not (word == "(" and is_premise(code, i)):
                     types.add(code[j][1])
-        if word == ";" and ((at(start) in BLOCK_WORDS and at(start) not in ("Type", "Const")) or at(i - 1) == "End"):
+        if word == ";" and (at(start) == "use" or (at(start) in BLOCK_WORDS and at(start) not in ("Type", "Const")) or at(i - 1) == "End"):
             blocks.append(code[start:i + 1])
             start = i + 1
     blocks.append(code[start:])
@@ -98,6 +98,55 @@ def is_premise(code, i):
     return word(k) == ":"
 
 
+USE = re.compile(r'\s*use\s+"([^"\n]+\.obt)"\s*;')
+
+
+def declarations(text):
+    """name -> line where it is declared: the blocks, and the symbols that the rules of a Type or Const block give."""
+    places, line, code = {}, 1, []
+    for kind, word, role in read_tokens(text):
+        if kind not in ("space", "comment"):
+            code.append((kind, word, role, line))
+        line += word.count("\n")
+    start, rules = 0, False      # of the rule; whether a rule of a Type or Const block is read
+    for i, (kind, word, role, line) in enumerate(code):
+        if role == "name":
+            places.setdefault(word, line)
+            rules = code[i - 1][1] in ("Type", "Const")
+        if role == "keyword" and word in SECTIONS:
+            start = i + 1
+        elif word == ";" and rules:
+            rule = code[start:i]
+            turnstile = next((k for k, t in enumerate(rule) if t[1] == "|-"), -1)
+            head = [t for t in rule[turnstile + 1:turnstile + 3] if t[1] != "("][:1]
+            if head and head[0][0] in ("word", "num") and head[0][2] not in ("bound", "keyword", "name"):
+                places.setdefault(head[0][1], head[0][3])
+            start = i + 1
+    return places
+
+
+def links_of(path, text, others):
+    """name -> address of its declaration; with others, also in the files that this one uses, whose pages stand
+    beside them. The address of a line is #L and its number."""
+    links, seen = {}, set()
+
+    def visit(path, text, page):
+        for name, line in declarations(text).items():
+            links.setdefault(name, f"{page}#L{line}")
+        for line in text.split("\n") if others else ():
+            m = USE.match(line)
+            used = m and os.path.normpath(os.path.join(os.path.dirname(path), m[1]))
+            if used and used not in seen and os.path.isfile(used):
+                seen.add(used)
+                address = os.path.relpath(used, top)[:-4] + ".html"
+                links[os.path.relpath(used, top)] = address
+                with open(used, encoding="utf-8") as f:
+                    visit(used, f.read(), address)
+    top = os.path.dirname(os.path.abspath(path))
+    visit(os.path.abspath(path), text, "")
+    return links
+
+
 def lines_of(text, symbols):
     """The lines of the file, each a list of (text, role)."""
     lines = [[]]
@@ -127,14 +176,29 @@ def terminal(lines, color, numbers):
     return "\n".join(out) + "\n"
 
 
-def page(lines, title, numbers, stylesheet=None):
+def page(lines, title, numbers, stylesheet=None, links=None):
+    links = links or {}
+    words = {symbol: word for word, symbol in SYMBOLS.items()}
+
+    def piece(text, role, n):
+        shown = f'<span class="{role}">{html.escape(text)}</span>' if role else html.escape(text)
+        address = None if role in ("name", "bound", "comment", "keyword") else links.get(text) or links.get(words.get(text))
+        return f'<a href="{html.escape(address)}">{shown}</a>' if address and address != f"#L{n}" else shown
+
+    def body_of(line, n):
+        whole = "".join(t for t, _ in line)
+        used = USE.match(whole)
+        address = used and links.get(os.path.normpath(used[1]))
+        if address:
+            a, b = used.span(1)
+            return f'{html.escape(whole[:a])}<a href="{html.escape(address)}">{html.escape(whole[a:b])}</a>{html.escape(whole[b:])}'
+        return "".join(piece(t, role, n) for t, role in line)
     style = "\n".join(f".{role} {{ color: {c};{' font-weight: 700;' if bold else ''} }}" for role, (c, bold) in STYLE.items())
     width = len(str(len(lines)))
     rows = []
     for n, line in enumerate(lines, 1):
         number = f'<a class="line" href="#L{n}" data-n="{n}"></a>' if numbers else ""
-        body = "".join(f'<span class="{role}">{html.escape(t)}</span>' if role else html.escape(t) for t, role in line)
-        rows.append(f'<span id="L{n}">{number}{body}</span>')
+        rows.append(f'<span id="L{n}">{number}{body_of(line, n)}</span>')
     body = "\n".join(rows)
     link = f'<link rel="stylesheet" href="{html.escape(stylesheet)}">\n' if stylesheet else ""
     return f"""<!DOCTYPE html>
@@ -151,6 +215,8 @@ pre {{ margin: 0; overflow-x: auto; font: .9rem/1.5 ui-monospace, "DejaVu Sans M
 .line::before {{ content: attr(data-n); display: inline-block; width: {width}ch; margin-right: 2ch; text-align: right; }}
 .line {{ color: {LINE_NUMBER}; text-decoration: none; }}
 :target {{ background: #1e293b; }}
+pre a {{ color: inherit; text-decoration: none; }}
+pre a:hover {{ text-decoration: underline; }}
 {style}
 </style>
 </head>
@@ -234,7 +300,8 @@ def main(argv=None):
                 print("obelisk view: the page would overwrite the file", file=sys.stderr)
                 return 2
             with open(args.html, "w", encoding="utf-8") as f:
-                f.write(page(lines, os.path.basename(args.file), not args.no_numbers, args.style))
+                f.write(page(lines, os.path.basename(args.file), not args.no_numbers, args.style,
+                             links_of(args.file, text, bool(args.style))))
             print(f"wrote {args.html}")
         else:
             color = args.color == "always" or (
