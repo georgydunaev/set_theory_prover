@@ -1,0 +1,21 @@
+# Which system has formalised a part of which PDF of the site. Read by tools/formalised.py, which prints the labels [.mktd3] beside the links.
+# Document (the path on the site without .pdf, or textbooks/KEY)	System (key of tools/site_sections.py)	Where (a path on the site)	What is formalised
+# A row says that a kernel or the checker of theory files has accepted this part. A document without a row is proved on paper only.
+papers/math/basic_theorems	mktd1	papers/mktd1/ordinals_and_cardinals.pdf	Cantor's theorem and that the class of all ordinals is proper
+papers/math/basic_theorems	mktd2	papers/mktd2/equality_and_definitions.pdf	Russell's class is proper, the diagonal step of Cantor's theorem, one step of Burali-Forti
+papers/math/basic_theorems	mktd3	papers/mktd3/classes_without_replacement.pdf	Russell's class is proper, the diagonal step of Cantor's theorem, induction on omega
+papers/math/basic_theorems	nbgt	NBGT/theorems/universal_class_is_proper.html	the universal class is proper
+papers/math/basic_theorems	base	BASE/theorems/russell_class_is_proper.html	Russell's class is proper
+papers/math/cardinal_arithmetic	mktd1	papers/mktd1/ordinals_and_cardinals.pdf	most of the statements; the linked paper names the theorem for each of them and what is proved on paper only
+papers/math/cardinal_arithmetic	mktd3	MKTD3/theorems/thm_cardinal_induction.html	strong induction on the cardinals that are ordinals
+papers/math/ordinal_arithmetic	mktd1	papers/mktd1/ordinals_and_cardinals.pdf	the laws of sum, product and power and division with remainder; not the Cantor normal form and the order types
+papers/math/union_and_size	mktd1	papers/mktd1/limitation_of_size.pdf	the union axiom is equivalent to the strong form of limitation of size; not the countermodel
+papers/math/inference_of_mkt	base	papers/base/kernel_proofs.pdf	started: the deduction theorem for another, smaller coded logic, not for the coding of the paper
+papers/nbgt/basic_theorems	nbgt	NBGT/theorems/universal_class_is_proper.html	the universal class is proper
+papers/mktd1/limitation_of_size	mktd1	MKTD1/theorems/thm_union_iff_tightness.html	the union axiom is equivalent to the strong form of limitation of size
+papers/mktd1/ordinals_and_cardinals	mktd1	MKTD1/theorems/thm_cantor.html	the theorems that the paper names; what it proves on paper only is marked there
+papers/mktd2/equality_and_definitions	mktd2	MKTD2/theorems/thm_russell_class_not_set.html	the basic theorems that the paper names; not the metatheorems
+papers/mktd3/classes_without_replacement	mktd3	MKTD3/theorems/thm_russell_class_not_set.html	the basic theorems that the paper names; not the model
+papers/base/kernel_proofs	base	BASE/theorems/deduction.html	the theorems that the paper names; not what it marks as proved on paper only
+textbooks/differential_geometry	mktd3	texts/differential_geometry/levi_civita.html	a step of Theorem 2.3.8: the algebra of the uniqueness of the Levi-Civita connection; the manifold and the derivatives are premises
+textbooks/differential_geometry	mktd3	texts/differential_geometry/curvature_symmetry.html	a step of Proposition 3.1.7 (5): the pair symmetry of the curvature tensor from (2), (3) and (4), which are premises

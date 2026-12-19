@@ -1,0 +1,5 @@
+# Textbooks by other authors that are to be formalised. Only linked, never copied. Read by tools/papers_index.py.
+# Key (as in formalised.tsv)	Title	Author	Edition	Address of the PDF (empty: no public address is known)
+differential_geometry	Differential Geometry	Christian Bär	lecture notes, University of Potsdam, version of July 6, 2023	https://www.math.uni-potsdam.de/fileadmin/user_upload/Prof-Geometrie/Dokumente/Lehre/Lehrmaterialien/DiffGeo.pdf
+functional_analysis_1	Functional Analysis 1	Elke Rosenberger	lecture notes, University of Potsdam	
+functional_analysis_2	Functional Analysis 2	Elke Rosenberger	lecture notes, University of Potsdam, Summer Term 2020	https://www.math.uni-potsdam.de/fileadmin/user_upload/Prof-Math-Phy/Rosenberger/Skripte/Funktionalanalysis_2.pdf

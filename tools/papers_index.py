@@ -6,7 +6,8 @@
 
 A paper is docs/explain/papers/<part>/<name>.tex, published as papers/<part>/<name>.pdf; the parts are those
 of tools/site_sections.py. Title and summary of a paper are its \\title{...} and \\papersummary{...},
-each on one source line. A paper whose PDF was not built keeps its last published PDF, if there is
+each on one source line. The labels [.mktd1], ... are those of tools/formalised.py. The textbooks by other
+authors are the rows of docs/reference/textbooks.tsv; the site links to them and has no copy. A paper whose PDF was not built keeps its last published PDF, if there is
 one; a PDF whose source is gone is removed.
 
 The check is a report, never a condition for publishing (AGENTS.md, principle 6)."""
@@ -16,6 +17,7 @@ import re
 import shutil
 import sys
 
+from formalised import Formalised, publish_texts, table
 from site_sections import MACRO, SECTIONS, TITLE
 
 MACROS = {**{m: TITLE[k] for k, m in MACRO.items()}, r"\MKT": "MKT", r"\MK": "MK", r"\NBG": "NBG"}
@@ -62,8 +64,19 @@ def check(src):
     return sum(1 for *_, s in bad if s)
 
 
+def textbook_card(formalised, key, title, author, edition, url):
+    document, title = "textbooks/" + key, html.escape(title)
+    heading = f'<a href="{html.escape(url)}">{title}</a> (PDF)' if url else f"{title} (no public PDF is known)"
+    return (f'  <section class="card">\n    <h3>{heading}{formalised.labels(document)}</h3>\n'
+            f"    <p>{html.escape(author)}, {html.escape(edition)}.</p>\n"
+            f'{formalised.details(document) or "    <p>Nothing is formalised yet.</p>" + chr(10)}  </section>\n')
+
+
 def main(src, dst):
     os.makedirs(dst, exist_ok=True)
+    site = os.path.dirname(os.path.abspath(dst))
+    publish_texts(site)
+    formalised, unformalised = Formalised(site), []
     cards, published = {k: [] for k, _ in SECTIONS}, set()
     for part, name, text in papers(src):
         rel = f"{part}/{name}.pdf"
@@ -75,16 +88,21 @@ def main(src, dst):
         if not os.path.exists(target):
             continue
         title = html.escape(argument(text, "title") or name)
+        document = f"papers/{part}/{name}"
+        if document not in formalised.rows:
+            unformalised.append(document)
         cards[part].append(
-            f'  <section class="card">\n    <h3><a href="{rel}">{title}</a> (PDF)</h3>\n'
+            f'  <section class="card">\n    <h3><a href="{rel}">{title}</a> (PDF){formalised.labels(document)}</h3>\n'
             f'    <p>{html.escape(argument(text, "papersummary"))}</p>\n'
+            f'{formalised.details(document)}'
             f'    <p><a href="{SOURCE}{part}/{name}.tex">TeX source</a></p>\n  </section>\n')
     for folder, _, files in os.walk(dst):
         for f in files:
             path = os.path.join(folder, f)
             if f.endswith(".pdf") and os.path.relpath(path, dst) not in published:
                 os.remove(path)
-    parts = [(k, t) for k, t in SECTIONS if cards[k]]
+    cards["textbooks"] = [textbook_card(formalised, *row) for row in table("textbooks")]
+    parts = [(k, t) for k, t in [*SECTIONS, ("textbooks", "Textbooks")] if cards[k]]
     jump = " · ".join(f'<a href="#{k}">{t}</a>' for k, t in parts)
     body = "\n".join(f'  <h2 id="{k}">{t}</h2>\n\n' + "\n".join(cards[k]) for k, t in parts)
     page = f"""<!DOCTYPE html>
@@ -103,7 +121,7 @@ def main(src, dst):
 <main>
   <nav><a href="../index.html">Obelisk home</a> · <a href="../syntaxes/index.html">Syntaxes</a> · <a href="../rules/index.html">Rules</a> · <a href="../models/index.html">Models</a></nav>
   <h1>Papers</h1>
-  <p class="lead">The papers under Mathematics are about theories of classes and need no knowledge of Obelisk. Every other paper is about one system; where it names a kernel theorem, it also says whether the kernel has accepted it. The proofs are written for a human reader.</p>
+  <p class="lead">The papers under Mathematics are about theories of classes and need no knowledge of Obelisk. Every other paper is about one system; where it names a kernel theorem, it also says whether the kernel has accepted it. The proofs are written for a human reader. A label such as [.mktd3] after a title links to the place where this system has formalised a part of the document. The textbooks are by other authors.</p>
   <p>{jump}</p>
 
 {body}</main>
@@ -113,6 +131,7 @@ def main(src, dst):
     with open(os.path.join(dst, "index.html"), "w", encoding="utf-8") as out:
         out.write(page)
     print(f"papers: {len(published)} on {dst}/index.html")
+    print("papers without a formalisation: " + (", ".join(unformalised) or "none"))
 
 
 if __name__ == "__main__":
