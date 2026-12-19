@@ -8,8 +8,10 @@ abbrevFm card_bound (K a : Class) := (And (In a On) (CardLessEq K a));
 abbrevTerm card_bounds (K : Class) : Class := (Kappa (fn (a : Class) => (card_bound K a)));
 
 # Cantor's diagonal class for f from P(A) to A: the values v of f not in their argument.
+abbrevFm in_diagonal (A f v : Class) :=
+  (And (In v A) (Exists Class (fn (w : Class) => (And (In (DOPair w v) f) (Not (In v w))))));
 abbrevTerm cantor_diagonal (A f : Class) : Class :=
-  (Kappa (fn (v : Class) => (And (In v A) (Exists Class (fn (w : Class) => (And (In (DOPair w v) f) (Not (In v w))))))));
+  (Kappa (fn (v : Class) => (in_diagonal A f v)));
 
 # The diagonal class of f is a subclass of A, and it is no argument of f with a value d in A when
 # f has at most one argument for d: d would be in it exactly when it is not.
@@ -18,7 +20,7 @@ term theorem thm_cantor_diagonal_subset :
   := (fn (A f : Class) =>
        (typed (Subset (cantor_diagonal A f) A)
          (fn (z : Class) (hz : (In z (cantor_diagonal A f))) =>
-           (fst (snd (typed (And (Set z) (And (In z A) (Exists Class (fn (x : Class) => (And (In (DOPair x z) f) (Not (In z x))))))) hz))))));
+           (fst (snd (typed (And (Set z) (in_diagonal A f z)) hz))))));
 
 term theorem thm_cantor_diagonal_not_value :
   (Pi (A f d : Class) (_ : (In d A)) (_ : (In (DOPair (cantor_diagonal A f) d) f))
@@ -28,14 +30,14 @@ term theorem thm_cantor_diagonal_not_value :
        ((fn (outside : (Not (In d (cantor_diagonal A f)))) =>
           (outside
             (typed (In d (cantor_diagonal A f))
-              (typed (And (Set d) (And (In d A) (Exists Class (fn (x : Class) => (And (In (DOPair x d) f) (Not (In d x)))))))
+              (typed (And (Set d) (in_diagonal A f d))
                 ((thm_member_is_set d A hd),
-                  (typed (And (In d A) (Exists Class (fn (x : Class) => (And (In (DOPair x d) f) (Not (In d x))))))
+                  (typed (in_diagonal A f d)
                     (hd,
                       (ex_intro Class (fn (x : Class) => (And (In (DOPair x d) f) (Not (In d x)))) (cantor_diagonal A f)
                         (typed (And (In (DOPair (cantor_diagonal A f) d) f) (Not (In d (cantor_diagonal A f)))) (hv, outside))))))))))
         (fn (e : (In d (cantor_diagonal A f))) =>
-          ((snd (snd (typed (And (Set d) (And (In d A) (Exists Class (fn (x : Class) => (And (In (DOPair x d) f) (Not (In d x))))))) e)))
+          ((snd (snd (typed (And (Set d) (in_diagonal A f d)) e)))
             False
             (fn (w : Class) (hw : (And (In (DOPair w d) f) (Not (In d w)))) =>
               ((snd hw) (transport Class (fn (q : Class) => (In d q)) (cantor_diagonal A f) w (one (cantor_diagonal A f) w hv (fst hw)) e)))))));

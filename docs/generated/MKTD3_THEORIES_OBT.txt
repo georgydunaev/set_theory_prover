@@ -8,7 +8,7 @@ Not written as a theory file (0)
 Written, not accepted (0)
 
 
-Abbreviations, accepted (72)
+Abbreviations, accepted (76)
 
   abbrevPrf def_iff
   abbrevPrf eq_subst
@@ -21,6 +21,7 @@ Abbreviations, accepted (72)
   abbrevPrf or_elim
   abbrevFm card_bound
   abbrevTerm card_bounds
+  abbrevFm in_diagonal
   abbrevTerm cantor_diagonal
   abbrevFm has_value
   abbrevFm in_some_value
@@ -70,6 +71,8 @@ Abbreviations, accepted (72)
   abbrevPrf dp_in_mark
   abbrevPrf dp_projection
   abbrevPrf unit_eta_proof
+  abbrevFm pair_from
+  abbrevFm pair_in
   abbrevFm class_map_unfolded
   abbrevFm func_unfolded
   abbrevFm injective_unfolded
@@ -82,6 +85,7 @@ Abbreviations, accepted (72)
   abbrevFm shrink_moved
   abbrevFm shrink_case
   abbrevFm shrink_relation
+  abbrevFm below_omega
 
 Proved (403)
 

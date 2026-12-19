@@ -3,12 +3,15 @@ use "round_trips.nbg";
 
 section "The definitions of the class predicates";
 
+# p is a pair (x, y) with y in B, for a given x; p is a pair (x, y) with x in A and y in B.
+abbrevFm pair_from (B p x : Class) := (Exists Class (fn (y : Class) => (And (In y B) (Id Class p (DOPair x y)))));
+abbrevFm pair_in (A B p : Class) := (Exists Class (fn (x : Class) => (And (In x A) (pair_from B p x))));
+
 # The class predicates of this section, unfolded, as a proof uses them.
 abbrevFm class_map_unfolded (f A B : Class) :=
   (And (Func f)
     (And (Pi (p : Class) (_ : (In p f)) ->
-           (Exists Class (fn (x : Class) =>
-             (And (In x A) (Exists Class (fn (y : Class) => (And (In y B) (Id Class p (DOPair x y)))))))))
+           (pair_in A B p))
       (Pi (x : Class) (_ : (In x A)) -> (Exists Class (fn (y : Class) => (And (In y B) (In (DOPair x y) f)))))));
 abbrevFm func_unfolded (f : Class) :=
   (Pi (x y z : Class) (_ : (And (In (DOPair x y) f) (In (DOPair x z) f))) -> (Id Class y z));
@@ -210,9 +213,7 @@ term theorem def_class_map :
       (And (Func F)
         (And
           (Pi (p : Class) (_ : (In p F)) ->
-            (Exists Class
-              (fn (x : Class) =>
-                (And (In x A) (Exists Class (fn (y : Class) => (And (In y B) (Id Class p (DOPair x y)))))))))
+            (pair_in A B p))
           (Pi (x : Class) (_ : (In x A)) ->
             (Exists Class (fn (y : Class) => (And (In y B) (In (DOPair x y) F)))))))))
   := (fn (F A B : Class) => (def_iff (ClassMap F A B)));
