@@ -1,0 +1,83 @@
+# texts/differential_geometry/levi_civita_existence.obt
+# C. Baer, Differential Geometry (lecture notes, University of Potsdam), Theorem 2.3.8, the existence part: formula
+# (2.9) gives Christoffel symbols that are symmetric and satisfy the equations (2.6) of the metric.
+# The symbols are those with the upper index lowered, as in levi_civita.obt, so the inverse matrix of g is not
+# needed. The chart, the derivatives and the product rules (i)-(iv) of a connection are NOT formalised.
+#   (D k i j)     the derivative of g_ij with respect to x^k, symmetric in i and j as g is
+#   (half x)      x / 2
+use "../common/abelian_group.obt";
+
+# ((a + b) - c) + ((a + c) - b) = a + a
+Schema christoffel_sum (R : type) (add(x : R) (y : R) : R) (zero : R) (neg(x : R) : R)
+    (comm(x : R) (y : R) : (Id R (add x y) (add y x)))
+    (assoc(x : R) (y : R) (z : R) : (Id R (add (add x y) z) (add x (add y z))))
+    (zero_left(x : R) : (Id R (add zero x) x))
+    (neg_left(x : R) : (Id R (add (neg x) x) zero))
+    (a : R) (b : R) (c : R)
+    : (Id R (add (add (add a b) (neg c)) (add (add a c) (neg b))) (add a a)) :=
+  (eq_trans R (add (add (add a b) (neg c)) (add (add a c) (neg b))) (add (add (add a b) (add a c)) (add (neg c) (neg b))) (add a a)
+    (add_medial R add comm assoc (add a b) (neg c) (add a c) (neg b))
+    (eq_trans R (add (add (add a b) (add a c)) (add (neg c) (neg b))) (add (add (add a a) (add b c)) (add (neg c) (neg b))) (add a a)
+      (eq_map R R (u. (add u (add (neg c) (neg b)))) (add (add a b) (add a c)) (add (add a a) (add b c)) (add_medial R add comm assoc a b a c))
+      (eq_trans R (add (add (add a a) (add b c)) (add (neg c) (neg b))) (add (add a a) (add (add b c) (add (neg c) (neg b)))) (add a a)
+        (assoc (add a a) (add b c) (add (neg c) (neg b)))
+        (eq_trans R (add (add a a) (add (add b c) (add (neg c) (neg b)))) (add (add a a) zero) (add a a)
+          (eq_map R R (u. (add (add a a) u)) (add (add b c) (add (neg c) (neg b))) zero
+        (eq_trans R (add (add b c) (add (neg c) (neg b))) (add (add b c) (add (neg b) (neg c))) zero
+          (eq_map R R (u. (add (add b c) u)) (add (neg c) (neg b)) (add (neg b) (neg c)) (comm (neg c) (neg b)))
+          (eq_trans R (add (add b c) (add (neg b) (neg c))) (add (add b (neg b)) (add c (neg c))) zero
+            (add_medial R add comm assoc b c (neg b) (neg c))
+            (eq_trans R (add (add b (neg b)) (add c (neg c))) (add zero zero) zero
+              (eq_map2 R R R add (add b (neg b)) zero (add c (neg c)) zero (eq_trans R (add b (neg b)) (add (neg b) b) zero (comm b (neg b)) (neg_left b)) (eq_trans R (add c (neg c)) (add (neg c) c) zero (comm c (neg c)) (neg_left c)))
+              (zero_left zero)))))
+          (eq_trans R (add (add a a) zero) (add zero (add a a)) (add a a)
+            (comm (add a a) zero)
+            (zero_left (add a a))))))) ;
+
+# (2.9): 2 G k i j = D k i j + D i k j - D j i k
+abbrevTerm christoffel (I : type) (R : type) (add(x : R) (y : R) : R) (neg(x : R) : R) (half(x : R) : R)
+    (D(k : I) (i : I) (j : I) : R) (k : I) (i : I) (j : I) : R :=
+  (half (add (add (D k i j) (D i k j)) (neg (D j i k)))) ;
+
+# symmetric in the two lower indices: the connection is torsion-free
+Schema christoffel_torsion_free (I : type) (R : type) (add(x : R) (y : R) : R) (zero : R) (neg(x : R) : R)
+    (comm(x : R) (y : R) : (Id R (add x y) (add y x)))
+    (assoc(x : R) (y : R) (z : R) : (Id R (add (add x y) z) (add x (add y z))))
+    (zero_left(x : R) : (Id R (add zero x) x))
+    (neg_left(x : R) : (Id R (add (neg x) x) zero))
+    (half(x : R) : R)
+    (half_add(x : R) (y : R) : (Id R (half (add x y)) (add (half x) (half y))))
+    (half_double(x : R) : (Id R (half (add x x)) x))
+    (D(k : I) (i : I) (j : I) : R)
+    (symmetric(k : I) (i : I) (j : I) : (Id R (D k i j) (D k j i)))
+    (k : I) (i : I) (j : I)
+    : (Id R (christoffel I R add neg half D k i j) (christoffel I R add neg half D i k j)) :=
+  (eq_map R R half (add (add (D k i j) (D i k j)) (neg (D j i k))) (add (add (D i k j) (D k i j)) (neg (D j k i)))
+    (eq_map2 R R R add (add (D k i j) (D i k j)) (add (D i k j) (D k i j)) (neg (D j i k)) (neg (D j k i)) 
+      (comm (D k i j) (D i k j)) 
+      (eq_map R R neg (D j i k) (D j k i) (symmetric j i k)))) ;
+
+# (2.6): the connection is metric
+Schema christoffel_metric (I : type) (R : type) (add(x : R) (y : R) : R) (zero : R) (neg(x : R) : R)
+    (comm(x : R) (y : R) : (Id R (add x y) (add y x)))
+    (assoc(x : R) (y : R) (z : R) : (Id R (add (add x y) z) (add x (add y z))))
+    (zero_left(x : R) : (Id R (add zero x) x))
+    (neg_left(x : R) : (Id R (add (neg x) x) zero))
+    (half(x : R) : R)
+    (half_add(x : R) (y : R) : (Id R (half (add x y)) (add (half x) (half y))))
+    (half_double(x : R) : (Id R (half (add x x)) x))
+    (D(k : I) (i : I) (j : I) : R)
+    (symmetric(k : I) (i : I) (j : I) : (Id R (D k i j) (D k j i)))
+    (k : I) (i : I) (j : I)
+    : (Id R (D k i j) (add (christoffel I R add neg half D k i j) (christoffel I R add neg half D k j i))) :=
+  (eq_sym R (add (half (add (add (D k i j) (D i k j)) (neg (D j i k)))) (half (add (add (D k j i) (D j k i)) (neg (D i j k))))) (D k i j) 
+    (eq_trans R (add (half (add (add (D k i j) (D i k j)) (neg (D j i k)))) (half (add (add (D k j i) (D j k i)) (neg (D i j k))))) (add (half (add (add (D k i j) (D i k j)) (neg (D j i k)))) (half (add (add (D k i j) (D j i k)) (neg (D i k j))))) (D k i j)
+      (eq_map R R (u. (add (half (add (add (D k i j) (D i k j)) (neg (D j i k)))) (half u))) (add (add (D k j i) (D j k i)) (neg (D i j k))) (add (add (D k i j) (D j i k)) (neg (D i k j)))
+      (eq_map2 R R R add (add (D k j i) (D j k i)) (add (D k i j) (D j i k)) (neg (D i j k)) (neg (D i k j)) 
+        (eq_map2 R R R add (D k j i) (D k i j) (D j k i) (D j i k) (symmetric k j i) (symmetric j k i)) 
+        (eq_map R R neg (D i j k) (D i k j) (symmetric i j k))))
+      (eq_trans R (add (half (add (add (D k i j) (D i k j)) (neg (D j i k)))) (half (add (add (D k i j) (D j i k)) (neg (D i k j))))) (half (add (add (add (D k i j) (D i k j)) (neg (D j i k))) (add (add (D k i j) (D j i k)) (neg (D i k j))))) (D k i j)
+        (eq_sym R (half (add (add (add (D k i j) (D i k j)) (neg (D j i k))) (add (add (D k i j) (D j i k)) (neg (D i k j))))) (add (half (add (add (D k i j) (D i k j)) (neg (D j i k)))) (half (add (add (D k i j) (D j i k)) (neg (D i k j))))) (half_add (add (add (D k i j) (D i k j)) (neg (D j i k))) (add (add (D k i j) (D j i k)) (neg (D i k j)))))
+        (eq_trans R (half (add (add (add (D k i j) (D i k j)) (neg (D j i k))) (add (add (D k i j) (D j i k)) (neg (D i k j))))) (half (add (D k i j) (D k i j))) (D k i j)
+          (eq_map R R half (add (add (add (D k i j) (D i k j)) (neg (D j i k))) (add (add (D k i j) (D j i k)) (neg (D i k j)))) (add (D k i j) (D k i j)) (christoffel_sum R add zero neg comm assoc zero_left neg_left (D k i j) (D i k j) (D j i k)))
+          (half_double (D k i j)))))) ;
