@@ -248,6 +248,15 @@ class TestZFCT(unittest.TestCase):
         stated = set(re.findall(r"^Axm (\w+)", self.text, re.M)) - {"classical"}
         self.assertEqual(stated, article)
 
+    def test_ch_is_a_definition(self):
+        """CH is a name for a sentence: it unfolds, and no axiom states it."""
+        unfolded = "(All (w. (All (p. (Implies (And (IsOmega w) (IsPower p w))" \
+                   " (All (s. (Implies (Sub s p) (Or (Injects s w) (Injects p s))))))))))"
+        good = f"Thm ch_unfolds : (Implies CH {unfolded}) := (assume CH (h. h)) ;"
+        _, blocks = check(self.text + good)
+        self.assertEqual([b["block"] for b in blocks if b["problem"]], [])
+        self.assertNotRegex(self.text, r"(?m)^Axm[^;]*\bCH\b")
+
     def test_unrestricted_comprehension_is_not_a_rule(self):
         """The Russell set would need separation without a set to separate from."""
         bad = "Thm russell : (Ex (b. (All (x. (Iff (In x b) (Not (In x x)))))))" \

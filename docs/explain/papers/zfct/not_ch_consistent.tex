@@ -1,0 +1,223 @@
+\documentclass[11pt,a4paper]{article}
+\input{common.tex}
+\newcommand{\On}{\mathrm{On}}
+\newcommand{\CH}{\mathrm{CH}}
+\newcommand{\forces}{\Vdash}
+\newcommand{\val}[1]{#1_G}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\chpaper}{\sitelink{papers/zfct/ch_consistent.pdf}{\emph{The Continuum Hypothesis Is Consistent with ZFC}}}
+\title{The Negation of the Continuum Hypothesis Is Consistent with ZFC}
+\papersummary{If ZF is consistent, so is ZFC with the negation of the continuum hypothesis: Cohen's proof by forcing, with complete proofs of the forcing theorem and of the preservation of cardinals.}
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{abstract}
+We prove Cohen's theorem \cite{Cohen63}: if ZF is consistent, then ZFC $+\,\neg\CH$ is consistent. The proof adds $\omega_2$ subsets of $\omega$ to a countable transitive model by forcing.
+The same proof works with Tarski's axiom, for ZFCT. With \chpaper, ZFC, if consistent, neither proves nor refutes $\CH$. The proof is on paper; no part of it is checked by a program.
+\end{abstract}
+
+\section{The statement and the models}
+
+The theories, the sentence $\CH$, the relation $\preccurlyeq$, transitivity, absoluteness and the reflection theorem are those of \chpaper, cited as [C]. $\CH$ says: every $S\subseteq\Pow(\omega)$ satisfies $S\preccurlyeq\omega$ or $\Pow(\omega)\preccurlyeq S$.
+
+\begin{theorem}\label{thm:main}
+If ZF is consistent, then ZFC $+\,\neg\CH$ is consistent. If ZFCT is consistent, then ZFCT $+\,\neg\CH$ is consistent.
+\end{theorem}
+
+\begin{lemma}\label{lem:ctm}
+For every finite set $T$ of theorems of ZFC, ZFC proves: there is a countable transitive set $M$ that satisfies $T$. The same holds for ZFCT.
+\end{lemma}
+\begin{proof}
+Add extensionality to $T$. The reflection theorem of [C], for the hierarchy $V_\alpha$, gives $\beta$ such that $V_\beta$ satisfies $T$. By the L\"owenheim--Skolem theorem $V_\beta$ has a countable elementary submodel. Its Mostowski collapse ([C]) is $M$.
+\end{proof}
+
+\begin{theorem}\label{thm:model}
+For every finite set $\Phi$ of axioms of ZFC there is a finite set $T$ of theorems of ZFC such that ZFC proves: if $M$ is a countable transitive set that satisfies $T$, there is a countable transitive set $N\supseteq M$ that satisfies $\Phi$ and $\neg\CH$. The same holds
+for ZFCT in place of ZFC.
+\end{theorem}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main} from Theorem~\ref{thm:model}]
+If ZF is consistent, so is ZFC, by [C]. Suppose ZFC $+\,\neg\CH$ is inconsistent. A derivation of $\bot$ uses a finite set $\Phi$ of axioms of ZFC. By Lemma~\ref{lem:ctm} and Theorem~\ref{thm:model}, ZFC proves that some set satisfies $\Phi\cup\{\neg\CH\}$. ZFC also proves, following the derivation, that no set does.
+So ZFC is inconsistent. For ZFCT the argument is the same, with ZFCT consistent by assumption.
+\end{proof}
+
+The rest proves Theorem~\ref{thm:model}. $M$ is a countable transitive set that satisfies $T$, where $T$ is the finite set of those theorems of ZFC that the proof uses in $M$. ``In $M$'' means relativised to $M$. $\omega_1^M$ is the $\omega_1$ of $M$.
+
+\section{Generic extensions}
+
+Let $\PP\in M$ be a set with a reflexive transitive relation $\le$ in $M$ and a greatest element $1$. Its elements are \emph{conditions}; $q\le p$ is read ``$q$ extends $p$''. $p$, $q$ are \emph{compatible} if some $r$ extends both.
+$D\subseteq\PP$ is \emph{dense} if every $p$ has an extension in $D$, and \emph{dense below $p$} if every $q\le p$ has an extension in $D$.
+
+\begin{definition}
+$G\subseteq\PP$ is \emph{generic} over $M$ if $1\in G$; $p\in G$ and $p\le q$ imply $q\in G$; any two elements of $G$ have a common extension in $G$; and $G$ meets every dense $D\subseteq\PP$ with $D\in M$.
+\end{definition}
+
+\begin{lemma}\label{lem:gen}
+For every $p\in\PP$ there is a generic $G$ with $p\in G$. If $G$ is generic, $p\in G$, and $D\in M$ is dense below $p$, then $G\cap D\neq\emptyset$, and $G$ contains an element of $D$ that extends $p$.
+\end{lemma}
+\begin{proof}
+$M$ is countable. Let $D_0,D_1,\dots$ be the dense sets in $M$, $p_0=p$ and $p_{n+1}\le p_n$ in $D_n$. Let $G=\classof{q}{\exists n.\,p_n\le q}$. For the second claim let
+$D'$ be the set of the conditions that are incompatible with $p$, or extend $p$ and are in $D$. $D'$ is dense and in $M$: if $q$ is compatible with $p$, a common extension of both has an extension in $D$. An element of $G\cap D'$ is compatible with $p$, so it is in $D$ and extends $p$.
+\end{proof}
+
+\begin{definition}
+A \emph{name} is a set of pairs $\langle c,r\rangle$ with $c$ a name and $r\in\PP$ (recursion on rank). $\dom(a)=\classof{c}{\exists r.\,\langle c,r\rangle\in a}$. For a generic $G$ and a name $a\in M$ let
+\[
+\val a=\classof{\val c}{\exists r\in G.\ \langle c,r\rangle\in a},\qquad M[G]=\classof{\val a}{a\in M\text{ a name}}.
+\]
+For $x\in M$ let $\check x=\classof{\langle\check y,1\rangle}{y\in x}$.
+\end{definition}
+
+\begin{lemma}\label{lem:ext}
+$M[G]$ is countable and transitive, $M\subseteq M[G]$, $G\in M[G]$, and $M[G]\cap\On=M\cap\On$.
+\end{lemma}
+\begin{proof}
+$M[G]$ is an image of a subset of $M$. An element of $\val a$ is $\val c$ with $c\in\dom(a)\subseteq M$. By induction $\val{\check x}=x$. $G$ is the value of $\classof{\langle\check p,p\rangle}{p\in\PP}$.
+By induction the rank of $\val a$ is at most the rank of $a$, so every ordinal in $M[G]$ is at most an ordinal in $M$.
+\end{proof}
+
+\section{The forcing theorem}
+
+\begin{definition}\label{def:forces}
+Let $a,b,\dots$ be names in $M$. The relation $p\forces\varphi(a,\dots)$ is defined by recursion:
+\begin{enumerate}[nosep]
+\item $p\forces a=b$ iff for all $c\in\dom(a)\cup\dom(b)$ and $q\le p$: $q\forces c\in a$ iff $q\forces c\in b$;
+\item $p\forces a\in b$ iff $\classof{q}{\exists\langle c,r\rangle\in b.\ q\le r\text{ and }q\forces a=c}$ is dense below $p$;
+\item $p\forces\varphi\wedge\psi$ iff $p\forces\varphi$ and $p\forces\psi$;
+\item $p\forces\neg\varphi$ iff no $q\le p$ has $q\forces\varphi$;
+\item $p\forces\forall x.\,\varphi(x)$ iff $p\forces\varphi(a)$ for all names $a\in M$.
+\end{enumerate}
+\end{definition}
+
+The recursion for atomic formulas ends: (1) reduces $a=b$ to formulas $c\in a$, $c\in b$ with $c\in\dom(a)\cup\dom(b)$, and (2) reduces these to $c=d$ with $d\in\dom(a)\cup\dom(b)$. The larger of the ranks of $c$, $d$ is smaller than that of $a$, $b$.
+This recursion can be carried out in $M$. So for each formula $\varphi$ the relation $p\forces\varphi(a,\dots)$ is definable over $M$. This is the \emph{definability lemma}. The other connectives are abbreviations.
+
+\begin{lemma}\label{lem:mono}
+\begin{enumerate}[label=(\alph*),nosep]
+\item If $p\forces\varphi$ and $q\le p$, then $q\forces\varphi$.
+\item If $\classof{q}{q\forces\varphi}$ is dense below $p$, then $p\forces\varphi$.
+\item $p\forces a=a$. If $\langle c,r\rangle\in a$ and $p\le r$, then $p\forces c\in a$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) By induction on $\varphi$; each clause speaks about all extensions of $p$. (b) For $a\in b$: a set that is dense below densely many $q\le p$ is dense below $p$. For $a=b$: let $c\in\dom(a)\cup\dom(b)$, $q\le p$ and $q\forces c\in a$. Every $q'\le q$ has an extension $q''$ with
+$q''\forces a=b$, and $q''\forces c\in a$ by (a), so $q''\forces c\in b$. By (b) for $c\in b$, $q\forces c\in b$. The other direction is the same. For $\neg\varphi$: if $q\le p$ and $q\forces\varphi$, some $r\le q$ has $r\forces\neg\varphi$, and $r\forces\varphi$ by (a),
+a contradiction. $\wedge$ and $\forall$ follow by induction. (c) The first claim is clear from (1). With it, every $q\le p$ is in the set of clause (2) for $c\in a$.
+\end{proof}
+
+\begin{theorem}[Truth lemma]\label{thm:truth}
+Let $G$ be generic over $M$. Then $M[G]\entails\varphi(\val a,\dots)$ iff some $p\in G$ has $p\forces\varphi(a,\dots)$.
+\end{theorem}
+\begin{proof}
+By induction, for atomic formulas along the recursion of Definition~\ref{def:forces}. All dense sets below are in $M$ by definability.
+
+\emph{$a\in b$.} Let $p\in G$, $p\forces a\in b$. By Lemma~\ref{lem:gen} there are $q\in G$ and $\langle c,r\rangle\in b$ with $q\le r$, $q\forces a=c$. Then $r\in G$, so $\val c\in\val b$, and $\val a=\val c$ by induction.
+Conversely let $\val a\in\val b$. There is $\langle c,r\rangle\in b$ with $r\in G$ and $\val a=\val c$. By induction some $p\in G$ has $p\forces a=c$. Let $q\in G$ extend $p$ and $r$. All $q'\le q$ are in the set of clause (2), so $q\forces a\in b$.
+
+\emph{$a=b$.} Let $p\in G$, $p\forces a=b$, and $x\in\val a$. So $x=\val c$ with $\langle c,r\rangle\in a$, $r\in G$. Let $q\in G$ extend $p$ and $r$. By Lemma~\ref{lem:mono}(c) $q\forces c\in a$, so $q\forces c\in b$, and $x\in\val b$ by induction.
+So $\val a\subseteq\val b$, and the other inclusion is the same. Conversely let $\val a=\val b$. Let $D$ be the set of the $q$ such that $q\forces a=b$, or for some $c\in\dom(a)\cup\dom(b)$ one of $c\in a$, $c\in b$ is forced by $q$ and the negation of the other is forced by $q$. $D$ is dense: if $p$ does not force $a=b$, there are $c$ and
+$q\le p$ such that, say, $q\forces c\in a$ and not $q\forces c\in b$. By Lemma~\ref{lem:mono}(b) some $r\le q$ has no extension that forces $c\in b$. So $r\in D$. Let $q\in G\cap D$. If $q\forces c\in a$ and $q\forces\neg c\in b$, then $\val c\in\val a=\val b$ by
+induction, and some $q'\in G$ forces $c\in b$. A common extension of $q$, $q'$ contradicts $q\forces\neg c\in b$. The other case is the same. So $q\forces a=b$.
+
+\emph{$\varphi\wedge\psi$.} By induction and a common extension in $G$.
+
+\emph{$\neg\varphi$.} $\classof{q}{q\forces\varphi\text{ or }q\forces\neg\varphi}$ is dense, so $G$ contains such a $q$. No two elements of $G$ force $\varphi$ and $\neg\varphi$. So some $p\in G$ forces $\neg\varphi$ iff no $p\in G$ forces $\varphi$.
+
+\emph{$\forall x.\,\varphi(x)$.} If $p\in G$ forces it, $\varphi(\val a)$ holds for all names $a$ by induction. Conversely, $\classof{q}{q\forces\forall x.\,\varphi(x)\text{, or }q\forces\neg\varphi(a)\text{ for some name }a\in M}$ is dense by Lemma~\ref{lem:mono}(b).
+Let $q\in G$ be in it. If $q\forces\neg\varphi(a)$, then $\varphi(\val a)$ is false in $M[G]$, by the case of $\neg$.
+\end{proof}
+
+\section{\texorpdfstring{$M[G]$ satisfies ZFC}{M[G] satisfies ZFC}}
+
+\begin{theorem}\label{thm:zfc}
+For every axiom $\sigma$ of ZFC, if $M$ satisfies enough theorems of ZFC, then $M[G]\entails\sigma$.
+\end{theorem}
+\begin{proof}
+\emph{Extensionality} and \emph{foundation} hold because $M[G]$ is transitive. \emph{Infinity:} $\omega\in M\subseteq M[G]$. \emph{Pairing:} $\{\langle a,1\rangle,\langle b,1\rangle\}$ is a name of $\{\val a,\val b\}$. \emph{Union:} for a name $a$,
+$w=\bigcup\dom(a)$ is a name. If $x\in y\in\val a$, then $y=\val c$ with $c\in\dom(a)$, and $c\subseteq w$, so $x\in\val w$.
+
+\emph{Separation.} Let $a$ be a name and $\varphi(x)$ a formula with names as parameters. Let
+\[
+b=\classof{\langle c,p\rangle\in\dom(a)\times\PP}{p\forces c\in a\wedge\varphi(c)} .
+\]
+$b\in M$ by definability and separation in $M$. By Theorem~\ref{thm:truth}, $\val b=\classof{x\in\val a}{M[G]\entails\varphi(x)}$.
+
+\emph{Replacement.} Let $M[G]\entails\forall x{\in}\val a\,\exists y.\,\varphi(x,y)$. By replacement in $M$, applied to the least ranks of witnesses, there is a set $S\in M$ of names such that for $c\in\dom(a)$, $p\in\PP$: if some name $d\in M$ has $p\forces\varphi(c,d)$, some $d\in S$ has. Let
+$b=S\times\{1\}$. If $x=\val c\in\val a$, some $p\in G$ and some name $d$ have $p\forces\varphi(c,d)$. So $d$ can be taken in $S$, and $\val d\in\val b$.
+
+\emph{Power set.} Let $a$ be a name, $S=\classof{e\in M}{e\subseteq\dom(a)\times\PP}$ and $b=S\times\{1\}$. Let $\val c\subseteq\val a$. Let $e=\classof{\langle d,p\rangle\in\dom(a)\times\PP}{p\forces d\in c}$. Then $e\in S$, and $\val e=\val c$ by Theorem~\ref{thm:truth}. So $\val c\in\val b$.
+
+\emph{Choice.} Let $a$ be a name. By choice in $M$ there are an ordinal $\alpha$ and $f\in M$ that maps $\alpha$ onto $\dom(a)$. From the names $\check\beta$ and $f(\beta)$ we get a name in $M$ of the map $\beta\mapsto\val{f(\beta)}$. So in $M[G]$ a set that contains $\val a$ is an image of $\alpha$, and $\val a$ can be well-ordered.
+As every set can be well-ordered, choice holds.
+\end{proof}
+
+\section{Cardinals}
+
+In this section every family in $M$ of pairwise incompatible conditions of $\PP$ is countable in $M$ (the \emph{countable chain condition}).
+
+\begin{lemma}\label{lem:cover}
+Let $A,B\in M$ and let $f\in M[G]$ be a function from $A$ to $B$. There is $F\in M$ with domain $A$ such that for $x\in A$: $f(x)\in F(x)\subseteq B$ and $F(x)$ is countable in $M$.
+\end{lemma}
+\begin{proof}
+Let $f=\val{\dot f}$ and let $p\in G$ force that $\dot f$ is a function from $\check A$ to $\check B$. Let $F(x)$ be the set of the $y\in B$ such that some $q\le p$ has $q\forces\dot f(\check x)=\check y$. $F\in M$ by definability, and $f(x)\in F(x)$ by Theorem~\ref{thm:truth}. In $M$ choose for $y\in F(x)$ such a
+condition $q_y$. For $y\neq y'$, $q_y$ and $q_{y'}$ are incompatible: a generic set that contains a common extension would give $\dot f(\check x)$ two values. So $F(x)$ is countable in $M$.
+\end{proof}
+
+\begin{corollary}\label{cor:card}
+$\omega_1^{M[G]}=\omega_1^M$ and $\omega_2^{M[G]}=\omega_2^M$.
+\end{corollary}
+\begin{proof}
+Let $\theta$ be $\omega_1^M$ or $\omega_2^M$, $\alpha<\theta$, and suppose that $f\in M[G]$ maps $\alpha$ onto $\theta$. With $F$ from Lemma~\ref{lem:cover}, $\theta=\bigcup_{\xi<\alpha}F(\xi)$. In $M$ this union has at most $|\alpha|\cdot\omega<\theta$ elements,
+a contradiction. So $\theta$ is a cardinal in $M[G]$. An ordinal between $\omega$ and $\omega_1^M$, or between $\omega_1^M$ and $\omega_2^M$, is no cardinal in $M$, so none in $M[G]$.
+\end{proof}
+
+\section{\texorpdfstring{$\omega_2$ subsets of $\omega$}{omega\_2 subsets of omega}}
+
+Let $\kappa=\omega_2^M$. Let $\PP$ be the set of the finite partial functions from $\kappa\times\omega$ to $\{0,1\}$, with $q\le p$ iff $q\supseteq p$, and $1=\emptyset$. $\PP\in M$. Two conditions are compatible iff they agree on the intersection of their domains.
+
+\begin{lemma}[ZFC]\label{lem:ccc}
+$\PP$, for any set in place of $\kappa\times\omega$, satisfies the countable chain condition.
+\end{lemma}
+\begin{proof}
+An uncountable family contains an uncountable one whose elements have the same number $n$ of elements. We show by induction on $n$ that it does not consist of pairwise incompatible conditions. There is only one condition with $0$ elements. Let $A$ be an uncountable family of pairwise
+incompatible conditions with $n+1$ elements, and $p\in A$. Every other $q\in A$ is incompatible with $p$, so there is $i\in\dom(p)$ with $i\in\dom(q)$ and $q(i)\neq p(i)$. $\dom(p)$ is finite, so one $i$ serves for uncountably many $q$, and they have the same value at $i$. Remove $i$ from their domains. The results are
+different, have $n$ elements, and are pairwise incompatible, since the $q$ agreed at $i$. This contradicts the induction hypothesis.
+\end{proof}
+
+\begin{theorem}\label{thm:notch}
+Let $G$ be generic over $M$ for this $\PP$. Then $M[G]\entails\neg\CH$.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:ccc} in $M$ and Corollary~\ref{cor:card}, $\kappa$ is $\omega_2$ in $M[G]$. Any two elements of $G$ are compatible, so $g=\bigcup G$ is a function. It is defined on $\kappa\times\omega$, because $\classof{p}{i\in\dom(p)}$ is dense for every $i\in\kappa\times\omega$. For
+$\xi<\kappa$ let $r_\xi=\classof{n\in\omega}{g(\xi,n)=1}$. For $\xi\neq\eta$ the set
+\[
+\classof{p\in\PP}{\exists n.\ \langle\xi,n\rangle,\langle\eta,n\rangle\in\dom(p)\text{ and }p(\xi,n)\neq p(\eta,n)}
+\]
+is dense: for a given $p$ take $n$ that does not occur in $\dom(p)$. So $r_\xi\neq r_\eta$. We argue in $M[G]$, which satisfies ZFC. $\xi\mapsto r_\xi$ is an injection from $\omega_2$ to $\Pow(\omega)$. Let
+$S=\classof{r_\xi}{\xi<\omega_1}$. Then $S\subseteq\Pow(\omega)$ and $|S|=\omega_1$, so $S\not\preccurlyeq\omega$. If $\Pow(\omega)\preccurlyeq S$, then $\omega_2\preccurlyeq\omega_1$, which is false. So $S$ is a counterexample to $\CH$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:model} for ZFC]
+Let $T$ contain the theorems of ZFC that are used in $M$ in the proofs above, for the finitely many axioms in $\Phi$. Take $N=M[G]$ with $G$ from Lemma~\ref{lem:gen}, and apply Theorems~\ref{thm:zfc} and~\ref{thm:notch}.
+\end{proof}
+
+\section{Tarski's axiom}
+
+Let $M$ satisfy in addition \emph{tarski}. Over ZFC this says that every ordinal is below a strongly inaccessible cardinal (\sitelink{papers/math/cardinal_arithmetic.pdf}{\emph{Cardinal Arithmetic}}, last section). By Lemma~\ref{lem:ext} and Theorem~\ref{thm:zfc} the
+proof of Theorem~\ref{thm:model} for ZFCT is complete with the following proposition.
+
+\begin{proposition}
+Every strongly inaccessible cardinal $\mu$ of $M$ is strongly inaccessible in $M[G]$, for the $\PP$ of the preceding section.
+\end{proposition}
+\begin{proof}
+$\kappa=\omega_2^M<\mu$, so $|\PP|<\mu$ in $M$. Let $\alpha<\mu$ and let $f\in M[G]$ be a function from $\alpha$ to $\mu$. With $F$ from Lemma~\ref{lem:cover}, $\bigcup_{\xi<\alpha}F(\xi)$ has fewer than $\mu$ elements in $M$, so it is bounded in $\mu$, because $\mu$ is regular in $M$. So $\mu$ is a regular cardinal in $M[G]$. It is uncountable.
+Let $\lambda<\mu$. By the proof of power set in Theorem~\ref{thm:zfc}, every subset of $\lambda$ in $M[G]$ is $\val e$ with $e\in E$, where $E$ is the set of the subsets of $\dom(\check\lambda)\times\PP$ in $M$. Let $\nu$ be the cardinality of $E$ in $M$. Then $\nu<\mu$, because $\mu$ is a strong limit in $M$.
+In $M[G]$ the map $e\mapsto\val e$ is a set, as in the proof of choice. So in $M[G]$ $\Pow(\lambda)$ is an image of a subset of $\nu$, and has fewer than $\mu$ elements.
+\end{proof}
+
+\begin{thebibliography}{9}
+\bibitem{Cohen63} P.~J.~Cohen, \emph{The independence of the continuum hypothesis}, Proceedings of the National Academy of Sciences 50 (1963), 1143--1148, and 51 (1964), 105--110.
+\bibitem{Kunen} K.~Kunen, \emph{Set Theory}, College Publications, 2011. The definition of forcing in Section 3 follows this book.
+\end{thebibliography}
+\end{document}

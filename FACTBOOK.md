@@ -48,6 +48,9 @@ symbols. It is given by its axioms (`docs/reference/rules/zfct_axioms.tex`) and 
 `program/obt/zfct.obt`, which states them with the rules of logic. A `.nbg` file of the theory ZFCT holds
 theorems about sets only (`NBGSurfaceCompiler.checkSetFormula`), checked by the MKTD3 kernel. NBGT is
 conservative over ZFCT (`docs/explain/papers/nbgt/nbgt_and_zfct.tex`, on paper).
+The continuum hypothesis is the defined sentence `CH` of the theory file, not an axiom. That it is consistent with
+ZFCT and that its negation is: `docs/explain/papers/zfct/` (on paper; steps of the first proof are in
+`texts/continuum_hypothesis/`).
 
 **ROCQ** and **LEAN** (operator, 2026-12-17) are the type theories of the proof assistants Rocq and
 Lean 4. Each is given by its rules (`docs/reference/rules/rocq_rules.tex`, `lean_rules.tex`) and by a theory
