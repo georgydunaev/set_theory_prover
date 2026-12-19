@@ -1,0 +1,308 @@
+\documentclass[11pt,a4paper]{article}
+\input{common.tex}
+\newcommand{\On}{\mathrm{On}}
+\newcommand{\Def}{\operatorname{Def}}
+\newcommand{\CH}{\mathrm{CH}}
+\newcommand{\forces}{\Vdash}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\lean}[1]{\href{https://github.com/georgydunaev/set_theory_prover/blob/main/formal/lean/ContinuumHypothesis/#1.lean}{\raw{#1.lean}}}
+\newcommand{\obt}[1]{\href{https://github.com/georgydunaev/set_theory_prover/blob/main/texts/continuum_hypothesis/#1.obt}{\raw{#1.obt}}}
+\title{The Continuum Hypothesis Is Consistent with ZFC}
+\papersummary{If ZF is consistent, so is ZFC with the continuum hypothesis: Gödel's proof by the constructible sets, and a second proof by forcing that is checked by Lean.}
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{abstract}
+We prove G\"odel's theorem \cite{Godel40}: if ZF is consistent, then ZFC $+\,\CH$ is consistent. The proof restricts
+the quantifiers to the class $L$ of the constructible sets. The same proof works with Tarski's axiom, for ZFCT. This proof
+is on paper; its first steps are also proved in theory files (Section~\ref{sec:files}). Section~\ref{sec:lean} gives a second proof, by forcing, of the
+consistency of ZFC $+\,\CH$; it is formalised in Lean, completely. That ZFC does not prove $\CH$ is the subject of
+\sitelink{papers/zfct/not_ch_consistent.pdf}{\emph{The Negation of the Continuum Hypothesis Is Consistent with ZFC}}.
+\end{abstract}
+
+\section{The statement}
+
+ZF has the axioms extensionality, foundation, pairing, union, power set, infinity, separation and replacement of
+\sitelink{rules/zfct_axioms.pdf}{\emph{Axioms of ZFCT}}; ZFC is ZF with choice, ZFCT is ZFC with \emph{tarski}. Write $a\preccurlyeq b$
+if there is an injection from $a$ to $b$.
+
+\begin{definition}\label{def:ch}
+$\CH$ is the sentence: every set $S$ of subsets of $\omega$ satisfies $S\preccurlyeq\omega$ or $\Pow(\omega)\preccurlyeq S$.
+\end{definition}
+
+This is the formula $\ab{CH}$ of \emph{Axioms of ZFCT} and of \sourcefile{program/obt/zfct.obt}{program/obt/zfct.obt}, where $\omega$ and $\Pow(\omega)$
+are described by formulas.
+
+\begin{lemma}[ZFC]\label{lem:aleph}
+$\CH$ holds iff $\Pow(\omega)\preccurlyeq\omega_1$.
+\end{lemma}
+\begin{proof}
+Let $\Pow(\omega)\preccurlyeq\omega_1$ and $S\subseteq\Pow(\omega)$ with $S\not\preccurlyeq\omega$. Then
+$\omega_1\preccurlyeq S$, so $\Pow(\omega)\preccurlyeq S$. Conversely assume $\CH$. By Cantor's theorem $\Pow(\omega)\not\preccurlyeq\omega$,
+so there is $S\subseteq\Pow(\omega)$ of cardinality $\omega_1$. Since $S\not\preccurlyeq\omega$, $\CH$ gives $\Pow(\omega)\preccurlyeq S\preccurlyeq\omega_1$.
+\end{proof}
+
+\begin{theorem}\label{thm:main}
+If ZF is consistent, then ZFC $+\,\CH$ is consistent. If ZFCT is consistent, then ZFCT $+\,\CH$ is consistent.
+\end{theorem}
+
+\section{Relativisation}
+
+Let $M$ be a class, given by a formula $M(x)$. For a formula $\varphi$ of $\{\in\}$, $\varphi^M$ is $\varphi$ with
+every quantifier $\forall x$ replaced by $\forall x\,(M(x)\to\dots)$ and every $\exists x$ by $\exists x\,(M(x)\wedge\dots)$.
+\emph{$\varphi$ holds in $M$} means $\varphi^M$.
+
+\begin{lemma}\label{lem:interpret}
+Let $T$, $T'$ be theories in the language $\{\in\}$. Suppose that $T$ proves $\exists x.\,M(x)$ and $\sigma^M$ for every axiom $\sigma$ of $T'$. If $T$ is
+consistent, then $T'$ is consistent.
+\end{lemma}
+\begin{proof}
+By induction on a derivation: if $T'\proves\varphi(x_1,\dots,x_n)$, then $T\proves M(x_1)\wedge\dots\wedge M(x_n)\to\varphi^M$. For modus ponens, a variable that occurs only in the
+premises is removed with $\exists x.\,M(x)$; the other axioms and rules of logic are immediate. With $\varphi=\bot$,
+$\bot^M=\bot$: a contradiction in $T'$ gives one in $T$. This argument transforms derivations and uses no set theory.
+\end{proof}
+
+\begin{definition}
+$M$ is \emph{transitive} if $x\in y$ and $y\in M$ imply $x\in M$. $M$ is \emph{almost universal} if every set $a\subseteq M$ is a subset of some
+$b\in M$. A formula $\varphi$ is \emph{absolute} for $M$ if $\varphi^M\leftrightarrow\varphi$ for all arguments in $M$.
+\end{definition}
+
+\begin{lemma}[ZF]\label{lem:delta}
+Formulas with bounded quantifiers $\forall x{\in}a$, $\exists x{\in}a$ only are absolute for transitive $M$. So are: $a\subseteq b$, $a=\emptyset$, $p=\{x,y\}$,
+$p=\langle x,y\rangle$, $\langle x,y\rangle\in g$, $s=x\cup\{x\}$, ``$w$ is inductive'', ``$\alpha$ is an ordinal''.
+\end{lemma}
+\begin{proof}
+By induction on the formula. For $\exists x{\in}a.\,\varphi$ with $a\in M$: the elements of $a$ are in $M$, so the restriction of the
+quantifier to $M$ changes nothing. Each notion listed is equivalent to a formula with bounded quantifiers; in $p=\langle x,y\rangle$ the sets
+$\{x\}$ and $\{x,y\}$ are elements of $p$.
+\end{proof}
+
+\begin{theorem}[ZF]\label{thm:inner}
+Let $M$ be transitive and almost universal, $\omega\in M$, and let separation hold in $M$. Then $M$ is a model of ZF: $\sigma^M$ holds for every axiom $\sigma$ of
+ZF.
+\end{theorem}
+\begin{proof}
+\emph{Extensionality:} if $a,b\in M$ have the same elements in $M$, they have the same elements, because their elements are in $M$.
+\emph{Foundation:} an element of $a\in M$ that is disjoint from $a$ is in $M$.
+\emph{Pairing, union, power set:} the sets $\{x,y\}$, $\bigcup a$ and $\Pow(a)\cap M$ are subsets of $M$, so each is a subset of some
+$b\in M$. The axioms of \emph{Axioms of ZFCT} ask for no more; for power set, $(x\subseteq a)^M$ is $x\subseteq a$ by Lemma~\ref{lem:delta}.
+\emph{Replacement:} let $a\in M$ and suppose that for every $x\in a$ there is exactly one $y\in M$ with $\varphi^M(x,y)$. By replacement the
+set $c$ of these $y$ exists. $c\subseteq M$, so $c\subseteq b\in M$.
+\emph{Infinity:} $\omega\in M$ is inductive, and this is absolute.
+\end{proof}
+
+Separation is used in none of these steps; it is an assumption about $M$ because it is an axiom of ZF.
+
+\begin{theorem}[Reflection; a schema of ZF]\label{thm:refl}
+Let $W=\bigcup_{\alpha\in\On}W_\alpha$ with sets $W_\alpha\subseteq W_\beta$ for $\alpha<\beta$ and $W_\lambda=\bigcup_{\alpha<\lambda}W_\alpha$ for limits $\lambda$, and $W_0\ne\emptyset$ or $W_1\neq\emptyset$. Let
+$\varphi_1,\dots,\varphi_n$ be formulas. For every $\alpha$ there is a limit ordinal $\beta>\alpha$ with
+$\varphi_i^{W_\beta}\leftrightarrow\varphi_i^{W}$ for all $i$ and all arguments in $W_\beta$.
+\end{theorem}
+\begin{proof}
+Write the formulas with $\neg,\wedge,\exists$ and add all subformulas to the list. For each subformula $\exists y.\,\psi(y,\vec x)$ and $\vec x\in W$ let $F_\psi(\vec x)$ be the least
+$\eta$ such that some $y\in W_\eta$ satisfies $\psi^W(y,\vec x)$, and $0$ if there is none. By replacement there are ordinals
+$\alpha=\beta_0<\beta_1<\dots$ such that $W_{\beta_1}\neq\emptyset$ and $F_\psi(\vec x)\le\beta_{k+1}$ for all these $\psi$ and all $\vec x\in W_{\beta_k}$. Let
+$\beta=\sup_k\beta_k$. It is a limit. For $\vec x\in W_\beta$, all of $\vec x$ is in some $W_{\beta_k}$, so if $\exists y{\in}W.\,\psi^W(y,\vec x)$, then
+there is such a $y$ in $W_\beta$. With this, induction on the subformulas gives the equivalence.
+\end{proof}
+
+\section{The constructible sets}
+
+For a set $A$ the satisfaction relation ``$(A,\in)\entails\ulcorner\varphi\urcorner[s]$'', for codes $\ulcorner\varphi\urcorner\in\omega$ of formulas and finite sequences $s$ in $A$, is defined
+in ZF by recursion on the formula.
+
+\begin{definition}[ZF]
+$\Def(A)$ is the set of all $\classof{x\in A}{(A,\in)\entails\ulcorner\varphi\urcorner[x,s]}$, for codes of formulas and finite sequences $s$ in $A$. Let
+\[
+L_0=\emptyset,\qquad L_{\alpha+1}=\Def(L_\alpha),\qquad L_\lambda=\bigcup_{\alpha<\lambda}L_\alpha\ (\lambda\text{ a limit}),\qquad L=\bigcup_{\alpha\in\On}L_\alpha .
+\]
+\end{definition}
+
+\begin{lemma}[ZF]\label{lem:L}
+\begin{enumerate}[label=(\alph*),nosep]
+\item Every $L_\alpha$ is transitive, and $L_\alpha\subseteq L_\beta$ for $\alpha\le\beta$.
+\item $L_\alpha\in L_{\alpha+1}$.
+\item $L_\alpha\cap\On=\alpha$. So $\On\subseteq L$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) If $A$ is transitive, then $A\subseteq\Def(A)$, since $a=\classof{x\in A}{x\in a}$ for $a\in A$; and $\Def(A)$ is transitive, since its elements are subsets of
+$A\subseteq\Def(A)$. Induction gives (a). (b) $L_\alpha=\classof{x\in L_\alpha}{x=x}$. (c) By induction; the limit case is clear. Let
+$L_\alpha\cap\On=\alpha$. Since elements of $L_{\alpha+1}$ are subsets of $L_\alpha$, every ordinal in $L_{\alpha+1}$ is a subset of $\alpha$, so it is at most $\alpha$. ``$x$ is an ordinal'' has a
+formula with bounded quantifiers, so it is absolute for $L_\alpha$, and $\alpha=\classof{x\in L_\alpha}{x\text{ is an ordinal}}\in L_{\alpha+1}$. The ordinals below $\alpha$ are in $L_\alpha\subseteq L_{\alpha+1}$.
+\end{proof}
+
+\begin{theorem}[ZF]\label{thm:LZF}
+$L$ is a model of ZF.
+\end{theorem}
+\begin{proof}
+$L$ is transitive, and $\omega\in L$, by Lemma~\ref{lem:L}. It is almost universal: let $a\subseteq L$ be a set. By replacement there is $\beta$ such that every $x\in a$ is in $L_\beta$,
+and $L_\beta\in L$. By Theorem~\ref{thm:inner} separation is left. Let $a,\vec p\in L$ and let $\varphi(x,a,\vec p)$ be a formula. By Theorem~\ref{thm:refl} there is $\beta$ with
+$a,\vec p\in L_\beta$ such that $x\in a\wedge\varphi$ has the same truth value in $L_\beta$ as in $L$, for $x\in L_\beta$. So
+\[
+\classof{x\in a}{\varphi^L(x,a,\vec p)}=\classof{x\in L_\beta}{(x\in a\wedge\varphi(x,a,\vec p))^{L_\beta}}\in\Def(L_\beta)=L_{\beta+1}. \qedhere
+\]
+\end{proof}
+
+\begin{theorem}[Absoluteness of $L$; cited]\label{thm:abs}
+There is a finite conjunction $\theta$ of theorems of ZF, which implies that there is no greatest ordinal, with this property. If $M$ is a transitive set or class that satisfies $\theta$, then for every ordinal $\alpha\in M$:
+$L_\alpha\in M$ and $(L_\alpha)^M=L_\alpha$.
+\end{theorem}
+
+The proof is in \cite[Chapter VI]{Kunen} and \cite[Chapter 13]{Jech}. Its idea: $\Def$ and $\alpha\mapsto L_\alpha$ are defined by recursion, on $\omega$ and on
+$\On$, from functions with bounded definitions. Values of such a recursion are witnessed by a set, the initial segment of the function up to the argument. ``$f$ is such an initial segment'' is
+absolute, and $\theta$ says that the segments exist. This is the one step of the proof that is cited and not shown here.
+
+``$V=L$'' is the sentence $\forall x\,\exists\alpha.\,x\in L_\alpha$.
+
+\begin{corollary}[ZF]\label{cor:VL}
+\begin{enumerate}[label=(\alph*),nosep]
+\item $V=L$ holds in $L$.
+\item If $M$ is a transitive set that satisfies $\theta\wedge V=L$, then $M=L_\gamma$ for the limit ordinal $\gamma=M\cap\On$.
+\end{enumerate}
+\end{corollary}
+\begin{proof}
+(a) $L$ satisfies $\theta$ by Theorem~\ref{thm:LZF}. For $x\in L$ there is $\alpha\in\On\subseteq L$ with $x\in L_\alpha=(L_\alpha)^L$.
+(b) $\gamma$ is a limit, because $M$ has no greatest ordinal. So $L_\gamma=\bigcup_{\alpha\in M}L_\alpha=\bigcup_{\alpha\in M}(L_\alpha)^M$. This is a subset of $M$ by Theorem~\ref{thm:abs} and transitivity, and contains $M$ by $V=L$ in $M$.
+\end{proof}
+
+By Corollary~\ref{cor:VL}(a) and Theorem~\ref{thm:LZF}, $L$ is a model of ZF $+\,V=L$. So by Lemma~\ref{lem:interpret} it remains to prove choice and $\CH$ in the theory ZF $+\,V=L$.
+
+\section{Choice}
+
+\begin{theorem}[ZF $+\,V=L$]\label{thm:AC}
+Every set can be well-ordered. So choice holds.
+\end{theorem}
+\begin{proof}
+By recursion we define well-orders $<_\alpha$ of $L_\alpha$ such that $<_\beta$ extends $<_\alpha$ for $\alpha<\beta$ and puts the elements of $L_\beta\setminus L_\alpha$ after those of $L_\alpha$. At limits take unions: a nonempty subset of $L_\lambda$ meets
+some $L_\alpha$, and the $<_\alpha$-least element there is the least one. For $\alpha+1$: $<_\alpha$ gives a well-order of the finite sequences of elements of $L_\alpha$, first by length, then lexicographically.
+So the pairs (code, sequence) are well-ordered, first by the code. Order the elements of $L_{\alpha+1}\setminus L_\alpha$ by the least pair that defines them, after the elements of $L_\alpha$. Every set $a$ is a subset of some
+$L_\alpha$: by $V=L$ and replacement its elements are in one $L_\alpha$. So $<_\alpha$ well-orders $a$. Given a set $a$ of disjoint nonempty sets, the least elements of its members, in a well-order of $\bigcup a$, form a choice set.
+\end{proof}
+
+\section{The continuum hypothesis}
+
+\begin{lemma}[ZFC]\label{lem:count}
+If $\alpha$ is countable, $L_\alpha$ is countable. $|L_{\omega_1}|\le\omega_1$.
+\end{lemma}
+\begin{proof}
+If $A$ is countable, so is the set of pairs (code, finite sequence in $A$), which maps onto $\Def(A)$. A countable union of countable sets is countable. So the first claim follows by induction. $L_{\omega_1}$ is the union of
+$\omega_1$ countable sets.
+\end{proof}
+
+\begin{lemma}[Mostowski]\label{lem:most}
+Let $N$ be a set such that $(N,\in)$ satisfies extensionality. There is exactly one transitive set $\bar N$ with an isomorphism $\pi:(N,\in)\to(\bar N,\in)$. If $y\in N$, $y\subseteq N$ and $\pi(z)=z$ for all $z\in y$, then $\pi(y)=y$.
+\end{lemma}
+\begin{proof}
+Let $\pi(y)=\classof{\pi(z)}{z\in y\cap N}$, by recursion on $\in$, and $\bar N=\pi[N]$, which is transitive. If $\pi$ is not injective, take $y$ of least rank such that $\pi(y)=\pi(y')$ for some $y'\neq y$ in $N$. Let $z\in y\cap N$. Then $\pi(z)=\pi(z')$ for
+some $z'\in y'\cap N$, and $z=z'$ by the choice of $y$. Likewise every $z'\in y'\cap N$ is in $y$. So $y=y'$ by extensionality in $N$, a contradiction. If $\pi(z)\in\pi(y)$, then
+$\pi(z)=\pi(z')$ with $z'\in y$, so $z=z'\in y$. An isomorphism onto a transitive set satisfies the recursion, so it is $\pi$. The last claim is the recursion equation.
+\end{proof}
+
+\begin{theorem}[ZF $+\,V=L$]\label{thm:cond}
+$\Pow(\omega)\subseteq L_{\omega_1}$.
+\end{theorem}
+\begin{proof}
+Let $x\subseteq\omega$. Let $\chi$ be the conjunction of $\theta$, $V=L$ and extensionality. It holds in $V=L$. By Theorem~\ref{thm:refl} for the hierarchy $L_\alpha$ there is a limit $\delta>\omega$ with $x\in L_\delta$ such that $L_\delta$ satisfies $\chi$.
+By the L\"owenheim--Skolem theorem (choice holds) there is a countable $N\subseteq L_\delta$ with $\omega\cup\{x\}\subseteq N$ and $(N,\in)\prec(L_\delta,\in)$. Let $\pi:N\to\bar N$ be
+the isomorphism of Lemma~\ref{lem:most}. By induction $\pi(n)=n$ for $n\in\omega$, because $n\subseteq\omega\subseteq N$. So $\pi(x)=x$, and $x\in\bar N$. $\bar N$ is transitive and satisfies $\chi$, so
+$\bar N=L_\gamma$ with $\gamma=\bar N\cap\On$, by Corollary~\ref{cor:VL}(b). $\gamma\subseteq\bar N$ is countable, so $\gamma<\omega_1$ and $x\in L_\gamma\subseteq L_{\omega_1}$.
+\end{proof}
+
+\begin{corollary}[ZF $+\,V=L$]\label{cor:CH}
+$\CH$.
+\end{corollary}
+\begin{proof}
+By Theorem~\ref{thm:cond} and Lemma~\ref{lem:count}, $\Pow(\omega)\preccurlyeq\omega_1$. Apply Lemma~\ref{lem:aleph}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}, for ZF]
+ZF proves $\sigma^L$ for every axiom $\sigma$ of ZF $+\,V=L$ (Theorem~\ref{thm:LZF}, Corollary~\ref{cor:VL}). So ZF $+\,V=L$ is consistent if ZF is, by Lemma~\ref{lem:interpret}. It
+proves choice and $\CH$ (Theorem~\ref{thm:AC}, Corollary~\ref{cor:CH}).
+\end{proof}
+
+\section{Tarski's axiom}
+
+\begin{theorem}[ZFCT]\label{thm:tarski}
+\emph{tarski} holds in $L$.
+\end{theorem}
+\begin{proof}
+Over ZFC, \emph{tarski} says that every ordinal is below a strongly inaccessible cardinal (\sitelink{papers/math/cardinal_arithmetic.pdf}{\emph{Cardinal Arithmetic}}, last section).
+This equivalence also holds in $L$, a model of ZFC. Since $\On\subseteq L$, it suffices that every strongly inaccessible $\kappa$ is strongly inaccessible in $L$. A map in $L$ from a smaller ordinal cofinally into $\kappa$, or a bijection in $L$ of $\kappa$ with a smaller ordinal, would also be one
+in $V$. So $\kappa$ is an uncountable regular cardinal in $L$. Let $\lambda<\kappa$, and let $\mu$ be the cardinality of $\Pow(\lambda)\cap L$ in $L$. The bijection is in $V$, so $|\mu|\le|\Pow(\lambda)|<\kappa$, and $\mu<\kappa$ because $\kappa$ is a cardinal.
+\end{proof}
+
+With Lemma~\ref{lem:interpret} for ZFCT and ZFCT $+\,V=L$ this proves the second half of Theorem~\ref{thm:main}.
+
+\section{What is proved in theory files}\label{sec:files}
+
+The files of \sourcefile{texts/continuum_hypothesis}{texts/continuum\_hypothesis} continue the theory file of ZFCT. The checker of theory files checks them:
+\begin{center}\code{python3 tools/check\_texts.py continuum\_hypothesis}\end{center}
+ZFCT has no kernel; the checker of theory files is the only program that reads these proofs. In the files $M$ is any formula with one free variable, so each statement is proved for every class at once.
+
+\begin{center}\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.42\textwidth}>{\raggedright\arraybackslash}p{0.52\textwidth}@{}}
+\toprule
+here & in the files \\
+\midrule
+$\varphi^M$ for the axioms of ZF and for $\CH$ & definitions in \obt{relativisation}, e.g.\ \raw{CH_in} \\
+Cantor's theorem, used in Lemma~\ref{lem:aleph} & \raw{cantor} in \obt{cantor} \\
+Lemma~\ref{lem:delta}, the notions listed except ``ordinal'' & \raw{sub_absolute}, \raw{empty_absolute}, \raw{pair_absolute}, \raw{opair_absolute}, \raw{opair_in_absolute}, \raw{succ_absolute}, \raw{inductive_absolute} in \obt{absoluteness} \\
+$\omega$ is $\omega$ in $M$, and only $\omega$ is & \raw{omega_in} in \obt{absoluteness}, \raw{omega_in_unique} in \obt{inner_model} \\
+an injection in $M$ is an injection & \raw{injects_out} in \obt{absoluteness} \\
+Theorem~\ref{thm:inner} & \raw{extensionality_holds}, \raw{foundation_holds}, \raw{pairing_holds}, \raw{union_holds}, \raw{power_set_holds}, \raw{replacement_holds}, \raw{infinity_holds} in \obt{inner_model} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The relativised formulas are written by hand. A mistake there would make the theorems say something else. For $\CH$ there is a check: \raw{ch_in_everything} in \obt{relativisation_check} proves $\CH^M\leftrightarrow\CH$ when every set is in $M$.
+
+Not in the files, in the order of the proof:
+\begin{enumerate}[nosep]
+\item Lemma~\ref{lem:interpret}. It is about derivations, and a theory file cannot speak about the derivations it contains.
+\item Theorem~\ref{thm:refl}. It is a schema, proved by induction on formulas. A theory file can contain instances of it, for given formulas.
+\item The definition of $\Def$, $L_\alpha$ and $L$, with recursion on $\omega$ and on $\On$, and Lemma~\ref{lem:L}.
+\item Separation in $L$ (Theorem~\ref{thm:LZF}), Theorem~\ref{thm:abs} and Corollary~\ref{cor:VL}.
+\item Theorem~\ref{thm:AC}, Lemmas~\ref{lem:count} and~\ref{lem:most}, Theorem~\ref{thm:cond}, and $\CH$ in $L$.
+\item Theorem~\ref{thm:tarski}.
+\end{enumerate}
+So the proof by $L$, which is finitary and starts from ZF, is on paper, with Theorem~\ref{thm:abs} cited. No program of the project verifies it.
+
+\section{A second proof, checked by Lean}\label{sec:lean}
+
+\begin{theorem}[Lean]\label{thm:lean}
+ZFC $+\,\CH$ is consistent. ZFC does not prove $\neg\CH$.
+\end{theorem}
+
+The theorems are \raw{consistent_ZFC_CH} and \raw{ZFC_not_proves_not_CH} in \lean{Main}. Formulas and derivations are objects there: \lean{Syntax} defines the Hilbert system and the
+axioms of \emph{Axioms of ZFCT} without \emph{tarski}, and the formula $\CH$ of the theory file, symbol for symbol. The metatheory is the type theory of Lean with its three axioms (propositional extensionality, choice, quotients). It
+proves the consistency of ZFC, so the statement has no hypothesis ``if ZF is consistent''. This is weaker than Theorem~\ref{thm:main} in one respect: that theorem needs no more than arithmetic for its proof.
+\lean{Reading} proves what $\CH$ and each axiom say in an arbitrary structure, as a check of the formulas.
+
+\paragraph{Names.} Let $\PP$ be a set with a reflexive transitive relation $\le$. A name is a family of names $a_i$ ($i\in I$, $I$ a type of the lowest universe) with sets $w_i\subseteq\PP$ that are closed under extension. $p\forces\varphi$ is defined for all $p\in\PP$
+by the clauses of
+\sitelink{papers/zfct/not_ch_consistent.pdf}{\emph{The Negation of the Continuum Hypothesis Is Consistent with ZFC}}, Definition~3.1, where the quantifiers of $\varphi$ range over all names. There is no countable model and no generic set. By induction on derivations, what is derivable from
+forced formulas is forced (\lean{Forcing}). $\bot$ is not forced. Every axiom of ZFC is forced by every condition, for every $\PP$ (\lean{Axioms}).
+
+\paragraph{The order.} Let $R=\Pow(\omega)$. A \emph{letter} is a pair $(t,x)\in R\times R$, and $x$ is its \emph{value}. A \emph{word} is a countable set of letters with a well-order. $q\le p$ if $p$ is an initial segment of $q$. A descending sequence of words has a lower bound, its union. So no subsets of $\omega$ are
+added: if $p\forces y\subseteq\omega$, the $q$ with $q\forces y=\check x$ for some $x\in R$ are dense below $p$ (\lean{Injections}, \lean{Words}).
+
+\paragraph{$\CH$.} Let $r\forces S\subseteq\Pow(\omega)$, and $t\le r$.
+
+\emph{First case:} some $u\le t$ has this property: if $v\le u$ and $v\forces\check s\in S$, then $s$ is a value of $u$. The values of $u$ are countable. So $u\forces S\preccurlyeq\omega$.
+
+\emph{Second case:} there is no such $u$. Say that $s\in R$ is \emph{known} at $w$ if $w\forces\check s\in S$ and $s$ is a value of $w$. A letter $l$ of $w$ is a \emph{hit} if some $s$ is known at the part of $w$ below $l$ and at no proper initial segment of that part. Choose one such $s$ for each such part, and call it the target of $l$. The target determines the hit:
+of two different hits in a word with the same target, the target would be known at a proper initial segment of the part below the later one. Let
+$H$ be the name of the set of the pairs $\langle x,s\rangle$ such that $s$ is the target of the first hit with the value $x$. $H$ is a function, and it is injective, since $s$ determines the hit and the hit determines $x$. It is defined on all of $\Pow(\omega)$: let $u\le t$ and $x\in R$. Since $u$ is not as in the first case, there are $v\le u$ and $s$, not a value of
+$u$, with $v\forces\check s\in S$. Extend $v$ by a letter with the value $s$. Let $w$ be the shortest initial segment at which $s$ is known. $w$ extends $u$ properly, since $s$ is not a value of $u$. Add to $w$ a new letter $(t',x)$; there is one, because $R$ is not countable. It is a hit with the value $x$, so there is a first one. So $t\forces\Pow(\omega)\preccurlyeq S$ (\lean{Main}).
+
+Build and check: \code{cd formal/lean \&\& lake build}. Not formalised: the same statement for ZFCT, with \emph{tarski}.
+
+\begin{thebibliography}{9}
+\bibitem{Godel40} K.~G\"odel, \emph{The Consistency of the Continuum Hypothesis}, Annals of Mathematics Studies 3, Princeton University Press, 1940.
+\bibitem{Jech} T.~Jech, \emph{Set Theory}, third millennium edition, Springer, 2003.
+\bibitem{Kunen} K.~Kunen, \emph{Set Theory. An Introduction to Independence Proofs}, North-Holland, 1980.
+\end{thebibliography}
+\end{document}
