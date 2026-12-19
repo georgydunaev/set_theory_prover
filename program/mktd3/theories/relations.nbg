@@ -108,31 +108,33 @@ term theorem thm_knaster_tarski_post_fixed :
            (thm_subset_member (ValOf F X) X (snd hPost) z (thm_subset_member (ValOf F A) (ValOf F X) (hMono A X (fst hPost)) z hz)))));
 
 # (v, w) is in the composite of the relations f and g: some x with (v, x) in f and (x, w) in g
-abbrevFm rel_comp (f g v w : Class) := (Exists Class (fn (x : Class) => (And (In (DOPair v x) f) (In (DOPair x w) g))));
+# f takes v to x and g takes x to w; rel_comp f g is the composition, first f, then g.
+abbrevFm comp_step (f g v w x : Class) := (And (In (DOPair v x) f) (In (DOPair x w) g));
+abbrevFm rel_comp (f g v w : Class) := (Exists Class (fn (x : Class) => (comp_step f g v w x)));
 
 term theorem thm_dunaev_rel_comp_assoc_proj :
   (Pi (R S T x w : Class) (_ : (Exists Class (fn (v : Class) => (And (rel_comp R S x v) (In (DOPair v w) T))))) ->
     (Exists Class (fn (u : Class) => (And (In (DOPair x u) R) (rel_comp S T u w)))))
-  := (fn (R S T x w : Class) (hComp : (Exists Class (fn (v : Class) => (And (Exists Class (fn (u : Class) => (And (In (DOPair x u) R) (In (DOPair u v) S)))) (In (DOPair v w) T))))) =>
+  := (fn (R S T x w : Class) (hComp : (Exists Class (fn (v : Class) => (And (rel_comp R S x v) (In (DOPair v w) T))))) =>
        (hComp
          (Exists Class
            (fn (u : Class) =>
              (And (In (DOPair x u) R)
-               (Exists Class (fn (v : Class) => (And (In (DOPair u v) S) (In (DOPair v w) T)))))))
-         (fn (v : Class) (hv : (And (Exists Class (fn (u : Class) => (And (In (DOPair x u) R) (In (DOPair u v) S)))) (In (DOPair v w) T))) =>
+               (rel_comp S T u w))))
+         (fn (v : Class) (hv : (And (rel_comp R S x v) (In (DOPair v w) T))) =>
            ((fst hv)
              (Exists Class
                (fn (u : Class) =>
                  (And (In (DOPair x u) R)
-                   (Exists Class (fn (v : Class) => (And (In (DOPair u v) S) (In (DOPair v w) T)))))))
-             (fn (u : Class) (hu : (And (In (DOPair x u) R) (In (DOPair u v) S))) =>
+                   (rel_comp S T u w))))
+             (fn (u : Class) (hu : (comp_step R S x v u)) =>
                (ex_intro Class
                  (fn (u : Class) =>
                    (And (In (DOPair x u) R)
-                     (Exists Class (fn (v : Class) => (And (In (DOPair u v) S) (In (DOPair v w) T))))))
+                     (rel_comp S T u w)))
                  u
                  ((fst hu),
-                   (ex_intro Class (fn (v : Class) => (And (In (DOPair u v) S) (In (DOPair v w) T))) v
+                   (ex_intro Class (fn (v : Class) => (comp_step S T u w v)) v
                      ((snd hu), (snd hv))))))))));
 
 term theorem thm_universe_power_pair_closure :

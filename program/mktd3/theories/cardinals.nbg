@@ -3,11 +3,17 @@ use "ordinals.nbg";
 
 section "The order of cardinalities by injections, Cantor's theorem for it, and cardinals";
 
+# p is the pair (x, y) with y in B and R x y.
+abbrevFm edge_at (B : Class) (R : (Pi (x y : Class) -> Prop)) (p x y : Class) :=
+  (And (In y B) (And (Id Class p (DOPair x y)) (R x y)));
+abbrevFm edge_from (B : Class) (R : (Pi (x y : Class) -> Prop)) (p x : Class) :=
+  (Exists Class (fn (y : Class) => (edge_at B R p x y)));
+
 # The graph of a relation R between A and B: the pairs (x, y) with x in A, y in B and R x y.
 abbrevTerm relation_graph (A B : Class) (R : (Pi (x y : Class) -> Prop)) : Class :=
   (Kappa (fn (p : Class) =>
     (Exists Class (fn (x : Class) =>
-      (And (In x A) (Exists Class (fn (y : Class) => (And (In y B) (And (Id Class p (DOPair x y)) (R x y))))))))));
+      (And (In x A) (edge_from B R p x))))));
 
 # For an injection f from omega into n + 1: v + 1 goes to w, or, when v + 1 goes to n, 0 goes to w.
 abbrevFm shrink_kept (f n v w : Class) := (And (In (DOPair (SuccOrd v) w) f) (Not (Id Class w n)));
@@ -24,7 +30,7 @@ term theorem thm_relation_graph_edge :
             (Exists Class
               (fn (x : Class) =>
                 (And (In x A)
-                  (Exists Class (fn (y : Class) => (And (In y B) (And (Id Class p (DOPair x y)) (R x y)))))))))))
+                  (edge_from B R p x)))))))
       (And (In s A) (And (In t B) (R s t)))))
   := (fn (A B : Class) (R : (Pi (_ : Class) (_ : Class) -> Prop)) (s t : Class) =>
        (typed (Iff (In (DOPair s t) (relation_graph A B R)) (And (In s A) (And (In t B) (R s t))))
@@ -35,21 +41,19 @@ term theorem thm_relation_graph_edge :
                  (Exists Class
                    (fn (x : Class) =>
                      (And (In x A)
-                       (Exists Class
-                         (fn (x1 : Class) => (And (In x1 B) (And (Id Class (DOPair s t) (DOPair x x1)) (R x x1))))))))
+                       (edge_from B R (DOPair s t) x))))
                  (snd
                    (typed
                      (And (Set (DOPair s t))
                        (Exists Class
                          (fn (x : Class) =>
                            (And (In x A)
-                             (Exists Class
-                               (fn (x1 : Class) => (And (In x1 B) (And (Id Class (DOPair s t) (DOPair x x1)) (R x x1)))))))))
+                             (edge_from B R (DOPair s t) x)))))
                      h)))
                (And (In s A) (And (In t B) (R s t)))
-               (fn (x : Class) (hx : (And (In x A) (Exists Class (fn (x1 : Class) => (And (In x1 B) (And (Id Class (DOPair s t) (DOPair x x1)) (R x x1))))))) =>
+               (fn (x : Class) (hx : (And (In x A) (edge_from B R (DOPair s t) x))) =>
                  ((snd hx) (And (In s A) (And (In t B) (R s t)))
-                   (fn (y : Class) (hy : (And (In y B) (And (Id Class (DOPair s t) (DOPair x y)) (R x y)))) =>
+                   (fn (y : Class) (hy : (edge_at B R (DOPair s t) x y)) =>
                      (typed (And (In s A) (And (In t B) (R s t)))
                        ((ms_member_from_eq x A s (fst (thm_dunaev_pair_injectivity s t x y (fst (snd hy)))) (fst hx)),
                          (typed (And (In t B) (R s t))
@@ -66,8 +70,7 @@ term theorem thm_relation_graph_edge :
                    (Exists Class
                      (fn (x : Class) =>
                        (And (In x A)
-                         (Exists Class
-                           (fn (x1 : Class) => (And (In x1 B) (And (Id Class (DOPair s t) (DOPair x x1)) (R x x1)))))))))
+                         (edge_from B R (DOPair s t) x)))))
                  (
                    (thm_dunaev_pair_set s t
                      (typed (And (Set s) (Set t))
@@ -76,17 +79,16 @@ term theorem thm_relation_graph_edge :
                    (ex_intro Class
                      (fn (x : Class) =>
                        (And (In x A)
-                         (Exists Class
-                           (fn (x1 : Class) => (And (In x1 B) (And (Id Class (DOPair s t) (DOPair x x1)) (R x x1)))))))
+                         (edge_from B R (DOPair s t) x)))
                      s
                      (typed
                        (And (In s A)
-                         (Exists Class (fn (x : Class) => (And (In x B) (And (Id Class (DOPair s t) (DOPair s x)) (R s x))))))
+                         (edge_from B R (DOPair s t) s))
                        ((fst h),
                          (ex_intro Class
-                           (fn (x : Class) => (And (In x B) (And (Id Class (DOPair s t) (DOPair s x)) (R s x))))
+                           (fn (x : Class) => (edge_at B R (DOPair s t) s x))
                            t
-                           (typed (And (In t B) (And (Id Class (DOPair s t) (DOPair s t)) (R s t)))
+                           (typed (edge_at B R (DOPair s t) s t)
                              ((fst (snd h)),
                                (typed (And (Id Class (DOPair s t) (DOPair s t)) (R s t)) ((refl (DOPair s t)), (snd (snd h)))))))))))))))));
 
@@ -172,19 +174,19 @@ term theorem thm_card_less_eq_by_relation :
                                (Exists Class
                                  (fn (x : Class) =>
                                    (And (In x A)
-                                     (Exists Class (fn (x1 : Class) => (And (In x1 B) (And (Id Class p (DOPair x x1)) (R x x1))))))))
+                                     (edge_from B R p x))))
                                (snd
                                  (typed
                                    (And (Set p)
                                      (Exists Class
                                        (fn (x : Class) =>
                                          (And (In x A)
-                                           (Exists Class (fn (x1 : Class) => (And (In x1 B) (And (Id Class p (DOPair x x1)) (R x x1)))))))))
+                                           (edge_from B R p x)))))
                                    hp)))
                              (Exists Class
                                (fn (x : Class) =>
                                  (And (In x A) (Exists Class (fn (x1 : Class) => (And (In x1 B) (Id Class p (DOPair x x1))))))))
-                             (fn (x : Class) (hx : (And (In x A) (Exists Class (fn (x1 : Class) => (And (In x1 B) (And (Id Class p (DOPair x x1)) (R x x1))))))) =>
+                             (fn (x : Class) (hx : (And (In x A) (edge_from B R p x))) =>
                                (ex_intro Class
                                  (fn (x1 : Class) =>
                                    (And (In x1 A) (Exists Class (fn (x11 : Class) => (And (In x11 B) (Id Class p (DOPair x1 x11)))))))
@@ -192,7 +194,7 @@ term theorem thm_card_less_eq_by_relation :
                                  (typed (And (In x A) (Exists Class (fn (x1 : Class) => (And (In x1 B) (Id Class p (DOPair x x1))))))
                                    ((fst hx),
                                      ((snd hx) (Exists Class (fn (x1 : Class) => (And (In x1 B) (Id Class p (DOPair x x1)))))
-                                       (fn (y : Class) (hy : (And (In y B) (And (Id Class p (DOPair x y)) (R x y)))) =>
+                                       (fn (y : Class) (hy : (edge_at B R p x y)) =>
                                          (ex_intro Class (fn (x1 : Class) => (And (In x1 B) (Id Class p (DOPair x x1)))) y
                                            (typed (And (In y B) (Id Class p (DOPair x y))) ((fst hy), (fst (snd hy))))))))))))),
                          (fn (x : Class) (hx : (In x A)) =>
@@ -246,18 +248,18 @@ term theorem thm_rel_comp_total :
                (ex_intro Class (fn (z1 : Class) => (And (In z1 C) (rel_comp f g x z1))) z
                  (typed (And (In z C) (rel_comp f g x z))
                    ((fst hz),
-                     (ex_intro Class (fn (x1 : Class) => (And (In (DOPair x x1) f) (In (DOPair x1 z) g))) y
-                       (typed (And (In (DOPair x y) f) (In (DOPair y z) g)) ((snd hy), (snd hz))))))))))));
+                     (ex_intro Class (fn (x1 : Class) => (comp_step f g x z x1)) y
+                       (typed (comp_step f g x z y) ((snd hy), (snd hz))))))))))));
 
 term theorem thm_rel_comp_functional :
   (Pi (f g : Class) (_ : (Func f)) (_ : (Func g)) (x : Class) -> (AtMostOne (fn (y : Class) => (rel_comp f g x y))))
   := (fn (f g : Class) (ff : (Func f)) (fg : (Func g)) (x : Class) =>
        (typed (AtMostOne (fn (y : Class) => (rel_comp f g x y)))
          (fn (y z : Class) (e : (rel_comp f g x y)) (e' : (rel_comp f g x z)) =>
-           ((typed (Exists Class (fn (x1 : Class) => (And (In (DOPair x x1) f) (In (DOPair x1 y) g)))) e) (Id Class y z)
-             (fn (m : Class) (hm : (And (In (DOPair x m) f) (In (DOPair m y) g))) =>
-               ((typed (Exists Class (fn (x1 : Class) => (And (In (DOPair x x1) f) (In (DOPair x1 z) g)))) e') (Id Class y z)
-                 (fn (n : Class) (hn : (And (In (DOPair x n) f) (In (DOPair n z) g))) =>
+           ((typed (rel_comp f g x y) e) (Id Class y z)
+             (fn (m : Class) (hm : (comp_step f g x y m)) =>
+               ((typed (rel_comp f g x z) e') (Id Class y z)
+                 (fn (n : Class) (hn : (comp_step f g x z n)) =>
                    (thm_func_unique g fg n y z (typed (And (In (DOPair n y) g) (In (DOPair n z) g))
                        ((transport Class (fn (q : Class) => (In (DOPair q y) g)) m n
                           (thm_func_unique f ff x m n (typed (And (In (DOPair x m) f) (In (DOPair x n) f)) ((fst hm), (fst hn))))
@@ -269,10 +271,10 @@ term theorem thm_rel_comp_injective :
   := (fn (f g : Class) (jf : (Injective f)) (jg : (Injective g)) (y : Class) =>
        (typed (AtMostOne (fn (x : Class) => (rel_comp f g x y)))
          (fn (x u : Class) (e : (rel_comp f g x y)) (e' : (rel_comp f g u y)) =>
-           ((typed (Exists Class (fn (x1 : Class) => (And (In (DOPair x x1) f) (In (DOPair x1 y) g)))) e) (Id Class x u)
-             (fn (m : Class) (hm : (And (In (DOPair x m) f) (In (DOPair m y) g))) =>
-               ((typed (Exists Class (fn (x1 : Class) => (And (In (DOPair u x1) f) (In (DOPair x1 y) g)))) e') (Id Class x u)
-                 (fn (n : Class) (hn : (And (In (DOPair u n) f) (In (DOPair n y) g))) =>
+           ((typed (rel_comp f g x y) e) (Id Class x u)
+             (fn (m : Class) (hm : (comp_step f g x y m)) =>
+               ((typed (rel_comp f g u y) e') (Id Class x u)
+                 (fn (n : Class) (hn : (comp_step f g u y n)) =>
                    (thm_injective_unique f jf n x u (transport Class (fn (q : Class) => (In (DOPair x q) f)) m n
                        (thm_injective_unique g jg y m n (snd hm) (snd hn))
                        (fst hm)) (fst hn)))))))));

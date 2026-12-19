@@ -8,7 +8,7 @@ Not written as a theory file (0)
 Written, not accepted (0)
 
 
-Abbreviations, accepted (66)
+Abbreviations, accepted (69)
 
   abbrevPrf def_iff
   abbrevPrf eq_subst
@@ -21,6 +21,7 @@ Abbreviations, accepted (66)
   abbrevPrf or_elim
   abbrevTerm card_bounds
   abbrevTerm cantor_diagonal
+  abbrevFm comp_step
   abbrevFm rel_comp
   abbrevFm family_entry
   abbrevFm some_family_entry
@@ -71,6 +72,8 @@ Abbreviations, accepted (66)
   abbrevFm injective_unfolded
   abbrevFm preuniverse_unfolded
   abbrevFm no_common_member
+  abbrevFm edge_at
+  abbrevFm edge_from
   abbrevTerm relation_graph
   abbrevFm shrink_kept
   abbrevFm shrink_moved
