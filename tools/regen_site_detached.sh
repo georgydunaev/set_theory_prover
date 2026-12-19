@@ -30,7 +30,7 @@
 #      the kernel gate bypassed when no pass for HEAD existed yet)
 #      and ends with "PASS" or "PUBLISHED ..., gate FAIL: <steps>" (fix at once).
 # Each launch also starts tools/publish_pdfs_detached.sh (the PDF lane: model articles and the
-# book, published within minutes; page testing/progress_pdf.html).
+# book, published within minutes; page testing/progress_pdf.html), and so does step 5, for the PDFs of the outlines.
 # Nothing in /botworkspace/<repo> is read or locked, so editing and committing go on meanwhile.
 # Results: testing/runs/<run>/{status.txt,log.txt}, testing/runs/LATEST, testing/runs/history.log.
 # Check them at the start of the next step and report failures to the operator then.
@@ -340,6 +340,9 @@ commit_push set_theory_prover docs/generated || fail_publish "commit/push set_th
 EXTRA=""
 [ -n "${OTHER}" ] && EXTRA=" (other files changed in the clone: other_changes.txt)"
 echo "[$(date +%H:%M:%S)] PUBLISHED ${SHORT}:$(committed)"
+# [WHY] The PDF of an outline is made from the published page, so the PDF lane starts again now: the lane started
+# at launch ran before the page was there. Without fd 7 and 8 it does not keep the locks of this run.
+bash "${T}/set_theory_prover/tools/publish_pdfs_detached.sh" 7>&- 8>&- | tail -1
 
 status "RUNNING gate (${MODE}) on ${SHORT}; published:$(committed)"
 run_gate

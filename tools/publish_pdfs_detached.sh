@@ -17,7 +17,7 @@
 # only when its sources changed since the last published build (testing/pdf/stamps), then
 # commits and pushes the PDFs to obeliskproofassistant.github.io on gitlab.
 # Runs: testing/runs/<time>-pdf/{status.txt,log.txt}; progress page testing/progress_pdf.html.
-# Started by tools/regen_site_detached.sh on every launch, so PDFs follow each push.
+# Started by tools/regen_site_detached.sh on every launch and after it published the pages, so PDFs follow each push.
 #
 # [WHY] PDFs and generated pages must appear as fast as possible,
 # regardless of the tests. LaTeX needs no Poly/ML, so this lane never takes testing/poly.lock
@@ -191,7 +191,7 @@ fi
 
 # [WHY] (operator, 2026-12-18) the outlines are downloadable as PDF ("[nbg|obt|html|pdf]"): the
 # outline pages of the site with their colours and with links inside the PDF (operator, 2026-12-19). The site run
-# publishes the pages; this lane follows at its next start.
+# publishes the pages and then starts this lane again.
 O_SHA="$(git -C "${SITE}" rev-parse --short HEAD)"
 if changed outlines "${SITE_NAME}" '*_outline.html' 'generated/*.obt' css \
     || changed outlinetool set_theory_prover tools/outline_pdfs.py tools/view_obt.py; then
