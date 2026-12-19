@@ -412,8 +412,7 @@ step "5i. Hilbert combinators in isolation"
 if python3 -B -m unittest discover -s "${REPO}/tests" -p test_commented_blocks_audit.py > "${TMP}/cblocks.log" 2>&1; then ok; else bad "${TMP}/cblocks.log"; fi
 
 # [WHY] #8189: tests that ran outside every gate and broke unnoticed (stale constructors, load
-# lists, counts). Fast ones run here; slow ones in step 7 (--full). Tests that cannot be gated
-# here are listed with the reason in PROJECT.dev.md ("Tests outside the gate").
+# lists, counts). Fast ones run here; slow ones in step 7 (--full).
 # Never drop a test from these lists to get past a failure; fix it or ask the operator.
 FAST_TESTS="test_book_citations test_formula_names test_program_layout test_entry_numbers test_codec test_kernel_ml test_nbgt_kernel test_base_kernel test_odl_compiler test_cakeml_compatibility test_generated_latex_identifiers test_cakeml_subset test_cli_process test_dunaev_pairs_algebra
   test_lcf_kernel_soundness test_mk_comprehension_quantifier_bounds test_nbg_advanced_programs
@@ -425,7 +424,7 @@ FAST_TESTS="test_book_citations test_formula_names test_program_layout test_entr
 SLOW_TESTS="test_obt test_base_rocq test_hol_definitions test_nbg_function_spaces test_nbg_orders test_nbg_ordinal_arithmetic
   test_nbg_ordinals test_nbg_quotients test_nbg_relational_algebra test_obelisk_cli
   test_true_vs_false_mk_statements
-  test_obt_checker_obt test_obt_checker_verdicts test_obt_fixpoint"
+  test_obt_checker_obt test_obt_checker_verdicts test_obt_fixpoint test_sml_modules"
 run_tests() {  # run_tests <log> <test>...: every test must pass; the log names the failures
   local log="$1" t t0 rc=0; shift
   : > "${log}"; : > "${log}.times"

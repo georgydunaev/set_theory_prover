@@ -13,7 +13,6 @@ def main():
     gate = (ROOT / "tools/verify_kernels.sh").read_text()
     tiers = {
         "standard": re.findall(r"unittest discover[^\n]*? -p (test_\w+)\.py\b", gate),
-        "external (polyc and C linker, #8190)": ["test_sml_modules"],
     }
     for variable, tier in (("FAST_TESTS", "standard"), ("SLOW_TESTS", "full")):
         group, = re.findall(rf'^{variable}="([^"]*)"', gate, re.MULTILINE)

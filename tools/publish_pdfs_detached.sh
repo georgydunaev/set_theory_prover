@@ -9,7 +9,8 @@
 #   set_theory_prover/docs/reference/{syntaxes,rules,models}/*.tex -> site syntaxes/, rules/, models/, catmodels/ (tools/build_models.sh)
 #   set_theory_prover/docs/explain/papers/<part>/*.tex        -> site papers/       (tools/build_models.sh --papers)
 #   set_theory_prover/docs/explain/papers/math/*.tex          -> site mathematics/  (tools/math_entries.py: outline, entries, JSON)
-#   docs/explain/tutorials/{nbgt,base,mktd{1,2,3}}_tutorial.tex -> site tutorials/    (tools/build_tutorials.sh --no-run)
+#   docs/explain/tutorials/{nbgt,base,mktd{1,2,3},obt,compiler}_tutorial.tex -> site tutorials/    (tools/build_tutorials.sh --no-run)
+#   theory files that are programs                    -> site compiler/ and the list in about.html (tools/compiler_pages.py)
 #   foundations/001_foundations.tex                   -> site foundations.pdf (pdflatex, biber)
 #   site generated/<SYSTEM>.obt                       -> site outlines/<SYSTEM>.pdf (tools/outline_pdfs.py)
 # only when its sources changed since the last published build (testing/pdf/stamps), then
@@ -107,7 +108,7 @@ push_site() {
   local msg="PDFs rebuilt:${BUILT} (PDF lane)" ok d s k
   # [WHY] catmodels/ was missing here: build_models.sh copied the categorical semantics notes but
   # they were never committed (mktd2_categorical_semantics.pdf, linked from catmodels/index.html).
-  for d in foundations.pdf syntaxes rules models catmodels papers mathematics tutorials outlines; do
+  for d in foundations.pdf syntaxes rules models catmodels papers mathematics tutorials outlines compiler about.html; do
     [ ! -e "${SITE}/${d}" ] || git -C "${SITE}" add -A -- "${d}" || finish "FAIL commit PDFs" 1
   done
   git -C "${SITE}" rm -rf --ignore-unmatch --quiet articles >/dev/null 2>&1 || true
@@ -159,8 +160,20 @@ if changed tutorials set_theory_prover docs/explain/tutorials examples/tutorial 
      "${P}/set_theory_prover/docs/explain/tutorials/mktd3_tutorial.pdf" \
      "${P}/set_theory_prover/docs/explain/tutorials/nbgt_tutorial.pdf" "${P}/set_theory_prover/docs/explain/tutorials/base_tutorial.pdf" \
      "${P}/set_theory_prover/docs/explain/tutorials/obt_tutorial.pdf" \
+     "${P}/set_theory_prover/docs/explain/tutorials/compiler_tutorial.pdf" \
      "${SITE}/tutorials/" || finish "FAIL copy tutorials" 1
   BUILT="${BUILT} tutorials@${S_SHA}"; NEW_STAMPS+=("tutorials ${S_SHA}")
+fi
+
+# The pages of the programs written as theory files: Python only, as the PDFs need no Poly/ML.
+if changed compiler set_theory_prover examples/obt examples/tutorial program/obt tools/compiler_pages.py tools/view_obt.py; then
+  status "RUNNING compiler pages (set_theory_prover ${S_SHA})"
+  if timeout 100 python3 "${P}/set_theory_prover/tools/compiler_pages.py" "${SITE}"; then
+    NEW_STAMPS+=("compiler ${S_SHA}")
+  else
+    FAILED="${FAILED} compiler"
+  fi
+  BUILT="${BUILT} compiler@${S_SHA}"
 fi
 
 # [WHY] (operator, 2026-12-18) the outlines are downloadable as PDF ("[nbg|obt|html|pdf]"): the

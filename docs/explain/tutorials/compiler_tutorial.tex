@@ -1,0 +1,98 @@
+% docs/explain/tutorials/compiler_tutorial.tex -- how to write and run a program in a theory file (.obt).
+% Build: bash tools/build_tutorials.sh   (PDF next to this file)
+% The examples are examples/tutorial/obt_{first,wrong}_program.obt; the outputs shown were produced by
+% the commands next to them (see the [WHY] note in tools/build_tutorials.sh).
+\documentclass[10pt,a4paper]{article}
+\input{tutorial_preamble}
+\title{Programs in theory files\\\large Write, check, compile and run a \texttt{.obt} program}
+\date{}
+\begin{document}
+\maketitle
+\vspace{-2em}
+
+\section*{What you get}
+A theory file can contain programs. A program is a function given by equations; the compiler checks
+the equations and writes the program in Standard ML.
+\begin{itemize}[nosep]
+\item There are no built-in types. A file declares the numbers, lists and truth values it uses.
+\item A program that the checker rejects is not compiled.
+\item Theorems about a program can stand in the same file.
+\end{itemize}
+You need Python 3 and Poly/ML, and the repository \texttt{set\_theory\_prover}. Commands are run in its
+folder. Proofs in theory files have their own tutorial, \texttt{obt\_tutorial.pdf}.
+
+\section{Run a program}
+\begin{lstlisting}[style=shell]
+./obelisk run examples/obt/hello.obt
+\end{lstlisting}
+\input{out_program_hello}
+\texttt{examples/obt/calculator.obt} reads lines such as \texttt{12 + 30} or \texttt{6 * 8}, and ends
+at an empty line.
+\begin{lstlisting}[style=shell]
+./obelisk run examples/obt/calculator.obt
+\end{lstlisting}
+With the lines \texttt{12 + 30} and \texttt{6 * 8} as input it prints (the typed lines are not shown):
+\input{out_program_calculator}
+
+\section{Write one}
+\texttt{examples/tutorial/obt\_first\_program.obt} repeats what is typed in capital letters. It begins
+with its types, each given by how its elements are made:
+\lstinputlisting[style=obt, firstline=5, lastline=27]{../../../examples/tutorial/obt_first_program.obt}
+\texttt{(succ n)} is the number after \texttt{n}, and \texttt{2} is short for \texttt{(succ (succ 0))}.
+A list is \texttt{(nil A)} or \texttt{(cons A h t)}: the first element \texttt{h}, then the rest
+\texttt{t}.
+
+A function has a typing rule and computation rules:
+\lstinputlisting[style=obt, firstline=36, lastline=43]{../../../examples/tutorial/obt_first_program.obt}
+\begin{itemize}[nosep]
+\item Before \texttt{|-} stand the variables with their types; after it, the rule.
+\item \texttt{=COMP=} says what the left side computes to. The rules are tried in their order.
+\item A function may use itself. Nothing checks that it ends.
+\item If no rule fits, the term stays as it is; no error is reported.
+\end{itemize}
+Functions are put together in the same way:
+\lstinputlisting[style=obt, firstline=53, lastline=65]{../../../examples/tutorial/obt_first_program.obt}
+
+\section{Compute a value}
+A closed term gets a name with \texttt{abbrevTerm}. The theorem below it is proved by computing:
+\lstinputlisting[style=obt, firstline=67, lastline=68]{../../../examples/tutorial/obt_first_program.obt}
+The command \texttt{extract} with a name computes the term with the compiled program. The code of
+\texttt{h} is 104, that of \texttt{H} is 72.
+\begin{lstlisting}[style=shell]
+./obelisk extract examples/tutorial/obt_first_program.obt letter
+\end{lstlisting}
+\input{out_program_value}
+
+\section{Talk to the terminal}
+A program for the terminal has a function \texttt{main} from the text that is typed to the text that is
+printed. A text is the list of the codes of its characters.
+\lstinputlisting[style=obt, firstline=70]{../../../examples/tutorial/obt_first_program.obt}
+\begin{lstlisting}[style=shell]
+echo "Hello, reader" | ./obelisk run examples/tutorial/obt_first_program.obt
+\end{lstlisting}
+\input{out_program_first}
+An argument is computed only when a rule looks at it. So \texttt{main} prints all it can before it
+waits for the next line, and the program above answers every line when it is typed.
+
+\section{When the program is wrong}
+In \texttt{examples/tutorial/obt\_wrong\_program.obt} the last rule gives a number where a text is
+needed. The output of \texttt{compile} is long; these are its lines about \texttt{main}:
+\begin{lstlisting}[style=shell]
+./obelisk compile examples/tutorial/obt_wrong_program.obt
+\end{lstlisting}
+\input{out_program_wrong}
+
+\section{Keep the compiled program}
+\begin{lstlisting}[style=shell]
+./obelisk extract examples/tutorial/obt_first_program.obt -o first_program.sml
+\end{lstlisting}
+This writes a Standard ML structure. It needs the small runtime \texttt{program/obt/obt\_runtime.ML}.
+Numbers become integers, and addition, subtraction and comparison are recognized by their rules and
+computed directly. Other functions on numbers take a step for every \texttt{succ}.
+
+\section*{The compiler compiles itself}
+\texttt{program/obt/obt\_checker.obt} is the checker and the compiler, written as such a program. From
+its own file it writes the same text as the compiler written in Standard ML; a test compares the two.
+That the compiled program always does what the rules say is tested, not proved. What exactly is
+translated, and how: \texttt{program/obt/obt\_extract.ML.dev.md}.
+\end{document}
