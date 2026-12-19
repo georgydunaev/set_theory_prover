@@ -8,7 +8,10 @@ Not written as a theory file (0)
 Written, not accepted (0)
 
 
-Proved (366)
+Abbreviations, accepted (0)
+
+
+Proved (403)
 
   thm_a01
   thm_a02
@@ -23,6 +26,7 @@ Proved (366)
   thm_a11
   thm_a12
   thm_identity
+  thm_true
   thm_modus_ponens
   thm_transitivity
   thm_and_comm
@@ -31,11 +35,16 @@ Proved (366)
   thm_forall_inst
   thm_exists_intro
   def_is_set
+  thm_member_is_set
   def_is_proper
+  thm_emptyset_is_subclass
   def_empty_set
   def_universal_class
+  thm_every_set_in_v
+  thm_in_v_is_set
   def_subclass
-  thm_emptyset_is_subclass
+  thm_subset_member
+  thm_trans_member_subset
   def_ord
   thm_subset_refl
   thm_subset_trans
@@ -49,10 +58,21 @@ Proved (366)
   thm_mathematical_induction
   thm_v_ind
   def_omega
+  thm_cantor_diagonal_subset
+  thm_cantor_diagonal_not_value
+  thm_card_bound_intro
+  thm_card_bound_on
+  thm_card_bound_le
+  thm_cardinality_member_intro
+  thm_cardinality_member_on
+  thm_cardinality_member_below
   thm_omega_ind
+  thm_emptyset_in_omega
+  thm_successor_in_omega
   thm_tr_omega
   thm_ord_omega
   thm_omega_in_on
+  thm_successor_is_ordinal
   thm_on_ind
   def_is_card
   thm_on_card
@@ -67,8 +87,6 @@ Proved (366)
   thm_dunaev_tagged_pair_proj
   thm_dunaev_pair_injectivity
   thm_empty_set_elim
-  thm_every_set_in_v
-  thm_in_v_is_set
   thm_emptyset_in_v
   thm_omega_in_v
   thm_power_omega_is_set
@@ -98,7 +116,7 @@ Proved (366)
   thm_inter_set_right
   thm_emptyset_subset_all
   thm_subset_antisym
-  thm_every_set_subset_v
+  thm_subset_v
   thm_singleton_in_v_if_set
   thm_power_omega_in_v
   thm_inter_subset_both
@@ -194,9 +212,12 @@ Proved (366)
   thm_and_right_impl
   thm_impl_and_intro_then_rule
   thm_modus_ponens_and
+  thm_pigraph_set
+  thm_pigraph_pairs
+  thm_pigraph_func
+  thm_pigraph_total
   thm_pigraph_empty_domain
   thm_pigraph_set_func
-  thm_pigraph_total
   thm_pigraph_intro
   thm_value_of_graph_pair
   thm_pigraph_value
@@ -231,6 +252,13 @@ Proved (366)
   thm_natws_induction
   thm_listws_induction
   thm_treews_induction
+  thm_func_unique
+  thm_injective_unique
+  thm_preuniverse_trans
+  thm_preuniverse_hereditary
+  thm_preuniverse_powerful
+  thm_preuniverse_pairful
+  thm_preuniverse_tight
   def_class_function
   def_identity_class_function
   def_indexed_union_closed
@@ -249,6 +277,9 @@ Proved (366)
   def_nonempty_limit_ordinal_class
   def_class_universe
   def_universe
+  thm_universe_preuniverse
+  thm_universe_has_omega
+  thm_universe_set
   def_set1
   def_set2
   def_tagged_element
@@ -257,6 +288,8 @@ Proved (366)
   def_first_projection
   def_second_projection
   def_class_map
+  thm_class_map_func
+  thm_class_map_total
   def_at_most_one
   def_injective
   def_class_injection
@@ -304,30 +337,34 @@ Proved (366)
   thm_big_inter_subset_member
   thm_power_monotone
   thm_big_union_least
+  thm_member_of_ordinal
+  thm_ordinal_member_in_on
   thm_membership_induction
   thm_no_class_in_itself
   thm_no_two_cycle
   thm_no_three_cycle
   thm_universal_class_proper
   thm_minimal_member
-  thm_member_of_ordinal
   thm_ordinals_transitive
   thm_ordinals_is_ordinal
   thm_ordinals_proper
   thm_ordinal_iff_transitive_class_of_ordinals
   thm_big_union_of_ordinals
   thm_big_inter_of_ordinals
+  thm_ordinal_member_reaches
   thm_ordinal_trichotomy
   thm_ordinal_subset_is_less_or_equal
   thm_ordinals_comparable_by_inclusion
   thm_least_ordinal
   thm_transfinite_induction
   thm_ordinal_class_is_ordinal_or_on
+  thm_successor_member_cases
+  thm_member_in_successor
   thm_member_of_successor
   thm_successor_not_equal
   thm_successor_injective
   thm_successor_least
-  thm_successor_is_ordinal
+  thm_successor_member_or_equal
   thm_successor_monotone
   thm_union_of_successor
   thm_ordinal_successor_or_limit
@@ -339,6 +376,9 @@ Proved (366)
   thm_card_less_eq_reflexive
   thm_empty_class_card_less_eq
   thm_class_card_less_eq_universal_class
+  thm_rel_comp_total
+  thm_rel_comp_functional
+  thm_rel_comp_injective
   thm_card_less_eq_transitive
   thm_card_less_then_less_eq
   thm_card_less_eq_then_less

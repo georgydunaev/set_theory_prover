@@ -79,6 +79,9 @@ Written, not accepted (4)
   theorem proofCanonProjIsClassSurj: gave up after 100000 steps
   theorem proofInducedMapFactorizationElim: gave up after 100000 steps
 
+Abbreviations, accepted (0)
+
+
 Proved (150)
 
   proofRussellClassNotSet

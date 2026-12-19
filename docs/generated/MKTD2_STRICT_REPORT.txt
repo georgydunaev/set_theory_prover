@@ -3,8 +3,8 @@ Source: program/mktd3/library/verified_theorems.ML; classification: program/mktd
 Generator: tools/mktd2_strict_report.ML
 Regenerate: cd /botworkspace/set_theory_prover && poly -q --maxheap 1500 --use tools/mktd2_strict_report.ML </dev/null
 
-Records: 373; MKTD2 records: 365 (ordinary: 327; schemata with type, predicate or operation metavariables: 38); MKTD3 only: 8
-Signature constants: 157; strict: 55; types and type formers: 11; symbols (R7): 90; not strict: 1
+Records: 410; MKTD2 records: 402 (ordinary: 364; schemata with type, predicate or operation metavariables: 38); MKTD3 only: 8
+Signature constants: 158; strict: 56; types and type formers: 11; symbols (R7): 90; not strict: 1
 
 == Records
 1 thm_a01: MKTD2
@@ -20,366 +20,403 @@ Signature constants: 157; strict: 55; types and type formers: 11; symbols (R7): 
 11 thm_a11: MKTD2
 12 thm_a12: MKTD2
 13 thm_identity: MKTD2
-14 thm_modus_ponens: MKTD2
-15 thm_transitivity: MKTD2
-16 thm_and_comm: MKTD2
-17 thm_contraposition: MKTD2
-18 thm_d01: MKTD2 schema
-19 thm_forall_inst: MKTD2 schema
-20 thm_exists_intro: MKTD2 schema
-21 def_is_set: MKTD2
-22 def_is_proper: MKTD2
-23 def_empty_set: MKTD2
-24 def_universal_class: MKTD2
-25 def_subclass: MKTD2
-26 thm_emptyset_is_subclass: MKTD2
-27 axm_extensionality: MKTD2
-28 axm_heredity: MKTD2
-29 axm_exponent: MKTD2
-30 axm_regularity: MKTD2
-31 def_ord: MKTD2
-32 axm_global_choice: MKTD2
-33 thm_subset_refl: MKTD2
-34 thm_subset_trans: MKTD2
-35 def_dunaev_opair: MKTD2
-36 def_relational_func: MKTD2
-37 thm_zero_is_nat: MKTD2
-38 thm_succ_preserves_nat: MKTD2
-39 thm_zero_not_succ: MKTD2
-40 thm_succ_injective: MKTD2
-41 thm_add_zero_left: MKTD2
-42 thm_mathematical_induction: MKTD2
-43 thm_v_ind: MKTD2
-44 def_omega: MKTD2
-45 axm_omega_set: MKTD2
-46 thm_omega_ind: MKTD2
-47 thm_tr_omega: MKTD2
-48 thm_ord_omega: MKTD2
-49 thm_omega_in_on: MKTD2
-50 thm_on_ind: MKTD2
-51 def_is_card: MKTD2
-53 thm_on_card: MKTD2
-54 thm_v_not_card: MKTD2
-55 axm_tarski_universes: MKTD2
-56 def_binary_union: MKTD2
-57 def_binary_inter: MKTD2
-58 def_unary_union: MKTD2
-59 def_unary_inter: MKTD2
-60 def_singleton: MKTD2
-61 def_upair: MKTD2
-62 thm_russell_class_not_set: MKTD2
-63 thm_dunaev_tagged_pair_proj: MKTD2
-64 thm_dunaev_pair_injectivity: MKTD2
-65 thm_empty_set_elim: MKTD2
-66 thm_every_set_in_v: MKTD2
-67 thm_in_v_is_set: MKTD2
-68 thm_emptyset_in_v: MKTD2
-69 thm_omega_in_v: MKTD2
-70 thm_power_omega_is_set: MKTD2
-71 thm_singleton_self_in: MKTD2
-72 thm_upair_left_in: MKTD2
-73 thm_upair_right_in: MKTD2
-74 thm_inter_subset_left: MKTD2
-75 thm_inter_subset_right: MKTD2
-76 thm_union_subset_left: MKTD2
-77 thm_union_subset_right: MKTD2
-78 thm_inter_idem_subset: MKTD2
-79 thm_union_idem_subset: MKTD2
-80 thm_inter_set_left: MKTD2
-81 thm_semi_singleton_sub_char: MKTD2
-82 thm_family_value_eval: MKTD2
-83 thm_sigma_model_proj: MKTD2
-84 thm_pi_model_elim: MKTD2
-85 thm_if_dep_true_branch: MKTD2
-86 thm_if_dep_false_branch: MKTD2
-87 thm_model_stratification_trans: MKTD2
-88 thm_dunaev_pair_fst_beta: MKTD2
-89 thm_dunaev_pair_snd_beta: MKTD2
-90 thm_singleton_elem_eq: MKTD2
-91 thm_singleton_subset_upair_left: MKTD2
-92 thm_singleton_subset_upair_right: MKTD2
-93 thm_inter_subset_union: MKTD2
-94 thm_inter_set_right: MKTD2
-95 thm_emptyset_subset_all: MKTD2
-96 thm_subset_antisym: MKTD2
-97 thm_every_set_subset_v: MKTD2
-98 thm_singleton_in_v_if_set: MKTD2
-99 thm_power_omega_in_v: MKTD2
-100 thm_inter_subset_both: MKTD2
-101 thm_semi_singleton_eq: MKTD2
-102 thm_semi_singleton_subclass_proj: MKTD2
-103 thm_class_lists_dunaev_step: MKTD2
-347 thm_image_of_singleton: MKTD2
-348 thm_union_singleton: MKTD2
-104 thm_family_value_vs_image: MKTD2
-105 thm_indexed_union_closed_elim: MKTD2
-107 thm_inter_assoc: MKTD2
-108 thm_union_distrib_inter: MKTD2
-109 thm_dunaev_pair_fst_snd_eq: MKTD2
-110 thm_cantor_no_surjection_power: MKTD2
-111 thm_ord_succ_trans: MKTD2
-112 thm_knaster_tarski_post_fixed: MKTD2
-113 thm_dunaev_rel_comp_assoc_proj: MKTD2
-114 thm_universe_power_pair_closure: MKTD2
-115 thm_dunaev_pair_refl_conj: MKTD2
-116 thm_eq_sym_with_ord: MKTD2
-117 thm_union_in_inter_of_union_closed: MKTD2
-119 thm_eq_sym_with_pair_member: MKTD2
-124 thm_subclass_union_empty: MKTD2
-125 thm_subclass_transfer_pair_member: MKTD2
-127 thm_eq_sym_mutual_inverse_values: MKTD2
-129 thm_closed_under_composite_value: MKTD2
-150 thm_reflexive_pair_on_members: MKTD2
-221 thm_limit_ordinal_successor_closure_proj: MKTD2
-223 thm_universe_inter_on_limit_irreflexivity_step: MKTD2
-224 thm_von_neumann_stage_sub_universe_step: MKTD2
-225 thm_universe_sub_von_neumann_stage_rank_step: MKTD2
-226 thm_domain_restriction_elem_iff: MKTD2
-227 thm_transfinite_approx_coherence_step: MKTD2
-228 thm_transfinite_recursion_equation_step: MKTD2
-229 thm_transfinite_recursion_uniqueness_step: MKTD2
-230 thm_von_neumann_hierarchy_by_transfinite_recursion_step: MKTD2
-231 thm_sigma_family_model_dependent_pair_bridge: MKTD3 only -- R1: a data function type over Class, whose elements are not all sets
-232 thm_pi_family_model_dependent_product_bridge: MKTD2
-233 thm_reduced_var_subst_hit_and_miss: MKTD2
-234 thm_unary_inter_subset_bin_inter: MKTD2
-235 thm_reduced_var_subst_diagonal_eval: MKTD2
-236 thm_reduced_var_subst_idempotent_self: MKTD2
-237 thm_intensionality_via_singleton_witness: MKTD2
-238 thm_irreflexivity_from_well_founded_step: MKTD2
-239 thm_burali_forti_ordinal_proper_class_step: MKTD2
-240 thm_exists_exists_swap: MKTD2 schema
-241 thm_not_and_to_impl_not: MKTD2
-242 thm_and_modus_ponens_exists: MKTD2 schema
-243 thm_forall_impl_apply: MKTD2 schema
-244 thm_binary_rule_apply: MKTD2 schema
-245 thm_and_modus_ponens: MKTD2
-246 thm_and_impl_carry: MKTD2
-247 thm_or_and_distrib_right: MKTD2
-248 thm_and_or_distrib_left: MKTD2
-249 thm_and_interchange: MKTD2
-250 thm_or_both_cases_left: MKTD2 schema
-251 thm_forall_iff_split: MKTD2 schema
-252 thm_forall_iff_join: MKTD2 schema
-253 thm_and_map_left: MKTD2
-254 thm_and_map_right: MKTD2
-255 thm_xor_elim_left: MKTD2 schema
-256 thm_xor_elim_right: MKTD2 schema
-257 thm_modus_ponens_absurd: MKTD2
-258 thm_and_map_both: MKTD2
-259 thm_impl_then_and_rule: MKTD2
-260 thm_forall_impl_and_intro: MKTD2 schema
-261 thm_forall_impl_trans_through_and: MKTD2 schema
-262 thm_impl_trans_and: MKTD2
-263 thm_modus_tollens_absurd: MKTD2
-264 thm_impl_and_to_two_ors: MKTD2
-265 thm_impl_back_and_forth: MKTD2
-266 thm_transitive_common_upper_bound: MKTD2 schema
-267 thm_transitive_common_lower_bound: MKTD2 schema
-268 thm_not_conclusion_to_not_and: MKTD2
-269 thm_impl_chain_apply: MKTD2
-270 thm_or_elim_common_goal: MKTD2 schema
-271 thm_impl_and_intro: MKTD2
-272 thm_and_rule_then_rule: MKTD2
-273 thm_member_forall_apply: MKTD2 schema
-274 thm_impl_trans_keep_premise: MKTD2
-275 thm_apply_hypothesis: MKTD2 schema
-276 thm_impl_and_apply_swap: MKTD2
-277 thm_modus_ponens_then_impl: MKTD2
-278 thm_curry: MKTD2
-279 thm_uncurry: MKTD2
-280 thm_or_both_refuted: MKTD2
-281 thm_disjunctive_syllogism_under_impl: MKTD2 schema
-282 thm_and3_drop_middle: MKTD2
-283 thm_and3_drop_first: MKTD2
-284 thm_impl_and3_intro: MKTD2
-285 thm_impl_and_proj_right: MKTD2
-286 thm_impl_trans_three: MKTD2
-287 thm_and_right_impl: MKTD2
-288 thm_impl_and_intro_then_rule: MKTD2
-289 thm_modus_ponens_and: MKTD2
-315 thm_pigraph_empty_domain: MKTD2
-316 thm_pigraph_set_func: MKTD2
-317 thm_pigraph_total: MKTD2
-318 thm_pigraph_intro: MKTD2
-358 thm_value_of_graph_pair: MKTD2
-319 thm_pigraph_value: MKTD2
-320 thm_pigraph_sub_pimodel: MKTD2
-321 thm_pigraph_ext: MKTD2
-359 thm_binary_union_set: MKTD2
-360 thm_mark_set: MKTD2
-361 thm_dunaev_pair_set: MKTD2
-322 thm_dunaev_pr1_derived: MKTD2
-323 thm_dunaev_pr2_derived: MKTD2
-300 thm_unit_eta: MKTD2
-301 thm_natw_zero_not_succ: MKTD2
-302 thm_natw_succ_inj: MKTD2
-303 thm_natw_induction: MKTD3 only -- R4: a W arity is not a set (W Bool NatArity)
-304 thm_listw_cons_not_nil: MKTD2 schema
-305 thm_listw_cons_inj_head: MKTD2 schema
-306 thm_listw_cons_inj_tail: MKTD2 schema
-307 thm_listw_induction: MKTD3 only -- R4: a W arity is not a set (W (Sum Unit A) (ListArity A))
-308 thm_treew_leaf_not_branch: MKTD2 schema
-309 thm_treew_leaf_inj: MKTD2 schema
-310 thm_treew_branch_inj_left: MKTD2 schema
-311 thm_treew_branch_inj_right: MKTD2 schema
-312 thm_treew_induction: MKTD3 only -- R4: a W arity is not a set (W (Sum A Unit) (TreeArity A))
-313 thm_nat_to_natw_round_trip: MKTD2
-314 thm_natw_to_nat_round_trip: MKTD3 only -- uses thm_natw_induction, outside MKTD2 (R4: a W arity is not a set (W Bool NatArity))
-324 thm_list_to_listw_round_trip: MKTD2 schema
-325 thm_listw_to_list_round_trip: MKTD3 only -- uses thm_listw_induction, outside MKTD2 (R4: a W arity is not a set (W (Sum Unit A) (ListArity A)))
-326 thm_tree_to_treew_round_trip: MKTD2 schema
-327 thm_treew_to_tree_round_trip: MKTD3 only -- uses thm_treew_induction, outside MKTD2 (R4: a W arity is not a set (W (Sum A Unit) (TreeArity A)))
-328 thm_small_identity: MKTD2 schema
-329 thm_small_identity_by_large: MKTD3 only -- R1: a function over Y, whose elements are not all sets
-330 thm_natws_induction: MKTD2
-331 thm_listws_induction: MKTD2 schema
-332 thm_treews_induction: MKTD2 schema
-362 def_class_function: MKTD2
-363 def_identity_class_function: MKTD2
-364 def_indexed_union_closed: MKTD2
-353 def_family_equality_over: MKTD2
-354 def_family_membership_over: MKTD2
-355 def_family_equality: MKTD2
-356 def_family_membership: MKTD2
-357 def_pointwise_product: MKTD2
-346 def_relational_image: MKTD2
-349 thm_class_preuniverse_pair_closed: MKTD2
-350 thm_empty_limit_ordinal: MKTD2
-351 thm_omega_nonempty_limit_ordinal: MKTD2
-352 thm_omega_not_class_preuniverse: MKTD2
-343 def_class_preuniverse: MKTD2
-344 def_limit_ordinal: MKTD2
-345 def_nonempty_limit_ordinal_class: MKTD2
-290 def_class_universe: MKTD2
-291 def_universe: MKTD2
-341 def_set1: MKTD2
-342 def_set2: MKTD2
-337 def_tagged_element: MKTD2
-333 def_mark: MKTD2
-340 def_tagged_projection: MKTD2
-338 def_first_projection: MKTD2
-339 def_second_projection: MKTD2
-334 def_class_map: MKTD2
-365 def_at_most_one: MKTD2 schema
-335 def_injective: MKTD2
-366 def_class_injection: MKTD2
-336 def_card_less_eq: MKTD2
-585 def_or: MKTD2
-586 def_complement: MKTD2
-587 def_difference: MKTD2
-588 def_rel_converse: MKTD2
-400 thm_inter_comm: MKTD2
-401 thm_union_comm: MKTD2
-402 thm_inter_assoc_eq: MKTD2
-403 thm_union_assoc: MKTD2
-404 thm_inter_idem: MKTD2
-405 thm_union_idem: MKTD2
-406 thm_inter_absorbs_union: MKTD2
-407 thm_union_absorbs_inter: MKTD2
-408 thm_inter_distrib_union: MKTD2
-409 thm_union_distrib_inter_eq: MKTD2
-410 thm_union_emptyset: MKTD2
-411 thm_inter_emptyset: MKTD2
-412 thm_inter_universal_class: MKTD2
-413 thm_union_universal_class: MKTD2
-414 thm_complement_involutive: MKTD2
-415 thm_inter_complement: MKTD2
-416 thm_union_complement: MKTD2
-417 thm_complement_union: MKTD2
-418 thm_complement_inter: MKTD2
-419 thm_complement_emptyset: MKTD2
-420 thm_complement_universal_class: MKTD2
-421 thm_difference_as_inter: MKTD2
-422 thm_difference_self: MKTD2
-423 thm_difference_union: MKTD2
-424 thm_difference_inter: MKTD2
-425 thm_union_difference: MKTD2
-426 thm_inter_difference_disjoint: MKTD2
-427 thm_upair_comm: MKTD2
-430 thm_subset_inter: MKTD2
-431 thm_union_subset: MKTD2
-432 thm_inter_monotone: MKTD2
-433 thm_union_monotone: MKTD2
-434 thm_complement_antitone: MKTD2
-435 thm_big_union_monotone: MKTD2
-436 thm_big_inter_antitone: MKTD2
-437 thm_member_subset_big_union: MKTD2
-438 thm_big_inter_subset_member: MKTD2
-439 thm_power_monotone: MKTD2
-440 thm_big_union_least: MKTD2
-500 thm_membership_induction: MKTD2 schema
-501 thm_no_class_in_itself: MKTD2
-502 thm_no_two_cycle: MKTD2
-503 thm_no_three_cycle: MKTD2
-504 thm_universal_class_proper: MKTD2
-505 thm_minimal_member: MKTD2
-510 thm_member_of_ordinal: MKTD2
-511 thm_ordinals_transitive: MKTD2
-512 thm_ordinals_is_ordinal: MKTD2
-513 thm_ordinals_proper: MKTD2
-514 thm_ordinal_iff_transitive_class_of_ordinals: MKTD2
-515 thm_big_union_of_ordinals: MKTD2
-516 thm_big_inter_of_ordinals: MKTD2
-520 thm_ordinal_trichotomy: MKTD2
-521 thm_ordinal_subset_is_less_or_equal: MKTD2
-522 thm_ordinals_comparable_by_inclusion: MKTD2
-523 thm_least_ordinal: MKTD2
-524 thm_transfinite_induction: MKTD2 schema
-525 thm_ordinal_class_is_ordinal_or_on: MKTD2
-530 thm_member_of_successor: MKTD2
-531 thm_successor_not_equal: MKTD2
-532 thm_successor_injective: MKTD2
-533 thm_successor_least: MKTD2
-534 thm_successor_is_ordinal: MKTD2
-535 thm_successor_monotone: MKTD2
-536 thm_union_of_successor: MKTD2
-537 thm_ordinal_successor_or_limit: MKTD2
-540 thm_relation_graph_edge: MKTD2 schema
-584 thm_rel_converse_edge: MKTD2
-106 thm_dunaev_rel_inverse_involutive: MKTD2
-541 thm_card_less_eq_by_relation: MKTD2 schema
-542 thm_subclass_implies_card_less_eq: MKTD2
-543 thm_card_less_eq_reflexive: MKTD2
-544 thm_empty_class_card_less_eq: MKTD2
-545 thm_class_card_less_eq_universal_class: MKTD2
-546 thm_card_less_eq_transitive: MKTD2
-547 thm_card_less_then_less_eq: MKTD2
-548 thm_card_less_eq_then_less: MKTD2
-550 thm_power_not_card_less_eq: MKTD2
-551 thm_set_card_less_than_power: MKTD2
-552 thm_set_less_than_universal_class: MKTD2
-553 thm_universe_not_card_less_eq_member: MKTD2
-554 thm_universe_inter_on_is_ordinal: MKTD2
-555 thm_universe_inter_on_not_member: MKTD2
-556 thm_universe_card_less_eq_its_ordinals: MKTD2
-557 thm_ordinals_not_card_less_eq_ordinal: MKTD2
-558 thm_set_card_less_eq_some_ordinal: MKTD2
-560 thm_cardinality_without_ordinal_bound: MKTD2
-561 thm_cardinality_of_ordinals: MKTD2
-562 thm_cardinality_of_universal_class: MKTD2
-563 thm_ordinals_is_cardinal: MKTD2
-564 thm_cardinality_is_ordinal: MKTD2
-565 thm_cardinality_monotone: MKTD2
-566 thm_equinumerous_classes_same_cardinality: MKTD2
-567 thm_cardinality_below_ordinal_bound: MKTD2
-568 thm_cardinality_is_least_bound: MKTD2
-569 thm_set_card_less_eq_own_cardinality: MKTD2
-570 thm_cardinality_idempotent: MKTD2
-571 thm_cardinal_iff_own_cardinality: MKTD2
-572 thm_cardinality_is_cardinal: MKTD2
-573 thm_cardinal_is_ordinal: MKTD2
-574 thm_cardinal_is_initial_ordinal: MKTD2
-575 thm_initial_ordinal_is_cardinal: MKTD2
-576 thm_union_of_cardinals_is_cardinal: MKTD2
-577 thm_cardinals_unbounded: MKTD2
-578 thm_cardinal_induction: MKTD2 schema
-579 thm_least_cardinality_among_ordinals: MKTD2
-580 thm_cardinality_of_universe: MKTD2
-581 thm_omega_injection_shrinks: MKTD2
-582 thm_omega_not_card_less_eq_member: MKTD2
-583 thm_cardinality_of_omega: MKTD2
-52 thm_omega_card: MKTD2
+14 thm_true: MKTD2
+15 thm_modus_ponens: MKTD2
+16 thm_transitivity: MKTD2
+17 thm_and_comm: MKTD2
+18 thm_contraposition: MKTD2
+19 thm_d01: MKTD2 schema
+20 thm_forall_inst: MKTD2 schema
+21 thm_exists_intro: MKTD2 schema
+22 def_is_set: MKTD2
+23 thm_member_is_set: MKTD2
+24 def_is_proper: MKTD2
+25 thm_emptyset_is_subclass: MKTD2
+26 def_empty_set: MKTD2
+27 def_universal_class: MKTD2
+28 thm_every_set_in_v: MKTD2
+29 thm_in_v_is_set: MKTD2
+30 def_subclass: MKTD2
+31 thm_subset_member: MKTD2
+32 thm_trans_member_subset: MKTD2
+33 axm_extensionality: MKTD2
+34 axm_heredity: MKTD2
+35 axm_exponent: MKTD2
+36 axm_regularity: MKTD2
+37 def_ord: MKTD2
+38 axm_global_choice: MKTD2
+39 thm_subset_refl: MKTD2
+40 thm_subset_trans: MKTD2
+41 def_dunaev_opair: MKTD2
+42 def_relational_func: MKTD2
+43 thm_zero_is_nat: MKTD2
+44 thm_succ_preserves_nat: MKTD2
+45 thm_zero_not_succ: MKTD2
+46 thm_succ_injective: MKTD2
+47 thm_add_zero_left: MKTD2
+48 thm_mathematical_induction: MKTD2
+49 thm_v_ind: MKTD2
+50 def_omega: MKTD2
+51 axm_omega_set: MKTD2
+52 thm_cantor_diagonal_subset: MKTD2
+53 thm_cantor_diagonal_not_value: MKTD2
+54 thm_card_bound_intro: MKTD2
+55 thm_card_bound_on: MKTD2
+56 thm_card_bound_le: MKTD2
+57 thm_cardinality_member_intro: MKTD2
+58 thm_cardinality_member_on: MKTD2
+59 thm_cardinality_member_below: MKTD2
+60 thm_omega_ind: MKTD2
+61 thm_emptyset_in_omega: MKTD2
+62 thm_successor_in_omega: MKTD2
+63 thm_tr_omega: MKTD2
+64 thm_ord_omega: MKTD2
+65 thm_omega_in_on: MKTD2
+66 thm_successor_is_ordinal: MKTD2
+67 thm_on_ind: MKTD2
+68 def_is_card: MKTD2
+69 thm_on_card: MKTD2
+70 thm_v_not_card: MKTD2
+71 axm_tarski_universes: MKTD2
+72 def_binary_union: MKTD2
+73 def_binary_inter: MKTD2
+74 def_unary_union: MKTD2
+75 def_unary_inter: MKTD2
+76 def_singleton: MKTD2
+77 def_upair: MKTD2
+78 thm_russell_class_not_set: MKTD2
+79 thm_dunaev_tagged_pair_proj: MKTD2
+80 thm_dunaev_pair_injectivity: MKTD2
+81 thm_empty_set_elim: MKTD2
+82 thm_emptyset_in_v: MKTD2
+83 thm_omega_in_v: MKTD2
+84 thm_power_omega_is_set: MKTD2
+85 thm_singleton_self_in: MKTD2
+86 thm_upair_left_in: MKTD2
+87 thm_upair_right_in: MKTD2
+88 thm_inter_subset_left: MKTD2
+89 thm_inter_subset_right: MKTD2
+90 thm_union_subset_left: MKTD2
+91 thm_union_subset_right: MKTD2
+92 thm_inter_idem_subset: MKTD2
+93 thm_union_idem_subset: MKTD2
+94 thm_inter_set_left: MKTD2
+95 thm_semi_singleton_sub_char: MKTD2
+96 thm_family_value_eval: MKTD2
+97 thm_sigma_model_proj: MKTD2
+98 thm_pi_model_elim: MKTD2
+99 thm_if_dep_true_branch: MKTD2
+100 thm_if_dep_false_branch: MKTD2
+101 thm_model_stratification_trans: MKTD2
+102 thm_dunaev_pair_fst_beta: MKTD2
+103 thm_dunaev_pair_snd_beta: MKTD2
+104 thm_singleton_elem_eq: MKTD2
+105 thm_singleton_subset_upair_left: MKTD2
+106 thm_singleton_subset_upair_right: MKTD2
+107 thm_inter_subset_union: MKTD2
+108 thm_inter_set_right: MKTD2
+109 thm_emptyset_subset_all: MKTD2
+110 thm_subset_antisym: MKTD2
+111 thm_subset_v: MKTD2
+112 thm_singleton_in_v_if_set: MKTD2
+113 thm_power_omega_in_v: MKTD2
+114 thm_inter_subset_both: MKTD2
+115 thm_semi_singleton_eq: MKTD2
+116 thm_semi_singleton_subclass_proj: MKTD2
+117 thm_class_lists_dunaev_step: MKTD2
+118 thm_image_of_singleton: MKTD2
+119 thm_union_singleton: MKTD2
+120 thm_family_value_vs_image: MKTD2
+121 thm_indexed_union_closed_elim: MKTD2
+122 thm_inter_assoc: MKTD2
+123 thm_union_distrib_inter: MKTD2
+124 thm_dunaev_pair_fst_snd_eq: MKTD2
+125 thm_cantor_no_surjection_power: MKTD2
+126 thm_ord_succ_trans: MKTD2
+127 thm_knaster_tarski_post_fixed: MKTD2
+128 thm_dunaev_rel_comp_assoc_proj: MKTD2
+129 thm_universe_power_pair_closure: MKTD2
+130 thm_dunaev_pair_refl_conj: MKTD2
+131 thm_eq_sym_with_ord: MKTD2
+132 thm_union_in_inter_of_union_closed: MKTD2
+133 thm_eq_sym_with_pair_member: MKTD2
+134 thm_subclass_union_empty: MKTD2
+135 thm_subclass_transfer_pair_member: MKTD2
+136 thm_eq_sym_mutual_inverse_values: MKTD2
+137 thm_closed_under_composite_value: MKTD2
+138 thm_reflexive_pair_on_members: MKTD2
+139 thm_limit_ordinal_successor_closure_proj: MKTD2
+140 thm_universe_inter_on_limit_irreflexivity_step: MKTD2
+141 thm_von_neumann_stage_sub_universe_step: MKTD2
+142 thm_universe_sub_von_neumann_stage_rank_step: MKTD2
+143 thm_domain_restriction_elem_iff: MKTD2
+144 thm_transfinite_approx_coherence_step: MKTD2
+145 thm_transfinite_recursion_equation_step: MKTD2
+146 thm_transfinite_recursion_uniqueness_step: MKTD2
+147 thm_von_neumann_hierarchy_by_transfinite_recursion_step: MKTD2
+148 thm_sigma_family_model_dependent_pair_bridge: MKTD3 only -- R1: a data function type over Class, whose elements are not all sets
+149 thm_pi_family_model_dependent_product_bridge: MKTD2
+150 thm_reduced_var_subst_hit_and_miss: MKTD2
+151 thm_unary_inter_subset_bin_inter: MKTD2
+152 thm_reduced_var_subst_diagonal_eval: MKTD2
+153 thm_reduced_var_subst_idempotent_self: MKTD2
+154 thm_intensionality_via_singleton_witness: MKTD2
+155 thm_irreflexivity_from_well_founded_step: MKTD2
+156 thm_burali_forti_ordinal_proper_class_step: MKTD2
+157 thm_exists_exists_swap: MKTD2 schema
+158 thm_not_and_to_impl_not: MKTD2
+159 thm_and_modus_ponens_exists: MKTD2 schema
+160 thm_forall_impl_apply: MKTD2 schema
+161 thm_binary_rule_apply: MKTD2 schema
+162 thm_and_modus_ponens: MKTD2
+163 thm_and_impl_carry: MKTD2
+164 thm_or_and_distrib_right: MKTD2
+165 thm_and_or_distrib_left: MKTD2
+166 thm_and_interchange: MKTD2
+167 thm_or_both_cases_left: MKTD2 schema
+168 thm_forall_iff_split: MKTD2 schema
+169 thm_forall_iff_join: MKTD2 schema
+170 thm_and_map_left: MKTD2
+171 thm_and_map_right: MKTD2
+172 thm_xor_elim_left: MKTD2 schema
+173 thm_xor_elim_right: MKTD2 schema
+174 thm_modus_ponens_absurd: MKTD2
+175 thm_and_map_both: MKTD2
+176 thm_impl_then_and_rule: MKTD2
+177 thm_forall_impl_and_intro: MKTD2 schema
+178 thm_forall_impl_trans_through_and: MKTD2 schema
+179 thm_impl_trans_and: MKTD2
+180 thm_modus_tollens_absurd: MKTD2
+181 thm_impl_and_to_two_ors: MKTD2
+182 thm_impl_back_and_forth: MKTD2
+183 thm_transitive_common_upper_bound: MKTD2 schema
+184 thm_transitive_common_lower_bound: MKTD2 schema
+185 thm_not_conclusion_to_not_and: MKTD2
+186 thm_impl_chain_apply: MKTD2
+187 thm_or_elim_common_goal: MKTD2 schema
+188 thm_impl_and_intro: MKTD2
+189 thm_and_rule_then_rule: MKTD2
+190 thm_member_forall_apply: MKTD2 schema
+191 thm_impl_trans_keep_premise: MKTD2
+192 thm_apply_hypothesis: MKTD2 schema
+193 thm_impl_and_apply_swap: MKTD2
+194 thm_modus_ponens_then_impl: MKTD2
+195 thm_curry: MKTD2
+196 thm_uncurry: MKTD2
+197 thm_or_both_refuted: MKTD2
+198 thm_disjunctive_syllogism_under_impl: MKTD2 schema
+199 thm_and3_drop_middle: MKTD2
+200 thm_and3_drop_first: MKTD2
+201 thm_impl_and3_intro: MKTD2
+202 thm_impl_and_proj_right: MKTD2
+203 thm_impl_trans_three: MKTD2
+204 thm_and_right_impl: MKTD2
+205 thm_impl_and_intro_then_rule: MKTD2
+206 thm_modus_ponens_and: MKTD2
+207 thm_pigraph_set: MKTD2
+208 thm_pigraph_pairs: MKTD2
+209 thm_pigraph_func: MKTD2
+210 thm_pigraph_total: MKTD2
+211 thm_pigraph_empty_domain: MKTD2
+212 thm_pigraph_set_func: MKTD2
+213 thm_pigraph_intro: MKTD2
+214 thm_value_of_graph_pair: MKTD2
+215 thm_pigraph_value: MKTD2
+216 thm_pigraph_sub_pimodel: MKTD2
+217 thm_pigraph_ext: MKTD2
+218 thm_binary_union_set: MKTD2
+219 thm_mark_set: MKTD2
+220 thm_dunaev_pair_set: MKTD2
+221 thm_dunaev_pr1_derived: MKTD2
+222 thm_dunaev_pr2_derived: MKTD2
+223 thm_unit_eta: MKTD2
+224 thm_natw_zero_not_succ: MKTD2
+225 thm_natw_succ_inj: MKTD2
+226 thm_natw_induction: MKTD3 only -- R4: a W arity is not a set (W Bool NatArity)
+227 thm_listw_cons_not_nil: MKTD2 schema
+228 thm_listw_cons_inj_head: MKTD2 schema
+229 thm_listw_cons_inj_tail: MKTD2 schema
+230 thm_listw_induction: MKTD3 only -- R4: a W arity is not a set (W (Sum Unit A) (ListArity A))
+231 thm_treew_leaf_not_branch: MKTD2 schema
+232 thm_treew_leaf_inj: MKTD2 schema
+233 thm_treew_branch_inj_left: MKTD2 schema
+234 thm_treew_branch_inj_right: MKTD2 schema
+235 thm_treew_induction: MKTD3 only -- R4: a W arity is not a set (W (Sum A Unit) (TreeArity A))
+236 thm_nat_to_natw_round_trip: MKTD2
+237 thm_natw_to_nat_round_trip: MKTD3 only -- uses thm_natw_induction, outside MKTD2 (R4: a W arity is not a set (W Bool NatArity))
+238 thm_list_to_listw_round_trip: MKTD2 schema
+239 thm_listw_to_list_round_trip: MKTD3 only -- uses thm_listw_induction, outside MKTD2 (R4: a W arity is not a set (W (Sum Unit A) (ListArity A)))
+240 thm_tree_to_treew_round_trip: MKTD2 schema
+241 thm_treew_to_tree_round_trip: MKTD3 only -- uses thm_treew_induction, outside MKTD2 (R4: a W arity is not a set (W (Sum A Unit) (TreeArity A)))
+242 thm_small_identity: MKTD2 schema
+243 thm_small_identity_by_large: MKTD3 only -- R1: a function over Y, whose elements are not all sets
+244 thm_natws_induction: MKTD2
+245 thm_listws_induction: MKTD2 schema
+246 thm_treews_induction: MKTD2 schema
+247 thm_func_unique: MKTD2
+248 thm_injective_unique: MKTD2
+249 thm_preuniverse_trans: MKTD2
+250 thm_preuniverse_hereditary: MKTD2
+251 thm_preuniverse_powerful: MKTD2
+252 thm_preuniverse_pairful: MKTD2
+253 thm_preuniverse_tight: MKTD2
+254 def_class_function: MKTD2
+255 def_identity_class_function: MKTD2
+256 def_indexed_union_closed: MKTD2
+257 def_family_equality_over: MKTD2
+258 def_family_membership_over: MKTD2
+259 def_family_equality: MKTD2
+260 def_family_membership: MKTD2
+261 def_pointwise_product: MKTD2
+262 def_relational_image: MKTD2
+263 thm_class_preuniverse_pair_closed: MKTD2
+264 thm_empty_limit_ordinal: MKTD2
+265 thm_omega_nonempty_limit_ordinal: MKTD2
+266 thm_omega_not_class_preuniverse: MKTD2
+267 def_class_preuniverse: MKTD2
+268 def_limit_ordinal: MKTD2
+269 def_nonempty_limit_ordinal_class: MKTD2
+270 def_class_universe: MKTD2
+271 def_universe: MKTD2
+272 thm_universe_preuniverse: MKTD2
+273 thm_universe_has_omega: MKTD2
+274 thm_universe_set: MKTD2
+275 def_set1: MKTD2
+276 def_set2: MKTD2
+277 def_tagged_element: MKTD2
+278 def_mark: MKTD2
+279 def_tagged_projection: MKTD2
+280 def_first_projection: MKTD2
+281 def_second_projection: MKTD2
+282 def_class_map: MKTD2
+283 thm_class_map_func: MKTD2
+284 thm_class_map_total: MKTD2
+285 def_at_most_one: MKTD2 schema
+286 def_injective: MKTD2
+287 def_class_injection: MKTD2
+288 def_card_less_eq: MKTD2
+289 def_or: MKTD2
+290 def_complement: MKTD2
+291 def_difference: MKTD2
+292 def_rel_converse: MKTD2
+293 thm_inter_comm: MKTD2
+294 thm_union_comm: MKTD2
+295 thm_inter_assoc_eq: MKTD2
+296 thm_union_assoc: MKTD2
+297 thm_inter_idem: MKTD2
+298 thm_union_idem: MKTD2
+299 thm_inter_absorbs_union: MKTD2
+300 thm_union_absorbs_inter: MKTD2
+301 thm_inter_distrib_union: MKTD2
+302 thm_union_distrib_inter_eq: MKTD2
+303 thm_union_emptyset: MKTD2
+304 thm_inter_emptyset: MKTD2
+305 thm_inter_universal_class: MKTD2
+306 thm_union_universal_class: MKTD2
+307 thm_complement_involutive: MKTD2
+308 thm_inter_complement: MKTD2
+309 thm_union_complement: MKTD2
+310 thm_complement_union: MKTD2
+311 thm_complement_inter: MKTD2
+312 thm_complement_emptyset: MKTD2
+313 thm_complement_universal_class: MKTD2
+314 thm_difference_as_inter: MKTD2
+315 thm_difference_self: MKTD2
+316 thm_difference_union: MKTD2
+317 thm_difference_inter: MKTD2
+318 thm_union_difference: MKTD2
+319 thm_inter_difference_disjoint: MKTD2
+320 thm_upair_comm: MKTD2
+321 thm_subset_inter: MKTD2
+322 thm_union_subset: MKTD2
+323 thm_inter_monotone: MKTD2
+324 thm_union_monotone: MKTD2
+325 thm_complement_antitone: MKTD2
+326 thm_big_union_monotone: MKTD2
+327 thm_big_inter_antitone: MKTD2
+328 thm_member_subset_big_union: MKTD2
+329 thm_big_inter_subset_member: MKTD2
+330 thm_power_monotone: MKTD2
+331 thm_big_union_least: MKTD2
+332 thm_member_of_ordinal: MKTD2
+333 thm_ordinal_member_in_on: MKTD2
+334 thm_membership_induction: MKTD2 schema
+335 thm_no_class_in_itself: MKTD2
+336 thm_no_two_cycle: MKTD2
+337 thm_no_three_cycle: MKTD2
+338 thm_universal_class_proper: MKTD2
+339 thm_minimal_member: MKTD2
+340 thm_ordinals_transitive: MKTD2
+341 thm_ordinals_is_ordinal: MKTD2
+342 thm_ordinals_proper: MKTD2
+343 thm_ordinal_iff_transitive_class_of_ordinals: MKTD2
+344 thm_big_union_of_ordinals: MKTD2
+345 thm_big_inter_of_ordinals: MKTD2
+346 thm_ordinal_member_reaches: MKTD2
+347 thm_ordinal_trichotomy: MKTD2
+348 thm_ordinal_subset_is_less_or_equal: MKTD2
+349 thm_ordinals_comparable_by_inclusion: MKTD2
+350 thm_least_ordinal: MKTD2
+351 thm_transfinite_induction: MKTD2 schema
+352 thm_ordinal_class_is_ordinal_or_on: MKTD2
+353 thm_successor_member_cases: MKTD2
+354 thm_member_in_successor: MKTD2
+355 thm_member_of_successor: MKTD2
+356 thm_successor_not_equal: MKTD2
+357 thm_successor_injective: MKTD2
+358 thm_successor_least: MKTD2
+359 thm_successor_member_or_equal: MKTD2
+360 thm_successor_monotone: MKTD2
+361 thm_union_of_successor: MKTD2
+362 thm_ordinal_successor_or_limit: MKTD2
+363 thm_relation_graph_edge: MKTD2 schema
+364 thm_rel_converse_edge: MKTD2
+365 thm_dunaev_rel_inverse_involutive: MKTD2
+366 thm_card_less_eq_by_relation: MKTD2 schema
+367 thm_subclass_implies_card_less_eq: MKTD2
+368 thm_card_less_eq_reflexive: MKTD2
+369 thm_empty_class_card_less_eq: MKTD2
+370 thm_class_card_less_eq_universal_class: MKTD2
+371 thm_rel_comp_total: MKTD2
+372 thm_rel_comp_functional: MKTD2
+373 thm_rel_comp_injective: MKTD2
+374 thm_card_less_eq_transitive: MKTD2
+375 thm_card_less_then_less_eq: MKTD2
+376 thm_card_less_eq_then_less: MKTD2
+377 thm_power_not_card_less_eq: MKTD2
+378 thm_set_card_less_than_power: MKTD2
+379 thm_set_less_than_universal_class: MKTD2
+380 thm_universe_not_card_less_eq_member: MKTD2
+381 thm_universe_inter_on_is_ordinal: MKTD2
+382 thm_universe_inter_on_not_member: MKTD2
+383 thm_universe_card_less_eq_its_ordinals: MKTD2
+384 thm_ordinals_not_card_less_eq_ordinal: MKTD2
+385 thm_set_card_less_eq_some_ordinal: MKTD2
+386 thm_cardinality_without_ordinal_bound: MKTD2
+387 thm_cardinality_of_ordinals: MKTD2
+388 thm_cardinality_of_universal_class: MKTD2
+389 thm_ordinals_is_cardinal: MKTD2
+390 thm_cardinality_is_ordinal: MKTD2
+391 thm_cardinality_monotone: MKTD2
+392 thm_equinumerous_classes_same_cardinality: MKTD2
+393 thm_cardinality_below_ordinal_bound: MKTD2
+394 thm_cardinality_is_least_bound: MKTD2
+395 thm_set_card_less_eq_own_cardinality: MKTD2
+396 thm_cardinality_idempotent: MKTD2
+397 thm_cardinal_iff_own_cardinality: MKTD2
+398 thm_cardinality_is_cardinal: MKTD2
+399 thm_cardinal_is_ordinal: MKTD2
+400 thm_cardinal_is_initial_ordinal: MKTD2
+401 thm_initial_ordinal_is_cardinal: MKTD2
+402 thm_union_of_cardinals_is_cardinal: MKTD2
+403 thm_cardinals_unbounded: MKTD2
+404 thm_cardinal_induction: MKTD2 schema
+405 thm_least_cardinality_among_ordinals: MKTD2
+406 thm_cardinality_of_universe: MKTD2
+407 thm_omega_injection_shrinks: MKTD2
+408 thm_omega_not_card_less_eq_member: MKTD2
+409 thm_cardinality_of_omega: MKTD2
+410 thm_omega_card: MKTD2
 
 == Signature constants that are symbols (R7)
 In
