@@ -91,7 +91,7 @@ fun rich 0 = (case rand 3 of 0 => T.Var (pick names) | 1 => num (rand 12) | _ =>
         | 2 => T.Meta (pick ["m", "n"], List.tabulate (rand 3, fn _ => rich (d - 1)))
         | 3 => T.Par ("p", List.tabulate (rand 2, fn _ => rich (d - 1)))
         | 4 => T.Sym ("app", [([], rich (d - 1)), ([], rich (d - 1))])
-        | 5 => T.Sym (pick ["Sigma", "fn", "Pi", "app"], [([], rich (d - 1)), ([pick names], rich (d - 1))])
+        | 5 => T.Sym (pick ["Sigma", "fn", "Pi", "app", "W", "M"], [([], rich (d - 1)), ([pick names], rich (d - 1))])
         | 6 => T.Sym ("succ", [([], rich (d - 1))])
         | _ => T.Sym (pick ["f", "app"], List.tabulate (rand 3, fn _ => (List.tabulate (rand 3, fn _ => pick names), rich (d - 1))));
 val st0 = now (C ("st", [now (N 0), now (N 0)]));
@@ -295,6 +295,11 @@ ERRORS = [
     "Schema s : a := b ;",
     "Thm a : (Pi (x : A) ~ B) := c ;",
     "Thm a : (Pi (x : A) ; B) := c ;",
+    "Thm a : (W (x : A) | (M (y : B) | C)) := c ;",
+    "Thm a : (W (x : A) * B) := c ;",
+    "Thm a : (M (x : A) -> B) := c ;",
+    "Thm a : (Sigma (x : A) | B) := c ;",
+    "Thm a : (Pi (x : A) | - B) := c ;",
     "Type T (B (x : A) : type) Formation (B (y. y)) : type ; End ;",
     "foo bar ;",
     "Thm a : b := c",

@@ -79,6 +79,10 @@ struct
     (let val zs = List.map (Var o fresh) xs
      in same (subst (ListPair.zip (xs, zs)) t) (subst (ListPair.zip (ys, zs)) u) end)
 
+  (* [WHY] An element of (W (x : A) | (B x)) is no pair, so it is not written with the * of Sigma: each x
+     is a constructor, and (B x) says how many subtrees it has. M is the coinductive form of W. *)
+  fun takesBar w = w = "W" orelse w = "M"
+
   fun show (t : Tm) : string =
     let
       fun name x = hd (String.fields (fn c => c = #"%") x)
@@ -98,7 +102,7 @@ struct
                | Sym ("Sigma", [([], a), ([x], b)]) => binder "Sigma" x a "*" b
                | Sym ("fn", [([], a), ([x], b)]) => binder "fn" x a "=>" b
                | Sym ("app", [([], f), ([], a)]) => "(" ^ show f ^ " " ^ show a ^ ")"
-               | Sym (s, [([], a), ([x], b)]) => binder s x a "->" b
+               | Sym (s, [([], a), ([x], b)]) => binder s x a (if takesBar s then "|" else "->") b
                | Sym (s, []) => s
                | Sym (s, args) =>
                    "(" ^ String.concatWith " "
@@ -693,7 +697,7 @@ struct
         | go n (#"|" :: #"-" :: cs) = (Mark "|-", n) :: go n cs
         | go n (c :: cs) =
             if Char.isSpace c then go n cs
-            else if Char.contains "():;.*" c then (Mark (String.str c), n) :: go n cs
+            else if Char.contains "():;.*|" c then (Mark (String.str c), n) :: go n cs
             else if isName c then
               let val (w, rest) = word [] (c :: cs)
               in (if List.all Char.isDigit (String.explode w) then Num (valOf (Int.fromString w)) else Word w, n) :: go n rest end
@@ -788,9 +792,9 @@ struct
                     val _ = (advance (); advance (); advance (); advance ())
                     val a = term names
                     val _ = mark ")"
-                    val _ = case peek () of
-                                SOME (Mark m) => if List.exists (fn s => s = m) ["->", "=>", "*"] then advance () else fail "->, => or *"
-                              | _ => fail "->, => or *"
+                    val separators = if takesBar w then ["|"] else ["->", "=>", "*"]
+                    val _ = if List.exists (fn m => peek () = SOME (Mark m)) separators then advance ()
+                            else fail (if takesBar w then "|" else "->, => or *")
                   in Sym (w, [([], a), ([x], term (bind [x] names))]) end
               | _ => (advance (); Sym (w, arguments names))
         in

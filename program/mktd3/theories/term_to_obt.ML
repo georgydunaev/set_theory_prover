@@ -265,7 +265,7 @@ struct
                 ([("l", always (TTree a)), ("r", always (TTree a)), ("h", fn vs => App (p, hd vs)),
                   ("k", fn vs => App (p, List.nth (vs, 1)))], s,
                  fn vs => App (p, Branch (a, hd vs, List.nth (vs, 1))))] u)
-        | TW (a, b) => (need st "W"; let val x = E.fresh "x" (E.freeVars b) in binder "W" x a "*" (atTerm b (Var x)) NONE end)
+        | TW (a, b) => (need st "W"; let val x = E.fresh "x" (E.freeVars b) in binder "W" x a "|" (atTerm b (Var x)) NONE end)
         | Sup (a, b, u, s) =>
             (need st "W";
              List [Text "sup", family "x" a (atTerm b), at u a, at s (Pi ("_", App (b, u), TW (a, b)))])

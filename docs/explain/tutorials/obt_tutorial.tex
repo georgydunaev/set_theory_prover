@@ -93,7 +93,8 @@ End ;
 \end{lstlisting}
 {\small\begin{tabular}{@{}ll@{}}
 \texttt{(B(x : A) : type)} & for every \texttt{x} in \texttt{A} there is a type \texttt{(B x)}\\
-\texttt{(W (x : A) -> t)} & a form that binds \texttt{x} in \texttt{t}; also with \texttt{=>} or \texttt{*}\\
+\texttt{(Pi (x : A) -> t)} & a form that binds \texttt{x} in \texttt{t}; also with \texttt{=>} or \texttt{*}\\
+\texttt{(W (x : A) | (B x))} & trees: each \texttt{x} is a constructor with one subtree for every element of \texttt{(B x)}\\
 \texttt{(x. y. t)} & an argument \texttt{t} in which \texttt{x} and \texttt{y} are bound\\
 \texttt{(f a)} & the function \texttt{f} applied to \texttt{a}, when \texttt{f} is not a symbol with rules\\
 \texttt{2} & short for \texttt{(succ (succ 0))}\\

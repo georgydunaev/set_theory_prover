@@ -16,7 +16,7 @@ import re
 import sys
 
 TOKEN = re.compile(r"(?P<comment>#[^\n]*)|(?P<word>[A-Za-z_][\w']*)|(?P<num>\d+)"
-                   r"|(?P<mark>\|-|:=|->|=>|=COMP=|[():;.*])|(?P<space>\s+)|(?P<other>.)")
+                   r"|(?P<mark>\|-|:=|->|=>|=COMP=|[():;.*|])|(?P<space>\s+)|(?P<other>.)")
 SECTIONS = ("Formation", "Introduction", "Elimination", "Computation", "Uniqueness")
 # the first word of a block, and its colour; an abbreviation of a proof is proved as a theorem
 BLOCK_WORDS = {"Type": "keyword", "Const": "keyword", "Schema": "theorem", "Thm": "theorem", "Axm": "axiom",

@@ -21,8 +21,13 @@ abbrev   ::= ("abbrevType" | "abbrevFm") NAME { premise } ":=" term ";"
            | ("abbrevTerm" | "abbrevPrf") NAME { premise } ":" term ":=" term ";"
 term     ::= NAME | NUMBER | "(" NAME { argument } ")" | "(" term { term } ")"
            | "(" NAME "(" NAME ":" term ")" ("->" | "=>" | "*") term ")"
+           | "(" ( "W" | "M" ) "(" NAME ":" term ")" "|" term ")"
 argument ::= term | "(" NAME "." { NAME "." } term ")"
 ```
+
+`W` and `M` (well-founded trees, and possibly infinite ones) are written with `|` and no other mark: an element of
+`(W (x : A) | (B x))` is no pair, as one of `(Sigma (x : A) * (B x))` is. Each `x` is a constructor, and `(B x)` says how
+many subtrees it has. There are no rules of `M` yet.
 
 `#` starts a comment. The only names with a fixed meaning: `type` in `A : type`, which says
 that `A` is a type and is not a term; the number `2` is `(succ (succ 0))`, and
