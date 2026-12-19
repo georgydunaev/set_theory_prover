@@ -39,7 +39,8 @@ After regenerating, commit the website repository separately.
 Use stable theorem and definition names in prose, links, tests and model articles. Section catalogs derive their positions from `program/mktd1/library/order_secN.txt`. Outline rows are numbered in reading order. A header in `docs/reference/plain_words.txt` takes the form `@ thm_union`. In TeX, `\indexentry{thm_union}` links the name to its proof page.
 
 **Tests and the gate** (#8189). Every `tests/test_*.py` runs in `tools/verify_kernels.sh` (its own
-step, step 5j, or step 7 in `--full`); step 0a checks this. `polyc` links with a C compiler (#8190):
+step, step 5j, or step 7 in `--full`); step 0a checks this. Steps 5j and 7 run two tests at a time
+where the memory limit is at least 8 GiB, so a test writes to temporary directories only. `polyc` links with a C compiler (#8190):
 `test_sml_modules.py` and one test of `test_obelisk_cli.py` need `gcc`, which
 `mybot/host_tasks/46-install-gcc-for-polyc-in-worker.sh` installs from the host.
 

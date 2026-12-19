@@ -425,16 +425,30 @@ SLOW_TESTS="test_obt test_base_rocq test_hol_definitions test_nbg_function_space
   test_nbg_ordinals test_nbg_quotients test_nbg_relational_algebra test_obelisk_cli
   test_true_vs_false_mk_statements
   test_obt_checker_obt test_obt_checker_verdicts test_obt_fixpoint test_obt_programs test_sml_modules"
+# [WHY] The tests are independent processes that write to temporary directories only. Two run at a time where the
+# memory allows it (the limit that also lets the gate run beside the export), else one.
+TEST_LANES=1
+MEMORY_LIMIT="$(cat /sys/fs/cgroup/memory.max 2>/dev/null || echo 0)"
+if [ "${MEMORY_LIMIT}" = max ] || [ "${MEMORY_LIMIT}" -ge 8589934592 ]; then TEST_LANES=2; fi
+run_test() {  # run_test <test>: writes <test>.log and <test>.result (seconds, ok or FAILED)
+  local t="$1" t0=${SECONDS} verdict=ok
+  (cd "${REPO}" && timeout 600 python3 -B -m unittest discover -s tests -p "${t}.py" > "${TMP}/${t}.log" 2>&1) || verdict=FAILED
+  echo "$(( SECONDS - t0 )) ${verdict}" > "${TMP}/${t}.result"
+}
 run_tests() {  # run_tests <log> <test>...: every test must pass; the log names the failures
-  local log="$1" t t0 rc=0; shift
+  local log="$1" t spent verdict rc=0; shift
   : > "${log}"; : > "${log}.times"
+  for t in "$@"; do rm -f "${TMP}/${t}.result"; done
+  export REPO TMP; export -f run_test
+  printf '%s\n' "$@" | xargs -P "${TEST_LANES}" -I '{}' bash -c 'run_test "$1"' _ '{}'
   for t in "$@"; do
-    t0=${SECONDS}
-    if ! (cd "${REPO}" && timeout 600 python3 -B -m unittest discover -s tests -p "${t}.py" > "${TMP}/${t}.log" 2>&1); then
+    spent="?"; verdict="FAILED"   # a test without a result did not run
+    [ ! -f "${TMP}/${t}.result" ] || read -r spent verdict < "${TMP}/${t}.result"
+    if [ "${verdict}" != ok ]; then
       echo "${t}" >> "${TMP}/failed-suites.txt"
       rc=1; { echo "== ${t}: FAILED"; tail -20 "${TMP}/${t}.log"; } >> "${log}"
     fi
-    echo "    ${t} $(( SECONDS - t0 ))s" >> "${log}.times"
+    echo "    ${t} ${spent}s" >> "${log}.times"
   done
   return "${rc}"
 }
