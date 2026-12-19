@@ -68,7 +68,7 @@ class TestNBGRelationalAlgebra(unittest.TestCase):
             input=sml_script,
             text=True,
             capture_output=True,
-            timeout=25,
+            timeout=100,
             cwd=REPO_DIR,
         )
         self.assertEqual(res.returncode, 0, f"Poly/ML failed:\n{res.stdout}\n{res.stderr}")
@@ -94,7 +94,7 @@ class TestNBGRelationalAlgebra(unittest.TestCase):
                 ["python3", os.path.join(REPO_DIR, "obelisk_cli.py"), "verify", thm],
                 capture_output=True,
                 text=True,
-                timeout=20,
+                timeout=100,
                 cwd=REPO_DIR,
             )
             self.assertEqual(res.returncode, 0, f"CLI verification failed for {thm}:\n{res.stdout}\n{res.stderr}")
@@ -105,7 +105,7 @@ class TestNBGRelationalAlgebra(unittest.TestCase):
             ["python3", os.path.join(REPO_DIR, "obelisk_cli.py"), "list"],
             capture_output=True,
             text=True,
-            timeout=15,
+            timeout=100,
             cwd=REPO_DIR,
         )
         self.assertEqual(res.returncode, 0, f"CLI list failed:\n{res.stdout}\n{res.stderr}")

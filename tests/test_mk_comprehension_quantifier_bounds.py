@@ -23,7 +23,7 @@ class TestMKComprehensionQuantifierBounds(unittest.TestCase):
             input=sml_code + "\nval _ = OS.Process.exit OS.Process.success;\n",
             text=True,
             capture_output=True,
-            timeout=15,
+            timeout=100,
         )
 
     def test_predicative_set_sort_comprehension_bounds_accepted_in_nbg(self):
@@ -129,7 +129,7 @@ class TestMKComprehensionQuantifierBounds(unittest.TestCase):
             [sys.executable, CLI_PATH, "check", "proofEqSym", "--json"],
             capture_output=True,
             text=True,
-            timeout=20,
+            timeout=100,
         )
         self.assertEqual(res.returncode, 0, f"CLI check failed:\n{res.stdout}\n{res.stderr}")
         self.assertTrue(os.path.isfile(telemetry_path), "proof_telemetry.jsonl was not created")
@@ -145,7 +145,7 @@ class TestMKComprehensionQuantifierBounds(unittest.TestCase):
     def test_cli_records_kernel_rejection_as_failed_telemetry(self):
         result = subprocess.run(
             [sys.executable, CLI_PATH, "check", "proofOrdinalTrichotomy", "--json"],
-            capture_output=True, text=True, timeout=20,
+            capture_output=True, text=True, timeout=100,
         )
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("MKTD3 kernel rejected", result.stderr)

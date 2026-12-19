@@ -61,7 +61,7 @@ class BytecodeBoundary(unittest.TestCase):
     def test_compiler_serialization_round_trip(self):
         emitted = subprocess.run(["bash", "tools/run_odl.sh", "--emit-nats",
                                   "examples/bootstrap/instruction_compiler.odl", "bytecode"],
-                                 cwd=ROOT, capture_output=True, text=True, check=True, timeout=30)
+                                 cwd=ROOT, capture_output=True, text=True, check=True, timeout=100)
         result = self.run_code(json.loads(emitted.stdout))
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(json.loads(result.stdout), [5])

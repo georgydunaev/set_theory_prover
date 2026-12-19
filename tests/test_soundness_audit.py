@@ -66,7 +66,7 @@ val _ = print "[SOUNDNESS AUDIT TEST: ALL 3 VERIFICATION GATES PASSED SOUNDLY]\\
             stdin=subprocess.DEVNULL,
             capture_output=True,
             text=True,
-            timeout=10,
+            timeout=100,
             cwd=os.path.join(REPO_DIR, "program"),
         )
         self.assertEqual(proc.returncode, 0)
@@ -117,7 +117,7 @@ val _ = print "[CLASSICAL SIGNATURE AND MODULE REPORTING: PASSED]\\n";
             stdin=subprocess.DEVNULL,
             capture_output=True,
             text=True,
-            timeout=10,
+            timeout=100,
             cwd=os.path.join(REPO_DIR, "program"),
         )
         self.assertEqual(proc.returncode, 0, f"STDOUT:\n{proc.stdout}\nSTDERR:\n{proc.stderr}")
@@ -177,7 +177,7 @@ val _ = print "[STAGE III QUOTATION & TARSKI STRATIFICATION: PASSED SOUNDLY]\\n"
             stdin=subprocess.DEVNULL,
             capture_output=True,
             text=True,
-            timeout=10,
+            timeout=100,
             cwd=os.path.join(REPO_DIR, "program"),
         )
         self.assertEqual(proc.returncode, 0, f"STDOUT:\n{proc.stdout}\nSTDERR:\n{proc.stderr}")

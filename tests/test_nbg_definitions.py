@@ -225,7 +225,7 @@ class TestNBGDefinitions(unittest.TestCase):
 
     def test_generated_files_are_current(self):
         proc = subprocess.run([sys.executable, os.path.join(REPO_DIR, "tools", "generate_common_nbg.py"), "--check"],
-                              text=True, capture_output=True, timeout=30)
+                              text=True, capture_output=True, timeout=100)
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
 
 

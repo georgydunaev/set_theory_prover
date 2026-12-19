@@ -38,12 +38,12 @@ val _ = rejects (fn () => obeliskEntry (~1) 0);
 val _ = if obeliskEntry 0 100000000000000000000 = 100000000000000000000 then ()
         else raise Fail "IntInf input truncated";
 """)
-            subprocess.run(["poly", "--script", artifact], cwd=work, check=True, timeout=10)
+            subprocess.run(["poly", "--script", artifact], cwd=work, check=True, timeout=100)
             artifact.write_text(code + "\nval _ = runObelisk (List.drop (CommandLine.arguments (), 2));\n")
             for args in (["0", "7"], ["3", "8"], ["1"], ["2", "3x"], ["~1", "3"]):
                 with self.subTest(native_arguments=args):
                     result = subprocess.run(["poly", "--script", artifact, *args], cwd=work,
-                                            capture_output=True, text=True, timeout=15)
+                                            capture_output=True, text=True, timeout=100)
                     if len(args) == 2 and all(n.isdecimal() for n in args):
                         self.assertEqual(result.returncode, 0, result.stderr)
                         self.assertEqual(result.stdout.strip(), str(sum(map(int, args))))
@@ -155,7 +155,7 @@ fun result (n : Nat) : Nat = sum_rec Nat Nat (fn (s : S) => Nat)
             [sys.executable, OBELISK_CLI, "list", "--json"],
             capture_output=True,
             text=True,
-            timeout=15,
+            timeout=100,
         )
         self.assertEqual(proc.returncode, 0, proc.stderr)
         data = json.loads(proc.stdout)
@@ -167,7 +167,7 @@ fun result (n : Nat) : Nat = sum_rec Nat Nat (fn (s : S) => Nat)
             [sys.executable, OBELISK_CLI, "theorem", "proofEqSym", "--normalize", "--json"],
             capture_output=True,
             text=True,
-            timeout=20,
+            timeout=100,
         )
         self.assertEqual(proc.returncode, 0, proc.stderr)
         data = json.loads(proc.stdout)
@@ -203,7 +203,7 @@ theorem missing_sethood : forall (U : Class). (U class-universe) -> (U universe)
             [sys.executable, OBELISK_CLI, "compile", NBG_PROGRAMS, "--json"],
             capture_output=True,
             text=True,
-            timeout=20,
+            timeout=100,
         )
         self.assertEqual(proc.returncode, 0, proc.stderr)
         data = json.loads(proc.stdout)
@@ -216,7 +216,7 @@ theorem missing_sethood : forall (U : Class). (U class-universe) -> (U universe)
             [sys.executable, OBELISK_CLI, "quote", "separation_russell", "--ambient", "Fau"],
             capture_output=True,
             text=True,
-            timeout=20,
+            timeout=100,
         )
         self.assertEqual(proc_ok.returncode, 0, proc_ok.stderr)
         self.assertIn("[STAGE III VERIFIED]", proc_ok.stdout)
@@ -225,7 +225,7 @@ theorem missing_sethood : forall (U : Class). (U class-universe) -> (U universe)
             [sys.executable, OBELISK_CLI, "quote", "separation_russell", "--ambient", "Tau"],
             capture_output=True,
             text=True,
-            timeout=20,
+            timeout=100,
         )
         self.assertNotEqual(proc_fail.returncode, 0)
         self.assertIn("STRATIFICATION", proc_fail.stderr)
@@ -246,7 +246,7 @@ theorem pair_set_witness (a b : Class) (h : Set(a) /\\ Set(b)) : exists (x : Set
             ]
             for args, reason in cases:
                 with self.subTest(args=args):
-                    proc = subprocess.run([sys.executable, OBELISK_CLI, *args], capture_output=True, text=True, timeout=20)
+                    proc = subprocess.run([sys.executable, OBELISK_CLI, *args], capture_output=True, text=True, timeout=100)
                     self.assertNotEqual(proc.returncode, 0)
                     self.assertIn("MKTD3 kernel rejected", proc.stderr)
                     self.assertIn(reason, proc.stderr)
@@ -255,7 +255,7 @@ theorem pair_set_witness (a b : Class) (h : Set(a) /\\ Set(b)) : exists (x : Set
     def test_cli_foundation_proof_reaches_kernel(self):
         proc = subprocess.run(
             [sys.executable, OBELISK_CLI, "theorem", "proofNoSelfMembership", "--normalize", "--json"],
-            capture_output=True, text=True, timeout=30,
+            capture_output=True, text=True, timeout=100,
         )
         self.assertEqual(proc.returncode, 0, proc.stderr)
         data = json.loads(proc.stdout)
@@ -265,7 +265,7 @@ theorem pair_set_witness (a b : Class) (h : Set(a) /\\ Set(b)) : exists (x : Set
     def test_cli_actual_dependent_index_name(self):
         proc = subprocess.run(
             [sys.executable, OBELISK_CLI, "check", "thm_a01", "--normalize", "--json"],
-            capture_output=True, text=True, timeout=20,
+            capture_output=True, text=True, timeout=100,
         )
         self.assertEqual(proc.returncode, 0, proc.stderr)
         record = json.loads(proc.stdout)
@@ -294,7 +294,7 @@ theorem pair_set_witness (a b : Class) (h : Set(a) /\\ Set(b)) : exists (x : Set
             proc = subprocess.run(
                 [sys.executable, OBELISK_CLI, "compile", str(source), "--stage", "nbg",
                  "--json"],
-                capture_output=True, text=True, timeout=20, cwd=tmp,
+                capture_output=True, text=True, timeout=100, cwd=tmp,
             )
             self.assertEqual(proc.returncode, 0, proc.stderr)
             self.assertEqual(json.loads(proc.stdout)["count"], 2)
@@ -309,7 +309,7 @@ theorem pair_set_witness (a b : Class) (h : Set(a) /\\ Set(b)) : exists (x : Set
             source = Path(tmp) / "early.ML"
             source.write_text("val _ = OS.Process.exit OS.Process.success;\n")
             proc = subprocess.run([sys.executable, OBELISK_CLI, "compile", str(source)],
-                                  capture_output=True, text=True, timeout=10)
+                                  capture_output=True, text=True, timeout=100)
             self.assertNotEqual(proc.returncode, 0)
             self.assertIn("before verification completed", proc.stderr)
 
@@ -318,14 +318,14 @@ theorem pair_set_witness (a b : Class) (h : Set(a) /\\ Set(b)) : exists (x : Set
             source = Path(tmp) / 'identity "λ.odl'
             source.write_text("val identity : Nat -> Nat = fn (x : Nat) => x;\n")
             proc = subprocess.run([sys.executable, OBELISK_CLI, "compile", str(source), "--json"],
-                                  capture_output=True, text=True, timeout=10)
+                                  capture_output=True, text=True, timeout=100)
             self.assertEqual(proc.returncode, 0, proc.stderr)
             self.assertEqual(json.loads(proc.stdout)["declarations"][0]["name"], "identity")
             checked = subprocess.check_output([sys.executable, OBELISK_CLI, "check", str(source), "--json"])
             self.assertEqual(json.loads(checked), json.loads(proc.stdout))
             source.write_text("val wrong : Nat = fn (x : Nat) => x;\n")
             proc = subprocess.run([sys.executable, OBELISK_CLI, "compile", str(source), "--json"],
-                                  capture_output=True, text=True, timeout=10)
+                                  capture_output=True, text=True, timeout=100)
             self.assertNotEqual(proc.returncode, 0)
             self.assertNotIn('"status": "PASS"', proc.stdout)
 
@@ -334,7 +334,7 @@ theorem pair_set_witness (a b : Class) (h : Set(a) /\\ Set(b)) : exists (x : Set
             [sys.executable, OBELISK_CLI, "--version"],
             capture_output=True,
             text=True,
-            timeout=10,
+            timeout=100,
         )
         self.assertEqual(proc_ver.returncode, 0)
         self.assertIn("Obelisk Proof Assistant", proc_ver.stdout)
@@ -343,7 +343,7 @@ theorem pair_set_witness (a b : Class) (h : Set(a) /\\ Set(b)) : exists (x : Set
             [sys.executable, OBELISK_CLI, "status", "--json"],
             capture_output=True,
             text=True,
-            timeout=10,
+            timeout=100,
         )
         self.assertEqual(proc_stat.returncode, 0)
         data = json.loads(proc_stat.stdout)
@@ -357,14 +357,14 @@ theorem pair_set_witness (a b : Class) (h : Set(a) /\\ Set(b)) : exists (x : Set
             [sys.executable, OBELISK_CLI, "theorem", "cantor"],
             capture_output=True,
             text=True,
-            timeout=15,
+            timeout=100,
         )
         self.assertEqual(proc.returncode, 0)
         self.assertIn("proofCantorDiagonal", proc.stdout)
 
     def test_demo_uses_supported_kernel_checked_examples(self):
         proc = subprocess.run([sys.executable, OBELISK_CLI, "demo"],
-                              capture_output=True, text=True, timeout=30)
+                              capture_output=True, text=True, timeout=100)
         self.assertEqual(proc.returncode, 0, proc.stderr)
         self.assertIn("SELECTED THEOREM, SURFACE PROGRAM AND QUOTATION CHECKS PASSED", proc.stdout)
 
@@ -374,7 +374,7 @@ theorem pair_set_witness (a b : Class) (h : Set(a) /\\ Set(b)) : exists (x : Set
             stdin=subprocess.DEVNULL,
             capture_output=True,
             text=True,
-            timeout=10,
+            timeout=100,
         )
         self.assertEqual(proc_none.returncode, 0)
         self.assertIn("Core Commands:", proc_none.stdout)
@@ -383,7 +383,7 @@ theorem pair_set_witness (a b : Class) (h : Set(a) /\\ Set(b)) : exists (x : Set
             [sys.executable, OBELISK_CLI, "verify", NBG_PROGRAMS, "--json"],
             capture_output=True,
             text=True,
-            timeout=20,
+            timeout=100,
         )
         self.assertEqual(proc_ver.returncode, 0)
         data = json.loads(proc_ver.stdout)

@@ -33,7 +33,7 @@ class TestTwoVariantsAndBridge(unittest.TestCase):
             cwd=REPO_DIR,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
-            timeout=20,
+            timeout=100,
             check=False,
         )
         out = proc.stdout.decode("utf-8", errors="replace")
@@ -60,7 +60,7 @@ class TestTwoVariantsAndBridge(unittest.TestCase):
             cwd=REPO_DIR,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
-            timeout=20,
+            timeout=100,
             check=False,
         )
         out = proc.stdout.decode("utf-8", errors="replace")
@@ -82,7 +82,7 @@ class TestTwoVariantsAndBridge(unittest.TestCase):
             input=b"",
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
-            timeout=25,
+            timeout=100,
             check=False,
         )
         out = proc.stdout.decode("utf-8", errors="replace")

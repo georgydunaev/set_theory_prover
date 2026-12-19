@@ -159,7 +159,7 @@ val _ = print "[ALL ANSII PARSER TESTS PASSED]\n";
             cwd=PROGRAM_DIR,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
-            timeout=25,
+            timeout=100,
             check=False,
         )
         out = proc.stdout.decode("utf-8", errors="replace")

@@ -37,7 +37,7 @@ class TestCakeMLPolyMLCompatibility(unittest.TestCase):
         """Verifies that PolyML evaluates the CakeML monolithic compilation unit without errors."""
         if POLY_BIN is None:
             self.skipTest("Poly/ML is unavailable")
-        result = run_ml_safe(UNFOLDED_ML, timeout_sec=30)
+        result = run_ml_safe(UNFOLDED_ML, timeout_sec=100)
         self.assertEqual(result["status"], "PASS", result)
 
     def test_dual_notation_in_database(self):

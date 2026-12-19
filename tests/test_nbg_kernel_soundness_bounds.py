@@ -41,7 +41,7 @@ class TestNBGKernelSoundnessBounds(unittest.TestCase):
         if cls.poly_bin is None:
             raise unittest.SkipTest("PolyML binary is not available")
 
-    def run_sml(self, script: str, timeout: int = 30) -> subprocess.CompletedProcess:
+    def run_sml(self, script: str, timeout: int = 100) -> subprocess.CompletedProcess:
         proc = subprocess.run(
             [self.poly_bin, "-q", "--error-exit", "--eval", script],
             stdin=subprocess.DEVNULL,

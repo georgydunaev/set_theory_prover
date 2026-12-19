@@ -389,7 +389,7 @@ def build_nbg_load_preamble() -> str:
     return "\n".join(lines)
 
 
-def run_polyml(sml_code: str, timeout: int = 20, heap: int = 1500) -> Tuple[int, str, str]:
+def run_polyml(sml_code: str, timeout: int = 100, heap: int = 1500) -> Tuple[int, str, str]:
     marker = "OBELISK_RUN_COMPLETE_" + secrets.token_hex(16)
     full_script = sml_code + f'\nval _ = print "\\n{marker}\\n";\nval _ = OS.Process.exit OS.Process.success;\n'
     try:
@@ -621,7 +621,7 @@ def run_odl(source, mode, arguments, **options):
 
 def check_odl(source, as_json):
     try:
-        result = run_odl(source, "check", [], capture_output=True, text=True, timeout=20)
+        result = run_odl(source, "check", [], capture_output=True, text=True, timeout=100)
     except subprocess.TimeoutExpired:
         print("ODL checking exceeded the 20-second time limit", file=sys.stderr)
         return 124

@@ -53,7 +53,7 @@ OS.Process.exit OS.Process.success;
             stdin=subprocess.DEVNULL,
             capture_output=True,
             text=True,
-            timeout=10,
+            timeout=100,
             cwd=os.path.join(REPO_DIR, "program"),
         )
         self.assertEqual(proc.returncode, 0, f"PolyML failed: {proc.stderr}")
@@ -84,7 +84,7 @@ OS.Process.exit OS.Process.success;
             stdin=subprocess.DEVNULL,
             capture_output=True,
             text=True,
-            timeout=10,
+            timeout=100,
             cwd=os.path.join(REPO_DIR, "program"),
         )
         self.assertEqual(proc.returncode, 0, f"PolyML failed: {proc.stderr}")

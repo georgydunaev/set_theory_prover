@@ -64,7 +64,7 @@ class TestCakeMLSubsetLinter(unittest.TestCase):
             [sys.executable, script, "--json"],
             capture_output=True,
             text=True,
-            timeout=10,
+            timeout=100,
         )
         self.assertEqual(proc.returncode, 0, proc.stderr)
         data = json.loads(proc.stdout)

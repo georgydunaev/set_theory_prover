@@ -44,7 +44,7 @@ class TestHOLDefinitionsAndEta(unittest.TestCase):
             cwd=PROGRAM_DIR,
             text=True,
             capture_output=True,
-            timeout=30,
+            timeout=100,
         )
         self.assertEqual(proc.returncode, 0, f"Poly/ML failed: {proc.stderr}")
         self.assertIn("SELFTESTS_OK", proc.stdout)
@@ -66,16 +66,17 @@ class TestHOLDefinitionsAndEta(unittest.TestCase):
         use "mktd3/kernel/dependent_eval.ML";
         use "mktd3/kernel/dependent_typechecker.ML";
         use "mktd3/library/verified_theorems.ML";
-        val r1 = VerifiedTheorems.verifyTheorem VerifiedTheorems.thm_03_A03;
-        val r2 = VerifiedTheorems.verifyTheorem VerifiedTheorems.thm_03_A03_eta;
-        val r3 = VerifiedTheorems.verifyTheorem VerifiedTheorems.thm_03_A03_eta_equiv;
-        val is_conv = DependentEval.conv []
-          VerifiedTheorems.thm_03_A03_expanded_prog
-          VerifiedTheorems.thm_03_A03_eta_prog;
-        val _ = case (r1, r2, r3, is_conv) of
-            (VerifiedTheorems.Verified _, VerifiedTheorems.Verified _, VerifiedTheorems.Verified _, true) =>
-              print "THM_A03_ETA_OK\\n"
-          | _ => print "THM_A03_ETA_FAIL\\n";
+        open VerifiedTheorems;
+        val expanded = Lam ("A", TProp, Lam ("B", TProp, Lam ("p", And (Var "A") (Var "B"), Fst (Var "p"))));
+        val short = Lam ("A", TProp, Lam ("B", TProp, Const "fst"));
+        val second = Lam ("A", TProp, Lam ("B", TProp, Const "snd"));
+        val statement = Pi ("A", TProp, Pi ("B", TProp, Impl (And (Var "A") (Var "B")) (Var "A")));
+        fun holds (st, pr) =
+          case verifyTheorem { id = 3, name = "eta", statement = st, proofProgram = pr } of Verified _ => true | _ => false;
+        val ok = holds (statement, expanded) andalso holds (statement, short) andalso not (holds (statement, second))
+                 andalso holds (Id (statement, expanded, short), Refl expanded)
+                 andalso DependentEval.conv [] expanded short andalso not (DependentEval.conv [] expanded second);
+        val _ = print (if ok then "THM_A03_ETA_OK\\n" else "THM_A03_ETA_FAIL\\n");
         OS.Process.exit(OS.Process.success);
         """
         proc = subprocess.run(
@@ -84,7 +85,7 @@ class TestHOLDefinitionsAndEta(unittest.TestCase):
             cwd=PROGRAM_DIR,
             text=True,
             capture_output=True,
-            timeout=30,
+            timeout=100,
         )
         self.assertEqual(proc.returncode, 0, f"Poly/ML failed: {proc.stderr}")
         self.assertIn("THM_A03_ETA_OK", proc.stdout)

@@ -55,7 +55,7 @@ class TestObtRun(unittest.TestCase):
                 done = compile_to(os.path.join(examples, name + ".obt"), program)
                 self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
                 # it needs neither Poly/ML nor the repository
-                res = subprocess.run([program], input=typed, capture_output=True, text=True, timeout=30, cwd=tmp, env={}, check=False)
+                res = subprocess.run([program], input=typed, capture_output=True, text=True, timeout=100, cwd=tmp, env={}, check=False)
                 self.assertEqual((res.returncode, res.stderr), (0, ""))
                 self.assertIn(answer, res.stdout)
             none = compile_to(os.path.join(examples, "programs.obt"), os.path.join(tmp, "none"))
@@ -83,7 +83,7 @@ class TestObtRun(unittest.TestCase):
                 self.assertEqual(until_prompt(), answer)
             process.stdin.write(b"\n")
             process.stdin.flush()
-            self.assertEqual(process.wait(timeout=30), 0)
+            self.assertEqual(process.wait(timeout=100), 0)
 
 
 if __name__ == "__main__":

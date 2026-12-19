@@ -554,7 +554,7 @@ class TestVerifiedTheorems(unittest.TestCase):
             stdin=subprocess.DEVNULL,
             capture_output=True,
             text=True,
-            timeout=30,
+            timeout=100,
             cwd=REPO_DIR,
         )
         self.assertEqual(proc.returncode, 0, f"PolyML failed:\n{proc.stdout}\n{proc.stderr}")

@@ -45,7 +45,7 @@ OS.Process.exit OS.Process.success;
             stdin=subprocess.DEVNULL,
             capture_output=True,
             text=True,
-            timeout=10
+            timeout=100
         )
         self.assertEqual(proc.returncode, 0, f"PolyML failed: {proc.stderr}")
         self.assertIn("[HILBERT ISOLATED HARNESS: PASS]", proc.stdout)

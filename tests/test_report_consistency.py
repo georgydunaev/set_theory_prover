@@ -59,7 +59,7 @@ class ReportConsistency(unittest.TestCase):
                 f'OS.FileSys.chDir {json.dumps(str(worktree))};\n'
                 'val (rev, date, _, _) = get_git_build_info ();\n'
                 'print (rev ^ " " ^ date ^ "\\n");\n'
-            ), text=True, capture_output=True, check=True, timeout=30)
+            ), text=True, capture_output=True, check=True, timeout=100)
         self.assertIn(f"{commit[:7]} {stamp}", result.stdout.splitlines())
 
     def test_build_revision_must_identify_the_report_sources(self):

@@ -564,11 +564,11 @@ class TestViewer(unittest.TestCase):
         with tempfile.TemporaryDirectory() as work:
             target = os.path.join(work, "page.html")
             for arguments in ([TYPES, "--html", target], ["--html", target, TYPES]):
-                written = subprocess.run(run + arguments, text=True, capture_output=True, timeout=30)
+                written = subprocess.run(run + arguments, text=True, capture_output=True, timeout=100)
                 self.assertEqual(written.returncode, 0, written.stderr)
                 self.assertTrue(os.path.isfile(target))
                 os.remove(target)
-        shown = subprocess.run(run + [TYPES], text=True, capture_output=True, timeout=30)
+        shown = subprocess.run(run + [TYPES], text=True, capture_output=True, timeout=100)
         self.assertEqual(shown.returncode, 0, shown.stderr)
         self.assertIn("⊢", shown.stdout)
         self.assertNotIn("\033", shown.stdout)

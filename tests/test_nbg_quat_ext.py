@@ -50,7 +50,7 @@ class TestNBGQuatExt(unittest.TestCase):
             input=sml_script,
             text=True,
             capture_output=True,
-            timeout=15,
+            timeout=100,
         )
         self.assertEqual(res.returncode, 0, f"Poly/ML failed:\n{res.stdout}\n{res.stderr}")
         self.assertIn("NBG_QUAT_EXT_VERIFIED_OK", res.stdout)

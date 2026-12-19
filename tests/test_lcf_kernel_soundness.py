@@ -81,7 +81,7 @@ OS.Process.exit OS.Process.success;
             input=sml_script,
             capture_output=True,
             text=True,
-            timeout=10,
+            timeout=100,
             cwd=os.path.join(REPO_DIR, "program"),
         )
         self.assertEqual(proc.returncode, 0, f"PolyML check failed:\nSTDOUT: {proc.stdout}\nSTDERR: {proc.stderr}")

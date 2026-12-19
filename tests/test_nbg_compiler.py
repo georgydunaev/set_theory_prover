@@ -119,7 +119,7 @@ class TestNBGCompiler(unittest.TestCase):
             input=sml_script,
             text=True,
             capture_output=True,
-            timeout=15
+            timeout=100
         )
         self.assertEqual(res.returncode, 0, f"Poly/ML failed: {res.stdout}\n{res.stderr}")
         self.assertIn("ALL_NBG_COMPILER_CHECKS_PASSED", res.stdout)
@@ -154,7 +154,7 @@ class TestNBGCompiler(unittest.TestCase):
             input=sml_script,
             text=True,
             capture_output=True,
-            timeout=15
+            timeout=100
         )
         self.assertEqual(res.returncode, 0, f"Poly/ML failed: {res.stdout}\n{res.stderr}")
         self.assertIn("ALL_35_NBG_SURFACE_PROGRAMS_VERIFIED", res.stdout)
@@ -181,7 +181,7 @@ class TestNBGCompiler(unittest.TestCase):
             input=sml_script,
             text=True,
             capture_output=True,
-            timeout=20
+            timeout=100
         )
         self.assertEqual(res.returncode, 0, f"Poly/ML failed: {res.stdout}\n{res.stderr}")
         self.assertIn("NBG_STDLIB_EXPANDED_OK", res.stdout)

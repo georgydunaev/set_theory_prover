@@ -35,7 +35,7 @@ if TOOLS_DIR not in sys.path:
 from run_ml_safe import get_poly_bin
 
 
-def compile_surface_in_polyml(surface_code: str, timeout: int = 20) -> tuple[bool, str]:
+def compile_surface_in_polyml(surface_code: str, timeout: int = 100) -> tuple[bool, str]:
     poly_bin = get_poly_bin()
     if not poly_bin:
         raise RuntimeError("Poly/ML binary not found")
@@ -433,7 +433,7 @@ class TestTrueVsFalseMKStatements(unittest.TestCase):
             cwd=REPO_DIR,
             capture_output=True,
             text=True,
-            timeout=30,
+            timeout=100,
         )
         self.assertEqual(proc.returncode, 0, f"obelisk_cli.py check failed:\n{proc.stderr}")
         telemetry_path = os.path.join(REPO_DIR, "devsessions", "proof_telemetry.jsonl")

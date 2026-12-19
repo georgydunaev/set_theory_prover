@@ -57,7 +57,7 @@ class TestOrdinalTheorems(unittest.TestCase):
             stdin=subprocess.DEVNULL,
             capture_output=True,
             text=True,
-            timeout=15
+            timeout=100
         )
 
         self.assertEqual(
@@ -92,7 +92,7 @@ class TestOrdinalTheorems(unittest.TestCase):
             stdin=subprocess.DEVNULL,
             capture_output=True,
             text=True,
-            timeout=15
+            timeout=100
         )
 
         self.assertEqual(

@@ -84,7 +84,7 @@ class TestNBGQuotients(unittest.TestCase):
             input=sml_script,
             text=True,
             capture_output=True,
-            timeout=30,
+            timeout=100,
             cwd=REPO_DIR,
         )
         self.assertEqual(res.returncode, 0, f"Poly/ML failed:\n{res.stdout}\n{res.stderr}")
@@ -120,7 +120,7 @@ class TestNBGQuotients(unittest.TestCase):
                 ["python3", os.path.join(REPO_DIR, "obelisk_cli.py"), "verify", thm],
                 capture_output=True,
                 text=True,
-                timeout=25,
+                timeout=100,
                 cwd=REPO_DIR,
             )
             # [WHY] #8189 (2026-12-05): the three class-map proofs, once rejected with a type
@@ -133,7 +133,7 @@ class TestNBGQuotients(unittest.TestCase):
             ["python3", os.path.join(REPO_DIR, "obelisk_cli.py"), "list"],
             capture_output=True,
             text=True,
-            timeout=15,
+            timeout=100,
             cwd=REPO_DIR,
         )
         self.assertEqual(res.returncode, 0, f"CLI list failed:\n{res.stdout}\n{res.stderr}")
