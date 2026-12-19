@@ -27,7 +27,8 @@ def publish_texts(site):
     for folder, _, files in os.walk(target):
         for f in files:
             path = os.path.join(folder, f)
-            subprocess.run([sys.executable, os.path.join(REPO, "tools/view_obt.py"), path, "--html", path[:-4] + ".html"],
+            subprocess.run([sys.executable, os.path.join(REPO, "tools/view_obt.py"), path, "--html", path[:-4] + ".html",
+                            "--style", os.path.relpath(os.path.join(site, "css/site.css"), folder)],
                            check=True, stdout=subprocess.DEVNULL)
 
 

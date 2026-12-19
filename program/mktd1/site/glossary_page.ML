@@ -221,7 +221,8 @@ struct
       val heading = esc (part_title ^ " " ^ title)
       val head = "\n" ^ htMetaA [htAttr "charset" "utf-8"] ^ "\n" ^
                  htMetaA [htAttr "name" "viewport", htAttr "content" "width=device-width, initial-scale=1"] ^ "\n" ^
-                 htTitle heading ^ "\n" ^ htStyle style ^ "\n"
+                 htTitle heading ^ "\n" ^
+                 htLinkA [htAttr "rel" "stylesheet", htAttr "href" "../../css/site.css"] ^ "\n" ^ htStyle style ^ "\n"
       val main = "\n" ^ htPA [htAttr "class" "page-provenance"]
                    ("Generated from " ^ esc source_note ^ " by program/mktd1/site/glossary_page.ML.") ^ "\n" ^
                  htPA [htAttr "class" "index"] nav ^ "\n" ^

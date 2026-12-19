@@ -2,7 +2,7 @@
 """Show a theory file (.obt) with line numbers, colours and symbols, in the terminal or as an HTML page.
 
   ./obelisk view FILE.obt                    # terminal
-  ./obelisk view FILE.obt --html PAGE.html   # one page that needs no other file
+  ./obelisk view FILE.obt --html PAGE.html   # one page that needs no other file, unless --style HREF links a stylesheet
   options: --ascii (no symbols), --no-numbers, --color always|never
 
 [WHY] An .obt file is plain text. Line numbers, colours and symbols are not in
@@ -127,7 +127,7 @@ def terminal(lines, color, numbers):
     return "\n".join(out) + "\n"
 
 
-def page(lines, title, numbers):
+def page(lines, title, numbers, stylesheet=None):
     style = "\n".join(f".{role} {{ color: {c};{' font-weight: 700;' if bold else ''} }}" for role, (c, bold) in STYLE.items())
     width = len(str(len(lines)))
     rows = []
@@ -136,13 +136,14 @@ def page(lines, title, numbers):
         body = "".join(f'<span class="{role}">{html.escape(t)}</span>' if role else html.escape(t) for t, role in line)
         rows.append(f'<span id="L{n}">{number}{body}</span>')
     body = "\n".join(rows)
+    link = f'<link rel="stylesheet" href="{html.escape(stylesheet)}">\n' if stylesheet else ""
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)}</title>
-<style>
+{link}<style>
 body {{ margin: 0; padding: 1.5rem; background: {PAPER}; color: {TEXT}; }}
 h1 {{ font: 600 1.1rem system-ui, sans-serif; margin: 0 0 1rem; }}
 pre {{ margin: 0; overflow-x: auto; font: .9rem/1.5 ui-monospace, "DejaVu Sans Mono", Menlo, Consolas, monospace; }}
@@ -212,6 +213,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(prog="obelisk view", description="Show a theory file (.obt) with colours.")
     parser.add_argument("file")
     parser.add_argument("--html", metavar="PAGE", help="write an HTML page instead")
+    parser.add_argument("--style", metavar="HREF", help="with --html: link this stylesheet (the pages of the site link css/site.css)")
     parser.add_argument("--fragments", metavar="DIRECTORY", help="write the rules and the proofs as parts of HTML pages")
     parser.add_argument("--ascii", action="store_true", help="show Pi, fn, -> as they are written")
     parser.add_argument("--no-numbers", action="store_true", help="no line numbers")
@@ -232,7 +234,7 @@ def main(argv=None):
                 print("obelisk view: the page would overwrite the file", file=sys.stderr)
                 return 2
             with open(args.html, "w", encoding="utf-8") as f:
-                f.write(page(lines, os.path.basename(args.file), not args.no_numbers))
+                f.write(page(lines, os.path.basename(args.file), not args.no_numbers, args.style))
             print(f"wrote {args.html}")
         else:
             color = args.color == "always" or (

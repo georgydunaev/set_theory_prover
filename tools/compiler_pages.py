@@ -44,7 +44,8 @@ def main():
     for source, title, what in PROGRAMS:
         name = Path(source).stem
         shutil.copyfile(REPO / source, folder / f"{name}.obt")
-        subprocess.run([sys.executable, REPO / "tools/view_obt.py", folder / f"{name}.obt", "--html", folder / f"{name}.html"],
+        subprocess.run([sys.executable, REPO / "tools/view_obt.py", folder / f"{name}.obt", "--html", folder / f"{name}.html",
+                        "--style", "../css/site.css"],
                        check=True, stdout=subprocess.DEVNULL)
         rows.append(f'            <li>\n            <a class="obk-link" href="compiler/{name}.html" target="_top">{html.escape(title)}</a>'
                     f' (<a class="obk-link" href="compiler/{name}.obt" target="_top">.obt</a>): {html.escape(what)}\n            </li>')
