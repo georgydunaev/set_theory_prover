@@ -1,31 +1,19 @@
 GENERATED FILE - DO NOT EDIT BY HAND. Generator: tools/repetitions.py
 The repeated patterns of program/mktd3/theories/*.nbg (decision mktd3/no-repetition).
 
-Repeated patterns: 296
+Repeated patterns: 289
 (6 or more symbols, twice or more; the most text first)
 
-7 symbols, 16 occurrences: ((And ((In ((DOPair (SuccOrd v)) w)) f)) (Not (Id Class w n)))
-    in cardinals.nbg shrink_case, cardinals.nbg thm_omega_injection_shrinks (15)
-7 symbols, 16 occurrences: ((And ((In ((DOPair (SuccOrd v)) n)) f)) ((In ((DOPair EmptySet) w)) f))
-    in cardinals.nbg shrink_case, cardinals.nbg thm_omega_injection_shrinks (15)
 9 symbols, 10 occurrences: ((Exists Class) (fn (x : Class) => ((And ((In ((DOPair v) x)) f)) ((In ((DOPair x) w)) g))))
     in relations.nbg rel_comp, relations.nbg thm_dunaev_rel_comp_assoc_proj (5), cardinals.nbg thm_rel_comp_functional (2), cardinals.nbg thm_rel_comp_injective (2)
-13 symbols, 7 occurrences: ((Exists Class) (fn (y : Class) => ((And (Id Class p ((DOPair x) y))) ((And ((In x) (Dom F))) ((In y) ((ValOf F) x))))))
-    in families.nbg pigraph_unfolded, families.nbg thm_pigraph_pairs, families.nbg thm_pigraph_empty_domain, families.nbg thm_pigraph_intro (2), families.nbg thm_pigraph_ext (2)
 7 symbols, 12 occurrences: (fn (x : Class) => ((And ((In ((DOPair v) x)) f)) ((In ((DOPair x) w)) g)))
     in relations.nbg rel_comp, relations.nbg thm_dunaev_rel_comp_assoc_proj (6), cardinals.nbg thm_rel_comp_total, cardinals.nbg thm_rel_comp_functional (2), cardinals.nbg thm_rel_comp_injective (2)
-9 symbols, 9 occurrences: ((And (Id Class p ((DOPair x) y))) ((And ((In x) (Dom F))) ((In y) ((ValOf F) x))))
-    in families.nbg pigraph_unfolded, families.nbg thm_pigraph_pairs, families.nbg thm_pigraph_empty_domain, families.nbg thm_pigraph_intro (2), families.nbg thm_pigraph_ext (4)
 6 symbols, 13 occurrences: ((Exists Class) (fn (s : Class) => ((In ((DOPair x) s)) F)))
     in membership.nbg thm_family_value_eval (4), families.nbg pigraph_unfolded, families.nbg thm_pigraph_total, families.nbg thm_pigraph_intro (2), families.nbg thm_value_of_graph_pair (5)
 6 symbols, 13 occurrences: (Pi (y : Class) -> (Pi (_ : ((In y) x)) -> (Not ((In y) y))))
     in recursion.nbg thm_irreflexivity_from_well_founded_step (2), ordinals.nbg thm_no_class_in_itself, ordinals.nbg thm_no_two_cycle (3), ordinals.nbg thm_minimal_member (6), ordinals.nbg thm_least_ordinal
-17 symbols, 5 occurrences: ((Exists Class) (fn (x : Class) => ((Exists Class) (fn (y : Class) => ((And (Id Class p ((DOPair x) y))) ((And ((In x) (Dom F))) ((In y) ((ValOf F) x))))))))
-    in families.nbg pigraph_unfolded, families.nbg thm_pigraph_pairs, families.nbg thm_pigraph_empty_domain, families.nbg thm_pigraph_intro (2)
 13 symbols, 6 occurrences: ((And ((In x) A)) ((Exists Class) (fn (x1 : Class) => ((And ((In x1) B)) ((And (Id Class ((DOPair s) t) ((DOPair x) x1))) ((R x) x1))))))
     in cardinals.nbg thm_relation_graph_edge (6)
-21 symbols, 4 occurrences: (Pi (p : Class) -> (Pi (_ : ((In p) f)) -> ((Exists Class) (fn (x : Class) => ((Exists Class) (fn (y : Class) => ((And (Id Class p ((DOPair x) y))) ((And ((In x) (Dom F))) ((In y) ((ValOf F) x))))))))))
-    in families.nbg pigraph_unfolded, families.nbg thm_pigraph_pairs, families.nbg thm_pigraph_intro (2)
 9 symbols, 8 occurrences: ((Exists Class) (fn (x1 : Class) => ((And ((In x1) a%)) (Id Class p ((DOPair x) x1)))))
     in omega_and_on.nbg thm_on_card, class_predicates.nbg class_map_unfolded, class_predicates.nbg def_class_map, cardinals.nbg thm_card_less_eq_by_relation (5)
 7 symbols, 9 occurrences: (fn (x1 : Class) => ((And ((In x1) a%)) (Id Class p ((DOPair x) x1))))
@@ -370,8 +358,6 @@ Repeated patterns: 296
     in recursion.nbg thm_von_neumann_hierarchy_by_transfinite_recursion_step (2)
 10 symbols, 2 occurrences: (Pi (p1 : Prop) -> (Pi (p2 : Prop) -> (Pi (p3 : Prop) -> (Pi (_ : ((And ((And p1) p2)) p3)) -> ((And p1) p3)))))
     in logic_lemmas.nbg thm_and3_drop_middle, logic_lemmas.nbg thm_and3_drop_first
-10 symbols, 2 occurrences: ((And (Id Class ((DOPair a) b) ((DOPair x1) x))) ((And ((In x1) (Dom F))) ((In x) ((ValOf F) x1))))
-    in families.nbg thm_pigraph_value (2)
 10 symbols, 2 occurrences: ((typed ((And ((In omega) U)) (ClassPreuniverse U))) (fst ((typed ((And (ClassUniverse U)) (Set U))) h)))
     in class_predicates.nbg thm_universe_preuniverse, class_predicates.nbg thm_universe_has_omega
 10 symbols, 2 occurrences: (Pi (a : Class) -> (Pi (_ : ((In a) On)) -> (Pi (_ : (Pi (b : Class) -> (Pi (_ : ((In b) a)) -> (P b)))) -> (P a))))

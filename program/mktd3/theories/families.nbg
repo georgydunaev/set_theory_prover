@@ -3,12 +3,16 @@ use "logic_lemmas.nbg";
 
 section "The graph model of dependent products (PiGraph)";
 
+# p is the pair (x, y) with x in Dom F and y in F x.
+abbrevFm family_entry (F p x y : Class) := (And (Id Class p (DOPair x y)) (And (In x (Dom F)) (In y (ValOf F x))));
+abbrevFm some_family_entry (F p : Class) :=
+  (Exists Class (fn (x : Class) => (Exists Class (fn (y : Class) => (family_entry F p x y)))));
+
 # PiGraph F f, unfolded: f is a set of pairs (x, y) with x in Dom F and y in F x, total on Dom F, a function.
 abbrevFm pigraph_unfolded (F f : Class) :=
   (And (Set f)
     (And (Pi (p : Class) (_ : (In p f)) ->
-           (Exists Class (fn (x : Class) =>
-             (Exists Class (fn (y : Class) => (And (Id Class p (DOPair x y)) (And (In x (Dom F)) (In y (ValOf F x)))))))))
+           (some_family_entry F p))
       (And (Pi (x : Class) (_ : (In x (Dom F))) -> (Exists Class (fn (y : Class) => (In (DOPair x y) f))))
         (Func f))));
 
@@ -17,7 +21,7 @@ term theorem thm_pigraph_set :
   := (fn (F f : Class) (h : (In f (PiGraph F))) => (fst (typed (pigraph_unfolded F f) h)));
 
 term theorem thm_pigraph_pairs :
-  (Pi (F f : Class) (_ : (In f (PiGraph F))) -> (Pi (p : Class) (_ : (In p f)) -> (Exists Class (fn (x : Class) => (Exists Class (fn (y : Class) => (And (Id Class p (DOPair x y)) (And (In x (Dom F)) (In y (ValOf F x))))))))))
+  (Pi (F f : Class) (_ : (In f (PiGraph F))) -> (Pi (p : Class) (_ : (In p f)) -> (some_family_entry F p)))
   := (fn (F f : Class) (h : (In f (PiGraph F))) => (fst (snd (typed (pigraph_unfolded F f) h))));
 
 term theorem thm_pigraph_func :
@@ -50,10 +54,7 @@ term theorem thm_pigraph_empty_domain :
              (
                (fn (p : Class) (hp : (In p EmptySet)) =>
                  (false_elim
-                   (Exists Class
-                     (fn (x : Class) =>
-                       (Exists Class
-                         (fn (x1 : Class) => (And (Id Class p (DOPair x x1)) (And (In x (Dom F)) (In x1 (ValOf F x))))))))
+                   (some_family_entry F p)
                    (pst_empty_no_elements p hp))),
                (
                  (fn (x : Class) (hx : (In x (Dom F))) =>
@@ -68,9 +69,9 @@ term theorem thm_pigraph_set_func :
        ((thm_pigraph_set F f h), (thm_pigraph_func F f h)));
 
 term theorem thm_pigraph_intro :
-  (Pi (F f : Class) (_ : (Set f)) (_ : (Pi (p : Class) (_ : (In p f)) -> (Exists Class (fn (x : Class) => (Exists Class (fn (y : Class) => (And (Id Class p (DOPair x y)) (And (In x (Dom F)) (In y (ValOf F x)))))))))) (_ : (Pi (x : Class) (_ : (In x (Dom F))) -> (Exists Class (fn (y : Class) => (In (DOPair x y) f))))) (_ : (Func f)) ->
+  (Pi (F f : Class) (_ : (Set f)) (_ : (Pi (p : Class) (_ : (In p f)) -> (some_family_entry F p))) (_ : (Pi (x : Class) (_ : (In x (Dom F))) -> (Exists Class (fn (y : Class) => (In (DOPair x y) f))))) (_ : (Func f)) ->
     (In f (PiGraph F)))
-  := (fn (F f : Class) (hs : (Set f)) (hp : (Pi (p : Class) (_ : (In p f)) -> (Exists Class (fn (x : Class) => (Exists Class (fn (y : Class) => (And (Id Class p (DOPair x y)) (And (In x (Dom F)) (In y (ValOf F x)))))))))) (ht : (Pi (x : Class) (_ : (In x (Dom F))) -> (Exists Class (fn (y : Class) => (In (DOPair x y) f))))) (hf : (Func f)) =>
+  := (fn (F f : Class) (hs : (Set f)) (hp : (Pi (p : Class) (_ : (In p f)) -> (some_family_entry F p))) (ht : (Pi (x : Class) (_ : (In x (Dom F))) -> (Exists Class (fn (y : Class) => (In (DOPair x y) f))))) (hf : (Func f)) =>
        (hs, (hp, (ht, hf))));
 
 term theorem thm_value_of_graph_pair :
@@ -112,9 +113,9 @@ term theorem thm_pigraph_value :
   := (fn (F f a b : Class) (h : (In f (PiGraph F))) (hab : (In (DOPair a b) f)) =>
        ((thm_pigraph_pairs F f h) (DOPair a b) hab
          (And (In a (Dom F)) (In b (ValOf F a)))
-         (fn (x1 : Class) (e1 : (Exists Class (fn (x : Class) => (And (Id Class (DOPair a b) (DOPair x1 x)) (And (In x1 (Dom F)) (In x (ValOf F x1))))))) =>
+         (fn (x1 : Class) (e1 : (Exists Class (fn (x : Class) => (family_entry F (DOPair a b) x1 x)))) =>
            (e1 (And (In a (Dom F)) (In b (ValOf F a)))
-             (fn (y1 : Class) (e2 : (And (Id Class (DOPair a b) (DOPair x1 y1)) (And (In x1 (Dom F)) (In y1 (ValOf F x1))))) =>
+             (fn (y1 : Class) (e2 : (family_entry F (DOPair a b) x1 y1)) =>
                (
                  (transport Class (fn (w : Class) => (In w (Dom F))) x1 a
                    (eq_sym a x1 (fst (thm_dunaev_pair_injectivity a b x1 y1 (fst e2))))
@@ -146,9 +147,9 @@ term theorem thm_pigraph_ext :
            (
              (fn (hp : (In p f)) =>
                ((thm_pigraph_pairs F f hf) p hp (In p g)
-                 (fn (x : Class) (e1 : (Exists Class (fn (x1 : Class) => (And (Id Class p (DOPair x x1)) (And (In x (Dom F)) (In x1 (ValOf F x))))))) =>
+                 (fn (x : Class) (e1 : (Exists Class (fn (x1 : Class) => (family_entry F p x x1)))) =>
                    (e1 (In p g)
-                     (fn (y : Class) (e2 : (And (Id Class p (DOPair x y)) (And (In x (Dom F)) (In y (ValOf F x))))) =>
+                     (fn (y : Class) (e2 : (family_entry F p x y)) =>
                        (thm_pigraph_total F g x hg (fst (snd e2)) (In p g)
                          (fn (y2 : Class) (hy2 : (In (DOPair x y2) g)) =>
                            (transport Class (fn (w : Class) => (In w g)) (DOPair x y2) p
@@ -168,9 +169,9 @@ term theorem thm_pigraph_ext :
                              hy2)))))))),
              (fn (hp : (In p g)) =>
                ((thm_pigraph_pairs F g hg) p hp (In p f)
-                 (fn (x : Class) (e1 : (Exists Class (fn (x1 : Class) => (And (Id Class p (DOPair x x1)) (And (In x (Dom F)) (In x1 (ValOf F x))))))) =>
+                 (fn (x : Class) (e1 : (Exists Class (fn (x1 : Class) => (family_entry F p x x1)))) =>
                    (e1 (In p f)
-                     (fn (y : Class) (e2 : (And (Id Class p (DOPair x y)) (And (In x (Dom F)) (In y (ValOf F x))))) =>
+                     (fn (y : Class) (e2 : (family_entry F p x y)) =>
                        (thm_pigraph_total F f x hf (fst (snd e2)) (In p f)
                          (fn (y2 : Class) (hy2 : (In (DOPair x y2) f)) =>
                            (transport Class (fn (w : Class) => (In w f)) (DOPair x y2) p
