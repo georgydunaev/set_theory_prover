@@ -12,6 +12,8 @@
 
 \section{Leibniz as a theorem}\label{sec:eq}
 
+Equality of classes is defined by membership also in \cite[Chapter 4]{Mendelson}; extensions of first-order theories by definitions are treated in \cite[Section 4.6]{Shoenfield67}.
+
 In \MKTDone{} equality is not primitive. \code{def\_class\_eq} defines $A=B$ as
 $A\subseteq B\wedge B\subseteq A$, which is $A\doteq B$ by the definition of $\subseteq$, so it adds nothing. The
 theorem \code{thm\_left\_in\_sound}, $X=Y\to\forall z\,(z\in X\leftrightarrow z\in Y)$, follows from the definitions of $=$ and $\subseteq$. The
@@ -109,4 +111,5 @@ the proof of the theorem on constants in the sequent calculus: the constant is a
 
 The extension \code{axm\_class\_epsilon} is different: $\epsilon x.\varphi$ chooses among all classes, and not only among the elements of a set. The same paper explains why such an operator is a new assumption. Therefore it is listed as an extension and not among the definitions, and
 we do not claim that it is conservative.
+\bibliography{references}
 \end{document}

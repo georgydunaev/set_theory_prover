@@ -15,14 +15,14 @@ translate the first theory into the second, both with global choice and Tarski's
 
 In both theories every object is a class, and a \emph{set} is a class that is an element of some class.
 
-\paragraph{\MKT} is Morse--Kelley class theory with class terms: extensionality, comprehension for every formula, \emph{some set exists}, replacement, union, regularity, a choice operator for sets,
-and Tarski's axiom: every set is an element of a universe $u$ that is a set. A universe contains $\omega$, is transitive, contains the subclasses, the power sets and the pairs of its elements, and contains a subclass $b$ of $u$ iff there is no
+\paragraph{\MKT} is Morse--Kelley class theory \cite{Kelley,Morse65} with class terms: extensionality, comprehension for every formula, \emph{some set exists}, replacement, union, regularity, a choice operator for sets,
+and Tarski's axiom \cite{Tarski38}: every set is an element of a universe $u$ that is a set. A universe contains $\omega$, is transitive, contains the subclasses, the power sets and the pairs of its elements, and contains a subclass $b$ of $u$ iff there is no
 injection of $u$ into $b$.
 
 \paragraph{\NBG} has, in this paper, function symbols for unordered pairs, the membership relation, intersection, complement, domain, product by $V$, two permutations of triples,
 image, union, power class, $\omega$, choice, and the least universe that contains a given set, with one axiom for each that says which sets are its members. Its other axioms are extensionality, regularity, pairing, power set, union, replacement, infinity
 (\emph{$\omega$ is a set}), choice and Tarski's axiom. There are no class terms and no schema of comprehension. Comprehension for formulas that quantify over sets only is a theorem about
-this theory (G\"odel, Bernays); it is not used here. Both theories use Kuratowski's pairs.
+this theory (Bernays \cite{Bernays37}, G\"odel \cite{Godel40}); it is not used here. Both theories use Kuratowski's pairs \cite{Kuratowski21}.
 
 \section{The translation}
 
@@ -61,6 +61,7 @@ For the last claim, the other axioms of \MKT{} have a model with one class and n
 
 There is no translation of this kind in the other direction, since \MKT{} has comprehension for formulas
 with class quantifiers. It is a known result, not proved here, that Morse--Kelley theory proves the consistency
-of \NBG{}: it can define truth for formulas about sets. The argument
+of \NBG{}: it can define truth for formulas about sets (Mostowski \cite{Mostowski50}). The argument
 does not change when both theories have Tarski's axiom. So, if \MKT{} is consistent, it is stronger than \NBG{}.
+\bibliography{references}
 \end{document}

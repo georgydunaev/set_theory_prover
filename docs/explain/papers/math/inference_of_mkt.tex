@@ -16,6 +16,8 @@ definition. It follows that \MKT{} proves the consistency of Morse--Kelley theor
 
 \section{The theory}\label{sec:theory}
 
+Morse--Kelley class theory is from \cite{Kelley,Morse65}, Tarski's axiom from \cite{Tarski38}, and the coding of formulas and derivations is an idea of G\"odel \cite{Godel31}.
+
 \MKT{} has one sort, classes. Its terms are variables, class terms $\{x\mid\varphi\}$ and $\varepsilon(t)$; its formulas are built from $\bot$, $s\in t$,
 $s=t$ with $\to$ and $\forall$. $\ab{Set}(x)$ is $\exists y\,(x\in y)$, $\forall_S$ and $\exists_S$ quantify over sets, and
 $\pair xy=\{\{x\},\{x,y\}\}$. The axioms of class theory are \code{extensionality}, \code{comprehension\_elim} $\forall x\,(x\in\{y\mid \varphi(y)\}\to\varphi(x))$,
@@ -186,7 +188,7 @@ $\dot\forall x_n.\,b\in Q$. By induction $\ab{Prov}(G\cup\{a\})\subseteq Q$.
 
 \section{Truth in a set universe}
 
-A truth definition for \emph{all} classes cannot exist in \MKT{} (Tarski). For the subclasses of a \emph{set} it does, since they form a set. Let $u$ be a set with $\ab{ClassUniverse}(u)$ and $M=\Pow u$, also a set. Note $u\subseteq M$ because $u$ is transitive. The elements of $M$ play the role of classes and those of $u$ the role of sets.
+A truth definition for \emph{all} classes cannot exist in \MKT{} (Tarski \cite{Tarski36}). For the subclasses of a \emph{set} it does, since they form a set. Let $u$ be a set with $\ab{ClassUniverse}(u)$ and $M=\Pow u$, also a set. Note $u\subseteq M$ because $u$ is transitive. The elements of $M$ play the role of classes and those of $u$ the role of sets.
 
 For $s,b\in M^\omega$ ($s$ for names, $b$ for indices) and $m\in M$ let $m{::}b$ be the sequence with $(m{::}b)(0)=m$ and $(m{::}b)(i+1)=b(i)$. By Lemma~\ref{lem:rec} define for $e\in\ab{Exp}$ the function $\ab{Val}_e$ on $M^\omega\times M^\omega$ (a set):
 \begin{gather*}
@@ -275,7 +277,7 @@ $\MKT\proves\ab{Con}_{\mathrm{MK}}$.
 If \textup{MK} is consistent, it does not prove \code{tarski}.
 \end{corollary}
 \begin{proof}
-If it did, it would prove all theorems of \MKT, in particular $\ab{Con}_{\mathrm{MK}}$. This contradicts the second incompleteness theorem of G\"odel for \textup{MK}, which we use as a known theorem.
+If it did, it would prove all theorems of \MKT, in particular $\ab{Con}_{\mathrm{MK}}$. This contradicts the second incompleteness theorem of G\"odel \cite{Godel31} for \textup{MK}, which we use as a known theorem.
 \end{proof}
 
 \section{What about the consistency of MKT itself?}
@@ -289,10 +291,11 @@ After Theorem~\ref{thm:sound} it remains to show that \code{tarski} holds in $M=
 So $\ab{Injects}(v,c)$ has the same truth value in $M$, and \emph{tight} holds.
 \end{proof}
 
-So the existence of one more universe, which is a limit of universes, proves the consistency of \MKT. By the second incompleteness theorem \MKT{}, if consistent, does not prove $\ab{Con}$, and hence not the existence of such a $u$. To prove this theorem \emph{here} one needs, besides Theorem~\ref{thm:d1} and Theorem~\ref{thm:ded}(1), the third derivability condition
+So the existence of one more universe, which is a limit of universes, proves the consistency of \MKT. By the second incompleteness theorem \MKT{}, if consistent, does not prove $\ab{Con}$, and hence not the existence of such a $u$. To prove this theorem \emph{here} one needs, besides Theorem~\ref{thm:d1} and Theorem~\ref{thm:ded}(1), the third derivability condition (the conditions in this form are from \cite{Lob55})
 \[
 \MKT\proves\ulcorner\varphi\urcorner\in\ab{Prov}\to\ulcorner\,\ulcorner\varphi\urcorner\in\ab{Prov}\,\urcorner\in\ab{Prov},
 \]
 the formalisation of Theorem~\ref{thm:d1} inside \MKT. We do not prove it in this paper, and we use G\"odel's theorem only as cited.
 
+\bibliography{references}
 \end{document}

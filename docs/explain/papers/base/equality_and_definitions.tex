@@ -66,7 +66,7 @@ apart from those of $\theta$.
 \end{proof}
 
 By the same argument $\BASE^s$ is closed under substitution of terms for names. It proves the usual
-facts of classical first-order logic: its logical axioms and rules are a complete Hilbert system, and
+facts of classical first-order logic: its logical axioms and rules are a complete Hilbert system \cite[Chapter 2]{Mendelson}, and
 the deduction theorem holds if \textsc{gen} is not applied to a name of the hypothesis. Below we
 reason in natural language inside such a calculus.
 
@@ -234,7 +234,7 @@ The axioms of $\BASE^s$ are true in $M$ under these values: the logical ones bec
 Therefore, if $\BASE\proves\chi$, then $\chi$ and $\chi^\circ$ are true in all such $M$, and by completeness $\BASE^\exists\proves\chi^\circ$. If $\chi$ is in $L_0$, then $\chi^\circ$ is logically equivalent to $\chi$.
 \end{proof}
 
-So \BASE{} with its terms that bind variables is not stronger than an ordinary first-order theory with the schema ``there is a class of all sets with $\varphi$''. Such a theory is the usual formulation of Morse--Kelley class theory.
+So \BASE{} with its terms that bind variables is not stronger than an ordinary first-order theory with the schema ``there is a class of all sets with $\varphi$''. Such a theory is the usual formulation of Morse--Kelley class theory \cite{Kelley,Morse65}.
 
 \section{Constants, choice and the existence of a set}
 
@@ -245,4 +245,5 @@ The facts about pairs that the proof uses are checked by the kernel, in \sourcef
 
 \paragraph{Some set exists.} The axiom \code{set\_exists}, $\exists x.\,\ab{Set}(x)$, is not a consequence of the other axioms of \BASE: they hold in the structure with one class $e$ and $e\notin e$, also with metavariables, which range there over all relations on $\{e\}$. With \code{set\_exists}, \code{tarski} gives a universe, $\omega$ is an element of it, and so $\omega$ is a set.
 This is \raw{omega_is_set} in the same file.
+\bibliography{references}
 \end{document}

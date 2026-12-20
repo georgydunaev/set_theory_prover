@@ -24,7 +24,7 @@ paper.
 
 \section{The theory and its cardinals}
 
-The theory is Morse--Kelley class theory
+The theory is Morse--Kelley class theory \cite{Kelley,Morse65}
 with global choice; Tarski's axiom is used only in Section~\ref{sec:univ}.
 As in \sitelink{papers/math/ordinal_arithmetic.pdf}{\emph{Ordinal Arithmetic}} (cited as [OA]), a set is a
 class that is an element; $\alpha<\beta$ is $\alpha\in\beta$ and $\alpha\le\beta$ is
@@ -223,6 +223,8 @@ class $\classof{\kappa\in\Cn}{\varphi(\kappa)}$.
 
 \section{Sum, product and power}
 
+The theorem $\kappa\otimes\kappa=\kappa$ is due to Hessenberg \cite{Hessenberg06}; a textbook treatment of this section and the next one is \cite[Chapters 3 and 5]{Jech}.
+
 \begin{definition}
 $\kappa\oplus\mu=|(\set0\times\kappa)\cup(\set1\times\mu)|$, $\kappa\otimes\mu=|\kappa\times\mu|$, and
 $\kappa^\mu=|{}^\mu\kappa|$, where ${}^\mu\kappa$ is the set of all functions from $\mu$ to $\kappa$.
@@ -304,6 +306,8 @@ $\kappa\leq2^\kappa$.
 
 \section{K\"onig's inequality, cofinality, Hausdorff's formula}
 
+The two theorems are from \cite{Konig05} and \cite{Hausdorff04}.
+
 \begin{theorem}[K\"onig]\label{thm:koenig}
 Let $I$ be a set and $\kappa_i<\mu_i$ for $i\in I$. Then
 $\bigl|\bigcup_{i\in I}\set i\times\kappa_i\bigr|<\bigl|\prod_{i\in I}\mu_i\bigr|$.
@@ -365,10 +369,10 @@ subsets, power sets and pairs of its elements, and that is \emph{tight}:
 \[
 \forall B\subseteq U\ (B\sinj U\leftrightarrow B\in U).
 \]
-A \emph{universe} is a class universe that is a set. Tarski's axiom says that every set is an element of
+A \emph{universe} is a class universe that is a set. Tarski's axiom \cite{Tarski38} says that every set is an element of
 a universe. Nothing in the definition mentions regular cardinals or closure under unions. A cardinal
 $\kappa$ is \emph{strongly inaccessible} if $\kappa>\omega$, $\kappa$ is regular, and $2^\lambda<\kappa$ for
-every $\lambda<\kappa$.
+every $\lambda<\kappa$. That the stages at such cardinals are models of set theory goes back to Zermelo \cite{Zermelo30}.
 
 \begin{theorem}\label{thm:univ}
 Let $U$ be a universe and $\kappa=U\cap\On$. Then $\kappa=|U|$, and $\kappa$ is strongly inaccessible.
@@ -437,4 +441,5 @@ Conversely, a set $x$ is in some $V_\alpha$, and so in the universe $V_\kappa$ f
 inaccessible $\kappa>\alpha$.
 \end{proof}
 
+\bibliography{references}
 \end{document}

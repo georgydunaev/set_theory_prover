@@ -33,7 +33,7 @@ $\{\emptyset,\{\emptyset\}\}$ onto $\{a,b\}$, which is a set by \code{replacemen
 
 \section{A coded first-order logic}
 
-The file \sourcefile{program/base/base_inference.ML}{program/base/base\_inference.ML} codes classical first-order logic with equality and one relation $\in$, without class terms, choice terms and function symbols. The axioms are Tarski's substitution-free ones, so no substitution has to be coded, and variables are elements of $\omega$ instead of indices.
+The file \sourcefile{program/base/base_inference.ML}{program/base/base\_inference.ML} codes classical first-order logic with equality and one relation $\in$, without class terms, choice terms and function symbols. The axioms are Tarski's substitution-free ones \cite{Tarski65}, so no substitution has to be coded, and variables are elements of $\omega$ instead of indices.
 For every class $t$ of axioms, $\ab{Prov}(t)$ is again a least class closed under \textsc{mp} and \textsc{gen}. The kernel of \BASE{} accepts about it:
 \begin{itemize}[nosep]
 \item \kernelthm{provable_induction} and \kernelthm{provable_is_formula}: induction on derivations, and only formulas are provable;
@@ -48,5 +48,6 @@ These correspond to parts of the deduction theorem of \sitelink{papers/math/infe
 \paragraph{On paper only.} That paper codes the whole language of class theory with Tarski's axiom, substitution, the class $\ab{Prov}$ of provable formulas, truth in a universe, and the consistency of \MK. \BASE{} proves all of this, by Lemma~``Schematic form'' of \sitelink{papers/base/equality_and_definitions.pdf}{\emph{Equality, Class Terms and Constants in BASE}}, but the repository has no kernel derivation of any of it.
 The next steps for the kernel are, in the order of that paper: the codes and their uniqueness, recursion, and the class $\ab{Prov}$ with the deduction theorem.
 
-\paragraph{\NBG.} The paper \sitelink{papers/math/nbg_inside_mk.pdf}{\emph{NBG inside Morse--Kelley Class Theory}} translates \NBG{} with Tarski's axiom into the class theory that \BASE{} formalises. This is proved on paper.
+\paragraph{\NBG.} The paper \sitelink{papers/math/nbg_inside_mk.pdf}{\emph{NBG inside Morse--Kelley Class Theory}} translates \NBG{} with Tarski's axiom \cite{Tarski38} into the class theory that \BASE{} formalises. This is proved on paper.
+\bibliography{references}
 \end{document}

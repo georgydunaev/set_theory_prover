@@ -2,7 +2,7 @@
 """Copy the built papers to the site and generate the index page of its papers/ directory.
 
   python3 tools/papers_index.py <docs/explain/papers> <site>/papers      (called by build_models.sh --papers)
-  python3 tools/papers_index.py --check [<docs/explain/papers>]          (report papers that name another system)
+  python3 tools/papers_index.py --check [<docs/explain/papers>]          (report papers that name another system or cite nothing)
 
 A paper is docs/explain/papers/<part>/<name>.tex, published as papers/<part>/<name>.pdf; the parts are those
 of tools/site_sections.py. Title and summary of a paper are its \\title{...} and \\papersummary{...},
@@ -60,7 +60,10 @@ def check(src):
     for part, name, systems in bad:
         if systems:
             print(f"papers: {part}/{name}.tex names {', '.join(TITLE[s] for s in systems)}")
-    return sum(1 for *_, s in bad if s)
+    silent = [f"{p}/{n}" for p, n, t in papers(src) if "\\cite" not in t or "\\bibliography{references}" not in t]
+    for paper in silent:
+        print(f"papers: {paper}.tex has no list of references")
+    return sum(1 for *_, s in bad if s) + len(silent)
 
 
 def textbook_card(formalised, key, title, author, edition, url):

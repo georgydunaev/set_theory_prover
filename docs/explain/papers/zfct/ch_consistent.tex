@@ -150,7 +150,7 @@ There is a finite conjunction $\theta$ of theorems of ZF, which implies that the
 $L_\alpha\in M$ and $(L_\alpha)^M=L_\alpha$.
 \end{theorem}
 
-The proof is in \cite[Chapter VI]{Kunen} and \cite[Chapter 13]{Jech}. Its idea: $\Def$ and $\alpha\mapsto L_\alpha$ are defined by recursion, on $\omega$ and on
+The proof is in \cite[Chapter VI]{Kunen80} and \cite[Chapter 13]{Jech}. Its idea: $\Def$ and $\alpha\mapsto L_\alpha$ are defined by recursion, on $\omega$ and on
 $\On$, from functions with bounded definitions. Values of such a recursion are witnessed by a set, the initial segment of the function up to the argument. ``$f$ is such an initial segment'' is
 absolute, and $\theta$ says that the segments exist. This is the one step of the proof that is cited and not shown here.
 
@@ -300,9 +300,5 @@ $u$, with $v\forces\check s\in S$. Extend $v$ by a letter with the value $s$. Le
 
 Build and check: \code{cd formal/lean \&\& lake build}. Not formalised: the same statement for ZFCT, with \emph{tarski}.
 
-\begin{thebibliography}{9}
-\bibitem{Godel40} K.~G\"odel, \emph{The Consistency of the Continuum Hypothesis}, Annals of Mathematics Studies 3, Princeton University Press, 1940.
-\bibitem{Jech} T.~Jech, \emph{Set Theory}, third millennium edition, Springer, 2003.
-\bibitem{Kunen} K.~Kunen, \emph{Set Theory. An Introduction to Independence Proofs}, North-Holland, 1980.
-\end{thebibliography}
+\bibliography{references}
 \end{document}

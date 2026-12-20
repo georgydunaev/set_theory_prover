@@ -11,6 +11,8 @@
 %     \title{...}
 %     \papersummary{one sentence, plain text: the index page of the site shows it}
 %     \begin{document}\sloppy\maketitle \begin{abstract}...\end{abstract} ...
+% and ends with \bibliography{references} \end{document}. The sources are in references.bib, one entry for all
+% papers; a result or a theory of somebody else is cited with \cite{key} where the text names it.
 % Author, date and commit stamp are set here. \title and \papersummary each stay on one source line,
 % because the index of the site's papers/ directory is generated from them.
 %
@@ -36,6 +38,8 @@
 \usepackage{amsmath,amssymb,amsthm,stmaryrd,booktabs,enumitem,array}
 \usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
 
+\bibliographystyle{plain}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:\detokenize{#1}}}
 \newcommand{\sitelink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
 \newcommand{\sourcefile}[2]{\code{#2}}
 \newcommand{\code}[1]{\texttt{#1}}

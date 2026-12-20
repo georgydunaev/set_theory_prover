@@ -14,6 +14,8 @@ In \NBGT{} only finitely many operations on classes are given, and quantifiers o
 
 \section{Which classes exist}
 
+That finitely many operations suffice is due to von Neumann, Bernays and G\"odel \cite{Neumann25,Bernays37,Godel40}.
+
 \NBGT{} has no class term for a formula. A class is built from the basic operations, and only formulas that quantify over sets define one. So the theorems of \sitelink{papers/math/basic_theorems.pdf}{\emph{Four Basic Theorems of Class Theory}} hold, and their proofs stay valid, since the classes used there are defined by such formulas.
 
 \paragraph{A proper class.} The library proves that the universal class is not a set, by regularity: \libthm{NBGT}{universal_class_is_proper}. Here this is shorter than Russell's argument. Russell's class does exist in
@@ -38,5 +40,6 @@ formulas. Nothing of this has been formalised in \NBGT{}.
 
 \section{Morse--Kelley theory}
 
-\NBGT{} formalises \NBG{} with global choice and Tarski's axiom. \sitelink{papers/math/nbg_inside_mk.pdf}{\emph{NBG inside Morse--Kelley Class Theory}} translates this theory into Morse--Kelley theory and explains why there is no translation back.
+\NBGT{} formalises \NBG{} with global choice and Tarski's axiom \cite{Tarski38}; Morse--Kelley theory is in \cite{Kelley,Morse65}. \sitelink{papers/math/nbg_inside_mk.pdf}{\emph{NBG inside Morse--Kelley Class Theory}} translates this theory into Morse--Kelley theory and explains why there is no translation back.
+\bibliography{references}
 \end{document}

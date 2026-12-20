@@ -14,6 +14,8 @@ and the unfolding of defined constants in a type theory. The proofs are on paper
 
 \section{Theories and their extensions}
 
+For first-order theories the subject is classical: extensions by definitions are treated in \cite[Section 4.6]{Shoenfield67}. Here the definitions may also bind variables, and the axioms may be schemas in which the new symbols occur.
+
 A \emph{language} $L$ has the expressions built from names, $\bot$, $\to$, $\forall$, $\in$, $=$, and possibly class terms $\{x\mid\varphi\}$, with any
 further function and predicate symbols. Axioms may contain \emph{metavariables} $F$ with arguments, as the two axioms of comprehension, \code{comprehension\_elim} $\forall x\,(x\in\{y\mid F(y)\}\to F(x))$ and \code{comprehension\_intro} $\forall_S x\,(F(x)\to x\in\{y\mid F(y)\})$. Together they give \code{comprehension}: $\forall x\,(x\in\{y\mid F(y)\}\leftrightarrow\ab{Set}(x)\wedge F(x))$. The theory $T=(L,A)$ proves the formulas without metavariables that are derivable by \textsc{mp} and \textsc{gen} from the instances
 $\alpha\theta$, where $\alpha\in A$ or $\alpha$ is an axiom of logic with equality, and $\theta$ puts terms of $L$ for the names and formulas of $L$ for the metavariables. If $L$ has class terms, we assume that $A$ contains the two axioms of comprehension and \code{extensionality}. Examples are \NBG{} (no class terms, and in a finite axiomatisation no metavariables in $A$) and \MK{} with class terms.
@@ -179,4 +181,5 @@ parameters. A parameter of $b$ that receives an argument is not a subterm of the
 So unfolding alone does not respect the first restriction, when a definition with several parameters is applied to some of them
 and the result is the argument of a symbol. The refused term and the accepted one are convertible, and the theorem above
 holds for both in \MKTDthree{}. We do not prove that contracting the new $\beta$-redexes is always enough.
+\bibliography{references}
 \end{document}

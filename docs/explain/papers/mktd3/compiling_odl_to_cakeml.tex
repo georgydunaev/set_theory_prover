@@ -134,6 +134,8 @@ have the same meaning.
 
 \section{Erasure}
 
+Program extraction that removes types and proofs is known from Coq \cite{Letouzey03}.
+
 The intermediate language has the types $\tau::=\nat\mid\tau\lst\mid\tau\to\tau'\mid\tau\times\tau'$, and the terms of
 Definition~\ref{def:source} without $\mathsf{refl}$ and transport. Here the meaning $\den\tau$ of a type is a set that depends
 on nothing: $\den{\tau\to\tau'}$ is the set of all functions, and so on.
@@ -343,9 +345,9 @@ CakeML code has been compiled and run & no: there is no CakeML compiler in the w
 \end{tabular}
 \end{center}
 
-\paragraph{Why CakeML.} The CakeML project has a compiler from its source language to machine code that is verified in the
+\paragraph{Why CakeML.} The CakeML project \cite{CakeML14,CakeML19} has a compiler from its source language to machine code that is verified in the
 proof assistant HOL4 with respect to a formal semantics of the source. So a proof about the
-translation to CakeML could be joined to a proof about the machine code. For Standard ML with Poly/ML this last part has to
+translation to CakeML could be joined to a proof about the machine code. For Standard ML \cite{SML97} with Poly/ML this last part has to
 be trusted. To join them, Theorem~\ref{thm:main} would have to be stated with the semantics of CakeML, and
 formalised.
 
@@ -353,4 +355,5 @@ formalised.
 output takes from \raw{IntInf}. Generated functions assume that arguments are not negative: on a
 negative integer the recursion would not reach $0$. The generated main program checks its input, but another caller has to do
 this itself. The theorem does not speak about memory: recursion to depth $n$ needs a stack of this depth.
+\bibliography{references}
 \end{document}

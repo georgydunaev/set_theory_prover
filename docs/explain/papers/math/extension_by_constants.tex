@@ -16,6 +16,8 @@ that a choice operator for sets is worth exactly one class constant, and that a 
 
 \section{The theorem}
 
+For first-order theories with fixed axioms the theorem is classical; \cite[Section 4.5]{Shoenfield67} treats the more general case of a new function symbol.
+
 We use a Hilbert calculus for classical first-order logic with equality: theorems without hypotheses, the logical axioms \code{weakening},
 \code{frege}, \code{double\_negation}, \code{instantiation} $(\forall x\,\varphi)\to\varphi[t/x]$, \code{quantified\_implication}
 $(\forall x(\varphi\to\psi))\to(\varphi\to\forall x\,\psi)$ for $x$ not free in $\varphi$, \code{refl} and \code{leibniz}, and the rules \textsc{mp}
@@ -73,7 +75,7 @@ The transformation is elementary: the new derivation is longer than the old one 
 
 \section{Existence is needed: the axiom that there is a set}\label{sec:noset}
 
-Let \MKT{} be Morse--Kelley class theory with global choice and Tarski's axiom, in the language with $\in$, $=$, class terms $\{x\mid\varphi\}$ and a term $\varepsilon(t)$. Its axioms are
+Let \MKT{} be Morse--Kelley class theory \cite{Kelley,Morse65} with global choice and Tarski's axiom \cite{Tarski38}, in the language with $\in$, $=$, class terms $\{x\mid\varphi\}$ and a term $\varepsilon(t)$. Its axioms are
 \code{extensionality}, the two schemas of comprehension (\code{comprehension\_elim} $\forall x\,(x\in\{y\mid\varphi(y)\}\to\varphi(x))$ and \code{comprehension\_intro} $\forall_S x\,(\varphi(x)\to x\in\{y\mid\varphi(y)\})$, where $\forall_S$ quantifies over sets),
 \code{set\_exists} $\exists x.\,\ab{Set}(x)$, \code{replacement}, \code{union}, \code{regularity}, \code{global\_choice} $\forall_S x.\,((\exists y.\,y\in x)\to\varepsilon(x)\in x)$, and \code{tarski}: every set is an element of a universe $u$ that is a set. The definition of a universe contains $\omega\in u$.
 
@@ -153,5 +155,6 @@ $\forall_S x\,\exists Y\,\varphi(x,Y)$ and the function symbol $f$, comprehensio
 \forall_S x\,\exists Y\,\varphi(x,Y)\;\to\;\exists Z\,\forall_S x\,\varphi(x,\{z\mid\pair xz\in Z\}),
 \]
 the \emph{axiom of choice for classes}. It is known that Morse--Kelley class theory with global choice does not prove it, if an inaccessible cardinal is consistent
-(V.~Gitman, J.~D.~Hamkins, T.~Johnstone, \emph{Kelley--Morse set theory and choice principles for classes}); we use this only as a remark. So an operator that chooses among all classes is a new assumption and not a definition.
+\cite{GitmanHamkinsJohnstone26}; we use this only as a remark. So an operator that chooses among all classes is a new assumption and not a definition.
+\bibliography{references}
 \end{document}

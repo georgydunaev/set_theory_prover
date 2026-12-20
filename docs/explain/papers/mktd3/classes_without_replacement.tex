@@ -28,6 +28,8 @@ classes, and whose proof is the recursor of the type.
 
 \section{What the axioms about classes do not give}
 
+The limitation of size in the theorem below is the axiom of von Neumann \cite{Neumann25}: a class is proper iff $V$ injects into it. Stages of the cumulative hierarchy as models were studied by Zermelo \cite{Zermelo30}.
+
 Let $A_3$ be the theory with classes whose axioms are comprehension for all formulas and the statements that \MKTDthree{}
 postulates about classes: extensionality, a subclass of a set is a set, power sets, regularity, $\omega$ is
 a set, pairs, unions, Tarski's axiom, global choice. Replacement is not in the list.
@@ -36,7 +38,7 @@ a set, pairs, unions, Tarski's axiom, global choice. Replacement is not in the l
 $A_3$ has a model in which replacement fails, and so does von Neumann's limitation of size.
 \end{theorem}
 \begin{proof}
-We work in Morse--Kelley class theory with Tarski's axiom. By Tarski's axiom there are strongly inaccessible cardinals above every ordinal. Let
+We work in Morse--Kelley class theory \cite{Kelley,Morse65} with Tarski's axiom \cite{Tarski38}. By Tarski's axiom there are strongly inaccessible cardinals above every ordinal. Let
 $\kappa_0<\kappa_1<\dots$ be the first $\omega$ of them and $\lambda=\sup_n\kappa_n$. The model $M$ has as
 classes the elements of $\Pow(V_\lambda)$, with the true membership. Its sets, the classes that are elements of
 classes, are the elements of $V_\lambda$.
@@ -74,4 +76,5 @@ The proof of transfinite recursion on all ordinals in \sitelink{papers/math/ordi
 images of elements of this universe inside it, where tightness provides it. This is the natural way to
 the same operations here. Which of them the library contains is shown by the generated pages, not by this paper. Theorems about
 all ordinals and cardinals are not claimed.
+\bibliography{references}
 \end{document}

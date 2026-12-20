@@ -19,7 +19,9 @@ of the proofs. The proofs are complete and on paper.
 
 \section{The theory}\label{sec:theory}
 
-Every statement of this paper is a statement of Morse--Kelley class theory. A \emph{class} is any object; a \emph{set} is a class that
+The arithmetic of ordinals and the normal form are due to Cantor \cite{Cantor97}, the justification of definitions by transfinite recursion to von Neumann \cite{Neumann28}. A textbook treatment in set theory is \cite[Chapter 2]{Jech}. Here the theory is a class theory.
+
+Every statement of this paper is a statement of Morse--Kelley class theory \cite{Kelley,Morse65}. A \emph{class} is any object; a \emph{set} is a class that
 is an element of a class; $V$ is the class of all sets. We use extensionality, class comprehension
 $\classof{x}{\varphi}$ (the class of the \emph{sets} $x$ with $\varphi$), pairing, union, infinity,
 regularity, and replacement: \emph{if $F$ is a class function and $a$ is a set, then the image
@@ -490,7 +492,7 @@ written with $0$, $\omega$, sums and powers only.
 \section{Arithmetic inside a universe}\label{sec:universe}
 
 Write $A\preccurlyeq B$ if there is an injective class function from $A$ to $B$. A \emph{class universe} is a class $U$ with $\omega\in U$ that is transitive, closed
-under subsets, power sets and pairs of its elements, and \emph{tight}: a class $B\subseteq U$ is an element of $U$ iff not $U\preccurlyeq B$. Tarski's axiom
+under subsets, power sets and pairs of its elements, and \emph{tight}: a class $B\subseteq U$ is an element of $U$ iff not $U\preccurlyeq B$. Tarski's axiom \cite{Tarski38}
 says that every set is an element of a universe that is a set.
 
 \begin{lemma}[Closure of universes]\label{lem:universe}
@@ -532,4 +534,5 @@ only. For each $\alpha$, the $G$ used for the sum is given by a formula with the
 parameter $\alpha$ that quantifies over sets only, hence so are the product and the power. The induction
 of Corollary~\ref{cor:ind} is restricted in the same way, and all inductions above are about such
 formulas.
+\bibliography{references}
 \end{document}

@@ -17,9 +17,11 @@ that quantify over sets only. The proofs are on paper.
 
 Every object is a class, and a \emph{set} is a class that is an element of some
 class. \emph{Comprehension} says that for a formula $\varphi$ there is the class $\classof{x}{\varphi}$ of all sets $x$ with $\varphi(x)$. In Morse--Kelley
-class theory \MK{} $\varphi$ is any formula; in von Neumann--Bernays--G\"odel class theory \NBG{} it has no quantifiers over classes.
+class theory \MK{} \cite{Kelley,Morse65} $\varphi$ is any formula; in von Neumann--Bernays--G\"odel class theory \NBG{} \cite{Neumann25,Bernays37,Godel40} it has no quantifiers over classes.
 We also use extensionality, pairs of sets, replacement or the axiom that a subclass of a set is a set, and regularity: every nonempty class $b$ has an element that has no
 element in common with $b$. The theorems are proved in \NBG{}, so they hold in \MK{} too.
+
+The theorems are classical: the class of Russell is in \cite{Russell03}, the diagonal argument in \cite{Cantor91}, and the argument about all ordinals goes back to \cite{BuraliForti97}.
 
 \section{There is a proper class}
 
@@ -92,4 +94,5 @@ $\omega\subseteq K\cap\omega$.
 The sentence is the same in all class theories, but not its strength. In \NBG{} $K$ must be defined by a formula without
 quantifiers over classes. In \MK{} $K=\classof{n}{\varphi(n)}$ is a class for every $\varphi$, so one
 obtains induction for all formulas.
+\bibliography{references}
 \end{document}

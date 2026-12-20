@@ -13,6 +13,8 @@ The constant $\omega$ can be replaced by the statement that such a class exists.
 
 \section{Equality}
 
+In \cite[Chapter 4]{Mendelson} the equality of classes is defined by membership, and (E) below is an axiom. The function symbols correspond to the operations of G\"odel \cite{Godel40}.
+
 We write $a\doteq b$ for $\forall x\,(x\in a\leftrightarrow x\in b)$ and (E) for $\forall a\,\forall b\,(a\doteq b\to\forall w\,(a\in w\to b\in w))$. $\varphi^\circ$ is $\varphi$ with each $s=t$ replaced by $s\doteq t$.
 \NBGT{} has no metavariables and no terms that bind variables; \code{leibniz} is a schema of
 logic, and class theory has no schema. Its terms are built with the function symbols $\{a,b\}$, $E$, $a\cap b$, $\complement a$, $\ab{dom}$, $a\times V$,
@@ -68,4 +70,5 @@ constant a \emph{definition}, which can be eliminated from every formula and not
 
 
 \NBGT{} has $\ab{Set}(\omega)$ as the axiom \code{infinity}, so it needs no axiom that says that some set exists. Other definitions are abbreviations of the meta-language: the kernel sees only the expanded formula.
+\bibliography{references}
 \end{document}

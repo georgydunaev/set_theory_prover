@@ -66,18 +66,20 @@ build_dir() {
   rm -f ./*.aux ./*.log ./*.out
 }
 
-# One paper: up to three passes (a third one settles the references if the second changed them).
+# One paper: the first pass collects the citations for BibTeX, the other three settle the list and the numbers.
 build_paper() {
-  for _ in 1 2 3; do
+  local pass
+  for pass in 1 2 3 4; do
     timeout 100 pdflatex -interaction=nonstopmode -halt-on-error -jobname="$1" \
       "\\def\\modelcommit{$COMMIT}\\def\\modeldate{$CDATE}\\input{$1.tex}" >/dev/null || return 1
+    [ "$pass" != 1 ] || timeout 100 bibtex "$1" >>"$1.log" || return 1
   done
 }
 # A paper is docs/explain/papers/<part>/<name>.tex (the parts: tools/site_sections.py); common.tex and the
 # other shared files stay in docs/explain/papers, which TEXINPUTS adds to the search path.
 build_papers() {
   local dir m failed=""
-  export TEXINPUTS="$ROOT/docs/explain/papers:${TEXINPUTS:-}"
+  export TEXINPUTS="$ROOT/docs/explain/papers:${TEXINPUTS:-}" BIBINPUTS="$ROOT/docs/explain/papers:${BIBINPUTS:-}"
   for dir in "$ROOT"/docs/explain/papers/*/; do
     cd "$dir"; dir="docs/explain/papers/$(basename "$dir")"
     echo "== LaTeX: $dir"
@@ -86,7 +88,7 @@ build_papers() {
       if build_paper "$m"; then echo "built $dir/$m.pdf"
       else echo "FAILED $dir/$m.tex"; tail -25 "$m.log"; rm -f "$m.pdf"; failed="$failed $dir/$m"; fi
     done
-    rm -f ./*.aux ./*.log ./*.out ./*.toc
+    rm -f ./*.aux ./*.log ./*.out ./*.toc ./*.bbl ./*.blg
   done
   python3 "$ROOT/tools/math_entries.py" --check "$ROOT/docs/explain/papers" || true   # a report, never a gate
   if [ "$PUBLISH" = 1 ]; then

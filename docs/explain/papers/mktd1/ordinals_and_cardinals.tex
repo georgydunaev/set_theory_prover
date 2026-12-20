@@ -18,6 +18,8 @@ The papers \sitelink{papers/math/ordinal_arithmetic.pdf}{\emph{Ordinal Arithmeti
 
 \section{Basic theorems}
 
+The two papers give the sources of each theorem. The main ones are Cantor \cite{Cantor97} for the ordinals, and Hessenberg \cite{Hessenberg06}, K\"onig \cite{Konig05} and Hausdorff \cite{Hausdorff04} for the cardinals; a textbook is \cite{Jech}.
+
 The library contains versions of the \sitelink{papers/math/basic_theorems.pdf}{\emph{Four Basic Theorems of Class Theory}}. Cantor's theorem is \kernelthm{thm_cantor}. $\On$ is an ordinal class, \libthm{MKTD1}{thm_ordinals_is_ordinal}, and it is proper. That $\emptyset\subseteq A$ is \libthm{MKTD1}{thm_empty_set_is_subclass}.
 Regularity is here the axiom of $\in$-induction, $\Pow(K)\subseteq K\to V\subseteq K$; pairs are those of Dunaev, of which only injectivity and that a pair of sets is a set are used.
 
@@ -115,4 +117,5 @@ $\pair{j_\delta\circ f}{\delta}$: \kernelthm{thm_functions_into_successor_bounde
 \end{itemize}
 The induction for formulas that reaches $\On$ is proved on paper only, because its statement quantifies over a formula
 whose bound names are not restricted.
+\bibliography{references}
 \end{document}

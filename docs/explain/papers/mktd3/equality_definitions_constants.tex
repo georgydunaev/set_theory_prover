@@ -12,6 +12,8 @@ In \MKTDthree{} equality is a type, a definition is a constant with a body, and 
 
 \section{The identity type}
 
+Identity types are from Martin-L\"of \cite{MartinLof75}; a sort of propositions that is closed under quantification over every sort is the one of the calculus of constructions \cite{CoquandHuet88}.
+
 In \MKTDthree{} the proposition $\ab{Id}_A(x,y):\ab{Prop}$ has the introduction
 $\ab{refl}\,x:\ab{Id}_A(x,x)$ and the eliminator
 $\mathsf{transport}(A,P,x,y,e,p):P\,y$ for $P:A\to\ab{Prop}$, $e:\ab{Id}_A(x,y)$ and $p:P\,x$. Since $\ab{Prop}$ is closed under quantification over every
@@ -79,4 +81,5 @@ Part~(1) corresponds to ``from left to right'' in the theorem on extension by a 
 For the remaining postulates no such proof is recorded there. They are assumptions, and every theorem carries the list of those it uses.
 
 The general theorem about constants is in \sitelink{papers/math/extension_by_constants.pdf}{\emph{Extension by Constants}}.
+\bibliography{references}
 \end{document}

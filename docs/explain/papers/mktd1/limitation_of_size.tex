@@ -18,16 +18,16 @@ The axioms \code{axm\_size\_limitation\_elim} and \code{axm\_size\_limitation\_i
 This is the \emph{cardinal form} of \sitelink{papers/math/union_and_size.pdf}{\emph{The Union Axiom and Limitation of Size}}, cited as [U]. Its form for proper classes is
 \libthm{MKTD1}{thm_proper_class_iff_cardinality_ordinals}: $X$ is proper iff $|X|=\ab{On}$. Global choice is a separate axiom.
 
-The \emph{strong form} of von Neumann says that $V$ injects into every proper class. In \MKTDone{} it is equivalent to the statement that $V$ is tight
+The \emph{strong form} of von Neumann \cite{Neumann25} says that $V$ injects into every proper class. In \MKTDone{} it is equivalent to the statement that $V$ is tight
 (\code{def\_tight\_class}), by \kernelthm{thm_universal_tightness_iff_proper_class_injections}. The tightness of $V$ is the theorem
 \kernelthm{thm_universal_class_is_tight}.
 
 \section{Unions}
 
-The union of a set is a set: \libthm{MKTD1}{thm_union}. The proof uses Tarski's axiom: a set $x$ is a member of a universe $u$ that is a set, $\bigcup x\subseteq u$ by transitivity, and a subclass of a set is a set.
+The union of a set is a set: \libthm{MKTD1}{thm_union}. The proof uses Tarski's axiom \cite{Tarski38}: a set $x$ is a member of a universe $u$ that is a set, $\bigcup x\subseteq u$ by transitivity, and a subclass of a set is a set.
 This cannot be avoided, by the countermodel in [U]: the cardinal form does not prove it from the other class axioms.
 
-The strong form does, by a proof with very few axioms. The kernel has checked it: \kernelthm{thm_tightness_implies_union}, file
+The strong form does, as L\'evy \cite{Levy68} proved, and by a proof with very few axioms. The kernel has checked it: \kernelthm{thm_tightness_implies_union}, file
 \sourcefile{program/mktd1/library/union_from_tightness.ML}{union\_from\_tightness.ML}. Besides propositional and quantifier logic
 it uses the axioms \code{axm\_comprehension\_elim}, \code{axm\_comprehension\_intro},
 \code{axm\_equal\_elements}, \code{axm\_heredity} and \code{axm\_pair\_set}. It does not use power set, choice,
@@ -45,4 +45,5 @@ The strong form alone would give unions by a proof with very few axioms.
 
 
 \paragraph{Replacement} is a theorem: the image of a set under a class function injects into the set, by sending each value to one of its arguments, and a class that injects into a set is a set, \libthm{MKTD1}{thm_set_from_injection_into_set}.
+\bibliography{references}
 \end{document}
