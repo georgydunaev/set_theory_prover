@@ -347,11 +347,11 @@ fun render_occurrences view base name schema fallback =
 val outline_positions = HashArray.hash 512 : string HashArray.hash;
 fun outline_position name = valOf (HashArray.sub (outline_positions, name));
 
-fun render_entry_row_ctx is_standalone base_href ((num, title, status, formula, side_cond, comment_str), proof_status) =
+fun render_entry_row base_href ((num, title, status, formula, side_cond, comment_str), proof_status) =
   let
     val clean_num = clean_plain_text num
     val ename = lookup_entry_name clean_num
-    val displayNum = if is_standalone then outline_position ename else clean_num
+    val displayNum = outline_position ename
     val prf_ctor = lookup_prf_constructor ename
     val judg_str = lookup_judgements clean_num
     val clean_title = html_escape (clean_plain_text title)
@@ -377,7 +377,6 @@ fun render_entry_row_ctx is_standalone base_href ((num, title, status, formula, 
     val clean_comment = clean_plain_text comment_str
     val html_comment = ansi_to_html comment_str
     val rel_root = if String.isPrefix "../" base_href then "../" else ""
-    val cert_href = rel_root ^ entry_proof_page ename
     val name_href = base_href ^ "#" ^ ename
     (* [WHY] the badge is the metalevel of what the row shows (FACTBOOK section 6, values at 0):
        a formula and its schema are expressions (1); a side condition is a reflective formula (1);
@@ -409,12 +408,10 @@ fun render_entry_row_ctx is_standalone base_href ((num, title, status, formula, 
     (* [WHY] Row order (2026-12-09): the statement (formula, judgements, side condition, schema of
        types), then the proof (proof term, derivation, proof in the model, kernel note), then what
        the proof uses, then where it is and how it was checked. *)
-    val proof_term_row =
-      if is_standalone then render_proof_term_row base_href ename
-      else ""
+    val proof_term_row = render_proof_term_row base_href ename
     val axioms_used_row = render_axioms_used_html_row base_href ename
     val in_systems_row =
-      case (if is_standalone then systems_cell rel_root (same_statement nameMKTD1 ename) else NONE) of
+      case systems_cell rel_root (same_statement nameMKTD1 ename) of
           NONE => ""
         | SOME cell => "            " ^ htTr (htThA [htAttr "class" "field-name"] in_systems_label ^
                                               htTdA [htAttr "class" "field-value"] cell) ^ "\n"
@@ -423,12 +420,31 @@ fun render_entry_row_ctx is_standalone base_href ((num, title, status, formula, 
     val source_row =
       "            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("Source Line") ^ "\n              " ^ htTdA [htAttr "class" "field-value proof-cell"] (htCode ("program/mktd1/library/entries.ML:" ^ src_line_str)) ^ "\n            ") ^ "\n"
   in
-    "      " ^ htTrA [htAttr "id" ename, htAttr "class" "external-row"] ("\n        " ^ htTdA [htAttr "class" "external-entity"] ("\n          " ^ htTableA [htAttr "class" "internal-entity-table"] ("\n            " ^ htTbody ("\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Num" ^ "\n              " ^ htTdA [htAttr "class" "field-value entry-num-cell"] (htSpanA [htAttr "id" ml_label] "" ^ htAA [htAttr "href" name_href, htAttr "class" "num-anchor", htAttr "title" ename] displayNum) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Title" ^ "\n              " ^ htTdA [htAttr "class" "field-value entry-title-cell"] (clean_title ^ " " ^ htAA [htAttr "href" name_href, htAttr "class" "sym-link", htAttr "style" "font-size:0.78rem; margin-left:0.5rem;"] (htCode ("#" ^ ename))) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Classification" ^ "\n              " ^ htTdA [htAttr "class" "field-value"] (htSpanA [htAttr "class" ("badge " ^ b_class)] clean_status) ^ "\n            ") ^ "\n" ^ in_systems_row ^ plain_words_row base_href ename ^ "            " ^ htTrA [htAttr "class" "row-unicode"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Formula (Unicode)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-unicode"] (badge0 ^ html_formula) ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTrA [htAttr "class" "row-latex"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Formula (LaTeX)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-latex"] (badge0 ^ "\\(" ^ latex_formula ^ "\\)") ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTrA [htAttr "class" "row-ansii"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Formula (ASCII)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-ansii"] (badge0 ^ ansii_formula) ^ "\n              ") ^ "\n            ") ^ "\n" ^ judg_row ^ side_row ^ schema_rows ^ proof_term_row ^ comment_row ^ axioms_used_row ^ source_row ^ "            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Verification" ^ "\n              " ^ htTdA [htAttr "class" "field-value proof-cell"] (verification_cell base_href proof_status) ^ "\n            ") ^ "\n" ^ (if is_standalone then "" else
-    "            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("Standalone Page") ^ "\n              " ^ htTdA [htAttr "class" "field-value"] (htAA [htAttr "href" cert_href, htAttr "class" "sym-link"] (htCode ename)) ^ "\n            ") ^ "\n") ^ "            ") ^ "\n          ") ^ "\n        ") ^ "\n      ") ^ "\n"
+    "      " ^ htTrA [htAttr "id" ename, htAttr "class" "external-row"] ("\n        " ^ htTdA [htAttr "class" "external-entity"] ("\n          " ^ htTableA [htAttr "class" "internal-entity-table"] ("\n            " ^ htTbody ("\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Num" ^ "\n              " ^ htTdA [htAttr "class" "field-value entry-num-cell"] (htSpanA [htAttr "id" ml_label] "" ^ htAA [htAttr "href" name_href, htAttr "class" "num-anchor", htAttr "title" ename] displayNum) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Title" ^ "\n              " ^ htTdA [htAttr "class" "field-value entry-title-cell"] (clean_title ^ " " ^ htAA [htAttr "href" name_href, htAttr "class" "sym-link", htAttr "style" "font-size:0.78rem; margin-left:0.5rem;"] (htCode ("#" ^ ename))) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Classification" ^ "\n              " ^ htTdA [htAttr "class" "field-value"] (htSpanA [htAttr "class" ("badge " ^ b_class)] clean_status) ^ "\n            ") ^ "\n" ^ in_systems_row ^ plain_words_row base_href ename ^ "            " ^ htTrA [htAttr "class" "row-unicode"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Formula (Unicode)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-unicode"] (badge0 ^ html_formula) ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTrA [htAttr "class" "row-latex"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Formula (LaTeX)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-latex"] (badge0 ^ "\\(" ^ latex_formula ^ "\\)") ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTrA [htAttr "class" "row-ansii"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Formula (ASCII)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-ansii"] (badge0 ^ ansii_formula) ^ "\n              ") ^ "\n            ") ^ "\n" ^ judg_row ^ side_row ^ schema_rows ^ proof_term_row ^ comment_row ^ axioms_used_row ^ source_row ^ "            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Verification" ^ "\n              " ^ htTdA [htAttr "class" "field-value proof-cell"] (verification_cell base_href proof_status) ^ "\n            ") ^ "\n" ^ "            ") ^ "\n          ") ^ "\n        ") ^ "\n      ") ^ "\n"
   end;
 
-fun render_entry_row_base base_href e = render_entry_row_ctx false base_href e;
-val render_entry_row = render_entry_row_base "";
+(* A row of a section page: what the entry states, with its side condition, and a link to its page.
+   [WHY] #8434: the formula in the other notations, the schema and what the proof uses are on that page only;
+   js/formula_display.js opens them in the row. *)
+fun render_entry_short base_href ((num, title, status, formula, side_cond, _), _) =
+  let
+    val clean_num = clean_plain_text num
+    val ename = lookup_entry_name clean_num
+    val name_href = base_href ^ "#" ^ ename
+    val rel_root = if String.isPrefix "../" base_href then "../" else ""
+    val side =
+      if clean_plain_text side_cond = "" orelse (!doNotDisplayTrivialSideConditions andalso is_trivial_side_condition side_cond) then []
+      else [("Side condition", if ename = "rul_in_t" then transfer_condition_html base_href
+                               else linkify_unicode_html_base base_href (ansi_to_html side_cond))]
+  in
+    record_short_row ename
+      ([("Num", htSpanA [htAttr "id" (title_to_ml_label title)] "" ^
+                htAA [htAttr "href" name_href, htAttr "class" "num-anchor", htAttr "title" ename] clean_num),
+        ("Title", html_escape (clean_plain_text title) ^ " " ^ htCode ename),
+        ("Classification", htSpanA [htAttr "class" ("badge " ^ badge_class status)] (html_escape (clean_plain_text status))),
+        ("Formula", render_occurrences UnicodeView base_href ename false formula)] @ side)
+      (rel_root ^ entry_proof_page ename)
+  end;
 
 fun group_by_section_base base_href entries =
   let
@@ -444,7 +460,7 @@ fun group_by_section_base base_href entries =
             val ((num, _, _, _, _, _), _) = e
             val clean_num = clean_plain_text num
             val (sec_id, sec_title, sec_desc) = section_info clean_num
-            val row_html = render_entry_row_base base_href e
+            val row_html = render_entry_short base_href e
           in
             loop es (add_to_sec sec_id sec_title sec_desc row_html acc)
           end
