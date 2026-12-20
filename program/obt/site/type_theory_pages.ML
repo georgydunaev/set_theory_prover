@@ -89,7 +89,7 @@ in
         case problem of NONE => ()
           | SOME m => raise Fail (source ^ ", " ^ block ^ ", " ^ part ^ ": " ^ m)) (checkBlocks blocks)
 
-      val in_file = theory_file_link system source
+      val in_file = theory_file_link from_record system source
       val assumed = "Assumed. The checker of theory files accepted it as well formed when this page was generated."
       fun is_operation ((name, _) :: _) = List.exists (fn c => c = name) operations
         | is_operation [] = false
@@ -178,7 +178,7 @@ in
       publish
         {system = system, generator = generator, source = source, subtitle = subtitle, articles = articles,
          about = about_html ^
-           htP ("The entries are read from the theory file " ^ in_file ^ ". A rule is written with its premises before " ^
+           htP ("The entries are read from the theory file " ^ theory_file_link from_index system source ^ ". A rule is written with its premises before " ^
                 s_derives ^ "; A : type says that A is a type."),
          sections = ListPair.map (fn (i, (t, rs)) => (t, records_of i rs)) (upto (List.length sections), sections)}
     end

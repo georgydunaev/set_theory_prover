@@ -15,8 +15,10 @@ struct
                  name : string, fields : (string * string) list, text : string}
   fun formula_cell text = htDivA (htClass "formula-unicode") (html_escape text)
   (* [WHY] The repository of the prover is not public: a page names a file of it without a link. The theory file of a
-     system is on the site, so a record page (one folder down) links to it. *)
-  fun theory_file_link system source = htAA [htAttr "href" ("../" ^ outline_theory_file system)] (shown source)
+     system is on the site, beside the index page; a record page, <system>/<folder>/<name>.html, is two folders down. *)
+  fun theory_file_link up system source = htAA [htAttr "href" (up ^ outline_theory_file system)] (shown source)
+  val from_index = ""
+  val from_record = "../../"
 
   fun numbered sec = ListPair.map (fn (i, f) => f (Int.toString sec ^ "." ^ Int.toString i))
   fun upto n = List.tabulate (n, fn i => i + 1)

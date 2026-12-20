@@ -80,7 +80,7 @@ local
   fun is_symbol (r as (_, s, rule)) = s = "Formation" andalso not (is_sort_rule r) andalso not (defined (about rule))
   fun is_logic (r as (_, s, _)) = is_sort_rule r orelse s = "Introduction" orelse s = "Elimination"
 
-  val in_file = ("Source", theory_file_link nameZFCT source)
+  val in_file = ("Source", theory_file_link from_record nameZFCT source)
   val assumed = ("Status", "Assumed. The checker of theory files accepted it as well formed when this page was generated.")
 
   fun symbol_record (_, _, rule as { subject, ... } : Rule) num =
@@ -155,7 +155,7 @@ local
     htP (nameZFCT ^ " is the set theory ZFC with the axiom of Tarski, in classical first-order logic with equality. " ^
          "Every variable stands for a set; there are no classes, constants or function symbols. Unlike " ^
          commas all_systems ^ " it has no kernel: it is given by its axioms.") ^
-    htP ("The entries are read from the theory file " ^ #2 in_file ^ ", which states the logic in natural deduction. " ^
+    htP ("The entries are read from the theory file " ^ theory_file_link from_index nameZFCT source ^ ", which states the logic in natural deduction. " ^
          "A rule is written with its premises before " ^ s_derives ^ "; p : A says that p is a proof of the formula A.")
 in
   val _ = publish
