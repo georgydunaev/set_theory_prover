@@ -255,6 +255,11 @@ struct
        constant OPair stood here; it shared its name with the Kuratowski helper OPair. *)
     ("SigmaModel", Pi ("_", TClass, TClass)),
     ("PiModel", Pi ("_", TClass, TClass)),
+    ("RecOn", Pi ("_", Pi ("_", TClass, TClass), TClass)),  (* #8475: recursion on the ordinals, definitionTable *)
+    ("OrdIter", Pi ("_", TClass, Pi ("_", Pi ("_", TClass, TClass), Pi ("_", TClass, TClass)))),
+    ("OrdSum", Pi ("_", TClass, Pi ("_", TClass, TClass))),
+    ("OrdProduct", Pi ("_", TClass, Pi ("_", TClass, TClass))),
+    ("OrdPower", Pi ("_", TClass, Pi ("_", TClass, TClass))),
     ("PiGraph", Pi ("_", TClass, TClass)),  (* #8157: function-graph product, definitionTable *)
     ("Restrict", Pi ("_", TClass, Pi ("_", TClass, TClass))),
     ("VonNeumannStepG", Pi ("_", TClass, TClass)),
