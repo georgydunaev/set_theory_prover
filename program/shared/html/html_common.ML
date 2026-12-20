@@ -52,16 +52,22 @@ fun formula_display_assets rel_root =
 fun outline_theory_file system = system ^ ".obt";
 
 (* [WHY] (operator, 2026-12-18) An outline is downloadable in every format it has, shown as
-   "[mktd3|obt|html|pdf]": first the source in the system's own format where it has one (operator,
-   2026-12-20): mktd3 the MKTD3 library as one file (MKTD3_html_generator.ML), mktd2 its MKTD2 records
-   (MKTD2_html_generator.ML); then obt the theory file, html the outline page, pdf the outline page
-   typeset (tools/outline_pdfs.py, in the PDF lane; a site path, not under generated/).
-   Links are logical names, relative to generated/. *)
-val outline_mktd3_file = nameMKTD3 ^ ".mktd3";
-val outline_mktd2_file = nameMKTD2 ^ ".mktd2";
+   "[mktd3|obt|html|pdf]": first the source in the system's own format, named after the system in
+   lower case (operator, 2026-12-20: "[zfct|obt|html|pdf]", "[nbgt|...]", "[mktd1|...]", "[mktd2|...]",
+   linked before its generator exists, decisions zfct/outline-source, nbgt/outline-source,
+   mktd1/outline-source): mktd3 the MKTD3 library as one file (MKTD3_html_generator.ML), mktd2 its
+   MKTD2 records (MKTD2_html_generator.ML); then obt the theory file, html the outline page, pdf the
+   outline page typeset (tools/outline_pdfs.py, in the PDF lane; a site path, not under generated/).
+   Links are logical names, relative to generated/. The other outlines (BASE, ROCQ, LEAN, HoTT,
+   AnTT) have no source link until the operator names their formats. *)
+val outline_source_systems = [nameZFCT, nameNBGT, nameMKTD1, nameMKTD2, nameMKTD3];
+fun outline_source_format system = String.map Char.toLower system;
+fun outline_source_file system = system ^ "." ^ outline_source_format system;
+val outline_mktd3_file = outline_source_file nameMKTD3;
+val outline_mktd2_file = outline_source_file nameMKTD2;
 fun outline_formats system =
-  (if system = nameMKTD3 then [("mktd3", outline_mktd3_file)]
-   else if system = nameMKTD2 then [("mktd2", outline_mktd2_file)] else []) @
+  (if List.exists (fn s => s = system) outline_source_systems
+   then [(outline_source_format system, outline_source_file system)] else []) @
   [("obt", outline_theory_file system), ("html", system_file system "outline" ^ ".html"),
    ("pdf", "../outlines/" ^ system ^ ".pdf")];
 fun outline_downloads system =
