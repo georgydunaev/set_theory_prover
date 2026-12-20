@@ -1,5 +1,5 @@
 theory MKTD3;
-use "class_operations.nbg";
+use "class_operations.mktd3";
 
 section "Membership, inclusion, singletons, unordered pairs, unions and intersections";
 

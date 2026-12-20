@@ -1,6 +1,6 @@
 # nbg_term_layer.ML
 
-The term layer of `.nbg` files of the theory MKTD3 (PLAN 11 step 4, #8422; decision `mktd3/two-stages`).
+The term layer of `.mktd3` files of the theory MKTD3 (PLAN 11 step 4, #8422; decision `mktd3/two-stages`).
 Its declarations state theorems in the concrete syntax of `DependentSyntax.Term`, read by
 `theory_reader.ML` with its abbreviations (several names in one binder group, several groups,
 applications of several arguments).
@@ -17,11 +17,11 @@ group    ::= "(" NAME { NAME } ":" TERM ")"
 TACTIC   ::= "classEquation" | "routine"
 ```
 
-Comments: `#` to the end of the line and `(* ... *)`. The library: `library.nbg`, which uses the last
+Comments: `#` to the end of the line and `(* ... *)`. The library: `library.mktd3`, which uses the last
 file of a chain in which each file uses the one before it, in the order of checking; shared
-abbreviations: `prelude.nbg`.
+abbreviations: `prelude.mktd3`.
 
-`VerifiedTheorems` (`program/mktd3/library/verified_theorems.ML`) reads `library.nbg` when it is loaded,
+`VerifiedTheorems` (`program/mktd3/library/verified_theorems.ML`) reads `library.mktd3` when it is loaded,
 without checking; `VerifiedTheorems.verifyAll` and `tools/verify_kernels.sh` check every theorem.
 
 ## Invariants

@@ -1,5 +1,5 @@
 theory MKTD3;
-use "families.nbg";
+use "families.mktd3";
 
 section "The projections and the sethood of Dunaev pairs, from their definitions";
 

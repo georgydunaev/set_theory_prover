@@ -124,7 +124,7 @@ struct
       | NBGCompiler.TIff (a, b) => iff (trTy a) (trTy b)
       (* [WHY] #8096: a Set-sorted quantifier ranges over sets, so it becomes a Class
          quantifier with a Set guard (before 2026-11-26 the guard was dropped, which made
-         the translated statement stronger than the .nbg one). The existential is the one
+         the translated statement stronger than the .mktd3 one). The existential is the one
          impredicative existential of MKTD3 (VerifiedTheorems.Exists). *)
       | NBGCompiler.TPi (x, s, body) =>
           let val bodyDep = translateNBGTypeToDependent ((x, TClass) :: extraCtx) body in
@@ -262,7 +262,7 @@ struct
            | N.CPower a => App (App (Const "axm_exponent", trTm a), setProof sctx ctx a)
            | _ => raise Elab ("no explicit proof that " ^ N.termToString t ^ " is a set"))
     (* [WHY] DependentTypeChecker's eliminators (Fst, Snd, application) need the head shape
-       syntactically; NBGCompiler reaches it by its own unfolding. Where the .nbg type is not
+       syntactically; NBGCompiler reaches it by its own unfolding. Where the .mktd3 type is not
        already a product/arrow, state the unfolded type with a typed let, which the checker
        verifies by conversion. *)
     fun asShape (ty: N.Type) (t: Term) : Term =
@@ -479,7 +479,7 @@ struct
   end
 
   (* elaborate and check one bridged proof; NONE when it is checked, SOME reason otherwise *)
-  (* prev: earlier theorems of the same file, (name, .nbg type, elaborated proof); a later
+  (* prev: earlier theorems of the same file, (name, .mktd3 type, elaborated proof); a later
      proof may cite them, so it is checked under typed lets binding them. *)
   fun elaborateExpectedWith (prev: (string * NBGCompiler.Type * DependentSyntax.Term) list)
                     (name: string, lvl: NBGCompiler.TheoryLevel, ty: NBGCompiler.Type, prf: NBGCompiler.Expr)
@@ -579,7 +579,7 @@ struct
   fun elaborateAndCheck (p: string * NBGCompiler.TheoryLevel * NBGCompiler.Expr) : string option =
     #2 (elaborateWith [] p)
 
-  (* a .nbg file: theorems in order, each may cite the earlier ones *)
+  (* a .mktd3 file: theorems in order, each may cite the earlier ones *)
   fun elaborateFile (progs: (string * NBGCompiler.TheoryLevel * NBGCompiler.Expr) list) : (string * string option) list =
     let
       fun go [] _ acc = List.rev acc

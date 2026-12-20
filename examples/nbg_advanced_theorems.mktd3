@@ -7,7 +7,7 @@
 (*                 NBG2, NBGT2, NBGTD2, MK2, MKT2, MKTD3 (MKTD3-system)       *)
 (*   Shared '*'  : NBG*, NBGT*, NBGTD*, MK*, MKT*, MKTD*                      *)
 (* ========================================================================== *)
-(* examples/nbg_advanced_theorems.nbg                                         *)
+(* examples/nbg_advanced_theorems.mktd3                                         *)
 (* Advanced Verified Theorems in the Obelisk Surface Language (MKTD3-system). *)
 (* ========================================================================== *)
 

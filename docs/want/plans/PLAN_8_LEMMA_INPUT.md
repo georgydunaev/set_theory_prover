@@ -17,7 +17,7 @@ not change the input side. For the operator's review.
 - **A parser** for the ASCII notation exists: `program/mktd1/ansii_parser.ML` ("ANSII" is a historical
   misspelling of ASCII; rename it in a commit of its own). It reads formulas and class terms with
   whitespace-delimited ` in `, Class as the default type, and checks alpha-equivalence.
-- **MKTD3** has a front end for `.nbg` files (`nbg_kernel_bridge.ML`, untrusted, both statement and
+- **MKTD3** has a front end for `.mktd3` files (`nbg_kernel_bridge.ML`, untrusted, both statement and
   proof go through `DependentTypeChecker`); its priority is low (M7).
 - The site's web REPL is a JavaScript preview, not the kernel.
 

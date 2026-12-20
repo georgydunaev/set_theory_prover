@@ -1,5 +1,5 @@
 theory MKTD3;
-use "recursion.nbg";
+use "recursion.mktd3";
 
 section "Lemmas of propositional and predicate logic";
 

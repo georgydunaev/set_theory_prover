@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """List the repeated patterns of a theory (decision mktd3/no-repetition).
 
-  python3 tools/repetitions.py                  # the .nbg library of MKTD3 and its theory file
+  python3 tools/repetitions.py                  # the .mktd3 library of MKTD3 and its theory file
   python3 tools/repetitions.py --nbg            # docs/generated/MKTD3_REPETITIONS.txt and
                                                 # docs/generated/MKTD3_PROOF_REPETITIONS.txt
   python3 tools/repetitions.py --obt FILE.obt   # docs/generated/<FILE>_OBT_REPETITIONS.txt
   python3 tools/repetitions.py --sources        # docs/generated/MKTD3_FACT_SOURCES.txt: the facts of
-                                                # ordinal_theorems.ML and nbg/*.ML with their .nbg counterparts
+                                                # ordinal_theorems.ML and nbg/*.ML with their .mktd3 counterparts
   python3 tools/repetitions.py --mktd1          # docs/generated/MKTD1_PROOF_REPETITIONS.txt, from the state
                                                 # of tools/heap_debug.sh if current, else from the sources
                                                 # (minutes: run detached)
@@ -65,13 +65,13 @@ def write(rc, out, err, report, about):
 
 
 def nbg():
-    library = os.path.join(cli.PROGRAM_DIR, "mktd3", "theories", "library.nbg")
+    library = os.path.join(cli.PROGRAM_DIR, "mktd3", "theories", "library.mktd3")
     run(NBG_MODULES, f"NbgRepetitions.report {cli.sml_string(library)}",
         os.path.join(REPO, "docs", "generated", "MKTD3_REPETITIONS.txt"),
-        "The repeated patterns of program/mktd3/theories/*.nbg (decision mktd3/no-repetition).")
+        "The repeated patterns of program/mktd3/theories/*.mktd3 (decision mktd3/no-repetition).")
     run(NBG_MODULES, f"NbgRepetitions.proofReport {cli.sml_string(library)}",
         os.path.join(REPO, "docs", "generated", "MKTD3_PROOF_REPETITIONS.txt"),
-        "The repeated proof fragments of program/mktd3/theories/*.nbg (#8450).")
+        "The repeated proof fragments of program/mktd3/theories/*.mktd3 (#8450).")
 
 
 def obt(path):
@@ -107,11 +107,35 @@ def mktd1():
           "The repeated proof fragments of the named theorems of the MKTD1 library (#8450).")
 
 
+def sources():
+    import re
+    folder = os.path.join(cli.PROGRAM_DIR, "mktd3", "nbg")
+    rows, seen = [], set()
+    for name in sorted(os.listdir(folder)):
+        if name.startswith("nbg_") and name.endswith(".ML"):
+            text = open(os.path.join(folder, name), encoding="utf-8").read()
+            structure = re.search(r"^structure (\w+)", text, re.M)
+            for value in re.findall(r"^  val (proof\w+)\s*:\s*(?:NBGCompiler\.)?Expr\b", text, re.M):
+                if value not in seen:      # a value that another library opens is listed once
+                    seen.add(value)
+                    rows.append(f'("{name}", "{value}", fn () => {structure.group(1)}.{value})')
+    library = os.path.join(cli.PROGRAM_DIR, "mktd3", "theories", "library.mktd3")
+    uses = "\n".join(f"PolyML.use {cli.sml_string(os.path.join(cli.PROGRAM_DIR, m))};" for m in SOURCES_MODULES)
+    rc, out, err = cli.run_polyml(f"""
+    {cli.build_nbg_load_preamble()}
+    {uses}
+    val _ = List.app (fn l => print ("REPETITION_LINE=" ^ l ^ "\\n"))
+              (FactSources.report {cli.sml_string(library)} [{", ".join(rows)}]);
+    """, timeout=300)
+    write(rc, out, err, os.path.join(REPO, "docs", "generated", "MKTD3_FACT_SOURCES.txt"),
+          "The facts that MKTD3 proves outside program/mktd3/theories/*.mktd3, with their counterparts there (#8449).")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--nbg", action="store_true", help="the .nbg library of MKTD3")
+    parser.add_argument("--nbg", action="store_true", help="the .mktd3 library of MKTD3")
     parser.add_argument("--obt", metavar="FILE", help="a theory file")
-    parser.add_argument("--sources", action="store_true", help="the facts MKTD3 proves outside its .nbg library")
+    parser.add_argument("--sources", action="store_true", help="the facts MKTD3 proves outside its .mktd3 library")
     parser.add_argument("--mktd1", action="store_true", help="the named theorems of the MKTD1 library")
     args = parser.parse_args()
     if args.mktd1:

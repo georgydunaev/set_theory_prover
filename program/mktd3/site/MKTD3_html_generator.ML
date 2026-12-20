@@ -54,7 +54,7 @@ val _ =
 
     val nbg_html = make_page (
       (nameMKTD3 ^ " library"),
-      ("Generated directly from " ^ htCode "set_theory_prover/program/mktd3/library/verified_theorems.ML" ^ " via " ^ htCode "mktd3/site/MKTD3_html_generator.ML" ^ " for " ^ htStrong nameMKTD3 ^ ". Each record in this index is checked by " ^ htCode "DependentTypeChecker.check" ^ " (" ^ htCode "program/mktd3/kernel/dependent_typechecker.ML" ^ "); " ^ htCode ".nbg" ^ " surface files and " ^ htCode "VariantBridge" ^ " proof programs are checked by " ^ htCode "NBGCompiler.typeCheck" ^ " (" ^ htCode "program/mktd3/nbg/nbg_compiler.ML" ^ "). Formulas are types: implications are function spaces, quantifiers are dependent products and sums (Pi, Sigma), and proofs are lambda-terms."),
+      ("Generated directly from " ^ htCode "set_theory_prover/program/mktd3/library/verified_theorems.ML" ^ " via " ^ htCode "mktd3/site/MKTD3_html_generator.ML" ^ " for " ^ htStrong nameMKTD3 ^ ". Each record in this index is checked by " ^ htCode "DependentTypeChecker.check" ^ " (" ^ htCode "program/mktd3/kernel/dependent_typechecker.ML" ^ "); " ^ htCode ".mktd3" ^ " surface files and " ^ htCode "VariantBridge" ^ " proof programs are checked by " ^ htCode "NBGCompiler.typeCheck" ^ " (" ^ htCode "program/mktd3/nbg/nbg_compiler.ML" ^ "). Formulas are types: implications are function spaces, quantifiers are dependent products and sums (Pi, Sigma), and proofs are lambda-terms."),
       body_html
     )
     val json_str =
@@ -110,14 +110,14 @@ val _ =
     val _ = List.app write_record (#records index)
     val _ = List.app write_declaration (#declarationPages index)
     val _ = List.app (write_reference notationWord) (#notation index)
-    (* [WHY] Collapsible sections from the .nbg files of program/mktd3/theories
+    (* [WHY] Collapsible sections from the .mktd3 files of program/mktd3/theories
        (records by name). The kernel declarations follow the records in o2rows. Type
        declarations and constants are outline items: the spec may place one in a structure, the
        others form the leading sections "Types" and "Constants"; then outline_with_declarations. *)
     val (recRows, declRows) = outline_parts ()
     val row = outline_row
     val declsOf = outline_decls_of declRows
-    val tree0 = outline_tree {spec = read_nbg_outline_spec "mktd3/theories/library.nbg",
+    val tree0 = outline_tree {spec = read_nbg_outline_spec "mktd3/theories/library.mktd3",
                               items = List.map row recRows @ List.map row (declsOf "Typ" @ declsOf symbolWord),
                               lemmas = [], owner = fn _ => NONE, extra = fn _ => NONE}
     val tree = outline_with_declarations tree0 declsOf
@@ -126,11 +126,11 @@ val _ =
       {system = nameMKTD3,
        source = "set_theory_prover/program/mktd3/library/verified_theorems.ML",
        generator = "set_theory_prover/program/mktd3/site/MKTD3_html_generator.ML (outline2_rows)",
-       sections = SOME "set_theory_prover/program/mktd3/theories/library.nbg",
+       sections = SOME "set_theory_prover/program/mktd3/theories/library.mktd3",
        kinds = "Def Axm Thm; declarations: Typ Symb Axm Pst Notation",
        rules = rules_text nameMKTD3,
        tree = tree})
-    val _ = write_both outline_nbg_file (nbg_bundle "mktd3/theories/library.nbg")
+    val _ = write_both outline_mktd3_file (nbg_bundle "mktd3/theories/library.mktd3")
     val _ = write_both (outline_mktd3_stem ^ ".html")
               (outline_document (nameMKTD3, rules_html nameMKTD3 ^ outline_tree_html tree))
     val _ = print ("Successfully generated the " ^ nameMKTD3 ^ " pages and " ^ mktd3_library_stem ^ ".{html,md,txt,json} (" ^ stats_summary ^ ")\n")

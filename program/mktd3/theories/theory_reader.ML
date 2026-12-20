@@ -193,7 +193,7 @@ struct
                  | NONE => pairOrApp bound)
 
       (* Pi (x : A) -> B, Sigma (x : A) * B, fn (x : A) => e; x is bound in the body.
-         [WHY] PLAN 11 step 4: written sources (.nbg term layer) also use the abbreviations
+         [WHY] PLAN 11 step 4: written sources (.mktd3 term layer) also use the abbreviations
          Pi (x y : A) (z : C) -> B, one binder per name, nested from the left; each type is read in
          the scope of the names before its group. termToString prints one name per group. *)
       and binder bound (sep : Token) (mk : string * Term * Term -> Term) : Term =
@@ -257,6 +257,6 @@ struct
   (* One closed term, as printed by termToString. *)
   fun readTerm (text : string) : Term = #term (parser (tokenize text)) ()
 
-  (* One closed term from tokens already read (the .nbg term layer splits a declaration first). *)
+  (* One closed term from tokens already read (the .mktd3 term layer splits a declaration first). *)
   fun readTokens (toks : Token vector) : Term = #term (parser toks) ()
 end;

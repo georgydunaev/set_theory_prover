@@ -1,7 +1,7 @@
 (* GENERATED FILE - DO NOT EDIT BY HAND: changes here are overwritten.
    Generator: tools/generate_common_nbg.py (change it, then run it; it writes this file for every theory).
 
-   Classes shared by the example files of the theory NBG_Predicative:  use "common_NBG_Predicative.nbg"; *)
+   Classes shared by the example files of the theory NBG_Predicative:  use "common_NBG_Predicative.mktd3"; *)
 
 theory NBG_Predicative;
 

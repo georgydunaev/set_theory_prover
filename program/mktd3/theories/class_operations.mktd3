@@ -1,5 +1,5 @@
 theory MKTD3;
-use "omega_and_on.nbg";
+use "omega_and_on.mktd3";
 
 section "Unions, intersections, singletons and pairs, defined";
 

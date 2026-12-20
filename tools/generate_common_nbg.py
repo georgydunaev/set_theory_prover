@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Write examples/common_THEORY.nbg: the definitions that the example files share, one file per theory.
+"""Write examples/common_THEORY.mktd3: the definitions that the example files share, one file per theory.
 
   python3 tools/generate_common_nbg.py           # write the files
   python3 tools/generate_common_nbg.py --check   # exit 1 if a file differs from what would be written
 
-[WHY] A .nbg file uses only files of its own theory, so a definition wanted in
+[WHY] A .mktd3 file uses only files of its own theory, so a definition wanted in
 several theories is written here once and generated for each. To change a definition or to add a
 theory, change this script and run it; never edit the generated files.
 """
@@ -19,7 +19,7 @@ THEORIES = ("NBG_Predicative", "MKTD3")
 TEXT = r"""(* GENERATED FILE - DO NOT EDIT BY HAND: changes here are overwritten.
    Generator: tools/generate_common_nbg.py (change it, then run it; it writes this file for every theory).
 
-   Classes shared by the example files of the theory @THEORY@:  use "common_@THEORY@.nbg"; *)
+   Classes shared by the example files of the theory @THEORY@:  use "common_@THEORY@.mktd3"; *)
 
 theory @THEORY@;
 
@@ -44,7 +44,7 @@ class if_dep(x, A, T, U) = { z | (x in A /\ z in T) \/ ((x in A -> Bot) /\ z in 
 def main():
     stale = []
     for theory in THEORIES:
-        path = os.path.join(REPO, "examples", f"common_{theory}.nbg")
+        path = os.path.join(REPO, "examples", f"common_{theory}.mktd3")
         text = TEXT.replace("@THEORY@", theory)
         if "--check" in sys.argv[1:]:
             current = open(path, encoding="ascii").read() if os.path.isfile(path) else None

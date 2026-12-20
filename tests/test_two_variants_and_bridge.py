@@ -67,7 +67,7 @@ class TestTwoVariantsAndBridge(unittest.TestCase):
         err = proc.stderr.decode("utf-8", errors="replace")
         self.assertEqual(proc.returncode, 0, f"MKTD3 failed:\n{out}\n{err}")
         self.assertRegex(out, r"\[PASS\] Loaded \d+ MKTD3 theorem records")
-        self.assertIn("[PASS] Compiled & Kernel-Verified 5 ProofsOf(<| phi |>) Theorems from verified_proofs_of.nbg.", out)
+        self.assertIn("[PASS] Compiled & Kernel-Verified 5 ProofsOf(<| phi |>) Theorems from verified_proofs_of.mktd3.", out)
         self.assertIn("[Round-Trip V1 -> V2 Kernel Re-Verification]: PASS", out)
         m = re.search(r"\[(PASS|FAIL)\] Checked (\d+) / (\d+) MKTD3 proof programs", out)
         self.assertIsNotNone(m, out[-2000:])

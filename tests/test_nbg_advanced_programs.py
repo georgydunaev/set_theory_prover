@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Unit test suite verifying examples/nbg_advanced_theorems.nbg.
+Unit test suite verifying examples/nbg_advanced_theorems.mktd3.
 Architected by Gemini 4 Argon; Implemented by Gemini 3.8 Flash (TKT-631).
 """
 
@@ -24,7 +24,7 @@ class TestNBGAdvancedPrograms(unittest.TestCase):
         open NBGCompiler;
         open NBGSurfaceCompiler;
 
-        val filePath = "{os.path.join(EXAMPLES_DIR, 'nbg_advanced_theorems.nbg')}";
+        val filePath = "{os.path.join(EXAMPLES_DIR, 'nbg_advanced_theorems.mktd3')}";
         val res = compileSurfaceFile filePath;
         val _ = case res of
                   SurfaceCompileSuccess r =>

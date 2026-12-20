@@ -21,7 +21,7 @@
       constructors (`compr`, `fn`, `Lam`, `tapp`, `pack`, `unpack`, `pair`,
       `fst`, `snd`, `inl`, `inr`, `case`, `abort`, `refl`, `sym`, `trans`,
       `rewrite`, `heredity`, `dunaev_proj`).
-      We do NOT generate machine code or execute programs from `.nbg` files;
+      We do NOT generate machine code or execute programs from `.mktd3` files;
       COMPILING (typechecking) a `theorem` declaration IS verifying its proof!
 
    DUNAEV TAGGED ORDERED PAIRS ([A, B]_D):
@@ -53,7 +53,7 @@
 
 theory NBG_Predicative;
 (* Russell = { x | x in x -> Bot }, Nothing = { x | Bot }, AllSets = { x | Top }: *)
-use "common_NBG_Predicative.nbg";
+use "common_NBG_Predicative.mktd3";
 
 (* ------------------------------------------------------------------------- *)
 (* PART I: WELL-FORMED FORMULA DEFINITIONS (TYPES -- PROVABLE AND REFUTABLE)  *)

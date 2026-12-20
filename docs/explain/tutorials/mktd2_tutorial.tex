@@ -1,4 +1,4 @@
-% docs/explain/tutorials/mktd2_tutorial.tex -- a short practical tutorial for MKTD2 (strict .nbg proofs).
+% docs/explain/tutorials/mktd2_tutorial.tex -- a short practical tutorial for MKTD2 (strict .mktd3 proofs).
 % Build: bash tools/build_tutorials.sh   (PDF next to this file)
 % The outputs shown were produced by the commands next to them (see the [WHY] note in
 % tools/build_tutorials.sh).
@@ -22,7 +22,7 @@ same files, the same checker and the same library. It only adds a \emph{strict c
 Install Obelisk as in the MKTD3 tutorial. Then check the MKTD3 tutorial's file also against
 the strict rules:
 \begin{lstlisting}[style=shell]
-./obelisk compile --strict examples/tutorial/mktd3_first_steps.nbg
+./obelisk compile --strict examples/tutorial/mktd3_first_steps.mktd3
 \end{lstlisting}
 \input{out_mktd2_pass}
 Each theorem gets one of three verdicts: \texttt{MKTD2}; \texttt{MKTD2 schema} (the theorem
@@ -58,7 +58,7 @@ passes through the large universe on purpose.
 
 \section{Commands you will use}
 {\small\begin{tabular}{@{}ll@{}}
-\texttt{./obelisk compile --strict FILE.nbg [--json]} & check a file in MKTD3 and in MKTD2\\
+\texttt{./obelisk compile --strict FILE.mktd3 [--json]} & check a file in MKTD3 and in MKTD2\\
 \texttt{./obelisk strict NAME...} & the MKTD2 verdict of library records\\
 \texttt{docs/generated/MKTD2\_STRICT\_REPORT.txt} & the verdict of every record and constant (generated)\\
 \end{tabular}}

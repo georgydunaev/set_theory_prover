@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The abbreviations of the .nbg language: formula and class definitions with parameters, theorem
+"""The abbreviations of the .mktd3 language: formula and class definitions with parameters, theorem
 binders, h[a, b], let val, elim_in and intro_in, use. Every accepted program is also checked by the
 MKTD3 kernel (NBGKernelBridge), and its statement is compared with the one written out in full."""
 
@@ -155,7 +155,7 @@ REJECTED = {
     "class_definition_in_ZFCT": ("theory ZFCT; class C = { x | Top }; theorem t : C = C = refl(C);", ["speaks only about sets"]),
     "free_variable_in_ZFCT": ("theory ZFCT; theorem t : a = a = refl(a);", []),
     "unknown_theory": ("theory ZFD; theorem t : Top = unit;", ["Unknown theory", "NBGT, BASE, MKTD1, MKTD2, MKTD3, ZFCT"]),
-    "use_missing_file": ("use \"no_such_file.nbg\";", ["Cannot read the file"]),
+    "use_missing_file": ("use \"no_such_file.mktd3\";", ["Cannot read the file"]),
 }
 
 
@@ -200,28 +200,28 @@ class TestNBGDefinitions(unittest.TestCase):
     def test_use(self):
         with tempfile.TemporaryDirectory() as work:
             files = {
-                "lib/common.nbg": f"theory NBG;\nclass Russell = {RUSSELL};\ntheorem id (A : Class) (h : Set(A)) : Set(A) = h;\n",
-                "lib/more.nbg": "theory NBG;\nuse \"common.nbg\";\nclass Two = {Russell};\n",
-                # common.nbg is reached twice, with two spellings, and read once
-                "main.nbg": "theory NBG;\nuse \"lib/more.nbg\";\nuse \"lib/../lib/./common.nbg\";\n"
+                "lib/common.mktd3": f"theory NBG;\nclass Russell = {RUSSELL};\ntheorem id (A : Class) (h : Set(A)) : Set(A) = h;\n",
+                "lib/more.mktd3": "theory NBG;\nuse \"common.mktd3\";\nclass Two = {Russell};\n",
+                # common.mktd3 is reached twice, with two spellings, and read once
+                "main.mktd3": "theory NBG;\nuse \"lib/more.mktd3\";\nuse \"lib/../lib/./common.mktd3\";\n"
                             "theorem t (h : Set(Two)) : Set({Russell}) = id[Two] h;\n",
-                "a.nbg": "theory NBG;\nuse \"b.nbg\";\n",
-                "b.nbg": "theory NBG;\nuse \"./a.nbg\";\n",
-                "other.nbg": "theory NBG2;\n",
-                "mixed.nbg": "theory NBG;\nuse \"other.nbg\";\n",
-                "bad.nbg": "theory NBG;\nuse \"lib/wrong.nbg\";\n",
-                "lib/wrong.nbg": "theory NBG;\n\ntheorem t : Set(V) = unit;\n",
+                "a.mktd3": "theory NBG;\nuse \"b.mktd3\";\n",
+                "b.mktd3": "theory NBG;\nuse \"./a.mktd3\";\n",
+                "other.mktd3": "theory NBG2;\n",
+                "mixed.mktd3": "theory NBG;\nuse \"other.mktd3\";\n",
+                "bad.mktd3": "theory NBG;\nuse \"lib/wrong.mktd3\";\n",
+                "lib/wrong.mktd3": "theory NBG;\n\ntheorem t : Set(V) = unit;\n",
             }
             os.mkdir(os.path.join(work, "lib"))
             for name, text in files.items():
                 with open(os.path.join(work, name), "w", encoding="ascii") as f:
                     f.write(text)
             path = lambda name: sml_string(os.path.join(work, name))  # noqa: E731
-            main, cycle, bad, mixed = run([f"extractCheckedTheorems {path(n)}" for n in ("main.nbg", "a.nbg", "bad.nbg", "mixed.nbg")])
+            main, cycle, bad, mixed = run([f"extractCheckedTheorems {path(n)}" for n in ("main.mktd3", "a.mktd3", "bad.mktd3", "mixed.mktd3")])
         self.assertEqual(main, "ACCEPTED id,t")
         self.assertIn("makes a cycle", cycle)
         self.assertIn("uses only files of its own theory", mixed)
-        self.assertIn("wrong.nbg, line 3", bad)
+        self.assertIn("wrong.mktd3, line 3", bad)
 
     def test_generated_files_are_current(self):
         proc = subprocess.run([sys.executable, os.path.join(REPO_DIR, "tools", "generate_common_nbg.py"), "--check"],

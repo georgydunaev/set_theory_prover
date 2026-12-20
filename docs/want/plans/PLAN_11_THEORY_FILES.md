@@ -13,7 +13,7 @@ them in sections, and `program/mktd3/site/MKTD3_html_generator.ML` prints the ou
 site data file `MKTD3.obt`.
 
 Reverse it, in two stages (decision `mktd3/two-stages`). A text file is the single source of the
-theory: for MKTD3 a `.nbg` file. Stage 1, the kernel, checks it against the MKTD3 kernel and writes a
+theory: for MKTD3 a `.mktd3` file. Stage 1, the kernel, checks it against the MKTD3 kernel and writes a
 **theory file** (`.obt`). Stage 2, the checker and printer, checks the `.obt` file by its own rules
 and prints the pages from what was checked. Theories without a kernel (ZFCT, ROCQ, LEAN, HoTT, AnTT) are written
 in `.obt` directly and use stage 2 alone. The SML program becomes the prover (kernel, parser,
@@ -34,14 +34,14 @@ SML kernels as Pure and MKTD1/MKTD3 as object theories.
   "Isar" (Isabelle's).
 - The outline page stays the outline: it is the theory file printed in the site notation.
 
-## The theory language and `.nbg`
+## The theory language and `.mktd3`
 
-MKTD3 already has a text format, `.nbg` (`program/mktd3/nbg/nbg_surface_compiler.ML`). Both formats are
-kept (decision `mktd3/nbg-and-obt`): `.nbg` is checked against a kernel, and `.obt` files may be generated
+MKTD3 already has a text format, `.mktd3` (`program/mktd3/nbg/nbg_surface_compiler.ML`). Both formats are
+kept (decision `mktd3/nbg-and-obt`): `.mktd3` is checked against a kernel, and `.obt` files may be generated
 from it.
 
 A `.obt` file is independent of every kernel. It declares its types by their rules, and its theorems are
-checked by these rules (`program/obt/obt_checker.ML`, example `program/obt/types.obt`). `./obelisk obt` writes a `.nbg` file in
+checked by these rules (`program/obt/obt_checker.ML`, example `program/obt/types.obt`). `./obelisk obt` writes a `.mktd3` file in
 this form, with the rules from `program/mktd3/theories/mktd3_types.obt` that it uses. The MKTD3 export of
 step 2 is still the concrete syntax of `DependentSyntax.Term`, without declarations of types.
 `tools/mktd3_library_to_obt.py` writes the library records, and with `--nbg` the proofs of `program/mktd3/nbg/`,
@@ -115,13 +115,13 @@ as `.obt` files and reports what their own rules prove.
 - How a theory file names the kernel's declared postulates and axioms (generated, or a declared
   block checked against the kernel's table).
 
-## Step 4: the extension of `.nbg` (proposal, for the operator's review)
+## Step 4: the extension of `.mktd3` (proposal, for the operator's review)
 
-The MKTD3 library records are `DependentSyntax.Term` values; `.nbg` reads only the `NBGCompiler` AST
+The MKTD3 library records are `DependentSyntax.Term` values; `.mktd3` reads only the `NBGCompiler` AST
 (classes, formulas, proofs of class theory), which has no universes, `Pi`/`Sigma` over types, `Id`,
 `transport`, W-types, lists, trees, `Nat` or declared constants. The proposal:
 
-1. **A term layer.** A `.nbg` file of theory MKTD3 may contain declarations whose statement and
+1. **A term layer.** A `.mktd3` file of theory MKTD3 may contain declarations whose statement and
    proof are written in the concrete syntax of `DependentSyntax.Term`, read by
    `program/mktd3/theories/theory_reader.ML` (its round trip is checked on every record, step 2).
    They bypass `NBGCompiler` and `NBGKernelBridge` and go to the MKTD3 kernel directly. Reason: MKTD3
@@ -129,7 +129,7 @@ The MKTD3 library records are `DependentSyntax.Term` values; `.nbg` reads only t
    class layer stays for NBGT, BASE and ZFCT files, and a term-layer theorem may cite a class-layer
    theorem of the same file, since both reach the kernel as terms.
 2. **Readable binders in the term layer.** `Pi (A B : Class) -> T`, `fn (A B : Class) => e` and
-   `(f a b)` as abbreviations, expanded before the kernel, as `.nbg` already does for `forall`/`Lam`;
+   `(f a b)` as abbreviations, expanded before the kernel, as `.mktd3` already does for `forall`/`Lam`;
    the reader's printed form stays accepted.
 3. **Proofs by search: `by TACTIC N`.** 2 of the library files (`library_base.ML`,
    `library_class_algebra.ML`) prove by search (`routine`, `classEquation`). The search is not
@@ -137,8 +137,8 @@ The MKTD3 library records are `DependentSyntax.Term` values; `.nbg` reads only t
    stage 1 holds that whole term. Without `by`, the source would hold the expanded terms, the
    largest over 100 KB on one line (`build/MKTD3_THEORY_EXPORT.txt`).
 4. **Constants.** `constant NAME : T;` for each entry of the constant table in `library_base.ML`.
-5. **Order and sections.** `section NAME;` and `subsection NAME;` lines in the `.nbg` files replace
-   `program/mktd3/outline.txt`; one `.nbg` file per present library file, in
+5. **Order and sections.** `section NAME;` and `subsection NAME;` lines in the `.mktd3` files replace
+   `program/mktd3/outline.txt`; one `.mktd3` file per present library file, in
    `program/mktd3/theories/`, and one file of `use` lines gives the order of the whole library.
 6. **No record numbers.** The field `id` goes; positions are generated.
 
@@ -146,7 +146,7 @@ Example: the beginning of `library_class_algebra.ML` in this form.
 
 ```
 theory MKTD3;
-use "definitions.nbg";
+use "definitions.mktd3";
 
 section "The algebra of classes";
 subsection "The lattice of classes";
@@ -166,7 +166,7 @@ Open questions before the compiler is changed:
   defining axioms as now), after checking how the kernel unfolds them.
 - Whether the term layer uses the keyword `term theorem`, or `theorem` with the layer detected
   from the statement.
-- Which records the SML helper functions build in a way that no `.nbg` form can state yet; each
+- Which records the SML helper functions build in a way that no `.mktd3` form can state yet; each
   becomes a ticket and stays in SML until then (#8422).
 
 ## Steps (each one block, one commit)
@@ -179,8 +179,8 @@ Open questions before the compiler is changed:
    entries. Failures become tickets (principle 6).
 3. **Schemas, MKTD3.** Theory files have `Schema` blocks. The exporter writes the theorems of the SML
    helper functions in full (decision mktd3/schema-export).
-4. **Switch MKTD3.** The library is written in `.nbg` files, which the kernel checks and turns into
-   `.obt` files (stage 1); `.nbg` is extended where the records use constructs it cannot write. Delete
+4. **Switch MKTD3.** The library is written in `.mktd3` files, which the kernel checks and turns into
+   `.obt` files (stage 1); `.mktd3` is extended where the records use constructs it cannot write. Delete
    the SML records, the name list and `program/mktd3/outline.txt`, after the operator approved the
    deletions.
 4a. **One printer of pages.** The MKTD3 pages are printed from the generated `.obt` files by

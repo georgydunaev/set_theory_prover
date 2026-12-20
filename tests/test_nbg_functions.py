@@ -68,7 +68,7 @@ class TestNBGFunctions(unittest.TestCase):
         open NBGCompiler;
         open NBGSurfaceCompiler;
 
-        val res = compileSurfaceFile "{os.path.join(REPO_DIR, 'examples', 'cognitive_synthesis_theorems.nbg')}";
+        val res = compileSurfaceFile "{os.path.join(REPO_DIR, 'examples', 'cognitive_synthesis_theorems.mktd3')}";
         val _ = case res of
                   SurfaceCompileSuccess r =>
                     if List.length (#verifiedTheorems r) >= 96 then

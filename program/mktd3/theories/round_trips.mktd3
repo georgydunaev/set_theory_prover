@@ -1,5 +1,5 @@
 theory MKTD3;
-use "inductive_types.nbg";
+use "inductive_types.mktd3";
 
 section "Primitive and W-encoded lists and trees agree; small types";
 

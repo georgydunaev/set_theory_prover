@@ -1,5 +1,5 @@
 theory MKTD3;
-use "relations.nbg";
+use "relations.mktd3";
 
 section "Lemmas on membership, equality and pairs";
 

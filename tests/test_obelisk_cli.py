@@ -15,7 +15,7 @@ from pathlib import Path
 
 REPO_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 OBELISK_CLI = os.path.join(REPO_DIR, "obelisk_cli.py")
-NBG_PROGRAMS = os.path.join(REPO_DIR, "program", "mktd3", "examples", "verified_proofs_of.nbg")
+NBG_PROGRAMS = os.path.join(REPO_DIR, "program", "mktd3", "examples", "verified_proofs_of.mktd3")
 
 
 class TestObeliskCLI(unittest.TestCase):
@@ -177,7 +177,7 @@ fun result (n : Nat) : Nat = sum_rec Nat Nat (fn (s : S) => Nat)
 
     def test_universe_requires_both_class_closure_and_sethood(self):
         with tempfile.TemporaryDirectory() as work:
-            source = Path(work, "universe.nbg")
+            source = Path(work, "universe.mktd3")
             source.write_text(r"""theory MKTD3;
 theorem sethood : forall (U : Class). (U universe) -> (U set) =
   Lam (U : Class) => fn (h : Universe(U)) => snd(unfold(h, ((U class-universe) /\ (U set))));
@@ -238,7 +238,7 @@ theorem pair_set_witness (a b : Class) (h : Set(a) /\\ Set(b)) : exists (x : Set
   pack({a, b}, refl({a, b}), exists (x : Set). x = {a, b});
 """
         with tempfile.TemporaryDirectory() as work:
-            source = Path(work, "pair_set_witness.nbg")
+            source = Path(work, "pair_set_witness.mktd3")
             source.write_text(surface)
             cases = [
                 (["theorem", "proofOrdinalTrichotomy", "--json"], "Unknown constant: pst_ordinal_trichotomy"),
@@ -287,7 +287,7 @@ theorem pair_set_witness (a b : Class) (h : Set(a) /\\ Set(b)) : exists (x : Set
 
     def test_cli_quoted_unicode_paths_and_formula_aliases(self):
         with tempfile.TemporaryDirectory() as tmp:
-            source = Path(tmp) / 'proof "é\\.nbg'
+            source = Path(tmp) / 'proof "é\\.mktd3'
             source.write_text("theory NBG;\nformula Identity = Top -> Top;\n"
                               "theorem first : (Identity) = fn (h : Top) => h;\n"
                               "theorem second : (Identity) = first;\n", encoding="utf-8")

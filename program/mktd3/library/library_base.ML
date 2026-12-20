@@ -2,7 +2,7 @@
   set_theory_prover/program/mktd3/library/library_base.ML
   The SML part of the MKTD3 library: term constructors, the typing context with the axioms and
   postulates, the record type, and the searches that build proof terms (by classEquation N,
-  by routine N in the .nbg files). The records are in program/mktd3/theories/*.nbg.
+  by routine N in the .mktd3 files). The records are in program/mktd3/theories/*.mktd3.
 **)
 
 structure LibraryBase =
@@ -335,8 +335,8 @@ struct
   (* s : Subset a b and h : z in a give z in b *)
   fun useSubset a b s z h = App (App (unfolded (Subset a b) s, z), h)
   (* [WHY] The search cites the named facts instead of proving them again in each proof: thm_a06 and
-     thm_a07 (a or b from a, from b) of logic.nbg, thm_member_is_set (an element is a set) of
-     set_axioms.nbg; every file with a tactic proof comes after both. *)
+     thm_a07 (a or b from a, from b) of logic.mktd3, thm_member_is_set (an element is a set) of
+     set_axioms.mktd3; every file with a tactic proof comes after both. *)
   fun citeOrIntro a b left t = apply (Const (if left then "thm_a06" else "thm_a07")) [a, b, t]
   fun citeMemberIsSet z a h = apply (Const "thm_member_is_set") [z, a, h]
   (* equal members: p proves forall z. z in x <-> z in y *)

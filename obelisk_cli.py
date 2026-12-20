@@ -6,8 +6,8 @@ obelisk_cli.py — Unified Command-Line Interface for the Obelisk Proof Assistan
 Architected & Rewritten by Gemini 4 Argon (Ticket TKT-634).
 
 Subcommands:
-  obelisk compile <file.nbg|file.obt|file.odl|file.ML> [--stage nbg|mk|tarski] [--normalize] [--json]
-  obelisk obt  <file.nbg> -o <file.obt>
+  obelisk compile <file.mktd3|file.obt|file.odl|file.ML> [--stage nbg|mk|tarski] [--normalize] [--json]
+  obelisk obt  <file.mktd3> -o <file.obt>
   obelisk view <file.obt> [--html PAGE] [--ascii] [--no-numbers] [--color auto|always|never]
   obelisk interpret <file.odl> <entry> [NAT ...]
   obelisk inspect <file.odl> <entry>
@@ -425,7 +425,7 @@ def cmd_list(category: str = "all", as_json: bool = False) -> int:
             for k, v in STAGE3_SCHEMAS.items()
         ],
         "surface_files": [
-            f for f in sorted(os.listdir(EXAMPLES_DIR)) if f.endswith((".nbg", ".odl"))
+            f for f in sorted(os.listdir(EXAMPLES_DIR)) if f.endswith((".mktd3", ".odl"))
         ] if os.path.isdir(EXAMPLES_DIR) else [],
     }
     if as_json:
@@ -449,7 +449,7 @@ def cmd_list(category: str = "all", as_json: bool = False) -> int:
         # report obeliskproofassistant.github.io/generated/theory_db.json has the numbers.
         print("  - program/mktd3/library/verified_theorems.ML : MKTD3 records (Morse-Kelley, Dunaev pairs)")
         print("  - program/mktd3/library/ordinal_theorems.ML  : ordinal arithmetic theorems")
-        print("  - examples/nbg_verified_programs.nbg : surface .nbg theorem programs")
+        print("  - examples/nbg_verified_programs.mktd3 : surface .mktd3 theorem programs")
         print("  Counts: obeliskproofassistant.github.io/generated/theory_db.json")
     return 0
 
@@ -937,9 +937,9 @@ val _ = OS.Process.exit OS.Process.success;
 
 
 def cmd_obt(source: str, target: str) -> int:
-    """Write a .nbg file as a theory file (program/mktd3/theories/nbg_to_obt.ML), and check the result by its own rules."""
-    if not source.endswith(".nbg") or not target.endswith(".obt"):
-        print("obelisk obt: expected FILE.nbg -o FILE.obt", file=sys.stderr)
+    """Write a .mktd3 file as a theory file (program/mktd3/theories/nbg_to_obt.ML), and check the result by its own rules."""
+    if not source.endswith(".mktd3") or not target.endswith(".obt"):
+        print("obelisk obt: expected FILE.mktd3 -o FILE.obt", file=sys.stderr)
         return 2
     path = os.path.abspath(source)
     shown = os.path.relpath(path, REPO_DIR)
@@ -990,16 +990,16 @@ def cmd_compile(
             sys.stderr.write(f"Notice: '{file_path}' matches theorem '{res_thm}'. Run 'obelisk theorem {res_thm}' or 'obelisk check {res_thm}'.\n")
         return 1
     abs_path = resolved
-    if not abs_path.endswith(".nbg") and (stage is not None or normalize):
-        print("File-level --stage and --normalize apply to NBG sources. "
+    if not abs_path.endswith(".mktd3") and (stage is not None or normalize):
+        print("File-level --stage and --normalize apply to .mktd3 sources. "
               "Use inspect SOURCE ENTRY to normalize an ODL declaration.", file=sys.stderr)
         return 2
 
-    if strict and not abs_path.endswith(".nbg"):
-        print("--strict applies to NBG sources", file=sys.stderr)
+    if strict and not abs_path.endswith(".mktd3"):
+        print("--strict applies to .mktd3 sources", file=sys.stderr)
         return 2
 
-    if abs_path.endswith(".nbg"):
+    if abs_path.endswith(".mktd3"):
         preamble = build_nbg_load_preamble()
         stage_check = ""
         if stage is not None:
@@ -1104,7 +1104,7 @@ def cmd_compile(
             print(f"[PASS] Executed Standard ML file '{file_path}' in Poly/ML.")
         return 0
 
-    sys.stderr.write(f"[ERROR] Unsupported file extension for '{file_path}' (expected .nbg, .obt, .odl, or .ML)\n")
+    sys.stderr.write(f"[ERROR] Unsupported file extension for '{file_path}' (expected .mktd3, .obt, .odl, or .ML)\n")
     return 1
 
 
@@ -1251,7 +1251,7 @@ def run_verification_suite() -> bool:
     rc2 = cmd_theorem("proofCantorDiagonal", normalize=False)
     rc3 = cmd_theorem("proofDOPairProjections", normalize=False)
     rc4 = cmd_quote("separation_russell", ambient="Fau")
-    nbg_example = os.path.join(REPO_DIR, "program", "mktd3", "examples", "verified_proofs_of.nbg")
+    nbg_example = os.path.join(REPO_DIR, "program", "mktd3", "examples", "verified_proofs_of.mktd3")
     rc5 = cmd_compile(nbg_example)
 
     print("=" * 76)
@@ -1266,7 +1266,7 @@ def run_interactive_repl(input_stream=None):
     print("=" * 76)
     print("  OBELISK INTERACTIVE SHELL (POLY/ML NBG COMPILER)")
     print("=" * 76)
-    print("Poly/ML NBG Commands : :list | :thm <name> | :norm <name> | :compile <file.nbg> | :quote <schema> [Fau|Qau|Wau]")
+    print("Poly/ML NBG Commands : :list | :thm <name> | :norm <name> | :compile <file.mktd3> | :quote <schema> [Fau|Qau|Wau]")
     print("Type 'help' for full command reference or 'exit' to quit.\n")
 
     while True:
@@ -1296,7 +1296,7 @@ def run_interactive_repl(input_stream=None):
   :list                    List NBG/MK theorem candidates and Stage III schemas
   :thm <name>              Type-check and display an NBG or MK theorem in Poly/ML
   :norm <name>             Normalize (cut-eliminate) an NBG theorem in Poly/ML
-  :compile <file.nbg>      Compile and verify a .nbg or .odl source file in Poly/ML
+  :compile <file.mktd3>      Compile and verify a .mktd3 or .odl source file in Poly/ML
   :quote <schema> [Theory] Instantiate a Stage III quoted schema under Tarski stratification
   :status                  Show environment, Poly/ML engine, and kernel diagnostic status
   :test                    Run automated kernel verification test suite
@@ -1345,7 +1345,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
     parser.add_argument("-v", "--version", action="store_true", help="Show Obelisk version and system info")
     sub = parser.add_subparsers(dest="subcommand")
 
-    p_check = sub.add_parser("check", help="Check a source file (.nbg/.odl/.ML) or a named theorem in Poly/ML")
+    p_check = sub.add_parser("check", help="Check a source file (.mktd3/.odl/.ML) or a named theorem in Poly/ML")
     p_check.add_argument("target", help="File path or theorem name")
     p_check.add_argument("--stage", default=None, choices=["nbg", "mk", "tarski"], help="NBG theory stage")
     p_check.add_argument("--normalize", action="store_true", help="Normalize proof term and verify subject reduction")
@@ -1372,8 +1372,8 @@ def build_arg_parser() -> argparse.ArgumentParser:
     p_run = sub.add_parser("run", help="Run main of a theory file (.obt) in the terminal")
     p_run.add_argument("target", help="Path to the .obt file")
 
-    p_compile = sub.add_parser("compile", help="Compile a .nbg, .obt, .odl, or .ML source file in Poly/ML")
-    p_compile.add_argument("target", help="Path to .nbg, .obt, .odl, or .ML file")
+    p_compile = sub.add_parser("compile", help="Compile a .mktd3, .obt, .odl, or .ML source file in Poly/ML")
+    p_compile.add_argument("target", help="Path to .mktd3, .obt, .odl, or .ML file")
     p_compile.add_argument("entry", nargs="?", help="ODL definition to compile; without it the whole module is compiled")
     p_compile.add_argument("--entry", dest="named_entry", help="Alternative spelling of the positional ODL entry")
     p_compile.add_argument("-o", "--output", help="Output for ODL: a source file (.sml, .ML, .cml) or, with an entry, an executable; for .obt: the executable that runs main")
@@ -1387,8 +1387,8 @@ def build_arg_parser() -> argparse.ArgumentParser:
 
     sub.add_parser("view", help="Show a theory file (.obt) with colours, in the terminal or as an HTML page")
 
-    p_obt = sub.add_parser("obt", help="Write a .nbg file as a theory file (.obt) that declares the rules it uses")
-    p_obt.add_argument("source", help="FILE.nbg")
+    p_obt = sub.add_parser("obt", help="Write a .mktd3 file as a theory file (.obt) that declares the rules it uses")
+    p_obt.add_argument("source", help="FILE.mktd3")
     p_obt.add_argument("-o", "--output", required=True, help="FILE.obt to write")
 
     p_strict = sub.add_parser("strict", help="Show whether library records are MKTD2 records (and why not)")
@@ -1432,7 +1432,7 @@ def print_welcome_guide():
     print("Usage: obelisk <command> [options]\n")
     print("Core Commands:")
     print("  repl                 Launch interactive Obelisk tactic & proof REPL")
-    print("  check <file|thm>     Verify a proof file (.nbg/.odl/.ML) or named theorem")
+    print("  check <file|thm>     Verify a proof file (.mktd3/.odl/.ML) or named theorem")
     print("  status               Show proof assistant environment & kernel diagnostics")
     print("  test [filter]        Run the automated test suite in tests/")
     print("  list [--category]    List theorem candidates & Stage III quotation schemas")
@@ -1548,8 +1548,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         logged_stage = args.stage
         if resolved_file:
             if logged_stage is None:
-                # An NBG file can change stage between declarations.
-                logged_stage = {".odl": "odl", ".ML": "sml", ".nbg": "source"}.get(os.path.splitext(resolved_file)[1])
+                # A .mktd3 file can change stage between declarations.
+                logged_stage = {".odl": "odl", ".ML": "sml", ".mktd3": "source"}.get(os.path.splitext(resolved_file)[1])
             rc = cmd_compile(resolved_file, stage=args.stage, normalize=args.normalize, as_json=args.json)
         else:
             if logged_stage is None and args.target in NBG_THEOREM_INDEX:

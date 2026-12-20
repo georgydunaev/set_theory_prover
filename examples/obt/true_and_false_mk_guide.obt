@@ -1,5 +1,5 @@
 # GENERATED FILE - DO NOT EDIT BY HAND.
-# From examples/true_and_false_mk_guide.nbg by ./obelisk obt (program/mktd3/theories/nbg_to_obt.ML).
+# From examples/true_and_false_mk_guide.mktd3 by ./obelisk obt (program/mktd3/theories/nbg_to_obt.ML).
 # Check:  ./obelisk compile FILE.obt     Show:  ./obelisk view FILE.obt
 # Left out: thm_inter_distrib_union: Type mismatch:   Expected: ((In z) (Kappa (fn (x : Class) => (Pi (C : Prop) -> (Pi (_ : (Pi (_ : ((In x) A)) -> C)) -> (Pi (_ : (Pi (_ : ((In x) B)) -> C)) -> C))))))   Actual:   ((In z) ((BinUnion A) B))
 # Left out: thm_inter_distrib_union_reverse: Type mismatch:   Expected: (Sigma (_ : ((In z) ((BinUnion A) B))) * ((In z) C))   Actual:   (Sigma (_ : ((In z) (Kappa (fn (x : Class) => (Pi (C : Prop) -> (Pi (_ : (Pi (_ : ((In x) A)) -> C)) -> (Pi (_ : (Pi (_ : ((In x) B)) -> C)) -> C))))))) * ((In z) C))

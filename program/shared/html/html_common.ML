@@ -52,13 +52,13 @@ fun formula_display_assets rel_root =
 fun outline_theory_file system = system ^ ".obt";
 
 (* [WHY] (operator, 2026-12-18) An outline is downloadable in every format it has, shown as
-   "[nbg|obt|html|pdf]": nbg the MKTD3 library as one .nbg file (MKTD3 and MKTD2 check the same
+   "[mktd3|obt|html|pdf]": mktd3 the MKTD3 library as one .mktd3 file (MKTD3 and MKTD2 check the same
    records; written by MKTD3_html_generator.ML), obt the theory file, html the outline page, pdf the
    outline page typeset (tools/outline_pdfs.py, in the PDF lane; a site path, not under generated/).
    Links are logical names, relative to generated/. *)
-val outline_nbg_file = nameMKTD3 ^ ".nbg";
+val outline_mktd3_file = nameMKTD3 ^ ".mktd3";
 fun outline_formats system =
-  (if system = nameMKTD3 orelse system = nameMKTD2 then [("nbg", outline_nbg_file)] else []) @
+  (if system = nameMKTD3 orelse system = nameMKTD2 then [("mktd3", outline_mktd3_file)] else []) @
   [("obt", outline_theory_file system), ("html", system_file system "outline" ^ ".html"),
    ("pdf", "../outlines/" ^ system ^ ".pdf")];
 fun outline_downloads system =
@@ -254,7 +254,9 @@ val retired_outputs = [
   "nbg_library.json", "nbg_library.md", "nbg_library.txt", "mktd2_library.json",
   (* plain-text copies of Markdown mirrors, retired 2026-12-09 (#8218: one text format) *)
   "MKTD1_entries.txt", "MKTD3_library.txt", "proofs.txt", "dependent_types.txt",
-  "metatheory.txt", "symbols.txt"]
+  "metatheory.txt", "symbols.txt",
+  (* the MKTD3 library in one file, under the former name of its format (#8469) *)
+  "MKTD3.nbg"]
   (* the outlines with line numbers, replaced by outline_theory_file *)
   @ List.map (fn system => system_file system "outline.txt") all_systems
   @ List.map (fn system => system_file system "outline.txt") [nameZFCT, nameROCQ, nameLEAN];
@@ -938,7 +940,7 @@ fun read_outline_spec (fname: string) : outline_spec_line list =
       end
   in List.mapPartial parse (String.fields (fn c => c = #"\n") (try_open candidates)) end;
 
-(* The outline of a library written in .nbg files (PLAN 11 step 4, #8422): section "T" and
+(* The outline of a library written in .mktd3 files (PLAN 11 step 4, #8422): section "T" and
    subsection "T" are headings, term theorem NAME an entry, use "f" the entries of f where it is used
    first, as the MKTD3 loader (program/mktd3/theories/nbg_term_layer.ML) reads them.
    [WHY] Display only: the loader decides what the theorems are; this reads the same lines for the
@@ -950,7 +952,7 @@ fun read_nbg_outline_spec (fname: string) : outline_spec_line list =
       case List.find (fn p => OS.FileSys.access (p, []))
              [f, "program/" ^ f, "../program/" ^ f, "/botworkspace/set_theory_prover/program/" ^ f] of
         SOME p => p
-      | NONE => raise Fail ("Cannot open .nbg file: " ^ f)
+      | NONE => raise Fail ("Cannot open .mktd3 file: " ^ f)
     fun dirOf f = case List.rev (String.fields (fn c => c = #"/") f) of
                     _ :: rest => String.concatWith "/" (List.rev ("" :: rest)) | [] => ""
     fun quoted line = case String.fields (fn c => c = #"\"") line of _ :: q :: _ => q | _ => ""

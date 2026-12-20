@@ -2002,7 +2002,7 @@ struct
         | loop _ acc [] = List.rev acc
     in loop [] [] toks end
 
-  (* "dir/../a/./f.nbg" -> "a/f.nbg": two spellings of one path are one file. *)
+  (* "dir/../a/./f.mktd3" -> "a/f.mktd3": two spellings of one path are one file. *)
   fun normalPath (path: string) : string =
     let
       fun step (".", acc) = acc
@@ -2136,7 +2136,7 @@ struct
         let val decl = parse chunk
         in located (case chunk of (_, n) :: _ => n | [] => 0) (fn () => declare st decl) end
     in
-      (* [WHY] The formulas and proofs of a .nbg file mean what its theory says,
+      (* [WHY] The formulas and proofs of a .mktd3 file mean what its theory says,
          so the file names the theory first; there is no default. *)
       case splitDeclarations (tokenizeLines src) of
         (first as (TokTheory, _) :: _) :: rest =>
@@ -2147,8 +2147,8 @@ struct
                  rest
            | _ => start)
       | ((_, n) :: _) :: _ =>
-          raise ParseError ("A .nbg file begins with its theory, as in 'theory MKTD3;' (" ^ place n ^ ")")
-      | _ => raise ParseError ("A .nbg file begins with its theory, as in 'theory MKTD3;' (" ^ place 1 ^ ")")
+          raise ParseError ("A .mktd3 file begins with its theory, as in 'theory MKTD3;' (" ^ place n ^ ")")
+      | _ => raise ParseError ("A .mktd3 file begins with its theory, as in 'theory MKTD3;' (" ^ place 1 ^ ")")
     end
 
   fun compileSurfaceWith (emit: CheckedTheorem -> unit) (file: string) (src: string) : CheckedProgramReport =

@@ -2,7 +2,7 @@
   set_theory_prover/program/shared/libs/repetitions.ML
   The repeated patterns of a theory (decision mktd3/no-repetition): a subterm with its variables, bound
   and free, and the names of its binders abstracted. Repetitions.report takes a view of the terms of one
-  language: the .nbg files (mktd3/theories/nbg_repetitions.ML) or a theory file
+  language: the .mktd3 files (mktd3/theories/nbg_repetitions.ML) or a theory file
   (obt/obt_repetitions.ML). It lists every pattern of minSymbols or more symbols that occurs twice or
   more, except one whose every occurrence lies in the same listed larger pattern (naming the larger one
   removes it). Invariants: repetitions.ML.dev.md.

@@ -152,7 +152,7 @@ fun outline_spec_anchors (spec : outline_spec_line list) =
 
 local
   val mktd1_anchors = outline_spec_anchors (read_outline_spec "mktd1/outline.txt")
-  val mktd23_anchors = outline_spec_anchors (read_nbg_outline_spec "mktd3/theories/library.nbg")
+  val mktd23_anchors = outline_spec_anchors (read_nbg_outline_spec "mktd3/theories/library.mktd3")
 in
   fun outline_anchor system name =
     let

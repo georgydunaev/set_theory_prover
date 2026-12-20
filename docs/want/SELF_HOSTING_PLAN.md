@@ -1,6 +1,6 @@
 # Toward a proof assistant written in its own language
 
-Decision: [decisions.txt, mktd3/self-hosting](../decided/decisions.txt) (operator, 2026-12-18): the
+Decision: mktd3/self-hosting in `docs/decided/decisions.txt` (operator, 2026-12-18): the
 programs are theory files (.obt). Tickets: GitLab project 3, label `self-hosting`.
 
 ## The route through theory files
@@ -37,8 +37,8 @@ to run the first hosted checker. An interpreter is the clearest initial runtime.
   constructors. Reflection, quotation and theory boundaries are essential parts
   of the eventual full target, not features silently omitted from its contract.
 - MKTD3 has syntax, inference/checking, evaluation and an ODL parser in SML.
-  Its .nbg mathematical front end is a separate elaboration route. ODL is the
-  intended implementation language; .nbg index declarations are not already
+  Its .mktd3 mathematical front end is a separate elaboration route. ODL is the
+  intended implementation language; .mktd3 index declarations are not already
   an executable implementation of the kernel.
 - The 2026-12-03 computation change makes literal NatRec work, exposes nat_rec
   in ODL, rejects malformed lexical input, and checks/runs the natural-number

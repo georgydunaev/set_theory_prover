@@ -1,8 +1,8 @@
 (**
   set_theory_prover/program/mktd3/theories/nbg_term_layer.ML
-  PLAN 11 step 4 (#8422): the term layer of .nbg files of the theory MKTD3. Declarations:
+  PLAN 11 step 4 (#8422): the term layer of .mktd3 files of the theory MKTD3. Declarations:
       theory MKTD3;
-      use "file.nbg";
+      use "file.mktd3";
       section "Name";   subsection "Name";
       abbrevType NAME (x y : TERM) (z : TERM) := TERM;   (a type)
       abbrevFm likewise (a formula); abbrevTerm, abbrevPrf NAME (params) : TYPE := TERM;
@@ -373,7 +373,7 @@ struct
                 first :: _ =>
                   (case firstWord first of
                        ("theory", _) => List.concat (List.map one decls)
-                     | _ => fail p "a .nbg file begins with its theory, as in 'theory MKTD3;'")
+                     | _ => fail p "a .mktd3 file begins with its theory, as in 'theory MKTD3;'")
               | [] => fail p "an empty file"
           end
     in file path [] end

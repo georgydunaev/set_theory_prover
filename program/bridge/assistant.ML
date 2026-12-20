@@ -41,7 +41,7 @@ struct
       val _ = print ("[" ^ nameMKTD3 ^ "-system SESSION]\n")
       val _ = print "  Core: Propositions-as-Types (Pi, Sigma, Arrow, Product, Sum)\n"
       val _ = print "  Primary Kernel: DependentTypeChecker.check (program/mktd3/library/verified_theorems.ML)\n"
-      val _ = print "  Surface & Bridge Checker: NBGCompiler.typeCheck (.nbg + VariantBridge)\n"
+      val _ = print "  Surface & Bridge Checker: NBGCompiler.typeCheck (.mktd3 + VariantBridge)\n"
       val _ = print ("  Bridge: translation of statements to " ^ nameMKTD1 ^ " (Stmt, Enc, ProofsOf)\n")
       val _ = print "======================================================================\n\n"
 
@@ -55,9 +55,9 @@ struct
          repository-root invocation must not read examples from another checkout. *)
       val surfacePath =
         if OS.FileSys.access ("program/mktd3/kernel/dependent_syntax.ML", []) then
-          "program/mktd3/examples/verified_proofs_of.nbg"
+          "program/mktd3/examples/verified_proofs_of.mktd3"
         else
-          "/botworkspace/set_theory_prover/program/mktd3/examples/verified_proofs_of.nbg"
+          "/botworkspace/set_theory_prover/program/mktd3/examples/verified_proofs_of.mktd3"
       val (surfaceOk, surfaceCrossOk) =
         case NBGSurfaceCompiler.compileFile surfacePath of
           NBGSurfaceCompiler.SurfaceCompileSuccess { verifiedTheorems, ... } =>
@@ -65,14 +65,14 @@ struct
               val n = List.length verifiedTheorems
               val crossOk = List.all (fn r => checkNBGTypeInDependentKernel (#formula r)) verifiedTheorems
               val _ = print ("[PASS] Compiled & Kernel-Verified " ^ Int.toString n ^
-                             " ProofsOf(<| phi |>) Theorems from verified_proofs_of.nbg.\n")
+                             " ProofsOf(<| phi |>) Theorems from verified_proofs_of.mktd3.\n")
               val _ = print ("       (NBGCompiler.typeCheck + DependentTypeChecker cross-check: " ^
                              (if crossOk then "PASS" else "FAIL") ^ ")\n")
             in
               (n >= 5, crossOk)
             end
         | NBGSurfaceCompiler.SurfaceCompileFailure msg =>
-            (print ("[FAIL] verified_proofs_of.nbg compilation failed: " ^ msg ^ "\n"); (false, false))
+            (print ("[FAIL] verified_proofs_of.mktd3 compilation failed: " ^ msg ^ "\n"); (false, false))
 
       (* 3. Verify NBGCompiler Higher-Order Proof Programs & Bidirectional Translation *)
       val _ = print "\n----------------------------------------------------------------------\n"
@@ -109,7 +109,7 @@ struct
       val elabAllOk = (elabOk = List.length elabResults)
       val _ = print ((if elabAllOk then "[PASS] " else "[FAIL] ") ^ "Elaborated into DependentSyntax and checked by DependentTypeChecker: " ^
                      Int.toString elabOk ^ " / " ^ Int.toString (List.length elabResults) ^
-                     " .nbg and bridged proofs (#8096 step 1).\n")
+                     " .mktd3 and bridged proofs (#8096 step 1).\n")
       val _ = List.app (fn (n, SOME m) => print ("       not yet: " ^ n ^ ": " ^
                                                   m ^ "\n")
                          | _ => ()) elabResults

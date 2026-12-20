@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Write examples/obt/NAME.obt from the .nbg example files: the same theorems, with their rules.
+"""Write examples/obt/NAME.obt from the .mktd3 example files: the same theorems, with their rules.
 
   python3 tools/generate_obt_examples.py           # write the files
   python3 tools/generate_obt_examples.py --check   # exit 1 if a file differs from what would be written
 
-The files say that they are generated. To change one, change its .nbg file or the generator
+The files say that they are generated. To change one, change its .mktd3 file or the generator
 (program/mktd3/theories/nbg_to_obt.ML) and run this script.
 """
 import os
@@ -15,12 +15,12 @@ import tempfile
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TARGET = os.path.join(REPO, "examples", "obt")
 SOURCES = (
-    "examples/cognitive_synthesis_theorems.nbg",
-    "examples/nbg_advanced_theorems.nbg",
-    "examples/nbg_verified_programs.nbg",
-    "examples/true_and_false_mk_guide.nbg",
-    "examples/tutorial/mktd3_first_steps.nbg",
-    "program/mktd3/examples/verified_proofs_of.nbg",
+    "examples/cognitive_synthesis_theorems.mktd3",
+    "examples/nbg_advanced_theorems.mktd3",
+    "examples/nbg_verified_programs.mktd3",
+    "examples/true_and_false_mk_guide.mktd3",
+    "examples/tutorial/mktd3_first_steps.mktd3",
+    "program/mktd3/examples/verified_proofs_of.mktd3",
 )
 
 

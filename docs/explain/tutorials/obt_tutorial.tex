@@ -19,7 +19,7 @@ rules, and proves theorems from these rules.
 \item If the rules contradict each other, everything can be proved. The checker does not notice this:
 the rules are yours to justify.
 \end{itemize}
-A \texttt{.nbg} file is the other format: it names a theory whose types are built in, and a kernel
+A \texttt{.mktd3} file is the other format: it names a theory whose types are built in, and a kernel
 checks it (\texttt{mktd3\_tutorial.pdf}).
 
 \section{A first file}
@@ -115,11 +115,11 @@ A \texttt{.obt} file has no line numbers, colours or symbols of its own; the vie
 \texttt{--ascii} shows \texttt{Pi} and \texttt{|-} as they are written, \texttt{--no-numbers} leaves the
 line numbers out.
 
-\section{From \texttt{.nbg} to \texttt{.obt}}
+\section{From \texttt{.mktd3} to \texttt{.obt}}
 Theorems that a kernel has checked can be written as a theory file. The file contains the rules of the
 types and constants that the theorems use, and is then checked by these rules alone.
 \begin{lstlisting}[style=shell]
-./obelisk obt examples/tutorial/mktd3_first_steps.nbg -o build/first_steps.obt
+./obelisk obt examples/tutorial/mktd3_first_steps.mktd3 -o build/first_steps.obt
 \end{lstlisting}
 \input{out_obt_generated}
 One of its theorems, an element of \texttt{A} $\cap$ \texttt{B} lies in \texttt{A}:
@@ -131,7 +131,7 @@ One of its theorems, an element of \texttt{A} $\cap$ \texttt{B} lies in \texttt{
              (fst (snd h)))))) ;
 \end{lstlisting}
 \texttt{(Kappa P)} is the class of the sets with \texttt{P}, and \texttt{(Sigma (\_ : P) * Q)} is
-\emph{P and Q}. \texttt{examples/obt/} has the \texttt{.nbg} examples in this form.
+\emph{P and Q}. \texttt{examples/obt/} has the \texttt{.mktd3} examples in this form.
 
 \section*{Where to go next}
 The grammar and what exactly is checked: \texttt{program/obt/obt\_checker.ML.dev.md}. The checker itself

@@ -37,13 +37,13 @@ for line in sys.stdin:
 }
 
 if [ "${1:-}" != --no-run ]; then
-  capture mktd3_pass ./obelisk compile examples/tutorial/mktd3_first_steps.nbg
-  capture mktd2_pass ./obelisk compile --strict examples/tutorial/mktd3_first_steps.nbg
+  capture mktd3_pass ./obelisk compile examples/tutorial/mktd3_first_steps.mktd3
+  capture mktd2_pass ./obelisk compile --strict examples/tutorial/mktd3_first_steps.mktd3
   capture mktd2_records ./obelisk strict thm_natws_induction thm_d01 thm_natw_induction thm_small_identity_by_large
-  capture mktd3_fail ./obelisk compile examples/tutorial/mktd3_wrong_proof.nbg
+  capture mktd3_fail ./obelisk compile examples/tutorial/mktd3_wrong_proof.mktd3
   capture obt_pass ./obelisk compile examples/tutorial/obt_first_steps.obt
   capture obt_fail ./obelisk compile examples/tutorial/obt_wrong_proof.obt
-  capture obt_generated ./obelisk obt examples/tutorial/mktd3_first_steps.nbg -o build/first_steps.obt
+  capture obt_generated ./obelisk obt examples/tutorial/mktd3_first_steps.mktd3 -o build/first_steps.obt
   capture program_hello ./obelisk run examples/obt/hello.obt
   capture program_calculator bash -c "printf '12 + 30\\n6 * 8\\n\\n' | ./obelisk run examples/obt/calculator.obt"
   capture program_value ./obelisk extract examples/tutorial/obt_first_program.obt letter

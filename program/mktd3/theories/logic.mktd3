@@ -1,5 +1,5 @@
 theory MKTD3;
-use "prelude.nbg";
+use "prelude.mktd3";
 
 section "The propositional axioms and first proofs";
 

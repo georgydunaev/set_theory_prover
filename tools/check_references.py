@@ -57,15 +57,15 @@ def code_identifiers():
     root = os.path.join(WS, "set_theory_prover/program")
     for dirpath, dirs, files in os.walk(root):
         for f in files:
-            if f.endswith((".ML", ".nbg")):
+            if f.endswith((".ML", ".mktd3")):
                 ids.update(BARE.findall(open(os.path.join(dirpath, f), encoding="utf-8", errors="replace").read()))
-    # [WHY] Theorems declared in .nbg programs are code too.
+    # [WHY] Theorems declared in .mktd3 programs are code too.
     for dirpath, dirs, files in os.walk(os.path.join(WS, "set_theory_prover/program/mktd3/examples")):
         for f in files:
-            if f.endswith(".nbg"):
+            if f.endswith(".mktd3"):
                 ids.update(BARE.findall(open(os.path.join(dirpath, f), encoding="utf-8", errors="replace").read()))
     for f in os.listdir(os.path.join(WS, "set_theory_prover/examples")):
-        if f.endswith(".nbg"):
+        if f.endswith(".mktd3"):
             ids.update(BARE.findall(open(os.path.join(WS, "set_theory_prover/examples", f), encoding="utf-8", errors="replace").read()))
     return ids
 

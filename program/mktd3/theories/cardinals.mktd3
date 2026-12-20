@@ -1,5 +1,5 @@
 theory MKTD3;
-use "ordinals.nbg";
+use "ordinals.mktd3";
 
 section "The order of cardinalities by injections, Cantor's theorem for it, and cardinals";
 

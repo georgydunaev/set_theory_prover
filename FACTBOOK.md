@@ -17,7 +17,7 @@ code (`git grep` it before writing it).
 
 **Five proof assistants**, NBGT, MKTD1, MKTD2, MKTD3, BASE, and five theories without a kernel of
 their own, ZFCT, ROCQ, LEAN, HoTT, AnTT. All ten are listed in the order of the heading (operator, 2026-12-17).
-A `.nbg` file names one of the first six.
+A `.mktd3` file names one of the first six.
 
 **NBGT** (operator, 2026-12-13) is a minimalistic implementation of the finite axiomatization of NBG
 (von Neumann–Bernays–Gödel class theory) with Tarski's axiom: classical first-order logic with
@@ -28,7 +28,7 @@ finite list of axioms of the theory about terms built from them, without a schem
 (`program/nbgt/nbgt_kernel.ML`: `NBGTLanguage.axioms`, `NBGTKernel`). It is predicative: it has no
 class comprehension for formulas that quantify over classes, so it does not implement the core of
 the MKTD systems, and no equivalence with them is claimed. It shares no code with `program/mktd3/nbg/`,
-the compiler of the `.nbg` language (below).
+the compiler of the `.mktd3` language (below).
 Axiom sources and choices: `program/nbgt/nbgt_kernel.ML.dev.md`.
 
 **BASE** (operator, 2026-12-13) is a minimal checker for the core that the MKTD systems extend:
@@ -45,7 +45,7 @@ No equivalence with MKTD1 is proved. Choices:
 **ZFCT** (operator, 2026-12-17) is the set theory ZFC with Tarski's axiom, in classical first-order
 logic with equality: every variable stands for a set, and there are no classes, constants or function
 symbols. It is given by its axioms (`docs/reference/rules/zfct_axioms.tex`) and by the theory file
-`program/obt/zfct.obt`, which states them with the rules of logic. A `.nbg` file of the theory ZFCT holds
+`program/obt/zfct.obt`, which states them with the rules of logic. A `.mktd3` file of the theory ZFCT holds
 theorems about sets only (`NBGSurfaceCompiler.checkSetFormula`), checked by the MKTD3 kernel. NBGT is
 conservative over ZFCT (`docs/explain/papers/nbgt/nbgt_and_zfct.tex`, on paper).
 The continuum hypothesis is the defined sentence `CH` of the theory file, not an axiom. That it is consistent with
@@ -58,7 +58,7 @@ Lean 4. Each is given by its rules (`docs/reference/rules/rocq_rules.tex`, `lean
 file (`program/obt/rocq.obt`, `program/obt/lean.obt`), which has instances of the scheme of inductive types,
 not the scheme. ROCQ has cumulative universes (written with `lift` in the file) and no axioms. LEAN has no
 cumulativity; it has definitional proof irrelevance (in the file only a proof of it, `proof_irrel`),
-quotients and three axioms. There is no `.nbg` theory of these names, and no theorem of the MKTD systems
+quotients and three axioms. There is no `.mktd3` theory of these names, and no theorem of the MKTD systems
 is proved again in them. `formal/rocq/`, `formal/lean/` and `program/base/base_rules.v` are something else: text
 for the programs Rocq and Lean.
 
@@ -110,8 +110,8 @@ frameworks). The older labels "Variant 1" and "Variant 2" are obsolete.
 Known architectural debt (tracked in GitLab):
 - MKTD3 has one kernel, `DependentTypeChecker.check` (`program/mktd3/kernel/dependent_typechecker.ML` +
   `program/mktd3/kernel/dependent_eval.ML`); it checks `program/mktd3/library/verified_theorems.ML`. `NBGCompiler`
-  (`program/mktd3/nbg/nbg_compiler.ML`, `nbg_surface_compiler.ML`) is the front end of the `.nbg` language:
-  every `.nbg` and bridge proof is elaborated into a `DependentSyntax` term (Set-sorted binders
+  (`program/mktd3/nbg/nbg_compiler.ML`, `nbg_surface_compiler.ML`) is the front end of the `.mktd3` language:
+  every `.mktd3` and bridge proof is elaborated into a `DependentSyntax` term (Set-sorted binders
   become Class binders with a `Set` hypothesis, set-witnesses get explicit proofs) and checked by
   the kernel (`program/bridge/assistant.ML`, gate step 3b, #8096). `NBGCompiler.typeCheck` is
   untrusted front-end code: it infers the types that guide elaboration and the MKTD1 display;
@@ -589,7 +589,7 @@ Trusted:
 **Both systems** trust the compiler and runtime: Poly/ML and its SML Basis Library.
 
 **Not trusted:** the theorem libraries (`program/mktd1/library/`, the proof programs in
-`verified_theorems.ML`), tactics (`mktd1/tactics/08_tactics.ML`), the `.nbg` front end
+`verified_theorems.ML`), tactics (`mktd1/tactics/08_tactics.ML`), the `.mktd3` front end
 (`nbg_compiler.ML`, `nbg_surface_compiler.ML`, `NBGCompiler.typeCheck`), `bridge/variant_bridge.ML`,
 all page, LaTeX and certificate generators (including the printers in `03_printers.ML`, which
 affect only what a reader sees), the JavaScript REPL, and every Python and shell tool.

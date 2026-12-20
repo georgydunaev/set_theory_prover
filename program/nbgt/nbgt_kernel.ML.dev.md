@@ -21,7 +21,7 @@ class y, and replacement did not apply to such an f.
 Test: `python3 tests/test_nbgt_kernel.py` (runs `tests/nbgt_kernel.ML`). It is not named
 `tests/kernel_*.ML`, because those files are loaded after the MKTD1 kernel.
 
-`program/mktd3/nbg/` is a different thing: an older propositions-as-types compiler for `.nbg` files, with
+`program/mktd3/nbg/` is a different thing: an older propositions-as-types compiler for `.mktd3` files, with
 class comprehension terms and an MK mode. The two share no code.
 
 ## Logic

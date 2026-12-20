@@ -1,5 +1,5 @@
 theory MKTD3;
-use "naturals.nbg";
+use "naturals.mktd3";
 
 section "Omega, the ordinals On, cardinals and universes";
 

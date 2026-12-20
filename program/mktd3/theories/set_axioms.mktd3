@@ -1,5 +1,5 @@
 theory MKTD3;
-use "logic.nbg";
+use "logic.mktd3";
 
 section "The definitions and axioms of class theory";
 

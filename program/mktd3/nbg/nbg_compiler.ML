@@ -315,7 +315,7 @@ struct
     | (_, CUPair (a, b)) => "{" ^ termToStrategy st a ^ ", " ^ termToStrategy st b ^ "}"
     (* [WHY] Display strategies use the index notation (FACTBOOK section 7): the Dunaev pair is
        (a, b), the Kuratowski pair opairK(a, b); angle brackets are reserved for quotation. The
-       ASCII strategy keeps the .nbg surface forms <a, b>_K and [a, b]_D, which the parser reads. *)
+       ASCII strategy keeps the .mktd3 surface forms <a, b>_K and [a, b]_D, which the parser reads. *)
     | (StratLatex, COPair (a, b)) => "\\mathrm{opairK}(" ^ termToStrategy st a ^ ", " ^ termToStrategy st b ^ ")"
     | (StratUnicode, COPair (a, b)) => "opairK(" ^ termToStrategy st a ^ ", " ^ termToStrategy st b ^ ")"
     | (StratAscii, COPair (a, b)) => "<" ^ termToStrategy st a ^ ", " ^ termToStrategy st b ^ ">_K"

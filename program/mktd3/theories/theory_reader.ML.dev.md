@@ -34,6 +34,6 @@ the constant `Set` (the predicate "is a set").
 - The sort `TSet` is printed as `DependentSyntax.setSortWord`, the constant `Set` as `Set` (#8431).
   No library record uses `TSet`, so `check_theory_roundtrip.ML` also reads back one term of each.
 - The printer writes one name per group and two terms per application; the longer forms are
-  abbreviations for written sources (the `.nbg` term layer, PLAN 11 step 4), read as the nested
+  abbreviations for written sources (the `.mktd3` term layer, PLAN 11 step 4), read as the nested
   forms. A group's type is read in the scope of the names of the groups before it.
 - The reader is not trusted: it builds terms, and the kernel checks them.

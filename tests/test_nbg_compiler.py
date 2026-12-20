@@ -125,9 +125,9 @@ class TestNBGCompiler(unittest.TestCase):
         self.assertIn("ALL_NBG_COMPILER_CHECKS_PASSED", res.stdout)
 
     def test_nbg_surface_compiler_and_verified_programs_in_polyml(self):
-        """Verifies NBGSurfaceCompiler compiles all 35 source-code NBG programs in examples/nbg_verified_programs.nbg."""
+        """Verifies NBGSurfaceCompiler compiles all 35 source-code NBG programs in examples/nbg_verified_programs.mktd3."""
         surface_compiler_path = os.path.join(REPO_DIR, "program", "mktd3/nbg/nbg_surface_compiler.ML")
-        programs_path = os.path.join(REPO_DIR, "examples", "nbg_verified_programs.nbg")
+        programs_path = os.path.join(REPO_DIR, "examples", "nbg_verified_programs.mktd3")
         self.assertTrue(os.path.isfile(surface_compiler_path))
         self.assertTrue(os.path.isfile(programs_path))
 

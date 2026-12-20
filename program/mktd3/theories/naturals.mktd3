@@ -1,5 +1,5 @@
 theory MKTD3;
-use "set_axioms.nbg";
+use "set_axioms.mktd3";
 
 section "The natural numbers and omega";
 

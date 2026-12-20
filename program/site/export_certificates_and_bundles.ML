@@ -117,14 +117,14 @@ fun filter_module_lines (lines: string list) : string list =
     not (String.isSubstring os_exit_tag line)
   ) lines;
 
-(* [WHY] (#8438) verified_theorems.ML reads the records from the .nbg files when it is loaded. The bundle has
+(* [WHY] (#8438) verified_theorems.ML reads the records from the .mktd3 files when it is loaded. The bundle has
    their texts in it, so it loads in an empty folder: this structure stands there for theory_source.ML. *)
 fun embedded_theory_source () : string list =
   let
     val folder = "mktd3/theories/"
     val dir = OS.FileSys.openDir folder
     fun names acc = case OS.FileSys.readDir dir of NONE => acc | SOME f => names (f :: acc)
-    val files = List.filter (String.isSuffix ".nbg") (names [])
+    val files = List.filter (String.isSuffix ".mktd3") (names [])
     val _ = OS.FileSys.closeDir dir
     (* the folder lists its files in no fixed order *)
     fun insert (x : string, []) = [x]
@@ -133,7 +133,7 @@ fun embedded_theory_source () : string list =
       "    (\"" ^ f ^ "\", String.concat [\n" ^
       String.concatWith ",\n" (List.map (fn l => "      \"" ^ String.toString l ^ "\"") (read_all_lines (folder ^ f))) ^ "])"
   in
-    ["structure TheorySource =\nstruct\n  val library : string = \"library.nbg\"\n  val files : (string * string) list = [\n",
+    ["structure TheorySource =\nstruct\n  val library : string = \"library.mktd3\"\n  val files : (string * string) list = [\n",
      String.concatWith ",\n" (List.map text (List.foldl insert [] files)),
      "]\n  fun read (path : string) : string =\n    case List.find (fn (f, _) => f = path) files of\n" ^
      "        SOME (_, text) => text\n      | NONE => raise Fail (\"not in the bundle: \" ^ path)\nend;\n"]

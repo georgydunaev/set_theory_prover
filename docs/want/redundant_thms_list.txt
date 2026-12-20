@@ -1,49 +1,49 @@
-Redundant theorems of the MKTD3 library (program/mktd3/theories/*.nbg), kept for now: each states
+Redundant theorems of the MKTD3 library (program/mktd3/theories/*.mktd3), kept for now: each states
 what another theorem states (the same statement up to the names of bound variables). Decide later
 whether to delete one of each pair; tools that name them are listed.
 
-thm_on_card (omega_and_on.nbg)
-  same statement as thm_ordinals_is_cardinal (cardinals.nbg): (Card On).
+thm_on_card (omega_and_on.mktd3)
+  same statement as thm_ordinals_is_cardinal (cardinals.mktd3): (Card On).
   Named in program/shared/html/shared_theorems.ML (row thm_ordinals_cardinal).
 
-thm_dunaev_pair_fst_snd_eq (relations.nbg)
-  same statement as thm_dunaev_pair_injectivity (membership.nbg), whose proof it is; nothing cites it.
+thm_dunaev_pair_fst_snd_eq (relations.mktd3)
+  same statement as thm_dunaev_pair_injectivity (membership.mktd3), whose proof it is; nothing cites it.
 
-thm_small_identity_by_large (round_trips.nbg)
-  same statement as thm_small_identity (round_trips.nbg); its proof goes through LargeType 0, an
+thm_small_identity_by_large (round_trips.mktd3)
+  same statement as thm_small_identity (round_trips.mktd3); its proof goes through LargeType 0, an
   example of cumulativity. Named in obelisk_cli.py (help text of a command).
 
-thm_dunaev_pr1_derived (dunaev_pairs.nbg)
-  same statement as thm_dunaev_pair_fst_beta (membership.nbg). Named in
+thm_dunaev_pr1_derived (dunaev_pairs.mktd3)
+  same statement as thm_dunaev_pair_fst_beta (membership.mktd3). Named in
   program/mktd3/library/verified_theorems.ML (the derivation of pst_dunaev_pr1) and
   program/shared/html/shared_theorems.ML (row thm_dunaev_first_projection).
 
-thm_dunaev_pr2_derived (dunaev_pairs.nbg)
-  same statement as thm_dunaev_pair_snd_beta (membership.nbg). Named in
+thm_dunaev_pr2_derived (dunaev_pairs.mktd3)
+  same statement as thm_dunaev_pair_snd_beta (membership.mktd3). Named in
   program/mktd3/library/verified_theorems.ML (the derivation of pst_dunaev_pr2) and
   program/shared/html/shared_theorems.ML (row thm_dunaev_second_projection).
 
-thm_inter_assoc (relations.nbg)
-  same statement as thm_inter_assoc_eq (class_algebra.nbg), which cites it. Named in
+thm_inter_assoc (relations.mktd3)
+  same statement as thm_inter_assoc_eq (class_algebra.mktd3), which cites it. Named in
   program/shared/html/shared_theorems.ML (row inter_associative).
 
-thm_union_distrib_inter (relations.nbg)
-  same statement as thm_union_distrib_inter_eq (class_algebra.nbg), which cites it. Named in
+thm_union_distrib_inter (relations.mktd3)
+  same statement as thm_union_distrib_inter_eq (class_algebra.mktd3), which cites it. Named in
   program/shared/html/shared_theorems.ML (row distributive_join) and program/mktd3/library/demo_types.ML.
 
 The generated list of all such groups: docs/generated/MKTD3_PROOF_REPETITIONS.txt, last section.
 
-Proofs of the NBG front end (program/mktd3/nbg/nbg_*.ML) that state a fact of the .nbg library, kept
-(operator, #8449): NBGCompiler proofs cannot cite .nbg theorems, and other NBG proofs, tests and the
+Proofs of the NBG front end (program/mktd3/nbg/nbg_*.ML) that state a fact of the .mktd3 library, kept
+(operator, #8449): NBGCompiler proofs cannot cite .mktd3 theorems, and other NBG proofs, tests and the
 examples of obelisk_cli.py use them. Generated list: docs/generated/MKTD3_FACT_SOURCES.txt.
 
-proofDOPairProjections (nbg_compiler.ML): thm_dunaev_tagged_pair_proj (membership.nbg).
+proofDOPairProjections (nbg_compiler.ML): thm_dunaev_tagged_pair_proj (membership.mktd3).
 proofOmegaIsSet, proofZeroInOmega, proofOmegaSuccClosed (nbg_ordinal_properties.ML): axm_omega_set
-  (naturals.nbg), thm_emptyset_in_omega, thm_successor_in_omega (omega_and_on.nbg).
-proofSingletonElimEq (nbg_power_theorems.ML): thm_singleton_elem_eq (membership.nbg).
+  (naturals.mktd3), thm_emptyset_in_omega, thm_successor_in_omega (omega_and_on.mktd3).
+proofSingletonElimEq (nbg_power_theorems.ML): thm_singleton_elem_eq (membership.mktd3).
 proofMembershipIrrefl, proofMembershipAsym (nbg_regularity.ML): thm_no_class_in_itself,
-  thm_no_two_cycle (ordinals.nbg).
+  thm_no_two_cycle (ordinals.mktd3).
 proofInterSubLeft, proofInterSubRight, proofUnionSubLeft, proofUnionSubRight (nbg_set_algebra.ML):
   thm_inter_subset_left, thm_inter_subset_right, thm_union_subset_left, thm_union_subset_right
-  (membership.nbg).
-proofDOPairInjectivity (nbg_tactics.ML): thm_dunaev_pair_injectivity (membership.nbg).
+  (membership.mktd3).
+proofDOPairInjectivity (nbg_tactics.ML): thm_dunaev_pair_injectivity (membership.mktd3).

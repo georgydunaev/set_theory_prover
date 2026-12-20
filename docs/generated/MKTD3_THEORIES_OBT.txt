@@ -1,5 +1,5 @@
 GENERATED FILE - DO NOT EDIT BY HAND. Generator: tools/mktd3_library_to_obt.py
-The MKTD3 library from program/mktd3/theories/library.nbg, checked without the MKTD3 kernel by program/obt/obt_checker.ML from the rules in
+The MKTD3 library from program/mktd3/theories/library.mktd3, checked without the MKTD3 kernel by program/obt/obt_checker.ML from the rules in
 program/mktd3/theories/mktd3_types.obt and the definitions and axioms of the library.
 
 Not written as a theory file (0)

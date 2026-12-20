@@ -54,7 +54,7 @@ val _ =
                                                       namespace = namespace, children = cs}))
                         | n => SOME n) nodes
     val tree2 = outline_with_declarations
-                  (prune (outline_tree {spec = List.filter keep (read_nbg_outline_spec "mktd3/theories/library.nbg"),
+                  (prune (outline_tree {spec = List.filter keep (read_nbg_outline_spec "mktd3/theories/library.mktd3"),
                                         items = List.map row (recRows2 @ declRows2),
                                         lemmas = [], owner = fn _ => NONE, extra = fn _ => NONE}))
                   (fn k => List.filter strictDecl (declsOf k))
@@ -63,7 +63,7 @@ val _ =
       {system = nameMKTD2,
        source = "set_theory_prover/program/mktd3/library/verified_theorems.ML; membership: program/mktd2/mktd2_classification.ML",
        generator = "set_theory_prover/program/mktd2/site/MKTD2_html_generator.ML (outline2_rows)",
-       sections = SOME "set_theory_prover/program/mktd3/theories/library.nbg",
+       sections = SOME "set_theory_prover/program/mktd3/theories/library.mktd3",
        kinds = "Def Axm Thm, with Schema for a schema; declarations: Typ Symb Axm Pst Notation",
        rules = rules_text nameMKTD2,
        tree = tree2})

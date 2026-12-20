@@ -53,7 +53,7 @@ val index = References.index;
 val declaration_page = References.declarationPage;
 
 (* [WHY] #8097: NBG-only entries first, then the shared table (html_common.ML).
-   "in" is membership in .nbg sources, but "let ... in" on the MKTD1 pages, so it is overridden here. *)
+   "in" is membership in .mktd3 sources, but "let ... in" on the MKTD1 pages, so it is overridden here. *)
 val nbg_extra_word_symbols : (string * string * string * string) list = [
   ("exists", References.symbolPage "exists-binder", "Existential quantifier", "\\exists"),
   ("forall", References.symbolPage "pi-binder", "Universal quantifier", "\\forall"),
@@ -123,7 +123,7 @@ fun lookup_word_symbol w =
     find word_symbols
   end;
 
-(* [WHY] #8097: the ASCII operators of the .nbg surface syntax, then the shared table
+(* [WHY] #8097: the ASCII operators of the .mktd3 surface syntax, then the shared table
    (html_common.ML).  ASCII and UTF-8 patterns never start with the same byte, so the order
    between the two groups does not matter for prefix matching. *)
 val nbg_extra_utf8_operators : (string * string * string * string) list = [
@@ -1074,9 +1074,9 @@ fun write_both rel_path content =
          (theory_html InMKTD3 false content)
      else content);
 
-(* [WHY] The library as one .nbg file, the "nbg" download of the outlines: each line
-   use "f.nbg"; is replaced by the file f (its own use lines first), a file at most once, under one
-   "theory MKTD3;" line, so the result is checked like library.nbg itself. *)
+(* [WHY] The library as one .mktd3 file, the "mktd3" download of the outlines: each line
+   use "f.mktd3"; is replaced by the file f (its own use lines first), a file at most once, under one
+   "theory MKTD3;" line, so the result is checked like library.mktd3 itself. *)
 fun nbg_bundle (path : string) : string =
   let
     val dir = OS.Path.dir path
@@ -1088,7 +1088,7 @@ fun nbg_bundle (path : string) : string =
     fun used line =
       case String.tokens (fn c => c = #"\"") line of
           [u, f, ";"] => if String.isPrefix "use" (String.concat (String.tokens Char.isSpace u)) andalso
-                            String.isSuffix ".nbg" f then SOME f else NONE
+                            String.isSuffix ".mktd3" f then SOME f else NONE
         | _ => NONE
     fun file f =
       if List.exists (fn g => g = f) (!seen) then []
@@ -1258,7 +1258,7 @@ fun outline_parts () =
   let val o2rows = outline2_rows ()
       val nRecords = List.length (#records index)
   in (List.take (o2rows, nRecords), List.drop (o2rows, nRecords)) end;
-(* The outlines of MKTD3 and MKTD2 begin with the rules of the types that .nbg files use. *)
+(* The outlines of MKTD3 and MKTD2 begin with the rules of the types that .mktd3 files use. *)
 val types_file = "mktd3/theories/mktd3_types.obt";
 fun rules_notes system =
   "The rules of the types. Not written yet: the universes." ::
@@ -1269,7 +1269,7 @@ fun outline_row (r as (_, kind, name, _, _, _)) =
   {name = name, kind = kind, html = outline2_html [r], text = outline2_plain [r]};
 fun outline_decls_of declRows k = List.filter (fn (_, kind, _, _, _, _) => kind = k) declRows;
 (* [WHY] The axioms as declared in the kernel and the postulates are the last two sections, whatever
-   the sections of the .nbg files are called: the pages link to the rows of the declared axioms.
+   the sections of the .mktd3 files are called: the pages link to the rows of the declared axioms.
    Shared by the MKTD3 and MKTD2 outlines (#8233). The declared axioms share their names with the
    records: the namespace "kernel" keeps their anchors distinct (kernel__axm_...). *)
 fun outline_with_declarations tree0 declsOf =

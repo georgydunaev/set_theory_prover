@@ -1,6 +1,6 @@
 (**
   set_theory_prover/program/mktd3/theories/nbg_repetitions.ML
-  The repeated patterns of the .nbg library of MKTD3 (shared/libs/repetitions.ML), from the terms as the
+  The repeated patterns of the .mktd3 library of MKTD3 (shared/libs/repetitions.ML), from the terms as the
   files write them (NbgTermLayer.sourceTerms): an abbreviation is a name, so its use is an instance and no
   repetition; and the repeated proof fragments of its proofs with the theorems of one statement (#8450).
   Run by tools/repetitions.py.

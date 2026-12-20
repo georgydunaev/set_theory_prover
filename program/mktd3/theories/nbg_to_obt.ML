@@ -1,8 +1,8 @@
 (**
   set_theory_prover/program/mktd3/theories/nbg_to_obt.ML
-  Writes a .nbg file as a theory file (.obt): ./obelisk obt FILE.nbg -o FILE.obt
+  Writes a .mktd3 file as a theory file (.obt): ./obelisk obt FILE.mktd3 -o FILE.obt
 
-  .nbg text -> NBGSurfaceCompiler -> NBGKernelBridge, which gives kernel terms that the MKTD3 kernel has
+  .mktd3 text -> NBGSurfaceCompiler -> NBGKernelBridge, which gives kernel terms that the MKTD3 kernel has
   checked -> this file, which writes them in the notation of program/obt/obt_checker.ML, after the rules
   of the types and constants they use. obt_checker.ML then checks the result without the MKTD3 kernel.
 

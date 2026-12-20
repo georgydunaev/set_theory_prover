@@ -199,7 +199,7 @@ class TestTrueVsFalseMKStatements(unittest.TestCase):
         into a SetSort existential must be rejected by the SetSort guard. This is
         the Kuratowski-flavored move that Ticket 694's guide distinguishes
         from the SetSort-free `dunaev_proj` kernel axiom
-        (`examples/true_and_false_mk_guide.nbg`, Part III, REJECTED #5)."""
+        (`examples/true_and_false_mk_guide.mktd3`, Part III, REJECTED #5)."""
         src = """
         theory NBG_Predicative;
         theorem bad_dunaev_pair_as_set :
@@ -218,7 +218,7 @@ class TestTrueVsFalseMKStatements(unittest.TestCase):
         membership level — ((z in A /\\ z in B) /\\ z in C) -> (z in A /\\
         (z in B /\\ z in C)) — and its converse, both via pure conjunction
         rearrangement proof terms (`pair`/`fst`/`snd`), exactly as
-        `examples/true_and_false_mk_guide.nbg` Part II, Theorems 6 and 7."""
+        `examples/true_and_false_mk_guide.mktd3` Part II, Theorems 6 and 7."""
         src = """
         theory NBG_Predicative;
         theorem thm_inter_assoc : forall z:Class. forall A:Class. forall B:Class. forall C:Class.
@@ -248,7 +248,7 @@ class TestTrueVsFalseMKStatements(unittest.TestCase):
         \\/ (z in B /\\ z in C)) and its converse — via the `compr` membership
         interface (binary union unfolds to `{ v | v in A \\/ v in B }`), with
         `heredity` discharging `Set(z)` in the converse direction, exactly as
-        `examples/true_and_false_mk_guide.nbg` Part II, Theorems 8 and 9."""
+        `examples/true_and_false_mk_guide.mktd3` Part II, Theorems 8 and 9."""
         src = """
         theory NBG_Predicative;
         theorem thm_inter_distrib_union : forall z:Class. forall A:Class. forall B:Class. forall C:Class.
@@ -288,7 +288,7 @@ class TestTrueVsFalseMKStatements(unittest.TestCase):
         `z in A \\/ z in B` together with `Set(z)`; a bogus proof term that
         (dishonestly) hands the disjunction itself to the A-comprehension is
         deterministically rejected by the kernel typechecker — mirroring
-        `examples/true_and_false_mk_guide.nbg` Part II, Theorems 8-9 where the
+        `examples/true_and_false_mk_guide.mktd3` Part II, Theorems 8-9 where the
         honest route goes through `case` (disjunction elimination)."""
         src = """
         theory NBG_Predicative;
@@ -307,11 +307,11 @@ class TestTrueVsFalseMKStatements(unittest.TestCase):
         self.assertIn("Type mismatch in application", out)
 
     def test_13_compile_full_mk_guide_with_ticket692_theorems(self):
-        """The curated guide `examples/true_and_false_mk_guide.nbg` must compile
+        """The curated guide `examples/true_and_false_mk_guide.mktd3` must compile
         end-to-end with all 9 verified theorems, including the Ticket 692
         intersection associativity (Theorems 6-7) and distributivity
         (Theorems 8-9) proof terms."""
-        guide_path = os.path.join(REPO_DIR, "examples", "true_and_false_mk_guide.nbg")
+        guide_path = os.path.join(REPO_DIR, "examples", "true_and_false_mk_guide.mktd3")
         with open(guide_path, "r", encoding="utf-8") as f:
             src = f.read()
         # Strip non-ASCII characters (e.g. occasionally used unicode dashes in

@@ -1,5 +1,5 @@
 theory MKTD3;
-use "round_trips.nbg";
+use "round_trips.mktd3";
 
 section "The definitions of the class predicates";
 

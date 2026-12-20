@@ -1,7 +1,7 @@
 GENERATED FILE - DO NOT EDIT BY HAND. Generator: tools/repetitions.py
-The facts that MKTD3 proves outside program/mktd3/theories/*.nbg, with their counterparts there (#8449).
+The facts that MKTD3 proves outside program/mktd3/theories/*.mktd3, with their counterparts there (#8449).
 
-Facts proved outside the .nbg library: ordinal_theorems.ML 4 of 15 also in the library; nbg/*.ML 12 of 220 also in the library, 1 without an MKTD3 statement
+Facts proved outside the .mktd3 library: ordinal_theorems.ML 4 of 15 also in the library; nbg/*.ML 12 of 220 also in the library, 1 without an MKTD3 statement
 (the same statement: up to the names of bound variables and the order of the leading class binders, as written or with definitions unfolded)
 
 mktd3/library/ordinal_theorems.ML
@@ -10,14 +10,14 @@ ordinal_theorems.ML thm_o1_empty_trans: none
 ordinal_theorems.ML thm_o2_empty_ord: none
 ordinal_theorems.ML thm_o3_succ_trans: none
 ordinal_theorems.ML thm_o4_succ_ord: none
-ordinal_theorems.ML thm_o5_ord_heredity: thm_member_of_ordinal (ordinals.nbg)
+ordinal_theorems.ML thm_o5_ord_heredity: thm_member_of_ordinal (ordinals.mktd3)
 ordinal_theorems.ML thm_o6_ord_irreflexive: none
-ordinal_theorems.ML thm_o7_ord_asymmetric: thm_no_two_cycle (ordinals.nbg)
+ordinal_theorems.ML thm_o7_ord_asymmetric: thm_no_two_cycle (ordinals.mktd3)
 ordinal_theorems.ML thm_o8_ord_inter: none
 ordinal_theorems.ML thm_o9_ord_ssub_in: none
 ordinal_theorems.ML thm_o10_ord_trichotomy: none
-ordinal_theorems.ML thm_o11_on_ord_class: thm_ordinals_is_ordinal (ordinals.nbg)
-ordinal_theorems.ML thm_o12_burali_forti: thm_ordinals_proper (ordinals.nbg)
+ordinal_theorems.ML thm_o11_on_ord_class: thm_ordinals_is_ordinal (ordinals.mktd3)
+ordinal_theorems.ML thm_o12_burali_forti: thm_ordinals_proper (ordinals.mktd3)
 ordinal_theorems.ML lem_ord_elem_linearity: none
 ordinal_theorems.ML thm_o9_set_instance: none
 ordinal_theorems.ML thm_o9_proper_on_instance: none
@@ -34,7 +34,7 @@ nbg_compiler.ML proofBinUnionComm: none
 nbg_compiler.ML proofEqSym: none
 nbg_compiler.ML proofEqTrans: none
 nbg_compiler.ML proofQuantifierSwap: none
-nbg_compiler.ML proofDOPairProjections: thm_dunaev_tagged_pair_proj (membership.nbg)
+nbg_compiler.ML proofDOPairProjections: thm_dunaev_tagged_pair_proj (membership.mktd3)
 nbg_compiler.ML proofCantorDiagonal: none
 nbg_compiler.ML proofSelfInSingleton: none
 nbg_compiler.ML proofSelfInSucc: none
@@ -115,9 +115,9 @@ nbg_orders.ML proofInitialSegmentDownwardClosed: none
 nbg_orders.ML proofInitialSegmentIrreflSelf: none
 nbg_orders.ML proofInitialSegmentMonotone: none
 nbg_ordinal_properties.ML proofEmptyIsTransitive: none
-nbg_ordinal_properties.ML proofOmegaIsSet: axm_omega_set (naturals.nbg)
-nbg_ordinal_properties.ML proofZeroInOmega: thm_emptyset_in_omega (omega_and_on.nbg)
-nbg_ordinal_properties.ML proofOmegaSuccClosed: thm_successor_in_omega (omega_and_on.nbg)
+nbg_ordinal_properties.ML proofOmegaIsSet: axm_omega_set (naturals.mktd3)
+nbg_ordinal_properties.ML proofZeroInOmega: thm_emptyset_in_omega (omega_and_on.mktd3)
+nbg_ordinal_properties.ML proofOmegaSuccClosed: thm_successor_in_omega (omega_and_on.mktd3)
 nbg_ordinal_properties.ML proofSuccPreservesTrans: none
 nbg_ordinals.ML proofEmptyIsOrdinal: none
 nbg_ordinals.ML proofSuccPreservesOrdinal: none
@@ -165,7 +165,7 @@ nbg_ordinals.ML proofNormalFunctionMonotone: none
 nbg_ordinals.ML proofNormalFunctionFixedPoint: none
 nbg_ordinals.ML proofOrdExpStrictMonotoneRight: none
 nbg_power_theorems.ML proofSubRefl: none
-nbg_power_theorems.ML proofSingletonElimEq: thm_singleton_elem_eq (membership.nbg)
+nbg_power_theorems.ML proofSingletonElimEq: thm_singleton_elem_eq (membership.mktd3)
 nbg_power_theorems.ML proofSelfInPower: none
 nbg_power_theorems.ML proofPowerElimSub: none
 nbg_power_theorems.ML proofPowerIntroSub: none
@@ -201,8 +201,8 @@ nbg_quotients.ML proofInducedMapFactorizationElim: none
 nbg_regularity.ML proofNoSelfMembership: none
 nbg_regularity.ML proofNoTwoCycle: none
 nbg_regularity.ML proofUniversalClassNotSet: none
-nbg_regularity.ML proofMembershipIrrefl: thm_no_class_in_itself (ordinals.nbg)
-nbg_regularity.ML proofMembershipAsym: thm_no_two_cycle (ordinals.nbg)
+nbg_regularity.ML proofMembershipIrrefl: thm_no_class_in_itself (ordinals.mktd3)
+nbg_regularity.ML proofMembershipAsym: thm_no_two_cycle (ordinals.mktd3)
 nbg_relational_algebra.ML proofConverseIntro: none
 nbg_relational_algebra.ML proofConversePairElim: none
 nbg_relational_algebra.ML proofRestrictPairIntro: none
@@ -225,10 +225,10 @@ nbg_relational_algebra.ML proofCompConverseIntro: none
 nbg_relational_algebra.ML proofCompConverseFromInverses: none
 nbg_set_algebra.ML proofInterIdemp: none
 nbg_set_algebra.ML proofUnionIdemp: none
-nbg_set_algebra.ML proofInterSubLeft: thm_inter_subset_left (membership.nbg)
-nbg_set_algebra.ML proofInterSubRight: thm_inter_subset_right (membership.nbg)
-nbg_set_algebra.ML proofUnionSubLeft: thm_union_subset_left (membership.nbg)
-nbg_set_algebra.ML proofUnionSubRight: thm_union_subset_right (membership.nbg)
+nbg_set_algebra.ML proofInterSubLeft: thm_inter_subset_left (membership.mktd3)
+nbg_set_algebra.ML proofInterSubRight: thm_inter_subset_right (membership.mktd3)
+nbg_set_algebra.ML proofUnionSubLeft: thm_union_subset_left (membership.mktd3)
+nbg_set_algebra.ML proofUnionSubRight: thm_union_subset_right (membership.mktd3)
 nbg_set_algebra.ML proofInterEmptyRight: none
 nbg_set_algebra.ML proofUnionEmptyRight: none
 nbg_set_algebra.ML proofInterComm: none
@@ -243,4 +243,4 @@ nbg_set_algebra.ML proofUnionInterAbsorb: none
 nbg_tactics.ML proofDiffExcludesRight: none
 nbg_tactics.ML proofDiffSubclassLeft: none
 nbg_tactics.ML proofDOPairCongruence: none
-nbg_tactics.ML proofDOPairInjectivity: thm_dunaev_pair_injectivity (membership.nbg), thm_dunaev_pair_fst_snd_eq (relations.nbg)
+nbg_tactics.ML proofDOPairInjectivity: thm_dunaev_pair_injectivity (membership.mktd3), thm_dunaev_pair_fst_snd_eq (relations.mktd3)

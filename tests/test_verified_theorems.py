@@ -577,7 +577,7 @@ class TestVerifiedTheorems(unittest.TestCase):
     def test_general_pair_and_func_use_dunaev_not_kuratowski(self):
         """The class-level Pair/Func interface must not use Kuratowski pairs."""
         for filename, expected, forbidden in [
-            ("mktd3/theories/set_axioms.nbg", "def_dunaev_opair", "def_kuratowski_opair"),
+            ("mktd3/theories/set_axioms.mktd3", "def_dunaev_opair", "def_kuratowski_opair"),
             ("mktd3/library/demo_types.ML", "type_dunaev_opair_def", "type_kuratowski_opair_def"),
         ]:
             path = os.path.join(REPO_DIR, "program", filename)
@@ -586,7 +586,7 @@ class TestVerifiedTheorems(unittest.TestCase):
             self.assertIn(expected, content)
             self.assertNotIn(forbidden, content)
 
-        path = os.path.join(REPO_DIR, "program", "mktd3/theories/set_axioms.nbg")
+        path = os.path.join(REPO_DIR, "program", "mktd3/theories/set_axioms.mktd3")
         with open(path, "r", encoding="utf-8") as f:
             content = f.read()
         thm35_start = content.index("term theorem def_dunaev_opair ")

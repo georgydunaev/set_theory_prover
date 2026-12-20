@@ -3,7 +3,7 @@
 `program/mktd1/outline.txt` defines the sections of the generated MKTD1 outline
 (`MKTD1/MKTD1_outline.html`; short name `MKTD1/outline.html`), read by `html_common.ML` (`read_outline_spec`,
 `outline_tree`). The MKTD2 and MKTD3 outlines take their sections from the `section` and `subsection` lines of
-`program/mktd3/theories/library.nbg` and the files it uses (`read_nbg_outline_spec`), in the order of checking.
+`program/mktd3/theories/library.mktd3` and the files it uses (`read_nbg_outline_spec`), in the order of checking.
 The generators supply the rows.
 
 ```

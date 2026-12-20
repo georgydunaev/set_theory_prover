@@ -10,7 +10,7 @@ struct
 
   (* [WHY] A symbol's key has the number of names each argument binds, not the names. A premise
      variable is a variable; applied to arguments it is a node without a symbol of its own, as an
-     application is in the .nbg view. *)
+     application is in the .mktd3 view. *)
   fun node (Var _) = NONE
     | node (Sym (s, args)) =
         SOME { key = s ^ "(" ^ String.concatWith "," (List.map (fn (xs, _) => Int.toString (length xs)) args) ^ ")",

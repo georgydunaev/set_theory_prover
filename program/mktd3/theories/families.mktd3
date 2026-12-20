@@ -1,5 +1,5 @@
 theory MKTD3;
-use "logic_lemmas.nbg";
+use "logic_lemmas.mktd3";
 
 section "The graph model of dependent products (PiGraph)";
 

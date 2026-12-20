@@ -189,7 +189,7 @@ if changed compiler set_theory_prover examples/obt examples/tutorial program/obt
   BUILT="${BUILT} compiler@${S_SHA}"
 fi
 
-# [WHY] (operator, 2026-12-18) the outlines are downloadable as PDF ("[nbg|obt|html|pdf]"): the
+# [WHY] (operator, 2026-12-18) the outlines are downloadable as PDF ("[mktd3|obt|html|pdf]"): the
 # outline pages of the site with their colours and with links inside the PDF (operator, 2026-12-19). The site run
 # publishes the pages and then starts this lane again.
 O_SHA="$(git -C "${SITE}" rev-parse --short HEAD)"

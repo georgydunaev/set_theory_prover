@@ -7,13 +7,13 @@
 (*                 NBG2, NBGT2, NBGTD2, MK2, MKT2, MKTD3 (MKTD3-system)       *)
 (*   Shared '*'  : NBG*, NBGT*, NBGTD*, MK*, MKT*, MKTD*                      *)
 (* ========================================================================== *)
-(* examples/nbg_verified_programs.nbg                                         *)
+(* examples/nbg_verified_programs.mktd3                                         *)
 (* Source Code Programs in the Obelisk Propositions-as-Types Language.        *)
 (* Every type is a formula of MKTD3-theory; every program is a formal proof.  *)
 (* ========================================================================== *)
 
 theory MKTD3;
-use "common_MKTD3.nbg";
+use "common_MKTD3.mktd3";
 
 (* 1. Empty Class Has No Elements: forall z:Class. z in Nothing -> Bot *)
 theorem empty_class_no_elements (z : Class) (hIn : z in Nothing) : Bot =

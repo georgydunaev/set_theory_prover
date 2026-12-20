@@ -1,5 +1,5 @@
 theory MKTD3;
-use "class_algebra.nbg";
+use "class_algebra.mktd3";
 
 section "Membership is well founded, and the order of the ordinals";
 

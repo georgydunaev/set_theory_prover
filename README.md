@@ -39,15 +39,15 @@ proof, a rejected proof, and the commands.
   programs that call a minimal kernel, run with `poly`.
 - `docs/explain/tutorials/mktd1_tutorial.pdf`: proofs as kernel-API programs in Standard ML, checked
   with `bash tools/mktd1_check.sh FILE.ML`.
-- `docs/explain/tutorials/mktd2_tutorial.pdf`: `.nbg` files under the strict rules, checked with
-  `./obelisk compile --strict FILE.nbg`.
+- `docs/explain/tutorials/mktd2_tutorial.pdf`: `.mktd3` files under the strict rules, checked with
+  `./obelisk compile --strict FILE.mktd3`.
 - `program/obt/types.obt`: a theory file, which declares its types by their rules and proves theorems
   from them. Check it with `./obelisk compile FILE.obt`; show it with colours with
-  `./obelisk view FILE.obt` (`--html PAGE.html` writes a page). `./obelisk obt FILE.nbg -o FILE.obt`
-  writes the theorems of a `.nbg` file in this form; `examples/obt/` is generated so. Tutorial:
+  `./obelisk view FILE.obt` (`--html PAGE.html` writes a page). `./obelisk obt FILE.mktd3 -o FILE.obt`
+  writes the theorems of a `.mktd3` file in this form; `examples/obt/` is generated so. Tutorial:
   `docs/explain/tutorials/obt_tutorial.pdf`.
-- `docs/explain/tutorials/mktd3_tutorial.pdf`: proofs as typed terms in `.nbg` files, checked with
-  `./obelisk compile FILE.nbg`.
+- `docs/explain/tutorials/mktd3_tutorial.pdf`: proofs as typed terms in `.mktd3` files, checked with
+  `./obelisk compile FILE.mktd3`.
 
 Their examples are `examples/tutorial/`; `bash tools/build_tutorials.sh` runs them and
 typesets the PDFs with the outputs the tools print.
@@ -92,7 +92,7 @@ also shows how to export the standalone Standard ML source.
 
 ```bash
 ./obelisk theorem proofEqSym --normalize --json
-./obelisk compile program/mktd3/examples/verified_proofs_of.nbg --json
+./obelisk compile program/mktd3/examples/verified_proofs_of.mktd3 --json
 ./obelisk theorem thm_a01 --json
 ```
 
@@ -105,7 +105,7 @@ For an NBG file, each theorem follows the stage declared in the file. Passing
 `--stage` requires every theorem to use that stage. The JSON report includes
 each theorem's declared stage.
 
-The CLI elaborates `.nbg` proofs through `NBGKernelBridge` and checks their
+The CLI elaborates `.mktd3` proofs through `NBGKernelBridge` and checks their
 declared statements with `DependentTypeChecker`, using the same elaborator as
 the higher-order assistant. Formula aliases and earlier lemmas are resolved
 before checking. A successful front-end inference alone does not produce a
@@ -118,7 +118,7 @@ double-negation elimination, with no additional axiom.
 
 The CLI index also includes candidates that the shared elaborator does not
 yet support. For example, `proofOrdinalTrichotomy` refers to an unavailable
-kernel axiom, and `examples/nbg_verified_programs.nbg` contains an undeclared
+kernel axiom, and `examples/nbg_verified_programs.mktd3` contains an undeclared
 `if_dep` symbol. These requests fail with a diagnostic; their index
 presence is not evidence of a kernel check. `status --json` reports
 `theorems_indexed`, not a count of certified theorems. Checking a raw `.ML`
@@ -163,7 +163,7 @@ value outside the domain is `V`. This does not introduce undefined terms, and
 `f(args) = V` does not imply that the arguments are outside the domain. `V` may
 also be a valid value inside it. Branch proofs use existing conditional rules
 and equality transitivity, without new axioms or unchecked postulates. This is
-an SML library API; it does not add `.nbg` declaration syntax.
+an SML library API; it does not add `.mktd3` declaration syntax.
 
 Run the executable example from `program/` after loading the library:
 

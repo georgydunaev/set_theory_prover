@@ -796,7 +796,7 @@ The goal should be to minimize the amount of mathematical information that has t
 
 ### **D. Elaboration fidelity**
 
-The `.nbg` front end elaborates high-level proofs into kernel terms.
+The `.mktd3` front end elaborates high-level proofs into kernel terms.
 
 The key theorem should be:
 

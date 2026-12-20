@@ -1,7 +1,7 @@
 (**
   set_theory_prover/program/mktd3/theories/library_to_obt.ML
   Writes the MKTD3 library as one theory file, which obt_checker.ML then checks without the MKTD3 kernel:
-  the records of VerifiedTheorems.allTheorems (translate), or the .nbg files of the term layer, checked
+  the records of VerifiedTheorems.allTheorems (translate), or the .mktd3 files of the term layer, checked
   by the kernel first (translateNbg). Run by tools/mktd3_library_to_obt.py.
   translateNbg writes the abbreviations of the term layer as abbreviations of the theory file, in their
   places, and the terms as the files write them: an abbreviation is used by its name, each parameter is a
@@ -100,7 +100,7 @@ struct
                      VerifiedTheorems.allTheorems,
         origin = "program/mktd3/library/verified_theorems.ML", typesFile = typesFile, target = target }
 
-  (* The theorems and abbreviations of a .nbg file of the term layer and the files it uses, each checked by
+  (* The theorems and abbreviations of a .mktd3 file of the term layer and the files it uses, each checked by
      the MKTD3 kernel first (stage 1, decision mktd3/two-stages). [WHY] The terms are written as the files
      write them, each abbreviation used by its name (decision mktd3/no-repetition); only the notations that
      a theory file writes in its own way are expanded. *)

@@ -1,5 +1,5 @@
 theory MKTD3;
-use "membership.nbg";
+use "membership.mktd3";
 
 section "Relations as classes of Dunaev pairs, Cantor's theorem, fixed points";
 

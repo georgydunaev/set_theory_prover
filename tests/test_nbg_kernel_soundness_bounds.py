@@ -168,7 +168,7 @@ theory NBG_Predicative;
 theorem bad_free_class : Y = Y =
   refl(Y);
 """
-        with tempfile.NamedTemporaryFile("w", suffix=".nbg", delete=False, encoding="utf-8") as f:
+        with tempfile.NamedTemporaryFile("w", suffix=".mktd3", delete=False, encoding="utf-8") as f:
             f.write(src)
             path = f.name
         try:

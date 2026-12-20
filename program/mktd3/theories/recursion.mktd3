@@ -1,5 +1,5 @@
 theory MKTD3;
-use "membership_lemmas.nbg";
+use "membership_lemmas.mktd3";
 
 section "Steps of transfinite recursion and the families of the ideal model";
 

@@ -1,6 +1,6 @@
 # nbg_surface_compiler.ML
 
-Reads `.nbg` files into `NBGCompiler.Type` and `NBGCompiler.Expr`. It is not trusted: a theorem counts
+Reads `.mktd3` files into `NBGCompiler.Type` and `NBGCompiler.Expr`. It is not trusted: a theorem counts
 only after `NBGKernelBridge` and the MKTD3 kernel accept its statement and proof.
 
 ## Abbreviations
@@ -20,7 +20,7 @@ All of them are expanded before any check, so the checkers see only the long for
 | `let val h : phi = p val k : psi = q in r end` | `(fn (h : phi) => (fn (k : psi) => r) q) p` |
 | `elim_in(h)`, `h : z in { x \| phi }` | `fst(compr(x. phi, z)) h`, a proof of `Set(z) /\ phi(z)` |
 | `intro_in(z in { x \| phi }, hSet, hPhi)` | `snd(compr(x. phi, z)) pair(hSet, hPhi)` |
-| `use "file.nbg";` | the definitions and theorems of that file, its path taken from the directory of the using file; it must name the same theory |
+| `use "file.mktd3";` | the definitions and theorems of that file, its path taken from the directory of the using file; it must name the same theory |
 
 ## Invariants
 
