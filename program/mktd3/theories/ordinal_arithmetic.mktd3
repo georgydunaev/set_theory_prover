@@ -44,7 +44,7 @@ term theorem thm_omega_induction :
                          ((thm_successor_in_omega k (fst (snd hk))), (step k (fst (snd hk)) (snd (snd hk))))))))))))));
 
 subsection "The sum";
-abbrevTerm sum_step : (Pi (_ : Class) -> Class) := fn (x : Class) => (SuccOrd x);
+abbrevTerm sum_step : (Pi (_ : Class) (_ : Class) -> Class) := fn (c x : Class) => (SuccOrd x);
 # x is a + c for some c in b; x is in a or of this form.
 abbrevFm is_sum (a b x c : Class) := (And (In c b) (Id Class x (OrdSum a c)));
 abbrevFm sum_tail (a b x : Class) := (Exists Class (fn (c : Class) => (is_sum a b x c)));
@@ -59,7 +59,7 @@ term theorem thm_sum_iterable :
        ((fst ha),
          (thm_ordinals_closed_under_unions,
            ((fn (U : Class) (uu : (Universe U)) (hp : (In a U)) => (typed (In a (BinInter U On)) (hp, ha))),
-             (fn (U x : Class) (uu : (Universe U)) (hp : (In a U)) (hx : (In x (BinInter U On))) =>
+             (fn (U c x : Class) (uu : (Universe U)) (hp : (In a U)) (hc : (In c (BinInter U On))) (hx : (In x (BinInter U On))) =>
                (typed (In (SuccOrd x) (BinInter U On))
                  ((thm_universe_successor_closed U x (thm_universe_preuniverse U uu) (fst hx)), (thm_successor_is_ordinal x (snd hx)))))))));
 
@@ -301,7 +301,7 @@ term theorem thm_ordinal_sum_not_commutative :
            (eq_trans (OrdSum omega set1) (OrdSum set1 omega) omega (eq_sym (OrdSum set1 omega) (OrdSum omega set1) e) (thm_finite_plus_omega set1 thm_one_in_omega)))));
 
 subsection "The product";
-abbrevTerm product_step (a : Class) : (Pi (_ : Class) -> Class) := fn (x : Class) => (OrdSum x a);
+abbrevTerm product_step (a : Class) : (Pi (_ : Class) (_ : Class) -> Class) := fn (c x : Class) => (OrdSum x a);
 # x is a . c + d for some c in b and d in a.
 abbrevFm is_product (a b x c d : Class) := (And (In c b) (And (In d a) (Id Class x (OrdSum (OrdProduct a c) d))));
 abbrevFm product_at (a b x c : Class) := (Exists Class (fn (d : Class) => (is_product a b x c d)));
@@ -316,7 +316,7 @@ term theorem thm_product_iterable :
          (thm_ordinals_closed_under_unions,
            ((fn (U : Class) (uu : (Universe U)) (hp : (In a U)) =>
                (typed (In EmptySet (BinInter U On)) ((thm_universe_emptyset U a (thm_universe_preuniverse U uu) hp), (fst thm_on_ind)))),
-             (fn (U x : Class) (uu : (Universe U)) (hp : (In a U)) (hx : (In x (BinInter U On))) =>
+             (fn (U c x : Class) (uu : (Universe U)) (hp : (In a U)) (hc : (In c (BinInter U On))) (hx : (In x (BinInter U On))) =>
                (thm_ordinal_sum_in_universe U x a uu hx (typed (In a (BinInter U On)) (hp, ha))))))));
 
 term theorem thm_ordinal_product_is_ordinal :
@@ -633,7 +633,7 @@ term theorem thm_ordinal_product_not_commutative :
 subsection "The power";
 # [WHY] The power is the iteration from 1 and grows only when a > 0, so the laws about successors, sums
 # and products of exponents assume that 0 is in a (with this definition the power of 0 is always 1).
-abbrevTerm power_step (a : Class) : (Pi (_ : Class) -> Class) := fn (x : Class) => (OrdProduct x a);
+abbrevTerm power_step (a : Class) : (Pi (_ : Class) (_ : Class) -> Class) := fn (c x : Class) => (OrdProduct x a);
 
 term theorem thm_power_iterable :
   (Pi (a : Class) (_ : (In a On)) -> (iterable On set1 (power_step a) a))
@@ -643,7 +643,7 @@ term theorem thm_power_iterable :
            ((fn (U : Class) (uu : (Universe U)) (hp : (In a U)) =>
                (typed (In set1 (BinInter U On))
                  ((thm_universe_singleton_closed U EmptySet (thm_universe_preuniverse U uu) (thm_universe_emptyset U a (thm_universe_preuniverse U uu) hp)), thm_one_is_ordinal))),
-             (fn (U x : Class) (uu : (Universe U)) (hp : (In a U)) (hx : (In x (BinInter U On))) =>
+             (fn (U c x : Class) (uu : (Universe U)) (hp : (In a U)) (hc : (In c (BinInter U On))) (hx : (In x (BinInter U On))) =>
                (thm_ordinal_product_in_universe U x a uu hx (typed (In a (BinInter U On)) (hp, ha))))))));
 
 term theorem thm_ordinal_power_is_ordinal :

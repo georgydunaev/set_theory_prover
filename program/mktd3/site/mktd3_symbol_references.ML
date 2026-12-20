@@ -243,7 +243,7 @@ struct
     ("SigmaModel", "SigmaModel F is the class of the Dunaev pairs (x,y) with x in the domain of F and y in F(x)."),
     ("PiGraph", "PiGraph F is the class of the functions f, as sets of Dunaev pairs, with domain Dom(F) and f(x) in F(x) for every x in Dom(F)."),
     ("RecOn", "RecOn G is the class of the pairs (b,y) derived by the rule: from a set function f on an ordinal b whose pairs are in RecOn G, the pair (b, G f). When G has bounds it is the function on the ordinals defined by transfinite recursion with the step G."),
-    ("OrdIter", "OrdIter A S b is the value at b of the recursion that starts with A and applies the operation S: the union of A and of all S(OrdIter A S c) for c in b."),
+    ("OrdIter", "OrdIter A S b is the value at b of the recursion that starts with A and applies the operation S of the index and the value: the union of A and of all S(c, OrdIter A S c) for c in b."),
     ("OrdSum", "OrdSum a b is the sum of the ordinals a and b: the successor operation iterated b times from a."),
     ("OrdProduct", "OrdProduct a b is the product of the ordinals a and b: the addition of a iterated b times from 0."),
     ("OrdPower", "OrdPower a b is the power of the ordinal a with exponent b, for a > 0: the multiplication by a iterated b times from 1."),

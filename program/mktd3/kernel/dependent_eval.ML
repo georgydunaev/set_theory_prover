@@ -969,7 +969,7 @@ struct
 
     (* [WHY] #8475: recursion on all ordinals without replacement. A pair (b, G f) is derived when f
        is a set, a function on the ordinal b, whose pairs are derived; RecOn G is the least class closed
-       under this rule. OrdIter is the recursion whose step is A u Union{S y | y a value of f}. *)
+       under this rule. OrdIter is the recursion whose step is A u Union{S c y | (c, y) in f}. *)
     fun recursionClosedBody g x =
       let val avoid = freeVars g @ freeVars x
           val b = fresh "b" avoid
@@ -988,7 +988,7 @@ struct
           val y = fresh "y" (z :: c :: avoid)
       in App (App (Const "BinUnion", a), App (Const "Union", App (Const "Kappa", Lam (z, TClass,
            existsP (c, TClass, existsP (y, TClass,
-             andP (inT (dp (Var c) (Var y)) f, Id (TClass, Var z, App (s, Var y))))))))) end
+             andP (inT (dp (Var c) (Var y)) f, Id (TClass, Var z, App (App (s, Var c), Var y))))))))) end
 
     fun familyOver name f g domain = App (App (App (Const name, f), g), domain)
     fun familyComparisonOver relation f g domain =
@@ -1105,16 +1105,16 @@ struct
                        Id (TClass, Var "y", Var "z")))))),
       DefMemberTyped ("RecOn", [Pi ("_", TClass, TClass)], andP (App (Const "Set", m),
         Pi ("X", TClass, impl (recursionClosedBody (v 1) (Var "X"), inT m (Var "X"))))),
-      DefMemberTyped ("OrdIter", [TClass, Pi ("_", TClass, TClass), TClass], andP (App (Const "Set", m),
+      DefMemberTyped ("OrdIter", [TClass, Pi ("_", TClass, Pi ("_", TClass, TClass)), TClass], andP (App (Const "Set", m),
         inT m (App (App (Const "ValOf", App (Const "RecOn", Lam ("f", TClass, iterationStep (v 1) (v 2) (Var "f")))), v 3)))),
       (* [WHY] #8475: a + b, a . b and a ^ b by recursion on b: the steps are the successor, + a and . a;
          at a limit the value is the union of the values below it. *)
       DefOperator ("OrdSum", 2, App (App (App (Const "OrdIter", v 1),
-        Lam ("x", TClass, App (Const "SuccOrd", Var "x"))), v 2)),
+        Lam ("c", TClass, Lam ("x", TClass, App (Const "SuccOrd", Var "x")))), v 2)),
       DefOperator ("OrdProduct", 2, App (App (App (Const "OrdIter", Const "EmptySet"),
-        Lam ("x", TClass, App (App (Const "OrdSum", Var "x"), v 1))), v 2)),
+        Lam ("c", TClass, Lam ("x", TClass, App (App (Const "OrdSum", Var "x"), v 1)))), v 2)),
       DefOperator ("OrdPower", 2, App (App (App (Const "OrdIter", Const "set1"),
-        Lam ("x", TClass, App (App (Const "OrdProduct", Var "x"), v 1))), v 2)),
+        Lam ("c", TClass, Lam ("x", TClass, App (App (Const "OrdProduct", Var "x"), v 1)))), v 2)),
       DefPred ("Card", 1, existsP ("K", TClass, Id (TClass, App (Const "CardOf", Var "K"), v 1))),
       DefPred ("True", 0, Pi ("P", TProp, Pi ("_", Var "P", Var "P"))),
       (* [WHY] The empty class and the universal class are the comprehensions {x | False} and
