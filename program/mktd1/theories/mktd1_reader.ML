@@ -325,6 +325,14 @@ struct
         | ("in_set", [a]) => in_set (p a)
         | ("iff", [a, b]) => DefGen.iff_intro (p a) (p b)
         | ("subE", [a, b]) => subE (p a) (p b)
+        (* eqSub1 e, eqSub2 e: from e : X = Y, X c= Y and Y c= X *)
+        | ("eqSub1", [a]) => eq_sub1 (p a)
+        | ("eqSub2", [a]) => eq_sub2 (p a)
+        (* compr [{y | phi}] [t]: t in {y | phi} <--> (t set /\ phi[t/y]) *)
+        | ("compr", [k, t]) =>
+            (case (cs k, cs t) of
+                 ([kk], [tt]) => lift gl (kappa_iff kk tt)
+               | _ => fail where_ "compr [{y | phi}] [t]")
         (* subI f: f proves forall v. v in X --> v in Y *)
         | ("subI", [a]) =>
             (case DefGen.strip_fora (concl (p a)) of
@@ -395,11 +403,43 @@ struct
                                 val j = trim (String.extract (more, i + 1, NONE))
                             in go rest vars gl ((h, lift gl (proof where_ (env gl facts Bot) j)) :: facts) NONE end
                         | NONE => fail where_ ("note h = J, got " ^ s))
+                 (* obtain v1 ... vn where h : FORMULA by J: J proves exists v1 ... vn. psi, and the
+                    rest of the block runs with the hypothesis psi at the new variables v1 ... vn *)
+                 | ("obtain", _) => obtain rest vars gl facts more
                  | ("show", _) =>
                      let val (_, th, after) = claim gl facts "show" more rest
                      in go after vars gl facts (SOME th) end
                  | _ => fail where_ ("unknown step " ^ w)
             end
+      (* [WHY] exE_as discharges the witness hypothesis of the rest of the block, so no take or
+         assume may follow: the hypotheses after the rest are those before obtain *)
+      and obtain rest vars gl facts more =
+        let
+          val (head, text) = case CharVector.findi (fn (i, _) => i + 7 <= String.size more andalso String.substring (more, i, 7) = " where ") more of
+                                 SOME (i, _) => (String.substring (more, 0, i), String.extract (more, i + 7, NONE))
+                               | NONE => fail where_ ("obtain v where h : FORMULA by J, got obtain " ^ more)
+          val ws = String.tokens Char.isSpace head
+          val (h, claimText) = splitColon where_ text
+          val (phi, j) = splitBy where_ claimText
+          val stated = formula abbrevs where_ phi
+          val ex = lift gl (proof where_ (env gl facts Bot) j)
+          val after = ref ([] : string list)
+          (* opens the variables one by one; the last witness is the hypothesis h *)
+          fun open_ [] gl' th =
+                if sameFormula (concl th, stated) then
+                  let val (vars', gl'', result, rest') =
+                        go rest vars gl' ((h, th) :: List.map (fn (n, t) => (n, lift gl' t)) facts) NONE
+                  in if vars' = vars andalso gl'' = gl' then (after := rest'; result)
+                     else fail where_ "take or assume after obtain"
+                  end
+                else fail where_ ("obtain " ^ h ^ ": the justification proves another formula")
+            | open_ (w :: ws') gl' th =
+                SeqKitBase.exE_as (zero_name w) th (fn witness =>
+                  let val gl'' = witness :: gl' in open_ ws' gl'' (SeqKitBase.hyp gl'' witness) end)
+          val th = open_ ws gl ex
+                   handle Mktd1Error m => raise Mktd1Error m
+                        | e => fail where_ ("obtain " ^ h ^ ": " ^ exnMessage e)
+        in (vars, gl, th, !after) end
       val (vars, gl, body, after) = go pieces0 [] gl0 facts0 NONE
       val own = length gl - length gl0
       val discharged = List.foldl (fn (_, th) => SeqKitBase.impI th) body (List.take (gl, own))
