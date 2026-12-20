@@ -506,7 +506,7 @@ local
   (* At the proper class On both sides of the stage equation are V. *)
   val laws =
     let
-      val value = use (freshAll lem_value_at_proper_class [H,on]) thm_burali_forti_on_proper
+      val value = use (freshAll (Mktd1Reader.theorem "lem_value_at_proper_class") [H,on]) thm_burali_forti_on_proper
       val U = cup (family H on)
       val tv = DefGen.fresh_var ()
       val t = EVar tv

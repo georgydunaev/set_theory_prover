@@ -1,0 +1,50 @@
+theory MKTD1;
+# Downward size bounds (#8162): ordinal injection bounds reverse inclusion on cardinalities
+# and transfer sethood through limitation of size.
+section "Downward cardinal bounds";
+abbrevTerm SV (T) := {a | a in On /\ T <= a};
+
+lemma lem_cardinality_inclusion_from_ordinal_bounds : forall X D. (forall a. a in On --> D <= a --> X <= a) --> |X| c= |D|
+proof
+  take X D; assume b : forall a. a in On --> D <= a --> X <= a;
+  have s : forall z. z in |X| --> z in |D| proof
+    take z; assume zx : z in |X|;
+    have zi0 : z in On n+ Inter(SV(X)) by rewrite [unfold def_cardinality [X]] zx;
+    have p : z in On /\ z in Inter(SV(X)) by fwd (thm_in_bininter_iff [On, Inter(SV(X)), z]) zi0;
+    note allOld = andE2 (fwd (elem def_unary_intersection [SV(X)] [z]) (andE2 p));
+    have vac : forall y. y in SV(D) --> z in y proof
+      take y; assume hy : y in SV(D);
+      note u = fwd (compr [SV(D)] [y]) hy;
+      have yOn : y in On by andE1 (andE2 u);
+      have xFits : X <= y by use (use (b [y]) yOn) (andE2 (andE2 u));
+      have hx : y in SV(X) by bwd (compr [SV(X)] [y]) (andI (andE1 u) (andI yOn xFits));
+      show z in y by use (inst allOld [y]) hx;
+    qed;
+    have zi : z in Inter(SV(D)) by bwd (elem def_unary_intersection [SV(D)] [z]) (andI (in_set zx) vac);
+    have zr : z in On n+ Inter(SV(D)) by bwd (thm_in_bininter_iff [On, Inter(SV(D)), z]) (andI (andE1 p) zi);
+    show z in |D| by rewrite [eqSym (unfold def_cardinality [D])] zr;
+  qed;
+  show |X| c= |D| by subI s;
+qed;
+
+lemma thm_set_by_ordinal_injection_bounds : forall X D. D set --> (forall a. a in On --> D <= a --> X <= a) --> X set
+proof
+  take X D; assume sd : D set; assume b : forall a. a in On --> D <= a --> X <= a;
+  have dV : D in V by use (thm_set_in_universal_class [D]) sd;
+  have noInj : ~ (|V| <= |D|) by fwd (unfold def_card_less [|D|, |V|]) (fwd (SizeLimIff [D]) dV);
+  have inc : |X| c= |D| by use (lem_cardinality_inclusion_from_ordinal_bounds [X, D]) b;
+  have bad : |V| <= |X| --> Bot proof
+    assume inj : |V| <= |X|;
+    obtain g where w : g:(|V|) -> |X| /\ g injective by fwd (unfold def_card_less_eq [|V|, |X|]) inj;
+    have mf : (g class-function /\ Dom(g) = |V|) /\ g[(|V|)] c= |X| by fwd (unfold def_class_map [g, |V|, |X|]) (andE1 w);
+    have sub : forall q. q in g[(|V|)] --> q in |D| proof
+      take q; assume hq : q in g[(|V|)];
+      show q in |D| by subE inc (subE (andE2 mf) hq);
+    qed;
+    have wider : g:(|V|) -> |D| /\ g injective by andI (bwd (unfold def_class_map [g, |V|, |D|]) (andI (andE1 mf) (subI sub))) (andE2 w);
+    have le : |V| <= |D| by bwd (unfold def_card_less_eq [|V|, |D|]) (exI {exists G. G:(|V|) -> |D| /\ G injective} [g] wider);
+    show Bot by negE noInj le;
+  qed;
+  have smX : |X| < |V| by bwd (unfold def_card_less [|X|, |V|]) (negI bad);
+  show X set by in_set (bwd (SizeLimIff [X]) smX);
+qed;

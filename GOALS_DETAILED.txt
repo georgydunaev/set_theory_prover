@@ -238,7 +238,7 @@ Specific targets, in order.
      paper). It follows if V is tight: thm_tightness_implies_union
      (mktd1/library/union_from_tightness.ML, 2026-12-14). Levy's argument starts from that stronger size axiom.
   b. Derive the textbook regularity axiom from epsilon-induction (decisions.txt, "regularity"). Done 2026-12-14:
-     thm_regularity, and the equivalence thm_epsilon_induction_iff_regularity (mktd1/library/regularity.ML).
+     thm_regularity, and the equivalence thm_epsilon_induction_iff_regularity (mktd1/theories/regularity.mktd1).
   c. Prove that Obelisk's universes (def_class_universe) are exactly the textbook Grothendieck universes
      (decisions.txt, "universe"). Done 2026-12-14: thm_class_universe_iff_grothendieck
      (mktd1/library/grothendieck_universe.ML); the universes are those that contain omega.

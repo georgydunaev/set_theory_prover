@@ -52,7 +52,7 @@ in
   val thm_card_less_eq_transitive = DefGen.verify "thm_card_less_eq_transitive"
     (allI vX (allI vD (allI va (impI (impI composition)))))
   val lem_injection_implies_cardinality_inclusion = let
-    val transfer = allE (EqSubst.freshen lem_cardinality_inclusion_from_ordinal_bounds) [x,d]
+    val transfer = allE (EqSubst.freshen (Mktd1Reader.theorem "lem_cardinality_inclusion_from_ordinal_bounds")) [x,d]
     val (v,p) = dest_fora (#1 (dest_impl (concl transfer)))
     val (ord,rest) = dest_impl p
     val small = #1 (dest_impl rest)
@@ -86,7 +86,7 @@ in
        (allI vX (allI vD (impI injection))) end
 
   val thm_set_from_injection_into_set = let
-    val transfer = use (allE (EqSubst.freshen thm_set_by_ordinal_injection_bounds) [x,d])
+    val transfer = use (allE (EqSubst.freshen (Mktd1Reader.theorem "thm_set_by_ordinal_injection_bounds")) [x,d])
                        (hyp [Set d,le x d] (Set d))
     val (v,p) = dest_fora (#1 (dest_impl (concl transfer)))
     val (ord,rest) = dest_impl p

@@ -9,8 +9,7 @@ not change the input side. For the operator's review.
 - **Statements** are SML values (`Truth.Expression`) built with constructors (`Fora`, `Impl`,
   `In`, `EIf`, ...). A reader must know the AST to state anything.
 - **Proofs** are SML programs in the forward style of `mktd1/library/seq_kit_base.ML`: `hyp`, `andI`,
-  `impI`, `allI`, `subI`, `eqI`, `use`, `cases` (see `mktd1/library/proper_universe.ML` for a
-  short one). Backward tactics exist (`mktd1/tactics/08_tactics.ML`: `ImplR_tac`, `ForaR_tac`, ...) but
+  `impI`, `allI`, `subI`, `eqI`, `use`, `cases`. Backward tactics exist (`mktd1/tactics/08_tactics.ML`: `ImplR_tac`, `ForaR_tac`, ...) but
   no library proof uses them.
 - **Failures** are SML exceptions with kernel-internal text, e.g.
   `IfDef: the member variable z must not occur free in phi, A or B` or `dest_iff`.

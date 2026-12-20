@@ -235,7 +235,7 @@ fun setOfRange setI D operation representatives =
   let
     val I = case concl setI of EInject h => valOf (destHPSet h) | _ => err "set domain"
     val base = gl_of setI
-    val transfer = use (allE (EqSubst.freshen thm_set_by_ordinal_injection_bounds) [D,I]) setI
+    val transfer = use (allE (EqSubst.freshen (Mktd1Reader.theorem "thm_set_by_ordinal_injection_bounds")) [D,I]) setI
     val (alpha,rule) = dest_fora (#1 (dest_impl (concl transfer)))
     val C = EVar alpha
     val (isOrdinal,injects) = dest_impl rule

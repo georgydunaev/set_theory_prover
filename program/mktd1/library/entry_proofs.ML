@@ -92,14 +92,14 @@ struct
     | "thm_approx_coherence_on_overlap" => SOME thm_approx_coherence_on_overlap
     | "thm_approximation_unique" => SOME thm_approximation_unique
     | "thm_recursion_graph_unique" => SOME thm_recursion_graph_unique
-    | "thm_set_by_ordinal_injection_bounds" => SOME thm_set_by_ordinal_injection_bounds
+    | "thm_set_by_ordinal_injection_bounds" => SOME (Mktd1Reader.theorem "thm_set_by_ordinal_injection_bounds")
     | "thm_set_image" => SOME thm_set_image
     | "thm_set_restriction" => SOME thm_set_restriction
     | "thm_set_domain" => SOME thm_set_domain
     | "thm_dependent_type_sizes" => SOME thm_dependent_type_sizes
     | "thm_dependent_product_characterization" => SOME thm_dependent_product_characterization
     | "thm_dependent_product_abstraction" => SOME thm_dependent_product_abstraction
-    | "thm_empty_recursion_approximation" => SOME thm_empty_recursion_approximation
+    | "thm_empty_recursion_approximation" => SOME (Mktd1Reader.theorem "thm_empty_recursion_approximation")
     | "thm_successor_recursion_approximation" => SOME thm_successor_recursion_approximation
     | "thm_set1_singleton" => SOME thm_set1_singleton
     | "thm_set2_pair" => SOME thm_set2_pair
@@ -315,8 +315,8 @@ struct
     | "thm_universal_tightness_implies_ordinal_injection" => SOME (Mktd1Reader.theorem "thm_universal_tightness_implies_ordinal_injection")
     | "thm_tightness_implies_union" => SOME thm_tightness_implies_union
     | "thm_union_iff_tightness" => SOME thm_union_iff_tightness
-    | "thm_epsilon_induction_iff_regularity" => SOME thm_epsilon_induction_iff_regularity
-    | "thm_regularity" => SOME thm_regularity
+    | "thm_epsilon_induction_iff_regularity" => SOME (Mktd1Reader.theorem "thm_epsilon_induction_iff_regularity")
+    | "thm_regularity" => SOME (Mktd1Reader.theorem "thm_regularity")
     | "thm_ordinals_cardinal"          => SOME (Mktd1Reader.theorem "thm_ordinals_cardinal")
     | "thm_universal_class_not_cardinal" => SOME thm_3_67_v_not_cardinal
     | "thm_universal_class_is_class_universe"  => SOME thm_universal_class_is_class_universe

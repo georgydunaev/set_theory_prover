@@ -200,7 +200,7 @@ local
   val function = EInject (HPClassFunc generator)
   val total = Eq (dom generator) eSets
   val gl = [total,function]
-  val emptyStage = lift gl (allE thm_empty_recursion_approximation [generator])
+  val emptyStage = lift gl (allE (Mktd1Reader.theorem "thm_empty_recursion_approximation") [generator])
   val extend = allE thm_successor_recursion_approximation [generator,emp,emp]
   val first = use (use (use extend (hyp gl function)) (hyp gl total)) emptyStage
   val body = And (fmApproxOn (generator,h,ord_succ_of emp))

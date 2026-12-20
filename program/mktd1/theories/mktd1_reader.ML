@@ -171,7 +171,9 @@ struct
                       (case args more 0 [] [] of
                            SOME (actuals, after) =>
                              if length actuals = length (#params a) then
-                               let val sub = subst (ListPair.zip (#params a, actuals)) (#body a)
+                               (* [WHY] the arguments are expanded with every abbreviation, the body with the
+                                  earlier ones: Least(Comp(X), m) with Comp declared after Least *)
+                               let val sub = subst (ListPair.zip (#params a, List.map (expandAbbrevs abbrevs) actuals)) (#body a)
                                in go after ("(" ^ (if #raw a then sub else expandAbbrevs earlier sub) ^ ")" :: acc) end
                              else raise Mktd1Error (word ^ " takes " ^ Int.toString (length (#params a)) ^ " arguments")
                          | NONE => raise Mktd1Error ("unclosed arguments of " ^ word))
@@ -261,7 +263,9 @@ struct
   (* [WHY] Library theorems that are SML values, not named in the kernel: cited by their proof
      until the .mktd1 file of universe_definitions.ML names them. *)
   fun valueTheorems () : (string * Thm) list =
-    all_universe_v_kappa_theorems @ [("thm_eq_refl", thm_eq_refl), ("thm_eq_sym", thm_eq_sym), ("thm_eq_trans", thm_eq_trans)]
+    all_universe_v_kappa_theorems @
+    [("thm_eq_refl", thm_eq_refl), ("thm_eq_sym", thm_eq_sym), ("thm_eq_trans", thm_eq_trans),
+     ("v_universe_lemma_2_transitive", v_universe_lemma_2_transitive ())]
 
   (* kernel axioms with class-variable parameters, at fresh variables *)
   fun axiom (w : string) : Thm option =
@@ -270,6 +274,8 @@ struct
     in case w of
            "PairSetAx" => SOME (EqSubst.freshen (PairSetAx (f ()) (f ())))
          | "HeredityAx" => SOME (EqSubst.freshen (HeredityAx (f ()) (f ())))
+         | "SizeLimIff" => SOME (EqSubst.freshen (SizeLimIff (f ())))
+         | "EpsIndAx" => SOME Thm.EpsIndAx_closed
          | _ => NONE
     end
 
@@ -354,9 +360,11 @@ struct
         (* negI f: f proves A --> Bot *)
         | ("negI", [a]) => negI (under gl (p a))
         | ("negE", [a, b]) => negE (p a) (p b)
+        | ("botE", [a]) => botE (p a) (#goal env)
         | ("botE", [a, c]) => botE (p a) (f c)
         | ("eqSym", [a]) => eqSym (p a)
         | ("eqTrans", [a, b]) => eqTrans (p a) (p b)
+        | ("eqI", [a, b]) => eqI (p a) (p b)
         | ("refl", [t]) => (case cs t of [x] => eqRefl gl x | _ => fail where_ "refl [t]")
         | ("in_set", [a]) => in_set (p a)
         | ("iff", [a, b]) => DefGen.iff_intro (p a) (p b)
@@ -864,6 +872,9 @@ struct
                   SOME (i, _) => (String.tokens Char.isSpace (String.substring (more, 1, i - 1)), trim (String.extract (more, i + 1, NONE)))
                 | NONE => fail p (name ^ ": unclosed parameters")
             else ([], more)
+          (* [WHY] parameters are separated by spaces; "(A, x)" would make "A," a parameter that never matches *)
+          val _ = if List.exists (CharVector.exists (fn c => c = #",")) params
+                  then fail p (name ^ ": parameters are separated by spaces, not commas") else ()
           val body = if String.isPrefix ":=" body then trim (String.extract (body, 2, NONE)) else fail p (name ^ ": expected :=")
         in abbrevs := { name = name, params = params, body = body, raw = false } :: !abbrevs end
     in file path end
