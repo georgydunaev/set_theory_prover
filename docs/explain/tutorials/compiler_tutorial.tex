@@ -65,8 +65,11 @@ The command \texttt{extract} with a name computes the term with the compiled pro
 
 \section{Talk to the terminal}
 A program for the terminal has a function \texttt{main} from the text that is typed to the text that is
-printed. A text is the list of the codes of its characters.
-\lstinputlisting[style=obt, firstline=70]{../../../examples/tutorial/obt_first_program.obt}
+printed. A text is a string (\texttt{String}): \texttt{implode} of the list of its bytes (\texttt{UChar8}), each
+of 8 bits, the highest first. The program turns a byte into its code (\texttt{code}), makes the letter
+capital, and turns the code back into a byte (\texttt{byte}); these functions are in the file. Then it does
+so for every byte:
+\lstinputlisting[style=obt, firstline=156]{../../../examples/tutorial/obt_first_program.obt}
 \begin{lstlisting}[style=shell]
 echo "Hello, reader" | ./obelisk run examples/tutorial/obt_first_program.obt
 \end{lstlisting}
@@ -75,8 +78,8 @@ An argument is computed only when a rule looks at it. So \texttt{main} prints al
 waits for the next line, and the program above answers every line when it is typed.
 
 \section{When the program is wrong}
-In \texttt{examples/tutorial/obt\_wrong\_program.obt} the last rule gives a number where a text is
-needed. The output of \texttt{compile} is long; these are its lines about \texttt{main}:
+In \texttt{examples/tutorial/obt\_wrong\_program.obt} the last rule of \texttt{capitals} gives a byte where a
+list of bytes is needed. The output of \texttt{compile} is long; these are its lines about \texttt{capitals}:
 \begin{lstlisting}[style=shell]
 ./obelisk compile examples/tutorial/obt_wrong_program.obt
 \end{lstlisting}

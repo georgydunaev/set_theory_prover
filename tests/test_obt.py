@@ -149,7 +149,8 @@ class TestChecker(unittest.TestCase):
             rc, blocks = check(f.read())
         self.assertEqual([b for b in blocks if b["problem"]], [])
         self.assertEqual(rc, 0)
-        self.assertEqual({b["kind"] for b in blocks}, {"rule", "theorem"})
+        # [WHY] explode, the bytes of a string, is the one definition (abbrevTerm) of types.obt
+        self.assertEqual({b["kind"] for b in blocks}, {"rule", "theorem", "definition"})
 
     def test_cases(self):
         _, basic = check(BASIC)
@@ -584,7 +585,7 @@ class TestViewer(unittest.TestCase):
         self.assertEqual(roles["Id"], {"name", "type"})
         self.assertEqual(roles["k"], {"bound"})
         self.assertEqual(roles["nat_rec"], {None})
-        self.assertEqual({w for w, r in roles.items() if "type" in r}, {"Pi", "Sigma", "Nat", "Sum", "Id"})
+        self.assertEqual({w for w, r in roles.items() if "type" in r}, {"Pi", "Sigma", "Nat", "Sum", "Id", "Bit", "UChar8", "List", "String"})
 
     def test_links(self):
         """A name links to its declaration, also in a used file whose page stands beside it."""

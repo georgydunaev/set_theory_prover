@@ -48,7 +48,7 @@ if [ "${1:-}" != --no-run ]; then
   capture program_calculator bash -c "printf '12 + 30\\n6 * 8\\n\\n' | ./obelisk run examples/obt/calculator.obt"
   capture program_value ./obelisk extract examples/tutorial/obt_first_program.obt letter
   capture program_first bash -c "echo 'Hello, reader' | ./obelisk run examples/tutorial/obt_first_program.obt"
-  capture program_wrong bash -o pipefail -c "./obelisk compile examples/tutorial/obt_wrong_program.obt 2>&1 | grep main"
+  capture program_wrong bash -o pipefail -c "./obelisk compile examples/tutorial/obt_wrong_program.obt 2>&1 | grep capitals"
   # [WHY] The first check after a change of program/ saves a heap and prints its progress, so run it once before.
   (cd "${REPO}" && bash tools/mktd1_check.sh examples/tutorial/mktd1_first_steps.ML) >/dev/null 2>&1
   capture mktd1_pass bash tools/mktd1_check.sh examples/tutorial/mktd1_first_steps.ML

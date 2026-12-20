@@ -112,6 +112,78 @@ Type Id (A : type)
       |- (transport (z. (Id A x z)) e (refl x)) =COMP= e : (Id A x y) ;
 End ;
 
+# ---- bits and bytes ----
+
+Type Bit
+  Formation
+    Bit : type ;
+  Introduction
+    b0 : Bit ;
+    b1 : Bit ;
+  Elimination
+    (P(x : Bit) : type) (y : (P b0)) (z : (P b1)) (x : Bit)
+      |- (bit_rec P y z x) : (P x) ;
+  Computation
+    (P(x : Bit) : type) (y : (P b0)) (z : (P b1))
+      |- (bit_rec P y z b0) =COMP= y : (P b0) ;
+    (P(x : Bit) : type) (y : (P b0)) (z : (P b1))
+      |- (bit_rec P y z b1) =COMP= z : (P b1) ;
+End ;
+
+# one byte of a UTF-8 text: 8 bits, the highest first, so exactly the codes 0 to 255
+Type UChar8
+  Formation
+    UChar8 : type ;
+  Introduction
+    (a : Bit) (b : Bit) (c : Bit) (d : Bit) (e : Bit) (f : Bit) (g : Bit) (h : Bit)
+      |- (uchar8 a b c d e f g h) : UChar8 ;
+  Elimination
+    (P(u : UChar8) : type) (k(a : Bit) (b : Bit) (c : Bit) (d : Bit) (e : Bit) (f : Bit) (g : Bit) (h : Bit) : (P (uchar8 a b c d e f g h)))
+    (u : UChar8)
+      |- (uchar8_rec P k u) : (P u) ;
+  Computation
+    (P(u : UChar8) : type) (k(a : Bit) (b : Bit) (c : Bit) (d : Bit) (e : Bit) (f : Bit) (g : Bit) (h : Bit) : (P (uchar8 a b c d e f g h)))
+    (a : Bit) (b : Bit) (c : Bit) (d : Bit) (e : Bit) (f : Bit) (g : Bit) (h : Bit)
+      |- (uchar8_rec P k (uchar8 a b c d e f g h)) =COMP= (k a b c d e f g h) : (P (uchar8 a b c d e f g h)) ;
+End ;
+
+# ---- lists ----
+
+Type List (A : type)
+  Formation
+    (List A) : type ;
+  Introduction
+    (nil A) : (List A) ;
+    (x : A) (l : (List A)) |- (cons A x l) : (List A) ;
+  Elimination
+    (P(l : (List A)) : type) (y : (P (nil A))) (z(x : A) (l : (List A)) (r : (P l)) : (P (cons A x l))) (l : (List A))
+      |- (list_rec A P y z l) : (P l) ;
+  Computation
+    (P(l : (List A)) : type) (y : (P (nil A))) (z(x : A) (l : (List A)) (r : (P l)) : (P (cons A x l)))
+      |- (list_rec A P y z (nil A)) =COMP= y : (P (nil A)) ;
+    (P(l : (List A)) : type) (y : (P (nil A))) (z(x : A) (l : (List A)) (r : (P l)) : (P (cons A x l))) (x : A) (l : (List A))
+      |- (list_rec A P y z (cons A x l)) =COMP= (z x l (list_rec A P y z l)) : (P (cons A x l)) ;
+End ;
+
+# ---- strings ----
+
+# a string has one constructor: implode, from the list of its bytes. The bytes are not checked to be UTF-8.
+Type String
+  Formation
+    String : type ;
+  Introduction
+    (l : (List UChar8)) |- (implode l) : String ;
+  Elimination
+    (P(s : String) : type) (k(l : (List UChar8)) : (P (implode l))) (s : String)
+      |- (string_rec P k s) : (P s) ;
+  Computation
+    (P(s : String) : type) (k(l : (List UChar8)) : (P (implode l))) (l : (List UChar8))
+      |- (string_rec P k (implode l)) =COMP= (k l) : (P (implode l)) ;
+End ;
+
+# the bytes of a string
+abbrevTerm explode (s : String) : (List UChar8) := (string_rec (t. (List UChar8)) (l. l) s) ;
+
 # ---- theorems ----
 
 # 2 + 2 = 4, by computing
@@ -149,3 +221,13 @@ Thm plus_zero :
 
 Thm two_plus_zero : (Id Nat (nat_rec (k. Nat) 0 (k. h. (succ h)) 2) 2)
   := (plus_zero 2) ;
+
+# the bytes of a string made from bytes are those bytes
+Thm explode_implode :
+  (Pi (l : (List UChar8)) -> (Id (List UChar8) (explode (implode l)) l))
+  := (fn (l : (List UChar8)) => (refl l)) ;
+
+# the letter A has the code 65 = 01000001
+Thm letter_a : (Id UChar8 (uchar8_rec (u. UChar8) (a. b. c. d. e. f. g. h. (uchar8 a b c d e f g h)) (uchar8 b0 b1 b0 b0 b0 b0 b0 b1))
+                  (uchar8 b0 b1 b0 b0 b0 b0 b0 b1))
+  := (refl (uchar8 b0 b1 b0 b0 b0 b0 b0 b1)) ;

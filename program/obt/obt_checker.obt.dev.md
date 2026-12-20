@@ -25,6 +25,9 @@ They read one text and open no file, so a file with `use` lines is checked by `.
 
 ## Choices
 
+- A string literal is a `String` of `UChar8` bytes, as in `types.obt`; `codes` turns it into the list of the
+  codes of its bytes, on which the checker works, and `fromCodes` turns codes back into a `String` (the
+  input and output of `programs/check.obt` and `compile.obt`). Names inside the checker are still lists of codes.
 - A name is the list of the codes of its characters; a list has its type as first argument,
   `(cons Nat h t)`, as every introduction rule of a theory file names its parameters.
 - Functions are constants with computation rules (`Const`); functions that call each other are

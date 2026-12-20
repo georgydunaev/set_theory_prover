@@ -733,16 +733,22 @@ struct
               let val (w, rest) = word [] (c :: cs)
               in (if List.all Char.isDigit (String.explode w) then Num (valOf (Int.fromString w)) else Word w, n) :: go n rest end
             else raise ObtError ("line " ^ Int.toString n ^ ": unexpected character " ^ String.str c)
-      (* [WHY] A string "ab" is the list of the codes of its bytes, (cons Nat 97 (cons Nat 98 (nil Nat))),
-         written as these tokens, so that neither reader needs a term of its own for it; the theory
-         that uses it declares List and Nat. Escapes: \\, \" and \n. A string ends on its line. *)
+      (* [WHY] (operator, 2026-12-20) A string "ab" is a String: implode of the list of its bytes, each a
+         UChar8 of 8 bits, the highest first: (implode (cons UChar8 (uchar8 b0 b1 b1 b0 b0 b0 b0 b1) ...
+         (nil UChar8))), written as these tokens, so that neither reader needs a term of its own for it;
+         the theory that uses it declares String, List, UChar8 and Bit (program/obt/types.obt).
+         Escapes: \\, \" and \n. A string ends on its line. *)
       and literal n acc (#"\\" :: c :: cs) =
             if c = #"\\" orelse c = #"\"" then literal n (c :: acc) cs
             else if c = #"n" then literal n (#"\n" :: acc) cs
             else raise ObtError ("line " ^ Int.toString n ^ ": unknown escape \\" ^ String.str c)
         | literal n acc (#"\"" :: cs) =
-            List.foldl (fn (c, rest) => [(Mark "(", n), (Word "cons", n), (Word "Nat", n), (Num (Char.ord c), n)] @ rest @ [(Mark ")", n)])
-              [(Mark "(", n), (Word "nil", n), (Word "Nat", n), (Mark ")", n)] acc @ go n cs
+            let
+              fun bits k = List.map (fn w => (Word (if (k div w) mod 2 = 1 then "b1" else "b0"), n)) [128, 64, 32, 16, 8, 4, 2, 1]
+              fun byte c = [(Mark "(", n), (Word "uchar8", n)] @ bits (Char.ord c) @ [(Mark ")", n)]
+              val list = List.foldl (fn (c, rest) => [(Mark "(", n), (Word "cons", n), (Word "UChar8", n)] @ byte c @ rest @ [(Mark ")", n)])
+                           [(Mark "(", n), (Word "nil", n), (Word "UChar8", n), (Mark ")", n)] acc
+            in [(Mark "(", n), (Word "implode", n)] @ list @ [(Mark ")", n)] @ go n cs end
         | literal n _ (#"\n" :: _) = raise ObtError ("line " ^ Int.toString n ^ ": a string ends on its line")
         | literal n acc (c :: cs) = literal n (c :: acc) cs
         | literal n _ [] = raise ObtError ("line " ^ Int.toString n ^ ": a string ends on its line")
