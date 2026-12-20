@@ -886,7 +886,7 @@ fun record_short_row name fields href =
   in htTrA [htAttr "id" name, htAttr "class" "external-row"]
        (htTdA [htAttr "class" "external-entity"] (htTableA [htAttr "class" "internal-entity-table"]
          (htTbody (String.concat (List.map field
-           (fields @ [("Record", htAA [htAttr "class" "record-link", htAttr "href" href] "All fields")])))))) ^ "\n"
+           (fields @ [("Record", htAA [htAttr "class" "sym-link record-link", htAttr "href" href] "All fields")])))))) ^ "\n"
   end;
 
 type outline_row = {name : string, kind : string, html : string, text : string}
