@@ -229,6 +229,9 @@ prop and type, both in small letters, because they play the same part; "(P : pro
 @ mktd1/axioms | Do the axioms of MKTD1 need a justification, such as a derivation from the other rules or a case in a model?
 No (operator, 2026-12-16). An axiom needs no justification: it is a starting point of the theory. The axioms A0..A13 of MKTD1 stay axioms of the kernel even where the sequent rules derive them, and no ticket derives, justifies or deletes them for that reason. MKTD2 and MKTD3, and NBGT in part or in whole, may be exceptions, where a justification is available (the operator's words: "lucky exceptions, kinda, maybe not completely"). Context: ticket #8417 proposed deleting A0..A11 because the sequent rules derive them, and #8418 asked the MKTD1 model article to justify each axiom in the set model; derivations were written but not committed. Consequences: #8417, #8418 and #8428 (are A12, A13 derivable from the set-theoretic axioms) and #8429 (ReflDec's computation, found while doing #8418) are closed.
 
+@ mktd1/shared-lemmas | What does a .mktd1 file do when an SML helper of the file it translates computes general facts?
+A small .mktd1 file of general lemmas, named by its subject, that later files cite by name (operator, 2026-12-20, #8480); the budget of a translated file (not longer than the SML file it replaces) stays strict. Context: kuratowski_injectivity.ML had a helper pairFacts that produced facts about unordered pairs for each of its two calls; the first translation wrote them out and came to 3779 bytes against 3211. Consequences: unordered_pair_members.mktd1 proves the members of {a,b} both ways (thm_upair_member_left, thm_upair_member_right, thm_upair_member_cases); a shared file has no SML file and no budget of its own, and docs/generated/MKTD1_SOURCE_SIZES.txt counts it in the total and names the files that cite it.
+
 # ---- ZFCT ----
 
 @ zfct/no-kernel | Does ZFCT get a kernel of its own?

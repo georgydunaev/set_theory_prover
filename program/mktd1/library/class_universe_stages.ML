@@ -172,7 +172,7 @@ local
                             val setI = in_set (andE1 iInfo)
                             val sets = andI (andI setI (in_set (andE1 (newAt (andE1 iInfo)))))
                                             (andI (lift gl (in_set jd)) (hyp gl (Set x)))
-                            val parts = use (use (freshAll lem_kuratowski_pair_injective [i,t i,j,x])
+                            val parts = use (use (freshAll (Mktd1Reader.theorem "lem_kuratowski_pair_injective") [i,t i,j,x])
                                                  sets) (andE2 iInfo)
                           in eqSym (transport (fn k => Eq (t k) x) (andE1 parts) setI (andE2 parts)) end)
                       in impI (impI eq) end)

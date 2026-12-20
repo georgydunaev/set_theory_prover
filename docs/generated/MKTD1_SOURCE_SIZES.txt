@@ -1,9 +1,12 @@
 GENERATED FILE - DO NOT EDIT BY HAND. Generator: tools/mktd1_source_sizes.py
 The .mktd1 files of program/mktd1/theories/ and the SML library files they translate, in bytes (PLAN 12).
-Budget: the .mktd1 file is not longer than the SML file.
+Budget: the .mktd1 file is not longer than the SML file; for a deleted SML file, its size at the deletion.
+A shared file of general lemmas has no budget of its own; it is counted in the total, with the files citing it.
 
-type_conditionals.mktd1                     1414 of    4821 ( 29%)  within budget
-universal_class_tightness.mktd1             2068 of    2458 ( 84%)  within budget
-unordered_set_pair.mktd1                    1374 of    1703 ( 80%)  within budget
+kuratowski_injectivity.mktd1                3101 of    3235 ( 95%)  within budget
+type_conditionals.mktd1                     1414 of    4821 ( 29%)  within budget (SML file deleted)
+universal_class_tightness.mktd1             2068 of    2458 ( 84%)  within budget (SML file deleted)
+unordered_pair_members.mktd1                 763   shared, cited by kuratowski_injectivity.mktd1
+unordered_set_pair.mktd1                    1374 of    1703 ( 80%)  within budget (SML file deleted)
 
-total                                       4856 of    8982 ( 54%)
+total                                       8720 of   12217 ( 71%)

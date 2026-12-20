@@ -34,7 +34,10 @@ The MKTD1 library as source text, as `.mktd3` is for MKTD3 (decision of 2026-12-
   (`abbrevFm`, `abbrevTerm`, replaced by their bodies in parentheses) and `forall x y.` into
   `forall x. forall y.`. The parser takes one variable per quantifier and `IF ... FI` without
   parentheses around it.
-- Budget (PLAN 12): a `.mktd1` file is not longer than the SML file it replaces.
+- Budget (PLAN 12): a `.mktd1` file is not longer than the SML file it replaces; once that file is
+  deleted, its size then (`DELETED_SML` in `tools/mktd1_source_sizes.py`). A shared file of
+  general lemmas (`unordered_pair_members.mktd1`, decision `mktd1/shared-lemmas`) has no budget of
+  its own.
 
 ## Not yet
 

@@ -608,6 +608,14 @@ struct
                     (tag, TOK_RPAREN :: tail) => (EInject (CHSymClass "TaggedElement" [x, tag]), tail)
                   | _ => raise AnsiiParseError "Expected ')' after TaggedElement arguments")
            | _ => raise AnsiiParseError "Expected two TaggedElement arguments")
+    (* the Kuratowski pair, as printAnsiiClass writes it (def_kuratowski_pair) *)
+    | TOK_IDENT "opairK" :: TOK_LPAREN :: rest =>
+        (case parseClassExpr rest of
+             (a, TOK_COMMA :: more) =>
+               (case parseClassExpr more of
+                    (b, TOK_RPAREN :: tail) => (COPairKuratowski (a, b), tail)
+                  | _ => raise AnsiiParseError "Expected ')' after opairK arguments")
+           | _ => raise AnsiiParseError "Expected two opairK arguments")
     | TOK_IDENT "Power" :: TOK_LPAREN :: rest =>
         let
           val (t, rest1) = parseClassExpr rest
