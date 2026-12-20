@@ -23,24 +23,27 @@ A `.mktd1` file is read by an untrusted reader; each lemma is checked by the MKT
 
     theory MKTD1;
     use "logic.mktd1";
-    section "Conditionals";
-    definition IfSet (phi : Fm) (A B : Class) := {z | (phi /\ z in A) \/ (~phi /\ z in B)};
-    abbrevFm Small (X : Class) := X set;
-    rule eq_sym : (gl |- a = b) ==> (gl |- b = a) := ...;
-    lemma if_true_member : forall x y X Y. x in X --> (IF T THEN x ELSE y FI) in (IF T THEN X ELSE Y FI)
+    section "Conditionals over types";
+    abbrevFm Small (X) := X set;
+    lemma thm_dependent_conditional_true : forall x y X Y. x in X --> IF T THEN x ELSE y FI in IF T THEN X ELSE Y FI
     proof
       take x y X Y; assume h : x in X;
-      show (IF T THEN x ELSE y FI) = x by if_true;
-      ...
+      have e : IF T THEN x ELSE y FI = x by use (if_true {T} [x, y]) top;
+      have t : IF T THEN X ELSE Y FI = X by use (if_true {T} [X, Y]) top;
+      show IF T THEN x ELSE y FI in IF T THEN X ELSE Y FI by rewrite [e, t] h;
     qed;
 
 - Statements in the ASCII notation of `NOTATION.txt`, read by `program/mktd1/ansii_parser.ML`.
-- Proof steps are the forward kit of `mktd1/library/seq_kit_base.ML`, one word per kit function
-  (`assume`, `take`, `show ... by`, `cases`, `rewrite`, `unfold`), and a lemma is cited by name
-  with its instance, `lem_x [A, B, z]`.
+- Steps: `take`, `assume`, `have ... by`, `show ... by` (the words of PLAN 8; chosen here, open to
+  the operator's review). A justification is a word with arguments: a fact, a theorem named in the
+  kernel with its instance (`thm_x [A, B]`), or a procedure, an SML function of the library that
+  proves a schema (`use`, `bwd`, `rewrite`, `if_true {phi} [A, B]`, ...), named and never expanded.
 - A derived rule (`rule`) is a proof alias (`Thm.alias`): cited by name, shown as one step.
 - Definitions and abbreviations stay folded in statements and in steps; the kernel unfolds a
   definition only where a step says `unfold`.
+
+The reader is `program/mktd1/theories/mktd1_reader.ML` (invariants in its `.dev.md`); the first file is
+`program/mktd1/theories/type_conditionals.mktd1`, tested by `tests/test_mktd1_reader.py`.
 
 ## Budget
 
@@ -50,9 +53,10 @@ report lists both sizes per file; a file over budget is a sign of unfolding: sto
 
 ## Steps
 
-1. The reader and checker for the declarations above and the steps of one short file
-   (`mktd1/library/type_conditionals.ML`), with a test that the `.mktd1` file proves the same
-   named statements as the SML file.
+1. The reader and checker for `theory`, `use`, `section`, `abbrevFm`, `abbrevTerm` and `lemma` with
+   the steps above, for one short file (`mktd1/library/type_conditionals.ML`), with a test that the
+   `.mktd1` file proves the same named statements as the SML file. `definition` and `rule` follow
+   with the first file that needs them (step 3).
 2. Failure reports in words (PLAN 8, item 3).
 3. The files of the library, in the order of `mktd1/library/foundations.ML`; a translated file
    replaces its SML file once the test of step 1 passes for it (deleting the SML file is asked
