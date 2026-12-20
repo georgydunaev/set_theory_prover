@@ -1116,6 +1116,19 @@ struct
       DefOperator ("OrdPower", 2, App (App (App (Const "OrdIter", Const "set1"),
         Lam ("c", TClass, Lam ("x", TClass, App (App (Const "OrdProduct", Var "x"), v 1)))), v 2)),
       DefPred ("Card", 1, existsP ("K", TClass, Id (TClass, App (Const "CardOf", Var "K"), v 1))),
+      (* [WHY] #8475: cardinal arithmetic by classes: pairs, tagged pairs and functions; the results are
+         cardinalities, so the laws hold up to equality. CardSucc A is Hartogs' class {b in On | b <= A}. *)
+      DefMember ("Times", 2, andP (App (Const "Set", m), existsP ("x", TClass, andP (inT (Var "x") (v 1),
+        existsP ("y", TClass, andP (inT (Var "y") (v 2), Id (TClass, m, dp (Var "x") (Var "y")))))))),
+      DefOperator ("DisjointUnion", 2, App (App (Const "BinUnion", App (App (Const "Times", Const "set1"), v 1)),
+        App (App (Const "Times", App (Const "Singleton", Const "set1")), v 2))),
+      DefMember ("Maps", 2, andP (App (Const "Set", m), App (App (App (Const "ClassMap", m), v 1), v 2))),
+      DefOperator ("CardSum", 2, App (Const "CardOf", App (App (Const "DisjointUnion", v 1), v 2))),
+      DefOperator ("CardProduct", 2, App (Const "CardOf", App (App (Const "Times", v 1), v 2))),
+      DefOperator ("CardPower", 2, App (Const "CardOf", App (App (Const "Maps", v 2), v 1))),
+      DefMember ("CardSucc", 1, andP (inT m (Const "On"), App (App (Const "CardLessEq", m), v 1))),
+      DefOperator ("Aleph", 1, App (App (App (Const "OrdIter", Const "omega"),
+        Lam ("c", TClass, Lam ("x", TClass, App (Const "CardSucc", Var "x")))), v 1)),
       DefPred ("True", 0, Pi ("P", TProp, Pi ("_", Var "P", Var "P"))),
       (* [WHY] The empty class and the universal class are the comprehensions {x | False} and
          {x | True} (as in NBGCompiler), so membership in them is the Kappa definition. *)
