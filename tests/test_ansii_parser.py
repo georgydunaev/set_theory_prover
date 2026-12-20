@@ -151,6 +151,12 @@ val _ = AnsiiParser.parseFmExpre "(EmptySet in V)";
 val _ = assertTrue "IF..THEN..ELSE..FI parses to EIf"
   (case AnsiiParser.parseClassExpression "IF (x in A) THEN A ELSE V FI" of
      EIf _ => true | _ => false);
+val fmMap = AnsiiParser.parseTruthExpression "g:V -> B /\\ g injective";
+val _ = assertTrue "round-trip ClassMap g:V -> B"
+  (AnsiiParser.alphaEqTruth (fmMap, AnsiiParser.parseTruthExpression (AnsiiParser.printAnsiiTruth fmMap)));
+val fmParenClass = AnsiiParser.parseTruthExpression "({y | y in B}) in V";
+val _ = assertTrue "parse class relation with parenthesized comprehension LHS"
+  (AnsiiParser.alphaEqTruth (fmParenClass, AnsiiParser.parseTruthExpression "{y | y in B} in V"));
 val _ = print "[ALL ANSII PARSER TESTS PASSED]\n";
 """
         proc = subprocess.run(

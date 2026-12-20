@@ -5,8 +5,10 @@ A shared file of general lemmas has no budget of its own; it is counted in the t
 
 kuratowski_injectivity.mktd1                3101 of    3235 ( 95%)  within budget (SML file deleted)
 type_conditionals.mktd1                     1414 of    4821 ( 29%)  within budget (SML file deleted)
+universal_class_cardinality.mktd1           1524 of    4819 ( 31%)  within budget (moved from universe_definitions.ML)
+universal_class_size.mktd1                  2184 of    3293 ( 66%)  within budget
 universal_class_tightness.mktd1             2068 of    2458 ( 84%)  within budget (SML file deleted)
 unordered_pair_members.mktd1                 763   shared, cited by kuratowski_injectivity.mktd1
 unordered_set_pair.mktd1                    1374 of    1703 ( 80%)  within budget (SML file deleted)
 
-total                                       8720 of   12217 ( 71%)
+total                                      12428 of   20329 ( 61%)

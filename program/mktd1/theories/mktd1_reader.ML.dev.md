@@ -14,6 +14,8 @@ The MKTD1 library as source text, as `.mktd3` is for MKTD3 (decision of 2026-12-
   step is `show`; a block discharges only its own hypotheses, in the context of the enclosing one.
   `take` comes before `assume` in a block. A fact made before an `assume` is lifted into the new
   context; the facts of a block are local to it. `note h = J` keeps the formula that J proves.
+  `obtain v1 ... vn where h : FORMULA by J` opens an existential (`exE_as`) at `v1 ... vn` and runs
+  the rest of the block with `h` as a hypothesis; no `take` or `assume` may follow it.
 - A checked lemma is named in the kernel (`DefGen.verify`), so a later lemma cites it by name.
 - The reader is part of the library chain (`mktd1/library/foundations.ML`): it is loaded after
   `mktd1/library/seq_kit.ML` and `mktd1/ansii_parser.ML`, and `Mktd1Reader.useIfNeeded` reads a
@@ -26,7 +28,9 @@ The MKTD1 library as source text, as `.mktd3` is for MKTD3 (decision of 2026-12-
   `PThm_prf`), a library theorem that is an SML value and not named (`valueTheorems`, until the
   file that proves it is translated), or a kernel axiom with class parameters (`axiom`). A theorem
   is instantiated with `[t1, ..., tn]` after its bound variables are made fresh; a fact as it is.
-  `unfold DEF [t1, ..., tn]` and `elem DEF [t1, ..., tn] [z]` name a kernel definition. A procedure
+  `unfold DEF [t1, ..., tn]` and `elem DEF [t1, ..., tn] [z]` name a kernel definition;
+  `compr [{y | phi}] [t]` gives `kappa_iff` for a literal comprehension; `eqSub1` and `eqSub2` turn
+  an equality into its two inclusions (`eq_sub1`, `eq_sub2`). A procedure
   is an SML function of the library that proves a schema; it is named, never expanded in the text.
   The procedures that take hypothetical proofs (`orE`, `cases`, `negI`, `classical`) take them as
   implications, proved by blocks.
@@ -43,6 +47,5 @@ The MKTD1 library as source text, as `.mktd3` is for MKTD3 (decision of 2026-12-
 
 `definition` and `rule` (a proof alias written in the file) come with the first library file that
 needs them (`universe_definitions.ML`); until then the reader refuses them as unknown declarations.
-An existential step (`obtain`, for `exE_as`) comes with `universal_class_size.ML`.
 
 Test: `tests/test_mktd1_reader.py` (saves the MKTD1 heap with `tools/heap_debug.sh` if it is stale).

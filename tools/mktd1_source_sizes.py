@@ -19,9 +19,11 @@ THEORIES = os.path.join(ROOT, "program", "mktd1", "theories")
 LIBRARY = os.path.join(ROOT, "program", "mktd1", "library")
 OUT = os.path.join(ROOT, "docs", "generated", "MKTD1_SOURCE_SIZES.txt")
 
-# bytes of the SML library files when they were deleted (approved by the operator on 2026-12-20)
+# bytes of the SML library files when they were deleted (approved by the operator on 2026-12-20),
+# or of the SML proof block moved out of a larger file (MOVED_FROM below)
 DELETED_SML = {"type_conditionals": 4821, "unordered_set_pair": 1703, "universal_class_tightness": 2458,
-               "kuratowski_injectivity": 3235}
+               "kuratowski_injectivity": 3235, "universal_class_cardinality": 4819}
+MOVED_FROM = {"universal_class_cardinality": "universe_definitions.ML"}
 
 
 def text(name):
@@ -45,7 +47,8 @@ def rows():
             if os.path.exists(sml):
                 yield name, src, os.path.getsize(sml), ""
             else:
-                yield name, src, DELETED_SML.get(stem), " (SML file deleted)"
+                note = f" (moved from {MOVED_FROM[stem]})" if stem in MOVED_FROM else " (SML file deleted)"
+                yield name, src, DELETED_SML.get(stem), note
 
 
 def main():
