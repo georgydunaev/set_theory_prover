@@ -8,7 +8,7 @@ Not written as a theory file (0)
 Written, not accepted (0)
 
 
-Abbreviations, accepted (78)
+Abbreviations, accepted (215)
 
   abbrevPrf def_iff
   abbrevPrf eq_subst
@@ -88,8 +88,145 @@ Abbreviations, accepted (78)
   abbrevFm shrink_relation
   abbrevFm converse_edge
   abbrevFm below_omega
+  abbrevFm covers
+  abbrevFm single_valued
+  abbrevTerm fiber
+  abbrevTerm kpair
+  abbrevFm kuratowski_function
+  abbrevFm reached
+  abbrevFm reached_from
+  abbrevFm unreached
+  abbrevTerm diagonal_value
+  abbrevTerm diagonal_graph
+  abbrevFm pair_of_at
+  abbrevFm recursion_closed
+  abbrevFm derived_from
+  abbrevFm derived_at
+  abbrevFm derived
+  abbrevFm value_from
+  abbrevFm one_value
+  abbrevFm pair_starting
+  abbrevFm is_pair
+  abbrevFm pairs_only
+  abbrevFm step_bound
+  abbrevFm has_value_in
+  abbrevFm recursion_at
+  abbrevFm bounded_step
+  abbrevFm recursion_equation
+  abbrevFm universe_step
+  abbrevFm starts_in
+  abbrevFm closes_universes_with
+  abbrevFm closed_under_unions
+  abbrevFm iterable
+  abbrevFm applied_pair
+  abbrevFm applied_at
+  abbrevTerm applied_values
+  abbrevTerm iteration_step
+  abbrevTerm iteration_graph
+  abbrevFm pair_applied
+  abbrevFm pair_gives
+  abbrevFm below_iterated
+  abbrevFm iterated_member
+  abbrevFm in_applied_value
+  abbrevFm in_earlier_value
+  abbrevPrf on_below
+  abbrevPrf in_equal
+  abbrevTerm sum_step
+  abbrevFm is_sum
+  abbrevFm sum_tail
+  abbrevFm sum_member
+  abbrevPrf sum_low
+  abbrevPrf sum_high
+  abbrevFm is_difference
+  abbrevFm has_difference
+  abbrevTerm product_step
+  abbrevFm is_product
+  abbrevFm product_at
+  abbrevFm product_member
+  abbrevPrf product_intro
+  abbrevFm is_quotient
+  abbrevFm quotient_at
+  abbrevFm has_quotient
+  abbrevTerm power_step
+  abbrevFm power_tail
+  abbrevFm injects
+  abbrevFm collapsed_from
+  abbrevTerm collapse_step
+  abbrevTerm collapse_graph
+  abbrevTerm collapse
+  abbrevFm collapse_at
+  abbrevTerm value_image
+  abbrevFm time_second
+  abbrevFm time_first
+  abbrevFm splits
+  abbrevFm is_row
+  abbrevTerm rows
+  abbrevFm disjoint
+  abbrevFm glued_first
+  abbrevFm glued_second
+  abbrevFm glued
+  abbrevTerm left_copy
+  abbrevTerm right_copy
+  abbrevFm op_pair
+  abbrevTerm map_of
+  abbrevFm op_into
+  abbrevFm same_values
+  abbrevFm has_source
+  abbrevFm is_source
+  abbrevTerm source
+  abbrevTerm row_of
+  abbrevTerm at_pair
+  abbrevTerm first_part
+  abbrevTerm second_part
+  abbrevTerm paired
+  abbrevTerm part_at
+  abbrevFm tagged_left
+  abbrevFm tagged_right
+  abbrevFm is_side
+  abbrevTerm side
+  abbrevTerm joined
+  abbrevFm joins
+  abbrevTerm truth_value
+  abbrevTerm true_at
+  abbrevFm same_size
+  abbrevPrf same_size_sym
+  abbrevPrf same_size_trans
+  abbrevPrf same_size_refl
+  abbrevPrf same_card
+  abbrevPrf card_set
+  abbrevPrf product_size
+  abbrevPrf sum_size
+  abbrevPrf power_size
+  abbrevTerm shifted
+  abbrevFm block_rule
+  abbrevFm ordinal_valued
+  abbrevTerm square
+  abbrevTerm block_step
+  abbrevTerm block_start
+  abbrevFm in_block
+  abbrevFm in_block_at
+  abbrevFm in_some_block
+  abbrevTerm place
+  abbrevTerm place_of
+  abbrevTerm upper
+  abbrevTerm pair_place
+  abbrevFm ordinal_pair
+  abbrevTerm inner_place
+  abbrevFm shrinks_to
+  abbrevFm square_small
+  abbrevPrf own_cardinality
+  abbrevFm infinite_cardinal
+  abbrevTerm infinite_cardinals
+  abbrevTerm aleph_step
+  abbrevPrf infinite_member
+  abbrevTerm reaching
+  abbrevTerm cardinals
+  abbrevTerm step_on_cardinals
+  abbrevTerm cardinal_recursor
+  abbrevFm cardinal_equation
+  abbrevFm solves
 
-Proved (403)
+Proved (717)
 
   thm_a01
   thm_a02
@@ -429,13 +566,17 @@ Proved (403)
   thm_ordinal_iff_transitive_class_of_ordinals
   thm_big_union_of_ordinals
   thm_big_inter_of_ordinals
+  thm_inter_of_two_ordinals
+  thm_union_of_two_ordinals
   thm_ordinal_member_reaches
   thm_ordinal_trichotomy
   thm_ordinal_subset_is_less_or_equal
+  thm_ordinal_subset_then_member
   thm_ordinals_comparable_by_inclusion
   thm_least_ordinal
   thm_transfinite_induction
   thm_ordinal_class_is_ordinal_or_on
+  thm_strict_subclass_of_ordinal_is_member
   thm_successor_member_cases
   thm_member_in_successor
   thm_member_of_successor
@@ -494,3 +635,313 @@ Proved (403)
   thm_omega_not_card_less_eq_member
   thm_cardinality_of_omega
   thm_omega_card
+  thm_choice_in_fiber
+  thm_covered_class_card_less_eq
+  thm_universe_small_subclass_is_member
+  thm_universe_covered_subclass_is_member
+  thm_upair_member_cases
+  thm_upair_self_member
+  thm_kuratowski_pair_first
+  thm_kuratowski_pair_second_cases
+  thm_kuratowski_pair_injectivity
+  thm_universe_subset_member
+  thm_universe_member_member
+  thm_reached_single_valued
+  thm_unreached_value_exists
+  thm_diagonal_value_unreached
+  thm_universe_kuratowski_pair
+  thm_diagonal_graph_in_universe
+  thm_diagonal_graph_value
+  thm_diagonal_graph_function
+  thm_universe_union_not_larger
+  thm_universe_union_closed
+  thm_universe_singleton_closed
+  thm_universe_binary_union_closed
+  thm_universe_successor_closed
+  thm_universe_emptyset
+  thm_universe_mark_closed
+  thm_universe_pair_closed
+  thm_universe_map_is_member
+  thm_sets_in_common_universe
+  thm_class_map_weaken
+  thm_map_between_sets_is_set
+  thm_recursion_graph_closed
+  thm_derived_in_recursion_graph
+  thm_recursion_graph_member_derived
+  thm_recursion_graph_pair
+  thm_pair_in_restriction
+  thm_pair_of_restriction
+  thm_recursion_graph_pairs_only
+  thm_class_map_pairs_only
+  thm_class_map_pair
+  thm_pair_classes_equal
+  thm_restriction_pairs_only
+  thm_function_inside_is_restriction
+  thm_recursion_one_value
+  thm_recursion_restriction_map
+  thm_recursion_step
+  thm_recursion_below
+  thm_recursion_at_every_ordinal
+  thm_recursion_is_function_on_ordinals
+  thm_class_map_value_pair
+  thm_transfinite_recursion
+  thm_equal_values_equal_restrictions
+  thm_recursion_values_unique
+  thm_transfinite_recursion_unique
+  thm_universe_bounds_step
+  thm_universe_step_bounded
+  thm_recursion_value_in_universe
+  thm_pair_gives_single_valued
+  thm_applied_values_subset
+  thm_applied_values_in_universe
+  thm_iteration_universe_step
+  thm_iteration_is_function_on_ordinals
+  thm_iteration_is_recursion_value
+  thm_iteration_in_universe
+  thm_iteration_in_class
+  thm_operation_value_in_class
+  thm_iteration_graph_pair
+  thm_iteration_pair_in_graph
+  thm_iteration_equation
+  thm_iteration_member
+  thm_iteration_start_subset
+  thm_iteration_below_subset
+  thm_iteration_zero
+  thm_iteration_monotone
+  thm_iteration_successor
+  thm_iteration_limit
+  thm_ordinals_closed_under_unions
+  thm_one_is_successor_of_zero
+  thm_one_is_ordinal
+  thm_omega_induction
+  thm_sum_iterable
+  thm_ordinal_sum_is_ordinal
+  thm_ordinal_sum_in_universe
+  thm_ordinal_sum_zero
+  thm_ordinal_sum_successor
+  thm_ordinal_sum_limit
+  thm_ordinal_sum_left_subset
+  thm_ordinal_sum_strictly_monotone
+  thm_ordinal_sum_member
+  thm_ordinal_sum_right_monotone
+  thm_ordinal_sum_zero_left
+  thm_ordinal_sum_associative
+  thm_ordinal_sum_left_cancel
+  thm_ordinal_sum_left_monotone
+  thm_ordinal_sum_right_subset
+  thm_ordinal_subtraction
+  thm_ordinal_sum_one
+  thm_sum_in_omega
+  thm_one_in_omega
+  thm_finite_plus_omega
+  thm_ordinal_sum_not_commutative
+  thm_product_iterable
+  thm_ordinal_product_is_ordinal
+  thm_ordinal_product_in_universe
+  thm_ordinal_product_zero
+  thm_ordinal_product_successor
+  thm_ordinal_product_limit
+  thm_ordinal_product_next_subset
+  thm_ordinal_product_right_monotone
+  thm_ordinal_product_member
+  thm_ordinal_product_pair_member
+  thm_ordinal_product_strictly_monotone
+  thm_ordinal_product_zero_left
+  thm_zero_in_one
+  thm_member_of_one
+  thm_ordinal_product_one
+  thm_ordinal_product_one_left
+  thm_ordinal_product_distributive
+  thm_ordinal_product_associative
+  thm_ordinal_product_right_subset
+  thm_ordinal_division
+  thm_product_in_omega
+  thm_finite_times_omega
+  thm_ordinal_product_not_commutative
+  thm_power_iterable
+  thm_ordinal_power_is_ordinal
+  thm_ordinal_power_zero
+  thm_ordinal_power_positive
+  thm_ordinal_product_left_subset
+  thm_ordinal_power_successor
+  thm_ordinal_power_limit
+  thm_ordinal_power_next_subset
+  thm_ordinal_power_right_monotone
+  thm_ordinal_power_strictly_monotone
+  thm_ordinal_power_member
+  thm_ordinal_power_of_sum
+  thm_ordinal_power_of_product
+  thm_card_less_eq_by_operation
+  thm_card_less_eq_gives_operation
+  thm_collapse_universe_step
+  thm_collapse_is_function
+  thm_collapse_member
+  thm_collapse_monotone
+  thm_collapse_transitive
+  thm_collapse_is_ordinal
+  thm_collapse_injective
+  thm_order_type
+  thm_cardinality_card_less_eq_set
+  thm_same_cardinality_card_less_eq
+  thm_sets_comparable
+  thm_times_pair
+  thm_times_member
+  thm_pairs_with_equal_parts
+  thm_times_monotone
+  thm_times_commutes
+  thm_times_associates
+  thm_second_factor_card_less_eq
+  thm_times_singleton_card_less_eq
+  thm_universe_times_closed
+  thm_times_set
+  thm_excluded_middle
+  thm_union_card_less_eq
+  thm_one_set
+  thm_copies_disjoint
+  thm_left_copy_subset
+  thm_right_copy_subset
+  thm_left_copy_card
+  thm_right_copy_card
+  thm_disjoint_union_least
+  thm_union_card_less_eq_disjoint_union
+  thm_disjoint_union_monotone
+  thm_disjoint_union_commutes
+  thm_disjoint_union_associates
+  thm_times_subset
+  thm_times_distributes
+  thm_disjoint_union_set
+  thm_operation_map_pair
+  thm_operation_map_value_of_pair
+  thm_operation_map
+  thm_operation_map_value
+  thm_operation_maps_equal
+  thm_map_pair_moves
+  thm_maps_with_same_values_equal
+  thm_maps_map
+  thm_maps_value
+  thm_maps_equal
+  thm_operation_in_maps
+  thm_maps_set
+  thm_maps_monotone
+  thm_source_chosen
+  thm_maps_exponent_monotone
+  thm_card_less_eq_empty
+  thm_maps_same_exponent
+  thm_maps_curry
+  thm_maps_uncurry
+  thm_maps_into_times
+  thm_times_of_maps
+  thm_left_pair_in_disjoint_union
+  thm_right_pair_in_disjoint_union
+  thm_disjoint_union_cases
+  thm_maps_from_disjoint_union
+  thm_side_chosen
+  thm_side_left
+  thm_side_right
+  thm_joined_value
+  thm_times_of_maps_from
+  thm_maps_from_one
+  thm_one_member_card
+  thm_maps_from_empty
+  thm_maps_into_one
+  thm_truth_value_of_member
+  thm_zero_in_truth_value
+  thm_truth_value_in_two
+  thm_members_of_two_equal
+  thm_two_set
+  thm_power_card_less_eq_maps
+  thm_maps_card_less_eq_power
+  thm_cardinality_same_size
+  thm_same_cardinality_iff_same_size
+  thm_cardinality_of_set_in_on
+  thm_cardinality_less_iff
+  thm_cardinal_sum_is_cardinal
+  thm_cardinal_sum_same_size
+  thm_cardinal_sum_monotone
+  thm_cardinal_sum_commutative
+  thm_disjoint_union_same_associated
+  thm_cardinal_sum_associative
+  thm_cardinal_sum_zero
+  thm_summand_card_less_eq
+  thm_cardinal_product_is_cardinal
+  thm_cardinal_product_same_size
+  thm_cardinal_product_monotone
+  thm_cardinal_product_commutative
+  thm_times_same_associated
+  thm_cardinal_product_associative
+  thm_cardinal_product_distributive
+  thm_cardinal_product_one
+  thm_cardinal_product_zero
+  thm_cardinal_power_is_cardinal
+  thm_cardinal_power_same_size
+  thm_cardinal_power_base_monotone
+  thm_cardinal_power_exponent_monotone
+  thm_cardinal_power_zero
+  thm_cardinal_power_one
+  thm_cardinal_one_power
+  thm_cardinal_power_of_sum
+  thm_cardinal_power_of_base_product
+  thm_cardinal_power_of_product
+  thm_cardinality_of_power_class
+  thm_cantor_cardinal_power
+  thm_shifted_card
+  thm_shifted_subset
+  thm_shifted_disjoint
+  thm_cardinality_of_ordinal_sum
+  thm_block_not_before
+  thm_block_place_unique
+  thm_ordinal_division_unique
+  thm_cardinality_of_ordinal_product
+  thm_square_is_ordinal
+  thm_blocks_iterable
+  thm_block_start_is_ordinal
+  thm_block_before
+  thm_block_start_member
+  thm_place_of_triple
+  thm_block_start_card
+  thm_block_start_finite
+  thm_one_plus_infinite
+  thm_infinite_successor_card
+  thm_union_of_set_ordinals
+  thm_union_in_ordinal
+  thm_components_below_upper
+  thm_inner_place_in_square
+  thm_pair_place_injective
+  thm_blocks_stay_below
+  thm_infinite_ordinal_square
+  thm_infinite_cardinality_contains_omega
+  thm_infinite_set_square
+  thm_infinite_cardinal_product
+  thm_infinite_cardinal_square
+  thm_disjoint_union_in_two_copies
+  thm_two_card_less_eq_omega
+  thm_infinite_cardinal_sum
+  thm_infinite_cardinal_power
+  thm_next_cardinal_below_power
+  thm_next_cardinal_in_on
+  thm_next_cardinal_is_cardinal
+  thm_cardinality_in_next_cardinal
+  thm_next_cardinal_least
+  thm_nothing_before_next_cardinal
+  thm_next_cardinal_at_most_power_of_two
+  thm_union_as_one_union
+  thm_infinite_cardinals_closed_under_unions
+  thm_next_cardinal_infinite
+  thm_universe_next_cardinal_closed
+  thm_omega_infinite_cardinal
+  thm_alephs_iterable
+  thm_aleph_infinite_cardinal
+  thm_aleph_zero
+  thm_cardinal_in_next_cardinal
+  thm_aleph_successor
+  thm_aleph_limit
+  thm_aleph_strictly_monotone
+  thm_ordinal_subset_aleph
+  thm_every_infinite_cardinal_is_aleph
+  thm_class_map_restriction
+  thm_restriction_value
+  thm_restrictions_commute
+  thm_cardinals_subset_on
+  thm_cardinal_recursion
+  thm_same_values_same_restriction
+  thm_cardinal_recursion_unique
