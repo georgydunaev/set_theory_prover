@@ -1,26 +1,8 @@
 GENERATED FILE - DO NOT EDIT BY HAND. Generator: tools/repetitions.py
 The facts that MKTD3 proves outside program/mktd3/theories/*.mktd3, with their counterparts there (#8449).
 
-Facts proved outside the .mktd3 library: ordinal_theorems.ML 4 of 15 also in the library; nbg/*.ML 12 of 220 also in the library, 1 without an MKTD3 statement
+Facts proved outside the .mktd3 library: nbg/*.ML 12 of 220 also in the library, 1 without an MKTD3 statement
 (the same statement: up to the names of bound variables and the order of the leading class binders, as written or with definitions unfolded)
-
-mktd3/library/ordinal_theorems.ML
-
-ordinal_theorems.ML thm_o1_empty_trans: none
-ordinal_theorems.ML thm_o2_empty_ord: none
-ordinal_theorems.ML thm_o3_succ_trans: none
-ordinal_theorems.ML thm_o4_succ_ord: none
-ordinal_theorems.ML thm_o5_ord_heredity: thm_member_of_ordinal (ordinals.mktd3)
-ordinal_theorems.ML thm_o6_ord_irreflexive: none
-ordinal_theorems.ML thm_o7_ord_asymmetric: thm_no_two_cycle (ordinals.mktd3)
-ordinal_theorems.ML thm_o8_ord_inter: none
-ordinal_theorems.ML thm_o9_ord_ssub_in: none
-ordinal_theorems.ML thm_o10_ord_trichotomy: none
-ordinal_theorems.ML thm_o11_on_ord_class: thm_ordinals_is_ordinal (ordinals.mktd3)
-ordinal_theorems.ML thm_o12_burali_forti: thm_ordinals_proper (ordinals.mktd3)
-ordinal_theorems.ML lem_ord_elem_linearity: none
-ordinal_theorems.ML thm_o9_set_instance: none
-ordinal_theorems.ML thm_o9_proper_on_instance: none
 
 mktd3/nbg/nbg_*.ML
 
