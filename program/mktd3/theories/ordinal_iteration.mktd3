@@ -296,33 +296,35 @@ term theorem thm_iteration_successor :
                  (thm_iteration_below_subset C A S p (SuccOrd b) b H (thm_successor_is_ordinal b ob) (thm_member_of_successor b (fst ob))) x h))))));
 
 # At a limit ordinal the value is the union of the values below it.
+abbrevFm in_earlier_value (A : Class) (S : (Pi (_ : Class) (_ : Class) -> Class)) (b x c : Class) := (And (In c b) (In x (OrdIter A S c)));
+
 term theorem thm_iteration_limit :
   (Pi (C A : Class) (S : (Pi (_ : Class) (_ : Class) -> Class)) (p b : Class) (_ : (iterable C A S p)) (_ : (In b On)) (_ : (NonemptyLimitOrd b)) (x : Class) ->
-    (Iff (In x (OrdIter A S b)) (Exists Class (fn (c : Class) => (And (In c b) (In x (OrdIter A S c)))))))
+    (Iff (In x (OrdIter A S b)) (Exists Class (fn (c : Class) => (in_earlier_value A S b x c)))))
   := (fn (C A : Class) (S : (Pi (_ : Class) (_ : Class) -> Class)) (p b : Class) (H : (iterable C A S p)) (ob : (In b On)) (lim : (NonemptyLimitOrd b)) (x : Class) =>
        ((fn (h : (In x (OrdIter A S b))) =>
            (or_elim (In x A) (Exists Class (fn (c : Class) => (below_iterated A S b x c)))
-             ((fst (thm_iteration_member C A S p b H ob x)) h) (Exists Class (fn (c : Class) => (And (In c b) (In x (OrdIter A S c)))))
+             ((fst (thm_iteration_member C A S p b H ob x)) h) (Exists Class (fn (c : Class) => (in_earlier_value A S b x c)))
              (fn (hA : (In x A)) =>
-               (pst_dneg_elim (Exists Class (fn (c : Class) => (And (In c b) (In x (OrdIter A S c)))))
-                 (fn (n : (Not (Exists Class (fn (c : Class) => (And (In c b) (In x (OrdIter A S c))))))) =>
+               (pst_dneg_elim (Exists Class (fn (c : Class) => (in_earlier_value A S b x c)))
+                 (fn (n : (Not (Exists Class (fn (c : Class) => (in_earlier_value A S b x c))))) =>
                    ((snd ((fst (def_nonempty_limit_ordinal_class b)) lim))
                      (thm_empty_set_elim b
                        (fn (c : Class) (hc : (In c b)) =>
-                         (n (ex_intro Class (fn (c : Class) => (And (In c b) (In x (OrdIter A S c)))) c
+                         (n (ex_intro Class (fn (c : Class) => (in_earlier_value A S b x c)) c
                               (hc, (thm_subset_member A (OrdIter A S c) (thm_iteration_start_subset C A S p c H (thm_ordinal_member_in_on b c (snd ob) hc)) x hA))))))))))
              (fn (hE : (Exists Class (fn (c : Class) => (below_iterated A S b x c)))) =>
-               (hE (Exists Class (fn (c : Class) => (And (In c b) (In x (OrdIter A S c)))))
+               (hE (Exists Class (fn (c : Class) => (in_earlier_value A S b x c)))
                  (fn (c : Class) (hc : (below_iterated A S b x c)) =>
                    ((fn (oc : (In c On)) =>
-                      (ex_intro Class (fn (c : Class) => (And (In c b) (In x (OrdIter A S c)))) (SuccOrd c)
+                      (ex_intro Class (fn (c : Class) => (in_earlier_value A S b x c)) (SuccOrd c)
                         (((snd ((fst (def_limit_ordinal b)) (fst ((fst (def_nonempty_limit_ordinal_class b)) lim)))) c (fst hc)),
                           (thm_subset_member (S c (OrdIter A S c)) (OrdIter A S (SuccOrd c))
                             (thm_iteration_below_subset C A S p (SuccOrd c) c H (thm_successor_is_ordinal c oc) (thm_member_of_successor c (fst oc))) x (snd hc)))))
                      (thm_ordinal_member_in_on b c (snd ob) (fst hc)))))))),
-         (fn (h : (Exists Class (fn (c : Class) => (And (In c b) (In x (OrdIter A S c)))))) =>
+         (fn (h : (Exists Class (fn (c : Class) => (in_earlier_value A S b x c)))) =>
            (h (In x (OrdIter A S b))
-             (fn (c : Class) (hc : (And (In c b) (In x (OrdIter A S c)))) =>
+             (fn (c : Class) (hc : (in_earlier_value A S b x c)) =>
                (thm_subset_member (OrdIter A S c) (OrdIter A S b)
                  (thm_iteration_monotone C A S p b c H ob (thm_ordinal_member_in_on b c (snd ob) (fst hc)) (thm_trans_member_subset b c (fst (snd ob)) (fst hc)))
                  x (snd hc)))))));

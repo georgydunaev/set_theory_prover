@@ -165,7 +165,9 @@ term theorem thm_times_set :
 subsection "Unions of disjoint classes";
 abbrevFm disjoint (A B : Class) := (Pi (x : Class) (_ : (In x A)) -> (Not (In x B)));
 # y is f x for x in A, and g x for the other x in B.
-abbrevFm glued (f g A B x y : Class) := (Or (And (In x A) (Id Class y (ValOf f x))) (And (Not (In x A)) (And (In x B) (Id Class y (ValOf g x)))));
+abbrevFm glued_first (f A x y : Class) := (And (In x A) (Id Class y (ValOf f x)));
+abbrevFm glued_second (g A B x y : Class) := (And (Not (In x A)) (And (In x B) (Id Class y (ValOf g x))));
+abbrevFm glued (f g A B x y : Class) := (Or (glued_first f A x y) (glued_second g A B x y));
 
 term theorem thm_excluded_middle :
   (Pi (P : Prop) -> (Or P (Not P)))
@@ -186,42 +188,42 @@ term theorem thm_union_card_less_eq :
                      (fn (l : (In x A)) =>
                        (ex_intro Class (fn (y : Class) => (And (In y E) (glued f g A B x y))) (ValOf f x)
                          ((ms_restrict C E (ValOf f x) sC ((fst hf) x l)),
-                           (or_inl (And (In x A) (Id Class (ValOf f x) (ValOf f x))) (And (Not (In x A)) (And (In x B) (Id Class (ValOf f x) (ValOf g x)))) (l, (refl (ValOf f x)))))))
+                           (or_inl (glued_first f A x (ValOf f x)) (glued_second g A B x (ValOf f x)) (l, (refl (ValOf f x)))))))
                      (fn (r : (Not (In x A))) =>
                        ((fn (b : (In x B)) =>
                           (ex_intro Class (fn (y : Class) => (And (In y E) (glued f g A B x y))) (ValOf g x)
                             ((ms_restrict D E (ValOf g x) sD ((fst hg) x b)),
-                              (or_inr (And (In x A) (Id Class (ValOf g x) (ValOf f x))) (And (Not (In x A)) (And (In x B) (Id Class (ValOf g x) (ValOf g x)))) (r, (b, (refl (ValOf g x))))))))
+                              (or_inr (glued_first f A x (ValOf g x)) (glued_second g A B x (ValOf g x)) (r, (b, (refl (ValOf g x))))))))
                          (or_elim (In x A) (In x B) ((fst (def_binary_union A B x)) hx) (In x B) (fn (l : (In x A)) => (false_elim (In x B) (r l))) (fn (b : (In x B)) => b))))))
                  (fn (x : Class) =>
                    (typed (AtMostOne (fn (y : Class) => (glued f g A B x y)))
                      (fn (y z : Class) (p : (glued f g A B x y)) (q : (glued f g A B x z)) =>
-                       (or_elim (And (In x A) (Id Class y (ValOf f x))) (And (Not (In x A)) (And (In x B) (Id Class y (ValOf g x)))) p (Id Class y z)
-                         (fn (p1 : (And (In x A) (Id Class y (ValOf f x)))) =>
-                           (or_elim (And (In x A) (Id Class z (ValOf f x))) (And (Not (In x A)) (And (In x B) (Id Class z (ValOf g x)))) q (Id Class y z)
-                             (fn (q1 : (And (In x A) (Id Class z (ValOf f x)))) => (eq_trans y (ValOf f x) z (snd p1) (eq_sym z (ValOf f x) (snd q1))))
-                             (fn (q2 : (And (Not (In x A)) (And (In x B) (Id Class z (ValOf g x))))) => (false_elim (Id Class y z) ((fst q2) (fst p1))))))
-                         (fn (p2 : (And (Not (In x A)) (And (In x B) (Id Class y (ValOf g x))))) =>
-                           (or_elim (And (In x A) (Id Class z (ValOf f x))) (And (Not (In x A)) (And (In x B) (Id Class z (ValOf g x)))) q (Id Class y z)
-                             (fn (q1 : (And (In x A) (Id Class z (ValOf f x)))) => (false_elim (Id Class y z) ((fst p2) (fst q1))))
-                             (fn (q2 : (And (Not (In x A)) (And (In x B) (Id Class z (ValOf g x))))) => (eq_trans y (ValOf g x) z (snd (snd p2)) (eq_sym z (ValOf g x) (snd (snd q2)))))))))))
+                       (or_elim (glued_first f A x y) (glued_second g A B x y) p (Id Class y z)
+                         (fn (p1 : (glued_first f A x y)) =>
+                           (or_elim (glued_first f A x z) (glued_second g A B x z) q (Id Class y z)
+                             (fn (q1 : (glued_first f A x z)) => (eq_trans y (ValOf f x) z (snd p1) (eq_sym z (ValOf f x) (snd q1))))
+                             (fn (q2 : (glued_second g A B x z)) => (false_elim (Id Class y z) ((fst q2) (fst p1))))))
+                         (fn (p2 : (glued_second g A B x y)) =>
+                           (or_elim (glued_first f A x z) (glued_second g A B x z) q (Id Class y z)
+                             (fn (q1 : (glued_first f A x z)) => (false_elim (Id Class y z) ((fst p2) (fst q1))))
+                             (fn (q2 : (glued_second g A B x z)) => (eq_trans y (ValOf g x) z (snd (snd p2)) (eq_sym z (ValOf g x) (snd (snd q2)))))))))))
                  (fn (y : Class) =>
                    (typed (AtMostOne (fn (x : Class) => (glued f g A B x y)))
                      (fn (x z : Class) (p : (glued f g A B x y)) (q : (glued f g A B z y)) =>
-                       (or_elim (And (In x A) (Id Class y (ValOf f x))) (And (Not (In x A)) (And (In x B) (Id Class y (ValOf g x)))) p (Id Class x z)
-                         (fn (p1 : (And (In x A) (Id Class y (ValOf f x)))) =>
-                           (or_elim (And (In z A) (Id Class y (ValOf f z))) (And (Not (In z A)) (And (In z B) (Id Class y (ValOf g z)))) q (Id Class x z)
-                             (fn (q1 : (And (In z A) (Id Class y (ValOf f z)))) =>
+                       (or_elim (glued_first f A x y) (glued_second g A B x y) p (Id Class x z)
+                         (fn (p1 : (glued_first f A x y)) =>
+                           (or_elim (glued_first f A z y) (glued_second g A B z y) q (Id Class x z)
+                             (fn (q1 : (glued_first f A z y)) =>
                                ((snd hf) x z (fst p1) (fst q1) (eq_trans (ValOf f x) y (ValOf f z) (eq_sym y (ValOf f x) (snd p1)) (snd q1))))
-                             (fn (q2 : (And (Not (In z A)) (And (In z B) (Id Class y (ValOf g z))))) =>
+                             (fn (q2 : (glued_second g A B z y)) =>
                                (false_elim (Id Class x z)
                                  (dis y (ms_member_from_eq (ValOf f x) C y (snd p1) ((fst hf) x (fst p1))) (ms_member_from_eq (ValOf g z) D y (snd (snd q2)) ((fst hg) z (fst (snd q2)))))))))
-                         (fn (p2 : (And (Not (In x A)) (And (In x B) (Id Class y (ValOf g x))))) =>
-                           (or_elim (And (In z A) (Id Class y (ValOf f z))) (And (Not (In z A)) (And (In z B) (Id Class y (ValOf g z)))) q (Id Class x z)
-                             (fn (q1 : (And (In z A) (Id Class y (ValOf f z)))) =>
+                         (fn (p2 : (glued_second g A B x y)) =>
+                           (or_elim (glued_first f A z y) (glued_second g A B z y) q (Id Class x z)
+                             (fn (q1 : (glued_first f A z y)) =>
                                (false_elim (Id Class x z)
                                  (dis y (ms_member_from_eq (ValOf f z) C y (snd q1) ((fst hf) z (fst q1))) (ms_member_from_eq (ValOf g x) D y (snd (snd p2)) ((fst hg) x (fst (snd p2)))))))
-                             (fn (q2 : (And (Not (In z A)) (And (In z B) (Id Class y (ValOf g z))))) =>
+                             (fn (q2 : (glued_second g A B z y)) =>
                                ((snd hg) x z (fst (snd p2)) (fst (snd q2)) (eq_trans (ValOf g x) y (ValOf g z) (eq_sym y (ValOf g x) (snd (snd p2))) (snd (snd q2)))))))))))))))));
 
 abbrevTerm left_copy (A : Class) : Class := (Times set1 A);
@@ -455,14 +457,6 @@ term theorem thm_operation_in_maps :
        (typed (In (map_of A h) (Maps A B))
          ((thm_map_between_sets_is_set (map_of A h) A B sa sb (thm_operation_map A B h into)), (thm_operation_map A B h into))));
 
-term theorem thm_power_of_set_is_set :
-  (Pi (A : Class) (_ : (Set A)) -> (Set (Power A)))
-  := (fn (A : Class) (sa : (Set A)) =>
-       (axm_tarski_universes A sa (Set (Power A))
-         (fn (U : Class) (hU : (And (Universe U) (In A U))) =>
-           (thm_member_is_set (Power A) U
-             ((typed (Pi (B : Class) (_ : (In B U)) -> (In (Power B) U)) (thm_preuniverse_powerful U (thm_universe_preuniverse U (fst hU)))) A (snd hU))))));
-
 term theorem thm_maps_set :
   (Pi (A B : Class) (_ : (Set A)) (_ : (Set B)) -> (Set (Maps A B)))
   := (fn (A B : Class) (sa : (Set A)) (sb : (Set B)) =>
@@ -478,7 +472,7 @@ term theorem thm_maps_set :
                           ((snd hx) (In p (Times A B))
                             (fn (y : Class) (hy : (And (In y B) (Id Class p (DOPair x y)))) =>
                               (ms_member_from_eq (DOPair x y) (Times A B) p (snd hy) (thm_times_pair A B x y (fst hx) (fst hy))))))))))))),
-           (thm_power_of_set_is_set (Times A B) (thm_times_set A B sa sb)))));
+           (axm_exponent (Times A B) (thm_times_set A B sa sb)))));
 
 term theorem thm_maps_monotone :
   (Pi (A B D : Class) (_ : (Set A)) (_ : (Set D)) (_ : (CardLessEq B D)) -> (CardLessEq (Maps A B) (Maps A D)))

@@ -269,7 +269,7 @@ term theorem thm_cantor_cardinal_power :
   (Pi (a : Class) (_ : (Set a)) -> (In (CardOf a) (CardPower set2 a)))
   := (fn (a : Class) (sa : (Set a)) =>
        (in_equal (CardOf a) (CardOf (Power a)) (CardPower set2 a)
-         ((snd (thm_cardinality_less_iff a (Power a) sa (thm_power_of_set_is_set a sa))) (thm_set_card_less_than_power a sa))
+         ((snd (thm_cardinality_less_iff a (Power a) sa (axm_exponent a sa))) (thm_set_card_less_than_power a sa))
          (thm_cardinality_of_power_class a sa)));
 
 subsection "The cardinality of sums and products of ordinals";

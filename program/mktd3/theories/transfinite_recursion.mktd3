@@ -93,26 +93,28 @@ term theorem thm_pair_of_restriction :
          (typed (And (In (DOPair x y) F) (In (DunaevPr1 (DOPair x y)) b)) h)));
 
 # Every member of F is a pair.
-abbrevFm pairs_only (F : Class) := (Pi (p : Class) (_ : (In p F)) -> (Exists Class (fn (x : Class) => (Exists Class (fn (y : Class) => (Id Class p (DOPair x y)))))));
+abbrevFm pair_starting (p x : Class) := (Exists Class (fn (y : Class) => (Id Class p (DOPair x y))));
+abbrevFm is_pair (p : Class) := (Exists Class (fn (x : Class) => (pair_starting p x)));
+abbrevFm pairs_only (F : Class) := (Pi (p : Class) (_ : (In p F)) -> (is_pair p));
 
 term theorem thm_recursion_graph_pairs_only :
   (Pi (G : (Pi (_ : Class) -> Class)) -> (pairs_only (RecOn G)))
   := (fn (G : (Pi (_ : Class) -> Class)) (p : Class) (h : (In p (RecOn G))) =>
-       (thm_recursion_graph_member_derived G p h (Exists Class (fn (x : Class) => (Exists Class (fn (y : Class) => (Id Class p (DOPair x y))))))
+       (thm_recursion_graph_member_derived G p h (is_pair p)
          (fn (c : Class) (hc : (derived_at G p c)) =>
-           (hc (Exists Class (fn (x : Class) => (Exists Class (fn (y : Class) => (Id Class p (DOPair x y))))))
+           (hc (is_pair p)
              (fn (f : Class) (d : (derived_from G p c f)) =>
-               (ex_intro Class (fn (x : Class) => (Exists Class (fn (y : Class) => (Id Class p (DOPair x y))))) c
+               (ex_intro Class (fn (x : Class) => (pair_starting p x)) c
                  (ex_intro Class (fn (y : Class) => (Id Class p (DOPair c y))) (G f) (snd (snd (snd (snd (snd d))))))))))));
 
 term theorem thm_class_map_pairs_only :
   (Pi (F A B : Class) (_ : (ClassMap F A B)) -> (pairs_only F))
   := (fn (F A B : Class) (m : (ClassMap F A B)) (p : Class) (hp : (In p F)) =>
-       ((fst (snd (typed (class_map_unfolded F A B) m))) p hp (Exists Class (fn (x : Class) => (Exists Class (fn (y : Class) => (Id Class p (DOPair x y))))))
+       ((fst (snd (typed (class_map_unfolded F A B) m))) p hp (is_pair p)
          (fn (x : Class) (hx : (And (In x A) (pair_from B p x))) =>
-           ((snd hx) (Exists Class (fn (x : Class) => (Exists Class (fn (y : Class) => (Id Class p (DOPair x y))))))
+           ((snd hx) (is_pair p)
              (fn (y : Class) (hy : (And (In y B) (Id Class p (DOPair x y)))) =>
-               (ex_intro Class (fn (x : Class) => (Exists Class (fn (y : Class) => (Id Class p (DOPair x y))))) x
+               (ex_intro Class (fn (x : Class) => (pair_starting p x)) x
                  (ex_intro Class (fn (y : Class) => (Id Class p (DOPair x y))) y (snd hy))))))));
 
 term theorem thm_class_map_pair :
@@ -133,14 +135,14 @@ term theorem thm_pair_classes_equal :
          (fn (p : Class) =>
            ((fn (hp : (In p F)) =>
                (pf p hp (In p H)
-                 (fn (x : Class) (hx : (Exists Class (fn (y : Class) => (Id Class p (DOPair x y))))) =>
+                 (fn (x : Class) (hx : (pair_starting p x)) =>
                    (hx (In p H)
                      (fn (y : Class) (q : (Id Class p (DOPair x y))) =>
                        (transport Class (fn (w : Class) => (In w H)) (DOPair x y) p (eq_sym p (DOPair x y) q)
                          ((fst (e x y)) (transport Class (fn (w : Class) => (In w F)) p (DOPair x y) q hp)))))))),
              (fn (hp : (In p H)) =>
                (ph p hp (In p F)
-                 (fn (x : Class) (hx : (Exists Class (fn (y : Class) => (Id Class p (DOPair x y))))) =>
+                 (fn (x : Class) (hx : (pair_starting p x)) =>
                    (hx (In p F)
                      (fn (y : Class) (q : (Id Class p (DOPair x y))) =>
                        (transport Class (fn (w : Class) => (In w F)) (DOPair x y) p (eq_sym p (DOPair x y) q)
@@ -194,7 +196,7 @@ term theorem thm_recursion_restriction_map :
                   (snd (thm_pair_of_restriction (RecOn G) b x z (snd h)))))),
              ((fn (p : Class) (hp : (In p (Restrict (RecOn G) b))) =>
                  (thm_restriction_pairs_only (RecOn G) b (thm_recursion_graph_pairs_only G) p hp (pair_in b M p)
-                   (fn (x : Class) (hx : (Exists Class (fn (y : Class) => (Id Class p (DOPair x y))))) =>
+                   (fn (x : Class) (hx : (pair_starting p x)) =>
                      (hx (pair_in b M p)
                        (fn (y : Class) (e : (Id Class p (DOPair x y))) =>
                          ((fn (k : (And (In x b) (In (DOPair x y) (RecOn G)))) =>
@@ -314,7 +316,7 @@ term theorem thm_equal_values_equal_restrictions :
        (typed (Subset (Restrict F a) (Restrict H a))
          (fn (p : Class) (hp : (In p (Restrict F a))) =>
            (thm_restriction_pairs_only F a (thm_class_map_pairs_only F On V mf) p hp (In p (Restrict H a))
-             (fn (x : Class) (hx : (Exists Class (fn (y : Class) => (Id Class p (DOPair x y))))) =>
+             (fn (x : Class) (hx : (pair_starting p x)) =>
                (hx (In p (Restrict H a))
                  (fn (y : Class) (q : (Id Class p (DOPair x y))) =>
                    ((fn (k : (And (In x a) (In (DOPair x y) F))) =>

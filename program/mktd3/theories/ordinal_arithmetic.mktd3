@@ -238,22 +238,25 @@ term theorem thm_ordinal_sum_right_subset :
          (thm_ordinal_sum_left_monotone EmptySet a b (fst thm_on_ind) ha (thm_emptyset_subset_all a) hb)));
 
 # Subtraction on the left: the ordinal c is unique by thm_ordinal_sum_left_cancel.
+abbrevFm is_difference (a b c : Class) := (And (In c On) (Id Class b (OrdSum a c)));
+abbrevFm has_difference (a b : Class) := (Exists Class (fn (c : Class) => (is_difference a b c)));
+
 term theorem thm_ordinal_subtraction :
-  (Pi (a b : Class) (_ : (In a On)) (_ : (In b On)) (_ : (Subset a b)) -> (Exists Class (fn (c : Class) => (And (In c On) (Id Class b (OrdSum a c))))))
+  (Pi (a b : Class) (_ : (In a On)) (_ : (In b On)) (_ : (Subset a b)) -> (has_difference a b))
   := (fn (a b : Class) (ha : (In a On)) (hb : (In b On)) (s : (Subset a b)) =>
        (or_elim (In b (OrdSum a b)) (Id Class b (OrdSum a b))
          (thm_ordinal_subset_is_less_or_equal b (OrdSum a b) hb (thm_ordinal_sum_is_ordinal a b ha hb) (thm_ordinal_sum_right_subset a b ha hb))
-         (Exists Class (fn (c : Class) => (And (In c On) (Id Class b (OrdSum a c)))))
+         (has_difference a b)
          (fn (h : (In b (OrdSum a b))) =>
            (or_elim (In b a) (sum_tail a b b) ((fst (thm_ordinal_sum_member a b ha hb b)) h)
-             (Exists Class (fn (c : Class) => (And (In c On) (Id Class b (OrdSum a c)))))
+             (has_difference a b)
              (fn (l : (In b a)) =>
-               (false_elim (Exists Class (fn (c : Class) => (And (In c On) (Id Class b (OrdSum a c))))) (thm_no_class_in_itself b (ms_restrict a b b s l))))
+               (false_elim (has_difference a b) (thm_no_class_in_itself b (ms_restrict a b b s l))))
              (fn (t : (sum_tail a b b)) =>
-               (t (Exists Class (fn (c : Class) => (And (In c On) (Id Class b (OrdSum a c)))))
+               (t (has_difference a b)
                  (fn (c : Class) (hc : (is_sum a b b c)) =>
-                   (ex_intro Class (fn (c : Class) => (And (In c On) (Id Class b (OrdSum a c)))) c ((on_below b c hb (fst hc)), (snd hc))))))))
-         (fn (e : (Id Class b (OrdSum a b))) => (ex_intro Class (fn (c : Class) => (And (In c On) (Id Class b (OrdSum a c)))) b (hb, e)))));
+                   (ex_intro Class (fn (c : Class) => (is_difference a b c)) c ((on_below b c hb (fst hc)), (snd hc))))))))
+         (fn (e : (Id Class b (OrdSum a b))) => (ex_intro Class (fn (c : Class) => (is_difference a b c)) b (hb, e)))));
 
 term theorem thm_ordinal_sum_one :
   (Pi (a : Class) (_ : (In a On)) -> (Id Class (OrdSum a set1) (SuccOrd a)))
@@ -573,21 +576,25 @@ term theorem thm_ordinal_product_right_subset :
                  (thm_ordinal_product_strictly_monotone a b x ha pos hb hx)))))
          b));
 
+abbrevFm is_quotient (a b c d : Class) := (And (In c On) (And (In d a) (Id Class b (OrdSum (OrdProduct a c) d))));
+abbrevFm quotient_at (a b c : Class) := (Exists Class (fn (d : Class) => (is_quotient a b c d)));
+abbrevFm has_quotient (a b : Class) := (Exists Class (fn (c : Class) => (quotient_at a b c)));
+
 # Division with remainder: b = a . c + d with d < a.
 term theorem thm_ordinal_division :
   (Pi (a b : Class) (_ : (In a On)) (_ : (In EmptySet a)) (_ : (In b On)) ->
-    (Exists Class (fn (c : Class) => (Exists Class (fn (d : Class) => (And (In c On) (And (In d a) (Id Class b (OrdSum (OrdProduct a c) d)))))))))
+    (has_quotient a b))
   := (fn (a b : Class) (ha : (In a On)) (pos : (In EmptySet a)) (hb : (In b On)) =>
        ((fst (thm_ordinal_product_member a (SuccOrd b) ha (thm_successor_is_ordinal b hb) b))
          (thm_ordinal_subset_then_member b (OrdProduct a b) (OrdProduct a (SuccOrd b)) hb (thm_ordinal_product_is_ordinal a (SuccOrd b) ha (thm_successor_is_ordinal b hb))
            (thm_ordinal_product_right_subset a b ha pos hb)
            (thm_ordinal_product_strictly_monotone a (SuccOrd b) b ha pos (thm_successor_is_ordinal b hb) (thm_member_of_successor b (fst hb))))
-         (Exists Class (fn (c : Class) => (Exists Class (fn (d : Class) => (And (In c On) (And (In d a) (Id Class b (OrdSum (OrdProduct a c) d))))))))
+         (has_quotient a b)
          (fn (c : Class) (hc : (product_at a (SuccOrd b) b c)) =>
-           (hc (Exists Class (fn (c : Class) => (Exists Class (fn (d : Class) => (And (In c On) (And (In d a) (Id Class b (OrdSum (OrdProduct a c) d))))))))
+           (hc (has_quotient a b)
              (fn (d : Class) (hd : (is_product a (SuccOrd b) b c d)) =>
-               (ex_intro Class (fn (c : Class) => (Exists Class (fn (d : Class) => (And (In c On) (And (In d a) (Id Class b (OrdSum (OrdProduct a c) d))))))) c
-                 (ex_intro Class (fn (d : Class) => (And (In c On) (And (In d a) (Id Class b (OrdSum (OrdProduct a c) d))))) d
+               (ex_intro Class (fn (c : Class) => (quotient_at a b c)) c
+                 (ex_intro Class (fn (d : Class) => (is_quotient a b c d)) d
                    ((on_below (SuccOrd b) c (thm_successor_is_ordinal b hb) (fst hd)), (snd hd)))))))));
 
 term theorem thm_product_in_omega :
