@@ -8,7 +8,7 @@ Not written as a theory file (0)
 Written, not accepted (0)
 
 
-Abbreviations, accepted (215)
+Abbreviations, accepted (223)
 
   abbrevPrf def_iff
   abbrevPrf eq_subst
@@ -149,6 +149,15 @@ Abbreviations, accepted (215)
   abbrevFm has_quotient
   abbrevTerm power_step
   abbrevFm power_tail
+  abbrevFm ordinal_valued
+  abbrevFm strictly_increasing
+  abbrevFm in_value_below
+  abbrevFm continuous
+  abbrevFm normal_function
+  abbrevFm closes_ordinals
+  abbrevTerm repeat
+  abbrevTerm stage
+  abbrevFm fixed_point_above
   abbrevFm injects
   abbrevFm collapsed_from
   abbrevTerm collapse_step
@@ -199,7 +208,6 @@ Abbreviations, accepted (215)
   abbrevPrf power_size
   abbrevTerm shifted
   abbrevFm block_rule
-  abbrevFm ordinal_valued
   abbrevTerm square
   abbrevTerm block_step
   abbrevTerm block_start
@@ -226,7 +234,7 @@ Abbreviations, accepted (215)
   abbrevFm cardinal_equation
   abbrevFm solves
 
-Proved (717)
+Proved (732)
 
   thm_a01
   thm_a02
@@ -618,6 +626,9 @@ Proved (717)
   thm_cardinality_monotone
   thm_equinumerous_classes_same_cardinality
   thm_cardinality_below_ordinal_bound
+  thm_ordinal_bound_cardinality_below_universal_class
+  thm_set_cardinality_below_universal_class
+  thm_card_less_eq_set_is_set
   thm_cardinality_is_least_bound
   thm_set_card_less_eq_own_cardinality
   thm_cardinality_idempotent
@@ -637,6 +648,7 @@ Proved (717)
   thm_omega_card
   thm_choice_in_fiber
   thm_covered_class_card_less_eq
+  thm_replacement
   thm_universe_small_subclass_is_member
   thm_universe_covered_subclass_is_member
   thm_upair_member_cases
@@ -758,8 +770,11 @@ Proved (717)
   thm_product_in_omega
   thm_finite_times_omega
   thm_ordinal_product_not_commutative
+  thm_ordinal_product_left_monotone
+  thm_ordinal_product_not_right_distributive
   thm_power_iterable
   thm_ordinal_power_is_ordinal
+  thm_ordinal_power_in_universe
   thm_ordinal_power_zero
   thm_ordinal_power_positive
   thm_ordinal_product_left_subset
@@ -769,8 +784,16 @@ Proved (717)
   thm_ordinal_power_right_monotone
   thm_ordinal_power_strictly_monotone
   thm_ordinal_power_member
+  thm_ordinal_power_left_monotone
   thm_ordinal_power_of_sum
   thm_ordinal_power_of_product
+  thm_sum_is_normal
+  thm_product_is_normal
+  thm_power_is_normal
+  thm_increasing_is_expanding
+  thm_stages_iterable
+  thm_normal_function_fixed_point
+  thm_epsilon_numbers_unbounded
   thm_card_less_eq_by_operation
   thm_card_less_eq_gives_operation
   thm_collapse_universe_step

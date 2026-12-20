@@ -327,7 +327,6 @@ term theorem thm_cardinality_of_ordinal_sum :
 # [WHY] P c is the beginning of block c and Q c its length: every ordinal is in at most one place of one block.
 abbrevFm block_rule (P Q : (Pi (_ : Class) -> Class)) :=
   (Pi (c e : Class) (_ : (In c On)) (_ : (In e On)) (_ : (In c e)) -> (Subset (OrdSum (P c) (Q c)) (P e)));
-abbrevFm ordinal_valued (P : (Pi (_ : Class) -> Class)) := (Pi (c : Class) (_ : (In c On)) -> (In (P c) On));
 
 term theorem thm_block_not_before :
   (Pi (P Q : (Pi (_ : Class) -> Class)) (_ : (ordinal_valued P)) (_ : (ordinal_valued Q)) (_ : (block_rule P Q)) (c e d f : Class) (_ : (In c On)) (_ : (In e On)) (_ : (In d (Q c))) (_ : (In f (Q e)))

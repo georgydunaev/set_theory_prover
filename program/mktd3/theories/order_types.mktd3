@@ -1,5 +1,5 @@
 theory MKTD3;
-use "ordinal_arithmetic.mktd3";
+use "normal_functions.mktd3";
 
 section "Order types, and a set has as many members as its cardinality";
 

@@ -527,6 +527,32 @@ term theorem thm_cardinality_below_ordinal_bound :
              a
              (thm_card_bound_intro K a ha h)))));
 
+# [WHY] Limitation of size in the cardinal form of MKTD1 (decision math/size-limitation): a class
+# smaller than V is a set. The converse is a theorem here, from Tarski's axiom.
+term theorem axm_size_limitation :
+  (Pi (X : Class) (_ : (In (CardOf X) (CardOf V))) -> (Set X))
+  := axm_size_limitation;
+
+term theorem thm_ordinal_bound_cardinality_below_universal_class :
+  (Pi (X a : Class) (_ : (In a On)) (_ : (CardLessEq X a)) -> (In (CardOf X) (CardOf V)))
+  := (fn (X a : Class) (ha : (In a On)) (h : (CardLessEq X a)) =>
+       (transport Class (fn (w : Class) => (In (CardOf X) w)) On (CardOf V) (eq_sym (CardOf V) On thm_cardinality_of_universal_class)
+         (typed (In (CardOf X) On)
+           ((axm_heredity (CardOf X) a ((thm_cardinality_below_ordinal_bound X a ha h), (fst ha))), (thm_cardinality_is_ordinal X)))));
+
+term theorem thm_set_cardinality_below_universal_class :
+  (Pi (X : Class) (_ : (Set X)) -> (In (CardOf X) (CardOf V)))
+  := (fn (X : Class) (hs : (Set X)) =>
+       ((thm_set_card_less_eq_some_ordinal X hs) (In (CardOf X) (CardOf V))
+         (fn (a : Class) (hb : (card_bound X a)) => (thm_ordinal_bound_cardinality_below_universal_class X a (fst hb) (snd hb)))));
+
+term theorem thm_card_less_eq_set_is_set :
+  (Pi (X Y : Class) (_ : (Set Y)) (_ : (CardLessEq X Y)) -> (Set X))
+  := (fn (X Y : Class) (hs : (Set Y)) (h : (CardLessEq X Y)) =>
+       ((thm_set_card_less_eq_some_ordinal Y hs) (Set X)
+         (fn (a : Class) (hb : (card_bound Y a)) =>
+           (axm_size_limitation X (thm_ordinal_bound_cardinality_below_universal_class X a (fst hb) (thm_card_less_eq_transitive X Y a h (snd hb)))))));
+
 term theorem thm_cardinality_is_least_bound :
   (Pi (K : Class) (_ : (Exists Class (fn (a : Class) => (card_bound K a)))) ->
     (And (In (CardOf K) On) (CardLessEq K (CardOf K))))

@@ -637,6 +637,45 @@ term theorem thm_ordinal_product_not_commutative :
            (eq_trans (OrdProduct omega (SuccOrd set1)) (OrdProduct (SuccOrd set1) omega) omega (eq_sym (OrdProduct (SuccOrd set1) omega) (OrdProduct omega (SuccOrd set1)) e)
              (thm_finite_times_omega (SuccOrd set1) (thm_successor_in_omega set1 thm_one_in_omega) (thm_member_in_successor EmptySet set1 thm_zero_in_one))))));
 
+term theorem thm_ordinal_product_left_monotone :
+  (Pi (a d b : Class) (_ : (In a On)) (_ : (In d On)) (_ : (Subset a d)) (_ : (In b On)) -> (Subset (OrdProduct a b) (OrdProduct d b)))
+  := (fn (a d b : Class) (ha : (In a On)) (hd : (In d On)) (s : (Subset a d)) =>
+       (thm_transfinite_induction (fn (b : Class) => (Subset (OrdProduct a b) (OrdProduct d b)))
+         (fn (b : Class) (hb : (In b On)) (ih : (Pi (c : Class) (_ : (In c b)) -> (Subset (OrdProduct a c) (OrdProduct d c)))) =>
+           (typed (Subset (OrdProduct a b) (OrdProduct d b))
+             (fn (x : Class) (hx : (In x (OrdProduct a b))) =>
+               ((fst (thm_ordinal_product_member a b ha hb x)) hx (In x (OrdProduct d b))
+                 (fn (c : Class) (hc : (product_at a b x c)) =>
+                   (hc (In x (OrdProduct d b))
+                     (fn (y : Class) (hy : (is_product a b x c y)) =>
+                       ((fn (oc : (In c On)) =>
+                          (ms_restrict (OrdSum (OrdProduct d c) d) (OrdProduct d b) x (thm_ordinal_product_next_subset d b c hd hb (fst hy))
+                            (ms_restrict (OrdSum (OrdProduct a c) d) (OrdSum (OrdProduct d c) d) x
+                              (thm_ordinal_sum_left_monotone (OrdProduct a c) (OrdProduct d c) d (thm_ordinal_product_is_ordinal a c ha oc)
+                                (thm_ordinal_product_is_ordinal d c hd oc) (ih c (fst hy)) hd)
+                              (ms_member_from_eq (OrdSum (OrdProduct a c) y) (OrdSum (OrdProduct a c) d) x (snd (snd hy))
+                                (thm_ordinal_sum_strictly_monotone (OrdProduct a c) d y (thm_ordinal_product_is_ordinal a c ha oc) hd
+                                  (ms_restrict a d y s (fst (snd hy))))))))
+                         (on_below b c hb (fst hy))))))))))
+         b));
+
+# (1 + 1) . omega = omega, and 1 . omega + 1 . omega = omega + omega has the member omega.
+term theorem thm_ordinal_product_not_right_distributive :
+  (Not (Id Class (OrdProduct (OrdSum set1 set1) omega) (OrdSum (OrdProduct set1 omega) (OrdProduct set1 omega))))
+  := (fn (e : (Id Class (OrdProduct (OrdSum set1 set1) omega) (OrdSum (OrdProduct set1 omega) (OrdProduct set1 omega)))) =>
+       ((fn (two : (In (OrdSum set1 set1) omega)) =>
+          (thm_no_class_in_itself omega
+            (in_equal omega (OrdSum omega omega) omega
+              (transport Class (fn (w : Class) => (In w (OrdSum omega omega))) (OrdSum omega EmptySet) omega (thm_ordinal_sum_zero omega thm_omega_in_on)
+                (thm_ordinal_sum_strictly_monotone omega omega EmptySet thm_omega_in_on thm_omega_in_on thm_emptyset_in_omega))
+              (eq_trans (OrdSum omega omega) (OrdProduct (OrdSum set1 set1) omega) omega
+                (eq_sym (OrdProduct (OrdSum set1 set1) omega) (OrdSum omega omega)
+                  (transport Class (fn (w : Class) => (Id Class (OrdProduct (OrdSum set1 set1) omega) (OrdSum w w))) (OrdProduct set1 omega) omega
+                    (thm_ordinal_product_one_left omega thm_omega_in_on) e))
+                (thm_finite_times_omega (OrdSum set1 set1) two
+                  (ms_restrict set1 (OrdSum set1 set1) EmptySet (thm_ordinal_sum_left_subset set1 set1 thm_one_is_ordinal thm_one_is_ordinal) thm_zero_in_one))))))
+         (thm_sum_in_omega set1 set1 thm_one_in_omega thm_one_in_omega)));
+
 subsection "The power";
 # [WHY] The power is the iteration from 1 and grows only when a > 0, so the laws about successors, sums
 # and products of exponents assume that 0 is in a (with this definition the power of 0 is always 1).
@@ -657,6 +696,11 @@ term theorem thm_ordinal_power_is_ordinal :
   (Pi (a b : Class) (_ : (In a On)) (_ : (In b On)) -> (In (OrdPower a b) On))
   := (fn (a b : Class) (ha : (In a On)) (hb : (In b On)) =>
        (thm_iteration_in_class On set1 (power_step a) a b (thm_power_iterable a ha) hb));
+
+term theorem thm_ordinal_power_in_universe :
+  (Pi (U a b : Class) (_ : (Universe U)) (_ : (In a (BinInter U On))) (_ : (In b (BinInter U On))) -> (In (OrdPower a b) (BinInter U On)))
+  := (fn (U a b : Class) (uu : (Universe U)) (ha : (In a (BinInter U On))) (hb : (In b (BinInter U On))) =>
+       (thm_iteration_in_universe On set1 (power_step a) a b U (thm_power_iterable a (snd ha)) uu (fst ha) (snd hb) (fst hb)));
 
 term theorem thm_ordinal_power_zero :
   (Pi (a : Class) (_ : (In a On)) -> (Id Class (OrdPower a EmptySet) set1))
@@ -716,6 +760,26 @@ term theorem thm_ordinal_power_member :
   (Pi (a b : Class) (_ : (In a On)) (_ : (In b On)) (x : Class) -> (Iff (In x (OrdPower a b)) (Or (In x set1) (power_tail a b x))))
   := (fn (a b : Class) (ha : (In a On)) (hb : (In b On)) (x : Class) =>
        (thm_iteration_member On set1 (power_step a) a b (thm_power_iterable a ha) hb x));
+
+term theorem thm_ordinal_power_left_monotone :
+  (Pi (a d b : Class) (_ : (In a On)) (_ : (In d On)) (_ : (Subset a d)) (_ : (In b On)) -> (Subset (OrdPower a b) (OrdPower d b)))
+  := (fn (a d b : Class) (ha : (In a On)) (hd : (In d On)) (s : (Subset a d)) =>
+       (thm_transfinite_induction (fn (b : Class) => (Subset (OrdPower a b) (OrdPower d b)))
+         (fn (b : Class) (hb : (In b On)) (ih : (Pi (c : Class) (_ : (In c b)) -> (Subset (OrdPower a c) (OrdPower d c)))) =>
+           (typed (Subset (OrdPower a b) (OrdPower d b))
+             (fn (x : Class) (hx : (In x (OrdPower a b))) =>
+               (or_elim (In x set1) (power_tail a b x) ((fst (thm_ordinal_power_member a b ha hb x)) hx) (In x (OrdPower d b))
+                 (fn (l : (In x set1)) => (ms_restrict set1 (OrdPower d b) x (thm_iteration_start_subset On set1 (power_step d) d b (thm_power_iterable d hd) hb) l))
+                 (fn (t : (power_tail a b x)) =>
+                   (t (In x (OrdPower d b))
+                     (fn (c : Class) (hc : (And (In c b) (In x (OrdProduct (OrdPower a c) a)))) =>
+                       ((fn (pa : (In (OrdPower a c) On)) (pd : (In (OrdPower d c) On)) =>
+                          (ms_restrict (OrdProduct (OrdPower d c) d) (OrdPower d b) x (thm_ordinal_power_next_subset d b c hd hb (fst hc))
+                            (ms_restrict (OrdProduct (OrdPower d c) a) (OrdProduct (OrdPower d c) d) x (thm_ordinal_product_right_monotone (OrdPower d c) d a pd hd ha s)
+                              (ms_restrict (OrdProduct (OrdPower a c) a) (OrdProduct (OrdPower d c) a) x
+                                (thm_ordinal_product_left_monotone (OrdPower a c) (OrdPower d c) a pa pd (ih c (fst hc)) ha) (snd hc)))))
+                         (thm_ordinal_power_is_ordinal a c ha (on_below b c hb (fst hc))) (thm_ordinal_power_is_ordinal d c hd (on_below b c hb (fst hc)))))))))))
+         b));
 
 term theorem thm_ordinal_power_of_sum :
   (Pi (a b c : Class) (_ : (In a On)) (_ : (In b On)) (_ : (In c On)) -> (Id Class (OrdPower a (OrdSum b c)) (OrdProduct (OrdPower a b) (OrdPower a c))))

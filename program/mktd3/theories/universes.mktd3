@@ -1,8 +1,8 @@
 theory MKTD3;
 use "cardinals.mktd3";
-# [WHY] The axioms of MKTD3 have no replacement. A universe is
-# tight: a subclass of it that is smaller than it is a member of it. This gives replacement inside
-# a universe, and from it the closure under unions that transfinite recursion needs.
+# [WHY] A universe is tight: a subclass of it that is smaller than it is a member of it. This gives
+# replacement inside a universe, and from it the closure under unions that transfinite recursion
+# needs. Replacement for all sets follows from limitation of size (thm_replacement).
 
 section "Universes are closed under images, unions and pairs";
 
@@ -49,6 +49,12 @@ term theorem thm_covered_class_card_less_eq :
                    (snd (thm_choice_in_fiber A x R c z (fst p))))
                  (transport Class (fn (w : Class) => (R w u)) (choice (fiber x R u)) y (eq_sym y (choice (fiber x R u)) (snd q))
                    (snd (thm_choice_in_fiber A x R c u (fst q))))))))));
+
+# Replacement: a class that a set covers by a single-valued relation is a set.
+term theorem thm_replacement :
+  (Pi (A x : Class) (R : (Pi (_ : Class) (_ : Class) -> Prop)) (_ : (Set x)) (_ : (covers A x R)) (_ : (single_valued R)) -> (Set A))
+  := (fn (A x : Class) (R : (Pi (_ : Class) (_ : Class) -> Prop)) (hs : (Set x)) (c : (covers A x R)) (f : (single_valued R)) =>
+       (thm_card_less_eq_set_is_set A x hs (thm_covered_class_card_less_eq A x R c f)));
 
 term theorem thm_universe_small_subclass_is_member :
   (Pi (U A x : Class) (_ : (ClassPreuniverse U)) (_ : (Subset A U)) (_ : (In x U)) (_ : (CardLessEq A x)) -> (In A U))

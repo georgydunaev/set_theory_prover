@@ -139,7 +139,8 @@ struct
     ("axm_pair_set", "axm_pair_set", "axiom in both"),
     ("axm_union_set", "thm_union", (nameMKTD3 ^ " postulates it; " ^ nameMKTD1 ^ " proves it from TarskiAx")),
     ("axm_tarski_universes", "axm_tarski_universes", "axiom in both"),
-    ("axm_global_choice", "axm_global_choice", (nameMKTD1 ^ " states it for the binder epsilon, " ^ nameMKTD3 ^ " for the constant choice"))
+    ("axm_global_choice", "axm_global_choice", (nameMKTD1 ^ " states it for the binder epsilon, " ^ nameMKTD3 ^ " for the constant choice")),
+    ("axm_size_limitation", "SizeLimIntroAx", "axiom in both")
   ]
 
   val axiomaticWitnessNames : string list = List.map #1 mktdAxiomTable
@@ -160,8 +161,8 @@ struct
     ("EpsClassAx", "none: extension 'Class epsilon'"),
     ("EncAx", "none: extension 'Coding of syntax by classes'"),
     ("EqElemAx", "logic: the identity type Id and its transport"),
-    ("SizeLimElimAx", ("none: " ^ nameMKTD3 ^ " does not postulate limitation of size; no " ^ nameMKTD3 ^ " theorem needs it")),
-    ("SizeLimIntroAx", ("none: " ^ nameMKTD3 ^ " does not postulate limitation of size; no " ^ nameMKTD3 ^ " theorem needs it")),
+    ("SizeLimElimAx", "theorem: thm_set_cardinality_below_universal_class, from axm_tarski_universes"),
+    ("SizeLimIntroAx", "axm_size_limitation"),
     ("PairSetAx", "axm_pair_set"),
     ("SigmaAx", "logic: substitution, carried out by the evaluator"),
     ("SigmaClassAx", "logic: substitution, carried out by the evaluator"),
