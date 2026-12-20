@@ -1,8 +1,8 @@
 theory MKTD3;
 use "cardinals.mktd3";
 # [WHY] A universe is tight: a subclass of it that is smaller than it is a member of it. This gives
-# replacement inside a universe, and from it the closure under unions that transfinite recursion
-# needs. Replacement for all sets follows from limitation of size (thm_replacement).
+# replacement inside a universe, and from it the closure under unions. Replacement for all sets
+# follows from limitation of size (thm_replacement); transfinite recursion uses that one.
 
 section "Universes are closed under images, unions and pairs";
 

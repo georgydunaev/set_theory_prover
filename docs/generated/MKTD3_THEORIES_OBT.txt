@@ -8,7 +8,7 @@ Not written as a theory file (0)
 Written, not accepted (0)
 
 
-Abbreviations, accepted (223)
+Abbreviations, accepted (220)
 
   abbrevPrf def_iff
   abbrevPrf eq_subst
@@ -108,15 +108,13 @@ Abbreviations, accepted (223)
   abbrevFm pair_starting
   abbrevFm is_pair
   abbrevFm pairs_only
+  abbrevFm pair_at
   abbrevFm step_bound
   abbrevFm has_value_in
   abbrevFm recursion_at
-  abbrevFm bounded_step
   abbrevFm recursion_equation
-  abbrevFm universe_step
-  abbrevFm starts_in
-  abbrevFm closes_universes_with
   abbrevFm closed_under_unions
+  abbrevFm closed_under_step
   abbrevFm iterable
   abbrevFm applied_pair
   abbrevFm applied_at
@@ -154,7 +152,6 @@ Abbreviations, accepted (223)
   abbrevFm in_value_below
   abbrevFm continuous
   abbrevFm normal_function
-  abbrevFm closes_ordinals
   abbrevTerm repeat
   abbrevTerm stage
   abbrevFm fixed_point_above
@@ -234,7 +231,7 @@ Abbreviations, accepted (223)
   abbrevFm cardinal_equation
   abbrevFm solves
 
-Proved (732)
+Proved (725)
 
   thm_a01
   thm_a02
@@ -689,29 +686,26 @@ Proved (732)
   thm_pair_classes_equal
   thm_restriction_pairs_only
   thm_function_inside_is_restriction
+  thm_map_on_set_is_set
   thm_recursion_one_value
   thm_recursion_restriction_map
   thm_recursion_step
   thm_recursion_below
-  thm_recursion_at_every_ordinal
+  thm_recursion_at_ordinal
   thm_recursion_is_function_on_ordinals
   thm_class_map_value_pair
   thm_transfinite_recursion
+  thm_recursion_value_in_class
   thm_equal_values_equal_restrictions
   thm_recursion_values_unique
   thm_transfinite_recursion_unique
-  thm_universe_bounds_step
-  thm_universe_step_bounded
-  thm_recursion_value_in_universe
   thm_pair_gives_single_valued
   thm_applied_values_subset
-  thm_applied_values_in_universe
-  thm_iteration_universe_step
+  thm_applied_values_set
+  thm_iteration_step_bound
   thm_iteration_is_function_on_ordinals
   thm_iteration_is_recursion_value
-  thm_iteration_in_universe
   thm_iteration_in_class
-  thm_operation_value_in_class
   thm_iteration_graph_pair
   thm_iteration_pair_in_graph
   thm_iteration_equation
@@ -728,7 +722,6 @@ Proved (732)
   thm_omega_induction
   thm_sum_iterable
   thm_ordinal_sum_is_ordinal
-  thm_ordinal_sum_in_universe
   thm_ordinal_sum_zero
   thm_ordinal_sum_successor
   thm_ordinal_sum_limit
@@ -749,7 +742,6 @@ Proved (732)
   thm_ordinal_sum_not_commutative
   thm_product_iterable
   thm_ordinal_product_is_ordinal
-  thm_ordinal_product_in_universe
   thm_ordinal_product_zero
   thm_ordinal_product_successor
   thm_ordinal_product_limit
@@ -774,7 +766,6 @@ Proved (732)
   thm_ordinal_product_not_right_distributive
   thm_power_iterable
   thm_ordinal_power_is_ordinal
-  thm_ordinal_power_in_universe
   thm_ordinal_power_zero
   thm_ordinal_power_positive
   thm_ordinal_product_left_subset
@@ -796,7 +787,7 @@ Proved (732)
   thm_epsilon_numbers_unbounded
   thm_card_less_eq_by_operation
   thm_card_less_eq_gives_operation
-  thm_collapse_universe_step
+  thm_collapse_step_bound
   thm_collapse_is_function
   thm_collapse_member
   thm_collapse_monotone
@@ -950,7 +941,6 @@ Proved (732)
   thm_union_as_one_union
   thm_infinite_cardinals_closed_under_unions
   thm_next_cardinal_infinite
-  thm_universe_next_cardinal_closed
   thm_omega_infinite_cardinal
   thm_alephs_iterable
   thm_aleph_infinite_cardinal

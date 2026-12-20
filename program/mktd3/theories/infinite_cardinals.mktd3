@@ -15,21 +15,17 @@ term theorem thm_square_is_ordinal :
   := (fn (c : Class) (hc : (In c On)) => (thm_ordinal_product_is_ordinal (SuccOrd c) (SuccOrd c) (thm_successor_is_ordinal c hc) (thm_successor_is_ordinal c hc)));
 
 term theorem thm_blocks_iterable :
-  (iterable On EmptySet block_step EmptySet)
-  := (pst_empty_set,
-       (thm_ordinals_closed_under_unions,
-         ((fn (U : Class) (uu : (Universe U)) (hp : (In EmptySet U)) => (typed (In EmptySet (BinInter U On)) (hp, (fst thm_on_ind)))),
-           (fn (U c x : Class) (uu : (Universe U)) (hp : (In EmptySet U)) (hc : (In c (BinInter U On))) (hx : (In x (BinInter U On))) =>
-             ((fn (hs : (In (SuccOrd c) (BinInter U On))) => (thm_ordinal_sum_in_universe U x (square c) uu hx (thm_ordinal_product_in_universe U (SuccOrd c) (SuccOrd c) uu hs hs)))
-               (typed (In (SuccOrd c) (BinInter U On)) ((thm_universe_successor_closed U c (thm_universe_preuniverse U uu) (fst hc)), (thm_successor_is_ordinal c (snd hc)))))))));
+  (iterable On EmptySet block_step)
+  := (thm_ordinals_closed_under_unions,
+       ((fst thm_on_ind), (fn (c x : Class) (hc : (In c On)) (hx : (In x On)) => (thm_ordinal_sum_is_ordinal x (square c) hx (thm_square_is_ordinal c hc)))));
 
 term theorem thm_block_start_is_ordinal :
   (Pi (b : Class) (_ : (In b On)) -> (In (block_start b) On))
-  := (fn (b : Class) (hb : (In b On)) => (thm_iteration_in_class On EmptySet block_step EmptySet b thm_blocks_iterable hb));
+  := (fn (b : Class) (hb : (In b On)) => (thm_iteration_in_class On EmptySet block_step b thm_blocks_iterable hb));
 
 term theorem thm_block_before :
   (Pi (c b : Class) (_ : (In c On)) (_ : (In b On)) (_ : (In c b)) -> (Subset (OrdSum (block_start c) (square c)) (block_start b)))
-  := (fn (c b : Class) (oc : (In c On)) (hb : (In b On)) (hc : (In c b)) => (thm_iteration_below_subset On EmptySet block_step EmptySet b c thm_blocks_iterable hb hc));
+  := (fn (c b : Class) (oc : (In c On)) (hb : (In b On)) (hc : (In c b)) => (thm_iteration_below_subset On EmptySet block_step b c thm_blocks_iterable hb hc));
 
 # z is at place d of block c, for some c in b.
 abbrevFm in_block (b z c d : Class) := (And (In c b) (And (In d (square c)) (Id Class z (OrdSum (block_start c) d))));
@@ -42,7 +38,7 @@ term theorem thm_block_start_member :
        (thm_transfinite_induction (fn (b : Class) => (Pi (_ : (In z (block_start b))) -> (in_some_block b z)))
          (fn (b : Class) (hb : (In b On)) (ih : (Pi (c : Class) (_ : (In c b)) (_ : (In z (block_start c))) -> (in_some_block c z))) (h : (In z (block_start b))) =>
            (or_elim (In z EmptySet) (Exists Class (fn (c : Class) => (below_iterated EmptySet block_step b z c)))
-             ((fst (thm_iteration_member On EmptySet block_step EmptySet b thm_blocks_iterable hb z)) h) (in_some_block b z)
+             ((fst (thm_iteration_member On EmptySet block_step b thm_blocks_iterable hb z)) h) (in_some_block b z)
              (fn (l : (In z EmptySet)) => (false_elim (in_some_block b z) (pst_empty_no_elements z l)))
              (fn (r : (Exists Class (fn (c : Class) => (below_iterated EmptySet block_step b z c)))) =>
                (r (in_some_block b z)
@@ -107,11 +103,11 @@ term theorem thm_block_start_card :
 term theorem thm_block_start_finite :
   (Pi (n : Class) (_ : (In n omega)) -> (In (block_start n) omega))
   := (thm_omega_induction (fn (n : Class) => (In (block_start n) omega))
-       (ms_member_from_eq EmptySet omega (block_start EmptySet) (thm_iteration_zero On EmptySet block_step EmptySet thm_blocks_iterable) thm_emptyset_in_omega)
+       (ms_member_from_eq EmptySet omega (block_start EmptySet) (thm_iteration_zero On EmptySet block_step thm_blocks_iterable) thm_emptyset_in_omega)
        (fn (n : Class) (hn : (In n omega)) (ih : (In (block_start n) omega)) =>
          ((fn (on : (In n On)) =>
             (ms_member_from_eq (OrdSum (block_start n) (square n)) omega (block_start (SuccOrd n))
-              (thm_iteration_successor On EmptySet block_step EmptySet n thm_blocks_iterable on
+              (thm_iteration_successor On EmptySet block_step n thm_blocks_iterable on
                 (thm_ordinal_sum_left_subset (block_start n) (square n) (thm_block_start_is_ordinal n on) (thm_square_is_ordinal n on)))
               (thm_sum_in_omega (block_start n) (square n) ih (thm_product_in_omega (SuccOrd n) (SuccOrd n) (thm_successor_in_omega n hn) (thm_successor_in_omega n hn)))))
            (on_below omega n thm_omega_in_on hn))));

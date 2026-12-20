@@ -42,33 +42,26 @@ abbrevTerm collapse_step (I f : Class) : Class := (Kappa (fn (z : Class) => (Exi
 abbrevTerm collapse_graph (I : Class) : Class := (RecOn (fn (f : Class) => (collapse_step I f)));
 abbrevTerm collapse (I x : Class) : Class := (ValOf (collapse_graph I) x);
 
-term theorem thm_collapse_universe_step :
-  (Pi (I : Class) -> (universe_step V (fn (f : Class) => (collapse_step I f)) EmptySet))
-  := (fn (I U b f : Class) (uu : (Universe U)) (hp : (In EmptySet U)) (ob : (In b On)) (hb : (In b U)) (m : (ClassMap f b (BinInter U V))) (hf : (In f U)) =>
-       ((fn (k : (In (collapse_step I f) U)) =>
-          (typed (In (collapse_step I f) (BinInter U V)) (k, (thm_every_set_in_v (collapse_step I f) (thm_member_is_set (collapse_step I f) U k)))))
-         (thm_universe_covered_subclass_is_member U (collapse_step I f) b (fn (y z : Class) => (In (DOPair y z) f)) (thm_universe_preuniverse U uu)
-           (typed (Subset (collapse_step I f) U)
-             (fn (z : Class) (hz : (In z (collapse_step I f))) =>
-               ((snd hz) (In z U)
-                 (fn (y : Class) (hy : (collapsed_from I f z y)) =>
-                   (fst (typed (And (In z U) (In z V)) (snd (thm_class_map_pair f b (BinInter U V) y z m (snd hy)))))))))
-           hb
+term theorem thm_collapse_step_bound :
+  (Pi (I : Class) -> (step_bound (fn (f : Class) => (collapse_step I f)) On V))
+  := (fn (I b f : Class) (ob : (In b On)) (m : (ClassMap f b V)) (sf : (Set f)) =>
+       (thm_every_set_in_v (collapse_step I f)
+         (thm_replacement (collapse_step I f) b (fn (y z : Class) => (In (DOPair y z) f)) (fst ob)
            (fn (z : Class) (hz : (In z (collapse_step I f))) =>
              ((snd hz) (Exists Class (fn (y : Class) => (And (In y b) (In (DOPair y z) f))))
                (fn (y : Class) (hy : (collapsed_from I f z y)) =>
                  (ex_intro Class (fn (y : Class) => (And (In y b) (In (DOPair y z) f))) y
-                   ((fst (thm_class_map_pair f b (BinInter U V) y z m (snd hy))), (snd hy))))))
+                   ((fst (thm_class_map_pair f b V y z m (snd hy))), (snd hy))))))
            (fn (y : Class) =>
              (typed (AtMostOne (fn (z : Class) => (In (DOPair y z) f)))
                (fn (z u : Class) (p : (In (DOPair y z) f)) (q : (In (DOPair y u) f)) =>
-                 (thm_func_unique f (thm_class_map_func f b (BinInter U V) m) y z u (p, q))))))));
+                 (thm_func_unique f (thm_class_map_func f b V m) y z u (p, q))))))));
 
 term theorem thm_collapse_is_function :
   (Pi (I : Class) -> (And (ClassMap (collapse_graph I) On V) (recursion_equation (fn (f : Class) => (collapse_step I f)) (collapse_graph I))))
   := (fn (I : Class) =>
        (thm_transfinite_recursion (fn (f : Class) => (collapse_step I f))
-         (thm_universe_step_bounded V (fn (f : Class) => (collapse_step I f)) EmptySet pst_empty_set (thm_collapse_universe_step I))));
+         V (thm_collapse_step_bound I)));
 
 # z is the collapse of a member y of I below x.
 abbrevFm collapse_at (I x z y : Class) := (And (In y I) (And (In y x) (Id Class z (collapse I y))));

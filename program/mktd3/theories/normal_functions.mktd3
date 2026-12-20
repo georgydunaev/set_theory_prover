@@ -1,8 +1,5 @@
 theory MKTD3;
 use "ordinal_arithmetic.mktd3";
-# [WHY] The stages of F are built by recursion for steps with bounds (decision recursion-in-universes),
-# so the fixed point theorem assumes that every universe with the member p is closed under F. With
-# replacement (thm_replacement) this hypothesis can go (#8479).
 
 section "Normal functions";
 
@@ -13,8 +10,6 @@ abbrevFm in_value_below (F : (Pi (_ : Class) -> Class)) (b x c : Class) := (And 
 abbrevFm continuous (F : (Pi (_ : Class) -> Class)) :=
   (Pi (b : Class) (_ : (In b On)) (_ : (NonemptyLimitOrd b)) (x : Class) -> (Iff (In x (F b)) (Exists Class (fn (c : Class) => (in_value_below F b x c)))));
 abbrevFm normal_function (F : (Pi (_ : Class) -> Class)) := (And (ordinal_valued F) (And (strictly_increasing F) (continuous F)));
-abbrevFm closes_ordinals (F : (Pi (_ : Class) -> Class)) (p : Class) :=
-  (Pi (U c : Class) (_ : (Universe U)) (_ : (In p U)) (_ : (In c (BinInter U On))) -> (In (F c) (BinInter U On)));
 
 term theorem thm_sum_is_normal :
   (Pi (a : Class) (_ : (In a On)) -> (normal_function (fn (b : Class) => (OrdSum a b))))
@@ -52,37 +47,31 @@ abbrevTerm repeat (F : (Pi (_ : Class) -> Class)) : (Pi (_ : Class) (_ : Class) 
 abbrevTerm stage (F : (Pi (_ : Class) -> Class)) (b n : Class) : Class := (OrdIter b (repeat F) n);
 
 term theorem thm_stages_iterable :
-  (Pi (F : (Pi (_ : Class) -> Class)) (p b : Class) (_ : (Set p)) (_ : (closes_ordinals F p)) (_ : (In b On)) -> (iterable On b (repeat F) (UPair p b)))
-  := (fn (F : (Pi (_ : Class) -> Class)) (p b : Class) (sp : (Set p)) (cl : (closes_ordinals F p)) (hb : (In b On)) =>
-       ((axm_pair_set p b (sp, (fst hb))),
-         (thm_ordinals_closed_under_unions,
-           ((fn (U : Class) (uu : (Universe U)) (hp : (In (UPair p b) U)) =>
-               (typed (In b (BinInter U On))
-                 ((thm_universe_member_member U (UPair p b) b (thm_universe_preuniverse U uu) hp (thm_upair_right_in p b (fst hb))), hb))),
-             (fn (U c x : Class) (uu : (Universe U)) (hp : (In (UPair p b) U)) (hc : (In c (BinInter U On))) (hx : (In x (BinInter U On))) =>
-               (cl U x uu (thm_universe_member_member U (UPair p b) p (thm_universe_preuniverse U uu) hp (thm_upair_left_in p b sp)) hx))))));
+  (Pi (F : (Pi (_ : Class) -> Class)) (b : Class) (_ : (ordinal_valued F)) (_ : (In b On)) -> (iterable On b (repeat F)))
+  := (fn (F : (Pi (_ : Class) -> Class)) (b : Class) (ord : (ordinal_valued F)) (hb : (In b On)) =>
+       (thm_ordinals_closed_under_unions, (hb, (fn (c x : Class) (hc : (In c On)) (hx : (In x On)) => (ord x hx)))));
 
 # e is a fixed point of F above b.
 abbrevFm fixed_point_above (F : (Pi (_ : Class) -> Class)) (b e : Class) := (And (In e On) (And (Subset b e) (Id Class (F e) e)));
 
 term theorem thm_normal_function_fixed_point :
-  (Pi (F : (Pi (_ : Class) -> Class)) (p b : Class) (_ : (normal_function F)) (_ : (Set p)) (_ : (closes_ordinals F p)) (_ : (In b On)) ->
+  (Pi (F : (Pi (_ : Class) -> Class)) (b : Class) (_ : (normal_function F)) (_ : (In b On)) ->
     (Exists Class (fn (e : Class) => (fixed_point_above F b e))))
-  := (fn (F : (Pi (_ : Class) -> Class)) (p b : Class) (norm : (normal_function F)) (sp : (Set p)) (cl : (closes_ordinals F p)) (hb : (In b On)) =>
-       ((fn (H : (iterable On b (repeat F) (UPair p b))) =>
+  := (fn (F : (Pi (_ : Class) -> Class)) (b : Class) (norm : (normal_function F)) (hb : (In b On)) =>
+       ((fn (H : (iterable On b (repeat F))) =>
           ((fn (os : (Pi (n : Class) (_ : (In n On)) -> (In (stage F b n) On))) =>
              ((fn (next : (Pi (n : Class) (_ : (In n omega)) -> (Subset (F (stage F b n)) (stage F b omega)))) =>
                 ((fn (reached : (Pi (n : Class) (_ : (In n omega)) (_ : (Subset (stage F b omega) (stage F b n))) -> (Subset (F (stage F b omega)) (stage F b omega)))) =>
                    (ex_intro Class (fn (e : Class) => (fixed_point_above F b e)) (stage F b omega)
                      ((os omega thm_omega_in_on),
-                       ((thm_iteration_start_subset On b (repeat F) (UPair p b) omega H thm_omega_in_on),
+                       ((thm_iteration_start_subset On b (repeat F) omega H thm_omega_in_on),
                          (thm_subset_antisym (F (stage F b omega)) (stage F b omega)
                            ((or_elim (Exists Class (fn (m : Class) => (And (In m (stage F b omega)) (Id Class (stage F b omega) (SuccOrd m))))) (LimitOrd (stage F b omega))
                                (thm_ordinal_successor_or_limit (stage F b omega) (os omega thm_omega_in_on)) (Subset (F (stage F b omega)) (stage F b omega))
                                (fn (suc : (Exists Class (fn (m : Class) => (And (In m (stage F b omega)) (Id Class (stage F b omega) (SuccOrd m)))))) =>
                                  (suc (Subset (F (stage F b omega)) (stage F b omega))
                                    (fn (m : Class) (hm : (And (In m (stage F b omega)) (Id Class (stage F b omega) (SuccOrd m)))) =>
-                                     ((fst (thm_iteration_limit On b (repeat F) (UPair p b) omega H thm_omega_in_on thm_omega_nonempty_limit_ordinal m)) (fst hm)
+                                     ((fst (thm_iteration_limit On b (repeat F) omega H thm_omega_in_on thm_omega_nonempty_limit_ordinal m)) (fst hm)
                                        (Subset (F (stage F b omega)) (stage F b omega))
                                        (fn (n : Class) (hn : (And (In n omega) (In m (stage F b n)))) =>
                                          (reached n (fst hn)
@@ -104,7 +93,7 @@ term theorem thm_normal_function_fixed_point :
                                              (lim, (fn (q : (Id Class (stage F b omega) EmptySet)) => (pst_empty_no_elements EmptySet (in_equal EmptySet (stage F b omega) EmptySet some q)))) x)) hx
                                            (In x (stage F b omega))
                                            (fn (c : Class) (hc : (in_value_below F (stage F b omega) x c)) =>
-                                             ((fst (thm_iteration_limit On b (repeat F) (UPair p b) omega H thm_omega_in_on thm_omega_nonempty_limit_ordinal c)) (fst hc)
+                                             ((fst (thm_iteration_limit On b (repeat F) omega H thm_omega_in_on thm_omega_nonempty_limit_ordinal c)) (fst hc)
                                                (In x (stage F b omega))
                                                (fn (n : Class) (hn : (And (In n omega) (In c (stage F b n)))) =>
                                                  ((fn (on : (In (stage F b n) On)) =>
@@ -118,18 +107,15 @@ term theorem thm_normal_function_fixed_point :
                   (fn (n : Class) (hn : (In n omega)) (s : (Subset (stage F b omega) (stage F b n))) =>
                     (transport Class (fn (w : Class) => (Subset (F w) (stage F b omega))) (stage F b n) (stage F b omega)
                       (thm_subset_antisym (stage F b n) (stage F b omega)
-                        ((thm_iteration_monotone On b (repeat F) (UPair p b) omega n H thm_omega_in_on (on_below omega n thm_omega_in_on hn)
+                        ((thm_iteration_monotone On b (repeat F) omega n H thm_omega_in_on (on_below omega n thm_omega_in_on hn)
                            (thm_trans_member_subset omega n thm_tr_omega hn)), s))
                       (next n hn)))))
-               (fn (n : Class) (hn : (In n omega)) => (thm_iteration_below_subset On b (repeat F) (UPair p b) omega n H thm_omega_in_on hn))))
-            (fn (n : Class) (hn : (In n On)) => (thm_iteration_in_class On b (repeat F) (UPair p b) n H hn))))
-         (thm_stages_iterable F p b sp cl hb)));
+               (fn (n : Class) (hn : (In n omega)) => (thm_iteration_below_subset On b (repeat F) omega n H thm_omega_in_on hn))))
+            (fn (n : Class) (hn : (In n On)) => (thm_iteration_in_class On b (repeat F) n H hn))))
+         (thm_stages_iterable F b (fst norm) hb)));
 
 # The fixed points of the power of omega are the epsilon numbers.
 term theorem thm_epsilon_numbers_unbounded :
   (Pi (b : Class) (_ : (In b On)) -> (Exists Class (fn (e : Class) => (fixed_point_above (fn (c : Class) => (OrdPower omega c)) b e))))
   := (fn (b : Class) (hb : (In b On)) =>
-       (thm_normal_function_fixed_point (fn (c : Class) => (OrdPower omega c)) omega b (thm_power_is_normal omega thm_omega_in_on thm_one_in_omega) (fst thm_omega_in_on)
-         (fn (U c : Class) (uu : (Universe U)) (hp : (In omega U)) (hc : (In c (BinInter U On))) =>
-           (thm_ordinal_power_in_universe U omega c uu (typed (In omega (BinInter U On)) (hp, thm_omega_in_on)) hc))
-         hb));
+       (thm_normal_function_fixed_point (fn (c : Class) => (OrdPower omega c)) b (thm_power_is_normal omega thm_omega_in_on thm_one_in_omega) hb));
