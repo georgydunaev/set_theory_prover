@@ -32,7 +32,7 @@ The typing rules, the definitional equality and the axioms of LEAN, the type the
 \sitelink{generated/LEAN.obt}{\code{program/obt/lean.obt}} states them with the names given here; where it says less than
 Lean, this is stated. The project has no kernel for LEAN. Terms and judgements:
 \sitelink{syntaxes/lean_syntax.pdf}{\emph{Syntax of LEAN}}. A full description of the theory of Lean 3, which differs little:
-M.~Carneiro, \emph{The type theory of Lean}, 2019.
+Carneiro \cite{Carneiro19}.
 \end{abstract}
 
 \noindent\sitelink{syntaxes/lean_syntax.pdf}{LEAN syntax (PDF)} \quad
@@ -125,4 +125,8 @@ middle (R.~Diaconescu's argument, which uses all three).
 Definitional proof irrelevance, as said above; the general scheme of inductive types; $\eta$ for structures; $\ab{let}$. The file
 compares levels with variables by the equations of \code{max} and \code{imax} only, so $\max(u,v)$ and $\max(v,u)$ are not the same there. Levels without variables
 always compute to a number.
+\paragraph{Sources.} Lean 4 is described in \cite{MouraUllrich21}, its type theory (for Lean 3) in \cite{Carneiro19}.
+
+\bibliographystyle{plain}
+\bibliography{references}
 \end{document}

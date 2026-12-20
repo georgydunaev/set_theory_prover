@@ -30,7 +30,7 @@
 \begin{abstract}
 The rules of LEAN that the theory file \sitelink{generated/LEAN.obt}{\code{program/obt/lean.obt}} states, and definitional proof irrelevance, are interpreted in
 sets: $\ab{Prop}$ by $\{\emptyset,\{\emptyset\}\}$, the universe $\ab{Sort}\,(n+1)$ by $V_{\kappa_n}$ for inaccessible cardinals $\kappa_0<\kappa_1<\cdots$. So these rules are
-consistent if ZFCT is. The argument is standard (M.~Carneiro, \emph{The type theory of Lean}, 2019) and is given on paper; it is not machine-checked.
+consistent if ZFCT is. The argument is standard (Carneiro \cite{Carneiro19}) and is given on paper; it is not machine-checked.
 Rules: \sitelink{rules/lean_rules.pdf}{\emph{Rules of LEAN}}.
 \end{abstract}
 
@@ -44,7 +44,7 @@ Work in ZFC and assume strongly inaccessible cardinals $\kappa_0<\kappa_1<\kappa
 $0=\emptyset$, $1=\{\emptyset\}$, $2=\{0,1\}$. A type is interpreted by a set, its elements by the elements of the set.
 
 A function is not coded by its graph, because the functions into propositions must form a set in $2$. The following
-coding is due to P.~Aczel (\emph{On relating type theories and set theories}, 1999).
+coding is due to Aczel \cite{Aczel99}.
 
 \begin{definition}
 For a set $A$ and sets $b(a)$, $a\in A$, let
@@ -131,4 +131,8 @@ By Theorem~\ref{thm:sound} such a term would be an element of $\emptyset$. ZFCT 
 A derivation uses finitely many universes, so finitely many inaccessible cardinals suffice for it. Carneiro interprets all inductive types of Lean, and shows conversely
 that Lean proves the consistency of ZFC with $n$ inaccessible cardinals, for every number $n$.
 \end{remark}
+\paragraph{Sources.} Lean 4 is described in \cite{MouraUllrich21}, its type theory (for Lean 3) in \cite{Carneiro19}.
+
+\bibliographystyle{plain}
+\bibliography{references}
 \end{document}

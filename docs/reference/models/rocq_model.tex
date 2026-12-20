@@ -44,7 +44,7 @@ Work in ZFC and assume strongly inaccessible cardinals $\kappa_0<\kappa_1<\kappa
 $0=\emptyset$, $1=\{\emptyset\}$, $2=\{0,1\}$. A type is interpreted by a set, its elements by the elements of the set.
 
 A function is not coded by its graph, because the functions into propositions must form a set in $2$. The following
-coding is due to P.~Aczel (\emph{On relating type theories and set theories}, 1999).
+coding is due to Aczel \cite{Aczel99}.
 
 \begin{definition}
 For a set $A$ and sets $b(a)$, $a\in A$, let
@@ -121,7 +121,10 @@ law of excluded middle holds. ROCQ proves none of these; that needs other models
 
 \begin{remark}[All inductive types]
 The general scheme of inductive types needs a longer argument, with least fixed points of monotone operators inside $V_{\kappa_i}$:
-G.~Lee and B.~Werner, \emph{Proof-irrelevant model of CC with predicative induction and judgmental equality}, 2011; A.~Timany and M.~Sozeau, \emph{Cumulative inductive types in
-Coq}, 2018.
+see \cite{LeeWerner11,TimanySozeau18}.
 \end{remark}
+\paragraph{Sources.} The theory of Rocq is documented in its reference manual \cite{RocqManual}. It extends the calculus of constructions \cite{CoquandHuet88} by inductive definitions \cite{PaulinMohring93} and cumulative universes \cite{TimanySozeau18}.
+
+\bibliographystyle{plain}
+\bibliography{references}
 \end{document}

@@ -60,10 +60,11 @@ fi
 
 status=0
 for m in nbgt_tutorial base_tutorial mktd1_tutorial mktd2_tutorial mktd3_tutorial obt_tutorial compiler_tutorial; do
-  (cd "${T}" && for pass in 1 2; do
+  (cd "${T}" && for pass in 1 2 3 4; do
      timeout 100 pdflatex -interaction=nonstopmode -halt-on-error "${m}.tex" > "${m}.build.log" 2>&1 || exit 1
+     [ "${pass}" != 1 ] || BIBINPUTS="${REPO}/docs/reference:" timeout 100 bibtex "${m}" > "${m}.build.log" 2>&1 || exit 1
    done) && echo "built docs/explain/tutorials/${m}.pdf ($(pdfinfo "${T}/${m}.pdf" 2>/dev/null | sed -n 's/^Pages: *//p') pages)" \
         || { echo "FAILED ${m}: see docs/explain/tutorials/${m}.build.log"; status=1; }
-  rm -f "${T}/${m}.aux" "${T}/${m}.out" "${T}/${m}.toc"
+  rm -f "${T}/${m}.aux" "${T}/${m}.out" "${T}/${m}.toc" "${T}/${m}.bbl" "${T}/${m}.blg"
 done
 exit "${status}"

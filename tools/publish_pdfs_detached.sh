@@ -133,7 +133,7 @@ push_site() {
 # The papers come first and are pushed before the other documents are built; inside the papers,
 # tools/build_models.sh --papers goes on after a paper that does not build and leaves the last
 # published PDF of that paper in place.
-if changed papers set_theory_prover docs/explain/papers tools/build_models.sh tools/papers_index.py tools/math_entries.py tools/site_sections.py; then
+if changed papers set_theory_prover docs/explain/papers docs/reference/references.bib tools/build_models.sh tools/papers_index.py tools/math_entries.py tools/site_sections.py; then
   status "RUNNING build papers (set_theory_prover ${S_SHA})"
   timeout 900 bash "${P}/set_theory_prover/tools/build_models.sh" --papers --publish; rc=$?
   case "${rc}" in
@@ -156,7 +156,7 @@ if changed formalised set_theory_prover docs/reference/formalised.tsv docs/refer
   BUILT="${BUILT} formalised@${S_SHA}"
 fi
 
-if changed models set_theory_prover docs/reference/syntaxes docs/reference/rules docs/reference/models tools/build_models.sh; then
+if changed models set_theory_prover docs/reference/syntaxes docs/reference/rules docs/reference/models docs/reference/references.bib tools/build_models.sh; then
   status "RUNNING build syntax, rule and model articles (set_theory_prover ${S_SHA})"
   timeout 300 bash "${P}/set_theory_prover/tools/build_models.sh" --publish || finish "FAIL build syntax, rule and model articles" 1
   BUILT="${BUILT} models@${S_SHA}"; NEW_STAMPS+=("models ${S_SHA}")
@@ -165,7 +165,7 @@ fi
 # [WHY] The tutorials are published on the site (tutorials/). They are
 # typeset from the outputs captured by tools/build_tutorials.sh (docs/explain/tutorials/out_*.tex,
 # committed); this lane does not run Poly/ML.
-if changed tutorials set_theory_prover docs/explain/tutorials examples/tutorial tools/build_tutorials.sh; then
+if changed tutorials set_theory_prover docs/explain/tutorials docs/reference/references.bib examples/tutorial tools/build_tutorials.sh; then
   status "RUNNING build tutorials (set_theory_prover ${S_SHA})"
   timeout 300 bash "${P}/set_theory_prover/tools/build_tutorials.sh" --no-run || finish "FAIL build tutorials" 1
   mkdir -p "${SITE}/tutorials"

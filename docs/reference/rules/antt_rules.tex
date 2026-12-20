@@ -32,8 +32,8 @@ The rules of AnTT, the type theory of Anthropic's proof assistant AnTT: a predic
 written after the description of the theory in the repository of AnTT,
 \href{https://github.com/anthropics/rattle/blob/main/antt/docs/kernel/theory.md}{antt/docs/kernel/theory.md} and
 \href{https://github.com/anthropics/rattle/blob/main/antt/docs/kernel/theory-universe.md}{theory-universe.md} (Apache License 2.0); a
-name in brackets, as [H2], is a row of their tables. That description in turn follows the doctoral thesis of Jonathan Sterling,
-\emph{First Steps in Synthetic Tait Computability} (Carnegie Mellon University, 2021). The theory file
+name in brackets, as [H2], is a row of their tables. That description in turn follows the doctoral thesis of Jonathan Sterling
+\cite{Sterling21}. The theory file
 \sitelink{generated/AnTT.obt}{\code{program/obt/antt.obt}} states the rules with the names given here. It is a part of AnTT: the last
 section says what is left out. The project has no kernel for AnTT, and Anthropic has not checked this article.
 \end{abstract}
@@ -171,4 +171,8 @@ prove that \code{ua} itself is an equivalence.
 \item Level parameters are ordinary variables here, and $\max(k,l)$ and $\max(l,k)$ are not the same; in AnTT they are [T5].
 \item Sealed definitions and the proposition symbols that control their unfolding [$\Delta6$, $\Delta7$].
 \end{itemize}
+\paragraph{Sources.} Cartesian cubical type theory and its models are described in \cite{Angiuli21}.
+
+\bibliographystyle{plain}
+\bibliography{references}
 \end{document}

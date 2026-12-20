@@ -49,25 +49,12 @@ fi
 # the .tex files, so it cannot go stale. The .tex files read it as \modelcommit and \modeldate.
 COMMIT="$(git -C "$ROOT" rev-parse --short HEAD)"
 CDATE="$(git -C "$ROOT" log -1 --format=%cs HEAD)"
-if [ -n "$(git -C "$ROOT" status --porcelain -- docs/reference/syntaxes docs/reference/rules docs/reference/models docs/explain/papers program)" ]; then COMMIT="$COMMIT+"; fi
+if [ -n "$(git -C "$ROOT" status --porcelain -- docs/reference/references.bib docs/reference/syntaxes docs/reference/rules docs/reference/models docs/explain/papers program)" ]; then COMMIT="$COMMIT+"; fi
 
-build_dir() {
-  local dir="$1"; shift
-  echo "== LaTeX: $dir"
-  cd "$ROOT/$dir"
-  for m in "$@"; do
-    for _ in 1 2; do
-      timeout 100 pdflatex -interaction=nonstopmode -halt-on-error -jobname="$m" \
-        "\\def\\modelcommit{$COMMIT}\\def\\modeldate{$CDATE}\\input{$m.tex}" >/dev/null \
-        || { tail -30 "$m.log"; exit 1; }
-    done
-    echo "built $dir/$m.pdf"
-  done
-  rm -f ./*.aux ./*.log ./*.out
-}
-
-# One paper: the first pass collects the citations for BibTeX, the other three settle the list and the numbers.
-build_paper() {
+# The sources that the documents cite: docs/reference/references.bib.
+export BIBINPUTS="$ROOT/docs/reference:${BIBINPUTS:-}"
+# One document: the first pass collects the citations for BibTeX, the other three settle the list and the numbers.
+build_pdf() {
   local pass
   for pass in 1 2 3 4; do
     timeout 100 pdflatex -interaction=nonstopmode -halt-on-error -jobname="$1" \
@@ -75,17 +62,28 @@ build_paper() {
     [ "$pass" != 1 ] || timeout 100 bibtex "$1" >>"$1.log" || return 1
   done
 }
+build_dir() {
+  local dir="$1" m; shift
+  echo "== LaTeX: $dir"
+  cd "$ROOT/$dir"
+  for m in "$@"; do
+    build_pdf "$m" || { tail -30 "$m.log"; exit 1; }
+    echo "built $dir/$m.pdf"
+  done
+  rm -f ./*.aux ./*.log ./*.out ./*.bbl ./*.blg
+}
+
 # A paper is docs/explain/papers/<part>/<name>.tex (the parts: tools/site_sections.py); common.tex and the
 # other shared files stay in docs/explain/papers, which TEXINPUTS adds to the search path.
 build_papers() {
   local dir m failed=""
-  export TEXINPUTS="$ROOT/docs/explain/papers:${TEXINPUTS:-}" BIBINPUTS="$ROOT/docs/explain/papers:${BIBINPUTS:-}"
+  export TEXINPUTS="$ROOT/docs/explain/papers:${TEXINPUTS:-}"
   for dir in "$ROOT"/docs/explain/papers/*/; do
     cd "$dir"; dir="docs/explain/papers/$(basename "$dir")"
     echo "== LaTeX: $dir"
     for m in $(grep -ls '^\\documentclass' ./*.tex | sed 's|^\./||; s|\.tex$||' | sort); do
       rm -f "$m.pdf"
-      if build_paper "$m"; then echo "built $dir/$m.pdf"
+      if build_pdf "$m"; then echo "built $dir/$m.pdf"
       else echo "FAILED $dir/$m.tex"; tail -25 "$m.log"; rm -f "$m.pdf"; failed="$failed $dir/$m"; fi
     done
     rm -f ./*.aux ./*.log ./*.out ./*.toc ./*.bbl ./*.blg
