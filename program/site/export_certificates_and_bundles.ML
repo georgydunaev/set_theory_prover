@@ -76,7 +76,6 @@ val ordered_unfolded_modules : string list = with_library_parts [
   "experiments/nat_prover.ML",
   "mktd3/library/verified_theorems.ML",
   "mktd2/mktd2_classification.ML",
-  "mktd3/library/ordinal_theorems.ML",
   "mktd3/library/peano_inductive_recursion.ML",
   "experiments/unification.ML",
   "experiments/subsumption.ML",
@@ -260,12 +259,11 @@ fun render_unfolded_sml_bundle () : string =
       "      val natCount = List.length natResults\n" ^
       "      val (thmPassed, thmCount) = VerifiedTheorems.countVerified ()\n" ^
       "      val _ = if thmPassed = thmCount then () else raise Fail (\"VerifiedTheorems failed: \" ^ Int.toString thmPassed ^ \"/\" ^ Int.toString thmCount)\n" ^
-      "      val (ordPassed, ordTotal, _) = OrdinalTheorems.runVerification ()\n" ^
       "      val _ = PeanoInductiveRecursion.runVerification ()\n" ^
       "      val (bridgePassed, bridgeTotal, bridgeOk) = VariantBridge.verifyAllBridgedTheorems ()\n" ^
       "      val _ = if bridgeOk then () else raise Fail \"VariantBridge verification failed\"\n" ^
       "    in\n" ^
-      ("      print (\"[ObeliskMonolithicMain] Verified \" ^ Int.toString natCount ^ \" NatProver theorems, \" ^ Int.toString thmPassed ^ \"/\" ^ Int.toString thmCount ^ \" kernel theorems, \" ^ Int.toString ordPassed ^ \"/\" ^ Int.toString ordTotal ^ \" ordinal theorems and \" ^ Int.toString bridgePassed ^ \"/\" ^ Int.toString bridgeTotal ^ \" " ^ nameMKTD1 ^ "/" ^ nameMKTD3 ^ " bridged theorems.\\n\")\n") ^
+      ("      print (\"[ObeliskMonolithicMain] Verified \" ^ Int.toString natCount ^ \" NatProver theorems, \" ^ Int.toString thmPassed ^ \"/\" ^ Int.toString thmCount ^ \" kernel theorems and \" ^ Int.toString bridgePassed ^ \"/\" ^ Int.toString bridgeTotal ^ \" " ^ nameMKTD1 ^ "/" ^ nameMKTD3 ^ " bridged theorems.\\n\")\n") ^
       "    end\n" ^
       "end;\n\n" ^
       "val _ = ObeliskMonolithicMain.runVerification ();\n" ^

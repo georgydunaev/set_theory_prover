@@ -6,7 +6,7 @@
                                                 # docs/generated/MKTD3_PROOF_REPETITIONS.txt
   python3 tools/repetitions.py --obt FILE.obt   # docs/generated/<FILE>_OBT_REPETITIONS.txt
   python3 tools/repetitions.py --sources        # docs/generated/MKTD3_FACT_SOURCES.txt: the facts of
-                                                # ordinal_theorems.ML and nbg/*.ML with their .mktd3 counterparts
+                                                # nbg/*.ML with their .mktd3 counterparts
   python3 tools/repetitions.py --mktd1          # docs/generated/MKTD1_PROOF_REPETITIONS.txt, from the state
                                                 # of tools/heap_debug.sh if current, else from the sources
                                                 # (minutes: run detached)
@@ -38,7 +38,7 @@ NBG_MODULES = [
     "shared/libs/repetitions.ML",
     "mktd3/theories/nbg_repetitions.ML",
 ]
-SOURCES_MODULES = ["mktd3/library/ordinal_theorems.ML", "shared/libs/repetitions.ML",
+SOURCES_MODULES = ["shared/libs/repetitions.ML",
                    "mktd3/theories/nbg_repetitions.ML", "mktd3/theories/fact_sources.ML"]
 MKTD1_MODULES = ["shared/libs/repetitions.ML", "mktd1/site/mktd1_proof_repetitions.ML"]
 OBT_MODULES = ["obt/obt_checker.ML", "shared/libs/repetitions.ML", "obt/obt_repetitions.ML"]

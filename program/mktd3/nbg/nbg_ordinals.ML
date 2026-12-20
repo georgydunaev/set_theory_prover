@@ -803,8 +803,7 @@ struct
   (* 3.1 Ordinal Strict Trichotomy Theorem:
      forall alpha:Class. forall beta:Class.
        isOrdinal(alpha) -> isOrdinal(beta) -> (alpha in beta \/ (alpha = beta \/ beta in alpha))
-     Note: Defined above as proofOrdinalTrichotomy via registered axiom pst_ordinal_trichotomy
-     (also matching ordinal_theorems.ML:84 pst_ord_trichotomy_from_o8_o9_o6).
+     Note: Defined above as proofOrdinalTrichotomy via registered axiom pst_ordinal_trichotomy.
   *)
 
   (* 3.2 Morse-Kelley Class Ord is Transitive:

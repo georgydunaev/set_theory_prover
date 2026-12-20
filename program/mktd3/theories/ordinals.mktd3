@@ -171,6 +171,27 @@ term theorem thm_inter_of_two_ordinals :
                           (thm_subset_member B b (thm_trans_member_subset b B (fst ob) (snd k)) z hz)))))))),
              (fn (B : Class) (k : (In B (BinInter a b))) => ((snd oa) B (fst k)))))));
 
+term theorem thm_union_of_two_ordinals :
+  (Pi (a b : Class) (_ : (Ord a)) (_ : (Ord b)) -> (Ord (BinUnion a b)))
+  := (fn (a b : Class) (oa : (Ord a)) (ob : (Ord b)) =>
+       (typed (Ord (BinUnion a b))
+         (typed (And (Trans (BinUnion a b)) (Pi (B : Class) (_ : (In B (BinUnion a b))) -> (Trans B)))
+           ((typed (Trans (BinUnion a b))
+              (fn (B : Class) (k : (In B (BinUnion a b))) =>
+                (typed (Subset B (BinUnion a b))
+                  (fn (z : Class) (hz : (In z B)) =>
+                    (or_elim (In B a) (In B b) ((fst (def_binary_union a b B)) k) (In z (BinUnion a b))
+                      (fn (l : (In B a)) =>
+                        (thm_subset_member a (BinUnion a b) (thm_union_subset_left a b) z
+                          (thm_subset_member B a (thm_trans_member_subset a B (fst oa) l) z hz)))
+                      (fn (r : (In B b)) =>
+                        (thm_subset_member b (BinUnion a b) (thm_union_subset_right a b) z
+                          (thm_subset_member B b (thm_trans_member_subset b B (fst ob) r) z hz)))))))),
+             (fn (B : Class) (k : (In B (BinUnion a b))) =>
+               (or_elim (In B a) (In B b) ((fst (def_binary_union a b B)) k) (Trans B)
+                 (fn (l : (In B a)) => ((snd oa) B l))
+                 (fn (r : (In B b)) => ((snd ob) B r))))))));
+
 term theorem thm_ordinal_member_reaches :
   (Pi (u x v : Class) (_ : (Ord u)) (_ : (In x u)) (_ : (Or (Id Class x v) (In v x))) -> (In v u))
   := (fn (u x v : Class) (ou : (Ord u)) (hx : (In x u)) (c : (Or (Id Class x v) (In v x))) =>
@@ -223,6 +244,13 @@ term theorem thm_ordinal_subset_is_less_or_equal :
            (or_elim (Id Class a b) (In b a) c2 (Or (In a b) (Id Class a b)) (fn (c3 : (Id Class a b)) => (or_inr (In a b) (Id Class a b) c3)) (fn (c4 : (In b a)) =>
                (false_elim (Or (In a b) (Id Class a b))
                  (thm_no_class_in_itself b (thm_subset_member a b s b c4))))))));
+
+term theorem thm_ordinal_subset_then_member :
+  (Pi (a b c : Class) (_ : (In a On)) (_ : (In c On)) (_ : (Subset a b)) (_ : (In b c)) -> (In a c))
+  := (fn (a b c : Class) (ha : (In a On)) (hc : (In c On)) (s : (Subset a b)) (h : (In b c)) =>
+       (or_elim (In a b) (Id Class a b) (thm_ordinal_subset_is_less_or_equal a b ha (thm_ordinal_member_in_on c b (snd hc) h) s) (In a c)
+         (fn (l : (In a b)) => (thm_subset_member b c (thm_trans_member_subset c b (fst (snd hc)) h) a l))
+         (fn (e : (Id Class a b)) => (transport Class (fn (w : Class) => (In w c)) b a (eq_sym a b e) h))));
 
 term theorem thm_ordinals_comparable_by_inclusion :
   (Pi (a b : Class) (_ : (In a On)) (_ : (In b On)) -> (Or (Subset a b) (In b a)))

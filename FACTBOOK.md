@@ -582,8 +582,7 @@ Trusted:
 - the context `ctx` the check runs in. For the library this is
   `VerifiedTheorems.globalTheoremContext` (`program/mktd3/library/library_base.ML`); every postulate in
   it is an assumption. Some modules check against an extended context, and their results are
-  relative to the extra postulates too: `ordinalContext` (`program/mktd3/library/ordinal_theorems.ML`, adds
-  `pst_reg_irreflexive`, `pst_ord_inter` and other ordinal postulates), `demoContext`
+  relative to the extra postulates too: `demoContext`
   (`program/mktd3/library/demo_types.ML`), `crossCheckContext` (`program/mktd3/nbg/nbg_kernel_bridge.ML`).
 
 **Both systems** trust the compiler and runtime: Poly/ML and its SML Basis Library.

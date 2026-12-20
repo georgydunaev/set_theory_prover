@@ -20,8 +20,8 @@ no set $R$ such that for all $x$, $x\in R$ iff $x$ is a set and $x\notin x$. The
 that takes such an $R$ and returns an element of \emph{False}. It uses neither excluded middle nor the
 rule $\neg\neg\varphi\to\varphi$. Cantor: \libthm{MKTD3}{thm_cantor_no_surjection_power} is the diagonal step, and it holds for a class too. That a subclass of a set is a set is an axiom here.
 
-Burali-Forti is \raw{thm_o12_burali_forti}: \raw{thm_o11_on_ord_class} says that the class of ordinals
-satisfies the definition of an ordinal, and \raw{thm_o6_ord_irreflexive} says that no ordinal that is a set
+Burali-Forti is \libthm{MKTD3}{thm_ordinals_proper}: \libthm{MKTD3}{thm_ordinals_is_ordinal} says that the class of ordinals
+satisfies the definition of an ordinal, and \libthm{MKTD3}{thm_no_class_in_itself} says that no class
 is an element of itself. Besides the induction on $\omega$ for classes, there is the induction on the type of natural numbers
 (\libthm{MKTD3}{thm_mathematical_induction}), whose statement quantifies over predicates and not over
 classes, and whose proof is the recursor of the type.

@@ -54,7 +54,6 @@ ROLES = {
     "mktd3/library/library_base.ML": ("library", "MKTD3 constants, postulate context, proof combinators and proof search"),
     "mktd3/library/verified_theorems.ML": ("library", "reads the MKTD3 records from mktd3/theories/library.mktd3"),
     "mktd3/library/demo_types.ML": ("library", "MKTD3 demonstration statements as types (gate step m2)"),
-    "mktd3/library/ordinal_theorems.ML": ("library", "MKTD3 ordinal theorems (own ordinalContext with extra axioms)"),
     "mktd3/nbg/nbg_set_algebra.ML": ("library", "NBGCompiler library: set and class algebra"),
     "mktd3/nbg/nbg_relational_algebra.ML": ("library", "NBGCompiler library: relations, pair operations"),
     "mktd3/nbg/nbg_functions.ML": ("library", "NBGCompiler library: functions and injections"),

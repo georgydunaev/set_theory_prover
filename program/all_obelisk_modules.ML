@@ -27,7 +27,6 @@ local
     "experiments/nat_prover.ML",
     "mktd3/library/verified_theorems.ML",
     "mktd2/mktd2_classification.ML",
-    "mktd3/library/ordinal_theorems.ML",
     "mktd3/library/peano_inductive_recursion.ML",
     "experiments/unification.ML",
     "experiments/subsumption.ML",

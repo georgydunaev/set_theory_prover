@@ -9,7 +9,7 @@
 
 ## 1. Foundational Definitions & Two Valid Settings
 
-Following `program/mktd1/library/foundations.ML`, `generated/theory_db.json`, and `program/mktd3/library/ordinal_theorems.ML`, every concept below is explicitly mapped to its index semantic ID:
+Following `program/mktd1/library/foundations.ML`, `generated/theory_db.json`, and `program/mktd3/theories/ordinals.mktd3`, every concept below is explicitly mapped to its index semantic ID:
 
 1. **Subclass Relation (`def_subclass`):**
    $$A \subseteq B \iff \forall z.\;(z \in A \implies z \in B)$$
@@ -20,14 +20,14 @@ Following `program/mktd1/library/foundations.ML`, `generated/theory_db.json`, an
    $$\operatorname{Trans}(A) \iff \forall B.\;(B \in A \implies B \subseteq A) \iff \forall x, y.\;(x \in y \land y \in A \implies x \in A)$$
 
 3. **Two Ordinal Definitions Across the Codebase (`def_ordinal_class` vs. Book `150_ordinals.tex`):**
-   - **Route A — Index Short Definition (`def_ordinal_class`, used in `program/mktd3/library/ordinal_theorems.ML`):**
+   - **Route A — Index Short Definition (`def_ordinal_class`, used in `program/mktd3/theories/ordinals.mktd3`):**
      A class $A : \mathrm{Class}$ (whether a set or a proper class) is an ordinal class if $A$ is transitive and every element of $A$ is transitive:
      $$\operatorname{Ord}(A) \iff \operatorname{Trans}(A) \land \forall B.\;(B \in A \implies \operatorname{Trans}(B)).$$
      Under **Class Regularity** (`axm_regularity`), this two-clause condition implies strict $\in$-well-ordering and element linearity (`lem_ord_elem_linearity`, proved below before `thm_o9_ord_ssub_in`).
    - **Route B — Book General Well-Ordered Definition (`150_ordinals.tex`):**
      The book's general ordinal definition explicitly includes strict $\in$-well-ordering (and therefore linearity on members) inside the definition of an ordinal class. In Route B, the proper-transitive-subclass lemma (`thm_o9_ord_ssub_in`) uses the local linearity built into the ordinal hypothesis without importing Regularity or a future comparison theorem (`thm_o10_ord_trichotomy`), and comparing $\alpha \cap \beta$ via `thm_o9_ord_ssub_in` then yields trichotomy (`thm_o10_ord_trichotomy`) non-circularly.
    - **Set-Ordinal Predicate vs. Class-Ordinal Predicate:**
-     In `docs/axioms/ordinals.md`, $\operatorname{Ord}_{\mathrm{set}}(\alpha)$ restricts attention to **set ordinals** ($\alpha \in \mathrm{On}$), whereas `def_ordinal_class` and `program/mktd3/library/ordinal_theorems.ML` apply $\operatorname{Ord}(A)$ to arbitrary classes $A : \mathrm{Class}$ (so both $\operatorname{Ord}(\alpha)$ for $\alpha \in \mathrm{On}$ and $\operatorname{Ord}(\mathrm{On})$ hold). Below, every theorem explicitly states whether its quantifiers range over arbitrary ordinal classes (`Ord(A)`) or set ordinals (`isSet(a) /\ Ord(a)`).
+     In `docs/axioms/ordinals.md`, $\operatorname{Ord}_{\mathrm{set}}(\alpha)$ restricts attention to **set ordinals** ($\alpha \in \mathrm{On}$), whereas `def_ordinal_class` and `program/mktd3/theories/ordinals.mktd3` apply $\operatorname{Ord}(A)$ to arbitrary classes $A : \mathrm{Class}$ (so both $\operatorname{Ord}(\alpha)$ for $\alpha \in \mathrm{On}$ and $\operatorname{Ord}(\mathrm{On})$ hold). Below, every theorem explicitly states whether its quantifiers range over arbitrary ordinal classes (`Ord(A)`) or set ordinals (`isSet(a) /\ Ord(a)`).
 
 4. **Class of All Set Ordinals $\mathrm{On}$ (`def_class_of_ordinals`):**
    $$\mathrm{On} = \{x \mid \operatorname{isSet}(x) \land \operatorname{Ord}(x)\}$$
@@ -188,7 +188,7 @@ Following `program/mktd1/library/foundations.ML`, `generated/theory_db.json`, an
 
 ### Theorem O9: Strict Subclass Between Ordinal Classes Implies Membership (`thm_o9_ord_ssub_in`)
 - **Dependencies:** `axm_regularity` (class-foundedness form), `thm_o5_ord_heredity`, and **`lem_ord_elem_linearity`**. **Does NOT depend on `thm_o10_ord_trichotomy`.**
-- **Domain:** Arbitrary ordinal classes $\alpha, \beta : \mathrm{Class}$ (valid both when $\alpha, \beta$ are set ordinals and when $\beta$ is a proper ordinal class such as $\mathrm{On}$; tested separately as `thm_o9_set_instance` and `thm_o9_proper_on_instance` in `program/mktd3/library/ordinal_theorems.ML`).
+- **Domain:** Arbitrary ordinal classes $\alpha, \beta : \mathrm{Class}$ (valid both when $\alpha, \beta$ are set ordinals and when $\beta$ is a proper ordinal class such as $\mathrm{On}$; tested separately as `thm_o9_set_instance` and `thm_o9_proper_on_instance` in `program/mktd3/theories/ordinals.mktd3`).
 - **Statement:**
   $$\vdash \forall \alpha, \beta : \mathrm{Class}.\;\bigl(\operatorname{Ord}(\alpha) \land \operatorname{Ord}(\beta) \land \alpha \subsetneq \beta \implies \alpha \in \beta\bigr).$$
 - **Proof:**
@@ -206,7 +206,7 @@ Following `program/mktd1/library/foundations.ML`, `generated/theory_db.json`, an
   6. By Extensionality (`thm_extensionality`), $\gamma = \alpha$.
   7. Since $\gamma \in \beta$, substituting $\gamma = \alpha$ yields $\alpha \in \beta$ (which also entails $\operatorname{isSet}(\alpha)$). $\blacksquare$
 
-#### Explicit Specializations Verified in `program/mktd3/library/ordinal_theorems.ML`:
+#### Two instances:
 - **Set-Ordinal Instance (`thm_o9_set_instance`):**
   $$\forall \alpha, \beta : \mathrm{Class}.\;\bigl(\operatorname{isSet}(\alpha) \land \operatorname{isSet}(\beta) \land \operatorname{Ord}(\alpha) \land \operatorname{Ord}(\beta) \land \alpha \subsetneq \beta \implies \alpha \in \beta\bigr).$$
 - **Proper Ordinal-Class Instance (`thm_o9_proper_on_instance`, $\beta = \mathrm{On}$):**
@@ -259,24 +259,20 @@ Following `program/mktd1/library/foundations.ML`, `generated/theory_db.json`, an
 
 ---
 
-## 3. Poly/ML Typed Verification Mapping
+## 3. The theorems of the MKTD3 library
 
-Every theorem and auxiliary lemma above corresponds to a typed record verified in [`program/mktd3/library/ordinal_theorems.ML`](../program/mktd3/library/ordinal_theorems.ML) and tested in [`tests/test_ordinal_theorems.py`](../tests/test_ordinal_theorems.py):
+The library ([`program/mktd3/theories/ordinals.mktd3`](../program/mktd3/theories/ordinals.mktd3) and the files it uses) states these facts under other names; its proofs
+are its own and do not follow the steps above.
 
-| SML Record Name | Domain & Hypotheses | Upstream Proof Dependencies (Acyclic DAG) |
-| :--- | :--- | :--- |
-| `thm_o1_empty_trans` | $\emptyset : \mathrm{Class}$ | `pst_empty_no_elements`, `false_elim` |
-| `thm_o2_empty_ord` | $\emptyset : \mathrm{Class}$ | `thm_o1_empty_trans`, `pst_empty_no_elements` |
-| `thm_o3_succ_trans` | $\alpha : \mathrm{Class}$, $\operatorname{Trans}(\alpha)$ | Successor membership, transitivity and equality transport |
-| `thm_o4_succ_ord` | $\alpha : \mathrm{Class}$, $\operatorname{isSet}(\alpha) \land \operatorname{Ord}(\alpha)$ | `pst_ord_succ_ord` (uses `thm_o3_succ_trans` + singleton sethood) |
-| `thm_o5_ord_heredity` | $\alpha, \beta : \mathrm{Class}$, $\operatorname{Ord}(\alpha) \land \beta \in \alpha$ | Ordinal, transitivity and subclass definitions |
-| `thm_o6_ord_irreflexive` | $\alpha : \mathrm{Class}$, $\operatorname{isSet}(\alpha)$ | `pst_reg_irreflexive` (`axm_regularity` on $\{\alpha\}$) |
-| `thm_o7_ord_asymmetric` | $\alpha, \beta : \mathrm{Class}$, $\alpha \in \beta$ | `pst_reg_asymmetric` (`axm_regularity` on $\{\alpha, \beta\}$) |
-| `thm_o8_ord_inter` | $\alpha, \beta : \mathrm{Class}$, $\operatorname{Ord}(\alpha) \land \operatorname{Ord}(\beta)$ | `pst_ord_inter` (`def_ordinal_class`) |
-| `lem_ord_elem_linearity` | $x, y : \mathrm{Class}$, $\operatorname{isSet}(x) \land \operatorname{isSet}(y) \land \operatorname{Ord}(x) \land \operatorname{Ord}(y)$ | `pst_class_reg_elem_linearity` applied to `thm_o5_ord_heredity` and `thm_o6_ord_irreflexive` |
-| `thm_o9_ord_ssub_in` | $\alpha, \beta : \mathrm{Class}$, $\operatorname{Ord}(\alpha) \land \operatorname{Ord}(\beta) \land \alpha \subsetneq \beta$ | `pst_ord_ssub_in_from_l1` applied to `thm_o5_ord_heredity` and `lem_ord_elem_linearity` |
-| `thm_o9_set_instance` | Set ordinals $\alpha, \beta$ ($\operatorname{isSet}(\alpha) \land \operatorname{isSet}(\beta)$) | Specialization of `thm_o9_ord_ssub_in` |
-| `thm_o9_proper_on_instance` | Class $\alpha$ with $\operatorname{Ord}(\alpha) \land \alpha \subsetneq \mathrm{On}$ | Specialization of `thm_o9_ord_ssub_in` at $\beta := \mathrm{On}$ (`thm_o11_on_ord_class`) |
-| `thm_o10_ord_trichotomy` | Set ordinals $\alpha, \beta$ ($\operatorname{isSet}(\alpha) \land \operatorname{isSet}(\beta) \land \operatorname{Ord}(\alpha) \land \operatorname{Ord}(\beta)$) | `pst_ord_trichotomy_from_o8_o9_o6` applied to `thm_o8_ord_inter`, `thm_o9_ord_ssub_in`, and `thm_o6_ord_irreflexive` |
-| `thm_o11_on_ord_class` | Proper class $\mathrm{On}$ (`def_class_of_ordinals`) | `thm_o5_ord_heredity`, sethood and membership in On |
-| `thm_o12_burali_forti` | Proper class $\mathrm{On}$ (no index entry) | `thm_o11_on_ord_class`, `thm_o6_ord_irreflexive` and membership in On |
+| Here | In the library |
+| :--- | :--- |
+| `thm_o1_empty_trans`, `thm_o2_empty_ord` | `thm_empty_limit_ordinal` (its first component) |
+| `thm_o4_succ_ord` | `thm_successor_is_ordinal` |
+| `thm_o5_ord_heredity` | `thm_member_of_ordinal` |
+| `thm_o6_ord_irreflexive` | `thm_no_class_in_itself`, for every class |
+| `thm_o7_ord_asymmetric` | `thm_no_two_cycle` |
+| `thm_o8_ord_inter` | `thm_inter_of_two_ordinals` |
+| `thm_o9_ord_ssub_in` | `thm_strict_subclass_of_ordinal_is_member` |
+| `lem_ord_elem_linearity`, `thm_o10_ord_trichotomy` | `thm_ordinal_trichotomy` |
+| `thm_o11_on_ord_class` | `thm_ordinals_is_ordinal` |
+| `thm_o12_burali_forti` | `thm_ordinals_proper` |

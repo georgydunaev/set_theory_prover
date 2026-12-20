@@ -361,41 +361,43 @@ term theorem thm_transfinite_recursion_unique :
                  (fst (thm_class_map_pair H On V x y (fst hh) h))))))));
 
 subsection "Steps that universes are closed under";
-# G takes the functions inside a universe that has the parameter p to members of the universe.
-abbrevFm universe_step (G : (Pi (_ : Class) -> Class)) (p : Class) :=
-  (Pi (U b f : Class) (_ : (Universe U)) (_ : (In p U)) (_ : (In b U)) (_ : (ClassMap f b U)) (_ : (In f U)) -> (In (G f) U));
+# G takes the functions with values in C inside a universe that has the parameter p to members of the
+# universe in C.
+abbrevFm universe_step (C : Class) (G : (Pi (_ : Class) -> Class)) (p : Class) :=
+  (Pi (U b f : Class) (_ : (Universe U)) (_ : (In p U)) (_ : (In b U)) (_ : (ClassMap f b (BinInter U C))) (_ : (In f U)) -> (In (G f) (BinInter U C)));
 
 term theorem thm_universe_bounds_step :
-  (Pi (G : (Pi (_ : Class) -> Class)) (p a U : Class) (_ : (universe_step G p)) (_ : (Universe U)) (_ : (In p U)) (_ : (Subset a U)) -> (step_bound G a U))
-  := (fn (G : (Pi (_ : Class) -> Class)) (p a U : Class) (H : (universe_step G p)) (uu : (Universe U)) (hp : (In p U)) (ha : (Subset a U)) =>
-       ((thm_universe_set U uu),
-         (fn (b f : Class) (hb : (In b a)) (m : (ClassMap f b U)) (sf : (Set f)) =>
+  (Pi (C : Class) (G : (Pi (_ : Class) -> Class)) (p a U : Class) (_ : (universe_step C G p)) (_ : (Universe U)) (_ : (In p U)) (_ : (Subset a U)) -> (step_bound G a (BinInter U C)))
+  := (fn (C : Class) (G : (Pi (_ : Class) -> Class)) (p a U : Class) (H : (universe_step C G p)) (uu : (Universe U)) (hp : (In p U)) (ha : (Subset a U)) =>
+       ((thm_inter_set_left U C (thm_universe_set U uu)),
+         (fn (b f : Class) (hb : (In b a)) (m : (ClassMap f b (BinInter U C))) (sf : (Set f)) =>
            (H U b f uu hp (thm_subset_member a U ha b hb) m
-             (thm_universe_map_is_member U b f (thm_universe_preuniverse U uu) (thm_subset_member a U ha b hb) m)))));
+             (thm_universe_map_is_member U b f (thm_universe_preuniverse U uu) (thm_subset_member a U ha b hb)
+               (thm_class_map_weaken f b (BinInter U C) U m (thm_inter_subset_left U C)))))));
 
 term theorem thm_universe_step_bounded :
-  (Pi (G : (Pi (_ : Class) -> Class)) (p : Class) (_ : (Set p)) (_ : (universe_step G p)) -> (bounded_step G))
-  := (fn (G : (Pi (_ : Class) -> Class)) (p : Class) (sp : (Set p)) (H : (universe_step G p)) (a : Class) (ha : (In a On)) =>
+  (Pi (C : Class) (G : (Pi (_ : Class) -> Class)) (p : Class) (_ : (Set p)) (_ : (universe_step C G p)) -> (bounded_step G))
+  := (fn (C : Class) (G : (Pi (_ : Class) -> Class)) (p : Class) (sp : (Set p)) (H : (universe_step C G p)) (a : Class) (ha : (In a On)) =>
        (thm_sets_in_common_universe a p (fst ha) sp (Exists Class (fn (M : Class) => (step_bound G a M)))
          (fn (U : Class) (hU : (And (Universe U) (And (In a U) (In p U)))) =>
-           (ex_intro Class (fn (M : Class) => (step_bound G a M)) U
-             (thm_universe_bounds_step G p a U H (fst hU) (snd (snd hU))
+           (ex_intro Class (fn (M : Class) => (step_bound G a M)) (BinInter U C)
+             (thm_universe_bounds_step C G p a U H (fst hU) (snd (snd hU))
                (thm_trans_member_subset U a (thm_preuniverse_trans U (thm_universe_preuniverse U (fst hU))) (fst (snd hU))))))));
 
 term theorem thm_recursion_value_in_universe :
-  (Pi (G : (Pi (_ : Class) -> Class)) (p a U : Class) (_ : (Set p)) (_ : (universe_step G p)) (_ : (Universe U)) (_ : (In p U)) (_ : (In a On)) (_ : (In a U)) ->
-    (In (ValOf (RecOn G) a) U))
-  := (fn (G : (Pi (_ : Class) -> Class)) (p a U : Class) (sp : (Set p)) (H : (universe_step G p)) (uu : (Universe U)) (hp : (In p U)) (oa : (In a On)) (ha : (In a U)) =>
+  (Pi (C : Class) (G : (Pi (_ : Class) -> Class)) (p a U : Class) (_ : (Set p)) (_ : (universe_step C G p)) (_ : (Universe U)) (_ : (In p U)) (_ : (In a On)) (_ : (In a U)) ->
+    (In (ValOf (RecOn G) a) (BinInter U C)))
+  := (fn (C : Class) (G : (Pi (_ : Class) -> Class)) (p a U : Class) (sp : (Set p)) (H : (universe_step C G p)) (uu : (Universe U)) (hp : (In p U)) (oa : (In a On)) (ha : (In a U)) =>
        ((fst
-          (thm_recursion_below G (SuccOrd a) U (fst (snd (thm_successor_is_ordinal a oa)))
-            (thm_universe_bounds_step G p (SuccOrd a) U H uu hp
+          (thm_recursion_below G (SuccOrd a) (BinInter U C) (fst (snd (thm_successor_is_ordinal a oa)))
+            (thm_universe_bounds_step C G p (SuccOrd a) U H uu hp
               (thm_trans_member_subset U (SuccOrd a) (thm_preuniverse_trans U (thm_universe_preuniverse U uu))
                 (thm_universe_successor_closed U a (thm_universe_preuniverse U uu) ha)))
             a oa (thm_member_of_successor a (fst oa))))
-         (In (ValOf (RecOn G) a) U)
-         (fn (y : Class) (hy : (And (In y U) (In (DOPair a y) (RecOn G)))) =>
-           (transport Class (fn (w : Class) => (In w U)) y (ValOf (RecOn G) a)
+         (In (ValOf (RecOn G) a) (BinInter U C))
+         (fn (y : Class) (hy : (And (In y (BinInter U C)) (In (DOPair a y) (RecOn G)))) =>
+           (transport Class (fn (w : Class) => (In w (BinInter U C))) y (ValOf (RecOn G) a)
              (eq_sym (ValOf (RecOn G) a) y
                (thm_value_of_graph_pair (RecOn G) a y
-                 (thm_class_map_func (RecOn G) On V (thm_recursion_is_function_on_ordinals G (thm_universe_step_bounded G p sp H))) (snd hy)))
+                 (thm_class_map_func (RecOn G) On V (thm_recursion_is_function_on_ordinals G (thm_universe_step_bounded C G p sp H))) (snd hy)))
              (fst hy)))));

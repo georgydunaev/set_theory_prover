@@ -448,7 +448,7 @@ def cmd_list(category: str = "all", as_json: bool = False) -> int:
         # [WHY] no hand-written counts (AGENTS.md section 1): they went stale; the generated
         # report obeliskproofassistant.github.io/generated/theory_db.json has the numbers.
         print("  - program/mktd3/library/verified_theorems.ML : MKTD3 records (Morse-Kelley, Dunaev pairs)")
-        print("  - program/mktd3/library/ordinal_theorems.ML  : ordinal arithmetic theorems")
+        print("  - program/mktd3/theories/ordinal_arithmetic.mktd3 : sum, product and power of ordinals")
         print("  - examples/nbg_verified_programs.mktd3 : surface .mktd3 theorem programs")
         print("  Counts: obeliskproofassistant.github.io/generated/theory_db.json")
     return 0

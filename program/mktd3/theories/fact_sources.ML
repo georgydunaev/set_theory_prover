@@ -1,9 +1,8 @@
 (**
   set_theory_prover/program/mktd3/theories/fact_sources.ML
-  The facts that MKTD3 proves outside its .mktd3 library (#8449): each record of
-  mktd3/library/ordinal_theorems.ML and each proof of mktd3/nbg/nbg_*.ML, with the theorems of the
+  The facts that MKTD3 proves outside its .mktd3 library (#8449): each proof of mktd3/nbg/nbg_*.ML, with the theorems of the
   library (program/mktd3/theories/*.mktd3) that state the same. Run by tools/repetitions.py --sources
-  after the NBG libraries and ordinal_theorems.ML are loaded.
+  after the NBG libraries are loaded.
 
   Two statements are the same when they agree up to the names of bound variables and the order of
   their leading class binders, as written or after DependentEval.eval unfolds the definitions.
@@ -68,9 +67,6 @@ struct
   fun report (path : string) (nbg : (string * string * (unit -> NBGCompiler.Expr)) list) : string list =
     let
       val lib = libraryKeys path
-      val ordinal =
-        List.map (fn (r : LibraryBase.TheoremRecord) => ("ordinal_theorems.ML", #name r, counterparts lib (#statement r)))
-          (OrdinalTheorems.allOrdinalTheorems @ OrdinalTheorems.auxiliaryOrdinalRecords)
       fun nbgRow (file, name, proof) =
         let
           val formula = NBGCompiler.typeCheckWithTheory NBGCompiler.MK_Impredicative [] (proof ())
@@ -85,13 +81,10 @@ struct
       val skipped = List.length nbg - List.length nbgRows
       fun count rs = List.length (List.filter (fn (_, _, f) => not (List.null f)) rs)
     in
-      ("Facts proved outside the .mktd3 library: ordinal_theorems.ML " ^ Int.toString (count ordinal) ^ " of " ^
-         Int.toString (List.length ordinal) ^ " also in the library; nbg/*.ML " ^ Int.toString (count nbgRows) ^ " of " ^
+      ("Facts proved outside the .mktd3 library: nbg/*.ML " ^ Int.toString (count nbgRows) ^ " of " ^
          Int.toString (List.length nbgRows) ^ " also in the library, " ^ Int.toString skipped ^ " without an MKTD3 statement") ::
       "(the same statement: up to the names of bound variables and the order of the leading class binders, as written or with definitions unfolded)" ::
-      "" :: "mktd3/library/ordinal_theorems.ML" :: "" ::
-      List.map row ordinal @
-      ["", "mktd3/nbg/nbg_*.ML", ""] @
+      "" :: "mktd3/nbg/nbg_*.ML" :: "" ::
       List.map row nbgRows
     end
 end;
