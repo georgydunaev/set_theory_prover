@@ -3,7 +3,7 @@ The .mktd1 files of program/mktd1/theories/ and the SML library files they trans
 Budget: the .mktd1 file is not longer than the SML file; for a deleted SML file, its size at the deletion.
 A shared file of general lemmas has no budget of its own; it is counted in the total, with the files citing it.
 
-kuratowski_injectivity.mktd1                3101 of    3235 ( 95%)  within budget
+kuratowski_injectivity.mktd1                3101 of    3235 ( 95%)  within budget (SML file deleted)
 type_conditionals.mktd1                     1414 of    4821 ( 29%)  within budget (SML file deleted)
 universal_class_tightness.mktd1             2068 of    2458 ( 84%)  within budget (SML file deleted)
 unordered_pair_members.mktd1                 763   shared, cited by kuratowski_injectivity.mktd1

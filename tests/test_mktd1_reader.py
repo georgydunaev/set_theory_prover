@@ -27,6 +27,10 @@ FILES = sorted(f for f in os.listdir(THEORIES) if f.endswith(".mktd1"))
 
 # the statements of the deleted SML files, file by file, in the order of the file
 RECORDED = {
+    "kuratowski_injectivity.mktd1": [
+        ("lem_kuratowski_pair_injective",
+         '(forall (a:Class)forall (b:Class)forall (c:Class)forall (d:Class)((((a set) /\\ (b set)) /\\ ((c set) /\\ (d set))) --> ((opairK(a,b)=opairK(c,d)) --> ((a=c) /\\ (b=d)))))'),
+    ],
     "type_conditionals.mktd1": [
         ("thm_simple_conditional_true",
          '(forall (A:Class)forall (B:Class)([| IF T THEN A ELSE B FI |]=A))'),

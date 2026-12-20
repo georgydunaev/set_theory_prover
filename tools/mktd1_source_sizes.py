@@ -20,7 +20,8 @@ LIBRARY = os.path.join(ROOT, "program", "mktd1", "library")
 OUT = os.path.join(ROOT, "docs", "generated", "MKTD1_SOURCE_SIZES.txt")
 
 # bytes of the SML library files when they were deleted (approved by the operator on 2026-12-20)
-DELETED_SML = {"type_conditionals": 4821, "unordered_set_pair": 1703, "universal_class_tightness": 2458}
+DELETED_SML = {"type_conditionals": 4821, "unordered_set_pair": 1703, "universal_class_tightness": 2458,
+               "kuratowski_injectivity": 3235}
 
 
 def text(name):
