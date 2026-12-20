@@ -7192,8 +7192,6 @@ val (
   thm_3_62_omega_ordinal,
   thm_3_63_omega_in_on,
   thm_3_64_is_cardinal_def,
-  thm_cardinality_of_universal_class,
-  thm_3_66_on_card_sub_on,
   thm_3_67_v_not_cardinal,
   thm_3_71_transitive_class_induction,
   thm_3_77_dunaev_pr1_sub,
@@ -7925,108 +7923,10 @@ val (
         close_forall_direct vF (close_forall vx th_eq)
       end
 
-    (* 10. def_is_cardinal, thm_ordinals_cardinal (thm_omega_cardinal is proved in
+    (* 10. def_is_cardinal (thm_cardinality_of_universal_class and thm_ordinals_cardinal are
+           proved in mktd1/theories/universal_class_cardinality.mktd1; thm_omega_cardinal in
            mktd1/library/omega_cardinal.ML, loaded after this file) *)
     val th_3_64_iscard = is_cardinal_def_thm ()
-    val (th_card_V,th_3_66_on_card) =
-      let
-        (* Prove |V| = On from def_cardinality, def_card_less,
-           thm_set_less_than_universal_class and def_unary_intersection,
-           then conclude (On cardinal) via ExisR (witness K := V) and def_is_cardinal! *)
-        val eCardV = EInject (CHCard eSets)
-        val th_card_def_V = inst (lo_class eSets) (Thm.CardinalityDef vK va)
-        val fm_SV_body =
-          And (In cta eOn) (EInject (HPLessEq (eSets, cta)))
-        val b_SV = (ClassBound va fm_SV_body)
-        val eSV = CKappa (b_SV)
-        val eInterSV = EInject (CHInter eSV)
-        val eCardRhsV = EInject (CHBinInter (eOn, eInterSV))
-
-        (* Direction 1: (On n Inter(SV)) c= On *)
-        val fm_x_in_rhsV = In ctx eCardRhsV
-        val c_in_rhsV = ctx1 fm_x_in_rhsV
-        val th_rhsV_in_On =
-          and_elim1_I
-            (def_to_elim
-              (Weak c_in_rhsV (bininter_iff_at eOn eInterSV ctx))
-              (Ident Fau fm_x_in_rhsV))
-        val th_rhsV_sub_On =
-          def_to_intro
-            (inst (lo_class eOn) (inst (lo_class eCardRhsV) (Thm.SubDef vP vQ vx)))
-            (close_forall vx th_rhsV_in_On)
-
-        (* Direction 2: On c= (On n Inter(SV))
-           First show: for any y in SV, Bot (since y in On -> y set -> y in V -> y < V -> ~(V <= y),
-           contradicting V <= y). *)
-        val th_a_in_SV_iff = close_forall_direct va (ComprIff b_SV)
-        val fm_y_in_SV = In cty eSV
-        val c_ySV = ctx1 fm_y_in_SV
-        val th_ySV_unf =
-          def_to_elim (Weak c_ySV (inst (lo_class cty) th_a_in_SV_iff)) (Ident Fau fm_y_in_SV)
-        val th_ySV_set = and_elim1_I th_ySV_unf
-        val th_ySV_V_le_y = and_elim2_I (and_elim2_I th_ySV_unf)
-        val th_ySV_in_V =
-          MP th_ySV_set
-             (Weak c_ySV (inst (lo_class cty) thm_set_in_universal_class))
-        val th_cl_yV = inst (lo_class eSets) (inst (lo_class cty) (Thm.CardLessDef vA vB))
-        val th_ySV_lt_V = MP th_ySV_in_V (Weak c_ySV (inst (lo_class cty) thm_set_less_than_universal_class))
-        val th_ySV_not_V_le_y = def_to_elim (Weak c_ySV th_cl_yV) th_ySV_lt_V
-        val th_ySV_bot =
-          MP th_ySV_V_le_y
-             (MP th_ySV_not_V_le_y (A9 c_ySV (EInject (HPLessEq (eSets, cty)))))
-        val th_fa_y_not_SV = close_forall vy (MP th_ySV_bot (A11 c_ySV (In ctx cty)))
-
-        (* Unfold Inter(SV) = { x | forall y, (y in SV) -> (x in y) } *)
-        val fm_uinter_body =
-          Fora (TyVariable_id (vy, TClass)) (Impl (In cty eSV) (In ctx cty))
-        val b_uinter_SV = (ClassBound vx fm_uinter_body)
-        val eK_uinter_SV = CKappa (b_uinter_SV)
-        val th_uinter_SV_def = inst (lo_class eSV) (Thm.UnaryInterDef vK vx vy)
-        val th_lis_uinter_SV =
-          inst (lo_class eK_uinter_SV) (inst (lo_class eInterSV) (LeftInSound vX vY vz))
-        val th_x_in_interSV_iff_k =
-          inst (lo_class ctx) (MP th_uinter_SV_def th_lis_uinter_SV)
-        val th_x_in_k_uinter_iff = ComprIff b_uinter_SV
-
-        val fm_x_in_On_c = In ctx eOn
-        val c_xOn = ctx1 fm_x_in_On_c
-        val th_xOn_id = Ident Fau fm_x_in_On_c
-        val th_xOn_set = in_to_set ctx eOn th_xOn_id
-        val th_xOn_in_k =
-          def_to_intro
-            (Weak c_xOn th_x_in_k_uinter_iff)
-            (AndR th_xOn_set (Weak c_xOn th_fa_y_not_SV))
-        val th_xOn_in_interSV =
-          def_to_intro (Weak c_xOn th_x_in_interSV_iff_k) th_xOn_in_k
-        val th_xOn_in_rhsV =
-          def_to_intro
-            (Weak c_xOn (bininter_iff_at eOn eInterSV ctx))
-            (AndR th_xOn_id th_xOn_in_interSV)
-        val th_On_sub_rhsV =
-          def_to_intro
-            (inst (lo_class eCardRhsV) (inst (lo_class eOn) (Thm.SubDef vP vQ vx)))
-            (close_forall vx th_xOn_in_rhsV)
-
-        val th_rhsV_eq_On =
-          def_to_intro
-            (inst (lo_class eOn) (inst (lo_class eCardRhsV) (Thm.EqDef vP vQ)))
-            (AndR th_rhsV_sub_On th_On_sub_rhsV)
-        val th_cardV_eq_On =
-          MP (AndR th_card_def_V th_rhsV_eq_On)
-             (inst (lo_class eOn) (inst (lo_class eCardRhsV) (inst (lo_class eCardV) thm_eq_trans)))
-        val universalCardinal = DefGen.verify "thm_cardinality_of_universal_class" th_cardV_eq_On
-        val fm_cardK_eq_On = Eq (EInject (CHCard ctK)) eOn
-        val th_ex_K_card_On =
-          ExisR (Fm_EQuote fm_cardK_eq_On) (lo_class eSets) vK universalCardinal
-        val th_on_card_exact =
-          def_to_intro (inst (lo_class eOn) (Thm.IsCardinalDef vC vK)) th_ex_K_card_On
-        val _ =
-          if Thm.Stmt_Expression th_on_card_exact =
-             EInject (HA (ApStmt (Fau, ectx, Fm_EQuote (on_card_thm_entry_fm ())))) then ()
-          else raise Fail "Statement-exactness check failed for thm_ordinals_cardinal"
-      in
-        (universalCardinal,th_on_card_exact)
-      end
 
     (* ---------------------------------------------------------------------- *)
     (* 11. thm_dunaev_first_projection, thm_dunaev_second_projection,     *)
@@ -9001,8 +8901,6 @@ val (
      th_3_62_omega_ord,
      th_3_63_omega_in_on,
      th_3_64_iscard,
-     th_card_V,
-     th_3_66_on_card,
      th_3_67_v_not_card,
      th_3_71_tci,
      th_3_77_pr1,
@@ -9041,7 +8939,6 @@ val thm_3_63_omega_in_on = Thm.name_theorem "thm_omega_in_ordinals" thm_3_63_ome
 val thm_3_59_omega_inductive = Thm.name_theorem "thm_omega_inductive" thm_3_59_omega_inductive;  (* #8220: cited by name *)
 val thm_3_62_omega_ordinal = Thm.name_theorem "thm_omega_ordinal" thm_3_62_omega_ordinal;  (* #8220: cited by name *)
 val thm_3_61_omega_transitive = Thm.name_theorem "thm_omega_transitive" thm_3_61_omega_transitive;  (* #8220: cited by name *)
-val thm_3_66_on_card_sub_on = Thm.name_theorem "thm_ordinals_cardinal" thm_3_66_on_card_sub_on;  (* #8220: cited by name *)
 val thm_3_60_on_inductive = Thm.name_theorem "thm_ordinals_inductive" thm_3_60_on_inductive;  (* #8220: cited by name *)
 val thm_3_71_transitive_class_induction = Thm.name_theorem "thm_transitive_class_induction" thm_3_71_transitive_class_induction;  (* #8220: cited by name *)
 val thm_3_58_v_inductive = Thm.name_theorem "thm_universal_class_inductive" thm_3_58_v_inductive;  (* #8220: cited by name *)
@@ -9059,7 +8956,6 @@ val _ =
      thm_3_62_omega_ordinal,
      thm_3_63_omega_in_on,
      thm_3_64_is_cardinal_def,
-     thm_3_66_on_card_sub_on,
      thm_3_67_v_not_cardinal,
      thm_3_71_transitive_class_induction,
      thm_3_77_dunaev_pr1_sub,

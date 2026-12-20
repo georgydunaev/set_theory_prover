@@ -13,11 +13,12 @@
       have h : FORMULA by J;    a fact, J must prove FORMULA
       have h : FORMULA proof STEP; ... qed;   a fact proved by a block of its own
       note h = J;               a fact, the formula that J proves
+      obtain v1 ... vn where h : FORMULA by J;   opens an existential (no take/assume after)
       show FORMULA by J;        the last step (or show FORMULA proof ... qed)
   and a justification J is a word with its arguments: a fact or hypothesis h, a named theorem
   with its instance (NAME [t1, t2]), a definition (unfold DEF [t1, t2], elem DEF [t1, t2] [z]) or
   a procedure of the table in word (use J1 J2, andI J1 J2, orE J F G, rewrite [h1, h2] J,
-  if_true {phi} [A, B], top, ...). Formulas and classes are written in the
+  compr [{y | phi}] [t], eqSub1 J, eqSub2 J, if_true {phi} [A, B], top, ...). Formulas and classes are written in the
   ASCII notation of NOTATION.txt and read by mktd1/ansii_parser.ML; "forall x y. phi" is short
   for "forall x. forall y. phi". Comments: # to the end of the line. Invariants: mktd1_reader.ML.dev.md.
 
@@ -173,7 +174,7 @@ struct
     handle AnsiiParser.AnsiiParseError m => fail where_ ("cannot read the formula " ^ s ^ ": " ^ m)
          | Mktd1Error m => fail where_ m
   fun class (abbrevs : Abbrev list) where_ (s : string) : Class.Expression =
-    AnsiiParser.parseClassExpression (expandAbbrevs abbrevs s)
+    AnsiiParser.parseClassExpression (expandBinders (expandAbbrevs abbrevs s))
     handle AnsiiParser.AnsiiParseError m => fail where_ ("cannot read the class " ^ s ^ ": " ^ m)
          | Mktd1Error m => fail where_ m
 
@@ -419,6 +420,7 @@ struct
                                  SOME (i, _) => (String.substring (more, 0, i), String.extract (more, i + 7, NONE))
                                | NONE => fail where_ ("obtain v where h : FORMULA by J, got obtain " ^ more)
           val ws = String.tokens Char.isSpace head
+          val _ = if null ws then fail where_ ("obtain needs at least one variable: obtain " ^ more) else ()
           val (h, claimText) = splitColon where_ text
           val (phi, j) = splitBy where_ claimText
           val stated = formula abbrevs where_ phi

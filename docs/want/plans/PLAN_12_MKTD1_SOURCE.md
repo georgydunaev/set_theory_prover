@@ -35,11 +35,12 @@ A `.mktd1` file is read by an untrusted reader; each lemma is checked by the MKT
 
 - Statements in the ASCII notation of `NOTATION.txt`, read by `program/mktd1/ansii_parser.ML`.
 - Steps: `take`, `assume`, `have ... by`, `show ... by` (the words of PLAN 8; chosen here, open to
-  the operator's review); a `have` or `show` may carry its own `proof ... qed`, and `note h = J`
-  keeps a fact without restating its formula. Where the SML file has a helper function, the
+  the operator's review); a `have` or `show` may carry its own `proof ... qed`, `note h = J` keeps
+  a fact without restating its formula, and `obtain v1 ... vn where h : phi by J` opens an
+  existential for the rest of the block (no `take` or `assume` after it). Where the SML file has a helper function, the
   `.mktd1` file has a general fact (`have F : forall x y. ...`), instantiated where it is used. A justification is a word with arguments: a fact, a theorem named in the
   kernel with its instance (`thm_x [A, B]`), or a procedure, an SML function of the library that
-  proves a schema (`use`, `bwd`, `rewrite`, `if_true {phi} [A, B]`, ...), named and never expanded.
+  proves a schema (`use`, `bwd`, `rewrite`, `compr`, `eqSub1`, `eqSub2`, `if_true {phi} [A, B]`, ...), named and never expanded.
 - A derived rule (`rule`) is a proof alias (`Thm.alias`): cited by name, shown as one step.
 - Definitions and abbreviations stay folded in statements and in steps; the kernel unfolds a
   definition only where a step says `unfold`.

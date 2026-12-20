@@ -783,6 +783,16 @@ struct
       | TOK_LEQ_ALT :: rest2 =>
           let val (t2, rest3) = parseClassExpr rest2
           in (EInject (HPLessEq (t1, t2)), rest3) end
+      | TOK_COLON :: rest2 =>
+          let val (t2, rest3) = parseClassExpr rest2 in
+            case rest3 of
+              TOK_IMPL :: rest4 =>
+                let val (t3, rest5) = parseClassExpr rest4 in
+                  (EInject (HP (TpSymbol ("ClassMap", false,
+                     List.map (fn t => EInject (HLO (VClass t))) [t1, t2, t3]))), rest5)
+                end
+            | _ => raise AnsiiParseError "Expected '->' in class map g : A -> B"
+          end
       | TOK_IDENT "set" :: rest2 =>
           (EInject (HPSet t1), rest2)
       | TOK_IDENT "proper" :: rest2 =>
@@ -949,7 +959,9 @@ struct
                    | _ => raise AnsiiParseError "Expected ')' after universe("
         end
     | TOK_LPAREN :: rest =>
-        (* Try parenthesized class relation/postfix predicate (e.g. (x in Y), (A = B), (X set)) first *)
+        (* Try parenthesized class relation/postfix predicate (e.g. (x in Y), (A = B), (X set)) first,
+           then a class relation whose left operand starts with '(' (e.g. (a, b) in R, ({y | phi}) in V),
+           then a parenthesized formula (e.g. (P /\ Q)). *)
         (let
            val (relFm, rest1) = parseClassRelOrPostfix rest
          in
@@ -958,19 +970,21 @@ struct
            | _ => raise AnsiiParseError "Not a simple parenthesized relation"
          end
          handle AnsiiParseError _ =>
-           let
-             val (innerFm, rest1) = parseTruthExpr rest
-           in
-             case rest1 of
-               TOK_COLON :: rest2 =>
-                 let val (_, rest3) = parseTypeName rest2 in
-                   case rest3 of
-                     TOK_RPAREN :: rest4 => (innerFm, rest4)
-                   | _ => raise AnsiiParseError "Expected ')' after formula type annotation"
-                 end
-             | TOK_RPAREN :: rest2 => (innerFm, rest2)
-             | _ => raise AnsiiParseError "Expected ')' closing parenthesized formula"
-           end)
+           parseClassRelOrPostfix toks
+           handle AnsiiParseError _ =>
+             let
+               val (innerFm, rest1) = parseTruthExpr rest
+             in
+               case rest1 of
+                 TOK_COLON :: rest2 =>
+                   let val (_, rest3) = parseTypeName rest2 in
+                     case rest3 of
+                       TOK_RPAREN :: rest4 => (innerFm, rest4)
+                     | _ => raise AnsiiParseError "Expected ')' after formula type annotation"
+                   end
+               | TOK_RPAREN :: rest2 => (innerFm, rest2)
+               | _ => raise AnsiiParseError "Expected ')' closing parenthesized formula"
+             end)
     | TOK_LQUOTE :: rest =>
         let val (innerFm, rest1) = parseTruthExpr rest in
           case rest1 of

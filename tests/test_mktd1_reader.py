@@ -41,6 +41,10 @@ RECORDED = {
         ("thm_dependent_conditional_false",
          '(forall (x:Class)forall (y:Class)forall (X:Class)forall (Y:Class)((y in Y) --> ([| IF F THEN x ELSE y FI |] in [| IF F THEN X ELSE Y FI |])))'),
     ],
+    "universal_class_cardinality.mktd1": [
+        ("thm_cardinality_of_universal_class", "(|V|=On)"),
+        ("thm_ordinals_cardinal", "Card(On)"),
+    ],
     "universal_class_tightness.mktd1": [
         ("thm_universal_tightness_iff_proper_class_injections",
          '(Tight(V) <--> (forall (B:Class)((B proper) --> (V <= B))))'),

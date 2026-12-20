@@ -9,11 +9,11 @@ proof
   take B; assume b : B in V;
   have c : V <= B --> Bot proof
     assume l : V <= B;
-    obtain g where w : g:V -> B /\ g injective by fwd (unfold def_card_lesseq [V, B]) l;
+    obtain g where w : g:V -> B /\ g injective by fwd (unfold def_card_less_eq [V, B]) l;
     have m : (g class-function /\ Dom(g) = V) /\ g[V] c= B by fwd (unfold def_class_map [g, V, B]) (andE1 w);
     note dom = eqSub2 (andE2 (andE1 m));
     note one = use (lem_injective_values [g]) (andE2 w);
-    note sv = fwd (unfold def_set_valued [g]) (andE2 (fwd (unfold def_class_function [g]) (andE1 (andE1 m))));
+    note sv = fwd (unfold def_is_set_valued [g]) (andE2 (fwd (unfold def_class_function [g]) (andE1 (andE1 m))));
     have s : forall y. y in D --> y in B proof take y; assume i : y in D; show y in B by andE1 (andE2 (fwd (compr [D] [y]) i)); qed;
     have dV : D in V by bwd (elem def_universal_class [] [D]) (andI (use (HeredityAx [D, B]) (andI (subI s) (andE1 (fwd (elem def_universal_class [] [B]) b)))) top);
     have dd : D in Dom(g) by subE dom dV;
@@ -29,7 +29,7 @@ proof
       have n : g(D) in x --> Bot proof
         assume i : g(D) in x;
         have xd : x = D by use (one [x, D]) (andI (andI (subE dom xV) dd) q);
-        show Bot by use o (rewrite [xd] i);
+        show Bot by use o (subE (eqSub1 xd) i);
       qed;
       show ~ (g(D) in x) by negI n;
     qed;
