@@ -725,6 +725,7 @@ struct
         | go n (#"=" :: #">" :: cs) = (Mark "=>", n) :: go n cs
         | go n (#"=" :: #"C" :: #"O" :: #"M" :: #"P" :: #"=" :: cs) = (Mark "=COMP=", n) :: go n cs
         | go n (#"|" :: #"-" :: cs) = (Mark "|-", n) :: go n cs
+        | go n (#"\"" :: cs) = literal n [] cs
         | go n (c :: cs) =
             if Char.isSpace c then go n cs
             else if Char.contains "():;.*|" c then (Mark (String.str c), n) :: go n cs
@@ -732,6 +733,19 @@ struct
               let val (w, rest) = word [] (c :: cs)
               in (if List.all Char.isDigit (String.explode w) then Num (valOf (Int.fromString w)) else Word w, n) :: go n rest end
             else raise ObtError ("line " ^ Int.toString n ^ ": unexpected character " ^ String.str c)
+      (* [WHY] A string "ab" is the list of the codes of its bytes, (cons Nat 97 (cons Nat 98 (nil Nat))),
+         written as these tokens, so that neither reader needs a term of its own for it; the theory
+         that uses it declares List and Nat. Escapes: \\, \" and \n. A string ends on its line. *)
+      and literal n acc (#"\\" :: c :: cs) =
+            if c = #"\\" orelse c = #"\"" then literal n (c :: acc) cs
+            else if c = #"n" then literal n (#"\n" :: acc) cs
+            else raise ObtError ("line " ^ Int.toString n ^ ": unknown escape \\" ^ String.str c)
+        | literal n acc (#"\"" :: cs) =
+            List.foldl (fn (c, rest) => [(Mark "(", n), (Word "cons", n), (Word "Nat", n), (Num (Char.ord c), n)] @ rest @ [(Mark ")", n)])
+              [(Mark "(", n), (Word "nil", n), (Word "Nat", n), (Mark ")", n)] acc @ go n cs
+        | literal n _ (#"\n" :: _) = raise ObtError ("line " ^ Int.toString n ^ ": a string ends on its line")
+        | literal n acc (c :: cs) = literal n (c :: acc) cs
+        | literal n _ [] = raise ObtError ("line " ^ Int.toString n ^ ": a string ends on its line")
     in go 1 (String.explode text) end
 
   (* vars: bound names. metas: the premises of the rule, with their numbers of arguments.

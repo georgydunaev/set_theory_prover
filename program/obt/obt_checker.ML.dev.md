@@ -19,7 +19,7 @@ schema   ::= "Schema" NAME premise { premise } ":" term ":=" term ";"
 theorem  ::= "Thm" NAME ":" term ":=" term ";"
 abbrev   ::= ("abbrevType" | "abbrevFm") NAME { premise } ":=" term ";"
            | ("abbrevTerm" | "abbrevPrf") NAME { premise } ":" term ":=" term ";"
-term     ::= NAME | NUMBER | "(" NAME { argument } ")" | "(" term { term } ")"
+term     ::= NAME | NUMBER | STRING | "(" NAME { argument } ")" | "(" term { term } ")"
            | "(" NAME "(" NAME ":" term ")" ("->" | "=>" | "*") term ")"
            | "(" ( "W" | "M" ) "(" NAME ":" term ")" "|" term ")"
 argument ::= term | "(" NAME "." { NAME "." } term ")"
@@ -37,7 +37,9 @@ file an axiom or a theorem: it lists the blocks of the file itself. Verdicts of 
 under a hash of the checker and of all texts read.
 
 `#` starts a comment. The only names with a fixed meaning: `type` in `A : type`, which says
-that `A` is a type and is not a term; the number `2` is `(succ (succ 0))`, and
+that `A` is a type and is not a term; the number `2` is `(succ (succ 0))`; the string `"ab"` is the list of
+the codes of its bytes, `(cons Nat 97 (cons Nat 98 (nil Nat)))`, with the escapes `\\`, `\"` and `\n`, and ends on
+its line (both readers expand it into these tokens, so it has no term of its own); and
 `(f a)` is the application of `f` when `f` is a variable, a premise without parameters, a theorem or a
 term in parentheses (the symbol `app`). Every other name is a symbol, and its rules say what it is.
 A section of a `Type` block may be missing, empty or repeated, except Formation, which has a rule.

@@ -307,6 +307,9 @@ ERRORS = [
     "Thm : b := c ;",
     "( a",
     "Thm a : b := c ; 12",
+    'Thm a : "ab := c ;',
+    'Thm a : "a\\q" := c ;',
+    'Thm a : "a\\"b\\n" := c ;',
 ]
 
 
