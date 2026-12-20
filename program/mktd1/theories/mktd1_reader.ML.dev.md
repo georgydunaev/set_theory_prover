@@ -18,9 +18,13 @@ The MKTD1 library as source text, as `.mktd3` is for MKTD3 (decision of 2026-12-
   the rest of the block with `h` as a hypothesis; no `take` or `assume` may follow it.
 - A checked lemma is named in the kernel (`DefGen.verify`), so a later lemma cites it by name.
 - The reader is part of the library chain (`mktd1/library/foundations.ML`): it is loaded after
-  `mktd1/library/seq_kit.ML` and `mktd1/ansii_parser.ML`, and `Mktd1Reader.useIfNeeded` reads a
+  `mktd1/library/seq_kit.ML` and `mktd1/ansii_parser.ML`, and `CheckSelection.readTheoryIfNeeded` reads a
   translated file at the place of its SML file, skipped like `CheckSelection.useIfNeeded` after the
-  file named by `OBELISK_CHECK_UPTO`. A later SML file cites a lemma of a `.mktd1` file with
+  file named by `OBELISK_CHECK_UPTO`. `foundations.ML` names the reader only through
+  `CheckSelection.theoryReader`, which the reader sets, so a chain stopped before the reader compiles.
+  `Mktd1Reader.chain` lists the files read, in chain order; the MKTD1 site generator writes them as
+  `MKTD1.mktd1` (#8483). A lemma of a `.mktd1` file that is not an entry of the outline is named
+  `lem_...`, like every library lemma (`mktd1/site/mktd1_outline.ML`). A later SML file cites a lemma of a `.mktd1` file with
   `Mktd1Reader.theorem NAME`, the citation that `DefGen.verify` returned, never a copy of its
   proof. The `.mktd1` files are in the fingerprint of the heap of `tools/heap_debug.sh`.
 - A name in a justification is, in this order: a procedure of the table in `word`, a fact or

@@ -59,7 +59,7 @@ import re, sys, os
 prog = sys.argv[1]; names = sys.argv[2:]
 chain = []
 src = open(os.path.join(prog, "mktd1/library/foundations.ML")).read()
-chain = re.findall(r'useIfNeeded "([^"]+)"', src)
+chain = re.findall(r'(?:use|readTheory)IfNeeded "([^"]+)"', src)
 index = open(os.path.join(prog, "mktd1/library/entries.ML")).read()
 last = -1; need_index = False
 for n in names:

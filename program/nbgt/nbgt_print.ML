@@ -44,49 +44,74 @@ struct
                        else if k = 0 then name i else pick (i + 1) (k - 1)
       in pick 0 n end
 
+    type signs =
+      {pair : string * string -> string, inter : string, compl : string -> string,
+       times : string, union : string -> string, power : string -> string, omega : string,
+       choice : string -> string, empty : string, bot : string, impl : string, iff : string,
+       and_ : string, or_ : string, neg : string, in_ : string, forall : string, exists : string,
+       derives : string}
+
+    val unicode_signs : signs =
+      {pair = fn (a, b) => s_l_math_angle ^ a ^ ", " ^ b ^ s_r_math_angle,
+       inter = s_bin_inter, compl = fn a => s_complement ^ a, times = s_times,
+       union = fn a => s_union ^ a, power = fn a => s_pow ^ a, omega = s_omega,
+       choice = fn a => s_eps_set ^ "(" ^ a ^ ")", empty = s_empty_set,
+       bot = s_bot, impl = s_impl, iff = s_iff, and_ = s_and, or_ = s_or, neg = s_neg,
+       in_ = s_in, forall = g_for_all, exists = s_exis, derives = s_derives}
+
+    (* ASCII notation of NOTATION.txt for NBGT.nbgt (#8482): opairK for Kuratowski pairs,
+       n+ for binary intersection, Union/Power/EmptySet/omega, compl/choice as function calls. *)
+    val ascii_signs : signs =
+      {pair = fn (a, b) => "opairK(" ^ a ^ ", " ^ b ^ ")",
+       inter = "n+", compl = fn a => "compl(" ^ a ^ ")", times = "*",
+       union = fn a => "Union(" ^ a ^ ")", power = fn a => "Power(" ^ a ^ ")", omega = "omega",
+       choice = fn a => "choice(" ^ a ^ ")", empty = "EmptySet",
+       bot = "Bot", impl = "-->", iff = "<-->", and_ = "/\\", or_ = "\\/", neg = "~",
+       in_ = "in", forall = "forall ", exists = "exists ", derives = "|-"}
+
     (* a function symbol or term abbreviation applied to arguments already shown *)
-    fun application name args =
+    fun application_with (sg : signs) name args =
       case (name, args) of
         ("upair", [a, b]) => "{" ^ a ^ ", " ^ b ^ "}"
       | ("singleton", [a]) => "{" ^ a ^ "}"
-      | ("pair", [a, b]) => s_l_math_angle ^ a ^ ", " ^ b ^ s_r_math_angle
+      | ("pair", [a, b]) => #pair sg (a, b)
       | ("mem_rel", []) => "E"
-      | ("inter", [a, b]) => "(" ^ a ^ " " ^ s_bin_inter ^ " " ^ b ^ ")"
-      | ("compl", [a]) => s_complement ^ a
-      | ("cross_v", [a]) => "(" ^ a ^ " " ^ s_times ^ " V)"
+      | ("inter", [a, b]) => "(" ^ a ^ " " ^ #inter sg ^ " " ^ b ^ ")"
+      | ("compl", [a]) => #compl sg a
+      | ("cross_v", [a]) => "(" ^ a ^ " " ^ #times sg ^ " V)"
       | ("image", [f, a]) => f ^ "[" ^ a ^ "]"
-      | ("union", [a]) => s_union ^ a
-      | ("power", [a]) => s_pow ^ a
-      | ("omega", []) => s_omega
-      | ("choice", [a]) => s_eps_set ^ "(" ^ a ^ ")"
+      | ("union", [a]) => #union sg a
+      | ("power", [a]) => #power sg a
+      | ("omega", []) => #omega sg
+      | ("choice", [a]) => #choice sg a
       | ("universe", [a]) => "U(" ^ a ^ ")"
-      | ("empty_class", []) => s_empty_set
+      | ("empty_class", []) => #empty sg
       | ("universal_class", []) => "V"
       | _ => name ^ (if List.null args then "" else "(" ^ String.concatWith ", " args ^ ")")
 
     (* a term, with the term abbreviations tabbrs folded back; env names the bound variables *)
-    fun term_with (tabbrs : term_abbreviation list) env t =
+    fun term_with_signs (sg : signs) (tabbrs : term_abbreviation list) env t =
       let
         fun args binds params = List.map (fn x =>
           case List.find (fn (y, _) => y = x) binds of
-            SOME (_, u) => term_with tabbrs env u | NONE => "?") params
+            SOME (_, u) => term_with_signs sg tabbrs env u | NONE => "?") params
         fun fold [] = NONE
           | fold ({name, params, body} :: rest) =
               (case match_term 0 (body, t) (SOME []) of
-                 SOME binds => SOME (application name (args binds params))
+                 SOME binds => SOME (application_with sg name (args binds params))
                | NONE => fold rest)
       in
         case (fold (List.rev tabbrs), t) of
           (SOME s, _) => s
         | (NONE, Bound i) => List.nth (env, i)
         | (NONE, Free x) => x
-        | (NONE, App (g, ts)) => application g (List.map (term_with tabbrs env) ts)
+        | (NONE, App (g, ts)) => application_with sg g (List.map (term_with_signs sg tabbrs env) ts)
       end
 
-    fun fold_with (abbrs : abbreviation list) whole =
+    fun fold_with_signs (sg : signs) (abbrs : abbreviation list) whole =
       let
         val latest_first = List.rev abbrs
-        val term = term_with term_abbreviations
+        val term = term_with_signs sg term_abbreviations
         fun folded env p [] = NONE
           | folded env p ({name, params, body} :: rest) =
               (case match 0 (body, p) (SOME []) of
@@ -102,30 +127,30 @@ struct
         (* without the outer parentheses of a quantified formula *)
         and scope env p =
           case (folded env p latest_first, p) of
-            (NONE, All a) => quantified env g_for_all a
-          | (NONE, Imp (All (Imp (a, Bot)), Bot)) => quantified env s_exis a
+            (NONE, All a) => quantified env (#forall sg) a
+          | (NONE, Imp (All (Imp (a, Bot)), Bot)) => quantified env (#exists sg) a
           | _ => show env p
         and plain env p =
           case p of
-            Bot => s_bot
-          | In (s, t) => term env s ^ " " ^ s_in ^ " " ^ term env t
+            Bot => #bot sg
+          | In (s, t) => term env s ^ " " ^ #in_ sg ^ " " ^ term env t
           | Eq (s, t) => term env s ^ " = " ^ term env t
           | All _ => "(" ^ scope env p ^ ")"
           | Imp (Imp (a, Imp (b, Bot)), Bot) =>
               (case (a, b) of
                  (Imp (c, d), Imp (e, f)) =>
-                   if c = f andalso d = e then binary env s_iff c d else binary env s_and a b
-               | _ => binary env s_and a b)
+                   if c = f andalso d = e then binary env (#iff sg) c d else binary env (#and_ sg) a b
+               | _ => binary env (#and_ sg) a b)
           | Imp (All (Imp (a, Bot)), Bot) => "(" ^ scope env p ^ ")"
           | Imp (In _, Bot) => negated env p
           | Imp (Eq _, Bot) => negated env p
-          | Imp (a, Bot) => s_neg ^ show env a
+          | Imp (a, Bot) => #neg sg ^ show env a
           | Imp (Imp (a, Bot), b) =>
               (* (not a) --> b is "a or b", unless "not a" itself has a shorter reading *)
-              if is_negation env (Imp (a, Bot)) then binary env s_or a b
-              else binary env s_impl (Imp (a, Bot)) b
-          | Imp (a, b) => binary env s_impl a b
-        and negated env (Imp (a, _)) = s_neg ^ "(" ^ plain env a ^ ")"
+              if is_negation env (Imp (a, Bot)) then binary env (#or_ sg) a b
+              else binary env (#impl sg) (Imp (a, Bot)) b
+          | Imp (a, b) => binary env (#impl sg) a b
+        and negated env (Imp (a, _)) = #neg sg ^ "(" ^ plain env a ^ ")"
           | negated env p = show env p
         and is_negation env p =
           not (Option.isSome (folded env p latest_first)) andalso
@@ -137,27 +162,110 @@ struct
           case folded env p latest_first of SOME s => s | NONE => plain env p
       in scope [] whole end
 
+    val application = application_with unicode_signs
+    val term_with = term_with_signs unicode_signs
+    val fold_with = fold_with_signs unicode_signs
     val formula = fold_with abbreviations
     fun show_term t = term_with term_abbreviations [] t
+    val ascii_formula = fold_with_signs ascii_signs abbreviations
+    fun ascii_term t = term_with_signs ascii_signs term_abbreviations [] t
+
     (* an abbreviation, with its body written by means of the earlier ones: (left, right) side *)
-    val term_definitions =
+    fun term_definitions_with sg =
       let
         fun go earlier [] = []
           | go earlier ((a : term_abbreviation) :: rest) =
-              (application (#name a) (#params a), term_with earlier [] (#body a)) :: go (earlier @ [a]) rest
+              (application_with sg (#name a) (#params a), term_with_signs sg earlier [] (#body a)) ::
+              go (earlier @ [a]) rest
       in go [] term_abbreviations end
-    val definitions =
+    fun definitions_with sg =
       let
         fun go earlier [] = []
           | go earlier ((a : abbreviation) :: rest) =
               (#name a ^ "(" ^ String.concatWith ", " (#params a) ^ ")",
-               fold_with earlier (#body a)) :: go (earlier @ [a]) rest
+               fold_with_signs sg earlier (#body a)) :: go (earlier @ [a]) rest
       in go [] abbreviations end
+    val term_definitions = term_definitions_with unicode_signs
+    val definitions = definitions_with unicode_signs
+    val ascii_term_definitions = term_definitions_with ascii_signs
+    val ascii_definitions = definitions_with ascii_signs
+
     fun theorem th = s_derives ^ " " ^ formula (NBGTKernel.concl th)
     (* a derived sequent H |- p *)
     fun sequent s =
       let val h = NBGTDeduction.hyps s
       in String.concatWith ", " (List.map formula h) ^ (if List.null h then "" else " ") ^
          s_derives ^ " " ^ formula (NBGTDeduction.concl s) end
+
+    (* [WHY] A Hilbert proof DAG as numbered, deduplicated steps s1, s2, ..., qed sn (#8482):
+       each line names one NBGTKernel constructor and its formula/term arguments in ASCII. *)
+    fun proof_lines (root : NBGTProof.proof) : string list =
+      let
+        open NBGTProof
+        val by_id : (int * string) list ref = ref []
+        val by_rhs : (string * string) list ref = ref []
+        val lines : string list ref = ref []
+        val count = ref 0
+        fun fm p = "(" ^ ascii_formula p ^ ")"
+        fun tm t = "(" ^ ascii_term t ^ ")"
+        fun visit pr =
+          case List.find (fn (i, _) => i = id_of pr) (!by_id) of
+            SOME (_, name) => name
+          | NONE =>
+              let
+                val rhs =
+                  case step_of pr of
+                    Axiom n => "axiom " ^ n
+                  | Weakening (p, q) => "weakening " ^ fm p ^ " " ^ fm q
+                  | Frege (p, q, r) => "frege " ^ fm p ^ " " ^ fm q ^ " " ^ fm r
+                  | DoubleNeg p => "double_negation " ^ fm p
+                  | Inst (x, p, t) => "instantiation " ^ x ^ " " ^ fm p ^ " " ^ tm t
+                  | QuantImp (x, p, q) => "quantified_implication " ^ x ^ " " ^ fm p ^ " " ^ fm q
+                  | Refl t => "refl " ^ tm t
+                  | Leibniz (x, p, a, b) => "leibniz " ^ x ^ " " ^ fm p ^ " " ^ tm a ^ " " ^ tm b
+                  | Mp (a, b) =>
+                      let val sa = visit a val sb = visit b in "mp " ^ sa ^ " " ^ sb end
+                  | Gen (x, a) => "gen " ^ x ^ " " ^ visit a
+                val name =
+                  case List.find (fn (r, _) => r = rhs) (!by_rhs) of
+                    SOME (_, existing) => existing
+                  | NONE =>
+                      let val n = "s" ^ Int.toString (!count + 1) in
+                        count := !count + 1;
+                        by_rhs := (rhs, n) :: !by_rhs;
+                        lines := ("  " ^ n ^ " = " ^ rhs ^ ";") :: !lines;
+                        n
+                      end
+              in
+                by_id := (id_of pr, name) :: !by_id;
+                name
+              end
+        val last = visit root
+      in
+        List.rev (("  qed " ^ last ^ ";") :: !lines)
+      end
+
+    fun source_file (proofs : (string * NBGTProof.proof) list) : string =
+      let
+        val tdefs = List.map (fn (l, r) => "abbrevTerm " ^ l ^ " := " ^ r ^ ";") ascii_term_definitions
+        val fdefs = List.map (fn (l, r) => "abbrev " ^ l ^ " := " ^ r ^ ";") ascii_definitions
+        val axms = List.map (fn (n, a) => "axiom " ^ n ^ " : " ^ ascii_formula a ^ ";") axioms
+        fun thm_block (n, pr) =
+          ["theorem " ^ n ^ " : " ^ ascii_formula (NBGTProof.concl pr), "proof"] @
+          proof_lines pr @ ["end;", ""]
+        val text = String.concatWith "\n"
+          (["theory NBGT;",
+            "# NBGT: NBG class theory with Tarski's axiom (generated from program/nbgt/).",
+            "# Abbreviations, axioms and theorems in the ASCII notation of NOTATION.txt;",
+            "# each proof is a sequence of named Hilbert steps of NBGTKernel.",
+            "",
+            "section \"Abbreviations\";"] @ tdefs @ fdefs @
+           ["",
+            "section \"Axioms of NBG with Tarski's axiom\";"] @ axms @
+           ["",
+            "section \"Theorems\";"] @ List.concat (List.map thm_block proofs))
+        val () = if List.all (fn c => Char.ord c < 128) (String.explode text) then ()
+                 else raise Fail "NBGT.nbgt: non-ASCII character in generated source"
+      in text end
   end
 end;

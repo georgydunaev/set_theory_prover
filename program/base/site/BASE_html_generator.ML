@@ -151,7 +151,8 @@ local
 in
   val _ = publish
     {system = nameBASE, generator = "set_theory_prover/program/base/site/BASE_html_generator.ML",
-     source = "program/base/", subtitle = "Morse-Kelley class theory with the axiom of Tarski", about = about,
+     source = "program/base/", source_text = NONE,
+     subtitle = "Morse-Kelley class theory with the axiom of Tarski", about = about,
      articles = ["syntax", "rules", "model"],
      sections = [("Inference rules", rule_records), ("Language", symbol_records), ("Abbreviations", definition_records),
                  ("Axioms of logic", logic_records), ("Axioms of MK with Tarski's axiom", theory_records),

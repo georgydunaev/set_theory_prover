@@ -176,7 +176,8 @@ in
                      axiom_sections @ [("Theorems", theorems)]
     in
       publish
-        {system = system, generator = generator, source = source, subtitle = subtitle, articles = articles,
+        {system = system, generator = generator, source = source, source_text = NONE,
+         subtitle = subtitle, articles = articles,
          about = about_html ^
            htP ("The entries are read from the theory file " ^ theory_file_link from_index system source ^ ". A rule is written with its premises before " ^
                 s_derives ^ "; A : type says that A is a type."),

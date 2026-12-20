@@ -133,8 +133,15 @@ local
          htAA [htAttr "href" "https://en.wikipedia.org/wiki/Von_Neumann%E2%80%93Bernays%E2%80%93G%C3%B6del_set_theory"]
            "Wikipedia" ^ ", with Kuratowski pairs, global choice and the axiom of Tarski. Kernel: " ^
          shown "program/nbgt/nbgt_kernel.ML" ^ ".")
+  (* [WHY] Every recorded Hilbert proof DAG in NBGT.nbgt is replayed through NBGTKernel before
+     publication (#8482, decision nbgt/outline-source), so the steps match the checked theorem. *)
+  val () = List.app (fn (name, pr) =>
+    if NBGTKernel.concl (NBGTProof.replay pr) = NBGTProof.concl pr then ()
+    else raise Fail ("NBGT.nbgt: proof replay mismatch for " ^ name)) NBGTTheorems.proofs
+  val nbgt_source = NBGTPrint.source_file NBGTTheorems.proofs
 in
   val _ = publish {system = nameNBGT, generator = generator, source = "program/nbgt/",
+                   source_text = SOME nbgt_source,
                    subtitle = "NBG class theory with the axiom of Tarski", about = about,
                    articles = ["syntax", "rules", "model"], sections = sections}
 end;

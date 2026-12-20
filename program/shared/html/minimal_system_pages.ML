@@ -30,9 +30,12 @@ struct
                ("Status", "An SML value that expands to a " ^ kind ^ "; it is not a symbol of the language.")],
      text = left ^ " := " ^ right}
 
-  (* generator and source: paths in the repository; about: html; articles: the articles that the system
-     has, "rules" for rules/<system>_rules.pdf; sections: (title, records) *)
-  fun publish {system, generator, source, subtitle, about, articles, sections : (string * record list) list} =
+  (* generator and source: paths in the repository; source_text: optional system source download
+     (<SYSTEM>.<system>, decisions zfct/outline-source, nbgt/outline-source); about: html;
+     articles: the articles that the system has, "rules" for rules/<system>_rules.pdf;
+     sections: (title, records) *)
+  fun publish {system, generator, source, source_text : string option, subtitle, about, articles,
+               sections : (string * record list) list} =
     let
       val page_of = system_file system
       val (index_page, outline_stem, entries, library) =
@@ -125,7 +128,11 @@ struct
 
       val links =
         [(outline_stem ^ ".html", system ^ " outline"), (entries, system ^ " entries"),
-         (library, system ^ " records (JSON)"), (outline_theory_file system, system ^ " theory file (" ^ outline_theory_file system ^ ")")] @
+         (library, system ^ " records (JSON)")] @
+        (case source_text of
+             SOME _ => [(outline_source_file system, system ^ " source file (" ^ outline_source_file system ^ ")")]
+           | NONE => []) @
+        [(outline_theory_file system, system ^ " theory file (" ^ outline_theory_file system ^ ")")] @
         List.map (fn a =>
           ("../" ^ (case a of "syntax" => "syntaxes" | "model" => "models" | _ => "rules") ^ "/" ^ stem ^ "_" ^ a ^ ".pdf",
            system ^ " " ^ a ^ " (PDF)")) articles
@@ -161,6 +168,7 @@ struct
       val _ = write entries entries_html
       val _ = write library library_json
       val _ = write (outline_theory_file system) outline_text
+      val _ = (case source_text of SOME text => write (outline_source_file system) text | NONE => ())
       val _ = write (outline_stem ^ ".html")
                 (outline_document (system,
                   (case (theory_file, fragment "rules") of

@@ -21,50 +21,71 @@ local
     case problem of NONE => ()
       | SOME m => raise Fail (source ^ ", " ^ block ^ ", " ^ part ^ ": " ^ m)) (checkBlocks blocks)
 
-  (* ---- formulas as text ---- *)
+  (* ---- formulas as text (Unicode for pages, ASCII of NOTATION.txt for ZFCT.zfct) ---- *)
+
+  type signs = {bot : string, impl : string, and_ : string, or_ : string, iff : string,
+                neg : string, in_ : string, sub : string, forall : string, exists : string,
+                derives : string}
+  val unicode_signs : signs =
+    {bot = s_bot, impl = s_impl, and_ = s_and, or_ = s_or, iff = s_iff, neg = s_neg,
+     in_ = s_in, sub = s_sub, forall = g_for_all, exists = s_exis, derives = s_derives}
+  val ascii_signs : signs =
+    {bot = "Bot", impl = "-->", and_ = "/\\", or_ = "\\/", iff = "<-->", neg = "~",
+     in_ = "in", sub = "c=", forall = "forall ", exists = "exists ", derives = "|-"}
+
+  fun clean_var sg x =
+    if #bot sg = "Bot" then hd (String.fields (fn c => c = #"%") x) else x
 
   fun commas xs = String.concatWith ", " xs
   fun application f args = if List.null args then f else f ^ "(" ^ commas args ^ ")"
   (* a formula or a proof, without outer parentheses *)
-  fun shown_term t =
-    case t of
-        Var x => x
-      | Meta (m, args) => application m (List.map shown_term args)
-      | Par (m, args) => application m (List.map shown_term args)
-      | Sym ("False", []) => s_bot
-      | Sym ("Implies", [([], a), ([], b)]) => binary s_impl a b
-      | Sym ("And", [([], a), ([], b)]) => binary s_and a b
-      | Sym ("Or", [([], a), ([], b)]) => binary s_or a b
-      | Sym ("Iff", [([], a), ([], b)]) => binary s_iff a b
-      | Sym ("Not", [([], a)]) => s_neg ^ (if relation a then "(" ^ shown_term a ^ ")" else part a)
-      | Sym ("In", [([], a), ([], b)]) => binary s_in a b
-      | Sym ("Eq", [([], a), ([], b)]) => binary "=" a b
-      | Sym ("Sub", [([], a), ([], b)]) => binary s_sub a b
-      | Sym ("All", [([x], a)]) => g_for_all ^ x ^ ". " ^ scope a
-      | Sym ("Ex", [([x], a)]) => s_exis ^ x ^ ". " ^ scope a
-      | Sym ("AllIn", [([], b), ([x], a)]) => g_for_all ^ x ^ " " ^ s_in ^ " " ^ part b ^ ". " ^ scope a
-      | Sym ("ExIn", [([], b), ([x], a)]) => s_exis ^ x ^ " " ^ s_in ^ " " ^ part b ^ ". " ^ scope a
-      | Sym (f, args) =>
-          (* (x. (P x)) is shown P, as the file may write it *)
-          application f (List.map (fn (xs, Meta (m, ys)) => if not (List.null xs) andalso ys = List.map Var xs then m
-                                                            else String.concat (List.map (fn x => x ^ ". ") xs) ^ shown_term (Meta (m, ys))
-                                    | (xs, a) => String.concat (List.map (fn x => x ^ ". ") xs) ^ shown_term a) args)
-  and binary sign a b = part a ^ " " ^ sign ^ " " ^ part b
-  and relation (Sym (f, _)) = List.exists (fn g => g = f) ["In", "Eq", "Sub"]
-    | relation _ = false
-  and connective (Sym (f, _)) = List.exists (fn g => g = f) ["Implies", "And", "Or", "Iff"]
-    | connective _ = false
-  and quantified (Sym (f, _)) = List.exists (fn g => g = f) ["All", "Ex", "AllIn", "ExIn"]
-    | quantified _ = false
-  (* inside a connective, and behind a quantifier *)
-  and part a = if connective a orelse quantified a then "(" ^ shown_term a ^ ")" else shown_term a
-  and scope a = if connective a then "(" ^ shown_term a ^ ")" else shown_term a
+  fun shown_term_with (sg : signs) t =
+    let
+      val cv = clean_var sg
+      fun show t =
+        case t of
+            Var x => cv x
+          | Meta (m, args) => application m (List.map show args)
+          | Par (m, args) => application m (List.map show args)
+          | Sym ("False", []) => #bot sg
+          | Sym ("Implies", [([], a), ([], b)]) => binary (#impl sg) a b
+          | Sym ("And", [([], a), ([], b)]) => binary (#and_ sg) a b
+          | Sym ("Or", [([], a), ([], b)]) => binary (#or_ sg) a b
+          | Sym ("Iff", [([], a), ([], b)]) => binary (#iff sg) a b
+          | Sym ("Not", [([], a)]) => #neg sg ^ (if relation a then "(" ^ show a ^ ")" else part a)
+          | Sym ("In", [([], a), ([], b)]) => binary (#in_ sg) a b
+          | Sym ("Eq", [([], a), ([], b)]) => binary "=" a b
+          | Sym ("Sub", [([], a), ([], b)]) => binary (#sub sg) a b
+          | Sym ("All", [([x], a)]) => #forall sg ^ cv x ^ ". " ^ scope a
+          | Sym ("Ex", [([x], a)]) => #exists sg ^ cv x ^ ". " ^ scope a
+          | Sym ("AllIn", [([], b), ([x], a)]) => #forall sg ^ cv x ^ " " ^ #in_ sg ^ " " ^ part b ^ ". " ^ scope a
+          | Sym ("ExIn", [([], b), ([x], a)]) => #exists sg ^ cv x ^ " " ^ #in_ sg ^ " " ^ part b ^ ". " ^ scope a
+          | Sym (f, args) =>
+              (* (x. (P x)) is shown P, as the file may write it *)
+              application f (List.map (fn (xs, Meta (m, ys)) => if not (List.null xs) andalso ys = List.map Var xs then m
+                                                                else String.concat (List.map (fn x => cv x ^ ". ") xs) ^ show (Meta (m, ys))
+                                        | (xs, a) => String.concat (List.map (fn x => cv x ^ ". ") xs) ^ show a) args)
+      and binary sign a b = part a ^ " " ^ sign ^ " " ^ part b
+      and relation (Sym (f, _)) = List.exists (fn g => g = f) ["In", "Eq", "Sub"]
+        | relation _ = false
+      and connective (Sym (f, _)) = List.exists (fn g => g = f) ["Implies", "And", "Or", "Iff"]
+        | connective _ = false
+      and quantified (Sym (f, _)) = List.exists (fn g => g = f) ["All", "Ex", "AllIn", "ExIn"]
+        | quantified _ = false
+      (* inside a connective, and behind a quantifier *)
+      and part a = if connective a orelse quantified a then "(" ^ show a ^ ")" else show a
+      and scope a = if connective a then "(" ^ show a ^ ")" else show a
+    in show t end
 
-  fun typing t a = t ^ " : " ^ shown_term a
-  fun premise ({ name, params, ty } : Premise) = typing (application name (List.map (fn (x, a) => typing x a) params)) ty
+  val shown_term = shown_term_with unicode_signs
+  val ascii_term = shown_term_with ascii_signs
+
+  fun typing_with sg t a = t ^ " : " ^ shown_term_with sg a
+  fun premise_with sg ({ name, params, ty } : Premise) =
+    typing_with sg (application name (List.map (fn (x, a) => typing_with sg x a) params)) ty
   fun rule_text ({ premises, subject, ty, ... } : Rule) =
-    (if List.null premises then "" else commas (List.map premise premises) ^ " " ^ s_derives ^ " ") ^
-    typing (shown_term subject) ty
+    (if List.null premises then "" else commas (List.map (premise_with unicode_signs) premises) ^ " " ^ s_derives ^ " ") ^
+    typing_with unicode_signs (shown_term subject) ty
 
   (* ---- records ---- *)
 
@@ -151,6 +172,41 @@ local
   val theorem_records = List.mapPartial
     (fn TheoremBlock (name, st, _) => SOME (theorem_record (name, st)) | _ => NONE) blocks
 
+  (* [WHY] ZFCT.zfct (#8481, decision zfct/outline-source): the abbreviations, axioms and theorem
+     statements of program/obt/zfct.obt in the ASCII notation of NOTATION.txt, headed "theory ZFCT;"
+     (statements only, no proofs; ZFCT has no kernel). *)
+  val zfct_source =
+    let
+      val defs = List.map
+        (fn (_, _, { subject, other, ... } : Rule) =>
+           "abbrev " ^ ascii_term subject ^ " := " ^ ascii_term (Option.valOf other) ^ ";")
+        (List.filter is_definition rules)
+      val axms = List.concat (List.map
+        (fn b as AxiomBlock (name, [], st) =>
+              if is_logic_axiom b then [] else ["axiom " ^ name ^ " : " ^ ascii_term st ^ ";"]
+          | b as AxiomBlock (name, prems, st) =>
+              if is_logic_axiom b then []
+              else ["axiom " ^ name ^
+                    String.concat (List.map (fn p => " (" ^ premise_with ascii_signs p ^ ")") prems) ^
+                    " : " ^ ascii_term st ^ ";"]
+          | _ => []) blocks)
+      val thms = List.mapPartial
+        (fn TheoremBlock (name, st, _) => SOME ("theorem " ^ name ^ " : " ^ ascii_term st ^ ";")
+          | _ => NONE) blocks
+      val text = String.concatWith "\n"
+        (["theory ZFCT;",
+          "# ZFCT: ZFC set theory with Tarski's axiom of universes (generated from " ^ source ^ ").",
+          "# Statements only, in the ASCII notation of NOTATION.txt; ZFCT has no kernel.",
+          "",
+          "section \"Abbreviations\";"] @ defs @
+         ["",
+          "section \"Axioms of ZFC with Tarski's axiom\";"] @ axms @
+         ["",
+          "section \"Theorems\";"] @ thms @ [""])
+      val () = if List.all (fn c => Char.ord c < 128) (String.explode text) then ()
+               else raise Fail "ZFCT.zfct: non-ASCII character in generated source"
+    in text end
+
   val about =
     htP (nameZFCT ^ " is the set theory ZFC with the axiom of Tarski, in classical first-order logic with equality. " ^
          "Every variable stands for a set; there are no classes, constants or function symbols. Unlike " ^
@@ -160,7 +216,8 @@ local
 in
   val _ = publish
     {system = nameZFCT, generator = "set_theory_prover/program/zfct/site/ZFCT_html_generator.ML",
-     source = source, subtitle = "ZFC set theory with the axiom of Tarski", about = about, articles = ["syntax", "axioms", "model"],
+     source = source, source_text = SOME zfct_source,
+     subtitle = "ZFC set theory with the axiom of Tarski", about = about, articles = ["syntax", "axioms", "model"],
      sections = [("Language", records_of 1 (List.map symbol_record (List.filter is_symbol rules))),
                  ("Abbreviations", records_of 2 (List.map definition_record (List.filter is_definition rules))),
                  ("Rules of logic", records_of 3 logic_records),

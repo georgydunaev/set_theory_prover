@@ -533,8 +533,12 @@ struct
 
   (* a file of the library chain (mktd1/library/foundations.ML), read like
      CheckSelection.useIfNeeded loads an SML file: skipped after the file named by OBELISK_CHECK_UPTO *)
+  (* [WHY] the files read by useIfNeeded, in the order of the library chain: the MKTD1 site
+     generator writes them as one file, MKTD1.mktd1, the "mktd1" download of the outline (#8483) *)
+  val chain : string list ref = ref []
   fun useIfNeeded (path : string) : unit =
     if !CheckSelection.passedUpto then print ("[check-selection] skipped " ^ path ^ "\n")
-    else (ignore (readEntries path);
+    else (ignore (readEntries path); chain := !chain @ [path];
           case CheckSelection.upto of SOME f => if f = path then CheckSelection.passedUpto := true else () | NONE => ())
 end;
+val _ = CheckSelection.theoryReader := Mktd1Reader.useIfNeeded;

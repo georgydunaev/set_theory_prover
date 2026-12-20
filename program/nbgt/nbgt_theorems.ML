@@ -2,6 +2,69 @@
    Load after nbgt_kernel.ML. Untrusted: every thm comes from the axioms and rules of NBGTKernel.
    Design and axiom choices: nbgt_kernel.ML.dev.md. *)
 
+(* [WHY] Named Hilbert steps (#8482, decision nbgt/outline-source): each step calls NBGTKernel
+   and keeps the step that built the theorem, so nbgt_kernel.ML stays unchanged while NBGT.nbgt
+   prints every proof as a DAG of explicit Hilbert inferences that replay to the kernel theorem. *)
+structure NBGTProof =
+struct
+  open NBGTLanguage
+  structure K = NBGTKernel
+
+  datatype step =
+    Axiom of string
+  | Weakening of form * form
+  | Frege of form * form * form
+  | DoubleNeg of form
+  | Inst of string * form * term
+  | QuantImp of string * form * form
+  | Refl of term
+  | Leibniz of string * form * term * term
+  | Mp of proof * proof
+  | Gen of string * proof
+  and proof = Proof of int * K.thm * step
+
+  val next_id = ref 0
+  fun mk th st = (next_id := !next_id + 1; Proof (!next_id, th, st))
+  fun id_of (Proof (i, _, _)) = i
+  fun thm_of (Proof (_, th, _)) = th
+  fun step_of (Proof (_, _, st)) = st
+  fun concl pr = K.concl (thm_of pr)
+
+  fun axiom name = mk (K.axiom name) (Axiom name)
+  fun weakening p q = mk (K.weakening p q) (Weakening (p, q))
+  fun frege p q r = mk (K.frege p q r) (Frege (p, q, r))
+  fun double_negation p = mk (K.double_negation p) (DoubleNeg p)
+  fun instantiation x p t = mk (K.instantiation x p t) (Inst (x, p, t))
+  fun quantified_implication x p q = mk (K.quantified_implication x p q) (QuantImp (x, p, q))
+  fun refl t = mk (K.refl t) (Refl t)
+  fun leibniz x p a b = mk (K.leibniz x p a b) (Leibniz (x, p, a, b))
+  fun mp a b = mk (K.mp (thm_of a) (thm_of b)) (Mp (a, b))
+  fun gen x a = mk (K.gen x (thm_of a)) (Gen (x, a))
+
+  fun replay root =
+    let
+      val memo : (int * K.thm) list ref = ref []
+      fun eval (Proof (i, _, st)) =
+        case List.find (fn (j, _) => j = i) (!memo) of
+          SOME (_, th) => th
+        | NONE =>
+            let
+              val th =
+                case st of
+                  Axiom n => K.axiom n
+                | Weakening (p, q) => K.weakening p q
+                | Frege (p, q, r) => K.frege p q r
+                | DoubleNeg p => K.double_negation p
+                | Inst (x, p, t) => K.instantiation x p t
+                | QuantImp (x, p, q) => K.quantified_implication x p q
+                | Refl t => K.refl t
+                | Leibniz (x, p, a, b) => K.leibniz x p a b
+                | Mp (a, b) => K.mp (eval a) (eval b)
+                | Gen (x, a) => K.gen x (eval a)
+            in memo := (i, th) :: !memo; th end
+    in eval root end
+end;
+
 (* Natural deduction, derived from the Hilbert-style kernel. A sequent H |- p is kept together with
    the kernel theorem |- h1 --> (h2 --> ... --> p); its rules (assume, impI, impE, raa, allI, allE,
    refl, subst, axiom) build that theorem with modus ponens, generalisation and the axioms of
@@ -10,10 +73,10 @@ structure NBGTDeduction =
 struct
   local
     open NBGTLanguage
-    structure K = NBGTKernel
+    structure K = NBGTProof
     val mp = K.mp
   in
-    datatype sequent = Seq of form list * form * K.thm      (* hypotheses, conclusion, |- H => p *)
+    datatype sequent = Seq of form list * form * K.proof    (* hypotheses, conclusion, |- H => p *)
     fun hyps (Seq (h, _, _)) = h
     fun concl (Seq (_, p, _)) = p
 
@@ -103,8 +166,9 @@ struct
           else raise NBGT "subst: the theorem is not the instance"
       | subst _ _ _ _ = raise NBGT "subst: not an equation"
     (* a sequent without hypotheses is a theorem *)
-    fun theorem (Seq ([], _, th)) = th
-      | theorem _ = raise NBGT "theorem: hypotheses are left"
+    fun proof (Seq ([], _, pr)) = pr
+      | proof _ = raise NBGT "theorem: hypotheses are left"
+    fun theorem s = K.thm_of (proof s)
   end
 end;
 
@@ -205,7 +269,7 @@ struct
         val transitive_u = conjE1 (conjE2 (conjE2 universe_x))
       in allI "x" (impI (set x) (conjI (impE (at x (axiom "universe_contains")) sx) transitive_u)) end
   in
-    val theorems : (string * NBGTKernel.thm) list = List.map (fn (n, s) => (n, theorem s))
+    val proofs : (string * NBGTProof.proof) list = List.map (fn (n, s) => (n, proof s))
       [("eq_symmetric", eq_symmetric),
        ("members_are_sets", members_are_sets),
        ("empty_unique", empty_unique),
@@ -214,5 +278,7 @@ struct
        ("no_self_member", no_self_member),
        ("universal_class_is_proper", universal_class_is_proper),
        ("in_transitive_set", in_transitive_set)]
+    val theorems : (string * NBGTKernel.thm) list =
+      List.map (fn (n, pr) => (n, NBGTProof.thm_of pr)) proofs
   end
 end;

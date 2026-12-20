@@ -71,6 +71,7 @@ ROLES = {
     "mktd3/library/peano_inductive_recursion.ML": ("library", "MKTD3 checks of arithmetic over a primitive Nat"),
     "mktd1/library/incompleteness.ML": ("library", "functor IncompletenessMKTD1KernelFn: MKTD1 Thm values of axm_meta_instantiation-axm_meta_conecessitation and thm_loeb-thm_second_incompleteness"),
     # untrusted front ends: their output is checked by a kernel
+    "mktd1/theories/mktd1_reader.ML": ("front end", "reads .mktd1 files and checks each lemma through the MKTD1 kernel (PLAN 12)"),
     "mktd3/nbg/nbg_compiler.ML": ("front end", "NBGCompiler: untrusted; terms are checked by the MKTD3 kernel"),
     "mktd3/nbg/nbg_surface_compiler.ML": ("front end", "surface language of .mktd3 programs"),
     "mktd3/nbg/nbg_kernel_bridge.ML": ("front end", "elaborates NBG proofs into the MKTD3 kernel"),

@@ -166,6 +166,23 @@ fun kernel_rules_text rules =
   String.concat (List.map (fn n => outline_comment_text n ^ "\n") kernel_rules_notes) ^
   outline_tree_text_below 1 rules;
 
+(* [WHY] MKTD1.mktd1, the "mktd1" download of the outline (#8483): the .mktd1 files that the library
+   chain read (Mktd1Reader.chain), in that order, under one "theory MKTD1;" line. Until PLAN 12
+   (#8480) is done the rest of the library is SML, so the file says it is a part. *)
+fun mktd1_source_bundle () : string =
+  let
+    fun lines path =
+      let val ins = TextIO.openIn path
+          val text = TextIO.inputAll ins before TextIO.closeIn ins
+      in String.fields (fn c => c = #"\n") text end
+    fun theoryLine l = String.concat (String.tokens Char.isSpace l) = "theoryMKTD1;"
+    fun file path = ("# ---- " ^ path ^ " ----") :: List.filter (not o theoryLine) (lines path)
+    val header =
+      ["theory MKTD1;",
+       "# The part of the MKTD1 library written as source text (PLAN 12, #8480), in the order of the",
+       "# library chain (mktd1/library/foundations.ML); the rest of the library is still SML."]
+  in String.concatWith "\n" (header @ List.concat (List.map file (!Mktd1Reader.chain))) end;
+
 fun write_outline () : int =
   let
     val (rows, lemmas) = outline_rows ()
@@ -684,6 +701,7 @@ fun write_outline () : int =
     val page =
       outline_document (nameMKTD1, kernel_rules_html rules ^ outline_tree_html tree)
     val _ = write_both (outline_theory_file nameMKTD1) plain
+    val _ = write_both (outline_source_file nameMKTD1) (mktd1_source_bundle ())
     val _ = write_both (outline_mktd1_stem ^ ".html") page
   in
     List.length rows

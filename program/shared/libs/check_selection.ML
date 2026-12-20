@@ -45,6 +45,14 @@ struct
     else (PolyML.use file;
           case upto of SOME f => if f = file then passedUpto := true else () | NONE => ())
 
+  (* [WHY] A theory file of the chain (.mktd1) is read by Mktd1Reader, which is itself a file of the
+     chain: foundations.ML names the reader only through this reference, so a chain that stops
+     before the reader (OBELISK_CHECK_UPTO) still compiles. mktd1_reader.ML sets it. *)
+  val theoryReader : (string -> unit) ref =
+    ref (fn file => if !passedUpto then print ("[check-selection] skipped " ^ file ^ "\n")
+                    else raise Fail ("no reader loaded for the theory file " ^ file))
+  fun readTheoryIfNeeded (file : string) : unit = !theoryReader file
+
   (* Every selected name that some check reported; tools/check_selected.sh accounts for the
      rest (library theorems pass by loading their file). *)
   val seen : string list ref = ref []

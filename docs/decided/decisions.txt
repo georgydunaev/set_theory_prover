@@ -28,7 +28,7 @@ In every theory, when the definition reduces the complexity of statements: it na
 # ---- NBGT ----
 
 @ nbgt/outline-source | What is the first download of the NBGT outline?
-The file NBGT.nbgt, linked as "nbgt": the outline shows [nbgt|obt|html|pdf] (operator, 2026-12-20). Context: [[mktd2/source-file]] said that NBGT had no source format and kept [obt|html|pdf]; this entry supersedes that. Consequences: the link is written before a generator writes the file, so it is 404 until #8482 is done; each of ZFCT, NBGT, MKTD1, MKTD2 and MKTD3 links its source named after the system in lower case (outline_formats in program/shared/html/html_common.ML).
+The file NBGT.nbgt, linked as "nbgt": the outline shows [nbgt|obt|html|pdf] (operator, 2026-12-20, #8482). Context: [[mktd2/source-file]] said that NBGT had no source format and kept [obt|html|pdf]; this entry supersedes that. Consequences: NBGT_html_generator.ML writes NBGT.nbgt (headed "theory NBGT;") with the abbreviations, axioms and theorem statements in the ASCII notation of NOTATION.txt and each theorem's proof as a replayed sequence of named Hilbert steps of NBGTKernel; each of ZFCT, NBGT, MKTD1, MKTD2 and MKTD3 links its source named after the system in lower case (outline_formats in program/shared/html/html_common.ML).
 
 @ nbgt/purpose | What is NBGT for?
 Operator decision 2026-12-13. It is only a minimalistic implementation of the finite axiomatization of [[glossary:math/nbg|NBG]] with Tarski's axiom. The development freeze of 2026-12-13 was lifted by the operator on 2026-12-16.
@@ -74,7 +74,7 @@ Separation, pairing, power set and infinity are not axioms. Pairs, subclasses an
 # ---- MKTD1 ----
 
 @ mktd1/outline-source | What is the first download of the MKTD1 outline?
-The file MKTD1.mktd1, linked as "mktd1": the outline shows [mktd1|obt|html|pdf] (operator, 2026-12-20). Context: [[mktd2/source-file]] said that MKTD1 gets a source link with its source-level format (#8480); this entry names it. Consequences: the link is written before a generator writes the file, so it is 404 until #8483 is done; each of ZFCT, NBGT, MKTD1, MKTD2 and MKTD3 links its source named after the system in lower case (outline_formats in program/shared/html/html_common.ML).
+The file MKTD1.mktd1, linked as "mktd1": the outline shows [mktd1|obt|html|pdf] (operator, 2026-12-20, #8483). Context: [[mktd2/source-file]] said that MKTD1 gets a source link with its source-level format (#8480); this entry names it. Consequences: mktd1_outline.ML writes MKTD1.mktd1 from the .mktd1 files that the library chain read (Mktd1Reader.chain), headed "theory MKTD1;" with a note that the rest of the library is still SML until PLAN 12 (#8480) is done; each of ZFCT, NBGT, MKTD1, MKTD2 and MKTD3 links its source named after the system in lower case (outline_formats in program/shared/html/html_common.ML).
 
 @ mktd1/names | What do MKTD1-framework, MKTD1-theory and MKTD1-system mean?
 They are three different things, and only these names are used for them (operator instruction).
@@ -238,10 +238,13 @@ No (operator, 2026-12-16). An axiom needs no justification: it is a starting poi
 @ mktd1/shared-lemmas | What does a .mktd1 file do when an SML helper of the file it translates computes general facts?
 A small .mktd1 file of general lemmas, named by its subject, that later files cite by name (operator, 2026-12-20, #8480); the budget of a translated file (not longer than the SML file it replaces) stays strict. Context: kuratowski_injectivity.ML had a helper pairFacts that produced facts about unordered pairs for each of its two calls; the first translation wrote them out and came to 3779 bytes against 3211. Consequences: unordered_pair_members.mktd1 proves the members of {a,b} both ways (thm_upair_member_left, thm_upair_member_right, thm_upair_member_cases); a shared file has no SML file and no budget of its own, and docs/generated/MKTD1_SOURCE_SIZES.txt counts it in the total and names the files that cite it.
 
+@ mktd1/shared-lemma-names | What are the lemmas of unordered_pair_members.mktd1 called?
+lem_upair_member_left, lem_upair_member_right, lem_upair_member_cases (2026-12-20). Context: [[mktd1/shared-lemmas]] named them thm_upair_member_*, but a library lemma that is not an entry of the outline is named lem_..., and the MKTD1 site export refused the thm_ names, so the MKTD1 pages were not regenerated. Consequences: kuratowski_injectivity.mktd1 cites the lem_ names; MKTD3 keeps its own theorem thm_upair_member_cases.
+
 # ---- ZFCT ----
 
 @ zfct/outline-source | What is the first download of the ZFCT outline?
-The file ZFCT.zfct, linked as "zfct": the outline shows [zfct|obt|html|pdf] (operator, 2026-12-20). Context: [[mktd2/source-file]] said that ZFCT had no source format and kept [obt|html|pdf]; this entry supersedes that. Consequences: the link is written before a generator writes the file, so it is 404 until #8481 is done; each of ZFCT, NBGT, MKTD1, MKTD2 and MKTD3 links its source named after the system in lower case (outline_formats in program/shared/html/html_common.ML).
+The file ZFCT.zfct, linked as "zfct": the outline shows [zfct|obt|html|pdf] (operator, 2026-12-20, #8481). Context: [[mktd2/source-file]] said that ZFCT had no source format and kept [obt|html|pdf]; this entry supersedes that. Consequences: ZFCT_html_generator.ML writes ZFCT.zfct (headed "theory ZFCT;") with the abbreviations, axioms and theorem statements of program/obt/zfct.obt in the ASCII notation of NOTATION.txt (statements only, no proofs; ZFCT has no kernel); each of ZFCT, NBGT, MKTD1, MKTD2 and MKTD3 links its source named after the system in lower case (outline_formats in program/shared/html/html_common.ML).
 
 @ zfct/no-kernel | Does ZFCT get a kernel of its own?
 No; it is given by its axioms (operator, 2026-12-16, #8430). ZFCT is the sixth theory (operator, 2026-12-17) and has the same reference documents as the five systems: syntax, axioms with their logic, models, categorical semantics. Its axioms are also a theory file, program/obt/zfct.obt, which the checker of theory files checks without any kernel. A .nbg file may name the theory ZFCT: its theorems speak only about sets, and the MKTD3 kernel checks them with the axioms of NBG with global choice. That is sound for ZFCT because such a theory of classes proves about sets only what ZFC proves; a proof may therefore use classes. Tarski's axiom is not among the axioms a .nbg file has, so such a file may prove less than ZFCT does. The relation to NBGT: [site:papers/nbgt/nbgt_and_zfct.pdf|NBGT and ZFCT].
