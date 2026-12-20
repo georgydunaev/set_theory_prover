@@ -960,9 +960,44 @@ fun outline2_rows () =
                      References.Constant => if isSort (#statement d) then "Typ" else symbolWord
                    | References.Former => "Typ"
                    | References.Postulate => "Pst" | _ => "Axm"
-      in (#number d, kind, #name d, #statement d, References.declarationHref d, #note d) end
+        (* the reason a symbol has no definition (LibraryBase.primitiveSymbols) is a comment beside it *)
+        val note = case List.find (fn (n, _) => n = #name d) LibraryBase.primitiveSymbols of
+                       NONE => #note d
+                     | SOME (_, why) => if #note d = "" then why else #note d ^ "; " ^ why
+      in (#number d, kind, #name d, #statement d, References.declarationHref d, note) end
   in
     map recRow (#records index) @ map postRow (#declarations index)
+  end;
+
+(* [WHY] (operator, 2026-12-20) A symbol the kernel defines (DependentEval.definitionTable) is
+   defined in the outline and its PDF, not only on its symbol page: the outline prints the defining
+   equation "Aleph(A) := ..." under the symbol's row, so that no symbol is used without a definition
+   in sight. registered_equation gives (left side, right side) of that equation; the symbol page
+   (registered_definition) shows the same equation. *)
+fun registered_equation name : (DependentSyntax.Term * DependentSyntax.Term) option =
+  let
+    open DependentEval
+    fun apply args = List.foldl (fn (a, f) => App (f, Var a)) (Const name) args
+    fun numbered args = ListPair.zip (List.tabulate (List.length args, fn i => "%" ^ Int.toString (i + 1)), args)
+    fun inst body binds = instantiate body (List.map (fn (p, a) => (p, Var a)) binds)
+    val args = fn n => List.take (["A", "B", "C"], n)
+    fun member x c = App (App (Const "In", x), c)
+    fun equation d =
+      case d of
+        DefPred (_, n, body) => (apply (args n), inst body (numbered (args n)))
+      | DefOperator (_, n, body) => (apply (args n), inst body (numbered (args n)))
+      | DefType (_, tys, body) => let val a = args (List.length tys) in (apply a, inst body (numbered a)) end
+      | DefClass (_, body) => (Const name, body)
+      | DefTerm (_, _, body) => (Const name, body)
+      | DefMember (_, n, body) => (member (Var "z") (apply (args n)), inst body (("%0", "z") :: numbered (args n)))
+      | DefMemberTyped (_, tys, body) =>
+          let val a = List.take (["P", "Q", "R"], List.length tys)
+          in (member (Var "z") (apply a), inst body (("%0", "z") :: numbered a)) end
+      | DefPairMember (_, n, body) =>
+          (member (App (App (Const "DOPair", Var "x"), Var "y")) (apply (args n)),
+           inst body ([("%x", "x"), ("%y", "y")] @ numbered (args n)))
+  in
+    Option.map equation (List.find (fn d => definitionHead d = name) definitionTable)
   end;
 
 (* [WHY] A symbol row declares the symbol with its type ("Symb In :
@@ -997,7 +1032,10 @@ fun outline2_plain rows : string =
        (case outline2_notation name st of
           NONE => ""
         | SOME (t, form) => outline2_pad 9 "" ^ outline2_pad 4 notationWord ^ name ^ " " ^ form ^ "   " ^
-                            outline_comment_text (term_to_unicode t) ^ "\n")
+                            outline_comment_text (term_to_unicode t) ^ "\n") ^
+       (case registered_equation name of
+          NONE => ""
+        | SOME (l, r) => outline2_pad 9 "" ^ outline2_pad 4 "Def" ^ term_to_unicode l ^ " := " ^ term_to_unicode r ^ "\n")
      else "           " ^ term_to_unicode st ^ "\n")) rows);
 
 (* The symbol a definitional statement defines, after its Pi binders: the head S of
@@ -1033,6 +1071,26 @@ fun outline2_definitions () =
                        VerifiedTheorems.allTheorems
         in outline2_definitions_cache := SOME ds; ds end;
 
+(* [WHY] (operator, 2026-12-20) No symbol is used without a definition: a symbol row needs a
+   defining equation in the kernel's table (registered_equation), a definitional record
+   (outline2_definitions) or an entry with its reason in LibraryBase.primitiveSymbols; an entry
+   there that has a definition after all is stale. The outline is not written otherwise. *)
+fun outline2_check_defined rows =
+  let
+    val recorded = List.map #1 (outline2_definitions ())
+    fun defined name = Option.isSome (registered_equation name) orelse List.exists (fn d => d = name) recorded
+    fun listed name = List.exists (fn (p, _) => p = name) LibraryBase.primitiveSymbols
+    val symbols = List.mapPartial (fn (_, kind, name, _, _, _) => if kind = symbolWord then SOME name else NONE) rows
+    val undefined = List.filter (fn n => not (defined n) andalso not (listed n)) symbols
+    val stale = List.filter defined (List.map #1 LibraryBase.primitiveSymbols)
+  in
+    case (undefined, stale) of
+      ([], []) => ()
+    | _ => raise Fail ("outline: symbols without a definition and not in LibraryBase.primitiveSymbols: [" ^
+                       String.concatWith ", " undefined ^ "]; listed there but defined: [" ^
+                       String.concatWith ", " stale ^ "]")
+  end;
+
 fun outline2_html rows : string =
   String.concat (List.map (fn (num, kind, name, st, href, note) =>
     htSpanA [htAttr "class" "ol-num"] (outline2_pad 9 num) ^
@@ -1045,7 +1103,13 @@ fun outline2_html rows : string =
           NONE => ""
         | SOME (t, form) => htSpanA [htAttr "class" "ol-num"] (outline2_pad 9 "") ^
                     htSpanA [htAttr "class" "ol-kind ol-Notation"] (outline2_pad 4 notationWord) ^
-                    html_escape (name ^ " " ^ form) ^ "   " ^ linked_term false (fn () => term_to_unicode t) ^ "\n")
+                    html_escape (name ^ " " ^ form) ^ "   " ^ linked_term false (fn () => term_to_unicode t) ^ "\n") ^
+       (case registered_equation name of
+          NONE => ""
+        | SOME (l, r) => htSpanA [htAttr "class" "ol-num"] (outline2_pad 9 "") ^
+                    htSpanA [htAttr "class" "ol-kind ol-Def"] (outline2_pad 4 "Def") ^
+                    linked_term false (fn () => term_to_unicode l) ^ " := " ^
+                    linked_term false (fn () => term_to_unicode r) ^ "\n")
      else "           " ^ linked_term false (fn () => term_to_unicode st) ^ "\n" ^
           (if outline2_base_kind kind = "Thm" then outline_proof_line "           " (References.proofPage name) else ""))) rows);
 
@@ -1130,36 +1194,15 @@ fun definition NONE = ""
 (* The defining equation of a constant without a recorded definition, from the kernel's own table. *)
 fun registered_definition name =
   let
-    open DependentEval
-    fun apply args = List.foldl (fn (a, f) => App (f, Var a)) (Const name) args
-    fun numbered args = ListPair.zip (List.tabulate (List.length args, fn i => "%" ^ Int.toString (i + 1)), args)
-    fun inst body binds = instantiate body (List.map (fn (p, a) => (p, Var a)) binds)
-    val args = fn n => List.take (["A", "B", "C"], n)
-    fun member x c = App (App (Const "In", x), c)
-    fun equation d =
-      case d of
-        DefPred (_, n, body) => (apply (args n), inst body (numbered (args n)))
-      | DefOperator (_, n, body) => (apply (args n), inst body (numbered (args n)))
-      | DefType (_, tys, body) => let val a = args (List.length tys) in (apply a, inst body (numbered a)) end
-      | DefClass (_, body) => (Const name, body)
-      | DefTerm (_, _, body) => (Const name, body)
-      | DefMember (_, n, body) => (member (Var "z") (apply (args n)), inst body (("%0", "z") :: numbered (args n)))
-      | DefMemberTyped (_, tys, body) =>
-          let val a = List.take (["P", "Q", "R"], List.length tys)
-          in (member (Var "z") (apply a), inst body (("%0", "z") :: numbered a)) end
-      | DefPairMember (_, n, body) =>
-          (member (App (App (Const "DOPair", Var "x"), Var "y")) (apply (args n)),
-           inst body ([("%x", "x"), ("%y", "y")] @ numbered (args n)))
     fun both latex show (l, r) = linked_term latex (fn () => show l) ^ " := " ^ linked_term latex (fn () => show r)
   in
-    case List.find (fn d => definitionHead d = name) definitionTable of
+    case registered_equation name of
       NONE => ""
-    | SOME d =>
-        let val e = equation d
-        in htH2 "Definition" ^
-           htDivA [htAttr "class" "formula-unicode"] (both false term_to_unicode e) ^
-           htDivA [htAttr "class" "formula-latex"] ("\\(" ^ both true term_to_unicode e ^ "\\)") ^
-           htDivA [htAttr "class" "formula-ansii"] (htCode (both false term_to_ansii e)) end
+    | SOME e =>
+        htH2 "Definition" ^
+        htDivA [htAttr "class" "formula-unicode"] (both false term_to_unicode e) ^
+        htDivA [htAttr "class" "formula-latex"] ("\\(" ^ both true term_to_unicode e ^ "\\)") ^
+        htDivA [htAttr "class" "formula-ansii"] (htCode (both false term_to_ansii e))
   end
 fun evidence links =
   let fun link (id, label) = htAA [htAttr "href" (References.recordPage id)] label
@@ -1261,6 +1304,7 @@ fun write_record (th: VerifiedTheorems.TheoremRecord) =
    outlines are built from these. *)
 fun outline_parts () =
   let val o2rows = outline2_rows ()
+      val () = outline2_check_defined o2rows
       val nRecords = List.length (#records index)
   in (List.take (o2rows, nRecords), List.drop (o2rows, nRecords)) end;
 (* The outlines of MKTD3 and MKTD2 begin with the rules of the types that .mktd3 files use. *)
