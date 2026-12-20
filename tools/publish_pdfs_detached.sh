@@ -14,6 +14,7 @@
 #   theory files that are programs                    -> site compiler/ and the list in about.html (tools/compiler_pages.py)
 #   foundations/001_foundations.tex                   -> site foundations.pdf (pdflatex, biber)
 #   site <SYSTEM>/<SYSTEM>_outline.html, css/         -> site outlines/<SYSTEM>.pdf (tools/outline_pdfs.py)
+#   site <SYSTEM>/<SYSTEM>_outline.html, css/, js/    -> site outlines/<SYSTEM>.html (tools/outline_standalone.py, every run)
 # only when its sources changed since the last published build (testing/pdf/stamps), then
 # commits and pushes the PDFs to obeliskproofassistant.github.io on gitlab.
 # Runs: testing/runs/<time>-pdf/{status.txt,log.txt}; progress page testing/progress_pdf.html.
@@ -203,6 +204,11 @@ if changed outlines "${SITE_NAME}" '*_outline.html' 'generated/*.obt' css \
   fi
   BUILT="${BUILT} outlines@${O_SHA}"
 fi
+# [WHY] (operator, 2026-12-20) the html download of an outline is one file named after the system
+# (outlines/MKTD3.html) that keeps its look offline. It takes a second and an unchanged file is no
+# change to commit, so it is built on every run, after mathematics/outline.html above.
+status "RUNNING build outline HTML files (${SITE_NAME} ${O_SHA})"
+timeout 120 python3 "${P}/set_theory_prover/tools/outline_standalone.py" "${SITE}" || FAILED="${FAILED} outlinehtml"
 CORE=program/mktd1/kernel/01_core_ast.ML
 C_SHA="$(git -C "${P}/set_theory_prover" log -1 --format=%h -- "${CORE}")"
 if changed book foundations . || changed bookcore set_theory_prover "${CORE}"; then

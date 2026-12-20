@@ -67,8 +67,10 @@ fun outline_is_theory_file system = has_theory_file system andalso system <> nam
    linked before its generator exists, decisions zfct/outline-source, nbgt/outline-source,
    mktd1/outline-source): mktd3 the MKTD3 library as one file (MKTD3_html_generator.ML), mktd2 its
    MKTD2 records (MKTD2_html_generator.ML); then obt the theory file with its proofs where there is one,
-   txt the outline without proofs where the outline is not the theory file, html the outline page, pdf the
-   outline page typeset (tools/outline_pdfs.py, in the PDF lane; a site path, not under generated/).
+   txt the outline without proofs where the outline is not the theory file, html the outline page as one
+   file that works offline, named after the system (operator, 2026-12-20: "MKTD3.html", not
+   "outline.html"; tools/outline_standalone.py), pdf the outline page typeset (tools/outline_pdfs.py);
+   both in the PDF lane, site paths, not under generated/.
    Links are logical names, relative to generated/. The other outlines (BASE, ROCQ, LEAN, HoTT,
    AnTT) have no source link until the operator names their formats. *)
 val outline_source_systems = [nameZFCT, nameNBGT, nameMKTD1, nameMKTD2, nameMKTD3];
@@ -81,7 +83,7 @@ fun outline_formats system =
    then [(outline_source_format system, outline_source_file system)] else []) @
   (if has_theory_file system then [("obt", outline_theory_file system)] else []) @
   (if outline_is_theory_file system then [] else [("txt", outline_text_file system)]) @
-  [("html", system_file system "outline" ^ ".html"),
+  [("html", "../outlines/" ^ system ^ ".html"),
    ("pdf", "../outlines/" ^ system ^ ".pdf")];
 fun outline_downloads system =
   "[" ^ String.concatWith "|" (List.map (fn (format, file) =>
