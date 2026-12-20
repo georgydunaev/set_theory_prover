@@ -1,10 +1,10 @@
 GENERATED FILE - DO NOT EDIT BY HAND. Generator: tools/repetitions.py
 The repeated proof fragments of program/mktd3/theories/*.mktd3 (#8450).
 
-Repeated proof fragments: 29 in two or more declarations, 34 inside one; theorems of one statement: 7 groups
+Repeated proof fragments: 31 in two or more declarations, 36 inside one; theorems of one statement: 7 groups
 (a fragment: a subterm of a written proof that is a proof and no cast (typed T e), 6 or more symbols, variables abstracted; the most text first)
 
-In two or more declarations: 29
+In two or more declarations: 31
 
 6 symbols, 6 occurrences: (fn (w_u : Unit) => (s (inl Unit Unit Tt)))
     in inductive_types.mktd3 thm_treew_induction (3), round_trips.mktd3 thm_treews_induction (3)
@@ -12,8 +12,6 @@ In two or more declarations: 29
     in inductive_types.mktd3 thm_treew_induction (3), round_trips.mktd3 thm_treews_induction (3)
 6 symbols, 5 occurrences: (snd ((typed ((And ((In B) U)) ((In B) On))) k))
     in cardinals.mktd3 thm_universe_inter_on_is_ordinal (2), cardinals.mktd3 thm_ordinals_not_card_less_eq_ordinal, cardinals.mktd3 thm_cardinality_of_universe (2)
-6 symbols, 4 occurrences: (fst ((typed ((And ((In B) U)) ((In B) On))) k))
-    in cardinals.mktd3 thm_universe_inter_on_is_ordinal, cardinals.mktd3 thm_cardinality_of_universe (2), alephs.mktd3 thm_universe_next_cardinal_closed
 16 symbols, 2 occurrences: ((((pb (s (inl Unit Unit Tt))) (s (inr Unit Unit Tt))) (k (inl Unit Unit Tt))) (k (inr Unit Unit Tt)))
     in inductive_types.mktd3 thm_treew_induction, round_trips.mktd3 thm_treews_induction
 8 symbols, 3 occurrences: (((((thm_pair_of_restriction F) a) x) y) (transport Class (fn (w : Class) => ((In w) ((Restrict F) a))) p ((DOPair x) y) q hp))
@@ -30,6 +28,8 @@ In two or more declarations: 29
     in set_axioms.mktd3 thm_emptyset_is_subclass, ordinal_arithmetic.mktd3 thm_ordinal_sum_zero_left, products_and_maps.mktd3 thm_maps_from_empty
 6 symbols, 3 occurrences: (transport Class (fn (k : Class) => ((In k) K)) t z (((eq_sym z) t) eq) h)
     in dunaev_pairs.mktd3 ms_member_from_eq, ordinals.mktd3 thm_ordinal_trichotomy, ordinals.mktd3 thm_ordinal_subset_then_member
+6 symbols, 3 occurrences: (fst ((typed ((And ((In B) U)) ((In B) On))) k))
+    in cardinals.mktd3 thm_universe_inter_on_is_ordinal, cardinals.mktd3 thm_cardinality_of_universe (2)
 6 symbols, 3 occurrences: (((((ms_restrict c) b) d) ((((thm_trans_member_subset b) c) (fst (snd hb))) (fst hc))) (fst hd))
     in ordinal_arithmetic.mktd3 thm_ordinal_sum_member, ordinal_arithmetic.mktd3 thm_ordinal_product_member, infinite_cardinals.mktd3 thm_block_start_member
 11 symbols, 2 occurrences: (fn (A : Prop) => (fn (B : Prop) => (fn (a : A) => (fn (C : Prop) => (fn (l : (Pi (_ : A) -> C)) => (fn (r : (Pi (_ : B) -> C)) => (l a)))))))
@@ -44,6 +44,10 @@ In two or more declarations: 29
     in ordinals.mktd3 thm_ordinal_member_reaches, ordinal_arithmetic.mktd3 in_equal
 8 symbols, 2 occurrences: (fn (c2 : ((Or (Id Class x v)) ((In v) x))) => ((false_elim ((In x) v)) (noVU ((((((thm_ordinal_member_reaches u) x) v) ou) hx) c2))))
     in ordinals.mktd3 thm_ordinal_trichotomy, ordinals.mktd3 thm_ordinal_class_is_ordinal_or_on
+8 symbols, 2 occurrences: ((((ex_intro Class) (fn (y : Class) => (Id Class p ((DOPair x) y)))) y) (snd hy))
+    in transfinite_recursion.mktd3 thm_class_map_pairs_only, transfinite_recursion.mktd3 thm_map_on_set_is_set
+8 symbols, 2 occurrences: (((((ms_restrict set1) ((OrdPower d) b)) x) ((((((thm_iteration_start_subset On) set1) (power_step d)) b) ((thm_power_iterable d) hd)) hb)) l)
+    in ordinal_arithmetic.mktd3 thm_ordinal_power_left_monotone, ordinal_arithmetic.mktd3 thm_ordinal_power_of_sum
 7 symbols, 2 occurrences: (fn (a : A) => (fn (C : Prop) => (fn (l : (Pi (_ : A) -> C)) => (fn (r : (Pi (_ : B) -> C)) => (l a)))))
     in prelude.mktd3 or_inl, prelude.mktd3 or_inr
 7 symbols, 2 occurrences: (fn (b : Class) => (fn (hb : ((In b) a)) => (((eq_sym ((ValOf F) b)) ((ValOf H) b)) ((ih b) hb))))
@@ -60,12 +64,12 @@ In two or more declarations: 29
     in ordinals.mktd3 thm_ordinal_subset_is_less_or_equal, ordinals.mktd3 thm_successor_member_cases
 6 symbols, 2 occurrences: (transport Class (fn (q : Class) => ((CardLessEq c) q)) y z (((eq_sym z) y) c3) le)
     in cardinals.mktd3 thm_initial_ordinal_is_cardinal, cardinals.mktd3 thm_cardinality_of_universe
-6 symbols, 2 occurrences: (((((thm_universe_successor_closed U) x) ((thm_universe_preuniverse U) uu)) (fst hx)), ((thm_successor_is_ordinal x) (snd hx)))
-    in ordinal_arithmetic.mktd3 thm_sum_iterable, infinite_cardinals.mktd3 thm_blocks_iterable
+6 symbols, 2 occurrences: (fn (b : Class) => (fn (hb : ((In b) On)) => ((((thm_ordinal_product_is_ordinal a) b) ha) hb)))
+    in normal_functions.mktd3 thm_product_is_normal, cardinal_arithmetic.mktd3 thm_ordinal_division_unique
 6 symbols, 2 occurrences: (snd ((typed ((And ((In b) On)) ((CardLessEq b) A))) hb))
     in alephs.mktd3 thm_next_cardinal_is_cardinal, alephs.mktd3 thm_nothing_before_next_cardinal
 
-Inside one declaration: 34
+Inside one declaration: 36
 
 20 symbols, 3 occurrences: (fn (w_b : Bool) => (sum_rec Unit Unit (fn (w_b2 : Bool) => (TreeW A)) (fn (w_u : Unit) => (s (inl Unit Unit Tt))) (fn (w_u : Unit) => (s (inr Unit Unit Tt))) w_b))
     in inductive_types.mktd3 thm_treew_induction (3)
@@ -119,6 +123,10 @@ Inside one declaration: 34
     in cardinals.mktd3 thm_equinumerous_classes_same_cardinality (2)
 7 symbols, 2 occurrences: ((thm_successor_in_omega y) (fst (snd ((typed ((And (Set y)) (below_omega y))) hy))))
     in cardinals.mktd3 thm_omega_not_card_less_eq_member (2)
+7 symbols, 2 occurrences: (transport Class (fn (t : Class) => ((In t) f)) z ((DOPair y) v) ev (fst hz))
+    in transfinite_recursion.mktd3 thm_map_on_set_is_set (2)
+7 symbols, 2 occurrences: (fst ((((((((thm_iteration_limit On) b) (repeat F)) omega) H) thm_omega_in_on) thm_omega_nonempty_limit_ordinal) m))
+    in normal_functions.mktd3 thm_normal_function_fixed_point (2)
 7 symbols, 2 occurrences: (((((ms_member_from_eq ((ValOf g) z)) D) y) (snd (snd q2))) (((fst hg) z) (fst (snd q2))))
     in products_and_maps.mktd3 thm_union_card_less_eq (2)
 7 symbols, 2 occurrences: (snd ((typed ((And (Set x)) (infinite_cardinal x))) (((((ms_restrict k) infinite_cardinals) x) s) hx)))
