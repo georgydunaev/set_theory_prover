@@ -124,7 +124,7 @@ fun class_if_then_else_def_entry_fm () : Truth.Expression =
   KernelDefinitions.def_formula def_class_conditional_cert;
 
 (* The conditionals over types (thm_simple_conditional_true/_false, thm_dependent_conditional_true/
-   _false) are theorems derived from rule IfDef since 2026-12-05 (#8183): mktd1/library/type_conditionals.ML. *)
+   _false) are theorems derived from rule IfDef since 2026-12-05 (#8183): mktd1/theories/type_conditionals.mktd1. *)
 
 
 fun value_def_entry_fm () : Truth.Expression =

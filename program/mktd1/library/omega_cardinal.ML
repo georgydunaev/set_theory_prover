@@ -509,7 +509,7 @@ local
     end
   fun sng_set thA =
     let val ta = case setPart (concl thA) of SOME t => t | NONE => err "sng_set"
-    in use (allE (EqSubst.freshen thm_singleton_is_set) [ta]) thA end
+    in use (allE (EqSubst.freshen (Mktd1Reader.theorem "thm_singleton_is_set")) [ta]) thA end
   (* gl |- a in S  ==>  gl |- {a} c= S *)
   fun sng_sub thA =
     let

@@ -12,7 +12,7 @@ in
     in classInjectionGraph base D C term (fn m => range (name m) m)
          (fn mu => fn mv => fn same => cancel (name mu) (name mv) mu mv same) end
   (* setA : A set  ==>  {A} set *)
-  fun singletonSet setA = use (allE (EqSubst.freshen thm_singleton_is_set) [(valOf (setPart (concl setA)))]) setA
+  fun singletonSet setA = use (allE (EqSubst.freshen (Mktd1Reader.theorem "thm_singleton_is_set")) [(valOf (setPart (concl setA)))]) setA
 end
 end;
 

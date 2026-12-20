@@ -576,7 +576,7 @@ fun simple_if_then_else_def_entry () : Entry =
       "simple_if at true (polymorphic non-dependent conditional over Type)"
     ),
   field_yty         = YThm,
-  field_data        = DFm (TypeConditionals.simple_true_formula),
+  field_data        = DFm (thm_to_entry_fm (Mktd1Reader.theorem "thm_simple_conditional_true")),
   field_opt_comment = SOME ((("The polymorphic conditional simple_if(T, b, t1, t2) on the elements of a type T: in " ^ nameMKTD1 ^ " a type is a class and Bool is {") ^ g_down_tack ^ ", " ^ g_up_tack ^ "}, so its computation rules are those of the class conditional def_class_conditional. This is the rule for b = " ^ g_down_tack ^ " (the rule for b = " ^ g_up_tack ^ " is thm_simple_conditional_false), derived from rule IfDef (#8183).")),
   field_cmd         = Unit_id
 };
@@ -588,7 +588,7 @@ fun simple_if_false_entry () : Entry =
       "simple_if at false (polymorphic non-dependent conditional over Type)"
     ),
   field_yty         = YThm,
-  field_data        = DFm (TypeConditionals.simple_false_formula),
+  field_data        = DFm (thm_to_entry_fm (Mktd1Reader.theorem "thm_simple_conditional_false")),
   field_opt_comment = SOME ("The second computation rule of the polymorphic conditional (the first is thm_simple_conditional_true): with b = " ^ g_up_tack ^ " the conditional selects its second branch; derived from rule IfDef (#8183)."),
   field_cmd         = Unit_id
 };
@@ -600,7 +600,7 @@ fun if_dep_def_entry () : Entry =
       s_if_dep ^ (" at true (dependent conditional over (Bool " ^ g_rightwards_arrow ^ " Type))")
     ),
   field_yty         = YThm,
-  field_data        = DFm (TypeConditionals.dependent_true_formula),
+  field_data        = DFm (thm_to_entry_fm (Mktd1Reader.theorem "thm_dependent_conditional_true")),
   field_opt_comment = SOME ("The dependent version of thm_simple_conditional_true: the type T(b) of the result depends on the Boolean b. For the family T(" ^ g_down_tack ^ ") = X, T(" ^ g_up_tack ^ ") = Y the selected element lies in the selected type IF b THEN X ELSE Y FI; derived from rule IfDef (#8183)."),
   field_cmd         = Unit_id
 };
@@ -613,7 +613,7 @@ fun if_dep_false_entry () : Entry =
       s_if_dep ^ (" at false (dependent conditional over (Bool " ^ g_rightwards_arrow ^ " Type))")
     ),
   field_yty         = YThm,
-  field_data        = DFm (TypeConditionals.dependent_false_formula),
+  field_data        = DFm (thm_to_entry_fm (Mktd1Reader.theorem "thm_dependent_conditional_false")),
   field_opt_comment = SOME ("The second branch of the dependent conditional (the first is thm_dependent_conditional_true): for b = " ^ g_up_tack ^ " the selected element y lies in the selected type IF " ^ g_up_tack ^ " THEN X ELSE Y FI = Y; derived from rule IfDef (#8183)."),
   field_cmd         = Unit_id
 };
@@ -1765,7 +1765,7 @@ fun unordered_set_pair_entry () : Entry =
 {
   field_title = "Sethood and members of an unordered pair",
   field_yty = YThm,
-  field_data = DFm (thm_to_entry_fm thm_unordered_set_pair),
+  field_data = DFm (thm_to_entry_fm (Mktd1Reader.theorem "thm_unordered_set_pair")),
   field_opt_comment = SOME "PairSetAx gives sethood. The definition of the unordered pair gives its members.",
   field_cmd = Unit_id
 };
@@ -2270,8 +2270,8 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_proper_class_iff_cardinality_ordinals", checked_class_law "Proper classes have exactly the default ordinal cardinal" thm_proper_class_iff_cardinality_ordinals),
   ("thm_cardinality_of_universal_class", checked_class_law "The cardinality of the universal class" thm_cardinality_of_universal_class),
   ("thm_set_less_than_universal_class", checked_class_law "Every set is strictly smaller than the universal class" thm_set_less_than_universal_class),
-  ("thm_universal_tightness_iff_proper_class_injections", checked_class_law "Tightness of V in terms of injections into proper classes" thm_universal_tightness_iff_proper_class_injections),
-  ("thm_universal_tightness_implies_ordinal_injection", checked_class_law "Tightness of V gives an injection of all sets into the ordinals" thm_universal_tightness_implies_ordinal_injection),
+  ("thm_universal_tightness_iff_proper_class_injections", checked_class_law "Tightness of V in terms of injections into proper classes" (Mktd1Reader.theorem "thm_universal_tightness_iff_proper_class_injections")),
+  ("thm_universal_tightness_implies_ordinal_injection", checked_class_law "Tightness of V gives an injection of all sets into the ordinals" (Mktd1Reader.theorem "thm_universal_tightness_implies_ordinal_injection")),
   ("thm_tightness_implies_union", checked_class_law "Tightness of V gives the union axiom, without Tarski's axiom" thm_tightness_implies_union),
   ("thm_union_iff_tightness", checked_class_law "The union axiom and the tightness of V are equivalent, without Tarski's axiom" thm_union_iff_tightness),
   ("thm_epsilon_induction_iff_regularity", checked_class_law ("Regularity is equivalent to " ^ g_element_of ^ "-induction") thm_epsilon_induction_iff_regularity),
@@ -2324,7 +2324,7 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("def_power_class",                power_class_def_entry),
   ("thm_power_member_subclass", checked_class_law "A member of the power class of a is a subclass of a" thm_power_member_subclass),
   ("thm_unordered_set_pair", unordered_set_pair_entry),
-  ("thm_singleton_is_set", checked_class_law "The singleton of a set is a set" thm_singleton_is_set),
+  ("thm_singleton_is_set", checked_class_law "The singleton of a set is a set" (Mktd1Reader.theorem "thm_singleton_is_set")),
   ("thm_class_function_agreement", checked_class_law "Membership agreement of class functions" thm_class_function_agreement),
   ("thm_approx_coherence_on_overlap", checked_class_law "Coherence of ordinal approximations on their common domain" thm_approx_coherence_on_overlap),
   ("thm_approximation_unique", checked_class_law "At most one recursion approximation on a given domain" thm_approximation_unique),

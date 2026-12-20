@@ -13,7 +13,7 @@ local
   fun memberRight a b setB = bwd (elem def_upair_cert [a,b] b)
     (andI setB (orI2 (Eq b a) (eqRefl (gl_of setB) b)))
   fun setPair a b setA setB =
-    andE1 (use (allE (EqSubst.freshen thm_unordered_set_pair) [a,b]) (andI setA setB))
+    andE1 (use (allE (EqSubst.freshen (Mktd1Reader.theorem "thm_unordered_set_pair")) [a,b]) (andI setA setB))
   fun pairFacts a b setA setB = let
     val aa = up (a,a) and ab = up (a,b)
     val raw = up (aa,ab)

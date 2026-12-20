@@ -115,7 +115,7 @@ local
         in negE notIn isIn end) end)
     end
 
-  val pairSet = EqSubst.freshen thm_unordered_set_pair
+  val pairSet = EqSubst.freshen (Mktd1Reader.theorem "thm_unordered_set_pair")
   fun setUp a b = andE1 (use (allE pairSet [#1 a,#1 b]) (andI (#2 a) (#2 b)))
   fun setOf th = (case concl th of EInject e => valOf (destHPSet e) | _ => err "sethood", th)
   fun setKpair setA setB =
@@ -127,7 +127,7 @@ local
   val x = EVar vx
   val tight = EInject (HPTight V)
   val G = [Set x,tight]
-  val wide = fwd (lift G thm_universal_tightness_iff_proper_class_injections) (hyp G tight)
+  val wide = fwd (lift G (Mktd1Reader.theorem "thm_universal_tightness_iff_proper_class_injections")) (hyp G tight)
   val setX = hyp G (Set x)
   val U = EInject (CHUnion x)
   val (av,uv,vv,bv,yv,pv,rv) = (DefGen.fresh_var (),DefGen.fresh_var (),DefGen.fresh_var (),

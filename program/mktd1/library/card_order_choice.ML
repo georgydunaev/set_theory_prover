@@ -605,7 +605,7 @@ local
       val onB = rw cardOn (le on B) (injectsCard B gl)
     in allI vB (impI (leTrans (eSets,on,B) (lift gl thm_universe_injects_into_ordinals) onB)) end
   val thm_universal_class_is_tight = DefGen.verify "thm_universal_class_is_tight"
-    (bwd thm_universal_tightness_iff_proper_class_injections properInjections)
+    (bwd (Mktd1Reader.theorem "thm_universal_tightness_iff_proper_class_injections") properInjections)
   (* [WHY] assembled here, not with the other closure facts in universe_definitions.ML:
      tightness needs V <~ On, which needs the choice-driven enumeration above. *)
   val thm_universal_class_is_class_universe = DefGen.verify "thm_universal_class_is_class_universe"

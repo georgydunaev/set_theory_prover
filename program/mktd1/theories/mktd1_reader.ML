@@ -23,7 +23,9 @@
 
   [WHY] Not trusted: it reads text and calls the forward kit (mktd1/library/seq_kit_base.ML); every
   theorem it returns is built by the kernel (Thm), and its statement is compared with the stated one.
-  [WHY] Loaded after the MKTD1 library and mktd1/ansii_parser.ML, whose procedures it names.
+  [WHY] Loaded in the library chain (mktd1/library/foundations.ML) after mktd1/library/seq_kit.ML
+  and mktd1/ansii_parser.ML, whose procedures it names; the later library files cite the lemmas it
+  reads with Mktd1Reader.theorem.
 **)
 
 structure Mktd1Reader =
@@ -407,6 +409,9 @@ struct
       else fail where_ "the steps prove another statement"
     end
 
+  (* the lemmas read so far, each as DefGen.verify returned it: its citation by name *)
+  val read : (string * Thm) list ref = ref []
+
   (* a lemma is checked, then named in the kernel (DefGen.verify), so later proofs cite it *)
   fun lemma (file : string) (abbrevs : Abbrev list) (name : string) (head : string) (pieces : string list) : Entry * string list =
     let
@@ -414,8 +419,14 @@ struct
       val statement = formula abbrevs where_ head
       val (closed, after) = block file where_ abbrevs [] [] statement pieces
       val _ = if null (SeqKitBase.gl_of closed) then () else fail where_ "hypotheses left open"
-      val _ = DefGen.verify name closed
+      val _ = read := (name, DefGen.verify name closed) :: !read
     in (Lemma { name = name, statement = statement, theorem = closed, file = file }, after) end
+
+  (* the theorem a .mktd1 file proved, as the library cites it (by name, PThm_prf) *)
+  fun theorem (name : string) : Thm =
+    case List.find (fn (n, _) => n = name) (!read) of
+        SOME (_, th) => th
+      | NONE => raise Mktd1Error ("no .mktd1 file has proved " ^ name)
   (* ---- files ---- *)
 
   fun readFile (path : string) : string =
@@ -477,4 +488,11 @@ struct
           val body = if String.isPrefix ":=" body then trim (String.extract (body, 2, NONE)) else fail p (name ^ ": expected :=")
         in abbrevs := { name = name, params = params, body = body } :: !abbrevs end
     in file path end
+
+  (* a file of the library chain (mktd1/library/foundations.ML), read like
+     CheckSelection.useIfNeeded loads an SML file: skipped after the file named by OBELISK_CHECK_UPTO *)
+  fun useIfNeeded (path : string) : unit =
+    if !CheckSelection.passedUpto then print ("[check-selection] skipped " ^ path ^ "\n")
+    else (ignore (readEntries path);
+          case CheckSelection.upto of SOME f => if f = path then CheckSelection.passedUpto := true else () | NONE => ())
 end;

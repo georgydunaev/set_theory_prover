@@ -79,7 +79,7 @@ struct
       case ename of
       "thm_empty_set_is_subclass"        => SOME thm_emptyset_subclass_all
     | "axm_tarski_universes"           => SOME (Thm.TarskiAx ())
-    | "thm_unordered_set_pair" => SOME thm_unordered_set_pair
+    | "thm_unordered_set_pair" => SOME (Mktd1Reader.theorem "thm_unordered_set_pair")
     | "thm_in_own_successor_cardinal" => SOME thm_in_own_successor_cardinal
     | "thm_on_member_subclass" => SOME thm_on_member_subclass
     | "thm_burali_forti_on_proper" => SOME thm_burali_forti_on_proper
@@ -87,7 +87,7 @@ struct
     | "thm_v_is_proper_class" => SOME thm_v_is_proper_class
     | "thm_not_in_self" => SOME thm_not_in_self
     | "thm_power_member_subclass" => SOME thm_power_member_subclass
-    | "thm_singleton_is_set" => SOME thm_singleton_is_set
+    | "thm_singleton_is_set" => SOME (Mktd1Reader.theorem "thm_singleton_is_set")
     | "thm_class_function_agreement" => SOME thm_class_function_agreement
     | "thm_approx_coherence_on_overlap" => SOME thm_approx_coherence_on_overlap
     | "thm_approximation_unique" => SOME thm_approximation_unique
@@ -272,10 +272,10 @@ struct
     | "thm_class_product_distributive" => SOME thm_class_product_distributive
     | "thm_universal_class_is_tight" => SOME thm_universal_class_is_tight
     | "thm_union"                     => SOME thm_union_set_from_tarski
-    | "thm_simple_conditional_true"     => SOME TypeConditionals.thm_simple_true
-    | "thm_simple_conditional_false"    => SOME TypeConditionals.thm_simple_false
-    | "thm_dependent_conditional_true"  => SOME TypeConditionals.thm_dependent_true
-    | "thm_dependent_conditional_false" => SOME TypeConditionals.thm_dependent_false
+    | "thm_simple_conditional_true"     => SOME (Mktd1Reader.theorem "thm_simple_conditional_true")
+    | "thm_simple_conditional_false"    => SOME (Mktd1Reader.theorem "thm_simple_conditional_false")
+    | "thm_dependent_conditional_true"  => SOME (Mktd1Reader.theorem "thm_dependent_conditional_true")
+    | "thm_dependent_conditional_false" => SOME (Mktd1Reader.theorem "thm_dependent_conditional_false")
     | "thm_intensionality"            => SOME thm_3_11_intensionality
     | "thm_ordinals_is_ordinal"         => SOME thm_on_is_ordinal
     | "thm_family_evaluation"          => SOME thm_3_37_family_eval_when_defined
@@ -311,8 +311,8 @@ struct
     | "thm_proper_class_iff_cardinality_ordinals" => SOME thm_proper_class_iff_cardinality_ordinals
     | "thm_cardinality_of_universal_class" => SOME thm_cardinality_of_universal_class
     | "thm_set_less_than_universal_class" => SOME thm_set_less_than_universal_class
-    | "thm_universal_tightness_iff_proper_class_injections" => SOME thm_universal_tightness_iff_proper_class_injections
-    | "thm_universal_tightness_implies_ordinal_injection" => SOME thm_universal_tightness_implies_ordinal_injection
+    | "thm_universal_tightness_iff_proper_class_injections" => SOME (Mktd1Reader.theorem "thm_universal_tightness_iff_proper_class_injections")
+    | "thm_universal_tightness_implies_ordinal_injection" => SOME (Mktd1Reader.theorem "thm_universal_tightness_implies_ordinal_injection")
     | "thm_tightness_implies_union" => SOME thm_tightness_implies_union
     | "thm_union_iff_tightness" => SOME thm_union_iff_tightness
     | "thm_epsilon_induction_iff_regularity" => SOME thm_epsilon_induction_iff_regularity

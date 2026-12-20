@@ -267,7 +267,7 @@ in
            choose (andE2 (fwd (kappa_iff (successors Q x) u) (andE1 info))) (fn y => fn yInfo =>
              k y (andE1 yInfo) (rw (andE2 yInfo) (In z (succ (rank y))) (lift (gl_of yInfo) (andE2 info))))) end
     val setEmpty = in_set (andE1 (fwd (unf def_inductive_class_cert [om]) thm_3_59_omega_inductive))
-    fun setSingleton s = use (allE (EqSubst.freshen thm_singleton_is_set) [(valOf (setPart (concl s)))]) s
+    fun setSingleton s = use (allE (EqSubst.freshen (Mktd1Reader.theorem "thm_singleton_is_set")) [(valOf (setPart (concl s)))]) s
     val zv = DefGen.fresh_var ()
     val z = EVar zv
     val rankEmpty =

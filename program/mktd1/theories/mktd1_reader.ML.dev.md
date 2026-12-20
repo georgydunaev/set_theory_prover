@@ -15,6 +15,12 @@ The MKTD1 library as source text, as `.mktd3` is for MKTD3 (decision of 2026-12-
   `take` comes before `assume` in a block. A fact made before an `assume` is lifted into the new
   context; the facts of a block are local to it. `note h = J` keeps the formula that J proves.
 - A checked lemma is named in the kernel (`DefGen.verify`), so a later lemma cites it by name.
+- The reader is part of the library chain (`mktd1/library/foundations.ML`): it is loaded after
+  `mktd1/library/seq_kit.ML` and `mktd1/ansii_parser.ML`, and `Mktd1Reader.useIfNeeded` reads a
+  translated file at the place of its SML file, skipped like `CheckSelection.useIfNeeded` after the
+  file named by `OBELISK_CHECK_UPTO`. A later SML file cites a lemma of a `.mktd1` file with
+  `Mktd1Reader.theorem NAME`, the citation that `DefGen.verify` returned, never a copy of its
+  proof. The `.mktd1` files are in the fingerprint of the heap of `tools/heap_debug.sh`.
 - A name in a justification is, in this order: a procedure of the table in `word`, a fact or
   hypothesis of the block, a theorem named in the kernel (`Thm.named_theorems`, cited by
   `PThm_prf`), a library theorem that is an SML value and not named (`valueTheorems`, until the

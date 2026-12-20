@@ -13,7 +13,7 @@ local
     in bwd rule (andI (in_set inner) (exI ex container (andI outer inner))) end
   fun selfSingleton t setT =
     bwd (elem def_singleton_cert [t] t) (andI setT (eqRefl (gl_of setT) t))
-  fun singletonSet t setT = use (allE (EqSubst.freshen thm_singleton_is_set) [t]) setT
+  fun singletonSet t setT = use (allE (EqSubst.freshen (Mktd1Reader.theorem "thm_singleton_is_set")) [t]) setT
 
   val projectionSet = let
     val s = EVar vs and l = EVar vL and x = EVar vx

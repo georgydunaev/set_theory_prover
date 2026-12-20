@@ -82,7 +82,7 @@ local
   val g = [And (Set A) (Set B)]
   val sets = hyp g (And (Set A) (Set B))
   val setA = andE1 sets and setB = andE2 sets
-  val pairSet = andE1 (use (freshAll thm_unordered_set_pair [A,B]) sets)
+  val pairSet = andE1 (use (freshAll (Mktd1Reader.theorem "thm_unordered_set_pair") [A,B]) sets)
   val unionSet = use (freshAll thm_union_set_from_tarski [up (A,B)]) pairSet
   fun inPair t setT eqs = bwd (elem def_upair_cert [A,B] t) (andI setT eqs)
   fun toUnion m = binCases (A,B) m

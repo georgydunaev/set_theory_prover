@@ -65,7 +65,8 @@ last = -1; need_index = False
 for n in names:
     if re.search(r'\("%s",' % re.escape(n), index):
         need_index = True; continue
-    pat = re.compile(r'(\bval\s+%s\b|name\s*=\s*"%s")' % (re.escape(n), re.escape(n)))
+    # [WHY] a .mktd1 file of the chain (PLAN 12) names its theorems with "lemma NAME :"
+    pat = re.compile(r'(\bval\s+%s\b|name\s*=\s*"%s"|^lemma\s+%s\s*:)' % (re.escape(n), re.escape(n), re.escape(n)), re.M)
     hit = None
     for i, f in enumerate(chain):
         p = os.path.join(prog, f)

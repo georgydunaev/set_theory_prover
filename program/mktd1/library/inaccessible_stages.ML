@@ -249,7 +249,7 @@ in
               val (l,r) = dest_or (concl either)
               fun case' e m = let val he = hyp (e :: gl_of p) e in rw (eqSym he) (In (EVar v) S) (at m he) end
               val sub = subI (up (x,y)) S v (orE either (case' l xS) (case' r yS))
-            in put nextIn sub (andE1 (use (freshAll thm_unordered_set_pair [x,y]) (andI (in_set (andE1 h)) (in_set (andE2 h))))) end))))))
+            in put nextIn sub (andE1 (use (freshAll (Mktd1Reader.theorem "thm_unordered_set_pair") [x,y]) (andI (in_set (andE1 h)) (in_set (andE2 h))))) end))))))
         val closedRule = unf def_indexed_union_closed_cert [U]
         val (iv,iRest) = dest_fora (rhsOf closedRule)
         val (fv,_) = dest_fora iRest

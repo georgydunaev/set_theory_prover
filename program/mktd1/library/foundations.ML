@@ -1872,14 +1872,19 @@ val _ = CheckSelection.useIfNeeded "mktd1/library/numerals.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/class_injections.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/universal_class_size.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/universe_definitions.ML";
-val _ = CheckSelection.useIfNeeded "mktd1/library/type_conditionals.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/guarded_definitions.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/let_subst.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/seq_kit.ML";
+(* [WHY] PLAN 12 (#8480): the translated library files are .mktd1 files, read by
+   mktd1/theories/mktd1_reader.ML after the forward kit it names (seq_kit.ML); later files cite
+   their lemmas with Mktd1Reader.theorem. No file before this point cites type_conditionals. *)
+val _ = CheckSelection.useIfNeeded "mktd1/ansii_parser.ML";
+val _ = CheckSelection.useIfNeeded "mktd1/theories/mktd1_reader.ML";
+val _ = Mktd1Reader.useIfNeeded "mktd1/theories/type_conditionals.mktd1";
 val _ = CheckSelection.useIfNeeded "mktd1/library/epsilon_quantifiers.ML";
-val _ = CheckSelection.useIfNeeded "mktd1/library/universal_class_tightness.ML";
+val _ = Mktd1Reader.useIfNeeded "mktd1/theories/universal_class_tightness.mktd1";
 val _ = CheckSelection.useIfNeeded "mktd1/library/cardinal_bounds.ML";
-val _ = CheckSelection.useIfNeeded "mktd1/library/unordered_set_pair.ML";
+val _ = Mktd1Reader.useIfNeeded "mktd1/theories/unordered_set_pair.mktd1";
 val _ = CheckSelection.useIfNeeded "mktd1/library/kuratowski_injectivity.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/union_from_tightness.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/regularity.ML";

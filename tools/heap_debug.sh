@@ -16,7 +16,8 @@
 # loads everything from source.
 #
 # [WHY] The fingerprint covers every .ML file under program/ except the generator files that are
-# loaded after mktd1/main/newchecker.ML (GENERATORS below), the entry order files program/mktd1/library/*.txt, and
+# loaded after mktd1/main/newchecker.ML (GENERATORS below), the entry order files program/mktd1/library/*.txt,
+# the .mktd1 files, and
 # the environment variables that change the load: mktd1/main/newchecker.ML loads the kernel and library with
 # PolyML.use, so the exact file list is not observable; any change outside the generators makes
 # the state stale, and `gen` refuses a stale state.
@@ -25,18 +26,17 @@ REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 P="${REPO}/program"
 H="${REPO}/build/heap"
 mkdir -p "${H}"
-# [WHY] The readers of .mktd1 files (program/mktd1/theories/, PLAN 12) are loaded after the library
-# like the generators, so they do not make the state stale.
-GENERATORS='^program/(nbgt|base|mktd1|mktd2|mktd3|zfct|rocq|lean|hott|antt|obt)/site/[A-Za-z][A-Za-z0-9_]*\.ML$|^program/mktd1/theories/[A-Za-z][A-Za-z0-9_]*\.ML$'
+GENERATORS='^program/(nbgt|base|mktd1|mktd2|mktd3|zfct|rocq|lean|hott|antt|obt)/site/[A-Za-z][A-Za-z0-9_]*\.ML$'
 
 # [WHY] 2026-12-08: the site export also loads from this heap, so everything the library load
 # reads is fingerprinted: the .ML sources, the entry order files program/mktd1/library/*.txt
-# (mktd1/library/entries.ML), and the environment variables that change what is loaded.
+# (mktd1/library/entries.ML), the .mktd1 files the library chain reads (program/mktd1/theories/,
+# PLAN 12), and the environment variables that change what is loaded.
 # [WHY] 2026-12-14: the load itself writes these ignored files. Counted in the fingerprint, they made
 # the first state saved in a fresh clone stale at once.
 WRITTEN_BY_LOAD='^program/tmp/.*\.ML$'
 fingerprint() {
-  (cd "${REPO}" && { find program -name '*.ML' -type f; find program/mktd1/library -name '*.txt' -type f; } \
+  (cd "${REPO}" && { find program -name '*.ML' -type f; find program/mktd1/library -name '*.txt' -type f; find program/mktd1/theories -name '*.mktd1' -type f; } \
      | LC_ALL=C sort | grep -Ev "${GENERATORS}" | grep -Ev "${WRITTEN_BY_LOAD}" | xargs sha256sum
    echo "OBELISK_ALL_CONGRUENCE=${OBELISK_ALL_CONGRUENCE:-} OBELISK_CHECK_ONLY=${OBELISK_CHECK_ONLY:-} OBELISK_CHECK_UPTO=${OBELISK_CHECK_UPTO:-}") \
      | sha256sum | cut -c1-16
