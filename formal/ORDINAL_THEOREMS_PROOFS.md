@@ -261,7 +261,7 @@ Following `program/mktd1/library/foundations.ML`, `generated/theory_db.json`, an
 
 ## 3. The theorems of the MKTD3 library
 
-The library ([`program/mktd3/theories/ordinals.mktd3`](../program/mktd3/theories/ordinals.mktd3) and the files it uses) states these facts under other names; its proofs
+The library (`program/mktd3/theories/ordinals.mktd3` and the files it uses) states these facts under other names; its proofs
 are its own and do not follow the steps above.
 
 | Here | In the library |
