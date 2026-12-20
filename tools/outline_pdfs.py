@@ -5,8 +5,8 @@
 
 The PDF has the text and the colours of the outline page. A link of the page to another place of the page is
 a link inside the PDF. The only links that lead out of the PDF are those to an address https://..., the sources
-named in the comment at the beginning; a link to another page of the site is none. The proofs that generated/<SYSTEM>.obt contains stand in
-place of "(...)". The bookmarks are the sections and the entries. Run by tools/publish_pdfs_detached.sh when an
+named in the comment at the beginning; a link to another page of the site is none. The proofs that generated/<SYSTEM>.obt contains
+(a system with a theory file) stand in place of "(...)". The bookmarks are the sections and the entries. Run by tools/publish_pdfs_detached.sh when an
 outline, a style file or this tool changed. Exit status 1 if a system did not build; the others are written.
 """
 # [WHY] (operator, 2026-12-19) the PDF is as colourful and as clickable as the page, with links inside the PDF:
@@ -354,11 +354,12 @@ def build(site: Path, system: str, faces: dict, rules: list) -> bool:
     target = site / "outlines" / (system + ".pdf")
     try:
         proofs = {}
-        theory = (site / "generated" / (system + ".obt")).read_text(encoding="utf-8")
-        with tempfile.TemporaryDirectory() as folder:
-            view_obt.fragments(theory, folder)
-            for path in Path(folder).glob("Thm_*.html"):
-                proofs[path.stem[4:]] = path.read_text(encoding="utf-8").rstrip("\n")
+        theory_file = site / "generated" / (system + ".obt")
+        if theory_file.exists():
+            with tempfile.TemporaryDirectory() as folder:
+                view_obt.fragments(theory_file.read_text(encoding="utf-8"), folder)
+                for path in Path(folder).glob("Thm_*.html"):
+                    proofs[path.stem[4:]] = path.read_text(encoding="utf-8").rstrip("\n")
         outline = Outline(rules, proofs)
         outline.feed(source.read_text(encoding="utf-8"))
         outline.close()
@@ -426,7 +427,7 @@ def main() -> int:
         return 2
     site = Path(sys.argv[1])
     faces, rules = register(), read_styles(site / "css")
-    systems = sys.argv[2:] or sorted(p.stem for p in (site / "generated").glob("*.obt"))
+    systems = sys.argv[2:] or sorted(p.parent.name for p in site.glob("*/*_outline.html") if p.name == p.parent.name + "_outline.html")
     failed = [s for s in systems if not build(site, s, faces, rules)]
     return 1 if failed else 0
 

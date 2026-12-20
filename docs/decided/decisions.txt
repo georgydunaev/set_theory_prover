@@ -73,6 +73,9 @@ Separation, pairing, power set and infinity are not axioms. Pairs, subclasses an
 
 # ---- MKTD1 ----
 
+@ mktd1/proof-words | Does the .mktd1 language get new proof words?
+No new tactics (operator, 2026-12-20): the MKTD1 library grows by lemmas and structures, written with the words the reader has. The reader still gets fixes of its errors. Context: PLAN 12 (#8480) translates the SML library into .mktd1 files. Consequences: a repeated pattern of proof becomes a lemma, not a word; a translation that needs more than the existing words keeps its SML file until a lemma covers it.
+
 @ mktd1/outline-source | What is the first download of the MKTD1 outline?
 The file MKTD1.mktd1, linked as "mktd1": the outline shows [mktd1|obt|html|pdf] (operator, 2026-12-20, #8483). Context: [[mktd2/source-file]] said that MKTD1 gets a source link with its source-level format (#8480); this entry names it. Consequences: mktd1_outline.ML writes MKTD1.mktd1 from the .mktd1 files that the library chain read (Mktd1Reader.chain), headed "theory MKTD1;" with a note that the rest of the library is still SML until PLAN 12 (#8480) is done; each of ZFCT, NBGT, MKTD1, MKTD2 and MKTD3 links its source named after the system in lower case (outline_formats in program/shared/html/html_common.ML).
 
@@ -195,6 +198,9 @@ Yes. The label "Thm Schema" marks a record with type or predicate parameters. Th
 The MKTD3 source with only the MKTD2 records (operator, 2026-12-20): the theorems that MKTD2Classification counts as MKTD2, the abbreviations they use and the headings over them, headed "theory MKTD2;" (NbgTermLayer.subsetSource, written by MKTD2_html_generator.ML). Context: the outline linked MKTD3.mktd3 as "mktd3", a file with records outside MKTD2. Consequences: the term layer reads "theory MKTD2;" as it reads "theory MKTD3;"; the generator reads the file back and requires every theorem in it to be an MKTD2 record with the statement and proof that the MKTD3 library checked, so the file is not checked a second time. Each outline links the source in its system's own format where one exists: ZFCT and NBGT have none and keep [obt|html|pdf]; MKTD1 gets one with its source-level format (#8480).
 
 # ---- MKTD3 ----
+
+@ mktd3/outline-downloads | Which download of an outline has the proofs, and which is checked?
+SYSTEM.obt is a theory file with its proofs, which ./obelisk compile checks; SYSTEM_outline.txt is the outline as text, without proofs, and is not checked (operator, 2026-12-20). This supersedes the part of #8433 in which every outline downloads as SYSTEM.obt. Context: MKTD1.obt, MKTD2.obt, MKTD3.obt, NBGT.obt and BASE.obt held statements without proofs in the notation of the outline, so ./obelisk compile did not read them, against [[two-stages]]. Consequences: ZFCT, ROCQ, LEAN, HoTT and AnTT keep SYSTEM.obt, their theory file, which is also their outline; MKTD3.obt is written from the .mktd3 files by program/mktd3/theories/library_to_obt.ML in the site export (tools/export_site.sh) and checked by obt_checker.ML in docs/generated/MKTD3_THEORIES_OBT.txt; MKTD1, MKTD2, NBGT and BASE have no theory file and download SYSTEM_outline.txt; the outlines show [mktd3|obt|txt|html|pdf] with the formats each system has (outline_formats in program/shared/html/html_common.ML).
 
 @ mktd3/exception | Why does MKTD3 have types that are not predicates on classes?
 Operator decision 2026-12-09. In general, large types are predicates on classes and nothing goes beyond families. The dependent type system that was called MKTD2 until that day goes beyond this: it has Class → Class and LargeType₀ : LargeType₁. It is kept, renamed MKTD3, as a deliberate exception. Texts written before 2026-12-09 that say MKTD2 mean today's MKTD3.

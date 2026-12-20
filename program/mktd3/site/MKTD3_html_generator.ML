@@ -122,7 +122,7 @@ val _ =
                               lemmas = [], owner = fn _ => NONE, extra = fn _ => NONE}
     val tree = outline_with_declarations tree0 declsOf
     val tree = prepare_dependent_outline tree
-    val _ = write_both (outline_theory_file nameMKTD3) (outline_theory_text
+    val _ = write_both (outline_text_file nameMKTD3) (outline_text
       {system = nameMKTD3,
        source = "set_theory_prover/program/mktd3/library/verified_theorems.ML",
        generator = "set_theory_prover/program/mktd3/site/MKTD3_html_generator.ML (outline2_rows)",
@@ -130,7 +130,19 @@ val _ =
        kinds = "Def Axm Thm; declarations: Typ Symb Axm Pst Notation",
        rules = rules_text nameMKTD3,
        tree = tree})
-    val _ = write_both outline_mktd3_file (nbg_bundle "mktd3/theories/library.mktd3")
+    (* [WHY] Read back, the bundle must hold every checked theorem of the library, in its order, with the
+       statement and proof that the kernel checked, and nothing else: then it needs no second check. *)
+    val mktd3Source = nbg_bundle "mktd3/theories/library.mktd3"
+    val checked = List.mapPartial (fn NbgTermLayer.Theorem { name, statement, proof, ... } => SOME (name, statement, proof) | _ => NONE)
+                    VerifiedTheorems.libraryEntries
+    val tmp = OS.FileSys.tmpName ()
+    val () = let val os = TextIO.openOut tmp in TextIO.output (os, mktd3Source); TextIO.closeOut os end
+    val readBack = List.mapPartial (fn NbgTermLayer.Theorem { name, statement, proof, ... } => SOME (name, statement, proof) | _ => NONE)
+                     (NbgTermLayer.readEntries tmp) before OS.FileSys.remove tmp
+    val () = if readBack = checked then ()
+             else raise Fail (outline_mktd3_file ^ ": its theorems are not the checked records of library.mktd3 (" ^
+                              Int.toString (List.length readBack) ^ " read back, " ^ Int.toString (List.length checked) ^ " checked)")
+    val _ = write_both outline_mktd3_file mktd3Source
     val _ = write_both (outline_mktd3_stem ^ ".html")
               (outline_document (nameMKTD3, rules_html nameMKTD3 ^ outline_tree_html tree))
     val _ = print ("Successfully generated the " ^ nameMKTD3 ^ " pages and " ^ mktd3_library_stem ^ ".{html,md,txt,json} (" ^ stats_summary ^ ")\n")

@@ -94,6 +94,14 @@ render() {
                handle e => (print (\"${system,,}/site/export_${system}.ML failed: \" ^ exnMessage e ^ \"\\n\");
                             OS.Process.exit OS.Process.failure);") 2>&1 | sed -u "s/^/[${system}] /" || rc=$?
   [ "${rc}" != 124 ] || echo "[${system}] stopped at its limit of ${LIMIT[${system}]} s"
+  # [WHY] (operator, 2026-12-20) MKTD3.obt is the theory file with the proofs, written from the .mktd3 files
+  # by mktd3/theories/library_to_obt.ML, which needs the NBG compiler: a process of its own after the pages.
+  # Its check by obt_checker.ML is the report docs/generated/MKTD3_THEORIES_OBT.txt (same tool, without --write).
+  if [ "${system}" = MKTD3 ] && [ "${rc}" = 0 ]; then
+    (cd "${REPO}" && timeout --foreground -k 10 "${LIMIT[${system}]}" \
+       python3 tools/mktd3_library_to_obt.py --theories --write "${STAGES}/${system}/MKTD3.obt") 2>&1 \
+      | sed -u "s/^/[${system}] /" || rc=$?
+  fi
   echo "${rc}" > "${STAGES}/${system}.exit"
 }
 

@@ -48,15 +48,26 @@ fun formula_display_assets rel_root =
   htLinkA [htAttr "rel" "stylesheet", htAttr "href" (rel_root ^ "../css/formula_display.css")] ^
   "\n  " ^ htScriptA [htAttr "src" (rel_root ^ "../js/formula_display.js"), htFlag "defer"] "";
 
-(* The outline as a theory file, the download of the outline viewer: MKTD2.obt. *)
+(* [WHY] (operator, 2026-12-20) Two downloads: SYSTEM.obt is a theory file with its proofs, which
+   ./obelisk compile checks; SYSTEM_outline.txt is the outline as text, without proofs, and is not
+   checked. A system has the theory file when one exists (theory_file_systems): ZFCT, ROCQ, LEAN,
+   HoTT and AnTT are written as theory files (program/obt/), and MKTD3 is written as one from its
+   .mktd3 files (mktd3/theories/library_to_obt.ML). Their outline is the theory file itself, so they
+   have no SYSTEM_outline.txt. *)
 fun outline_theory_file system = system ^ ".obt";
+fun outline_text_file system = system_file system "outline.txt";
+val theory_file_systems = [nameZFCT, nameROCQ, nameLEAN, nameHOTT, nameANTT, nameMKTD3];
+fun has_theory_file system = List.exists (fn s => s = system) theory_file_systems;
+(* the systems whose outline is the theory file: those written as theory files by hand *)
+fun outline_is_theory_file system = has_theory_file system andalso system <> nameMKTD3;
 
 (* [WHY] (operator, 2026-12-18) An outline is downloadable in every format it has, shown as
    "[mktd3|obt|html|pdf]": first the source in the system's own format, named after the system in
    lower case (operator, 2026-12-20: "[zfct|obt|html|pdf]", "[nbgt|...]", "[mktd1|...]", "[mktd2|...]",
    linked before its generator exists, decisions zfct/outline-source, nbgt/outline-source,
    mktd1/outline-source): mktd3 the MKTD3 library as one file (MKTD3_html_generator.ML), mktd2 its
-   MKTD2 records (MKTD2_html_generator.ML); then obt the theory file, html the outline page, pdf the
+   MKTD2 records (MKTD2_html_generator.ML); then obt the theory file with its proofs where there is one,
+   txt the outline without proofs where the outline is not the theory file, html the outline page, pdf the
    outline page typeset (tools/outline_pdfs.py, in the PDF lane; a site path, not under generated/).
    Links are logical names, relative to generated/. The other outlines (BASE, ROCQ, LEAN, HoTT,
    AnTT) have no source link until the operator names their formats. *)
@@ -68,7 +79,9 @@ val outline_mktd2_file = outline_source_file nameMKTD2;
 fun outline_formats system =
   (if List.exists (fn s => s = system) outline_source_systems
    then [(outline_source_format system, outline_source_file system)] else []) @
-  [("obt", outline_theory_file system), ("html", system_file system "outline" ^ ".html"),
+  (if has_theory_file system then [("obt", outline_theory_file system)] else []) @
+  (if outline_is_theory_file system then [] else [("txt", outline_text_file system)]) @
+  [("html", system_file system "outline" ^ ".html"),
    ("pdf", "../outlines/" ^ system ^ ".pdf")];
 fun outline_downloads system =
   "[" ^ String.concatWith "|" (List.map (fn (format, file) =>
@@ -266,9 +279,10 @@ val retired_outputs = [
   "metatheory.txt", "symbols.txt",
   (* the MKTD3 library in one file, under the former name of its format (#8469) *)
   "MKTD3.nbg"]
-  (* the outlines with line numbers, replaced by outline_theory_file *)
-  @ List.map (fn system => system_file system "outline.txt") all_systems
-  @ List.map (fn system => system_file system "outline.txt") [nameZFCT, nameROCQ, nameLEAN];
+  (* a theory file without proofs, replaced by outline_text_file (2026-12-20) *)
+  @ List.map outline_theory_file (List.filter (not o has_theory_file) all_systems)
+  (* the outline text of a system whose outline is its theory file *)
+  @ List.map outline_text_file (List.filter outline_is_theory_file theory_file_systems);
 
 (* [WHY] The outlines are named after their language; since 2026-12-09 with
    the system as a prefix (system_file above). Every page, link and index entry uses these stems. *)
@@ -1251,16 +1265,18 @@ fun outline_rules_text path notes =
      String.concatWith "\n" (body lines) end;
 
 (* rules: the text of the first section (outline_rules_text; in MKTD1 kernel_rules_text), or "" *)
-fun outline_theory_text {system, source, generator, sections, kinds, rules, tree} =
+fun outline_text {system, source, generator, sections, kinds, rules, tree} =
   String.concat (List.map (fn line => outline_comment_text line ^ "\n")
-    ([outline_theory_file system,
+    ([outline_text_file system,
       "AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.",
       "Source: " ^ source,
       "Generator: " ^ generator] @
      (case sections of SOME file => ["Sections: " ^ file] | NONE => []) @
      ["An entry: kind, name; statement. Kinds: " ^ kinds ^ ".",
-      "The statements are written in the notation of the outline and have no proofs here;",
-      "./obelisk compile does not read this notation."])) ^
+      "The statements are written in the notation of the outline, without proofs; this file is not checked."] @
+     (if has_theory_file system
+      then ["The theory file with the proofs, which ./obelisk compile checks: " ^ outline_theory_file system ^ "."]
+      else []))) ^
   "\n" ^ outline_intro_text system ^
   rules ^ outline_tree_text tree;
 

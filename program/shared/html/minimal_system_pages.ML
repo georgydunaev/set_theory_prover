@@ -132,7 +132,9 @@ struct
         (case source_text of
              SOME _ => [(outline_source_file system, system ^ " source file (" ^ outline_source_file system ^ ")")]
            | NONE => []) @
-        [(outline_theory_file system, system ^ " theory file (" ^ outline_theory_file system ^ ")")] @
+        (case theory_file of
+             SOME _ => [(outline_theory_file system, system ^ " theory file (" ^ outline_theory_file system ^ ")")]
+           | NONE => [(outline_text_file system, system ^ " outline (" ^ outline_text_file system ^ ")")]) @
         List.map (fn a =>
           ("../" ^ (case a of "syntax" => "syntaxes" | "model" => "models" | _ => "rules") ^ "/" ^ stem ^ "_" ^ a ^ ".pdf",
            system ^ " " ^ a ^ " (PDF)")) articles
@@ -145,10 +147,13 @@ struct
           htUlA [htAttr "class" "entry-index"] (String.concat (List.map (fn rc =>
             htLi (htCode (#num rc) ^ " " ^ htSpan (#kind rc) ^ " " ^
                   htAA [htAttr "href" (record_href rc)] (shown (#name rc)))) all_records)))
-      val outline_text =
-        case theory_file of SOME path => outline_intro_text system ^ "\n" ^ read_file path | NONE =>
-          outline_theory_text {system = system, source = "set_theory_prover/" ^ source, generator = generator,
-                                  sections = NONE, kinds = "Symb Def Rul Axm Thm", rules = "", tree = tree}
+      (* a theory file is the download with its proofs; otherwise the outline as text, without proofs *)
+      val (download, download_text) =
+        case theory_file of
+            SOME path => (outline_theory_file system, outline_intro_text system ^ "\n" ^ read_file path)
+          | NONE => (outline_text_file system,
+                     outline_text {system = system, source = "set_theory_prover/" ^ source, generator = generator,
+                                   sections = NONE, kinds = "Symb Def Rul Axm Thm", rules = "", tree = tree})
       fun json_record (rc : record) =
         "    {\"num\": \"" ^ #num rc ^ "\", \"kind\": \"" ^ #kind rc ^ "\", \"name\": \"" ^ json_escape (#name rc) ^
         "\", \"statement\": \"" ^ json_escape (#text rc) ^ "\"}"
@@ -167,7 +172,7 @@ struct
       val _ = write index_page index_html
       val _ = write entries entries_html
       val _ = write library library_json
-      val _ = write (outline_theory_file system) outline_text
+      val _ = write download download_text
       val _ = (case source_text of SOME text => write (outline_source_file system) text | NONE => ())
       val _ = write (outline_stem ^ ".html")
                 (outline_document (system,

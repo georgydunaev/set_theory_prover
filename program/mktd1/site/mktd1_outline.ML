@@ -691,7 +691,7 @@ fun write_outline () : int =
     val _ = List.app remember tree
     val _ = List.app write_lemma lemmas
     val rules = kernel_rules ()
-    val plain = outline_theory_text
+    val plain = outline_text
       {system = nameMKTD1,
        source = "set_theory_prover/program/mktd1/library/entries.ML and the library lemmas (DefGen.verify)",
        generator = "set_theory_prover/program/mktd1/site/MKTD1_html_generator.ML (write_outline)",
@@ -700,7 +700,7 @@ fun write_outline () : int =
        rules = kernel_rules_text rules, tree = tree}
     val page =
       outline_document (nameMKTD1, kernel_rules_html rules ^ outline_tree_html tree)
-    val _ = write_both (outline_theory_file nameMKTD1) plain
+    val _ = write_both (outline_text_file nameMKTD1) plain
     val _ = write_both (outline_source_file nameMKTD1) (mktd1_source_bundle ())
     val _ = write_both (outline_mktd1_stem ^ ".html") page
   in

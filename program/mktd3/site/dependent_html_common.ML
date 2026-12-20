@@ -1076,7 +1076,9 @@ fun write_both rel_path content =
 
 (* [WHY] The library as one .mktd3 file, the "mktd3" download of the outlines: each line
    use "f.mktd3"; is replaced by the file f (its own use lines first), a file at most once, under one
-   "theory MKTD3;" line, so the result is checked like library.mktd3 itself. *)
+   "theory MKTD3;" line. The line "# ---- f ----" stands right before the lines of f itself, after the
+   files f uses, so that the file begins with the first definitions. MKTD3_html_generator.ML reads the
+   result back and compares it with the checked records. *)
 fun nbg_bundle (path : string) : string =
   let
     val dir = OS.Path.dir path
@@ -1092,10 +1094,13 @@ fun nbg_bundle (path : string) : string =
         | _ => NONE
     fun file f =
       if List.exists (fn g => g = f) (!seen) then []
-      else (seen := f :: !seen;
-            ["# ---- " ^ f ^ " ----"] @
-            List.concat (List.map (fn l => case used l of SOME g => file g | NONE => [l]) (lines f)))
-    val header = "theory MKTD3;"
+      else
+        let val _ = seen := f :: !seen
+            val ls = lines f
+            val uses = List.concat (List.map file (List.mapPartial used ls))
+        in uses @ ["# ---- " ^ f ^ " ----"] @ List.filter (not o Option.isSome o used) ls end
+    val header = "theory MKTD3;\n# The MKTD3 library in one file, with every proof; MKTD3.obt is the same as a theory file,\n" ^
+                 "# MKTD3_outline.txt the outline without proofs."
     fun theoryLine l = String.concat (String.tokens Char.isSpace l) = "theoryMKTD3;"
   in String.concatWith "\n" (header :: List.filter (not o theoryLine) (file (OS.Path.file path))) end;
 

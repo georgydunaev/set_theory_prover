@@ -4,6 +4,8 @@
   python3 tools/mktd3_library_to_obt.py            # the records of VerifiedTheorems: build/MKTD3_LIBRARY.obt
   python3 tools/mktd3_library_to_obt.py --nbg      # the proofs of program/mktd3/nbg/nbg_*.ML: build/MKTD3_NBG_LIBRARIES.obt
   python3 tools/mktd3_library_to_obt.py --theories # program/mktd3/theories/library.mktd3, checked by the kernel: build/MKTD3_THEORIES.obt
+  python3 tools/mktd3_library_to_obt.py --theories --write FILE   # the same file at FILE, without the check and the report:
+                                                    # the site export writes generated/MKTD3.obt so (tools/export_site.sh)
 
 The .obt files are untracked; the reports are docs/generated/MKTD3_LIBRARY_OBT.txt and MKTD3_NBG_LIBRARIES_OBT.txt.
 A report lists the theorems that program/obt/obt_checker.ML proves from program/mktd3/theories/mktd3_types.obt,
@@ -73,7 +75,9 @@ def main():
     name = "MKTD3_NBG_LIBRARIES" if nbg else "MKTD3_THEORIES" if theories else "MKTD3_LIBRARY"
     title = ("The proofs of program/mktd3/nbg/nbg_*.ML" if nbg else
              "The MKTD3 library from program/mktd3/theories/library.mktd3" if theories else "The MKTD3 library")
-    target = os.path.join(REPO, "build", name + ".obt")
+    write_only = "--write" in sys.argv[1:]
+    target = (os.path.abspath(sys.argv[sys.argv.index("--write") + 1]) if write_only
+              else os.path.join(REPO, "build", name + ".obt"))
     report = os.path.join(REPO, "docs", "generated", name + "_OBT.txt")
     os.makedirs(os.path.dirname(target), exist_ok=True)
     rc, out, err = cli.run_polyml(f"""
@@ -88,6 +92,9 @@ def main():
     if rc != 0 or not any(line.startswith("OBT_WRITTEN=") for line in lines):
         sys.exit(f"the library was not translated:\n{out[-3000:]}\n{err}")
     left_out = [line.split("=", 1)[1].split("|", 1) for line in lines if line.startswith("OBT_LEFT_OUT=")]
+    if write_only:
+        print(f"{target}: written {next(line for line in lines if line.startswith('OBT_WRITTEN='))[12:]}, not written {len(left_out)}")
+        return
     blocks = cli.obt_verdicts(target, timeout=1500)
     if blocks is None:
         sys.exit("the check did not end")

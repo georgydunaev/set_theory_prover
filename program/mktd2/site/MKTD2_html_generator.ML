@@ -59,7 +59,7 @@ val _ =
                                         lemmas = [], owner = fn _ => NONE, extra = fn _ => NONE}))
                   (fn k => List.filter strictDecl (declsOf k))
     val tree2 = prepare_dependent_outline tree2
-    val _ = write_both (outline_theory_file nameMKTD2) (outline_theory_text
+    val _ = write_both (outline_text_file nameMKTD2) (outline_text
       {system = nameMKTD2,
        source = "set_theory_prover/program/mktd3/library/verified_theorems.ML; membership: program/mktd2/mktd2_classification.ML",
        generator = "set_theory_prover/program/mktd2/site/MKTD2_html_generator.ML (outline2_rows)",
