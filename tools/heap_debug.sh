@@ -25,7 +25,9 @@ REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 P="${REPO}/program"
 H="${REPO}/build/heap"
 mkdir -p "${H}"
-GENERATORS='^program/(nbgt|base|mktd1|mktd2|mktd3|zfct|rocq|lean|hott|antt|obt)/site/[A-Za-z][A-Za-z0-9_]*\.ML$'
+# [WHY] The readers of .mktd1 files (program/mktd1/theories/, PLAN 12) are loaded after the library
+# like the generators, so they do not make the state stale.
+GENERATORS='^program/(nbgt|base|mktd1|mktd2|mktd3|zfct|rocq|lean|hott|antt|obt)/site/[A-Za-z][A-Za-z0-9_]*\.ML$|^program/mktd1/theories/[A-Za-z][A-Za-z0-9_]*\.ML$'
 
 # [WHY] 2026-12-08: the site export also loads from this heap, so everything the library load
 # reads is fingerprinted: the .ML sources, the entry order files program/mktd1/library/*.txt

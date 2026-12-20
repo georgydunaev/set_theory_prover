@@ -35,7 +35,9 @@ A `.mktd1` file is read by an untrusted reader; each lemma is checked by the MKT
 
 - Statements in the ASCII notation of `NOTATION.txt`, read by `program/mktd1/ansii_parser.ML`.
 - Steps: `take`, `assume`, `have ... by`, `show ... by` (the words of PLAN 8; chosen here, open to
-  the operator's review). A justification is a word with arguments: a fact, a theorem named in the
+  the operator's review); a `have` or `show` may carry its own `proof ... qed`, and `note h = J`
+  keeps a fact without restating its formula. Where the SML file has a helper function, the
+  `.mktd1` file has a general fact (`have F : forall x y. ...`), instantiated where it is used. A justification is a word with arguments: a fact, a theorem named in the
   kernel with its instance (`thm_x [A, B]`), or a procedure, an SML function of the library that
   proves a schema (`use`, `bwd`, `rewrite`, `if_true {phi} [A, B]`, ...), named and never expanded.
 - A derived rule (`rule`) is a proof alias (`Thm.alias`): cited by name, shown as one step.
@@ -60,5 +62,10 @@ report lists both sizes per file; a file over budget is a sign of unfolding: sto
 2. Failure reports in words (PLAN 8, item 3).
 3. The files of the library, in the order of `mktd1/library/foundations.ML`; a translated file
    replaces its SML file once the test of step 1 passes for it (deleting the SML file is asked
-   for each file).
+   for each file). The sizes: `docs/generated/MKTD1_SOURCE_SIZES.txt`. A first draft of
+   `kuratowski_injectivity.ML` came to 3779 bytes against 3211: its SML helper `pairFacts`, used
+   twice, became five general facts with their formulas written out, and the ASCII parser does not
+   read the Kuratowski pair `opairK(a,b)` that the printer writes. It waits for a decision:
+   library lemmas for the unordered pair (membership both ways) that other files share, or a
+   larger budget for files whose SML helpers compute formulas.
 4. `MKTD1.mktd1`, the files in one text as `MKTD3.mktd3` is written, and the outline link `mktd1`.

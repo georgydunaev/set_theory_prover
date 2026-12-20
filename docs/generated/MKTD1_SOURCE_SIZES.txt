@@ -1,0 +1,9 @@
+GENERATED FILE - DO NOT EDIT BY HAND. Generator: tools/mktd1_source_sizes.py
+The .mktd1 files of program/mktd1/theories/ and the SML library files they translate, in bytes (PLAN 12).
+Budget: the .mktd1 file is not longer than the SML file.
+
+type_conditionals.mktd1                     1414 of    4821 ( 29%)  within budget
+universal_class_tightness.mktd1             2068 of    2458 ( 84%)  within budget
+unordered_set_pair.mktd1                    1374 of    1703 ( 80%)  within budget
+
+total                                       4856 of    8982 ( 54%)

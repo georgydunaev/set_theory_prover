@@ -1,0 +1,46 @@
+theory MKTD1;
+# Tightness at V splits into Cantor's inequality for sets and the global assertion that every
+# proper class admits an injection from all sets.
+section "Tightness of the universal class";
+
+lemma thm_universal_tightness_iff_proper_class_injections : Tight(V) <--> (forall B. B proper --> V <= B)
+proof
+  have s : forall B x. x in B --> x in V proof
+    take B x; assume m : x in B; show x in V by use (thm_set_in_universal_class [x]) (in_set m); qed;
+  have n : Tight(V) --> (forall B. B proper --> V <= B) proof
+    assume t : Tight(V);
+    show forall B. B proper --> V <= B proof
+      take B; assume p : B proper;
+      have c : ~ (V <= B) --> V <= B proof
+        assume q : ~ (V <= B);
+        have m : B in V by fwd (use (inst (fwd (unfold def_tight_class [V]) t) [B]) (subI (s [B]))) (bwd (unfold def_card_less [B, V]) q);
+        show V <= B by botE (negE (fwd (unfold def_is_proper_class [B]) p) (in_set m)) {V <= B};
+      qed;
+      show V <= B by classical c;
+    qed;
+  qed;
+  have u : (forall B. B proper --> V <= B) --> Tight(V) proof
+    assume g : forall B. B proper --> V <= B;
+    have w : forall B. B c= V --> (B < V <--> B in V) proof
+      take B; assume b : B c= V;
+      have i : B < V --> B in V proof
+        assume l : B < V;
+        have y : B set --> B in V by thm_set_in_universal_class [B];
+        have z : ~ (B set) --> B in V proof
+          assume k : ~ (B set);
+          show B in V by botE (negE (fwd (unfold def_card_less [B, V]) l) (use (g [B]) (bwd (unfold def_is_proper_class [B]) k))) {B in V};
+        qed;
+        show B in V by cases y z;
+      qed;
+      show B < V <--> B in V by iff i (thm_set_less_than_universal_class [B]);
+    qed;
+    show Tight(V) by bwd (unfold def_tight_class [V]) w;
+  qed;
+  show Tight(V) <--> (forall B. B proper --> V <= B) by iff n u;
+qed;
+
+lemma thm_universal_tightness_implies_ordinal_injection : Tight(V) --> V <= On
+proof
+  assume t : Tight(V);
+  show V <= On by use (inst (fwd thm_universal_tightness_iff_proper_class_injections t) [On]) thm_burali_forti_on_proper;
+qed;

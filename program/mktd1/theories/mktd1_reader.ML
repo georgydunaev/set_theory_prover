@@ -1,6 +1,6 @@
 (**
   program/mktd1/theories/mktd1_reader.ML
-  PLAN 12 step 1 (#8480): the reader of .mktd1 files, the MKTD1 library as source text.
+  PLAN 12 (#8480): the reader of .mktd1 files, the MKTD1 library as source text.
   Declarations, each ending with ";":
       theory MKTD1;
       use "file.mktd1";
@@ -8,13 +8,16 @@
       abbrevFm NAME (x y) := FORMULA;      abbrevTerm NAME (x y) := CLASS;
       lemma NAME : FORMULA proof STEP; ... STEP; qed;
   A STEP is one of
-      take x y;                 the lemma is closed by forall x, forall y (allI)
-      assume h : FORMULA;       a hypothesis, discharged at the end (impI)
+      take x y;                 the block is closed by forall x, forall y (allI)
+      assume h : FORMULA;       a hypothesis, discharged at the end of the block (impI)
       have h : FORMULA by J;    a fact, J must prove FORMULA
-      show FORMULA by J;        the last step: the body of the statement
+      have h : FORMULA proof STEP; ... qed;   a fact proved by a block of its own
+      note h = J;               a fact, the formula that J proves
+      show FORMULA by J;        the last step (or show FORMULA proof ... qed)
   and a justification J is a word with its arguments: a fact or hypothesis h, a named theorem
-  with its instance (NAME [t1, t2]), or a procedure of the table below (use J1 J2, bwd J1 J2,
-  rewrite [h1, h2] J, if_true {phi} [A, B], top, ...). Formulas and classes are written in the
+  with its instance (NAME [t1, t2]), a definition (unfold DEF [t1, t2], elem DEF [t1, t2] [z]) or
+  a procedure of the table in word (use J1 J2, andI J1 J2, orE J F G, rewrite [h1, h2] J,
+  if_true {phi} [A, B], top, ...). Formulas and classes are written in the
   ASCII notation of NOTATION.txt and read by mktd1/ansii_parser.ML; "forall x y. phi" is short
   for "forall x. forall y. phi". Comments: # to the end of the line. Invariants: mktd1_reader.ML.dev.md.
 
@@ -201,11 +204,45 @@ struct
     in go (String.explode s) [] end
 
   fun inner s = String.substring (s, 1, String.size s - 2)
+  (* the items of [a, b, c], split at the commas outside brackets *)
+  fun items (s : string) : string list =
+    let
+      fun go [] _ cur acc = List.rev (trim (String.implode (List.rev cur)) :: acc)
+        | go (c :: cs) d cur acc =
+            if c = #"," andalso d = 0 then go cs d [] (trim (String.implode (List.rev cur)) :: acc)
+            else go cs (if c = #"(" orelse c = #"{" orelse c = #"[" then d + 1
+                        else if c = #")" orelse c = #"}" orelse c = #"]" then d - 1 else d) (c :: cur) acc
+    in List.filter (fn t => t <> "") (go (String.explode (inner s)) 0 [] []) end
 
   (* the context of a step: facts by name, the hypotheses gl (latest first) and the formula to show *)
   type Env = { facts : (string * Thm) list, gl : Truth.Expression list, goal : Truth.Expression, abbrevs : Abbrev list }
 
   val lift = SeqKitBase.lift
+  val concl = SeqKitBase.concl
+
+  (* [WHY] Library theorems that are SML values, not named in the kernel: cited by their proof
+     until the .mktd1 file of universe_definitions.ML names them. *)
+  fun valueTheorems () : (string * Thm) list =
+    all_universe_v_kappa_theorems @ [("thm_eq_refl", thm_eq_refl), ("thm_eq_sym", thm_eq_sym), ("thm_eq_trans", thm_eq_trans)]
+
+  (* kernel axioms with class-variable parameters, at fresh variables *)
+  fun axiom (w : string) : Thm option =
+    let open GlobVar
+        val f = DefGen.fresh_lvar
+    in case w of
+           "PairSetAx" => SOME (EqSubst.freshen (PairSetAx (f ()) (f ())))
+         | "HeredityAx" => SOME (EqSubst.freshen (HeredityAx (f ()) (f ())))
+         | _ => NONE
+    end
+
+  fun defCert where_ (n : string) =
+    if KernelDefinitions.is_registered n then KernelDefinitions.lookup_cert n else fail where_ ("no definition " ^ n)
+
+  (* from f : A --> C, the proof of C under A :: gl *)
+  fun under (gl : Truth.Expression list) (f : Thm) : Thm =
+    let val (a, _) = SeqKitBase.dest_impl (concl f)
+    in SeqKitBase.use f (SeqKitBase.hyp (a :: gl) a) end
+
   fun proof where_ (env : Env) (s : string) : Thm =
     case argTexts where_ s of
         [] => fail where_ "an empty justification"
@@ -216,86 +253,169 @@ struct
       | ["rewrite", hs, j] =>
           if String.isPrefix "[" hs then
             let
-              fun fact n = case List.find (fn (m, _) => m = n) (#facts env) of
-                               SOME (_, th) => lift (#gl env) th
-                             | NONE => fail where_ ("rewrite: no fact " ^ n)
-              val eqs = List.map fact (List.filter (fn t => t <> "") (List.map trim (String.fields (fn c => c = #",") (inner hs))))
-              val th = proof where_ env j
-            in SeqKitBase.bwd (EqSubst.eq_subst_fm eqs (#goal env) (SeqKitBase.concl th)) th end
+              val eqs = List.map (fn h => lift (#gl env) (proof where_ env h)) (items hs)
+              val th = lift (#gl env) (proof where_ env j)
+            in SeqKitBase.bwd (EqSubst.eq_subst_fm eqs (#goal env) (concl th)) th end
           else fail where_ "rewrite [facts] J"
+      (* unfold DEF [t1, ..., tn] and elem DEF [t1, ..., tn] [z]: a definition is a name, not a proof *)
+      | ["unfold", d, ts] => lift (#gl env) (SeqKitBase.unf (defCert where_ d) (List.map (class (#abbrevs env) where_) (items ts)))
+      | ["elem", d, ts, z] =>
+          (case List.map (class (#abbrevs env) where_) (items z) of
+               [zz] => lift (#gl env) (SeqKitBase.elem (defCert where_ d) (List.map (class (#abbrevs env) where_) (items ts)) zz)
+             | _ => fail where_ "elem DEF [t1, ..., tn] [z]")
       | w :: args => word where_ env w (List.map (argument where_ env) args)
   and argument where_ (env : Env) (a : string) : Arg =
-    if String.isPrefix "[" a then
-      AClasses (List.map (class (#abbrevs env) where_) (List.filter (fn t => t <> "") (List.map trim (String.fields (fn c => c = #",") (inner a)))))
+    if String.isPrefix "[" a then AClasses (List.map (class (#abbrevs env) where_) (items a))
     else if String.isPrefix "{" a then AFormula (formula (#abbrevs env) where_ (inner a))
     else if String.isPrefix "(" a then AProof (proof where_ env (inner a))
     else AProof (word where_ env a [])
   and word where_ (env : Env) (w : string) (args : Arg list) : Thm =
     let
-      fun p (AProof th) = th | p _ = fail where_ (w ^ ": expected a proof argument")
+      open SeqKit
+      val gl = #gl env
+      fun p (AProof th) = lift gl th | p _ = fail where_ (w ^ ": expected a proof argument")
       fun cs (AClasses ts) = ts | cs _ = fail where_ (w ^ ": expected [classes]")
       fun f (AFormula phi) = phi | f _ = fail where_ (w ^ ": expected {formula}")
-    in
-      case (List.find (fn (n, _) => n = w) (#facts env), args) of
-          (SOME (_, th), []) => th
-        | _ =>
-          (case (w, args) of
-               ("top", []) => A13 (SeqKitBase.cx (#gl env))
-             | ("not_bot", []) => SeqKitBase.negI (SeqKitBase.hyp [Bot] Bot)
-             | ("use", [a, b]) => SeqKitBase.use (p a) (p b)
-             | ("fwd", [a, b]) => SeqKitBase.fwd (p a) (p b)
-             | ("bwd", [a, b]) => SeqKitBase.bwd (p a) (p b)
-             | ("if_true", [phi, ab]) => (case cs ab of [a, b] => CondFromCompr.if_true (f phi) a b | _ => fail where_ "if_true {phi} [A, B]")
-             | ("if_false", [phi, ab]) => (case cs ab of [a, b] => CondFromCompr.if_false (f phi) a b | _ => fail where_ "if_false {phi} [A, B]")
-             | _ =>
-                 (case (List.find (fn n => n = w) (Thm.named_theorems ()), args) of
-                      (SOME _, []) => Thm.check (Prf_id (PThm_prf w))
-                    | (SOME _, [ts]) => SeqKitBase.allE (Thm.check (Prf_id (PThm_prf w))) (cs ts)
-                    | _ => fail where_ ("unknown justification " ^ w ^ " with " ^ Int.toString (length args) ^ " argument(s)")))
-    end
-  (* ---- lemmas ---- *)
+      fun instance (_, th) [] = th
+        | instance (fresh, th) [ts] = SeqKitBase.allE (if fresh then EqSubst.freshen th else th) (cs ts)
+        | instance _ _ = fail where_ (w ^ ": a theorem takes one instance [t1, ..., tn]")
+      (* a fact is instantiated as it is; a theorem of the library first gets fresh bound variables *)
+      fun named () =
+        case List.find (fn (n, _) => n = w) (#facts env) of
+            SOME (_, th) => SOME (false, th)
+          | NONE => Option.map (fn th => (true, th)) (
 
-  fun lemma (file : string) (abbrevs : Abbrev list) (name : string) (head : string) (steps : string list) : Entry =
+            if List.exists (fn n => n = w) (Thm.named_theorems ()) then SOME (Thm.check (Prf_id (PThm_prf w)))
+            else case List.find (fn (n, _) => n = w) (valueTheorems ()) of
+                     SOME (_, th) => SOME th
+                   | NONE => axiom w)
+    in
+      case (w, args) of
+          ("top", []) => A13 (cx gl)
+        | ("not_bot", []) => negI (hyp [Bot] Bot)
+        | ("use", [a, b]) => use (p a) (p b)
+        | ("fwd", [a, b]) => fwd (p a) (p b)
+        | ("bwd", [a, b]) => bwd (p a) (p b)
+        | ("andI", [a, b]) => andI (p a) (p b)
+        | ("andE1", [a]) => andE1 (p a)
+        | ("andE2", [a]) => andE2 (p a)
+        | ("orI1", [b, a]) => orI1 (f b) (p a)
+        | ("orI2", [b, a]) => orI2 (f b) (p a)
+        (* orE o f g: o proves A \/ B, f proves A --> C and g proves B --> C *)
+        | ("orE", [d, a, b]) => orE (p d) (under gl (p a)) (under gl (p b))
+        (* cases f g: f proves A --> C and g proves ~A --> C *)
+        | ("cases", [a, b]) =>
+            let val (x, _) = dest_impl (concl (p a))
+            in cases gl x (under gl (p a)) (under gl (p b)) end
+        (* classical f: f proves ~C --> C *)
+        | ("classical", [a]) =>
+            let val (_, c) = dest_impl (concl (p a))
+            in cases gl c (hyp (c :: gl) c) (under gl (p a)) end
+        | ("inst", [a, ts]) => allE (p a) (cs ts)
+        | ("id", [a]) => impI (hyp (f a :: gl) (f a))
+        (* negI f: f proves A --> Bot *)
+        | ("negI", [a]) => negI (under gl (p a))
+        | ("negE", [a, b]) => negE (p a) (p b)
+        | ("botE", [a, c]) => botE (p a) (f c)
+        | ("eqSym", [a]) => eqSym (p a)
+        | ("eqTrans", [a, b]) => eqTrans (p a) (p b)
+        | ("refl", [t]) => (case cs t of [x] => eqRefl gl x | _ => fail where_ "refl [t]")
+        | ("in_set", [a]) => in_set (p a)
+        | ("iff", [a, b]) => DefGen.iff_intro (p a) (p b)
+        | ("subE", [a, b]) => subE (p a) (p b)
+        (* subI f: f proves forall v. v in X --> v in Y *)
+        | ("subI", [a]) =>
+            (case DefGen.strip_fora (concl (p a)) of
+                 ([v], body) =>
+                   let val (vx, y) = dest_impl body
+                       val (_, x) = dest_in vx val (_, yy) = dest_in y
+                   in bwd (sub_iff x yy v) (p a) end
+               | _ => fail where_ "subI: expected forall v. v in X --> v in Y")
+        | ("exI", [fm, t, a]) => (case cs t of [x] => exI (f fm) x (p a) | _ => fail where_ "exI {phi} [t] J")
+        | ("if_true", [phi, ab]) => (case cs ab of [a, b] => lift gl (CondFromCompr.if_true (f phi) a b) | _ => fail where_ "if_true {phi} [A, B]")
+        | ("if_false", [phi, ab]) => (case cs ab of [a, b] => lift gl (CondFromCompr.if_false (f phi) a b) | _ => fail where_ "if_false {phi} [A, B]")
+        | _ =>
+          (case named () of
+               SOME th => lift gl (instance th args)
+             | NONE => fail where_ ("unknown justification " ^ w ^ " with " ^ Int.toString (length args) ^ " argument(s)"))
+    end
+
+  (* ---- blocks: the proof of a lemma, and of a have or show with its own proof ... qed ---- *)
+
+  (* "head proof first" -> (head, first) *)
+  fun splitProof (s : string) : (string * string) option =
+    case CharVector.findi (fn (i, _) => i + 7 <= String.size s andalso String.substring (s, i, 7) = " proof ") s of
+        SOME (i, _) => SOME (trim (String.substring (s, 0, i)), trim (String.extract (s, i + 7, NONE)))
+      | NONE => if String.isSuffix " proof" s then SOME (trim (String.substring (s, 0, String.size s - 6)), "") else NONE
+
+  (* the steps of a block, from its first piece to its qed, run in the context gl0 with the facts
+     facts0; returns the proof of head under gl0 and the pieces after qed *)
+  fun block (file : string) where_ (abbrevs : Abbrev list) (gl0 : Truth.Expression list)
+            (facts0 : (string * Thm) list) (head : Truth.Expression) (pieces0 : string list) : Thm * string list =
     let
-      val where_ = file ^ ": " ^ name
-      val statement = formula abbrevs where_ head
-      fun step (s : string, (vars, gl, facts, result)) =
-        let val (w, rest) = firstWord s
-        in case (w, result) of
-               (_, SOME _) => fail where_ ("a step after show: " ^ s)
-             | ("take", _) => (vars @ String.tokens Char.isSpace rest, gl, facts, NONE)
-             | ("assume", _) =>
-                 let val (h, phi) = splitColon where_ rest
-                     val fm = formula abbrevs where_ phi
-                     val gl' = fm :: gl
-                 in (vars, gl', (h, SeqKitBase.hyp gl' fm) :: List.map (fn (n, th) => (n, lift gl' th)) facts, NONE) end
-             | ("have", _) =>
-                 let val (h, more) = splitColon where_ rest
-                     val (phi, j) = splitBy where_ more
-                     val fm = formula abbrevs where_ phi
-                     val th = proof where_ { facts = facts, gl = gl, goal = fm, abbrevs = abbrevs } j
-                 in if sameFormula (SeqKitBase.concl th, fm) then (vars, gl, (h, th) :: facts, NONE)
-                    else fail where_ ("have " ^ h ^ ": the justification proves another formula")
-                 end
-             | ("show", _) =>
-                 let val (phi, j) = splitBy where_ rest
-                     val fm = formula abbrevs where_ phi
-                     val th = lift gl (proof where_ { facts = facts, gl = gl, goal = fm, abbrevs = abbrevs } j)
-                 in if sameFormula (SeqKitBase.concl th, fm) then (vars, gl, facts, SOME th)
-                    else fail where_ "show: the justification proves another formula"
-                 end
-             | _ => fail where_ ("unknown step " ^ w)
-        end
-      val (vars, gl, _, result) = List.foldl step ([], [], [], NONE) steps
-      val body = case result of SOME th => th | NONE => fail where_ "no show step"
-      val discharged = List.foldl (fn (_, th) => SeqKitBase.impI th) body gl
+      fun env gl facts goal = { facts = facts, gl = gl, goal = goal, abbrevs = abbrevs }
+      fun checked what fm th =
+        if sameFormula (concl th, fm) then th else fail where_ (what ^ ": the justification proves another formula")
+      (* a have or show: by J, or a block of its own *)
+      fun claim gl facts what text rest =
+        case splitProof text of
+            SOME (phi, first) =>
+              let val fm = formula abbrevs where_ phi
+                  val (th, after) = block file (where_ ^ ", " ^ what) abbrevs gl facts fm
+                                          (if first = "" then rest else first :: rest)
+              in (fm, th, after) end
+          | NONE =>
+              let val (phi, j) = splitBy where_ text
+                  val fm = formula abbrevs where_ phi
+              in (fm, checked what fm (lift gl (proof where_ (env gl facts fm) j)), rest) end
+      fun go [] _ _ _ _ = fail where_ "no qed"
+        | go (s :: rest) vars gl facts result =
+            let val (w, more) = firstWord s
+            in case (w, result) of
+                   ("qed", SOME th) => (vars, gl, th, rest)
+                 | ("qed", NONE) => fail where_ "no show step"
+                 | (_, SOME _) => fail where_ ("a step after show: " ^ s)
+                 | ("take", _) => go rest (vars @ String.tokens Char.isSpace more) gl facts NONE
+                 | ("assume", _) =>
+                     let val (h, phi) = splitColon where_ more
+                         val fm = formula abbrevs where_ phi
+                         val gl' = fm :: gl
+                     in go rest vars gl' ((h, SeqKitBase.hyp gl' fm) :: List.map (fn (n, th) => (n, lift gl' th)) facts) NONE end
+                 | ("have", _) =>
+                     let val (h, text) = splitColon where_ more
+                         val (_, th, after) = claim gl facts ("have " ^ h) text rest
+                     in go after vars gl ((h, th) :: facts) NONE end
+                 (* note h = J: a fact whose formula is the one J proves *)
+                 | ("note", _) =>
+                     (case CharVector.findi (fn (_, c) => c = #"=") more of
+                          SOME (i, _) =>
+                            let val h = trim (String.substring (more, 0, i))
+                                val j = trim (String.extract (more, i + 1, NONE))
+                            in go rest vars gl ((h, lift gl (proof where_ (env gl facts Bot) j)) :: facts) NONE end
+                        | NONE => fail where_ ("note h = J, got " ^ s))
+                 | ("show", _) =>
+                     let val (_, th, after) = claim gl facts "show" more rest
+                     in go after vars gl facts (SOME th) end
+                 | _ => fail where_ ("unknown step " ^ w)
+            end
+      val (vars, gl, body, after) = go pieces0 [] gl0 facts0 NONE
+      val own = length gl - length gl0
+      val discharged = List.foldl (fn (_, th) => SeqKitBase.impI th) body (List.take (gl, own))
       val closed = List.foldr (fn (v, th) => SeqKitBase.allI (zero_name v) th) discharged vars
     in
-      if sameFormula (SeqKitBase.concl closed, statement) andalso null (SeqKitBase.gl_of closed)
-      then Lemma { name = name, statement = statement, theorem = closed, file = file }
+      if sameFormula (concl closed, head) then (closed, after)
       else fail where_ "the steps prove another statement"
     end
 
+  (* a lemma is checked, then named in the kernel (DefGen.verify), so later proofs cite it *)
+  fun lemma (file : string) (abbrevs : Abbrev list) (name : string) (head : string) (pieces : string list) : Entry * string list =
+    let
+      val where_ = file ^ ": " ^ name
+      val statement = formula abbrevs where_ head
+      val (closed, after) = block file where_ abbrevs [] [] statement pieces
+      val _ = if null (SeqKitBase.gl_of closed) then () else fail where_ "hypotheses left open"
+      val _ = DefGen.verify name closed
+    in (Lemma { name = name, statement = statement, theorem = closed, file = file }, after) end
   (* ---- files ---- *)
 
   fun readFile (path : string) : string =
@@ -331,15 +451,11 @@ struct
                          else if kw = "lemma" then
                            let
                              val (name, more) = splitColon p rest
-                             (* the steps are the pieces up to the one that is qed *)
-                             fun upToQed (x :: xs) acc = if x = "qed" then (List.rev acc, xs) else upToQed xs (x :: acc)
-                               | upToQed [] _ = fail p (name ^ ": no qed")
-                             val (head, firstStep) =
-                               case CharVector.findi (fn (i, _) => i + 7 <= String.size more andalso String.substring (more, i, 7) = " proof ") more of
-                                   SOME (i, _) => (trim (String.substring (more, 0, i)), trim (String.extract (more, i + 7, NONE)))
-                                 | NONE => fail p (name ^ ": expected 'proof'")
-                             val (steps, after) = upToQed (firstStep :: ds) []
-                           in lemma p (!abbrevs) name head steps :: go after end
+                             val (head, first) = case splitProof more of
+                                                     SOME hf => hf
+                                                   | NONE => fail p (name ^ ": expected 'proof'")
+                             val (entry, after) = lemma p (!abbrevs) name head (if first = "" then ds else first :: ds)
+                           in entry :: go after end
                          else fail p ("unknown declaration " ^ kw))
           in
             case pieces (stripComments (readFile p)) of
