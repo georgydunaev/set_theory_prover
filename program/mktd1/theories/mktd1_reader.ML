@@ -6,6 +6,11 @@
       use "file.mktd1";
       section "Title";   subsection "Title";
       abbrevFm NAME (x y) := FORMULA;      abbrevTerm NAME (x y) := CLASS;
+      definition NAME (x y) : LHS <--> RHS;
+      definition NAME (x y) : LHS = RHS;
+      definition NAME (x y) elem z : z in LHS <--> RHS;
+      defAlias ALIAS := NAME;
+      rule NAME [x y] (h1 : FORMULA) ... : FORMULA proof STEP; ... qed;
       lemma NAME : FORMULA proof STEP; ... STEP; qed;
   A STEP is one of
       take x y;                 the block is closed by forall x, forall y (allI)
@@ -36,7 +41,34 @@ struct
 
   datatype Entry =
       Section of int * string
+    | Definition of { name : string, cert : KernelDefinitions.def_cert, file : string }
+    | Rule of { name : string, note : string, file : string }
     | Lemma of { name : string, statement : Truth.Expression, theorem : Thm, file : string }
+
+  type Abbrev = { name : string, params : string list, body : string, raw : bool }
+  type RuleDef =
+    { name : string, cparams : string list, premises : (string * string) list,
+      concl : string, pieces : string list, abbrevs : Abbrev list, file : string }
+  val rules : RuleDef list ref = ref []
+
+  (* Sync already-registered TpSymbol and CpSymbol heads from KernelDefinitions into AnsiiParser. *)
+  fun syncDefinedHead (n : string) : unit =
+    let
+      fun ok s = String.size s > 0 andalso (Char.isAlpha (String.sub (s, 0)) orelse String.sub (s, 0) = #"_")
+      val (_, body) = DefGen.strip_fora (KernelDefinitions.lookup_formula n)
+    in
+      case body of
+          EInject (HP (TpIff (EInject (HP (TpSymbol (s, inf, args))), _))) =>
+            if ok s then AnsiiParser.declarePredicate (s, inf, length args) else ()
+        | EInject (HP (TpIff (EInject (HP (TpIn (_, EInject (HC (CpSymbol (s, inf, args)))))), _))) =>
+            if ok s then AnsiiParser.declareOperator (s, inf, length args) else ()
+        | _ =>
+            (case (SOME (SeqKitBase.dest_eq body) handle _ => NONE) of
+                 SOME (EInject (HC (CpSymbol (s, inf, args))), _) =>
+                   if ok s then AnsiiParser.declareOperator (s, inf, length args) else ()
+               | _ => ())
+    end handle _ => ()
+  val _ = List.app syncDefinedHead (KernelDefinitions.list_registered_names ())
 
   (* ---- text ---- *)
 
@@ -99,8 +131,6 @@ struct
 
   (* ---- formulas: abbreviations, then "forall x y." ---- *)
 
-  type Abbrev = { name : string, params : string list, body : string }
-
   (* the words of s with name(a1, ..., an) replaced by the body of an abbreviation *)
   fun expandAbbrevs (abbrevs : Abbrev list) (s : string) : string =
     let
@@ -124,6 +154,9 @@ struct
                 else go (tl cs) (String.str c :: acc)
           and len cs = let fun n (c :: r) k = if isNameChar c then n r (k + 1) else k | n [] k = k in n cs 0 end
         in go (String.explode body) [] end
+      fun findAbbrev [] _ = NONE
+        | findAbbrev ((a : Abbrev) :: earlier) w =
+            if #name a = w then SOME (a, earlier) else findAbbrev earlier w
       fun go [] acc = String.concat (List.rev acc)
         | go (cs as c :: _) acc =
             if isNameChar c then
@@ -133,16 +166,18 @@ struct
                 val word = String.implode (List.take (cs, k))
                 val rest = List.drop (cs, k)
               in
-                case (List.find (fn (a : Abbrev) => #name a = word) abbrevs, rest) of
-                    (SOME a, #"(" :: more) =>
+                case (findAbbrev abbrevs word, rest) of
+                    (SOME (a, earlier), #"(" :: more) =>
                       (case args more 0 [] [] of
                            SOME (actuals, after) =>
-                             if length actuals = length (#params a)
-                             then go after ("(" ^ expandAbbrevs abbrevs (subst (ListPair.zip (#params a, actuals)) (#body a)) ^ ")" :: acc)
+                             if length actuals = length (#params a) then
+                               let val sub = subst (ListPair.zip (#params a, actuals)) (#body a)
+                               in go after ("(" ^ (if #raw a then sub else expandAbbrevs earlier sub) ^ ")" :: acc) end
                              else raise Mktd1Error (word ^ " takes " ^ Int.toString (length (#params a)) ^ " arguments")
                          | NONE => raise Mktd1Error ("unclosed arguments of " ^ word))
-                  | (SOME a, _) =>
-                      if null (#params a) then go rest ("(" ^ expandAbbrevs abbrevs (#body a) ^ ")" :: acc)
+                  | (SOME (a, earlier), _) =>
+                      if null (#params a) then
+                        go rest ("(" ^ (if #raw a then #body a else expandAbbrevs earlier (#body a)) ^ ")" :: acc)
                       else go rest (word :: acc)
                   | _ => go rest (word :: acc)
               end
@@ -346,22 +381,25 @@ struct
         | ("if_true", [phi, ab]) => (case cs ab of [a, b] => lift gl (CondFromCompr.if_true (f phi) a b) | _ => fail where_ "if_true {phi} [A, B]")
         | ("if_false", [phi, ab]) => (case cs ab of [a, b] => lift gl (CondFromCompr.if_false (f phi) a b) | _ => fail where_ "if_false {phi} [A, B]")
         | _ =>
-          (case named () of
-               SOME th => lift gl (instance th args)
-             | NONE => fail where_ ("unknown justification " ^ w ^ " with " ^ Int.toString (length args) ^ " argument(s)"))
+          (case List.find (fn (r : RuleDef) => #name r = w) (!rules) of
+               SOME r => applyRule where_ gl r args
+             | NONE =>
+                 (case named () of
+                      SOME th => lift gl (instance th args)
+                    | NONE => fail where_ ("unknown justification " ^ w ^ " with " ^ Int.toString (length args) ^ " argument(s)")))
     end
 
-  (* ---- blocks: the proof of a lemma, and of a have or show with its own proof ... qed ---- *)
+  (* ---- blocks: the proof of a lemma, of a rule, and of a have or show with its own proof ... qed ---- *)
 
   (* "head proof first" -> (head, first) *)
-  fun splitProof (s : string) : (string * string) option =
+  and splitProof (s : string) : (string * string) option =
     case CharVector.findi (fn (i, _) => i + 7 <= String.size s andalso String.substring (s, i, 7) = " proof ") s of
         SOME (i, _) => SOME (trim (String.substring (s, 0, i)), trim (String.extract (s, i + 7, NONE)))
       | NONE => if String.isSuffix " proof" s then SOME (trim (String.substring (s, 0, String.size s - 6)), "") else NONE
 
   (* the steps of a block, from its first piece to its qed, run in the context gl0 with the facts
      facts0; returns the proof of head under gl0 and the pieces after qed *)
-  fun block (file : string) where_ (abbrevs : Abbrev list) (gl0 : Truth.Expression list)
+  and block (file : string) where_ (abbrevs : Abbrev list) (gl0 : Truth.Expression list)
             (facts0 : (string * Thm) list) (head : Truth.Expression) (pieces0 : string list) : Thm * string list =
     let
       fun env gl facts goal = { facts = facts, gl = gl, goal = goal, abbrevs = abbrevs }
@@ -451,6 +489,44 @@ struct
       else fail where_ "the steps prove another statement"
     end
 
+  (* Apply a user-declared derived rule (Thm.alias) to class arguments and premise proofs. *)
+  and applyRule where_ (gl : Truth.Expression list) (r : RuleDef) (args : Arg list) : Thm =
+    let
+      val k = length (#cparams r)
+      val m = length (#premises r)
+      val (ts, pArgs) =
+        if k > 0 then
+          (case args of
+               AClasses ts :: rest =>
+                 if length ts = k then (ts, rest)
+                 else fail where_ (#name r ^ ": expected " ^ Int.toString k ^ " class argument(s)")
+             | _ => fail where_ (#name r ^ ": expected [t1, ..., tn] before premise proofs"))
+        else
+          (case args of
+               AClasses [] :: rest => ([], rest)
+             | _ => ([], args))
+      val _ = if length pArgs = m then ()
+              else fail where_ (#name r ^ ": expected " ^ Int.toString m ^ " premise proof(s)")
+      val ths = List.map (fn AProof th => lift gl th | _ => fail where_ (#name r ^ ": expected a proof argument")) pArgs
+      val instAbbrevs =
+        ListPair.map (fn (x, t) => { name = x, params = [], body = AnsiiParser.printAnsiiClass t, raw = true }) (#cparams r, ts)
+        @ #abbrevs r
+      val premFms = List.map (fn (_, phi) => formula instAbbrevs where_ phi) (#premises r)
+      val _ = ListPair.app (fn (th, (h, expected)) =>
+        if sameFormula (concl th, expected) then ()
+        else fail where_ (#name r ^ ": premise " ^ h ^ " proves another formula")) (ths, ListPair.zip (List.map #1 (#premises r), premFms))
+      val goalFm = formula instAbbrevs where_ (#concl r)
+    in
+      Thm.alias (#name r)
+        (fn slots =>
+           let val (th, _) = block (#file r) (where_ ^ ", rule " ^ #name r) instAbbrevs gl
+                                   (ListPair.zip (List.map #1 (#premises r), slots)) goalFm (#pieces r)
+           in th end)
+        ths
+      handle Mktd1Error msg => raise Mktd1Error msg
+           | e => fail where_ (#name r ^ ": " ^ exnMessage e)
+    end
+
   (* the lemmas read so far, each as DefGen.verify returned it: its citation by name *)
   val read : (string * Thm) list ref = ref []
 
@@ -469,6 +545,260 @@ struct
     case List.find (fn (n, _) => n = name) (!read) of
         SOME (_, th) => th
       | NONE => raise Mktd1Error ("no .mktd1 file has proved " ^ name)
+  (* ---- conservative definitions (KernelDefinitions) and derived rules (Thm.alias) ---- *)
+
+  fun addBoundVar (seen : Variable list ref) (v : Variable) =
+    if List.exists (fn u => Variable_eq u v) (!seen) then () else seen := !seen @ [v]
+
+  fun collectBoundClass (seen : Variable list ref) (t : Class.Expression) : unit =
+    case t of
+        EInject (HC hc) =>
+          (case hc of
+               CpKappa b => collectBoundBinder seen b
+             | CpEps b => collectBoundBinder seen b
+             | CpEpsClass b => collectBoundBinder seen b
+             | CpBinder (_, b) => collectBoundBinder seen b
+             | CpSymbol (_, _, vals) => List.app (collectBoundVal seen) vals
+             | _ => ())
+      | EIf (p, a, b) => (collectBoundTruth seen p; collectBoundClass seen a; collectBoundClass seen b)
+      | ESubst (body, va, v) => (addBoundVar seen v; collectBoundVal seen va; collectBoundClass seen body)
+      | ELet (body, va, v) => (addBoundVar seen v; collectBoundVal seen va; collectBoundClass seen body)
+      | _ => ()
+  and collectBoundTruth (seen : Variable list ref) (f : Truth.Expression) : unit =
+    case f of
+        EInject (HP hp) =>
+          (case hp of
+               TpNeg p => collectBoundTruth seen p
+             | TpImpl (p, q) => (collectBoundTruth seen p; collectBoundTruth seen q)
+             | TpIff (p, q) => (collectBoundTruth seen p; collectBoundTruth seen q)
+             | TpAnd (p, q) => (collectBoundTruth seen p; collectBoundTruth seen q)
+             | TpOr (p, q) => (collectBoundTruth seen p; collectBoundTruth seen q)
+             | TpFora b => collectBoundBinder seen b
+             | TpExis b => collectBoundBinder seen b
+             | TpBinder (_, b) => collectBoundBinder seen b
+             | TpIn (a, b) => (collectBoundClass seen a; collectBoundClass seen b)
+             | TpSymbol (_, _, vals) => List.app (collectBoundVal seen) vals
+             | _ => ())
+      | EIf (p, q, r) => (collectBoundTruth seen p; collectBoundTruth seen q; collectBoundTruth seen r)
+      | ESubst (body, va, v) => (addBoundVar seen v; collectBoundVal seen va; collectBoundTruth seen body)
+      | ELet (body, va, v) => (addBoundVar seen v; collectBoundVal seen va; collectBoundTruth seen body)
+      | _ => ()
+  and collectBoundBinder seen (Fm_TyBound_id (TyBound_id (TyVariable_id (v, _), phi))) =
+    (addBoundVar seen v; collectBoundTruth seen phi)
+  and collectBoundVal seen va =
+    case va of
+        EInject (HLO (VClass c)) => collectBoundClass seen c
+      | EInject (HLO (VTruth p)) => collectBoundTruth seen p
+      | _ => ()
+
+  fun extraBoundFor where_ (forbidden : Variable list) (collect : Variable list ref -> 'a -> unit) (rhs : 'a) : Variable list =
+    let
+      val seen = ref ([] : Variable list)
+      val () = collect seen rhs
+      val clash = List.find (fn v => List.exists (fn p => Variable_eq p v) forbidden) (!seen)
+    in
+      case clash of
+          SOME _ => fail where_ "a bound variable of the right-hand side has the same name as a parameter"
+        | NONE => !seen
+    end
+
+  (* Split s at the first top-level occurrence (outside (), [], {}) of sep. *)
+  fun splitTopSep (sep : string) (s : string) : (string * string) option =
+    let
+      val n = String.size s and m = String.size sep
+      fun step c d =
+        if c = #"(" orelse c = #"[" orelse c = #"{" then d + 1
+        else if c = #")" orelse c = #"]" orelse c = #"}" then d - 1 else d
+      fun go i d =
+        if i + m > n then NONE
+        else if d = 0 andalso String.substring (s, i, m) = sep then
+          SOME (trim (String.substring (s, 0, i)), trim (String.extract (s, i + m, NONE)))
+        else go (i + 1) (step (String.sub (s, i)) d)
+    in go 0 0 end
+
+  val builtinPostfixWords =
+    ["set", "proper", "universe", "class-preuniverse", "class-universe", "singleton", "family",
+     "function", "class-function", "class-injection", "injective", "set-valued", "concentrated",
+     "flat", "transitive", "EmptySet", "V", "Sets", "On", "omega", "Dom", "Power", "Pow", "Union",
+     "Inter", "Tight", "Powerful", "Pairful", "Ind", "Ord", "Card", "Set", "isSet", "ProperClass",
+     "opairK", "TaggedElement", "pr", "pr1", "pr2", "set0", "set1", "set2"]
+
+  fun predeclareLhsHead (isPred : bool) (params : string list) (abbrevs : Abbrev list) (lhsText : string) : unit =
+    let
+      open AnsiiParser
+      val declare = if isPred then declarePredicate else declareOperator
+      fun isBuiltin w = List.exists (fn b => b = w) builtinPostfixWords
+      val toks = tokenize (expandAbbrevs abbrevs lhsText) handle _ => []
+    in
+      case (params, toks) of
+          ([], [TOK_IDENT s]) => if isBuiltin s then () else declare (s, false, 0)
+        | ([p1], [TOK_IDENT q1, TOK_IDENT s]) =>
+            if p1 = q1 andalso not (isBuiltin s) then declare (s, true, 1) else ()
+        | ([p1, p2], [TOK_IDENT q1, TOK_IDENT s, TOK_IDENT q2]) =>
+            if p1 = q1 andalso p2 = q2 andalso not (isBuiltin s) then declare (s, true, 2) else ()
+        | (_, TOK_IDENT s :: TOK_LPAREN :: rest) =>
+            if not (null rest) andalso List.last rest = TOK_RPAREN andalso not (isBuiltin s)
+            then declare (s, false, length params) else ()
+        | _ => ()
+    end
+
+  fun parseParenParams where_ (s : string) : string list * string =
+    if String.isPrefix "(" s then
+      case CharVector.findi (fn (_, c) => c = #")") s of
+          SOME (i, _) =>
+            (String.tokens Char.isSpace (String.substring (s, 1, i - 1)),
+             trim (String.extract (s, i + 1, NONE)))
+        | NONE => fail where_ "unclosed parameter list"
+    else ([], s)
+
+  fun readDefinition (file : string) (abbrevs : Abbrev list) (rest : string) : Entry =
+    let
+      val (name, more0) = firstWord rest
+      val where_ = file ^ ": " ^ name
+      val (params, more1) = parseParenParams where_ more0
+      val (elemOpt, more2) =
+        let val (w, afterElem) = firstWord more1 in
+          if w = "elem" then
+            let val (z, afterZ) = firstWord afterElem in
+              if z = "" then fail where_ "expected element variable after 'elem'"
+              else (SOME z, afterZ)
+            end
+          else (NONE, more1)
+        end
+      val spec = if String.isPrefix ":" more2 then trim (String.extract (more2, 1, NONE))
+                 else fail where_ ("expected ':' in definition " ^ name)
+      val paramVars = List.map zero_name params
+      val cert =
+        (case elemOpt of
+             SOME z =>
+               (case splitTopSep "<-->" spec of
+                    SOME (lhsIn, rhsText) =>
+                      let
+                        val prefix = z ^ " in "
+                        val lhsClassText =
+                          if String.isPrefix prefix lhsIn then trim (String.extract (lhsIn, String.size prefix, NONE))
+                          else fail where_ ("membership definition LHS must begin with '" ^ prefix ^ "'")
+                        val () = predeclareLhsHead false params abbrevs lhsClassText
+                        val lhsAst = class abbrevs where_ lhsClassText
+                        val rhsAst = formula abbrevs where_ rhsText
+                        val elemVar = zero_name z
+                        val extra = extraBoundFor where_ (paramVars @ [elemVar]) collectBoundTruth rhsAst
+                      in
+                        KernelDefinitions.new_membership_class_definition
+                          { name = name, params = paramVars, elem_var = elemVar, extra_bound = extra,
+                            lhs_class = fn _ => lhsAst, rhs = fn _ => fn _ => fn _ => rhsAst }
+                      end
+                  | NONE => fail where_ "membership definition expects '<-->'")
+           | NONE =>
+               (case splitTopSep "<-->" spec of
+                    SOME (lhsText, rhsText) =>
+                      let
+                        val () = predeclareLhsHead true params abbrevs lhsText
+                        val lhsAst = formula abbrevs where_ lhsText
+                        val rhsAst = formula abbrevs where_ rhsText
+                        val extra = extraBoundFor where_ paramVars collectBoundTruth rhsAst
+                      in
+                        KernelDefinitions.new_pred_definition
+                          { name = name, params = paramVars, extra_bound = extra,
+                            lhs = fn _ => lhsAst, rhs = fn _ => fn _ => rhsAst }
+                      end
+                  | NONE =>
+                      (case splitTopSep "=" spec of
+                           SOME (lhsText, rhsText) =>
+                             let
+                               val () = predeclareLhsHead false params abbrevs lhsText
+                               val lhsAst = class abbrevs where_ lhsText
+                               val rhsAst = class abbrevs where_ rhsText
+                               val extra = extraBoundFor where_ paramVars collectBoundClass rhsAst
+                             in
+                               KernelDefinitions.new_class_definition
+                                 { name = name, params = paramVars, extra_bound = extra,
+                                   lhs = fn _ => lhsAst, rhs = fn _ => fn _ => rhsAst }
+                             end
+                         | NONE => fail where_ "definition expects '<-->' (predicate) or '=' (class operator)")))
+        handle KernelDefinitions.KernelDefinitionError m => fail where_ m
+    in
+      Definition { name = name, cert = cert, file = file }
+    end
+
+  fun readDefAlias (file : string) (rest : string) : unit =
+    let
+      val (aliasName, more) = firstWord rest
+      val where_ = file ^ ": " ^ aliasName
+      val target = if String.isPrefix ":=" more then trim (String.extract (more, 2, NONE))
+                   else fail where_ "defAlias ALIAS := TARGET"
+      val _ = KernelDefinitions.register_alias aliasName (defCert where_ target)
+              handle KernelDefinitions.KernelDefinitionError m => fail where_ m
+    in () end
+
+  (* Collect pieces of a proof ... qed block up to its matching qed (handling nested blocks). *)
+  fun collectRulePieces where_ (pieces0 : string list) : string list * string list =
+    let
+      fun opensProof s = Option.isSome (splitProof s)
+      fun go [] _ _ = fail where_ "no qed"
+        | go (s :: rest) depth acc =
+            let val (w, _) = firstWord s in
+              if w = "qed" then
+                if depth = 0 then (List.rev (s :: acc), rest)
+                else go rest (depth - 1) (s :: acc)
+              else go rest (if opensProof s then depth + 1 else depth) (s :: acc)
+            end
+    in go pieces0 0 [] end
+
+  fun readRule (file : string) (abbrevs : Abbrev list) (rest : string) (ds : string list) : Entry * string list =
+    let
+      val (name, more0) = firstWord rest
+      val where_ = file ^ ": rule " ^ name
+      val (cparams, more1) =
+        if String.isPrefix "[" more0 then
+          case CharVector.findi (fn (_, c) => c = #"]") more0 of
+              SOME (i, _) =>
+                (String.tokens Char.isSpace (String.substring (more0, 1, i - 1)),
+                 trim (String.extract (more0, i + 1, NONE)))
+            | NONE => fail where_ "unclosed '[' in rule class parameters"
+        else ([], more0)
+      fun grabPremises s acc =
+        if String.isPrefix "(" s then
+          let
+            fun matchParen [] _ _ = fail where_ "unclosed '(' in rule premise"
+              | matchParen (c :: cs) d cur =
+                  if c = #")" andalso d = 0 then
+                    (String.implode (List.rev cur), trim (String.implode cs))
+                  else matchParen cs (if c = #"(" then d + 1 else if c = #")" then d - 1 else d) (c :: cur)
+            val (inside, after) = matchParen (tl (String.explode s)) 0 []
+            val (h, phi) = splitColon where_ inside
+          in grabPremises after ((h, phi) :: acc) end
+        else (List.rev acc, s)
+      val (premises, more2) = grabPremises more1 []
+      val more3 = if String.isPrefix ":" more2 then trim (String.extract (more2, 1, NONE))
+                  else fail where_ "expected ':' before rule conclusion"
+      val (conclText, first) =
+        case splitProof more3 of
+            SOME cf => cf
+          | NONE => fail where_ "expected 'proof' in rule declaration"
+      val allPieces = if first = "" then ds else first :: ds
+      val (rulePieces, after) = collectRulePieces where_ allPieces
+      val r : RuleDef =
+        { name = name, cparams = cparams, premises = premises, concl = conclText,
+          pieces = rulePieces, abbrevs = abbrevs, file = file }
+      (* Check the rule body once at declaration time through Thm.alias on placeholder hypotheses. *)
+      val premFms = List.map (fn (_, phi) => formula abbrevs where_ phi) premises
+      val gl0 = List.rev premFms
+      val samplePremises = List.map (fn fm => AProof (SeqKitBase.hyp gl0 fm)) premFms
+      val sampleArgs =
+        if null cparams then samplePremises
+        else AClasses (List.map (EVar o zero_name) cparams) :: samplePremises
+      val _ = applyRule where_ gl0 r sampleArgs
+      val note =
+        (if null cparams then "" else "[" ^ String.concatWith " " cparams ^ "] ") ^
+        (if null premises then "|- " else String.concatWith ", " (List.map #2 premises) ^ " ==> ") ^
+        conclText
+      val () = SeqKitBase.alias_notes := (name, note) :: !SeqKitBase.alias_notes
+      val () = rules := r :: !rules
+    in
+      (Rule { name = name, note = note, file = file }, after)
+    end
+
   (* ---- files ---- *)
 
   fun readFile (path : string) : string =
@@ -501,6 +831,13 @@ struct
                      | (kw, rest) =>
                          if kw = "abbrevFm" orelse kw = "abbrevTerm" then
                            (abbrev p rest; go ds)
+                         else if kw = "definition" then
+                           readDefinition p (!abbrevs) rest :: go ds
+                         else if kw = "defAlias" then
+                           (readDefAlias p rest; go ds)
+                         else if kw = "rule" then
+                           let val (entry, after) = readRule p (!abbrevs) rest ds
+                           in entry :: go after end
                          else if kw = "lemma" then
                            let
                              val (name, more) = splitColon p rest
@@ -528,7 +865,7 @@ struct
                 | NONE => fail p (name ^ ": unclosed parameters")
             else ([], more)
           val body = if String.isPrefix ":=" body then trim (String.extract (body, 2, NONE)) else fail p (name ^ ": expected :=")
-        in abbrevs := { name = name, params = params, body = body } :: !abbrevs end
+        in abbrevs := { name = name, params = params, body = body, raw = false } :: !abbrevs end
     in file path end
 
   (* a file of the library chain (mktd1/library/foundations.ML), read like

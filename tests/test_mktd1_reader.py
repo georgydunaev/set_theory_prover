@@ -45,6 +45,9 @@ RECORDED = {
         ("thm_cardinality_of_universal_class", "(|V|=On)"),
         ("thm_ordinals_cardinal", "Card(On)"),
     ],
+    "universal_class_size.mktd1": [
+        ("thm_set_less_than_universal_class", "(forall (B in V)(B < V))"),
+    ],
     "universal_class_tightness.mktd1": [
         ("thm_universal_tightness_iff_proper_class_injections",
          '(Tight(V) <--> (forall (B:Class)((B proper) --> (V <= B))))'),
@@ -79,11 +82,54 @@ fun sml path = (PolyML.use path; print ("SML-SAME " ^ path ^ "\n"))
   handle e => print ("DIFFERENT " ^ path ^ ": " ^ exnMessage e ^ "\n");
 val _ = List.app sml [SML_PATHS];
 val _ = (lemmas "WRONG_FILE"; print "WRONG-ACCEPTED\n") handle Mktd1Reader.Mktd1Error m => print ("WRONG-REFUSED " ^ m ^ "\n");
+val _ = (ignore (Mktd1Reader.readEntries "DEF_RULE_FILE");
+         if Thm.Stmt_Expression (Thm.named_theorem "lem_test_def_and_rule") =
+            Thm.Stmt_Expression (Mktd1Reader.theorem "lem_test_def_and_rule") andalso
+            List.exists (fn (n, _) => n = "rul_test_and_comm") (!SeqKitBase.alias_notes)
+         then print ("DEF-RULE-OK " ^ AnsiiParser.printAnsiiTruth (SeqKitBase.concl (Mktd1Reader.theorem "lem_test_def_and_rule")) ^ "\n")
+         else print "DEF-RULE-ERR mismatch\n")
+        handle e => print ("DEF-RULE-ERR " ^ exnMessage e ^ "\n");
+val _ = (Mktd1Reader.readEntries "BAD_DEF_FILE"; print "BAD-DEF-ACCEPTED\n")
+        handle Mktd1Reader.Mktd1Error m => print ("BAD-DEF-REFUSED " ^ m ^ "\n");
+val _ = (Mktd1Reader.readEntries "BAD_RULE_FILE"; print "BAD-RULE-ACCEPTED\n")
+        handle Mktd1Reader.Mktd1Error m => print ("BAD-RULE-REFUSED " ^ m ^ "\n");
 '''
 
 WRONG = """theory MKTD1;
 lemma wrong : forall A B. IF T THEN A ELSE B FI = B
 proof take A B; show IF T THEN A ELSE B FI = B by use (if_true {T} [A, B]) top; qed;
+"""
+
+DEF_RULE = """theory MKTD1;
+definition def_test_sub_self (X) : TestSubSelf(X) <--> X c= X;
+definition def_test_pair_self (X) : testPairSelf(X) = {X, X};
+definition def_test_mem_sub (A) elem z : z in TestMemSub(A) <--> z set /\\ z c= A;
+defAlias def_test_sub_self_alias := def_test_sub_self;
+rule rul_test_and_comm [A B] (h : A c= B /\\ B c= A) : B c= A /\\ A c= B
+proof
+  show B c= A /\\ A c= B by andI (andE2 h) (andE1 h);
+qed;
+lemma lem_test_def_and_rule : forall X. X set --> TestSubSelf(X) /\\ (X in TestMemSub(X)) /\\ (testPairSelf(X) = {X, X})
+proof
+  take X; assume sx : X set;
+  have sub : X c= X by eqSub1 (refl [X]);
+  have p1 : TestSubSelf(X) by bwd (unfold def_test_sub_self_alias [X]) sub;
+  have sw : X c= X /\\ X c= X by rul_test_and_comm [X, X] (andI sub sub);
+  have p2 : X in TestMemSub(X) by bwd (unfold def_test_mem_sub [X, X]) (andI sx (andE1 sw));
+  have p3 : testPairSelf(X) = {X, X} by unfold def_test_pair_self [X];
+  show TestSubSelf(X) /\\ (X in TestMemSub(X)) /\\ (testPairSelf(X) = {X, X}) by andI p1 (andI p2 p3);
+qed;
+"""
+
+BAD_DEF = """theory MKTD1;
+definition def_bad_unclosed (X) : BadUnclosed(X) <--> X = Y;
+"""
+
+BAD_RULE = """theory MKTD1;
+rule rul_bad [A B] (h : A c= B) : B c= A
+proof
+  show B c= A by h;
+qed;
 """
 
 
@@ -106,11 +152,27 @@ class TestMktd1Reader(unittest.TestCase):
             wrong = os.path.join(tmp, "wrong.mktd1")
             with open(wrong, "w", encoding="utf-8") as f:
                 f.write(WRONG)
+            def_rule = os.path.join(tmp, "def_rule.mktd1")
+            with open(def_rule, "w", encoding="utf-8") as f:
+                f.write(DEF_RULE)
+            bad_def = os.path.join(tmp, "bad_def.mktd1")
+            with open(bad_def, "w", encoding="utf-8") as f:
+                f.write(BAD_DEF)
+            bad_rule = os.path.join(tmp, "bad_rule.mktd1")
+            with open(bad_rule, "w", encoding="utf-8") as f:
+                f.write(BAD_RULE)
             paths = ", ".join('"mktd1/theories/%s"' % f for f in FILES)
             sml_paths = ", ".join('"mktd1/library/%s.ML"' % f[: -len(".mktd1")] for f in WITH_SML)
             script = os.path.join(tmp, "check.ML")
             with open(script, "w", encoding="utf-8") as f:
-                f.write(SCRIPT.replace("SML_PATHS", sml_paths).replace("PATHS", paths).replace("WRONG_FILE", wrong))
+                f.write(
+                    SCRIPT.replace("SML_PATHS", sml_paths)
+                    .replace("PATHS", paths)
+                    .replace("WRONG_FILE", wrong)
+                    .replace("DEF_RULE_FILE", def_rule)
+                    .replace("BAD_DEF_FILE", bad_def)
+                    .replace("BAD_RULE_FILE", bad_rule)
+                )
             res = subprocess.run(["bash", "tools/heap_debug.sh", "gen", script], cwd=ROOT,
                                  capture_output=True, text=True, timeout=900,
                                  env=dict(os.environ, OBELISK_GEN_DIR=tmp))
@@ -125,8 +187,12 @@ class TestMktd1Reader(unittest.TestCase):
                 for lemma, statement in RECORDED[name]:
                     self.assertIn("STMT %s %s\n" % (lemma, statement), out, out[-3000:])
         self.assertNotIn("DIFFERENT", out, out[-3000:])
-        self.assertNotIn("REFUSED ", out.replace("WRONG-REFUSED ", ""), out[-3000:])
+        self.assertNotIn("REFUSED ", out.replace("WRONG-REFUSED ", "").replace("BAD-DEF-REFUSED ", "").replace("BAD-RULE-REFUSED ", ""), out[-3000:])
         self.assertIn("WRONG-REFUSED", out, out[-3000:])
+        self.assertIn("DEF-RULE-OK ", out, out[-3000:])
+        self.assertNotIn("DEF-RULE-ERR", out, out[-3000:])
+        self.assertIn("BAD-DEF-REFUSED", out, out[-3000:])
+        self.assertIn("BAD-RULE-REFUSED", out, out[-3000:])
 
     def test_same_names_as_the_sml_file(self):
         for name in (f for f in FILES if f not in SHARED):

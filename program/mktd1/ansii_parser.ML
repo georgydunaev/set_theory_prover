@@ -61,6 +61,9 @@ sig
   val tokenize : string -> token list
   val tokenToString : token -> string
 
+  val declareOperator : string * bool * int -> unit
+  val declarePredicate : string * bool * int -> unit
+
   val parseClassExpression : string -> Class.Expression
   val parseClassExpre : string -> Class.Expre
   val parseTruthExpression : string -> Truth.Expression
@@ -284,6 +287,21 @@ struct
 
   fun mkTruthVar (s: string) : Truth.Expression =
     EVar (mkVar s)
+
+  (* [WHY] Defined class operators (CpSymbol) and predicates (TpSymbol) registered by
+     06_definitions.ML, universe_definitions.ML or a .mktd1 definition declaration (#8480). *)
+  val declaredOperators : (string * bool * int) list ref = ref []
+  val declaredPredicates : (string * bool * int) list ref = ref []
+  fun declareOperator entry =
+    if List.exists (fn e => e = entry) (!declaredOperators) then ()
+    else declaredOperators := entry :: !declaredOperators
+  fun declarePredicate entry =
+    if List.exists (fn e => e = entry) (!declaredPredicates) then ()
+    else declaredPredicates := entry :: !declaredPredicates
+  fun findOp (s, inf) = List.find (fn (n, i, _) => n = s andalso i = inf) (!declaredOperators)
+  fun findPred (s, inf) = List.find (fn (n, i, _) => n = s andalso i = inf) (!declaredPredicates)
+  fun isDeclaredAffix s =
+    Option.isSome (findOp (s, true)) orelse Option.isSome (findPred (s, true))
 
   fun mkTyFromName (s: string) : Huge.Col.Expression =
     case s of
@@ -684,18 +702,47 @@ struct
         in
           (EInject (HC (CpBinder ("Description", (ClassBound v phi)))), rest3)
         end
+    | TOK_IDENT s :: TOK_LPAREN :: rest =>
+        (case findOp (s, false) of
+           SOME (_, _, k) =>
+             let val (args, tail) = parseCommaClassArgs rest in
+               if length args = k then
+                 (EInject (HC (CpSymbol (s, false, List.map (fn t => EInject (HLO (VClass t))) args))), tail)
+               else raise AnsiiParseError (s ^ " takes " ^ Int.toString k ^ " arguments")
+             end
+         | NONE =>
+             if s = "THEN" orelse s = "ELSE" orelse s = "FI" orelse isDeclaredAffix s then
+               raise AnsiiParseError ("Reserved keyword '" ^ s ^ "' cannot be a class variable")
+             else (mkClassVar s, TOK_LPAREN :: rest))
     | TOK_IDENT s :: rest =>
         if s = "set0" orelse s = "set1" orelse s = "set2" then
           (EInject (CHSymClass s []), rest)
+        else if findOp (s, false) = SOME (s, false, 0) then
+          (EInject (HC (CpSymbol (s, false, []))), rest)
         else if s = "THEN" orelse s = "ELSE" orelse s = "FI"
            orelse s = "set" orelse s = "proper" orelse s = "universe" orelse s = "class-preuniverse" orelse s = "class-universe"
            orelse s = "singleton" orelse s = "family" orelse s = "function"
            orelse s = "class-function" orelse s = "class-injection" orelse s = "injective" orelse s = "set-valued"
-           orelse s = "concentrated" orelse s = "flat" orelse s = "transitive" then
+           orelse s = "concentrated" orelse s = "flat" orelse s = "transitive"
+           orelse isDeclaredAffix s then
           raise AnsiiParseError ("Reserved keyword '" ^ s ^ "' cannot be a class variable")
         else
           (mkClassVar s, rest)
     | _ => raise AnsiiParseError "Expected class expression"
+
+  and parseCommaClassArgs (toks: token list) : (Class.Expression list * token list) =
+    case toks of
+      TOK_RPAREN :: rest => ([], rest)
+    | _ =>
+        let
+          fun more acc cur =
+            let val (t, r1) = parseClassExpr cur in
+              case r1 of
+                TOK_COMMA :: r2 => more (t :: acc) r2
+              | TOK_RPAREN :: r2 => (List.rev (t :: acc), r2)
+              | _ => raise AnsiiParseError "Expected ',' or ')' in argument list"
+            end
+        in more [] toks end
 
   and parsePostfixClass (toks: token list) : (Class.Expression * token list) =
     let
@@ -746,6 +793,16 @@ struct
             in
               loop (EInject (CHBinInter (acc, rhs))) tail1
             end
+        | TOK_IDENT s :: tail =>
+            (case findOp (s, true) of
+               SOME (_, _, 1) =>
+                 loop (EInject (HC (CpSymbol (s, true, [EInject (HLO (VClass acc))] )))) tail
+             | SOME (_, _, 2) =>
+                 let val (rhs, tail1) = parsePostfixClass tail in
+                   loop (EInject (HC (CpSymbol (s, true,
+                     [EInject (HLO (VClass acc)), EInject (HLO (VClass rhs))] )))) tail1
+                 end
+             | _ => (acc, cur))
         | _ => (acc, cur)
     in
       loop lhs rest
@@ -833,6 +890,16 @@ struct
           (EInject (HPConcentrated t1), rest2)
       | TOK_IDENT "flat" :: TOK_IDENT "proper" :: TOK_IDENT "values" :: rest2 =>
           (EInject (HPFlat t1), rest2)
+      | TOK_IDENT s :: rest2 =>
+          (case findPred (s, true) of
+             SOME (_, _, 1) =>
+               (EInject (HP (TpSymbol (s, true, [EInject (HLO (VClass t1))] ))), rest2)
+           | SOME (_, _, 2) =>
+               let val (t2, rest3) = parseClassExpr rest2 in
+                 (EInject (HP (TpSymbol (s, true,
+                   [EInject (HLO (VClass t1)), EInject (HLO (VClass t2))] ))), rest3)
+               end
+           | _ => raise AnsiiParseError "Not a class relation or postfix predicate")
       | _ => raise AnsiiParseError "Not a class relation or postfix predicate"
     end
 
@@ -1011,7 +1078,23 @@ struct
            | TOK_IDENT "T" :: rest => (FTop, rest)
            | TOK_IDENT "Bot" :: rest => (FBot, rest)
            | TOK_IDENT "F" :: rest => (FBot, rest)
-           | TOK_IDENT s :: rest => (mkTruthVar s, rest)
+           | TOK_IDENT s :: TOK_LPAREN :: rest =>
+               let
+                 val (args, tail) = parseCommaClassArgs rest
+                 val _ =
+                   case findPred (s, false) of
+                     SOME (_, _, k) =>
+                       if length args = k then ()
+                       else raise AnsiiParseError (s ^ " takes " ^ Int.toString k ^ " arguments")
+                   | NONE => ()
+               in
+                 (EInject (HP (TpSymbol (s, false,
+                   List.map (fn t => EInject (HLO (VClass t))) args))), tail)
+               end
+           | TOK_IDENT s :: rest =>
+               if findPred (s, false) = SOME (s, false, 0) then
+                 (EInject (HP (TpSymbol (s, false, []))), rest)
+               else (mkTruthVar s, rest)
            | _ => raise AnsiiParseError "Expected atomic formula")
 
   and parseAndTruth (toks: token list) : (Truth.Expression * token list) =

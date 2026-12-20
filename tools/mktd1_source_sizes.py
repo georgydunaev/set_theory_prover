@@ -22,7 +22,8 @@ OUT = os.path.join(ROOT, "docs", "generated", "MKTD1_SOURCE_SIZES.txt")
 # bytes of the SML library files when they were deleted (approved by the operator on 2026-12-20),
 # or of the SML proof block moved out of a larger file (MOVED_FROM below)
 DELETED_SML = {"type_conditionals": 4821, "unordered_set_pair": 1703, "universal_class_tightness": 2458,
-               "kuratowski_injectivity": 3235, "universal_class_cardinality": 4819}
+               "kuratowski_injectivity": 3235, "universal_class_cardinality": 4819,
+               "universal_class_size": 3293}
 MOVED_FROM = {"universal_class_cardinality": "universe_definitions.ML"}
 
 

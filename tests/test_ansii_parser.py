@@ -157,6 +157,13 @@ val _ = assertTrue "round-trip ClassMap g:V -> B"
 val fmParenClass = AnsiiParser.parseTruthExpression "({y | y in B}) in V";
 val _ = assertTrue "parse class relation with parenthesized comprehension LHS"
   (AnsiiParser.alphaEqTruth (fmParenClass, AnsiiParser.parseTruthExpression "{y | y in B} in V"));
+val () = AnsiiParser.declareOperator ("Succ", false, 1);
+val () = AnsiiParser.declarePredicate ("NatModel", false, 1);
+val () = AnsiiParser.declarePredicate ("semi-singleton", true, 1);
+val () = AnsiiParser.declarePredicate ("sss", true, 2);
+val fmDecl = AnsiiParser.parseTruthExpression "NatModel(M) /\\ (s semi-singleton) /\\ (s sss Succ(n))";
+val _ = assertTrue "round-trip declared TpSymbol and CpSymbol heads"
+  (AnsiiParser.alphaEqTruth (fmDecl, AnsiiParser.parseTruthExpression (AnsiiParser.printAnsiiTruth fmDecl)));
 val _ = print "[ALL ANSII PARSER TESTS PASSED]\n";
 """
         proc = subprocess.run(

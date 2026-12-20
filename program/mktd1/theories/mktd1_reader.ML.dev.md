@@ -47,9 +47,18 @@ The MKTD1 library as source text, as `.mktd3` is for MKTD3 (decision of 2026-12-
   general lemmas (`unordered_pair_members.mktd1`, decision `mktd1/shared-lemmas`) has no budget of
   its own.
 
-## Not yet
+## Conservative definitions and derived rules
 
-`definition` and `rule` (a proof alias written in the file) come with the first library file that
-needs them (`universe_definitions.ML`); until then the reader refuses them as unknown declarations.
+- `definition NAME (x y) : LHS <--> RHS;` registers an object-level predicate definition
+  (`KernelDefinitions.new_pred_definition`); `definition NAME (x y) : LHS = RHS;` registers a class
+  operator (`KernelDefinitions.new_class_definition`); `definition NAME (x y) elem z : z in LHS <--> RHS;`
+  registers a membership class definition (`KernelDefinitions.new_membership_class_definition`);
+  `defAlias ALIAS := NAME;` registers an alias (`KernelDefinitions.register_alias`). Bound variables
+  of the right-hand side are extracted automatically (`extraBoundFor`) and checked not to clash with
+  parameters; new symbol heads (`TpSymbol`, `CpSymbol`) are declared in `AnsiiParser`, and already
+  registered `KernelDefinitions` heads are synced into `AnsiiParser` when the reader loads.
+- `rule NAME [x y] (h1 : PHI1) ... : CONCLUSION proof ... qed;` defines a proof alias (`Thm.alias`,
+  recorded in `SeqKitBase.alias_notes`), checked once at declaration time on placeholder hypotheses
+  and cited in later justifications as `NAME [t1, t2] J1 ...` (shown as one `PAlias_prf` step).
 
 Test: `tests/test_mktd1_reader.py` (saves the MKTD1 heap with `tools/heap_debug.sh` if it is stale).

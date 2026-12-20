@@ -589,7 +589,7 @@ KernelDef  [core, or an unchecked postulate (decided per definition)]
   Recheck: none yet
   Self:    none yet
   Tests:   slices h, k, u
-  Library: class_preuniverses.ML, def_generators.ML, eq_subst.ML, guarded_definitions.ML, omega_cardinal.ML, universal_class_tightness.ML, universe_definitions.ML
+  Library: class_preuniverses.ML, def_generators.ML, eq_subst.ML, guarded_definitions.ML, omega_cardinal.ML, universe_definitions.ML
 Weakening  [core]
   Spec:    Judgements, contexts, and proof trees; Structural and propositional sequent rules
   Model:   Soundness and conditional relative consistency
@@ -742,7 +742,7 @@ A13  [core]
   Recheck: none yet
   Self:    none yet
   Tests:   slices f, h, k, l, n, v, z
-  Library: card_order_choice.ML, cardinal_bounds.ML, cardinal_squares.ML, class_injection_bounds.ML, entry_proofs.ML, grothendieck_universe.ML, omega_cardinal.ML, regularity.ML, type_conditionals.ML, union_from_tightness.ML, universal_class_size.ML, universal_class_tightness.ML, universe_definitions.ML, von_neumann_stages.ML
+  Library: entry_proofs.ML, universe_definitions.ML
 MP  [core]
   Spec:    Judgements, contexts, and proof trees; Structural and propositional sequent rules
   Model:   Soundness and conditional relative consistency
@@ -760,7 +760,7 @@ Ident  [core]
   Recheck: none yet
   Self:    none yet
   Tests:   slices aa, ao, d, f, g, h, i, l, n, t, v, z
-  Library: class_equality.ML, class_injection_bounds.ML, class_preuniverses.ML, def_generators.ML, eq_subst.ML, foundations.ML, guarded_definitions.ML, let_subst.ML, proper_universe.ML, seq_kit_base.ML, universal_class_tightness.ML, universe_definitions.ML
+  Library: class_equality.ML, class_injection_bounds.ML, class_preuniverses.ML, def_generators.ML, eq_subst.ML, foundations.ML, guarded_definitions.ML, let_subst.ML, proper_universe.ML, seq_kit_base.ML, universe_definitions.ML
 Cut  [core]
   Spec:    Judgements, contexts, and proof trees; Structural and propositional sequent rules; Logical and domain axioms
   Model:   Soundness and conditional relative consistency
@@ -949,7 +949,7 @@ HeredityAx  [core]
   Recheck: none yet
   Self:    none yet
   Tests:   slices h
-  Library: card_order_choice.ML, cardinal_induction.ML, omega_cardinal.ML, projection_sets.ML, set_images.ML, successor_recursion_approximation.ML, type_former_models.ML, union_from_tarski.ML, union_from_tightness.ML, universal_class_size.ML, universe_definitions.ML, universe_hierarchy_closure.ML, von_neumann_stages.ML
+  Library: card_order_choice.ML, cardinal_induction.ML, omega_cardinal.ML, projection_sets.ML, set_images.ML, successor_recursion_approximation.ML, type_former_models.ML, union_from_tarski.ML, union_from_tightness.ML, universe_definitions.ML, universe_hierarchy_closure.ML, von_neumann_stages.ML
 SizeLimElimAx  [core]
   Spec:    Class-theory axioms and extension rules
   Model:   The set-theoretic model (V\_kappa, P(V\_kappa))
@@ -976,7 +976,7 @@ PairSetAx  [core]
   Recheck: none yet
   Self:    none yet
   Tests:   slices h
-  Library: m_type_corecursion.ML, omega_cardinal.ML, set_rank.ML, universe_definitions.ML, unordered_set_pair.ML
+  Library: m_type_corecursion.ML, omega_cardinal.ML, universe_definitions.ML
 EpsChoiceAx  [core]
   Spec:    Class-theory axioms and extension rules
   Model:   The set-theoretic model (V\_kappa, P(V\_kappa))
@@ -1134,7 +1134,7 @@ TProp  [term former]
   Recheck: none yet
   Self:    none yet
   Tests:   slices ao, ap, e, j, m, p, r, s
-  Library: demo_types.ML, library_base.ML, ordinal_theorems.ML, peano_inductive_recursion.ML
+  Library: demo_types.ML, library_base.ML, peano_inductive_recursion.ML
 TSet  [term former]
   Spec:    Sorts, base types, and small-universe rules
   Model:   Two-hierarchy set-theoretic universe arrangement; Semantic typing soundness and relative-consistency scope
@@ -1152,7 +1152,7 @@ TClass  [term former]
   Recheck: none yet
   Self:    none yet
   Tests:   slices ab, ac, ag, ah, ai, ao, ap, e, g, j, p, r, s, x
-  Library: demo_types.ML, library_base.ML, ordinal_theorems.ML
+  Library: demo_types.ML, library_base.ML
 TSum  [term former]
   Spec:    Inductive data types, W-types, and identity transport
   Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
@@ -1305,7 +1305,7 @@ Var  [term former]
   Recheck: none yet
   Self:    none yet
   Tests:   slices ab, ac, ad, ae, ag, ah, ai, ak, al, ao, ap, e, g, j, m, p, r, s, x
-  Library: demo_types.ML, library_base.ML, ordinal_theorems.ML, peano_inductive_recursion.ML
+  Library: demo_types.ML, library_base.ML, peano_inductive_recursion.ML
 Const  [term former]
   Spec:    Signatures, contexts, and bidirectional typing rules
   Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
@@ -1314,7 +1314,7 @@ Const  [term former]
   Recheck: none yet
   Self:    none yet
   Tests:   slices ab, ac, ae, ag, ah, ai, ao, ap, e, g, j, m, p, r, s
-  Library: demo_types.ML, library_base.ML, ordinal_theorems.ML, peano_inductive_recursion.ML
+  Library: demo_types.ML, library_base.ML, peano_inductive_recursion.ML
 NatLit  [term former]
   Spec:    Inductive data types, W-types, and identity transport
   Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
@@ -1341,7 +1341,7 @@ Pi  [term former]
   Recheck: none yet
   Self:    none yet
   Tests:   slices ag, ak, al, ao, ap, e, j, m, p, r, s
-  Library: demo_types.ML, library_base.ML, ordinal_theorems.ML, peano_inductive_recursion.ML
+  Library: demo_types.ML, library_base.ML, peano_inductive_recursion.ML
 Sigma  [term former]
   Spec:    Signatures, contexts, and bidirectional typing rules
   Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
@@ -1368,7 +1368,7 @@ Lam  [term former]
   Recheck: none yet
   Self:    none yet
   Tests:   slices ab, ac, ad, ae, ag, ah, ai, ak, al, ao, ap, e, g, j, m, p, r, s
-  Library: library_base.ML, ordinal_theorems.ML, peano_inductive_recursion.ML
+  Library: library_base.ML, peano_inductive_recursion.ML
 App  [term former]
   Spec:    Signatures, contexts, and bidirectional typing rules
   Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
@@ -1377,7 +1377,7 @@ App  [term former]
   Recheck: none yet
   Self:    none yet
   Tests:   slices ab, ac, ag, ak, ao, ap, e, g, j, m, p, r, s
-  Library: demo_types.ML, library_base.ML, ordinal_theorems.ML, peano_inductive_recursion.ML
+  Library: demo_types.ML, library_base.ML, peano_inductive_recursion.ML
 Pair  [term former]
   Spec:    Signatures, contexts, and bidirectional typing rules
   Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
@@ -1386,7 +1386,7 @@ Pair  [term former]
   Recheck: none yet
   Self:    none yet
   Tests:   slices ac, ag, ah, al, j, p, r, s, x
-  Library: library_base.ML, ordinal_theorems.ML
+  Library: library_base.ML
 Fst  [term former]
   Spec:    Signatures, contexts, and bidirectional typing rules
   Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
@@ -1395,7 +1395,7 @@ Fst  [term former]
   Recheck: none yet
   Self:    none yet
   Tests:   slices ac, ag, j, x
-  Library: library_base.ML, ordinal_theorems.ML
+  Library: library_base.ML
 Snd  [term former]
   Spec:    Signatures, contexts, and bidirectional typing rules
   Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
@@ -1404,7 +1404,7 @@ Snd  [term former]
   Recheck: none yet
   Self:    none yet
   Tests:   slices ac, al, j
-  Library: library_base.ML, ordinal_theorems.ML
+  Library: library_base.ML
 Transport  [term former]
   Spec:    Inductive data types, W-types, and identity transport
   Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
@@ -1440,7 +1440,7 @@ Let  [term former]
   Recheck: none yet
   Self:    none yet
   Tests:   slices ac, ag, al, e, j, m, p, w, x
-  Library: library_base.ML, ordinal_theorems.ML
+  Library: library_base.ML
 
 Rows: 37; with Lean 21, Recheck 0, Self 1, Tests 37, Library 21.
 
