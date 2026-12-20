@@ -1,77 +1,71 @@
 GENERATED FILE - DO NOT EDIT BY HAND. Generator: tools/repetitions.py
 The repeated patterns of program/mktd3/theories/*.mktd3 (decision mktd3/no-repetition).
 
-Repeated patterns: 328
+Repeated patterns: 384
 (6 or more symbols, twice or more; the most text first)
 
-7 symbols, 11 occurrences: ((Exists Class) (fn (y : Class) => (Id Class p ((DOPair x) y))))
-    in transfinite_recursion.mktd3 pairs_only, transfinite_recursion.mktd3 thm_recursion_graph_pairs_only (3), transfinite_recursion.mktd3 thm_class_map_pairs_only (3), transfinite_recursion.mktd3 thm_pair_classes_equal (2), transfinite_recursion.mktd3 thm_recursion_restriction_map, transfinite_recursion.mktd3 thm_equal_values_equal_restrictions
 11 symbols, 7 occurrences: (fn (m : Class) => ((Exists Class) (fn (a : Class) => ((And ((In a) K)) (Id Class m ((TaggedElement a) n))))))
     in dunaev_pairs.mktd3 dp_tagged, class_predicates.mktd3 def_mark, universes.mktd3 thm_universe_mark_closed (5)
 12 symbols, 6 occurrences: (Pi (x : Class) -> (Pi (u : Class) -> (Pi (_ : ((In ((DOPair x) d)) f)) -> (Pi (_ : ((In ((DOPair u) d)) f)) -> (Id Class x u)))))
     in omega_and_on.mktd3 thm_cantor_diagonal_not_value (2), omega_and_on.mktd3 thm_on_card, class_predicates.mktd3 injective_unfolded, class_predicates.mktd3 thm_injective_unique, transfinite_recursion.mktd3 one_value
 12 symbols, 6 occurrences: (Kappa (fn (z : Class) => ((Exists Class) (fn (a : Class) => ((And ((In a) A)) (Id Class z ((TaggedElement a) n)))))))
     in class_predicates.mktd3 def_mark, universes.mktd3 thm_universe_mark_closed (5)
-9 symbols, 7 occurrences: (fn (x : Class) => ((Exists Class) (fn (y : Class) => (Id Class p ((DOPair x) y)))))
-    in transfinite_recursion.mktd3 pairs_only, transfinite_recursion.mktd3 thm_recursion_graph_pairs_only (3), transfinite_recursion.mktd3 thm_class_map_pairs_only (3)
-8 symbols, 7 occurrences: (fn (c : Class) => ((And ((In c) On)) (Id Class b ((OrdSum a) c))))
-    in ordinal_arithmetic.mktd3 thm_ordinal_subtraction (7)
-15 symbols, 4 occurrences: (fn (c : Class) => ((Exists Class) (fn (d : Class) => ((And ((In c) On)) ((And ((In d) a)) (Id Class b ((OrdSum ((OrdProduct a) c)) d)))))))
-    in ordinal_arithmetic.mktd3 thm_ordinal_division (4)
-11 symbols, 5 occurrences: ((Exists Class) (fn (x : Class) => ((Exists Class) (fn (y : Class) => (Id Class p ((DOPair x) y))))))
-    in transfinite_recursion.mktd3 pairs_only, transfinite_recursion.mktd3 thm_recursion_graph_pairs_only (2), transfinite_recursion.mktd3 thm_class_map_pairs_only (2)
-11 symbols, 5 occurrences: (fn (d : Class) => ((And ((In c) On)) ((And ((In d) a)) (Id Class b ((OrdSum ((OrdProduct a) c)) d)))))
-    in ordinal_arithmetic.mktd3 thm_ordinal_division (5)
+6 symbols, 11 occurrences: (fn (x1 : Class) => ((And ((In x1) a%)) ((In ((DOPair x) x1)) f%)))
+    in omega_and_on.mktd3 thm_on_card, class_predicates.mktd3 class_map_unfolded, class_predicates.mktd3 def_class_map, class_predicates.mktd3 thm_class_map_total, universes.mktd3 thm_class_map_weaken (2), transfinite_recursion.mktd3 has_value_in, transfinite_recursion.mktd3 thm_class_map_value_pair, order_types.mktd3 collapsed_from, order_types.mktd3 thm_collapse_universe_step (2)
+7 symbols, 8 occurrences: (fn (x1 : Class) => ((And ((In x1) a%)) (Id Class p ((DOPair x) x1))))
+    in omega_and_on.mktd3 thm_on_card, class_predicates.mktd3 pair_from, cardinals.mktd3 thm_card_less_eq_by_relation, universes.mktd3 thm_class_map_weaken, transfinite_recursion.mktd3 thm_recursion_restriction_map, products_and_maps.mktd3 time_second, products_and_maps.mktd3 thm_operation_map, alephs.mktd3 thm_class_map_restriction
+8 symbols, 7 occurrences: ((Exists Class) (fn (x1 : Class) => ((And ((In x1) a%)) ((In ((DOPair x) x1)) f%))))
+    in omega_and_on.mktd3 thm_on_card, class_predicates.mktd3 class_map_unfolded, class_predicates.mktd3 def_class_map, class_predicates.mktd3 thm_class_map_total, universes.mktd3 thm_class_map_weaken, transfinite_recursion.mktd3 has_value_in, order_types.mktd3 thm_collapse_universe_step
+6 symbols, 9 occurrences: (Pi (y : Class) -> (Pi (_ : ((In y) x)) -> (Not ((In y) y))))
+    in recursion.mktd3 thm_irreflexivity_from_well_founded_step (2), ordinals.mktd3 thm_no_class_in_itself, ordinals.mktd3 thm_no_two_cycle (3), ordinals.mktd3 no_common_member, ordinals.mktd3 thm_least_ordinal, products_and_maps.mktd3 disjoint
 14 symbols, 4 occurrences: (Pi (x : Class) -> (Pi (y : Class) -> (Pi (z : Class) -> (Pi (_ : ((And ((In ((DOPair x) y)) F)) ((In ((DOPair x) z)) F))) -> (Id Class y z)))))
     in set_axioms.mktd3 def_relational_func, families.mktd3 thm_value_of_graph_pair, class_predicates.mktd3 func_unfolded, class_predicates.mktd3 thm_func_unique
 7 symbols, 7 occurrences: (fn (a : Class) => ((And ((In a) K)) (Id Class m ((TaggedElement a) n))))
     in dunaev_pairs.mktd3 dp_tagged, class_predicates.mktd3 def_mark, universes.mktd3 thm_universe_mark_closed (5)
-6 symbols, 8 occurrences: (fn (x1 : Class) => ((And ((In x1) a%)) ((In ((DOPair x) x1)) f%)))
-    in omega_and_on.mktd3 thm_on_card, class_predicates.mktd3 class_map_unfolded, class_predicates.mktd3 def_class_map, class_predicates.mktd3 thm_class_map_total, universes.mktd3 thm_class_map_weaken (2), transfinite_recursion.mktd3 has_value_in, transfinite_recursion.mktd3 thm_class_map_value_pair
-6 symbols, 8 occurrences: (Pi (y : Class) -> (Pi (_ : ((In y) x)) -> (Not ((In y) y))))
-    in recursion.mktd3 thm_irreflexivity_from_well_founded_step (2), ordinals.mktd3 thm_no_class_in_itself, ordinals.mktd3 thm_no_two_cycle (3), ordinals.mktd3 no_common_member, ordinals.mktd3 thm_least_ordinal
 6 symbols, 8 occurrences: ((And ((In z) A)) (Id Class y (choice (((fiber x) R) z))))
     in universes.mktd3 thm_covered_class_card_less_eq (8)
-6 symbols, 8 occurrences: (fn (c : Class) => ((And ((In c) b)) ((In x) (((OrdIter A) S) c))))
-    in ordinal_iteration.mktd3 thm_iteration_limit (8)
 20 symbols, 3 occurrences: (fn (w_b : Bool) => (sum_rec Unit Unit (fn (w_b2 : Bool) => (TreeW A)) (fn (w_u : Unit) => (s (inl Unit Unit Tt))) (fn (w_u : Unit) => (s (inr Unit Unit Tt))) w_b))
     in inductive_types.mktd3 thm_treew_induction (3)
 20 symbols, 3 occurrences: (fn (w_b : Bool) => (sum_rec Unit Unit (fn (w_b2 : Bool) => (TreeWS A)) (fn (w_u : Unit) => (s (inl Unit Unit Tt))) (fn (w_u : Unit) => (s (inr Unit Unit Tt))) w_b))
     in round_trips.mktd3 thm_treews_induction (3)
 10 symbols, 5 occurrences: ((Exists Class) (fn (a : Class) => ((Exists Class) (fn (b : Class) => ((And (p1 a)) ((And ((p2 b) a)) ((p3 a) b)))))))
     in recursion.mktd3 thm_exists_exists_swap (5)
-10 symbols, 5 occurrences: ((Exists Class) (fn (c : Class) => ((And ((In c) On)) (Id Class b ((OrdSum a) c)))))
-    in ordinal_arithmetic.mktd3 thm_ordinal_subtraction (5)
 8 symbols, 6 occurrences: (Pi (_ : ((In ((DOPair x) d)) f)) -> (Pi (_ : ((In ((DOPair u) d)) f)) -> (Id Class x u)))
     in omega_and_on.mktd3 thm_cantor_diagonal_not_value (2), omega_and_on.mktd3 thm_on_card, class_predicates.mktd3 injective_unfolded, class_predicates.mktd3 thm_injective_unique, transfinite_recursion.mktd3 one_value
-8 symbols, 6 occurrences: ((Exists Class) (fn (x1 : Class) => ((And ((In x1) a%)) ((In ((DOPair x) x1)) f%))))
-    in omega_and_on.mktd3 thm_on_card, class_predicates.mktd3 class_map_unfolded, class_predicates.mktd3 def_class_map, class_predicates.mktd3 thm_class_map_total, universes.mktd3 thm_class_map_weaken, transfinite_recursion.mktd3 has_value_in
 8 symbols, 6 occurrences: (fn (a : Class) => ((Exists Class) (fn (b : Class) => ((And (p1 a)) ((And ((p2 b) a)) ((p3 a) b))))))
     in recursion.mktd3 thm_exists_exists_swap (6)
-8 symbols, 6 occurrences: ((Exists Class) (fn (c : Class) => ((And ((In c) b)) ((In x) (((OrdIter A) S) c)))))
-    in ordinal_iteration.mktd3 thm_iteration_limit (6)
 13 symbols, 4 occurrences: (Pi (_ : ((And ((In B) (Dom h))) (Id Class ((Restrict g) B) ((Restrict h) B)))) -> (Id Class ((ValOf h) B) ((ValOf G) ((Restrict g) B))))
     in recursion.mktd3 thm_transfinite_approx_coherence_step (2), recursion.mktd3 thm_transfinite_recursion_equation_step (2)
 9 symbols, 5 occurrences: ((Exists Class) (fn (b : Class) => ((And ((In b) a)) (Id Class a (SuccOrd b)))))
     in ordinals.mktd3 thm_ordinal_successor_or_limit (5)
+9 symbols, 5 occurrences: (fn (q : Class) => ((And ((In q) ((Times b) ((Times b) b)))) (Id Class z (place_of q))))
+    in infinite_cardinals.mktd3 thm_block_start_card (5)
 6 symbols, 7 occurrences: (Pi (y : Class) -> (Pi (_ : ((In y) (card_bounds K))) -> ((In z) y)))
     in omega_and_on.mktd3 thm_cardinality_member_intro (4), omega_and_on.mktd3 thm_cardinality_member_on, omega_and_on.mktd3 thm_cardinality_member_below (2)
 6 symbols, 7 occurrences: ((Exists Class) (fn (b : Class) => ((And (p1 a)) ((And ((p2 b) a)) ((p3 a) b)))))
     in recursion.mktd3 thm_exists_exists_swap (7)
+6 symbols, 7 occurrences: (Pi (_ : ((In x) A)) -> (Id Class ((ValOf F) x) ((ValOf G) x)))
+    in class_predicates.mktd3 def_family_equality_over, transfinite_recursion.mktd3 thm_equal_values_equal_restrictions (2), transfinite_recursion.mktd3 thm_recursion_values_unique, products_and_maps.mktd3 same_values, alephs.mktd3 thm_same_values_same_restriction (2)
 6 symbols, 7 occurrences: ((Or ((In a) b)) ((Or (Id Class a b)) ((In b) a)))
     in ordinals.mktd3 thm_ordinal_trichotomy (7)
+6 symbols, 7 occurrences: (Id Class x ((OrdSum ((OrdProduct a) (DunaevPr2 p))) (DunaevPr1 p)))
+    in cardinal_arithmetic.mktd3 thm_cardinality_of_ordinal_product (7)
 7 symbols, 6 occurrences: ((And ((In B) (Dom h))) (Id Class ((Restrict g) B) ((Restrict h) B)))
     in recursion.mktd3 thm_transfinite_approx_coherence_step (2), recursion.mktd3 thm_transfinite_recursion_equation_step (4)
 7 symbols, 6 occurrences: (fn (b : Class) => ((And ((In b) a)) (Id Class a (SuccOrd b))))
     in ordinals.mktd3 thm_ordinal_successor_or_limit (6)
+7 symbols, 6 occurrences: (fn (U : Class) => (fn (g : Class) => (fn (y : Class) => Class)))
+    in universes.mktd3 diagonal_value, universes.mktd3 diagonal_graph, products_and_maps.mktd3 source, products_and_maps.mktd3 row_of, products_and_maps.mktd3 part_at, infinite_cardinals.mktd3 place
 17 symbols, 3 occurrences: (Pi (D : Class) -> (Pi (F : Class) -> (Pi (_ : ((And ((In D) U)) ((And (ClassFunction F)) ((And ((Subset D) (Dom F))) ((Subset ((Image F) D)) U))))) -> ((In (Union ((Image F) D))) U))))
     in relations.mktd3 thm_indexed_union_closed_elim (2), class_predicates.mktd3 def_indexed_union_closed
 17 symbols, 3 occurrences: ((((((thm_func_unique f) ((((thm_class_map_func f) omega) (SuccOrd n)) (fst mf))) (SuccOrd x)) y) z) ((typed ((And ((In ((DOPair (SuccOrd x)) y)) f)) ((In ((DOPair (SuccOrd x)) z)) f))) ((fst l1), (fst l2))))
     in cardinals.mktd3 thm_omega_injection_shrinks (3)
-17 symbols, 3 occurrences: ((Exists Class) (fn (c : Class) => ((Exists Class) (fn (d : Class) => ((And ((In c) On)) ((And ((In d) a)) (Id Class b ((OrdSum ((OrdProduct a) c)) d))))))))
-    in ordinal_arithmetic.mktd3 thm_ordinal_division (3)
 33 symbols, 2 occurrences: ((And ((And (Pi (_ : ((In B) (Dom g))) -> (Id Class ((ValOf g) B) ((ValOf G) ((Restrict g) B))))) (Pi (_ : ((And ((In B) (Dom h))) (Id Class ((Restrict g) B) ((Restrict h) B)))) -> (Id Class ((ValOf h) B) ((ValOf G) ((Restrict g) B)))))) ((And ((And ((In B) (Dom g))) ((In B) (Dom h)))) (Id Class ((Restrict g) B) ((Restrict h) B))))
     in recursion.mktd3 thm_transfinite_approx_coherence_step (2)
+11 symbols, 4 occurrences: ((Exists Class) (fn (q : Class) => ((And ((In q) ((Times b) ((Times b) b)))) (Id Class z (place_of q)))))
+    in infinite_cardinals.mktd3 thm_block_start_card (4)
+8 symbols, 5 occurrences: (Pi (x : Class) -> (Pi (_ : ((In x) A)) -> (Id Class ((ValOf F) x) ((ValOf G) x))))
+    in class_predicates.mktd3 def_family_equality_over, transfinite_recursion.mktd3 thm_equal_values_equal_restrictions (2), transfinite_recursion.mktd3 thm_recursion_values_unique, products_and_maps.mktd3 same_values
 30 symbols, 2 occurrences: ((And ((And (Pi (_ : ((In A) On)) -> (Id Class ((ValOf F) A) ((ValOf G) ((Restrict F) A))))) (Pi (_ : ((And ((In A) On)) (Id Class ((Restrict F) A) ((Restrict H) A)))) -> (Id Class ((ValOf H) A) ((ValOf G) ((Restrict F) A)))))) ((And ((In A) On)) (Id Class ((Restrict F) A) ((Restrict H) A))))
     in recursion.mktd3 thm_transfinite_recursion_uniqueness_step (2)
 15 symbols, 3 occurrences: (Pi (B : Class) -> (Pi (_ : ((Subset B) U)) -> ((And (Pi (_ : (Not ((In B) U))) -> (Not ((CardLess B) U)))) (Pi (_ : (Not ((CardLess B) U))) -> (Not ((In B) U))))))
@@ -86,10 +80,8 @@ Repeated patterns: 328
     in inductive_types.mktd3 thm_treew_induction (3), round_trips.mktd3 thm_treews_induction (3)
 6 symbols, 6 occurrences: ((And (Id Class p ((DOPair x) y))) ((In ((DOPair y) x)) R))
     in class_predicates.mktd3 def_rel_converse, cardinals.mktd3 converse_edge, universes.mktd3 pair_of_at, universes.mktd3 thm_universe_map_is_member (3)
-6 symbols, 6 occurrences: ((And ((In d) a)) (Id Class x ((OrdSum ((OrdProduct a) c)) d)))
-    in ordinal_arithmetic.mktd3 is_product, ordinal_arithmetic.mktd3 thm_ordinal_division (5)
-7 symbols, 5 occurrences: (fn (x1 : Class) => ((And ((In x1) a%)) (Id Class p ((DOPair x) x1))))
-    in omega_and_on.mktd3 thm_on_card, class_predicates.mktd3 pair_from, cardinals.mktd3 thm_card_less_eq_by_relation, universes.mktd3 thm_class_map_weaken, transfinite_recursion.mktd3 thm_recursion_restriction_map
+6 symbols, 6 occurrences: (fn (a : Class) => (Id Class ((ValOf F) a) ((ValOf H) a)))
+    in transfinite_recursion.mktd3 thm_recursion_values_unique, products_and_maps.mktd3 thm_maps_exponent_monotone, products_and_maps.mktd3 thm_maps_curry, products_and_maps.mktd3 thm_maps_from_disjoint_union (2), products_and_maps.mktd3 thm_maps_from_one
 7 symbols, 5 occurrences: ((Exists Class) (fn (y : Class) => ((And ((In y) A)) ((In z) y))))
     in class_operations.mktd3 def_unary_union, ordinals.mktd3 thm_big_union_of_ordinals (2), cardinals.mktd3 thm_union_of_cardinals_is_cardinal, universes.mktd3 thm_universe_union_not_larger
 7 symbols, 5 occurrences: ((And (Pi (X : Class) -> (Pi (_ : (p1 X)) -> (p2 X)))) (Pi (X : Class) -> (Pi (_ : (p2 X)) -> (p1 X))))
@@ -114,10 +106,12 @@ Repeated patterns: 328
     in logic_lemmas.mktd3 thm_transitive_common_upper_bound (2), logic_lemmas.mktd3 thm_transitive_common_lower_bound (2)
 8 symbols, 4 occurrences: (Pi (a : Class) -> (Pi (_ : (Set a)) -> (Not (Id Class own (dp_sss a)))))
     in dunaev_pairs.mktd3 dp_other_component (2), dunaev_pairs.mktd3 dp_projection (2)
-8 symbols, 4 occurrences: (Pi (x : Class) -> (Pi (_ : ((In x) A)) -> (Id Class ((ValOf F) x) ((ValOf G) x))))
-    in class_predicates.mktd3 def_family_equality_over, transfinite_recursion.mktd3 thm_equal_values_equal_restrictions (2), transfinite_recursion.mktd3 thm_recursion_values_unique
 8 symbols, 4 occurrences: (fn (y : Class) => ((And (Id Class p ((DOPair x) y))) ((In ((DOPair y) x)) R)))
     in class_predicates.mktd3 def_rel_converse, cardinals.mktd3 converse_edge, universes.mktd3 pair_of_at, universes.mktd3 thm_universe_map_is_member
+6 symbols, 5 occurrences: (Pi (f : Class) -> (Pi (_ : ((In f) Pos)) -> ((In ((ValOf Pt) f)) Pos)))
+    in membership_lemmas.mktd3 thm_closed_under_composite_value (4), order_types.mktd3 injects
+6 symbols, 5 occurrences: ((typed ((Subset a) a)) (fn (z : Class) => (fn (hz : ((In z) a)) => hz)))
+    in ordinals.mktd3 thm_ordinals_comparable_by_inclusion, cardinals.mktd3 thm_card_less_eq_reflexive, cardinal_arithmetic.mktd3 thm_cardinal_sum_zero, infinite_cardinals.mktd3 thm_union_in_ordinal (2)
 6 symbols, 5 occurrences: (snd ((typed ((And ((In B) U)) ((In B) On))) k))
     in cardinals.mktd3 thm_universe_inter_on_is_ordinal (2), cardinals.mktd3 thm_ordinals_not_card_less_eq_ordinal, cardinals.mktd3 thm_cardinality_of_universe (2)
 6 symbols, 5 occurrences: (Kappa (fn (k : Class) => ((And ((In k) omega)) (P k))))
@@ -128,24 +122,34 @@ Repeated patterns: 328
     in ordinals.mktd3 thm_ordinal_successor_or_limit (3)
 11 symbols, 3 occurrences: ((And (Pi (_ : (Not ((In B) U))) -> (Not ((CardLess B) U)))) (Pi (_ : (Not ((CardLess B) U))) -> (Not ((In B) U))))
     in cardinals.mktd3 thm_universe_card_less_eq_its_ordinals, universes.mktd3 thm_universe_small_subclass_is_member, universes.mktd3 thm_universe_union_closed
+11 symbols, 3 occurrences: (fn (p : Class) => ((And ((In p) ((Times a) b))) (Id Class x ((OrdSum ((OrdProduct a) (DunaevPr2 p))) (DunaevPr1 p)))))
+    in cardinal_arithmetic.mktd3 thm_cardinality_of_ordinal_product (3)
 21 symbols, 2 occurrences: ((false_elim (Id Class y z)) ((snd l1) ((((((thm_func_unique f) ((((thm_class_map_func f) omega) (SuccOrd n)) (fst mf))) (SuccOrd x)) y) n) ((typed ((And ((In ((DOPair (SuccOrd x)) y)) f)) ((In ((DOPair (SuccOrd x)) n)) f))) ((fst l1), (fst r2))))))
     in cardinals.mktd3 thm_omega_injection_shrinks (2)
 7 symbols, 4 occurrences: ((And ((In A) On)) (Id Class ((Restrict F) A) ((Restrict H) A)))
     in recursion.mktd3 thm_transfinite_recursion_uniqueness_step (4)
+7 symbols, 4 occurrences: ((Exists Class) (fn (G : Class) => ((And (((ClassMap G) A) B)) (Injective G))))
+    in class_predicates.mktd3 def_card_less_eq, cardinals.mktd3 thm_card_less_eq_transitive (2), order_types.mktd3 thm_card_less_eq_gives_operation
 7 symbols, 4 occurrences: ((Exists Class) (fn (x : Class) => ((And ((In x) A)) ((((edge_from B) R) p) x))))
     in cardinals.mktd3 relation_graph, cardinals.mktd3 thm_relation_graph_edge, cardinals.mktd3 thm_card_less_eq_by_relation (2)
 7 symbols, 4 occurrences: ((And ((In m) A)) (Pi (y : Class) -> (Pi (_ : ((In y) A)) -> ((CardLessEq m) y))))
     in cardinals.mktd3 thm_least_cardinality_among_ordinals (4)
 7 symbols, 4 occurrences: ((Or ((In x) A)) ((In x) (Union ((applied_values S) ((Restrict ((iteration_graph A) S)) b)))))
     in ordinal_iteration.mktd3 thm_iteration_member (4)
+7 symbols, 4 occurrences: (fn (x : Class) => ((In x) (Kappa (fn (x : Class) => ((((is_source i) A) d) x)))))
+    in products_and_maps.mktd3 thm_source_chosen (4)
 20 symbols, 2 occurrences: ((And (Func f)) ((And (Pi (p : Class) -> (Pi (_ : ((In p) f)) -> (((pair_in A) B) p)))) (Pi (x : Class) -> (Pi (_ : ((In x) A)) -> ((Exists Class) (fn (y : Class) => ((And ((In y) B)) ((In ((DOPair x) y)) f))))))))
     in class_predicates.mktd3 class_map_unfolded, class_predicates.mktd3 def_class_map
 10 symbols, 3 occurrences: ((And (Set R)) (Pi (x : Class) -> ((Iff ((In x) R)) ((And (Set x)) (Not ((In x) x))))))
     in membership.mktd3 thm_russell_class_not_set (3)
+10 symbols, 3 occurrences: (Pi (u : Class) -> (Pi (v : Class) -> (Pi (_ : ((In u) s)) -> (Pi (_ : ((In v) s)) -> (Id Class u v)))))
+    in membership.mktd3 all_members_equal, products_and_maps.mktd3 thm_one_member_card (2)
 10 symbols, 3 occurrences: (Pi (y : Class) -> (Pi (z : Class) -> (Pi (_ : ((In x) y)) -> (Pi (_ : ((In y) z)) -> (Not ((In z) x))))))
     in ordinals.mktd3 thm_no_three_cycle (3)
 10 symbols, 3 occurrences: (Pi (x : Class) -> (Pi (_ : ((In x) A)) -> ((Exists Class) (fn (y : Class) => ((And ((In y) B)) ((R x) y))))))
     in cardinals.mktd3 thm_card_less_eq_by_relation (2), universes.mktd3 covers
+10 symbols, 3 occurrences: (Id Class ((map_of A) (fn (x : Class) => ((truth_value B) x))) ((map_of A) (fn (x : Class) => ((truth_value C) x))))
+    in products_and_maps.mktd3 thm_power_card_less_eq_maps (3)
 18 symbols, 2 occurrences: (Pi (A : Class) -> (Pi (B : Class) -> (Pi (C : Class) -> (Pi (D : Class) -> (Pi (_ : (Id Class ((DOPair A) B) ((DOPair C) D))) -> ((And (Id Class A C)) (Id Class B D)))))))
     in membership.mktd3 thm_dunaev_pair_injectivity, relations.mktd3 thm_dunaev_pair_fst_snd_eq
 18 symbols, 2 occurrences: ((And ((In x) (Singleton x))) ((And (Pi (z : Class) -> (Pi (_ : ((In z) (Singleton x))) -> ((In z) (Singleton y))))) (Pi (z : Class) -> (Pi (_ : ((In z) (Singleton y))) -> (Id Class z y)))))
@@ -160,16 +164,20 @@ Repeated patterns: 328
     in cardinals.mktd3 thm_least_cardinality_among_ordinals (3)
 9 symbols, 3 occurrences: ((And ((kuratowski_function U) h)) ((And ((In ((DOPair h) w)) g)) ((And ((In v) U)) ((In ((kpair y) v)) h))))
     in universes.mktd3 reached, universes.mktd3 thm_reached_single_valued (2)
+9 symbols, 3 occurrences: ((Exists Class) (fn (x : Class) => ((In x) (Kappa (fn (x : Class) => ((((is_source i) A) d) x))))))
+    in products_and_maps.mktd3 thm_source_chosen (3)
 6 symbols, 4 occurrences: (Pi (_ : ((In x) (Dom F))) -> ((In ((ValOf f) x)) ((ValOf F) x)))
     in membership.mktd3 thm_pi_model_elim (2), recursion.mktd3 thm_pi_family_model_dependent_product_bridge (2)
+6 symbols, 4 occurrences: (Pi (_ : ((In u) s)) -> (Pi (_ : ((In v) s)) -> (Id Class u v)))
+    in membership.mktd3 all_members_equal, membership.mktd3 thm_semi_singleton_eq, products_and_maps.mktd3 thm_one_member_card (2)
 6 symbols, 4 occurrences: ((And ((In i) (Singleton x))) (Id Class ((ValOf F) i) y))
     in relations.mktd3 thm_image_of_singleton (4)
 6 symbols, 4 occurrences: (fn (u : Class) => ((And ((In ((DOPair x) u)) R)) ((((rel_comp S) T) u) w)))
     in relations.mktd3 thm_dunaev_rel_comp_assoc_proj (4)
+6 symbols, 4 occurrences: (Pi (X : Class) -> (Pi (_ : ((In X) U)) -> ((In (Power X)) U)))
+    in relations.mktd3 thm_universe_power_pair_closure (2), cardinals.mktd3 thm_universe_not_card_less_eq_member, alephs.mktd3 thm_universe_next_cardinal_closed
 6 symbols, 4 occurrences: (Pi (D : Class) -> (Pi (_ : ((Subset D) C1)) -> ((In (Union D)) C1)))
     in membership_lemmas.mktd3 thm_union_in_inter_of_union_closed (4)
-6 symbols, 4 occurrences: (Pi (f : Class) -> (Pi (_ : ((In f) Pos)) -> ((In ((ValOf Pt) f)) Pos)))
-    in membership_lemmas.mktd3 thm_closed_under_composite_value (4)
 6 symbols, 4 occurrences: (Pi (b : Class) -> (Pi (_ : ((In b) A)) -> ((In (SuccOrd b)) A)))
     in recursion.mktd3 thm_limit_ordinal_successor_closure_proj (2), class_predicates.mktd3 def_limit_ordinal, ordinals.mktd3 thm_ordinal_successor_or_limit
 6 symbols, 4 occurrences: ((typed ((And (Set z)) ((In ((TaggedElement z) s)) ((DOPair A) B)))) hP)
@@ -178,6 +186,12 @@ Repeated patterns: 328
     in cardinals.mktd3 thm_relation_graph_edge (4)
 6 symbols, 4 occurrences: ((Exists Class) (fn (y : Class) => ((((converse_edge R) ((DOPair s) t)) x) y)))
     in cardinals.mktd3 thm_rel_converse_edge (4)
+6 symbols, 4 occurrences: (fst ((typed ((And ((In B) U)) ((In B) On))) k))
+    in cardinals.mktd3 thm_universe_inter_on_is_ordinal, cardinals.mktd3 thm_cardinality_of_universe (2), alephs.mktd3 thm_universe_next_cardinal_closed
+6 symbols, 4 occurrences: (fn (w : Class) => (Id Class x ((OrdSum ((OrdProduct a) w)) d)))
+    in ordinal_arithmetic.mktd3 thm_ordinal_product_distributive (2), ordinal_arithmetic.mktd3 thm_ordinal_product_associative, cardinal_arithmetic.mktd3 thm_cardinality_of_ordinal_product
+6 symbols, 4 occurrences: (Not ((Exists Class) (fn (c : Class) => ((shrinks_to b) c))))
+    in infinite_cardinals.mktd3 thm_blocks_stay_below (2), infinite_cardinals.mktd3 thm_infinite_ordinal_square (2)
 17 symbols, 2 occurrences: ((And (Pi (X : Class) -> (Pi (_ : ((In X) U)) -> ((In (Power X)) U)))) (Pi (X : Class) -> (Pi (Y : Class) -> (Pi (_ : ((And ((In X) U)) ((In Y) U))) -> ((In ((DOPair X) Y)) U)))))
     in relations.mktd3 thm_universe_power_pair_closure (2)
 17 symbols, 2 occurrences: ((And ((And ((Subset B) C1)) ((Subset B) C2))) ((And (Pi (D : Class) -> (Pi (_ : ((Subset D) C1)) -> ((In (Union D)) C1)))) (Pi (D : Class) -> (Pi (_ : ((Subset D) C2)) -> ((In (Union D)) C2)))))
@@ -200,6 +214,8 @@ Repeated patterns: 328
     in relations.mktd3 thm_dunaev_rel_comp_assoc_proj (3)
 8 symbols, 3 occurrences: ((And (Ord A)) (Pi (b : Class) -> (Pi (_ : ((In b) A)) -> ((In (SuccOrd b)) A))))
     in recursion.mktd3 thm_limit_ordinal_successor_closure_proj, class_predicates.mktd3 def_limit_ordinal, ordinals.mktd3 thm_ordinal_successor_or_limit
+8 symbols, 3 occurrences: (fn (w : Class) => (Pi (u : Class) -> (Pi (_ : ((In w) u)) -> (Not ((In u) w)))))
+    in ordinals.mktd3 thm_no_two_cycle, ordinals.mktd3 no_common_member, products_and_maps.mktd3 disjoint
 8 symbols, 3 occurrences: ((Exists Class) (fn (x : Class) => ((And ((In x) A)) ((((edge_from B) R) ((DOPair s) t)) x))))
     in cardinals.mktd3 thm_relation_graph_edge (3)
 8 symbols, 3 occurrences: (fn (x : Class) => ((Exists Class) (fn (y : Class) => ((((converse_edge R) ((DOPair s) t)) x) y))))
@@ -212,12 +228,18 @@ Repeated patterns: 328
     in transfinite_recursion.mktd3 thm_recursion_graph_pair (3)
 8 symbols, 3 occurrences: (fn (y : Class) => ((And ((In y) V)) ((In ((DOPair x) y)) (RecOn G))))
     in transfinite_recursion.mktd3 thm_recursion_is_function_on_ordinals (3)
+8 symbols, 3 occurrences: (((((thm_pair_of_restriction F) a) x) y) (transport Class (fn (w : Class) => ((In w) ((Restrict F) a))) p ((DOPair x) y) q hp))
+    in transfinite_recursion.mktd3 thm_equal_values_equal_restrictions, alephs.mktd3 thm_class_map_restriction, alephs.mktd3 thm_same_values_same_restriction
+8 symbols, 3 occurrences: (fn (a : Class) => ((And ((In a) On)) (Id Class k (Aleph a))))
+    in alephs.mktd3 thm_every_infinite_cardinal_is_aleph (3)
 15 symbols, 2 occurrences: ((And (Pi (f : Class) -> (Pi (_ : ((In f) Pos)) -> ((In ((ValOf Pt) f)) Pos)))) ((And (Pi (f : Class) -> (Pi (_ : ((In f) Pos)) -> ((In ((ValOf Vpot) f)) Pos)))) ((In u) Pos)))
     in membership_lemmas.mktd3 thm_closed_under_composite_value (2)
 15 symbols, 2 occurrences: ((And (Pi (x : Class) -> (Pi (y : Class) -> (Pi (_ : ((And ((In x) A)) ((In ((DOPair x) y)) R))) -> ((In y) A))))) (Pi (x : Class) -> ((In ((DOPair x) x)) R)))
     in membership_lemmas.mktd3 thm_reflexive_pair_on_members (2)
 15 symbols, 2 occurrences: ((false_elim (Id Class x u)) ((((dp_not_empty x) (SuccOrd x)) ((thm_member_of_successor x) (((thm_member_is_set x) omega) (fst e1)))) (((((((thm_injective_unique f) (snd mf)) y) (SuccOrd x)) EmptySet) (fst l1)) (snd r2))))
     in cardinals.mktd3 thm_omega_injection_shrinks (2)
+15 symbols, 2 occurrences: ((false_elim (Id Class x z)) (((dis y) (((((ms_member_from_eq ((ValOf f) x)) C) y) (snd p1)) (((fst hf) x) (fst p1)))) (((((ms_member_from_eq ((ValOf g) z)) D) y) (snd (snd q2))) (((fst hg) z) (fst (snd q2))))))
+    in products_and_maps.mktd3 thm_union_card_less_eq (2)
 14 symbols, 2 occurrences: ((Exists Class) (fn (R : Class) => ((And (Set R)) (Pi (x : Class) -> ((Iff ((In x) R)) ((And (Set x)) (Not ((In x) x))))))))
     in membership.mktd3 thm_russell_class_not_set (2)
 14 symbols, 2 occurrences: (Pi (C : Class) -> (Pi (D : Class) -> (Pi (_ : (Id Class ((DOPair A) B) ((DOPair C) D))) -> ((And (Id Class A C)) (Id Class B D)))))
@@ -228,6 +250,10 @@ Repeated patterns: 328
     in class_predicates.mktd3 injective_unfolded, class_predicates.mktd3 thm_injective_unique
 14 symbols, 2 occurrences: (Pi (k : Class) -> (Pi (_ : ((In k) On)) -> (Pi (_ : (Card k)) -> (Pi (_ : (Pi (j : Class) -> (Pi (_ : ((In j) k)) -> (Pi (_ : (Card j)) -> (P j))))) -> (P k)))))
     in cardinals.mktd3 thm_cardinal_induction (2)
+14 symbols, 2 occurrences: (((((thm_card_less_eq_transitive ((DisjointUnion A) ((DisjointUnion B) C))) ((DisjointUnion ((DisjointUnion B) C)) A)) ((DisjointUnion ((DisjointUnion C) B)) A)) ((thm_disjoint_union_commutes A) ((DisjointUnion B) C))) ((((((thm_disjoint_union_monotone ((DisjointUnion B) C)) A) ((DisjointUnion C) B)) A) ((thm_disjoint_union_commutes B) C)) (thm_card_less_eq_reflexive A)))
+    in cardinal_arithmetic.mktd3 thm_disjoint_union_same_associated (2)
+14 symbols, 2 occurrences: (((((thm_card_less_eq_transitive ((Times A) ((Times B) C))) ((Times ((Times B) C)) A)) ((Times ((Times C) B)) A)) ((thm_times_commutes A) ((Times B) C))) ((((((thm_times_monotone ((Times B) C)) A) ((Times C) B)) A) ((thm_times_commutes B) C)) (thm_card_less_eq_reflexive A)))
+    in cardinal_arithmetic.mktd3 thm_times_same_associated (2)
 7 symbols, 3 occurrences: ((And (Trans A)) (Pi (B : Class) -> (Pi (_ : ((In B) A)) -> (Trans B))))
     in set_axioms.mktd3 def_ord, ordinals.mktd3 thm_member_of_ordinal, ordinals.mktd3 thm_ordinal_iff_transitive_class_of_ordinals
 7 symbols, 3 occurrences: ((And (Set z)) (Pi (y : Class) -> (Pi (_ : ((In y) A)) -> ((In z) y))))
@@ -242,8 +268,6 @@ Repeated patterns: 328
     in families.mktd3 thm_pigraph_ext (3)
 7 symbols, 3 occurrences: (fst ((typed ((And (Set z)) ((In ((TaggedElement z) s)) ((DOPair A) B)))) hP))
     in dunaev_pairs.mktd3 dp_projection (3)
-7 symbols, 3 occurrences: ((Exists Class) (fn (G : Class) => ((And (((ClassMap G) A) B)) (Injective G))))
-    in class_predicates.mktd3 def_card_less_eq, cardinals.mktd3 thm_card_less_eq_transitive (2)
 7 symbols, 3 occurrences: ((Exists Class) (fn (m : Class) => ((And ((In m) A)) ((no_common_member m) A))))
     in ordinals.mktd3 thm_minimal_member (3)
 7 symbols, 3 occurrences: (fn (x1 : Class) => ((And ((In x1) B)) ((In ((DOPair x) x1)) (((relation_graph A) B) R))))
@@ -260,6 +284,14 @@ Repeated patterns: 328
     in ordinal_arithmetic.mktd3 thm_ordinal_product_distributive (3)
 7 symbols, 3 occurrences: (Id Class ((OrdPower a) ((OrdSum b) c)) ((OrdProduct ((OrdPower a) b)) ((OrdPower a) c)))
     in ordinal_arithmetic.mktd3 thm_ordinal_power_of_sum (3)
+7 symbols, 3 occurrences: (fn (x : Class) => ((And ((In x) K)) (Id Class z ((ValOf f) x))))
+    in order_types.mktd3 value_image, products_and_maps.mktd3 glued_first, products_and_maps.mktd3 has_source
+7 symbols, 3 occurrences: ((DOPair (DunaevPr1 (DunaevPr1 p))) ((DOPair (DunaevPr2 (DunaevPr1 p))) (DunaevPr2 p)))
+    in products_and_maps.mktd3 thm_times_associates (3)
+7 symbols, 3 occurrences: ((And (Set a)) ((And ((In a) On)) ((Subset k) (Aleph a))))
+    in alephs.mktd3 thm_every_infinite_cardinal_is_aleph (3)
+7 symbols, 3 occurrences: (Pi (_ : ((In k) cardinals)) -> (Id Class ((ValOf F) k) ((ValOf H) k)))
+    in alephs.mktd3 thm_cardinal_recursion_unique (3)
 13 symbols, 2 occurrences: ((typed ((And (Set y)) ((Exists Class) (fn (i : Class) => ((And ((In i) (Singleton x))) (Id Class ((ValOf F) i) y)))))) hy)
     in relations.mktd3 thm_image_of_singleton (2)
 13 symbols, 2 occurrences: (Pi (A : Class) -> (Pi (B : Class) -> (Pi (C : Class) -> (Id Class ((BinUnion A) ((BinInter B) C)) ((BinInter ((BinUnion A) B)) ((BinUnion A) C))))))
@@ -278,6 +310,16 @@ Repeated patterns: 328
     in universes.mktd3 thm_covered_class_card_less_eq (2)
 13 symbols, 2 occurrences: ((In z) (Kappa (fn (z : Class) => ((Exists Class) (fn (x : Class) => ((And ((In x) a)) (Id Class z ((TaggedElement x) n))))))))
     in universes.mktd3 thm_universe_mark_closed (2)
+13 symbols, 2 occurrences: (Pi (x : Class) -> (Pi (y : Class) -> (Pi (_ : ((In x) A)) -> (Pi (_ : ((In y) A)) -> (Pi (_ : (Id Class (h x) (h y))) -> (Id Class x y))))))
+    in order_types.mktd3 thm_card_less_eq_by_operation (2)
+13 symbols, 2 occurrences: ((((ex_intro Class) (fn (y : Class) => ((And ((In y) K)) (Id Class ((ValOf f) x) ((ValOf f) y))))) x) (hx, (refl ((ValOf f) x))))
+    in order_types.mktd3 thm_cardinality_card_less_eq_set, products_and_maps.mktd3 thm_maps_exponent_monotone
+13 symbols, 2 occurrences: (fn (both : ((And (Id Class (DunaevPr2 p) (DunaevPr2 q))) (Id Class (DunaevPr1 p) (DunaevPr1 q)))) => ((((((((((thm_pairs_with_equal_parts A) B) A) B) p) q) hp) hq) (snd both)) (fst both)))
+    in products_and_maps.mktd3 thm_times_commutes, cardinal_arithmetic.mktd3 thm_cardinality_of_ordinal_product
+13 symbols, 2 occurrences: ((((((thm_cardinal_product_same_size ((Maps b) a)) ((Maps c) a)) ((CardPower a) b)) ((CardPower a) c)) (((same_size_sym ((CardPower a) b)) ((Maps b) a)) ((((power_size a) b) sa) sb))) (((same_size_sym ((CardPower a) c)) ((Maps c) a)) ((((power_size a) c) sa) sc)))
+    in cardinal_arithmetic.mktd3 thm_cardinal_power_of_sum, cardinal_arithmetic.mktd3 thm_cardinal_power_of_base_product
+13 symbols, 2 occurrences: ((Exists Class) (fn (p : Class) => ((And ((In p) ((Times a) b))) (Id Class x ((OrdSum ((OrdProduct a) (DunaevPr2 p))) (DunaevPr1 p))))))
+    in cardinal_arithmetic.mktd3 thm_cardinality_of_ordinal_product (2)
 12 symbols, 2 occurrences: ((typed ((And ((In z) On)) ((And (Set z)) (Pi (y : Class) -> (Pi (_ : ((In y) (card_bounds K))) -> ((In z) y)))))) h)
     in omega_and_on.mktd3 thm_cardinality_member_on, omega_and_on.mktd3 thm_cardinality_member_below
 12 symbols, 2 occurrences: ((And ((Subset s) A)) (Pi (u : Class) -> (Pi (v : Class) -> (Pi (_ : ((And ((In u) s)) ((In v) s))) -> (Id Class u v)))))
@@ -294,14 +336,14 @@ Repeated patterns: 328
     in class_predicates.mktd3 def_rel_converse, universes.mktd3 pair_of_at
 12 symbols, 2 occurrences: (Pi (a : Class) -> (Pi (b : Class) -> (Pi (_ : ((In a) On)) -> (Pi (_ : ((In b) On)) -> ((Subset a) ((OrdSum a) b))))))
     in ordinal_arithmetic.mktd3 thm_ordinal_sum_left_subset, ordinal_arithmetic.mktd3 thm_ordinal_sum_right_subset
+6 symbols, 3 occurrences: (fn (h : ((In z) EmptySet)) => ((false_elim ((In z) X)) ((pst_empty_no_elements z) h)))
+    in set_axioms.mktd3 thm_emptyset_is_subclass, ordinal_arithmetic.mktd3 thm_ordinal_sum_zero_left, products_and_maps.mktd3 thm_maps_from_empty
 6 symbols, 3 occurrences: ((Iff ((In x) R)) ((And (Set x)) (Not ((In x) x))))
     in membership.mktd3 thm_russell_class_not_set (3)
 6 symbols, 3 occurrences: (Pi (_ : ((In a) A)) -> (Pi (_ : ((In l) L)) -> ((In ((DOPair a) l)) L)))
     in membership.mktd3 thm_class_lists_dunaev_step (2), universes.mktd3 thm_universe_pair_closed
 6 symbols, 3 occurrences: (Pi (_ : ((And ((In x) A)) ((In xs) L))) -> ((In ((DOPair x) xs)) L))
     in membership.mktd3 thm_class_lists_dunaev_step, relations.mktd3 thm_universe_power_pair_closure (2)
-6 symbols, 3 occurrences: (Pi (X : Class) -> (Pi (_ : ((In X) U)) -> ((In (Power X)) U)))
-    in relations.mktd3 thm_universe_power_pair_closure (2), cardinals.mktd3 thm_universe_not_card_less_eq_member
 6 symbols, 3 occurrences: (Pi (x : Class) -> (Pi (_ : ((In x) (Dom F))) -> ((has_value f) x)))
     in families.mktd3 pigraph_unfolded, families.mktd3 thm_pigraph_intro (2)
 6 symbols, 3 occurrences: (fn (w : Class) => ((And ((In w) ((UPair A) B))) ((In z) w)))
@@ -316,8 +358,6 @@ Repeated patterns: 328
     in ordinals.mktd3 thm_ordinal_class_is_ordinal_or_on (3)
 6 symbols, 3 occurrences: ((Exists Class) (fn (y : Class) => ((And ((In y) B)) ((R x) y))))
     in cardinals.mktd3 thm_card_less_eq_by_relation (2), universes.mktd3 covers
-6 symbols, 3 occurrences: (fst ((typed ((And ((In B) U)) ((In B) On))) k))
-    in cardinals.mktd3 thm_universe_inter_on_is_ordinal, cardinals.mktd3 thm_cardinality_of_universe (2)
 6 symbols, 3 occurrences: ((And ((In (CardOf K)) On)) ((CardLessEq K) (CardOf K)))
     in cardinals.mktd3 thm_cardinality_is_least_bound (2), cardinals.mktd3 thm_set_card_less_eq_own_cardinality
 6 symbols, 3 occurrences: (Pi (b : Class) -> (Pi (_ : ((In b) k)) -> (Not ((CardLessEq k) b))))
@@ -326,16 +366,22 @@ Repeated patterns: 328
     in cardinals.mktd3 thm_cardinal_induction (3)
 6 symbols, 3 occurrences: ((And ((In ((DOPair x) y)) F)) ((In (DunaevPr1 ((DOPair x) y))) b))
     in transfinite_recursion.mktd3 thm_pair_in_restriction, transfinite_recursion.mktd3 thm_pair_of_restriction (2)
-6 symbols, 3 occurrences: ((And (Id Class q ((DOPair c) y))) (Id Class z (S y)))
+6 symbols, 3 occurrences: ((And ((In ((ValOf F) x)) B)) ((In ((DOPair x) ((ValOf F) x))) F))
+    in transfinite_recursion.mktd3 thm_class_map_value_pair (2), alephs.mktd3 thm_class_map_restriction
+6 symbols, 3 occurrences: ((And (Id Class q ((DOPair c) y))) (Id Class z ((S c) y)))
     in ordinal_iteration.mktd3 pair_applied, ordinal_iteration.mktd3 thm_pair_gives_single_valued (2)
+6 symbols, 3 occurrences: (((((ms_restrict c) b) d) ((((thm_trans_member_subset b) c) (fst (snd hb))) (fst hc))) (fst hd))
+    in ordinal_arithmetic.mktd3 thm_ordinal_sum_member, ordinal_arithmetic.mktd3 thm_ordinal_product_member, infinite_cardinals.mktd3 thm_block_start_member
 6 symbols, 3 occurrences: (Id Class ((OrdSum ((OrdSum a) b)) c) ((OrdSum a) ((OrdSum b) c)))
     in ordinal_arithmetic.mktd3 thm_ordinal_sum_associative (3)
-6 symbols, 3 occurrences: (fn (w : Class) => (Id Class x ((OrdSum ((OrdProduct a) w)) d)))
-    in ordinal_arithmetic.mktd3 thm_ordinal_product_distributive (2), ordinal_arithmetic.mktd3 thm_ordinal_product_associative
 6 symbols, 3 occurrences: (Id Class ((OrdProduct ((OrdProduct a) b)) c) ((OrdProduct a) ((OrdProduct b) c)))
     in ordinal_arithmetic.mktd3 thm_ordinal_product_associative (3)
 6 symbols, 3 occurrences: (Id Class ((OrdPower a) ((OrdProduct b) c)) ((OrdPower ((OrdPower a) b)) c))
     in ordinal_arithmetic.mktd3 thm_ordinal_power_of_product (3)
+6 symbols, 3 occurrences: (fn (y : Class) => ((And ((In x) A)) (Id Class y (h x))))
+    in order_types.mktd3 thm_card_less_eq_by_operation (3)
+6 symbols, 3 occurrences: (fn (w : Class) => (Id Class p ((DOPair w) (DunaevPr2 q))))
+    in products_and_maps.mktd3 thm_pairs_with_equal_parts, products_and_maps.mktd3 thm_disjoint_union_cases (2)
 11 symbols, 2 occurrences: (fn (A : Prop) => (fn (B : Prop) => (fn (a : A) => (fn (C : Prop) => (fn (l : (Pi (_ : A) -> C)) => (fn (r : (Pi (_ : B) -> C)) => (l a)))))))
     in prelude.mktd3 or_inl, prelude.mktd3 or_inr
 11 symbols, 2 occurrences: ((And ((Subset (mu_A W)) (mu_A E))) ((And ((Subset (mu_A E)) (mu_A T))) ((Subset (mu_A T)) (mu_A F))))
@@ -354,6 +400,12 @@ Repeated patterns: 328
     in cardinals.mktd3 thm_least_cardinality_among_ordinals (2)
 11 symbols, 2 occurrences: (transport Class (fn (w : Class) => ((In c) w)) ((UPair c) c) ((UPair a) a) (((eq_sym ((UPair a) a)) ((UPair c) c)) q) (((thm_upair_left_in c) c) hc))
     in universes.mktd3 thm_kuratowski_pair_first (2)
+11 symbols, 2 occurrences: ((typed ((In (SuccOrd x)) ((BinInter U) On))) (((((thm_universe_successor_closed U) x) ((thm_universe_preuniverse U) uu)) (fst hx)), ((thm_successor_is_ordinal x) (snd hx))))
+    in ordinal_arithmetic.mktd3 thm_sum_iterable, infinite_cardinals.mktd3 thm_blocks_iterable
+11 symbols, 2 occurrences: (fn (z : Class) => ((Exists Class) (fn (x : Class) => ((And ((In x) K)) (Id Class z ((ValOf f) x))))))
+    in order_types.mktd3 value_image, products_and_maps.mktd3 has_source
+11 symbols, 2 occurrences: (fn (A : Class) => (fn (f : Class) => (fn (y : Class) => ((map_of A) (fn (x : Class) => ((ValOf f) ((DOPair x) y)))))))
+    in products_and_maps.mktd3 row_of, products_and_maps.mktd3 part_at
 10 symbols, 2 occurrences: (Pi (_ : (Id Class ((DOPair A) B) ((DOPair C) D))) -> ((And (Id Class A C)) (Id Class B D)))
     in membership.mktd3 thm_dunaev_pair_injectivity, relations.mktd3 thm_dunaev_pair_fst_snd_eq
 10 symbols, 2 occurrences: ((And (Set f)) (Pi (u : Class) -> (Pi (_ : ((In u) (Dom F))) -> ((In ((ValOf f) u)) ((ValOf F) u)))))
@@ -372,6 +424,8 @@ Repeated patterns: 328
     in logic_lemmas.mktd3 thm_and3_drop_middle, logic_lemmas.mktd3 thm_and3_drop_first
 10 symbols, 2 occurrences: ((typed ((And ((In omega) U)) (ClassPreuniverse U))) (fst ((typed ((And (ClassUniverse U)) (Set U))) h)))
     in class_predicates.mktd3 thm_universe_preuniverse, class_predicates.mktd3 thm_universe_has_omega
+10 symbols, 2 occurrences: (fn (m : Class) => (fn (A : Class) => (Pi (y : Class) -> (Pi (_ : ((In y) m)) -> (Not ((In y) A))))))
+    in ordinals.mktd3 no_common_member, products_and_maps.mktd3 disjoint
 10 symbols, 2 occurrences: (Pi (a : Class) -> (Pi (_ : ((In a) On)) -> (Pi (_ : (Pi (b : Class) -> (Pi (_ : ((In b) a)) -> (P b)))) -> (P a))))
     in ordinals.mktd3 thm_transfinite_induction (2)
 10 symbols, 2 occurrences: (Kappa (fn (p : Class) => ((Exists Class) (fn (x : Class) => ((And ((In x) A)) ((((edge_from B) R) p) x))))))
@@ -382,6 +436,18 @@ Repeated patterns: 328
     in transfinite_recursion.mktd3 thm_recursion_is_function_on_ordinals (2)
 10 symbols, 2 occurrences: (Id Class ((OrdProduct (SuccOrd set1)) omega) ((OrdProduct omega) (SuccOrd set1)))
     in ordinal_arithmetic.mktd3 thm_ordinal_product_not_commutative (2)
+10 symbols, 2 occurrences: ((And (Id Class EmptySet EmptySet)) (Id Class ((side p) EmptySet) (DunaevPr1 p)))
+    in products_and_maps.mktd3 thm_side_left (2)
+10 symbols, 2 occurrences: ((And (Id Class EmptySet set1)) (Id Class ((side p) EmptySet) (DunaevPr2 p)))
+    in products_and_maps.mktd3 thm_side_left (2)
+10 symbols, 2 occurrences: ((And (Id Class set1 EmptySet)) (Id Class ((side p) set1) (DunaevPr1 p)))
+    in products_and_maps.mktd3 thm_side_right (2)
+10 symbols, 2 occurrences: ((And (Id Class set1 set1)) (Id Class ((side p) set1) (DunaevPr2 p)))
+    in products_and_maps.mktd3 thm_side_right (2)
+10 symbols, 2 occurrences: ((Exists Class) (fn (a : Class) => ((And ((In a) On)) (Id Class k (Aleph a)))))
+    in alephs.mktd3 thm_every_infinite_cardinal_is_aleph (2)
+10 symbols, 2 occurrences: (Pi (x : Class) -> (Pi (_ : ((In x) k)) -> (Pi (_ : ((In x) A)) -> (Id Class ((ValOf F) x) ((ValOf H) x)))))
+    in alephs.mktd3 thm_same_values_same_restriction (2)
 9 symbols, 2 occurrences: ((Exists Class) (fn (x1 : Class) => ((And ((In x1) a%)) (Id Class p ((DOPair x) x1)))))
     in omega_and_on.mktd3 thm_on_card, class_predicates.mktd3 pair_from
 9 symbols, 2 occurrences: (Pi (C : Class) -> (Id Class ((BinUnion A) ((BinInter B) C)) ((BinInter ((BinUnion A) B)) ((BinUnion A) C))))
@@ -414,6 +480,14 @@ Repeated patterns: 328
     in universes.mktd3 thm_sets_in_common_universe (2)
 9 symbols, 2 occurrences: (Pi (x : Class) -> (Pi (y : Class) -> ((Iff ((In ((DOPair x) y)) F)) ((In ((DOPair x) y)) H))))
     in transfinite_recursion.mktd3 thm_pair_classes_equal (2)
+9 symbols, 2 occurrences: (fn (S : (Pi (_ : Class) -> (Pi (_ : Class) -> Class))) => (fn (f : Class) => Class))
+    in ordinal_iteration.mktd3 applied_values, ordinal_iteration.mktd3 iteration_step
+9 symbols, 2 occurrences: (Pi (_ : ((In x) A)) -> (Pi (_ : ((In y) A)) -> (Pi (_ : (Id Class (h x) (h y))) -> (Id Class x y))))
+    in order_types.mktd3 thm_card_less_eq_by_operation (2)
+9 symbols, 2 occurrences: ((And (Id Class (DunaevPr1 p) (DunaevPr1 q))) (Id Class (DunaevPr2 p) (DunaevPr2 q)))
+    in infinite_cardinals.mktd3 thm_pair_place_injective, infinite_cardinals.mktd3 thm_infinite_ordinal_square
+8 symbols, 2 occurrences: (fn (z : Class) => (fn (h : ((In z) EmptySet)) => ((false_elim ((In z) X)) ((pst_empty_no_elements z) h))))
+    in set_axioms.mktd3 thm_emptyset_is_subclass, products_and_maps.mktd3 thm_maps_from_empty
 8 symbols, 2 occurrences: (Pi (a : Class) -> (Pi (_ : ((In a) On)) -> ((In (SuccOrd a)) On)))
     in omega_and_on.mktd3 thm_successor_is_ordinal, omega_and_on.mktd3 thm_on_ind
 8 symbols, 2 occurrences: (Pi (a : Class) -> (Pi (b : Class) -> (Pi (_ : (Set a)) -> ((In a) ((UPair a) b)))))
@@ -460,8 +534,6 @@ Repeated patterns: 328
     in dunaev_pairs.mktd3 dp_projection (2)
 8 symbols, 2 occurrences: (fn (x : Class) => ((And ((In x) V)) (Id Class p ((DOPair x) x))))
     in class_predicates.mktd3 def_identity_class_function, transfinite_recursion.mktd3 thm_recursion_is_function_on_ordinals
-8 symbols, 2 occurrences: (fn (w : Class) => (Pi (u : Class) -> (Pi (_ : ((In w) u)) -> (Not ((In u) w)))))
-    in ordinals.mktd3 thm_no_two_cycle, ordinals.mktd3 no_common_member
 8 symbols, 2 occurrences: (fn (e : (Id Class x v)) => (transport Class (fn (q : Class) => ((In q) u)) x v e hx))
     in ordinals.mktd3 thm_ordinal_member_reaches, ordinal_arithmetic.mktd3 in_equal
 8 symbols, 2 occurrences: (Pi (_ : (Ord w)) -> ((Or ((In u) w)) ((Or (Id Class u w)) ((In w) u))))
@@ -470,6 +542,8 @@ Repeated patterns: 328
     in ordinals.mktd3 thm_ordinal_trichotomy, ordinals.mktd3 thm_ordinal_class_is_ordinal_or_on
 8 symbols, 2 occurrences: ((typed ((CardLess A) C)) (fn (e : ((CardLessEq C) A)) => (((typed (Not ((CardLessEq B) A))) h) (((((thm_card_less_eq_transitive B) C) A) k) e))))
     in cardinals.mktd3 thm_card_less_then_less_eq, cardinals.mktd3 thm_card_less_eq_then_less
+8 symbols, 2 occurrences: ((((typed (Pi (B : Class) -> (Pi (_ : ((In B) U)) -> ((In (Power B)) U)))) ((thm_preuniverse_powerful U) pre)) a) ha)
+    in cardinals.mktd3 thm_universe_not_card_less_eq_member, alephs.mktd3 thm_universe_next_cardinal_closed
 8 symbols, 2 occurrences: (fn (k : Class) => ((And ((And ((In k) On)) (Card k))) ((In a) k)))
     in cardinals.mktd3 thm_cardinals_unbounded (2)
 8 symbols, 2 occurrences: ((And ((In (CardOf (Power a))) On)) (Card (CardOf (Power a))))
@@ -480,12 +554,20 @@ Repeated patterns: 328
     in universes.mktd3 thm_kuratowski_pair_second_cases (2)
 8 symbols, 2 occurrences: (fn (y : Class) => ((And ((In y) M)) ((In ((DOPair x) y)) ((Restrict (RecOn G)) b))))
     in transfinite_recursion.mktd3 thm_recursion_restriction_map (2)
-8 symbols, 2 occurrences: ((typed ((And ((In z) U)) ((In z) C))) (((((thm_subset_member ((applied_values S) f)) ((BinInter U) C)) (((((((((((thm_applied_values_subset C) A) S) p) U) b) f) H) uu) hp) m)) z) hz))
+8 symbols, 2 occurrences: ((typed ((And ((In z) U)) ((In z) C))) (((((thm_subset_member ((applied_values S) f)) ((BinInter U) C)) (((((((((((((thm_applied_values_subset C) A) S) p) U) b) f) H) uu) hp) ob) hb) m)) z) hz))
     in ordinal_iteration.mktd3 thm_applied_values_in_universe, ordinal_iteration.mktd3 thm_iteration_universe_step
 8 symbols, 2 occurrences: (Pi (_ : ((In a) On)) -> (Pi (_ : ((In b) On)) -> ((Subset a) ((OrdSum a) b))))
     in ordinal_arithmetic.mktd3 thm_ordinal_sum_left_subset, ordinal_arithmetic.mktd3 thm_ordinal_sum_right_subset
 8 symbols, 2 occurrences: (Id Class ((OrdSum set1) omega) ((OrdSum omega) set1))
     in ordinal_arithmetic.mktd3 thm_ordinal_sum_not_commutative (2)
+8 symbols, 2 occurrences: (snd ((typed ((And (Set z)) ((And ((In z) set1)) ((In x) B)))) h))
+    in products_and_maps.mktd3 thm_truth_value_in_two (2)
+8 symbols, 2 occurrences: ((typed ((In set1) set2)) (((thm_upair_right_in EmptySet) set1) thm_one_set))
+    in products_and_maps.mktd3 thm_truth_value_in_two, infinite_cardinals.mktd3 thm_disjoint_union_in_two_copies
+8 symbols, 2 occurrences: ((typed ((In EmptySet) set2)) (((thm_upair_left_in EmptySet) set1) pst_empty_set))
+    in products_and_maps.mktd3 thm_truth_value_in_two, infinite_cardinals.mktd3 thm_disjoint_union_in_two_copies
+8 symbols, 2 occurrences: (fn (x : Class) => (Id Class x ((OrdSum ((OrdProduct a) (DunaevPr2 p))) (DunaevPr1 p))))
+    in cardinal_arithmetic.mktd3 thm_cardinality_of_ordinal_product (2)
 7 symbols, 2 occurrences: (fn (a : A) => (fn (C : Prop) => (fn (l : (Pi (_ : A) -> C)) => (fn (r : (Pi (_ : B) -> C)) => (l a)))))
     in prelude.mktd3 or_inl, prelude.mktd3 or_inr
 7 symbols, 2 occurrences: (fn (w : Class) => ((And ((In ((DOPair w) v)) f)) (Not ((In v) w))))
@@ -522,30 +604,46 @@ Repeated patterns: 328
     in cardinals.mktd3 thm_equinumerous_classes_same_cardinality (2)
 7 symbols, 2 occurrences: ((thm_successor_in_omega y) (fst (snd ((typed ((And (Set y)) (below_omega y))) hy))))
     in cardinals.mktd3 thm_omega_not_card_less_eq_member (2)
-7 symbols, 2 occurrences: (fn (U : Class) => (fn (g : Class) => (fn (y : Class) => Class)))
-    in universes.mktd3 diagonal_value, universes.mktd3 diagonal_graph
 7 symbols, 2 occurrences: (fn (v : Class) => ((In v) (Kappa (fn (v : Class) => ((((unreached U) g) y) v)))))
     in universes.mktd3 thm_diagonal_value_unreached (2)
 7 symbols, 2 occurrences: ((And (Set z)) (Pi (X : Class) -> (Pi (_ : ((recursion_closed G) X)) -> ((In z) X))))
     in transfinite_recursion.mktd3 thm_recursion_graph_closed, transfinite_recursion.mktd3 thm_recursion_graph_member_derived
-7 symbols, 2 occurrences: (fn (S : (Pi (_ : Class) -> Class)) => (fn (f : Class) => Class))
-    in ordinal_iteration.mktd3 applied_values, ordinal_iteration.mktd3 iteration_step
+7 symbols, 2 occurrences: (fn (b : Class) => (fn (hb : ((In b) a)) => (((eq_sym ((ValOf F) b)) ((ValOf H) b)) ((ih b) hb))))
+    in transfinite_recursion.mktd3 thm_recursion_values_unique, products_and_maps.mktd3 thm_maps_with_same_values_equal
 7 symbols, 2 occurrences: ((Exists Class) (fn (q : Class) => ((And ((In q) f)) (((pair_gives S) q) z))))
     in ordinal_iteration.mktd3 thm_applied_values_in_universe (2)
 7 symbols, 2 occurrences: (((or_inl ((In x) A)) ((Exists Class) (fn (c : Class) => (((((below_iterated A) S) b) x) c)))) hA)
     in ordinal_iteration.mktd3 thm_iteration_member, ordinal_iteration.mktd3 thm_iteration_start_subset
 7 symbols, 2 occurrences: (Pi (n : Class) -> (Pi (_ : ((In n) omega)) -> (Pi (_ : (P n)) -> (P (SuccOrd n)))))
     in ordinal_arithmetic.mktd3 thm_omega_induction (2)
+7 symbols, 2 occurrences: (fn (a : Class) => (Pi (_ : Class) -> (Pi (_ : Class) -> Class)))
+    in ordinal_arithmetic.mktd3 product_step, ordinal_arithmetic.mktd3 power_step
 7 symbols, 2 occurrences: ((Exists Class) (fn (c : Class) => (((((below_iterated EmptySet) (product_step a)) b) x) c)))
     in ordinal_arithmetic.mktd3 thm_ordinal_product_member (2)
+7 symbols, 2 occurrences: (AtMostOne (fn (y : Class) => ((And ((In x) A)) (Id Class y (h x)))))
+    in order_types.mktd3 thm_card_less_eq_by_operation (2)
+7 symbols, 2 occurrences: (fn (y : Class) => ((And ((In y) I)) (Id Class z ((collapse I) y))))
+    in order_types.mktd3 thm_order_type (2)
+7 symbols, 2 occurrences: (((((ms_member_from_eq ((ValOf g) z)) D) y) (snd (snd q2))) (((fst hg) z) (fst (snd q2))))
+    in products_and_maps.mktd3 thm_union_card_less_eq (2)
+7 symbols, 2 occurrences: (fn (y : Class) => ((map_of A) (fn (x : Class) => ((ValOf f) ((DOPair x) y)))))
+    in products_and_maps.mktd3 row_of, products_and_maps.mktd3 part_at
+7 symbols, 2 occurrences: (fn (w : Class) => (Id Class ((ValOf ((side p) w)) x) ((ValOf f) x)))
+    in products_and_maps.mktd3 thm_joined_value (2)
+7 symbols, 2 occurrences: ((And (Set x)) ((And ((In x) A)) ((In EmptySet) ((ValOf f) x))))
+    in products_and_maps.mktd3 thm_maps_card_less_eq_power (2)
+7 symbols, 2 occurrences: ((Exists Class) (fn (c : Class) => (((((below_iterated EmptySet) block_step) b) z) c)))
+    in infinite_cardinals.mktd3 thm_block_start_member (2)
+7 symbols, 2 occurrences: (snd ((typed ((And (Set x)) (infinite_cardinal x))) (((((ms_restrict k) infinite_cardinals) x) s) hx)))
+    in alephs.mktd3 thm_infinite_cardinals_closed_under_unions (2)
+7 symbols, 2 occurrences: ((Exists Class) (fn (c : Class) => (((((below_iterated omega) aleph_step) m) x) c)))
+    in alephs.mktd3 thm_every_infinite_cardinal_is_aleph (2)
 6 symbols, 2 occurrences: (fn (A : Prop) => (fn (B : Prop) => (fn (a : A) => ((Or A) B))))
     in prelude.mktd3 or_inl, prelude.mktd3 or_inr
 6 symbols, 2 occurrences: (Pi (A : Prop) -> (Pi (B : Prop) -> (Pi (_ : ((And A) B)) -> A)))
     in logic.mktd3 thm_a03, logic.mktd3 thm_a04
 6 symbols, 2 occurrences: (Pi (A : Prop) -> (Pi (B : Prop) -> (Pi (_ : A) -> ((Or A) B))))
     in logic.mktd3 thm_a06, logic.mktd3 thm_a07
-6 symbols, 2 occurrences: (fn (h : ((In z) EmptySet)) => ((false_elim ((In z) X)) ((pst_empty_no_elements z) h)))
-    in set_axioms.mktd3 thm_emptyset_is_subclass, ordinal_arithmetic.mktd3 thm_ordinal_sum_zero_left
 6 symbols, 2 occurrences: (fn (x : Class) => (Id Class (CardOf x) On))
     in omega_and_on.mktd3 thm_on_card, cardinals.mktd3 thm_ordinals_is_cardinal
 6 symbols, 2 occurrences: (Pi (A : Class) -> (Pi (B : Class) -> ((Subset ((BinInter A) B)) A)))
@@ -558,8 +656,6 @@ Repeated patterns: 328
     in membership.mktd3 thm_family_value_eval (2)
 6 symbols, 2 occurrences: ((And (Set u)) ((Or (((in_some_value F) x) u)) (Not ((has_value F) x))))
     in membership.mktd3 thm_family_value_eval, families.mktd3 thm_value_of_graph_pair
-6 symbols, 2 occurrences: (Pi (_ : ((In u) s)) -> (Pi (_ : ((In v) s)) -> (Id Class u v)))
-    in membership.mktd3 all_members_equal, membership.mktd3 thm_semi_singleton_eq
 6 symbols, 2 occurrences: (fn (i : Class) => ((And ((In i) (Singleton A))) ((In y) i)))
     in relations.mktd3 thm_union_singleton (2)
 6 symbols, 2 occurrences: (fn (hInD : ((In a) D)) => ((snd ((fst (hDiag a)) hInD)) ((fst ((snd hA) a)) hInD)))
@@ -624,8 +720,6 @@ Repeated patterns: 328
     in ordinals.mktd3 thm_ordinal_iff_transitive_class_of_ordinals (2)
 6 symbols, 2 occurrences: (fn (c1 : ((In a) b)) => (((or_inl ((In a) b)) (Id Class a b)) c1))
     in ordinals.mktd3 thm_ordinal_subset_is_less_or_equal, ordinals.mktd3 thm_successor_member_cases
-6 symbols, 2 occurrences: ((typed ((Subset a) a)) (fn (z : Class) => (fn (hz : ((In z) a)) => hz)))
-    in ordinals.mktd3 thm_ordinals_comparable_by_inclusion, cardinals.mktd3 thm_card_less_eq_reflexive
 6 symbols, 2 occurrences: ((Or ((In x) a)) ((And (Set a)) (Id Class x a)))
     in ordinals.mktd3 thm_member_in_successor, ordinals.mktd3 thm_member_of_successor
 6 symbols, 2 occurrences: (fn (x : Class) => ((And ((In x) (SuccOrd a))) ((In z) x)))
@@ -646,11 +740,11 @@ Repeated patterns: 328
     in universes.mktd3 thm_diagonal_graph_in_universe (2)
 6 symbols, 2 occurrences: (Id Class ((kpair y) (((diagonal_value U) g) y)) ((kpair z) (((diagonal_value U) g) z)))
     in universes.mktd3 thm_universe_union_not_larger (2)
+6 symbols, 2 occurrences: (Pi (_ : ((In a) U)) -> (Pi (_ : ((In b) U)) -> ((In ((BinUnion a) b)) U)))
+    in universes.mktd3 thm_universe_binary_union_closed, infinite_cardinals.mktd3 thm_union_in_ordinal
 6 symbols, 2 occurrences: (transport Class (fn (w : Class) => ((In w) F)) p ((DOPair x) y) q hp)
     in transfinite_recursion.mktd3 thm_pair_classes_equal (2)
-6 symbols, 2 occurrences: ((And ((In ((ValOf F) x)) B)) ((In ((DOPair x) ((ValOf F) x))) F))
-    in transfinite_recursion.mktd3 thm_class_map_value_pair (2)
-6 symbols, 2 occurrences: (fn (d : Class) => ((((applied_at S) ((Restrict ((iteration_graph A) S)) b)) (S (((OrdIter A) S) c))) d))
+6 symbols, 2 occurrences: (fn (d : Class) => ((((applied_at S) ((Restrict ((iteration_graph A) S)) b)) ((S c) (((OrdIter A) S) c))) d))
     in ordinal_iteration.mktd3 thm_iteration_member (2)
 6 symbols, 2 occurrences: ((Exists Class) (fn (c : Class) => (((((below_iterated A) S) EmptySet) x) c)))
     in ordinal_iteration.mktd3 thm_iteration_zero (2)
@@ -658,5 +752,23 @@ Repeated patterns: 328
     in ordinal_iteration.mktd3 thm_iteration_successor (2)
 6 symbols, 2 occurrences: ((Exists Class) (fn (c : Class) => (((((below_iterated a) sum_step) b) x) c)))
     in ordinal_arithmetic.mktd3 thm_ordinal_sum_member (2)
-6 symbols, 2 occurrences: (((((ms_restrict c) b) d) ((((thm_trans_member_subset b) c) (fst (snd hb))) (fst hc))) (fst hd))
-    in ordinal_arithmetic.mktd3 thm_ordinal_sum_member, ordinal_arithmetic.mktd3 thm_ordinal_product_member
+6 symbols, 2 occurrences: ((And ((In d) a)) (Id Class x ((OrdSum ((OrdProduct a) c)) d)))
+    in ordinal_arithmetic.mktd3 is_product, ordinal_arithmetic.mktd3 is_quotient
+6 symbols, 2 occurrences: ((And ((In y) K)) (Id Class ((ValOf f) x) ((ValOf f) y)))
+    in order_types.mktd3 thm_cardinality_card_less_eq_set, products_and_maps.mktd3 thm_maps_exponent_monotone
+6 symbols, 2 occurrences: (Not ((Exists Class) (fn (x : Class) => ((In x) A))))
+    in products_and_maps.mktd3 thm_maps_same_exponent (2)
+6 symbols, 2 occurrences: ((And (Set z)) ((And ((In z) set1)) ((In x) B)))
+    in products_and_maps.mktd3 thm_truth_value_in_two (2)
+6 symbols, 2 occurrences: (((((in_equal EmptySet) set1) v) thm_zero_in_one) (((eq_sym v) set1) v1))
+    in products_and_maps.mktd3 thm_members_of_two_equal (2)
+6 symbols, 2 occurrences: (Id Class ((CardProduct a) EmptySet) (CardOf EmptySet))
+    in cardinal_arithmetic.mktd3 thm_cardinal_product_zero (2)
+6 symbols, 2 occurrences: (Id Class ((CardPower a) EmptySet) (CardOf set1))
+    in cardinal_arithmetic.mktd3 thm_cardinal_power_zero (2)
+6 symbols, 2 occurrences: (Id Class ((CardPower set1) b) (CardOf set1))
+    in cardinal_arithmetic.mktd3 thm_cardinal_one_power (2)
+6 symbols, 2 occurrences: (Id Class (CardOf (Power a)) ((CardPower set2) a))
+    in cardinal_arithmetic.mktd3 thm_cardinality_of_power_class (2)
+6 symbols, 2 occurrences: (snd ((typed ((And ((In b) On)) ((CardLessEq b) A))) hb))
+    in alephs.mktd3 thm_next_cardinal_is_cardinal, alephs.mktd3 thm_nothing_before_next_cardinal
