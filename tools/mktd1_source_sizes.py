@@ -4,15 +4,35 @@ and the size of the SML library file it translates (program/mktd1/library/<same 
 
 [WHY] The budget of PLAN 12: a .mktd1 text is not longer than the SML file it replaces; a file over it is a
 sign of unfolding (docs/want/plans/PLAN_12_MKTD1_SOURCE.md). Sizes come only from this generator.
+[WHY] A translated SML file is deleted once its .mktd1 file is loaded in its place; its size at the
+deletion, in DELETED_SML, stays the budget of the .mktd1 file. A shared file of general lemmas has no SML
+file and no budget of its own (decision mktd1/shared-lemmas): it is counted in the total, with the files
+that cite its lemmas.
 Usage: python3 tools/mktd1_source_sizes.py [--check]   (--check: exit 1 if a file is over budget)"""
 
 import os
+import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 THEORIES = os.path.join(ROOT, "program", "mktd1", "theories")
 LIBRARY = os.path.join(ROOT, "program", "mktd1", "library")
 OUT = os.path.join(ROOT, "docs", "generated", "MKTD1_SOURCE_SIZES.txt")
+
+# bytes of the SML library files when they were deleted (approved by the operator on 2026-12-20)
+DELETED_SML = {"type_conditionals": 4821, "unordered_set_pair": 1703, "universal_class_tightness": 2458}
+
+
+def text(name):
+    with open(os.path.join(THEORIES, name), encoding="utf-8") as f:
+        return f.read()
+
+
+def citing(name):
+    """The other .mktd1 files that cite a lemma of the file name."""
+    lemmas = re.findall(r"^lemma\s+([A-Za-z0-9_']+)\s*:", text(name), re.M)
+    return [other for other in sorted(os.listdir(THEORIES)) if other.endswith(".mktd1") and other != name
+            and any(re.search(r"\b%s\b" % re.escape(lemma), text(other)) for lemma in lemmas)]
 
 
 def rows():
@@ -21,25 +41,30 @@ def rows():
             stem = name[: -len(".mktd1")]
             sml = os.path.join(LIBRARY, stem + ".ML")
             src = os.path.getsize(os.path.join(THEORIES, name))
-            yield name, src, (os.path.getsize(sml) if os.path.exists(sml) else None)
+            if os.path.exists(sml):
+                yield name, src, os.path.getsize(sml), ""
+            else:
+                yield name, src, DELETED_SML.get(stem), " (SML file deleted)"
 
 
 def main():
     lines = ["GENERATED FILE - DO NOT EDIT BY HAND. Generator: tools/mktd1_source_sizes.py",
              "The .mktd1 files of program/mktd1/theories/ and the SML library files they translate, in bytes (PLAN 12).",
-             "Budget: the .mktd1 file is not longer than the SML file.", ""]
+             "Budget: the .mktd1 file is not longer than the SML file; for a deleted SML file, its size at the deletion.",
+             "A shared file of general lemmas has no budget of its own; it is counted in the total, with the files citing it.", ""]
     over = []
     total_src = total_sml = 0
-    for name, src, sml in rows():
+    for name, src, sml, note in rows():
         if sml is None:
-            lines.append(f"{name:40} {src:7}   no SML file")
+            total_src += src
+            lines.append(f"{name:40} {src:7}   shared, cited by {', '.join(citing(name)) or 'no file'}")
             continue
         total_src += src
         total_sml += sml
         verdict = "within budget" if src <= sml else "OVER BUDGET"
         if src > sml:
             over.append(name)
-        lines.append(f"{name:40} {src:7} of {sml:7} ({100 * src // sml:3}%)  {verdict}")
+        lines.append(f"{name:40} {src:7} of {sml:7} ({100 * src // sml:3}%)  {verdict}{note}")
     if total_sml:
         lines += ["", f"{'total':40} {total_src:7} of {total_sml:7} ({100 * total_src // total_sml:3}%)"]
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
