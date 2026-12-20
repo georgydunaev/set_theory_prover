@@ -11,9 +11,12 @@ def main():
     source = (ROOT / "program/mktd1/site/MKTD1_html_generator.ML").read_text()
     source = source.replace('use "mktd1/main/newchecker.ML";', 'use "mktd1/main/newchecker.ML";\nuse "../tests/sml_slices/symbol_reference_fixture.ML";', 1)
     with tempfile.TemporaryDirectory() as tmp:
+        # [WHY] The pages of a system are published beside generated/, at the site root (tools/publish_pages.py).
+        generated = Path(tmp) / "generated"
+        generated.mkdir()
         script = Path(tmp) / "fixture.ML"
         script.write_text(source)
-        env = dict(os.environ, OBELISK_GEN_DIR=tmp)
+        env = dict(os.environ, OBELISK_GEN_DIR=str(generated))
         subprocess.run(["poly", "-q", "--maxheap", "2300", "--use", str(script)],
                        cwd=ROOT / "program", stdin=subprocess.DEVNULL, env=env, check=True)
         for stem, label in [("constant", "FixtureZero"), ("function", "FixtureFunction"),
