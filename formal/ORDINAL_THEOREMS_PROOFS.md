@@ -23,9 +23,9 @@ Following `program/mktd1/library/foundations.ML`, `generated/theory_db.json`, an
    - **Route A — Index Short Definition (`def_ordinal_class`, used in `program/mktd3/theories/ordinals.mktd3`):**
      A class $A : \mathrm{Class}$ (whether a set or a proper class) is an ordinal class if $A$ is transitive and every element of $A$ is transitive:
      $$\operatorname{Ord}(A) \iff \operatorname{Trans}(A) \land \forall B.\;(B \in A \implies \operatorname{Trans}(B)).$$
-     Under **Class Regularity** (`axm_regularity`), this two-clause condition implies strict $\in$-well-ordering and element linearity (`lem_ord_elem_linearity`, proved below before `thm_o9_ord_ssub_in`).
+     Under **Class Regularity** (`axm_regularity`), this two-clause condition implies strict $\in$-well-ordering and element linearity (L1, proved below before O9).
    - **Route B — Book General Well-Ordered Definition (`150_ordinals.tex`):**
-     The book's general ordinal definition explicitly includes strict $\in$-well-ordering (and therefore linearity on members) inside the definition of an ordinal class. In Route B, the proper-transitive-subclass lemma (`thm_o9_ord_ssub_in`) uses the local linearity built into the ordinal hypothesis without importing Regularity or a future comparison theorem (`thm_o10_ord_trichotomy`), and comparing $\alpha \cap \beta$ via `thm_o9_ord_ssub_in` then yields trichotomy (`thm_o10_ord_trichotomy`) non-circularly.
+     The book's general ordinal definition explicitly includes strict $\in$-well-ordering (and therefore linearity on members) inside the definition of an ordinal class. In Route B, the proper-transitive-subclass lemma (O9) uses the local linearity built into the ordinal hypothesis without importing Regularity or a future comparison theorem (O10), and comparing $\alpha \cap \beta$ via O9 then yields trichotomy (O10) non-circularly.
    - **Set-Ordinal Predicate vs. Class-Ordinal Predicate:**
      In `docs/axioms/ordinals.md`, $\operatorname{Ord}_{\mathrm{set}}(\alpha)$ restricts attention to **set ordinals** ($\alpha \in \mathrm{On}$), whereas `def_ordinal_class` and `program/mktd3/theories/ordinals.mktd3` apply $\operatorname{Ord}(A)$ to arbitrary classes $A : \mathrm{Class}$ (so both $\operatorname{Ord}(\alpha)$ for $\alpha \in \mathrm{On}$ and $\operatorname{Ord}(\mathrm{On})$ hold). Below, every theorem explicitly states whether its quantifiers range over arbitrary ordinal classes (`Ord(A)`) or set ordinals (`isSet(a) /\ Ord(a)`).
 
@@ -42,27 +42,27 @@ Following `program/mktd1/library/foundations.ML`, `generated/theory_db.json`, an
    - **Equivalent Class-Foundedness Form:**
      Substituting $X = V \setminus D$ for any nonempty class $D \subseteq V$ ($D \neq \emptyset$) gives $\neg(V \subseteq V \setminus D)$, hence $\neg(\mathcal{P}(V \setminus D) \subseteq V \setminus D)$, which yields a set $m \in D$ such that $m \subseteq V \setminus D$, i.e., $m \cap D = \emptyset$:
      $$\forall D : \mathrm{Class}.\;\bigl(D \neq \emptyset \implies \exists m \in D.\;m \cap D = \emptyset\bigr).$$
-     *Crucial Scope Note:* In `thm_o9_ord_ssub_in`, when $\beta$ is a proper ordinal class (such as $\beta = \mathrm{On}$), the difference $D = \beta \setminus \alpha$ need not be a set. Using **Class Foundedness** on the nonempty class $D = \beta \setminus \alpha$ avoids the false assumption that $\beta \setminus \alpha$ is a set.
+     *Crucial Scope Note:* In O9, when $\beta$ is a proper ordinal class (such as $\beta = \mathrm{On}$), the difference $D = \beta \setminus \alpha$ need not be a set. Using **Class Foundedness** on the nonempty class $D = \beta \setminus \alpha$ avoids the false assumption that $\beta \setminus \alpha$ is a set.
 
 ---
 
 ## 2. Step-by-Step Formal Proofs (Acyclic Dependency DAG)
 
 **Dependency Graph Summary:**
-- `thm_o1_empty_trans` implies `thm_o2_empty_ord`
-- `thm_o3_succ_trans` implies `thm_o4_succ_ord`
-- `thm_o5_ord_heredity` (directly from `def_ordinal_class`)
-- `thm_o6_ord_irreflexive`, `thm_o7_ord_asymmetric` (directly from `axm_regularity`)
-- `thm_o8_ord_inter` (directly from `def_ordinal_class`)
-- `lem_ord_elem_linearity`: proved from `axm_regularity`, `thm_o5_ord_heredity`, and `thm_o6_ord_irreflexive` — **no dependency on `thm_o9_ord_ssub_in` or `thm_o10_ord_trichotomy`**
-- `thm_o9_ord_ssub_in`: proved from `axm_regularity`, `thm_o5_ord_heredity`, and `lem_ord_elem_linearity` — **no dependency on `thm_o10_ord_trichotomy`**
-- `thm_o10_ord_trichotomy`: proved from `thm_o8_ord_inter`, `thm_o9_ord_ssub_in`, and `thm_o6_ord_irreflexive`
-- `thm_o11_on_ord_class`: proved from `thm_o5_ord_heredity` and `def_class_of_ordinals`
-- `thm_o12_burali_forti`: proved from `thm_o11_on_ord_class` and `thm_o6_ord_irreflexive`
+- O1 implies O2
+- O3 implies O4
+- O5 (directly from `def_ordinal_class`)
+- O6, O7 (directly from `axm_regularity`)
+- O8 (directly from `def_ordinal_class`)
+- L1: proved from `axm_regularity`, O5, and O6 — **no dependency on O9 or O10**
+- O9: proved from `axm_regularity`, O5, and L1 — **no dependency on O10**
+- O10: proved from O8, O9, and O6
+- O11: proved from O5 and `def_class_of_ordinals`
+- O12: proved from O11 and O6
 
 ---
 
-### Theorem O1: Empty Set is Transitive (`thm_o1_empty_trans`)
+### Theorem O1: Empty Set is Transitive
 - **Domain:** Class constant $\emptyset : \mathrm{Class}$.
 - **Statement:** $\vdash \operatorname{Trans}(\emptyset)$.
 - **Proof:**
@@ -73,17 +73,17 @@ Following `program/mktd1/library/foundations.ML`, `generated/theory_db.json`, an
 
 ---
 
-### Theorem O2: Empty Set is an Ordinal (`thm_o2_empty_ord`)
+### Theorem O2: Empty Set is an Ordinal
 - **Domain:** Class constant $\emptyset : \mathrm{Class}$.
 - **Statement:** $\vdash \operatorname{Ord}(\emptyset)$.
 - **Proof:**
-  1. By `thm_o1_empty_trans`, $\operatorname{Trans}(\emptyset)$ holds.
+  1. By O1, $\operatorname{Trans}(\emptyset)$ holds.
   2. Let $B : \mathrm{Class}$ be arbitrary and assume $B \in \emptyset$. By `pst_empty_no_elements` and `false_elim`, $\operatorname{Trans}(B)$ holds vacuously.
   3. Pairing (1) and (2) gives $\operatorname{Ord}(\emptyset)$. Since $\operatorname{isSet}(\emptyset)$ (`pst_empty_set`, derived from heredity and the sethood of omega), $\emptyset \in \mathrm{On}$ also follows by `def_class_of_ordinals`. $\blacksquare$
 
 ---
 
-### Theorem O3: Successor of a Transitive Class is Transitive (`thm_o3_succ_trans`)
+### Theorem O3: Successor of a Transitive Class is Transitive
 - **Domain:** Arbitrary class $\alpha : \mathrm{Class}$.
 - **Statement:** $\vdash \forall \alpha : \mathrm{Class}.\;\bigl(\operatorname{Trans}(\alpha) \implies \operatorname{Trans}(\alpha \cup \{\alpha\})\bigr)$.
 - **Proof:**
@@ -95,20 +95,20 @@ Following `program/mktd1/library/foundations.ML`, `generated/theory_db.json`, an
 
 ---
 
-### Theorem O4: Successor of a Set Ordinal is an Ordinal (`thm_o4_succ_ord`)
+### Theorem O4: Successor of a Set Ordinal is an Ordinal
 - **Domain:** Set ordinals ($\operatorname{isSet}(\alpha) \land \operatorname{Ord}(\alpha)$).
   *(Note: The explicit $\operatorname{isSet}(\alpha)$ guard is required so that $\alpha \in \{\alpha\}$ holds under guarded singleton comprehension `def_singleton_set`.)*
 - **Statement:** $\vdash \forall \alpha : \mathrm{Class}.\;\bigl(\operatorname{isSet}(\alpha) \land \operatorname{Ord}(\alpha) \implies \operatorname{Ord}(\alpha \cup \{\alpha\})\bigr)$.
 - **Proof:**
   1. Let $\alpha : \mathrm{Class}$ satisfy $\operatorname{isSet}(\alpha)$ and $\operatorname{Ord}(\alpha)$.
   2. By `def_ordinal_class`, $\operatorname{Trans}(\alpha)$ and $\forall B \in \alpha.\;\operatorname{Trans}(B)$.
-  3. By `thm_o3_succ_trans`, $\operatorname{Trans}(\alpha \cup \{\alpha\})$.
+  3. By O3, $\operatorname{Trans}(\alpha \cup \{\alpha\})$.
   4. For any $z \in \alpha \cup \{\alpha\}$, either $z \in \alpha$ (giving $\operatorname{Trans}(z)$ by 2) or $z \in \{\alpha\}$ (giving $z = \alpha$ and hence $\operatorname{Trans}(z)$ by 2).
   5. Thus $\operatorname{Ord}(\alpha \cup \{\alpha\})$. Since $\alpha$ is a set, $\{\alpha\}$ and $\alpha \cup \{\alpha\}$ are sets, so $(\alpha \cup \{\alpha\}) \in \mathrm{On}$. $\blacksquare$
 
 ---
 
-### Theorem O5: Elements of an Ordinal Class are Ordinals (`thm_o5_ord_heredity`)
+### Theorem O5: Elements of an Ordinal Class are Ordinals
 - **Domain:** Arbitrary ordinal class $\alpha : \mathrm{Class}$ and element $\beta : \mathrm{Class}$.
 - **Statement:** $\vdash \forall \alpha, \beta : \mathrm{Class}.\;\bigl(\operatorname{Ord}(\alpha) \implies (\beta \in \alpha \implies \operatorname{Ord}(\beta))\bigr)$.
 - **Proof:**
@@ -120,7 +120,7 @@ Following `program/mktd1/library/foundations.ML`, `generated/theory_db.json`, an
 
 ---
 
-### Theorem O6: Irreflexivity of Membership on Sets (`thm_o6_ord_irreflexive`)
+### Theorem O6: Irreflexivity of Membership on Sets
 - **Domain:** Arbitrary set $\alpha : \mathrm{Class}$ ($\operatorname{isSet}(\alpha)$).
 - **Statement:** $\vdash \forall \alpha : \mathrm{Class}.\;\bigl(\operatorname{isSet}(\alpha) \implies (\alpha \in \alpha \implies \bot)\bigr)$.
 - **Proof:**
@@ -132,7 +132,7 @@ Following `program/mktd1/library/foundations.ML`, `generated/theory_db.json`, an
 
 ---
 
-### Theorem O7: Asymmetry of Membership (`thm_o7_ord_asymmetric`)
+### Theorem O7: Asymmetry of Membership
 - **Domain:** Arbitrary classes $\alpha, \beta : \mathrm{Class}$.
 - **Statement:** $\vdash \forall \alpha, \beta : \mathrm{Class}.\;\bigl(\alpha \in \beta \implies (\beta \in \alpha \implies \bot)\bigr)$.
 - **Proof:**
@@ -143,7 +143,7 @@ Following `program/mktd1/library/foundations.ML`, `generated/theory_db.json`, an
 
 ---
 
-### Theorem O8: Intersection of Two Ordinal Classes is an Ordinal Class (`thm_o8_ord_inter`)
+### Theorem O8: Intersection of Two Ordinal Classes is an Ordinal Class
 - **Domain:** Arbitrary ordinal classes $\alpha, \beta : \mathrm{Class}$ (sets or proper classes).
 - **Statement:** $\vdash \forall \alpha, \beta : \mathrm{Class}.\;\bigl(\operatorname{Ord}(\alpha) \land \operatorname{Ord}(\beta) \implies \operatorname{Ord}(\alpha \cap \beta)\bigr)$.
 - **Proof:**
@@ -154,9 +154,9 @@ Following `program/mktd1/library/foundations.ML`, `generated/theory_db.json`, an
 
 ---
 
-### Lemma L1: Independent Founded Element-Linearity (`lem_ord_elem_linearity`)
-- **Purpose:** Bridges the shorter definition `def_ordinal_class` to element comparability under `axm_regularity` **before** `thm_o9_ord_ssub_in`, eliminating any circularity between `thm_o9_ord_ssub_in` and `thm_o10_ord_trichotomy`.
-- **Dependencies:** `axm_regularity`, `thm_extensionality`, `thm_o5_ord_heredity`, and `thm_o6_ord_irreflexive`. **Does not use `thm_o9_ord_ssub_in` or `thm_o10_ord_trichotomy`.**
+### Lemma L1: Independent Founded Element-Linearity
+- **Purpose:** Bridges the shorter definition `def_ordinal_class` to element comparability under `axm_regularity` **before** O9, eliminating any circularity between O9 and O10.
+- **Dependencies:** `axm_regularity`, `thm_extensionality`, O5, and O6. **Does not use O9 or O10.**
 - **Domain:** Set ordinals $x, y : \mathrm{Class}$ ($\operatorname{isSet}(x) \land \operatorname{isSet}(y) \land \operatorname{Ord}(x) \land \operatorname{Ord}(y)$, i.e., $x, y \in \mathrm{On}$).
 - **Statement:**
   $$\vdash \forall x, y : \mathrm{Class}.\;\bigl(\operatorname{isSet}(x) \land \operatorname{isSet}(y) \land \operatorname{Ord}(x) \land \operatorname{Ord}(y) \implies (x \in y \lor x = y \lor y \in x)\bigr).$$
@@ -168,37 +168,37 @@ Following `program/mktd1/library/foundations.ML`, `generated/theory_db.json`, an
      $$B_2 = \bigl\{y \in \mathrm{On} \;\big|\; \neg(x_0 \in y \lor x_0 = y \lor y \in x_0)\bigr\},$$
      is nonempty ($B_2 \neq \emptyset$). By Class Foundedness (`axm_regularity`) applied to $B_2$, there exists an $\in$-minimal set ordinal $y_0 \in B_2$ such that $y_0 \cap B_2 = \emptyset$.
   4. **First inclusion ($x_0 \subseteq y_0$):** Let $u \in x_0$.
-     - Since $x_0 \in \mathrm{On}$, `thm_o5_ord_heredity` gives $u \in \mathrm{On}$.
+     - Since $x_0 \in \mathrm{On}$, O5 gives $u \in \mathrm{On}$.
      - Since $x_0 \cap B_1 = \emptyset$, we have $u \notin B_1$. Therefore $u$ is comparable with every set ordinal, and in particular with $y_0 \in \mathrm{On}$:
        $$u \in y_0 \;\lor\; u = y_0 \;\lor\; y_0 \in u.$$
      - If $u = y_0$, then $y_0 = u \in x_0$, contradicting $y_0 \in B_2$.
      - If $y_0 \in u$, then since $u \in x_0$ and $\operatorname{Trans}(x_0)$, we obtain $y_0 \in x_0$, again contradicting $y_0 \in B_2$.
      - Hence $u \in y_0$. Since $u \in x_0$ was arbitrary, $x_0 \subseteq y_0$.
   5. **Second inclusion ($y_0 \subseteq x_0$):** Let $v \in y_0$.
-     - By `thm_o5_ord_heredity`, $v \in \mathrm{On}$.
+     - By O5, $v \in \mathrm{On}$.
      - Since $y_0 \cap B_2 = \emptyset$, we have $v \notin B_2$, so $x_0$ is comparable with $v$:
        $$x_0 \in v \;\lor\; x_0 = v \;\lor\; v \in x_0.$$
      - If $x_0 = v$, then $x_0 = v \in y_0$, contradicting $y_0 \in B_2$.
      - If $x_0 \in v$, then since $v \in y_0$ and $\operatorname{Trans}(y_0)$, we obtain $x_0 \in y_0$, contradicting $y_0 \in B_2$.
      - Hence $v \in x_0$. Since $v \in y_0$ was arbitrary, $y_0 \subseteq x_0$.
-  6. **Contradiction:** By Extensionality (`thm_extensionality`) from (4) and (5), $x_0 = y_0$, which directly contradicts $y_0 \in B_2$ (and `thm_o6_ord_irreflexive` Irreflexivity prevents any self-membership).
+  6. **Contradiction:** By Extensionality (`thm_extensionality`) from (4) and (5), $x_0 = y_0$, which directly contradicts $y_0 \in B_2$ (and O6 Irreflexivity prevents any self-membership).
   7. Therefore $B_1 = \emptyset$, proving $x \in y \lor x = y \lor y \in x$ for all set ordinals $x, y \in \mathrm{On}$. $\blacksquare$
 
 ---
 
-### Theorem O9: Strict Subclass Between Ordinal Classes Implies Membership (`thm_o9_ord_ssub_in`)
-- **Dependencies:** `axm_regularity` (class-foundedness form), `thm_o5_ord_heredity`, and **`lem_ord_elem_linearity`**. **Does NOT depend on `thm_o10_ord_trichotomy`.**
-- **Domain:** Arbitrary ordinal classes $\alpha, \beta : \mathrm{Class}$ (valid both when $\alpha, \beta$ are set ordinals and when $\beta$ is a proper ordinal class such as $\mathrm{On}$; tested separately as `thm_o9_set_instance` and `thm_o9_proper_on_instance` in `program/mktd3/theories/ordinals.mktd3`).
+### Theorem O9: Strict Subclass Between Ordinal Classes Implies Membership
+- **Dependencies:** `axm_regularity` (class-foundedness form), O5, and **L1**. **Does NOT depend on O10.**
+- **Domain:** Arbitrary ordinal classes $\alpha, \beta : \mathrm{Class}$ (valid both when $\alpha, \beta$ are set ordinals and when $\beta$ is a proper ordinal class such as $\mathrm{On}$).
 - **Statement:**
   $$\vdash \forall \alpha, \beta : \mathrm{Class}.\;\bigl(\operatorname{Ord}(\alpha) \land \operatorname{Ord}(\beta) \land \alpha \subsetneq \beta \implies \alpha \in \beta\bigr).$$
 - **Proof:**
   1. Assume $\operatorname{Ord}(\alpha)$, $\operatorname{Ord}(\beta)$, and $\alpha \subsetneq \beta$.
   2. Because $\alpha \subseteq \beta$ and $\alpha \neq \beta$, the difference **class** $D = \beta \setminus \alpha = \{x \in \beta \mid x \notin \alpha\}$ is nonempty ($D \neq \emptyset$). *(Note: $D$ is not assumed to be a set; when $\beta = \mathrm{On}$ is a proper class, $D$ is a proper class.)*
   3. By **Class Foundedness (`axm_regularity`)** applied to the nonempty class $D$, there exists an $\in$-minimal element $\gamma \in D$ such that $\gamma \cap D = \emptyset$.
-  4. Since $\gamma \in D \subseteq \beta$, $\gamma$ is a member of $\beta$, so $\operatorname{isSet}(\gamma)$ holds by `def_is_set`, and $\operatorname{Ord}(\gamma)$ holds by `thm_o5_ord_heredity`.
+  4. Since $\gamma \in D \subseteq \beta$, $\gamma$ is a member of $\beta$, so $\operatorname{isSet}(\gamma)$ holds by `def_is_set`, and $\operatorname{Ord}(\gamma)$ holds by O5.
   5. We prove $\gamma = \alpha$ by mutual inclusion:
      - **(a) $\gamma \subseteq \alpha$:** Let $x \in \gamma$. Since $\gamma \in \beta$ and $\operatorname{Trans}(\beta)$, we have $x \in \beta$. If $x \notin \alpha$, then $x \in \beta \setminus \alpha = D$, so $x \in \gamma \cap D$, contradicting $\gamma \cap D = \emptyset$. Hence $x \in \alpha$, proving $\gamma \subseteq \alpha$.
-     - **(b) $\alpha \subseteq \gamma$:** Let $y \in \alpha$. Since $y \in \alpha$ and $\operatorname{Ord}(\alpha)$, we have $\operatorname{isSet}(y)$ (by `def_is_set`) and $\operatorname{Ord}(y)$ (by `thm_o5_ord_heredity`). Since both $y$ and $\gamma$ are **set ordinals**, we apply **`lem_ord_elem_linearity`** to $y$ and $\gamma$:
+     - **(b) $\alpha \subseteq \gamma$:** Let $y \in \alpha$. Since $y \in \alpha$ and $\operatorname{Ord}(\alpha)$, we have $\operatorname{isSet}(y)$ (by `def_is_set`) and $\operatorname{Ord}(y)$ (by O5). Since both $y$ and $\gamma$ are **set ordinals**, we apply **L1** to $y$ and $\gamma$:
        $$y \in \gamma \;\lor\; y = \gamma \;\lor\; \gamma \in y.$$
        - If $y = \gamma$, then $\gamma = y \in \alpha$, contradicting $\gamma \in D = \beta \setminus \alpha$.
        - If $\gamma \in y$, then since $y \in \alpha$ and $\operatorname{Trans}(\alpha)$, we get $\gamma \in \alpha$, again contradicting $\gamma \in D = \beta \setminus \alpha$.
@@ -207,54 +207,54 @@ Following `program/mktd1/library/foundations.ML`, `generated/theory_db.json`, an
   7. Since $\gamma \in \beta$, substituting $\gamma = \alpha$ yields $\alpha \in \beta$ (which also entails $\operatorname{isSet}(\alpha)$). $\blacksquare$
 
 #### Two instances:
-- **Set-Ordinal Instance (`thm_o9_set_instance`):**
+- **Set-Ordinal Instance:**
   $$\forall \alpha, \beta : \mathrm{Class}.\;\bigl(\operatorname{isSet}(\alpha) \land \operatorname{isSet}(\beta) \land \operatorname{Ord}(\alpha) \land \operatorname{Ord}(\beta) \land \alpha \subsetneq \beta \implies \alpha \in \beta\bigr).$$
-- **Proper Ordinal-Class Instance (`thm_o9_proper_on_instance`, $\beta = \mathrm{On}$):**
+- **Proper Ordinal-Class Instance ($\beta = \mathrm{On}$):**
   $$\forall \alpha : \mathrm{Class}.\;\bigl(\operatorname{Ord}(\alpha) \land \alpha \subsetneq \mathrm{On} \implies \alpha \in \mathrm{On}\bigr),$$
   showing that every proper transitive ordinal subclass of $\mathrm{On}$ is a set ordinal $\alpha \in \mathrm{On}$.
 
 ---
 
-### Theorem O10: Trichotomy of Set Ordinals (`thm_o10_ord_trichotomy`)
-- **Dependencies:** `thm_o8_ord_inter`, `thm_o9_ord_ssub_in`, and `thm_o6_ord_irreflexive`.
+### Theorem O10: Trichotomy of Set Ordinals
+- **Dependencies:** O8, O9, and O6.
 - **Domain:** Set ordinals $\alpha, \beta : \mathrm{Class}$ ($\operatorname{isSet}(\alpha) \land \operatorname{isSet}(\beta) \land \operatorname{Ord}(\alpha) \land \operatorname{Ord}(\beta)$).
 - **Statement:**
   $$\vdash \forall \alpha, \beta : \mathrm{Class}.\;\bigl(\operatorname{isSet}(\alpha) \land \operatorname{isSet}(\beta) \land \operatorname{Ord}(\alpha) \land \operatorname{Ord}(\beta) \implies (\alpha \in \beta \lor \alpha = \beta \lor \beta \in \alpha)\bigr).$$
-- **Proof (Intersection Method via `thm_o8_ord_inter`, `thm_o9_ord_ssub_in`, and `thm_o6_ord_irreflexive`):**
+- **Proof (Intersection Method via O8, O9, and O6):**
   1. Let $\alpha, \beta$ be set ordinals and form $\delta = \alpha \cap \beta$.
-  2. By `thm_o8_ord_inter`, $\operatorname{Ord}(\delta)$, and clearly $\delta \subseteq \alpha$ and $\delta \subseteq \beta$.
-  3. **Case 1 ($\delta = \alpha$):** Then $\alpha \subseteq \beta$. Either $\alpha = \beta$, or $\alpha \subsetneq \beta$ (which by `thm_o9_ord_ssub_in` gives $\alpha \in \beta$).
-  4. **Case 2 ($\delta = \beta$):** Then $\beta \subseteq \alpha$. Either $\alpha = \beta$, or $\beta \subsetneq \alpha$ (which by `thm_o9_ord_ssub_in` gives $\beta \in \alpha$).
+  2. By O8, $\operatorname{Ord}(\delta)$, and clearly $\delta \subseteq \alpha$ and $\delta \subseteq \beta$.
+  3. **Case 1 ($\delta = \alpha$):** Then $\alpha \subseteq \beta$. Either $\alpha = \beta$, or $\alpha \subsetneq \beta$ (which by O9 gives $\alpha \in \beta$).
+  4. **Case 2 ($\delta = \beta$):** Then $\beta \subseteq \alpha$. Either $\alpha = \beta$, or $\beta \subsetneq \alpha$ (which by O9 gives $\beta \in \alpha$).
   5. **Case 3 ($\delta \subsetneq \alpha$ and $\delta \subsetneq \beta$):**
-     - By `thm_o9_ord_ssub_in` applied to $(\delta, \alpha)$ and $(\delta, \beta)$, we obtain $\delta \in \alpha$ and $\delta \in \beta$.
+     - By O9 applied to $(\delta, \alpha)$ and $(\delta, \beta)$, we obtain $\delta \in \alpha$ and $\delta \in \beta$.
      - Hence $\delta \in \alpha \cap \beta = \delta$ (and $\operatorname{isSet}(\delta)$ since $\delta \in \alpha$).
-     - By `thm_o6_ord_irreflexive`, $\delta \in \delta \implies \bot$, ruling out Case 3.
+     - By O6, $\delta \in \delta \implies \bot$, ruling out Case 3.
   6. Thus $\alpha \in \beta \lor \alpha = \beta \lor \beta \in \alpha$. $\blacksquare$
-  *(Note: For arbitrary ordinal classes $A, B$ including $\mathrm{On}$, the exact same intersection proof with `thm_o8_ord_inter`, `thm_o9_ord_ssub_in`, and `thm_o6_ord_irreflexive` establishes class-ordinal trichotomy $A \in B \lor A = B \lor B \in A$.)*
+  *(Note: For arbitrary ordinal classes $A, B$ including $\mathrm{On}$, the exact same intersection proof with O8, O9, and O6 establishes class-ordinal trichotomy $A \in B \lor A = B \lor B \in A$.)*
 
 ---
 
-### Theorem O11: Class of All Set Ordinals is Transitive & an Ordinal Class (`thm_o11_on_ord_class`)
+### Theorem O11: Class of All Set Ordinals is Transitive & an Ordinal Class
 - **Index Correspondence:** `thm_ordinals_is_ordinal` / `def_class_of_ordinals`.
 - **Domain:** Proper class constant $\mathrm{On} : \mathrm{Class}$.
 - **Statement:** $\vdash \operatorname{Ord}(\mathrm{On})$.
 - **Proof:**
   1. Let $\alpha \in \mathrm{On}$. By `def_class_of_ordinals`, $\operatorname{isSet}(\alpha) \land \operatorname{Ord}(\alpha)$.
-  2. Let $\beta \in \alpha$. Since $\beta$ is a member of $\alpha$, $\operatorname{isSet}(\beta)$ holds (`def_is_set`), and by `thm_o5_ord_heredity`, $\operatorname{Ord}(\beta)$ holds.
+  2. Let $\beta \in \alpha$. Since $\beta$ is a member of $\alpha$, $\operatorname{isSet}(\beta)$ holds (`def_is_set`), and by O5, $\operatorname{Ord}(\beta)$ holds.
   3. Thus $\beta \in \mathrm{On}$, showing $\alpha \subseteq \mathrm{On}$ and hence $\operatorname{Trans}(\mathrm{On})$.
   4. Moreover, every $\alpha \in \mathrm{On}$ satisfies $\operatorname{Ord}(\alpha)$ (and in particular $\operatorname{Trans}(\alpha)$), so $\operatorname{Ord}(\mathrm{On})$ holds by `def_ordinal_class`. $\blacksquare$
 
 ---
 
-### Theorem O12: Burali-Forti Theorem — $\mathrm{On}$ is a Proper Class (`thm_o12_burali_forti`)
+### Theorem O12: Burali-Forti Theorem — $\mathrm{On}$ is a Proper Class
 - **Index Correspondence:** none (the MKTD1 library proves it as `thm_burali_forti_on_proper` in `program/mktd1/library/universe_definitions.ML`; it is not a numbered index entry).
-- **Dependencies:** `thm_o11_on_ord_class` and `thm_o6_ord_irreflexive`. *(Requires no Axiom of Choice.)*
+- **Dependencies:** O11 and O6. *(Requires no Axiom of Choice.)*
 - **Statement:** $\vdash \operatorname{isProper}(\mathrm{On})$.
 - **Proof:**
   1. Assume for contradiction that $\operatorname{isSet}(\mathrm{On})$.
-  2. By `thm_o11_on_ord_class`, $\operatorname{Ord}(\mathrm{On})$ holds.
+  2. By O11, $\operatorname{Ord}(\mathrm{On})$ holds.
   3. By `def_class_of_ordinals`, $\mathrm{On} \in \mathrm{On} \iff \operatorname{isSet}(\mathrm{On}) \land \operatorname{Ord}(\mathrm{On})$, so $\mathrm{On} \in \mathrm{On}$.
-  4. By `thm_o6_ord_irreflexive` specialized to $\alpha := \mathrm{On}$, $\operatorname{isSet}(\mathrm{On}) \land \mathrm{On} \in \mathrm{On} \implies \bot$.
+  4. By O6 specialized to $\alpha := \mathrm{On}$, $\operatorname{isSet}(\mathrm{On}) \land \mathrm{On} \in \mathrm{On} \implies \bot$.
   5. By *reductio ad absurdum*, $\neg \operatorname{isSet}(\mathrm{On})$, which by definition is $\operatorname{isProper}(\mathrm{On})$. $\blacksquare$
 
 ---
@@ -266,13 +266,13 @@ are its own and do not follow the steps above.
 
 | Here | In the library |
 | :--- | :--- |
-| `thm_o1_empty_trans`, `thm_o2_empty_ord` | `thm_empty_limit_ordinal` (its first component) |
-| `thm_o4_succ_ord` | `thm_successor_is_ordinal` |
-| `thm_o5_ord_heredity` | `thm_member_of_ordinal` |
-| `thm_o6_ord_irreflexive` | `thm_no_class_in_itself`, for every class |
-| `thm_o7_ord_asymmetric` | `thm_no_two_cycle` |
-| `thm_o8_ord_inter` | `thm_inter_of_two_ordinals` |
-| `thm_o9_ord_ssub_in` | `thm_strict_subclass_of_ordinal_is_member` |
-| `lem_ord_elem_linearity`, `thm_o10_ord_trichotomy` | `thm_ordinal_trichotomy` |
-| `thm_o11_on_ord_class` | `thm_ordinals_is_ordinal` |
-| `thm_o12_burali_forti` | `thm_ordinals_proper` |
+| O1, O2 | `thm_empty_limit_ordinal` (its first component) |
+| O4 | `thm_successor_is_ordinal` |
+| O5 | `thm_member_of_ordinal` |
+| O6 | `thm_no_class_in_itself`, for every class |
+| O7 | `thm_no_two_cycle` |
+| O8 | `thm_inter_of_two_ordinals` |
+| O9 | `thm_strict_subclass_of_ordinal_is_member` |
+| L1, O10 | `thm_ordinal_trichotomy` |
+| O11 | `thm_ordinals_is_ordinal` |
+| O12 | `thm_ordinals_proper` |
