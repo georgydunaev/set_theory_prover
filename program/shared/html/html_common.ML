@@ -52,13 +52,16 @@ fun formula_display_assets rel_root =
 fun outline_theory_file system = system ^ ".obt";
 
 (* [WHY] (operator, 2026-12-18) An outline is downloadable in every format it has, shown as
-   "[mktd3|obt|html|pdf]": mktd3 the MKTD3 library as one .mktd3 file (MKTD3 and MKTD2 check the same
-   records; written by MKTD3_html_generator.ML), obt the theory file, html the outline page, pdf the
-   outline page typeset (tools/outline_pdfs.py, in the PDF lane; a site path, not under generated/).
+   "[mktd3|obt|html|pdf]": first the source in the system's own format where it has one (operator,
+   2026-12-20): mktd3 the MKTD3 library as one file (MKTD3_html_generator.ML), mktd2 its MKTD2 records
+   (MKTD2_html_generator.ML); then obt the theory file, html the outline page, pdf the outline page
+   typeset (tools/outline_pdfs.py, in the PDF lane; a site path, not under generated/).
    Links are logical names, relative to generated/. *)
 val outline_mktd3_file = nameMKTD3 ^ ".mktd3";
+val outline_mktd2_file = nameMKTD2 ^ ".mktd2";
 fun outline_formats system =
-  (if system = nameMKTD3 orelse system = nameMKTD2 then [("mktd3", outline_mktd3_file)] else []) @
+  (if system = nameMKTD3 then [("mktd3", outline_mktd3_file)]
+   else if system = nameMKTD2 then [("mktd2", outline_mktd2_file)] else []) @
   [("obt", outline_theory_file system), ("html", system_file system "outline" ^ ".html"),
    ("pdf", "../outlines/" ^ system ^ ".pdf")];
 fun outline_downloads system =

@@ -67,6 +67,24 @@ val _ =
        kinds = "Def Axm Thm, with Schema for a schema; declarations: Typ Symb Axm Pst Notation",
        rules = rules_text nameMKTD2,
        tree = tree2})
+    (* [WHY] (operator, 2026-12-20) MKTD2.mktd2: the MKTD3 source with only the MKTD2 records. Read back,
+       every theorem in it must be an MKTD2 record with the statement and proof that the MKTD3 library
+       checked, so the file needs no second check. *)
+    val mktd2Source = NbgTermLayer.subsetSource nameMKTD2 TheorySource.library MKTD2Classification.inMKTD2
+    val checked = List.mapPartial (fn NbgTermLayer.Theorem { name, statement, proof, ... } => SOME (name, (statement, proof)) | _ => NONE)
+                    VerifiedTheorems.libraryEntries
+    val tmp = OS.FileSys.tmpName ()
+    val () = let val os = TextIO.openOut tmp in TextIO.output (os, mktd2Source); TextIO.closeOut os end
+    val readBack = NbgTermLayer.readEntries tmp before OS.FileSys.remove tmp
+    fun sameAsChecked (NbgTermLayer.Theorem { name, statement, proof, ... }) =
+          MKTD2Classification.inMKTD2 name andalso
+          (case List.find (fn (n, _) => n = name) checked of SOME (_, sp) => sp = (statement, proof) | NONE => false)
+      | sameAsChecked _ = true
+    val () = case List.filter (not o sameAsChecked) readBack of
+                 [] => ()
+               | NbgTermLayer.Theorem { name, ... } :: _ => raise Fail (outline_mktd2_file ^ ": " ^ name ^ " is not the checked MKTD2 record")
+               | _ => raise Fail outline_mktd2_file
+    val _ = write_both outline_mktd2_file mktd2Source
     val _ = write_both (outline_mktd2_stem ^ ".html")
               (outline_document (nameMKTD2, rules_html nameMKTD2 ^ outline_tree_html tree2))
     (* the entries of MKTD2: number, kind (with Schema), name; and the same records as JSON *)
