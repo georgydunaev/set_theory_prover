@@ -8,6 +8,7 @@ struct
   open DependentSyntax
   open DependentTypeChecker
   fun rejects f = (f (); false) handle TypeError _ => true
+  fun unscoped x f = (f (); false) handle TypeError m => m = "Unbound identifier: " ^ x
   fun sameType ctx a b = DependentEval.alphaEq (infer ctx a) (infer ctx b)
   val localConst = App (Lam ("localOnly", TNat, Const "localOnly"), NatLit 0)
   val ctx = [("p", Id (TClass, Var "a", Var "b")), ("b", TClass), ("a", TClass)]
@@ -67,6 +68,21 @@ struct
       infer natCtx (Let ("a", TNat, NatLit 1, Var "p")) = Id (TNat, Var "a", NatLit 0)),
     ("let checking cannot capture a context type", rejects (fn () =>
       check natCtx (Let ("a", TNat, NatLit 1, Var "p")) (Id (TNat, NatLit 1, NatLit 0)))),
+    (* openBinder compares with the names of the context only: every input is scoped *)
+    ("a context type with a variable of no entry is refused", unscoped "a" (fn () =>
+      check [("p", Id (TClass, Var "a", Var "a"))] (Lam ("a", TClass, Var "p"))
+        (Pi ("c", TClass, Id (TClass, Var "c", Var "c"))))),
+    ("the same by infer", unscoped "a" (fn () => ignore (infer [("p", Id (TClass, Var "a", Var "a"))] (Lam ("a", TClass, Var "p"))))),
+    ("the same by sortOf", unscoped "a" (fn () => ignore (sortOf [("p", Id (TClass, Var "a", Var "a"))] TClass))),
+    ("the same by strictSchema", unscoped "a" (fn () => ignore (strictSchema [("p", Id (TClass, Var "a", Var "a"))] TClass))),
+    ("an expected type with a variable of no entry is refused", unscoped "a" (fn () =>
+      check [] (Lam ("x", TClass, Lam ("a", TClass, Refl (Var "a"))))
+        (Pi ("x", TClass, Pi ("y", TClass, Id (TClass, Var "y", Var "a")))))),
+    ("an entry may speak of a later one of the list", (check ctx (Var "p") (Id (TClass, Var "a", Var "b")); true)),
+    ("the kernel's definitions are closed", List.all (fn d =>
+      List.all (fn x => List.exists (fn y => y = x) (DependentEval.definitionParams d))
+        (DependentEval.freeVars (DependentEval.definitionBody d)) andalso
+      List.null (DependentEval.freeVars (definitionType d))) (DependentEval.definitionTable ())),
     ("Pi formation cannot turn a local into a constant",
       rejects (fn () => ignore (infer [] (Pi ("A", Universe 0, Const "A"))))),
     ("Sigma formation cannot turn a local into a constant",

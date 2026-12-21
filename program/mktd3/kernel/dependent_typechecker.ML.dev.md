@@ -32,8 +32,11 @@ the cross-repo audit of 2026-11-24, P1.
   preserving its ascription; the bound `x` must not escape. The direct body `x`
   returns the already checked annotation. Substitution remains capture avoiding.
 - Every binder extension in inference, formation, and checking renames the new binder when
-  its name occurs in the existing context, the free variables of a context type, or relevant
-  expected/domain types. Earlier declaration types must retain their original dependencies.
+  its name is the name of a context entry or occurs in the relevant expected/domain types.
+  The names suffice because of `scoped`: each public entry refuses a context type, a term or an
+  expected type with a free variable that is not the name of an entry, and no rule breaks this
+  below (definitions are closed). A new public entry must call `scoped`; code that extends a
+  context must add the entry of every variable its type mentions. Earlier declaration types must retain their original dependencies.
   This includes Pi, Sigma, Lam, and Let. Pair inference chooses an unused product
   binder fresh for the component types; `_` is an ordinary name, not a wildcard.
 - `Const c` resolves only in the signature supplied to the public `infer`, `check`, or `sortOf`
