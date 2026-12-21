@@ -52,7 +52,8 @@ A section of a `Type` block may be missing, empty or repeated, except Formation,
 - A constant (`Const`): one typing rule `premises |- (NAME ...) : A`, where `A` is not `type`, and computation
   rules whose left side mentions `NAME`; the name has no other rules and is no theorem. Its arguments are
   those of its typing rule, as in a Type block: `(A : type) (x : A) |- (f x) : A` leaves `A` implicit.
-  `nbg_to_obt.ML` writes every constant of the `.mktd3` library whose type is not a sort so.
+  `nbg_to_obt.ML` writes so the constants of the `.mktd3` library that are given by their members, and those without
+  a definition; a symbol with one equation is an abbreviation (decision `mktd3/definitions`).
   Constants joined by `and` are declared together before the computation rules, which may then use
   each of them (mutual recursion); a computation rule mentions one of them.
 - A rule: the premises and the conclusion have types that are types; both sides of an equation have the

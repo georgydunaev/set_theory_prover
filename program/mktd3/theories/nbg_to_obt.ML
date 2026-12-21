@@ -61,9 +61,32 @@ struct
       val before_ = String.concatWith " " (List.map flat out)
     in "    " ^ (if null ps then "" else before_ ^ "\n      |- ") ^ conclusion ctx rename (if null ps then 4 else 9) ^ " ;\n" end
 
+  (* A symbol with one equation c x1 ... xn := body is a definition: the checker sees that its name is new and that its
+     body has the type, and reports no rule for it. A class given by its members, (In z (c x)) =COMP= ..., is
+     no definition in this sense: that there is such a class is an axiom, so it stays a rule. *)
+  fun definition (st : State) c : string option =
+    case List.filter (fn d => E.definitionHead d = c) (E.definitionTable ()) of
+        [E.DefMember _] => NONE
+      | [E.DefMemberTyped _] => NONE
+      | [E.DefPairMember _] => NONE
+      | [_] =>
+          (case equations st c of
+               [(xs, left, right)] =>
+                 let
+                   val (out, ctx, names) = premises st xs
+                   fun rename t = List.foldl (fn ((u, v), t') => E.subst u (Var v) t') t names
+                   val a = K.infer ctx (rename left)
+                   (* [WHY] A type is written with its universe, as in abbrevTerm NatW : (LargeType 0): abbrevType would say
+                      only that it is a type, and a rule that asks for its level would not apply. *)
+                   val (word, stated) = case a of TProp => ("abbrevFm", "") | _ => ("abbrevTerm", " : " ^ flat (term st ctx a NONE))
+                 in SOME (word ^ " " ^ String.concatWith " " (c :: List.map flat out) ^ stated ^ "\n  := " ^
+                          pretty 5 (term st ctx (rename right) (SOME a)) ^ " ;\n") end
+             | _ => NONE)
+      | _ => NONE
+
   fun declaration (st : State) c : string =
       if isAxiom st c then "Axm " ^ c ^ " :\n  " ^ pretty 2 (term st (#constants st) (constantType st c) NONE) ^ " ;\n"
-      else
+      else case definition st c of SOME text => text | NONE =>
         let
           val (ps, result) = signatureOf st c
           val typing = rule st ps (fn ctx => fn rename => fn column =>

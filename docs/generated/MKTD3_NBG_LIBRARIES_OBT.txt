@@ -44,8 +44,24 @@ Not written as a theory file (36)
 Written, not accepted (0)
 
 
-Abbreviations, accepted (0)
+Abbreviations, accepted (16)
 
+  abbrevFm Set
+  abbrevFm True
+  abbrevTerm TaggedElement
+  abbrevTerm pr
+  abbrevTerm EmptySet
+  abbrevTerm set1
+  abbrevTerm DunaevPr1
+  abbrevTerm Mark
+  abbrevTerm set2
+  abbrevTerm DOPair
+  abbrevTerm DunaevPr2
+  abbrevFm Iff
+  abbrevFm Subset
+  abbrevFm Trans
+  abbrevTerm SuccOrd
+  abbrevTerm V
 
 Proved (154)
 

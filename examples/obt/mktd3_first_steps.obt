@@ -138,15 +138,8 @@ Type In
       |- (In A B) : prop ;
 End ;
 
-Type Set
-  Formation
-    (A : Class)
-      |- (Set A) : prop ;
-  Computation
-    (A : Class)
-      |- (Set A)
-         =COMP= (Exists (Y : Class) * (In A Y)) : prop ;
-End ;
+abbrevFm Set (A : Class)
+  := (Exists (Y : Class) * (In A Y)) ;
 
 Const Kappa
     (A : (Pi (_ : Class) -> prop))

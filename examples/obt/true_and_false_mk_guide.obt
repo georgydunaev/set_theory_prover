@@ -140,15 +140,8 @@ Type In
       |- (In A B) : prop ;
 End ;
 
-Type Set
-  Formation
-    (A : Class)
-      |- (Set A) : prop ;
-  Computation
-    (A : Class)
-      |- (Set A)
-         =COMP= (Exists (Y : Class) * (In A Y)) : prop ;
-End ;
+abbrevFm Set (A : Class)
+  := (Exists (Y : Class) * (In A Y)) ;
 
 Const Kappa
     (A : (Pi (_ : Class) -> prop))
@@ -180,46 +173,20 @@ Const Singleton
          =COMP= (And (_ : (Set A)) * (Id Class z A)) : prop ;
 End ;
 
-Const TaggedElement
-    (A : Class) (B : Class)
-      |- (TaggedElement A B) : Class ;
-  Computation
-    (A : Class) (B : Class)
-      |- (TaggedElement A B)
-         =COMP= (UPair (Singleton (Singleton (Singleton A))) B) : Class ;
-End ;
+abbrevTerm TaggedElement (A : Class) (B : Class) : Class
+  := (UPair (Singleton (Singleton (Singleton A))) B) ;
 
-Const pr
-    (A : Class) (B : Class)
-      |- (pr A B) : Class ;
-  Computation
-    (A : Class) (B : Class)
-      |- (pr A B)
-         =COMP= (Kappa (fn (a : Class) => (In (TaggedElement a A) B))) : Class ;
-End ;
+abbrevTerm pr (A : Class) (B : Class) : Class
+  := (Kappa (fn (a : Class) => (In (TaggedElement a A) B))) ;
 
-Const EmptySet
-    EmptySet : Class ;
-  Computation
-    EmptySet
-         =COMP= (Kappa (fn (_ : Class) => False)) : Class ;
-End ;
+abbrevTerm EmptySet : Class
+  := (Kappa (fn (_ : Class) => False)) ;
 
-Const set1
-    set1 : Class ;
-  Computation
-    set1
-         =COMP= (Singleton EmptySet) : Class ;
-End ;
+abbrevTerm set1 : Class
+  := (Singleton EmptySet) ;
 
-Const DunaevPr1
-    (A : Class)
-      |- (DunaevPr1 A) : Class ;
-  Computation
-    (A : Class)
-      |- (DunaevPr1 A)
-         =COMP= (pr set1 A) : Class ;
-End ;
+abbrevTerm DunaevPr1 (A : Class) : Class
+  := (pr set1 A) ;
 
 Const BinUnion
     (A : Class) (B : Class)
@@ -232,42 +199,20 @@ Const BinUnion
                     (Forall (_ : (Forall (_ : (In z B)) -> C)) -> C))) : prop ;
 End ;
 
-Const Mark
-    (A : Class) (B : Class)
-      |- (Mark A B) : Class ;
-  Computation
-    (A : Class) (B : Class)
-      |- (Mark A B)
-         =COMP= (BinUnion (Singleton (UPair EmptySet B))
-                  (Kappa
-                    (fn (z : Class) =>
-                      (Exists (a : Class) * (And (_ : (In a A)) * (Id Class z (TaggedElement a B))))))) : Class ;
-End ;
+abbrevTerm Mark (A : Class) (B : Class) : Class
+  := (BinUnion (Singleton (UPair EmptySet B))
+       (Kappa
+         (fn (z : Class) =>
+           (Exists (a : Class) * (And (_ : (In a A)) * (Id Class z (TaggedElement a B))))))) ;
 
-Const set2
-    set2 : Class ;
-  Computation
-    set2
-         =COMP= (UPair EmptySet set1) : Class ;
-End ;
+abbrevTerm set2 : Class
+  := (UPair EmptySet set1) ;
 
-Const DOPair
-    (A : Class) (B : Class)
-      |- (DOPair A B) : Class ;
-  Computation
-    (A : Class) (B : Class)
-      |- (DOPair A B)
-         =COMP= (BinUnion (Mark A set1) (Mark B set2)) : Class ;
-End ;
+abbrevTerm DOPair (A : Class) (B : Class) : Class
+  := (BinUnion (Mark A set1) (Mark B set2)) ;
 
-Const DunaevPr2
-    (A : Class)
-      |- (DunaevPr2 A) : Class ;
-  Computation
-    (A : Class)
-      |- (DunaevPr2 A)
-         =COMP= (pr set2 A) : Class ;
-End ;
+abbrevTerm DunaevPr2 (A : Class) : Class
+  := (pr set2 A) ;
 
 Axm thm_dunaev_pr1_derived :
   (Forall (A : Class) -> (Forall (B : Class) -> (Id Class (DunaevPr1 (DOPair A B)) A))) ;
