@@ -591,7 +591,7 @@ Trusted:
 `verified_theorems.ML`), tactics (`mktd1/tactics/08_tactics.ML`), the `.mktd3` front end
 (`nbg_compiler.ML`, `nbg_surface_compiler.ML`, `NBGCompiler.typeCheck`), `bridge/variant_bridge.ML`,
 all page, LaTeX and certificate generators (including the printers in `03_printers.ML`, which
-affect only what a reader sees), the JavaScript REPL, and every Python and shell tool.
+affect only what a reader sees), and every Python and shell tool.
 
 **Reading of the code (2026-12-04).** `Thm` is opaque outside `ThmWithPrf`; no other structure
 is ascribed `THM_KERNEL`, and `git grep` finds no `RunCall.unsafeCast` or `Unsafe.` in

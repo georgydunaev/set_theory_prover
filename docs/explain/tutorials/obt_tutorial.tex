@@ -15,7 +15,7 @@ A \texttt{.obt} file is a complete small theory in plain text. It says what its 
 rules, and proves theorems from these rules.
 \begin{itemize}[nosep]
 \item The checker knows no type. \texttt{Pi}, \texttt{Nat} or \texttt{Class} mean what the file says.
-\item The rules are \emph{assumed}; the theorems are \emph{proved} from them.
+\item A theorem is \emph{proved} from rules, which are not proved themselves.
 \item If the rules contradict each other, everything can be proved. The checker does not notice this:
 the rules are yours to justify.
 \end{itemize}

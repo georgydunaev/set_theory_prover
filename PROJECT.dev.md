@@ -42,7 +42,7 @@ Use stable theorem and definition names in prose, links, tests and model article
 step, step 5j, or step 7 in `--full`); step 0a checks this. Steps 5j and 7 run two tests at a time
 where the memory limit is at least 8 GiB, so a test writes to temporary directories only. The time limit of a command in a test stops endless loops and is
 no measure of speed: at least 100 s, or other work on the machine makes the test fail. `polyc` links with a C compiler (#8190):
-`test_sml_modules.py` and one test of `test_obelisk_cli.py` need `gcc`, which
+`test_sml_modules.py` and one test of `test_file_commands.py` need `gcc`, which
 `mybot/host_tasks/46-install-gcc-for-polyc-in-worker.sh` installs from the host.
 
 **What runs again** (operator, 2026-12-21). The fast run does again only what a change can affect:
@@ -65,7 +65,7 @@ to start (`testing/poly.lock`) unless the container has at least 8 GiB. A local 
 working checkout is optional; do not edit sources while one runs there. The export refuses to run unless
 `build/KERNEL_PASS.json` names the current full `HEAD` and matches the source fingerprint,
 with no staged, unstaged, or untracked changes in `program/`, `tests/`, `tools/`,
-`stdlib/`, `examples/`, or the CLI entry points `obelisk` and `obelisk_cli.py`.
+`stdlib/`, `examples/`, or the script `obelisk`.
 Commit the relevant changes first and then re-run the quick gate.
 The gate removes an earlier stamp before starting and refuses to issue one if sources or HEAD
 change during the run. A passing dirty run is useful for development but cannot authorize an

@@ -45,9 +45,10 @@ parameters, and is then a schema.
 \item[R7] A constant such as \texttt{Set : Class -> Prop} is a \emph{symbol}: it is used
 only applied (\texttt{Set x}), never as a value.
 \end{description}
-The library records show each verdict. Ask for a few of them:
+A generated report holds the verdict of every library record. A few of them:
 \begin{lstlisting}[style=shell]
-./obelisk strict thm_natws_induction thm_d01 thm_natw_induction thm_small_identity_by_large
+grep -E "thm_(natws_induction|d01|natw_induction|small_identity_by_large):" \
+  docs/generated/MKTD2_STRICT_REPORT.txt
 \end{lstlisting}
 \input{out_mktd2_records}
 \texttt{thm\_d01} quantifies over a predicate \texttt{B : Class -> Prop}, so it is a schema.
@@ -59,7 +60,6 @@ passes through the large universe on purpose.
 \section{Commands you will use}
 {\small\begin{tabular}{@{}ll@{}}
 \texttt{./obelisk compile --strict FILE.mktd3 [--json]} & check a file in MKTD3 and in MKTD2\\
-\texttt{./obelisk strict NAME...} & the MKTD2 verdict of library records\\
 \texttt{docs/generated/MKTD2\_STRICT\_REPORT.txt} & the verdict of every record and constant (generated)\\
 \end{tabular}}
 

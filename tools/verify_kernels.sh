@@ -441,7 +441,7 @@ if python3 -B -m unittest discover -s "${REPO}/tests" -p test_commented_blocks_a
 # [WHY] #8189: tests that ran outside every gate and broke unnoticed (stale constructors, load
 # lists, counts). Fast ones run here; slow ones in step 7 (--full).
 # Never drop a test from these lists to get past a failure; fix it or ask the operator.
-FAST_TESTS="test_book_citations test_formula_names test_program_layout test_entry_numbers test_codec test_kernel_ml test_nbgt_kernel test_base_kernel test_odl_compiler test_cakeml_compatibility test_generated_latex_identifiers test_cakeml_subset test_cli_process test_dunaev_pairs_algebra
+FAST_TESTS="test_book_citations test_formula_names test_program_layout test_entry_numbers test_codec test_kernel_ml test_nbgt_kernel test_base_kernel test_odl_compiler test_cakeml_compatibility test_generated_latex_identifiers test_cakeml_subset test_polyml test_dunaev_pairs_algebra
   test_lcf_kernel_soundness test_mk_comprehension_quantifier_bounds test_nbg_advanced_programs
   test_nbg_choice_theorems test_nbg_compiler test_nbg_definitions test_nbg_functions test_nbg_kernel_soundness_bounds
   test_nbg_limitation_of_size test_nbg_ordinal_properties test_nbg_power_theorems test_nbg_quat_ext
@@ -449,7 +449,7 @@ FAST_TESTS="test_book_citations test_formula_names test_program_layout test_entr
   test_run_ml_safe test_soundness_audit test_step_memory test_theorem_lookup test_two_variants_and_bridge test_verified_theorems
   test_obt_extract test_obt_run test_theory_files test_outline_pdfs"
 SLOW_TESTS="test_obt test_base_rocq test_hol_definitions test_nbg_function_spaces test_nbg_orders
-  test_nbg_ordinals test_nbg_quotients test_nbg_relational_algebra test_obelisk_cli
+  test_nbg_ordinals test_nbg_quotients test_nbg_relational_algebra test_file_commands
   test_true_vs_false_mk_statements
   test_obt_checker_obt test_obt_checker_verdicts test_obt_fixpoint test_obt_programs test_sml_modules
   test_mktd1_reader"

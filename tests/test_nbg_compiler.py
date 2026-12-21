@@ -7,7 +7,11 @@ Architected & Verified by Gemini 4 Argon.
 
 import os
 import subprocess
+import sys
 import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from nbg_kernel_check import kernel_verdicts  # noqa: E402
 
 REPO_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 NBG_COMPILER_PATH = os.path.join(REPO_DIR, "program", "mktd3/nbg/nbg_compiler.ML")
@@ -185,6 +189,11 @@ class TestNBGCompiler(unittest.TestCase):
         )
         self.assertEqual(res.returncode, 0, f"Poly/ML failed: {res.stdout}\n{res.stderr}")
         self.assertIn("NBG_STDLIB_EXPANDED_OK", res.stdout)
+
+    def test_the_kernel_checks_proofs_of_the_front_end(self):
+        proofs = ["NBGCompiler.proofEqSym", "NBGCompiler.proofRussellClassNotSet", "NBGCompiler.proofCantorDiagonal",
+                  "NBGCompiler.proofDOPairProjections", "NBGRegularity.proofNoSelfMembership"]
+        self.assertEqual(kernel_verdicts("NBG_Predicative", proofs), dict.fromkeys(proofs))
 
 
 if __name__ == "__main__":

@@ -424,28 +424,6 @@ class TestTrueVsFalseMKStatements(unittest.TestCase):
         self.assertTrue(ok_mk, f"Expected Class-bounded comprehension in MKTD3 to compile:\n{out_mk}")
         self.assertIn("COMPILE_OK:1", out_mk)
 
-    def test_17_ticket_7441_proof_telemetry_logging(self):
-        """Ticket 7441: Verify obelisk_cli.py check logs duration, theorem_name, and status to devsessions/proof_telemetry.jsonl."""
-        import json
-        cli_path = os.path.join(REPO_DIR, "obelisk_cli.py")
-        proc = subprocess.run(
-            [sys.executable, cli_path, "check", "proofEmptyClassNoElements", "--json"],
-            cwd=REPO_DIR,
-            capture_output=True,
-            text=True,
-            timeout=100,
-        )
-        self.assertEqual(proc.returncode, 0, f"obelisk_cli.py check failed:\n{proc.stderr}")
-        telemetry_path = os.path.join(REPO_DIR, "devsessions", "proof_telemetry.jsonl")
-        self.assertTrue(os.path.isfile(telemetry_path), "Expected devsessions/proof_telemetry.jsonl to exist")
-        with open(telemetry_path, "r", encoding="utf-8") as f:
-            lines = [ln.strip() for ln in f if ln.strip()]
-        self.assertGreater(len(lines), 0)
-        last_rec = json.loads(lines[-1])
-        self.assertEqual(last_rec.get("theorem_name"), "proofEmptyClassNoElements")
-        self.assertTrue(last_rec.get("success"))
-        self.assertIsInstance(last_rec.get("seconds"), (int, float))
-
 
 if __name__ == "__main__":
     unittest.main()

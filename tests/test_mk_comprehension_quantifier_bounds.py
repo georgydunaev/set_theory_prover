@@ -5,15 +5,12 @@ class comprehension quantifier bounds and telemetry logging.
 Implements Ticket 7442 (ID 10442) and Ticket 7441 (ID 10441).
 """
 
-import json
 import os
 import subprocess
-import sys
 import unittest
 
 REPO_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 PROGRAM_DIR = os.path.join(REPO_DIR, "program")
-CLI_PATH = os.path.join(REPO_DIR, "obelisk_cli.py")
 
 
 class TestMKComprehensionQuantifierBounds(unittest.TestCase):
@@ -120,39 +117,6 @@ class TestMKComprehensionQuantifierBounds(unittest.TestCase):
         res = self.run_poly(sml)
         self.assertEqual(res.returncode, 0, res.stderr)
         self.assertIn("MK_IMPRED_OK=2", res.stdout)
-
-    def test_cli_check_logs_proof_telemetry(self):
-        """Ticket 7441: obelisk_cli.py check must append timing telemetry to
-        devsessions/proof_telemetry.jsonl."""
-        telemetry_path = os.path.join(REPO_DIR, "devsessions", "proof_telemetry.jsonl")
-        res = subprocess.run(
-            [sys.executable, CLI_PATH, "check", "proofEqSym", "--json"],
-            capture_output=True,
-            text=True,
-            timeout=100,
-        )
-        self.assertEqual(res.returncode, 0, f"CLI check failed:\n{res.stdout}\n{res.stderr}")
-        self.assertTrue(os.path.isfile(telemetry_path), "proof_telemetry.jsonl was not created")
-        with open(telemetry_path, "r", encoding="utf-8") as f:
-            lines = [ln.strip() for ln in f if ln.strip()]
-        self.assertGreater(len(lines), 0)
-        last = json.loads(lines[-1])
-        self.assertEqual(last["theorem_name"], "proofEqSym")
-        self.assertTrue(last["success"])
-        self.assertIsInstance(last["seconds"], (int, float))
-        self.assertGreaterEqual(last["seconds"], 0.0)
-
-    def test_cli_records_kernel_rejection_as_failed_telemetry(self):
-        result = subprocess.run(
-            [sys.executable, CLI_PATH, "check", "proofOrdinalTrichotomy", "--json"],
-            capture_output=True, text=True, timeout=100,
-        )
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn("MKTD3 kernel rejected", result.stderr)
-        with open(os.path.join(REPO_DIR, "devsessions", "proof_telemetry.jsonl"), encoding="utf-8") as stream:
-            last = json.loads([line for line in stream if line.strip()][-1])
-        self.assertEqual(last["theorem_name"], "proofOrdinalTrichotomy")
-        self.assertIs(last["success"], False)
 
 
 if __name__ == "__main__":

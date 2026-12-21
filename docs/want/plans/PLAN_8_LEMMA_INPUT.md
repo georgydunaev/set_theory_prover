@@ -18,7 +18,6 @@ not change the input side. For the operator's review.
   whitespace-delimited ` in `, Class as the default type, and checks alpha-equivalence.
 - **MKTD3** has a front end for `.mktd3` files (`nbg_kernel_bridge.ML`, untrusted, both statement and
   proof go through `DependentTypeChecker`); its priority is low (M7).
-- The site's web REPL is a JavaScript preview, not the kernel.
 
 ## Proposal
 

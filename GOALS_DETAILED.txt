@@ -265,7 +265,7 @@ textbook and gets error messages in mathematical words.
 Where we are. Entry pages show Unicode, LaTeX and ASCII forms and a plain-words row; the book
 includes the generated LaTeX statements. The printer still flattens the syntax tree to a string
 and scans it again (#8097). There is a parser (program/mktd1/ansii_parser.ML) but no documented input
-language; the web REPL is a JavaScript preview, not the kernel.
+language.
 
 How to tell it is achieved.
   - Output: every formula on the generated pages is printed by recursion over its syntax tree by

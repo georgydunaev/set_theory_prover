@@ -8,7 +8,11 @@ Burali-Forti theorem, and transfinite induction and recursion on Ord.
 
 import os
 import subprocess
+import sys
 import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from nbg_kernel_check import kernel_verdicts  # noqa: E402
 
 REPO_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 PROGRAM_DIR = os.path.join(REPO_DIR, "program")
@@ -86,73 +90,40 @@ class TestNBGOrdinals(unittest.TestCase):
         self.assertEqual(res.returncode, 0, f"Poly/ML failed:\n{res.stdout}\n{res.stderr}")
         self.assertIn("NBG_ORDINALS_VERIFIED_OK", res.stdout)
 
-    def test_obelisk_cli_verification(self):
-        theorems_to_verify = [
-            "proofEmptyIsOrdinal",
-            "proofSuccPreservesOrdinal",
-            "proofOrdinalElementIsOrdinal",
-            "proofOrdinalInterIsOrdinal",
-            "proofOrdinalUnionSetIsOrdinal",
-            "proofOrdinalTrichotomy",
-            "proofOrdClassTransitive",
-            "proofOrdClassElementsAreOrdinals",
-            "proofOrdClassInWellOrdered",
-            "proofBuraliFortiNotSet",
-            "proofBuraliFortiProperClass",
-            "proofOrdinalCases",
-            "proofTransfiniteInductionSchema",
-            "proofTransfiniteRecUniqueness",
-        ]
-        unsupported = {
-            "proofSuccPreservesOrdinal": "Expected: (Trans (SuccOrd alpha))",
-            "proofOrdinalInterIsOrdinal": "Expected: (Trans ((BinInter alpha) beta))",
-            "proofOrdinalUnionSetIsOrdinal": "Actual:   ((In y) (Union S))",
-            "proofOrdinalTrichotomy": "Unknown constant: pst_ordinal_trichotomy",
-            "proofOrdClassInWellOrdered": "Unknown constant: pst_ordinal_trichotomy",
-            "proofBuraliFortiNotSet": "Unknown constant: pst_ordinal_trichotomy",
-            "proofBuraliFortiProperClass": "Unknown constant: pst_ordinal_trichotomy",
-            "proofTransfiniteInductionSchema": "Unbound identifier: P",
-            "proofTransfiniteRecUniqueness": "Unknown constant: pst_transfinite_recursion",
+    def test_the_kernel_checks_each_proof(self):
+        verdicts = kernel_verdicts("MK_Impredicative", [
+            "NBGOrdinals.proofEmptyIsOrdinal",
+            "NBGOrdinals.proofSuccPreservesOrdinal",
+            "NBGOrdinals.proofOrdinalElementIsOrdinal",
+            "NBGOrdinals.proofOrdinalInterIsOrdinal",
+            "NBGOrdinals.proofOrdinalUnionSetIsOrdinal",
+            "NBGOrdinals.proofOrdinalTrichotomy",
+            "NBGOrdinals.proofOrdClassTransitive",
+            "NBGOrdinals.proofOrdClassElementsAreOrdinals",
+            "NBGOrdinals.proofOrdClassInWellOrdered",
+            "NBGOrdinals.proofBuraliFortiNotSet",
+            "NBGOrdinals.proofBuraliFortiProperClass",
+            "NBGOrdinals.proofOrdinalCases",
+            "NBGOrdinals.proofTransfiniteInductionSchema",
+            "NBGOrdinals.proofTransfiniteRecUniqueness",
+        ])
+        rejected = {
+            "NBGOrdinals.proofSuccPreservesOrdinal": "Expected: (Trans (SuccOrd alpha))",
+            "NBGOrdinals.proofOrdinalInterIsOrdinal": "Expected: (Trans ((BinInter alpha) beta))",
+            "NBGOrdinals.proofOrdinalUnionSetIsOrdinal": "Actual:   ((In y) (Union S))",
+            "NBGOrdinals.proofOrdinalTrichotomy": "Unknown constant: pst_ordinal_trichotomy",
+            "NBGOrdinals.proofOrdClassInWellOrdered": "Unknown constant: pst_ordinal_trichotomy",
+            "NBGOrdinals.proofBuraliFortiNotSet": "Unknown constant: pst_ordinal_trichotomy",
+            "NBGOrdinals.proofBuraliFortiProperClass": "Unknown constant: pst_ordinal_trichotomy",
+            "NBGOrdinals.proofTransfiniteInductionSchema": "Unbound identifier: P",
+            "NBGOrdinals.proofTransfiniteRecUniqueness": "Unknown constant: pst_transfinite_recursion",
         }
-        for thm in theorems_to_verify:
-            with self.subTest(theorem=thm):
-                res = subprocess.run(
-                    ["python3", os.path.join(REPO_DIR, "obelisk_cli.py"), "verify", thm],
-                    capture_output=True,
-                    text=True,
-                    timeout=100,
-                    cwd=REPO_DIR,
-                )
-                if thm in unsupported:
-                    self.assertNotEqual(res.returncode, 0, thm)
-                    self.assertIn("MKTD3 kernel rejected", res.stderr)
-                    self.assertIn(unsupported[thm], res.stderr)
-                    self.assertNotIn("[VERIFIED]", res.stdout)
+        for proof, verdict in verdicts.items():
+            with self.subTest(proof=proof):
+                if proof in rejected:
+                    self.assertIn(rejected[proof], verdict or "accepted")
                 else:
-                    self.assertEqual(res.returncode, 0, f"CLI verification failed for {thm}:\n{res.stdout}\n{res.stderr}")
-                    self.assertIn("subject reduction: PASS", res.stdout)
-
-    def test_obelisk_cli_index_listing(self):
-        res = subprocess.run(
-            ["python3", os.path.join(REPO_DIR, "obelisk_cli.py"), "list"],
-            capture_output=True,
-            text=True,
-            timeout=100,
-            cwd=REPO_DIR,
-        )
-        self.assertEqual(res.returncode, 0, f"CLI list failed:\n{res.stdout}\n{res.stderr}")
-        self.assertIn("proofEmptyIsOrdinal", res.stdout)
-        self.assertIn("proofSuccPreservesOrdinal", res.stdout)
-        self.assertIn("proofOrdinalElementIsOrdinal", res.stdout)
-        self.assertIn("proofOrdinalInterIsOrdinal", res.stdout)
-        self.assertIn("proofOrdinalUnionSetIsOrdinal", res.stdout)
-        self.assertIn("proofOrdinalTrichotomy", res.stdout)
-        self.assertIn("proofOrdClassTransitive", res.stdout)
-        self.assertIn("proofBuraliFortiNotSet", res.stdout)
-        self.assertIn("proofBuraliFortiProperClass", res.stdout)
-        self.assertIn("proofOrdinalCases", res.stdout)
-        self.assertIn("proofTransfiniteInductionSchema", res.stdout)
-        self.assertIn("proofTransfiniteRecUniqueness", res.stdout)
+                    self.assertIsNone(verdict)
 
 
 if __name__ == "__main__":

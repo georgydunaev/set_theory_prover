@@ -11,7 +11,7 @@ from unittest import mock
 
 REPO_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, REPO_DIR)
-import obelisk_cli as cli  # noqa: E402
+from tools import file_commands as cli, theory_check  # noqa: E402
 from tools import theory_files  # noqa: E402
 
 NAT = """
@@ -80,7 +80,7 @@ class TestTheoryFiles(unittest.TestCase):
         return os.path.join(self.dir, name)
 
     def verdicts(self, name, **options):
-        blocks = cli.obt_verdicts(self.path(name), **options)
+        blocks = theory_check.obt_verdicts(self.path(name), **options)
         self.assertIsNotNone(blocks)
         return blocks
 
@@ -108,17 +108,17 @@ class TestTheoryFiles(unittest.TestCase):
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
             self.assertEqual(cli.check_obt(self.path("uses_axiom.obt")), 0)
-        self.assertIn("0 rules assumed, 1 theorems proved", out.getvalue())
-        self.assertIn("uses      axiom.obt: 1 rules assumed, axioms: wrong", out.getvalue())
+        self.assertIn("1 theorem proved, 0 blocks rejected", out.getvalue())
+        self.assertIn("rules declared: 11 in nat.obt, 1 in axiom.obt (axioms: wrong)", out.getvalue())
 
     def test_a_used_file_is_checked_once_until_a_text_changes(self):
         checked = []
-        check = cli.obt_check
+        check = theory_check.obt_check
 
         def counted(texts, *rest, **options):
             checked.append(texts[-1])
             return check(texts, *rest, **options)
-        with mock.patch.object(cli, "obt_check", counted):
+        with mock.patch.object(theory_check, "obt_check", counted):
             self.verdicts("both.obt")
             self.assertEqual(len(checked), 4)
             checked.clear()

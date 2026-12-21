@@ -19,17 +19,19 @@ import sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, REPO)
-import obelisk_cli as cli  # noqa: E402
+from tools import polyml  # noqa: E402
+from tools.sml_utils import sml_string  # noqa: E402
+from tools.theory_check import obt_verdicts  # noqa: E402
 
 
 
 def program(path):
-    return cli.sml_string(os.path.join(cli.PROGRAM_DIR, path))
+    return sml_string(os.path.join(polyml.PROGRAM_DIR, path))
 
 
 def nbg_proofs():
     """(structure, value) of every proof in program/mktd3/nbg: a library states each as `val NAME : Expr =`."""
-    folder = os.path.join(cli.PROGRAM_DIR, "mktd3", "nbg")
+    folder = os.path.join(polyml.PROGRAM_DIR, "mktd3", "nbg")
     for name in sorted(os.listdir(folder)):
         if name.startswith("nbg_") and name.endswith(".ML"):
             with open(os.path.join(folder, name), encoding="utf-8") as f:
@@ -43,7 +45,7 @@ def record_library(target):
     return f"""
     PolyML.use {program("mktd3/theories/library_to_obt.ML")};
     val {{ written, leftOut }} = LibraryToObt.translate
-      {{ typesFile = {program("mktd3/theories/mktd3_types.obt")}, target = {cli.sml_string(target)} }};
+      {{ typesFile = {program("mktd3/theories/mktd3_types.obt")}, target = {sml_string(target)} }};
     """
 
 
@@ -55,7 +57,7 @@ def nbg_libraries(target):
     val read = List.map (fn (n, proof) => (n, SOME (NBGToObt.library (n, proof ())) handle e => (TextIO.print (exnMessage e ^ "\\n"); NONE))) [{rows}];
     val (written, rejected) = NBGToObt.write
       {{ decls = List.mapPartial #2 read, origin = "program/mktd3/nbg/nbg_*.ML by tools/mktd3_library_to_obt.py --nbg",
-        typesFile = {program("mktd3/theories/mktd3_types.obt")}, target = {cli.sml_string(target)} }};
+        typesFile = {program("mktd3/theories/mktd3_types.obt")}, target = {sml_string(target)} }};
     val leftOut = List.mapPartial (fn (n, NONE) => SOME (n, "NBGCompiler finds no formula for it") | _ => NONE) read @ rejected;
     """
 
@@ -67,7 +69,7 @@ def theories_library(target):
     PolyML.use {program("mktd3/theories/library_to_obt.ML")};
     val {{ written, leftOut }} = LibraryToObt.translateNbg
       {{ source = {program("mktd3/theories/library.mktd3")}, shown = "program/mktd3/theories/library.mktd3",
-        typesFile = {program("mktd3/theories/mktd3_types.obt")}, target = {cli.sml_string(target)} }};
+        typesFile = {program("mktd3/theories/mktd3_types.obt")}, target = {sml_string(target)} }};
     """
 def main():
     nbg = "--nbg" in sys.argv[1:]
@@ -80,9 +82,9 @@ def main():
               else os.path.join(REPO, "build", name + ".obt"))
     report = os.path.join(REPO, "docs", "generated", name + "_OBT.txt")
     os.makedirs(os.path.dirname(target), exist_ok=True)
-    rc, out, err = cli.run_polyml(f"""
+    rc, out, err = polyml.run_polyml(f"""
     PolyML.use {program("site/record_reads.ML")};
-    {cli.build_nbg_load_preamble()}
+    {polyml.build_nbg_load_preamble()}
     PolyML.use {program("mktd3/theories/term_to_obt.ML")};
     PolyML.use {program("mktd3/theories/nbg_to_obt.ML")};
     {nbg_libraries(target) if nbg else theories_library(target) if theories else record_library(target)}
@@ -96,7 +98,7 @@ def main():
     if write_only:
         print(f"{target}: written {next(line for line in lines if line.startswith('OBT_WRITTEN='))[12:]}, not written {len(left_out)}")
         return
-    blocks = cli.obt_verdicts(target, timeout=1500)
+    blocks = obt_verdicts(target, timeout=1500)
     if blocks is None:
         sys.exit("the check did not end")
     proved = [b["block"] for b in blocks if b["kind"] == "theorem" and b["part"] != "abbrevPrf" and not b["problem"]]

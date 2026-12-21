@@ -8,7 +8,11 @@ composition, injectivity, surjectivity, bijections, and left/right inverse ident
 
 import os
 import subprocess
+import sys
 import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from nbg_kernel_check import kernel_verdicts  # noqa: E402
 
 REPO_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 PROGRAM_DIR = os.path.join(REPO_DIR, "program")
@@ -78,46 +82,23 @@ class TestNBGFunctionSpaces(unittest.TestCase):
         self.assertEqual(res.returncode, 0, f"Poly/ML failed:\n{res.stdout}\n{res.stderr}")
         self.assertIn("NBG_FUNCTION_SPACES_VERIFIED_OK", res.stdout)
 
-    def test_obelisk_cli_verification(self):
-        theorems_to_verify = [
-            "proofIdMapPairIntro",
-            "proofIdMapPairElim",
-            "proofIdMapRelBetween",
-            "proofIdMapSingleValued",
-            "proofIdMapInjective",
-            "proofCompRelBetween",
-            "proofCompSingleValued",
-            "proofCompPreservesInj",
-            "proofSingleValuedToInjectiveInv",
-            "proofCompLeftInverseElim",
-            "proofCompRightInverseElim",
-            "proofCompLeftInverseIntro",
-            "proofCompRightInverseIntro",
-        ]
-        for thm in theorems_to_verify:
-            res = subprocess.run(
-                ["python3", os.path.join(REPO_DIR, "obelisk_cli.py"), "verify", thm],
-                capture_output=True,
-                text=True,
-                timeout=100,
-                cwd=REPO_DIR,
-            )
-            self.assertEqual(res.returncode, 0, f"CLI verification failed for {thm}:\n{res.stdout}\n{res.stderr}")
-            self.assertIn("subject reduction: PASS", res.stdout)
-
-    def test_obelisk_cli_index_listing(self):
-        res = subprocess.run(
-            ["python3", os.path.join(REPO_DIR, "obelisk_cli.py"), "list"],
-            capture_output=True,
-            text=True,
-            timeout=100,
-            cwd=REPO_DIR,
-        )
-        self.assertEqual(res.returncode, 0, f"CLI list failed:\n{res.stdout}\n{res.stderr}")
-        self.assertIn("proofIdMapSingleValued", res.stdout)
-        self.assertIn("proofCompSingleValued", res.stdout)
-        self.assertIn("proofCompLeftInverseElim", res.stdout)
-        self.assertIn("proofCompRightInverseElim", res.stdout)
+    def test_the_kernel_checks_each_proof(self):
+        verdicts = kernel_verdicts("MK_Impredicative", [
+            "NBGFunctionSpaces.proofIdMapPairIntro",
+            "NBGFunctionSpaces.proofIdMapPairElim",
+            "NBGFunctionSpaces.proofIdMapRelBetween",
+            "NBGFunctionSpaces.proofIdMapSingleValued",
+            "NBGFunctionSpaces.proofIdMapInjective",
+            "NBGFunctionSpaces.proofCompRelBetween",
+            "NBGFunctionSpaces.proofCompSingleValued",
+            "NBGFunctionSpaces.proofCompPreservesInj",
+            "NBGFunctionSpaces.proofSingleValuedToInjectiveInv",
+            "NBGFunctionSpaces.proofCompLeftInverseElim",
+            "NBGFunctionSpaces.proofCompRightInverseElim",
+            "NBGFunctionSpaces.proofCompLeftInverseIntro",
+            "NBGFunctionSpaces.proofCompRightInverseIntro",
+        ])
+        self.assertEqual({proof: v for proof, v in verdicts.items() if v}, {})
 
 
 if __name__ == "__main__":

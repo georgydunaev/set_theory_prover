@@ -15,7 +15,9 @@ import unittest
 REPO_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 PROGRAM_DIR = os.path.join(REPO_DIR, "program")
 sys.path.insert(0, os.path.join(REPO_DIR, "tools"))
+sys.path.insert(0, os.path.join(REPO_DIR, "tests"))
 import run_ml_safe
+from nbg_kernel_check import kernel_verdicts
 
 
 class TestNBGOrders(unittest.TestCase):
@@ -121,41 +123,15 @@ class TestNBGOrders(unittest.TestCase):
         self.assertEqual(res.returncode, 0, f"Poly/ML failed:\n{res.stdout}\n{res.stderr}")
         self.assertIn("NBG_ORDERS_VERIFIED_OK", res.stdout)
 
-    def test_obelisk_cli_verification(self):
-        theorems_to_verify = [
-            "proofPartialOrderRefl",
-            "proofLinearOrderIsPartialOrder",
-            "proofSupremumUnique",
-            "proofWellOrderIsWellFounded",
-            "proofInitialSegmentMonotone",
-        ]
-        for thm in theorems_to_verify:
-            res = subprocess.run(
-                ["python3", os.path.join(REPO_DIR, "obelisk_cli.py"), "verify", thm],
-                capture_output=True,
-                text=True,
-                timeout=100,
-                cwd=REPO_DIR,
-            )
-            self.assertEqual(res.returncode, 0, f"CLI verification failed for {thm}:\n{res.stdout}\n{res.stderr}")
-            self.assertIn("subject reduction: PASS", res.stdout)
-
-    def test_obelisk_cli_index_listing(self):
-        res = subprocess.run(
-            ["python3", os.path.join(REPO_DIR, "obelisk_cli.py"), "list"],
-            capture_output=True,
-            text=True,
-            timeout=100,
-            cwd=REPO_DIR,
-        )
-        self.assertEqual(res.returncode, 0, f"CLI list failed:\n{res.stdout}\n{res.stderr}")
-        self.assertIn("proofPartialOrderAntisym", res.stdout)
-        self.assertIn("proofStrictPartialOrderAsym", res.stdout)
-        self.assertIn("proofLinearOrderIsPartialOrder", res.stdout)
-        self.assertIn("proofSupremumUnique", res.stdout)
-        self.assertIn("proofInfimumUnique", res.stdout)
-        self.assertIn("proofWellOrderIsWellFounded", res.stdout)
-        self.assertIn("proofInitialSegmentMonotone", res.stdout)
+    def test_the_kernel_checks_each_proof(self):
+        verdicts = kernel_verdicts("MK_Impredicative", [
+            "NBGOrders.proofPartialOrderRefl",
+            "NBGOrders.proofLinearOrderIsPartialOrder",
+            "NBGOrders.proofSupremumUnique",
+            "NBGOrders.proofWellOrderIsWellFounded",
+            "NBGOrders.proofInitialSegmentMonotone",
+        ])
+        self.assertEqual({proof: v for proof, v in verdicts.items() if v}, {})
 
 
 if __name__ == "__main__":

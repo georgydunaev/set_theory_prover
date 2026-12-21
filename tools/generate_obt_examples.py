@@ -40,7 +40,7 @@ def main():
             name = os.path.splitext(os.path.basename(source))[0] + ".obt"
             made, kept = os.path.join(work, name), os.path.join(TARGET, name)
             # obelisk obt also checks the file it writes
-            run = subprocess.run([sys.executable, "obelisk_cli.py", "obt", source, "-o", made],
+            run = subprocess.run([sys.executable, "tools/file_commands.py", "obt", source, "-o", made],
                                  cwd=REPO, text=True, capture_output=True)
             if run.returncode:
                 print(run.stdout + run.stderr)

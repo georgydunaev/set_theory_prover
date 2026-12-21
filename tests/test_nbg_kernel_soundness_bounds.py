@@ -173,7 +173,7 @@ theorem bad_free_class : Y = Y =
             path = f.name
         try:
             proc = subprocess.run(
-                [sys.executable, "obelisk_cli.py", "compile", path, "--json"],
+                [sys.executable, "tools/file_commands.py", "compile", path, "--json"],
                 cwd=REPO_DIR,
                 capture_output=True,
                 text=True,

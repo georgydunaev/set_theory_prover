@@ -26,8 +26,8 @@ import time
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, REPO)
-import obelisk_cli as cli  # noqa: E402
 from tools import theory_files  # noqa: E402
+from tools.theory_check import obt_verdicts  # noqa: E402
 
 SECONDS, HEAP_MB = 300, 1500
 TESTING = os.path.join(os.environ.get("OBELISK_WS", "/botworkspace"), "testing")
@@ -59,7 +59,7 @@ def check(texts, fresh, lane):
     for path in text_files(texts):
         shown, start, before = os.path.relpath(path, REPO), time.monotonic(), len(files.checked)
         with lock(os.path.join(TESTING, "poly.lock")) if lane else contextlib.nullcontext():
-            blocks = cli.obt_verdicts(path, timeout=SECONDS, heap=HEAP_MB, fresh=fresh, files=files, recheck=False)
+            blocks = obt_verdicts(path, timeout=SECONDS, heap=HEAP_MB, fresh=fresh, files=files, recheck=False)
         if blocks is None:
             problems = [f"the check did not end within {SECONDS} s and {HEAP_MB} MB"]
         else:
@@ -104,7 +104,7 @@ def worker():
         shutil.rmtree(snapshot, ignore_errors=True)
         os.makedirs(snapshot)
         commit = subprocess.run(["git", "-C", REPO, "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
-        archive = subprocess.run(["git", "-C", REPO, "archive", commit, "obelisk_cli.py", "tools", "program", "texts"],
+        archive = subprocess.run(["git", "-C", REPO, "archive", commit, "tools", "program", "texts"],
                                  capture_output=True, check=True).stdout
         subprocess.run(["tar", "-x", "-C", snapshot], input=archive, check=True)
         status(f"RUNNING {commit[:8]}")

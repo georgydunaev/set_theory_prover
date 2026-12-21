@@ -12,7 +12,8 @@ import unittest
 REPO_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, REPO_DIR)
 
-from obelisk_cli import build_nbg_load_preamble, find_poly_binary, sml_string  # noqa: E402
+from tools.polyml import build_nbg_load_preamble, find_poly_binary  # noqa: E402
+from tools.sml_utils import sml_string  # noqa: E402
 
 RUSSELL = "{ x | x in x -> Bot }"
 SUB = "formula Sub(A, B) = forall (z : Class). z in A -> z in B;"

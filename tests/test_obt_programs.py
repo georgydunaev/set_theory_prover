@@ -11,7 +11,8 @@ import unittest
 
 REPO_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, REPO_DIR)
-import obelisk_cli as cli  # noqa: E402
+from tools import file_commands as cli  # noqa: E402
+from tools.theory_check import obt_verdicts  # noqa: E402
 
 OBT = os.path.join(REPO_DIR, "program", "obt")
 OWN = os.path.join(OBT, "obt_checker.obt")
@@ -47,7 +48,7 @@ class TestObtPrograms(unittest.TestCase):
         wrong = self.path("wrong.obt", WRONG)
         for path in (OWN, os.path.join(OBT, "hott.obt"), os.path.join(OBT, "antt.obt"), wrong):
             with self.subTest(path):
-                expected = [f"{b['block']}|{b['part']}|{b['kind']}|{b['problem'] or '-'}" for b in cli.obt_verdicts(path)]
+                expected = [f"{b['block']}|{b['part']}|{b['kind']}|{b['problem'] or '-'}" for b in obt_verdicts(path)]
                 self.assertEqual(self.output("check", path).splitlines(), expected)
         self.assertEqual([line.endswith("|-") for line in expected][-2:], [False, True])  # of the wrong file
 

@@ -1,0 +1,526 @@
+#!/usr/bin/env python3
+"""./obelisk: commands on one source file. What they report comes from the checker that reads the file.
+
+  ./obelisk check FILE.obt|FILE.mktd3|FILE.odl|FILE.ML [--json]
+  ./obelisk compile ...               the same check, or with ODL or -o a program; see ./obelisk compile --help
+  ./obelisk run FILE.obt              run its main
+  ./obelisk extract FILE.obt [NAME] [-o FILE.sml]
+  ./obelisk view FILE.obt [--html PAGE]
+  ./obelisk obt FILE.mktd3 -o FILE.obt
+  ./obelisk inspect|interpret|extract FILE.odl NAME
+
+[WHY] (operator, 2026-12-21) No command here takes the name of a theorem, lists theorems or describes one:
+such texts were written by hand and were taken for results of the checker.
+"""
+import argparse
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+from typing import Optional
+
+REPO_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, REPO_DIR)
+from tools import theory_files  # noqa: E402
+from tools.polyml import PROGRAM_DIR, build_nbg_load_preamble, find_poly_binary, run_polyml  # noqa: E402
+from tools.sml_utils import sml_string  # noqa: E402
+from tools.theory_check import obt_verdicts  # noqa: E402
+
+STAGES = {"nbg": "NBG_Predicative", "mk": "MK_Impredicative", "tarski": "MK_TarskiUniverses"}
+
+
+def resolve_file_path(file_path: str) -> Optional[str]:
+    return os.path.abspath(file_path) if os.path.isfile(file_path) else None
+
+
+def count(n: int, thing: str) -> str:
+    return f"{n} {thing}" + ("" if n == 1 else "s")
+
+
+def run_odl(source, mode, arguments, **options):
+    runner = ["bash", os.path.join(REPO_DIR, "tools", "run_odl.sh"), "--" + mode, source, *arguments]
+    return subprocess.run(runner, env=dict(os.environ, POLY_BIN=os.path.abspath(find_poly_binary())), **options)
+
+
+def check_odl(source, as_json):
+    try:
+        result = run_odl(source, "check", [], capture_output=True, text=True, timeout=100)
+    except subprocess.TimeoutExpired:
+        print("ODL checking exceeded the time limit of 100 seconds", file=sys.stderr)
+        return 124
+    except (OSError, RuntimeError) as error:
+        print(f"ODL check: {error}", file=sys.stderr)
+        return 1
+    lines = result.stdout.splitlines()
+    if result.returncode or not lines or lines[-1] != "ODL_COMPILE_PASS":
+        print(f"ODL check failed for {source}: {result.stderr or result.stdout}", file=sys.stderr)
+        return 1
+    declarations = []
+    for line in lines[:-1]:
+        if not line.startswith("ODL_DECL=") or "|" not in line:
+            print("Incomplete ODL declaration report", file=sys.stderr)
+            return 1
+        name, ty = line[len("ODL_DECL="):].split("|", 1)
+        declarations.append({"name": name, "type": ty})
+    if as_json:
+        print(json.dumps({"file": source, "status": "PASS", "checker": "DependentTypeChecker",
+                          "count": len(declarations), "declarations": declarations}, indent=2))
+    else:
+        print(f"[PASS] Checked '{source}' ({len(declarations)} declarations).")
+    return 0
+
+
+def native_program(work: str, source: str) -> str:
+    """Compile the SML file `source` of the directory `work`, which defines main, to an executable there."""
+    compiler = shutil.which(os.environ.get("POLYC_BIN") or "polyc")
+    if compiler is None:
+        raise FileNotFoundError("native compilation requires polyc (or POLYC_BIN)")
+    linker = os.environ.get("CXX") or "gcc"
+    if shutil.which(linker) is None:
+        raise FileNotFoundError(f"native compilation requires a C compiler: polyc links with {linker}")
+    subprocess.run([os.path.abspath(compiler), "-o", "program", source], cwd=work, check=True)
+    return os.path.join(work, "program")
+
+
+def cmd_odl_entry(target, entry, operation, arguments=(), output=None):
+    source = resolve_file_path(target)
+    if not source or not source.endswith(".odl"):
+        print(f"Expected an existing .odl source file: {target}", file=sys.stderr)
+        return 2
+    mode = "extract-sml" if operation == "extract" else operation
+    names = [] if entry is None else [entry]
+    try:
+        if output is None:
+            return run_odl(source, mode, names + list(arguments)).returncode
+        destination = os.path.abspath(output)
+        if os.path.exists(destination) and os.path.samefile(source, destination):
+            print("Output would overwrite the ODL source", file=sys.stderr)
+            return 2
+        # The artifact is installed only after its last writer succeeds.
+        with tempfile.TemporaryDirectory(dir=os.path.dirname(destination)) as work:
+            artifact = os.path.join(work, "entry.sml")
+            with open(artifact, "wb") as stream:
+                status = run_odl(source, mode, names, stdout=stream).returncode
+            if status:
+                return status
+            if mode == "compile-program":
+                artifact = native_program(work, "entry.sml")
+            os.replace(artifact, destination)
+        return 0
+    except (OSError, RuntimeError, subprocess.CalledProcessError) as error:
+        print(f"ODL {operation}: {error}", file=sys.stderr)
+        return 1
+
+
+def cmd_odl_compile(target, entry=None, language="sml", output=None):
+    """Compile an ODL module, or what one entry needs, with program/mktd3/compiler/compiler_driver.ML."""
+    extension = os.path.splitext(output)[1] if output else ".sml"
+    if extension == ".cml":
+        language = "cakeml"
+    elif extension not in (".sml", ".ML"):
+        if entry is None or language != "sml":
+            print("An executable needs an entry name and the target sml", file=sys.stderr)
+            return 2
+        return cmd_odl_entry(target, entry, "compile-program", output=output)
+    return cmd_odl_entry(target, entry, "compile-" + language, output=output)
+
+
+def check_obt(path: str, as_json: bool = False) -> int:
+    """Check a theory file by its own rules."""
+    abs_path, files = os.path.abspath(path), theory_files.Files()
+    blocks = obt_verdicts(abs_path, files=files)
+    if blocks is None:
+        return 1
+    failed = [b for b in blocks if b["problem"]]
+    status = "FAIL" if failed else "PASS"
+    # [WHY] A proof may use the rules of the used files too, so an axiom there must be shown here.
+    used = [] if any(b["kind"] == "file" for b in blocks) else files.rules_of_used(abs_path)
+    if as_json:
+        print(json.dumps({"file": abs_path, "status": status, "checker": "ObtChecker", "blocks": blocks, "used": used}, indent=2))
+    else:
+        def accepted(kind):
+            return sum(b["kind"] == kind and not b["problem"] for b in blocks)
+        print(f"[{status}] '{path}': {count(accepted('theorem'), 'theorem')} proved, {count(len(failed), 'block')} rejected")
+        # [WHY] (operator, 2026-12-21) These are the declared rules, not the rules that a theorem needs, and never
+        # "0 rules assumed": no theorem is proved from nothing.
+        rules = [f"{accepted('rule')} in this file"] if accepted("rule") else []
+        rules += [f"{u['rules']} in {os.path.relpath(u['file'], os.path.dirname(abs_path))}"
+                  + (f" (axioms: {', '.join(u['axioms'])})" if u["axioms"] else "") for u in used if u["rules"]]
+        if rules:
+            print(f"  rules declared: {', '.join(rules)}")
+        marks = {"theorem": "proved", "definition": "defined", "rule": "rule"}
+        for b in blocks:
+            mark = "rejected" if b["problem"] else marks[b["kind"]]
+            print(f"  {mark:<9} {b['block']}" + (f" {b['part']}" if b["kind"] == "rule" else "")
+                  + (f": {b['problem']}" if b["problem"] else ""))
+    return 1 if failed else 0
+
+
+def cmd_extract_obt(target: str, name: Optional[str], output: Optional[str], quiet: bool = False) -> int:
+    """Write a theory file that the checker accepts as an SML program (program/obt/obt_extract.ML);
+    with NAME, compute the closed term NAME with it and print the value."""
+    abs_path = resolve_file_path(target)
+    if not abs_path:
+        print(f"obelisk extract: no such file: {target}", file=sys.stderr)
+        return 2
+    blocks = obt_verdicts(abs_path)
+    if blocks is None:
+        return 1
+    failed = [b for b in blocks if b["problem"]]
+    if failed:
+        print(f"obelisk extract: the checker rejects {len(failed)} blocks of '{abs_path}'; nothing is extracted", file=sys.stderr)
+        return 1
+    out_path = os.path.abspath(output) if output else os.path.join(tempfile.mkdtemp(), "extracted.sml")
+    files = theory_files.Files()
+    texts = ", ".join(sml_string(files.texts[p]) for p in files.closure(abs_path))
+    terms = f'[({sml_string(name)}, ObtChecker.Sym ({sml_string(name)}, []))]' if name else "[]"
+    rc, out, err = run_polyml(f"""
+    PolyML.use {sml_string(os.path.join(PROGRAM_DIR, "obt/obt_checker.ML"))};
+    PolyML.use {sml_string(os.path.join(PROGRAM_DIR, "obt/obt_files.ML"))};
+    PolyML.use {sml_string(os.path.join(PROGRAM_DIR, "obt/obt_runtime.ML"))};
+    PolyML.use {sml_string(os.path.join(PROGRAM_DIR, "obt/obt_extract.ML"))};
+    val _ =
+      let val code = ObtExtract.program "Extracted" (List.concat (ObtFiles.readAll [{texts}])) {terms}
+          val out = TextIO.openOut {sml_string(out_path)}
+      in TextIO.output (out, code); TextIO.closeOut out; print "OBT_EXTRACTED\\n" end
+      handle ObtExtract.ExtractError m => print ("OBT_EXTRACT_ERROR=" ^ m ^ "\\n");
+    PolyML.use {sml_string(out_path)};
+    val _ = List.app (fn (l, v) => print ("OBT_VALUE=" ^ l ^ " = " ^ ObtRuntime.show (v ()) ^ "\\n")) Extracted.values
+      handle ObtRuntime.Stuck m => print ("OBT_STUCK=" ^ m ^ "\\n");
+    """, timeout=110)
+    lines = out.splitlines()
+    for line in lines:
+        if line.startswith("OBT_EXTRACT_ERROR="):
+            print(f"obelisk extract: {line.split('=', 1)[1]}", file=sys.stderr)
+            return 1
+        if line.startswith("OBT_STUCK="):
+            print(f"obelisk extract: the computation is stuck: {line.split('=', 1)[1]}", file=sys.stderr)
+            return 1
+    if rc != 0 or "OBT_EXTRACTED" not in lines:
+        sys.stderr.write(f"obelisk extract: failed on '{abs_path}':\n{out}\n{err}\n")
+        return 1
+    if output and not quiet:
+        print(f"[PASS] wrote {out_path}")
+    for line in lines:
+        if line.startswith("OBT_VALUE="):
+            print(line.split("=", 1)[1])
+    return 0
+
+
+def extract_main(command: str, target: str, program: str) -> int:
+    """Write the theory file as the SML program `program`; an error if it has no function main."""
+    rc = cmd_extract_obt(target, None, program, quiet=True)
+    if rc != 0:
+        return rc
+    with open(program, encoding="utf-8") as f:
+        if " s_main (args" not in f.read():
+            print(f"obelisk {command}: '{target}' has no function main with computation rules", file=sys.stderr)
+            return 1
+    return 0
+
+
+def cmd_compile_obt(target: str, output: str) -> int:
+    """Compile a theory file that the checker accepts to an executable: what `obelisk run` does, without Poly/ML at run time."""
+    destination = os.path.abspath(output)
+    if output.endswith((".obt", ".sml", ".ML")) or os.path.isdir(destination):
+        print("obelisk compile: -o names an executable; `obelisk extract FILE.obt -o FILE.sml` writes the SML program", file=sys.stderr)
+        return 2
+    try:
+        with tempfile.TemporaryDirectory(dir=os.path.dirname(destination)) as work:
+            program = os.path.join(work, "extracted.sml")
+            rc = extract_main("compile", target, program)
+            if rc != 0:
+                return rc
+            with open(os.path.join(work, "program.sml"), "w", encoding="utf-8") as out:
+                for part in (os.path.join(PROGRAM_DIR, "obt/obt_runtime.ML"), os.path.join(PROGRAM_DIR, "obt/obt_console.ML"), program):
+                    with open(part, encoding="utf-8") as f:
+                        out.write(f.read() + ";\n")
+                out.write("""
+fun main () = ObtConsole.run Extracted.s_main
+  handle ObtRuntime.Stuck m =>
+    (TextIO.output (TextIO.stdErr, "the computation is stuck: " ^ m ^ "\\n"); OS.Process.exit OS.Process.failure);
+""")
+            os.replace(native_program(work, "program.sml"), destination)
+    except (OSError, subprocess.CalledProcessError) as error:
+        print(f"obelisk compile: {error}", file=sys.stderr)
+        return 1
+    print(f"[PASS] wrote {destination}")
+    return 0
+
+
+def cmd_run_obt(target: str) -> int:
+    """Run `main` of a theory file that the checker accepts, with the terminal as its input and output
+    (program/obt/obt_console.ML)."""
+    with tempfile.TemporaryDirectory() as tmp:
+        program = os.path.join(tmp, "program.sml")
+        rc = extract_main("run", target, program)
+        if rc != 0:
+            return rc
+        script = os.path.join(tmp, "run.ML")
+        with open(script, "w", encoding="utf-8") as f:
+            f.write(f"""
+PolyML.print_depth 0;
+PolyML.use {sml_string(os.path.join(PROGRAM_DIR, "obt/obt_runtime.ML"))};
+PolyML.use {sml_string(os.path.join(PROGRAM_DIR, "obt/obt_console.ML"))};
+PolyML.use {sml_string(program)};
+val _ = ObtConsole.run Extracted.s_main
+  handle ObtRuntime.Stuck m =>
+    (TextIO.output (TextIO.stdErr, "obelisk run: the computation is stuck: " ^ m ^ "\\n"); OS.Process.exit OS.Process.failure);
+val _ = OS.Process.exit OS.Process.success;
+""")
+        try:
+            return subprocess.run([find_poly_binary(), "-q", "--error-exit", "--maxheap", "1500", "--script", script]).returncode
+        except KeyboardInterrupt:
+            print()
+            return 130
+
+
+def cmd_obt(source: str, target: str) -> int:
+    """Write a .mktd3 file as a theory file (program/mktd3/theories/nbg_to_obt.ML), and check the result by its own rules."""
+    if not source.endswith(".mktd3") or not target.endswith(".obt"):
+        print("obelisk obt: expected FILE.mktd3 -o FILE.obt", file=sys.stderr)
+        return 2
+    path = os.path.abspath(source)
+    shown = os.path.relpath(path, REPO_DIR)
+    shown = os.path.basename(path) if shown.startswith("..") else shown
+    rc, out, err = run_polyml(f"""
+    {build_nbg_load_preamble()}
+    PolyML.use {sml_string(os.path.join(PROGRAM_DIR, "mktd3/theories/term_to_obt.ML"))};
+    PolyML.use {sml_string(os.path.join(PROGRAM_DIR, "mktd3/theories/nbg_to_obt.ML"))};
+    val (written, problems) = NBGToObt.translate
+      {{ source = {sml_string(path)}, shown = {sml_string(shown)},
+        typesFile = {sml_string(os.path.join(PROGRAM_DIR, "mktd3/theories/mktd3_types.obt"))},
+        target = {sml_string(os.path.abspath(target))} }};
+    val _ = print ("OBT_WRITTEN=" ^ Int.toString written ^ "\\n");
+    val _ = List.app (fn (n, m) => print ("OBT_LEFT_OUT=" ^ String.toString (n ^ ": " ^ m) ^ "\\n")) problems;
+    """, timeout=110)
+    lines = out.splitlines()
+    written = [line.split("=", 1)[1] for line in lines if line.startswith("OBT_WRITTEN=")]
+    if rc != 0 or not written:
+        sys.stderr.write(f"[ERROR] '{source}' was not translated:\n{out[-3000:]}\n{err}\n")
+        return 1
+    left_out = [line.split("=", 1)[1] for line in lines if line.startswith("OBT_LEFT_OUT=")]
+    print(f"wrote {target}: {written[0]} theorems, {len(left_out)} left out")
+    for line in left_out:
+        print(f"  left out {line[:200]}")
+    blocks = obt_verdicts(os.path.abspath(target))
+    failed = [b for b in blocks or [] if b["problem"]]
+    if blocks is None or failed:
+        for b in failed:
+            print(f"  rejected {b['block']}: {b['problem']}")
+        print(f"[FAIL] {target} is rejected by the checker")
+        return 1
+    print(f"[PASS] the checker accepts {target}")
+    return 0
+
+
+def cmd_compile(
+    file_path: str,
+    stage: Optional[str] = None,
+    as_json: bool = False,
+    strict: bool = False,
+) -> int:
+    resolved = resolve_file_path(file_path)
+    if not resolved:
+        sys.stderr.write(f"[ERROR] File not found: {file_path}\n")
+        return 1
+    abs_path = resolved
+    if not abs_path.endswith(".mktd3") and stage is not None:
+        print("--stage applies to .mktd3 sources", file=sys.stderr)
+        return 2
+
+    if strict and not abs_path.endswith(".mktd3"):
+        print("--strict applies to .mktd3 sources", file=sys.stderr)
+        return 2
+
+    if abs_path.endswith(".mktd3"):
+        preamble = build_nbg_load_preamble()
+        stage_check = ""
+        if stage is not None:
+            required_stage = STAGES[stage]
+            stage_check = f"""
+            val _ = List.app (fn (th: CheckedTheorem) =>
+              if #theory th = {required_stage} then ()
+              else raise Fail (#name th ^ " declares " ^ theoryLevelToString (#theory th) ^
+                               ", requested {required_stage}")) declarations;
+            """
+        # [WHY] #8231: --strict also asks the MKTD2 question for each theorem the MKTD3 kernel
+        # accepted (NBGKernelBridge.strictDeclarations).
+        strict_snippet = """
+        val _ = List.app (fn (name, verdict) => print ("STRICT_ENTRY=" ^ name ^ "|" ^ verdict ^ "\\n"))
+                         (NBGKernelBridge.strictDeclarations declarations);
+        """ if strict else ""
+        sml_code = f"""
+        {preamble}
+        open NBGCompiler;
+        open NBGSurfaceCompiler;
+        val declarations = extractCheckedTheorems {sml_string(abs_path)};
+        {stage_check}
+        val _ = List.app (fn (th: CheckedTheorem) =>
+          if List.null (freeVarsType (#formula th)) then ()
+          else raise Fail ("Theorem statement contains free class variables: " ^ #name th)
+        ) declarations;
+        val _ = List.app (fn (name, result) =>
+          case result of NONE => ()
+            | SOME msg => raise Fail ("MKTD3 kernel rejected " ^ name ^ ": " ^ msg)
+        ) (NBGKernelBridge.elaborateDeclarations declarations);
+        val _ = print ("SURFACE_COMPILE_SUCCESS=" ^ Int.toString (List.length declarations) ^ "\\n");
+        val _ = List.app (fn ({{ name, theory, formula, proofSize, normalizedSize, ... }}: CheckedTheorem) =>
+          print ("VERIFIED_ENTRY=" ^ name ^ "|" ^ theoryLevelToString theory ^ "|" ^ Int.toString proofSize ^ "|" ^
+                 Int.toString normalizedSize ^ "|" ^ typeToString formula ^ "\\n")
+        ) declarations;
+        {strict_snippet}
+        """
+        rc, out, err = run_polyml(sml_code)
+        if rc != 0:
+            for line in out.splitlines():
+                if line.startswith("SURFACE_CLOSEDNESS_FAILURE="):
+                    sys.stderr.write(f"[COMPILE ERROR] {line.split('=', 1)[1]}\n")
+                    return 1
+                if line.startswith("SURFACE_COMPILE_FAILURE="):
+                    sys.stderr.write(f"[COMPILE ERROR] {line.split('=', 1)[1]}\n")
+                    return 1
+            sys.stderr.write(f"[COMPILE ERROR] Failed to compile '{file_path}':\n{out}\n{err}\n")
+            return 1
+
+        entries = []
+        for line in out.splitlines():
+            if line.startswith("VERIFIED_ENTRY="):
+                payload = line.split("=", 1)[1]
+                name, declared_stage, rsize, nsize, fm = payload.split("|", 4)
+                entries.append({
+                    "name": name,
+                    "declared_stage": declared_stage,
+                    "proof_size": int(rsize),
+                    "normalized_size": int(nsize),
+                    "formula": fm,
+                })
+        verdicts = dict(line.split("=", 1)[1].split("|", 1) for line in out.splitlines()
+                        if line.startswith("STRICT_ENTRY="))
+        if strict:
+            for e in entries:
+                e["mktd2"] = verdicts.get(e["name"], "unchecked")
+        not_strict = [e for e in entries if strict and not e["mktd2"].startswith("MKTD2")]
+        if as_json:
+            print(json.dumps({
+                "file": abs_path,
+                "status": "FAIL" if not_strict else "PASS",
+                "checker": "DependentTypeChecker" + (" + strict pass (MKTD2)" if strict else ""),
+                "count": len(entries),
+                "theorems": entries,
+            }, indent=2))
+            return 1 if not_strict else 0
+        if strict:
+            print(f"[{'FAIL' if not_strict else 'PASS'}] MKTD2 check of '{file_path}' "
+                  f"({len(entries) - len(not_strict)} of {len(entries)} theorems are MKTD2 theorems):")
+            for e in entries:
+                print(f"  {'ok' if e['mktd2'].startswith('MKTD2') else 'x '} {e['name']:<28} : {e['mktd2']}")
+            return 1 if not_strict else 0
+        print(f"[PASS] '{file_path}': the MKTD3 kernel accepts {count(len(entries), 'theorem')}")
+        for e in entries:
+            print(f"  {e['name']:<28} : {e['formula']}")
+        return 0
+
+    if abs_path.endswith(".obt"):
+        return check_obt(file_path, as_json)
+
+    if abs_path.endswith(".odl"):
+        return check_odl(abs_path, as_json)
+
+    if abs_path.endswith(".ML"):
+        rc, out, err = run_polyml(f'PolyML.use {sml_string(abs_path)};')
+        if rc != 0:
+            sys.stderr.write(f"[SML ERROR] Failed to run '{file_path}' in Poly/ML:\n{out}\n{err}\n")
+            return 1
+        if as_json:
+            print(json.dumps({"file": abs_path, "status": "PASS", "kind": "sml_execution"}, indent=2))
+        else:
+            print(f"[PASS] '{file_path}' ran to its end in Poly/ML; what that shows depends on the file")
+        return 0
+
+    sys.stderr.write(f"[ERROR] Unsupported file extension for '{file_path}' (expected .mktd3, .obt, .odl, or .ML)\n")
+    return 1
+
+
+def argument_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="obelisk", description="Commands on one source file.")
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    def check_options(p):
+        p.add_argument("--stage", choices=sorted(STAGES), help="require this theory of every theorem of a .mktd3 file")
+        p.add_argument("--strict", action="store_true", help="also check each theorem of a .mktd3 file against the rules of MKTD2")
+        p.add_argument("--json", action="store_true", help="print JSON")
+
+    p = sub.add_parser("check", help="check a .obt, .mktd3 or .odl file, or run a .ML file")
+    p.add_argument("target")
+    check_options(p)
+
+    p = sub.add_parser("compile", help="check a file; an ODL file, or -o with a .obt file, also gives a program")
+    p.add_argument("target")
+    p.add_argument("entry", nargs="?", help="ODL definition to compile; without it the whole module")
+    p.add_argument("--entry", dest="named_entry", help="the same")
+    p.add_argument("-o", "--output", help="ODL: a source file (.sml, .ML, .cml) or, with an entry, an executable; .obt: the executable that runs main")
+    p.add_argument("--target", dest="language", choices=["sml", "cakeml"], default="sml", help="language generated from ODL")
+    check_options(p)
+
+    p = sub.add_parser("run", help="run main of a .obt file in the terminal")
+    p.add_argument("target")
+    sub.add_parser("view", help="show a .obt file with colours, in the terminal or as an HTML page")
+    p = sub.add_parser("obt", help="write a .mktd3 file as a .obt file, and check it")
+    p.add_argument("source", metavar="FILE.mktd3")
+    p.add_argument("-o", "--output", required=True, metavar="FILE.obt")
+
+    p = sub.add_parser("inspect", help="show the type and the checked normal form of an ODL declaration")
+    p.add_argument("target")
+    p.add_argument("entry")
+    p = sub.add_parser("interpret", help="compute a numeric ODL declaration")
+    p.add_argument("target")
+    p.add_argument("entry")
+    p.add_argument("arguments", nargs="*", help="natural numbers in decimal")
+    p = sub.add_parser("extract", help="write a checked .obt file, or a numeric ODL declaration, as Standard ML")
+    p.add_argument("target")
+    p.add_argument("entry", nargs="?", help="ODL: the declaration; .obt: a closed term to compute")
+    p.add_argument("-o", "--output", help="default: standard output")
+    return parser
+
+
+def main(argv=None) -> int:
+    argv = sys.argv[1:] if argv is None else argv
+    # [WHY] The viewer reads its own options, so they are written once, in tools/view_obt.py.
+    if argv[:1] == ["view"]:
+        return subprocess.call([sys.executable, os.path.join(REPO_DIR, "tools", "view_obt.py")] + argv[1:])
+    parser = argument_parser()
+    args = parser.parse_args(argv)
+    if args.command == "run":
+        return cmd_run_obt(args.target)
+    if args.command == "obt":
+        return cmd_obt(args.source, args.output)
+    if args.command == "check":
+        return cmd_compile(args.target, stage=args.stage, as_json=args.json, strict=args.strict)
+    if args.command == "extract" and args.target.endswith(".obt"):
+        return cmd_extract_obt(args.target, args.entry, args.output)
+    if args.command in ("inspect", "interpret", "extract"):
+        if args.entry is None:
+            parser.error("an ODL entry name is required")
+        return cmd_odl_entry(args.target, args.entry, args.command, getattr(args, "arguments", ()), getattr(args, "output", None))
+    if args.entry is not None and args.named_entry is not None:
+        parser.error("supply the entry name only once, either as ENTRY or with --entry")
+    entry = args.entry if args.entry is not None else args.named_entry
+    # `check FILE.odl` and --json report the declarations; `compile` generates code.
+    if args.target.endswith(".odl") and not args.json:
+        if args.stage or args.strict:
+            parser.error("--stage and --strict do not apply to ODL")
+        return cmd_odl_compile(args.target, entry, args.language, args.output)
+    if args.target.endswith(".obt") and args.output is not None:
+        if entry is not None or args.stage or args.strict or args.json:
+            parser.error("a theory file is compiled with -o only; its entry is main")
+        return cmd_compile_obt(args.target, args.output)
+    if entry is not None or args.output is not None:
+        parser.error("an entry name applies only to ODL sources, and -o to ODL and .obt sources")
+    return cmd_compile(args.target, stage=args.stage, as_json=args.json, strict=args.strict)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

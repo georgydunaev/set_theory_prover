@@ -6,7 +6,11 @@ Architected by Gemini 4 Argon; Implemented by Gemini 3.8 Flash (TKT-630).
 
 import os
 import subprocess
+import sys
 import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from nbg_kernel_check import kernel_verdicts  # noqa: E402
 
 REPO_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 PROGRAM_DIR = os.path.join(REPO_DIR, "program")
@@ -54,6 +58,10 @@ class TestNBGQuatExt(unittest.TestCase):
         )
         self.assertEqual(res.returncode, 0, f"Poly/ML failed:\n{res.stdout}\n{res.stderr}")
         self.assertIn("NBG_QUAT_EXT_VERIFIED_OK", res.stdout)
+
+    def test_the_kernel_checks_an_instance_of_a_quoted_schema(self):
+        instance = 'ETLam ("A", ClassSort, #1 (NBGQuatStage3.instantiateSeparationRussellProof NBGQuatStage3.Fau (FVar "A")))'
+        self.assertEqual(kernel_verdicts("StageIII_MetaQuotation", [instance]), {instance: None})
 
 
 if __name__ == "__main__":

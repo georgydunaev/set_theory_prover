@@ -64,7 +64,7 @@ class TestObtRun(unittest.TestCase):
     @unittest.skipUnless(shutil.which("gcc") and shutil.which("polyc"), "polyc links with gcc")
     def test_executable(self):
         def compile_to(target, output):
-            return subprocess.run([sys.executable, os.path.join(REPO_DIR, "obelisk_cli.py"), "compile", target, "-o", output],
+            return subprocess.run([sys.executable, os.path.join(REPO_DIR, "tools", "file_commands.py"), "compile", target, "-o", output],
                                   capture_output=True, text=True, timeout=110)
         examples = os.path.join(REPO_DIR, "examples", "obt")
         with tempfile.TemporaryDirectory() as tmp:

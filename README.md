@@ -88,42 +88,19 @@ Both commands that execute the program print `13`. A theory file with a function
 `./obelisk compile examples/obt/calculator.obt -o ./calculator`. The [extraction walkthrough](docs/reference/bootstrap/BOOTSTRAP.md)
 also shows how to export the standalone Standard ML source.
 
-### Command-line proof checking
+### Check one file
+
+`./obelisk` works on one source file: `check`, `compile`, `run`, `extract`, `view`, `obt`, and for ODL
+`inspect` and `interpret` (`./obelisk --help`).
 
 ```bash
-./obelisk theorem proofEqSym --normalize --json
-./obelisk compile program/mktd3/examples/verified_proofs_of.mktd3 --json
-./obelisk theorem thm_a01 --json
+./obelisk check program/mktd3/examples/verified_proofs_of.mktd3 --json
 ```
 
-`check` and `verify` require the exact theorem name. `theorem` also accepts
-abbreviations for indexed NBG theorems and reports the resolved name. For
-MKTD3 records, JSON output includes the checked formula and the library's
-classification as derived, definitional or axiomatic. With `--normalize`, the
-checker also checks the normalized proof against the original statement.
-For an NBG file, each theorem follows the stage declared in the file. Passing
-`--stage` requires every theorem to use that stage. The JSON report includes
-each theorem's declared stage.
-
-The CLI elaborates `.mktd3` proofs through `NBGKernelBridge` and checks their
-declared statements with `DependentTypeChecker`, using the same elaborator as
-the higher-order assistant. Formula aliases and earlier lemmas are resolved
-before checking. A successful front-end inference alone does not produce a
-CLI pass. Theorem normalization and quotation schemas also reach the kernel;
-quotation parameters are universally closed for that check.
-
-Foundation and the five regularity proofs, including `proofNoSelfMembership`,
-elaborate from the existing class-induction postulate and classical
-double-negation elimination, with no additional axiom.
-
-The CLI index also includes candidates that the shared elaborator does not
-yet support. For example, `proofOrdinalTrichotomy` refers to an unavailable
-kernel axiom, and `examples/nbg_verified_programs.mktd3` contains an undeclared
-`if_dep` symbol. These requests fail with a diagnostic; their index
-presence is not evidence of a kernel check. `status --json` reports
-`theorems_indexed`, not a count of certified theorems. Checking a raw `.ML`
-file runs that SML program; it does not by itself establish any mathematical
-theorem.
+A `.mktd3` proof is translated by `NBGKernelBridge`, and `DependentTypeChecker` checks it against its declared
+statement. Each theorem follows the theory declared in the file; `--stage` requires one theory of all of them.
+A `.obt` file is checked by the rules it declares or uses. A `.ML` file is only run: that establishes no
+theorem by itself.
 
 For compilation checks and a portable combined source file:
 

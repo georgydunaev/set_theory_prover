@@ -11,7 +11,7 @@ thm_dunaev_pair_fst_snd_eq (relations.mktd3)
 
 thm_small_identity_by_large (round_trips.mktd3)
   same statement as thm_small_identity (round_trips.mktd3); its proof goes through LargeType 0, an
-  example of cumulativity. Named in obelisk_cli.py (help text of a command).
+  example of cumulativity.
 
 thm_dunaev_pr1_derived (dunaev_pairs.mktd3)
   same statement as thm_dunaev_pair_fst_beta (membership.mktd3). Named in
@@ -34,8 +34,8 @@ thm_union_distrib_inter (relations.mktd3)
 The generated list of all such groups: docs/generated/MKTD3_PROOF_REPETITIONS.txt, last section.
 
 Proofs of the NBG front end (program/mktd3/nbg/nbg_*.ML) that state a fact of the .mktd3 library, kept
-(operator, #8449): NBGCompiler proofs cannot cite .mktd3 theorems, and other NBG proofs, tests and the
-examples of obelisk_cli.py use them. Generated list: docs/generated/MKTD3_FACT_SOURCES.txt.
+(operator, #8449): NBGCompiler proofs cannot cite .mktd3 theorems, and other NBG proofs and tests
+use them. Generated list: docs/generated/MKTD3_FACT_SOURCES.txt.
 
 proofDOPairProjections (nbg_compiler.ML): thm_dunaev_tagged_pair_proj (membership.mktd3).
 proofOmegaIsSet, proofZeroInOmega, proofOmegaSuccClosed (nbg_ordinal_properties.ML): axm_omega_set

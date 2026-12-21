@@ -9,7 +9,11 @@ theorems connecting single-valuedness, injectivity, and relational inversion.
 
 import os
 import subprocess
+import sys
 import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from nbg_kernel_check import kernel_verdicts  # noqa: E402
 
 REPO_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 PROGRAM_DIR = os.path.join(REPO_DIR, "program")
@@ -74,44 +78,22 @@ class TestNBGRelationalAlgebra(unittest.TestCase):
         self.assertEqual(res.returncode, 0, f"Poly/ML failed:\n{res.stdout}\n{res.stderr}")
         self.assertIn("NBG_RELATIONAL_ALGEBRA_VERIFIED_OK", res.stdout)
 
-    def test_obelisk_cli_verification(self):
-        theorems_to_verify = [
-            "proofConverseIntro",
-            "proofConversePairElim",
-            "proofRestrictPairIntro",
-            "proofRestrictPairElim",
-            "proofRestrictDomain",
-            "proofImageIntro",
-            "proofImageElim",
-            "proofCompPairIntro",
-            "proofCompPairElim",
-            "proofConverseInvolutiveElim",
-            "proofInjectiveToSingleValuedInv",
-            "proofCompConverseFromInverses",
-        ]
-        for thm in theorems_to_verify:
-            res = subprocess.run(
-                ["python3", os.path.join(REPO_DIR, "obelisk_cli.py"), "verify", thm],
-                capture_output=True,
-                text=True,
-                timeout=100,
-                cwd=REPO_DIR,
-            )
-            self.assertEqual(res.returncode, 0, f"CLI verification failed for {thm}:\n{res.stdout}\n{res.stderr}")
-            self.assertIn("subject reduction: PASS", res.stdout)
-
-    def test_obelisk_cli_index_listing(self):
-        res = subprocess.run(
-            ["python3", os.path.join(REPO_DIR, "obelisk_cli.py"), "list"],
-            capture_output=True,
-            text=True,
-            timeout=100,
-            cwd=REPO_DIR,
-        )
-        self.assertEqual(res.returncode, 0, f"CLI list failed:\n{res.stdout}\n{res.stderr}")
-        self.assertIn("proofConverseIntro", res.stdout)
-        self.assertIn("proofInjectiveToSingleValuedInv", res.stdout)
-        self.assertIn("proofCompConverseFromInverses", res.stdout)
+    def test_the_kernel_checks_each_proof(self):
+        verdicts = kernel_verdicts("MK_Impredicative", [
+            "NBGRelationalAlgebra.proofConverseIntro",
+            "NBGRelationalAlgebra.proofConversePairElim",
+            "NBGRelationalAlgebra.proofRestrictPairIntro",
+            "NBGRelationalAlgebra.proofRestrictPairElim",
+            "NBGRelationalAlgebra.proofRestrictDomain",
+            "NBGRelationalAlgebra.proofImageIntro",
+            "NBGRelationalAlgebra.proofImageElim",
+            "NBGRelationalAlgebra.proofCompPairIntro",
+            "NBGRelationalAlgebra.proofCompPairElim",
+            "NBGRelationalAlgebra.proofConverseInvolutiveElim",
+            "NBGRelationalAlgebra.proofInjectiveToSingleValuedInv",
+            "NBGRelationalAlgebra.proofCompConverseFromInverses",
+        ])
+        self.assertEqual({proof: v for proof, v in verdicts.items() if v}, {})
 
 
 if __name__ == "__main__":

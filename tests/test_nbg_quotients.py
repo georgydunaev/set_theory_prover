@@ -10,7 +10,11 @@ Theorem for class maps over quotients with Dunaev Tagged Ordered Pairs.
 
 import os
 import subprocess
+import sys
 import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from nbg_kernel_check import kernel_verdicts  # noqa: E402
 
 REPO_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 PROGRAM_DIR = os.path.join(REPO_DIR, "program")
@@ -90,60 +94,33 @@ class TestNBGQuotients(unittest.TestCase):
         self.assertEqual(res.returncode, 0, f"Poly/ML failed:\n{res.stdout}\n{res.stderr}")
         self.assertIn("NBG_QUOTIENTS_VERIFIED_OK", res.stdout)
 
-    def test_obelisk_cli_verification(self):
-        theorems_to_verify = [
-            "proofEquivRelEndpoints",
-            "proofEquivRefl",
-            "proofEquivSym",
-            "proofEquivTrans",
-            "proofEquivClassMemberIntro",
-            "proofEquivClassMemberElim",
-            "proofEquivClassSelfMember",
-            "proofEquivToClassEq",
-            "proofClassEqToEquiv",
-            "proofDisjointOrEqualWitness",
-            "proofCanonProjPairIntro",
-            "proofCanonProjPairElim",
-            "proofCanonProjSingleValued",
-            "proofCanonProjIsClassMap",
-            "proofCanonProjIsClassSurj",
-            "proofInducedMapPairIntro",
-            "proofInducedMapPairElim",
-            "proofInducedMapSingleValued",
-            "proofInducedMapTotal",
-            "proofInducedMapIsClassMap",
-            "proofInducedMapFactorizationIntro",
-            "proofInducedMapFactorizationElim",
-        ]
-        for thm in theorems_to_verify:
-            res = subprocess.run(
-                ["python3", os.path.join(REPO_DIR, "obelisk_cli.py"), "verify", thm],
-                capture_output=True,
-                text=True,
-                timeout=100,
-                cwd=REPO_DIR,
-            )
-            # [WHY] #8189 (2026-12-05): the three class-map proofs, once rejected with a type
-            # mismatch, now check with explicit sethood hypotheses; every listed proof must verify.
-            self.assertEqual(res.returncode, 0, f"CLI verification failed for {thm}:\n{res.stdout}\n{res.stderr}")
-            self.assertIn("subject reduction: PASS", res.stdout)
-
-    def test_obelisk_cli_index_listing(self):
-        res = subprocess.run(
-            ["python3", os.path.join(REPO_DIR, "obelisk_cli.py"), "list"],
-            capture_output=True,
-            text=True,
-            timeout=100,
-            cwd=REPO_DIR,
-        )
-        self.assertEqual(res.returncode, 0, f"CLI list failed:\n{res.stdout}\n{res.stderr}")
-        self.assertIn("proofEquivToClassEq", res.stdout)
-        self.assertIn("proofClassEqToEquiv", res.stdout)
-        self.assertIn("proofDisjointOrEqualWitness", res.stdout)
-        self.assertIn("proofCanonProjIsClassMap", res.stdout)
-        self.assertIn("proofCanonProjIsClassSurj", res.stdout)
-        self.assertIn("proofInducedMapIsClassMap", res.stdout)
-        self.assertIn("proofInducedMapFactorizationIntro", res.stdout)
+    def test_the_kernel_checks_each_proof(self):
+        verdicts = kernel_verdicts("MK_Impredicative", [
+            "NBGQuotients.proofEquivRelEndpoints",
+            "NBGQuotients.proofEquivRefl",
+            "NBGQuotients.proofEquivSym",
+            "NBGQuotients.proofEquivTrans",
+            "NBGQuotients.proofEquivClassMemberIntro",
+            "NBGQuotients.proofEquivClassMemberElim",
+            "NBGQuotients.proofEquivClassSelfMember",
+            "NBGQuotients.proofEquivToClassEq",
+            "NBGQuotients.proofClassEqToEquiv",
+            "NBGQuotients.proofDisjointOrEqualWitness",
+            "NBGQuotients.proofCanonProjPairIntro",
+            "NBGQuotients.proofCanonProjPairElim",
+            "NBGQuotients.proofCanonProjSingleValued",
+            "NBGQuotients.proofCanonProjIsClassMap",
+            "NBGQuotients.proofCanonProjIsClassSurj",
+            "NBGQuotients.proofInducedMapPairIntro",
+            "NBGQuotients.proofInducedMapPairElim",
+            "NBGQuotients.proofInducedMapSingleValued",
+            "NBGQuotients.proofInducedMapTotal",
+            "NBGQuotients.proofInducedMapIsClassMap",
+            "NBGQuotients.proofInducedMapFactorizationIntro",
+            "NBGQuotients.proofInducedMapFactorizationElim",
+        ])
+        # [WHY] #8189: the three class-map proofs, once rejected with a type mismatch, have explicit sethood hypotheses.
+        self.assertEqual({proof: v for proof, v in verdicts.items() if v}, {})
 
 
 if __name__ == "__main__":

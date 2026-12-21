@@ -14,7 +14,8 @@ REPO_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(REPO_DIR, "tools"))
 import view_obt  # noqa: E402
 sys.path.insert(0, REPO_DIR)
-import obelisk_cli  # noqa: E402
+from tools import polyml  # noqa: E402
+from tools.sml_utils import sml_string  # noqa: E402
 
 TYPES = os.path.join(REPO_DIR, "program", "obt", "types.obt")
 
@@ -138,7 +139,7 @@ def check(text):
         path = os.path.join(work, "t.obt")
         with open(path, "w", encoding="ascii") as f:
             f.write(text)
-        proc = subprocess.run([sys.executable, os.path.join(REPO_DIR, "obelisk_cli.py"), "compile", path, "--json"],
+        proc = subprocess.run([sys.executable, os.path.join(REPO_DIR, "tools", "file_commands.py"), "compile", path, "--json"],
                               text=True, capture_output=True, timeout=60)
     return proc.returncode, json.loads(proc.stdout)["blocks"]
 
@@ -577,8 +578,8 @@ class TestKernelTerms(unittest.TestCase):
     """mktd3_types.obt and term_to_obt.ML: what the kernel types, the rules of the file type in the same way."""
 
     def test_every_type_former(self):
-        path = lambda *parts: obelisk_cli.sml_string(os.path.join(REPO_DIR, *parts))
-        _, out, err = obelisk_cli.run_polyml(f"""{obelisk_cli.build_nbg_load_preamble()}
+        path = lambda *parts: sml_string(os.path.join(REPO_DIR, *parts))
+        _, out, err = polyml.run_polyml(f"""{polyml.build_nbg_load_preamble()}
             PolyML.use {path("program", "mktd3", "theories", "term_to_obt.ML")};
             PolyML.use {path("tests", "obt_kernel_terms.ML")};""", timeout=110)
         written = [t.split("\nval ")[0] for t in out.split("@@")[1:]]
@@ -679,7 +680,7 @@ class TestViewer(unittest.TestCase):
                 self.assertIn(":= " + one_line(proof) + " ;", one_line(source))
 
     def test_command(self):
-        run = [sys.executable, os.path.join(REPO_DIR, "obelisk_cli.py"), "view"]
+        run = [sys.executable, os.path.join(REPO_DIR, "tools", "file_commands.py"), "view"]
         with tempfile.TemporaryDirectory() as work:
             target = os.path.join(work, "page.html")
             for arguments in ([TYPES, "--html", target], ["--html", target, TYPES]):

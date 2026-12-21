@@ -77,8 +77,8 @@ class Files:
             digest.update(len(part).to_bytes(8, "big") + part)
         return digest.hexdigest()
 
-    def assumed(self, path):
-        """What each file that `path` uses assumes: the number of its rules and the names of its axioms.
+    def rules_of_used(self, path):
+        """For each file that `path` uses: the number of its rules and the names of its axioms.
         The files were checked before."""
         found = []
         for used in self.closure(path)[:-1]:

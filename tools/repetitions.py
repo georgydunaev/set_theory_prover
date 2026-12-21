@@ -25,7 +25,8 @@ import sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, REPO)
-import obelisk_cli as cli  # noqa: E402
+from tools import polyml  # noqa: E402
+from tools.sml_utils import sml_string  # noqa: E402
 
 NBG_MODULES = [
     "shared/libs/unicodedefs.ML",
@@ -46,8 +47,8 @@ THEORIES_OBT = os.path.join(REPO, "build", "MKTD3_THEORIES.obt")
 
 
 def run(modules, call, report, about):
-    uses = "\n".join(f"PolyML.use {cli.sml_string(os.path.join(cli.PROGRAM_DIR, m))};" for m in modules)
-    rc, out, err = cli.run_polyml(f"""
+    uses = "\n".join(f"PolyML.use {sml_string(os.path.join(polyml.PROGRAM_DIR, m))};" for m in modules)
+    rc, out, err = polyml.run_polyml(f"""
     {uses}
     val _ = List.app (fn l => print ("REPETITION_LINE=" ^ l ^ "\\n")) ({call});
     """, timeout=120)
@@ -65,11 +66,11 @@ def write(rc, out, err, report, about):
 
 
 def nbg():
-    library = os.path.join(cli.PROGRAM_DIR, "mktd3", "theories", "library.mktd3")
-    run(NBG_MODULES, f"NbgRepetitions.report {cli.sml_string(library)}",
+    library = os.path.join(polyml.PROGRAM_DIR, "mktd3", "theories", "library.mktd3")
+    run(NBG_MODULES, f"NbgRepetitions.report {sml_string(library)}",
         os.path.join(REPO, "docs", "generated", "MKTD3_REPETITIONS.txt"),
         "The repeated patterns of program/mktd3/theories/*.mktd3 (decision mktd3/no-repetition).")
-    run(NBG_MODULES, f"NbgRepetitions.proofReport {cli.sml_string(library)}",
+    run(NBG_MODULES, f"NbgRepetitions.proofReport {sml_string(library)}",
         os.path.join(REPO, "docs", "generated", "MKTD3_PROOF_REPETITIONS.txt"),
         "The repeated proof fragments of program/mktd3/theories/*.mktd3 (#8450).")
 
@@ -79,8 +80,8 @@ def obt(path):
     shown = os.path.relpath(path, REPO)
     stem = os.path.splitext(os.path.basename(path))[0].upper()
     run(OBT_MODULES,
-        f"let val i = TextIO.openIn {cli.sml_string(path)} val t = TextIO.inputAll i before TextIO.closeIn i "
-        f"in ObtRepetitions.report {cli.sml_string(os.path.basename(path))} t end",
+        f"let val i = TextIO.openIn {sml_string(path)} val t = TextIO.inputAll i before TextIO.closeIn i "
+        f"in ObtRepetitions.report {sml_string(os.path.basename(path))} t end",
         os.path.join(REPO, "docs", "generated", f"{stem}_OBT_REPETITIONS.txt"),
         f"The repeated patterns of the theory file {shown} (decision mktd3/no-repetition).")
 
@@ -91,17 +92,17 @@ def mktd1():
     state = subprocess.run(["bash", os.path.join(REPO, "tools", "heap_debug.sh"), "status"],
                            capture_output=True, text=True).stdout.strip()
     if state.startswith("current: "):
-        load = ["--eval", f"val () = PolyML.SaveState.loadState {cli.sml_string(state.split(': ', 1)[1])};"]
+        load = ["--eval", f"val () = PolyML.SaveState.loadState {sml_string(state.split(': ', 1)[1])};"]
     else:
         load = ["--eval", 'val () = (use "shared/html/html_common.ML"; use "mktd1/main/newchecker.ML");']
-    uses = " ".join(f"PolyML.use {cli.sml_string(m)};" for m in MKTD1_MODULES)
+    uses = " ".join(f"PolyML.use {sml_string(m)};" for m in MKTD1_MODULES)
     proc = subprocess.run(
-        [cli.find_poly_binary(), "-q", "--maxheap", "3300"] + load +
+        [polyml.find_poly_binary(), "-q", "--maxheap", "3300"] + load +
         ["--eval", f"val () = ({uses} ());",
          "--eval", f"""val () = (List.app (fn l => print ("REPETITION_LINE=" ^ l ^ "\\n"))
                          (Mktd1ProofRepetitions.report ()); OS.Process.exit OS.Process.success)
                    handle e => (print ("failed: " ^ exnMessage e ^ "\\n"); OS.Process.exit OS.Process.failure);"""],
-        cwd=cli.PROGRAM_DIR, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=1800)
+        cwd=polyml.PROGRAM_DIR, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=1800)
     write(proc.returncode, proc.stdout, proc.stderr,
           os.path.join(REPO, "docs", "generated", "MKTD1_PROOF_REPETITIONS.txt"),
           "The repeated proof fragments of the named theorems of the MKTD1 library (#8450).")
@@ -109,7 +110,7 @@ def mktd1():
 
 def sources():
     import re
-    folder = os.path.join(cli.PROGRAM_DIR, "mktd3", "nbg")
+    folder = os.path.join(polyml.PROGRAM_DIR, "mktd3", "nbg")
     rows, seen = [], set()
     for name in sorted(os.listdir(folder)):
         if name.startswith("nbg_") and name.endswith(".ML"):
@@ -119,13 +120,13 @@ def sources():
                 if value not in seen:      # a value that another library opens is listed once
                     seen.add(value)
                     rows.append(f'("{name}", "{value}", fn () => {structure.group(1)}.{value})')
-    library = os.path.join(cli.PROGRAM_DIR, "mktd3", "theories", "library.mktd3")
-    uses = "\n".join(f"PolyML.use {cli.sml_string(os.path.join(cli.PROGRAM_DIR, m))};" for m in SOURCES_MODULES)
-    rc, out, err = cli.run_polyml(f"""
-    {cli.build_nbg_load_preamble()}
+    library = os.path.join(polyml.PROGRAM_DIR, "mktd3", "theories", "library.mktd3")
+    uses = "\n".join(f"PolyML.use {sml_string(os.path.join(polyml.PROGRAM_DIR, m))};" for m in SOURCES_MODULES)
+    rc, out, err = polyml.run_polyml(f"""
+    {polyml.build_nbg_load_preamble()}
     {uses}
     val _ = List.app (fn l => print ("REPETITION_LINE=" ^ l ^ "\\n"))
-              (FactSources.report {cli.sml_string(library)} [{", ".join(rows)}]);
+              (FactSources.report {sml_string(library)} [{", ".join(rows)}]);
     """, timeout=300)
     write(rc, out, err, os.path.join(REPO, "docs", "generated", "MKTD3_FACT_SOURCES.txt"),
           "The facts that MKTD3 proves outside program/mktd3/theories/*.mktd3, with their counterparts there (#8449).")

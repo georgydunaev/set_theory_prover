@@ -39,7 +39,7 @@ for line in sys.stdin:
 if [ "${1:-}" != --no-run ]; then
   capture mktd3_pass ./obelisk compile examples/tutorial/mktd3_first_steps.mktd3
   capture mktd2_pass ./obelisk compile --strict examples/tutorial/mktd3_first_steps.mktd3
-  capture mktd2_records ./obelisk strict thm_natws_induction thm_d01 thm_natw_induction thm_small_identity_by_large
+  capture mktd2_records grep -E "thm_(natws_induction|d01|natw_induction|small_identity_by_large):" docs/generated/MKTD2_STRICT_REPORT.txt
   capture mktd3_fail ./obelisk compile examples/tutorial/mktd3_wrong_proof.mktd3
   capture obt_pass ./obelisk compile examples/tutorial/obt_first_steps.obt
   capture obt_fail ./obelisk compile examples/tutorial/obt_wrong_proof.obt
