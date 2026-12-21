@@ -4,8 +4,8 @@ The short version is GOALS.txt; the numbering is the same. For each goal this fi
 means, where the project stands, what comes next, how to tell that the goal is achieved, and
 which tickets carry the work. It gives no counts: numbers come only from the generated reports
 (generated/theory_db.json, generated/MKTD3_library.json, docs/generated/MKTD3_AXIOM_FOOTPRINT.txt). Terms are
-defined in FACTBOOK.md; the extensions are listed in docs/reference/extensions.txt. Written 2026-11-30;
-update it when a goal is reached or changed.
+defined in FACTBOOK.md; the extensions are listed in docs/reference/extensions.txt.
+Update it when a goal is reached or changed.
 
 How "achieved" is decided. A goal counts as achieved only when its checks have been run and the
 result is recorded in a commit message or a ticket. Three kinds of check are used:
@@ -18,8 +18,8 @@ has actually been proved: with its assumptions, and relative to the theory it wa
 
 1. THE CORE, IMPLEMENTED CORRECTLY (THE MINIMAL PROGRAMME)
 
-Meaning. The core is Morse-Kelley class theory with Tarski's axiom of universes, in classical
-first-order logic. Its axioms are written down exactly once, both formal systems implement them,
+Meaning. The core is Morse-Kelley class theory with global choice and Tarski's axiom of universes,
+in classical first-order logic. Its axioms are written down exactly once, both formal systems implement them,
 and for every theorem it is visible which principles beyond the core its proof uses. The core
 includes its definition mechanisms: checked definitions, let and substitution (by docs/decided/decisions.txt, mktd1/core).
 
@@ -108,7 +108,8 @@ How to tell it is achieved.
     and axiom, read by a second reader (#8333, #8334).
   - The evidence register (#8125) has a row for every kernel rule and every extension, naming
     its evidence or saying "none yet", and no page claims more than the register shows.
-  - Every commit that touches program/ has a passing gate, every site export has a
+  - Every commit on main that changes a kernel or a theorem passed the check of the changed
+    theorems (tools/check_selected.sh), the gate passes on main, every site export has a
     build/KERNEL_PASS.json naming its commit, and every reported contradiction is a gate test
     that the kernel refuses.
   - Each Lean 4 check names what it models, what it proves, and how the model was compared with
@@ -289,13 +290,14 @@ docs/reference/plain_words.txt.
   a controlled English for the plain-words rows that the parser reads back into the entry's
   formula.
 
-Tickets: #8097, #8107, #8122 (a design note first; nothing is built yet).
+Tickets: #8097, #8107, #8480 (the .mktd1 input format).
 
 
 9. A PATH TOWARDS THE PROGRAMMING LANGUAGE (AIM B)
 
-Meaning. The language is a long-term aim, and no work on it is active. What is done now is to keep
-the code in the part of Standard ML that CakeML accepts, and to record where Standard ML forces
+Meaning. The language is a long-term aim. The active part is self-hosting: the checker of theory files,
+written as a theory file (docs/want/SELF_HOSTING_PLAN.md). Beside it, the project keeps
+the code in the part of Standard ML that CakeML accepts, and records where Standard ML forces
 awkward code: only parametric polymorphism, so sorts become functors and naming schemata
 (FACTBOOK section 9); no reflection, so symbol tables are written by hand.
 
@@ -306,7 +308,7 @@ How to tell it is achieved.
   - Long term: a written language design in which those examples need no workaround. Nothing may
     say that the language aim is reached before such a design exists and has been tried.
 
-Tickets: none yet; open one when CakeML is installed.
+Tickets: label self-hosting; #8455 (typed extraction, CakeML target).
 
 
 10. A SIMPLE CODE BASE
@@ -315,13 +317,13 @@ Meaning. Every file has one clear role (kernel, library, generator, tool, experi
 Generators read the libraries and never define mathematics. There is one implementation of each
 thing, one gate, and everything runs within the 4 GiB memory limit.
 
-Where we are (2026-12-05 review). tools/program_inventory.py and docs/generated/PROGRAM_FILES.md
-identify all 57 top-level program modules and their loaders. The foundations library
+Where we are. tools/program_inventory.py writes docs/generated/PROGRAM_FILES.md, the role and the
+loader of every program file. The foundations library
 loads mktd1/library/incompleteness.ML through CheckSelection.useIfNeeded.
 The symbol tables of the generators are already shared.
 
 How to tell it is achieved.
-  - PROJECT.dev.md has a table in which every program/*.ML file has a role and a loader (a gate
+  - docs/generated/PROGRAM_FILES.md gives every file in program/ a role and a loader (a gate
     step, the export, or a documented experiment); unused obsolete files are removed.
   - A selected theorem check provides local feedback. The standard gate runs the
     bootstrap and regression checks. Full validation also checks the entire MKTD1
@@ -341,9 +343,9 @@ DECISIONS WAITING FOR THE OPERATOR
 
 WHAT IS NOT A GOAL, AND WHY
 
-  - Self-hosting (the ODL bootstrap: lists, sums, trees, the ODL machine and the checker written
-    in ODL). The existing code is kept and tested, but no new features are added; it is not a
-    step towards goals 1 to 4 (docs/decided/decisions.txt, astra-2026-12-03).
+  - New features of the ODL bootstrap (lists, sums, trees, the ODL machine and the checker written
+    in ODL). The existing code is kept and tested. Self-hosting goes through theory files instead
+    (docs/decided/decisions.txt, mktd3/self-hosting).
   - Claims of absolute correctness or consistency: they cannot be established, and making them
     would cost the project its credibility.
   - Many theorems, or distant topics (forcing, determinacy, large cardinals), before goals 1 to 4:
@@ -358,8 +360,7 @@ WHAT IS NOT A GOAL, AND WHY
     actually run on the output.
   - New Python code for the project's own algorithms: Standard ML is preferred.
 
-CURRENT ASSESSMENT (2026-12-05)
+REQUIREMENTS
 
-The sections above retain the goal structure and historical plans. Proposed
-release requirements are in docs/want/REQUIREMENTS.txt. A passing gate is implementation evidence, not
-completion of all goals or mathematical proof obligations.
+Proposed release requirements are in docs/want/REQUIREMENTS.txt. A passing gate is implementation
+evidence, not completion of all goals or mathematical proof obligations.

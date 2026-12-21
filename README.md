@@ -8,8 +8,9 @@ CakeML). The project website, generated from this repository, is
 
 The repository also contains **NBGT**, a minimalistic proof checker for the finite axiomatization of
 NBG class theory with Tarski's axiom (`program/nbgt/`). **BASE** (`program/base/`) is a minimal
-checker for Morse-Kelley class theory with Tarski's axiom: 14 axioms with metavariables, 4 rules, no
-axiom schema. The proof assistants are, in order, NBGT, MKTD1, MKTD2, MKTD3, BASE (`FACTBOOK.md` §1).
+checker for Morse-Kelley class theory with global choice and Tarski's axiom: single axioms with
+metavariables, no axiom schema. The proof assistants are, in order, NBGT, MKTD1, MKTD2, MKTD3, BASE; all but MKTD2, a part of
+MKTD3, have a kernel of their own (`FACTBOOK.md` §1).
 **ZFCT** is the set theory ZFC with Tarski's axiom; it has no kernel and is written down as a theory
 file (`program/obt/zfct.obt`). **ROCQ** and **LEAN** are the type theories of the proof assistants Rocq
 and Lean 4, written down in the same way (`program/obt/rocq.obt`, `program/obt/lean.obt`). **HoTT** is homotopy type
@@ -30,6 +31,8 @@ The systems use different judgments (see `FACTBOOK.md` §1):
   `program/mktd1/kernel/`.
 - **MKTD3**: a dependent type theory with propositions as types, made classical by postulates.
   Kernel: `program/mktd3/kernel/dependent_typechecker.ML` and `program/mktd3/kernel/dependent_eval.ML`.
+- **MKTD2**: the part of MKTD3 in which every type is a predicate on classes. It uses the MKTD3
+  kernel and a strict check (`program/mktd2/mktd2_classification.ML`).
 
 ## Tutorials
 
@@ -109,7 +112,7 @@ python3 tools/run_ml_safe.py --check-all --timeout 120
 ```
 
 The runner reports missing compilers, timeouts and incomplete loads as failures.
-It prefers the Poly/ML executable selected by `PATH`, falling back to legacy
+It prefers the Poly/ML executable selected by `PATH`, falling back to known
 workspace and system locations when necessary.
 The combined file embeds its surface example and checks it through the kernel;
 it also rejects failed selected arithmetic checks. These checks do not
@@ -153,10 +156,10 @@ use "../examples/guarded_definitions.ML";
 
 | Path | Contents |
 |---|---|
-| `program/` | the SML sources, one folder per system (`nbgt/`, `base/`, `mktd1/`, `mktd2/`, `mktd3/`), plus `shared/`, `bridge/`, `site/` (pages across systems) and `experiments/`; layout and which folder may load which: `program/README.md`; role of every file: `docs/generated/PROGRAM_FILES.md` |
+| `program/` | the SML sources, one folder per system (`nbgt/`, `base/`, `mktd1/`, `mktd2/`, `mktd3/`), plus `obt/` (theory files and their checker), `shared/`, `bridge/`, `site/` (pages across systems) and `experiments/`; layout and which folder may load which: `program/README.md`; role of every file: `docs/generated/PROGRAM_FILES.md` |
 | `tests/sml_slices/` | SML regression slices; `tests/*.py` are Python tests around the SML code |
 | `tools/` | `verify_kernels.sh`, `mktd3_axiom_footprint.ML` and helper scripts |
-| `docs/` | design documents (see below); `docs/want/plans/` numbered plans, `docs/bootstrap/` ODL bootstrap |
+| `docs/` | design documents (see below); `docs/want/plans/` numbered plans, `docs/reference/bootstrap/` ODL bootstrap |
 | `external/` | externally authored texts kept as received (books, opinions) |
 
 ## Documentation

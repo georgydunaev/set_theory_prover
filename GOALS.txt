@@ -3,7 +3,6 @@ GOALS OF set_theory_prover (OBELISK), IN GENERAL
 What this repository is for and what matters most, in plain words. Details, the present state,
 next steps and tickets for every goal are in GOALS_DETAILED.txt. Terms are explained in
 docs/reference/glossary.txt and defined in FACTBOOK.md; the extensions are listed in docs/reference/extensions.txt.
-Written 2026-11-30.
 
 
 THE SHARED AIM OF OBELISK
@@ -17,6 +16,10 @@ its own GOALS.txt; this file also holds the aim they share. The author's long-te
   B. a programming language built around the needs of formal reasoning (in the long run, a layer
      over the CakeML compiler);
   C. a reworked, but still classical, class-theoretic foundation of mathematics.
+
+The main aim of the proof assistant is self-metatheory: that its theory proves statements about its
+own metatheory. The systems must first be separate, their rules simple and the kernels reliable;
+goals 1 to 4 below serve this.
 
 Behind all three: mathematical knowledge written so that both people and programs can use it.
 
@@ -32,6 +35,11 @@ project's own constructions and principles: formulas about formulas and derivati
 and antiquotation, coding of syntax, explicit substitution, types as predicates on classes,
 class-functions and families, the Dunaev pair, and others. docs/reference/extensions.txt lists and
 classifies them. Today none of them is justified in this sense; they are experimental.
+
+The other systems (defined in FACTBOOK.md section 1): NBGT and BASE are minimal checkers, of the
+finite axiomatization of NBG with Tarski's axiom and of the core; MKTD2 is the part of MKTD3 that can
+be modelled inside MKTD1; ZFCT, ROCQ, LEAN, HoTT and AnTT are theories given as theory files, without
+a kernel, and are not part of the minimal programme.
 
 The minimal programme comes first. No result of the core may depend on an extension, and every
 theorem shows whether its proof uses only the core.
@@ -60,8 +68,8 @@ what.
 THE GOALS OF THIS REPOSITORY, MOST IMPORTANT FIRST
 
 1. The core, implemented correctly (the minimal programme).
-   How to tell: the model article and FACTBOOK list the axioms of the core exactly, including a
-   decision on global choice; the core includes its definition mechanisms (checked definitions,
+   How to tell: the model article and FACTBOOK list the axioms of the core exactly, global
+   choice among them; the core includes its definition mechanisms (checked definitions,
    let and substitution), with one argument that they are conservative; every kernel axiom and
    rule is marked as core or as a principle beyond it; the generated report lists, for every
    theorem, the principles beyond the core that its proof uses; and the basic theorems of the
@@ -70,7 +78,8 @@ THE GOALS OF THIS REPOSITORY, MOST IMPORTANT FIRST
 2. Evidence that the kernels check correctly, with its limits stated.
    How to tell: a register lists, for every kernel rule and every extension, the evidence that
    exists (paper argument, Lean 4 check, test, independent re-check) or says "none yet"; every
-   paper argument has been read by a second reader; the kernel gate passes on every commit and
+   paper argument has been read by a second reader; a commit that changes a kernel or a theorem
+   reaches main only after the check of the changed theorems; the kernel gate passes on main and
    contains a test for every known way of deriving a contradiction; no text claims more than the
    register shows.
 
@@ -109,6 +118,8 @@ THE GOALS OF THIS REPOSITORY, MOST IMPORTANT FIRST
    project writes and checks a small new lemma using only the manual.
 
 9. A path towards the programming language (aim B).
+   The checker of theory files is written as a theory file and checks itself (self-hosting; decision
+   mktd3/self-hosting in docs/decided/decisions.txt, steps in docs/want/SELF_HOSTING_PLAN.md).
    How to tell: in the near term, the one-file bundle compiles with a real CakeML compiler (today
    only a linter checks it); in the long term, a written language design removes the recorded
    workarounds that Standard ML forces.
@@ -133,12 +144,12 @@ WHAT IS NOT A GOAL
 
 ORDER OF WORK NOW
 
-The kernel gate of goal 2 runs on every commit. Goals 1, 3 and 4 come next: they fix the core and
+Before a kernel or theorem change reaches main, the changed theorems are checked; the whole gate runs
+with the regeneration of the site, and what fails there is the next task or a ticket. Goals 1, 3 and 4 come next: they fix the core and
 change the kernels, so they come before more library work and before new extensions. Goal 6 is
 kept true after every step. Then goal 5 (one extension at a time), 7, 10, 8 and 9.
 
-CURRENT REQUIREMENTS REVIEW (2026-12-05)
+REQUIREMENTS
 
-See docs/want/REQUIREMENTS.txt for a proposed
-finite end state and measurable acceptance criteria. These do not declare the goals achieved or
-restart the paused self-hosting direction.
+docs/want/REQUIREMENTS.txt proposes a finite end state and measurable acceptance criteria. It does
+not declare the goals achieved.

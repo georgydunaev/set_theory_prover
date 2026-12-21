@@ -28,8 +28,9 @@ Milestone E2 — usable mathematical assistant: E1 plus R09 and an outside-reade
 exercise. This is the recommended product end state.
 Milestone E3 — justified extensions: selected extensions satisfy R05 jointly.
 There is no requirement to finish every conceivable extension.
-The programming-language aim is a separate long-term track; the self-hosting
-pause in decisions.txt remains in force. Maintenance of existing pilots continues.
+The programming-language aim, with self-hosting through theory files (decision
+mktd3/self-hosting), is a separate long-term track. The ODL pilots are maintained
+without new features.
 
 2. NOTIONS THAT MUST REMAIN SEPARATE
 

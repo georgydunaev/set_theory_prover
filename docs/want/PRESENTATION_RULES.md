@@ -3,8 +3,8 @@
 How Obelisk entities are displayed: on the site (`obeliskproofassistant.github.io/ZFCT/`, `NBGT/`, `MKTD1/`, `MKTD2/`, `MKTD3/`, `BASE/`, `ROCQ/`, `LEAN/`, `HoTT/`, `AnTT/`; data in `generated/`),
 in generated text files and in documentation. These rules are implemented by the SML generators
 in `program/` (`NBGT_html_generator.ML`, `BASE_html_generator.ML`, `ZFCT_html_generator.ML`, `ROCQ_html_generator.ML`, `LEAN_html_generator.ML`, `MKTD1_html_generator.ML`, `symbol_pages.ML`, `MKTD2_html_generator.ML`, `MKTD3_html_generator.ML`,
-`export_{ZFCT,NBGT,MKTD1,MKTD2,MKTD3,BASE,ROCQ,LEAN,HoTT,AnTT}.ML`). What the entities *are* is defined in `../FACTBOOK.md`; concrete notation
-is in `../NOTATION.txt`.
+`export_{ZFCT,NBGT,MKTD1,MKTD2,MKTD3,BASE,ROCQ,LEAN,HoTT,AnTT}.ML`). What the entities *are* is defined in `../../FACTBOOK.md`; concrete notation
+is in `../../NOTATION.txt`.
 
 ## System names
 

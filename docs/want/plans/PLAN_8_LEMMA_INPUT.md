@@ -1,23 +1,8 @@
 # PLAN 8: how a mathematician states and checks a lemma (design note, input side)
 
-GitLab #8122; aim A and goal 6 of `GOALS.txt`. Design only: nothing here is built yet. Written
-2026-12-05, after D1 (`PLAN_7_QUOTED_SEQUENT.md`); the axiom list (#8114) is still open and does
-not change the input side. For the operator's review.
-
-## What exists today
-
-- **Statements** are SML values (`Truth.Expression`) built with constructors (`Fora`, `Impl`,
-  `In`, `EIf`, ...). A reader must know the AST to state anything.
-- **Proofs** are SML programs in the forward style of `mktd1/library/seq_kit_base.ML`: `hyp`, `andI`,
-  `impI`, `allI`, `subI`, `eqI`, `use`, `cases`. Backward tactics exist (`mktd1/tactics/08_tactics.ML`: `ImplR_tac`, `ForaR_tac`, ...) but
-  no library proof uses them.
-- **Failures** are SML exceptions with kernel-internal text, e.g.
-  `IfDef: the member variable z must not occur free in phi, A or B` or `dest_iff`.
-- **A parser** for the ASCII notation exists: `program/mktd1/ansii_parser.ML` ("ANSII" is a historical
-  misspelling of ASCII; rename it in a commit of its own). It reads formulas and class terms with
-  whitespace-delimited ` in `, Class as the default type, and checks alpha-equivalence.
-- **MKTD3** has a front end for `.mktd3` files (`nbg_kernel_bridge.ML`, untrusted, both statement and
-  proof go through `DependentTypeChecker`); its priority is low (M7).
+Aim A and goal 8 of `GOALS.txt`. Points 1 and 2 are built for MKTD1 as the `.mktd1` format
+(`PLAN_12_MKTD1_SOURCE.md`, reader `program/mktd1/theories/mktd1_reader.ML`), which fixes the step
+words. Points 3 and 4 and the experiment are open.
 
 ## Proposal
 

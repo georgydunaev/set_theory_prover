@@ -16,7 +16,8 @@ rocq/ lean/    ROCQ and LEAN: site/ (their rules and theorems: obt/rocq.obt, obt
 hott/          HoTT: site/ (its rules, axiom and theorems: obt/hott.obt; no kernel)
 antt/          AnTT: site/ (its rules and theorems: obt/antt.obt; no kernel)
 mktd1/         MKTD1: kernel/ (trusted base) tactics/ library/ main/ site/ outline.txt
-mktd3/         MKTD3: kernel/ (trusted base) library/ nbg/ odl/ compiler/ site/ examples/ outline.txt
+mktd3/         MKTD3: kernel/ (trusted base) theories/ (the library) library/ (its reader) nbg/ odl/
+               compiler/ site/ examples/
 mktd2/         MKTD2: the classification of MKTD3 records (no kernel of its own), site/
 bridge/        the MKTD1-MKTD3 bridge, its demonstrations and the MKTD3 session with the bridge
 site/          exports that span systems: certificates, the SML bundle
@@ -33,7 +34,7 @@ A file may load files of its own folder and of the folders listed here, nothing 
 |---|---|
 | `shared/`, `obt/` | nothing (`obt/site/` uses `shared/`, which the generator loads before it) |
 | `nbgt/`, `base/`, `mktd1/` | `shared/` |
-| `zfct/`, `rocq/`, `lean/` | `shared/`, `obt/` |
+| `zfct/`, `rocq/`, `lean/`, `hott/`, `antt/` | `shared/`, `obt/` |
 | `mktd3/` | `shared/`, `mktd2/` (its pages label MKTD2 records) |
 | `mktd2/` | `shared/`, `mktd3/` |
 | `bridge/` | `shared/`, `mktd1/`, `mktd3/` |
@@ -42,7 +43,7 @@ A file may load files of its own folder and of the folders listed here, nothing 
 
 ## Where new code goes
 
-- A rule, axiom or judgement of a system: its `kernel/`. A theorem: its `library/`.
+- A rule, axiom or judgement of a system: its `kernel/`. A theorem: its `library/` (MKTD3: `theories/`).
 - Code that two systems need: `shared/` if it knows no system, otherwise `bridge/`.
 - A page of one system: its `site/`; a page across systems: `site/`.
 - A trusted base is exactly the `kernel/` folder (NBGT and BASE: `*_kernel.ML`).

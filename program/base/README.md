@@ -1,6 +1,6 @@
 # BASE
 
-MK with Tarski's axiom and metavariables; defined in `../../FACTBOOK.md` section 1.
+MK with global choice and Tarski's axiom, stated with metavariables; defined in `../../FACTBOOK.md` section 1.
 
 - Trusted base: `base_kernel.ML` (invariants in `base_kernel.ML.dev.md`).
 - Derived rules and theorems: the other `base_*.ML`; Rocq export: `base_rocq.ML`, `base_rules.v`;

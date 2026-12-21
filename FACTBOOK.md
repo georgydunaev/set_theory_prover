@@ -15,8 +15,9 @@ code (`git grep` it before writing it).
 
 ## 1. ZFCT, NBGT, MKTD1, MKTD2, MKTD3, BASE, ROCQ, LEAN, HoTT, AnTT
 
-**Five proof assistants**, NBGT, MKTD1, MKTD2, MKTD3, BASE, and five theories without a kernel of
-their own, ZFCT, ROCQ, LEAN, HoTT, AnTT. All ten are listed in the order of the heading (operator, 2026-12-17).
+**Five proof assistants with four kernels.** NBGT, MKTD1, MKTD3 and BASE have a kernel each. MKTD2 has
+none of its own: it is the part of MKTD3 that a strict check accepts. **Five theories given as theory
+files**, ZFCT, ROCQ, LEAN, HoTT, AnTT, have no kernel; the theory-file checker checks them by the rules they declare. All ten are listed in the order of the heading (operator, 2026-12-17).
 A `.mktd3` file names one of the first six.
 
 **NBGT** (operator, 2026-12-13) is a minimalistic implementation of the finite axiomatization of NBG
@@ -89,7 +90,7 @@ the classification). The system names are
 written once, `program/shared/libs/system_names.ML`.
 
 **MKTD1 and MKTD3** are the formal systems developed in Obelisk. Their shared **core** is Morse–Kelley class theory with
-Tarski's axiom of universes. To the core the project adds **extensions**: definitions, eliminable
+global choice and Tarski's axiom of universes. To the core the project adds **extensions**: definitions, eliminable
 notation and new principles of its own, listed and classified in `docs/reference/extensions.txt` (the
 Dunaev pair, section 7, is one of them). The letters recall Morse, Kelley, Tarski and Dunaev.
 Use MKTD1 or MKTD3 for the relevant system, and name both when a statement applies to both.
@@ -101,15 +102,15 @@ The systems share a mathematical domain and differ in their primitive judgment.
 | Logic | classical sequent calculus | dependent type theory, propositions as types; **classical** (the context postulates `pst_dneg_elim` and `pst_peirce`); `True` is defined; `False` is a type with the one constructor `false_intro : (Π(P:Prop). P) → False` and the eliminator `false_elim`; W-types, with `pst_funext` and `pst_proof_irrelevance` (both true in the set model) |
 | Proof objects | derivation trees `Prf` | λ-terms |
 | Trusted checker | `program/mktd1/kernel/` (`structure ThmWithPrf :> THM_KERNEL`, `Thm` abstract) | `program/mktd3/kernel/dependent_typechecker.ML` + `program/mktd3/kernel/dependent_eval.ML` |
-| Theorem library | `program/mktd1/library/` (`foundations.ML`, `universe_definitions.ML`, `entries.ML`) | `program/mktd3/library/library_*.ML`, loaded and checked by `program/mktd3/library/verified_theorems.ML` |
+| Theorem library | `program/mktd1/library/` (`foundations.ML`, `universe_definitions.ML`, `entries.ML`) | `program/mktd3/theories/*.mktd3` (`library.mktd3` reaches all of them), read by `program/mktd3/library/verified_theorems.ML` |
 
 Names: `MKTD1-theory` / `MKTD3-theory` (the theories), `MKTD1-system` / `MKTD3-system` (the
 implementations; `-prover` is a synonym), `MKTD1-framework` / `MKTD3-framework` (the logical
-frameworks). The older labels "Variant 1" and "Variant 2" are obsolete.
+frameworks). In `program/bridge/`, "Variant 1" is MKTD1 and "Variant 2" is MKTD3.
 
-Known architectural debt (tracked in GitLab):
+How the front end, the bridge and the MKTD3 kernel relate:
 - MKTD3 has one kernel, `DependentTypeChecker.check` (`program/mktd3/kernel/dependent_typechecker.ML` +
-  `program/mktd3/kernel/dependent_eval.ML`); it checks `program/mktd3/library/verified_theorems.ML`. `NBGCompiler`
+  `program/mktd3/kernel/dependent_eval.ML`); it checks the records that `program/mktd3/library/verified_theorems.ML` reads. `NBGCompiler`
   (`program/mktd3/nbg/nbg_compiler.ML`, `nbg_surface_compiler.ML`) is the front end of the `.mktd3` language:
   every `.mktd3` and bridge proof is elaborated into a `DependentSyntax` term (Set-sorted binders
   become Class binders with a `Set` hypothesis, set-witnesses get explicit proofs) and checked by
@@ -209,8 +210,7 @@ axioms, definitions and logical rules belong to 𝒯; only the reflection rules 
   (or `=` for a class binder) for object-level φ, capturing only x. The definitions are
   `def_at_most_one` (`∃≤1x.P ⟺ ∀x ∀y ((P ∧ P⦇y/x⦈) ⟶ x = y)`), `def_exists_unique`
   (`∃!x.P ⟺ ∃x.P ∧ ∃≤1x.P`) and `def_description` (`def_description_binder`, `ιx.P = {z | ∃!x.P ∧ ∃x (P ∧ z ∈ x)}`,
-  Quine: the unique class satisfying the body, otherwise ∅; no choice). They replace the retired
-  rules `UniqDef`, `ExisUniqDef` (#8094) and `IotaDef`. Every binder carries the same payload,
+  Quine: the unique class satisfying the body, otherwise ∅; no choice). Every binder carries the same payload,
   a typed variable `(x : A)` and a body (D4); comprehension, ε and the defined binders accept only
   `A = Class`.
 - `EpsIndAx K` is exactly `(𝒫(K) ⊆ K) ⟶ (V ⊆ K)` in ℱ with empty context. It is the
@@ -369,7 +369,7 @@ Two different notions with two different names (operator, 2026-11-28; GitLab #81
   same holds for class terms (`Class₀`). Definitions take only stratum 0 (section 3).
   Instances of comprehension and of quantifiers over an object-level formula may also contain
   `⟦𝛗⟧` for a free code variable `𝛗` (`Fm₀⁺`, `Class₀⁺`): its value is an object-level formula
-  (`docs/reference/models/mktd1_model.tex`, "Schematic formulas"). The proposal #8104 numbers the strata `Fm₀, Fm₁, …`.
+  (`docs/reference/models/mktd1_model.tex`, "Schematic formulas").
 - **Sequent slots** (D1, operator 2026-12-05, `docs/want/plans/PLAN_7_QUOTED_SEQUENT.md`). In an MKTD1
   sequent `(T, Γ ⊢ φ)` every slot, each hypothesis of `Γ` and the conclusion, holds an object
   `: Fm`, stored `@ Fm.Expression` (SML `Truth.Expression.Expression`). A concrete formula is
@@ -454,7 +454,7 @@ and `mktd1/library/set_images.ML`; `thm_sigma_model`, `thm_dependent_product_cha
 tower, wire-and-box syntax (Vereshchagin and Shen), and internalised metatheory (`Enc`/`Dec`,
 `def_reduced_var_subst`).
 
-The legacy-named `generated/certificates/recursion_theorem_zf.cert.json` is an
+Despite its name, `generated/certificates/recursion_theorem_zf.cert.json` is an
 arithmetic and induction check report. Its statements and proof programs come
 from `PeanoInductiveRecursion.theorems`, checked under the explicit, well-formed
 `verificationContext`. It does not certify the general ZF recursion theorem.
@@ -556,8 +556,8 @@ every atom valuation. The finite-tree arithmetic compiler has a checked generic
 stack-preservation theorem for its typed Push/Add instruction target. These
 are relative MKTD3 results for specific ODL programs, not a proof of the SML
 runtime or global semantic consistency. The full MKTD1 and MKTD3 kernels are
-still implemented in SML; no self-compilation or retired trusted component is
-claimed. See docs/want/SELF_HOSTING_PLAN.md and docs/reference/bootstrap/BOOTSTRAP_CORRECTNESS.md.
+implemented in SML, and no ODL program replaces a trusted component. Self-hosting is
+pursued with theory files, not with ODL (decision `mktd3/self-hosting`). See docs/want/SELF_HOSTING_PLAN.md and docs/reference/bootstrap/BOOTSTRAP_CORRECTNESS.md.
 
 ## 13. Trusted computing base
 
@@ -587,15 +587,14 @@ Trusted:
 
 **Both systems** trust the compiler and runtime: Poly/ML and its SML Basis Library.
 
-**Not trusted:** the theorem libraries (`program/mktd1/library/`, the proof programs in
-`verified_theorems.ML`), tactics (`mktd1/tactics/08_tactics.ML`), the `.mktd3` front end
+**Not trusted:** the theorem libraries (`program/mktd1/library/`, the MKTD3 records in
+`program/mktd3/theories/*.mktd3`), tactics (`mktd1/tactics/08_tactics.ML`), the `.mktd3` front end
 (`nbg_compiler.ML`, `nbg_surface_compiler.ML`, `NBGCompiler.typeCheck`), `bridge/variant_bridge.ML`,
 all page, LaTeX and certificate generators (including the printers in `03_printers.ML`, which
 affect only what a reader sees), and every Python and shell tool.
 
-**Reading of the code (2026-12-04).** `Thm` is opaque outside `ThmWithPrf`; no other structure
-is ascribed `THM_KERNEL`, and `git grep` finds no `RunCall.unsafeCast` or `Unsafe.` in
-`program/`. The MKTD3 `definitionTable` is an immutable `val`; the kernel has no global context,
+**Why nothing else can produce a theorem.** `Thm` is opaque outside `ThmWithPrf`, and no other structure
+is ascribed `THM_KERNEL`. The MKTD3 `definitionTable` is an immutable `val`; the kernel has no global context,
 so "extending the context" means passing a longer list to `check`, which is why the extended
-contexts above are part of the base for the results checked in them. Not excluded by this
-reading: a later file that rebinds the name `ThmWithPrf` or `DependentTypeChecker`.
+contexts above are part of the base for the results checked in them. Not
+excluded: a later file that rebinds the name `ThmWithPrf` or `DependentTypeChecker`.
