@@ -3,8 +3,8 @@ Source: program/mktd3/library/verified_theorems.ML; classification: program/mktd
 Generator: tools/mktd2_strict_report.ML
 Regenerate: cd /botworkspace/set_theory_prover && poly -q --maxheap 1500 --use tools/mktd2_strict_report.ML </dev/null
 
-Records: 410; MKTD2 records: 402 (ordinary: 364; schemata with type, predicate or operation metavariables: 38); MKTD3 only: 8
-Signature constants: 158; strict: 56; types and type formers: 11; symbols (R7): 90; not strict: 1
+Records: 733; MKTD2 records: 725 (ordinary: 634; schemata with type, predicate or operation metavariables: 91); MKTD3 only: 8
+Signature constants: 169; strict: 58; types and type formers: 11; symbols (R7): 99; not strict: 1
 
 == Records
 1 thm_a01: MKTD2
@@ -107,7 +107,7 @@ Signature constants: 158; strict: 56; types and type formers: 11; symbols (R7): 
 98 thm_pi_model_elim: MKTD2
 99 thm_if_dep_true_branch: MKTD2
 100 thm_if_dep_false_branch: MKTD2
-101 thm_model_stratification_trans: MKTD2
+101 thm_model_stratification_trans: MKTD2 schema
 102 thm_dunaev_pair_fst_beta: MKTD2
 103 thm_dunaev_pair_snd_beta: MKTD2
 104 thm_singleton_elem_eq: MKTD2
@@ -153,7 +153,7 @@ Signature constants: 158; strict: 56; types and type formers: 11; symbols (R7): 
 144 thm_transfinite_approx_coherence_step: MKTD2
 145 thm_transfinite_recursion_equation_step: MKTD2
 146 thm_transfinite_recursion_uniqueness_step: MKTD2
-147 thm_von_neumann_hierarchy_by_transfinite_recursion_step: MKTD2
+147 thm_von_neumann_hierarchy_by_transfinite_recursion_step: MKTD2 schema
 148 thm_sigma_family_model_dependent_pair_bridge: MKTD3 only -- R1: a data function type over Class, whose elements are not all sets
 149 thm_pi_family_model_dependent_product_bridge: MKTD2
 150 thm_reduced_var_subst_hit_and_miss: MKTD2
@@ -352,71 +352,394 @@ Signature constants: 158; strict: 56; types and type formers: 11; symbols (R7): 
 343 thm_ordinal_iff_transitive_class_of_ordinals: MKTD2
 344 thm_big_union_of_ordinals: MKTD2
 345 thm_big_inter_of_ordinals: MKTD2
-346 thm_ordinal_member_reaches: MKTD2
-347 thm_ordinal_trichotomy: MKTD2
-348 thm_ordinal_subset_is_less_or_equal: MKTD2
-349 thm_ordinals_comparable_by_inclusion: MKTD2
-350 thm_least_ordinal: MKTD2
-351 thm_transfinite_induction: MKTD2 schema
-352 thm_ordinal_class_is_ordinal_or_on: MKTD2
-353 thm_successor_member_cases: MKTD2
-354 thm_member_in_successor: MKTD2
-355 thm_member_of_successor: MKTD2
-356 thm_successor_not_equal: MKTD2
-357 thm_successor_injective: MKTD2
-358 thm_successor_least: MKTD2
-359 thm_successor_member_or_equal: MKTD2
-360 thm_successor_monotone: MKTD2
-361 thm_union_of_successor: MKTD2
-362 thm_ordinal_successor_or_limit: MKTD2
-363 thm_relation_graph_edge: MKTD2 schema
-364 thm_rel_converse_edge: MKTD2
-365 thm_dunaev_rel_inverse_involutive: MKTD2
-366 thm_card_less_eq_by_relation: MKTD2 schema
-367 thm_subclass_implies_card_less_eq: MKTD2
-368 thm_card_less_eq_reflexive: MKTD2
-369 thm_empty_class_card_less_eq: MKTD2
-370 thm_class_card_less_eq_universal_class: MKTD2
-371 thm_rel_comp_total: MKTD2
-372 thm_rel_comp_functional: MKTD2
-373 thm_rel_comp_injective: MKTD2
-374 thm_card_less_eq_transitive: MKTD2
-375 thm_card_less_then_less_eq: MKTD2
-376 thm_card_less_eq_then_less: MKTD2
-377 thm_power_not_card_less_eq: MKTD2
-378 thm_set_card_less_than_power: MKTD2
-379 thm_set_less_than_universal_class: MKTD2
-380 thm_universe_not_card_less_eq_member: MKTD2
-381 thm_universe_inter_on_is_ordinal: MKTD2
-382 thm_universe_inter_on_not_member: MKTD2
-383 thm_universe_card_less_eq_its_ordinals: MKTD2
-384 thm_ordinals_not_card_less_eq_ordinal: MKTD2
-385 thm_set_card_less_eq_some_ordinal: MKTD2
-386 thm_cardinality_without_ordinal_bound: MKTD2
-387 thm_cardinality_of_ordinals: MKTD2
-388 thm_cardinality_of_universal_class: MKTD2
-389 thm_ordinals_is_cardinal: MKTD2
-390 thm_cardinality_is_ordinal: MKTD2
-391 thm_cardinality_monotone: MKTD2
-392 thm_equinumerous_classes_same_cardinality: MKTD2
-393 thm_cardinality_below_ordinal_bound: MKTD2
-394 thm_cardinality_is_least_bound: MKTD2
-395 thm_set_card_less_eq_own_cardinality: MKTD2
-396 thm_cardinality_idempotent: MKTD2
-397 thm_cardinal_iff_own_cardinality: MKTD2
-398 thm_cardinality_is_cardinal: MKTD2
-399 thm_cardinal_is_ordinal: MKTD2
-400 thm_cardinal_is_initial_ordinal: MKTD2
-401 thm_initial_ordinal_is_cardinal: MKTD2
-402 thm_union_of_cardinals_is_cardinal: MKTD2
-403 thm_cardinals_unbounded: MKTD2
-404 thm_cardinal_induction: MKTD2 schema
-405 thm_least_cardinality_among_ordinals: MKTD2
-406 thm_cardinality_of_universe: MKTD2
-407 thm_omega_injection_shrinks: MKTD2
-408 thm_omega_not_card_less_eq_member: MKTD2
-409 thm_cardinality_of_omega: MKTD2
-410 thm_omega_card: MKTD2
+346 thm_inter_of_two_ordinals: MKTD2
+347 thm_union_of_two_ordinals: MKTD2
+348 thm_ordinal_member_reaches: MKTD2
+349 thm_ordinal_trichotomy: MKTD2
+350 thm_ordinal_subset_is_less_or_equal: MKTD2
+351 thm_ordinal_subset_then_member: MKTD2
+352 thm_ordinals_comparable_by_inclusion: MKTD2
+353 thm_least_ordinal: MKTD2
+354 thm_transfinite_induction: MKTD2 schema
+355 thm_ordinal_class_is_ordinal_or_on: MKTD2
+356 thm_strict_subclass_of_ordinal_is_member: MKTD2
+357 thm_successor_member_cases: MKTD2
+358 thm_member_in_successor: MKTD2
+359 thm_member_of_successor: MKTD2
+360 thm_successor_not_equal: MKTD2
+361 thm_successor_injective: MKTD2
+362 thm_successor_least: MKTD2
+363 thm_successor_member_or_equal: MKTD2
+364 thm_successor_monotone: MKTD2
+365 thm_union_of_successor: MKTD2
+366 thm_ordinal_successor_or_limit: MKTD2
+367 thm_relation_graph_edge: MKTD2 schema
+368 thm_rel_converse_edge: MKTD2
+369 thm_dunaev_rel_inverse_involutive: MKTD2
+370 thm_card_less_eq_by_relation: MKTD2 schema
+371 thm_subclass_implies_card_less_eq: MKTD2
+372 thm_card_less_eq_reflexive: MKTD2
+373 thm_empty_class_card_less_eq: MKTD2
+374 thm_class_card_less_eq_universal_class: MKTD2
+375 thm_rel_comp_total: MKTD2
+376 thm_rel_comp_functional: MKTD2
+377 thm_rel_comp_injective: MKTD2
+378 thm_card_less_eq_transitive: MKTD2
+379 thm_card_less_then_less_eq: MKTD2
+380 thm_card_less_eq_then_less: MKTD2
+381 thm_power_not_card_less_eq: MKTD2
+382 thm_set_card_less_than_power: MKTD2
+383 thm_set_less_than_universal_class: MKTD2
+384 thm_universe_not_card_less_eq_member: MKTD2
+385 thm_universe_inter_on_is_ordinal: MKTD2
+386 thm_universe_inter_on_not_member: MKTD2
+387 thm_universe_card_less_eq_its_ordinals: MKTD2
+388 thm_ordinals_not_card_less_eq_ordinal: MKTD2
+389 thm_set_card_less_eq_some_ordinal: MKTD2
+390 thm_cardinality_without_ordinal_bound: MKTD2
+391 thm_cardinality_of_ordinals: MKTD2
+392 thm_cardinality_of_universal_class: MKTD2
+393 thm_ordinals_is_cardinal: MKTD2
+394 thm_cardinality_is_ordinal: MKTD2
+395 thm_cardinality_monotone: MKTD2
+396 thm_equinumerous_classes_same_cardinality: MKTD2
+397 thm_cardinality_below_ordinal_bound: MKTD2
+398 axm_size_limitation: MKTD2
+399 thm_ordinal_bound_cardinality_below_universal_class: MKTD2
+400 thm_set_cardinality_below_universal_class: MKTD2
+401 thm_card_less_eq_set_is_set: MKTD2
+402 thm_cardinality_is_least_bound: MKTD2
+403 thm_set_card_less_eq_own_cardinality: MKTD2
+404 thm_cardinality_idempotent: MKTD2
+405 thm_cardinal_iff_own_cardinality: MKTD2
+406 thm_cardinality_is_cardinal: MKTD2
+407 thm_cardinal_is_ordinal: MKTD2
+408 thm_cardinal_is_initial_ordinal: MKTD2
+409 thm_initial_ordinal_is_cardinal: MKTD2
+410 thm_union_of_cardinals_is_cardinal: MKTD2
+411 thm_cardinals_unbounded: MKTD2
+412 thm_cardinal_induction: MKTD2 schema
+413 thm_least_cardinality_among_ordinals: MKTD2
+414 thm_cardinality_of_universe: MKTD2
+415 thm_omega_injection_shrinks: MKTD2
+416 thm_omega_not_card_less_eq_member: MKTD2
+417 thm_cardinality_of_omega: MKTD2
+418 thm_omega_card: MKTD2
+419 thm_choice_in_fiber: MKTD2 schema
+420 thm_covered_class_card_less_eq: MKTD2 schema
+421 thm_replacement: MKTD2 schema
+422 thm_universe_small_subclass_is_member: MKTD2
+423 thm_universe_covered_subclass_is_member: MKTD2 schema
+424 thm_upair_member_cases: MKTD2
+425 thm_upair_self_member: MKTD2
+426 thm_kuratowski_pair_first: MKTD2
+427 thm_kuratowski_pair_second_cases: MKTD2
+428 thm_kuratowski_pair_injectivity: MKTD2
+429 thm_universe_subset_member: MKTD2
+430 thm_universe_member_member: MKTD2
+431 thm_reached_single_valued: MKTD2
+432 thm_unreached_value_exists: MKTD2
+433 thm_diagonal_value_unreached: MKTD2
+434 thm_universe_kuratowski_pair: MKTD2
+435 thm_diagonal_graph_in_universe: MKTD2
+436 thm_diagonal_graph_value: MKTD2
+437 thm_diagonal_graph_function: MKTD2
+438 thm_universe_union_not_larger: MKTD2
+439 thm_universe_union_closed: MKTD2
+440 thm_universe_singleton_closed: MKTD2
+441 thm_universe_binary_union_closed: MKTD2
+442 thm_universe_successor_closed: MKTD2
+443 thm_universe_emptyset: MKTD2
+444 thm_universe_mark_closed: MKTD2
+445 thm_universe_pair_closed: MKTD2
+446 thm_universe_map_is_member: MKTD2
+447 thm_sets_in_common_universe: MKTD2
+448 thm_class_map_weaken: MKTD2
+449 thm_map_between_sets_is_set: MKTD2
+450 thm_recursion_graph_closed: MKTD2 schema
+451 thm_derived_in_recursion_graph: MKTD2 schema
+452 thm_recursion_graph_member_derived: MKTD2 schema
+453 thm_recursion_graph_pair: MKTD2 schema
+454 thm_pair_in_restriction: MKTD2
+455 thm_pair_of_restriction: MKTD2
+456 thm_recursion_graph_pairs_only: MKTD2 schema
+457 thm_class_map_pairs_only: MKTD2
+458 thm_class_map_pair: MKTD2
+459 thm_pair_classes_equal: MKTD2
+460 thm_restriction_pairs_only: MKTD2
+461 thm_function_inside_is_restriction: MKTD2
+462 thm_map_on_set_is_set: MKTD2
+463 thm_recursion_one_value: MKTD2 schema
+464 thm_recursion_restriction_map: MKTD2 schema
+465 thm_recursion_step: MKTD2 schema
+466 thm_recursion_below: MKTD2 schema
+467 thm_recursion_at_ordinal: MKTD2 schema
+468 thm_recursion_is_function_on_ordinals: MKTD2 schema
+469 thm_class_map_value_pair: MKTD2
+470 thm_transfinite_recursion: MKTD2 schema
+471 thm_recursion_value_in_class: MKTD2 schema
+472 thm_equal_values_equal_restrictions: MKTD2
+473 thm_recursion_values_unique: MKTD2 schema
+474 thm_transfinite_recursion_unique: MKTD2 schema
+475 thm_pair_gives_single_valued: MKTD2 schema
+476 thm_applied_values_subset: MKTD2 schema
+477 thm_applied_values_set: MKTD2 schema
+478 thm_iteration_step_bound: MKTD2 schema
+479 thm_iteration_is_function_on_ordinals: MKTD2 schema
+480 thm_iteration_is_recursion_value: MKTD2 schema
+481 thm_iteration_in_class: MKTD2 schema
+482 thm_iteration_graph_pair: MKTD2 schema
+483 thm_iteration_pair_in_graph: MKTD2 schema
+484 thm_iteration_equation: MKTD2 schema
+485 thm_iteration_member: MKTD2 schema
+486 thm_iteration_start_subset: MKTD2 schema
+487 thm_iteration_below_subset: MKTD2 schema
+488 thm_iteration_zero: MKTD2 schema
+489 thm_iteration_monotone: MKTD2 schema
+490 thm_iteration_successor: MKTD2 schema
+491 thm_iteration_limit: MKTD2 schema
+492 thm_ordinals_closed_under_unions: MKTD2
+493 thm_one_is_successor_of_zero: MKTD2
+494 thm_one_is_ordinal: MKTD2
+495 thm_omega_induction: MKTD2 schema
+496 thm_sum_iterable: MKTD2
+497 thm_ordinal_sum_is_ordinal: MKTD2
+498 thm_ordinal_sum_zero: MKTD2
+499 thm_ordinal_sum_successor: MKTD2
+500 thm_ordinal_sum_limit: MKTD2
+501 thm_ordinal_sum_left_subset: MKTD2
+502 thm_ordinal_sum_strictly_monotone: MKTD2
+503 thm_ordinal_sum_member: MKTD2
+504 thm_ordinal_sum_right_monotone: MKTD2
+505 thm_ordinal_sum_zero_left: MKTD2
+506 thm_ordinal_sum_associative: MKTD2
+507 thm_ordinal_sum_left_cancel: MKTD2
+508 thm_ordinal_sum_left_monotone: MKTD2
+509 thm_ordinal_sum_right_subset: MKTD2
+510 thm_ordinal_subtraction: MKTD2
+511 thm_ordinal_sum_one: MKTD2
+512 thm_sum_in_omega: MKTD2
+513 thm_one_in_omega: MKTD2
+514 thm_finite_plus_omega: MKTD2
+515 thm_ordinal_sum_not_commutative: MKTD2
+516 thm_product_iterable: MKTD2
+517 thm_ordinal_product_is_ordinal: MKTD2
+518 thm_ordinal_product_zero: MKTD2
+519 thm_ordinal_product_successor: MKTD2
+520 thm_ordinal_product_limit: MKTD2
+521 thm_ordinal_product_next_subset: MKTD2
+522 thm_ordinal_product_right_monotone: MKTD2
+523 thm_ordinal_product_member: MKTD2
+524 thm_ordinal_product_pair_member: MKTD2
+525 thm_ordinal_product_strictly_monotone: MKTD2
+526 thm_ordinal_product_zero_left: MKTD2
+527 thm_zero_in_one: MKTD2
+528 thm_member_of_one: MKTD2
+529 thm_ordinal_product_one: MKTD2
+530 thm_ordinal_product_one_left: MKTD2
+531 thm_ordinal_product_distributive: MKTD2
+532 thm_ordinal_product_associative: MKTD2
+533 thm_ordinal_product_right_subset: MKTD2
+534 thm_ordinal_division: MKTD2
+535 thm_product_in_omega: MKTD2
+536 thm_finite_times_omega: MKTD2
+537 thm_ordinal_product_not_commutative: MKTD2
+538 thm_ordinal_product_left_monotone: MKTD2
+539 thm_ordinal_product_not_right_distributive: MKTD2
+540 thm_power_iterable: MKTD2
+541 thm_ordinal_power_is_ordinal: MKTD2
+542 thm_ordinal_power_zero: MKTD2
+543 thm_ordinal_power_positive: MKTD2
+544 thm_ordinal_product_left_subset: MKTD2
+545 thm_ordinal_power_successor: MKTD2
+546 thm_ordinal_power_limit: MKTD2
+547 thm_ordinal_power_next_subset: MKTD2
+548 thm_ordinal_power_right_monotone: MKTD2
+549 thm_ordinal_power_strictly_monotone: MKTD2
+550 thm_ordinal_power_member: MKTD2
+551 thm_ordinal_power_left_monotone: MKTD2
+552 thm_ordinal_power_of_sum: MKTD2
+553 thm_ordinal_power_of_product: MKTD2
+554 thm_sum_is_normal: MKTD2
+555 thm_product_is_normal: MKTD2
+556 thm_power_is_normal: MKTD2
+557 thm_increasing_is_expanding: MKTD2 schema
+558 thm_stages_iterable: MKTD2 schema
+559 thm_normal_function_fixed_point: MKTD2 schema
+560 thm_epsilon_numbers_unbounded: MKTD2
+561 thm_card_less_eq_by_operation: MKTD2 schema
+562 thm_card_less_eq_gives_operation: MKTD2
+563 thm_collapse_step_bound: MKTD2
+564 thm_collapse_is_function: MKTD2
+565 thm_collapse_member: MKTD2
+566 thm_collapse_monotone: MKTD2
+567 thm_collapse_transitive: MKTD2
+568 thm_collapse_is_ordinal: MKTD2
+569 thm_collapse_injective: MKTD2
+570 thm_order_type: MKTD2
+571 thm_cardinality_card_less_eq_set: MKTD2
+572 thm_same_cardinality_card_less_eq: MKTD2
+573 thm_sets_comparable: MKTD2
+574 thm_times_pair: MKTD2
+575 thm_times_member: MKTD2
+576 thm_pairs_with_equal_parts: MKTD2
+577 thm_times_monotone: MKTD2
+578 thm_times_commutes: MKTD2
+579 thm_times_associates: MKTD2
+580 thm_second_factor_card_less_eq: MKTD2
+581 thm_times_singleton_card_less_eq: MKTD2
+582 thm_universe_times_closed: MKTD2
+583 thm_times_set: MKTD2
+584 thm_excluded_middle: MKTD2
+585 thm_union_card_less_eq: MKTD2
+586 thm_one_set: MKTD2
+587 thm_copies_disjoint: MKTD2
+588 thm_left_copy_subset: MKTD2
+589 thm_right_copy_subset: MKTD2
+590 thm_left_copy_card: MKTD2
+591 thm_right_copy_card: MKTD2
+592 thm_disjoint_union_least: MKTD2
+593 thm_union_card_less_eq_disjoint_union: MKTD2
+594 thm_disjoint_union_monotone: MKTD2
+595 thm_disjoint_union_commutes: MKTD2
+596 thm_disjoint_union_associates: MKTD2
+597 thm_times_subset: MKTD2
+598 thm_times_distributes: MKTD2
+599 thm_disjoint_union_set: MKTD2
+600 thm_operation_map_pair: MKTD2 schema
+601 thm_operation_map_value_of_pair: MKTD2 schema
+602 thm_operation_map: MKTD2 schema
+603 thm_operation_map_value: MKTD2 schema
+604 thm_operation_maps_equal: MKTD2 schema
+605 thm_map_pair_moves: MKTD2
+606 thm_maps_with_same_values_equal: MKTD2
+607 thm_maps_map: MKTD2
+608 thm_maps_value: MKTD2
+609 thm_maps_equal: MKTD2
+610 thm_operation_in_maps: MKTD2 schema
+611 thm_maps_set: MKTD2
+612 thm_maps_monotone: MKTD2
+613 thm_source_chosen: MKTD2
+614 thm_maps_exponent_monotone: MKTD2
+615 thm_card_less_eq_empty: MKTD2
+616 thm_maps_same_exponent: MKTD2
+617 thm_maps_curry: MKTD2
+618 thm_maps_uncurry: MKTD2
+619 thm_maps_into_times: MKTD2
+620 thm_times_of_maps: MKTD2
+621 thm_left_pair_in_disjoint_union: MKTD2
+622 thm_right_pair_in_disjoint_union: MKTD2
+623 thm_disjoint_union_cases: MKTD2
+624 thm_maps_from_disjoint_union: MKTD2
+625 thm_side_chosen: MKTD2
+626 thm_side_left: MKTD2
+627 thm_side_right: MKTD2
+628 thm_joined_value: MKTD2
+629 thm_times_of_maps_from: MKTD2
+630 thm_maps_from_one: MKTD2
+631 thm_one_member_card: MKTD2
+632 thm_maps_from_empty: MKTD2
+633 thm_maps_into_one: MKTD2
+634 thm_truth_value_of_member: MKTD2
+635 thm_zero_in_truth_value: MKTD2
+636 thm_truth_value_in_two: MKTD2
+637 thm_members_of_two_equal: MKTD2
+638 thm_two_set: MKTD2
+639 thm_power_card_less_eq_maps: MKTD2
+640 thm_maps_card_less_eq_power: MKTD2
+641 thm_cardinality_same_size: MKTD2
+642 thm_same_cardinality_iff_same_size: MKTD2
+643 thm_cardinality_of_set_in_on: MKTD2
+644 thm_cardinality_less_iff: MKTD2
+645 thm_cardinal_sum_is_cardinal: MKTD2
+646 thm_cardinal_sum_same_size: MKTD2
+647 thm_cardinal_sum_monotone: MKTD2
+648 thm_cardinal_sum_commutative: MKTD2
+649 thm_disjoint_union_same_associated: MKTD2
+650 thm_cardinal_sum_associative: MKTD2
+651 thm_cardinal_sum_zero: MKTD2
+652 thm_summand_card_less_eq: MKTD2
+653 thm_cardinal_product_is_cardinal: MKTD2
+654 thm_cardinal_product_same_size: MKTD2
+655 thm_cardinal_product_monotone: MKTD2
+656 thm_cardinal_product_commutative: MKTD2
+657 thm_times_same_associated: MKTD2
+658 thm_cardinal_product_associative: MKTD2
+659 thm_cardinal_product_distributive: MKTD2
+660 thm_cardinal_product_one: MKTD2
+661 thm_cardinal_product_zero: MKTD2
+662 thm_cardinal_power_is_cardinal: MKTD2
+663 thm_cardinal_power_same_size: MKTD2
+664 thm_cardinal_power_base_monotone: MKTD2
+665 thm_cardinal_power_exponent_monotone: MKTD2
+666 thm_cardinal_power_zero: MKTD2
+667 thm_cardinal_power_one: MKTD2
+668 thm_cardinal_one_power: MKTD2
+669 thm_cardinal_power_of_sum: MKTD2
+670 thm_cardinal_power_of_base_product: MKTD2
+671 thm_cardinal_power_of_product: MKTD2
+672 thm_cardinality_of_power_class: MKTD2
+673 thm_cantor_cardinal_power: MKTD2
+674 thm_shifted_card: MKTD2
+675 thm_shifted_subset: MKTD2
+676 thm_shifted_disjoint: MKTD2
+677 thm_cardinality_of_ordinal_sum: MKTD2
+678 thm_block_not_before: MKTD2 schema
+679 thm_block_place_unique: MKTD2 schema
+680 thm_ordinal_division_unique: MKTD2
+681 thm_cardinality_of_ordinal_product: MKTD2
+682 thm_square_is_ordinal: MKTD2
+683 thm_blocks_iterable: MKTD2
+684 thm_block_start_is_ordinal: MKTD2
+685 thm_block_before: MKTD2
+686 thm_block_start_member: MKTD2
+687 thm_place_of_triple: MKTD2
+688 thm_block_start_card: MKTD2
+689 thm_block_start_finite: MKTD2
+690 thm_one_plus_infinite: MKTD2
+691 thm_infinite_successor_card: MKTD2
+692 thm_union_of_set_ordinals: MKTD2
+693 thm_union_in_ordinal: MKTD2
+694 thm_components_below_upper: MKTD2
+695 thm_inner_place_in_square: MKTD2
+696 thm_pair_place_injective: MKTD2
+697 thm_blocks_stay_below: MKTD2
+698 thm_infinite_ordinal_square: MKTD2
+699 thm_infinite_cardinality_contains_omega: MKTD2
+700 thm_infinite_set_square: MKTD2
+701 thm_infinite_cardinal_product: MKTD2
+702 thm_infinite_cardinal_square: MKTD2
+703 thm_disjoint_union_in_two_copies: MKTD2
+704 thm_two_card_less_eq_omega: MKTD2
+705 thm_infinite_cardinal_sum: MKTD2
+706 thm_infinite_cardinal_power: MKTD2
+707 thm_next_cardinal_below_power: MKTD2
+708 thm_next_cardinal_in_on: MKTD2
+709 thm_next_cardinal_is_cardinal: MKTD2
+710 thm_cardinality_in_next_cardinal: MKTD2
+711 thm_next_cardinal_least: MKTD2
+712 thm_nothing_before_next_cardinal: MKTD2
+713 thm_next_cardinal_at_most_power_of_two: MKTD2
+714 thm_union_as_one_union: MKTD2
+715 thm_infinite_cardinals_closed_under_unions: MKTD2
+716 thm_next_cardinal_infinite: MKTD2
+717 thm_omega_infinite_cardinal: MKTD2
+718 thm_alephs_iterable: MKTD2
+719 thm_aleph_infinite_cardinal: MKTD2
+720 thm_aleph_zero: MKTD2
+721 thm_cardinal_in_next_cardinal: MKTD2
+722 thm_aleph_successor: MKTD2
+723 thm_aleph_limit: MKTD2
+724 thm_aleph_strictly_monotone: MKTD2
+725 thm_ordinal_subset_aleph: MKTD2
+726 thm_every_infinite_cardinal_is_aleph: MKTD2
+727 thm_class_map_restriction: MKTD2
+728 thm_restriction_value: MKTD2
+729 thm_restrictions_commute: MKTD2
+730 thm_cardinals_subset_on: MKTD2
+731 thm_cardinal_recursion: MKTD2 schema
+732 thm_same_values_same_restriction: MKTD2
+733 thm_cardinal_recursion_unique: MKTD2 schema
 
 == Signature constants that are symbols (R7)
 In
@@ -461,7 +784,6 @@ Inter
 Complement
 Difference
 Singleton
-mu_A
 ValOf
 ClassFunction
 IndexedUnionClosed
@@ -472,12 +794,21 @@ FamIn
 Image
 RelConverse
 Dom
-IdMor
 SigmaModel
 PiModel
+OrdIter
+OrdSum
+OrdProduct
+OrdPower
+Times
+DisjointUnion
+Maps
+CardSum
+CardProduct
+CardPower
+CardSucc
 PiGraph
 Restrict
-VonNeumannStepG
 SubstVar
 SuccW
 IsZeroW
@@ -509,6 +840,7 @@ IsLeafWS
 LabelOrWS
 LeftWS
 RightWS
+Aleph
 
 == Signature constants with a non-strict declared type
 pst_funext: R1: a data function type over A, whose elements are not all sets

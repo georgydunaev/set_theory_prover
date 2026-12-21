@@ -324,7 +324,7 @@ if (cd "${REPO}" && timeout 90 poly -q --maxheap 1500 --use tests/sml_slices/sli
 
 step "4ab6. MKTD3 definitions of the .mktd3 files: refusals, both forms (slice aq, #8485)"
 if (cd "${REPO}" && timeout 90 poly -q --maxheap 1500 --use tests/sml_slices/slice_aq_mktd3_definitions.ML </dev/null > "${TMP}/aq.log" 2>&1) \
-   && all_passed slice_aq "${TMP}/aq.log" && [ "$(grep -rl "appendDefinition" program tools --include=*.ML | wc -l)" = 2 ]; then ok; else bad "${TMP}/aq.log"; fi
+   && all_passed slice_aq "${TMP}/aq.log" && [ "$(grep -rl "appendDefinition" "${REPO}/program" "${REPO}/tools" --include=*.ML | wc -l)" = 2 ]; then ok; else bad "${TMP}/aq.log"; fi
 
 step "4ac. ODL modules and arithmetic compiler bootstrap (slice af)"
 if (cd "${REPO}" && timeout 90 poly -q --maxheap 1500 --use tests/sml_slices/slice_af_odl_bootstrap.ML </dev/null > "${TMP}/af.log" 2>&1) \
