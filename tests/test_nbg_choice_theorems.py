@@ -31,7 +31,7 @@ class TestNBGChoiceTheorems(unittest.TestCase):
         val _ = OS.Process.exit OS.Process.success;
         """
         res = subprocess.run(
-            ["poly", "-q"],
+            ["poly", "-q", "--error-exit"],
             input=sml_script,
             text=True,
             capture_output=True,

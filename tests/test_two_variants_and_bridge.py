@@ -28,7 +28,7 @@ class TestTwoVariantsAndBridge(unittest.TestCase):
     def test_variant1_MKTD1_assistant_polyml(self):
         v1_ml = os.path.join(REPO_DIR, "program", "bridge", "bridge_demo.ML")
         proc = subprocess.run(
-            ["poly", "-q", "--use", v1_ml],
+            ["poly", "-q", "--error-exit", "--use", v1_ml],
             input=b"",
             cwd=REPO_DIR,
             stdout=subprocess.PIPE,
@@ -55,7 +55,7 @@ class TestTwoVariantsAndBridge(unittest.TestCase):
     def test_variant2_higher_order_assistant_polyml(self):
         v2_ml = ASSISTANT_ML
         proc = subprocess.run(
-            ["poly", "-q", "--use", v2_ml],
+            ["poly", "-q", "--error-exit", "--use", v2_ml],
             input=b"",
             cwd=REPO_DIR,
             stdout=subprocess.PIPE,
@@ -78,7 +78,7 @@ class TestTwoVariantsAndBridge(unittest.TestCase):
         """Issue #62: Verify PKernelDef_prf unfolding and Grothendieck Universe bidirectional bridge."""
         v1_ml = os.path.join(REPO_DIR, "program", "bridge", "bridge_demo.ML")
         proc = subprocess.run(
-            ["poly", "-q", "--use", v1_ml],
+            ["poly", "-q", "--error-exit", "--use", v1_ml],
             input=b"",
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,

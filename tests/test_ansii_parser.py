@@ -167,7 +167,7 @@ val _ = assertTrue "round-trip declared TpSymbol and CpSymbol heads"
 val _ = print "[ALL ANSII PARSER TESTS PASSED]\n";
 """
         proc = subprocess.run(
-            ["poly", "-q"],
+            ["poly", "-q", "--error-exit"],
             input=sml_script.encode("utf-8"),
             cwd=PROGRAM_DIR,
             stdout=subprocess.PIPE,

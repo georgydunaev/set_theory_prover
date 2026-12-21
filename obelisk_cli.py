@@ -138,7 +138,7 @@ NBG_THEOREM_INDEX: Dict[str, Tuple[str, str, str]] = {
     "proofNoSelfMembership": ("NBGRegularity.proofNoSelfMembership", "nbg", "Irreflexivity of membership from Foundation: Set(a) -> ~(a in a)"),
     "proofNoTwoCycle": ("NBGRegularity.proofNoTwoCycle", "nbg", "No membership 2-cycle from Foundation: (Set(a) /\\ Set(b)) -> ~(a in b /\\ b in a)"),
     "proofChoiceFromNonEmptyClass": ("NBGChoiceTheorems.proofChoiceFromNonEmptyClass", "nbg", "Global choice selects set from non-empty class: z in A -> (Set(eps x. x in A) /\\ (eps x. x in A) in A)"),
-    "proofSingletonChoiceEq": ("NBGChoiceTheorems.proofSingletonChoiceEq", "nbg", "Global choice definite description on singletons: (eps x. x = a) = a"),
+    "proofSingletonChoiceEq": ("NBGChoiceTheorems.proofSingletonChoiceEq", "nbg", "Global choice definite description on singletons: Set(a) -> (eps x. x = a) = a"),
     "proofRussellInjectsUniv": ("NBGLimitationOfSize.proofRussellInjectsUniv", "nbg", "Russell class injects Universal Class V: exists F. Injective(F, V, R)"),
     "proofUnivInjectionImpliesNotSet": ("NBGLimitationOfSize.proofUnivInjectionImpliesNotSet", "nbg", "Any class into which V injects is not a set: (exists F. Injective(F, V, X)) -> ~Set(X)"),
     "proofEmptyIsTransitive": ("NBGOrdinalProperties.proofEmptyIsTransitive", "nbg", "Empty class is transitive: Tr(0)"),

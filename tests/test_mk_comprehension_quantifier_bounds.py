@@ -19,7 +19,7 @@ CLI_PATH = os.path.join(REPO_DIR, "obelisk_cli.py")
 class TestMKComprehensionQuantifierBounds(unittest.TestCase):
     def run_poly(self, sml_code: str) -> subprocess.CompletedProcess:
         return subprocess.run(
-            ["poly", "-q"],
+            ["poly", "-q", "--error-exit"],
             input=sml_code + "\nval _ = OS.Process.exit OS.Process.success;\n",
             text=True,
             capture_output=True,

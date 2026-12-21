@@ -17,7 +17,7 @@ def main():
         script = Path(tmp) / "fixture.ML"
         script.write_text(source)
         env = dict(os.environ, OBELISK_GEN_DIR=str(generated))
-        subprocess.run(["poly", "-q", "--maxheap", "2300", "--use", str(script)],
+        subprocess.run(["poly", "-q", "--error-exit", "--maxheap", "2300", "--use", str(script)],
                        cwd=ROOT / "program", stdin=subprocess.DEVNULL, env=env, check=True)
         for stem, label in [("constant", "FixtureZero"), ("function", "FixtureFunction"),
                             ("predicate", "FixturePredicate"), ("binder", "FixtureBinder")]:

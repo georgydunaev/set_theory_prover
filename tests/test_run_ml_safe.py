@@ -3,6 +3,7 @@
 import contextlib
 import io
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -115,6 +116,17 @@ class TestSafeMLRunner(unittest.TestCase):
         self.assertIn("before compilation completed", result["message"])
         self.source.write_text('val wrong : int = "not an int";\n')
         self.assertEqual(runner.run_ml_safe(str(self.source))["status"], "FAIL")
+
+
+class TestPolyCallsOfTests(unittest.TestCase):
+    def test_every_poly_session_stops_at_an_exception(self):
+        """Without --error-exit a session goes on after an exception and ends with 0: a rejected proof looks accepted."""
+        found = []
+        for path in sorted(Path(__file__).parent.glob("*.py")):
+            for call in re.findall(r'\[[^\[\]]*"-q"[^\[\]]*\]', path.read_text(encoding="utf-8")):
+                if "poly" in call.lower() and "--error-exit" not in call:
+                    found.append(f"{path.name}: {call}")
+        self.assertEqual(found, [])
 
 
 if __name__ == "__main__":

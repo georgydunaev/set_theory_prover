@@ -110,7 +110,7 @@ class TestNBGOrders(unittest.TestCase):
         env = os.environ.copy()
         env["LD_LIBRARY_PATH"] = "/tmp/polyml_extracted/usr/lib/x86_64-linux-gnu:" + env.get("LD_LIBRARY_PATH", "")
         res = subprocess.run(
-            [poly_bin, "-q"],
+            [poly_bin, "-q", "--error-exit"],
             input=sml_script,
             text=True,
             capture_output=True,

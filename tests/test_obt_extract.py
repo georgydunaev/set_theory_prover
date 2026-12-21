@@ -24,7 +24,7 @@ def run_sml(body: str) -> str:
           in TextIO.output (out, code); TextIO.closeOut out; PolyML.use "{os.path.join(tmp, 'p.sml')}" end;
         {body}
         """
-        res = subprocess.run(["poly", "-q", "--maxheap", "3300"], input=script, capture_output=True,
+        res = subprocess.run(["poly", "-q", "--error-exit", "--maxheap", "3300"], input=script, capture_output=True,
                              text=True, timeout=110)
         return res.stdout + res.stderr
 

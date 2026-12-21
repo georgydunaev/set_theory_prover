@@ -39,7 +39,7 @@ class TestHOLDefinitionsAndEta(unittest.TestCase):
         OS.Process.exit(OS.Process.success);
         """
         proc = subprocess.run(
-            [poly_bin, "-q"],
+            [poly_bin, "-q", "--error-exit"],
             input=sml_script,
             cwd=PROGRAM_DIR,
             text=True,
@@ -80,7 +80,7 @@ class TestHOLDefinitionsAndEta(unittest.TestCase):
         OS.Process.exit(OS.Process.success);
         """
         proc = subprocess.run(
-            [poly_bin, "-q"],
+            [poly_bin, "-q", "--error-exit"],
             input=sml_script,
             cwd=PROGRAM_DIR,
             text=True,
@@ -226,7 +226,7 @@ class TestHOLDefinitionsAndEta(unittest.TestCase):
         OS.Process.exit(OS.Process.success);
         """
         proc = subprocess.run(
-            [poly_bin, "-q"],
+            [poly_bin, "-q", "--error-exit"],
             input=sml_script,
             cwd=PROGRAM_DIR,
             text=True,

@@ -22,13 +22,15 @@ struct
         end))
 
   (* Theorem: Global Choice on singleton equality is the identical element *)
-  (* forall a:Class. (eps x. x = a) = a *)
+  (* forall a:Class. Set(a) -> (eps x. x = a) = a *)
+  (* [WHY] eps chooses among sets: for a proper class a no set equals a, so Set(a) is needed. *)
   val proofSingletonChoiceEq : Expr =
     ETLam ("a", ClassSort,
-      let
-        val exWitness = EPack (FVar "a", ERefl (FVar "a"), TSigma ("x", SetSort, TEq (FVar "x", FVar "a")))
-      in
-        ESnd (EApp (EAxGlobalChoice ("x", TEq (FVar "x", FVar "a")), exWitness))
-      end)
+      ELam ("hSetA", TSet (FVar "a"),
+        let
+          val exWitness = EPack (FVar "a", ERefl (FVar "a"), TSigma ("x", SetSort, TEq (FVar "x", FVar "a")))
+        in
+          ESnd (EApp (EAxGlobalChoice ("x", TEq (FVar "x", FVar "a")), exWitness))
+        end))
 
 end;

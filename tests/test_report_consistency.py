@@ -54,7 +54,7 @@ class ReportConsistency(unittest.TestCase):
                        env={**os.environ, "GIT_COMMITTER_DATE": stamp})
         commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=worktree, text=True).strip()
         result = subprocess.run(
-            ["poly", "-q"], cwd=ROOT / "program", input=(
+            ["poly", "-q", "--error-exit"], cwd=ROOT / "program", input=(
                 'use "shared/html/html_common.ML";\n'
                 f'OS.FileSys.chDir {json.dumps(str(worktree))};\n'
                 'val (rev, date, _, _) = get_git_build_info ();\n'

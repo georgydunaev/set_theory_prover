@@ -4,8 +4,8 @@ program/mktd3/theories/mktd3_types.obt and the definitions and axioms of the lib
 
 Not written as a theory file (36)
 
-  proofSingletonChoiceEq: NBGCompiler finds no formula for it
   proofChoiceFromNonEmptyClass: elaboration: no elaboration rule for global_choice(x. (x in A))
+  proofSingletonChoiceEq: elaboration: no elaboration rule for global_choice(x. (x = a))
   proofCartesianProdIntro: Unknown constant: pst_dunaev_pair_set
   proofInverseInvolutive: Unknown constant: pst_dunaev_pair_swap_set
   proofBijectiveInverse: Unknown constant: pst_dunaev_pair_swap_set

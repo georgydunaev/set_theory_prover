@@ -115,7 +115,7 @@ class TestNBGCompiler(unittest.TestCase):
         val _ = OS.Process.exit OS.Process.success;
         """
         res = subprocess.run(
-            ["poly", "-q"],
+            ["poly", "-q", "--error-exit"],
             input=sml_script,
             text=True,
             capture_output=True,
@@ -150,7 +150,7 @@ class TestNBGCompiler(unittest.TestCase):
         val _ = OS.Process.exit OS.Process.success;
         """
         res = subprocess.run(
-            ["poly", "-q"],
+            ["poly", "-q", "--error-exit"],
             input=sml_script,
             text=True,
             capture_output=True,
@@ -169,15 +169,15 @@ class TestNBGCompiler(unittest.TestCase):
         val _ = NBGCompiler.typeCheck [] NBGRegularity.proofMembershipAsym;
         val _ = NBGCompiler.typeCheck [] NBGSetAlgebra.proofInterEmptyRight;
         val _ = NBGCompiler.typeCheck [] NBGSetAlgebra.proofUnionEmptyRight;
-        val _ = NBGCompiler.typeCheck [] NBGPowerTheorems.proofPowerIntroSub;
-        val _ = NBGCompiler.typeCheck [] NBGPowerTheorems.proofEmptyInPower;
+        val _ = NBGCompiler.typeCheckWithTheory NBGCompiler.MK_Impredicative [] NBGPowerTheorems.proofPowerIntroSub;
+        val _ = NBGCompiler.typeCheckWithTheory NBGCompiler.MK_Impredicative [] NBGPowerTheorems.proofEmptyInPower;
         val _ = NBGCompiler.typeCheck [] NBGFunctions.proofSingleValuedElim;
         val _ = NBGCompiler.typeCheck [] NBGFunctions.proofInjectiveRelElim;
         val _ = print "NBG_STDLIB_EXPANDED_OK\\n";
         val _ = OS.Process.exit OS.Process.success;
         """
         res = subprocess.run(
-            ["poly", "-q"],
+            ["poly", "-q", "--error-exit"],
             input=sml_script,
             text=True,
             capture_output=True,

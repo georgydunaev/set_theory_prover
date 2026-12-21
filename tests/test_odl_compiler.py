@@ -60,7 +60,7 @@ use {sml_string(out)};""")
             script = os.path.join(work, "run.ML")
             with open(script, "w") as f:
                 f.write("\n".join(lines))
-            result = subprocess.run([os.environ.get("POLY_BIN", "poly"), "-q", "--maxheap", "1000", "--use", script],
+            result = subprocess.run([os.environ.get("POLY_BIN", "poly"), "-q", "--error-exit", "--maxheap", "1000", "--use", script],
                                     cwd=REPO, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=600)
         found = re.findall(r"^CALL (.*) = (\S+) = (\S+)$", result.stdout, re.M)
         self.assertEqual(len(found), sum(len(CASES[m][1]) for m in chosen), result.stdout[-3000:])
