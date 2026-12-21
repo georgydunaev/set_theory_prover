@@ -108,17 +108,27 @@ Names: `MKTD1-theory` / `MKTD3-theory` (the theories), `MKTD1-system` / `MKTD3-s
 implementations; `-prover` is a synonym), `MKTD1-framework` / `MKTD3-framework` (the logical
 frameworks). In `program/bridge/`, "Variant 1" is MKTD1 and "Variant 2" is MKTD3.
 
-How the front end, the bridge and the MKTD3 kernel relate:
-- MKTD3 has one kernel, `DependentTypeChecker.check` (`program/mktd3/kernel/dependent_typechecker.ML` +
-  `program/mktd3/kernel/dependent_eval.ML`); it checks the records that `program/mktd3/library/verified_theorems.ML` reads. `NBGCompiler`
-  (`program/mktd3/nbg/nbg_compiler.ML`, `nbg_surface_compiler.ML`) is the front end of the `.mktd3` language:
-  every `.mktd3` and bridge proof is elaborated into a `DependentSyntax` term (Set-sorted binders
-  become Class binders with a `Set` hypothesis, set-witnesses get explicit proofs) and checked by
-  the kernel (`program/bridge/assistant.ML`, gate step 3b, #8096). `NBGCompiler.typeCheck` is
-  untrusted front-end code: it infers the types that guide elaboration and the MKTD1 display;
-  the kernel decides (operator decision 2026-11-26, as in Lean/Coq elaborators).
-- `program/bridge/variant_bridge.ML` translates statement representations between MKTD1 and MKTD3 and
-  runs consistency checks; it does not transfer proofs.
+The parts of MKTD3 and the names used for them (decision `mktd3/part-names`). A program is named
+by what it reads and what it produces or decides: a **translator from X to Y** changes the
+representation and decides nothing; a **checker of X** decides. Only the MKTD3 kernel checks a
+theorem against MKTD3 (decision `mktd3/two-stages`).
+
+| Name | What it is | Program |
+|---|---|---|
+| MKTD3 kernel (checker of MKTD3 kernel terms) | decides whether a kernel term has a type in a context | `DependentTypeChecker.check` (`program/mktd3/kernel/dependent_typechecker.ML`, `dependent_eval.ML`) |
+| kernel-term notation | the part of a `.mktd3` file whose proofs are kernel terms (`term theorem NAME : TYPE := TERM;`, `axiom`, `definition`); the MKTD3 library is written in it | read by `program/mktd3/theories/nbg_term_layer.ML` |
+| proof-expression notation | the part of a `.mktd3` file whose proofs are proof expressions (`theorem NAME (BINDERS) : FORMULA = PROOF;`), as in `examples/` | read by `program/mktd3/nbg/nbg_surface_compiler.ML` |
+| type inference of proof expressions | infers the types of a proof expression; they guide the translation and the MKTD1 display; it decides nothing | `NBGCompiler.typeCheck` (`program/mktd3/nbg/nbg_compiler.ML`) |
+| translator from proof expressions to kernel terms | a binder over sets becomes a binder over classes with a `Set` hypothesis; a cited postulate becomes its proof in the library, or is refused when the library has none | `NBGKernelBridge` (`program/mktd3/nbg/nbg_kernel_bridge.ML`) |
+| translator of statements between MKTD1 and MKTD3 | translates statements and compares them; transfers no proof | `program/bridge/variant_bridge.ML` |
+| translator from `.mktd3` to `.obt` | writes a theory file from what the MKTD3 kernel accepted, with the rules it uses (end of stage 1) | `program/mktd3/theories/nbg_to_obt.ML`, `library_to_obt.ML` |
+| checker of theory files | checks a `.obt` file by the rules that file declares or uses (stage 2); not a kernel | `program/obt/obt_checker.ML` |
+| translator from the SML libraries to `.mktd3` | PLAN 11 step 5; not written | none |
+
+A proof expression counts only when the MKTD3 kernel accepts its translation (operator decision
+2026-11-26, as in Lean and Rocq). Wanted: the translation of every proof expression that the type
+inference accepts is accepted by the MKTD3 kernel, or the type inference refuses it with a reason
+(#8509).
 - MKTD3 constants resolve in the signature supplied to a checking invocation; local binders
   extend a separate variable context. Binder extension preserves dependencies in earlier
   context entries by freshening colliding names (`dependent_typechecker.ML`).
@@ -588,8 +598,9 @@ Trusted:
 **Both systems** trust the compiler and runtime: Poly/ML and its SML Basis Library.
 
 **Not trusted:** the theorem libraries (`program/mktd1/library/`, the MKTD3 records in
-`program/mktd3/theories/*.mktd3`), tactics (`mktd1/tactics/08_tactics.ML`), the `.mktd3` front end
-(`nbg_compiler.ML`, `nbg_surface_compiler.ML`, `NBGCompiler.typeCheck`), `bridge/variant_bridge.ML`,
+`program/mktd3/theories/*.mktd3`), tactics (`mktd1/tactics/08_tactics.ML`), the type inference of proof
+expressions and the translators (`nbg_compiler.ML`, `nbg_surface_compiler.ML`, `nbg_kernel_bridge.ML`,
+`bridge/variant_bridge.ML`, `nbg_to_obt.ML`),
 all page, LaTeX and certificate generators (including the printers in `03_printers.ML`, which
 affect only what a reader sees), and every Python and shell tool.
 

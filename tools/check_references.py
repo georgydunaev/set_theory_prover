@@ -29,8 +29,10 @@ import re
 import sys
 from pathlib import Path
 from kernel_pass import check_reports
+from workspace_paths import REPO_DIR, workspace_dir
 
-WS = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+# [WHY] This checkout is read where it is (also a worktree); the other clones beside the main checkout.
+WS = workspace_dir()
 DB = os.path.join(WS, "obeliskproofassistant.github.io/generated/theory_db.json")
 
 # [WHY] Entry names are lowercase snake_case (thm_omega_cardinal); the
@@ -54,19 +56,19 @@ def code_identifiers():
     structures such as ThmWithPrf, MKTD3 records, helper names).  A name in a document that is
     neither an index entry nor one of these points at nothing."""
     ids = set()
-    root = os.path.join(WS, "set_theory_prover/program")
+    root = os.path.join(REPO_DIR, "program")
     for dirpath, dirs, files in os.walk(root):
         for f in files:
             if f.endswith((".ML", ".mktd3")):
                 ids.update(BARE.findall(open(os.path.join(dirpath, f), encoding="utf-8", errors="replace").read()))
     # [WHY] Theorems declared in .mktd3 programs are code too.
-    for dirpath, dirs, files in os.walk(os.path.join(WS, "set_theory_prover/program/mktd3/examples")):
+    for dirpath, dirs, files in os.walk(os.path.join(REPO_DIR, "program/mktd3/examples")):
         for f in files:
             if f.endswith(".mktd3"):
                 ids.update(BARE.findall(open(os.path.join(dirpath, f), encoding="utf-8", errors="replace").read()))
-    for f in os.listdir(os.path.join(WS, "set_theory_prover/examples")):
+    for f in os.listdir(os.path.join(REPO_DIR, "examples")):
         if f.endswith(".mktd3"):
-            ids.update(BARE.findall(open(os.path.join(WS, "set_theory_prover/examples", f), encoding="utf-8", errors="replace").read()))
+            ids.update(BARE.findall(open(os.path.join(REPO_DIR, "examples", f), encoding="utf-8", errors="replace").read()))
     return ids
 
 
@@ -102,7 +104,7 @@ def site_files(repo):
 
 
 def stp_docs():
-    root = os.path.join(WS, "set_theory_prover")
+    root = REPO_DIR
     out = [os.path.join(root, f) for f in ("README.md", "FACTBOOK.md", "PROJECT.dev.md", "NOTATION.txt")]
     for d in ("docs/want", "docs/decided", "docs/reference", "docs/reference/syntaxes", "docs/reference/rules", "docs/reference/models", "docs/generated", "docs/explain"):
         p = os.path.join(root, d)
@@ -227,7 +229,7 @@ def main():
     just_exported = "--just-exported" in sys.argv
     # Names/statuses alone cannot detect an old formula with the same identifier.
     try:
-        check_reports(Path(WS) / "set_theory_prover", Path(DB).parent, certified=not just_exported)
+        check_reports(Path(REPO_DIR), Path(DB).parent, certified=not just_exported)
     except (OSError, ValueError) as exc:
         print("Report freshness: %s; run the kernel gate and SML exporter." % exc)
         return 1

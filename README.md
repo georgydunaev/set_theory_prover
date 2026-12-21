@@ -100,8 +100,9 @@ also shows how to export the standalone Standard ML source.
 ./obelisk check program/mktd3/examples/verified_proofs_of.mktd3 --json
 ```
 
-A `.mktd3` proof is translated by `NBGKernelBridge`, and `DependentTypeChecker` checks it against its declared
-statement. Each theorem follows the theory declared in the file; `--theory` requires one theory of all of them.
+A proof in kernel-term notation is checked by the MKTD3 kernel (`DependentTypeChecker`) as written; a proof
+expression is first translated to a kernel term (`NBGKernelBridge`), and the kernel checks that term against its declared
+statement (names: FACTBOOK, "The parts of MKTD3"). Each theorem follows the theory declared in the file; `--theory` requires one theory of all of them.
 A `.obt` file is checked by the rules it declares or uses. A `.ML` file is only run: that establishes no
 theorem by itself.
 
