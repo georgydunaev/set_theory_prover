@@ -6,8 +6,10 @@ import re
 import subprocess
 from pathlib import Path
 
+from workspace_paths import sibling
+
 PROVER = Path(__file__).resolve().parents[1]
-SITE = PROVER.parent / "obeliskproofassistant.github.io" / "generated"
+SITE = Path(sibling("obeliskproofassistant.github.io")) / "generated"
 
 
 def checkout_version(root, marker):

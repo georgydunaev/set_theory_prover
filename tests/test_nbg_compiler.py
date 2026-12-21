@@ -12,6 +12,8 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from nbg_kernel_check import kernel_verdicts  # noqa: E402
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools"))
+from workspace_paths import sibling  # noqa: E402
 
 REPO_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 NBG_COMPILER_PATH = os.path.join(REPO_DIR, "program", "mktd3/nbg/nbg_compiler.ML")
@@ -165,7 +167,7 @@ class TestNBGCompiler(unittest.TestCase):
 
     def test_nbg_standard_library_modules_in_polyml(self):
         """Verifies the expanded NBG standard library modules (regularity, set algebra, power, functions)."""
-        unfolded_path = os.path.join(REPO_DIR, "..", "obeliskproofassistant.github.io", "generated", "export", "obelisk_unfolded.ML")
+        unfolded_path = os.path.join(sibling("obeliskproofassistant.github.io"), "generated", "export", "obelisk_unfolded.ML")
         self.assertTrue(os.path.isfile(unfolded_path))
         sml_script = f"""
         use "{unfolded_path}";

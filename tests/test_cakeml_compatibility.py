@@ -13,7 +13,9 @@ import unittest
 
 REPO_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 PROGRAM_DIR = os.path.join(REPO_DIR, "program")
-SITE_GENERATED = os.path.join(REPO_DIR, "..", "obeliskproofassistant.github.io", "generated")
+sys.path.insert(0, os.path.join(REPO_DIR, "tools"))
+from workspace_paths import sibling  # noqa: E402
+SITE_GENERATED = os.path.join(sibling("obeliskproofassistant.github.io"), "generated")
 # Written by program/site/export_certificates_and_bundles.ML (tools/regen_site_detached.sh).
 UNFOLDED_ML = os.path.join(SITE_GENERATED, "export", "obelisk_unfolded.ML")
 sys.path.insert(0, os.path.join(REPO_DIR, "tools"))
