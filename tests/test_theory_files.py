@@ -109,7 +109,7 @@ class TestTheoryFiles(unittest.TestCase):
         with contextlib.redirect_stdout(out):
             self.assertEqual(cli.check_obt(self.path("uses_axiom.obt")), 0)
         self.assertIn("1 theorem proved, 0 blocks rejected", out.getvalue())
-        self.assertIn("rules declared: 11 in nat.obt, 1 in axiom.obt (axioms: wrong)", out.getvalue())
+        self.assertIn("theory: the rules of nat.obt, axiom.obt (axioms: wrong)", out.getvalue())
 
     def test_a_used_file_is_checked_once_until_a_text_changes(self):
         checked = []

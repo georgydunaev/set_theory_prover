@@ -143,13 +143,12 @@ def check_obt(path: str, as_json: bool = False) -> int:
         def accepted(kind):
             return sum(b["kind"] == kind and not b["problem"] for b in blocks)
         print(f"[{status}] '{path}': {count(accepted('theorem'), 'theorem')} proved, {count(len(failed), 'block')} rejected")
-        # [WHY] (operator, 2026-12-21) These are the declared rules, not the rules that a theorem needs, and never
-        # "0 rules assumed": no theorem is proved from nothing.
-        rules = [f"{accepted('rule')} in this file"] if accepted("rule") else []
-        rules += [f"{u['rules']} in {os.path.relpath(u['file'], os.path.dirname(abs_path))}"
-                  + (f" (axioms: {', '.join(u['axioms'])})" if u["axioms"] else "") for u in used if u["rules"]]
-        if rules:
-            print(f"  rules declared: {', '.join(rules)}")
+        # [WHY] (operator, 2026-12-21) What matters is the theory in which something is proved, not how many rules it has:
+        # the files whose rules a proof here may use, with their axioms by name.
+        theory = [name + (f" (axioms: {', '.join(axioms)})" if axioms else "") for name, axioms, has_rules in
+                  [("this file", [b["block"] for b in blocks if b["kind"] == "rule" and b["part"] == "Axiom"], accepted("rule"))]
+                  + [(os.path.relpath(u["file"], os.path.dirname(abs_path)), u["axioms"], u["rules"]) for u in used] if has_rules]
+        print(f"  theory: the rules of {', '.join(theory)}" if theory else "  theory: no rules are declared")
         marks = {"theorem": "proved", "definition": "defined", "rule": "rule"}
         for b in blocks:
             mark = "rejected" if b["problem"] else marks[b["kind"]]
@@ -420,7 +419,7 @@ def cmd_compile(
             return 1 if not_strict else 0
         print(f"[PASS] '{file_path}': the MKTD3 kernel accepts {count(len(entries), 'theorem')}")
         for e in entries:
-            print(f"  {e['name']:<28} : {e['formula']}")
+            print(f"  {e['name']:<28} in {e['declared_stage']}: {e['formula']}")
         return 0
 
     if abs_path.endswith(".obt"):
