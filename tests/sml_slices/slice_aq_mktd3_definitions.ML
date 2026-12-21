@@ -1,0 +1,89 @@
+(* Definitions of the .mktd3 files (#8485, decision mktd3/definitions): DependentTypeChecker.define refuses each kind
+   of wrong definition, and the reader builds both forms. *)
+use "program/shared/libs/unicodedefs.ML"; use "program/shared/libs/system_names.ML";
+use "program/mktd3/kernel/dependent_syntax.ML";
+use "program/mktd3/kernel/dependent_eval.ML";
+use "program/mktd3/kernel/dependent_typechecker.ML";
+fun mktd3Path (dir : string) (file : string) : string = "program/mktd3/" ^ dir ^ "/" ^ file;
+use (mktd3Path "library" "library_base.ML");
+use (mktd3Path "theories" "theory_reader.ML");
+use (mktd3Path "theories" "theory_source.ML");
+use (mktd3Path "theories" "nbg_term_layer.ML");
+structure SliceAQ =
+struct
+  open DependentSyntax DependentEval DependentTypeChecker
+  val ctx = LibraryBase.globalTheoremContext
+  val z = Var "%0" and a = Var "%1"
+  fun set x = App (Const "Set", x)
+  fun member x y = App (App (Const "In", x), y)
+  fun both p q = Sigma ("_", p, q)
+  val size = List.length (definitionTable ())
+  (* refused with a message that contains part, and the table is as it was *)
+  fun refused part d =
+    let val before_ = definitionTable ()
+    in (ignore (define ctx d); false)
+       handle TypeError m => String.isSubstring part m andalso definitionTable () = before_ end
+  val ok = DefOperator ("NewSelf", 1, App (Const "Union", a))
+
+  (* the reader, on a text in a temporary file *)
+  fun read text =
+    let
+      val tmp = OS.FileSys.tmpName ()
+      val os = TextIO.openOut tmp
+      val () = (TextIO.output (os, "theory MKTD3;\n" ^ text); TextIO.closeOut os)
+      val r = (NbgTermLayer.checkEntries ctx (NbgTermLayer.readEntries tmp); "")
+              handle NbgTermLayer.TermLayerError m => m
+    in OS.FileSys.remove tmp; r end
+  fun reads text = (case read text of "" => true | m => (print (m ^ "\n"); false))
+  fun fails part text = String.isSubstring part (read text)
+
+  val checks = [
+    ("name of a kernel definition", refused "already used" (DefClass ("V", Const "EmptySet"))),
+    ("name of a constant", refused "already used" (DefPred ("In", 2, Const "True"))),
+    ("name of a postulate", refused "already used" (DefPred ("axm_extensionality", 0, Const "True"))),
+    ("name of a rule of False", refused "already used" (DefPred ("False", 0, Const "True"))),
+    ("name known to the checker", refused "already used" (DefClass ("Unit", Const "V"))),
+    ("reserved projection name", refused "Reserved" (DefClass ("fst", Const "V"))),
+    ("free variable", refused "free variable y" (DefOperator ("New", 1, Var "y"))),
+    ("itself in its body", refused "Unknown constant: New" (DefPred ("New", 1, App (Const "New", a)))),
+    ("an unknown symbol in its body", refused "Unknown constant: Later" (DefClass ("New", Const "Later"))),
+    ("a proposition as a class", refused "definition New" (DefOperator ("New", 1, set a))),
+    ("a class as a proposition", refused "definition New" (DefPred ("New", 1, a))),
+    ("a body of another type (DefTerm)", refused "definition New" (DefTerm ("New", TNat, Const "V"))),
+    ("a listed type that is no type", refused "definition New" (DefType ("New", [Const "V"], Const "True"))),
+    ("a listed type with a free variable", refused "depends on" (DefType ("New", [TClass, Id (TClass, a, a)], Const "True"))),
+    ("a member that may be a proper class", refused "proper-class" (DefMember ("New", 1, Id (TClass, z, a)))),
+    ("a correct definition is accepted", (ignore (define ctx ok); List.length (definitionTable ()) = size + 1)),
+    ("the same definition again adds nothing", (ignore (define ctx ok); List.length (definitionTable ()) = size + 1)),
+    ("another definition of the same name", refused "another definition" (DefOperator ("NewSelf", 1, a))),
+    ("the same name in the context", ((ignore (define (define ctx ok) ok); false) handle TypeError _ => true)),
+    ("conversion unfolds it", convFuel 1000 [] (App (Const "NewSelf", Const "V")) (App (Const "Union", Const "V"))),
+
+    ("both forms, used by theorems", reads
+      ("definition ReadTwin (A : Class) : Class := UPair A A;\n" ^
+       "definition ReadPred (A B : Class) : Prop := Id Class A (ReadTwin B);\n" ^
+       "definition ReadConst : Class := ReadTwin V;\n" ^
+       "definition ReadIff (P Q : Prop) : Prop := (Sigma (_ : (Pi (_ : P) -> Q)) * (Pi (_ : Q) -> P));\n" ^
+       "member definition ReadMeet (A B : Class) (z : Class) := (Sigma (_ : (In z A)) * (In z B));\n" ^
+       "member definition ReadFamily (P : (Pi (_ : Class) -> Prop)) (z : Class) := (Sigma (_ : (Set z)) * (P z));\n" ^
+       "term theorem read_twin : (Pi (A : Class) -> (Id Class (ReadTwin A) (UPair A A))) := (fn (A : Class) => (refl (ReadTwin A)));\n" ^
+       "term theorem read_meet : (Pi (A B z : Class) (h : (In z (ReadMeet A B))) -> (In z A))\n" ^
+       "  := (fn (A B z : Class) (h : (In z (ReadMeet A B))) => (fst h));\n")),
+    ("parameters keep their order", List.exists (fn d => d = DefMember ("ReadMeet", 2, both (member z a) (member z (Var "%2")))) (definitionTable ())),
+    ("a definition used before it is made", fails "Unknown constant: ReadLate"
+      "definition ReadEarly : Class := ReadLate;\ndefinition ReadLate : Class := V;\n"),
+    ("a type other than Prop and Class", fails "Prop or Class" "definition ReadNat : Nat := 0;\n"),
+    ("no type", fails "Prop or Class" "definition ReadNone (A : Class) := A;\n"),
+    ("a class with a parameter that is no class", fails "member definition" "definition ReadF (P : Prop) : Class := V;\n"),
+    ("a member definition with a type", fails "states no type" "member definition ReadG (z : Class) : Class := V;\n"),
+    ("a member definition without a member", fails "last parameter" "member definition ReadH := V;\n"),
+    ("two parameters of one name", fails "same name" "definition ReadD (A A : Class) : Class := A;\n"),
+    ("a constant with the name of a definition", fails "already used" "definition ReadK : Class := V;\nconstant ReadK : Prop;\n"),
+    ("a theorem with the name of a definition", fails "already used"
+      "definition ReadT : Class := V;\nterm theorem ReadT : (Id Class V V) := (refl V);\n")
+  ]
+  val passed = List.length (List.filter #2 checks)
+  val _ = List.app (fn (n, ok) => if ok then () else print ("slice_aq FAILED: " ^ n ^ "\n")) checks
+  val _ = print ("slice_aq: " ^ Int.toString passed ^ "/" ^ Int.toString (List.length checks) ^ " passed\n")
+  val _ = if passed = List.length checks then () else raise Fail "definition command regression"
+end;

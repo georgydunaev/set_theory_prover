@@ -901,6 +901,71 @@ struct
           (name, fullTy) :: ctx
         end
 
+  (* The type of the symbol that a definition defines. *)
+  fun definitionType (d: Definition) : Term =
+    let
+      fun from tys result = List.foldr (fn (ty, acc) => Pi ("_", ty, acc)) result tys
+      fun classes n = List.tabulate (n, fn _ => TClass)
+    in
+      case d of
+        DefPred (_, n, _) => from (classes n) TProp
+      | DefMember (_, n, _) => from (classes n) TClass
+      | DefPairMember (_, n, _) => from (classes n) TClass
+      | DefMemberTyped (_, tys, _) => from tys TClass
+      | DefClass _ => TClass
+      | DefOperator (_, n, _) => from (classes n) TClass
+      | DefType (_, tys, _) => from tys TProp
+      | DefTerm (_, ty, _) => ty
+    end
+
+  (* One definition in the context ctx: its symbol has a type; with every parameter (and the member) a class,
+     or of its listed type, the body has the type of the defined side and no other free variable; and a
+     membership definition is false for a proper-class member (#8193). *)
+  fun checkDefinition (ctx: Context) (d: Definition) : unit =
+    let
+      fun fail m = raise TypeError ("definition " ^ definitionName d ^ ": " ^ m)
+      val ty = definitionType d
+      val body = definitionBody d
+      val params = definitionParams d
+      val listed = case d of DefMemberTyped (_, tys, _) => TClass :: tys | DefType (_, tys, _) => tys
+                           | _ => List.map (fn _ => TClass) params
+      val inner = ListPair.zip (params, listed) @ ctx
+      val _ = if List.null (freeVars ty) then () else fail "a parameter's type depends on another parameter"
+      val _ = case List.filter (fn x => not (List.exists (fn p => p = x) params)) (freeVars body) of
+                [] => ()
+              | x :: _ => fail ("free variable " ^ x)
+      val _ = (ignore (sortOf ctx ty);
+               case d of
+                 DefClass _ => check ctx body TClass
+               | DefTerm _ => check ctx body ty
+               | DefOperator _ => check inner body TClass
+               | _ => (case sortOf inner body of TProp => () | _ => raise TypeError "the body is not a proposition"))
+              handle TypeError m => fail m
+    in
+      case membershipGuardViolation d of NONE => () | SOME reason => raise TypeError reason
+    end
+
+  (* Adds a definition to the ones conversion unfolds, and its symbol to ctx.
+     [WHY] The symbol is new: no entry of ctx and no other definition has its name, so nothing already checked speaks of
+     it. The body is checked in ctx, without the symbol, so it uses earlier symbols only and unfolding ends.
+     Reading a file again gives the same definition, which is accepted and not added a second time. *)
+  fun define (ctx: Context) (d: Definition) : Context =
+    let
+      val c = definitionHead d
+      val ty = definitionType d
+      fun known () = (ignore (infer ctx (Const c)); true) handle TypeError _ => false
+      val _ = declared (c, ty)
+      val _ = if Option.isSome (falseRule c) orelse List.exists (fn (n, _) => n = c) ctx orelse known ()
+              then raise TypeError ("definition " ^ c ^ ": the name is already used") else ()
+      val _ = checkDefinition ctx d
+    in
+      (case List.filter (fn d' => definitionHead d' = c) (definitionTable ()) of
+         [] => appendDefinition d
+       | [d'] => if d = d' then () else raise TypeError ("definition " ^ c ^ ": there is another definition of it")
+       | _ => raise TypeError ("definition " ^ c ^ ": the name is already used"));
+      ctx @ [(c, ty)]
+    end
+
   (* Well-formedness of a whole context, read as a telescope in declaration
      order (the head of the list is declared first): every declared type must be
      a type in the context of the EARLIER entries only, and no name is declared

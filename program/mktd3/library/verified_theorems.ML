@@ -46,8 +46,13 @@ struct
 
   (* The entries of the library: sections and theorems, in the order of checking. *)
   val libraryEntries : NbgTermLayer.Entry list = NbgTermLayer.readEntries TheorySource.library
+  (* the postulates and constants, then the symbols the library defines *)
+  val globalTheoremContext : Context =
+    LibraryBase.globalTheoremContext @
+    List.mapPartial (fn NbgTermLayer.Definition { name, definition, ... } => SOME (name, DependentTypeChecker.definitionType definition)
+                      | _ => NONE) libraryEntries
   (* every abbreviation of the library is of the kind it is declared (decision mktd3/no-repetition) *)
-  val _ = NbgTermLayer.checkAbbreviations globalTheoremContext libraryEntries
+  val _ = NbgTermLayer.checkAbbreviations LibraryBase.globalTheoremContext libraryEntries
 
   (* [WHY] A record's number is its position (PLAN 11: positions are generated). *)
   val allTheorems : TheoremRecord list =
@@ -682,7 +687,7 @@ struct
       fun bodyConsts c =
         List.concat (List.map (fn d => if DependentEval.definitionHead d = c
                                        then DependentEval.constsOf (DependentEval.definitionBody d)
-                                       else []) DependentEval.definitionTable)
+                                       else []) (DependentEval.definitionTable ()))
       fun close seen [] = seen
         | close seen (c :: rest) =
             if List.exists (fn y => y = c) seen then close seen rest
@@ -695,7 +700,7 @@ struct
   val checkedDefinitions =
     List.filter (fn d => usesConst (DependentEval.definitionHead d) orelse
                          (selectionActive andalso selectedName (DependentEval.definitionName d)))
-      DependentEval.definitionTable
+      (DependentEval.definitionTable ())
   val checkedEliminable : (string * Term) list =
     List.filter (fn (n, _) => usesConst n) eliminablePostulates
   val _ =
@@ -755,39 +760,8 @@ struct
         raise Fail ("VerifiedTheorems: ill-formed context entries: " ^
                     String.concatWith "; " (List.map (fn (n, m) => n ^ ": " ^ m) bad))
 
-  (* Mandatory load-time check of the registered definitions (#8096 step 2): with every
-     parameter (and the member) a class, or of its listed type (DefMemberTyped, DefType), each
-     body must be a proposition. *)
-  val _ =
-    List.app (fn d =>
-      let
-        fun classes ps = List.map (fn p => (p, TClass)) ps
-        fun params n = List.tabulate (n, fn i => "%" ^ Int.toString (i + 1))
-        val (body, pctx) =
-          case d of
-            DependentEval.DefPred (_, n, b) => (b, classes (params n))
-          | DependentEval.DefMember (_, n, b) => (b, classes ("%0" :: params n))
-          | DependentEval.DefPairMember (_, n, b) => (b, classes (["%x", "%y"] @ params n))
-          | DependentEval.DefMemberTyped (_, tys, b) =>
-              (b, ("%0", TClass) :: ListPair.zip (params (List.length tys), tys))
-          | DependentEval.DefClass (_, b) => (b, [])
-          | DependentEval.DefOperator (_, n, b) => (b, classes (params n))
-          | DependentEval.DefType (_, tys, b) => (b, ListPair.zip (params (List.length tys), tys))
-          | DependentEval.DefTerm (_, _, b) => (b, [])
-        val ctx = pctx @ globalTheoremContext
-      in
-        (case d of
-           DependentEval.DefClass (_, b) =>
-             (check ctx b TClass handle TypeError m => raise Fail ("definition " ^ DependentEval.definitionName d ^ ": " ^ m))
-         | DependentEval.DefTerm (_, ty, b) =>
-             (check ctx b ty handle TypeError m => raise Fail ("definition " ^ DependentEval.definitionName d ^ ": " ^ m))
-         | DependentEval.DefOperator (_, _, b) =>
-             (check ctx b TClass handle TypeError m => raise Fail ("definition " ^ DependentEval.definitionName d ^ ": " ^ m))
-         | _ =>
-             case (sortOf ctx body handle TypeError m => raise Fail ("definition " ^ DependentEval.definitionName d ^ ": " ^ m)) of
-               TProp => ()
-             | _ => raise Fail ("definition " ^ DependentEval.definitionName d ^ " is not a proposition"))
-      end) checkedDefinitions
+  (* Mandatory load-time check of the definitions (#8096 step 2, #8193), those of the kernel and those of the library. *)
+  val _ = List.app (fn d => checkDefinition globalTheoremContext d handle TypeError m => raise Fail m) checkedDefinitions
 
   (* [WHY] M1 (ticket #8133): the definitions are declared constants with
      checked bodies.  Besides the typing above: each definition has its own name; a body uses no
@@ -796,7 +770,7 @@ struct
      every definition is an abbreviation. *)
   val _ =
     let
-      val defs = DependentEval.definitionTable
+      val defs = DependentEval.definitionTable ()
       val names = List.map DependentEval.definitionName defs
       fun dup [] = NONE
         | dup (n :: r) = if List.exists (fn m => m = n) r then SOME n else dup r
@@ -820,12 +794,11 @@ struct
       List.app (visit []) heads
     end
 
-  (* #8193: every membership definition is false for a proper-class member (see
-     DependentEval.properClassFalse and the MKTD3 model article). *)
+  (* #8193: also those outside the selection of a selected check *)
   val _ =
     List.app (fn d => case DependentEval.membershipGuardViolation d of
                         NONE => () | SOME reason => raise Fail reason)
-      DependentEval.definitionTable
+      (DependentEval.definitionTable ())
 
   (* Mandatory load-time verification of all MKTD3-system theorems; in selected checking one
      PASS/FAIL line per selected record and no exception, so every selected record is reported. *)

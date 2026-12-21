@@ -6,6 +6,8 @@
       section "Name";   subsection "Name";
       abbrevType NAME (x y : TERM) (z : TERM) := TERM;   (a type)
       abbrevFm likewise (a formula); abbrevTerm, abbrevPrf NAME (params) : TYPE := TERM;
+      definition NAME (params) : TYPE := TERM;   (a new symbol, equal to its body; TYPE is Prop or Class)
+      member definition NAME (params) (z : Class) := TERM;   (a new class symbol: z in NAME params == TERM)
       constant NAME : TERM;
       term theorem NAME : TERM := TERM;
       term theorem NAME : TERM by TACTIC DEPTH;
@@ -47,6 +49,7 @@ struct
   datatype Entry =
       Section of int * string                 (* depth 1 = section, 2 = subsection *)
     | Abbrev of { kind: Kind, name: string, params: (string * Term) list, ty: Term option, body: Term, file: string }
+    | Definition of { name: string, definition: DependentEval.Definition, file: string }
     | Constant of string * Term
     | Theorem of { name: string, statement: Term, proof: Term, file: string }
 
@@ -342,6 +345,39 @@ struct
       val ty' = Option.map (fn t => #2 (peel k (expand file abbrevs t) [])) ty
     in ((name, params, body), typedParams, ty') end
 
+  (* The definition of a new symbol, with the parameters written %1, %2, ... and the member %0, as in
+     DependentEval.Definition. Not checked here: DependentTypeChecker.define does. *)
+  fun readDefinition (file : string) (abbrevs : Abbreviation list) (member : bool) (text : string)
+        : string * DependentEval.Definition =
+    let
+      val ((name, names, body), params, ty) = readAbbreviation file abbrevs text
+      fun err m = fail file ("definition " ^ name ^ ": " ^ m)
+      fun distinct [] = true
+        | distinct (x :: xs) = not (List.exists (fn y => y = x) xs) andalso distinct xs
+      val _ = if distinct names then () else err "two parameters have the same name"
+      val (params', member') =
+        if not member then (params, [])
+        else case (ty, List.rev params) of
+                 (SOME _, _) => err "a member definition states no type; its symbol is a class"
+               | (NONE, (z, TClass) :: rest) => (List.rev rest, [(z, Var "%0")])
+               | _ => err "the last parameter of a member definition is the member, (z : Class)"
+      val tys = List.map #2 params'
+      val n = List.length tys
+      val classes = List.all (fn t => t = TClass) tys
+      val template = DependentEval.instantiate body
+        (member' @ ListPair.map (fn ((x, _), i) => (x, Var ("%" ^ Int.toString i))) (params', List.tabulate (n, fn i => i + 1)))
+      open DependentEval
+    in
+      (name,
+       if member then (if classes then DefMember (name, n, template) else DefMemberTyped (name, tys, template))
+       else case ty of
+                SOME TProp => if classes then DefPred (name, n, template) else DefType (name, tys, template)
+              | SOME TClass => if n = 0 then DefClass (name, template)
+                               else if classes then DefOperator (name, n, template)
+                               else err "the parameters of a class are classes; use 'member definition' for others"
+              | _ => err "states its type, Prop or Class: definition NAME (params) : TYPE := TERM")
+    end
+
   fun dirOf (path : string) : string =
     case List.rev (String.fields (fn c => c = #"/") path) of
         _ :: rest => String.concatWith "/" (List.rev ("" :: rest))
@@ -386,13 +422,32 @@ struct
   fun readEntries (path : string) : Entry list =
     let
       val abbrevs = ref ([] : Abbreviation list)
+      (* [WHY] A definition is checked and added while the file is read: the searches of 'by TACTIC' run during
+         reading and may need it. The context holds the names before it, with their types. *)
+      val context = ref LibraryBase.globalTheoremContext
+      (* [WHY] a record of the library may restate a postulate under its name, but no entry the name of a defined symbol *)
+      fun notDefined p n =
+        if List.exists (fn d => DependentEval.definitionHead d = n) (DependentEval.definitionTable ())
+        then fail p (n ^ ": the name is already used by a definition") else ()
+      fun define p member text =
+        let val (n, d) = readDefinition p (!abbrevs) member text
+        in context := DependentTypeChecker.define (!context) d
+                      handle DependentTypeChecker.TypeError m => fail p m;
+           [Definition { name = n, definition = d, file = p }] end
       fun decl p d =
         case firstWord d of
             ("section", q) => [Section (1, quoted p q)]
           | ("subsection", q) => [Section (2, quoted p q)]
           | ("constant", rest) =>
-              let val (n, t) = nameAndRest p rest
-              in [Constant (n, expand p (!abbrevs) (readTermTokens p n (tokens p n t)))] end
+              let
+                val (n, t) = nameAndRest p rest
+                val ty = expand p (!abbrevs) (readTermTokens p n (tokens p n t))
+              in notDefined p n; context := !context @ [(n, ty)]; [Constant (n, ty)] end
+          | ("definition", rest) => define p false rest
+          | ("member", rest) =>
+              (case firstWord rest of
+                   ("definition", rest2) => define p true rest2
+                 | _ => fail p ("expected 'member definition', got: member " ^ rest))
           | ("term", rest) =>
               (case firstWord rest of
                    ("theorem", rest2) =>
@@ -404,7 +459,8 @@ struct
                          case how of
                              ProofTokens prToks => expand p (!abbrevs) (readTermTokens p (n ^ " (proof)") prToks)
                            | ByTactic (t, depth) => runTactic p n t depth st
-                     in [Theorem { name = n, statement = st, proof = pr, file = p }] end
+                     in notDefined p n; context := !context @ [(n, st)];
+                        [Theorem { name = n, statement = st, proof = pr, file = p }] end
                  | _ => fail p ("expected 'term theorem', got: term " ^ rest))
           | (w, rest) =>
               (case kindOfWord w of
@@ -420,14 +476,20 @@ struct
      body are read under fn (params) => ..., so that the parameters are variables. *)
   datatype SourceEntry =
       SourceAbbrev of { kind: Kind, name: string, params: string list, ty: Term option, term: Term }
+    | SourceDefinition of { name: string, member: bool, params: string list, ty: Term option, term: Term }
     | SourceConstant of string * Term
     | SourceTheorem of { name: string, statement: Term, proof: Term option }
 
   fun sourceEntries (path : string) : (string * SourceEntry) list =
     let
+      fun definition p member text =
+        let val (n, params, ty, t) = abbreviationSource p text
+        in [(p, SourceDefinition { name = n, member = member, params = params, ty = ty, term = t })] end
       fun decl p d =
         case firstWord d of
-            ("constant", rest) =>
+            ("definition", rest) => definition p false rest
+          | ("member", rest) => definition p true (#2 (firstWord rest))
+          | ("constant", rest) =>
               let val (n, t) = nameAndRest p rest in [(p, SourceConstant (n, readTermTokens p n (tokens p n t)))] end
           | ("term", rest) =>
               (case firstWord rest of
@@ -452,6 +514,7 @@ struct
   fun sourceTerms (path : string) : (string * string * Term) list =
     List.concat (List.map
       (fn (p, SourceAbbrev { name, ty, term, ... }) => List.map (fn t => (p, name, t)) (getOpt (Option.map (fn u => [u]) ty, []) @ [term])
+        | (p, SourceDefinition { name, ty, term, ... }) => List.map (fn t => (p, name, t)) (getOpt (Option.map (fn u => [u]) ty, []) @ [term])
         | (p, SourceConstant (n, t)) => [(p, n, t)]
         | (p, SourceTheorem { name, statement, proof }) =>
             List.map (fn t => (p, name, t)) (statement :: getOpt (Option.map (fn u => [u]) proof, [])))
@@ -459,7 +522,7 @@ struct
 
   (* [WHY] (operator, 2026-12-20) The source of a theory with fewer records, such as MKTD2.mktd2: the
      declarations of path and of the files it uses, with only the theorems that keep accepts, the
-     abbreviations that they use (directly or through other abbreviations) and the headings that still
+     abbreviations and definitions that they use (directly or through others) and the headings that still
      have something under them. An abbreviation comes before its uses, so one pass from the end finds
      them. Comments are left out. Whether the theorems belong to the theory is not decided here: the
      generator that calls this checks it. *)
@@ -473,7 +536,10 @@ struct
             ("term", rest) => (case firstWord rest of ("theorem", rest2) => SOME (#1 (firstWord rest2)) | _ => NONE)
           | _ => NONE
       fun abbreviationName d =
-        case firstWord d of (w, rest) => (case kindOfWord w of SOME _ => SOME (#1 (firstWord rest)) | NONE => NONE)
+        case firstWord d of
+            ("definition", rest) => SOME (#1 (firstWord rest))
+          | ("member", rest) => SOME (#1 (firstWord (#2 (firstWord rest))))
+          | (w, rest) => (case kindOfWord w of SOME _ => SOME (#1 (firstWord rest)) | NONE => NONE)
       fun heading d = case firstWord d of ("section", _) => SOME 1 | ("subsection", _) => SOME 2 | _ => NONE
       (* [WHY] The words of the proofs are many; only the names of abbreviations are collected, found by
          binary search in their sorted vector, and the needed ones are marked in an array beside it. *)
@@ -561,6 +627,7 @@ struct
   fun checkAbbreviations (start : DependentTypeChecker.Context) (entries : Entry list) : unit =
     ignore (List.foldl
       (fn (Abbrev a, ctx) => (checkAbbreviation ctx a; ctx)
+        | (Definition { definition, ... }, ctx) => DependentTypeChecker.define ctx definition
         | (Constant (n, ty), ctx) => ctx @ [(n, ty)]
         | (Theorem { name, statement, ... }, ctx) => ctx @ [(name, statement)]
         | (Section _, ctx) => ctx) start entries)
@@ -573,6 +640,9 @@ struct
       fun go _ [] acc = List.rev acc
         | go ctx (Section _ :: rest) acc = go ctx rest acc
         | go ctx (Abbrev a :: rest) acc = (checkAbbreviation ctx a; go ctx rest acc)
+        | go ctx (Definition { definition, file, ... } :: rest) acc =
+            go (DependentTypeChecker.define ctx definition
+                handle DependentTypeChecker.TypeError m => raise TermLayerError (file ^ ": " ^ m)) rest acc
         | go ctx (Constant (n, ty) :: rest) acc =
             (ignore (DependentTypeChecker.sortOf ctx ty)
              handle DependentTypeChecker.TypeError m => raise TermLayerError ("constant " ^ n ^ ": " ^ m);

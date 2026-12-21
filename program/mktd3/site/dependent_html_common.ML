@@ -997,7 +997,7 @@ fun registered_equation name : (DependentSyntax.Term * DependentSyntax.Term) opt
           (member (App (App (Const "DOPair", Var "x"), Var "y")) (apply (args n)),
            inst body ([("%x", "x"), ("%y", "y")] @ numbered (args n)))
   in
-    Option.map equation (List.find (fn d => definitionHead d = name) definitionTable)
+    Option.map equation (List.find (fn d => definitionHead d = name) (definitionTable ()))
   end;
 
 (* [WHY] A symbol row declares the symbol with its type ("Symb In :

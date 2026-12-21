@@ -26,7 +26,7 @@ struct
     ("the pair unfolds by its definition", lookupDefinition pr = SOME dpr),
     ("conversion relates the pair and the Dunaev pair", conv_ok),
     ("the pair definition is recorded in the footprint", List.exists (fn n => n = "Pair") (!definitionsUsed)),
-    ("Pair is declared exactly once", List.length (List.filter (fn d => definitionName d = "Pair") definitionTable) = 1),
+    ("Pair is declared exactly once", List.length (List.filter (fn d => definitionName d = "Pair") (definitionTable ())) = 1),
     ("running out of steps raises EvalFuelExhausted", raises_fuel (fn () => evalFuel 50 [] loop)),
     ("the default evaluation also raises on a loop", raises_fuel (fn () => eval [] loop)),
     ("a terminating term evaluates within the steps", eval [] (App (Lam ("x", TClass, Var "x"), a)) = a)

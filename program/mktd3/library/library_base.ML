@@ -296,7 +296,7 @@ struct
   ] @
   (* the defined data constants (DefTerm, #8226) are declared with their types; their bodies are
      checked against these types at load time *)
-  List.mapPartial (fn DependentEval.DefTerm (c, ty, _) => SOME (c, ty) | _ => NONE) DependentEval.definitionTable
+  List.mapPartial (fn DependentEval.DefTerm (c, ty, _) => SOME (c, ty) | _ => NONE) DependentEval.kernelDefinitions
 
   (* Structure of a Theorem with Statement and Proof Program *)
   type TheoremRecord = {
