@@ -278,8 +278,10 @@ and absence of root overlap with $\beta$ give the parallel-reduction diamond pro
 modulo distinct variable/constant namespaces and capture avoidance.
 
 \paragraph{Definition-table guards and fuel-bounded conversion (M1, M5).}
-At kernel load time, \code{DependentEval} checks that \code{definitionTable} has distinct names, no
-free variables outside formal parameters, acyclic direct definitions (\code{DefPred},
+The library adds a definition with \code{DependentTypeChecker.define}, which refuses a name in use, a body
+with an unknown or later symbol, and a body that fails the conditions below. When the library is loaded, all of
+\code{definitionTable} is checked: distinct names, no
+free variables outside formal parameters, bodies of the right type, acyclic direct definitions (\code{DefPred},
 \code{DefType}, \code{DefOperator}, \code{DefClass}, \code{DefTerm}), and an explicit sethood guard
 on every membership rewrite (\code{DefMember}, \code{DefMemberTyped}, \code{DefPairMember}) via
 \code{membershipGuardViolation} (with $\omega$ the single listed exception). With membership
@@ -336,8 +338,8 @@ The library checks against $\Sigma_0 = \code{VerifiedTheorems.globalTheoremConte
 \paragraph{Syntactic implementation boundaries.}
 Lack of universe cumulativity across $\LargeType i\le\LargeType{i+1}$ and non-dependent fallback
 inference for pairs are intentional simplifications (M6). Two rule-level boundaries remain open:
-\textbf{M1}, moving \code{definitionTable} out of trusted kernel source into checked signature
-declarations; and \textbf{M7}, proving source-to-target statement fidelity for the untrusted
+\textbf{M1}, moving the remaining definitions of \code{kernelDefinitions} out of trusted kernel source into
+checked definitions of \code{.mktd3} files; and \textbf{M7}, proving source-to-target statement fidelity for the untrusted
 \code{.mktd3} elaborator (\code{NBGCompiler}, \#8141), whose output proof terms must always pass
 \code{DependentTypeChecker.check}.
 

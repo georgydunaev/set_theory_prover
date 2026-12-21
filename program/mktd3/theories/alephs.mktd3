@@ -80,6 +80,7 @@ subsection "The alephs";
 abbrevFm infinite_cardinal (k : Class) := (And (In k On) (And (Card k) (Subset omega k)));
 abbrevTerm infinite_cardinals : Class := (Kappa (fn (k : Class) => (infinite_cardinal k)));
 abbrevTerm aleph_step : (Pi (_ : Class) (_ : Class) -> Class) := fn (c x : Class) => (CardSucc x);
+definition Aleph (a : Class) : Class := (OrdIter omega aleph_step a);
 abbrevPrf infinite_member (k : Class) (h : (infinite_cardinal k)) : (In k infinite_cardinals) := (typed (In k infinite_cardinals) ((fst (fst h)), h));
 
 term theorem thm_union_as_one_union :

@@ -200,8 +200,8 @@ d ::={}& \mathsf{val}\ x : A = t \\
 \end{definition}
 
 \paragraph{Registered definition entries.}
-Constants unfolded by the kernel's immutable table \code{DependentEval.definitionTable} take one of
-eight syntactic shapes:
+Constants unfolded by conversion (\code{DependentEval.definitionTable}: the definitions of the kernel, then those
+added by \code{DependentTypeChecker.define} from \code{.mktd3} files) take one of eight syntactic shapes:
 \begin{itemize}[nosep]
 \item Direct constant and parameterized definitions: \code{DefPred}, \code{DefType},
       \code{DefOperator}, \code{DefClass} ($c\,x_1\dots x_k := \delta$ with distinct formal

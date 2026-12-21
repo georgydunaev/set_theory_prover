@@ -153,8 +153,12 @@ struct
       val abbrevs = List.mapPartial (fn (_, NbgTermLayer.SourceAbbrev a) => SOME a | _ => NONE) entries
       val bodies = NbgTermLayer.abbreviationsOf path
       fun abbrevBody c = Option.map #3 (List.find (fn (n, _, _) => n = c) bodies)
+      val definedSymbols = List.mapPartial
+        (fn NbgTermLayer.Definition { name, definition, ... } => SOME (name, DependentTypeChecker.definitionType definition)
+          | _ => NONE) (NbgTermLayer.readEntries path)
       val constTypes =
         LibraryBase.globalTheoremContext @
+        definedSymbols @
         List.mapPartial (fn (_, NbgTermLayer.SourceConstant (n, ty)) => SOME (n, ty)
                           | (_, NbgTermLayer.SourceTheorem { name, statement, ... }) => SOME (name, statement)
                           | _ => NONE) entries

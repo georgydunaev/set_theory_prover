@@ -81,7 +81,7 @@ in
             in
               w ("  " ^ n ^ " (" ^ Int.toString (List.length us) ^ "):" ^
                  (if null us then "" else " " ^ String.concatWith ", " (List.map #1 us)))
-            end) DependentEval.definitionTable
+            end) (DependentEval.definitionTable ())
   val _ = w ""
   val _ = w "Declared but unused by any Derived theorem:"
   val _ = List.app (fn (n, _) =>

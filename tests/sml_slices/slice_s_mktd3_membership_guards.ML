@@ -57,7 +57,7 @@ struct
       (check (("condition", productCondition) :: localCtx) (Pair (Var "sz", Var "condition")) product; true)),
     (* #8193: every membership definition is false for a proper-class member *)
     ("every registered membership definition passes the proper-class guard check",
-      List.all (fn d => membershipGuardViolation d = NONE) definitionTable),
+      List.all (fn d => membershipGuardViolation d = NONE) (definitionTable ())),
     ("unguarded membership definition rejected",
       membershipGuardViolation (DefMember ("Bad", 0, Const "True")) <> NONE),
     ("equality without sethood of the other side rejected",

@@ -155,12 +155,12 @@ term theorem thm_if_dep_false_branch :
        ((snd branches) nh));
 
 term theorem thm_model_stratification_trans :
-  (Pi (W E T F : Class) (_ : (And (Subset (mu_A W) (mu_A E)) (And (Subset (mu_A E) (mu_A T)) (Subset (mu_A T) (mu_A F))))) ->
-    (Subset (mu_A W) (mu_A F)))
-  := (fn (W E T F : Class) (hStrat : (And (Subset (mu_A W) (mu_A E)) (And (Subset (mu_A E) (mu_A T)) (Subset (mu_A T) (mu_A F))))) =>
-       ((snd (def_subclass (mu_A W) (mu_A F)))
-         (fn (z : Class) (hz : (In z (mu_A W))) =>
-           (thm_subset_member (mu_A T) (mu_A F) (snd (snd hStrat)) z (thm_subset_member (mu_A E) (mu_A T) (fst (snd hStrat)) z (thm_subset_member (mu_A W) (mu_A E) (fst hStrat) z hz))))));
+  (Pi (mu : (Pi (_ : Class) -> Class)) (W E T F : Class) (_ : (And (Subset (mu W) (mu E)) (And (Subset (mu E) (mu T)) (Subset (mu T) (mu F))))) ->
+    (Subset (mu W) (mu F)))
+  := (fn (mu : (Pi (_ : Class) -> Class)) (W E T F : Class) (hStrat : (And (Subset (mu W) (mu E)) (And (Subset (mu E) (mu T)) (Subset (mu T) (mu F))))) =>
+       ((snd (def_subclass (mu W) (mu F)))
+         (fn (z : Class) (hz : (In z (mu W))) =>
+           (thm_subset_member (mu T) (mu F) (snd (snd hStrat)) z (thm_subset_member (mu E) (mu T) (fst (snd hStrat)) z (thm_subset_member (mu W) (mu E) (fst hStrat) z hz))))));
 
 term theorem thm_dunaev_pair_fst_beta :
   (Pi (x y : Class) -> (Id Class (DunaevPr1 (DOPair x y)) x))

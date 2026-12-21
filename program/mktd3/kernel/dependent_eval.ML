@@ -1034,7 +1034,7 @@ struct
           val payload = App (Const "Kappa", Lam ("z", TClass, existsP ("a", TClass,
                 andP (inT x a, Id (TClass, z, taggedElement x n)))))
       in App (App (Const "BinUnion", header), payload) end
-    val definitionTable : Definition list = [
+    val kernelDefinitions : Definition list = [
       (* [WHY] M1: the class pair is the Dunaev pair, as in MKTD1 (def_dunaev_ordered_pair); before 2026-12-03 eval
          rewrote it silently. *)
       DefOperator ("Pair", 2, dp (v 1) (v 2)),
@@ -1127,8 +1127,6 @@ struct
       DefOperator ("CardProduct", 2, App (Const "CardOf", App (App (Const "Times", v 1), v 2))),
       DefOperator ("CardPower", 2, App (Const "CardOf", App (App (Const "Maps", v 2), v 1))),
       DefMember ("CardSucc", 1, andP (inT m (Const "On"), App (App (Const "CardLessEq", m), v 1))),
-      DefOperator ("Aleph", 1, App (App (App (Const "OrdIter", Const "omega"),
-        Lam ("c", TClass, Lam ("x", TClass, App (Const "CardSucc", Var "x")))), v 1)),
       DefPred ("True", 0, Pi ("P", TProp, Pi ("_", Var "P", Var "P"))),
       (* [WHY] The empty class and the universal class are the comprehensions {x | False} and
          {x | True} (as in NBGCompiler), so membership in them is the Kappa definition. *)
@@ -1195,6 +1193,17 @@ struct
       DefMember ("SubstVar", 3, orP (andP (Id (TClass, v 3, v 2), inT m (v 1)),
                                      andP (impl (Id (TClass, v 3, v 2), Const "False"), inT m (v 3))))
     ] @ wDefinitions @ strictWDefinitions
+  end
+
+  (* The definitions conversion unfolds: those above, then the ones added while theory files are read.
+     [WHY] (#8485, decision mktd3/definitions) appendDefinition checks nothing, because the type checker is loaded after
+     this file: only DependentTypeChecker.define calls it (step 4ab6 of tools/verify_kernels.sh). A definition is never
+     changed or removed, so a conversion that held keeps holding. *)
+  local
+    val table : Definition list ref = ref kernelDefinitions
+  in
+    fun definitionTable () : Definition list = !table
+    fun appendDefinition (d: Definition) : unit = table := !table @ [d]
   end
 
   fun definitionName (DefPred (c, _, _)) = c
@@ -1392,7 +1401,7 @@ struct
       fun first [] = NONE
         | first (d :: r) = (case tryDef d of SOME u => (noteDefinition d; SOME u) | NONE => first r)
     in
-      first definitionTable
+      first (definitionTable ())
     end
 
   fun unfoldDefsWith tick (t: Term) : Term =

@@ -56,10 +56,10 @@ term theorem thm_transfinite_recursion_uniqueness_step :
            (eq_sym (ValOf H A) (ValOf G (Restrict F A)) ((snd (fst hyp)) (snd hyp))))));
 
 term theorem thm_von_neumann_hierarchy_by_transfinite_recursion_step :
-  (Pi (V A Ufam : Class) (_ : (And (Id Class (ValOf V A) (VonNeumannStepG (Restrict V A))) (Id Class (VonNeumannStepG (Restrict V A)) Ufam))) ->
+  (Pi (G : (Pi (_ : Class) -> Class)) (V A Ufam : Class) (_ : (And (Id Class (ValOf V A) (G (Restrict V A))) (Id Class (G (Restrict V A)) Ufam))) ->
     (Id Class (ValOf V A) Ufam))
-  := (fn (V A Ufam : Class) (h : (And (Id Class (ValOf V A) (VonNeumannStepG (Restrict V A))) (Id Class (VonNeumannStepG (Restrict V A)) Ufam))) =>
-       (eq_trans (ValOf V A) (VonNeumannStepG (Restrict V A)) Ufam (fst h) (snd h)));
+  := (fn (G : (Pi (_ : Class) -> Class)) (V A Ufam : Class) (h : (And (Id Class (ValOf V A) (G (Restrict V A))) (Id Class (G (Restrict V A)) Ufam))) =>
+       (eq_trans (ValOf V A) (G (Restrict V A)) Ufam (fst h) (snd h)));
 
 term theorem thm_sigma_family_model_dependent_pair_bridge :
   (Pi (F : Class) ->

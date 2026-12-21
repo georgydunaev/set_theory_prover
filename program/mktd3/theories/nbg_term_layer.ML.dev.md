@@ -11,6 +11,8 @@ decl     ::= "use" STRING ";"
            | ("section" | "subsection") STRING ";"
            | ("abbrevType" | "abbrevFm") NAME { group } ":=" TERM ";"
            | ("abbrevTerm" | "abbrevPrf") NAME { group } ":" TERM ":=" TERM ";"
+           | "definition" NAME { group } ":" ("Prop" | "Class") ":=" TERM ";"
+           | "member" "definition" NAME { group } "(" NAME ":" "Class" ")" ":=" TERM ";"
            | "constant" NAME ":" TERM ";"
            | "term" "theorem" NAME ":" TERM (":=" TERM | "by" TACTIC NUMBER) ";"
 group    ::= "(" NAME { NAME } ":" TERM ")"
@@ -38,6 +40,11 @@ without checking; `VerifiedTheorems.verifyAll` and `tools/verify_kernels.sh` che
   checks the parameters' types and the body with the parameters at those types, against the stated type, in the context of the
   constants and theorems before it, and refuses a body of another kind; `VerifiedTheorems` runs the
   check for the whole library when it is loaded, and `checkEntries` runs it in stage 1.
+- A definition (decision `mktd3/definitions`) adds a symbol that conversion unfolds: `definition` makes the
+  symbol with its arguments equal to the body, `member definition` makes `z in (NAME ...)` equal to it, `z`
+  being the last parameter. `DependentTypeChecker.define` checks it and adds it while the file is read, so a
+  body uses earlier symbols only. Reading the file again gives the same definition and adds nothing. A
+  definition's name is new, and no later constant or theorem has it.
 - An abbreviation is replaced by its body, with its arguments for its parameters, before the kernel
   sees a term; a use gives at least as many arguments as it has parameters, and further ones are
   applied to the result. A body is expanded when it is defined, so it may use earlier

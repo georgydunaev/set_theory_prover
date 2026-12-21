@@ -12,7 +12,7 @@ struct
   val ctx = [("A", SmallUniverse 0), ("Pr", Pi ("_", TClass, TProp)), ("c", TClass),
              ("Rel", Pi ("_", TClass, Pi ("_", TClass, TProp))),
              ("OfPred", Pi ("_", Pi ("_", TClass, TProp), TProp))] @
-            List.mapPartial (fn DefTerm (c, ty, _) => SOME (c, ty) | _ => NONE) definitionTable
+            List.mapPartial (fn DefTerm (c, ty, _) => SOME (c, ty) | _ => NONE) (definitionTable ())
   fun arrow (a, b) = Pi ("_", a, b)
   fun liberal t = (ignore (infer ctx t); true) handle TypeError _ => false
   fun strict t = liberal t andalso null (strictViolations ctx t)
