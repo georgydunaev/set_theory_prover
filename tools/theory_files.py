@@ -77,6 +77,15 @@ class Files:
             digest.update(len(part).to_bytes(8, "big") + part)
         return digest.hexdigest()
 
+    def assumed(self, path):
+        """What each file that `path` uses assumes: the number of its rules and the names of its axioms.
+        The files were checked before."""
+        found = []
+        for used in self.closure(path)[:-1]:
+            rules = [b for b in remembered(self.key(used)) if b["kind"] == "rule"]
+            found.append({"file": used, "rules": len(rules), "axioms": [b["block"] for b in rules if b["part"] == "Axiom"]})
+        return found
+
 
 def remembered(key):
     try:

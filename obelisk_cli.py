@@ -762,19 +762,26 @@ def obt_verdicts(abs_path: str, timeout: int = 110, heap: int = 1500, fresh: boo
 
 def check_obt(abs_path: str, as_json: bool = False) -> int:
     """Check a theory file by its own rules."""
-    blocks = obt_verdicts(abs_path)
+    files = theory_files.Files()
+    blocks = obt_verdicts(abs_path, files=files)
     if blocks is None:
         return 1
     failed = [b for b in blocks if b["problem"]]
     status = "FAIL" if failed else "PASS"
+    # [WHY] A theorem rests on the rules of the used files too: "0 rules assumed" alone would hide an axiom there.
+    used = [] if any(b["kind"] == "file" for b in blocks) else files.assumed(abs_path)
     if as_json:
-        print(json.dumps({"file": abs_path, "status": status, "checker": "ObtChecker", "blocks": blocks}, indent=2))
+        print(json.dumps({"file": abs_path, "status": status, "checker": "ObtChecker", "blocks": blocks, "used": used}, indent=2))
     else:
         def accepted(kind):
             return sum(b["kind"] == kind and not b["problem"] for b in blocks)
         defined = f"{accepted('definition')} abbreviations defined, " if accepted('definition') else ""
         print(f"[{status}] '{abs_path}': {accepted('rule')} rules assumed, {defined}"
-              f"{accepted('theorem')} theorems proved from them, {len(failed)} rejected")
+              f"{accepted('theorem')} theorems proved from them, {len(failed)} rejected"
+              + (f"; {sum(u['rules'] for u in used)} rules assumed in the used files" if used else ""))
+        for u in used:
+            print(f"  uses      {os.path.relpath(u['file'], os.path.dirname(abs_path))}: {u['rules']} rules assumed"
+                  + (f", axioms: {', '.join(u['axioms'])}" if u["axioms"] else ""))
         marks = {"theorem": "proved", "definition": "defined", "rule": "assumed"}
         for b in blocks:
             mark = "rejected" if b["problem"] else marks[b["kind"]]

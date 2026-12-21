@@ -523,6 +523,18 @@ struct
   fun about ({ subject = Sym (f, _), ... } : Rule) = f
     | about _ = raise ObtError "a rule must be about a symbol: its left side begins with one"
 
+  (* Does one of the names occur as a symbol in t? *)
+  fun mentions (names : string list) (t : Tm) : bool =
+    case t of
+        Sym (f, args) => List.exists (fn n => n = f) names orelse List.exists (mentions names o #2) args
+      | Meta (_, ts) => List.exists (mentions names) ts
+      | Par (_, ts) => List.exists (mentions names) ts
+      | Var _ => false
+
+  (* [WHY] `type` is no symbol. With abbrevFm type := (Forall (P : prop) -> P), every type, such as Nat : type,
+     would be a proof of that formula. *)
+  val reserved = "type is no name for a symbol or a theorem: A : type says that A is a type"
+
   val empty : Theory = { typings = [], equations = [], sorts = [], inclusions = [], theorems = [] }
 
   (* The context of the premises; their types must be types. *)
@@ -573,6 +585,7 @@ struct
       (* [WHY] A name is a theorem or a symbol with rules, never both: its type must not change. *)
       val _ = if List.exists (fn (n, _) => n = about rule) theorems
               then raise ObtError (about rule ^ " is already a theorem") else ()
+      val _ = if mentions ["type"] subject then raise ObtError reserved else ()
     in
       case other of
           NONE => { typings = typings @ [rule], equations = equations, sorts = sorts, inclusions = inclusions, theorems = theorems }
@@ -609,10 +622,6 @@ struct
             let
               val names = List.map #1 typings
               val name = hd names
-              fun mentions (Sym (f, args)) = List.exists (fn n => n = f) names orelse List.exists (fn (_, t) => mentions t) args
-                | mentions (Meta (_, ts)) = List.exists mentions ts
-                | mentions (Par (_, ts)) = List.exists mentions ts
-                | mentions (Var _) = false
               fun declareTyping (name, typing : Rule) (th as { typings, equations, theorems, ... } : Theory) =
                 (if List.exists (fn r => about r = name) (typings @ equations) orelse List.exists (fn (n, _) => n = name) theorems
                  then raise ObtError (name ^ " is already declared") else ();
@@ -624,7 +633,7 @@ struct
                  [WHY] The constants of one block are declared before its computation rules, so that
                  their rules may use each other (mutual recursion). *)
               fun declareComputation (r : Rule) (th : Theory) =
-                (if mentions (#subject r) then ()
+                (if mentions names (#subject r) then ()
                  else raise ObtError ("the left side does not mention the constant " ^ String.concatWith " or " names);
                  declareRule "Computation" r th)
               fun typing ((n, r), (th, out, ok)) =
@@ -668,6 +677,11 @@ struct
                      F has a proof. So the body is checked before the name is declared. *)
                   val _ = if List.exists (fn r => about r = name) (typings @ equations) orelse List.exists (fn (n, _) => n = name) theorems
                           then raise ObtError (name ^ " is already declared") else ()
+                  (* [WHY] A rule (g foo) : G may name a foo that is not declared. If foo and bar are then defined as
+                     the same term, (g foo) and (g bar) become equal, which the rules may contradict. The left sides
+                     of the typing rules are enough: all other terms of the rules have types by them. *)
+                  val _ = if List.exists (fn r : Rule => mentions [name] (#subject r)) typings
+                          then raise ObtError (name ^ " stands in a rule above, so its definition would change that rule") else ()
                   val _ = check th ctx (rigid body) (rigid resultType)
                   val typing = { premises = premises, subject = subject, other = NONE, ty = resultType }
                   val th' = declareSymbolRule typing th
@@ -701,6 +715,8 @@ struct
               fun add (th as { typings, equations, sorts, inclusions, theorems } : Theory) =
                 (if List.exists (fn r => about r = name) (typings @ equations)
                  then raise ObtError (name ^ " already has rules") else ();
+                 if List.exists (fn (n, _) => n = name) theorems then raise ObtError (name ^ " is already declared") else ();
+                 if name = "type" then raise ObtError reserved else ();
                  checkIsType th ctx st;
                  case proof of SOME pr => check th ctx pr st | NONE => ();
                  { typings = typings, equations = equations, sorts = sorts, inclusions = inclusions, theorems = (name, st) :: theorems })

@@ -32,8 +32,8 @@ many subtrees it has. There are no rules of `M` yet.
 `use "FILE.obt";` stands alone on a line, before the first block; the path starts at the directory of the file
 (`tools/theory_files.py`). The checker itself reads one text without such lines; `obt_files.ML` gives it the used files:
 their rules and definitions, and the statements of their theorems as axioms. Each used file is checked on its own
-first, and a file that uses a rejected one is refused. So a proof is checked once, and the output calls nothing of a used
-file an axiom or a theorem: it lists the blocks of the file itself. Verdicts of used files are kept in `build/obt_verdicts/`
+first, and a file that uses a rejected one is refused. So a proof is checked once. The output lists the blocks of the file
+itself, and for each used file the number of rules it assumes and the names of its axioms: a theorem rests on them too. Verdicts of used files are kept in `build/obt_verdicts/`
 under a hash of the checker and of all texts read.
 
 `#` starts a comment. The only names with a fixed meaning: `type` in `A : type`, which says
@@ -74,7 +74,9 @@ A section of a `Type` block may be missing, empty or repeated, except Formation,
   `type`. Each is a symbol with a typing rule and an equation `(name params) =COMP= body`, so the checker
   sees through it as through every definition; the output says `definition`. Its name is new and its body is checked
   before the name is declared: with `abbrevFm L := (Forall (h : L) -> F)`, or with two equations for one name, every
-  `F` would have a proof (`tests/test_obt.py`, `test_a_definition_assumes_nothing`). `abbrevPrf` is a schema with
+  `F` would have a proof (`tests/test_obt.py`, `test_a_definition_assumes_nothing`). No rule above mentions the name
+  either: a rule `(g foo) : G` may name a `foo` that nothing declares, and defining `foo` and `bar` as one term would make `(g foo)` and
+  `(g bar)` equal (`test_a_definition_does_not_change_a_rule_above`). `abbrevPrf` is a schema with
   its statement, proved once (`theorem`); without parameters it is a theorem, cited by its name.
 - The rules are assumptions. The checker does not show that they are consistent, complete, or true in
   MKTD3 or another system; the output says `rule` for what is assumed and `theorem` for what is proved.
@@ -90,7 +92,9 @@ A section of a `Type` block may be missing, empty or repeated, except Formation,
   expected type has not its form, the type is inferred and compared (`tests/test_obt.py`, `type_of_a_rule_computes`).
 - A universe has two rules, `(Sort u) : type` and `(Sort u) : (Sort (succ u))`. Inference takes the second: no premise
   can ask for an element of `type`.
-- A name never has both rules and a theorem.
+- A name never has both rules and a theorem, nor two theorems.
+- `type` is no name: with `abbrevFm type := (Forall (P : prop) -> P)`, `Nat : type` would prove every proposition
+  (`test_type_is_no_name`).
 - Opened binders get names with `%`, which a file cannot write.
 - Two terms are equal when they have a common form, found by computing at the root only where they differ.
   They are never computed completely: for the class R of the sets that are not in themselves, the formula

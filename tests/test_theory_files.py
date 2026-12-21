@@ -53,6 +53,8 @@ FILES = {
     "left_const.obt": 'use "nat.obt";\nConst k k : Nat ; End ;\n',
     "right_const.obt": 'use "nat.obt";\nConst k k : (Id Nat 0 0) ; End ;\n',
     "const_clash.obt": 'use "left_const.obt";\nuse "right_const.obt";\nThm a : Nat := k ;\n',
+    "axiom.obt": 'use "nat.obt";\nAxm wrong : (Id Nat 0 1) ;\n',
+    "uses_axiom.obt": 'use "axiom.obt";\nThm bad : (Id Nat 0 1) := wrong ;\n',
     "program.obt": 'use "nat.obt";\nConst answer answer : Nat ; Computation answer =COMP= (double 3) : Nat ; End ;\n',
 }
 
@@ -101,6 +103,13 @@ class TestTheoryFiles(unittest.TestCase):
                 problems = self.problems(name)
                 self.assertEqual(len(problems), 1, problems)
                 self.assertIn(words, problems[0])
+
+    def test_the_axioms_of_used_files_are_reported(self):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(cli.check_obt(self.path("uses_axiom.obt")), 0)
+        self.assertIn("0 rules assumed, 1 theorems proved", out.getvalue())
+        self.assertIn("uses      axiom.obt: 1 rules assumed, axioms: wrong", out.getvalue())
 
     def test_a_used_file_is_checked_once_until_a_text_changes(self):
         checked = []

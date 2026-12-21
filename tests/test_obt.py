@@ -219,6 +219,35 @@ class TestAbbreviations(unittest.TestCase):
             self.assertIn(first, problems[0])
             self.assertFalse([b for b in blocks if b["kind"] == "theorem" and not b["problem"]], text)
 
+    def test_type_is_no_name(self):
+        """If `type` were a formula, every type would be a proof of it: Nat : type."""
+        rules = ABBREVIATIONS[:ABBREVIATIONS.index("abbrevFm self_in")]
+        for text in ("abbrevFm type := (Forall (P : prop) -> P) ;\nThm every : type := Class ;\n",
+                     "Thm type : prop := (Forall (P : prop) -> P) ;\nThm every : type := Class ;\n",
+                     "Const type type : prop ; End ;\nThm every : type := Class ;\n",
+                     "Schema type (P : prop) : prop := P ;\nThm every : type := Class ;\n"):
+            rc, blocks = check(rules + text)
+            self.assertEqual(rc, 1, text)
+            self.assertIn("type is no name", [b["problem"] for b in blocks if b["problem"]][0])
+            self.assertTrue(blocks[-1]["problem"], text)
+
+    def test_a_definition_does_not_change_a_rule_above(self):
+        """The rules name foo and bar without declaring them. Defined as the same term, they would make g foo and g bar
+        equal, and so 0 and 1."""
+        rules = ("Type G Formation G : type ; Introduction (g foo) : G ; (g bar) : G ; End ;\n"
+                 "Const val (x : G) |- (val x) : Nat ; Computation (val (g foo)) =COMP= 0 : Nat ; (val (g bar)) =COMP= 1 : Nat ; End ;\n")
+        proof = "Thm step : (Id Nat (val (g foo)) (val (g bar))) := (refl (val (g foo))) ;\nThm bad : (Id Nat 0 1) := step ;\n"
+        rc, blocks = check(BASIC + rules + "abbrevTerm foo : Nat := 0 ;\nabbrevTerm bar : Nat := 0 ;\n" + proof)
+        self.assertEqual(rc, 1)
+        self.assertEqual([b["block"] for b in blocks if b["problem"]], ["foo", "bar", "step", "bad"])
+        self.assertIn("stands in a rule above", [b["problem"] for b in blocks if b["block"] == "foo"][0])
+
+    def test_a_theorem_is_not_proved_twice(self):
+        """A name has one statement: abbrevPrf does not replace that of a theorem."""
+        rc, blocks = check(BASIC + "Thm a : Nat := 0 ;\nabbrevPrf a : (Id Nat 0 0) := (refl 0) ;\n")
+        self.assertEqual(rc, 1)
+        self.assertIn("a is already declared", blocks[-1]["problem"])
+
 
 RUSSELL = """
 Type Prop Formation Prop : type ; False : Prop ; Elimination (P : Prop) |- P : type ; End ;
