@@ -2,6 +2,8 @@
 use "program/shared/libs/unicodedefs.ML"; use "program/shared/libs/system_names.ML"; use "program/mktd3/kernel/dependent_syntax.ML";
 use "program/mktd3/kernel/dependent_eval.ML";
 use "program/mktd3/kernel/dependent_typechecker.ML";
+(* Subset is defined in set_axioms.mktd3 *)
+use "program/mktd3/library/verified_theorems.ML";
 structure SliceR =
 struct
   open DependentSyntax

@@ -918,49 +918,10 @@ struct
     fun andP (a, b) = Sigma ("_", a, b)
     fun impl (a, b) = Pi ("_", a, b)
     fun dp a b = App (App (Const "DOPair", a), b)
-    fun classMap f a b = App (App (App (Const "ClassMap", f), a), b)
-    fun edge x y f = inT (dp x y) f
   in
-    (* Every member is a pair from a to b, every x in a occurs and no x has two outputs. *)
-    fun classMapBody f a b =
-      let val x = Var "x" and y = Var "y" and p = Var "p"
-          val pairs = Pi ("p", TClass, impl (inT p f, existsP ("x", TClass,
-              andP (inT x a, existsP ("y", TClass, andP (inT y b, Id (TClass, p, dp x y)))))))
-          val total = Pi ("x", TClass, impl (inT x a, existsP ("y", TClass,
-              andP (inT y b, edge x y f))))
-      in andP (App (Const "Func", f), andP (pairs, total)) end
-
-    (* [WHY] "at most one" is a defined quantifier, AtMostOne P, on a
-       predicate P : Class -> Prop; Injective says that every y has at most one preimage. *)
-    fun atMostOneBody p =
-      let val avoid = freeVars p
-          val x = fresh "x" avoid
-          val u = fresh "u" (x :: avoid)
-      in Pi (x, TClass, Pi (u, TClass, impl (App (p, Var x), impl (App (p, Var u), Id (TClass, Var x, Var u))))) end
-    fun atMostOne (x, body) = App (Const "AtMostOne", Lam (x, TClass, body))
-
-    fun injectiveBody f =
-      let val avoid = freeVars f
-          val y = fresh "y" avoid and x = fresh "x" avoid
-      in Pi (y, TClass, atMostOne (x, edge (Var x) (Var y) f)) end
-
-    fun cardLessEqBody a b =
-      let val g = fresh "G" (freeVars a @ freeVars b)
-      in existsP (g, TClass, andP (classMap (Var g) a b, App (Const "Injective", Var g))) end
-
-    fun preuniverseBody u =
-      let fun closure name = App (Const name, u)
-      in andP (closure "Trans", andP (closure "Hereditary",
-           andP (closure "Powerful", andP (closure "Pairful", closure "Tight")))) end
-
     val set1Body = App (Const "Singleton", Const "EmptySet")
     val set2Body = App (App (Const "UPair", Const "EmptySet"), Const "set1")
-    fun taggedProjection tag graph = App (App (Const "pr", tag), graph)
     fun taggedElement a n = App (App (Const "TaggedElement", a), n)
-    fun taggedProjectionBody tag graph =
-      let val a = fresh "a" (freeVars tag @ freeVars graph)
-      in App (Const "Kappa", Lam (a, TClass, inT (taggedElement (Var a) tag) graph)) end
-
     fun taggedElementBody a n =
       let fun sng t = App (Const "Singleton", t)
       in App (App (Const "UPair", sng (sng (sng a))), n) end
@@ -973,6 +934,9 @@ struct
           val payload = App (Const "Kappa", Lam ("z", TClass, existsP ("a", TClass,
                 andP (inT x a, Id (TClass, z, taggedElement x n)))))
       in App (App (Const "BinUnion", header), payload) end
+    (* [WHY] The other symbols are defined in the theory files (decision mktd3/definitions). Set, Or and DOPair stay, with the
+       symbols that DOPair is built from: membershipGuardViolation and DefPairMember know them by name, and a file
+       that defined Set or the pair differently could define an inconsistent class that passes the guard. *)
     val kernelDefinitions : Definition list = [
       DefOperator ("set1", 0, set1Body),
       DefOperator ("set2", 0, set2Body),
@@ -981,72 +945,16 @@ struct
       DefOperator ("DOPair", 2,
         let fun mark a n = App (App (Const "Mark", a), n)
         in App (App (Const "BinUnion", mark (v 1) (Const "set1")), mark (v 2) (Const "set2")) end),
-      DefOperator ("pr", 2, taggedProjectionBody (v 1) (v 2)),
-      DefOperator ("DunaevPr1", 1, taggedProjection (Const "set1") (v 1)),
-      DefOperator ("DunaevPr2", 1, taggedProjection (Const "set2") (v 1)),
       (* [WHY] A <--> B is a type of its own, with the single constructor
          (A -> B) x (B -> A); a statement names A and B once instead of twice. *)
       DefType ("Iff", [TProp, TProp], andP (impl (v 1, v 2), impl (v 2, v 1))),
       (* the weakest proposition that follows from A and from B *)
       DefType ("Or", [TProp, TProp], orP (v 1, v 2)),
       DefPred ("Set", 1, existsP ("Y", TClass, inT (v 1) (Var "Y"))),
-      DefPred ("ClassPreuniverse", 1, preuniverseBody (v 1)),
-      DefPred ("Universe", 1, andP (App (Const "ClassUniverse", v 1), App (Const "Set", v 1))),
-      DefPred ("ClassUniverse", 1, andP (inT (Const "omega") (v 1), App (Const "ClassPreuniverse", v 1))),
-      DefPred ("Hereditary", 1, Pi ("B", TClass, Pi ("X", TClass,
-        impl (andP (App (App (Const "Subset", Var "B"), Var "X"), inT (Var "X") (v 1)),
-              inT (Var "B") (v 1))))),
-      DefPred ("Powerful", 1, Pi ("B", TClass,
-        impl (inT (Var "B") (v 1), inT (App (Const "Power", Var "B")) (v 1)))),
-      DefPred ("Pairful", 1, Pi ("A", TClass, Pi ("B", TClass,
-        impl (andP (inT (Var "A") (v 1), inT (Var "B") (v 1)),
-              inT (App (App (Const "UPair", Var "A"), Var "B")) (v 1))))),
-      DefPred ("Tight", 1,
-        let val outside = impl (inT (Var "B") (v 1), Const "False")
-            val noLess = impl (App (App (Const "CardLess", Var "B"), v 1), Const "False")
-        in Pi ("B", TClass, impl (App (App (Const "Subset", Var "B"), v 1),
-             andP (impl (outside, noLess), impl (noLess, outside)))) end),
-      DefPred ("CardLess", 2, impl (App (App (Const "CardLessEq", v 2), v 1), Const "False")),
-      DefPred ("Subset", 2, Pi ("z", TClass, impl (inT (Var "z") (v 1), inT (Var "z") (v 2)))),
-      DefPred ("Ord", 1, andP (App (Const "Trans", v 1),
-                               Pi ("B", TClass, impl (inT (Var "B") (v 1), App (Const "Trans", Var "B"))))),
-      (* [WHY] #8114: Trans, Ind and On as in MKTD1 def_transitive_class, def_inductive_class and def_class_of_ordinals (On = {w | Ord(w)}, so its
-         members are the sets that are ordinals); the successor stays the constant SuccOrd. *)
-      DefPred ("Trans", 1, Pi ("B", TClass, impl (inT (Var "B") (v 1), App (App (Const "Subset", Var "B"), v 1)))),
-      DefPred ("Ind", 1, andP (inT (Const "EmptySet") (v 1),
-                               Pi ("y", TClass, impl (inT (Var "y") (v 1), inT (App (Const "SuccOrd", Var "y")) (v 1))))),
-      DefMember ("On", 0, andP (App (Const "Set", m), App (Const "Ord", m))),
-      (* [WHY] #8114: the successor a u {a}, as in MKTD1 def_inductive_class. *)
-      DefOperator ("SuccOrd", 1, App (App (Const "BinUnion", v 1), App (Const "Singleton", v 1))),
-      (* [WHY] #8114: |K| = On n Inter{a | a in On and K <= a}, as MKTD1 def_cardinality; the
-         order CardLessEq is MKTD1 def_card_less_eq, defined below. *)
-      DefOperator ("CardOf", 1, App (App (Const "BinInter", Const "On"),
-        App (Const "Inter", App (Const "Kappa", Lam ("a", TClass,
-          andP (inT (Var "a") (Const "On"), App (App (Const "CardLessEq", v 1), Var "a"))))))),
-      DefPred ("ClassMap", 3, classMapBody (v 1) (v 2) (v 3)),
-      DefType ("AtMostOne", [Pi ("_", TClass, TProp)], atMostOneBody (v 1)),
-      DefPred ("Injective", 1, injectiveBody (v 1)),
-      DefPred ("CardLessEq", 2, cardLessEqBody (v 1) (v 2)),
-      DefPred ("Func", 1, Pi ("x", TClass, Pi ("y", TClass, Pi ("z", TClass,
-                 impl (andP (inT (dp (Var "x") (Var "y")) (v 1), inT (dp (Var "x") (Var "z")) (v 1)),
-                       Id (TClass, Var "y", Var "z")))))),
       DefPred ("True", 0, Pi ("P", TProp, Pi ("_", Var "P", Var "P"))),
-      (* [WHY] The empty class and the universal class are the comprehensions {x | False} and
-         {x | True} (as in NBGCompiler), so membership in them is the Kappa definition. *)
+      (* the comprehension {x | False}, so membership in it is the Kappa definition *)
       DefClass ("EmptySet", App (Const "Kappa", Lam ("x", TClass, Const "False"))),
-      DefClass ("V", App (Const "Kappa", Lam ("x", TClass, Const "True"))),
-      (* [WHY] Power(X) = {y | y subset X}; comprehension admits only sets.
-         This is the guarded def_power_class definition of the class theory. *)
-      DefMember ("Power", 1, andP (App (Const "Set", m),
-                                  App (App (Const "Subset", m), v 1))),
-      DefMember ("omega", 0, Pi ("Q", TClass, impl (App (Const "Ind", Var "Q"), inT m (Var "Q")))),
       DefMember ("BinUnion", 2, orP (inT m (v 1), inT m (v 2))),
-      DefMember ("BinInter", 2, andP (inT m (v 1), inT m (v 2))),
-      DefMember ("Union", 1, existsP ("y", TClass, andP (inT (Var "y") (v 1), inT m (Var "y")))),
-      (* [WHY] A class member must be a set, even when the defining condition
-         is vacuous (Inter of the empty class) or is just equality (UPair). *)
-      DefMember ("Inter", 1, andP (App (Const "Set", m),
-                                  Pi ("y", TClass, impl (inT (Var "y") (v 1), inT m (Var "y"))))),
       DefMember ("Singleton", 1, andP (App (Const "Set", v 1), Id (TClass, m, v 1))),
       DefMember ("UPair", 2, andP (App (Const "Set", m),
                                   orP (Id (TClass, m, v 1), Id (TClass, m, v 2)))),

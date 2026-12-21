@@ -51,7 +51,7 @@ ROLES = {
     "mktd3/kernel/dependent_typechecker.ML": ("kernel", "MKTD3 kernel: the type checker"),
     "mktd1/main/newchecker.ML": ("kernel", "loads the MKTD1 kernel (mktd1/kernel/) and library (mktd1/library/)"),
     # libraries: statements and proofs, checked when loaded
-    "mktd3/library/library_base.ML": ("library", "MKTD3 constants, postulate context, proof combinators and proof search"),
+    "mktd3/library/library_base.ML": ("library", "types of the kernel symbols, proof combinators and proof search"),
     "mktd3/library/verified_theorems.ML": ("library", "reads the MKTD3 records from mktd3/theories/library.mktd3"),
     "mktd3/library/demo_types.ML": ("library", "MKTD3 demonstration statements as types (gate step m2)"),
     "mktd3/nbg/nbg_set_algebra.ML": ("library", "NBGCompiler library: set and class algebra"),

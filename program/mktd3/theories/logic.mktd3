@@ -44,6 +44,8 @@ term theorem thm_a09 :
   := (fn (A : Prop) =>
        (fn (B : Prop) (f : (Pi (_ : A) -> B)) (g : (Pi (_ : A) -> (Not B))) (a : A) => (g a (f a))));
 
+constant pst_dneg_elim : (Pi (P : Prop) (_ : (Not (Not P))) -> P);
+
 term theorem thm_a10 :
   (Pi (A : Prop) (_ : (Not (Not A))) -> A)
   := (fn (A : Prop) (dneg : (Not (Not A))) => (pst_dneg_elim A dneg));
@@ -51,6 +53,8 @@ term theorem thm_a10 :
 term theorem thm_a11 :
   (Pi (A : Prop) (_ : False) -> A)
   := (fn (A : Prop) (falsum : False) => (false_elim A falsum));
+
+constant pst_peirce : (Pi (P Q : Prop) (_ : (Pi (_ : (Pi (_ : P) -> Q)) -> P)) -> P);
 
 term theorem thm_a12 :
   (Pi (A B : Prop) (_ : (Pi (_ : (Pi (_ : A) -> B)) -> A)) -> A)

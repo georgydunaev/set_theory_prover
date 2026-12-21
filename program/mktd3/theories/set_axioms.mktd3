@@ -25,6 +25,9 @@ term theorem thm_emptyset_is_subclass :
   (Pi (X z : Class) (_ : (In z EmptySet)) -> (In z X))
   := (fn (X z : Class) (h : (In z EmptySet)) => (false_elim (In z X) (thm_empty_no_elements z h)));
 
+axiom axm_extensionality :
+  (Pi (X Y : Class) (_ : (Pi (z : Class) -> (Iff (In z X) (In z Y)))) -> (Id Class X Y));
+
 term theorem def_empty_set :
   (Pi (X : Class) -> (Iff (Id Class X EmptySet) (Pi (z : Class) -> (Not (In z X)))))
   := (fn (X : Class) =>
@@ -36,6 +39,8 @@ term theorem def_empty_set :
              (fn (z : Class) =>
                ((fn (hzX : (In z X)) => (false_elim (In z EmptySet) (hNoElts z hzX))),
                  (thm_emptyset_is_subclass X z)))))));
+
+definition V : Class := (Kappa (fn (x : Class) => True));
 
 term theorem def_universal_class :
   (Pi (X : Class) -> (Iff (Id Class X V) (Pi (z : Class) -> (Iff (In z X) (Set z)))))
@@ -61,6 +66,8 @@ term theorem thm_in_v_is_set :
   (Pi (x : Class) (_ : (In x V)) -> (Set x))
   := (fn (x : Class) => (fst ((fst (def_universal_class V)) (refl V) x)));
 
+definition Subset (X Y : Class) : Prop := (Pi (z : Class) (_ : (In z X)) -> (In z Y));
+
 term theorem def_subclass :
   (Pi (X Y : Class) -> (Iff (Subset X Y) (Pi (z : Class) (_ : (In z X)) -> (In z Y))))
   := (fn (X Y : Class) => (def_iff (Subset X Y)));
@@ -69,29 +76,40 @@ term theorem thm_subset_member :
   (Pi (A B : Class) (_ : (Subset A B)) (z : Class) (_ : (In z A)) -> (In z B))
   := (fn (A B : Class) (s : (Subset A B)) => ((fst (def_subclass A B)) s));
 
+definition Trans (A : Class) : Prop := (Pi (B : Class) (_ : (In B A)) -> (Subset B A));
+
 term theorem thm_trans_member_subset :
   (Pi (a b : Class) (_ : (Trans a)) (_ : (In b a)) -> (Subset b a))
   := (fn (a b : Class) (t : (Trans a)) (k : (In b a)) => ((typed (Pi (B : Class) (_ : (In B a)) -> (Subset B a)) t) b k));
 
-term theorem axm_extensionality :
-  (Pi (X Y : Class) (_ : (Pi (z : Class) -> (Iff (In z X) (In z Y)))) -> (Id Class X Y))
-  := axm_extensionality;
+axiom axm_heredity :
+  (Pi (A B : Class) (_ : (And (Subset A B) (Set B))) -> (Set A));
 
-term theorem axm_heredity :
-  (Pi (A B : Class) (_ : (And (Subset A B) (Set B))) -> (Set A))
-  := axm_heredity;
+member definition Power (X : Class) (z : Class) := (And (Set z) (Subset z X));
+
+axiom axm_exponent :
+  (Pi (x : Class) (_ : (Set x)) -> (Set (Power x)));
+
+# Foundation, as induction on membership.
+axiom axm_regularity :
+  (Pi (X : Class) (_ : (Subset (Power X) X)) -> (Subset V X));
+
+# The successor of a is the union of a and its singleton.
+definition SuccOrd (a : Class) : Class := (BinUnion a (Singleton a));
+
+definition Ind (X : Class) : Prop := (And (In EmptySet X) (Pi (y : Class) (_ : (In y X)) -> (In (SuccOrd y) X)));
+
+# omega is the least inductive class.
+member definition omega (z : Class) := (Pi (Q : Class) (_ : (Ind Q)) -> (In z Q));
+
+axiom axm_omega_set :
+  (Set omega);
 
 term theorem thm_emptyset_is_set :
   (Set EmptySet)
   := (axm_heredity EmptySet omega ((thm_emptyset_is_subclass omega), axm_omega_set));
 
-term theorem axm_exponent :
-  (Pi (x : Class) (_ : (Set x)) -> (Set (Power x)))
-  := axm_exponent;
-
-term theorem axm_regularity :
-  (Pi (X : Class) (_ : (Subset (Power X) X)) -> (Subset V X))
-  := axm_regularity;
+definition Ord (A : Class) : Prop := (And (Trans A) (Pi (B : Class) (_ : (In B A)) -> (Trans B)));
 
 term theorem def_ord :
   (Pi (A : Class) -> (Iff (Ord A) (And (Trans A) (Pi (B : Class) (_ : (In B A)) -> (Trans B)))))
@@ -103,6 +121,9 @@ term theorem thm_emptyset_is_ordinal :
        ((fn (B : Class) (h : (In B EmptySet)) => (false_elim (Subset B EmptySet) (thm_empty_no_elements B h))),
          (fn (B : Class) (h : (In B EmptySet)) => (false_elim (Trans B) (thm_empty_no_elements B h)))));
 
+# The class of the sets that are ordinals.
+member definition On (z : Class) := (And (Set z) (Ord z));
+
 term theorem def_on :
   (Pi (x : Class) -> (Iff (In x On) (And (Set x) (Ord x))))
   := (fn (x : Class) => (def_iff (In x On)));
@@ -111,9 +132,10 @@ term theorem def_inductive :
   (Pi (X : Class) -> (Iff (Ind X) (And (In EmptySet X) (Pi (y : Class) (_ : (In y X)) -> (In (SuccOrd y) X)))))
   := (fn (X : Class) => (def_iff (Ind X)));
 
-term theorem axm_global_choice :
-  (Pi (A : Class) (_ : (Exists Class (fn (x : Class) => (In x A)))) -> (In (choice A) A))
-  := axm_global_choice;
+# Global choice: choice A is a member of A when A has one.
+constant choice : (Pi (_ : Class) -> Class);
+axiom axm_global_choice :
+  (Pi (A : Class) (_ : (Exists Class (fn (x : Class) => (In x A)))) -> (In (choice A) A));
 
 term theorem thm_subset_refl :
   (Pi (X z : Class) (_ : (In z X)) -> (In z X))
@@ -131,6 +153,9 @@ definition Pair (a b : Class) : Class := (DOPair a b);
 term theorem def_dunaev_opair :
   (Pi (a b : Class) -> (Id Class (Pair a b) (DOPair a b)))
   := (fn (a b : Class) => (refl (DOPair a b)));
+
+definition Func (F : Class) : Prop :=
+  (Pi (x y z : Class) (_ : (And (In (DOPair x y) F) (In (DOPair x z) F))) -> (Id Class y z));
 
 term theorem def_relational_func :
   (Pi (F : Class) ->

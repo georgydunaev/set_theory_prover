@@ -335,7 +335,8 @@ and membership rewrites remains open (\#8156).
 \section{Postulated global signature and implementation boundaries}
 
 The library checks against $\Sigma_0 = \code{VerifiedTheorems.globalTheoremContext}$
-(\sourcefile{program/mktd3/library/library_base.ML}{library\_base.ML}), which postulates:
+(the kernel's symbols from \sourcefile{program/mktd3/library/library_base.ML}{library\_base.ML}, then the definitions and
+axioms of the files \code{program/mktd3/theories/*.mktd3} in their order), which postulates:
 \begin{itemize}[nosep]
 \item \emph{Classical logic and type-theoretic principles:}
       \modellink{MKTD3/postulates/pst_dneg_elim.html}{\code{pst\_dneg\_elim}},
@@ -357,9 +358,9 @@ The library checks against $\Sigma_0 = \code{VerifiedTheorems.globalTheoremConte
 
 \paragraph{Syntactic implementation boundaries.}
 Lack of universe cumulativity across $\LargeType i\le\LargeType{i+1}$ and non-dependent fallback
-inference for pairs are intentional simplifications (M6). Two rule-level boundaries remain open:
-\textbf{M1}, moving the postulates, and with them the remaining definitions of \code{kernelDefinitions}, out of trusted kernel source into
-checked definitions of \code{.mktd3} files; and \textbf{M7}, proving source-to-target statement fidelity for the untrusted
+inference for pairs are intentional simplifications (M6). The definitions of \code{kernelDefinitions} that the guard and the
+pair definitions know by name (\code{Set}, \code{Or}, \code{DOPair} and the symbols of its body) stay in the trusted source.
+One rule-level boundary remains open: \textbf{M7}, proving source-to-target statement fidelity for the untrusted
 \code{.mktd3} elaborator (\code{NBGCompiler}, \#8141), whose output proof terms must always pass
 \code{DependentTypeChecker.check}.
 

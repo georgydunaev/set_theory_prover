@@ -36,6 +36,9 @@ term theorem thm_mathematical_induction :
   := (fn (P : (Pi (_ : Nat) -> Prop)) (base : (P 0)) (step : (Pi (n : Nat) (ih : (P n)) -> (P (succ n)))) (n : Nat) =>
        (nat_rec P base step n));
 
+axiom axm_pair_set :
+  (Pi (A B : Class) (_ : (And (Set A) (Set B))) -> (Set (UPair A B)));
+
 term theorem thm_singleton_is_set :
   (Pi (a : Class) (_ : (Set a)) -> (Set (Singleton a)))
   := (fn (a : Class) (ha : (Set a)) =>
@@ -49,6 +52,11 @@ term theorem thm_singleton_is_set :
 # The cases of a member of the successor: a member of a, or a itself.
 abbrevPrf successor_cases (a z : Class) (h : (In z (SuccOrd a))) (G : Prop) (l : (Pi (_ : (In z a)) -> G)) (r : (Pi (_ : (Id Class z a)) -> G)) : G :=
   (or_elim (In z a) (In z (Singleton a)) h G l (fn (k : (In z (Singleton a))) => (r (snd (typed (And (Set a) (Id Class z a)) k)))));
+
+member definition Union (A : Class) (z : Class) := (Exists Class (fn (y : Class) => (And (In y A) (In z y))));
+
+axiom axm_union_set :
+  (Pi (x : Class) (_ : (Set x)) -> (Set (Union x)));
 
 # The successor of a is a subclass of the union of a and its singleton as a pair.
 term theorem thm_successor_is_set :
@@ -99,8 +107,4 @@ term theorem thm_v_ind :
 term theorem def_omega :
   (Pi (x : Class) -> (Iff (In x omega) (Pi (Q : Class) (_ : (Ind Q)) -> (In x Q))))
   := (fn (x : Class) => (def_iff (In x omega)));
-
-term theorem axm_omega_set :
-  (Set omega)
-  := axm_omega_set;
 

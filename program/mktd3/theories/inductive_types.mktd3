@@ -3,6 +3,8 @@ use "families.mktd3";
 
 section "Natural numbers, lists and trees encoded as W-types";
 
+constant pst_proof_irrelevance : (Pi (P : Prop) (p q : P) -> (Id P p q));
+
 # The proof of thm_unit_eta: every u : Unit is Tt.
 abbrevPrf unit_eta_proof : (Pi (u : Unit) -> (Id Unit Tt u)) :=
   (fn (u : Unit) =>
@@ -29,6 +31,11 @@ term theorem thm_natw_succ_inj :
   (Pi (n m : NatW) (h : (Id NatW (SuccW n) (SuccW m))) -> (Id NatW n m))
   := (fn (n m : NatW) (h : (Id NatW (SuccW n) (SuccW m))) =>
        (transport NatW (fn (w_q : NatW) => (Id NatW n (PredW w_q))) (SuccW n) (SuccW m) h (refl n)));
+
+# [WHY] #8226: Nat, List and Tree are definitions with W-types; their induction principles need function
+# extensionality (a node is sup a s for every family s) and the uniqueness of the proof of True (the unit label).
+# Both hold in the set model: a function is its graph, and Prop has two values.
+constant pst_funext : (Pi (A : LargeType 0) (B : (Pi (_ : A) -> LargeType 0)) (f g : (Pi (x : A) -> (B x))) (_ : (Pi (x : A) -> (Id (B x) (f x) (g x)))) -> (Id (Pi (x : A) -> (B x)) f g));
 
 term theorem thm_natw_induction :
   (Pi (P : (Pi (_ : NatW) -> Prop)) (pz : (P ZeroW)) (ps : (Pi (n : NatW) (_ : (P n)) -> (P (SuccW n)))) (n : NatW) ->

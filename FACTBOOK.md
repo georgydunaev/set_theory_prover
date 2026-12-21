@@ -580,7 +580,7 @@ Trusted:
 - `program/mktd3/kernel/dependent_syntax.ML`, `program/mktd3/kernel/dependent_eval.ML` (with its `definitionTable`) and
   `program/mktd3/kernel/dependent_typechecker.ML`;
 - the context `ctx` the check runs in. For the library this is
-  `VerifiedTheorems.globalTheoremContext` (`program/mktd3/library/library_base.ML`); every postulate in
+  `VerifiedTheorems.globalTheoremContext` (the axioms in `program/mktd3/theories/`); every postulate in
   it is an assumption. Some modules check against an extended context, and their results are
   relative to the extra postulates too: `demoContext`
   (`program/mktd3/library/demo_types.ML`), `crossCheckContext` (`program/mktd3/nbg/nbg_kernel_bridge.ML`).

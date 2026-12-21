@@ -14,8 +14,6 @@ Abbreviations, accepted (224)
   abbrevPrf eq_subst
   abbrevPrf eq_sym
   abbrevPrf eq_trans
-  abbrevPrf eq_cong_pr1
-  abbrevPrf eq_cong_pr2
   abbrevPrf or_inl
   abbrevPrf or_inr
   abbrevPrf or_elim
@@ -70,6 +68,8 @@ Abbreviations, accepted (224)
   abbrevPrf dp_other_component
   abbrevPrf dp_in_mark
   abbrevPrf dp_projection
+  abbrevPrf eq_cong_pr1
+  abbrevPrf eq_cong_pr2
   abbrevFm comp_step
   abbrevFm rel_comp
   abbrevFm family_entry

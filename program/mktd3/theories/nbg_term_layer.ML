@@ -10,6 +10,7 @@
       member definition NAME (params) (z : Class) := TERM;   (a new class symbol: z in NAME params == TERM)
       pair definition NAME (params) (x y : Class) := TERM;   (the same for its Dunaev pairs: DOPair x y in NAME params == TERM)
       constant NAME : TERM;
+      axiom NAME : TERM;   (a constant, and the theorem of the same name that it proves)
       term theorem NAME : TERM := TERM;
       term theorem NAME : TERM by TACTIC DEPTH;
   TERM is the concrete syntax of DependentSyntax.Term read by TheoryReader, with its abbreviations
@@ -441,10 +442,20 @@ struct
       (* [WHY] A definition is checked and added while the file is read: the searches of 'by TACTIC' run during
          reading and may need it. The context holds the names before it, with their types. *)
       val context = ref LibraryBase.globalTheoremContext
-      (* [WHY] a record of the library may restate a postulate under its name, but no entry the name of a defined symbol *)
       fun notDefined p n =
         if List.exists (fn d => DependentEval.definitionHead d = n) (DependentEval.definitionTable ())
         then fail p (n ^ ": the name is already used by a definition") else ()
+      (* a constant or an axiom: a new name with its type; which ones the library may have is checked in verified_theorems.ML *)
+      fun declare p rest =
+        let
+          val (n, t) = nameAndRest p rest
+          val ty = expand p (!abbrevs) (readTermTokens p n (tokens p n t))
+        in
+          notDefined p n;
+          if List.exists (fn (m, _) => m = n) (!context) then fail p (n ^ ": the name is already used") else ();
+          ignore (DependentTypeChecker.sortOf (!context) ty) handle DependentTypeChecker.TypeError m => fail p (n ^ ": " ^ m);
+          context := !context @ [(n, ty)]; (n, ty)
+        end
       fun define p form text =
         let val (n, d) = readDefinition p (!abbrevs) form text
         in context := DependentTypeChecker.define (!context) d
@@ -454,11 +465,10 @@ struct
         case firstWord d of
             ("section", q) => [Section (1, quoted p q)]
           | ("subsection", q) => [Section (2, quoted p q)]
-          | ("constant", rest) =>
-              let
-                val (n, t) = nameAndRest p rest
-                val ty = expand p (!abbrevs) (readTermTokens p n (tokens p n t))
-              in notDefined p n; context := !context @ [(n, ty)]; [Constant (n, ty)] end
+          | ("constant", rest) => [Constant (declare p rest)]
+          | ("axiom", rest) =>
+              let val (n, st) = declare p rest
+              in [Constant (n, st), Theorem { name = n, statement = st, proof = Const n, file = p }] end
           | ("term", rest) =>
               (case firstWord rest of
                    ("theorem", rest2) =>
@@ -502,6 +512,9 @@ struct
         case firstWord d of
             ("constant", rest) =>
               let val (n, t) = nameAndRest p rest in [(p, SourceConstant (n, readTermTokens p n (tokens p n t)))] end
+          | ("axiom", rest) =>
+              let val (n, t) = nameAndRest p rest
+              in [(p, SourceTheorem { name = n, statement = readTermTokens p n (tokens p n t), proof = SOME (Const n) })] end
           | ("term", rest) =>
               (case firstWord rest of
                    ("theorem", rest2) =>
@@ -545,10 +558,12 @@ struct
       fun theoremName d =
         case firstWord d of
             ("term", rest) => (case firstWord rest of ("theorem", rest2) => SOME (#1 (firstWord rest2)) | _ => NONE)
+          | ("axiom", rest) => SOME (#1 (firstWord rest))
           | _ => NONE
       fun abbreviationName d =
         case firstWord d of
-            (w, rest) =>
+            ("constant", rest) => SOME (#1 (firstWord rest))
+          | (w, rest) =>
               (case (kindOfWord w, definitionStart (w, rest) firstWord) of
                    (SOME _, _) => SOME (#1 (firstWord rest))
                  | (NONE, SOME (_, text)) => SOME (#1 (firstWord text))

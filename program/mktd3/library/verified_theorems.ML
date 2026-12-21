@@ -46,10 +46,11 @@ struct
 
   (* The entries of the library: sections and theorems, in the order of checking. *)
   val libraryEntries : NbgTermLayer.Entry list = NbgTermLayer.readEntries TheorySource.library
-  (* the postulates and constants, then the symbols the library defines *)
+  (* the symbols of the kernel, then the symbols and axioms of the library in the order of its files *)
   val globalTheoremContext : Context =
     LibraryBase.globalTheoremContext @
     List.mapPartial (fn NbgTermLayer.Definition { name, definition, ... } => SOME (name, DependentTypeChecker.definitionType definition)
+                      | NbgTermLayer.Constant c => SOME c
                       | _ => NONE) libraryEntries
   (* every abbreviation of the library is of the kind it is declared (decision mktd3/no-repetition) *)
   val _ = NbgTermLayer.checkAbbreviations LibraryBase.globalTheoremContext libraryEntries
@@ -393,6 +394,16 @@ struct
       [] => ()
     | bad => raise Fail (("Unclassified " ^ nameMKTD3 ^ " postulates (add them to mktdAxiomTable or mktd3PostulateTable): ") ^
                          String.concatWith ", " (List.map #1 bad))
+
+  (* [WHY] A constant or axiom of a theory file is an assumption, whatever its name: it must be a row of one of the
+     tables or a primitive symbol, so that no file can assume anything that the reports do not show. *)
+  val _ =
+    case List.filter (fn NbgTermLayer.Constant (n, _) =>
+                             postulateClass n = NONE andalso not (List.exists (fn (m, _) => m = n) primitiveSymbols)
+                       | _ => false) libraryEntries of
+      [] => ()
+    | bad => raise Fail ("The library declares constants that are in no table: " ^
+                         String.concatWith ", " (List.mapPartial (fn NbgTermLayer.Constant (n, _) => SOME n | _ => NONE) bad))
 
   val _ =
     case List.filter (fn (n, _, _) => not (List.exists (fn (m, _) => m = n) globalTheoremContext)) mktd3PostulateTable of

@@ -23,12 +23,6 @@ abbrevPrf eq_sym : (Pi (x y : Class) (h : (Id Class x y)) -> (Id Class y x)) :=
 abbrevPrf eq_trans : (Pi (x y z : Class) (h1 : (Id Class x y)) (h2 : (Id Class y z)) -> (Id Class x z)) :=
   fn (x y z : Class) (h1 : (Id Class x y)) (h2 : (Id Class y z)) =>
     (transport Class (fn (w : Class) => (Id Class x w)) y z h2 h1);
-abbrevPrf eq_cong_pr1 : (Pi (p1 p2 : Class) (h : (Id Class p1 p2)) -> (Id Class (DunaevPr1 p1) (DunaevPr1 p2))) :=
-  fn (p1 p2 : Class) (h : (Id Class p1 p2)) =>
-    (transport Class (fn (w : Class) => (Id Class (DunaevPr1 p1) (DunaevPr1 w))) p1 p2 h (refl (DunaevPr1 p1)));
-abbrevPrf eq_cong_pr2 : (Pi (p1 p2 : Class) (h : (Id Class p1 p2)) -> (Id Class (DunaevPr2 p1) (DunaevPr2 p2))) :=
-  fn (p1 p2 : Class) (h : (Id Class p1 p2)) =>
-    (transport Class (fn (w : Class) => (Id Class (DunaevPr2 p1) (DunaevPr2 w))) p1 p2 h (refl (DunaevPr2 p1)));
 
 # The introductions of Exists and Or, both impredicative.
 abbrevPrf ex_intro (S : LargeType 0) (P : (Pi (_ : S) -> Prop)) (w : S) (p : (P w)) : (Exists S P) :=

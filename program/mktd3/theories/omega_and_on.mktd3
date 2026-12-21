@@ -3,6 +3,19 @@ use "naturals.mktd3";
 
 section "Omega, the ordinals On, cardinals and universes";
 
+# F is a function from A to B: every member is a pair from A to B, every x in A occurs, and no x has two values.
+definition ClassMap (F A B : Class) : Prop :=
+  (And (Func F)
+    (And
+      (Pi (p : Class) (_ : (In p F)) ->
+        (Exists Class (fn (x : Class) => (And (In x A) (Exists Class (fn (y : Class) => (And (In y B) (Id Class p (DOPair x y)))))))))
+      (Pi (x : Class) (_ : (In x A)) -> (Exists Class (fn (y : Class) => (And (In y B) (In (DOPair x y) F)))))));
+definition AtMostOne (P : (Pi (_ : Class) -> Prop)) : Prop := (Pi (x u : Class) (_ : (P x)) (_ : (P u)) -> (Id Class x u));
+# Every y has at most one argument.
+definition Injective (F : Class) : Prop := (Pi (y : Class) -> (AtMostOne (fn (x : Class) => (In (DOPair x y) F))));
+# A is at most as large as B: there is an injective function from A to B.
+definition CardLessEq (A B : Class) : Prop := (Exists Class (fn (f : Class) => (And (ClassMap f A B) (Injective f))));
+
 # The ordinals that K is at most as large as; the cardinality of K is the least of them.
 abbrevFm card_bound (K a : Class) := (And (In a On) (CardLessEq K a));
 abbrevTerm card_bounds (K : Class) : Class := (Kappa (fn (a : Class) => (card_bound K a)));
@@ -58,6 +71,14 @@ term theorem thm_card_bound_on :
 term theorem thm_card_bound_le :
   (Pi (K y : Class) (_ : (In y (card_bounds K))) -> (CardLessEq K y))
   := (fn (K y : Class) (h : (In y (card_bounds K))) => (snd (snd (typed (And (Set y) (card_bound K y)) h))));
+
+# [WHY] The condition Set z: the intersection of the empty class is V.
+member definition Inter (A : Class) (z : Class) := (And (Set z) (Pi (y : Class) (_ : (In y A)) -> (In z y)));
+
+member definition BinInter (A B : Class) (z : Class) := (And (In z A) (In z B));
+
+# [WHY] #8114: the cardinality of K as in MKTD1 def_cardinality: the least ordinal that K is at most as large as, and On if there is none.
+definition CardOf (K : Class) : Class := (BinInter On (Inter (card_bounds K)));
 
 term theorem thm_cardinality_member_intro :
   (Pi (K z : Class) (_ : (In z On)) (_ : (Pi (y : Class) (_ : (In y (card_bounds K))) -> (In z y))) -> (In z (CardOf K)))
@@ -233,7 +254,20 @@ term theorem thm_v_not_card :
        ((fst (def_is_card V)) hCardV False
          (fn (K : Class) (hEqV : (Id Class (CardOf K) V)) => (thm_cardinality_not_v K hEqV))));
 
-term theorem axm_tarski_universes :
-  (Pi (X : Class) (_ : (Set X)) -> (Exists Class (fn (U : Class) => (And (Universe U) (In X U)))))
-  := axm_tarski_universes;
+# A preuniverse is transitive, closed under subclasses, powers and pairs of its members, and tight: a subclass of it
+# is a member exactly when it is smaller. A universe is a preuniverse with omega as a member, and a set.
+definition Hereditary (U : Class) : Prop := (Pi (B X : Class) (_ : (And (Subset B X) (In X U))) -> (In B U));
+definition Powerful (U : Class) : Prop := (Pi (B : Class) (_ : (In B U)) -> (In (Power B) U));
+definition Pairful (U : Class) : Prop := (Pi (A B : Class) (_ : (And (In A U) (In B U))) -> (In (UPair A B) U));
+definition CardLess (A B : Class) : Prop := (Not (CardLessEq B A));
+definition Tight (U : Class) : Prop :=
+  (Pi (B : Class) (_ : (Subset B U)) ->
+    (And (Pi (_ : (Not (In B U))) -> (Not (CardLess B U))) (Pi (_ : (Not (CardLess B U))) -> (Not (In B U)))));
+definition ClassPreuniverse (U : Class) : Prop :=
+  (And (Trans U) (And (Hereditary U) (And (Powerful U) (And (Pairful U) (Tight U)))));
+definition ClassUniverse (U : Class) : Prop := (And (In omega U) (ClassPreuniverse U));
+definition Universe (U : Class) : Prop := (And (ClassUniverse U) (Set U));
 
+# Tarski's axiom: every set is a member of a universe.
+axiom axm_tarski_universes :
+  (Pi (X : Class) (_ : (Set X)) -> (Exists Class (fn (U : Class) => (And (Universe U) (In X U)))));

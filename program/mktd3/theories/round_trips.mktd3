@@ -73,6 +73,11 @@ term theorem thm_small_identity_by_large :
   (Pi (X : SmallType 0) (_ : X) -> X)
   := (fn (X : SmallType 0) => ((fn (Y : LargeType 0) (y : Y) => y) X));
 
+# [WHY] #8233: pst_funext ranges over LargeType 0 and is not strict, so MKTD2 cannot use it. This is the same law for
+# functions with a small domain (the values may be large); in the model of MKTD2 such a function is a family with a
+# set domain, and families with equal values are equal.
+constant pst_funext_small : (Pi (A : SmallType 0) (B : (Pi (_ : A) -> LargeType 0)) (f g : (Pi (x : A) -> (B x))) (_ : (Pi (x : A) -> (Id (B x) (f x) (g x)))) -> (Id (Pi (x : A) -> (B x)) f g));
+
 term theorem thm_natws_induction :
   (Pi (P : (Pi (_ : NatWS) -> Prop)) (pz : (P ZeroWS)) (ps : (Pi (n : NatWS) (_ : (P n)) -> (P (SuccWS n)))) (n : NatWS) ->
     (P n))

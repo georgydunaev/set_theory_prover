@@ -212,6 +212,11 @@ abbrevPrf dp_in_mark (z own C : Class) (hzA : (In z C)) (own_set : (Set own)) : 
      (ex_intro Class (fn (a : Class) => (And (In a C) (Id Class (TaggedElement z own) (TaggedElement a own))))
        z (hzA, (refl (TaggedElement z own))))));
 
+# The projections: pr t p is the class of the a whose tagged element (a, t) is in p.
+definition pr (t p : Class) : Class := (Kappa (fn (a : Class) => (In (TaggedElement a t) p)));
+definition DunaevPr1 (p : Class) : Class := (pr set1 p);
+definition DunaevPr2 (p : Class) : Class := (pr set2 p);
+
 # pr_s((A, B)) = C. to_parts and from_part relate a member of (A, B) to the marks of C and D.
 abbrevPrf dp_projection (A B s other C D : Class) (own_set : (Set s))
     (ne_own : (Pi (z : Class) (_ : (Set z)) -> (Not (Id Class (dp_sss z) s))))
@@ -265,6 +270,13 @@ term theorem thm_dunaev_tagged_pair_proj :
   (Pi (A B : Class) ->
     (And (Id Class (DunaevPr1 (DOPair A B)) A) (Id Class (DunaevPr2 (DOPair A B)) B)))
   := (fn (A B : Class) => ((thm_dunaev_pr1_derived A B), (thm_dunaev_pr2_derived A B)));
+
+abbrevPrf eq_cong_pr1 : (Pi (p1 p2 : Class) (h : (Id Class p1 p2)) -> (Id Class (DunaevPr1 p1) (DunaevPr1 p2))) :=
+  fn (p1 p2 : Class) (h : (Id Class p1 p2)) =>
+    (transport Class (fn (w : Class) => (Id Class (DunaevPr1 p1) (DunaevPr1 w))) p1 p2 h (refl (DunaevPr1 p1)));
+abbrevPrf eq_cong_pr2 : (Pi (p1 p2 : Class) (h : (Id Class p1 p2)) -> (Id Class (DunaevPr2 p1) (DunaevPr2 p2))) :=
+  fn (p1 p2 : Class) (h : (Id Class p1 p2)) =>
+    (transport Class (fn (w : Class) => (Id Class (DunaevPr2 p1) (DunaevPr2 w))) p1 p2 h (refl (DunaevPr2 p1)));
 
 term theorem thm_dunaev_pair_injectivity :
   (Pi (A B C D : Class) (_ : (Id Class (DOPair A B) (DOPair C D))) ->

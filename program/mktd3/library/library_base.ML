@@ -1,8 +1,8 @@
 (**
   set_theory_prover/program/mktd3/library/library_base.ML
-  The SML part of the MKTD3 library: term constructors, the typing context with the axioms and
-  postulates, the record type, and the searches that build proof terms (by classEquation N,
-  by routine N in the .mktd3 files). The records are in program/mktd3/theories/*.mktd3.
+  The SML part of the MKTD3 library: term constructors, the types of the kernel's symbols, the record type,
+  and the searches that build proof terms (by classEquation N, by routine N in the .mktd3 files). The
+  axioms, the definitions and the records are in program/mktd3/theories/*.mktd3.
 **)
 
 structure LibraryBase =
@@ -143,89 +143,19 @@ struct
     ("True", TProp)
     ] @ DependentTypeChecker.falseRules @ [
     ("EmptySet", TClass),
-    ("V", TClass),
-    ("omega", TClass),
     ("In", Pi ("_", TClass, Pi ("_", TClass, TProp))),
-    ("Subset", Pi ("_", TClass, Pi ("_", TClass, TProp))),
     ("Iff", Pi ("_", TProp, Pi ("_", TProp, TProp))),
     ("Or", Pi ("_", TProp, Pi ("_", TProp, TProp))),
     ("Set", Pi ("_", TClass, TProp)),
-    ("Power", Pi ("_", TClass, TClass)),
-    ("Ind", Pi ("_", TClass, TProp)),
-    ("Trans", Pi ("_", TClass, TProp)),
-    ("Ord", Pi ("_", TClass, TProp)),
-    ("Func", Pi ("_", TClass, TProp)),
-    ("On", TClass),
-    ("choice", Pi ("_", TClass, TClass)),
     ("UPair", Pi ("_", TClass, Pi ("_", TClass, TClass))),
     ("TaggedElement", Pi ("_", TClass, Pi ("_", TClass, TClass))),
     ("Mark", Pi ("_", TClass, Pi ("_", TClass, TClass))),
     ("DOPair", Pi ("_", TClass, Pi ("_", TClass, TClass))),
     ("set1", TClass),
     ("set2", TClass),
-    ("pr", Pi ("_", TClass, Pi ("_", TClass, TClass))),
-    ("DunaevPr1", Pi ("_", TClass, TClass)),
-    ("DunaevPr2", Pi ("_", TClass, TClass)),
-
-    (* Foundational axioms and irreducible MK/NBG axiomatic witnesses aligned with foundations.ML & mktd1/main/newchecker.ML *)
-    ("pst_dneg_elim", Pi ("P", TProp, Pi ("_", Impl (Impl (Var "P") (Const "False")) (Const "False"), Var "P"))),
-    ("pst_peirce", Pi ("P", TProp, Pi ("Q", TProp, Pi ("_", Impl (Impl (Var "P") (Var "Q")) (Var "P"), Var "P")))),
-    (* [WHY] #8226: with W-types, Nat, List and Tree are definitions; their
-       induction principles need function extensionality (a node is sup(a, s) for every family
-       s) and the uniqueness of the proof of True (the unit label). Both hold in the set model:
-       Pi types are sets of functions (graphs), and Prop = {false, true}. *)
-    ("pst_funext",
-      Pi ("A", Universe 0, Pi ("B", Pi ("_", Var "A", Universe 0),
-        Pi ("f", Pi ("x", Var "A", App (Var "B", Var "x")), Pi ("g", Pi ("x", Var "A", App (Var "B", Var "x")),
-          Pi ("_", Pi ("x", Var "A", Id (App (Var "B", Var "x"), App (Var "f", Var "x"), App (Var "g", Var "x"))),
-            Id (Pi ("x", Var "A", App (Var "B", Var "x")), Var "f", Var "g"))))))),
-    (* [WHY] #8233: pst_funext ranges over LargeType 0 and is not strict
-       (R1), so MKTD2 cannot use it. This is the same law for functions with a small domain (the
-       values may be large: ListWS A has a type parameter A); the MKTD2 proofs of W induction
-       (thm_natws_induction and its siblings) use it. It holds in the model of MKTD2: such a
-       function is a family with a set domain, and families with equal values are equal
-       (extensionality of classes). *)
-    ("pst_funext_small",
-      Pi ("A", SmallUniverse 0, Pi ("B", Pi ("_", Var "A", Universe 0),
-        Pi ("f", Pi ("x", Var "A", App (Var "B", Var "x")), Pi ("g", Pi ("x", Var "A", App (Var "B", Var "x")),
-          Pi ("_", Pi ("x", Var "A", Id (App (Var "B", Var "x"), App (Var "f", Var "x"), App (Var "g", Var "x"))),
-            Id (Pi ("x", Var "A", App (Var "B", Var "x")), Var "f", Var "g"))))))),
-    ("pst_proof_irrelevance",
-      Pi ("P", TProp, Pi ("p", Var "P", Pi ("q", Var "P", Id (Var "P", Var "p", Var "q"))))),
-    ("axm_heredity", Forall "A" TClass (Forall "B" TClass (Impl (And (Subset (Var "A") (Var "B")) (IsSet (Var "B"))) (IsSet (Var "A"))))),
-    ("axm_exponent", Forall "x" TClass (Impl (IsSet (Var "x")) (IsSet (Power (Var "x"))))),
-    ("axm_regularity", Forall "X" TClass (Impl (Subset (Power (Var "X")) (Var "X")) (Subset UnivV (Var "X")))),
-    ("axm_global_choice", Forall "A" TClass (Impl (Exists "x" TClass (In (Var "x") (Var "A"))) (In (App (Const "choice", Var "A")) (Var "A")))),
-    ("axm_omega_set", IsSet Omega),
-    ("SuccOrd", Pi ("_", TClass, TClass)),
-    ("CardOf", Pi ("_", TClass, TClass)),
-    ("ClassMap", Pi ("_", TClass, Pi ("_", TClass, Pi ("_", TClass, TProp)))),
-    ("AtMostOne", Pi ("_", Pi ("_", TClass, TProp), TProp)),
-    ("Injective", Pi ("_", TClass, TProp)),
-    ("CardLessEq", Pi ("_", TClass, Pi ("_", TClass, TProp))),
-    ("ClassPreuniverse", Pi ("_", TClass, TProp)),
-    ("ClassUniverse", Pi ("_", TClass, TProp)),
-    ("Hereditary", Pi ("_", TClass, TProp)),
-    ("Powerful", Pi ("_", TClass, TProp)),
-    ("Pairful", Pi ("_", TClass, TProp)),
-    ("Tight", Pi ("_", TClass, TProp)),
-    ("CardLess", Pi ("_", TClass, Pi ("_", TClass, TProp))),
-    ("Universe", Pi ("_", TClass, TProp)),
     ("BinUnion", Pi ("_", TClass, Pi ("_", TClass, TClass))),
-    ("BinInter", Pi ("_", TClass, Pi ("_", TClass, TClass))),
-    ("Union", Pi ("_", TClass, TClass)),
-    ("Inter", Pi ("_", TClass, TClass)),
     ("Singleton", Pi ("_", TClass, TClass)),
-    ("Kappa", Pi ("_", Pi ("_", TClass, TProp), TClass)),  (* class comprehension; membership: definitionTable *)
-    ("axm_extensionality", Forall "X" TClass (Forall "Y" TClass (Impl (Forall "z" TClass (Iff (In (Var "z") (Var "X")) (In (Var "z") (Var "Y"))))
-                                                                     (Eq (Var "X") (Var "Y"))))),
-    ("axm_size_limitation", Forall "X" TClass (Impl (In (App (Const "CardOf", Var "X")) (App (Const "CardOf", UnivV))) (IsSet (Var "X")))),
-    (* [WHY] The dependent-sum model is SigmaModel (not Sigma, the type former), and its
-       elements are Dunaev pairs, as in MKTD1 thm_sigma_model (FACTBOOK 7).  An opaque
-       constant OPair stood here; it shared its name with the Kuratowski helper OPair. *)
-    ("axm_pair_set", Forall "A" TClass (Forall "B" TClass (Impl (And (IsSet (Var "A")) (IsSet (Var "B"))) (IsSet (UPair (Var "A") (Var "B")))))),
-    ("axm_union_set", Forall "x" TClass (Impl (IsSet (Var "x")) (IsSet (App (Const "Union", Var "x"))))),
-    ("axm_tarski_universes", Forall "X" TClass (Impl (IsSet (Var "X")) (Exists "U" TClass (And (App (Const "Universe", Var "U")) (In (Var "X") (Var "U"))))))
+    ("Kappa", Pi ("_", Pi ("_", TClass, TProp), TClass))
   ] @
   (* the defined data constants (DefTerm, #8226) are declared with their types; their bodies are
      checked against these types at load time *)
