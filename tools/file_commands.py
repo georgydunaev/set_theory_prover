@@ -28,7 +28,7 @@ from tools.polyml import PROGRAM_DIR, build_nbg_load_preamble, find_poly_binary,
 from tools.sml_utils import sml_string  # noqa: E402
 from tools.theory_check import obt_verdicts  # noqa: E402
 
-STAGES = {"nbg": "NBG_Predicative", "mk": "MK_Impredicative", "tarski": "MK_TarskiUniverses"}
+THEORIES = ("NBGT", "BASE", "MKTD1", "MKTD2", "MKTD3", "ZFCT")  # the names a .mktd3 file may name (FACTBOOK section 1)
 
 
 def resolve_file_path(file_path: str) -> Optional[str]:
@@ -317,7 +317,7 @@ def cmd_obt(source: str, target: str) -> int:
 
 def cmd_compile(
     file_path: str,
-    stage: Optional[str] = None,
+    theory: Optional[str] = None,
     as_json: bool = False,
     strict: bool = False,
 ) -> int:
@@ -326,8 +326,8 @@ def cmd_compile(
         sys.stderr.write(f"[ERROR] File not found: {file_path}\n")
         return 1
     abs_path = resolved
-    if not abs_path.endswith(".mktd3") and stage is not None:
-        print("--stage applies to .mktd3 sources", file=sys.stderr)
+    if not abs_path.endswith(".mktd3") and theory is not None:
+        print("--theory applies to .mktd3 sources", file=sys.stderr)
         return 2
 
     if strict and not abs_path.endswith(".mktd3"):
@@ -336,14 +336,13 @@ def cmd_compile(
 
     if abs_path.endswith(".mktd3"):
         preamble = build_nbg_load_preamble()
-        stage_check = ""
-        if stage is not None:
-            required_stage = STAGES[stage]
-            stage_check = f"""
+        theory_check = ""
+        if theory is not None:
+            theory_check = f"""
             val _ = List.app (fn (th: CheckedTheorem) =>
-              if #theory th = {required_stage} then ()
-              else raise Fail (#name th ^ " declares " ^ theoryLevelToString (#theory th) ^
-                               ", requested {required_stage}")) declarations;
+              if #theoryName th = "{theory}" then ()
+              else raise Fail (#name th ^ " is a theorem of " ^ #theoryName th ^
+                               ", requested {theory}")) declarations;
             """
         # [WHY] #8231: --strict also asks the MKTD2 question for each theorem the MKTD3 kernel
         # accepted (NBGKernelBridge.strictDeclarations).
@@ -356,7 +355,7 @@ def cmd_compile(
         open NBGCompiler;
         open NBGSurfaceCompiler;
         val declarations = extractCheckedTheorems {sml_string(abs_path)};
-        {stage_check}
+        {theory_check}
         val _ = List.app (fn (th: CheckedTheorem) =>
           if List.null (freeVarsType (#formula th)) then ()
           else raise Fail ("Theorem statement contains free class variables: " ^ #name th)
@@ -366,8 +365,8 @@ def cmd_compile(
             | SOME msg => raise Fail ("MKTD3 kernel rejected " ^ name ^ ": " ^ msg)
         ) (NBGKernelBridge.elaborateDeclarations declarations);
         val _ = print ("SURFACE_COMPILE_SUCCESS=" ^ Int.toString (List.length declarations) ^ "\\n");
-        val _ = List.app (fn ({{ name, theory, formula, proofSize, normalizedSize, ... }}: CheckedTheorem) =>
-          print ("VERIFIED_ENTRY=" ^ name ^ "|" ^ theoryLevelToString theory ^ "|" ^ Int.toString proofSize ^ "|" ^
+        val _ = List.app (fn ({{ name, theoryName, formula, proofSize, normalizedSize, ... }}: CheckedTheorem) =>
+          print ("VERIFIED_ENTRY=" ^ name ^ "|" ^ theoryName ^ "|" ^ Int.toString proofSize ^ "|" ^
                  Int.toString normalizedSize ^ "|" ^ typeToString formula ^ "\\n")
         ) declarations;
         {strict_snippet}
@@ -388,10 +387,10 @@ def cmd_compile(
         for line in out.splitlines():
             if line.startswith("VERIFIED_ENTRY="):
                 payload = line.split("=", 1)[1]
-                name, declared_stage, rsize, nsize, fm = payload.split("|", 4)
+                name, entry_theory, rsize, nsize, fm = payload.split("|", 4)
                 entries.append({
                     "name": name,
-                    "declared_stage": declared_stage,
+                    "theory": entry_theory,
                     "proof_size": int(rsize),
                     "normalized_size": int(nsize),
                     "formula": fm,
@@ -419,7 +418,7 @@ def cmd_compile(
             return 1 if not_strict else 0
         print(f"[PASS] '{file_path}': the MKTD3 kernel accepts {count(len(entries), 'theorem')}")
         for e in entries:
-            print(f"  {e['name']:<28} in {e['declared_stage']}: {e['formula']}")
+            print(f"  {e['name']:<28} in {e['theory']}: {e['formula']}")
         return 0
 
     if abs_path.endswith(".obt"):
@@ -448,7 +447,7 @@ def argument_parser() -> argparse.ArgumentParser:
     sub = parser.add_subparsers(dest="command", required=True)
 
     def check_options(p):
-        p.add_argument("--stage", choices=sorted(STAGES), help="require this theory of every theorem of a .mktd3 file")
+        p.add_argument("--theory", choices=THEORIES, help="require this theory of every theorem of a .mktd3 file")
         p.add_argument("--strict", action="store_true", help="also check each theorem of a .mktd3 file against the rules of MKTD2")
         p.add_argument("--json", action="store_true", help="print JSON")
 
@@ -497,7 +496,7 @@ def main(argv=None) -> int:
     if args.command == "obt":
         return cmd_obt(args.source, args.output)
     if args.command == "check":
-        return cmd_compile(args.target, stage=args.stage, as_json=args.json, strict=args.strict)
+        return cmd_compile(args.target, theory=args.theory, as_json=args.json, strict=args.strict)
     if args.command == "extract" and args.target.endswith(".obt"):
         return cmd_extract_obt(args.target, args.entry, args.output)
     if args.command in ("inspect", "interpret", "extract"):
@@ -509,16 +508,16 @@ def main(argv=None) -> int:
     entry = args.entry if args.entry is not None else args.named_entry
     # `check FILE.odl` and --json report the declarations; `compile` generates code.
     if args.target.endswith(".odl") and not args.json:
-        if args.stage or args.strict:
-            parser.error("--stage and --strict do not apply to ODL")
+        if args.theory or args.strict:
+            parser.error("--theory and --strict do not apply to ODL")
         return cmd_odl_compile(args.target, entry, args.language, args.output)
     if args.target.endswith(".obt") and args.output is not None:
-        if entry is not None or args.stage or args.strict or args.json:
+        if entry is not None or args.theory or args.strict or args.json:
             parser.error("a theory file is compiled with -o only; its entry is main")
         return cmd_compile_obt(args.target, args.output)
     if entry is not None or args.output is not None:
         parser.error("an entry name applies only to ODL sources, and -o to ODL and .obt sources")
-    return cmd_compile(args.target, stage=args.stage, as_json=args.json, strict=args.strict)
+    return cmd_compile(args.target, theory=args.theory, as_json=args.json, strict=args.strict)
 
 
 if __name__ == "__main__":

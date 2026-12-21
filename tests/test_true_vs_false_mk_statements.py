@@ -75,7 +75,7 @@ class TestTrueVsFalseMKStatements(unittest.TestCase):
     def test_01_true_mk_nbg_statements_compile_successfully(self):
         """Provable MK/NBG theorems written using kernel primitives compile cleanly."""
         src = """
-        theory NBG_Predicative;
+        theory NBGT;
 
         formula EmptyHasNoElements = forall z:Class. z in { x | Bot } -> Bot;
 
@@ -97,7 +97,7 @@ class TestTrueVsFalseMKStatements(unittest.TestCase):
         theorem thm_dunaev_proj : forall A:Class. forall B:Class. pr1([A, B]_D) = A /\\ pr2([A, B]_D) = B =
           Lam (A:Class) => Lam (B:Class) => dunaev_proj(A, B);
 
-        theory MK_Impredicative;
+        theory BASE;
 
         theorem thm_mk_impredicative_compr :
           forall z:Class. (z in { x | forall Y:Class. x in Y -> x in Y } ->
@@ -111,7 +111,7 @@ class TestTrueVsFalseMKStatements(unittest.TestCase):
     def test_02_formula_definition_is_not_a_proof_term(self):
         """Defining a formula (Type) must never allow using that formula name as a proof term."""
         src = """
-        theory NBG_Predicative;
+        theory NBGT;
         formula FalseClaim = Set({ x | x in x -> Bot });
         theorem bogus_proof : Set({ x | x in x -> Bot }) = FalseClaim;
         """
@@ -122,7 +122,7 @@ class TestTrueVsFalseMKStatements(unittest.TestCase):
     def test_03_reject_false_russell_class_packed_as_set(self):
         """Refutable proposition: exists y:Set. y = { x | x in x -> Bot } must be rejected by SetSort guard."""
         src = """
-        theory NBG_Predicative;
+        theory NBGT;
         theorem false_russell_is_set_witness :
           exists y:Set. y = { x | x in x -> Bot } =
           pack({ x | x in x -> Bot }, refl({ x | x in x -> Bot }), exists y:Set. y = { x | x in x -> Bot });
@@ -134,7 +134,7 @@ class TestTrueVsFalseMKStatements(unittest.TestCase):
     def test_04_reject_false_every_class_is_a_set(self):
         """Refutable proposition: forall X:Class. Set(X) via SetSort instantiation on X:Class must be rejected."""
         src = """
-        theory NBG_Predicative;
+        theory NBGT;
         theorem helper_set_refl : forall x:Set. x = x =
           Lam (x:Set) => refl(x);
         theorem false_instantiate_set_with_proper_class :
@@ -148,7 +148,7 @@ class TestTrueVsFalseMKStatements(unittest.TestCase):
     def test_05_reject_false_universal_class_self_membership(self):
         """Refutable proposition: { x | Top } in { x | Top } (V in V) without Set(V) must be rejected."""
         src = """
-        theory NBG_Predicative;
+        theory NBGT;
         theorem false_v_in_v : { x | Top } in { x | Top } =
           (snd(compr(x. Top, { x | Top })) pair(unit, unit));
         """
@@ -159,7 +159,7 @@ class TestTrueVsFalseMKStatements(unittest.TestCase):
     def test_06_reject_false_membership_symmetry(self):
         """Refutable proposition: forall A:Class. forall B:Class. A in B -> B in A must be rejected."""
         src = """
-        theory NBG_Predicative;
+        theory NBGT;
         theorem false_in_sym : forall A:Class. forall B:Class. A in B -> B in A =
           Lam (A:Class) => Lam (B:Class) => fn (h : A in B) => h;
         """
@@ -170,7 +170,7 @@ class TestTrueVsFalseMKStatements(unittest.TestCase):
     def test_07_reject_false_reverse_quantifier_swap_eigenvariable_escape(self):
         """Refutable proposition: (forall x:Set. exists y:Set. x in y) -> (exists y:Set. forall x:Set. x in y)."""
         src = """
-        theory NBG_Predicative;
+        theory NBGT;
         theorem false_quantifier_swap :
           (forall x:Set. exists y:Set. x in y) -> (exists y:Set. forall x:Set. x in y) =
           fn (h : forall x:Set. exists y:Set. x in y) =>
@@ -185,7 +185,7 @@ class TestTrueVsFalseMKStatements(unittest.TestCase):
     def test_08_reject_impredicative_comprehension_in_stage1_nbg(self):
         """Stage I NBG_Predicative must reject class quantification inside comprehension."""
         src = """
-        theory NBG_Predicative;
+        theory NBGT;
         theorem illegal_impredicative_in_nbg :
           forall z:Class. (z in { x | forall Y:Class. x in Y } -> (Set(z) /\\ (forall Y:Class. z in Y))) =
           Lam (z:Class) => fst(compr(x. forall Y:Class. x in Y, z));
@@ -201,7 +201,7 @@ class TestTrueVsFalseMKStatements(unittest.TestCase):
         from the SetSort-free `dunaev_proj` kernel axiom
         (`examples/true_and_false_mk_guide.mktd3`, Part III, REJECTED #5)."""
         src = """
-        theory NBG_Predicative;
+        theory NBGT;
         theorem bad_dunaev_pair_as_set :
           forall A:Class. forall B:Class. exists y:Set. y = [A, B]_D =
           Lam (A:Class) =>
@@ -220,7 +220,7 @@ class TestTrueVsFalseMKStatements(unittest.TestCase):
         rearrangement proof terms (`pair`/`fst`/`snd`), exactly as
         `examples/true_and_false_mk_guide.mktd3` Part II, Theorems 6 and 7."""
         src = """
-        theory NBG_Predicative;
+        theory NBGT;
         theorem thm_inter_assoc : forall z:Class. forall A:Class. forall B:Class. forall C:Class.
           ((z in A /\\ z in B) /\\ z in C) -> (z in A /\\ (z in B /\\ z in C)) =
           Lam (z:Class) =>
@@ -250,7 +250,7 @@ class TestTrueVsFalseMKStatements(unittest.TestCase):
         `heredity` discharging `Set(z)` in the converse direction, exactly as
         `examples/true_and_false_mk_guide.mktd3` Part II, Theorems 8 and 9."""
         src = """
-        theory NBG_Predicative;
+        theory NBGT;
         theorem thm_inter_distrib_union : forall z:Class. forall A:Class. forall B:Class. forall C:Class.
           (z in (A u B) /\\ z in C) -> ((z in A /\\ z in C) \\/ (z in B /\\ z in C)) =
           Lam (z:Class) =>
@@ -291,7 +291,7 @@ class TestTrueVsFalseMKStatements(unittest.TestCase):
         `examples/true_and_false_mk_guide.mktd3` Part II, Theorems 8-9 where the
         honest route goes through `case` (disjunction elimination)."""
         src = """
-        theory NBG_Predicative;
+        theory NBGT;
         theorem false_union_left_elim : forall A:Class. forall B:Class. forall z:Class.
           z in (A u B) -> z in A =
           Lam (A:Class) =>
@@ -338,7 +338,7 @@ class TestTrueVsFalseMKStatements(unittest.TestCase):
         """Ticket 693: Reject instantiating SetSort quantifiers (ETApp / EPack)
         with proper class On (the class of all ordinals, Burali-Forti paradox)."""
         src_etapp = """
-        theory NBG_Predicative;
+        theory NBGT;
         theorem bad_on_forall_inst :
           (forall (x:Set). x = x) -> On = On =
           fn (h : forall (x:Set). x = x) => tapp(h, On);
@@ -349,7 +349,7 @@ class TestTrueVsFalseMKStatements(unittest.TestCase):
         self.assertIn("On", out1)
 
         src_epack = """
-        theory NBG_Predicative;
+        theory NBGT;
         theorem bad_on_exists_pack :
           exists (y:Set). y = On =
           pack(On, refl(On), exists (y:Set). y = On);
@@ -363,7 +363,7 @@ class TestTrueVsFalseMKStatements(unittest.TestCase):
         """Ticket 684: NBG proof terms for binary union commutativity
         and De Morgan class laws compile cleanly using kernel primitives."""
         src = """
-        theory NBG_Predicative;
+        theory NBGT;
         theorem thm_union_comm : forall (z:Class). forall (A:Class). forall (B:Class).
           (z in A \\/ z in B) -> (z in B \\/ z in A) =
           Lam (z:Class) =>
@@ -403,7 +403,7 @@ class TestTrueVsFalseMKStatements(unittest.TestCase):
         Set-bounded quantification inside { x | ... } compiles in NBG_Predicative,
         whereas Class-bounded quantification inside { x | ... } requires MKTD3."""
         src_nbg_pred = """
-        theory NBG_Predicative;
+        theory NBGT;
         theorem thm_predicative_set_bound_compr :
           forall (z:Class). (z in { x | forall (y:Set). x in y -> x in y } ->
             (Set(z) /\\ (forall (y:Set). z in y -> z in y))) =

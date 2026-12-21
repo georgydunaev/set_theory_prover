@@ -14,24 +14,24 @@ struct
   open NBGKernelBridge
   fun accepted (_, NONE) = true | accepted _ = false
   fun allAccepted src =
-    let val text = if String.isPrefix "theory " src then src else "theory NBG; " ^ src
+    let val text = if String.isPrefix "theory " src then src else "theory NBGT; " ^ src
         val results = elaborateDeclarations (extractCheckedTheoremsFromString text)
     in not (null results) andalso List.all accepted results end
   val aliases = extractCheckedTheoremsFromString
-    ("theory NBG; formula Identity = Top -> Top; " ^
+    ("theory NBGT; formula Identity = Top -> Top; " ^
      "theorem first : (Identity) = fn (h : Top) => h; " ^
-     "theory MK; theorem second : (Identity) = first; " ^
+     "theory BASE; theorem second : (Identity) = first; " ^
      "theorem third : Top = second unit;")
   val unsupported = extractCheckedTheoremsFromString
-    "theory NBG; theorem unknown_symbol : forall (x : Class). mystery(x) = mystery(x) = Lam (x : Class) => refl(mystery(x));"
+    "theory NBGT; theorem unknown_symbol : forall (x : Class). mystery(x) = mystery(x) = Lam (x : Class) => refl(mystery(x));"
   val mismatch = elaborateExpectedWith []
     ("wrong_statement", NBG_Predicative, TEq (CUniv, CEmpty), ERefl CUniv)
   val bad : CheckedTheorem = {
-    name = "bad", theoryName = "NBG", theory = NBG_Predicative, formula = TBottom,
+    name = "bad", theoryName = "NBGT", theory = NBG_Predicative, formula = TBottom,
     proofTerm = EUnit, proofSize = 1, normalizedSize = 1
   }
   val dependent : CheckedTheorem = {
-    name = "dependent", theoryName = "NBG", theory = NBG_Predicative, formula = TBottom,
+    name = "dependent", theoryName = "NBGT", theory = NBG_Predicative, formula = TBottom,
     proofTerm = EVar "bad", proofSize = 1, normalizedSize = 1
   }
   val many = String.concat (List.tabulate (30, fn i =>
@@ -49,7 +49,7 @@ struct
   val results = [
     ("resolved formula aliases and earlier lemmas", List.all accepted (elaborateDeclarations aliases)),
     ("per-declaration theory survives a later directive",
-      #theory (hd aliases) = NBG_Predicative andalso #theory (List.nth (aliases, 1)) = MK_Impredicative),
+      #theory (hd aliases) = NBG_Predicative andalso #theory (List.nth (aliases, 1)) = MK_TarskiUniverses),
     ("kernel checks the declared statement", Option.isSome (#2 mismatch)),
     ("tag-indexed projection and its two specializations",
       allAccepted ("theorem first_at_tag : forall (L:Class). pr1(L) = pr(set1)(L) = Lam (L:Class) => refl(pr1(L)); " ^
@@ -57,22 +57,22 @@ struct
                    "theorem at_tag : forall (s:Class). forall (L:Class). pr(s)(L) = { a | TaggedElement(a, s) in L } = " ^
                    "Lam (s:Class) => Lam (L:Class) => refl(pr(s)(L));")),
     ("family equality uses the domain of the second argument",
-      allAccepted ("theory MK; theorem family_eq : forall (F:Class). forall (G:Class). " ^
+      allAccepted ("theory BASE; theorem family_eq : forall (F:Class). forall (G:Class). " ^
         "FamEq(F,G) -> FamEqOver(F,G,Dom(G)) = Lam (F:Class) => Lam (G:Class) => " ^
         "fn (h:FamEq(F,G)) => unfold(h,FamEqOver(F,G,Dom(G)));")),
     ("family membership applies at an index in the specified class",
-      allAccepted ("theory MK; theorem family_mem : forall (F:Class). forall (G:Class). forall (A:Class). " ^
+      allAccepted ("theory BASE; theorem family_mem : forall (F:Class). forall (G:Class). forall (A:Class). " ^
         "FamInOver(F,G,A) -> forall (x:Class). (x in A) -> (ValOf(F,x) in ValOf(G,x)) = " ^
         "Lam (F:Class) => Lam (G:Class) => Lam (A:Class) => fn (h:FamInOver(F,G,A)) => " ^
         "unfold(h, forall (x:Class). (x in A) -> (ValOf(F,x) in ValOf(G,x)));")),
     ("class universe supplies preuniverse closure",
-      allAccepted ("theory MK; theorem preuniverse : forall (U:Class). ClassUniverse(U) -> ClassPreuniverse(U) = " ^
+      allAccepted ("theory BASE; theorem preuniverse : forall (U:Class). ClassUniverse(U) -> ClassPreuniverse(U) = " ^
         "Lam (U:Class) => fn (h:ClassUniverse(U)) => snd(unfold(h, ((omega in U) /\\ ClassPreuniverse(U))));")),
     ("a nonempty limit ordinal supplies a limit ordinal",
-      allAccepted ("theory MK; theorem limit : forall (A:Class). NonemptyLimitOrd(A) -> LimitOrd(A) = " ^
+      allAccepted ("theory BASE; theorem limit : forall (A:Class). NonemptyLimitOrd(A) -> LimitOrd(A) = " ^
         "Lam (A:Class) => fn (h:NonemptyLimitOrd(A)) => fst(unfold(h, (LimitOrd(A) /\\ ((A = 0) -> Bot))));")),
     ("relational image binds its witnesses without capturing parameters",
-      allAccepted ("theory MK; theorem image_def : forall (y:Class). forall (x:Class). " ^
+      allAccepted ("theory BASE; theorem image_def : forall (y:Class). forall (x:Class). " ^
         "Image(y,x) = { z | exists (a:Class). ((a in x) /\\ (ValOf(y,a) = z)) } = " ^
         "Lam (y:Class) => Lam (x:Class) => refl(Image(y,x));")),
     ("specialized extensionality uses the existing kernel proof",

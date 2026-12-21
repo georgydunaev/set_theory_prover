@@ -120,7 +120,7 @@ IN_THEORY = {
     "sets_in_NBGT": "theory NBGT; " + ABOUT_SETS,
 }
 
-NO_THEORY = ["\ntheorem t (h : Top) : Top = h;", "", "class C = V; theory NBG;"]
+NO_THEORY = ["\ntheorem t (h : Top) : Top = h;", "", "class C = V; theory NBGT;"]
 
 # name -> (program, words of the error message)
 REJECTED = {
@@ -149,19 +149,22 @@ REJECTED = {
     "no_theory": (NO_THEORY[0], ["begins with its theory", "line 2"]),
     "empty_file": (NO_THEORY[1], ["begins with its theory"]),
     "theory_after_a_definition": (NO_THEORY[2], ["begins with its theory"]),
-    "weaker_theory_later": ("theory MK; theorem a (h : Top) : Top = h; theory NBG;", ["weaker theory"]),
+    "weaker_theory_later": ("theory BASE; theorem a (h : Top) : Top = h; theory NBGT;", ["weaker theory"]),
     "impredicative_in_NBGT": ("theory NBGT; " + IMPREDICATIVE, ["Predicative Comprehension violation"]),
     "class_quantifier_in_ZFCT": ("theory ZFCT; theorem t (A : Class) : A = A = refl(A);", ["quantifier over all classes (A)"]),
     "class_term_in_ZFCT": ("theory ZFCT; theorem t : V = V = refl(V);", ["speaks only about sets"]),
     "class_definition_in_ZFCT": ("theory ZFCT; class C = { x | Top }; theorem t : C = C = refl(C);", ["speaks only about sets"]),
     "free_variable_in_ZFCT": ("theory ZFCT; theorem t : a = a = refl(a);", []),
     "unknown_theory": ("theory ZFD; theorem t : Top = unit;", ["Unknown theory", "NBGT, BASE, MKTD1, MKTD2, MKTD3, ZFCT"]),
+    # FACTBOOK section 1: a file names one of six theories; no other name stands for one of them
+    "former_theory_name_NBG1": ("theory NBG1; theorem t : Top = unit;", ["Unknown theory: NBG1"]),
+    "former_theory_name_level": ("theory NBG_Predicative; theorem t : Top = unit;", ["Unknown theory"]),
     "use_missing_file": ("use \"no_such_file.mktd3\";", ["Cannot read the file"]),
 }
 
 
 def with_theory(source):
-    return source if source.startswith("theory") or source in NO_THEORY else "theory NBG; " + source
+    return source if source.startswith("theory") or source in NO_THEORY else "theory NBGT; " + source
 
 
 def run(snippets):
@@ -201,17 +204,17 @@ class TestNBGDefinitions(unittest.TestCase):
     def test_use(self):
         with tempfile.TemporaryDirectory() as work:
             files = {
-                "lib/common.mktd3": f"theory NBG;\nclass Russell = {RUSSELL};\ntheorem id (A : Class) (h : Set(A)) : Set(A) = h;\n",
-                "lib/more.mktd3": "theory NBG;\nuse \"common.mktd3\";\nclass Two = {Russell};\n",
+                "lib/common.mktd3": f"theory NBGT;\nclass Russell = {RUSSELL};\ntheorem id (A : Class) (h : Set(A)) : Set(A) = h;\n",
+                "lib/more.mktd3": "theory NBGT;\nuse \"common.mktd3\";\nclass Two = {Russell};\n",
                 # common.mktd3 is reached twice, with two spellings, and read once
-                "main.mktd3": "theory NBG;\nuse \"lib/more.mktd3\";\nuse \"lib/../lib/./common.mktd3\";\n"
+                "main.mktd3": "theory NBGT;\nuse \"lib/more.mktd3\";\nuse \"lib/../lib/./common.mktd3\";\n"
                             "theorem t (h : Set(Two)) : Set({Russell}) = id[Two] h;\n",
-                "a.mktd3": "theory NBG;\nuse \"b.mktd3\";\n",
-                "b.mktd3": "theory NBG;\nuse \"./a.mktd3\";\n",
-                "other.mktd3": "theory NBG2;\n",
-                "mixed.mktd3": "theory NBG;\nuse \"other.mktd3\";\n",
-                "bad.mktd3": "theory NBG;\nuse \"lib/wrong.mktd3\";\n",
-                "lib/wrong.mktd3": "theory NBG;\n\ntheorem t : Set(V) = unit;\n",
+                "a.mktd3": "theory NBGT;\nuse \"b.mktd3\";\n",
+                "b.mktd3": "theory NBGT;\nuse \"./a.mktd3\";\n",
+                "other.mktd3": "theory ZFCT;\n",
+                "mixed.mktd3": "theory NBGT;\nuse \"other.mktd3\";\n",
+                "bad.mktd3": "theory NBGT;\nuse \"lib/wrong.mktd3\";\n",
+                "lib/wrong.mktd3": "theory NBGT;\n\ntheorem t : Set(V) = unit;\n",
             }
             os.mkdir(os.path.join(work, "lib"))
             for name, text in files.items():

@@ -2,9 +2,6 @@
 (* THEORY & PROOF ASSISTANT SYSTEM: MKTD3-system / MKTD3-prover (MKTD3-theory)*)
 (*   Framework      : MKTD3-framework (Dependent Types)         *)
 (*   Primary Theory : MKTD3-theory (Morse-Kelley + Tarski + Dunaev)          *)
-(*   12 Theories    : NBG1, NBGT1, NBGTD1, MK1, MKT1, MKTD1 (MKTD1-system)    *)
-(*                    NBG2, NBGT2, NBGTD2, MK2, MKT2, MKTD3 (MKTD3-system)    *)
-(*   Shared '*'     : NBG*, NBGT*, NBGTD*, MK*, MKT*, MKTD*                  *)
 (* ========================================================================= *)
 (* OBELISK COMPILER GUIDE: FORMULAS ARE TYPES, PROOFS ARE KERNEL TERMS       *)
 (* ========================================================================= *)
@@ -51,9 +48,9 @@
    signed by Gemini 4 Argon.
 *)
 
-theory NBG_Predicative;
+theory NBGT;
 (* Russell = { x | x in x -> Bot }, Nothing = { x | Bot }, AllSets = { x | Top }: *)
-use "common_NBG_Predicative.mktd3";
+use "common_NBGT.mktd3";
 
 (* ------------------------------------------------------------------------- *)
 (* PART I: WELL-FORMED FORMULA DEFINITIONS (TYPES -- PROVABLE AND REFUTABLE)  *)

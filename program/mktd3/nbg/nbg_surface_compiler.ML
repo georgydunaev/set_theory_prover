@@ -11,8 +11,8 @@
     3. Each verified declaration `theorem name : Formula = ProofTerm;` is added to the
        typing environment so subsequent programs can compose previously proven theorems
        as typed library functions/lemmas!
-    4. Supports switching between Stage I (`theory NBG_Predicative;`) and Stage II
-       (`theory MK_Impredicative;`).
+    4. A file names its theory, one of the six of FACTBOOK section 1, and may name a stronger one
+       later (`theory NBGT; ... theory MKTD3;`).
     5. `formula` and `class` declarations, theorem binders, `h[a, b]`, `let val`, `elim_in`,
        `intro_in` and `use` are abbreviations: they are expanded into (1) and (2) before any
        check, so they add no rule of proof (nbg_surface_compiler.ML.dev.md).
@@ -1447,33 +1447,8 @@ struct
     if member thName [nameMKTD1, nameMKTD2, nameMKTD3] then StageIII_MetaQuotation else
     if thName = nameBASE then MK_TarskiUniverses else
     if thName = nameNBGT orelse thName = nameZFCT then NBG_Predicative else
-    case thName of
-      "NBG_Predicative" => NBG_Predicative
-    | "NBG1" => NBG_Predicative
-    | "NBG2" => NBG_Predicative
-    | "NBG*" => NBG_Predicative
-    | "NBG"  => NBG_Predicative
-    | "NBGT1" => NBG_Predicative
-    | "NBGT2" => NBG_Predicative
-    | "NBGT*" => NBG_Predicative
-    | "NBGTD1" => NBG_Predicative
-    | "NBGTD2" => NBG_Predicative
-    | "NBGTD*" => NBG_Predicative
-    | "NBGTD"  => NBG_Predicative
-    | "MK_Impredicative" => MK_Impredicative
-    | "MK1" => MK_Impredicative
-    | "MK2" => MK_Impredicative
-    | "MK*" => MK_Impredicative
-    | "MK"  => MK_Impredicative
-    | "MK_TarskiUniverses" => MK_TarskiUniverses
-    | "MKT1" => MK_TarskiUniverses
-    | "MKT2" => MK_TarskiUniverses
-    | "MKT*" => MK_TarskiUniverses
-    | "MKT"  => MK_TarskiUniverses
-    | "StageIII_MetaQuotation" => StageIII_MetaQuotation
-    | "MKTD*" => StageIII_MetaQuotation
-    | "MKTD"  => StageIII_MetaQuotation
-    | _ => raise ParseError ("Unknown theory variant: " ^ thName ^ (" (expected one of " ^ String.concatWith ", " [nameNBGT, nameBASE, nameMKTD1, nameMKTD2, nameMKTD3, nameZFCT] ^ ", MKTD*, MKT1..2, MK1..2, NBGTD1..2, NBGT1..2, NBG1..2)"))
+    raise ParseError ("Unknown theory: " ^ thName ^ " (expected one of " ^
+      String.concatWith ", " [nameNBGT, nameBASE, nameMKTD1, nameMKTD2, nameMKTD3, nameZFCT] ^ ")")
 
   (* A formula of ZFCT: the variables are bound and stand for sets, and no other term occurs.
      [WHY] The proof may use classes: NBG with a global choice class proves about sets only what

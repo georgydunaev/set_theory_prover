@@ -120,12 +120,12 @@ OS.Process.exit OS.Process.success;
     def test_surface_compiler_rejects_on_set_instantiations(self):
         sources = {
             "on_set": (
-                "theory NBG_Predicative;\n"
+                "theory NBGT;\n"
                 "theorem bad_on_set : forall (x:Set). x = x =\n"
                 "  tapp(Lam (z:Set) => refl(z), On);"
             ),
             "on_pack": (
-                "theory NBG_Predicative;\n"
+                "theory NBGT;\n"
                 "theorem bad_on_pack : exists (y:Set). y = On =\n"
                 "  pack(On, refl(On), exists (y:Set). y = On);"
             ),
@@ -164,7 +164,7 @@ OS.Process.exit OS.Process.success;
         theorem statement to ensure theorems are closed formulas.
         """
         src = """
-theory NBG_Predicative;
+theory NBGT;
 theorem bad_free_class : Y = Y =
   refl(Y);
 """

@@ -2,7 +2,7 @@
    Examples of the MKTD3 tutorial (docs/explain/tutorials/mktd3_tutorial.tex).
    Check:  ./obelisk compile examples/tutorial/mktd3_first_steps.mktd3 *)
 
-theory NBG_Predicative;
+theory MKTD3;
 
 (* A formula is a type. Naming it proves nothing. *)
 formula SelfImplication = forall (z A : Class). z in A -> z in A;

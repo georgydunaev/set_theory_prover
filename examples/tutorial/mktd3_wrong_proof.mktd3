@@ -2,7 +2,7 @@
    A proof the checker rejects: h proves z in A, not z in B.
    ./obelisk compile examples/tutorial/mktd3_wrong_proof.mktd3   (exit code 1) *)
 
-theory NBG_Predicative;
+theory MKTD3;
 
 theorem t_wrong : forall (z:Class). forall (A:Class). forall (B:Class). z in A -> z in B =
   Lam (z:Class) =>

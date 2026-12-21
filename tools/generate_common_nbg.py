@@ -14,7 +14,7 @@ import sys
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 # The theories, by the name an example file writes after `theory`.
-THEORIES = ("NBG_Predicative", "MKTD3")
+THEORIES = ("NBGT", "MKTD3")
 
 TEXT = r"""(* GENERATED FILE - DO NOT EDIT BY HAND: changes here are overwritten.
    Generator: tools/generate_common_nbg.py (change it, then run it; it writes this file for every theory).

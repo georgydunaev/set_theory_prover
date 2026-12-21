@@ -35,7 +35,7 @@ class TestMKComprehensionQuantifierBounds(unittest.TestCase):
         open NBGSurfaceCompiler;
 
         val src =
-          "theory NBG_Predicative; " ^
+          "theory NBGT; " ^
           "formula PredSub = forall (A:Class). forall (z:Class). z in {{ x | forall (y:Set). y in x -> y in A }}; " ^
           "theorem thm_pred_compr : forall (A:Class). forall (z:Class). " ^
           "  z in {{ x | forall (y:Set). y in x -> y in A }} -> " ^
@@ -66,7 +66,7 @@ class TestMKComprehensionQuantifierBounds(unittest.TestCase):
         open NBGSurfaceCompiler;
 
         val src =
-          "theory NBG_Predicative; " ^
+          "theory NBGT; " ^
           "theorem bad_impred_in_nbg : forall (z:Class). " ^
           "  z in {{ x | forall (Y:Class). x in Y -> x in Y }} -> " ^
           "  (Set(z) /\\\\ (forall (Y:Class). z in Y -> z in Y)) = " ^
@@ -95,7 +95,7 @@ class TestMKComprehensionQuantifierBounds(unittest.TestCase):
         open NBGSurfaceCompiler;
 
         val src =
-          "theory MK_Impredicative; " ^
+          "theory BASE; " ^
           "theorem mk_forall_class_compr : forall (z:Class). " ^
           "  z in {{ x | forall (Y:Class). x in Y -> x in Y }} -> " ^
           "  (Set(z) /\\\\ (forall (Y:Class). z in Y -> z in Y)) = " ^

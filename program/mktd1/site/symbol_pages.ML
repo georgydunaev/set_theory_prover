@@ -210,7 +210,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
    example_sequent,
    [("fm-sort.html", "Formula Sort Fm"),
     ("ctx-sort.html", ("Context Sort Ctx (C)")),
-    ("theory-sort.html", "Theory Sort &amp; 12+6 theory variants"),
+    ("theory-sort.html", "Theory Sort"),
     rel_entry "rul_soundness_of_full_theory"]),
 
   ("ctx-sort.html",
@@ -224,7 +224,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
         ref_entry "rul_soundness_of_full_theory" ^ "."),
    example_sequent,
    [("stmt-sort.html", "Sequent Statement Sort Stmt"),
-    ("theory-sort.html", "Theory Sort &amp; 12+6 theory variants"),
+    ("theory-sort.html", "Theory Sort"),
     rel_entry "rul_soundness_of_full_theory"]),
 
   ("theory-sort.html",
@@ -248,7 +248,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
    ("Represents a formal derivation tree / proof certificate " ^ htCode ("p : Prf") ^ " witnessing that a theory " ^ htCode g_math_script_cap_t ^ " derives a statement " ^ htCode ("S : Stmt") ^ "."),
    htPOpen ^ "In " ^ htStrong (nameMKTD1 ^ "-system") ^ " (" ^ htCode "mktd1/main/newchecker.ML" ^ "), every theorem entry is accompanied by an explicit derivation tree checked by the kernel. In metatheoretic reflection (Entries " ^ ref_entry "rul_soundness_of_full_theory" ^ "&ndash;" ^ ref_entry "thm_dunaev_second_projection" ^ ("), " ^ htCode "Prf" ^ " is the sort of proof objects whose existence witnesses " ^ htCode (g_math_script_cap_t ^ " " ^ g_right_tack ^ " S") ^ "." ^ htPClose),
    (g_there_exists ^ "(p:Prf). Proofs(p, Enc(" ^ g_math_bold_small_alpha ^ "))"),
-   [("theory-sort.html", "Theory Sort &amp; 12+6 theory variants"),
+   [("theory-sort.html", "Theory Sort"),
     ("stmt-sort.html", "Sequent Statement Sort Stmt"),
     rel_entry "stm_semantic_completeness_of_full_theory"]),
 

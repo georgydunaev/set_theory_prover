@@ -29,38 +29,6 @@ struct
     | MK_TarskiUniverses
     | StageIII_MetaQuotation
 
-  (* Variant names; the systems are defined in FACTBOOK section 1. *)
-  val canonicalTheoryVariants1 : string list =
-    ["NBG1", "NBGT1", "NBGTD1", "MK1", "MKT1", nameMKTD1]
-  val canonicalTheoryVariants2 : string list =
-    ["NBG2", "NBGT2", "NBGTD2", "MK2", "MKT2", nameMKTD3]
-  val canonicalTheoryVariantsShared : string list =
-    ["NBG*", "NBGT*", "NBGTD*", "MK*", "MKT*", "MKTD*"]
-  val defaultTheoryVariant1 : string = nameMKTD1
-  val defaultTheoryVariant2 : string = nameMKTD3
-
-  fun describeTheoryVariant (v: string) : string =
-    if v = nameMKTD1 then ("Morse-Kelley + Tarski + Dunaev (" ^ nameMKTD1 ^ "-system / " ^ nameMKTD1 ^ "-prover: " ^ nameMKTD1 ^ "-framework, " ^ nameMKTD1 ^ "-theory)")
-    else if v = nameMKTD3 then ("Morse-Kelley + Tarski + Dunaev (" ^ nameMKTD3 ^ "-system / " ^ nameMKTD3 ^ "-prover: " ^ nameMKTD3 ^ "-framework, " ^ nameMKTD3 ^ "-theory)")
-    else case v of
-      "MKTD*" => ("Morse-Kelley + Tarski + Dunaev (Shared across " ^ nameMKTD1 ^ "-system and " ^ nameMKTD3 ^ "-system)")
-    | "MKT1"  => ("Morse-Kelley + Tarski (" ^ nameMKTD1 ^ "-system / " ^ nameMKTD1 ^ "-framework)")
-    | "MKT2"  => ("Morse-Kelley + Tarski (" ^ nameMKTD3 ^ "-system / " ^ nameMKTD3 ^ "-framework)")
-    | "MKT*"  => ("Morse-Kelley + Tarski (Shared across " ^ nameMKTD1 ^ "-system and " ^ nameMKTD3 ^ "-system)")
-    | "MK1"   => ("Morse-Kelley Class Theory (" ^ nameMKTD1 ^ "-system / " ^ nameMKTD1 ^ "-framework)")
-    | "MK2"   => ("Morse-Kelley Class Theory (" ^ nameMKTD3 ^ "-system / " ^ nameMKTD3 ^ "-framework)")
-    | "MK*"   => ("Morse-Kelley Class Theory (Shared across " ^ nameMKTD1 ^ "-system and " ^ nameMKTD3 ^ "-system)")
-    | "NBGTD1"=> ("Von Neumann-Bernays-Goedel + Tarski + Dunaev (" ^ nameMKTD1 ^ "-system / " ^ nameMKTD1 ^ "-framework)")
-    | "NBGTD2"=> ("Von Neumann-Bernays-Goedel + Tarski + Dunaev (" ^ nameMKTD3 ^ "-system / " ^ nameMKTD3 ^ "-framework)")
-    | "NBGTD*"=> ("Von Neumann-Bernays-Goedel + Tarski + Dunaev (Shared across " ^ nameMKTD1 ^ "-system and " ^ nameMKTD3 ^ "-system)")
-    | "NBGT1" => ("Von Neumann-Bernays-Goedel + Tarski (" ^ nameMKTD1 ^ "-system / " ^ nameMKTD1 ^ "-framework)")
-    | "NBGT2" => ("Von Neumann-Bernays-Goedel + Tarski (" ^ nameMKTD3 ^ "-system / " ^ nameMKTD3 ^ "-framework)")
-    | "NBGT*" => ("Von Neumann-Bernays-Goedel + Tarski (Shared across " ^ nameMKTD1 ^ "-system and " ^ nameMKTD3 ^ "-system)")
-    | "NBG1"  => ("Von Neumann-Bernays-Goedel Class Theory (" ^ nameMKTD1 ^ "-system / " ^ nameMKTD1 ^ "-framework)")
-    | "NBG2"  => ("Von Neumann-Bernays-Goedel Class Theory (" ^ nameMKTD3 ^ "-system / " ^ nameMKTD3 ^ "-framework)")
-    | "NBG*"  => ("Von Neumann-Bernays-Goedel Class Theory (Shared across " ^ nameMKTD1 ^ "-system and " ^ nameMKTD3 ^ "-system)")
-    | _       => "Obelisk Class Theory Variant (" ^ v ^ ")"
-
   datatype Sort =
       SetSort
     | ClassSort
