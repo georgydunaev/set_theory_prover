@@ -176,7 +176,7 @@ def check(root, inventory):
         if path.name == "outline.html":
             outline = Outline(source)
             assert outline.numbers == list(range(1, len(outline.numbers) + 1)), path
-            plain = (root / f"{path.parent.name}.obt").read_text()
+            plain = (root / f"{path.parent.name}_outline.txt").read_text()
             # [WHY] The typing colon is no symbol (predicate, function or constant symbol): no outline lists or links it.
             assert not re.search(r"^Judgement ", plain, re.M), path
             assert "typing-colon" not in source, path
