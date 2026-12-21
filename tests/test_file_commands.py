@@ -185,7 +185,7 @@ theorem missing_sethood : forall (U : Class). (U class-universe) -> (U universe)
 
     def test_cli_rejects_frontend_only_proofs(self):
         # the front end knows that {a, b} is a set when a and b are; the kernel asks for a proof
-        surface = """theory NBGT;
+        surface = """theory MKTD3;
 
 theorem pair_set_witness (a b : Class) (h : Set(a) /\\ Set(b)) : exists (x : Set). x = {a, b} =
   pack({a, b}, refl({a, b}), exists (x : Set). x = {a, b});
@@ -207,21 +207,22 @@ theorem pair_set_witness (a b : Class) (h : Set(a) /\\ Set(b)) : exists (x : Set
     def test_cli_quoted_unicode_paths_and_formula_aliases(self):
         with tempfile.TemporaryDirectory() as tmp:
             source = Path(tmp) / 'proof "é\\.mktd3'
-            source.write_text("theory NBGT;\nformula Identity = Top -> Top;\n"
+            source.write_text("theory MKTD3;\nformula Identity = Top -> Top;\n"
                               "theorem first : (Identity) = fn (h : Top) => h;\n"
                               "theorem second : (Identity) = first;\n", encoding="utf-8")
             proc = subprocess.run(
-                [sys.executable, COMMANDS, "compile", str(source), "--theory", "NBGT",
-                 "--json"],
+                [sys.executable, COMMANDS, "compile", str(source), "--json"],
                 capture_output=True, text=True, timeout=100, cwd=tmp,
             )
             self.assertEqual(proc.returncode, 0, proc.stderr)
             self.assertEqual(json.loads(proc.stdout)["count"], 2)
-            self.assertEqual(json.loads(proc.stdout)["theorems"][0]["theory"], "NBGT")
-            mismatch = subprocess.run([sys.executable, COMMANDS, "check", source, "--theory", "BASE"],
-                                      capture_output=True, text=True)
-            self.assertNotEqual(mismatch.returncode, 0)
-            self.assertIn("requested BASE", mismatch.stderr)
+            self.assertEqual(json.loads(proc.stdout)["theorems"][0]["theory"], "MKTD3")
+            # decision mktd3/one-theory: a .mktd3 file names no other theory
+            other = Path(tmp) / "other.mktd3"
+            other.write_text("theory NBGT;\ntheorem t : Top = unit;\n", encoding="utf-8")
+            refused = subprocess.run([sys.executable, COMMANDS, "check", str(other)], capture_output=True, text=True)
+            self.assertNotEqual(refused.returncode, 0)
+            self.assertIn("is of the theory MKTD3, not NBGT", refused.stdout + refused.stderr)
 
     def test_cli_does_not_accept_early_successful_exit(self):
         with tempfile.TemporaryDirectory() as tmp:

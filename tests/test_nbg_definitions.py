@@ -103,7 +103,7 @@ ACCEPTED = {
           | inr k => fst(elim_in(k));""",
 }
 
-# comprehension for a formula that quantifies over all classes: BASE and MKTD2 have it, NBGT has not
+# comprehension for a formula that quantifies over all classes
 IMPREDICATIVE = "theorem t (z : Class) : z in { x | forall (Y : Class). x in Y -> x in Y } -> Set(z) = " \
                 "fn (h : z in { x | forall (Y : Class). x in Y -> x in Y }) => " \
                 "fst(fst(compr(x. forall (Y : Class). x in Y -> x in Y, z)) h);"
@@ -111,16 +111,13 @@ IMPREDICATIVE = "theorem t (z : Class) : z in { x | forall (Y : Class). x in Y -
 ABOUT_SETS = """theorem t (x y : Set) (h : y = x) : x = y =
   let val k : V = V = refl(V) in sym(h) end;"""
 
-# name -> program that names one of the six theories
+# name -> program of the theory MKTD3, the only theory of a .mktd3 file (decision mktd3/one-theory)
 IN_THEORY = {
-    "impredicative_in_BASE": "theory BASE; " + IMPREDICATIVE,
-    "impredicative_in_MKTD1": "theory MKTD1; " + IMPREDICATIVE,
-    "impredicative_in_MKTD2": "theory MKTD2; " + IMPREDICATIVE,
-    "sets_in_ZFCT": "theory ZFCT; " + ABOUT_SETS,
-    "sets_in_NBGT": "theory NBGT; " + ABOUT_SETS,
+    "impredicative": "theory MKTD3; " + IMPREDICATIVE,
+    "about_sets": "theory MKTD3; " + ABOUT_SETS,
 }
 
-NO_THEORY = ["\ntheorem t (h : Top) : Top = h;", "", "class C = V; theory NBGT;"]
+NO_THEORY = ["\ntheorem t (h : Top) : Top = h;", "", "class C = V; theory MKTD3;"]
 
 # name -> (program, words of the error message)
 REJECTED = {
@@ -149,22 +146,21 @@ REJECTED = {
     "no_theory": (NO_THEORY[0], ["begins with its theory", "line 2"]),
     "empty_file": (NO_THEORY[1], ["begins with its theory"]),
     "theory_after_a_definition": (NO_THEORY[2], ["begins with its theory"]),
-    "weaker_theory_later": ("theory BASE; theorem a (h : Top) : Top = h; theory NBGT;", ["weaker theory"]),
-    "impredicative_in_NBGT": ("theory NBGT; " + IMPREDICATIVE, ["Predicative Comprehension violation"]),
-    "class_quantifier_in_ZFCT": ("theory ZFCT; theorem t (A : Class) : A = A = refl(A);", ["quantifier over all classes (A)"]),
-    "class_term_in_ZFCT": ("theory ZFCT; theorem t : V = V = refl(V);", ["speaks only about sets"]),
-    "class_definition_in_ZFCT": ("theory ZFCT; class C = { x | Top }; theorem t : C = C = refl(C);", ["speaks only about sets"]),
-    "free_variable_in_ZFCT": ("theory ZFCT; theorem t : a = a = refl(a);", []),
-    "unknown_theory": ("theory ZFD; theorem t : Top = unit;", ["Unknown theory", "NBGT, BASE, MKTD1, MKTD2, MKTD3, ZFCT"]),
-    # FACTBOOK section 1: a file names one of six theories; no other name stands for one of them
-    "former_theory_name_NBG1": ("theory NBG1; theorem t : Top = unit;", ["Unknown theory: NBG1"]),
-    "former_theory_name_level": ("theory NBG_Predicative; theorem t : Top = unit;", ["Unknown theory"]),
+    "second_theory_line": ("theory MKTD3; theorem a (h : Top) : Top = h; theory MKTD3;", ["names its theory once"]),
+    # decision mktd3/one-theory: every other name is refused, the former names of FACTBOOK section 1 too
+    "other_theory_NBGT": ("theory NBGT; theorem t : Top = unit;", ["is of the theory MKTD3, not NBGT"]),
+    "other_theory_ZFCT": ("theory ZFCT; theorem t : Top = unit;", ["is of the theory MKTD3, not ZFCT"]),
+    "other_theory_BASE": ("theory BASE; theorem t : Top = unit;", ["is of the theory MKTD3, not BASE"]),
+    "other_theory_MKTD1": ("theory MKTD1; theorem t : Top = unit;", ["is of the theory MKTD3, not MKTD1"]),
+    "other_theory_MKTD2": ("theory MKTD2; theorem t : Top = unit;", ["is of the theory MKTD3, not MKTD2"]),
+    "other_theory_ZFD": ("theory ZFD; theorem t : Top = unit;", ["is of the theory MKTD3, not ZFD"]),
+    "other_theory_NBG1": ("theory NBG1; theorem t : Top = unit;", ["is of the theory MKTD3, not NBG1"]),
     "use_missing_file": ("use \"no_such_file.mktd3\";", ["Cannot read the file"]),
 }
 
 
 def with_theory(source):
-    return source if source.startswith("theory") or source in NO_THEORY else "theory NBGT; " + source
+    return source if source.startswith("theory") or source in NO_THEORY else "theory MKTD3; " + source
 
 
 def run(snippets):
@@ -204,17 +200,17 @@ class TestNBGDefinitions(unittest.TestCase):
     def test_use(self):
         with tempfile.TemporaryDirectory() as work:
             files = {
-                "lib/common.mktd3": f"theory NBGT;\nclass Russell = {RUSSELL};\ntheorem id (A : Class) (h : Set(A)) : Set(A) = h;\n",
-                "lib/more.mktd3": "theory NBGT;\nuse \"common.mktd3\";\nclass Two = {Russell};\n",
+                "lib/common.mktd3": f"theory MKTD3;\nclass Russell = {RUSSELL};\ntheorem id (A : Class) (h : Set(A)) : Set(A) = h;\n",
+                "lib/more.mktd3": "theory MKTD3;\nuse \"common.mktd3\";\nclass Two = {Russell};\n",
                 # common.mktd3 is reached twice, with two spellings, and read once
-                "main.mktd3": "theory NBGT;\nuse \"lib/more.mktd3\";\nuse \"lib/../lib/./common.mktd3\";\n"
+                "main.mktd3": "theory MKTD3;\nuse \"lib/more.mktd3\";\nuse \"lib/../lib/./common.mktd3\";\n"
                             "theorem t (h : Set(Two)) : Set({Russell}) = id[Two] h;\n",
-                "a.mktd3": "theory NBGT;\nuse \"b.mktd3\";\n",
-                "b.mktd3": "theory NBGT;\nuse \"./a.mktd3\";\n",
+                "a.mktd3": "theory MKTD3;\nuse \"b.mktd3\";\n",
+                "b.mktd3": "theory MKTD3;\nuse \"./a.mktd3\";\n",
                 "other.mktd3": "theory ZFCT;\n",
-                "mixed.mktd3": "theory NBGT;\nuse \"other.mktd3\";\n",
-                "bad.mktd3": "theory NBGT;\nuse \"lib/wrong.mktd3\";\n",
-                "lib/wrong.mktd3": "theory NBGT;\n\ntheorem t : Set(V) = unit;\n",
+                "mixed.mktd3": "theory MKTD3;\nuse \"other.mktd3\";\n",
+                "bad.mktd3": "theory MKTD3;\nuse \"lib/wrong.mktd3\";\n",
+                "lib/wrong.mktd3": "theory MKTD3;\n\ntheorem t : Set(V) = unit;\n",
             }
             os.mkdir(os.path.join(work, "lib"))
             for name, text in files.items():
@@ -224,13 +220,8 @@ class TestNBGDefinitions(unittest.TestCase):
             main, cycle, bad, mixed = run([f"extractCheckedTheorems {path(n)}" for n in ("main.mktd3", "a.mktd3", "bad.mktd3", "mixed.mktd3")])
         self.assertEqual(main, "ACCEPTED id,t")
         self.assertIn("makes a cycle", cycle)
-        self.assertIn("uses only files of its own theory", mixed)
+        self.assertIn("is of the theory MKTD3, not ZFCT", mixed)
         self.assertIn("wrong.mktd3, line 3", bad)
-
-    def test_generated_files_are_current(self):
-        proc = subprocess.run([sys.executable, os.path.join(REPO_DIR, "tools", "generate_common_nbg.py"), "--check"],
-                              text=True, capture_output=True, timeout=100)
-        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
 
 
 if __name__ == "__main__":

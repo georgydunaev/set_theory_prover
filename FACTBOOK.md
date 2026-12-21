@@ -18,7 +18,13 @@ code (`git grep` it before writing it).
 **Five proof assistants with four kernels.** NBGT, MKTD1, MKTD3 and BASE have a kernel each. MKTD2 has
 none of its own: it is the part of MKTD3 that a strict check accepts. **Five theories given as theory
 files**, ZFCT, ROCQ, LEAN, HoTT, AnTT, have no kernel; the theory-file checker checks them by the rules they declare. All ten are listed in the order of the heading (operator, 2026-12-17).
-A `.mktd3` file names one of the first six.
+**One extension, one theory** (operator, 2026-12-21). A source file is of the one theory its extension
+names: `.mktd1` of MKTD1, `.mktd2` of MKTD2, `.mktd3` of MKTD3, `.nbgt` of NBGT, `.zfct` of ZFCT. A file
+that has a `theory` line names that theory there, once, as its first declaration; another name is refused
+(`mktd1_reader.ML`, `nbg_term_layer.ML` `theoryOfPath`, `nbg_surface_compiler.ML` `theoryLevelNamed`).
+`NBGT.nbgt` and `ZFCT.zfct` are written by the generator of their system and are not read back. A theory
+file (`.obt`) is the format in which every theory meets (decision `mktd3/two-stages`): it names its own
+theory inside.
 
 **NBGT** (operator, 2026-12-13) is a minimalistic implementation of the finite axiomatization of NBG
 (von Neumann–Bernays–Gödel class theory) with Tarski's axiom: classical first-order logic with
@@ -46,8 +52,7 @@ No equivalence with MKTD1 is proved. Choices:
 **ZFCT** (operator, 2026-12-17) is the set theory ZFC with Tarski's axiom, in classical first-order
 logic with equality: every variable stands for a set, and there are no classes, constants or function
 symbols. It is given by its axioms (`docs/reference/rules/zfct_axioms.tex`) and by the theory file
-`program/obt/zfct.obt`, which states them with the rules of logic. A `.mktd3` file of the theory ZFCT holds
-theorems about sets only (`NBGSurfaceCompiler.checkSetFormula`), checked by the MKTD3 kernel. NBGT is
+`program/obt/zfct.obt`, which states them with the rules of logic. NBGT is
 conservative over ZFCT (`docs/explain/papers/nbgt/nbgt_and_zfct.tex`, on paper).
 The continuum hypothesis is the defined sentence `CH` of the theory file, not an axiom. That it is consistent with
 ZFCT and that its negation is: `docs/explain/papers/zfct/` (on paper; steps of the first proof are in

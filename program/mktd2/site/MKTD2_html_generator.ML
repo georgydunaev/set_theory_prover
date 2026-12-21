@@ -73,7 +73,7 @@ val _ =
     val mktd2Source = NbgTermLayer.subsetSource nameMKTD2 TheorySource.library MKTD2Classification.inMKTD2
     val checked = List.mapPartial (fn NbgTermLayer.Theorem { name, statement, proof, ... } => SOME (name, (statement, proof)) | _ => NONE)
                     VerifiedTheorems.libraryEntries
-    val tmp = OS.FileSys.tmpName ()
+    val tmp = OS.FileSys.tmpName () ^ ".mktd2"  (* the extension names the theory *)
     val () = let val os = TextIO.openOut tmp in TextIO.output (os, mktd2Source); TextIO.closeOut os end
     val readBack = NbgTermLayer.readEntries tmp before OS.FileSys.remove tmp
     fun sameAsChecked (NbgTermLayer.Theorem { name, statement, proof, ... }) =

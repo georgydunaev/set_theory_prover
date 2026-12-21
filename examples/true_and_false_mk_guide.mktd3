@@ -1,56 +1,30 @@
 (* ========================================================================= *)
-(* THEORY & PROOF ASSISTANT SYSTEM: MKTD3-system / MKTD3-prover (MKTD3-theory)*)
-(*   Framework      : MKTD3-framework (Dependent Types)         *)
-(*   Primary Theory : MKTD3-theory (Morse-Kelley + Tarski + Dunaev)          *)
-(* ========================================================================= *)
-(* OBELISK COMPILER GUIDE: FORMULAS ARE TYPES, PROOFS ARE KERNEL TERMS       *)
+(* examples/true_and_false_mk_guide.mktd3: formulas are types, proofs are     *)
+(* proof expressions, in the theory MKTD3.                                    *)
 (* ========================================================================= *)
 (*
-   FUNDAMENTAL PRINCIPLE (Curry-Howard / HOL4 LCF Architecture):
-   1. A Formula of NBG / Morse-Kelley is a TYPE (NBGCompiler.Type).
-      Defining a formula via `formula <Name> = <Formula>;` defines a TYPE.
-      Even a mathematically FALSE formula (such as `Set(Russell)`
-      or `V in V`) is a syntactically well-formed TYPE -- namely an EMPTY type
-      (isomorphic to Bottom). Defining a formula NEVER proves anything!
+   1. A formula is a type. `formula NAME = FORMULA;` names a formula and
+      proves nothing: a false formula such as `Set(Russell)` or `V in V` is a
+      well-formed type with no element.
 
-   2. A Proof is a TERM (NBGCompiler.Expr) constructed exclusively from the
-      kernel's closed set of primitive inference rules and NBG/MK axiom
-      constructors (`compr`, `fn`, `Lam`, `tapp`, `pack`, `unpack`, `pair`,
-      `fst`, `snd`, `inl`, `inr`, `case`, `abort`, `refl`, `sym`, `trans`,
-      `rewrite`, `heredity`, `dunaev_proj`).
-      We do NOT generate machine code or execute programs from `.mktd3` files;
-      COMPILING (typechecking) a `theorem` declaration IS verifying its proof!
+   2. A proof is a proof expression, built from `compr`, `fn`, `Lam`,
+      `tapp`, `pack`, `unpack`, `pair`, `fst`, `snd`, `inl`, `inr`, `case`,
+      `abort`, `refl`, `sym`, `trans`, `rewrite`, `heredity`, `dunaev_proj`,
+      `unfold` and `fold`. `./obelisk compile` infers its type (type inference
+      of proof expressions), translates it to a kernel term, and the MKTD3
+      kernel checks that term (FACTBOOK, "The parts of MKTD3"). Only the
+      kernel's verdict counts.
 
-   DUNAEV TAGGED ORDERED PAIRS ([A, B]_D):
-   In Morse-Kelley / NBG as implemented here, `[A, B]_D` (Dunaev Tagged
-   Ordered Pair, entry 3.76; see the `EAxDOPairProj`
-   kernel axiom constructor) is a tagged-marker CLASS built directly from
-   its components, so it is well-formed for ARBITRARY classes A and B --
-   including proper classes -- without ever needing a `Set(A)` / `Set(B)`
-   SetSort witness. Contrast this with Kuratowski-style pairing, which
-   nests its components inside sets and thus cannot even be stated for
-   arbitrary classes without sort obligations. Concretely:
-     - `formula` declarations may mention `[A, B]_D` freely (a formula is
-       just a TYPE); see `DOPairProjSpec` in Part I.
-     - the kernel constructor `dunaev_proj(A, B)` yields a closed proof
-       term of `pr1([A, B]_D) = A /\ pr2([A, B]_D) = B` for arbitrary
-       classes; see `thm_dunaev_proj` in Part II.
-     - attempts to pack `[A, B]_D` (for class variables A, B) into a
-       SetSort existential are rejected by the SetSort guard; see Part III,
-       REJECTED #5.
-
-   PROVENANCE OF THEOREMS 6-9 (Ticket 692): theorems `thm_inter_assoc`,
-   `thm_inter_assoc_reverse`, `thm_inter_distrib_union`,
-   `thm_inter_distrib_union_reverse` (class intersection associativity and
-   distributivity over union, membership level) were authored and
-   kernel-verified by autonomous worker model `opencode/glm-5.3-flash-free`
-   (Capability Tier 1, Verified Win Rate 74.2%), delegated via Ticket 692
-   signed by Gemini 4 Argon.
+   Dunaev pairs `[A, B]_D` are classes built from their components, so they
+   exist for arbitrary classes A and B, proper classes included, without a
+   hypothesis `Set(A)`. `dunaev_proj(A, B)` proves
+   `pr1([A, B]_D) = A /\ pr2([A, B]_D) = B` for all classes (Part II);
+   packing `[A, B]_D` as a set is refused (Part III, REJECTED #5).
 *)
 
-theory NBGT;
+theory MKTD3;
 (* Russell = { x | x in x -> Bot }, Nothing = { x | Bot }, AllSets = { x | Top }: *)
-use "common_NBGT.mktd3";
+use "common_MKTD3.mktd3";
 
 (* ------------------------------------------------------------------------- *)
 (* PART I: WELL-FORMED FORMULA DEFINITIONS (TYPES -- PROVABLE AND REFUTABLE)  *)
@@ -171,8 +145,7 @@ theorem thm_inter_distrib_union_reverse (z A B C : Class)
     inl hAC => pair(fold(inl(fst(hAC), z in B), z in (A u B)), snd(hAC))
   | inr hBC => pair(fold(inr(fst(hBC), z in A), z in (A u B)), snd(hBC));
 
-(* Theorem 10: Stage II/III MKTD3 Impredicative Comprehension *)
-theory MKTD3;
+(* Theorem 10: impredicative comprehension (the class quantifier is bound inside) *)
 
 theorem thm_mk_impredicative_compr (z : Class) :
   z in { x | forall (Y:Class). x in Y -> x in Y } -> (Set(z) /\ (forall (Y:Class). z in Y -> z in Y)) =

@@ -579,15 +579,8 @@ struct
       fun go [] _ acc = List.rev acc
         | go ((th: NBGSurfaceCompiler.CheckedTheorem) :: rest) prev acc =
             let
-              val {name, theoryName, theory, formula, proofTerm, ...} = th
-              val (termOpt, err) =
-                case elaborateExpectedWith prev (name, theory, formula, proofTerm) of
-                  (SOME t, NONE) =>
-                    if theoryName <> nameMKTD2 then (SOME t, NONE)
-                    else (case strictVerdict (formula, t) of
-                            (true, _) => (SOME t, NONE)
-                          | (false, verdict) => (NONE, SOME verdict))
-                | rejected => rejected
+              val {name, theory, formula, proofTerm, ...} = th
+              val (termOpt, err) = elaborateExpectedWith prev (name, theory, formula, proofTerm)
               val prev' = case termOpt of
                   SOME t => prev @ [(name, formula, t)]
                 | NONE => prev

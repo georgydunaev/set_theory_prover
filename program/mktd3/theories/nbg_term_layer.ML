@@ -1,7 +1,7 @@
 (**
   set_theory_prover/program/mktd3/theories/nbg_term_layer.ML
   PLAN 11 step 4 (#8422): the term layer of .mktd3 files of the theory MKTD3. Declarations:
-      theory MKTD3;   (or theory MKTD2; in MKTD2.mktd2, decision mktd2/source-file)
+      theory MKTD3;   (theory MKTD2; in a .mktd2 file: the extension names the theory)
       use "file.mktd3";
       section "Name";   subsection "Name";
       abbrevType NAME (x y : TERM) (z : TERM) := TERM;   (a type)
@@ -403,6 +403,13 @@ struct
   fun readFile (path : string) : string =
     TheorySource.read path handle IO.Io _ => raise TermLayerError ("cannot read " ^ path)
 
+  (* The theory of a source file, named by its extension: MKTD3 for .mktd3, MKTD2 for .mktd2. *)
+  fun theoryOfPath (p : string) : string =
+    case OS.Path.ext p of
+        SOME "mktd3" => "MKTD3"
+      | SOME "mktd2" => "MKTD2"
+      | _ => raise TermLayerError (p ^ ": the term layer reads .mktd3 and .mktd2 files")
+
   (* What decl gives for each declaration of a file and of the files it uses, in order; theory and
      use are handled here, and a used file is read once. *)
   fun walkFiles (path : string) (decl : string -> string -> 'a list) : 'a list =
@@ -415,19 +422,22 @@ struct
           let
             val _ = seen := p :: !seen
             val decls = declarations p (readFile p)
+            (* [WHY] FACTBOOK section 1, "One extension, one theory": the extension names the theory. *)
+            val theory = theoryOfPath p
             fun one d =
               case firstWord d of
-                  ("theory", "MKTD3") => []
-                | ("theory", "MKTD2") => []
-                | ("theory", other) => fail p ("the term layer reads theories MKTD3 and MKTD2, not " ^ other)
+                  ("theory", _) => fail p "a file names its theory once, in its first declaration"
                 | ("use", q) => file (dirOf p ^ quoted p q) (p :: including)
                 | _ => decl p d
           in
             case decls of
-                first :: _ =>
+                first :: rest =>
                   (case firstWord first of
-                       ("theory", _) => List.concat (List.map one decls)
-                     | _ => fail p "a .mktd3 file begins with its theory, as in 'theory MKTD3;'")
+                       ("theory", named) =>
+                         if named = theory then List.concat (List.map one rest)
+                         else fail p ("a ." ^ String.map Char.toLower theory ^ " file is of the theory " ^
+                                      theory ^ ", not " ^ named)
+                     | _ => fail p ("a file begins with its theory, as in 'theory " ^ theory ^ ";'"))
               | [] => fail p "an empty file"
           end
     in file path [] end

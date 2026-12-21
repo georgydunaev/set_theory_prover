@@ -135,7 +135,7 @@ val _ =
     val mktd3Source = nbg_bundle "mktd3/theories/library.mktd3"
     val checked = List.mapPartial (fn NbgTermLayer.Theorem { name, statement, proof, ... } => SOME (name, statement, proof) | _ => NONE)
                     VerifiedTheorems.libraryEntries
-    val tmp = OS.FileSys.tmpName ()
+    val tmp = OS.FileSys.tmpName () ^ ".mktd3"  (* the extension names the theory *)
     val () = let val os = TextIO.openOut tmp in TextIO.output (os, mktd3Source); TextIO.closeOut os end
     val readBack = List.mapPartial (fn NbgTermLayer.Theorem { name, statement, proof, ... } => SOME (name, statement, proof) | _ => NONE)
                      (NbgTermLayer.readEntries tmp) before OS.FileSys.remove tmp

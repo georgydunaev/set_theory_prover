@@ -31,17 +31,10 @@ All of them are expanded before any check, so the checkers see only the long for
 - The names the parser makes up (stored parameters, `noVar`, `elimInName`) contain a space, so no source
   text can write them.
 - A bound variable hides a definition of the same name; two definitions never share a name.
-- A file begins with `theory NAME;`; there is no default, because the theory decides what its formulas
-  and proofs mean. It may name a stronger theory later, never a weaker one: otherwise a theorem could
-  cite what its theory does not prove.
-- The six theories NBGT, BASE, MKTD1, MKTD2, MKTD3 and ZFCT are told apart by their names
-  (`theoryLevelNamed`). All are checked by the MKTD3 kernel; the name restricts what a file may say:
-  NBGT and ZFCT have comprehension only for formulas that quantify over sets; a theorem of ZFCT speaks
-  only about sets, while its proof may use classes (`checkSetFormula`); a theorem of MKTD2 must pass the
-  strict check (`NBGKernelBridge.strictVerdict`). The converse is not claimed: the axioms known here are those of
-  NBG with global choice (`initialNBGContext`), and Tarski's axiom is not among them.
-- A file uses only files that name the same theory (the same name, not only the same level). Definitions
-  wanted in several theories are generated, one file per theory (`tools/generate_common_nbg.py`).
+- A file begins with `theory MKTD3;` and names its theory once: a `.mktd3` file is of the theory
+  MKTD3 (decision `mktd3/one-theory`), since only the MKTD3 kernel checks its proofs. Another name,
+  or a second `theory` line, is refused (`theoryLevelNamed`). The levels of `NBGCompiler.TheoryLevel`
+  below MKTD3 remain for the SML libraries of `program/mktd3/nbg/`; no file names them.
 - A used file is read once, also when it is reached by two paths. Its theorems are checked and listed with the others.
 - `=` both states equality and starts a proof: the first `=` with a whole formula before it and a whole
   proof after it starts the proof (`parseFormulaAndProof`). `:=` is always the start of the proof.

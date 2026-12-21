@@ -28,7 +28,6 @@ from tools.polyml import PROGRAM_DIR, build_nbg_load_preamble, find_poly_binary,
 from tools.sml_utils import sml_string  # noqa: E402
 from tools.theory_check import obt_verdicts  # noqa: E402
 
-THEORIES = ("NBGT", "BASE", "MKTD1", "MKTD2", "MKTD3", "ZFCT")  # the names a .mktd3 file may name (FACTBOOK section 1)
 
 
 def resolve_file_path(file_path: str) -> Optional[str]:
@@ -317,7 +316,6 @@ def cmd_obt(source: str, target: str) -> int:
 
 def cmd_compile(
     file_path: str,
-    theory: Optional[str] = None,
     as_json: bool = False,
     strict: bool = False,
 ) -> int:
@@ -326,24 +324,12 @@ def cmd_compile(
         sys.stderr.write(f"[ERROR] File not found: {file_path}\n")
         return 1
     abs_path = resolved
-    if not abs_path.endswith(".mktd3") and theory is not None:
-        print("--theory applies to .mktd3 sources", file=sys.stderr)
-        return 2
-
     if strict and not abs_path.endswith(".mktd3"):
         print("--strict applies to .mktd3 sources", file=sys.stderr)
         return 2
 
     if abs_path.endswith(".mktd3"):
         preamble = build_nbg_load_preamble()
-        theory_check = ""
-        if theory is not None:
-            theory_check = f"""
-            val _ = List.app (fn (th: CheckedTheorem) =>
-              if #theoryName th = "{theory}" then ()
-              else raise Fail (#name th ^ " is a theorem of " ^ #theoryName th ^
-                               ", requested {theory}")) declarations;
-            """
         # [WHY] #8231: --strict also asks the MKTD2 question for each theorem the MKTD3 kernel
         # accepted (NBGKernelBridge.strictDeclarations).
         strict_snippet = """
@@ -355,7 +341,6 @@ def cmd_compile(
         open NBGCompiler;
         open NBGSurfaceCompiler;
         val declarations = extractCheckedTheorems {sml_string(abs_path)};
-        {theory_check}
         val _ = List.app (fn (th: CheckedTheorem) =>
           if List.null (freeVarsType (#formula th)) then ()
           else raise Fail ("Theorem statement contains free class variables: " ^ #name th)
@@ -447,7 +432,6 @@ def argument_parser() -> argparse.ArgumentParser:
     sub = parser.add_subparsers(dest="command", required=True)
 
     def check_options(p):
-        p.add_argument("--theory", choices=THEORIES, help="require this theory of every theorem of a .mktd3 file")
         p.add_argument("--strict", action="store_true", help="also check each theorem of a .mktd3 file against the rules of MKTD2")
         p.add_argument("--json", action="store_true", help="print JSON")
 
@@ -496,7 +480,7 @@ def main(argv=None) -> int:
     if args.command == "obt":
         return cmd_obt(args.source, args.output)
     if args.command == "check":
-        return cmd_compile(args.target, theory=args.theory, as_json=args.json, strict=args.strict)
+        return cmd_compile(args.target, as_json=args.json, strict=args.strict)
     if args.command == "extract" and args.target.endswith(".obt"):
         return cmd_extract_obt(args.target, args.entry, args.output)
     if args.command in ("inspect", "interpret", "extract"):
@@ -508,16 +492,16 @@ def main(argv=None) -> int:
     entry = args.entry if args.entry is not None else args.named_entry
     # `check FILE.odl` and --json report the declarations; `compile` generates code.
     if args.target.endswith(".odl") and not args.json:
-        if args.theory or args.strict:
-            parser.error("--theory and --strict do not apply to ODL")
+        if args.strict:
+            parser.error("--strict does not apply to ODL")
         return cmd_odl_compile(args.target, entry, args.language, args.output)
     if args.target.endswith(".obt") and args.output is not None:
-        if entry is not None or args.theory or args.strict or args.json:
+        if entry is not None or args.strict or args.json:
             parser.error("a theory file is compiled with -o only; its entry is main")
         return cmd_compile_obt(args.target, args.output)
     if entry is not None or args.output is not None:
         parser.error("an entry name applies only to ODL sources, and -o to ODL and .obt sources")
-    return cmd_compile(args.target, theory=args.theory, as_json=args.json, strict=args.strict)
+    return cmd_compile(args.target, as_json=args.json, strict=args.strict)
 
 
 if __name__ == "__main__":

@@ -831,8 +831,7 @@ struct
             fun go [] = []
               | go (d :: ds) =
                   (case firstWord d of
-                       ("theory", "MKTD1") => go ds
-                     | ("theory", other) => fail p ("a .mktd1 file is of theory MKTD1, not " ^ other)
+                       ("theory", _) => fail p "a file names its theory once, in its first declaration"
                      | ("use", q) => file (dirOf p ^ quoted p q) @ go ds
                      | ("section", q) => Section (1, quoted p q) :: go ds
                      | ("subsection", q) => Section (2, quoted p q) :: go ds
@@ -858,7 +857,8 @@ struct
           in
             case pieces (stripComments (readFile p)) of
                 first :: rest => (case firstWord first of
-                                      ("theory", _) => go (first :: rest)
+                                      ("theory", "MKTD1") => go rest
+                                    | ("theory", other) => fail p ("a .mktd1 file is of theory MKTD1, not " ^ other)
                                     | _ => fail p "a .mktd1 file begins with 'theory MKTD1;'")
               | [] => fail p "an empty file"
           end
