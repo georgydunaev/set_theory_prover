@@ -108,8 +108,7 @@ struct
     let
       val checked = NbgTermLayer.checkEntries LibraryBase.globalTheoremContext (NbgTermLayer.readEntries source)
       val all = NbgTermLayer.abbreviationsOf source
-      val notations = ["Impl", "And", "Not", "Exists", "ex_intro"]
-      fun isNotation n = List.exists (fn m => m = n) notations
+      fun isNotation n = List.exists (fn m => m = n) NbgTermLayer.notations
       fun N t = NbgTermLayer.expand source (List.filter (isNotation o #1) all) t
       fun X t = NbgTermLayer.expand source all t
       fun peel 0 t acc = (List.rev acc, t)

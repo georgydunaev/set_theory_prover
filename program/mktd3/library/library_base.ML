@@ -270,13 +270,9 @@ struct
     ("OrdIter", Pi ("_", TClass, Pi ("_", Pi ("_", TClass, Pi ("_", TClass, TClass)), Pi ("_", TClass, TClass)))),
     ("OrdSum", Pi ("_", TClass, Pi ("_", TClass, TClass))),
     ("OrdProduct", Pi ("_", TClass, Pi ("_", TClass, TClass))),
-    ("OrdPower", Pi ("_", TClass, Pi ("_", TClass, TClass))),
     ("Times", Pi ("_", TClass, Pi ("_", TClass, TClass))),
     ("DisjointUnion", Pi ("_", TClass, Pi ("_", TClass, TClass))),
     ("Maps", Pi ("_", TClass, Pi ("_", TClass, TClass))),
-    ("CardSum", Pi ("_", TClass, Pi ("_", TClass, TClass))),
-    ("CardProduct", Pi ("_", TClass, Pi ("_", TClass, TClass))),
-    ("CardPower", Pi ("_", TClass, Pi ("_", TClass, TClass))),
     ("CardSucc", Pi ("_", TClass, TClass)),
     ("PiGraph", Pi ("_", TClass, TClass)),  (* #8157: function-graph product, definitionTable *)
     ("Restrict", Pi ("_", TClass, Pi ("_", TClass, TClass))),

@@ -391,6 +391,11 @@ fun term_constant name spelling =
   case References.lookup name of
       SOME decl => term_token (TermLink (References.declarationHref decl)) spelling
     | NONE => term_token TermFree spelling;
+(* the defined symbols with three parameters: applied, they are printed c(a, b, d) like those with one or two *)
+val ternary_symbols =
+  List.mapPartial (fn d => case DependentTypeChecker.definitionType d of
+                             DependentSyntax.Pi (_, _, DependentSyntax.Pi (_, _, DependentSyntax.Pi _)) => SOME (DependentEval.definitionHead d)
+                           | _ => NONE) (DependentEval.definitionTable ());
 fun named_application name spelling arg =
   term_constant name spelling ^ application_delimiter "(" ^ arg ^ application_delimiter ")";
 
@@ -559,6 +564,10 @@ in
       | App (App (App (Const "ClassMap", f), a), b) =>
           "(" ^ term_to_unicode f ^ term_constant "ClassMap" " : " ^ term_to_unicode a ^
           term_constant "ClassMap" (" " ^ g_rightwards_arrow ^ " ") ^ term_to_unicode b ^ ")"
+      | App (App (App (Const c, a), b), d) =>
+          if List.exists (fn n => n = c) ternary_symbols
+          then named_application c c (term_to_unicode a ^ ", " ^ term_to_unicode b ^ ", " ^ term_to_unicode d)
+          else application_delimiter "(" ^ term_to_unicode (App (App (Const c, a), b)) ^ " " ^ term_to_unicode d ^ application_delimiter ")"
       | App (App (Const c, a), b) => named_application c c (term_to_unicode a ^ ", " ^ term_to_unicode b)
       | App (Const c, x) => named_application c c (term_to_unicode x)
       | App (e1, e2) => application_delimiter "(" ^ term_to_unicode e1 ^ " " ^ term_to_unicode e2 ^ application_delimiter ")"
@@ -670,6 +679,10 @@ in
       | App (App (App (Const "ClassMap", f), a), b) =>
           "(" ^ term_to_ansii f ^ term_constant "ClassMap" " : " ^ term_to_ansii a ^
           term_constant "ClassMap" (" " ^ "->" ^ " ") ^ term_to_ansii b ^ ")"
+      | App (App (App (Const c, a), b), d) =>
+          if List.exists (fn n => n = c) ternary_symbols
+          then named_application c c (term_to_ansii a ^ ", " ^ term_to_ansii b ^ ", " ^ term_to_ansii d)
+          else application_delimiter "(" ^ term_to_ansii (App (App (Const c, a), b)) ^ " " ^ term_to_ansii d ^ application_delimiter ")"
       | App (App (Const c, a), b) => named_application c c (term_to_ansii a ^ ", " ^ term_to_ansii b)
       | App (Const c, x) => named_application c c (term_to_ansii x)
       | App (e1, e2) => application_delimiter "(" ^ term_to_ansii e1 ^ " " ^ term_to_ansii e2 ^ application_delimiter ")"
@@ -972,7 +985,7 @@ fun outline2_rows () =
    defined in the outline and its PDF, not only on its symbol page: the outline prints the defining
    equation "Aleph(A) := ..." under the symbol's row, so that no symbol is used without a definition
    in sight. registered_equation gives (left side, right side) of that equation; the symbol page
-   (registered_definition) shows the same equation. *)
+   (registered_definition) shows the same equation (shown_equations). *)
 fun registered_equation name : (DependentSyntax.Term * DependentSyntax.Term) option =
   let
     open DependentEval
@@ -998,6 +1011,53 @@ fun registered_equation name : (DependentSyntax.Term * DependentSyntax.Term) opt
   in
     Option.map equation (List.find (fn d => definitionHead d = name) (definitionTable ()))
   end;
+
+(* [WHY] (operator, 2026-12-21) A symbol that a .mktd3 file defines is shown with the equation the file writes:
+   the names of its parameters and of the abbreviations are kept, and each abbreviation used is defined under it
+   ("where aleph_step := ..."), so that the equation is short and still nothing is used without a definition in
+   sight. written_equations gives the equation of the symbol, then those of the abbreviations; NONE for a symbol
+   defined in the kernel. *)
+local
+  open DependentSyntax
+  val entries = List.map #2 (NbgTermLayer.sourceEntries TheorySource.library)
+  val notations = List.filter (fn (n, _, _) => List.exists (fn m => m = n) NbgTermLayer.notations)
+                    (NbgTermLayer.abbreviationsOf TheorySource.library)
+  val abbreviations = List.mapPartial
+    (fn NbgTermLayer.SourceAbbrev { name, params, term, ... } => SOME (name, params, term) | _ => NONE) entries
+  fun body params term =
+    let fun peel [] t = t
+          | peel (_ :: ps) (Lam (_, _, b)) = peel ps b
+          | peel _ _ = raise Fail "written_equations: malformed parameters"
+    in peel params (NbgTermLayer.expand TheorySource.library notations term) end
+  fun applied name params = List.foldl (fn (x, f) => App (f, Var x)) (Const name) params
+  (* the abbreviations used by the terms todo, each once, an abbreviation before those it uses *)
+  fun used found [] = List.rev found
+    | used found (t :: todo) =
+        let
+          val new = List.foldl (fn (c, acc) =>
+              if List.exists (fn (n, _) => n = c) (acc @ found) then acc
+              else case List.find (fn (n, _, _) => n = c) abbreviations of
+                       SOME (_, params, term) => acc @ [(c, (applied c params, body params term))]
+                     | NONE => acc) [] (DependentEval.constsOf t)
+        in used (List.rev new @ found) (todo @ List.map (#2 o #2) new) end
+in
+  fun written_equations name : (Term * Term) list option =
+    case List.mapPartial (fn NbgTermLayer.SourceDefinition d => if #name d = name then SOME d else NONE | _ => NONE) entries of
+      [] => NONE
+    | { member, params, term, ... } :: _ =>
+        let
+          val right = body params term
+          val left =
+            if not member then applied name params
+            else App (App (Const "In", Var (List.last params)), applied name (List.take (params, List.length params - 1)))
+        in SOME ((left, right) :: List.map #2 (used [] [right])) end
+end;
+
+(* the equations shown for a defined symbol: the first is its own *)
+fun shown_equations name : (DependentSyntax.Term * DependentSyntax.Term) list =
+  case written_equations name of
+    SOME es => es
+  | NONE => (case registered_equation name of SOME e => [e] | NONE => []);
 
 (* [WHY] A symbol row declares the symbol with its type ("Symb In :
    Class → Class → Prop"); its notation follows as a separate "Notation" row; the note of
@@ -1032,9 +1092,11 @@ fun outline2_plain rows : string =
           NONE => ""
         | SOME (t, form) => outline2_pad 9 "" ^ outline2_pad 4 notationWord ^ name ^ " " ^ form ^ "   " ^
                             outline_comment_text (term_to_unicode t) ^ "\n") ^
-       (case registered_equation name of
-          NONE => ""
-        | SOME (l, r) => outline2_pad 9 "" ^ outline2_pad 4 "Def" ^ term_to_unicode l ^ " := " ^ term_to_unicode r ^ "\n")
+       (case shown_equations name of
+          [] => ""
+        | e :: others =>
+            let fun line word (l, r) = outline2_pad 9 "" ^ outline2_pad 4 word ^ term_to_unicode l ^ " := " ^ term_to_unicode r ^ "\n"
+            in line "Def" e ^ String.concat (List.map (line "  where") others) end)
      else "           " ^ term_to_unicode st ^ "\n")) rows);
 
 (* The symbol a definitional statement defines, after its Pi binders: the head S of
@@ -1103,12 +1165,14 @@ fun outline2_html rows : string =
         | SOME (t, form) => htSpanA [htAttr "class" "ol-num"] (outline2_pad 9 "") ^
                     htSpanA [htAttr "class" "ol-kind ol-Notation"] (outline2_pad 4 notationWord) ^
                     html_escape (name ^ " " ^ form) ^ "   " ^ linked_term false (fn () => term_to_unicode t) ^ "\n") ^
-       (case registered_equation name of
-          NONE => ""
-        | SOME (l, r) => htSpanA [htAttr "class" "ol-num"] (outline2_pad 9 "") ^
-                    htSpanA [htAttr "class" "ol-kind ol-Def"] (outline2_pad 4 "Def") ^
+       (case shown_equations name of
+          [] => ""
+        | e :: others =>
+            let fun line word (l, r) = htSpanA [htAttr "class" "ol-num"] (outline2_pad 9 "") ^
+                    htSpanA [htAttr "class" "ol-kind ol-Def"] (outline2_pad 4 word) ^
                     linked_term false (fn () => term_to_unicode l) ^ " := " ^
-                    linked_term false (fn () => term_to_unicode r) ^ "\n")
+                    linked_term false (fn () => term_to_unicode r) ^ "\n"
+            in line "Def" e ^ String.concat (List.map (line "  where") others) end)
      else "           " ^ linked_term false (fn () => term_to_unicode st) ^ "\n" ^
           (if outline2_base_kind kind = "Thm" then outline_proof_line "           " (References.proofPage name) else ""))) rows);
 
@@ -1190,18 +1254,20 @@ fun definition NONE = ""
   | definition (SOME (th: VerifiedTheorems.TheoremRecord)) =
       htH2 "Definition" ^ formula "" (#statement th) ^
       htP (htAA [htAttr "href" (References.recordPage (#name th))] (#name th ^ " (checked proof)"))
-(* The defining equation of a constant without a recorded definition, from the kernel's own table. *)
+(* The defining equation of a constant without a recorded definition. *)
 fun registered_definition name =
   let
     fun both latex show (l, r) = linked_term latex (fn () => show l) ^ " := " ^ linked_term latex (fn () => show r)
   in
-    case registered_equation name of
-      NONE => ""
-    | SOME e =>
-        htH2 "Definition" ^
-        htDivA [htAttr "class" "formula-unicode"] (both false term_to_unicode e) ^
-        htDivA [htAttr "class" "formula-latex"] ("\\(" ^ both true term_to_unicode e ^ "\\)") ^
-        htDivA [htAttr "class" "formula-ansii"] (htCode (both false term_to_ansii e))
+    case shown_equations name of
+      [] => ""
+    | e :: others =>
+        let fun shown e =
+              htDivA [htAttr "class" "formula-unicode"] (both false term_to_unicode e) ^
+              htDivA [htAttr "class" "formula-latex"] ("\\(" ^ both true term_to_unicode e ^ "\\)") ^
+              htDivA [htAttr "class" "formula-ansii"] (htCode (both false term_to_ansii e))
+        in htH2 "Definition" ^ shown e ^
+           (if null others then "" else htP "where" ^ String.concat (List.map shown others)) end
   end
 fun evidence links =
   let fun link (id, label) = htAA [htAttr "href" (References.recordPage id)] label

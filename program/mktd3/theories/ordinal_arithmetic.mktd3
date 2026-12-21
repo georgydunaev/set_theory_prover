@@ -660,6 +660,7 @@ subsection "The power";
 # [WHY] The power is the iteration from 1 and grows only when a > 0, so the laws about successors, sums
 # and products of exponents assume that 0 is in a (with this definition the power of 0 is always 1).
 abbrevTerm power_step (a : Class) : (Pi (_ : Class) (_ : Class) -> Class) := fn (c x : Class) => (OrdProduct x a);
+definition OrdPower (a b : Class) : Class := (OrdIter set1 (power_step a) b);
 
 term theorem thm_power_iterable :
   (Pi (a : Class) (_ : (In a On)) -> (iterable On set1 (power_step a)))

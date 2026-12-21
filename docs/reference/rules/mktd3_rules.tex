@@ -293,6 +293,26 @@ therefore shares a finite fuel budget (default $20\,000$ visits) across head nor
 and bounded definition exposure, matching common subterms first and raising an exception on
 exhaustion rather than returning false equality or inequality.
 
+\paragraph{Definitions of the library are harmless.}
+Let $C$ be a signature and let \code{define} add a symbol $c$ with the conversion $e_1\conv e_2$. The name $c$ is new,
+so no entry of $C$ contains it. Let $C'$ be the extended signature, and let $A$ be a type of $C$, without $c$.
+\begin{itemize}[nosep]
+\item \emph{Direct definitions}, $c\,\vec x\conv\delta$ with $\mathrm{FV}(\delta)\subseteq\{\vec x\}$. Replace $c$ everywhere in a
+      derivation of $C'\vdash t:A$ by $\lambda\vec x.\,\delta$. This term has the type of $c$ in $C$, because
+      \code{checkDefinition} has checked $\delta$ in $C$; the new conversion becomes $\beta$, and every other step stays a step of
+      the same rule, because the rules are closed under substitution of a term for a constant of its type. The result is a
+      derivation of $C\vdash t[\lambda\vec x.\,\delta/c]:A$. So $C'$ proves no statement about the old symbols that $C$ does
+      not prove: the extension is conservative.
+\item \emph{Membership definitions}, $z\in c\,\vec x\conv\delta$. If $\delta$ is $\code{Set}\,z\wedge\psi$, replace $c$ by
+      $\lambda\vec x.\,\code{Kappa}(\lambda z.\,\psi)$: the new conversion is the one of \code{Kappa}, and the argument above applies.
+      For the other shapes that \code{membershipGuardViolation} accepts, such as $z\in X\wedge\psi$, the class
+      $\code{Kappa}(\lambda z.\,\delta)$ has the same members, but this equivalence is a theorem and not a conversion. There the
+      argument is semantic: in the class model (\sitelink{models/mktd3_model.pdf}{\emph{Models of MKTD3}}) the guard makes $\delta$ false at every proper class, so
+      $c\,\vec x$ is interpreted by the class of all sets with $\delta$, and both sides of the conversion have the same
+      value. The extension keeps the model and with it consistency; that it is conservative is not proved for these shapes.
+\end{itemize}
+The argument is about the declarative rules below; \code{conv} with its finite fuel accepts no more than they do.
+
 \paragraph{Declarative typing and local syntactic preservation.}
 Let $C\vdash_D t:A$ be the declarative counterpart of the bidirectional rules (omitting
 $\Rightarrow/\Leftarrow$ modes and admitting conversion between well-formed types). Every

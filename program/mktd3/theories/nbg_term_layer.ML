@@ -578,6 +578,10 @@ struct
                | NONE => if k then d :: out rest else out rest)
     in String.concatWith ";\n\n" (("theory " ^ theory) :: out marked) ^ ";\n" end
 
+  (* The abbreviations of prelude.mktd3 that every display and every theory file writes in its own way: they are
+     expanded there, while the other abbreviations keep their names. *)
+  val notations = ["Impl", "And", "Not", "Exists", "ex_intro"]
+
   (* the abbreviations of a file and of the files it uses, read in order, the latest first *)
   fun abbreviationsOf (path : string) : Abbreviation list =
     let
