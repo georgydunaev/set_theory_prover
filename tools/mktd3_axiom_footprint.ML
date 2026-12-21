@@ -15,14 +15,17 @@ val _ = PolyML.use "program/mktd3/library/verified_theorems.ML";
 
 local
   open VerifiedTheorems
-  val out = TextIO.openOut ("docs/generated/" ^ nameMKTD3 ^ "_AXIOM_FOOTPRINT.txt")
-  fun w s = TextIO.output (out, s ^ "\n")
+  (* [WHY] the lines are collected and written at the end: a run stopped by its time limit leaves the last report as it was *)
+  val lines = ref ([] : string list)
+  fun w s = lines := s :: !lines
   val derived = List.filter (fn th => proofKind th = Derived) allTheorems
   fun mem x xs = List.exists (fn y => y = x) xs
   fun union (xs, acc) = List.foldl (fn (x, a) => if mem x a then a else a @ [x]) acc xs
-  val used = List.foldl (fn (th, acc) => union (irreducibleAxiomsUsed th, acc)) [] derived
-  fun users c = List.filter (fn th => mem c (irreducibleAxiomsUsed th)) derived
-  val pure = List.filter (fn th => null (irreducibleAxiomsUsed th)) derived
+  (* [WHY] once for each theorem: it goes through all the proofs that the theorem rests on *)
+  val postulatesOf = List.map (fn th => (th, irreducibleAxiomsUsed th)) derived
+  val used = List.foldl (fn ((_, cs), acc) => union (cs, acc)) [] postulatesOf
+  fun users c = List.map #1 (List.filter (fn (_, cs) => mem c cs) postulatesOf)
+  val pure = List.filter (fn (_, cs) => null cs) postulatesOf
   val k = countProofKinds ()
   val ctxPost = List.filter (fn (n, _) => startsWithAx n orelse startsWithDef n)
                             globalTheoremContext
@@ -59,8 +62,7 @@ in
             end) used
   val _ = w ""
   (* [WHY] #8114: a reader must see which MKTD3 results are theorems of MKTD1 outright. *)
-  fun restsOnAssumed th = List.exists (fn c => kindOf c = "theorem") (irreducibleAxiomsUsed th)
-  val assumedUsers = List.filter restsOnAssumed derived
+  val assumedUsers = List.map #1 (List.filter (fn (_, cs) => List.exists (fn c => kindOf c = "theorem") cs) postulatesOf)
   val _ = w ("Derived theorems that use only class-theory axioms, logic and the type Nat: " ^
              Int.toString (List.length derived - List.length assumedUsers) ^ " of " ^ Int.toString (List.length derived))
   val _ = w (("Derived theorems that also use a theorem of " ^ nameMKTD1 ^ " assumed in " ^ nameMKTD3 ^ " (kind 'theorem'): ") ^
@@ -87,6 +89,7 @@ in
   val _ = List.app (fn (n, _) =>
             if mem n used orelse List.exists (fn (m, _) => m = n) eliminablePostulates then ()
             else w ("  " ^ n)) ctxPost
-  val _ = TextIO.closeOut out
+  val _ = let val out = TextIO.openOut ("docs/generated/" ^ nameMKTD3 ^ "_AXIOM_FOOTPRINT.txt")
+          in List.app (fn s => TextIO.output (out, s ^ "\n")) (List.rev (!lines)); TextIO.closeOut out end
   val _ = print ("Wrote docs/generated/" ^ nameMKTD3 ^ "_AXIOM_FOOTPRINT.txt\n")
 end;
