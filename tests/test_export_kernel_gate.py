@@ -46,6 +46,9 @@ class ExportKernelGateTests(unittest.TestCase):
         for name in ("tools/publish_pages.py", "tools/site_sections.py", "program/shared/html/symbol_systems.ML"):
             shutil.copy(ROOT / name, self.repo / name)
         (self.repo / "tools/check_notation_links.py").write_text("pass\n")
+        # export_site.sh writes MKTD3.obt with this tool after the pages of MKTD3
+        (self.repo / "tools/mktd3_library_to_obt.py").write_text(
+            "import sys\nopen(sys.argv[sys.argv.index('--write') + 1], 'w').close()\n")
         (self.repo / ".gitignore").write_text("build/\n__pycache__/\n")
         (self.program / "shared/html/html_common.ML").write_text('''
 use "shared/libs/system_names.ML";
