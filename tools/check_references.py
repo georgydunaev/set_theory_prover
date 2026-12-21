@@ -131,7 +131,8 @@ def check_file(path, byname, known, book_chapter=False):
         return text.count("\n", 0, pos) + 1
 
     for m in BARE.finditer(text):
-        n = m.group(1)
+        # proofs/X_derivation.html is the page of the derivation of X, so X is the name to check
+        n = m.group(1).removesuffix("_derivation")
         if n not in byname and n not in NOT_ENTRIES and n not in known:
             issues.append((line_of(m.start()), "unknown name " + n + " (not an entry, not in the code)"))
     pairs = [(m.group(1), m.group(2), m.start()) for m in NUM_NAME.finditer(text)]
