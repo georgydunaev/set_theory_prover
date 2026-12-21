@@ -3,7 +3,7 @@
   The pages and data files of MKTD2, the strict part of the shared dependent-type kernel (every
   type is a predicate on classes; FACTBOOK.md, docs/reference/models/mktd2_model.tex, #8231): one page per
   MKTD2 record and per checked proof, the outline, the list of entries, the index, and the data
-  files MKTD2_library.json and MKTD2.obt. Membership: mktd2_classification.ML.
+  files MKTD2_library.json, MKTD2.mktd2 and MKTD2_outline.txt. Membership: mktd2_classification.ML.
   Symbols are those of the shared kernel, on MKTD3's symbol pages. Rendering is shared with
   MKTD3 (dependent_html_common.ML). Published by tools/publish_pages.py (owner MKTD2).
 
