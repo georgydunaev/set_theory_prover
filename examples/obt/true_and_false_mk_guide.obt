@@ -1,8 +1,6 @@
 # GENERATED FILE - DO NOT EDIT BY HAND.
 # From examples/true_and_false_mk_guide.mktd3 by ./obelisk obt (program/mktd3/theories/nbg_to_obt.ML).
 # Check:  ./obelisk compile FILE.obt     Show:  ./obelisk view FILE.obt
-# Left out: thm_inter_distrib_union: Type mismatch:   Expected: ((In z) (Kappa (fn (x : Class) => (Pi (C : Prop) -> (Pi (_ : (Pi (_ : ((In x) A)) -> C)) -> (Pi (_ : (Pi (_ : ((In x) B)) -> C)) -> C))))))   Actual:   ((In z) ((BinUnion A) B))
-# Left out: thm_inter_distrib_union_reverse: Type mismatch:   Expected: (Sigma (_ : ((In z) ((BinUnion A) B))) * ((In z) C))   Actual:   (Sigma (_ : ((In z) (Kappa (fn (x : Class) => (Pi (C : Prop) -> (Pi (_ : (Pi (_ : ((In x) A)) -> C)) -> (Pi (_ : (Pi (_ : ((In x) B)) -> C)) -> C))))))) * ((In z) C))
 
 # ---- types ----
 
@@ -366,6 +364,65 @@ Thm thm_inter_assoc_reverse :
            (fn (C : Class) =>
              (fn (h : (And (_ : (In z A)) * (And (_ : (In z B)) * (In z C)))) =>
                (pair (_. (In z C)) (pair (_. (In z B)) (fst h) (fst (snd h))) (snd (snd h)))))))) ;
+
+Thm thm_inter_distrib_union :
+  (Forall (z : Class) ->
+    (Forall (A : Class) ->
+      (Forall (B : Class) ->
+        (Forall (C : Class) ->
+          (Forall (_ : (And (_ : (In z (BinUnion A B))) * (In z C))) ->
+            (Forall (C1 : prop) ->
+              (Forall (_ : (Forall (_ : (And (_ : (In z A)) * (In z C))) -> C1)) ->
+                (Forall (_ : (Forall (_ : (And (_ : (In z B)) * (In z C))) -> C1)) -> C1))))))))
+  := (fn (z : Class) =>
+       (fn (A : Class) =>
+         (fn (B : Class) =>
+           (fn (C : Class) =>
+             (fn (h : (And (_ : (In z (BinUnion A B))) * (In z C))) =>
+               ((fst h)
+                 (Forall (C1 : prop) ->
+                   (Forall (_ : (Forall (_ : (And (_ : (In z A)) * (In z C))) -> C1)) ->
+                     (Forall (_ : (Forall (_ : (And (_ : (In z B)) * (In z C))) -> C1)) -> C1)))
+                 (fn (hA : (In z A)) =>
+                   (fn (_Ci : prop) =>
+                     (fn (_f : (Forall (_ : (And (_ : (In z A)) * (In z C))) -> _Ci)) =>
+                       (fn (_ : (Forall (_ : (And (_ : (In z B)) * (In z C))) -> _Ci)) =>
+                         (_f (pair (_. (In z C)) hA (snd h)))))))
+                 (fn (hB : (In z B)) =>
+                   (fn (_Ci : prop) =>
+                     (fn (_ : (Forall (_ : (And (_ : (In z A)) * (In z C))) -> _Ci)) =>
+                       (fn (_g : (Forall (_ : (And (_ : (In z B)) * (In z C))) -> _Ci)) =>
+                         (_g (pair (_. (In z C)) hB (snd h))))))))))))) ;
+
+Thm thm_inter_distrib_union_reverse :
+  (Forall (z : Class) ->
+    (Forall (A : Class) ->
+      (Forall (B : Class) ->
+        (Forall (C : Class) ->
+          (Forall (_ : (Forall (C1 : prop) ->
+                         (Forall (_ : (Forall (_ : (And (_ : (In z A)) * (In z C))) -> C1)) ->
+                           (Forall (_ : (Forall (_ : (And (_ : (In z B)) * (In z C))) -> C1)) -> C1)))) ->
+            (And (_ : (In z (BinUnion A B))) * (In z C)))))))
+  := (fn (z : Class) =>
+       (fn (A : Class) =>
+         (fn (B : Class) =>
+           (fn (C : Class) =>
+             (fn (h : (Forall (C1 : prop) ->
+                        (Forall (_ : (Forall (_ : (And (_ : (In z A)) * (In z C))) -> C1)) ->
+                          (Forall (_ : (Forall (_ : (And (_ : (In z B)) * (In z C))) -> C1)) -> C1)))) =>
+               (h (And (_ : (In z (BinUnion A B))) * (In z C))
+                 (fn (hAC : (And (_ : (In z A)) * (In z C))) =>
+                   (pair (_. (In z C))
+                     (fn (_Ci : prop) =>
+                       (fn (_f : (Forall (_ : (In z A)) -> _Ci)) =>
+                         (fn (_ : (Forall (_ : (In z B)) -> _Ci)) => (_f (fst hAC)))))
+                     (snd hAC)))
+                 (fn (hBC : (And (_ : (In z B)) * (In z C))) =>
+                   (pair (_. (In z C))
+                     (fn (_Ci : prop) =>
+                       (fn (_ : (Forall (_ : (In z A)) -> _Ci)) =>
+                         (fn (_g : (Forall (_ : (In z B)) -> _Ci)) => (_g (fst hBC)))))
+                     (snd hBC))))))))) ;
 
 Thm thm_mk_impredicative_compr :
   (Forall (z : Class) ->

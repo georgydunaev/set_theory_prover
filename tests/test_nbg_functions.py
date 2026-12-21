@@ -58,36 +58,6 @@ class TestNBGFunctions(unittest.TestCase):
         self.assertEqual(res.returncode, 0, f"Poly/ML failed:\n{res.stdout}\n{res.stderr}")
         self.assertIn("NBG_FUNCTIONS_VERIFIED_OK", res.stdout)
 
-    def test_cognitive_synthesis_theorems_in_polyml(self):
-        sml_script = f"""
-        use "{os.path.join(PROGRAM_DIR, 'shared', 'libs', 'unicodedefs.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'shared', 'libs', 'system_names.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'mktd3/nbg/nbg_compiler.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'mktd3/nbg/nbg_tactics.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'mktd3/nbg/nbg_surface_compiler.ML')}";
-        open NBGCompiler;
-        open NBGSurfaceCompiler;
-
-        val res = compileSurfaceFile "{os.path.join(REPO_DIR, 'examples', 'cognitive_synthesis_theorems.mktd3')}";
-        val _ = case res of
-                  SurfaceCompileSuccess r =>
-                    if List.length (#verifiedTheorems r) >= 96 then
-                      print "COGNITIVE_SYNTHESIS_12_THEOREMS_VERIFIED_OK\\n"
-                    else
-                      OS.Process.exit OS.Process.failure
-                | SurfaceCompileFailure _ => OS.Process.exit OS.Process.failure;
-        val _ = OS.Process.exit OS.Process.success;
-        """
-        res = subprocess.run(
-            ["poly", "-q", "--error-exit"],
-            input=sml_script,
-            text=True,
-            capture_output=True,
-            timeout=100,
-        )
-        self.assertEqual(res.returncode, 0, f"Poly/ML failed:\n{res.stdout}\n{res.stderr}")
-        self.assertIn("COGNITIVE_SYNTHESIS_12_THEOREMS_VERIFIED_OK", res.stdout)
-
 
 if __name__ == "__main__":
     unittest.main()

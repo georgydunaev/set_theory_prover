@@ -36,7 +36,9 @@ struct
     List.map (fn n => case VerifiedTheorems.recordNamed n of
                         SOME r => (n, #statement r)
                       | NONE => raise Fail ("nbg_kernel_bridge: no library theorem " ^ n))
-      ["thm_emptyset_is_set", "thm_dunaev_pr1_derived", "thm_dunaev_pr2_derived"]
+      ["thm_emptyset_is_set", "thm_dunaev_pr1_derived", "thm_dunaev_pr2_derived",
+       "thm_dunaev_pair_set", "thm_omega_ind"]
+
   val crossCheckContext : DependentTypeChecker.Context = citedTheorems @ constantsContext
 
   fun translateNBGTermToDependent (tm: NBGCompiler.Term) : DependentSyntax.Term =
@@ -227,6 +229,31 @@ struct
      ========================================================================= *)
   exception Elab of string
 
+  (* [WHY] #8508: a postulate of NBGCompiler.initialNBGContext is no constant of the MKTD3
+     kernel. Each one that the library proves stands for that proof here; the check below
+     makes sure, when this file is loaded, that the proof has the statement of the
+     postulate. pst_union and pst_power bind x as a set and repeat the hypothesis Set x. *)
+  val postulateProofs : (string * DependentSyntax.Term) list =
+    let
+      open DependentSyntax
+      fun setFunction axiom =
+        Lam ("x", TClass, Lam ("_sx", App (Const "Set", Var "x"),
+          Lam ("hx", App (Const "Set", Var "x"), App (App (Const axiom, Var "x"), Var "hx"))))
+    in
+      [("pst_dunaev_pair_set", Const "thm_dunaev_pair_set"),
+       ("pst_union", setFunction "axm_union_set"),
+       ("pst_power", setFunction "axm_exponent"),
+       ("pst_infinity", Pair (Const "axm_omega_set", Const "thm_omega_ind"))]
+    end
+  val _ = List.app (fn (n, proof) =>
+    case List.find (fn (m, _) => m = n) NBGCompiler.initialNBGContext of
+      NONE => raise Fail ("nbg_kernel_bridge: " ^ n ^ " is no postulate of initialNBGContext")
+    | SOME (_, ty) =>
+        DependentTypeChecker.check (citedTheorems @ constantsContext) proof
+          (translateNBGTypeToDependent [] ty)
+        handle DependentTypeChecker.TypeError m =>
+          raise Fail ("nbg_kernel_bridge: the proof of " ^ n ^ " does not check: " ^ m)) postulateProofs
+
   local
     open DependentSyntax
     structure N = NBGCompiler
@@ -340,11 +367,15 @@ struct
   in
     fun elab (lvl: N.TheoryLevel) (sctx: N.SortContext) (ctx: N.Context) (e: N.Expr) : Term =
       let
-        val tyOf = N.typeCheckWithSortAndTheory lvl sctx ctx
+        val tyOf = N.typeCheckWithSortAndTheory lvl sctx (ctx @ N.initialNBGContext)
         val el = elab lvl sctx ctx
       in
         case e of
-          N.EVar h => Var h
+          N.EVar h =>
+            (* a postulate of initialNBGContext is cited as a variable of the surface context *)
+            (case (List.find (fn (n, _) => n = h) ctx, List.find (fn (n, _) => n = h) postulateProofs) of
+               (NONE, SOME (_, proof)) => proof
+             | _ => Var h)
         | N.EAxiom ("axm_extensionality", _) =>
             (* NBG extensionality needs agreement only on sets; it follows from the MKTD3 axiom
                (agreement on all classes) because a member of X or Y is a set (heredity). *)
@@ -367,9 +398,11 @@ struct
             end
         | N.EAxiom ("pst_foundation", _) => foundationProof
         | N.EAxiom (n, _) =>
-            (case List.find (fn (name, _) => name = n) VerifiedTheorems.derivedEqualityProofs of
+            (case List.find (fn (name, _) => name = n) (VerifiedTheorems.derivedEqualityProofs @ postulateProofs) of
                SOME (_, proof) => proof
-             | NONE => Const n)
+             | NONE =>
+                 if List.exists (fn (name, _) => name = n) crossCheckContext then Const n
+                 else raise Elab ("the postulate " ^ n ^ " is no axiom or theorem of the MKTD3 library"))
         | N.EUnit => Lam ("P", TProp, Lam ("h", Var "P", Var "h"))
         | N.ELam (h, ty, b) => Lam (h, trTy ty, elab lvl sctx ((h, ty) :: ctx) b)
         | N.EApp (f, a) => App (asShape (tyOf f) (el f), el a)

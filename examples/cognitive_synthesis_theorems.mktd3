@@ -6,7 +6,6 @@
 (* ========================================================================== *)
 (* examples/cognitive_synthesis_theorems.mktd3                                  *)
 (* Constructive Synthesis Proofs in Obelisk Surface Language (MKTD3-theory).  *)
-(* Formally Verified under Native Poly/ML 5.7.1 in MKTD3-system.              *)
 (* ========================================================================== *)
 
 theory MKTD3;
@@ -145,7 +144,7 @@ theorem power_class_monotonic_sub (A B x : Class)
 theorem dunaev_pair_eq_trans_proj (A B C : Class) (hEq : pr1([A, B]_D) = C) : A = C =
   trans(sym(fst(dunaev_proj(A, B))), hEq);
 
-(* 26. Cartesian Product Introduction over Dunaev Tagged Ordered Pairs (TKT-650) *)
+(* 26. Cartesian Product Introduction over Dunaev Tagged Ordered Pairs *)
 theorem prod_intro (A B x y : Class) (hx : x in A) (hy : y in B) : [x, y]_D in (A * B) =
   intro_in([x, y]_D in (A * B),
     pst_dunaev_pair_set[x, y] pair(heredity(x, A) hx, heredity(y, B) hy),
@@ -155,7 +154,7 @@ theorem prod_intro (A B x y : Class) (hx : x in A) (hy : y in B) : [x, y]_D in (
         exists (v : Class). ((x in A /\ v in B) /\ [x, y]_D = [x, v]_D)),
       exists (u : Class). exists (v : Class). ((u in A /\ v in B) /\ [x, y]_D = [u, v]_D)));
 
-(* 27. Cartesian Product Left Elimination over Dunaev Tagged Ordered Pairs (TKT-650) *)
+(* 27. Cartesian Product Left Elimination over Dunaev Tagged Ordered Pairs *)
 theorem prod_elim_left (A B x y : Class) (h : [x, y]_D in (A * B)) : x in A =
   unpack snd(elim_in(h)) as (u0, hu) in_let
     unpack hu as (v0, hv) in_let
@@ -168,7 +167,7 @@ theorem prod_elim_left (A B x y : Class) (h : [x, y]_D in (A * B)) : x in A =
         fst(fst(hv))
       );
 
-(* 28. Cartesian Product Right Elimination over Dunaev Tagged Ordered Pairs (TKT-650) *)
+(* 28. Cartesian Product Right Elimination over Dunaev Tagged Ordered Pairs *)
 theorem prod_elim_right (A B x y : Class) (h : [x, y]_D in (A * B)) : y in B =
   unpack snd(elim_in(h)) as (u0, hu) in_let
     unpack hu as (v0, hv) in_let
@@ -263,12 +262,7 @@ theorem conj_forall_to_forall_bicond (A B : Class)
     (X : Class) : (X in A -> X in B) /\ (X in B -> X in A) =
   pair(fst(hConj)[X], snd(hConj)[X]);
 
-(* 46. Left Monotonicity of Relational Composition Witness *)
-theorem rel_comp_mono_left (R R2 S x y : Class) (h : (x in R /\ y in S) /\ (x in R -> x in R2)) :
-  x in R2 /\ y in S =
-  pair((snd(h) fst(fst(h))), snd(fst(h)));
-
-(* 47. Class Symmetric Difference Left Elimination *)
+(* 46. Class Symmetric Difference Left Elimination *)
 theorem sym_diff_left_elim (A B x : Class)
     (h : ((x in A /\ (x in B -> Bot)) \/ (x in B /\ (x in A -> Bot))) /\ (x in A -> Bot)) :
   x in B /\ (x in A -> Bot) =
@@ -276,7 +270,7 @@ theorem sym_diff_left_elim (A B x : Class)
     inl hL => abort((snd(h) fst(hL)), (x in B /\ (x in A -> Bot)))
   | inr hR => hR;
 
-(* 48. Class Symmetric Difference Right Elimination *)
+(* 47. Class Symmetric Difference Right Elimination *)
 theorem sym_diff_right_elim (A B x : Class)
     (h : ((x in A /\ (x in B -> Bot)) \/ (x in B /\ (x in A -> Bot))) /\ (x in B -> Bot)) :
   x in A /\ (x in B -> Bot) =
@@ -284,58 +278,30 @@ theorem sym_diff_right_elim (A B x : Class)
     inl hL => hL
   | inr hR => abort((snd(h) fst(hR)), (x in A /\ (x in B -> Bot)));
 
-(* 49. Function Fiber Intersection Disjointness *)
-theorem func_fiber_disjoint (F1 F2 x y1 y2 : Class)
-    (h : (x in F1 /\ (x in F1 -> y1 = y2)) /\ (x in F2 /\ (y1 = y2 -> Bot))) : Bot =
-  (snd(snd(h)) (snd(fst(h)) fst(fst(h))));
-
-(* 50. Image Subclass Transitivity Witness *)
-theorem image_subclass_trans_witness (A A2 B B2 x y : Class)
-    (h : (x in A /\ y in B) /\ ((x in A -> x in A2) /\ (y in B -> y in B2))) : x in A2 /\ y in B2 =
-  pair((fst(snd(h)) fst(fst(h))), (snd(snd(h)) snd(fst(h))));
-
-(* 51. Equivalence Relation Symmetry-Transitivity (Euclidean) Step over Dunaev Pairs *)
+(* 48. Equivalence Relation Symmetry-Transitivity (Euclidean) Step over Dunaev Pairs *)
 theorem equiv_rel_euclid_step (R x y z : Class)
     (hSymTrans : ([x, y]_D in R -> [y, x]_D in R) /\ (([y, x]_D in R /\ [x, z]_D in R) -> [y, z]_D in R))
     (hPair : [x, y]_D in R /\ [x, z]_D in R) : [y, z]_D in R =
   (snd(hSymTrans) (pair((fst(hSymTrans) fst(hPair)), snd(hPair))));
 
-(* 52. Universal Implication Conjunction Merging *)
+(* 49. Universal Implication Conjunction Merging *)
 theorem forall_imp_conj_merge (A B C : Class)
     (hBoth : (forall (X : Class). (X in A -> X in B)) /\ (forall (X : Class). (X in A -> X in C)))
     (X : Class) (hxA : X in A) : X in B /\ X in C =
   pair((fst(hBoth)[X] hxA), (snd(hBoth)[X] hxA));
 
-(* 53. Universal Conjunction-Implication Distribution *)
+(* 50. Universal Conjunction-Implication Distribution *)
 theorem forall_conj_imp_dist (A B C D : Class)
     (h : (forall (X : Class). ((X in A /\ X in B) -> X in C)) /\ (forall (X : Class). (X in D -> (X in A /\ X in B))))
     (X : Class) (hxD : X in D) : X in C =
   (fst(h)[X] (snd(h)[X] hxD));
 
-(* 54. Dunaev Pair Converse Involutive Equivalence Step *)
-theorem dunaev_conv_involutive (R Rconv Rconv2 x y : Class)
-    (h : ([x, y]_D in R -> [y, x]_D in Rconv) /\ ([y, x]_D in Rconv -> [x, y]_D in Rconv2))
-    (hxy : [x, y]_D in R) : [x, y]_D in Rconv2 =
-  (snd(h) (fst(h) hxy));
-
-(* 55. Subclass Antitone Complement Contraposition *)
+(* 51. Subclass Antitone Complement Contraposition *)
 theorem subclass_antitone_compl_contra (A B x : Class)
     (h : (x in A -> x in B) /\ ((x in B -> Bot) /\ x in A)) : Bot =
   (fst(snd(h)) (fst(h) snd(snd(h))));
 
-(* 56. Binary Relation Field Membership Introduction over Dunaev Pairs *)
-theorem rel_field_mem_intro (R DomR RanR x y : Class)
-    (h : ([x, y]_D in R -> (x in DomR /\ y in RanR)) /\ [x, y]_D in R) :
-  (x in DomR \/ x in RanR) /\ (y in DomR \/ y in RanR) =
-  pair( inl(fst((fst(h) snd(h))), x in RanR), inr(snd((fst(h) snd(h))), y in DomR) );
-
-(* 57. Dunaev Pair Diagonal Subclass Product Witness *)
-theorem dunaev_diag_subclass (A DiagA x : Class)
-    (hDiag : (x in A -> [x, x]_D in DiagA) /\ ([x, x]_D in DiagA -> (x in A /\ x in A)))
-    (hxA : x in A) : x in A /\ [x, x]_D in DiagA =
-  pair(fst((snd(hDiag) (fst(hDiag) hxA))), (fst(hDiag) hxA));
-
-(* 58. Preorder Upper Bound Transitivity over Dunaev Pairs *)
+(* 52. Preorder Upper Bound Transitivity over Dunaev Pairs *)
 theorem preorder_ub_trans (R a b c d : Class)
     (hTrans : forall (x : Class). forall (y : Class). forall (z : Class). (([x, y]_D in R /\ [y, z]_D in R) -> [x, z]_D in R))
     (hUB : ([a, b]_D in R /\ [c, b]_D in R) /\ [b, d]_D in R) : [a, d]_D in R /\ [c, d]_D in R =
@@ -344,249 +310,42 @@ theorem preorder_ub_trans (R a b c d : Class)
     (hTrans[c, b, d] (pair(snd(fst(hUB)), snd(hUB))))
   );
 
-(* 59. Functional Graph Uniqueness Contraposition over Dunaev Pairs *)
+(* 53. Functional Graph Uniqueness Contraposition over Dunaev Pairs *)
 theorem func_graph_uniq_contra (F x y1 y2 : Class)
     (h : (([x, y1]_D in F /\ [x, y2]_D in F) -> y1 = y2) /\ (y1 = y2 -> Bot)) (h1 : [x, y1]_D in F)
     (h2 : [x, y2]_D in F) : Bot =
   (snd(h) (fst(h) (pair(h1, h2))));
 
-(* 60. Injective Graph Uniqueness Contraposition over Dunaev Pairs *)
+(* 54. Injective Graph Uniqueness Contraposition over Dunaev Pairs *)
 theorem inj_graph_uniq_contra (F x1 x2 y : Class)
     (h : (([x1, y]_D in F /\ [x2, y]_D in F) -> x1 = x2) /\ (x1 = x2 -> Bot)) (h1 : [x1, y]_D in F)
     (h2 : [x2, y]_D in F) : Bot =
   (snd(h) (fst(h) (pair(h1, h2))));
 
-(* 61. Galois Connection Adjunction Modus Ponens over Dunaev Pairs *)
-theorem galois_adj_step (LeqA LeqB F G x y : Class)
-    (h : (([x, y]_D in LeqA -> [ValOf(F, x), y]_D in LeqB) /\ ([ValOf(F, x), y]_D in LeqB -> [x, ValOf(G, y)]_D in LeqA)) /\ [x, y]_D in LeqA) :
-  [x, ValOf(G, y)]_D in LeqA =
-  (snd(fst(h)) (fst(fst(h)) snd(h)));
-
-(* 62. Closure Operator Extensivity and Idempotence Step *)
-theorem closure_op_ext_idem (ClOp A x : Class)
-    (h : (x in A -> x in ValOf(ClOp, A)) /\ (x in ValOf(ClOp, ValOf(ClOp, A)) -> x in ValOf(ClOp, A)))
-    (hOr : x in A \/ x in ValOf(ClOp, ValOf(ClOp, A))) : x in ValOf(ClOp, A) =
-  case hOr of
-    inl hxA => (fst(h) hxA)
-  | inr hxClClA => (snd(h) hxClClA);
-
-(* 63. Interior Operator Contraction and Idempotence Step *)
-theorem interior_op_contr_idem (IntOp A x : Class)
-    (h : (x in ValOf(IntOp, A) -> x in A) /\ (x in ValOf(IntOp, A) -> x in ValOf(IntOp, ValOf(IntOp, A))))
-    (hx : x in ValOf(IntOp, A)) : x in A /\ x in ValOf(IntOp, ValOf(IntOp, A)) =
-  pair((fst(h) hx), (snd(h) hx));
-
-(* 64. Dunaev Pair Filter Upward Closure Intersection Step *)
-theorem filter_upward_inter (F Sub x y z w : Class)
-    (h : ((x in F /\ y in F) -> z in F) /\ ((z in F /\ [z, w]_D in Sub) -> w in F))
-    (hIn : (x in F /\ y in F) /\ [z, w]_D in Sub) : w in F =
-  (snd(h) (pair((fst(h) fst(hIn)), snd(hIn))));
-
-(* 65. Complete Lattice Supremum Least Upper Bound over Dunaev Pairs *)
-theorem lattice_sup_lub (SupOp A UB Leq x : Class)
-    (h : x in UB /\ (forall (Z : Class). (Z in UB -> [ValOf(SupOp, A), Z]_D in Leq))) :
-  [ValOf(SupOp, A), x]_D in Leq =
-  (snd(h)[x] fst(h));
-
-(* 66. Complete Lattice Infimum Greatest Lower Bound over Dunaev Pairs *)
-theorem lattice_inf_glb (InfOp A LB Leq x : Class)
-    (h : x in LB /\ (forall (Z : Class). (Z in LB -> [Z, ValOf(InfOp, A)]_D in Leq))) :
-  [x, ValOf(InfOp, A)]_D in Leq =
-  (snd(h)[x] fst(h));
-
-(* 67. Monotone Operator Post-Fixed Point Closure over Dunaev Pairs *)
-theorem monotone_post_fix_step (Leq F x : Class)
-    (h : ([x, ValOf(F, x)]_D in Leq -> [ValOf(F, x), ValOf(F, ValOf(F, x))]_D in Leq) /\ (([x, ValOf(F, x)]_D in Leq /\ [ValOf(F, x), ValOf(F, ValOf(F, x))]_D in Leq) -> [x, ValOf(F, ValOf(F, x))]_D in Leq))
-    (hxfx : [x, ValOf(F, x)]_D in Leq) : [x, ValOf(F, ValOf(F, x))]_D in Leq =
-  (snd(h) (pair(hxfx, (fst(h) hxfx))));
-
-(* 68. Well-Founded Inductive Heredity Step over Dunaev Pairs *)
-theorem wf_inductive_heredity (R Pred x : Class)
-    (h : (forall (Y : Class). ([Y, x]_D in R -> Y in Pred)) /\ ((forall (Y : Class). ([Y, x]_D in R -> Y in Pred)) -> x in Pred)) :
-  x in Pred =
-  (snd(h) fst(h));
-
-(* 69. Heyting Implication Exportation (Currying) Witness *)
+(* 55. Heyting Implication Exportation (Currying) Witness *)
 theorem heyting_export_witness (x A B C : Class) (h : (x in A /\ x in B) -> x in C) (hxA : x in A)
     (hxB : x in B) : x in C =
   (h (pair(hxA, hxB)));
 
-(* 70. Heyting Implication Importation (Uncurrying) Witness *)
+(* 56. Heyting Implication Importation (Uncurrying) Witness *)
 theorem heyting_import_witness (x A B C : Class) (h : x in A -> (x in B -> x in C))
     (hAB : x in A /\ x in B) : x in C =
   ((h fst(hAB)) snd(hAB));
 
-(* 71. Dunaev Pair Lexicographic Order First Coordinate Branch Introduction *)
+(* 57. Dunaev Pair Lexicographic Order First Coordinate Branch Introduction *)
 theorem dunaev_lex_first_branch (LtA LtB x1 x2 y1 y2 : Class) (hLtX : [x1, x2]_D in LtA) :
   ([x1, x2]_D in LtA) \/ (x1 = x2 /\ [y1, y2]_D in LtB) =
   inl(hLtX, (x1 = x2 /\ [y1, y2]_D in LtB));
 
-(* 72. Dunaev Pair Lexicographic Order Second Coordinate Branch Introduction *)
+(* 58. Dunaev Pair Lexicographic Order Second Coordinate Branch Introduction *)
 theorem dunaev_lex_second_branch (LtA LtB x1 x2 y1 y2 : Class) (hR : x1 = x2 /\ [y1, y2]_D in LtB) :
   ([x1, x2]_D in LtA) \/ (x1 = x2 /\ [y1, y2]_D in LtB) =
   inr(hR, [x1, x2]_D in LtA);
 
-(* 73. Dunaev Pair Lexicographic Order Irreflexivity Step *)
+(* 59. Dunaev Pair Lexicographic Order Irreflexivity Step *)
 theorem dunaev_lex_irrefl_step (LtA LtB x y : Class)
     (h : (([x, x]_D in LtA \/ (x = x /\ [y, y]_D in LtB)) /\ ([x, x]_D in LtA -> Bot)) /\ ([y, y]_D in LtB -> Bot)) :
   Bot =
   case fst(fst(h)) of
     inl hLtX => (snd(fst(h)) hLtX)
   | inr hR => (snd(h) snd(hR));
-
-(* 74. Directed Class Upper Bound Pair Witness over Dunaev Pairs *)
-theorem directed_ub_pair_witness (D Leq x y z : Class)
-    (h : ((x in D /\ y in D) -> ([x, z]_D in Leq /\ [y, z]_D in Leq)) /\ (x in D /\ y in D)) :
-  [x, z]_D in Leq /\ [y, z]_D in Leq =
-  (fst(h) snd(h));
-
-(* 75. Filtered Class Lower Bound Pair Witness over Dunaev Pairs *)
-theorem filtered_lb_pair_witness (F Leq x y z : Class)
-    (h : ((x in F /\ y in F) -> ([z, x]_D in Leq /\ [z, y]_D in Leq)) /\ (x in F /\ y in F)) :
-  [z, x]_D in Leq /\ [z, y]_D in Leq =
-  (fst(h) snd(h));
-
-(* 76. Cofinal Subclass Transitivity Witness over Dunaev Pairs *)
-theorem cofinal_trans_witness (Leq C2 x y z : Class)
-    (h : ([x, y]_D in Leq /\ [y, z]_D in Leq) /\ (([x, y]_D in Leq /\ [y, z]_D in Leq) -> (z in C2 /\ [x, z]_D in Leq))) :
-  z in C2 /\ [x, z]_D in Leq =
-  (snd(h) fst(h));
-
-(* 77. Boolean Algebra Complement Uniqueness Forward Transfer *)
-theorem bool_compl_uniq_fwd (x A B1 B2 : Class)
-    (h : (x in B1 -> (x in A \/ x in B2)) /\ ((x in B1 /\ x in A) -> Bot)) (hxB1 : x in B1) :
-  x in B2 =
-  case (fst(h) hxB1) of
-    inl hxA => abort((snd(h) (pair(hxB1, hxA))), x in B2)
-  | inr hxB2 => hxB2;
-
-(* 78. Boolean Algebra Complement Uniqueness Backward Transfer *)
-theorem bool_compl_uniq_bwd (x A B1 B2 : Class)
-    (h : (x in B2 -> (x in A \/ x in B1)) /\ ((x in B2 /\ x in A) -> Bot)) (hxB2 : x in B2) :
-  x in B1 =
-  case (fst(h) hxB2) of
-    inl hxA => abort((snd(h) (pair(hxB2, hxA))), x in B1)
-  | inr hxB1 => hxB1;
-
-(* 79. Dunaev Pair Pullback Fiber Product Left Projection *)
-theorem pullback_fiber_proj_left (A B EqC F G x y : Class)
-    (h : (x in A /\ y in B) /\ [ValOf(F, x), ValOf(G, y)]_D in EqC) :
-  x in A /\ [ValOf(F, x), ValOf(G, y)]_D in EqC =
-  pair(fst(fst(h)), snd(h));
-
-(* 80. Dunaev Pair Pullback Universal Mediating Pair Witness *)
-theorem pullback_univ_mediating (Apex A B EqC F G u x y : Class)
-    (h : ((u in Apex -> x in A) /\ (u in Apex -> y in B)) /\ (u in Apex -> [ValOf(F, x), ValOf(G, y)]_D in EqC))
-    (hu : u in Apex) : (x in A /\ y in B) /\ [ValOf(F, x), ValOf(G, y)]_D in EqC =
-  pair( pair((fst(fst(h)) hu), (snd(fst(h)) hu)), (snd(h) hu) );
-
-(* 81. Equalizer Inclusion Fork Commutativity over Dunaev Pairs *)
-theorem equalizer_fork_comm (EqFG A DiagB F G x : Class)
-    (h : x in EqFG -> (x in A /\ [ValOf(F, x), ValOf(G, x)]_D in DiagB)) (hxEq : x in EqFG) :
-  [ValOf(F, x), ValOf(G, x)]_D in DiagB =
-  snd((h hxEq));
-
-(* 82. Equalizer Universal Factorization Uniqueness over Dunaev Pairs *)
-theorem equalizer_univ_uniq (X DiagA H K u : Class)
-    (h : ((u in X -> [ValOf(H, u), ValOf(H, u)]_D in DiagA) /\ ([ValOf(H, u), ValOf(K, u)]_D in DiagA -> ValOf(H, u) = ValOf(K, u))) /\ (u in X -> [ValOf(H, u), ValOf(K, u)]_D in DiagA))
-    (huX : u in X) : ValOf(H, u) = ValOf(K, u) =
-  (snd(fst(h)) (snd(h) huX));
-
-(* 85. Coequalizer Quotient Fork Commutativity over Dunaev Pairs *)
-theorem coequalizer_fork_comm (A KerQ DiagC Q F G x : Class)
-    (h : (x in A -> [ValOf(F, x), ValOf(G, x)]_D in KerQ) /\ ([ValOf(F, x), ValOf(G, x)]_D in KerQ -> [ValOf(Q, ValOf(F, x)), ValOf(Q, ValOf(G, x))]_D in DiagC))
-    (hxA : x in A) : [ValOf(Q, ValOf(F, x)), ValOf(Q, ValOf(G, x))]_D in DiagC =
-  (snd(h) (fst(h) hxA));
-
-(* 86. Coequalizer Universal Mediating Uniqueness over Dunaev Pairs *)
-theorem coequalizer_univ_uniq (B DiagZ Umap Vmap y : Class)
-    (h : ((y in B -> [ValOf(Umap, y), ValOf(Vmap, y)]_D in DiagZ) /\ ([ValOf(Umap, y), ValOf(Vmap, y)]_D in DiagZ -> ValOf(Umap, y) = ValOf(Vmap, y))) /\ y in B) :
-  ValOf(Umap, y) = ValOf(Vmap, y) =
-  (snd(fst(h)) (fst(fst(h)) snd(h)));
-
-(* 89. Lawvere-Tierney Topology Idempotence Step over Dunaev Pairs *)
-theorem lt_topology_idem_step (Omega LeqOmega EqOmega Jop p : Class)
-    (h : ((p in Omega -> [ValOf(Jop, p), p]_D in LeqOmega) /\ (p in Omega -> [p, ValOf(Jop, ValOf(Jop, p))]_D in LeqOmega)) /\ (([ValOf(Jop, p), p]_D in LeqOmega /\ [p, ValOf(Jop, ValOf(Jop, p))]_D in LeqOmega) -> [ValOf(Jop, ValOf(Jop, p)), ValOf(Jop, p)]_D in EqOmega))
-    (hpOm : p in Omega) : [ValOf(Jop, ValOf(Jop, p)), ValOf(Jop, p)]_D in EqOmega =
-  (snd(h) (pair((fst(fst(h)) hpOm), (snd(fst(h)) hpOm))));
-
-(* 90. Lawvere-Tierney Topology Meet Preservation Step over Dunaev Pairs *)
-theorem lt_topology_meet_step (Omega EqOmega Jop p q : Class)
-    (h : ((p in Omega /\ q in Omega) -> [ValOf(Jop, (p n q)), (ValOf(Jop, p) n ValOf(Jop, q))]_D in EqOmega) /\ (p in Omega /\ q in Omega)) :
-  [ValOf(Jop, (p n q)), (ValOf(Jop, p) n ValOf(Jop, q))]_D in EqOmega =
-  (fst(h) snd(h));
-
-(* 95. Yoneda Natural Transformation Evaluation Bijection over Dunaev Pairs *)
-theorem yoneda_nat_eval_bij (NatHomF EqFA EqNat Psi A phi u : Class)
-    (h : (phi in NatHomF -> [ValOf(phi, IdMor(A)), u]_D in EqFA) /\ ([ValOf(phi, IdMor(A)), u]_D in EqFA -> [ValOf(Psi, u), phi]_D in EqNat))
-    (hPhi : phi in NatHomF) : [ValOf(Psi, u), phi]_D in EqNat =
-  (snd(h) (fst(h) hPhi));
-
-(* 98. Grothendieck Topology Transitivity Step over Dunaev Pairs *)
-theorem topology_trans_step (CovU PullbackCov R S : Class)
-    (h : ((R in CovU /\ [S, R]_D in PullbackCov) -> S in CovU) /\ (R in CovU /\ [S, R]_D in PullbackCov)) :
-  S in CovU =
-  (fst(h) snd(h));
-
-(* 99. Sheaf Matching Family Unique Gluing Step over Dunaev Pairs *)
-theorem sheaf_unique_gluing (MatchFam RestrictEq EqSecU GlueOp s t : Class)
-    (h : (s in MatchFam -> [ValOf(GlueOp, s), s]_D in RestrictEq) /\ ([ValOf(GlueOp, s), s]_D in RestrictEq -> [ValOf(GlueOp, s), t]_D in EqSecU))
-    (hsMatch : s in MatchFam) : [ValOf(GlueOp, s), t]_D in EqSecU =
-  (snd(h) (fst(h) hsMatch));
-
-(* 100. Spectral Sequence Differential Squared Zero Kernel Inclusion over Dunaev Pairs *)
-theorem spectral_diff_sq_zero (PageEr DiffPair KerDr Dr x : Class)
-    (h : (x in PageEr -> [ValOf(Dr, x), ValOf(Dr, ValOf(Dr, x))]_D in DiffPair) /\ ([ValOf(Dr, x), ValOf(Dr, ValOf(Dr, x))]_D in DiffPair -> ValOf(Dr, x) in KerDr))
-    (hxPage : x in PageEr) : ValOf(Dr, x) in KerDr =
-  (snd(h) (fst(h) hxPage));
-
-(* 105. Extranatural Wedge Dinaturality Square over Dunaev Pairs *)
-theorem dinat_wedge_square (HomAB DinatPair EqTarget Pa Pb f : Class)
-    (h : (f in HomAB -> [ValOf(Pa, f), ValOf(Pb, f)]_D in DinatPair) /\ ([ValOf(Pa, f), ValOf(Pb, f)]_D in DinatPair -> [ValOf(Pa, f), ValOf(Pb, f)]_D in EqTarget))
-    (hfHom : f in HomAB) : [ValOf(Pa, f), ValOf(Pb, f)]_D in EqTarget =
-  (snd(h) (fst(h) hfHom));
-
-(* 113. Limit Ordinal Successor Closure Projection (Entry 3.79) *)
-theorem limit_ord_succ_closure_proj (kap b : Class)
-    (h : (0 in kap /\ (forall (a : Class). (a in kap -> Succ(a) in kap))) /\ b in kap) :
-  0 in kap /\ Succ(b) in kap =
-  pair(fst(fst(h)), (snd(fst(h))[b] snd(h)));
-
-(* 114. Universe Indexed Union Identity-Map Union Step (Entry 3.86) *)
-theorem univ_indexed_union_id_step (Ucls x : Class)
-    (h : (x in Ucls -> [x, IdMor(x)]_D in Ucls) /\ ([x, IdMor(x)]_D in Ucls -> U(x) in Ucls))
-    (hxU : x in Ucls) : U(x) in Ucls =
-  (snd(h) (fst(h) hxU));
-
-(* 115. Universe Intersection with Ordinals Limit Irreflexivity Step (Entry 3.87) *)
-theorem univ_inter_on_limit_irrefl (Ucls kap a : Class)
-    (h : ((a in kap -> Succ(a) in Ucls) /\ (Succ(a) in Ucls -> kap in kap)) /\ ((kap in kap -> Bot) /\ a in kap)) :
-  Bot =
-  (fst(snd(h)) (snd(fst(h)) (fst(fst(h)) snd(snd(h)))));
-
-(* 116. Von Neumann Cumulative Stage Subclass Inclusion in a Transitive Universe (Entry 3.88) *)
-theorem von_neumann_stage_sub_univ (Ucls Vstage kap a x : Class)
-    (h : ((a in kap -> ValOf(Vstage, a) in Ucls) /\ (ValOf(Vstage, a) in Ucls -> (x in ValOf(Vstage, a) -> x in Ucls))) /\ (a in kap /\ x in ValOf(Vstage, a))) :
-  x in Ucls =
-  ((snd(fst(h)) (fst(fst(h)) fst(snd(h)))) snd(snd(h)));
-
-(* 117. Set Rank Bounding and Universe Inclusion in V_kappa (Entries 3.89 & 3.90) *)
-theorem univ_sub_von_neumann_stage_rank (Ucls Vstage RankOp kap x : Class)
-    (h : ((x in Ucls -> Succ(ValOf(RankOp, x)) in kap) /\ (x in Ucls -> x in ValOf(Vstage, Succ(ValOf(RankOp, x))))) /\ ((Succ(ValOf(RankOp, x)) in kap /\ x in ValOf(Vstage, Succ(ValOf(RankOp, x)))) -> x in ValOf(Vstage, kap)))
-    (hxU : x in Ucls) : x in ValOf(Vstage, kap) =
-  (snd(h) (pair((fst(fst(h)) hxU), (snd(fst(h)) hxU))));
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

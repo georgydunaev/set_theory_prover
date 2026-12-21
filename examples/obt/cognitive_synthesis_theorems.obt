@@ -1,9 +1,6 @@
 # GENERATED FILE - DO NOT EDIT BY HAND.
 # From examples/cognitive_synthesis_theorems.mktd3 by ./obelisk obt (program/mktd3/theories/nbg_to_obt.ML).
 # Check:  ./obelisk compile FILE.obt     Show:  ./obelisk view FILE.obt
-# Left out: prod_intro: exception: TypeError "Unbound hypothesis/variable: pst_dunaev_pair_set"
-# Left out: yoneda_nat_eval_bij: Unbound identifier: IdMor
-# Left out: univ_indexed_union_id_step: Unbound identifier: IdMor
 
 # ---- types ----
 
@@ -221,33 +218,9 @@ Axm thm_dunaev_pr1_derived :
 Axm thm_dunaev_pr2_derived :
   (Forall (A : Class) -> (Forall (B : Class) -> (Id Class (DunaevPr2 (DOPair A B)) B))) ;
 
-abbrevFm Or (A : prop) (B : prop)
-  := (Forall (C : prop) ->
-       (Forall (_ : (Forall (_ : A) -> C)) -> (Forall (_ : (Forall (_ : B) -> C)) -> C))) ;
-
-Const ValOf
-    (A : Class) (B : Class)
-      |- (ValOf A B) : Class ;
-  Computation
-    (z : Class) (A : Class) (B : Class)
-      |- (In z (ValOf A B))
-         =COMP= (And (_ : (Set z)) *
-                  (Or
-                    (Exists (s : Class) * (And (_ : (In (DOPair B s) A)) * (In z s)))
-                    (Forall (_ : (Exists (s : Class) * (In (DOPair B s) A))) -> False))) : prop ;
-End ;
-
-Const BinInter
-    (A : Class) (B : Class)
-      |- (BinInter A B) : Class ;
-  Computation
-    (z : Class) (A : Class) (B : Class)
-      |- (In z (BinInter A B))
-         =COMP= (And (_ : (In z A)) * (In z B)) : prop ;
-End ;
-
-abbrevTerm SuccOrd (A : Class) : Class
-  := (BinUnion A (Singleton A)) ;
+Axm thm_dunaev_pair_set :
+  (Forall (A : Class) ->
+    (Forall (B : Class) -> (Forall (_ : (And (_ : (Set A)) * (Set B))) -> (Set (DOPair A B))))) ;
 
 # ---- theorems ----
 
@@ -850,6 +823,49 @@ Thm dunaev_pair_eq_trans_proj :
                      (thm_dunaev_pr2_derived A B))))
                hEq))))) ;
 
+Thm prod_intro :
+  (Forall (A : Class) ->
+    (Forall (B : Class) ->
+      (Forall (x : Class) ->
+        (Forall (y : Class) ->
+          (Forall (_ : (In x A)) ->
+            (Forall (_ : (In y B)) ->
+              (In (DOPair x y)
+                (Kappa
+                  (fn (p : Class) =>
+                    (Exists (u : Class) *
+                      (Exists (v : Class) *
+                        (And (_ : (And (_ : (In u A)) * (In v B))) * (Id Class p (DOPair u v))))))))))))))
+  := (fn (A : Class) =>
+       (fn (B : Class) =>
+         (fn (x : Class) =>
+           (fn (y : Class) =>
+             (fn (hx : (In x A)) =>
+               (fn (hy : (In y B)) =>
+                 (pair
+                   (_.
+                     (Exists (u : Class) *
+                       (Exists (v : Class) *
+                         (And (_ : (And (_ : (In u A)) * (In v B))) *
+                           (Id Class (DOPair x y) (DOPair u v))))))
+                   (thm_dunaev_pair_set x y
+                     (pair (_. (Set y))
+                       ((fn (_h : (In x A)) => (exists_intro (Y. (In x Y)) A _h)) hx)
+                       ((fn (_h : (In y B)) => (exists_intro (Y. (In y Y)) B _h)) hy)))
+                   (exists_intro
+                     (u.
+                       (Exists (v : Class) *
+                         (And (_ : (And (_ : (In u A)) * (In v B))) *
+                           (Id Class (DOPair x y) (DOPair u v)))))
+                     x
+                     (exists_intro
+                       (v.
+                         (And (_ : (And (_ : (In x A)) * (In v B))) *
+                           (Id Class (DOPair x y) (DOPair x v))))
+                       y
+                       (pair (_. (Id Class (DOPair x y) (DOPair x y))) (pair (_. (In y B)) hx hy)
+                         (refl (DOPair x y)))))))))))) ;
+
 Thm prod_elim_left :
   (Forall (A : Class) ->
     (Forall (B : Class) ->
@@ -1307,24 +1323,6 @@ Thm conj_forall_to_forall_bicond :
            (fn (X : Class) =>
              (pair (_. (Forall (_ : (In X B)) -> (In X A))) ((fst hConj) X) ((snd hConj) X)))))) ;
 
-Thm rel_comp_mono_left :
-  (Forall (R : Class) ->
-    (Forall (R2 : Class) ->
-      (Forall (S : Class) ->
-        (Forall (x : Class) ->
-          (Forall (y : Class) ->
-            (Forall (_ : (And (_ : (And (_ : (In x R)) * (In y S))) *
-                           (Forall (_ : (In x R)) -> (In x R2)))) ->
-              (And (_ : (In x R2)) * (In y S))))))))
-  := (fn (R : Class) =>
-       (fn (R2 : Class) =>
-         (fn (S : Class) =>
-           (fn (x : Class) =>
-             (fn (y : Class) =>
-               (fn (h : (And (_ : (And (_ : (In x R)) * (In y S))) *
-                          (Forall (_ : (In x R)) -> (In x R2)))) =>
-                 (pair (_. (In y S)) ((snd h) (fst (fst h))) (snd (fst h))))))))) ;
-
 Thm sym_diff_left_elim :
   (Forall (A : Class) ->
     (Forall (B : Class) ->
@@ -1389,48 +1387,6 @@ Thm sym_diff_right_elim :
                  (false_elim (And (_ : (In x A)) * (Forall (_ : (In x B)) -> False))
                    ((snd h) (fst hR))))))))) ;
 
-Thm func_fiber_disjoint :
-  (Forall (F1 : Class) ->
-    (Forall (F2 : Class) ->
-      (Forall (x : Class) ->
-        (Forall (y1 : Class) ->
-          (Forall (y2 : Class) ->
-            (Forall (_ : (And (_ : (And (_ : (In x F1)) *
-                                     (Forall (_ : (In x F1)) -> (Id Class y1 y2)))) *
-                           (And (_ : (In x F2)) * (Forall (_ : (Id Class y1 y2)) -> False)))) ->
-              False))))))
-  := (fn (F1 : Class) =>
-       (fn (F2 : Class) =>
-         (fn (x : Class) =>
-           (fn (y1 : Class) =>
-             (fn (y2 : Class) =>
-               (fn (h : (And (_ : (And (_ : (In x F1)) *
-                                    (Forall (_ : (In x F1)) -> (Id Class y1 y2)))) *
-                          (And (_ : (In x F2)) * (Forall (_ : (Id Class y1 y2)) -> False)))) =>
-                 ((snd (snd h)) ((snd (fst h)) (fst (fst h)))))))))) ;
-
-Thm image_subclass_trans_witness :
-  (Forall (A : Class) ->
-    (Forall (A2 : Class) ->
-      (Forall (B : Class) ->
-        (Forall (B2 : Class) ->
-          (Forall (x : Class) ->
-            (Forall (y : Class) ->
-              (Forall (_ : (And (_ : (And (_ : (In x A)) * (In y B))) *
-                             (And (_ : (Forall (_ : (In x A)) -> (In x A2))) *
-                               (Forall (_ : (In y B)) -> (In y B2))))) ->
-                (And (_ : (In x A2)) * (In y B2)))))))))
-  := (fn (A : Class) =>
-       (fn (A2 : Class) =>
-         (fn (B : Class) =>
-           (fn (B2 : Class) =>
-             (fn (x : Class) =>
-               (fn (y : Class) =>
-                 (fn (h : (And (_ : (And (_ : (In x A)) * (In y B))) *
-                            (And (_ : (Forall (_ : (In x A)) -> (In x A2))) *
-                              (Forall (_ : (In y B)) -> (In y B2))))) =>
-                   (pair (_. (In y B2)) ((fst (snd h)) (fst (fst h))) ((snd (snd h)) (snd (fst h))))))))))) ;
-
 Thm equiv_rel_euclid_step :
   (Forall (R : Class) ->
     (Forall (x : Class) ->
@@ -1487,24 +1443,6 @@ Thm forall_conj_imp_dist :
                           (Forall (_ : (In X D)) -> (And (_ : (In X A)) * (In X B)))))) =>
                (fn (X : Class) => (fn (hxD : (In X D)) => ((fst h) X ((snd h) X hxD))))))))) ;
 
-Thm dunaev_conv_involutive :
-  (Forall (R : Class) ->
-    (Forall (Rconv : Class) ->
-      (Forall (Rconv2 : Class) ->
-        (Forall (x : Class) ->
-          (Forall (y : Class) ->
-            (Forall (_ : (And (_ : (Forall (_ : (In (DOPair x y) R)) -> (In (DOPair y x) Rconv))) *
-                           (Forall (_ : (In (DOPair y x) Rconv)) -> (In (DOPair x y) Rconv2)))) ->
-              (Forall (_ : (In (DOPair x y) R)) -> (In (DOPair x y) Rconv2))))))))
-  := (fn (R : Class) =>
-       (fn (Rconv : Class) =>
-         (fn (Rconv2 : Class) =>
-           (fn (x : Class) =>
-             (fn (y : Class) =>
-               (fn (h : (And (_ : (Forall (_ : (In (DOPair x y) R)) -> (In (DOPair y x) Rconv))) *
-                          (Forall (_ : (In (DOPair y x) Rconv)) -> (In (DOPair x y) Rconv2)))) =>
-                 (fn (hxy : (In (DOPair x y) R)) => ((snd h) ((fst h) hxy))))))))) ;
-
 Thm subclass_antitone_compl_contra :
   (Forall (A : Class) ->
     (Forall (B : Class) ->
@@ -1518,57 +1456,6 @@ Thm subclass_antitone_compl_contra :
            (fn (h : (And (_ : (Forall (_ : (In x A)) -> (In x B))) *
                       (And (_ : (Forall (_ : (In x B)) -> False)) * (In x A)))) =>
              ((fst (snd h)) ((fst h) (snd (snd h)))))))) ;
-
-Thm rel_field_mem_intro :
-  (Forall (R : Class) ->
-    (Forall (DomR : Class) ->
-      (Forall (RanR : Class) ->
-        (Forall (x : Class) ->
-          (Forall (y : Class) ->
-            (Forall (_ : (And (_ : (Forall (_ : (In (DOPair x y) R)) ->
-                                     (And (_ : (In x DomR)) * (In y RanR)))) *
-                           (In (DOPair x y) R))) ->
-              (And (_ : (Forall (C : prop) ->
-                          (Forall (_ : (Forall (_ : (In x DomR)) -> C)) ->
-                            (Forall (_ : (Forall (_ : (In x RanR)) -> C)) -> C)))) *
-                (Forall (C : prop) ->
-                  (Forall (_ : (Forall (_ : (In y DomR)) -> C)) ->
-                    (Forall (_ : (Forall (_ : (In y RanR)) -> C)) -> C))))))))))
-  := (fn (R : Class) =>
-       (fn (DomR : Class) =>
-         (fn (RanR : Class) =>
-           (fn (x : Class) =>
-             (fn (y : Class) =>
-               (fn (h : (And (_ : (Forall (_ : (In (DOPair x y) R)) ->
-                                    (And (_ : (In x DomR)) * (In y RanR)))) *
-                          (In (DOPair x y) R))) =>
-                 (pair
-                   (_.
-                     (Forall (C : prop) ->
-                       (Forall (_ : (Forall (_ : (In y DomR)) -> C)) ->
-                         (Forall (_ : (Forall (_ : (In y RanR)) -> C)) -> C))))
-                   (fn (_Ci : prop) =>
-                     (fn (_f : (Forall (_ : (In x DomR)) -> _Ci)) =>
-                       (fn (_ : (Forall (_ : (In x RanR)) -> _Ci)) => (_f (fst ((fst h) (snd h)))))))
-                   (fn (_Ci : prop) =>
-                     (fn (_ : (Forall (_ : (In y DomR)) -> _Ci)) =>
-                       (fn (_g : (Forall (_ : (In y RanR)) -> _Ci)) => (_g (snd ((fst h) (snd h)))))))))))))) ;
-
-Thm dunaev_diag_subclass :
-  (Forall (A : Class) ->
-    (Forall (DiagA : Class) ->
-      (Forall (x : Class) ->
-        (Forall (_ : (And (_ : (Forall (_ : (In x A)) -> (In (DOPair x x) DiagA))) *
-                       (Forall (_ : (In (DOPair x x) DiagA)) -> (And (_ : (In x A)) * (In x A))))) ->
-          (Forall (_ : (In x A)) -> (And (_ : (In x A)) * (In (DOPair x x) DiagA)))))))
-  := (fn (A : Class) =>
-       (fn (DiagA : Class) =>
-         (fn (x : Class) =>
-           (fn (hDiag : (And (_ : (Forall (_ : (In x A)) -> (In (DOPair x x) DiagA))) *
-                          (Forall (_ : (In (DOPair x x) DiagA)) -> (And (_ : (In x A)) * (In x A))))) =>
-             (fn (hxA : (In x A)) =>
-               (pair (_. (In (DOPair x x) DiagA)) (fst ((snd hDiag) ((fst hDiag) hxA)))
-                 ((fst hDiag) hxA))))))) ;
 
 Thm preorder_ub_trans :
   (Forall (R : Class) ->
@@ -1642,176 +1529,6 @@ Thm inj_graph_uniq_contra :
                (fn (h1 : (In (DOPair x1 y) F)) =>
                  (fn (h2 : (In (DOPair x2 y) F)) =>
                    ((snd h) ((fst h) (pair (_. (In (DOPair x2 y) F)) h1 h2)))))))))) ;
-
-Thm galois_adj_step :
-  (Forall (LeqA : Class) ->
-    (Forall (LeqB : Class) ->
-      (Forall (F : Class) ->
-        (Forall (G : Class) ->
-          (Forall (x : Class) ->
-            (Forall (y : Class) ->
-              (Forall (_ : (And (_ : (And (_ : (Forall (_ : (In (DOPair x y) LeqA)) ->
-                                                 (In (DOPair (ValOf F x) y) LeqB))) *
-                                       (Forall (_ : (In (DOPair (ValOf F x) y) LeqB)) ->
-                                         (In (DOPair x (ValOf G y)) LeqA)))) *
-                             (In (DOPair x y) LeqA))) ->
-                (In (DOPair x (ValOf G y)) LeqA))))))))
-  := (fn (LeqA : Class) =>
-       (fn (LeqB : Class) =>
-         (fn (F : Class) =>
-           (fn (G : Class) =>
-             (fn (x : Class) =>
-               (fn (y : Class) =>
-                 (fn (h : (And (_ : (And (_ : (Forall (_ : (In (DOPair x y) LeqA)) ->
-                                                (In (DOPair (ValOf F x) y) LeqB))) *
-                                      (Forall (_ : (In (DOPair (ValOf F x) y) LeqB)) ->
-                                        (In (DOPair x (ValOf G y)) LeqA)))) *
-                            (In (DOPair x y) LeqA))) =>
-                   ((snd (fst h)) ((fst (fst h)) (snd h)))))))))) ;
-
-Thm closure_op_ext_idem :
-  (Forall (ClOp : Class) ->
-    (Forall (A : Class) ->
-      (Forall (x : Class) ->
-        (Forall (_ : (And (_ : (Forall (_ : (In x A)) -> (In x (ValOf ClOp A)))) *
-                       (Forall (_ : (In x (ValOf ClOp (ValOf ClOp A)))) -> (In x (ValOf ClOp A))))) ->
-          (Forall (_ : (Forall (C : prop) ->
-                         (Forall (_ : (Forall (_ : (In x A)) -> C)) ->
-                           (Forall (_ : (Forall (_ : (In x (ValOf ClOp (ValOf ClOp A)))) -> C)) ->
-                             C)))) ->
-            (In x (ValOf ClOp A)))))))
-  := (fn (ClOp : Class) =>
-       (fn (A : Class) =>
-         (fn (x : Class) =>
-           (fn (h : (And (_ : (Forall (_ : (In x A)) -> (In x (ValOf ClOp A)))) *
-                      (Forall (_ : (In x (ValOf ClOp (ValOf ClOp A)))) -> (In x (ValOf ClOp A))))) =>
-             (fn (hOr : (Forall (C : prop) ->
-                          (Forall (_ : (Forall (_ : (In x A)) -> C)) ->
-                            (Forall (_ : (Forall (_ : (In x (ValOf ClOp (ValOf ClOp A)))) -> C)) ->
-                              C)))) =>
-               (hOr (In x (ValOf ClOp A)) (fn (hxA : (In x A)) => ((fst h) hxA))
-                 (fn (hxClClA : (In x (ValOf ClOp (ValOf ClOp A)))) => ((snd h) hxClClA)))))))) ;
-
-Thm interior_op_contr_idem :
-  (Forall (IntOp : Class) ->
-    (Forall (A : Class) ->
-      (Forall (x : Class) ->
-        (Forall (_ : (And (_ : (Forall (_ : (In x (ValOf IntOp A))) -> (In x A))) *
-                       (Forall (_ : (In x (ValOf IntOp A))) -> (In x (ValOf IntOp (ValOf IntOp A)))))) ->
-          (Forall (_ : (In x (ValOf IntOp A))) ->
-            (And (_ : (In x A)) * (In x (ValOf IntOp (ValOf IntOp A)))))))))
-  := (fn (IntOp : Class) =>
-       (fn (A : Class) =>
-         (fn (x : Class) =>
-           (fn (h : (And (_ : (Forall (_ : (In x (ValOf IntOp A))) -> (In x A))) *
-                      (Forall (_ : (In x (ValOf IntOp A))) -> (In x (ValOf IntOp (ValOf IntOp A)))))) =>
-             (fn (hx : (In x (ValOf IntOp A))) =>
-               (pair (_. (In x (ValOf IntOp (ValOf IntOp A)))) ((fst h) hx) ((snd h) hx))))))) ;
-
-Thm filter_upward_inter :
-  (Forall (F : Class) ->
-    (Forall (Sub : Class) ->
-      (Forall (x : Class) ->
-        (Forall (y : Class) ->
-          (Forall (z : Class) ->
-            (Forall (w : Class) ->
-              (Forall (_ : (And (_ : (Forall (_ : (And (_ : (In x F)) * (In y F))) -> (In z F))) *
-                             (Forall (_ : (And (_ : (In z F)) * (In (DOPair z w) Sub))) -> (In w F)))) ->
-                (Forall (_ : (And (_ : (And (_ : (In x F)) * (In y F))) * (In (DOPair z w) Sub))) ->
-                  (In w F)))))))))
-  := (fn (F : Class) =>
-       (fn (Sub : Class) =>
-         (fn (x : Class) =>
-           (fn (y : Class) =>
-             (fn (z : Class) =>
-               (fn (w : Class) =>
-                 (fn (h : (And (_ : (Forall (_ : (And (_ : (In x F)) * (In y F))) -> (In z F))) *
-                            (Forall (_ : (And (_ : (In z F)) * (In (DOPair z w) Sub))) -> (In w F)))) =>
-                   (fn (hIn : (And (_ : (And (_ : (In x F)) * (In y F))) * (In (DOPair z w) Sub))) =>
-                     ((snd h) (pair (_. (In (DOPair z w) Sub)) ((fst h) (fst hIn)) (snd hIn))))))))))) ;
-
-Thm lattice_sup_lub :
-  (Forall (SupOp : Class) ->
-    (Forall (A : Class) ->
-      (Forall (UB : Class) ->
-        (Forall (Leq : Class) ->
-          (Forall (x : Class) ->
-            (Forall (_ : (And (_ : (In x UB)) *
-                           (Forall (Z : Class) ->
-                             (Forall (_ : (In Z UB)) -> (In (DOPair (ValOf SupOp A) Z) Leq))))) ->
-              (In (DOPair (ValOf SupOp A) x) Leq)))))))
-  := (fn (SupOp : Class) =>
-       (fn (A : Class) =>
-         (fn (UB : Class) =>
-           (fn (Leq : Class) =>
-             (fn (x : Class) =>
-               (fn (h : (And (_ : (In x UB)) *
-                          (Forall (Z : Class) ->
-                            (Forall (_ : (In Z UB)) -> (In (DOPair (ValOf SupOp A) Z) Leq))))) =>
-                 ((snd h) x (fst h)))))))) ;
-
-Thm lattice_inf_glb :
-  (Forall (InfOp : Class) ->
-    (Forall (A : Class) ->
-      (Forall (LB : Class) ->
-        (Forall (Leq : Class) ->
-          (Forall (x : Class) ->
-            (Forall (_ : (And (_ : (In x LB)) *
-                           (Forall (Z : Class) ->
-                             (Forall (_ : (In Z LB)) -> (In (DOPair Z (ValOf InfOp A)) Leq))))) ->
-              (In (DOPair x (ValOf InfOp A)) Leq)))))))
-  := (fn (InfOp : Class) =>
-       (fn (A : Class) =>
-         (fn (LB : Class) =>
-           (fn (Leq : Class) =>
-             (fn (x : Class) =>
-               (fn (h : (And (_ : (In x LB)) *
-                          (Forall (Z : Class) ->
-                            (Forall (_ : (In Z LB)) -> (In (DOPair Z (ValOf InfOp A)) Leq))))) =>
-                 ((snd h) x (fst h)))))))) ;
-
-Thm monotone_post_fix_step :
-  (Forall (Leq : Class) ->
-    (Forall (F : Class) ->
-      (Forall (x : Class) ->
-        (Forall (_ : (And (_ : (Forall (_ : (In (DOPair x (ValOf F x)) Leq)) ->
-                                 (In (DOPair (ValOf F x) (ValOf F (ValOf F x))) Leq))) *
-                       (Forall (_ : (And (_ : (In (DOPair x (ValOf F x)) Leq)) *
-                                      (In (DOPair (ValOf F x) (ValOf F (ValOf F x))) Leq))) ->
-                         (In (DOPair x (ValOf F (ValOf F x))) Leq)))) ->
-          (Forall (_ : (In (DOPair x (ValOf F x)) Leq)) ->
-            (In (DOPair x (ValOf F (ValOf F x))) Leq))))))
-  := (fn (Leq : Class) =>
-       (fn (F : Class) =>
-         (fn (x : Class) =>
-           (fn (h : (And (_ : (Forall (_ : (In (DOPair x (ValOf F x)) Leq)) ->
-                                (In (DOPair (ValOf F x) (ValOf F (ValOf F x))) Leq))) *
-                      (Forall (_ : (And (_ : (In (DOPair x (ValOf F x)) Leq)) *
-                                     (In (DOPair (ValOf F x) (ValOf F (ValOf F x))) Leq))) ->
-                        (In (DOPair x (ValOf F (ValOf F x))) Leq)))) =>
-             (fn (hxfx : (In (DOPair x (ValOf F x)) Leq)) =>
-               ((snd h)
-                 (pair (_. (In (DOPair (ValOf F x) (ValOf F (ValOf F x))) Leq)) hxfx ((fst h) hxfx)))))))) ;
-
-Thm wf_inductive_heredity :
-  (Forall (R : Class) ->
-    (Forall (Pred : Class) ->
-      (Forall (x : Class) ->
-        (Forall (_ : (And (_ : (Forall (Y : Class) ->
-                                 (Forall (_ : (In (DOPair Y x) R)) -> (In Y Pred)))) *
-                       (Forall (_ : (Forall (Y : Class) ->
-                                      (Forall (_ : (In (DOPair Y x) R)) -> (In Y Pred)))) ->
-                         (In x Pred)))) ->
-          (In x Pred)))))
-  := (fn (R : Class) =>
-       (fn (Pred : Class) =>
-         (fn (x : Class) =>
-           (fn (h : (And (_ : (Forall (Y : Class) ->
-                                (Forall (_ : (In (DOPair Y x) R)) -> (In Y Pred)))) *
-                      (Forall (_ : (Forall (Y : Class) ->
-                                     (Forall (_ : (In (DOPair Y x) R)) -> (In Y Pred)))) ->
-                        (In x Pred)))) =>
-             ((snd h) (fst h)))))) ;
 
 Thm heyting_export_witness :
   (Forall (x : Class) ->
@@ -1922,502 +1639,3 @@ Thm dunaev_lex_irrefl_step :
                ((fst (fst h)) False (fn (hLtX : (In (DOPair x x) LtA)) => ((snd (fst h)) hLtX))
                  (fn (hR : (And (_ : (Id Class x x)) * (In (DOPair y y) LtB))) =>
                    ((snd h) (snd hR))))))))) ;
-
-Thm directed_ub_pair_witness :
-  (Forall (D : Class) ->
-    (Forall (Leq : Class) ->
-      (Forall (x : Class) ->
-        (Forall (y : Class) ->
-          (Forall (z : Class) ->
-            (Forall (_ : (And (_ : (Forall (_ : (And (_ : (In x D)) * (In y D))) ->
-                                     (And (_ : (In (DOPair x z) Leq)) * (In (DOPair y z) Leq)))) *
-                           (And (_ : (In x D)) * (In y D)))) ->
-              (And (_ : (In (DOPair x z) Leq)) * (In (DOPair y z) Leq))))))))
-  := (fn (D : Class) =>
-       (fn (Leq : Class) =>
-         (fn (x : Class) =>
-           (fn (y : Class) =>
-             (fn (z : Class) =>
-               (fn (h : (And (_ : (Forall (_ : (And (_ : (In x D)) * (In y D))) ->
-                                    (And (_ : (In (DOPair x z) Leq)) * (In (DOPair y z) Leq)))) *
-                          (And (_ : (In x D)) * (In y D)))) =>
-                 ((fst h) (snd h)))))))) ;
-
-Thm filtered_lb_pair_witness :
-  (Forall (F : Class) ->
-    (Forall (Leq : Class) ->
-      (Forall (x : Class) ->
-        (Forall (y : Class) ->
-          (Forall (z : Class) ->
-            (Forall (_ : (And (_ : (Forall (_ : (And (_ : (In x F)) * (In y F))) ->
-                                     (And (_ : (In (DOPair z x) Leq)) * (In (DOPair z y) Leq)))) *
-                           (And (_ : (In x F)) * (In y F)))) ->
-              (And (_ : (In (DOPair z x) Leq)) * (In (DOPair z y) Leq))))))))
-  := (fn (F : Class) =>
-       (fn (Leq : Class) =>
-         (fn (x : Class) =>
-           (fn (y : Class) =>
-             (fn (z : Class) =>
-               (fn (h : (And (_ : (Forall (_ : (And (_ : (In x F)) * (In y F))) ->
-                                    (And (_ : (In (DOPair z x) Leq)) * (In (DOPair z y) Leq)))) *
-                          (And (_ : (In x F)) * (In y F)))) =>
-                 ((fst h) (snd h)))))))) ;
-
-Thm cofinal_trans_witness :
-  (Forall (Leq : Class) ->
-    (Forall (C2 : Class) ->
-      (Forall (x : Class) ->
-        (Forall (y : Class) ->
-          (Forall (z : Class) ->
-            (Forall (_ : (And (_ : (And (_ : (In (DOPair x y) Leq)) * (In (DOPair y z) Leq))) *
-                           (Forall (_ : (And (_ : (In (DOPair x y) Leq)) * (In (DOPair y z) Leq))) ->
-                             (And (_ : (In z C2)) * (In (DOPair x z) Leq))))) ->
-              (And (_ : (In z C2)) * (In (DOPair x z) Leq))))))))
-  := (fn (Leq : Class) =>
-       (fn (C2 : Class) =>
-         (fn (x : Class) =>
-           (fn (y : Class) =>
-             (fn (z : Class) =>
-               (fn (h : (And (_ : (And (_ : (In (DOPair x y) Leq)) * (In (DOPair y z) Leq))) *
-                          (Forall (_ : (And (_ : (In (DOPair x y) Leq)) * (In (DOPair y z) Leq))) ->
-                            (And (_ : (In z C2)) * (In (DOPair x z) Leq))))) =>
-                 ((snd h) (fst h)))))))) ;
-
-Thm bool_compl_uniq_fwd :
-  (Forall (x : Class) ->
-    (Forall (A : Class) ->
-      (Forall (B1 : Class) ->
-        (Forall (B2 : Class) ->
-          (Forall (_ : (And (_ : (Forall (_ : (In x B1)) ->
-                                   (Forall (C : prop) ->
-                                     (Forall (_ : (Forall (_ : (In x A)) -> C)) ->
-                                       (Forall (_ : (Forall (_ : (In x B2)) -> C)) -> C))))) *
-                         (Forall (_ : (And (_ : (In x B1)) * (In x A))) -> False))) ->
-            (Forall (_ : (In x B1)) -> (In x B2)))))))
-  := (fn (x : Class) =>
-       (fn (A : Class) =>
-         (fn (B1 : Class) =>
-           (fn (B2 : Class) =>
-             (fn (h : (And (_ : (Forall (_ : (In x B1)) ->
-                                  (Forall (C : prop) ->
-                                    (Forall (_ : (Forall (_ : (In x A)) -> C)) ->
-                                      (Forall (_ : (Forall (_ : (In x B2)) -> C)) -> C))))) *
-                        (Forall (_ : (And (_ : (In x B1)) * (In x A))) -> False))) =>
-               (fn (hxB1 : (In x B1)) =>
-                 ((fst h) hxB1 (In x B2)
-                   (fn (hxA : (In x A)) =>
-                     (false_elim (In x B2) ((snd h) (pair (_. (In x A)) hxB1 hxA))))
-                   (fn (hxB2 : (In x B2)) => hxB2)))))))) ;
-
-Thm bool_compl_uniq_bwd :
-  (Forall (x : Class) ->
-    (Forall (A : Class) ->
-      (Forall (B1 : Class) ->
-        (Forall (B2 : Class) ->
-          (Forall (_ : (And (_ : (Forall (_ : (In x B2)) ->
-                                   (Forall (C : prop) ->
-                                     (Forall (_ : (Forall (_ : (In x A)) -> C)) ->
-                                       (Forall (_ : (Forall (_ : (In x B1)) -> C)) -> C))))) *
-                         (Forall (_ : (And (_ : (In x B2)) * (In x A))) -> False))) ->
-            (Forall (_ : (In x B2)) -> (In x B1)))))))
-  := (fn (x : Class) =>
-       (fn (A : Class) =>
-         (fn (B1 : Class) =>
-           (fn (B2 : Class) =>
-             (fn (h : (And (_ : (Forall (_ : (In x B2)) ->
-                                  (Forall (C : prop) ->
-                                    (Forall (_ : (Forall (_ : (In x A)) -> C)) ->
-                                      (Forall (_ : (Forall (_ : (In x B1)) -> C)) -> C))))) *
-                        (Forall (_ : (And (_ : (In x B2)) * (In x A))) -> False))) =>
-               (fn (hxB2 : (In x B2)) =>
-                 ((fst h) hxB2 (In x B1)
-                   (fn (hxA : (In x A)) =>
-                     (false_elim (In x B1) ((snd h) (pair (_. (In x A)) hxB2 hxA))))
-                   (fn (hxB1 : (In x B1)) => hxB1)))))))) ;
-
-Thm pullback_fiber_proj_left :
-  (Forall (A : Class) ->
-    (Forall (B : Class) ->
-      (Forall (EqC : Class) ->
-        (Forall (F : Class) ->
-          (Forall (G : Class) ->
-            (Forall (x : Class) ->
-              (Forall (y : Class) ->
-                (Forall (_ : (And (_ : (And (_ : (In x A)) * (In y B))) *
-                               (In (DOPair (ValOf F x) (ValOf G y)) EqC))) ->
-                  (And (_ : (In x A)) * (In (DOPair (ValOf F x) (ValOf G y)) EqC))))))))))
-  := (fn (A : Class) =>
-       (fn (B : Class) =>
-         (fn (EqC : Class) =>
-           (fn (F : Class) =>
-             (fn (G : Class) =>
-               (fn (x : Class) =>
-                 (fn (y : Class) =>
-                   (fn (h : (And (_ : (And (_ : (In x A)) * (In y B))) *
-                              (In (DOPair (ValOf F x) (ValOf G y)) EqC))) =>
-                     (pair (_. (In (DOPair (ValOf F x) (ValOf G y)) EqC)) (fst (fst h)) (snd h)))))))))) ;
-
-Thm pullback_univ_mediating :
-  (Forall (Apex : Class) ->
-    (Forall (A : Class) ->
-      (Forall (B : Class) ->
-        (Forall (EqC : Class) ->
-          (Forall (F : Class) ->
-            (Forall (G : Class) ->
-              (Forall (u : Class) ->
-                (Forall (x : Class) ->
-                  (Forall (y : Class) ->
-                    (Forall (_ : (And (_ : (And (_ : (Forall (_ : (In u Apex)) -> (In x A))) *
-                                             (Forall (_ : (In u Apex)) -> (In y B)))) *
-                                   (Forall (_ : (In u Apex)) ->
-                                     (In (DOPair (ValOf F x) (ValOf G y)) EqC)))) ->
-                      (Forall (_ : (In u Apex)) ->
-                        (And (_ : (And (_ : (In x A)) * (In y B))) *
-                          (In (DOPair (ValOf F x) (ValOf G y)) EqC)))))))))))))
-  := (fn (Apex : Class) =>
-       (fn (A : Class) =>
-         (fn (B : Class) =>
-           (fn (EqC : Class) =>
-             (fn (F : Class) =>
-               (fn (G : Class) =>
-                 (fn (u : Class) =>
-                   (fn (x : Class) =>
-                     (fn (y : Class) =>
-                       (fn (h : (And (_ : (And (_ : (Forall (_ : (In u Apex)) -> (In x A))) *
-                                            (Forall (_ : (In u Apex)) -> (In y B)))) *
-                                  (Forall (_ : (In u Apex)) ->
-                                    (In (DOPair (ValOf F x) (ValOf G y)) EqC)))) =>
-                         (fn (hu : (In u Apex)) =>
-                           (pair (_. (In (DOPair (ValOf F x) (ValOf G y)) EqC))
-                             (pair (_. (In y B)) ((fst (fst h)) hu) ((snd (fst h)) hu))
-                             ((snd h) hu))))))))))))) ;
-
-Thm equalizer_fork_comm :
-  (Forall (EqFG : Class) ->
-    (Forall (A : Class) ->
-      (Forall (DiagB : Class) ->
-        (Forall (F : Class) ->
-          (Forall (G : Class) ->
-            (Forall (x : Class) ->
-              (Forall (_ : (Forall (_ : (In x EqFG)) ->
-                             (And (_ : (In x A)) * (In (DOPair (ValOf F x) (ValOf G x)) DiagB)))) ->
-                (Forall (_ : (In x EqFG)) -> (In (DOPair (ValOf F x) (ValOf G x)) DiagB)))))))))
-  := (fn (EqFG : Class) =>
-       (fn (A : Class) =>
-         (fn (DiagB : Class) =>
-           (fn (F : Class) =>
-             (fn (G : Class) =>
-               (fn (x : Class) =>
-                 (fn (h : (Forall (_ : (In x EqFG)) ->
-                            (And (_ : (In x A)) * (In (DOPair (ValOf F x) (ValOf G x)) DiagB)))) =>
-                   (fn (hxEq : (In x EqFG)) => (snd (h hxEq)))))))))) ;
-
-Thm equalizer_univ_uniq :
-  (Forall (X : Class) ->
-    (Forall (DiagA : Class) ->
-      (Forall (H : Class) ->
-        (Forall (K : Class) ->
-          (Forall (u : Class) ->
-            (Forall (_ : (And (_ : (And (_ : (Forall (_ : (In u X)) ->
-                                               (In (DOPair (ValOf H u) (ValOf H u)) DiagA))) *
-                                     (Forall (_ : (In (DOPair (ValOf H u) (ValOf K u)) DiagA)) ->
-                                       (Id Class (ValOf H u) (ValOf K u))))) *
-                           (Forall (_ : (In u X)) -> (In (DOPair (ValOf H u) (ValOf K u)) DiagA)))) ->
-              (Forall (_ : (In u X)) -> (Id Class (ValOf H u) (ValOf K u)))))))))
-  := (fn (X : Class) =>
-       (fn (DiagA : Class) =>
-         (fn (H : Class) =>
-           (fn (K : Class) =>
-             (fn (u : Class) =>
-               (fn (h : (And (_ : (And (_ : (Forall (_ : (In u X)) ->
-                                              (In (DOPair (ValOf H u) (ValOf H u)) DiagA))) *
-                                    (Forall (_ : (In (DOPair (ValOf H u) (ValOf K u)) DiagA)) ->
-                                      (Id Class (ValOf H u) (ValOf K u))))) *
-                          (Forall (_ : (In u X)) -> (In (DOPair (ValOf H u) (ValOf K u)) DiagA)))) =>
-                 (fn (huX : (In u X)) => ((snd (fst h)) ((snd h) huX))))))))) ;
-
-Thm coequalizer_fork_comm :
-  (Forall (A : Class) ->
-    (Forall (KerQ : Class) ->
-      (Forall (DiagC : Class) ->
-        (Forall (Q : Class) ->
-          (Forall (F : Class) ->
-            (Forall (G : Class) ->
-              (Forall (x : Class) ->
-                (Forall (_ : (And (_ : (Forall (_ : (In x A)) ->
-                                         (In (DOPair (ValOf F x) (ValOf G x)) KerQ))) *
-                               (Forall (_ : (In (DOPair (ValOf F x) (ValOf G x)) KerQ)) ->
-                                 (In (DOPair (ValOf Q (ValOf F x)) (ValOf Q (ValOf G x))) DiagC)))) ->
-                  (Forall (_ : (In x A)) ->
-                    (In (DOPair (ValOf Q (ValOf F x)) (ValOf Q (ValOf G x))) DiagC))))))))))
-  := (fn (A : Class) =>
-       (fn (KerQ : Class) =>
-         (fn (DiagC : Class) =>
-           (fn (Q : Class) =>
-             (fn (F : Class) =>
-               (fn (G : Class) =>
-                 (fn (x : Class) =>
-                   (fn (h : (And (_ : (Forall (_ : (In x A)) ->
-                                        (In (DOPair (ValOf F x) (ValOf G x)) KerQ))) *
-                              (Forall (_ : (In (DOPair (ValOf F x) (ValOf G x)) KerQ)) ->
-                                (In (DOPair (ValOf Q (ValOf F x)) (ValOf Q (ValOf G x))) DiagC)))) =>
-                     (fn (hxA : (In x A)) => ((snd h) ((fst h) hxA))))))))))) ;
-
-Thm coequalizer_univ_uniq :
-  (Forall (B : Class) ->
-    (Forall (DiagZ : Class) ->
-      (Forall (Umap : Class) ->
-        (Forall (Vmap : Class) ->
-          (Forall (y : Class) ->
-            (Forall (_ : (And (_ : (And (_ : (Forall (_ : (In y B)) ->
-                                               (In (DOPair (ValOf Umap y) (ValOf Vmap y)) DiagZ))) *
-                                     (Forall (_ : (In (DOPair (ValOf Umap y) (ValOf Vmap y)) DiagZ)) ->
-                                       (Id Class (ValOf Umap y) (ValOf Vmap y))))) *
-                           (In y B))) ->
-              (Id Class (ValOf Umap y) (ValOf Vmap y))))))))
-  := (fn (B : Class) =>
-       (fn (DiagZ : Class) =>
-         (fn (Umap : Class) =>
-           (fn (Vmap : Class) =>
-             (fn (y : Class) =>
-               (fn (h : (And (_ : (And (_ : (Forall (_ : (In y B)) ->
-                                              (In (DOPair (ValOf Umap y) (ValOf Vmap y)) DiagZ))) *
-                                    (Forall (_ : (In (DOPair (ValOf Umap y) (ValOf Vmap y)) DiagZ)) ->
-                                      (Id Class (ValOf Umap y) (ValOf Vmap y))))) *
-                          (In y B))) =>
-                 ((snd (fst h)) ((fst (fst h)) (snd h))))))))) ;
-
-Thm lt_topology_idem_step :
-  (Forall (Omega : Class) ->
-    (Forall (LeqOmega : Class) ->
-      (Forall (EqOmega : Class) ->
-        (Forall (Jop : Class) ->
-          (Forall (p : Class) ->
-            (Forall (_ : (And (_ : (And (_ : (Forall (_ : (In p Omega)) ->
-                                               (In (DOPair (ValOf Jop p) p) LeqOmega))) *
-                                     (Forall (_ : (In p Omega)) ->
-                                       (In (DOPair p (ValOf Jop (ValOf Jop p))) LeqOmega)))) *
-                           (Forall (_ : (And (_ : (In (DOPair (ValOf Jop p) p) LeqOmega)) *
-                                          (In (DOPair p (ValOf Jop (ValOf Jop p))) LeqOmega))) ->
-                             (In (DOPair (ValOf Jop (ValOf Jop p)) (ValOf Jop p)) EqOmega)))) ->
-              (Forall (_ : (In p Omega)) ->
-                (In (DOPair (ValOf Jop (ValOf Jop p)) (ValOf Jop p)) EqOmega))))))))
-  := (fn (Omega : Class) =>
-       (fn (LeqOmega : Class) =>
-         (fn (EqOmega : Class) =>
-           (fn (Jop : Class) =>
-             (fn (p : Class) =>
-               (fn (h : (And (_ : (And (_ : (Forall (_ : (In p Omega)) ->
-                                              (In (DOPair (ValOf Jop p) p) LeqOmega))) *
-                                    (Forall (_ : (In p Omega)) ->
-                                      (In (DOPair p (ValOf Jop (ValOf Jop p))) LeqOmega)))) *
-                          (Forall (_ : (And (_ : (In (DOPair (ValOf Jop p) p) LeqOmega)) *
-                                         (In (DOPair p (ValOf Jop (ValOf Jop p))) LeqOmega))) ->
-                            (In (DOPair (ValOf Jop (ValOf Jop p)) (ValOf Jop p)) EqOmega)))) =>
-                 (fn (hpOm : (In p Omega)) =>
-                   ((snd h)
-                     (pair (_. (In (DOPair p (ValOf Jop (ValOf Jop p))) LeqOmega))
-                       ((fst (fst h)) hpOm)
-                       ((snd (fst h)) hpOm)))))))))) ;
-
-Thm lt_topology_meet_step :
-  (Forall (Omega : Class) ->
-    (Forall (EqOmega : Class) ->
-      (Forall (Jop : Class) ->
-        (Forall (p : Class) ->
-          (Forall (q : Class) ->
-            (Forall (_ : (And (_ : (Forall (_ : (And (_ : (In p Omega)) * (In q Omega))) ->
-                                     (In
-                                       (DOPair (ValOf Jop (BinInter p q))
-                                         (BinInter (ValOf Jop p) (ValOf Jop q)))
-                                       EqOmega))) *
-                           (And (_ : (In p Omega)) * (In q Omega)))) ->
-              (In
-                (DOPair (ValOf Jop (BinInter p q)) (BinInter (ValOf Jop p) (ValOf Jop q)))
-                EqOmega)))))))
-  := (fn (Omega : Class) =>
-       (fn (EqOmega : Class) =>
-         (fn (Jop : Class) =>
-           (fn (p : Class) =>
-             (fn (q : Class) =>
-               (fn (h : (And (_ : (Forall (_ : (And (_ : (In p Omega)) * (In q Omega))) ->
-                                    (In
-                                      (DOPair (ValOf Jop (BinInter p q))
-                                        (BinInter (ValOf Jop p) (ValOf Jop q)))
-                                      EqOmega))) *
-                          (And (_ : (In p Omega)) * (In q Omega)))) =>
-                 ((fst h) (snd h)))))))) ;
-
-Thm topology_trans_step :
-  (Forall (CovU : Class) ->
-    (Forall (PullbackCov : Class) ->
-      (Forall (R : Class) ->
-        (Forall (S : Class) ->
-          (Forall (_ : (And (_ : (Forall (_ : (And (_ : (In R CovU)) *
-                                                (In (DOPair S R) PullbackCov))) ->
-                                   (In S CovU))) *
-                         (And (_ : (In R CovU)) * (In (DOPair S R) PullbackCov)))) ->
-            (In S CovU))))))
-  := (fn (CovU : Class) =>
-       (fn (PullbackCov : Class) =>
-         (fn (R : Class) =>
-           (fn (S : Class) =>
-             (fn (h : (And (_ : (Forall (_ : (And (_ : (In R CovU)) * (In (DOPair S R) PullbackCov))) ->
-                                  (In S CovU))) *
-                        (And (_ : (In R CovU)) * (In (DOPair S R) PullbackCov)))) =>
-               ((fst h) (snd h))))))) ;
-
-Thm sheaf_unique_gluing :
-  (Forall (MatchFam : Class) ->
-    (Forall (RestrictEq : Class) ->
-      (Forall (EqSecU : Class) ->
-        (Forall (GlueOp : Class) ->
-          (Forall (s : Class) ->
-            (Forall (t : Class) ->
-              (Forall (_ : (And (_ : (Forall (_ : (In s MatchFam)) ->
-                                       (In (DOPair (ValOf GlueOp s) s) RestrictEq))) *
-                             (Forall (_ : (In (DOPair (ValOf GlueOp s) s) RestrictEq)) ->
-                               (In (DOPair (ValOf GlueOp s) t) EqSecU)))) ->
-                (Forall (_ : (In s MatchFam)) -> (In (DOPair (ValOf GlueOp s) t) EqSecU)))))))))
-  := (fn (MatchFam : Class) =>
-       (fn (RestrictEq : Class) =>
-         (fn (EqSecU : Class) =>
-           (fn (GlueOp : Class) =>
-             (fn (s : Class) =>
-               (fn (t : Class) =>
-                 (fn (h : (And (_ : (Forall (_ : (In s MatchFam)) ->
-                                      (In (DOPair (ValOf GlueOp s) s) RestrictEq))) *
-                            (Forall (_ : (In (DOPair (ValOf GlueOp s) s) RestrictEq)) ->
-                              (In (DOPair (ValOf GlueOp s) t) EqSecU)))) =>
-                   (fn (hsMatch : (In s MatchFam)) => ((snd h) ((fst h) hsMatch)))))))))) ;
-
-Thm spectral_diff_sq_zero :
-  (Forall (PageEr : Class) ->
-    (Forall (DiffPair : Class) ->
-      (Forall (KerDr : Class) ->
-        (Forall (Dr : Class) ->
-          (Forall (x : Class) ->
-            (Forall (_ : (And (_ : (Forall (_ : (In x PageEr)) ->
-                                     (In (DOPair (ValOf Dr x) (ValOf Dr (ValOf Dr x))) DiffPair))) *
-                           (Forall (_ : (In (DOPair (ValOf Dr x) (ValOf Dr (ValOf Dr x))) DiffPair)) ->
-                             (In (ValOf Dr x) KerDr)))) ->
-              (Forall (_ : (In x PageEr)) -> (In (ValOf Dr x) KerDr))))))))
-  := (fn (PageEr : Class) =>
-       (fn (DiffPair : Class) =>
-         (fn (KerDr : Class) =>
-           (fn (Dr : Class) =>
-             (fn (x : Class) =>
-               (fn (h : (And (_ : (Forall (_ : (In x PageEr)) ->
-                                    (In (DOPair (ValOf Dr x) (ValOf Dr (ValOf Dr x))) DiffPair))) *
-                          (Forall (_ : (In (DOPair (ValOf Dr x) (ValOf Dr (ValOf Dr x))) DiffPair)) ->
-                            (In (ValOf Dr x) KerDr)))) =>
-                 (fn (hxPage : (In x PageEr)) => ((snd h) ((fst h) hxPage))))))))) ;
-
-Thm dinat_wedge_square :
-  (Forall (HomAB : Class) ->
-    (Forall (DinatPair : Class) ->
-      (Forall (EqTarget : Class) ->
-        (Forall (Pa : Class) ->
-          (Forall (Pb : Class) ->
-            (Forall (f : Class) ->
-              (Forall (_ : (And (_ : (Forall (_ : (In f HomAB)) ->
-                                       (In (DOPair (ValOf Pa f) (ValOf Pb f)) DinatPair))) *
-                             (Forall (_ : (In (DOPair (ValOf Pa f) (ValOf Pb f)) DinatPair)) ->
-                               (In (DOPair (ValOf Pa f) (ValOf Pb f)) EqTarget)))) ->
-                (Forall (_ : (In f HomAB)) -> (In (DOPair (ValOf Pa f) (ValOf Pb f)) EqTarget)))))))))
-  := (fn (HomAB : Class) =>
-       (fn (DinatPair : Class) =>
-         (fn (EqTarget : Class) =>
-           (fn (Pa : Class) =>
-             (fn (Pb : Class) =>
-               (fn (f : Class) =>
-                 (fn (h : (And (_ : (Forall (_ : (In f HomAB)) ->
-                                      (In (DOPair (ValOf Pa f) (ValOf Pb f)) DinatPair))) *
-                            (Forall (_ : (In (DOPair (ValOf Pa f) (ValOf Pb f)) DinatPair)) ->
-                              (In (DOPair (ValOf Pa f) (ValOf Pb f)) EqTarget)))) =>
-                   (fn (hfHom : (In f HomAB)) => ((snd h) ((fst h) hfHom)))))))))) ;
-
-Thm limit_ord_succ_closure_proj :
-  (Forall (kap : Class) ->
-    (Forall (b : Class) ->
-      (Forall (_ : (And (_ : (And (_ : (In EmptySet kap)) *
-                               (Forall (a : Class) ->
-                                 (Forall (_ : (In a kap)) -> (In (SuccOrd a) kap))))) *
-                     (In b kap))) ->
-        (And (_ : (In EmptySet kap)) * (In (SuccOrd b) kap)))))
-  := (fn (kap : Class) =>
-       (fn (b : Class) =>
-         (fn (h : (And (_ : (And (_ : (In EmptySet kap)) *
-                              (Forall (a : Class) ->
-                                (Forall (_ : (In a kap)) -> (In (SuccOrd a) kap))))) *
-                    (In b kap))) =>
-           (pair (_. (In (SuccOrd b) kap)) (fst (fst h)) ((snd (fst h)) b (snd h)))))) ;
-
-Thm univ_inter_on_limit_irrefl :
-  (Forall (Ucls : Class) ->
-    (Forall (kap : Class) ->
-      (Forall (a : Class) ->
-        (Forall (_ : (And (_ : (And (_ : (Forall (_ : (In a kap)) -> (In (SuccOrd a) Ucls))) *
-                                 (Forall (_ : (In (SuccOrd a) Ucls)) -> (In kap kap)))) *
-                       (And (_ : (Forall (_ : (In kap kap)) -> False)) * (In a kap)))) ->
-          False))))
-  := (fn (Ucls : Class) =>
-       (fn (kap : Class) =>
-         (fn (a : Class) =>
-           (fn (h : (And (_ : (And (_ : (Forall (_ : (In a kap)) -> (In (SuccOrd a) Ucls))) *
-                                (Forall (_ : (In (SuccOrd a) Ucls)) -> (In kap kap)))) *
-                      (And (_ : (Forall (_ : (In kap kap)) -> False)) * (In a kap)))) =>
-             ((fst (snd h)) ((snd (fst h)) ((fst (fst h)) (snd (snd h))))))))) ;
-
-Thm von_neumann_stage_sub_univ :
-  (Forall (Ucls : Class) ->
-    (Forall (Vstage : Class) ->
-      (Forall (kap : Class) ->
-        (Forall (a : Class) ->
-          (Forall (x : Class) ->
-            (Forall (_ : (And (_ : (And (_ : (Forall (_ : (In a kap)) -> (In (ValOf Vstage a) Ucls))) *
-                                     (Forall (_ : (In (ValOf Vstage a) Ucls)) ->
-                                       (Forall (_ : (In x (ValOf Vstage a))) -> (In x Ucls))))) *
-                           (And (_ : (In a kap)) * (In x (ValOf Vstage a))))) ->
-              (In x Ucls)))))))
-  := (fn (Ucls : Class) =>
-       (fn (Vstage : Class) =>
-         (fn (kap : Class) =>
-           (fn (a : Class) =>
-             (fn (x : Class) =>
-               (fn (h : (And (_ : (And (_ : (Forall (_ : (In a kap)) -> (In (ValOf Vstage a) Ucls))) *
-                                    (Forall (_ : (In (ValOf Vstage a) Ucls)) ->
-                                      (Forall (_ : (In x (ValOf Vstage a))) -> (In x Ucls))))) *
-                          (And (_ : (In a kap)) * (In x (ValOf Vstage a))))) =>
-                 ((snd (fst h)) ((fst (fst h)) (fst (snd h))) (snd (snd h))))))))) ;
-
-Thm univ_sub_von_neumann_stage_rank :
-  (Forall (Ucls : Class) ->
-    (Forall (Vstage : Class) ->
-      (Forall (RankOp : Class) ->
-        (Forall (kap : Class) ->
-          (Forall (x : Class) ->
-            (Forall (_ : (And (_ : (And (_ : (Forall (_ : (In x Ucls)) ->
-                                               (In (SuccOrd (ValOf RankOp x)) kap))) *
-                                     (Forall (_ : (In x Ucls)) ->
-                                       (In x (ValOf Vstage (SuccOrd (ValOf RankOp x))))))) *
-                           (Forall (_ : (And (_ : (In (SuccOrd (ValOf RankOp x)) kap)) *
-                                          (In x (ValOf Vstage (SuccOrd (ValOf RankOp x)))))) ->
-                             (In x (ValOf Vstage kap))))) ->
-              (Forall (_ : (In x Ucls)) -> (In x (ValOf Vstage kap)))))))))
-  := (fn (Ucls : Class) =>
-       (fn (Vstage : Class) =>
-         (fn (RankOp : Class) =>
-           (fn (kap : Class) =>
-             (fn (x : Class) =>
-               (fn (h : (And (_ : (And (_ : (Forall (_ : (In x Ucls)) ->
-                                              (In (SuccOrd (ValOf RankOp x)) kap))) *
-                                    (Forall (_ : (In x Ucls)) ->
-                                      (In x (ValOf Vstage (SuccOrd (ValOf RankOp x))))))) *
-                          (Forall (_ : (And (_ : (In (SuccOrd (ValOf RankOp x)) kap)) *
-                                         (In x (ValOf Vstage (SuccOrd (ValOf RankOp x)))))) ->
-                            (In x (ValOf Vstage kap))))) =>
-                 (fn (hxU : (In x Ucls)) =>
-                   ((snd h)
-                     (pair (_. (In x (ValOf Vstage (SuccOrd (ValOf RankOp x))))) ((fst (fst h)) hxU)
-                       ((snd (fst h)) hxU)))))))))) ;

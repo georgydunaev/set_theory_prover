@@ -244,11 +244,11 @@ class TestTrueVsFalseMKStatements(unittest.TestCase):
 
     def test_11_intersection_distributivity_over_union_compiles(self):
         """Theorem (Ticket 692): intersection distributes over union at
-        the membership level — (z in (A u B) /\\ z in C) -> ((z in A /\\ z in C)
-        \\/ (z in B /\\ z in C)) and its converse — via the `compr` membership
-        interface (binary union unfolds to `{ v | v in A \\/ v in B }`), with
-        `heredity` discharging `Set(z)` in the converse direction, exactly as
-        `examples/true_and_false_mk_guide.mktd3` Part II, Theorems 8 and 9."""
+        the membership level, (z in (A u B) /\\ z in C) -> ((z in A /\\ z in C)
+        \\/ (z in B /\\ z in C)) and its converse. Membership in A u B is by
+        definition the disjunction, so `unfold` and `fold` pass between them, as
+        in `examples/true_and_false_mk_guide.mktd3` Part II, Theorems 8 and 9
+        (a proof through `compr` passes this compiler but not the MKTD3 kernel, #8508)."""
         src = """
         theory NBGT;
         theorem thm_inter_distrib_union : forall z:Class. forall A:Class. forall B:Class. forall C:Class.
@@ -258,7 +258,7 @@ class TestTrueVsFalseMKStatements(unittest.TestCase):
               Lam (B:Class) =>
                 Lam (C:Class) =>
                   fn (h : z in (A u B) /\\ z in C) =>
-                    case (snd((fst(compr(x. x in A \\/ x in B, z)) fst(h)))) of
+                    case unfold(fst(h), z in A \\/ z in B) of
                       inl hA => inl(pair(hA, snd(h)), (z in B) /\\ z in C)
                     | inr hB => inr(pair(hB, snd(h)), (z in A) /\\ z in C);
         theorem thm_inter_distrib_union_reverse : forall z:Class. forall A:Class. forall B:Class. forall C:Class.
@@ -269,14 +269,8 @@ class TestTrueVsFalseMKStatements(unittest.TestCase):
                 Lam (C:Class) =>
                   fn (h : (z in A /\\ z in C) \\/ (z in B /\\ z in C)) =>
                     case h of
-                      inl hAC =>
-                        pair(snd(compr(x. x in A \\/ x in B, z))
-                               pair(heredity(z, A) fst(hAC), inl(fst(hAC), z in B)),
-                             snd(hAC))
-                    | inr hBC =>
-                        pair(snd(compr(x. x in A \\/ x in B, z))
-                               pair(heredity(z, B) fst(hBC), inr(fst(hBC), z in A)),
-                             snd(hBC));
+                      inl hAC => pair(fold(inl(fst(hAC), z in B), z in (A u B)), snd(hAC))
+                    | inr hBC => pair(fold(inr(fst(hBC), z in A), z in (A u B)), snd(hBC));
         """
         ok, out = compile_surface_in_polyml(src)
         self.assertTrue(ok, f"Expected intersection distributivity theorems to compile, got:\n{out}")
@@ -287,9 +281,8 @@ class TestTrueVsFalseMKStatements(unittest.TestCase):
         rejected. The `compr` sandwich only yields the DISJUNCTION
         `z in A \\/ z in B` together with `Set(z)`; a bogus proof term that
         (dishonestly) hands the disjunction itself to the A-comprehension is
-        deterministically rejected by the kernel typechecker — mirroring
-        `examples/true_and_false_mk_guide.mktd3` Part II, Theorems 8-9 where the
-        honest route goes through `case` (disjunction elimination)."""
+        rejected by the type checker; the honest route goes through `case`
+        (disjunction elimination)."""
         src = """
         theory NBGT;
         theorem false_union_left_elim : forall A:Class. forall B:Class. forall z:Class.

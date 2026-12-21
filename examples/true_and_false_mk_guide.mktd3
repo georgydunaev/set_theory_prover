@@ -151,40 +151,25 @@ theorem thm_inter_assoc_reverse (z A B C : Class) (h : z in A /\ (z in B /\ z in
 
 (* Theorem 8: Intersection Distributes Over Union (forward direction).       *)
 (*   (z in (A u B) /\ z in C) -> ((z in A /\ z in C) \/ (z in B /\ z in C))   *)
-(* The kernel constructor `compr` IS the membership interface for binary     *)
-(* union: `unfoldTerm (CBinUnion (a, b))` = `{ v | v in a \/ v in b }`, so    *)
-(* `fst(compr(x. x in A \/ x in B, z)) fst(h)` turns the hypothesis           *)
-(* `z in (A u B)` into `Set(z) /\ (z in A \/ z in B)`; `case` then routes     *)
-(* the disjunct into the matching distributive component, conserved C.       *)
+(* Membership in a binary union is, by definition, the disjunction of the    *)
+(* two memberships: `unfold` turns `z in (A u B)` into `z in A \/ z in B`,   *)
+(* and `case` routes each disjunct into its distributive component.          *)
 theorem thm_inter_distrib_union (z A B C : Class) (h : z in (A u B) /\ z in C) :
   (z in A /\ z in C) \/ (z in B /\ z in C) =
-  case (snd((fst(compr(x. x in A \/ x in B, z)) fst(h)))) of
+  case unfold(fst(h), z in A \/ z in B) of
     inl hA => inl(pair(hA, snd(h)), (z in B) /\ z in C)
   | inr hB => inr(pair(hB, snd(h)), (z in A) /\ z in C);
 
 (* Theorem 9: Intersection Distributes Over Union (converse direction).      *)
 (*   ((z in A /\ z in C) \/ (z in B /\ z in C)) -> (z in (A u B) /\ z in C)   *)
-(* WHY `heredity` IS NEEDED HERE (and only in this direction): to build the  *)
-(* membership `z in (A u B)` via `snd(compr(x. x in A \/ x in B, z))` the    *)
-(* kernel demands the FIRST component `Set(z)`; in the forward direction     *)
-(* (Theorem 8) `Set(z)` is a by-product of the comprehension sandwich, but   *)
-(* in the converse it must be DERIVED. The kernel axiom `heredity(x, y)` is  *)
-(* exactly the NBG elementhood restriction (every element of a class is a    *)
-(* set: `x in y -> Set(x)`), so `heredity(z, A) fst(hAC)` discharges         *)
-(* `Set(z)` from `z in A`. No SetSort packing of A, B, C is involved:        *)
-(* A, B, C remain arbitrary CLASSES throughout, conforming to the            *)
-(* comprehension-based (not Kuratowski-nested) construction.                 *)
+(* `fold` is the converse of `unfold`: a disjunction of memberships is       *)
+(* membership in the union. No `Set(z)` is needed, since the definition of   *)
+(* the union is not a comprehension over sets.                               *)
 theorem thm_inter_distrib_union_reverse (z A B C : Class)
     (h : (z in A /\ z in C) \/ (z in B /\ z in C)) : z in (A u B) /\ z in C =
   case h of
-    inl hAC =>
-      pair(snd(compr(x. x in A \/ x in B, z))
-             pair(heredity(z, A) fst(hAC), inl(fst(hAC), z in B)),
-           snd(hAC))
-  | inr hBC =>
-      pair(snd(compr(x. x in A \/ x in B, z))
-             pair(heredity(z, B) fst(hBC), inr(fst(hBC), z in A)),
-           snd(hBC));
+    inl hAC => pair(fold(inl(fst(hAC), z in B), z in (A u B)), snd(hAC))
+  | inr hBC => pair(fold(inr(fst(hBC), z in A), z in (A u B)), snd(hBC));
 
 (* Theorem 10: Stage II/III MKTD3 Impredicative Comprehension *)
 theory MKTD3;
