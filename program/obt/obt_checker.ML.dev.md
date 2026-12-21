@@ -72,7 +72,9 @@ A section of a `Type` block may be missing, empty or repeated, except Formation,
 - An abbreviation (decision `mktd3/no-repetition`): `abbrevFm` a formula (its body has type `prop`),
   `abbrevType` a type, `abbrevTerm` an element of its stated type, which is neither a proposition nor
   `type`. Each is a symbol with a typing rule and an equation `(name params) =COMP= body`, so the checker
-  sees through it as through every definition; the output says `definition`. `abbrevPrf` is a schema with
+  sees through it as through every definition; the output says `definition`. Its name is new and its body is checked
+  before the name is declared: with `abbrevFm L := (Forall (h : L) -> F)`, or with two equations for one name, every
+  `F` would have a proof (`tests/test_obt.py`, `test_a_definition_assumes_nothing`). `abbrevPrf` is a schema with
   its statement, proved once (`theorem`); without parameters it is a theorem, cited by its name.
 - The rules are assumptions. The checker does not show that they are consistent, complete, or true in
   MKTD3 or another system; the output says `rule` for what is assumed and `theorem` for what is proved.

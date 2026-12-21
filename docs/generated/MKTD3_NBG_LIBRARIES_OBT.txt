@@ -2,7 +2,7 @@ GENERATED FILE - DO NOT EDIT BY HAND. Generator: tools/mktd3_library_to_obt.py
 The proofs of program/mktd3/nbg/nbg_*.ML, checked without the MKTD3 kernel by program/obt/obt_checker.ML from the rules in
 program/mktd3/theories/mktd3_types.obt and the definitions and axioms of the library.
 
-Not written as a theory file (67)
+Not written as a theory file (36)
 
   proofSingletonChoiceEq: NBGCompiler finds no formula for it
   proofChoiceFromNonEmptyClass: elaboration: no elaboration rule for global_choice(x. (x in A))
@@ -23,37 +23,6 @@ Not written as a theory file (67)
   proofBuraliFortiProperClass: Unknown constant: pst_ordinal_trichotomy
   proofTransfiniteInductionSchema: Unbound identifier: P
   proofTransfiniteRecUniqueness: Unknown constant: pst_transfinite_recursion
-  proofOrdAddZeroRight: Unbound identifier: OrdAdd
-  proofOrdAddZeroLeft: Unbound identifier: OrdAdd
-  proofOrdAddSuccRight: Unbound identifier: OrdAdd
-  proofOrdAddLimitRight: Unbound identifier: OrdAdd
-  proofOrdAddIsOrdinal: Unbound identifier: OrdAdd
-  proofOrdAddAssociative: Unbound identifier: OrdAdd
-  proofOrdAddStrictMonotoneRight: Unbound identifier: OrdAdd
-  proofOrdAddWeakMonotoneLeft: Unbound identifier: OrdAdd
-  proofOrdAddNonCommutative: Unbound identifier: OrdAdd
-  proofOrdMulZeroRight: Unbound identifier: OrdMul
-  proofOrdMulZeroLeft: Unbound identifier: OrdMul
-  proofOrdMulOneRight: Unbound identifier: OrdMul
-  proofOrdMulOneLeft: Unbound identifier: OrdMul
-  proofOrdMulSuccRight: Unbound identifier: OrdMul
-  proofOrdMulLimitRight: Unbound identifier: OrdMul
-  proofOrdMulIsOrdinal: Unbound identifier: OrdMul
-  proofOrdMulAssociative: Unbound identifier: OrdMul
-  proofOrdMulLeftDistributive: Unbound identifier: OrdMul
-  proofOrdMulDistributiveLeft: Unbound identifier: OrdMul
-  proofOrdMulRightNonDistributive: Unbound identifier: OrdMul
-  proofOrdMulStrictMonotoneRight: Unbound identifier: OrdMul
-  proofOrdExpZeroRight: Unbound identifier: OrdExp
-  proofOrdExpSuccRight: Unbound identifier: OrdExp
-  proofOrdExpLimitRight: Unbound identifier: OrdExp
-  proofOrdExpIsOrdinal: Unbound identifier: OrdExp
-  proofOrdExpAddExponent: Unbound identifier: OrdExp
-  proofOrdExpMulExponent: Unbound identifier: OrdExp
-  proofOrdExpNormal: Unbound identifier: OrdExp
-  proofNormalFunctionMonotone: Unknown constant: pst_normal_function_monotone
-  proofNormalFunctionFixedPoint: Unknown constant: pst_normal_function_fixed_point
-  proofOrdExpStrictMonotoneRight: Unbound identifier: OrdExp
   proofSingletonElimEq: Type mismatch:\n Expected: ((In u) (Kappa (fn (v : Class) => (Id Class v x))))\n Actual: ((In u) (Singleton x))
   proofInterIdemp: Type mismatch:\n Expected: ((In x) (Kappa (fn (_u : Class) => (Sigma (_ : ((In _u) A)) * ((In _u) A)))))\n Actual: ((In x) ((BinInter A) A))
   proofUnionIdemp: Type mismatch:\n Expected: ((In x) (Kappa (fn (_u : Class) => (Pi (C : Prop) -> (Pi (_ : (Pi (_ : ((In _u) A)) -> C)) -> (Pi (_ : (Pi (_ : ((In _u) A)) -> C)) -> C))))))\n Actual: ((In x) ((BinUnion A
@@ -72,17 +41,13 @@ Not written as a theory file (67)
   proofInterUnionAbsorb: Type mismatch:\n Expected: ((In x) (Kappa (fn (_u : Class) => (Sigma (_ : ((In _u) A)) * ((In _u) ((BinUnion A) B))))))\n Actual: ((In x) ((BinInter A) ((BinUnion A) B)))
   proofUnionInterAbsorb: Type mismatch:\n Expected: ((In x) (Kappa (fn (_u : Class) => (Pi (C : Prop) -> (Pi (_ : (Pi (_ : ((In _u) A)) -> C)) -> (Pi (_ : (Pi (_ : ((In _u) ((BinInter A) B))) -> C)) -> C))))))\n Actual: ((In 
 
-Written, not accepted (4)
+Written, not accepted (0)
 
-  theorem proofIdMapIsClassBij: gave up after 100000 steps
-  theorem proofCanonProjIsClassMap: gave up after 100000 steps
-  theorem proofCanonProjIsClassSurj: gave up after 100000 steps
-  theorem proofInducedMapFactorizationElim: gave up after 100000 steps
 
 Abbreviations, accepted (0)
 
 
-Proved (150)
+Proved (154)
 
   proofRussellClassNotSet
   proofEmptyClassNoElements
@@ -112,6 +77,7 @@ Proved (150)
   proofIdMapTotal
   proofIdMapSurjective
   proofIdMapIsClassMap
+  proofIdMapIsClassBij
   proofMapApplyEq
   proofCompRelBetween
   proofCompSingleValued
@@ -197,6 +163,8 @@ Proved (150)
   proofCanonProjSingleValued
   proofCanonProjTotal
   proofCanonProjRelBetween
+  proofCanonProjIsClassMap
+  proofCanonProjIsClassSurj
   proofInducedMapPairIntro
   proofInducedMapPairElim
   proofInducedMapRelBetween
@@ -204,6 +172,7 @@ Proved (150)
   proofInducedMapTotal
   proofInducedMapIsClassMap
   proofInducedMapFactorizationIntro
+  proofInducedMapFactorizationElim
   proofNoSelfMembership
   proofNoTwoCycle
   proofUniversalClassNotSet

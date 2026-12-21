@@ -649,7 +649,7 @@ struct
               val subject = Sym (name, List.map (fn { name = p, params, ... } : Premise =>
                 (List.map #1 params, Meta (p, List.map (Var o #1) params))) premises)
               val prop = Sym ("prop", [])
-              fun add (th : Theory) =
+              fun add (th as { typings, equations, theorems, ... } : Theory) =
                 let
                   val ctx = declarePremises th premises
                   fun isProposition a = (check th ctx (rigid a) prop; true) handle ObtError _ => false
@@ -663,6 +663,12 @@ struct
                            else if same a isType then raise ObtError ("the body of " ^ name ^ " is a type: abbrevType")
                            else a)
                       | _ => raise ObtError (word ^ " " ^ name ^ ": a type is stated for abbrevTerm and abbrevPrf only")
+                  (* [WHY] A definition adds nothing to the theory only when its name is new and its body does not use
+                     it: with abbrevFm L := (Forall (h : L) -> F), or with a second equation for a name, every
+                     F has a proof. So the body is checked before the name is declared. *)
+                  val _ = if List.exists (fn r => about r = name) (typings @ equations) orelse List.exists (fn (n, _) => n = name) theorems
+                          then raise ObtError (name ^ " is already declared") else ()
+                  val _ = check th ctx (rigid body) (rigid resultType)
                   val typing = { premises = premises, subject = subject, other = NONE, ty = resultType }
                   val th' = declareSymbolRule typing th
                   val _ = memory := []

@@ -205,6 +205,20 @@ class TestAbbreviations(unittest.TestCase):
         self.assertIn("expected prop", verdicts["bad_fm"][1])
         self.assertEqual(rc, 1)
 
+    def test_a_definition_assumes_nothing(self):
+        """No name is defined by itself or twice: otherwise every formula F has a proof, with no rule assumed for it."""
+        rules = ABBREVIATIONS[:ABBREVIATIONS.index("abbrevFm self_in")] + "Const F F : prop ; End ;\n"
+        liar = ("Thm nope : (Forall (h : L) -> F) := (fn (h : L) => (h h)) ;\nThm bad : F := (nope nope) ;\n")
+        for text, first in ((f"abbrevFm L := (Forall (h : L) -> F) ;\n{liar}", "no rule gives a type to L"),
+                            (f"Const L L : prop ; End ;\nabbrevFm L := (Forall (h : L) -> F) ;\n{liar}", "L is already declared"),
+                            ("abbrevPrf a (x : Class) : F := (a x) ;\n", "a"),
+                            ("Thm b : F := b ;\n", "b")):
+            rc, blocks = check(rules + text)
+            problems = [b["problem"] for b in blocks if b["problem"]]
+            self.assertEqual(rc, 1, text)
+            self.assertIn(first, problems[0])
+            self.assertFalse([b for b in blocks if b["kind"] == "theorem" and not b["problem"]], text)
+
 
 RUSSELL = """
 Type Prop Formation Prop : type ; False : Prop ; Elimination (P : Prop) |- P : type ; End ;

@@ -246,6 +246,13 @@ BASE = ('Type Nat Formation Nat : type ; Introduction 0 : Nat ; (n : Nat) |- (su
         'Type Bool Formation Bool : type ; Introduction true : Bool ; false : Bool ; End ; '
         'Type Id (A : type) Formation (x : A) (y : A) |- (Id A x y) : type ; Introduction (x : A) |- (refl x) : (Id A x x) ; End ; ')
 CHECK_ERRORS = [
+    # a definition with its own name in the body, or of a name that has a rule or a proof already
+    'abbrevTerm n : Nat := (succ n) ;',
+    'abbrevTerm f (x : Nat) : Nat := (succ (f x)) ;',
+    'abbrevType T := (Pi (x : T) -> Nat) ;',
+    'abbrevTerm k : Nat := 0 ; abbrevTerm k : Nat := (succ 0) ;',
+    'Const c (x : Nat) |- (c x) : Nat ; End ; abbrevTerm c (x : Nat) : Nat := 0 ;',
+    'Thm a : Nat := 0 ; abbrevTerm a : Nat := 0 ;',
     'Type T Introduction t : T ; End ;',
     'Thm a : Nat := true ;',
     'Thm a : Nat := x ;',
