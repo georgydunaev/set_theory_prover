@@ -17,7 +17,7 @@ large Poly/ML jobs at once (4 GiB container limit).
 | MKTD3 library, `.mktd3` programs and bridge | `poly -q --maxheap 1500 --use program/bridge/assistant.ML </dev/null` |
 | Test NBGT | `python3 tests/test_nbgt_kernel.py` |
 | Test BASE | `python3 tests/test_base_kernel.py` |
-| Regenerate the website (`../obeliskproofassistant.github.io/`: `ZFCT/`, `NBGT/`, `MKTD1/`, `MKTD2/`, `MKTD3/`, `BASE/`, `ROCQ/`, `LEAN/`, `HoTT/`, `AnTT/` pages, `generated/` data) | `bash tools/export_site.sh [--heap STATE]`: runs `program/<system>/site/export_<SYSTEM>.ML` for every system in a process of its own with its own time limit, in parallel where the container has 8 GiB or more (below that one at a time), then publishes their pages in a fixed order, checks the links and certifies the reports. A system that fails does not stop the others (exit status 3). Do not edit sources while it runs. |
+| Regenerate the website (`../obeliskproofassistant.github.io/`: `ZFCT/`, `NBGT/`, `MKTD1/`, `MKTD2/`, `MKTD3/`, `BASE/`, `ROCQ/`, `LEAN/`, `HoTT/`, `AnTT/` pages, `generated/` data) | `bash tools/export_site.sh [--saved-heap] [--changed]`: runs `program/<system>/site/export_<SYSTEM>.ML` for every system in a process of its own with its own time limit, in parallel where the container has 8 GiB or more (below that one at a time), then publishes their pages in a fixed order, checks the links and certifies the reports. A system that fails does not stop the others (exit status 3). With `--changed`, a system whose inputs and published pages are as after its last render is skipped (`tools/render_inputs.py`). Do not edit sources while it runs. |
 | Regenerate the pages of one system (development; no certificate) | `bash tools/export_site.sh --only ZFCT\|NBGT\|MKTD1\|MKTD2\|MKTD3\|BASE\|ROCQ\|LEAN\|HoTT\|AnTT` (several: `--only "ROCQ LEAN"`) (each `program/<system>/site/MKTDn_html_generator.ML` also runs alone with `poly -q --use`) |
 | Test and regenerate without waiting: gate + export + checks in clones under `/botworkspace/testing/` reset to the latest `gitlab/main`, then commit and push the generated files | `bash tools/regen_site_detached.sh [--full]`; result: `bash tools/regen_site_detached.sh --status`; progress page `/botworkspace/testing/progress.html` (bars, steps, log; refreshes every 5 s); wait: `bash tools/regen_site_detached.sh --wait` (in the background; one waiter in total, on the newest run: runs are sequential). Order: the light systems (ZFCT, NBGT, ROCQ, LEAN) exported and published, then the export of all systems, checks, publish, then the gate (final status PASS or `PUBLISHED …, gate FAIL`). Each launch also starts the PDF lane `tools/publish_pdfs_detached.sh [--force]` (models and book rebuilt when their sources changed, pushed to the site in minutes; `testing/progress_pdf.html`) |
 | Regenerate the evidence register (docs/generated/EVIDENCE_REGISTER.txt, #8125) | `python3 tools/evidence_register.py` (`--check` in the gate) |
@@ -44,6 +44,17 @@ where the memory limit is at least 8 GiB, so a test writes to temporary director
 no measure of speed: at least 100 s, or other work on the machine makes the test fail. `polyc` links with a C compiler (#8190):
 `test_sml_modules.py` and one test of `test_obelisk_cli.py` need `gcc`, which
 `mybot/host_tasks/46-install-gcc-for-polyc-in-worker.sh` installs from the host.
+
+**What runs again** (operator, 2026-12-21). The fast run does again only what a change can affect:
+- *Pages.* The inputs of a system are all tracked files except the folders that `tools/render_inputs.py`
+  excludes for it. Each render records the files it opens (`program/site/record_reads.ML`); when one of
+  them is excluded, the system is rendered every time and the run says so: correct the exclusion then.
+  A Python helper of the generators is not recorded: a new file it reads must not be an excluded one.
+- *Gate.* The steps on the bytecode compiler, the ODL checker and the exporter are not repeated while the files of
+  their last PASS are unchanged (`tools/step_memory.py`). The kernels, the theorems, the assumption
+  tables and all other steps run every time.
+- *Everything.* `--full` skips nothing. The first run of a day leaves a sleeper that starts one at 02:00.
+The memory is in `build/render/` and `build/gate-steps/` of each clone; deleting it is always safe.
 
 **Detached run and gate** (by AGENTS.md section 2 and principle 6). `tools/regen_site_detached.sh`
 (`--full` when a library file under `program/mktd1/library/` changed) works only in

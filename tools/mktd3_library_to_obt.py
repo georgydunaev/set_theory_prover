@@ -81,6 +81,7 @@ def main():
     report = os.path.join(REPO, "docs", "generated", name + "_OBT.txt")
     os.makedirs(os.path.dirname(target), exist_ok=True)
     rc, out, err = cli.run_polyml(f"""
+    PolyML.use {program("site/record_reads.ML")};
     {cli.build_nbg_load_preamble()}
     PolyML.use {program("mktd3/theories/term_to_obt.ML")};
     PolyML.use {program("mktd3/theories/nbg_to_obt.ML")};

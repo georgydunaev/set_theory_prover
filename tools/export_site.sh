@@ -6,6 +6,8 @@
 #   bash tools/export_site.sh                 # MKTD1 loads the kernel and library from source
 #   bash tools/export_site.sh --saved-heap    # MKTD1 starts from the heap of tools/heap_debug.sh, saved first when stale
 #   bash tools/export_site.sh --only "ROCQ LEAN"   # the named systems, no certificate
+#   bash tools/export_site.sh --changed       # without the systems whose inputs and published pages are as after
+#                                             # their last render (tools/render_inputs.py)
 #
 # Output: OBELISK_GEN_DIR (default ../obeliskproofassistant.github.io/generated) for the data
 # files; the pages of each system go to ZFCT/, NBGT/, MKTD1/, MKTD2/, MKTD3/, BASE/, ROCQ/, LEAN/, HoTT/, AnTT/ next to it (tools/publish_pages.py).
@@ -30,11 +32,13 @@ declare -A MAXHEAP=([NBGT]=500 [BASE]=1500 [MKTD1]=3300 [MKTD3]=1500 [MKTD2]=150
 declare -A LIMIT=([NBGT]=300 [BASE]=300 [MKTD1]=1500 [MKTD3]=600 [MKTD2]=600 [ZFCT]=300 [ROCQ]=300 [LEAN]=300 [HoTT]=300 [AnTT]=300)
 SAVED_HEAP=""
 ONLY=""
+CHANGED=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --saved-heap) SAVED_HEAP=1; shift ;;
+    --changed) CHANGED=1; shift ;;
     --only) ONLY="$2"; shift 2 ;;
-    *) sed -n 2,13p "$0"; exit 2 ;;
+    *) sed -n 2,15p "$0"; exit 2 ;;
   esac
 done
 read -ra ONLY <<< "${ONLY}"
@@ -83,12 +87,15 @@ render() {
       echo "[${system}] the library heap is missing after its save"; echo 1 > "${STAGES}/${system}.exit"; return
     fi
     # [WHY] heap_debug.sh: the generators' own `use "mktd1/main/newchecker.ML"` becomes a no-op
+    cat "${heap}.reads" >> "${STAGES}/${system}.reads" 2>/dev/null || true
     load=(--eval "val () = PolyML.SaveState.loadState \"${heap}\";"
           --eval 'fun use f = if f = "mktd1/main/newchecker.ML" then () else PolyML.use f;')
+  else
+    load=(--use site/record_reads.ML)
   fi
   mkdir "${STAGES}/${system}"
   # [WHY] --foreground: the process stays in the group that the caller's own timeout or --cancel stops
-  (cd "${P}" && OBELISK_PRINT_DEPTH=0 OBELISK_STAGE_DIR="${STAGES}/${system}" timeout --foreground -k 10 "${LIMIT[${system}]}" \
+  (cd "${P}" && OBELISK_PRINT_DEPTH=0 OBELISK_STAGE_DIR="${STAGES}/${system}" OBELISK_READS="${STAGES}/${system}.reads" timeout --foreground -k 10 "${LIMIT[${system}]}" \
      poly -q --maxheap "${MAXHEAP[${system}]}" </dev/null "${load[@]}" \
      --eval "val () = (PolyML.print_depth 0; use \"${system,,}/site/export_${system}.ML\"; OS.Process.exit OS.Process.success)
                handle e => (print (\"${system,,}/site/export_${system}.ML failed: \" ^ exnMessage e ^ \"\\n\");
@@ -138,8 +145,12 @@ publish() {
   elif ! (cd "${P}" && python3 ../tools/publish_pages.py "$1" "${STAGES}/$1" "${GEN}"); then
     trap 'rm -f "${START}"' EXIT   # the stage is kept; the message above says how to retry
     FAILED+=("$1")
-  elif [ -n "${OBELISK_ON_PUBLISHED:-}" ]; then
-    ${OBELISK_ON_PUBLISHED} "$1" || echo "export_site: ${OBELISK_ON_PUBLISHED} $1 failed" >&2
+  else
+    if [ -n "${OBELISK_ON_PUBLISHED:-}" ]; then
+      ${OBELISK_ON_PUBLISHED} "$1" || echo "export_site: ${OBELISK_ON_PUBLISHED} $1 failed" >&2
+    fi
+    # [WHY] A system that cannot be remembered is rendered next time; its pages are published all the same.
+    [ -n "${ONLY[*]}" ] || python3 "${REPO}/tools/render_inputs.py" record "$1" "${GEN}" "${STAGES}/$1.reads" || true
   fi
 }
 
@@ -157,6 +168,18 @@ fi
 rm -f "${CERT}"
 (cd "${P}" && python3 ../tools/kernel_pass.py export-start "${START}")
 
+# [WHY] MKTD2 and MKTD3 count the entry addresses of MKTD1's published report among their inputs, so when MKTD1
+# moves an entry in this run, they are rendered in the next one.
+if [ -n "${CHANGED}" ]; then
+  WANTED=()
+  for system in "${SYSTEMS[@]}"; do
+    if python3 "${REPO}/tools/render_inputs.py" current "${system}" "${GEN}"; then
+      echo "[${system}] unchanged since its last render: skipped"
+      [ "${system}" != MKTD1 ] || python3 "${REPO}/tools/render_inputs.py" stamp "${GEN}"
+    else WANTED+=("${system}"); fi
+  done
+  SYSTEMS=("${WANTED[@]}")
+fi
 export_all "${SYSTEMS[@]}"
 if [ ${#FAILED[@]} -gt 0 ]; then
   echo "export_site: FAILED systems: ${FAILED[*]}; the others are published, no certificate" >&2

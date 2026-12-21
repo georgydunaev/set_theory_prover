@@ -19,7 +19,8 @@
 # The worker, detached (order since 2026-12-05: publish first, test afterwards):
 #   1. waits for its turn (one run at a time; see POLY_LOCK below for memory);
 #   2. resets each clone to the newest gitlab/main;
-#   3. runs tools/export_site.sh (program/<system>/site/export_<SYSTEM>.ML), which commits and pushes the pages
+#   3. runs tools/export_site.sh for the systems whose inputs changed (all with --full; tools/render_inputs.py;
+#      program/<system>/site/export_<SYSTEM>.ML), which commits and pushes the pages
 #      of each system as soon as they are rendered (publish_system), and program/site/export_certificates_and_bundles.ML;
 #   4. runs tools/check_references.py and the site's link checker (a failure is reported);
 #   5. commits the remaining generated outputs (site generated/, foundations generated/) as "Regenerate
@@ -29,6 +30,7 @@
 #      after a PASS it publishes generated/KERNEL_PASS.json in a second commit (step 3 ran with
 #      the kernel gate bypassed when no pass for HEAD existed yet)
 #      and ends with "PASS" or "PUBLISHED ..., gate FAIL: <steps>" (fix at once).
+# The first run of a day leaves a sleeper that starts one --full run at 02:00 (tonight, below).
 # Each launch also starts tools/publish_pdfs_detached.sh (the PDF lane: model articles and the
 # book, published within minutes; page testing/progress_pdf.html), and so does step 5, for the PDFs of the outlines.
 # Nothing in /botworkspace/<repo> is read or locked, so editing and committing go on meanwhile.
@@ -160,6 +162,7 @@ cd "${T}" || exit 1   # [WHY] --cancel finds this run's processes by their worki
 status() { echo "$*" > "${RUN}/status.txt"; echo "[$(date +%H:%M:%S)] $*"; }
 finish() {
   status "$1"
+  [ "${MODE}" = "--full" ] || tonight
   echo "$(date -Is) ${SHORT} ${MODE} $1 ${RUN}" >> "${RUNS}/history.log"
   [ -n "${PROGRESS_PID:-}" ] && kill "${PROGRESS_PID}" 2>/dev/null
   python3 "${RUN}/run_progress.py" "${RUN}" >/dev/null 2>&1
@@ -173,6 +176,16 @@ if [ -f "${RUN}/run_progress.py" ]; then
     done ) &
   PROGRESS_PID=$!
 fi
+# tonight: one --full run at 02:00, started by a sleeper that the first run of a day leaves behind.
+# [WHY] (operator, 2026-12-21) the fast runs skip what has not changed; once a night everything is rendered and
+# checked from nothing. The container has no cron; after a restart the next run leaves a new sleeper.
+tonight() {
+  local wait_s=$(( $(date -d "tomorrow 02:00" +%s) - $(date +%s) ))
+  [ "$(date +%H)" -ge 2 ] || wait_s=$(( $(date -d "today 02:00" +%s) - $(date +%s) ))
+  # flock -n: a second sleeper ends at once. It must not keep the locks of this run (7, 8).
+  setsid nohup flock -n -o "${RUNS}/nightly.lock" bash -c "sleep ${wait_s}
+    bash '${WS}/set_theory_prover/tools/regen_site_detached.sh' --full" 7>&- 8>&- </dev/null >/dev/null 2>&1 &
+}
 git_() { git -c commit.gpgsign=false "$@"; }
 
 exec 7>"${T}/run.lock"
@@ -310,8 +323,11 @@ status "RUNNING export on ${SHORT}${EXPORT_ENV:+ (kernel pass after the gate)}"
 # when the memory allows; the certificate steps around them are in tools/export_site.sh.
 # Exit 3: some systems failed and the others are published; they are committed, the failure is reported.
 EXPORT_RC=0
+# [WHY] (operator, 2026-12-21) most commits change the pages of one or two systems, so the others are not rendered
+# again (tools/render_inputs.py); --full renders all of them.
+CHANGED_ONLY=--changed; [ "${MODE}" = "--full" ] && CHANGED_ONLY=
 [ -n "${GATE_PID}" ] && export OBELISK_MEMORY_RESERVE_MB=3300   # the gate running alongside
-env ${EXPORT_ENV} timeout "${EXPORT_LIMIT}" bash "${S}/tools/export_site.sh" --saved-heap || EXPORT_RC=$?
+env ${EXPORT_ENV} timeout "${EXPORT_LIMIT}" bash "${S}/tools/export_site.sh" --saved-heap ${CHANGED_ONLY} || EXPORT_RC=$?
 [ "${EXPORT_RC}" = 0 ] || [ "${EXPORT_RC}" = 3 ] || fail_publish "export"
 (cd "${S}/program" && timeout 600 poly -q --maxheap 3300 --use site/export_certificates_and_bundles.ML </dev/null) \
   || fail_publish "bundle export"

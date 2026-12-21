@@ -82,6 +82,24 @@ ok()   { took PASS; echo "PASS"; }
 all_passed() { awk -v s="$1:" '$1 == s { split($2, a, "/"); if (a[1] == a[2] && $3 == "passed") ok = 1 } END { exit !ok }' "$2"; }
 bad()  { took FAIL; echo "FAIL"; FAILED=1; [ -n "${1:-}" ] && sed 's/^/    /' "$1" | tail -15; }
 
+# [WHY] (operator, 2026-12-21) The slow steps on the bytecode compiler, the ODL checker and the exporter read none of
+# the theorems, so most changes cannot change their result. remembered STEP: the last PASS had exactly these files
+# (tools/step_memory.py); --full, once a night, runs them all.
+remembered() {
+  if [ "${MODE}" = fast ] && python3 "${REPO}/tools/step_memory.py" current "$1"; then
+    took PASS; echo "its files are as at its last PASS: PASS"; return 0
+  fi
+  python3 "${REPO}/tools/step_memory.py" forget "$1"
+  export OBELISK_READS="${TMP}/$1.reads"; : > "${OBELISK_READS}"
+  return 1
+}
+passed() {  # passed STEP [PATH...]: the step passed with the files it opened and those under PATH
+  unset OBELISK_READS
+  python3 "${REPO}/tools/step_memory.py" record "$1" "${TMP}/$1.reads" "${@:2}"
+  ok
+}
+failed() { unset OBELISK_READS; bad "$1"; }
+
 step "0a. every Python regression has one validation tier"
 if python3 "${REPO}/tools/check_gate_coverage.py" > "${TMP}/test-tiers.log" 2>&1; then
   ok
@@ -242,11 +260,10 @@ if (cd "${REPO}" && timeout 60 poly -q --maxheap 1500 --use tests/sml_slices/sli
    && all_passed slice_p "${TMP}/p.log"; then ok; else bad "${TMP}/p.log"; fi
 
 step "4m. exporter certificate integration regressions"
-if python3 -B -m unittest discover -s "${REPO}/tests" -p test_export_kernel_gate.py > "${TMP}/export.log" 2>&1; then
-  ok
-else
-  bad "${TMP}/export.log"
-fi
+if remembered test_export_kernel_gate; then :
+elif python3 -B -m unittest discover -s "${REPO}/tests" -p test_export_kernel_gate.py > "${TMP}/export.log" 2>&1; then
+  passed test_export_kernel_gate tests/test_export_kernel_gate.py tools program/shared program/site ':(glob)program/*/site/**'
+else failed "${TMP}/export.log"; fi
 
 step "4n. immutable ordinary definition certificates (slice q)"
 if (cd "${REPO}" && timeout 90 poly -q --maxheap 2000 --use tests/sml_slices/slice_q_frozen_definitions.ML </dev/null > "${TMP}/q.log" 2>&1) \
@@ -335,34 +352,40 @@ if (cd "${REPO}" && timeout 90 poly -q --maxheap 1500 --use tests/sml_slices/sli
    && all_passed slice_ag "${TMP}/ag.log"; then ok; else bad "${TMP}/ag.log"; fi
 
 step "4ae. native lists, bytecode and ODL proof checker (slice ah)"
-if (cd "${REPO}" && timeout 180 poly -q --maxheap 1500 --use tests/sml_slices/slice_ah_lists_bootstrap.ML </dev/null > "${TMP}/ah.log" 2>&1) \
-   && all_passed slice_ah "${TMP}/ah.log"; then ok; else bad "${TMP}/ah.log"; fi
+if remembered slice_ah_lists_bootstrap; then :
+elif (cd "${REPO}" && timeout 180 poly -q --maxheap 1500 --use program/site/record_reads.ML --use tests/sml_slices/slice_ah_lists_bootstrap.ML </dev/null > "${TMP}/ah.log" 2>&1) \
+   && all_passed slice_ah "${TMP}/ah.log"; then passed slice_ah_lists_bootstrap; else failed "${TMP}/ah.log"; fi
 
 step "4af. serialized ODL bytecode boundary"
-if python3 -B -m unittest discover -s "${REPO}/tests" -p test_odl_bytecode.py > "${TMP}/bytecode.log" 2>&1; then ok; else bad "${TMP}/bytecode.log"; fi
+if remembered test_odl_bytecode; then :
+elif python3 -B -m unittest discover -s "${REPO}/tests" -p test_odl_bytecode.py > "${TMP}/bytecode.log" 2>&1; then passed test_odl_bytecode tests/test_odl_bytecode.py program/mktd3/kernel program/mktd3/odl program/shared/libs examples/bootstrap tools; else failed "${TMP}/bytecode.log"; fi
 
 step "4ag. fixed sums and dependent binary trees (slice ai)"
 if (cd "${REPO}" && timeout 90 poly -q --maxheap 1500 --use tests/sml_slices/slice_ai_sum_tree.ML </dev/null > "${TMP}/ai.log" 2>&1) \
    && all_passed slice_ai "${TMP}/ai.log"; then ok; else bad "${TMP}/ai.log"; fi
 
 step "4ah. ODL and MKTD1 finite-proof correspondence (slice aj)"
-if (cd "${REPO}" && timeout 180 poly -q --maxheap 1500 --use tests/sml_slices/slice_aj_typed_checker.ML </dev/null > "${TMP}/aj.log" 2>&1) \
-   && all_passed slice_aj "${TMP}/aj.log"; then ok; else bad "${TMP}/aj.log"; fi
+if remembered slice_aj_typed_checker; then :
+elif (cd "${REPO}" && timeout 180 poly -q --maxheap 1500 --use program/site/record_reads.ML --use tests/sml_slices/slice_aj_typed_checker.ML </dev/null > "${TMP}/aj.log" 2>&1) \
+   && all_passed slice_aj "${TMP}/aj.log"; then passed slice_aj_typed_checker; else failed "${TMP}/aj.log"; fi
 
 step "4ai. proof-producing ODL checker (slice ak)"
-if (cd "${REPO}" && timeout 90 poly -q --maxheap 1500 --use tests/sml_slices/slice_ak_certified_checker.ML </dev/null > "${TMP}/ak.log" 2>&1) \
-   && all_passed slice_ak "${TMP}/ak.log"; then ok; else bad "${TMP}/ak.log"; fi
+if remembered slice_ak_certified_checker; then :
+elif (cd "${REPO}" && timeout 90 poly -q --maxheap 1500 --use program/site/record_reads.ML --use tests/sml_slices/slice_ak_certified_checker.ML </dev/null > "${TMP}/ak.log" 2>&1) \
+   && all_passed slice_ak "${TMP}/ak.log"; then passed slice_ak_certified_checker; else failed "${TMP}/ak.log"; fi
 
 step "4aj. serialized proof boundary and resource failures"
-if python3 -B -m unittest discover -s "${REPO}/tests" -p test_odl_proof.py > "${TMP}/proof.log" 2>&1; then ok; else bad "${TMP}/proof.log"; fi
+if remembered test_odl_proof; then :
+elif python3 -B -m unittest discover -s "${REPO}/tests" -p test_odl_proof.py > "${TMP}/proof.log" 2>&1; then passed test_odl_proof tests/test_odl_proof.py program/mktd3/kernel program/mktd3/odl program/shared/libs examples/bootstrap tools; else failed "${TMP}/proof.log"; fi
 
 step "4ak. transparent local definitions (slice al)"
 if (cd "${REPO}" && timeout 90 poly -q --maxheap 1500 --use tests/sml_slices/slice_al_transparent_let.ML </dev/null > "${TMP}/al.log" 2>&1) \
    && all_passed slice_al "${TMP}/al.log"; then ok; else bad "${TMP}/al.log"; fi
 
 step "4al. checked compiler stack invariant (slice am)"
-if (cd "${REPO}" && timeout 180 poly -q --maxheap 1500 --use tests/sml_slices/slice_am_certified_compiler.ML </dev/null > "${TMP}/am.log" 2>&1) \
-   && all_passed slice_am "${TMP}/am.log"; then ok; else bad "${TMP}/am.log"; fi
+if remembered slice_am_certified_compiler; then :
+elif (cd "${REPO}" && timeout 180 poly -q --maxheap 1500 --use program/site/record_reads.ML --use tests/sml_slices/slice_am_certified_compiler.ML </dev/null > "${TMP}/am.log" 2>&1) \
+   && all_passed slice_am "${TMP}/am.log"; then passed slice_am_certified_compiler; else failed "${TMP}/am.log"; fi
 
 step "4am. ODL reporting and execution share source semantics (slice an)"
 if (cd "${REPO}" && timeout 90 poly -q --maxheap 1500 --use tests/sml_slices/slice_an_odl_facade.ML </dev/null > "${TMP}/an.log" 2>&1) \
@@ -423,7 +446,7 @@ FAST_TESTS="test_book_citations test_formula_names test_program_layout test_entr
   test_nbg_choice_theorems test_nbg_compiler test_nbg_definitions test_nbg_functions test_nbg_kernel_soundness_bounds
   test_nbg_limitation_of_size test_nbg_ordinal_properties test_nbg_power_theorems test_nbg_quat_ext
   test_nbg_regularity test_nbg_set_algebra test_publish_pages test_report_consistency
-  test_run_ml_safe test_soundness_audit test_theorem_lookup test_two_variants_and_bridge test_verified_theorems
+  test_run_ml_safe test_soundness_audit test_step_memory test_theorem_lookup test_two_variants_and_bridge test_verified_theorems
   test_obt_extract test_obt_run test_theory_files test_outline_pdfs"
 SLOW_TESTS="test_obt test_base_rocq test_hol_definitions test_nbg_function_spaces test_nbg_orders
   test_nbg_ordinals test_nbg_quotients test_nbg_relational_algebra test_obelisk_cli

@@ -15,8 +15,8 @@
    Definitions and rules of inference are not listed, and the theory ZFCT has no column.
 
    The names are checked when the pages are made (check_shared_theorems): each generator refuses a
-   name of its own column that it does not have. The outline anchors of MKTD1, MKTD2 and MKTD3
-   come from the outline specifications. *)
+   name of its own column that it does not have. The outline anchors of MKTD1
+   come from its outline specification. *)
 
 val shared_theorems : (string * string * string * string) list = [
   (* NBGT, BASE, MKTD1, MKTD2 and MKTD3 *)
@@ -137,7 +137,10 @@ fun shared_names system (nbgt, base, mktd1, mktd23) =
      else if system = nameMKTD1 then mktd1
      else if system = nameMKTD2 orelse system = nameMKTD3 then mktd23 else "");
 
-(* The anchors that an outline specification gives to its rows: (name, anchor). *)
+(* The anchors that an outline specification gives to its rows: (name, anchor). Only MKTD1's headings have
+   a namespace; in the other systems the anchor of a row is its name.
+   [WHY] So no system reads the files of another one for its links, and a change of one system leaves the pages of the
+   others as they are (tools/render_inputs.py). *)
 fun outline_spec_anchors (spec : outline_spec_line list) =
   let
     fun scope ((_, ns) :: _) = ns | scope [] = NONE
@@ -152,12 +155,10 @@ fun outline_spec_anchors (spec : outline_spec_line list) =
 
 local
   val mktd1_anchors = outline_spec_anchors (read_outline_spec "mktd1/outline.txt")
-  val mktd23_anchors = outline_spec_anchors (read_nbg_outline_spec "mktd3/theories/library.mktd3")
 in
   fun outline_anchor system name =
     let
-      val anchors = if system = nameNBGT orelse system = nameBASE then []
-                    else if system = nameMKTD1 then mktd1_anchors else mktd23_anchors
+      val anchors = if system = nameMKTD1 then mktd1_anchors else []
     in case List.find (fn (n, _) => n = name) anchors of SOME (_, a) => a | NONE => name end
 end;
 

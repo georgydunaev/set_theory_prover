@@ -65,8 +65,9 @@ case "${1:-}" in
     f="$(state_file)"
     [ -f "${f}" ] && { echo "already current: ${f}"; exit 0; }
     take_locks
-    rm -f "${H}"/mktd1.*.state
-    (cd "${P}" && poly -q --maxheap 3300 </dev/null --eval '
+    rm -f "${H}"/mktd1.*.state "${H}"/mktd1.*.reads
+    # the files that the load opens, for tools/render_inputs.py
+    (cd "${P}" && OBELISK_READS="${f}.reads" poly -q --maxheap 3300 </dev/null --use site/record_reads.ML --eval '
       (use "shared/html/html_common.ML"; use "mktd1/main/newchecker.ML";
        PolyML.SaveState.saveState "'"${f}.tmp"'"; OS.Process.exit OS.Process.success)
       handle e => (print ("heap_debug save failed: " ^ exnMessage e ^ "\n");

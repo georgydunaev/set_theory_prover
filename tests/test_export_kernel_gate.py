@@ -43,7 +43,9 @@ class ExportKernelGateTests(unittest.TestCase):
         shutil.copy(ROOT / "tools/kernel_pass.py", self.repo / "tools")
         shutil.copy(ROOT / "tools/export_site.sh", self.repo / "tools")
         # The fixture exports empty theorem reports and the build record used to validate them.
-        for name in ("tools/publish_pages.py", "tools/site_sections.py", "program/shared/html/symbol_systems.ML"):
+        for name in ("tools/publish_pages.py", "tools/site_sections.py", "tools/render_inputs.py",
+                     "program/site/record_reads.ML", "program/shared/html/symbol_systems.ML"):
+            (self.repo / name).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy(ROOT / name, self.repo / name)
         (self.repo / "tools/check_notation_links.py").write_text("pass\n")
         # export_site.sh writes MKTD3.obt with this tool after the pages of MKTD3
@@ -239,6 +241,42 @@ val _ = write_file (OS.Path.concat
         self.assertEqual({system for _, system in events}, {"ROCQ", "LEAN"})
         self.assertEqual(self.most_at_once(events), 2)
         self.assertTrue((self.generated.parent / "LEAN/index.html").exists())
+
+    def test_changed_renders_only_what_changed(self):
+        """--changed: nothing the second time; one system after a change of its files or of its published pages; a
+        system that opens a file of another one is never skipped."""
+        page = self.PAGE + ("open(os.environ['OBELISK_READS'], 'a').write(os.path.abspath("
+                            "'mktd3/x.ML' if SYSTEM == 'LEAN' else 'shared/libs/system_names.ML') + '\\n')\n"
+                            "if SYSTEM == 'MKTD1': open(f'{STAGE}/BUILD.json', 'w').write("
+                            "'{\"commit\": \"' + os.popen('git rev-parse HEAD').read()[:7] + '\"}')\n")
+
+        def rendered():
+            (self.base / "log").write_text("")
+            result = subprocess.run(["bash", "tools/export_site.sh", "--changed"], cwd=self.repo, env=env, text=True,
+                                    stdin=subprocess.DEVNULL, capture_output=True, timeout=60)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            return {line.split()[1] for line in (self.base / "log").read_text().splitlines()}
+
+        (self.repo / ".gitignore").write_text("build/\n")
+        (self.program / "mktd3/x.ML").write_text("")
+        git = ["git", "-C", str(self.repo), "-c", "user.name=t", "-c", "user.email=t@example.invalid"]
+        subprocess.run([*git, "add", "-A"], check=True)
+        subprocess.run([*git, "commit", "-qm", "files"], check=True)
+        self.stand_in(page, 20000)
+        env = dict(os.environ, PATH=f"{self.base / 'bin'}:{os.environ['PATH']}", OBELISK_EXPORT_BUDGET_MB="20000",
+                   OBELISK_SKIP_KERNEL_GATE="1")
+        env.pop("OBELISK_GEN_DIR", None)
+        rendered()
+        subprocess.run([*git, "commit", "-q", "--allow-empty", "-m", "nothing"], check=True)
+        self.assertEqual(rendered(), {"LEAN"})
+        head = subprocess.check_output(["git", "-C", str(self.repo), "rev-parse", "HEAD"], text=True)
+        self.assertTrue(head.startswith(json.loads((self.generated / "BUILD.json").read_text())["commit"]))
+        (self.program / "base/site/export_BASE.ML").write_text("val changed = ();\n")
+        self.assertEqual(rendered(), {"LEAN", "BASE"})
+        (self.generated.parent / "ROCQ/ROCQ_index.html").write_text("edited by hand")
+        self.assertEqual(rendered(), {"LEAN", "ROCQ"})
+        (self.program / "shared/libs/system_names.ML").write_text("val changed = ();\n")
+        self.assertEqual(rendered(), set(self.SYSTEMS))
 
     def test_each_system_is_published_before_the_next_one_starts(self):
         """With one system at a time, the command of OBELISK_ON_PUBLISHED runs after each of them."""
