@@ -85,7 +85,6 @@ val nbg_extra_word_symbols : (string * string * string * string) list = [
   ("nat_rec", declaration_page "omega", "Peano natural number recursor (nat_rec)", "\\mathsf{nat\\_rec}"),
   ("CardOf", declaration_page "CardOf", "Cardinality assignment operator (CardOf, AST constructor: CpSymbol Cardinality)", "\\mathsf{CardOf}"),
   ("SymDiff", declaration_page "BinUnion", "Symmetric difference operator A \\triangle B (SymDiff)", "\\mathrm{SymDiff}"),
-  ("IdMor", declaration_page "IdMor", ("IdMor in the " ^ nameMKTD3 ^ " context"), "\\mathrm{IdMor}"),
   ("ClassPreuniverse", declaration_page "ClassPreuniverse", "Grothendieck/Tarski class-preuniverse predicate", "\\text{class-preuniverse}"),
   ("ClassUniverse", declaration_page "ClassUniverse", "Grothendieck/Tarski class-universe predicate", "\\mathsf{ClassUniverse}"),
   ("Universe", declaration_page "Universe", "Grothendieck/Tarski universe predicate", "\\mathsf{Universe}"),

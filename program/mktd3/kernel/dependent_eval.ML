@@ -1127,8 +1127,6 @@ struct
       DefOperator ("CardProduct", 2, App (Const "CardOf", App (App (Const "Times", v 1), v 2))),
       DefOperator ("CardPower", 2, App (Const "CardOf", App (App (Const "Maps", v 2), v 1))),
       DefMember ("CardSucc", 1, andP (inT m (Const "On"), App (App (Const "CardLessEq", m), v 1))),
-      DefOperator ("Aleph", 1, App (App (App (Const "OrdIter", Const "omega"),
-        Lam ("c", TClass, Lam ("x", TClass, App (Const "CardSucc", Var "x")))), v 1)),
       DefPred ("True", 0, Pi ("P", TProp, Pi ("_", Var "P", Var "P"))),
       (* [WHY] The empty class and the universal class are the comprehensions {x | False} and
          {x | True} (as in NBGCompiler), so membership in them is the Kappa definition. *)

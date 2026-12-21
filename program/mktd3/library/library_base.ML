@@ -124,20 +124,15 @@ struct
 
   (* Typing context establishing foundational constants and axiomatic witnesses *)
   (* [WHY] (operator, 2026-12-20) Every symbol is defined before it is used, in the kernel's
-     definitionTable or by a definitional record of the library, except the symbols listed here,
+     definitionTable, by a definition of a .mktd3 file or by a definitional record of the library, except the symbols listed here,
      each with the reason it has no definition. The outline shows the reason beside the symbol and
      refuses a symbol that is neither defined nor listed (dependent_html_common.ML,
-     outline2_check_defined). The first entries are the primitives of the foundations; the
-     opaque ones are open exceptions: they are to be defined, replaced by bound variables, or
-     deleted. *)
+     outline2_check_defined). *)
   val primitiveSymbols : (string * string) list = [
     ("false_intro", "primitive: the introduction rule of False (DependentTypeChecker.falseRules)"),
     ("false_elim", "primitive: the elimination rule of False (DependentTypeChecker.falseRules)"),
     ("In", "primitive: membership, governed by the axioms"),
-    ("choice", "primitive: the global choice operation, governed by axm_global_choice"),
-    ("mu_A", "opaque, no definition and no axiom: an exception still to be removed"),
-    ("IdMor", "opaque, no definition and no axiom: an exception still to be removed"),
-    ("VonNeumannStepG", "opaque, no definition and no axiom: an exception still to be removed")
+    ("choice", "primitive: the global choice operation, governed by axm_global_choice")
   ]
 
   val globalTheoremContext : Context = [
@@ -239,7 +234,6 @@ struct
     ("Difference", Pi ("_", TClass, Pi ("_", TClass, TClass))),
     ("Singleton", Pi ("_", TClass, TClass)),
     ("Kappa", Pi ("_", Pi ("_", TClass, TProp), TClass)),  (* class comprehension; membership: definitionTable *)
-    ("mu_A", Pi ("_", TClass, TClass)),
     ("ValOf", Pi ("_", TClass, Pi ("_", TClass, TClass))),
     ("ClassFunction", Pi ("_", TClass, TProp)),
     ("IdentityClassFunction", TClass),
@@ -251,7 +245,6 @@ struct
     ("Image", Pi ("_", TClass, Pi ("_", TClass, TClass))),
     ("RelConverse", Pi ("_", TClass, TClass)),
     ("Dom", Pi ("_", TClass, TClass)),
-    ("IdMor", Pi ("_", TClass, TClass)),
     ("axm_extensionality", Forall "X" TClass (Forall "Y" TClass (Impl (Forall "z" TClass (Iff (In (Var "z") (Var "X")) (In (Var "z") (Var "Y"))))
                                                                      (Eq (Var "X") (Var "Y"))))),
     ("pst_ind_intro", Forall "X" TClass (Impl (And (In EmptySet (Var "X"))
@@ -285,10 +278,8 @@ struct
     ("CardProduct", Pi ("_", TClass, Pi ("_", TClass, TClass))),
     ("CardPower", Pi ("_", TClass, Pi ("_", TClass, TClass))),
     ("CardSucc", Pi ("_", TClass, TClass)),
-    ("Aleph", Pi ("_", TClass, TClass)),
     ("PiGraph", Pi ("_", TClass, TClass)),  (* #8157: function-graph product, definitionTable *)
     ("Restrict", Pi ("_", TClass, Pi ("_", TClass, TClass))),
-    ("VonNeumannStepG", Pi ("_", TClass, TClass)),
     ("SubstVar", Pi ("_", TClass, Pi ("_", TClass, Pi ("_", TClass, TClass)))),
     ("axm_pair_set", Forall "A" TClass (Forall "B" TClass (Impl (And (IsSet (Var "A")) (IsSet (Var "B"))) (IsSet (UPair (Var "A") (Var "B")))))),
     ("axm_union_set", Forall "x" TClass (Impl (IsSet (Var "x")) (IsSet (App (Const "Union", Var "x"))))),

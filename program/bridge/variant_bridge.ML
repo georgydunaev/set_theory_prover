@@ -1767,16 +1767,16 @@ struct
 
   val proofUniverseIndexedUnionIdentityUnionStep : Expr =
     ETLam ("U", ClassSort,
-      ETLam ("x", ClassSort,
+      ETLam ("x", ClassSort, ETLam ("i", ClassSort,   (* i: the value of the family at x *)
         let
           val xU = TIn (FVar "x", FVar "U")
-          val idPair = TIn (CDOPair (FVar "x", Fn ("IdMor", [FVar "x"])), FVar "U")
+          val idPair = TIn (CDOPair (FVar "x", FVar "i"), FVar "U")
           val uxU = TIn (CUnion (FVar "x"), FVar "U")
         in
           ELam ("h", TProd (TArrow (xU, idPair), TArrow (idPair, uxU)),
             ELam ("hxU", xU,
               EApp (ESnd (EVar "h"), EApp (EFst (EVar "h"), EVar "hxU"))))
-        end))
+        end)))
 
   (* Universe Intersection with Ordinals Limit Irreflexivity Contradiction Step (thm_223, Entry thm_universe_inter_on_is_limit_ordinal):
      forall (U:Class) (kap:Class) (a:Class),
