@@ -12,12 +12,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from test_obt_checker_obt import OBT_DIR, REPO_DIR, run
 
 EXTRACT = r"""
-fun plain (v : V) : string =
-  let fun go (C ("cons", [_, h, t]), acc) =
-            (case force h of N k => go (force t, chr (IntInf.toInt k) :: acc) | w => raise Fail (show w))
-        | go (C ("nil", _), acc) = String.implode (List.rev acc)
-        | go (w, _) = raise Fail (show w)
-  in go (v, []) end;
+val plain = codeName;
 val termT = ty "Tm";
 val labelled = now (C ("Prod", [nameT, termT]));
 fun ours terms text =

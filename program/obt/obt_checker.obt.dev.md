@@ -25,18 +25,17 @@ They read one text and open no file, so a file with `use` lines is checked by `.
 
 ## Choices
 
-- A string literal is a `String` of `UChar8` bytes, as in `types.obt`; `codes` turns it into the list of the
-  codes of its bytes, on which the checker works, and `fromCodes` turns codes back into a `String` (the
-  input and output of `programs/check.obt` and `compile.obt`). Names inside the checker are still lists of codes.
-- A name is the list of the codes of its characters; a list has its type as first argument,
-  `(cons Nat h t)`, as every introduction rule of a theory file names its parameters.
+- A name, a message and a program text are a `String` of `UChar8` bytes, as a string literal and as in
+  `types.obt`; `cat` puts two together. Only `tokenize` works on codes: `codes` gives the list of the
+  codes of the bytes of the text, and `fromCodes` the `String` of the codes of a word.
+- A list has its type as first argument, `(cons String h t)`, as every introduction rule of a theory
+  file names its parameters.
 - Functions are constants with computation rules (`Const`); functions that call each other are
   joined by `and` in one block. Nothing checks that the rules end.
 - A computation that would be a `let` in SML is a helper constant whose rule takes the pair apart,
   such as `withSym`. The counter for new names is an argument and a result (`subst s c t` gives the
   term and the new counter), where `obt_checker.ML` has a reference.
-- A new name is the name up to `%`, then `%`, then the counter as one code; `obt_checker.ML` writes
-  the counter in decimal. Names are shown only up to `%`, so messages are the same.
+- A new name is the name up to `%`, then `%`, then the counter in decimal, as in `obt_checker.ML`.
 - `same` pairs the bound names of the two sides instead of putting one new name for both: the same
   answer, and no counter.
 - No rule is a catch-all: a rule `(f t u) = false` after the rules for equal forms would also apply
@@ -51,8 +50,9 @@ They read one text and open no file, so a file with `use` lines is checked by `.
   (`distinctNames`, the order of sections) is a constant `...Then` with the rest as an argument.
 - The words and messages of the reader are abbreviations (`abbrevTerm tColon ...`) with the text in
   a comment, so that the rules can be read.
-- `eqNat`, `lt`, `minus` and `plus` have exactly the rules that `obt_extract.ML` recognizes, so
-  the extracted program compares and adds numbers as integers (`obt_extract.ML.dev.md`).
+- `eqNat`, `lt`, `minus`, `plus`, `andb`, `ite`, `bitValue`, `shiftIn`, `ord8`, `bitOf`, `below`, `chr8`,
+  `eqBytes` and `eqName` have exactly the rules that `obt_extract.ML` recognizes, so the extracted
+  program computes numbers, bytes and the equality of names on machine values (`obt_extract.ML.dev.md`).
 - The checks pass on: every function that may fail or count steps takes the state `s` (the
   counter of new names, the steps and the memory, the references of `obt_checker.ML`), a function `k` for its
   value and the state after it, and a function `h` for an error (`obtError`, `unsolved`) and the
@@ -66,8 +66,8 @@ They read one text and open no file, so a file with `use` lines is checked by `.
 - The steps are counted where `obt_checker.ML` counts them, in the same order, so that a theorem
   gives up at the same step. The limit is written with `twice` and `plus` from its binary digits:
   as a numeral it would be 100000 nested `succ`, and checking it would itself take as many steps.
-- A new name differs from the one `obt_checker.ML` makes (the counter differs, and it is one code
-  after `%`); names are shown up to `%`, so the verdicts are the same.
+- A new name differs from the one `obt_checker.ML` makes (the counter differs); names are shown up
+  to `%`, so the verdicts are the same.
 - A function of the extraction that writes a text takes the text `r` that comes after it, and puts its
   own in front: appending to the end would copy the text at every level of a term.
 - The tests of a left side are written to a list, the last one first, which also says which premises
@@ -77,5 +77,5 @@ They read one text and open no file, so a file with `use` lines is checked by `.
 - The names that are defined are a search tree (`Tree`), where `obt_extract.ML` looks through the list
   of the definitions: every symbol of the file is looked up.
 - `quoted` writes a name as it is: a name that `read` gives needs no escape in an SML string.
-- The rules `arithmetic` are read from their text, as in `obt_extract.ML`; a change of the rules there
+- The rules `patterns` are read from their text, as in `obt_extract.ML`; a change of the rules there
   is made here too (the fixpoint test fails otherwise).

@@ -28,11 +28,10 @@ open ObtRuntime;
 structure T = ObtChecker;
 fun c0 s = C (s, []);
 fun ty s = now (c0 s);
-val natT = ty "Nat";
-val nameT = now (C ("List", [natT]));
+val nameT = ty "String";
 fun list (t : Th) (xs : V list) : V =
   List.foldr (fn (x, acc) => C ("cons", [t, now x, now acc])) (C ("nil", [t])) xs;
-fun name (s : string) : V = list natT (List.map (fn c => N (IntInf.fromInt (ord c))) (explode s));
+fun name (s : string) : V = S s;
 fun tm (T.Var x) = C ("var", [now (name x)])
   | tm (T.Sym (f, args)) = C ("sym", [now (name f), now (list (ty "Arg") (List.map arg args))])
   | tm (T.Meta (m, ts)) = C ("meta", [now (name m), now (list (ty "Tm") (List.map tm ts))])
@@ -41,12 +40,11 @@ and arg (xs, t) = C ("arg", [now (list nameT (List.map name xs)), now (tm t)]);
 
 fun items (v : V) : V list =
   case v of C ("cons", [_, h, t]) => force h :: items (force t) | _ => [];
-fun codeName (v : V) : string =
-  let fun go [] = []
-        | go (N 37 :: N k :: rest) = "%" :: IntInf.toString k :: go rest
-        | go (N k :: rest) = str (chr (IntInf.toInt k)) :: go rest
-        | go _ = raise Fail "name"
-  in String.concat (go (items v)) end;
+(* the text of a string, whose bytes are computed *)
+fun codeName (S s) = s
+  | codeName (C ("implode", [l])) =
+      String.implode (List.map (fn u => case byteCode (now u) of SOME k => chr k | NONE => raise Fail (show u)) (items (force l)))
+  | codeName v = raise Fail ("not a string: " ^ show v);
 fun back (v : V) : T.Tm =
   case v of
       C ("var", [x]) => T.Var (codeName (force x))
@@ -153,8 +151,7 @@ fun same (Value a, Value b) = a = b
   | same _ = false;
 fun message (Raised (T.ObtError m)) = " [" ^ m ^ "]" | message _ = "";
 (* names of the reader are written as they are: x%1 is three characters *)
-fun pname (v : V) : string =
-  implode (List.map (fn N k => chr (IntInf.toInt k) | v => raise Fail (show v)) (items v));
+val pname = codeName;
 fun ptm (v : V) : T.Tm =
   case v of
       C ("var", [x]) => T.Var (pname (force x))

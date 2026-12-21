@@ -32,6 +32,12 @@ struct
             (if List.exists (fn y => y = x) rest then "hidden" ^ Int.toString i else varName x) :: go (i + 1, rest)
     in go (0, xs) end
 
+  (* [WHY] The escape \ddd for every character that is not plain: String.toString has short names for some
+     of them, which the extractor of obt_checker.obt would have to list. *)
+  fun quoteBytes (s : string) =
+    "\"" ^ String.translate (fn c => if Char.isPrint c andalso c <> #"\"" andalso c <> #"\\" then str c
+                                     else "\\" ^ StringCvt.padLeft #"0" 3 (Int.toString (ord c))) s ^ "\""
+
   fun quote (s : string) = "\"" ^ String.toString s ^ "\""
   fun list (items : string list) = "[" ^ String.concatWith ", " items ^ "]"
 
@@ -39,6 +45,27 @@ struct
   fun numeral (Sym ("0", [])) = SOME 0
     | numeral (Sym ("succ", [([], t)])) = Option.map (fn k => k + 1) (numeral t)
     | numeral _ = NONE
+
+  (* the bytes of a string literal, (implode (cons UChar8 (uchar8 b0 ...) ... (nil UChar8))) *)
+  fun literal (defined : string -> bool) (t : Tm) : string option =
+    let
+      fun byte (bs, k) =
+        case bs of
+            [] => SOME (Char.chr k)
+          | ([], Sym ("b0", [])) :: rest => byte (rest, 2 * k)
+          | ([], Sym ("b1", [])) :: rest => byte (rest, 2 * k + 1)
+          | _ => NONE
+      fun bytes (Sym ("nil", [([], Sym ("UChar8", []))]), acc) = SOME (String.implode (List.rev acc))
+        | bytes (Sym ("cons", [([], Sym ("UChar8", [])), ([], Sym ("uchar8", bs)), ([], rest)]), acc) =
+            if length bs <> 8 then NONE
+            else (case byte (bs, 0) of SOME c => bytes (rest, c :: acc) | NONE => NONE)
+        | bytes _ = NONE
+    in
+      case t of
+          Sym ("implode", [([], l)]) =>
+            if List.exists defined ["implode", "cons", "nil", "uchar8", "b0", "b1"] then NONE else bytes (l, [])
+        | _ => NONE
+    end
 
   (* the SML expression of type V for a term; `defined s`: s is computed by a function *)
   fun expr (defined : string -> bool) (t : Tm) : string =
@@ -53,9 +80,12 @@ struct
           if defined "succ" then "(" ^ symbolName "succ" ^ " [" ^ thunk defined u ^ "])"
           else (case numeral t of SOME k => "N " ^ Int.toString k | NONE => "succ (" ^ thunk defined u ^ ")")
       | Sym (f, args) =>
-          let val items = list (List.map (argument defined) args)
-          in if defined f then "(" ^ symbolName f ^ " " ^ items ^ ")"
-             else "C (" ^ quote f ^ ", " ^ items ^ ")" end
+          (case literal defined t of
+               SOME s => "S " ^ quoteBytes s
+             | NONE =>
+                 let val items = list (List.map (argument defined) args)
+                 in if defined f then "(" ^ symbolName f ^ " " ^ items ^ ")"
+                    else "C (" ^ quote f ^ ", " ^ items ^ ")" end)
 
   (* the SML expression of type Th: computed when it is looked at *)
   and thunk defined (t : Tm) : string =
@@ -111,7 +141,9 @@ struct
     | render next (Form (x, "succ", [y]) :: rest) body =
         "(case predecessor (force " ^ x ^ ") of SOME " ^ y ^ " => " ^ render next rest body ^ " | NONE => " ^ next ^ ", args))"
     | render next (Form (x, c, ys) :: rest) body =
-        "(case force " ^ x ^ " of C (" ^ quote c ^ ", " ^ list ys ^ ") => " ^ render next rest body ^ " | _ => " ^ next ^ ", args))"
+        (* a byte and a string are taken apart (ObtRuntime.apart) *)
+        (if c = "implode" orelse c = "uchar8" then "(case apart (force " ^ x ^ ")" else "(case force " ^ x)
+        ^ " of C (" ^ quote c ^ ", " ^ list ys ^ ") => " ^ render next rest body ^ " | _ => " ^ next ^ ", args))"
     | render next (Bind (m, x) :: rest) body = "let val " ^ metaName m ^ " = " ^ x ^ " in " ^ render next rest body ^ " end"
     | render next (Equal (m, x) :: rest) body = "(if same (" ^ metaName m ^ ", " ^ x ^ ") then " ^ render next rest body ^ " else " ^ next ^ ", args))"
 
@@ -129,24 +161,45 @@ struct
              ^ " | _ => " ^ next ^ ", args))" end
       | _ => raise ExtractError "a computation rule whose left side is not a symbol"
 
-  (* [WHY] Rules that compute on numbers one succ at a time: a symbol whose computation rules are
-     these, up to its own name and the names of the premises, computes on integers
-     (ObtRuntime.native). The notation fixes 0 and succ, and the rules fix the value on numbers. *)
-  val arithmetic : (string * Rule list) list =
+  (* [WHY] Rules that compute on numbers one succ at a time, or on bytes one bit at a time: a symbol
+     whose computation rules are these, up to its own name and the names of the premises, computes on
+     machine values (ObtRuntime.native). The notation fixes 0, succ and the string literals, and the
+     rules fix the value. In a pattern f is the symbol itself, and 'plus a symbol recognized as plus,
+     which is before it in the list; any other symbol is itself. *)
+  val patterns : (string * Rule list) list =
     List.map (fn (kind, text) =>
       case read ("Const f (m : Nat) (n : Nat) |- (f m n) : A ; Computation " ^ text ^ " End ;") of
           [ConstBlock (_, rules)] => (kind, rules)
-        | _ => raise ExtractError "arithmetic")
+        | _ => raise ExtractError "patterns")
       [("eq", "(f 0 0) =COMP= true : A ; (n : Nat) |- (f 0 (succ n)) =COMP= false : A ;\n"
               ^ "(m : Nat) |- (f (succ m) 0) =COMP= false : A ; (m : Nat) (n : Nat) |- (f (succ m) (succ n)) =COMP= (f m n) : A ;"),
        ("lt", "(n : Nat) |- (f 0 (succ n)) =COMP= true : A ; (f 0 0) =COMP= false : A ;\n"
               ^ "(m : Nat) |- (f (succ m) 0) =COMP= false : A ; (m : Nat) (n : Nat) |- (f (succ m) (succ n)) =COMP= (f m n) : A ;"),
        ("minus", "(m : Nat) |- (f m 0) =COMP= m : A ; (k : Nat) |- (f 0 (succ k)) =COMP= 0 : A ;\n"
                  ^ "(m : Nat) (k : Nat) |- (f (succ m) (succ k)) =COMP= (f m k) : A ;"),
-       ("plus", "(n : Nat) |- (f 0 n) =COMP= n : A ; (m : Nat) (n : Nat) |- (f (succ m) n) =COMP= (succ (f m n)) : A ;")]
+       ("plus", "(n : Nat) |- (f 0 n) =COMP= n : A ; (m : Nat) (n : Nat) |- (f (succ m) n) =COMP= (succ (f m n)) : A ;"),
+       ("andb", "(b : A) |- (f true b) =COMP= b : A ; (b : A) |- (f false b) =COMP= false : A ;"),
+       ("ite", "(A : type) (a : A) (b : A) |- (f A true a b) =COMP= a : A ; (A : type) (a : A) (b : A) |- (f A false a b) =COMP= b : A ;"),
+       ("bitValue", "(f b0) =COMP= 0 : A ; (f b1) =COMP= 1 : A ;"),
+       ("shiftIn", "(n : Nat) (x : Bit) |- (f n x) =COMP= ('plus ('plus n n) ('bitValue x)) : A ;"),
+       ("ord8", "(p : Bit) (q : Bit) (r : Bit) (s : Bit) (t : Bit) (u : Bit) (v : Bit) (w : Bit)\n"
+                ^ "|- (f (uchar8 p q r s t u v w)) =COMP= ('shiftIn ('shiftIn ('shiftIn ('shiftIn ('shiftIn ('shiftIn ('shiftIn ('shiftIn 0 p) q) r) s) t) u) v) w) : A ;"),
+       ("bitOf", "(n : Nat) (w : Nat) |- (f n w) =COMP= ('ite Bit ('lt n w) b0 b1) : A ;"),
+       ("below", "(n : Nat) (w : Nat) |- (f n w) =COMP= ('ite Nat ('lt n w) n ('minus n w)) : A ;"),
+       ("chr8", "(n : Nat) |- (f n) =COMP= (uchar8 ('bitOf n 128) ('bitOf ('below n 128) 64) ('bitOf ('below ('below n 128) 64) 32) ('bitOf ('below ('below ('below n 128) 64) 32) 16) ('bitOf ('below ('below ('below ('below n 128) 64) 32) 16) 8) ('bitOf ('below ('below ('below ('below ('below n 128) 64) 32) 16) 8) 4) ('bitOf ('below ('below ('below ('below ('below ('below n 128) 64) 32) 16) 8) 4) 2) ('bitOf ('below ('below ('below ('below ('below ('below ('below n 128) 64) 32) 16) 8) 4) 2) 1)) : A ;"),
+       ("eqBytes", "(u : UChar8) (l : (List UChar8)) (v : UChar8) (m : (List UChar8))\n"
+                   ^ "|- (f (cons UChar8 u l) (cons UChar8 v m)) =COMP= ('andb ('eq ('ord8 u) ('ord8 v)) (f l m)) : A ;\n"
+                   ^ "(f (nil UChar8) (nil UChar8)) =COMP= true : A ;\n"
+                   ^ "(u : UChar8) (l : (List UChar8)) |- (f (nil UChar8) (cons UChar8 u l)) =COMP= false : A ;\n"
+                   ^ "(u : UChar8) (l : (List UChar8)) |- (f (cons UChar8 u l) (nil UChar8)) =COMP= false : A ;"),
+       ("eqString", "(l : (List UChar8)) (m : (List UChar8)) |- (f (implode l) (implode m)) =COMP= ('eqBytes l m) : A ;")]
 
-  (* the rule r of g is the rule p of f, with g for f and the premises renamed one to one *)
-  fun alike (g : string) (p : Rule, r : Rule) : bool =
+  (* the patterns that ObtRuntime.native computes; the others are only part of them *)
+  val nativeKinds = ["eq", "lt", "minus", "plus", "ord8", "chr8", "eqString"]
+
+  (* the rule r of g is the rule p of f, with g for f and the premises renamed one to one; `known`:
+     the symbols recognized so far, with their patterns *)
+  fun alike (known : (string * string) list) (g : string) (p : Rule, r : Rule) : bool =
     let
       val pairs = ref ([] : (string * string) list)
       fun rename (m, n) =
@@ -154,8 +207,12 @@ struct
             (NONE, NONE) => (pairs := (m, n) :: !pairs; true)
           | (SOME (_, b), SOME (a, _)) => a = m andalso b = n
           | _ => false
+      fun symbol (a, b) =
+        if a = "f" then b = g
+        else b <> g andalso (if String.isPrefix "'" a then List.exists (fn (h, kind) => h = b andalso "'" ^ kind = a) known
+                             else a = b)
       fun go (Sym (a, xs), Sym (b, ys)) =
-            (a = "f") = (b = g) andalso (a = "f" orelse a = b) andalso length xs = length ys
+            symbol (a, b) andalso length xs = length ys
             andalso ListPair.all (fn ((xs', t), (ys', u)) => null xs' andalso null ys' andalso go (t, u)) (xs, ys)
         | go (Meta (m, []), Meta (n, [])) = rename (m, n)
         | go _ = false
@@ -164,9 +221,6 @@ struct
           ({ subject = s, other = SOME u, ... }, { subject = s', other = SOME u', ... }) => go (s, s') andalso go (u, u')
         | _ => false
     end
-
-  fun arithmeticKind (g : string) (rs : Rule list) : string option =
-    Option.map #1 (List.find (fn (_, ps) => length ps = length rs andalso ListPair.all (alike g) (ps, rs)) arithmetic)
 
   datatype Definition =
       Rules of Rule list                      (* computation rules, in the order of the file *)
@@ -192,12 +246,23 @@ struct
         | block (AxiomBlock _, defs) = defs
     in List.foldl block [] blocks end
 
+  (* the symbols whose rules are those of a pattern, with its name *)
+  fun recognized (defs : (string * Definition) list) : (string * string) list =
+    List.foldl
+      (fn ((kind, ps), known) =>
+        List.mapPartial
+          (fn (g, Rules rs) =>
+                if length ps = length rs andalso ListPair.all (alike known g) (ps, rs) then SOME (g, kind) else NONE
+            | _ => NONE) defs @ known)
+      [] patterns
+
   (* The SML program of a theory file: a structure `name` with a function for every defined symbol,
      and `values`, the closed terms `terms` computed (a label and a term). *)
   fun program (name : string) (blocks : Block list) (terms : (string * Tm) list) : string =
     let
       val defs = definitions blocks
       fun defined s = List.exists (fn (n, _) => n = s) defs
+      val natives = List.filter (fn (_, kind) => List.exists (fn k => k = kind) nativeKinds) (recognized defs)
       (* [WHY] name' (i, args) is the value by the rules from number i on, and a rule that does not apply calls it
          with the next number. A list of the rules as functions would be made anew at every call; and a
          function for each rule, which is not recursive, Poly/ML copies into every place that calls it, so
@@ -211,8 +276,8 @@ struct
                     Int.toString i ^ " => " ^ clause defined (call (i + 1)) r ^ "\n    | " ^ alternatives (i + 1, rest)
             in
               name ^ " (args : Th list) : V =\n"
-              ^ (case arithmeticKind s rs of
-                     SOME kind => "    case native " ^ quote kind ^ " args of SOME v => v | NONE =>\n"
+              ^ (case List.find (fn (g, _) => g = s) natives of
+                     SOME (_, kind) => "    case native " ^ quote kind ^ " args of SOME v => v | NONE =>\n"
                    | NONE => "")
               ^ "    " ^ call 0 ^ ", args)\n  and " ^ name ^ "' (i : int, args : Th list) : V =\n    case i of\n      "
               ^ alternatives (0, rs)

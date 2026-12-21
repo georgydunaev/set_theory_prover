@@ -14,10 +14,12 @@ struct
 
   (* C (s, args): the symbol s with its arguments. L (k, f): an argument that binds k names.
      N k: the number k, that is (succ ... (succ 0)) with k times succ.
-     [WHY] The notation of theory files gives 0 and succ a fixed meaning (a numeral is
-     (succ ... 0)), and names are lists of character codes: as k nested symbols a number would
-     make every comparison of names take as many steps as its codes are large. *)
-  datatype V = C of string * Th list | L of int * (Th list -> V) | N of IntInf.int
+     B k: the byte k, 0 to 255, that is (uchar8 a b c d e f g h) with the bits of k, the highest first.
+     S s: the string s, that is (implode l) with l the list of its bytes.
+     [WHY] The notation of theory files gives 0, succ and a string literal a fixed meaning (a numeral
+     is (succ ... 0)). As nested symbols, a number would make a comparison take as many steps as it is
+     large, and a string eight steps for every byte. *)
+  datatype V = C of string * Th list | L of int * (Th list -> V) | N of IntInf.int | B of int | S of string
   and Cell = Done of V | Todo of unit -> V
   withtype Th = Cell ref
 
@@ -57,9 +59,75 @@ struct
       | C ("succ", [u]) => Option.map (fn k => k + 1) (number u)
       | _ => NONE
 
+  val weights = [128, 64, 32, 16, 8, 4, 2, 1]
+  val byteType : Th = now (C ("UChar8", []))
+
+  (* the list of the bytes of s from number i on; a cell is made when it is looked at *)
+  fun bytesFrom (s : string, i : int) : Th =
+    delay (fn () =>
+      if i >= size s then C ("nil", [byteType])
+      else C ("cons", [byteType, now (B (Char.ord (String.sub (s, i)))), bytesFrom (s, i + 1)]))
+
+  (* a byte or a string by its introduction form, for a rule that looks at it; another value as it is *)
+  fun apart (v : V) : V =
+    case v of
+        S s => C ("implode", [bytesFrom (s, 0)])
+      | B k => C ("uchar8", List.map (fn w => now (C (if (k div w) mod 2 = 1 then "b1" else "b0", []))) weights)
+      | _ => v
+
+  (* the code of a byte, computing its bits; NONE for another form *)
+  fun byteCode (t : Th) : int option =
+    case force t of
+        B k => SOME k
+      | C ("uchar8", bits) =>
+          let
+            fun add ([], []) k = SOME k
+              | add (b :: bs, w :: ws) k =
+                  (case force b of
+                       C ("b1", []) => add (bs, ws) (k + w)
+                     | C ("b0", []) => add (bs, ws) k
+                     | _ => NONE)
+              | add _ _ = NONE
+          in case add (bits, weights) 0 of
+                 SOME k => (t := Done (B k); SOME k)
+               | NONE => NONE end
+      | _ => NONE
+
+  (* what is left of a string: from a number on, or the list of its bytes *)
+  datatype Rest = At of string * int | Cells of Th
+  exception Other
+
+  (* [WHY] Two strings are compared as the rules do it, byte by byte and no further than the first
+     difference: a string may be typed, or not end. Two equal strings are known to the end, and are
+     kept as S. NONE: an argument is no string, and the rules apply. *)
+  fun eqString (a : Th, b : Th) : bool option =
+    let
+      fun rest (S s) = At (s, 0) | rest (C ("implode", [l])) = Cells l | rest _ = raise Other
+      fun next (At (s, i)) =
+            if i >= size s then NONE else SOME (now (B (Char.ord (String.sub (s, i)))), At (s, i + 1))
+        | next (Cells l) =
+            (case force l of
+                 C ("nil", [_]) => NONE
+               | C ("cons", [_, u, m]) => SOME (u, Cells m)
+               | _ => raise Other)
+      fun known u = case byteCode u of SOME k => k | NONE => raise Other
+      fun go (x, y, seen) =
+        case (next x, next y) of
+            (NONE, NONE) =>
+              let val v = Done (S (String.implode (List.rev seen))) in a := v; b := v; true end
+          | (SOME (u, x'), SOME (v, y')) =>
+              let val j = known u val k = known v in j = k andalso go (x', y', Char.chr j :: seen) end
+          | _ => false
+    in
+      case (force a, force b) of
+          (S s, S t) => SOME (s = t)
+        | (v, w) => (SOME (go (rest v, rest w, [])) handle Other => NONE)
+    end
+
   (* [WHY] The functions whose rules are those of equality, order, subtraction (0 below 0) and
-     addition of numbers (obt_extract.ML recognizes them) compute here on integers; their rules
-     would take a step for every succ. NONE: an argument is not a number, and the rules apply. *)
+     addition of numbers, of the code of a byte, the byte of a code and the equality of strings
+     (obt_extract.ML recognizes them) compute here on machine values; their rules would take a step
+     for every succ and every bit. NONE: an argument has another form, and the rules apply. *)
   fun native (kind : string) (args : Th list) : V option =
     let
       fun truth b = C (if b then "true" else "false", [])
@@ -71,8 +139,14 @@ struct
           | "plus" => SOME (N (m + n))
           | _ => NONE
     in
-      case args of
-          [a, b] =>
+      case (kind, args) of
+          ("eqString", [a, b]) => Option.map truth (eqString (a, b))
+        | ("ord8", [a]) => Option.map (N o IntInf.fromInt) (byteCode a)
+        | ("chr8", [a]) =>
+            (case number a of
+                 SOME k => if k < 256 then SOME (B (IntInf.toInt k)) else NONE
+               | NONE => NONE)
+        | (_, [a, b]) =>
             (case force a of
                  N m => (case force b of
                              N n => compute (m, n)
@@ -90,20 +164,29 @@ struct
         else raise Stuck ("a function of " ^ Int.toString k ^ " arguments applied to " ^ Int.toString (length args))
     | ap (C (s, _)) _ = raise Stuck ("the symbol " ^ s ^ " applied as a function")
     | ap (N _) _ = raise Stuck "a number applied as a function"
+    | ap (B _) _ = raise Stuck "a byte applied as a function"
+    | ap (S _) _ = raise Stuck "a string applied as a function"
 
   (* two values are equal: the same symbol with equal arguments. Functions are not compared. *)
   fun same (a : Th, b : Th) : bool =
     a = b orelse
     (case (force a, force b) of
-         (C (s, xs), C (t, ys)) => s = t andalso length xs = length ys andalso ListPair.all same (xs, ys)
+         (S s, S t) => s = t
+       | (B k, B l) => k = l
+       | (S s, w) => same (now (apart (S s)), now w)
+       | (v, S t) => same (now v, now (apart (S t)))
+       | (B k, w) => same (now (apart (B k)), now w)
+       | (v, B l) => same (now v, now (apart (B l)))
+       | (C (s, xs), C (t, ys)) => s = t andalso length xs = length ys andalso ListPair.all same (xs, ys)
        | (N k, N l) => k = l
        | (N _, C _) => false
        | (C _, N _) => false
        | _ => raise Stuck "two functions compared")
 
   (* the value in the notation of theory files; a number for succ ... 0 *)
-  fun show (v : V) : string =
+  fun show (value : V) : string =
     let
+      val v = apart value
       fun number (N k) n = SOME (IntInf.toString (k + IntInf.fromInt n))
         | number (C ("0", [])) n = SOME (Int.toString n)
         | number (C ("succ", [r])) n = number (force r) (n + 1)
@@ -114,6 +197,6 @@ struct
         | (NONE, C (s, [])) => s
         | (NONE, C (s, args)) => "(" ^ String.concatWith " " (s :: List.map (show o force) args) ^ ")"
         | (NONE, L (k, _)) => "(fun/" ^ Int.toString k ^ ")"
-        | (NONE, N _) => raise Stuck "show"
+        | (NONE, _) => raise Stuck "show"
     end
 end

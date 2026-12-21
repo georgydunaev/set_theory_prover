@@ -124,6 +124,87 @@ class TestObtExtract(unittest.TestCase):
             f = label[1:].split()[0]
             self.assertEqual(ours, rules.replace(f + "R", f), label)
 
+    def test_bytes_and_strings_on_machine_values_agree_with_their_rules(self):
+        """ord8, chr8 and eqName of obt_checker.obt compute on bytes and strings; the same functions with
+        their rules in another order, or with another andb, are not recognized: the values are the same."""
+        with open(os.path.join(OBT_DIR, "obt_checker.obt"), encoding="utf-8") as f:
+            source = f.read()
+        text = source[:source.index("Const explode ")]
+        # copies whose name ends in R: other rules for andb and bitValue, so nothing that uses them is recognized
+        names = ["andb", "bitValue", "shiftIn", "ord8", "bitOf", "below", "chr8", "eqBytes", "eqName", "ite"]
+        copies = []
+        for name in ["andb", "ite", "bitValue", "shiftIn", "ord8", "bitOf", "below", "chr8", "eqBytes", "eqName"]:
+            block = re.search(r"^Const " + name + r" .*?^End ;\n", text, re.S | re.M).group(0)
+            if name in ("andb", "ite", "bitValue"):  # the two rules exchanged
+                lines = block.splitlines()
+                lines[2], lines[3] = lines[3], lines[2]
+                block = "\n".join(lines) + "\n"
+            copies.append(re.sub(r"\b(" + "|".join(names) + r")\b", r"\1R", block))
+        text += "".join(copies) + r"""
+        Const firstByte (s : String) |- (firstByte s) : (Option UChar8) ;
+          Computation
+            (firstByte (implode (nil UChar8))) =COMP= (none UChar8) : (Option UChar8) ;
+            (u : UChar8) (l : (List UChar8)) |- (firstByte (implode (cons UChar8 u l))) =COMP= (some UChar8 u) : (Option UChar8) ;
+        End ;
+        Const highBit (u : UChar8) |- (highBit u) : Bit ;
+          Computation
+            (a : Bit) (b : Bit) (c : Bit) (d : Bit) (e : Bit) (f : Bit) (g : Bit) (h : Bit)
+              |- (highBit (uchar8 a b c d e f g h)) =COMP= a : Bit ;
+        End ;
+        Const twin (s : String) (t : String) |- (twin s t) : Bool ;
+          Computation (s : String) |- (twin s s) =COMP= true : Bool ;
+        End ;
+        """
+        self.assertNotIn("codes", text)
+        out = run_sml(f"""
+        val text = {sml(text).replace(chr(10), chr(92) + "n")};
+        val blocks = ObtChecker.read text;
+        val failed = List.filter (fn v => isSome (#problem v)) (ObtChecker.checkBlocks blocks);
+        val _ = print ("REJECTED=" ^ Int.toString (length failed) ^ "\\n");
+        val _ = print ("KINDS=" ^ String.concatWith "," (List.map #1 (ObtExtract.recognized (ObtExtract.definitions blocks))) ^ "\\n");
+        open ObtChecker;
+        fun num 0 = Sym ("0", []) | num k = Sym ("succ", [([], num (k - 1))]);
+        fun app (f, ts) = Sym (f, List.map (fn t => ([], t)) ts);
+        fun bits k = List.map (fn w => Sym (if (k div w) mod 2 = 1 then "b1" else "b0", [])) [128, 64, 32, 16, 8, 4, 2, 1];
+        fun byte k = app ("uchar8", bits k);
+        val byteT = Sym ("UChar8", []);
+        fun list s = List.foldr (fn (c, l) => app ("cons", [byteT, byte (ord c), l])) (app ("nil", [byteT])) (explode s);
+        fun string s = app ("implode", [list s]);
+        (* the same string, not written as a literal: ite chooses the list of its bytes *)
+        fun made s = app ("implode", [app ("ite", [app ("List", [byteT]), Sym ("true", []), list s, list ""])]);
+        fun two (l, t, u) = [(l, t), (l, u)];
+        val stuck = Sym ("x", []);
+        val codes = List.tabulate (256, fn k => k);
+        val ords = List.concat (List.map (fn k => two ("ord" ^ Int.toString k, app ("ord8", [byte k]), app ("ord8R", [byte k]))) codes);
+        val chrs = List.concat (List.map (fn k => two ("chr" ^ Int.toString k, app ("chr8", [num k]), app ("chr8R", [num k]))) (codes @ [256, 300]));
+        val texts = ["", "a", "b", "ab", "abc", "\\"q\\\\\\n", "\\200\\255"];
+        fun pairsOf (f, g) = List.concat (List.map (fn s => List.concat (List.map (fn t =>
+          two ("eq", app ("eqName", [f s, g t]), app ("eqNameR", [f s, g t]))) texts)) texts);
+        val forms =
+          two ("apart", app ("firstByte", [string "ab"]), app ("firstByte", [made "ab"]))
+          @ two ("bit", app ("highBit", [byte 200]), app ("highBit", [app ("chr8", [num 200])]))
+          @ two ("twin", app ("twin", [string "ab", made "ab"]), Sym ("true", []))
+          @ two ("others", app ("twin", [string "ab", made "ac"]), app ("twin", [made "ab", string "ac"]))
+          @ two ("stuck", app ("eqName", [stuck, string "a"]), app ("eqNameR", [stuck, string "a"]));
+        val terms = ords @ chrs @ pairsOf (string, string) @ pairsOf (string, made) @ pairsOf (made, string) @ pairsOf (made, made) @ forms;
+        val code = ObtExtract.program "P" blocks [("lit", string "a\\"\\n\\200")];
+        val _ = print ("LITERAL=" ^ Bool.toString (String.isSubstring "S \\"a\\\\034\\\\010\\\\200\\"" code) ^ "\\n");
+        val _ = extract text terms;
+        fun pairs (a :: b :: rest) = (a, b) :: pairs rest | pairs _ = [];
+        val _ = List.app (fn ((l, t), (_, u)) =>
+          print ("VALUE|" ^ l ^ "|" ^ ObtRuntime.show (t ()) ^ "|" ^ ObtRuntime.show (u ()) ^ "\\n")) (pairs P.values);
+        """)
+        self.assertIn("REJECTED=0", out, out[-3000:])
+        self.assertIn("LITERAL=true", out, out[-3000:])
+        kinds = re.search(r"KINDS=(.*)", out).group(1).split(",")
+        self.assertEqual(sorted(kinds), sorted(["eqNat", "lt", "minus", "plus", "andb", "ite", "bitValue", "shiftIn", "ord8",
+                                                "bitOf", "below", "chr8", "eqBytes", "eqName"]))
+        values = [line.split("|")[1:] for line in out.splitlines() if line.startswith("VALUE|")]
+        self.assertEqual(len(values), 256 + 258 + 4 * 49 + 5, out[-3000:])
+        for label, ours, rules in values:
+            self.assertEqual(ours, rules.replace("eqNameR", "eqName"), label)
+        self.assertEqual([ours for label, ours, _ in values if label == "eq"].count("true"), 4 * 7)
+
 
 def sml(s: str) -> str:
     return '"' + s.replace("\\", "\\\\").replace('"', '\\"') + '"'

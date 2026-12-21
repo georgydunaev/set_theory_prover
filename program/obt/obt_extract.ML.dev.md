@@ -7,7 +7,7 @@ example; `tests/test_obt_extract.py` tests that, for every theorem `(Id A t v)` 
 checker proves, the program gives `t` and `v` the same value.
 
 `./obelisk run FILE.obt` runs `main` of a checked file in the terminal (`obt_console.ML`): `(main input)`
-is the text that is printed, where `input` is the text that is typed, both lists of character codes.
+is the text that is printed, where `input` is the text that is typed, both a `String` (`types.obt`).
 [WHY] An argument is computed when it is looked at, so the program prints as far as it can before it
 reads a line; the theory file needs no input and output. `examples/obt/hello.obt` and
 `examples/obt/calculator.obt` are examples (`tests/test_obt_run.py`).
@@ -62,10 +62,24 @@ reads a line; the theory file needs no input and output. `examples/obt/hello.obt
   meaning. `(succ t)` computes `t` at once.
 - A symbol whose computation rules are, in this order and up to its own name and the names of the
   premises, those of equality, order, subtraction (with 0 for `m - n` when `n > m`) or addition of
-  numbers (`ObtExtract.arithmetic`) computes on integers (`ObtRuntime.native`) when both arguments
+  numbers (`ObtExtract.patterns`) computes on integers (`ObtRuntime.native`) when both arguments
   are numbers, and by its rules otherwise. [WHY] The rules fix the value on numbers, and they take
   a step for every `succ`. On every path these rules compute both arguments, the first first, and so
   does the program. `tests/test_obt_extract.py` compares the two on numbers and on other terms, with
   the same rules in another order, which are not recognized.
+- A byte and a string are machine values too (decision `mktd3/native-bytes`): `ObtRuntime.B` holds
+  the code of a `UChar8`, and `ObtRuntime.S` an SML string. A string literal is written as one `S`,
+  unless the file gives one of its symbols (`implode`, `cons`, `nil`, `uchar8`, `b0`, `b1`) computation
+  rules. A rule that looks at the form of a byte or a string gets it by `ObtRuntime.apart`, a string
+  one byte at a time.
+- `ord8` (the code of a byte), `chr8` (the byte of a code below 256) and `eqString` (equality of
+  strings) are recognized by their rules as well, in the form they have in `obt_checker.obt` (there
+  `eqString` is `eqName`). Their rules use other functions, so the patterns are a list: `'plus` in a
+  pattern is a symbol recognized as `plus` by a pattern before it. `andb`, `ite`, `bitValue`,
+  `shiftIn`, `bitOf`, `below` and `eqBytes` are recognized only for that and compute by their rules.
+- `eqString` looks at the bytes in the order of the rules and stops at the first difference: [WHY] a
+  string may be typed, or not end. Two strings found equal are kept as `S`.
+  `tests/test_obt_extract.py` compares `ord8`, `chr8` and `eqString` with functions that are not
+  recognized.
 
 Nothing is proved about the translation; the evidence is the test above.

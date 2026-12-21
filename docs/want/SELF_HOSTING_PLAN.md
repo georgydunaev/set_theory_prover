@@ -8,7 +8,7 @@ programs are theory files (.obt). Tickets: GitLab project 3, label `self-hosting
 1. A theory file of programs: the types they use and functions defined by computation rules
    (`examples/obt/programs.obt`). Done: `program/obt/obt_extract.ML` writes a checked file as
    an SML program (`obt_extract.ML.dev.md`).
-2. The data of the checker in a theory file: names as lists of numbers, terms, rules, blocks.
+2. The data of the checker in a theory file: names as strings, terms, rules, blocks.
    Done: `program/obt/obt_checker.obt` with `occurs`, `same` and `subst`
    (`obt_checker.obt.dev.md`).
 3. The checker of theory files written in a theory file, in the order of
