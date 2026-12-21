@@ -821,8 +821,7 @@ fun render_nbg_sections grouped =
   end;
 
 (* [WHY] #8114: the one axiom list of MKTD1 and MKTD3 on the website, generated from the tables in
-   verified_theorems.ML (mktd1AxiomRules, mktdAxiomTable, eliminablePostulates,
-   mktd3PostulateTable); the same data as docs/generated/MKTD3_AXIOM_FOOTPRINT.txt. *)
+   verified_theorems.ML (mktd1AxiomRules, mktdAxiomTable, mktd3PostulateTable); the same data as docs/generated/MKTD3_AXIOM_FOOTPRINT.txt. *)
 fun render_axiom_table_section () =
   let
     fun row cells = "        " ^ htTr (String.concat (List.map (fn c => htTd c) cells)) ^ "\n"
@@ -835,9 +834,7 @@ fun render_axiom_table_section () =
     val t2 = table [(nameMKTD3 ^ " postulate"), (nameMKTD1 ^ " entry"), "Relation"]
       (List.map (fn (n, m1, note) => row [htCode n, html_escape m1, html_escape note]) VerifiedTheorems.mktdAxiomTable)
     val t3 = table [(nameMKTD3 ^ " postulate"), "Kind", "Note"]
-      (List.map (fn (n, _) => row [htCode n, "eliminable", "a closed proof from the other postulates, re-checked at load time"])
-         VerifiedTheorems.eliminablePostulates @
-       List.map (fn (n, k, note) => row [htCode n, html_escape k, html_escape note]) VerifiedTheorems.mktd3PostulateTable)
+      (List.map (fn (n, k, note) => row [htCode n, html_escape k, html_escape note]) VerifiedTheorems.mktd3PostulateTable)
   in
     "  " ^ htSectionA [htAttr "class" "entries-section", htAttr "id" "axiom-table"]
       ("\n    " ^ htDivA [htAttr "class" "section-header"]
@@ -950,7 +947,7 @@ fun outline2_rows () =
         ("NBG-" ^ pad3 (#id th), shown, #name th, #statement th,
          References.recordPage (#name th), if kind <> "Thm" then "" else
            case List.filter (fn n => VerifiedTheorems.postulateClass n = SOME "theorem")
-                            (VerifiedTheorems.irreducibleAxiomsUsed th) of
+                            (VerifiedTheorems.axiomsUsed th) of
              [] => ""
            | names => "the proof assumes " ^ String.concatWith ", " names)
       end
@@ -1242,12 +1239,6 @@ fun outline_back () =
 (* [WHY] #8233: the page of a kernel declaration (postulate or axiom), written by the generator of
    each system that contains it (MKTD3: all; MKTD2: the strict ones), at
    References.declarationHref. Moved here from MKTD3_html_generator.ML. *)
-fun context_evidence name =
-  case List.find (fn (n, _) => n = name) VerifiedTheorems.eliminablePostulates of
-    SOME (_, proof) =>
-      htH2 "Proof program" ^ htPreA [htAttr "class" "outline"]
-        (linked_term false (fn () => term_to_unicode proof))
-  | NONE => ""
 fun formula prefix t =
   htDivA [htAttr "class" "formula-unicode"] (html_escape prefix ^ linked_term false (fn () => term_to_unicode t)) ^
   htDivA [htAttr "class" "formula-latex"] ("\\(" ^ str_replace "_" "\\_" prefix ^ linked_term true (fn () => term_to_unicode t) ^ "\\)") ^
@@ -1295,7 +1286,7 @@ fun declaration_systems (d: References.declaration) =
 fun write_declaration (d: References.declaration) =
   let val body = htSectionA [htAttr "class" "entries-section"]
         ((if #explanation d = "" then "" else htP (html_escape (#explanation d))) ^ declaration_systems d ^ declaration (#name d) (#statement d) ^
-         (if Option.isSome (#definition d) then definition (#definition d) else registered_definition (#name d)) ^ evidence (#related d) ^ context_evidence (#name d))
+         (if Option.isSome (#definition d) then definition (#definition d) else registered_definition (#name d)) ^ evidence (#related d))
   in write_both (References.declarationHref d) (make_page (html_escape (#title d), #number d ^ " &middot; " ^ outline_back (), body)) end
 
 (* The page of one record and, for a derived record, the page of its checked proof, under the

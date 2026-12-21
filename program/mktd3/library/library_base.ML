@@ -192,21 +192,12 @@ struct
             Id (Pi ("x", Var "A", App (Var "B", Var "x")), Var "f", Var "g"))))))),
     ("pst_proof_irrelevance",
       Pi ("P", TProp, Pi ("p", Var "P", Pi ("q", Var "P", Id (Var "P", Var "p", Var "q"))))),
-    ("pst_empty_no_elements", Pi ("z", TClass, Pi ("_", In (Var "z") EmptySet, Const "False"))),
     ("axm_heredity", Forall "A" TClass (Forall "B" TClass (Impl (And (Subset (Var "A") (Var "B")) (IsSet (Var "B"))) (IsSet (Var "A"))))),
     ("axm_exponent", Forall "x" TClass (Impl (IsSet (Var "x")) (IsSet (Power (Var "x"))))),
     ("axm_regularity", Forall "X" TClass (Impl (Subset (Power (Var "X")) (Var "X")) (Subset UnivV (Var "X")))),
     ("axm_global_choice", Forall "A" TClass (Impl (Exists "x" TClass (In (Var "x") (Var "A"))) (In (App (Const "choice", Var "A")) (Var "A")))),
     ("axm_omega_set", IsSet Omega),
-    ("pst_on_intro", Forall "x" TClass (Impl (And (IsSet (Var "x")) (Ord (Var "x"))) (In (Var "x") (Const "On")))),
     ("SuccOrd", Pi ("_", TClass, TClass)),
-    ("pst_empty_set", IsSet EmptySet),
-    ("pst_empty_ord", Ord EmptySet),
-    ("pst_ord_succ_set", Forall "a" TClass (Impl (IsSet (Var "a")) (IsSet (App (Const "SuccOrd", Var "a"))))),
-    ("pst_ord_succ_ord", Forall "a" TClass (Impl (And (IsSet (Var "a")) (Ord (Var "a"))) (Ord (App (Const "SuccOrd", Var "a"))))),
-    ("pst_on_elim", Forall "x" TClass (Impl (In (Var "x") (Const "On")) (And (IsSet (Var "x")) (Ord (Var "x"))))),
-    ("pst_peano_zero_not_succ", Pi ("n", TNat, Pi ("h", Id (TNat, Succ (Var "n"), NatLit 0), Const "False"))),
-    ("pst_peano_succ_inj", Pi ("n", TNat, Pi ("m", TNat, Pi ("h", Id (TNat, Succ (Var "n"), Succ (Var "m")), Id (TNat, Var "n", Var "m"))))),
     ("CardOf", Pi ("_", TClass, TClass)),
     ("ClassMap", Pi ("_", TClass, Pi ("_", TClass, Pi ("_", TClass, TProp)))),
     ("AtMostOne", Pi ("_", Pi ("_", TClass, TProp), TProp)),
@@ -228,20 +219,7 @@ struct
     ("Kappa", Pi ("_", Pi ("_", TClass, TProp), TClass)),  (* class comprehension; membership: definitionTable *)
     ("axm_extensionality", Forall "X" TClass (Forall "Y" TClass (Impl (Forall "z" TClass (Iff (In (Var "z") (Var "X")) (In (Var "z") (Var "Y"))))
                                                                      (Eq (Var "X") (Var "Y"))))),
-    ("pst_ind_intro", Forall "X" TClass (Impl (And (In EmptySet (Var "X"))
-                                                  (Forall "y" TClass (Impl (In (Var "y") (Var "X"))
-                                                                           (In (App (Const "SuccOrd", Var "y")) (Var "X")))))
-                                             (Ind (Var "X")))),
-    ("pst_ind_elim", Forall "Q" TClass (Impl (Ind (Var "Q"))
-                                            (And (In EmptySet (Var "Q"))
-                                                 (Forall "y" TClass (Impl (In (Var "y") (Var "Q"))
-                                                                          (In (App (Const "SuccOrd", Var "y")) (Var "Q"))))))),
-    ("pst_omega_elements_trans", Forall "B" TClass (Impl (In (Var "B") Omega) (Trans (Var "B")))),
-    ("pst_omega_trans_from_ind", Impl (Ind Omega) (Impl (Forall "B" TClass (Impl (In (Var "B") Omega) (Trans (Var "B")))) (Trans Omega))),
-    ("pst_cardof_never_v", Forall "K" TClass (Impl (Eq (App (Const "CardOf", Var "K")) UnivV) (Const "False"))),
     ("axm_size_limitation", Forall "X" TClass (Impl (In (App (Const "CardOf", Var "X")) (App (Const "CardOf", UnivV))) (IsSet (Var "X")))),
-    ("pst_dunaev_pr1", Forall "A" TClass (Forall "B" TClass (Eq (App (Const "DunaevPr1", App (App (Const "DOPair", Var "A"), Var "B"))) (Var "A")))),
-    ("pst_dunaev_pr2", Forall "A" TClass (Forall "B" TClass (Eq (App (Const "DunaevPr2", App (App (Const "DOPair", Var "A"), Var "B"))) (Var "B")))),
     (* [WHY] The dependent-sum model is SigmaModel (not Sigma, the type former), and its
        elements are Dunaev pairs, as in MKTD1 thm_sigma_model (FACTBOOK 7).  An opaque
        constant OPair stood here; it shared its name with the Kuratowski helper OPair. *)

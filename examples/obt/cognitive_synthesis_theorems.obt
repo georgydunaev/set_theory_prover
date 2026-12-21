@@ -2,6 +2,8 @@
 # From examples/cognitive_synthesis_theorems.mktd3 by ./obelisk obt (program/mktd3/theories/nbg_to_obt.ML).
 # Check:  ./obelisk compile FILE.obt     Show:  ./obelisk view FILE.obt
 # Left out: prod_intro: exception: TypeError "Unbound hypothesis/variable: pst_dunaev_pair_set"
+# Left out: yoneda_nat_eval_bij: Unbound identifier: IdMor
+# Left out: univ_indexed_union_id_step: Unbound identifier: IdMor
 
 # ---- types ----
 
@@ -268,11 +270,22 @@ Const DunaevPr2
          =COMP= (pr set2 A) : Class ;
 End ;
 
-Axm pst_dunaev_pr1 :
+Axm thm_dunaev_pr1_derived :
   (Forall (A : Class) -> (Forall (B : Class) -> (Id Class (DunaevPr1 (DOPair A B)) A))) ;
 
-Axm pst_dunaev_pr2 :
+Axm thm_dunaev_pr2_derived :
   (Forall (A : Class) -> (Forall (B : Class) -> (Id Class (DunaevPr2 (DOPair A B)) B))) ;
+
+Type Or
+  Formation
+    (A : prop) (B : prop)
+      |- (Or A B) : prop ;
+  Computation
+    (A : prop) (B : prop)
+      |- (Or A B)
+         =COMP= (Forall (C : prop) ->
+                  (Forall (_ : (Forall (_ : A) -> C)) -> (Forall (_ : (Forall (_ : B) -> C)) -> C))) : prop ;
+End ;
 
 Const ValOf
     (A : Class) (B : Class)
@@ -281,15 +294,9 @@ Const ValOf
     (z : Class) (A : Class) (B : Class)
       |- (In z (ValOf A B))
          =COMP= (And (_ : (Set z)) *
-                  (Forall (C : prop) ->
-                    (Forall (_ : (Forall (_ : (Exists (s : Class) *
-                                                (And (_ : (In (DOPair B s) A)) * (In z s)))) ->
-                                   C)) ->
-                      (Forall (_ : (Forall (_ : (Forall (_ : (Exists (s : Class) *
-                                                               (In (DOPair B s) A))) ->
-                                                  False)) ->
-                                     C)) ->
-                        C)))) : prop ;
+                  (Or
+                    (Exists (s : Class) * (And (_ : (In (DOPair B s) A)) * (In z s)))
+                    (Forall (_ : (Exists (s : Class) * (In (DOPair B s) A))) -> False))) : prop ;
 End ;
 
 Const BinInter
@@ -301,11 +308,6 @@ Const BinInter
          =COMP= (And (_ : (In z A)) * (In z B)) : prop ;
 End ;
 
-Const IdMor
-    (A : Class)
-      |- (IdMor A) : Class ;
-End ;
-
 Const SuccOrd
     (A : Class)
       |- (SuccOrd A) : Class ;
@@ -313,15 +315,6 @@ Const SuccOrd
     (A : Class)
       |- (SuccOrd A)
          =COMP= (BinUnion A (Singleton A)) : Class ;
-End ;
-
-Const Union
-    (A : Class)
-      |- (Union A) : Class ;
-  Computation
-    (z : Class) (A : Class)
-      |- (In z (Union A))
-         =COMP= (Exists (y : Class) * (And (_ : (In y A)) * (In z y))) : prop ;
 End ;
 
 # ---- theorems ----
@@ -606,7 +599,8 @@ Thm dunaev_pair_projections :
       (And (_ : (Id Class (DunaevPr1 (DOPair A B)) A)) * (Id Class (DunaevPr2 (DOPair A B)) B))))
   := (fn (A : Class) =>
        (fn (B : Class) =>
-         (pair (_. (Id Class (DunaevPr2 (DOPair A B)) B)) (pst_dunaev_pr1 A B) (pst_dunaev_pr2 A B)))) ;
+         (pair (_. (Id Class (DunaevPr2 (DOPair A B)) B)) (thm_dunaev_pr1_derived A B)
+           (thm_dunaev_pr2_derived A B)))) ;
 
 Thm rel_inclusion_refl :
   (Forall (R : Class) -> (Forall (x : Class) -> (Forall (_ : (In x R)) -> (In x R))))
@@ -622,8 +616,8 @@ Thm dunaev_pair_pr1_eq :
            (DunaevPr1 (DOPair A B))
            A
            (fst
-             (pair (_. (Id Class (DunaevPr2 (DOPair A B)) B)) (pst_dunaev_pr1 A B)
-               (pst_dunaev_pr2 A B)))))) ;
+             (pair (_. (Id Class (DunaevPr2 (DOPair A B)) B)) (thm_dunaev_pr1_derived A B)
+               (thm_dunaev_pr2_derived A B)))))) ;
 
 Thm dunaev_pair_pr2_eq :
   (Forall (A : Class) -> (Forall (B : Class) -> (Id Class B (DunaevPr2 (DOPair A B)))))
@@ -635,8 +629,8 @@ Thm dunaev_pair_pr2_eq :
            (DunaevPr2 (DOPair A B))
            B
            (snd
-             (pair (_. (Id Class (DunaevPr2 (DOPair A B)) B)) (pst_dunaev_pr1 A B)
-               (pst_dunaev_pr2 A B)))))) ;
+             (pair (_. (Id Class (DunaevPr2 (DOPair A B)) B)) (thm_dunaev_pr1_derived A B)
+               (thm_dunaev_pr2_derived A B)))))) ;
 
 Thm dunaev_pair_both_sym :
   (Forall (A : Class) ->
@@ -651,16 +645,16 @@ Thm dunaev_pair_both_sym :
              (DunaevPr1 (DOPair A B))
              A
              (fst
-               (pair (_. (Id Class (DunaevPr2 (DOPair A B)) B)) (pst_dunaev_pr1 A B)
-                 (pst_dunaev_pr2 A B))))
+               (pair (_. (Id Class (DunaevPr2 (DOPair A B)) B)) (thm_dunaev_pr1_derived A B)
+                 (thm_dunaev_pr2_derived A B))))
            ((fn (x : Class) =>
               (fn (y : Class) =>
                 (fn (h : (Id Class x y)) => (transport Class (z. (Id Class z x)) x y h (refl x)))))
              (DunaevPr2 (DOPair A B))
              B
              (snd
-               (pair (_. (Id Class (DunaevPr2 (DOPair A B)) B)) (pst_dunaev_pr1 A B)
-                 (pst_dunaev_pr2 A B))))))) ;
+               (pair (_. (Id Class (DunaevPr2 (DOPair A B)) B)) (thm_dunaev_pr1_derived A B)
+                 (thm_dunaev_pr2_derived A B))))))) ;
 
 Thm union_comm_elements :
   (Forall (A : Class) ->
@@ -920,8 +914,8 @@ Thm dunaev_pair_eq_trans_proj :
                  (DunaevPr1 (DOPair A B))
                  A
                  (fst
-                   (pair (_. (Id Class (DunaevPr2 (DOPair A B)) B)) (pst_dunaev_pr1 A B)
-                     (pst_dunaev_pr2 A B))))
+                   (pair (_. (Id Class (DunaevPr2 (DOPair A B)) B)) (thm_dunaev_pr1_derived A B)
+                     (thm_dunaev_pr2_derived A B))))
                hEq))))) ;
 
 Thm prod_elim_left :
@@ -977,8 +971,8 @@ Thm prod_elim_left :
                              u0
                              (fst
                                (pair (_. (Id Class (DunaevPr2 (DOPair u0 v0)) v0))
-                                 (pst_dunaev_pr1 u0 v0)
-                                 (pst_dunaev_pr2 u0 v0))))
+                                 (thm_dunaev_pr1_derived u0 v0)
+                                 (thm_dunaev_pr2_derived u0 v0))))
                            ((fn (P : (Pi (_ : Class) -> prop)) =>
                               (fn (x1 : Class) =>
                                 (fn (y1 : Class) =>
@@ -989,8 +983,9 @@ Thm prod_elim_left :
                              (DOPair u0 v0)
                              (snd hv)
                              (fst
-                               (pair (_. (Id Class (DunaevPr2 (DOPair x y)) y)) (pst_dunaev_pr1 x y)
-                                 (pst_dunaev_pr2 x y)))))
+                               (pair (_. (Id Class (DunaevPr2 (DOPair x y)) y))
+                                 (thm_dunaev_pr1_derived x y)
+                                 (thm_dunaev_pr2_derived x y)))))
                          (fst (fst hv))))
                      hu))
                  (snd h))))))) ;
@@ -1048,8 +1043,8 @@ Thm prod_elim_right :
                              v0
                              (snd
                                (pair (_. (Id Class (DunaevPr2 (DOPair u0 v0)) v0))
-                                 (pst_dunaev_pr1 u0 v0)
-                                 (pst_dunaev_pr2 u0 v0))))
+                                 (thm_dunaev_pr1_derived u0 v0)
+                                 (thm_dunaev_pr2_derived u0 v0))))
                            ((fn (P : (Pi (_ : Class) -> prop)) =>
                               (fn (x1 : Class) =>
                                 (fn (y1 : Class) =>
@@ -1060,8 +1055,9 @@ Thm prod_elim_right :
                              (DOPair u0 v0)
                              (snd hv)
                              (snd
-                               (pair (_. (Id Class (DunaevPr2 (DOPair x y)) y)) (pst_dunaev_pr1 x y)
-                                 (pst_dunaev_pr2 x y)))))
+                               (pair (_. (Id Class (DunaevPr2 (DOPair x y)) y))
+                                 (thm_dunaev_pr1_derived x y)
+                                 (thm_dunaev_pr2_derived x y)))))
                          (snd (fst hv))))
                      hu))
                  (snd h))))))) ;
@@ -1115,8 +1111,8 @@ Thm dunaev_pair_pr2_eq_trans :
                  (DunaevPr2 (DOPair A B))
                  B
                  (snd
-                   (pair (_. (Id Class (DunaevPr2 (DOPair A B)) B)) (pst_dunaev_pr1 A B)
-                     (pst_dunaev_pr2 A B))))
+                   (pair (_. (Id Class (DunaevPr2 (DOPair A B)) B)) (thm_dunaev_pr1_derived A B)
+                     (thm_dunaev_pr2_derived A B))))
                hEq))))) ;
 
 Thm dunaev_pair_sym_eq :
@@ -2320,32 +2316,6 @@ Thm lt_topology_meet_step :
                           (And (_ : (In p Omega)) * (In q Omega)))) =>
                  ((fst h) (snd h)))))))) ;
 
-Thm yoneda_nat_eval_bij :
-  (Forall (NatHomF : Class) ->
-    (Forall (EqFA : Class) ->
-      (Forall (EqNat : Class) ->
-        (Forall (Psi : Class) ->
-          (Forall (A : Class) ->
-            (Forall (phi : Class) ->
-              (Forall (u : Class) ->
-                (Forall (_ : (And (_ : (Forall (_ : (In phi NatHomF)) ->
-                                         (In (DOPair (ValOf phi (IdMor A)) u) EqFA))) *
-                               (Forall (_ : (In (DOPair (ValOf phi (IdMor A)) u) EqFA)) ->
-                                 (In (DOPair (ValOf Psi u) phi) EqNat)))) ->
-                  (Forall (_ : (In phi NatHomF)) -> (In (DOPair (ValOf Psi u) phi) EqNat))))))))))
-  := (fn (NatHomF : Class) =>
-       (fn (EqFA : Class) =>
-         (fn (EqNat : Class) =>
-           (fn (Psi : Class) =>
-             (fn (A : Class) =>
-               (fn (phi : Class) =>
-                 (fn (u : Class) =>
-                   (fn (h : (And (_ : (Forall (_ : (In phi NatHomF)) ->
-                                        (In (DOPair (ValOf phi (IdMor A)) u) EqFA))) *
-                              (Forall (_ : (In (DOPair (ValOf phi (IdMor A)) u) EqFA)) ->
-                                (In (DOPair (ValOf Psi u) phi) EqNat)))) =>
-                     (fn (hPhi : (In phi NatHomF)) => ((snd h) ((fst h) hPhi))))))))))) ;
-
 Thm topology_trans_step :
   (Forall (CovU : Class) ->
     (Forall (PullbackCov : Class) ->
@@ -2450,18 +2420,6 @@ Thm limit_ord_succ_closure_proj :
                                 (Forall (_ : (In a kap)) -> (In (SuccOrd a) kap))))) *
                     (In b kap))) =>
            (pair (_. (In (SuccOrd b) kap)) (fst (fst h)) ((snd (fst h)) b (snd h)))))) ;
-
-Thm univ_indexed_union_id_step :
-  (Forall (Ucls : Class) ->
-    (Forall (x : Class) ->
-      (Forall (_ : (And (_ : (Forall (_ : (In x Ucls)) -> (In (DOPair x (IdMor x)) Ucls))) *
-                     (Forall (_ : (In (DOPair x (IdMor x)) Ucls)) -> (In (Union x) Ucls)))) ->
-        (Forall (_ : (In x Ucls)) -> (In (Union x) Ucls)))))
-  := (fn (Ucls : Class) =>
-       (fn (x : Class) =>
-         (fn (h : (And (_ : (Forall (_ : (In x Ucls)) -> (In (DOPair x (IdMor x)) Ucls))) *
-                    (Forall (_ : (In (DOPair x (IdMor x)) Ucls)) -> (In (Union x) Ucls)))) =>
-           (fn (hxU : (In x Ucls)) => ((snd h) ((fst h) hxU)))))) ;
 
 Thm univ_inter_on_limit_irrefl :
   (Forall (Ucls : Class) ->

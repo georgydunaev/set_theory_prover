@@ -37,7 +37,7 @@ term theorem thm_omega_induction :
              ((fst (def_omega n)) hn (Kappa (fn (k : Class) => (And (In k omega) (P k))))
                (typed (Ind (Kappa (fn (k : Class) => (And (In k omega) (P k)))))
                  ((typed (In EmptySet (Kappa (fn (k : Class) => (And (In k omega) (P k)))))
-                    (pst_empty_set, (thm_emptyset_in_omega, zero))),
+                    (thm_emptyset_is_set, (thm_emptyset_in_omega, zero))),
                    (fn (k : Class) (hk : (In k (Kappa (fn (k : Class) => (And (In k omega) (P k)))))) =>
                      (typed (In (SuccOrd k) (Kappa (fn (k : Class) => (And (In k omega) (P k)))))
                        ((thm_member_is_set (SuccOrd k) omega (thm_successor_in_omega k (fst (snd hk)))),
@@ -135,7 +135,7 @@ term theorem thm_ordinal_sum_zero_left :
            (fn (x : Class) =>
              ((fn (h : (In x (OrdSum EmptySet b))) =>
                  (or_elim (In x EmptySet) (sum_tail EmptySet b x) ((fst (thm_ordinal_sum_member EmptySet b (fst thm_on_ind) hb x)) h) (In x b)
-                   (fn (l : (In x EmptySet)) => (false_elim (In x b) (pst_empty_no_elements x l)))
+                   (fn (l : (In x EmptySet)) => (false_elim (In x b) (thm_empty_no_elements x l)))
                    (fn (t : (sum_tail EmptySet b x)) =>
                      (t (In x b)
                        (fn (c : Class) (hc : (is_sum EmptySet b x c)) =>
@@ -347,7 +347,7 @@ term theorem thm_ordinal_product_member :
            (fn (b : Class) (hb : (In b On)) (ih : (Pi (c : Class) (_ : (In c b)) (_ : (In x (OrdProduct a c))) -> (product_member a c x))) (h : (In x (OrdProduct a b))) =>
              (or_elim (In x EmptySet) (Exists Class (fn (c : Class) => (below_iterated EmptySet (product_step a) b x c)))
                ((fst (thm_iteration_member On EmptySet (product_step a) b (thm_product_iterable a ha) hb x)) h) (product_member a b x)
-               (fn (l : (In x EmptySet)) => (false_elim (product_member a b x) (pst_empty_no_elements x l)))
+               (fn (l : (In x EmptySet)) => (false_elim (product_member a b x) (thm_empty_no_elements x l)))
                (fn (r : (Exists Class (fn (c : Class) => (below_iterated EmptySet (product_step a) b x c)))) =>
                  (r (product_member a b x)
                    (fn (c : Class) (hc : (below_iterated EmptySet (product_step a) b x c)) =>
@@ -394,11 +394,11 @@ term theorem thm_ordinal_product_zero_left :
          (fn (x : Class) (h : (In x (OrdProduct EmptySet b))) =>
            ((fst (thm_ordinal_product_member EmptySet b (fst thm_on_ind) hb x)) h False
              (fn (c : Class) (hc : (product_at EmptySet b x c)) =>
-               (hc False (fn (d : Class) (hd : (is_product EmptySet b x c d)) => (pst_empty_no_elements d (fst (snd hd))))))))));
+               (hc False (fn (d : Class) (hd : (is_product EmptySet b x c d)) => (thm_empty_no_elements d (fst (snd hd))))))))));
 
 term theorem thm_zero_in_one :
   (In EmptySet set1)
-  := (thm_singleton_self_in EmptySet pst_empty_set);
+  := (thm_singleton_self_in EmptySet thm_emptyset_is_set);
 
 term theorem thm_member_of_one :
   (Pi (x : Class) (_ : (In x set1)) -> (Id Class x EmptySet))

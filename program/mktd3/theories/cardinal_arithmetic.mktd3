@@ -105,7 +105,7 @@ term theorem thm_cardinal_sum_zero :
        (typed (Id Class (CardSum a EmptySet) (CardOf a))
          (same_card (DisjointUnion a EmptySet) a
            ((thm_disjoint_union_least a EmptySet a EmptySet a (thm_card_less_eq_reflexive a) (thm_card_less_eq_reflexive EmptySet)
-               (fn (x : Class) (h : (In x a)) (k : (In x EmptySet)) => (pst_empty_no_elements x k))
+               (fn (x : Class) (h : (In x a)) (k : (In x EmptySet)) => (thm_empty_no_elements x k))
                (typed (Subset a a) (fn (x : Class) (h : (In x a)) => h)) (thm_emptyset_subset_all a)),
              (thm_card_less_eq_transitive a (left_copy a) (DisjointUnion a EmptySet) (fst (thm_left_copy_card a))
                (thm_subclass_implies_card_less_eq (left_copy a) (DisjointUnion a EmptySet) (thm_left_copy_subset a EmptySet)))))));
@@ -187,7 +187,7 @@ term theorem thm_cardinal_product_zero :
   := (fn (a : Class) =>
        (typed (Id Class (CardProduct a EmptySet) (CardOf EmptySet))
          (transport Class (fn (w : Class) => (Id Class (CardOf (Times a EmptySet)) (CardOf w))) (Times a EmptySet) EmptySet
-           (thm_empty_set_elim (Times a EmptySet) (fn (p : Class) (hp : (In p (Times a EmptySet))) => (pst_empty_no_elements (DunaevPr2 p) (fst (snd (thm_times_member a EmptySet p hp))))))
+           (thm_empty_set_elim (Times a EmptySet) (fn (p : Class) (hp : (In p (Times a EmptySet))) => (thm_empty_no_elements (DunaevPr2 p) (fst (snd (thm_times_member a EmptySet p hp))))))
            (refl (CardOf (Times a EmptySet))))));
 
 subsection "The power";

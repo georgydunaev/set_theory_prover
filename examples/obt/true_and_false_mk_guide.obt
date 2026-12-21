@@ -269,10 +269,10 @@ Const DunaevPr2
          =COMP= (pr set2 A) : Class ;
 End ;
 
-Axm pst_dunaev_pr1 :
+Axm thm_dunaev_pr1_derived :
   (Forall (A : Class) -> (Forall (B : Class) -> (Id Class (DunaevPr1 (DOPair A B)) A))) ;
 
-Axm pst_dunaev_pr2 :
+Axm thm_dunaev_pr2_derived :
   (Forall (A : Class) -> (Forall (B : Class) -> (Id Class (DunaevPr2 (DOPair A B)) B))) ;
 
 # ---- theorems ----
@@ -313,7 +313,8 @@ Thm thm_dunaev_proj :
       (And (_ : (Id Class (DunaevPr1 (DOPair A B)) A)) * (Id Class (DunaevPr2 (DOPair A B)) B))))
   := (fn (A : Class) =>
        (fn (B : Class) =>
-         (pair (_. (Id Class (DunaevPr2 (DOPair A B)) B)) (pst_dunaev_pr1 A B) (pst_dunaev_pr2 A B)))) ;
+         (pair (_. (Id Class (DunaevPr2 (DOPair A B)) B)) (thm_dunaev_pr1_derived A B)
+           (thm_dunaev_pr2_derived A B)))) ;
 
 Thm thm_union_comm :
   (Forall (z : Class) ->

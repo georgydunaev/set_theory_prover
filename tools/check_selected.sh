@@ -7,7 +7,7 @@
 # It avoids the full load when only a few theorems changed.
 #   --mktd3  loads dependent_syntax/eval/typechecker and verified_theorems.ML with the
 #            selection hook set: only the selected records, the definitions they use (closed
-#            under definition bodies) and the eliminable postulates they mention are checked.
+#            under definition bodies) are checked.
 #   --mktd1  loads the kernel and the library chain of mktd1/library/foundations.ML up to the last file
 #            that holds a selected name (OBELISK_CHECK_UPTO); the generators of
 #            def_generators_apply.ML run only for selected definitions; index entries

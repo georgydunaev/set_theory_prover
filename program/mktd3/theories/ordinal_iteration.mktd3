@@ -217,7 +217,7 @@ term theorem thm_iteration_zero :
                  ((fst (thm_iteration_member C A S EmptySet H (fst thm_on_ind) x)) h) (In x A)
                  (fn (hA : (In x A)) => hA)
                  (fn (hE : (Exists Class (fn (c : Class) => (below_iterated A S EmptySet x c)))) =>
-                   (hE (In x A) (fn (c : Class) (hc : (below_iterated A S EmptySet x c)) => (false_elim (In x A) (pst_empty_no_elements c (fst hc)))))))),
+                   (hE (In x A) (fn (c : Class) (hc : (below_iterated A S EmptySet x c)) => (false_elim (In x A) (thm_empty_no_elements c (fst hc)))))))),
              (fn (h : (In x A)) => (thm_subset_member A (OrdIter A S EmptySet) (thm_iteration_start_subset C A S EmptySet H (fst thm_on_ind)) x h))))));
 
 term theorem thm_iteration_monotone :

@@ -282,10 +282,10 @@ Const DunaevPr2
          =COMP= (pr set2 A) : Class ;
 End ;
 
-Axm pst_dunaev_pr1 :
+Axm thm_dunaev_pr1_derived :
   (Forall (A : Class) -> (Forall (B : Class) -> (Id Class (DunaevPr1 (DOPair A B)) A))) ;
 
-Axm pst_dunaev_pr2 :
+Axm thm_dunaev_pr2_derived :
   (Forall (A : Class) -> (Forall (B : Class) -> (Id Class (DunaevPr2 (DOPair A B)) B))) ;
 
 # ---- theorems ----
@@ -347,8 +347,8 @@ Thm thm_dunaev_pair_injective :
                      (DunaevPr1 (DOPair A B))
                      A
                      (fst
-                       (pair (_. (Id Class (DunaevPr2 (DOPair A B)) B)) (pst_dunaev_pr1 A B)
-                         (pst_dunaev_pr2 A B))))
+                       (pair (_. (Id Class (DunaevPr2 (DOPair A B)) B)) (thm_dunaev_pr1_derived A B)
+                         (thm_dunaev_pr2_derived A B))))
                    ((fn (x : Class) =>
                       (fn (y : Class) =>
                         (fn (z : Class) =>
@@ -369,8 +369,8 @@ Thm thm_dunaev_pair_injective :
                        hEq
                        (refl (DunaevPr1 (DOPair A B))))
                      (fst
-                       (pair (_. (Id Class (DunaevPr2 (DOPair C D)) D)) (pst_dunaev_pr1 C D)
-                         (pst_dunaev_pr2 C D)))))
+                       (pair (_. (Id Class (DunaevPr2 (DOPair C D)) D)) (thm_dunaev_pr1_derived C D)
+                         (thm_dunaev_pr2_derived C D)))))
                  ((fn (x : Class) =>
                     (fn (y : Class) =>
                       (fn (z : Class) =>
@@ -387,8 +387,8 @@ Thm thm_dunaev_pair_injective :
                      (DunaevPr2 (DOPair A B))
                      B
                      (snd
-                       (pair (_. (Id Class (DunaevPr2 (DOPair A B)) B)) (pst_dunaev_pr1 A B)
-                         (pst_dunaev_pr2 A B))))
+                       (pair (_. (Id Class (DunaevPr2 (DOPair A B)) B)) (thm_dunaev_pr1_derived A B)
+                         (thm_dunaev_pr2_derived A B))))
                    ((fn (x : Class) =>
                       (fn (y : Class) =>
                         (fn (z : Class) =>
@@ -409,8 +409,8 @@ Thm thm_dunaev_pair_injective :
                        hEq
                        (refl (DunaevPr2 (DOPair A B))))
                      (snd
-                       (pair (_. (Id Class (DunaevPr2 (DOPair C D)) D)) (pst_dunaev_pr1 C D)
-                         (pst_dunaev_pr2 C D))))))))))) ;
+                       (pair (_. (Id Class (DunaevPr2 (DOPair C D)) D)) (thm_dunaev_pr1_derived C D)
+                         (thm_dunaev_pr2_derived C D))))))))))) ;
 
 Thm thm_russell_not_in_v :
   (Forall (_ : (In (Kappa (fn (x : Class) => (Forall (_ : (In x x)) -> False))) V)) -> False)

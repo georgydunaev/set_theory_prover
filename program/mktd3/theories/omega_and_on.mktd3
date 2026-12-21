@@ -78,41 +78,72 @@ term theorem thm_cardinality_member_below :
 
 term theorem thm_omega_ind :
   (Ind omega)
-  := (pst_ind_intro omega
-       (((snd (def_omega EmptySet)) (fn (Q : Class) (hIndQ : (Ind Q)) => (fst (pst_ind_elim Q hIndQ)))),
+  := ((snd (def_inductive omega))
+       (((snd (def_omega EmptySet)) (fn (Q : Class) (hIndQ : (Ind Q)) => (fst ((fst (def_inductive Q)) hIndQ)))),
          (fn (y : Class) (hyInOmega : (In y omega)) =>
            ((snd (def_omega (SuccOrd y)))
              (fn (Q : Class) (hIndQ : (Ind Q)) =>
-               ((snd (pst_ind_elim Q hIndQ)) y ((fst (def_omega y)) hyInOmega Q hIndQ)))))));
+               ((snd ((fst (def_inductive Q)) hIndQ)) y ((fst (def_omega y)) hyInOmega Q hIndQ)))))));
 
 term theorem thm_emptyset_in_omega :
   (In EmptySet omega)
-  := (fst (pst_ind_elim omega thm_omega_ind));
+  := (fst ((fst (def_inductive omega)) thm_omega_ind));
 
 term theorem thm_successor_in_omega :
   (Pi (x : Class) (_ : (In x omega)) -> (In (SuccOrd x) omega))
-  := (snd (pst_ind_elim omega thm_omega_ind));
+  := (snd ((fst (def_inductive omega)) thm_omega_ind));
 
+term theorem thm_omega_elements_transitive :
+  (Pi (B : Class) (_ : (In B omega)) -> (Trans B))
+  := (fn (B : Class) (hB : (In B omega)) =>
+       (snd
+         (typed (And (Set B) (Trans B))
+           ((fst (def_omega B)) hB (Kappa (fn (x : Class) => (Trans x)))
+             ((snd (def_inductive (Kappa (fn (x : Class) => (Trans x)))))
+               ((typed (In EmptySet (Kappa (fn (x : Class) => (Trans x))))
+                  (thm_emptyset_is_set, (fst ((fst (def_ord EmptySet)) thm_emptyset_is_ordinal)))),
+                 (fn (y : Class) (hy : (In y (Kappa (fn (x : Class) => (Trans x))))) =>
+                   (typed (In (SuccOrd y) (Kappa (fn (x : Class) => (Trans x))))
+                     ((thm_successor_is_set y (thm_member_is_set y (Kappa (fn (x : Class) => (Trans x))) hy)),
+                       (thm_successor_transitive y (snd (typed (And (Set y) (Trans y)) hy))))))))))));
+
+# The members of omega that are subclasses of omega.
+abbrevTerm omega_below : Class := (Kappa (fn (x : Class) => (And (In x omega) (Subset x omega))));
 term theorem thm_tr_omega :
   (Trans omega)
-  := (pst_omega_trans_from_ind thm_omega_ind pst_omega_elements_trans);
+  := (typed (Trans omega) (fn (B : Class) (hB : (In B omega)) =>
+       (snd (snd
+         (typed (And (Set B) (And (In B omega) (Subset B omega)))
+           ((fst (def_omega B)) hB omega_below
+             ((snd (def_inductive omega_below))
+               ((typed (In EmptySet omega_below) (thm_emptyset_is_set, (thm_emptyset_in_omega, (thm_emptyset_is_subclass omega)))),
+                 (fn (y : Class) (hy : (In y omega_below)) =>
+                   let val k : (And (Set y) (And (In y omega) (Subset y omega))) = hy in
+                     (typed (In (SuccOrd y) omega_below)
+                       ((thm_successor_is_set y (fst k)),
+                         ((thm_successor_in_omega y (fst (snd k))),
+                           (fn (z : Class) (hz : (In z (SuccOrd y))) =>
+                             (successor_cases y z hz (In z omega)
+                               (fn (l : (In z y)) => (thm_subset_member y omega (snd (snd k)) z l))
+                               (fn (e : (Id Class z y)) => (eq_subst (fn (w : Class) => (In w omega)) y z (eq_sym z y e) (fst (snd k)))))))))
+                   end)))))))));
 
 term theorem thm_ord_omega :
   (Ord omega)
-  := ((snd (def_ord omega)) (thm_tr_omega, pst_omega_elements_trans));
+  := ((snd (def_ord omega)) (thm_tr_omega, thm_omega_elements_transitive));
 
 term theorem thm_omega_in_on :
   (In omega On)
-  := (pst_on_intro omega (axm_omega_set, thm_ord_omega));
+  := ((snd (def_on omega)) (axm_omega_set, thm_ord_omega));
 
 term theorem thm_successor_is_ordinal :
   (Pi (a : Class) (_ : (In a On)) -> (In (SuccOrd a) On))
   := (fn (a : Class) (h : (In a On)) =>
-       (pst_on_intro (SuccOrd a) ((pst_ord_succ_set a (fst (pst_on_elim a h))), (pst_ord_succ_ord a (pst_on_elim a h)))));
+       ((snd (def_on (SuccOrd a))) ((thm_successor_is_set a (fst ((fst (def_on a)) h))), (thm_successor_ordinal a (snd ((fst (def_on a)) h))))));
 
 term theorem thm_on_ind :
   (And (In EmptySet On) (Pi (a : Class) (_ : (In a On)) -> (In (SuccOrd a) On)))
-  := ((pst_on_intro EmptySet (pst_empty_set, pst_empty_ord)), thm_successor_is_ordinal);
+  := (((snd (def_on EmptySet)) (thm_emptyset_is_set, thm_emptyset_is_ordinal)), thm_successor_is_ordinal);
 
 definition Card (A : Class) : Prop := (Exists Class (fn (K : Class) => (Id Class (CardOf K) A)));
 
@@ -170,11 +201,37 @@ term theorem thm_on_card :
                          ((thm_member_is_set z% On h%),
                            (fn (a% : Class) (ha% : (In a% (card_bounds V))) => (false_elim (In z% a%) (emptyFamily% a% ha%))))))))))) end));
 
+# The class {{0}} is a set and no ordinal: {0} is its member, and 0 in {{0}} would give 0 = {0}. The members of a
+# cardinality are ordinals, so {{0}} is a member of V and of no cardinality.
+abbrevTerm one_pair : Class := (UPair EmptySet EmptySet);
+abbrevTerm one_pair_pair : Class := (UPair one_pair one_pair);
+term theorem thm_cardinality_not_v :
+  (Pi (K : Class) -> (Not (Id Class (CardOf K) V)))
+  := (fn (K : Class) (h : (Id Class (CardOf K) V)) =>
+       let val s1 : (Set one_pair) = (axm_pair_set EmptySet EmptySet (thm_emptyset_is_set, thm_emptyset_is_set)) in
+       let val zero : (In EmptySet one_pair) =
+         (thm_emptyset_is_set, (or_inl (Id Class EmptySet EmptySet) (Id Class EmptySet EmptySet) (refl EmptySet))) in
+       let val one : (In one_pair one_pair_pair) = (s1, (or_inl (Id Class one_pair one_pair) (Id Class one_pair one_pair) (refl one_pair))) in
+       let val absurd : (Pi (_ : (Id Class EmptySet one_pair)) -> False) =
+         (fn (e : (Id Class EmptySet one_pair)) =>
+           (thm_empty_no_elements EmptySet (eq_subst (fn (X : Class) => (In EmptySet X)) one_pair EmptySet (eq_sym EmptySet one_pair e) zero))) in
+       let val on : (In one_pair_pair On) =
+         (thm_cardinality_member_on K one_pair_pair
+           (eq_subst (fn (X : Class) => (In one_pair_pair X)) V (CardOf K) (eq_sym (CardOf K) V h)
+             (thm_every_set_in_v one_pair_pair (axm_pair_set one_pair one_pair (s1, s1))))) in
+       let val low : (In EmptySet one_pair_pair) =
+         (thm_subset_member one_pair one_pair_pair
+           (thm_trans_member_subset one_pair_pair one_pair
+             (fst ((fst (def_ord one_pair_pair)) (snd ((fst (def_on one_pair_pair)) on)))) one) EmptySet zero) in
+         (or_elim (Id Class EmptySet one_pair) (Id Class EmptySet one_pair)
+           (snd (typed (And (Set EmptySet) (Or (Id Class EmptySet one_pair) (Id Class EmptySet one_pair))) low)) False absurd absurd)
+       end end end end end end);
+
 term theorem thm_v_not_card :
   (Not (Card V))
   := (fn (hCardV : (Card V)) =>
        ((fst (def_is_card V)) hCardV False
-         (fn (K : Class) (hEqV : (Id Class (CardOf K) V)) => (pst_cardof_never_v K hEqV))));
+         (fn (K : Class) (hEqV : (Id Class (CardOf K) V)) => (thm_cardinality_not_v K hEqV))));
 
 term theorem axm_tarski_universes :
   (Pi (X : Class) (_ : (Set X)) -> (Exists Class (fn (U : Class) => (And (Universe U) (In X U)))))

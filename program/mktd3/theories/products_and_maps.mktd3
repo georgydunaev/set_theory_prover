@@ -542,7 +542,7 @@ term theorem thm_card_less_eq_empty :
   := (fn (A : Class) (le : (CardLessEq A EmptySet)) =>
        (thm_card_less_eq_gives_operation A EmptySet le (Id Class A EmptySet)
          (fn (f : Class) (hf : (injects f A EmptySet)) =>
-           (thm_empty_set_elim A (fn (x : Class) (hx : (In x A)) => (pst_empty_no_elements (ValOf f x) ((fst hf) x hx)))))));
+           (thm_empty_set_elim A (fn (x : Class) (hx : (In x A)) => (thm_empty_no_elements (ValOf f x) ((fst hf) x hx)))))));
 
 term theorem thm_maps_same_exponent :
   (Pi (A D B : Class) (_ : (Set D)) (_ : (Set B)) (_ : (CardLessEq A D)) (_ : (CardLessEq D A)) -> (CardLessEq (Maps A B) (Maps D B)))
@@ -828,9 +828,9 @@ term theorem thm_maps_from_empty :
   (Pi (A : Class) (_ : (Set A)) -> (And (CardLessEq (Maps EmptySet A) set1) (CardLessEq set1 (Maps EmptySet A))))
   := (fn (A : Class) (sa : (Set A)) =>
        (thm_one_member_card (Maps EmptySet A) (map_of EmptySet (fn (x : Class) => x))
-         (thm_operation_in_maps EmptySet A (fn (x : Class) => x) pst_empty_set sa (fn (x : Class) (hx : (In x EmptySet)) => (false_elim (In x A) (pst_empty_no_elements x hx))))
+         (thm_operation_in_maps EmptySet A (fn (x : Class) => x) thm_emptyset_is_set sa (fn (x : Class) (hx : (In x EmptySet)) => (false_elim (In x A) (thm_empty_no_elements x hx))))
          (fn (f g : Class) (hf : (In f (Maps EmptySet A))) (hg : (In g (Maps EmptySet A))) =>
-           (thm_maps_equal EmptySet A f g hf hg (fn (x : Class) (hx : (In x EmptySet)) => (false_elim (Id Class (ValOf f x) (ValOf g x)) (pst_empty_no_elements x hx)))))));
+           (thm_maps_equal EmptySet A f g hf hg (fn (x : Class) (hx : (In x EmptySet)) => (false_elim (Id Class (ValOf f x) (ValOf g x)) (thm_empty_no_elements x hx)))))));
 
 term theorem thm_maps_into_one :
   (Pi (A : Class) (_ : (Set A)) -> (And (CardLessEq (Maps A set1) set1) (CardLessEq set1 (Maps A set1))))
@@ -853,7 +853,7 @@ term theorem thm_truth_value_of_member :
 
 term theorem thm_zero_in_truth_value :
   (Pi (B x : Class) (_ : (In x B)) -> (In EmptySet (truth_value B x)))
-  := (fn (B x : Class) (h : (In x B)) => (typed (In EmptySet (truth_value B x)) (pst_empty_set, (thm_zero_in_one, h))));
+  := (fn (B x : Class) (h : (In x B)) => (typed (In EmptySet (truth_value B x)) (thm_emptyset_is_set, (thm_zero_in_one, h))));
 
 term theorem thm_truth_value_in_two :
   (Pi (B x : Class) -> (In (truth_value B x) set2))
@@ -869,7 +869,7 @@ term theorem thm_truth_value_in_two :
          (fn (r : (Not (In x B))) =>
            (ms_member_from_eq EmptySet set2 (truth_value B x)
              (thm_empty_set_elim (truth_value B x) (fn (z : Class) (h : (In z (truth_value B x))) => (r (snd (snd (typed (And (Set z) (And (In z set1) (In x B))) h))))))
-             (typed (In EmptySet set2) (thm_upair_left_in EmptySet set1 pst_empty_set))))));
+             (typed (In EmptySet set2) (thm_upair_left_in EmptySet set1 thm_emptyset_is_set))))));
 
 term theorem thm_members_of_two_equal :
   (Pi (u v : Class) (_ : (In u set2)) (_ : (In v set2)) (_ : (Iff (In EmptySet u) (In EmptySet v))) -> (Id Class u v))
@@ -879,16 +879,16 @@ term theorem thm_members_of_two_equal :
            (or_elim (Id Class v EmptySet) (Id Class v set1) (thm_upair_member_cases EmptySet set1 v hv) (Id Class u v)
              (fn (v0 : (Id Class v EmptySet)) => (eq_trans u EmptySet v u0 (eq_sym v EmptySet v0)))
              (fn (v1 : (Id Class v set1)) =>
-               (false_elim (Id Class u v) (pst_empty_no_elements EmptySet (in_equal EmptySet u EmptySet ((snd e) (in_equal EmptySet set1 v thm_zero_in_one (eq_sym v set1 v1))) u0))))))
+               (false_elim (Id Class u v) (thm_empty_no_elements EmptySet (in_equal EmptySet u EmptySet ((snd e) (in_equal EmptySet set1 v thm_zero_in_one (eq_sym v set1 v1))) u0))))))
          (fn (u1 : (Id Class u set1)) =>
            (or_elim (Id Class v EmptySet) (Id Class v set1) (thm_upair_member_cases EmptySet set1 v hv) (Id Class u v)
              (fn (v0 : (Id Class v EmptySet)) =>
-               (false_elim (Id Class u v) (pst_empty_no_elements EmptySet (in_equal EmptySet v EmptySet ((fst e) (in_equal EmptySet set1 u thm_zero_in_one (eq_sym u set1 u1))) v0))))
+               (false_elim (Id Class u v) (thm_empty_no_elements EmptySet (in_equal EmptySet v EmptySet ((fst e) (in_equal EmptySet set1 u thm_zero_in_one (eq_sym u set1 u1))) v0))))
              (fn (v1 : (Id Class v set1)) => (eq_trans u set1 v u1 (eq_sym v set1 v1)))))));
 
 term theorem thm_two_set :
   (Set set2)
-  := (typed (Set set2) (axm_pair_set EmptySet set1 (pst_empty_set, thm_one_set)));
+  := (typed (Set set2) (axm_pair_set EmptySet set1 (thm_emptyset_is_set, thm_one_set)));
 
 term theorem thm_power_card_less_eq_maps :
   (Pi (A : Class) (_ : (Set A)) -> (CardLessEq (Power A) (Maps A set2)))

@@ -39,7 +39,7 @@ term theorem thm_block_start_member :
          (fn (b : Class) (hb : (In b On)) (ih : (Pi (c : Class) (_ : (In c b)) (_ : (In z (block_start c))) -> (in_some_block c z))) (h : (In z (block_start b))) =>
            (or_elim (In z EmptySet) (Exists Class (fn (c : Class) => (below_iterated EmptySet block_step b z c)))
              ((fst (thm_iteration_member On EmptySet block_step b thm_blocks_iterable hb z)) h) (in_some_block b z)
-             (fn (l : (In z EmptySet)) => (false_elim (in_some_block b z) (pst_empty_no_elements z l)))
+             (fn (l : (In z EmptySet)) => (false_elim (in_some_block b z) (thm_empty_no_elements z l)))
              (fn (r : (Exists Class (fn (c : Class) => (below_iterated EmptySet block_step b z c)))) =>
                (r (in_some_block b z)
                  (fn (c : Class) (hc : (below_iterated EmptySet block_step b z c)) =>
@@ -306,7 +306,7 @@ term theorem thm_disjoint_union_in_two_copies :
   := (fn (A : Class) =>
        ((fn (copy : (Pi (t : Class) (_ : (In t set2)) -> (Subset (Times (Singleton t) A) (Times set2 A)))) =>
           (thm_disjoint_union_least A A (left_copy A) (right_copy A) (Times set2 A) (fst (thm_left_copy_card A)) (fst (thm_right_copy_card A)) (thm_copies_disjoint A A)
-            (typed (Subset (left_copy A) (Times set2 A)) (copy EmptySet (typed (In EmptySet set2) (thm_upair_left_in EmptySet set1 pst_empty_set))))
+            (typed (Subset (left_copy A) (Times set2 A)) (copy EmptySet (typed (In EmptySet set2) (thm_upair_left_in EmptySet set1 thm_emptyset_is_set))))
             (copy set1 (typed (In set1 set2) (thm_upair_right_in EmptySet set1 thm_one_set)))))
          (fn (t : Class) (ht : (In t set2)) =>
            (typed (Subset (Times (Singleton t) A) (Times set2 A))

@@ -17,16 +17,20 @@ term theorem def_is_proper :
   (Pi (K : Class) -> (Iff (Proper K) (Not (Set K))))
   := (fn (K : Class) => (def_iff (Proper K)));
 
+term theorem thm_empty_no_elements :
+  (Pi (z : Class) (_ : (In z EmptySet)) -> False)
+  := (fn (z : Class) (h : (In z EmptySet)) => (snd (typed (And (Set z) False) h)));
+
 term theorem thm_emptyset_is_subclass :
   (Pi (X z : Class) (_ : (In z EmptySet)) -> (In z X))
-  := (fn (X z : Class) (h : (In z EmptySet)) => (false_elim (In z X) (pst_empty_no_elements z h)));
+  := (fn (X z : Class) (h : (In z EmptySet)) => (false_elim (In z X) (thm_empty_no_elements z h)));
 
 term theorem def_empty_set :
   (Pi (X : Class) -> (Iff (Id Class X EmptySet) (Pi (z : Class) -> (Not (In z X)))))
   := (fn (X : Class) =>
        (
          (fn (hEq : (Id Class X EmptySet)) (z : Class) (hzX : (In z X)) =>
-           (pst_empty_no_elements z (eq_subst (fn (C : Class) => (In z C)) X EmptySet hEq hzX))),
+           (thm_empty_no_elements z (eq_subst (fn (C : Class) => (In z C)) X EmptySet hEq hzX))),
          (fn (hNoElts : (Pi (z : Class) -> (Not (In z X)))) =>
            (axm_extensionality X EmptySet
              (fn (z : Class) =>
@@ -77,6 +81,10 @@ term theorem axm_heredity :
   (Pi (A B : Class) (_ : (And (Subset A B) (Set B))) -> (Set A))
   := axm_heredity;
 
+term theorem thm_emptyset_is_set :
+  (Set EmptySet)
+  := (axm_heredity EmptySet omega ((thm_emptyset_is_subclass omega), axm_omega_set));
+
 term theorem axm_exponent :
   (Pi (x : Class) (_ : (Set x)) -> (Set (Power x)))
   := axm_exponent;
@@ -88,6 +96,20 @@ term theorem axm_regularity :
 term theorem def_ord :
   (Pi (A : Class) -> (Iff (Ord A) (And (Trans A) (Pi (B : Class) (_ : (In B A)) -> (Trans B)))))
   := (fn (A : Class) => (def_iff (Ord A)));
+
+term theorem thm_emptyset_is_ordinal :
+  (Ord EmptySet)
+  := ((snd (def_ord EmptySet))
+       ((fn (B : Class) (h : (In B EmptySet)) => (false_elim (Subset B EmptySet) (thm_empty_no_elements B h))),
+         (fn (B : Class) (h : (In B EmptySet)) => (false_elim (Trans B) (thm_empty_no_elements B h)))));
+
+term theorem def_on :
+  (Pi (x : Class) -> (Iff (In x On) (And (Set x) (Ord x))))
+  := (fn (x : Class) => (def_iff (In x On)));
+
+term theorem def_inductive :
+  (Pi (X : Class) -> (Iff (Ind X) (And (In EmptySet X) (Pi (y : Class) (_ : (In y X)) -> (In (SuccOrd y) X)))))
+  := (fn (X : Class) => (def_iff (Ind X)));
 
 term theorem axm_global_choice :
   (Pi (A : Class) (_ : (Exists Class (fn (x : Class) => (In x A)))) -> (In (choice A) A))

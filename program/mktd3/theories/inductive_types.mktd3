@@ -1,5 +1,5 @@
 theory MKTD3;
-use "dunaev_pairs.mktd3";
+use "families.mktd3";
 
 section "Natural numbers, lists and trees encoded as W-types";
 

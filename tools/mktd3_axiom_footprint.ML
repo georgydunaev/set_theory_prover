@@ -22,7 +22,7 @@ local
   fun mem x xs = List.exists (fn y => y = x) xs
   fun union (xs, acc) = List.foldl (fn (x, a) => if mem x a then a else a @ [x]) acc xs
   (* [WHY] once for each theorem: it goes through all the proofs that the theorem rests on *)
-  val postulatesOf = List.map (fn th => (th, irreducibleAxiomsUsed th)) derived
+  val postulatesOf = List.map (fn th => (th, axiomsUsed th)) derived
   val used = List.foldl (fn ((_, cs), acc) => union (cs, acc)) [] postulatesOf
   fun users c = List.map #1 (List.filter (fn (_, cs) => mem c cs) postulatesOf)
   val pure = List.filter (fn (_, cs) => null cs) postulatesOf
@@ -31,7 +31,7 @@ local
                             globalTheoremContext
 in
   val _ = w "GENERATED FILE - do not edit by hand."
-  val _ = w "Source: program/mktd3/library/verified_theorems.ML (globalTheoremContext, eliminablePostulates, allTheorems)"
+  val _ = w "Source: program/mktd3/library/verified_theorems.ML (globalTheoremContext, allTheorems)"
   val _ = w "Generator: tools/mktd3_axiom_footprint.ML"
   val _ = w "Regenerate: cd /botworkspace/set_theory_prover && poly -q --maxheap 1500 --use tools/mktd3_axiom_footprint.ML </dev/null"
   val _ = w ""
@@ -47,13 +47,10 @@ in
   val _ = w (nameMKTD1 ^ " kernel axiom rules and their " ^ nameMKTD3 ^ " counterparts (mktd1AxiomRules):")
   val _ = List.app (fn (r, c) => w ("  " ^ r ^ " -> " ^ c)) mktd1AxiomRules
   val _ = w ""
-  val _ = w "Eliminable postulates (closed proof from the remaining context, re-checked at load time):"
-  val _ = List.app (fn (n, _) => w ("  " ^ n)) eliminablePostulates
-  val _ = w ""
   val _ = w ("Other postulates of " ^ nameMKTD3 ^ " (mktd3PostulateTable; kind, then note):")
   val _ = List.app (fn (n, kind, note) => w ("  " ^ n ^ " [" ^ kind ^ "]: " ^ note)) mktd3PostulateTable
   val _ = w ""
-  val _ = w "Irreducible postulates used by Derived theorems (kind, count, then theorem names):"
+  val _ = w "Postulates used by Derived theorems (kind, count, then theorem names):"
   fun kindOf c = case postulateClass c of SOME k => k | NONE => "unclassified"
   val _ = List.app (fn c =>
             let val us = users c in
@@ -87,8 +84,7 @@ in
   val _ = w ""
   val _ = w "Declared but unused by any Derived theorem:"
   val _ = List.app (fn (n, _) =>
-            if mem n used orelse List.exists (fn (m, _) => m = n) eliminablePostulates then ()
-            else w ("  " ^ n)) ctxPost
+            if mem n used then () else w ("  " ^ n)) ctxPost
   val _ = let val out = TextIO.openOut ("docs/generated/" ^ nameMKTD3 ^ "_AXIOM_FOOTPRINT.txt")
           in List.app (fn s => TextIO.output (out, s ^ "\n")) (List.rev (!lines)); TextIO.closeOut out end
   val _ = print ("Wrote docs/generated/" ^ nameMKTD3 ^ "_AXIOM_FOOTPRINT.txt\n")

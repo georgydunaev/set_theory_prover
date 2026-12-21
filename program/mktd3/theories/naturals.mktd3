@@ -13,11 +13,17 @@ term theorem thm_succ_preserves_nat :
 
 term theorem thm_zero_not_succ :
   (Pi (n : Nat) (h : (Id Nat (succ n) 0)) -> False)
-  := (fn (n : Nat) (h : (Id Nat (succ n) 0)) => (pst_peano_zero_not_succ n h));
+  := (fn (n : Nat) (h : (Id Nat (succ n) 0)) => 
+       ((transport Nat
+          (fn (k : Nat) => (Pi (_ : (nat_rec (fn (_ : Nat) => Prop) True (fn (_ : Nat) (_ : Prop) => False) k)) ->
+            (nat_rec (fn (_ : Nat) => Prop) True (fn (_ : Nat) (_ : Prop) => False) (succ n))))
+          (succ n) 0 h (fn (x : False) => x)) thm_true));
 
 term theorem thm_succ_injective :
   (Pi (n m : Nat) (h : (Id Nat (succ n) (succ m))) -> (Id Nat n m))
-  := (fn (n m : Nat) (h : (Id Nat (succ n) (succ m))) => (pst_peano_succ_inj n m h));
+  := (fn (n m : Nat) (h : (Id Nat (succ n) (succ m))) => 
+       (transport Nat (fn (k : Nat) => (Id Nat n (nat_rec (fn (_ : Nat) => Nat) 0 (fn (p : Nat) (_ : Nat) => p) k)))
+         (succ n) (succ m) h (refl n)));
 
 term theorem thm_add_zero_left :
   (Pi (n : Nat) ->
@@ -30,12 +36,65 @@ term theorem thm_mathematical_induction :
   := (fn (P : (Pi (_ : Nat) -> Prop)) (base : (P 0)) (step : (Pi (n : Nat) (ih : (P n)) -> (P (succ n)))) (n : Nat) =>
        (nat_rec P base step n));
 
+term theorem thm_singleton_is_set :
+  (Pi (a : Class) (_ : (Set a)) -> (Set (Singleton a)))
+  := (fn (a : Class) (ha : (Set a)) =>
+       (axm_heredity (Singleton a) (UPair a a)
+         ((fn (z : Class) (h : (In z (Singleton a))) =>
+            (typed (In z (UPair a a))
+              ((thm_member_is_set z (Singleton a) h),
+                (or_inl (Id Class z a) (Id Class z a) (snd (typed (And (Set a) (Id Class z a)) h)))))),
+           (axm_pair_set a a (ha, ha)))));
+
+# The cases of a member of the successor: a member of a, or a itself.
+abbrevPrf successor_cases (a z : Class) (h : (In z (SuccOrd a))) (G : Prop) (l : (Pi (_ : (In z a)) -> G)) (r : (Pi (_ : (Id Class z a)) -> G)) : G :=
+  (or_elim (In z a) (In z (Singleton a)) h G l (fn (k : (In z (Singleton a))) => (r (snd (typed (And (Set a) (Id Class z a)) k)))));
+
+# The successor of a is a subclass of the union of a and its singleton as a pair.
+term theorem thm_successor_is_set :
+  (Pi (a : Class) (_ : (Set a)) -> (Set (SuccOrd a)))
+  := (fn (a : Class) (ha : (Set a)) =>
+       (axm_heredity (SuccOrd a) (Union (UPair a (Singleton a)))
+         ((fn (z : Class) (h : (In z (SuccOrd a))) =>
+            (typed (In z (Union (UPair a (Singleton a))))
+              (successor_cases a z h (Exists Class (fn (y : Class) => (And (In y (UPair a (Singleton a))) (In z y))))
+                (fn (l : (In z a)) =>
+                  (ex_intro Class (fn (y : Class) => (And (In y (UPair a (Singleton a))) (In z y))) a
+                    ((typed (In a (UPair a (Singleton a))) (ha, (or_inl (Id Class a a) (Id Class a (Singleton a)) (refl a)))), l)))
+                (fn (e : (Id Class z a)) =>
+                  (ex_intro Class (fn (y : Class) => (And (In y (UPair a (Singleton a))) (In z y))) (Singleton a)
+                    ((typed (In (Singleton a) (UPair a (Singleton a)))
+                       ((thm_singleton_is_set a ha), (or_inr (Id Class (Singleton a) a) (Id Class (Singleton a) (Singleton a)) (refl (Singleton a))))),
+                      (typed (In z (Singleton a)) (ha, e)))))))),
+           (axm_union_set (UPair a (Singleton a)) (axm_pair_set a (Singleton a) (ha, (thm_singleton_is_set a ha)))))));
+
+term theorem thm_successor_transitive :
+  (Pi (a : Class) (_ : (Trans a)) -> (Trans (SuccOrd a)))
+  := (fn (a : Class) (t : (Trans a)) =>
+       (typed (Trans (SuccOrd a))
+         (fn (B : Class) (hB : (In B (SuccOrd a))) (z : Class) (hz : (In z B)) =>
+           (typed (In z (SuccOrd a))
+             (or_inl (In z a) (In z (Singleton a))
+               (successor_cases a B hB (In z a)
+                 (fn (l : (In B a)) => (thm_subset_member B a (thm_trans_member_subset a B t l) z hz))
+                 (fn (e : (Id Class B a)) => (eq_subst (fn (w : Class) => (In z w)) B a e hz))))))));
+
+term theorem thm_successor_ordinal :
+  (Pi (a : Class) (_ : (Ord a)) -> (Ord (SuccOrd a)))
+  := (fn (a : Class) (h : (Ord a)) =>
+       ((snd (def_ord (SuccOrd a)))
+         ((thm_successor_transitive a (fst ((fst (def_ord a)) h))),
+           (fn (B : Class) (hB : (In B (SuccOrd a))) =>
+             (successor_cases a B hB (Trans B)
+               (fn (l : (In B a)) => ((snd ((fst (def_ord a)) h)) B l))
+               (fn (e : (Id Class B a)) => (eq_subst (fn (w : Class) => (Trans w)) a B (eq_sym B a e) (fst ((fst (def_ord a)) h)))))))));
+
 term theorem thm_v_ind :
   (Ind V)
-  := (pst_ind_intro V
-       ((thm_every_set_in_v EmptySet pst_empty_set),
+  := ((snd (def_inductive V))
+       ((thm_every_set_in_v EmptySet thm_emptyset_is_set),
          (fn (y : Class) (hyInV : (In y V)) =>
-           (thm_every_set_in_v (SuccOrd y) (pst_ord_succ_set y (thm_in_v_is_set y hyInV))))));
+           (thm_every_set_in_v (SuccOrd y) (thm_successor_is_set y (thm_in_v_is_set y hyInV))))));
 
 term theorem def_omega :
   (Pi (x : Class) -> (Iff (In x omega) (Pi (Q : Class) (_ : (Ind Q)) -> (In x Q))))

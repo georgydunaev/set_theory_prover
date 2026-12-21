@@ -275,10 +275,10 @@ Const DunaevPr2
          =COMP= (pr set2 A) : Class ;
 End ;
 
-Axm pst_dunaev_pr1 :
+Axm thm_dunaev_pr1_derived :
   (Forall (A : Class) -> (Forall (B : Class) -> (Id Class (DunaevPr1 (DOPair A B)) A))) ;
 
-Axm pst_dunaev_pr2 :
+Axm thm_dunaev_pr2_derived :
   (Forall (A : Class) -> (Forall (B : Class) -> (Id Class (DunaevPr2 (DOPair A B)) B))) ;
 
 Type Subset
@@ -300,6 +300,17 @@ Const Dom
          =COMP= (And (_ : (Set z)) * (Exists (y : Class) * (In (DOPair z y) A))) : prop ;
 End ;
 
+Type Or
+  Formation
+    (A : prop) (B : prop)
+      |- (Or A B) : prop ;
+  Computation
+    (A : prop) (B : prop)
+      |- (Or A B)
+         =COMP= (Forall (C : prop) ->
+                  (Forall (_ : (Forall (_ : A) -> C)) -> (Forall (_ : (Forall (_ : B) -> C)) -> C))) : prop ;
+End ;
+
 Const ValOf
     (A : Class) (B : Class)
       |- (ValOf A B) : Class ;
@@ -307,15 +318,9 @@ Const ValOf
     (z : Class) (A : Class) (B : Class)
       |- (In z (ValOf A B))
          =COMP= (And (_ : (Set z)) *
-                  (Forall (C : prop) ->
-                    (Forall (_ : (Forall (_ : (Exists (s : Class) *
-                                                (And (_ : (In (DOPair B s) A)) * (In z s)))) ->
-                                   C)) ->
-                      (Forall (_ : (Forall (_ : (Forall (_ : (Exists (s : Class) *
-                                                               (In (DOPair B s) A))) ->
-                                                  False)) ->
-                                     C)) ->
-                        C)))) : prop ;
+                  (Or
+                    (Exists (s : Class) * (And (_ : (In (DOPair B s) A)) * (In z s)))
+                    (Forall (_ : (Exists (s : Class) * (In (DOPair B s) A))) -> False))) : prop ;
 End ;
 
 # ---- theorems ----
@@ -545,7 +550,8 @@ Thm dunaev_tagged_pair_projections :
       (And (_ : (Id Class (DunaevPr1 (DOPair A B)) A)) * (Id Class (DunaevPr2 (DOPair A B)) B))))
   := (fn (A : Class) =>
        (fn (B : Class) =>
-         (pair (_. (Id Class (DunaevPr2 (DOPair A B)) B)) (pst_dunaev_pr1 A B) (pst_dunaev_pr2 A B)))) ;
+         (pair (_. (Id Class (DunaevPr2 (DOPair A B)) B)) (thm_dunaev_pr1_derived A B)
+           (thm_dunaev_pr2_derived A B)))) ;
 
 Thm cantor_diagonal_theorem :
   (Forall (S : Class) ->
@@ -671,8 +677,8 @@ Thm dunaev_pair_injective :
                      (DunaevPr1 (DOPair A B))
                      A
                      (fst
-                       (pair (_. (Id Class (DunaevPr2 (DOPair A B)) B)) (pst_dunaev_pr1 A B)
-                         (pst_dunaev_pr2 A B))))
+                       (pair (_. (Id Class (DunaevPr2 (DOPair A B)) B)) (thm_dunaev_pr1_derived A B)
+                         (thm_dunaev_pr2_derived A B))))
                    ((fn (x : Class) =>
                       (fn (y : Class) =>
                         (fn (z : Class) =>
@@ -693,8 +699,8 @@ Thm dunaev_pair_injective :
                        h
                        (refl (DunaevPr1 (DOPair A B))))
                      (fst
-                       (pair (_. (Id Class (DunaevPr2 (DOPair C E)) E)) (pst_dunaev_pr1 C E)
-                         (pst_dunaev_pr2 C E)))))
+                       (pair (_. (Id Class (DunaevPr2 (DOPair C E)) E)) (thm_dunaev_pr1_derived C E)
+                         (thm_dunaev_pr2_derived C E)))))
                  ((fn (x : Class) =>
                     (fn (y : Class) =>
                       (fn (z : Class) =>
@@ -711,8 +717,8 @@ Thm dunaev_pair_injective :
                      (DunaevPr2 (DOPair A B))
                      B
                      (snd
-                       (pair (_. (Id Class (DunaevPr2 (DOPair A B)) B)) (pst_dunaev_pr1 A B)
-                         (pst_dunaev_pr2 A B))))
+                       (pair (_. (Id Class (DunaevPr2 (DOPair A B)) B)) (thm_dunaev_pr1_derived A B)
+                         (thm_dunaev_pr2_derived A B))))
                    ((fn (x : Class) =>
                       (fn (y : Class) =>
                         (fn (z : Class) =>
@@ -733,8 +739,8 @@ Thm dunaev_pair_injective :
                        h
                        (refl (DunaevPr2 (DOPair A B))))
                      (snd
-                       (pair (_. (Id Class (DunaevPr2 (DOPair C E)) E)) (pst_dunaev_pr1 C E)
-                         (pst_dunaev_pr2 C E))))))))))) ;
+                       (pair (_. (Id Class (DunaevPr2 (DOPair C E)) E)) (thm_dunaev_pr1_derived C E)
+                         (thm_dunaev_pr2_derived C E))))))))))) ;
 
 Thm dunaev_cartesian_elim :
   (Forall (A : Class) ->

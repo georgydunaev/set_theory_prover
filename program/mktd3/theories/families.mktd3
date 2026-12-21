@@ -58,21 +58,21 @@ term theorem thm_pigraph_empty_domain :
                    (fn (hx : (In x (Dom F))) =>
                      (total x hx (In x EmptySet)
                        (fn (y : Class) (entry : (In (DOPair x y) EmptySet)) =>
-                         (false_elim (In x EmptySet) (pst_empty_no_elements (DOPair x y) entry))))),
-                   (fn (hx : (In x EmptySet)) => (false_elim (In x (Dom F)) (pst_empty_no_elements x hx)))))) end),
+                         (false_elim (In x EmptySet) (thm_empty_no_elements (DOPair x y) entry))))),
+                   (fn (hx : (In x EmptySet)) => (false_elim (In x (Dom F)) (thm_empty_no_elements x hx)))))) end),
          (fn (empty : (Id Class (Dom F) EmptySet)) =>
-           (pst_empty_set,
+           (thm_emptyset_is_set,
              (
                (fn (p : Class) (hp : (In p EmptySet)) =>
                  (false_elim
                    (some_family_entry F p)
-                   (pst_empty_no_elements p hp))),
+                   (thm_empty_no_elements p hp))),
                (
                  (fn (x : Class) (hx : (In x (Dom F))) =>
                    (false_elim (has_value EmptySet x)
-                     (pst_empty_no_elements x (transport Class (fn (D : Class) => (In x D)) (Dom F) EmptySet empty hx)))),
+                     (thm_empty_no_elements x (transport Class (fn (D : Class) => (In x D)) (Dom F) EmptySet empty hx)))),
                  (fn (x y z : Class) (h : (And (In (DOPair x y) EmptySet) (In (DOPair x z) EmptySet))) =>
-                   (false_elim (Id Class y z) (pst_empty_no_elements (DOPair x y) (fst h))))))))));
+                   (false_elim (Id Class y z) (thm_empty_no_elements (DOPair x y) (fst h))))))))));
 
 term theorem thm_pigraph_set_func :
   (Pi (F f : Class) (_ : (In f (PiGraph F))) -> (And (Set f) (Func f)))

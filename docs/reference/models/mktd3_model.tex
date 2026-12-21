@@ -245,16 +245,11 @@ $\ast\in\mathrm{El}(1)$:
       \modellink{MKTD3/axioms/axm_global_choice.html}{\code{axm\_global\_choice}} hold in
       $M_\kappa=(V_\kappa,\mathcal P(V_\kappa))$ by the same verification as in
       \sitelink{models/mktd1_model.pdf}{\emph{Models of MKTD1}}.
-\item \emph{Peano, ordinal, cardinal, and Dunaev-pair postulates:} the Peano postulates hold on
-      $\omega$; ordinal postulates hold for von Neumann ordinals below $\kappa$
-      ($\mathrm{On}^{M_\kappa}=\kappa$); cardinal postulates hold because
-      $\modellink{MKTD3/symbols/card-op.html}{\code{CardOf}}(\omega)=\omega$,
-      $\modellink{MKTD3/symbols/card-op.html}{\code{CardOf}}(\kappa)=\kappa$, and
-      $\modellink{MKTD3/symbols/card-op.html}{\code{CardOf}}(K)\subseteq\kappa\ne V_\kappa$; and
-      \modellink{MKTD3/postulates/pst_dunaev_pr1.html}{\code{pst\_dunaev\_pr1}},
-      \modellink{MKTD3/postulates/pst_dunaev_pr2.html}{\code{pst\_dunaev\_pr2}} hold for all subsets
-      of $V_\kappa$ (\indexentry{thm_dunaev_first_projection},
-      \indexentry{thm_dunaev_second_projection}).
+\item \emph{Limitation of size,}
+      \modellink{MKTD3/axioms/axm_size_limitation.html}{\code{axm\_size\_limitation}}: in $M_\kappa$ the class
+      $\modellink{MKTD3/symbols/card-op.html}{\code{CardOf}}(V_\kappa)$ is $\kappa$, so the premise says
+      $|X|<\kappa$. As $\kappa$ is regular, the ranks of the members of $X\subseteq V_\kappa$ are bounded below
+      $\kappa$, so $X\in V_\kappa$.
 \end{itemize}
 
 \section{Semantic typing soundness and relative-consistency scope}

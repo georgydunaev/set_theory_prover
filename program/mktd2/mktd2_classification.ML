@@ -102,7 +102,7 @@ struct
     | NONE => NONE
 
   fun inMKTD2 name = case membershipOf name of SOME (MKTD3Only _) => false | SOME _ => true | NONE => false
-  (* [WHY] #8233: a kernel declaration without a record (axm_pair_set, pst_empty_set) is in MKTD2
+  (* [WHY] #8233: a kernel declaration without a record (axm_pair_set) is in MKTD2
      when its declared type is allowed there; MKTD2 then has its own page for it. *)
   fun declarationInMKTD2 name =
     case membershipOf name of

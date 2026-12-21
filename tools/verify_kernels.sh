@@ -16,7 +16,7 @@
 #  2b. negative test: new_general_definition with body FBot outside the kernel allowlist
 #  2e. named theorems (#8220): a citation derives the stored statement and footprint; an unknown
 #      name and a second statement under a taken name are rejected
-#   3. MKTD3 chain loads: all theorem records, context well-formedness, eliminable postulates,
+#   3. MKTD3 chain loads: all theorem records, context well-formedness,
 #      nbg_compiler, variant_bridge
 #   3b. MKTD3 assistant (program/bridge/assistant.ML): .mktd3 programs, bridge, TProp cross-check
 #   3c. MKTD3 theory export reads back to the same statements and proofs (PLAN 11 step 2, #8420)

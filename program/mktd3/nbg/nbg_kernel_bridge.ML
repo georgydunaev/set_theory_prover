@@ -26,11 +26,18 @@ struct
   fun iff a b = conj (impl a b) (impl b a)
 
   (* Cross-check translator from NBGCompiler (Term / Type) to DependentSyntax.Term (#8092) *)
-  val crossCheckContext : DependentTypeChecker.Context =
+  val constantsContext : DependentTypeChecker.Context =
     ("Eps", DependentSyntax.Pi ("_", DependentSyntax.Pi ("_", DependentSyntax.TClass, DependentSyntax.TProp), DependentSyntax.TClass)) ::
     ("Iota", DependentSyntax.Pi ("_", DependentSyntax.Pi ("_", DependentSyntax.TClass, DependentSyntax.TProp), DependentSyntax.TClass)) ::
     ("Diff", DependentSyntax.Pi ("_", DependentSyntax.TClass, DependentSyntax.Pi ("_", DependentSyntax.TClass, DependentSyntax.TClass))) ::
     VerifiedTheorems.globalTheoremContext
+  (* the library theorems that an elaborated proof cites *)
+  val citedTheorems : DependentTypeChecker.Context =
+    List.map (fn n => case VerifiedTheorems.recordNamed n of
+                        SOME r => (n, #statement r)
+                      | NONE => raise Fail ("nbg_kernel_bridge: no library theorem " ^ n))
+      ["thm_emptyset_is_set", "thm_dunaev_pr1_derived", "thm_dunaev_pr2_derived"]
+  val crossCheckContext : DependentTypeChecker.Context = citedTheorems @ constantsContext
 
   fun translateNBGTermToDependent (tm: NBGCompiler.Term) : DependentSyntax.Term =
     let
@@ -253,7 +260,7 @@ struct
         SOME p => p
       | NONE =>
           (case t of
-             N.CEmpty => Const "pst_empty_set"
+             N.CEmpty => Const "thm_emptyset_is_set"
            | N.COmega => Const "axm_omega_set"
            | N.FVar v =>
                (case lookupS (sctx, v) of
@@ -473,7 +480,7 @@ struct
         | N.EAxFoundation a => App (foundationProof, trTm a)
         | N.EAxPower a => App (Const "axm_exponent", trTm a)
         | N.EAxDOPairProj (a, b) =>
-            Pair (App (App (Const "pst_dunaev_pr1", trTm a), trTm b), App (App (Const "pst_dunaev_pr2", trTm a), trTm b))
+            Pair (App (App (Const "thm_dunaev_pr1_derived", trTm a), trTm b), App (App (Const "thm_dunaev_pr2_derived", trTm a), trTm b))
         | _ => raise Elab ("no elaboration rule for " ^ N.exprToString e)
       end
   end
