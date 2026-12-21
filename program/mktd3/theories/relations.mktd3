@@ -3,6 +3,10 @@ use "membership.mktd3";
 
 section "Relations as classes of Dunaev pairs, Cantor's theorem, fixed points";
 
+# The values of F on A.
+definition Image (F A : Class) : Class :=
+  (Kappa (fn (y : Class) => (Exists Class (fn (x : Class) => (And (In x A) (Id Class (ValOf F x) y))))));
+
 term theorem thm_image_of_singleton :
   (Pi (F x : Class) (_ : (Set x)) -> (Id Class (Image F (Singleton x)) (Singleton (ValOf F x))))
   := (fn (F x : Class) (hx : (Set x)) =>
@@ -56,6 +60,11 @@ term theorem thm_family_value_vs_image :
          (Image F (Singleton x))
          (eq_sym (Image F (Singleton x)) (Singleton (ValOf F x)) (thm_image_of_singleton F x hx))
          (eq_sym (Union (Singleton (ValOf F x))) (ValOf F x) (thm_union_singleton (ValOf F x) hv))));
+
+definition ClassFunction (F : Class) : Prop := (ClassMap F (Dom F) V);
+# The union of a family of members of U, indexed by a member of U, is a member of U.
+definition IndexedUnionClosed (U : Class) : Prop :=
+  (Pi (D F : Class) (_ : (And (In D U) (And (ClassFunction F) (And (Subset D (Dom F)) (Subset (Image F D) U))))) -> (In (Union (Image F D)) U));
 
 term theorem thm_indexed_union_closed_elim :
   (Pi (U : Class) (_ : (IndexedUnionClosed U)) (D F : Class) (_ : (And (In D U) (And (ClassFunction F) (And (Subset D (Dom F)) (Subset (Image F D) U))))) ->

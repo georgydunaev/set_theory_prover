@@ -20,6 +20,9 @@ abbrevTerm applied_values (S : (Pi (_ : Class) (_ : Class) -> Class)) (f : Class
 abbrevTerm iteration_step (A : Class) (S : (Pi (_ : Class) (_ : Class) -> Class)) (f : Class) : Class :=
   (BinUnion A (Union (applied_values S f)));
 abbrevTerm iteration_graph (A : Class) (S : (Pi (_ : Class) (_ : Class) -> Class)) : Class := (RecOn (fn (f : Class) => (iteration_step A S f)));
+# S iterated b times from A: the value at b of the recursion whose step is iteration_step A S.
+member definition OrdIter (A : Class) (S : (Pi (_ : Class) (_ : Class) -> Class)) (b : Class) (z : Class) :=
+  (And (Set z) (In z (ValOf (iteration_graph A S) b)));
 
 # q is the pair (c, y) and z is S c y.
 abbrevFm pair_applied (S : (Pi (_ : Class) (_ : Class) -> Class)) (q z c : Class) :=

@@ -16,6 +16,17 @@ abbrevFm pigraph_unfolded (F f : Class) :=
       (And (Pi (x : Class) (_ : (In x (Dom F))) -> (has_value f x))
         (Func f))));
 
+# [WHY] #8157: the product as a class of graphs, as MKTD1 def_dependent_product: f is a set of pairs (x, y) with x in
+# Dom F and y in F x, total on Dom F and a function. On an empty domain only the empty graph is a member.
+member definition PiGraph (F : Class) (f : Class) :=
+  (And (Set f)
+    (And
+      (Pi (p : Class) (_ : (In p f)) ->
+        (Exists Class (fn (x : Class) => (Exists Class (fn (y : Class) => (And (Id Class p (DOPair x y)) (And (In x (Dom F)) (In y (ValOf F x)))))))))
+      (And
+        (Pi (x : Class) (_ : (In x (Dom F))) -> (Exists Class (fn (y : Class) => (In (DOPair x y) f))))
+        (Func f))));
+
 term theorem thm_pigraph_set :
   (Pi (F f : Class) (_ : (In f (PiGraph F))) -> (Set f))
   := (fn (F f : Class) (h : (In f (PiGraph F))) => (fst (typed (pigraph_unfolded F f) h)));

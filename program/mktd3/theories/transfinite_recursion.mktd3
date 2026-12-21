@@ -6,6 +6,9 @@ section "Transfinite recursion";
 # X is closed under the rule of RecOn: from a function f on b whose pairs are in X to the pair (b, G f).
 abbrevFm recursion_closed (G : (Pi (_ : Class) -> Class)) (X : Class) :=
   (Pi (b f : Class) (_ : (In b On)) (_ : (Subset f X)) (_ : (ClassMap f b V)) (_ : (Set f)) (_ : (Set (G f))) -> (In (DOPair b (G f)) X));
+# [WHY] #8475: recursion on all ordinals; RecOn G is the least class closed under the rule.
+member definition RecOn (G : (Pi (_ : Class) -> Class)) (z : Class) :=
+  (And (Set z) (Pi (X : Class) (_ : (recursion_closed G X)) -> (In z X)));
 # p is the pair (b, G f) for a set function f on b, whose pairs are in RecOn G.
 abbrevFm derived_from (G : (Pi (_ : Class) -> Class)) (p b f : Class) :=
   (And (In b On) (And (Subset f (RecOn G)) (And (ClassMap f b V) (And (Set f) (And (Set (G f)) (Id Class p (DOPair b (G f))))))));

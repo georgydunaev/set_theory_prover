@@ -45,6 +45,7 @@ term theorem thm_omega_induction :
 
 subsection "The sum";
 abbrevTerm sum_step : (Pi (_ : Class) (_ : Class) -> Class) := fn (c x : Class) => (SuccOrd x);
+definition OrdSum (a b : Class) : Class := (OrdIter a sum_step b);
 # x is a + c for some c in b; x is in a or of this form.
 abbrevFm is_sum (a b x c : Class) := (And (In c b) (Id Class x (OrdSum a c)));
 abbrevFm sum_tail (a b x : Class) := (Exists Class (fn (c : Class) => (is_sum a b x c)));
@@ -295,6 +296,7 @@ term theorem thm_ordinal_sum_not_commutative :
 
 subsection "The product";
 abbrevTerm product_step (a : Class) : (Pi (_ : Class) (_ : Class) -> Class) := fn (c x : Class) => (OrdSum x a);
+definition OrdProduct (a b : Class) : Class := (OrdIter EmptySet (product_step a) b);
 # x is a . c + d for some c in b and d in a.
 abbrevFm is_product (a b x c d : Class) := (And (In c b) (And (In d a) (Id Class x (OrdSum (OrdProduct a c) d))));
 abbrevFm product_at (a b x c : Class) := (Exists Class (fn (d : Class) => (is_product a b x c d)));

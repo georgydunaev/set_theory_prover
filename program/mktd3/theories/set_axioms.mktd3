@@ -11,6 +11,8 @@ term theorem thm_member_is_set :
   (Pi (z A : Class) (_ : (In z A)) -> (Set z))
   := (fn (z A : Class) (h : (In z A)) => (typed (Set z) (ex_intro Class (fn (Y : Class) => (In z Y)) A h)));
 
+definition Proper (A : Class) : Prop := (Not (Set A));
+
 term theorem def_is_proper :
   (Pi (K : Class) -> (Iff (Proper K) (Not (Set K))))
   := (fn (K : Class) => (def_iff (Proper K)));
@@ -100,6 +102,9 @@ term theorem thm_subset_trans :
     (In z Z))
   := (fn (X Y Z : Class) (h1 : (Pi (z : Class) (_ : (In z X)) -> (In z Y))) (h2 : (Pi (z : Class) (_ : (In z Y)) -> (In z Z))) (z : Class) (hz : (In z X)) =>
        (h2 z (h1 z hz)));
+
+# The pair of classes is the Dunaev pair.
+definition Pair (a b : Class) : Class := (DOPair a b);
 
 term theorem def_dunaev_opair :
   (Pi (a b : Class) -> (Id Class (Pair a b) (DOPair a b)))

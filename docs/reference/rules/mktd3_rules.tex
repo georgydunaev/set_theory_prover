@@ -310,6 +310,8 @@ so no entry of $C$ contains it. Let $C'$ be the extended signature, and let $A$ 
       argument is semantic: in the class model (\sitelink{models/mktd3_model.pdf}{\emph{Models of MKTD3}}) the guard makes $\delta$ false at every proper class, so
       $c\,\vec x$ is interpreted by the class of all sets with $\delta$, and both sides of the conversion have the same
       value. The extension keeps the model and with it consistency; that it is conservative is not proved for these shapes.
+\item \emph{Pair definitions}, $\code{DOPair}\,x\,y\in c\,\vec a\conv\delta$: the same semantic argument, with $c\,\vec a$ interpreted by
+      the class of the pairs of sets with $\delta$. The definition says nothing about members that are no pairs.
 \end{itemize}
 The argument is about the declarative rules below; \code{conv} with its finite fuel accepts no more than they do.
 
@@ -358,7 +360,7 @@ The library checks against $\Sigma_0 = \code{VerifiedTheorems.globalTheoremConte
 \paragraph{Syntactic implementation boundaries.}
 Lack of universe cumulativity across $\LargeType i\le\LargeType{i+1}$ and non-dependent fallback
 inference for pairs are intentional simplifications (M6). Two rule-level boundaries remain open:
-\textbf{M1}, moving the remaining definitions of \code{kernelDefinitions} out of trusted kernel source into
+\textbf{M1}, moving the postulates, and with them the remaining definitions of \code{kernelDefinitions}, out of trusted kernel source into
 checked definitions of \code{.mktd3} files; and \textbf{M7}, proving source-to-target statement fidelity for the untrusted
 \code{.mktd3} elaborator (\code{NBGCompiler}, \#8141), whose output proof terms must always pass
 \code{DependentTypeChecker.check}.

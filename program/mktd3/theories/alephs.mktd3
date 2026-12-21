@@ -3,6 +3,9 @@ use "infinite_cardinals.mktd3";
 
 section "The next cardinal, the alephs and recursion on the cardinals";
 
+# [WHY] #8475: Hartogs' class: the ordinals that are no larger than A.
+member definition CardSucc (A : Class) (z : Class) := (And (In z On) (CardLessEq z A));
+
 term theorem thm_next_cardinal_below_power :
   (Pi (A : Class) (_ : (Set A)) -> (Subset (CardSucc A) (CardOf (Power A))))
   := (fn (A : Class) (sa : (Set A)) =>

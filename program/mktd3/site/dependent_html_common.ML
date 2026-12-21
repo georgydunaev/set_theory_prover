@@ -1044,12 +1044,15 @@ in
   fun written_equations name : (Term * Term) list option =
     case List.mapPartial (fn NbgTermLayer.SourceDefinition d => if #name d = name then SOME d else NONE | _ => NONE) entries of
       [] => NONE
-    | { member, params, term, ... } :: _ =>
+    | { form, params, term, ... } :: _ =>
         let
           val right = body params term
-          val left =
-            if not member then applied name params
-            else App (App (Const "In", Var (List.last params)), applied name (List.take (params, List.length params - 1)))
+          fun member z k = App (App (Const "In", z), applied name (List.take (params, List.length params - k)))
+          fun param k = Var (List.nth (params, List.length params - k))
+          val left = case form of
+              NbgTermLayer.Equation => applied name params
+            | NbgTermLayer.ByMembers => member (param 1) 1
+            | NbgTermLayer.ByPairs => member (App (App (Const "DOPair", param 2), param 1)) 2
         in SOME ((left, right) :: List.map #2 (used [] [right])) end
 end;
 

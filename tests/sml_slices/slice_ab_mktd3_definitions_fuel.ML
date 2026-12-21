@@ -7,6 +7,8 @@
 **)
 val _ = PolyML.use "program/shared/libs/unicodedefs.ML"; PolyML.use "program/shared/libs/system_names.ML"; val _ = PolyML.use "program/mktd3/kernel/dependent_syntax.ML";
 val _ = PolyML.use "program/mktd3/kernel/dependent_eval.ML";
+(* the pair is defined in set_axioms.mktd3 *)
+val _ = PolyML.use "program/mktd3/kernel/dependent_typechecker.ML"; val _ = PolyML.use "program/mktd3/library/verified_theorems.ML";
 
 structure SliceAB =
 struct

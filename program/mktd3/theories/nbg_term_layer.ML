@@ -8,6 +8,7 @@
       abbrevFm likewise (a formula); abbrevTerm, abbrevPrf NAME (params) : TYPE := TERM;
       definition NAME (params) : TYPE := TERM;   (a new symbol, equal to its body; TYPE is Prop or Class)
       member definition NAME (params) (z : Class) := TERM;   (a new class symbol: z in NAME params == TERM)
+      pair definition NAME (params) (x y : Class) := TERM;   (the same for its Dunaev pairs: DOPair x y in NAME params == TERM)
       constant NAME : TERM;
       term theorem NAME : TERM := TERM;
       term theorem NAME : TERM by TACTIC DEPTH;
@@ -45,6 +46,16 @@ struct
     | kindName KFm = "a formula"
     | kindName KTerm = "a class or object"
     | kindName KPrf = "a proof"
+
+  (* What a definition gives: the symbol applied to its parameters, its members, or its Dunaev pairs. *)
+  datatype Form = Equation | ByMembers | ByPairs
+  (* the form and the rest of a declaration whose first word is w, if it is a definition *)
+  fun definitionStart (w : string, rest : string) (next : string -> string * string) : (Form * string) option =
+    case w of
+        "definition" => SOME (Equation, rest)
+      | "member" => (case next rest of ("definition", r) => SOME (ByMembers, r) | _ => NONE)
+      | "pair" => (case next rest of ("definition", r) => SOME (ByPairs, r) | _ => NONE)
+      | _ => NONE
 
   datatype Entry =
       Section of int * string                 (* depth 1 = section, 2 = subsection *)
@@ -346,8 +357,8 @@ struct
     in ((name, params, body), typedParams, ty') end
 
   (* The definition of a new symbol, with the parameters written %1, %2, ... and the member %0, as in
-     DependentEval.Definition. Not checked here: DependentTypeChecker.define does. *)
-  fun readDefinition (file : string) (abbrevs : Abbreviation list) (member : bool) (text : string)
+     DependentEval.Definition (of a pair: %x and %y). Not checked here: DependentTypeChecker.define does. *)
+  fun readDefinition (file : string) (abbrevs : Abbreviation list) (form : Form) (text : string)
         : string * DependentEval.Definition =
     let
       val ((name, names, body), params, ty) = readAbbreviation file abbrevs text
@@ -356,11 +367,13 @@ struct
         | distinct (x :: xs) = not (List.exists (fn y => y = x) xs) andalso distinct xs
       val _ = if distinct names then () else err "two parameters have the same name"
       val (params', member') =
-        if not member then (params, [])
-        else case (ty, List.rev params) of
-                 (SOME _, _) => err "a member definition states no type; its symbol is a class"
-               | (NONE, (z, TClass) :: rest) => (List.rev rest, [(z, Var "%0")])
-               | _ => err "the last parameter of a member definition is the member, (z : Class)"
+        case (form, ty, List.rev params) of
+            (Equation, _, _) => (params, [])
+          | (_, SOME _, _) => err "a member or pair definition states no type; its symbol is a class"
+          | (ByMembers, NONE, (z, TClass) :: rest) => (List.rev rest, [(z, Var "%0")])
+          | (ByMembers, _, _) => err "the last parameter of a member definition is the member, (z : Class)"
+          | (ByPairs, NONE, (y, TClass) :: (x, TClass) :: rest) => (List.rev rest, [(x, Var "%x"), (y, Var "%y")])
+          | (ByPairs, _, _) => err "the last two parameters of a pair definition are the pair, (x y : Class)"
       val tys = List.map #2 params'
       val n = List.length tys
       val classes = List.all (fn t => t = TClass) tys
@@ -369,13 +382,16 @@ struct
       open DependentEval
     in
       (name,
-       if member then (if classes then DefMember (name, n, template) else DefMemberTyped (name, tys, template))
-       else case ty of
-                SOME TProp => if classes then DefPred (name, n, template) else DefType (name, tys, template)
-              | SOME TClass => if n = 0 then DefClass (name, template)
-                               else if classes then DefOperator (name, n, template)
-                               else err "the parameters of a class are classes; use 'member definition' for others"
-              | _ => err "states its type, Prop or Class: definition NAME (params) : TYPE := TERM")
+       case (form, ty) of
+           (ByMembers, _) => if classes then DefMember (name, n, template) else DefMemberTyped (name, tys, template)
+         | (ByPairs, _) => if classes then DefPairMember (name, n, template)
+                           else err "the parameters of a pair definition are classes"
+         | (Equation, SOME TProp) => if classes then DefPred (name, n, template) else DefType (name, tys, template)
+         | (Equation, SOME TClass) =>
+             if n = 0 then DefClass (name, template)
+             else if classes then DefOperator (name, n, template)
+             else err "the parameters of a class are classes; use 'member definition' for others"
+         | (Equation, _) => err "states its type, Prop or Class: definition NAME (params) : TYPE := TERM")
     end
 
   fun dirOf (path : string) : string =
@@ -429,8 +445,8 @@ struct
       fun notDefined p n =
         if List.exists (fn d => DependentEval.definitionHead d = n) (DependentEval.definitionTable ())
         then fail p (n ^ ": the name is already used by a definition") else ()
-      fun define p member text =
-        let val (n, d) = readDefinition p (!abbrevs) member text
+      fun define p form text =
+        let val (n, d) = readDefinition p (!abbrevs) form text
         in context := DependentTypeChecker.define (!context) d
                       handle DependentTypeChecker.TypeError m => fail p m;
            [Definition { name = n, definition = d, file = p }] end
@@ -443,11 +459,6 @@ struct
                 val (n, t) = nameAndRest p rest
                 val ty = expand p (!abbrevs) (readTermTokens p n (tokens p n t))
               in notDefined p n; context := !context @ [(n, ty)]; [Constant (n, ty)] end
-          | ("definition", rest) => define p false rest
-          | ("member", rest) =>
-              (case firstWord rest of
-                   ("definition", rest2) => define p true rest2
-                 | _ => fail p ("expected 'member definition', got: member " ^ rest))
           | ("term", rest) =>
               (case firstWord rest of
                    ("theorem", rest2) =>
@@ -469,27 +480,27 @@ struct
                      in abbrevs := a :: !abbrevs;
                         [Abbrev { kind = kind, name = n, params = params, ty = ty, body = body, file = p }]
                      end
-                 | NONE => fail p ("unknown declaration '" ^ w ^ "'"))
+                 | NONE => (case definitionStart (w, rest) firstWord of
+                                SOME (form, text) => define p form text
+                              | NONE => fail p ("unknown declaration '" ^ w ^ "'")))
     in walkFiles path decl end
 
   (* The declarations as the files write them, abbreviations not expanded. An abbreviation's type and
      body are read under fn (params) => ..., so that the parameters are variables. *)
   datatype SourceEntry =
       SourceAbbrev of { kind: Kind, name: string, params: string list, ty: Term option, term: Term }
-    | SourceDefinition of { name: string, member: bool, params: string list, ty: Term option, term: Term }
+    | SourceDefinition of { name: string, form: Form, params: string list, ty: Term option, term: Term }
     | SourceConstant of string * Term
     | SourceTheorem of { name: string, statement: Term, proof: Term option }
 
   fun sourceEntries (path : string) : (string * SourceEntry) list =
     let
-      fun definition p member text =
+      fun definition p form text =
         let val (n, params, ty, t) = abbreviationSource p text
-        in [(p, SourceDefinition { name = n, member = member, params = params, ty = ty, term = t })] end
+        in [(p, SourceDefinition { name = n, form = form, params = params, ty = ty, term = t })] end
       fun decl p d =
         case firstWord d of
-            ("definition", rest) => definition p false rest
-          | ("member", rest) => definition p true (#2 (firstWord rest))
-          | ("constant", rest) =>
+            ("constant", rest) =>
               let val (n, t) = nameAndRest p rest in [(p, SourceConstant (n, readTermTokens p n (tokens p n t)))] end
           | ("term", rest) =>
               (case firstWord rest of
@@ -507,7 +518,7 @@ struct
                    SOME kind =>
                      let val (n, params, ty, t) = abbreviationSource p rest
                      in [(p, SourceAbbrev { kind = kind, name = n, params = params, ty = ty, term = t })] end
-                 | NONE => [])
+                 | NONE => (case definitionStart (w, rest) firstWord of SOME (form, text) => definition p form text | NONE => []))
     in walkFiles path decl end
 
   (* (file, declaration, term) for every term of sourceEntries *)
@@ -537,9 +548,11 @@ struct
           | _ => NONE
       fun abbreviationName d =
         case firstWord d of
-            ("definition", rest) => SOME (#1 (firstWord rest))
-          | ("member", rest) => SOME (#1 (firstWord (#2 (firstWord rest))))
-          | (w, rest) => (case kindOfWord w of SOME _ => SOME (#1 (firstWord rest)) | NONE => NONE)
+            (w, rest) =>
+              (case (kindOfWord w, definitionStart (w, rest) firstWord) of
+                   (SOME _, _) => SOME (#1 (firstWord rest))
+                 | (NONE, SOME (_, text)) => SOME (#1 (firstWord text))
+                 | (NONE, NONE) => NONE)
       fun heading d = case firstWord d of ("section", _) => SOME 1 | ("subsection", _) => SOME 2 | _ => NONE
       (* [WHY] The words of the proofs are many; only the names of abbreviations are collected, found by
          binary search in their sorted vector, and the needed ones are marked in an array beside it. *)

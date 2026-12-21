@@ -5,6 +5,7 @@ section "Pairs, disjoint unions and functions as sets";
 
 abbrevFm time_second (B p x y : Class) := (And (In y B) (Id Class p (DOPair x y)));
 abbrevFm time_first (A B p x : Class) := (And (In x A) (Exists Class (fn (y : Class) => (time_second B p x y))));
+member definition Times (A B : Class) (z : Class) := (And (Set z) (Exists Class (fn (x : Class) => (time_first A B z x))));
 
 term theorem thm_times_pair :
   (Pi (A B x y : Class) (_ : (In x A)) (_ : (In y B)) -> (In (DOPair x y) (Times A B)))
@@ -228,6 +229,7 @@ term theorem thm_union_card_less_eq :
 
 abbrevTerm left_copy (A : Class) : Class := (Times set1 A);
 abbrevTerm right_copy (B : Class) : Class := (Times (Singleton set1) B);
+definition DisjointUnion (A B : Class) : Class := (BinUnion (left_copy A) (right_copy B));
 
 term theorem thm_one_set :
   (Set set1)
@@ -438,6 +440,9 @@ term theorem thm_maps_with_same_values_equal :
                (thm_map_pair_moves g f A C B x y mg mf (fn (u : Class) (hu : (In u A)) => (eq_sym (ValOf f u) (ValOf g u) (e u hu))) h))))));
 
 subsection "The class of the functions from one set to another";
+# The functions from A to B that are sets.
+member definition Maps (A B : Class) (f : Class) := (And (Set f) (ClassMap f A B));
+
 term theorem thm_maps_map :
   (Pi (A B f : Class) (_ : (In f (Maps A B))) -> (ClassMap f A B))
   := (fn (A B f : Class) (h : (In f (Maps A B))) => (snd (typed (And (Set f) (ClassMap f A B)) h)));

@@ -3,6 +3,8 @@ use "membership_lemmas.mktd3";
 
 section "Steps of transfinite recursion and the families of the ideal model";
 
+definition LimitOrd (A : Class) : Prop := (And (Ord A) (Pi (b : Class) (_ : (In b A)) -> (In (SuccOrd b) A)));
+
 term theorem thm_limit_ordinal_successor_closure_proj :
   (Pi (A : Class) (_ : (LimitOrd A)) (b : Class) (_ : (In b A)) -> (In (SuccOrd b) A))
   := (fn (A : Class) (limit : (LimitOrd A)) =>
@@ -27,6 +29,9 @@ term theorem thm_universe_sub_von_neumann_stage_rank_step :
     (In x (ValOf Vstage kap)))
   := (fn (U Vstage RankOp kap x : Class) (h : (And (And (Pi (_ : (In x U)) -> (In (SuccOrd (ValOf RankOp x)) kap)) (Pi (_ : (In x U)) -> (In x (ValOf Vstage (SuccOrd (ValOf RankOp x)))))) (Pi (_ : (And (In (SuccOrd (ValOf RankOp x)) kap) (In x (ValOf Vstage (SuccOrd (ValOf RankOp x)))))) -> (In x (ValOf Vstage kap))))) (hxU : (In x U)) =>
        ((snd h) (((fst (fst h)) hxU), ((snd (fst h)) hxU))));
+
+# The pairs of F whose first component is in A.
+member definition Restrict (F A : Class) (z : Class) := (And (In z F) (In (DunaevPr1 z) A));
 
 term theorem thm_domain_restriction_elem_iff :
   (Pi (F A z : Class) -> (Iff (In z (Restrict F A)) (And (In z F) (In (DunaevPr1 z) A))))
@@ -85,6 +90,10 @@ term theorem thm_pi_family_model_dependent_product_bridge :
          in
          (ex_intro Class (fn (y : Class) => (And (Id Class y (ValOf f x)) (In y (ValOf F x)))) (ValOf f x)
            ((refl (ValOf f x)), (sec x (snd h)))) end);
+
+# The value of t[v/x] for variables as classes: t if v is x, and v otherwise.
+member definition SubstVar (t x v : Class) (z : Class) :=
+  (Or (And (Id Class v x) (In z t)) (And (Not (Id Class v x)) (In z v)));
 
 term theorem thm_reduced_var_subst_hit_and_miss :
   (Pi (t x v u : Class) ->

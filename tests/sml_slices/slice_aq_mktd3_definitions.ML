@@ -73,6 +73,11 @@ struct
     ("a definition used before it is made", fails "Unknown constant: ReadLate"
       "definition ReadEarly : Class := ReadLate;\ndefinition ReadLate : Class := V;\n"),
     ("a type other than Prop and Class", fails "Prop or Class" "definition ReadNat : Nat := 0;\n"),
+    ("a pair definition", reads "pair definition ReadPairs (A : Class) (x y : Class) := (Sigma (_ : (In x A)) * (In y A));\nterm theorem read_pairs : (Pi (A x y : Class) (h : (In (DOPair x y) (ReadPairs A))) -> (In x A)) := (fn (A x y : Class) (h : (In (DOPair x y) (ReadPairs A))) => (fst h));\n"),
+    ("a pair whose second component may be a proper class", fails "proper-class" "pair definition ReadPairsBad (A : Class) (x y : Class) := (In x A);\n"),
+    ("a pair definition without a pair", fails "last two parameters" "pair definition ReadPairsNone (x : Class) := (In x V);\n"),
+    ("a disjunction of guarded conditions", reads "member definition ReadEither (A B : Class) (z : Class) := (Or (In z A) (In z B));\n"),
+    ("a disjunction with one unguarded side", fails "proper-class" "member definition ReadHalf (A : Class) (z : Class) := (Or (In z A) (Id Class A A));\n"),
     ("no type", fails "Prop or Class" "definition ReadNone (A : Class) := A;\n"),
     ("a class with a parameter that is no class", fails "member definition" "definition ReadF (P : Prop) : Class := V;\n"),
     ("a member definition with a type", fails "states no type" "member definition ReadG (z : Class) : Class := V;\n"),

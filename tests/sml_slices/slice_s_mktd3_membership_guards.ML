@@ -2,6 +2,8 @@
 use "program/shared/libs/unicodedefs.ML"; use "program/shared/libs/system_names.ML"; use "program/mktd3/kernel/dependent_syntax.ML";
 use "program/mktd3/kernel/dependent_eval.ML";
 use "program/mktd3/kernel/dependent_typechecker.ML";
+(* PiModel, Dom and ValOf are defined in membership.mktd3 *)
+use "program/mktd3/library/verified_theorems.ML";
 structure SliceS =
 struct
   open DependentSyntax
