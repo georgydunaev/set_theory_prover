@@ -54,8 +54,8 @@ def nbg_libraries(target):
     proofs = {value: structure for structure, value in nbg_proofs()}
     rows = ", ".join(f'("{value}", fn () => {structure}.{value})' for value, structure in proofs.items())
     return f"""
-    val read = List.map (fn (n, proof) => (n, SOME (NBGToObt.library (n, proof ())) handle e => (TextIO.print (exnMessage e ^ "\\n"); NONE))) [{rows}];
-    val (written, rejected) = NBGToObt.write
+    val read = List.map (fn (n, proof) => (n, SOME (Mktd3ToObt.library (n, proof ())) handle e => (TextIO.print (exnMessage e ^ "\\n"); NONE))) [{rows}];
+    val (written, rejected) = Mktd3ToObt.write
       {{ decls = List.mapPartial #2 read, origin = "program/mktd3/nbg/nbg_*.ML by tools/mktd3_library_to_obt.py --nbg",
         typesFile = {program("mktd3/theories/mktd3_types.obt")}, target = {sml_string(target)} }};
     val leftOut = List.mapPartial (fn (n, NONE) => SOME (n, "ProofExpressions finds no formula for it") | _ => NONE) read @ rejected;
@@ -86,7 +86,7 @@ def main():
     PolyML.use {program("site/record_reads.ML")};
     {polyml.build_nbg_load_preamble()}
     PolyML.use {program("mktd3/theories/term_to_obt.ML")};
-    PolyML.use {program("mktd3/theories/nbg_to_obt.ML")};
+    PolyML.use {program("mktd3/theories/mktd3_to_obt.ML")};
     {nbg_libraries(target) if nbg else theories_library(target) if theories else record_library(target)}
     val _ = List.app (fn (n, m) => print ("OBT_LEFT_OUT=" ^ String.toString (n ^ "|" ^ m) ^ "\\n")) leftOut;
     val _ = print ("OBT_WRITTEN=" ^ Int.toString written ^ "\\n");

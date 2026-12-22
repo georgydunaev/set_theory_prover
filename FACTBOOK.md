@@ -126,7 +126,7 @@ theorem against MKTD3 (decision `mktd3/two-stages`).
 | type inference of proof expressions | infers the types of a proof expression; they guide the translation and the MKTD1 display; it decides nothing | `ProofExpressions.typeCheck` (`program/mktd3/surface/proof_expressions.ML`) |
 | translator from proof expressions to kernel terms | a binder over sets becomes a binder over classes with a `Set` hypothesis; a cited postulate becomes its proof in the library, or is refused when the library has none | `ProofExpressionToKernel` (`program/mktd3/surface/proof_expression_to_kernel.ML`) |
 | translator of statements between MKTD1 and MKTD3 | translates statements and compares them; transfers no proof | `program/bridge/variant_bridge.ML` |
-| translator from `.mktd3` to `.obt` | writes a theory file from what the MKTD3 kernel accepted, with the rules it uses (end of stage 1) | `program/mktd3/theories/nbg_to_obt.ML`, `library_to_obt.ML` |
+| translator from `.mktd3` to `.obt` | writes a theory file from what the MKTD3 kernel accepted, with the rules it uses (end of stage 1) | `program/mktd3/theories/mktd3_to_obt.ML`, `library_to_obt.ML` |
 | checker of theory files | checks a `.obt` file by the rules that file declares or uses (stage 2); not a kernel | `program/obt/obt_checker.ML` |
 | translator from the SML libraries to `.mktd3` | PLAN 11 step 5; not written | none |
 
@@ -605,7 +605,7 @@ Trusted:
 **Not trusted:** the theorem libraries (`program/mktd1/library/`, the MKTD3 records in
 `program/mktd3/theories/*.mktd3`), tactics (`mktd1/tactics/08_tactics.ML`), the type inference of proof
 expressions and the translators (`proof_expressions.ML`, `proof_expression_reader.ML`, `proof_expression_to_kernel.ML`,
-`bridge/variant_bridge.ML`, `nbg_to_obt.ML`),
+`bridge/variant_bridge.ML`, `mktd3_to_obt.ML`),
 all page, LaTeX and certificate generators (including the printers in `03_printers.ML`, which
 affect only what a reader sees), and every Python and shell tool.
 

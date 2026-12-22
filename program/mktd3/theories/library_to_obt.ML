@@ -9,13 +9,13 @@
   mktd3/no-repetition). The notations that a theory file writes in its own way (Impl, And, Not, Exists,
   ex_intro) are expanded.
 
-  [WHY] Not trusted, as nbg_to_obt.ML, whose declarations it uses: a mistake here gives a theorem that
+  [WHY] Not trusted, as mktd3_to_obt.ML, whose declarations it uses: a mistake here gives a theorem that
   obt_checker.ML rejects, or one whose statement is there to read. What cannot be written is returned by name.
 **)
 
 structure LibraryToObt =
 struct
-  open NBGToObt
+  open Mktd3ToObt
 
   fun reason (NotTranslated m) = m
     | reason (K.TypeError m) = m
@@ -71,7 +71,7 @@ struct
       val theorems = List.mapPartial (fn ThmItem r => theorem r | AbbrevItem a => abbreviation a) items
       val types = readFile typesFile
       val known = "fn" :: List.map #1 (blocks types) @ List.map #1 cited
-      (* as NBGToObt.declarations, but a constant that cannot be written does not stop the others *)
+      (* as Mktd3ToObt.declarations, but a constant that cannot be written does not stop the others *)
       fun visit (c, (done, out)) =
         if member c done orelse member c known then (done, out)
         else

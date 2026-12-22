@@ -1,5 +1,5 @@
 (**
-  set_theory_prover/program/mktd3/theories/nbg_to_obt.ML
+  set_theory_prover/program/mktd3/theories/mktd3_to_obt.ML
   Writes a .mktd3 file as a theory file (.obt): ./obelisk obt FILE.mktd3 -o FILE.obt
 
   .mktd3 text -> ProofExpressionReader -> ProofExpressionToKernel, which gives kernel terms that the MKTD3 kernel has
@@ -10,7 +10,7 @@
   statement is there to read. Needs term_to_obt.ML, which writes the terms.
 **)
 
-structure NBGToObt =
+structure Mktd3ToObt =
 struct
   open TermToObt
 
@@ -183,7 +183,7 @@ struct
       val chosen = List.filter (fn (n, _) => member n ["prop", "Class", "Forall", "Pi"] orelse member n needed) types
       fun oneLine s = String.translate (fn #"\n" => " " | c => if Char.isPrint c then String.str c else "?") s
       val text =
-        "# GENERATED FILE - DO NOT EDIT BY HAND.\n# From " ^ origin ^ " (program/mktd3/theories/nbg_to_obt.ML).\n" ^
+        "# GENERATED FILE - DO NOT EDIT BY HAND.\n# From " ^ origin ^ " (program/mktd3/theories/mktd3_to_obt.ML).\n" ^
         "# Check:  ./obelisk compile FILE.obt     Show:  ./obelisk view FILE.obt\n" ^
         String.concat (List.map (fn (n, m) => "# Left out: " ^ n ^ ": " ^ oneLine m ^ "\n") problems) ^
         "\n# ---- types ----\n\n" ^ String.concatWith "\n" (List.map #2 chosen) ^

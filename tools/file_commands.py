@@ -276,7 +276,7 @@ val _ = OS.Process.exit OS.Process.success;
 
 
 def cmd_obt(source: str, target: str) -> int:
-    """Write a .mktd3 file as a theory file (program/mktd3/theories/nbg_to_obt.ML), and check the result by its own rules."""
+    """Write a .mktd3 file as a theory file (program/mktd3/theories/mktd3_to_obt.ML), and check the result by its own rules."""
     if not source.endswith(".mktd3") or not target.endswith(".obt"):
         print("obelisk obt: expected FILE.mktd3 -o FILE.obt", file=sys.stderr)
         return 2
@@ -286,8 +286,8 @@ def cmd_obt(source: str, target: str) -> int:
     rc, out, err = run_polyml(f"""
     {build_nbg_load_preamble()}
     PolyML.use {sml_string(os.path.join(PROGRAM_DIR, "mktd3/theories/term_to_obt.ML"))};
-    PolyML.use {sml_string(os.path.join(PROGRAM_DIR, "mktd3/theories/nbg_to_obt.ML"))};
-    val (written, problems) = NBGToObt.translate
+    PolyML.use {sml_string(os.path.join(PROGRAM_DIR, "mktd3/theories/mktd3_to_obt.ML"))};
+    val (written, problems) = Mktd3ToObt.translate
       {{ source = {sml_string(path)}, shown = {sml_string(shown)},
         typesFile = {sml_string(os.path.join(PROGRAM_DIR, "mktd3/theories/mktd3_types.obt"))},
         target = {sml_string(os.path.abspath(target))} }};

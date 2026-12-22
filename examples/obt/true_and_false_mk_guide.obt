@@ -1,5 +1,5 @@
 # GENERATED FILE - DO NOT EDIT BY HAND.
-# From examples/true_and_false_mk_guide.mktd3 by ./obelisk obt (program/mktd3/theories/nbg_to_obt.ML).
+# From examples/true_and_false_mk_guide.mktd3 by ./obelisk obt (program/mktd3/theories/mktd3_to_obt.ML).
 # Check:  ./obelisk compile FILE.obt     Show:  ./obelisk view FILE.obt
 
 # ---- types ----

@@ -1,5 +1,5 @@
 (* program/mktd3/theories/term_to_obt.ML
-   Kernel terms in the notation of theory files (program/obt/obt_checker.ML). Used by nbg_to_obt.ML, which writes
+   Kernel terms in the notation of theory files (program/obt/obt_checker.ML). Used by mktd3_to_obt.ML, which writes
    whole files, and by the generator of the proof pages (mktd3/site/dependent_html_common.ML). Not trusted: it
    only writes text. Needs the MKTD3 kernel files. *)
 

@@ -88,7 +88,7 @@ ROLES = {
     "mktd1/site/mktd1_proof_repetitions.ML": ("generator", "the repeated proof fragments of the MKTD1 named theorems (tools/repetitions.py --mktd1)"),
     "mktd3/theories/library_to_obt.ML": ("generator", "writes the MKTD3 library as a theory file (.obt)"),
     "mktd3/theories/term_to_obt.ML": ("generator", "writes kernel terms in the notation of theory files (.obt)"),
-    "mktd3/theories/nbg_to_obt.ML": ("generator", "writes a .mktd3 file as a theory file (.obt) with the rules it uses"),
+    "mktd3/theories/mktd3_to_obt.ML": ("generator", "writes a .mktd3 file as a theory file (.obt) with the rules it uses"),
     "mktd3/theories/export_theory_file.ML": ("generator", "prints the MKTD3 records as theory-file text"),
     "mktd3/theories/check_theory_roundtrip.ML": ("tool", "checks that the exported theory file reads back to the same records"),
     "mktd3/odl/dependent_parser.ML": ("front end", "ODL parser"),
