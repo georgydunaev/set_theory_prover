@@ -1,5 +1,5 @@
 (**
-  set_theory_prover/program/mktd3/theories/nbg_term_layer.ML
+  set_theory_prover/program/mktd3/theories/kernel_term_reader.ML
   PLAN 11 step 4 (#8422): the term layer of .mktd3 files of the theory MKTD3. Declarations:
       theory MKTD3;   (theory MKTD2; in a .mktd2 file: the extension names the theory)
       use "file.mktd3";
@@ -15,7 +15,7 @@
       term theorem NAME : TERM by TACTIC DEPTH;
   TERM is the concrete syntax of DependentSyntax.Term read by TheoryReader, with its abbreviations
   and the ascription (typed T e), which is let val asT : T = e in asT end.
-  Comments: # to the end of the line, and (* ... *). Invariants: nbg_term_layer.ML.dev.md.
+  Comments: # to the end of the line, and (* ... *). Invariants: kernel_term_reader.ML.dev.md.
 
   [WHY] Not trusted: it reads text and runs searches; every statement and proof it returns is
   checked by DependentTypeChecker before it counts (checkEntries).
@@ -23,7 +23,7 @@
   (LibraryBase.routine, LibraryBase.classEquation).
 **)
 
-structure NbgTermLayer =
+structure KernelTermReader =
 struct
   open DependentSyntax
 

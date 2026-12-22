@@ -86,7 +86,7 @@ as `.obt` files and reports what their own rules prove.
 
 Steps 1 to 4 are done (#8419 to #8422): the MKTD3 library is written in `.mktd3` files, checked by the
 kernel and turned into `.obt` files. The grammar of `.obt` is in `program/obt/obt_checker.ML.dev.md`, the
-term layer of `.mktd3` in `program/mktd3/theories/nbg_term_layer.ML.dev.md`.
+term layer of `.mktd3` in `program/mktd3/theories/kernel_term_reader.ML.dev.md`.
 
 4a. **One printer of pages.** The MKTD3 pages are printed from the generated `.obt` files by
    `program/obt/site/` after `obt_checker` (stage 2); a `.obt` file from stage 1 says which system

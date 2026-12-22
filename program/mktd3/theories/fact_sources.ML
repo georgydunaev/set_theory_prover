@@ -49,8 +49,8 @@ struct
   (* (name, file) of the library theorems, and their keys *)
   fun libraryKeys (path : string) =
     let
-      val files = List.mapPartial (fn (p, NbgTermLayer.SourceTheorem { name, ... }) => SOME (name, NbgRepetitions.baseName p) | _ => NONE)
-                    (NbgTermLayer.sourceEntries path)
+      val files = List.mapPartial (fn (p, KernelTermReader.SourceTheorem { name, ... }) => SOME (name, NbgRepetitions.baseName p) | _ => NONE)
+                    (KernelTermReader.sourceEntries path)
       fun fileOf n = getOpt (Option.map #2 (List.find (fn (m, _) => m = n) files), "?")
     in List.map (fn (r : LibraryBase.TheoremRecord) => (#name r ^ " (" ^ fileOf (#name r) ^ ")", keys (#statement r)))
          VerifiedTheorems.allTheorems

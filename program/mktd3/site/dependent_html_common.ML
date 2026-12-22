@@ -1016,16 +1016,16 @@ fun registered_equation name : (DependentSyntax.Term * DependentSyntax.Term) opt
    defined in the kernel. *)
 local
   open DependentSyntax
-  val entries = List.map #2 (NbgTermLayer.sourceEntries TheorySource.library)
-  val notations = List.filter (fn (n, _, _) => List.exists (fn m => m = n) NbgTermLayer.notations)
-                    (NbgTermLayer.abbreviationsOf TheorySource.library)
+  val entries = List.map #2 (KernelTermReader.sourceEntries TheorySource.library)
+  val notations = List.filter (fn (n, _, _) => List.exists (fn m => m = n) KernelTermReader.notations)
+                    (KernelTermReader.abbreviationsOf TheorySource.library)
   val abbreviations = List.mapPartial
-    (fn NbgTermLayer.SourceAbbrev { name, params, term, ... } => SOME (name, params, term) | _ => NONE) entries
+    (fn KernelTermReader.SourceAbbrev { name, params, term, ... } => SOME (name, params, term) | _ => NONE) entries
   fun body params term =
     let fun peel [] t = t
           | peel (_ :: ps) (Lam (_, _, b)) = peel ps b
           | peel _ _ = raise Fail "written_equations: malformed parameters"
-    in peel params (NbgTermLayer.expand TheorySource.library notations term) end
+    in peel params (KernelTermReader.expand TheorySource.library notations term) end
   fun applied name params = List.foldl (fn (x, f) => App (f, Var x)) (Const name) params
   (* the abbreviations used by the terms todo, each once, an abbreviation before those it uses *)
   fun used found [] = List.rev found
@@ -1039,7 +1039,7 @@ local
         in used (List.rev new @ found) (todo @ List.map (#2 o #2) new) end
 in
   fun written_equations name : (Term * Term) list option =
-    case List.mapPartial (fn NbgTermLayer.SourceDefinition d => if #name d = name then SOME d else NONE | _ => NONE) entries of
+    case List.mapPartial (fn KernelTermReader.SourceDefinition d => if #name d = name then SOME d else NONE | _ => NONE) entries of
       [] => NONE
     | { form, params, term, ... } :: _ =>
         let
@@ -1047,9 +1047,9 @@ in
           fun member z k = App (App (Const "In", z), applied name (List.take (params, List.length params - k)))
           fun param k = Var (List.nth (params, List.length params - k))
           val left = case form of
-              NbgTermLayer.Equation => applied name params
-            | NbgTermLayer.ByMembers => member (param 1) 1
-            | NbgTermLayer.ByPairs => member (App (App (Const "DOPair", param 2), param 1)) 2
+              KernelTermReader.Equation => applied name params
+            | KernelTermReader.ByMembers => member (param 1) 1
+            | KernelTermReader.ByPairs => member (App (App (Const "DOPair", param 2), param 1)) 2
         in SOME ((left, right) :: List.map #2 (used [] [right])) end
 end;
 

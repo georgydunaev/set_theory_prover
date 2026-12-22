@@ -80,7 +80,7 @@ ROLES = {
     "mktd3/odl/dependent_lexer.ML": ("front end", "ODL lexer"),
     "mktd3/theories/theory_reader.ML": ("front end", "reader of MKTD3 terms: the exported theory text and the .mktd3 term layer"),
     "mktd3/theories/theory_source.ML": ("front end", "gives the texts of the .mktd3 files; the SML bundle has the texts in it instead"),
-    "mktd3/theories/nbg_term_layer.ML": ("front end", "reads the .mktd3 files of the MKTD3 library: abbreviations, sections, theorems, proofs by search"),
+    "mktd3/theories/kernel_term_reader.ML": ("front end", "reads the .mktd3 files of the MKTD3 library: abbreviations, sections, theorems, proofs by search"),
     "shared/libs/repetitions.ML": ("generator", "the repeated patterns of a theory, for a view of its terms (tools/repetitions.py)"),
     "mktd3/theories/nbg_repetitions.ML": ("generator", "the repeated patterns and proof fragments of the MKTD3 .mktd3 library (tools/repetitions.py)"),
     "obt/obt_repetitions.ML": ("generator", "the repeated patterns of a theory file (tools/repetitions.py)"),

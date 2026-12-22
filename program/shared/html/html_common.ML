@@ -967,7 +967,7 @@ fun read_outline_spec (fname: string) : outline_spec_line list =
 
 (* The outline of a library written in .mktd3 files (PLAN 11 step 4, #8422): section "T" and
    subsection "T" are headings, term theorem NAME an entry, use "f" the entries of f where it is used
-   first, as the MKTD3 loader (program/mktd3/theories/nbg_term_layer.ML) reads them.
+   first, as the MKTD3 loader (program/mktd3/theories/kernel_term_reader.ML) reads them.
    [WHY] Display only: the loader decides what the theorems are; this reads the same lines for the
    pages, also in generators that do not load the MKTD3 kernel. *)
 fun read_nbg_outline_spec (fname: string) : outline_spec_line list =

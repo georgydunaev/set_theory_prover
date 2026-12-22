@@ -8,7 +8,7 @@ fun mktd3Path (dir : string) (file : string) : string = "program/mktd3/" ^ dir ^
 use (mktd3Path "library" "library_base.ML");
 use (mktd3Path "theories" "theory_reader.ML");
 use (mktd3Path "theories" "theory_source.ML");
-use (mktd3Path "theories" "nbg_term_layer.ML");
+use (mktd3Path "theories" "kernel_term_reader.ML");
 structure SliceAQ =
 struct
   open DependentSyntax DependentEval DependentTypeChecker
@@ -33,8 +33,8 @@ struct
       val tmp = base ^ ".mktd3"   (* the extension names the theory (decision mktd3/one-theory) *)
       val os = TextIO.openOut tmp
       val () = (TextIO.output (os, "theory MKTD3;\n" ^ text); TextIO.closeOut os)
-      val r = (NbgTermLayer.checkEntries ctx (NbgTermLayer.readEntries tmp); "")
-              handle NbgTermLayer.TermLayerError m => m
+      val r = (KernelTermReader.checkEntries ctx (KernelTermReader.readEntries tmp); "")
+              handle KernelTermReader.TermLayerError m => m
     in OS.FileSys.remove tmp; OS.FileSys.remove base handle OS.SysErr _ => (); r end
   fun reads text = (case read text of "" => true | m => (print (m ^ "\n"); false))
   fun fails part text = String.isSubstring part (read text)

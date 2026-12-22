@@ -1,4 +1,4 @@
-# nbg_term_layer.ML
+# kernel_term_reader.ML
 
 The term layer of `.mktd3` files of the theory MKTD3 (PLAN 11 step 4, #8422; decision `mktd3/two-stages`).
 Its declarations state theorems in the concrete syntax of `DependentSyntax.Term`, read by

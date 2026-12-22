@@ -65,7 +65,7 @@ def nbg_libraries(target):
 def theories_library(target):
     return f"""
     PolyML.use {program("mktd3/theories/theory_reader.ML")};
-    PolyML.use {program("mktd3/theories/nbg_term_layer.ML")};
+    PolyML.use {program("mktd3/theories/kernel_term_reader.ML")};
     PolyML.use {program("mktd3/theories/library_to_obt.ML")};
     val {{ written, leftOut }} = LibraryToObt.translateNbg
       {{ source = {program("mktd3/theories/library.mktd3")}, shown = "program/mktd3/theories/library.mktd3",
