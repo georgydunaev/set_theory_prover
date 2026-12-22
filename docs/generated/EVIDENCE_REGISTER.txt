@@ -1169,7 +1169,7 @@ InL  [term former]
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
-  Tests:   slices ai, aj, ak, am
+  Tests:   slices ai, aj, ak, am, p
   Library: none
 InR  [term former]
   Spec:    Inductive data types, W-types, and identity transport
@@ -1178,7 +1178,7 @@ InR  [term former]
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
-  Tests:   slices ai, aj, ak, am
+  Tests:   slices ai, aj, ak, am, p
   Library: none
 SumRec  [term former]
   Spec:    Inductive data types, W-types, and identity transport
@@ -1187,7 +1187,7 @@ SumRec  [term former]
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
-  Tests:   slices ai, ak
+  Tests:   slices ai, ak, p
   Library: none
 TTree  [term former]
   Spec:    Inductive data types, W-types, and identity transport
@@ -1412,7 +1412,7 @@ Transport  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.transp
   Recheck: none yet
   Self:    pst_eq_subst, pst_eq_sym, pst_eq_trans are closed terms built with it (VerifiedTheorems.derivedEqualityProofs, slice ae)
-  Tests:   slices ae
+  Tests:   slices ae, p
   Library: library_base.ML
 Refl  [term former]
   Spec:    Signatures, contexts, and bidirectional typing rules

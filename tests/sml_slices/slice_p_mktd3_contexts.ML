@@ -55,7 +55,51 @@ struct
          DependentEval.eval [] applied = expected andalso
          (check [] (DependentEval.eval [] applied) TNat; true)))
     ] end) ["fst", "snd"])
-  val results = projectionResults @ [
+  (* #8513: conversion unfolds a definition by its name, so a context gives it no other type. With Bool : Prop the
+     proof below, of False, was accepted. *)
+  val base = [("True", TProp), ("Unit", Universe 0), ("Tt", Const "Unit"),
+    ("pst_proof_irrelevance", Pi ("P", TProp, Pi ("a", Var "P", Pi ("b", Var "P", Id (Var "P", Var "a", Var "b")))))]
+  val forgedBool = ("Bool", TProp) :: base
+  val left = InL (Const "Unit", Const "Unit", Const "Tt")
+  val right = InR (Const "Unit", Const "Unit", Const "Tt")
+  val leftIsTrue = Lam ("b", Const "Bool", SumRec (Const "Unit", Const "Unit", Lam ("x", Const "Bool", TProp),
+    Lam ("u", Const "Unit", Const "True"), Lam ("u", Const "Unit", Const "False"), Var "b"))
+  val proofOfFalse = Transport (Const "Bool", leftIsTrue, left, right,
+    App (App (App (Const "pst_proof_irrelevance", Const "Bool"), left), right),
+    Lam ("P", TProp, Lam ("h", Var "P", Var "h")))
+  fun refusedWith message f = (f (); false) handle TypeError m => m = message
+  val otherType = "A definition declared with another type: Bool"
+  val definitionResults = [
+    ("the context of the attack is well formed without Bool", null (illFormedContextEntries base)),
+    ("a declaration gives a definition no other type", refusedWith otherType (fn () => ignore
+      (checkDecl base (ValDecl ("Bool", TProp, Const "True"))))),
+    ("a forged type of a definition is refused by check", refusedWith otherType (fn () =>
+      check forgedBool proofOfFalse (Const "False"))),
+    ("the same by infer", refusedWith otherType (fn () => ignore (infer forgedBool proofOfFalse))),
+    ("the same by sortOf", refusedWith otherType (fn () => ignore (sortOf forgedBool (Const "Bool")))),
+    ("the forged entry is reported, and no other",
+      illFormedContextEntries (base @ [("Bool", TProp)]) = [("Bool", otherType)]),
+    ("with its own type the proof of False is refused", rejects (fn () =>
+      check (("Bool", Universe 0) :: base) proofOfFalse (Const "False"))),
+    ("a definition with its own type is accepted", (ignore (sortOf (("Bool", Universe 0) :: base) (Const "Bool")); true)),
+    ("a declaration cannot take the name of a definition, also with its type",
+      refusedWith "The name of a definition is declared: Bool" (fn () => ignore
+        (checkDecl base (ValDecl ("Bool", Universe 0, Const "Unit"))))),
+    ("the same for a function", rejects (fn () => ignore
+      (checkDecl [] (FunDecl ("Set", [("x", TClass)], TProp, Const "False"))))),
+    ("the same for a type", rejects (fn () => ignore (checkDecl base (TypeDecl ("Bool", [], Const "Unit"))))),
+    ("membership has one type", refusedWith "Membership declared with another type: In" (fn () => ignore
+      (sortOf [("In", Pi ("_", TClass, Pi ("_", TClass, Universe 0)))] TClass))),
+    ("the names of bound variables do not matter", (ignore
+      (sortOf [("In", Pi ("x", TClass, Pi ("A", TClass, TProp))), ("Set", Pi ("A", TClass, TProp))] TClass); true)),
+    ("membership gets no definition, also without an entry", refusedWith "definition In: the name is already used"
+      (fn () => ignore (define [] (DependentEval.DefPred ("In", 2, Const "True"))))),
+    (* a new constant of this kind needs its type in DependentTypeChecker.declared *)
+    ("the kernel's definitions use no other constant without a definition", List.all (fn c =>
+      c = "In" orelse c = "False" orelse not (List.null (definitionsOf c)))
+      (List.concat (List.map (DependentEval.constsOf o DependentEval.definitionBody) (DependentEval.definitionTable ()))))
+  ]
+  val results = projectionResults @ definitionResults @ [
     ("a local binder is not a constant", rejects (fn () => ignore (infer [] localConst))),
     ("an actual signature constant survives shadowing",
       infer [("V", TClass)] (App (Lam ("V", TNat, Const "V"), NatLit 0)) = TClass),

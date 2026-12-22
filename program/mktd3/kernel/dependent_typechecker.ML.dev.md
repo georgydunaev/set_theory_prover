@@ -111,6 +111,15 @@ a context that declares one of them with another type is rejected, as for `fst` 
 `false_elim P (false_intro f) = f P` is in `DependentEval.iotaStep`. `False` is in no definition, so conversion never
 replaces it by `Pi (P : Prop) -> P`. Slice j has accepted and rejected cases.
 
+## One type for a name with a fixed meaning
+
+Conversion unfolds a registered definition by its name and reads `In` in the membership definitions, whatever type the
+context gives them. So `declared`, which every public `infer`, `check` and `sortOf` applies to each entry, refuses an
+entry with the name of a definition and a type other than its `definitionType`, and `In` with a type other than
+`Class -> Class -> Prop`; the names of bound variables do not matter. `checkDecl` refuses the name of a definition with every type, because conversion would not
+use the declared body, and `define` refuses `In`. `In` and `False` are the only constants without a definition in the bodies of the definitions;
+a further one needs its type in `declared`. Slice p has the proof of `False` that the check stops (#8513).
+
 ## Executable natural-number fragment (2026-12-03)
 
 Slice ad checks literal/successor conversion, NatRec on zero and positive
