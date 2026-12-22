@@ -38,8 +38,9 @@ All of them are expanded before any check, so the checkers see only the long for
 - A used file is read once, also when it is reached by two paths. Its theorems are checked and listed with the others.
 - `=` both states equality and starts a proof: the first `=` with a whole formula before it and a whole
   proof after it starts the proof (`parseFormulaAndProof`). `:=` is always the start of the proof.
-- `elim_in` and `intro_in` take only classes given as `{ x | ... }` after expansion. For `(A u B)` the
-  kernel does not identify membership with the comprehension formula, so `compr` is written there.
+- `elim_in`, `intro_in` and `compr` take only classes given as `{ x | ... }` after expansion. `(A u B)`,
+  `(A n B)`, `{a}`, `{a, b}`, `U(A)`, `Inter(A)` and `P(A)` are defined by their members, so
+  `unfold(h, (z in A) \/ (z in B))` and `fold` lead from and to a membership in them.
 - Errors end with the line, and with the file if it is a used one. A syntax error names the line of the
   furthest token reached, every other error the first line of the declaration.
 

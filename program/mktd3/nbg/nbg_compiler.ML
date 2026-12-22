@@ -924,197 +924,158 @@ struct
     let val b = freshVar "b" (freeVarsTerm a)
     in TPi (b, ClassSort, TArrow (TIn (FVar b, a), TIn (CSucc (FVar b), a))) end
 
+  (* [WHY] #8509: the conversion of proof expressions is the one of the MKTD3 kernel, or weaker.
+     The kernel (dependent_eval.ML and the theory files) defines some classes as terms, which
+     unfoldTerm unfolds, and the others by their members, which memberFormula lists: such a class
+     is no comprehension, and only a membership in it unfolds. The members of {x | phi} are
+     reached by EAxCompr alone, because unfolding them does not terminate for Russell's class.
+     tests/sml_slices/slice_ar_mktd3_unfolding.ML compares each unfolding with the kernel. *)
   fun unfoldTerm (t: Term) : Term =
     case t of
       Const "set1" => unfoldTerm (CSingleton CEmpty)
-    | Const "set2" => unfoldTerm (CUPair (CEmpty, Const "set1"))
+    | Const "set2" => unfoldTerm (CUPair (CEmpty, CSingleton CEmpty))
     | CEmpty => CKappa ("_u", TBottom)
     | CUniv => CKappa ("_u", TTop)
-    | CSingleton a =>
-        let val a' = unfoldTerm a
-            val v = freshVar "_u" (freeVarsTerm a')
-        in CKappa (v, TEq (FVar v, a')) end
-    | CUPair (a, b) =>
-        let val a' = unfoldTerm a
-            val b' = unfoldTerm b
-            val v = freshVar "_u" (unionVars (freeVarsTerm a') (freeVarsTerm b'))
-        in CKappa (v, TOr (TEq (FVar v, a'), TEq (FVar v, b'))) end
-    | COPair (a, b) =>
-        unfoldTerm (CUPair (CSingleton a, CUPair (a, b)))
-    | CBinUnion (a, b) =>
-        let val a' = unfoldTerm a
-            val b' = unfoldTerm b
-            val v = freshVar "_u" (unionVars (freeVarsTerm a') (freeVarsTerm b'))
-        in CKappa (v, TOr (TIn (FVar v, a'), TIn (FVar v, b'))) end
-    | CBinInter (a, b) =>
-        let val a' = unfoldTerm a
-            val b' = unfoldTerm b
-            val v = freshVar "_u" (unionVars (freeVarsTerm a') (freeVarsTerm b'))
-        in CKappa (v, TProd (TIn (FVar v, a'), TIn (FVar v, b'))) end
+    | COPair (a, b) => unfoldTerm (CUPair (CSingleton a, CUPair (a, b)))
+    | CSucc a => unfoldTerm (CBinUnion (a, CSingleton a))
     | CDiff (a, b) =>
-        let val a' = unfoldTerm a
-            val b' = unfoldTerm b
-            val v = freshVar "_u" (unionVars (freeVarsTerm a') (freeVarsTerm b'))
-        in CKappa (v, TProd (TIn (FVar v, a'), TArrow (TIn (FVar v, b'), TBottom))) end
-    | CUnion a =>
-        let val a' = unfoldTerm a
-            val x = freshVar "_x" (freeVarsTerm a')
-            val y = freshVar "_y" (unionVars [x] (freeVarsTerm a'))
-        in CKappa (x, TSigma (y, ClassSort, TProd (TIn (FVar x, FVar y), TIn (FVar y, a')))) end
-    | CInter a =>
-        let val a' = unfoldTerm a
-            val x = freshVar "_x" (freeVarsTerm a')
-            val y = freshVar "_y" (unionVars [x] (freeVarsTerm a'))
-        in CKappa (x, TPi (y, ClassSort, TArrow (TIn (FVar y, a'), TIn (FVar x, FVar y)))) end
-    | CPower a =>
-        let val a' = unfoldTerm a
-            val x = freshVar "_x" (freeVarsTerm a')
-        in CKappa (x, unfoldType (TSub (FVar x, a'))) end
-    | CSucc a =>
-        unfoldTerm (CBinUnion (a, CSingleton a))
-    | CKappa (x, phi) => CKappa (x, unfoldType phi)
-    | CEps (x, phi) => CEps (x, unfoldType phi)
-    | CIota (x, phi) => CIota (x, unfoldType phi)
+        let val d = freshVar "_d" (unionVars (freeVarsTerm a) (freeVarsTerm b))
+        in CKappa (d, unfoldType (TProd (TIn (FVar d, a), TNeg (TIn (FVar d, b))))) end
+    | CPr1 p => unfoldTerm (Fn ("pr", [Const "set1", p]))
+    | CPr2 p => unfoldTerm (Fn ("pr", [Const "set2", p]))
     | Fn ("Image", [f, domain]) =>
         let val avoid = unionVars (freeVarsTerm f) (freeVarsTerm domain)
             val x = freshVar "x" avoid
             val y = freshVar "y" (x :: avoid)
-        in CKappa (y, TSigma (x, ClassSort, TProd (TIn (FVar x, unfoldTerm domain),
-             TEq (Fn ("ValOf", [unfoldTerm f, FVar x]), FVar y)))) end
+        in CKappa (y, unfoldType (TSigma (x, ClassSort, TProd (TIn (FVar x, domain),
+             TEq (Fn ("ValOf", [f, FVar x]), FVar y))))) end
     | Fn ("pr", [tag, graph]) =>
         let val a = freshVar "_a" (unionVars (freeVarsTerm tag) (freeVarsTerm graph))
-        in CKappa (a, TIn (Fn ("TaggedElement", [FVar a, unfoldTerm tag]), unfoldTerm graph)) end
+        in CKappa (a, unfoldType (TIn (Fn ("TaggedElement", [FVar a, tag]), graph))) end
     | Fn (f, args) => Fn (f, List.map unfoldTerm args)
+    | CKappa (x, phi) => CKappa (x, unfoldType phi)
+    | CEps (x, phi) => CEps (x, unfoldType phi)
+    | CIota (x, phi) => CIota (x, unfoldType phi)
+    | CSingleton a => CSingleton (unfoldTerm a)
+    | CUPair (a, b) => CUPair (unfoldTerm a, unfoldTerm b)
     | CDOPair (a, b) => CDOPair (unfoldTerm a, unfoldTerm b)
-    | CPr1 p => unfoldTerm (Fn ("pr", [Const "set1", p]))
-    | CPr2 p => unfoldTerm (Fn ("pr", [Const "set2", p]))
-    | other => other
+    | CBinUnion (a, b) => CBinUnion (unfoldTerm a, unfoldTerm b)
+    | CBinInter (a, b) => CBinInter (unfoldTerm a, unfoldTerm b)
+    | CUnion a => CUnion (unfoldTerm a)
+    | CInter a => CInter (unfoldTerm a)
+    | CPower a => CPower (unfoldTerm a)
+    | Const _ => t
+    | BVar _ => t
+    | FVar _ => t
+    | COmega => t
+    | COn => t
+
+  (* The formula that z in K stands for, if K is defined by its members. The memberships in it are
+     memberships in smaller terms, so unfolding them ends. *)
+  and memberFormula (z: Term, class: Term) : Type option =
+    let val y = freshVar "_y" (unionVars (freeVarsTerm z) (freeVarsTerm class))
+    in
+      case class of
+        CBinUnion (a, b) => SOME (TOr (TIn (z, a), TIn (z, b)))
+      | CBinInter (a, b) => SOME (TProd (TIn (z, a), TIn (z, b)))
+      | CSingleton a => SOME (TProd (TSet a, TEq (z, a)))
+      | CUPair (a, b) => SOME (TProd (TSet z, TOr (TEq (z, a), TEq (z, b))))
+      | CUnion a => SOME (TSigma (y, ClassSort, TProd (TIn (FVar y, a), TIn (z, FVar y))))
+      | CInter a => SOME (TProd (TSet z, TPi (y, ClassSort, TArrow (TIn (FVar y, a), TIn (z, FVar y)))))
+      | CPower a => SOME (TProd (TSet z, TSub (z, a)))
+      | _ => NONE
+    end
+
+  (* What a predicate is defined as, one step; NONE for the connectives and the primitive formulas.
+     The formulas are those of the theory files, with their order of conjuncts and quantifiers. *)
+  and predicateDefinition (ty: Type) : Type option =
+    let
+      fun class (x, body) = TPi (x, ClassSort, body)
+      fun some (x, body) = TSigma (x, ClassSort, body)
+      fun away base terms = freshVar base (List.concat (List.map freeVarsTerm terms))
+      fun edge f x y = TIn (CDOPair (FVar x, FVar y), f)
+      fun injective f =
+        let val x = away "_x" [f] and u = away "_u" [f] and y = away "_y" [f]
+        in class (y, class (x, class (u, TArrow (edge f x y, TArrow (edge f u y, TEq (FVar x, FVar u)))))) end
+    in
+      case ty of
+        TNeg a => SOME (TArrow (a, TBottom))
+      | TIff (a, b) => SOME (TProd (TArrow (a, b), TArrow (b, a)))
+      | TProper a => SOME (TNeg (TSet a))
+      | TSub (a, b) =>
+          let val z = away "_z" [a, b] in SOME (class (z, TArrow (TIn (FVar z, a), TIn (FVar z, b)))) end
+      | TTrans a =>
+          let val y = away "_y" [a] in SOME (class (y, TArrow (TIn (FVar y, a), TSub (FVar y, a)))) end
+      | TOrd a =>
+          let val y = away "_y" [a]
+          in SOME (TProd (TTrans a, class (y, TArrow (TIn (FVar y, a), TTrans (FVar y))))) end
+      | TInd a => SOME (TProd (TIn (CEmpty, a), successorClosure a))
+      | TLimitOrd a => SOME (TProd (TOrd a, successorClosure a))
+      | TNonemptyLimitOrd a => SOME (TProd (TLimitOrd a, TNeg (TEq (a, CEmpty))))
+      | TFamily (r, f, g, d) =>
+          let val domain = case d of SOME a => a | NONE => Fn ("Dom", [g])
+              val i = away "x" [f, g, domain]
+              val fi = Fn ("ValOf", [f, FVar i]) and gi = Fn ("ValOf", [g, FVar i])
+              val compare = case r of FamilyEqual => TEq (fi, gi) | FamilyMember => TIn (fi, gi)
+          in SOME (class (i, TArrow (TIn (FVar i, domain), compare))) end
+      | THereditary u =>
+          let val b = away "_B" [u] and x = away "_X" [u]
+          in SOME (class (b, class (x,
+               TArrow (TProd (TSub (FVar b, FVar x), TIn (FVar x, u)), TIn (FVar b, u))))) end
+      | TPowerful u =>
+          let val b = away "_B" [u]
+          in SOME (class (b, TArrow (TIn (FVar b, u), TIn (CPower (FVar b), u)))) end
+      | TPairful u =>
+          let val a = away "_A" [u] and b = away "_B" [u]
+          in SOME (class (a, class (b,
+               TArrow (TProd (TIn (FVar a, u), TIn (FVar b, u)), TIn (CUPair (FVar a, FVar b), u))))) end
+      | TTight u =>
+          let val b = away "_B" [u]
+          in SOME (class (b, TArrow (TSub (FVar b, u),
+               TIff (TNeg (TIn (FVar b, u)), TNeg (TCardLess (FVar b, u)))))) end
+      | TClassPreuniverse u =>
+          SOME (TProd (TTrans u, TProd (THereditary u, TProd (TPowerful u, TProd (TPairful u, TTight u)))))
+      | TClassUniverse u => SOME (TProd (TIn (COmega, u), TClassPreuniverse u))
+      | TUniverse u => SOME (TProd (TClassUniverse u, TSet u))
+      | TFunc (f, a, b) =>
+          let
+            val avoid = [f, a, b]
+            val x = away "_x" avoid and y = away "_y" avoid and z = away "_z" avoid and p = away "_p" avoid
+            val single = class (x, class (y, class (z,
+              TArrow (TProd (edge f x y, edge f x z), TEq (FVar y, FVar z)))))
+            val pairs = class (p, TArrow (TIn (FVar p, f),
+              some (x, TProd (TIn (FVar x, a),
+                some (y, TProd (TIn (FVar y, b), TEq (FVar p, CDOPair (FVar x, FVar y))))))))
+            val total = class (x, TArrow (TIn (FVar x, a), some (y, TProd (TIn (FVar y, b), edge f x y))))
+          in SOME (TProd (single, TProd (pairs, total))) end
+      | TInjective (f, a, b) =>
+          SOME (TProd (TFunc (f, a, b), TProd (TFunc (f, Fn ("Dom", [f]), CUniv), injective f)))
+      | TCardLessEq (a, b) =>
+          let val g = away "_g" [a, b]
+          in SOME (some (g, TProd (TFunc (FVar g, a, b), injective (FVar g)))) end
+      | TCardLess (a, b) => SOME (TNeg (TCardLessEq (b, a)))
+      | _ => NONE
+    end
 
   and unfoldType (ty: Type) : Type =
-    case ty of
-      TProp => TProp
-    | TIn (a, b) => TIn (unfoldTerm a, unfoldTerm b)
-    | TEq (a, b) => TEq (unfoldTerm a, unfoldTerm b)
-    | TSet a => TSet (unfoldTerm a)
-    | TSub (a, b) =>
-        let val a' = unfoldTerm a
-            val b' = unfoldTerm b
-            val z = freshVar "_z" (unionVars (freeVarsTerm a') (freeVarsTerm b'))
-        in TPi (z, ClassSort, TArrow (TIn (FVar z, a'), TIn (FVar z, b'))) end
-    | TProper a =>
-        TArrow (TSet (unfoldTerm a), TBottom)
-    | TTrans a =>
-        let val a' = unfoldTerm a
-            val y = freshVar "_y" (freeVarsTerm a')
-        in TPi (y, ClassSort, TArrow (TIn (FVar y, a'), unfoldType (TSub (FVar y, a')))) end
-    | TFamily (r,f,g,d) =>
-        let val domain = case d of SOME a => a | NONE => Fn ("Dom",[g])
-            val i = freshVar "x" (freeVarsTerm f @ freeVarsTerm g @ freeVarsTerm domain)
-            val fx = Fn ("ValOf",[f,FVar i]) and gx = Fn ("ValOf",[g,FVar i])
-            val compare = case r of FamilyEqual => TEq (fx,gx) | FamilyMember => TIn (fx,gx)
-        in unfoldType (TPi (i,ClassSort,TArrow (TIn (FVar i,domain),compare))) end
-    | TLimitOrd a => unfoldType (TProd (TOrd a, successorClosure a))
-    | TNonemptyLimitOrd a => unfoldType (TProd (TLimitOrd a, TArrow (TEq (a, CEmpty), TBottom)))
-    | TClassPreuniverse u => unfoldType (TProd (TTrans u, TProd (THereditary u,
-          TProd (TPowerful u, TProd (TPairful u, TTight u)))))
-    | TOrd a =>
-        let val a' = unfoldTerm a
-            val y = freshVar "_y" (freeVarsTerm a')
-        in TProd (unfoldType (TTrans a'), TPi (y, ClassSort, TArrow (TIn (FVar y, a'), unfoldType (TTrans (FVar y))))) end
-    | TInd a =>
-        let val a' = unfoldTerm a
-            val y = freshVar "_y" (freeVarsTerm a')
-        in TProd (
-             TIn (unfoldTerm CEmpty, a'),
-             TPi (y, ClassSort, TArrow (TIn (FVar y, a'), TIn (unfoldTerm (CSucc (FVar y)), a')))
-           )
-        end
-    | THereditary a =>
-        let val a' = unfoldTerm a
-            val b = freshVar "_B" (freeVarsTerm a')
-            val x = freshVar "_X" (unionVars [b] (freeVarsTerm a'))
-        in TPi (b, ClassSort,
-             TPi (x, ClassSort,
-               TArrow (
-                 TProd (unfoldType (TSub (FVar b, FVar x)), TIn (FVar x, a')),
-                 TIn (FVar b, a')
-               )))
-        end
-    | TPowerful u =>
-        let val u' = unfoldTerm u
-            val b = freshVar "_B" (freeVarsTerm u')
-        in TPi (b, ClassSort,
-             TArrow (
-               TIn (FVar b, u'),
-               TIn (unfoldTerm (CPower (FVar b)), u')
-             ))
-        end
-    | TPairful u =>
-        let val u' = unfoldTerm u
-            val a = freshVar "_A" (freeVarsTerm u')
-            val b = freshVar "_B" (unionVars [a] (freeVarsTerm u'))
-        in TPi (a, ClassSort,
-             TPi (b, ClassSort,
-               TArrow (
-                 TProd (TIn (FVar a, u'), TIn (FVar b, u')),
-                 TIn (unfoldTerm (CUPair (FVar a, FVar b)), u')
-               )))
-        end
-    | TTight u =>
-        let val u' = unfoldTerm u
-            val b = freshVar "_B" (freeVarsTerm u')
-        in TPi (b, ClassSort,
-             TArrow (
-               unfoldType (TSub (FVar b, u')),
-               unfoldType (
-                 TIff (
-                   TArrow (TIn (FVar b, u'), TBottom),
-                   TArrow (TCardLess (FVar b, u'), TBottom)
-                 )
-               )))
-        end
-    | TCardLess (a, b) => unfoldType (TNeg (TCardLessEq (b,a)))
-    | TCardLessEq (a, b) =>
-        let val g = freshVar "_g" (unionVars (freeVarsTerm a) (freeVarsTerm b))
-        in unfoldType (TSigma (g, ClassSort, TInjective (FVar g,a,b))) end
-    | TUniverse u => unfoldType (TProd (TClassUniverse u, TSet u))
-    | TClassUniverse u => unfoldType (TProd (TIn (COmega, u), TClassPreuniverse u))
-    | TFunc (f, a, b) =>
-        let
-          val f' = unfoldTerm f and a' = unfoldTerm a and b' = unfoldTerm b
-          val avoid = freeVarsTerm f' @ freeVarsTerm a' @ freeVarsTerm b'
-          val x = freshVar "_x" avoid and y = freshVar "_y" avoid
-          val z = freshVar "_z" avoid and p = freshVar "_p" avoid
-          fun edge i j = TIn (CDOPair (FVar i,FVar j), f')
-          val single = TPi (x, ClassSort, TPi (y, ClassSort, TPi (z, ClassSort,
-            TArrow (TProd (edge x y, edge x z), TEq (FVar y,FVar z)))))
-          val pairs = TPi (p, ClassSort, TArrow (TIn (FVar p,f'), TSigma (x, ClassSort,
-            TProd (TIn (FVar x,a'), TSigma (y, ClassSort, TProd (TIn (FVar y,b'), TEq (FVar p, CDOPair (FVar x,FVar y))))))))
-          val total = TPi (x, ClassSort, TArrow (TIn (FVar x,a'), TSigma (y, ClassSort,
-            TProd (TIn (FVar y,b'), edge x y))))
-        in TProd (single,TProd (pairs,total)) end
-    | TInjective (f, a, b) =>
-        let
-          val f' = unfoldTerm f
-          val avoid = freeVarsTerm f'
-          val x = freshVar "_x" avoid and u = freshVar "_u" avoid and y = freshVar "_y" avoid
-          fun edge i = TIn (CDOPair (FVar i,FVar y),f')
-          val injective = TPi (x, ClassSort, TPi (u, ClassSort, TPi (y, ClassSort,
-            TArrow (edge x,TArrow (edge u,TEq (FVar x,FVar u))))))
-          val onDomain = unfoldType (TFunc (f', Fn ("Dom",[f']), CUniv))
-        in TProd (unfoldType (TFunc (f,a,b)), TProd (onDomain,injective)) end
-    | TArrow (a, b) => TArrow (unfoldType a, unfoldType b)
-    | TProd (a, b) => TProd (unfoldType a, unfoldType b)
-    | TOr (a, b) => TOr (unfoldType a, unfoldType b)
-    | TBottom => TBottom
-    | TTop => TTop
-    | TNeg a => TArrow (unfoldType a, TBottom)
-    | TIff (a, b) =>
-        let val a' = unfoldType a
-            val b' = unfoldType b
-        in TProd (TArrow (a', b'), TArrow (b', a')) end
-    | TPi (x, s, body) => TPi (x, s, unfoldType body)
-    | TSigma (x, s, body) => TSigma (x, s, unfoldType body)
+    case predicateDefinition ty of
+      SOME definition => unfoldType definition
+    | NONE =>
+        case ty of
+          TIn (z, class) =>
+            let val class' = unfoldTerm class
+            in case memberFormula (z, class') of
+                 SOME phi => unfoldType phi
+               | NONE => TIn (unfoldTerm z, class')
+            end
+        | TEq (a, b) => TEq (unfoldTerm a, unfoldTerm b)
+        | TSet a => TSet (unfoldTerm a)
+        | TArrow (a, b) => TArrow (unfoldType a, unfoldType b)
+        | TProd (a, b) => TProd (unfoldType a, unfoldType b)
+        | TOr (a, b) => TOr (unfoldType a, unfoldType b)
+        | TPi (x, s, body) => TPi (x, s, unfoldType body)
+        | TSigma (x, s, body) => TSigma (x, s, unfoldType body)
+        | _ => ty   (* TProp, TBottom, TTop *)
 
   (* Sound Alpha-Equivalence on Terms and Types *)
   fun alphaEqTerm (t1: Term, t2: Term) : bool =
@@ -1198,27 +1159,9 @@ struct
         in alphaEqType (substTermInType x1 (FVar z) b1, substTermInType x2 (FVar z) b2) end
     | _ => false
 
-  (* [WHY] #8234: MKTD3 defines binary intersection and union by membership (DefMember in
-     mktd3/kernel/dependent_eval.ML): z in (X n Y) is definitionally (z in X) /\ (z in Y), and
-     z in (X u Y) is (z in X) \/ (z in Y). This rewrite gives NBG the same conversion, so a
-     proof that unfolds a membership this way passes both checkers. *)
-  fun memberType (ty: Type) : Type =
-    case ty of
-      TIn (a, CBinInter (x, y)) => TProd (memberType (TIn (a, x)), memberType (TIn (a, y)))
-    | TIn (a, CBinUnion (x, y)) => TOr (memberType (TIn (a, x)), memberType (TIn (a, y)))
-    | TArrow (a, b) => TArrow (memberType a, memberType b)
-    | TProd (a, b) => TProd (memberType a, memberType b)
-    | TOr (a, b) => TOr (memberType a, memberType b)
-    | TIff (a, b) => TIff (memberType a, memberType b)
-    | TNeg a => TNeg (memberType a)
-    | TPi (x, s, b) => TPi (x, s, memberType b)
-    | TSigma (x, s, b) => TSigma (x, s, memberType b)
-    | _ => ty
-
   (* Definitional + Alpha Equivalence *)
   fun convType (t1: Type, t2: Type) : bool =
-    alphaEqType (t1, t2) orelse alphaEqType (unfoldType t1, unfoldType t2) orelse
-    alphaEqType (unfoldType (memberType t1), unfoldType (memberType t2))
+    alphaEqType (t1, t2) orelse alphaEqType (unfoldType t1, unfoldType t2)
 
   (* Syntactic / Alpha equality for types (fixing the bound-variable bug) *)
   fun eqType (t1: Type, t2: Type) : bool =
@@ -1319,20 +1262,6 @@ struct
       )
     )
 
-  val axPairing : Type =
-    TPi ("x", SetSort,
-      TPi ("y", SetSort,
-        TSigma ("p", SetSort,
-          TPi ("z", SetSort,
-            TProd (
-              TArrow (TIn (FVar "z", FVar "p"), TOr (TEq (FVar "z", FVar "x"), TEq (FVar "z", FVar "y"))),
-              TArrow (TOr (TEq (FVar "z", FVar "x"), TEq (FVar "z", FVar "y")), TIn (FVar "z", FVar "p"))
-            )
-          )
-        )
-      )
-    )
-
   val axFoundation : Type =
     TPi ("X", ClassSort,
       TArrow (
@@ -1364,14 +1293,6 @@ struct
   val axInfinity : Type =
     TProd (TSet COmega, TInd COmega)
 
-  val axLimitationOfSize : Type =
-    TPi ("X", ClassSort,
-      TIff (
-        TProper (FVar "X"),
-        TSigma ("F", ClassSort, TInjective (FVar "F", CUniv, FVar "X"))
-      )
-    )
-
   val axDOPairSet : Type =
     TPi ("x", ClassSort,
       TPi ("y", ClassSort,
@@ -1392,15 +1313,14 @@ struct
       )
     )
 
-  (* Standard NBG Initial Context *)
+  (* The postulates a proof expression may cite. Each stands for a theorem of the MKTD3 library:
+     nbg_kernel_bridge.ML gives its proof and checks it when it is loaded. *)
   val initialNBGContext : Context = [
     ("axm_extensionality", axExtensionality),
-    ("pst_pairing", axPairing),
     ("pst_foundation", axFoundation),
     ("pst_union", axUnion),
     ("pst_power", axPower),
     ("pst_infinity", axInfinity),
-    ("pst_limitation_of_size", axLimitationOfSize),
     ("pst_dunaev_pair_set", axDOPairSet),
     ("pst_dunaev_pair_swap_set", axDOPairSwapSet)
   ]

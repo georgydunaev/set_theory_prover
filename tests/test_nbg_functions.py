@@ -6,9 +6,12 @@ Architected by Gemini 4 Argon; Implemented by Gemini 3.8 Flash (TKT-627).
 
 import os
 import subprocess
+import sys
 import unittest
 
 REPO_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+sys.path.insert(0, REPO_DIR)
+from tests.nbg_kernel_check import kernel_verdicts  # noqa: E402
 PROGRAM_DIR = os.path.join(REPO_DIR, "program")
 
 
@@ -57,6 +60,14 @@ class TestNBGFunctions(unittest.TestCase):
         )
         self.assertEqual(res.returncode, 0, f"Poly/ML failed:\n{res.stdout}\n{res.stderr}")
         self.assertIn("NBG_FUNCTIONS_VERIFIED_OK", res.stdout)
+
+    def test_the_kernel_accepts_each_proof(self):
+        verdicts = kernel_verdicts("MK_Impredicative", [
+            "NBGFunctions.proofCartesianProdIntro",
+            "NBGFunctions.proofInverseInvolutive",
+            "NBGFunctions.proofBijectiveInverse",
+        ])
+        self.assertEqual({proof: v for proof, v in verdicts.items() if v}, {})
 
 
 if __name__ == "__main__":

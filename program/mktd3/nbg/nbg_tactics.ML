@@ -30,6 +30,22 @@ struct
   fun proveFromComprehension (x: string) (phi: Type) (z: Term) : Expr =
     EAxCompr (x, phi, z)
 
+  (* Membership in a class that is defined by its members (NBGCompiler.memberFormula): from a proof
+     of z in K a proof of the defining formula, and back. A comprehension {x | phi} is no such
+     class; its members are reached by EAxCompr. *)
+  fun elimMember (z: Term, class: Term) (prf: Expr) : Expr =
+    case memberFormula (z, class) of
+      SOME phi => EUnfold (prf, phi)
+    | NONE => raise TypeError ("elimMember: " ^ termToString class ^ " is not defined by its members")
+  fun introMember (z: Term, class: Term) (prf: Expr) : Expr = EFold (prf, TIn (z, class))
+
+  (* Inclusion: from the proof, for a variable z and a proof of z in A, that z in B *)
+  fun introSub (z: string, h: string) (a: Term, b: Term) (body: Expr) : Expr =
+    EFold (ETLam (z, ClassSort, ELam (h, TIn (FVar z, a), body)), TSub (a, b))
+  fun elimSub (a: Term, b: Term) (sub: Expr) (z: Term) (hIn: Expr) : Expr =
+    let val v = freshVar "z" (unionVars (freeVarsTerm a) (freeVarsTerm b))
+    in EApp (ETApp (EUnfold (sub, TPi (v, ClassSort, TArrow (TIn (FVar v, a), TIn (FVar v, b)))), z), hIn) end
+
   (* ========================================================================= *)
   (* 2. Biconditional & De Morgan Algebra Combinators                          *)
   (* ========================================================================= *)

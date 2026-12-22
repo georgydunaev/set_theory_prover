@@ -29,7 +29,6 @@ struct
   val constantsContext : DependentTypeChecker.Context =
     ("Eps", DependentSyntax.Pi ("_", DependentSyntax.Pi ("_", DependentSyntax.TClass, DependentSyntax.TProp), DependentSyntax.TClass)) ::
     ("Iota", DependentSyntax.Pi ("_", DependentSyntax.Pi ("_", DependentSyntax.TClass, DependentSyntax.TProp), DependentSyntax.TClass)) ::
-    ("Diff", DependentSyntax.Pi ("_", DependentSyntax.TClass, DependentSyntax.Pi ("_", DependentSyntax.TClass, DependentSyntax.TClass))) ::
     VerifiedTheorems.globalTheoremContext
   (* the library theorems that an elaborated proof cites *)
   val citedTheorems : DependentTypeChecker.Context =
@@ -37,7 +36,7 @@ struct
                         SOME r => (n, #statement r)
                       | NONE => raise Fail ("nbg_kernel_bridge: no library theorem " ^ n))
       ["thm_emptyset_is_set", "thm_dunaev_pr1_derived", "thm_dunaev_pr2_derived",
-       "thm_dunaev_pair_set", "thm_omega_ind"]
+       "thm_dunaev_pair_set", "thm_dunaev_pair_swap_set", "thm_omega_ind"]
 
   val crossCheckContext : DependentTypeChecker.Context = citedTheorems @ constantsContext
 
@@ -75,13 +74,14 @@ struct
       | NBGCompiler.CUPair (a, b) => App (App (Const "UPair", translateNBGTermToDependent a), translateNBGTermToDependent b)
       (* [WHY] COPair is the Kuratowski pair <a, b>_K (nbg_compiler.ML); translate it to its
          definition {{a},{a,b}}, not to an opaque constant. *)
-      | NBGCompiler.COPair (a, b) => VerifiedTheorems.OPair (translateNBGTermToDependent a) (translateNBGTermToDependent b)
+      | NBGCompiler.COPair (a, b) =>
+          translateNBGTermToDependent (NBGCompiler.CUPair (NBGCompiler.CSingleton a, NBGCompiler.CUPair (a, b)))
       | NBGCompiler.CDOPair (a, b) => App (App (Const "DOPair", translateNBGTermToDependent a), translateNBGTermToDependent b)
       | NBGCompiler.CPr1 p => App (Const "DunaevPr1", translateNBGTermToDependent p)
       | NBGCompiler.CPr2 p => App (Const "DunaevPr2", translateNBGTermToDependent p)
       | NBGCompiler.CBinUnion (a, b) => App (App (Const "BinUnion", translateNBGTermToDependent a), translateNBGTermToDependent b)
       | NBGCompiler.CBinInter (a, b) => App (App (Const "BinInter", translateNBGTermToDependent a), translateNBGTermToDependent b)
-      | NBGCompiler.CDiff (a, b) => App (App (Const "Diff", translateNBGTermToDependent a), translateNBGTermToDependent b)
+      | NBGCompiler.CDiff (a, b) => App (App (Const "Difference", translateNBGTermToDependent a), translateNBGTermToDependent b)
       | NBGCompiler.CUnion a => App (Const "Union", translateNBGTermToDependent a)
       | NBGCompiler.CInter a => App (Const "Inter", translateNBGTermToDependent a)
       | NBGCompiler.CPower a => App (Const "Power", translateNBGTermToDependent a)
@@ -230,9 +230,9 @@ struct
   exception Elab of string
 
   (* [WHY] #8508: a postulate of NBGCompiler.initialNBGContext is no constant of the MKTD3
-     kernel. Each one that the library proves stands for that proof here; the check below
-     makes sure, when this file is loaded, that the proof has the statement of the
-     postulate. pst_union and pst_power bind x as a set and repeat the hypothesis Set x. *)
+     kernel. Each one stands for its library proof here; the check below makes sure, when this
+     file is loaded, that the proof has the statement of the postulate. pst_union and pst_power bind x as a set and repeat the hypothesis Set x. *)
+  val infinityProof = DependentSyntax.Pair (DependentSyntax.Const "axm_omega_set", DependentSyntax.Const "thm_omega_ind")
   val postulateProofs : (string * DependentSyntax.Term) list =
     let
       open DependentSyntax
@@ -241,9 +241,10 @@ struct
           Lam ("hx", App (Const "Set", Var "x"), App (App (Const axiom, Var "x"), Var "hx"))))
     in
       [("pst_dunaev_pair_set", Const "thm_dunaev_pair_set"),
+       ("pst_dunaev_pair_swap_set", Const "thm_dunaev_pair_swap_set"),
        ("pst_union", setFunction "axm_union_set"),
        ("pst_power", setFunction "axm_exponent"),
-       ("pst_infinity", Pair (Const "axm_omega_set", Const "thm_omega_ind"))]
+       ("pst_infinity", infinityProof)]
     end
   val _ = List.app (fn (n, proof) =>
     case List.find (fn (m, _) => m = n) NBGCompiler.initialNBGContext of
@@ -512,6 +513,22 @@ struct
             App (App (el (N.EAxiom ("axm_extensionality", N.axExtensionality)), trTm a), trTm b)
         | N.EAxFoundation a => App (foundationProof, trTm a)
         | N.EAxPower a => App (Const "axm_exponent", trTm a)
+        | N.EAxUnion a => App (Const "axm_union_set", trTm a)
+        | N.EAxInfinity => infinityProof
+        | N.EAxPairing (a, b) =>
+            (* z in {a, b} is Set z /\ (z = a \/ z = b) by definition *)
+            let
+              val z = N.freshVar "_z" (N.unionVars (N.freeVarsTerm a) (N.freeVarsTerm b))
+              val isPart = N.TOr (N.TEq (N.FVar z, a), N.TEq (N.FVar z, b))
+              val inPair = N.TIn (N.FVar z, N.CUPair (a, b))
+              val members = Lam (z, TClass, Lam ("_sz", trTy (N.TSet (N.FVar z)),
+                Pair (Lam ("_m", trTy inPair,
+                        Snd (Let ("_u", trTy (N.TProd (N.TSet (N.FVar z), isPart)), Var "_m", Var "_u"))),
+                      Lam ("_c", trTy isPart, Pair (Var "_sz", Var "_c")))))
+            in
+              Lam ("_sets", trTy (N.TProd (N.TSet a, N.TSet b)),
+                Pair (App (App (App (Const "axm_pair_set", trTm a), trTm b), Var "_sets"), members))
+            end
         | N.EAxDOPairProj (a, b) =>
             Pair (App (App (Const "thm_dunaev_pr1_derived", trTm a), trTm b), App (App (Const "thm_dunaev_pr2_derived", trTm a), trTm b))
         | _ => raise Elab ("no elaboration rule for " ^ N.exprToString e)

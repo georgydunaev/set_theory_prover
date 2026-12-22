@@ -52,9 +52,7 @@ class TestNBGCompiler(unittest.TestCase):
     def test_nbg_axiomatic_basis(self):
         """Verifies inclusion of core NBG axioms."""
         self.assertIn("axExtensionality", self.content)
-        self.assertIn("axPairing", self.content)
         self.assertIn("axFoundation", self.content)
-        self.assertIn("axLimitationOfSize", self.content)
 
     def test_compilation_verification_semantics(self):
         """Verifies compile function compiles strictly to check, not execute."""

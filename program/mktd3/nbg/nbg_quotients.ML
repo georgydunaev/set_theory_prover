@@ -398,8 +398,6 @@ struct
     introAllVars [("A", ClassSort), ("R", ClassSort), ("x", ClassSort)]
       (let
         val cls = mkEquivClass (FVar "A", FVar "R", FVar "x")
-        val subPhi = TPi ("z", ClassSort, TArrow (TIn (FVar "z", FVar "v"), TIn (FVar "z", FVar "A")))
-        val comprCls = EAxCompr ("v", subPhi, cls)
       in
         ELam ("hSetCls", TSet cls,
           let
@@ -410,9 +408,8 @@ struct
                 in
                   EApp (elimSub, EVar "hZinCls")
                 end))
-            val inKappa = EApp (ESnd comprCls, EPair (EVar "hSetCls", subPrf))
           in
-            EFold (inKappa, TIn (cls, CPower (FVar "A")))
+            introMember (cls, CPower (FVar "A")) (EPair (EVar "hSetCls", subPrf))
           end)
       end)
 

@@ -292,6 +292,10 @@ step "4t. shared NBG elaboration checks declared statements"
 if (cd "${REPO}" && timeout 60 poly -q --maxheap 1500 --use tests/sml_slices/slice_w_nbg_kernel_bridge.ML </dev/null > "${TMP}/w.log" 2>&1) \
    && all_passed slice_w "${TMP}/w.log"; then ok; else bad "${TMP}/w.log"; fi
 
+step "4t2. MKTD3 proof expressions unfold as the kernel does (slice ar, #8509)"
+if (cd "${REPO}" && timeout 60 poly -q --maxheap 1500 --use tests/sml_slices/slice_ar_mktd3_unfolding.ML </dev/null > "${TMP}/ar.log" 2>&1) \
+   && all_passed slice_ar "${TMP}/ar.log"; then ok; else bad "${TMP}/ar.log"; fi
+
 step "4u. foundation elaboration and guarded power membership"
 if (cd "${REPO}" && timeout 60 poly -q --maxheap 1500 --use tests/sml_slices/slice_x_nbg_foundation.ML </dev/null > "${TMP}/x.log" 2>&1) \
    && all_passed slice_x "${TMP}/x.log"; then ok; else bad "${TMP}/x.log"; fi

@@ -108,15 +108,13 @@ class TestNBGOrdinals(unittest.TestCase):
             "NBGOrdinals.proofTransfiniteRecUniqueness",
         ])
         rejected = {
-            "NBGOrdinals.proofSuccPreservesOrdinal": "Expected: (Trans (SuccOrd alpha))",
-            "NBGOrdinals.proofOrdinalInterIsOrdinal": "Expected: (Trans ((BinInter alpha) beta))",
-            "NBGOrdinals.proofOrdinalUnionSetIsOrdinal": "Actual:   ((In y) (Union S))",
-            "NBGOrdinals.proofOrdinalTrichotomy": "Unknown constant: pst_ordinal_trichotomy",
-            "NBGOrdinals.proofOrdClassInWellOrdered": "Unknown constant: pst_ordinal_trichotomy",
-            "NBGOrdinals.proofBuraliFortiNotSet": "Unknown constant: pst_ordinal_trichotomy",
-            "NBGOrdinals.proofBuraliFortiProperClass": "Unknown constant: pst_ordinal_trichotomy",
-            "NBGOrdinals.proofTransfiniteInductionSchema": "Unbound identifier: P",
-            "NBGOrdinals.proofTransfiniteRecUniqueness": "Unknown constant: pst_transfinite_recursion",
+            "NBGOrdinals.proofOrdinalUnionSetIsOrdinal": "the postulate pst_ordinal_trichotomy",
+            "NBGOrdinals.proofOrdinalTrichotomy": "the postulate pst_ordinal_trichotomy",
+            "NBGOrdinals.proofOrdClassInWellOrdered": "the postulate pst_ordinal_trichotomy",
+            "NBGOrdinals.proofBuraliFortiNotSet": "the postulate pst_ordinal_trichotomy",
+            "NBGOrdinals.proofBuraliFortiProperClass": "the postulate pst_ordinal_trichotomy",
+            "NBGOrdinals.proofTransfiniteInductionSchema": "the postulate pst_transfinite_induction",
+            "NBGOrdinals.proofTransfiniteRecUniqueness": "the postulate pst_transfinite_recursion",
         }
         for proof, verdict in verdicts.items():
             with self.subTest(proof=proof):
