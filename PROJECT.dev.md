@@ -109,9 +109,11 @@ Link to those sources rather than copy their content into other documents.
 ## Module boundaries
 
 Every Poly/ML load runs with `program/` as the current directory, so `use` paths are relative to
-it (`use "mktd3/kernel/dependent_eval.ML"`). `program/` has one folder per system; the layout and
+it (`use "mktd3/kernel/dependent_syntax.ML"`). `program/` has one folder per system; the layout and
 the rule of which folder may load which are in `program/README.md` (checked by
-`tests/test_program_layout.py`).
+`tests/test_program_layout.py`; `tests/test_kernels_decoupled.py`
+checks that each kernel stands alone).
+An experiment that only reports, outside every gate: `tests/experiments/monad_laws.ML` (is substitution a monad?).
 
 | Folder | Contents |
 |---|---|
@@ -136,9 +138,8 @@ the rule of which folder may load which are in `program/README.md` (checked by
 - **MKTD1 library:** `program/mktd1/library/`. Theorems are built only through kernel rules. An index
   entry (`mktd1/library/entries.ML`) holds a formula; the proof that backs it is linked in
   `mktd1/site/mktd1_entry_data.ML` (`lookup_thm_kernel_witness`).
-- **MKTD3 trusted base:** `program/mktd3/kernel/dependent_syntax.ML`, `dependent_eval.ML`,
-  `dependent_typechecker.ML` (invariants in `dependent_typechecker.ML.dev.md`). The library
-  is written in `program/mktd3/theories/*.mktd3` (`library.mktd3` reaches all of them);
+- **MKTD3 trusted base:** the files of `program/mktd3/kernel/` (listed in `FACTBOOK.md`, section 13;
+  invariants in `dependent_typechecker.ML.dev.md`). The library is written in `program/mktd3/theories/*.mktd3` (`library.mktd3` reaches all of them);
   `program/mktd3/library/verified_theorems.ML` reads it, and `tools/verify_kernels.sh` checks every record.
 - **MKTD3 front end:** `program/mktd3/nbg/nbg_kernel_bridge.ML` shares proof elaboration
   between the CLI and `program/bridge/assistant.ML`.

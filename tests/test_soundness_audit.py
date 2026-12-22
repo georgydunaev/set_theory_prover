@@ -19,6 +19,9 @@ class TestSoundnessAudit(unittest.TestCase):
         """Executes deep soundness tests in PolyML to verify capture-avoidance and fuel guards."""
         sml_test_script = """
 PolyML.use "shared/libs/unicodedefs.ML"; PolyML.use "shared/libs/system_names.ML"; PolyML.use "mktd3/kernel/dependent_syntax.ML";
+PolyML.use "mktd3/kernel/dependent_substitution.ML";
+PolyML.use "mktd3/kernel/dependent_reduction.ML";
+PolyML.use "mktd3/kernel/dependent_definitions.ML";
 PolyML.use "mktd3/kernel/dependent_eval.ML";
 open DependentSyntax;
 open DependentEval;
@@ -85,6 +88,9 @@ val _ = print "[SOUNDNESS AUDIT TEST: ALL 3 VERIFICATION GATES PASSED SOUNDLY]\\
 PolyML.use "shared/libs/unicodedefs.ML"; PolyML.use "shared/libs/system_names.ML"; PolyML.use "mktd3/kernel/dependent_syntax.ML";
 PolyML.use "mktd3/odl/dependent_lexer.ML";
 PolyML.use "mktd3/odl/dependent_parser.ML";
+PolyML.use "mktd3/kernel/dependent_substitution.ML";
+PolyML.use "mktd3/kernel/dependent_reduction.ML";
+PolyML.use "mktd3/kernel/dependent_definitions.ML";
 PolyML.use "mktd3/kernel/dependent_eval.ML";
 PolyML.use "mktd3/kernel/dependent_typechecker.ML";
 PolyML.use "mktd3/odl/dependent_computation.ML";

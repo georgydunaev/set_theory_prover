@@ -1,5 +1,8 @@
 (* Class membership cannot introduce proper classes as members. *)
 use "program/shared/libs/unicodedefs.ML"; use "program/shared/libs/system_names.ML"; use "program/mktd3/kernel/dependent_syntax.ML";
+use "program/mktd3/kernel/dependent_substitution.ML";
+use "program/mktd3/kernel/dependent_reduction.ML";
+use "program/mktd3/kernel/dependent_definitions.ML";
 use "program/mktd3/kernel/dependent_eval.ML";
 use "program/mktd3/kernel/dependent_typechecker.ML";
 (* PiModel, Dom and ValOf are defined in membership.mktd3 *)

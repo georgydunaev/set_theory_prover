@@ -10,6 +10,9 @@
 val _ =
   if OS.FileSys.access ("program/mktd3/kernel/dependent_syntax.ML", []) then
     (PolyML.use "program/shared/libs/unicodedefs.ML"; PolyML.use "program/shared/libs/system_names.ML"; PolyML.use "program/mktd3/kernel/dependent_syntax.ML";
+     PolyML.use "program/mktd3/kernel/dependent_substitution.ML";
+     PolyML.use "program/mktd3/kernel/dependent_reduction.ML";
+     PolyML.use "program/mktd3/kernel/dependent_definitions.ML";
      PolyML.use "program/mktd3/kernel/dependent_eval.ML";
      PolyML.use "program/mktd3/kernel/dependent_typechecker.ML";
      PolyML.use "program/mktd3/library/verified_theorems.ML";
@@ -19,6 +22,9 @@ val _ =
      PolyML.use "program/mktd3/nbg/nbg_kernel_bridge.ML")
   else
     (PolyML.use "/botworkspace/set_theory_prover/program/shared/libs/unicodedefs.ML"; PolyML.use "/botworkspace/set_theory_prover/program/shared/libs/system_names.ML"; PolyML.use "/botworkspace/set_theory_prover/program/mktd3/kernel/dependent_syntax.ML";
+     PolyML.use "/botworkspace/set_theory_prover/program/mktd3/kernel/dependent_substitution.ML";
+     PolyML.use "/botworkspace/set_theory_prover/program/mktd3/kernel/dependent_reduction.ML";
+     PolyML.use "/botworkspace/set_theory_prover/program/mktd3/kernel/dependent_definitions.ML";
      PolyML.use "/botworkspace/set_theory_prover/program/mktd3/kernel/dependent_eval.ML";
      PolyML.use "/botworkspace/set_theory_prover/program/mktd3/kernel/dependent_typechecker.ML";
      PolyML.use "/botworkspace/set_theory_prover/program/mktd3/library/verified_theorems.ML";

@@ -1,6 +1,6 @@
 (**
   Shared NBG proof elaboration into the MKTD3 kernel.
-  Load dependent_syntax.ML, dependent_eval.ML, dependent_typechecker.ML,
+  Load the files of mktd3/kernel/,
   verified_theorems.ML, nbg_compiler.ML and nbg_surface_compiler.ML before this module.
 
   [WHY] CLI verification and the higher-order assistant must use the same

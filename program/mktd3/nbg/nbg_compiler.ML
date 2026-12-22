@@ -1199,7 +1199,7 @@ struct
     | _ => false
 
   (* [WHY] #8234: MKTD3 defines binary intersection and union by membership (DefMember in
-     mktd3/kernel/dependent_eval.ML): z in (X n Y) is definitionally (z in X) /\ (z in Y), and
+     mktd3/kernel/dependent_definitions.ML): z in (X n Y) is definitionally (z in X) /\ (z in Y), and
      z in (X u Y) is (z in X) \/ (z in Y). This rewrite gives NBG the same conversion, so a
      proof that unfolds a membership this way passes both checkers. *)
   fun memberType (ty: Type) : Type =

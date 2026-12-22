@@ -6,7 +6,7 @@
   FOUNDATIONAL TRUTH SOURCE (MKTD1-system & MKTD3-system Alignment):
     - Primary Mathematical Definitions (MKTD1-theory): program/mktd1/library/foundations.ML (Georgy Dunaev, Jul 28 2026)
     - Sequent Calculus & Inference Rules (MKTD1-system): program/mktd1/main/newchecker.ML (Georgy Dunaev, Mar 13 2026)
-    - Dependent Type Kernel (MKTD3-system): program/mktd3/kernel/dependent_eval.ML, program/mktd3/kernel/dependent_typechecker.ML
+    - Dependent Type Kernel (MKTD3-system): program/mktd3/kernel/
 
   INVARIANT:
     "Every theorem should have at least a mock (or a plan) of proof which your

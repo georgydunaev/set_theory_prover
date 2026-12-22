@@ -47,7 +47,10 @@ ROLES = {
     "bridge/assistant.ML": ("tool", "MKTD3 entry point: kernel, library, .mktd3 front end and bridge; compiles .mktd3 programs"),
     # MKTD3 kernel (trusted base, FACTBOOK section 13)
     "mktd3/kernel/dependent_syntax.ML": ("kernel", "MKTD3 kernel: terms and contexts"),
-    "mktd3/kernel/dependent_eval.ML": ("kernel", "MKTD3 kernel: substitution, normalization, definitional equality"),
+    "mktd3/kernel/dependent_substitution.ML": ("kernel", "MKTD3 kernel: free variables, substitution, alpha-equivalence"),
+    "mktd3/kernel/dependent_reduction.ML": ("kernel", "MKTD3 kernel: evaluation and normalization"),
+    "mktd3/kernel/dependent_definitions.ML": ("kernel", "MKTD3 kernel: the registered definitions and their unfolding"),
+    "mktd3/kernel/dependent_eval.ML": ("kernel", "MKTD3 kernel: definitional equality"),
     "mktd3/kernel/dependent_typechecker.ML": ("kernel", "MKTD3 kernel: the type checker"),
     "mktd1/main/newchecker.ML": ("kernel", "loads the MKTD1 kernel (mktd1/kernel/) and library (mktd1/library/)"),
     # libraries: statements and proofs, checked when loaded

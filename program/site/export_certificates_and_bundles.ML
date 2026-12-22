@@ -12,6 +12,9 @@
 (* ========================================================================= *)
 
 val _ = use "shared/libs/unicodedefs.ML"; use "shared/libs/system_names.ML"; val _ = use "shared/html/htmltags.ML"; val _ = use "mktd3/kernel/dependent_syntax.ML";
+val _ = use "mktd3/kernel/dependent_substitution.ML";
+val _ = use "mktd3/kernel/dependent_reduction.ML";
+val _ = use "mktd3/kernel/dependent_definitions.ML";
 val _ = use "mktd3/kernel/dependent_eval.ML";
 val _ = use "mktd3/kernel/dependent_typechecker.ML";
 val _ = use "mktd3/library/verified_theorems.ML";
@@ -62,6 +65,9 @@ val ordered_unfolded_modules : string list = with_library_parts [
   "mktd3/kernel/dependent_syntax.ML",
   "mktd3/odl/dependent_lexer.ML",
   "mktd3/odl/dependent_parser.ML",
+  "mktd3/kernel/dependent_substitution.ML",
+  "mktd3/kernel/dependent_reduction.ML",
+  "mktd3/kernel/dependent_definitions.ML",
   "mktd3/kernel/dependent_eval.ML",
   "mktd3/kernel/dependent_typechecker.ML",
   "mktd3/odl/dependent_computation.ML",

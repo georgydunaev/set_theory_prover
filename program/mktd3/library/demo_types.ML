@@ -13,7 +13,7 @@
   whose type is the mathematical statement.
 **)
 
-(* [WHY] Requires dependent_syntax.ML, dependent_eval.ML and dependent_typechecker.ML to be
+(* [WHY] Requires the files of mktd3/kernel/ to be
    loaded first (all loaders do).  Loading them again here created a second, incompatible
    DependentSyntax.Term, so demo statements could not be checked in the library context. *)
 

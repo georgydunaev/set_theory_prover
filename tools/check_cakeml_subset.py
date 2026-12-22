@@ -26,6 +26,9 @@ PROGRAM_DIR = os.path.join(REPO_DIR, "program")
 
 DEFAULT_KERNEL_FILES = [
     "mktd3/kernel/dependent_syntax.ML",
+    "mktd3/kernel/dependent_substitution.ML",
+    "mktd3/kernel/dependent_reduction.ML",
+    "mktd3/kernel/dependent_definitions.ML",
     "mktd3/kernel/dependent_eval.ML",
     *sorted(os.path.relpath(f, PROGRAM_DIR) for f in glob.glob(os.path.join(PROGRAM_DIR, "mktd3/library_*.ML"))),
     "mktd3/library/verified_theorems.ML",
