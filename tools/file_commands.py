@@ -26,7 +26,7 @@ sys.path.insert(0, REPO_DIR)
 from tools import theory_files  # noqa: E402
 from tools.polyml import PROGRAM_DIR, build_nbg_load_preamble, find_poly_binary, run_polyml  # noqa: E402
 from tools.sml_utils import sml_string  # noqa: E402
-from tools.theory_check import obt_verdicts  # noqa: E402
+from tools.theory_check import obt_verdicts, obt_warnings  # noqa: E402
 
 
 
@@ -136,8 +136,9 @@ def check_obt(path: str, as_json: bool = False) -> int:
     status = "FAIL" if failed else "PASS"
     # [WHY] A proof may use the rules of the used files too, so an axiom there must be shown here.
     used = [] if any(b["kind"] == "file" for b in blocks) else files.rules_of_used(abs_path)
+    warnings = [] if failed else obt_warnings(abs_path, files)
     if as_json:
-        print(json.dumps({"file": abs_path, "status": status, "checker": "ObtChecker", "blocks": blocks, "used": used}, indent=2))
+        print(json.dumps({"file": abs_path, "status": status, "checker": "ObtChecker", "blocks": blocks, "used": used, "warnings": warnings}, indent=2))
     else:
         def accepted(kind):
             return sum(b["kind"] == kind and not b["problem"] for b in blocks)
@@ -153,6 +154,8 @@ def check_obt(path: str, as_json: bool = False) -> int:
             mark = "rejected" if b["problem"] else marks[b["kind"]]
             print(f"  {mark:<9} {b['block']}" + (f" {b['part']}" if b["kind"] == "rule" else "")
                   + (f": {b['problem']}" if b["problem"] else ""))
+        for w in warnings:
+            print(f"  warning   {w['block']}: {w['problem']}")
     return 1 if failed else 0
 
 
@@ -173,6 +176,8 @@ def cmd_extract_obt(target: str, name: Optional[str], output: Optional[str], qui
     out_path = os.path.abspath(output) if output else os.path.join(tempfile.mkdtemp(), "extracted.sml")
     files = theory_files.Files()
     texts = ", ".join(sml_string(files.texts[p]) for p in files.closure(abs_path))
+    for w in obt_warnings(abs_path, files):
+        print(f"warning: {w['block']}: {w['problem']}", file=sys.stderr)
     terms = f'[({sml_string(name)}, ObtChecker.Sym ({sml_string(name)}, []))]' if name else "[]"
     rc, out, err = run_polyml(f"""
     PolyML.use {sml_string(os.path.join(PROGRAM_DIR, "obt/obt_checker.ML"))};
@@ -220,7 +225,8 @@ def extract_main(command: str, target: str, program: str) -> int:
 
 
 def cmd_compile_obt(target: str, output: str) -> int:
-    """Compile a theory file that the checker accepts to an executable: what `obelisk run` does, without Poly/ML at run time."""
+    """Compile a theory file that the checker accepts to an executable: what `obelisk run` does. It needs the
+    shared library of Poly/ML at run time, not the repository."""
     destination = os.path.abspath(output)
     if output.endswith((".obt", ".sml", ".ML")) or os.path.isdir(destination):
         print("obelisk compile: -o names an executable; `obelisk extract FILE.obt -o FILE.sml` writes the SML program", file=sys.stderr)
