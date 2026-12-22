@@ -3,7 +3,8 @@
 A theory file defines its types by their rules and proves theorems from them. `types.obt` is an example.
 Check a file: `./obelisk compile FILE.obt`. Show it with colours: `./obelisk view FILE.obt`
 (`--html PAGE.html` for a page). Write one from a `.mktd3`
-file: `./obelisk obt FILE.mktd3 -o FILE.obt` (`program/mktd3/theories/mktd3_to_obt.ML`).
+file: `./obelisk obt FILE.mktd3 -o FILE.obt` (`program/mktd3/theories/mktd3_to_obt.ML`). `compile` also warns about a
+missing case and about rules that may disagree: `obt_warnings.ML.dev.md`.
 
 ## Grammar
 

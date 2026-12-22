@@ -12,16 +12,22 @@ REPO_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 OBT_DIR = os.path.join(REPO_DIR, "program", "obt")
 
 
+NAT = "Type Nat Formation Nat : type ; Introduction 0 : Nat ; (n : Nat) |- (succ n) : Nat ; End ; "
+PLUS = ("Const plus (m : Nat) (n : Nat) |- (plus m n) : Nat ; Computation (n : Nat) |- (plus 0 n) =COMP= n : Nat ; "
+        "(m : Nat) (n : Nat) |- (plus (succ m) n) =COMP= (succ (plus m n)) : Nat ; End ; ")
+
+
 def run_sml(body: str) -> str:
     with tempfile.TemporaryDirectory() as tmp:
         script = f"""
         PolyML.use "{os.path.join(OBT_DIR, 'obt_checker.ML')}";
         PolyML.use "{os.path.join(OBT_DIR, 'obt_runtime.ML')}";
         PolyML.use "{os.path.join(OBT_DIR, 'obt_extract.ML')}";
+        val path = "{os.path.join(tmp, 'p.sml')}";
         fun extract text terms =
           let val code = ObtExtract.program "P" (ObtChecker.read text) terms
-              val out = TextIO.openOut "{os.path.join(tmp, 'p.sml')}"
-          in TextIO.output (out, code); TextIO.closeOut out; PolyML.use "{os.path.join(tmp, 'p.sml')}" end;
+              val out = TextIO.openOut path
+          in TextIO.output (out, code); TextIO.closeOut out; PolyML.use path end;
         {body}
         """
         res = subprocess.run(["poly", "-q", "--error-exit", "--maxheap", "3300"], input=script, capture_output=True,
@@ -75,7 +81,7 @@ class TestObtExtract(unittest.TestCase):
         self.assertIn("REFUSED the argument of C on the left side is not its bound names", out, out)
 
     def test_arithmetic_on_integers_agrees_with_its_rules(self):
-        """eq, lt, minus and plus with the rules of obt_extract.ML compute on integers; the same rules
+        """eq, lt, minus, plus and times with the rules of obt_extract.ML compute on integers; the same rules
         in another order are not recognized and compute by the rules: the values are the same."""
         nat = "Type Nat Formation Nat : type ; Introduction 0 : Nat ; (n : Nat) |- (succ n) : Nat ; End ; "
         boolean = "Type Bool Formation Bool : type ; Introduction true : Bool ; false : Bool ; End ; "
@@ -92,9 +98,11 @@ class TestObtExtract(unittest.TestCase):
                  "(m : Nat) (k : Nat) |- (f (succ m) (succ k)) =COMP= (f m k) : Nat ;"]
         plus = ["(n : Nat) |- (f 0 n) =COMP= n : Nat ;",
                 "(m : Nat) (n : Nat) |- (f (succ m) n) =COMP= (succ (f m n)) : Nat ;"]
+        times = ["(n : Nat) |- (f 0 n) =COMP= 0 : Nat ;",
+                 "(m : Nat) (n : Nat) |- (f (succ m) n) =COMP= (plus n (f m n)) : Nat ;"]
         text = nat + boolean + "".join(
             const(n, res, rules) + const(n + "R", res, rules[::-1])
-            for n, res, rules in [("eq", "Bool", eq), ("lt", "Bool", lt), ("minus", "Nat", minus), ("plus", "Nat", plus)])
+            for n, res, rules in [("eq", "Bool", eq), ("lt", "Bool", lt), ("minus", "Nat", minus), ("plus", "Nat", plus), ("times", "Nat", times)])
         out = run_sml(f"""
         val text = {sml(text)};
         val blocks = ObtChecker.read text;
@@ -109,7 +117,7 @@ class TestObtExtract(unittest.TestCase):
         val args = List.concat (List.tabulate (9, fn m => List.tabulate (9, fn n => (num m, num n)))) @ [(stuck, num 2), (num 2, stuck)];
         val terms = List.concat (List.map (fn f => List.map (fn (a, b) =>
                       ("(" ^ f ^ " " ^ show a ^ " " ^ show b ^ ")", Sym (f, [([], a), ([], b)]), Sym (f ^ "R", [([], a), ([], b)]))) args)
-                      ["eq", "lt", "minus", "plus"]);
+                      ["eq", "lt", "minus", "plus", "times"]);
         val _ = extract text (List.concat (List.map (fn (l, t, u) => [(l, t), (l, u)]) terms));
         fun pairs (a :: b :: rest) = (a, b) :: pairs rest | pairs _ = [];
         val _ = List.app (fn ((l, t), (_, u)) =>
@@ -117,12 +125,94 @@ class TestObtExtract(unittest.TestCase):
           in print ("VALUE " ^ l ^ "|" ^ a ^ "|" ^ b ^ "\\n") end) (pairs P.values);
         """)
         self.assertIn("REJECTED=0", out, out)
-        self.assertIn("NATIVE=4", out, out)
+        self.assertIn("NATIVE=5", out, out)
         values = [line[6:].split("|") for line in out.splitlines() if line.startswith("VALUE ")]
-        self.assertEqual(len(values), 4 * (81 + 2), out)
+        self.assertEqual(len(values), 5 * (81 + 2), out)
         for label, ours, rules in values:
             f = label[1:].split()[0]
             self.assertEqual(ours, rules.replace(f + "R", f), label)
+
+    def test_multiplication_looks_at_the_arguments_that_its_rules_look_at(self):
+        """0 times an argument that does not end is 0; a large product is computed at once; the same rules
+        with another addition, or with the arguments of the addition exchanged, are not recognized."""
+        def times(name, right):
+            return (f"Const {name} (m : Nat) (n : Nat) |- ({name} m n) : Nat ; Computation (n : Nat) |- ({name} 0 n) =COMP= 0 : Nat ; "
+                    f"(m : Nat) (n : Nat) |- ({name} (succ m) n) =COMP= {right} : Nat ; End ; ")
+        text = (NAT + PLUS + times("times", "(plus n (times m n))")
+                + "Const add (m : Nat) (n : Nat) |- (add m n) : Nat ; Computation (m : Nat) (n : Nat) |- (add m n) =COMP= (plus m n) : Nat ; End ; "
+                + times("timesA", "(add n (timesA m n))") + times("timesB", "(plus (timesB m n) n)")
+                + "Const loop (n : Nat) |- (loop n) : Nat ; Computation (n : Nat) |- (loop n) =COMP= (loop (succ n)) : Nat ; End ; "
+                "abbrevTerm k1 : Nat := (times 1000 1000) ; abbrevTerm k2 : Nat := (times k1 k1) ; abbrevTerm big : Nat := (times k2 k2) ; "
+                "abbrevTerm zero : Nat := (times 0 (loop 0)) ; abbrevTerm same : Nat := (plus (timesA 6 7) (timesB 6 7)) ;")
+        out = run_sml(f"""
+        val text = {sml(text)};
+        val _ = print ("REJECTED=" ^ Int.toString (length (List.filter (isSome o #problem) (ObtChecker.checkBlocks (ObtChecker.read text)))) ^ "\\n");
+        val _ = print ("KINDS=" ^ String.concatWith "," (List.map (fn (g, k) => g ^ ":" ^ k)
+                         (ObtExtract.recognized (ObtExtract.definitions (ObtChecker.read text)))) ^ "\\n");
+        val _ = extract text (List.map (fn n => (n, ObtChecker.Sym (n, []))) ["zero", "big", "same"]);
+        val _ = List.app (fn (l, v) => print ("VALUE " ^ l ^ " = " ^ ObtRuntime.show (v ()) ^ "\\n")) P.values;
+        """)
+        self.assertIn("REJECTED=0", out, out)
+        self.assertIn("KINDS=times:times,plus:plus\n", out, out)
+        self.assertIn("VALUE zero = 0\n", out, out)
+        self.assertIn(f"VALUE big = {10 ** 24}\n", out, out)
+        self.assertIn("VALUE same = 84\n", out, out)
+
+    def test_numbers_are_no_machine_values_when_succ_has_rules(self):
+        """With (succ (succ (succ n))) = n the sum 2 + 2 is 1 by the rules of plus, not 4."""
+        text = ("Const succ (n : Nat) |- (succ n) : Nat ; Computation (n : Nat) |- (succ (succ (succ n))) =COMP= n : Nat ; End ; "
+                + PLUS + "abbrevTerm sum : Nat := (plus 2 2) ;")
+        out = run_sml(f"""
+        val _ = extract {sml(text)} [("sum", ObtChecker.Sym ("sum", []))];
+        val _ = List.app (fn (l, v) => print ("VALUE " ^ l ^ " = " ^ ObtRuntime.show (v ()) ^ "\\n")) P.values;
+        """)
+        self.assertIn("VALUE sum = 1\n", out, out)
+
+    def test_a_shared_argument_is_computed_once(self):
+        """pow n uses its argument by two rules that give it as their value: were it computed for each of them,
+        (pow 200) would take 2^200 steps. Through two more functions: a premise in another position."""
+        text = (NAT + PLUS + "Const id (n : Nat) |- (id n) : Nat ; Computation (n : Nat) |- (id n) =COMP= n : Nat ; End ; "
+                "Const dup (n : Nat) |- (dup n) : Nat ; Computation (n : Nat) |- (dup n) =COMP= (plus (id n) (id n)) : Nat ; End ; "
+                "Const pow (n : Nat) |- (pow n) : Nat ; Computation (pow 0) =COMP= 1 : Nat ; (n : Nat) |- (pow (succ n)) =COMP= (dup (pow n)) : Nat ; End ; "
+                "Const pick (m : Nat) (n : Nat) |- (pick m n) : Nat ; Computation (n : Nat) |- (pick 0 n) =COMP= n : Nat ; "
+                "(m : Nat) (n : Nat) |- (pick (succ m) n) =COMP= (plus (id n) (pick m n)) : Nat ; End ; "
+                "Const tri (n : Nat) |- (tri n) : Nat ; Computation (tri 0) =COMP= 1 : Nat ; (n : Nat) |- (tri (succ n)) =COMP= (pick 2 (tri n)) : Nat ; End ;")
+        out = run_sml(f"""
+        fun num 0 = ObtChecker.Sym ("0", []) | num k = ObtChecker.Sym ("succ", [([], num (k - 1))]);
+        val _ = extract {sml(text)} [("pow", ObtChecker.Sym ("pow", [([], num 200)])), ("tri", ObtChecker.Sym ("tri", [([], num 100)]))];
+        val _ = List.app (fn (l, v) => print ("VALUE " ^ l ^ " = " ^ ObtRuntime.show (v ()) ^ "\\n")) P.values;
+        """)
+        self.assertIn(f"VALUE pow = {2 ** 200}\n", out, out)
+        self.assertIn(f"VALUE tri = {3 ** 100}\n", out, out)
+
+    def test_a_program_with_an_entry_holds_what_the_entry_needs(self):
+        """programOf writes the definitions that the entry reaches, in the order of the file, with the same
+        native functions; a rule that is no pattern does not matter where it is not needed."""
+        text = (NAT + PLUS + "Const times (m : Nat) (n : Nat) |- (times m n) : Nat ; Computation (n : Nat) |- (times 0 n) =COMP= 0 : Nat ; "
+                "(m : Nat) (n : Nat) |- (times (succ m) n) =COMP= (plus n (times m n)) : Nat ; End ; "
+                "Type T Computation (C (y : Nat) : type) (m : Nat) |- (E (y. (C 0)) m) =COMP= m : Nat ; End ; "
+                "Thm six : Nat := (times 2 3) ; Thm other : Nat := six ; Schema sch (n : Nat) : Nat := (plus n n) ;")
+        out = run_sml(f"""
+        val blocks = ObtChecker.read {sml(text)};
+        val six = [("six", ObtChecker.Sym ("six", []))];
+        fun names code = List.filter (fn w => String.isPrefix "s_" w andalso not (String.isSuffix "'" w))
+          (List.mapPartial (fn l => case String.tokens (fn c => c = #" ") l of ("fun" :: w :: _) => SOME w | ("and" :: w :: _) => SOME w | _ => NONE)
+             (String.fields (fn c => c = #"\\n") code));
+        val _ = List.app (fn (e, ts) => print ("NAMES " ^ String.concatWith "," (names (ObtExtract.programOf e "P" blocks ts)) ^ "\\n"))
+                  [(["six"], []), ([], six), (["plus"], []), (["none"], []), (["other", "sch"], [])];
+        val code = ObtExtract.programOf ["six"] "P" blocks six;
+        val _ = print ("NATIVE=" ^ Bool.toString (String.isSubstring "case native \\"times\\"" code) ^ "\\n");
+        val _ = ObtExtract.program "P" blocks six handle ObtExtract.ExtractError m => (print ("REFUSED " ^ m ^ "\\n"); "");
+        val _ = ObtExtract.programOf ["E"] "P" blocks six handle ObtExtract.ExtractError m => (print ("REFUSED " ^ m ^ "\\n"); "");
+        val out = TextIO.openOut path;
+        val _ = (TextIO.output (out, code); TextIO.closeOut out; PolyML.use path);
+        val _ = List.app (fn (l, v) => print ("VALUE " ^ l ^ " = " ^ ObtRuntime.show (v ()) ^ "\\n")) P.values;
+        """)
+        self.assertEqual([l for l in out.splitlines() if l.startswith("NAMES")],
+                         ["NAMES s_plus,s_times,s_six"] * 2 + ["NAMES s_plus", "NAMES ", "NAMES s_plus,s_times,s_six,s_other,s_sch"], out)
+        self.assertIn("NATIVE=true", out, out)
+        self.assertEqual(out.count("REFUSED the argument of C"), 2, out)
+        self.assertIn("VALUE six = 6\n", out, out)
 
     def test_bytes_and_strings_on_machine_values_agree_with_their_rules(self):
         """ord8, chr8 and eqName of obt_checker.obt compute on bytes and strings; the same functions with

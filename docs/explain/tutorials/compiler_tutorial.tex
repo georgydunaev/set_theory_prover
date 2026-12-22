@@ -48,7 +48,9 @@ A function has a typing rule and computation rules:
 \item Before \texttt{|-} stand the variables with their types; after it, the rule.
 \item \texttt{=COMP=} says what the left side computes to. The rules are tried in their order.
 \item A function may use itself. Nothing checks that it ends.
-\item If no rule fits, the term stays as it is; no error is reported.
+\item If no rule fits, the term stays as it is. This is no error: a case can be left out on purpose.
+  \texttt{compile} and \texttt{run} warn when they find a case that no rule fits, and name it, or two rules
+  that fit the same term and may disagree. They do not find every such case.
 \end{itemize}
 Functions are put together in the same way:
 \lstinputlisting[style=obt, firstline=53, lastline=65]{../../../examples/tutorial/obt_first_program.obt}
@@ -90,8 +92,8 @@ list of bytes is needed. The output of \texttt{compile} is long; these are its l
 ./obelisk compile examples/obt/calculator.obt -o calculator
 ./calculator
 \end{lstlisting}
-The first command checks the file and writes an executable, which needs neither Poly/ML nor the repository.
-To write it you need \texttt{polyc}, which comes with Poly/ML, and \texttt{gcc}. The intermediate program
+The first command checks the file and writes an executable. It needs the shared library of Poly/ML
+(\texttt{libpolyml}), not the repository. To write it you need \texttt{polyc}, which comes with Poly/ML, and \texttt{gcc}. The intermediate program
 can be kept too:
 \begin{lstlisting}[style=shell]
 ./obelisk extract examples/tutorial/obt_first_program.obt -o first_program.sml

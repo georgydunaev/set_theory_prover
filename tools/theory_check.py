@@ -68,3 +68,21 @@ def obt_verdicts(abs_path: str, timeout: int = 110, heap: int = 1500, fresh: boo
         return blocks
     except theory_files.UseError as e:
         return refused(str(e))
+
+
+def obt_warnings(abs_path: str, files: theory_files.Files, timeout: int = 110, heap: int = 1500) -> List[dict]:
+    """The warnings of program/obt/obt_warnings.ML on a theory file that the checker accepts; `files` has read it.
+    [WHY] They are no verdict: if they cannot be made, stderr says so and the verdict stays."""
+    texts = [sml_string(files.texts[p]) for p in files.closure(abs_path)]
+    loads = "\n".join(f"PolyML.use {sml_string(os.path.join(PROGRAM_DIR, 'obt', name))};"
+                      for name in ("obt_checker.ML", "obt_files.ML", "obt_warnings.ML"))
+    rc, out, err = run_polyml(f"""
+    {loads}
+    val _ = List.app (fn {{ block, problem }} => print ("OBT_WARNING=" ^ block ^ "|" ^ problem ^ "\\n"))
+      (ObtWarnings.warnings ([{", ".join(texts[:-1])}], {texts[-1]}));
+    """, timeout=timeout, heap=heap)
+    if rc != 0:
+        sys.stderr.write(f"'{abs_path}' was not searched for missing cases and rules that disagree:\n{out[-1000:]}\n{err}\n")
+        return []
+    found = [line.split("=", 1)[1].split("|", 1) for line in out.splitlines() if line.startswith("OBT_WARNING=")]
+    return [{"block": block, "problem": problem} for block, problem in found]
