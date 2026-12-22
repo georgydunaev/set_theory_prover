@@ -3,8 +3,7 @@
 The dependent-type system over MK with global choice and Tarski's axiom; defined in
 `../../FACTBOOK.md` sections 1 and 13.
 
-- `kernel/`: the trusted base, exactly: `dependent_syntax.ML`, `dependent_eval.ML`,
-  `dependent_typechecker.ML` (invariants in `dependent_typechecker.ML.dev.md`).
+- `kernel/`: the trusted base; its files and their load order are in `../../FACTBOOK.md`, section 13 (invariants in `dependent_typechecker.ML.dev.md`).
 - `theories/`: the library, written in `.mktd3` files (`library.mktd3`, `kernel_term_reader.ML.dev.md`; repeated patterns: `nbg_repetitions.ML`), and the
   writers of theory files (`.obt`).
 - `library/`: `library_base.ML` (constants, postulates, proof search) and `verified_theorems.ML`, which

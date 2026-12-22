@@ -1,4 +1,4 @@
-use "shared/libs/unicodedefs.ML"; use "shared/libs/system_names.ML"; use "mktd3/kernel/dependent_syntax.ML"; use "mktd3/kernel/dependent_eval.ML"; use "mktd3/kernel/dependent_typechecker.ML"; use "mktd3/library/verified_theorems.ML";
+use "shared/libs/unicodedefs.ML"; use "shared/libs/system_names.ML"; use "mktd3/kernel/dependent_syntax.ML"; use "mktd3/kernel/dependent_substitution.ML"; use "mktd3/kernel/dependent_reduction.ML"; use "mktd3/kernel/dependent_definitions.ML"; use "mktd3/kernel/dependent_eval.ML"; use "mktd3/kernel/dependent_typechecker.ML"; use "mktd3/library/verified_theorems.ML";
 open DependentSyntax;
 val ctx = VerifiedTheorems.globalTheoremContext;
 fun lookup n = List.find (fn (m, _) => m = n) ctx;

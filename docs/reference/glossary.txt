@@ -361,7 +361,7 @@ MKTD3 is never merged with MKTD1. A translation program compares their statement
 The logical part of MKTD3: a dependent type theory. Its judgements have the form p : A, read "p is a proof of the proposition A" or "p is an element of the type A" ([[math/propositions-as-types]]).
 
 @ mktd3/kernel | Kernel
-The type checker in program/mktd3/kernel/dependent_typechecker.ML with the evaluator program/mktd3/kernel/dependent_eval.ML. The strict check of MKTD2 runs after it.
+The type checker in program/mktd3/kernel/dependent_typechecker.ML with definitional equality in program/mktd3/kernel/dependent_eval.ML; the other files of that folder are the terms, substitution, reduction and the registered definitions. The strict check of MKTD2 runs after it.
 
 @ mktd3/context | Context
 An ordered list of typed declarations. In (x : A, h : P(x)), the type of h refers to the earlier variable x. When P(x) is a proposition, h is an assumed proof of it.

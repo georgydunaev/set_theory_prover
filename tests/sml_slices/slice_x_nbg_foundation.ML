@@ -1,5 +1,8 @@
 (* Foundation is elaborated from class induction, not trusted as a new axiom. *)
 use "program/shared/libs/unicodedefs.ML"; use "program/shared/libs/system_names.ML"; use "program/mktd3/kernel/dependent_syntax.ML";
+use "program/mktd3/kernel/dependent_substitution.ML";
+use "program/mktd3/kernel/dependent_reduction.ML";
+use "program/mktd3/kernel/dependent_definitions.ML";
 use "program/mktd3/kernel/dependent_eval.ML";
 use "program/mktd3/kernel/dependent_typechecker.ML";
 use "program/mktd3/library/verified_theorems.ML";

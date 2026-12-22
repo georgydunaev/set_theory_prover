@@ -30,7 +30,7 @@ The systems use different judgments (see `FACTBOOK.md` §1):
 - **MKTD1**: a classical sequent calculus with explicit derivation trees. Kernel:
   `program/mktd1/kernel/`.
 - **MKTD3**: a dependent type theory with propositions as types, made classical by postulates.
-  Kernel: `program/mktd3/kernel/dependent_typechecker.ML` and `program/mktd3/kernel/dependent_eval.ML`.
+  Kernel: `program/mktd3/kernel/`.
 - **MKTD2**: the part of MKTD3 in which every type is a predicate on classes. It uses the MKTD3
   kernel and a strict check (`program/mktd2/mktd2_classification.ML`).
 

@@ -1,7 +1,7 @@
 # program/: the SML sources, one folder per system
 
 Every Poly/ML load runs with `program/` as the current directory, so `use` paths are relative to
-it (`use "mktd3/kernel/dependent_eval.ML"`). What each system *is* is defined in `../FACTBOOK.md`;
+it (`use "mktd3/kernel/dependent_syntax.ML"`). What each system *is* is defined in `../FACTBOOK.md`;
 how to build and test is in `../PROJECT.dev.md`.
 
 ```

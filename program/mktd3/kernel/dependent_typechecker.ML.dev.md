@@ -1,6 +1,6 @@
 # dependent_typechecker.ML: local invariants
 
-TCB for MKTD3-system (with `dependent_eval.ML`). See GitLab #8079 and
+TCB for MKTD3-system (with the other files of this folder). See GitLab #8079 and
 the cross-repo audit of 2026-11-24, P1.
 
 ## Formation rules (never weaken)
@@ -68,7 +68,7 @@ capture, alpha-invariant inference, beta reduction, pair binders, and declaratio
 closed equality attack was accepted by the previous checker; the repaired checker rejects
 it while accepting the alpha-renamed term's correct type.
 
-Definition instantiation in `dependent_eval.ML` is simultaneous: internal `%0`, `%1`, ...
+Definition instantiation in `dependent_definitions.ML` is simultaneous: internal `%0`, `%1`, ...
 placeholders are renamed to fresh temporary variables before inserting arguments. Those
 strings are legal in user-created ASTs and cannot be treated as reserved names. Slice r
 checks permutations, capture avoidance, membership candidates, and an arbitrary-subset

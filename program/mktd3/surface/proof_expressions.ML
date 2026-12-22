@@ -925,7 +925,7 @@ struct
     in TPi (b, ClassSort, TArrow (TIn (FVar b, a), TIn (CSucc (FVar b), a))) end
 
   (* [WHY] #8509: the conversion of proof expressions is the one of the MKTD3 kernel, or weaker.
-     The kernel (dependent_eval.ML and the theory files) defines some classes as terms, which
+     The kernel (dependent_definitions.ML and the theory files) defines some classes as terms, which
      unfoldTerm unfolds, and the others by their members, which memberFormula lists: such a class
      is no comprehension, and only a membership in it unfolds. The members of {x | phi} are
      reached by EAxCompr alone, because unfolding them does not terminate for Russell's class.

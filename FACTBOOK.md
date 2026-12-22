@@ -106,7 +106,7 @@ The systems share a mathematical domain and differ in their primitive judgment.
 | Primitive judgment | sequent derivability `(T, Γ ⊢ φ)` | typing `p : A` |
 | Logic | classical sequent calculus | dependent type theory, propositions as types; **classical** (the context postulates `pst_dneg_elim` and `pst_peirce`); `True` is defined; `False` is a type with the one constructor `false_intro : (Π(P:Prop). P) → False` and the eliminator `false_elim`; W-types, with `pst_funext` and `pst_proof_irrelevance` (both true in the set model) |
 | Proof objects | derivation trees `Prf` | λ-terms |
-| Trusted checker | `program/mktd1/kernel/` (`structure ThmWithPrf :> THM_KERNEL`, `Thm` abstract) | `program/mktd3/kernel/dependent_typechecker.ML` + `program/mktd3/kernel/dependent_eval.ML` |
+| Trusted checker | `program/mktd1/kernel/` (`structure ThmWithPrf :> THM_KERNEL`, `Thm` abstract) | `program/mktd3/kernel/` (its files: section 13) |
 | Theorem library | `program/mktd1/library/` (`foundations.ML`, `universe_definitions.ML`, `entries.ML`) | `program/mktd3/theories/*.mktd3` (`library.mktd3` reaches all of them), read by `program/mktd3/library/verified_theorems.ML` |
 
 Names: `MKTD1-theory` / `MKTD3-theory` (the theories), `MKTD1-system` / `MKTD3-system` (the
@@ -120,7 +120,7 @@ theorem against MKTD3 (decision `mktd3/two-stages`).
 
 | Name | What it is | Program |
 |---|---|---|
-| MKTD3 kernel (checker of MKTD3 kernel terms) | decides whether a kernel term has a type in a context | `DependentTypeChecker.check` (`program/mktd3/kernel/dependent_typechecker.ML`, `dependent_eval.ML`) |
+| MKTD3 kernel (checker of MKTD3 kernel terms) | decides whether a kernel term has a type in a context | `DependentTypeChecker.check` (`program/mktd3/kernel/dependent_typechecker.ML`) |
 | kernel-term notation | the part of a `.mktd3` file whose proofs are kernel terms (`term theorem NAME : TYPE := TERM;`, `axiom`, `definition`); the MKTD3 library is written in it | read by `program/mktd3/theories/kernel_term_reader.ML` |
 | proof-expression notation | the part of a `.mktd3` file whose proofs are proof expressions (`theorem NAME (BINDERS) : FORMULA = PROOF;`), as in `examples/` | read by `program/mktd3/surface/proof_expression_reader.ML` |
 | type inference of proof expressions | infers the types of a proof expression; they guide the translation and the MKTD1 display; it decides nothing | `ProofExpressions.typeCheck` (`program/mktd3/surface/proof_expressions.ML`) |
@@ -532,14 +532,14 @@ or the law premises of `thm_universe_eq_von_neumann_stage_inter_on`.
 `W a b` (`TW`) is the type of well-founded trees whose nodes carry a label `x : a` and have
 children indexed by `b x`; `sup a b x s` builds a node, `wrec a b p e t` is its dependent
 recursor, with the computation rule `wrec … (sup x s) ≡ e x s (λy. wrec … (s y))`
-(`program/mktd3/kernel/dependent_eval.ML`). The rules are those of foundations, `130_classes_as_types.tex`
+(`program/mktd3/kernel/dependent_reduction.ML`). The rules are those of foundations, `130_classes_as_types.tex`
 ("Rules of W-types and M-types"), and the set model is the union of the stages W_n. Empty, Bool
 and Nat built from W are tested in `tests/sml_slices/slice_ak_mktd3_w_types.ML`.
 
 The library defines data constants by `DefTerm (c, type, body)` (closed, checked against the
 type, declared in the context, unfolded by conversion): `Unit` := Sum True False with `Tt`,
 `Empty` := W Unit (λ_. Unit) with `EmptyElim`, `Bool` := Sum Unit Unit, and `NatW` := W Bool
-NatArity with `ZeroW`, `SuccW`, `IsZeroW`, `PredW` (`program/mktd3/kernel/dependent_eval.ML`,
+NatArity with `ZeroW`, `SuccW`, `IsZeroW`, `PredW` (`program/mktd3/kernel/dependent_definitions.ML`,
 `wDefinitions`). Proved records: `thm_natw_zero_not_succ` and `thm_natw_succ_inj` (no
 postulate), `thm_unit_eta` (proof irrelevance) and `thm_natw_induction` (also funext: the
 gap between W-types and inductive types in intensional type theory). `ListW A` := W (Unit + A)
@@ -592,8 +592,9 @@ cannot make a wrong statement accepted.
 
 **MKTD3.** A statement is accepted when `DependentTypeChecker.check ctx term stmt` succeeds.
 Trusted:
-- `program/mktd3/kernel/dependent_syntax.ML`, `program/mktd3/kernel/dependent_eval.ML` (with its `definitionTable`) and
-  `program/mktd3/kernel/dependent_typechecker.ML`;
+- the files of `program/mktd3/kernel/`, in load order: `dependent_syntax.ML`, `dependent_substitution.ML`,
+  `dependent_reduction.ML`, `dependent_definitions.ML` (with the `definitionTable`), `dependent_eval.ML`
+  (definitional equality) and `dependent_typechecker.ML`;
 - the context `ctx` the check runs in. For the library this is
   `VerifiedTheorems.globalTheoremContext` (the axioms in `program/mktd3/theories/`); every postulate in
   it is an assumption. Some modules check against an extended context, and their results are

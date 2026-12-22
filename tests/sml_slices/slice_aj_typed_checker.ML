@@ -5,6 +5,9 @@ val _ = List.app PolyML.use (List.map (fn name => (if name = "08_tactics" then "
    "04_subst", "05_rules", "06_definitions", "07_theorems", "08_tactics"]);
 val _ = OS.FileSys.chDir "..";
 use "program/mktd3/kernel/dependent_syntax.ML";
+use "program/mktd3/kernel/dependent_substitution.ML";
+use "program/mktd3/kernel/dependent_reduction.ML";
+use "program/mktd3/kernel/dependent_definitions.ML";
 use "program/mktd3/kernel/dependent_eval.ML";
 use "program/mktd3/kernel/dependent_typechecker.ML";
 use "program/mktd3/odl/dependent_computation.ML";
