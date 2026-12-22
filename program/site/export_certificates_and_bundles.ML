@@ -98,7 +98,7 @@ val ordered_unfolded_modules : string list = with_library_parts [
   "mktd3/nbg/nbg_ordinal_properties.ML",
   "mktd3/nbg/nbg_quat_stage3.ML",
   "mktd3/nbg/nbg_quat_ext.ML",
-  "mktd3/nbg/nbg_surface_compiler.ML",
+  "mktd3/surface/proof_expression_reader.ML",
   "bridge/variant_bridge.ML",
   "experiments/hol_definitions.ML",
   "experiments/hol_universe_definitions.ML",

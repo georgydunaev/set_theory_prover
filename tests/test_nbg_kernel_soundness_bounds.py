@@ -136,9 +136,9 @@ OS.Process.exit OS.Process.success;
 use "{os.path.join(PROGRAM_DIR, 'shared', 'libs', 'unicodedefs.ML')}";
 use "{os.path.join(PROGRAM_DIR, 'shared', 'libs', 'system_names.ML')}";
 use "{os.path.join(PROGRAM_DIR, 'mktd3/surface/proof_expressions.ML')}";
-use "{os.path.join(PROGRAM_DIR, 'mktd3/nbg/nbg_surface_compiler.ML')}";
+use "{os.path.join(PROGRAM_DIR, 'mktd3/surface/proof_expression_reader.ML')}";
 open ProofExpressions;
-open NBGSurfaceCompiler;
+open ProofExpressionReader;
 
 val result = compileSurfaceString "{escaped}";
 val _ =

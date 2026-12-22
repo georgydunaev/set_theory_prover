@@ -1,7 +1,7 @@
 (**
   Shared NBG proof elaboration into the MKTD3 kernel.
   Load dependent_syntax.ML, dependent_eval.ML, dependent_typechecker.ML,
-  verified_theorems.ML, proof_expressions.ML and nbg_surface_compiler.ML before this module.
+  verified_theorems.ML, proof_expressions.ML and proof_expression_reader.ML before this module.
 
   [WHY] CLI verification and the higher-order assistant must use the same
   elaborator. ProofExpressions inference guides translation; only a successful
@@ -590,11 +590,11 @@ struct
      untrusted front end. Only successful kernel checks enter the context of
      subsequent declarations. This also preserves per-declaration theory levels. A theorem of
      MKTD2 must also pass the strict check. *)
-  fun elaborateDeclarations (decls: NBGSurfaceCompiler.CheckedTheorem list)
+  fun elaborateDeclarations (decls: ProofExpressionReader.CheckedTheorem list)
       : (string * string option) list =
     let
       fun go [] _ acc = List.rev acc
-        | go ((th: NBGSurfaceCompiler.CheckedTheorem) :: rest) prev acc =
+        | go ((th: ProofExpressionReader.CheckedTheorem) :: rest) prev acc =
             let
               val {name, theory, formula, proofTerm, ...} = th
               val (termOpt, err) = elaborateExpectedWith prev (name, theory, formula, proofTerm)
@@ -610,10 +610,10 @@ struct
 
   (* #8231: strictVerdict for every declaration the MKTD3 kernel accepts. Rejected declarations are
      left out; elaborateDeclarations reports them. *)
-  fun strictDeclarations (decls: NBGSurfaceCompiler.CheckedTheorem list) : (string * string) list =
+  fun strictDeclarations (decls: ProofExpressionReader.CheckedTheorem list) : (string * string) list =
     let
       fun go [] _ acc = List.rev acc
-        | go ((th: NBGSurfaceCompiler.CheckedTheorem) :: rest) prev acc =
+        | go ((th: ProofExpressionReader.CheckedTheorem) :: rest) prev acc =
             let
               val {name, theory, formula, proofTerm, ...} = th
             in

@@ -1,7 +1,7 @@
 (**
   set_theory_prover/program/bridge/assistant.ML
   Executable Entry Point for MKTD3: The Higher-Order Rocq-Style
-  Formulas-as-Types Proof Assistant (ProofExpressions + NBGSurfaceCompiler +
+  Formulas-as-Types Proof Assistant (ProofExpressions + ProofExpressionReader +
   VerifiedTheorems + Bidirectional Bridge to MKTD1).
 
   PORTABILITY: Strict 7-bit ASCII Standard ML (CakeML + Poly/ML compatible).
@@ -14,7 +14,7 @@ val _ =
      PolyML.use "program/mktd3/kernel/dependent_typechecker.ML";
      PolyML.use "program/mktd3/library/verified_theorems.ML";
      PolyML.use "program/mktd3/surface/proof_expressions.ML";
-     PolyML.use "program/mktd3/nbg/nbg_surface_compiler.ML";
+     PolyML.use "program/mktd3/surface/proof_expression_reader.ML";
      PolyML.use "program/bridge/variant_bridge.ML";
      PolyML.use "program/mktd3/nbg/nbg_kernel_bridge.ML")
   else
@@ -23,7 +23,7 @@ val _ =
      PolyML.use "/botworkspace/set_theory_prover/program/mktd3/kernel/dependent_typechecker.ML";
      PolyML.use "/botworkspace/set_theory_prover/program/mktd3/library/verified_theorems.ML";
      PolyML.use "/botworkspace/set_theory_prover/program/mktd3/surface/proof_expressions.ML";
-     PolyML.use "/botworkspace/set_theory_prover/program/mktd3/nbg/nbg_surface_compiler.ML";
+     PolyML.use "/botworkspace/set_theory_prover/program/mktd3/surface/proof_expression_reader.ML";
      PolyML.use "/botworkspace/set_theory_prover/program/bridge/variant_bridge.ML";
      PolyML.use "/botworkspace/set_theory_prover/program/mktd3/nbg/nbg_kernel_bridge.ML");
 
@@ -59,8 +59,8 @@ struct
         else
           "/botworkspace/set_theory_prover/program/mktd3/examples/verified_proofs_of.mktd3"
       val (surfaceOk, surfaceCrossOk) =
-        case NBGSurfaceCompiler.compileFile surfacePath of
-          NBGSurfaceCompiler.SurfaceCompileSuccess { verifiedTheorems, ... } =>
+        case ProofExpressionReader.compileFile surfacePath of
+          ProofExpressionReader.SurfaceCompileSuccess { verifiedTheorems, ... } =>
             let
               val n = List.length verifiedTheorems
               val crossOk = List.all (fn r => checkNBGTypeInDependentKernel (#formula r)) verifiedTheorems
@@ -71,7 +71,7 @@ struct
             in
               (n >= 5, crossOk)
             end
-        | NBGSurfaceCompiler.SurfaceCompileFailure msg =>
+        | ProofExpressionReader.SurfaceCompileFailure msg =>
             (print ("[FAIL] verified_proofs_of.mktd3 compilation failed: " ^ msg ^ "\n"); (false, false))
 
       (* 3. Verify ProofExpressions Higher-Order Proof Programs & Bidirectional Translation *)
@@ -101,7 +101,7 @@ struct
       val _ = print ((if bridgedCrossOk then "[PASS] " else "[FAIL] ") ^ "Cross-checked " ^
                      Int.toString bridgedCrossCount ^ " / " ^ Int.toString (List.length bridgedAnatomies) ^
                      " ProofExpressions bridged theorem types as well-formed TProp in DependentTypeChecker.\n")
-      val surfaceDeclarations = NBGSurfaceCompiler.extractCheckedTheorems surfacePath
+      val surfaceDeclarations = ProofExpressionReader.extractCheckedTheorems surfacePath
       val elabResults =
         List.map (fn (n, l, p) => (n, elaborateAndCheck (n, l, p))) bridgedProofPrograms @
         elaborateDeclarations surfaceDeclarations

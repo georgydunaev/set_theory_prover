@@ -62,6 +62,6 @@ without checking; `VerifiedTheorems.verifyAll` and `tools/verify_kernels.sh` che
 - A statement or proof may leave out its outermost parentheses; more than one top-level item is read
   as one parenthesised term, and a `let ... end` is one term.
 - `use` paths are taken from the directory of the using file; a file is read once; a cycle is an error.
-- The files hold only term-layer declarations: `nbg_surface_compiler.ML` does not read them, and the
+- The files hold only term-layer declarations: `proof_expression_reader.ML` does not read them, and the
   layer does not read class-layer declarations.
 - A theorem's number (`id` of `TheoremRecord`) is its position in the library, counted from 1.

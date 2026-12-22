@@ -165,7 +165,7 @@ def with_theory(source):
 
 def run(snippets):
     """snippets: SML expressions of type string; returns their values, in order."""
-    script = build_nbg_load_preamble() + "\nopen ProofExpressions; open NBGSurfaceCompiler;\n" + r"""
+    script = build_nbg_load_preamble() + "\nopen ProofExpressions; open ProofExpressionReader;\n" + r"""
 fun verdict f =
   let val ds = f ()
       val bad = List.mapPartial (fn (n, SOME m) => SOME (n ^ ": " ^ m) | _ => NONE) (NBGKernelBridge.elaborateDeclarations ds)

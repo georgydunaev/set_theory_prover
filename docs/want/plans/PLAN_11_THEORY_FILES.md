@@ -30,7 +30,7 @@ SML kernels as Pure and MKTD1/MKTD3 as object theories.
 
 ## The theory language and `.mktd3`
 
-MKTD3 already has a text format, `.mktd3` (`program/mktd3/nbg/nbg_surface_compiler.ML`). Both formats are
+MKTD3 already has a text format, `.mktd3` (`program/mktd3/surface/proof_expression_reader.ML`). Both formats are
 kept (decision `mktd3/nbg-and-obt`): `.mktd3` is checked against a kernel, and `.obt` files may be generated
 from it.
 

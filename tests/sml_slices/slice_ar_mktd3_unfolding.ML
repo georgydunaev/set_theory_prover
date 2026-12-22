@@ -4,7 +4,7 @@
 List.app use ["program/shared/libs/unicodedefs.ML", "program/shared/libs/system_names.ML",
   "program/mktd3/kernel/dependent_syntax.ML", "program/mktd3/kernel/dependent_eval.ML",
   "program/mktd3/kernel/dependent_typechecker.ML", "program/mktd3/library/verified_theorems.ML",
-  "program/mktd3/surface/proof_expressions.ML", "program/mktd3/nbg/nbg_surface_compiler.ML",
+  "program/mktd3/surface/proof_expressions.ML", "program/mktd3/surface/proof_expression_reader.ML",
   "program/mktd3/nbg/nbg_kernel_bridge.ML", "program/mktd3/nbg/nbg_tactics.ML"];
 
 structure SliceAR =

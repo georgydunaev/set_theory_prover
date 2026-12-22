@@ -339,7 +339,7 @@ def cmd_compile(
         sml_code = f"""
         {preamble}
         open ProofExpressions;
-        open NBGSurfaceCompiler;
+        open ProofExpressionReader;
         val declarations = extractCheckedTheorems {sml_string(abs_path)};
         val _ = List.app (fn (th: CheckedTheorem) =>
           if List.null (freeVarsType (#formula th)) then ()

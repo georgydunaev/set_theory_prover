@@ -21,7 +21,7 @@ files**, ZFCT, ROCQ, LEAN, HoTT, AnTT, have no kernel; the theory-file checker c
 **One extension, one theory** (operator, 2026-12-21). A source file is of the one theory its extension
 names: `.mktd1` of MKTD1, `.mktd2` of MKTD2, `.mktd3` of MKTD3, `.nbgt` of NBGT, `.zfct` of ZFCT. A file
 that has a `theory` line names that theory there, once, as its first declaration; another name is refused
-(`mktd1_reader.ML`, `nbg_term_layer.ML` `theoryOfPath`, `nbg_surface_compiler.ML` `theoryLevelNamed`).
+(`mktd1_reader.ML`, `nbg_term_layer.ML` `theoryOfPath`, `proof_expression_reader.ML` `theoryLevelNamed`).
 `NBGT.nbgt` and `ZFCT.zfct` are written by the generator of their system and are not read back. A theory
 file (`.obt`) is the format in which every theory meets (decision `mktd3/two-stages`): it names its own
 theory inside.
@@ -122,7 +122,7 @@ theorem against MKTD3 (decision `mktd3/two-stages`).
 |---|---|---|
 | MKTD3 kernel (checker of MKTD3 kernel terms) | decides whether a kernel term has a type in a context | `DependentTypeChecker.check` (`program/mktd3/kernel/dependent_typechecker.ML`, `dependent_eval.ML`) |
 | kernel-term notation | the part of a `.mktd3` file whose proofs are kernel terms (`term theorem NAME : TYPE := TERM;`, `axiom`, `definition`); the MKTD3 library is written in it | read by `program/mktd3/theories/nbg_term_layer.ML` |
-| proof-expression notation | the part of a `.mktd3` file whose proofs are proof expressions (`theorem NAME (BINDERS) : FORMULA = PROOF;`), as in `examples/` | read by `program/mktd3/nbg/nbg_surface_compiler.ML` |
+| proof-expression notation | the part of a `.mktd3` file whose proofs are proof expressions (`theorem NAME (BINDERS) : FORMULA = PROOF;`), as in `examples/` | read by `program/mktd3/surface/proof_expression_reader.ML` |
 | type inference of proof expressions | infers the types of a proof expression; they guide the translation and the MKTD1 display; it decides nothing | `ProofExpressions.typeCheck` (`program/mktd3/surface/proof_expressions.ML`) |
 | translator from proof expressions to kernel terms | a binder over sets becomes a binder over classes with a `Set` hypothesis; a cited postulate becomes its proof in the library, or is refused when the library has none | `NBGKernelBridge` (`program/mktd3/nbg/nbg_kernel_bridge.ML`) |
 | translator of statements between MKTD1 and MKTD3 | translates statements and compares them; transfers no proof | `program/bridge/variant_bridge.ML` |
@@ -604,7 +604,7 @@ Trusted:
 
 **Not trusted:** the theorem libraries (`program/mktd1/library/`, the MKTD3 records in
 `program/mktd3/theories/*.mktd3`), tactics (`mktd1/tactics/08_tactics.ML`), the type inference of proof
-expressions and the translators (`proof_expressions.ML`, `nbg_surface_compiler.ML`, `nbg_kernel_bridge.ML`,
+expressions and the translators (`proof_expressions.ML`, `proof_expression_reader.ML`, `nbg_kernel_bridge.ML`,
 `bridge/variant_bridge.ML`, `nbg_to_obt.ML`),
 all page, LaTeX and certificate generators (including the printers in `03_printers.ML`, which
 affect only what a reader sees), and every Python and shell tool.

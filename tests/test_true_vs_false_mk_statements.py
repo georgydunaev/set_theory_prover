@@ -48,13 +48,13 @@ def compile_surface_in_polyml(surface_code: str, timeout: int = 100) -> tuple[bo
 PolyML.use "{os.path.join(PROGRAM_DIR, 'shared', 'libs', 'unicodedefs.ML')}";
 PolyML.use "{os.path.join(PROGRAM_DIR, 'shared', 'libs', 'system_names.ML')}";
 PolyML.use "{os.path.join(PROGRAM_DIR, 'mktd3/surface/proof_expressions.ML')}";
-PolyML.use "{os.path.join(PROGRAM_DIR, 'mktd3/nbg/nbg_surface_compiler.ML')}";
-val res = NBGSurfaceCompiler.compileSurfaceString "{escaped}";
+PolyML.use "{os.path.join(PROGRAM_DIR, 'mktd3/surface/proof_expression_reader.ML')}";
+val res = ProofExpressionReader.compileSurfaceString "{escaped}";
 val _ = case res of
-    NBGSurfaceCompiler.SurfaceCompileSuccess {{ verifiedTheorems, ... }} =>
+    ProofExpressionReader.SurfaceCompileSuccess {{ verifiedTheorems, ... }} =>
       (print ("COMPILE_OK:" ^ Int.toString (List.length verifiedTheorems) ^ "\\n");
        OS.Process.exit OS.Process.success)
-  | NBGSurfaceCompiler.SurfaceCompileFailure err =>
+  | ProofExpressionReader.SurfaceCompileFailure err =>
       (print ("COMPILE_REJECTED:" ^ err ^ "\\n");
        OS.Process.exit OS.Process.success);
 """

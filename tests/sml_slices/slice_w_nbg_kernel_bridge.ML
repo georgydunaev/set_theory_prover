@@ -4,13 +4,13 @@ use "program/mktd3/kernel/dependent_eval.ML";
 use "program/mktd3/kernel/dependent_typechecker.ML";
 use "program/mktd3/library/verified_theorems.ML";
 use "program/mktd3/surface/proof_expressions.ML";
-use "program/mktd3/nbg/nbg_surface_compiler.ML";
+use "program/mktd3/surface/proof_expression_reader.ML";
 use "program/mktd3/nbg/nbg_kernel_bridge.ML";
 
 structure SliceW =
 struct
   open ProofExpressions
-  open NBGSurfaceCompiler
+  open ProofExpressionReader
   open NBGKernelBridge
   fun accepted (_, NONE) = true | accepted _ = false
   fun allAccepted src =

@@ -56,7 +56,7 @@ def build_nbg_load_preamble() -> str:
         "mktd3/nbg/nbg_tactics.ML",
         "mktd3/nbg/nbg_set_algebra.ML",
         "mktd3/nbg/nbg_quat_stage3.ML",
-        "mktd3/nbg/nbg_surface_compiler.ML",
+        "mktd3/surface/proof_expression_reader.ML",
         "mktd3/nbg/nbg_functions.ML",
         "mktd3/nbg/nbg_relational_algebra.ML",
         "mktd3/nbg/nbg_function_spaces.ML",
