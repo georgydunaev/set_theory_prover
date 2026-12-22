@@ -32,6 +32,9 @@ fun file path = let val f = TextIO.openIn path in TextIO.inputAll f before TextI
 
 # texts that the reader or the extractor refuses, with a part of the message, or None where there is a program
 ADD = 'Const g (a : Nat) (b : Nat) |- (g a b) : Nat ; Computation '
+PLUS = ('Const plus (m : Nat) (n : Nat) |- (plus m n) : Nat ; Computation (n : Nat) |- (plus 0 n) =COMP= n : Nat ; '
+        '(m : Nat) (n : Nat) |- (plus (succ m) n) =COMP= (succ (plus m n)) : Nat ; End ; ')
+TIMES = ADD + '(b : Nat) |- (g 0 b) =COMP= 0 : Nat ; (a : Nat) (b : Nat) |- (g (succ a) b) =COMP= %s : Nat ; End ;'
 CASES = [
     ('Type T Computation (n : Nat) |- (f n) =COMP= n : Nat ; End ; Thm f : Nat := 0 ;', "f is defined twice"),
     ('abbrevTerm f : Nat := 0 ; Type T Computation (n : Nat) |- (f n) =COMP= n : Nat ; End ;', "f is defined twice"),
@@ -49,6 +52,18 @@ CASES = [
     ("Thm a' : Nat := (f (x. y. (pair x y)) 12 (succ z)) ;", None),
     ('Const k (a : Nat) |- (k a) : Nat ; Computation (k 2) =COMP= 103 : Nat ; End ;', None),
     ('Const succ (a : Nat) |- (succ a) : Nat ; Computation (a : Nat) |- (succ a) =COMP= 0 : Nat ; End ; Thm b : Nat := 3 ;', None),
+    # the rules of times; with an addition that is not recognized; with the names crossed
+    (PLUS + TIMES % "(plus b (g a b))", None),
+    (PLUS + TIMES % "(minus b (g a b))", None),
+    (PLUS + TIMES % "(plus a (g a b))", None),
+    ("Const succ (a : Nat) |- (succ a) : Nat ; Computation (a : Nat) |- (succ (succ a)) =COMP= a : Nat ; End ; " + PLUS, None),
+    # arguments that a rule gives as its value: only given; also needed in another way; in two places; under a binder
+    ('Const h (a : Nat) (b : Nat) (c : Nat) (e (x : Nat) : Nat) |- (h a b c (x. (e x))) : Nat ; Computation '
+     '(b : Nat) (c : Nat) (e (x : Nat) : Nat) |- (h 0 b c (x. (e x))) =COMP= b : Nat ; '
+     '(b : Nat) (c : Nat) (e (x : Nat) : Nat) |- (h 1 b c (x. (e x))) =COMP= c : Nat ; '
+     '(b : Nat) (c : Nat) (e (x : Nat) : Nat) |- (h 2 b c (x. (e x))) =COMP= (e c) : Nat ; End ; '
+     'Const m (a : Nat) (b : Nat) |- (m a b) : Nat ; Computation (a : Nat) |- (m a a) =COMP= a : Nat ; End ; '
+     'Thm t : Nat := (h (k 1) (k 2) (k 3) (x. (m (k x) (k 4)))) ;', None),
     ('', None),
     ('Thm a : Nat ;', "expected :="),
 ]

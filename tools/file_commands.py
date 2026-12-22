@@ -159,9 +159,10 @@ def check_obt(path: str, as_json: bool = False) -> int:
     return 1 if failed else 0
 
 
-def cmd_extract_obt(target: str, name: Optional[str], output: Optional[str], quiet: bool = False) -> int:
+def cmd_extract_obt(target: str, name: Optional[str], output: Optional[str], quiet: bool = False, entry: Optional[str] = None) -> int:
     """Write a theory file that the checker accepts as an SML program (program/obt/obt_extract.ML);
-    with NAME, compute the closed term NAME with it and print the value."""
+    with NAME, compute the closed term NAME with it and print the value. With NAME or the function `entry`, the
+    program holds only the definitions that it needs."""
     abs_path = resolve_file_path(target)
     if not abs_path:
         print(f"obelisk extract: no such file: {target}", file=sys.stderr)
@@ -179,13 +180,14 @@ def cmd_extract_obt(target: str, name: Optional[str], output: Optional[str], qui
     for w in obt_warnings(abs_path, files):
         print(f"warning: {w['block']}: {w['problem']}", file=sys.stderr)
     terms = f'[({sml_string(name)}, ObtChecker.Sym ({sml_string(name)}, []))]' if name else "[]"
+    writer = f"programOf [{sml_string(name or entry)}]" if name or entry else "program"
     rc, out, err = run_polyml(f"""
     PolyML.use {sml_string(os.path.join(PROGRAM_DIR, "obt/obt_checker.ML"))};
     PolyML.use {sml_string(os.path.join(PROGRAM_DIR, "obt/obt_files.ML"))};
     PolyML.use {sml_string(os.path.join(PROGRAM_DIR, "obt/obt_runtime.ML"))};
     PolyML.use {sml_string(os.path.join(PROGRAM_DIR, "obt/obt_extract.ML"))};
     val _ =
-      let val code = ObtExtract.program "Extracted" (List.concat (ObtFiles.readAll [{texts}])) {terms}
+      let val code = ObtExtract.{writer} "Extracted" (List.concat (ObtFiles.readAll [{texts}])) {terms}
           val out = TextIO.openOut {sml_string(out_path)}
       in TextIO.output (out, code); TextIO.closeOut out; print "OBT_EXTRACTED\\n" end
       handle ObtExtract.ExtractError m => print ("OBT_EXTRACT_ERROR=" ^ m ^ "\\n");
@@ -214,7 +216,7 @@ def cmd_extract_obt(target: str, name: Optional[str], output: Optional[str], qui
 
 def extract_main(command: str, target: str, program: str) -> int:
     """Write the theory file as the SML program `program`; an error if it has no function main."""
-    rc = cmd_extract_obt(target, None, program, quiet=True)
+    rc = cmd_extract_obt(target, None, program, quiet=True, entry="main")
     if rc != 0:
         return rc
     with open(program, encoding="utf-8") as f:

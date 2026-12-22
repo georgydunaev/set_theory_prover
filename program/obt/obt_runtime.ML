@@ -20,24 +20,34 @@ struct
      is (succ ... 0)). As nested symbols, a number would make a comparison take as many steps as it is
      large, and a string eight steps for every byte. *)
   datatype V = C of string * Th list | L of int * (Th list -> V) | N of IntInf.int | B of int | S of string
-  and Cell = Done of V | Todo of unit -> V
+  (* Todo f, Once f: the value is f (), not computed yet. Once f: the program looks at it one time. *)
+  and Cell = Done of V | Todo of unit -> V | Once of unit -> V
   withtype Th = Cell ref
 
   fun delay (f : unit -> V) : Th = ref (Todo f)
+  fun once (f : unit -> V) : Th = ref (Once f)
   fun now (v : V) : Th = ref (Done v)
+
+  (* [WHY] While its value is computed, a Th no longer holds the function that computes it: that function holds
+     all that its text names, which the program may not need any more. No Th needs itself: it is made after
+     every Th that its function names. *)
+  val busy = Todo (fn () => raise Stuck "a value that needs itself")
   fun force (r : Th) : V =
     case !r of
         Done v => v
-      | Todo f => let val v = f () in r := Done v; v end
+      | Todo f => compute (r, f)
+      | Once f => compute (r, f)
+  and compute (r, f) = (r := busy; let val v = f () in r := Done v; v end)
 
   (* [WHY] The value of a rule whose right side is one of its arguments, such as
-     (ite A true a b) = a: a tail call, which force is not (it keeps the value). A program in passing
-     style computes all that follows inside such an argument, so force would keep a frame for every
-     one until the end. An argument not yet computed is then computed again where it is shared. *)
+     (ite A true a b) = a. An argument Once f is computed by a tail call, which force is not (it keeps the
+     value). A program in passing style computes all that follows inside such an argument, so force would keep
+     a frame for every one until the end. The value of another argument is kept: it may be shared, and
+     computing it again at every use can take exponentially many steps. *)
   fun forceTail (r : Th) : V =
     case !r of
-        Done v => v
-      | Todo f => f ()
+        Once f => f ()
+      | _ => force r
 
   (* (succ t): computes t, which a number does not leave for later *)
   fun succ (t : Th) : V =
@@ -124,8 +134,8 @@ struct
         | (v, w) => (SOME (go (rest v, rest w, [])) handle Other => NONE)
     end
 
-  (* [WHY] The functions whose rules are those of equality, order, subtraction (0 below 0) and
-     addition of numbers, of the code of a byte, the byte of a code and the equality of strings
+  (* [WHY] The functions whose rules are those of equality, order, subtraction (0 below 0),
+     addition and multiplication of numbers, of the code of a byte, the byte of a code and the equality of strings
      (obt_extract.ML recognizes them) compute here on machine values; their rules would take a step
      for every succ and every bit. NONE: an argument has another form, and the rules apply. *)
   fun native (kind : string) (args : Th list) : V option =
@@ -146,6 +156,11 @@ struct
             (case number a of
                  SOME k => if k < 256 then SOME (B (IntInf.toInt k)) else NONE
                | NONE => NONE)
+        | ("times", [a, b]) =>
+            (* [WHY] 0 times b is 0 by a rule that does not look at b, which may not end or may be typed. *)
+            (case number a of
+                 NONE => NONE
+               | SOME m => if m = 0 then SOME (N 0) else Option.map (fn n => N (m * n)) (number b))
         | (_, [a, b]) =>
             (case force a of
                  N m => (case force b of

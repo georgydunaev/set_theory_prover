@@ -14,7 +14,7 @@ fixpoint), from every other `.obt` file, and from texts that are refused or easy
 
 All of `obt_checker.ML`, in its order: the data, `occurs`, `same`, `subst`; numbers and characters,
 `tokenize` and `read`; the state and the errors, `show`, `instantiate`; the rules at work (`match`
-... `solve`, one block); the declarations and `checkBlocks`. Then all of `obt_extract.ML`:
+... `solve`, one block); the declarations and `checkBlocks`. Then `obt_extract.ML` without `programOf` (the program of one entry):
 `(extract n (read text) vs)` is the program `n` of a text, with the labelled terms `vs`, or an error.
 [WHY] One file: the program of the fixpoint needs `read`, and reads one text.
 
@@ -74,8 +74,8 @@ They read one text and open no file, so a file with `use` lines is checked by `.
   are bound; `obt_extract.ML` has a reference for them. `(bad w)` in the list stands for the
   `ExtractError w` of `obt_extract.ML`, and `defsBad` looks for the first one, in the order in which
   `obt_extract.ML` would raise it, before any text is written.
-- The names that are defined are a search tree (`Tree`), where `obt_extract.ML` looks through the list
-  of the definitions: every symbol of the file is looked up.
+- The names that are defined, with the uses of their arguments (`Use`), are a search tree (`Tree`), where
+  `obt_extract.ML` looks through a list: every symbol of the file is looked up.
 - `quoted` writes a name as it is: a name that `read` gives needs no escape in an SML string.
 - The rules `patterns` are read from their text, as in `obt_extract.ML`; a change of the rules there
   is made here too (the fixpoint test fails otherwise).

@@ -13,22 +13,13 @@ structure ObtConsole =
 struct
   open ObtRuntime
 
-  (* [WHY] The reference keeps the character: ObtRuntime.forceTail may compute a shared argument
-     twice, and a character can be read only once. *)
+  (* the list of the bytes that are typed; delay keeps each one, which can be read only once *)
   fun typed () : Th =
-    let
-      val kept = ref NONE : V option ref
-      fun get () =
-        case !kept of
-            SOME v => v
-          | NONE =>
-              let
-                val _ = TextIO.flushOut TextIO.stdOut
-                val v = case TextIO.input1 TextIO.stdIn of
-                            NONE => C ("nil", [byteType])
-                          | SOME c => C ("cons", [byteType, now (B (Char.ord c)), typed ()])
-              in kept := SOME v; v end
-    in delay get end
+    delay (fn () =>
+      (TextIO.flushOut TextIO.stdOut;
+       case TextIO.input1 TextIO.stdIn of
+           NONE => C ("nil", [byteType])
+         | SOME c => C ("cons", [byteType, now (B (Char.ord c)), typed ()])))
 
   fun printedBytes (l : Th) : unit =
     case force l of

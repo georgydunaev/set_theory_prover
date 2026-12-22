@@ -2,6 +2,8 @@
 
 `./obelisk extract FILE.obt [NAME] [-o OUT.sml]` checks the file, writes it as the SML structure
 `Extracted` (on `obt_runtime.ML`), and with NAME computes the closed term NAME and prints its value.
+With NAME, and for `main` in `./obelisk run` and `./obelisk compile -o PROGRAM`, the program holds only the
+definitions that the entry needs (`ObtExtract.programOf`); without, all of the file (`ObtExtract.program`).
 A file that the checker rejects in any block is not extracted. `examples/obt/programs.obt` is an
 example; `tests/test_obt_extract.py` tests that, for every theorem `(Id A t v)` of it that the
 checker proves, the program gives `t` and `v` the same value.
@@ -29,10 +31,18 @@ reads a line; the theory file needs no input and output. `examples/obt/hello.obt
   arguments. A premise that occurs twice is a test that the two arguments are equal
   (`ObtRuntime.same`, which stops with `Stuck` on functions).
 - A rule whose right side is one of its premises, such as `(ite A true a b) = a`, gives the value of
-  that argument by a tail call (`ObtRuntime.forceTail`), which does not keep it. [WHY] A program in
-  passing style computes all that follows inside such an argument; keeping the value needs a frame
-  for every one of them until the end, and checking `obt_checker.obt` with its own program ran out
-  of memory. An argument not yet computed is computed again where it is shared.
+  that argument by `ObtRuntime.forceTail`. An argument that the rules of a function only give as their
+  value (`Given` in `ObtExtract.usesOf`) is written with `once` and not `delay` where the function is
+  called: it is computed by a tail call, which does not keep its value. [WHY] A program in passing style
+  computes all that follows inside such an argument; keeping the value needs a frame for every one of
+  them until the end, and checking `obt_checker.obt` with its own program ran out of memory. Every other
+  argument may be shared, so its value is kept: computing it again at every use can take exponentially
+  many steps. An argument with `once` is computed again only where a call to which no rule applies stays
+  as a value and is taken apart several times.
+- `programOf` takes the definitions that the entry reaches through the symbols of both sides of the
+  rules and of the bodies, so that a function is recognized (below) as in the whole file. A definition that
+  is not needed is not looked at: a left side that is no pattern is refused only where it is needed. A name
+  with two definitions is always refused. The extractor of `obt_checker.obt` writes whole files only.
 - An argument `(x. y. (k x y))` that only repeats the premise `k` is `k` itself, no new function (`ObtChecker.direct`;
   the reader refuses a name bound twice). [WHY] A program in passing style hands `k` on so at every step.
 - `(fn ...)` and application are symbols like any other: the computation rule of Pi makes the
@@ -61,12 +71,16 @@ reads a line; the theory file needs no input and output. `examples/obt/hello.obt
 - A number is an integer in the program (`ObtRuntime.N`): the notation gives `0` and `succ` a fixed
   meaning. `(succ t)` computes `t` at once.
 - A symbol whose computation rules are, in this order and up to its own name and the names of the
-  premises, those of equality, order, subtraction (with 0 for `m - n` when `n > m`) or addition of
-  numbers (`ObtExtract.patterns`) computes on integers (`ObtRuntime.native`) when both arguments
-  are numbers, and by its rules otherwise. [WHY] The rules fix the value on numbers, and they take
+  premises, those of equality, order, subtraction (with 0 for `m - n` when `n > m`), addition or
+  multiplication of numbers (`ObtExtract.patterns`) computes on integers (`ObtRuntime.native`) when both
+  arguments are numbers, and by its rules otherwise. [WHY] The rules fix the value on numbers, and they take
   a step for every `succ`. On every path these rules compute both arguments, the first first, and so
-  does the program. `tests/test_obt_extract.py` compares the two on numbers and on other terms, with
+  does the program; only `(times 0 n) = 0` does not look at `n`, and there the program does not either.
+  The rules of multiplication are those of `examples/obt/programs.obt`, `(times (succ m) n) = (plus n (times m n))`,
+  where `plus` is recognized. `tests/test_obt_extract.py` compares the two on numbers and on other terms, with
   the same rules in another order, which are not recognized.
+- Nothing is recognized in a file that gives a symbol of `ObtExtract.forms` (`0`, `succ`, `true`, ...)
+  computation rules: [WHY] with `(succ (succ (succ n))) = n` the sum of 2 and 2 is 1 by the rules of `plus`.
 - A byte and a string are machine values too (decision `mktd3/native-bytes`): `ObtRuntime.B` holds
   the code of a `UChar8`, and `ObtRuntime.S` an SML string. A string literal is written as one `S`,
   unless the file gives one of its symbols (`implode`, `cons`, `nil`, `uchar8`, `b0`, `b1`) computation

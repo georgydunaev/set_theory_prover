@@ -67,41 +67,72 @@ struct
         | _ => NONE
     end
 
-  (* the SML expression of type V for a term; `defined s`: s is computed by a function *)
-  fun expr (defined : string -> bool) (t : Tm) : string =
+  (* What the rules of a function do with one argument that they name: no rule needs it, a rule gives it
+     as its value and no rule needs it otherwise, or a rule needs it in its right side.
+     [WHY] An argument that is only given as the value is looked at once, by the tail call that ends the rule
+     (ObtRuntime.forceTail): the program need not keep what it computes. Every other argument may be shared. *)
+  datatype Use = Unused | Given | Kept
+
+  fun useOf (u : Tm) (xs : string list, p : Tm) : Use =
+    case (xs, p) of
+        ([], Meta (m, [])) =>
+          if List.exists (fn n => n = m) (metas u) then (case u of Meta (_, []) => Given | _ => Kept) else Unused
+      | _ => Unused
+
+  fun joinUse (Unused, v) = v
+    | joinUse (Given, Kept) = Kept
+    | joinUse (u, _) = u
+
+  fun joinUses ([], vs) = vs
+    | joinUses (us, []) = us
+    | joinUses (u :: us, v :: vs) = joinUse (u, v) :: joinUses (us, vs)
+
+  fun usesOf (rs : Rule list) : Use list =
+    List.foldr (fn ({ subject = Sym (_, args), other = SOME u, ... } : Rule, vs) => joinUses (List.map (useOf u) args, vs)
+                 | (_, vs) => vs) [] rs
+
+  (* the word that makes the Th of an argument computed later (ObtRuntime) *)
+  fun laterWord Given = "once" | laterWord _ = "delay"
+
+  (* the SML expression of type V for a term; `uses s`: what the function that computes s does with its
+     arguments, NONE if no function computes s *)
+  fun expr (uses : string -> Use list option) (t : Tm) : string =
     case t of
         Var x => "force " ^ varName x
       | Meta (m, []) => "force " ^ metaName m
       | Par (m, []) => "force " ^ metaName m
-      | Meta (m, args) => "ap (force " ^ metaName m ^ ") " ^ list (List.map (thunk defined) args)
-      | Par (m, args) => "ap (force " ^ metaName m ^ ") " ^ list (List.map (thunk defined) args)
-      | Sym ("0", []) => if defined "0" then "(" ^ symbolName "0" ^ " [])" else "N 0"
-      | Sym ("succ", [([], u)]) =>
-          if defined "succ" then "(" ^ symbolName "succ" ^ " [" ^ thunk defined u ^ "])"
-          else (case numeral t of SOME k => "N " ^ Int.toString k | NONE => "succ (" ^ thunk defined u ^ ")")
+      | Meta (m, args) => "ap (force " ^ metaName m ^ ") " ^ list (List.map (thunk uses "delay") args)
+      | Par (m, args) => "ap (force " ^ metaName m ^ ") " ^ list (List.map (thunk uses "delay") args)
       | Sym (f, args) =>
-          (case literal defined t of
-               SOME s => "S " ^ quoteBytes s
-             | NONE =>
-                 let val items = list (List.map (argument defined) args)
-                 in if defined f then "(" ^ symbolName f ^ " " ^ items ^ ")"
-                    else "C (" ^ quote f ^ ", " ^ items ^ ")" end)
+          (case (uses f, f, args) of
+               (SOME us, _, _) => "(" ^ symbolName f ^ " " ^ list (arguments uses (us, args)) ^ ")"
+             | (NONE, "0", []) => "N 0"
+             | (NONE, "succ", [([], u)]) =>
+                 (case numeral t of SOME k => "N " ^ Int.toString k | NONE => "succ (" ^ thunk uses "delay" u ^ ")")
+             | _ =>
+                 (case literal (isSome o uses) t of
+                      SOME s => "S " ^ quoteBytes s
+                    | NONE => "C (" ^ quote f ^ ", " ^ list (arguments uses ([], args)) ^ ")"))
 
-  (* the SML expression of type Th: computed when it is looked at *)
-  and thunk defined (t : Tm) : string =
+  (* the SML expression of type Th: computed when it is looked at; `later` is delay or once *)
+  and thunk uses (later : string) (t : Tm) : string =
     case t of
         Var x => varName x
       | Meta (m, []) => metaName m
       | Par (m, []) => metaName m
-      | _ => "delay (fn () => " ^ expr defined t ^ ")"
+      | _ => later ^ " (fn () => " ^ expr uses t ^ ")"
 
-  and argument defined ([], t) = thunk defined t
-    | argument defined (xs, t) =
+  and arguments _ (_, []) = []
+    | arguments uses ([], a :: args) = argument uses "delay" a :: arguments uses ([], args)
+    | arguments uses (u :: us, a :: args) = argument uses (laterWord u) a :: arguments uses (us, args)
+
+  and argument uses later ([], t) = thunk uses later t
+    | argument uses _ (xs, t) =
         (* [WHY] (x. y. (k x y)) is k. A program in passing style hands k on so at every step; a new
            function each time would be a chain as long as the steps, gone through when k is used. *)
         if direct (xs, t) then (case t of Meta (m, _) => metaName m | _ => raise ExtractError "argument") else
         "now (L (" ^ Int.toString (length xs) ^ ", fn " ^ list (binderNames xs) ^ " => "
-        ^ expr defined t ^ " | _ => raise Stuck \"arity\"))"
+        ^ expr uses t ^ " | _ => raise Stuck \"arity\"))"
 
   (* The tests of a left side, from left to right: the Th named x has the symbol c with the
      arguments ys; the premise m is the Th x; the premise m, already bound, is equal to the Th x. *)
@@ -148,15 +179,15 @@ struct
     | render next (Equal (m, x) :: rest) body = "(if same (" ^ metaName m ^ ", " ^ x ^ ") then " ^ render next rest body ^ " else " ^ next ^ ", args))"
 
   (* one computation rule: its value, or that of the call `next` if it does not apply *)
-  fun clause defined (next : string) ({ subject, other, ... } : Rule) : string =
+  fun clause uses (next : string) ({ subject, other, ... } : Rule) : string =
     case (subject, other) of
         (Sym (_, args), SOME u) =>
           let val xs = List.tabulate (length args, fn i => "a" ^ Int.toString i)
-              (* a right side that is an argument is computed by a tail call (ObtRuntime.forceTail) *)
+              (* a right side that is an argument gives its value by ObtRuntime.forceTail *)
               val body = case u of
                              Meta (m, []) => "forceTail " ^ metaName m
                            | Par (m, []) => "forceTail " ^ metaName m
-                           | _ => expr defined u
+                           | _ => expr uses u
           in "(case args of " ^ list xs ^ " => " ^ render next (argSteps (ref []) (ListPair.zip (xs, args))) body
              ^ " | _ => " ^ next ^ ", args))" end
       | _ => raise ExtractError "a computation rule whose left side is not a symbol"
@@ -178,6 +209,7 @@ struct
        ("minus", "(m : Nat) |- (f m 0) =COMP= m : A ; (k : Nat) |- (f 0 (succ k)) =COMP= 0 : A ;\n"
                  ^ "(m : Nat) (k : Nat) |- (f (succ m) (succ k)) =COMP= (f m k) : A ;"),
        ("plus", "(n : Nat) |- (f 0 n) =COMP= n : A ; (m : Nat) (n : Nat) |- (f (succ m) n) =COMP= (succ (f m n)) : A ;"),
+       ("times", "(n : Nat) |- (f 0 n) =COMP= 0 : A ; (m : Nat) (n : Nat) |- (f (succ m) n) =COMP= ('plus n (f m n)) : A ;"),
        ("andb", "(b : A) |- (f true b) =COMP= b : A ; (b : A) |- (f false b) =COMP= false : A ;"),
        ("ite", "(A : type) (a : A) (b : A) |- (f A true a b) =COMP= a : A ; (A : type) (a : A) (b : A) |- (f A false a b) =COMP= b : A ;"),
        ("bitValue", "(f b0) =COMP= 0 : A ; (f b1) =COMP= 1 : A ;"),
@@ -195,7 +227,11 @@ struct
        ("eqString", "(l : (List UChar8)) (m : (List UChar8)) |- (f (implode l) (implode m)) =COMP= ('eqBytes l m) : A ;")]
 
   (* the patterns that ObtRuntime.native computes; the others are only part of them *)
-  val nativeKinds = ["eq", "lt", "minus", "plus", "ord8", "chr8", "eqString"]
+  val nativeKinds = ["eq", "lt", "minus", "plus", "times", "ord8", "chr8", "eqString"]
+
+  (* [WHY] The symbols that ObtRuntime.native takes for introduction forms. If the file gives one of them
+     computation rules, such as (succ (succ (succ n))) = n, a number is not the value by the rules. *)
+  val forms = ["0", "succ", "true", "false", "b0", "b1", "uchar8", "nil", "cons", "implode"]
 
   (* the rule r of g is the rule p of f, with g for f and the premises renamed one to one; `known`:
      the symbols recognized so far, with their patterns *)
@@ -256,13 +292,14 @@ struct
             | _ => NONE) defs @ known)
       [] patterns
 
-  (* The SML program of a theory file: a structure `name` with a function for every defined symbol,
+  (* The SML program of definitions: a structure `name` with a function for every defined symbol,
      and `values`, the closed terms `terms` computed (a label and a term). *)
-  fun program (name : string) (blocks : Block list) (terms : (string * Tm) list) : string =
+  fun written (name : string) (defs : (string * Definition) list) (terms : (string * Tm) list) : string =
     let
-      val defs = definitions blocks
-      fun defined s = List.exists (fn (n, _) => n = s) defs
-      val natives = List.filter (fn (_, kind) => List.exists (fn k => k = kind) nativeKinds) (recognized defs)
+      val table = List.map (fn (n, Rules rs) => (n, usesOf rs) | (n, Body _) => (n, [])) defs
+      fun uses s = Option.map #2 (List.find (fn (n, _) => n = s) table)
+      val natives = List.filter (fn (_, kind) => List.exists (fn k => k = kind) nativeKinds)
+                      (if List.exists (isSome o uses) forms then [] else recognized defs)
       (* [WHY] name' (i, args) is the value by the rules from number i on, and a rule that does not apply calls it
          with the next number. A list of the rules as functions would be made anew at every call; and a
          function for each rule, which is not recursive, Poly/ML copies into every place that calls it, so
@@ -273,7 +310,7 @@ struct
               fun call i = name ^ "' (" ^ Int.toString i
               fun alternatives (_, []) = "_ => C (" ^ quote s ^ ", args)"
                 | alternatives (i, r :: rest) =
-                    Int.toString i ^ " => " ^ clause defined (call (i + 1)) r ^ "\n    | " ^ alternatives (i + 1, rest)
+                    Int.toString i ^ " => " ^ clause uses (call (i + 1)) r ^ "\n    | " ^ alternatives (i + 1, rest)
             in
               name ^ " (args : Th list) : V =\n"
               ^ (case List.find (fn (g, _) => g = s) natives of
@@ -283,16 +320,47 @@ struct
               ^ alternatives (0, rs)
             end
         | function (s, Body (ps, body)) =
-            symbolName s ^ " " ^ list (List.map (metaName o #name) ps) ^ " : V = " ^ expr defined body ^ "\n"
+            symbolName s ^ " " ^ list (List.map (metaName o #name) ps) ^ " : V = " ^ expr uses body ^ "\n"
             ^ "  | " ^ symbolName s ^ " _ = raise Stuck " ^ quote ("the arguments of " ^ s)
       val functions =
         case defs of
             [] => ""
           | _ => "  fun " ^ String.concatWith "\n  and " (List.map function defs) ^ "\n"
       val values =
-        "  val values = " ^ list (List.map (fn (l, t) => "(" ^ quote l ^ ", fn () => " ^ expr defined t ^ ")") terms) ^ "\n"
+        "  val values = " ^ list (List.map (fn (l, t) => "(" ^ quote l ^ ", fn () => " ^ expr uses t ^ ")") terms) ^ "\n"
     in
       "(* Written by obt_extract.ML from a theory file; runs on obt_runtime.ML. *)\n"
       ^ "structure " ^ name ^ " =\nstruct\n  open ObtRuntime\n" ^ functions ^ values ^ "end\n"
     end
+
+  (* the program of a whole theory file *)
+  fun program (name : string) (blocks : Block list) (terms : (string * Tm) list) : string =
+    written name (definitions blocks) terms
+
+  fun symbols (t : Tm) : string list =
+    case t of
+        Var _ => []
+      | Sym (f, args) => f :: List.concat (List.map (symbols o #2) args)
+      | Meta (_, ts) => List.concat (List.map symbols ts)
+      | Par (_, ts) => List.concat (List.map symbols ts)
+
+  (* the definitions that the symbols `entries` need, in the order of the file.
+     [WHY] The symbols of both sides of a rule count, so that `recognized` finds here every function of them that it finds in the
+     whole file. *)
+  fun needed (entries : string list) (defs : (string * Definition) list) : (string * Definition) list =
+    let
+      fun mentioned (Rules rs) = List.concat (List.map (fn { subject, other, ... } => symbols subject @ (case other of SOME u => symbols u | NONE => [])) rs)
+        | mentioned (Body (_, t)) = symbols t
+      fun go ([], found) = found
+        | go (f :: rest, found) =
+            if List.exists (fn g => g = f) found then go (rest, found)
+            else case List.find (fn (n, _) => n = f) defs of
+                     SOME (_, d) => go (mentioned d @ rest, f :: found)
+                   | NONE => go (rest, found)
+      val found = go (entries, [])
+    in List.filter (fn (n, _) => List.exists (fn g => g = n) found) defs end
+
+  (* the program of the definitions of a theory file that the symbols `entries` and the terms need *)
+  fun programOf (entries : string list) (name : string) (blocks : Block list) (terms : (string * Tm) list) : string =
+    written name (needed (entries @ List.concat (List.map (symbols o #2) terms)) (definitions blocks)) terms
 end
