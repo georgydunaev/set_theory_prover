@@ -8,7 +8,7 @@ structure NBGLimitationOfSize =
 struct
 
   open ProofExpressions
-  open NBGTactics
+  open ProofExpressionTactics
 
   (* Theorem: Von Neumann's Theorem for Russell Class: *)
   (* The Russell class R = { x | x notin x } injects the Universal Class V: exists F. Injective(F, V, R) *)

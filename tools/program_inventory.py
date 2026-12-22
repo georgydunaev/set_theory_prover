@@ -75,7 +75,7 @@ ROLES = {
     "mktd3/surface/proof_expressions.ML": ("front end", "ProofExpressions: untrusted; terms are checked by the MKTD3 kernel"),
     "mktd3/surface/proof_expression_reader.ML": ("front end", "surface language of .mktd3 programs"),
     "mktd3/surface/proof_expression_to_kernel.ML": ("front end", "elaborates NBG proofs into the MKTD3 kernel"),
-    "mktd3/nbg/nbg_tactics.ML": ("front end", "tactic combinators on ProofExpressions"),
+    "mktd3/surface/proof_expression_tactics.ML": ("front end", "tactic combinators on ProofExpressions"),
     "bridge/variant_bridge.ML": ("front end", "translation between MKTD1 and MKTD3 displays (moves no proofs)"),
     "mktd3/odl/dependent_lexer.ML": ("front end", "ODL lexer"),
     "mktd3/theories/theory_reader.ML": ("front end", "reader of MKTD3 terms: the exported theory text and the .mktd3 term layer"),

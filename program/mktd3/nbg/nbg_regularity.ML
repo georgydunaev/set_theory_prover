@@ -8,7 +8,7 @@ structure NBGRegularity =
 struct
 
   open ProofExpressions
-  open NBGTactics
+  open ProofExpressionTactics
 
   (* Theorem: No Self-Membership (Set(a) -> ~(a in a)) *)
   (* Derived purely constructively by instantiating EAxFoundation on { u | u = a } *)

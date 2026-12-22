@@ -46,4 +46,4 @@ proofMembershipIrrefl, proofMembershipAsym (nbg_regularity.ML): thm_no_class_in_
 proofInterSubLeft, proofInterSubRight, proofUnionSubLeft, proofUnionSubRight (nbg_set_algebra.ML):
   thm_inter_subset_left, thm_inter_subset_right, thm_union_subset_left, thm_union_subset_right
   (membership.mktd3).
-proofDOPairInjectivity (nbg_tactics.ML): thm_dunaev_pair_injectivity (membership.mktd3).
+proofDOPairInjectivity (proof_expression_tactics.ML): thm_dunaev_pair_injectivity (membership.mktd3).

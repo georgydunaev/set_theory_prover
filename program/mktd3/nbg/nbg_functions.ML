@@ -8,7 +8,7 @@ structure NBGFunctions =
 struct
 
   open ProofExpressions
-  open NBGTactics
+  open ProofExpressionTactics
 
   (* Definition: Single-valued relation (functional property) *)
   (* forall x:Class. forall y1:Class. forall y2:Class. ([x, y1]_D in f /\ [x, y2]_D in f) -> y1 = y2 *)

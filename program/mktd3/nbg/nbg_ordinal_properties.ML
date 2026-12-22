@@ -8,7 +8,7 @@ structure NBGOrdinalProperties =
 struct
 
   open ProofExpressions
-  open NBGTactics
+  open ProofExpressionTactics
 
   (* Theorem: Empty Class is Transitive: Tr(0) *)
   val proofEmptyIsTransitive : Expr =

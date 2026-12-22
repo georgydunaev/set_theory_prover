@@ -6,7 +6,7 @@ use "program/mktd3/library/verified_theorems.ML";
 use "program/mktd3/surface/proof_expressions.ML";
 use "program/mktd3/surface/proof_expression_reader.ML";
 use "program/mktd3/surface/proof_expression_to_kernel.ML";
-use "program/mktd3/nbg/nbg_tactics.ML";
+use "program/mktd3/surface/proof_expression_tactics.ML";
 use "program/mktd3/nbg/nbg_regularity.ML";
 structure SliceX =
 struct

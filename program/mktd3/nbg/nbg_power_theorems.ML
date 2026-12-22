@@ -1,13 +1,13 @@
 (**
   Members of a power class and of a singleton, as proof expressions.
-  Membership in P(A) and {x} unfolds to its defining formula (NBGTactics.elimMember).
+  Membership in P(A) and {x} unfolds to its defining formula (ProofExpressionTactics.elimMember).
 **)
 
 structure NBGPowerTheorems =
 struct
 
   open ProofExpressions
-  open NBGTactics
+  open ProofExpressionTactics
 
   local
     val a = FVar "A" and u = FVar "u" and x = FVar "x"

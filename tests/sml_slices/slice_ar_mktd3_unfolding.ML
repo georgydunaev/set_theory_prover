@@ -5,7 +5,7 @@ List.app use ["program/shared/libs/unicodedefs.ML", "program/shared/libs/system_
   "program/mktd3/kernel/dependent_syntax.ML", "program/mktd3/kernel/dependent_eval.ML",
   "program/mktd3/kernel/dependent_typechecker.ML", "program/mktd3/library/verified_theorems.ML",
   "program/mktd3/surface/proof_expressions.ML", "program/mktd3/surface/proof_expression_reader.ML",
-  "program/mktd3/surface/proof_expression_to_kernel.ML", "program/mktd3/nbg/nbg_tactics.ML"];
+  "program/mktd3/surface/proof_expression_to_kernel.ML", "program/mktd3/surface/proof_expression_tactics.ML"];
 
 structure SliceAR =
 struct
@@ -44,7 +44,7 @@ struct
   fun refused proof = (ignore (typeCheckWithTheory MK_Impredicative [] proof); false) handle TypeError _ => true
   fun accepted proof = ProofExpressionToKernel.elaborateAndCheck ("test", MK_Impredicative, proof) = NONE
   fun under (h, ty) body =
-    NBGTactics.introAllVars [("a", ClassSort), ("b", ClassSort), ("c", ClassSort)] (ELam (h, ty, body))
+    ProofExpressionTactics.introAllVars [("a", ClassSort), ("b", ClassSort), ("c", ClassSort)] (ELam (h, ty, body))
   (* the members of a u b, read as a comprehension *)
   val inUnion = TIn (c, CBinUnion (a, b))
   val asComprehension =
@@ -55,11 +55,11 @@ struct
     @ List.map (fn (n, ty) => ("the postulate " ^ n, accepted (EAxiom (n, ty)))) initialNBGContext
     @ [("the kernel comparison can fail", not (convertible (TSet a, TSet b))),
        ("union, pairing and infinity have kernel proofs",
-          List.all accepted [EAxInfinity, NBGTactics.introAllVars [("a", ClassSort)] (EAxUnion a),
-            NBGTactics.introAllVars [("a", ClassSort), ("b", ClassSort)] (EAxPairing (a, b))]),
+          List.all accepted [EAxInfinity, ProofExpressionTactics.introAllVars [("a", ClassSort)] (EAxUnion a),
+            ProofExpressionTactics.introAllVars [("a", ClassSort), ("b", ClassSort)] (EAxPairing (a, b))]),
        ("compr on a named class operation is refused", refused (under ("h", inUnion) asComprehension)),
        ("a named class operation is unfolded",
-          accepted (under ("h", inUnion) (NBGTactics.elimMember (c, CBinUnion (a, b)) (EVar "h")))),
+          accepted (under ("h", inUnion) (ProofExpressionTactics.elimMember (c, CBinUnion (a, b)) (EVar "h")))),
        ("compr applies to a difference, which is a comprehension",
           accepted (under ("h", TIn (c, CDiff (a, b)))
             (EApp (EFst (EAxCompr ("x", TProd (TIn (FVar "x", a), TNeg (TIn (FVar "x", b))), c)), EVar "h"))))]

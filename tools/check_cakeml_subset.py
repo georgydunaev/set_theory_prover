@@ -36,7 +36,7 @@ DEFAULT_KERNEL_FILES = [
     "mktd3/nbg/nbg_function_spaces.ML",
     "mktd3/nbg/nbg_quotients.ML",
     "mktd3/nbg/nbg_orders.ML",
-    "mktd3/nbg/nbg_tactics.ML",
+    "mktd3/surface/proof_expression_tactics.ML",
     "mktd3/nbg/nbg_regularity.ML",
     "mktd3/nbg/nbg_power_theorems.ML",
     "mktd3/nbg/nbg_ordinal_properties.ML",

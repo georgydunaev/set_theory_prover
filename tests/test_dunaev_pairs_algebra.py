@@ -24,10 +24,10 @@ class TestDOPairsAlgebra(unittest.TestCase):
 
         sml_script = """
 PolyML.use "shared/libs/unicodedefs.ML"; PolyML.use "shared/libs/system_names.ML"; PolyML.use "mktd3/surface/proof_expressions.ML";
-PolyML.use "mktd3/nbg/nbg_tactics.ML";
+PolyML.use "mktd3/surface/proof_expression_tactics.ML";
 
 open ProofExpressions;
-open NBGTactics;
+open ProofExpressionTactics;
 
 val cart = mkDunaevCartesian (FVar "A", FVar "B");
 val conv = mkConverseRel (FVar "R");

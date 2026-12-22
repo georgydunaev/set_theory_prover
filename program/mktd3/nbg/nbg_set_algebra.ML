@@ -1,13 +1,13 @@
 (**
   Boolean algebra of classes: laws of intersection, union and inclusion as proof expressions.
-  Membership in A n B and A u B unfolds to its defining formula (NBGTactics.elimMember).
+  Membership in A n B and A u B unfolds to its defining formula (ProofExpressionTactics.elimMember).
 **)
 
 structure NBGSetAlgebra =
 struct
 
   open ProofExpressions
-  open NBGTactics
+  open ProofExpressionTactics
 
   local
     val a = FVar "A" and b = FVar "B" and c = FVar "C" and x = FVar "x" and z = FVar "z"

@@ -10,7 +10,7 @@ structure NBGRelationalAlgebra =
 struct
 
   open ProofExpressions
-  open NBGTactics
+  open ProofExpressionTactics
   open NBGFunctions
 
   (* ========================================================================= *)

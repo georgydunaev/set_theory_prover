@@ -1,11 +1,11 @@
 (**
-  set_theory_prover/program/mktd3/nbg/nbg_tactics.ML
+  set_theory_prover/program/mktd3/surface/proof_expression_tactics.ML
   First-Order Tactic Combinators, Boolean Algebra & Dunaev Relational Algebra
   built on top of `ProofExpressions` (Stages I & II).
   Architected & Implemented by Gemini 4 Argon (Ticket TKT-625).
 **)
 
-structure NBGTactics =
+structure ProofExpressionTactics =
 struct
 
   open ProofExpressions

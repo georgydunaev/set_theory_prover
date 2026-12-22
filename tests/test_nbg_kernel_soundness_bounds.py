@@ -62,9 +62,9 @@ class TestNBGKernelSoundnessBounds(unittest.TestCase):
 use "{os.path.join(PROGRAM_DIR, 'shared', 'libs', 'unicodedefs.ML')}";
 use "{os.path.join(PROGRAM_DIR, 'shared', 'libs', 'system_names.ML')}";
 use "{os.path.join(PROGRAM_DIR, 'mktd3/surface/proof_expressions.ML')}";
-use "{os.path.join(PROGRAM_DIR, 'mktd3/nbg/nbg_tactics.ML')}";
+use "{os.path.join(PROGRAM_DIR, 'mktd3/surface/proof_expression_tactics.ML')}";
 open ProofExpressions;
-open NBGTactics;
+open ProofExpressionTactics;
 
 val ty = typeCheck [] proofDOPairInjectivity;
 val rendered = typeToString ty;

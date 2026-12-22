@@ -10,7 +10,7 @@ structure NBGQuotients =
 struct
 
   open ProofExpressions
-  open NBGTactics
+  open ProofExpressionTactics
   open NBGFunctions
   open NBGRelationalAlgebra
   open NBGFunctionSpaces
