@@ -1,5 +1,6 @@
 """Run Standard ML code in Poly/ML and see whether it ran to its end."""
 import os
+import re
 import secrets
 import subprocess
 from typing import Tuple
@@ -43,36 +44,52 @@ def run_polyml(sml_code: str, timeout: int = 100, heap: int = 1500) -> Tuple[int
     return proc.returncode, out, proc.stderr
 
 
+# Everything that proof expressions and the libraries written with them need, in load order.
+PROOF_EXPRESSION_MODULES = [
+    "shared/libs/unicodedefs.ML",
+    "shared/libs/system_names.ML",
+    "mktd3/kernel/dependent_syntax.ML",
+    "mktd3/kernel/dependent_eval.ML",
+    "mktd3/kernel/dependent_typechecker.ML",
+    "mktd3/library/verified_theorems.ML",
+    "mktd2/mktd2_classification.ML",
+    "mktd3/surface/proof_expressions.ML",
+    "mktd3/surface/proof_expression_tactics.ML",
+    "mktd3/nbg/nbg_set_algebra.ML",
+    "mktd3/nbg/nbg_quat_stage3.ML",
+    "mktd3/surface/proof_expression_reader.ML",
+    "mktd3/nbg/nbg_functions.ML",
+    "mktd3/nbg/nbg_relational_algebra.ML",
+    "mktd3/nbg/nbg_function_spaces.ML",
+    "mktd3/nbg/nbg_power_theorems.ML",
+    "mktd3/nbg/nbg_quotients.ML",
+    "mktd3/nbg/nbg_orders.ML",
+    "mktd3/nbg/nbg_regularity.ML",
+    "mktd3/nbg/nbg_choice_theorems.ML",
+    "mktd3/nbg/nbg_limitation_of_size.ML",
+    "mktd3/nbg/nbg_ordinal_properties.ML",
+    "mktd3/nbg/nbg_ordinals.ML",
+    "mktd3/nbg/nbg_quat_ext.ML",
+    "mktd3/surface/proof_expression_to_kernel.ML",
+]
+
+
 def build_nbg_load_preamble() -> str:
-    modules = [
-        "shared/libs/unicodedefs.ML",
-        "shared/libs/system_names.ML",
-        "mktd3/kernel/dependent_syntax.ML",
-        "mktd3/kernel/dependent_eval.ML",
-        "mktd3/kernel/dependent_typechecker.ML",
-        "mktd3/library/verified_theorems.ML",
-        "mktd2/mktd2_classification.ML",
-        "mktd3/surface/proof_expressions.ML",
-        "mktd3/surface/proof_expression_tactics.ML",
-        "mktd3/nbg/nbg_set_algebra.ML",
-        "mktd3/nbg/nbg_quat_stage3.ML",
-        "mktd3/surface/proof_expression_reader.ML",
-        "mktd3/nbg/nbg_functions.ML",
-        "mktd3/nbg/nbg_relational_algebra.ML",
-        "mktd3/nbg/nbg_function_spaces.ML",
-        "mktd3/nbg/nbg_power_theorems.ML",
-        "mktd3/nbg/nbg_quotients.ML",
-        "mktd3/nbg/nbg_orders.ML",
-        "mktd3/nbg/nbg_regularity.ML",
-        "mktd3/nbg/nbg_choice_theorems.ML",
-        "mktd3/nbg/nbg_limitation_of_size.ML",
-        "mktd3/nbg/nbg_ordinal_properties.ML",
-        "mktd3/nbg/nbg_ordinals.ML",
-        "mktd3/nbg/nbg_quat_ext.ML",
-        "mktd3/surface/proof_expression_to_kernel.ML",
-    ]
     lines = []
-    for m in modules:
+    for m in PROOF_EXPRESSION_MODULES:
         full_path = os.path.join(PROGRAM_DIR, m)
         lines.append(f"PolyML.use {sml_string(full_path)};")
     return "\n".join(lines)
+
+
+def proof_expression_proofs():
+    """(file, structure, value) of every proof that PROOF_EXPRESSION_MODULES state as `val proofNAME : Expr =`;
+    a value that a later module opens is listed once, where it is stated."""
+    seen = set()
+    for module in PROOF_EXPRESSION_MODULES:
+        with open(os.path.join(PROGRAM_DIR, module), encoding="utf-8") as f:
+            text = f.read()
+        for value in re.findall(r"^  val (proof\w+)\s*:\s*(?:ProofExpressions\.)?Expr\b", text, re.M):
+            if value not in seen:
+                seen.add(value)
+                yield os.path.basename(module), re.search(r"^structure (\w+)", text, re.M).group(1), value

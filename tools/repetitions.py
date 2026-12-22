@@ -6,7 +6,7 @@
                                                 # docs/generated/MKTD3_PROOF_REPETITIONS.txt
   python3 tools/repetitions.py --obt FILE.obt   # docs/generated/<FILE>_OBT_REPETITIONS.txt
   python3 tools/repetitions.py --sources        # docs/generated/MKTD3_FACT_SOURCES.txt: the facts of
-                                                # nbg/*.ML with their .mktd3 counterparts
+                                                # the proof expressions with their .mktd3 counterparts
   python3 tools/repetitions.py --mktd1          # docs/generated/MKTD1_PROOF_REPETITIONS.txt, from the state
                                                 # of tools/heap_debug.sh if current, else from the sources
                                                 # (minutes: run detached)
@@ -109,17 +109,8 @@ def mktd1():
 
 
 def sources():
-    import re
-    folder = os.path.join(polyml.PROGRAM_DIR, "mktd3", "nbg")
-    rows, seen = [], set()
-    for name in sorted(os.listdir(folder)):
-        if name.startswith("nbg_") and name.endswith(".ML"):
-            text = open(os.path.join(folder, name), encoding="utf-8").read()
-            structure = re.search(r"^structure (\w+)", text, re.M)
-            for value in re.findall(r"^  val (proof\w+)\s*:\s*(?:ProofExpressions\.)?Expr\b", text, re.M):
-                if value not in seen:      # a value that another library opens is listed once
-                    seen.add(value)
-                    rows.append(f'("{name}", "{value}", fn () => {structure.group(1)}.{value})')
+    rows = [f'("{name}", "{value}", fn () => {structure}.{value})'
+            for name, structure, value in polyml.proof_expression_proofs()]
     library = os.path.join(polyml.PROGRAM_DIR, "mktd3", "theories", "library.mktd3")
     uses = "\n".join(f"PolyML.use {sml_string(os.path.join(polyml.PROGRAM_DIR, m))};" for m in SOURCES_MODULES)
     rc, out, err = polyml.run_polyml(f"""

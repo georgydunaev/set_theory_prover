@@ -197,7 +197,7 @@ struct
     write { decls = ProofExpressionReader.extractCheckedTheorems source, origin = shown ^ " by ./obelisk obt",
             typesFile = typesFile, target = target }
 
-  (* A proof of the libraries program/mktd3/nbg/nbg_*.ML, which state no formula: it is the one ProofExpressions finds. *)
+  (* A proof expression stated in SML, which has no written formula: it is the one ProofExpressions finds. *)
   fun library (name : string, proof : ProofExpressions.Expr) : ProofExpressionReader.CheckedTheorem =
     { name = name, theoryName = nameMKTD3, theory = ProofExpressions.MK_Impredicative, formula = ProofExpressions.typeCheckWithTheory ProofExpressions.MK_Impredicative [] proof,
       proofTerm = proof, proofSize = 0, normalizedSize = 0 }

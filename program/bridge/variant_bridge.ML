@@ -27,32 +27,14 @@ struct
       MK_ClassTheory          (* Default: Morse-Kelley impredicative class comprehension *)
     | NBG_ClassTheory         (* Optional: Von Neumann-Bernays-Godel predicative comprehension *)
 
-  (* Toggle 3: Presentation / Assistant Variant Mode (Strict MKTD1 / MKTD3 Nomenclature) *)
-  datatype AssistantVariantMode =
-      Variant1_MKTD1          (* MKTD1-framework / MKTD1-system / MKTD1-prover / MKTD1-theory *)
-    | Variant2_MKTD3          (* MKTD3-framework / MKTD3-system / MKTD3-prover / MKTD3-theory *)
-
-  (* Backwards-compatible SML value aliases for existing scripts *)
-  val Variant1_FirstOrder : AssistantVariantMode = Variant1_MKTD1
-  val Variant2_HigherOrder : AssistantVariantMode = Variant2_MKTD3
-
-  fun describeVariantMode (m: AssistantVariantMode) : string =
-    case m of
-      Variant1_MKTD1 =>
-        (nameMKTD1 ^ "-system / " ^ nameMKTD1 ^ "-prover (" ^ nameMKTD1 ^ "-framework, " ^ nameMKTD1 ^ "-theory)")
-    | Variant2_MKTD3 =>
-        (nameMKTD3 ^ "-system / " ^ nameMKTD3 ^ "-prover (" ^ nameMKTD3 ^ "-framework, " ^ nameMKTD3 ^ "-theory)")
-
   type GlobalDisplayConfig = {
     terminology: TerminologyMode,
-    objectTheory: ObjectTheoryMode,
-    variant: AssistantVariantMode
+    objectTheory: ObjectTheoryMode
   }
 
   val defaultDisplayConfig : GlobalDisplayConfig = {
     terminology = TermSchemaExplicit,
-    objectTheory = MK_ClassTheory,
-    variant = Variant1_MKTD1
+    objectTheory = MK_ClassTheory
   }
 
   fun terminologyLabel (mode: TerminologyMode) (hasParams: bool) (baseKind: string) : string =

@@ -1,6 +1,6 @@
 (**
   set_theory_prover/program/mktd3/theories/fact_sources.ML
-  The facts that MKTD3 proves outside its .mktd3 library (#8449): each proof of mktd3/nbg/nbg_*.ML, with the theorems of the
+  The facts that MKTD3 proves outside its .mktd3 library (#8449): each proof expression stated in SML, with the theorems of the
   library (program/mktd3/theories/*.mktd3) that state the same. Run by tools/repetitions.py --sources
   after the NBG libraries are loaded.
 
@@ -63,7 +63,7 @@ struct
   fun row (source : string, name : string, found : string list) =
     source ^ " " ^ name ^ ": " ^ (if List.null found then "none" else String.concatWith ", " found)
 
-  (* the report; nbg is (file, name, proof) for every proof of mktd3/nbg/nbg_*.ML *)
+  (* the report; nbg is (file, name, proof) for every proof expression stated in SML *)
   fun report (path : string) (nbg : (string * string * (unit -> ProofExpressions.Expr)) list) : string list =
     let
       val lib = libraryKeys path
@@ -81,10 +81,10 @@ struct
       val skipped = List.length nbg - List.length nbgRows
       fun count rs = List.length (List.filter (fn (_, _, f) => not (List.null f)) rs)
     in
-      ("Facts proved outside the .mktd3 library: nbg/*.ML " ^ Int.toString (count nbgRows) ^ " of " ^
+      ("Facts proved outside the .mktd3 library: proof expressions in SML, " ^ Int.toString (count nbgRows) ^ " of " ^
          Int.toString (List.length nbgRows) ^ " also in the library, " ^ Int.toString skipped ^ " without an MKTD3 statement") ::
       "(the same statement: up to the names of bound variables and the order of the leading class binders, as written or with definitions unfolded)" ::
-      "" :: "mktd3/nbg/nbg_*.ML" :: "" ::
+      "" :: "The proof expressions stated in SML" :: "" ::
       List.map row nbgRows
     end
 end;

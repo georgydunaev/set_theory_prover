@@ -16,15 +16,15 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 from workspace_paths import sibling  # noqa: E402
 
 REPO_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-NBG_COMPILER_PATH = os.path.join(REPO_DIR, "program", "mktd3/surface/proof_expressions.ML")
+PROOF_EXPRESSIONS_PATH = os.path.join(REPO_DIR, "program", "mktd3/surface/proof_expressions.ML")
 UNICODEDEFS_PATH = os.path.join(REPO_DIR, "program", "shared", "libs", "unicodedefs.ML")
 SYSTEM_NAMES_PATH = os.path.join(REPO_DIR, "program", "shared", "libs", "system_names.ML")
 
 
-class TestNBGCompiler(unittest.TestCase):
+class TestProofExpressions(unittest.TestCase):
     def setUp(self):
-        self.assertTrue(os.path.isfile(NBG_COMPILER_PATH), f"Missing {NBG_COMPILER_PATH}")
-        with open(NBG_COMPILER_PATH, "r", encoding="utf-8") as f:
+        self.assertTrue(os.path.isfile(PROOF_EXPRESSIONS_PATH), f"Missing {PROOF_EXPRESSIONS_PATH}")
+        with open(PROOF_EXPRESSIONS_PATH, "r", encoding="utf-8") as f:
             self.content = f.read()
 
     def test_propositions_as_types_constructors(self):
@@ -65,7 +65,7 @@ class TestNBGCompiler(unittest.TestCase):
         sml_script = f"""
         use "{UNICODEDEFS_PATH}";
         use "{SYSTEM_NAMES_PATH}";
-        use "{NBG_COMPILER_PATH}";
+        use "{PROOF_EXPRESSIONS_PATH}";
         open ProofExpressions;
 
         val _ = typeCheck [] proofRussellClassNotSet;
@@ -115,7 +115,7 @@ class TestNBGCompiler(unittest.TestCase):
           handle TypeError _ => true;
         val _ = if rejectedBogus then () else OS.Process.exit OS.Process.failure;
 
-        val _ = print "ALL_NBG_COMPILER_CHECKS_PASSED\\n";
+        val _ = print "ALL_PROOF_EXPRESSION_CHECKS_PASSED\\n";
         val _ = OS.Process.exit OS.Process.success;
         """
         res = subprocess.run(
@@ -126,20 +126,20 @@ class TestNBGCompiler(unittest.TestCase):
             timeout=100
         )
         self.assertEqual(res.returncode, 0, f"Poly/ML failed: {res.stdout}\n{res.stderr}")
-        self.assertIn("ALL_NBG_COMPILER_CHECKS_PASSED", res.stdout)
+        self.assertIn("ALL_PROOF_EXPRESSION_CHECKS_PASSED", res.stdout)
 
-    def test_nbg_surface_compiler_and_verified_programs_in_polyml(self):
+    def test_reader_and_verified_programs_in_polyml(self):
         """Verifies ProofExpressionReader compiles all 35 source-code NBG programs in examples/nbg_verified_programs.mktd3."""
-        surface_compiler_path = os.path.join(REPO_DIR, "program", "mktd3/surface/proof_expression_reader.ML")
+        reader_path = os.path.join(REPO_DIR, "program", "mktd3/surface/proof_expression_reader.ML")
         programs_path = os.path.join(REPO_DIR, "examples", "nbg_verified_programs.mktd3")
-        self.assertTrue(os.path.isfile(surface_compiler_path))
+        self.assertTrue(os.path.isfile(reader_path))
         self.assertTrue(os.path.isfile(programs_path))
 
         sml_script = f"""
         use "{UNICODEDEFS_PATH}";
         use "{SYSTEM_NAMES_PATH}";
-        use "{NBG_COMPILER_PATH}";
-        use "{surface_compiler_path}";
+        use "{PROOF_EXPRESSIONS_PATH}";
+        use "{reader_path}";
         open ProofExpressions;
         open ProofExpressionReader;
 

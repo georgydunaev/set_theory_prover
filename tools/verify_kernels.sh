@@ -289,7 +289,7 @@ step "4s. Peano report provenance and downloadable SML bundle"
 if python3 -B -m unittest discover -s "${REPO}/tests" -p test_peano_export.py > "${TMP}/peano.log" 2>&1; then ok; else bad "${TMP}/peano.log"; fi
 
 step "4t. shared NBG elaboration checks declared statements"
-if (cd "${REPO}" && timeout 60 poly -q --maxheap 1500 --use tests/sml_slices/slice_w_nbg_kernel_bridge.ML </dev/null > "${TMP}/w.log" 2>&1) \
+if (cd "${REPO}" && timeout 60 poly -q --maxheap 1500 --use tests/sml_slices/slice_w_proof_expression_to_kernel.ML </dev/null > "${TMP}/w.log" 2>&1) \
    && all_passed slice_w "${TMP}/w.log"; then ok; else bad "${TMP}/w.log"; fi
 
 step "4t2. MKTD3 proof expressions unfold as the kernel does (slice ar, #8509)"
@@ -447,7 +447,7 @@ if python3 -B -m unittest discover -s "${REPO}/tests" -p test_commented_blocks_a
 # Never drop a test from these lists to get past a failure; fix it or ask the operator.
 FAST_TESTS="test_book_citations test_formula_names test_program_layout test_entry_numbers test_codec test_kernel_ml test_nbgt_kernel test_base_kernel test_odl_compiler test_cakeml_compatibility test_generated_latex_identifiers test_cakeml_subset test_polyml test_dunaev_pairs_algebra
   test_lcf_kernel_soundness test_nbg_advanced_programs
-  test_nbg_choice_theorems test_nbg_compiler test_nbg_definitions test_nbg_functions test_nbg_kernel_soundness_bounds
+  test_nbg_choice_theorems test_proof_expressions test_nbg_definitions test_nbg_functions test_nbg_kernel_soundness_bounds
   test_nbg_limitation_of_size test_nbg_ordinal_properties test_nbg_power_theorems test_nbg_quat_ext
   test_nbg_regularity test_nbg_set_algebra test_publish_pages test_report_consistency
   test_run_ml_safe test_soundness_audit test_step_memory test_theorem_lookup test_two_variants_and_bridge test_verified_theorems

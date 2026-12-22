@@ -40,7 +40,7 @@ class TestSMLModules(unittest.TestCase):
         self.assertIn("subsumes", content)
         self.assertIn("filterSubsumed", content)
 
-    def test_nbg_compiler_theorems(self):
+    def test_proof_expression_theorems(self):
         path = os.path.join(REPO_DIR, "program", "mktd3/surface/proof_expressions.ML")
         self.assertTrue(os.path.isfile(path))
         with open(path, "r", encoding="utf-8") as f:

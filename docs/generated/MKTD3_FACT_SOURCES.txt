@@ -1,32 +1,88 @@
 GENERATED FILE - DO NOT EDIT BY HAND. Generator: tools/repetitions.py
 The facts that MKTD3 proves outside program/mktd3/theories/*.mktd3, with their counterparts there (#8449).
 
-Facts proved outside the .mktd3 library: nbg/*.ML 12 of 220 also in the library, 1 without an MKTD3 statement
+Facts proved outside the .mktd3 library: proof expressions in SML, 12 of 190 also in the library, 0 without an MKTD3 statement
 (the same statement: up to the names of bound variables and the order of the leading class binders, as written or with definitions unfolded)
 
-mktd3/nbg/nbg_*.ML
+The proof expressions stated in SML
 
-nbg_choice_theorems.ML proofChoiceFromNonEmptyClass: none
-nbg_compiler.ML proofRussellClassNotSet: none
-nbg_compiler.ML proofEmptyClassNoElements: none
-nbg_compiler.ML proofEmptySetSubclass: none
-nbg_compiler.ML proofUniversalClassChar: none
-nbg_compiler.ML proofBinInterComm: none
-nbg_compiler.ML proofBinUnionComm: none
-nbg_compiler.ML proofEqSym: none
-nbg_compiler.ML proofEqTrans: none
-nbg_compiler.ML proofQuantifierSwap: none
-nbg_compiler.ML proofDOPairProjections: thm_dunaev_tagged_pair_proj (membership.mktd3)
-nbg_compiler.ML proofCantorDiagonal: none
-nbg_compiler.ML proofSelfInSingleton: none
-nbg_compiler.ML proofSelfInSucc: none
-nbg_compiler.ML proofSubSucc: none
-nbg_compiler.ML proofRussellProper: none
-nbg_compiler.ML proofSubclassAntisym: none
-nbg_compiler.ML proofEmptySetUnique: none
-nbg_compiler.ML proofBinInterSubLeft: none
-nbg_compiler.ML proofBinInterSubRight: none
-nbg_compiler.ML proofBinUnionSubLeft: none
+proof_expressions.ML proofRussellClassNotSet: none
+proof_expressions.ML proofEmptyClassNoElements: none
+proof_expressions.ML proofEmptySetSubclass: none
+proof_expressions.ML proofUniversalClassChar: none
+proof_expressions.ML proofBinInterComm: none
+proof_expressions.ML proofBinUnionComm: none
+proof_expressions.ML proofEqSym: none
+proof_expressions.ML proofEqTrans: none
+proof_expressions.ML proofQuantifierSwap: none
+proof_expressions.ML proofDOPairProjections: thm_dunaev_tagged_pair_proj (dunaev_pairs.mktd3)
+proof_expressions.ML proofCantorDiagonal: none
+proof_expressions.ML proofSelfInSingleton: none
+proof_expressions.ML proofSelfInSucc: none
+proof_expressions.ML proofSubSucc: none
+proof_expressions.ML proofRussellProper: none
+proof_expressions.ML proofSubclassAntisym: none
+proof_expressions.ML proofEmptySetUnique: none
+proof_expressions.ML proofBinInterSubLeft: none
+proof_expressions.ML proofBinInterSubRight: none
+proof_expressions.ML proofBinUnionSubLeft: none
+proof_expression_tactics.ML proofDiffExcludesRight: none
+proof_expression_tactics.ML proofDiffSubclassLeft: none
+proof_expression_tactics.ML proofDOPairCongruence: none
+proof_expression_tactics.ML proofDOPairInjectivity: thm_dunaev_pair_injectivity (dunaev_pairs.mktd3), thm_dunaev_pair_fst_snd_eq (relations.mktd3)
+nbg_set_algebra.ML proofInterIdemp: none
+nbg_set_algebra.ML proofUnionIdemp: none
+nbg_set_algebra.ML proofInterSubLeft: thm_inter_subset_left (membership.mktd3)
+nbg_set_algebra.ML proofInterSubRight: thm_inter_subset_right (membership.mktd3)
+nbg_set_algebra.ML proofUnionSubLeft: thm_union_subset_left (membership.mktd3)
+nbg_set_algebra.ML proofUnionSubRight: thm_union_subset_right (membership.mktd3)
+nbg_set_algebra.ML proofInterEmptyRight: none
+nbg_set_algebra.ML proofUnionEmptyRight: none
+nbg_set_algebra.ML proofInterComm: none
+nbg_set_algebra.ML proofUnionComm: none
+nbg_set_algebra.ML proofInterEmptyLeft: none
+nbg_set_algebra.ML proofUnionEmptyLeft: none
+nbg_set_algebra.ML proofSubRefl: none
+nbg_set_algebra.ML proofSubTrans: none
+nbg_set_algebra.ML proofInterSubBoth: none
+nbg_set_algebra.ML proofUnionSubBoth: none
+nbg_set_algebra.ML proofInterUnionAbsorb: none
+nbg_set_algebra.ML proofUnionInterAbsorb: none
+nbg_functions.ML proofSharedRightEndpointEq: none
+nbg_functions.ML proofSharedLeftEndpointEq: none
+nbg_functions.ML proofSubclassTrans: none
+nbg_functions.ML proofSingleValuedElim: none
+nbg_functions.ML proofInjectiveRelElim: none
+nbg_functions.ML proofSingleValuedComp: none
+nbg_functions.ML proofInjectiveComp: none
+nbg_functions.ML proofBijectiveElimSV: none
+nbg_functions.ML proofBijectiveElimInj: none
+nbg_functions.ML proofBijectiveElimSurj: none
+nbg_functions.ML proofCartesianProdIntro: none
+nbg_functions.ML proofCartesianProdElimLeft: none
+nbg_functions.ML proofCartesianProdElimRight: none
+nbg_functions.ML proofInverseInvolutive: none
+nbg_functions.ML proofBijectiveInverse: none
+nbg_relational_algebra.ML proofConverseIntro: none
+nbg_relational_algebra.ML proofConversePairElim: none
+nbg_relational_algebra.ML proofRestrictPairIntro: none
+nbg_relational_algebra.ML proofRestrictPairElim: none
+nbg_relational_algebra.ML proofRestrictDomain: none
+nbg_relational_algebra.ML proofRestrictSubclass: none
+nbg_relational_algebra.ML proofImageIntro: none
+nbg_relational_algebra.ML proofImageElim: none
+nbg_relational_algebra.ML proofImageMonotone: none
+nbg_relational_algebra.ML proofCompPairIntro: none
+nbg_relational_algebra.ML proofCompPairElim: none
+nbg_relational_algebra.ML proofConverseInvolutiveElim: none
+nbg_relational_algebra.ML proofConverseInvolutiveIntro: none
+nbg_relational_algebra.ML proofConverseInvolutiveIff: none
+nbg_relational_algebra.ML proofInjectiveToSingleValuedInv: none
+nbg_relational_algebra.ML proofSingleValuedInvRelToInjective: none
+nbg_relational_algebra.ML proofSingleValuedInvIffInjective: none
+nbg_relational_algebra.ML proofCompConversePairElim: none
+nbg_relational_algebra.ML proofCompConverseIntro: none
+nbg_relational_algebra.ML proofCompConverseFromInverses: none
 nbg_function_spaces.ML proofIdMapPairIntro: none
 nbg_function_spaces.ML proofIdMapPairElim: none
 nbg_function_spaces.ML proofIdMapRelBetween: none
@@ -49,104 +105,6 @@ nbg_function_spaces.ML proofCompLeftInverseElim: none
 nbg_function_spaces.ML proofCompRightInverseElim: none
 nbg_function_spaces.ML proofCompLeftInverseIntro: none
 nbg_function_spaces.ML proofCompRightInverseIntro: none
-nbg_functions.ML proofSharedRightEndpointEq: none
-nbg_functions.ML proofSharedLeftEndpointEq: none
-nbg_functions.ML proofSubclassTrans: none
-nbg_functions.ML proofSingleValuedElim: none
-nbg_functions.ML proofInjectiveRelElim: none
-nbg_functions.ML proofSingleValuedComp: none
-nbg_functions.ML proofInjectiveComp: none
-nbg_functions.ML proofBijectiveElimSV: none
-nbg_functions.ML proofBijectiveElimInj: none
-nbg_functions.ML proofBijectiveElimSurj: none
-nbg_functions.ML proofCartesianProdIntro: none
-nbg_functions.ML proofCartesianProdElimLeft: none
-nbg_functions.ML proofCartesianProdElimRight: none
-nbg_functions.ML proofInverseInvolutive: none
-nbg_functions.ML proofBijectiveInverse: none
-nbg_limitation_of_size.ML proofRussellInjectsUniv: none
-nbg_limitation_of_size.ML proofUnivInjectionImpliesNotSet: none
-nbg_orders.ML proofPartialOrderRelBetween: none
-nbg_orders.ML proofPartialOrderRefl: none
-nbg_orders.ML proofPartialOrderAntisym: none
-nbg_orders.ML proofPartialOrderTrans: none
-nbg_orders.ML proofStrictPartialOrderIrrefl: none
-nbg_orders.ML proofStrictPartialOrderTrans: none
-nbg_orders.ML proofStrictPartialOrderAsym: none
-nbg_orders.ML proofLinearOrderIsPartialOrder: none
-nbg_orders.ML proofLinearOrderTrichotomy: none
-nbg_orders.ML proofChainTotality: none
-nbg_orders.ML proofLinearOrderSubclassIsChain: none
-nbg_orders.ML proofLeastIsMinimal: none
-nbg_orders.ML proofGreatestIsMaximal: none
-nbg_orders.ML proofLeastUnique: none
-nbg_orders.ML proofGreatestUnique: none
-nbg_orders.ML proofSupremumUnique: none
-nbg_orders.ML proofInfimumUnique: none
-nbg_orders.ML proofGreatestIsSupremum: none
-nbg_orders.ML proofLeastIsInfimum: none
-nbg_orders.ML proofStrictMinInSubclass: none
-nbg_orders.ML proofStrictMinNotRel: none
-nbg_orders.ML proofWellOrderIsStrictLinear: none
-nbg_orders.ML proofWellOrderIsWellFounded: none
-nbg_orders.ML proofWellOrderNonEmptyHasMin: none
-nbg_orders.ML proofInitialSegmentMemberIntro: none
-nbg_orders.ML proofInitialSegmentMemberElim: none
-nbg_orders.ML proofInitialSegmentIsSubclass: none
-nbg_orders.ML proofInitialSegmentDownwardClosed: none
-nbg_orders.ML proofInitialSegmentIrreflSelf: none
-nbg_orders.ML proofInitialSegmentMonotone: none
-nbg_ordinal_properties.ML proofEmptyIsTransitive: none
-nbg_ordinal_properties.ML proofOmegaIsSet: axm_omega_set (naturals.mktd3)
-nbg_ordinal_properties.ML proofZeroInOmega: thm_emptyset_in_omega (omega_and_on.mktd3)
-nbg_ordinal_properties.ML proofOmegaSuccClosed: thm_successor_in_omega (omega_and_on.mktd3)
-nbg_ordinal_properties.ML proofSuccPreservesTrans: none
-nbg_ordinals.ML proofEmptyIsOrdinal: none
-nbg_ordinals.ML proofSuccPreservesOrdinal: none
-nbg_ordinals.ML proofOrdinalElementIsOrdinal: none
-nbg_ordinals.ML proofOrdinalInterIsOrdinal: none
-nbg_ordinals.ML proofOrdinalTrichotomy: none
-nbg_ordinals.ML proofOrdinalUnionSetIsOrdinal: none
-nbg_ordinals.ML proofOrdClassTransitive: none
-nbg_ordinals.ML proofOrdClassElementsAreOrdinals: none
-nbg_ordinals.ML proofOrdClassInWellOrdered: none
-nbg_ordinals.ML proofBuraliFortiNotSet: none
-nbg_ordinals.ML proofBuraliFortiProperClass: none
-nbg_ordinals.ML proofOrdinalCases: none
-nbg_ordinals.ML proofTransfiniteInductionSchema: none
-nbg_ordinals.ML proofTransfiniteRecUniqueness: none
-nbg_ordinals.ML proofOrdAddZeroRight: none
-nbg_ordinals.ML proofOrdAddZeroLeft: none
-nbg_ordinals.ML proofOrdAddSuccRight: none
-nbg_ordinals.ML proofOrdAddLimitRight: none
-nbg_ordinals.ML proofOrdAddIsOrdinal: none
-nbg_ordinals.ML proofOrdAddAssociative: none
-nbg_ordinals.ML proofOrdAddStrictMonotoneRight: none
-nbg_ordinals.ML proofOrdAddWeakMonotoneLeft: none
-nbg_ordinals.ML proofOrdAddNonCommutative: none
-nbg_ordinals.ML proofOrdMulZeroRight: none
-nbg_ordinals.ML proofOrdMulZeroLeft: none
-nbg_ordinals.ML proofOrdMulOneRight: none
-nbg_ordinals.ML proofOrdMulOneLeft: none
-nbg_ordinals.ML proofOrdMulSuccRight: none
-nbg_ordinals.ML proofOrdMulLimitRight: none
-nbg_ordinals.ML proofOrdMulIsOrdinal: none
-nbg_ordinals.ML proofOrdMulAssociative: none
-nbg_ordinals.ML proofOrdMulLeftDistributive: none
-nbg_ordinals.ML proofOrdMulDistributiveLeft: none
-nbg_ordinals.ML proofOrdMulRightNonDistributive: none
-nbg_ordinals.ML proofOrdMulStrictMonotoneRight: none
-nbg_ordinals.ML proofOrdExpZeroRight: none
-nbg_ordinals.ML proofOrdExpSuccRight: none
-nbg_ordinals.ML proofOrdExpLimitRight: none
-nbg_ordinals.ML proofOrdExpIsOrdinal: none
-nbg_ordinals.ML proofOrdExpAddExponent: none
-nbg_ordinals.ML proofOrdExpMulExponent: none
-nbg_ordinals.ML proofOrdExpNormal: none
-nbg_ordinals.ML proofNormalFunctionMonotone: none
-nbg_ordinals.ML proofNormalFunctionFixedPoint: none
-nbg_ordinals.ML proofOrdExpStrictMonotoneRight: none
-nbg_power_theorems.ML proofSubRefl: none
 nbg_power_theorems.ML proofSingletonElimEq: thm_singleton_elem_eq (membership.mktd3)
 nbg_power_theorems.ML proofSelfInPower: none
 nbg_power_theorems.ML proofPowerElimSub: none
@@ -180,49 +138,61 @@ nbg_quotients.ML proofInducedMapTotal: none
 nbg_quotients.ML proofInducedMapIsClassMap: none
 nbg_quotients.ML proofInducedMapFactorizationIntro: none
 nbg_quotients.ML proofInducedMapFactorizationElim: none
+nbg_orders.ML proofPartialOrderRelBetween: none
+nbg_orders.ML proofPartialOrderRefl: none
+nbg_orders.ML proofPartialOrderAntisym: none
+nbg_orders.ML proofPartialOrderTrans: none
+nbg_orders.ML proofStrictPartialOrderIrrefl: none
+nbg_orders.ML proofStrictPartialOrderTrans: none
+nbg_orders.ML proofStrictPartialOrderAsym: none
+nbg_orders.ML proofLinearOrderIsPartialOrder: none
+nbg_orders.ML proofLinearOrderTrichotomy: none
+nbg_orders.ML proofChainTotality: none
+nbg_orders.ML proofLinearOrderSubclassIsChain: none
+nbg_orders.ML proofLeastIsMinimal: none
+nbg_orders.ML proofGreatestIsMaximal: none
+nbg_orders.ML proofLeastUnique: none
+nbg_orders.ML proofGreatestUnique: none
+nbg_orders.ML proofSupremumUnique: none
+nbg_orders.ML proofInfimumUnique: none
+nbg_orders.ML proofGreatestIsSupremum: none
+nbg_orders.ML proofLeastIsInfimum: none
+nbg_orders.ML proofStrictMinInSubclass: none
+nbg_orders.ML proofStrictMinNotRel: none
+nbg_orders.ML proofWellOrderIsStrictLinear: none
+nbg_orders.ML proofWellOrderIsWellFounded: none
+nbg_orders.ML proofWellOrderNonEmptyHasMin: none
+nbg_orders.ML proofInitialSegmentMemberIntro: none
+nbg_orders.ML proofInitialSegmentMemberElim: none
+nbg_orders.ML proofInitialSegmentIsSubclass: none
+nbg_orders.ML proofInitialSegmentDownwardClosed: none
+nbg_orders.ML proofInitialSegmentIrreflSelf: none
+nbg_orders.ML proofInitialSegmentMonotone: none
 nbg_regularity.ML proofNoSelfMembership: none
 nbg_regularity.ML proofNoTwoCycle: none
 nbg_regularity.ML proofUniversalClassNotSet: none
 nbg_regularity.ML proofMembershipIrrefl: thm_no_class_in_itself (ordinals.mktd3)
 nbg_regularity.ML proofMembershipAsym: thm_no_two_cycle (ordinals.mktd3)
-nbg_relational_algebra.ML proofConverseIntro: none
-nbg_relational_algebra.ML proofConversePairElim: none
-nbg_relational_algebra.ML proofRestrictPairIntro: none
-nbg_relational_algebra.ML proofRestrictPairElim: none
-nbg_relational_algebra.ML proofRestrictDomain: none
-nbg_relational_algebra.ML proofRestrictSubclass: none
-nbg_relational_algebra.ML proofImageIntro: none
-nbg_relational_algebra.ML proofImageElim: none
-nbg_relational_algebra.ML proofImageMonotone: none
-nbg_relational_algebra.ML proofCompPairIntro: none
-nbg_relational_algebra.ML proofCompPairElim: none
-nbg_relational_algebra.ML proofConverseInvolutiveElim: none
-nbg_relational_algebra.ML proofConverseInvolutiveIntro: none
-nbg_relational_algebra.ML proofConverseInvolutiveIff: none
-nbg_relational_algebra.ML proofInjectiveToSingleValuedInv: none
-nbg_relational_algebra.ML proofSingleValuedInvRelToInjective: none
-nbg_relational_algebra.ML proofSingleValuedInvIffInjective: none
-nbg_relational_algebra.ML proofCompConversePairElim: none
-nbg_relational_algebra.ML proofCompConverseIntro: none
-nbg_relational_algebra.ML proofCompConverseFromInverses: none
-nbg_set_algebra.ML proofInterIdemp: none
-nbg_set_algebra.ML proofUnionIdemp: none
-nbg_set_algebra.ML proofInterSubLeft: thm_inter_subset_left (membership.mktd3)
-nbg_set_algebra.ML proofInterSubRight: thm_inter_subset_right (membership.mktd3)
-nbg_set_algebra.ML proofUnionSubLeft: thm_union_subset_left (membership.mktd3)
-nbg_set_algebra.ML proofUnionSubRight: thm_union_subset_right (membership.mktd3)
-nbg_set_algebra.ML proofInterEmptyRight: none
-nbg_set_algebra.ML proofUnionEmptyRight: none
-nbg_set_algebra.ML proofInterComm: none
-nbg_set_algebra.ML proofUnionComm: none
-nbg_set_algebra.ML proofInterEmptyLeft: none
-nbg_set_algebra.ML proofUnionEmptyLeft: none
-nbg_set_algebra.ML proofSubTrans: none
-nbg_set_algebra.ML proofInterSubBoth: none
-nbg_set_algebra.ML proofUnionSubBoth: none
-nbg_set_algebra.ML proofInterUnionAbsorb: none
-nbg_set_algebra.ML proofUnionInterAbsorb: none
-nbg_tactics.ML proofDiffExcludesRight: none
-nbg_tactics.ML proofDiffSubclassLeft: none
-nbg_tactics.ML proofDOPairCongruence: none
-nbg_tactics.ML proofDOPairInjectivity: thm_dunaev_pair_injectivity (membership.mktd3), thm_dunaev_pair_fst_snd_eq (relations.mktd3)
+nbg_choice_theorems.ML proofChoiceFromNonEmptyClass: none
+nbg_choice_theorems.ML proofSingletonChoiceEq: none
+nbg_limitation_of_size.ML proofRussellInjectsUniv: none
+nbg_limitation_of_size.ML proofUnivInjectionImpliesNotSet: none
+nbg_ordinal_properties.ML proofEmptyIsTransitive: none
+nbg_ordinal_properties.ML proofOmegaIsSet: axm_omega_set (set_axioms.mktd3)
+nbg_ordinal_properties.ML proofZeroInOmega: thm_emptyset_in_omega (omega_and_on.mktd3)
+nbg_ordinal_properties.ML proofOmegaSuccClosed: thm_successor_in_omega (omega_and_on.mktd3)
+nbg_ordinal_properties.ML proofSuccPreservesTrans: none
+nbg_ordinals.ML proofEmptyIsOrdinal: none
+nbg_ordinals.ML proofSuccPreservesOrdinal: none
+nbg_ordinals.ML proofOrdinalElementIsOrdinal: none
+nbg_ordinals.ML proofOrdinalInterIsOrdinal: none
+nbg_ordinals.ML proofOrdinalTrichotomy: none
+nbg_ordinals.ML proofOrdinalUnionSetIsOrdinal: none
+nbg_ordinals.ML proofOrdClassTransitive: none
+nbg_ordinals.ML proofOrdClassElementsAreOrdinals: none
+nbg_ordinals.ML proofOrdClassInWellOrdered: none
+nbg_ordinals.ML proofBuraliFortiNotSet: none
+nbg_ordinals.ML proofBuraliFortiProperClass: none
+nbg_ordinals.ML proofOrdinalCases: none
+nbg_ordinals.ML proofTransfiniteInductionSchema: none
+nbg_ordinals.ML proofTransfiniteRecUniqueness: none

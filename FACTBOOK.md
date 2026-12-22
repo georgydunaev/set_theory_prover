@@ -111,7 +111,7 @@ The systems share a mathematical domain and differ in their primitive judgment.
 
 Names: `MKTD1-theory` / `MKTD3-theory` (the theories), `MKTD1-system` / `MKTD3-system` (the
 implementations; `-prover` is a synonym), `MKTD1-framework` / `MKTD3-framework` (the logical
-frameworks). In `program/bridge/`, "Variant 1" is MKTD1 and "Variant 2" is MKTD3.
+frameworks).
 
 The parts of MKTD3 and the names used for them (decision `mktd3/part-names`). A program is named
 by what it reads and what it produces or decides: a **translator from X to Y** changes the
