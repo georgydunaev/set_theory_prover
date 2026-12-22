@@ -29,12 +29,13 @@ struct
   (* the reader, on a text in a temporary file *)
   fun read text =
     let
-      val tmp = OS.FileSys.tmpName ()
+      val base = OS.FileSys.tmpName ()
+      val tmp = base ^ ".mktd3"   (* the extension names the theory (decision mktd3/one-theory) *)
       val os = TextIO.openOut tmp
       val () = (TextIO.output (os, "theory MKTD3;\n" ^ text); TextIO.closeOut os)
       val r = (NbgTermLayer.checkEntries ctx (NbgTermLayer.readEntries tmp); "")
               handle NbgTermLayer.TermLayerError m => m
-    in OS.FileSys.remove tmp; r end
+    in OS.FileSys.remove tmp; OS.FileSys.remove base handle OS.SysErr _ => (); r end
   fun reads text = (case read text of "" => true | m => (print (m ^ "\n"); false))
   fun fails part text = String.isSubstring part (read text)
 

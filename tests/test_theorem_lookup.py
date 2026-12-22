@@ -21,6 +21,7 @@ class LookupProvenanceTest(unittest.TestCase):
         self.tool = prover / "tools/theorem_lookup.py"
         self.tool.parent.mkdir(parents=True)
         shutil.copyfile(TOOL, self.tool)
+        shutil.copyfile(TOOL.with_name("workspace_paths.py"), self.tool.with_name("workspace_paths.py"))
         (prover / "SOURCE_REVISION").write_text("1111111\n")
         docs = prover / "docs" / "generated"
         docs.mkdir(parents=True)
