@@ -9,7 +9,7 @@
   This module is untrusted front-end code, not a new kernel rule.
 **)
 
-structure NBGKernelBridge =
+structure ProofExpressionToKernel =
 struct
   open ProofExpressions
 
@@ -34,7 +34,7 @@ struct
   val citedTheorems : DependentTypeChecker.Context =
     List.map (fn n => case VerifiedTheorems.recordNamed n of
                         SOME r => (n, #statement r)
-                      | NONE => raise Fail ("nbg_kernel_bridge: no library theorem " ^ n))
+                      | NONE => raise Fail ("proof_expression_to_kernel: no library theorem " ^ n))
       ["thm_emptyset_is_set", "thm_dunaev_pr1_derived", "thm_dunaev_pr2_derived",
        "thm_dunaev_pair_set", "thm_dunaev_pair_swap_set", "thm_omega_ind"]
 
@@ -248,12 +248,12 @@ struct
     end
   val _ = List.app (fn (n, proof) =>
     case List.find (fn (m, _) => m = n) ProofExpressions.initialNBGContext of
-      NONE => raise Fail ("nbg_kernel_bridge: " ^ n ^ " is no postulate of initialNBGContext")
+      NONE => raise Fail ("proof_expression_to_kernel: " ^ n ^ " is no postulate of initialNBGContext")
     | SOME (_, ty) =>
         DependentTypeChecker.check (citedTheorems @ constantsContext) proof
           (translateNBGTypeToDependent [] ty)
         handle DependentTypeChecker.TypeError m =>
-          raise Fail ("nbg_kernel_bridge: the proof of " ^ n ^ " does not check: " ^ m)) postulateProofs
+          raise Fail ("proof_expression_to_kernel: the proof of " ^ n ^ " does not check: " ^ m)) postulateProofs
 
   local
     open DependentSyntax

@@ -70,10 +70,10 @@ struct
       fun nbgRow (file, name, proof) =
         let
           val formula = ProofExpressions.typeCheckWithTheory ProofExpressions.MK_Impredicative [] (proof ())
-          val fvs = NBGKernelBridge.freeClassVarsOfType formula
+          val fvs = ProofExpressionToKernel.freeClassVarsOfType formula
           fun dedup [] = [] | dedup (x :: xs) = x :: dedup (List.filter (fn y => y <> x) xs)
           val fvs = dedup fvs
-          val t = NBGKernelBridge.translateNBGTypeToDependent (List.map (fn v => (v, TClass)) fvs) formula
+          val t = ProofExpressionToKernel.translateNBGTypeToDependent (List.map (fn v => (v, TClass)) fvs) formula
           val closed = List.foldr (fn (v, b) => Pi (v, TClass, b)) t fvs
         in SOME (file, name, counterparts lib closed) end
         handle e => (TextIO.print ("FACT_SOURCES_SKIPPED=" ^ file ^ " " ^ name ^ ": " ^ exnMessage e ^ "\n"); NONE)

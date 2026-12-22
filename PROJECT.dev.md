@@ -140,7 +140,7 @@ the rule of which folder may load which are in `program/README.md` (checked by
   `dependent_typechecker.ML` (invariants in `dependent_typechecker.ML.dev.md`). The library
   is written in `program/mktd3/theories/*.mktd3` (`library.mktd3` reaches all of them);
   `program/mktd3/library/verified_theorems.ML` reads it, and `tools/verify_kernels.sh` checks every record.
-- **MKTD3 front end:** `program/mktd3/nbg/nbg_kernel_bridge.ML` shares proof elaboration
+- **MKTD3 front end:** `program/mktd3/surface/proof_expression_to_kernel.ML` shares proof elaboration
   between the CLI and `program/bridge/assistant.ML`.
   It is untrusted: both the translated statement and its proof must pass
   `DependentTypeChecker`. Surface extraction retains resolved aliases, the

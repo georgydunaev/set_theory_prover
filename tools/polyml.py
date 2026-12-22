@@ -69,7 +69,7 @@ def build_nbg_load_preamble() -> str:
         "mktd3/nbg/nbg_ordinal_properties.ML",
         "mktd3/nbg/nbg_ordinals.ML",
         "mktd3/nbg/nbg_quat_ext.ML",
-        "mktd3/nbg/nbg_kernel_bridge.ML",
+        "mktd3/surface/proof_expression_to_kernel.ML",
     ]
     lines = []
     for m in modules:

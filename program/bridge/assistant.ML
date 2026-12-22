@@ -16,7 +16,7 @@ val _ =
      PolyML.use "program/mktd3/surface/proof_expressions.ML";
      PolyML.use "program/mktd3/surface/proof_expression_reader.ML";
      PolyML.use "program/bridge/variant_bridge.ML";
-     PolyML.use "program/mktd3/nbg/nbg_kernel_bridge.ML")
+     PolyML.use "program/mktd3/surface/proof_expression_to_kernel.ML")
   else
     (PolyML.use "/botworkspace/set_theory_prover/program/shared/libs/unicodedefs.ML"; PolyML.use "/botworkspace/set_theory_prover/program/shared/libs/system_names.ML"; PolyML.use "/botworkspace/set_theory_prover/program/mktd3/kernel/dependent_syntax.ML";
      PolyML.use "/botworkspace/set_theory_prover/program/mktd3/kernel/dependent_eval.ML";
@@ -25,7 +25,7 @@ val _ =
      PolyML.use "/botworkspace/set_theory_prover/program/mktd3/surface/proof_expressions.ML";
      PolyML.use "/botworkspace/set_theory_prover/program/mktd3/surface/proof_expression_reader.ML";
      PolyML.use "/botworkspace/set_theory_prover/program/bridge/variant_bridge.ML";
-     PolyML.use "/botworkspace/set_theory_prover/program/mktd3/nbg/nbg_kernel_bridge.ML");
+     PolyML.use "/botworkspace/set_theory_prover/program/mktd3/surface/proof_expression_to_kernel.ML");
 
 structure HigherOrderAssistantMain =
 struct
@@ -33,7 +33,7 @@ struct
   open ProofExpressions
   open VariantBridge
 
-  open NBGKernelBridge
+  open ProofExpressionToKernel
 
   fun run () : unit =
     let

@@ -2,7 +2,7 @@
   set_theory_prover/program/mktd3/theories/nbg_to_obt.ML
   Writes a .mktd3 file as a theory file (.obt): ./obelisk obt FILE.mktd3 -o FILE.obt
 
-  .mktd3 text -> ProofExpressionReader -> NBGKernelBridge, which gives kernel terms that the MKTD3 kernel has
+  .mktd3 text -> ProofExpressionReader -> ProofExpressionToKernel, which gives kernel terms that the MKTD3 kernel has
   checked -> this file, which writes them in the notation of program/obt/obt_checker.ML, after the rules
   of the types and constants they use. obt_checker.ML then checks the result without the MKTD3 kernel.
 
@@ -126,11 +126,11 @@ struct
   fun theorems (st : State) (decls : ProofExpressionReader.CheckedTheorem list) =
     let
       fun one ({ name, theory, formula, proofTerm, ... } : ProofExpressionReader.CheckedTheorem, (prev, names, out, problems)) =
-        case NBGKernelBridge.elaborateExpectedWith prev (name, theory, formula, proofTerm) of
+        case ProofExpressionToKernel.elaborateExpectedWith prev (name, theory, formula, proofTerm) of
             (NONE, problem) => (prev, names, out, problems @ [(name, getOpt (problem, "rejected"))])
           | (SOME proof, _) =>
               let
-                val statement = NBGKernelBridge.translateNBGTypeToDependent [] formula
+                val statement = ProofExpressionToKernel.translateNBGTypeToDependent [] formula
                 (* the bridge puts a cited theorem around the proof as a let; here it is cited by its name *)
                 val ctx = List.map (fn (_, n, ty) => (n, ty)) names @ #constants st
                 val count = length (List.filter (fn n => List.exists (fn (m, _, _) => m = n) prev) (distinct (ProofExpressions.freeExprVars proofTerm)))
@@ -175,7 +175,7 @@ struct
      Writes target; the theorems left out, with the reason, are returned. *)
   fun write { decls : ProofExpressionReader.CheckedTheorem list, origin : string, typesFile : string, target : string } : int * (string * string) list =
     let
-      val constants = NBGKernelBridge.crossCheckContext
+      val constants = ProofExpressionToKernel.crossCheckContext
       val st : State = { constants = constants, used = ref (keywords @ List.map #1 constants), needed = ref [], abbrevs = [], expand = fn t => t }
       val (out, problems) = theorems st decls
       val types = blocks (readFile typesFile)

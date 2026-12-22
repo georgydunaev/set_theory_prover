@@ -48,7 +48,7 @@ local
     "mktd3/nbg/nbg_quat_stage3.ML",
     "mktd3/nbg/nbg_quat_ext.ML",
     "mktd3/surface/proof_expression_reader.ML",
-    "mktd3/nbg/nbg_kernel_bridge.ML"
+    "mktd3/surface/proof_expression_to_kernel.ML"
   ]
   val total = List.length modules
   fun load [] _ = ()

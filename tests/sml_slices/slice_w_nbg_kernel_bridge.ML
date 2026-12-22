@@ -5,13 +5,13 @@ use "program/mktd3/kernel/dependent_typechecker.ML";
 use "program/mktd3/library/verified_theorems.ML";
 use "program/mktd3/surface/proof_expressions.ML";
 use "program/mktd3/surface/proof_expression_reader.ML";
-use "program/mktd3/nbg/nbg_kernel_bridge.ML";
+use "program/mktd3/surface/proof_expression_to_kernel.ML";
 
 structure SliceW =
 struct
   open ProofExpressions
   open ProofExpressionReader
-  open NBGKernelBridge
+  open ProofExpressionToKernel
   fun accepted (_, NONE) = true | accepted _ = false
   fun allAccepted src =
     let val text = if String.isPrefix "theory " src then src else "theory MKTD3; " ^ src

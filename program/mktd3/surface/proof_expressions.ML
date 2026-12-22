@@ -1314,7 +1314,7 @@ struct
     )
 
   (* The postulates a proof expression may cite. Each stands for a theorem of the MKTD3 library:
-     nbg_kernel_bridge.ML gives its proof and checks it when it is loaded. *)
+     proof_expression_to_kernel.ML gives its proof and checks it when it is loaded. *)
   val initialNBGContext : Context = [
     ("axm_extensionality", axExtensionality),
     ("pst_foundation", axFoundation),

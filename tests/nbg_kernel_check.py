@@ -19,10 +19,10 @@ def kernel_verdicts(theory, proofs):
         val statement = typeCheckWithTheory {theory} [] prf
         val normal = normalizeExpr prf
       in
-        case NBGKernelBridge.elaborateAndCheck (name, {theory}, prf) of
+        case ProofExpressionToKernel.elaborateAndCheck (name, {theory}, prf) of
           SOME m => "rejected: " ^ m
         | NONE =>
-            case NBGKernelBridge.elaborateExpectedWith [] (name, {theory}, statement, normal) of
+            case ProofExpressionToKernel.elaborateExpectedWith [] (name, {theory}, statement, normal) of
               (_, SOME m) => "normal form rejected: " ^ m
             | (_, NONE) =>
                 if convType (statement, typeCheckWithTheory {theory} [] normal) then "accepted"

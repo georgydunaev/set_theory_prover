@@ -124,7 +124,7 @@ theorem against MKTD3 (decision `mktd3/two-stages`).
 | kernel-term notation | the part of a `.mktd3` file whose proofs are kernel terms (`term theorem NAME : TYPE := TERM;`, `axiom`, `definition`); the MKTD3 library is written in it | read by `program/mktd3/theories/nbg_term_layer.ML` |
 | proof-expression notation | the part of a `.mktd3` file whose proofs are proof expressions (`theorem NAME (BINDERS) : FORMULA = PROOF;`), as in `examples/` | read by `program/mktd3/surface/proof_expression_reader.ML` |
 | type inference of proof expressions | infers the types of a proof expression; they guide the translation and the MKTD1 display; it decides nothing | `ProofExpressions.typeCheck` (`program/mktd3/surface/proof_expressions.ML`) |
-| translator from proof expressions to kernel terms | a binder over sets becomes a binder over classes with a `Set` hypothesis; a cited postulate becomes its proof in the library, or is refused when the library has none | `NBGKernelBridge` (`program/mktd3/nbg/nbg_kernel_bridge.ML`) |
+| translator from proof expressions to kernel terms | a binder over sets becomes a binder over classes with a `Set` hypothesis; a cited postulate becomes its proof in the library, or is refused when the library has none | `ProofExpressionToKernel` (`program/mktd3/surface/proof_expression_to_kernel.ML`) |
 | translator of statements between MKTD1 and MKTD3 | translates statements and compares them; transfers no proof | `program/bridge/variant_bridge.ML` |
 | translator from `.mktd3` to `.obt` | writes a theory file from what the MKTD3 kernel accepted, with the rules it uses (end of stage 1) | `program/mktd3/theories/nbg_to_obt.ML`, `library_to_obt.ML` |
 | checker of theory files | checks a `.obt` file by the rules that file declares or uses (stage 2); not a kernel | `program/obt/obt_checker.ML` |
@@ -598,13 +598,13 @@ Trusted:
   `VerifiedTheorems.globalTheoremContext` (the axioms in `program/mktd3/theories/`); every postulate in
   it is an assumption. Some modules check against an extended context, and their results are
   relative to the extra postulates too: `demoContext`
-  (`program/mktd3/library/demo_types.ML`), `crossCheckContext` (`program/mktd3/nbg/nbg_kernel_bridge.ML`).
+  (`program/mktd3/library/demo_types.ML`), `crossCheckContext` (`program/mktd3/surface/proof_expression_to_kernel.ML`).
 
 **Both systems** trust the compiler and runtime: Poly/ML and its SML Basis Library.
 
 **Not trusted:** the theorem libraries (`program/mktd1/library/`, the MKTD3 records in
 `program/mktd3/theories/*.mktd3`), tactics (`mktd1/tactics/08_tactics.ML`), the type inference of proof
-expressions and the translators (`proof_expressions.ML`, `proof_expression_reader.ML`, `nbg_kernel_bridge.ML`,
+expressions and the translators (`proof_expressions.ML`, `proof_expression_reader.ML`, `proof_expression_to_kernel.ML`,
 `bridge/variant_bridge.ML`, `nbg_to_obt.ML`),
 all page, LaTeX and certificate generators (including the printers in `03_printers.ML`, which
 affect only what a reader sees), and every Python and shell tool.

@@ -5,7 +5,7 @@ use "program/mktd3/kernel/dependent_typechecker.ML";
 use "program/mktd3/library/verified_theorems.ML";
 use "program/mktd3/surface/proof_expressions.ML";
 use "program/mktd3/surface/proof_expression_reader.ML";
-use "program/mktd3/nbg/nbg_kernel_bridge.ML";
+use "program/mktd3/surface/proof_expression_to_kernel.ML";
 use "program/mktd3/nbg/nbg_tactics.ML";
 use "program/mktd3/nbg/nbg_regularity.ML";
 structure SliceX =
@@ -37,7 +37,7 @@ struct
       ProofExpressions.ETLam (name, ProofExpressions.ClassSort,
         ProofExpressions.EAxFoundation (ProofExpressions.FVar name)))) ["X", "C", "noMin", "nonempty"]
   fun checked (name, proof) =
-    case NBGKernelBridge.elaborateAndCheck (name, ProofExpressions.NBG_Predicative, proof) of
+    case ProofExpressionToKernel.elaborateAndCheck (name, ProofExpressions.NBG_Predicative, proof) of
       NONE => (name, true)
     | SOME reason => (print (name ^ ": " ^ reason ^ "\n"); (name, false))
   val results = guardTests @ List.map checked proofs

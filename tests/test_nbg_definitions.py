@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The abbreviations of the .mktd3 language: formula and class definitions with parameters, theorem
 binders, h[a, b], let val, elim_in and intro_in, use. Every accepted program is also checked by the
-MKTD3 kernel (NBGKernelBridge), and its statement is compared with the one written out in full."""
+MKTD3 kernel (ProofExpressionToKernel), and its statement is compared with the one written out in full."""
 
 import os
 import subprocess
@@ -168,7 +168,7 @@ def run(snippets):
     script = build_nbg_load_preamble() + "\nopen ProofExpressions; open ProofExpressionReader;\n" + r"""
 fun verdict f =
   let val ds = f ()
-      val bad = List.mapPartial (fn (n, SOME m) => SOME (n ^ ": " ^ m) | _ => NONE) (NBGKernelBridge.elaborateDeclarations ds)
+      val bad = List.mapPartial (fn (n, SOME m) => SOME (n ^ ": " ^ m) | _ => NONE) (ProofExpressionToKernel.elaborateDeclarations ds)
   in if List.null bad then "ACCEPTED " ^ String.concatWith "," (List.map #name (ds : CheckedTheorem list))
      else "KERNEL " ^ String.concatWith "; " bad end
   handle TypeError m => "REJECTED " ^ m;

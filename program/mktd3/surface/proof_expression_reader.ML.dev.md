@@ -1,7 +1,7 @@
 # proof_expression_reader.ML
 
 Reads `.mktd3` files into `ProofExpressions.Type` and `ProofExpressions.Expr`. It is not trusted: a theorem counts
-only after `NBGKernelBridge` and the MKTD3 kernel accept its statement and proof.
+only after `ProofExpressionToKernel` and the MKTD3 kernel accept its statement and proof.
 
 ## Abbreviations
 

@@ -5,20 +5,20 @@ List.app use ["program/shared/libs/unicodedefs.ML", "program/shared/libs/system_
   "program/mktd3/kernel/dependent_syntax.ML", "program/mktd3/kernel/dependent_eval.ML",
   "program/mktd3/kernel/dependent_typechecker.ML", "program/mktd3/library/verified_theorems.ML",
   "program/mktd3/surface/proof_expressions.ML", "program/mktd3/surface/proof_expression_reader.ML",
-  "program/mktd3/nbg/nbg_kernel_bridge.ML", "program/mktd3/nbg/nbg_tactics.ML"];
+  "program/mktd3/surface/proof_expression_to_kernel.ML", "program/mktd3/nbg/nbg_tactics.ML"];
 
 structure SliceAR =
 struct
   open ProofExpressions
   val a = FVar "a" and b = FVar "b" and c = FVar "c"
   val kernelContext =
-    List.map (fn x => (x, DependentSyntax.TClass)) ["a", "b", "c"] @ NBGKernelBridge.crossCheckContext
+    List.map (fn x => (x, DependentSyntax.TClass)) ["a", "b", "c"] @ ProofExpressionToKernel.crossCheckContext
 
   (* the kernel accepts a proof of t as a proof of u *)
   fun convertible (t, u) =
     let
       open DependentSyntax
-      val tr = NBGKernelBridge.translateNBGTypeToDependent []
+      val tr = ProofExpressionToKernel.translateNBGTypeToDependent []
     in
       (DependentTypeChecker.check kernelContext
          (Lam ("h", tr t, Let ("k", tr u, Var "h", Var "k"))) (Pi ("_", tr t, tr u)); true)
@@ -42,7 +42,7 @@ struct
   val unfolded = formulas @ List.concat (List.map (fn k => [TIn (c, k), TIn (k, c), TEq (k, c)]) classes)
 
   fun refused proof = (ignore (typeCheckWithTheory MK_Impredicative [] proof); false) handle TypeError _ => true
-  fun accepted proof = NBGKernelBridge.elaborateAndCheck ("test", MK_Impredicative, proof) = NONE
+  fun accepted proof = ProofExpressionToKernel.elaborateAndCheck ("test", MK_Impredicative, proof) = NONE
   fun under (h, ty) body =
     NBGTactics.introAllVars [("a", ClassSort), ("b", ClassSort), ("c", ClassSort)] (ELam (h, ty, body))
   (* the members of a u b, read as a comprehension *)

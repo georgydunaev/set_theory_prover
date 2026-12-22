@@ -36,7 +36,7 @@ struct
   fun translateItems { items : Item list, folding : Folding, origin : string, typesFile : string, target : string }
         : { written : int, leftOut : (string * string) list } =
     let
-      val own = NBGKernelBridge.constantsContext
+      val own = ProofExpressionToKernel.constantsContext
       fun isOwn n = List.exists (fn (m, _) => m = n) own
       val records = List.mapPartial (fn ThmItem r => SOME r | _ => NONE) items
       (* a theorem may cite another one by its name *)
