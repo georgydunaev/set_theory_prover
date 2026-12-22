@@ -84,8 +84,13 @@ struct
              | _ => NONE)
       | _ => NONE
 
+  (* [WHY] A file that cites a theorem of the library does not contain its proof. The checker needs an Axm for
+     it, and the comment tells the reader which of these the library proves. *)
+  val citedTheoremNote = "# A theorem of the MKTD3 library, assumed in this file:\n"
+  fun provedByLibrary c = List.exists (fn (n, _) => n = c) ProofExpressionToKernel.citedTheorems
+
   fun declaration (st : State) c : string =
-      if isAxiom st c then "Axm " ^ c ^ " :\n  " ^ pretty 2 (term st (#constants st) (constantType st c) NONE) ^ " ;\n"
+      if isAxiom st c then (if provedByLibrary c then citedTheoremNote else "") ^ "Axm " ^ c ^ " :\n  " ^ pretty 2 (term st (#constants st) (constantType st c) NONE) ^ " ;\n"
       else case definition st c of SOME text => text | NONE =>
         let
           val (ps, result) = signatureOf st c

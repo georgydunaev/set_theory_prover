@@ -14,6 +14,7 @@ the library: the translation and the checker are incomplete.
 It takes minutes; run it detached. The checker never opens a cited theorem; it uses the statement only.
 """
 import os
+import re
 import sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -91,6 +92,14 @@ def main():
     abbreviations = [f'{b["part"]} {b["block"]}' for b in blocks if b["part"].startswith("abbrev") and not b["problem"]]
     rejected = [(f'{b["kind"]} {b["block"]}', b["problem"]) for b in blocks if b["problem"]]
 
+    with open(target, encoding="utf-8") as f:
+        assumed = re.findall(r"^(# A theorem of the MKTD3 library.*\n)?Axm (\S+) :", f.read(), re.M)
+    axioms = [name for note, name in assumed if not note]
+    cited = [name for note, name in assumed if note]
+
+    def names(title, rows):
+        return [f"{title} ({len(rows)})", ""] + [f"  {name}" for name in rows] + [""]
+
     def listed(title, rows):
         return [f"{title} ({len(rows)})", ""] + [f"  {name}: {' '.join(why.split())[:200]}" for name, why in rows] + [""]
 
@@ -98,10 +107,11 @@ def main():
         f.write("\n".join(
             ["GENERATED FILE - DO NOT EDIT BY HAND. Generator: tools/mktd3_library_to_obt.py",
              f"{title}, checked without the MKTD3 kernel by program/obt/obt_checker.ML from the rules in",
-             "program/mktd3/theories/mktd3_types.obt and the definitions and axioms of the library.", ""]
+             "program/mktd3/theories/mktd3_types.obt and the definitions of the library, and from what it assumes:", ""]
+            + names("Axioms", axioms)
+            + (names("Theorems of the library, assumed here and proved in program/mktd3/theories/", cited) if cited else [])
             + listed("Not written as a theory file", left_out) + listed("Written, not accepted", rejected)
-            + [f"Abbreviations, accepted ({len(abbreviations)})", ""] + [f"  {a}" for a in abbreviations] + [""]
-            + [f"Proved ({len(proved)})", ""] + [f"  {name}" for name in proved]) + "\n")
+            + names("Abbreviations, accepted", abbreviations) + names("Proved", proved)))
     print(f"{report}: proved {len(proved)}, abbreviations {len(abbreviations)}, not accepted {len(rejected)}, "
           f"not written {len(left_out)}")
 
