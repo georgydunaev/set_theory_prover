@@ -72,7 +72,7 @@ class TestObtRun(unittest.TestCase):
                 program = os.path.join(tmp, name)
                 done = compile_to(os.path.join(examples, name + ".obt"), program)
                 self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
-                # it needs neither Poly/ML nor the repository
+                # it needs the shared library of Poly/ML (libpolyml), not the repository
                 res = subprocess.run([program], input=typed, capture_output=True, text=True, timeout=100, cwd=tmp, env={}, check=False)
                 self.assertEqual((res.returncode, res.stderr), (0, ""))
                 self.assertIn(answer, res.stdout)
