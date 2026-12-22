@@ -133,7 +133,7 @@ theorem against MKTD3 (decision `mktd3/two-stages`).
 A proof expression counts only when the MKTD3 kernel accepts its translation (operator decision
 2026-11-26, as in Lean and Rocq). Wanted: the translation of every proof expression that the type
 inference accepts is accepted by the MKTD3 kernel, or the type inference refuses it with a reason
-(#8509).
+(#8522).
 - MKTD3 constants resolve in the signature supplied to a checking invocation; local binders
   extend a separate variable context. Binder extension preserves dependencies in earlier
   context entries by freshening colliding names (`dependent_typechecker.ML`).
