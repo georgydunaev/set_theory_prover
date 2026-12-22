@@ -59,6 +59,9 @@ if [ -z "${OBELISK_POLY_LOCK_HELD:-}" ] && [ -d /botworkspace/testing ] \
   exec 8>/botworkspace/testing/poly.lock
   flock -n 8 || { echo "The detached testing run is using Poly/ML (4 GiB limit); see bash tools/regen_site_detached.sh --status" >&2; exit 1; }
 fi
+# [WHY] tools/heap_debug.sh, which tests/test_mktd1_reader.py calls, takes the same locks: without this it would wait
+# for the gate that runs it.
+export OBELISK_POLY_LOCK_HELD=1
 # Keep each invocation's diagnostics with its starting source fingerprint.
 log_root="${REPO}/build/kernel-gate-logs"
 mkdir -p "${log_root}" || exit 1
