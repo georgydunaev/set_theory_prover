@@ -3,13 +3,13 @@
   Morse-Kelley Class Equivalence Relations, Quotients & Homomorphism Theorems.
   Architected & Implemented by Antigravity (Tickets TKT-038, TKT-039, TKT-040).
 
-  Verified by NBGCompiler.typeCheckWithTheory NBGCompiler.MK_Impredicative [].
+  Verified by ProofExpressions.typeCheckWithTheory ProofExpressions.MK_Impredicative [].
 **)
 
 structure NBGQuotients =
 struct
 
-  open NBGCompiler
+  open ProofExpressions
   open NBGTactics
   open NBGFunctions
   open NBGRelationalAlgebra

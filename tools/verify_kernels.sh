@@ -17,7 +17,7 @@
 #  2e. named theorems (#8220): a citation derives the stored statement and footprint; an unknown
 #      name and a second statement under a taken name are rejected
 #   3. MKTD3 chain loads: all theorem records, context well-formedness,
-#      nbg_compiler, variant_bridge
+#      proof_expressions, variant_bridge
 #   3b. MKTD3 assistant (program/bridge/assistant.ML): .mktd3 programs, bridge, TProp cross-check
 #   3c. MKTD3 theory export reads back to the same statements and proofs (PLAN 11 step 2, #8420)
 #   4. MKTD3 formation-rule slice (tests/sml_slices/slice_e_mktd3_formation_rules.ML)
@@ -186,7 +186,7 @@ elif grep -q "Pattern and expression have incompatible types" "${TMP}/notprf.log
 step "3. MKTD3 chain (all records, context, postulates, bridge)"
 cat > "${TMP}/m2.ML" <<'EOF'
 use "shared/libs/unicodedefs.ML"; use "shared/libs/system_names.ML"; use "mktd3/kernel/dependent_syntax.ML"; use "mktd3/kernel/dependent_eval.ML"; use "mktd3/kernel/dependent_typechecker.ML";
-use "mktd3/library/verified_theorems.ML"; use "mktd3/nbg/nbg_compiler.ML"; use "bridge/variant_bridge.ML";
+use "mktd3/library/verified_theorems.ML"; use "mktd3/surface/proof_expressions.ML"; use "bridge/variant_bridge.ML";
 use "mktd3/library/demo_types.ML";
 val _ = case DemoTypes.illTypedStatements VerifiedTheorems.globalTheoremContext of
           [] => print "DEMO_TYPES_OK\n"

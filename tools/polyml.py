@@ -52,7 +52,7 @@ def build_nbg_load_preamble() -> str:
         "mktd3/kernel/dependent_typechecker.ML",
         "mktd3/library/verified_theorems.ML",
         "mktd2/mktd2_classification.ML",
-        "mktd3/nbg/nbg_compiler.ML",
+        "mktd3/surface/proof_expressions.ML",
         "mktd3/nbg/nbg_tactics.ML",
         "mktd3/nbg/nbg_set_algebra.ML",
         "mktd3/nbg/nbg_quat_stage3.ML",

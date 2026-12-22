@@ -23,12 +23,12 @@ class TestNBGFunctionSpaces(unittest.TestCase):
         sml_script = f"""
         use "{os.path.join(PROGRAM_DIR, 'shared', 'libs', 'unicodedefs.ML')}";
         use "{os.path.join(PROGRAM_DIR, 'shared', 'libs', 'system_names.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'mktd3/nbg/nbg_compiler.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'mktd3/surface/proof_expressions.ML')}";
         use "{os.path.join(PROGRAM_DIR, 'mktd3/nbg/nbg_tactics.ML')}";
         use "{os.path.join(PROGRAM_DIR, 'mktd3/nbg/nbg_functions.ML')}";
         use "{os.path.join(PROGRAM_DIR, 'mktd3/nbg/nbg_relational_algebra.ML')}";
         use "{os.path.join(PROGRAM_DIR, 'mktd3/nbg/nbg_function_spaces.ML')}";
-        open NBGCompiler;
+        open ProofExpressions;
         open NBGTactics;
         open NBGFunctions;
         open NBGRelationalAlgebra;

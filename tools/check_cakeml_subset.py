@@ -4,7 +4,7 @@ tools/check_cakeml_subset.py — CakeML Pure Subset Compatibility Linter.
 (by AGENTS.md principle 7: SML portable between Poly/ML and CakeML)
 
 Static analyzer inspecting Obelisk kernel .ML files (`dependent_syntax.ML`,
-`dependent_eval.ML`, `verified_theorems.ML`, `nbg_compiler.ML`,
+`dependent_eval.ML`, `verified_theorems.ML`, `proof_expressions.ML`,
 `nbg_set_algebra.ML`) for CakeML compatibility:
 1. Detects non-CakeML FFI or unsafe constructs (`Unsafe.`, `Foreign.`, `Socket.`,
    `Posix.`, `PolyML.`, `SMLofNJ.`) outside comments while allowing pure Standard ML
@@ -29,7 +29,7 @@ DEFAULT_KERNEL_FILES = [
     "mktd3/kernel/dependent_eval.ML",
     *sorted(os.path.relpath(f, PROGRAM_DIR) for f in glob.glob(os.path.join(PROGRAM_DIR, "mktd3/library_*.ML"))),
     "mktd3/library/verified_theorems.ML",
-    "mktd3/nbg/nbg_compiler.ML",
+    "mktd3/surface/proof_expressions.ML",
     "mktd3/nbg/nbg_set_algebra.ML",
     "mktd3/nbg/nbg_functions.ML",
     "mktd3/nbg/nbg_relational_algebra.ML",

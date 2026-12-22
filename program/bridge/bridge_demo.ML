@@ -10,11 +10,11 @@
 **)
 
 val _ =
-  if OS.FileSys.access ("program/mktd3/nbg/nbg_compiler.ML", []) then
-    (PolyML.use "program/shared/libs/unicodedefs.ML"; PolyML.use "program/shared/libs/system_names.ML"; PolyML.use "program/mktd3/nbg/nbg_compiler.ML";
+  if OS.FileSys.access ("program/mktd3/surface/proof_expressions.ML", []) then
+    (PolyML.use "program/shared/libs/unicodedefs.ML"; PolyML.use "program/shared/libs/system_names.ML"; PolyML.use "program/mktd3/surface/proof_expressions.ML";
      PolyML.use "program/bridge/variant_bridge.ML")
   else
-    (PolyML.use "/botworkspace/set_theory_prover/program/shared/libs/unicodedefs.ML"; PolyML.use "/botworkspace/set_theory_prover/program/shared/libs/system_names.ML"; PolyML.use "/botworkspace/set_theory_prover/program/mktd3/nbg/nbg_compiler.ML";
+    (PolyML.use "/botworkspace/set_theory_prover/program/shared/libs/unicodedefs.ML"; PolyML.use "/botworkspace/set_theory_prover/program/shared/libs/system_names.ML"; PolyML.use "/botworkspace/set_theory_prover/program/mktd3/surface/proof_expressions.ML";
      PolyML.use "/botworkspace/set_theory_prover/program/bridge/variant_bridge.ML");
 
 structure FirstOrderAssistantMain =

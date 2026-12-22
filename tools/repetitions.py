@@ -116,7 +116,7 @@ def sources():
         if name.startswith("nbg_") and name.endswith(".ML"):
             text = open(os.path.join(folder, name), encoding="utf-8").read()
             structure = re.search(r"^structure (\w+)", text, re.M)
-            for value in re.findall(r"^  val (proof\w+)\s*:\s*(?:NBGCompiler\.)?Expr\b", text, re.M):
+            for value in re.findall(r"^  val (proof\w+)\s*:\s*(?:ProofExpressions\.)?Expr\b", text, re.M):
                 if value not in seen:      # a value that another library opens is listed once
                     seen.add(value)
                     rows.append(f'("{name}", "{value}", fn () => {structure.group(1)}.{value})')

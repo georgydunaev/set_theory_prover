@@ -91,7 +91,7 @@ term layer of `.mktd3` in `program/mktd3/theories/nbg_term_layer.ML.dev.md`.
 4a. **One printer of pages.** The MKTD3 pages are printed from the generated `.obt` files by
    `program/obt/site/` after `obt_checker` (stage 2); a `.obt` file from stage 1 says which system
    checked each entry and which axioms its proof uses; `MKTD3_html_generator.ML` goes.
-5. **NBG libraries, MKTD3.** Export the `NBGCompiler`-AST libraries (`program/mktd3/nbg/nbg_*.ML`)
+5. **NBG libraries, MKTD3.** Export the `ProofExpressions`-AST libraries (`program/mktd3/nbg/nbg_*.ML`)
    through `NBGKernelBridge` into theory files, or ticket what does not translate. Deleting the SML
    files needs the operator's approval.
 6. **Proof steps for MKTD1** (PLAN 8, points 1 to 3), after the open MKTD1 question is answered.

@@ -23,7 +23,7 @@
 structure NBGQuatStage3 =
 struct
 
-  open NBGCompiler
+  open ProofExpressions
 
   (* Tarski Hierarchy of Theories: Tau (0) < Fau (1) < Qau (2) < Wau (3) *)
   datatype TheoryId =
@@ -357,7 +357,7 @@ struct
     end
 
   (* ========================================================================= *)
-  (* Meta-Level Proof Schemas & Verified Splicing into Stage 1 NBGCompiler     *)
+  (* Meta-Level Proof Schemas & Verified Splicing into Stage 1 ProofExpressions     *)
   (* ========================================================================= *)
 
   (* 1. Quoted Schema for Separation / Generalized Russell Subclass Theorem:   *)

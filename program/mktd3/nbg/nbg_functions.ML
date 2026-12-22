@@ -7,7 +7,7 @@
 structure NBGFunctions =
 struct
 
-  open NBGCompiler
+  open ProofExpressions
   open NBGTactics
 
   (* Definition: Single-valued relation (functional property) *)

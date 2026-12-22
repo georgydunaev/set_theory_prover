@@ -34,10 +34,10 @@ thm_union_distrib_inter (relations.mktd3)
 The generated list of all such groups: docs/generated/MKTD3_PROOF_REPETITIONS.txt, last section.
 
 Proofs of the NBG front end (program/mktd3/nbg/nbg_*.ML) that state a fact of the .mktd3 library, kept
-(operator, #8449): NBGCompiler proofs cannot cite .mktd3 theorems, and other NBG proofs and tests
+(operator, #8449): ProofExpressions proofs cannot cite .mktd3 theorems, and other NBG proofs and tests
 use them. Generated list: docs/generated/MKTD3_FACT_SOURCES.txt.
 
-proofDOPairProjections (nbg_compiler.ML): thm_dunaev_tagged_pair_proj (membership.mktd3).
+proofDOPairProjections (proof_expressions.ML): thm_dunaev_tagged_pair_proj (membership.mktd3).
 proofOmegaIsSet, proofZeroInOmega, proofOmegaSuccClosed (nbg_ordinal_properties.ML): axm_omega_set
   (naturals.mktd3), thm_emptyset_in_omega, thm_successor_in_omega (omega_and_on.mktd3).
 proofSingletonElimEq (nbg_power_theorems.ML): thm_singleton_elem_eq (membership.mktd3).

@@ -4,10 +4,10 @@ tests/test_true_vs_false_mk_statements.py — Definitive Curry-Howard / HOL4-Sty
 Verification Suite for Theorems vs. Unprovable Propositions in the Obelisk Compiler.
 
 Verifies:
-  1. Formulas of MK/NBG are TYPES (`NBGCompiler.Type`). Defining a formula
+  1. Formulas of MK/NBG are TYPES (`ProofExpressions.Type`). Defining a formula
      (`formula F = ...;`) only defines a well-formed type (even if the formula is
      not valid or unprovable) — it NEVER proves the formula.
-  2. Proofs are TERMS (`NBGCompiler.Expr`) constructed strictly from the closed
+  2. Proofs are TERMS (`ProofExpressions.Expr`) constructed strictly from the closed
      set of kernel primitives (`fn`, `Lam`, `tapp`, `pack`, `unpack`, `pair`,
      `fst`, `snd`, `inl`, `inr`, `case`, `abort`, `dne`, `lem`, `refl`, `sym`,
      `trans`, `rewrite`, `compr`, `ext`, `heredity`, `dunaev_proj`).
@@ -47,7 +47,7 @@ def compile_surface_in_polyml(surface_code: str, timeout: int = 100) -> tuple[bo
     sml_script = f"""
 PolyML.use "{os.path.join(PROGRAM_DIR, 'shared', 'libs', 'unicodedefs.ML')}";
 PolyML.use "{os.path.join(PROGRAM_DIR, 'shared', 'libs', 'system_names.ML')}";
-PolyML.use "{os.path.join(PROGRAM_DIR, 'mktd3/nbg/nbg_compiler.ML')}";
+PolyML.use "{os.path.join(PROGRAM_DIR, 'mktd3/surface/proof_expressions.ML')}";
 PolyML.use "{os.path.join(PROGRAM_DIR, 'mktd3/nbg/nbg_surface_compiler.ML')}";
 val res = NBGSurfaceCompiler.compileSurfaceString "{escaped}";
 val _ = case res of

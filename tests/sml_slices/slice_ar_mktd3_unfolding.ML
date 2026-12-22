@@ -1,15 +1,15 @@
-(* The conversion of proof expressions (NBGCompiler.unfoldType) must not hold where the one of the
+(* The conversion of proof expressions (ProofExpressions.unfoldType) must not hold where the one of the
    MKTD3 kernel fails (#8509): each formula former and each class former is compared with what it
    unfolds to, in the kernel. *)
 List.app use ["program/shared/libs/unicodedefs.ML", "program/shared/libs/system_names.ML",
   "program/mktd3/kernel/dependent_syntax.ML", "program/mktd3/kernel/dependent_eval.ML",
   "program/mktd3/kernel/dependent_typechecker.ML", "program/mktd3/library/verified_theorems.ML",
-  "program/mktd3/nbg/nbg_compiler.ML", "program/mktd3/nbg/nbg_surface_compiler.ML",
+  "program/mktd3/surface/proof_expressions.ML", "program/mktd3/nbg/nbg_surface_compiler.ML",
   "program/mktd3/nbg/nbg_kernel_bridge.ML", "program/mktd3/nbg/nbg_tactics.ML"];
 
 structure SliceAR =
 struct
-  open NBGCompiler
+  open ProofExpressions
   val a = FVar "a" and b = FVar "b" and c = FVar "c"
   val kernelContext =
     List.map (fn x => (x, DependentSyntax.TClass)) ["a", "b", "c"] @ NBGKernelBridge.crossCheckContext

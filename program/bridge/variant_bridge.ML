@@ -3,7 +3,7 @@
   Dual Semantics of typetheory.ML, Decoupled Brackets (Enc / Dec / Emb vs <|...|> / [|...|]),
   and Bidirectional Translation Bridge between:
     - MKTD1: MKTD1-system / MKTD1-prover (MKTD1-framework, MKTD1-theory: Fm, Ctx, Theory, Stmt, Prf, ProofsOf, Theorems)
-    - MKTD3: MKTD3-system / MKTD3-prover (MKTD3-framework, MKTD3-theory: Formulas-as-Types / NBGCompiler Curry-Howard)
+    - MKTD3: MKTD3-system / MKTD3-prover (MKTD3-framework, MKTD3-theory: Formulas-as-Types / ProofExpressions Curry-Howard)
 
   (by AGENTS.md principle 7: SML portable between Poly/ML and CakeML)
 **)
@@ -11,7 +11,7 @@
 structure VariantBridge =
 struct
 
-  open NBGCompiler
+  open ProofExpressions
 
   (* ========================================================================= *)
   (* 1. CONFIGURATION TOGGLES (Mirrored in Web UI & Both Assistants)           *)
@@ -809,7 +809,7 @@ struct
   (* 6. BIDIRECTIONAL TRANSLATION FUNCTIONS (MKTD3 <-> MKTD1)          *)
   (* ========================================================================= *)
 
-  (* 6.1 Translate MKTD3 Term (NBGCompiler.Term) -> MKTD1 ClassTerm *)
+  (* 6.1 Translate MKTD3 Term (ProofExpressions.Term) -> MKTD1 ClassTerm *)
   fun translateTermV2ToV1 (t: Term) : V1ClassTerm =
     case t of
       Const c => V1CConst c
@@ -2646,7 +2646,7 @@ struct
       translatePKernelDefToAnatomy (PKernelDef_prf ("def_reduced_var_subst", ["t", "x", "v", "u"])) NONE
     ]
 
-  (* NBGCompiler.Expr proofs for Domain Restriction, Dependent Sigma Family Comprehension,
+  (* ProofExpressions.Expr proofs for Domain Restriction, Dependent Sigma Family Comprehension,
      and Reduced 3-Argument Variable Substitution *)
   val proofDomainRestrictionCompr : Expr =
     let

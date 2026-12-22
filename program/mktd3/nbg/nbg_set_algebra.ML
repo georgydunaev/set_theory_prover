@@ -6,7 +6,7 @@
 structure NBGSetAlgebra =
 struct
 
-  open NBGCompiler
+  open ProofExpressions
   open NBGTactics
 
   local

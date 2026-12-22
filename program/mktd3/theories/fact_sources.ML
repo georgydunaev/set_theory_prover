@@ -64,12 +64,12 @@ struct
     source ^ " " ^ name ^ ": " ^ (if List.null found then "none" else String.concatWith ", " found)
 
   (* the report; nbg is (file, name, proof) for every proof of mktd3/nbg/nbg_*.ML *)
-  fun report (path : string) (nbg : (string * string * (unit -> NBGCompiler.Expr)) list) : string list =
+  fun report (path : string) (nbg : (string * string * (unit -> ProofExpressions.Expr)) list) : string list =
     let
       val lib = libraryKeys path
       fun nbgRow (file, name, proof) =
         let
-          val formula = NBGCompiler.typeCheckWithTheory NBGCompiler.MK_Impredicative [] (proof ())
+          val formula = ProofExpressions.typeCheckWithTheory ProofExpressions.MK_Impredicative [] (proof ())
           val fvs = NBGKernelBridge.freeClassVarsOfType formula
           fun dedup [] = [] | dedup (x :: xs) = x :: dedup (List.filter (fn y => y <> x) xs)
           val fvs = dedup fvs

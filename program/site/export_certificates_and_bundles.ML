@@ -16,7 +16,7 @@ val _ = use "mktd3/kernel/dependent_eval.ML";
 val _ = use "mktd3/kernel/dependent_typechecker.ML";
 val _ = use "mktd3/library/verified_theorems.ML";
 val _ = use "mktd3/library/peano_inductive_recursion.ML";
-val _ = use "mktd3/nbg/nbg_compiler.ML";
+val _ = use "mktd3/surface/proof_expressions.ML";
 val _ = use "site/certificate_exporter.ML";
 
 val generated_out_dir =
@@ -83,7 +83,7 @@ val ordered_unfolded_modules : string list = with_library_parts [
   "experiments/tableaux_prover.ML",
   "experiments/tptp_translator.ML",
   "experiments/lcf.ML",
-  "mktd3/nbg/nbg_compiler.ML",
+  "mktd3/surface/proof_expressions.ML",
   "mktd3/nbg/nbg_tactics.ML",
   "mktd3/nbg/nbg_set_algebra.ML",
   "mktd3/nbg/nbg_functions.ML",

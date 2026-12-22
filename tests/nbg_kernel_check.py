@@ -12,7 +12,7 @@ def kernel_verdicts(theory, proofs):
     rows = ", ".join(f"({sml_string(p)}, fn () => {p})" for p in proofs)
     rc, out, err = run_polyml(f"""
     {build_nbg_load_preamble()}
-    open NBGCompiler;
+    open ProofExpressions;
     fun verdict (name, proof) =
       let
         val prf = proof ()

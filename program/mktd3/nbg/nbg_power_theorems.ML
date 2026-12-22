@@ -6,7 +6,7 @@
 structure NBGPowerTheorems =
 struct
 
-  open NBGCompiler
+  open ProofExpressions
   open NBGTactics
 
   local

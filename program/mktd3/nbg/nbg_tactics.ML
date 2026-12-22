@@ -1,14 +1,14 @@
 (**
   set_theory_prover/program/mktd3/nbg/nbg_tactics.ML
   First-Order Tactic Combinators, Boolean Algebra & Dunaev Relational Algebra
-  built on top of `NBGCompiler` (Stages I & II).
+  built on top of `ProofExpressions` (Stages I & II).
   Architected & Implemented by Gemini 4 Argon (Ticket TKT-625).
 **)
 
 structure NBGTactics =
 struct
 
-  open NBGCompiler
+  open ProofExpressions
 
   (* ========================================================================= *)
   (* 1. Tactical Proof-Building Combinators                                    *)
@@ -30,7 +30,7 @@ struct
   fun proveFromComprehension (x: string) (phi: Type) (z: Term) : Expr =
     EAxCompr (x, phi, z)
 
-  (* Membership in a class that is defined by its members (NBGCompiler.memberFormula): from a proof
+  (* Membership in a class that is defined by its members (ProofExpressions.memberFormula): from a proof
      of z in K a proof of the defining formula, and back. A comprehension {x | phi} is no such
      class; its members are reached by EAxCompr. *)
   fun elimMember (z: Term, class: Term) (prf: Expr) : Expr =

@@ -5,9 +5,9 @@
 
   ARCHITECTURAL PRINCIPLE:
   In this programming language:
-    1. Types of programming language objects are literally formulas of NBG (`NBGCompiler.Type`).
+    1. Types of programming language objects are literally formulas of NBG (`ProofExpressions.Type`).
     2. Source code terms (`val` / `theorem` definitions) are literally formal proof objects
-       (`NBGCompiler.Expr`) of NBG theorems.
+       (`ProofExpressions.Expr`) of NBG theorems.
     3. Each verified declaration `theorem name : Formula = ProofTerm;` is added to the
        typing environment so subsequent programs can compose previously proven theorems
        as typed library functions/lemmas!
@@ -21,7 +21,7 @@
 structure NBGSurfaceCompiler =
 struct
 
-  open NBGCompiler
+  open ProofExpressions
 
   datatype Token =
       TokVal

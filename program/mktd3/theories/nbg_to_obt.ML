@@ -133,7 +133,7 @@ struct
                 val statement = NBGKernelBridge.translateNBGTypeToDependent [] formula
                 (* the bridge puts a cited theorem around the proof as a let; here it is cited by its name *)
                 val ctx = List.map (fn (_, n, ty) => (n, ty)) names @ #constants st
-                val count = length (List.filter (fn n => List.exists (fn (m, _, _) => m = n) prev) (distinct (NBGCompiler.freeExprVars proofTerm)))
+                val count = length (List.filter (fn n => List.exists (fn (m, _, _) => m = n) prev) (distinct (ProofExpressions.freeExprVars proofTerm)))
                 fun cite (0, t) = t
                   | cite (k, Let (n, _, _, t)) =
                       (case List.find (fn (m, _, _) => m = n) names of
@@ -197,8 +197,8 @@ struct
     write { decls = NBGSurfaceCompiler.extractCheckedTheorems source, origin = shown ^ " by ./obelisk obt",
             typesFile = typesFile, target = target }
 
-  (* A proof of the libraries program/mktd3/nbg/nbg_*.ML, which state no formula: it is the one NBGCompiler finds. *)
-  fun library (name : string, proof : NBGCompiler.Expr) : NBGSurfaceCompiler.CheckedTheorem =
-    { name = name, theoryName = nameMKTD3, theory = NBGCompiler.MK_Impredicative, formula = NBGCompiler.typeCheckWithTheory NBGCompiler.MK_Impredicative [] proof,
+  (* A proof of the libraries program/mktd3/nbg/nbg_*.ML, which state no formula: it is the one ProofExpressions finds. *)
+  fun library (name : string, proof : ProofExpressions.Expr) : NBGSurfaceCompiler.CheckedTheorem =
+    { name = name, theoryName = nameMKTD3, theory = ProofExpressions.MK_Impredicative, formula = ProofExpressions.typeCheckWithTheory ProofExpressions.MK_Impredicative [] proof,
       proofTerm = proof, proofSize = 0, normalizedSize = 0 }
 end;

@@ -164,7 +164,7 @@ the rule of which folder may load which are in `program/README.md` (checked by
   Experiments (kept, not part of the kernels or the site) live in `program/experiments/`; paths
   stay relative to `program/` (`use "experiments/lcf.ML"`).
 - Sidecars: `program/mktd1/main/newchecker.ML.dev.md`, `program/mktd3/kernel/dependent_typechecker.ML.dev.md`,
-  `program/mktd1/kernel/typetheory.ML.dev.md`, `program/mktd3/nbg/nbg_compiler.ML.dev.md`,
+  `program/mktd1/kernel/typetheory.ML.dev.md`, `program/mktd3/surface/proof_expressions.ML.dev.md`,
   `program/mktd1/library/universe_definitions.ML.dev.md`.
 
 ## SML conventions

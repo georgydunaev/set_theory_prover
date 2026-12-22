@@ -1,5 +1,5 @@
 (**
-  set_theory_prover/program/mktd3/nbg/nbg_compiler.ML
+  set_theory_prover/program/mktd3/surface/proof_expressions.ML
   The Obelisk NBG Propositions-as-Types Compiler & Type Checker (Stages I & II).
   Architected & Implemented by Gemini 4 Argon.
 
@@ -20,7 +20,7 @@
     - Successful compilation = Machine-Verified Mathematical Theorem.
 **)
 
-structure NBGCompiler =
+structure ProofExpressions =
 struct
 
   datatype TheoryLevel =

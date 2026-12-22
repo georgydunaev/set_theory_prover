@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Unit test verifying the structural integrity, soundness, and real Poly/ML execution
-of the Stage I & II NBG Propositions-as-Types Compiler in program/mktd3/nbg/nbg_compiler.ML.
+of the Stage I & II NBG Propositions-as-Types Compiler in program/mktd3/surface/proof_expressions.ML.
 Architected & Verified by Gemini 4 Argon.
 """
 
@@ -16,7 +16,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 from workspace_paths import sibling  # noqa: E402
 
 REPO_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-NBG_COMPILER_PATH = os.path.join(REPO_DIR, "program", "mktd3/nbg/nbg_compiler.ML")
+NBG_COMPILER_PATH = os.path.join(REPO_DIR, "program", "mktd3/surface/proof_expressions.ML")
 UNICODEDEFS_PATH = os.path.join(REPO_DIR, "program", "shared", "libs", "unicodedefs.ML")
 SYSTEM_NAMES_PATH = os.path.join(REPO_DIR, "program", "shared", "libs", "system_names.ML")
 
@@ -61,12 +61,12 @@ class TestNBGCompiler(unittest.TestCase):
         self.assertIn("typeCheck", self.content)
 
     def test_polyml_nbg_theorems_and_soundness_guards(self):
-        """Executes NBGCompiler in real Poly/ML 5.7.1 to verify proofs and soundness guards."""
+        """Executes ProofExpressions in real Poly/ML 5.7.1 to verify proofs and soundness guards."""
         sml_script = f"""
         use "{UNICODEDEFS_PATH}";
         use "{SYSTEM_NAMES_PATH}";
         use "{NBG_COMPILER_PATH}";
-        open NBGCompiler;
+        open ProofExpressions;
 
         val _ = typeCheck [] proofRussellClassNotSet;
         val _ = typeCheck [] proofEmptySetSubclass;
@@ -140,7 +140,7 @@ class TestNBGCompiler(unittest.TestCase):
         use "{SYSTEM_NAMES_PATH}";
         use "{NBG_COMPILER_PATH}";
         use "{surface_compiler_path}";
-        open NBGCompiler;
+        open ProofExpressions;
         open NBGSurfaceCompiler;
 
         val report = compileSurfaceFile "{programs_path}";
@@ -169,14 +169,14 @@ class TestNBGCompiler(unittest.TestCase):
         self.assertTrue(os.path.isfile(unfolded_path))
         sml_script = f"""
         use "{unfolded_path}";
-        val _ = NBGCompiler.typeCheck [] NBGRegularity.proofMembershipIrrefl;
-        val _ = NBGCompiler.typeCheck [] NBGRegularity.proofMembershipAsym;
-        val _ = NBGCompiler.typeCheck [] NBGSetAlgebra.proofInterEmptyRight;
-        val _ = NBGCompiler.typeCheck [] NBGSetAlgebra.proofUnionEmptyRight;
-        val _ = NBGCompiler.typeCheckWithTheory NBGCompiler.MK_Impredicative [] NBGPowerTheorems.proofPowerIntroSub;
-        val _ = NBGCompiler.typeCheckWithTheory NBGCompiler.MK_Impredicative [] NBGPowerTheorems.proofEmptyInPower;
-        val _ = NBGCompiler.typeCheck [] NBGFunctions.proofSingleValuedElim;
-        val _ = NBGCompiler.typeCheck [] NBGFunctions.proofInjectiveRelElim;
+        val _ = ProofExpressions.typeCheck [] NBGRegularity.proofMembershipIrrefl;
+        val _ = ProofExpressions.typeCheck [] NBGRegularity.proofMembershipAsym;
+        val _ = ProofExpressions.typeCheck [] NBGSetAlgebra.proofInterEmptyRight;
+        val _ = ProofExpressions.typeCheck [] NBGSetAlgebra.proofUnionEmptyRight;
+        val _ = ProofExpressions.typeCheckWithTheory ProofExpressions.MK_Impredicative [] NBGPowerTheorems.proofPowerIntroSub;
+        val _ = ProofExpressions.typeCheckWithTheory ProofExpressions.MK_Impredicative [] NBGPowerTheorems.proofEmptyInPower;
+        val _ = ProofExpressions.typeCheck [] NBGFunctions.proofSingleValuedElim;
+        val _ = ProofExpressions.typeCheck [] NBGFunctions.proofInjectiveRelElim;
         val _ = print "NBG_STDLIB_EXPANDED_OK\\n";
         val _ = OS.Process.exit OS.Process.success;
         """
@@ -191,8 +191,8 @@ class TestNBGCompiler(unittest.TestCase):
         self.assertIn("NBG_STDLIB_EXPANDED_OK", res.stdout)
 
     def test_the_kernel_checks_proofs_of_the_front_end(self):
-        proofs = ["NBGCompiler.proofEqSym", "NBGCompiler.proofRussellClassNotSet", "NBGCompiler.proofCantorDiagonal",
-                  "NBGCompiler.proofDOPairProjections", "NBGRegularity.proofNoSelfMembership"]
+        proofs = ["ProofExpressions.proofEqSym", "ProofExpressions.proofRussellClassNotSet", "ProofExpressions.proofCantorDiagonal",
+                  "ProofExpressions.proofDOPairProjections", "NBGRegularity.proofNoSelfMembership"]
         self.assertEqual(kernel_verdicts("NBG_Predicative", proofs), dict.fromkeys(proofs))
 
 

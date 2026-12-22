@@ -338,7 +338,7 @@ def cmd_compile(
         """ if strict else ""
         sml_code = f"""
         {preamble}
-        open NBGCompiler;
+        open ProofExpressions;
         open NBGSurfaceCompiler;
         val declarations = extractCheckedTheorems {sml_string(abs_path)};
         val _ = List.app (fn (th: CheckedTheorem) =>

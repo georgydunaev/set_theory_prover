@@ -7,7 +7,7 @@
 structure NBGChoiceTheorems =
 struct
 
-  open NBGCompiler
+  open ProofExpressions
   open NBGTactics
 
   (* Theorem: Global Choice selects a set element from any non-empty class *)

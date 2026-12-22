@@ -7,7 +7,7 @@
 structure NBGOrdinalProperties =
 struct
 
-  open NBGCompiler
+  open ProofExpressions
   open NBGTactics
 
   (* Theorem: Empty Class is Transitive: Tr(0) *)

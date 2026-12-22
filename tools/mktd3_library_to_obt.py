@@ -37,7 +37,7 @@ def nbg_proofs():
             with open(os.path.join(folder, name), encoding="utf-8") as f:
                 text = f.read()
             structure = re.search(r"^structure (\w+)", text, re.M)
-            for value in re.findall(r"^  val (proof\w+)\s*:\s*(?:NBGCompiler\.)?Expr\b", text, re.M):
+            for value in re.findall(r"^  val (proof\w+)\s*:\s*(?:ProofExpressions\.)?Expr\b", text, re.M):
                 yield structure.group(1), value
 
 
@@ -58,7 +58,7 @@ def nbg_libraries(target):
     val (written, rejected) = NBGToObt.write
       {{ decls = List.mapPartial #2 read, origin = "program/mktd3/nbg/nbg_*.ML by tools/mktd3_library_to_obt.py --nbg",
         typesFile = {program("mktd3/theories/mktd3_types.obt")}, target = {sml_string(target)} }};
-    val leftOut = List.mapPartial (fn (n, NONE) => SOME (n, "NBGCompiler finds no formula for it") | _ => NONE) read @ rejected;
+    val leftOut = List.mapPartial (fn (n, NONE) => SOME (n, "ProofExpressions finds no formula for it") | _ => NONE) read @ rejected;
     """
 
 

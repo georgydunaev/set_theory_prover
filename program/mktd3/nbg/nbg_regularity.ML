@@ -7,7 +7,7 @@
 structure NBGRegularity =
 struct
 
-  open NBGCompiler
+  open ProofExpressions
   open NBGTactics
 
   (* Theorem: No Self-Membership (Set(a) -> ~(a in a)) *)

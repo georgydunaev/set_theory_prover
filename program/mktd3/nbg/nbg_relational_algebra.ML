@@ -3,13 +3,13 @@
   Morse-Kelley Class Relations Algebra & Dunaev Tagged Pair Operations.
   Architected & Implemented by Antigravity (Tickets TKT-027, TKT-028).
 
-  Verified by NBGCompiler.typeCheckWithTheory NBGCompiler.MK_Impredicative [].
+  Verified by ProofExpressions.typeCheckWithTheory ProofExpressions.MK_Impredicative [].
 **)
 
 structure NBGRelationalAlgebra =
 struct
 
-  open NBGCompiler
+  open ProofExpressions
   open NBGTactics
   open NBGFunctions
 

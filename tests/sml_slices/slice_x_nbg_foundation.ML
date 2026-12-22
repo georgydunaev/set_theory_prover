@@ -3,7 +3,7 @@ use "program/shared/libs/unicodedefs.ML"; use "program/shared/libs/system_names.
 use "program/mktd3/kernel/dependent_eval.ML";
 use "program/mktd3/kernel/dependent_typechecker.ML";
 use "program/mktd3/library/verified_theorems.ML";
-use "program/mktd3/nbg/nbg_compiler.ML";
+use "program/mktd3/surface/proof_expressions.ML";
 use "program/mktd3/nbg/nbg_surface_compiler.ML";
 use "program/mktd3/nbg/nbg_kernel_bridge.ML";
 use "program/mktd3/nbg/nbg_tactics.ML";
@@ -27,17 +27,17 @@ struct
         (Let ("p", And (IsSet x) (Subset x a), Var "hp", Fst (Var "p"))) (IsSet x); true))
   ]
   val proofs = [
-    ("general foundation schema", NBGCompiler.EAxiom ("pst_foundation", NBGCompiler.axFoundation)),
+    ("general foundation schema", ProofExpressions.EAxiom ("pst_foundation", ProofExpressions.axFoundation)),
     ("no self membership", NBGRegularity.proofNoSelfMembership),
     ("no two cycle", NBGRegularity.proofNoTwoCycle),
     ("universal class is not a set", NBGRegularity.proofUniversalClassNotSet),
     ("membership is irreflexive", NBGRegularity.proofMembershipIrrefl),
     ("membership is asymmetric", NBGRegularity.proofMembershipAsym)
   ] @ List.map (fn name => ("foundation binder " ^ name,
-      NBGCompiler.ETLam (name, NBGCompiler.ClassSort,
-        NBGCompiler.EAxFoundation (NBGCompiler.FVar name)))) ["X", "C", "noMin", "nonempty"]
+      ProofExpressions.ETLam (name, ProofExpressions.ClassSort,
+        ProofExpressions.EAxFoundation (ProofExpressions.FVar name)))) ["X", "C", "noMin", "nonempty"]
   fun checked (name, proof) =
-    case NBGKernelBridge.elaborateAndCheck (name, NBGCompiler.NBG_Predicative, proof) of
+    case NBGKernelBridge.elaborateAndCheck (name, ProofExpressions.NBG_Predicative, proof) of
       NONE => (name, true)
     | SOME reason => (print (name ^ ": " ^ reason ^ "\n"); (name, false))
   val results = guardTests @ List.map checked proofs

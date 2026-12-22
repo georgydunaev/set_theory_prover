@@ -7,7 +7,7 @@
 structure NBGLimitationOfSize =
 struct
 
-  open NBGCompiler
+  open ProofExpressions
   open NBGTactics
 
   (* Theorem: Von Neumann's Theorem for Russell Class: *)

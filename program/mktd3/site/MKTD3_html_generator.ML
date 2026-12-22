@@ -54,7 +54,7 @@ val _ =
 
     val nbg_html = make_page (
       (nameMKTD3 ^ " library"),
-      ("Generated directly from " ^ htCode "set_theory_prover/program/mktd3/library/verified_theorems.ML" ^ " via " ^ htCode "mktd3/site/MKTD3_html_generator.ML" ^ " for " ^ htStrong nameMKTD3 ^ ". Each record in this index is checked by " ^ htCode "DependentTypeChecker.check" ^ " (" ^ htCode "program/mktd3/kernel/dependent_typechecker.ML" ^ "); " ^ htCode ".mktd3" ^ " surface files and " ^ htCode "VariantBridge" ^ " proof programs are checked by " ^ htCode "NBGCompiler.typeCheck" ^ " (" ^ htCode "program/mktd3/nbg/nbg_compiler.ML" ^ "). Formulas are types: implications are function spaces, quantifiers are dependent products and sums (Pi, Sigma), and proofs are lambda-terms."),
+      ("Generated directly from " ^ htCode "set_theory_prover/program/mktd3/library/verified_theorems.ML" ^ " via " ^ htCode "mktd3/site/MKTD3_html_generator.ML" ^ " for " ^ htStrong nameMKTD3 ^ ". Each record in this index is checked by " ^ htCode "DependentTypeChecker.check" ^ " (" ^ htCode "program/mktd3/kernel/dependent_typechecker.ML" ^ "); " ^ htCode ".mktd3" ^ " surface files and " ^ htCode "VariantBridge" ^ " proof programs are checked by " ^ htCode "ProofExpressions.typeCheck" ^ " (" ^ htCode "program/mktd3/surface/proof_expressions.ML" ^ "). Formulas are types: implications are function spaces, quantifiers are dependent products and sums (Pi, Sigma), and proofs are lambda-terms."),
       body_html
     )
     val json_str =

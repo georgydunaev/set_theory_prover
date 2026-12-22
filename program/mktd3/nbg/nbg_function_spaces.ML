@@ -3,13 +3,13 @@
   Morse-Kelley Class Function Spaces, Bijections & Inverse Compositions.
   Architected & Implemented by Antigravity (Tickets TKT-035, TKT-036).
 
-  Verified by NBGCompiler.typeCheckWithTheory NBGCompiler.MK_Impredicative [].
+  Verified by ProofExpressions.typeCheckWithTheory ProofExpressions.MK_Impredicative [].
 **)
 
 structure NBGFunctionSpaces =
 struct
 
-  open NBGCompiler
+  open ProofExpressions
   open NBGTactics
   open NBGFunctions
   open NBGRelationalAlgebra
