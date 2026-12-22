@@ -14,7 +14,7 @@ metavariables allowed, no antiquotation. The export to Rocq: `base_rocq.ML.dev.m
 | `base_theorems.ML` | a few theorems | no |
 | `base_recorder.ML`, `base_rocq.ML`, `base_rules.v` | export of `base_theorems.ML` to the proof checker Rocq (`base_rocq.ML.dev.md`) | no |
 | `base_print.ML` | formulas as text | no, but a wrong display would mislead a reader |
-| `../site/BASE_html_generator.ML`, `../site/export_BASE.ML` | the BASE pages; layout shared with NBGT in `../site/minimal_system_pages.ML` | no |
+| `site/BASE_html_generator.ML`, `site/export_BASE.ML` | the BASE pages; layout shared with NBGT in `../shared/html/minimal_system_pages.ML` | no |
 
 Test: `python3 tests/test_base_kernel.py` (runs `tests/base_kernel.ML`). Papers:
 `docs/reference/syntaxes/base_syntax.tex`, `docs/reference/rules/base_rules.tex`, `docs/reference/models/base_model.tex`.
