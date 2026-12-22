@@ -59,6 +59,12 @@ struct
        ("union, pairing and infinity have kernel proofs",
           List.all accepted [EAxInfinity, ProofExpressionTactics.introAllVars [("a", ClassSort)] (EAxUnion a),
             ProofExpressionTactics.introAllVars [("a", ClassSort), ("b", ClassSort)] (EAxPairing (a, b))]),
+       ("the definition of Set has a kernel proof", accepted (ProofExpressionTactics.introAllVars [("a", ClassSort)] (EAxSetDef a))),
+       ("limitation of size and both forms of global choice have kernel proofs",
+          List.all accepted [ProofExpressionTactics.introAllVars [("a", ClassSort)] (EAxLimitationOfSize a),
+            ProofExpressionTactics.introAllVars [("a", ClassSort)] (EAxGlobalChoice ("x", TIn (FVar "x", a))),
+            ProofExpressionTactics.introAllVars [("a", ClassSort), ("b", ClassSort)]
+              (EAxGlobalChoiceExt ("x", TIn (FVar "x", a), TIn (FVar "x", b)))]),
        ("compr on a named class operation is refused", refused (under ("h", inUnion) asComprehension)),
        ("a named class operation is unfolded",
           accepted (under ("h", inUnion) (ProofExpressionTactics.elimMember (c, CBinUnion (a, b)) (EVar "h")))),

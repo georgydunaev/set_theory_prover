@@ -461,33 +461,37 @@ struct
               EPair (trInter, EPair (trichInter, transInter))
             end))))
 
-  (* 3.1 Ordinal Strict Trichotomy Theorem (Axiom instance under MK_Impredicative):
+  (* [WHY] The MKTD3 library proves these theorems about its predicate Ord (theories/ordinals.mktd3).
+     A proof expression cites a theorem by its name and statement; the translator to kernel terms
+     puts the library theorem there, and the MKTD3 kernel compares the statements. *)
+  fun libraryTheorem (name: string, statement: Type) : Expr =
+    (registerAxiom (name, statement); EAxiom (name, statement))
+
+  (* forall A:Class. Ord(A) <-> isOrdinal(A) *)
+  val ordIffOrdinal : Expr =
+    libraryTheorem ("thm_ordinal_iff_ordered_by_membership",
+      TPi ("A", ClassSort, TIff (TOrd (FVar "A"), isOrdinal (FVar "A"))))
+  fun ordFromOrdinal (a: Term) (h: Expr) : Expr = EApp (EIffElimR (ETApp (ordIffOrdinal, a)), h)
+  fun ordinalFromOrd (a: Term) (h: Expr) : Expr = EApp (EIffElimL (ETApp (ordIffOrdinal, a)), h)
+
+  (* 3.1 Ordinal Strict Trichotomy Theorem:
      forall alpha:Class. forall beta:Class.
        isOrdinal(alpha) -> isOrdinal(beta) -> (alpha in beta \/ (alpha = beta \/ beta in alpha))
   *)
-  val axOrdinalTrichotomyTy : Type =
-    TPi ("alpha", ClassSort,
-      TPi ("beta", ClassSort,
-        TArrow (
-          isOrdinal (FVar "alpha"),
-          TArrow (
-            isOrdinal (FVar "beta"),
-            TOr (
-              TIn (FVar "alpha", FVar "beta"),
-              TOr (
-                TEq (FVar "alpha", FVar "beta"),
-                TIn (FVar "beta", FVar "alpha")
-              )
-            )
-          )
-        )
-      )
-    )
-
-  val _ = registerAxiom ("pst_ordinal_trichotomy", axOrdinalTrichotomyTy)
-
   val proofOrdinalTrichotomy : Expr =
-    EAxiom ("pst_ordinal_trichotomy", axOrdinalTrichotomyTy)
+    let
+      val (a, b) = (FVar "alpha", FVar "beta")
+      val comparable = TOr (TIn (a, b), TOr (TEq (a, b), TIn (b, a)))
+      val trichotomy =
+        libraryTheorem ("thm_ordinal_classes_trichotomy",
+          TPi ("alpha", ClassSort, TPi ("beta", ClassSort,
+            TArrow (TOrd a, TArrow (TOrd b, comparable)))))
+    in
+      introAllVars [("alpha", ClassSort), ("beta", ClassSort)]
+        (ELam ("hA", isOrdinal a, ELam ("hB", isOrdinal b,
+          EApp (EApp (ETApp (ETApp (trichotomy, a), b),
+            ordFromOrdinal a (EVar "hA")), ordFromOrdinal b (EVar "hB")))))
+    end
 
   (* 2.5 Union of Set of Ordinals is an Ordinal:
      forall S:Class. Set(S) -> (forall x:Class. x in S -> isOrdinal(x)) -> isOrdinal(U S)
@@ -614,7 +618,7 @@ struct
   (* 3.1 Ordinal Strict Trichotomy Theorem:
      forall alpha:Class. forall beta:Class.
        isOrdinal(alpha) -> isOrdinal(beta) -> (alpha in beta \/ (alpha = beta \/ beta in alpha))
-     Note: Defined above as proofOrdinalTrichotomy via registered axiom pst_ordinal_trichotomy.
+     Defined above as proofOrdinalTrichotomy.
   *)
 
   (* 3.2 Morse-Kelley Class Ord is Transitive:
@@ -758,55 +762,27 @@ struct
               end))
         end))
 
-  (* 4.2 Transfinite Induction Schema on Ord:
-     forall P: Class -> Prop.
-       (forall alpha:Class. isOrdinal(alpha) -> (forall beta:Class. beta in alpha -> P(beta)) -> P(alpha)) ->
-         (forall alpha:Class. isOrdinal(alpha) -> P(alpha))
+  (* 4.2 Transfinite Induction on the ordinal classes:
+     forall P:Class.
+       (forall alpha:Class. isOrdinal(alpha) -> (forall beta:Class. beta in alpha -> beta in P) -> alpha in P) ->
+         (forall alpha:Class. isOrdinal(alpha) -> alpha in P)
   *)
-  val axTransfiniteInductionTy : Type =
-    TArrow (
-      TPi ("alpha", ClassSort,
-        TArrow (
-          isOrdinal (FVar "alpha"),
-          TArrow (
-            TPi ("beta", ClassSort,
-              TArrow (
-                TIn (FVar "beta", FVar "alpha"),
-                TIn (FVar "beta", FVar "P")
-              )),
-            TIn (FVar "alpha", FVar "P")
-          ))),
-      TPi ("alpha", ClassSort,
-        TArrow (isOrdinal (FVar "alpha"), TIn (FVar "alpha", FVar "P"))))
-
-  val _ = registerAxiom ("pst_transfinite_induction", axTransfiniteInductionTy)
-
   val proofTransfiniteInductionSchema : Expr =
-    EAxiom ("pst_transfinite_induction", axTransfiniteInductionTy)
-
-  (* 4.3 Transfinite Recursion Solution Uniqueness:
-     forall G:Class. forall F1:Class. forall F2:Class.
-       isTransfiniteRecSolution(G, F1) -> isTransfiniteRecSolution(G, F2) ->
-         forall alpha:Class. isOrdinal(alpha) ->
-           F1(alpha) = F2(alpha)
-  *)
-  val axTransfiniteRecUniquenessTy : Type =
-    TPi ("G", ClassSort,
-      TPi ("F1", ClassSort,
-        TPi ("F2", ClassSort,
-          TArrow (
-            isTransfiniteRecSolution (FVar "G", FVar "F1"),
-            TArrow (
-              isTransfiniteRecSolution (FVar "G", FVar "F2"),
-              TPi ("alpha", ClassSort,
-                TArrow (
-                  isOrdinal (FVar "alpha"),
-                  TEq (mkMapApply (FVar "F1", FVar "alpha"), mkMapApply (FVar "F2", FVar "alpha"))
-                )))))))
-
-  val _ = registerAxiom ("pst_transfinite_recursion", axTransfiniteRecUniquenessTy)
-
-  val proofTransfiniteRecUniqueness : Expr =
-    EAxiom ("pst_transfinite_recursion", axTransfiniteRecUniquenessTy)
+    let
+      val (a, p) = (FVar "alpha", FVar "P")
+      val below = TPi ("beta", ClassSort, TArrow (TIn (FVar "beta", a), TIn (FVar "beta", p)))
+      fun progressive ordinal = TPi ("alpha", ClassSort, TArrow (ordinal a, TArrow (below, TIn (a, p))))
+      val induction =
+        libraryTheorem ("thm_ordinal_classes_induction",
+          TPi ("P", ClassSort, TArrow (progressive TOrd,
+            TPi ("alpha", ClassSort, TArrow (TOrd a, TIn (a, p))))))
+      val progressiveOrd =
+        ETLam ("alpha", ClassSort, ELam ("hOrd", TOrd a, ELam ("hBelow", below,
+          EApp (EApp (ETApp (EVar "hStep", a), ordinalFromOrd a (EVar "hOrd")), EVar "hBelow"))))
+    in
+      ETLam ("P", ClassSort, ELam ("hStep", progressive isOrdinal,
+        ETLam ("alpha", ClassSort, ELam ("hA", isOrdinal a,
+          EApp (ETApp (EApp (ETApp (induction, p), progressiveOrd), a), ordFromOrdinal a (EVar "hA"))))))
+    end
 
 end;

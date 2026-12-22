@@ -27,7 +27,6 @@ struct
 
   (* Cross-check translator from ProofExpressions (Term / Type) to DependentSyntax.Term (#8092) *)
   val constantsContext : DependentTypeChecker.Context =
-    ("Eps", DependentSyntax.Pi ("_", DependentSyntax.Pi ("_", DependentSyntax.TClass, DependentSyntax.TProp), DependentSyntax.TClass)) ::
     ("Iota", DependentSyntax.Pi ("_", DependentSyntax.Pi ("_", DependentSyntax.TClass, DependentSyntax.TProp), DependentSyntax.TClass)) ::
     VerifiedTheorems.globalTheoremContext
   (* the library theorems that an elaborated proof cites *)
@@ -36,7 +35,9 @@ struct
                         SOME r => (n, #statement r)
                       | NONE => raise Fail ("proof_expression_to_kernel: no library theorem " ^ n))
       ["thm_emptyset_is_set", "thm_dunaev_pr1_derived", "thm_dunaev_pr2_derived",
-       "thm_dunaev_pair_set", "thm_dunaev_pair_swap_set", "thm_omega_ind"]
+       "thm_dunaev_pair_set", "thm_dunaev_pair_swap_set", "thm_omega_ind",
+       "thm_ordinal_iff_ordered_by_membership", "thm_ordinal_classes_trichotomy", "thm_ordinal_classes_induction",
+       "thm_limitation_of_size", "thm_universal_class_hereditary", "thm_universal_class_tight"]
 
   val crossCheckContext : DependentTypeChecker.Context = citedTheorems @ constantsContext
 
@@ -65,7 +66,8 @@ struct
       | ProofExpressions.CKappa (x, body) =>
           App (Const "Kappa", Lam (x, TClass, translateNBGTypeToDependent ((x, TClass) :: []) body))
       | ProofExpressions.CEps (x, body) =>
-          App (Const "Eps", Lam (x, TClass, translateNBGTypeToDependent ((x, TClass) :: []) body))
+          (* eps x. phi is the global choice of MKTD3 on the class {x | phi} *)
+          App (Const "choice", App (Const "Kappa", Lam (x, TClass, translateNBGTypeToDependent ((x, TClass) :: []) body)))
       | ProofExpressions.CIota (x, body) =>
           App (Const "Iota", Lam (x, TClass, translateNBGTypeToDependent ((x, TClass) :: []) body))
       | ProofExpressions.CEmpty => Const "EmptySet"
@@ -363,6 +365,18 @@ struct
           Lam ("nonempty", Exists "x" TClass nonemptyBody,
             App (App (Const "pst_dneg_elim", goal), Lam ("noMin", neg goal, contradiction))))
       end
+    (* an equivalence whose sides are the same by definition *)
+    fun holdsByDefinition (equivalence: N.Type) : Term =
+      let
+        val (l, r) = case equivalence of
+            N.TIff (a, b) => (trTy a, trTy b)
+          | N.TProd (N.TArrow (a, b), _) => (trTy a, trTy b)
+          | _ => raise Elab ("no equivalence: " ^ N.typeToString equivalence)
+        val h = freshFor "_h" [l, r]
+        fun direction (from, to) = Lam (h, from, Let ("_same", to, Var h, Var "_same"))
+      in
+        Pair (direction (l, r), direction (r, l))
+      end
     val orInl = orIntro true
     val orInr = orIntro false
   in
@@ -402,7 +416,9 @@ struct
             (case List.find (fn (name, _) => name = n) (VerifiedTheorems.derivedEqualityProofs @ postulateProofs) of
                SOME (_, proof) => proof
              | NONE =>
-                 if List.exists (fn (name, _) => name = n) crossCheckContext then Const n
+                 if List.exists (fn (name, _) => name = n) crossCheckContext
+                 (* stated as the proof expression states it: its shape decides the next rule *)
+                 then Let ("_cited", trTy (tyOf e), Const n, Var "_cited")
                  else raise Elab ("the postulate " ^ n ^ " is no axiom or theorem of the MKTD3 library"))
         | N.EUnit => Lam ("P", TProp, Lam ("h", Var "P", Var "h"))
         | N.ELam (h, ty, b) => Lam (h, trTy ty, elab lvl sctx ((h, ty) :: ctx) b)
@@ -434,6 +450,7 @@ struct
             in
               App (App (Const "pst_dneg_elim", orT), inner)
             end
+        (* [WHY] No catch-all clause: the compiler then names a proof expression without a rule. *)
         | N.EIffIntro (a, b) => Pair (el a, el b)
         | N.EIffElimL a => Fst (asShape (tyOf a) (el a))
         | N.EIffElimR a => Snd (asShape (tyOf a) (el a))
@@ -455,6 +472,7 @@ struct
                   exIntro (x, TClass, conj (VerifiedTheorems.IsSet (Var x)) bodyD)
                     (trTm w) (Pair (setProof sctx ctx w, el p))
             end
+        | N.EPack _ => raise Elab "a pack whose type is no existential"
         | N.EUnpack (e1, w, h, e2) =>
             (case tyOf e1 of
                N.TSigma (x, s, body) =>
@@ -491,18 +509,8 @@ struct
         (* Preserve the target type so projections and applications can see its head. *)
         | N.EUnfold (a, target) => Let ("_unfold", trTy target, el a, Var "_unfold")
         | N.EFold (a, target) => Let ("_fold", trTy target, el a, Var "_fold")
-        | N.EAxCompr (x, phi, z) =>
-            (case tyOf e of
-               N.TProd (N.TArrow (lhs, rhs), _) =>
-                 let
-                   val l = trTy lhs
-                   val r = trTy rhs
-                   val h = freshFor "_h" [l, r]
-                 in
-                   Pair (Lam (h, l, Let ("_r", r, Var h, Var "_r")),
-                         Lam (h, r, Let ("_r", l, Var h, Var "_r")))
-                 end
-             | _ => raise Elab "comprehension")
+        | N.EAxCompr _ => holdsByDefinition (tyOf e)
+        | N.EAxSetDef _ => holdsByDefinition (tyOf e)
         | N.EAxHeredity (x, y) =>
             let val h = freshFor "_h" [trTm x, trTm y] in
               Lam (h, trTy (N.TIn (x, y)), heredity x y (Var h))
@@ -529,9 +537,42 @@ struct
               Lam ("_sets", trTy (N.TProd (N.TSet a, N.TSet b)),
                 Pair (App (App (App (Const "axm_pair_set", trTm a), trTm b), Var "_sets"), members))
             end
+        | N.EAxLimitationOfSize a =>
+            Let ("_cited", trTy (tyOf e), App (Const "thm_limitation_of_size", trTm a), Var "_cited")
+        | N.EAxGlobalChoice (x, phi) =>
+            (* axm_global_choice for the class {x | phi}; both statements unfold to its formulas *)
+            (case tyOf e of
+               N.TArrow (nonempty, chosen) =>
+                 let val h = freshFor "_h" [trTy nonempty, trTy chosen] in
+                   Lam (h, trTy nonempty, Let ("_chosen", trTy chosen,
+                     App (App (Const "axm_global_choice", trTm (N.CKappa (x, phi))), Var h), Var "_chosen"))
+                 end
+             | _ => raise Elab "global choice")
+        | N.EAxGlobalChoiceExt (x, phi, psi) =>
+            (* {x | phi} = {x | psi} by extensionality; choice of equal classes is equal *)
+            let
+              val (left, right) = (trTm (N.CKappa (x, phi)), trTm (N.CKappa (x, psi)))
+              val agree = trTy (N.TPi (x, N.SetSort, N.TIff (phi, psi)))
+              val used = [left, right, agree]
+              val (h, z, m, w) = (freshFor "_h" used, freshFor "_z" used, freshFor "_m" used, freshFor "_w" used)
+              fun chosen c = App (Const "choice", c)
+              fun holds formula = DependentEval.subst x (Var z) (trTy formula)
+              fun carried (from, to) (source, target) side =
+                Lam (m, VerifiedTheorems.In (Var z) source,
+                  Let ("_both", conj (VerifiedTheorems.IsSet (Var z)) (holds from), Var m,
+                    Let ("_moved", VerifiedTheorems.In (Var z) target,
+                      Pair (Fst (Var "_both"),
+                        App (side (App (App (Var h, Var z), Fst (Var "_both"))), Snd (Var "_both"))), Var "_moved")))
+              val sameMembers = Lam (z, TClass, Pair (carried (phi, psi) (left, right) Fst, carried (psi, phi) (right, left) Snd))
+              val sameClass = App (App (App (Const "axm_extensionality", left), right), sameMembers)
+            in
+              Lam (h, agree,
+                App (App (App (App (App (VerifiedTheorems.equalityProof "pst_eq_subst",
+                  Lam (w, TClass, VerifiedTheorems.Eq (chosen left) (chosen (Var w)))), left), right), sameClass),
+                  Refl (chosen left)))
+            end
         | N.EAxDOPairProj (a, b) =>
             Pair (App (App (Const "thm_dunaev_pr1_derived", trTm a), trTm b), App (App (Const "thm_dunaev_pr2_derived", trTm a), trTm b))
-        | _ => raise Elab ("no elaboration rule for " ^ N.exprToString e)
       end
   end
 

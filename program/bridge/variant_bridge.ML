@@ -2524,16 +2524,17 @@ struct
       EFold (hInKappa, TIn (COmega, CUniv))
     end
 
-  val _ = registerAxiom ("pst_univ_hereditary", THereditary CUniv)
-  val _ = registerAxiom ("pst_univ_tight", TTight CUniv)
+  (* theorems of the MKTD3 library (theories/limitation_of_size.mktd3) *)
+  val _ = registerAxiom ("thm_universal_class_hereditary", THereditary CUniv)
+  val _ = registerAxiom ("thm_universal_class_tight", TTight CUniv)
 
   (* Theorem (thm_universal_class_is_class_universe): (V class-universe) *)
   val proofUniversalClassIsClassUniverse : Expr =
     let
       val closure = EPair (proofUnivIsTransitive,
-                    EPair (EAxiom ("pst_univ_hereditary", THereditary CUniv),
+                    EPair (EAxiom ("thm_universal_class_hereditary", THereditary CUniv),
                     EPair (proofUnivIsPowerful,
-                    EPair (proofUnivIsPairful, EAxiom ("pst_univ_tight", TTight CUniv)))))
+                    EPair (proofUnivIsPairful, EAxiom ("thm_universal_class_tight", TTight CUniv)))))
     in EFold (EPair (proofOmegaInUniv, EFold (closure, TClassPreuniverse CUniv)), TClassUniverse CUniv) end
 
   (* Translate an opaque PKernelDef_prf certificate into a MKTD1 7-Part Anatomy *)

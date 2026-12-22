@@ -126,10 +126,9 @@ term theorem thm_collapse_is_ordinal :
                        (transport Class (fn (w : Class) => (Trans w)) (collapse I y) B (eq_sym B (collapse I y) (snd (snd hy)))
                          (thm_collapse_transitive I y (on_below x y ox (fst (snd hy))))))))))))));
 
-term theorem thm_collapse_injective :
-  (Pi (I x y z : Class) (_ : (In x On)) (_ : (Subset I x)) (_ : (In y I)) (_ : (In z I)) (_ : (Id Class (collapse I y) (collapse I z))) -> (Id Class y z))
-  := (fn (I x y z : Class) (ox : (In x On)) (s : (Subset I x)) (hy : (In y I)) (hz : (In z I)) (e : (Id Class (collapse I y) (collapse I z))) =>
-       ((fn (oy : (In y On)) (oz : (In z On)) =>
+term theorem thm_collapse_separates :
+  (Pi (I y z : Class) (_ : (In y On)) (_ : (In z On)) (_ : (In y I)) (_ : (In z I)) (_ : (Id Class (collapse I y) (collapse I z))) -> (Id Class y z))
+  := (fn (I y z : Class) (oy : (In y On)) (oz : (In z On)) (hy : (In y I)) (hz : (In z I)) (e : (Id Class (collapse I y) (collapse I z))) =>
           (or_elim (In y z) (Or (Id Class y z) (In z y)) (thm_ordinal_trichotomy y z oy oz) (Id Class y z)
             (fn (l : (In y z)) =>
               (false_elim (Id Class y z)
@@ -140,8 +139,12 @@ term theorem thm_collapse_injective :
                 (fn (g : (In z y)) =>
                   (false_elim (Id Class y z)
                     (thm_no_class_in_itself (collapse I z)
-                      (in_equal (collapse I z) (collapse I y) (collapse I z) (thm_collapse_monotone I y z oy hz g) e))))))))
-         (on_below x y ox (ms_restrict I x y s hy)) (on_below x z ox (ms_restrict I x z s hz))));
+                      (in_equal (collapse I z) (collapse I y) (collapse I z) (thm_collapse_monotone I y z oy hz g) e))))))));
+
+term theorem thm_collapse_injective :
+  (Pi (I x y z : Class) (_ : (In x On)) (_ : (Subset I x)) (_ : (In y I)) (_ : (In z I)) (_ : (Id Class (collapse I y) (collapse I z))) -> (Id Class y z))
+  := (fn (I x y z : Class) (ox : (In x On)) (s : (Subset I x)) (hy : (In y I)) (hz : (In z I)) (e : (Id Class (collapse I y) (collapse I z))) =>
+       (thm_collapse_separates I y z (on_below x y ox (ms_restrict I x y s hy)) (on_below x z ox (ms_restrict I x z s hz)) hy hz e));
 
 # The order type of a class I of ordinals below x: an ordinal with as many members as I.
 term theorem thm_order_type :
@@ -162,38 +165,41 @@ term theorem thm_order_type :
 # The image of K under f.
 abbrevTerm value_image (f K : Class) : Class := (Kappa (fn (z : Class) => (Exists Class (fn (x : Class) => (And (In x K) (Id Class z (ValOf f x)))))));
 
+# An injective f makes K and its image equally large.
+term theorem thm_value_image_same_size :
+  (Pi (f K B : Class) (_ : (injects f K B)) -> (And (Subset (value_image f K) B) (And (CardLessEq K (value_image f K)) (CardLessEq (value_image f K) K))))
+  := (fn (f K B : Class) (hf : (injects f K B)) =>
+       ((typed (Subset (value_image f K) B)
+           (fn (z : Class) (hz : (In z (value_image f K))) =>
+             ((snd hz) (In z B)
+               (fn (x : Class) (hx : (And (In x K) (Id Class z (ValOf f x)))) =>
+                 (ms_member_from_eq (ValOf f x) B z (snd hx) ((fst hf) x (fst hx))))))),
+         ((thm_card_less_eq_by_operation K (value_image f K) (fn (x : Class) => (ValOf f x))
+             (fn (x : Class) (hx : (In x K)) =>
+               (typed (In (ValOf f x) (value_image f K))
+                 ((thm_member_is_set (ValOf f x) B ((fst hf) x hx)),
+                   (ex_intro Class (fn (y : Class) => (And (In y K) (Id Class (ValOf f x) (ValOf f y)))) x (hx, (refl (ValOf f x)))))))
+             (snd hf)),
+           (thm_covered_class_card_less_eq (value_image f K) K (fn (x z : Class) => (Id Class z (ValOf f x)))
+             (fn (z : Class) (hz : (In z (value_image f K))) => (snd hz))
+             (fn (x : Class) =>
+               (typed (AtMostOne (fn (z : Class) => (Id Class z (ValOf f x))))
+                 (fn (z u : Class) (p : (Id Class z (ValOf f x))) (q : (Id Class u (ValOf f x))) => (eq_trans z (ValOf f x) u p (eq_sym u (ValOf f x) q)))))))));
+
 term theorem thm_cardinality_card_less_eq_set :
   (Pi (K : Class) (_ : (Set K)) -> (CardLessEq (CardOf K) K))
   := (fn (K : Class) (hs : (Set K)) =>
        (thm_card_less_eq_gives_operation K (CardOf K) (snd (thm_set_card_less_eq_own_cardinality K hs)) (CardLessEq (CardOf K) K)
          (fn (f : Class) (hf : (injects f K (CardOf K))) =>
-           ((fn (oc : (In (CardOf K) On)) (s : (Subset (value_image f K) (CardOf K))) =>
-              ((fn (oi : (In (collapse (value_image f K) (CardOf K)) On)) =>
+           ((fn (oc : (In (CardOf K) On)) (im : (And (Subset (value_image f K) (CardOf K)) (And (CardLessEq K (value_image f K)) (CardLessEq (value_image f K) K)))) =>
+              ((fn (ot : (And (CardLessEq (value_image f K) (collapse (value_image f K) (CardOf K))) (CardLessEq (collapse (value_image f K) (CardOf K)) (value_image f K)))) =>
                  (thm_card_less_eq_transitive (CardOf K) (collapse (value_image f K) (CardOf K)) K
                    (thm_subclass_implies_card_less_eq (CardOf K) (collapse (value_image f K) (CardOf K))
-                     (thm_cardinality_below_ordinal_bound K (collapse (value_image f K) (CardOf K)) oi
-                       (thm_card_less_eq_transitive K (value_image f K) (collapse (value_image f K) (CardOf K))
-                         (thm_card_less_eq_by_operation K (value_image f K) (fn (x : Class) => (ValOf f x))
-                           (fn (x : Class) (hx : (In x K)) =>
-                             (typed (In (ValOf f x) (value_image f K))
-                               ((thm_member_is_set (ValOf f x) (CardOf K) ((fst hf) x hx)),
-                                 (ex_intro Class (fn (y : Class) => (And (In y K) (Id Class (ValOf f x) (ValOf f y)))) x (hx, (refl (ValOf f x)))))))
-                           (snd hf))
-                         (fst (thm_order_type (value_image f K) (CardOf K) oc s)))))
-                   (thm_card_less_eq_transitive (collapse (value_image f K) (CardOf K)) (value_image f K) K
-                     (snd (thm_order_type (value_image f K) (CardOf K) oc s))
-                     (thm_covered_class_card_less_eq (value_image f K) K (fn (x z : Class) => (Id Class z (ValOf f x)))
-                       (fn (z : Class) (hz : (In z (value_image f K))) => (snd hz))
-                       (fn (x : Class) =>
-                         (typed (AtMostOne (fn (z : Class) => (Id Class z (ValOf f x))))
-                           (fn (z u : Class) (p : (Id Class z (ValOf f x))) (q : (Id Class u (ValOf f x))) => (eq_trans z (ValOf f x) u p (eq_sym u (ValOf f x) q)))))))))
-                (thm_collapse_is_ordinal (value_image f K) (CardOf K) oc)))
-             (fst (thm_set_card_less_eq_own_cardinality K hs))
-             (typed (Subset (value_image f K) (CardOf K))
-               (fn (z : Class) (hz : (In z (value_image f K))) =>
-                 ((snd hz) (In z (CardOf K))
-                   (fn (x : Class) (hx : (And (In x K) (Id Class z (ValOf f x)))) =>
-                     (ms_member_from_eq (ValOf f x) (CardOf K) z (snd hx) ((fst hf) x (fst hx)))))))))));
+                     (thm_cardinality_below_ordinal_bound K (collapse (value_image f K) (CardOf K)) (thm_collapse_is_ordinal (value_image f K) (CardOf K) oc)
+                       (thm_card_less_eq_transitive K (value_image f K) (collapse (value_image f K) (CardOf K)) (fst (snd im)) (fst ot))))
+                   (thm_card_less_eq_transitive (collapse (value_image f K) (CardOf K)) (value_image f K) K (snd ot) (snd (snd im)))))
+                (thm_order_type (value_image f K) (CardOf K) oc (fst im))))
+             (fst (thm_set_card_less_eq_own_cardinality K hs)) (thm_value_image_same_size f K (CardOf K) hf)))));
 
 term theorem thm_same_cardinality_card_less_eq :
   (Pi (A B : Class) (_ : (Set A)) (_ : (Set B)) (_ : (Subset (CardOf A) (CardOf B))) -> (CardLessEq A B))

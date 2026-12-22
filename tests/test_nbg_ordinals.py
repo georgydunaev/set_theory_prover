@@ -62,7 +62,6 @@ class TestNBGOrdinals(unittest.TestCase):
         (* TKT-046 Transfinite Induction Schema and Recursion on Ord *)
         val _ = typeCheckWithTheory MK_Impredicative [] proofOrdinalCases;
         val _ = typeCheckWithTheory MK_Impredicative [] proofTransfiniteInductionSchema;
-        val _ = typeCheckWithTheory MK_Impredicative [] proofTransfiniteRecUniqueness;
 
         (* Term builder and predicate sanity *)
         val tr = isTransitive (FVar "alpha");
@@ -105,23 +104,10 @@ class TestNBGOrdinals(unittest.TestCase):
             "NBGOrdinals.proofBuraliFortiProperClass",
             "NBGOrdinals.proofOrdinalCases",
             "NBGOrdinals.proofTransfiniteInductionSchema",
-            "NBGOrdinals.proofTransfiniteRecUniqueness",
         ])
-        rejected = {
-            "NBGOrdinals.proofOrdinalUnionSetIsOrdinal": "the postulate pst_ordinal_trichotomy",
-            "NBGOrdinals.proofOrdinalTrichotomy": "the postulate pst_ordinal_trichotomy",
-            "NBGOrdinals.proofOrdClassInWellOrdered": "the postulate pst_ordinal_trichotomy",
-            "NBGOrdinals.proofBuraliFortiNotSet": "the postulate pst_ordinal_trichotomy",
-            "NBGOrdinals.proofBuraliFortiProperClass": "the postulate pst_ordinal_trichotomy",
-            "NBGOrdinals.proofTransfiniteInductionSchema": "the postulate pst_transfinite_induction",
-            "NBGOrdinals.proofTransfiniteRecUniqueness": "the postulate pst_transfinite_recursion",
-        }
         for proof, verdict in verdicts.items():
             with self.subTest(proof=proof):
-                if proof in rejected:
-                    self.assertIn(rejected[proof], verdict or "accepted")
-                else:
-                    self.assertIsNone(verdict)
+                self.assertIsNone(verdict)
 
 
 if __name__ == "__main__":
