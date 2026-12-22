@@ -49,6 +49,8 @@ reads a line; the theory file needs no input and output. `examples/obt/hello.obt
   application of a `fn` compute.
 - An argument is computed when a rule looks at its form, and once: [WHY] the checker rewrites the
   outermost symbol first, and an argument that a rule never looks at may not end.
+- An argument that is a value as it stands (`ObtExtract.isForm`: a number, a string literal, a symbol that no
+  function computes, with its arguments) is written with `now`, not `delay`: there is nothing to compute.
 
 ## Refused, with an error that names the reason
 
@@ -95,5 +97,9 @@ reads a line; the theory file needs no input and output. `examples/obt/hello.obt
   string may be typed, or not end. Two strings found equal are kept as `S`.
   `tests/test_obt_extract.py` compares `ord8`, `chr8` and `eqString` with functions that are not
   recognized.
+- `fromCodes` (the string of a list of codes) and `charString` (that of one code) give an `S` if the codes are
+  computed already, to the end of the list (`ObtRuntime.knownString`), and compute by their rules otherwise.
+  [WHY] As a list of bytes a name takes many cells for every character, and the checker keeps the names of the
+  whole file. Computing the codes for this would wait for a list that is typed, or that does not end.
 
 Nothing is proved about the translation; the evidence is the test above.

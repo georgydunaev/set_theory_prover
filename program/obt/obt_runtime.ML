@@ -103,6 +103,21 @@ struct
                | NONE => NONE end
       | _ => NONE
 
+  (* [WHY] The string of a list of codes that is computed already, to its end: as a list of bytes a name takes
+     many cells for every character, and a program may keep it as long as it runs. Nothing is computed here,
+     since the list may be typed, or not end: NONE, and the rules leave it for later. *)
+  fun knownString (codes : Th) : string option =
+    let
+      fun go (l : Th, seen) =
+        case !l of
+            Done (C ("nil", [_])) => SOME (String.implode (List.rev seen))
+          | Done (C ("cons", [_, n, rest])) =>
+              (case !n of
+                   Done (N k) => if k < 256 then go (rest, Char.chr (IntInf.toInt k) :: seen) else NONE
+                 | _ => NONE)
+          | _ => NONE
+    in go (codes, []) end
+
   (* what is left of a string: from a number on, or the list of its bytes *)
   datatype Rest = At of string * int | Cells of Th
   exception Other
@@ -135,7 +150,8 @@ struct
     end
 
   (* [WHY] The functions whose rules are those of equality, order, subtraction (0 below 0),
-     addition and multiplication of numbers, of the code of a byte, the byte of a code and the equality of strings
+     addition and multiplication of numbers, of the code of a byte, the byte of a code, the equality of strings
+     and the string of given codes
      (obt_extract.ML recognizes them) compute here on machine values; their rules would take a step
      for every succ and every bit. NONE: an argument has another form, and the rules apply. *)
   fun native (kind : string) (args : Th list) : V option =
@@ -156,6 +172,11 @@ struct
             (case number a of
                  SOME k => if k < 256 then SOME (B (IntInf.toInt k)) else NONE
                | NONE => NONE)
+        | ("fromCodes", [l]) => Option.map S (knownString l)
+        | ("charString", [n]) =>
+            (case !n of
+                 Done (N k) => if k < 256 then SOME (S (String.str (Char.chr (IntInf.toInt k)))) else NONE
+               | _ => NONE)
         | ("times", [a, b]) =>
             (* [WHY] 0 times b is 0 by a rule that does not look at b, which may not end or may be typed. *)
             (case number a of

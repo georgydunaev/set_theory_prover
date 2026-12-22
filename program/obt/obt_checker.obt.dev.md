@@ -51,8 +51,8 @@ They read one text and open no file, so a file with `use` lines is checked by `.
 - The words and messages of the reader are abbreviations (`abbrevTerm tColon ...`) with the text in
   a comment, so that the rules can be read.
 - `eqNat`, `lt`, `minus`, `plus`, `andb`, `ite`, `bitValue`, `shiftIn`, `ord8`, `bitOf`, `below`, `chr8`,
-  `eqBytes` and `eqName` have exactly the rules that `obt_extract.ML` recognizes, so the extracted
-  program computes numbers, bytes and the equality of names on machine values (`obt_extract.ML.dev.md`).
+  `eqBytes`, `eqName`, `codesBytes`, `fromCodes` and `charString` have exactly the rules that `obt_extract.ML` recognizes, so the extracted
+  program computes numbers, bytes, the equality of names and the string of a word on machine values (`obt_extract.ML.dev.md`).
 - The checks pass on: every function that may fail or count steps takes the state `s` (the
   counter of new names, the steps and the memory, the references of `obt_checker.ML`), a function `k` for its
   value and the state after it, and a function `h` for an error (`obtError`, `unsolved`) and the

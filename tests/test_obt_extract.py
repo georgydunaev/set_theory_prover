@@ -296,6 +296,44 @@ class TestObtExtract(unittest.TestCase):
         self.assertEqual([ours for label, ours, _ in values if label == "eq"].count("true"), 4 * 7)
 
 
+    def test_the_string_of_computed_codes_is_a_machine_string(self):
+        """fromCodes and charString of obt_checker.obt give a string at once if the codes are computed; codes that are
+        not are left for later, so a list that does not end is no obstacle; a code above 255 goes by the rules."""
+        with open(os.path.join(OBT_DIR, "obt_checker.obt"), encoding="utf-8") as f:
+            source = f.read()
+        text = source[:source.index("Const isIn ")] + """
+        Const from (n : Nat) |- (from n) : (List Nat) ;
+          Computation (n : Nat) |- (from n) =COMP= (cons Nat n (from n)) : (List Nat) ;
+        End ;
+        Const firstByte (s : String) |- (firstByte s) : (Option UChar8) ;
+          Computation
+            (firstByte (implode (nil UChar8))) =COMP= (none UChar8) : (Option UChar8) ;
+            (u : UChar8) (l : (List UChar8)) |- (firstByte (implode (cons UChar8 u l))) =COMP= (some UChar8 u) : (Option UChar8) ;
+        End ;
+        abbrevTerm word : String := (fromCodes (cons Nat 97 (cons Nat 255 (nil Nat)))) ;
+        abbrevTerm empty : String := (fromCodes (nil Nat)) ;
+        abbrevTerm one : String := (charString 98) ;
+        abbrevTerm later : String := (fromCodes (cons Nat (plus 90 7) (nil Nat))) ;
+        abbrevTerm large : String := (fromCodes (cons Nat 300 (nil Nat))) ;
+        abbrevTerm endless : (Option UChar8) := (firstByte (fromCodes (from 97))) ;
+        abbrevTerm equal : Bool := (eqName (fromCodes (cons Nat (plus 90 7) (nil Nat))) "a") ;
+        """
+        names = ["word", "empty", "one", "later", "large", "endless", "equal"]
+        out = run_sml(f"""
+        val text = {sml(text).replace(chr(10), chr(92) + "n")};
+        val _ = print ("REJECTED=" ^ Int.toString (length (List.filter (isSome o #problem) (ObtChecker.checkBlocks (ObtChecker.read text)))) ^ "\\n");
+        val _ = extract text (List.map (fn n => (n, ObtChecker.Sym (n, []))) {str(names).replace("'", '"')});
+        fun form (ObtRuntime.S _) = "S" | form (ObtRuntime.C ("implode", _)) = "list" | form v = ObtRuntime.show v;
+        val _ = List.app (fn (l, v) => print ("VALUE " ^ l ^ " = " ^ form (v ()) ^ "\\n")) P.values;
+        val _ = print ("SAME=" ^ Bool.toString (ObtRuntime.same (ObtRuntime.now (#2 (List.nth (P.values, 0)) ()), ObtRuntime.now (ObtRuntime.S "a\\255"))) ^ "\\n");
+        """)
+        self.assertIn("REJECTED=0", out, out[-3000:])
+        a = "(some UChar8 (uchar8 b0 b1 b1 b0 b0 b0 b0 b1))"
+        self.assertEqual([l[6:] for l in out.splitlines() if l.startswith("VALUE ")],
+                         ["word = S", "empty = S", "one = S", "later = list", "large = list", "endless = " + a, "equal = true"], out[-3000:])
+        self.assertIn("SAME=true", out, out[-3000:])
+
+
 def sml(s: str) -> str:
     return '"' + s.replace("\\", "\\\\").replace('"', '\\"') + '"'
 

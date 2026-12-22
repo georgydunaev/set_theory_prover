@@ -94,6 +94,14 @@ struct
   (* the word that makes the Th of an argument computed later (ObtRuntime) *)
   fun laterWord Given = "once" | laterWord _ = "delay"
 
+  (* t is a value as it stands: a number, a string literal, or a symbol that no function computes with its
+     arguments. (succ u) computes u, unless it is a number (ObtRuntime.succ). *)
+  fun isForm (uses : string -> Use list option) (t : Tm) : bool =
+    case t of
+        Sym (f, args) => not (isSome (uses f))
+                         andalso (case (f, args) of ("succ", [([], _)]) => isSome (numeral t) | _ => true)
+      | _ => false
+
   (* the SML expression of type V for a term; `uses s`: what the function that computes s does with its
      arguments, NONE if no function computes s *)
   fun expr (uses : string -> Use list option) (t : Tm) : string =
@@ -114,13 +122,15 @@ struct
                       SOME s => "S " ^ quoteBytes s
                     | NONE => "C (" ^ quote f ^ ", " ^ list (arguments uses ([], args)) ^ ")"))
 
-  (* the SML expression of type Th: computed when it is looked at; `later` is delay or once *)
+  (* the SML expression of type Th: computed when it is looked at; `later` is delay or once.
+     [WHY] A term that is a value is written with `now`: nothing is computed, and a list whose cells are all
+     made is known to its end, so that ObtRuntime.knownString finds the string of it. *)
   and thunk uses (later : string) (t : Tm) : string =
     case t of
         Var x => varName x
       | Meta (m, []) => metaName m
       | Par (m, []) => metaName m
-      | _ => later ^ " (fn () => " ^ expr uses t ^ ")"
+      | _ => if isForm uses t then "now (" ^ expr uses t ^ ")" else later ^ " (fn () => " ^ expr uses t ^ ")"
 
   and arguments _ (_, []) = []
     | arguments uses ([], a :: args) = argument uses "delay" a :: arguments uses ([], args)
@@ -224,10 +234,14 @@ struct
                    ^ "(f (nil UChar8) (nil UChar8)) =COMP= true : A ;\n"
                    ^ "(u : UChar8) (l : (List UChar8)) |- (f (nil UChar8) (cons UChar8 u l)) =COMP= false : A ;\n"
                    ^ "(u : UChar8) (l : (List UChar8)) |- (f (cons UChar8 u l) (nil UChar8)) =COMP= false : A ;"),
-       ("eqString", "(l : (List UChar8)) (m : (List UChar8)) |- (f (implode l) (implode m)) =COMP= ('eqBytes l m) : A ;")]
+       ("eqString", "(l : (List UChar8)) (m : (List UChar8)) |- (f (implode l) (implode m)) =COMP= ('eqBytes l m) : A ;"),
+       ("codesBytes", "(f (nil Nat)) =COMP= (nil UChar8) : A ;\n"
+                      ^ "(n : Nat) (l : (List Nat)) |- (f (cons Nat n l)) =COMP= (cons UChar8 ('chr8 n) (f l)) : A ;"),
+       ("fromCodes", "(l : (List Nat)) |- (f l) =COMP= (implode ('codesBytes l)) : A ;"),
+       ("charString", "(n : Nat) |- (f n) =COMP= (implode (cons UChar8 ('chr8 n) (nil UChar8))) : A ;")]
 
   (* the patterns that ObtRuntime.native computes; the others are only part of them *)
-  val nativeKinds = ["eq", "lt", "minus", "plus", "times", "ord8", "chr8", "eqString"]
+  val nativeKinds = ["eq", "lt", "minus", "plus", "times", "ord8", "chr8", "eqString", "fromCodes", "charString"]
 
   (* [WHY] The symbols that ObtRuntime.native takes for introduction forms. If the file gives one of them
      computation rules, such as (succ (succ (succ n))) = n, a number is not the value by the rules. *)
