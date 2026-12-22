@@ -78,4 +78,4 @@ datatype SurfaceSyntax =
 1. **Step 1.1**: Create `/botworkspace/set_theory_prover/program/mktd1/site/symbol_ontology_registry.ML` defining `SymbolSpec` and the 5 pure projection functions.
 2. **Step 1.2**: Migrate the 95 entries in [symbol_pages.ML](file:///botworkspace/set_theory_prover/program/mktd1/site/symbol_pages.ML) so `symbol_page_kernel_metadata`, `symbol_formation_rule_info`, and `personal_symbol_pages` read their structural fields from `SymbolSpec` instead of maintaining 3 separate `case slug of` tables.
 3. **Step 1.3**: Add a build-time invariant check `verify_symbol_ontology_consistency ()` in `symbol_pages.ML` that verifies every symbol page's signature, arity, binder status, and formation rule premises/conclusion are mutually consistent.
-4. **Step 1.4**: Run `bash tools/export_site.sh` and `python3 tools/kernel_integrity_gate.py`, then commit atomically.
+4. **Step 1.4**: Run `bash tools/export_site.sh`, then commit atomically.

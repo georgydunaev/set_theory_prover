@@ -9,10 +9,10 @@
   - Side conditions (`Truth.Expression.isFree`, `Truth.Expression.isFreeFor`, `SideCondNFV`, `TpIFV`, `TpCtxIFV`) are executable boolean functions in SML'97 compatible with both Poly/ML and CakeML.
 
 ## Mandatory Pre-Implementation SML Design Checklist (Anti-Sloppiness Gate)
-Before writing or modifying any SML datatype, function signature, or test in `program/` or `ai_playground/`, verify all 5 invariants below:
+Before writing or modifying any SML datatype, function signature, or test in `program/`, verify all 5 invariants below:
 1. **Polymorphic `'Type` Constructors (Never Hardcode Specific Types into Constructor Names)**:
-   - Follow `('Col, 'Huge_Col_EXPRESSION) Constructors`, `'Type signa`, and `('VALUE, 'Type) struc` in `typetheory.ML`, and `'Type SymbolRole` in `ai_playground/symbol_ontology.ML`.
-   - Never create separate hardcoded constructors per type (`VarSort_Class | VarSort_Formula`, `Essence_ClassConstant | Essence_LogicalConnective`, `Qual_Fm | Qual_Ctx`). Parameterize constructors by `'Type` and use code/instance generation (`instantiate_family_for_used_types` / `generate_sml_code_for_used_types`) for the types actually in use.
+   - Follow `('Col, 'Huge_Col_EXPRESSION) Constructors`, `'Type signa` and `('VALUE, 'Type) struc` in `typetheory.ML`.
+   - Never create separate hardcoded constructors per type (`VarSort_Class | VarSort_Formula`, `Essence_ClassConstant | Essence_LogicalConnective`, `Qual_Fm | Qual_Ctx`). Parameterize constructors by `'Type`.
 2. **A Binder of a Variable Is Not an Occurrence (`VarStatus` vs `IsBinder`, Fact 3)**:
    - Keep variable occurrences (`BoundVarOccurrence | FreeVarOccurrence`) strictly separate from a variable binder at a binding site (`VarPos_Binder`). A binder is not an occurrence; it introduces the scope and admits meaning-preserving capture-avoiding $\alpha$-renaming together with its bound occurrences.
 3. **Explicit 3-Argument Substitution & Hygiene (`{ with_what, instead_of, where_in }` / `TpFFI`, Fact 8)**:

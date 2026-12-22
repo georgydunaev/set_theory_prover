@@ -8,7 +8,7 @@
 - **`[WHY:PRESERVE_COMMENTED_HISTORICAL_BLOCKS]`**:
   - Historical commented-out SML blocks record earlier kernel iterations and alternative `CpFV` / `P*Def_prf` encodings; keep them intact rather than deleting them during cleanup (`[SEE: FACTBOOK.md#fact-8]`).
 - **`[WHY:NO_PARTIAL_STUBS]`**:
-  - Every `YThm` entry in `MKTD1-system` must be verified by `Thm.checkPipeline` and `Thm.slow_check`. Avoid partial stubs or unverified shortcuts (`[SEE: tools/kernel_integrity_gate.py]`).
+  - Every `YThm` entry in `MKTD1-system` must be verified by `Thm.checkPipeline` and `Thm.slow_check`. Avoid partial stubs or unverified shortcuts.
 
 ## LCF seal and axiom base (GitLab #8080, 2026-11-24)
 - `mktd1/kernel/07_theorems.ML`: `structure ThmWithPrf :> THM_KERNEL`. `Thm` is abstract; a tuple
