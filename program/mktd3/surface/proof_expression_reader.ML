@@ -1,13 +1,13 @@
 (**
-  set_theory_prover/program/mktd3/nbg/nbg_surface_compiler.ML
+  set_theory_prover/program/mktd3/surface/proof_expression_reader.ML
   The Obelisk NBG Surface-Language Lexer, Parser & Verification Compiler.
   Architected & Implemented by Gemini 4 Argon (Ticket TKT-622).
 
   ARCHITECTURAL PRINCIPLE:
   In this programming language:
-    1. Types of programming language objects are literally formulas of NBG (`NBGCompiler.Type`).
+    1. Types of programming language objects are literally formulas of NBG (`ProofExpressions.Type`).
     2. Source code terms (`val` / `theorem` definitions) are literally formal proof objects
-       (`NBGCompiler.Expr`) of NBG theorems.
+       (`ProofExpressions.Expr`) of NBG theorems.
     3. Each verified declaration `theorem name : Formula = ProofTerm;` is added to the
        typing environment so subsequent programs can compose previously proven theorems
        as typed library functions/lemmas!
@@ -15,13 +15,13 @@
        later (`theory NBGT; ... theory MKTD3;`).
     5. `formula` and `class` declarations, theorem binders, `h[a, b]`, `let val`, `elim_in`,
        `intro_in` and `use` are abbreviations: they are expanded into (1) and (2) before any
-       check, so they add no rule of proof (nbg_surface_compiler.ML.dev.md).
+       check, so they add no rule of proof (proof_expression_reader.ML.dev.md).
 **)
 
-structure NBGSurfaceCompiler =
+structure ProofExpressionReader =
 struct
 
-  open NBGCompiler
+  open ProofExpressions
 
   datatype Token =
       TokVal

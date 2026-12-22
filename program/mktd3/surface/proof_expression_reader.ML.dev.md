@@ -1,7 +1,7 @@
-# nbg_surface_compiler.ML
+# proof_expression_reader.ML
 
-Reads `.mktd3` files into `NBGCompiler.Type` and `NBGCompiler.Expr`. It is not trusted: a theorem counts
-only after `NBGKernelBridge` and the MKTD3 kernel accept its statement and proof.
+Reads `.mktd3` files into `ProofExpressions.Type` and `ProofExpressions.Expr`. It is not trusted: a theorem counts
+only after `ProofExpressionToKernel` and the MKTD3 kernel accept its statement and proof.
 
 ## Abbreviations
 
@@ -33,13 +33,14 @@ All of them are expanded before any check, so the checkers see only the long for
 - A bound variable hides a definition of the same name; two definitions never share a name.
 - A file begins with `theory MKTD3;` and names its theory once: a `.mktd3` file is of the theory
   MKTD3 (decision `mktd3/one-theory`), since only the MKTD3 kernel checks its proofs. Another name,
-  or a second `theory` line, is refused (`theoryLevelNamed`). The levels of `NBGCompiler.TheoryLevel`
+  or a second `theory` line, is refused (`theoryLevelNamed`). The levels of `ProofExpressions.TheoryLevel`
   below MKTD3 remain for the SML libraries of `program/mktd3/nbg/`; no file names them.
 - A used file is read once, also when it is reached by two paths. Its theorems are checked and listed with the others.
 - `=` both states equality and starts a proof: the first `=` with a whole formula before it and a whole
   proof after it starts the proof (`parseFormulaAndProof`). `:=` is always the start of the proof.
-- `elim_in` and `intro_in` take only classes given as `{ x | ... }` after expansion. For `(A u B)` the
-  kernel does not identify membership with the comprehension formula, so `compr` is written there.
+- `elim_in`, `intro_in` and `compr` take only classes given as `{ x | ... }` after expansion. `(A u B)`,
+  `(A n B)`, `{a}`, `{a, b}`, `U(A)`, `Inter(A)` and `P(A)` are defined by their members, so
+  `unfold(h, (z in A) \/ (z in B))` and `fold` lead from and to a membership in them.
 - Errors end with the line, and with the file if it is a used one. A syntax error names the line of the
   furthest token reached, every other error the first line of the declaration.
 

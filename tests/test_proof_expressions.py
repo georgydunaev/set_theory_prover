@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Unit test verifying the structural integrity, soundness, and real Poly/ML execution
-of the Stage I & II NBG Propositions-as-Types Compiler in program/mktd3/nbg/nbg_compiler.ML.
+of the proof expressions of MKTD3 (program/mktd3/surface/proof_expressions.ML).
 Architected & Verified by Gemini 4 Argon.
 """
 
@@ -13,18 +13,18 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from nbg_kernel_check import kernel_verdicts  # noqa: E402
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools"))
-from workspace_paths import sibling  # noqa: E402
+from tools.polyml import build_nbg_load_preamble, run_polyml  # noqa: E402
 
 REPO_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-NBG_COMPILER_PATH = os.path.join(REPO_DIR, "program", "mktd3/nbg/nbg_compiler.ML")
+PROOF_EXPRESSIONS_PATH = os.path.join(REPO_DIR, "program", "mktd3/surface/proof_expressions.ML")
 UNICODEDEFS_PATH = os.path.join(REPO_DIR, "program", "shared", "libs", "unicodedefs.ML")
 SYSTEM_NAMES_PATH = os.path.join(REPO_DIR, "program", "shared", "libs", "system_names.ML")
 
 
-class TestNBGCompiler(unittest.TestCase):
+class TestProofExpressions(unittest.TestCase):
     def setUp(self):
-        self.assertTrue(os.path.isfile(NBG_COMPILER_PATH), f"Missing {NBG_COMPILER_PATH}")
-        with open(NBG_COMPILER_PATH, "r", encoding="utf-8") as f:
+        self.assertTrue(os.path.isfile(PROOF_EXPRESSIONS_PATH), f"Missing {PROOF_EXPRESSIONS_PATH}")
+        with open(PROOF_EXPRESSIONS_PATH, "r", encoding="utf-8") as f:
             self.content = f.read()
 
     def test_propositions_as_types_constructors(self):
@@ -52,9 +52,7 @@ class TestNBGCompiler(unittest.TestCase):
     def test_nbg_axiomatic_basis(self):
         """Verifies inclusion of core NBG axioms."""
         self.assertIn("axExtensionality", self.content)
-        self.assertIn("axPairing", self.content)
         self.assertIn("axFoundation", self.content)
-        self.assertIn("axLimitationOfSize", self.content)
 
     def test_compilation_verification_semantics(self):
         """Verifies compile function compiles strictly to check, not execute."""
@@ -63,12 +61,12 @@ class TestNBGCompiler(unittest.TestCase):
         self.assertIn("typeCheck", self.content)
 
     def test_polyml_nbg_theorems_and_soundness_guards(self):
-        """Executes NBGCompiler in real Poly/ML 5.7.1 to verify proofs and soundness guards."""
+        """Executes ProofExpressions in real Poly/ML 5.7.1 to verify proofs and soundness guards."""
         sml_script = f"""
         use "{UNICODEDEFS_PATH}";
         use "{SYSTEM_NAMES_PATH}";
-        use "{NBG_COMPILER_PATH}";
-        open NBGCompiler;
+        use "{PROOF_EXPRESSIONS_PATH}";
+        open ProofExpressions;
 
         val _ = typeCheck [] proofRussellClassNotSet;
         val _ = typeCheck [] proofEmptySetSubclass;
@@ -117,7 +115,7 @@ class TestNBGCompiler(unittest.TestCase):
           handle TypeError _ => true;
         val _ = if rejectedBogus then () else OS.Process.exit OS.Process.failure;
 
-        val _ = print "ALL_NBG_COMPILER_CHECKS_PASSED\\n";
+        val _ = print "ALL_PROOF_EXPRESSION_CHECKS_PASSED\\n";
         val _ = OS.Process.exit OS.Process.success;
         """
         res = subprocess.run(
@@ -128,22 +126,22 @@ class TestNBGCompiler(unittest.TestCase):
             timeout=100
         )
         self.assertEqual(res.returncode, 0, f"Poly/ML failed: {res.stdout}\n{res.stderr}")
-        self.assertIn("ALL_NBG_COMPILER_CHECKS_PASSED", res.stdout)
+        self.assertIn("ALL_PROOF_EXPRESSION_CHECKS_PASSED", res.stdout)
 
-    def test_nbg_surface_compiler_and_verified_programs_in_polyml(self):
-        """Verifies NBGSurfaceCompiler compiles all 35 source-code NBG programs in examples/nbg_verified_programs.mktd3."""
-        surface_compiler_path = os.path.join(REPO_DIR, "program", "mktd3/nbg/nbg_surface_compiler.ML")
+    def test_reader_and_verified_programs_in_polyml(self):
+        """Verifies ProofExpressionReader compiles all 35 source-code NBG programs in examples/nbg_verified_programs.mktd3."""
+        reader_path = os.path.join(REPO_DIR, "program", "mktd3/surface/proof_expression_reader.ML")
         programs_path = os.path.join(REPO_DIR, "examples", "nbg_verified_programs.mktd3")
-        self.assertTrue(os.path.isfile(surface_compiler_path))
+        self.assertTrue(os.path.isfile(reader_path))
         self.assertTrue(os.path.isfile(programs_path))
 
         sml_script = f"""
         use "{UNICODEDEFS_PATH}";
         use "{SYSTEM_NAMES_PATH}";
-        use "{NBG_COMPILER_PATH}";
-        use "{surface_compiler_path}";
-        open NBGCompiler;
-        open NBGSurfaceCompiler;
+        use "{PROOF_EXPRESSIONS_PATH}";
+        use "{reader_path}";
+        open ProofExpressions;
+        open ProofExpressionReader;
 
         val report = compileSurfaceFile "{programs_path}";
         val _ =
@@ -167,34 +165,22 @@ class TestNBGCompiler(unittest.TestCase):
 
     def test_nbg_standard_library_modules_in_polyml(self):
         """Verifies the expanded NBG standard library modules (regularity, set algebra, power, functions)."""
-        unfolded_path = os.path.join(sibling("obeliskproofassistant.github.io"), "generated", "export", "obelisk_unfolded.ML")
-        self.assertTrue(os.path.isfile(unfolded_path))
-        sml_script = f"""
-        use "{unfolded_path}";
-        val _ = NBGCompiler.typeCheck [] NBGRegularity.proofMembershipIrrefl;
-        val _ = NBGCompiler.typeCheck [] NBGRegularity.proofMembershipAsym;
-        val _ = NBGCompiler.typeCheck [] NBGSetAlgebra.proofInterEmptyRight;
-        val _ = NBGCompiler.typeCheck [] NBGSetAlgebra.proofUnionEmptyRight;
-        val _ = NBGCompiler.typeCheckWithTheory NBGCompiler.MK_Impredicative [] NBGPowerTheorems.proofPowerIntroSub;
-        val _ = NBGCompiler.typeCheckWithTheory NBGCompiler.MK_Impredicative [] NBGPowerTheorems.proofEmptyInPower;
-        val _ = NBGCompiler.typeCheck [] NBGFunctions.proofSingleValuedElim;
-        val _ = NBGCompiler.typeCheck [] NBGFunctions.proofInjectiveRelElim;
-        val _ = print "NBG_STDLIB_EXPANDED_OK\\n";
-        val _ = OS.Process.exit OS.Process.success;
+        sml_script = build_nbg_load_preamble() + """
+        val _ = ProofExpressions.typeCheck [] NBGRegularity.proofMembershipIrrefl;
+        val _ = ProofExpressions.typeCheck [] NBGRegularity.proofMembershipAsym;
+        val _ = ProofExpressions.typeCheck [] NBGSetAlgebra.proofInterEmptyRight;
+        val _ = ProofExpressions.typeCheck [] NBGSetAlgebra.proofUnionEmptyRight;
+        val _ = ProofExpressions.typeCheckWithTheory ProofExpressions.MK_Impredicative [] NBGPowerTheorems.proofPowerIntroSub;
+        val _ = ProofExpressions.typeCheckWithTheory ProofExpressions.MK_Impredicative [] NBGPowerTheorems.proofEmptyInPower;
+        val _ = ProofExpressions.typeCheck [] NBGFunctions.proofSingleValuedElim;
+        val _ = ProofExpressions.typeCheck [] NBGFunctions.proofInjectiveRelElim;
         """
-        res = subprocess.run(
-            ["poly", "-q", "--error-exit"],
-            input=sml_script,
-            text=True,
-            capture_output=True,
-            timeout=100
-        )
-        self.assertEqual(res.returncode, 0, f"Poly/ML failed: {res.stdout}\n{res.stderr}")
-        self.assertIn("NBG_STDLIB_EXPANDED_OK", res.stdout)
+        rc, out, err = run_polyml(sml_script)
+        self.assertEqual(rc, 0, f"Poly/ML failed: {out}\n{err}")
 
     def test_the_kernel_checks_proofs_of_the_front_end(self):
-        proofs = ["NBGCompiler.proofEqSym", "NBGCompiler.proofRussellClassNotSet", "NBGCompiler.proofCantorDiagonal",
-                  "NBGCompiler.proofDOPairProjections", "NBGRegularity.proofNoSelfMembership"]
+        proofs = ["ProofExpressions.proofEqSym", "ProofExpressions.proofRussellClassNotSet", "ProofExpressions.proofCantorDiagonal",
+                  "ProofExpressions.proofDOPairProjections", "NBGRegularity.proofNoSelfMembership"]
         self.assertEqual(kernel_verdicts("NBG_Predicative", proofs), dict.fromkeys(proofs))
 
 

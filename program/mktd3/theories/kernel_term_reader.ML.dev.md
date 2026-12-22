@@ -1,4 +1,4 @@
-# nbg_term_layer.ML
+# kernel_term_reader.ML
 
 The term layer of `.mktd3` files of the theory MKTD3 (PLAN 11 step 4, #8422; decision `mktd3/two-stages`).
 Its declarations state theorems in the concrete syntax of `DependentSyntax.Term`, read by
@@ -62,6 +62,6 @@ without checking; `VerifiedTheorems.verifyAll` and `tools/verify_kernels.sh` che
 - A statement or proof may leave out its outermost parentheses; more than one top-level item is read
   as one parenthesised term, and a `let ... end` is one term.
 - `use` paths are taken from the directory of the using file; a file is read once; a cycle is an error.
-- The files hold only term-layer declarations: `nbg_surface_compiler.ML` does not read them, and the
+- The files hold only term-layer declarations: `proof_expression_reader.ML` does not read them, and the
   layer does not read class-layer declarations.
 - A theorem's number (`id` of `TheoremRecord`) is its position in the library, counted from 1.

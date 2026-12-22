@@ -4,7 +4,7 @@
 **Author:** Georgy Dunaev  
 **Project:** Obelisk Proof Assistant (`set_theory_prover`)  
 **Foundational Theory:** Morse–Kelley (MK) & Von Neumann–Bernays–Gödel (NBG) Class Theory  
-**Implementation:** Standard ML (Poly/ML), Variant 1 (`mktd1/main/newchecker.ML`) & Variant 2 (`DependentTypeChecker`)  
+**Implementation:** Standard ML (Poly/ML), MKTD1 (`mktd1/main/newchecker.ML`) & MKTD3 (`DependentTypeChecker`)  
 
 ---
 

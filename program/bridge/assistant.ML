@@ -1,45 +1,34 @@
 (**
   set_theory_prover/program/bridge/assistant.ML
   Executable Entry Point for MKTD3: The Higher-Order Rocq-Style
-  Formulas-as-Types Proof Assistant (NBGCompiler + NBGSurfaceCompiler +
+  Formulas-as-Types Proof Assistant (ProofExpressions + ProofExpressionReader +
   VerifiedTheorems + Bidirectional Bridge to MKTD1).
 
   PORTABILITY: Strict 7-bit ASCII Standard ML (CakeML + Poly/ML compatible).
 **)
 
-val _ =
-  if OS.FileSys.access ("program/mktd3/kernel/dependent_syntax.ML", []) then
-    (PolyML.use "program/shared/libs/unicodedefs.ML"; PolyML.use "program/shared/libs/system_names.ML"; PolyML.use "program/mktd3/kernel/dependent_syntax.ML";
-     PolyML.use "program/mktd3/kernel/dependent_substitution.ML";
-     PolyML.use "program/mktd3/kernel/dependent_reduction.ML";
-     PolyML.use "program/mktd3/kernel/dependent_definitions.ML";
-     PolyML.use "program/mktd3/kernel/dependent_eval.ML";
-     PolyML.use "program/mktd3/kernel/dependent_typechecker.ML";
-     PolyML.use "program/mktd3/library/verified_theorems.ML";
-     PolyML.use "program/mktd3/nbg/nbg_compiler.ML";
-     PolyML.use "program/mktd3/nbg/nbg_surface_compiler.ML";
-     PolyML.use "program/bridge/variant_bridge.ML";
-     PolyML.use "program/mktd3/nbg/nbg_kernel_bridge.ML")
-  else
-    (PolyML.use "/botworkspace/set_theory_prover/program/shared/libs/unicodedefs.ML"; PolyML.use "/botworkspace/set_theory_prover/program/shared/libs/system_names.ML"; PolyML.use "/botworkspace/set_theory_prover/program/mktd3/kernel/dependent_syntax.ML";
-     PolyML.use "/botworkspace/set_theory_prover/program/mktd3/kernel/dependent_substitution.ML";
-     PolyML.use "/botworkspace/set_theory_prover/program/mktd3/kernel/dependent_reduction.ML";
-     PolyML.use "/botworkspace/set_theory_prover/program/mktd3/kernel/dependent_definitions.ML";
-     PolyML.use "/botworkspace/set_theory_prover/program/mktd3/kernel/dependent_eval.ML";
-     PolyML.use "/botworkspace/set_theory_prover/program/mktd3/kernel/dependent_typechecker.ML";
-     PolyML.use "/botworkspace/set_theory_prover/program/mktd3/library/verified_theorems.ML";
-     PolyML.use "/botworkspace/set_theory_prover/program/mktd3/nbg/nbg_compiler.ML";
-     PolyML.use "/botworkspace/set_theory_prover/program/mktd3/nbg/nbg_surface_compiler.ML";
-     PolyML.use "/botworkspace/set_theory_prover/program/bridge/variant_bridge.ML";
-     PolyML.use "/botworkspace/set_theory_prover/program/mktd3/nbg/nbg_kernel_bridge.ML");
+(* Run from the repository root, so that it reads the sources of this checkout. *)
+use "program/shared/libs/unicodedefs.ML";
+use "program/shared/libs/system_names.ML";
+use "program/mktd3/kernel/dependent_syntax.ML";
+use "program/mktd3/kernel/dependent_substitution.ML";
+use "program/mktd3/kernel/dependent_reduction.ML";
+use "program/mktd3/kernel/dependent_definitions.ML";
+use "program/mktd3/kernel/dependent_eval.ML";
+use "program/mktd3/kernel/dependent_typechecker.ML";
+use "program/mktd3/library/verified_theorems.ML";
+use "program/mktd3/surface/proof_expressions.ML";
+use "program/mktd3/surface/proof_expression_reader.ML";
+use "program/bridge/variant_bridge.ML";
+use "program/mktd3/surface/proof_expression_to_kernel.ML";
 
 structure HigherOrderAssistantMain =
 struct
 
-  open NBGCompiler
+  open ProofExpressions
   open VariantBridge
 
-  open NBGKernelBridge
+  open ProofExpressionToKernel
 
   fun run () : unit =
     let
@@ -47,7 +36,7 @@ struct
       val _ = print ("[" ^ nameMKTD3 ^ "-system SESSION]\n")
       val _ = print "  Core: Propositions-as-Types (Pi, Sigma, Arrow, Product, Sum)\n"
       val _ = print "  Primary Kernel: DependentTypeChecker.check (program/mktd3/library/verified_theorems.ML)\n"
-      val _ = print "  Surface & Bridge Checker: NBGCompiler.typeCheck (.mktd3 + VariantBridge)\n"
+      val _ = print "  Surface & Bridge Checker: ProofExpressions.typeCheck (.mktd3 + VariantBridge)\n"
       val _ = print ("  Bridge: translation of statements to " ^ nameMKTD1 ^ " (Stmt, Enc, ProofsOf)\n")
       val _ = print "======================================================================\n\n"
 
@@ -57,30 +46,24 @@ struct
                      (" " ^ nameMKTD3 ^ " theorem records (each type-checked at load time by VerifiedTheorems / DependentTypeChecker.check).\n"))
 
       (* 2. Compile & Verify Enriched ProofsOf(<| phi |>) Surface File *)
-      (* [WHY] Use the same checkout selection as the module loader above: a
-         repository-root invocation must not read examples from another checkout. *)
-      val surfacePath =
-        if OS.FileSys.access ("program/mktd3/kernel/dependent_syntax.ML", []) then
-          "program/mktd3/examples/verified_proofs_of.mktd3"
-        else
-          "/botworkspace/set_theory_prover/program/mktd3/examples/verified_proofs_of.mktd3"
+      val surfacePath = "program/mktd3/examples/verified_proofs_of.mktd3"
       val (surfaceOk, surfaceCrossOk) =
-        case NBGSurfaceCompiler.compileFile surfacePath of
-          NBGSurfaceCompiler.SurfaceCompileSuccess { verifiedTheorems, ... } =>
+        case ProofExpressionReader.compileFile surfacePath of
+          ProofExpressionReader.SurfaceCompileSuccess { verifiedTheorems, ... } =>
             let
               val n = List.length verifiedTheorems
               val crossOk = List.all (fn r => checkNBGTypeInDependentKernel (#formula r)) verifiedTheorems
               val _ = print ("[PASS] Compiled & Kernel-Verified " ^ Int.toString n ^
                              " ProofsOf(<| phi |>) Theorems from verified_proofs_of.mktd3.\n")
-              val _ = print ("       (NBGCompiler.typeCheck + DependentTypeChecker cross-check: " ^
+              val _ = print ("       (ProofExpressions.typeCheck + DependentTypeChecker cross-check: " ^
                              (if crossOk then "PASS" else "FAIL") ^ ")\n")
             in
               (n >= 5, crossOk)
             end
-        | NBGSurfaceCompiler.SurfaceCompileFailure msg =>
+        | ProofExpressionReader.SurfaceCompileFailure msg =>
             (print ("[FAIL] verified_proofs_of.mktd3 compilation failed: " ^ msg ^ "\n"); (false, false))
 
-      (* 3. Verify NBGCompiler Higher-Order Proof Programs & Bidirectional Translation *)
+      (* 3. Verify ProofExpressions Higher-Order Proof Programs & Bidirectional Translation *)
       val _ = print "\n----------------------------------------------------------------------\n"
       val _ = print ("Sample translation (" ^ nameMKTD3 ^ " to " ^ nameMKTD1 ^ " and back):\n")
       val _ = print "----------------------------------------------------------------------\n"
@@ -103,11 +86,11 @@ struct
       val _ = print "----------------------------------------------------------------------\n"
       (* [WHY] The status word must come from the check, not be printed unconditionally. *)
       val _ = print ((if allOk then "[PASS] " else "[FAIL] ") ^ "Checked " ^ Int.toString passed ^ " / " ^ Int.toString total ^
-                     (" " ^ nameMKTD3 ^ " proof programs through the " ^ nameMKTD1 ^ " bridge (NBGCompiler.typeCheck).\n"))
+                     (" " ^ nameMKTD3 ^ " proof programs through the " ^ nameMKTD1 ^ " bridge (ProofExpressions.typeCheck).\n"))
       val _ = print ((if bridgedCrossOk then "[PASS] " else "[FAIL] ") ^ "Cross-checked " ^
                      Int.toString bridgedCrossCount ^ " / " ^ Int.toString (List.length bridgedAnatomies) ^
-                     " NBGCompiler bridged theorem types as well-formed TProp in DependentTypeChecker.\n")
-      val surfaceDeclarations = NBGSurfaceCompiler.extractCheckedTheorems surfacePath
+                     " ProofExpressions bridged theorem types as well-formed TProp in DependentTypeChecker.\n")
+      val surfaceDeclarations = ProofExpressionReader.extractCheckedTheorems surfacePath
       val elabResults =
         List.map (fn (n, l, p) => (n, elaborateAndCheck (n, l, p))) bridgedProofPrograms @
         elaborateDeclarations surfaceDeclarations

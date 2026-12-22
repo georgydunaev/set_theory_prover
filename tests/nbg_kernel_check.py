@@ -12,17 +12,17 @@ def kernel_verdicts(theory, proofs):
     rows = ", ".join(f"({sml_string(p)}, fn () => {p})" for p in proofs)
     rc, out, err = run_polyml(f"""
     {build_nbg_load_preamble()}
-    open NBGCompiler;
+    open ProofExpressions;
     fun verdict (name, proof) =
       let
         val prf = proof ()
         val statement = typeCheckWithTheory {theory} [] prf
         val normal = normalizeExpr prf
       in
-        case NBGKernelBridge.elaborateAndCheck (name, {theory}, prf) of
+        case ProofExpressionToKernel.elaborateAndCheck (name, {theory}, prf) of
           SOME m => "rejected: " ^ m
         | NONE =>
-            case NBGKernelBridge.elaborateExpectedWith [] (name, {theory}, statement, normal) of
+            case ProofExpressionToKernel.elaborateExpectedWith [] (name, {theory}, statement, normal) of
               (_, SOME m) => "normal form rejected: " ^ m
             | (_, NONE) =>
                 if convType (statement, typeCheckWithTheory {theory} [] normal) then "accepted"

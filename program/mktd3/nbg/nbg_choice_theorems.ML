@@ -7,8 +7,8 @@
 structure NBGChoiceTheorems =
 struct
 
-  open NBGCompiler
-  open NBGTactics
+  open ProofExpressions
+  open ProofExpressionTactics
 
   (* Theorem: Global Choice selects a set element from any non-empty class *)
   (* forall A:Class. forall z:Class. z in A -> (Set(eps x. x in A) /\ (eps x. x in A) in A) *)

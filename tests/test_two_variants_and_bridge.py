@@ -107,7 +107,7 @@ class TestTwoVariantsAndBridge(unittest.TestCase):
         gen_files = [
             os.path.join(REPO_DIR, "program", "mktd1/site/export_MKTD1.ML"),
             os.path.join(REPO_DIR, "program", "mktd1/site/MKTD1_html_generator.ML"),
-            os.path.join(REPO_DIR, "program", "mktd3/nbg/nbg_compiler.ML"),
+            os.path.join(REPO_DIR, "program", "mktd3/surface/proof_expressions.ML"),
             os.path.join(REPO_DIR, "program", "mktd1/main/newchecker.ML"),
             os.path.join(REPO_DIR, "program", "mktd1/site/symbol_pages.ML"),
             BRIDGE_ML,

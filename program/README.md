@@ -16,7 +16,7 @@ rocq/ lean/    ROCQ and LEAN: site/ (their rules and theorems: obt/rocq.obt, obt
 hott/          HoTT: site/ (its rules, axiom and theorems: obt/hott.obt; no kernel)
 antt/          AnTT: site/ (its rules and theorems: obt/antt.obt; no kernel)
 mktd1/         MKTD1: kernel/ (trusted base) tactics/ library/ main/ site/ outline.txt
-mktd3/         MKTD3: kernel/ (trusted base) theories/ (the library) library/ (its reader) nbg/ odl/
+mktd3/         MKTD3: kernel/ (trusted base) theories/ (the library) library/ (its reader) surface/ nbg/ odl/
                compiler/ site/ examples/
 mktd2/         MKTD2: the classification of MKTD3 records (no kernel of its own), site/
 bridge/        the MKTD1-MKTD3 bridge, its demonstrations and the MKTD3 session with the bridge

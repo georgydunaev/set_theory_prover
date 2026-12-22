@@ -32,33 +32,33 @@
    repository root and from program/. *)
 fun mktd3Path (dir : string) (file : string) : string =
   case List.find (fn d => OS.FileSys.access (d ^ file, []))
-         ["mktd3/" ^ dir ^ "/", "program/mktd3/" ^ dir ^ "/", "/botworkspace/set_theory_prover/program/mktd3/" ^ dir ^ "/"] of
+         ["mktd3/" ^ dir ^ "/", "program/mktd3/" ^ dir ^ "/"] of
     SOME d => d ^ file
   | NONE => raise Fail ("file not found: mktd3/" ^ dir ^ "/" ^ file);
 val _ = use (mktd3Path "library" "library_base.ML");
 val _ = use (mktd3Path "theories" "theory_reader.ML");
 val _ = use (mktd3Path "theories" "theory_source.ML");
-val _ = use (mktd3Path "theories" "nbg_term_layer.ML");
+val _ = use (mktd3Path "theories" "kernel_term_reader.ML");
 
 structure VerifiedTheorems =
 struct
   open LibraryBase
 
   (* The entries of the library: sections and theorems, in the order of checking. *)
-  val libraryEntries : NbgTermLayer.Entry list = NbgTermLayer.readEntries TheorySource.library
+  val libraryEntries : KernelTermReader.Entry list = KernelTermReader.readEntries TheorySource.library
   (* the symbols of the kernel, then the symbols and axioms of the library in the order of its files *)
   val globalTheoremContext : Context =
     LibraryBase.globalTheoremContext @
-    List.mapPartial (fn NbgTermLayer.Definition { name, definition, ... } => SOME (name, DependentTypeChecker.definitionType definition)
-                      | NbgTermLayer.Constant c => SOME c
+    List.mapPartial (fn KernelTermReader.Definition { name, definition, ... } => SOME (name, DependentTypeChecker.definitionType definition)
+                      | KernelTermReader.Constant c => SOME c
                       | _ => NONE) libraryEntries
   (* every abbreviation of the library is of the kind it is declared (decision mktd3/no-repetition) *)
-  val _ = NbgTermLayer.checkAbbreviations LibraryBase.globalTheoremContext libraryEntries
+  val _ = KernelTermReader.checkAbbreviations LibraryBase.globalTheoremContext libraryEntries
 
   (* [WHY] A record's number is its position (PLAN 11: positions are generated). *)
   val allTheorems : TheoremRecord list =
     let
-      val theorems = List.mapPartial (fn NbgTermLayer.Theorem th => SOME th | _ => NONE) libraryEntries
+      val theorems = List.mapPartial (fn KernelTermReader.Theorem th => SOME th | _ => NONE) libraryEntries
     in
       ListPair.map (fn ({ name, statement, proof, ... }, i) =>
                       { id = i, name = name, statement = statement, proofProgram = proof })
@@ -406,12 +406,12 @@ struct
   (* [WHY] A constant or axiom of a theory file is an assumption, whatever its name: it must be a row of one of the
      tables or a primitive symbol, so that no file can assume anything that the reports do not show. *)
   val _ =
-    case List.filter (fn NbgTermLayer.Constant (n, _) =>
+    case List.filter (fn KernelTermReader.Constant (n, _) =>
                              postulateClass n = NONE andalso not (List.exists (fn (m, _) => m = n) primitiveSymbols)
                        | _ => false) libraryEntries of
       [] => ()
     | bad => raise Fail ("The library declares constants that are in no table: " ^
-                         String.concatWith ", " (List.mapPartial (fn NbgTermLayer.Constant (n, _) => SOME n | _ => NONE) bad))
+                         String.concatWith ", " (List.mapPartial (fn KernelTermReader.Constant (n, _) => SOME n | _ => NONE) bad))
 
   val _ =
     case List.filter (fn (n, _, _) => not (List.exists (fn (m, _) => m = n) globalTheoremContext)) mktd3PostulateTable of

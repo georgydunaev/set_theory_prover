@@ -63,7 +63,8 @@ local
        ("gen", "generalisation; a theorem has no hypotheses, so every variable may be generalised",
         "from p infer " ^ g_for_all ^ "x. p, for every variable x", [refl], gen "x" refl),
        ("inst_term", "a theorem holds for every value of its free names",
-        "from p infer p[t/x], t a well-formed term (every bound variable of t has its binder in t)",
+        "from p infer p[t/x], for every term t; t may have free variables. No variable of t is captured: " ^
+        "the bound variables of p are renamed where necessary, so the condition that t is free for x in p is not needed",
         [refl], inst_term "x" (upair a b) refl),
        ("inst_meta", "a theorem holds for every formula in place of a metavariable",
         "from p infer p with q[t1/x1, ..., tn/xn] in place of each F(t1, ..., tn), q a well-formed formula, " ^
@@ -78,8 +79,7 @@ local
      ("implication", BasePrint.formula (Imp (mP, mQ)), "implication"),
      ("forall", BasePrint.formula (all "x" (mF x)), "for all classes"),
      ("class_term", BasePrint.show_term (class "x" (mF x)), "the class of the sets x with F(x)"),
-     ("choice", BasePrint.show_term (choice a), "global choice: an element of a, for every nonempty set a"),
-     ("metavariable", BasePrint.formula (mF a), "a formula that is left open, applied to terms")]
+     ("choice", BasePrint.show_term (choice a), "global choice: an element of a, for every nonempty set a")]
 
   val symbol_records = records_of 2 (List.map (fn (name, form, meaning) => fn num =>
     {kind = "Symb", folder = "symbols", badge = ("badge-def", "Primitive"), num = num, name = name,
@@ -140,8 +140,10 @@ local
          "Tarski, the core that " ^ nameMKTD1 ^ ", " ^ nameMKTD2 ^ " and " ^ nameMKTD3 ^ " extend. It has " ^ Int.toString (List.length logic_axioms) ^
          " axioms of logic, " ^ Int.toString (List.length axioms) ^ " axioms of the theory, " ^
          Int.toString (List.length inference_rules) ^ " inference rules and no axiom schema: each axiom is a single " ^
-         "formula, and where a schema would vary over formulas it has a metavariable (P, Q, R, F), for which " ^
-         "a rule puts any formula. So class comprehension, over all formulas, is two axioms.") ^
+         "formula, and where a schema would vary over formulas it has a " ^
+         htAA [htAttr "href" "glossary/base.html#metavariable"] "metavariable" ^ ", for which " ^
+         "a rule puts any formula: P, Q and R stand for formulas, F(a) for a formula about a. They are letters " ^
+         "of the axioms, not symbols of the language. So class comprehension, over all formulas, is two axioms.") ^
     htP ("The terms are variables, class terms, and the global choice term. All other notions are abbreviations " ^
          "that expand to these, so a definition adds no principle. There is no antiquotation. It shares no code " ^
          "with the kernels of the other systems.") ^

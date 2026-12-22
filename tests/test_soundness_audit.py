@@ -141,10 +141,10 @@ val _ = print "[CLASSICAL SIGNATURE AND MODULE REPORTING: PASSED]\\n";
         poly_bin = get_poly_bin()
 
         sml_test_script = """
-PolyML.use "shared/libs/unicodedefs.ML"; PolyML.use "shared/libs/system_names.ML"; PolyML.use "mktd3/nbg/nbg_compiler.ML";
+PolyML.use "shared/libs/unicodedefs.ML"; PolyML.use "shared/libs/system_names.ML"; PolyML.use "mktd3/surface/proof_expressions.ML";
 PolyML.use "mktd3/nbg/nbg_quat_stage3.ML";
 
-open NBGCompiler;
+open ProofExpressions;
 open NBGQuatStage3;
 
 (* 1. Capture-avoiding antiquotation splicing into quoted comprehension *)

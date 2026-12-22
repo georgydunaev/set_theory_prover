@@ -9,13 +9,13 @@
   mktd3/no-repetition). The notations that a theory file writes in its own way (Impl, And, Not, Exists,
   ex_intro) are expanded.
 
-  [WHY] Not trusted, as nbg_to_obt.ML, whose declarations it uses: a mistake here gives a theorem that
+  [WHY] Not trusted, as mktd3_to_obt.ML, whose declarations it uses: a mistake here gives a theorem that
   obt_checker.ML rejects, or one whose statement is there to read. What cannot be written is returned by name.
 **)
 
 structure LibraryToObt =
 struct
-  open NBGToObt
+  open Mktd3ToObt
 
   fun reason (NotTranslated m) = m
     | reason (K.TypeError m) = m
@@ -36,7 +36,7 @@ struct
   fun translateItems { items : Item list, folding : Folding, origin : string, typesFile : string, target : string }
         : { written : int, leftOut : (string * string) list } =
     let
-      val own = NBGKernelBridge.constantsContext
+      val own = ProofExpressionToKernel.constantsContext
       fun isOwn n = List.exists (fn (m, _) => m = n) own
       val records = List.mapPartial (fn ThmItem r => SOME r | _ => NONE) items
       (* a theorem may cite another one by its name *)
@@ -71,7 +71,7 @@ struct
       val theorems = List.mapPartial (fn ThmItem r => theorem r | AbbrevItem a => abbreviation a) items
       val types = readFile typesFile
       val known = "fn" :: List.map #1 (blocks types) @ List.map #1 cited
-      (* as NBGToObt.declarations, but a constant that cannot be written does not stop the others *)
+      (* as Mktd3ToObt.declarations, but a constant that cannot be written does not stop the others *)
       fun visit (c, (done, out)) =
         if member c done orelse member c known then (done, out)
         else
@@ -106,30 +106,30 @@ struct
      a theory file writes in its own way are expanded. *)
   fun translateNbg { source : string, shown : string, typesFile : string, target : string } =
     let
-      val checked = NbgTermLayer.checkEntries LibraryBase.globalTheoremContext (NbgTermLayer.readEntries source)
-      val all = NbgTermLayer.abbreviationsOf source
-      fun isNotation n = List.exists (fn m => m = n) NbgTermLayer.notations
-      fun N t = NbgTermLayer.expand source (List.filter (isNotation o #1) all) t
-      fun X t = NbgTermLayer.expand source all t
+      val checked = KernelTermReader.checkEntries LibraryBase.globalTheoremContext (KernelTermReader.readEntries source)
+      val all = KernelTermReader.abbreviationsOf source
+      fun isNotation n = List.exists (fn m => m = n) KernelTermReader.notations
+      fun N t = KernelTermReader.expand source (List.filter (isNotation o #1) all) t
+      fun X t = KernelTermReader.expand source all t
       fun peel 0 t acc = (List.rev acc, t)
         | peel k (Lam (x, a, b)) acc = peel (k - 1) b ((x, a) :: acc)
         | peel _ t acc = (List.rev acc, t)
-      fun item (_, NbgTermLayer.SourceAbbrev { kind, name, params, ty, term }) =
+      fun item (_, KernelTermReader.SourceAbbrev { kind, name, params, ty, term }) =
             if isNotation name then NONE
             else
               let
                 val k = List.length params
                 val (ps, body) = peel k (N term) []
-              in SOME (AbbrevItem { word = NbgTermLayer.kindWord kind, name = name, params = ps,
+              in SOME (AbbrevItem { word = KernelTermReader.kindWord kind, name = name, params = ps,
                                     ty = Option.map (fn t => #2 (peel k (N t) [])) ty, body = body }) end
-        | item (_, NbgTermLayer.SourceTheorem { name, statement, proof }) =
+        | item (_, KernelTermReader.SourceTheorem { name, statement, proof }) =
             let
               val proof' = case proof of
                                SOME p => N p
                              | NONE => #proof (valOf (List.find (fn th => #name th = name) checked))
             in SOME (ThmItem { name = name, statement = N statement, proof = proof' }) end
         | item _ = NONE
-      val items = List.mapPartial item (NbgTermLayer.sourceEntries source)
+      val items = List.mapPartial item (KernelTermReader.sourceEntries source)
       val abbrevs = List.mapPartial (fn AbbrevItem { name, params, ... } => SOME (name, params) | _ => NONE) items
     in
       translateItems { items = items, folding = { abbrevs = abbrevs, expand = X },

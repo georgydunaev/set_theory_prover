@@ -1,7 +1,7 @@
 (**
   set_theory_prover/program/mktd3/theories/nbg_repetitions.ML
   The repeated patterns of the .mktd3 library of MKTD3 (shared/libs/repetitions.ML), from the terms as the
-  files write them (NbgTermLayer.sourceTerms): an abbreviation is a name, so its use is an instance and no
+  files write them (KernelTermReader.sourceTerms): an abbreviation is a name, so its use is an instance and no
   repetition; and the repeated proof fragments of its proofs with the theorems of one statement (#8450).
   Run by tools/repetitions.py.
 **)
@@ -39,7 +39,7 @@ struct
   (* the report for the library whose top file is path *)
   fun report (path : string) : string list =
     Repetitions.report { node = node, show = termToString }
-      (List.map (fn (file, decl, t) => (baseName file, decl, t)) (NbgTermLayer.sourceTerms path))
+      (List.map (fn (file, decl, t) => (baseName file, decl, t)) (KernelTermReader.sourceTerms path))
 
   (* ---- proof fragments (#8450) ---- *)
 
@@ -149,22 +149,22 @@ struct
   (* the report of the repeated proof fragments of the library whose top file is path *)
   fun proofReport (path : string) : string list =
     let
-      val entries = NbgTermLayer.sourceEntries path
-      val abbrevs = List.mapPartial (fn (_, NbgTermLayer.SourceAbbrev a) => SOME a | _ => NONE) entries
-      val bodies = NbgTermLayer.abbreviationsOf path
+      val entries = KernelTermReader.sourceEntries path
+      val abbrevs = List.mapPartial (fn (_, KernelTermReader.SourceAbbrev a) => SOME a | _ => NONE) entries
+      val bodies = KernelTermReader.abbreviationsOf path
       fun abbrevBody c = Option.map #3 (List.find (fn (n, _, _) => n = c) bodies)
       val definedSymbols = List.mapPartial
-        (fn NbgTermLayer.Definition { name, definition, ... } => SOME (name, DependentTypeChecker.definitionType definition)
-          | _ => NONE) (NbgTermLayer.readEntries path)
+        (fn KernelTermReader.Definition { name, definition, ... } => SOME (name, DependentTypeChecker.definitionType definition)
+          | _ => NONE) (KernelTermReader.readEntries path)
       val constTypes =
         LibraryBase.globalTheoremContext @
         definedSymbols @
-        List.mapPartial (fn (_, NbgTermLayer.SourceConstant (n, ty)) => SOME (n, ty)
-                          | (_, NbgTermLayer.SourceTheorem { name, statement, ... }) => SOME (name, statement)
+        List.mapPartial (fn (_, KernelTermReader.SourceConstant (n, ty)) => SOME (n, ty)
+                          | (_, KernelTermReader.SourceTheorem { name, statement, ... }) => SOME (name, statement)
                           | _ => NONE) entries
       fun isProofConst c =
         case List.find (fn { name, ... } => name = c) abbrevs of
-            SOME { kind, ... } => kind = NbgTermLayer.KPrf
+            SOME { kind, ... } => kind = KernelTermReader.KPrf
           | NONE =>
               (case List.find (fn (n, _) => n = c) constTypes of
                    SOME (_, ty) => not (sortLike abbrevBody (codomain ty))
@@ -173,13 +173,13 @@ struct
       (* the proofs as the files write them: written theorem proofs and the bodies of abbrevPrf *)
       val proofs =
         List.mapPartial
-          (fn (p, NbgTermLayer.SourceTheorem { name, proof = SOME pr, ... }) => SOME (baseName p, name, pr)
-            | (p, NbgTermLayer.SourceAbbrev { kind = NbgTermLayer.KPrf, name, term, ... }) => SOME (baseName p, name, term)
+          (fn (p, KernelTermReader.SourceTheorem { name, proof = SOME pr, ... }) => SOME (baseName p, name, pr)
+            | (p, KernelTermReader.SourceAbbrev { kind = KernelTermReader.KPrf, name, term, ... }) => SOME (baseName p, name, term)
             | _ => NONE) entries
       val { across, within } =
         Repetitions.fragments markedView countedNode (List.map (fn (f, d, t) => (f, d, mark sg [] t)) proofs)
       (* theorems of one statement up to bound names, from the statements with abbreviations expanded *)
-      val files = List.mapPartial (fn (p, NbgTermLayer.SourceTheorem { name, ... }) => SOME (name, baseName p) | _ => NONE) entries
+      val files = List.mapPartial (fn (p, KernelTermReader.SourceTheorem { name, ... }) => SOME (name, baseName p) | _ => NONE) entries
       fun fileOf n = getOpt (Option.map #2 (List.find (fn (m, _) => m = n) files), "?")
       val keyed = List.map (fn (r : LibraryBase.TheoremRecord) => (canonical [] (#statement r), r)) VerifiedTheorems.allTheorems
       fun groups [] = []

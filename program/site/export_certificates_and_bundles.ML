@@ -19,7 +19,7 @@ val _ = use "mktd3/kernel/dependent_eval.ML";
 val _ = use "mktd3/kernel/dependent_typechecker.ML";
 val _ = use "mktd3/library/verified_theorems.ML";
 val _ = use "mktd3/library/peano_inductive_recursion.ML";
-val _ = use "mktd3/nbg/nbg_compiler.ML";
+val _ = use "mktd3/surface/proof_expressions.ML";
 val _ = use "site/certificate_exporter.ML";
 
 val generated_out_dir =
@@ -53,7 +53,7 @@ fun read_all_lines (path: string) : string list =
 
 (* verified_theorems.ML loads these files; the bundle lists them before it. *)
 val theory_source = "mktd3/theories/theory_source.ML";
-val library_parts = ["mktd3/library/library_base.ML", "mktd3/theories/theory_reader.ML", theory_source, "mktd3/theories/nbg_term_layer.ML"];
+val library_parts = ["mktd3/library/library_base.ML", "mktd3/theories/theory_reader.ML", theory_source, "mktd3/theories/kernel_term_reader.ML"];
 fun with_library_parts (modules: string list) : string list =
   List.concat (List.map (fn m =>
     if m = "mktd3/library/verified_theorems.ML" then library_parts @ [m] else [m]) modules);
@@ -89,8 +89,8 @@ val ordered_unfolded_modules : string list = with_library_parts [
   "experiments/tableaux_prover.ML",
   "experiments/tptp_translator.ML",
   "experiments/lcf.ML",
-  "mktd3/nbg/nbg_compiler.ML",
-  "mktd3/nbg/nbg_tactics.ML",
+  "mktd3/surface/proof_expressions.ML",
+  "mktd3/surface/proof_expression_tactics.ML",
   "mktd3/nbg/nbg_set_algebra.ML",
   "mktd3/nbg/nbg_functions.ML",
   "mktd3/nbg/nbg_relational_algebra.ML",
@@ -104,7 +104,7 @@ val ordered_unfolded_modules : string list = with_library_parts [
   "mktd3/nbg/nbg_ordinal_properties.ML",
   "mktd3/nbg/nbg_quat_stage3.ML",
   "mktd3/nbg/nbg_quat_ext.ML",
-  "mktd3/nbg/nbg_surface_compiler.ML",
+  "mktd3/surface/proof_expression_reader.ML",
   "bridge/variant_bridge.ML",
   "experiments/hol_definitions.ML",
   "experiments/hol_universe_definitions.ML",

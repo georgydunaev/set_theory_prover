@@ -1,17 +1,17 @@
 (**
   Shared NBG proof elaboration into the MKTD3 kernel.
   Load the files of mktd3/kernel/,
-  verified_theorems.ML, nbg_compiler.ML and nbg_surface_compiler.ML before this module.
+  verified_theorems.ML, proof_expressions.ML and proof_expression_reader.ML before this module.
 
   [WHY] CLI verification and the higher-order assistant must use the same
-  elaborator. NBGCompiler inference guides translation; only a successful
+  elaborator. ProofExpressions inference guides translation; only a successful
   DependentTypeChecker.check accepts the resulting proof.
   This module is untrusted front-end code, not a new kernel rule.
 **)
 
-structure NBGKernelBridge =
+structure ProofExpressionToKernel =
 struct
-  open NBGCompiler
+  open ProofExpressions
 
   (* Generated binders must not capture user class or hypothesis names. *)
   fun freshFor base terms =
@@ -25,72 +25,72 @@ struct
     in DependentSyntax.Pi (c, DependentSyntax.TProp, impl (impl a v) (impl (impl b v) v)) end
   fun iff a b = conj (impl a b) (impl b a)
 
-  (* Cross-check translator from NBGCompiler (Term / Type) to DependentSyntax.Term (#8092) *)
+  (* Cross-check translator from ProofExpressions (Term / Type) to DependentSyntax.Term (#8092) *)
   val constantsContext : DependentTypeChecker.Context =
     ("Eps", DependentSyntax.Pi ("_", DependentSyntax.Pi ("_", DependentSyntax.TClass, DependentSyntax.TProp), DependentSyntax.TClass)) ::
     ("Iota", DependentSyntax.Pi ("_", DependentSyntax.Pi ("_", DependentSyntax.TClass, DependentSyntax.TProp), DependentSyntax.TClass)) ::
-    ("Diff", DependentSyntax.Pi ("_", DependentSyntax.TClass, DependentSyntax.Pi ("_", DependentSyntax.TClass, DependentSyntax.TClass))) ::
     VerifiedTheorems.globalTheoremContext
   (* the library theorems that an elaborated proof cites *)
   val citedTheorems : DependentTypeChecker.Context =
     List.map (fn n => case VerifiedTheorems.recordNamed n of
                         SOME r => (n, #statement r)
-                      | NONE => raise Fail ("nbg_kernel_bridge: no library theorem " ^ n))
+                      | NONE => raise Fail ("proof_expression_to_kernel: no library theorem " ^ n))
       ["thm_emptyset_is_set", "thm_dunaev_pr1_derived", "thm_dunaev_pr2_derived",
-       "thm_dunaev_pair_set", "thm_omega_ind"]
+       "thm_dunaev_pair_set", "thm_dunaev_pair_swap_set", "thm_omega_ind"]
 
   val crossCheckContext : DependentTypeChecker.Context = citedTheorems @ constantsContext
 
-  fun translateNBGTermToDependent (tm: NBGCompiler.Term) : DependentSyntax.Term =
+  fun translateNBGTermToDependent (tm: ProofExpressions.Term) : DependentSyntax.Term =
     let
       open DependentSyntax
     in
       case tm of
-        NBGCompiler.Const "set1" => Const "set1"
-      | NBGCompiler.Const "set2" => Const "set2"
-      | NBGCompiler.Const c => Var c
-      | NBGCompiler.BVar i => Var ("_bv" ^ Int.toString i)
-      | NBGCompiler.FVar x => Var x
-      | NBGCompiler.Fn ("Restrict", [f, a]) => App (App (Const "Restrict", translateNBGTermToDependent f), translateNBGTermToDependent a)
-      | NBGCompiler.Fn ("SubstVar", [t, x, v]) => App (App (App (Const "SubstVar", translateNBGTermToDependent t), translateNBGTermToDependent x), translateNBGTermToDependent v)
+        ProofExpressions.Const "set1" => Const "set1"
+      | ProofExpressions.Const "set2" => Const "set2"
+      | ProofExpressions.Const c => Var c
+      | ProofExpressions.BVar i => Var ("_bv" ^ Int.toString i)
+      | ProofExpressions.FVar x => Var x
+      | ProofExpressions.Fn ("Restrict", [f, a]) => App (App (Const "Restrict", translateNBGTermToDependent f), translateNBGTermToDependent a)
+      | ProofExpressions.Fn ("SubstVar", [t, x, v]) => App (App (App (Const "SubstVar", translateNBGTermToDependent t), translateNBGTermToDependent x), translateNBGTermToDependent v)
       (* [WHY] #8096: a function symbol applied to arguments is that application. Before
          2026-11-26 the symbol was dropped and the arguments folded into Dunaev pairs, so
          F(a) (ValOf) and every other function symbol translated to the same pair term. *)
-      | NBGCompiler.Fn (f, args) =>
+      | ProofExpressions.Fn (f, args) =>
           let
             val head =
               if List.exists (fn (n, _) => n = f) crossCheckContext then Const f else Var f
           in
             List.foldl (fn (arg, acc) => App (acc, translateNBGTermToDependent arg)) head args
           end
-      | NBGCompiler.CKappa (x, body) =>
+      | ProofExpressions.CKappa (x, body) =>
           App (Const "Kappa", Lam (x, TClass, translateNBGTypeToDependent ((x, TClass) :: []) body))
-      | NBGCompiler.CEps (x, body) =>
+      | ProofExpressions.CEps (x, body) =>
           App (Const "Eps", Lam (x, TClass, translateNBGTypeToDependent ((x, TClass) :: []) body))
-      | NBGCompiler.CIota (x, body) =>
+      | ProofExpressions.CIota (x, body) =>
           App (Const "Iota", Lam (x, TClass, translateNBGTypeToDependent ((x, TClass) :: []) body))
-      | NBGCompiler.CEmpty => Const "EmptySet"
-      | NBGCompiler.CUniv => Const "V"
-      | NBGCompiler.CSingleton a => App (Const "Singleton", translateNBGTermToDependent a)
-      | NBGCompiler.CUPair (a, b) => App (App (Const "UPair", translateNBGTermToDependent a), translateNBGTermToDependent b)
-      (* [WHY] COPair is the Kuratowski pair <a, b>_K (nbg_compiler.ML); translate it to its
+      | ProofExpressions.CEmpty => Const "EmptySet"
+      | ProofExpressions.CUniv => Const "V"
+      | ProofExpressions.CSingleton a => App (Const "Singleton", translateNBGTermToDependent a)
+      | ProofExpressions.CUPair (a, b) => App (App (Const "UPair", translateNBGTermToDependent a), translateNBGTermToDependent b)
+      (* [WHY] COPair is the Kuratowski pair <a, b>_K (proof_expressions.ML); translate it to its
          definition {{a},{a,b}}, not to an opaque constant. *)
-      | NBGCompiler.COPair (a, b) => VerifiedTheorems.OPair (translateNBGTermToDependent a) (translateNBGTermToDependent b)
-      | NBGCompiler.CDOPair (a, b) => App (App (Const "DOPair", translateNBGTermToDependent a), translateNBGTermToDependent b)
-      | NBGCompiler.CPr1 p => App (Const "DunaevPr1", translateNBGTermToDependent p)
-      | NBGCompiler.CPr2 p => App (Const "DunaevPr2", translateNBGTermToDependent p)
-      | NBGCompiler.CBinUnion (a, b) => App (App (Const "BinUnion", translateNBGTermToDependent a), translateNBGTermToDependent b)
-      | NBGCompiler.CBinInter (a, b) => App (App (Const "BinInter", translateNBGTermToDependent a), translateNBGTermToDependent b)
-      | NBGCompiler.CDiff (a, b) => App (App (Const "Diff", translateNBGTermToDependent a), translateNBGTermToDependent b)
-      | NBGCompiler.CUnion a => App (Const "Union", translateNBGTermToDependent a)
-      | NBGCompiler.CInter a => App (Const "Inter", translateNBGTermToDependent a)
-      | NBGCompiler.CPower a => App (Const "Power", translateNBGTermToDependent a)
-      | NBGCompiler.CSucc a => App (Const "SuccOrd", translateNBGTermToDependent a)
-      | NBGCompiler.COmega => Const "omega"
-      | NBGCompiler.COn => Const "On"
+      | ProofExpressions.COPair (a, b) =>
+          translateNBGTermToDependent (ProofExpressions.CUPair (ProofExpressions.CSingleton a, ProofExpressions.CUPair (a, b)))
+      | ProofExpressions.CDOPair (a, b) => App (App (Const "DOPair", translateNBGTermToDependent a), translateNBGTermToDependent b)
+      | ProofExpressions.CPr1 p => App (Const "DunaevPr1", translateNBGTermToDependent p)
+      | ProofExpressions.CPr2 p => App (Const "DunaevPr2", translateNBGTermToDependent p)
+      | ProofExpressions.CBinUnion (a, b) => App (App (Const "BinUnion", translateNBGTermToDependent a), translateNBGTermToDependent b)
+      | ProofExpressions.CBinInter (a, b) => App (App (Const "BinInter", translateNBGTermToDependent a), translateNBGTermToDependent b)
+      | ProofExpressions.CDiff (a, b) => App (App (Const "Difference", translateNBGTermToDependent a), translateNBGTermToDependent b)
+      | ProofExpressions.CUnion a => App (Const "Union", translateNBGTermToDependent a)
+      | ProofExpressions.CInter a => App (Const "Inter", translateNBGTermToDependent a)
+      | ProofExpressions.CPower a => App (Const "Power", translateNBGTermToDependent a)
+      | ProofExpressions.CSucc a => App (Const "SuccOrd", translateNBGTermToDependent a)
+      | ProofExpressions.COmega => Const "omega"
+      | ProofExpressions.COn => Const "On"
     end
 
-  and translateNBGTypeToDependent (extraCtx: DependentTypeChecker.Context) (ty: NBGCompiler.Type) : DependentSyntax.Term =
+  and translateNBGTypeToDependent (extraCtx: DependentTypeChecker.Context) (ty: ProofExpressions.Type) : DependentSyntax.Term =
     let
       open DependentSyntax
       val trTm = translateNBGTermToDependent
@@ -100,118 +100,118 @@ struct
       fun pred3 name a b c = App (App (App (Const name, trTm a), trTm b), trTm c)
     in
       case ty of
-        NBGCompiler.TProp => Const "True"
-      | NBGCompiler.TIn (a, b) => VerifiedTheorems.In (trTm a) (trTm b)
-      | NBGCompiler.TEq (a, b) => VerifiedTheorems.Eq (trTm a) (trTm b)
-      | NBGCompiler.TSet a => VerifiedTheorems.IsSet (trTm a)
-      | NBGCompiler.TSub (a, b) => VerifiedTheorems.Subset (trTm a) (trTm b)
-      | NBGCompiler.TProper a => VerifiedTheorems.IsProper (trTm a)
-      | NBGCompiler.TTrans a => VerifiedTheorems.Trans (trTm a)
-      | NBGCompiler.TOrd a => VerifiedTheorems.Ord (trTm a)
-      | NBGCompiler.TLimitOrd a => pred1 "LimitOrd" a
-      | NBGCompiler.TNonemptyLimitOrd a => pred1 "NonemptyLimitOrd" a
-      | NBGCompiler.TClassPreuniverse a => pred1 "ClassPreuniverse" a
-      | NBGCompiler.TFamily (r,f,g,d) =>
-          List.foldl (fn (a,h) => App (h,trTm a)) (Const (NBGCompiler.familyName (r,d))) (NBGCompiler.familyArgs f g d)
-      | NBGCompiler.TInd a => VerifiedTheorems.Ind (trTm a)
-      | NBGCompiler.THereditary a => pred1 "Hereditary" a
-      | NBGCompiler.TPowerful a => pred1 "Powerful" a
-      | NBGCompiler.TPairful a => pred1 "Pairful" a
-      | NBGCompiler.TTight a => pred1 "Tight" a
-      | NBGCompiler.TCardLess (a, b) => pred2 "CardLess" a b
-      | NBGCompiler.TCardLessEq (a, b) => pred2 "CardLessEq" a b
-      | NBGCompiler.TClassUniverse a => App (Const "ClassUniverse", trTm a)
-      | NBGCompiler.TUniverse a => App (Const "Universe", trTm a)
-      | NBGCompiler.TFunc (f, a, b) => pred3 "ClassMap" f a b
-      | NBGCompiler.TInjective (f, a, b) => conj (pred3 "ClassMap" f a b) (pred1 "ClassInjection" f)
-      | NBGCompiler.TArrow (a, b) => impl (trTy a) (trTy b)
-      | NBGCompiler.TProd (a, b) => conj (trTy a) (trTy b)
-      | NBGCompiler.TOr (a, b) => disj (trTy a) (trTy b)
-      | NBGCompiler.TBottom => Const "False"
-      | NBGCompiler.TTop => Const "True"
-      | NBGCompiler.TNeg a => impl (trTy a) (Const "False")
-      | NBGCompiler.TIff (a, b) => iff (trTy a) (trTy b)
+        ProofExpressions.TProp => Const "True"
+      | ProofExpressions.TIn (a, b) => VerifiedTheorems.In (trTm a) (trTm b)
+      | ProofExpressions.TEq (a, b) => VerifiedTheorems.Eq (trTm a) (trTm b)
+      | ProofExpressions.TSet a => VerifiedTheorems.IsSet (trTm a)
+      | ProofExpressions.TSub (a, b) => VerifiedTheorems.Subset (trTm a) (trTm b)
+      | ProofExpressions.TProper a => VerifiedTheorems.IsProper (trTm a)
+      | ProofExpressions.TTrans a => VerifiedTheorems.Trans (trTm a)
+      | ProofExpressions.TOrd a => VerifiedTheorems.Ord (trTm a)
+      | ProofExpressions.TLimitOrd a => pred1 "LimitOrd" a
+      | ProofExpressions.TNonemptyLimitOrd a => pred1 "NonemptyLimitOrd" a
+      | ProofExpressions.TClassPreuniverse a => pred1 "ClassPreuniverse" a
+      | ProofExpressions.TFamily (r,f,g,d) =>
+          List.foldl (fn (a,h) => App (h,trTm a)) (Const (ProofExpressions.familyName (r,d))) (ProofExpressions.familyArgs f g d)
+      | ProofExpressions.TInd a => VerifiedTheorems.Ind (trTm a)
+      | ProofExpressions.THereditary a => pred1 "Hereditary" a
+      | ProofExpressions.TPowerful a => pred1 "Powerful" a
+      | ProofExpressions.TPairful a => pred1 "Pairful" a
+      | ProofExpressions.TTight a => pred1 "Tight" a
+      | ProofExpressions.TCardLess (a, b) => pred2 "CardLess" a b
+      | ProofExpressions.TCardLessEq (a, b) => pred2 "CardLessEq" a b
+      | ProofExpressions.TClassUniverse a => App (Const "ClassUniverse", trTm a)
+      | ProofExpressions.TUniverse a => App (Const "Universe", trTm a)
+      | ProofExpressions.TFunc (f, a, b) => pred3 "ClassMap" f a b
+      | ProofExpressions.TInjective (f, a, b) => conj (pred3 "ClassMap" f a b) (pred1 "ClassInjection" f)
+      | ProofExpressions.TArrow (a, b) => impl (trTy a) (trTy b)
+      | ProofExpressions.TProd (a, b) => conj (trTy a) (trTy b)
+      | ProofExpressions.TOr (a, b) => disj (trTy a) (trTy b)
+      | ProofExpressions.TBottom => Const "False"
+      | ProofExpressions.TTop => Const "True"
+      | ProofExpressions.TNeg a => impl (trTy a) (Const "False")
+      | ProofExpressions.TIff (a, b) => iff (trTy a) (trTy b)
       (* [WHY] #8096: a Set-sorted quantifier ranges over sets, so it becomes a Class
          quantifier with a Set guard (before 2026-11-26 the guard was dropped, which made
          the translated statement stronger than the .mktd3 one). The existential is the one
          impredicative existential of MKTD3 (VerifiedTheorems.Exists). *)
-      | NBGCompiler.TPi (x, s, body) =>
+      | ProofExpressions.TPi (x, s, body) =>
           let val bodyDep = translateNBGTypeToDependent ((x, TClass) :: extraCtx) body in
             case s of
-              NBGCompiler.SetSort => Pi (x, TClass, impl (VerifiedTheorems.IsSet (Var x)) bodyDep)
-            | NBGCompiler.ClassSort => Pi (x, TClass, bodyDep)
+              ProofExpressions.SetSort => Pi (x, TClass, impl (VerifiedTheorems.IsSet (Var x)) bodyDep)
+            | ProofExpressions.ClassSort => Pi (x, TClass, bodyDep)
           end
-      | NBGCompiler.TSigma (x, s, body) =>
+      | ProofExpressions.TSigma (x, s, body) =>
           let val bodyDep = translateNBGTypeToDependent ((x, TClass) :: extraCtx) body in
             case s of
-              NBGCompiler.SetSort => VerifiedTheorems.Exists x TClass (conj (VerifiedTheorems.IsSet (Var x)) bodyDep)
-            | NBGCompiler.ClassSort => VerifiedTheorems.Exists x TClass bodyDep
+              ProofExpressions.SetSort => VerifiedTheorems.Exists x TClass (conj (VerifiedTheorems.IsSet (Var x)) bodyDep)
+            | ProofExpressions.ClassSort => VerifiedTheorems.Exists x TClass bodyDep
           end
     end
 
-  fun freeClassVarsOfTerm (tm: NBGCompiler.Term) : string list =
+  fun freeClassVarsOfTerm (tm: ProofExpressions.Term) : string list =
     case tm of
-      NBGCompiler.Const c => [c]
-    | NBGCompiler.BVar i => ["_bv" ^ Int.toString i]
-    | NBGCompiler.FVar x => [x]
-    | NBGCompiler.Fn (_, args) => List.concat (List.map freeClassVarsOfTerm args)
-    | NBGCompiler.CKappa (x, body) => List.filter (fn v => v <> x) (freeClassVarsOfType body)
-    | NBGCompiler.CEps (x, body) => List.filter (fn v => v <> x) (freeClassVarsOfType body)
-    | NBGCompiler.CIota (x, body) => List.filter (fn v => v <> x) (freeClassVarsOfType body)
-    | NBGCompiler.CEmpty => []
-    | NBGCompiler.CUniv => []
-    | NBGCompiler.CSingleton a => freeClassVarsOfTerm a
-    | NBGCompiler.CUPair (a, b) => freeClassVarsOfTerm a @ freeClassVarsOfTerm b
-    | NBGCompiler.COPair (a, b) => freeClassVarsOfTerm a @ freeClassVarsOfTerm b
-    | NBGCompiler.CDOPair (a, b) => freeClassVarsOfTerm a @ freeClassVarsOfTerm b
-    | NBGCompiler.CPr1 p => freeClassVarsOfTerm p
-    | NBGCompiler.CPr2 p => freeClassVarsOfTerm p
-    | NBGCompiler.CBinUnion (a, b) => freeClassVarsOfTerm a @ freeClassVarsOfTerm b
-    | NBGCompiler.CBinInter (a, b) => freeClassVarsOfTerm a @ freeClassVarsOfTerm b
-    | NBGCompiler.CDiff (a, b) => freeClassVarsOfTerm a @ freeClassVarsOfTerm b
-    | NBGCompiler.CUnion a => freeClassVarsOfTerm a
-    | NBGCompiler.CInter a => freeClassVarsOfTerm a
-    | NBGCompiler.CPower a => freeClassVarsOfTerm a
-    | NBGCompiler.CSucc a => freeClassVarsOfTerm a
-    | NBGCompiler.COmega => []
-    | NBGCompiler.COn => []
+      ProofExpressions.Const c => [c]
+    | ProofExpressions.BVar i => ["_bv" ^ Int.toString i]
+    | ProofExpressions.FVar x => [x]
+    | ProofExpressions.Fn (_, args) => List.concat (List.map freeClassVarsOfTerm args)
+    | ProofExpressions.CKappa (x, body) => List.filter (fn v => v <> x) (freeClassVarsOfType body)
+    | ProofExpressions.CEps (x, body) => List.filter (fn v => v <> x) (freeClassVarsOfType body)
+    | ProofExpressions.CIota (x, body) => List.filter (fn v => v <> x) (freeClassVarsOfType body)
+    | ProofExpressions.CEmpty => []
+    | ProofExpressions.CUniv => []
+    | ProofExpressions.CSingleton a => freeClassVarsOfTerm a
+    | ProofExpressions.CUPair (a, b) => freeClassVarsOfTerm a @ freeClassVarsOfTerm b
+    | ProofExpressions.COPair (a, b) => freeClassVarsOfTerm a @ freeClassVarsOfTerm b
+    | ProofExpressions.CDOPair (a, b) => freeClassVarsOfTerm a @ freeClassVarsOfTerm b
+    | ProofExpressions.CPr1 p => freeClassVarsOfTerm p
+    | ProofExpressions.CPr2 p => freeClassVarsOfTerm p
+    | ProofExpressions.CBinUnion (a, b) => freeClassVarsOfTerm a @ freeClassVarsOfTerm b
+    | ProofExpressions.CBinInter (a, b) => freeClassVarsOfTerm a @ freeClassVarsOfTerm b
+    | ProofExpressions.CDiff (a, b) => freeClassVarsOfTerm a @ freeClassVarsOfTerm b
+    | ProofExpressions.CUnion a => freeClassVarsOfTerm a
+    | ProofExpressions.CInter a => freeClassVarsOfTerm a
+    | ProofExpressions.CPower a => freeClassVarsOfTerm a
+    | ProofExpressions.CSucc a => freeClassVarsOfTerm a
+    | ProofExpressions.COmega => []
+    | ProofExpressions.COn => []
 
-  and freeClassVarsOfType (ty: NBGCompiler.Type) : string list =
+  and freeClassVarsOfType (ty: ProofExpressions.Type) : string list =
     case ty of
-      NBGCompiler.TProp => []
-    | NBGCompiler.TIn (a, b) => freeClassVarsOfTerm a @ freeClassVarsOfTerm b
-    | NBGCompiler.TEq (a, b) => freeClassVarsOfTerm a @ freeClassVarsOfTerm b
-    | NBGCompiler.TSet a => freeClassVarsOfTerm a
-    | NBGCompiler.TSub (a, b) => freeClassVarsOfTerm a @ freeClassVarsOfTerm b
-    | NBGCompiler.TProper a => freeClassVarsOfTerm a
-    | NBGCompiler.TTrans a => freeClassVarsOfTerm a
-    | NBGCompiler.TOrd a => freeClassVarsOfTerm a
-    | NBGCompiler.TLimitOrd a => freeClassVarsOfTerm a
-    | NBGCompiler.TNonemptyLimitOrd a => freeClassVarsOfTerm a
-    | NBGCompiler.TClassPreuniverse a => freeClassVarsOfTerm a
-    | NBGCompiler.TFamily (_,f,g,d) => List.concat (List.map freeClassVarsOfTerm (NBGCompiler.familyArgs f g d))
-    | NBGCompiler.TInd a => freeClassVarsOfTerm a
-    | NBGCompiler.THereditary a => freeClassVarsOfTerm a
-    | NBGCompiler.TPowerful a => freeClassVarsOfTerm a
-    | NBGCompiler.TPairful a => freeClassVarsOfTerm a
-    | NBGCompiler.TTight a => freeClassVarsOfTerm a
-    | NBGCompiler.TCardLess (a, b) => freeClassVarsOfTerm a @ freeClassVarsOfTerm b
-    | NBGCompiler.TCardLessEq (a, b) => freeClassVarsOfTerm a @ freeClassVarsOfTerm b
-    | NBGCompiler.TClassUniverse a => freeClassVarsOfTerm a
-    | NBGCompiler.TUniverse a => freeClassVarsOfTerm a
-    | NBGCompiler.TFunc (f, a, b) => freeClassVarsOfTerm f @ freeClassVarsOfTerm a @ freeClassVarsOfTerm b
-    | NBGCompiler.TInjective (f, a, b) => freeClassVarsOfTerm f @ freeClassVarsOfTerm a @ freeClassVarsOfTerm b
-    | NBGCompiler.TArrow (a, b) => freeClassVarsOfType a @ freeClassVarsOfType b
-    | NBGCompiler.TProd (a, b) => freeClassVarsOfType a @ freeClassVarsOfType b
-    | NBGCompiler.TOr (a, b) => freeClassVarsOfType a @ freeClassVarsOfType b
-    | NBGCompiler.TBottom => []
-    | NBGCompiler.TTop => []
-    | NBGCompiler.TNeg a => freeClassVarsOfType a
-    | NBGCompiler.TIff (a, b) => freeClassVarsOfType a @ freeClassVarsOfType b
-    | NBGCompiler.TPi (x, _, body) => List.filter (fn v => v <> x) (freeClassVarsOfType body)
-    | NBGCompiler.TSigma (x, _, body) => List.filter (fn v => v <> x) (freeClassVarsOfType body)
+      ProofExpressions.TProp => []
+    | ProofExpressions.TIn (a, b) => freeClassVarsOfTerm a @ freeClassVarsOfTerm b
+    | ProofExpressions.TEq (a, b) => freeClassVarsOfTerm a @ freeClassVarsOfTerm b
+    | ProofExpressions.TSet a => freeClassVarsOfTerm a
+    | ProofExpressions.TSub (a, b) => freeClassVarsOfTerm a @ freeClassVarsOfTerm b
+    | ProofExpressions.TProper a => freeClassVarsOfTerm a
+    | ProofExpressions.TTrans a => freeClassVarsOfTerm a
+    | ProofExpressions.TOrd a => freeClassVarsOfTerm a
+    | ProofExpressions.TLimitOrd a => freeClassVarsOfTerm a
+    | ProofExpressions.TNonemptyLimitOrd a => freeClassVarsOfTerm a
+    | ProofExpressions.TClassPreuniverse a => freeClassVarsOfTerm a
+    | ProofExpressions.TFamily (_,f,g,d) => List.concat (List.map freeClassVarsOfTerm (ProofExpressions.familyArgs f g d))
+    | ProofExpressions.TInd a => freeClassVarsOfTerm a
+    | ProofExpressions.THereditary a => freeClassVarsOfTerm a
+    | ProofExpressions.TPowerful a => freeClassVarsOfTerm a
+    | ProofExpressions.TPairful a => freeClassVarsOfTerm a
+    | ProofExpressions.TTight a => freeClassVarsOfTerm a
+    | ProofExpressions.TCardLess (a, b) => freeClassVarsOfTerm a @ freeClassVarsOfTerm b
+    | ProofExpressions.TCardLessEq (a, b) => freeClassVarsOfTerm a @ freeClassVarsOfTerm b
+    | ProofExpressions.TClassUniverse a => freeClassVarsOfTerm a
+    | ProofExpressions.TUniverse a => freeClassVarsOfTerm a
+    | ProofExpressions.TFunc (f, a, b) => freeClassVarsOfTerm f @ freeClassVarsOfTerm a @ freeClassVarsOfTerm b
+    | ProofExpressions.TInjective (f, a, b) => freeClassVarsOfTerm f @ freeClassVarsOfTerm a @ freeClassVarsOfTerm b
+    | ProofExpressions.TArrow (a, b) => freeClassVarsOfType a @ freeClassVarsOfType b
+    | ProofExpressions.TProd (a, b) => freeClassVarsOfType a @ freeClassVarsOfType b
+    | ProofExpressions.TOr (a, b) => freeClassVarsOfType a @ freeClassVarsOfType b
+    | ProofExpressions.TBottom => []
+    | ProofExpressions.TTop => []
+    | ProofExpressions.TNeg a => freeClassVarsOfType a
+    | ProofExpressions.TIff (a, b) => freeClassVarsOfType a @ freeClassVarsOfType b
+    | ProofExpressions.TPi (x, _, body) => List.filter (fn v => v <> x) (freeClassVarsOfType body)
+    | ProofExpressions.TSigma (x, _, body) => List.filter (fn v => v <> x) (freeClassVarsOfType body)
 
-  fun checkNBGTypeInDependentKernel (ty: NBGCompiler.Type) : bool =
+  fun checkNBGTypeInDependentKernel (ty: ProofExpressions.Type) : bool =
     let
       val fvs = freeClassVarsOfType ty
       val fvCtx = List.map (fn v => (v, DependentSyntax.TClass)) fvs
@@ -222,17 +222,17 @@ struct
     end
 
   (* =========================================================================
-     #8096 step 1: elaborate NBGCompiler proof terms (Expr) into DependentSyntax terms
+     #8096 step 1: elaborate ProofExpressions proof terms (Expr) into DependentSyntax terms
      checked by DependentTypeChecker, the one MKTD3 kernel. A Set-sorted binder becomes a
-     Class binder plus a hypothesis hset_x : Set x; every place where NBGCompiler accepts a
+     Class binder plus a hypothesis hset_x : Set x; every place where ProofExpressions accepts a
      term as a set without proof (isKnownSetTerm) needs an explicit proof here (setProof).
      ========================================================================= *)
   exception Elab of string
 
-  (* [WHY] #8508: a postulate of NBGCompiler.initialNBGContext is no constant of the MKTD3
-     kernel. Each one that the library proves stands for that proof here; the check below
-     makes sure, when this file is loaded, that the proof has the statement of the
-     postulate. pst_union and pst_power bind x as a set and repeat the hypothesis Set x. *)
+  (* [WHY] #8508: a postulate of ProofExpressions.initialNBGContext is no constant of the MKTD3
+     kernel. Each one stands for its library proof here; the check below makes sure, when this
+     file is loaded, that the proof has the statement of the postulate. pst_union and pst_power bind x as a set and repeat the hypothesis Set x. *)
+  val infinityProof = DependentSyntax.Pair (DependentSyntax.Const "axm_omega_set", DependentSyntax.Const "thm_omega_ind")
   val postulateProofs : (string * DependentSyntax.Term) list =
     let
       open DependentSyntax
@@ -241,22 +241,23 @@ struct
           Lam ("hx", App (Const "Set", Var "x"), App (App (Const axiom, Var "x"), Var "hx"))))
     in
       [("pst_dunaev_pair_set", Const "thm_dunaev_pair_set"),
+       ("pst_dunaev_pair_swap_set", Const "thm_dunaev_pair_swap_set"),
        ("pst_union", setFunction "axm_union_set"),
        ("pst_power", setFunction "axm_exponent"),
-       ("pst_infinity", Pair (Const "axm_omega_set", Const "thm_omega_ind"))]
+       ("pst_infinity", infinityProof)]
     end
   val _ = List.app (fn (n, proof) =>
-    case List.find (fn (m, _) => m = n) NBGCompiler.initialNBGContext of
-      NONE => raise Fail ("nbg_kernel_bridge: " ^ n ^ " is no postulate of initialNBGContext")
+    case List.find (fn (m, _) => m = n) ProofExpressions.initialNBGContext of
+      NONE => raise Fail ("proof_expression_to_kernel: " ^ n ^ " is no postulate of initialNBGContext")
     | SOME (_, ty) =>
         DependentTypeChecker.check (citedTheorems @ constantsContext) proof
           (translateNBGTypeToDependent [] ty)
         handle DependentTypeChecker.TypeError m =>
-          raise Fail ("nbg_kernel_bridge: the proof of " ^ n ^ " does not check: " ^ m)) postulateProofs
+          raise Fail ("proof_expression_to_kernel: the proof of " ^ n ^ " does not check: " ^ m)) postulateProofs
 
   local
     open DependentSyntax
-    structure N = NBGCompiler
+    structure N = ProofExpressions
     val trTm = translateNBGTermToDependent
     fun trTy ty = translateNBGTypeToDependent [] ty
     fun hset x = "hset_" ^ x
@@ -296,7 +297,7 @@ struct
            | N.CPower a => App (App (Const "axm_exponent", trTm a), setProof sctx ctx a)
            | _ => raise Elab ("no explicit proof that " ^ N.termToString t ^ " is a set"))
     (* [WHY] DependentTypeChecker's eliminators (Fst, Snd, application) need the head shape
-       syntactically; NBGCompiler reaches it by its own unfolding. Where the .mktd3 type is not
+       syntactically; ProofExpressions reaches it by its own unfolding. Where the .mktd3 type is not
        already a product/arrow, state the unfolded type with a typed let, which the checker
        verifies by conversion. *)
     fun asShape (ty: N.Type) (t: Term) : Term =
@@ -512,6 +513,22 @@ struct
             App (App (el (N.EAxiom ("axm_extensionality", N.axExtensionality)), trTm a), trTm b)
         | N.EAxFoundation a => App (foundationProof, trTm a)
         | N.EAxPower a => App (Const "axm_exponent", trTm a)
+        | N.EAxUnion a => App (Const "axm_union_set", trTm a)
+        | N.EAxInfinity => infinityProof
+        | N.EAxPairing (a, b) =>
+            (* z in {a, b} is Set z /\ (z = a \/ z = b) by definition *)
+            let
+              val z = N.freshVar "_z" (N.unionVars (N.freeVarsTerm a) (N.freeVarsTerm b))
+              val isPart = N.TOr (N.TEq (N.FVar z, a), N.TEq (N.FVar z, b))
+              val inPair = N.TIn (N.FVar z, N.CUPair (a, b))
+              val members = Lam (z, TClass, Lam ("_sz", trTy (N.TSet (N.FVar z)),
+                Pair (Lam ("_m", trTy inPair,
+                        Snd (Let ("_u", trTy (N.TProd (N.TSet (N.FVar z), isPart)), Var "_m", Var "_u"))),
+                      Lam ("_c", trTy isPart, Pair (Var "_sz", Var "_c")))))
+            in
+              Lam ("_sets", trTy (N.TProd (N.TSet a, N.TSet b)),
+                Pair (App (App (App (Const "axm_pair_set", trTm a), trTm b), Var "_sets"), members))
+            end
         | N.EAxDOPairProj (a, b) =>
             Pair (App (App (Const "thm_dunaev_pr1_derived", trTm a), trTm b), App (App (Const "thm_dunaev_pr2_derived", trTm a), trTm b))
         | _ => raise Elab ("no elaboration rule for " ^ N.exprToString e)
@@ -521,15 +538,15 @@ struct
   (* elaborate and check one bridged proof; NONE when it is checked, SOME reason otherwise *)
   (* prev: earlier theorems of the same file, (name, .mktd3 type, elaborated proof); a later
      proof may cite them, so it is checked under typed lets binding them. *)
-  fun elaborateExpectedWith (prev: (string * NBGCompiler.Type * DependentSyntax.Term) list)
-                    (name: string, lvl: NBGCompiler.TheoryLevel, ty: NBGCompiler.Type, prf: NBGCompiler.Expr)
+  fun elaborateExpectedWith (prev: (string * ProofExpressions.Type * DependentSyntax.Term) list)
+                    (name: string, lvl: ProofExpressions.TheoryLevel, ty: ProofExpressions.Type, prf: ProofExpressions.Expr)
                     : DependentSyntax.Term option * string option =
     let
       (* [WHY] Earlier terms are already closed, checked proofs. Wrapping every
          earlier theorem in every later proof causes exponential rechecking even
          for unrelated declarations. Keep only referenced names, with the newest
          declaration winning just as in the surface compiler's context. *)
-      val usedNames = NBGCompiler.freeExprVars prf
+      val usedNames = ProofExpressions.freeExprVars prf
       val referenced = List.foldl (fn (entry as (n, _, _), acc) =>
         if List.exists (fn used => used = n) usedNames andalso
            not (List.exists (fn (seen, _, _) => seen = n) acc)
@@ -550,7 +567,7 @@ struct
   fun elaborateWith prev (name, lvl, prf) =
     let
       val nctx = List.map (fn (n, t, _) => (n, t)) (List.rev prev)
-      val ty = NBGCompiler.typeCheckWithSortAndTheory lvl [] nctx prf
+      val ty = ProofExpressions.typeCheckWithSortAndTheory lvl [] nctx prf
     in
       elaborateExpectedWith prev (name, lvl, ty, prf)
     end
@@ -559,7 +576,7 @@ struct
   (* The strict check of MKTD2 (docs/reference/rules/mktd2_rules.tex) for a formula and its proof that the
      MKTD3 kernel accepts, as for the library records (mktd2_classification.ML): "MKTD2",
      "MKTD2 schema", or "MKTD3 only: " with the first violation. *)
-  fun strictVerdict (formula: NBGCompiler.Type, t: DependentSyntax.Term) : bool * string =
+  fun strictVerdict (formula: ProofExpressions.Type, t: DependentSyntax.Term) : bool * string =
     let
       val (ps1, v1) = DependentTypeChecker.strictSchema crossCheckContext (translateNBGTypeToDependent [] formula)
       val (ps2, v2) = DependentTypeChecker.strictSchema crossCheckContext t
@@ -573,11 +590,11 @@ struct
      untrusted front end. Only successful kernel checks enter the context of
      subsequent declarations. This also preserves per-declaration theory levels. A theorem of
      MKTD2 must also pass the strict check. *)
-  fun elaborateDeclarations (decls: NBGSurfaceCompiler.CheckedTheorem list)
+  fun elaborateDeclarations (decls: ProofExpressionReader.CheckedTheorem list)
       : (string * string option) list =
     let
       fun go [] _ acc = List.rev acc
-        | go ((th: NBGSurfaceCompiler.CheckedTheorem) :: rest) prev acc =
+        | go ((th: ProofExpressionReader.CheckedTheorem) :: rest) prev acc =
             let
               val {name, theory, formula, proofTerm, ...} = th
               val (termOpt, err) = elaborateExpectedWith prev (name, theory, formula, proofTerm)
@@ -593,10 +610,10 @@ struct
 
   (* #8231: strictVerdict for every declaration the MKTD3 kernel accepts. Rejected declarations are
      left out; elaborateDeclarations reports them. *)
-  fun strictDeclarations (decls: NBGSurfaceCompiler.CheckedTheorem list) : (string * string) list =
+  fun strictDeclarations (decls: ProofExpressionReader.CheckedTheorem list) : (string * string) list =
     let
       fun go [] _ acc = List.rev acc
-        | go ((th: NBGSurfaceCompiler.CheckedTheorem) :: rest) prev acc =
+        | go ((th: ProofExpressionReader.CheckedTheorem) :: rest) prev acc =
             let
               val {name, theory, formula, proofTerm, ...} = th
             in
@@ -609,11 +626,11 @@ struct
       go decls [] []
     end
 
-  fun elaborateAndCheck (p: string * NBGCompiler.TheoryLevel * NBGCompiler.Expr) : string option =
+  fun elaborateAndCheck (p: string * ProofExpressions.TheoryLevel * ProofExpressions.Expr) : string option =
     #2 (elaborateWith [] p)
 
   (* a .mktd3 file: theorems in order, each may cite the earlier ones *)
-  fun elaborateFile (progs: (string * NBGCompiler.TheoryLevel * NBGCompiler.Expr) list) : (string * string option) list =
+  fun elaborateFile (progs: (string * ProofExpressions.TheoryLevel * ProofExpressions.Expr) list) : (string * string option) list =
     let
       fun go [] _ acc = List.rev acc
         | go ((n, l, p) :: rest) prev acc =
@@ -621,7 +638,7 @@ struct
               val (termOpt, err) = elaborateWith prev (n, l, p)
               val prev' =
                 case termOpt of
-                  SOME t => prev @ [(n, NBGCompiler.typeCheckWithSortAndTheory l [] (List.map (fn (a, b, _) => (a, b)) prev) p, t)]
+                  SOME t => prev @ [(n, ProofExpressions.typeCheckWithSortAndTheory l [] (List.map (fn (a, b, _) => (a, b)) prev) p, t)]
                 | NONE => prev
             in
               go rest prev' ((n, err) :: acc)

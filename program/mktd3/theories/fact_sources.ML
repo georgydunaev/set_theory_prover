@@ -1,6 +1,6 @@
 (**
   set_theory_prover/program/mktd3/theories/fact_sources.ML
-  The facts that MKTD3 proves outside its .mktd3 library (#8449): each proof of mktd3/nbg/nbg_*.ML, with the theorems of the
+  The facts that MKTD3 proves outside its .mktd3 library (#8449): each proof expression stated in SML, with the theorems of the
   library (program/mktd3/theories/*.mktd3) that state the same. Run by tools/repetitions.py --sources
   after the NBG libraries are loaded.
 
@@ -49,8 +49,8 @@ struct
   (* (name, file) of the library theorems, and their keys *)
   fun libraryKeys (path : string) =
     let
-      val files = List.mapPartial (fn (p, NbgTermLayer.SourceTheorem { name, ... }) => SOME (name, NbgRepetitions.baseName p) | _ => NONE)
-                    (NbgTermLayer.sourceEntries path)
+      val files = List.mapPartial (fn (p, KernelTermReader.SourceTheorem { name, ... }) => SOME (name, NbgRepetitions.baseName p) | _ => NONE)
+                    (KernelTermReader.sourceEntries path)
       fun fileOf n = getOpt (Option.map #2 (List.find (fn (m, _) => m = n) files), "?")
     in List.map (fn (r : LibraryBase.TheoremRecord) => (#name r ^ " (" ^ fileOf (#name r) ^ ")", keys (#statement r)))
          VerifiedTheorems.allTheorems
@@ -63,17 +63,17 @@ struct
   fun row (source : string, name : string, found : string list) =
     source ^ " " ^ name ^ ": " ^ (if List.null found then "none" else String.concatWith ", " found)
 
-  (* the report; nbg is (file, name, proof) for every proof of mktd3/nbg/nbg_*.ML *)
-  fun report (path : string) (nbg : (string * string * (unit -> NBGCompiler.Expr)) list) : string list =
+  (* the report; nbg is (file, name, proof) for every proof expression stated in SML *)
+  fun report (path : string) (nbg : (string * string * (unit -> ProofExpressions.Expr)) list) : string list =
     let
       val lib = libraryKeys path
       fun nbgRow (file, name, proof) =
         let
-          val formula = NBGCompiler.typeCheckWithTheory NBGCompiler.MK_Impredicative [] (proof ())
-          val fvs = NBGKernelBridge.freeClassVarsOfType formula
+          val formula = ProofExpressions.typeCheckWithTheory ProofExpressions.MK_Impredicative [] (proof ())
+          val fvs = ProofExpressionToKernel.freeClassVarsOfType formula
           fun dedup [] = [] | dedup (x :: xs) = x :: dedup (List.filter (fn y => y <> x) xs)
           val fvs = dedup fvs
-          val t = NBGKernelBridge.translateNBGTypeToDependent (List.map (fn v => (v, TClass)) fvs) formula
+          val t = ProofExpressionToKernel.translateNBGTypeToDependent (List.map (fn v => (v, TClass)) fvs) formula
           val closed = List.foldr (fn (v, b) => Pi (v, TClass, b)) t fvs
         in SOME (file, name, counterparts lib closed) end
         handle e => (TextIO.print ("FACT_SOURCES_SKIPPED=" ^ file ^ " " ^ name ^ ": " ^ exnMessage e ^ "\n"); NONE)
@@ -81,10 +81,10 @@ struct
       val skipped = List.length nbg - List.length nbgRows
       fun count rs = List.length (List.filter (fn (_, _, f) => not (List.null f)) rs)
     in
-      ("Facts proved outside the .mktd3 library: nbg/*.ML " ^ Int.toString (count nbgRows) ^ " of " ^
+      ("Facts proved outside the .mktd3 library: proof expressions in SML, " ^ Int.toString (count nbgRows) ^ " of " ^
          Int.toString (List.length nbgRows) ^ " also in the library, " ^ Int.toString skipped ^ " without an MKTD3 statement") ::
       "(the same statement: up to the names of bound variables and the order of the leading class binders, as written or with definitions unfolded)" ::
-      "" :: "mktd3/nbg/nbg_*.ML" :: "" ::
+      "" :: "The proof expressions stated in SML" :: "" ::
       List.map row nbgRows
     end
 end;

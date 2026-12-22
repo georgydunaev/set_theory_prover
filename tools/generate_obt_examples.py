@@ -5,7 +5,7 @@
   python3 tools/generate_obt_examples.py --check   # exit 1 if a file differs from what would be written
 
 The files say that they are generated. To change one, change its .mktd3 file or the generator
-(program/mktd3/theories/nbg_to_obt.ML) and run this script.
+(program/mktd3/theories/mktd3_to_obt.ML) and run this script.
 """
 import os
 import subprocess

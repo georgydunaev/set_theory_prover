@@ -3,7 +3,7 @@
 A theory file defines its types by their rules and proves theorems from them. `types.obt` is an example.
 Check a file: `./obelisk compile FILE.obt`. Show it with colours: `./obelisk view FILE.obt`
 (`--html PAGE.html` for a page). Write one from a `.mktd3`
-file: `./obelisk obt FILE.mktd3 -o FILE.obt` (`program/mktd3/theories/nbg_to_obt.ML`).
+file: `./obelisk obt FILE.mktd3 -o FILE.obt` (`program/mktd3/theories/mktd3_to_obt.ML`).
 
 ## Grammar
 
@@ -52,7 +52,7 @@ A section of a `Type` block may be missing, empty or repeated, except Formation,
 - A constant (`Const`): one typing rule `premises |- (NAME ...) : A`, where `A` is not `type`, and computation
   rules whose left side mentions `NAME`; the name has no other rules and is no theorem. Its arguments are
   those of its typing rule, as in a Type block: `(A : type) (x : A) |- (f x) : A` leaves `A` implicit.
-  `nbg_to_obt.ML` writes so the constants of the `.mktd3` library that are given by their members, and those without
+  `mktd3_to_obt.ML` writes so the constants of the `.mktd3` library that are given by their members, and those without
   a definition; a symbol with one equation is an abbreviation (decision `mktd3/definitions`).
   Constants joined by `and` are declared together before the computation rules, which may then use
   each of them (mutual recursion); a computation rule mentions one of them.

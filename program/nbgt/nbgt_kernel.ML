@@ -50,8 +50,8 @@ struct
     all_terms (fn d => fn Bound i => 0 <= i andalso i < d
                         | Free _ => true
                         | App (g, ts) => List.exists (fn s => s = (g, List.length ts)) functions) 0 p
-  (* a term that may be put in place of a name: well formed, without bound variables *)
-  fun closed_term t = well_formed (Eq (t, t))
+  (* a term that may be put in place of a name; it may have free names *)
+  fun well_formed_term t = well_formed (Eq (t, t))
   fun occurs x p = not (all_terms (fn _ => fn t => t <> Free x) 0 p)
   fun only_names xs p =
     all_terms (fn _ => fn Free y => List.exists (fn x => x = y) xs | _ => true) 0 p
@@ -97,7 +97,7 @@ struct
   type term_abbreviation = {name : string, params : string list, body : term}
   type abbreviation = {name : string, params : string list, body : form}
   fun abbreviate_term name params body : term_abbreviation =
-    if closed_term body andalso only_names params (Eq (body, body))
+    if well_formed_term body andalso only_names params (Eq (body, body))
     then {name = name, params = params, body = body} else raise NBGT ("abbreviation " ^ name)
   fun abbreviate name params body : abbreviation =
     if well_formed body andalso only_names params body then {name = name, params = params, body = body}
@@ -265,7 +265,7 @@ struct
   fun concl (Thm p) = p
   (* a formula given by the user is checked before it enters a theorem *)
   fun checked rule p = if well_formed p then p else raise NBGT (rule ^ ": not a well-formed formula")
-  fun checked_term rule t = if closed_term t then t else raise NBGT (rule ^ ": not a term without bound variables")
+  fun checked_term rule t = if well_formed_term t then t else raise NBGT (rule ^ ": not a well-formed term")
 
   fun axiom name =
     case List.find (fn (n, _) => n = name) axioms of

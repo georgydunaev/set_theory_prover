@@ -15,7 +15,7 @@ TOOLS_DIR = os.path.join(REPO_DIR, "tools")
 
 class TestDOPairsAlgebra(unittest.TestCase):
     def test_ticket_617_dunaev_cartesian_and_congruence(self):
-        """Verifies Ticket 617: Dunaev Cartesian Product, Converse, and Pair Congruence in NBGCompiler."""
+        """Verifies Ticket 617: Dunaev Cartesian Product, Converse, and Pair Congruence in ProofExpressions."""
         import sys
         sys.path.insert(0, TOOLS_DIR)
         from run_ml_safe import get_poly_bin
@@ -23,11 +23,11 @@ class TestDOPairsAlgebra(unittest.TestCase):
         self.assertIsNotNone(poly_bin)
 
         sml_script = """
-PolyML.use "shared/libs/unicodedefs.ML"; PolyML.use "shared/libs/system_names.ML"; PolyML.use "mktd3/nbg/nbg_compiler.ML";
-PolyML.use "mktd3/nbg/nbg_tactics.ML";
+PolyML.use "shared/libs/unicodedefs.ML"; PolyML.use "shared/libs/system_names.ML"; PolyML.use "mktd3/surface/proof_expressions.ML";
+PolyML.use "mktd3/surface/proof_expression_tactics.ML";
 
-open NBGCompiler;
-open NBGTactics;
+open ProofExpressions;
+open ProofExpressionTactics;
 
 val cart = mkDunaevCartesian (FVar "A", FVar "B");
 val conv = mkConverseRel (FVar "R");
@@ -68,8 +68,8 @@ OS.Process.exit OS.Process.success;
         self.assertIsNotNone(poly_bin)
 
         sml_script = """
-PolyML.use "shared/libs/unicodedefs.ML"; PolyML.use "shared/libs/system_names.ML"; PolyML.use "mktd3/nbg/nbg_compiler.ML";
-open NBGCompiler;
+PolyML.use "shared/libs/unicodedefs.ML"; PolyML.use "shared/libs/system_names.ML"; PolyML.use "mktd3/surface/proof_expressions.ML";
+open ProofExpressions;
 
 val ty = typeCheck [] proofRussellProper;
 val _ = case ty of

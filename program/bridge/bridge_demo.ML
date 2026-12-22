@@ -9,13 +9,11 @@
   PORTABILITY: Strict 7-bit ASCII Standard ML (CakeML + Poly/ML compatible).
 **)
 
-val _ =
-  if OS.FileSys.access ("program/mktd3/nbg/nbg_compiler.ML", []) then
-    (PolyML.use "program/shared/libs/unicodedefs.ML"; PolyML.use "program/shared/libs/system_names.ML"; PolyML.use "program/mktd3/nbg/nbg_compiler.ML";
-     PolyML.use "program/bridge/variant_bridge.ML")
-  else
-    (PolyML.use "/botworkspace/set_theory_prover/program/shared/libs/unicodedefs.ML"; PolyML.use "/botworkspace/set_theory_prover/program/shared/libs/system_names.ML"; PolyML.use "/botworkspace/set_theory_prover/program/mktd3/nbg/nbg_compiler.ML";
-     PolyML.use "/botworkspace/set_theory_prover/program/bridge/variant_bridge.ML");
+(* Run from the repository root, so that it reads the sources of this checkout. *)
+use "program/shared/libs/unicodedefs.ML";
+use "program/shared/libs/system_names.ML";
+use "program/mktd3/surface/proof_expressions.ML";
+use "program/bridge/variant_bridge.ML";
 
 structure FirstOrderAssistantMain =
 struct

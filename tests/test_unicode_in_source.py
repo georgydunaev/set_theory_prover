@@ -21,7 +21,7 @@ import sys
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SCAN_DIRS = ['program', 'tests', 'examples', 'variants', 'stdlib', 'tools']
+SCAN_DIRS = ['program', 'tests', 'examples', 'variants', 'tools']
 SKIP_DIR_NAMES = {'archive', 'frozen', '__pycache__', '.git'}
 ALLOWED = {os.path.join('program', 'shared', 'libs', 'unicodedefs.ML')}
 SML_EXT = ('.ML', '.sml', '.sig', '.fun')

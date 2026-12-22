@@ -30,7 +30,7 @@ SML kernels as Pure and MKTD1/MKTD3 as object theories.
 
 ## The theory language and `.mktd3`
 
-MKTD3 already has a text format, `.mktd3` (`program/mktd3/nbg/nbg_surface_compiler.ML`). Both formats are
+MKTD3 already has a text format, `.mktd3` (`program/mktd3/surface/proof_expression_reader.ML`). Both formats are
 kept (decision `mktd3/nbg-and-obt`): `.mktd3` is checked against a kernel, and `.obt` files may be generated
 from it.
 
@@ -86,13 +86,13 @@ as `.obt` files and reports what their own rules prove.
 
 Steps 1 to 4 are done (#8419 to #8422): the MKTD3 library is written in `.mktd3` files, checked by the
 kernel and turned into `.obt` files. The grammar of `.obt` is in `program/obt/obt_checker.ML.dev.md`, the
-term layer of `.mktd3` in `program/mktd3/theories/nbg_term_layer.ML.dev.md`.
+term layer of `.mktd3` in `program/mktd3/theories/kernel_term_reader.ML.dev.md`.
 
 4a. **One printer of pages.** The MKTD3 pages are printed from the generated `.obt` files by
    `program/obt/site/` after `obt_checker` (stage 2); a `.obt` file from stage 1 says which system
    checked each entry and which axioms its proof uses; `MKTD3_html_generator.ML` goes.
-5. **NBG libraries, MKTD3.** Export the `NBGCompiler`-AST libraries (`program/mktd3/nbg/nbg_*.ML`)
-   through `NBGKernelBridge` into theory files, or ticket what does not translate. Deleting the SML
+5. **NBG libraries, MKTD3.** Export the `ProofExpressions`-AST libraries (`program/mktd3/nbg/nbg_*.ML`)
+   through `ProofExpressionToKernel` into theory files, or ticket what does not translate. Deleting the SML
    files needs the operator's approval.
 6. **Proof steps for MKTD1** (PLAN 8, points 1 to 3), after the open MKTD1 question is answered.
 7. **Switch MKTD1**, then NBGT and BASE, in the same way.

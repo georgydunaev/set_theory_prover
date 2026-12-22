@@ -2,7 +2,7 @@
 """Check the MKTD3 libraries without the MKTD3 kernel: write each as a theory file and check that file by its own rules.
 
   python3 tools/mktd3_library_to_obt.py            # the records of VerifiedTheorems: build/MKTD3_LIBRARY.obt
-  python3 tools/mktd3_library_to_obt.py --nbg      # the proofs of program/mktd3/nbg/nbg_*.ML: build/MKTD3_NBG_LIBRARIES.obt
+  python3 tools/mktd3_library_to_obt.py --nbg      # the proof expressions stated in SML: build/MKTD3_NBG_LIBRARIES.obt
   python3 tools/mktd3_library_to_obt.py --theories # program/mktd3/theories/library.mktd3, checked by the kernel: build/MKTD3_THEORIES.obt
   python3 tools/mktd3_library_to_obt.py --theories --write FILE   # the same file at FILE, without the check and the report:
                                                     # the site export writes generated/MKTD3.obt so (tools/export_site.sh)
@@ -14,7 +14,6 @@ the library: the translation and the checker are incomplete.
 It takes minutes; run it detached. The checker never opens a cited theorem; it uses the statement only.
 """
 import os
-import re
 import sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -29,18 +28,6 @@ def program(path):
     return sml_string(os.path.join(polyml.PROGRAM_DIR, path))
 
 
-def nbg_proofs():
-    """(structure, value) of every proof in program/mktd3/nbg: a library states each as `val NAME : Expr =`."""
-    folder = os.path.join(polyml.PROGRAM_DIR, "mktd3", "nbg")
-    for name in sorted(os.listdir(folder)):
-        if name.startswith("nbg_") and name.endswith(".ML"):
-            with open(os.path.join(folder, name), encoding="utf-8") as f:
-                text = f.read()
-            structure = re.search(r"^structure (\w+)", text, re.M)
-            for value in re.findall(r"^  val (proof\w+)\s*:\s*(?:NBGCompiler\.)?Expr\b", text, re.M):
-                yield structure.group(1), value
-
-
 def record_library(target):
     return f"""
     PolyML.use {program("mktd3/theories/library_to_obt.ML")};
@@ -50,22 +37,21 @@ def record_library(target):
 
 
 def nbg_libraries(target):
-    # a value that another library opens is listed once
-    proofs = {value: structure for structure, value in nbg_proofs()}
-    rows = ", ".join(f'("{value}", fn () => {structure}.{value})' for value, structure in proofs.items())
+    rows = ", ".join(f'("{value}", fn () => {structure}.{value})'
+                     for _, structure, value in polyml.proof_expression_proofs())
     return f"""
-    val read = List.map (fn (n, proof) => (n, SOME (NBGToObt.library (n, proof ())) handle e => (TextIO.print (exnMessage e ^ "\\n"); NONE))) [{rows}];
-    val (written, rejected) = NBGToObt.write
-      {{ decls = List.mapPartial #2 read, origin = "program/mktd3/nbg/nbg_*.ML by tools/mktd3_library_to_obt.py --nbg",
+    val read = List.map (fn (n, proof) => (n, SOME (Mktd3ToObt.library (n, proof ())) handle e => (TextIO.print (exnMessage e ^ "\\n"); NONE))) [{rows}];
+    val (written, rejected) = Mktd3ToObt.write
+      {{ decls = List.mapPartial #2 read, origin = "the proof expressions stated in SML by tools/mktd3_library_to_obt.py --nbg",
         typesFile = {program("mktd3/theories/mktd3_types.obt")}, target = {sml_string(target)} }};
-    val leftOut = List.mapPartial (fn (n, NONE) => SOME (n, "NBGCompiler finds no formula for it") | _ => NONE) read @ rejected;
+    val leftOut = List.mapPartial (fn (n, NONE) => SOME (n, "ProofExpressions finds no formula for it") | _ => NONE) read @ rejected;
     """
 
 
 def theories_library(target):
     return f"""
     PolyML.use {program("mktd3/theories/theory_reader.ML")};
-    PolyML.use {program("mktd3/theories/nbg_term_layer.ML")};
+    PolyML.use {program("mktd3/theories/kernel_term_reader.ML")};
     PolyML.use {program("mktd3/theories/library_to_obt.ML")};
     val {{ written, leftOut }} = LibraryToObt.translateNbg
       {{ source = {program("mktd3/theories/library.mktd3")}, shown = "program/mktd3/theories/library.mktd3",
@@ -75,7 +61,7 @@ def main():
     nbg = "--nbg" in sys.argv[1:]
     theories = "--theories" in sys.argv[1:]
     name = "MKTD3_NBG_LIBRARIES" if nbg else "MKTD3_THEORIES" if theories else "MKTD3_LIBRARY"
-    title = ("The proofs of program/mktd3/nbg/nbg_*.ML" if nbg else
+    title = ("The proof expressions stated in SML" if nbg else
              "The MKTD3 library from program/mktd3/theories/library.mktd3" if theories else "The MKTD3 library")
     write_only = "--write" in sys.argv[1:]
     target = (os.path.abspath(sys.argv[sys.argv.index("--write") + 1]) if write_only
@@ -86,7 +72,7 @@ def main():
     PolyML.use {program("site/record_reads.ML")};
     {polyml.build_nbg_load_preamble()}
     PolyML.use {program("mktd3/theories/term_to_obt.ML")};
-    PolyML.use {program("mktd3/theories/nbg_to_obt.ML")};
+    PolyML.use {program("mktd3/theories/mktd3_to_obt.ML")};
     {nbg_libraries(target) if nbg else theories_library(target) if theories else record_library(target)}
     val _ = List.app (fn (n, m) => print ("OBT_LEFT_OUT=" ^ String.toString (n ^ "|" ^ m) ^ "\\n")) leftOut;
     val _ = print ("OBT_WRITTEN=" ^ Int.toString written ^ "\\n");

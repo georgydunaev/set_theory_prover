@@ -276,7 +276,7 @@ val _ = OS.Process.exit OS.Process.success;
 
 
 def cmd_obt(source: str, target: str) -> int:
-    """Write a .mktd3 file as a theory file (program/mktd3/theories/nbg_to_obt.ML), and check the result by its own rules."""
+    """Write a .mktd3 file as a theory file (program/mktd3/theories/mktd3_to_obt.ML), and check the result by its own rules."""
     if not source.endswith(".mktd3") or not target.endswith(".obt"):
         print("obelisk obt: expected FILE.mktd3 -o FILE.obt", file=sys.stderr)
         return 2
@@ -286,8 +286,8 @@ def cmd_obt(source: str, target: str) -> int:
     rc, out, err = run_polyml(f"""
     {build_nbg_load_preamble()}
     PolyML.use {sml_string(os.path.join(PROGRAM_DIR, "mktd3/theories/term_to_obt.ML"))};
-    PolyML.use {sml_string(os.path.join(PROGRAM_DIR, "mktd3/theories/nbg_to_obt.ML"))};
-    val (written, problems) = NBGToObt.translate
+    PolyML.use {sml_string(os.path.join(PROGRAM_DIR, "mktd3/theories/mktd3_to_obt.ML"))};
+    val (written, problems) = Mktd3ToObt.translate
       {{ source = {sml_string(path)}, shown = {sml_string(shown)},
         typesFile = {sml_string(os.path.join(PROGRAM_DIR, "mktd3/theories/mktd3_types.obt"))},
         target = {sml_string(os.path.abspath(target))} }};
@@ -331,15 +331,15 @@ def cmd_compile(
     if abs_path.endswith(".mktd3"):
         preamble = build_nbg_load_preamble()
         # [WHY] #8231: --strict also asks the MKTD2 question for each theorem the MKTD3 kernel
-        # accepted (NBGKernelBridge.strictDeclarations).
+        # accepted (ProofExpressionToKernel.strictDeclarations).
         strict_snippet = """
         val _ = List.app (fn (name, verdict) => print ("STRICT_ENTRY=" ^ name ^ "|" ^ verdict ^ "\\n"))
-                         (NBGKernelBridge.strictDeclarations declarations);
+                         (ProofExpressionToKernel.strictDeclarations declarations);
         """ if strict else ""
         sml_code = f"""
         {preamble}
-        open NBGCompiler;
-        open NBGSurfaceCompiler;
+        open ProofExpressions;
+        open ProofExpressionReader;
         val declarations = extractCheckedTheorems {sml_string(abs_path)};
         val _ = List.app (fn (th: CheckedTheorem) =>
           if List.null (freeVarsType (#formula th)) then ()
@@ -348,7 +348,7 @@ def cmd_compile(
         val _ = List.app (fn (name, result) =>
           case result of NONE => ()
             | SOME msg => raise Fail ("MKTD3 kernel rejected " ^ name ^ ": " ^ msg)
-        ) (NBGKernelBridge.elaborateDeclarations declarations);
+        ) (ProofExpressionToKernel.elaborateDeclarations declarations);
         val _ = print ("SURFACE_COMPILE_SUCCESS=" ^ Int.toString (List.length declarations) ^ "\\n");
         val _ = List.app (fn ({{ name, theoryName, formula, proofSize, normalizedSize, ... }}: CheckedTheorem) =>
           print ("VERIFIED_ENTRY=" ^ name ^ "|" ^ theoryName ^ "|" ^ Int.toString proofSize ^ "|" ^

@@ -1,5 +1,5 @@
 # program/mktd3/theories/mktd3_types.obt
-# The types of MKTD3 that .mktd3 files use, with their rules, written by hand. nbg_to_obt.ML copies the
+# The types of MKTD3 that .mktd3 files use, with their rules, written by hand. mktd3_to_obt.ML copies the
 # blocks that a file needs into the .obt file it generates; the file alone is checked then.
 # The uniqueness rules hold in the model. The conversion of the MKTD3 kernel has only those of
 # Forall, Pi, And and Sigma.

@@ -40,7 +40,7 @@ with x not free in p, `refl` t = t, `leibniz` s = t -> (p[s/x] -> p[t/x]). Rules
 ponens) and `gen` (generalisation). Then the 24 axioms of the theory (`axiom`).
 
 - `[WHY]` Locally nameless formulas: alpha-equivalent formulas are equal as SML values, and
-  `instantiation`/`leibniz` put in a term without bound variables (`closed_term`), which no
+  `instantiation`/`leibniz` put in a term without bound variables (`well_formed_term`; free names are allowed), which no
   binder can capture.
 - `[WHY]` `gen` has no side condition: a theorem has no hypotheses and holds for every value of its
   free names. The condition of natural deduction ("x not free in a hypothesis") lives in

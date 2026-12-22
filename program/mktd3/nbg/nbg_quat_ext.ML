@@ -7,7 +7,7 @@
 structure NBGQuatExt =
 struct
 
-  open NBGCompiler
+  open ProofExpressions
   open NBGQuatStage3
 
   (* Guard ensuring meta-schemas are only instantiated in meta-theories Fau, Qau, Wau *)

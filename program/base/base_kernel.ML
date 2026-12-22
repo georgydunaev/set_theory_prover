@@ -61,7 +61,8 @@ struct
     all_terms (fn d => fn Bound i => 0 <= i andalso i < d
                         | App (g, ts) => List.exists (fn s => s = (g, List.length ts)) functions
                         | _ => true) 0 p
-  fun closed_term t = well_formed (Eq (t, t))
+  (* a term that may be put in place of a name; it may have free names *)
+  fun well_formed_term t = well_formed (Eq (t, t))
   fun occurs x p = not (all_terms (fn _ => fn t => t <> Free x) 0 p)
   fun only_names xs p =
     all_terms (fn _ => fn Free y => List.exists (fn x => x = y) xs | _ => true) 0 p
@@ -135,7 +136,7 @@ struct
   type term_abbreviation = {name : string, params : string list, body : term}
   type abbreviation = {name : string, params : string list, body : form}
   fun abbreviate_term name params body : term_abbreviation =
-    if closed_term body andalso meta_free (Eq (body, body)) andalso only_names params (Eq (body, body))
+    if well_formed_term body andalso meta_free (Eq (body, body)) andalso only_names params (Eq (body, body))
     then {name = name, params = params, body = body} else raise BASE ("abbreviation " ^ name)
   fun abbreviate name params body : abbreviation =
     if well_formed body andalso meta_free body andalso only_names params body
@@ -279,8 +280,8 @@ struct
   fun gen x (Thm p) = Thm (all x p)
 
   fun inst_term x t (Thm p) =
-    if closed_term t then Thm (subst [(x, t)] p)
-    else raise BASE "inst_term: not a closed, well-formed term"
+    if well_formed_term t then Thm (subst [(x, t)] p)
+    else raise BASE "inst_term: not a well-formed term"
 
   fun inst_meta m params body (Thm p) =
     if well_formed body andalso distinct params then Thm (BaseLanguage.inst_meta m params body p)

@@ -3,14 +3,14 @@
   Morse-Kelley Von Neumann Ordinals, Trichotomy, Burali-Forti & Transfinite Recursion.
   Architected & Implemented by Antigravity (Tickets TKT-044, TKT-045, TKT-046).
 
-  Verified by NBGCompiler.typeCheckWithTheory NBGCompiler.MK_Impredicative [].
+  Verified by ProofExpressions.typeCheckWithTheory ProofExpressions.MK_Impredicative [].
 **)
 
 structure NBGOrdinals =
 struct
 
-  open NBGCompiler
-  open NBGTactics
+  open ProofExpressions
+  open ProofExpressionTactics
   open NBGFunctions
   open NBGRelationalAlgebra
   open NBGFunctionSpaces
@@ -197,12 +197,11 @@ struct
           val hTrichA = EFst hWoA
           val hTransA = ESnd hWoA
 
-          val succUnf = unfoldTerm sA
-          val singKappa = CKappa ("_u", TEq (FVar "_u", aTerm))
-          val succPhi = TOr (TIn (FVar "_u", aTerm), TIn (FVar "_u", singKappa))
-          fun comprSucc t = EAxCompr ("_u", succPhi, t)
-          fun unpackSucc t = EFst (comprSucc t)
-          fun packSuccInA t hSet h = EApp (ESnd (comprSucc t), EPair (hSet, EInl (h, TIn (t, singKappa))))
+          (* t in Succ(alpha) is t in alpha \/ t in {alpha} *)
+          val succParts = CBinUnion (aTerm, CSingleton aTerm)
+          fun unpackSucc t h = elimMember (t, succParts) h
+          fun packSuccInA t h = introMember (t, sA) (EInl (h, TIn (t, CSingleton aTerm)))
+          fun eqAlpha t h = ESnd (elimMember (t, CSingleton aTerm) h)
 
           val trUnfA = EUnfold (hTrA,
             TPi ("_y", ClassSort,
@@ -215,30 +214,26 @@ struct
             let
               val trBody =
                 ETLam ("_y", ClassSort,
-                  ELam ("hYInS", TIn (FVar "_y", succUnf),
+                  ELam ("hYInS", TIn (FVar "_y", sA),
                     let
-                      val unpackedY = ESnd (EApp (unpackSucc (FVar "_y"), EVar "hYInS"))
+                      val unpackedY = unpackSucc (FVar "_y") (EVar "hYInS")
                     in
                       ETLam ("_z", ClassSort,
                         ELam ("hZInY", TIn (FVar "_z", FVar "_y"),
-                          let
-                            val hSetZ = EApp (EAxHeredity (FVar "_z", FVar "_y"), EVar "hZInY")
-                          in
                             ECase (unpackedY,
                               "hYInA",
                               let
                                 val zInA = EApp (ETApp (EApp (ETApp (trUnfA, FVar "_y"), EVar "hYInA"), FVar "_z"), EVar "hZInY")
                               in
-                                packSuccInA (FVar "_z") hSetZ zInA
+                                packSuccInA (FVar "_z") zInA
                               end,
                               "hYInSing",
                               let
-                                val yEqA = ESnd (EApp (EFst (EAxCompr ("_u", TEq (FVar "_u", aTerm), FVar "_y")), EVar "hYInSing"))
+                                val yEqA = eqAlpha (FVar "_y") (EVar "hYInSing")
                                 val zInA = ERewrite (yEqA, "c", TIn (FVar "_z", FVar "c"), EVar "hZInY")
                               in
-                                packSuccInA (FVar "_z") hSetZ zInA
-                              end)
-                          end))
+                                packSuccInA (FVar "_z") zInA
+                              end)))
                     end))
             in
               EFold (trBody, TTrans sA)
@@ -252,22 +247,22 @@ struct
                   ELam ("hYInS", TIn (FVar "y", sA),
                     let
                       val targetTy = TOr (TIn (FVar "x", FVar "y"), TOr (TEq (FVar "x", FVar "y"), TIn (FVar "y", FVar "x")))
-                      val unpX = ESnd (EApp (unpackSucc (FVar "x"), EVar "hXInS"))
-                      val unpY = ESnd (EApp (unpackSucc (FVar "y"), EVar "hYInS"))
+                      val unpX = unpackSucc (FVar "x") (EVar "hXInS")
+                      val unpY = unpackSucc (FVar "y") (EVar "hYInS")
                     in
                       ECase (unpX, "hXinA",
                         ECase (unpY, "hYinA",
                           EApp (EApp (ETApp (ETApp (hTrichA, FVar "x"), FVar "y"), EVar "hXinA"), EVar "hYinA"),
                           "hYinSing",
                           let
-                            val yEqA = ESnd (EApp (EFst (EAxCompr ("_u", TEq (FVar "_u", aTerm), FVar "y")), EVar "hYinSing"))
+                            val yEqA = eqAlpha (FVar "y") (EVar "hYinSing")
                             val xInY = ERewrite (ESym yEqA, "c", TIn (FVar "x", FVar "c"), EVar "hXinA")
                           in
                             EInl (xInY, TOr (TEq (FVar "x", FVar "y"), TIn (FVar "y", FVar "x")))
                           end),
                         "hXinSing",
                         let
-                          val xEqA = ESnd (EApp (EFst (EAxCompr ("_u", TEq (FVar "_u", aTerm), FVar "x")), EVar "hXinSing"))
+                          val xEqA = eqAlpha (FVar "x") (EVar "hXinSing")
                         in
                           ECase (unpY, "hYinA",
                             let
@@ -277,7 +272,7 @@ struct
                             end,
                             "hYinSing",
                             let
-                              val yEqA = ESnd (EApp (EFst (EAxCompr ("_u", TEq (FVar "_u", aTerm), FVar "y")), EVar "hYinSing"))
+                              val yEqA = eqAlpha (FVar "y") (EVar "hYinSing")
                               val xEqY = ETrans (xEqA, ESym yEqA)
                             in
                               EInr (EInl (xEqY, TIn (FVar "y", FVar "x")), TIn (FVar "x", FVar "y"))
@@ -296,7 +291,7 @@ struct
                         ELam ("hXY", TIn (FVar "x", FVar "y"),
                           ELam ("hYZ", TIn (FVar "y", FVar "z"),
                             let
-                              val unpZ = ESnd (EApp (unpackSucc (FVar "z"), EVar "hZInS"))
+                              val unpZ = unpackSucc (FVar "z") (EVar "hZInS")
                             in
                               ECase (unpZ, "hZinA",
                                 let
@@ -308,7 +303,7 @@ struct
                                 end,
                                 "hZinSing",
                                 let
-                                  val zEqA = ESnd (EApp (EFst (EAxCompr ("_u", TEq (FVar "_u", aTerm), FVar "z")), EVar "hZinSing"))
+                                  val zEqA = eqAlpha (FVar "z") (EVar "hZinSing")
                                   val yInA = ERewrite (zEqA, "c", TIn (FVar "y", FVar "c"), EVar "hYZ")
                                   val xInA = EApp (ETApp (EApp (ETApp (trUnfA, FVar "y"), yInA), FVar "x"), EVar "hXY")
                                 in
@@ -398,11 +393,8 @@ struct
               val aTerm = FVar "alpha"
               val bTerm = FVar "beta"
               val abInter = CBinInter (aTerm, bTerm)
-              val interUnf = unfoldTerm abInter
-              val interPhi = TProd (TIn (FVar "_u", aTerm), TIn (FVar "_u", bTerm))
-              fun comprInter t = EAxCompr ("_u", interPhi, t)
-              fun unpackInter t h = ESnd (EApp (EFst (comprInter t), h))
-              fun packInter t hSet hPair = EApp (ESnd (comprInter t), EPair (hSet, hPair))
+              fun unpackInter t h = elimMember (t, abInter) h
+              fun packInter t both = introMember (t, abInter) both
 
               val hTrA = EFst (EVar "hOrdA")
               val hWoA = ESnd (EVar "hOrdA")
@@ -417,7 +409,7 @@ struct
               (* Transitivity of alpha n beta *)
               val trBody =
                 ETLam ("_y", ClassSort,
-                  ELam ("hYinInter", TIn (FVar "_y", interUnf),
+                  ELam ("hYinInter", TIn (FVar "_y", abInter),
                     let
                       val pairY = unpackInter (FVar "_y") (EVar "hYinInter")
                       val yInA = EFst pairY
@@ -426,11 +418,10 @@ struct
                       ETLam ("_z", ClassSort,
                         ELam ("hZinY", TIn (FVar "_z", FVar "_y"),
                           let
-                            val hSetZ = EApp (EAxHeredity (FVar "_z", FVar "_y"), EVar "hZinY")
                             val zInA = EApp (ETApp (EApp (ETApp (trUnfA, FVar "_y"), yInA), FVar "_z"), EVar "hZinY")
                             val zInB = EApp (ETApp (EApp (ETApp (trUnfB, FVar "_y"), yInB), FVar "_z"), EVar "hZinY")
                           in
-                            packInter (FVar "_z") hSetZ (EPair (zInA, zInB))
+                            packInter (FVar "_z") (EPair (zInA, zInB))
                           end))
                     end))
 
@@ -498,25 +489,6 @@ struct
   val proofOrdinalTrichotomy : Expr =
     EAxiom ("pst_ordinal_trichotomy", axOrdinalTrichotomyTy)
 
-  (* Helper functions for unpacking/packing union membership via NBG comprehension *)
-  fun elimUnionMember (tTerm: Term) (sTerm: Term) (hInU: Expr) : Expr =
-    let
-      val compr = EAxCompr ("_x", TSigma ("_y", ClassSort, TProd (TIn (FVar "_x", FVar "_y"), TIn (FVar "_y", sTerm))), tTerm)
-      val unfolded = EUnfold (hInU, TIn (tTerm, unfoldTerm (CUnion sTerm)))
-      val eliminated = EApp (EFst compr, unfolded)
-    in
-      ESnd eliminated
-    end
-
-  fun introUnionMember (tTerm: Term) (sTerm: Term) (hSet: Expr) (hWitness: Expr) : Expr =
-    let
-      val compr = EAxCompr ("_x", TSigma ("_y", ClassSort, TProd (TIn (FVar "_x", FVar "_y"), TIn (FVar "_y", sTerm))), tTerm)
-      val packed = EPair (hSet, hWitness)
-      val inKappa = EApp (ESnd compr, packed)
-    in
-      EFold (inKappa, TIn (tTerm, CUnion sTerm))
-    end
-
   (* 2.5 Union of Set of Ordinals is an Ordinal:
      forall S:Class. Set(S) -> (forall x:Class. x in S -> isOrdinal(x)) -> isOrdinal(U S)
   *)
@@ -536,20 +508,19 @@ struct
                     ETLam ("z", ClassSort,
                       ELam ("hZinY", TIn (FVar "z", FVar "y"),
                         let
-                          val unfY = elimUnionMember (FVar "y") sTerm (EVar "hYinU")
+                          val unfY = elimMember (FVar "y", uS) (EVar "hYinU")
                         in
                           EUnpack (unfY, "A", "hApack",
                             let
-                              val yInA = EFst (EVar "hApack")
-                              val aInS = ESnd (EVar "hApack")
+                              val yInA = ESnd (EVar "hApack")
+                              val aInS = EFst (EVar "hApack")
                               val ordA = EApp (ETApp (EVar "hAllOrd", FVar "A"), aInS)
                               val trA = EFst ordA
                               val trUnfA = EUnfold (trA, TPi ("_y", ClassSort, TArrow (TIn (FVar "_y", FVar "A"), TPi ("_z", ClassSort, TArrow (TIn (FVar "_z", FVar "_y"), TIn (FVar "_z", FVar "A"))))))
                               val zInA = EApp (ETApp (EApp (ETApp (trUnfA, FVar "y"), yInA), FVar "z"), EVar "hZinY")
-                              val hSetZ = EApp (EAxHeredity (FVar "z", FVar "y"), EVar "hZinY")
-                              val witness = EPack (FVar "A", EPair (zInA, aInS), TSigma ("_y", ClassSort, TProd (TIn (FVar "z", FVar "_y"), TIn (FVar "_y", sTerm))))
+                              val witness = EPack (FVar "A", EPair (aInS, zInA), TSigma ("_y", ClassSort, TProd (TIn (FVar "_y", sTerm), TIn (FVar "z", FVar "_y"))))
                             in
-                              introUnionMember (FVar "z") sTerm hSetZ witness
+                              introMember (FVar "z", uS) witness
                             end)
                         end)))),
                 TTrans uS)
@@ -561,17 +532,17 @@ struct
                   ELam ("hXinU", TIn (FVar "x", uS),
                     ELam ("hYinU", TIn (FVar "y", uS),
                       let
-                        val unfX = elimUnionMember (FVar "x") sTerm (EVar "hXinU")
-                        val unfY = elimUnionMember (FVar "y") sTerm (EVar "hYinU")
+                        val unfX = elimMember (FVar "x", uS) (EVar "hXinU")
+                        val unfY = elimMember (FVar "y", uS) (EVar "hYinU")
                         val targetTy = TOr (TIn (FVar "x", FVar "y"), TOr (TEq (FVar "x", FVar "y"), TIn (FVar "y", FVar "x")))
                       in
                         EUnpack (unfX, "A", "hApack",
                           EUnpack (unfY, "B", "hBpack",
                             let
-                              val xInA = EFst (EVar "hApack")
-                              val aInS = ESnd (EVar "hApack")
-                              val yInB = EFst (EVar "hBpack")
-                              val bInS = ESnd (EVar "hBpack")
+                              val xInA = ESnd (EVar "hApack")
+                              val aInS = EFst (EVar "hApack")
+                              val yInB = ESnd (EVar "hBpack")
+                              val bInS = EFst (EVar "hBpack")
                               val ordA = EApp (ETApp (EVar "hAllOrd", FVar "A"), aInS)
                               val ordB = EApp (ETApp (EVar "hAllOrd", FVar "B"), bInS)
                               val trichAB = EApp (EApp (ETApp (ETApp (proofOrdinalTrichotomy, FVar "A"), FVar "B"), ordA), ordB)
@@ -616,12 +587,12 @@ struct
                           ELam ("hXY", TIn (FVar "x", FVar "y"),
                             ELam ("hYZ", TIn (FVar "y", FVar "z"),
                               let
-                                val unfZ = elimUnionMember (FVar "z") sTerm (EVar "hZinU")
+                                val unfZ = elimMember (FVar "z", uS) (EVar "hZinU")
                               in
                                 EUnpack (unfZ, "C", "hCpack",
                                   let
-                                    val zInC = EFst (EVar "hCpack")
-                                    val cInS = ESnd (EVar "hCpack")
+                                    val zInC = ESnd (EVar "hCpack")
+                                    val cInS = EFst (EVar "hCpack")
                                     val ordC = EApp (ETApp (EVar "hAllOrd", FVar "C"), cInS)
                                     val trC = EFst ordC
                                     val trUnfC = EUnfold (trC, TPi ("_y", ClassSort, TArrow (TIn (FVar "_y", FVar "C"), TPi ("_z", ClassSort, TArrow (TIn (FVar "_z", FVar "_y"), TIn (FVar "_z", FVar "C"))))))

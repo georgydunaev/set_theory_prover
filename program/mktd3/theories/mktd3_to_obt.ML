@@ -1,8 +1,8 @@
 (**
-  set_theory_prover/program/mktd3/theories/nbg_to_obt.ML
+  set_theory_prover/program/mktd3/theories/mktd3_to_obt.ML
   Writes a .mktd3 file as a theory file (.obt): ./obelisk obt FILE.mktd3 -o FILE.obt
 
-  .mktd3 text -> NBGSurfaceCompiler -> NBGKernelBridge, which gives kernel terms that the MKTD3 kernel has
+  .mktd3 text -> ProofExpressionReader -> ProofExpressionToKernel, which gives kernel terms that the MKTD3 kernel has
   checked -> this file, which writes them in the notation of program/obt/obt_checker.ML, after the rules
   of the types and constants they use. obt_checker.ML then checks the result without the MKTD3 kernel.
 
@@ -10,7 +10,7 @@
   statement is there to read. Needs term_to_obt.ML, which writes the terms.
 **)
 
-structure NBGToObt =
+structure Mktd3ToObt =
 struct
   open TermToObt
 
@@ -123,17 +123,17 @@ struct
   (* ---- a file ---- *)
 
   (* result: the theorems as text, what they need, and the theorems left out with the reason *)
-  fun theorems (st : State) (decls : NBGSurfaceCompiler.CheckedTheorem list) =
+  fun theorems (st : State) (decls : ProofExpressionReader.CheckedTheorem list) =
     let
-      fun one ({ name, theory, formula, proofTerm, ... } : NBGSurfaceCompiler.CheckedTheorem, (prev, names, out, problems)) =
-        case NBGKernelBridge.elaborateExpectedWith prev (name, theory, formula, proofTerm) of
+      fun one ({ name, theory, formula, proofTerm, ... } : ProofExpressionReader.CheckedTheorem, (prev, names, out, problems)) =
+        case ProofExpressionToKernel.elaborateExpectedWith prev (name, theory, formula, proofTerm) of
             (NONE, problem) => (prev, names, out, problems @ [(name, getOpt (problem, "rejected"))])
           | (SOME proof, _) =>
               let
-                val statement = NBGKernelBridge.translateNBGTypeToDependent [] formula
+                val statement = ProofExpressionToKernel.translateNBGTypeToDependent [] formula
                 (* the bridge puts a cited theorem around the proof as a let; here it is cited by its name *)
                 val ctx = List.map (fn (_, n, ty) => (n, ty)) names @ #constants st
-                val count = length (List.filter (fn n => List.exists (fn (m, _, _) => m = n) prev) (distinct (NBGCompiler.freeExprVars proofTerm)))
+                val count = length (List.filter (fn n => List.exists (fn (m, _, _) => m = n) prev) (distinct (ProofExpressions.freeExprVars proofTerm)))
                 fun cite (0, t) = t
                   | cite (k, Let (n, _, _, t)) =
                       (case List.find (fn (m, _, _) => m = n) names of
@@ -173,9 +173,9 @@ struct
 
   (* typesFile: mktd3_types.obt. origin: where the theorems come from, for the heading of the file.
      Writes target; the theorems left out, with the reason, are returned. *)
-  fun write { decls : NBGSurfaceCompiler.CheckedTheorem list, origin : string, typesFile : string, target : string } : int * (string * string) list =
+  fun write { decls : ProofExpressionReader.CheckedTheorem list, origin : string, typesFile : string, target : string } : int * (string * string) list =
     let
-      val constants = NBGKernelBridge.crossCheckContext
+      val constants = ProofExpressionToKernel.crossCheckContext
       val st : State = { constants = constants, used = ref (keywords @ List.map #1 constants), needed = ref [], abbrevs = [], expand = fn t => t }
       val (out, problems) = theorems st decls
       val types = blocks (readFile typesFile)
@@ -183,7 +183,7 @@ struct
       val chosen = List.filter (fn (n, _) => member n ["prop", "Class", "Forall", "Pi"] orelse member n needed) types
       fun oneLine s = String.translate (fn #"\n" => " " | c => if Char.isPrint c then String.str c else "?") s
       val text =
-        "# GENERATED FILE - DO NOT EDIT BY HAND.\n# From " ^ origin ^ " (program/mktd3/theories/nbg_to_obt.ML).\n" ^
+        "# GENERATED FILE - DO NOT EDIT BY HAND.\n# From " ^ origin ^ " (program/mktd3/theories/mktd3_to_obt.ML).\n" ^
         "# Check:  ./obelisk compile FILE.obt     Show:  ./obelisk view FILE.obt\n" ^
         String.concat (List.map (fn (n, m) => "# Left out: " ^ n ^ ": " ^ oneLine m ^ "\n") problems) ^
         "\n# ---- types ----\n\n" ^ String.concatWith "\n" (List.map #2 chosen) ^
@@ -194,11 +194,11 @@ struct
     in (length out, problems) end
 
   fun translate { source : string, shown : string, typesFile : string, target : string } =
-    write { decls = NBGSurfaceCompiler.extractCheckedTheorems source, origin = shown ^ " by ./obelisk obt",
+    write { decls = ProofExpressionReader.extractCheckedTheorems source, origin = shown ^ " by ./obelisk obt",
             typesFile = typesFile, target = target }
 
-  (* A proof of the libraries program/mktd3/nbg/nbg_*.ML, which state no formula: it is the one NBGCompiler finds. *)
-  fun library (name : string, proof : NBGCompiler.Expr) : NBGSurfaceCompiler.CheckedTheorem =
-    { name = name, theoryName = nameMKTD3, theory = NBGCompiler.MK_Impredicative, formula = NBGCompiler.typeCheckWithTheory NBGCompiler.MK_Impredicative [] proof,
+  (* A proof expression stated in SML, which has no written formula: it is the one ProofExpressions finds. *)
+  fun library (name : string, proof : ProofExpressions.Expr) : ProofExpressionReader.CheckedTheorem =
+    { name = name, theoryName = nameMKTD3, theory = ProofExpressions.MK_Impredicative, formula = ProofExpressions.typeCheckWithTheory ProofExpressions.MK_Impredicative [] proof,
       proofTerm = proof, proofSize = 0, normalizedSize = 0 }
 end;

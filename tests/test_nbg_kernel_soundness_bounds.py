@@ -61,10 +61,10 @@ class TestNBGKernelSoundnessBounds(unittest.TestCase):
         script = f"""
 use "{os.path.join(PROGRAM_DIR, 'shared', 'libs', 'unicodedefs.ML')}";
 use "{os.path.join(PROGRAM_DIR, 'shared', 'libs', 'system_names.ML')}";
-use "{os.path.join(PROGRAM_DIR, 'mktd3/nbg/nbg_compiler.ML')}";
-use "{os.path.join(PROGRAM_DIR, 'mktd3/nbg/nbg_tactics.ML')}";
-open NBGCompiler;
-open NBGTactics;
+use "{os.path.join(PROGRAM_DIR, 'mktd3/surface/proof_expressions.ML')}";
+use "{os.path.join(PROGRAM_DIR, 'mktd3/surface/proof_expression_tactics.ML')}";
+open ProofExpressions;
+open ProofExpressionTactics;
 
 val ty = typeCheck [] proofDOPairInjectivity;
 val rendered = typeToString ty;
@@ -92,8 +92,8 @@ OS.Process.exit OS.Process.success;
         script = f"""
 use "{os.path.join(PROGRAM_DIR, 'shared', 'libs', 'unicodedefs.ML')}";
 use "{os.path.join(PROGRAM_DIR, 'shared', 'libs', 'system_names.ML')}";
-use "{os.path.join(PROGRAM_DIR, 'mktd3/nbg/nbg_compiler.ML')}";
-open NBGCompiler;
+use "{os.path.join(PROGRAM_DIR, 'mktd3/surface/proof_expressions.ML')}";
+open ProofExpressions;
 
 (* ETApp: (forall (x:Set). x = x) cannot be instantiated with On. *)
 val setInst = ETApp (ETLam ("x", SetSort, ERefl (FVar "x")), COn);
@@ -135,10 +135,10 @@ OS.Process.exit OS.Process.success;
             script = f"""
 use "{os.path.join(PROGRAM_DIR, 'shared', 'libs', 'unicodedefs.ML')}";
 use "{os.path.join(PROGRAM_DIR, 'shared', 'libs', 'system_names.ML')}";
-use "{os.path.join(PROGRAM_DIR, 'mktd3/nbg/nbg_compiler.ML')}";
-use "{os.path.join(PROGRAM_DIR, 'mktd3/nbg/nbg_surface_compiler.ML')}";
-open NBGCompiler;
-open NBGSurfaceCompiler;
+use "{os.path.join(PROGRAM_DIR, 'mktd3/surface/proof_expressions.ML')}";
+use "{os.path.join(PROGRAM_DIR, 'mktd3/surface/proof_expression_reader.ML')}";
+open ProofExpressions;
+open ProofExpressionReader;
 
 val result = compileSurfaceString "{escaped}";
 val _ =
@@ -189,8 +189,8 @@ theorem bad_free_class : Y = Y =
         script = f"""
 use "{os.path.join(PROGRAM_DIR, 'shared', 'libs', 'unicodedefs.ML')}";
 use "{os.path.join(PROGRAM_DIR, 'shared', 'libs', 'system_names.ML')}";
-use "{os.path.join(PROGRAM_DIR, 'mktd3/nbg/nbg_compiler.ML')}";
-open NBGCompiler;
+use "{os.path.join(PROGRAM_DIR, 'mktd3/surface/proof_expressions.ML')}";
+open ProofExpressions;
 
 (* ETApp with unclassified free variable Y *)
 val setInst = ETApp (ETLam ("x", SetSort, ERefl (FVar "x")), FVar "Y");
@@ -217,8 +217,8 @@ OS.Process.exit OS.Process.success;
         script = f"""
 use "{os.path.join(PROGRAM_DIR, 'shared', 'libs', 'unicodedefs.ML')}";
 use "{os.path.join(PROGRAM_DIR, 'shared', 'libs', 'system_names.ML')}";
-use "{os.path.join(PROGRAM_DIR, 'mktd3/nbg/nbg_compiler.ML')}";
-open NBGCompiler;
+use "{os.path.join(PROGRAM_DIR, 'mktd3/surface/proof_expressions.ML')}";
+open ProofExpressions;
 
 val phiSet = TPi ("z", SetSort, TIn (FVar "z", FVar "A"));
 val phiClass = TPi ("Z", ClassSort, TIn (FVar "Z", FVar "A"));

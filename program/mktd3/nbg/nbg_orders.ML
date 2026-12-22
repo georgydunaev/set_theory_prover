@@ -3,14 +3,14 @@
   Morse-Kelley Class Orders, Bounds, Extremal Elements & Well-Foundations.
   Architected & Implemented by Antigravity (Tickets TKT-041, TKT-042, TKT-043).
 
-  Verified by NBGCompiler.typeCheckWithTheory NBGCompiler.MK_Impredicative [].
+  Verified by ProofExpressions.typeCheckWithTheory ProofExpressions.MK_Impredicative [].
 **)
 
 structure NBGOrders =
 struct
 
-  open NBGCompiler
-  open NBGTactics
+  open ProofExpressions
+  open ProofExpressionTactics
   open NBGFunctions
   open NBGRelationalAlgebra
   open NBGFunctionSpaces

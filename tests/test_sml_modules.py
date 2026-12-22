@@ -4,7 +4,7 @@ Unit test suite verifying the integrity, signatures, and mathematical properties
 of the Standard ML modules:
   - program/unification.ML (Robinson Unification)
   - program/subsumption.ML (Clause Subsumption)
-  - program/mktd3/nbg/nbg_compiler.ML (NBG Propositions-as-Types with Verified Theorems)
+  - program/mktd3/surface/proof_expressions.ML (NBG Propositions-as-Types with Verified Theorems)
 """
 
 import os
@@ -40,8 +40,8 @@ class TestSMLModules(unittest.TestCase):
         self.assertIn("subsumes", content)
         self.assertIn("filterSubsumed", content)
 
-    def test_nbg_compiler_theorems(self):
-        path = os.path.join(REPO_DIR, "program", "mktd3/nbg/nbg_compiler.ML")
+    def test_proof_expression_theorems(self):
+        path = os.path.join(REPO_DIR, "program", "mktd3/surface/proof_expressions.ML")
         self.assertTrue(os.path.isfile(path))
         with open(path, "r", encoding="utf-8") as f:
             content = f.read()

@@ -2778,8 +2778,7 @@ fun read_entry_order_file (fname: string) : string list =
     val candidates = [
       "mktd1/library/" ^ fname,
       "program/mktd1/library/" ^ fname,
-      "../program/mktd1/library/" ^ fname,
-      "/botworkspace/set_theory_prover/program/mktd1/library/" ^ fname
+      "../program/mktd1/library/" ^ fname
     ]
     fun try_open [] = raise Fail ("Cannot open entry order file: " ^ fname)
       | try_open (p :: ps) =

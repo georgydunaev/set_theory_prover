@@ -54,7 +54,7 @@ val _ =
 
     val nbg_html = make_page (
       (nameMKTD3 ^ " library"),
-      ("Generated directly from " ^ htCode "set_theory_prover/program/mktd3/library/verified_theorems.ML" ^ " via " ^ htCode "mktd3/site/MKTD3_html_generator.ML" ^ " for " ^ htStrong nameMKTD3 ^ ". Each record in this index is checked by " ^ htCode "DependentTypeChecker.check" ^ " (" ^ htCode "program/mktd3/kernel/dependent_typechecker.ML" ^ "); " ^ htCode ".mktd3" ^ " surface files and " ^ htCode "VariantBridge" ^ " proof programs are checked by " ^ htCode "NBGCompiler.typeCheck" ^ " (" ^ htCode "program/mktd3/nbg/nbg_compiler.ML" ^ "). Formulas are types: implications are function spaces, quantifiers are dependent products and sums (Pi, Sigma), and proofs are lambda-terms."),
+      ("Generated directly from " ^ htCode "set_theory_prover/program/mktd3/library/verified_theorems.ML" ^ " via " ^ htCode "mktd3/site/MKTD3_html_generator.ML" ^ " for " ^ htStrong nameMKTD3 ^ ". Each record in this index is checked by " ^ htCode "DependentTypeChecker.check" ^ " (" ^ htCode "program/mktd3/kernel/dependent_typechecker.ML" ^ "); " ^ htCode ".mktd3" ^ " surface files and " ^ htCode "VariantBridge" ^ " proof programs are checked by " ^ htCode "ProofExpressions.typeCheck" ^ " (" ^ htCode "program/mktd3/surface/proof_expressions.ML" ^ "). Formulas are types: implications are function spaces, quantifiers are dependent products and sums (Pi, Sigma), and proofs are lambda-terms."),
       body_html
     )
     val json_str =
@@ -133,12 +133,12 @@ val _ =
     (* [WHY] Read back, the bundle must hold every checked theorem of the library, in its order, with the
        statement and proof that the kernel checked, and nothing else: then it needs no second check. *)
     val mktd3Source = nbg_bundle "mktd3/theories/library.mktd3"
-    val checked = List.mapPartial (fn NbgTermLayer.Theorem { name, statement, proof, ... } => SOME (name, statement, proof) | _ => NONE)
+    val checked = List.mapPartial (fn KernelTermReader.Theorem { name, statement, proof, ... } => SOME (name, statement, proof) | _ => NONE)
                     VerifiedTheorems.libraryEntries
     val tmp = OS.FileSys.tmpName () ^ ".mktd3"  (* the extension names the theory *)
     val () = let val os = TextIO.openOut tmp in TextIO.output (os, mktd3Source); TextIO.closeOut os end
-    val readBack = List.mapPartial (fn NbgTermLayer.Theorem { name, statement, proof, ... } => SOME (name, statement, proof) | _ => NONE)
-                     (NbgTermLayer.readEntries tmp) before OS.FileSys.remove tmp
+    val readBack = List.mapPartial (fn KernelTermReader.Theorem { name, statement, proof, ... } => SOME (name, statement, proof) | _ => NONE)
+                     (KernelTermReader.readEntries tmp) before OS.FileSys.remove tmp
     val () = if readBack = checked then ()
              else raise Fail (outline_mktd3_file ^ ": its theorems are not the checked records of library.mktd3 (" ^
                               Int.toString (List.length readBack) ^ " read back, " ^ Int.toString (List.length checked) ^ " checked)")

@@ -23,8 +23,8 @@ class TestNBGOrdinals(unittest.TestCase):
         sml_script = f"""
         use "{os.path.join(PROGRAM_DIR, 'shared', 'libs', 'unicodedefs.ML')}";
         use "{os.path.join(PROGRAM_DIR, 'shared', 'libs', 'system_names.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'mktd3/nbg/nbg_compiler.ML')}";
-        use "{os.path.join(PROGRAM_DIR, 'mktd3/nbg/nbg_tactics.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'mktd3/surface/proof_expressions.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'mktd3/surface/proof_expression_tactics.ML')}";
         use "{os.path.join(PROGRAM_DIR, 'mktd3/nbg/nbg_functions.ML')}";
         use "{os.path.join(PROGRAM_DIR, 'mktd3/nbg/nbg_relational_algebra.ML')}";
         use "{os.path.join(PROGRAM_DIR, 'mktd3/nbg/nbg_function_spaces.ML')}";
@@ -33,8 +33,8 @@ class TestNBGOrdinals(unittest.TestCase):
         use "{os.path.join(PROGRAM_DIR, 'mktd3/nbg/nbg_regularity.ML')}";
         use "{os.path.join(PROGRAM_DIR, 'mktd3/nbg/nbg_ordinal_properties.ML')}";
         use "{os.path.join(PROGRAM_DIR, 'mktd3/nbg/nbg_ordinals.ML')}";
-        open NBGCompiler;
-        open NBGTactics;
+        open ProofExpressions;
+        open ProofExpressionTactics;
         open NBGFunctions;
         open NBGRelationalAlgebra;
         open NBGFunctionSpaces;
@@ -108,15 +108,13 @@ class TestNBGOrdinals(unittest.TestCase):
             "NBGOrdinals.proofTransfiniteRecUniqueness",
         ])
         rejected = {
-            "NBGOrdinals.proofSuccPreservesOrdinal": "Expected: (Trans (SuccOrd alpha))",
-            "NBGOrdinals.proofOrdinalInterIsOrdinal": "Expected: (Trans ((BinInter alpha) beta))",
-            "NBGOrdinals.proofOrdinalUnionSetIsOrdinal": "Actual:   ((In y) (Union S))",
-            "NBGOrdinals.proofOrdinalTrichotomy": "Unknown constant: pst_ordinal_trichotomy",
-            "NBGOrdinals.proofOrdClassInWellOrdered": "Unknown constant: pst_ordinal_trichotomy",
-            "NBGOrdinals.proofBuraliFortiNotSet": "Unknown constant: pst_ordinal_trichotomy",
-            "NBGOrdinals.proofBuraliFortiProperClass": "Unknown constant: pst_ordinal_trichotomy",
-            "NBGOrdinals.proofTransfiniteInductionSchema": "Unbound identifier: P",
-            "NBGOrdinals.proofTransfiniteRecUniqueness": "Unknown constant: pst_transfinite_recursion",
+            "NBGOrdinals.proofOrdinalUnionSetIsOrdinal": "the postulate pst_ordinal_trichotomy",
+            "NBGOrdinals.proofOrdinalTrichotomy": "the postulate pst_ordinal_trichotomy",
+            "NBGOrdinals.proofOrdClassInWellOrdered": "the postulate pst_ordinal_trichotomy",
+            "NBGOrdinals.proofBuraliFortiNotSet": "the postulate pst_ordinal_trichotomy",
+            "NBGOrdinals.proofBuraliFortiProperClass": "the postulate pst_ordinal_trichotomy",
+            "NBGOrdinals.proofTransfiniteInductionSchema": "the postulate pst_transfinite_induction",
+            "NBGOrdinals.proofTransfiniteRecUniqueness": "the postulate pst_transfinite_recursion",
         }
         for proof, verdict in verdicts.items():
             with self.subTest(proof=proof):

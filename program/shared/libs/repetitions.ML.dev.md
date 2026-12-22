@@ -16,7 +16,7 @@ repeated inside one. Views: the `.mktd3` proofs (`NbgRepetitions.proofReport`,
   The key leaves out the names of binders, so a pattern is a subterm with its variables, bound and
   free, and the names of its binders abstracted.
 - Both views read the terms as the files write them: an abbreviation used by its name is an instance
-  and no repetition. The `.mktd3` view (`NbgTermLayer.sourceTerms`) reads an abbreviation's body as
+  and no repetition. The `.mktd3` view (`KernelTermReader.sourceTerms`) reads an abbreviation's body as
   `fn (params) => body`, a theorem's statement and written proof separately; a proof `by` a tactic has
   no written term there. A theory file has the proofs of the tactics, as stage 1 writes them.
 - In the `.mktd3` view an application is one node, its head and all its arguments, so a partial
