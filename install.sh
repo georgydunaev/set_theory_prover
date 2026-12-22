@@ -120,9 +120,6 @@ SITE_DIR="/botworkspace/obeliskproofassistant.github.io"
 
 # Make helper scripts executable
 chmod +x "${SCRIPT_DIR}/install.sh" 2>/dev/null || true
-if [ -f "${SCRIPT_DIR}/build.sh" ]; then
-    chmod +x "${SCRIPT_DIR}/build.sh" 2>/dev/null || true
-fi
 
 
 # ------------------------------------------------------------------------------
@@ -133,6 +130,6 @@ echo -e "${BOLD}${GREEN}========================================================
 echo -e "${BOLD}${GREEN}✓ All Obelisk dependencies and runtime engines are ready.${RESET}"
 echo -e "${BOLD}${GREEN}====================================================================${RESET}"
 echo -e "Next steps:"
-echo -e "  - Run the build script (kernel checks, generated pages, tests): ${CYAN}bash build.sh${RESET}"
+echo -e "  - Check the kernels, the libraries and the tests:        ${CYAN}bash tools/verify_kernels.sh${RESET}"
 echo -e "  - Read the workflow and layout:                          ${CYAN}cat PROJECT.dev.md${RESET}"
 echo -e ""
