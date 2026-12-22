@@ -7,25 +7,17 @@
   PORTABILITY: Strict 7-bit ASCII Standard ML (CakeML + Poly/ML compatible).
 **)
 
-val _ =
-  if OS.FileSys.access ("program/mktd3/kernel/dependent_syntax.ML", []) then
-    (PolyML.use "program/shared/libs/unicodedefs.ML"; PolyML.use "program/shared/libs/system_names.ML"; PolyML.use "program/mktd3/kernel/dependent_syntax.ML";
-     PolyML.use "program/mktd3/kernel/dependent_eval.ML";
-     PolyML.use "program/mktd3/kernel/dependent_typechecker.ML";
-     PolyML.use "program/mktd3/library/verified_theorems.ML";
-     PolyML.use "program/mktd3/surface/proof_expressions.ML";
-     PolyML.use "program/mktd3/surface/proof_expression_reader.ML";
-     PolyML.use "program/bridge/variant_bridge.ML";
-     PolyML.use "program/mktd3/surface/proof_expression_to_kernel.ML")
-  else
-    (PolyML.use "/botworkspace/set_theory_prover/program/shared/libs/unicodedefs.ML"; PolyML.use "/botworkspace/set_theory_prover/program/shared/libs/system_names.ML"; PolyML.use "/botworkspace/set_theory_prover/program/mktd3/kernel/dependent_syntax.ML";
-     PolyML.use "/botworkspace/set_theory_prover/program/mktd3/kernel/dependent_eval.ML";
-     PolyML.use "/botworkspace/set_theory_prover/program/mktd3/kernel/dependent_typechecker.ML";
-     PolyML.use "/botworkspace/set_theory_prover/program/mktd3/library/verified_theorems.ML";
-     PolyML.use "/botworkspace/set_theory_prover/program/mktd3/surface/proof_expressions.ML";
-     PolyML.use "/botworkspace/set_theory_prover/program/mktd3/surface/proof_expression_reader.ML";
-     PolyML.use "/botworkspace/set_theory_prover/program/bridge/variant_bridge.ML";
-     PolyML.use "/botworkspace/set_theory_prover/program/mktd3/surface/proof_expression_to_kernel.ML");
+(* Run from the repository root, so that it reads the sources of this checkout. *)
+use "program/shared/libs/unicodedefs.ML";
+use "program/shared/libs/system_names.ML";
+use "program/mktd3/kernel/dependent_syntax.ML";
+use "program/mktd3/kernel/dependent_eval.ML";
+use "program/mktd3/kernel/dependent_typechecker.ML";
+use "program/mktd3/library/verified_theorems.ML";
+use "program/mktd3/surface/proof_expressions.ML";
+use "program/mktd3/surface/proof_expression_reader.ML";
+use "program/bridge/variant_bridge.ML";
+use "program/mktd3/surface/proof_expression_to_kernel.ML";
 
 structure HigherOrderAssistantMain =
 struct
@@ -51,13 +43,7 @@ struct
                      (" " ^ nameMKTD3 ^ " theorem records (each type-checked at load time by VerifiedTheorems / DependentTypeChecker.check).\n"))
 
       (* 2. Compile & Verify Enriched ProofsOf(<| phi |>) Surface File *)
-      (* [WHY] Use the same checkout selection as the module loader above: a
-         repository-root invocation must not read examples from another checkout. *)
-      val surfacePath =
-        if OS.FileSys.access ("program/mktd3/kernel/dependent_syntax.ML", []) then
-          "program/mktd3/examples/verified_proofs_of.mktd3"
-        else
-          "/botworkspace/set_theory_prover/program/mktd3/examples/verified_proofs_of.mktd3"
+      val surfacePath = "program/mktd3/examples/verified_proofs_of.mktd3"
       val (surfaceOk, surfaceCrossOk) =
         case ProofExpressionReader.compileFile surfacePath of
           ProofExpressionReader.SurfaceCompileSuccess { verifiedTheorems, ... } =>

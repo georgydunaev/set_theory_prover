@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Unit test verifying the structural integrity, soundness, and real Poly/ML execution
-of the Stage I & II NBG Propositions-as-Types Compiler in program/mktd3/surface/proof_expressions.ML.
+of the proof expressions of MKTD3 (program/mktd3/surface/proof_expressions.ML).
 Architected & Verified by Gemini 4 Argon.
 """
 
@@ -13,7 +13,7 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from nbg_kernel_check import kernel_verdicts  # noqa: E402
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools"))
-from workspace_paths import sibling  # noqa: E402
+from tools.polyml import build_nbg_load_preamble, run_polyml  # noqa: E402
 
 REPO_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 PROOF_EXPRESSIONS_PATH = os.path.join(REPO_DIR, "program", "mktd3/surface/proof_expressions.ML")
@@ -165,10 +165,7 @@ class TestProofExpressions(unittest.TestCase):
 
     def test_nbg_standard_library_modules_in_polyml(self):
         """Verifies the expanded NBG standard library modules (regularity, set algebra, power, functions)."""
-        unfolded_path = os.path.join(sibling("obeliskproofassistant.github.io"), "generated", "export", "obelisk_unfolded.ML")
-        self.assertTrue(os.path.isfile(unfolded_path))
-        sml_script = f"""
-        use "{unfolded_path}";
+        sml_script = build_nbg_load_preamble() + """
         val _ = ProofExpressions.typeCheck [] NBGRegularity.proofMembershipIrrefl;
         val _ = ProofExpressions.typeCheck [] NBGRegularity.proofMembershipAsym;
         val _ = ProofExpressions.typeCheck [] NBGSetAlgebra.proofInterEmptyRight;
@@ -177,18 +174,9 @@ class TestProofExpressions(unittest.TestCase):
         val _ = ProofExpressions.typeCheckWithTheory ProofExpressions.MK_Impredicative [] NBGPowerTheorems.proofEmptyInPower;
         val _ = ProofExpressions.typeCheck [] NBGFunctions.proofSingleValuedElim;
         val _ = ProofExpressions.typeCheck [] NBGFunctions.proofInjectiveRelElim;
-        val _ = print "NBG_STDLIB_EXPANDED_OK\\n";
-        val _ = OS.Process.exit OS.Process.success;
         """
-        res = subprocess.run(
-            ["poly", "-q", "--error-exit"],
-            input=sml_script,
-            text=True,
-            capture_output=True,
-            timeout=100
-        )
-        self.assertEqual(res.returncode, 0, f"Poly/ML failed: {res.stdout}\n{res.stderr}")
-        self.assertIn("NBG_STDLIB_EXPANDED_OK", res.stdout)
+        rc, out, err = run_polyml(sml_script)
+        self.assertEqual(rc, 0, f"Poly/ML failed: {out}\n{err}")
 
     def test_the_kernel_checks_proofs_of_the_front_end(self):
         proofs = ["ProofExpressions.proofEqSym", "ProofExpressions.proofRussellClassNotSet", "ProofExpressions.proofCantorDiagonal",

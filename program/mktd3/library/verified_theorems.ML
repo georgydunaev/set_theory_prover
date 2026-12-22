@@ -32,7 +32,7 @@
    repository root and from program/. *)
 fun mktd3Path (dir : string) (file : string) : string =
   case List.find (fn d => OS.FileSys.access (d ^ file, []))
-         ["mktd3/" ^ dir ^ "/", "program/mktd3/" ^ dir ^ "/", "/botworkspace/set_theory_prover/program/mktd3/" ^ dir ^ "/"] of
+         ["mktd3/" ^ dir ^ "/", "program/mktd3/" ^ dir ^ "/"] of
     SOME d => d ^ file
   | NONE => raise Fail ("file not found: mktd3/" ^ dir ^ "/" ^ file);
 val _ = use (mktd3Path "library" "library_base.ML");

@@ -930,8 +930,7 @@ datatype outline_spec_line =
 
 fun read_outline_spec (fname: string) : outline_spec_line list =
   let
-    val candidates = [fname, "program/" ^ fname, "../program/" ^ fname,
-                      "/botworkspace/set_theory_prover/program/" ^ fname]
+    val candidates = [fname, "program/" ^ fname, "../program/" ^ fname]
     fun try_open [] = raise Fail ("Cannot open outline spec: " ^ fname)
       | try_open (p :: ps) =
           (let val ins = TextIO.openIn p val c = TextIO.inputAll ins in TextIO.closeIn ins; c end)
@@ -975,7 +974,7 @@ fun read_nbg_outline_spec (fname: string) : outline_spec_line list =
     val seen = ref ([] : string list)
     fun locate f =
       case List.find (fn p => OS.FileSys.access (p, []))
-             [f, "program/" ^ f, "../program/" ^ f, "/botworkspace/set_theory_prover/program/" ^ f] of
+             [f, "program/" ^ f, "../program/" ^ f] of
         SOME p => p
       | NONE => raise Fail ("Cannot open .mktd3 file: " ^ f)
     fun dirOf f = case List.rev (String.fields (fn c => c = #"/") f) of
