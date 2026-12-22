@@ -39,9 +39,9 @@ the compiler of the `.mktd3` language (below).
 Axiom sources and choices: `program/nbgt/nbgt_kernel.ML.dev.md`.
 
 **BASE** (operator, 2026-12-13) is a minimal checker for the core that the MKTD systems extend:
-Morse–Kelley class theory with global choice and Tarski's axiom. It has no axiom schema: seven
-axioms of logic and seven of the theory, each a single formula, some with metavariables, and four
-rules: modus ponens, generalisation, and instantiation of a free name by a term and of a
+Morse–Kelley class theory with global choice and Tarski's axiom. It has no axiom schema: each
+axiom of logic and of the theory is a single formula, some with metavariables, and the
+rules are modus ponens, generalisation, and instantiation of a free name by a term and of a
 metavariable by a formula (`program/base/base_kernel.ML`: `BaseLanguage.logic_axioms`,
 `BaseLanguage.axioms`, `BaseKernel`). The terms are variables, class terms `{x | p}` and the choice
 term; class comprehension is impredicative. Every other notion is an abbreviation, so a definition
