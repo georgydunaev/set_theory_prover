@@ -1151,7 +1151,7 @@ TClass  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.classT
   Recheck: none yet
   Self:    none yet
-  Tests:   slices ab, ac, ag, ah, ai, ao, ap, aq, e, g, j, p, r, s, x
+  Tests:   slices ab, ac, ag, ah, ai, ao, ap, aq, ar, e, g, j, p, r, s, x
   Library: demo_types.ML, library_base.ML
 TSum  [term former]
   Spec:    Inductive data types, W-types, and identity transport
@@ -1304,7 +1304,7 @@ Var  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.var
   Recheck: none yet
   Self:    none yet
-  Tests:   slices ab, ac, ad, ae, ag, ah, ai, ak, al, ao, ap, aq, e, g, j, m, p, r, s, x
+  Tests:   slices ab, ac, ad, ae, ag, ah, ai, ak, al, ao, ap, aq, ar, e, g, j, m, p, r, s, x
   Library: demo_types.ML, library_base.ML, peano_inductive_recursion.ML
 Const  [term former]
   Spec:    Signatures, contexts, and bidirectional typing rules
@@ -1340,7 +1340,7 @@ Pi  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.pi
   Recheck: none yet
   Self:    none yet
-  Tests:   slices ag, ak, al, ao, ap, e, j, m, p, r, s
+  Tests:   slices ag, ak, al, ao, ap, ar, e, j, m, p, r, s
   Library: demo_types.ML, library_base.ML, peano_inductive_recursion.ML
 Sigma  [term former]
   Spec:    Signatures, contexts, and bidirectional typing rules
@@ -1367,7 +1367,7 @@ Lam  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.lam
   Recheck: none yet
   Self:    none yet
-  Tests:   slices ab, ac, ad, ae, ag, ah, ai, ak, al, ao, ap, e, g, j, m, p, r, s
+  Tests:   slices ab, ac, ad, ae, ag, ah, ai, ak, al, ao, ap, ar, e, g, j, m, p, r, s
   Library: library_base.ML, peano_inductive_recursion.ML
 App  [term former]
   Spec:    Signatures, contexts, and bidirectional typing rules
@@ -1439,7 +1439,7 @@ Let  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.letE
   Recheck: none yet
   Self:    none yet
-  Tests:   slices ac, ag, al, e, j, m, p, w, x
+  Tests:   slices ac, ag, al, ar, e, j, m, p, w, x
   Library: library_base.ML
 
 Rows: 37; with Lean 21, Recheck 0, Self 1, Tests 37, Library 19.
