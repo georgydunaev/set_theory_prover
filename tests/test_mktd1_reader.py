@@ -27,9 +27,41 @@ FILES = sorted(f for f in os.listdir(THEORIES) if f.endswith(".mktd1"))
 
 # the statements of the deleted SML files, file by file, in the order of the file
 RECORDED = {
+    "cardinal_bounds.mktd1": [
+        ("lem_cardinality_inclusion_from_ordinal_bounds",
+         '(forall (X:Class)forall (D:Class)((forall (a in On)((D <= a) --> (X <= a))) --> (|X| c= |D|)))'),
+        ("thm_set_by_ordinal_injection_bounds",
+         '(forall (X:Class)forall (D:Class)((D set) --> ((forall (a in On)((D <= a) --> (X <= a))) --> (X set))))'),
+    ],
+    "empty_recursion_approximation.mktd1": [
+        ("thm_empty_recursion_approximation",
+         '(forall (G:Class)ApproxOn(G,EmptySet,EmptySet))'),
+    ],
     "kuratowski_injectivity.mktd1": [
         ("lem_kuratowski_pair_injective",
          '(forall (a:Class)forall (b:Class)forall (c:Class)forall (d:Class)((((a set) /\\ (b set)) /\\ ((c set) /\\ (d set))) --> ((opairK(a,b)=opairK(c,d)) --> ((a=c) /\\ (b=d)))))'),
+    ],
+    "projection_sets.mktd1": [
+        ("lem_tagged_projection_set",
+         '(forall (s:Class)forall (L:Class)((L set) --> (pr(s)(L) set)))'),
+        ("lem_dunaev_pair_set_iff",
+         '(forall (A:Class)forall (B:Class)(((A,B) set) <--> ((A set) /\\ (B set))))'),
+        ("lem_value_at_proper_class",
+         '(forall (F:Class)forall (a:Class)((a proper) --> (F(a)=V)))'),
+        ("lem_von_neumann_stage_at_on",
+         '(VStageGraph(On)=V)'),
+    ],
+    "proper_universe.mktd1": [
+        ("lem_proper_tight_class_is_universal",
+         '(forall (U:Class)(((U proper) /\\ Tight(U)) --> (U=V)))'),
+        ("lem_proper_universe_eq_von_neumann_stage",
+         '(forall (U:Class)(((U proper) /\\ (U class-universe)) --> (NonemptyLimitOrd((U n+ On)) /\\ (U=VStageGraph((U n+ On))))))'),
+    ],
+    "regularity.mktd1": [
+        ("thm_epsilon_induction_iff_regularity",
+         '((forall (X:Class)((Power(X) c= X) --> (V c= X))) <--> (forall (A:Class)((exists (x:Class)(x in A)) --> exists (x in A)(forall (y in x)(~(y in A))))))'),
+        ("thm_regularity",
+         '(forall (A:Class)((exists (x:Class)(x in A)) --> exists (x in A)(forall (y in x)(~(y in A)))))'),
     ],
     "type_conditionals.mktd1": [
         ("thm_simple_conditional_true",
