@@ -19,7 +19,7 @@ struct
      proof. *)
   datatype no_proof_reason =
       Metatheorem        (* a statement (prefix Stm): holds by the definition of F, not a kernel rule *)
-    | NotLinked          (* a stated theorem whose kernel proof is not linked yet *)
+    | NotLinked          (* no kernel proof is linked; check_all refuses it, except for a quarantined entry *)
     | WitnessDiffers     (* the linked kernel proof states something else (GitLab #8101) *)
 
   datatype entry_proof =
@@ -84,6 +84,9 @@ struct
     | "thm_ordinals_is_ordinal"         => SOME thm_on_is_ordinal
     | "thm_family_evaluation"          => SOME thm_3_37_family_eval_when_defined
     | "thm_sigma_model"                => SOME thm_3_38_sigma_model
+    | "thm_projections_of_pair"        => SOME thm_projections_of_pair
+    | "thm_m_root"                     => SOME thm_m_root
+    | "thm_m_branch"                   => SOME thm_m_branch
     | "thm_dependent_sum_pairs"         => SOME thm_sigma_pair
     | "thm_dependent_sum_projections"   => SOME thm_sigma_proj
     | "thm_evaluation_at_unique_pair"    => SOME thm_eval_unique_pair
@@ -363,7 +366,6 @@ struct
      Entries in quarantined_entries are exempt from 3 and 7 (and only from them). *)
   fun check_all () : unit =
     let
-      fun sort_is_basic s = case s of YAxm => true | YDef => true | YRul => true | _ => false
       fun derives th = Thm.derive (Thm.prf th) = Thm.Stmt_Expression th
       fun problem (n, e : Entry) =
         (case proof_of n of
@@ -371,9 +373,8 @@ struct
            | Rule th => if derives th then NONE else SOME (n ^ ": rule instance not accepted by derive")
            | NoProof WitnessDiffers => SOME (n ^ ": linked kernel proof states something else")
            | NoProof NotLinked =>
-               if sort_is_basic (#field_yty e) andalso not (is_quarantined n)
-               then SOME (n ^ ": axiom, definition or rule without a kernel proof term")
-               else NONE
+               if is_quarantined n then NONE
+               else SOME (n ^ ": no kernel proof is linked (named_witness finds one only under the entry's own name)")
            | NoProof _ => NONE)
         handle ex => SOME (n ^ ": " ^ exnMessage ex)
       val entries = List.map (fn (n, mk) => (n, mk ())) entry_registry
@@ -436,17 +437,12 @@ struct
       fun count p = List.length (List.filter p entries)
       fun is_proved (n, _) = case proof_of n of Proved _ => true | _ => false
       fun is_rule (n, _) = case proof_of n of Rule _ => true | _ => false
-      val unlinked = List.map #1 (List.filter (fn (n, _) =>
-        String.isPrefix "thm_" n andalso (case proof_of n of NoProof NotLinked => true | _ => false)) entries)
     in
       if null all_problems then
         print ("[EntryProofs] " ^ Int.toString (count is_proved) ^ " entries with a kernel proof term, "
                ^ Int.toString (count is_rule) ^ " inference rules, "
                ^ Int.toString (List.length entries - count is_proved - count is_rule)
-               ^ " without a proof term (reason stated); all checked.\n"
-               (* #8245: a theorem may be proved and only its link missing, so name the unlinked ones *)
-               ^ (case unlinked of [] => "" | _ =>
-                    "[EntryProofs] theorems without a linked proof: " ^ String.concatWith ", " unlinked ^ "\n"))
+               ^ " without a proof term (reason stated); all checked.\n")
       else
         raise Fail ("EntryProofs.check_all:\n  " ^ String.concatWith "\n  " all_problems)
     end
@@ -463,7 +459,8 @@ struct
                  Proved th => if derives th then NONE else SOME "proof term not accepted by derive"
                | Rule th => if derives th then NONE else SOME "rule instance not accepted by derive"
                | NoProof WitnessDiffers => SOME "linked kernel proof states something else"
-               | NoProof _ => NONE)
+               | NoProof NotLinked => if is_quarantined n then NONE else SOME "no kernel proof is linked"
+               | NoProof Metatheorem => NONE)
             handle ex => SOME (exnMessage ex)
         in
           CheckSelection.report "entry" n (not (Option.isSome problem)) (getOpt (problem, ""))
