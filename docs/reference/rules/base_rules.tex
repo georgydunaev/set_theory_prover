@@ -50,8 +50,9 @@ hypotheses, $\vdash\varphi$. The only ways to obtain one are to take an axiom by
 \frac{\vdash\varphi}{\vdash\varphi[\psi/F(x_1,\dots,x_n)]}\ \textsc{inst\_meta}
 \]
 \textsc{mp} requires the two formulas $\varphi$ to be identical. \textsc{gen} has no side condition,
-because a theorem has no hypotheses. \textsc{inst\_term} checks that $t$ is well formed and has no
-unbound bound variable. \textsc{inst\_meta} checks that $\psi$ is well formed, that the $x_i$ are
+because a theorem has no hypotheses. \textsc{inst\_term} takes every term $t$, also
+one with free variables; bound variables are numbers, so none of $t$ is captured and the condition
+that $t$ is free for $x$ in $\varphi$ is not needed. \textsc{inst\_meta} checks that $\psi$ is well formed, that the $x_i$ are
 distinct, and that $F$ occurs in $\varphi$ only with $n$ arguments.
 
 \section{Axioms of logic}
