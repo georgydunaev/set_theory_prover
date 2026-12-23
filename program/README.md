@@ -38,7 +38,7 @@ A file may load files of its own folder and of the folders listed here, nothing 
 | `mktd3/` | `shared/`, `mktd2/` (its pages label MKTD2 records) |
 | `mktd2/` | `shared/`, `mktd3/` |
 | `bridge/` | `shared/`, `mktd1/`, `mktd3/` |
-| `experiments/` | `shared/`, `mktd3/` |
+| `experiments/` | `shared/`, `mktd3/`, `obt/` |
 | `site/`, `all_obelisk_modules.ML` | anything |
 
 ## Where new code goes

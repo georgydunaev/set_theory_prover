@@ -27,7 +27,7 @@ ALLOWED = {
     "mktd2": {"shared", "mktd3"},          # MKTD2 is a classification of MKTD3 records
     "bridge": {"shared", "mktd1", "mktd3"},
     "site": None,                          # cross-system pages: anything
-    "experiments": {"shared", "mktd3"},
+    "experiments": {"shared", "mktd3", "obt"},
     "": None,                              # program/all_obelisk_modules.ML
 }
 
