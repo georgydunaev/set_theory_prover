@@ -35,14 +35,14 @@ without new features.
 2. NOTIONS THAT MUST REMAIN SEPARATE
 
 - A calculus specifies derivability. A theory chooses axioms. A model interprets
-  them. A checker implements acceptance. A front end determines the formal
+  them. A proof checker implements acceptance. A front end determines the formal
   statement corresponding to source text. A printer displays that statement.
 - Well-formedness of an axiom is not truth or consistency of that axiom.
-- Kernel acceptance is derivability relative to a context, provided the checker
+- Kernel acceptance is derivability relative to a context, provided the proof checker
   implements the calculus. Soundness connects derivability to a specified model.
   Consistency excludes a contradiction; it is weaker than intended soundness.
 - Truth-completeness of Th(M), completeness of a calculus for a specified semantic
-  consequence relation, completeness of an implemented checker and completeness
+  consequence relation, completeness of an implemented proof checker and completeness
   of automated proof search are distinct. Naming F = Th(M) does not give the
   executable assistant an oracle for every truth of M.
 - Literal AST equality, alpha-equivalence, definitional conversion, propositional
@@ -50,7 +50,7 @@ without new features.
   alphaEq that implements eta/projection cases needs those additional invariants
   specified; the name is not its mathematical contract.
 - A closed theorem has no local hypotheses; it can still depend on global axioms,
-  postulates, definitions and the checker/runtime. Empty context is not axiom-free.
+  postulates, definitions and the proof checker and its runtime. Empty context is not axiom-free.
 - Model existence, calculus soundness and code-to-calculus correspondence are
   three obligations. A Lean theorem about a smaller model discharges none of
   the omitted implementation cases automatically.
@@ -66,7 +66,7 @@ without new features.
 - A theorem name in an index is not a checked theorem; an exported file is
   not an independently replayed proof; a matching hash is not a soundness proof.
 - A shared axiom label is not an interpretation theorem. Statement translation
-  is not proof transfer. A hosted checker is not self-hosting, and neither is
+  is not proof transfer. A hosted proof checker is not self-hosting, and neither is
   correctness of the mktd3/compiler/runtime executing it.
 
 3. REQUIREMENTS (MUST = RELEASE CRITERION, NOT A CLAIM ABOUT TODAY)
@@ -92,7 +92,7 @@ calculus-soundness and implementation-correspondence obligations for the release
 profile. Each theorem states its metatheory, signature and admitted expressions.
 Acceptance: rule-by-rule arguments and an explicit coverage matrix; a named
 independent reviewer signs the exact revision with unresolved issues listed.
-A restricted model counts only for a checker profile enforcing its restrictions.
+A restricted model counts only for a proof checker profile enforcing its restrictions.
 Formal proofs are desirable and their code/model gap must be named. Tests alone
 cannot close this requirement. Owner: mathematical specification reviewers.
 

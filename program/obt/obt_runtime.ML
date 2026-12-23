@@ -3,7 +3,7 @@
   The values of the programs that obt_extract.ML writes from a theory file.
 
   [WHY] A value is a symbol with its arguments, or a function of some arguments: the runtime knows
-  no type, as the checker knows none. An argument is computed when a rule looks at its form, not
+  no type, as the type checker knows none. An argument is computed when a rule looks at its form, not
   before: a computation rule of a theory file rewrites the outermost symbol first, and an argument it
   never looks at may not end (bool_rec chooses one of two branches).
   Language and method: obt_extract.ML.dev.md.
@@ -13,7 +13,7 @@ struct
   exception Stuck of string
 
   (* C (s, args): the symbol s with its arguments. L (k, f): an argument that binds k names.
-     N k: the number k, that is (succ ... (succ 0)) with k times succ.
+     N k: the number k of any size (a Nat is no machine value, decision mktd3/number-types), that is (succ ... (succ 0)) with k times succ.
      B k: the byte k, 0 to 255, that is (uchar8 a b c d e f g h) with the bits of k, the highest first.
      S s: the string s, that is (implode l) with l the list of its bytes.
      [WHY] The notation of theory files gives 0, succ and a string literal a fixed meaning (a numeral
@@ -152,7 +152,7 @@ struct
   (* [WHY] The functions whose rules are those of equality, order, subtraction (0 below 0),
      addition and multiplication of numbers, of the code of a byte, the byte of a code, the equality of strings
      and the string of given codes
-     (obt_extract.ML recognizes them) compute here on machine values; their rules would take a step
+     (obt_extract.ML recognizes them) compute here on unbounded integers, bytes and SML strings; their rules would take a step
      for every succ and every bit. NONE: an argument has another form, and the rules apply. *)
   fun native (kind : string) (args : Th list) : V option =
     let

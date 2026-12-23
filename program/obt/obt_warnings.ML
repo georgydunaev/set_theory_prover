@@ -1,6 +1,6 @@
 (**
   set_theory_prover/program/obt/obt_warnings.ML
-  Warnings about the computation rules of a theory file that the checker accepts, after obt_type_checker.ML
+  Warnings about the computation rules of a theory file that the type checker accepts, after obt_type_checker.ML
   and obt_files.ML: a case that no rule of a constant fits, and two rules that fit one term and may disagree.
 
   [WHY] A warning is no verdict: a missing case can be intended, and a theorem holds under the equations
@@ -12,7 +12,7 @@ struct
   open ObtTypeChecker
 
   type Warning = { block : string, problem : string }
-  (* a computation rule: the block it stands in and its number there, as the checker counts it *)
+  (* a computation rule: the block it stands in and its number there, as the type checker counts it *)
   type Numbered = { block : string, number : int, own : bool, rule : Rule }
 
   (* introductions: the introduction rules. elements: the rules that show that a type has an element.
@@ -281,9 +281,9 @@ struct
          subject = renamed new subject, other = Option.map (renamed new) other, ty = renamed new ty } end
 
   (* t computed at its root and then in its arguments, as long as something computes.
-     [WHY] The checker compares terms lazily and never needs this form. Here it finds that two results are equal when a
+     [WHY] The type checker compares terms lazily and never needs this form. Here it finds that two results are equal when a
      name for a function, (fn (x : A) => (f x)), appears only after computing inside. If it does not end, the limit of
-     the checker stops it. *)
+     the type checker stops it. *)
   fun computedForm (th : Theory) (ctx : Context) (t : Tm) : Tm =
     case (step (); reduce th ctx t) of
         SOME u => computedForm th ctx u
@@ -299,13 +299,13 @@ struct
              | _ => t)
 
   (* A term that both rules fit, and what they make of it, unless that is equal.
-     [WHY] The checker itself says whether a rule applies, premises included, and whether the results are
+     [WHY] The type checker itself says whether a rule applies, premises included, and whether the results are
      equal by computation; its theory is asked for only when the forms do not settle it. *)
   fun disagreement (theory : unit -> Theory) (r : Rule, r' : Rule) : (Tm * Tm * Tm) option =
     let
       val s = apart r'
       val premises = #premises r @ #premises s
-      (* two premises that are one have one type; if that is not found, the checker decides *)
+      (* two premises that are one have one type; if that is not found, the type checker decides *)
       fun typed ({ name, params = [], ty } : Premise, sol) =
             (case resolve sol (Meta (name, [])) of
                  Meta (m, []) =>
@@ -358,7 +358,7 @@ struct
 
   (* ---- a file ---- *)
 
-  (* The warnings on the file `text`, which uses the files `used`, as in ObtFiles.check; the checker accepts them all. *)
+  (* The warnings on the file `text`, which uses the files `used`, as in ObtFiles.check; the type checker accepts them all. *)
   fun warnings (used : string list, text : string) : Warning list =
     let
       val all = ObtFiles.readAll (used @ [text])

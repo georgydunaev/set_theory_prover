@@ -4,7 +4,7 @@
 `use "FILE.obt";` stands alone on a line before the first block; the path starts at the directory of
 the file. program/obt/obt_files.ML checks a file after the statements of the files it uses.
 
-[WHY] A verdict is kept under a hash of the checker and of every text that the check read, so it is
+[WHY] A verdict is kept under a hash of the type checker and of every text that the check read, so it is
 the verdict of exactly this check. `fresh` ignores what is kept. The texts are read once and passed on
 as read: a file that changes meanwhile does not get the verdict of its old text.
 """

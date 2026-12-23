@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""./obelisk: commands on one source file. What they report comes from the checker that reads the file.
+"""./obelisk: commands on one source file. What they report comes from the type checker that reads the file.
 
   ./obelisk check FILE.obt|FILE.mktd3|FILE.odl|FILE.ML [--json]
   ./obelisk compile ...               the same check, or with ODL or -o a program; see ./obelisk compile --help
@@ -10,7 +10,7 @@
   ./obelisk inspect|interpret|extract FILE.odl NAME
 
 [WHY] (operator, 2026-12-21) No command here takes the name of a theorem, lists theorems or describes one:
-such texts were written by hand and were taken for results of the checker.
+such texts were written by hand and were taken for results of the type checker.
 """
 import argparse
 import json
@@ -160,7 +160,7 @@ def check_obt(path: str, as_json: bool = False) -> int:
 
 
 def cmd_extract_obt(target: str, name: Optional[str], output: Optional[str], quiet: bool = False, entry: Optional[str] = None) -> int:
-    """Write a theory file that the checker accepts as an SML program (program/obt/obt_extract.ML);
+    """Write a theory file that the type checker accepts as an SML program (program/obt/obt_extract.ML);
     with NAME, compute the closed term NAME with it and print the value. With NAME or the function `entry`, the
     program holds only the definitions that it needs."""
     abs_path = resolve_file_path(target)
@@ -172,7 +172,7 @@ def cmd_extract_obt(target: str, name: Optional[str], output: Optional[str], qui
         return 1
     failed = [b for b in blocks if b["problem"]]
     if failed:
-        print(f"obelisk extract: the checker rejects {len(failed)} blocks of '{abs_path}'; nothing is extracted", file=sys.stderr)
+        print(f"obelisk extract: the type checker rejects {len(failed)} blocks of '{abs_path}'; nothing is extracted", file=sys.stderr)
         return 1
     out_path = os.path.abspath(output) if output else os.path.join(tempfile.mkdtemp(), "extracted.sml")
     files = theory_files.Files()
@@ -227,7 +227,7 @@ def extract_main(command: str, target: str, program: str) -> int:
 
 
 def cmd_compile_obt(target: str, output: str) -> int:
-    """Compile a theory file that the checker accepts to an executable: what `obelisk run` does. It needs the
+    """Compile a theory file that the type checker accepts to an executable: what `obelisk run` does. It needs the
     shared library of Poly/ML at run time, not the repository."""
     destination = os.path.abspath(output)
     if output.endswith((".obt", ".sml", ".ML")) or os.path.isdir(destination):
@@ -257,7 +257,7 @@ fun main () = ObtConsole.run Extracted.s_main
 
 
 def cmd_run_obt(target: str) -> int:
-    """Run `main` of a theory file that the checker accepts, with the terminal as its input and output
+    """Run `main` of a theory file that the type checker accepts, with the terminal as its input and output
     (program/obt/obt_console.ML)."""
     with tempfile.TemporaryDirectory() as tmp:
         program = os.path.join(tmp, "program.sml")
@@ -316,9 +316,9 @@ def cmd_obt(source: str, target: str) -> int:
     if blocks is None or failed:
         for b in failed:
             print(f"  rejected {b['block']}: {b['problem']}")
-        print(f"[FAIL] {target} is rejected by the checker")
+        print(f"[FAIL] {target} is rejected by the type checker")
         return 1
-    print(f"[PASS] the checker accepts {target}")
+    print(f"[PASS] the type checker accepts {target}")
     return 0
 
 

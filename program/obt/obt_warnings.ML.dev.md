@@ -29,8 +29,8 @@ For every two rules of `Computation` sections with the same symbol at the root, 
 sides are unified, and there is a warning when all of these hold:
 
 - the two right sides are then not the same term;
-- the checker applies both rules to the common term (their premises hold);
-- the checker does not find the two results equal, and they have no common form after computing everything in them.
+- the type checker applies both rules to the common term (their premises hold);
+- the type checker does not find the two results equal, and they have no common form after computing everything in them.
 
 [WHY] "may": the results can be equal in a way that this comparison does not find, for instance when computing does not end.
 

@@ -1,10 +1,10 @@
 (**
   set_theory_prover/program/obt/obt_type_checker.ML
   Reads and checks theory files (.obt). It knows no type: a file declares its types and their rules,
-  and the checker applies these rules to the theorems of the file.
+  and the type checker applies these rules to the theorems of the file.
 
   [WHY] The .obt format is independent of the MKTD3 kernel, general and simple. So this file
-  loads nothing. The rules of a file are assumptions: the checker sees that they are well formed, not
+  loads nothing. The rules of a file are assumptions: the type checker sees that they are well formed, not
   that they are consistent. A theorem is proved from the rules above it.
   [WHY] Simplicity before speed: nothing is remembered between comparisons.
   Language and method: obt_type_checker.ML.dev.md.
@@ -86,14 +86,14 @@ struct
   fun show (t : Tm) : string =
     let
       fun name x = hd (String.fields (fn c => c = #"%") x)
-      fun numeral (Sym ("0", [])) = SOME 0
+      fun numeral (Sym ("0", [])) : IntInf.int option = SOME 0
         | numeral (Sym ("succ", [([], n)])) = Option.map (fn k => k + 1) (numeral n)
         | numeral _ = NONE
       fun applied m args = if null args then m else "(" ^ String.concatWith " " (m :: List.map show args) ^ ")"
       fun binder s x a sep b = "(" ^ s ^ " (" ^ name x ^ " : " ^ show a ^ ") " ^ sep ^ " " ^ show b ^ ")"
     in
       case numeral t of
-          SOME n => Int.toString n
+          SOME n => IntInf.toString n
         | NONE =>
             (case t of
                  Var x => name x
@@ -654,7 +654,7 @@ struct
         | block (AbbrevBlock (word, name, premises, ty, body), (theory, out)) =
             let
               (* [WHY] A formula, type or term abbreviation is a symbol with a typing rule and an equation
-                 to its body: the checker sees through it as through every definition. *)
+                 to its body: the type checker sees through it as through every definition. *)
               val subject = Sym (name, List.map (fn { name = p, params, ... } : Premise =>
                 (List.map #1 params, Meta (p, List.map (Var o #1) params))) premises)
               val prop = Sym ("prop", [])
@@ -729,7 +729,10 @@ struct
 
   (* ---- reader ---- *)
 
-  datatype Token = Word of string | Num of int | Mark of string
+  datatype Token = Word of string | Num of IntInf.int | Mark of string
+
+  (* [WHY] A numeral is written out as so many succ. *)
+  val numeralLimit : IntInf.int = 100000
 
   fun tokenize (text : string) : (Token * int) list =
     let
@@ -753,7 +756,7 @@ struct
             else if Char.contains "():;.*|" c then (Mark (String.str c), n) :: go n cs
             else if isName c then
               let val (w, rest) = word [] (c :: cs)
-              in (if List.all Char.isDigit (String.explode w) then Num (valOf (Int.fromString w)) else Word w, n) :: go n rest end
+              in (if List.all Char.isDigit (String.explode w) then Num (valOf (IntInf.fromString w)) else Word w, n) :: go n rest end
             else raise ObtError ("line " ^ Int.toString n ^ ": unexpected character " ^ String.str c)
       (* [WHY] (operator, 2026-12-20) A string "ab" is a String: implode of the list of its bytes, each a
          UChar8 of 8 bits, the highest first: (implode (cons UChar8 (uchar8 b0 b1 b1 b0 b0 b0 b0 b1) ...
@@ -790,7 +793,7 @@ struct
       fun at k =
         let fun go (_, []) = NONE | go (0, (t, _) :: _) = SOME t | go (i, _ :: rest) = go (i - 1, rest)
         in go (k, !toks) end
-      fun text' (SOME (Word w)) = w | text' (SOME (Num n)) = Int.toString n | text' (SOME (Mark m)) = m | text' NONE = "the end"
+      fun text' (SOME (Word w)) = w | text' (SOME (Num n)) = IntInf.toString n | text' (SOME (Mark m)) = m | text' NONE = "the end"
       fun fail what =
         raise ObtError ((case !toks of (_, n) :: _ => "line " ^ Int.toString n ^ ": " | [] => "") ^
                         "expected " ^ what ^ ", found " ^ text' (peek ()))
@@ -800,13 +803,14 @@ struct
       fun name () = case peek () of SOME (Word w) => (advance (); w) | _ => fail "a name"
 
       fun bind xs ({ vars, metas, theorems } : Names) : Names = { vars = xs @ vars, metas = metas, theorems = theorems }
-      fun numeral 0 = Sym ("0", []) | numeral n = Sym ("succ", [([], numeral (n - 1))])
+      fun numeral (0 : IntInf.int) = Sym ("0", []) | numeral n = Sym ("succ", [([], numeral (n - 1))])
       fun applied f [] = f
         | applied f (a :: rest) = applied (Sym ("app", [([], f), ([], a)])) rest
 
       fun term (names : Names) : Tm =
         case peek () of
-            SOME (Num n) => (advance (); numeral n)
+            SOME (Num n) =>
+              if n > numeralLimit then fail ("a numeral up to " ^ IntInf.toString numeralLimit) else (advance (); numeral n)
           | SOME (Mark "(") => (advance (); let val t = inner names in mark ")"; t end)
           | SOME (Word w) => (advance (); word names w)
           | _ => fail "a term"

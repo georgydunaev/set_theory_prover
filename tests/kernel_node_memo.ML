@@ -1,4 +1,4 @@
-(* tests/kernel_node_memo.ML -- #8222: the checker visits every distinct proof node once.
+(* tests/kernel_node_memo.ML -- #8222: the proof checker visits every distinct proof node once.
    Run from program/ after the kernel files 00-07, as tests/kernel_fm_code_splice.ML.
    Expected: five lines @@ok and no @@FAIL. *)
 local open ThmWithPrf in

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The checker and the compiler of theory files as executables (program/obt/programs/*.obt), against
+"""The type checker and the compiler of theory files as executables (program/obt/programs/*.obt), against
 obt_type_checker.ML and obt_extract.ML. The compiler written as a theory file translates its own file."""
 
 import os

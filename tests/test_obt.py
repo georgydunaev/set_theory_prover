@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Theory files (.obt): the checker program/obt/obt_type_checker.ML and the viewer tools/view_obt.py."""
+"""Theory files (.obt): the type checker program/obt/obt_type_checker.ML and the viewer tools/view_obt.py."""
 
 import html
 import json
@@ -172,8 +172,18 @@ class TestChecker(unittest.TestCase):
                 rc, blocks = check(text)
                 self.assertEqual((rc, [b["part"] for b in blocks]), (1, ["syntax"]))
 
+    def test_a_numeral_is_no_machine_number(self):
+        """[WHY] Read into the SML type int, of 63 bits in Poly/ML, a long numeral stopped the program with Overflow."""
+        for numeral in ("100001", str(2**63), "9" * 40):
+            with self.subTest(numeral):
+                rc, blocks = check(BASIC + f"Thm big : Nat := {numeral} ;")
+                self.assertEqual((rc, len(blocks)), (1, 1))
+                self.assertIn(f"expected a numeral up to 100000, found {numeral}", blocks[0]["problem"])
+        rc, blocks = check(BASIC + "Thm big : Nat := 2025 ;")
+        self.assertEqual((rc, blocks[-1]["problem"]), (0, None))
 
-# decision mktd3/no-repetition: abbreviations of formulas, terms and proofs, seen through by the checker
+
+# decision mktd3/no-repetition: abbreviations of formulas, terms and proofs, seen through by the type checker
 ABBREVIATIONS = """
 Type prop Formation prop : type ; Elimination (P : prop) |- P : type ; End ;
 Type Class Formation Class : type ; End ;

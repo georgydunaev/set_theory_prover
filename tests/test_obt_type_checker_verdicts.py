@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Stages 1 and 2 of docs/want/SELF_HOSTING_PLAN.md: the checker written as a theory file
+"""Stages 1 and 2 of docs/want/SELF_HOSTING_PLAN.md: the type checker written as a theory file
 (program/obt/obt_type_checker.obt), extracted as a program, gives the verdicts of obt_type_checker.ML on every
 .obt file of the repository, its own file too, and on theories with faults. Both count the same steps."""
 
@@ -14,7 +14,7 @@ HELPERS = TEXTS[TEXTS.index("(* names of the reader"):TEXTS.index("fun token (C"
 OWN = os.path.join(OBT_DIR, "obt_type_checker.obt")
 TYPES = os.path.join(REPO_DIR, "program", "mktd3", "theories", "mktd3_types.obt")
 
-# Steps of the last block of each text, after the rules of MKTD3, by both checkers.
+# Steps of the last block of each text, after the rules of MKTD3, by both type checkers.
 STEPS = r"""
 val pairT = now (C ("Prod", [nameT, ty "Tm"]));
 fun premiseV ({ name = n, params, ty = a } : T.Premise) = C ("premise", [now (name n), now (typedV params), now (tm a)])

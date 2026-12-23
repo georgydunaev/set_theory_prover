@@ -87,7 +87,7 @@ local
           val no = exI wanted emp (andI (lift noC emptySet) (orI2 (psi g emp) (hyp noC (Neg e))))
         in use (lift gl choice) (cases gl e yes no) end
       (* [WHY] the choice proof and the recursion equation enter as hypotheses, proved once:
-         the checker walks proofs as trees, so a subproof used n times is checked n times. *)
+         the proof checker walks proofs as trees, so a subproof used n times is checked n times. *)
       val sv = DefGen.fresh_var ()
       val selFm = Fa sv (Impl (Set (EVar sv)) (In (term (EVar sv)) (CKappa (cand (EVar sv)))))
       val selAll = allI sv (impI (selected [Set (EVar sv)] (EVar sv)))

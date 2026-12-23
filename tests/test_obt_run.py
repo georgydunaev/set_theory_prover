@@ -27,7 +27,7 @@ class TestObtRun(unittest.TestCase):
         self.assertEqual(run("hello.obt", ""), (0, "Hello, World!\n", ""))
 
     def test_hello_characters_have_8_bits(self):
-        # [WHY] the checker gives up on chr of a code above about 8; the program computes all of them
+        # [WHY] the type checker gives up on chr of a code above about 8; the program computes all of them
         with open(os.path.join(REPO_DIR, "examples", "obt", "hello.obt"), encoding="utf-8") as file:
             text = file.read()
         codes = list(range(301))

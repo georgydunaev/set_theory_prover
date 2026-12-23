@@ -1,5 +1,5 @@
 # program/obt/obt_type_checker.obt
-# The checker and the extractor of theory files, written as a theory file: the same as obt_type_checker.ML
+# The type checker and the extractor of theory files, written as a theory file: the same as obt_type_checker.ML
 # and obt_extract.ML.
 # Check:  ./obelisk compile program/obt/obt_type_checker.obt     Run:  ./obelisk extract program/obt/obt_type_checker.obt
 # Plan: docs/want/SELF_HOSTING_PLAN.md. Correspondence and choices: obt_type_checker.obt.dev.md.
@@ -221,7 +221,7 @@ End ;
 
 # [WHY] The rules of eqNat, lt, minus, plus, andb, ite, those from bitValue to chr8, eqBytes, eqName and
 # those below that make a string from numbers are the patterns of obt_extract.ML: the program computes these
-# functions on machine values.
+# functions on unbounded integers and machine bytes.
 # The rule for two lists that are not empty stands first: the program tries the rules in their order.
 Const eqBytes (l : (List UChar8)) (m : (List UChar8)) |- (eqBytes l m) : Bool ;
   Computation
@@ -232,7 +232,7 @@ Const eqBytes (l : (List UChar8)) (m : (List UChar8)) |- (eqBytes l m) : Bool ;
     (u : UChar8) (l : (List UChar8)) |- (eqBytes (cons UChar8 u l) (nil UChar8)) =COMP= false : Bool ;
 End ;
 
-# two names are equal; most of the time of the checker goes into this function
+# two names are equal; most of the time of the type checker goes into this function
 Const eqName (x : String) (y : String) |- (eqName x y) : Bool ;
   Computation
     (l : (List UChar8)) (m : (List UChar8)) |- (eqName (implode l) (implode m)) =COMP= (eqBytes l m) : Bool ;
@@ -470,11 +470,19 @@ End ;
 
 # ==== characters ====
 
+Const twice (n : Nat) |- (twice n) : Nat ;
+  Computation
+    (n : Nat) |- (twice n) =COMP= (plus n n) : Nat ;
+End ;
+
+# [WHY] By doubling: with a rule for succ, a numeral of 20 digits would take more steps than any computer makes.
 Const times10 (m : Nat) |- (times10 m) : Nat ;
   Computation
-    (times10 0) =COMP= 0 : Nat ;
-    (m : Nat) |- (times10 (succ m)) =COMP= (plus 10 (times10 m)) : Nat ;
+    (m : Nat) |- (times10 m) =COMP= (twice (plus (twice (twice m)) m)) : Nat ;
 End ;
+
+# 100000, which as a numeral would be so many succ
+abbrevTerm hundredThousand : Nat := (times10 (times10 (times10 (times10 (times10 1))))) ;
 
 # the value of decimal digits
 Const digitsValue (acc : Nat) (ds : (List Nat)) |- (digitsValue acc ds) : Nat ;
@@ -694,6 +702,7 @@ abbrevTerm mExpected : String := "expected " ;
 abbrevTerm mFound : String := ", found " ;
 abbrevTerm mTheEnd : String := "the end" ;
 abbrevTerm mATerm : String := "a term" ;
+abbrevTerm mANumeral : String := "a numeral up to 100000" ;
 abbrevTerm mAName : String := "a name" ;
 abbrevTerm mQuote : String := "'" ;
 abbrevTerm mHas : String := "' has " ;
@@ -988,7 +997,7 @@ Const rdTerm (nm : Names) (ts : (List (Prod Token Nat))) (k (a1 : Tm) (a2 : (Lis
   Computation
     (nm : Names) (ts : (List (Prod Token Nat))) (k (a1 : Tm) (a2 : (List (Prod Token Nat))) : (Result (List Block)))
       |- (rdTerm nm ts (y1. y2. (k y1 y2)))
-         =COMP= (ite (Result (List Block)) (isNum (peek ts)) (k (numeral (numOf (peek ts))) (adv ts)) (ite (Result (List Block)) (isMark (peek ts) tLparen) (rdInner nm (adv ts) (t. ts1. (expectMark tRparen ts1 (ts2. (k t ts2))))) (ite (Result (List Block)) (isAnyWord (peek ts)) (rdWord nm (wordOf (peek ts)) (adv ts) (y1. y2. (k y1 y2))) (fail mATerm ts)))) : (Result (List Block)) ;
+         =COMP= (ite (Result (List Block)) (isNum (peek ts)) (ite (Result (List Block)) (lt hundredThousand (numOf (peek ts))) (fail mANumeral ts) (k (numeral (numOf (peek ts))) (adv ts))) (ite (Result (List Block)) (isMark (peek ts) tLparen) (rdInner nm (adv ts) (t. ts1. (expectMark tRparen ts1 (ts2. (k t ts2))))) (ite (Result (List Block)) (isAnyWord (peek ts)) (rdWord nm (wordOf (peek ts)) (adv ts) (y1. y2. (k y1 y2))) (fail mATerm ts)))) : (Result (List Block)) ;
     (nm : Names) (w : String) (ts : (List (Prod Token Nat))) (k (a1 : Tm) (a2 : (List (Prod Token Nat))) : (Result (List Block)))
       |- (rdWord nm w ts (y1. y2. (k y1 y2)))
          =COMP= (ite (Result (List Block)) (isIn w (varsOf nm)) (k (var w) ts) (wordMeta w (findMeta w (metasOf nm)) ts (y1. y2. (k y1 y2)))) : (Result (List Block)) ;
@@ -1422,13 +1431,8 @@ Const extend (ctx : Context) (x : String) (a : Tm) |- (extend ctx x a) : Context
     (v : (List (Prod String Tm))) (p : (List Premise)) (x : String) (a : Tm) |- (extend (context v p) x a) =COMP= (context (cons (Prod String Tm) (pair String Tm x a) v) p) : Context ;
 End ;
 
-Const twice (n : Nat) |- (twice n) : Nat ;
-  Computation
-    (n : Nat) |- (twice n) =COMP= (plus n n) : Nat ;
-End ;
-
-# [WHY] Equations may go on for ever, or grow: limit of obt_type_checker.ML, from its binary digits
-abbrevTerm stepLimit : Nat := (twice (twice (twice (twice (twice (plus (twice (twice (plus (twice (twice (plus (twice (plus (twice (twice (twice (twice (twice (plus (twice 1) 1)))))) 1)) 1))) 1))) 1)))))) ;
+# [WHY] Equations may go on for ever, or grow: limit of obt_type_checker.ML
+abbrevTerm stepLimit : Nat := hundredThousand ;
 
 # step in obt_type_checker.ML
 Const step (s : State) (k (a1 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (step s (y1. (k y1)) (y1. y2. (h y1 y2))) : Ans ;
@@ -3809,7 +3813,7 @@ Const clause (d : Tree) (nx : String) (q : Rule) (r : String) |- (clause d nx q 
          =COMP= (cat xFnOpen (listed String (y1. y2. (cat y1 y2)) (argNames xArgPre 0 args) (cat xThen1 (render d nx (leftSteps args) u (cat xOtherThen (cat nx (cat xArgsCloseCase r))))))) : String ;
 End ;
 
-# Rules that compute on machine values: alike, patterns and recognized of obt_extract.ML. The premises
+# Rules that compute on unbounded integers, bytes and strings: alike, patterns and recognized of obt_extract.ML. The premises
 # that are renamed are ev; (none ...) if the terms differ.
 Const findLeft (m : String) (ev : (List (Prod String String))) |- (findLeft m ev) : (Option String) ;
   Computation

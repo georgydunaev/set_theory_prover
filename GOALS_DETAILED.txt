@@ -295,7 +295,7 @@ Tickets: #8097, #8107, #8480 (the .mktd1 input format).
 
 9. A PATH TOWARDS THE PROGRAMMING LANGUAGE (AIM B)
 
-Meaning. The language is a long-term aim. The active part is self-hosting: the checker of theory files,
+Meaning. The language is a long-term aim. The active part is self-hosting: the type checker of theory files,
 written as a theory file (docs/want/SELF_HOSTING_PLAN.md). Beside it, the project keeps
 the code in the part of Standard ML that CakeML accepts, and records where Standard ML forces
 awkward code: only parametric polymorphism, so sorts become functors and naming schemata
@@ -343,7 +343,7 @@ DECISIONS WAITING FOR THE OPERATOR
 
 WHAT IS NOT A GOAL, AND WHY
 
-  - New features of the ODL bootstrap (lists, sums, trees, the ODL machine and the checker written
+  - New features of the ODL bootstrap (lists, sums, trees, the ODL machine and the proof checker written
     in ODL). The existing code is kept and tested. Self-hosting goes through theory files instead
     (docs/decided/decisions.txt, mktd3/self-hosting).
   - Claims of absolute correctness or consistency: they cannot be established, and making them

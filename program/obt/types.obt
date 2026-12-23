@@ -1,5 +1,5 @@
 # program/obt/types.obt
-# Types and their rules. This file defines them: the checker knows no type of its own.
+# Types and their rules. This file defines them: the type checker knows no type of its own.
 # Check:  ./obelisk compile program/obt/types.obt     Show:  ./obelisk view program/obt/types.obt
 #
 #   premises |- A : type       A is a type

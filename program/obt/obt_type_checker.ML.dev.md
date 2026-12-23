@@ -31,14 +31,14 @@ argument ::= term | "(" NAME "." { NAME "." } term ")"
 many subtrees it has. There are no rules of `M` yet.
 
 `use "FILE.obt";` stands alone on a line, before the first block; the path starts at the directory of the file
-(`tools/theory_files.py`). The checker itself reads one text without such lines; `obt_files.ML` gives it the used files:
+(`tools/theory_files.py`). The type checker itself reads one text without such lines; `obt_files.ML` gives it the used files:
 their rules and definitions, and the statements of their theorems as axioms. Each used file is checked on its own
 first, and a file that uses a rejected one is refused. So a proof is checked once. The output lists the blocks of the file
 itself, and for each used file the number of rules it assumes and the names of its axioms: a theorem rests on them too. Verdicts of used files are kept in `build/obt_verdicts/`
-under a hash of the checker and of all texts read.
+under a hash of the type checker and of all texts read.
 
 `#` starts a comment. The only names with a fixed meaning: `type` in `A : type`, which says
-that `A` is a type and is not a term; the number `2` is `(succ (succ 0))`; the string `"ab"` is a
+that `A` is a type and is not a term; the number `2` is `(succ (succ 0))`, and a numeral above 100000 is refused; the string `"ab"` is a
 `String`, `(implode l)` with `l` the list of its bytes, each `(uchar8 a b c d e f g h)` of 8 bits `b0` and `b1`, the highest
 first: `(implode (cons UChar8 (uchar8 b0 b1 b1 b0 b0 b0 b0 b1) (cons UChar8 (uchar8 b0 b1 b1 b0 b0 b0 b1 b0) (nil UChar8))))`
 (the types of `program/obt/types.obt`), with the escapes `\\`, `\"` and `\n`, and ends on
@@ -73,14 +73,14 @@ A section of a `Type` block may be missing, empty or repeated, except Formation,
   proof is checked once, for the parameters themselves. `(sym Nat 0 ...)` is an instance, and only its arguments are checked.
 - An abbreviation (decision `mktd3/no-repetition`): `abbrevFm` a formula (its body has type `prop`),
   `abbrevType` a type, `abbrevTerm` an element of its stated type, which is neither a proposition nor
-  `type`. Each is a symbol with a typing rule and an equation `(name params) =COMP= body`, so the checker
+  `type`. Each is a symbol with a typing rule and an equation `(name params) =COMP= body`, so the type checker
   sees through it as through every definition; the output says `definition`. Its name is new and its body is checked
   before the name is declared: with `abbrevFm L := (Forall (h : L) -> F)`, or with two equations for one name, every
   `F` would have a proof (`tests/test_obt.py`, `test_a_definition_assumes_nothing`). No rule above mentions the name
   either: a rule `(g foo) : G` may name a `foo` that nothing declares, and defining `foo` and `bar` as one term would make `(g foo)` and
   `(g bar)` equal (`test_a_definition_does_not_change_a_rule_above`). `abbrevPrf` is a schema with
   its statement, proved once (`theorem`); without parameters it is a theorem, cited by its name.
-- The rules are assumptions. The checker does not show that they are consistent, complete, or true in
+- The rules are assumptions. The type checker does not show that they are consistent, complete, or true in
   MKTD3 or another system; the output says `rule` for what is assumed and `theorem` for what is proved.
 
 ## Invariants

@@ -204,7 +204,7 @@ val format_unicode_html = format_unicode_html_base "";
 val format_latex_linked = format_latex_linked_base "";
 
 (* [WHY] #8128: the bare word "Verified" said neither how, where nor in which theory. The cell now
-   states the system, the checker, the file whose load runs the check and the commit; the rows
+   states the system, the proof checker, the file whose load runs the check and the commit; the rows
    above it list the axioms and definitions used. The status string itself (EntryProofs.status,
    theory_db.json) is unchanged. *)
 fun verification_cell (base_href: string) (proof_status: string) : string =

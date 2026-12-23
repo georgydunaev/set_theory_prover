@@ -18,7 +18,7 @@ ALLOWED = {
     "nbgt": {"shared"},
     "base": {"shared"},
     "mktd1": {"shared"},
-    "zfct": {"shared", "obt"},             # its pages are read from obt/zfct.obt by the checker
+    "zfct": {"shared", "obt"},             # its pages are read from obt/zfct.obt by the type checker
     "rocq": {"shared", "obt"},
     "lean": {"shared", "obt"},
     "hott": {"shared", "obt"},

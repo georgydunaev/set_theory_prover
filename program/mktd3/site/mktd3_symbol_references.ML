@@ -48,7 +48,7 @@ struct
      explanation = "Empty is the defined type W Unit (fn _ => Unit) (DefTerm, #8226): every node has a child, so no tree is well founded, and EmptyElim maps it into every type. It differs from the proposition False, whose type is Prop.",
      related = []},
     {slug = "class-type", title = "Class", role = primary "Class",
-     explanation = ("Class is a large base type: its carrier, the classes, is not a set. The checker assigns it the sort " ^ DependentSyntax.largeTypeWord ^ "_1."),
+     explanation = ("Class is a large base type: its carrier, the classes, is not a set. The type checker assigns it the sort " ^ DependentSyntax.largeTypeWord ^ "_1."),
      related = []},
     {slug = "type-sort", title = "Type and the large levels", role = Standalone,
      explanation = ("Type alone is the sort of all types; it is not itself a type. The large sorts are " ^ DependentSyntax.largeTypeWord ^ "_i : " ^ DependentSyntax.largeTypeWord ^ "_(i+1); for example " ^ DependentSyntax.largeTypeWord ^ "_0 : " ^ DependentSyntax.largeTypeWord ^ "_1 is a typing judgement. Small types, whose model is a set, form the separate hierarchy " ^ DependentSyntax.smallTypeWord ^ "_n (#8228)."),

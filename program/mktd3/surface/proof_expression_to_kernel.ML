@@ -300,7 +300,7 @@ struct
            | _ => raise Elab ("no explicit proof that " ^ N.termToString t ^ " is a set"))
     (* [WHY] DependentTypeChecker's eliminators (Fst, Snd, application) need the head shape
        syntactically; ProofExpressions reaches it by its own unfolding. Where the .mktd3 type is not
-       already a product/arrow, state the unfolded type with a typed let, which the checker
+       already a product/arrow, state the unfolded type with a typed let, which the type checker
        verifies by conversion. *)
     fun asShape (ty: N.Type) (t: Term) : Term =
       case ty of

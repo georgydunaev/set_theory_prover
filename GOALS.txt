@@ -118,7 +118,7 @@ THE GOALS OF THIS REPOSITORY, MOST IMPORTANT FIRST
    project writes and checks a small new lemma using only the manual.
 
 9. A path towards the programming language (aim B).
-   The checker of theory files is written as a theory file and checks itself (self-hosting; decision
+   The type checker of theory files is written as a theory file and checks itself (self-hosting; decision
    mktd3/self-hosting in docs/decided/decisions.txt, steps in docs/want/SELF_HOSTING_PLAN.md).
    How to tell: in the near term, the one-file bundle compiles with a real CakeML compiler (today
    only a linter checks it); in the long term, a written language design removes the recorded

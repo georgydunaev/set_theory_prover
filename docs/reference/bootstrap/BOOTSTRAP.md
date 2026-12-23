@@ -83,7 +83,7 @@ some mismatches between source and syntax tree; they are not an elaboration-corr
 The [self-hosting plan](SELF_HOSTING_PLAN.md) records the current milestones and
 remaining model, language-coverage and compiler-correctness obligations.
 
-## Instruction lists and a checker written in ODL
+## Instruction lists and a proof checker written in ODL
 
 The newer instruction-list target and VM are in
 `examples/bootstrap/instruction_compiler.odl`:

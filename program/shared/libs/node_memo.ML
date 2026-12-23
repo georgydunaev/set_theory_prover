@@ -3,7 +3,7 @@
 
   Tables over the nodes of an immutable shared structure (proof terms), keyed by identity.
 
-  [WHY] #8222: a proof term is a tree whose subproofs are shared in memory.  A checker that walks
+  [WHY] #8222: a proof term is a tree whose subproofs are shared in memory.  A proof checker that walks
   the tree visits a subproof once per use, and the uses multiply at every level: one library
   theorem with 60 thousand distinct nodes kept the detached site run busy for half an hour.  With
   a table every distinct node is visited once.
@@ -11,7 +11,7 @@
   Soundness: `same` may answer true only for equal nodes.  PolyML.pointerEq does: two references to
   one immutable object are equal.  An answer false for equal nodes only repeats work, so on an
   SML system without pointer equality `fun same _ = false` is correct (and slow).  This is the
-  only file of the checker that uses it.  The hash only selects a bucket; a poor one costs time.
+  only file of the proof checker that uses it.  The hash only selects a bucket; a poor one costs time.
 
   [WHY] 2026-12-17: a key whose hash is NONE is not stored; its value is computed at every lookup.
   The hash of a proof node describes the shape of its subproof, and most nodes of a proof are the

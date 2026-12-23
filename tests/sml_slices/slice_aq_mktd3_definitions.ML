@@ -47,7 +47,7 @@ struct
     ("name of a constant", refused "already used" (DefPred ("In", 2, Const "True"))),
     ("name of a postulate", refused "already used" (DefPred ("axm_example", 0, Const "True"))),
     ("name of a rule of False", refused "already used" (DefPred ("False", 0, Const "True"))),
-    ("name known to the checker", refused "already used" (DefClass ("Unit", Const "EmptySet"))),
+    ("name known to the type checker", refused "already used" (DefClass ("Unit", Const "EmptySet"))),
     ("reserved projection name", refused "Reserved" (DefClass ("fst", Const "EmptySet"))),
     ("free variable", refused "free variable y" (DefOperator ("New", 1, Var "y"))),
     ("itself in its body", refused "Unknown constant: New" (DefPred ("New", 1, App (Const "New", a)))),

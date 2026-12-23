@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The checker written as a theory file (program/obt/obt_type_checker.obt), extracted as a program, gives
+"""The type checker written as a theory file (program/obt/obt_type_checker.obt), extracted as a program, gives
 the same answers as obt_type_checker.ML: on random terms (occurs, same, subst), and on every .obt file of
 the repository and texts with errors (the tokens and the blocks that read gives, or the error)."""
 
@@ -182,7 +182,7 @@ fun block (C ("typeBlock", [n, ss])) = T.TypeBlock (pname (force n), List.map (p
       T.AbbrevBlock (pname (force w), pname (force n), premises ps, opt (force ty), ptm (force body))
   | block v = raise Fail ("not a block: " ^ show v);
 fun token (C ("tword", [w])) = T.Word (pname (force w))
-  | token (C ("tnum", [k])) = (case force k of N k => T.Num (IntInf.toInt k) | v => raise Fail (show v))
+  | token (C ("tnum", [k])) = (case force k of N k => T.Num k | v => raise Fail (show v))
   | token (C ("tmark", [m])) = T.Mark (pname (force m))
   | token v = raise Fail (show v);
 fun result f (C ("ok", [_, x])) = Value (f (force x))
@@ -246,6 +246,9 @@ BASE = ('Type Nat Formation Nat : type ; Introduction 0 : Nat ; (n : Nat) |- (su
         'Type Bool Formation Bool : type ; Introduction true : Bool ; false : Bool ; End ; '
         'Type Id (A : type) Formation (x : A) (y : A) |- (Id A x y) : type ; Introduction (x : A) |- (refl x) : (Id A x x) ; End ; ')
 CHECK_ERRORS = [
+    # a numeral above 100000 is refused, however long it is
+    'Thm big : Nat := 100001 ;',
+    'Thm big : Nat := 9999999999999999999999999999999999999999 ;',
     # a definition with its own name in the body, or of a name that has a rule or a proof already
     'abbrevTerm n : Nat := (succ n) ;',
     'abbrevTerm f (x : Nat) : Nat := (succ (f x)) ;',

@@ -1,4 +1,4 @@
-"""The verdicts of the checker program/obt/obt_type_checker.ML on theory files (.obt)."""
+"""The verdicts of the type checker program/obt/obt_type_checker.ML on theory files (.obt)."""
 import os
 import sys
 import tempfile
@@ -71,7 +71,7 @@ def obt_verdicts(abs_path: str, timeout: int = 110, heap: int = 1500, fresh: boo
 
 
 def obt_warnings(abs_path: str, files: theory_files.Files, timeout: int = 110, heap: int = 1500) -> List[dict]:
-    """The warnings of program/obt/obt_warnings.ML on a theory file that the checker accepts; `files` has read it.
+    """The warnings of program/obt/obt_warnings.ML on a theory file that the type checker accepts; `files` has read it.
     [WHY] They are no verdict: if they cannot be made, stderr says so and the verdict stays."""
     texts = [sml_string(files.texts[p]) for p in files.closure(abs_path)]
     loads = "\n".join(f"PolyML.use {sml_string(os.path.join(PROGRAM_DIR, 'obt', name))};"

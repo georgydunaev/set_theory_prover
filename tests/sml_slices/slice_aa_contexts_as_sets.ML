@@ -50,7 +50,7 @@ struct
     ("MP refuses contexts with different formulas", rejected (fn () => Thm.MP th1 th2_short)),
     ("AndR accepts contexts in a different order", accepted (fn () => Thm.AndR th1 th2)),
     ("AndR refuses contexts with different formulas", rejected (fn () => Thm.AndR th1 th2_short)),
-    ("the checker re-derives a proof that uses reordered contexts",
+    ("the proof checker re-derives a proof that uses reordered contexts",
        accepted (fn () => Thm.slow_check (Thm.prf (Thm.MP th1 th2))))
   ]
   val passed = List.length (List.filter #2 checks)

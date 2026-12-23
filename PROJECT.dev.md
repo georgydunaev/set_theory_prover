@@ -123,7 +123,7 @@ An experiment that only reports, outside every gate: `tests/experiments/monad_la
 | `mktd1/main/`, `mktd1/site/` | MKTD1 loaders (`newchecker.ML`, `all.ML`, entries, main) and page generators |
 | `mktd3/kernel/`, `mktd3/library/` | MKTD3 trusted base (`dependent_*`); the reader of its records (`verified_theorems.ML`; constants and postulates in `library_base.ML`) |
 | `mktd3/theories/` | the MKTD3 library (`*.mktd3`), its readers and the writers of theory files |
-| `obt/` | the checker of theory files, and the theory files without a kernel |
+| `obt/` | the type checker of theory files, and the theory files without a kernel |
 | `zfct/`, `rocq/`, `lean/`, `hott/`, `antt/` | the pages of the theories in `obt/` |
 | `mktd3/surface/`, `mktd3/nbg/`, `mktd3/odl/`, `mktd3/compiler/` | MKTD3 front ends: proof expressions with their reader and translator (untrusted), the library written with them in SML, the ODL bootstrap and its compiler (kept and tested, no new features: decision `mktd3/self-hosting`) |
 | `mktd2/` | the MKTD2 classification of MKTD3 records (no kernel of its own) and its pages |

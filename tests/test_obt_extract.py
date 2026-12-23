@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The program written from a theory file computes what the checker proves
+"""The program written from a theory file computes what the type checker proves
 (program/obt/obt_extract.ML, examples/obt/programs.obt)."""
 
 import os
@@ -37,7 +37,7 @@ def run_sml(body: str) -> str:
 
 class TestObtExtract(unittest.TestCase):
     def test_values_agree_with_proved_equations(self):
-        """Every theorem (Id A t v) that the checker proves: the program gives t and v the same value."""
+        """Every theorem (Id A t v) that the type checker proves: the program gives t and v the same value."""
         path = os.path.join(REPO_DIR, "examples", "obt", "programs.obt")
         out = run_sml(f"""
         val text = let val f = TextIO.openIn "{path}" in TextIO.inputAll f before TextIO.closeIn f end;
@@ -70,6 +70,25 @@ class TestObtExtract(unittest.TestCase):
         """)
         self.assertIn("VALUE same = (s z)", out, out)
         self.assertIn("VALUE different = (m z (s z))", out, out)
+
+    def test_a_type_can_be_data_and_an_unused_argument_may_not_end(self):
+        """[WHY] decision mktd3/number-types and #8455: types cannot all be erased, and arguments are computed lazily."""
+        text = ("Type N Formation N : type ; Introduction 0 : N ; (n : N) |- (succ n) : N ; End ; "
+                "Type B Formation B : type ; Introduction true : B ; false : B ; End ; "
+                "Const code (A : type) |- (code A) : N ; Computation (code N) =COMP= 1 : N ; (code B) =COMP= 2 : N ; End ; "
+                "Const ite (c : B) (a : N) (b : N) |- (ite c a b) : N ; Computation (a : N) (b : N) |- (ite true a b) =COMP= a : N ; "
+                "(a : N) (b : N) |- (ite false a b) =COMP= b : N ; End ; "
+                "Const loop (n : N) |- (loop n) : N ; Computation (n : N) |- (loop n) =COMP= (loop n) : N ; End ;")
+        out = run_sml(f"""
+        fun S (f, args) = ObtTypeChecker.Sym (f, List.map (fn a => ([], a)) args);
+        val zero = S ("0", []);
+        val _ = print ("REJECTED=" ^ Int.toString (length (List.filter (fn v => isSome (#problem v)) (ObtTypeChecker.checkBlocks (ObtTypeChecker.read {sml(text)})))) ^ "\\n");
+        val _ = extract {sml(text)} [("n", S ("code", [S ("N", [])])), ("b", S ("code", [S ("B", [])])),
+                                    ("lazy", S ("ite", [S ("true", []), zero, S ("loop", [zero])]))];
+        val _ = List.app (fn (l, v) => print ("VALUE " ^ l ^ " = " ^ ObtRuntime.show (v ()) ^ "\\n")) P.values;
+        """)
+        for line in ("REJECTED=0", "VALUE n = 1", "VALUE b = 2", "VALUE lazy = 0"):
+            self.assertIn(line, out, out)
 
     def test_a_rule_that_asks_for_an_unused_name_is_refused(self):
         path = os.path.join(OBT_DIR, "lean.obt")

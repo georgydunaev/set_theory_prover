@@ -371,7 +371,7 @@ Here:
 - small and large types share the type constructors through ColKind;
 - there are no pattern functors (_p): every constructor is a constructor of Tm.
 Difference from SML: the sion constructors exist at every sort, also where SML has an unwrapped
-type (the level-0 Prf, Fm_TyBound_t); the checker, not the syntax, would exclude them there."""
+type (the level-0 Prf, Fm_TyBound_t); the proof checker, not the syntax, would exclude them there."""
 
 
 def coq_file(cons):

@@ -5,7 +5,7 @@
   FOUNDATIONAL SEMANTICS:
     - The mathematical signature formalizes classical set theory with explicit
       postulates. The pure dependent core also computes by structural recursion.
-    - This checker validates derivations; it does not emit bytecode. ODL programs
+    - This type checker validates derivations; it does not emit bytecode. ODL programs
       checked by it may implement compilers and produce ordinary instruction data.
     - Classical logic and Choice are distinct assumptions. The supplied theorem
       signature specifies its set-theoretic and choice postulates explicitly.

@@ -15,7 +15,7 @@
 #
 # [WHY] One export script per system (program/<system>/site/export_<SYSTEM>.ML),
 # so that each can be run and debugged alone; MKTD2 and MKTD3 load only the dependent-type kernel,
-# MKTD1 the full library, NBGT only its own small kernel, ZFCT, ROCQ, LEAN, HoTT and AnTT only the checker of theory files.
+# MKTD1 the full library, NBGT only its own small kernel, ZFCT, ROCQ, LEAN, HoTT and AnTT only the type checker of theory files.
 # [WHY] The systems are decoupled and may run in parallel. Each process
 # writes only to its own stage (OBELISK_STAGE_DIR, shared/html/html_common.ML); this script
 # publishes the stages one after the other when all have finished, MKTD1 before MKTD2 and MKTD3,

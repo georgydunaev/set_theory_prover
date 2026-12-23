@@ -5,7 +5,7 @@
 #
 # A FILE.ML builds theorems with the kernel API (ThmWithPrf, SeqKit) and submits each one with
 #   val my_thm = DefGen.verify "my_thm" proof;
-# DefGen.verify replays the proof term in the kernel checker and fails unless the checker
+# DefGen.verify replays the proof term in the kernel checker and fails unless the proof checker
 # returns the same statement. Output: one "[mktd1] PASS name" line per verified theorem, or the
 # Poly/ML error; exit 0 only if every file loaded without an error.
 #

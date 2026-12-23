@@ -4,11 +4,11 @@
   function, every abbreviation, theorem and schema a function of its parameters. The program runs
   on obt_runtime.ML.
 
-  [WHY] The extractor knows no type, as the checker knows none: the rules of the file say what
+  [WHY] The extractor knows no type, as the type checker knows none: the rules of the file say what
   computes. A symbol without a computation rule (an introduction form, a type, an axiom) stays as it
-  is. The program is extracted only from a file the checker accepts (obelisk extract), so a rule is
+  is. The program is extracted only from a file the type checker accepts (obelisk extract), so a rule is
   applied only to arguments of the types its premises name, and the premises are not looked at here.
-  Language, method and differences from the checker: obt_extract.ML.dev.md.
+  Language, method and differences from the type checker: obt_extract.ML.dev.md.
 **)
 structure ObtExtract =
 struct
@@ -42,7 +42,7 @@ struct
   fun list (items : string list) = "[" ^ String.concatWith ", " items ^ "]"
 
   (* the number k of (succ ... (succ 0)) *)
-  fun numeral (Sym ("0", [])) = SOME 0
+  fun numeral (Sym ("0", [])) : IntInf.int option = SOME 0
     | numeral (Sym ("succ", [([], t)])) = Option.map (fn k => k + 1) (numeral t)
     | numeral _ = NONE
 
@@ -116,7 +116,7 @@ struct
                (SOME us, _, _) => "(" ^ symbolName f ^ " " ^ list (arguments uses (us, args)) ^ ")"
              | (NONE, "0", []) => "N 0"
              | (NONE, "succ", [([], u)]) =>
-                 (case numeral t of SOME k => "N " ^ Int.toString k | NONE => "succ (" ^ thunk uses "delay" u ^ ")")
+                 (case numeral t of SOME k => "N " ^ IntInf.toString k | NONE => "succ (" ^ thunk uses "delay" u ^ ")")
              | _ =>
                  (case literal (isSome o uses) t of
                       SOME s => "S " ^ quoteBytes s
@@ -204,7 +204,7 @@ struct
 
   (* [WHY] Rules that compute on numbers one succ at a time, or on bytes one bit at a time: a symbol
      whose computation rules are these, up to its own name and the names of the premises, computes on
-     machine values (ObtRuntime.native). The notation fixes 0, succ and the string literals, and the
+     unbounded integers, bytes and SML strings (ObtRuntime.native). The notation fixes 0, succ and the string literals, and the
      rules fix the value. In a pattern f is the symbol itself, and 'plus a symbol recognized as plus,
      which is before it in the list; any other symbol is itself. *)
   val patterns : (string * Rule list) list =

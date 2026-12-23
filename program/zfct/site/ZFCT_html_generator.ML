@@ -102,7 +102,7 @@ local
   fun is_logic (r as (_, s, _)) = is_sort_rule r orelse s = "Introduction" orelse s = "Elimination"
 
   val in_file = ("Source", theory_file_link from_record nameZFCT source)
-  val assumed = ("Status", "Assumed. The checker of theory files accepted it as well formed when this page was generated.")
+  val assumed = ("Status", "Assumed. The type checker of theory files accepted it as well formed when this page was generated.")
 
   fun symbol_record (_, _, rule as { subject, ... } : Rule) num =
     {kind = "Symb", folder = "symbols", badge = ("badge-def", "Primitive"), num = num, name = about rule,
@@ -165,7 +165,7 @@ local
   fun theorem_record (name, st) num =
     {kind = "Thm", folder = "theorems", badge = ("badge-theorem", "Theorem"), num = num, name = name,
      fields = [("Statement", formula_cell (shown_term st)),
-               ("Check", "The checker of theory files, " ^ shown "program/obt/obt_type_checker.ML" ^
+               ("Check", "The type checker of theory files, " ^ shown "program/obt/obt_type_checker.ML" ^
                          ", accepted the proof when this page was generated. ZFCT has no kernel."),
                in_file],
      text = shown_term st}

@@ -17,7 +17,7 @@ code (`git grep` it before writing it).
 
 **Five proof assistants with four kernels.** NBGT, MKTD1, MKTD3 and BASE have a kernel each. MKTD2 has
 none of its own: it is the part of MKTD3 that a strict check accepts. **Five theories given as theory
-files**, ZFCT, ROCQ, LEAN, HoTT, AnTT, have no kernel; the theory-file checker checks them by the rules they declare. All ten are listed in the order of the heading (operator, 2026-12-17).
+files**, ZFCT, ROCQ, LEAN, HoTT, AnTT, have no kernel; the type checker of theory files checks them by the rules they declare. All ten are listed in the order of the heading (operator, 2026-12-17).
 **One extension, one theory** (operator, 2026-12-21). A source file is of the one theory its extension
 names: `.mktd1` of MKTD1, `.mktd2` of MKTD2, `.mktd3` of MKTD3, `.nbgt` of NBGT, `.zfct` of ZFCT. A file
 that has a `theory` line names that theory there, once, as its first declaration; another name is refused
@@ -106,7 +106,7 @@ The systems share a mathematical domain and differ in their primitive judgment.
 | Primitive judgment | sequent derivability `(T, Γ ⊢ φ)` | typing `p : A` |
 | Logic | classical sequent calculus | dependent type theory, propositions as types; **classical** (the context postulates `pst_dneg_elim` and `pst_peirce`); `True` is defined; `False` is a type with the one constructor `false_intro : (Π(P:Prop). P) → False` and the eliminator `false_elim`; W-types, with `pst_funext` and `pst_proof_irrelevance` (both true in the set model) |
 | Proof objects | derivation trees `Prf` | λ-terms |
-| Trusted checker | `program/mktd1/kernel/` (`structure ThmWithPrf :> THM_KERNEL`, `Thm` abstract) | `program/mktd3/kernel/` (its files: section 13) |
+| Trusted proof checker | `program/mktd1/kernel/` (`structure ThmWithPrf :> THM_KERNEL`, `Thm` abstract) | `program/mktd3/kernel/` (its files: section 13) |
 | Theorem library | `program/mktd1/library/` (`foundations.ML`, `universe_definitions.ML`, `entries.ML`) | `program/mktd3/theories/*.mktd3` (`library.mktd3` reaches all of them), read by `program/mktd3/library/verified_theorems.ML` |
 
 Names: `MKTD1-theory` / `MKTD3-theory` (the theories), `MKTD1-system` / `MKTD3-system` (the
@@ -115,7 +115,8 @@ frameworks).
 
 The parts of MKTD3 and the names used for them (decision `mktd3/part-names`). A program is named
 by what it reads and what it produces or decides: a **translator from X to Y** changes the
-representation and decides nothing; a **checker of X** decides. Only the MKTD3 kernel checks a
+representation and decides nothing; a **checker of X** decides. A checker is always named with what it
+checks: type checker, proof checker, termination checker, definition checker. Only the MKTD3 kernel checks a
 theorem against MKTD3 (decision `mktd3/two-stages`).
 
 | Name | What it is | Program |
@@ -127,7 +128,7 @@ theorem against MKTD3 (decision `mktd3/two-stages`).
 | translator from proof expressions to kernel terms | a binder over sets becomes a binder over classes with a `Set` hypothesis; a cited postulate becomes its proof in the library, or is refused when the library has none | `ProofExpressionToKernel` (`program/mktd3/surface/proof_expression_to_kernel.ML`) |
 | translator of statements between MKTD1 and MKTD3 | translates statements and compares them; transfers no proof | `program/bridge/variant_bridge.ML` |
 | translator from `.mktd3` to `.obt` | writes a theory file from what the MKTD3 kernel accepted, with the rules it uses (end of stage 1) | `program/mktd3/theories/mktd3_to_obt.ML`, `library_to_obt.ML` |
-| checker of theory files | checks a `.obt` file by the rules that file declares or uses (stage 2); not a kernel | `program/obt/obt_type_checker.ML` |
+| type checker of theory files | checks a `.obt` file by the rules that file declares or uses (stage 2); not a kernel | `program/obt/obt_type_checker.ML` |
 | translator from the SML libraries to `.mktd3` | PLAN 11 step 5; not written | none |
 
 A proof expression counts only when the MKTD3 kernel accepts its translation (operator decision
@@ -499,7 +500,7 @@ or the law premises of `thm_universe_eq_von_neumann_stage_inter_on`.
 - The marker-tagged pair and guarded family value are the current library
   conventions. Recursive pairs and empty-default evaluation retained in the
   foundations book are explicitly local alternatives, not definitions of the
-  active checker. Canonical graph witnesses range over classes, not members
+  active proof checker. Canonical graph witnesses range over classes, not members
   of a class of set graphs.
 - The two model articles describe intended interpretations and explicit
   departures. Their carrier assignments, passing kernel checks and finite
@@ -507,7 +508,7 @@ or the law premises of `thm_universe_eq_von_neumann_stage_inter_on`.
   Reflective semantic well-foundedness for MKTD1 remains a separate obligation
   (#8161). For MKTD3 the article gives, on paper, the check of every postulate of
   `globalTheoremContext` and of the registered definitions, and typing soundness
-  for the rules of its reference calculus (#8155); that the checker implements exactly those rules is
+  for the rules of its reference calculus (#8155); that the type checker implements exactly those rules is
   not proved.
 - A checked bridge proves the elaborated target judgement. Agreement of
   source and target meanings requires its own argument; no proof transfer

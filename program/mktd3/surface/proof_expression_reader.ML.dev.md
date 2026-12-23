@@ -5,7 +5,7 @@ only after `ProofExpressionToKernel` and the MKTD3 kernel accept its statement a
 
 ## Abbreviations
 
-All of them are expanded before any check, so the checkers see only the long form.
+All of them are expanded before any check, so the type checkers see only the long form.
 
 | Written | Means |
 |---|---|

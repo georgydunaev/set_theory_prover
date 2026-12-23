@@ -2,7 +2,7 @@
   set_theory_prover/program/obt/obt_files.ML
   Checks a theory file that uses other theory files, after obt_type_checker.ML.
 
-  [WHY] The checker never opens a cited theorem: it uses the statement. So a file is checked after the
+  [WHY] The type checker never opens a cited theorem: it uses the statement. So a file is checked after the
   rules, the definitions and the statements of the files it uses, and their proofs are checked once,
   when those files are. tools/theory_files.py finds the used files and sees that each was accepted.
 **)

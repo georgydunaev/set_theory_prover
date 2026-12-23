@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check a finite K/S/MP proof with the checker written in ODL.
+"""Check a finite K/S/MP proof with the proof checker written in ODL.
 
 JSON input: {"version": 1, "goal": formula, "proof": proof}.
 Formulas: ["atom", n] or ["imp", a, b].

@@ -12,16 +12,16 @@ local
   open ObtTypeChecker MinimalSystemPages
 
   fun commas xs = String.concatWith ", " xs
-  (* [WHY] a binder that the checker opened has a % in its name *)
+  (* [WHY] a binder that the type checker opened has a % in its name *)
   fun shown_name x = hd (String.fields (fn c => c = #"%") x)
 
-  fun numeral (Sym ("0", [])) = SOME 0
+  fun numeral (Sym ("0", [])) : IntInf.int option = SOME 0
     | numeral (Sym ("succ", [([], n)])) = Option.map (fn k => k + 1) (numeral n)
     | numeral _ = NONE
 
   (* a term without outer parentheses *)
   fun shown_term t =
-    case numeral t of SOME n => Int.toString n | NONE =>
+    case numeral t of SOME n => IntInf.toString n | NONE =>
     case t of
         Var x => shown_name x
       | Meta (m, args) => application m (List.map (fn a => ([], a)) args)
@@ -90,7 +90,7 @@ in
           | SOME m => raise Fail (source ^ ", " ^ block ^ ", " ^ part ^ ": " ^ m)) (checkBlocks blocks)
 
       val in_file = theory_file_link from_record system source
-      val assumed = "Assumed. The checker of theory files accepted it as well formed when this page was generated."
+      val assumed = "Assumed. The type checker of theory files accepted it as well formed when this page was generated."
       fun is_operation ((name, _) :: _) = List.exists (fn c => c = name) operations
         | is_operation [] = false
       val rules = List.concat (List.map
@@ -108,7 +108,7 @@ in
          fields = [("Rule", formula_cell (rule_text rule)), ("Block of the file", shown b), ("Status", assumed),
                    ("Source", in_file)],
          text = rule_text rule}
-      (* [WHY] An axiom with parameters is cited with all of them, as the checker declares it. *)
+      (* [WHY] An axiom with parameters is cited with all of them, as the type checker declares it. *)
       fun axiom_record (name, premises, st) num =
         let
           val is_axiom = List.exists (fn a => a = name) axioms
@@ -127,7 +127,7 @@ in
          badge = ("badge-theorem", if List.null premises then "Theorem" else "Theorem with parameters"), num = num, name = name,
          fields = parameters premises @
                   [("Statement", formula_cell (shown_term statement)),
-                   ("Check", "The checker of theory files, " ^ shown "program/obt/obt_type_checker.ML" ^
+                   ("Check", "The type checker of theory files, " ^ shown "program/obt/obt_type_checker.ML" ^
                              ", accepted the proof when this page was generated. " ^ system ^ " has no kernel."),
                    ("Source", in_file)],
          text = (if List.null premises then "" else commas (List.map premise premises) ^ " " ^ s_derives ^ " ") ^ shown_term statement}

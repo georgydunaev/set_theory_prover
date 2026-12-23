@@ -1,5 +1,5 @@
 # examples/tutorial/obt_wrong_program.obt
-# The last rule of capitals gives a byte where a list of bytes is needed, so the checker refuses it (docs/explain/tutorials/compiler_tutorial.tex).
+# The last rule of capitals gives a byte where a list of bytes is needed, so the type checker refuses it (docs/explain/tutorials/compiler_tutorial.tex).
 # Check: ./obelisk run examples/tutorial/obt_wrong_program.obt   (exit code 1)
 
 Type Nat

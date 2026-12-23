@@ -385,7 +385,7 @@ If f has type Π(x : A). B(x) and a has type A, then f(a) has type B(a).
 A pair of type Σ(x : A). B(x) consists of a first component a of type A and a second component of type B(a).
 
 @ mktd3/universe-level | Universe level
-The index i in LargeTypeᵢ. LargeTypeᵢ has type LargeTypeᵢ₊₁; for example, Class : LargeType₁. The checker rejects LargeType₀ : LargeType₀. A [[math/universe|set-theoretic universe]] is a set with closure properties; a universe level belongs to the typing rules.
+The index i in LargeTypeᵢ. LargeTypeᵢ has type LargeTypeᵢ₊₁; for example, Class : LargeType₁. The type checker rejects LargeType₀ : LargeType₀. A [[math/universe|set-theoretic universe]] is a set with closure properties; a universe level belongs to the typing rules.
 
 @ mktd3/symbol | Symbol
 The word is used in several senses. Each symbol page states which ones apply (row "Kind of Symbol").

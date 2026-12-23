@@ -172,7 +172,7 @@ struct
 
   (* ------------------------------------------------------------------------ *)
   (* Proof terms. [WHY] Nothing here is trusted: each function returns a term,  *)
-  (* and the checker checks the finished term against the statement.            *)
+  (* and the type checker checks the finished term against the statement.       *)
   (* ------------------------------------------------------------------------ *)
 
   (* t : ty, with the type written out. [WHY] Application needs the type of the function to be a

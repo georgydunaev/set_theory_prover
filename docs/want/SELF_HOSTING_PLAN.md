@@ -8,10 +8,10 @@ programs are theory files (.obt). Tickets: GitLab project 3, label `self-hosting
 1. A theory file of programs: the types they use and functions defined by computation rules
    (`examples/obt/programs.obt`). Done: `program/obt/obt_extract.ML` writes a checked file as
    an SML program (`obt_extract.ML.dev.md`).
-2. The data of the checker in a theory file: names as strings, terms, rules, blocks.
+2. The data of the type checker in a theory file: names as strings, terms, rules, blocks.
    Done: `program/obt/obt_type_checker.obt` with `occurs`, `same` and `subst`
    (`obt_type_checker.obt.dev.md`).
-3. The checker of theory files written in a theory file, in the order of
+3. The type checker of theory files written in a theory file, in the order of
    `program/obt/obt_type_checker.ML`. Done: `program/obt/obt_type_checker.obt` (`obt_type_checker.obt.dev.md`).
 4. Stage 1: the extracted program checks theory files and gives the same verdicts as
    `obt_type_checker.ML` on every `.obt` file of the repository. Stage 2: it checks its own file.
@@ -19,8 +19,9 @@ programs are theory files (.obt). Tickets: GitLab project 3, label `self-hosting
    program from its own file is the same text. Done: the extractor is in the same theory file
    (`extract`), and `tests/test_obt_fixpoint.py` compares the texts. The runtime
    (`obt_runtime.ML`) and the SML compiler stay outside.
-5. A typed translation (numbers as integers, datatypes instead of one universal value), learned
-   from the ODL compiler (`program/mktd3/compiler/compiler.dev.md`), and CakeML as the target.
+5. Experiment: a partly typed translation, with datatypes instead of one universal value where a type of SML
+   exists. It stays lazy, since nothing guarantees that a term has a normal form, and it erases only the types that no
+   rule looks at (#8455). Separate: CakeML as the target (#8523), a termination checker as an external tool (#8524).
 
 ## The route through ODL (proposal of 2026-12-03)
 
@@ -165,7 +166,7 @@ interpreter and compare judgments, errors and resource outcomes. Keep SML as an
 independent reference. Include malformed contexts, capture attacks, universe
 boundaries and definition cycles, not only the mathematical library.
 
-Trust still includes the SML runtime executing the checker. Merely storing an
+Trust still includes the SML runtime executing the type checker. Merely storing an
 ODL checker as a string and dispatching to an SML checker is not self-hosting.
 The ODL implementation must actually traverse and check the proof/type data.
 

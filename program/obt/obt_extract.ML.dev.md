@@ -4,7 +4,7 @@
 `Extracted` (on `obt_runtime.ML`), and with NAME computes the closed term NAME and prints its value.
 With NAME, and for `main` in `./obelisk run` and `./obelisk compile -o PROGRAM`, the program holds only the
 definitions that the entry needs (`ObtExtract.programOf`); without, all of the file (`ObtExtract.program`).
-A file that the checker rejects in any block is not extracted. `examples/obt/programs.obt` is an
+A file that the type checker rejects in any block is not extracted. `examples/obt/programs.obt` is an
 example; `tests/test_obt_extract.py` tests that, for every theorem `(Id A t v)` of it that the
 checker proves, the program gives `t` and `v` the same value.
 
@@ -47,7 +47,7 @@ reads a line; the theory file needs no input and output. `examples/obt/hello.obt
   the reader refuses a name bound twice). [WHY] A program in passing style hands `k` on so at every step.
 - `(fn ...)` and application are symbols like any other: the computation rule of Pi makes the
   application of a `fn` compute.
-- An argument is computed when a rule looks at its form, and once: [WHY] the checker rewrites the
+- An argument is computed when a rule looks at its form, and once: [WHY] the type checker rewrites the
   outermost symbol first, and an argument that a rule never looks at may not end.
 - An argument that is a value as it stands (`ObtExtract.isForm`: a number, a string literal, a symbol that no
   function computes, with its arguments) is written with `now`, not `delay`: there is nothing to compute.
@@ -60,21 +60,21 @@ reads a line; the theory file needs no input and output. `examples/obt/hello.obt
 - a left side that is not a symbol, a variable in a pattern, a pattern under a binder;
 - a name with two definitions.
 
-## Differences from the checker
+## Differences from the type checker
 
 - The premises of a rule are not looked at: [WHY] a checked file applies a rule only to terms of the
   types the premises name, so the program does the same for a closed term that the file checks.
-  A term of `values` that the file does not check may compute where the checker would not.
-- A theorem is computed. The checker does not unfold a theorem, so `(double 4)` for a theorem
-  `double` is 8 in the program, not in the checker.
+  A term of `values` that the file does not check may compute where the type checker would not.
+- A theorem is computed. The type checker does not unfold a theorem, so `(double 4)` for a theorem
+  `double` is 8 in the program, not in the type checker.
 - Uniqueness rules are not used: they say when two terms are equal, not how a value is computed.
-- The step limit of the checker does not exist: a program can run for ever (a Const may have
+- The step limit of the type checker does not exist: a program can run for ever (a Const may have
   computation rules that do not end).
-- A number is an integer in the program (`ObtRuntime.N`): the notation gives `0` and `succ` a fixed
+- A number is an unbounded integer in the program (`ObtRuntime.N`, `IntInf.int`), no machine value (decision `mktd3/number-types`): the notation gives `0` and `succ` a fixed
   meaning. `(succ t)` computes `t` at once.
 - A symbol whose computation rules are, in this order and up to its own name and the names of the
   premises, those of equality, order, subtraction (with 0 for `m - n` when `n > m`), addition or
-  multiplication of numbers (`ObtExtract.patterns`) computes on integers (`ObtRuntime.native`) when both
+  multiplication of numbers (`ObtExtract.patterns`) computes on unbounded integers (`ObtRuntime.native`) when both
   arguments are numbers, and by its rules otherwise. [WHY] The rules fix the value on numbers, and they take
   a step for every `succ`. On every path these rules compute both arguments, the first first, and so
   does the program; only `(times 0 n) = 0` does not look at `n`, and there the program does not either.
@@ -83,7 +83,7 @@ reads a line; the theory file needs no input and output. `examples/obt/hello.obt
   the same rules in another order, which are not recognized.
 - Nothing is recognized in a file that gives a symbol of `ObtExtract.forms` (`0`, `succ`, `true`, ...)
   computation rules: [WHY] with `(succ (succ (succ n))) = n` the sum of 2 and 2 is 1 by the rules of `plus`.
-- A byte and a string are machine values too (decision `mktd3/native-bytes`): `ObtRuntime.B` holds
+- A byte and a string are machine values (decision `mktd3/native-bytes`): `ObtRuntime.B` holds
   the code of a `UChar8`, and `ObtRuntime.S` an SML string. A string literal is written as one `S`,
   unless the file gives one of its symbols (`implode`, `cons`, `nil`, `uchar8`, `b0`, `b1`) computation
   rules. A rule that looks at the form of a byte or a string gets it by `ObtRuntime.apart`, a string
@@ -99,7 +99,7 @@ reads a line; the theory file needs no input and output. `examples/obt/hello.obt
   recognized.
 - `fromCodes` (the string of a list of codes) and `charString` (that of one code) give an `S` if the codes are
   computed already, to the end of the list (`ObtRuntime.knownString`), and compute by their rules otherwise.
-  [WHY] As a list of bytes a name takes many cells for every character, and the checker keeps the names of the
+  [WHY] As a list of bytes a name takes many cells for every character, and the type checker keeps the names of the
   whole file. Computing the codes for this would wait for a list that is typed, or that does not end.
 
 Nothing is proved about the translation; the evidence is the test above.

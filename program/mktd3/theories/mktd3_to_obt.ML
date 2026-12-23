@@ -61,7 +61,7 @@ struct
       val before_ = String.concatWith " " (List.map flat out)
     in "    " ^ (if null ps then "" else before_ ^ "\n      |- ") ^ conclusion ctx rename (if null ps then 4 else 9) ^ " ;\n" end
 
-  (* A symbol with one equation c x1 ... xn := body is a definition: the checker sees that its name is new and that its
+  (* A symbol with one equation c x1 ... xn := body is a definition: the type checker sees that its name is new and that its
      body has the type, and reports no rule for it. A class given by its members, (In z (c x)) =COMP= ..., is
      no definition in this sense: that there is such a class is an axiom, so it stays a rule. *)
   fun definition (st : State) c : string option =
@@ -84,7 +84,7 @@ struct
              | _ => NONE)
       | _ => NONE
 
-  (* [WHY] A file that cites a theorem of the library does not contain its proof. The checker needs an Axm for
+  (* [WHY] A file that cites a theorem of the library does not contain its proof. The type checker needs an Axm for
      it, and the comment tells the reader which of these the library proves. *)
   val citedTheoremNote = "# A theorem of the MKTD3 library, assumed in this file:\n"
   fun provedByLibrary c = List.exists (fn (n, _) => n = c) ProofExpressionToKernel.citedTheorems

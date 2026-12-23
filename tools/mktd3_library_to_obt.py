@@ -9,9 +9,9 @@
 
 The .obt files are untracked; the reports are docs/generated/MKTD3_LIBRARY_OBT.txt and MKTD3_NBG_LIBRARIES_OBT.txt.
 A report lists the theorems that program/obt/obt_type_checker.ML proves from program/mktd3/theories/mktd3_types.obt,
-and every other one with the reason. A theorem that the checker rejects is a question, not yet an error of
-the library: the translation and the checker are incomplete.
-It takes minutes; run it detached. The checker never opens a cited theorem; it uses the statement only.
+and every other one with the reason. A theorem that the type checker rejects is a question, not yet an error of
+the library: the translation and the type checker are incomplete.
+It takes minutes; run it detached. The type checker never opens a cited theorem; it uses the statement only.
 """
 import os
 import re

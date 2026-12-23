@@ -113,7 +113,7 @@ struct
       | _ => t
     end
 
-  (* The type of a term that the checker has accepted, and the class of a type. *)
+  (* The type of a term that the type checker has accepted, and the class of a type. *)
   fun typeOf (env : Env) t : Term =
     case t of
       Var x =>
