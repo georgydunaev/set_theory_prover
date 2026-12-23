@@ -86,3 +86,24 @@ def obt_warnings(abs_path: str, files: theory_files.Files, timeout: int = 110, h
         return []
     found = [line.split("=", 1)[1].split("|", 1) for line in out.splitlines() if line.startswith("OBT_WARNING=")]
     return [{"block": block, "problem": problem} for block, problem in found]
+
+
+def obt_termination(abs_path: str, files: theory_files.Files, timeout: int = 110, heap: int = 1500) -> Optional[List[dict]]:
+    """For each function of a theory file that the type checker accepts, the answer of the termination checker
+    program/obt/obt_termination.ML: terminates, not known (with the reason) or assumed. None if it could not run."""
+    texts = [sml_string(files.texts[p]) for p in files.closure(abs_path)]
+    loads = "\n".join(f"PolyML.use {sml_string(os.path.join(PROGRAM_DIR, 'obt', name))};"
+                      for name in ("obt_type_checker.ML", "obt_files.ML", "obt_termination.ML"))
+    rc, out, err = run_polyml(f"""
+    {loads}
+    val _ = List.app (fn (f, answer) => print ("OBT_TERMINATION=" ^ f ^ "|" ^
+        (case answer of ObtTermination.Ends => "terminates|" | ObtTermination.Assumed => "assumed|"
+                      | ObtTermination.NotKnown reason => "not known|" ^ reason) ^ "\\n"))
+      (ObtTermination.check ([{", ".join(texts[:-1])}], {texts[-1]}));
+    print "OBT_TERMINATION_DONE\\n";
+    """, timeout=timeout, heap=heap)
+    if rc != 0 or "OBT_TERMINATION_DONE" not in out.splitlines():
+        sys.stderr.write(f"the termination checker did not finish on '{abs_path}':\n{out[-1000:]}\n{err}\n")
+        return None
+    found = [line.split("=", 1)[1].split("|", 2) for line in out.splitlines() if line.startswith("OBT_TERMINATION=")]
+    return [{"function": name, "answer": answer, "reason": reason} for name, answer, reason in found]

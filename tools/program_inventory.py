@@ -28,6 +28,7 @@ ROLES = {
     # theory files (program/obt/obt_type_checker.ML.dev.md)
     "obt/obt_type_checker.ML": ("tool", "checks a theory file (.obt) by the rules the file declares; loads nothing"),
     "obt/obt_files.ML": ("tool", "checks a theory file after the rules, definitions and statements of the files it uses"),
+    "obt/obt_termination.ML": ("tool", "termination checker: which functions of a theory file certainly end"),
     "obt/obt_warnings.ML": ("tool", "warns about computation rules of an accepted theory file: a missing case, two rules that may disagree"),
     # NBGT (program/nbgt/nbgt_kernel.ML.dev.md)
     "nbgt/nbgt_kernel.ML": ("kernel", "NBGT kernel: language, axioms and rules of NBG + Tarski"),

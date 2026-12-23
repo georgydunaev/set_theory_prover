@@ -93,7 +93,7 @@ also shows how to export the standalone Standard ML source.
 
 ### Check one file
 
-`./obelisk` works on one source file: `check`, `compile`, `run`, `extract`, `view`, `obt`, and for ODL
+`./obelisk` works on one source file: `check`, `compile`, `run`, `extract`, `termination`, `view`, `obt`, and for ODL
 `inspect` and `interpret` (`./obelisk --help`).
 
 ```bash

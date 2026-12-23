@@ -293,6 +293,9 @@ CHECK_ERRORS = [
 
 # texts with errors: of the tokenizer, and one for each message of read in obt_type_checker.ML
 ERRORS = [
+    # a numeral above 100000 is refused, however long it is
+    'Thm big : Nat := 100001 ;',
+    'Thm big : Nat := 9999999999999999999999999999999999999999 ;',
     "Thm a : b := c ;\n\n x = y",
     "a\n#c\n$",
     "x2 12 0 007 a_b' =COMP= |- -> => :=",

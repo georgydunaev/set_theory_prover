@@ -218,9 +218,11 @@ abbrevTerm DunaevPr1 (A : Class) : Class
 abbrevTerm DunaevPr2 (A : Class) : Class
   := (pr set2 A) ;
 
+# A theorem of the MKTD3 library, assumed in this file:
 Axm thm_dunaev_pr1_derived :
   (Forall (A : Class) -> (Forall (B : Class) -> (Id Class (DunaevPr1 (DOPair A B)) A))) ;
 
+# A theorem of the MKTD3 library, assumed in this file:
 Axm thm_dunaev_pr2_derived :
   (Forall (A : Class) -> (Forall (B : Class) -> (Id Class (DunaevPr2 (DOPair A B)) B))) ;
 

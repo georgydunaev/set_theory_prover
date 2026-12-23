@@ -5,6 +5,7 @@
   ./obelisk compile ...               the same check, or with ODL or -o a program; see ./obelisk compile --help
   ./obelisk run FILE.obt              run its main
   ./obelisk extract FILE.obt [NAME] [-o FILE.sml]
+  ./obelisk termination FILE.obt [--json]   which functions certainly end
   ./obelisk view FILE.obt [--html PAGE]
   ./obelisk obt FILE.mktd3 -o FILE.obt
   ./obelisk inspect|interpret|extract FILE.odl NAME
@@ -26,7 +27,7 @@ sys.path.insert(0, REPO_DIR)
 from tools import theory_files  # noqa: E402
 from tools.polyml import PROGRAM_DIR, build_nbg_load_preamble, find_poly_binary, run_polyml  # noqa: E402
 from tools.sml_utils import sml_string  # noqa: E402
-from tools.theory_check import obt_verdicts, obt_warnings  # noqa: E402
+from tools.theory_check import obt_termination, obt_verdicts, obt_warnings  # noqa: E402
 
 
 
@@ -124,6 +125,38 @@ def cmd_odl_compile(target, entry=None, language="sml", output=None):
             return 2
         return cmd_odl_entry(target, entry, "compile-program", output=output)
     return cmd_odl_entry(target, entry, "compile-" + language, output=output)
+
+
+def cmd_termination(target: str, as_json: bool) -> int:
+    """For each function of a theory file, whether computing it certainly ends (program/obt/obt_termination.ML).
+    [WHY] `not known` is no failure, so the exit code is 0; it is 1 only when there is no answer."""
+    abs_path, files = os.path.abspath(target), theory_files.Files()
+    blocks = obt_verdicts(abs_path, files=files)
+    if blocks is None:
+        return 1
+    failed = [b for b in blocks if b["problem"]]
+    if failed:
+        print(f"obelisk termination: the type checker rejects {count(len(failed), 'block')} of '{target}'; termination is not checked", file=sys.stderr)
+        return 1
+    answers = obt_termination(abs_path, files)
+    if answers is None:
+        return 1
+    missing = {w["block"]: w["problem"] for w in obt_warnings(abs_path, files) if w["problem"].startswith("no computation rule fits")}
+    for a in answers:
+        a["missing_case"] = missing.get(a["function"])
+    if as_json:
+        print(json.dumps({"file": abs_path, "checker": "ObtTermination", "functions": answers}, indent=2))
+        return 0
+    def number(answer):
+        return sum(a["answer"] == answer for a in answers)
+    print(f"'{target}': {number('terminates')} terminate, {number('not known')} not known, {number('assumed')} assumed (no computation rule)")
+    roots = [a["function"] for a in answers if a["answer"] == "not known" and not a["reason"].startswith("it uses ")]
+    if roots:
+        print(f"  not known by themselves, not through a function they use: {', '.join(roots)}")
+    for a in answers:
+        notes = [n for n in (a["reason"], a["missing_case"]) if n]
+        print(f"  {a['answer']:<10} {a['function']}" + (f": {'; '.join(notes)}" if notes else ""))
+    return 0
 
 
 def check_obt(path: str, as_json: bool = False) -> int:
@@ -457,6 +490,9 @@ def argument_parser() -> argparse.ArgumentParser:
 
     p = sub.add_parser("run", help="run main of a .obt file in the terminal")
     p.add_argument("target")
+    p = sub.add_parser("termination", help="termination checker: which functions of a .obt file certainly end")
+    p.add_argument("target")
+    p.add_argument("--json", action="store_true", help="print the answers as JSON")
     sub.add_parser("view", help="show a .obt file with colours, in the terminal or as an HTML page")
     p = sub.add_parser("obt", help="write a .mktd3 file as a .obt file, and check it")
     p.add_argument("source", metavar="FILE.mktd3")
@@ -485,6 +521,8 @@ def main(argv=None) -> int:
     args = parser.parse_args(argv)
     if args.command == "run":
         return cmd_run_obt(args.target)
+    if args.command == "termination":
+        return cmd_termination(args.target, args.json)
     if args.command == "obt":
         return cmd_obt(args.source, args.output)
     if args.command == "check":

@@ -129,6 +129,7 @@ theorem against MKTD3 (decision `mktd3/two-stages`).
 | translator of statements between MKTD1 and MKTD3 | translates statements and compares them; transfers no proof | `program/bridge/variant_bridge.ML` |
 | translator from `.mktd3` to `.obt` | writes a theory file from what the MKTD3 kernel accepted, with the rules it uses (end of stage 1) | `program/mktd3/theories/mktd3_to_obt.ML`, `library_to_obt.ML` |
 | type checker of theory files | checks a `.obt` file by the rules that file declares or uses (stage 2); not a kernel | `program/obt/obt_type_checker.ML` |
+| termination checker of theory files | says of a function of a `.obt` file that computing it certainly ends, or that this is not known; decides nothing about theorems | `program/obt/obt_termination.ML` |
 | translator from the SML libraries to `.mktd3` | PLAN 11 step 5; not written | none |
 
 A proof expression counts only when the MKTD3 kernel accepts its translation (operator decision
