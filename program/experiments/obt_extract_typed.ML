@@ -5,7 +5,7 @@
 
   [WHY] The types come from the typing rules that the file declares, and SML checks the program again: a
   mistake here is a type error of the program, not a wrong value of another type.
-  Language, method, measurements: obt_extract_typed.ML.dev.md.
+  Language, method, how to measure: obt_extract_typed.ML.dev.md.
 **)
 structure ObtExtractTyped =
 struct
@@ -13,10 +13,12 @@ struct
   (* the reason why a definition has no SML type *)
   exception Untyped of string
 
-  (* What is done besides typing, a switch so that it can be measured on its own.
+  (* What is done besides typing, each a switch so that it can be measured on its own.
      inline: a selector such as ite is written as a case where it is called, so its branches are no functions;
-             the numbers of eq, lt, plus and minus are computed in place, as these functions look at both. *)
-  type Options = { inline : bool }
+             the numbers of eq, lt, plus and minus are computed in place, as these functions look at both.
+     tree:   the rules of a function are one tree of cases; otherwise they are tried one after the other, as
+             ObtExtract does, and a rule that does not apply calls the next one. *)
+  type Options = { inline : bool, tree : bool }
 
   datatype Ty = TV of string | TD of string * Ty list | TF of Ty list * Ty
   (* an argument: a type, which the program leaves out; a value, or a function of the names that it binds *)
@@ -390,10 +392,10 @@ struct
           in { tests = tests, bound = bound, right = u } end
       | _ => raise Untyped "a computation rule whose left side is not a symbol"
 
-  (* The rows as a tree of cases. [WHY] The next test is always the first one of the first rule that may still
+  (* The rows as a tree of cases; `fail`: the SML expression for the case that none applies. [WHY] The next test is always the first one of the first rule that may still
      apply, so arguments are computed in the order in which ObtExtract tries the rules one after the other; what
      is known of an argument is not tested again. *)
-  fun tree (w : World) f (rows : Row list) : string =
+  fun tree (w : World) (fail : string) (rows : Row list) : string =
     let
       fun bind { tests = (x, _, Meta (m, [])) :: rest, bound, right } =
             if isSome (find m bound) then raise Untyped "a premise that occurs twice on the left side"
@@ -422,7 +424,7 @@ struct
         in Option.map (fn (ts, b) => { tests = ts, bound = b, right = right }) (go (tests, bound)) end
       fun looksAt x ({ tests, ... } : Row) = List.mapPartial (fn (y, _, Sym (c, _)) => if x = y then SOME c else NONE | _ => NONE) tests
       fun distinct [] = [] | distinct (x :: xs) = x :: distinct (List.filter (fn y => y <> x) xs)
-      fun go [] = "raise Stuck " ^ ObtExtract.quote f
+      fun go [] = fail
         | go (r :: rs) =
             case bind r of
                 { tests = [], bound, right } =>
@@ -491,28 +493,38 @@ struct
       val names = List.tabulate (length args, fn i => "a" ^ Int.toString i)
       val monomorphic = null (typeNames args)
       fun parameter (a, x) = Option.map (fn t => if monomorphic then x ^ " : " ^ t else x) (argText w a)
-      val head = ObtExtract.symbolName f ^ " " ^ tuple (List.mapPartial parameter (ListPair.zip (args, names)))
-                 ^ (if monomorphic then " : " ^ tyText w result else "") ^ " =\n    "
-      val body =
+      val name = ObtExtract.symbolName f
+      val parameters = List.mapPartial parameter (ListPair.zip (args, names))
+      fun head name parameters = name ^ " " ^ tuple parameters ^ (if monomorphic then " : " ^ tyText w result else "") ^ " =\n    "
+      val stuck = "raise Stuck " ^ ObtExtract.quote f
+      (* the value by the rules from number i on, the function name' *)
+      fun next i = name ^ "' " ^ tuple (Int.toString i :: List.mapPartial (fn (Type _, _) => NONE | (_, x) => SOME x) (ListPair.zip (args, names)))
+      (* the value by the rules, and the function that it needs *)
+      fun byRules rs =
+        let val rows = List.map (row (#datas w) { args = args, result = result } names) rs
+        in if #tree (#options w) then (tree w stuck rows, "")
+           else (next 0, "\n  and " ^ head (name ^ "'") ("i : int" :: parameters) ^ "case i of "
+                         ^ String.concat (List.map (fn (i, r) => Int.toString i ^ " => " ^ tree w (next (i + 1)) [r] ^ "\n    | ") (number (0, rows))) ^ "_ => " ^ stuck) end
+      val (body, more) =
         case d of
             ObtExtract.Rules rs =>
-              let fun rules () = tree w f (List.map (row (#datas w) { args = args, result = result } names) rs)
+              let fun only s = (s, "")
               in case find f (#natives w) of
-                     SOME "eq" => "force a0 = (force a1 : Nat)"
-                   | SOME "lt" => "force a0 < (force a1 : Nat)"
-                   | SOME "plus" => "force a0 + (force a1 : Nat)"
-                   | SOME "minus" => "minusNat (force a0, force a1)"
-                   | SOME "times" => "timesNat (a0, a1)"
-                   | SOME "ord8" => "ord8 a0"
-                   | SOME "eqString" => "eqString (a0, a1)"
-                   | SOME partial => "(case " ^ partial ^ " a0 of SOME v => v | NONE => " ^ rules () ^ ")"
-                   | NONE => rules ()
+                     SOME "eq" => only "force a0 = (force a1 : Nat)"
+                   | SOME "lt" => only "force a0 < (force a1 : Nat)"
+                   | SOME "plus" => only "force a0 + (force a1 : Nat)"
+                   | SOME "minus" => only "minusNat (force a0, force a1)"
+                   | SOME "times" => only "timesNat (a0, a1)"
+                   | SOME "ord8" => only "ord8 a0"
+                   | SOME "eqString" => only "eqString (a0, a1)"
+                   | SOME partial => let val (s, more) = byRules rs in ("(case " ^ partial ^ " a0 of SOME v => v | NONE => " ^ s ^ ")", more) end
+                   | NONE => byRules rs
               end
           | ObtExtract.Body (ps, t) =>
-              (case ps of [] => "" | _ => "let " ^ String.concatWith " " (List.mapPartial
+              ((case ps of [] => "" | _ => "let " ^ String.concatWith " " (List.mapPartial
                  (fn (Type _, _) => NONE | (_, (p : Premise, x)) => SOME ("val " ^ ObtExtract.metaName (#name p) ^ " = " ^ x)) (ListPair.zip (args, ListPair.zip (ps, names)))) ^ " in ")
-              ^ value w Tail t ^ (if null ps then "" else " end")
-    in head ^ body end
+              ^ value w Tail t ^ (if null ps then "" else " end"), "")
+    in head name parameters ^ body ^ more end
 
   (* The functions in groups that call one another, each after those that it calls (Tarjan).
      [WHY] In one group SML gives a function one type for all its calls, so ite would work for one type only. *)
