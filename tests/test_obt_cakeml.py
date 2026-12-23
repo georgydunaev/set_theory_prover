@@ -1,0 +1,60 @@
+#!/usr/bin/env python3
+"""The experiment program/experiments/cakeml (#8523): the programs of a theory file, universal and typed, print the same
+when CakeML compiles them as when Poly/ML compiles the same source."""
+import importlib.util
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+
+REPO_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, REPO_DIR)
+PATH = os.path.join(REPO_DIR, "program", "experiments", "cakeml", "cakeml_program.py")
+spec = importlib.util.spec_from_file_location("cakeml_program", PATH)
+experiment = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(experiment)
+
+CHECK = os.path.join(REPO_DIR, "program", "obt", "programs", "check.obt")
+CALCULATOR = os.path.join(REPO_DIR, "examples", "obt", "calculator.obt")
+# the second factor and the product do not fit into 64 bits; an empty line ends the calculator
+SUMS = b"1 + 2\n12 * 99999999999999999999\nword\n\n"
+FAULTY = [b"", b"Thm a : (b := c ;", b'\377\200 "open',
+          b"Type Bool Formation Bool : type ; Introduction true : Bool ; End ;\nThm x : Bool := false ;"]
+
+
+def printed(program, text):
+    done = subprocess.run([program], input=text, capture_output=True, timeout=60,
+                          env={**os.environ, "CML_HEAP_SIZE": "500", "CML_STACK_SIZE": "200"})
+    return done.returncode, done.stdout
+
+
+@unittest.skipUnless(os.path.exists(os.path.join(experiment.CAKEML, "cake")), "no CakeML compiler (CAKEML_DIR)")
+@unittest.skipUnless(shutil.which("gcc") and shutil.which("polyc"), "gcc and polyc are needed")
+class TestObtCakeML(unittest.TestCase):
+    def compare(self, source, inputs, typed):
+        with tempfile.TemporaryDirectory() as work:
+            cake, poly = os.path.join(work, "cake"), os.path.join(work, "poly")
+            experiment.compile_cakeml(experiment.program_text(source, "cakeml", typed), cake)
+            experiment.compile_sml(experiment.program_text(source, "sml", typed), poly)
+            for text in inputs:
+                with self.subTest(source=os.path.basename(source), typed=typed, text=text[:40]):
+                    self.assertEqual(printed(cake, text), printed(poly, text))
+            return printed(cake, inputs[0])[1]
+
+    def test_calculator(self):
+        for typed in (False, True):
+            self.assertIn(b"1199999999999999999988", self.compare(CALCULATOR, [SUMS, b""], typed))
+
+    def test_type_checker(self):
+        texts = []
+        for name in ("program/obt/types.obt", "program/obt/zfct.obt", "examples/obt/programs.obt"):
+            with open(os.path.join(REPO_DIR, name), "rb") as f:
+                texts.append(f.read())
+        for typed in (False, True):
+            self.assertIn(b"|rule|-\n", self.compare(CHECK, texts + FAULTY, typed))
+
+
+if __name__ == "__main__":
+    unittest.main()

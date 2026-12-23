@@ -1,0 +1,63 @@
+(**
+  set_theory_prover/program/experiments/cakeml/obt_platform_cakeml.cml
+  obt_platform_sml.ML in CakeML: the same names with the same meaning, so that the rest is one source.
+
+  [WHY] CakeML writes a constructor's argument without `of` and applies constructors one argument after the other. Every
+  constructor here has one argument, a tuple: then C (s, args) is an expression and a pattern in both languages.
+  true, false and ref are not defined here: CakeML takes a lowercase word in a pattern for a new name, so the pattern
+  `true` would apply to every value without a message. They must stay errors where they are expressions.
+**)
+(* the words of SML for options, which are Some and None in the basis library of CakeML *)
+datatype 'a option = NONE | SOME 'a;
+structure Option =
+struct
+  fun map f x = case x of NONE => NONE | SOME v => SOME (f v)
+end;
+(* int is the type of all integers in CakeML *)
+structure IntInf =
+struct
+  type int = int
+  fun toInt n = n
+  fun fromInt n = n
+  fun toString n = Int.toString n
+end;
+
+(* the exception of both runtimes; [WHY] CakeML has no exception declared as equal to another one *)
+structure ObtStuck =
+struct
+  exception Stuck string
+end;
+
+structure ObtPlatform =
+struct
+  open ObtStuck
+
+  datatype V = C (string * Cell ref list) | L (int * (Cell ref list -> V)) | N IntInf.int | B int | S string
+  and Cell = Done V | Todo (unit -> V) | Once (unit -> V)
+  type Th = Cell ref
+  datatype Rest = At (string * int) | Cells Th
+  exception Other
+
+  fun newRef x = Ref x
+  fun byteAt s i = Char.ord (String.sub s i)
+  fun stringOfBytes ks = String.implode (List.map Char.chr ks)
+
+  (* the output is not buffered in CakeML, the input is *)
+  fun write s = TextIO.output TextIO.stdOut s
+  fun flush () = ()
+  val input = TextIO.openStdIn ()
+  fun readByte () = case TextIO.input1 input of None => NONE | Some c => SOME (Char.ord c)
+  fun failed message = (TextIO.output TextIO.stdErr message; Runtime.exit 1)
+end;
+
+structure ObtTypedPlatform =
+struct
+  datatype 'a Th = Now 'a | Later ('a Cell ref)
+  and 'a Cell = Done 'a | Todo (unit -> 'a) | Once (unit -> 'a)
+  type Nat = IntInf.int
+  datatype Bit = B0 | B1
+  datatype UChar8 = B int | Bits (Bit Th * Bit Th * Bit Th * Bit Th * Bit Th * Bit Th * Bit Th * Bit Th)
+  datatype 'a List = Nil | Cons ('a Th * 'a List Th)
+  datatype String = S string | Implode (UChar8 List Th)
+  datatype Rest = At (string * int) | Cells (UChar8 List Th)
+end;
