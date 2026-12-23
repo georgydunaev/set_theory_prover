@@ -52,7 +52,7 @@ Yes, infinity, power set and union are kept, although Tarski's axiom makes them 
 # ---- BASE ----
 
 @ base/purpose | What is BASE for?
-Operator decision 2026-12-13. It implements [[glossary:math/mk]] with Tarski's axiom with a minimal number of principles: metavariables instead of axiom schemas, class terms and a choice term as the only term formers, no antiquotation, and no metatheorem about itself. The development freeze of 2026-12-13 was lifted by the operator on 2026-12-16.
+Operator decision 2026-12-13. It implements [[glossary:math/mk]] with Tarski's axiom with a small number of principles: metavariables instead of axiom schemas, class terms and a choice term as the only term formers, no antiquotation, and no metatheorem about itself.
 
 @ base/metavariables | Why does BASE have metavariables and no axiom schema?
 A schema over formulas becomes one axiom, and one rule puts any formula for the [[glossary:metavariable]]. Conditions such as "x is not free in P" need no check, because P has no argument.
@@ -64,7 +64,7 @@ Pairs, unions, power classes, ω and the rest are [[glossary:abbreviation|abbrev
 Several short ones (operator, 2026-12-14, ticket #8248): an axiom that is a finite conjunction or an equivalence, also under universal quantifiers, is split into its parts. So class comprehension is two axioms, comprehension_elim and comprehension_intro, and the equivalence is a theorem. A definition stays one equivalence. No axiom schema is made out of this. A conjunction under an existential quantifier, as in tarski, is not split, because the parts would lose the common witness.
 
 @ base/set-exists | Does BASE have an axiom that some set exists?
-Yes: set_exists, ∃x. Set x (operator, 2026-12-14, ticket #8248, option b). The other axioms hold in a structure whose only class is empty, so they do not give a set. With it, the empty class and ω are proved to be sets, from tarski. BASE is otherwise frozen.
+Yes: set_exists, ∃x. Set x (operator, 2026-12-14, ticket #8248, option b). The other axioms hold in a structure whose only class is empty, so they do not give a set. With it, the empty class and ω are proved to be sets, from tarski.
 
 @ base/left-out | Which usual axioms does BASE leave out?
 Separation, pairing, power set and infinity are not axioms. Pairs, subclasses and power classes of sets are proved to be sets from tarski and replacement. The number of axioms is small; it is not proved to be minimal, and the independence of the axioms is not examined.
