@@ -6,12 +6,16 @@
 
 build writes the program of each variant to FOLDER. run gives each the text INPUT, one variant after the other, N rounds,
 so that a slow time of the machine meets all of them; the output must be the same bytes. It prints the lowest, the median
-and the highest wall time, the processor time and the largest memory. A run during which other processes of the machine
-used more than CORES processors on average is repeated (from /proc/stat, less what the program used itself).
---gc-threads 1: the garbage collector runs on one processor, so that wall time and processor time are nearly the same and
-vary less; without it, Poly/ML takes all processors. The variants run in the order in which they are given.
-Take testing/poly.lock for both. A variant is VALUES-RULES-SELECTORS:"""
+and the highest wall time, the processor time and the largest memory.
+A run begins when the other processes of the machine use less than CORES processors, and is repeated if they used more on
+average during it (from /proc/stat, less what the program used itself). [WHY] One other program slows these down although
+processors are free: they share the memory.
+--gc-threads 1: the garbage collector runs on one processor, so that wall time and processor time are nearly the same;
+without it, Poly/ML takes all processors.
+Take testing/poly.lock for build; run takes it for each run of a program, so that others can work in between.
+A VARIANT of run is any program in FOLDER, in this order; those that build writes are VALUES-RULES-SELECTORS:"""
 import argparse
+import fcntl
 import os
 import statistics
 import subprocess
@@ -26,6 +30,7 @@ import obt_extract_typed  # noqa: E402
 
 VARIANTS = {f"{values}-{rules}-{selectors}": {"types": values == "typed", "tree": rules == "tree", "inline": selectors == "inplace"}
             for values in ("universal", "typed") for rules in ("onebyone", "tree") for selectors in ("called", "inplace")}
+LOCK = "/botworkspace/testing/poly.lock"
 TICKS = os.sysconf("SC_CLK_TCK")
 
 
@@ -54,25 +59,36 @@ def run(command, text):
     return wall, processor, used.ru_maxrss / 1024, max(0.0, after - before - processor) / wall, output
 
 
+def quiet_run(command, text, other, attempts=600):
+    """The figures of a run that nothing disturbed, the output, and how many runs were disturbed before it."""
+    disturbed = 0
+    with open(LOCK, "a", encoding="ascii") as lock:
+        for _ in range(attempts):
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            before = busy()
+            time.sleep(1)
+            if busy() - before <= other:
+                *figures, load, output = run(command, text)
+                if load <= other:
+                    return figures, output, disturbed
+                disturbed += 1
+            fcntl.flock(lock, fcntl.LOCK_UN)
+            time.sleep(1)
+    sys.exit("the machine is never quiet")
+
+
 def measure(folder, variants, text, rounds, other, options):
     results, expected, repeated = {v: [] for v in variants}, None, 0
     for _ in range(rounds):
         for variant in variants:
-            for _attempt in range(5):
-                *figures, load, output = run([os.path.join(folder, variant), *options], text)
-                if expected not in (None, output):
-                    sys.exit(f"{variant} gives another output")
-                expected = output
-                if load <= other:
-                    results[variant].append(figures)
-                    break
-                repeated += 1
+            figures, output, disturbed = quiet_run([os.path.join(folder, variant), *options], text, other)
+            if expected not in (None, output):
+                sys.exit(f"{variant} gives another output")
+            expected, repeated = output, repeated + disturbed
+            results[variant].append(figures)
     print(f"{len(text)} bytes of input, {len(expected)} bytes of output, {repeated} disturbed runs left out")
     print("| variant | runs | wall time: lowest, median, highest (s) | processor time, median (s) | memory, highest (MB) |\n|---|---|---|---|---|")
     for variant, rows in results.items():
-        if not rows:
-            print(f"| {variant} | 0 | every run was disturbed | | |")
-            continue
         wall, processor, memory = zip(*rows)
         print(f"| {variant} | {len(rows)} | {min(wall):.2f}, {statistics.median(wall):.2f}, {max(wall):.2f} "
               f"| {statistics.median(processor):.2f} | {max(memory):.0f} |")
@@ -88,13 +104,13 @@ if __name__ == "__main__":
     runs.add_argument("folder")
     runs.add_argument("input")
     runs.add_argument("--rounds", type=int, default=5)
-    runs.add_argument("--other", type=float, default=1.0)
+    runs.add_argument("--other", type=float, default=0.5)
     runs.add_argument("--gc-threads", type=int)
     for command in (build, runs):
         command.add_argument("variants", nargs="*", metavar="VARIANT")
     given = parser.parse_args()
     chosen = given.variants or list(VARIANTS)
-    if set(chosen) - set(VARIANTS):
+    if given.command == "build" and set(chosen) - set(VARIANTS):
         parser.error("no variant " + ", ".join(set(chosen) - set(VARIANTS)))
     if given.command == "build":
         os.makedirs(given.folder, exist_ok=True)

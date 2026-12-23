@@ -15,7 +15,7 @@ place. Each can be switched off; `obt_extract_universal.ML` writes the programs 
 two. `obt_extract_measure.py` builds the combinations and runs them in turn:
 
     flock /botworkspace/testing/poly.lock python3 program/experiments/obt_extract_measure.py build program/obt/programs/check.obt FOLDER
-    flock /botworkspace/testing/poly.lock python3 program/experiments/obt_extract_measure.py run FOLDER program/obt/obt_type_checker.obt
+    python3 program/experiments/obt_extract_measure.py run FOLDER program/obt/obt_type_checker.obt
 
 `conversions/by_eliminators.obt` and `conversions/by_rules.obt` are one program written twice, to measure the conversions below:
 its functions on lists use an eliminator, which has no SML type, or rules of their own. No program in the repository that has a `main`
