@@ -1,6 +1,6 @@
 (**
   set_theory_prover/program/obt/obt_warnings.ML
-  Warnings about the computation rules of a theory file that the checker accepts, after obt_checker.ML
+  Warnings about the computation rules of a theory file that the checker accepts, after obt_type_checker.ML
   and obt_files.ML: a case that no rule of a constant fits, and two rules that fit one term and may disagree.
 
   [WHY] A warning is no verdict: a missing case can be intended, and a theorem holds under the equations
@@ -9,7 +9,7 @@
 
 structure ObtWarnings =
 struct
-  open ObtChecker
+  open ObtTypeChecker
 
   type Warning = { block : string, problem : string }
   (* a computation rule: the block it stands in and its number there, as the checker counts it *)

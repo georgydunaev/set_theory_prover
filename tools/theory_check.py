@@ -1,4 +1,4 @@
-"""The verdicts of the checker program/obt/obt_checker.ML on theory files (.obt)."""
+"""The verdicts of the checker program/obt/obt_type_checker.ML on theory files (.obt)."""
 import os
 import sys
 import tempfile
@@ -18,12 +18,12 @@ def obt_check(texts: List[str], timeout: int, heap: int = 1500) -> Optional[List
             with open(paths[-1], "w", encoding="utf-8") as f:
                 f.write(text)
         rc, out, err = run_polyml(f"""
-        PolyML.use {sml_string(os.path.join(PROGRAM_DIR, "obt/obt_checker.ML"))};
+        PolyML.use {sml_string(os.path.join(PROGRAM_DIR, "obt/obt_type_checker.ML"))};
         PolyML.use {sml_string(os.path.join(PROGRAM_DIR, "obt/obt_files.ML"))};
         val verdicts =
           let fun text path = let val file = TextIO.openIn path in TextIO.inputAll file before TextIO.closeIn file end
           in ObtFiles.check (List.map text [{", ".join(sml_string(p) for p in paths[:-1])}], text {sml_string(paths[-1])}) end
-          handle ObtChecker.ObtError m => [{{ block = "file", part = "syntax", kind = "file", problem = SOME m }}];
+          handle ObtTypeChecker.ObtError m => [{{ block = "file", part = "syntax", kind = "file", problem = SOME m }}];
         val _ = List.app (fn {{ block, part, kind, problem }} =>
           print ("OBT_VERDICT=" ^ String.toString (kind ^ "|" ^ block ^ "|" ^ part ^ "|" ^ getOpt (problem, "")) ^ "\\n")) verdicts;
         print "OBT_DONE\\n";
@@ -75,7 +75,7 @@ def obt_warnings(abs_path: str, files: theory_files.Files, timeout: int = 110, h
     [WHY] They are no verdict: if they cannot be made, stderr says so and the verdict stays."""
     texts = [sml_string(files.texts[p]) for p in files.closure(abs_path)]
     loads = "\n".join(f"PolyML.use {sml_string(os.path.join(PROGRAM_DIR, 'obt', name))};"
-                      for name in ("obt_checker.ML", "obt_files.ML", "obt_warnings.ML"))
+                      for name in ("obt_type_checker.ML", "obt_files.ML", "obt_warnings.ML"))
     rc, out, err = run_polyml(f"""
     {loads}
     val _ = List.app (fn {{ block, problem }} => print ("OBT_WARNING=" ^ block ^ "|" ^ problem ^ "\\n"))

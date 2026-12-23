@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""The checker written as a theory file (program/obt/obt_checker.obt), extracted as a program, gives
-the same answers as obt_checker.ML: on random terms (occurs, same, subst), and on every .obt file of
+"""The checker written as a theory file (program/obt/obt_type_checker.obt), extracted as a program, gives
+the same answers as obt_type_checker.ML: on random terms (occurs, same, subst), and on every .obt file of
 the repository and texts with errors (the tokens and the blocks that read gives, or the error)."""
 
 import os
@@ -12,12 +12,12 @@ REPO_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 OBT_DIR = os.path.join(REPO_DIR, "program", "obt")
 
 PRELUDE = r"""
-PolyML.use "OBT_DIR/obt_checker.ML";
+PolyML.use "OBT_DIR/obt_type_checker.ML";
 PolyML.use "OBT_DIR/obt_runtime.ML";
 PolyML.use "OBT_DIR/obt_extract.ML";
-val text = let val f = TextIO.openIn "OBT_DIR/obt_checker.obt" in TextIO.inputAll f before TextIO.closeIn f end;
-val blocks = ObtChecker.read text;
-val rejected = List.filter (fn v => isSome (#problem v)) (ObtChecker.checkBlocks blocks);
+val text = let val f = TextIO.openIn "OBT_DIR/obt_type_checker.obt" in TextIO.inputAll f before TextIO.closeIn f end;
+val blocks = ObtTypeChecker.read text;
+val rejected = List.filter (fn v => isSome (#problem v)) (ObtTypeChecker.checkBlocks blocks);
 val _ = print ("REJECTED=" ^ Int.toString (length rejected) ^ "\n");
 val code = ObtExtract.program "Self" blocks [];
 val out = TextIO.openOut "TMP/self.sml";
@@ -25,7 +25,7 @@ val _ = (TextIO.output (out, code); TextIO.closeOut out);
 PolyML.use "TMP/self.sml";
 
 open ObtRuntime;
-structure T = ObtChecker;
+structure T = ObtTypeChecker;
 fun c0 s = C (s, []);
 fun ty s = now (c0 s);
 val nameT = ty "String";
@@ -71,7 +71,7 @@ fun term 0 = T.Var (pick names)
         | 1 => T.Meta (pick ["m", "n"], List.tabulate (rand 3, fn _ => term (d - 1)))
         | 2 => T.Par (pick ["p"], List.tabulate (rand 2, fn _ => term (d - 1)))
         | _ => T.Sym (pick ["f", "g"], List.tabulate (rand 3, fn _ => (List.tabulate (rand 3, fn _ => pick names), term (d - 1))));
-(* rename the bound names of a term: same, by obt_checker.ML, is true of the result *)
+(* rename the bound names of a term: same, by obt_type_checker.ML, is true of the result *)
 fun renamed (T.Sym (f, args)) =
       T.Sym (f, List.map (fn (xs, t) => let val ys = List.map (fn x => x ^ "q") xs
                                          in (ys, T.subst (ListPair.zip (xs, List.map T.Var ys)) (renamed t)) end) args)
@@ -241,7 +241,7 @@ val _ = List.app stageText [TEXTS];
 """
 
 
-# theories with faults, after BASE: one for each kind of message of checkBlocks in obt_checker.ML
+# theories with faults, after BASE: one for each kind of message of checkBlocks in obt_type_checker.ML
 BASE = ('Type Nat Formation Nat : type ; Introduction 0 : Nat ; (n : Nat) |- (succ n) : Nat ; End ; '
         'Type Bool Formation Bool : type ; Introduction true : Bool ; false : Bool ; End ; '
         'Type Id (A : type) Formation (x : A) (y : A) |- (Id A x y) : type ; Introduction (x : A) |- (refl x) : (Id A x x) ; End ; ')
@@ -288,7 +288,7 @@ CHECK_ERRORS = [
 ]
 
 
-# texts with errors: of the tokenizer, and one for each message of read in obt_checker.ML
+# texts with errors: of the tokenizer, and one for each message of read in obt_type_checker.ML
 ERRORS = [
     "Thm a : b := c ;\n\n x = y",
     "a\n#c\n$",
@@ -333,13 +333,13 @@ def run(body: str, timeout: int = 110) -> str:
     return res.stdout + res.stderr
 
 
-class TestObtCheckerObt(unittest.TestCase):
-    def test_terms_agree_with_obt_checker_ml(self):
+class TestObtTypeCheckerObt(unittest.TestCase):
+    def test_terms_agree_with_obt_type_checker_ml(self):
         out = run(TERMS)
         self.assertIn("REJECTED=0", out, out)
         self.assertIn("CASES=300 DIFFERENT=0", out, out)
 
-    def test_tokens_and_blocks_agree_with_obt_checker_ml(self):
+    def test_tokens_and_blocks_agree_with_obt_type_checker_ml(self):
         files = sorted(os.path.join(d, f) for d in (OBT_DIR, os.path.join(REPO_DIR, "examples", "obt"))
                        for f in os.listdir(d) if f.endswith(".obt"))
         errors = ", ".join('("error %d", "%s")' % (i, e.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n"))

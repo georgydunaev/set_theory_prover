@@ -1,5 +1,5 @@
 (* program/mktd3/theories/term_to_obt.ML
-   Kernel terms in the notation of theory files (program/obt/obt_checker.ML). Used by mktd3_to_obt.ML, which writes
+   Kernel terms in the notation of theory files (program/obt/obt_type_checker.ML). Used by mktd3_to_obt.ML, which writes
    whole files, and by the generator of the proof pages (mktd3/site/dependent_html_common.ML). Not trusted: it
    only writes text. Needs the MKTD3 kernel files. *)
 
@@ -108,7 +108,7 @@ struct
     | atTerm f u = App (f, u)
 
   (* The kernel does not see through a defined proposition where a proof is applied, so the bridge puts
-     ((fn (v : T) => v) t) there, and (fst (pair f g)) for the first half of an equivalence. obt_checker.ML
+     ((fn (v : T) => v) t) there, and (fst (pair f g)) for the first half of an equivalence. obt_type_checker.ML
      sees through definitions, so these are left out. identity f: the T, if f is fn (v : T) => v. *)
   fun strip t =
     case t of

@@ -12,7 +12,7 @@
 **)
 structure ObtExtract =
 struct
-  open ObtChecker
+  open ObtTypeChecker
   exception ExtractError of string
 
   (* [WHY] A name of a theory file may hold any character; the SML name holds letters, digits
@@ -33,7 +33,7 @@ struct
     in go (0, xs) end
 
   (* [WHY] The escape \ddd for every character that is not plain: String.toString has short names for some
-     of them, which the extractor of obt_checker.obt would have to list. *)
+     of them, which the extractor of obt_type_checker.obt would have to list. *)
   fun quoteBytes (s : string) =
     "\"" ^ String.translate (fn c => if Char.isPrint c andalso c <> #"\"" andalso c <> #"\\" then str c
                                      else "\\" ^ StringCvt.padLeft #"0" 3 (Int.toString (ord c))) s ^ "\""

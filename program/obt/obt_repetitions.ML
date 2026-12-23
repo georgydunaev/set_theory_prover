@@ -6,7 +6,7 @@
 
 structure ObtRepetitions =
 struct
-  open ObtChecker
+  open ObtTypeChecker
 
   (* [WHY] A symbol's key has the number of names each argument binds, not the names. A premise
      variable is a variable; applied to arguments it is a node without a symbol of its own, as an

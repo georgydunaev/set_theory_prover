@@ -1,15 +1,15 @@
 (* program/obt/site/type_theory_pages.ML: the pages and data files of a type theory without a kernel
    (ROCQ, LEAN, HoTT, AnTT), in the layout of shared/html/minimal_system_pages.ML. Every record is read from the theory
-   file after program/obt/obt_checker.ML has accepted it: one section for each Type block of the file, one
+   file after program/obt/obt_type_checker.ML has accepted it: one section for each Type block of the file, one
    record for each rule and each Axm block, the definitions (Const and abbreviations), and the theorems
    (Thm and Schema) with their proofs.
    Loaded by the generators of these systems, after html_common.ML,
-   minimal_system_pages.ML and obt_checker.ML. *)
+   minimal_system_pages.ML and obt_type_checker.ML. *)
 
 structure TypeTheoryPages =
 struct
 local
-  open ObtChecker MinimalSystemPages
+  open ObtTypeChecker MinimalSystemPages
 
   fun commas xs = String.concatWith ", " xs
   (* [WHY] a binder that the checker opened has a % in its name *)
@@ -127,7 +127,7 @@ in
          badge = ("badge-theorem", if List.null premises then "Theorem" else "Theorem with parameters"), num = num, name = name,
          fields = parameters premises @
                   [("Statement", formula_cell (shown_term statement)),
-                   ("Check", "The checker of theory files, " ^ shown "program/obt/obt_checker.ML" ^
+                   ("Check", "The checker of theory files, " ^ shown "program/obt/obt_type_checker.ML" ^
                              ", accepted the proof when this page was generated. " ^ system ^ " has no kernel."),
                    ("Source", in_file)],
          text = (if List.null premises then "" else commas (List.map premise premises) ^ " " ^ s_derives ^ " ") ^ shown_term statement}

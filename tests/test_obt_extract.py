@@ -20,12 +20,12 @@ PLUS = ("Const plus (m : Nat) (n : Nat) |- (plus m n) : Nat ; Computation (n : N
 def run_sml(body: str) -> str:
     with tempfile.TemporaryDirectory() as tmp:
         script = f"""
-        PolyML.use "{os.path.join(OBT_DIR, 'obt_checker.ML')}";
+        PolyML.use "{os.path.join(OBT_DIR, 'obt_type_checker.ML')}";
         PolyML.use "{os.path.join(OBT_DIR, 'obt_runtime.ML')}";
         PolyML.use "{os.path.join(OBT_DIR, 'obt_extract.ML')}";
         val path = "{os.path.join(tmp, 'p.sml')}";
         fun extract text terms =
-          let val code = ObtExtract.program "P" (ObtChecker.read text) terms
+          let val code = ObtExtract.program "P" (ObtTypeChecker.read text) terms
               val out = TextIO.openOut path
           in TextIO.output (out, code); TextIO.closeOut out; PolyML.use path end;
         {body}
@@ -41,10 +41,10 @@ class TestObtExtract(unittest.TestCase):
         path = os.path.join(REPO_DIR, "examples", "obt", "programs.obt")
         out = run_sml(f"""
         val text = let val f = TextIO.openIn "{path}" in TextIO.inputAll f before TextIO.closeIn f end;
-        val blocks = ObtChecker.read text;
-        val failed = List.filter (fn v => isSome (#problem v)) (ObtChecker.checkBlocks blocks);
+        val blocks = ObtTypeChecker.read text;
+        val failed = List.filter (fn v => isSome (#problem v)) (ObtTypeChecker.checkBlocks blocks);
         val equations = List.mapPartial
-          (fn ObtChecker.TheoremBlock (n, ObtChecker.Sym ("Id", [_, ([], t), ([], v)]), _) => SOME (n, t, v) | _ => NONE) blocks;
+          (fn ObtTypeChecker.TheoremBlock (n, ObtTypeChecker.Sym ("Id", [_, ([], t), ([], v)]), _) => SOME (n, t, v) | _ => NONE) blocks;
         val _ = extract text (List.concat (List.map (fn (n, t, v) => [(n ^ "<", t), (n ^ ">", v)]) equations));
         fun pairs (a :: b :: rest) = (a, b) :: pairs rest | pairs _ = [];
         val _ = print ("REJECTED=" ^ Int.toString (length failed) ^ "\\n");
@@ -62,10 +62,10 @@ class TestObtExtract(unittest.TestCase):
         text = ("Type N Formation N : type ; Introduction z : N ; (n : N) |- (s n) : N ; End ; "
                 "Const m (a : N) (b : N) |- (m a b) : N ; Computation (a : N) |- (m a a) =COMP= a : N ; End ;")
         out = run_sml(f"""
-        val z = ObtChecker.Sym ("z", []);
-        val one = ObtChecker.Sym ("s", [([], z)]);
-        val _ = extract {sml(text)} [("same", ObtChecker.Sym ("m", [([], one), ([], one)])),
-                                    ("different", ObtChecker.Sym ("m", [([], z), ([], one)]))];
+        val z = ObtTypeChecker.Sym ("z", []);
+        val one = ObtTypeChecker.Sym ("s", [([], z)]);
+        val _ = extract {sml(text)} [("same", ObtTypeChecker.Sym ("m", [([], one), ([], one)])),
+                                    ("different", ObtTypeChecker.Sym ("m", [([], z), ([], one)]))];
         val _ = List.app (fn (l, v) => print ("VALUE " ^ l ^ " = " ^ ObtRuntime.show (v ()) ^ "\\n")) P.values;
         """)
         self.assertIn("VALUE same = (s z)", out, out)
@@ -75,7 +75,7 @@ class TestObtExtract(unittest.TestCase):
         path = os.path.join(OBT_DIR, "lean.obt")
         out = run_sml(f"""
         val text = let val f = TextIO.openIn "{path}" in TextIO.inputAll f before TextIO.closeIn f end;
-        val _ = (ObtExtract.program "P" (ObtChecker.read text) []; print "EXTRACTED\\n")
+        val _ = (ObtExtract.program "P" (ObtTypeChecker.read text) []; print "EXTRACTED\\n")
                 handle ObtExtract.ExtractError m => print ("REFUSED " ^ m ^ "\\n");
         """)
         self.assertIn("REFUSED the argument of C on the left side is not its bound names", out, out)
@@ -105,13 +105,13 @@ class TestObtExtract(unittest.TestCase):
             for n, res, rules in [("eq", "Bool", eq), ("lt", "Bool", lt), ("minus", "Nat", minus), ("plus", "Nat", plus), ("times", "Nat", times)])
         out = run_sml(f"""
         val text = {sml(text)};
-        val blocks = ObtChecker.read text;
-        val failed = List.filter (fn v => isSome (#problem v)) (ObtChecker.checkBlocks blocks);
+        val blocks = ObtTypeChecker.read text;
+        val failed = List.filter (fn v => isSome (#problem v)) (ObtTypeChecker.checkBlocks blocks);
         val _ = print ("REJECTED=" ^ Int.toString (length failed) ^ "\\n");
         val code = ObtExtract.program "P" blocks [];
         val _ = print ("NATIVE=" ^ Int.toString (length (List.filter (String.isSubstring "case native")
                          (String.fields (fn c => c = #"\\n") code))) ^ "\\n");
-        open ObtChecker;
+        open ObtTypeChecker;
         fun num 0 = Sym ("0", []) | num k = Sym ("succ", [([], num (k - 1))]);
         val stuck = Sym ("x", []);
         val args = List.concat (List.tabulate (9, fn m => List.tabulate (9, fn n => (num m, num n)))) @ [(stuck, num 2), (num 2, stuck)];
@@ -146,10 +146,10 @@ class TestObtExtract(unittest.TestCase):
                 "abbrevTerm zero : Nat := (times 0 (loop 0)) ; abbrevTerm same : Nat := (plus (timesA 6 7) (timesB 6 7)) ;")
         out = run_sml(f"""
         val text = {sml(text)};
-        val _ = print ("REJECTED=" ^ Int.toString (length (List.filter (isSome o #problem) (ObtChecker.checkBlocks (ObtChecker.read text)))) ^ "\\n");
+        val _ = print ("REJECTED=" ^ Int.toString (length (List.filter (isSome o #problem) (ObtTypeChecker.checkBlocks (ObtTypeChecker.read text)))) ^ "\\n");
         val _ = print ("KINDS=" ^ String.concatWith "," (List.map (fn (g, k) => g ^ ":" ^ k)
-                         (ObtExtract.recognized (ObtExtract.definitions (ObtChecker.read text)))) ^ "\\n");
-        val _ = extract text (List.map (fn n => (n, ObtChecker.Sym (n, []))) ["zero", "big", "same"]);
+                         (ObtExtract.recognized (ObtExtract.definitions (ObtTypeChecker.read text)))) ^ "\\n");
+        val _ = extract text (List.map (fn n => (n, ObtTypeChecker.Sym (n, []))) ["zero", "big", "same"]);
         val _ = List.app (fn (l, v) => print ("VALUE " ^ l ^ " = " ^ ObtRuntime.show (v ()) ^ "\\n")) P.values;
         """)
         self.assertIn("REJECTED=0", out, out)
@@ -163,7 +163,7 @@ class TestObtExtract(unittest.TestCase):
         text = ("Const succ (n : Nat) |- (succ n) : Nat ; Computation (n : Nat) |- (succ (succ (succ n))) =COMP= n : Nat ; End ; "
                 + PLUS + "abbrevTerm sum : Nat := (plus 2 2) ;")
         out = run_sml(f"""
-        val _ = extract {sml(text)} [("sum", ObtChecker.Sym ("sum", []))];
+        val _ = extract {sml(text)} [("sum", ObtTypeChecker.Sym ("sum", []))];
         val _ = List.app (fn (l, v) => print ("VALUE " ^ l ^ " = " ^ ObtRuntime.show (v ()) ^ "\\n")) P.values;
         """)
         self.assertIn("VALUE sum = 1\n", out, out)
@@ -178,8 +178,8 @@ class TestObtExtract(unittest.TestCase):
                 "(m : Nat) (n : Nat) |- (pick (succ m) n) =COMP= (plus (id n) (pick m n)) : Nat ; End ; "
                 "Const tri (n : Nat) |- (tri n) : Nat ; Computation (tri 0) =COMP= 1 : Nat ; (n : Nat) |- (tri (succ n)) =COMP= (pick 2 (tri n)) : Nat ; End ;")
         out = run_sml(f"""
-        fun num 0 = ObtChecker.Sym ("0", []) | num k = ObtChecker.Sym ("succ", [([], num (k - 1))]);
-        val _ = extract {sml(text)} [("pow", ObtChecker.Sym ("pow", [([], num 200)])), ("tri", ObtChecker.Sym ("tri", [([], num 100)]))];
+        fun num 0 = ObtTypeChecker.Sym ("0", []) | num k = ObtTypeChecker.Sym ("succ", [([], num (k - 1))]);
+        val _ = extract {sml(text)} [("pow", ObtTypeChecker.Sym ("pow", [([], num 200)])), ("tri", ObtTypeChecker.Sym ("tri", [([], num 100)]))];
         val _ = List.app (fn (l, v) => print ("VALUE " ^ l ^ " = " ^ ObtRuntime.show (v ()) ^ "\\n")) P.values;
         """)
         self.assertIn(f"VALUE pow = {2 ** 200}\n", out, out)
@@ -193,8 +193,8 @@ class TestObtExtract(unittest.TestCase):
                 "Type T Computation (C (y : Nat) : type) (m : Nat) |- (E (y. (C 0)) m) =COMP= m : Nat ; End ; "
                 "Thm six : Nat := (times 2 3) ; Thm other : Nat := six ; Schema sch (n : Nat) : Nat := (plus n n) ;")
         out = run_sml(f"""
-        val blocks = ObtChecker.read {sml(text)};
-        val six = [("six", ObtChecker.Sym ("six", []))];
+        val blocks = ObtTypeChecker.read {sml(text)};
+        val six = [("six", ObtTypeChecker.Sym ("six", []))];
         fun names code = List.filter (fn w => String.isPrefix "s_" w andalso not (String.isSuffix "'" w))
           (List.mapPartial (fn l => case String.tokens (fn c => c = #" ") l of ("fun" :: w :: _) => SOME w | ("and" :: w :: _) => SOME w | _ => NONE)
              (String.fields (fn c => c = #"\\n") code));
@@ -215,9 +215,9 @@ class TestObtExtract(unittest.TestCase):
         self.assertIn("VALUE six = 6\n", out, out)
 
     def test_bytes_and_strings_on_machine_values_agree_with_their_rules(self):
-        """ord8, chr8 and eqName of obt_checker.obt compute on bytes and strings; the same functions with
+        """ord8, chr8 and eqName of obt_type_checker.obt compute on bytes and strings; the same functions with
         their rules in another order, or with another andb, are not recognized: the values are the same."""
-        with open(os.path.join(OBT_DIR, "obt_checker.obt"), encoding="utf-8") as f:
+        with open(os.path.join(OBT_DIR, "obt_type_checker.obt"), encoding="utf-8") as f:
             source = f.read()
         text = source[:source.index("Const explode ")]
         # copies whose name ends in R: other rules for andb and bitValue, so nothing that uses them is recognized
@@ -248,11 +248,11 @@ class TestObtExtract(unittest.TestCase):
         self.assertNotIn("codes", text)
         out = run_sml(f"""
         val text = {sml(text).replace(chr(10), chr(92) + "n")};
-        val blocks = ObtChecker.read text;
-        val failed = List.filter (fn v => isSome (#problem v)) (ObtChecker.checkBlocks blocks);
+        val blocks = ObtTypeChecker.read text;
+        val failed = List.filter (fn v => isSome (#problem v)) (ObtTypeChecker.checkBlocks blocks);
         val _ = print ("REJECTED=" ^ Int.toString (length failed) ^ "\\n");
         val _ = print ("KINDS=" ^ String.concatWith "," (List.map #1 (ObtExtract.recognized (ObtExtract.definitions blocks))) ^ "\\n");
-        open ObtChecker;
+        open ObtTypeChecker;
         fun num 0 = Sym ("0", []) | num k = Sym ("succ", [([], num (k - 1))]);
         fun app (f, ts) = Sym (f, List.map (fn t => ([], t)) ts);
         fun bits k = List.map (fn w => Sym (if (k div w) mod 2 = 1 then "b1" else "b0", [])) [128, 64, 32, 16, 8, 4, 2, 1];
@@ -297,9 +297,9 @@ class TestObtExtract(unittest.TestCase):
 
 
     def test_the_string_of_computed_codes_is_a_machine_string(self):
-        """fromCodes and charString of obt_checker.obt give a string at once if the codes are computed; codes that are
+        """fromCodes and charString of obt_type_checker.obt give a string at once if the codes are computed; codes that are
         not are left for later, so a list that does not end is no obstacle; a code above 255 goes by the rules."""
-        with open(os.path.join(OBT_DIR, "obt_checker.obt"), encoding="utf-8") as f:
+        with open(os.path.join(OBT_DIR, "obt_type_checker.obt"), encoding="utf-8") as f:
             source = f.read()
         text = source[:source.index("Const isIn ")] + """
         Const from (n : Nat) |- (from n) : (List Nat) ;
@@ -321,8 +321,8 @@ class TestObtExtract(unittest.TestCase):
         names = ["word", "empty", "one", "later", "large", "endless", "equal"]
         out = run_sml(f"""
         val text = {sml(text).replace(chr(10), chr(92) + "n")};
-        val _ = print ("REJECTED=" ^ Int.toString (length (List.filter (isSome o #problem) (ObtChecker.checkBlocks (ObtChecker.read text)))) ^ "\\n");
-        val _ = extract text (List.map (fn n => (n, ObtChecker.Sym (n, []))) {str(names).replace("'", '"')});
+        val _ = print ("REJECTED=" ^ Int.toString (length (List.filter (isSome o #problem) (ObtTypeChecker.checkBlocks (ObtTypeChecker.read text)))) ^ "\\n");
+        val _ = extract text (List.map (fn n => (n, ObtTypeChecker.Sym (n, []))) {str(names).replace("'", '"')});
         fun form (ObtRuntime.S _) = "S" | form (ObtRuntime.C ("implode", _)) = "list" | form v = ObtRuntime.show v;
         val _ = List.app (fn (l, v) => print ("VALUE " ^ l ^ " = " ^ form (v ()) ^ "\\n")) P.values;
         val _ = print ("SAME=" ^ Bool.toString (ObtRuntime.same (ObtRuntime.now (#2 (List.nth (P.values, 0)) ()), ObtRuntime.now (ObtRuntime.S "a\\255"))) ^ "\\n");

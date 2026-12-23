@@ -21,7 +21,7 @@ PROGRAMS = [
     ("examples/obt/calculator.obt", "Calculator", "adds and multiplies unsigned integers of any size, line by line"),
     ("examples/tutorial/obt_first_program.obt", "Capital letters", "repeats what is typed in capital letters; the program of the tutorial"),
     ("examples/obt/programs.obt", "Small functions", "sums, products and lists of numbers, with theorems about their values"),
-    ("program/obt/obt_checker.obt", "Checker and compiler", "checks theory files and translates them to Standard ML, its own file too"),
+    ("program/obt/obt_type_checker.obt", "Checker and compiler", "checks theory files and translates them to Standard ML, its own file too"),
     ("program/obt/programs/check.obt", "Checker, executable", "the checker as a program that reads a theory file and prints a line for every block"),
     ("program/obt/programs/compile.obt", "Compiler, executable", "the compiler as a program that reads a theory file and prints the Standard ML program"),
 ]

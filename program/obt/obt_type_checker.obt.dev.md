@@ -1,18 +1,18 @@
-# obt_checker.obt: the checker and the extractor of theory files as a theory file
+# obt_type_checker.obt: the checker and the extractor of theory files as a theory file
 
-The same checker as `obt_checker.ML` and the same extractor as `obt_extract.ML`, written with the rules of a theory file, so that
+The same checker as `obt_type_checker.ML` and the same extractor as `obt_extract.ML`, written with the rules of a theory file, so that
 `./obelisk extract` makes it a program (plan: `docs/want/SELF_HOSTING_PLAN.md`, tickets with label
-`self-hosting`). `tests/test_obt_checker_obt.py` compares the extracted program with
-`obt_checker.ML` on random terms (`occurs`, `same`, `subst`, `show`, `instantiate`), and on the tokens
+`self-hosting`). `tests/test_obt_type_checker_obt.py` compares the extracted program with
+`obt_type_checker.ML` on random terms (`occurs`, `same`, `subst`, `show`, `instantiate`), and on the tokens
 and blocks of every `.obt` file of the repository and of texts with errors.
-`tests/test_obt_checker_verdicts.py` compares the verdicts of `checkBlocks` on every `.obt` file,
+`tests/test_obt_type_checker_verdicts.py` compares the verdicts of `checkBlocks` on every `.obt` file,
 this one too, and on theories with faults (one for each kind of message, the step limit too).
 `tests/test_obt_fixpoint.py` compares the programs that the two extractors write: from this file (the
 fixpoint), from every other `.obt` file, and from texts that are refused or easy to get wrong.
 
 ## What is there
 
-All of `obt_checker.ML`, in its order: the data, `occurs`, `same`, `subst`; numbers and characters,
+All of `obt_type_checker.ML`, in its order: the data, `occurs`, `same`, `subst`; numbers and characters,
 `tokenize` and `read`; the state and the errors, `show`, `instantiate`; the rules at work (`match`
 ... `solve`, one block); the declarations and `checkBlocks`. Then `obt_extract.ML` without `programOf` (the program of one entry):
 `(extract n (read text) vs)` is the program `n` of a text, with the labelled terms `vs`, or an error.
@@ -21,7 +21,7 @@ All of `obt_checker.ML`, in its order: the data, `occurs`, `same`, `subst`; numb
 `programs/check.obt` and `programs/compile.obt` use this file and add a `main`: the checker and the translation to SML as
 executables that read a theory file from their input (`./obelisk compile program/obt/programs/check.obt -o check`).
 They read one text and open no file, so a file with `use` lines is checked by `./obelisk compile` only.
-`tests/test_obt_programs.py` compares them with `obt_checker.ML` and `obt_extract.ML`, on this file too.
+`tests/test_obt_programs.py` compares them with `obt_type_checker.ML` and `obt_extract.ML`, on this file too.
 
 ## Choices
 
@@ -34,17 +34,17 @@ They read one text and open no file, so a file with `use` lines is checked by `.
   joined by `and` in one block. Nothing checks that the rules end.
 - A computation that would be a `let` in SML is a helper constant whose rule takes the pair apart,
   such as `withSym`. The counter for new names is an argument and a result (`subst s c t` gives the
-  term and the new counter), where `obt_checker.ML` has a reference.
-- A new name is the name up to `%`, then `%`, then the counter in decimal, as in `obt_checker.ML`.
+  term and the new counter), where `obt_type_checker.ML` has a reference.
+- A new name is the name up to `%`, then `%`, then the counter in decimal, as in `obt_type_checker.ML`.
 - `same` pairs the bound names of the two sides instead of putting one new name for both: the same
   answer, and no counter.
 - No rule is a catch-all: a rule `(f t u) = false` after the rules for equal forms would also apply
   to terms with variables, which later become equal, and the rules would contradict each other. Each
   pair of different forms has its own rule.
 - `tokenize` is one chain of `ite` over the first character, in the order of the cases of
-  `tokenize` in `obt_checker.ML`; marks of several characters are tried before marks of one.
-- The reader passes on: each function of `read` in `obt_checker.ML` takes the tokens and a
-  function `k`, and gives what it has read and the tokens after it to `k`, where `obt_checker.ML`
+  `tokenize` in `obt_type_checker.ML`; marks of several characters are tried before marks of one.
+- The reader passes on: each function of `read` in `obt_type_checker.ML` takes the tokens and a
+  function `k`, and gives what it has read and the tokens after it to `k`, where `obt_type_checker.ML`
   changes a reference. `val x = f () ... ` becomes `(f ... (x. ts1. ...))`, so the steps, and with
   them the error messages, come in the same order. A check that raises an error after reading
   (`distinctNames`, the order of sections) is a constant `...Then` with the rest as an argument.
@@ -54,19 +54,19 @@ They read one text and open no file, so a file with `use` lines is checked by `.
   `eqBytes`, `eqName`, `codesBytes`, `fromCodes` and `charString` have exactly the rules that `obt_extract.ML` recognizes, so the extracted
   program computes numbers, bytes, the equality of names and the string of a word on machine values (`obt_extract.ML.dev.md`).
 - The checks pass on: every function that may fail or count steps takes the state `s` (the
-  counter of new names, the steps and the memory, the references of `obt_checker.ML`), a function `k` for its
+  counter of new names, the steps and the memory, the references of `obt_type_checker.ML`), a function `k` for its
   value and the state after it, and a function `h` for an error (`obtError`, `unsolved`) and the
   state after it. An error keeps the state, as a caught exception keeps the references. A handler
   is a constant that says which errors it catches: `recover` (ObtError, unless the steps are at
   the limit), `onError` (ObtError), `onUnsolved` (Unsolved).
-- The functions that `binders` gives in `obt_checker.ML` are data here (`Under`), applied by
+- The functions that `binders` gives in `obt_type_checker.ML` are data here (`Under`), applied by
   `underApply`; the references `state` and `stuck` of `solve` are arguments and results.
-- The memory of `infer` is the third part of the state `s`, the list of `obt_checker.ML` as a value, so an error keeps
+- The memory of `infer` is the third part of the state `s`, the list of `obt_type_checker.ML` as a value, so an error keeps
   it as well. `recall` and `remember` find and drop the same entries on both sides: the steps depend on it.
-- The steps are counted where `obt_checker.ML` counts them, in the same order, so that a theorem
+- The steps are counted where `obt_type_checker.ML` counts them, in the same order, so that a theorem
   gives up at the same step. The limit is written with `twice` and `plus` from its binary digits:
   as a numeral it would be 100000 nested `succ`, and checking it would itself take as many steps.
-- A new name differs from the one `obt_checker.ML` makes (the counter differs); names are shown up
+- A new name differs from the one `obt_type_checker.ML` makes (the counter differs); names are shown up
   to `%`, so the verdicts are the same.
 - A function of the extraction that writes a text takes the text `r` that comes after it, and puts its
   own in front: appending to the end would copy the text at every level of a term.

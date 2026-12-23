@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The checker and the compiler of theory files as executables (program/obt/programs/*.obt), against
-obt_checker.ML and obt_extract.ML. The compiler written as a theory file translates its own file."""
+obt_type_checker.ML and obt_extract.ML. The compiler written as a theory file translates its own file."""
 
 import os
 import shutil
@@ -15,7 +15,7 @@ from tools import file_commands as cli  # noqa: E402
 from tools.theory_check import obt_verdicts  # noqa: E402
 
 OBT = os.path.join(REPO_DIR, "program", "obt")
-OWN = os.path.join(OBT, "obt_checker.obt")
+OWN = os.path.join(OBT, "obt_type_checker.obt")
 WRONG = ("Type Nat Formation Nat : type ; Introduction 0 : Nat ; (n : Nat) |- (succ n) : Nat ; End ;\n"
          "Thm a : Nat := b ;\nThm c : Nat := 1 ;\n")
 

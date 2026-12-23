@@ -1,15 +1,15 @@
 (* program/zfct/site/ZFCT_html_generator.ML: the pages and data files of ZFCT, in the layout of
    shared/html/minimal_system_pages.ML (shared with NBGT and BASE). ZFCT has no kernel: every record is
-   read from the theory file program/obt/zfct.obt, after program/obt/obt_checker.ML has accepted it.
+   read from the theory file program/obt/zfct.obt, after program/obt/obt_type_checker.ML has accepted it.
    Run through zfct/site/export_ZFCT.ML: bash tools/export_site.sh --only ZFCT *)
 
 use "shared/libs/000_use_all_libs.ML";
 use "shared/html/html_common.ML";
 use "shared/html/minimal_system_pages.ML";
-use "obt/obt_checker.ML";
+use "obt/obt_type_checker.ML";
 
 local
-  open ObtChecker MinimalSystemPages
+  open ObtTypeChecker MinimalSystemPages
   val source = "program/obt/zfct.obt"
   val blocks =
     let val file = TextIO.openIn "obt/zfct.obt"
@@ -165,7 +165,7 @@ local
   fun theorem_record (name, st) num =
     {kind = "Thm", folder = "theorems", badge = ("badge-theorem", "Theorem"), num = num, name = name,
      fields = [("Statement", formula_cell (shown_term st)),
-               ("Check", "The checker of theory files, " ^ shown "program/obt/obt_checker.ML" ^
+               ("Check", "The checker of theory files, " ^ shown "program/obt/obt_type_checker.ML" ^
                          ", accepted the proof when this page was generated. ZFCT has no kernel."),
                in_file],
      text = shown_term st}

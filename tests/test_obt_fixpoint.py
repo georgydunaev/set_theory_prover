@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The fixpoint of docs/want/SELF_HOSTING_PLAN.md: the program that obt_extract.ML writes from
-program/obt/obt_checker.obt writes, from the same file, the same program. The extractor in that file
+program/obt/obt_type_checker.obt writes, from the same file, the same program. The extractor in that file
 (extract) also gives the text or the error of obt_extract.ML on every .obt file of the repository
 and on texts that it refuses or that are easy to get wrong."""
 
@@ -9,7 +9,7 @@ import sys
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from test_obt_checker_obt import OBT_DIR, REPO_DIR, run
+from test_obt_type_checker_obt import OBT_DIR, REPO_DIR, run
 
 EXTRACT = r"""
 val plain = codeName;
@@ -80,7 +80,7 @@ val _ = print (if mine = "TEXT " ^ code then "FIXPOINT\n" else "NO FIXPOINT\n");
 
     def test_files_and_texts(self):
         files = sorted(os.path.join(d, f) for d in (OBT_DIR, os.path.join(REPO_DIR, "examples", "obt"))
-                       for f in os.listdir(d) if f.endswith(".obt") and f != "obt_checker.obt")
+                       for f in os.listdir(d) if f.endswith(".obt") and f != "obt_type_checker.obt")
         terms = ('[("one", T.Sym ("succ", [([], T.Sym ("0", []))])), ("two", T.Sym ("ones", [])), '
                  '("hidden", T.Sym ("f", [(["x", "x", "y"], T.Var "x")]))]')
         body = "".join('val _ = compare ("file", %s, file "%s");\n' % (terms, f) for f in files)

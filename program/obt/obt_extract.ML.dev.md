@@ -24,7 +24,7 @@ reads a line; the theory file needs no input and output. `examples/obt/hello.obt
   from number `i` on. A rule that does not apply calls it with the next number. [WHY] A list of the
   rules as functions would be made anew at every call. A function for each rule, or a local function
   for the rules after it, is not recursive: Poly/ML copies it into every place that calls it, the code
-  grows exponentially with the number of rules, and compiling `obt_checker.obt` ran out of memory.
+  grows exponentially with the number of rules, and compiling `obt_type_checker.obt` ran out of memory.
 - An abbreviation, a theorem and a schema are functions of their parameters; their body is the value.
 - A left side is a pattern: a premise binds the argument; a symbol tests the form of the argument,
   after computing it; an argument `(x1. ... xk. (m x1 ... xk))` binds `m` to a function of k
@@ -35,15 +35,15 @@ reads a line; the theory file needs no input and output. `examples/obt/hello.obt
   value (`Given` in `ObtExtract.usesOf`) is written with `once` and not `delay` where the function is
   called: it is computed by a tail call, which does not keep its value. [WHY] A program in passing style
   computes all that follows inside such an argument; keeping the value needs a frame for every one of
-  them until the end, and checking `obt_checker.obt` with its own program ran out of memory. Every other
+  them until the end, and checking `obt_type_checker.obt` with its own program ran out of memory. Every other
   argument may be shared, so its value is kept: computing it again at every use can take exponentially
   many steps. An argument with `once` is computed again only where a call to which no rule applies stays
   as a value and is taken apart several times.
 - `programOf` takes the definitions that the entry reaches through the symbols of both sides of the
   rules and of the bodies, so that a function is recognized (below) as in the whole file. A definition that
   is not needed is not looked at: a left side that is no pattern is refused only where it is needed. A name
-  with two definitions is always refused. The extractor of `obt_checker.obt` writes whole files only.
-- An argument `(x. y. (k x y))` that only repeats the premise `k` is `k` itself, no new function (`ObtChecker.direct`;
+  with two definitions is always refused. The extractor of `obt_type_checker.obt` writes whole files only.
+- An argument `(x. y. (k x y))` that only repeats the premise `k` is `k` itself, no new function (`ObtTypeChecker.direct`;
   the reader refuses a name bound twice). [WHY] A program in passing style hands `k` on so at every step.
 - `(fn ...)` and application are symbols like any other: the computation rule of Pi makes the
   application of a `fn` compute.
@@ -89,7 +89,7 @@ reads a line; the theory file needs no input and output. `examples/obt/hello.obt
   rules. A rule that looks at the form of a byte or a string gets it by `ObtRuntime.apart`, a string
   one byte at a time.
 - `ord8` (the code of a byte), `chr8` (the byte of a code below 256) and `eqString` (equality of
-  strings) are recognized by their rules as well, in the form they have in `obt_checker.obt` (there
+  strings) are recognized by their rules as well, in the form they have in `obt_type_checker.obt` (there
   `eqString` is `eqName`). Their rules use other functions, so the patterns are a list: `'plus` in a
   pattern is a symbol recognized as `plus` by a pattern before it. `andb`, `ite`, `bitValue`,
   `shiftIn`, `bitOf`, `below` and `eqBytes` are recognized only for that and compute by their rules.

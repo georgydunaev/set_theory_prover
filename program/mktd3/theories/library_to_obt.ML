@@ -1,6 +1,6 @@
 (**
   set_theory_prover/program/mktd3/theories/library_to_obt.ML
-  Writes the MKTD3 library as one theory file, which obt_checker.ML then checks without the MKTD3 kernel:
+  Writes the MKTD3 library as one theory file, which obt_type_checker.ML then checks without the MKTD3 kernel:
   the records of VerifiedTheorems.allTheorems (translate), or the .mktd3 files of the term layer, checked
   by the kernel first (translateNbg). Run by tools/mktd3_library_to_obt.py.
   translateNbg writes the abbreviations of the term layer as abbreviations of the theory file, in their
@@ -10,7 +10,7 @@
   ex_intro) are expanded.
 
   [WHY] Not trusted, as mktd3_to_obt.ML, whose declarations it uses: a mistake here gives a theorem that
-  obt_checker.ML rejects, or one whose statement is there to read. What cannot be written is returned by name.
+  obt_type_checker.ML rejects, or one whose statement is there to read. What cannot be written is returned by name.
 **)
 
 structure LibraryToObt =

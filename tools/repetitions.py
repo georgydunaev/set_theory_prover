@@ -45,7 +45,7 @@ NBG_MODULES = [
 SOURCES_MODULES = ["shared/libs/repetitions.ML",
                    "mktd3/theories/nbg_repetitions.ML", "mktd3/theories/fact_sources.ML"]
 MKTD1_MODULES = ["shared/libs/repetitions.ML", "mktd1/site/mktd1_proof_repetitions.ML"]
-OBT_MODULES = ["obt/obt_checker.ML", "shared/libs/repetitions.ML", "obt/obt_repetitions.ML"]
+OBT_MODULES = ["obt/obt_type_checker.ML", "shared/libs/repetitions.ML", "obt/obt_repetitions.ML"]
 THEORIES_OBT = os.path.join(REPO, "build", "MKTD3_THEORIES.obt")
 
 

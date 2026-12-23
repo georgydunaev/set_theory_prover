@@ -1,4 +1,4 @@
-# obt_checker.ML: theory files (.obt)
+# obt_type_checker.ML: theory files (.obt)
 
 A theory file defines its types by their rules and proves theorems from them. `types.obt` is an example.
 Check a file: `./obelisk compile FILE.obt`. Show it with colours: `./obelisk view FILE.obt`
@@ -102,7 +102,7 @@ A section of a `Type` block may be missing, empty or repeated, except Formation,
   They are never computed completely: for the class R of the sets that are not in themselves, the formula
   `R in R` contains itself (`tests/test_obt.py`, `TestLazyComparison`).
 - `infer` remembers its last answers, types and errors, with the context and the term they belong to, so the rules of one
-  symbol do not infer the same argument again (`test_steps` in `tests/test_obt_checker_verdicts.py`). An answer holds
+  symbol do not infer the same argument again (`test_steps` in `tests/test_obt_type_checker_verdicts.py`). An answer holds
   for one theory: `attempt` empties the memory, and so does an abbreviation between its typing rule and its equation.
   Whatever else changes the theory inside an `attempt`, or calls `infer` outside of one, must empty it too.
 - An equation is matched against a term without computing that term at its root; otherwise a failed match

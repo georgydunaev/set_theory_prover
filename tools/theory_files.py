@@ -15,7 +15,7 @@ import re
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STORE = os.path.join(REPO, "build", "obt_verdicts")
-CHECKER = [os.path.join(REPO, "program", "obt", name) for name in ("obt_checker.ML", "obt_files.ML")]
+CHECKER = [os.path.join(REPO, "program", "obt", name) for name in ("obt_type_checker.ML", "obt_files.ML")]
 USE = re.compile(r'\s*use\s+"([^"\n]+\.obt)"\s*;\s*(#.*)?$')
 
 

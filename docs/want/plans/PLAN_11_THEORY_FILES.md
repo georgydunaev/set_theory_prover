@@ -35,7 +35,7 @@ kept (decision `mktd3/nbg-and-obt`): `.mktd3` is checked against a kernel, and `
 from it.
 
 A `.obt` file is independent of every kernel. It declares its types by their rules, and its theorems are
-checked by these rules (`program/obt/obt_checker.ML`, example `program/obt/types.obt`). `./obelisk obt` writes a `.mktd3` file in
+checked by these rules (`program/obt/obt_type_checker.ML`, example `program/obt/types.obt`). `./obelisk obt` writes a `.mktd3` file in
 this form, with the rules from `program/mktd3/theories/mktd3_types.obt` that it uses. The MKTD3 export of
 step 2 is still the concrete syntax of `DependentSyntax.Term`, without declarations of types.
 `tools/mktd3_library_to_obt.py` writes the library records, and with `--nbg` the proofs of `program/mktd3/nbg/`,
@@ -85,11 +85,11 @@ as `.obt` files and reports what their own rules prove.
 ## Steps (each one block, one commit)
 
 Steps 1 to 4 are done (#8419 to #8422): the MKTD3 library is written in `.mktd3` files, checked by the
-kernel and turned into `.obt` files. The grammar of `.obt` is in `program/obt/obt_checker.ML.dev.md`, the
+kernel and turned into `.obt` files. The grammar of `.obt` is in `program/obt/obt_type_checker.ML.dev.md`, the
 term layer of `.mktd3` in `program/mktd3/theories/kernel_term_reader.ML.dev.md`.
 
 4a. **One printer of pages.** The MKTD3 pages are printed from the generated `.obt` files by
-   `program/obt/site/` after `obt_checker` (stage 2); a `.obt` file from stage 1 says which system
+   `program/obt/site/` after `obt_type_checker` (stage 2); a `.obt` file from stage 1 says which system
    checked each entry and which axioms its proof uses; `MKTD3_html_generator.ML` goes.
 5. **NBG libraries, MKTD3.** Export the `ProofExpressions`-AST libraries (`program/mktd3/nbg/nbg_*.ML`)
    through `ProofExpressionToKernel` into theory files, or ticket what does not translate. Deleting the SML

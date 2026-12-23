@@ -25,8 +25,8 @@ UNLISTED = ("program/mktd1/library/",)
 
 # [WHY] One place for the role of every top-level program file; the table is generated.
 ROLES = {
-    # theory files (program/obt/obt_checker.ML.dev.md)
-    "obt/obt_checker.ML": ("tool", "checks a theory file (.obt) by the rules the file declares; loads nothing"),
+    # theory files (program/obt/obt_type_checker.ML.dev.md)
+    "obt/obt_type_checker.ML": ("tool", "checks a theory file (.obt) by the rules the file declares; loads nothing"),
     "obt/obt_files.ML": ("tool", "checks a theory file after the rules, definitions and statements of the files it uses"),
     "obt/obt_warnings.ML": ("tool", "warns about computation rules of an accepted theory file: a missing case, two rules that may disagree"),
     # NBGT (program/nbgt/nbgt_kernel.ML.dev.md)

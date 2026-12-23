@@ -9,13 +9,13 @@ programs are theory files (.obt). Tickets: GitLab project 3, label `self-hosting
    (`examples/obt/programs.obt`). Done: `program/obt/obt_extract.ML` writes a checked file as
    an SML program (`obt_extract.ML.dev.md`).
 2. The data of the checker in a theory file: names as strings, terms, rules, blocks.
-   Done: `program/obt/obt_checker.obt` with `occurs`, `same` and `subst`
-   (`obt_checker.obt.dev.md`).
+   Done: `program/obt/obt_type_checker.obt` with `occurs`, `same` and `subst`
+   (`obt_type_checker.obt.dev.md`).
 3. The checker of theory files written in a theory file, in the order of
-   `program/obt/obt_checker.ML`. Done: `program/obt/obt_checker.obt` (`obt_checker.obt.dev.md`).
+   `program/obt/obt_type_checker.ML`. Done: `program/obt/obt_type_checker.obt` (`obt_type_checker.obt.dev.md`).
 4. Stage 1: the extracted program checks theory files and gives the same verdicts as
-   `obt_checker.ML` on every `.obt` file of the repository. Stage 2: it checks its own file.
-   Done: `tests/test_obt_checker_verdicts.py`. Fixpoint: the program extracted by the stage-1
+   `obt_type_checker.ML` on every `.obt` file of the repository. Stage 2: it checks its own file.
+   Done: `tests/test_obt_type_checker_verdicts.py`. Fixpoint: the program extracted by the stage-1
    program from its own file is the same text. Done: the extractor is in the same theory file
    (`extract`), and `tests/test_obt_fixpoint.py` compares the texts. The runtime
    (`obt_runtime.ML`) and the SML compiler stay outside.

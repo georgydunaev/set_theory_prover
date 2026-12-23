@@ -3,10 +3,10 @@
   Writes a .mktd3 file as a theory file (.obt): ./obelisk obt FILE.mktd3 -o FILE.obt
 
   .mktd3 text -> ProofExpressionReader -> ProofExpressionToKernel, which gives kernel terms that the MKTD3 kernel has
-  checked -> this file, which writes them in the notation of program/obt/obt_checker.ML, after the rules
-  of the types and constants they use. obt_checker.ML then checks the result without the MKTD3 kernel.
+  checked -> this file, which writes them in the notation of program/obt/obt_type_checker.ML, after the rules
+  of the types and constants they use. obt_type_checker.ML then checks the result without the MKTD3 kernel.
 
-  [WHY] Not trusted: a mistake here gives a file that obt_checker.ML rejects, or a theorem whose
+  [WHY] Not trusted: a mistake here gives a file that obt_type_checker.ML rejects, or a theorem whose
   statement is there to read. Needs term_to_obt.ML, which writes the terms.
 **)
 

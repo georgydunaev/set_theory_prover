@@ -5,7 +5,7 @@
 use "shared/libs/000_use_all_libs.ML";
 use "shared/html/html_common.ML";
 use "shared/html/minimal_system_pages.ML";
-use "obt/obt_checker.ML";
+use "obt/obt_type_checker.ML";
 use "obt/site/type_theory_pages.ML";
 
 local

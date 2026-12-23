@@ -8,7 +8,7 @@
                                                     # the site export writes generated/MKTD3.obt so (tools/export_site.sh)
 
 The .obt files are untracked; the reports are docs/generated/MKTD3_LIBRARY_OBT.txt and MKTD3_NBG_LIBRARIES_OBT.txt.
-A report lists the theorems that program/obt/obt_checker.ML proves from program/mktd3/theories/mktd3_types.obt,
+A report lists the theorems that program/obt/obt_type_checker.ML proves from program/mktd3/theories/mktd3_types.obt,
 and every other one with the reason. A theorem that the checker rejects is a question, not yet an error of
 the library: the translation and the checker are incomplete.
 It takes minutes; run it detached. The checker never opens a cited theorem; it uses the statement only.
@@ -106,7 +106,7 @@ def main():
     with open(report, "w", encoding="utf-8") as f:
         f.write("\n".join(
             ["GENERATED FILE - DO NOT EDIT BY HAND. Generator: tools/mktd3_library_to_obt.py",
-             f"{title}, checked without the MKTD3 kernel by program/obt/obt_checker.ML from the rules in",
+             f"{title}, checked without the MKTD3 kernel by program/obt/obt_type_checker.ML from the rules in",
              "program/mktd3/theories/mktd3_types.obt and the definitions of the library, and from what it assumes:", ""]
             + names("Axioms", axioms)
             + (names("Theorems of the library, assumed here and proved in program/mktd3/theories/", cited) if cited else [])

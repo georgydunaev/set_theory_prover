@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Theory files (.obt): the checker program/obt/obt_checker.ML and the viewer tools/view_obt.py."""
+"""Theory files (.obt): the checker program/obt/obt_type_checker.ML and the viewer tools/view_obt.py."""
 
 import html
 import json

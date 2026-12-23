@@ -1,5 +1,5 @@
 (**
-  set_theory_prover/program/obt/obt_checker.ML
+  set_theory_prover/program/obt/obt_type_checker.ML
   Reads and checks theory files (.obt). It knows no type: a file declares its types and their rules,
   and the checker applies these rules to the theorems of the file.
 
@@ -7,10 +7,10 @@
   loads nothing. The rules of a file are assumptions: the checker sees that they are well formed, not
   that they are consistent. A theorem is proved from the rules above it.
   [WHY] Simplicity before speed: nothing is remembered between comparisons.
-  Language and method: obt_checker.ML.dev.md.
+  Language and method: obt_type_checker.ML.dev.md.
 **)
 
-structure ObtChecker =
+structure ObtTypeChecker =
 struct
   exception ObtError of string
 
