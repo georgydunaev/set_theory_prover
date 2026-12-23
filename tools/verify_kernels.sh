@@ -512,7 +512,6 @@ SML
   # OBELISK_ALL_CONGRUENCE=1: the library builds congruence lemmas only on demand; the gate
   # also derives the congruence of every plain definition (mktd1/library/def_generators_apply.ML).
   if (cd "${PROG}" && OBELISK_ALL_CONGRUENCE=1 timeout 900 poly -q --maxheap 3300 --use "${TMP}/full.ML" </dev/null > "${TMP}/all.log" 2>&1) \
-     && grep -q "^structure NewChecker" "${TMP}/all.log" \
      && grep -q "definitional congruence theorems generated and verified" "${TMP}/all.log" \
      && all_passed slice_t "${TMP}/all.log" \
      && grep -q "^guarded_definitions example: passed" "${TMP}/all.log" \

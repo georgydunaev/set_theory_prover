@@ -1,19 +1,9 @@
-# Local Development Context for `program/mktd1/main/newchecker.ML`
+# 06_definitions.ML: the store of definitions
 
-> **Parent Ruleset**: Read `/botworkspace/AGENTS.md` and `PROJECT.dev.md` first.
-
-## Kernel Soundness & Structural Rationale
 - **`[WHY:OPAQUE_KERNEL_DEFINITIONS]`**:
   - `KernelDefinitions :> KERNEL_DEFINITIONS` validates that definitions have no unbound RHS variables, no direct self-reference, and exact parameter matching before emitting `PKernelDef_prf`. Avoid bypassing this store with raw axiom injections for definitions (`[SEE: FACTBOOK.md#fact-10]`).
-- **`[WHY:NO_PARTIAL_STUBS]`**:
-  - Every `YThm` entry in `MKTD1-system` must be verified by `Thm.checkPipeline` and `Thm.slow_check`. Avoid partial stubs or unverified shortcuts.
 
-## LCF seal and axiom base (GitLab #8080, 2026-11-24)
-- `mktd1/kernel/07_theorems.ML`: `structure ThmWithPrf :> THM_KERNEL`. `Thm` is abstract; a tuple
-  `(stmt, prf)` no longer type-checks as `Thm`. New rules must be added to `signature THM_KERNEL`
-  (defined just above the structure), never by making `Thm` transparent again.
-
-## Definition identity and provenance (2026-11-29)
+## Definition identity and origin
 
 - Predicate-head identity includes `TpEq` independently of its parameter names. Equality's
   existing definition must not be replaced by a second definition with renamed parameters.
@@ -43,9 +33,3 @@ An unrelated sethood fact or a disjunction is insufficient. The only exception
 is the exact predefined `def_omega` statement, checked by name, head, arity,
 binders and body; this is not an exception for arbitrary user code with that name.
 Reject before adding the certificate to the registry. Slice u covers this boundary.
-
-Kernel equality (`05_rules.ML`) uses structural comparison, never the generated
-syntax modules' mutable `eq_ref` hooks. In particular, MP, Cut, OrL and quantifier
-checks must not accept different formulas after a caller changes such a hook.
-Slice v mutates both formula and quoted-formula comparators and checks proof
-construction and replay, plus valid proofs under an always-false hook.

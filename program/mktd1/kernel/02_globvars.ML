@@ -1,6 +1,5 @@
 (**
   program/mktd1/kernel/02_globvars.ML
-  Component lines 2531..3226 of newchecker architecture.
 **)
 
 structure GlobVar =

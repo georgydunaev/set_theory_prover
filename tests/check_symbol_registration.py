@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def main():
     source = (ROOT / "program/mktd1/site/MKTD1_html_generator.ML").read_text()
-    source = source.replace('use "mktd1/main/newchecker.ML";', 'use "mktd1/main/newchecker.ML";\nuse "../tests/sml_slices/symbol_reference_fixture.ML";', 1)
+    source = source.replace('use "mktd1/main/all.ML";', 'use "mktd1/main/all.ML";\nuse "../tests/sml_slices/symbol_reference_fixture.ML";', 1)
     with tempfile.TemporaryDirectory() as tmp:
         # [WHY] The pages of a system are published beside generated/, at the site root (tools/publish_pages.py).
         generated = Path(tmp) / "generated"

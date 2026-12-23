@@ -120,7 +120,7 @@ An experiment that only reports, outside every gate: `tests/experiments/monad_la
 | `nbgt/`, `base/` | NBGT and BASE: kernel, theorems, `site/` |
 | `mktd1/kernel/` | MKTD1 trusted base: `00_preamble.ML` to `07_theorems.ML` and the syntax files they load (`typetheory.ML`, `codec.ML`, ...) |
 | `mktd1/tactics/`, `mktd1/library/` | MKTD1 tactics; MKTD1 definitions, theorems, index entries (`foundations.ML` is the load chain) |
-| `mktd1/main/`, `mktd1/site/` | MKTD1 loaders (`newchecker.ML`, `all.ML`, entries, main) and page generators |
+| `mktd1/main/`, `mktd1/site/` | the MKTD1 loader (`all.ML`), entries, main and page generators |
 | `mktd3/kernel/`, `mktd3/library/` | MKTD3 trusted base (`dependent_*`); the reader of its records (`verified_theorems.ML`; constants and postulates in `library_base.ML`) |
 | `mktd3/theories/` | the MKTD3 library (`*.mktd3`), its readers and the writers of theory files |
 | `obt/` | the type checker of theory files, and the theory files without a kernel |
@@ -164,7 +164,7 @@ An experiment that only reports, outside every gate: `tests/experiments/monad_la
   (roles in its `ROLES` table; `--check` fails if a file has no role or nothing loads it).
   Experiments (kept, not part of the kernels or the site) live in `program/experiments/`; paths
   stay relative to `program/` (`use "experiments/lcf.ML"`).
-- Sidecars: `program/mktd1/main/newchecker.ML.dev.md`, `program/mktd3/kernel/dependent_typechecker.ML.dev.md`,
+- Sidecars: `program/mktd1/kernel/06_definitions.ML.dev.md`, `program/mktd3/kernel/dependent_typechecker.ML.dev.md`,
   `program/mktd1/kernel/typetheory.ML.dev.md`, `program/mktd3/surface/proof_expressions.ML.dev.md`,
   `program/mktd1/library/universe_definitions.ML.dev.md`.
 

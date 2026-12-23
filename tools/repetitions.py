@@ -97,7 +97,7 @@ def mktd1():
     if state.startswith("current: "):
         load = ["--eval", f"val () = PolyML.SaveState.loadState {sml_string(state.split(': ', 1)[1])};"]
     else:
-        load = ["--eval", 'val () = (use "shared/html/html_common.ML"; use "mktd1/main/newchecker.ML");']
+        load = ["--eval", 'val () = (use "shared/html/html_common.ML"; use "mktd1/main/all.ML");']
     uses = " ".join(f"PolyML.use {sml_string(m)};" for m in MKTD1_MODULES)
     proc = subprocess.run(
         [polyml.find_poly_binary(), "-q", "--maxheap", "3300"] + load +

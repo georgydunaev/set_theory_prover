@@ -1,18 +1,17 @@
 (**
   program/mktd1/kernel/00_preamble.ML
-  Component lines 1..162 of newchecker architecture.
 **)
 
 (** Commands:
 
 1) Minimalistic:
-rlwrap poly --use mktd1/main/newchecker.ML
+rlwrap poly --use mktd1/main/all.ML
 
 2) With slow coloring:
-rlwrap poly --use mktd1/main/newchecker.ML 2>&1 | ccze -A
+rlwrap poly --use mktd1/main/all.ML 2>&1 | ccze -A
 
 3) With fast coloring:
-rlwrap poly --use mktd1/main/newchecker.ML 2>&1 | grep --color=always -E "error|0|1|2|3|4|5|6|7|8|9$"
+rlwrap poly --use mktd1/main/all.ML 2>&1 | grep --color=always -E "error|0|1|2|3|4|5|6|7|8|9$"
 
 **)
 (** sed -i 's/[[:space:]]\+$//' *.ML **)

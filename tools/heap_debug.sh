@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # set_theory_prover/tools/heap_debug.sh -- debug the site generators from a saved Poly/ML heap.
 #
-#   bash tools/heap_debug.sh save            # load html_common.ML + mktd1/main/newchecker.ML once (under 1 min on a free machine),
+#   bash tools/heap_debug.sh save            # load html_common.ML + mktd1/main/all.ML once (under 1 min on a free machine),
 #                                            # save build/heap/mktd1.<fingerprint>.state
 #   bash tools/heap_debug.sh gen [FILE.ML..] # load the saved state, then use FILE.ML... (default:
 #                                            # MKTD1_html_generator.ML), skipping
-#                                            # `use "mktd1/main/newchecker.ML"`; output in build/heap/gen/
+#                                            # `use "mktd1/main/all.ML"`; output in build/heap/gen/
 #   bash tools/heap_debug.sh status          # is the saved state current?
 #
 # `gen` never writes generated/ (output goes to
@@ -16,9 +16,9 @@
 # loads everything from source.
 #
 # [WHY] The fingerprint covers every .ML file under program/ except the generator files that are
-# loaded after mktd1/main/newchecker.ML (GENERATORS below), the entry order files program/mktd1/library/*.txt,
+# loaded after mktd1/main/all.ML (GENERATORS below), the entry order files program/mktd1/library/*.txt,
 # the .mktd1 files, and
-# the environment variables that change the load: mktd1/main/newchecker.ML loads the kernel and library with
+# the environment variables that change the load: mktd1/main/all.ML loads the kernel and library with
 # PolyML.use, so the exact file list is not observable; any change outside the generators makes
 # the state stale, and `gen` refuses a stale state.
 set -euo pipefail
@@ -68,7 +68,7 @@ case "${1:-}" in
     rm -f "${H}"/mktd1.*.state "${H}"/mktd1.*.reads
     # the files that the load opens, for tools/render_inputs.py
     (cd "${P}" && OBELISK_READS="${f}.reads" poly -q --maxheap 3300 </dev/null --use site/record_reads.ML --eval '
-      (use "shared/html/html_common.ML"; use "mktd1/main/newchecker.ML";
+      (use "shared/html/html_common.ML"; use "mktd1/main/all.ML";
        PolyML.SaveState.saveState "'"${f}.tmp"'"; OS.Process.exit OS.Process.success)
       handle e => (print ("heap_debug save failed: " ^ exnMessage e ^ "\n");
                    OS.Process.exit OS.Process.failure)')
@@ -84,11 +84,11 @@ case "${1:-}" in
     mkdir -p "${OBELISK_GEN_DIR}"
     uses=""
     for x in "$@"; do uses="${uses} use \"${x}\";"; done
-    # [WHY] The shadowing `use` makes the generators' own `use "mktd1/main/newchecker.ML"` a no-op; the
+    # [WHY] The shadowing `use` makes the generators' own `use "mktd1/main/all.ML"` a no-op; the
     # kernel and library come from the saved state.
     (cd "${P}" && poly -q --maxheap 3300 </dev/null --eval '
       val () = PolyML.SaveState.loadState "'"${f}"'";' --eval '
-      fun use f = if f = "mktd1/main/newchecker.ML" then () else PolyML.use f;' --eval '
+      fun use f = if f = "mktd1/main/all.ML" then () else PolyML.use f;' --eval '
       val () = ('"${uses}"' OS.Process.exit OS.Process.success)
         handle e => (print ("heap_debug gen failed: " ^ exnMessage e ^ "\n");
                      OS.Process.exit OS.Process.failure);')

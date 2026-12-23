@@ -1,6 +1,5 @@
 (**
   program/mktd1/main/11_meta_and_main.ML
-  Component lines 13967..14033 of newchecker architecture.
 **)
 
 

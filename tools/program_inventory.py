@@ -53,7 +53,7 @@ ROLES = {
     "mktd3/kernel/dependent_definitions.ML": ("kernel", "MKTD3 kernel: the registered definitions and their unfolding"),
     "mktd3/kernel/dependent_eval.ML": ("kernel", "MKTD3 kernel: definitional equality"),
     "mktd3/kernel/dependent_typechecker.ML": ("kernel", "MKTD3 kernel: the type checker"),
-    "mktd1/main/newchecker.ML": ("kernel", "loads the MKTD1 kernel (mktd1/kernel/) and library (mktd1/library/)"),
+    "mktd1/main/all.ML": ("kernel", "loads the MKTD1 kernel (mktd1/kernel/) and library (mktd1/library/)"),
     # libraries: statements and proofs, checked when loaded
     "mktd3/library/library_base.ML": ("library", "types of the kernel symbols, proof combinators and proof search"),
     "mktd3/library/verified_theorems.ML": ("library", "reads the MKTD3 records from mktd3/theories/library.mktd3"),

@@ -1,6 +1,5 @@
 (**
   program/mktd1/kernel/05_rules.ML
-  Component lines 8344..9649 of newchecker architecture.
 **)
 
 (**** AXIOMS & BASIC DEFINITIONS ****)

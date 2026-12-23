@@ -1,6 +1,5 @@
 (**
   program/mktd1/kernel/07_theorems.ML
-  Component lines 10277..11226 of newchecker architecture.
 **)
 
 (* ":>" is needed here to avoid the fatal direct access to the type "Thm" *)

@@ -3,7 +3,7 @@
 tests/test_verified_theorems.py — Automated Verification of Theorem Records as Programs.
 
 Foundational Invariants:
-  - Ground truth: program/mktd1/library/foundations.ML & program/mktd1/main/newchecker.ML
+  - Ground truth: program/mktd1/library/foundations.ML & program/mktd1/main/all.ML
   - Every theorem must have a program (proof term) that type-checks.
   - "It is not okay, to say that something is verified, unless you have a program with such type."
   - Independent bidirectional dependent type checker mechanically checks the 42

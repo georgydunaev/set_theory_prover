@@ -1,6 +1,5 @@
 (**
   program/mktd1/kernel/01_core_ast.ML
-  Component lines 163..2530 of newchecker architecture.
 **)
 
 (*** TO PDF PART BEGIN ***)

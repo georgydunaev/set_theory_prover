@@ -189,7 +189,7 @@ fun main_DEMO() = (
   (* explicit forward proof *)
   let
     open GlobVar;
-    val inFile = "mktd1/kernel/01_core_ast.ML"; (* [WHY] experiments/demo_newchecker.ML archived (#8187) *)
+    val inFile = "mktd1/kernel/01_core_ast.ML";
     val _ = copyContentBetweenMarkers inFile;
 
     val show_types_saved = !show_types;
@@ -249,17 +249,3 @@ nice property: (c(A) in A) --> (c(A) defined)
 thm: (A non-empty) --> (c(A) defined)
 
 **)
-
-
-
-structure NewChecker = struct
-  fun main() = (
-
-    main_DEMO ();
-    ()
-  );
-end;
-(**)
-(**)
-
-

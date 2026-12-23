@@ -5,12 +5,12 @@
 **)
 
 fun make_html_head (page_title: string, rel_root: string) =
-htCommentOpen ^ " AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.\n     Source files: set_theory_prover/program/mktd1/main/newchecker.ML,\n                   set_theory_prover/program/mktd1/kernel/typetheory.ML,\n                   set_theory_prover/program/mktd1/library/foundations.ML,\n                   set_theory_prover/program/mktd1/library/entries.ML\n     Generator:    set_theory_prover/program/mktd1/site/MKTD1_html_generator.ML\n     Regenerate:   cd /botworkspace/set_theory_prover && bash tools/export_site.sh --only MKTD1\n" ^ htCommentClose ^ "\n" ^ htDoctype ^ "\n" ^ htHtmlOpenA [htAttr "lang" "en"] ^ "\n" ^ htHead ("\n  " ^ htMetaA [htAttr "charset" "UTF-8"] ^ "\n  " ^ htMetaA [htAttr "name" "viewport", htAttr "content" "width=device-width, initial-scale=1.0"] ^ "\n  " ^ htTitle page_title ^ "\n  " ^ htScript ("\n    window.MathJax = {\n      tex: {\n        inlineMath: [['\\\\(', '\\\\)']],\n        displayMath: [['\\\\[', '\\\\]']],\n        packages: {'[+]': ['ams', 'color', 'noerrors', 'noundefined']}\n      },\n      startup: { typeset: true }\n    };\n  ") ^ "\n  " ^ htScriptA [htAttr "id" "MathJax-script", htFlag "async", htAttr "src" "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"] "" ^ "\n  " ^ pages_css_link rel_root ^ "\n  " ^ formula_display_assets rel_root ^ "\n  " ^ htScriptA [htAttr "src" (rel_root ^ "../js/proof_tree_collapse.js"), htFlag "defer"] "" ^ "\n") ^ "\n" ^ htBodyOpenA [htAttr "class" "mode-unicode hide-ansii"] ^ "\n";
+htCommentOpen ^ " AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.\n     Source files: set_theory_prover/program/mktd1/main/all.ML,\n                   set_theory_prover/program/mktd1/kernel/typetheory.ML,\n                   set_theory_prover/program/mktd1/library/foundations.ML,\n                   set_theory_prover/program/mktd1/library/entries.ML\n     Generator:    set_theory_prover/program/mktd1/site/MKTD1_html_generator.ML\n     Regenerate:   cd /botworkspace/set_theory_prover && bash tools/export_site.sh --only MKTD1\n" ^ htCommentClose ^ "\n" ^ htDoctype ^ "\n" ^ htHtmlOpenA [htAttr "lang" "en"] ^ "\n" ^ htHead ("\n  " ^ htMetaA [htAttr "charset" "UTF-8"] ^ "\n  " ^ htMetaA [htAttr "name" "viewport", htAttr "content" "width=device-width, initial-scale=1.0"] ^ "\n  " ^ htTitle page_title ^ "\n  " ^ htScript ("\n    window.MathJax = {\n      tex: {\n        inlineMath: [['\\\\(', '\\\\)']],\n        displayMath: [['\\\\[', '\\\\]']],\n        packages: {'[+]': ['ams', 'color', 'noerrors', 'noundefined']}\n      },\n      startup: { typeset: true }\n    };\n  ") ^ "\n  " ^ htScriptA [htAttr "id" "MathJax-script", htFlag "async", htAttr "src" "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"] "" ^ "\n  " ^ pages_css_link rel_root ^ "\n  " ^ formula_display_assets rel_root ^ "\n  " ^ htScriptA [htAttr "src" (rel_root ^ "../js/proof_tree_collapse.js"), htFlag "defer"] "" ^ "\n") ^ "\n" ^ htBodyOpenA [htAttr "class" "mode-unicode hide-ansii"] ^ "\n";
 
 (* [WHY] what produced this page; shown at the top (html_common.ML, page_provenance_html) *)
 fun provenance_html (rel_root: string) =
   page_provenance_html {generator = "set_theory_prover/program/mktd1/site/MKTD1_html_generator.ML",
-                        sources_html = htCode "mktd1/main/newchecker.ML" ^ " and " ^ htCode "mktd1/library/entries.ML",
+                        sources_html = htCode "mktd1/main/all.ML" ^ " and " ^ htCode "mktd1/library/entries.ML",
                         rel_root = rel_root, changelog = true};
 
 fun make_header_content (page_title: string, subtitle_html: string, rel_root: string, show_toc: bool) =
@@ -22,7 +22,7 @@ fun make_html_header (page_title: string, subtitle_html: string, rel_root: strin
   make_html_head (page_title, rel_root) ^ make_header_content (page_title, subtitle_html, rel_root, show_toc) ^ "  " ^ htMainOpen ^ "\n";
 
 (* [WHY] one title and subtitle for every edition of the list of entries (they were typed out
-   four times, and still named the former single file mktd1/main/newchecker.ML) *)
+   four times) *)
 val entries_title_html = ("Obelisk &mdash; All Entries of " ^ nameMKTD1);
 val entries_title_plain = ("Obelisk " ^ g_em_dash ^ (" All Entries of " ^ nameMKTD1));
 val entries_subtitle_html =
@@ -140,7 +140,7 @@ fun render_markdown_index (doc_title: string, doc_subtitle: string, entries) =
           end
       end
   in
-    htCommentOpen ^ " AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.\n     Source files: set_theory_prover/program/mktd1/main/newchecker.ML,\n                   set_theory_prover/program/mktd1/kernel/typetheory.ML,\n                   set_theory_prover/program/mktd1/library/foundations.ML,\n                   set_theory_prover/program/mktd1/library/entries.ML\n     Generator:    set_theory_prover/program/mktd1/site/MKTD1_html_generator.ML\n     Regenerate:   cd /botworkspace/set_theory_prover && bash tools/export_site.sh --only MKTD1\n" ^ htCommentClose ^ "\n\n# " ^ doc_title ^ "\n\n" ^ doc_subtitle ^ ("\n\n- **Machine-Readable JSON Database:** [theory_db.json](theory_db.json)\n- **" ^ nameMKTD3 ^ "-system Formulas-as-Types Markdown:** [" ^ mktd3_library_stem ^ ".md](" ^ mktd3_library_stem ^ ".md)\n- **" ^ nameMKTD3 ^ "-system JSON Database:** [" ^ mktd3_library_stem ^ ".json](" ^ mktd3_library_stem ^ ".json)\n- **Plain-Text Specification:** [") ^ entries_stem ^ ".txt](" ^ entries_stem ^ ".txt)\n\n" ^ render_sec_md ("sec-1", "1.", sec1_range_plain) ^ render_sec_md ("sec-2", "2.", sec2_range_plain) ^ render_sec_md ("sec-3", "3.", sec3_range_plain) ^ render_sec_md ("sec-4", "4.", sec4_range_plain) ^ render_sec_md ("sec-5", "5.", sec5_range_plain)
+    htCommentOpen ^ " AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.\n     Source files: set_theory_prover/program/mktd1/main/all.ML,\n                   set_theory_prover/program/mktd1/kernel/typetheory.ML,\n                   set_theory_prover/program/mktd1/library/foundations.ML,\n                   set_theory_prover/program/mktd1/library/entries.ML\n     Generator:    set_theory_prover/program/mktd1/site/MKTD1_html_generator.ML\n     Regenerate:   cd /botworkspace/set_theory_prover && bash tools/export_site.sh --only MKTD1\n" ^ htCommentClose ^ "\n\n# " ^ doc_title ^ "\n\n" ^ doc_subtitle ^ ("\n\n- **Machine-Readable JSON Database:** [theory_db.json](theory_db.json)\n- **" ^ nameMKTD3 ^ "-system Formulas-as-Types Markdown:** [" ^ mktd3_library_stem ^ ".md](" ^ mktd3_library_stem ^ ".md)\n- **" ^ nameMKTD3 ^ "-system JSON Database:** [" ^ mktd3_library_stem ^ ".json](" ^ mktd3_library_stem ^ ".json)\n- **Plain-Text Specification:** [") ^ entries_stem ^ ".txt](" ^ entries_stem ^ ".txt)\n\n" ^ render_sec_md ("sec-1", "1.", sec1_range_plain) ^ render_sec_md ("sec-2", "2.", sec2_range_plain) ^ render_sec_md ("sec-3", "3.", sec3_range_plain) ^ render_sec_md ("sec-4", "4.", sec4_range_plain) ^ render_sec_md ("sec-5", "5.", sec5_range_plain)
   end;
 
 fun entry_to_json (((num, title, status, formula, side_cond, comment_str), proof_status), idx) =
@@ -243,9 +243,9 @@ fun render_json_db entries =
     ]
   in
     "{\n" ^
-    "  \"_provenance\": \"AUTO-GENERATED by set_theory_prover/program/mktd1/site/MKTD1_html_generator.ML from mktd1/main/newchecker.ML. DO NOT EDIT BY AI OR HAND.\",\n" ^
+    "  \"_provenance\": \"AUTO-GENERATED by set_theory_prover/program/mktd1/site/MKTD1_html_generator.ML from mktd1/main/all.ML. DO NOT EDIT BY AI OR HAND.\",\n" ^
     "  \"generator\": \"set_theory_prover/program/mktd1/site/MKTD1_html_generator.ML\",\n" ^
-    "  \"source\": \"set_theory_prover/program/mktd1/main/newchecker.ML\",\n" ^
+    "  \"source\": \"set_theory_prover/program/mktd1/main/all.ML\",\n" ^
     "  \"regeneration_command\": \"cd /botworkspace/set_theory_prover && bash tools/export_site.sh --only MKTD1\",\n" ^
     "  \"entry_count\": " ^ Int.toString (List.length entries) ^ ",\n" ^
     "  \"sections\": [\n" ^

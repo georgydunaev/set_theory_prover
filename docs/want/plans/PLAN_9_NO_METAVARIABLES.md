@@ -114,7 +114,7 @@ Every step keeps the kernel loadable. Each one is committed and pushed on its ow
 3. Delete `EEval` and every match on it (`03_printers.ML`, `04_subst.ML`, `06_definitions.ML`,
    site generators). Delete `VDec`: no guard accepts it (#8109).
 4. Smart constructors `mk_anti` and `mk_quote` that normalise (§1.3). Grep for every raw
-   `EAnti`/`HQuote` construction outside them; the 33 `EAnti` sites in `newchecker/` are the
+   `EAnti`/`HQuote` construction outside them; the 33 `EAnti` sites in `program/mktd1/kernel/` are the
    list. Record the invariant "expressions are in quote/antiquote normal form" in
    `01_core_ast.ML.dev.md`.
 

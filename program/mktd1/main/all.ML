@@ -1,6 +1,6 @@
 (**
   program/mktd1/main/all.ML
-  Master Loader for modular newchecker components.
+  Loads MKTD1: the kernel (mktd1/kernel/), the tactics, the index entries and the library, in this order.
 **)
 
 val _ = PolyML.use "mktd1/kernel/00_preamble.ML";

@@ -1,6 +1,5 @@
 (**
   program/mktd1/main/09_entries.ML
-  Component lines 12466..13938 of newchecker architecture.
 **)
 
 signature Entry =

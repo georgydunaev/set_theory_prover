@@ -86,10 +86,10 @@ render() {
     if [ ! -f "${heap}" ]; then
       echo "[${system}] the library heap is missing after its save"; echo 1 > "${STAGES}/${system}.exit"; return
     fi
-    # [WHY] heap_debug.sh: the generators' own `use "mktd1/main/newchecker.ML"` becomes a no-op
+    # [WHY] heap_debug.sh: the generators' own `use "mktd1/main/all.ML"` becomes a no-op
     cat "${heap}.reads" >> "${STAGES}/${system}.reads" 2>/dev/null || true
     load=(--eval "val () = PolyML.SaveState.loadState \"${heap}\";"
-          --eval 'fun use f = if f = "mktd1/main/newchecker.ML" then () else PolyML.use f;')
+          --eval 'fun use f = if f = "mktd1/main/all.ML" then () else PolyML.use f;')
   else
     load=(--use site/record_reads.ML)
   fi

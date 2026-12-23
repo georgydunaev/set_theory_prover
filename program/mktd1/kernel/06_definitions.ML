@@ -1,6 +1,5 @@
 (**
   program/mktd1/kernel/06_definitions.ML
-  Component lines 9650..10276 of newchecker architecture.
 **)
 
 signature KERNEL_DEFINITIONS =

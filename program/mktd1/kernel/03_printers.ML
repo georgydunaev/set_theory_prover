@@ -1,6 +1,5 @@
 (**
   program/mktd1/kernel/03_printers.ML
-  Component lines 3227..6383 of newchecker architecture.
 **)
 
 (**** PRETTY PRINTERS ****)

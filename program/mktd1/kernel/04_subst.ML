@@ -1,6 +1,5 @@
 (**
   program/mktd1/kernel/04_subst.ML
-  Component lines 6384..8343 of newchecker architecture.
 **)
 
 

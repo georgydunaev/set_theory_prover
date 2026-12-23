@@ -9,7 +9,7 @@ The sequent-calculus system over MK + Tarski with typed syntax and quotation; de
 - `tactics/`: backward proof tactics (untrusted; every step goes through the kernel).
 - `library/`: definitions, theorems and index entries; `foundations.ML` is the load chain,
   `order_sec*.txt` the order of the index.
-- `main/`: `newchecker.ML` (loads kernel, tactics and library), `all.ML`, entries, main.
+- `main/`: `all.ML` (loads kernel, tactics and library), entries, main.
 - `site/`: the MKTD1 pages and the PDF extraction; `outline.txt`: the outline of the pages.
 - `ansii_parser.ML`: the ASCII formula parser.
 - Check: `bash tools/check_selected.sh --mktd1 NAME...`; full load:

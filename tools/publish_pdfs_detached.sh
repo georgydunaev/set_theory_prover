@@ -215,7 +215,7 @@ if changed book foundations . || changed bookcore set_theory_prover "${CORE}"; t
   # [WHY] 010_logic.tex lists ../set_theory_prover/program/CONTENT.ML (ignored, generated):
   # the kernel datatypes between the "TO PDF PART" markers, the rule of
   # program/mktd1/site/10_pdf_generator.ML. 2026-12-05: the hand-built book still listed a
-  # stale CONTENT.ML extracted from the archived experiments/demo_newchecker.ML.
+  # stale CONTENT.ML extracted from an archived experiment.
   sed -n '/^(\*\*\* TO PDF PART BEGIN \*\*\*)/,/^(\*\*\* TO PDF PART END \*\*\*)/p' \
     "${P}/set_theory_prover/${CORE}" > "${P}/set_theory_prover/program/CONTENT.ML"
   [ -s "${P}/set_theory_prover/program/CONTENT.ML" ] || finish "FAIL no TO PDF PART markers in ${CORE}" 1

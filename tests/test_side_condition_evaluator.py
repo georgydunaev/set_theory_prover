@@ -40,10 +40,10 @@ class TestSideConditionEvaluator(unittest.TestCase):
         return proc.returncode, proc.stdout + proc.stderr
 
     def test_side_condition_functions_exist_in_kernel(self):
-        newchecker = os.path.join(PROGRAM_DIR, "mktd1", "tactics", "08_tactics.ML")
-        if not os.path.isfile(newchecker):
-            newchecker = os.path.join(PROGRAM_DIR, "mktd1/main/newchecker.ML")
-        with open(newchecker, "r", encoding="utf-8") as f:
+        source_file = os.path.join(PROGRAM_DIR, "mktd1", "tactics", "08_tactics.ML")
+        if not os.path.isfile(source_file):
+            source_file = os.path.join(PROGRAM_DIR, "mktd1/main/all.ML")
+        with open(source_file, "r", encoding="utf-8") as f:
             code = f.read()
 
         self.assertIn("exception NoncomputableSideCondition of string;", code)

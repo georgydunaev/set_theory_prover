@@ -1,6 +1,5 @@
 (**
   program/mktd1/tactics/08_tactics.ML
-  Component lines 11227..12465 of newchecker architecture.
 **)
 
 (*** Backward rules (aka Tactics) ***)

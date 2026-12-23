@@ -4,7 +4,7 @@
 **Author:** Georgy Dunaev  
 **Project:** Obelisk Proof Assistant (`set_theory_prover`)  
 **Foundational Theory:** Morse–Kelley (MK) & Von Neumann–Bernays–Gödel (NBG) Class Theory  
-**Implementation:** Standard ML (Poly/ML), MKTD1 (`mktd1/main/newchecker.ML`) & MKTD3 (`DependentTypeChecker`)  
+**Implementation:** Standard ML (Poly/ML), MKTD1 (`mktd1/main/all.ML`) & MKTD3 (`DependentTypeChecker`)  
 
 ---
 
@@ -38,7 +38,7 @@ In guarded class theories such as NBG and Morse–Kelley (`thm_class_comprehensi
   1. **Cardinal / Diagonal Obstruction (`130_classes_as_types.tex`):** The inductive datatype of finite expressions is countable, whereas the conglomerate of semantic classes (even subclasses of $\omega$, corresponding to functions $\mathbb{N} \to \{0,1\}$) is uncountable. As proved by diagonalization in `130_classes_as_types.tex` (evaluating the $n$-th code at $n$ with a fixed default for non-codes and flipping the bit), no map from countable finite syntax can denote every semantic class in the fixed standard interpretation.
   2. **Non-Injectivity of Valuation on Syntax:** Distinct syntactic expressions can have identical semantic values: for example, the arithmetic expressions $0 + 0$ and $0$ satisfy $\operatorname{Val}_\rho(\text{‹}0 + 0\text{›}) = \operatorname{Val}_\rho(\text{‹}0\text{›}) = \emptyset$, yet they are distinct ASTs with distinct codes $\operatorname{Enc}(\text{‹}0 + 0\text{›}) \neq \operatorname{Enc}(\text{‹}0\text{›})$.
 
-### 2.2 The Shift-to-Term Architecture (`program/mktd1/main/newchecker.ML` & `130_classes_as_types.tex`)
+### 2.2 The Shift-to-Term Architecture (`program/mktd1/main/all.ML` & `130_classes_as_types.tex`)
 To maintain a rigorous separation between finite syntax in ML memory and arbitrary semantic classes in the model, Obelisk employs the **Shift-to-Term** principle:
 > *"If something has type `'a` in theory, then it should have type `'a expression` in the implementation."*
 

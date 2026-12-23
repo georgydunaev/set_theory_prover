@@ -1,6 +1,5 @@
 (**
   program/mktd1/site/10_pdf_generator.ML
-  Component lines 13939..13966 of newchecker architecture.
 **)
 
 fun copyContentBetweenMarkers inputFileName =

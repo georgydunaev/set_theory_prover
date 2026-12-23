@@ -17,7 +17,7 @@
     - Unicode formula view is the default across all generated pages.
 **)
 
-use "mktd1/main/newchecker.ML";
+use "mktd1/main/all.ML";
 use "shared/html/html_common.ML";
 use "shared/html/formula_names.ML";
 val generated_out_dir = page_export_stage ();
@@ -42,26 +42,26 @@ fun stage_done what =
 fun render_generated_index_page () =
   let
     val files = [
-      ("01", entries_page, "All Entries (" ^ full_range_plain ^ ")", "HTML Index", "MKTD1_html_generator.ML from mktd1/main/newchecker.ML", "All " ^ total_entry_count_str ^ (" " ^ nameMKTD1 ^ "-system (" ^ nameMKTD1 ^ "-theory) kernel axioms, inference rules, definitions, and theorems by name; the section pages show the formulas.")),
+      ("01", entries_page, "All Entries (" ^ full_range_plain ^ ")", "HTML Index", "MKTD1_html_generator.ML from mktd1/main/all.ML", "All " ^ total_entry_count_str ^ (" " ^ nameMKTD1 ^ "-system (" ^ nameMKTD1 ^ "-theory) kernel axioms, inference rules, definitions, and theorems by name; the section pages show the formulas.")),
       ("01b", outline_mktd1_stem ^ ".html", (nameMKTD1 ^ " Outline"), "HTML Index", "MKTD1_html_generator.ML from entries.ML and the library lemmas", "One line per index entry and checked library lemma: number, kind, name, statement, side condition (plain text: " ^ outline_mktd1_stem ^ ".txt)."),
       ("01c", outline_mktd3_stem ^ ".html", (nameMKTD3 ^ " Outline"), "HTML Index", "MKTD3_html_generator.ML from verified_theorems.ML", ("One line per " ^ nameMKTD3 ^ " record and context postulate: number, kind, name, statement (plain text: ") ^ outline_mktd3_stem ^ ".txt)."),
       ("01d", outline_mktd2_stem ^ ".html", (nameMKTD2 ^ " Outline"), "HTML Index", "MKTD2_html_generator.ML from verified_theorems.ML and mktd2_classification.ML", ("One line per " ^ nameMKTD2 ^ " record: the " ^ nameMKTD3 ^ " records that pass the strict check (plain text: ") ^ outline_mktd2_stem ^ ".txt)."),
-      ("01a", entries_header_page, "Decoupled Entity Database Top Navigation & Header Component", "HTML Component", "MKTD1_html_generator.ML from mktd1/main/newchecker.ML", "Top header component of the list of all entries (title, subtitle, quick navigation, formula display controls, and TOC)."),
+      ("01a", entries_header_page, "Decoupled Entity Database Top Navigation & Header Component", "HTML Component", "MKTD1_html_generator.ML from mktd1/main/all.ML", "Top header component of the list of all entries (title, subtitle, quick navigation, formula display controls, and TOC)."),
       ("04", mktd3_library_stem ^ ".html", (nameMKTD3 ^ "-system Library Index (" ^ nameMKTD3 ^ "-theory)"), "HTML Index", "MKTD3_html_generator.ML from verified_theorems.ML", ("Complete " ^ nameMKTD3 ^ "-system lambda-term library with proof term sizes and clickable formulas.")),
-      ("05", "proofs.html", "Theorems & Inference Rules Gallery", "HTML Index", "MKTD1_html_generator.ML from mktd1/main/newchecker.ML", "Index of all theorems and primitive/derived inference rules by name; each entry shows its own status (Verified, or Postulated / Depends on Unchecked)."),
-      ("06", "dependent_types.html", "Dependent Types, Families, Sigma/Pi & Universes", "HTML Index", "MKTD1_html_generator.ML from mktd1/main/newchecker.ML", "Dependent types, families, Sigma/Pi, cardinals, and Grothendieck-Tarski universes ordered via mktd1/library/order_dependent_types.txt."),
-      ("07", "metatheory.html", "Metatheory, Explicit Substitution & Incompleteness", "HTML Index", "MKTD1_html_generator.ML from mktd1/main/newchecker.ML", "Reflection, explicit substitution, and incompleteness entries ordered via mktd1/library/order_metatheory.txt (" ^ sec4_range_plain ^ " and " ^ sec5_range_plain ^ ")."),
+      ("05", "proofs.html", "Theorems & Inference Rules Gallery", "HTML Index", "MKTD1_html_generator.ML from mktd1/main/all.ML", "Index of all theorems and primitive/derived inference rules by name; each entry shows its own status (Verified, or Postulated / Depends on Unchecked)."),
+      ("06", "dependent_types.html", "Dependent Types, Families, Sigma/Pi & Universes", "HTML Index", "MKTD1_html_generator.ML from mktd1/main/all.ML", "Dependent types, families, Sigma/Pi, cardinals, and Grothendieck-Tarski universes ordered via mktd1/library/order_dependent_types.txt."),
+      ("07", "metatheory.html", "Metatheory, Explicit Substitution & Incompleteness", "HTML Index", "MKTD1_html_generator.ML from mktd1/main/all.ML", "Reflection, explicit substitution, and incompleteness entries ordered via mktd1/library/order_metatheory.txt (" ^ sec4_range_plain ^ " and " ^ sec5_range_plain ^ ")."),
       ("08", "symbols.html", "Algorithmic Symbol, Operator & Type Registry", "HTML Index", "mktd1/site/MKTD1_html_generator.ML", "Complete registry of hyperlinked symbols, operators, connectives, predicates, and kernel types."),
       ("09", "symbols/index.html", "Symbol Pages (Quotation, Antiquotation, Encoding, Embedding, Interpretation, Types & Binders)", "HTML Directory", "mktd1/site/MKTD1_html_generator.ML", personal_sym_count_str ^ (" standalone reference pages under generated/symbols/<slug>.html explaining the mathematical semantics of quotation/antiquotation, Enc/Dec, Emb, mu_A, Class, binders, and dependent conditionals in " ^ nameMKTD1 ^ "-system and " ^ nameMKTD3 ^ "-system.")),
-      ("10", "proofs/index.html", "Individual Entity & Certificate Pages (" ^ full_range_plain ^ ")", "HTML Directory", "MKTD1_html_generator.ML from mktd1/main/newchecker.ML", "Index of " ^ total_entry_count_str ^ " standalone entity pages under generated/proofs/<Name>.html."),
-      ("11", "sections/sec-1.html", "Section 1: Propositional Logic (" ^ sec1_range_plain ^ ")", "HTML Section", "MKTD1_html_generator.ML from mktd1/main/newchecker.ML", "Standalone Section 1 index page."),
-      ("12", "sections/sec-2.html", "Section 2: Predicate Logic (" ^ sec2_range_plain ^ ")", "HTML Section", "MKTD1_html_generator.ML from mktd1/main/newchecker.ML", "Standalone Section 2 index page."),
-      ("13", "sections/sec-3.html", "Section 3: Set/Class Foundations (" ^ sec3_range_plain ^ ")", "HTML Section", "MKTD1_html_generator.ML from mktd1/main/newchecker.ML", "Standalone Section 3 index page."),
-      ("14", "sections/sec-4.html", "Section 4: Metalogical Laws (" ^ sec4_range_plain ^ ")", "HTML Section", "MKTD1_html_generator.ML from mktd1/main/newchecker.ML", "Standalone Section 4 index page."),
-      ("15", "sections/sec-5.html", "Section 5: Incompleteness Statements (" ^ sec5_range_plain ^ ")", "HTML Section", "MKTD1_html_generator.ML from mktd1/main/newchecker.ML", "Standalone Section 5 index page."),
-      ("16", "theory_db.json", (nameMKTD1 ^ "-system Machine-Readable Entity Database"), "JSON Export", "MKTD1_html_generator.ML from mktd1/main/newchecker.ML", total_entry_count_str ^ (" " ^ nameMKTD1 ^ "-theory kernel entries with Unicode, SML Kernel AST, HTML-linked Unicode, and hyperlinked LaTeX fields.")),
+      ("10", "proofs/index.html", "Individual Entity & Certificate Pages (" ^ full_range_plain ^ ")", "HTML Directory", "MKTD1_html_generator.ML from mktd1/main/all.ML", "Index of " ^ total_entry_count_str ^ " standalone entity pages under generated/proofs/<Name>.html."),
+      ("11", "sections/sec-1.html", "Section 1: Propositional Logic (" ^ sec1_range_plain ^ ")", "HTML Section", "MKTD1_html_generator.ML from mktd1/main/all.ML", "Standalone Section 1 index page."),
+      ("12", "sections/sec-2.html", "Section 2: Predicate Logic (" ^ sec2_range_plain ^ ")", "HTML Section", "MKTD1_html_generator.ML from mktd1/main/all.ML", "Standalone Section 2 index page."),
+      ("13", "sections/sec-3.html", "Section 3: Set/Class Foundations (" ^ sec3_range_plain ^ ")", "HTML Section", "MKTD1_html_generator.ML from mktd1/main/all.ML", "Standalone Section 3 index page."),
+      ("14", "sections/sec-4.html", "Section 4: Metalogical Laws (" ^ sec4_range_plain ^ ")", "HTML Section", "MKTD1_html_generator.ML from mktd1/main/all.ML", "Standalone Section 4 index page."),
+      ("15", "sections/sec-5.html", "Section 5: Incompleteness Statements (" ^ sec5_range_plain ^ ")", "HTML Section", "MKTD1_html_generator.ML from mktd1/main/all.ML", "Standalone Section 5 index page."),
+      ("16", "theory_db.json", (nameMKTD1 ^ "-system Machine-Readable Entity Database"), "JSON Export", "MKTD1_html_generator.ML from mktd1/main/all.ML", total_entry_count_str ^ (" " ^ nameMKTD1 ^ "-theory kernel entries with Unicode, SML Kernel AST, HTML-linked Unicode, and hyperlinked LaTeX fields.")),
       ("17", mktd3_library_stem ^ ".json", (nameMKTD3 ^ "-system Machine-Readable Library"), "JSON Export", "MKTD3_html_generator.ML from verified_theorems.ML", ("Type-checked " ^ nameMKTD3 ^ "-theory records in structured JSON format, including current counts and assumptions.")),
-      ("18", (entries_stem ^ ".md"), "Markdown Kernel Entity Database", "Markdown", "MKTD1_html_generator.ML from mktd1/main/newchecker.ML", "Markdown edition of all " ^ total_entry_count_str ^ " entries (" ^ full_range_plain ^ ")."),
+      ("18", (entries_stem ^ ".md"), "Markdown Kernel Entity Database", "Markdown", "MKTD1_html_generator.ML from mktd1/main/all.ML", "Markdown edition of all " ^ total_entry_count_str ^ " entries (" ^ full_range_plain ^ ")."),
       ("19", "changelog.html", "Kernel Entity Database & Presentation Changelog", "HTML Document", "mktd1/site/MKTD1_html_generator.ML", "Documented changelog of additions (Dunaev pairs, Dunaev class-lists, Incompleteness, Metatheory), renumberings, and presentation pipeline revisions."),
       ("20", "glossary.html", "Glossary", "HTML Glossary", "glossary_page.ML from docs/reference/glossary.txt", "What the words used on the site mean, in plain language."),
       ("21", "certificates/recursion_theorem_zf.cert.json", "Peano Arithmetic and Induction Check Report", "JSON Certificate", "export_certificates_and_bundles.ML from peano_inductive_recursion.ML", "Checked arithmetic and induction proof programs with their explicit helper assumptions; not a general ZF recursion proof."),
@@ -160,7 +160,7 @@ val _ =
       st = "Theorem" orelse st = "Inference Rule") all_kernel_entries
     val proofs_hdr = make_html_header (
       "Obelisk Proof Assistant &mdash; Theorems &amp; Inference Rules Gallery",
-      "Generated directly from " ^ htCode "set_theory_prover/program/mktd1/main/newchecker.ML" ^ " via " ^ htCode "mktd1/site/MKTD1_html_generator.ML" ^ " (" ^ Int.toString (List.length theorems_and_rules) ^ " theorems and inference rules; the Verification line of each entry says whether it is kernel-checked or rests on an unchecked postulate).",
+      "Generated directly from " ^ htCode "set_theory_prover/program/mktd1/main/all.ML" ^ " via " ^ htCode "mktd1/site/MKTD1_html_generator.ML" ^ " (" ^ Int.toString (List.length theorems_and_rules) ^ " theorems and inference rules; the Verification line of each entry says whether it is kernel-checked or rests on an unchecked postulate).",
       "",
       false
     )
@@ -181,14 +181,14 @@ val _ =
     val dep_entries = List.filter is_dep_entry all_kernel_entries
     val dep_hdr = make_html_header (
       ("Obelisk Proof Assistant &mdash; Dependent Types, Families, " ^ g_greek_cap_sigma ^ "/" ^ g_greek_cap_pi ^ " &amp; Universes"),
-      ("Directly generated from " ^ htCode "mktd1/main/newchecker.ML" ^ " via " ^ htCode "mktd1/library/order_dependent_types.txt" ^ "."),
+      ("Directly generated from " ^ htCode "mktd1/main/all.ML" ^ " via " ^ htCode "mktd1/library/order_dependent_types.txt" ^ "."),
       "",
       false
     )
     val _ = write_both "dependent_types.html" (dep_hdr ^ render_entry_index "" dep_entries ^ html_footer)
     val _ = write_both "dependent_types.md" (render_markdown_index (
       ("Obelisk Proof Assistant " ^ g_em_dash ^ " Dependent Types, Families, " ^ g_greek_cap_sigma ^ "/" ^ g_greek_cap_pi ^ " & Universes"),
-      "Directly generated from `mktd1/main/newchecker.ML` via `mktd1/library/order_dependent_types.txt`.",
+      "Directly generated from `mktd1/main/all.ML` via `mktd1/library/order_dependent_types.txt`.",
       dep_entries
     ))
 
@@ -203,14 +203,14 @@ val _ =
     val meta_grouped = group_by_section_base entries_page meta_entries
     val meta_hdr = make_html_header (
       "Obelisk Proof Assistant &mdash; Metatheory, Explicit Substitution &amp; Incompleteness",
-      "Directly generated from " ^ htCode "mktd1/main/newchecker.ML" ^ " via " ^ htCode "mktd1/library/order_metatheory.txt" ^ " (" ^ sec4_range_html ^ " and " ^ sec5_range_html ^ ").",
+      "Directly generated from " ^ htCode "mktd1/main/all.ML" ^ " via " ^ htCode "mktd1/library/order_metatheory.txt" ^ " (" ^ sec4_range_html ^ " and " ^ sec5_range_html ^ ").",
       "",
       false
     )
     val _ = write_both "metatheory.html" (meta_hdr ^ render_sections meta_grouped ^ html_footer)
     val _ = write_both "metatheory.md" (render_markdown_index (
       ("Obelisk Proof Assistant " ^ g_em_dash ^ " Metatheory, Explicit Substitution & Incompleteness"),
-      "Directly generated from `mktd1/main/newchecker.ML` via `mktd1/library/order_metatheory.txt`.",
+      "Directly generated from `mktd1/main/all.ML` via `mktd1/library/order_metatheory.txt`.",
       meta_entries
     ))
 
@@ -230,7 +230,7 @@ val _ =
       let
         val sec_hdr = make_html_header (
           "Obelisk Entity Database &mdash; " ^ sec_title,
-          sec_desc ^ " (Generated directly from " ^ htCode "mktd1/main/newchecker.ML" ^ " via " ^ htCode "mktd1/site/MKTD1_html_generator.ML" ^ ").",
+          sec_desc ^ " (Generated directly from " ^ htCode "mktd1/main/all.ML" ^ " via " ^ htCode "mktd1/site/MKTD1_html_generator.ML" ^ ").",
           "../",
           true
         )
@@ -243,7 +243,7 @@ val _ =
     (* 8. Individual Standalone Entry Pages (generated/proofs/<ename>.html & generated/proofs/index.html) *)
     val proofs_idx_hdr = make_html_header (
       "Obelisk Proof Assistant &mdash; Standalone Entity &amp; Certificate Pages (" ^ full_range_html ^ ")",
-      "All " ^ total_entry_count_str ^ " kernel entries generated directly from " ^ htCode "set_theory_prover/program/mktd1/main/newchecker.ML" ^ ". " ^
+      "All " ^ total_entry_count_str ^ " kernel entries generated directly from " ^ htCode "set_theory_prover/program/mktd1/main/all.ML" ^ ". " ^
         htAA [htAttr "href" "aliases.html"] "Proof aliases" ^ " are the derived rules shown as one step in derivations.",
       "../",
       true
