@@ -6,7 +6,7 @@
 
 build writes the program of each variant to FOLDER. run gives each the text INPUT, one variant after the other, N rounds,
 so that a slow time of the machine meets all of them; the output must be the same bytes. It prints the lowest, the median
-and the highest wall time, the processor time and the largest memory.
+and the highest wall time, the processor time and the largest memory, and each run on the standard error output as it ends.
 A run begins when the other processes of the machine use less than CORES processors, and is repeated if they used more on
 average during it (from /proc/stat, less what the program used itself). [WHY] One other program slows these down although
 processors are free: they share the memory.
@@ -86,6 +86,7 @@ def measure(folder, variants, text, rounds, other, options):
                 sys.exit(f"{variant} gives another output")
             expected, repeated = output, repeated + disturbed
             results[variant].append(figures)
+            print(f"  {variant}: {figures[0]:.2f} s", file=sys.stderr, flush=True)
     print(f"{len(text)} bytes of input, {len(expected)} bytes of output, {repeated} disturbed runs left out")
     print("| variant | runs | wall time: lowest, median, highest (s) | processor time, median (s) | memory, highest (MB) |\n|---|---|---|---|---|")
     for variant, rows in results.items():

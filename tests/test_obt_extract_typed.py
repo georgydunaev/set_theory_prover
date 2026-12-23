@@ -123,6 +123,21 @@ class TestObtExtractTyped(unittest.TestCase):
         self.assertEqual(rc, 0, out + err)
         self.assertIn("RESULT true true true true", out)
 
+    def test_numbers_and_bytes(self):
+        """What no program of the other tests looks at: subtraction below 0, and the bits of a byte, the highest first."""
+        rc, out, err = run_polyml(f"""
+        PolyML.print_depth 0;
+        {typed.load(typed.RUNTIME)}
+        open ObtTypedRuntime;
+        fun ofBits (a, b, c, d, e, f, g, h) =
+          List.foldl (fn (x, n) => 2 * n + (case force x of B1 => 1 | B0 => 0)) 0 [a, b, c, d, e, f, g, h];
+        val bytes = List.tabulate (256, fn k => ofBits (bits (B k)) = k andalso code (Bits (bits (B k))) = k);
+        val _ = print ("RESULT " ^ String.concatWith " " (List.map Bool.toString
+          [minusNat (3, 5) = 0, minusNat (5, 3) = 2, minusNat (3, 3) = 0, List.all (fn b => b) bytes]) ^ "\\n");
+        """)
+        self.assertEqual(rc, 0, out + err)
+        self.assertIn("RESULT true true true true", out)
+
     def test_the_universal_program_without_optimizations(self):
         """obt_extract_universal.ML with both switches off writes the program of obt_extract.ML: what is measured as one is the other."""
         path = os.path.join(REPO_DIR, "program", "obt", "programs", "check.obt")
