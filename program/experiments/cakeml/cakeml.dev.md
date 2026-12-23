@@ -46,5 +46,5 @@ Not proved, and still trusted:
 - the assumptions of the theorem of CakeML: its model of the processor, the operating system, HOL4 itself; and that the
   prebuilt `cake.S` is the one that was proved, for which there is only the checksum of the release;
 - a CakeML program may stop because its heap or stack is full (`CML_HEAP_SIZE`, `CML_STACK_SIZE`, in MiB, both fixed at the
-  start); the theorem allows this. It ends with an exit code that is not 0, never with a wrong verdict line, but lines
-  written before stay written.
+  start); the theorem allows this. It ends with an exit code that is not 0;
+  what it printed before stays printed.

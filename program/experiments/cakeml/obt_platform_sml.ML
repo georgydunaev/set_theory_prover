@@ -37,6 +37,7 @@ structure ObtTypedPlatform =
 struct
   datatype 'a Th = Now of 'a | Later of 'a Cell ref
   and 'a Cell = Done of 'a | Todo of unit -> 'a | Once of unit -> 'a
+    | Foreign of ObtPlatform.Th * (ObtPlatform.V -> 'a) | Converted of ObtPlatform.Th * 'a
   type Nat = IntInf.int
   datatype Bit = B0 | B1
   datatype UChar8 = B of int | Bits of Bit Th * Bit Th * Bit Th * Bit Th * Bit Th * Bit Th * Bit Th * Bit Th

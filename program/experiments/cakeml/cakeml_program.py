@@ -97,7 +97,7 @@ def program_text(source, target="cakeml", typed=False, inline=True):
     files = theory_files.Files()
     texts = ", ".join(sml_string(files.texts[p]) for p in files.closure(os.path.abspath(source)))
     if typed:
-        extract = (f'#1 (ObtExtractTyped.program {{ inline = {str(inline).lower()} }} ["main"] "Extracted" blocks [])')
+        extract = (f'#1 (ObtExtractTyped.program {{ inline = {str(inline).lower()}, tree = true }} ["main"] "Extracted" blocks [])')
     else:
         extract = 'ObtExtract.programOf ["main"] "Extracted" blocks []'
     with tempfile.TemporaryDirectory() as work:

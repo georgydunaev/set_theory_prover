@@ -15,14 +15,17 @@ struct
 
   fun busy () = raise Stuck "a value that needs itself"
   fun compute (r, f) = (r := Todo busy; let val v = f () in r := Done v; v end)
+  fun convert (r, th, f) = let val v = f (ObtRuntime.force th) in r := Converted (th, v); v end
   fun force th =
     case th of
         Now v => v
-      | Later r => (case !r of Done v => v | Todo f => compute (r, f) | Once f => compute (r, f))
+      | Later r =>
+          (case !r of Done v => v | Todo f => compute (r, f) | Once f => compute (r, f) | Converted (_, v) => v | Foreign (t, f) => convert (r, t, f))
   fun forceTail th =
     case th of
         Now v => v
-      | Later r => (case !r of Done v => v | Once f => f () | Todo f => compute (r, f))
+      | Later r =>
+          (case !r of Done v => v | Once f => f () | Todo f => compute (r, f) | Converted (_, v) => v | Foreign (t, f) => convert (r, t, f))
 
   fun bits u =
     case u of
@@ -77,7 +80,7 @@ struct
   fun known th =
     case th of
         Now v => SOME v
-      | Later r => (case !r of Done v => SOME v | _ => NONE)
+      | Later r => (case !r of Done v => SOME v | Converted (_, v) => SOME v | _ => NONE)
 
   fun fromCodes (codes : Nat List Th) =
     let
@@ -93,12 +96,14 @@ struct
 
   fun argumentTo f th =
     case th of
-        Now v => ObtRuntime.now (f v)
-      | _ => ObtRuntime.delay (fn () => f (force th))
+        Now _ => ObtRuntime.delay (fn () => f (force th))
+      | Later r => (case !r of Foreign (t, _) => t | Converted (t, _) => t | _ => ObtRuntime.delay (fn () => f (force th)))
   fun argumentFrom f th =
     case !th of
-        ObtRuntime.Done v => Now (f v)
-      | _ => delay (fn () => f (ObtRuntime.force th))
+        ObtRuntime.Done (ObtRuntime.N k) => Now (f (ObtRuntime.N k))
+      | ObtRuntime.Done (ObtRuntime.B k) => Now (f (ObtRuntime.B k))
+      | ObtRuntime.Done (ObtRuntime.C (c, [])) => Now (f (ObtRuntime.C (c, [])))
+      | _ => Later (ObtPlatform.newRef (Foreign (th, f)))
   fun no name = raise Stuck ("no value of the type " ^ name)
 
   fun to_Bool () b = ObtRuntime.C (if b then "true" else "false", [])

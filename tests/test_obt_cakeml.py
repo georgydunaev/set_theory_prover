@@ -47,6 +47,13 @@ class TestObtCakeML(unittest.TestCase):
         for typed in (False, True):
             self.assertIn(b"1199999999999999999988", self.compare(CALCULATOR, [SUMS, b""], typed))
 
+    def test_a_program_with_a_part_without_types(self):
+        """listRec has no SML type, so the typed program converts lists and numbers to ObtRuntime.V and back."""
+        source = os.path.join(REPO_DIR, "program", "experiments", "conversions", "by_eliminators.obt")
+        numbers = "".join(f"{n * n % 23}\n" for n in range(60)).encode()
+        self.assertIn("Universal.s_", experiment.program_text(source, "cakeml", True))
+        self.compare(source, [b"s" + numbers, b"t" + numbers, b"n" + numbers], True)
+
     def test_type_checker(self):
         texts = []
         for name in ("program/obt/types.obt", "program/obt/zfct.obt", "examples/obt/programs.obt"):
