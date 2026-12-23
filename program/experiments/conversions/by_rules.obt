@@ -1,0 +1,71 @@
+# program/experiments/conversions/by_rules.obt
+# Written to measure the conversions of obt_extract_typed.ML (#8455), no program that someone uses.
+# The functions of by_eliminators.obt by computation rules of their own: they have SML types.
+# The first character of the text chooses, then come the numbers, each followed by a new line:
+#   s  three calls for the whole text: how many numbers, their sum, the largest one
+#   t  one call for every number, with a table of 8 entries that the call before it gave
+#   n  one call for every number, with the list of the numbers so far, of which it looks at the first one only
+use "numbers.obt";
+
+Const howMany (l : (List Nat)) |- (howMany l) : Nat ;
+  Computation
+    (howMany (nil Nat)) =COMP= 0 : Nat ;
+    (h : Nat) (t : (List Nat)) |- (howMany (cons Nat h t)) =COMP= (succ (howMany t)) : Nat ;
+End ;
+
+Const total (l : (List Nat)) |- (total l) : Nat ;
+  Computation
+    (total (nil Nat)) =COMP= 0 : Nat ;
+    (h : Nat) (t : (List Nat)) |- (total (cons Nat h t)) =COMP= (plus h (total t)) : Nat ;
+End ;
+
+Const largest (l : (List Nat)) |- (largest l) : Nat ;
+  Computation
+    (largest (nil Nat)) =COMP= 0 : Nat ;
+    (h : Nat) (t : (List Nat)) |- (largest (cons Nat h t)) =COMP= (larger h (largest t)) : Nat ;
+End ;
+
+Const seen (n : Nat) (t : (List (Prod Nat Nat))) |- (seen n t) : (List (Prod Nat Nat)) ;
+  Computation
+    (n : Nat) |- (seen n (nil (Prod Nat Nat))) =COMP= (nil (Prod Nat Nat)) : (List (Prod Nat Nat)) ;
+    (n : Nat) (h : (Prod Nat Nat)) (t : (List (Prod Nat Nat)))
+      |- (seen n (cons (Prod Nat Nat) h t)) =COMP= (cons (Prod Nat Nat) (seenIn n h) (seen n t)) : (List (Prod Nat Nat)) ;
+End ;
+
+# n in front of l, if l does not begin with n
+Const push (n : Nat) (l : (List Nat)) |- (push n l) : (List Nat) ;
+  Computation
+    (n : Nat) |- (push n (nil Nat)) =COMP= (cons Nat n (nil Nat)) : (List Nat) ;
+    (n : Nat) (h : Nat) (t : (List Nat))
+      |- (push n (cons Nat h t)) =COMP= (ite (List Nat) (eqNat h n) (cons Nat h t) (cons Nat n (cons Nat h t))) : (List Nat) ;
+End ;
+
+Const tally (t : (List (Prod Nat Nat))) (l : (List Nat)) |- (tally t l) : (List (Prod Nat Nat)) ;
+  Computation
+    (t : (List (Prod Nat Nat))) |- (tally t (nil Nat)) =COMP= t : (List (Prod Nat Nat)) ;
+    (t : (List (Prod Nat Nat))) (h : Nat) (l : (List Nat)) |- (tally t (cons Nat h l)) =COMP= (tally (seen h t) l) : (List (Prod Nat Nat)) ;
+End ;
+
+Const changes (acc : (List Nat)) (l : (List Nat)) |- (changes acc l) : (List Nat) ;
+  Computation
+    (acc : (List Nat)) |- (changes acc (nil Nat)) =COMP= acc : (List Nat) ;
+    (acc : (List Nat)) (h : Nat) (l : (List Nat)) |- (changes acc (cons Nat h l)) =COMP= (changes (push h acc) l) : (List Nat) ;
+End ;
+
+abbrevTerm statistics (l : (List Nat)) : String :=
+  (cat (decimal (howMany l)) (cat " " (cat (decimal (total l)) (cat " " (cat (decimal (largest l)) "\n"))))) ;
+
+Const answer (cs : (List Nat)) |- (answer cs) : String ;
+  Computation
+    (answer (nil Nat)) =COMP= "" : String ;
+    (c : Nat) (cs : (List Nat))
+      |- (answer (cons Nat c cs))
+         =COMP= (ite String (eqNat c 115) (statistics (numbers 0 cs))
+                (ite String (eqNat c 116) (tableText (tally emptyTable (numbers 0 cs)))
+                (cat (decimal (checksum 0 (changes (nil Nat) (numbers 0 cs)))) "\n"))) : String ;
+End ;
+
+Const main (input : String) |- (main input) : String ;
+  Computation
+    (input : String) |- (main input) =COMP= (answer (codes input)) : String ;
+End ;

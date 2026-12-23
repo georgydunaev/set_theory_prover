@@ -13,6 +13,10 @@ struct
      costs the garbage collector less than a reference. *)
   datatype 'a Th = Now of 'a | Later of 'a Cell ref
   and 'a Cell = Done of 'a | Todo of unit -> 'a | Once of unit -> 'a
+  (* an argument that came from ObtRuntime.V by a conversion, before and after it is computed, with what it came from
+     [WHY] When it goes back, that is what is given. A list that a loop hands to a function without an SML type and
+     gets back would otherwise carry one more conversion for every step, and the loop take quadratic time. *)
+    | Foreign of ObtRuntime.Th * (ObtRuntime.V -> 'a) | Converted of ObtRuntime.Th * 'a
 
   fun delay f = Later (ref (Todo f))
   fun once f = Later (ref (Once f))
@@ -20,11 +24,14 @@ struct
   (* [WHY] as in ObtRuntime.force: while it is computed, the cell does not hold what computes it *)
   fun busy () = raise Stuck "a value that needs itself"
   fun compute (r, f) = (r := Todo busy; let val v = f () in r := Done v; v end)
+  fun convert (r, th, f) = let val v = f (ObtRuntime.force th) in r := Converted (th, v); v end
   fun force (Now v) = v
-    | force (Later r) = (case !r of Done v => v | Todo f => compute (r, f) | Once f => compute (r, f))
+    | force (Later r) =
+        (case !r of Done v => v | Todo f => compute (r, f) | Once f => compute (r, f) | Converted (_, v) => v | Foreign (th, f) => convert (r, th, f))
   (* [WHY] as in ObtRuntime.forceTail: the value of an argument that is looked at once, by a tail call *)
   fun forceTail (Now v) = v
-    | forceTail (Later r) = (case !r of Done v => v | Once f => f () | Todo f => compute (r, f))
+    | forceTail (Later r) =
+        (case !r of Done v => v | Once f => f () | Todo f => compute (r, f) | Converted (_, v) => v | Foreign (th, f) => convert (r, th, f))
 
   (* The types that the notation of theory files gives a meaning, used if the file declares them in this form
      (ObtExtractTyped.standard). A Nat is an unbounded integer, no machine value (decision mktd3/number-types).
@@ -81,6 +88,7 @@ struct
 
   fun known (Now v) = SOME v
     | known (Later (ref (Done v))) = SOME v
+    | known (Later (ref (Converted (_, v)))) = SOME v
     | known _ = NONE
 
   fun fromCodes (codes : Nat List Th) : String option =
@@ -96,11 +104,18 @@ struct
     case known n of SOME k => if k < 256 then SOME (S (String.str (Char.chr (IntInf.toInt k)))) else NONE | NONE => NONE
 
   (* ---- to ObtRuntime.V and back, when they are looked at: ObtExtractTyped calls what has no SML type by these.
-     (t0, to0, from0): the type A of a List A as a value, and the functions for its elements. *)
-  fun argumentTo f (Now v) = ObtRuntime.now (f v)
+     (t0, to0, from0): the type A of a List A as a value, and the functions for its elements.
+     [WHY] A value that is known already is converted later too, unless it has no arguments: converting it at once would go
+     through a whole list for a function that looks at its first element. *)
+  fun argumentTo _ (Later (ref (Foreign (th, _)))) = th
+    | argumentTo _ (Later (ref (Converted (th, _)))) = th
     | argumentTo f th = ObtRuntime.delay (fn () => f (force th))
-  fun argumentFrom f (ref (ObtRuntime.Done v)) = Now (f v)
-    | argumentFrom f th = delay (fn () => f (ObtRuntime.force th))
+  fun argumentFrom f th =
+    case !th of
+        ObtRuntime.Done (v as ObtRuntime.N _) => Now (f v)
+      | ObtRuntime.Done (v as ObtRuntime.B _) => Now (f v)
+      | ObtRuntime.Done (v as ObtRuntime.C (_, [])) => Now (f v)
+      | _ => Later (ref (Foreign (th, f)))
   fun no name = raise Stuck ("no value of the type " ^ name)
 
   fun to_Bool () b = ObtRuntime.C (if b then "true" else "false", [])
