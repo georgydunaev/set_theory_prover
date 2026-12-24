@@ -44,7 +44,6 @@ val _ =
     val declRows2 = List.filter strictDecl (declsOf "Typ" @ declsOf symbolWord)
     val names2 = List.map recName (recRows2 @ declRows2)
     fun keep (OlsEntry e) = List.exists (fn n => n = e) names2
-      | keep (OlsLemma _) = false
       | keep (OlsHeading _) = true
     fun prune nodes =
       List.mapPartial (fn OlSection {title, expanded, namespace, children} =>
@@ -56,7 +55,7 @@ val _ =
     val tree2 = outline_with_declarations
                   (prune (outline_tree {spec = List.filter keep (read_nbg_outline_spec "mktd3/theories/library.mktd3"),
                                         items = List.map row (recRows2 @ declRows2),
-                                        lemmas = [], owner = fn _ => NONE, extra = fn _ => NONE}))
+                                        lemmas = [], follows = fn _ => NONE, extra = fn _ => NONE}))
                   (fn k => List.filter strictDecl (declsOf k))
     val tree2 = prepare_dependent_outline tree2
     val _ = write_both (outline_text_file nameMKTD2) (outline_text

@@ -150,7 +150,6 @@ fun outline_spec_anchors (spec : outline_spec_line list) =
           let val outer = leave level up
           in ((level, if isSome ns then ns else scope outer) :: outer, found) end
       | step (OlsEntry n, (up, found)) = (up, (n, outline_derived_name (scope up) n) :: found)
-      | step (OlsLemma n, (up, found)) = (up, (n, outline_derived_name (scope up) n) :: found)
   in #2 (List.foldl step ([], []) spec) end;
 
 local

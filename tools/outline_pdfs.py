@@ -40,7 +40,8 @@ MARGIN = 28.0
 COLUMNS = 170          # characters in a line before it wraps
 WRAP_INDENT = 2        # more than the indent of the wrapped line
 STYLES = ("obelisk_pages.css", "formula_display.css")     # in the order in which the page loads them
-INDENT = {"ol-sec": 2, "ol-lemmas": 5}                    # of a block inside another one
+INDENT = {"ol-sec": 2}     # of a block inside another one
+NUMBERS = 7                # the column of the numbers at the left edge, if the rows of the page are numbered
 WORD = re.compile(r"[A-Za-z_][\w']+")
 
 
@@ -142,11 +143,12 @@ def colour(value: str, variables: dict):
 class Outline(HTMLParser):
     """lines: each a list of [character, colour, bold, target]; places: id -> line; marks: (line, depth, title)."""
 
-    def __init__(self, rules: list, proofs: dict):
+    def __init__(self, rules: list, proofs: dict, numbers: int = 0):
         super().__init__()
         self.rules, self.proofs = rules, proofs
         self.stack = []          # (tag, attributes, colour, bold, variables, target)
-        self.lines, self.places, self.marks, self.indents = [[]], {}, [], []
+        self.lines, self.places, self.marks, self.indents = [[]], {}, [], [numbers]
+        self.newline()
         self.reading = False
         self.entry = None        # the id of the entry that is being read
         self.fraction = 0
@@ -238,6 +240,10 @@ class Outline(HTMLParser):
         if not self.reading:
             return
         here = self.classes()
+        if "ol-num" in here:       # in its column, left of the indentation
+            _, _, shade, bold, _, target = self.stack[-1]
+            self.lines[-1][:len(text.strip())] = [[c, shade, bold, target] for c in text.strip()]
+            return
         if "ol-proof" in here:
             # "Proof. (...) QED.": the proof, where the theory file has it
             proof = self.proofs.get(self.entry)
@@ -302,9 +308,9 @@ def glyph(faces: dict, c: str, bold: bool) -> tuple:
     raise ValueError(f"no font for U+{ord(c):04X}")
 
 
-def wrap(line: list) -> list:
+def wrap(line: list, numbers: int = 0) -> list:
     """The line in rows of at most COLUMNS, broken at a space if there is one in the last third."""
-    indent = next((i for i, c in enumerate(line) if c[0] != " "), 0)
+    indent = next((i for i, c in enumerate(line) if i >= numbers and c[0] != " "), 0)
     indent = min(indent + WRAP_INDENT, COLUMNS // 2)
     rows = []
     while len(line) > COLUMNS:
@@ -360,8 +366,10 @@ def build(site: Path, system: str, faces: dict, rules: list) -> bool:
                 view_obt.fragments(theory_file.read_text(encoding="utf-8"), folder)
                 for path in Path(folder).glob("Thm_*.html"):
                     proofs[path.stem[4:]] = path.read_text(encoding="utf-8").rstrip("\n")
-        outline = Outline(rules, proofs)
-        outline.feed(source.read_text(encoding="utf-8"))
+        page = source.read_text(encoding="utf-8")
+        numbers = NUMBERS if 'class="ol-num"' in page else 0
+        outline = Outline(rules, proofs, numbers)
+        outline.feed(page)
         outline.close()
         outline.link_words()
         rows, start = [], []           # start: the first row of a line
@@ -370,7 +378,7 @@ def build(site: Path, system: str, faces: dict, rules: list) -> bool:
                 line.pop()
             start.append(len(rows))
             if line or (rows and rows[-1]):
-                rows += wrap(line)
+                rows += wrap(line, numbers)
         page_w, page_h = landscape(A4)
         advance = pdfmetrics.stringWidth("M", faces["mono"][0], SIZE)
         per_page = int((page_h - 2 * MARGIN) // LEADING)

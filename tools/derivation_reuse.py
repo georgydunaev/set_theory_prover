@@ -5,7 +5,7 @@ A derivation page (obeliskproofassistant.github.io/MKTD1/proofs/*_derivation.htm
 prints each distinct sequent once and refers to earlier steps by number. A step used at several
 premise positions is a candidate for a named lemma: naming it replaces each repeated copy of its
 subtree in the proof term by a one-node citation. The saving is (uses - 1) * (tree size), where
-the tree size counts a step of another page as 1.
+the tree size counts a cited result as 1.
 
 Usage: python3 tools/derivation_reuse.py PAGE.html [--top N]
 """
@@ -14,7 +14,7 @@ import re
 import sys
 from functools import lru_cache
 
-STEP = re.compile(r'<li id="step-(\d+)"><code><a [^>]*>([A-Za-z_0-9]+)</a>[^<]*</code>(.*?)<pre>(.*?)</pre></li>', re.S)
+STEP = re.compile(r'<div class="step" id="step-(\d+)"><span [^>]*>\d+ </span><a [^>]*>([A-Za-z_0-9]+)</a>(.*?) : <code>(.*?)</code></div>', re.S)
 LOCAL_REF = re.compile(r'href="#step-(\d+)"')
 FOREIGN_REF = re.compile(r'href="[^"#]+_derivation\.html#')
 

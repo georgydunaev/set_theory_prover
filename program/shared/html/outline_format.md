@@ -12,12 +12,12 @@ The generators supply the rows.
 == Subsection [closed]        [closed]: collapsed on the page
 == Pairs {Pairs}              {Name}: the section is a structure (see below)
 entry_name                    places an entry or a constant
-  lem_name                    indented: a lemma proved for the entry above
 ```
 
 Layout:
-- everything is expanded by default except the lemma groups, which are not needed on their own:
-  "Lemmas proved for it" under a theorem, "Congruence rules", "Other lemmas";
+- only sections nest. A definition, a lemma and a theorem are rows of one form; a lemma stands before the
+  theorems whose proofs cite it, and no row is grouped under another one;
+- every section is expanded by default except "Congruence rules" and "Other lemmas";
 - the outline of every system starts with its rules: the rule blocks of the theory file (MKTD2, MKTD3, ZFCT,
   ROCQ, LEAN, HoTT, AnTT), the records "Inference rules" of the generator (NBGT, BASE), or the rows of
   `docs/reference/proof_constructors.tsv` without the group Axioms (MKTD1, `kernel_rules` in `mktd1_outline.ML`);
@@ -35,16 +35,17 @@ Layout:
   any, is the separate command after it (`Notation In infix "∈"`; the forms are in NOTATION.txt, section 6;
   in MKTD3 the form is read off the printer's output for the symbol applied to variables, which follows as an example); explanations and notes are comments, starting with `#`,
   shown in the colour halfway between the outline's green and gray;
-- nested sections are indented by 2 characters, with a line on the left; the lemmas proved for an
-  entry are indented by the width of the number column (7 `ch`), so they start under the entry's kind
-  and name;
+- the numbers stand in a column at the left edge, whatever the depth of the section (`.ol-num` in the site's
+  `css/obelisk_pages.css`; `NUMBERS` in `tools/outline_pdfs.py`); nested sections are indented by 2
+  characters to the right of it, with a line on the left;
+- `Proof.` and, below an unfolded proof, `QED.` have no indent of their own: they start where the kind (`Lem`,
+  `Thm`) of the row they belong to starts, which depends on the section the row is in;
 - the download of an outline is a text file, `generated/MKTD1_outline.txt` and so on (`outline_text_file`,
   `outline_tree_text`): the same rows without numbers, the lines after the first indented by two or more,
-  lemmas by four, section titles and remarks as comments. A system with a theory file of its own
+  section titles and remarks as comments. A system with a theory file of its own
   (ZFCT, ROCQ, LEAN, HoTT, AnTT) offers that file, which `./obelisk compile` checks;
-- inside a section its own rows come first, sorted stably by kind: constants, axioms (and
-  postulates), definitions, theorems and rules (types and constants before axioms) (the spec order holds within one kind); then its
-  subsections, in spec order;
+- inside a section its own rows come first: types, constants, axioms (and postulates), then definitions,
+  lemmas, theorems and rules in spec order; then its subsections, in spec order;
 - a structure `{Name}` groups a constant with its axioms, definitions and theorems. Its rows get
   the derived names `Name__row` (innermost structure): the anchor id and tooltip on the page
   (`MKTD3_outline.html#Pairs__thm_dunaev_pair_injectivity`) and a comment `# Name__row` in the
@@ -54,16 +55,35 @@ Rules (checked by the generator):
 - every name must exist, and an entry is placed at most once;
 - an entry that is not placed appears in the section "Not yet sorted";
 - MKTD1: every axiom is placed under the top-level section `Axioms` or inside a structure;
-- MKTD1 lemmas: `lem_X_membership` belongs to `def_X` without being listed; congruence
+- MKTD1 lemmas: `lem_X_membership` follows `def_X` without being listed; congruence
   lemmas (built only when a proof needs them) form the collapsed section "Congruence rules";
   other unlisted lemmas go to the collapsed section "Other lemmas".
 
-Mark a section [closed] only if, like a lemma group, it is not read on its own.
+Mark a section [closed] only if, like "Congruence rules", it is not read on its own.
 
-The readers see consecutive positions in the final outline, including declarations and nested lemmas.
+The readers see consecutive positions in the final outline, including declarations and lemmas.
 Use stable names in references. A formula occurrence links to the declaring or defining row.
 A row name opens its standalone page. MKTD1 definitions are grouped by subject before the axioms
 and theorems that cite them. Keep each defining formula after its prerequisites.
 
 MKTD1 uses Def Schema for registered binder definitions parameterized by a formula body.
 The schema can be presented by a single formula quantifying over formula syntax.
+
+## Lines of a derivation
+
+An outline and the proofs in it are lines of a formal language (decision `mktd1/derivation-lines`). Text for the reader
+is a comment, a line or the end of a line that starts with `#`; what a form means is explained here, not on the pages.
+A derivation of the MKTD1 kernel (`write_derivation` in `mktd1_outline.ML`) has these lines, in this order:
+
+```
+# unchecked postulates: NAME, ...        only if the proof uses some
+C1 = [FORMULA, ...]                      a context; it has a name if two or more steps have it
+5 RULE (thm_name, 4) : (THEORY,C1⊢FORMULA)
+§1 = FORMULA                             a formula that occurs again, only on long pages
+```
+
+- A step has a number, the rule, its premises and its sequent. RULE is a rule of the kernel, without the `P` and `_prf`
+  of its constructor, with the name of the definition for a definition rule; or a proof alias.
+- A premise is an earlier step of the same derivation or a named result, never a step of another derivation.
+- A sequent has one step. Every step is used by the last one, which is the conclusion (`#conclusion`).
+- The name of a context or formula stands for exactly the text after its `=`.

@@ -1027,19 +1027,17 @@ fun outline2_html rows : string =
     (if kind = symbolWord then
        (case outline2_notation name st of
           NONE => ""
-        | SOME (t, form) => htSpanA [htAttr "class" "ol-num"] (outline2_pad 9 "") ^
-                    htSpanA [htAttr "class" "ol-kind ol-Notation"] (outline2_pad 4 notationWord) ^
+        | SOME (t, form) => htSpanA [htAttr "class" "ol-kind ol-Notation"] (outline2_pad 4 notationWord) ^
                     html_escape (name ^ " " ^ form) ^ "   " ^ linked_term (fn () => term_to_unicode t) ^ "\n") ^
        (case shown_equations name of
           [] => ""
         | e :: others =>
-            let fun line word (l, r) = htSpanA [htAttr "class" "ol-num"] (outline2_pad 9 "") ^
-                    htSpanA [htAttr "class" "ol-kind ol-Def"] (outline2_pad 4 word) ^
+            let fun line word (l, r) = htSpanA [htAttr "class" "ol-kind ol-Def"] (outline2_pad 4 word) ^
                     linked_term (fn () => term_to_unicode l) ^ " := " ^
                     linked_term (fn () => term_to_unicode r) ^ "\n"
             in line "Def" e ^ String.concat (List.map (line "  where") others) end)
-     else "           " ^ linked_term (fn () => term_to_unicode st) ^ "\n" ^
-          (if outline2_base_kind kind = "Thm" then outline_proof_line "           " (References.proofPage name) else ""))) rows);
+     else "  " ^ linked_term (fn () => term_to_unicode st) ^ "\n" ^
+          (if outline2_base_kind kind = "Thm" then outline_proof_line (References.proofPage name) else ""))) rows);
 
 (* [WHY] The navigation of a page names the pages of its own system first (#8231: MKTD2 pages had
    MKTD3's index and JSON), then the other systems (html_common.ML: other_systems_nav). Symbols are MKTD3's for both systems (one kernel signature). *)
@@ -1247,7 +1245,7 @@ fun outline_with_declarations tree0 declsOf =
   let
     fun collapsed (title, st, rs) =
       OlSection {title = title, expanded = true, namespace = st,
-                 children = List.map (fn r => OlItem (outline_row r, [])) rs}
+                 children = List.map (fn r => OlItem (outline_row r)) rs}
     val declaredAxioms = collapsed ("Axioms as declared in the kernel", SOME "kernel", declsOf "Axm")
   in
     tree0 @ [declaredAxioms, collapsed ("Postulates", NONE, declsOf "Pst")]
@@ -1257,7 +1255,7 @@ fun outline_with_declarations tree0 declsOf =
    and the AST printer can spell the same page address in two ways. *)
 fun prepare_dependent_outline tree =
   let
-    fun rows (OlItem (row, _) : outline_node) = [row]
+    fun rows (OlItem row : outline_node) = [row]
       | rows (OlSection {children, ...}) = List.concat (List.map rows children)
     val existing = List.concat (List.map rows tree)
     fun present name = List.exists (fn (row: outline_row) => #name row = name) existing
@@ -1290,7 +1288,7 @@ fun prepare_dependent_outline tree =
                htSpanA [htAttr "class" ("ol-kind ol-" ^ kind)] (kind ^ " ") ^
                htAA [htAttr "class" "ol-name", htAttr "href" page] (html_escape slug) ^
                html_escape (referenceForm slug) ^ "   " ^ outline_comment_html title ^ "\n",
-        text = num ^ kind ^ " " ^ slug ^ referenceForm slug ^ "   " ^ outline_comment_text title ^ "\n"}, []) end
+        text = num ^ kind ^ " " ^ slug ^ referenceForm slug ^ "   " ^ outline_comment_text title ^ "\n"}) end
     val notations = ("mktd3-application", "Function application", legacy "mktd3-application", NONE) ::
       List.map (fn {href, title, target, ...} => (slugOf href, title, href, target)) (#notation index)
     val active = List.filter (fn (s, _, page, _) => used (legacy s) orelse used page) notations
@@ -1307,8 +1305,8 @@ fun prepare_dependent_outline tree =
     fun arrange namespace (OlSection {title, expanded, namespace = own, children}) =
           let val scope = case own of NONE => namespace | SOME _ => own
               val children' = List.map (arrange scope) children
-              fun id (OlItem (r,_)) = SOME (outline_derived_name scope (#name r)) | id _ = NONE
-              fun uses (OlItem (r,_)) =
+              fun id (OlItem r) = SOME (outline_derived_name scope (#name r)) | id _ = NONE
+              fun uses (OlItem r) =
                     let val refs = ref []
                         fun collect path = (if String.isPrefix "#" path then refs := String.extract (path,1,NONE) :: !refs else (); path)
                     in ignore (outline_map_hrefs collect (#html r)); !refs end

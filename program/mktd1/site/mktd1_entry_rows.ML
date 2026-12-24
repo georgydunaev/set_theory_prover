@@ -84,6 +84,12 @@ val in_context_rule = {constructor = "PInCtx_prf", page = "rule_in_context.html"
   title = "Using a proof under additional assumptions",
   description = "A proof obtained under one list of assumptions can be reused after more assumptions become available. InCtx appends the new assumptions in order. The theory and the conclusion stay the same."};
 
+(* the page of a constructor of the kernel's proof type; the name of its rule: Cut for PCut_prf *)
+fun rule_page constructor =
+  if constructor = #constructor in_context_rule then #page in_context_rule else "rule_" ^ constructor ^ ".html";
+fun rule_constructor stem = "P" ^ stem ^ "_prf";
+fun rule_stem constructor = String.substring (constructor, 1, String.size constructor - String.size "P_prf");
+
 fun in_context_link () = htAA [htAttr "href" (#page in_context_rule)]
                               (#constructor in_context_rule);
 

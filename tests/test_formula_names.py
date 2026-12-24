@@ -39,7 +39,7 @@ def write(lines):
             raise AssertionError(result.stdout[-2000:] + result.stderr[-2000:])
         with open(target, encoding="utf-8") as f:
             shown = f.read().split("\n")
-    entries = dict(re.findall(r'<li id="f(\d+)">[^<]*<pre>(.*?)</pre></li>', "\n".join(shown[len(lines):])))
+    entries = dict(re.findall(r'<div[^>]* id="f(\d+)">[^<]*<code>(.*?)</code></div>', "\n".join(shown[len(lines):])))
     return shown[:len(lines)], entries
 
 

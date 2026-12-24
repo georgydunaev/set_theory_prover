@@ -1,7 +1,8 @@
 # MKTD1 outline sections (read by program/mktd1/site/mktd1_outline.ML, write_outline; format in
 # program/shared/html/outline_format.md). One "=" per level; every section is expanded on the page unless
 # marked "[closed]"; "{Name}" marks a structure. An entry name at the start of a line places that
-# entry; an indented lemma name below it lists a lemma proved for that entry. Positions follow the final outline order.
+# entry, a lemma like a theorem: a lemma stands before the theorems whose proofs cite it. The rows are
+# numbered in the final order.
 
 = Definitions
 == Logical notation
@@ -283,6 +284,7 @@ thm_set2_pair
 thm_numeral_tags_distinct
 thm_universal_class_inductive
 thm_omega_inductive
+lem_dunaev_pair_set
 thm_omega_transitive
 thm_omega_ordinal
 thm_omega_in_ordinals
@@ -291,11 +293,11 @@ thm_transfinite_approx_coherence
 thm_transfinite_recursion_equation
 thm_transfinite_recursion_uniqueness
 thm_approx_coherence_on_overlap
+lem_pure_graph_ext
+lem_family_ext
 thm_approximation_unique
+lem_recursion_values_unique
 thm_recursion_graph_unique
-  lem_pure_graph_ext
-  lem_recursion_values_unique
-  lem_family_ext
 thm_empty_recursion_approximation
 thm_successor_recursion_approximation
 thm_limit_recursion_approximation
@@ -311,8 +313,9 @@ thm_card_le_implies_cardinal_le
 thm_set_from_injection_into_set
 thm_proper_class_iff_cardinality_ordinals
 thm_cardinality_injects
+lem_ordinal_member_is_subclass
 thm_universe_injects_into_ordinals
-  lem_class_injects_into_cardinality
+lem_class_injects_into_cardinality
 thm_card_less_order
 thm_cardinality_sub_ordinals
 thm_class_le_iff_cardinality_sub
@@ -322,9 +325,8 @@ thm_cardinality_idempotent
 thm_cardinal_iff_own_cardinality
 thm_cardinality_is_cardinal
 thm_set_cardinality_in_on
+lem_cardinality_sub_comparable
 thm_class_size_comparable
-  lem_cardinality_sub_comparable
-  lem_ordinal_member_is_subclass
 thm_class_less_iff_cardinality_member
 thm_smaller_class_is_set
 thm_cardinal_induction
@@ -368,6 +370,12 @@ thm_exhaustion_by_rank
 thm_product_injects_into_ordinal_product
 thm_omega_closed_under_sum
 thm_omega_closed_under_product
+lem_omega_finite_sub
+lem_on_omega_compare
+lem_omega_pigeonhole
+lem_dunaev_pair_diag_set
+lem_omega_lesseq_self
+lem_omega_card_eq
 thm_infinite_ordinal_square
 thm_infinite_class_square
 thm_infinite_class_product
@@ -466,13 +474,6 @@ thm_union_injects_into_sum
 thm_class_product_distributive
 thm_universal_class_is_tight
 thm_omega_cardinal
-  lem_omega_finite_sub
-  lem_on_omega_compare
-  lem_omega_pigeonhole
-  lem_dunaev_pair_diag_set
-  lem_dunaev_pair_set
-  lem_omega_lesseq_self
-  lem_omega_card_eq
 thm_set_less_than_universal_class
 thm_cardinality_of_universal_class
 thm_ordinals_cardinal
@@ -496,26 +497,26 @@ thm_von_neumann_stage_sub_universe
 thm_universe_sub_von_neumann_stage
 thm_universe_eq_von_neumann_stage_inter_on
 thm_von_neumann_stage_graph_is_class_function
+lem_von_neumann_stage_function_exists
+lem_stage_function_laws
+lem_class_function_sub
+lem_stage_function_unique
 thm_von_neumann_stage_graph_laws
-  lem_von_neumann_stage_function_exists
-  lem_stage_function_laws
-  lem_class_function_sub
-  lem_stage_function_unique
 thm_every_set_in_von_neumann_stage
 thm_set_rank_graph_is_class_function
 thm_set_rank_is_least_stage
+lem_set_rank_function_exists
+lem_set_rank_function_unique
 thm_set_rank_graph_laws
-  lem_set_rank_function_exists
-  lem_set_rank_function_unique
 thm_set_rank_emptyset
 thm_set_rank_singleton
 thm_set_rank_one
 thm_set_rank_two
 thm_class_universe_indexed_union_closed
+lem_indexed_union_closed_universe_eq_stage
 thm_class_universe_eq_von_neumann_stage
-  lem_indexed_union_closed_universe_eq_stage
+lem_ordinal_not_in_its_stage
 thm_hf_not_class_universe
-  lem_ordinal_not_in_its_stage
 thm_omega_sub_hf
 thm_hf_empty_member
 thm_hf_succ_closed

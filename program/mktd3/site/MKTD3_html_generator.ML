@@ -109,7 +109,7 @@ val _ =
     val declsOf = outline_decls_of declRows
     val tree0 = outline_tree {spec = read_nbg_outline_spec "mktd3/theories/library.mktd3",
                               items = List.map row recRows @ List.map row (declsOf "Typ" @ declsOf symbolWord),
-                              lemmas = [], owner = fn _ => NONE, extra = fn _ => NONE}
+                              lemmas = [], follows = fn _ => NONE, extra = fn _ => NONE}
     val tree = outline_with_declarations tree0 declsOf
     val tree = prepare_dependent_outline tree
     val _ = write_both (outline_text_file nameMKTD3) (outline_text

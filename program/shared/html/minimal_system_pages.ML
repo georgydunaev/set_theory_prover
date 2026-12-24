@@ -121,12 +121,12 @@ struct
          html = htSpanA (htClass "ol-num") (pad 9 (#num rc)) ^
                 htSpanA (htClass ("ol-kind ol-" ^ #kind rc)) (pad 4 (#kind rc)) ^
                 htAA [htAttr "class" "ol-name", htAttr "href" (record_href rc)] (html_escape (#name rc)) ^ "\n" ^
-                "           " ^ html_escape (#text rc) ^ "\n" ^
-                (if isSome (proof_of rc) then outline_proof_line "           " (record_href rc) else ""),
+                "  " ^ html_escape (#text rc) ^ "\n" ^
+                (if isSome (proof_of rc) then outline_proof_line (record_href rc) else ""),
          text = pad 9 (#num rc) ^ pad 4 (#kind rc) ^ #name rc ^ "\n           " ^ #text rc ^ "\n"}
       val tree = List.map (fn (title, rs) =>
         OlSection {title = title, expanded = true, namespace = NONE,
-                   children = List.map (fn rc => OlItem (row rc, [])) rs}) sections
+                   children = List.map (fn rc => OlItem (row rc)) rs}) sections
 
       val links =
         [(outline_stem ^ ".html", system ^ " outline"), (entries, system ^ " entries"),

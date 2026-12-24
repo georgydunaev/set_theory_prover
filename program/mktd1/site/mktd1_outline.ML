@@ -103,10 +103,10 @@ fun outline_html_rows (rows) : string =
       htAA [htAttr "class" "ol-name", htAttr "href" (if kind = "Lem" then lemma_statement_page name else entry_proof_page name)] (html_escape name) ^
       (if outline_evidence (num, kind) = "" orelse proved then ""
        else "   [" ^ html_escape (outline_evidence (num, kind)) ^ "]") ^ "\n" ^
-      "         " ^ render_occurrences UnicodeView "" name false fm ^ "\n" ^
+      "  " ^ render_occurrences UnicodeView "" name false fm ^ "\n" ^
       (if clean_plain_text side = "" then ""
-       else "         " ^ htSpanA [htAttr "class" "ol-side"] ("side condition: " ^ (if name = "rul_in_t" then transfer_condition_html "" else format_unicode_html_base "" side)) ^ "\n") ^
-      (if proved then outline_proof_line "         " ("proofs/" ^ derivation_page name) else "")
+       else "  " ^ htSpanA [htAttr "class" "ol-side"] ("side condition: " ^ (if name = "rul_in_t" then transfer_condition_html "" else format_unicode_html_base "" side)) ^ "\n") ^
+      (if proved then outline_proof_line ("proofs/" ^ derivation_page name) else "")
     end) rows);
 
 fun theorem_page (number, title, row) =
@@ -129,16 +129,14 @@ fun kernel_rules () : outline_node list =
       case String.fields (fn c => c = #"\t") line of
           stem :: _ :: schema :: reading :: _ =>
             let
-              val name = "P" ^ stem ^ "_prf"
-              val page = if name = #constructor in_context_rule then #page in_context_rule else "rule_" ^ name ^ ".html"
               val (number, kind, indent) = (outline_pad 7 "", outline_pad 4 "Rul", "         ")
             in
-              OlItem ({name = name, kind = "Rul",
+              OlItem {name = stem, kind = "Rul",
                 html = htSpanA [htAttr "class" "ol-num"] number ^ htSpanA [htAttr "class" "ol-kind ol-Rul"] kind ^
-                       htAA [htAttr "class" "ol-name", htAttr "href" ("proofs/" ^ page)] name ^ "\n" ^
-                       indent ^ html_escape (plain schema) ^ "\n" ^ indent ^ outline_comment_html (plain reading) ^ "\n",
-                text = number ^ kind ^ name ^ "\n" ^ indent ^ plain schema ^ "\n" ^
-                       indent ^ outline_comment_text (plain reading) ^ "\n"}, [])
+                       htAA [htAttr "class" "ol-name", htAttr "href" ("proofs/" ^ rule_page (rule_constructor stem))] stem ^ "\n" ^
+                       "  " ^ html_escape (plain schema) ^ "\n" ^ "  " ^ outline_comment_html (plain reading) ^ "\n",
+                text = number ^ kind ^ stem ^ "\n" ^ indent ^ plain schema ^ "\n" ^
+                       indent ^ outline_comment_text (plain reading) ^ "\n"}
             end
         | _ => raise Fail (kernel_rules_file ^ ": not a row: " ^ line)
     (* from the last line to the first: the rows below the heading, the groups below them *)
@@ -185,7 +183,7 @@ fun write_outline () : int =
   let
     val (rows, lemmas) = outline_rows ()
     (* A proof tree can repeat a shared subproof millions of times. Each distinct sequent is
-       printed once, on the first page that needs it, and every later use links to that line.
+       printed once on a page, and every other use there links to that line.
        [WHY] A line is identified by the text of its sequent, not by pointer sharing: sharing
        differs between a fresh load and a saved heap, which renumbered hundreds of pages per
        export (#8214), and a sequent derived twice in different ways was printed twice with its
@@ -193,7 +191,6 @@ fun write_outline () : int =
     type derivation_step = {page: string, line: int, statement: Stmt.Expression}
     type node = {statement: Stmt.Expression, key: string option ref}
     val nodes = NodeMemo.new Thm.node_hash : (Prf, node) NodeMemo.table
-    val printed : derivation_step HashArray.hash = HashArray.hash 65536
     (* one string per distinct sequent, however many proof nodes state it *)
     val keys : string HashArray.hash = HashArray.hash 65536
     fun intern text =
@@ -340,138 +337,151 @@ fun write_outline () : int =
                                           " &middot; " ^ html_escape note)
       in write_both "proofs/aliases.html"
            (header ^ htUl (String.concat (List.map item (List.rev (!SeqKitBase.alias_notes)))) ^ html_footer_sub) end
+    (* The page of a derivation is a list of lines, without prose (decision mktd1/derivation-lines; the forms are in
+       shared/html/outline_format.md): the named contexts, C1 = [...]; the steps, 5 Cut (thm_x, 4) : (F,C1|-...);
+       the named formulas. The steps are collected first and written when it is known which of them the
+       conclusion uses. A sequent has one step on its page; a premise is a step of the same page or a named
+       result.
+       [WHY] A step used to be cited from whatever page printed its sequent first, so a proof cited steps of
+       unrelated proofs. *)
+    datatype premise = Step of int | Result of string   (* the index of a step; the name of a named result *)
+    type step = {proof : Prf, key : string, premises : (premise * Stmt.Expression) list}
     fun write_derivation (name, th) =
       let
         val page = derivation_page name
-        val lines = ref ([] : (string * string * string) list)   (* number, rule, sequent *)
+        val steps = ref ([] : step list)   (* the last one first *)
         val count = ref 0
-        (* Each nonempty context is listed once per page as Gamma_n; lines refer to it. *)
-        val contexts = ref ([] : (string * string) list)
-        (* a formula that occurs again on a long page gets a name; the lines are written after all were seen *)
-        val names = FormulaNames.table ()
-        val context_numbers : int HashArray.hash = HashArray.hash 1024
-        val context_count = ref 0
-        fun context_number c =
-          case HashArray.sub (context_numbers, c) of
-                  SOME n => n
-                | NONE =>
-                  let val _ = context_count := !context_count + 1
-                      val n = !context_count
-                      val _ = HashArray.update (context_numbers, c, n)
-                      val _ = contexts := (Int.toString n, FormulaNames.add names c) :: !contexts
-                  in n end
-        fun context_link number =
-          let val n = Int.toString number
-          in htAA [htAttr "href" ("#ctx-" ^ n)] (s_context_variable ^ htSub n) end
-        (* the key of a sequent (page independent) and its line *)
-        fun render st =
-          case sequent_parts st of
-              SOME (t, c, f) =>
-                let
-                    (* [WHY] the empty context prints as two characters; a label would be longer *)
-                    fun show () = "(" ^ t ^ "," ^
-                                  (if String.size c <= 2 then c else FormulaNames.link (context_number c)) ^
-                                  s_derives ^ f ^ ")"
-                in (String.concatWith "\n" [t, c, f], show) end
-            | NONE => let val whole = plain (fn () => Stmt.Expression.dStr dStr_init st)
-                      in (whole, fn () => whole) end
-        fun reference ({page=target, line=0, ...}: derivation_step) =
-              htAA [htAttr "href" (target ^ "#conclusion")]
-                (String.substring (target, 0, String.size target - String.size "_derivation.html"))
-          | reference ({page=target, line, ...}: derivation_step) =
-          let val n = Int.toString line
-          in htAA [htAttr "href" ((if page = target then "" else target) ^ "#step-" ^ n)]
-                  (if target = page then n else String.substring (target, 0,
-                     String.size target - String.size "_derivation.html") ^ " / " ^ n)
-          end
-        val at_root = ref true
-        fun visit (p : Prf) : derivation_step =
-          let val nd = node_of p
-              val conclusion = #statement nd
-              val is_root = !at_root
-              val _ = at_root := false
-              val (key, show) =
-                case !(#key nd) of
-                    SOME key => (key, fn () => #2 (render conclusion) ())
-                  | NONE => let val (text, show) = render conclusion
-                                val key = intern text
-                                val _ = #key nd := SOME key
-                            in (key, show) end
-              fun derive () = visit_new p conclusion key show
-              (* [WHY] #8220: a kernel citation PThm_prf nm is shown as a link to the
-                 derivation of nm, like a sequent that states a named result *)
-              val cited = case (HashArray.sub (named, key), p) of
-                              (* the page of the result with this statement: a lemma
-                                 label that names an index entry has the entry's page *)
-                              (SOME page_name, _) => SOME page_name
+        val printed : int HashArray.hash = HashArray.hash 1024
+        fun key_of nd =
+          case !(#key nd) of
+              SOME key => key
+            | NONE => let val key = intern (sequent_key (#statement nd)) in #key nd := SOME key; key end
+        fun visit is_root (p : Prf) : premise =
+          let
+            val key = key_of (node_of p)
+            (* [WHY] #8220: a kernel citation PThm_prf nm is a link to the derivation of nm, like a sequent that
+               states a named result; a lemma label that names an index entry has the page of the entry *)
+            val cited = if is_root then NONE else
+                          case (HashArray.sub (named, key), p) of
+                              (SOME other, _) => if other = name then NONE else SOME other
                             | (NONE, Prf_id (PThm_prf nm)) => SOME nm
                             | _ => NONE
-          in if is_root then derive () else
-             case (cited, HashArray.sub (printed, key)) of
-                 (SOME other, earlier) =>
-                   if other <> name then {page = derivation_page other, line = 0, statement = conclusion}
-                   else (* the result's own statement inside its proof: derived once on its page *)
-                     (case earlier of
-                          SOME step => if #page step = page then step else derive ()
-                        | NONE => derive ())
-               | (NONE, SOME step) => step
-               | (NONE, NONE) => derive ()
-          end
-        and visit_new (p as Prf_id raw) conclusion key show : derivation_step =
+          in
+            case (cited, HashArray.sub (printed, key)) of
+                (SOME other, _) => Result other
+              | (NONE, SOME i) => Step i
+              | (NONE, NONE) =>
                   let
                     (* a proof alias is one step citing its premises; its body is on its page *)
-                    val premises = List.map visit (case raw of PAlias_prf (_, ps, _) => ps
-                                                             | _ => Thm.prev_proofs p)
-                    val _ = count := !count + 1
-                    val n = Int.toString (!count)
-                    val step = {page=page, line= !count, statement=conclusion}
-                    val rule = rule_name p
-                    val label = case raw of PKernelDef_prf (id, _) => rule ^ " " ^ id
-                                          | PBinderDef_prf (id, _, _, _) => rule ^ " " ^ id
-                                          | _ => rule
-                    val refs = case premises of [] => ""
-                             | _ => " (" ^ String.concatWith ", " (List.map reference premises) ^ ")"
-                    val rule_html = case raw of PInCtx_prf _ => in_context_link ()
-                                              | PAlias_prf (nm, _, _) =>
-                                                  htAA [htAttr "href" (alias_page nm)] (html_escape nm)
-                                              | _ => html_escape label
-                    val _ = case (!library_example, raw) of
-                        (NONE, PInCtx_prf (added as EInject (HX (XCtx (_ :: _))), child)) =>
-                          if List.null (Thm.prev_proofs child) then () else
-                            library_example := SOME (example (#statement (node_of child)) added conclusion ^
-                              htP (htAA [htAttr "href" (page ^ "#step-" ^ n)]
-                                  (html_escape name ^ ", step " ^ n)))
-                      | _ => ()
-                    val row = (n, htCode rule_html ^ refs, FormulaNames.add names (show ()))
-                    val _ = case raw of
-                                PAlias_prf (nm, ps, body) =>
-                                  record_alias_example (nm, String.size key, step,
-                                                        List.map (fn q => #statement (node_of q)) ps, body)
-                              | _ => record_example (rule, String.size key, step, premises)
-                    val _ = HashArray.update (printed, key, step)
-                    val _ = lines := row :: !lines
-                  in step end
-        val root = visit (Thm.prf th)
-        val _ = if #statement root = Thm.Stmt_Expression th then ()
+                    val children = case p of Prf_id (PAlias_prf (_, ps, _)) => ps | _ => Thm.prev_proofs p
+                    val premises = List.map (fn q => (visit false q, #statement (node_of q))) children
+                  in
+                    (* the sequent of this step may have been derived for one of its premises *)
+                    case HashArray.sub (printed, key) of
+                        SOME i => Step i
+                      | NONE =>
+                          let val i = !count
+                          in count := i + 1;
+                             steps := {proof = p, key = key, premises = premises} :: !steps;
+                             HashArray.update (printed, key, i);
+                             Step i end
+                  end
+          end
+        val root = case visit true (Thm.prf th) of Step i => i | Result other => raise Fail (name ^ " cites " ^ other)
+        val _ = if #statement (node_of (Thm.prf th)) = Thm.Stmt_Expression th then ()
                 else raise Fail ("Derivation conclusion differs from " ^ name)
-        val header = page_start ("Derivation of " ^ html_escape name, "../")
+        val all = Vector.fromList (List.rev (!steps))
+        (* the number of a step; 0: the conclusion does not use it. The premises of a step come before it. *)
+        val numbers = Array.array (Vector.length all, 0)
+        val _ = Array.update (numbers, root, 1)
+        val _ = List.app (fn i =>
+                  if Array.sub (numbers, i) = 0 then () else
+                    List.app (fn (Step k, _) => Array.update (numbers, k, 1) | _ => ()) (#premises (Vector.sub (all, i))))
+                  (List.tabulate (root + 1, fn i => root - i))
+        val last = Array.foldli (fn (i, used, n) => if used = 0 then n else (Array.update (numbers, i, n + 1); n + 1)) 0 numbers
+        val kept = List.filter (fn i => Array.sub (numbers, i) > 0) (List.tabulate (root + 1, fn i => i))
+        (* theory, context and formula of a step, read from its key (sequent_key) *)
+        fun parts ({key, proof, ...} : step) =
+          case (#statement (node_of proof), Substring.position "\n" (Substring.full key)) of
+              (EInject (HA (ApStmt _)), (t, rest)) =>
+                let val (c, f) = Substring.position "\n" (Substring.triml 1 rest)
+                in SOME (Substring.string t, Substring.string c, Substring.string (Substring.triml 1 f)) end
+            | _ => NONE
+        val uses : int HashArray.hash = HashArray.hash 1024
+        fun uses_of c = getOpt (HashArray.sub (uses, c), 0)
+        val _ = List.app (fn i => case parts (Vector.sub (all, i)) of
+                                      SOME (_, c, _) => HashArray.update (uses, c, uses_of c + 1)
+                                    | NONE => ()) kept
+        (* a context of two steps or more has a name; the empty context prints as two characters *)
+        fun has_name c = String.size c > 2 andalso uses_of c > 1
+        val names = FormulaNames.table ()
+        val contexts = ref ([] : (int * string) list)
+        val context_numbers : int HashArray.hash = HashArray.hash 1024
+        fun context_number c =
+          case HashArray.sub (context_numbers, c) of
+              SOME n => n
+            | NONE => let val n = List.length (!contexts) + 1
+                      in HashArray.update (context_numbers, c, n);
+                         contexts := (n, FormulaNames.add names c) :: !contexts; n end
+        fun shown_sequent s =
+          case parts s of
+              SOME (t, c, f) => "(" ^ t ^ "," ^ (if has_name c then FormulaNames.link (context_number c) else c) ^
+                                s_derives ^ f ^ ")"
+            | NONE => #key s
+        fun number i = Array.sub (numbers, i)
+        fun step_at (i, statement) : derivation_step = {page = page, line = number i, statement = statement}
+        fun premise_step (Step i, statement) = step_at (i, statement)
+          | premise_step (Result other, statement) = {page = derivation_page other, line = 0, statement = statement}
+        fun reference (Step i, _) = let val n = Int.toString (number i) in htAA [htAttr "href" ("#step-" ^ n)] n end
+          | reference (Result other, _) = htAA [htAttr "href" (derivation_page other ^ "#conclusion")] (html_escape other)
+        fun rule_html (p as Prf_id raw) =
+          case raw of
+              PAlias_prf (nm, _, _) => htAA [htAttr "href" (alias_page nm)] (html_escape nm)
+            | _ => let val constructor = rule_name p
+                   in htAA [htAttr "href" (rule_page constructor)] (rule_stem constructor) ^
+                      (case raw of PKernelDef_prf (id, _) => " " ^ html_escape id
+                                 | PBinderDef_prf (id, _, _, _) => " " ^ html_escape id
+                                 | _ => "") end
+        fun record i =
+          let
+            val {proof as Prf_id raw, key, premises} = Vector.sub (all, i)
+            val step = step_at (i, #statement (node_of proof))
+          in
+            (case (!library_example, raw) of
+                 (NONE, PInCtx_prf (added as EInject (HX (XCtx (_ :: _))), child)) =>
+                   if List.null (Thm.prev_proofs child) then () else
+                     library_example := SOME (example (#statement (node_of child)) added (#statement step) ^
+                       htP (htAA [htAttr "href" (page ^ "#step-" ^ Int.toString (#line step))]
+                           (html_escape name ^ ", step " ^ Int.toString (#line step))))
+               | _ => ());
+            (case raw of
+                 PAlias_prf (nm, _, body) => record_alias_example (nm, String.size key, step, List.map #2 premises, body)
+               | _ => record_example (rule_name proof, String.size key, step, List.map premise_step premises))
+          end
+        val _ = List.app record kept
+        val rows = List.map (fn i => let val s = Vector.sub (all, i) in (i, s, FormulaNames.add names (shown_sequent s)) end) kept
+        val shown = FormulaNames.shownNumbers names
+        fun context_name n = s_context_variable ^ htSub (Int.toString n)
+        val formula = FormulaNames.html names shown
+                        (fn n => htAA [htAttr "href" ("#ctx-" ^ Int.toString n)] (context_name n))
+        fun context_line (n, c) =
+          htDivA [htAttr "class" "name", htAttr "id" ("ctx-" ^ Int.toString n)] (context_name n ^ " = " ^ htCode (formula c))
+        (* a citation of this result links to #conclusion, its last step *)
+        fun step_line (i, {proof, premises, ...} : step, sequent) =
+          let val n = Int.toString (number i)
+          in htDivA [htAttr "class" "step", htAttr "id" ("step-" ^ n)]
+               (htSpanA (htAttr "class" "step-number" :: (if i = root then [htAttr "id" "conclusion"] else [])) (n ^ " ") ^
+                rule_html proof ^
+                (case premises of [] => "" | _ => " (" ^ String.concatWith ", " (List.map reference premises) ^ ")") ^
+                " : " ^ htCode (formula sequent)) end
         val assumptions = Thm.unchecked_assumptions (Thm.prf th)
         val evidence = if null assumptions then "" else
-          htP (htStrong "Assumes unchecked postulates" ^ " &mdash; " ^
-               String.concatWith ", " (List.map (htCode o html_escape) assumptions) ^ ".")
-        val shown = FormulaNames.shownNumbers names
-        val formula = FormulaNames.html names shown context_link
-        fun context_row (n, c) = htElemA "li" [htAttr "id" ("ctx-" ^ n)] (htCode (s_context_variable ^ htSub n) ^ htPre (formula c))
-        fun step_row (n, rule, sequent) = htElemA "li" [htAttr "id" ("step-" ^ n)] (rule ^ htPre (formula sequent))
-        val context_list = if null (!contexts) then "" else
-          htP (htStrong "Contexts" ^ " &mdash; a line " ^ htCode ("(&hellip;, " ^ s_context_variable ^ htSub "n" ^ html_escape s_derives ^ "&hellip;)") ^
-               " has the context " ^ s_context_variable ^ htSub "n" ^ " listed here.") ^
-          htUl (String.concat (List.map context_row (List.rev (!contexts))))
-        (* [WHY] a citation of this result links to #conclusion (its last step);
-           tools/render_proof_constructors.py reads it the same way *)
-        val body = htDivA [htAttr "id" proof_id] (evidence ^ htPA [htAttr "id" "conclusion"] ("Conclusion at step " ^ reference root ^ ". Premise numbers link to the inferences used; a sequent that occurs again links to its first derivation, and the statement of another named result links to that result.") ^
-                   context_list ^ htOl (String.concat (List.map step_row (List.rev (!lines)))) ^
-                   FormulaNames.entries names shown context_link)
+          htDiv (outline_comment_html ("unchecked postulates: " ^ String.concatWith ", " assumptions))
+        val body = htDivA [htAttr "id" proof_id, htAttr "class" "derivation"]
+          (evidence ^ String.concat (List.map context_line (List.rev (!contexts))) ^
+           String.concat (List.map step_line rows) ^ FormulaNames.entries names shown (fn n =>
+             htAA [htAttr "href" ("#ctx-" ^ Int.toString n)] (context_name n)))
+        val header = page_start ("Derivation of " ^ html_escape name, "../")
       in write_both ("proofs/" ^ page) (header ^ body ^ html_footer_sub) end
     fun index_proof (_, "Thm", name, _, _) =
           Option.app (fn th => write_derivation (name, th)) (EntryProofs.witness name)
@@ -536,8 +546,8 @@ fun write_outline () : int =
       end
     (* [WHY] The outline is a tree of collapsible sections
        (program/mktd1/outline.txt). A membership lemma lem_X_membership belongs to its
-       definition def_X; congruence lemmas form the collapsed section "Congruence rules"; the
-       spec lists the lemmas proved for one theorem under it. Every axiom sits in "Axioms". *)
+       definition def_X and follows it; congruence lemmas form the collapsed section "Congruence rules"; the
+       spec places the other lemmas. Every axiom sits in "Axioms". *)
     val spec = read_outline_spec "mktd1/outline.txt"
     fun one (r as (_, kind, name, _, _)) =
       {name = name, kind = kind, html = outline_html_rows [r], text = outline_plain [r]}
@@ -565,10 +575,9 @@ fun write_outline () : int =
               htAA [htAttr "class" "ol-name", htAttr "href" ("symbols/" ^ slug)] (html_escape name) ^
               typedHtml ^ html_escape form ^ "\n" ^
               (if not hasNotation then "" else
-                 htSpanA [htAttr "class" "ol-num"] (outline_pad 7 "") ^
                  htSpanA [htAttr "class" "ol-kind ol-Notation"] (outline_pad 4 notationWord) ^
                  html_escape name ^ "   " ^ html_escape notation ^ "\n") ^
-              "         " ^ outline_comment_html gloss ^ "\n",
+              "  " ^ outline_comment_html gloss ^ "\n",
        text = outline_pad 7 "" ^ outline_pad 4 shown ^ name ^ typed ^ form ^ "\n" ^
               (if not hasNotation then "" else
                  outline_pad 7 "" ^ outline_pad 4 notationWord ^ name ^ "   " ^ notation ^ "\n") ^
@@ -652,7 +661,7 @@ fun write_outline () : int =
                                       form_of_page (slug, clean_plain_text glyph), gloss))
          else NONE end
     val entryItems = types @ constants @ List.mapPartial syntax personal_symbol_pages @ statements
-    fun owner l =
+    fun follows l =
       if String.isPrefix "lem_" l andalso String.isSuffix "_membership" l then
         let val d = "def_" ^ String.substring (l, 4, String.size l - 4 - String.size "_membership")
         in if List.exists (fn r => #name r = d) entryItems then SOME d else NONE end
@@ -671,17 +680,15 @@ fun write_outline () : int =
               walk r open_ (if not (allowed open_) andalso
                                List.exists (fn (_, k, n, _, _) => n = e andalso k = "Axm") entryRows
                             then e :: acc else acc)
-          | walk (OlsLemma _ :: r) open_ acc = walk r open_ acc
       in walk spec [] [] end
     val _ = if List.null misplacedAxioms then ()
             else raise Fail ("outline: axioms outside the section Axioms and outside every structure: " ^ String.concatWith ", " misplacedAxioms)
     val tree = outline_prepare {aliases = aliases, definitions = [], tree = outline_tree
-      {spec = spec, items = entryItems, lemmas = lemmaItems, owner = owner, extra = extra}}
+      {spec = spec, items = entryItems, lemmas = lemmaItems, follows = follows, extra = extra}}
     fun remember (OlSection {children,...}) = List.app remember children
-      | remember (OlItem (row, children)) =
-          (HashArray.update (outline_positions, #name row,
-             Substring.string (Substring.takel Char.isDigit (Substring.full (#text row))));
-           List.app remember children)
+      | remember (OlItem row) =
+          HashArray.update (outline_positions, #name row,
+            Substring.string (Substring.takel Char.isDigit (Substring.full (#text row))))
     val _ = List.app remember tree
     val _ = List.app write_lemma lemmas
     val rules = kernel_rules ()

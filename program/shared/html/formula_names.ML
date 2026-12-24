@@ -134,11 +134,7 @@ struct
   fun entries (t : table) (shown : int -> int) (linked : int -> string) : string =
     let
       fun entry i = case shown i of 0 => ""
-                                  | k => htLiA [htAttr "id" (anchor k)] (name k ^ htPre (html t shown linked (#text (group t i))))
-      val list = String.concat (List.tabulate (!(#count t), entry))
-    in
-      if list = "" then ""
-      else htP (htStrong "Names" ^ " &mdash; a formula that occurs again on this page is written once, here. " ^
-                name 1 ^ " stands for exactly the text of its entry. A click on a name opens it in place.") ^ htUl list
-    end
+                                  | k => htDivA [htAttr "class" "name", htAttr "id" (anchor k)]
+                                           (name k ^ " = " ^ htCode (html t shown linked (#text (group t i))))
+    in String.concat (List.tabulate (!(#count t), entry)) end
 end;
