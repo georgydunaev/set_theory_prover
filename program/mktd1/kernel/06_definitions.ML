@@ -52,6 +52,8 @@ sig
   val def_name : def_cert -> string
   val def_named_head : def_cert -> PrintOccurrence.symbol option
   val def_arity : def_cert -> int
+  (* the symbol of an ordinary definition and the symbol applied to class terms, one for each parameter *)
+  val def_symbol_at : def_cert -> Class.Expression list -> string * Large.Obj.Expression
   val def_total_bound : def_cert -> int
   val def_is_predicate : def_cert -> bool
   val def_formula : def_cert -> Truth.Expression
@@ -1182,6 +1184,24 @@ struct
       | ClassDef r => List.length (#params r)
       | MembershipClassDef r => List.length (#params r)
       | GeneralDef r => List.length (#bound_vars r)
+
+  (* [WHY] The stored left side fixes the style flag and the arity, so the symbol name determines the whole head. *)
+  fun def_symbol_at (c: def_cert) (args: Class.Expression list) : string * Large.Obj.Expression =
+    let
+      fun at vals =
+        if List.length vals = List.length args then List.map (fn t => EInject (HLO (VClass t))) args
+        else raise KernelDefinitionError ("Wrong number of arguments for the symbol of '" ^ #name c ^ "'.")
+      fun operator (EInject (HC (CpSymbol (s, flag, vals)))) =
+            (s, EInject (HLO (VClass (EInject (HC (CpSymbol (s, flag, at vals)))))))
+        | operator _ = raise KernelDefinitionError ("'" ^ #name c ^ "' defines no symbol.")
+    in
+      case #kind c of
+          PredDef {lhs = EInject (HP (TpSymbol (s, flag, vals))), ...} =>
+            (s, EInject (HLO (VTruth (EInject (HP (TpSymbol (s, flag, at vals)))))))
+        | ClassDef {lhs, ...} => operator lhs
+        | MembershipClassDef {lhs_class, ...} => operator lhs_class
+        | _ => raise KernelDefinitionError ("'" ^ #name c ^ "' defines no symbol.")
+    end
 
   fun def_total_bound (c: def_cert) : int =
     case #kind c of
@@ -2761,49 +2781,137 @@ fun EpsClassAx_Stmt_Expression (x : Variable) : Stmt.Expression =
          (ESubst (phi, EInject (HLO (VClass (CEpsClass bphi))), x)));
 
 (** Rules EncAx (axm_enc_<former>), PLAN 10 step 1 (#8262, docs/want/plans/PLAN_10_ARITHMETISED_PROVABILITY.md):
-      forall (alpha beta : Fm), Enc(<[[alpha]] -> [[beta]]>) = <3, <Enc(alpha), Enc(beta)>>   (and so on)
-    one closed axiom of F for each former of Fm_0 and Class_0 done so far; binders and variables
-    follow in step 1b (question Q2 of the plan). A code is a Kuratowski pair <tag, arguments>
-    of sets whose tag is the von Neumann numeral of the former; codes are sets, so the
-    Kuratowski pair is enough.
+      forall (alpha beta : Fm), Enc(<[[alpha]] -> [[beta]]>) = <3, <Enc(alpha), Enc(beta)>>
+      forall (phi : Fm), Enc(<forall x. [[phi]]>) = <10, <Enc(<x>), Enc(phi)>>             (and so on)
+    one closed axiom of F for each former of Fm_0 and Class_0. A code is a Kuratowski pair
+    <tag, arguments> of sets whose tag is the von Neumann numeral of the former. The arguments of the rule:
+      former   a name of enc_formers;
+      name     the definition of the symbol or of the binder symbol ("def_power_class"), the sort of the
+               value ("class", "formula") for let and explicit substitution, "" otherwise;
+      vars     the bound variable, or the variable itself, for the formers that have one.
+    [WHY] The code of a name is the list of its bits, 8 for each character, highest first, as nested pairs
+    ending in the empty set. One numeral for a whole name would be a tower of Succ as long as its value.
     [WHY] SOUNDNESS: in the structure of mktd1_model.tex Enc is the coding function cod of
-    object-level trees into V_omega defined by these equations. The tags are pairwise distinct,
-    so cod is well defined and injective, and each equation is true. The letters are syntax
-    variables, so under restriction R they denote object-level trees. Enc is reflective, so the
-    axioms are statements of F and never of T. **)
+    object-level trees into V_omega defined by these equations. Tags, names and argument lists can be read off
+    a code, so cod is well defined and injective, and each equation is true. The letters are syntax
+    variables, so under restriction R they denote object-level trees. A code variable below the binder of x
+    is spliced with capture, which is the tree that cod reads: x must differ from the letters.
+    <forall x. phi> and <forall y. phi[y/x]> have different codes; no rule identifies them inside a quotation.
+    Enc is reflective, so the axioms are statements of F and never of T.
+    [WHY] Two kinds of trees of Fm_0 have no equation: a quantifier whose variable has a type other than
+    Class (the type is an expression of its own sort, for which there is no code), and a symbol or binder without a
+    definition (it has no arity, no style and no meaning). cod gives them other tags. **)
 local
   fun tag (k: int) : Class.Expression = if k <= 0 then CEmptySet else ord_succ_of (tag (k - 1))
   fun pair (a, b) = COPairKuratowski (a, b)
   fun code k arg = pair (tag k, arg)
-  fun enc_fm (v: Variable) : Class.Expression = CEnc (EInject (HLO (VTruth_Expression (EVar v))))
-  fun enc_cl (v: Variable) : Class.Expression = CEnc (EInject (HLO (VClass_Expression (EVar v))))
+  fun codes (ts: Class.Expression list) : Class.Expression = List.foldr pair CEmptySet ts
+  fun name_code (s: string) : Class.Expression =
+    let fun bits c = List.map (fn p => tag ((ord c div p) mod 2)) [128, 64, 32, 16, 8, 4, 2, 1]
+    in codes (List.concat (List.map bits (String.explode s))) end
   fun enc_quote (f: Truth.Expression) : Class.Expression = CEnc (EInject (HLO (VTruth_Expression (Fm_EQuote f))))
-  val alpha = GlobVar.valpha
-  val beta = GlobVar.vbeta
-  val aa : Truth.Expression = EAnti (EVar alpha)
-  val bb : Truth.Expression = EAnti (EVar beta)
-  fun closed (ty: Huge.Col.Expression) (vs: Variable list) (f: Truth.Expression) : Stmt.Expression =
+  fun enc_quote_cl (t: Class.Expression) : Class.Expression = CEnc (EInject (HLO (VClass_Expression (mk_quote t))))
+  (* the letter v of sort Fm or Class.Expression, as a part of a quoted tree; Enc(<[[v]]>) is Enc(v) *)
+  fun fm v : Truth.Expression = EAnti (EVar v)
+  fun cl v : Class.Expression = EAnti (EVar v)
+  fun enc_fm v = enc_quote (fm v)
+  fun enc_cl v = enc_quote_cl (cl v)
+  val (alpha, beta, gamma) = (GlobVar.valpha, GlobVar.vbeta, GlobVar.vgamma)
+  fun closed (vs: (Variable * Huge.Col.Expression) list) (lhs: Class.Expression) (rhs: Class.Expression) : Stmt.Expression =
     Stmt_Expression Fau (Ctx_EQuote (XCtx []))
-      (List.foldr (fn (v, g) => Fora (TyVariable_id (v, ty)) g) f vs)
+      (List.foldr (fn ((v, ty), g) => Fora (TyVariable_id (v, ty)) g) (Eq lhs rhs) vs)
+  val (aF, bF, gF) = ((alpha, TTruth_Expression), (beta, TTruth_Expression), (gamma, TTruth_Expression))
+  val (aC, bC, gC) = ((alpha, TClass_Expression), (beta, TClass_Expression), (gamma, TClass_Expression))
+  fun hp p : Truth.Expression = EInject (HP p)
   fun binary k mk =
-    closed TTruth_Expression [alpha, beta]
-      (Eq (enc_quote (EInject (HP (mk (aa, bb))))) (code k (pair (enc_fm alpha, enc_fm beta))))
+    closed [aF, bF] (enc_quote (hp (mk (fm alpha, fm beta)))) (code k (pair (enc_fm alpha, enc_fm beta)))
+  fun refuse why = raise (excErr ("EncAx: " ^ why ^ " (#8262)"))
+  fun literal (v: Variable) : string =
+    case v of
+      IVariable_t (EInject (IName_Expre (HS s))) =>
+        if List.exists (fn w => Variable_eq v w) [alpha, beta, gamma]
+        then refuse "the variable has the name of a letter of the axiom" else s
+    | _ => refuse "the variable name must be literal"
+  fun enc_var x = enc_quote_cl (EVar x)
+  (* a binder of x (type Class) with the body [[alpha]] *)
+  fun binder k quoted x = closed [aF] (quoted (ClassBound x (fm alpha))) (code k (pair (enc_var x, enc_fm alpha)))
+  fun named_binder k quoted def is_class x =
+    if not (KernelDefinitions.is_binder_definition def) then refuse ("no binder is defined by " ^ def)
+    else if KernelDefinitions.binder_is_class def <> is_class then refuse ("the binder of " ^ def ^ " has the other sort")
+    else
+      let val sym = KernelDefinitions.binder_symbol def
+      in closed [aF] (quoted (sym, ClassBound x (fm alpha)))
+           (code k (pair (name_code sym, pair (enc_var x, enc_fm alpha)))) end
+  fun letters 0 = []
+    | letters n = letters (n - 1) @ [vari (salpha ^ Int.toString n)]
+  (* symbols take class arguments only (validate_pred_lhs_head, validate_class_lhs_head) *)
+  fun symbol k def is_class =
+    let
+      val cert = KernelDefinitions.lookup_cert def
+                 handle KernelDefinitions.KernelDefinitionError why => refuse why
+      val vs = letters (KernelDefinitions.def_arity cert)
+      val (name, head) = KernelDefinitions.def_symbol_at cert (List.map cl vs)
+                         handle KernelDefinitions.KernelDefinitionError why => refuse why
+      val lhs =
+        case (is_class, head) of
+          (true, EInject (HLO (VClass t))) => enc_quote_cl t
+        | (false, EInject (HLO (VTruth p))) => enc_quote p
+        | _ => refuse ("the symbol of " ^ def ^ " has the other sort")
+    in closed (List.map (fn v => (v, TClass_Expression)) vs) lhs (code k (pair (name_code name, codes (List.map enc_cl vs)))) end
+  (* let and explicit substitution: the value [[beta]] is outside the scope of x *)
+  fun local_binding k mk sort body body_ty enc_body x =
+    let
+      val (value, value_ty, enc_value) =
+        case sort of
+          "class" => (VClass (cl beta), TClass_Expression, enc_cl beta)
+        | "formula" => (VTruth (fm beta), TTruth_Expression, enc_fm beta)
+        | _ => refuse "the sort of the value must be class or formula"
+    in closed [(alpha, body_ty), (beta, value_ty)] (mk (body, EInject (HLO value), x))
+         (code k (pair (enc_var x, pair (enc_value, enc_body)))) end
+  fun in_formula k node sort x =
+    local_binding k (enc_quote o node) sort (fm alpha) TTruth_Expression (enc_fm alpha) x
+  fun in_class k node sort x =
+    local_binding k (enc_quote_cl o node) sort (cl alpha) TClass_Expression (enc_cl alpha) x
+  fun statement (former: string, name: string, vars: Variable list) : Stmt.Expression =
+    case (former, name, vars) of
+      ("bot", "", []) => closed [] (enc_quote (hp TpBot)) (code 0 CEmptySet)
+    | ("top", "", []) => closed [] (enc_quote (hp TpTop)) (code 1 CEmptySet)
+    | ("neg", "", []) => closed [aF] (enc_quote (hp (TpNeg (fm alpha)))) (code 2 (enc_fm alpha))
+    | ("impl", "", []) => binary 3 TpImpl
+    | ("and", "", []) => binary 4 TpAnd
+    | ("or", "", []) => binary 5 TpOr
+    | ("iff", "", []) => binary 6 TpIff
+    | ("in", "", []) => closed [aC, bC] (enc_quote (hp (TpIn (cl alpha, cl beta)))) (code 7 (pair (enc_cl alpha, enc_cl beta)))
+    | ("variable", "", [x]) => closed [] (enc_var x) (code 8 (name_code (literal x)))
+    | ("formula_variable", "", [x]) => closed [] (enc_quote (EVar x)) (code 9 (name_code (literal x)))
+    | ("forall", "", [x]) => binder 10 (enc_quote o hp o TpFora) x
+    | ("exists", "", [x]) => binder 11 (enc_quote o hp o TpExis) x
+    | ("comprehension", "", [x]) => binder 12 (enc_quote_cl o CKappa) x
+    | ("set_epsilon", "", [x]) => binder 13 (enc_quote_cl o CEps) x
+    | ("class_epsilon", "", [x]) => binder 14 (enc_quote_cl o CEpsClass) x
+    | ("operator", def, []) => symbol 15 def true
+    | ("predicate", def, []) => symbol 16 def false
+    | ("class_binder", def, [x]) => named_binder 17 (enc_quote_cl o EInject o HC o CpBinder) def true x
+    | ("formula_binder", def, [x]) => named_binder 18 (enc_quote o hp o TpBinder) def false x
+    | ("class_conditional", "", []) =>
+        closed [aF, bC, gC] (enc_quote_cl (EIf (fm alpha, cl beta, cl gamma)))
+          (code 19 (pair (enc_fm alpha, pair (enc_cl beta, enc_cl gamma))))
+    | ("formula_conditional", "", []) =>
+        closed [aF, bF, gF] (enc_quote (EIf (fm alpha, fm beta, fm gamma)))
+          (code 20 (pair (enc_fm alpha, pair (enc_fm beta, enc_fm gamma))))
+    | ("class_substitution", sort, [x]) => in_class 21 ESubst sort x
+    | ("formula_substitution", sort, [x]) => in_formula 22 ESubst sort x
+    | ("class_let", sort, [x]) => in_class 23 ELet sort x
+    | ("formula_let", sort, [x]) => in_formula 24 ELet sort x
+    | _ => refuse ("no axiom for the former " ^ former ^ " with these arguments")
 in
-  val enc_formers : string list = ["bot", "top", "neg", "impl", "and", "or", "iff", "in"]
-  fun EncAx_Stmt_Expression (former: string) : Stmt.Expression =
-    case former of
-      "bot" => closed TTruth_Expression [] (Eq (enc_quote (EInject (HP TpBot))) (code 0 CEmptySet))
-    | "top" => closed TTruth_Expression [] (Eq (enc_quote (EInject (HP TpTop))) (code 1 CEmptySet))
-    | "neg" => closed TTruth_Expression [alpha]
-                 (Eq (enc_quote (EInject (HP (TpNeg aa)))) (code 2 (enc_fm alpha)))
-    | "impl" => binary 3 TpImpl
-    | "and" => binary 4 TpAnd
-    | "or" => binary 5 TpOr
-    | "iff" => binary 6 TpIff
-    | "in" => closed TClass_Expression [alpha, beta]
-                (Eq (enc_quote (EInject (HP (TpIn (EAnti (EVar alpha), EAnti (EVar beta))))))
-                    (code 7 (pair (enc_cl alpha, enc_cl beta))))
-    | _ => raise (excErr ("EncAx: no axiom for the former " ^ former ^ " (#8262)"))
+  (* in the order of their tags *)
+  val enc_formers : string list =
+    ["bot", "top", "neg", "impl", "and", "or", "iff", "in", "variable", "formula_variable", "forall", "exists",
+     "comprehension", "set_epsilon", "class_epsilon", "operator", "predicate", "class_binder", "formula_binder",
+     "class_conditional", "formula_conditional", "class_substitution", "formula_substitution", "class_let", "formula_let"]
+  fun EncAx_Stmt_Expression (former: string) (name: string) (vars: Variable list) : Stmt.Expression =
+    (List.app (ignore o literal) vars; statement (former, name, vars))
 end;
 
 (** Rules for the explicit substitution e(|t/x|) (ESubst) and the explicit let-binder

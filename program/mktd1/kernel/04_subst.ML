@@ -196,6 +196,7 @@ fun Prf_isFree (ifz:isFree.state) (Prf_id p : Prf) : bool =
     | PZetaClassAx_prf _ => bound ()
     | PBinderDef_prf _ => bound ()
     | PIfDef_prf _ => bound ()
+    | PEncAx_prf _ => bound ()   (* its variable is a name inside a quotation *)
     | _ => occurs (fn v => Variable_eq v w)
   end
 ;

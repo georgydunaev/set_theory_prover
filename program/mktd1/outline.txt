@@ -192,6 +192,23 @@ axm_enc_and
 axm_enc_or
 axm_enc_iff
 axm_enc_in
+axm_enc_variable
+axm_enc_formula_variable
+axm_enc_forall
+axm_enc_exists
+axm_enc_comprehension
+axm_enc_set_epsilon
+axm_enc_class_epsilon
+axm_enc_operator
+axm_enc_predicate
+axm_enc_class_binder
+axm_enc_formula_binder
+axm_enc_class_conditional
+axm_enc_formula_conditional
+axm_enc_class_substitution
+axm_enc_formula_substitution
+axm_enc_class_let
+axm_enc_formula_let
 
 = Rules as entries
 rul_modus_ponens

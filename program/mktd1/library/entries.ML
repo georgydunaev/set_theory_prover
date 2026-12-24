@@ -1871,14 +1871,15 @@ fun class_epsilon_axm_entry () : Entry =
   field_cmd         = Unit_id
 };
 
-(* [WHY] PLAN 10 step 1 (#8262): the code of each former of Fm_0 and Class_0 (axm_enc_<former>).
+(* [WHY] PLAN 10 step 1 (#8262): the code of each former of Fm_0 and Class_0 (axm_enc_<former>), at one
+   variable x and one symbol where the rule has such an argument.
    Statements of F: Enc is reflective (06_definitions.ML, EncAx_Stmt_Expression). *)
-fun enc_axm_entry (former : string, word : string) () : Entry =
+fun enc_axm_entry (former : string, name : string, vars : Variable list, word : string) () : Entry =
 {
   field_title       = ("Code of " ^ word),
   field_yty         = YAxm,
-  field_data        = DFm (thm_to_entry_fm (Thm.EncAx former)),
-  field_opt_comment = SOME ("Kernel rule EncAx (PEncAx_prf \"" ^ former ^ "\"): Enc sends the quotation of a " ^ word ^ " to a Kuratowski pair of sets, its tag (a numeral) and the codes of its parts. A statement of F only, true in the structure of the model article, where Enc is the coding of object-level trees into V_omega. Step 1 of plan 10 (Loeb and Goedel II by arithmetisation)."),
+  field_data        = DFm (thm_to_entry_fm (Thm.EncAx former name vars)),
+  field_opt_comment = SOME ("Kernel rule EncAx (PEncAx_prf, former " ^ former ^ (if name = "" then "" else ", " ^ name) ^ "): Enc sends the quotation of " ^ word ^ " to a Kuratowski pair of sets, its tag (a numeral) and the codes of its parts; a name is coded by the list of its bits, 8 for each character." ^ (if null vars then "" else " There is one axiom for each name of the variable.") ^ " A statement of F only, true in the structure of the model article, where Enc is the coding of object-level trees into V_omega. Step 1 of plan 10 (Loeb and Goedel II by arithmetisation)."),
   field_cmd         = Unit_id
 };
 
@@ -2532,14 +2533,31 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("rul_omnis",                     omnis_rul_entry),
   ("axm_global_choice",              global_choice_axm_entry),
   ("axm_class_epsilon",              class_epsilon_axm_entry),
-  ("axm_enc_bot", enc_axm_entry ("bot", "falsity")),
-  ("axm_enc_top", enc_axm_entry ("top", "truth")),
-  ("axm_enc_neg", enc_axm_entry ("neg", "negation")),
-  ("axm_enc_impl", enc_axm_entry ("impl", "implication")),
-  ("axm_enc_and", enc_axm_entry ("and", "conjunction")),
-  ("axm_enc_or", enc_axm_entry ("or", "disjunction")),
-  ("axm_enc_iff", enc_axm_entry ("iff", "equivalence")),
-  ("axm_enc_in", enc_axm_entry ("in", "membership")),
+  ("axm_enc_bot", enc_axm_entry ("bot", "", [], "falsity")),
+  ("axm_enc_top", enc_axm_entry ("top", "", [], "truth")),
+  ("axm_enc_neg", enc_axm_entry ("neg", "", [], "a negation")),
+  ("axm_enc_impl", enc_axm_entry ("impl", "", [], "an implication")),
+  ("axm_enc_and", enc_axm_entry ("and", "", [], "a conjunction")),
+  ("axm_enc_or", enc_axm_entry ("or", "", [], "a disjunction")),
+  ("axm_enc_iff", enc_axm_entry ("iff", "", [], "an equivalence")),
+  ("axm_enc_in", enc_axm_entry ("in", "", [], "a membership formula")),
+  ("axm_enc_variable", enc_axm_entry ("variable", "", [GlobVar.vx], "a class variable")),
+  ("axm_enc_formula_variable", enc_axm_entry ("formula_variable", "", [GlobVar.vx], "a formula variable")),
+  ("axm_enc_forall", enc_axm_entry ("forall", "", [GlobVar.vx], "a universal quantification")),
+  ("axm_enc_exists", enc_axm_entry ("exists", "", [GlobVar.vx], "an existential quantification")),
+  ("axm_enc_comprehension", enc_axm_entry ("comprehension", "", [GlobVar.vx], "a class comprehension")),
+  ("axm_enc_set_epsilon", enc_axm_entry ("set_epsilon", "", [GlobVar.vx], "a choice term among sets")),
+  ("axm_enc_class_epsilon", enc_axm_entry ("class_epsilon", "", [GlobVar.vx], "a choice term among classes")),
+  ("axm_enc_operator", enc_axm_entry ("operator", "def_power_class", [], "a defined class operator")),
+  ("axm_enc_predicate", enc_axm_entry ("predicate", "def_subclass", [], "a defined predicate")),
+  ("axm_enc_class_binder", enc_axm_entry ("class_binder", "def_description", [GlobVar.vx], "a defined class binder")),
+  ("axm_enc_formula_binder", enc_axm_entry ("formula_binder", "def_exists_unique", [GlobVar.vx], "a defined formula binder")),
+  ("axm_enc_class_conditional", enc_axm_entry ("class_conditional", "", [], "a conditional between classes")),
+  ("axm_enc_formula_conditional", enc_axm_entry ("formula_conditional", "", [], "a conditional between formulas")),
+  ("axm_enc_class_substitution", enc_axm_entry ("class_substitution", "class", [GlobVar.vx], "an explicit substitution in a class term")),
+  ("axm_enc_formula_substitution", enc_axm_entry ("formula_substitution", "class", [GlobVar.vx], "an explicit substitution in a formula")),
+  ("axm_enc_class_let", enc_axm_entry ("class_let", "class", [GlobVar.vx], "a let-binding in a class term")),
+  ("axm_enc_formula_let", enc_axm_entry ("formula_let", "class", [GlobVar.vx], "a let-binding in a formula")),
   ("thm_class_comprehension_at_class", checked_class_law "Class comprehension at an arbitrary class" thm_class_comprehension_at_class),
   ("thm_exists_via_epsilon", checked_class_law "Existential quantifier over sets through epsilon" thm_exists_via_epsilon),
   ("thm_forall_via_epsilon", checked_class_law "Universal quantifier over sets through epsilon" thm_forall_via_epsilon),

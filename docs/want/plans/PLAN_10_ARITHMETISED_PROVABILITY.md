@@ -9,9 +9,8 @@ diagonalisation, and stratification blocks the diagonal lemma for `Holds`. This 
 them with kernel theorems about an arithmetised provability predicate `Prov_T` on codes, and
 one bridge axiom that connects `Prov_T` with `Holds(T, .)`.
 
-Status: step 1a done 2026-12-16 (#8262: Enc equations for ⊥, ⊤, ¬, →, ∧, ∨, ↔, ∈); step 1b
-(binders, comprehension, ε, ϵ, symbols, variables) waits for Q2. Each step is one ticket (batch
-`plan10`: #8262-#8267).
+Status: step 1 is done (#8262): each former of Fm_0 and Class_0 has an Enc equation. Each step is one
+ticket (batch `plan10`: #8262-#8267).
 
 ## 1. Target shape
 
@@ -34,15 +33,16 @@ Status: step 1a done 2026-12-16 (#8262: Enc equations for ⊥, ⊤, ¬, →, ∧
 | # | Question | Recommended (used unless the operator decides otherwise) |
 |---|---|---|
 | Q1 | The ticket says "Enc/Dec axioms", but the kernel has had no Dec since 2026-12-13 (decision `mktd1/dec`, #8242). Bring Dec back? | No. Löb and Gödel II need coding and representability only; Dec is not used. |
-| Q2 | How is a variable name coded? | `Enc(‹x›) = ⟨k_var, n⟩`, where n is the numeral of the name under a fixed bijection from names to ω (bijective base-b numeration of the characters). The kernel computes n; names stay constants (no string expressions). |
-| Q3 | How is a defined symbol of Fm_0 coded? | As itself: `⟨k_sym, n_name, args⟩`. The definitions are axioms of T (D7), so `Prf_T` uses the defining axioms; unfolding is not needed. |
+| Q2 | How is a variable name coded? | `Enc(‹x›) = ⟨k_var, bits⟩`, where bits is the list of the bits of the name, 8 for each character, highest first, as nested Kuratowski pairs ending in ∅. The kernel computes the list; names stay constants (no string expressions). One numeral for the whole name would be a tower of Succ as long as its value. |
+| Q3 | How is a defined symbol of Fm_0 coded? | As itself: `⟨k_sym, ⟨bits of its name, list of the codes of its arguments⟩⟩`. The definitions are axioms of T (D7), so `Prf_T` uses the defining axioms; unfolding is not needed. |
 | Q4 | Does the bridge axiom interact with Credo or Omnis (open in #8259)? | No conflict if Enc, the Enc equations and the bridge axiom are statements of F only. φ is an R-variable, so `Enc(φ)` denotes the code of a tree of Fm_0. Credo admits no free code variable for a theory other than F, so it never moves the bridge axiom into T. |
 
 ## 3. Steps
 
 1. **Enc equations** (one closed axiom `EncAx` of F; proof constructor `PEncAx_prf`). Equations
    for every former of Fm_0 and Class_0: ⊥, ⊤, ¬, →, ∧, ∨, ↔, ∈, ∀, ∃, comprehension, ε, ϵ,
-   symbols, variables. The tags are pairwise distinct numerals. Model: Enc is the coding function
+   symbols, defined binders, conditionals, let, explicit substitution, variables. No equation: a quantifier
+   over a type other than Class (the type has no code) and a symbol without a definition. The tags are pairwise distinct numerals. Model: Enc is the coding function
    cod of object-level trees into V_ω, defined by the same equations. Distinct tags make cod
    injective, so the equations are true in the model. Records: `docs/reference/rules/mktd1_rules.tex`, the
    model article, `docs/reference/proof_constructors.tsv`, `docs/reference/extensions.txt` §3.1 (decision `mktd1/arithmetised-provability`).

@@ -282,7 +282,7 @@ structure ProofPasses = struct
       | PAlias_prf (_, a1, a2) => List.exists (#prf f) a1 orelse #prf f a2
       | PSlot_prf _ => false
       | PReflDec_prf a0 => #truth f a0
-      | PEncAx_prf _ => false
+      | PEncAx_prf (_, _, a2) => List.exists (#variable f) a2
 
 end;
 
@@ -349,6 +349,6 @@ structure ProofTerms = struct
   fun EpsChoiceAx_prf a0 = Prf_id (PEpsChoiceAx_prf a0)
   fun EpsClassAx_prf a0 = Prf_id (PEpsClassAx_prf a0)
   fun ReflDec_prf a0 = Prf_id (PReflDec_prf a0)
-  fun EncAx_prf a0 = Prf_id (PEncAx_prf a0)
+  fun EncAx_prf a0 a1 a2 = Prf_id (PEncAx_prf (a0, a1, a2))
 
 end;

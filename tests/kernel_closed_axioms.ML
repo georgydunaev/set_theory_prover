@@ -180,17 +180,145 @@ val _ = (ignore (Thm.ForaR (Fm_EQuote Top) (eigen_name "1") vx TClass (weak [p] 
 val _ = check "ComprIff at [[phi]]" (fn () => ComprIff (ClassBound vx p)) (compr vx p)
 val _ = check "ZetaAx at [[phi]], t = eps x. [[phi]]" (fn () => ZetaAx p (epsOf vphi) vx) (zeta p (epsOf vphi) vx)
 
-(* ---- EncAx (PLAN 10 step 1, #8262): one closed axiom of F per former; replay; not in T ---- *)
-val _ = List.app (fn former =>
-  let val th = Thm.EncAx former
-      val name = "axm_enc_" ^ former
+(* ---- EncAx (PLAN 10 step 1, #8262): one closed axiom of F per former; replay; not in T; no rule rewrites, renames
+   or substitutes inside the argument of Enc (mktd1_model.tex, "The coding function") ---- *)
+fun encoded (former, name, vars) =
+  let val label = "axm_enc_" ^ former ^ " " ^ name
+      val th = Thm.EncAx former name vars
+      val st = Thm.Stmt_Expression th
   in
-    (case Thm.Stmt_Expression th of
-       EInject (HA (ApStmt (th0, ctx, _))) =>
-         if th0 = Fau andalso ctx = c0 andalso Thm.derive (Thm.prf th) = Thm.Stmt_Expression th
-         then ok name else fail (name ^ ": not a closed statement of F, or the replay differs")
-     | _ => fail (name ^ ": not a statement"));
-    raises (name ^ " moved into T by InT") (fn () => Thm.InT th)
-  end handle e => fail ("axm_enc_" ^ former ^ ": " ^ exnMessage e)) enc_formers
-val _ = raises "EncAx at an unknown former" (fn () => Thm.EncAx "exists")
+    (case st of
+       EInject (HA (ApStmt (th0, ctx, EInject (HQuote f)))) =>
+         if th0 = Fau andalso ctx = c0 andalso Thm.derive (Thm.prf th) = st andalso Thm.syntacticVerifyPass (Thm.prf th)
+            andalso (KernelDefinitions.lr_fm f; true)
+         then ok label else fail (label ^ ": not a closed statement of F, or the replay differs")
+     | _ => fail (label ^ ": not a statement"));
+    raises (label ^ " moved into T by InT") (fn () => Thm.InT th);
+    raises (label ^ " in Holds by Omnis") (fn () => Thm.Omnis th)
+  end handle e => fail ("axm_enc_" ^ former ^ ": " ^ exnMessage e)
+val plain = List.map (fn f => (f, "", [])) ["bot", "top", "neg", "impl", "and", "or", "iff", "in", "class_conditional", "formula_conditional"]
+val with_variable = List.map (fn f => (f, "", [vx]))
+  ["variable", "formula_variable", "forall", "exists", "comprehension", "set_epsilon", "class_epsilon"]
+val with_name = [("operator", "def_power_class", []), ("operator", "def_empty_set", []), ("predicate", "def_subclass", []),
+                 ("class_binder", "def_description", [vx]), ("formula_binder", "def_exists_unique", [vx])]
+val with_value = List.concat (List.map (fn f => [(f, "class", [vx]), (f, "formula", [vx])])
+  ["class_substitution", "formula_substitution", "class_let", "formula_let"])
+val instances = plain @ with_variable @ with_name @ with_value
+val _ = List.app encoded instances
+val _ = if List.all (fn f => List.exists (fn (g, _, _) => f = g) instances) enc_formers
+        then ok "every former of enc_formers is tested" else fail "a former of enc_formers has no test"
+
+(* the statements, written out *)
+val eF = fn f => CEnc (EInject (HLO (VTruth_Expression (mk_quote f))))
+val eC = fn t => CEnc (EInject (HLO (VClass_Expression (mk_quote t))))
+fun num 0 = CEmptySet | num k = ord_succ_of (num (k - 1))
+val pairK = COPairKuratowski
+fun bits s = List.foldr (fn (b, r) => pairK (num b, r)) CEmptySet s
+val (va, vb) = (GlobVar.valpha, GlobVar.vbeta)
+fun over ty vs f = List.foldr (fn (v, g) => Fora (TyVariable_id (v, ty)) g) f vs
+val code_x = pairK (num 8, bits [0,1,1,1,1,0,0,0])          (* "x" is the character 120 *)
+val _ = check "Enc(<x>) written out" (fn () => Thm.EncAx "variable" "" [vx]) (Eq (eC (EVar vx)) code_x)
+val _ = check "Enc(<forall x. alpha>) written out" (fn () => Thm.EncAx "forall" "" [vx])
+          (over TTruth_Expression [va] (Eq (eF (all [vx] a)) (pairK (num 10, pairK (eC (EVar vx), eF a)))))
+fun rhs (former, name, vars) =
+  case Thm.Stmt_Expression (Thm.EncAx former name vars) of
+    EInject (HA (ApStmt (_, _, EInject (HQuote f)))) =>
+      let fun body (EInject (HP (TpFora (Fm_TyBound_id (TyBound_id (_, g)))))) = body g
+            | body g = #2 (valOf (eqParts g))
+      in body f end
+  | _ => raise Fail "statement"
+
+(* condition 4: distinct tags, names and arguments *)
+fun tag_of i = case rhs i of EInject h => #1 (valOf (destCH2 "opairK" h)) | _ => raise Fail "code"
+val tags = List.map (fn f => tag_of (valOf (List.find (fn (g, _, _) => f = g) instances))) enc_formers
+val _ = if tags = List.tabulate (List.length enc_formers, num) then ok "the tags are 0, 1, 2, ..." else fail "the tags"
+fun apart name i j = if rhs i <> rhs j then ok name else fail (name ^ ": the same code")
+val _ = apart "x and y" ("variable", "", [vx]) ("variable", "", [vy])
+val _ = apart "x as a class variable and as a formula variable" ("variable", "", [vx]) ("formula_variable", "", [vx])
+val _ = apart "x and xx" ("variable", "", [vx]) ("variable", "", [vari "xx"])
+val _ = apart "forall x and forall y" ("forall", "", [vx]) ("forall", "", [vy])
+val _ = apart "two operators of one argument" ("operator", "def_power_class", []) ("operator", "def_unary_union", [])
+
+(* malformed arguments, by the rule and by the replay of a proof term *)
+val computed_name = IVariable_t (EVar vx)
+val _ = List.app (fn (n, former, name, vars) =>
+  (raises ("EncAx, " ^ n) (fn () => Thm.EncAx former name vars);
+   raises ("proof term of EncAx, " ^ n) (fn () => Thm.check (EncAx_prf former name vars))))
+  [("an unknown former", "exist", "", []), ("Holds", "holds", "", []), ("a missing variable", "forall", "", []),
+   ("two variables", "forall", "", [vx, vy]), ("a variable too many", "neg", "", [vx]), ("a name too many", "neg", "x", []),
+   ("a variable named like the letter alpha", "forall", "", [va]), ("a let variable named like beta", "formula_let", "class", [vb]),
+   ("a computed variable name", "variable", "", [computed_name]), ("a computed bound name", "exists", "", [computed_name]),
+   ("an unknown symbol", "operator", "def_no_such", []), ("a predicate as an operator", "operator", "def_subclass", []),
+   ("an operator as a predicate", "predicate", "def_power_class", []), ("an unknown binder", "class_binder", "def_no_such", [vx]),
+   ("a formula binder as a class binder", "class_binder", "def_exists_unique", [vx]),
+   ("a class binder as a formula binder", "formula_binder", "def_description", [vx]),
+   ("a value of another sort", "class_let", "theory", [vx])]
+
+(* condition 1, renaming: the codes of forall x. T and forall y. T differ, and no step identifies the quotations *)
+fun code_of v = eF (all [v] Top)
+val hyp_x = Eq (code_of vx) (code_of vx)
+val hyp_y = Eq (code_of vx) (code_of vy)
+val _ = raises "MP up to a renaming inside a quotation"
+          (fn () => Thm.MP (Thm.Ident Fau hyp_y) (Thm.Weak (Ctx_EQuote (XCtx [Fm_EQuote hyp_y])) (Thm.ImplR (Thm.Ident Fau hyp_x))))
+val _ = raises "AndR with contexts that differ by a renaming inside a quotation"
+          (fn () => Thm.AndR (Thm.Ident Fau hyp_x) (Thm.Weak (Ctx_EQuote (XCtx [Fm_EQuote hyp_y])) (A13 c0)))
+val _ = raises "Cut up to a renaming inside a quotation" (fn () => Thm.Cut (Thm.Ident Fau hyp_x) (Thm.Ident Fau hyp_y))
+(* Enc(<x>) = code generalised over x and instantiated at y would give Enc(<y>) the code of x *)
+val enc_x = Eq (eC (EVar vx)) code_x
+val _ = raises "ForaR over the name of a coded variable"
+          (fn () => Thm.ForaR (Fm_EQuote enc_x) vx vx TClass (Thm.EncAx "variable" "" [vx]))
+val _ = raises "ForaR with another eigenvariable"
+          (fn () => Thm.ForaR (Fm_EQuote (Eq (eC (EVar vy)) code_x)) vx vy TClass (Thm.EncAx "variable" "" [vx]))
+val _ = raises "ForaL at the name of a coded variable" (fn () => Thm.ForaL (Fm_EQuote enc_x) (lo (EVar vy)) vx (Thm.Ident Fau (Eq (eC (EVar vy)) code_x)))
+val _ = raises "ForaL at the name of a coded variable, the quotation kept"
+          (fn () => Thm.ForaL (Fm_EQuote enc_x) (lo (EVar vy)) vx (Thm.Ident Fau enc_x))
+val _ = raises "ExisR at the name of a coded variable" (fn () => Thm.ExisR (Fm_EQuote enc_x) (lo (EVar vy)) vx (Thm.Ident Fau (Eq (eC (EVar vy)) code_x)))
+
+(* condition 2, rewriting: x := {} in Enc(<x in x>), by substitution, comprehension, sigma, let and the conditional *)
+val enc_xx = eF xin
+val _ = raises "SigmaAx at a formula with Enc" (fn () => Thm.SigmaAx (Eq enc_xx enc_xx) empty vx)
+val _ = raises "SigmaClassAx at Enc" (fn () => Thm.SigmaClassAx enc_xx empty vx)
+val _ = raises "ZetaClassAx at Enc" (fn () => Thm.ZetaClassAx enc_xx empty vx vz)
+val _ = raises "ZetaAx at a formula with Enc" (fn () => ZetaAx (Eq enc_xx enc_xx) (EVar vY) vx)
+val _ = raises "comprehension at a formula with Enc" (fn () => ComprIff (ClassBound vx (Eq enc_xx enc_xx)))
+val _ = raises "IfDef at Enc" (fn () => Thm.IfDef Top enc_xx empty vz)
+val _ = raises "BinderDef at a formula with Enc" (fn () => Thm.BinderDef "def_description" vx (Eq enc_xx enc_xx) [vy])
+val _ = raises "ForaL into Enc(<x in x>)"
+          (fn () => Thm.ForaL (Fm_EQuote (In enc_xx (EVar vY))) (lo empty) vx (Thm.Ident Fau (In (eF (In empty empty)) (EVar vY))))
+val _ = raises "a definition whose right side has Enc"
+          (fn () => KernelDefinitions.new_class_definition
+             {name = "def_test_enc", params = [], extra_bound = [],
+              lhs = fn _ => EInject (HC (CpSymbol ("TestEnc", false, []))), rhs = fn _ => fn _ => eF Top})
+
+(* condition 3, capture: the splice below the binder captures x, as cod reads the tree; the kernel refuses every
+   instance of a letter inside Enc, so no ForaL instance disagrees *)
+val spliced = Truth_Expression_subst (EInject (HLO (VTruth_Expression (Fm_EQuote xin)))) Nat.zero va (all [vx] a)
+val _ = if spliced = SOME (all [vx] xin) then ok "the splice below forall x captures x" else fail "the splice below forall x"
+fun body_at (former, name, vars) =
+  case Thm.Stmt_Expression (Thm.EncAx former name vars) of
+    EInject (HA (ApStmt (_, _, EInject (HQuote (EInject (HP (TpFora (Fm_TyBound_id (TyBound_id (_, g)))))))))) => g
+  | _ => raise Fail "no letter"
+val _ = List.app (fn (former, vars, f) =>
+  let val B = body_at (former, "", vars)
+      val code = EInject (HLO (VTruth_Expression (Fm_EQuote f)))
+  in if Truth_Expression_subst code Nat.zero va B = NONE then ok (former ^ ": the instance is refused")
+     else fail (former ^ ": substitution enters Enc; compare it with cod")
+  end) [("neg", [], xin), ("forall", [vx], xin), ("exists", [vx], Top), ("comprehension", [vx], xin)]
+
+(* the same steps without Enc, or without the renaming, are accepted: the attacks above are well formed *)
+val _ = List.app (fn (name, th) => (ignore (th ()); ok ("accepted: " ^ name)) handle e => fail (name ^ ": " ^ exnMessage e))
+  [("MP at the same quotation",
+      fn () => Thm.MP (Thm.Ident Fau hyp_x) (Thm.Weak (Ctx_EQuote (XCtx [Fm_EQuote hyp_x])) (Thm.ImplR (Thm.Ident Fau hyp_x)))),
+   ("AndR at the same quotation",
+      fn () => Thm.AndR (Thm.Ident Fau hyp_x) (Thm.Weak (Ctx_EQuote (XCtx [Fm_EQuote hyp_x])) (A13 c0))),
+   ("Cut at the same quotation", fn () => Thm.Cut (Thm.Ident Fau hyp_x) (Thm.Ident Fau hyp_x)),
+   ("ForaL", fn () => Thm.ForaL (Fm_EQuote (Eq (EVar vx) code_x)) (lo (EVar vy)) vx (Thm.Ident Fau (Eq (EVar vy) code_x))),
+   ("ExisR", fn () => Thm.ExisR (Fm_EQuote (Eq (EVar vx) code_x)) (lo (EVar vy)) vx (Thm.Ident Fau (Eq (EVar vy) code_x))),
+   ("SigmaAx", fn () => Thm.SigmaAx xin empty vx),
+   ("SigmaClassAx", fn () => Thm.SigmaClassAx (EVar vx) empty vx),
+   ("ZetaClassAx", fn () => Thm.ZetaClassAx (EVar vx) empty vx vz),
+   ("ZetaAx", fn () => ZetaAx xin (EVar vY) vx),
+   ("comprehension", fn () => ComprIff (ClassBound vx xin)),
+   ("IfDef", fn () => Thm.IfDef Top (EVar vY) empty vz),
+   ("BinderDef", fn () => Thm.BinderDef "def_description" vx xin [vy])]
 end;
