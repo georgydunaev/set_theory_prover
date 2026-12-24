@@ -25,7 +25,8 @@ FOREIGN = {"antt/docs/kernel/theory.md", "../set.tex", "program/mktd1/library/or
 
 def main():
     repositories = [REPO_DIR, sibling("foundations"), sibling("obeliskproofassistant.github.io")]
-    bases = repositories + [workspace_dir(), os.path.join(REPO_DIR, "program"), os.path.join(REPO_DIR, "docs")]
+    # [WHY] The site run works in the clones of <workspace>/testing/, which has no mybot or scripts beside them.
+    bases = repositories + [workspace_dir(), os.path.dirname(workspace_dir()), os.path.join(REPO_DIR, "program"), os.path.join(REPO_DIR, "docs")]
     wrong = documents = 0
     for repository in repositories:
         listed = subprocess.run(["git", "-C", repository, "ls-files", "*.md", "*.txt"],
