@@ -141,6 +141,13 @@ def_syntax_closed
 def_term_codes
 def_formula_codes
 def_argument_codes
+def_not_free_closed
+def_not_free_codes
+def_substitution_closed
+def_substitution_pairs
+def_context_closed
+def_context_codes
+def_sequent_codes
 
 == Metatheory
 def_reduced_var_subst
@@ -520,6 +527,16 @@ thm_name_codes_induction
 thm_syntax_codes_closed
 thm_syntax_code_induction
 thm_syntax_codes_in_hf
+thm_not_free_codes_closed
+thm_not_free_codes_induction
+thm_not_free_codes_are_codes
+thm_substitution_pairs_closed
+thm_substitution_pairs_induction
+thm_substitution_pairs_same_sort
+thm_substitution_not_free
+thm_context_codes_closed
+thm_context_codes_induction
+thm_sequent_codes_in_hf
 
 = Dependent types
 thm_sigma_model

@@ -1497,6 +1497,76 @@ fun argument_codes_def_entry () : Entry =
 };
 
 
+fun not_free_closed_def_entry () : Entry =
+{
+  field_title       = "Classes closed under the rules for a name that is not free",
+  field_yty         = YDef,
+  field_data        = DFm (not_free_closed_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_not_free_closed, PKernelDef_prf): NotFreeClosed(x, R) holds iff the class R is closed under the rules for codes in which the name with code x is not free: one rule for each formation step of codes. The code of a variable needs another name; under a binder of x nothing is required of the part in its scope. Used in def_not_free_codes.",
+  field_cmd         = Unit_id
+};
+
+
+fun not_free_codes_def_entry () : Entry =
+{
+  field_title       = "Class of the codes in which a name is not free",
+  field_yty         = YDef,
+  field_data        = DFm (not_free_codes_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_not_free_codes, PKernelDef_prf): NotFreeCodes(x) is the least class R with NotFreeClosed(x, R): the codes of terms, formulas and lists of terms in which the name with code x is not free. Being not free is defined, so the rules need no negation except the inequality of names.",
+  field_cmd         = Unit_id
+};
+
+
+fun substitution_closed_def_entry () : Entry =
+{
+  field_title       = "Classes closed under the rules for substitution in codes",
+  field_yty         = YDef,
+  field_data        = DFm (substitution_closed_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_substitution_closed, PKernelDef_prf): SubstitutionClosed(x, s, R) holds iff the class R contains, for each formation step of codes, the pair of a code and the result of putting the code s for the name x in it. Under a binder of x nothing changes; under a binder of another name y, x is not free in the body or y is not free in s, so nothing is captured. Used in def_substitution_pairs.",
+  field_cmd         = Unit_id
+};
+
+
+fun substitution_pairs_def_entry () : Entry =
+{
+  field_title       = "Class of the substitution pairs of codes",
+  field_yty         = YDef,
+  field_data        = DFm (substitution_pairs_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_substitution_pairs, PKernelDef_prf): SubstitutionPairs(x, s) is the least class R with SubstitutionClosed(x, s, R): the Kuratowski pairs (c, d) where the code d is the result of putting the code s for the name x in the code c without capture. As in the kernel, a substitution that would capture has no result; nothing is renamed.",
+  field_cmd         = Unit_id
+};
+
+
+fun context_closed_def_entry () : Entry =
+{
+  field_title       = "Classes closed under adding a formula code to a list",
+  field_yty         = YDef,
+  field_data        = DFm (context_closed_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_context_closed, PKernelDef_prf): ContextClosed(R) holds iff the empty set is in R and, for the code p of a formula and q in R, the Kuratowski pair (p, q) is in R. Used in def_context_codes.",
+  field_cmd         = Unit_id
+};
+
+
+fun context_codes_def_entry () : Entry =
+{
+  field_title       = "Class of the codes of contexts",
+  field_yty         = YDef,
+  field_data        = DFm (context_codes_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_context_codes, PKernelDef_prf): ContextCodes is the least class R with ContextClosed(R): the lists of codes of formulas, as nested Kuratowski pairs ending in the empty set. They code the contexts of sequents.",
+  field_cmd         = Unit_id
+};
+
+
+fun sequent_codes_def_entry () : Entry =
+{
+  field_title       = "Class of the codes of sequents",
+  field_yty         = YDef,
+  field_data        = DFm (sequent_codes_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_sequent_codes, PKernelDef_prf): SequentCodes is the class of the Kuratowski pairs (p, q) with p in ContextCodes and q in FormulaCodes: the sequent with context p and conclusion q. The theory is not part of the code, because the derivability predicate of PLAN 10 is about one theory.",
+  field_cmd         = Unit_id
+};
+
+
 fun recursion_law_def_entry () : Entry =
 {
   field_title       = "Recursion law of a class function on a class of ordinals",
@@ -2533,6 +2603,16 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_syntax_codes_closed", checked_class_law "Formation steps on codes of terms and formulas" thm_syntax_codes_closed),
   ("thm_syntax_code_induction", checked_class_law "Induction on codes of terms and formulas" thm_syntax_code_induction),
   ("thm_syntax_codes_in_hf", checked_class_law "The codes of terms and formulas are hereditarily finite" thm_syntax_codes_in_hf),
+  ("thm_not_free_codes_closed", checked_class_law "Rules for a name that is not free in a code" thm_not_free_codes_closed),
+  ("thm_not_free_codes_induction", checked_class_law "Induction on codes in which a name is not free" thm_not_free_codes_induction),
+  ("thm_not_free_codes_are_codes", checked_class_law "A code in which a name is not free is a code" thm_not_free_codes_are_codes),
+  ("thm_substitution_pairs_closed", checked_class_law "Rules for substitution in codes" thm_substitution_pairs_closed),
+  ("thm_substitution_pairs_induction", checked_class_law "Induction on substitutions in codes" thm_substitution_pairs_induction),
+  ("thm_substitution_pairs_same_sort", checked_class_law "Substitution in codes keeps the sort" thm_substitution_pairs_same_sort),
+  ("thm_substitution_not_free", checked_class_law "Substitution for a name that is not free changes nothing" thm_substitution_not_free),
+  ("thm_context_codes_closed", checked_class_law "The codes of contexts are closed under adding a formula" thm_context_codes_closed),
+  ("thm_context_codes_induction", checked_class_law "Induction on codes of contexts" thm_context_codes_induction),
+  ("thm_sequent_codes_in_hf", checked_class_law "The codes of sequents are hereditarily finite" thm_sequent_codes_in_hf),
   ("thm_class_universe_cardinality_inaccessible", checked_class_law "The cardinality of a universe that is a set is strongly inaccessible" thm_class_universe_cardinality_inaccessible),
   ("def_ordinal_iteration_step", named_definition "One step of an iteration along the ordinals" def_ordinal_iteration_step_cert),
   ("def_ordinal_iteration_solution", named_definition "F solves the iteration of S from a on all ordinals" def_ordinal_iteration_solution_cert),
@@ -2668,6 +2748,13 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("def_term_codes", term_codes_def_entry),
   ("def_formula_codes", formula_codes_def_entry),
   ("def_argument_codes", argument_codes_def_entry),
+  ("def_not_free_closed", not_free_closed_def_entry),
+  ("def_not_free_codes", not_free_codes_def_entry),
+  ("def_substitution_closed", substitution_closed_def_entry),
+  ("def_substitution_pairs", substitution_pairs_def_entry),
+  ("def_context_closed", context_closed_def_entry),
+  ("def_context_codes", context_codes_def_entry),
+  ("def_sequent_codes", sequent_codes_def_entry),
   ("def_maps_into",                  maps_into_def_entry),
   ("def_total_on",                   total_on_def_entry),
   ("def_single_valued",              single_valued_def_entry),

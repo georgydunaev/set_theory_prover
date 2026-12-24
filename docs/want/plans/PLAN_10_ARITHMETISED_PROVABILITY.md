@@ -9,11 +9,14 @@ diagonalisation, and stratification blocks the diagonal lemma for `Holds`. This 
 them with kernel theorems about an arithmetised provability predicate `Prov_T` on codes, and
 one bridge axiom that connects `Prov_T` with `Holds(T, .)`.
 
-Status: step 1 is done (#8262): each former of Fm_0 and Class_0 has an Enc equation. Step 2 is started
-(#8263, `program/mktd1/library/syntax_codes.ML`): V_ω and its closure, unique reading, and the classes
-`VariableCodes`, `TermCodes` and `FormulaCodes` with their induction. `program/mktd1/library/syntax_encoding.ML`
+Status: step 1 is done (#8262): each former of Fm_0 and Class_0 has an Enc equation. Step 2 (#8263):
+`program/mktd1/library/syntax_codes.ML` has V_ω and its closure, unique reading, and the classes
+`VariableCodes`, `TermCodes` and `FormulaCodes` with their induction. `program/mktd1/library/syntax_relations.ML`
+has `NotFreeCodes(x)`, `SubstitutionPairs(x, s)`, `ContextCodes` and `SequentCodes` (the `Seq(c)` below), the first
+three with their induction. `program/mktd1/library/syntax_encoding.ML`
 proves for each given formula or class term, in F, its full code from the Enc equations (ForaL instantiates them at a code, #8526)
-and, for `φ` without code variables, `Fml(Enc(φ))`. Missing in step 2: free variables and substitution on codes, and `Seq(c)`. Each step is one
+and, for `φ` without code variables, `Fml(Enc(φ))`. Not proved: that a substitution in a code has at most one result;
+the diagonal lemma (step 5) needs it. Each step is one
 ticket (batch `plan10`: #8262-#8267, #8526).
 
 ## 1. Target shape
@@ -55,7 +58,9 @@ ticket (batch `plan10`: #8262-#8267, #8526).
    lists of terms are defined together as the least classes closed under the formation steps, not by
    recursion on ω: induction on codes is then the definition itself. That they are subclasses of V_ω is a
    theorem (`thm_syntax_codes_in_hf`). A symbol step takes any name and any list of terms; `Prf_T`
-   (step 3) says which symbols have a definition. In F: the Enc equations
+   (step 3) says which symbols have a definition. "Not free" is defined, not "free", and
+   substitution is a relation without a pair where a variable would be captured, as in the kernel: so `Prf_T` has no
+   negation except the inequality of names. In F: the Enc equations
    give `Fml(Enc(φ))` for each certified φ.
 3. **Prf_T and Prov_T**: T's axioms and rules as relations on codes; `Prf_T`, `Prov_T` in Fm_0.
 4. **Derivability conditions.** D1: from a T-derivation of φ, a T-derivation of `Prov_T(⌜φ⌝)`

@@ -1116,6 +1116,57 @@ If three classes are closed under the formation steps, then the first contains e
 @ thm_syntax_codes_in_hf
 Every code of a term, of a formula or of a list of terms belongs to V_ω.
 
+@ def_not_free_closed
+A class is closed under these rules if it contains every code built in one step from parts in which the name x is not free, provided the step adds no free x. Behind a binder of x, x is not free whatever the body is.
+
+@ def_not_free_codes
+The codes of terms, formulas and lists of terms in which the name x does not occur free.
+
+@ thm_not_free_codes_closed
+Each rule holds: if x is not free in the parts, and the step adds no free x, then x is not free in the code that is built. For example, x is not free in the code of a quantification over x.
+
+@ thm_not_free_codes_induction
+A class closed under the rules for x contains every code in which x is not free.
+
+@ thm_not_free_codes_are_codes
+If the name x is not free in c, then c is the code of a term, of a formula or of a list of terms.
+
+@ def_substitution_closed
+A class of pairs is closed under these rules if it contains the pair for each formation step whenever it contains the pairs for the parts. A binder of x stops the substitution, and a binder that would capture a variable of s gives no pair.
+
+@ def_substitution_pairs
+The pairs (c, d) such that putting s for the free occurrences of the name x in c gives d, and no variable of s becomes bound.
+
+@ thm_substitution_pairs_closed
+Each rule holds: the result of a substitution in a code that is built in one step is built in the same way from the results for the parts, if nothing is captured.
+
+@ thm_substitution_pairs_induction
+A class of pairs closed under the rules for putting s for x contains every pair of a code and the result of that substitution.
+
+@ thm_substitution_pairs_same_sort
+Putting s for x in the code of a term gives the code of a term, and likewise for formulas and for lists of terms.
+
+@ thm_substitution_not_free
+If the name x is not free in c, then c is a result of putting s for x in c.
+
+@ def_context_closed
+A class is closed in this sense if it contains the empty list and, with each list, the list with the code of one more formula in front.
+
+@ def_context_codes
+The codes of finite lists of formulas, which are the contexts of sequents.
+
+@ thm_context_codes_closed
+The empty list is the code of a context, and the code of a formula in front of the code of a context gives the code of a context.
+
+@ thm_context_codes_induction
+A class that contains the empty list and is closed under adding the code of a formula contains every code of a context.
+
+@ def_sequent_codes
+The code of a sequent is the pair of the code of its context and the code of its conclusion.
+
+@ thm_sequent_codes_in_hf
+Every code of a sequent belongs to V_ω.
+
 @ def_ordinal_iteration_step
 The step of an iteration of S from a, applied to a function f, joins a with all the classes S(f(c)), where c runs through the domain of f.
 
