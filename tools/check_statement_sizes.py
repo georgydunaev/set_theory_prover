@@ -25,16 +25,16 @@ def size(statement):
 
 
 def outline_statements(text):
-    """(name, statement) of each entry: its first line is kind and name, the indented lines are the statement."""
+    """(kind, name, statement) of each entry: its first line is kind and name, the indented lines are the statement."""
     entries = []
     for line in text.splitlines():
         if not line.strip() or line.startswith("#"):
             continue
         if line[0] != " ":
             words = line.split()
-            entries.append([words[2 if words[1:2] == ["Schema"] else 1], ""])
+            entries.append([words[0], words[2 if words[1:2] == ["Schema"] else 1], ""])
         elif entries:
-            entries[-1][1] += line + "\n"
+            entries[-1][2] += line + "\n"
     return [tuple(e) for e in entries]
 
 
@@ -45,9 +45,9 @@ def statements(generated):
         if outline.exists():
             found = outline_statements(outline.read_text(encoding="utf-8"))
         else:
-            found = [(e["name"], e["statement"]) for e in json.loads(path.read_text(encoding="utf-8"))["records"]]
-        for name, statement in found:
-            yield system, name, size(statement)
+            found = [(e["kind"], e["name"], e["statement"]) for e in json.loads(path.read_text(encoding="utf-8"))["records"]]
+        for kind, name, statement in found:
+            yield system, kind, name, size(statement)
 
 
 def known(path=KNOWN):
@@ -58,7 +58,7 @@ def known(path=KNOWN):
 def findings(measured, listed, limit=LIMIT):
     """(new oversized entries with their sizes, listed names that are not oversized any more)"""
     large = {}
-    for system, name, n in measured:
+    for system, _, name, n in measured:
         if n > limit:
             large[system, name] = max(n, large.get((system, name), 0))
     return ({k: n for k, n in large.items() if k not in listed}, sorted(listed - set(large)))

@@ -34,6 +34,7 @@ large Poly/ML jobs at once (4 GiB container limit).
 | One Python test (each drives Poly/ML, run one at a time); every test is in the gate | `python3 -m unittest tests/test_<name>.py` |
 | Check that the book, both sites and these docs name entries, numbers and statuses as the generated report does (run after regeneration) | `python3 tools/check_references.py` |
 | Check that no new statement has more than 160 symbols (runs in every site run; `--all` prints the sizes) | `python3 tools/check_statement_sizes.py [GENERATED_DIR]` |
+| Median size of a theorem in each system, and the statements above 3 times the median | `python3 tools/theorem_size_median.py [GENERATED_DIR] [--list]` |
 | Check website links after regeneration | `python3 ../obeliskproofassistant.github.io/tools/check_html_links.py` |
 
 After regenerating, commit the website repository separately.

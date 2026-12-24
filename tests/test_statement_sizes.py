@@ -8,6 +8,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import check_statement_sizes as sizes
+import theorem_size_median
 
 GENERATED = ROOT.parent / "obeliskproofassistant.github.io/generated"
 
@@ -18,16 +19,20 @@ class StatementSizes(unittest.TestCase):
 
     def test_entries_of_an_outline(self):
         text = "# comment\n\n# = Heading\n\nThm Schema thm_a (x : X)   # proof\n  a =\n    b\nDef d\n  c\n"
-        self.assertEqual([(n, sizes.size(s)) for n, s in sizes.outline_statements(text)], [("thm_a", 3), ("d", 1)])
+        self.assertEqual([(k, n, sizes.size(s)) for k, n, s in sizes.outline_statements(text)], [("Thm", "thm_a", 3), ("Def", "d", 1)])
 
     def test_a_large_statement_is_found_in_every_format(self):
         with tempfile.TemporaryDirectory() as folder:
             folder = Path(folder)
             (folder / "MKTD1_outline.txt").write_text("Def exact\n  " + "x " * 160 + "\nDef monster\n  " + "x " * 161 + "\n")
-            (folder / "ZFCT_library.json").write_text(json.dumps({"records": [{"name": "big", "statement": "x " * 200}]}))
+            (folder / "ZFCT_library.json").write_text(json.dumps({"records": [{"kind": "Thm", "name": "big", "statement": "x " * 200}]}))
             new, small = sizes.findings(sizes.statements(folder), {("MKTD1", "gone")})
         self.assertEqual(new, {("MKTD1", "monster"): 161, ("ZFCT", "big"): 200})
         self.assertEqual(small, [("MKTD1", "gone")])
+
+    def test_median_is_that_of_the_theorems(self):
+        rows = [(1, "Thm", "a"), (2, "Lem", "b"), (7, "Thm", "c"), (6, "Def", "d"), (9, "Axm", "e")]
+        self.assertEqual(theorem_size_median.summary(rows), (3, 2, [(9, "Axm", "e"), (7, "Thm", "c")]))
 
     def test_published_outlines(self):
         if not GENERATED.is_dir():
