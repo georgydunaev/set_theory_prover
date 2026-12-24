@@ -60,7 +60,6 @@ val eClassSubst  = "Variables in the class are bounded by a quantifier.";
 val eTruth_ExpressionNotFound  = "Formula not found in ctx.";
 val eBadSimSubst = "Bad simultaneous substitution.";
 
-val show_tests = false;
 PolyML.print_depth 1000;
 fun print_endl s = print (s^"\n");
 

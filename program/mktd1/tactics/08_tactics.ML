@@ -215,15 +215,6 @@ fun err_tac_result (s:string) : Goal list * Validation =
 
 
 
-fun cheat_val
-  ((EInject (HA (ApStmt (th,tga,f)))):Goal)
-  : Validation =
-  (fn _ => cheat th tga (Fm_Unquote f));
-
-val cheat_tac : Tactic =
-  (fn (g:Goal) => ([], cheat_val g));
-
-
 fun exact_val (th:Thm)
     : Validation =
     (fn _ => th);

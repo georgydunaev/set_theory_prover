@@ -1488,7 +1488,6 @@ sig
   val Stmt_Expression : Thm -> Stmt.Expression
 
   (** Inference rules' signatures: **)
-  val cheat : Theory.Expression -> (Ctx.Expression) -> Truth.Expression expression -> Thm
   val Weakening : Truth.Expression expression -> Thm -> Thm
   val Weak : (Ctx.Expression) -> Thm -> Thm
   val InCtx : (Ctx.Expression) -> Thm -> Thm

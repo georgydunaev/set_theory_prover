@@ -57,8 +57,6 @@ L|-A
 (** End of experiments. **)
 
 
-(** Rule: cheat **)
-
 fun AStmt_Expression (th, tGamma, tB)
   = (EInject (HA (ApStmt (th, tGamma, tB))));
 
@@ -72,8 +70,6 @@ val Fm_Unquote : Truth.Expression.Expression -> Truth.Expression = mk_anti;
 fun Stmt_Expression th tGamma tB = (EInject (HA (ApStmt (th,tGamma,Fm_EQuote tB))));
 fun XCtx_of_formulas (l : Truth.Expression list) : Ctx = XCtx (List.map Fm_EQuote l);
 
-
-fun cheat_Stmt_Expression wau l f = (Stmt_Expression wau l f);
 
 (** Rule: Weakening **)
 fun Weakening_Stmt_Expression (A:Truth.Expression) ((EInject (HA (ApStmt (th, tGamma, tB)))):Stmt.Expression) : Stmt.Expression =

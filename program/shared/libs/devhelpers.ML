@@ -5,7 +5,6 @@ PolyML.Compiler.reportUnreferencedIds := true;
 PolyML.Compiler.reportDiscardFunction := true;
 PolyML.Compiler.reportDiscardNonUnit  := true;
 
-val show_tests  = false;
 (* [WHY] #8261: Poly/ML echoes every value it declares. With a depth of 1000 the exports printed the
    whole library, most of their time and a log of 40 MB; tools/export_site.sh sets OBELISK_PRINT_DEPTH=0. *)
 val default_depth =
