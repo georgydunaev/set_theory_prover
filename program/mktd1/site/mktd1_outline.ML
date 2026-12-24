@@ -522,14 +522,12 @@ fun write_outline () : int =
         fun field label value = htTr (htThA [htAttr "class" "field-name"] label ^
                                       htTdA [htAttr "class" "field-value"] value)
         fun formula label view cls =
-          let val text = render_occurrences view ("../" ^ entries_page) statement_key false statement
-              val display = case view of LatexView => "\\(" ^ text ^ "\\)" | _ => text
-          in field label (htDivA [htAttr "class" cls] display) end
+          field label (htDivA [htAttr "class" cls]
+            (render_occurrences view ("../" ^ entries_page) statement_key false statement))
         val reading = if name = "lem_omega_pigeonhole" then
           field "In plain words" "For every natural number n, there is no injection from omega into n." else ""
         val fields = field "Classification" "Library lemma" ^ reading ^
           formula "Formula (Unicode)" UnicodeView "formula-unicode" ^
-          formula "Formula (LaTeX)" LatexView "formula-latex" ^
           formula "Formula (ASCII)" AsciiView "formula-ansii" ^
           field "Proof Term" (htAA [htAttr "href" ("../" ^ entry_proof_page name)] "Outline of the proof tree") ^
           field "Derivation" (htAA [htAttr "href" ("../proofs/" ^ derivation_page name)] "Every kernel inference step") ^
@@ -588,7 +586,7 @@ fun write_outline () : int =
           case List.find (fn p => #1 p = slug) personal_symbol_pages of
               SOME p => SOME (declaration_shown "Sort"
                                 (if List.exists (fn r => r = RoleSortFamily) roles
-                                 then "Sort " ^ schemaWord else "Sort") (#2 p, slug, "", "", #4 p))
+                                 then "Sort " ^ schemaWord else "Sort") (#2 p, slug, "", "", #3 p))
             | NONE => NONE
         else NONE) symbol_roles
     (* the metalevel signatures are those of the kernel constructors (TpIn, CpKappa:
@@ -644,7 +642,7 @@ fun write_outline () : int =
         else if one_of ["implicit-substitution"] then NfMixfix "_[_/_]"
         else if one_of ["explicit-substitution"] then NfMixfix ("_" ^ g_z_notation_left_image_bracket ^ "_/_" ^ g_z_notation_right_image_bracket)
         else raise Fail ("outline: state the form of the notation " ^ slug ^ " (form_of_page): " ^ glyph)) end
-    fun syntax (slug, glyph, _, gloss, _, signatureText, _, _, _, _) =
+    fun syntax (slug, glyph, gloss, _, signatureText, _, _, _, _) =
       let val href = "symbols/" ^ slug
           val name = OS.Path.base slug
           val kind = case slug of

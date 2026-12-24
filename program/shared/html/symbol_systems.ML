@@ -172,8 +172,7 @@ fun theory_slug InMKTD1 slug = "mktd1-" ^ slug
   | theory_slug InMKTD3 slug = "mktd3-" ^ slug
   | theory_slug _ _ = raise Fail "Expected a single theory";
 
-(* Preserve the directory, fragment and the spelling of non-symbol URLs.
-   Both ordinary links and MathJax links can occur in the same formula. *)
+(* Preserve the directory, fragment and the spelling of non-symbol URLs. *)
 fun scoped_symbol_links system within_symbols page =
   let
     fun target url =
@@ -191,7 +190,6 @@ fun scoped_symbol_links system within_symbols page =
                           Substring.string beforeLink :: acc) end
       in if Substring.isEmpty link then String.concat (rev (Substring.string beforeLink :: acc))
          else if Substring.isPrefix "href=\"" link then readUrl 6 #"\""
-         else if Substring.isPrefix "href{" link then readUrl 5 #"}"
          else scan (Substring.triml 4 link) ("href" :: Substring.string beforeLink :: acc)
       end
   in scan (Substring.full page) [] end;

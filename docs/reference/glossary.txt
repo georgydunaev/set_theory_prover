@@ -296,7 +296,7 @@ Num: the entry number. Title: a short name. Classification: definition, axiom, r
 
 In plain words: one sentence saying what the formula means.
 
-Formula (Unicode), (LaTeX), (ASCII): the same formula in three notations.
+Formula (Unicode), (ASCII): the same formula in two notations.
 
 Schema of Types: the same formula with every written variable and constant annotated as [x @ S], where S is its sort as written ([[symbol|printer annotation]]).
 

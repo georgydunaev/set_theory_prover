@@ -3,14 +3,10 @@
   Direct SML HTML, Unicode & JSON Entity Database Generator for Obelisk.
 
   IMPORTANT POLICY (CAPSLOCK RULE):
-    - LaTeX and Unicode formula texts MUST NEVER be changed by AI processes directly!
+    - Formula texts MUST NEVER be changed by AI processes directly!
     - Everything inside `obeliskproofassistant.github.io/generated/` is produced
       exclusively by running `.ML` scripts in `set_theory_prover`.
-    - All symbols and types inside both Unicode and LaTeX formulas (`valOf`,
-      `Model`, `Class`, `Set`, `Dom`, `Ord`, `On`, `Ind`, `Card`, `FV`, `Enc`,
-      `FFI`, `eval`, `\in`, `\subseteq`, `\forall`, `\exists`, `\Sigma`, `\Pi`,
-      `\mathcal{P}`, `\mathcal{T}`, `\mathcal{F}`, `\mathcal{Q}`, `\mathcal{W}`,
-      `\vdash`, etc.) are made clickable ALGORITHMICALLY in this `.ML` file.
+    - All symbols and types inside formulas are made clickable ALGORITHMICALLY in this `.ML` file.
     - Tables are organized as "a table inside of a table":
       * External section table: 2 columns (`num` of the entity | vertical entity table).
       * Internal entity table: organized vertically (Column 1 = field name, Column 2 = field value).
@@ -56,7 +52,7 @@ val _ =
          ("../rules/mktd1_rules.pdf", nameMKTD1 ^ " rules (PDF)"),
          ("../models/mktd1_model.pdf", nameMKTD1 ^ " model (PDF)")])) ^ html_footer)
 
-    (* 0. Build Metadata (generated/BUILD.json, #8086) & LaTeX Statements (#8088) *)
+    (* 0. Build Metadata (generated/BUILD.json, #8086) & LaTeX statements for the book (#8088) *)
     val build_info = git_head_info ()
     val (build_hash, build_datetime_iso, build_datetime_display, build_date_ymd) = format_git_build_info build_info
     val build_json =
@@ -69,9 +65,8 @@ val _ =
       "  \"personal_symbol_pages\": " ^ personal_sym_count_str ^ "\n" ^
       "}\n"
     val _ = write_both "BUILD.json" build_json
-    val _ = AstLinkedPrinter.verify_ast_printer_consistency all_kernel_entries_and_asts
-    val _ = print ("[STP EXPORT] LaTeX statement files: " ^
-                   Int.toString (AstLinkedPrinter.emit_latex_statement_files all_kernel_entries_and_asts) ^ "\n")
+    val _ = print ("[STP EXPORT] LaTeX statement files of the book: " ^
+                   Int.toString (LatexStatements.emit_latex_statement_files all_kernel_entries_and_asts) ^ "\n")
 
     (* 1. List of all entries (entries_page, .md, .txt), JSON (theory_db.json) *)
     val full_html = html_header ^ render_entry_index "" all_kernel_entries ^ html_footer

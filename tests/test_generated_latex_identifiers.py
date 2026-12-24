@@ -1,6 +1,6 @@
 """Generated kernel statements contain no bare multi-letter identifiers (#8202).
 
-ast_linked_printer.ML prints a word through the word-symbol table in
+latex_statements.ML prints a word through the word-symbol table in
 html_common.ML. A defined symbol missing from that table is emitted as raw math
 text, which TeX sets as a product of italic letters ("MTail" -> M*T*a*i*l).
 Variables are single letters with optional digits, so any remaining run of two

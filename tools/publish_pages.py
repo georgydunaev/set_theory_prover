@@ -1,7 +1,7 @@
 """Publish SML-rendered pages at their canonical assistant-relative URLs.
 
 Renderers use logical URLs while building formulas and proof dependencies. This
-last export step resolves those URLs together, including MathJax's href form.
+last export step resolves those URLs together.
 
 [WHY] The pages of each system live at the site root
 (https://obeliskproofassistant.github.io/MKTD1/entries.html), not under generated/;
@@ -38,7 +38,7 @@ KINDS = {"thm": "theorems", "def": "definitions", "axm": "axioms",
          "rul": "rules", "stm": "statements"}
 ROLES = Path(__file__).resolve().parents[1] / "program/shared/html/symbol_systems.ML"
 SYMBOLS = dict(re.findall(r'\("([^"]+\.html)", \[[^\]]+\], (In\w+)\)', ROLES.read_text()))
-ATTR = re.compile(r'(?P<prefix>\b(?:href|src)="|\\href\{)(?P<url>[^"{}\s<>]+)(?=["}])')
+ATTR = re.compile(r'(?P<prefix>\b(?:href|src)=")(?P<url>[^"\s<>]+)(?=")')
 MARKDOWN = re.compile(r'(\]\()([^()\s]+)(?=\))')
 DATA = "generated"
 # [WHY] The glossary and the design decisions have one page for each part

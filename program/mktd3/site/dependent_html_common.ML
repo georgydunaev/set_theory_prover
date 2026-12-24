@@ -2,15 +2,15 @@
   set_theory_prover/program/mktd3/site/dependent_html_common.ML
   Rendering shared by the generators of the two dependent-type systems, MKTD3
   (MKTD3_html_generator.ML) and its strict part MKTD2 (MKTD2_html_generator.ML): linked
-  Unicode / LaTeX / ASCII terms, record rows, outline rows, the page frame. It writes nothing;
+  Unicode and ASCII terms, record rows, outline rows, the page frame. It writes nothing;
   each generator calls new_stage, writes with write_both and publishes its own stage.
 
   IMPORTANT POLICY (CAPSLOCK RULE):
-    - LaTeX and Unicode formula texts MUST NEVER be changed by AI processes directly!
+    - Formula texts MUST NEVER be changed by AI processes directly!
     - Everything inside `obeliskproofassistant.github.io/generated/` and the system trees
       MKTD1/, MKTD2/, MKTD3/ is produced exclusively by running `.ML` scripts in
       `set_theory_prover`.
-    - All symbols and types inside both Unicode and LaTeX formulas are made clickable
+    - All symbols and types inside formulas are made clickable
       ALGORITHMICALLY here, linking to their kernel declarations and symbol pages.
     - Unicode formula view is the default across all generated pages.
 **)
@@ -270,107 +270,6 @@ fun linkify_unicode_html_base base_href s =
     loop 0 [] []
   end;
 
-val utf8_non_link_latex : (string * string) list = [];
-
-fun match_non_link_latex _ _ [] = NONE
-  | match_non_link_latex s i ((pat, ltx) :: rest) =
-      let
-        val plen = String.size pat
-        val slen = String.size s
-      in
-        if i + plen <= slen andalso String.substring(s, i, plen) = pat then
-          SOME (plen, ltx)
-        else
-          match_non_link_latex s i rest
-      end;
-
-fun to_latex_linked_base base_href s =
-  let
-    val len = String.size s
-    fun read_ident j =
-      if j >= len then j
-      else
-        let val c = String.sub(s, j)
-        in
-          if Char.isAlphaNum c orelse c = #"_" then read_ident (j + 1)
-          else j
-        end
-    fun wrap_href href ltx =
-      "\\href{" ^ resolve_sym_href base_href href ^ "}{" ^ ltx ^ "} "
-    fun loop i bstack acc =
-      if i >= len then String.concat (List.rev acc)
-      else
-        let val c = String.sub(s, i)
-        in
-          if c = #"{" then
-            let
-              val bkind = scan_brace_kind s (i + 1) len 0 false false
-              val (href, _, open_ltx, _, _) = brace_kind_meta bkind
-            in
-              loop (i + 1) (bkind :: bstack) (wrap_href href open_ltx :: acc)
-            end
-          else if c = #"}" then
-            let
-              val (bkind, rest_stack) =
-                case bstack of
-                    k :: r => (k, r)
-                  | [] => (BraceComprehension, [])
-              val (href, _, _, _, close_ltx) = brace_kind_meta bkind
-            in
-              loop (i + 1) rest_stack (wrap_href href close_ltx :: acc)
-            end
-          else if c = #"|" then
-            let
-              val (href, bar_ltx) =
-                case bstack of
-                    BraceComprehension :: _ => ("symbols/class-comprehension.html", " \\mid ")
-                  | _ => ("symbols/card-op.html", " \\mid ")
-            in
-              loop (i + 1) bstack (wrap_href href bar_ltx :: acc)
-            end
-          else if Char.isAlpha c orelse c = #"_" then
-            let
-              val (next_i, word) =
-                case match_hyphenated s i hyphenated_words of
-                    SOME (ni, hw) => (ni, hw)
-                  | NONE =>
-                      let val ni = read_ident (i + 1)
-                      in (ni, String.substring(s, i, ni - i)) end
-            in
-              case lookup_word_symbol word of
-                  SOME (href, _, ltx) => loop next_i bstack (wrap_href href ltx :: acc)
-                | NONE =>
-                    let val escaped_word = str_replace "_" "\\_" word
-                    in loop next_i bstack (escaped_word :: acc) end
-            end
-          else
-            case match_non_link_latex s i utf8_non_link_latex of
-                SOME (plen, ltx) => loop (i + plen) bstack (ltx :: acc)
-              | NONE =>
-                  case match_prefix_list s i utf8_operators of
-                      SOME (plen, _, href, _, ltx) =>
-                        loop (i + plen) bstack (wrap_href href ltx :: acc)
-                    | NONE =>
-                        let
-                          val ltx_char =
-                            case c of
-                                #"{" => "\\{"
-                              | #"}" => "\\}"
-                              | #"_" => "\\_"
-                              | #"|" => " \\mid "
-                              | #"&" => "\\&"
-                              | #"%" => "\\%"
-                              | #"#" => "\\#"
-                              | #" " => "~"
-                              | _    => String.str c
-                        in
-                          loop (i + 1) bstack (ltx_char :: acc)
-                        end
-        end
-  in
-    loop 0 [] []
-  end;
-
 datatype term_role = TermLink of string | TermDecl of string | TermUse of string | TermFree;
 val term_writer : ((term_role * string) -> string) option ref = ref NONE;
 val term_bindings : (string * string) list ref = ref [];
@@ -403,19 +302,16 @@ fun named_application name spelling arg =
   term_constant name spelling ^ application_delimiter "(" ^ arg ^ application_delimiter ")";
 
 
-fun linked_term latex print =
+fun linked_term print =
   let val (raw,items) = OccurrenceText.capture (fn emit =>
         (term_writer := SOME emit;
          (print () before term_writer := NONE) handle e => (term_writer := NONE; raise e)))
-      val layout = if latex then to_latex_linked_base entries_page raw
-                   else linkify_unicode_html_base entries_page (html_escape raw)
+      val layout = linkify_unicode_html_base entries_page (html_escape raw)
       fun token (role,text) =
-        let val label = if latex then str_replace "_" "\\_" text else html_escape text
-            fun link url = if latex then "\\href{" ^ url ^ "}{" ^ label ^ "}"
-                           else htAA [htAttr "href" url, htAttr "class" "sym-link"] label
+        let val label = html_escape text
+            fun link url = htAA [htAttr "href" url, htAttr "class" "sym-link"] label
         in case role of TermFree => label | TermUse id => link ("#" ^ id)
-            | TermDecl id => if latex then "\\cssId{" ^ id ^ "}{" ^ label ^ "}"
-                             else htSpanA [htAttr "id" id] label
+            | TermDecl id => htSpanA [htAttr "id" id] label
             | TermLink url => link url end
   in OccurrenceText.expand items token layout end;
 
@@ -772,16 +668,14 @@ fun render_nbg_row_with in_systems_row (th: VerifiedTheorems.TheoremRecord) =
     fun program print separator () =
       if name = "thm_a03" then print prog ^ separator ^ print a03EtaProgram
       else print prog
-    val stmt_html = linked_term false (fn () => term_to_unicode stmt)
-    val stmt_latex = linked_term true (fn () => term_to_unicode stmt)
-    val stmt_ansii_html = linked_term false (fn () => term_to_ansii stmt)
-    val prog_html = linked_term false (program term_to_unicode (" " ^ g_identical_to ^ " "))
-    val prog_latex = linked_term true (program term_to_unicode (" " ^ g_identical_to ^ " "))
-    val prog_ansii_html = linked_term false (program term_to_ansii " === ")
+    val stmt_html = linked_term (fn () => term_to_unicode stmt)
+    val stmt_ansii_html = linked_term (fn () => term_to_ansii stmt)
+    val prog_html = linked_term (program term_to_unicode (" " ^ g_identical_to ^ " "))
+    val prog_ansii_html = linked_term (program term_to_ansii " === ")
     val raw_ast = html_escape (DependentSyntax.termToString stmt)
     val badge0 = (htSpanA [htAttr "class" "metalevel-badge", htAttr "title" "Metalevel 1: a proposition or type as written (an expression)"] "1")
   in
-    "      " ^ htTrA [htAttr "id" (name), htAttr "class" "external-row"] ("\n        " ^ htTdA [htAttr "class" "external-entity"] ("\n          " ^ htTableA [htAttr "class" "internal-entity-table"] ("\n            " ^ htTbody ("\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Num" ^ "\n              " ^ htTdA [htAttr "class" "field-value entry-num-cell"] (htAA [htAttr "href" ("#" ^ name), htAttr "class" "num-anchor"] num_str) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Identifier" ^ "\n              " ^ htTdA [htAttr "class" "field-value entry-title-cell"] (htCode (html_escape name)) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Classification" ^ "\n              " ^ htTdA [htAttr "class" "field-value"] (htSpanA [htAttr "class" ("badge " ^ b_class)] kind_label) ^ "\n            ") ^ "\n            " ^ in_systems_row ^ htTrA [htAttr "class" "row-unicode"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Statement (Unicode)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-unicode"] (badge0 ^ stmt_html) ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTrA [htAttr "class" "row-latex"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Statement (LaTeX)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-latex"] (badge0 ^ "\\(" ^ stmt_latex ^ "\\)") ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTrA [htAttr "class" "row-ansii"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Statement (ASCII)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-ansii"] (badge0 ^ htCode stmt_ansii_html) ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTrA [htAttr "class" "row-unicode"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Proof Program (Unicode)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-unicode"] (badge0 ^ prog_html) ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTrA [htAttr "class" "row-latex"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Proof Program (LaTeX)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-latex"] (badge0 ^ "\\(" ^ prog_latex ^ "\\)") ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTrA [htAttr "class" "row-ansii"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Proof Program (ASCII)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-ansii"] (badge0 ^ htCode prog_ansii_html) ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("SML Kernel AST") ^ "\n              " ^ htTdA [htAttr "class" "field-value proof-cell"] (htCode raw_ast) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Verification" ^ "\n              " ^ htTdA [htAttr "class" "field-value proof-cell"] ver_status ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("Axioms Used") ^ "\n              " ^ htTdA [htAttr "class" "field-value proof-cell"] (render_nbg_axioms_used th) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("Definitions Used") ^ "\n              " ^ htTdA [htAttr "class" "field-value proof-cell"] (render_nbg_defs_used th) ^ "\n            ") ^ "\n            ") ^ "\n          ") ^ "\n        ") ^ "\n      ") ^ "\n"
+    "      " ^ htTrA [htAttr "id" (name), htAttr "class" "external-row"] ("\n        " ^ htTdA [htAttr "class" "external-entity"] ("\n          " ^ htTableA [htAttr "class" "internal-entity-table"] ("\n            " ^ htTbody ("\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Num" ^ "\n              " ^ htTdA [htAttr "class" "field-value entry-num-cell"] (htAA [htAttr "href" ("#" ^ name), htAttr "class" "num-anchor"] num_str) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Identifier" ^ "\n              " ^ htTdA [htAttr "class" "field-value entry-title-cell"] (htCode (html_escape name)) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Classification" ^ "\n              " ^ htTdA [htAttr "class" "field-value"] (htSpanA [htAttr "class" ("badge " ^ b_class)] kind_label) ^ "\n            ") ^ "\n            " ^ in_systems_row ^ htTrA [htAttr "class" "row-unicode"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Statement (Unicode)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-unicode"] (badge0 ^ stmt_html) ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTrA [htAttr "class" "row-ansii"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Statement (ASCII)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-ansii"] (badge0 ^ htCode stmt_ansii_html) ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTrA [htAttr "class" "row-unicode"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Proof Program (Unicode)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-unicode"] (badge0 ^ prog_html) ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTrA [htAttr "class" "row-ansii"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Proof Program (ASCII)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-ansii"] (badge0 ^ htCode prog_ansii_html) ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("SML Kernel AST") ^ "\n              " ^ htTdA [htAttr "class" "field-value proof-cell"] (htCode raw_ast) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Verification" ^ "\n              " ^ htTdA [htAttr "class" "field-value proof-cell"] ver_status ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("Axioms Used") ^ "\n              " ^ htTdA [htAttr "class" "field-value proof-cell"] (render_nbg_axioms_used th) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("Definitions Used") ^ "\n              " ^ htTdA [htAttr "class" "field-value proof-cell"] (render_nbg_defs_used th) ^ "\n            ") ^ "\n            ") ^ "\n          ") ^ "\n        ") ^ "\n      ") ^ "\n"
   end;
 
 fun render_nbg_sections grouped =
@@ -1129,23 +1023,23 @@ fun outline2_html rows : string =
     htSpanA [htAttr "class" "ol-num"] (outline2_pad 9 num) ^
     htSpanA [htAttr "class" ("ol-kind ol-" ^ outline2_base_kind kind)] (outline2_pad 4 kind) ^
     htAA [htAttr "class" "ol-name", htAttr "href" href] (html_escape name) ^
-    (if kind = symbolWord then " : " ^ linked_term false (fn () => term_to_unicode st) else "") ^
+    (if kind = symbolWord then " : " ^ linked_term (fn () => term_to_unicode st) else "") ^
     (if note = "" then "" else "   " ^ outline_comment_html note) ^ "\n" ^
     (if kind = symbolWord then
        (case outline2_notation name st of
           NONE => ""
         | SOME (t, form) => htSpanA [htAttr "class" "ol-num"] (outline2_pad 9 "") ^
                     htSpanA [htAttr "class" "ol-kind ol-Notation"] (outline2_pad 4 notationWord) ^
-                    html_escape (name ^ " " ^ form) ^ "   " ^ linked_term false (fn () => term_to_unicode t) ^ "\n") ^
+                    html_escape (name ^ " " ^ form) ^ "   " ^ linked_term (fn () => term_to_unicode t) ^ "\n") ^
        (case shown_equations name of
           [] => ""
         | e :: others =>
             let fun line word (l, r) = htSpanA [htAttr "class" "ol-num"] (outline2_pad 9 "") ^
                     htSpanA [htAttr "class" "ol-kind ol-Def"] (outline2_pad 4 word) ^
-                    linked_term false (fn () => term_to_unicode l) ^ " := " ^
-                    linked_term false (fn () => term_to_unicode r) ^ "\n"
+                    linked_term (fn () => term_to_unicode l) ^ " := " ^
+                    linked_term (fn () => term_to_unicode r) ^ "\n"
             in line "Def" e ^ String.concat (List.map (line "  where") others) end)
-     else "           " ^ linked_term false (fn () => term_to_unicode st) ^ "\n" ^
+     else "           " ^ linked_term (fn () => term_to_unicode st) ^ "\n" ^
           (if outline2_base_kind kind = "Thm" then outline_proof_line "           " (References.proofPage name) else ""))) rows);
 
 (* [WHY] The navigation of a page names the pages of its own system first (#8231: MKTD2 pages had
@@ -1162,7 +1056,7 @@ fun page_nav () =
   [(References.symbolPage "index", "Symbol &amp; Type Index")];
 
 fun make_page (title_str, sub_str, body_html) =
-  htCommentOpen ^ " AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.\n     Source files: set_theory_prover/program/mktd3/kernel/,\n                   set_theory_prover/program/mktd3/library/verified_theorems.ML\n     Generator:    set_theory_prover/program/" ^ !page_generator ^ "\n     Regenerate:   cd /botworkspace/set_theory_prover/program && poly -q --use " ^ !page_generator ^ "\n" ^ htCommentClose ^ "\n" ^ htDoctype ^ "\n" ^ htHtmlA [htAttr "lang" "en"] ("\n" ^ htHead ("\n  " ^ htMetaA [htAttr "charset" "UTF-8"] ^ "\n  " ^ htMetaA [htAttr "name" "viewport", htAttr "content" "width=device-width, initial-scale=1.0"] ^ "\n  " ^ htTitle title_str ^ "\n  " ^ htScript ("\n    window.MathJax = {\n      tex: {\n        inlineMath: [['\\\\(', '\\\\)']],\n        displayMath: [['\\\\[', '\\\\]']],\n        packages: {'[+]': ['ams', 'color', 'noerrors', 'noundefined']}\n      },\n      startup: { typeset: true }\n    };\n  ") ^ "\n  " ^ htScriptA [htAttr "id" "MathJax-script", htFlag "async", htAttr "src" "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"] "" ^ "\n  " ^ pages_css_link "" ^ "\n  " ^ formula_display_assets "" ^ "\n") ^ "\n" ^ htBodyA [htAttr "class" "mode-unicode hide-ansii"] ("\n  " ^ htHeader ("\n    " ^ htDivA [htAttr "class" "header-inner"] ("\n      " ^ page_provenance_html {generator = "set_theory_prover/program/" ^ !page_generator, sources_html = htCode "mktd3/library/verified_theorems.ML", rel_root = "", changelog = false} ^ "\n      " ^ htNavA [htAttr "class" "nav-bar"] (String.concat (map (fn (href, label) => "\n        " ^ htAA [htAttr "class" (if href = "../index.html" then "nav-link obelisk-portal-link" else "nav-link"), htAttr "href" href] label) (page_nav ())) ^ "\n      ") ^ "\n      " ^ htH1 title_str ^ "\n      " ^ htPA [htAttr "class" "subtitle"] ((!page_system ^ " &middot; ") ^ sub_str) ^ "\n      " ^ htDivA [htAttr "class" "controls-bar"] ("\n        " ^ htDivA [htAttr "class" "control-group"] ("\n          " ^ htSpanA [htAttr "class" "control-label"] ("Formula Display:") ^ "\n          " ^ formula_toggle_button ("latex", "Hide LaTeX", false) ^ "\n          " ^ formula_toggle_button ("unicode", "Hide Unicode", false) ^ "\n          " ^ formula_toggle_button ("ansii", "Hide ASCII", true) ^ "\n        ") ^ "\n      ") ^ "\n    ") ^ "\n  ") ^ "\n  " ^ htMain ("\n" ^ body_html ^ "  ") ^ "\n") ^ "\n") ^ "\n";
+  htCommentOpen ^ " AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.\n     Source files: set_theory_prover/program/mktd3/kernel/,\n                   set_theory_prover/program/mktd3/library/verified_theorems.ML\n     Generator:    set_theory_prover/program/" ^ !page_generator ^ "\n     Regenerate:   cd /botworkspace/set_theory_prover/program && poly -q --use " ^ !page_generator ^ "\n" ^ htCommentClose ^ "\n" ^ htDoctype ^ "\n" ^ htHtmlA [htAttr "lang" "en"] ("\n" ^ htHead ("\n  " ^ htMetaA [htAttr "charset" "UTF-8"] ^ "\n  " ^ htMetaA [htAttr "name" "viewport", htAttr "content" "width=device-width, initial-scale=1.0"] ^ "\n  " ^ htTitle title_str ^ "\n  " ^ pages_css_link "" ^ "\n  " ^ formula_display_assets "" ^ "\n") ^ "\n" ^ htBodyA [htAttr "class" "mode-unicode hide-ansii"] ("\n  " ^ htHeader ("\n    " ^ htDivA [htAttr "class" "header-inner"] ("\n      " ^ page_provenance_html {generator = "set_theory_prover/program/" ^ !page_generator, sources_html = htCode "mktd3/library/verified_theorems.ML", rel_root = "", changelog = false} ^ "\n      " ^ htNavA [htAttr "class" "nav-bar"] (String.concat (map (fn (href, label) => "\n        " ^ htAA [htAttr "class" (if href = "../index.html" then "nav-link obelisk-portal-link" else "nav-link"), htAttr "href" href] label) (page_nav ())) ^ "\n      ") ^ "\n      " ^ htH1 title_str ^ "\n      " ^ htPA [htAttr "class" "subtitle"] ((!page_system ^ " &middot; ") ^ sub_str) ^ "\n      " ^ htDivA [htAttr "class" "controls-bar"] ("\n        " ^ htDivA [htAttr "class" "control-group"] ("\n          " ^ htSpanA [htAttr "class" "control-label"] ("Formula Display:") ^ "\n          " ^ formula_toggle_button ("unicode", "Hide Unicode", false) ^ "\n          " ^ formula_toggle_button ("ansii", "Hide ASCII", true) ^ "\n        ") ^ "\n      ") ^ "\n    ") ^ "\n  ") ^ "\n  " ^ htMain ("\n" ^ body_html ^ "  ") ^ "\n") ^ "\n") ^ "\n";
 
 (* [WHY] symbol_systems.ML marks every page of the shared kernel as MKTD3 (theory_html); a page
    of MKTD2 is marked as MKTD2 so that it gets its own colours. *)
@@ -1212,9 +1106,8 @@ fun outline_back () =
    each system that contains it (MKTD3: all; MKTD2: the strict ones), at
    References.declarationHref. Moved here from MKTD3_html_generator.ML. *)
 fun formula prefix t =
-  htDivA [htAttr "class" "formula-unicode"] (html_escape prefix ^ linked_term false (fn () => term_to_unicode t)) ^
-  htDivA [htAttr "class" "formula-latex"] ("\\(" ^ str_replace "_" "\\_" prefix ^ linked_term true (fn () => term_to_unicode t) ^ "\\)") ^
-  htDivA [htAttr "class" "formula-ansii"] (htCode (html_escape prefix ^ linked_term false (fn () => term_to_ansii t)))
+  htDivA [htAttr "class" "formula-unicode"] (html_escape prefix ^ linked_term (fn () => term_to_unicode t)) ^
+  htDivA [htAttr "class" "formula-ansii"] (htCode (html_escape prefix ^ linked_term (fn () => term_to_ansii t)))
 fun declaration name ty = htH2 "Kernel declaration" ^ formula (name ^ " : ") ty
 fun definition NONE = ""
   | definition (SOME (th: VerifiedTheorems.TheoremRecord)) =
@@ -1223,15 +1116,14 @@ fun definition NONE = ""
 (* The defining equation of a constant without a recorded definition. *)
 fun registered_definition name =
   let
-    fun both latex show (l, r) = linked_term latex (fn () => show l) ^ " := " ^ linked_term latex (fn () => show r)
+    fun both show (l, r) = linked_term (fn () => show l) ^ " := " ^ linked_term (fn () => show r)
   in
     case shown_equations name of
       [] => ""
     | e :: others =>
         let fun shown e =
-              htDivA [htAttr "class" "formula-unicode"] (both false term_to_unicode e) ^
-              htDivA [htAttr "class" "formula-latex"] ("\\(" ^ both true term_to_unicode e ^ "\\)") ^
-              htDivA [htAttr "class" "formula-ansii"] (htCode (both false term_to_ansii e))
+              htDivA [htAttr "class" "formula-unicode"] (both term_to_unicode e) ^
+              htDivA [htAttr "class" "formula-ansii"] (htCode (both term_to_ansii e))
         in htH2 "Definition" ^ shown e ^
            (if null others then "" else htP "where" ^ String.concat (List.map shown others)) end
   end
@@ -1307,7 +1199,7 @@ fun write_record (th: VerifiedTheorems.TheoremRecord) =
       val body = render_nbg_sections [("record", "Details", "", [render_nbg_row_with in_systems_row th])] ^
         (case References.lookup name of
              SOME {kind = References.RecordedAxiom, statement = ty, ...} => htH2 "Kernel declaration" ^ htPre
-               (html_escape name ^ " : " ^ linked_term false (fn () => term_to_unicode ty))
+               (html_escape name ^ " : " ^ linked_term (fn () => term_to_unicode ty))
            | _ => "")
       val kind = VerifiedTheorems.proofKind th
       val label = (case kind of VerifiedTheorems.Derived => "Theorem"
@@ -1320,7 +1212,7 @@ fun write_record (th: VerifiedTheorems.TheoremRecord) =
       val _ = if derived then write_both proof (make_page ("Proof of " ^ html_escape name,
         htAA [htAttr "href" (References.recordPage name)] "Theorem",
         let
-          val term = linked_term false (fn () => term_to_unicode (#proofProgram th))
+          val term = linked_term (fn () => term_to_unicode (#proofProgram th))
         in
           case obt_proof th of
               SOME text => htH2 "Checked proof" ^ htPreA [htAttr "id" proof_id] text ^

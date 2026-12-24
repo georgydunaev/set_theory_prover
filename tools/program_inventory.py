@@ -128,7 +128,7 @@ ROLES = {
     "nbgt/site/NBGT_html_generator.ML": ("generator", "the NBGT pages and data files"),
     "mktd1/site/MKTD1_html_generator.ML": ("generator", "MKTD1 pages: loads the mktd1_*.ML files and writes every page"),
     "mktd1/site/mktd1_symbol_words.ML": ("generator", "MKTD1 pages: words that link to a symbol page"),
-    "mktd1/site/mktd1_linked_text.ML": ("generator", "MKTD1 pages: printed formulas as linked HTML (Unicode, ASCII, LaTeX)"),
+    "mktd1/site/mktd1_linked_text.ML": ("generator", "MKTD1 pages: printed formulas as linked HTML (Unicode, ASCII)"),
     "mktd1/site/mktd1_entry_data.ML": ("generator", "MKTD1 pages: index entries as data"),
     "mktd1/site/mktd1_entry_rows.ML": ("generator", "MKTD1 pages: one entry as an HTML table"),
     "mktd1/site/mktd1_index_formats.ML": ("generator", "MKTD1 pages: page header, Markdown and JSON index"),
@@ -147,7 +147,7 @@ ROLES = {
     "mktd1/site/glossary_page.ML": ("generator", "glossary and design decisions, one page for each part, from docs/reference/glossary.txt and docs/decided/decisions.txt"),
     "mktd1/site/symbol_pages.ML": ("generator", "generated/symbols/*.html"),
     "mktd1/site/symbol_ontology_registry.ML": ("generator", "symbol specifications for the symbol pages"),
-    "mktd1/site/ast_linked_printer.ML": ("generator", "AST-to-linked-text printer"),
+    "mktd1/site/latex_statements.ML": ("generator", "MKTD1 statements as plain LaTeX, for the book"),
     "site/export_certificates_and_bundles.ML": ("generator", "proof certificates and bundles"),
     "site/certificate_exporter.ML": ("generator", "certificate exporter loader"),
     # loaders and tools
