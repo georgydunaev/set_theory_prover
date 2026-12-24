@@ -61,7 +61,7 @@ struct
             (htHead (htMetaA [htAttr "charset" "UTF-8"] ^
                      htMetaA [htAttr "name" "viewport", htAttr "content" "width=device-width, initial-scale=1.0"] ^
                      htTitle (system ^ " " ^ title) ^ pages_css_link root) ^ "\n" ^
-             htBodyA [htAttr "class" "mode-unicode hide-ansii"]
+             htBody
                (header ^ htMain body)) ^ "\n"
       fun page root (title, subtitle, body) =
         let

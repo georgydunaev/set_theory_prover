@@ -10,7 +10,6 @@
     - Tables are organized as "a table inside of a table":
       * External section table: 2 columns (`num` of the entity | vertical entity table).
       * Internal entity table: organized vertically (Column 1 = field name, Column 2 = field value).
-    - Unicode formula view is the default across all generated pages.
 **)
 
 use "mktd1/main/all.ML";

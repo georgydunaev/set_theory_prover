@@ -89,12 +89,6 @@ fun outline_downloads system =
     htAA [htAttr "href" file, htFlag "download"] format) (outline_formats system)) ^ "]";
 
 
-fun formula_toggle_button (fmt, label, active) =
-  htButtonA [htAttr "id" ("btn-hide-" ^ fmt),
-             htAttr "class" (if active then "toggle-btn active" else "toggle-btn"),
-             htAttr "data-hide-format" fmt] label;
-
-
 fun str_replace target replacement s =
   let
     val tlen = String.size target
