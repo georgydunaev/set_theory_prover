@@ -469,7 +469,7 @@ FAST_TESTS="test_book_citations test_formula_names test_program_layout test_kern
 SLOW_TESTS="test_obt test_base_rocq test_hol_definitions test_nbg_function_spaces test_nbg_orders
   test_nbg_ordinals test_nbg_quotients test_nbg_relational_algebra test_file_commands test_examples_compile
   test_true_vs_false_mk_statements
-  test_obt_type_checker_obt test_obt_type_checker_verdicts test_obt_fixpoint test_obt_programs test_obt_extract_typed test_sml_modules
+  test_obt_type_checker_obt test_obt_type_checker_verdicts test_obt_fixpoint test_obt_programs test_obt_extract_typed test_obt_cakeml test_sml_modules
   test_mktd1_reader"
 # [WHY] The tests are independent processes that write to temporary directories only. Two run at a time where the
 # memory allows it (the limit that also lets the gate run beside the export), else one.

@@ -8,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import time_limit
 
 REPO_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, REPO_DIR)
@@ -23,9 +24,33 @@ SUMS = b"1 + 2\n12 * 99999999999999999999\nword\n\n"
 FAULTY = [b"", b"Thm a : (b := c ;", b'\377\200 "open',
           b"Type Bool Formation Bool : type ; Introduction true : Bool ; End ;\nThm x : Bool := false ;"]
 
+# prints its text backwards and then "!": `last` is written with the eliminator, `mirror` with rules calls it in a loop
+MIRROR = """
+Const listRec (A : type) (P(l : (List A)) : type) (y : (P (nil A))) (z(x : A) (l : (List A)) (r : (P l)) : (P (cons A x l))) (l : (List A)) |- (listRec A P y z l) : (P l) ;
+  Computation
+    (A : type) (P(l : (List A)) : type) (y : (P (nil A))) (z(x : A) (l : (List A)) (r : (P l)) : (P (cons A x l)))
+      |- (listRec A P y z (nil A)) =COMP= y : (P (nil A)) ;
+    (A : type) (P(l : (List A)) : type) (y : (P (nil A))) (z(x : A) (l : (List A)) (r : (P l)) : (P (cons A x l))) (x : A) (l : (List A))
+      |- (listRec A P y z (cons A x l)) =COMP= (z x l (listRec A P y z l)) : (P (cons A x l)) ;
+End ;
+Const last (n : Nat) (l : (List Nat)) |- (last n l) : (List Nat) ;
+  Computation
+    (n : Nat) (l : (List Nat)) |- (last n l) =COMP= (listRec Nat (k. (List Nat)) (cons Nat n (nil Nat)) (h. t. r. (cons Nat h r)) l) : (List Nat) ;
+End ;
+Const mirror (l : (List Nat)) |- (mirror l) : (List Nat) ;
+  Computation
+    (mirror (nil Nat)) =COMP= (nil Nat) : (List Nat) ;
+    (h : Nat) (l : (List Nat)) |- (mirror (cons Nat h l)) =COMP= (last h (mirror l)) : (List Nat) ;
+End ;
+Const main (input : String) |- (main input) : String ;
+  Computation
+    (input : String) |- (main input) =COMP= (fromCodes (last 33 (mirror (codes input)))) : String ;
+End ;
+"""
+
 
 def printed(program, text):
-    done = subprocess.run([program], input=text, capture_output=True, timeout=60,
+    done = subprocess.run([program], input=text, capture_output=True, timeout=time_limit.SECONDS,
                           env={**os.environ, "CML_HEAP_SIZE": "500", "CML_STACK_SIZE": "200"})
     return done.returncode, done.stdout
 
@@ -49,10 +74,14 @@ class TestObtCakeML(unittest.TestCase):
 
     def test_a_program_with_a_part_without_types(self):
         """listRec has no SML type, so the typed program converts lists and numbers to ObtRuntime.V and back."""
-        source = os.path.join(REPO_DIR, "program", "experiments", "conversions", "by_eliminators.obt")
-        numbers = "".join(f"{n * n % 23}\n" for n in range(60)).encode()
-        self.assertIn("Universal.s_", experiment.program_text(source, "cakeml", True))
-        self.compare(source, [b"s" + numbers, b"t" + numbers, b"n" + numbers], True)
+        with open(CALCULATOR, encoding="utf-8") as f:
+            functions = f.read().split("Const main (input : String)")[0]
+        with tempfile.TemporaryDirectory() as work:
+            source = os.path.join(work, "mirror.obt")
+            with open(source, "w", encoding="utf-8") as f:
+                f.write(functions + MIRROR)
+            self.assertIn("Universal.s_", experiment.program_text(source, "cakeml", True))
+            self.assertEqual(self.compare(source, [b"abc", b"", bytes(range(256)) * 4], True), b"cba!")
 
     def test_type_checker(self):
         texts = []

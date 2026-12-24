@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
 """Experiment #8523: a theory file as a program for CakeML or for Poly/ML, from the same runtime source; ./obelisk does not use it.
 
-  python3 program/experiments/cakeml/cakeml_program.py FILE.obt -o PROGRAM [--typed | --types-only] [--target cakeml|sml] [--source-only]
+  python3 program/experiments/cakeml/cakeml_program.py FILE.obt -o PROGRAM [--typed] [--target cakeml|sml] [--source-only]
 
 Writes the function main of a theory file as an executable: universal (one type V, obt_extract.ML) or typed
-(obt_extract_typed.ML). It does not check the file: ./obelisk compile FILE.obt does. --types-only: typed, selectors
-such as ite are called and not written in place. --source-only: PROGRAM is the text for the compiler.
+(obt_extract_typed.ML). It does not check the file: ./obelisk compile FILE.obt does. --source-only: PROGRAM is the text for the compiler.
 The changes that the two extractors need are CHANGES below: they are made in copies, the files stay as they are."""
 import argparse
 import os
@@ -92,12 +91,12 @@ def main_text(typed):
             '  handle ObtStuck.Stuck m => ObtPlatform.failed ("the computation is stuck: " ^ m ^ "\\n");\n')
 
 
-def program_text(source, target="cakeml", typed=False, inline=True):
+def program_text(source, target="cakeml", typed=False):
     """The whole program, runtime included."""
     files = theory_files.Files()
     texts = ", ".join(sml_string(files.texts[p]) for p in files.closure(os.path.abspath(source)))
     if typed:
-        extract = (f'#1 (ObtExtractTyped.program {{ inline = {str(inline).lower()}, tree = true }} ["main"] "Extracted" blocks [])')
+        extract = '#1 (ObtExtractTyped.program ["main"] "Extracted" blocks [])'
     else:
         extract = 'ObtExtract.programOf ["main"] "Extracted" blocks []'
     with tempfile.TemporaryDirectory() as work:
@@ -157,13 +156,12 @@ if __name__ == "__main__":
     parser.add_argument("file")
     parser.add_argument("-o", dest="output", required=True)
     parser.add_argument("--typed", action="store_true")
-    parser.add_argument("--types-only", action="store_true")
     parser.add_argument("--target", choices=["cakeml", "sml"], default="cakeml")
     parser.add_argument("--source-only", action="store_true")
     given = parser.parse_args()
     destination = os.path.abspath(given.output)
     try:
-        text = program_text(given.file, given.target, given.typed or given.types_only, not given.types_only)
+        text = program_text(given.file, given.target, given.typed)
         if given.source_only:
             with open(destination, "w", encoding="utf-8") as f:
                 f.write(text)
