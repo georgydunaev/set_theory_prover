@@ -13,11 +13,11 @@ code (`git grep` it before writing it).
 
 ---
 
-## 1. ZFCT, NBGT, MKTD1, MKTD2, MKTD3, BASE, ROCQ, LEAN, HoTT, AnTT
+## 1. ZFCT, NBGT, MKTDS, MKTD1, MKTD2, MKTD3, BASE, ROCQ, LEAN, HoTT, AnTT
 
 **Five proof assistants with four kernels.** NBGT, MKTD1, MKTD3 and BASE have a kernel each. MKTD2 has
 none of its own: it is the part of MKTD3 that a strict check accepts. **Five theories given as theory
-files**, ZFCT, ROCQ, LEAN, HoTT, AnTT, have no kernel; the type checker of theory files checks them by the rules they declare. All ten are listed in the order of the heading (operator, 2026-12-17).
+files**, ZFCT, ROCQ, LEAN, HoTT, AnTT, have no kernel; the type checker of theory files checks them by the rules they declare. All are listed in the order of the heading (operator, 2026-12-17).
 **One extension, one theory** (operator, 2026-12-21). A source file is of the one theory its extension
 names: `.mktd1` of MKTD1, `.mktd2` of MKTD2, `.mktd3` of MKTD3, `.nbgt` of NBGT, `.zfct` of ZFCT. A file
 that has a `theory` line names that theory there, once, as its first declaration; another name is refused
@@ -37,6 +37,19 @@ class comprehension for formulas that quantify over classes, so it does not impl
 the MKTD systems, and no equivalence with them is claimed. It shares no code with `program/mktd3/nbg/`,
 the compiler of the `.mktd3` language (below).
 Axiom sources and choices: `program/nbgt/nbgt_kernel.ML.dev.md`.
+
+**MKTDS** (operator, 2026-12-24; S for schematic) is the core of the MKTD systems, Morse–Kelley class theory with global choice
+and Tarski's axiom, with schemes and without quotation, antiquotation and `Holds` (`program/mktds/mktds_kernel.ML`). A statement
+may contain metavariables for variables, class terms and formulas, and substitutions `P[t/x]` that are not yet carried out.
+- A **theorem scheme** consists of side conditions, hypotheses and a conclusion: each instance whose side conditions hold is a
+  theorem. A **theorem** has no metavariables and no open side condition. Axiom schemes and definition schemes likewise.
+- There are three side conditions: x and y are different; x is not free in e; t is free for x in e.
+- In a step by a rule, an axiom or a definition of a proof without metavariables the kernel decides the side condition. The use of
+  a theorem scheme leaves the side conditions of the instance open. Each is removed by a theorem of MKTDS, its **metalemma**: the
+  condition as a formula about codes, which are sets (`MKTDSKernel.statement`, `discharge`).
+- Bound variables have names, as in MKTD1. The axioms are those of BASE: with all definitions unfolded they are the same formulas
+  (`tests/mktds_kernel.ML`). They are not the axiom list of MKTD1, and no equivalence with MKTD1 is claimed.
+Choices: `program/mktds/mktds_kernel.ML.dev.md`.
 
 **BASE** (operator, 2026-12-13) is a minimal checker for the core that the MKTD systems extend:
 Morse–Kelley class theory with global choice and Tarski's axiom. It has no axiom schema: each

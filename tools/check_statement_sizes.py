@@ -1,0 +1,83 @@
+#!/usr/bin/env python3
+"""No statement of an outline has more than LIMIT symbols (operator, 2026-12-24).
+
+A symbol is a name, a number or one sign, as the outline shows it; parentheses and commas count, spaces do not.
+Every entry counts: definition, axiom, rule, theorem, lemma, type. Read are the generated files SYSTEM_outline.txt, and
+SYSTEM_library.json for a system without one.
+
+tests/oversized_statements.txt names the entries that were too large when the limit was set. [WHY] So a new one is
+found at once. The list only gets shorter: a name in it whose statement is small now, or gone, is reported too.
+
+usage: python3 tools/check_statement_sizes.py [GENERATED_DIR] [--all]     --all: print the listed ones too, with sizes"""
+import json
+from pathlib import Path
+import re
+import sys
+
+REPO = Path(__file__).resolve().parents[1]
+LIMIT = 160
+KNOWN = REPO / "tests/oversized_statements.txt"
+SYMBOL = re.compile(r"[^\W\d][\w']*|\d+|[^\s\w]")
+
+
+def size(statement):
+    return len(SYMBOL.findall(statement))
+
+
+def outline_statements(text):
+    """(name, statement) of each entry: its first line is kind and name, the indented lines are the statement."""
+    entries = []
+    for line in text.splitlines():
+        if not line.strip() or line.startswith("#"):
+            continue
+        if line[0] != " ":
+            words = line.split()
+            entries.append([words[2 if words[1:2] == ["Schema"] else 1], ""])
+        elif entries:
+            entries[-1][1] += line + "\n"
+    return [tuple(e) for e in entries]
+
+
+def statements(generated):
+    for path in sorted(generated.glob("*_library.json")) + sorted(generated.glob("MKTD1_outline.txt")):
+        system = path.name.split("_")[0]
+        outline = generated / f"{system}_outline.txt"
+        if outline.exists():
+            found = outline_statements(outline.read_text(encoding="utf-8"))
+        else:
+            found = [(e["name"], e["statement"]) for e in json.loads(path.read_text(encoding="utf-8"))["records"]]
+        for name, statement in found:
+            yield system, name, size(statement)
+
+
+def known(path=KNOWN):
+    return {tuple(line.split()) for line in path.read_text(encoding="utf-8").splitlines()
+            if line.strip() and not line.startswith("#")}
+
+
+def findings(measured, listed, limit=LIMIT):
+    """(new oversized entries with their sizes, listed names that are not oversized any more)"""
+    large = {}
+    for system, name, n in measured:
+        if n > limit:
+            large[system, name] = max(n, large.get((system, name), 0))
+    return ({k: n for k, n in large.items() if k not in listed}, sorted(listed - set(large)))
+
+
+def main():
+    arguments = [a for a in sys.argv[1:] if a != "--all"]
+    generated = Path(arguments[0]) if arguments else REPO.parent / "obeliskproofassistant.github.io/generated"
+    measured = list(statements(generated))
+    if not measured:
+        print(f"no outlines in {generated}")
+        return 1
+    new, small = findings(measured, set() if "--all" in sys.argv else known())
+    for (system, name), n in sorted(new.items(), key=lambda x: -x[1]):
+        print(f"{system} {name}: {n} symbols, more than {LIMIT}")
+    for system, name in small:
+        print(f"{system} {name}: not too large any more; delete it from {KNOWN.relative_to(REPO)}")
+    return 1 if new or small else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -20,6 +20,12 @@ Good for: a small kernel, since no axiom schema of the theory is needed, and for
 Official source of this version: https://obeliskproofassistant.github.io/rules/nbgt_rules.pdf
 About NBG: https://en.wikipedia.org/wiki/Von_Neumann–Bernays–Gödel_set_theory
 
+@ MKTDS
+MKTDS is Morse–Kelley class theory with global choice and Tarski's axiom of universes, written with schemes of axioms, definitions and theorems. It is developed in Obelisk.
+Name: Morse, Kelley, Tarski, Dunaev; S for schematic. In a row, S marks a scheme: DefS, AxmS, ThmS.
+Good for: general theorems about all formulas without quotation. The side conditions of an instance, such as "x is not free in P", are proved in the theory itself.
+About Morse–Kelley class theory: https://en.wikipedia.org/wiki/Morse–Kelley_set_theory
+
 @ MKTD1
 MKTD1 is Morse–Kelley class theory with global choice, Tarski's axiom of universes and Dunaev pairs, written as a sequent calculus. It is developed in Obelisk.
 Name: Morse, Kelley, Tarski, Dunaev. The number tells the three systems of this name apart.

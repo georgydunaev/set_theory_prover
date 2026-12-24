@@ -69,6 +69,26 @@ Yes: set_exists, ∃x. Set x (operator, 2026-12-14, ticket #8248, option b). The
 @ base/left-out | Which usual axioms does BASE leave out?
 Separation, pairing, power set and infinity are not axioms. Pairs, subclasses and power classes of sets are proved to be sets from tarski and replacement. The number of axioms is small; it is not proved to be minimal, and the independence of the axioms is not examined.
 
+# ---- MKTDS ----
+
+@ mktds/purpose | What is MKTDS for?
+General theorems about all formulas without quotation and antiquotation, which make a system complicated (operator, 2026-12-24). Instead there are schemes of axioms, definitions and theorems. A theorem scheme says that each instance whose side conditions hold is a theorem.
+
+@ mktds/side-conditions | Who says that the side conditions of an instance hold?
+A theorem of MKTDS, the [[glossary:metalemma|metalemma]] (operator, 2026-12-24). The theory and its metatheory are the same class theory, so a side condition is a formula about codes, and it is proved. The kernel leaves the side conditions of an instance of a theorem scheme open, also those that obviously hold, until such a theorem removes them.
+
+@ mktds/regress | Do the side conditions inside the proof of a metalemma need metalemmas too?
+No (operator, 2026-12-24). In a step by a rule, an axiom or a definition the kernel decides the condition by computation. Only the use of a theorem scheme needs a metalemma. Otherwise the proof of each metalemma would need further ones, without end.
+
+@ mktds/names | Why do bound variables have names in MKTDS?
+So that the side conditions are those written on paper (operator, 2026-12-24). In BASE and NBGT, where a bound variable is a number, no term can be captured, and the condition "t is free for x in P" does not exist. Renaming a bound variable is a theorem scheme here.
+
+@ mktds/kinds | What are the two kinds of theorem called?
+Theorem and theorem scheme, as in "axiom scheme" (operator, 2026-12-24). The outline shows them as Thm and ThmS.
+
+@ mktds/axioms | Which axioms does MKTDS have?
+Those of BASE, written with named variables and with definitions. MKTD1 has another list, with Dunaev pairs and limitation of size; whether MKTDS gets it is open. BASE was taken because its proofs can be replayed: MKTDS needs facts about sets and pairs to prove metalemmas.
+
 # ---- MKTD1 ----
 
 @ mktd1/proof-words | Does the .mktd1 language get new proof words?

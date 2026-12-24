@@ -1,0 +1,53 @@
+# program/mktds/: MKTDS, class theory with schemes
+
+What the system is: `FACTBOOK.md` section 1. Decisions: `docs/decided/decisions.txt`, part `mktds`.
+
+## Files
+
+| File | Content | Trusted |
+|---|---|---|
+| `mktds_kernel.ML` | language, side conditions, definitions, axioms, rules, the use of theorem schemes, the formula of a side condition | yes, all of it; it loads nothing |
+| `mktds_print.ML` | formulas and side conditions as text | no, but a wrong display would mislead a reader |
+| `mktds_deduction.ML` | derived rules; `convert`: two formulas that differ in definitions and names of bound variables imply each other | no |
+| `mktds_base_recorder.ML`, `mktds_from_base.ML` | record the proofs of BASE, and prove their statements again here, step by step | no |
+| `mktds_side_conditions.ML` | proves metalemmas | no |
+| `mktds_theorems.ML` | theorem schemes, and theorems that use them | no |
+| `site/` | the pages | no |
+
+Test: `python3 tests/test_mktds_kernel.py`.
+
+## What a theorem of the kernel says
+
+A value of `thm` has conditions C, hypotheses H and a conclusion p. Put a variable, term or formula for each metavariable. The
+kernel's invariant is: if every condition in C holds for the result, p follows from H by the rules, the axioms and the definitions.
+Without metavariables and with C empty this is an ordinary theorem (`is_theorem`).
+
+- `[WHY]` One shape for all syntax. `Node (symbol, variables, arguments)` binds each of its variables in each argument. So free
+  variables, substitution and the side conditions have one clause for all symbols, defined ones included, and the codes have one constructor for binding.
+- `[WHY]` Substitution is literal: it does not rename. That nothing is captured is the condition `FreeFor`, and each rule that
+  substitutes demands it. In a scheme, `Sub` stays until the conditions known decide it (`with_conditions`).
+- `[WHY]` `rest` replaces a condition only by equivalent ones, and refuses a condition without metavariables that is false.
+- `[WHY]` `instantiate` decides nothing. An open condition is removed only by `discharge`, with a theorem without hypotheses,
+  metavariables and open conditions.
+- `[WHY]` A definition is an equivalence or equation for all variables and arguments that satisfy its conditions. Every variable of
+  the body is bound, and a variable that the symbol binds is free in no argument that stands outside its scope (`apart`). So the
+  defined symbol can be eliminated, also after a substitution.
+
+## The formula of a side condition
+
+`statement` maps a condition without metavariables to a formula. A name is the list of the bits of its characters, made of pairs
+over the empty class. A code is a variable, a constant, an application or a binder. `NotFreeIn (x, c)` says that c is in every class
+that is closed under the ways to build a code without x free; `FreeForIn (t, x, c)` likewise.
+
+- `[WHY]` Least classes and not recursion: a proof follows the expression and uses one closure property at each node, and no theorem of recursion is needed.
+- Discharging is safe if the theory is consistent (an argument on paper, not formalised). Let a condition `NotFree (x, e)` be
+  false. Only finitely many codes of parts of e have x free. The class of all sets except these is closed, because pairs of sets
+  are injective and the names are different, so the theory proves that the code of e is not in it. So it refutes `NotFreeIn`.
+  `FreeForIn` and `Distinct` likewise. A consistent theory proves no false side condition.
+- The use of a theorem scheme adds no strength: the proof of the scheme, with the instance put in, is a proof by the rules alone.
+
+## Not done
+
+- Metalemmas with metavariables. A scheme that uses a scheme keeps the side conditions of the instance as its own.
+- Metalemmas for all conditions of a theorem scheme at once.
+- A source format, and papers on the syntax, the rules and a model.

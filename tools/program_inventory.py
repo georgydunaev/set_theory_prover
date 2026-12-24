@@ -34,6 +34,15 @@ ROLES = {
     "nbgt/nbgt_kernel.ML": ("kernel", "NBGT kernel: language, axioms and rules of NBG + Tarski"),
     "nbgt/nbgt_theorems.ML": ("library", "NBGT derived rules and the few theorems"),
     "nbgt/nbgt_print.ML": ("generator", "NBGT formulas as text"),
+    # MKTDS (program/mktds/mktds_kernel.ML.dev.md)
+    "mktds/mktds_kernel.ML": ("kernel", "MKTDS kernel: named syntax, side conditions, definition schemes, axioms, rules, use of theorem schemes"),
+    "mktds/mktds_all.ML": ("library", "loads MKTDS in order"),
+    "mktds/mktds_print.ML": ("generator", "MKTDS formulas and side conditions as text"),
+    "mktds/mktds_deduction.ML": ("library", "MKTDS derived rules, and the normal form without definitions"),
+    "mktds/mktds_base_recorder.ML": ("library", "BaseKernel with a record of each proof, for MKTDS"),
+    "mktds/mktds_from_base.ML": ("library", "proves theorems of BASE again in MKTDS from the record"),
+    "mktds/mktds_side_conditions.ML": ("library", "proves in MKTDS that a side condition holds"),
+    "mktds/mktds_theorems.ML": ("library", "MKTDS theorem schemes and theorems that use them"),
     # BASE (program/base/base_kernel.ML.dev.md)
     "base/base_kernel.ML": ("kernel", "BASE kernel: language, axioms and rules of MK + Tarski with metavariables"),
     "base/base_deduction.ML": ("library", "BASE derived rules: natural deduction"),
@@ -108,11 +117,13 @@ ROLES = {
     # generators: read the libraries, write HTML / JSON / text
     "shared/html/export_common.ML": ("generator", "kernel-pass gate and timer of the site exports"),
     "nbgt/site/export_NBGT.ML": ("generator", "NBGT site export entry point (tools/export_site.sh)"),
+    "mktds/site/export_MKTDS.ML": ("generator", "MKTDS site export entry point (tools/export_site.sh)"),
+    "mktds/site/MKTDS_html_generator.ML": ("generator", "the MKTDS pages and data files"),
     "mktd1/site/export_MKTD1.ML": ("generator", "MKTD1 site export entry point (tools/export_site.sh)"),
     "mktd2/site/export_MKTD2.ML": ("generator", "MKTD2 site export entry point (tools/export_site.sh)"),
     "mktd3/site/export_MKTD3.ML": ("generator", "MKTD3 site export entry point (tools/export_site.sh)"),
     "base/site/export_BASE.ML": ("generator", "BASE site export entry point (tools/export_site.sh)"),
-    "shared/html/minimal_system_pages.ML": ("generator", "page layout shared by ZFCT, NBGT, BASE, ROCQ, LEAN, HoTT and AnTT"),
+    "shared/html/minimal_system_pages.ML": ("generator", "page layout shared by ZFCT, NBGT, MKTDS, BASE, ROCQ, LEAN, HoTT and AnTT"),
     "base/site/BASE_html_generator.ML": ("generator", "the BASE pages and data files"),
     "zfct/site/export_ZFCT.ML": ("generator", "ZFCT site export entry point (tools/export_site.sh)"),
     "zfct/site/ZFCT_html_generator.ML": ("generator", "the ZFCT pages and data files, from obt/zfct.obt"),
@@ -258,7 +269,7 @@ def entry_points():
         "gate": gate,
         "full gate": [os.path.join(PROG, "mktd1", "main", "all.ML")],
         "site export": [os.path.join(PROG, "%s/site/export_%s.ML" % (s.lower(), s))
-                        for s in ("NBGT", "BASE", "MKTD1", "MKTD2", "MKTD3", "ZFCT", "ROCQ", "LEAN", "HoTT", "AnTT")],
+                        for s in ("NBGT", "MKTDS", "BASE", "MKTD1", "MKTD2", "MKTD3", "ZFCT", "ROCQ", "LEAN", "HoTT", "AnTT")],
         "all_obelisk_modules": [os.path.join(PROG, "all_obelisk_modules.ML")],
         "assistant": [os.path.join(PROG, "bridge", f) for f in ("assistant.ML", "bridge_demo.ML")],
     }
@@ -309,7 +320,7 @@ def main():
             "its output is checked by a kernel), **generator** (writes the site), **tool**, "
             "**experiment** (kept, not part of the kernels or the site). \"Loaded by\" follows "
             "`use` statements from the gate (`tools/verify_kernels.sh`), the full gate "
-            "(`mktd1/main/all.ML`), the site exports (`export_NBGT.ML`, `export_BASE.ML`, `export_MKTD1.ML`, `export_MKTD2.ML`, `export_MKTD3.ML`, `export_ZFCT.ML`, `export_ROCQ.ML`, `export_LEAN.ML`, `export_HoTT.ML`, `export_AnTT.ML`), the master loader "
+            "(`mktd1/main/all.ML`), the site exports (`export_NBGT.ML`, `export_MKTDS.ML`, `export_BASE.ML`, `export_MKTD1.ML`, `export_MKTD2.ML`, `export_MKTD3.ML`, `export_ZFCT.ML`, `export_ROCQ.ML`, `export_LEAN.ML`, `export_HoTT.ML`, `export_AnTT.ML`), the master loader "
             "and the Python tests; \"SML bundle\" means the file is copied into the single-file "
             "bundle `obelisk_unfolded.ML`. The MKTD1 theory library (`program/mktd1/library/`) is not listed row by row.\n\n"
             "| File | Role | What it is | Loaded by |\n|---|---|---|---|\n")

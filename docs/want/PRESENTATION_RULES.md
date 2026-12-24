@@ -1,18 +1,18 @@
 # Presentation rules
 
-How Obelisk entities are displayed: on the site (`obeliskproofassistant.github.io/ZFCT/`, `NBGT/`, `MKTD1/`, `MKTD2/`, `MKTD3/`, `BASE/`, `ROCQ/`, `LEAN/`, `HoTT/`, `AnTT/`; data in `generated/`),
+How Obelisk entities are displayed: on the site (`obeliskproofassistant.github.io/ZFCT/`, `NBGT/`, `MKTDS/`, `MKTD1/`, `MKTD2/`, `MKTD3/`, `BASE/`, `ROCQ/`, `LEAN/`, `HoTT/`, `AnTT/`; data in `generated/`),
 in generated text files and in documentation. These rules are implemented by the SML generators
 in `program/` (`NBGT_html_generator.ML`, `BASE_html_generator.ML`, `ZFCT_html_generator.ML`, `ROCQ_html_generator.ML`, `LEAN_html_generator.ML`, `MKTD1_html_generator.ML`, `symbol_pages.ML`, `MKTD2_html_generator.ML`, `MKTD3_html_generator.ML`,
-`export_{ZFCT,NBGT,MKTD1,MKTD2,MKTD3,BASE,ROCQ,LEAN,HoTT,AnTT}.ML`). What the entities *are* is defined in `../../FACTBOOK.md`; concrete notation
+`export_{ZFCT,NBGT,MKTDS,MKTD1,MKTD2,MKTD3,BASE,ROCQ,LEAN,HoTT,AnTT}.ML`). What the entities *are* is defined in `../../FACTBOOK.md`; concrete notation
 is in `../../NOTATION.txt`.
 
 ## System names
 
-Name the system explicitly: NBGT, MKTD1, MKTD2, MKTD3 or BASE, in prose, labels, and metadata. When several apply, list them with commas only: “MKTD1, MKTD2, MKTD3”, “MKTD1, MKTD3” (operator, 2026-12-09). The order is always ZFCT, NBGT, MKTD1, MKTD2, MKTD3, BASE, ROCQ, LEAN, HoTT, AnTT, and a page that shows one system at a time starts with MKTD1 (operator, 2026-12-17). NBGT and BASE are listed only where the statement is true of them. The theories ZFCT, ROCQ, LEAN, HoTT, AnTT have no kernel here; a text about all of Obelisk names them too. ROCQ and LEAN are the type theories; Rocq and Lean are the programs.
+Name the system explicitly: NBGT, MKTDS, MKTD1, MKTD2, MKTD3 or BASE, in prose, labels, and metadata. When several apply, list them with commas only: “MKTD1, MKTD2, MKTD3”, “MKTD1, MKTD3” (operator, 2026-12-09). The order is always ZFCT, NBGT, MKTDS, MKTD1, MKTD2, MKTD3, BASE, ROCQ, LEAN, HoTT, AnTT, and a page that shows one system at a time starts with MKTD1 (operator, 2026-12-17). NBGT and BASE are listed only where the statement is true of them. The theories ZFCT, ROCQ, LEAN, HoTT, AnTT have no kernel here; a text about all of Obelisk names them too. ROCQ and LEAN are the type theories; Rocq and Lean are the programs.
 
 ## One document, one part
 
-Every section of the site has up to eleven parts: Mathematics, ZFCT, NBGT, MKTD1, MKTD2, MKTD3, BASE, ROCQ, LEAN, HoTT, AnTT (`tools/site_sections.py`). A document, a glossary entry or a design decision belongs to exactly one part (operator, 2026-12-14):
+Every section of the site has up to twelve parts: Mathematics, ZFCT, NBGT, MKTDS, MKTD1, MKTD2, MKTD3, BASE, ROCQ, LEAN, HoTT, AnTT (`tools/site_sections.py`). A document, a glossary entry or a design decision belongs to exactly one part (operator, 2026-12-14):
 
 - Mathematics names theories, such as MK or NBG, and no system of Obelisk.
 - What a kernel has checked, and how a system states a theorem, is in a document of that system. It cites the mathematical document for the proof.
@@ -47,7 +47,7 @@ Give each published resource one URL. When moving or replacing it, update caller
 
 ## Generation
 
-- Everything in `ZFCT/`, `NBGT/`, `MKTD1/`, `MKTD2/`, `MKTD3/`, `BASE/`, `ROCQ/`, `LEAN/`, `HoTT/`, `AnTT/` and `generated/` of the site is written by the SML generators.
+- Everything in `ZFCT/`, `NBGT/`, `MKTDS/`, `MKTD1/`, `MKTD2/`, `MKTD3/`, `BASE/`, `ROCQ/`, `LEAN/`, `HoTT/`, `AnTT/` and `generated/` of the site is written by the SML generators.
   Never edit it by hand, never post-process it with scripts or regular expressions, and never use
   CSS or JS to hide or swap formula tokens.
 - Regenerate with
@@ -58,6 +58,8 @@ Give each published resource one URL. When moving or replacing it, update caller
   regeneration command.
 
 ## Formulas
+
+- A statement has at most 160 symbols: a name, a number or a sign is one symbol (operator, 2026-12-24; `tools/check_statement_sizes.py`). A larger one is split: name its parts by definitions, and prove a long conjunction as several theorems. The entries that were larger when the limit was set are in `tests/oversized_statements.txt`; no name is added there.
 
 - A formula is shown in Unicode and in ASCII, both always visible, never in LaTeX; no button hides a notation. Every token of both is a link to its symbol page.
 - ASCII formulas put spaces around binary infix operators (`" in "`, `" /\\ "`, `" --> "`). Arrows of one group have the same number of dashes or equality signs (`-->`/`<-->`, `->`/`<->`, `=>`/`<=>`); in Unicode each arrow is one symbol (`⟶`, `⟷`); `NOTATION.txt` §1.3.

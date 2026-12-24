@@ -1,4 +1,4 @@
-(* shared/libs/system_names.ML: the names of the five proof assistants and of the theories
+(* shared/libs/system_names.ML: the names of the proof assistants and of the theories
    ZFCT, ROCQ, LEAN, HoTT and AnTT, written once.
 
    [WHY] (by #8229) The dependent-type system called MKTD2 until then became
@@ -9,6 +9,7 @@
 
 val nameNBGT = "NBGT";  (* finitely axiomatised NBG + Tarski, minimal (program/nbgt/) *)
 val nameBASE = "BASE";  (* Morse-Kelley + Tarski, single axioms with metavariables, minimal (program/base/) *)
+val nameMKTDS = "MKTDS";  (* Morse-Kelley + Tarski with schemes of axioms, definitions and theorems, no quotation (program/mktds/) *)
 val nameMKTD1 = "MKTD1";  (* Morse-Kelley + Tarski + Dunaev, sequent calculus with reflection *)
 val nameMKTD2 = "MKTD2";  (* strict dependent types: every type a predicate on classes *)
 val nameMKTD3 = "MKTD3";  (* liberal dependent types: large hierarchy LargeType i, Class -> Class *)

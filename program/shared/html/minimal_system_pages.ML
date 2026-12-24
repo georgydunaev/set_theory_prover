@@ -1,4 +1,4 @@
-(* program/shared/html/minimal_system_pages.ML: the pages and data files of ZFCT, NBGT, BASE, ROCQ, LEAN, HoTT and AnTT,
+(* program/shared/html/minimal_system_pages.ML: the pages and data files of ZFCT, NBGT, MKTDS, BASE, ROCQ, LEAN, HoTT and AnTT,
    in the layout of the MKTD systems: index, outline (.html and .obt), entries, one page per record,
    and <system>_library.json. The generator of the system supplies the records.
    Loaded by the generators of these systems, after shared/html/html_common.ML. The
@@ -43,6 +43,8 @@ struct
       val stem = String.map Char.toLower system     (* the name of its papers *)
       fun record_href (r : record) = system ^ "/" ^ #folder r ^ "/" ^ #name r ^ ".html"
       val all_records = List.concat (List.map #2 sections)
+      val kinds = List.rev (List.foldl (fn (r : record, ks) =>
+        if List.exists (fn k => k = #kind r) ks then ks else #kind r :: ks) [] all_records)
 
       (* a system with a theory file: the download is this file, which ./obelisk compile checks; its rule
          blocks stand first in the outline, and its proofs on the theorem pages, as they are written in the file *)
@@ -155,7 +157,7 @@ struct
             SOME path => (outline_theory_file system, outline_intro_text system ^ "\n" ^ read_file path)
           | NONE => (outline_text_file system,
                      outline_text {system = system, source = "set_theory_prover/" ^ source, generator = generator,
-                                   sections = NONE, kinds = "Symb Def Rul Axm Thm", rules = "", tree = tree})
+                                   sections = NONE, kinds = String.concatWith " " kinds, rules = "", tree = tree})
       fun json_record (rc : record) =
         "    {\"num\": \"" ^ #num rc ^ "\", \"kind\": \"" ^ #kind rc ^ "\", \"name\": \"" ^ json_escape (#name rc) ^
         "\", \"statement\": \"" ^ json_escape (#text rc) ^ "\"}"

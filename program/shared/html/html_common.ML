@@ -26,9 +26,9 @@ fun system_file system rest = system ^ "_" ^ rest;
 fun system_index_page system = system_file system "index.html";
 
 (* [WHY] Some pages named only MKTD1 and MKTD3. The systems are listed here
-   once, in order (ZFCT, NBGT, MKTD1, MKTD2, MKTD3, BASE); every page links the
+   once, in order (ZFCT, NBGT, MKTDS, MKTD1, MKTD2, MKTD3, BASE); every page links the
    index pages of the others and of the theories ZFCT, ROCQ, LEAN, HoTT and AnTT, which have no kernel. *)
-val all_systems = [nameNBGT, nameMKTD1, nameMKTD2, nameMKTD3, nameBASE];
+val all_systems = [nameNBGT, nameMKTDS, nameMKTD1, nameMKTD2, nameMKTD3, nameBASE];
 fun other_systems_nav current =
   List.map (fn s => (system_index_page s, s)) (List.filter (fn s => s <> current) (nameZFCT :: all_systems @ [nameROCQ, nameLEAN, nameHOTT, nameANTT]));
 
@@ -70,7 +70,7 @@ fun outline_is_theory_file system = has_theory_file system andalso system <> nam
    file that works offline, named after the system (operator, 2026-12-20: "MKTD3.html", not
    "outline.html"; tools/outline_standalone.py), pdf the outline page typeset (tools/outline_pdfs.py);
    both in the PDF lane, site paths, not under generated/.
-   Links are logical names, relative to generated/. The other outlines (BASE, ROCQ, LEAN, HoTT,
+   Links are logical names, relative to generated/. The other outlines (MKTDS, BASE, ROCQ, LEAN, HoTT,
    AnTT) have no source link until the operator names their formats. *)
 val outline_source_systems = [nameZFCT, nameNBGT, nameMKTD1, nameMKTD2, nameMKTD3];
 fun outline_source_format system = String.map Char.toLower system;

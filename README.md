@@ -9,7 +9,8 @@ CakeML). The project website, generated from this repository, is
 The repository also contains **NBGT**, a minimalistic proof checker for the finite axiomatization of
 NBG class theory with Tarski's axiom (`program/nbgt/`). **BASE** (`program/base/`) is a minimal
 checker for Morse-Kelley class theory with global choice and Tarski's axiom: single axioms with
-metavariables, no axiom schema. The proof assistants are, in order, NBGT, MKTD1, MKTD2, MKTD3, BASE; all but MKTD2, a part of
+metavariables, no axiom schema. **MKTDS** (`program/mktds/`) is the same class theory with schemes of axioms, definitions and
+theorems, whose side conditions are proved in the theory itself. The proof assistants are, in order, NBGT, MKTDS, MKTD1, MKTD2, MKTD3, BASE; all but MKTD2, a part of
 MKTD3, have a kernel of their own (`FACTBOOK.md` §1).
 **ZFCT** is the set theory ZFC with Tarski's axiom; it has no kernel and is written down as a theory
 file (`program/obt/zfct.obt`). **ROCQ** and **LEAN** are the type theories of the proof assistants Rocq

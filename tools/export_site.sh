@@ -10,7 +10,7 @@
 #                                             # their last render (tools/render_inputs.py)
 #
 # Output: OBELISK_GEN_DIR (default ../obeliskproofassistant.github.io/generated) for the data
-# files; the pages of each system go to ZFCT/, NBGT/, MKTD1/, MKTD2/, MKTD3/, BASE/, ROCQ/, LEAN/, HoTT/, AnTT/ next to it (tools/publish_pages.py).
+# files; the pages of each system go to ZFCT/, NBGT/, MKTDS/, MKTD1/, MKTD2/, MKTD3/, BASE/, ROCQ/, LEAN/, HoTT/, AnTT/ next to it (tools/publish_pages.py).
 # Exit status: 0; 3 when some systems failed (the others are published, no certificate); 1 otherwise.
 #
 # [WHY] One export script per system (program/<system>/site/export_<SYSTEM>.ML),
@@ -26,10 +26,10 @@ REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 P="${REPO}/program"
 # The order of rendering. Each system is published as soon as it is rendered: those that take seconds come first.
 # $OBELISK_ON_PUBLISHED, if set, is a command run with the name of each published system (regen_site_detached.sh commits it).
-SYSTEMS=(ZFCT NBGT ROCQ LEAN HoTT AnTT MKTD3 MKTD2 BASE MKTD1)
-declare -A MAXHEAP=([NBGT]=500 [BASE]=1500 [MKTD1]=3300 [MKTD3]=1500 [MKTD2]=1500 [ZFCT]=500 [ROCQ]=500 [LEAN]=500 [HoTT]=500 [AnTT]=500)
+SYSTEMS=(ZFCT NBGT MKTDS ROCQ LEAN HoTT AnTT MKTD3 MKTD2 BASE MKTD1)
+declare -A MAXHEAP=([NBGT]=500 [MKTDS]=2000 [BASE]=1500 [MKTD1]=3300 [MKTD3]=1500 [MKTD2]=1500 [ZFCT]=500 [ROCQ]=500 [LEAN]=500 [HoTT]=500 [AnTT]=500)
 # [WHY] Each process has its own time limit (s); a system that hangs fails alone.
-declare -A LIMIT=([NBGT]=300 [BASE]=300 [MKTD1]=1500 [MKTD3]=600 [MKTD2]=600 [ZFCT]=300 [ROCQ]=300 [LEAN]=300 [HoTT]=300 [AnTT]=300)
+declare -A LIMIT=([NBGT]=300 [MKTDS]=300 [BASE]=300 [MKTD1]=1500 [MKTD3]=600 [MKTD2]=600 [ZFCT]=300 [ROCQ]=300 [LEAN]=300 [HoTT]=300 [AnTT]=300)
 SAVED_HEAP=""
 ONLY=""
 CHANGED=""

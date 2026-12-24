@@ -32,11 +32,11 @@ class ExportKernelGateTests(unittest.TestCase):
         self.generated = self.base / "obeliskproofassistant.github.io/generated"
         self.generated.mkdir(parents=True)
         self.published = self.generated / "KERNEL_PASS.json"
-        for folder in ("shared/html", "shared/libs", "nbgt/site", "base/site", "mktd1/site",
+        for folder in ("shared/html", "shared/libs", "nbgt/site", "mktds/site", "base/site", "mktd1/site",
                        "mktd2/site", "mktd3/site", "zfct/site", "rocq/site", "lean/site", "hott/site", "antt/site"):
             (self.program / folder).mkdir(parents=True)
         # The real html_common.ML loads the system names; the stub below does the same.
-        for name in ("shared/html/export_common.ML", "nbgt/site/export_NBGT.ML", "base/site/export_BASE.ML",
+        for name in ("shared/html/export_common.ML", "nbgt/site/export_NBGT.ML", "mktds/site/export_MKTDS.ML", "base/site/export_BASE.ML",
                      "mktd1/site/export_MKTD1.ML", "mktd2/site/export_MKTD2.ML", "mktd3/site/export_MKTD3.ML",
                      "zfct/site/export_ZFCT.ML", "rocq/site/export_ROCQ.ML", "lean/site/export_LEAN.ML", "hott/site/export_HoTT.ML", "antt/site/export_AnTT.ML",
                      "shared/libs/system_names.ML"):
@@ -85,7 +85,7 @@ val _ = write_file (OS.Path.concat
         (self.program / "base/site/BASE_html_generator.ML").write_text('val _ = ();\n')
         (self.program / "mktd2/site/MKTD2_html_generator.ML").write_text('val _ = ();\n')
         (self.program / "mktd3/site/MKTD3_html_generator.ML").write_text('val _ = ();\n')
-        for system in ("ZFCT", "ROCQ", "LEAN", "HoTT", "AnTT"):
+        for system in ("ZFCT", "MKTDS", "ROCQ", "LEAN", "HoTT", "AnTT"):
             (self.program / f"{system.lower()}/site/{system}_html_generator.ML").write_text('val _ = ();\n')
         kp.git(self.repo, "init", "-q")
         kp.git(self.repo, "config", "user.name", "Test")
@@ -197,7 +197,7 @@ val _ = write_file (OS.Path.concat
 
     # The systems are independent processes. [WHY] A stand-in for poly: only one
     # Poly/ML may run in a small container, and the tests are about the script, not about SML.
-    SYSTEMS = ["ZFCT", "NBGT", "MKTD1", "MKTD2", "MKTD3", "BASE", "ROCQ", "LEAN", "HoTT", "AnTT"]
+    SYSTEMS = ["ZFCT", "NBGT", "MKTDS", "MKTD1", "MKTD2", "MKTD3", "BASE", "ROCQ", "LEAN", "HoTT", "AnTT"]
 
     def stand_in(self, body, budget, *arguments):
         """Run the export with a poly that is `body`, a Python program with SYSTEM, STAGE and LOG."""
@@ -231,7 +231,8 @@ val _ = write_file (OS.Path.concat
         return most
 
     def test_systems_run_in_parallel_within_the_memory_budget(self):
-        _, events = self.stand_in(self.PAGE, 20000)
+        # [WHY] 3 s: on a busy machine the last system starts more than 0.4 s after the first one.
+        _, events = self.stand_in(self.PAGE.replace("time.sleep(0.4)", "time.sleep(3)"), 20000)
         self.assertEqual(self.most_at_once(events), len(self.SYSTEMS))
         for system in self.SYSTEMS:
             self.assertTrue((self.generated.parent / system / "index.html").exists(), system)
@@ -273,7 +274,8 @@ val _ = write_file (OS.Path.concat
         head = subprocess.check_output(["git", "-C", str(self.repo), "rev-parse", "HEAD"], text=True)
         self.assertTrue(head.startswith(json.loads((self.generated / "BUILD.json").read_text())["commit"]))
         (self.program / "base/site/export_BASE.ML").write_text("val changed = ();\n")
-        self.assertEqual(rendered(), {"LEAN", "BASE"})
+        # MKTDS replays the proofs of BASE (tools/render_inputs.py, READS_ALSO).
+        self.assertEqual(rendered(), {"LEAN", "BASE", "MKTDS"})
         (self.generated.parent / "ROCQ/ROCQ_index.html").write_text("edited by hand")
         self.assertEqual(rendered(), {"LEAN", "ROCQ"})
         (self.program / "shared/libs/system_names.ML").write_text("val changed = ();\n")

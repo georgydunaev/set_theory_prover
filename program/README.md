@@ -10,6 +10,7 @@ shared/html/   HTML tags, page frame, export frame, outline reader  (no system c
 obt/           the type checker of theory files (.obt), independent of every system; types.obt; zfct.obt;
                rocq.obt; lean.obt; hott.obt; antt.obt
 nbgt/          NBGT: kernel, theorems, site/
+mktds/         MKTDS: kernel, theorem schemes, proofs of side conditions, site/; loads proofs of base/
 base/          BASE: kernel, theorems, site/
 zfct/          ZFCT: site/ (its axioms and theorems: obt/zfct.obt; no kernel)
 rocq/ lean/    ROCQ and LEAN: site/ (their rules and theorems: obt/rocq.obt, obt/lean.obt; no kernel)

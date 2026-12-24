@@ -37,7 +37,8 @@ class-functions and families, the Dunaev pair, and others. docs/reference/extens
 classifies them. Today none of them is justified in this sense; they are experimental.
 
 The other systems (defined in FACTBOOK.md section 1): NBGT and BASE are minimal checkers, of the
-finite axiomatization of NBG with Tarski's axiom and of the core; MKTD2 is the part of MKTD3 that can
+finite axiomatization of NBG with Tarski's axiom and of the core; MKTDS is the core with schemes
+of axioms, definitions and theorems; MKTD2 is the part of MKTD3 that can
 be modelled inside MKTD1; ZFCT, ROCQ, LEAN, HoTT and AnTT are theories given as theory files, without
 a kernel, and are not part of the minimal programme.
 

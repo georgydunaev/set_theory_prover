@@ -22,7 +22,7 @@
 #   3. runs tools/export_site.sh for the systems whose inputs changed (all with --full; tools/render_inputs.py;
 #      program/<system>/site/export_<SYSTEM>.ML), which commits and pushes the pages
 #      of each system as soon as they are rendered (publish_system), and program/site/export_certificates_and_bundles.ML;
-#   4. runs tools/check_references.py and the site's link checker (a failure is reported);
+#   4. runs tools/check_references.py, tools/check_statement_sizes.py and the site's link checker (a failure is reported);
 #   5. commits the remaining generated outputs (site generated/, foundations generated/) as "Regenerate
 #      site from set_theory_prover <sha>" and pushes them to gitlab (rebasing over newer
 #      pushes); the working repositories in /botworkspace receive them with the usual pull;
@@ -282,9 +282,9 @@ commit_push() {   # <repo> <paths...>
 committed() {   # what this run has pushed so far
   [ -s "${RUN}/committed.txt" ] && printf ' %s' $(cat "${RUN}/committed.txt") || printf ' nothing to commit'
 }
-# [WHY] The system pages are published at the site root (ZFCT/, NBGT/, MKTD1/,
+# [WHY] The system pages are published at the site root (ZFCT/, NBGT/, MKTDS/, MKTD1/,
 # MKTD2/, MKTD3/, BASE/, ROCQ/, LEAN/, HoTT/, AnTT/; tools/publish_pages.py), the data files stay in generated/.
-ALL_SYSTEMS="ZFCT NBGT MKTD1 MKTD2 MKTD3 BASE ROCQ LEAN HoTT AnTT"
+ALL_SYSTEMS="ZFCT NBGT MKTDS MKTD1 MKTD2 MKTD3 BASE ROCQ LEAN HoTT AnTT"
 site_trees() {   # SYSTEM...: sets SITE_TREES, the paths to commit
   SITE_TREES="generated"
   local t
@@ -343,6 +343,7 @@ check() {  # check <name> <command...>
   case "${rc}" in 0) ;; 124) flag "${name}: stopped after 900 s, not checked" ;; *) flag "${name} flagged" ;; esac
 }
 check references python3 "${S}/tools/check_references.py" --quiet ${EXPORT_ENV:+--just-exported}
+check statement-sizes python3 "${S}/tools/check_statement_sizes.py" "${T}/obeliskproofassistant.github.io/generated"
 check links python3 "${T}/obeliskproofassistant.github.io/tools/check_html_links.py"
 OTHER="$(git -C "${S}" status --porcelain)"
 [ -n "${OTHER}" ] && echo "${OTHER}" > "${RUN}/other_changes.txt"

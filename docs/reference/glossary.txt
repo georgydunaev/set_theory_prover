@@ -170,6 +170,23 @@ Set(x) abbreviates ∃y. x ∈ y: x is an element of some class. The axiom set_e
 @ base/pair | Pair
 The pair ⟨a, b⟩ is the [[math/kuratowski-pair]] {{a}, {a, b}}. A [[math/proper-class]] is an element of nothing, so for a set x and a proper class y the pair ⟨x, y⟩ is ⟨x, x⟩. For this reason "single-valued" and "one-to-one" speak only about sets.
 
+# ---- MKTDS ----
+
+@ mktds/mktds | MKTDS
+A formal system for Morse–Kelley class theory with [[math/global-choice|global choice]] and [[math/tarski-axiom|Tarski's axiom]], with schemes of axioms, definitions and theorems. The S stands for schematic. It has no quotation and no antiquotation.
+
+@ mktds/theorem-scheme | Theorem scheme
+A statement with metavariables for variables, class terms and formulas, and with [[side-condition|side conditions]]. Every instance whose side conditions hold is a [[theorem]].
+
+@ mktds/theorem | Theorem
+A statement without metavariables whose proof is complete. If the proof uses a [[theorem-scheme|theorem scheme]], each side condition of the instance has been proved by a [[metalemma]].
+
+@ mktds/side-condition | Side condition
+A condition on the syntax of what is put for the metavariables. There are three: two variables are different, a variable is not free in an expression, and a term is free for a variable in an expression, that is, none of its variables gets bound when it is put there.
+
+@ mktds/metalemma | Metalemma
+A [[theorem]] of MKTDS that says that a side condition holds. It speaks about codes, sets that stand for variables, terms and formulas. The kernel writes the formula; the proof is an ordinary proof.
+
 # ---- MKTD1 ----
 
 @ mktd1/mktd1 | MKTD1

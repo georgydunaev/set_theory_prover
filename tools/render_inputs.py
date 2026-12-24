@@ -20,7 +20,7 @@ import subprocess
 import sys
 
 REPO = Path(__file__).resolve().parents[1]
-MINIMAL = ("ZFCT", "NBGT", "BASE", "ROCQ", "LEAN", "HoTT", "AnTT")
+MINIMAL = ("ZFCT", "NBGT", "MKTDS", "BASE", "ROCQ", "LEAN", "HoTT", "AnTT")
 OWN = {s: f"program/{s.lower()}/" for s in (*MINIMAL, "MKTD1", "MKTD2", "MKTD3")}
 # No system reads these: tests, reports, plans, texts, the PDFs' sources.
 NOBODY = ("tests/", "texts/", "docs/generated/", "docs/want/", "docs/explain/", "docs/reference/rules/",
@@ -29,7 +29,9 @@ NOBODY = ("tests/", "texts/", "docs/generated/", "docs/want/", "docs/explain/", 
 # The MKTD1 generator writes the pages of the decisions and the glossary of all systems.
 ONLY_MKTD1 = ("docs/decided/", "docs/reference/glossary")
 # MKTD2 is MKTD3's kernel and library with a classification; MKTD3.obt is written by the bridge's and the NBG compiler's code.
-READS_ALSO = {"MKTD2": ("program/mktd3/",), "MKTD3": ("program/mktd2/", "program/bridge/")}
+# MKTDS proves theorems of BASE again from their recorded proofs.
+READS_ALSO = {"MKTD2": ("program/mktd3/",), "MKTD3": ("program/mktd2/", "program/bridge/"),
+              "MKTDS": ("program/base/",)}
 # Every page may link to MKTD1's outline rows (shared/html/shared_theorems.ML).
 EVERYBODY = ("program/mktd1/outline.txt",)
 # The addresses of MKTD1's entries come from its published report (tools/publish_pages.py).
