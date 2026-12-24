@@ -46,8 +46,8 @@ Every rule may have a context $\Gamma$, which is not written; variables and the 
   \frac{A:\ab{Prop}}{A:\ab{Type}_0} \qquad \frac{A:\ab{Type}_i}{A:\ab{Type}_{i+1}}
 \]
 The last two rules are \emph{cumulativity}. In the file, \code{Level} has the indices $i$ and their maximum \code{max}, and
-\code{Sort} the sorts, with the sort \code{above} of a universe, the \code{next} larger sort, and the sort \code{product} of a function type. \code{U} has the universes.
-Cumulativity is \code{Lift}: \code{(lift A)} is a type of the next universe and computes to $A$.
+\code{Sort} the sorts, with the sort \code{above} of a universe and the sort \code{product} of a function type. \code{U} has the universes.
+Cumulativity is given by the two introduction rules of \code{U}, which are the two rules above.
 
 \section{Functions}
 

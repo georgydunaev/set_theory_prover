@@ -74,9 +74,9 @@ is $\beta<\kappa$ with $A\in V_\beta$ and $B(a)\in V_\beta$ for all $a\in A$. Ea
 An assignment $\rho$ gives a number to each level variable, a sort to each sort variable, and a set to each other variable. Put $\sem{\ab{Prop}}=2$, $\sem{\ab{Type}_i}=V_{\kappa_i}$, and
 \[
 \begin{array}{l@{\;=\;}l@{\qquad}l@{\;=\;}l}
-\sem{\Pi x{:}A.\,B}_\rho & \ab\Pi(\sem A_\rho,\,a\mapsto\sem B_{\rho[x\mapsto a]}) & \sem{\ab{lift}\,A}_\rho & \sem A_\rho \\
+\sem{\Pi x{:}A.\,B}_\rho & \ab\Pi(\sem A_\rho,\,a\mapsto\sem B_{\rho[x\mapsto a]}) & \sem{\ab{False}} & 0 \\
 \sem{\lambda x{:}A.\,b}_\rho & \ab{lam}(\sem A_\rho,\,a\mapsto\sem b_{\rho[x\mapsto a]}) & \sem{f\;a}_\rho & \ab{app}(\sem f_\rho,\sem a_\rho) \\
-\sem{\ab{False}} & 0 & \sem{\ab{nat}} & \omega \\
+\multicolumn{4}{l}{\sem{\ab{nat}}\;=\;\omega} \\
 \multicolumn{4}{l}{\sem{\ab{eq}\,A\,a\,b}_\rho\;=\;1\text{ if }\sem a_\rho=\sem b_\rho\text{, else }0} \\
 \multicolumn{4}{l}{\sem{\ab{ex}\,A\,P}_\rho\;=\;1\text{ if }\sem{P\,x}_{\rho[x\mapsto a]}=1\text{ for some }a\in\sem A_\rho\text{, else }0}
 \end{array}
@@ -95,7 +95,7 @@ $\sem t_\rho=\sem u_\rho$.
 By induction on the derivation, with $\sem{t[u/x]}_\rho=\sem t_{\rho[x\mapsto\sem u_\rho]}$.
 \begin{itemize}[nosep]
 \item \emph{Universes}: $2\in V_{\kappa_1}$ and $V_{\kappa_i}\in V_{\kappa_{i+1}}$.
-\item \emph{Cumulativity}: $2\subseteq V_{\kappa_0}$ and $V_{\kappa_i}\subseteq V_{\kappa_{i+1}}$. $\ab{lift}\,A$ and $A$ are the same set.
+\item \emph{Cumulativity}: $2\subseteq V_{\kappa_0}$ and $V_{\kappa_i}\subseteq V_{\kappa_{i+1}}$.
 \item \emph{Functions}: formation into $\ab{Prop}$ is Lemma~\ref{lem:pi}(2), into $\ab{Type}_k$ it is Lemma~\ref{lem:pi}(3) with
 $\kappa=\kappa_k$, since the smaller universes are subsets of $V_{\kappa_k}$. Introduction, elimination, $\beta$ and $\eta$ are Lemma~\ref{lem:pi}(1).
 \item $\ab{False}$: the premise $h:\ab{False}$ has no value, so there is nothing to show.

@@ -53,12 +53,12 @@ local
     (if List.null premises then "" else commas (List.map premise premises) ^ " " ^ s_derives ^ " ") ^
     typing (shown_term subject ^ (case other of NONE => "" | SOME u => " " ^ s_def_eqv ^ " " ^ shown_term u)) ty
 
-  (* A rule is named by the symbol it is about. (A : S) |- A : type has no symbol. *)
+  (* A rule is named by the symbol it is about. (A : S) |- A : type and (A : S) |- A : T have no symbol. *)
   fun rule_name (section, rule as { subject, ... } : Rule) =
     case subject of
         Sym _ => about rule ^ (if section = "Computation" orelse section = "Uniqueness"
                                then "_" ^ String.map Char.toLower section else "")
-      | _ => "element_is_type"
+      | _ => if section = "Introduction" then "inclusion" else "element_is_type"
   (* the second and later rules of one name get a number *)
   fun distinct names =
     let

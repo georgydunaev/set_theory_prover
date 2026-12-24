@@ -81,7 +81,6 @@ here & in Rocq & in the file \\
 $\ab{Prop}$ & \code{Prop} & \code{(U prop)} \\
 $\ab{Type}_0$ & \code{Set} & \code{(U (typ 0))} \\
 $\ab{Type}_i$ & \code{Type@\{i\}} & \code{(U (typ i))} \\
-$A$, used in the next universe & \code{A} & \code{(lift A)} \\
 $\Pi x{:}A.\,B$ & \code{forall x : A, B} & \code{(Pi (x : A) -> B)} \\
 $\lambda x{:}A.\,t$ & \code{fun x : A => t} & \code{(fn (x : A) => t)} \\
 $t\;u$ & \code{t u} & \code{(t u)} \\
@@ -93,8 +92,8 @@ $0$, \ $n+1$ & \code{O}, \ \code{S n} & \code{O}, \ \code{(S n)} \\
 \end{center}
 
 An argument \code{(x. t)} binds $x$ in $t$; Rocq has a function in its place. The file treats the sorts as elements of a type \code{Sort}, so one rule
-speaks about all universes; \code{(U s)} is the universe of $s$. Rocq does not write \code{lift}: it finds the places where a
-type passes into a larger universe. Erasing every \code{lift} gives the term of Rocq.
+speaks about all universes; \code{(U s)} is the universe of $s$. A type of one universe is used in
+the next one without a sign for it, as in Rocq.
 \paragraph{Sources.} The theory of Rocq is documented in its reference manual \cite{RocqManual}. It extends the calculus of constructions \cite{CoquandHuet88} by inductive definitions \cite{PaulinMohring93} and cumulative universes \cite{TimanySozeau18}.
 
 \bibliographystyle{plain}
