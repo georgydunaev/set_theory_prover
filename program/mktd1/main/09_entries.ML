@@ -356,30 +356,6 @@ l |- psi
 **)
 fun impl_to_infer (AtoB:Thm) : Thm -> Thm = (fn th => MP th AtoB);
 
-(* TEST: *)
-if show_tests then
-  let
-    open GlobVar;
-    val AinB = (In ctA ctB);
-    val XinY = (In ctX ctY);
-    val _ = print_endl "TEST: impl_to_infer ";
-    val thmAtoB = cheat Fau (Ctx_EQuote (XCtx_of_formulas [( LL)])) ((Impl AA BB));
-    val _ = Thm_show thmAtoB;
-    val inference = (impl_to_infer thmAtoB);
-    val arg = cheat Fau (Ctx_EQuote (XCtx_of_formulas [( LL)])) ((AA));
-    val _ = print_endl "(((((((((";
-    val _ = Thm_show arg;
-    val _ = print_endl "---------";
-    val res = inference arg;
-    val _ = Thm_show res;
-    val _ = print_endl ")))))))))";
-  in
-    ()
-  end 
-else 
-  ()
-;
-
 (**
 4) But also
 
@@ -438,16 +414,6 @@ QED
 *)
 
 (* number in a rule means the place in conjugation where the original formula stays *)
-if show_tests then
-  let
-    open GlobVar;
-    val _ = Thm_show (And1L (Fm_EQuote BB) (Ident Fau ( AA)));
-  in 
-    ()
-  end
-else 
-  ();
-
 fun and_elim1_I (th:Thm) : Thm =
   case (Thm.Stmt_Expression th) of
     (EInject (HA (ApStmt (theo, l, EInject (HQuote (EInject (HP (TpAnd (A,B))))))))) =>
@@ -456,56 +422,12 @@ fun and_elim1_I (th:Thm) : Thm =
 ;
 
 (*  = impl_to_infer (Weakening (ImplR (And2L (Ident A) B )) (A/\B) ); *)
-(** TEST of and_elim1_I: **)
-if show_tests then
-  let
-    open GlobVar;
-    val _ = print_endl "";
-    val _ = print_endl "TEST: and_elim1_I ";
-    val _ = Thm_show (ImplR (And1L (Fm_EQuote BB) (Ident Fau ( AA))));
-
-    val inference = (and_elim1_I);
-    val arg = cheat Fau (Ctx_EQuote (XCtx_of_formulas [(LL)])) ((AA/\BB)); (*Ident (AA/\BB)*)
-    val _ = print_endl "(((((((((";
-    val _ = Thm_show arg;
-    val _ = print_endl "---------";
-    val res = (inference arg);
-    val _ = Thm_show res;
-    val _ = print_endl ")))))))))";
-  in 
-    ()
-  end
-else
-  ();
-
 fun and_elim2_I (th:Thm) : Thm =
   case (Thm.Stmt_Expression th) of
     (EInject (HA (ApStmt (theor, l, EInject (HQuote (EInject (HP (TpAnd (A,B))))))))) =>
       impl_to_infer (InCtx l (ImplR (And2L (Fm_EQuote A) (Ident theor ( B))))) th
   | _ => raise (excErr "alert")
 ;
-
-(** TEST of and_elim2_I: **)
-
-if show_tests then
-  let
-    open GlobVar;
-    val _ = print_endl "";
-    val _ = print_endl "TEST: and_elim2_I ";
-    val _ = Thm_show (ImplR (And2L (Fm_EQuote AA) (Ident Fau ( BB))));
-    val inference = (and_elim2_I);
-    val arg = cheat Fau (Ctx_EQuote (XCtx_of_formulas [(LL)])) ((AA/\BB)); (*Ident (AA/\BB)*)
-    val _ = print_endl "(((((((((";
-    val _ = Thm_show arg;
-    val _ = print_endl "---------";
-    val res = (inference arg);
-    val _ = Thm_show res;
-    val _ = print_endl ")))))))))";
-  in
-    ()
-  end
-else
-  ();
 
 (**
 |- ((phi --> psi)/\(psi --> phi)) --> (phi <-> psi)
@@ -525,18 +447,6 @@ fun iff_elim1
   end;
 
 
-if show_tests then
-  let
-    open GlobVar;
-    val _ = print_endl "iff_elim1";
-    val _ = Thm_show (iff_elim1 XX YY);
-  in
-    ()
-  end
-else
- ();
-
-
 (**
 |- (phi <-> psi) --> ((phi --> psi)/\(psi --> phi))
 **)
@@ -552,18 +462,6 @@ fun iff_elim2 (phi:Truth.Expression)(psi:Truth.Expression) : Thm =
   in
     ImplR (AndR (from (IffFwd phi psi)) (from (IffBwd phi psi)))
   end;
-
-if show_tests then
-  let
-    open GlobVar;
-    val _ = print_endl "iff_elim2";
-    val _ = Thm_show (iff_elim2 XX YY);
-  in
-    ()
-  end
-else
-  ();
-
 
 (**
 l |- (phi <-> psi) --> (phi --> psi)
@@ -581,27 +479,6 @@ fun iff_elim_right_I (th:Thm) : Thm =
       MP th (Weak l (IffFwd A B))
   | _ => raise (excErr "alert")
 ;
-
-
-if show_tests then
-  let
-    open GlobVar;
-    val _ = print_endl "";
-    val _ = print_endl "TEST: iff_elim_right_I";
-
-    val inference = (iff_elim_right_I);
-    val arg = cheat Fau (Ctx_EQuote (XCtx_of_formulas [( LL)])) ((AA <-> BB));
-    val _ = print_endl "(((((((((";
-    val _ = Thm_show arg;
-    val _ = print_endl "---------";
-    val res = (inference arg);
-    val _ = Thm_show res;
-    val _ = print_endl ")))))))))";
-  in
-    ()
-  end
-else
-  ();
 
 
 (**
@@ -692,29 +569,6 @@ fun def_to_intro (th:Thm) : Thm -> Thm =
   impl_to_infer (iff_elim_left_I th)
 ;
 
-
-if show_tests then
-  let
-  open GlobVar;
-  val _ = print_endl "";
-  val _ = print_endl "TEST: def_to_intro";
-  val th1 = (SetDef vB (vx));
-  val _ = Thm_show th1;
-  val th2 = inst (EInject (HLO (VClass ctB))) th1; (* error here *)
-  val _ = Thm_show th2;
-  val inference = def_to_intro th2;
-  val arg = cheat Fau (Ctx_EQuote (XCtx [])) ((Exis (TyVariable_id (vx,TClass)) (In ctB ctx)));
-  val _ = print_endl "(((((((((";
-  val _ = Thm_show arg;
-  val _ = print_endl "---------";
-  val res = (inference arg);
-  val _ = Thm_show res;
-  val _ = print_endl ")))))))))";
-  in
-    ()
-  end
-else
-  ();
 
 (**
 l |- (phi <-> psi)
@@ -911,9 +765,6 @@ this (A = B) -> (A C B) & (B C A)   follows from phi := (x in v) for theorem  (A
 
  forall x: x in Sets -> exists (U universe): (x in U) & (U in Sets)  (*:Var*Var->Prf*)
 *)
-
-if show_tests then let
-in () end else ();
 
 (*
 Stmt.Expression.show ([],

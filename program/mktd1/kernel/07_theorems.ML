@@ -39,8 +39,7 @@ sig
   val defs_used : Prf -> string list
   (* The unchecked statements a proof depends on, directly or through other theorems: the
      general definitions on KernelDefinitions.general_definition_allowlist (thm_loeb, thm_second_incompleteness, ...).
-     (Thm.cheat is disabled, and Prf_p has no cheat constructor since D9.) Computed from the proof
-     inside the sealed Thm, so no code outside the kernel can hide the dependency. Empty means
+     Computed from the proof inside the sealed Thm, so no code outside the kernel can hide the dependency. Empty means
      the proof is fully checked. *)
   val unchecked_assumptions : Prf -> string list
   (* Goal 1 (#8114): the extension of the core (MK + global choice + Tarski, docs/reference/extensions.txt)
@@ -66,9 +65,6 @@ sig
   val prf_tree_summary : int -> Prf -> string
   val add_unique_str : string -> string list -> string list
   val merge_unique_strs : string list -> string list -> string list
-
-  (* disabled development escape hatch: always raises *)
-  val cheat : Theory.Expression -> Ctx.Expression -> Truth.Expression -> Thm
 
   (* structural and propositional sequent rules *)
   val Weakening : Truth.Expression -> Thm -> Thm
@@ -212,11 +208,6 @@ struct
   (** for applications: **)
   fun app (fs,fp) ((s,p):Thm) = ((fs s), (fp p));
 
-  (* The untrusted development escape hatch is disabled.  A theorem may only
-     be obtained through a real derivation; Prf_p has no cheat constructor (D9). *)
-  fun cheat (_ : Theory.Expression) (_ : Ctx.Expression)
-            (_ : Truth.Expression) : Thm =
-    raise (excErr "ThmWithPrf.cheat: untrusted development rule is disabled")
   (* [WHY] SOUNDNESS (#8260, closes #8161): restriction R also on let, explicit substitution and
      eval. Every expression a rule receives as a parameter must lie in the fragment L_R
      (mktd1_model.tex, "Restriction R and the fragment L_R"; the check is
