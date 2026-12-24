@@ -17,6 +17,7 @@ ALLOWED = {
     "obt": set(),                          # independent of every kernel
     "nbgt": {"shared"},
     "base": {"shared"},
+    "mktds": {"shared", "base"},           # replays the proofs of BASE and checks each step again
     "mktd1": {"shared"},
     "zfct": {"shared", "obt"},             # its pages are read from obt/zfct.obt by the type checker
     "rocq": {"shared", "obt"},
@@ -79,7 +80,7 @@ class ProgramLayout(unittest.TestCase):
         self.assertEqual(violations(), [])
 
     def test_each_system_has_a_readme(self):
-        for system in ("nbgt", "base", "mktd1", "mktd2", "mktd3"):
+        for system in ("nbgt", "mktds", "base", "mktd1", "mktd2", "mktd3"):
             self.assertTrue(os.path.isfile(os.path.join(ROOT, "program", system, "README.md")), system)
 
 

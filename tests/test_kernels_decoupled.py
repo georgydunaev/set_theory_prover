@@ -17,12 +17,14 @@ import test_program_layout as layout  # noqa: E402
 KERNELS = {
     "BASE": (("base/base_kernel.ML",), ()),
     "NBGT": (("nbgt/nbgt_kernel.ML",), ()),
+    "MKTDS": (("mktds/mktds_kernel.ML",), ()),
     "MKTD1": (("mktd1/kernel/",), ("shared/libs/",)),
     "MKTD3": (("mktd3/kernel/",), ()),
 }
 ALONE = {
     "BASE": ["base/base_kernel.ML"],
     "NBGT": ["nbgt/nbgt_kernel.ML"],
+    "MKTDS": ["mktds/mktds_kernel.ML"],
     "MKTD3": ["mktd3/kernel/dependent_%s.ML" % part for part in
               ("syntax", "substitution", "reduction", "definitions", "eval", "typechecker")],
 }

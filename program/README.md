@@ -35,6 +35,7 @@ A file may load files of its own folder and of the folders listed here, nothing 
 |---|---|
 | `shared/`, `obt/` | nothing (`obt/site/` uses `shared/`, which the generator loads before it) |
 | `nbgt/`, `base/`, `mktd1/` | `shared/` |
+| `mktds/` | `shared/`, `base/` (it replays the proofs of BASE) |
 | `zfct/`, `rocq/`, `lean/`, `hott/`, `antt/` | `shared/`, `obt/` |
 | `mktd3/` | `shared/`, `mktd2/` (its pages label MKTD2 records) |
 | `mktd2/` | `shared/`, `mktd3/` |
