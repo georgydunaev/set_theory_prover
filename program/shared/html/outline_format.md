@@ -38,7 +38,7 @@ Layout:
 - nested sections are indented by 2 characters, with a line on the left; the lemmas proved for an
   entry are indented by the width of the number column (7 `ch`), so they start under the entry's kind
   and name;
-- the download of an outline is a theory file, `generated/MKTD1.obt` and so on (`outline_theory_file`,
+- the download of an outline is a text file, `generated/MKTD1_outline.txt` and so on (`outline_text_file`,
   `outline_tree_text`): the same rows without numbers, the lines after the first indented by two or more,
   lemmas by four, section titles and remarks as comments. A system with a theory file of its own
   (ZFCT, ROCQ, LEAN, HoTT, AnTT) offers that file, which `./obelisk compile` checks;

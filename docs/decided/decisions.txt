@@ -170,7 +170,7 @@ One sentence that says what the formula means, for readers who do not read the f
 The third notation of every formula, using only ASCII characters (for example "Card(omega)"). It used to be labelled "ANSII", which was a misspelling.
 
 @ mktd1/commented-blocks | Where do the historical commented-out blocks of the kernel go?
-To archive/commented_blocks/ (operator, 2026-12-05, ticket #8188, option a). The MK + Tarski presentation, the Hilbert/Bernays rules, the ThmWithoutPrf draft and the PreChar alphabet were pinned in the kernel sources by tests/test_commented_blocks_audit.py, which contradicted "commented-out code is deleted" (AGENTS.md principle 5). They are kept as archive files, and the test checks them there (gate step 5i). The kernel sources hold no commented-out code.
+Out of the sources (operator, 2026-12-05, ticket #8188, option a); git keeps them (56c729ec). The MK + Tarski presentation, the Hilbert/Bernays rules, the ThmWithoutPrf draft and the PreChar alphabet were pinned in the kernel sources by tests/test_commented_blocks_audit.py, which contradicted "commented-out code is deleted" (AGENTS.md principle 5). The kernel sources hold no commented-out code.
 
 # ---- MKTD2 ----
 

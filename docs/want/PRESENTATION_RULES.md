@@ -83,7 +83,7 @@ Give each published resource one URL. When moving or replacing it, update caller
 
 ## Pages
 
-- Index pages (`MKTD1/entries.html`, `proofs.html`, `dependent_types.html`, `metatheory.html`, `proofs/index.html`,
+- Index pages (`MKTD1/entries.html`, `proofs.html`, `dependent_types.html`, `metatheory.html`, `MKTD1/proofs/index.html`,
   `MKTD3/library.html`) list names by section and link to the entries' own pages. The table of an entry (its
   statement, schema of types, proof term, what the proof uses) is only on the entry's own page: no page holds the
   tables of several entries. A link to an entry in a formula leads to its own page.
@@ -96,7 +96,7 @@ Give each published resource one URL. When moving or replacing it, update caller
 - Every distinct symbol has its own page `MKTD1/symbols/<slug>.html` or `MKTD3/symbols/<slug>.html`. The two exceptions are
   paired delimiters (`( )`, `[ ]`, `{ | }`, `‹ ›`, `⟦ ⟧`, `⦃ ⦄`, `⟨ ⟩`, `let … in`,
   `IF … THEN … ELSE … FI`), which share one page, and letters used as variables
-  (`symbols/variables.html`, `symbols/formula-metavariables.html`).
+  (`MKTD1/symbols/variables.html`, `MKTD1/symbols/formula-metavariables.html`).
 - Refer to theorems and definitions by their stable names. Generate positional numbers only for outlines and entry displays.
 - Place each definition or declaration before its first use in the outline. Number rows consecutively in reading order. An outline formula links each declared symbol to its defining or declaring row. The theorem name links to its standalone page.
 - Status words such as "Verified" are printed only when they come from a kernel check during

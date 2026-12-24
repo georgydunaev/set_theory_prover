@@ -110,6 +110,9 @@ else
   bad "${TMP}/test-tiers.log"
 fi
 
+step "0b. paths named in documents exist (#8516)"
+if python3 "${REPO}/tools/check_document_paths.py" > "${TMP}/document-paths.log" 2>&1; then ok; else bad "${TMP}/document-paths.log"; fi
+
 step "0. kernel-pass provenance regressions"
 if python3 -m unittest discover -s "${REPO}/tests" -p test_kernel_pass.py > "${TMP}/pass.log" 2>&1; then
   ok
