@@ -1427,6 +1427,76 @@ fun inaccessible_def_entry () : Entry =
 };
 
 
+fun name_closed_def_entry () : Entry =
+{
+  field_title       = "Class closed under lengthening names by a character",
+  field_yty         = YDef,
+  field_data        = DFm (name_closed_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_name_closed, PKernelDef_prf): NameClosed(N) holds iff the empty set is in N and, for n in N and eight bits b1, ..., b8 in 2, the nested Kuratowski pair (b1, (b2, ... (b8, n))) is in N. Used in def_name_codes.",
+  field_cmd         = Unit_id
+};
+
+
+fun name_codes_def_entry () : Entry =
+{
+  field_title       = "Class of the codes of names",
+  field_yty         = YDef,
+  field_data        = DFm (name_codes_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_name_codes, PKernelDef_prf): NameCodes is the least class N with NameClosed(N): the lists of bits, 8 for each character, as nested Kuratowski pairs ending in the empty set. These are the codes of names in the kernel rule EncAx.",
+  field_cmd         = Unit_id
+};
+
+
+fun variable_codes_def_entry () : Entry =
+{
+  field_title       = "Class of the codes of variables",
+  field_yty         = YDef,
+  field_data        = DFm (variable_codes_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_variable_codes, PKernelDef_prf): VariableCodes is the class of the Kuratowski pairs (8, n) with n in NameCodes. The tag 8 is the tag of class variables in the kernel rule EncAx.",
+  field_cmd         = Unit_id
+};
+
+
+fun syntax_closed_def_entry () : Entry =
+{
+  field_title       = "Classes closed under the formation steps of codes",
+  field_yty         = YDef,
+  field_data        = DFm (syntax_closed_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_syntax_closed, PKernelDef_prf): SyntaxClosed(T, F, L) holds iff T, F and L are closed under the formation steps of class terms, of formulas and of lists of class terms, on codes. The steps and tags are those of the kernel rule EncAx; let and explicit substitution take a class or a formula as value. A symbol step takes any name and any list of terms: which symbols have a definition is no condition here. Used in def_term_codes, def_formula_codes and def_argument_codes.",
+  field_cmd         = Unit_id
+};
+
+
+fun term_codes_def_entry () : Entry =
+{
+  field_title       = "Class of the codes of class terms",
+  field_yty         = YDef,
+  field_data        = DFm (term_codes_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_term_codes, PKernelDef_prf): TermCodes is the class of the sets that are in T for all T, F, L with SyntaxClosed(T, F, L). It is defined together with FormulaCodes and ArgumentCodes; the induction principle is thm_syntax_code_induction.",
+  field_cmd         = Unit_id
+};
+
+
+fun formula_codes_def_entry () : Entry =
+{
+  field_title       = "Class of the codes of formulas",
+  field_yty         = YDef,
+  field_data        = DFm (formula_codes_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_formula_codes, PKernelDef_prf): FormulaCodes is the class of the sets that are in F for all T, F, L with SyntaxClosed(T, F, L). It is defined together with TermCodes and ArgumentCodes; the induction principle is thm_syntax_code_induction.",
+  field_cmd         = Unit_id
+};
+
+
+fun argument_codes_def_entry () : Entry =
+{
+  field_title       = "Class of the codes of lists of class terms",
+  field_yty         = YDef,
+  field_data        = DFm (argument_codes_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_argument_codes, PKernelDef_prf): ArgumentCodes is the class of the sets that are in L for all T, F, L with SyntaxClosed(T, F, L): the lists of codes of class terms, as nested Kuratowski pairs ending in the empty set. They are the argument lists of defined symbols.",
+  field_cmd         = Unit_id
+};
+
+
 fun recursion_law_def_entry () : Entry =
 {
   field_title       = "Recursion law of a class function on a class of ordinals",
@@ -2454,6 +2524,15 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_class_universe_regular", checked_class_law "The cardinality of a universe is regular" thm_class_universe_regular),
   ("thm_inaccessible_above_ordinal", checked_class_law "Every ordinal lies below the cardinality of a universe" thm_inaccessible_above_ordinal),
   ("thm_inaccessible_stage_is_class_universe", checked_class_law "The stage at a strongly inaccessible cardinal is a universe" thm_inaccessible_stage_is_class_universe),
+  ("thm_omega_sub_hf", checked_class_law "Every numeral is hereditarily finite" thm_omega_sub_hf),
+  ("thm_hf_empty_member", checked_class_law "The empty set is hereditarily finite" thm_hf_empty_member),
+  ("thm_hf_succ_closed", checked_class_law "The hereditarily finite sets are closed under successor" thm_hf_succ_closed),
+  ("thm_hf_kuratowski_pair_closed", checked_class_law "The hereditarily finite sets are closed under Kuratowski pairs" thm_hf_kuratowski_pair_closed),
+  ("thm_name_codes_closed", checked_class_law "The codes of names are closed under adding a character" thm_name_codes_closed),
+  ("thm_name_codes_induction", checked_class_law "Induction on codes of names" thm_name_codes_induction),
+  ("thm_syntax_codes_closed", checked_class_law "Formation steps on codes of terms and formulas" thm_syntax_codes_closed),
+  ("thm_syntax_code_induction", checked_class_law "Induction on codes of terms and formulas" thm_syntax_code_induction),
+  ("thm_syntax_codes_in_hf", checked_class_law "The codes of terms and formulas are hereditarily finite" thm_syntax_codes_in_hf),
   ("thm_class_universe_cardinality_inaccessible", checked_class_law "The cardinality of a universe that is a set is strongly inaccessible" thm_class_universe_cardinality_inaccessible),
   ("def_ordinal_iteration_step", named_definition "One step of an iteration along the ordinals" def_ordinal_iteration_step_cert),
   ("def_ordinal_iteration_solution", named_definition "F solves the iteration of S from a on all ordinals" def_ordinal_iteration_solution_cert),
@@ -2580,6 +2659,13 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("def_w_algebra_hom",              w_algebra_hom_def_entry),
   ("def_aleph_sequence",             aleph_sequence_def_entry),
   ("def_inaccessible",               inaccessible_def_entry),
+  ("def_name_closed", name_closed_def_entry),
+  ("def_name_codes", name_codes_def_entry),
+  ("def_variable_codes", variable_codes_def_entry),
+  ("def_syntax_closed", syntax_closed_def_entry),
+  ("def_term_codes", term_codes_def_entry),
+  ("def_formula_codes", formula_codes_def_entry),
+  ("def_argument_codes", argument_codes_def_entry),
   ("def_maps_into",                  maps_into_def_entry),
   ("def_total_on",                   total_on_def_entry),
   ("def_single_valued",              single_valued_def_entry),

@@ -133,6 +133,15 @@ def_m_tail
 def_m_invariant
 def_m_type
 def_m_coalgebra_hom
+== Codes of syntax
+def_name_closed
+def_name_codes
+def_variable_codes
+def_syntax_closed
+def_term_codes
+def_formula_codes
+def_argument_codes
+
 == Metatheory
 def_reduced_var_subst
 
@@ -498,6 +507,17 @@ thm_class_universe_eq_von_neumann_stage
   lem_indexed_union_closed_universe_eq_stage
 thm_hf_not_class_universe
   lem_ordinal_not_in_its_stage
+thm_omega_sub_hf
+thm_hf_empty_member
+thm_hf_succ_closed
+thm_hf_kuratowski_pair_closed
+
+= Codes of syntax
+thm_name_codes_closed
+thm_name_codes_induction
+thm_syntax_codes_closed
+thm_syntax_code_induction
+thm_syntax_codes_in_hf
 
 = Dependent types
 thm_sigma_model

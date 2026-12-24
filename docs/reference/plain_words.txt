@@ -1068,6 +1068,54 @@ If k is strongly inaccessible, then the stage of the cumulative hierarchy at k i
 @ thm_class_universe_cardinality_inaccessible
 If a class-universe is a set, then its cardinality is strongly inaccessible.
 
+@ thm_omega_sub_hf
+Every natural number belongs to V_ω, the class of hereditarily finite sets.
+
+@ thm_hf_empty_member
+The empty set belongs to V_ω.
+
+@ thm_hf_succ_closed
+If a belongs to V_ω, so does its successor.
+
+@ thm_hf_kuratowski_pair_closed
+If a and b belong to V_ω, so does their Kuratowski pair. So codes built from numerals by pairs stay in V_ω.
+
+@ def_name_closed
+A class is closed under lengthening names if it contains the empty set and, with each code of a name, the code of the name with one more character in front, that is, with eight more bits.
+
+@ def_name_codes
+The code of a name is the list of its bits, eight for each character. This class contains exactly the codes of names: it is the least class that contains the empty list and is closed under adding a character.
+
+@ def_variable_codes
+The code of a class variable is the pair of the tag 8 and the code of its name.
+
+@ def_syntax_closed
+Three classes are closed under the formation steps if every code that is built in one step from codes of terms in T, codes of formulas in F and lists in L is again in the class of its sort.
+
+@ def_term_codes
+The codes of class terms: the sets that belong to T whenever T, F and L are closed under the formation steps.
+
+@ def_formula_codes
+The codes of formulas: the sets that belong to F whenever T, F and L are closed under the formation steps.
+
+@ def_argument_codes
+The codes of finite lists of class terms, which are the argument lists of defined symbols.
+
+@ thm_name_codes_closed
+The empty list is the code of a name, and eight bits in front of the code of a name give the code of a name.
+
+@ thm_name_codes_induction
+A class that contains the empty list and is closed under adding a character contains every code of a name.
+
+@ thm_syntax_codes_closed
+Each formation step, applied to codes of terms, of formulas and of lists of terms, gives a code of the right sort. For example, if c and d are codes of formulas, then the pair of the tag 3 and the pair of c and d is the code of a formula.
+
+@ thm_syntax_code_induction
+If three classes are closed under the formation steps, then the first contains every code of a term, the second every code of a formula, and the third every code of a list of terms.
+
+@ thm_syntax_codes_in_hf
+Every code of a term, of a formula or of a list of terms belongs to V_ω.
+
 @ def_ordinal_iteration_step
 The step of an iteration of S from a, applied to a function f, joins a with all the classes S(f(c)), where c runs through the domain of f.
 

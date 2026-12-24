@@ -9,8 +9,11 @@ diagonalisation, and stratification blocks the diagonal lemma for `Holds`. This 
 them with kernel theorems about an arithmetised provability predicate `Prov_T` on codes, and
 one bridge axiom that connects `Prov_T` with `Holds(T, .)`.
 
-Status: step 1 is done (#8262): each former of Fm_0 and Class_0 has an Enc equation. Each step is one
-ticket (batch `plan10`: #8262-#8267).
+Status: step 1 is done (#8262): each former of Fm_0 and Class_0 has an Enc equation. Step 2 is started
+(#8263, `program/mktd1/library/syntax_codes.ML`): V_ω and its closure, unique reading, and the classes
+`VariableCodes`, `TermCodes` and `FormulaCodes` with their induction. Missing in step 2: free variables and substitution on codes,
+`Seq(c)`, and `Fml(Enc(φ))` in F, which waits for #8526 (ForaL cannot instantiate an Enc equation). Each step is one
+ticket (batch `plan10`: #8262-#8267, #8526).
 
 ## 1. Target shape
 
@@ -47,8 +50,11 @@ ticket (batch `plan10`: #8262-#8267).
    injective, so the equations are true in the model. Records: `docs/reference/rules/mktd1_rules.tex`, the
    model article, `docs/reference/proof_constructors.tsv`, `docs/reference/extensions.txt` §3.1 (decision `mktd1/arithmetised-provability`).
 2. **Coding library in T**: numerals, tuples of sets, V_ω, the predicates `Fml(c)`, `Trm(c)`,
-   `Var(c)` and `Seq(c)` on codes, and substitution and free variables on codes, all defined by
-   recursion on ω (`thm_transfinite_recursion` and the ω library exist). In F: the Enc equations
+   `Var(c)` and `Seq(c)` on codes, and substitution and free variables on codes. `Trm`, `Fml` and the
+   lists of terms are defined together as the least classes closed under the formation steps, not by
+   recursion on ω: induction on codes is then the definition itself. That they are subclasses of V_ω is a
+   theorem (`thm_syntax_codes_in_hf`). A symbol step takes any name and any list of terms; `Prf_T`
+   (step 3) says which symbols have a definition. In F: the Enc equations
    give `Fml(Enc(φ))` for each certified φ.
 3. **Prf_T and Prov_T**: T's axioms and rules as relations on codes; `Prf_T`, `Prov_T` in Fm_0.
 4. **Derivability conditions.** D1: from a T-derivation of φ, a T-derivation of `Prov_T(⌜φ⌝)`
