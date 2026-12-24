@@ -23,5 +23,6 @@ axm_enc_class_substitution
 axm_enc_formula_substitution
 axm_enc_class_let
 axm_enc_formula_let
+thm_code_of_no_self_member
 thm_loeb
 thm_second_incompleteness

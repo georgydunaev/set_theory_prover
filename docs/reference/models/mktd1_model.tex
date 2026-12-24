@@ -292,12 +292,32 @@ exchange such trees inside a quotation.
 \item \emph{Rewriting.} From $A=B$ or from a definition, $\mathsf{Enc}(\q{\dots A\dots})=\mathsf{Enc}(\q{\dots B\dots})$ is false in general.
       Equal classes are exchanged only through a formula of $\Fm_0$ ($\proofctor{EqElemAx}$ with comprehension,
       $\proofctor{SigmaAx}$), and $\mathsf{Enc}$ occurs in none.
-\item \emph{Substitution.} \code{04\_subst.ML} refuses every substitution into the argument of $\mathsf{Enc}$, and the freeness test
-      reports every variable as possibly free in it. So $\proofctor{ForaL}$, $\proofctor{ExisR}$, $\proofctor{ForaR}$ and
-      $\proofctor{ExisL}$ never change the argument of an $\mathsf{Enc}$ and never generalise over a variable in it. In particular
-      the instances of the Enc equations at a quotation $\q{f}$, which are true by
-      Lemma~\ref{lem:splice}, are not derivable by $\proofctor{ForaL}$.
+\item \emph{Substitution.} A name in the quoted tree is no variable of the statement: $\mathsf{Enc}(\q{x})$ is a code of the name $x$, and its
+      value does not depend on $\rho(x)$. So no substitution may replace it. In \code{04\_subst.ML} (\code{coded\_simSubst}, \#8526)
+      a substitution of $o$ for $v$ enters the argument of $\mathsf{Enc}$ only when each occurrence of $v$ in it is a code variable $\aq{v}$ and $o$ is a
+      code. It is refused when $v$ is also a name of the tree, or when the argument is neither a code variable nor the quotation of an object-level tree
+      with literal names and binders of type $\Class$. If $v$ does not occur, the argument is unchanged. The freeness test reports
+      the code variables of the tree, and its names too, which only refuses more.
 \end{enumerate}
+
+\begin{lemma}[Instances of the coding function]\label{lem:enc-instance}
+Let $e$ be a tree of $\Fmp$ or $\Classp$, $v$ a code variable, and $o$ a code variable or a code $\q{f}$, $f\in\Fmp$, or $\q{t}$, $t\in\Class_0$. If the
+kernel gives $\mathsf{Enc}(\q{e})[o/v]=\mathsf{Enc}(\q{e'})$, then for every R-assignment $\rho$ both sides have the value
+$\mathrm{cod}(e_\rho)$, where $e_\rho$ is $e$ with $\aq{v}$ replaced by the value of $o$ at $\rho$ and each other $\aq{w}$ by $\rho(w)$. In particular each instance
+of an Enc equation that $\proofctor{ForaL}$ gives is a row of the table of $\mathrm{cod}$.
+\end{lemma}
+\begin{proof}
+$e'$ is $e$ with $f$, $t$ or the new variable in the place of each $\aq{v}$; its object variables are captured by the
+binders of $e$. The tree denoted by $\q{e'}$ at $\rho$ is $e'$ with each $\aq{w}$ replaced by $\rho(w)$, again with capture. The kernel refuses the splice
+when a binder around $\aq{v}$, in $e$ or around $\mathsf{Enc}$, has the name of a code variable of $o$, so each code variable of $o$ denotes its outer value.
+Hence the two replacements compose to one: the denoted tree is $e_\rho$, and it is object-level by
+Lemma~\ref{lem:splice}. The left side read with $\rho(v)$ equal to the value of $o$ denotes the same tree. Here it does not matter whether a name in the spliced tree is also
+the name of a binder in $e$, because $\mathrm{cod}$ is defined by recursion on the tree and never compares names. An Enc equation holds at
+each R-assignment, in particular at $\rho$ with the value of $o$ for $v$.
+\end{proof}
+
+A class term with $\mathsf{Enc}$ is reflective, so the instance guard lets it replace a class variable only in a body outside $\Fmp$; this is
+the case $A\notin\Fmp$ in the proof of Lemma~\ref{lem:instances}.
 
 \paragraph{Scope of kernel guards versus $\mathcal L_R$.}
 In \sourcefile{program/mktd1/kernel/07_theorems.ML}{07\_theorems.ML}, \code{quant\_inst\_guard}

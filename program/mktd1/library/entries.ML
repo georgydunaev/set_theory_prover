@@ -2637,6 +2637,7 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("axm_enc_formula_substitution", enc_axm_entry ("formula_substitution", "class", [GlobVar.vx], "an explicit substitution in a formula")),
   ("axm_enc_class_let", enc_axm_entry ("class_let", "class", [GlobVar.vx], "a let-binding in a class term")),
   ("axm_enc_formula_let", enc_axm_entry ("formula_let", "class", [GlobVar.vx], "a let-binding in a formula")),
+  ("thm_code_of_no_self_member", checked_class_law "The code of a formula with a binder, written out" thm_code_of_no_self_member),
   ("thm_class_comprehension_at_class", checked_class_law "Class comprehension at an arbitrary class" thm_class_comprehension_at_class),
   ("thm_exists_via_epsilon", checked_class_law "Existential quantifier over sets through epsilon" thm_exists_via_epsilon),
   ("thm_forall_via_epsilon", checked_class_law "Universal quantifier over sets through epsilon" thm_forall_via_epsilon),

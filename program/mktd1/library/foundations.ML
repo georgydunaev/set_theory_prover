@@ -1936,6 +1936,7 @@ val _ = CheckSelection.useIfNeeded "mktd1/library/grothendieck_universe.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/universe_height.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/inaccessible_stages.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/syntax_codes.ML";
+val _ = CheckSelection.useIfNeeded "mktd1/library/syntax_encoding.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/def_generators_apply.ML";
 
 (** All 52 conservative definitions in entries.ML are certified and registered

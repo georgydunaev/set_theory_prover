@@ -180,8 +180,8 @@ val _ = (ignore (Thm.ForaR (Fm_EQuote Top) (eigen_name "1") vx TClass (weak [p] 
 val _ = check "ComprIff at [[phi]]" (fn () => ComprIff (ClassBound vx p)) (compr vx p)
 val _ = check "ZetaAx at [[phi]], t = eps x. [[phi]]" (fn () => ZetaAx p (epsOf vphi) vx) (zeta p (epsOf vphi) vx)
 
-(* ---- EncAx (PLAN 10 step 1, #8262): one closed axiom of F per former; replay; not in T; no rule rewrites, renames
-   or substitutes inside the argument of Enc (mktd1_model.tex, "The coding function") ---- *)
+(* ---- EncAx (PLAN 10 step 1, #8262): one closed axiom of F per former; replay; not in T; no rule rewrites or renames
+   inside the argument of Enc, and a substitution enters it only at a code variable (mktd1_model.tex, "The coding function") ---- *)
 fun encoded (former, name, vars) =
   let val label = "axm_enc_" ^ former ^ " " ^ name
       val th = Thm.EncAx former name vars
@@ -290,20 +290,129 @@ val _ = raises "a definition whose right side has Enc"
              {name = "def_test_enc", params = [], extra_bound = [],
               lhs = fn _ => EInject (HC (CpSymbol ("TestEnc", false, []))), rhs = fn _ => fn _ => eF Top})
 
-(* condition 3, capture: the splice below the binder captures x, as cod reads the tree; the kernel refuses every
-   instance of a letter inside Enc, so no ForaL instance disagrees *)
+(* condition 3, capture (#8526): the splice below the binder captures x, as cod reads the tree *)
 val spliced = Truth_Expression_subst (EInject (HLO (VTruth_Expression (Fm_EQuote xin)))) Nat.zero va (all [vx] a)
 val _ = if spliced = SOME (all [vx] xin) then ok "the splice below forall x captures x" else fail "the splice below forall x"
-fun body_at (former, name, vars) =
-  case Thm.Stmt_Expression (Thm.EncAx former name vars) of
-    EInject (HA (ApStmt (_, _, EInject (HQuote (EInject (HP (TpFora (Fm_TyBound_id (TyBound_id (_, g)))))))))) => g
-  | _ => raise Fail "no letter"
-val _ = List.app (fn (former, vars, f) =>
-  let val B = body_at (former, "", vars)
-      val code = EInject (HLO (VTruth_Expression (Fm_EQuote f)))
-  in if Truth_Expression_subst code Nat.zero va B = NONE then ok (former ^ ": the instance is refused")
-     else fail (former ^ ": substitution enters Enc; compare it with cod")
-  end) [("neg", [], xin), ("forall", [vx], xin), ("exists", [vx], Top), ("comprehension", [vx], xin)]
+
+(* The coding function of the model article, written here a second time: the code of a tree, Enc(v) at a code variable v. *)
+fun nameCode s = bits (List.concat (List.map (fn c => List.map (fn d => (ord c div d) mod 2) [128,64,32,16,8,4,2,1]) (String.explode s)))
+fun nameOf (IVariable_t (EInject (IName_Expre (HS s)))) = nameCode s | nameOf _ = raise Fail "cod: name"
+fun row k x = pairK (num k, x)
+fun list ts = List.foldr pairK CEmptySet ts
+fun codC (t : Class.Expression) =
+  case t of
+    EAnti (EVar v) => eC (EAnti (EVar v))
+  | EVar v => row 8 (nameOf v)
+  | EInject (HC (CpKappa b)) => row 12 (scope b)
+  | EInject (HC (CpEps b)) => row 13 (scope b)
+  | EInject (HC (CpEpsClass b)) => row 14 (scope b)
+  | EInject (HC (CpSymbol (s, _, l))) => row 15 (pairK (nameCode s, list (List.map codV l)))
+  | EInject (HC (CpBinder (s, b))) => row 17 (pairK (nameCode s, scope b))
+  | EIf (f, t, u) => row 19 (pairK (codF f, pairK (codC t, codC u)))
+  | ESubst (t, e, x) => row 21 (pairK (codC (EVar x), pairK (codV e, codC t)))
+  | ELet (t, e, x) => row 23 (pairK (codC (EVar x), pairK (codV e, codC t)))
+  | _ => raise Fail "cod: class term"
+and codF (f : Truth.Expression) =
+  let fun two k (f, g) = row k (pairK (codF f, codF g)) in
+  case f of
+    EAnti (EVar v) => eF (EAnti (EVar v))
+  | EVar v => row 9 (nameOf v)
+  | EInject (HP TpBot) => row 0 CEmptySet
+  | EInject (HP TpTop) => row 1 CEmptySet
+  | EInject (HP (TpNeg f)) => row 2 (codF f)
+  | EInject (HP (TpImpl p)) => two 3 p
+  | EInject (HP (TpAnd p)) => two 4 p
+  | EInject (HP (TpOr p)) => two 5 p
+  | EInject (HP (TpIff p)) => two 6 p
+  | EInject (HP (TpIn (t, u))) => row 7 (pairK (codC t, codC u))
+  | EInject (HP (TpFora b)) => row 10 (scope b)
+  | EInject (HP (TpExis b)) => row 11 (scope b)
+  | EInject (HP (TpSymbol (s, _, l))) => row 16 (pairK (nameCode s, list (List.map codV l)))
+  | EInject (HP (TpBinder (s, b))) => row 18 (pairK (nameCode s, scope b))
+  | EIf (f, g, h) => row 20 (pairK (codF f, pairK (codF g, codF h)))
+  | ESubst (f, e, x) => row 22 (pairK (codC (EVar x), pairK (codV e, codF f)))
+  | ELet (f, e, x) => row 24 (pairK (codC (EVar x), pairK (codV e, codF f)))
+  | _ => raise Fail "cod: formula"
+  end
+and scope (Fm_TyBound_id (TyBound_id (TyVariable_id (x, _), f))) = pairK (codC (EVar x), codF f)
+and codV (EInject (HLO (VClass t))) = codC t
+  | codV (EInject (HLO (VTruth f))) = codF f
+  | codV _ = raise Fail "cod: value"
+(* a class term made of pairs, numerals and codes, with cod(e) for each Enc(<e>) *)
+fun evaluated (t : Class.Expression) =
+  case t of
+    EInject (HC (CpEnc (EInject (HLO (VTruth_Expression c))))) => codF (mk_anti c)
+  | EInject (HC (CpEnc (EInject (HLO (VClass_Expression c))))) => codC (mk_anti c)
+  | EInject (HC (CpSymbol (s, b, l))) =>
+      EInject (HC (CpSymbol (s, b, List.map (fn EInject (HLO (VClass u)) => EInject (HLO (VClass (evaluated u))) | e => e) l)))
+  | _ => t
+fun quotes_f f = EInject (HLO (VTruth_Expression (mk_quote f)))
+fun quotes_c t = EInject (HLO (VClass_Expression (mk_quote t)))
+val vk = GlobVar.vphi
+(* codes that contain the bound name x free, bound, or not at all, a code variable, a symbol, a let *)
+val formulas = [xin, Bot, all [vx] xin, all [vy] (In (EVar vy) (EVar vx)), Neg (EAnti (EVar vk)), all [vy] (EAnti (EVar vk)),
+                Sub (EVar vx) empty, ELet (xin, lo empty, vx)]
+val terms = [EVar vx, empty, CKappa (ClassBound vx xin), CKappa (ClassBound vy (In (EVar vx) (EVar vy)))]
+(* every former at every such code in each letter: the kernel's ForaL step gives an equation of cod *)
+fun statement_of th =
+  case Thm.Stmt_Expression th of EInject (HA (ApStmt (_, _, EInject (HQuote f)))) => f | _ => raise Fail "statement"
+fun one_step th choose =
+  case statement_of th of
+    EInject (HP (TpFora (Fm_TyBound_id (TyBound_id (TyVariable_id (v, ty), g))))) =>
+      let val code = if ty = TTruth_Expression then quotes_f (List.nth (formulas, choose mod List.length formulas))
+                     else quotes_c (List.nth (terms, choose mod List.length terms))
+      in case Truth_Expression_subst code Nat.zero v g of
+           SOME h => SOME (Thm.Cut th (Thm.ForaL (Fm_EQuote g) code v (Thm.Ident Fau h)))
+         | NONE => raise Fail "the substitution is refused"
+      end
+  | _ => NONE
+fun all_steps th k = case one_step th k of SOME th' => all_steps th' (k + 1) | NONE => th
+val _ = List.app (fn (i as (former, name, vars)) =>
+  let
+    fun holds k =
+      let val th = all_steps (Thm.EncAx former name vars) k
+          val (l, r) = valOf (eqParts (statement_of th))
+      in evaluated l = evaluated r andalso Thm.derive (Thm.prf th) = Thm.Stmt_Expression th end
+  in if List.all holds (List.tabulate (List.length formulas, fn k => k))
+     then ok ("instances of axm_enc_" ^ former ^ " " ^ name ^ " are rows of cod")
+     else fail ("an instance of axm_enc_" ^ former ^ " " ^ name ^ " is no row of cod")
+  end handle e => fail ("instances of axm_enc_" ^ former ^ " " ^ name ^ ": " ^ exnMessage e)) instances
+(* the comparison sees a difference: Enc(<forall x. x in x>) against the row of forall y. x in x *)
+val _ = if evaluated (eF (all [vx] xin)) = evaluated (pairK (num 10, pairK (eC (EVar vy), eF xin)))
+        then fail "cod does not see the bound name" else ok "cod sees the bound name"
+val _ = check "Enc(<~F>) = <2, Enc(<F>)>" (fn () => valOf (one_step (Thm.EncAx "neg" "" []) 1)) (Eq (eF (Neg Bot)) (pairK (num 2, eF Bot)))
+
+(* what the substitution function itself refuses inside Enc, and what it leaves unchanged *)
+fun into name v e t expected =
+  let val B = In t (EVar vY)
+      val got = Truth_Expression_subst e Nat.zero v B
+  in if got = Option.map (fn u => In u (EVar vY)) expected then ok ("Enc: " ^ name) else fail ("Enc: " ^ name) end
+val nested = all [vy] (Neg a)
+val _ = into "a class term for the class variable x of the tree" vx (lo empty) enc_xx NONE
+val _ = into "a class term for the bound x of the tree" vx (lo empty) (eF (all [vx] a)) NONE
+val _ = into "a class term for x, x not in the tree" vx (lo empty) (eF nested) (SOME (eF nested))
+val _ = into "a formula code for a name that is a variable of the tree" vx (quotes_f Bot) enc_xx NONE
+val _ = into "a class term for the code variable alpha" va (lo empty) (eF nested) NONE
+val _ = into "a class code for the formula variable alpha" va (quotes_c empty) (eF nested) NONE
+val _ = into "a class code for Enc(alpha), alpha : Fm" va (quotes_c empty) (eF a) NONE
+val _ = into "a formula code with alpha in the scope of a binder of that name" va (quotes_f Bot) (eF (all [va] a)) NONE
+val _ = into "a code variable captured inside the tree" va (quotes_f (EAnti (EVar vy))) (eF nested) NONE
+val _ = into "a formula that reads a statement" va (quotes_f holds) (eF nested) NONE
+val _ = into "beta for alpha, not captured" va (quotes_f b) (eF nested) (SOME (eF (all [vy] (Neg b))))
+fun below v f = Fora (TyVariable_id (v, TTruth_Expression)) f
+val _ = if Truth_Expression_subst (quotes_f b) Nat.zero va (below vb (Eq (eF a) (eF a))) = NONE
+        then ok "Enc: a code variable captured outside Enc" else fail "Enc: a code variable captured outside Enc"
+val _ = if Truth_Expression_subst (quotes_f b) Nat.zero va (all [vb] (Eq (eF nested) (eF nested))) = NONE
+        then ok "Enc: a code variable below a class binder of its name" else fail "Enc: a code variable below a class binder of its name"
+(* freeness: a code variable of the tree is free, an object variable that is no name of the tree is not *)
+fun free v ty t = Class.Expression.isFree (isFree_cons [] (TyVariable_id (v, ty)) Nat.zero) t
+val _ = if free va TTruth_Expression (eF nested) andalso free va TTruth_Expression (eF a) andalso free vx TClass enc_xx
+           andalso free vy TClass (eF nested) andalso not (free vx TClass (eF nested)) andalso not (free vb TTruth_Expression (eF nested))
+        then ok "the variables of Enc" else fail "the variables of Enc"
+val _ = raises "ForaR over alpha with Enc(alpha) in the context"
+          (fn () => Thm.ForaR (Fm_EQuote (Eq (eF a) empty)) va va TTruth_Expression (Thm.Ident Fau (Eq (eF a) empty)))
+val _ = raises "ForaL: a formula with Holds as an instance inside Enc"
+          (fn () => Thm.ForaL (Fm_EQuote (In (eF (Neg a)) (EVar vY))) (quotes_f holds) va (Thm.Ident Fau (In (eF (Neg holds)) (EVar vY))))
 
 (* the same steps without Enc, or without the renaming, are accepted: the attacks above are well formed *)
 val _ = List.app (fn (name, th) => (ignore (th ()); ok ("accepted: " ^ name)) handle e => fail (name ^ ": " ^ exnMessage e))

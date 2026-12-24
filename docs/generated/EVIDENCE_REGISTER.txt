@@ -760,7 +760,7 @@ Ident  [core]
   Recheck: none yet
   Self:    none yet
   Tests:   slices aa, ao, d, f, g, h, i, l, n, t, v, z
-  Library: class_equality.ML, class_injection_bounds.ML, class_preuniverses.ML, def_generators.ML, eq_subst.ML, foundations.ML, guarded_definitions.ML, let_subst.ML, seq_kit_base.ML, syntax_codes.ML, universe_definitions.ML
+  Library: class_equality.ML, class_injection_bounds.ML, class_preuniverses.ML, def_generators.ML, eq_subst.ML, foundations.ML, guarded_definitions.ML, let_subst.ML, seq_kit_base.ML, syntax_codes.ML, syntax_encoding.ML, universe_definitions.ML
 Cut  [core]
   Spec:    Judgements, contexts, and proof trees; Structural and propositional sequent rules; Logical and domain axioms
   Model:   Soundness and conditional relative consistency
@@ -769,7 +769,7 @@ Cut  [core]
   Recheck: none yet
   Self:    none yet
   Tests:   slices h, v
-  Library: none
+  Library: syntax_encoding.ML
 And1L  [core]
   Spec:    Structural and propositional sequent rules
   Model:   Soundness and conditional relative consistency
@@ -868,10 +868,10 @@ ForaL  [core]
   Recheck: none yet
   Self:    none yet
   Tests:   slices aa, f, g, h, l, n
-  Library: entry_proofs.ML, universe_definitions.ML
+  Library: entry_proofs.ML, syntax_encoding.ML, universe_definitions.ML
 ExisR  [core]
   Spec:    Quantifier rules and instance guards
-  Model:   Well-definedness: a construction under restriction R; Soundness and conditional relative consistency
+  Model:   Soundness and conditional relative consistency
   Soundness: Soundness and conditional relative consistency
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.exR
   Recheck: none yet
@@ -889,7 +889,7 @@ ForaR  [core]
   Library: class_equality.ML, def_generators.ML, epsilon_quantifiers.ML, eq_subst.ML, universe_definitions.ML
 ExisL  [core]
   Spec:    Quantifier rules and instance guards
-  Model:   Well-definedness: a construction under restriction R; Soundness and conditional relative consistency
+  Model:   Soundness and conditional relative consistency
   Soundness: Soundness and conditional relative consistency
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.exL
   Recheck: none yet
@@ -1003,7 +1003,7 @@ EncAx  [principle: Coding of syntax by classes]
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
-  Library: entries.ML, entry_proofs.ML
+  Library: entries.ML, entry_proofs.ML, syntax_encoding.ML
 IffFwd  [core]
   Spec:    Logical and domain axioms
   Model:   Soundness and conditional relative consistency
@@ -1104,7 +1104,7 @@ TarskiAx  [core]
   Tests:   slices k, z
   Library: entry_proofs.ML, foundations.ML, union_from_tarski.ML, universe_height.ML
 
-Rows: 65; with Lean 25, Recheck 3, Self 0, Tests 31, Library 42.
+Rows: 65; with Lean 25, Recheck 3, Self 0, Tests 31, Library 43.
 
 MKTD3 term formers and their typing rules (DependentSyntax.Term)
 ================================================================

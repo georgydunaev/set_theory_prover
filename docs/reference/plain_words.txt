@@ -1419,6 +1419,9 @@ The code of a let-binding in a class term is a set: a pair of a number tag and t
 @ axm_enc_formula_let
 The code of a let-binding in a formula is a set: a pair of a number tag and the codes of its parts. A statement of ℱ only.
 
+@ thm_code_of_no_self_member
+The code of the formula "no class is a member of itself", written out down to the bits of the name x: the bound x and both of its occurrences have the same code. A statement of ℱ only.
+
 @ axm_class_epsilon
 If some class has a property, the class epsilon names a class that has it; no set is required.
 

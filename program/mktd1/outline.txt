@@ -218,6 +218,7 @@ axm_enc_class_substitution
 axm_enc_formula_substitution
 axm_enc_class_let
 axm_enc_formula_let
+thm_code_of_no_self_member
 
 = Rules as entries
 rul_modus_ponens
