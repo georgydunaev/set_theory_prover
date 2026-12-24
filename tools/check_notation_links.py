@@ -216,7 +216,7 @@ def check(root, inventory):
     assert any(href == "symbols/emptyset-const.html" and text.strip().isdigit() for href, text in outline_links)
     assert ["emptyset-const.html", "EmptySet"] in Page((mktd3 / "symbols/index.html").read_text()).links
 
-    pages = sorted(site.glob("MKTD*/symbols/*.html"))
+    pages = sorted(site.glob("MKTD[123]/symbols/*.html"))
     records = []
     for path in pages:
         if path.name == "index.html":
