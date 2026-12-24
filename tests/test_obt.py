@@ -9,6 +9,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import time_limit
 
 REPO_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(REPO_DIR, "tools"))
@@ -140,7 +141,7 @@ def check(text):
         with open(path, "w", encoding="ascii") as f:
             f.write(text)
         proc = subprocess.run([sys.executable, os.path.join(REPO_DIR, "tools", "file_commands.py"), "compile", path, "--json"],
-                              text=True, capture_output=True, timeout=60)
+                              text=True, capture_output=True, timeout=time_limit.SECONDS)
     return proc.returncode, json.loads(proc.stdout)["blocks"]
 
 

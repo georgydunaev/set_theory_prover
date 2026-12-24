@@ -1,7 +1,7 @@
 (**
   program/mktd1/library/def_generators.ML
 
-  Derived-proof generators over KernelDefinitions.def_cert (Plan 3, ticket #8078).
+  Derived-proof generators over KernelDefinitions.def_cert.
 
   [WHY] Every conservative definition registered in mktd1/kernel/06_definitions.ML has a
   uniform certificate, so its unfolding equivalence and (for comprehension-shaped class
@@ -17,9 +17,7 @@
   (inst, iff_elim_right_I, iff_elim_left_I, impl_to_infer).  Results are
   re-verified by Thm.checkPipeline and Thm.slow_check in mktd1/library/def_generators_apply.ML.
 
-  Not (yet) provided: congruence (A = B |- F(A) = F(B)).  It needs an equality-substitution
-  derivation by structural recursion over the definiens (atoms In / Eq / Sub plus every
-  defined predicate and class operator), tracked separately in the Plan 3 document.
+  Congruence (A = B |- F(A) = F(B)) is in mktd1/library/eq_subst.ML.
 **)
 
 structure DefGen =

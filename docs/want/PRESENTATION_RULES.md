@@ -54,12 +54,12 @@ Give each published resource one URL. When moving or replacing it, update caller
   `cd /botworkspace/set_theory_prover/program && bash tools/export_site.sh`
   (about 7 minutes; run detached). Do not edit generator sources while it runs: it reads them
   late.
-- Every generated file starts with a header naming its sources, its generator and the exact
+- Every generated file starts with a comment naming its sources, its generator and the exact
   regeneration command.
 
 ## Formulas
 
-- Every token of a Unicode, LaTeX or ASCII formula is a link to its symbol page.
+- A formula is shown in Unicode and in ASCII, both always visible, never in LaTeX; no button hides a notation. Every token of both is a link to its symbol page.
 - ASCII formulas put spaces around binary infix operators (`" in "`, `" /\\ "`, `" --> "`). Arrows of one group have the same number of dashes or equality signs (`-->`/`<-->`, `->`/`<->`, `=>`/`<=>`); in Unicode each arrow is one symbol (`⟶`, `⟷`); `NOTATION.txt` §1.3.
 - Bound variables default to type `Class`: `{x : Class | φ(x)}`, never `Set`.
 - Side conditions are printed directly, for example `Fm.FFI((t:X.Expression), x, (𝛗:Fm))`,
@@ -83,12 +83,12 @@ Give each published resource one URL. When moving or replacing it, update caller
 
 ## Pages
 
-- Index pages (`MKTD1/entries.html`, `proofs.html`, `dependent_types.html`, `proofs/index.html`) list names
-  by section and link to the entries' own pages. A section page
-  (`MKTD1/sections/sec-<n>.html`, `MKTD3/sections/sec-<n>.html`) states each entry once, in Unicode, with its
-  side condition; a link to an entry in a formula leads there. Everything else (the other notations, the
-  schema of types, the proof term, what the proof uses) is only on the entry's own page, which "All fields"
-  opens in the row (`record_short_row` in `program/shared/html/html_common.ML`; #8434).
+- Index pages (`MKTD1/entries.html`, `proofs.html`, `dependent_types.html`, `metatheory.html`, `proofs/index.html`,
+  `MKTD3/library.html`) list names by section and link to the entries' own pages. The table of an entry (its
+  statement, schema of types, proof term, what the proof uses) is only on the entry's own page: no page holds the
+  tables of several entries. A link to an entry in a formula leads to its own page.
+- The page of one entity (entry, lemma, record, symbol, declaration, derivation, proof) has no header: no title, no
+  navigation, no provenance line. Its title is the title of the browser tab. Index pages and outlines have a header.
 - The own page of an axiom or theorem that several systems have shows the field "In Systems": all five
   systems, each one that has the statement linked to its outline row. Which entries state the same
   thing is defined only in `program/shared/html/shared_theorems.ML`; add a row there when a system gets a

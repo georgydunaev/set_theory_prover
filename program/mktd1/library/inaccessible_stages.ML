@@ -25,13 +25,38 @@ in
   }
 end;
 
+(* Members of the stages V(a) = VStageGraph(a), also used by mktd1/library/syntax_codes.ML. *)
+structure StageMemberKit =
+struct
 local
-  open GlobVar ThmWithPrf SeqKit CardinalKit VonNeumannStageKit OrdinalIterationKit
+  open GlobVar ThmWithPrf SeqKit CardinalKit VonNeumannStageKit
+  val V = eVStageGraph
+  val subject = OrdinalArithmeticKit.subject
+in
+  fun stage a = app V a
+  fun stageLaw m = lawAt V (at thm_von_neumann_stage_graph_laws m) (ordOf m)
+  fun stageSet m = use (freshAll lem_von_neumann_stage_set [subject m]) m
+  (* bIn : b in a,  onA : a in On,  sub : x c= V(b),  setX  ==>  x in V(a) *)
+  fun enter onA bIn sub setX =
+    let val g = OrdinalArithmeticKit.longest [bIn,sub,setX,onA]
+        val bIn = lift g bIn and onA = lift g onA
+    in stageIntro (stageLaw onA) bIn (powIntro (lift g sub) (lift g setX)) (powSet (stageSet (inOn bIn onA))) end
+  fun leave onA m k = stageElim (stageLaw (at onA m)) m (fn b => fn bIn => fn xP => fn _ => k b bIn (powSub xP))
+  (* onA, onB, sub : a c= b  ==>  V(a) c= V(b) *)
+  fun monotone onA onB sub =
+    let val v = DefGen.fresh_var ()
+        val h = In (EVar v) (stage (subject onA))
+        val m = hyp (h :: gl_of sub) h
+    in subI (stage (subject onA)) (stage (subject onB)) v
+         (leave onA m (fn _ => fn bIn => fn xb => enter onB (into sub bIn) xb (at (in_set m) xb))) end
+end
+end;
+
+local
+  open GlobVar ThmWithPrf SeqKit CardinalKit VonNeumannStageKit OrdinalIterationKit StageMemberKit
   val subject = OrdinalArithmeticKit.subject and subIn = OrdinalArithmeticKit.subIn
   val omOn = OrdinalArithmeticKit.omOn
   val rangeClass = TermRangeKit.rangeClass and unpack = TermRangeKit.unpack
-  val V = eVStageGraph
-  fun stage a = app V a
   fun rank x = app eSetRankGraph x
   fun dest_le th = leParts th
 
@@ -57,22 +82,6 @@ local
             let val fu = andE2 (fact u mu) and fv = andE2 (fact v mv)
                 val moved = transport (fn w => Eq (f w) u) same (in_set (andE1 (fact u mu))) fu
             in eqTrans (eqSym moved) fv end)) end
-
-  fun stageLaw m = lawAt V (at thm_von_neumann_stage_graph_laws m) (ordOf m)
-  fun stageSet m = use (freshAll lem_von_neumann_stage_set [subject m]) m
-  (* bIn : b in a,  onA : a in On,  sub : x c= V(b),  setX  ==>  x in V(a) *)
-  fun enter onA bIn sub setX =
-    let val g = OrdinalArithmeticKit.longest [bIn,sub,setX,onA]
-        val bIn = lift g bIn and onA = lift g onA
-    in stageIntro (stageLaw onA) bIn (powIntro (lift g sub) (lift g setX)) (powSet (stageSet (inOn bIn onA))) end
-  fun leave onA m k = stageElim (stageLaw (at onA m)) m (fn b => fn bIn => fn xP => fn _ => k b bIn (powSub xP))
-  (* onA, onB, sub : a c= b  ==>  V(a) c= V(b) *)
-  fun monotone onA onB sub =
-    let val v = DefGen.fresh_var ()
-        val h = In (EVar v) (stage (subject onA))
-        val m = hyp (h :: gl_of sub) h
-    in subI (stage (subject onA)) (stage (subject onB)) v
-         (leave onA m (fn _ => fn bIn => fn xb => enter onB (into sub bIn) xb (at (in_set m) xb))) end
 
   (* the facts of th : Inaccessible(k) *)
   fun facts k th =

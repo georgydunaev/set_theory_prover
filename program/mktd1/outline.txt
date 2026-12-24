@@ -133,6 +133,22 @@ def_m_tail
 def_m_invariant
 def_m_type
 def_m_coalgebra_hom
+== Codes of syntax
+def_name_closed
+def_name_codes
+def_variable_codes
+def_syntax_closed
+def_term_codes
+def_formula_codes
+def_argument_codes
+def_not_free_closed
+def_not_free_codes
+def_substitution_closed
+def_substitution_pairs
+def_context_closed
+def_context_codes
+def_sequent_codes
+
 == Metatheory
 def_reduced_var_subst
 
@@ -192,6 +208,25 @@ axm_enc_and
 axm_enc_or
 axm_enc_iff
 axm_enc_in
+axm_enc_variable
+axm_enc_formula_variable
+axm_enc_forall
+axm_enc_exists
+axm_enc_comprehension
+axm_enc_set_epsilon
+axm_enc_class_epsilon
+axm_enc_operator
+axm_enc_predicate
+axm_enc_class_binder
+axm_enc_formula_binder
+axm_enc_class_conditional
+axm_enc_formula_conditional
+axm_enc_class_substitution
+axm_enc_formula_substitution
+axm_enc_class_let
+axm_enc_formula_let
+thm_code_of_no_self_member
+thm_code_of_no_self_member_is_formula_code
 
 = Rules as entries
 rul_modus_ponens
@@ -481,6 +516,27 @@ thm_class_universe_eq_von_neumann_stage
   lem_indexed_union_closed_universe_eq_stage
 thm_hf_not_class_universe
   lem_ordinal_not_in_its_stage
+thm_omega_sub_hf
+thm_hf_empty_member
+thm_hf_succ_closed
+thm_hf_kuratowski_pair_closed
+
+= Codes of syntax
+thm_name_codes_closed
+thm_name_codes_induction
+thm_syntax_codes_closed
+thm_syntax_code_induction
+thm_syntax_codes_in_hf
+thm_not_free_codes_closed
+thm_not_free_codes_induction
+thm_not_free_codes_are_codes
+thm_substitution_pairs_closed
+thm_substitution_pairs_induction
+thm_substitution_pairs_same_sort
+thm_substitution_not_free
+thm_context_codes_closed
+thm_context_codes_induction
+thm_sequent_codes_in_hf
 
 = Dependent types
 thm_sigma_model

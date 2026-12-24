@@ -96,16 +96,13 @@ def check(root, inventory):
         theorem = f"thm_dunaev_{name}_projection"
         assert f"pr{position}((A,B))={component}" in rows[theorem]["formula_unicode"], theorem
         html = (site / f"MKTD1/definitions/{entry}.html").read_text()
-        for view in ("unicode", "ansii", "latex"):
+        for view in ("unicode", "ansii"):
             blocks = re.findall(r'<div class="formula-' + view + r'">(.*?)</div>', html, re.S)
             assert blocks, (entry, view)
             for block in blocks:
-                if view == "latex":
-                    assert r"\href{def_tagged_projection.html}{\mathrm{pr}(}" in block, (entry, view)
-                else:
-                    parts = Page(block).links
-                    assert [f"{projection}.html", "pr("] in parts, (entry, view)
-                    assert [f"{projection}.html", ")("] in parts, (entry, view)
+                parts = Page(block).links
+                assert [f"{projection}.html", "pr("] in parts, (entry, view)
+                assert [f"{projection}.html", ")("] in parts, (entry, view)
     assert "TaggedElement(a,n)" in rows["def_mark"]["formula_unicode"]
     assert "∃(a∈A)(" in rows["def_mark"]["formula_unicode"]
     assert "∀(x∈A)(" in rows["def_maps_into"]["formula_unicode"]
@@ -121,16 +118,12 @@ def check(root, inventory):
     assert "FamEqOver(H,G,X)" in rows["thm_m_corecursion_unique"]["formula_unicode"]
     family = (site / "MKTD1/definitions/def_family.html").read_text()
     dest = "def_pure_graph.html"
-    for view in ("unicode", "ansii", "latex"):
+    for view in ("unicode", "ansii"):
         blocks = [b for b in re.findall(r'<div class="formula-' + view + r'">(.*?)</div>', family, re.S)
                   if "PureGraph" in b]
         assert len(blocks) == 2, ("def_family", view)
         for block in blocks:
-            if view == "latex":
-                # [WHY] b6feafd (2026-12-08): the LaTeX printer sets PureGraph upright.
-                assert r"\href{" + dest + r"}{\mathrm{PureGraph}}" in block, ("def_family", view)
-            else:
-                assert [dest, "PureGraph"] in Page(block).links, ("def_family", view)
+            assert [dest, "PureGraph"] in Page(block).links, ("def_family", view)
     assert (site / "MKTD1/definitions/def_pure_graph.html").is_file()
     stage = "../MKTD1/definitions/def_von_neumann_stage_laws.html"
     application = "../MKTD1/symbols/valof-op.html"
@@ -147,10 +140,6 @@ def check(root, inventory):
             # V(A) and V(B) in V(A) = U {Y | exists B. B in A /\ Y = P(V(B))}
             assert len(uses) == 2 and all(page.parts[i + 1] == ("(", application) for i in uses), name
             assert any("(" in label and href is None for label, href in page.parts), name
-        latex = rows[name]["formula_latex_linked"]
-        declaration = re.findall(r"\\cssId\{([^}]+)\}\{V\}", latex)
-        bound_uses = re.findall(r"\\href\{([^}]+)\}\{V\}", latex)
-        assert len(declaration) == 1 and set(bound_uses) == {"#" + declaration[0]}, name
     pair = "../MKTD1/symbols/opair-op.html"
     assert {text for href, text in Page(rows["def_value_at_arg"]["formula_unicode_html"]).links if href == pair} >= {"(", ")"}
 
@@ -159,7 +148,7 @@ def check(root, inventory):
 
     occurrences = Counter()
     for path in [site / "MKTD1/outline.html", site / "MKTD2/outline.html", site / "MKTD3/outline.html",
-                 *sorted((site / "MKTD1/sections").glob("sec-*.html")), site / "MKTD1/definitions/def_von_neumann_stage_laws.html"]:
+                 *sorted((site / "MKTD1/definitions").glob("*.html"))]:
         source = path.read_text()
         assert chr(30) not in source and chr(31) not in source, path
         page = Page(source)
@@ -244,8 +233,8 @@ def check(root, inventory):
                 if re.fullmatch(r"\w+ : .+", text):
                     description = text
         assert description, f"{path} lacks an explanation or typed declaration"
-        references = sorted({url for url, _ in page.links if "proofs/" in url
-                             or "sections/sec-" in url or "../definitions/" in url})
+        references = sorted({url for url, _ in page.links if re.search(
+            r"(^|/)(proofs|definitions|axioms|theorems|rules|statements)/", url)})
         review = []
         if not references:
             review.append("no linked index entry")

@@ -15,6 +15,7 @@ import os
 import sys
 import subprocess
 import unittest
+import time_limit
 
 REPO_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 PROGRAM_DIR = os.path.join(REPO_DIR, "program")
@@ -35,7 +36,7 @@ class TestSideConditionEvaluator(unittest.TestCase):
         full_code = preamble + "\n" + snippet + "\nOS.Process.exit(OS.Process.success);\n"
         proc = subprocess.run(
             [POLY_BIN, "-q", "--error-exit", "--maxheap", "1500"],
-            cwd=PROGRAM_DIR, input=full_code, capture_output=True, text=True, timeout=60,
+            cwd=PROGRAM_DIR, input=full_code, capture_output=True, text=True, timeout=time_limit.SECONDS,
         )
         return proc.returncode, proc.stdout + proc.stderr
 

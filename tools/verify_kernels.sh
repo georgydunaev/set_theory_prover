@@ -230,6 +230,17 @@ step "4d. MKTD1 adversarial slice (audit 2026-11-26)"
 if (cd "${REPO}" && timeout 90 poly -q --maxheap 2000 --use tests/sml_slices/slice_h_adversarial.ML </dev/null > "${TMP}/h.log" 2>&1) \
    && all_passed slice_h "${TMP}/h.log"; then ok; else bad "${TMP}/h.log"; fi
 
+step "4d2. closed kernel axioms and attacks on Enc (tests/kernel_closed_axioms.ML)"
+cat > "${TMP}/closed_axioms.ML" <<'SML'
+val _ = List.app PolyML.use (["shared/libs/node_memo.ML"] @
+  List.map (fn f => "mktd1/kernel/" ^ f ^ ".ML")
+    ["00_preamble", "01_core_ast", "02_globvars", "03_printers", "04_subst", "05_rules", "06_definitions", "07_theorems"]
+  @ ["mktd1/tactics/08_tactics.ML", "../tests/kernel_closed_axioms.ML"]);
+val _ = print "@@end\n";
+SML
+if (cd "${PROG}" && timeout 120 poly -q --error-exit --maxheap 3300 --use "${TMP}/closed_axioms.ML" </dev/null > "${TMP}/closed_axioms.log" 2>&1) \
+   && grep -q "^@@end" "${TMP}/closed_axioms.log" && ! grep -q "^@@FAIL" "${TMP}/closed_axioms.log"; then ok; else bad "${TMP}/closed_axioms.log"; fi
+
 step "4e. MKTD1 substitution properties, every binder kind"
 if (cd "${REPO}" && timeout 90 poly -q --maxheap 2000 --use tests/sml_slices/slice_i_subst_properties.ML </dev/null > "${TMP}/i.log" 2>&1) \
    && all_passed slice_i "${TMP}/i.log"; then ok; else bad "${TMP}/i.log"; fi

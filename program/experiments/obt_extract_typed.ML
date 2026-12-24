@@ -5,20 +5,13 @@
 
   [WHY] The types come from the typing rules that the file declares, and SML checks the program again: a
   mistake here is a type error of the program, not a wrong value of another type.
-  Language, method, how to measure: obt_extract_typed.ML.dev.md.
+  Language and method: obt_extract_typed.ML.dev.md.
 **)
 structure ObtExtractTyped =
 struct
   open ObtTypeChecker
   (* the reason why a definition has no SML type *)
   exception Untyped of string
-
-  (* What is done besides typing, each a switch so that it can be measured on its own.
-     inline: a selector such as ite is written as a case where it is called, so its branches are no functions;
-             the numbers of eq, lt, plus and minus are computed in place, as these functions look at both.
-     tree:   the rules of a function are one tree of cases; otherwise they are tried one after the other, as
-             ObtExtract does, and a rule that does not apply calls the next one. *)
-  type Options = { inline : bool, tree : bool }
 
   datatype Ty = TV of string | TD of string * Ty list | TF of Ty list * Ty
   (* an argument: a type, which the program leaves out; a value, or a function of the names that it binds *)
@@ -170,14 +163,13 @@ struct
   val standardForms = [("true", "true"), ("false", "false"), ("b0", "B0"), ("b1", "B1"), ("nil", "Nil"), ("cons", "Cons"),
                        ("implode", "Implode"), ("uchar8", "Bits")]
 
-  (* What the writer knows: forms: an introduction form with its type and arguments; signatures; uses, natives and
-     selectors: what ObtExtract.usesOf, ObtExtract.recognized and `selector` say of a function; universal: the functions without an SML type of their rules, which the
+  (* What the writer knows. forms: an introduction form with its type and arguments; signatures; uses and natives: what
+     ObtExtract.usesOf and ObtExtract.recognized say of a function; universal: the functions without an SML type, which the
      structure Universal computes as ObtExtract writes them, on ObtRuntime.V; symbolic: the constants without
      computation rules, such as axioms, and all that reaches one.
      [WHY] Such a constant is a value of ObtRuntime.V, a symbol, and none of an SML type. *)
-  type World = { options : Options, datas : Data list, forms : (string * (Data * Arg list)) list, signatures : (string * Signature) list,
+  type World = { datas : Data list, forms : (string * (Data * Arg list)) list, signatures : (string * Signature) list,
                  uses : (string * ObtExtract.Use list) list, natives : (string * string) list,
-                 selectors : (string * (int * (string * Tm) list * string option list)) list,
                  universal : string list, symbolic : string list }
 
   fun standardForm (w : World) c = case find c (#forms w) of SOME (d, _) => isStandard d | NONE => false
@@ -281,7 +273,7 @@ struct
             (case (find f (#forms w), find f (#signatures w)) of
                  (SOME (_, kinds), _) => form w (f, kinds, args) t
                | (NONE, SOME s) => if member f (#symbolic w) then raise Untyped (f ^ " may give a constant without a computation rule") else
-                                   if member f (#universal w) then universal w (f, s, args) else call w place (f, #args s, args)
+                                   if member f (#universal w) then universal w (f, s, args) else call w (f, #args s, args)
                | (NONE, NONE) => raise Untyped ("it uses " ^ f))
     end
 
@@ -297,31 +289,11 @@ struct
                            [] => formName w c
                          | xs => "(" ^ formName w c ^ " " ^ tuple xs ^ ")")
 
-  and call (w : World) place (f, kinds, args) =
+  and call (w : World) (f, kinds, args) =
     let
-      fun operation s = case args of [(_, a), (_, b)] => SOME ("(" ^ value w Inside a ^ s ^ value w Inside b ^ ")") | _ => NONE
-      val inlined =
-        if not (#inline (#options w)) then NONE else
-        case (find f (#natives w), find f (#selectors w)) of
-            (SOME "eq", _) => operation " = "
-          | (SOME "lt", _) => operation " < "
-          | (SOME "plus", _) => operation " + "
-          | (SOME "minus", _) => Option.map (fn s => "(minusNat " ^ s ^ ")") (operation ", ")
-          | (_, SOME (i, branches, names)) =>
-              let
-                fun argument m = case List.find (fn (n, _) => n = SOME m) (ListPair.zip (names, args)) of
-                                     SOME (_, (_, a)) => a | NONE => raise Untyped f
-                fun branch (c, u) = formName w c ^ " => "
-                                    ^ (case u of Meta (m, _) => value w place (argument m) | Par (m, _) => value w place (argument m) | _ => value w place u)
-              in SOME ("(case " ^ value w Inside (#2 (List.nth (args, i))) ^ " of " ^ String.concatWith " | " (List.map branch branches) ^ ")") end
-          | _ => NONE
       val uses = getOpt (find f (#uses w), [])
       fun word i = if i < length uses then ObtExtract.laterWord (List.nth (uses, i)) else "delay"
-    in
-      case inlined of
-          SOME s => s
-        | NONE => "(" ^ ObtExtract.symbolName f ^ " " ^ tuple (passed w word (kinds, args)) ^ ")"
-    end
+    in "(" ^ ObtExtract.symbolName f ^ " " ^ tuple (passed w word (kinds, args)) ^ ")" end
 
   (* a call of the structure Universal *)
   and universal w (f, { args = kinds, result }, args) =
@@ -392,10 +364,10 @@ struct
           in { tests = tests, bound = bound, right = u } end
       | _ => raise Untyped "a computation rule whose left side is not a symbol"
 
-  (* The rows as a tree of cases; `fail`: the SML expression for the case that none applies. [WHY] The next test is always the first one of the first rule that may still
-     apply, so arguments are computed in the order in which ObtExtract tries the rules one after the other; what
+  (* The rows of the function f as a tree of cases. [WHY] The next test is always the first one of the first rule
+     that may still apply, so arguments are computed in the order in which ObtExtract tries the rules one after the other; what
      is known of an argument is not tested again. *)
-  fun tree (w : World) (fail : string) (rows : Row list) : string =
+  fun tree (w : World) f (rows : Row list) : string =
     let
       fun bind { tests = (x, _, Meta (m, [])) :: rest, bound, right } =
             if isSome (find m bound) then raise Untyped "a premise that occurs twice on the left side"
@@ -424,7 +396,7 @@ struct
         in Option.map (fn (ts, b) => { tests = ts, bound = b, right = right }) (go (tests, bound)) end
       fun looksAt x ({ tests, ... } : Row) = List.mapPartial (fn (y, _, Sym (c, _)) => if x = y then SOME c else NONE | _ => NONE) tests
       fun distinct [] = [] | distinct (x :: xs) = x :: distinct (List.filter (fn y => y <> x) xs)
-      fun go [] = fail
+      fun go [] = "raise Stuck " ^ ObtExtract.quote f
         | go (r :: rs) =
             case bind r of
                 { tests = [], bound, right } =>
@@ -459,33 +431,6 @@ struct
               | _ => raise Untyped "the left side has a form that is not a pattern"
     in go rows end
 
-  (* A function that looks at one argument, of a type with forms without arguments, and gives another argument or
-     such a form, such as ite, andb and notb: the argument looked at, the value for each form, the premises' names. *)
-  fun selector forms (rs : Rule list) =
-    let
-      fun nullary t = case t of Sym (c, []) => isSome (find c forms) | _ => false
-      fun looked args = List.mapPartial (fn (i, (_, Sym _)) => SOME i | _ => NONE) (number (0, args))
-      fun one ({ subject = Sym (_, args), other = SOME u, ... } : Rule) =
-            (case (looked args, u) of
-                 ([i], _) =>
-                   let val c = #2 (List.nth (args, i))
-                       val names = List.map (fn ([], Meta (m, [])) => SOME m | _ => NONE) args
-                       val given = case u of Meta (m, []) => List.exists (fn n => n = SOME m) names | _ => nullary u
-                   in if nullary c andalso given then SOME (i, (case c of Sym (c, _) => c | _ => ""), u, names) else NONE end
-               | _ => NONE)
-        | one _ = NONE
-    in
-      case List.map one rs of
-          SOME (i, c, u, names) :: rest =>
-            let
-              fun agree NONE = false
-                | agree (SOME (j, _, _, names')) = i = j andalso names' = names
-              val branches = (c, u) :: List.mapPartial (Option.map (fn (_, c, u, _) => (c, u))) rest
-              val d = #1 (valOf (find c forms)) : Data
-            in if List.all agree rest andalso List.map #1 (#cons d) = List.map #1 branches then SOME (i, branches, names) else NONE end
-        | _ => NONE
-    end
-
   (* the function of a definition, without `fun` *)
   fun written (w : World) (f, d) : string =
     let
@@ -493,38 +438,28 @@ struct
       val names = List.tabulate (length args, fn i => "a" ^ Int.toString i)
       val monomorphic = null (typeNames args)
       fun parameter (a, x) = Option.map (fn t => if monomorphic then x ^ " : " ^ t else x) (argText w a)
-      val name = ObtExtract.symbolName f
-      val parameters = List.mapPartial parameter (ListPair.zip (args, names))
-      fun head name parameters = name ^ " " ^ tuple parameters ^ (if monomorphic then " : " ^ tyText w result else "") ^ " =\n    "
-      val stuck = "raise Stuck " ^ ObtExtract.quote f
-      (* the value by the rules from number i on, the function name' *)
-      fun next i = name ^ "' " ^ tuple (Int.toString i :: List.mapPartial (fn (Type _, _) => NONE | (_, x) => SOME x) (ListPair.zip (args, names)))
-      (* the value by the rules, and the function that it needs *)
-      fun byRules rs =
-        let val rows = List.map (row (#datas w) { args = args, result = result } names) rs
-        in if #tree (#options w) then (tree w stuck rows, "")
-           else (next 0, "\n  and " ^ head (name ^ "'") ("i : int" :: parameters) ^ "case i of "
-                         ^ String.concat (List.map (fn (i, r) => Int.toString i ^ " => " ^ tree w (next (i + 1)) [r] ^ "\n    | ") (number (0, rows))) ^ "_ => " ^ stuck) end
-      val (body, more) =
+      val head = ObtExtract.symbolName f ^ " " ^ tuple (List.mapPartial parameter (ListPair.zip (args, names)))
+                 ^ (if monomorphic then " : " ^ tyText w result else "") ^ " =\n    "
+      val body =
         case d of
             ObtExtract.Rules rs =>
-              let fun only s = (s, "")
+              let fun rules () = tree w f (List.map (row (#datas w) { args = args, result = result } names) rs)
               in case find f (#natives w) of
-                     SOME "eq" => only "force a0 = (force a1 : Nat)"
-                   | SOME "lt" => only "force a0 < (force a1 : Nat)"
-                   | SOME "plus" => only "force a0 + (force a1 : Nat)"
-                   | SOME "minus" => only "minusNat (force a0, force a1)"
-                   | SOME "times" => only "timesNat (a0, a1)"
-                   | SOME "ord8" => only "ord8 a0"
-                   | SOME "eqString" => only "eqString (a0, a1)"
-                   | SOME partial => let val (s, more) = byRules rs in ("(case " ^ partial ^ " a0 of SOME v => v | NONE => " ^ s ^ ")", more) end
-                   | NONE => byRules rs
+                     SOME "eq" => "force a0 = (force a1 : Nat)"
+                   | SOME "lt" => "force a0 < (force a1 : Nat)"
+                   | SOME "plus" => "force a0 + (force a1 : Nat)"
+                   | SOME "minus" => "minusNat (force a0, force a1)"
+                   | SOME "times" => "timesNat (a0, a1)"
+                   | SOME "ord8" => "ord8 a0"
+                   | SOME "eqString" => "eqString (a0, a1)"
+                   | SOME partial => "(case " ^ partial ^ " a0 of SOME v => v | NONE => " ^ rules () ^ ")"
+                   | NONE => rules ()
               end
           | ObtExtract.Body (ps, t) =>
-              ((case ps of [] => "" | _ => "let " ^ String.concatWith " " (List.mapPartial
+              (case ps of [] => "" | _ => "let " ^ String.concatWith " " (List.mapPartial
                  (fn (Type _, _) => NONE | (_, (p : Premise, x)) => SOME ("val " ^ ObtExtract.metaName (#name p) ^ " = " ^ x)) (ListPair.zip (args, ListPair.zip (ps, names)))) ^ " in ")
-              ^ value w Tail t ^ (if null ps then "" else " end"), "")
-    in head name parameters ^ body ^ more end
+              ^ value w Tail t ^ (if null ps then "" else " end")
+    in head ^ body end
 
   (* The functions in groups that call one another, each after those that it calls (Tarjan).
      [WHY] In one group SML gives a function one type for all its calls, so ite would work for one type only. *)
@@ -556,7 +491,7 @@ struct
      needs, to the structure Universal; one that calls it converts the arguments and the value.
      [WHY] Universal holds its own copy of the typed definitions that it needs, so values are converted in one place
      only, at a call from the typed part. *)
-  fun program (options : Options) (entries : string list) (name : string) (blocks : Block list) (terms : (string * Tm * Tm) list) : string * Report =
+  fun program (entries : string list) (name : string) (blocks : Block list) (terms : (string * Tm * Tm) list) : string * Report =
     let
       val { datas, signatures, noSignature, ... } = declarations blocks
       val all = ObtExtract.definitions blocks
@@ -567,7 +502,6 @@ struct
       val natives = if List.all (isTyped o #1) standard
                     then List.filter (fn (_, k) => member k ObtExtract.nativeKinds) (ObtExtract.recognized defs) else []
       val uses = List.map (fn (f, rs) => (f, ObtExtract.usesOf rs)) rules
-      val selectors = List.mapPartial (fn (f, rs) => Option.map (fn s => (f, s)) (selector forms rs)) rules
       fun mentioned (ObtExtract.Rules rs) = List.concat (List.map (fn { other = SOME u, ... } : Rule => ObtExtract.symbols u | _ => []) rs)
         | mentioned (ObtExtract.Body (_, t)) = ObtExtract.symbols t
       val mentions = List.map (fn (f, d) => (f, mentioned d)) defs
@@ -576,8 +510,7 @@ struct
             [] => found | more => reaching (List.map #1 more @ found)
       val symbolic = reaching (List.filter (fn f => not (isSome (find f defs))) (List.map #1 signatures @ List.map #1 noSignature))
       fun world universal : World =
-        { options = options, datas = datas, forms = forms, signatures = signatures, uses = uses, natives = natives,
-          selectors = List.filter (fn (f, _) => not (member f universal)) selectors, universal = universal, symbolic = symbolic }
+        { datas = datas, forms = forms, signatures = signatures, uses = uses, natives = natives, universal = universal, symbolic = symbolic }
       (* [WHY] A definition that calls an untyped one may be typed: only the types of the call count. *)
       fun attempt why =
         let

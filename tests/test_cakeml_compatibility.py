@@ -5,6 +5,7 @@ Verifies that all foundational ML source files adhere to the strict pure SML'97
 standards required by both Poly/ML (v5.7.1+) and CakeML (v2000+).
 """
 
+import json
 import os
 import re
 import sys
@@ -43,19 +44,27 @@ class TestCakeMLPolyMLCompatibility(unittest.TestCase):
         self.assertEqual(result["status"], "PASS", result)
 
     def test_dual_notation_in_database(self):
-        """Verifies that theory database sections and entry counts match program/mktd1/library/order_sec*.txt."""
+        """The published theory database has the sections and entry counts of program/mktd1/library/order_sec*.txt.
+
+        [WHY] #8527: the order files are read at the commit the database was generated from (BUILD.json). The site is
+        generated after a push, so a commit that adds an entry differs from the published database until then."""
         db_path = os.path.join(SITE_GENERATED, "theory_db.json")
         self.assertTrue(os.path.isfile(db_path))
-        import json
         with open(db_path, "r", encoding="utf-8") as f:
             db = json.load(f)
+        with open(os.path.join(SITE_GENERATED, "BUILD.json"), "r", encoding="utf-8") as f:
+            commit = json.load(f)["commit"]
 
-        types_dir = os.path.join(PROGRAM_DIR, "mktd1", "library")
-        order_files = sorted(f for f in os.listdir(types_dir) if re.fullmatch(r"order_sec\d+\.txt", f))
+        def git(*args):
+            return subprocess.run(["git", "-C", REPO_DIR, *args], check=True, capture_output=True, text=True).stdout
+
+        files = git("ls-tree", "--name-only", commit, "program/mktd1/library/").split()
+        order_files = [f for f in files if re.fullmatch(r"order_sec\d+\.txt", os.path.basename(f))]
+        self.assertTrue(order_files, f"no order files at commit {commit}")
         expected_count = 0
-        for fname in order_files:
-            with open(os.path.join(types_dir, fname), "r", encoding="utf-8") as tf:
-                expected_count += sum(1 for ln in tf if ln.strip() and not ln.strip().startswith("#"))
+        for path in order_files:
+            expected_count += sum(1 for ln in git("show", f"{commit}:{path}").splitlines()
+                                  if ln.strip() and not ln.strip().startswith("#"))
 
         self.assertIn("sections", db)
         self.assertEqual(len(db["sections"]), len(order_files))

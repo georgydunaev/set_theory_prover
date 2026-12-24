@@ -149,7 +149,7 @@ axiom of the type inference that MKTD3 does not postulate stands for its proof i
 
 | Constructor | Symbol | Meaning |
 |---|---|---|
-| `IpTau` | 𝒯 | the base theory: consistent, recursively axiomatizable |
+| `IpTau` | 𝒯 | the base theory: recursively axiomatizable; assumed consistent (the foundational assumption, below) |
 | `IpFau` | ℱ | the theory of the intended model M (all statements true in M; M is defined below): a complete extension of 𝒯; not recursively axiomatizable |
 
 A variable of sort `Theory` (shown as 𝒲) ranges over 𝒯 and ℱ. Statements "for any theory" are

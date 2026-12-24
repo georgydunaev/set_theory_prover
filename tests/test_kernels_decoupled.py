@@ -7,6 +7,7 @@ import os
 import subprocess
 import sys
 import unittest
+import time_limit
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tests"))
@@ -50,7 +51,7 @@ class TestKernelsDecoupled(unittest.TestCase):
                 r = subprocess.run(["poly", "-q", "--error-exit", "--maxheap", "500"],
                                    input=script + 'val _ = print "\\n%s\\n";\n' % END,
                                    cwd=os.path.join(ROOT, "program"), capture_output=True,
-                                   text=True, timeout=60)
+                                   text=True, timeout=time_limit.SECONDS)
                 self.assertEqual(r.returncode, 0, (r.stdout + r.stderr)[-3000:])
                 self.assertIn("\n%s\n" % END, r.stdout)
 

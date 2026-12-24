@@ -1068,6 +1068,105 @@ If k is strongly inaccessible, then the stage of the cumulative hierarchy at k i
 @ thm_class_universe_cardinality_inaccessible
 If a class-universe is a set, then its cardinality is strongly inaccessible.
 
+@ thm_omega_sub_hf
+Every natural number belongs to V_ω, the class of hereditarily finite sets.
+
+@ thm_hf_empty_member
+The empty set belongs to V_ω.
+
+@ thm_hf_succ_closed
+If a belongs to V_ω, so does its successor.
+
+@ thm_hf_kuratowski_pair_closed
+If a and b belong to V_ω, so does their Kuratowski pair. So codes built from numerals by pairs stay in V_ω.
+
+@ def_name_closed
+A class is closed under lengthening names if it contains the empty set and, with each code of a name, the code of the name with one more character in front, that is, with eight more bits.
+
+@ def_name_codes
+The code of a name is the list of its bits, eight for each character. This class contains exactly the codes of names: it is the least class that contains the empty list and is closed under adding a character.
+
+@ def_variable_codes
+The code of a class variable is the pair of the tag 8 and the code of its name.
+
+@ def_syntax_closed
+Three classes are closed under the formation steps if every code that is built in one step from codes of terms in T, codes of formulas in F and lists in L is again in the class of its sort.
+
+@ def_term_codes
+The codes of class terms: the sets that belong to T whenever T, F and L are closed under the formation steps.
+
+@ def_formula_codes
+The codes of formulas: the sets that belong to F whenever T, F and L are closed under the formation steps.
+
+@ def_argument_codes
+The codes of finite lists of class terms, which are the argument lists of defined symbols.
+
+@ thm_name_codes_closed
+The empty list is the code of a name, and eight bits in front of the code of a name give the code of a name.
+
+@ thm_name_codes_induction
+A class that contains the empty list and is closed under adding a character contains every code of a name.
+
+@ thm_syntax_codes_closed
+Each formation step, applied to codes of terms, of formulas and of lists of terms, gives a code of the right sort. For example, if c and d are codes of formulas, then the pair of the tag 3 and the pair of c and d is the code of a formula.
+
+@ thm_syntax_code_induction
+If three classes are closed under the formation steps, then the first contains every code of a term, the second every code of a formula, and the third every code of a list of terms.
+
+@ thm_syntax_codes_in_hf
+Every code of a term, of a formula or of a list of terms belongs to V_ω.
+
+@ def_not_free_closed
+A class is closed under these rules if it contains every code built in one step from parts in which the name x is not free, provided the step adds no free x. Behind a binder of x, x is not free whatever the body is.
+
+@ def_not_free_codes
+The codes of terms, formulas and lists of terms in which the name x does not occur free.
+
+@ thm_not_free_codes_closed
+Each rule holds: if x is not free in the parts, and the step adds no free x, then x is not free in the code that is built. For example, x is not free in the code of a quantification over x.
+
+@ thm_not_free_codes_induction
+A class closed under the rules for x contains every code in which x is not free.
+
+@ thm_not_free_codes_are_codes
+If the name x is not free in c, then c is the code of a term, of a formula or of a list of terms.
+
+@ def_substitution_closed
+A class of pairs is closed under these rules if it contains the pair for each formation step whenever it contains the pairs for the parts. A binder of x stops the substitution, and a binder that would capture a variable of s gives no pair.
+
+@ def_substitution_pairs
+The pairs (c, d) such that putting s for the free occurrences of the name x in c gives d, and no variable of s becomes bound.
+
+@ thm_substitution_pairs_closed
+Each rule holds: the result of a substitution in a code that is built in one step is built in the same way from the results for the parts, if nothing is captured.
+
+@ thm_substitution_pairs_induction
+A class of pairs closed under the rules for putting s for x contains every pair of a code and the result of that substitution.
+
+@ thm_substitution_pairs_same_sort
+Putting s for x in the code of a term gives the code of a term, and likewise for formulas and for lists of terms.
+
+@ thm_substitution_not_free
+If the name x is not free in c, then c is a result of putting s for x in c.
+
+@ def_context_closed
+A class is closed in this sense if it contains the empty list and, with each list, the list with the code of one more formula in front.
+
+@ def_context_codes
+The codes of finite lists of formulas, which are the contexts of sequents.
+
+@ thm_context_codes_closed
+The empty list is the code of a context, and the code of a formula in front of the code of a context gives the code of a context.
+
+@ thm_context_codes_induction
+A class that contains the empty list and is closed under adding the code of a formula contains every code of a context.
+
+@ def_sequent_codes
+The code of a sequent is the pair of the code of its context and the code of its conclusion.
+
+@ thm_sequent_codes_in_hf
+Every code of a sequent belongs to V_ω.
+
 @ def_ordinal_iteration_step
 The step of an iteration of S from a, applied to a function f, joins a with all the classes S(f(c)), where c runs through the domain of f.
 
@@ -1319,6 +1418,63 @@ The code of an equivalence is a set: a pair of a number tag and the codes of its
 
 @ axm_enc_in
 The code of a membership formula is a set: a pair of a number tag and the codes of its parts. A statement of ℱ only.
+
+@ axm_enc_variable
+The code of a class variable is a set: a pair of a number tag and the list of the bits of its name. A statement of ℱ only.
+
+@ axm_enc_formula_variable
+The code of a formula variable is a set: a pair of a number tag and the list of the bits of its name. A statement of ℱ only.
+
+@ axm_enc_forall
+The code of a universal quantification is a set: a pair of a number tag and the codes of its parts. A statement of ℱ only.
+
+@ axm_enc_exists
+The code of an existential quantification is a set: a pair of a number tag and the codes of its parts. A statement of ℱ only.
+
+@ axm_enc_comprehension
+The code of a class comprehension is a set: a pair of a number tag and the codes of its parts. A statement of ℱ only.
+
+@ axm_enc_set_epsilon
+The code of a choice term among sets is a set: a pair of a number tag and the codes of its parts. A statement of ℱ only.
+
+@ axm_enc_class_epsilon
+The code of a choice term among classes is a set: a pair of a number tag and the codes of its parts. A statement of ℱ only.
+
+@ axm_enc_operator
+The code of a defined class operator is a set: a pair of a number tag and the codes of its parts. A statement of ℱ only.
+
+@ axm_enc_predicate
+The code of a defined predicate is a set: a pair of a number tag and the codes of its parts. A statement of ℱ only.
+
+@ axm_enc_class_binder
+The code of a defined class binder is a set: a pair of a number tag and the codes of its parts. A statement of ℱ only.
+
+@ axm_enc_formula_binder
+The code of a defined formula binder is a set: a pair of a number tag and the codes of its parts. A statement of ℱ only.
+
+@ axm_enc_class_conditional
+The code of a conditional between classes is a set: a pair of a number tag and the codes of its parts. A statement of ℱ only.
+
+@ axm_enc_formula_conditional
+The code of a conditional between formulas is a set: a pair of a number tag and the codes of its parts. A statement of ℱ only.
+
+@ axm_enc_class_substitution
+The code of an explicit substitution in a class term is a set: a pair of a number tag and the codes of its parts. A statement of ℱ only.
+
+@ axm_enc_formula_substitution
+The code of an explicit substitution in a formula is a set: a pair of a number tag and the codes of its parts. A statement of ℱ only.
+
+@ axm_enc_class_let
+The code of a let-binding in a class term is a set: a pair of a number tag and the codes of its parts. A statement of ℱ only.
+
+@ axm_enc_formula_let
+The code of a let-binding in a formula is a set: a pair of a number tag and the codes of its parts. A statement of ℱ only.
+
+@ thm_code_of_no_self_member
+The code of the formula "no class is a member of itself", written out down to the bits of the name x: the bound x and both of its occurrences have the same code. A statement of ℱ only.
+
+@ thm_code_of_no_self_member_is_formula_code
+The code of the formula "no class is a member of itself" belongs to the class of codes of formulas. A statement of ℱ only.
 
 @ axm_class_epsilon
 If some class has a property, the class epsilon names a class that has it; no set is required.

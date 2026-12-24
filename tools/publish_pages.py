@@ -1,7 +1,7 @@
 """Publish SML-rendered pages at their canonical assistant-relative URLs.
 
 Renderers use logical URLs while building formulas and proof dependencies. This
-last export step resolves those URLs together, including MathJax's href form.
+last export step resolves those URLs together.
 
 [WHY] The pages of each system live at the site root
 (https://obeliskproofassistant.github.io/MKTD1/entries.html), not under generated/;
@@ -38,7 +38,7 @@ KINDS = {"thm": "theorems", "def": "definitions", "axm": "axioms",
          "rul": "rules", "stm": "statements"}
 ROLES = Path(__file__).resolve().parents[1] / "program/shared/html/symbol_systems.ML"
 SYMBOLS = dict(re.findall(r'\("([^"]+\.html)", \[[^\]]+\], (In\w+)\)', ROLES.read_text()))
-ATTR = re.compile(r'(?P<prefix>\b(?:href|src)="|\\href\{)(?P<url>[^"{}\s<>]+)(?=["}])')
+ATTR = re.compile(r'(?P<prefix>\b(?:href|src)=")(?P<url>[^"\s<>]+)(?=")')
 MARKDOWN = re.compile(r'(\]\()([^()\s]+)(?=\))')
 DATA = "generated"
 # [WHY] The glossary and the design decisions have one page for each part
@@ -70,11 +70,9 @@ class Layout:
     def __init__(self, report):
         self.aliases = {old: row["name"] for row in report.get("entries", [])
                         for old in row.get("former_names", [])}
-        # [WHY] #8217: MKTD1/entries.html is an index of names; the row of an entry is on the page
-        # of its section (the first number of "num"). The generators write the logical address
-        # MKTD1_entries.html#<entry>, and only this table knows the page.
-        self.sections = {row["name"]: f"sections/sec-{row['num'].partition('.')[0]}.html"
-                         for row in report.get("entries", [])}
+        # [WHY] #8217: MKTD1/entries.html is an index of names. The generators write the address
+        # MKTD1_entries.html#<entry> for an entry; it leads to the page of the entry.
+        self.entries = {row["name"] for row in report.get("entries", [])}
 
     @cache
     def route(self, logical, assistant):
@@ -119,8 +117,7 @@ class Layout:
         if stem.startswith("mktd2_postulate_"):
             return f"{STRICT}/postulates/{file.removeprefix('mktd2_postulate_')}"
         for prefix, group in (("mktd3_proof_", "proofs"), ("mktd3_symbol_", "symbols"),
-                              ("mktd3_postulate_", "postulates"),
-                              ("mktd3_nbg-", "sections")):
+                              ("mktd3_postulate_", "postulates")):
             if stem.startswith(prefix):
                 return f"{TWO}/{group}/{file.removeprefix(prefix)}"
         if logical in SHARED_PAGES:
@@ -140,7 +137,9 @@ class Layout:
         path, fragment = re.match(r'^([^?#]*)(.*)$', url).groups()
         logical = posixpath.normpath(posixpath.join(posixpath.dirname(source), path))
         if logical == f"{ONE}_entries.html":
-            logical = self.sections.get(fragment.removeprefix("#"), logical)
+            name = fragment.removeprefix("#")
+            if name in self.entries:
+                logical, fragment = f"proofs/{name}.html", ""
         target = physical(self.route(logical, assistant))
         return posixpath.relpath(target, posixpath.dirname(destination) or ".") + fragment
 
@@ -176,7 +175,7 @@ def publish(owner, stage, root):
             logical = path.relative_to(stage).as_posix()
             systems = [owner]
             if path.suffix == ".html":
-                if logical in {"index.html", "symbols.html"} or (
+                if (
                     logical.startswith("proofs/") and path.stem in layout.aliases
                 ) or (logical.startswith("symbols/") and SYMBOLS.get(path.name) == "InBoth"):
                     continue

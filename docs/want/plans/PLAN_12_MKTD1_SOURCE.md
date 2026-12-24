@@ -54,6 +54,11 @@ The `.mktd1` text of a library file is not longer than the SML file it replaces.
 report lists both sizes per file; a file over budget is a sign of unfolding: stop and redesign
 (feedback of 2026-12-20), never compress or split.
 
+## Open question
+
+- Whether the library needs an escape for entries that are genuinely programs, or whether the proof
+  steps and `rule` suffice. Answered with the first file that cannot be translated.
+
 ## Steps
 
 1. The reader and checker for `theory`, `use`, `section`, `abbrevFm`, `abbrevTerm` and `lemma` with

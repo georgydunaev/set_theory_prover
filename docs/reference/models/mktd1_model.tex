@@ -172,7 +172,7 @@ $\q{r}$ is not object-level code (the latter has three $\Holds$ nodes syntactica
 a tree with six). By contrast, $\mathsf{let}\ x=\q{\emptyset}\ \mathsf{in}\ \mathsf{eval}(x)\in\mathcal L_R$.
 
 \paragraph{Lexicographic valuation $V(e,\rho)$.}
-Expand acyclic defined symbols first. Recall from \sitelink{syntaxes/mktd1_syntax.pdf}{\emph{Syntax
+Expand acyclic defined symbols first, outside quotations (a tree is expanded when it is evaluated). Recall from \sitelink{syntaxes/mktd1_syntax.pdf}{\emph{Syntax
 of MKTD1}} that $m(e)$ counts occurrences of the nine reflective nodes ($\Holds$, $\mathsf{eval}$,
 $\aq{\cdot}$, $\mathsf{FFI}$, $\mathsf{IFV}$, $\mathsf{CtxIFV}$, $\mathsf{FV}$, $\mathsf{CtxFV}$,
 $\mathsf{Enc}$), including those inside quotations, and $|e|$ counts total AST nodes. For every
@@ -214,14 +214,10 @@ leaving $\Fm_0$ formulas unchanged. Under R-assignments:
       quotation.
 \item \indexentry{def_class_conditional} holds because for R-assigned object-level parameters its
       quoted instances are derived in $\T$ by $\proofctor{IfDef}$.
-\item The Enc equations \indexentry{axm_enc_neg} and its siblings (one for each of
-      $\bot,\top,\neg,\to,\wedge,\vee,\leftrightarrow,\in$; \#8262) hold when $\mathsf{Enc}$
-      is interpreted by the coding function $\mathrm{cod}$ of object-level trees into $V_\omega$
-      defined by the same equations: a tree is sent to the Kuratowski pair of its numeral tag and
-      the codes of its parts. The tags are pairwise distinct, so $\mathrm{cod}$ is well defined
-      by recursion on trees and injective. Under R the letters denote object-level trees, so each
-      equation is an instance of the defining recursion. The axioms are statements of $\F$:
-      $\mathsf{Enc}$ is reflective and never occurs in a statement of $\T$.
+\item The Enc equations \indexentry{axm_enc_neg}, \indexentry{axm_enc_forall} and their siblings (rule
+      $\proofctor{EncAx}$, \#8262) hold when $\mathsf{Enc}$ is interpreted by the coding function
+      $\mathrm{cod}$ defined below. They are statements of $\F$: $\mathsf{Enc}$ is reflective and never
+      occurs in a statement of $\T$.
 \item \indexentry{thm_loeb} and \indexentry{thm_second_incompleteness} (stated in $\F$) evaluate to
       $1$: if $\T\vdash\Holds(\T,\varphi)\to\varphi$ for $\varphi\in\Fm_0$, applying~(ii) yields
       $\T\vdash\top\to\varphi$, hence $\T\vdash\varphi$; if $\T\vdash\neg\Holds(\T,\bot)$,
@@ -229,6 +225,99 @@ leaving $\Fm_0$ formulas unchanged. Under R-assignments:
       of $\F$ they would fail by~(i), because $\T$ postulates no derivability conditions for
       $\Holds(\T,\cdot)$.)
 \end{itemize}
+
+\paragraph{The coding function $\mathrm{cod}$.}
+Write $\langle a,b\rangle$ for the Kuratowski pair and $k$ for the $k$-th von Neumann numeral. The code
+$\mathrm{nm}(s)$ of a name $s$ is the list of its bits, eight for each character, highest first:
+$\langle b_1,\langle b_2,\dots\langle b_{8n},\emptyset\rangle\dots\rangle\rangle$ with $b_i\in\{0,1\}$. For
+object-level trees $e$, $\mathrm{cod}(e)\in V_\omega$ is defined by recursion on $e$ as
+$\langle k,a\rangle$, where the tag $k$ belongs to the former and the sort of $e$ and $a$ is:
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+tag & former & arguments $a$\\
+$0$, $1$ & $\bot$, $\top$ & $\emptyset$\\
+$2$ & $\neg\varphi$ & $\mathrm{cod}(\varphi)$\\
+$3$--$7$ & $\varphi\to\psi$, $\varphi\wedge\psi$, $\varphi\vee\psi$, $\varphi\leftrightarrow\psi$, $A\in B$ &
+  the pair of the two codes\\
+$8$, $9$ & a class variable $x$, a formula variable $x$ & $\mathrm{nm}(x)$\\
+$10$--$14$ & $\forall x.\varphi$, $\exists x.\varphi$, $\{x\mid\varphi\}$, $\varepsilon x.\varphi$,
+  $\epsilon x.\varphi$ & $\langle\mathrm{cod}(x),\mathrm{cod}(\varphi)\rangle$\\
+$15$, $16$ & an operator, a predicate $s(t_1,\dots,t_n)$ &
+  $\langle\mathrm{nm}(s),\langle\mathrm{cod}(t_1),\dots\langle\mathrm{cod}(t_n),\emptyset\rangle\dots\rangle\rangle$\\
+$17$, $18$ & a defined class or formula binder $s\,x.\varphi$ &
+  $\langle\mathrm{nm}(s),\langle\mathrm{cod}(x),\mathrm{cod}(\varphi)\rangle\rangle$\\
+$19$, $20$ & a conditional between classes, between formulas & $\langle\mathrm{cod}(\varphi),\langle\mathrm{cod}(e_1),\mathrm{cod}(e_2)\rangle\rangle$\\
+$21$, $22$ & $e\llparenthesis o/x\rrparenthesis$, for $e$ a class term, a formula &
+  $\langle\mathrm{cod}(x),\langle\mathrm{cod}(o),\mathrm{cod}(e)\rangle\rangle$\\
+$23$, $24$ & $\mathsf{let}\ x=o\ \mathsf{in}\ e$, for $e$ a class term, a formula &
+  $\langle\mathrm{cod}(x),\langle\mathrm{cod}(o),\mathrm{cod}(e)\rangle\rangle$
+\end{tabular}
+\end{center}
+In the rows $10$ to $14$ the bound variable has type $\Class$, and in the rows $15$ to $18$ the symbol $s$ has a
+definition. The other trees of $\Fm_0$ and $\Class_0$, namely quantifiers over another type and symbols
+without a definition (or with another number of arguments, another sort of argument or another style flag than their
+definition), and trees with a variable name that is not literal, get codes $\langle 25,m\rangle$, where $m$ is the numeral of the tree in a fixed enumeration of these countably many trees. No
+axiom speaks about them.
+
+\begin{lemma}[Unique reading]\label{lem:cod}
+$\mathrm{cod}$ is well defined and injective on object-level trees, and its values lie in $V_\omega$.
+\end{lemma}
+\begin{proof}
+Each tree has one former, and $V_\omega$ contains the numerals and is closed under pairs. For injectivity use
+induction on $e$. The Kuratowski pair determines its components, so $\mathrm{cod}(e)$ determines the tag
+and $a$. The numerals are pairwise distinct, so the tag determines the former and the sort. A pair is
+not $\emptyset$, so a list ending in $\emptyset$ determines its length and its members; hence
+$\mathrm{nm}(s)$ determines $s$, and the list of arguments determines their codes. For a defined symbol, the name
+determines the number and sorts of the arguments and the style flag, because one symbol has at most one definition of each kind
+(\code{validate\_pred\_lhs\_head}, \code{validate\_class\_lhs\_head}). The codes of the parts determine the parts by the
+induction hypothesis; class terms and formulas have different tags, so in $e\llparenthesis o/x\rrparenthesis$ and
+$\mathsf{let}$ the code of $o$ also determines the sort of $o$.
+\end{proof}
+
+\emph{The equations are true.} Defined symbols are expanded only where an expression is evaluated: the tree
+denoted by a quotation, and the tree assigned to a syntax variable, keep their symbols, and $\mathrm{cod}$ reads
+them as they stand. Let $\rho$ be an R-assignment. In
+$\mathsf{Enc}(\q{\forall x.\aq{\alpha}})=\langle 10,\langle\mathsf{Enc}(\q{x}),\mathsf{Enc}(\alpha)\rangle\rangle$ the
+quotation denotes the tree $\forall x.\rho(\alpha)$. The splice captures the free $x$ of $\rho(\alpha)$ on purpose:
+the code of $\forall x.t$ is built from the code of $t$, whether $x$ is free in $t$ or not. So the equation is
+the row of $\mathrm{cod}$ at $t=\rho(\alpha)$, for every $t\in\Fm_0$. The name $x$ must differ from the letter
+$\alpha$, since a binder of that name would stand around $\aq{\alpha}$; the kernel refuses it. The other rows are the same.
+
+\emph{No rule contradicts them.} $\mathrm{cod}$ distinguishes trees that the calculus proves equivalent, so no rule may
+exchange such trees inside a quotation.
+\begin{enumerate}[nosep]
+\item \emph{Renaming.} $\q{\forall x.\varphi}$ and $\q{\forall y.\varphi[y/x]}$ have different codes. The kernel compares formulas and
+      contexts structurally and has no rule that renames a bound variable. The names of a definition or of an axiom are
+      chosen when it is stated, and no such body contains $\mathsf{Enc}$ (\code{rename\_class}, \code{rename\_truth} refuse it).
+\item \emph{Rewriting.} From $A=B$ or from a definition, $\mathsf{Enc}(\q{\dots A\dots})=\mathsf{Enc}(\q{\dots B\dots})$ is false in general.
+      Equal classes are exchanged only through a formula of $\Fm_0$ ($\proofctor{EqElemAx}$ with comprehension,
+      $\proofctor{SigmaAx}$), and $\mathsf{Enc}$ occurs in none.
+\item \emph{Substitution.} A name in the quoted tree is no variable of the statement: $\mathsf{Enc}(\q{x})$ is a code of the name $x$, and its
+      value does not depend on $\rho(x)$. So no substitution may replace it. In \code{04\_subst.ML} (\code{coded\_simSubst}, \#8526)
+      a substitution of $o$ for $v$ enters the argument of $\mathsf{Enc}$ only when each occurrence of $v$ in it is a code variable $\aq{v}$ and $o$ is a
+      code. It is refused when $v$ is also a name of the tree, or when the argument is neither a code variable nor the quotation of an object-level tree
+      with literal names and binders of type $\Class$. If $v$ does not occur, the argument is unchanged. The freeness test reports
+      the code variables of the tree, and its names too, which only refuses more.
+\end{enumerate}
+
+\begin{lemma}[Instances of the coding function]\label{lem:enc-instance}
+Let $e$ be a tree of $\Fmp$ or $\Classp$, $v$ a code variable, and $o$ a code variable or a code $\q{f}$, $f\in\Fmp$, or $\q{t}$, $t\in\Class_0$. If the
+kernel gives $\mathsf{Enc}(\q{e})[o/v]=\mathsf{Enc}(\q{e'})$, then for every R-assignment $\rho$ both sides have the value
+$\mathrm{cod}(e_\rho)$, where $e_\rho$ is $e$ with $\aq{v}$ replaced by the value of $o$ at $\rho$ and each other $\aq{w}$ by $\rho(w)$. In particular each instance
+of an Enc equation that $\proofctor{ForaL}$ gives is a row of the table of $\mathrm{cod}$.
+\end{lemma}
+\begin{proof}
+$e'$ is $e$ with $f$, $t$ or the new variable in the place of each $\aq{v}$; its object variables are captured by the
+binders of $e$. The tree denoted by $\q{e'}$ at $\rho$ is $e'$ with each $\aq{w}$ replaced by $\rho(w)$, again with capture. The kernel refuses the splice
+when a binder around $\aq{v}$, in $e$ or around $\mathsf{Enc}$, has the name of a code variable of $o$, so each code variable of $o$ denotes its outer value.
+Hence the two replacements compose to one: the denoted tree is $e_\rho$, and it is object-level by
+Lemma~\ref{lem:splice}. The left side read with $\rho(v)$ equal to the value of $o$ denotes the same tree. Here it does not matter whether a name in the spliced tree is also
+the name of a binder in $e$, because $\mathrm{cod}$ is defined by recursion on the tree and never compares names. An Enc equation holds at
+each R-assignment, in particular at $\rho$ with the value of $o$ for $v$.
+\end{proof}
+
+A class term with $\mathsf{Enc}$ is reflective, so the instance guard lets it replace a class variable only in a body outside $\Fmp$; this is
+the case $A\notin\Fmp$ in the proof of Lemma~\ref{lem:instances}.
 
 \paragraph{Scope of kernel guards versus $\mathcal L_R$.}
 In \sourcefile{program/mktd1/kernel/07_theorems.ML}{07\_theorems.ML}, \code{quant\_inst\_guard}

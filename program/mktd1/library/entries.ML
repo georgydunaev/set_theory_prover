@@ -1427,6 +1427,146 @@ fun inaccessible_def_entry () : Entry =
 };
 
 
+fun name_closed_def_entry () : Entry =
+{
+  field_title       = "Class closed under lengthening names by a character",
+  field_yty         = YDef,
+  field_data        = DFm (name_closed_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_name_closed, PKernelDef_prf): NameClosed(N) holds iff the empty set is in N and, for n in N and eight bits b1, ..., b8 in 2, the nested Kuratowski pair (b1, (b2, ... (b8, n))) is in N. Used in def_name_codes.",
+  field_cmd         = Unit_id
+};
+
+
+fun name_codes_def_entry () : Entry =
+{
+  field_title       = "Class of the codes of names",
+  field_yty         = YDef,
+  field_data        = DFm (name_codes_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_name_codes, PKernelDef_prf): NameCodes is the least class N with NameClosed(N): the lists of bits, 8 for each character, as nested Kuratowski pairs ending in the empty set. These are the codes of names in the kernel rule EncAx.",
+  field_cmd         = Unit_id
+};
+
+
+fun variable_codes_def_entry () : Entry =
+{
+  field_title       = "Class of the codes of variables",
+  field_yty         = YDef,
+  field_data        = DFm (variable_codes_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_variable_codes, PKernelDef_prf): VariableCodes is the class of the Kuratowski pairs (8, n) with n in NameCodes. The tag 8 is the tag of class variables in the kernel rule EncAx.",
+  field_cmd         = Unit_id
+};
+
+
+fun syntax_closed_def_entry () : Entry =
+{
+  field_title       = "Classes closed under the formation steps of codes",
+  field_yty         = YDef,
+  field_data        = DFm (syntax_closed_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_syntax_closed, PKernelDef_prf): SyntaxClosed(T, F, L) holds iff T, F and L are closed under the formation steps of class terms, of formulas and of lists of class terms, on codes. The steps and tags are those of the kernel rule EncAx; let and explicit substitution take a class or a formula as value. A symbol step takes any name and any list of terms: which symbols have a definition is no condition here. Used in def_term_codes, def_formula_codes and def_argument_codes.",
+  field_cmd         = Unit_id
+};
+
+
+fun term_codes_def_entry () : Entry =
+{
+  field_title       = "Class of the codes of class terms",
+  field_yty         = YDef,
+  field_data        = DFm (term_codes_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_term_codes, PKernelDef_prf): TermCodes is the class of the sets that are in T for all T, F, L with SyntaxClosed(T, F, L). It is defined together with FormulaCodes and ArgumentCodes; the induction principle is thm_syntax_code_induction.",
+  field_cmd         = Unit_id
+};
+
+
+fun formula_codes_def_entry () : Entry =
+{
+  field_title       = "Class of the codes of formulas",
+  field_yty         = YDef,
+  field_data        = DFm (formula_codes_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_formula_codes, PKernelDef_prf): FormulaCodes is the class of the sets that are in F for all T, F, L with SyntaxClosed(T, F, L). It is defined together with TermCodes and ArgumentCodes; the induction principle is thm_syntax_code_induction.",
+  field_cmd         = Unit_id
+};
+
+
+fun argument_codes_def_entry () : Entry =
+{
+  field_title       = "Class of the codes of lists of class terms",
+  field_yty         = YDef,
+  field_data        = DFm (argument_codes_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_argument_codes, PKernelDef_prf): ArgumentCodes is the class of the sets that are in L for all T, F, L with SyntaxClosed(T, F, L): the lists of codes of class terms, as nested Kuratowski pairs ending in the empty set. They are the argument lists of defined symbols.",
+  field_cmd         = Unit_id
+};
+
+
+fun not_free_closed_def_entry () : Entry =
+{
+  field_title       = "Classes closed under the rules for a name that is not free",
+  field_yty         = YDef,
+  field_data        = DFm (not_free_closed_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_not_free_closed, PKernelDef_prf): NotFreeClosed(x, R) holds iff the class R is closed under the rules for codes in which the name with code x is not free: one rule for each formation step of codes. The code of a variable needs another name; under a binder of x nothing is required of the part in its scope. Used in def_not_free_codes.",
+  field_cmd         = Unit_id
+};
+
+
+fun not_free_codes_def_entry () : Entry =
+{
+  field_title       = "Class of the codes in which a name is not free",
+  field_yty         = YDef,
+  field_data        = DFm (not_free_codes_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_not_free_codes, PKernelDef_prf): NotFreeCodes(x) is the least class R with NotFreeClosed(x, R): the codes of terms, formulas and lists of terms in which the name with code x is not free. Being not free is defined, so the rules need no negation except the inequality of names.",
+  field_cmd         = Unit_id
+};
+
+
+fun substitution_closed_def_entry () : Entry =
+{
+  field_title       = "Classes closed under the rules for substitution in codes",
+  field_yty         = YDef,
+  field_data        = DFm (substitution_closed_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_substitution_closed, PKernelDef_prf): SubstitutionClosed(x, s, R) holds iff the class R contains, for each formation step of codes, the pair of a code and the result of putting the code s for the name x in it. Under a binder of x nothing changes; under a binder of another name y, x is not free in the body or y is not free in s, so nothing is captured. Used in def_substitution_pairs.",
+  field_cmd         = Unit_id
+};
+
+
+fun substitution_pairs_def_entry () : Entry =
+{
+  field_title       = "Class of the substitution pairs of codes",
+  field_yty         = YDef,
+  field_data        = DFm (substitution_pairs_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_substitution_pairs, PKernelDef_prf): SubstitutionPairs(x, s) is the least class R with SubstitutionClosed(x, s, R): the Kuratowski pairs (c, d) where the code d is the result of putting the code s for the name x in the code c without capture. As in the kernel, a substitution that would capture has no result; nothing is renamed.",
+  field_cmd         = Unit_id
+};
+
+
+fun context_closed_def_entry () : Entry =
+{
+  field_title       = "Classes closed under adding a formula code to a list",
+  field_yty         = YDef,
+  field_data        = DFm (context_closed_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_context_closed, PKernelDef_prf): ContextClosed(R) holds iff the empty set is in R and, for the code p of a formula and q in R, the Kuratowski pair (p, q) is in R. Used in def_context_codes.",
+  field_cmd         = Unit_id
+};
+
+
+fun context_codes_def_entry () : Entry =
+{
+  field_title       = "Class of the codes of contexts",
+  field_yty         = YDef,
+  field_data        = DFm (context_codes_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_context_codes, PKernelDef_prf): ContextCodes is the least class R with ContextClosed(R): the lists of codes of formulas, as nested Kuratowski pairs ending in the empty set. They code the contexts of sequents.",
+  field_cmd         = Unit_id
+};
+
+
+fun sequent_codes_def_entry () : Entry =
+{
+  field_title       = "Class of the codes of sequents",
+  field_yty         = YDef,
+  field_data        = DFm (sequent_codes_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_sequent_codes, PKernelDef_prf): SequentCodes is the class of the Kuratowski pairs (p, q) with p in ContextCodes and q in FormulaCodes: the sequent with context p and conclusion q. The theory is not part of the code, because the derivability predicate of PLAN 10 is about one theory.",
+  field_cmd         = Unit_id
+};
+
+
 fun recursion_law_def_entry () : Entry =
 {
   field_title       = "Recursion law of a class function on a class of ordinals",
@@ -1871,14 +2011,15 @@ fun class_epsilon_axm_entry () : Entry =
   field_cmd         = Unit_id
 };
 
-(* [WHY] PLAN 10 step 1 (#8262): the code of each former of Fm_0 and Class_0 (axm_enc_<former>).
+(* [WHY] PLAN 10 step 1 (#8262): the code of each former of Fm_0 and Class_0 (axm_enc_<former>), at one
+   variable x and one symbol where the rule has such an argument.
    Statements of F: Enc is reflective (06_definitions.ML, EncAx_Stmt_Expression). *)
-fun enc_axm_entry (former : string, word : string) () : Entry =
+fun enc_axm_entry (former : string, name : string, vars : Variable list, word : string) () : Entry =
 {
   field_title       = ("Code of " ^ word),
   field_yty         = YAxm,
-  field_data        = DFm (thm_to_entry_fm (Thm.EncAx former)),
-  field_opt_comment = SOME ("Kernel rule EncAx (PEncAx_prf \"" ^ former ^ "\"): Enc sends the quotation of a " ^ word ^ " to a Kuratowski pair of sets, its tag (a numeral) and the codes of its parts. A statement of F only, true in the structure of the model article, where Enc is the coding of object-level trees into V_omega. Step 1 of plan 10 (Loeb and Goedel II by arithmetisation)."),
+  field_data        = DFm (thm_to_entry_fm (Thm.EncAx former name vars)),
+  field_opt_comment = SOME ("Kernel rule EncAx (PEncAx_prf, former " ^ former ^ (if name = "" then "" else ", " ^ name) ^ "): Enc sends the quotation of " ^ word ^ " to a Kuratowski pair of sets, its tag (a numeral) and the codes of its parts; a name is coded by the list of its bits, 8 for each character." ^ (if null vars then "" else " There is one axiom for each name of the variable.") ^ " A statement of F only, true in the structure of the model article, where Enc is the coding of object-level trees into V_omega. Step 1 of plan 10 (Loeb and Goedel II by arithmetisation)."),
   field_cmd         = Unit_id
 };
 
@@ -2453,6 +2594,25 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_class_universe_regular", checked_class_law "The cardinality of a universe is regular" thm_class_universe_regular),
   ("thm_inaccessible_above_ordinal", checked_class_law "Every ordinal lies below the cardinality of a universe" thm_inaccessible_above_ordinal),
   ("thm_inaccessible_stage_is_class_universe", checked_class_law "The stage at a strongly inaccessible cardinal is a universe" thm_inaccessible_stage_is_class_universe),
+  ("thm_omega_sub_hf", checked_class_law "Every numeral is hereditarily finite" thm_omega_sub_hf),
+  ("thm_hf_empty_member", checked_class_law "The empty set is hereditarily finite" thm_hf_empty_member),
+  ("thm_hf_succ_closed", checked_class_law "The hereditarily finite sets are closed under successor" thm_hf_succ_closed),
+  ("thm_hf_kuratowski_pair_closed", checked_class_law "The hereditarily finite sets are closed under Kuratowski pairs" thm_hf_kuratowski_pair_closed),
+  ("thm_name_codes_closed", checked_class_law "The codes of names are closed under adding a character" thm_name_codes_closed),
+  ("thm_name_codes_induction", checked_class_law "Induction on codes of names" thm_name_codes_induction),
+  ("thm_syntax_codes_closed", checked_class_law "Formation steps on codes of terms and formulas" thm_syntax_codes_closed),
+  ("thm_syntax_code_induction", checked_class_law "Induction on codes of terms and formulas" thm_syntax_code_induction),
+  ("thm_syntax_codes_in_hf", checked_class_law "The codes of terms and formulas are hereditarily finite" thm_syntax_codes_in_hf),
+  ("thm_not_free_codes_closed", checked_class_law "Rules for a name that is not free in a code" thm_not_free_codes_closed),
+  ("thm_not_free_codes_induction", checked_class_law "Induction on codes in which a name is not free" thm_not_free_codes_induction),
+  ("thm_not_free_codes_are_codes", checked_class_law "A code in which a name is not free is a code" thm_not_free_codes_are_codes),
+  ("thm_substitution_pairs_closed", checked_class_law "Rules for substitution in codes" thm_substitution_pairs_closed),
+  ("thm_substitution_pairs_induction", checked_class_law "Induction on substitutions in codes" thm_substitution_pairs_induction),
+  ("thm_substitution_pairs_same_sort", checked_class_law "Substitution in codes keeps the sort" thm_substitution_pairs_same_sort),
+  ("thm_substitution_not_free", checked_class_law "Substitution for a name that is not free changes nothing" thm_substitution_not_free),
+  ("thm_context_codes_closed", checked_class_law "The codes of contexts are closed under adding a formula" thm_context_codes_closed),
+  ("thm_context_codes_induction", checked_class_law "Induction on codes of contexts" thm_context_codes_induction),
+  ("thm_sequent_codes_in_hf", checked_class_law "The codes of sequents are hereditarily finite" thm_sequent_codes_in_hf),
   ("thm_class_universe_cardinality_inaccessible", checked_class_law "The cardinality of a universe that is a set is strongly inaccessible" thm_class_universe_cardinality_inaccessible),
   ("def_ordinal_iteration_step", named_definition "One step of an iteration along the ordinals" def_ordinal_iteration_step_cert),
   ("def_ordinal_iteration_solution", named_definition "F solves the iteration of S from a on all ordinals" def_ordinal_iteration_solution_cert),
@@ -2532,14 +2692,33 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("rul_omnis",                     omnis_rul_entry),
   ("axm_global_choice",              global_choice_axm_entry),
   ("axm_class_epsilon",              class_epsilon_axm_entry),
-  ("axm_enc_bot", enc_axm_entry ("bot", "falsity")),
-  ("axm_enc_top", enc_axm_entry ("top", "truth")),
-  ("axm_enc_neg", enc_axm_entry ("neg", "negation")),
-  ("axm_enc_impl", enc_axm_entry ("impl", "implication")),
-  ("axm_enc_and", enc_axm_entry ("and", "conjunction")),
-  ("axm_enc_or", enc_axm_entry ("or", "disjunction")),
-  ("axm_enc_iff", enc_axm_entry ("iff", "equivalence")),
-  ("axm_enc_in", enc_axm_entry ("in", "membership")),
+  ("axm_enc_bot", enc_axm_entry ("bot", "", [], "falsity")),
+  ("axm_enc_top", enc_axm_entry ("top", "", [], "truth")),
+  ("axm_enc_neg", enc_axm_entry ("neg", "", [], "a negation")),
+  ("axm_enc_impl", enc_axm_entry ("impl", "", [], "an implication")),
+  ("axm_enc_and", enc_axm_entry ("and", "", [], "a conjunction")),
+  ("axm_enc_or", enc_axm_entry ("or", "", [], "a disjunction")),
+  ("axm_enc_iff", enc_axm_entry ("iff", "", [], "an equivalence")),
+  ("axm_enc_in", enc_axm_entry ("in", "", [], "a membership formula")),
+  ("axm_enc_variable", enc_axm_entry ("variable", "", [GlobVar.vx], "a class variable")),
+  ("axm_enc_formula_variable", enc_axm_entry ("formula_variable", "", [GlobVar.vx], "a formula variable")),
+  ("axm_enc_forall", enc_axm_entry ("forall", "", [GlobVar.vx], "a universal quantification")),
+  ("axm_enc_exists", enc_axm_entry ("exists", "", [GlobVar.vx], "an existential quantification")),
+  ("axm_enc_comprehension", enc_axm_entry ("comprehension", "", [GlobVar.vx], "a class comprehension")),
+  ("axm_enc_set_epsilon", enc_axm_entry ("set_epsilon", "", [GlobVar.vx], "a choice term among sets")),
+  ("axm_enc_class_epsilon", enc_axm_entry ("class_epsilon", "", [GlobVar.vx], "a choice term among classes")),
+  ("axm_enc_operator", enc_axm_entry ("operator", "def_power_class", [], "a defined class operator")),
+  ("axm_enc_predicate", enc_axm_entry ("predicate", "def_subclass", [], "a defined predicate")),
+  ("axm_enc_class_binder", enc_axm_entry ("class_binder", "def_description", [GlobVar.vx], "a defined class binder")),
+  ("axm_enc_formula_binder", enc_axm_entry ("formula_binder", "def_exists_unique", [GlobVar.vx], "a defined formula binder")),
+  ("axm_enc_class_conditional", enc_axm_entry ("class_conditional", "", [], "a conditional between classes")),
+  ("axm_enc_formula_conditional", enc_axm_entry ("formula_conditional", "", [], "a conditional between formulas")),
+  ("axm_enc_class_substitution", enc_axm_entry ("class_substitution", "class", [GlobVar.vx], "an explicit substitution in a class term")),
+  ("axm_enc_formula_substitution", enc_axm_entry ("formula_substitution", "class", [GlobVar.vx], "an explicit substitution in a formula")),
+  ("axm_enc_class_let", enc_axm_entry ("class_let", "class", [GlobVar.vx], "a let-binding in a class term")),
+  ("axm_enc_formula_let", enc_axm_entry ("formula_let", "class", [GlobVar.vx], "a let-binding in a formula")),
+  ("thm_code_of_no_self_member", checked_class_law "The code of a formula with a binder, written out" thm_code_of_no_self_member),
+  ("thm_code_of_no_self_member_is_formula_code", checked_class_law "The code of a formula with a binder is a member of FormulaCodes" thm_code_of_no_self_member_is_formula_code),
   ("thm_class_comprehension_at_class", checked_class_law "Class comprehension at an arbitrary class" thm_class_comprehension_at_class),
   ("thm_exists_via_epsilon", checked_class_law "Existential quantifier over sets through epsilon" thm_exists_via_epsilon),
   ("thm_forall_via_epsilon", checked_class_law "Universal quantifier over sets through epsilon" thm_forall_via_epsilon),
@@ -2562,6 +2741,20 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("def_w_algebra_hom",              w_algebra_hom_def_entry),
   ("def_aleph_sequence",             aleph_sequence_def_entry),
   ("def_inaccessible",               inaccessible_def_entry),
+  ("def_name_closed", name_closed_def_entry),
+  ("def_name_codes", name_codes_def_entry),
+  ("def_variable_codes", variable_codes_def_entry),
+  ("def_syntax_closed", syntax_closed_def_entry),
+  ("def_term_codes", term_codes_def_entry),
+  ("def_formula_codes", formula_codes_def_entry),
+  ("def_argument_codes", argument_codes_def_entry),
+  ("def_not_free_closed", not_free_closed_def_entry),
+  ("def_not_free_codes", not_free_codes_def_entry),
+  ("def_substitution_closed", substitution_closed_def_entry),
+  ("def_substitution_pairs", substitution_pairs_def_entry),
+  ("def_context_closed", context_closed_def_entry),
+  ("def_context_codes", context_codes_def_entry),
+  ("def_sequent_codes", sequent_codes_def_entry),
   ("def_maps_into",                  maps_into_def_entry),
   ("def_total_on",                   total_on_def_entry),
   ("def_single_valued",              single_valued_def_entry),

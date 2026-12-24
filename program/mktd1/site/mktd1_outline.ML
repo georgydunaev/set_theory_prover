@@ -109,11 +109,9 @@ fun outline_html_rows (rows) : string =
       (if proved then outline_proof_line "         " ("proofs/" ^ derivation_page name) else "")
     end) rows);
 
-fun theorem_page (number, title, name, row) =
-  let val heading = "Theorem " ^ number ^ " &mdash; " ^ title
-      val header = make_html_header (heading, htCode name ^ " &middot; " ^
-        htAA [htAttr "href" ("../" ^ outline_mktd1_stem ^ ".html")] (nameMKTD1 ^ " outline"), "../", false)
-  in header ^ render_sections [("theorem", "Theorem details", "", [row])] ^ html_footer_sub end;
+fun theorem_page (number, title, row) =
+  page_start ("Theorem " ^ number ^ " &mdash; " ^ title, "../") ^
+  render_sections [("theorem", "Theorem details", "", [row])] ^ html_footer_sub;
 
 (* The first section of the outline: the kernel's rules, in the groups of docs/reference/proof_constructors.tsv.
    [WHY] The pages of the constructors show the same texts, and tools/render_proof_constructors.py refuses the
@@ -324,7 +322,7 @@ fun write_outline () : int =
       in htOl (String.concat (List.rev (!lines))) end
     fun write_alias_page (nm, note) =
       let
-        val header = make_html_header ("Proof alias " ^ nm, htAA [htAttr "href" "aliases.html"] "All proof aliases", "../", false)
+        val header = page_start ("Proof alias " ^ nm, "../")
         val example = case List.find (fn (r, _) => r = nm) (!alias_examples) of
             NONE => htP "Not used on any derivation page."
           | SOME (_, {step, premises, body, ...}) =>
@@ -456,8 +454,7 @@ fun write_outline () : int =
         val root = visit (Thm.prf th)
         val _ = if #statement root = Thm.Stmt_Expression th then ()
                 else raise Fail ("Derivation conclusion differs from " ^ name)
-        val back = htAA [htAttr "href" (name ^ ".html")] (html_escape name)
-        val header = make_html_header ("Kernel derivation", back, "../", false)
+        val header = page_start ("Derivation of " ^ html_escape name, "../")
         val assumptions = Thm.unchecked_assumptions (Thm.prf th)
         val evidence = if null assumptions then "" else
           htP (htStrong "Assumes unchecked postulates" ^ " &mdash; " ^
@@ -489,7 +486,7 @@ fun write_outline () : int =
         val initial = Thm.Ident Fau (EAnti (EVar GlobVar.valpha))
         val added = Ctx_EQuote (XCtx_of_formulas [EAnti (EVar GlobVar.vbeta)])
         val extended = Thm.InCtx added initial
-        val header = make_html_header (#title in_context_rule, htCode (#constructor in_context_rule), "../", false)
+        val header = page_start (#title in_context_rule, "../")
         val body = htP (#description in_context_rule) ^
           htH2 "Inference rule" ^ htPre "T, &Gamma; &#8866; A\n&mdash;&mdash;&mdash;&mdash;&mdash;&mdash;&mdash;&mdash;&mdash;&mdash;&mdash;&mdash;\nT, &Gamma; ++ &Delta; &#8866; A" ^
           htP "Here ++ concatenates the two lists of assumptions." ^
@@ -504,8 +501,7 @@ fun write_outline () : int =
             then () else OS.FileSys.mkDir (generated_out_dir ^ "/theorems")
     fun write_lemma (name, th) =
       let
-        val back = htAA [htAttr "href" ("../" ^ outline_mktd1_stem ^ ".html")] (nameMKTD1 ^ " outline")
-        val header = make_html_header (html_escape name, "Checked library lemma &middot; " ^ back, "../", false)
+        val header = page_start (html_escape name, "../")
         val statement = with_show_types false (fn () => Stmt.Expression.dStr dStr_init (Thm.Stmt_Expression th))
         val key = name ^ "-statement"
         val marked = capture_occurrences (fn () => (with_show_types false (fn () =>
@@ -522,14 +518,12 @@ fun write_outline () : int =
         fun field label value = htTr (htThA [htAttr "class" "field-name"] label ^
                                       htTdA [htAttr "class" "field-value"] value)
         fun formula label view cls =
-          let val text = render_occurrences view ("../" ^ entries_page) statement_key false statement
-              val display = case view of LatexView => "\\(" ^ text ^ "\\)" | _ => text
-          in field label (htDivA [htAttr "class" cls] display) end
+          field label (htDivA [htAttr "class" cls]
+            (render_occurrences view ("../" ^ entries_page) statement_key false statement))
         val reading = if name = "lem_omega_pigeonhole" then
           field "In plain words" "For every natural number n, there is no injection from omega into n." else ""
         val fields = field "Classification" "Library lemma" ^ reading ^
           formula "Formula (Unicode)" UnicodeView "formula-unicode" ^
-          formula "Formula (LaTeX)" LatexView "formula-latex" ^
           formula "Formula (ASCII)" AsciiView "formula-ansii" ^
           field "Proof Term" (htAA [htAttr "href" ("../" ^ entry_proof_page name)] "Outline of the proof tree") ^
           field "Derivation" (htAA [htAttr "href" ("../proofs/" ^ derivation_page name)] "Every kernel inference step") ^
@@ -537,7 +531,7 @@ fun write_outline () : int =
         val row = htTrA [htAttr "class" "external-row"] (htTdA [htAttr "class" "external-entity"]
           (htTableA [htAttr "class" "internal-entity-table"] (htTbody fields)))
       in
-        write_both (lemma_statement_page name) (theorem_page (number, html_escape name, name, row));
+        write_both (lemma_statement_page name) (theorem_page (number, html_escape name, row));
         write_both (entry_proof_page name) (header ^ body ^ html_footer_sub)
       end
     (* [WHY] The outline is a tree of collapsible sections
@@ -588,7 +582,7 @@ fun write_outline () : int =
           case List.find (fn p => #1 p = slug) personal_symbol_pages of
               SOME p => SOME (declaration_shown "Sort"
                                 (if List.exists (fn r => r = RoleSortFamily) roles
-                                 then "Sort " ^ schemaWord else "Sort") (#2 p, slug, "", "", #4 p))
+                                 then "Sort " ^ schemaWord else "Sort") (#2 p, slug, "", "", #3 p))
             | NONE => NONE
         else NONE) symbol_roles
     (* the metalevel signatures are those of the kernel constructors (TpIn, CpKappa:
@@ -644,7 +638,7 @@ fun write_outline () : int =
         else if one_of ["implicit-substitution"] then NfMixfix "_[_/_]"
         else if one_of ["explicit-substitution"] then NfMixfix ("_" ^ g_z_notation_left_image_bracket ^ "_/_" ^ g_z_notation_right_image_bracket)
         else raise Fail ("outline: state the form of the notation " ^ slug ^ " (form_of_page): " ^ glyph)) end
-    fun syntax (slug, glyph, _, gloss, _, signatureText, _, _, _, _) =
+    fun syntax (slug, glyph, gloss, _, signatureText, _, _, _, _) =
       let val href = "symbols/" ^ slug
           val name = OS.Path.base slug
           val kind = case slug of

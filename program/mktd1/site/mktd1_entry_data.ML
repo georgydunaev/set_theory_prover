@@ -122,7 +122,7 @@ fun with_show_types (flag: bool) (f: unit -> string) : string =
 fun wrap_binder_colons s = s;
 
 (* If a side condition is trivial (true / \Top / top / T), it is a direct equivalent
-   of an absent side condition, so it may not be displayed across ASCII, Unicode, LaTeX. *)
+   of an absent side condition, so it may not be displayed in ASCII or Unicode. *)
 val doNotDisplayTrivialSideConditions = ref true;
 
 fun is_trivial_side_condition (sc: string) : bool =

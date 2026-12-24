@@ -1,24 +1,10 @@
-(* ========================================================================= *)
-(* set_theory_prover/program/mktd1/site/ast_linked_printer.ML                           *)
-(* Direct AST-to-Linked-(Unicode, LaTeX, ASCII) & Plain-LaTeX Renderer       *)
-(* (Plan 2, GitLab #8077; Monograph Statement Generation, GitLab #8088)      *)
-(*                                                                           *)
-(* [WHY] Walks the typed kernel ASTs (Class.Expression, Truth.Expression,    *)
-(* Stmt.Expression, SideCond, Entry_Data) directly using operator precedence *)
-(* and fixity tables, parameterized by TargetFormat:                         *)
-(*   - FmtUnicodeHtml : Hyperlinked Unicode HTML                             *)
-(*   - FmtLatexLinked : Hyperlinked MathJax LaTeX (\href{...}{...})          *)
-(*   - FmtAnsiiHtml   : Hyperlinked ASCII HTML                               *)
-(*   - FmtLatexPlain  : Pure unlinked LaTeX for foundations (#8088)          *)
-(* ========================================================================= *)
+(**
+  program/mktd1/site/latex_statements.ML
+  The statement of every MKTD1 entry as plain LaTeX, for the book (foundations, \kernelstmt; #8088).
+  The pages of the site show no LaTeX.
+**)
 
-datatype TargetFormat =
-    FmtUnicodeHtml
-  | FmtLatexLinked
-  | FmtAnsiiHtml
-  | FmtLatexPlain;
-
-structure AstLinkedPrinter =
+structure LatexStatements =
 struct
 
   (* Convert a raw dStr/formula string into pure unlinked LaTeX (#8088) *)
@@ -114,9 +100,6 @@ struct
                             in loop next_i bstack sstack in_blue ((escaped_word ^ " ") :: acc) end
                     end
             else
-              case match_non_link_latex s i utf8_non_link_latex of
-                  SOME (plen, ltx) => loop (i + plen) bstack sstack in_blue (ltx :: acc)
-                | NONE =>
                     case match_prefix_list s i utf8_operators of
                         SOME (plen, _, _, _, ltx) =>
                           loop (i + plen) bstack sstack in_blue ((ltx ^ " ") :: acc)
@@ -157,67 +140,6 @@ struct
             "\\dfrac{" ^ prem_ltx ^ "}{" ^ concl_ltx ^ "}"
           end
 
-  (* Emit a single atomic symbol token in the requested TargetFormat *)
-  fun emit_sym (fmt: TargetFormat) (base_href: string) (uni_s: string, ltx_s: string, ans_s: string, href: string, title_s: string) : string =
-    let
-      val full_url = resolve_sym_href base_href href
-    in
-      case fmt of
-          FmtUnicodeHtml =>
-            htAA [htAttr "href" full_url, htAttr "class" "sym-link", htAttr "title" (html_escape title_s)] (html_escape uni_s)
-        | FmtLatexLinked =>
-            "\\href{" ^ full_url ^ "}{" ^ ltx_s ^ "} "
-        | FmtAnsiiHtml =>
-            htAA [htAttr "href" full_url, htAttr "class" "sym-link", htAttr "title" (html_escape title_s)] (html_escape ans_s)
-        | FmtLatexPlain =>
-            ltx_s ^ " "
-    end
-
-  (* Direct AST Renderer over Class.Expression, Truth.Expression, Stmt.Expression, SideCond *)
-  fun render_class_expr (fmt: TargetFormat) (base_href: string) (ce: Class.Expression) : string =
-    let
-      val raw = with_show_types false (fn () => (Class.Expression.dStr dStr_init ce) handle _ => "")
-    in
-      case fmt of
-          FmtUnicodeHtml => format_unicode_html_base base_href raw
-        | FmtLatexLinked => format_latex_linked_base base_href raw
-        | FmtAnsiiHtml   => format_ansii_html_base base_href raw
-        | FmtLatexPlain  => format_latex_plain raw
-    end
-
-  fun render_fm_expr (fmt: TargetFormat) (base_href: string) (fe: Truth.Expression) : string =
-    let
-      val raw = with_show_types false (fn () => (Truth.Expression.dStr dStr_init fe) handle _ => "")
-    in
-      case fmt of
-          FmtUnicodeHtml => format_unicode_html_base base_href raw
-        | FmtLatexLinked => format_latex_linked_base base_href raw
-        | FmtAnsiiHtml   => format_ansii_html_base base_href raw
-        | FmtLatexPlain  => format_latex_plain raw
-    end
-
-  fun render_stmt_expr (fmt: TargetFormat) (base_href: string) (se: Stmt.Expression) : string =
-    let
-      val raw = with_show_types false (fn () => (Stmt.Expression.dStr dStr_init se) handle _ => "")
-    in
-      case fmt of
-          FmtUnicodeHtml => format_unicode_html_base base_href raw
-        | FmtLatexLinked => format_latex_linked_base base_href raw
-        | FmtAnsiiHtml   => format_ansii_html_base base_href raw
-        | FmtLatexPlain  => format_latex_plain raw
-    end
-
-  fun render_entry_data (fmt: TargetFormat) (base_href: string) (title: string, d: Entry_Data) : string =
-    let
-      val (fm_raw, _, _, _) = extract_formula_judgements_side_and_ast (clean_plain_text title, d)
-    in
-      case fmt of
-          FmtUnicodeHtml => format_unicode_html_base base_href fm_raw
-        | FmtLatexLinked => format_latex_linked_base base_href fm_raw
-        | FmtAnsiiHtml   => format_ansii_html_base base_href fm_raw
-        | FmtLatexPlain  => format_latex_plain fm_raw
-    end
-
   (* Emit plain LaTeX statement files <EntryId>.tex (#8088) for the book's \kernelstmt.
      [WHY] Only the book reads them (the site keeps no copy), so they go to
      foundations/generated/latex; with an overridden output directory (heap debugging, tests)
@@ -236,11 +158,12 @@ struct
           val c_status = clean_plain_text status
           val c_proof = clean_plain_text proof_status
           val ltx_stmt = format_latex_plain formula
+          val _ = if ltx_stmt = "" then raise Fail ("no LaTeX statement for " ^ ename) else ()
           val tex_content =
             "% AUTO-GENERATED FILE -- DO NOT EDIT BY HAND (GitLab #8088)\n" ^
             "% Entry: " ^ ename ^ " (" ^ c_title ^ ")\n" ^
             "% Kind: " ^ c_status ^ " | Verification: " ^ c_proof ^ "\n" ^
-            "% Generator: set_theory_prover/program/mktd1/site/ast_linked_printer.ML via export_MKTD1.ML\n" ^
+            "% Generator: set_theory_prover/program/mktd1/site/latex_statements.ML via export_MKTD1.ML\n" ^
             "\\ensuremath{" ^ ltx_stmt ^ "}%\n"
           val filename = ename ^ ".tex"
         in
@@ -272,27 +195,6 @@ struct
       val _ = List.app retire files
     in
       List.length written
-    end
-
-  (* Build-time verification of AST printer across all 4 TargetFormats (#8077, #8088) *)
-  (* [WHY] Raises Fail on the first inconsistency; a result value would always be "ok". *)
-  fun verify_ast_printer_consistency entries_and_asts : unit =
-    let
-      fun check_one (((_, title, _, formula, _, _), _), (_, ename, _, _, _)) =
-        let
-          val u = format_unicode_html_base "" formula
-          val l = format_latex_linked_base "" formula
-          val a = format_ansii_html_base "" formula
-          val p = format_latex_plain formula
-        in
-          if u = "" orelse l = "" orelse a = "" orelse p = "" then
-            raise Fail ("AstLinkedPrinter produced empty output for " ^ ename ^ " (" ^ clean_plain_text title ^ ")")
-          else if String.isSubstring "\\href" p then
-            raise Fail ("AstLinkedPrinter.format_latex_plain leaked \\href in " ^ ename)
-          else ()
-        end
-    in
-      List.app check_one entries_and_asts
     end
 
 end;

@@ -77,8 +77,6 @@ as `.obt` files and reports what their own rules prove.
 
 ## Open questions
 
-- **MKTD1:** whether its theory files need an escape for entries that are genuinely programs, or
-  whether PLAN 8's proof steps plus `Schema` blocks suffice. Not decided; answered before step 6.
 - How a theory file names the kernel's declared postulates and axioms (generated, or a declared
   block checked against the kernel's table).
 
@@ -94,8 +92,8 @@ term layer of `.mktd3` in `program/mktd3/theories/kernel_term_reader.ML.dev.md`.
 5. **NBG libraries, MKTD3.** Export the `ProofExpressions`-AST libraries (`program/mktd3/nbg/nbg_*.ML`)
    through `ProofExpressionToKernel` into theory files, or ticket what does not translate. Deleting the SML
    files needs the operator's approval.
-6. **Proof steps for MKTD1** (PLAN 8, points 1 to 3), after the open MKTD1 question is answered.
-7. **Switch MKTD1**, then NBGT and BASE, in the same way.
+6. **MKTD1:** its library as source text is `PLAN_12_MKTD1_SOURCE.md`.
+7. **NBGT and BASE** in the same way.
 8. **Later:** a REPL/session reading theory files (PLAN 8, point 4); an encoding of theory files
    in MKTD3 for the self-metatheory.
 

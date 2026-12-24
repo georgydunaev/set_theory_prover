@@ -37,7 +37,6 @@ fun other_systems_nav current =
    the entry itself: tools/publish_pages.py resolves it to the section page that shows its row. *)
 val entries_stem = system_file nameMKTD1 "entries";
 val entries_page = entries_stem ^ ".html";
-val entries_header_page = entries_stem ^ "_header.html";
 
 (* [WHY] The look of the generated pages is css/obelisk_pages.css in the site repository
    (by AGENTS.md principle 7, one change in one file). rel_root is the path from the page to
@@ -88,12 +87,6 @@ fun outline_formats system =
 fun outline_downloads system =
   "[" ^ String.concatWith "|" (List.map (fn (format, file) =>
     htAA [htAttr "href" file, htFlag "download"] format) (outline_formats system)) ^ "]";
-
-
-fun formula_toggle_button (fmt, label, active) =
-  htButtonA [htAttr "id" ("btn-hide-" ^ fmt),
-             htAttr "class" (if active then "toggle-btn active" else "toggle-btn"),
-             htAttr "data-hide-format" fmt] label;
 
 
 fun str_replace target replacement s =
@@ -551,6 +544,20 @@ val shared_word_symbols : (string * string * string * string) list = [
   ("WAlgHom", "definitions/def_w_algebra_hom.html", "WAlgHom(B, X, a, h): h is an algebra homomorphism from WType(B) to (X, a)", "\\mathrm{WAlgHom}"),
   ("AlephSequence", "definitions/def_aleph_sequence.html", "AlephSequence(A): A(b) is the b-th infinite cardinal for every ordinal b", "\\mathrm{AlephSequence}"),
   ("Inaccessible", "definitions/def_inaccessible.html", "Inaccessible(k): k is a strongly inaccessible cardinal", "\\mathrm{Inaccessible}"),
+  ("NameClosed", "definitions/def_name_closed.html", "NameClosed(N): N contains the empty name and is closed under adding a character of 8 bits", "\\mathrm{NameClosed}"),
+  ("NameCodes", "definitions/def_name_codes.html", "NameCodes: the lists of bits of names", "\\mathrm{NameCodes}"),
+  ("VariableCodes", "definitions/def_variable_codes.html", "VariableCodes: the codes (8, n) of class variables", "\\mathrm{VariableCodes}"),
+  ("SyntaxClosed", "definitions/def_syntax_closed.html", "SyntaxClosed(T, F, L): T, F, L are closed under the formation of codes of terms, formulas and lists of terms", "\\mathrm{SyntaxClosed}"),
+  ("TermCodes", "definitions/def_term_codes.html", "TermCodes: the codes of class terms", "\\mathrm{TermCodes}"),
+  ("FormulaCodes", "definitions/def_formula_codes.html", "FormulaCodes: the codes of formulas", "\\mathrm{FormulaCodes}"),
+  ("ArgumentCodes", "definitions/def_argument_codes.html", "ArgumentCodes: the lists of codes of class terms", "\\mathrm{ArgumentCodes}"),
+  ("NotFreeClosed", "definitions/def_not_free_closed.html", "NotFreeClosed(x, R): R is closed under the rules for codes in which the name x is not free", "\\mathrm{NotFreeClosed}"),
+  ("NotFreeCodes", "definitions/def_not_free_codes.html", "NotFreeCodes(x): the codes in which the name x is not free", "\\mathrm{NotFreeCodes}"),
+  ("SubstitutionClosed", "definitions/def_substitution_closed.html", "SubstitutionClosed(x, s, R): R is closed under the rules for putting s for the name x in a code", "\\mathrm{SubstitutionClosed}"),
+  ("SubstitutionPairs", "definitions/def_substitution_pairs.html", "SubstitutionPairs(x, s): the pairs (c, d) where d is c with s put for the name x", "\\mathrm{SubstitutionPairs}"),
+  ("ContextClosed", "definitions/def_context_closed.html", "ContextClosed(R): R contains the empty list and is closed under adding the code of a formula", "\\mathrm{ContextClosed}"),
+  ("ContextCodes", "definitions/def_context_codes.html", "ContextCodes: the lists of codes of formulas", "\\mathrm{ContextCodes}"),
+  ("SequentCodes", "definitions/def_sequent_codes.html", "SequentCodes: the pairs of the code of a context and the code of a formula", "\\mathrm{SequentCodes}"),
   ("TransfiniteApprox", "symbols/transfinite-approx-pred.html", "Transfinite recursion approximation binary predicate symbol TransfiniteApprox(G, g)", "\\mathrm{TransfiniteApprox}"),
   ("TransfiniteRec", "symbols/transfinite-rec-op.html", "Canonical transfinite recursion class-function graph operator TransfiniteRec(G)", "\\mathrm{TransfiniteRec}"),
   ("VonNeumannStepG", "symbols/von-neumann-step-g-op.html", "Von Neumann cumulative hierarchy transfinite step generator VonNeumannStepG(f)", "\\mathrm{VonNeumannStepG}"),
@@ -666,11 +673,11 @@ val shared_utf8_operators : (string * string * string * string) list = [
   (g_z_notation_right_image_bracket,      "symbols/explicit-substitution.html", "Right bracket of the explicit substitution e(|t/x|) (ESubst)", "\\rrparenthesis "),
   (g_single_left_pointing_angle_quotation_mark,      "symbols/quotation.html", "Left object-language syntactic quotation bracket &lt;phi&gt;", "\\langle "),
   (g_single_right_pointing_angle_quotation_mark,      "symbols/quotation.html", "Right object-language syntactic quotation bracket &lt;phi&gt;", "\\rangle "),
-  (g_math_left_angle_bracket,      "symbols/quotation.html", "Left quotation angle bracket (LaTeX form of the quotation)", "\\langle "),
-  (g_math_right_angle_bracket,      "symbols/quotation.html", "Right quotation angle bracket (LaTeX form of the quotation)", "\\rangle "),
+  (g_math_left_angle_bracket,      "symbols/quotation.html", "Left quotation angle bracket", "\\langle "),
+  (g_math_right_angle_bracket,      "symbols/quotation.html", "Right quotation angle bracket", "\\rangle "),
   (g_rightwards_arrow_with_hook,      "symbols/emb.html", "Syntactic / semantic theory embedding arrow (Emb)", "\\hookrightarrow"),
-  (g_math_double_struck_digit_one,  "symbols/unit-type.html", ("Unit / Top type in " ^ nameMKTD3 ^ "-system (ASCII: Unit, LaTeX: 1 / top)"), "\\mathbf{1}"),
-  (g_math_double_struck_digit_zero,  "symbols/void-type.html", ("Void / Empty / Bottom type in " ^ nameMKTD3 ^ "-system (ASCII: Void, LaTeX: 0 / bottom)"), "\\mathbf{0}"),
+  (g_math_double_struck_digit_one,  "symbols/unit-type.html", ("Unit / Top type in " ^ nameMKTD3 ^ "-system (ASCII: Unit)"), "\\mathbf{1}"),
+  (g_math_double_struck_digit_zero,  "symbols/void-type.html", ("Void / Empty / Bottom type in " ^ nameMKTD3 ^ "-system (ASCII: Void)"), "\\mathbf{0}"),
   ((g_leftwards_arrow ^ g_rightwards_arrow), "symbols/iff-conn.html", ("Logical bi-implication / equivalence connective on formulas (" ^ nameMKTD1 ^ "-system: &lt;--&gt; / longleftrightarrow: leftarrow+rightarrow)"), "\\longleftrightarrow"),
   (g_long_left_right_arrow,      "symbols/iff-conn.html", ("Logical bi-implication / equivalence connective on formulas (" ^ nameMKTD1 ^ "-system: &lt;--&gt; / longleftrightarrow)"), "\\longleftrightarrow"),
   (g_left_right_double_arrow,      "symbols/iff-conn.html", ("Logical bi-implication / equivalence connective on formulas (" ^ nameMKTD1 ^ "-system: &lt;--&gt; / longleftrightarrow / Leftrightarrow)"), "\\Leftrightarrow"),
@@ -685,7 +692,7 @@ val shared_utf8_operators : (string * string * string * string) list = [
   (g_left_right_arrow,      "symbols/type-iff.html", ("Type-level equivalence / bi-arrow (" ^ nameMKTD3 ^ "-system: &lt;-&gt; / leftrightarrow)"), "\\leftrightarrow"),
   (g_rightwards_arrow,      "symbols/func-arrow.html", ("Function space / type arrow (" ^ nameMKTD3 ^ "-system: -&gt; / rightarrow)"), "\\rightarrow"),
   (g_leftwards_arrow_from_bar,      "symbols/func-arrow.html", ("Leftward arrow (" ^ nameMKTD3 ^ "-system: &lt;- / leftarrow)"), "\\leftarrow"),
-  (g_multiplication_sign,          "symbols/prod-type.html", ("Binary Cartesian product type in " ^ nameMKTD3 ^ "-system (ASCII: *, LaTeX: times)"), "\\times"),
+  (g_multiplication_sign,          "symbols/prod-type.html", ("Binary Cartesian product type in " ^ nameMKTD3 ^ "-system (ASCII: *)"), "\\times"),
   (g_logical_and,      "symbols/and-conn.html", "Logical conjunction connective", "\\land"),
   (g_logical_or,      "symbols/or-conn.html", "Logical disjunction connective", "\\lor"),
   (g_up_tack,      "symbols/bot-const.html", "Falsum / logical falsity constant", "\\bot"),
@@ -905,16 +912,6 @@ val proof_id = "proof";
 fun outline_proof_line margin href =
   margin ^ htSpanA [htAttr "class" "ol-proof"]
     ("Proof. " ^ htAA [htAttr "class" "ol-dots", htAttr "href" href, htAttr "title" "Show the proof"] "(...)" ^ " QED.") ^ "\n";
-
-(* A record on a page that lists many: its fields (name, HTML), and a link to the page with all of them, which
-   js/formula_display.js opens in the row. *)
-fun record_short_row name fields href =
-  let fun field (label, cell) = htTr (htThA [htAttr "class" "field-name"] label ^ htTdA [htAttr "class" "field-value"] cell)
-  in htTrA [htAttr "id" name, htAttr "class" "external-row"]
-       (htTdA [htAttr "class" "external-entity"] (htTableA [htAttr "class" "internal-entity-table"]
-         (htTbody (String.concat (List.map field
-           (fields @ [("Record", htAA [htAttr "class" "sym-link record-link", htAttr "href" href] "All fields")])))))) ^ "\n"
-  end;
 
 type outline_row = {name : string, kind : string, html : string, text : string}
 

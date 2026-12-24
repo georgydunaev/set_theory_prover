@@ -21,7 +21,15 @@ programs are theory files (.obt). Tickets: GitLab project 3, label `self-hosting
    (`obt_runtime.ML`) and the SML compiler stay outside.
 5. Experiment: a partly typed translation, with datatypes instead of one universal value where a type of SML
    exists. It stays lazy, since nothing guarantees that a term has a normal form, and it erases only the types that no
-   rule looks at (#8455). Separate: CakeML as the target (#8523), a termination checker as an external tool (#8524).
+   rule looks at (#8455). Written: `program/experiments/obt_extract_typed.ML`, beside `obt_extract.ML`, which stays the extractor.
+   What it showed (figures and how they were measured: #8455):
+   - Every value and every verdict that was compared is the same.
+   - The types make a program faster if its functions have rules of their own, and not if they use an eliminator such as
+     `list_rec`, whose result is a family of types and has no SML type.
+   - It stays an experiment (operator, 2026-12-23): clarity counts more here than speed. To become the extractor it would have
+     to be written in `program/obt/obt_type_checker.obt` too, or the fixpoint of step 4 is lost.
+
+   Separate: CakeML as the target (#8523), a termination checker as an external tool (#8524).
 
 ## The route through ODL (proposal of 2026-12-03)
 

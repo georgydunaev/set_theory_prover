@@ -217,7 +217,7 @@ A tree of inference-rule applications whose root is the statement proved. The [[
 @ mktd1/theory-symbols | 𝒯, ℱ, 𝒲
 Names of theories that appear inside MKTD1 statements (𝒯, C ⊢ φ):
 
-𝒯 is the base theory: a consistent theory whose axioms a program can list. ℱ is the theory of the [[intended-model|intended model]]: all sentences true in it. 𝒲 is a variable of sort Theory: it can be bound, as in ∀(𝒲 : Theory), and takes the values 𝒯 and ℱ.
+𝒯 is the base theory: a program can list its axioms, and it is assumed to be consistent ([[foundational-assumption]]). ℱ is the theory of the [[intended-model|intended model]]: all sentences true in it. 𝒲 is a variable of sort Theory: it can be bound, as in ∀(𝒲 : Theory), and takes the values 𝒯 and ℱ.
 
 @ mktd1/intended-model | Intended model
 Informally, the universe of classes that the axioms of [[mktd1]] are meant to describe. Precisely, it is one structure M, fixed but arbitrary, of the kind the model article calls admissible: the axioms about classes are true in M, and formulas about syntax and derivability, such as [[holds|Holds]], mean literally what they say. The theory ℱ is the set of all statements true in M. Nothing Obelisk derives depends on which admissible structure is fixed: soundness, once proved, says that every derivable statement is true in all of them. That such a structure exists is assumed, not proved ([[foundational-assumption]]).
@@ -296,7 +296,7 @@ Num: the entry number. Title: a short name. Classification: definition, axiom, r
 
 In plain words: one sentence saying what the formula means.
 
-Formula (Unicode), (LaTeX), (ASCII): the same formula in three notations.
+Formula (Unicode), (ASCII): the same formula in two notations.
 
 Schema of Types: the same formula with every written variable and constant annotated as [x @ S], where S is its sort as written ([[symbol|printer annotation]]).
 

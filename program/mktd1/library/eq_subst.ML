@@ -2,7 +2,7 @@
   program/mktd1/library/eq_subst.ML
 
   Equality substitution (Leibniz congruence) as a derived tactic, and definitional
-  congruence generated from KernelDefinitions.def_cert (Plan 3, ticket #8078).
+  congruence generated from KernelDefinitions.def_cert.
 
   [WHY] Congruence  A1 = B1, ..., An = Bn |- F(A) = F(B)  (resp. P(A) <-> P(B))  holds for
   every defined symbol, but proving it per symbol by hand (thm_power_cong, ...) does not

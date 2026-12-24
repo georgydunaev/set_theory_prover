@@ -3,6 +3,7 @@ theorem must not be constructible outside the kernel (each attempt must be a com
 import os
 import subprocess
 import unittest
+import time_limit
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FILES = ["shared/libs/000_use_all_libs.ML", "nbgt/nbgt_kernel.ML", "nbgt/nbgt_theorems.ML",
@@ -15,7 +16,7 @@ def poly(files, code=""):
     r = subprocess.run(["poly", "-q", "--error-exit", "--maxheap", "500"],
                        input=script + '\nval _ = print "\\nNBGT_TEST_END\\n";\n',
                        cwd=os.path.join(ROOT, "program"), capture_output=True, text=True,
-                       timeout=60)
+                       timeout=time_limit.SECONDS)
     return r.returncode, r.stdout + r.stderr
 
 

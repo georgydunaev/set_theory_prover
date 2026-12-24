@@ -5,7 +5,7 @@
 **)
 
 fun make_html_head (page_title: string, rel_root: string) =
-htCommentOpen ^ " AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.\n     Source files: set_theory_prover/program/mktd1/main/all.ML,\n                   set_theory_prover/program/mktd1/kernel/typetheory.ML,\n                   set_theory_prover/program/mktd1/library/foundations.ML,\n                   set_theory_prover/program/mktd1/library/entries.ML\n     Generator:    set_theory_prover/program/mktd1/site/MKTD1_html_generator.ML\n     Regenerate:   cd /botworkspace/set_theory_prover && bash tools/export_site.sh --only MKTD1\n" ^ htCommentClose ^ "\n" ^ htDoctype ^ "\n" ^ htHtmlOpenA [htAttr "lang" "en"] ^ "\n" ^ htHead ("\n  " ^ htMetaA [htAttr "charset" "UTF-8"] ^ "\n  " ^ htMetaA [htAttr "name" "viewport", htAttr "content" "width=device-width, initial-scale=1.0"] ^ "\n  " ^ htTitle page_title ^ "\n  " ^ htScript ("\n    window.MathJax = {\n      tex: {\n        inlineMath: [['\\\\(', '\\\\)']],\n        displayMath: [['\\\\[', '\\\\]']],\n        packages: {'[+]': ['ams', 'color', 'noerrors', 'noundefined']}\n      },\n      startup: { typeset: true }\n    };\n  ") ^ "\n  " ^ htScriptA [htAttr "id" "MathJax-script", htFlag "async", htAttr "src" "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"] "" ^ "\n  " ^ pages_css_link rel_root ^ "\n  " ^ formula_display_assets rel_root ^ "\n  " ^ htScriptA [htAttr "src" (rel_root ^ "../js/proof_tree_collapse.js"), htFlag "defer"] "" ^ "\n") ^ "\n" ^ htBodyOpenA [htAttr "class" "mode-unicode hide-ansii"] ^ "\n";
+htCommentOpen ^ " AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.\n     Source files: set_theory_prover/program/mktd1/main/all.ML,\n                   set_theory_prover/program/mktd1/kernel/typetheory.ML,\n                   set_theory_prover/program/mktd1/library/foundations.ML,\n                   set_theory_prover/program/mktd1/library/entries.ML\n     Generator:    set_theory_prover/program/mktd1/site/MKTD1_html_generator.ML\n     Regenerate:   cd /botworkspace/set_theory_prover && bash tools/export_site.sh --only MKTD1\n" ^ htCommentClose ^ "\n" ^ htDoctype ^ "\n" ^ htHtmlOpenA [htAttr "lang" "en"] ^ "\n" ^ htHead ("\n  " ^ htMetaA [htAttr "charset" "UTF-8"] ^ "\n  " ^ htMetaA [htAttr "name" "viewport", htAttr "content" "width=device-width, initial-scale=1.0"] ^ "\n  " ^ htTitle page_title ^ "\n  " ^ pages_css_link rel_root ^ "\n  " ^ formula_display_assets rel_root ^ "\n  " ^ "\n") ^ "\n" ^ htBodyOpen ^ "\n";
 
 (* [WHY] what produced this page; shown at the top (html_common.ML, page_provenance_html) *)
 fun provenance_html (rel_root: string) =
@@ -14,9 +14,13 @@ fun provenance_html (rel_root: string) =
                         rel_root = rel_root, changelog = true};
 
 fun make_header_content (page_title: string, subtitle_html: string, rel_root: string, show_toc: bool) =
-"  " ^ htHeader ("\n    " ^ htDivA [htAttr "class" "header-inner"] ("\n      " ^ provenance_html rel_root ^ "\n      " ^ htNavA [htAttr "class" "nav-bar"] ("\n        " ^ htAA [htAttr "class" "nav-link obelisk-portal-link", htAttr "href" (rel_root ^ "../index.html")] ("Obelisk Portal") ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" (rel_root ^ entries_page)] ("All Entries (" ^ full_range_html ^ ")") ^ "\n        " ^ String.concat (map (fn (href, label) => htAA [htAttr "class" "nav-link", htAttr "href" (rel_root ^ href)] label ^ "\n        ") (other_systems_nav nameMKTD1)) ^ htAA [htAttr "class" "nav-link", htAttr "href" (rel_root ^ "proofs.html")] ("Theorems &amp; Rules") ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" (rel_root ^ "symbols.html")] ("Symbol &amp; Type Index") ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" (rel_root ^ "dependent_types.html")] ("Dependent Types") ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" (rel_root ^ "metatheory.html")] "Metatheory" ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" (rel_root ^ "theory_db.json")] ("JSON DB") ^ "\n      ") ^ "\n      " ^ htH1 page_title ^ "\n      " ^ htPA [htAttr "class" "subtitle"] subtitle_html ^ "\n      " ^ htDivA [htAttr "class" "controls-bar"] ("\n        " ^ htDivA [htAttr "class" "control-group"] ("\n          " ^ htSpanA [htAttr "class" "control-label"] ("Formula Display:") ^ "\n          " ^ formula_toggle_button ("latex", "Hide LaTeX", false) ^ "\n          " ^ formula_toggle_button ("unicode", "Hide Unicode", false) ^ "\n          " ^ formula_toggle_button ("ansii", "Hide ASCII", true) ^ "\n          " ^ formula_toggle_button ("schemata", "Hide Schemata of Types", false) ^ "\n        ") ^ "\n        " ^ htDivA [htAttr "class" "control-group"] ("\n          " ^ htSpanA [htAttr "class" "control-label"] ("Proof Trees:") ^ "\n          " ^ htButtonA [htAttr "class" "toggle-btn", htAttr "onclick" "if(window.ProofTreeCollapse)ProofTreeCollapse.expandAll()"] ("Expand All") ^ "\n          " ^ htButtonA [htAttr "class" "toggle-btn", htAttr "onclick" "if(window.ProofTreeCollapse)ProofTreeCollapse.collapseAll()"] ("Collapse All") ^ "\n        ") ^ "\n      ") ^ "\n" ^ (if show_toc then
-"      " ^ htNavA [htAttr "class" "toc-nav"] ("\n        " ^ htAA [htAttr "class" "toc-link", htAttr "href" (rel_root ^ section_page "sec-1")] ("1. Propositional Logic (" ^ sec1_range_html ^ ")") ^ "\n        " ^ htAA [htAttr "class" "toc-link", htAttr "href" (rel_root ^ section_page "sec-2")] ("2. Predicate Logic (" ^ sec2_range_html ^ ")") ^ "\n        " ^ htAA [htAttr "class" "toc-link", htAttr "href" (rel_root ^ section_page "sec-3")] ("3. Set/Class Foundations (" ^ sec3_range_html ^ ")") ^ "\n        " ^ htAA [htAttr "class" "toc-link", htAttr "href" (rel_root ^ section_page "sec-4")] ("4. Metalogical Laws (" ^ sec4_range_html ^ ")") ^ "\n        " ^ htAA [htAttr "class" "toc-link", htAttr "href" (rel_root ^ section_page "sec-5")] ("5. Incompleteness Statements (" ^ sec5_range_html ^ ")") ^ "\n      ") ^ "\n"
+"  " ^ htHeader ("\n    " ^ htDivA [htAttr "class" "header-inner"] ("\n      " ^ provenance_html rel_root ^ "\n      " ^ htNavA [htAttr "class" "nav-bar"] ("\n        " ^ htAA [htAttr "class" "nav-link obelisk-portal-link", htAttr "href" (rel_root ^ "../index.html")] ("Obelisk Portal") ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" (rel_root ^ entries_page)] ("All Entries (" ^ full_range_html ^ ")") ^ "\n        " ^ String.concat (map (fn (href, label) => htAA [htAttr "class" "nav-link", htAttr "href" (rel_root ^ href)] label ^ "\n        ") (other_systems_nav nameMKTD1)) ^ htAA [htAttr "class" "nav-link", htAttr "href" (rel_root ^ "proofs.html")] ("Theorems &amp; Rules") ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" (rel_root ^ "symbols.html")] ("Symbol &amp; Type Index") ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" (rel_root ^ "dependent_types.html")] ("Dependent Types") ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" (rel_root ^ "metatheory.html")] "Metatheory" ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" (rel_root ^ "theory_db.json")] ("JSON DB") ^ "\n      ") ^ "\n      " ^ htH1 page_title ^ "\n      " ^ htPA [htAttr "class" "subtitle"] subtitle_html ^ "\n" ^ (if show_toc then
+"      " ^ htNavA [htAttr "class" "toc-nav"] ("\n        " ^ htAA [htAttr "class" "toc-link", htAttr "href" (rel_root ^ entries_page ^ "#sec-1")] ("1. Propositional Logic (" ^ sec1_range_html ^ ")") ^ "\n        " ^ htAA [htAttr "class" "toc-link", htAttr "href" (rel_root ^ entries_page ^ "#sec-2")] ("2. Predicate Logic (" ^ sec2_range_html ^ ")") ^ "\n        " ^ htAA [htAttr "class" "toc-link", htAttr "href" (rel_root ^ entries_page ^ "#sec-3")] ("3. Set/Class Foundations (" ^ sec3_range_html ^ ")") ^ "\n        " ^ htAA [htAttr "class" "toc-link", htAttr "href" (rel_root ^ entries_page ^ "#sec-4")] ("4. Metalogical Laws (" ^ sec4_range_html ^ ")") ^ "\n        " ^ htAA [htAttr "class" "toc-link", htAttr "href" (rel_root ^ entries_page ^ "#sec-5")] ("5. Incompleteness Statements (" ^ sec5_range_html ^ ")") ^ "\n      ") ^ "\n"
 else "") ^ "    ") ^ "\n  ") ^ "\n";
+
+(* [WHY] The page of one entity has no header (operator, 2026-12-24): the navigation of an index page is
+   more text than the entity itself. Its title is only the title of the browser tab. *)
+fun page_start (page_title, rel_root) = make_html_head (page_title, rel_root) ^ "  " ^ htMainOpen ^ "\n";
 
 fun make_html_header (page_title: string, subtitle_html: string, rel_root: string, show_toc: bool) =
   make_html_head (page_title, rel_root) ^ make_header_content (page_title, subtitle_html, rel_root, show_toc) ^ "  " ^ htMainOpen ^ "\n";
@@ -34,19 +38,6 @@ val html_header = make_html_header (
   "",
   true
 );
-
-val entries_header_html =
-  make_html_head (
-    entries_title_html ^ " [Top Header]",
-    ""
-  ) ^ make_header_content (
-    entries_title_html,
-    entries_subtitle_html,
-    "",
-    true
-  ) ^ htBodyClose ^ "\n" ^ htHtmlClose ^ "\n";
-
-
 
 val html_footer =
 "  " ^ htMainClose ^ "\n" ^ htBodyClose ^ "\n" ^ htHtmlClose ^ "\n";
@@ -158,14 +149,8 @@ fun entry_to_json (((num, title, status, formula, side_cond, comment_str), proof
     val c_proof = clean_plain_text proof_status
     fun linked_json markup = json_escape (scoped_symbol_links InMKTD1 false markup)
     val html_formula = render_occurrences UnicodeView "" ename false formula
-    val latex_formula = render_occurrences LatexView "" ename false formula
     val html_judg = linkify_unicode_html (ansi_to_html judg_str)
-    val latex_judg = to_latex_linked judg_str
     val html_side = if ename = "rul_in_t" then transfer_condition_html "" else linkify_unicode_html (ansi_to_html side_cond)
-    val latex_side = if ename = "rul_in_t" then
-      "\\text{" ^ transfer_condition (fn (name, label) =>
-        "\\href{" ^ entry_proof_page name ^ "}{" ^ label ^ "}") ^ "}"
-      else to_latex_linked side_cond
     val (axms_used_list, defs_used_list) = lookup_thm_axioms_and_defs_used ename
     val axms_json =
       "[" ^ String.concatWith ", " (List.map (fn s => "\"" ^ json_escape s ^ "\"") axms_used_list) ^ "]"
@@ -199,13 +184,10 @@ fun entry_to_json (((num, title, status, formula, side_cond, comment_str), proof
     "      \"schema_of_types_unicode\": \"" ^ json_escape c_ast ^ "\",\n" ^
     "      \"kernel_ast_unicode\": \"" ^ json_escape c_ast ^ "\",\n" ^
     "      \"formula_unicode_html\": \"" ^ linked_json html_formula ^ "\",\n" ^
-    "      \"formula_latex_linked\": \"" ^ linked_json latex_formula ^ "\",\n" ^
     "      \"judgements_unicode\": \"" ^ json_escape c_judg ^ "\",\n" ^
     "      \"judgements_unicode_html\": \"" ^ linked_json html_judg ^ "\",\n" ^
-    "      \"judgements_latex_linked\": \"" ^ linked_json latex_judg ^ "\",\n" ^
     "      \"side_condition_unicode\": \"" ^ json_escape c_side ^ "\",\n" ^
     "      \"side_condition_unicode_html\": \"" ^ linked_json html_side ^ "\",\n" ^
-    "      \"side_condition_latex_linked\": \"" ^ linked_json latex_side ^ "\",\n" ^
     "      \"comment\": \"" ^ json_escape c_comment ^ "\",\n" ^
     "      \"verification\": \"" ^ json_escape c_proof ^ "\"\n" ^
     "    }"

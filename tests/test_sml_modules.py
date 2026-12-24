@@ -13,6 +13,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 import unittest
+import time_limit
 
 REPO_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 
@@ -94,7 +95,7 @@ class TestSMLModules(unittest.TestCase):
             cwd=REPO_DIR,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
-            timeout=90,
+            timeout=time_limit.SECONDS,
             check=False,
         )
         out = proc.stdout.decode("utf-8", errors="replace")

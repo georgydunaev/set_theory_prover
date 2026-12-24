@@ -196,6 +196,7 @@ fun Prf_isFree (ifz:isFree.state) (Prf_id p : Prf) : bool =
     | PZetaClassAx_prf _ => bound ()
     | PBinderDef_prf _ => bound ()
     | PIfDef_prf _ => bound ()
+    | PEncAx_prf _ => bound ()   (* its variable is a name inside a quotation *)
     | _ => occurs (fn v => Variable_eq v w)
   end
 ;
@@ -354,6 +355,72 @@ fun Theory_Expression_isFree
 Theory.Expression.isFree_ref := Theory_Expression_isFree;
 
 
+(* The names in a code: every variable, binder and [[v]] of a quoted tree, with true for a code variable
+   [[v]] and false for a name of the tree. NONE: a part whose names are not all literal, or that is not
+   object-level; such a code is treated as if every name occurred.
+   [WHY] (#8526, mktd1_model.tex, "The coding function") The value of Enc(<e>) depends on the
+   values of the code variables of e and on no object variable. Names of the tree are reported all the same:
+   the tests that use this function then refuse a step rather than confuse a name with a variable. *)
+local
+  exception NotReadable
+  fun literal v = case v of IVariable_t (EInject (IName_Expre (HS _))) => v | _ => raise NotReadable
+  fun cl (t:Class.Expression) : (Variable * bool) list =
+    case t of
+      EVar v => [(literal v, false)]
+    | EAnti (EVar k) => [(literal k, true)]
+    | EInject (HC h) =>
+        (case h of
+           CpKappa b => binder b
+         | CpEps b => binder b
+         | CpEpsClass b => binder b
+         | CpBinder (_, b) => binder b
+         | CpSymbol (_, _, vals) => List.concat (List.map value vals)
+         | _ => raise NotReadable)
+    | EIf (p, a, b) => fm p @ cl a @ cl b
+    | ESubst (c, va, x) => (literal x, false) :: value va @ cl c
+    | ELet (c, va, x) => (literal x, false) :: value va @ cl c
+    | _ => raise NotReadable
+  and fm (f:Truth.Expression) : (Variable * bool) list =
+    case f of
+      EVar v => [(literal v, false)]
+    | EAnti (EVar k) => [(literal k, true)]
+    | EInject (HP h) =>
+        (case h of
+           TpBot => []
+         | TpTop => []
+         | TpNeg p => fm p
+         | TpImpl (p, q) => fm p @ fm q
+         | TpAnd (p, q) => fm p @ fm q
+         | TpOr (p, q) => fm p @ fm q
+         | TpIff (p, q) => fm p @ fm q
+         | TpIn (a, b) => cl a @ cl b
+         | TpFora b => binder b
+         | TpExis b => binder b
+         | TpBinder (_, b) => binder b
+         | TpSymbol (_, _, vals) => List.concat (List.map value vals)
+         | _ => raise NotReadable)
+    | EIf (p, a, b) => fm p @ fm a @ fm b
+    | ESubst (c, va, x) => (literal x, false) :: value va @ fm c
+    | ELet (c, va, x) => (literal x, false) :: value va @ fm c
+    | _ => raise NotReadable
+  and binder (Fm_TyBound_id (TyBound_id (TyVariable_id (w, ty), p))) =
+    if ty = TClass then (literal w, false) :: fm p else raise NotReadable
+  and value va =
+    case va of
+      EInject (HLO (VClass c)) => cl c
+    | EInject (HLO (VTruth p)) => fm p
+    | _ => raise NotReadable
+in
+  fun coded_names (va:Large.Obj.Expression) : (Variable * bool) list option =
+    SOME (case va of
+            EInject (HLO (VTruth_Expression (EVar k))) => [(literal k, true)]
+          | EInject (HLO (VTruth_Expression (EInject (HQuote f)))) => fm f
+          | EInject (HLO (VClass_Expression (EVar k))) => [(literal k, true)]
+          | EInject (HLO (VClass_Expression (EInject (HQuote t)))) => cl t
+          | _ => raise NotReadable)
+    handle NotReadable => NONE
+end;
+
 fun Class_Expre_isFree
   (ifz:isFree.state)
   (HC htp:Class.Expre)
@@ -373,9 +440,10 @@ fun Class_Expre_isFree
     | CpSymbol (_, _, vals) => List.exists (fn v => Large.Obj.Expression.isFree ifz v) vals
     | CpBinder (_, B) => Fm_TyBound_isFree ifz B
   (** QUOTATION: Encoding the syntactic entities **)
-    | CpEnc va => (Large.Obj.Expression.isFree
-  (isFree_cons bovar x aqtcnt) va
-  )
+    | CpEnc va =>
+        (case (x, if aqtcnt = Nat.zero then coded_names va else NONE) of
+           (TyVariable_id (w as IVariable_t (EInject (IName_Expre (HS _))), _), SOME names) => List.exists (fn (v, _) => Variable_eq v w) names
+         | _ => Large.Obj.Expression.isFree (isFree_cons bovar x aqtcnt) va)
     | CpFV lme => (Large.Term.Expression.isFree ifz lme)
     | CpCtxFV xe => (Ctx.Expression.isFree ifz xe)
   end;
@@ -1038,6 +1106,63 @@ fun bound_here (ssz:simSubst.state) (v:Variable) : bool =
 fun fm_code_enters (ssz:simSubst.state) (f:Truth.Expression) : bool =
   (!fm_code_splice_ok_ref) (fn v => not (bound_here ssz v)) f;
 
+(* The object that replaces the variable v here, if any. *)
+fun active_subst (ssz:simSubst.state) (v:Variable) : Large.Obj.Expression option =
+  if bound_here ssz v then NONE
+  else Option.map (fn RSubst (_, va) => va)
+         (List.find (fn RSubst (w, _) => Variable_eq w v) (#field_rl ssz));
+
+(* a code that may replace a code variable here: a quotation, or a variable that is not captured *)
+fun code_enters quote_enters (ssz:simSubst.state) c : bool =
+  #field_aqtcnt ssz = Nat.zero andalso
+  (case c of
+     EInject (HQuote e) => quote_enters e
+   | EVar k => not (bound_here ssz k)
+   | _ => false);
+
+(* Substitution into the argument of Enc.
+   [WHY] SOUNDNESS (#8526, mktd1_model.tex, "The coding function"): Enc(<e>) is the code of the tree e with the
+   values of its code variables spliced in. So a code replaces [[v]], captured by the binders of e on
+   purpose and refused where a binder around it has the name of a code variable, as in every splice (fm_code_enters).
+   A name of the tree e is not a variable of the statement: Enc(<x>)[t/x] is Enc(<x>). A
+   substitution whose variable has the same name as a name of e is refused all the same. *)
+fun coded_simSubst (ssz:simSubst.state) (va:Large.Obj.Expression) : Large.Obj.Expression option =
+  let
+    fun is_code c = case c of EInject (HLO (VTruth_Expression _)) => true | EInject (HLO (VClass_Expression _)) => true | _ => false
+    fun is_literal v = case v of IVariable_t (EInject (IName_Expre (HS _))) => true | _ => false
+    fun occurrences names v = List.filter (fn (w, _) => Variable_eq v w) names
+    fun allowed names (RSubst (v, c)) =
+      is_literal v andalso
+      (case occurrences names v of [] => true | l => is_code c andalso List.all (fn (_, code) => code) l)
+    fun enter ssz' =
+      case va of
+        EInject (HLO (VTruth_Expression (EVar k))) =>
+          (case active_subst ssz' k of
+             SOME (EInject (HLO (VTruth_Expression c))) =>
+               if code_enters (fm_code_enters ssz') ssz' c then SOME (EInject (HLO (VTruth_Expression c))) else NONE
+           | _ => NONE)
+      | EInject (HLO (VClass_Expression (EVar k))) =>
+          (case active_subst ssz' k of
+             SOME (EInject (HLO (VClass_Expression c))) =>
+               if code_enters (!class_code_splice_ok_ref) ssz' c then SOME (EInject (HLO (VClass_Expression c))) else NONE
+           | _ => NONE)
+      | EInject (HLO (VTruth_Expression (EInject (HQuote f)))) =>
+          Option.map (fn g => EInject (HLO (VTruth_Expression (mk_quote g)))) (Truth.Expression.simSubst ssz' f)
+      | EInject (HLO (VClass_Expression (EInject (HQuote t)))) =>
+          Option.map (fn u => EInject (HLO (VClass_Expression (mk_quote u)))) (Class.Expression.simSubst ssz' t)
+      | _ => NONE
+  in
+    case (#field_rl ssz, if #field_aqtcnt ssz = Nat.zero then coded_names va else NONE) of
+      ([], _) => Large.Obj.Expression.simSubst ssz va
+    | (_, NONE) => Large.Obj.Expression.simSubst ssz va
+    | (rl, SOME names) =>
+        if not (List.all (allowed names) rl) then NONE
+        else
+          (case List.filter (fn RSubst (v, _) => not (null (occurrences names v))) rl of
+             [] => SOME va
+           | active => enter (ssz_cons (#field_acc ssz) active Nat.zero))
+  end;
+
 fun Class_Expression_simSubst
   (ssz:simSubst.state)
   (u:Class.Expression)
@@ -1134,7 +1259,7 @@ what if w is free in t? This will work only if w is not free in phi, otherwise i
         end
     | CpBinder (s, B) => Option.map (fn B' => CpBinder (s, B')) (Fm_TyBound_simSubst ssz B)
   (*Option_map2 Image ((Class_Expression_simSubst acc rl t1),(Class_Expression_simSubst (ssz:simSubst.state) t2))*)
-    | CpEnc        sva => Option.map (CpEnc) (Large.Obj.Expression.simSubst (ssz_cons ((*map TyVariable_meta*) acc) ((*map Restr_meta*) rl) (aqtcnt:Nat.t)) sva)
+    | CpEnc        sva => Option.map CpEnc (coded_simSubst ssz sva)
     | CpFV         lme => Option.map CpFV (Large.Term.Expression.simSubst ssz lme)
     | CpCtxFV      xe  => Option.map CpCtxFV (Ctx.Expression.simSubst ssz xe)
 (*
@@ -1353,20 +1478,6 @@ fun
     (* [WHY] #8206: substitution is not implemented here, so an active one is refused, not dropped *)
     if null (#field_rl ssz) then SOME tS else NONE
 ;
-
-(* The object that replaces the variable v here, if any. *)
-fun active_subst (ssz:simSubst.state) (v:Variable) : Large.Obj.Expression option =
-  if bound_here ssz v then NONE
-  else Option.map (fn RSubst (_, va) => va)
-         (List.find (fn RSubst (w, _) => Variable_eq w v) (#field_rl ssz));
-
-(* a code that may replace a code variable here: a quotation, or a variable that is not captured *)
-fun code_enters quote_enters (ssz:simSubst.state) c : bool =
-  #field_aqtcnt ssz = Nat.zero andalso
-  (case c of
-     EInject (HQuote e) => quote_enters e
-   | EVar k => not (bound_here ssz k)
-   | _ => false);
 
 fun
   Truth_Expression_Expression_simSubst  (ssz:simSubst.state) (ttp:Truth.Expression.Expression) : Truth.Expression.Expression option =

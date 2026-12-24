@@ -39,8 +39,7 @@ sig
   val defs_used : Prf -> string list
   (* The unchecked statements a proof depends on, directly or through other theorems: the
      general definitions on KernelDefinitions.general_definition_allowlist (thm_loeb, thm_second_incompleteness, ...).
-     (Thm.cheat is disabled, and Prf_p has no cheat constructor since D9.) Computed from the proof
-     inside the sealed Thm, so no code outside the kernel can hide the dependency. Empty means
+     Computed from the proof inside the sealed Thm, so no code outside the kernel can hide the dependency. Empty means
      the proof is fully checked. *)
   val unchecked_assumptions : Prf -> string list
   (* Goal 1 (#8114): the extension of the core (MK + global choice + Tarski, docs/reference/extensions.txt)
@@ -66,9 +65,6 @@ sig
   val prf_tree_summary : int -> Prf -> string
   val add_unique_str : string -> string list -> string list
   val merge_unique_strs : string list -> string list -> string list
-
-  (* disabled development escape hatch: always raises *)
-  val cheat : Theory.Expression -> Ctx.Expression -> Truth.Expression -> Thm
 
   (* structural and propositional sequent rules *)
   val Weakening : Truth.Expression -> Thm -> Thm
@@ -119,8 +115,9 @@ sig
   val ComprIntroAx_closed : Variable -> Thm
   val EpsChoiceAx_closed : Variable -> Thm
   val EpsClassAx_closed : Variable -> Thm
-  (* PLAN 10 step 1 (#8262): axm_enc_<former>; the former is one of KernelDefinitions' enc_formers *)
-  val EncAx : string -> Thm
+  (* PLAN 10 step 1 (#8262): axm_enc_<former>, for a former of enc_formers, the name it takes ("" if none) and
+     its variable (06_definitions.ML) *)
+  val EncAx : string -> string -> Variable list -> Thm
   val EpsIndAx_closed : Thm
   val PowSetAx_closed : Thm
   val HeredityAx_closed : Thm
@@ -212,11 +209,6 @@ struct
   (** for applications: **)
   fun app (fs,fp) ((s,p):Thm) = ((fs s), (fp p));
 
-  (* The untrusted development escape hatch is disabled.  A theorem may only
-     be obtained through a real derivation; Prf_p has no cheat constructor (D9). *)
-  fun cheat (_ : Theory.Expression) (_ : Ctx.Expression)
-            (_ : Truth.Expression) : Thm =
-    raise (excErr "ThmWithPrf.cheat: untrusted development rule is disabled")
   (* [WHY] SOUNDNESS (#8260, closes #8161): restriction R also on let, explicit substitution and
      eval. Every expression a rule receives as a parameter must lie in the fragment L_R
      (mktd1_model.tex, "Restriction R and the fragment L_R"; the check is
@@ -723,7 +715,8 @@ struct
 
   fun EpsClassAx_closed (x : Variable) : Thm = (EpsClassAx_Stmt_Expression x, EpsClassAx_prf x);
 
-  fun EncAx (former : string) : Thm = (EncAx_Stmt_Expression former, EncAx_prf former);
+  fun EncAx (former : string) (name : string) (vars : Variable list) : Thm =
+    (EncAx_Stmt_Expression former name vars, EncAx_prf former name vars);
 
   (** Derivation of the statement using only proof class. **)
   
@@ -797,7 +790,7 @@ struct
     | PTarskiAx_prf => TarskiAx_Stmt_Expression ()
     | PEpsChoiceAx_prf x => EpsChoiceAx_Stmt_Expression x
     | PEpsClassAx_prf x => EpsClassAx_Stmt_Expression x
-    | PEncAx_prf former => EncAx_Stmt_Expression former
+    | PEncAx_prf (former, name, vars) => EncAx_Stmt_Expression former name vars
     | PSigmaAx_prf (phi, t, x) => SigmaAx_Stmt_Expression phi t x
     | PSigmaClassAx_prf (a, t, x) => SigmaClassAx_Stmt_Expression a t x
     | PZetaAx_prf (x, t) => ZetaAx_Stmt_Expression x t
@@ -911,7 +904,7 @@ struct
     | PTarskiAx_prf => TarskiAx ()
     | PEpsChoiceAx_prf x => EpsChoiceAx_closed x
     | PEpsClassAx_prf x => EpsClassAx_closed x
-    | PEncAx_prf former => EncAx former
+    | PEncAx_prf (former, name, vars) => EncAx former name vars
     | PSigmaAx_prf (phi, t, x) => SigmaAx phi t x
     | PSigmaClassAx_prf (a, t, x) => SigmaClassAx a t x
     | PZetaAx_prf (x, t) => ZetaAx_closed x t
@@ -996,7 +989,7 @@ struct
       | PTarskiAx_prf => true
       | PEpsChoiceAx_prf x => x <> GlobVar.vphi
       | PEpsClassAx_prf x => x <> GlobVar.vphi
-      | PEncAx_prf former => List.exists (fn f => f = former) enc_formers
+      | PEncAx_prf (former, name, vars) => (ignore (EncAx_Stmt_Expression former name vars); true)
       | PSigmaAx_prf (phi, t, _) =>
           KernelDefinitions.is_object_level_fm0 phi andalso KernelDefinitions.is_object_level_class0 t
       | PSigmaClassAx_prf (a, t, _) =>
@@ -1057,7 +1050,7 @@ struct
       | PTarskiAx_prf => ["axm_tarski_universes"]
       | PEpsChoiceAx_prf _ => ["axm_global_choice"]
       | PEpsClassAx_prf _ => ["axm_class_epsilon"]
-      | PEncAx_prf former => ["axm_enc_" ^ former]
+      | PEncAx_prf (former, _, _) => ["axm_enc_" ^ former]
       | PSigmaAx_prf _ => ["axm_sigma"]
       | PSigmaClassAx_prf _ => ["axm_sigma_class"]
       | PZetaAx_prf _ => ["axm_zeta"]

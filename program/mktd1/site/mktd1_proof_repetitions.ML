@@ -23,7 +23,7 @@ struct
          PThm_prf nm => " " ^ nm
        | PKernelDef_prf (nm, _) => " " ^ nm
        | PAlias_prf (nm, _, _) => " " ^ nm
-       | PEncAx_prf s => " " ^ s
+       | PEncAx_prf (former, _, _) => " " ^ former
        | PSlot_prf i => " " ^ Int.toString i
        | _ => "")
 

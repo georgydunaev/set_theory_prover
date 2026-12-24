@@ -5,6 +5,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 import unittest
+import time_limit
 
 ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location("odl_proof", ROOT / "tools/run_odl_proof.py")
@@ -20,7 +21,7 @@ class ProofBoundary(unittest.TestCase):
             path = Path(directory) / "proof with spaces.json"
             path.write_text(document if raw else json.dumps(document))
             return subprocess.run(["python3", str(ROOT / "tools/run_odl_proof.py"), str(path)],
-                                  capture_output=True, text=True, timeout=70, env=env)
+                                  capture_output=True, text=True, timeout=time_limit.SECONDS, env=env)
 
     def test_identity_roundtrip(self):
         result = self.run_proof(json.loads((ROOT / "examples/bootstrap/identity_proof.json").read_text()))

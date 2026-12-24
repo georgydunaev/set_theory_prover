@@ -9,11 +9,12 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import time_limit
 
 REPO_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, REPO_DIR)
-from tools import theory_files  # noqa: E402
-from tools.polyml import PROGRAM_DIR, run_polyml  # noqa: E402
+from tools import file_commands, theory_files  # noqa: E402
+from tools.polyml import run_polyml  # noqa: E402
 from tools.sml_utils import sml_string  # noqa: E402
 
 PATH = os.path.join(REPO_DIR, "program", "experiments", "obt_extract_typed.py")
@@ -64,6 +65,16 @@ CASES = [
      "Const twice (A : type) (f(x : Nat) : Nat) (n : Nat) |- (twice A (x. (f x)) n) : Nat ;\n"
      "  Computation (f(x : Nat) : Nat) (n : Nat) |- (twice Nat (x. (f x)) n) =COMP= (f (f n)) : Nat ; End ;",
      "Nat", "(twice Nat (x. (succ x)) 5)", "7", ["twice"]),
+    ("a loop gives a list to a function written with an eliminator and gets it back",
+     "Const list_rec (A : type) (P(l : (List A)) : type) (y : (P (nil A))) (z(x : A) (l : (List A)) (r : (P l)) : (P (cons A x l))) (l : (List A)) |- (list_rec A P y z l) : (P l) ;\n"
+     "  Computation (A : type) (P(l : (List A)) : type) (y : (P (nil A))) (z(x : A) (l : (List A)) (r : (P l)) : (P (cons A x l))) |- (list_rec A P y z (nil A)) =COMP= y : (P (nil A)) ;\n"
+     "  (A : type) (P(l : (List A)) : type) (y : (P (nil A))) (z(x : A) (l : (List A)) (r : (P l)) : (P (cons A x l))) (x : A) (l : (List A))\n"
+     "    |- (list_rec A P y z (cons A x l)) =COMP= (z x l (list_rec A P y z l)) : (P (cons A x l)) ; End ;\n"
+     "Const last (n : Nat) (l : (List Nat)) |- (last n l) : (List Nat) ; Computation (n : Nat) (l : (List Nat))\n"
+     "  |- (last n l) =COMP= (list_rec Nat (k. (List Nat)) (cons Nat n (nil Nat)) (h. t. r. (cons Nat h r)) l) : (List Nat) ; End ;\n"
+     "Const down (n : Nat) (l : (List Nat)) |- (down n l) : (List Nat) ; Computation (l : (List Nat)) |- (down 0 l) =COMP= l : (List Nat) ;\n"
+     "  (n : Nat) (l : (List Nat)) |- (down (succ n) l) =COMP= (down n (last n l)) : (List Nat) ; End ;",
+     "(List Nat)", "(down 3 (nil Nat))", "(cons Nat 2 (cons Nat 1 (cons Nat 0 (nil Nat))))", ["last", "list_rec"]),
     ("a premise that occurs twice", "Const eq (m : Nat) (n : Nat) |- (eq m n) : Bool ; Computation (n : Nat) |- (eq n n) =COMP= true : Bool ; End ;",
      "Bool", "(eq 3 3)", "true", ["eq"]),
     ("numbers declared in another way", "Type Num Formation Num : type ; Introduction one : Num ; End ;\n"
@@ -73,35 +84,34 @@ CASES = [
 
 class TestObtExtractTyped(unittest.TestCase):
     def test_what_has_no_sml_type(self):
-        for others in (True, False):
-            body = "\n".join(f"""
-              val _ = one ({sml_string(STANDARD + defs + chr(10) + "Thm it : " + ty + " := " + term + " ;")}, {sml_string(name)})
-                handle e => print ("RESULT|" ^ {sml_string(name)} ^ "|" ^ exnMessage e ^ "|\\n");""" for name, defs, ty, term, _, _ in CASES)
-            rc, out, err = run_polyml(f"""
-            PolyML.print_depth 0;
-            {typed.load(typed.EXTRACTOR)}
-            {typed.load(["experiments/obt_typed_runtime.ML"])}
-            structure Extracted = struct val values = [] : (string * (unit -> ObtRuntime.V)) list end;
-            fun one (text, name) =
-              let
-                val blocks = ObtTypeChecker.read text
-                val rejected = List.filter (fn v => isSome (#problem v)) (ObtTypeChecker.checkBlocks blocks)
-                val (a, t) = case List.last blocks of ObtTypeChecker.TheoremBlock (_, a, t) => (a, t) | _ => raise Fail "no term"
-                val (code, {{ universal, ... }}) = ObtExtractTyped.program {typed.options(tree=others, inline=others)} [] "Extracted" blocks [("it", a, t)]
-                val path = OS.FileSys.tmpName ()
-                val out = TextIO.openOut path
-                val _ = (TextIO.output (out, code ^ ";\\nval found = case Extracted.values of [(_, v)] => ObtRuntime.show (v ()) | _ => \\"none\\";\\nval _ = print (found ^ \\"|\\");"); TextIO.closeOut out)
-              in print ("RESULT|" ^ name ^ "|" ^ (if null rejected then "" else "rejected: " ^ valOf (#problem (hd rejected))));
-                 PolyML.use path;
-                 print (String.concatWith "," (List.map #1 universal) ^ "\\n"); OS.FileSys.remove path end;
-            {body}
-            """)
-            self.assertEqual(rc, 0, out + err)
-            results = {line.split("|")[1]: line.split("|")[2:] for line in out.splitlines() if line.startswith("RESULT|")}
-            for name, _, _, _, value, universal in CASES:
-                with self.subTest(name, tree_and_selectors=others):
-                    found = results[name]
-                    self.assertEqual((found[0], sorted(filter(None, found[1].split(",")))), (value, universal), out)
+        body = "\n".join(f"""
+          val _ = one ({sml_string(STANDARD + defs + chr(10) + "Thm it : " + ty + " := " + term + " ;")}, {sml_string(name)})
+            handle e => print ("RESULT|" ^ {sml_string(name)} ^ "|" ^ exnMessage e ^ "|\\n");""" for name, defs, ty, term, _, _ in CASES)
+        rc, out, err = run_polyml(f"""
+        PolyML.print_depth 0;
+        {typed.load(typed.EXTRACTOR)}
+        {typed.load(["experiments/obt_typed_runtime.ML"])}
+        structure Extracted = struct val values = [] : (string * (unit -> ObtRuntime.V)) list end;
+        fun one (text, name) =
+          let
+            val blocks = ObtTypeChecker.read text
+            val rejected = List.filter (fn v => isSome (#problem v)) (ObtTypeChecker.checkBlocks blocks)
+            val (a, t) = case List.last blocks of ObtTypeChecker.TheoremBlock (_, a, t) => (a, t) | _ => raise Fail "no term"
+            val (code, {{ universal, ... }}) = ObtExtractTyped.program [] "Extracted" blocks [("it", a, t)]
+            val path = OS.FileSys.tmpName ()
+            val out = TextIO.openOut path
+            val _ = (TextIO.output (out, code ^ ";\\nval found = case Extracted.values of [(_, v)] => ObtRuntime.show (v ()) | _ => \\"none\\";\\nval _ = print (found ^ \\"|\\");"); TextIO.closeOut out)
+          in print ("RESULT|" ^ name ^ "|" ^ (if null rejected then "" else "rejected: " ^ valOf (#problem (hd rejected))));
+             PolyML.use path;
+             print (String.concatWith "," (List.map #1 universal) ^ "\\n"); OS.FileSys.remove path end;
+        {body}
+        """)
+        self.assertEqual(rc, 0, out + err)
+        results = {line.split("|")[1]: line.split("|")[2:] for line in out.splitlines() if line.startswith("RESULT|")}
+        for name, _, _, _, value, universal in CASES:
+            with self.subTest(name):
+                found = results[name]
+                self.assertEqual((found[0], sorted(filter(None, found[1].split(",")))), (value, universal), out)
 
     def test_a_converted_value_goes_back_as_it_came(self):
         """What a loop hands to a function without an SML type and gets back carries one conversion, not one for each step."""
@@ -123,21 +133,20 @@ class TestObtExtractTyped(unittest.TestCase):
         self.assertEqual(rc, 0, out + err)
         self.assertIn("RESULT true true true true", out)
 
-    def test_the_universal_program_without_optimizations(self):
-        """obt_extract_universal.ML with both switches off writes the program of obt_extract.ML: what is measured as one is the other."""
-        path = os.path.join(REPO_DIR, "program", "obt", "programs", "check.obt")
-        files = theory_files.Files()
-        texts = ", ".join(sml_string(files.texts[p]) for p in files.closure(path))
+    def test_numbers_and_bytes(self):
+        """What no program of the other tests looks at: subtraction below 0, and the bits of a byte, the highest first."""
         rc, out, err = run_polyml(f"""
         PolyML.print_depth 0;
-        {typed.load(typed.EXTRACTOR)}
-        val blocks = List.concat (ObtFiles.readAll [{texts}]);
-        val terms = [("t", ObtTypeChecker.Sym ("succ", [([], ObtTypeChecker.Sym ("0", []))]))];
-        val same = ObtExtractUniversal.programOf {typed.options(tree=False, inline=False)} ["main"] "P" blocks terms = ObtExtract.programOf ["main"] "P" blocks terms;
-        val _ = print ("RESULT " ^ Bool.toString same ^ "\\n");
+        {typed.load(typed.RUNTIME)}
+        open ObtTypedRuntime;
+        fun ofBits (a, b, c, d, e, f, g, h) =
+          List.foldl (fn (x, n) => 2 * n + (case force x of B1 => 1 | B0 => 0)) 0 [a, b, c, d, e, f, g, h];
+        val bytes = List.tabulate (256, fn k => ofBits (bits (B k)) = k andalso code (Bits (bits (B k))) = k);
+        val _ = print ("RESULT " ^ String.concatWith " " (List.map Bool.toString
+          [minusNat (3, 5) = 0, minusNat (5, 3) = 2, minusNat (3, 3) = 0, List.all (fn b => b) bytes]) ^ "\\n");
         """)
         self.assertEqual(rc, 0, out + err)
-        self.assertIn("RESULT true", out)
+        self.assertIn("RESULT true true true true", out)
 
     def test_equations_of_the_repository(self):
         """The terms t and v of every theorem (Id A t v) have the same value in both programs."""
@@ -167,7 +176,7 @@ class TestObtExtractTyped(unittest.TestCase):
             if null terms then () else
             let
               val old = List.map shown (compiled (ObtExtract.programOf [] "P" blocks (List.map (fn (l, _, t) => (l, t)) terms) ^ ";\\nval _ = values := P.values;"))
-              val (code, {{ typed, universal }}) = ObtExtractTyped.program {typed.options()} [] "Extracted" blocks terms
+              val (code, {{ typed, universal }}) = ObtExtractTyped.program [] "Extracted" blocks terms
               val new = List.map shown (compiled (code ^ ";\\nval _ = values := Extracted.values;"))
               val differ = List.filter (fn (l, v) => not (List.exists (fn (m, w) => l = m andalso v = w) new)) old
             in print ("FILE|" ^ name ^ "|" ^ Int.toString (length old) ^ "|" ^ Int.toString (length differ) ^ "|" ^ Int.toString typed ^ "|" ^ Int.toString (length universal)
@@ -181,46 +190,73 @@ class TestObtExtractTyped(unittest.TestCase):
         self.assertEqual([r for r in rows if r[3] != "0"], [], out)
         self.assertNotIn("SKIPPED|", out)
 
-    @unittest.skipUnless(shutil.which("gcc") and shutil.which("polyc"), "polyc links with gcc")
     def test_the_type_checker_gives_the_same_verdicts(self):
-        """The typed program of check.obt prints the verdicts of obt_type_checker.ML. [WHY] Not those of the program of
-        obt_extract.ML: that these are the same on the same files is what tests/test_obt_type_checker_verdicts.py checks, and
-        that program takes most of the time."""
-        source = os.path.join(REPO_DIR, "program", "obt", "programs", "check.obt")
+        """The typed program of check.obt gives the text of the verdicts of obt_type_checker.ML.
+        [WHY] Not compared with the program of obt_extract.ML, which takes most of the time: that it gives these verdicts
+        on the same files is what tests/test_obt_type_checker_verdicts.py checks. All in one process: an executable takes
+        a part of a second to begin and end, for every text."""
         wrong = ["Thm a : Nat", "Type Nat Formation Nat : type ; Introduction 0 : Nat ; End ;\nThm a : Nat := b ;\nThm c : Nat := 0 ;\n",
                  STANDARD + "Thm t : (Id Nat (loop 0) 1) := (refl 1) ;\n", STANDARD + "Thm t : (Id Nat 0 1) := (refl 0) ;\n", "Thm x : A := \x01 ;"]
-        texts = [("wrong text %d" % i, t.encode()) for i, t in enumerate(wrong)]
+        texts = [("wrong text %d" % i, t) for i, t in enumerate(wrong)]
         for folder in ("examples/obt", "program/obt"):
             for path in sorted(glob.glob(os.path.join(REPO_DIR, folder, "*.obt"))):
-                with open(path, "rb") as f:
+                with open(path, encoding="utf-8") as f:
                     texts.append((os.path.relpath(path, REPO_DIR), f.read()))
+        files = theory_files.Files()
+        program = ", ".join(sml_string(files.texts[p]) for p in files.closure(os.path.join(REPO_DIR, "program", "obt", "programs", "check.obt")))
+        rc, out, err = run_polyml(f"""
+        PolyML.print_depth 0;
+        {typed.load(typed.EXTRACTOR)}
+        {typed.load(["experiments/obt_typed_runtime.ML"])}
+        structure Extracted = struct fun s_main (_ : ObtTypedRuntime.String ObtTypedRuntime.Th) = ObtTypedRuntime.S "not loaded" end;
+        val (code, {{ universal, ... }}) = ObtExtractTyped.program ["main"] "Extracted" (List.concat (ObtFiles.readAll [{program}])) [];
+        val _ = print ("UNIVERSAL " ^ Int.toString (length universal) ^ "\\n");
+        val path = OS.FileSys.tmpName ();
+        val _ = let val out = TextIO.openOut path in TextIO.output (out, code); TextIO.closeOut out; PolyML.use path; OS.FileSys.remove path end;
+        local open ObtTypedRuntime in
+          fun textOf (S s) = s
+            | textOf (Implode l) =
+                let fun go (l, seen) = case force l of Nil => String.implode (List.rev seen) | Cons (u, rest) => go (rest, Char.chr (codeOf u) :: seen)
+                in go (l, []) end
+          (* the text as the terminal gives it, a list that is made when it is looked at *)
+          fun found text = textOf (Extracted.s_main (Now (Implode (bytesFrom (text, 0)))))
+        end;
+        fun line ({{ block, part, kind, problem }} : ObtTypeChecker.Verdict) = String.concatWith "|" [block, part, kind, getOpt (problem, "-")] ^ "\\n";
+        fun expected text = String.concat (List.map line (ObtTypeChecker.checkBlocks (ObtTypeChecker.read text)))
+          handle ObtTypeChecker.ObtError m => "error: " ^ m ^ "\\n";
+        fun compared (name, text) =
+          let val e = expected text val f = found text handle x => "exception " ^ exnMessage x
+          in print ((if e <> "" andalso e = f then "SAME " else "DIFFER ") ^ name ^ "\\n"); if e = f then () else print (f ^ "\\n") end;
+        val _ = List.app compared [{", ".join(f"({sml_string(n)}, {sml_string(t)})" for n, t in texts)}];
+        """)
+        self.assertEqual(rc, 0, out + err)
+        self.assertIn("UNIVERSAL 0\n", out)
+        self.assertEqual([line for line in out.splitlines() if line.startswith("SAME ")], ["SAME " + name for name, _ in texts], out[-3000:])
+
+    @unittest.skipUnless(shutil.which("gcc") and shutil.which("polyc"), "polyc links with gcc")
+    def test_an_executable_and_the_terminal(self):
+        """The executable prints what that of ./obelisk compile prints; a program that is stuck fails."""
+        source = os.path.join(REPO_DIR, "examples", "obt", "calculator.obt")
         with tempfile.TemporaryDirectory() as tmp:
-            for i, (_, text) in enumerate(texts):
-                with open(os.path.join(tmp, f"text{i}"), "wb") as f:
-                    f.write(text)
-            rc, out, err = run_polyml(f"""
-            PolyML.print_depth 0;
-            PolyML.use {sml_string(os.path.join(PROGRAM_DIR, "obt/obt_type_checker.ML"))};
-            fun line ({{ block, part, kind, problem }} : ObtTypeChecker.Verdict) = String.concatWith "|" [block, part, kind, getOpt (problem, "-")] ^ "\\n";
-            fun expected i =
-              let
-                val file = {sml_string(os.path.join(tmp, "text"))} ^ Int.toString i
-                val given = TextIO.openIn file
-                val text = TextIO.inputAll given before TextIO.closeIn given
-                val answer = String.concat (List.map line (ObtTypeChecker.checkBlocks (ObtTypeChecker.read text))) handle ObtTypeChecker.ObtError m => "error: " ^ m ^ "\\n"
-                val out = TextIO.openOut (file ^ ".expected")
-              in TextIO.output (out, answer); TextIO.closeOut out end;
-            val _ = List.app expected (List.tabulate ({len(texts)}, fn i => i));
-            """)
-            self.assertEqual(rc, 0, out + err)
-            report = typed.write_program(source, os.path.join(tmp, "program"))
-            self.assertIn("without an SML type: 0", report)
-            for i, (name, text) in enumerate(texts):
-                with self.subTest(name), open(os.path.join(tmp, f"text{i}.expected"), "rb") as f:
-                    expected = f.read()
-                    found = subprocess.run([os.path.join(tmp, "program")], input=text, capture_output=True, timeout=110, check=False)
-                    self.assertEqual((found.returncode, found.stdout), (0, expected), found.stderr)
-                    self.assertTrue(expected)
+            outputs = []
+            self.assertEqual(file_commands.cmd_compile_obt(source, os.path.join(tmp, "old")), 0)
+            typed.write_program(source, os.path.join(tmp, "new"))
+            for name in ("old", "new"):
+                found = subprocess.run([os.path.join(tmp, name)], input=b"12 + 30\n12345678901234567890 * 10\nwrong\n\n", capture_output=True, timeout=time_limit.SECONDS, check=False)
+                outputs.append((found.returncode, found.stdout))
+            self.assertEqual(outputs[0], outputs[1])
+            self.assertIn(b"42", outputs[1][1])
+            self.assertIn(b"123456789012345678900", outputs[1][1])
+            stuck = os.path.join(tmp, "stuck.obt")
+            with open(source, encoding="utf-8") as f, open(stuck, "w", encoding="utf-8") as g:
+                g.write(f.read().replace("Const main (input : String)", """Const first (l : (List Nat)) |- (first l) : (List Nat) ;
+  Computation (c : Nat) (cs : (List Nat)) |- (first (cons Nat c cs)) =COMP= (cons Nat c (nil Nat)) : (List Nat) ; End ;
+Const main (input : String)""", 1).split("Computation\n    (input : String)")[0]
+                        + "Computation\n    (input : String) |- (main input) =COMP= (fromCodes (first (codes input))) : String ;\nEnd ;\n")
+            typed.write_program(stuck, os.path.join(tmp, "stuck"))
+            for given, status, printed in ((b"7", 0, b"7"), (b"", 1, b"")):
+                found = subprocess.run([os.path.join(tmp, "stuck")], input=given, capture_output=True, timeout=time_limit.SECONDS, check=False)
+                self.assertEqual((found.returncode, found.stdout), (status, printed), found.stderr)
 
 
 if __name__ == "__main__":

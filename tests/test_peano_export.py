@@ -6,6 +6,7 @@ import shutil
 import subprocess
 import tempfile
 import unittest
+import time_limit
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -21,7 +22,7 @@ class PeanoExportTests(unittest.TestCase):
         cls.export = subprocess.run(
             ["poly", "-q", "--error-exit", "--maxheap", "2000", "--use", "site/export_certificates_and_bundles.ML"],
             cwd=ROOT / "program", env=env, stdin=subprocess.DEVNULL,
-            capture_output=True, text=True, timeout=90)
+            capture_output=True, text=True, timeout=time_limit.SECONDS)
         if cls.export.returncode:
             raise AssertionError(cls.export.stdout + cls.export.stderr)
         cls.report = json.loads((cls.output / "certificates/recursion_theorem_zf.cert.json").read_text())
@@ -61,7 +62,7 @@ class PeanoExportTests(unittest.TestCase):
         result = subprocess.run(
             ["poly", "-q", "--error-exit", "--maxheap", "2000", "--use", str(self.output / "export/obelisk_unfolded.ML")],
             cwd=empty, stdin=subprocess.DEVNULL,
-            capture_output=True, text=True, timeout=90)
+            capture_output=True, text=True, timeout=time_limit.SECONDS)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("[ObeliskMonolithicMain] Verified", result.stdout)
 
