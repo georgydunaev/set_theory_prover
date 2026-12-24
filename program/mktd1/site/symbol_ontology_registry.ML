@@ -1,9 +1,9 @@
 (* ========================================================================= *)
 (* set_theory_prover/program/mktd1/site/symbol_ontology_registry.ML               *)
 (* Single-Source Algebraic Symbol Specification (SymbolSpec) &               *)
-(* Pure Projection Algorithms (Plan 1, GitLab #8076; Plan 3, GitLab #8078)   *)
+(* Pure Projection Algorithms                                                *)
 (*                                                                           *)
-(* [WHY] Replaces parallel 95-entry lookup tables in symbol_pages.ML         *)
+(* [WHY] To replace the parallel lookup tables in symbol_pages.ML (#8530)    *)
 (* (symbol_page_kernel_metadata and symbol_formation_rule_info) with a       *)
 (* single algebraic SymbolSpec record per symbol and 5 pure projection       *)
 (* functions:                                                                *)
@@ -12,7 +12,7 @@
 (*   3. project_ctor_args           : SymbolSpec -> string                   *)
 (*   4. project_binder_status       : SymbolSpec -> string                   *)
 (*   5. project_hott_formation_rule : SymbolSpec -> string * string          *)
-(* Plus Plan 3 Step 3.3:                                                     *)
+(* And, derived from a definition:                                           *)
 (*   6. derive_def_symbol_spec      : KernelDefinitions.def_cert -> SymbolSpec*)
 (* ========================================================================= *)
 
@@ -311,7 +311,7 @@ struct
       (form_id, rule_str)
     end
 
-  (* 6. Plan 3 Step 3.3: Algorithmically derive SymbolSpec from KernelDefinitions.def_cert *)
+  (* 6. Derive SymbolSpec from KernelDefinitions.def_cert *)
   fun derive_def_symbol_spec (cert: KernelDefinitions.def_cert) : SymbolSpec =
     let
       val def_nm = KernelDefinitions.def_name cert
@@ -364,7 +364,7 @@ struct
       }
     end
 
-  (* Verify Plan 3 Step 3.3 derivation on all TpSymbol/CpSymbol KernelDefinitions certificates *)
+  (* Verify the derivation on all TpSymbol/CpSymbol KernelDefinitions certificates *)
   val derived_kernel_def_specs : SymbolSpec list =
     List.map derive_def_symbol_spec [
       def_natural_number_models_cert,
