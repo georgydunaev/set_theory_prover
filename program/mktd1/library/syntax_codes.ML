@@ -60,11 +60,11 @@ in
         else Impl (conjAll (ListPair.map (fn (v,s) => In (EVar v) (classOf s)) (vs,domain))) conclusion
     in List.foldr (fn (v,f) => Fa v f) body vs end
 
+  (* the tag of a former is its place in enc_formers, as in EncAx *)
+  fun tagOf former =
+    let fun at (_,[]) = err ("no former " ^ former) | at (k,f :: fs) = if f = former then k else at (k + 1,fs)
+    in at (0,enc_formers) end
   local
-    (* the tag of a former is its place in enc_formers, as in EncAx *)
-    fun tagOf former =
-      let fun at (_,[]) = err ("no former " ^ former) | at (k,f :: fs) = if f = former then k else at (k + 1,fs)
-      in at (0,enc_formers) end
     fun parts n = List.foldr Pair (Part (n - 1)) (List.tabulate (n - 1,Part))
     fun step result (former,domain) =
       {domain = domain, shape = Pair (Tag (tagOf former),if null domain then Empty else parts (length domain)), result = result}

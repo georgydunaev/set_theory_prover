@@ -11,9 +11,9 @@ one bridge axiom that connects `Prov_T` with `Holds(T, .)`.
 
 Status: step 1 is done (#8262): each former of Fm_0 and Class_0 has an Enc equation. Step 2 is started
 (#8263, `program/mktd1/library/syntax_codes.ML`): V_ω and its closure, unique reading, and the classes
-`VariableCodes`, `TermCodes` and `FormulaCodes` with their induction. Missing in step 2: free variables and substitution on codes,
-`Seq(c)`, and `Fml(Enc(φ))` in F. `program/mktd1/library/syntax_encoding.ML` proves the full code of a given
-formula or class term from the Enc equations; ForaL instantiates them at a code (#8526). Each step is one
+`VariableCodes`, `TermCodes` and `FormulaCodes` with their induction. `program/mktd1/library/syntax_encoding.ML`
+proves for each given formula or class term, in F, its full code from the Enc equations (ForaL instantiates them at a code, #8526)
+and, for `φ` without code variables, `Fml(Enc(φ))`. Missing in step 2: free variables and substitution on codes, and `Seq(c)`. Each step is one
 ticket (batch `plan10`: #8262-#8267, #8526).
 
 ## 1. Target shape
