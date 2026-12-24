@@ -1097,7 +1097,7 @@ struct
     [ (* conditional def_class_conditional; the conditionals over types left this list on 2026-12-05 (#8183): they are theorems
          derived from rule IfDef (mktd1/theories/type_conditionals.mktd1) *)
       "def_class_conditional",
-      (* thm_sigma_model left this list on 2026-11-28: it is an object-level theorem (mktd1/library/family_models.ML). *)
+      (* thm_sigma_model left this list on 2026-11-28: it is an object-level theorem (mktd1/theories/family_models.mktd1). *)
       (* reflective principles; the one for class comprehension left this list on 2026-12-13 (#8241): its
          content is thm_class_comprehension_at_class, a theorem (mktd1/library/epsilon_quantifiers.ML) *)
       "axm_meta_instantiation", "axm_meta_generalisation", "axm_meta_conecessitation",

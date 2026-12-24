@@ -19,12 +19,13 @@ THEORIES = os.path.join(ROOT, "program", "mktd1", "theories")
 LIBRARY = os.path.join(ROOT, "program", "mktd1", "library")
 OUT = os.path.join(ROOT, "docs", "generated", "MKTD1_SOURCE_SIZES.txt")
 
-# bytes of the SML library files when they were deleted (approved by the operator on 2026-12-20),
+# bytes of the SML library files when they were deleted (each deletion approved by the operator),
 # or of the SML proof block moved out of a larger file (MOVED_FROM below)
 DELETED_SML = {"type_conditionals": 4821, "unordered_set_pair": 1703, "universal_class_tightness": 2458,
                "kuratowski_injectivity": 3235, "universal_class_cardinality": 4819,
                "universal_class_size": 3293, "cardinal_bounds": 4565, "empty_recursion_approximation": 2381,
-               "projection_sets": 4241, "proper_universe": 2928, "regularity": 3967}
+               "projection_sets": 4241, "proper_universe": 2928, "regularity": 3967,
+               "family_models": 5103, "class_preuniverses": 4864}
 MOVED_FROM = {"universal_class_cardinality": "universe_definitions.ML"}
 
 
