@@ -63,15 +63,17 @@ report lists both sizes per file; a file over budget is a sign of unfolding: sto
 
 1. The reader and checker for `theory`, `use`, `section`, `abbrevFm`, `abbrevTerm` and `lemma` with
    the steps above, for one short file (`type_conditionals.mktd1`), with a test that the
-   `.mktd1` file proves the same named statements as the SML file. `definition` and `rule` follow
+   `.mktd1` file proves the same named statements as the SML file (printed by
+   `tools/mktd1_statements.ML` before the translation). `definition` and `rule` follow
    with the first file that needs them (step 3).
-2. Failure reports in words (PLAN 8, item 3).
+2. Failure reports in words (PLAN 8, item 3): the reader names the lemma, the step and both formulas
+   that do not fit (`mktd1_reader.ML.dev.md`).
 3. The files of the library, in the order of `mktd1/library/foundations.ML`; a translated file
    replaces its SML file once the test of step 1 passes for it: the library chain
    (`mktd1/library/foundations.ML`) reads the `.mktd1` file at the place of the SML file, the later
    files cite its lemmas with `Mktd1Reader.theorem`, and deleting the SML file is asked for each
-   file. After the deletion the test compares the statements with those recorded from the SML file,
-   and the size of the deleted SML file stays the budget. The sizes:
+   file. The test compares the statements with those recorded from the SML file; after the deletion
+   the size of the deleted SML file stays the budget. The sizes:
    `docs/generated/MKTD1_SOURCE_SIZES.txt`. Facts that an SML helper computes for several calls become lemmas of a small shared file named by its subject, cited by name
-   (`unordered_pair_members.mktd1`, decision `mktd1/shared-lemmas`).
+   (`unordered_pair_members.mktd1`, `class_function_graphs.mktd1`, decision `mktd1/shared-lemmas`).
 4. `MKTD1.mktd1`, the files in one text as `MKTD3.mktd3` is written, and the outline link `mktd1`.

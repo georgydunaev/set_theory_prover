@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """PLAN 12 (#8480): each program/mktd1/theories/*.mktd1 file, read by
 program/mktd1/theories/mktd1_reader.ML, proves exactly the statements that the SML library file it
-translates (program/mktd1/library/<same stem>.ML) names, within the size budget; a wrong step is
+translates (program/mktd1/library/<same stem>.ML) named, within the size budget; a wrong step is
 refused. Loads the MKTD1 library, which reads the .mktd1 files (mktd1/library/foundations.ML), from
-the heap of tools/heap_debug.sh (saved first when it is stale, which takes minutes); then each SML
-file is loaded on top: Thm.name_theorem refuses a name that already names another statement.
+the heap of tools/heap_debug.sh (saved first when it is stale, which takes minutes).
 
-[WHY] Once the SML file is deleted, its statements stay the specification: RECORDED holds them as
-AnsiiParser.printAnsiiTruth printed them from the SML theorems before the deletion, and the size
-budget of the deleted file is in tools/mktd1_source_sizes.py (DELETED_SML)."""
+[WHY] The statements of the SML file are the specification: RECORDED holds them as
+tools/mktd1_statements.ML printed them while the library still loaded the SML file. A file is not read a second
+time on top of the library, where its definitions are registered already. The size budget of a
+deleted SML file is in tools/mktd1_source_sizes.py (DELETED_SML)."""
 
 import os
 import re
@@ -25,7 +25,7 @@ THEORIES = os.path.join(ROOT, "program", "mktd1", "theories")
 LIBRARY = os.path.join(ROOT, "program", "mktd1", "library")
 FILES = sorted(f for f in os.listdir(THEORIES) if f.endswith(".mktd1"))
 
-# the statements of the deleted SML files, file by file, in the order of the file
+# the statements of the SML files, file by file, in the order of the file
 RECORDED = {
     "cardinal_bounds.mktd1": [
         ("lem_cardinality_inclusion_from_ordinal_bounds",
@@ -33,9 +33,23 @@ RECORDED = {
         ("thm_set_by_ordinal_injection_bounds",
          '(forall (X:Class)forall (D:Class)((D set) --> ((forall (a in On)((D <= a) --> (X <= a))) --> (X set))))'),
     ],
+    "class_preuniverses.mktd1": [
+        ("thm_empty_limit_ordinal",
+         'LimitOrd(EmptySet)'),
+        ("thm_omega_not_class_preuniverse",
+         '(~(omega class-preuniverse))'),
+        ("thm_identity_class_function",
+         '((IdentityClassFunction class-function) /\\ ((Dom(IdentityClassFunction)=V) /\\ forall (a in V)(IdentityClassFunction(a)=a)))'),
+        ("thm_universe_union_closed_from_indexed_union",
+         '(forall (U:Class)((Tr(U) /\\ IndexedUnionClosed(U)) --> forall (x in U)(Unionx in U)))'),
+    ],
     "empty_recursion_approximation.mktd1": [
         ("thm_empty_recursion_approximation",
          '(forall (G:Class)ApproxOn(G,EmptySet,EmptySet))'),
+    ],
+    "family_models.mktd1": [
+        ("lem_sigma_model",
+         '(forall (F:Class)forall (x:Class)forall (y:Class)((F family) --> (((x in Dom(F)) /\\ (y in F(x))) <--> ((x,y) in {s|exists (a:Class)exists (b:Class)((s=(a,b)) /\\ ((a in Dom(F)) /\\ (b in F(a))))}))))'),
     ],
     "kuratowski_injectivity.mktd1": [
         ("lem_kuratowski_pair_injective",
@@ -99,20 +113,11 @@ def sml_file(name):
     return os.path.join(LIBRARY, name[: -len(".mktd1")] + ".ML")
 
 
-WITH_SML = [f for f in FILES if os.path.exists(sml_file(f))]
 # shared files of general lemmas (decision mktd1/shared-lemmas): no SML file, no budget of their own
-SHARED = [f for f in FILES if f not in WITH_SML and f[: -len(".mktd1")] not in DELETED_SML]
+SHARED = [f for f in FILES if not os.path.exists(sml_file(f)) and f[: -len(".mktd1")] not in DELETED_SML]
 
 SCRIPT = r'''
 fun lemmas path = List.mapPartial (fn Mktd1Reader.Lemma l => SOME l | _ => NONE) (Mktd1Reader.readEntries path);
-fun check path = (List.app (fn {name, theorem, ...} =>
-    print ((if Thm.Stmt_Expression theorem = Thm.Stmt_Expression (Thm.named_theorem name) then "SAME " else "DIFFERENT ") ^ name ^ "\n"
-           ^ "STMT " ^ name ^ " " ^ AnsiiParser.printAnsiiTruth (SeqKitBase.concl theorem) ^ "\n"))
-  (lemmas path)) handle Mktd1Reader.Mktd1Error m => print ("REFUSED " ^ m ^ "\n");
-val _ = List.app check [PATHS];
-fun sml path = (PolyML.use path; print ("SML-SAME " ^ path ^ "\n"))
-  handle e => print ("DIFFERENT " ^ path ^ ": " ^ exnMessage e ^ "\n");
-val _ = List.app sml [SML_PATHS];
 val _ = (lemmas "WRONG_FILE"; print "WRONG-ACCEPTED\n") handle Mktd1Reader.Mktd1Error m => print ("WRONG-REFUSED " ^ m ^ "\n");
 val _ = (ignore (Mktd1Reader.readEntries "DEF_RULE_FILE");
          if Thm.Stmt_Expression (Thm.named_theorem "lem_test_def_and_rule") =
@@ -170,12 +175,6 @@ def lemma_names(path):
         return re.findall(r"^lemma\s+([A-Za-z0-9_']+)\s*:", f.read(), re.M)
 
 
-def sml_names(path):
-    """The names under which the SML file enters theorems: DefGen.verify "x" and Thm.name_theorem "x"."""
-    with open(path, encoding="utf-8") as f:
-        return re.findall(r'(?:DefGen\.verify|name_theorem)\s+"([A-Za-z0-9_\']+)"', f.read())
-
-
 class TestMktd1Reader(unittest.TestCase):
     def test_files_prove_the_library_statements(self):
         subprocess.run(["bash", "tools/heap_debug.sh", "save"], cwd=ROOT, check=True,
@@ -193,50 +192,42 @@ class TestMktd1Reader(unittest.TestCase):
             bad_rule = os.path.join(tmp, "bad_rule.mktd1")
             with open(bad_rule, "w", encoding="utf-8") as f:
                 f.write(BAD_RULE)
-            paths = ", ".join('"mktd1/theories/%s"' % f for f in FILES)
-            sml_paths = ", ".join('"mktd1/library/%s.ML"' % f[: -len(".mktd1")] for f in WITH_SML)
             script = os.path.join(tmp, "check.ML")
             with open(script, "w", encoding="utf-8") as f:
                 f.write(
-                    SCRIPT.replace("SML_PATHS", sml_paths)
-                    .replace("PATHS", paths)
-                    .replace("WRONG_FILE", wrong)
+                    SCRIPT.replace("WRONG_FILE", wrong)
                     .replace("DEF_RULE_FILE", def_rule)
                     .replace("BAD_DEF_FILE", bad_def)
                     .replace("BAD_RULE_FILE", bad_rule)
                 )
-            res = subprocess.run(["bash", "tools/heap_debug.sh", "gen", script], cwd=ROOT,
+            res = subprocess.run(["bash", "tools/heap_debug.sh", "gen", os.path.join(ROOT, "tools", "mktd1_statements.ML"), script], cwd=ROOT,
                                  capture_output=True, text=True, timeout=900,
                                  env=dict(os.environ, OBELISK_GEN_DIR=tmp))
+            self.assertEqual(res.returncode, 0, (res.stdout + res.stderr)[-3000:])
+            with open(os.path.join(tmp, "MKTD1_STATEMENTS.txt"), encoding="utf-8") as f:
+                proved = dict(line.rstrip("\n").split("  ", 1) for line in f)
         out = res.stdout + res.stderr
         for name in FILES:
             for lemma in lemma_names(os.path.join(THEORIES, name)):
-                self.assertIn("SAME " + lemma + "\n", out, out[-3000:])
-        for name in WITH_SML:
-            self.assertIn("SML-SAME mktd1/library/%s.ML\n" % name[: -len(".mktd1")], out, out[-3000:])
-        for name in FILES:
-            if name not in WITH_SML and name not in SHARED:
-                for lemma, statement in RECORDED[name]:
-                    self.assertIn("STMT %s %s\n" % (lemma, statement), out, out[-3000:])
-        self.assertNotIn("DIFFERENT", out, out[-3000:])
-        self.assertNotIn("REFUSED ", out.replace("WRONG-REFUSED ", "").replace("BAD-DEF-REFUSED ", "").replace("BAD-RULE-REFUSED ", ""), out[-3000:])
+                self.assertIn(lemma, proved, name)
+            for lemma, statement in RECORDED.get(name, []):
+                self.assertEqual(proved[lemma], statement, name)
         self.assertIn("WRONG-REFUSED", out, out[-3000:])
         self.assertIn("DEF-RULE-OK ", out, out[-3000:])
         self.assertNotIn("DEF-RULE-ERR", out, out[-3000:])
         self.assertIn("BAD-DEF-REFUSED", out, out[-3000:])
         self.assertIn("BAD-RULE-REFUSED", out, out[-3000:])
 
-    def test_same_names_as_the_sml_file(self):
+    def test_same_names_as_the_recorded_statements(self):
         for name in (f for f in FILES if f not in SHARED):
             with self.subTest(name):
-                expected = (sml_names(sml_file(name)) if name in WITH_SML
-                            else [lemma for lemma, _ in RECORDED[name]])
+                expected = [lemma for lemma, _ in RECORDED[name]]
                 self.assertEqual(lemma_names(os.path.join(THEORIES, name)), expected)
 
     def test_budget(self):
         for name in (f for f in FILES if f not in SHARED):
             with self.subTest(name):
-                budget = (os.path.getsize(sml_file(name)) if name in WITH_SML
+                budget = (os.path.getsize(sml_file(name)) if os.path.exists(sml_file(name))
                           else DELETED_SML[name[: -len(".mktd1")]])
                 self.assertLessEqual(os.path.getsize(os.path.join(THEORIES, name)), budget)
 

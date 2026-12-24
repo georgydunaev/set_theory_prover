@@ -4,7 +4,6 @@
   SeqKit: small derived-rule toolkit for MKTD1 sequent proofs in the library (natural-deduction
   style wrappers around the kernel rules of mktd1/kernel/05_rules.ML).  Untrusted convenience code:
   every function returns a Thm built only through ThmWithPrf, so the kernel checks each step.
-  Used by mktd1/library/omega_cardinal.ML (thm_omega_cardinal) and mktd1/library/family_models.ML (thm_sigma_model).
 
   Conventions (kernel facts the helpers rely on):
   - contexts are hypothesis lists with the newest hypothesis first; ImplR (impI), NegR (negI)

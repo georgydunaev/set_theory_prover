@@ -1,0 +1,36 @@
+theory MKTD1;
+# A class of pairs of sets that gives each first component one second component is a class function,
+# and its value there is that second component.
+section "Class functions from their graphs";
+
+lemma lem_single_valued_graph_value : forall F x y. SingleValued(F) --> (x, y) in F --> F(x) = y
+proof
+  take F x y; assume s : SingleValued(F); assume m : (x, y) in F;
+  have u : forall z. (x, z) in F --> z = y proof
+    take z; assume n : (x, z) in F;
+    show z = y by eqSym (use (inst (fwd (unfold def_single_valued [F]) s) [x, y, z]) (andI m n));
+  qed;
+  show F(x) = y by use (lem_eval_unique_pair [F, x, y]) (andI m (andI (andE2 (fwd (lem_dunaev_pair_set_iff [x, y]) (in_set m))) u));
+qed;
+
+lemma lem_class_function_from_graph : forall F. PureGraph(F) --> SingleValued(F) --> F class-function
+proof
+  take F; assume p : PureGraph(F); assume s : SingleValued(F);
+  have v : forall x. x in Dom(F) --> F(x) set proof
+    take x; assume d : x in Dom(F);
+    obtain y where m : (x, y) in F by andE2 (fwd (elem def_big_domain [F] [x]) d);
+    show F(x) set by rewrite [eqSym (use (use (lem_single_valued_graph_value [F, x, y]) s) m)] (andE2 (fwd (lem_dunaev_pair_set_iff [x, y]) (in_set m)));
+  qed;
+  have c : forall x. x in Dom(F) --> F(x) set --> exists! y. (x, y) in F proof
+    take x; assume d : x in Dom(F); assume i : F(x) set;
+    have u : forall y z. (x, y) in F /\ (x, z) in F --> y = z by inst (fwd (unfold def_single_valued [F]) s) [x];
+    obtain y where m : (x, y) in F by andE2 (fwd (elem def_big_domain [F] [x]) d);
+    show exists! y. (x, y) in F by uniqueI {exists! y. (x, y) in F} (exI {exists y. (x, y) in F} [y] m) u;
+  qed;
+  have f : forall x. x in Dom(F) --> F(x) proper --> forall b. (x, b) in F --> b singleton proof
+    take x; assume d : x in Dom(F); assume i : F(x) proper;
+    show forall b. (x, b) in F --> b singleton by botE (negE (fwd (unfold def_is_proper_class [F(x)]) i) (use (inst v [x]) d));
+  qed;
+  have fam : F family by bwd (unfold def_family [F]) (andI (bwd (unfold def_has_concentrated_values [F]) c) (andI (bwd (unfold def_flat_values [F]) f) p));
+  show F class-function by bwd (unfold def_class_function [F]) (andI fam (bwd (unfold def_is_set_valued [F]) v));
+qed;

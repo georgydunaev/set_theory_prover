@@ -91,7 +91,7 @@ in
             in negE (lift gh (fwd (unf def_card_less_cert [B,card]) less))
                  (leTrans (lift gh (freshAll thm_cardinality_injects [U])) (hyp gh (le U B))) end))
           val bIn = fwd (tightRule U un inU) lessU
-          val closedUnion = freshAll thm_universe_union_closed_from_indexed_union [U]
+          val closedUnion = freshAll (Mktd1Reader.theorem "thm_universe_union_closed_from_indexed_union") [U]
           val unionIn = use (allE (use closedUnion (let val c = closedOf U un in andI (andE1 c) (andE2 (andE2 (andE2 c))) end)) [B]) bIn
           val unionOn = use (freshAll lem_union_of_ordinal_set_in_on [B]) (andI (in_set bIn) inOn)
         in rw (eqSym height) (In (union B) card) (inHeight U (union B) unionIn unionOn) end))) end))

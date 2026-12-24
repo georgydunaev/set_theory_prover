@@ -264,8 +264,8 @@ val def_sss_cert : KernelDefinitions.def_cert =
 fun sss_def_entry_fm () : Truth.Expression =
   KernelDefinitions.def_formula def_sss_cert;
 
-(* thm_sigma_model: [WHY] an object-level statement, proved in mktd1/library/family_models.ML
-   (thm_3_38_sigma_model); not an unchecked postulate since 2026-11-28, so this is a plain formula.
+(* thm_sigma_model: [WHY] an object-level statement, proved in mktd1/theories/family_models.mktd1
+   (lem_sigma_model); not an unchecked postulate since 2026-11-28, so this is a plain formula.
    Dependent Sum (Sigma-Type) Model over a family (Foundations ch. 130) *)
 fun sigma_model_def_entry_fm () : Truth.Expression =
   let

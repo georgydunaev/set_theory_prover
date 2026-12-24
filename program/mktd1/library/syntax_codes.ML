@@ -17,6 +17,8 @@ struct
 local
   open GlobVar ThmWithPrf SeqKit VonNeumannStageKit
 in
+  (* V_omega, the class of hereditarily finite sets. It is no class-universe (thm_hf_not_class_universe). *)
+  val hf = EInject (CHValOf (eVStageGraph, om))
   fun kpair (a,b) = COPairKuratowski (a,b)
   fun num k = if k <= 0 then emp else ord_succ_of (num (k - 1))
   (* [WHY] Succ(a), not SeqKit's a u {a}: that term repeats a, so the numeral k would have 2^k symbols. *)

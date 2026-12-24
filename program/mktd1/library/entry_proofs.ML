@@ -83,7 +83,7 @@ struct
     | "thm_intensionality"            => SOME thm_3_11_intensionality
     | "thm_ordinals_is_ordinal"         => SOME thm_on_is_ordinal
     | "thm_family_evaluation"          => SOME thm_3_37_family_eval_when_defined
-    | "thm_sigma_model"                => SOME thm_3_38_sigma_model
+    | "thm_sigma_model"                => SOME (Mktd1Reader.theorem "lem_sigma_model")
     | "thm_projections_of_pair"        => SOME thm_projections_of_pair
     | "thm_m_root"                     => SOME thm_m_root
     | "thm_m_branch"                   => SOME thm_m_branch

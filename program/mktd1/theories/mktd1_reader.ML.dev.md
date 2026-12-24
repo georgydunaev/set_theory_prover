@@ -34,7 +34,9 @@ The MKTD1 library as source text, as `.mktd3` is for MKTD3 (decision of 2026-12-
   is instantiated with `[t1, ..., tn]` after its bound variables are made fresh; a fact as it is.
   `unfold DEF [t1, ..., tn]` and `elem DEF [t1, ..., tn] [z]` name a kernel definition;
   `compr [{y | phi}] [t]` gives `kappa_iff` for a literal comprehension; `eqSub1` and `eqSub2` turn
-  an equality into its two inclusions (`eq_sub1`, `eq_sub2`). A procedure
+  an equality into its two inclusions (`eq_sub1`, `eq_sub2`); `uniqueI {exists! y. phi} J1 J2` introduces
+  `exists!` through the kernel's binder definitions (`Thm.BinderDef`), from existence and
+  `forall y w. phi /\ phi[w/y] --> y = w`. A procedure
   is an SML function of the library that proves a schema; it is named, never expanded in the text.
   The procedures that take hypothetical proofs (`orE`, `cases`, `negI`, `classical`) take them as
   implications, proved by blocks.
@@ -42,6 +44,11 @@ The MKTD1 library as source text, as `.mktd3` is for MKTD3 (decision of 2026-12-
   (`abbrevFm`, `abbrevTerm`, replaced by their bodies in parentheses) and `forall x y.` into
   `forall x. forall y.`. The parser takes one variable per quantifier and `IF ... FI` without
   parentheses around it.
+- A refused step is reported with the file, the lemma, the step and its justification (PLAN 8, item 3).
+  `use`, `fwd` and `bwd` show the rule and the formula it does not apply to: they usually differ in the name
+  of a bound variable, which the kernel compares as written, or in a definition that `unfold` has expanded
+  (`Succ(B)` is `B u+ {B}` there).
+- An abbreviation is applied to a class in parentheses: `(I)(a)`, since `I(a)` would give `I` a parameter.
 - Budget (PLAN 12): a `.mktd1` file is not longer than the SML file it replaces; once that file is
   deleted, its size then (`DELETED_SML` in `tools/mktd1_source_sizes.py`). A shared file of
   general lemmas (`unordered_pair_members.mktd1`, decision `mktd1/shared-lemmas`) has no budget of

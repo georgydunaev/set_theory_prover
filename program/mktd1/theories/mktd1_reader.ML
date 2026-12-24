@@ -265,7 +265,9 @@ struct
   fun valueTheorems () : (string * Thm) list =
     all_universe_v_kappa_theorems @
     [("thm_eq_refl", thm_eq_refl), ("thm_eq_sym", thm_eq_sym), ("thm_eq_trans", thm_eq_trans),
-     ("v_universe_lemma_2_transitive", v_universe_lemma_2_transitive ())]
+     ("v_universe_lemma_2_transitive", v_universe_lemma_2_transitive ()),
+     ("thm_not_in_emptyset", thm_not_in_emptyset), ("thm_emptyset_is_ordinal", thm_emptyset_is_ordinal),
+     ("thm_elem_of_ordinal_is_ordinal", thm_elem_of_ordinal_is_ordinal)]
 
   (* kernel axioms with class-variable parameters, at fresh variables *)
   fun axiom (w : string) : Thm option =
@@ -333,13 +335,19 @@ struct
             else case List.find (fn (n, _) => n = w) (valueTheorems ()) of
                      SOME (_, th) => SOME th
                    | NONE => axiom w)
+      (* [WHY] the usual mistake is a rule applied to a formula that differs from its premise in a bound
+         name or in an unfolded definition: both are shown *)
+      fun applied step rule fact = step rule fact
+        handle Mktd1Error m => raise Mktd1Error m
+             | _ => fail where_ (w ^ ": the rule " ^ AnsiiParser.printAnsiiTruth (concl rule)
+                                 ^ " does not apply to " ^ AnsiiParser.printAnsiiTruth (concl fact))
     in
       case (w, args) of
           ("top", []) => A13 (cx gl)
         | ("not_bot", []) => negI (hyp [Bot] Bot)
-        | ("use", [a, b]) => use (p a) (p b)
-        | ("fwd", [a, b]) => fwd (p a) (p b)
-        | ("bwd", [a, b]) => bwd (p a) (p b)
+        | ("use", [a, b]) => applied use (p a) (p b)
+        | ("fwd", [a, b]) => applied fwd (p a) (p b)
+        | ("bwd", [a, b]) => applied bwd (p a) (p b)
         | ("andI", [a, b]) => andI (p a) (p b)
         | ("andE1", [a]) => andE1 (p a)
         | ("andE2", [a]) => andE2 (p a)
@@ -386,6 +394,13 @@ struct
                    in bwd (sub_iff x yy v) (p a) end
                | _ => fail where_ "subI: expected forall v. v in X --> v in Y")
         | ("exI", [fm, t, a]) => (case cs t of [x] => exI (f fm) x (p a) | _ => fail where_ "exI {phi} [t] J")
+        (* uniqueI {exists! y. phi} J1 J2: J1 proves exists y. phi and J2 forall y w. phi /\ phi[w/y] --> y = w *)
+        | ("uniqueI", [fm, a, b]) =>
+            (case (f fm, DefGen.strip_fora (concl (p b))) of
+                 (EInject (HP (TpBinder ("ExistsUnique", Fm_TyBound_id (TyBound_id (TyVariable_id (y, _), phi))))), ([_, w], _)) =>
+                   bwd (lift gl (Thm.BinderDef "def_exists_unique" y phi []))
+                       (andI (p a) (bwd (lift gl (Thm.BinderDef "def_at_most_one" y phi [w])) (p b)))
+               | _ => fail where_ "uniqueI {exists! y. phi} J1 J2, with J2 : forall y w. phi /\\ phi[w/y] --> y = w")
         | ("if_true", [phi, ab]) => (case cs ab of [a, b] => lift gl (CondFromCompr.if_true (f phi) a b) | _ => fail where_ "if_true {phi} [A, B]")
         | ("if_false", [phi, ab]) => (case cs ab of [a, b] => lift gl (CondFromCompr.if_false (f phi) a b) | _ => fail where_ "if_false {phi} [A, B]")
         | _ =>
@@ -412,7 +427,13 @@ struct
     let
       fun env gl facts goal = { facts = facts, gl = gl, goal = goal, abbrevs = abbrevs }
       fun checked what fm th =
-        if sameFormula (concl th, fm) then th else fail where_ (what ^ ": the justification proves another formula")
+        if sameFormula (concl th, fm) then th
+        else fail where_ (what ^ ": the justification proves another formula, " ^ AnsiiParser.printAnsiiTruth (concl th))
+      (* the proof by J; an error of the kernel or of a procedure is reported with the step and J *)
+      fun justified gl facts goal what j =
+        lift gl (proof where_ (env gl facts goal) j)
+        handle Mktd1Error m => raise Mktd1Error m
+             | e => fail where_ (what ^ " by " ^ trim j ^ ": " ^ exnMessage e)
       (* a have or show: by J, or a block of its own *)
       fun claim gl facts what text rest =
         case splitProof text of
@@ -424,7 +445,7 @@ struct
           | NONE =>
               let val (phi, j) = splitBy where_ text
                   val fm = formula abbrevs where_ phi
-              in (fm, checked what fm (lift gl (proof where_ (env gl facts fm) j)), rest) end
+              in (fm, checked what fm (justified gl facts fm what j), rest) end
       fun go [] _ _ _ _ = fail where_ "no qed"
         | go (s :: rest) vars gl facts result =
             let val (w, more) = firstWord s
@@ -448,7 +469,7 @@ struct
                           SOME (i, _) =>
                             let val h = trim (String.substring (more, 0, i))
                                 val j = trim (String.extract (more, i + 1, NONE))
-                            in go rest vars gl ((h, lift gl (proof where_ (env gl facts Bot) j)) :: facts) NONE end
+                            in go rest vars gl ((h, justified gl facts Bot ("note " ^ h) j) :: facts) NONE end
                         | NONE => fail where_ ("note h = J, got " ^ s))
                  (* obtain v1 ... vn where h : FORMULA by J: J proves exists v1 ... vn. psi, and the
                     rest of the block runs with the hypothesis psi at the new variables v1 ... vn *)
@@ -470,7 +491,7 @@ struct
           val (h, claimText) = splitColon where_ text
           val (phi, j) = splitBy where_ claimText
           val stated = formula abbrevs where_ phi
-          val ex = lift gl (proof where_ (env gl facts Bot) j)
+          val ex = justified gl facts Bot ("obtain " ^ h) j
           val after = ref ([] : string list)
           (* opens the variables one by one; the last witness is the hypothesis h *)
           fun open_ [] gl' th =

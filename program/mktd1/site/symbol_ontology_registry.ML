@@ -371,7 +371,7 @@ struct
       def_limit_ord_cert,
       def_nonempty_limit_ord_cert,
       def_class_preuniverse_cert,
-      def_identity_class_function_cert,
+      KernelDefinitions.lookup_cert "def_identity_class_function",
       def_class_sum_cert,
       def_class_product_cert,
       def_ordinal_iteration_step_cert,
