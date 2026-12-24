@@ -80,7 +80,6 @@ val _ =
     (* [WHY] #8218: one text mirror per document, Markdown (llms.txt links it); the plain-text
        copies (.txt) of the entries, proofs, dependent_types, metatheory and symbols are retired. *)
     val _ = write_both (entries_stem ^ ".md") full_md
-    val _ = write_both entries_header_page entries_header_html
     val _ = write_both "theory_db.json" full_json
     val _ = stage_done "entries and JSON"
     val _ = write_outline ()
@@ -191,18 +190,13 @@ val _ =
         val ename = lookup_entry_name clean_num
         val clean_title = html_escape (clean_plain_text title)
         val clean_status = html_escape (clean_plain_text status)
-        val (sec_id, sec_title, _) = section_info clean_num
+        val (sec_id, _, _) = section_info clean_num
         val row_html = render_entry_row ("../" ^ entries_page) e
-        val item_hdr = make_html_header (
-          outline_position ename ^ " " ^ clean_title,
-          clean_status ^ " " ^ htCode ename ^ " in section " ^ sec_title,
-          "../",
-          false
-        )
+        val item_hdr = page_start (outline_position ename ^ " " ^ clean_title, "../")
         (* [WHY] the description of the whole section read as if it described this entry *)
         val item_body = render_sections [(sec_id, "Details", "", [row_html])]
         val page_html = if String.isPrefix "Theorem" clean_status then
-          theorem_page (outline_position ename, clean_title, ename, row_html)
+          theorem_page (outline_position ename, clean_title, row_html)
           else item_hdr ^ item_body ^ html_footer_sub
       in
         write_both (entry_proof_page ename) page_html

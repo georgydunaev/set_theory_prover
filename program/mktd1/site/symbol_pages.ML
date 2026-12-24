@@ -1166,12 +1166,7 @@ fun render_formation_rule_page (form_id, form_num, form_title, form_rule_uni, fo
     val html_formula = format_unicode_html_base ("../" ^ entries_page) form_rule_uni
     val ansii_formula = format_ansii_html_base ("../" ^ entries_page) form_rule_uni
     val ml_badge_html = formation_rule_metalevel_badge form_id
-    val hdr = make_html_header (
-      form_id ^ " (" ^ form_num ^ ", Formation Rule): " ^ html_escape form_title,
-      (("Formation rule (grammar of the " ^ nameMKTD1 ^ " language) &mdash; ") ^ htAA [htAttr "href" "../symbols/index.html", htAttr "style" "color: #38bdf8;"] ("All Symbol Pages") ^ " | " ^ htAA [htAttr "href" ("../" ^ entries_page), htAttr "style" "color: #38bdf8;"] ("All Entries")),
-      "../",
-      false
-    )
+    val hdr = page_start (form_id ^ " (" ^ form_num ^ "): " ^ html_escape form_title, "../")
     val row_html =
       "      " ^ htTrA [htAttr "id" form_id, htAttr "class" "external-row"] ("\n        " ^ htTdA [htAttr "class" "external-entity"] ("\n          " ^ htTableA [htAttr "class" "internal-entity-table"] ("\n            " ^ htTbody ("\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Num" ^ "\n              " ^ htTdA [htAttr "class" "field-value entry-num-cell"] (htSpanA [htAttr "id" ("item-" ^ form_num)] "" ^ htAA [htAttr "href" ("#" ^ form_id), htAttr "class" "num-anchor"] form_num) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Title" ^ "\n              " ^ htTdA [htAttr "class" "field-value entry-title-cell"] (html_escape form_title ^ " " ^ htCode ("#" ^ form_id)) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Classification" ^ "\n              " ^ htTdA [htAttr "class" "field-value"] (htSpanA [htAttr "class" "badge badge-rule"] ("Formation Rule")) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Metalevel" ^ "\n              " ^ htTdA [htAttr "class" "field-value"] ml_badge_html ^ "\n            ") ^ "\n            " ^ htTrA [htAttr "class" "row-unicode"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Formation Rule (Unicode)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] (htDivA [htAttr "class" "formula-unicode"] html_formula) ^ "\n            ") ^ "\n            " ^ htTrA [htAttr "class" "row-ansii"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Formation Rule (ASCII)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] (htDivA [htAttr "class" "formula-ansii"] ansii_formula) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("Grammar") ^ "\n              " ^ htTdA [htAttr "class" "field-value proof-cell"] (html_escape form_desc) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Verification" ^ "\n              " ^ htTdA [htAttr "class" "field-value proof-cell"] ("Syntactic Formation Rule (Enforced by SML AST Datatypes in " ^ htCode "program/mktd1/kernel/typetheory.ML" ^ ", " ^ htCode "program/mktd1/kernel/01_core_ast.ML" ^ ", and " ^ htCode "program/mktd1/kernel/02_globvars.ML" ^ ")") ^ "\n            ") ^ "\n            ") ^ "\n          ") ^ "\n        ") ^ "\n      ") ^ "\n"
     val body =
@@ -1188,12 +1183,7 @@ fun render_detailed_symbol_page (slug, sym_uni, raw_title, category, sig_str, su
     val form_uni_linked = format_unicode_html_base ("../" ^ entries_page) sym_form_rule_uni
     val form_ansii_linked = format_ansii_html_base ("../" ^ entries_page) sym_form_rule_uni
     val (sub_theory_label, col_theory_label) = symbol_page_theory_info (slug, title, category)
-    val hdr = make_html_header (
-      "Symbol Reference: " ^ html_escape sym_uni ^ " &mdash; " ^ title,
-      sub_theory_label ^ " &mdash; " ^ htAA [htAttr "href" "index.html", htAttr "style" "color: #38bdf8;"] ("All Symbol Pages"),
-      "../",
-      false
-    )
+    val hdr = page_start (html_escape sym_uni ^ " &mdash; " ^ title, "../")
     val (ast_ctor, ctor_args, raw_binder_status, wanted_titles) = symbol_page_kernel_metadata slug
     val binder_status = strip_duplicate_sig_from_binder_status raw_binder_status
     val effective_titles =
@@ -1245,7 +1235,7 @@ fun render_personal_symbol_page page =
       fun related (href,label) = htLi (htAA [htAttr "href" href] label)
   in if has_laws slug andalso slug <> "valof-op.html" andalso slug <> "opair-op.html" andalso
         SymbolOntologyRegistry.has_documented_projection slug then render_detailed_symbol_page page
-     else symbol_reference_header (clean_symbol_page_title title) (system_text system) ^
+     else page_start (clean_symbol_page_title title ^ " &mdash; " ^ system_text system, "../") ^
           htSectionA [htAttr "class" "entries-section"]
             (htP summary ^ body ^
              (if List.null links then "" else htUl (String.concat (List.map related links)))) ^

@@ -1055,8 +1055,15 @@ fun page_nav () =
   other_systems_nav (!page_system) @
   [(References.symbolPage "index", "Symbol &amp; Type Index")];
 
+fun page_frame (title_str, header, body_html) =
+  htCommentOpen ^ " AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.\n     Source files: set_theory_prover/program/mktd3/kernel/,\n                   set_theory_prover/program/mktd3/library/verified_theorems.ML\n     Generator:    set_theory_prover/program/" ^ !page_generator ^ "\n     Regenerate:   cd /botworkspace/set_theory_prover/program && poly -q --use " ^ !page_generator ^ "\n" ^ htCommentClose ^ "\n" ^ htDoctype ^ "\n" ^ htHtmlA [htAttr "lang" "en"] ("\n" ^ htHead ("\n  " ^ htMetaA [htAttr "charset" "UTF-8"] ^ "\n  " ^ htMetaA [htAttr "name" "viewport", htAttr "content" "width=device-width, initial-scale=1.0"] ^ "\n  " ^ htTitle title_str ^ "\n  " ^ pages_css_link "" ^ "\n  " ^ formula_display_assets "" ^ "\n") ^ "\n" ^ htBodyA [htAttr "class" "mode-unicode hide-ansii"] ("\n  " ^ header ^ htMain ("\n" ^ body_html ^ "  ") ^ "\n") ^ "\n") ^ "\n";
 fun make_page (title_str, sub_str, body_html) =
-  htCommentOpen ^ " AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.\n     Source files: set_theory_prover/program/mktd3/kernel/,\n                   set_theory_prover/program/mktd3/library/verified_theorems.ML\n     Generator:    set_theory_prover/program/" ^ !page_generator ^ "\n     Regenerate:   cd /botworkspace/set_theory_prover/program && poly -q --use " ^ !page_generator ^ "\n" ^ htCommentClose ^ "\n" ^ htDoctype ^ "\n" ^ htHtmlA [htAttr "lang" "en"] ("\n" ^ htHead ("\n  " ^ htMetaA [htAttr "charset" "UTF-8"] ^ "\n  " ^ htMetaA [htAttr "name" "viewport", htAttr "content" "width=device-width, initial-scale=1.0"] ^ "\n  " ^ htTitle title_str ^ "\n  " ^ pages_css_link "" ^ "\n  " ^ formula_display_assets "" ^ "\n") ^ "\n" ^ htBodyA [htAttr "class" "mode-unicode hide-ansii"] ("\n  " ^ htHeader ("\n    " ^ htDivA [htAttr "class" "header-inner"] ("\n      " ^ page_provenance_html {generator = "set_theory_prover/program/" ^ !page_generator, sources_html = htCode "mktd3/library/verified_theorems.ML", rel_root = "", changelog = false} ^ "\n      " ^ htNavA [htAttr "class" "nav-bar"] (String.concat (map (fn (href, label) => "\n        " ^ htAA [htAttr "class" (if href = "../index.html" then "nav-link obelisk-portal-link" else "nav-link"), htAttr "href" href] label) (page_nav ())) ^ "\n      ") ^ "\n      " ^ htH1 title_str ^ "\n      " ^ htPA [htAttr "class" "subtitle"] ((!page_system ^ " &middot; ") ^ sub_str) ^ "\n      " ^ htDivA [htAttr "class" "controls-bar"] ("\n        " ^ htDivA [htAttr "class" "control-group"] ("\n          " ^ htSpanA [htAttr "class" "control-label"] ("Formula Display:") ^ "\n          " ^ formula_toggle_button ("unicode", "Hide Unicode", false) ^ "\n          " ^ formula_toggle_button ("ansii", "Hide ASCII", true) ^ "\n        ") ^ "\n      ") ^ "\n    ") ^ "\n  ") ^ "\n  " ^ htMain ("\n" ^ body_html ^ "  ") ^ "\n") ^ "\n") ^ "\n";
+  page_frame (title_str,
+    htHeader ("\n    " ^ htDivA [htAttr "class" "header-inner"] ("\n      " ^ page_provenance_html {generator = "set_theory_prover/program/" ^ !page_generator, sources_html = htCode "mktd3/library/verified_theorems.ML", rel_root = "", changelog = false} ^ "\n      " ^ htNavA [htAttr "class" "nav-bar"] (String.concat (map (fn (href, label) => "\n        " ^ htAA [htAttr "class" (if href = "../index.html" then "nav-link obelisk-portal-link" else "nav-link"), htAttr "href" href] label) (page_nav ())) ^ "\n      ") ^ "\n      " ^ htH1 title_str ^ "\n      " ^ htPA [htAttr "class" "subtitle"] ((!page_system ^ " &middot; ") ^ sub_str) ^ "\n      " ^ htDivA [htAttr "class" "controls-bar"] ("\n        " ^ htDivA [htAttr "class" "control-group"] ("\n          " ^ htSpanA [htAttr "class" "control-label"] ("Formula Display:") ^ "\n          " ^ formula_toggle_button ("unicode", "Hide Unicode", false) ^ "\n          " ^ formula_toggle_button ("ansii", "Hide ASCII", true) ^ "\n        ") ^ "\n      ") ^ "\n    ") ^ "\n  ") ^ "\n  ",
+    body_html);
+(* [WHY] The page of one record, declaration or proof has no header (operator, 2026-12-24): the navigation of an
+   index page is more text than the entity itself. Its title is only the title of the browser tab. *)
+fun entity_page (title_str, body_html) = page_frame (title_str, "", body_html);
 
 (* [WHY] symbol_systems.ML marks every page of the shared kernel as MKTD3 (theory_html); a page
    of MKTD2 is marked as MKTD2 so that it gets its own colours. *)
@@ -1096,11 +1103,6 @@ fun nbg_bundle (path : string) : string =
                  "# MKTD3_outline.txt the outline without proofs."
     fun theoryLine l = String.concat (String.tokens Char.isSpace l) = "theoryMKTD3;"
   in String.concatWith "\n" (header :: List.filter (not o theoryLine) (file (OS.Path.file path))) end;
-
-(* The link from a page of the current system back to that system's outline. *)
-fun outline_back () =
-  htAA [htAttr "href" ((if !page_system = nameMKTD2 then outline_mktd2_stem else outline_mktd3_stem) ^ ".html")]
-       (!page_system ^ " outline");
 
 (* [WHY] #8233: the page of a kernel declaration (postulate or axiom), written by the generator of
    each system that contains it (MKTD3: all; MKTD2: the strict ones), at
@@ -1151,7 +1153,7 @@ fun write_declaration (d: References.declaration) =
   let val body = htSectionA [htAttr "class" "entries-section"]
         ((if #explanation d = "" then "" else htP (html_escape (#explanation d))) ^ declaration_systems d ^ declaration (#name d) (#statement d) ^
          (if Option.isSome (#definition d) then definition (#definition d) else registered_definition (#name d)) ^ evidence (#related d))
-  in write_both (References.declarationHref d) (make_page (html_escape (#title d), #number d ^ " &middot; " ^ outline_back (), body)) end
+  in write_both (References.declarationHref d) (entity_page (html_escape (#title d), body)) end
 
 (* The page of one record and, for a derived record, the page of its checked proof, under the
    current system (References.strictPages). *)
@@ -1209,8 +1211,7 @@ fun write_record (th: VerifiedTheorems.TheoremRecord) =
                    then " schema " else " ")
       val derived = kind = VerifiedTheorems.Derived
       val proof = References.proofPage name
-      val _ = if derived then write_both proof (make_page ("Proof of " ^ html_escape name,
-        htAA [htAttr "href" (References.recordPage name)] "Theorem",
+      val _ = if derived then write_both proof (entity_page ("Proof of " ^ html_escape name,
         let
           val term = linked_term (fn () => term_to_unicode (#proofProgram th))
         in
@@ -1220,7 +1221,7 @@ fun write_record (th: VerifiedTheorems.TheoremRecord) =
             | NONE => htH2 "Checked proof" ^ htPreA [htAttr "id" proof_id] term
         end)) else ()
   in write_both (References.recordPage name)
-       (make_page (label ^ html_escape name, num ^ " &middot; " ^ outline_back (), body ^
+       (entity_page (label ^ html_escape name, body ^
          (if derived then htP (htAA [htAttr "href" proof] "Checked proof") else ""))) end;
 
 (* The outline rows of the records and of the kernel declarations (outline2_rows); both

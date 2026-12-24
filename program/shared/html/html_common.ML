@@ -37,7 +37,6 @@ fun other_systems_nav current =
    the entry itself: tools/publish_pages.py resolves it to the section page that shows its row. *)
 val entries_stem = system_file nameMKTD1 "entries";
 val entries_page = entries_stem ^ ".html";
-val entries_header_page = entries_stem ^ "_header.html";
 
 (* [WHY] The look of the generated pages is css/obelisk_pages.css in the site repository
    (by AGENTS.md principle 7, one change in one file). rel_root is the path from the page to

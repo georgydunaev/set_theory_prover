@@ -12,7 +12,7 @@ fun write_both rel_path content =
     val scoped = String.isSuffix ".html" rel_path andalso
       (String.isPrefix "proofs/" rel_path orelse String.isPrefix "theorems/" rel_path orelse
        List.exists (fn name => name = rel_path)
-         [entries_page, entries_header_page, "proofs.html", "dependent_types.html",
+         [entries_page, "proofs.html", "dependent_types.html",
           "metatheory.html", outline_mktd1_stem ^ ".html"])
     val _ = write_file (generated_out_dir ^ "/" ^ rel_path)
       (if scoped then
@@ -45,8 +45,7 @@ fun write_symbol_references () =
         fun entry_item (name,_) =
           htLi (htAA [htAttr "href" (name ^ ".html")] (html_escape name))
 
-        val back = htAA [htAttr "href" "defined_symbols.html"] "Defined symbols"
-        val header = make_html_header (html_escape s,back,"../",false)
+        val header = page_start (html_escape s, "../")
         val summary = htP (symbol_category key ^ " of arity " ^ Int.toString n ^ ". " ^ status)
         val explanation =
           if s = "PureGraph" andalso kind = PrintOccurrence.Predicate then

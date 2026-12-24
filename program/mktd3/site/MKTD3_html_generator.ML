@@ -81,10 +81,10 @@ val _ =
     val _ = List.app remove_generated retired_outputs
     val _ = write_both (mktd3_library_stem ^ ".md") md_str
     val _ = write_both (mktd3_library_stem ^ ".json") json_str
-    fun write_reference kind {href, title, explanation, target, related} =
+    fun write_reference {href, title, explanation, target, related} =
       let val decl = case target of NONE => ""
                 | SOME name => htP (htAA [htAttr "href" (declaration_page name)] name)
-      in write_both href (make_page (title, kind, htSectionA [htAttr "class" "entries-section"]
+      in write_both href (entity_page (title, htSectionA [htAttr "class" "entries-section"]
            (htP explanation ^ decl ^ evidence related))) end
     fun index_list link_class entries = htUl (String.concat (map (fn (href, label) =>
       htLi (htAA [htAttr "class" link_class, htAttr "href" href] (html_escape label))) entries))
@@ -99,7 +99,7 @@ val _ =
                List.exists (fn d => #kind d = References.Axiom andalso "kernel__" ^ #name d = n) (#declarationPages index))
     val _ = List.app write_record (#records index)
     val _ = List.app write_declaration (#declarationPages index)
-    val _ = List.app (write_reference notationWord) (#notation index)
+    val _ = List.app write_reference (#notation index)
     (* [WHY] Collapsible sections from the .mktd3 files of program/mktd3/theories
        (records by name). The kernel declarations follow the records in o2rows. Type
        declarations and constants are outline items: the spec may place one in a structure, the

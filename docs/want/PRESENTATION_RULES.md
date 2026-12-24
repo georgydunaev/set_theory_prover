@@ -54,7 +54,7 @@ Give each published resource one URL. When moving or replacing it, update caller
   `cd /botworkspace/set_theory_prover/program && bash tools/export_site.sh`
   (about 7 minutes; run detached). Do not edit generator sources while it runs: it reads them
   late.
-- Every generated file starts with a header naming its sources, its generator and the exact
+- Every generated file starts with a comment naming its sources, its generator and the exact
   regeneration command.
 
 ## Formulas
@@ -87,6 +87,8 @@ Give each published resource one URL. When moving or replacing it, update caller
   `MKTD3/library.html`) list names by section and link to the entries' own pages. The table of an entry (its
   statement, schema of types, proof term, what the proof uses) is only on the entry's own page: no page holds the
   tables of several entries. A link to an entry in a formula leads to its own page.
+- The page of one entity (entry, lemma, record, symbol, declaration, derivation, proof) has no header: no title, no
+  navigation, no provenance line. Its title is the title of the browser tab. Index pages and outlines have a header.
 - The own page of an axiom or theorem that several systems have shows the field "In Systems": all five
   systems, each one that has the statement linked to its outline row. Which entries state the same
   thing is defined only in `program/shared/html/shared_theorems.ML`; add a row there when a system gets a

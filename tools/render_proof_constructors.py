@@ -150,8 +150,7 @@ def document(title, body):
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{escape(title)} — MKTD1</title><link rel="stylesheet" href="../../css/obelisk_pages.css">
 <style>main {{max-width: 64rem; margin: auto; padding: 1.5rem}} pre {{white-space: pre-wrap; overflow-wrap: anywhere}} a {{color: var(--accent-blue)}}</style>
-</head><body data-theory="MKTD1"><main><nav><a href="../MKTD1_outline.html">MKTD1 outline</a> · <a href="index.html">Proof pages</a></nav>
-<h1>{escape(title)}</h1>{body}</main></body></html>
+</head><body data-theory="MKTD1"><main>{body}</main></body></html>
 '''
 
 
@@ -193,7 +192,9 @@ def render(directory):
                  f'<code>Prf_p</code> in <code>program/mktd1/kernel/typetheory.ML:{line}</code></p>'
                  f'<pre>{escape((name + " " + args).rstrip())}</pre>')
         (proofs / page).write_text(document(title, body))
-    (proofs / INDEX).write_text(document("MKTD1 proof constructors", "<ul>" + "".join(links) + "</ul>"))
+    head = ('<nav><a href="../MKTD1_outline.html">MKTD1 outline</a> · <a href="index.html">Proof pages</a></nav>'
+            "<h1>MKTD1 proof constructors</h1>")
+    (proofs / INDEX).write_text(document("MKTD1 proof constructors", head + "<ul>" + "".join(links) + "</ul>"))
 
     index = proofs / "index.html"
     listing = f'<p><a href="{INDEX}">MKTD1 proof constructors</a></p>'

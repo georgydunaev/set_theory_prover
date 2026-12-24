@@ -18,6 +18,10 @@ fun make_header_content (page_title: string, subtitle_html: string, rel_root: st
 "      " ^ htNavA [htAttr "class" "toc-nav"] ("\n        " ^ htAA [htAttr "class" "toc-link", htAttr "href" (rel_root ^ entries_page ^ "#sec-1")] ("1. Propositional Logic (" ^ sec1_range_html ^ ")") ^ "\n        " ^ htAA [htAttr "class" "toc-link", htAttr "href" (rel_root ^ entries_page ^ "#sec-2")] ("2. Predicate Logic (" ^ sec2_range_html ^ ")") ^ "\n        " ^ htAA [htAttr "class" "toc-link", htAttr "href" (rel_root ^ entries_page ^ "#sec-3")] ("3. Set/Class Foundations (" ^ sec3_range_html ^ ")") ^ "\n        " ^ htAA [htAttr "class" "toc-link", htAttr "href" (rel_root ^ entries_page ^ "#sec-4")] ("4. Metalogical Laws (" ^ sec4_range_html ^ ")") ^ "\n        " ^ htAA [htAttr "class" "toc-link", htAttr "href" (rel_root ^ entries_page ^ "#sec-5")] ("5. Incompleteness Statements (" ^ sec5_range_html ^ ")") ^ "\n      ") ^ "\n"
 else "") ^ "    ") ^ "\n  ") ^ "\n";
 
+(* [WHY] The page of one entity has no header (operator, 2026-12-24): the navigation of an index page is
+   more text than the entity itself. Its title is only the title of the browser tab. *)
+fun page_start (page_title, rel_root) = make_html_head (page_title, rel_root) ^ "  " ^ htMainOpen ^ "\n";
+
 fun make_html_header (page_title: string, subtitle_html: string, rel_root: string, show_toc: bool) =
   make_html_head (page_title, rel_root) ^ make_header_content (page_title, subtitle_html, rel_root, show_toc) ^ "  " ^ htMainOpen ^ "\n";
 
@@ -34,19 +38,6 @@ val html_header = make_html_header (
   "",
   true
 );
-
-val entries_header_html =
-  make_html_head (
-    entries_title_html ^ " [Top Header]",
-    ""
-  ) ^ make_header_content (
-    entries_title_html,
-    entries_subtitle_html,
-    "",
-    true
-  ) ^ htBodyClose ^ "\n" ^ htHtmlClose ^ "\n";
-
-
 
 val html_footer =
 "  " ^ htMainClose ^ "\n" ^ htBodyClose ^ "\n" ^ htHtmlClose ^ "\n";
