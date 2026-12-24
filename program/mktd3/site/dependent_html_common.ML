@@ -784,37 +784,6 @@ fun render_nbg_row_with in_systems_row (th: VerifiedTheorems.TheoremRecord) =
     "      " ^ htTrA [htAttr "id" (name), htAttr "class" "external-row"] ("\n        " ^ htTdA [htAttr "class" "external-entity"] ("\n          " ^ htTableA [htAttr "class" "internal-entity-table"] ("\n            " ^ htTbody ("\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Num" ^ "\n              " ^ htTdA [htAttr "class" "field-value entry-num-cell"] (htAA [htAttr "href" ("#" ^ name), htAttr "class" "num-anchor"] num_str) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Identifier" ^ "\n              " ^ htTdA [htAttr "class" "field-value entry-title-cell"] (htCode (html_escape name)) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Classification" ^ "\n              " ^ htTdA [htAttr "class" "field-value"] (htSpanA [htAttr "class" ("badge " ^ b_class)] kind_label) ^ "\n            ") ^ "\n            " ^ in_systems_row ^ htTrA [htAttr "class" "row-unicode"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Statement (Unicode)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-unicode"] (badge0 ^ stmt_html) ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTrA [htAttr "class" "row-latex"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Statement (LaTeX)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-latex"] (badge0 ^ "\\(" ^ stmt_latex ^ "\\)") ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTrA [htAttr "class" "row-ansii"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Statement (ASCII)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-ansii"] (badge0 ^ htCode stmt_ansii_html) ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTrA [htAttr "class" "row-unicode"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Proof Program (Unicode)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-unicode"] (badge0 ^ prog_html) ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTrA [htAttr "class" "row-latex"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Proof Program (LaTeX)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-latex"] (badge0 ^ "\\(" ^ prog_latex ^ "\\)") ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTrA [htAttr "class" "row-ansii"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Proof Program (ASCII)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-ansii"] (badge0 ^ htCode prog_ansii_html) ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("SML Kernel AST") ^ "\n              " ^ htTdA [htAttr "class" "field-value proof-cell"] (htCode raw_ast) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Verification" ^ "\n              " ^ htTdA [htAttr "class" "field-value proof-cell"] ver_status ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("Axioms Used") ^ "\n              " ^ htTdA [htAttr "class" "field-value proof-cell"] (render_nbg_axioms_used th) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("Definitions Used") ^ "\n              " ^ htTdA [htAttr "class" "field-value proof-cell"] (render_nbg_defs_used th) ^ "\n            ") ^ "\n            ") ^ "\n          ") ^ "\n        ") ^ "\n      ") ^ "\n"
   end;
 
-(* A row of a section page: what the record states, and a link to its page (#8434). *)
-fun render_nbg_short (th: VerifiedTheorems.TheoremRecord) =
-  let val (kind_label, b_class) = nbg_kind_badge th
-  in
-    record_short_row (#name th)
-      [("Num", htAA [htAttr "href" ("#" ^ #name th), htAttr "class" "num-anchor"] ("NBG-" ^ pad3 (#id th))),
-       ("Identifier", htCode (html_escape (#name th))),
-       ("Classification", htSpanA [htAttr "class" ("badge " ^ b_class)] kind_label),
-       ("Statement", linked_term false (fn () => term_to_unicode (#statement th)))]
-      (References.recordPage (#name th))
-  end;
-
-fun group_nbg_theorems thms =
-  let
-    fun add_to_sec sec_id sec_title sec_desc row [] =
-          [(sec_id, sec_title, sec_desc, [row])]
-      | add_to_sec sec_id sec_title sec_desc row ((id, t, d, rows) :: rest) =
-          if id = sec_id then (id, t, d, rows @ [row]) :: rest
-          else (id, t, d, rows) :: add_to_sec sec_id sec_title sec_desc row rest
-    fun loop [] acc = acc
-      | loop (th :: rest) acc =
-          let
-            val (sec_id, sec_title, sec_desc) = nbg_section_for_id (#id th)
-            val row_html = render_nbg_short th
-          in
-            loop rest (add_to_sec sec_id sec_title sec_desc row_html acc)
-          end
-  in
-    loop thms []
-  end;
-
 fun render_nbg_sections grouped =
   let
     fun render_one (sec_id, sec_title, sec_desc, rows) =

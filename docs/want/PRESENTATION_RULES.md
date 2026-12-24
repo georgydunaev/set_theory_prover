@@ -83,12 +83,10 @@ Give each published resource one URL. When moving or replacing it, update caller
 
 ## Pages
 
-- Index pages (`MKTD1/entries.html`, `proofs.html`, `dependent_types.html`, `proofs/index.html`) list names
-  by section and link to the entries' own pages. A section page
-  (`MKTD1/sections/sec-<n>.html`, `MKTD3/sections/sec-<n>.html`) states each entry once, in Unicode, with its
-  side condition; a link to an entry in a formula leads there. Everything else (the other notations, the
-  schema of types, the proof term, what the proof uses) is only on the entry's own page, which "All fields"
-  opens in the row (`record_short_row` in `program/shared/html/html_common.ML`; #8434).
+- Index pages (`MKTD1/entries.html`, `proofs.html`, `dependent_types.html`, `metatheory.html`, `proofs/index.html`,
+  `MKTD3/library.html`) list names by section and link to the entries' own pages. The table of an entry (its
+  statement, schema of types, proof term, what the proof uses) is only on the entry's own page: no page holds the
+  tables of several entries. A link to an entry in a formula leads to its own page.
 - The own page of an axiom or theorem that several systems have shows the field "In Systems": all five
   systems, each one that has the statement linked to its outline row. Which entries state the same
   thing is defined only in `program/shared/html/shared_theorems.ML`; add a row there when a system gets a

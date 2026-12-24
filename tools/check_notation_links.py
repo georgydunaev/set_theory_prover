@@ -159,7 +159,7 @@ def check(root, inventory):
 
     occurrences = Counter()
     for path in [site / "MKTD1/outline.html", site / "MKTD2/outline.html", site / "MKTD3/outline.html",
-                 *sorted((site / "MKTD1/sections").glob("sec-*.html")), site / "MKTD1/definitions/def_von_neumann_stage_laws.html"]:
+                 *sorted((site / "MKTD1/definitions").glob("*.html"))]:
         source = path.read_text()
         assert chr(30) not in source and chr(31) not in source, path
         page = Page(source)
@@ -244,8 +244,8 @@ def check(root, inventory):
                 if re.fullmatch(r"\w+ : .+", text):
                     description = text
         assert description, f"{path} lacks an explanation or typed declaration"
-        references = sorted({url for url, _ in page.links if "proofs/" in url
-                             or "sections/sec-" in url or "../definitions/" in url})
+        references = sorted({url for url, _ in page.links if re.search(
+            r"(^|/)(proofs|definitions|axioms|theorems|rules|statements)/", url)})
         review = []
         if not references:
             review.append("no linked index entry")

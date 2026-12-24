@@ -26,29 +26,23 @@ val _ =
       Int.toString (#definitional counts) ^ " Conservative Definitions, " ^
       Int.toString (#axiomatic counts) ^ " Irreducible MK/NBG Axioms)."
 
-    val grouped = group_nbg_theorems VerifiedTheorems.allTheorems
-    (* [WHY] #8086: MKTD3_library.html lists names and links to one page per
-       section (mktd3_<section>.html) that carries the full linked formulas. The section pages sit
-       next to MKTD3_library.html because the formula links are relative to generated/. *)
-    fun section_page sid = "mktd3_" ^ sid ^ ".html"
+    (* [WHY] #8086: MKTD3_library.html lists names and links to the page of each record; a page never
+       holds the tables of several records. *)
     fun index_item (th: VerifiedTheorems.TheoremRecord) =
-      let
-        val num_str = "NBG-" ^ pad3 (#id th)
-        val (sid, _, _) = nbg_section_for_id (#id th)
-      in
-        (sid, "      " ^ htLiA [htAttr "id" (#name th), htAttr "class" "index-item"]
-                (htCode num_str ^ " " ^
-                 htAA [htAttr "href" (section_page sid ^ "#" ^ #name th)] (htCode (html_escape (#name th))) ^ " " ^
-                 html_escape (VerifiedTheorems.proofKindName (VerifiedTheorems.proofKind th))) ^ "\n")
-      end
-    val items = List.map index_item VerifiedTheorems.allTheorems
-    val index_html = String.concat (List.map (fn (sid, stitle, sdesc, _) =>
+      "      " ^ htLiA [htAttr "id" (#name th), htAttr "class" "index-item"]
+        (htCode ("NBG-" ^ pad3 (#id th)) ^ " " ^
+         htAA [htAttr "href" (References.recordPage (#name th))] (htCode (html_escape (#name th))) ^ " " ^
+         html_escape (VerifiedTheorems.proofKindName (VerifiedTheorems.proofKind th))) ^ "\n"
+    val section_of = nbg_section_for_id o #id : VerifiedTheorems.TheoremRecord -> string * string * string
+    val sections = List.foldr (fn (th, acc) => let val s = section_of th
+                                               in s :: List.filter (fn t => t <> s) acc end) [] VerifiedTheorems.allTheorems
+    val index_html = String.concat (List.map (fn (section as (sid, stitle, sdesc)) =>
         "  " ^ htSectionA [htAttr "class" "entries-section", htAttr "id" sid]
-          ("\n    " ^ htH2 (stitle ^ " " ^ htAA [htAttr "href" (section_page sid)] "(with formulas)") ^
+          ("\n    " ^ htH2 stitle ^
            "\n    " ^ htPA [htAttr "class" "section-desc"] sdesc ^
            "\n    " ^ htUlA [htAttr "class" "entry-index"]
-             ("\n" ^ String.concat (List.map #2 (List.filter (fn (s, _) => s = sid) items)) ^ "    ") ^ "\n  ") ^ "\n")
-      grouped)
+             ("\n" ^ String.concat (List.map index_item (List.filter (fn th => section_of th = section) VerifiedTheorems.allTheorems)) ^
+              "    ") ^ "\n  ") ^ "\n") sections)
     val body_html = htP ("At generation time: " ^ stats_summary) ^ render_axiom_table_section () ^ index_html
 
 
@@ -85,10 +79,6 @@ val _ =
          ("../models/mktd3_model.pdf", nameMKTD3 ^ " model (PDF)")]))))
     val _ = write_both (mktd3_library_stem ^ ".html") nbg_html
     val _ = List.app remove_generated retired_outputs
-    val _ = List.app (fn (sid, stitle, sdesc, rows) =>
-        write_both (section_page sid)
-          (make_page (stitle, sdesc ^ " " ^ htAA [htAttr "href" (mktd3_library_stem ^ ".html")] ("All " ^ nameMKTD3 ^ " entries"),
-                      render_nbg_sections [(sid, stitle, sdesc, rows)]))) grouped
     val _ = write_both (mktd3_library_stem ^ ".md") md_str
     val _ = write_both (mktd3_library_stem ^ ".json") json_str
     fun write_reference kind {href, title, explanation, target, related} =

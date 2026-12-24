@@ -211,7 +211,7 @@ fun verification_cell (base_href: string) (proof_status: string) : string =
   if String.isPrefix "Verified" proof_status then
     let
       val rest = String.extract (proof_status, String.size "Verified", NONE)
-      (* rows on proofs/ and sections/ get base_href ("../" ^ entries_page), rows of metatheory.html entries_page *)
+      (* rows on proofs/ get base_href ("../" ^ entries_page) *)
       val glossary = (if String.isPrefix "../" base_href then "../" else "") ^ "glossary.html#status"
     in
       ("Kernel-checked in " ^ nameMKTD1 ^ ": the proof term is a kernel ") ^ htCode "Thm" ^ " (" ^
@@ -423,51 +423,6 @@ fun render_entry_row base_href ((num, title, status, formula, side_cond, comment
     "      " ^ htTrA [htAttr "id" ename, htAttr "class" "external-row"] ("\n        " ^ htTdA [htAttr "class" "external-entity"] ("\n          " ^ htTableA [htAttr "class" "internal-entity-table"] ("\n            " ^ htTbody ("\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Num" ^ "\n              " ^ htTdA [htAttr "class" "field-value entry-num-cell"] (htSpanA [htAttr "id" ml_label] "" ^ htAA [htAttr "href" name_href, htAttr "class" "num-anchor", htAttr "title" ename] displayNum) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Title" ^ "\n              " ^ htTdA [htAttr "class" "field-value entry-title-cell"] (clean_title ^ " " ^ htAA [htAttr "href" name_href, htAttr "class" "sym-link", htAttr "style" "font-size:0.78rem; margin-left:0.5rem;"] (htCode ("#" ^ ename))) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Classification" ^ "\n              " ^ htTdA [htAttr "class" "field-value"] (htSpanA [htAttr "class" ("badge " ^ b_class)] clean_status) ^ "\n            ") ^ "\n" ^ in_systems_row ^ plain_words_row base_href ename ^ "            " ^ htTrA [htAttr "class" "row-unicode"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Formula (Unicode)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-unicode"] (badge0 ^ html_formula) ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTrA [htAttr "class" "row-latex"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Formula (LaTeX)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-latex"] (badge0 ^ "\\(" ^ latex_formula ^ "\\)") ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTrA [htAttr "class" "row-ansii"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Formula (ASCII)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-ansii"] (badge0 ^ ansii_formula) ^ "\n              ") ^ "\n            ") ^ "\n" ^ judg_row ^ side_row ^ schema_rows ^ proof_term_row ^ comment_row ^ axioms_used_row ^ source_row ^ "            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Verification" ^ "\n              " ^ htTdA [htAttr "class" "field-value proof-cell"] (verification_cell base_href proof_status) ^ "\n            ") ^ "\n" ^ "            ") ^ "\n          ") ^ "\n        ") ^ "\n      ") ^ "\n"
   end;
 
-(* A row of a section page: what the entry states, with its side condition, and a link to its page.
-   [WHY] #8434: the formula in the other notations, the schema and what the proof uses are on that page only;
-   js/formula_display.js opens them in the row. *)
-fun render_entry_short base_href ((num, title, status, formula, side_cond, _), _) =
-  let
-    val clean_num = clean_plain_text num
-    val ename = lookup_entry_name clean_num
-    val name_href = base_href ^ "#" ^ ename
-    val rel_root = if String.isPrefix "../" base_href then "../" else ""
-    val side =
-      if clean_plain_text side_cond = "" orelse (!doNotDisplayTrivialSideConditions andalso is_trivial_side_condition side_cond) then []
-      else [("Side condition", if ename = "rul_in_t" then transfer_condition_html base_href
-                               else linkify_unicode_html_base base_href (ansi_to_html side_cond))]
-  in
-    record_short_row ename
-      ([("Num", htSpanA [htAttr "id" (title_to_ml_label title)] "" ^
-                htAA [htAttr "href" name_href, htAttr "class" "num-anchor", htAttr "title" ename] clean_num),
-        ("Title", html_escape (clean_plain_text title) ^ " " ^ htCode ename),
-        ("Classification", htSpanA [htAttr "class" ("badge " ^ badge_class status)] (html_escape (clean_plain_text status))),
-        ("Formula", render_occurrences UnicodeView base_href ename false formula)] @ side)
-      (rel_root ^ entry_proof_page ename)
-  end;
-
-fun group_by_section_base base_href entries =
-  let
-    fun add_to_sec sec_id sec_title sec_desc row [] =
-          [(sec_id, sec_title, sec_desc, [row])]
-      | add_to_sec sec_id sec_title sec_desc row ((id, t, d, rows) :: rest) =
-          if id = sec_id then (id, t, d, rows @ [row]) :: rest
-          else (id, t, d, rows) :: add_to_sec sec_id sec_title sec_desc row rest
-
-    fun loop [] acc = acc
-      | loop (e :: es) acc =
-          let
-            val ((num, _, _, _, _, _), _) = e
-            val clean_num = clean_plain_text num
-            val (sec_id, sec_title, sec_desc) = section_info clean_num
-            val row_html = render_entry_short base_href e
-          in
-            loop es (add_to_sec sec_id sec_title sec_desc row_html acc)
-          end
-  in
-    loop entries []
-  end;
-
 fun render_sections grouped =
   let
     fun render_one (sec_id, sec_title, sec_desc, rows) =
@@ -477,12 +432,9 @@ fun render_sections grouped =
   end;
 
 (* Names only, grouped by section: the body of every index page (all entries, theorems and rules,
-   dependent types, proofs/index.html).
-   [WHY] #8086, #8217: the rows with formulas are written once, on sections/<section>.html and on
-   each entry's own page; an index links to them. Until 2026-12-12 three of the indexes repeated
-   the rows (7 MB, 3 MB and 2 MB). *)
-fun section_page sid = "sections/" ^ sid ^ ".html";
-
+   dependent types, metatheory, proofs/index.html).
+   [WHY] #8086, #8217: the table of an entry is written once, on the page of the entry; a page never
+   holds the tables of several entries. *)
 fun render_entry_index rel_root entries =
   let
     fun index_item (((num, title, status, _, _, _), _)) =
@@ -508,7 +460,7 @@ fun render_entry_index rel_root entries =
   in
     String.concat (List.map (fn (sid, stitle, items) =>
       "  " ^ htSectionA [htAttr "class" "entries-section", htAttr "id" sid]
-        ("\n    " ^ htH2 (stitle ^ " " ^ htAA [htAttr "href" (rel_root ^ section_page sid)] "(with formulas)") ^
+        ("\n    " ^ htH2 stitle ^
          "\n    " ^ htUlA [htAttr "class" "entry-index"] ("\n" ^ String.concat (List.rev items) ^ "    ") ^ "\n  ") ^ "\n")
       sections)
   end;
