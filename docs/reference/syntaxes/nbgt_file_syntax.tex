@@ -1,0 +1,82 @@
+% set_theory_prover/docs/reference/syntaxes/nbgt_file_syntax.tex
+% Source of truth: program/nbgt/nbgt_print.ML (source_file), program/nbgt/nbgt_kernel.ML.
+\input{file_syntax_common}
+\title{Syntax of \code{.nbgt} files}
+\begin{document}
+\sloppy
+\maketitle
+\begin{abstract}
+A \code{.nbgt} file writes the theory NBGT with its proofs: abbreviations, axioms, and theorems with every step of a Hilbert proof. The project has one,
+\sitelink{generated/NBGT.nbgt}{\code{NBGT.nbgt}}, generated from \code{program/nbgt/}. No program of the project reads the format back; the proofs are checked in the
+kernel before the file is written. This article defines the texts, the formulas they stand for, and when a proof in such a file is correct, so that a checker can be written from it.
+\end{abstract}
+\grammarnotation
+
+\section{Grammar}
+\grammarfile{nbgt}
+The three sections hold the abbreviations, the axioms and the theorems, in this order.
+
+\section{Terms and formulas}
+The abstract terms and formulas are those of \sitelink{syntaxes/nbgt_syntax.pdf}{\emph{Syntax of NBGT}}: terms $t::=x\mid g(t_1,\dots,t_n)$ for the function symbols $g$, and formulas
+$\varphi::=\bot\mid t\in t\mid t=t\mid\varphi\to\varphi\mid\forall x.\,\varphi$. Formulas that differ only in the names of bound variables are the same.
+\begin{definition}[Meaning]
+The texts on the left stand for what is on the right.
+\begin{center}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}L{7.6cm}L{9cm}@{}}
+\toprule
+\code{\{s, t\}} & $\ab{upair}(s,t)$\\
+\code{E}, \ \code{omega} & $\ab{mem\_rel}$, \ $\ab{omega}$ \\
+\code{(s n+ t)} & $\ab{inter}(s,t)$\\
+\code{compl(t)} & $\ab{compl}(t)$ \\
+\code{(t * V)} & $\ab{cross\_v}(t)$\\
+\code{s[t]} & $\ab{image}(s,t)$ \\
+\code{Union(t)}, \ \code{Power(t)} & $\ab{union}(t)$, \ $\ab{power}(t)$\\
+\code{choice(t)}, \ \code{U(t)} & $\ab{choice}(t)$, \ $\ab{universe}(t)$ \\
+\code{dom(t)}, \ \code{circ(t)}, \ \code{transp(t)} & the symbols of these names\\
+\code{Bot} & $\bot$ \\
+\code{s in t}, \ \code{s = t} & $s\in t$, \ $s=t$\\
+\code{(p --> q)} & $\varphi\to\psi$ \\
+\code{\textasciitilde p} & $\varphi\to\bot$\\
+\code{(p /\textbackslash\ q)} & $(\varphi\to(\psi\to\bot))\to\bot$ \\
+\code{(p \textbackslash/ q)} & $(\varphi\to\bot)\to\psi$\\
+\code{(p <--> q)} & \code{((p --> q) /\textbackslash\ (q --> p))} \\
+\code{forall x. p} & $\forall x.\,\varphi$\\
+\code{exists x. p} & \code{\textasciitilde (forall x. \textasciitilde p)} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent A name that no \code{abbrevTerm}, \code{abbrev} or line of the table explains is a variable, and it stands without arguments.
+\code{abbrevTerm $l$ := $t$;} and \code{abbrev $c$($x_1$, \dots, $x_k$) := $\varphi$;} give the meaning of $l$, a name with or without variables as arguments or one of the forms
+\code{\{x\}}, \code{opairK(x, y)}, and of $c(x_1,\dots,x_k)$. Below it, each use is replaced by the right side with the arguments for the variables, all at once and without capture. A right side uses only
+earlier abbreviations and no variables besides the parameters.
+\end{definition}
+
+\section{Proofs}
+\begin{definition}[Steps]
+A \code{step} \code{$s$ = $r$;} proves the formula of the table, where $s_i$ is a name of an earlier step of the same proof and stands for its formula. If no line applies, the proof is not correct.
+\begin{center}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\code{axiom $n$} & the formula of the axiom $n$ \\
+\code{weakening ($\varphi$) ($\psi$)} & $\varphi\to(\psi\to\varphi)$ \\
+\code{frege ($\varphi$) ($\psi$) ($\chi$)} & $(\varphi\to(\psi\to\chi))\to((\varphi\to\psi)\to(\varphi\to\chi))$ \\
+\code{double\_negation ($\varphi$)} & $((\varphi\to\bot)\to\bot)\to\varphi$ \\
+\code{instantiation $x$ ($\varphi$) ($t$)} & $(\forall x.\,\varphi)\to\varphi[t/x]$ \\
+\code{quantified\_implication $x$ ($\varphi$) ($\psi$)} & $(\forall x.\,\varphi\to\psi)\to(\varphi\to\forall x.\,\psi)$, if $x$ is not free in $\varphi$ \\
+\code{refl ($t$)} & $t=t$ \\
+\code{leibniz $x$ ($\varphi$) ($s$) ($t$)} & $s=t\to(\varphi[s/x]\to\varphi[t/x])$ \\
+\code{mp $s_1$ $s_2$} & $\psi$, if $s_1$ is $\varphi\to\psi$ and $s_2$ is $\varphi$ \\
+\code{gen $x$ $s_1$} & $\forall x.\,\varphi$, if $s_1$ is $\varphi$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent A theorem \code{theorem $n$ : $\varphi$ proof \dots\ qed $s$; end;} is \emph{proved} if every step proves a formula, the names of its steps are distinct, and the step $s$ proves $\varphi$.
+\end{definition}
+Free variables may be generalised at once: a theorem has no hypotheses. The axioms are listed in \sitelink{rules/nbgt_rules.pdf}{\emph{Derivation Rules of NBGT}}.
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

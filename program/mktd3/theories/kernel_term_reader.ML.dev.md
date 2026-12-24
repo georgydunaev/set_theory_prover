@@ -5,21 +5,8 @@ Its declarations state theorems in the concrete syntax of `DependentSyntax.Term`
 `theory_reader.ML` with its abbreviations (several names in one binder group, several groups,
 applications of several arguments).
 
-```
-file     ::= "theory" "MKTD3" ";" { decl }
-decl     ::= "use" STRING ";"
-           | ("section" | "subsection") STRING ";"
-           | ("abbrevType" | "abbrevFm") NAME { group } ":=" TERM ";"
-           | ("abbrevTerm" | "abbrevPrf") NAME { group } ":" TERM ":=" TERM ";"
-           | "definition" NAME { group } ":" ("Prop" | "Class") ":=" TERM ";"
-           | "member" "definition" NAME { group } "(" NAME ":" "Class" ")" ":=" TERM ";"
-           | "pair" "definition" NAME { group } "(" NAME NAME ":" "Class" ")" ":=" TERM ";"
-           | "constant" NAME ":" TERM ";"
-           | "axiom" NAME ":" TERM ";"
-           | "term" "theorem" NAME ":" TERM (":=" TERM | "by" TACTIC NUMBER) ";"
-group    ::= "(" NAME { NAME } ":" TERM ")"
-TACTIC   ::= "classEquation" | "routine"
-```
+The grammar is `docs/reference/syntaxes/grammars/mktd3.peg`, explained in `docs/reference/syntaxes/mktd3_file_syntax.tex`;
+`tests/test_file_syntaxes.py` runs it on every file. A change of the syntax changes the grammar too.
 
 Comments: `#` to the end of the line and `(* ... *)`. The library: `library.mktd3`, which uses the last
 file of a chain in which each file uses the one before it, in the order of checking; shared

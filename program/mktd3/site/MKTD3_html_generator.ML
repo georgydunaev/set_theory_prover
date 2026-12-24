@@ -75,6 +75,7 @@ val _ =
         [(outline_mktd3_stem ^ ".html", "Outline"), (mktd3_library_stem ^ ".html", "Index entries"),
          (References.symbolPage "index", "Symbol index"),
          ("../syntaxes/mktd3_syntax.pdf", nameMKTD3 ^ " syntax (PDF)"),
+         ("../syntaxes/mktd3_file_syntax.pdf", "Syntax of .mktd3 files (PDF)"),
          ("../rules/mktd3_rules.pdf", nameMKTD3 ^ " rules (PDF)"),
          ("../models/mktd3_model.pdf", nameMKTD3 ^ " model (PDF)")]))))
     val _ = write_both (mktd3_library_stem ^ ".html") nbg_html

@@ -1,0 +1,155 @@
+% set_theory_prover/docs/reference/syntaxes/mktd1_file_syntax.tex
+% Source of truth: program/mktd1/theories/mktd1_reader.ML and program/mktd1/ansii_parser.ML.
+\input{file_syntax_common}
+\title{Syntax of \code{.mktd1} files}
+\begin{document}
+\sloppy
+\maketitle
+\begin{abstract}
+A \code{.mktd1} file belongs to the theory MKTD1. It holds lemmas in the usual notation of class theory, each with a proof in steps. This article defines the texts, the formulas they stand for, and what each step of a proof does.
+The part of the library that is written in this format is published as \sitelink{generated/MKTD1.mktd1}{\code{MKTD1.mktd1}}.
+\end{abstract}
+\grammarnotation
+
+\section{Grammar}
+\grammarfile{mktd1}
+\subsection*{Conditions beyond the grammar}
+\begin{itemize}[leftmargin=*]
+\item The path of a \code{use} starts at the directory of the file. A file reached twice is read once, at the first place.
+\item After the declared name of an \code{abbrevFm}, \code{abbrevTerm}, \code{definition}, \code{defAlias} and \code{rule} there is white space, and so there is around \code{proof}, \code{by} and \code{where}.
+\item In \code{forall $x_1\dots x_k$.}\ with $k\ge2$ the point follows $x_k$ at once.
+\item A declared operator or predicate stands with as many arguments as it has parameters, and a constant such as \code{On} with none.
+\item \code{sss} and \code{semi-singleton} are the predicates that the library writes after their first argument; the grammar has a word for each.
+\end{itemize}
+
+\section{Formulas and classes}
+The abstract syntax is that of \sitelink{syntaxes/mktd1_syntax.pdf}{\emph{Syntax of MKTD1}}.
+\begin{definition}[Meaning]\label{def:mktd1}
+The texts on the left stand for what is on the right.
+\begin{center}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}L{7.6cm}L{9cm}@{}}
+\toprule
+\code{Top}, \code{T}; \ \code{Bot}, \code{F} & $\top$; \ $\bot$\\
+\code{\textasciitilde phi} & $\neg\varphi$ \\
+\code{phi /\textbackslash\ psi}, \ \code{phi \textbackslash/ psi} & $\varphi\wedge\psi$, \ $\varphi\vee\psi$\\
+\code{phi --> psi}, \ \code{phi <--> psi} & $\varphi\to\psi$, \ $\varphi\leftrightarrow\psi$ \\
+\code{forall x. phi}, \ \code{exists x. phi} & $\forall x.\,\varphi$, \ $\exists x.\,\varphi$\\
+\code{exists!\ x. phi}, \ \code{!\ x. phi} & exactly one $x$, \ at most one $x$ \\
+\code{forall (x in A). phi} & $\forall x.\,(x\in A\to\varphi)$\\
+\code{exists (x in A). phi} & $\exists x.\,(x\in A\wedge\varphi)$ \\
+\code{A in B}, \ \code{A notin B} & $A\in B$, \ $\neg A\in B$\\
+\code{A = B}, \ \code{A != B} & $A=B$, \ $\neg A=B$ \\
+\code{A c= B}, \ \code{A C B} & $A\subseteq B$\\
+\code{A < B}, \ \code{A <= B}, \ \code{A =<= B} & $A$ smaller than $B$; \ at most as big \\
+\code{A set}, \ \code{A proper} & set, \ proper class\\
+\code{g : A -> B} & $g$ maps the class $A$ to $B$ \\
+\midrule
+\code{0}, \code{EmptySet}; \ \code{V}, \code{Sets} & $\emptyset$; \ $V$\\
+\code{On}; \ \code{omega} & the ordinals; \ $\omega$ \\
+\code{\{x | phi\}} & $\{x\mid\varphi\}$\\
+\code{\{A\}}, \ \code{\{A, B\}} & $\{A\}$, \ $\{A,B\}$ \\
+\code{(A, B)}, \ \code{opairK(A, B)} & Dunaev pair, \ Kuratowski pair\\
+\code{pr1(A)}, \ \code{pr2(A)}, \ \code{pr(s)(A)} & projections; \ to the tag $s$ \\
+\code{A u+ B}, \ \code{A n+ B} & $A\cup B$, \ $A\cap B$\\
+\code{Union(A)}, \ \code{Inter(A)} & $\bigcup A$, \ $\bigcap A$ \\
+\code{Pow(A)}, \code{Power(A)} & $\mathcal P(A)$\\
+\code{Dom(F)}; \ \code{|A|} & domain; \ cardinality \\
+\code{F(A)}, \ \code{F[A]} & value of $F$ at $A$, \ image of $A$\\
+\code{IF phi THEN A ELSE B FI} & $A$ if $\varphi$, else $B$ \\
+\code{eps x. phi} & a set $x$ with $\varphi$, if there is one\\
+\code{iota x. phi} & the $x$ with $\varphi$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent The other postfix words and the words before \code{(} name the predicates and operators of the library with these names, and \code{phi --> psi} is also written \code{phi -> psi}, \code{phi <--> psi} also \code{phi <-> psi}, \code{A u+ B} also \code{A cup B}, \code{A n+ B} also \code{A cap B}.
+$\wedge$, $\vee$, $\to$, $\leftrightarrow$ associate to the right and bind in this order, $\wedge$ closest; a quantifier reaches as far to the right as possible. \code{u+} and \code{n+} associate to the left, with the same strength.
+A name with arguments is the declared operator or predicate of this name. If there is none, \code{f(A)} is the value of the class variable $f$ in a class, and the predicate symbol $f$ applied to $A$ in a formula. A name alone is a variable or a declared constant.
+\end{definition}
+
+\code{forall x y. phi} is written for \code{forall x. forall y. phi}, and \code{exists} likewise. Declared abbreviations are replaced in the text before it is read:
+\begin{definition}[\code{abbrevFm}, \code{abbrevTerm}]
+After \code{abbrevFm $c$ ($x_1\dots x_k$) := $b$;}, $c(a_1,\dots,a_k)$ is replaced by \code{($b'$)}, where $b'$ is $b$ with \code{($a_i$)} for each word $x_i$, and with the earlier abbreviations replaced in turn. For $k=0$ the word $c$ is replaced; so
+to apply it to $A$ one writes \code{($c$)($A$)}. The replacement is one of words: a variable of $a_i$ that $b$ binds is captured.
+\end{definition}
+
+\section{Declarations}
+\begin{center}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}L{7.2cm}L{9.4cm}@{}}
+\toprule
+\code{definition $d$ ($\bar x$) : $\alpha$ <--> $\varphi$} & the predicate at the head of $\alpha$ is new, and $\forall\bar x.\,(\alpha\leftrightarrow\varphi)$ is the definition $d$ \\
+\code{definition $d$ ($\bar x$) : $A$ = $B$} & the operator at the head of $A$ is new, and $\forall\bar x.\,A=B$ is the definition $d$ \\
+\code{definition $d$ ($\bar x$) elem $z$ : $z$ in $A$ <--> $\varphi$} & the operator at the head of $A$ is new, defined by $\forall\bar x\,\forall z.\,(z\in A\leftrightarrow\varphi)$ \\
+\code{defAlias $a$ := $d$} & $a$ is a second name of the definition $d$ \\
+\code{rule $r$ [$\bar x$] ($h_1$ : $\varphi_1$)\dots\ : $\psi$ $\beta$} & a derived rule: $\psi$ from $\varphi_1,\dots$, for all classes $\bar x$, proved by the block $\beta$ from the facts $h_i$ \\
+\code{lemma $n$ : $\varphi$ $\beta$} & $\varphi$, proved by the block $\beta$; later proofs cite it as $n$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent The arguments of the new head are the parameters $\bar x$, and no bound variable of the right side is one of them.
+
+\section{Proofs}
+A block is checked in a state $(\Gamma,H,\varphi)$: hypotheses $\Gamma$, facts $H$ (names with formulas proved from $\Gamma$) and the formula $\varphi$ to prove. The block of a lemma starts with $\Gamma=\emptyset$, $H=\emptyset$.
+\begin{definition}[Steps]
+The steps of a block change the state in turn.
+\begin{center}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}L{5.6cm}L{11cm}@{}}
+\toprule
+\code{take $x_1\dots x_k$} & the block proves its formula for all $x_1,\dots,x_k$ \\
+\code{assume $h$ : $\alpha$} & adds $\alpha$ to $\Gamma$ and $h:\alpha$ to $H$ \\
+\code{have $h$ : $\alpha$ by $r$} & $r$ proves $\alpha$; adds $h:\alpha$ to $H$ \\
+\code{have $h$ : $\alpha$ $\beta$} & the block $\beta$ proves $\alpha$ in the state $(\Gamma,H,\alpha)$; adds $h:\alpha$ to $H$ \\
+\code{note $h$ = $r$} & adds $h:\alpha$ to $H$, where $\alpha$ is the formula that $r$ proves \\
+\code{obtain $x_1\dots x_k$ where $h$ : $\alpha$ by $r$} & $r$ proves $\exists x_1\dots\exists x_k.\,\alpha$; the rest of the block has the hypothesis and fact $h:\alpha$. No $x_i$ is free in $\Gamma$ or in the formula shown \\
+\code{show $\alpha$ by $r$}, \ \code{show $\alpha$ $\beta$} & proves $\alpha$; the last step \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent If the block takes $\bar x$, assumes $\alpha_1,\dots,\alpha_m$ in this order and shows $\psi$, it proves $\forall\bar x.\,(\alpha_1\to\dots\to\alpha_m\to\psi)$, and this must be the formula $\varphi$ up to the names of bound variables. No taken variable is free in a hypothesis of an enclosing block.
+\end{definition}
+
+\begin{definition}[Reasons]
+A \code{reason} $w\;e_1\dots e_n$ is looked up in the table. If $w$ is not there with these arguments, it is, in this order: a derived rule (\code{rule}), with the classes first; a fact of $H$; a lemma or theorem named in the kernel; an axiom. These, except the rule, take at most
+one argument \code{[$t_1$, \dots, $t_k$]}, which puts $t_i$ for the $i$-th outermost quantifier. \code{(r)} is $r$. Below, $r:\alpha$ says that $r$ proves $\alpha$.
+\begin{center}
+\renewcommand{\arraystretch}{1.1}
+\begin{longtable}{@{}L{6.4cm}L{10.3cm}@{}}
+\toprule
+\code{top}; \ \code{not\_bot} & $\top$; \ $\neg\bot$ \\
+\code{use r s} & $\beta$ from $r:\alpha\to\beta$ and $s:\alpha$ \\
+\code{fwd r s}; \ \code{bwd r s} & $\beta$ from $r:\alpha\leftrightarrow\beta$ and $s:\alpha$; \ $\alpha$ from $r:\alpha\leftrightarrow\beta$ and $s:\beta$ \\
+\code{andI r s}; \ \code{andE1 r}, \code{andE2 r} & $\alpha\wedge\beta$; \ its first, second part \\
+\code{orI1 \{b\} r}; \ \code{orI2 \{a\} r} & $\alpha\vee\beta$ from $r:\alpha$; \ from $r:\beta$ \\
+\code{orE d r s} & $\gamma$ from $d:\alpha\vee\beta$, $r:\alpha\to\gamma$, $s:\beta\to\gamma$ \\
+\code{cases r s}; \ \code{classical r} & $\gamma$ from $r:\alpha\to\gamma$, $s:\neg\alpha\to\gamma$; \ $\gamma$ from $r:\neg\gamma\to\gamma$ \\
+\code{id \{a\}} & $\alpha\to\alpha$ \\
+\code{negI r}; \ \code{negE r s} & $\neg\alpha$ from $r:\alpha\to\bot$; \ $\bot$ from $r:\neg\alpha$ and $s:\alpha$ \\
+\code{botE r}; \ \code{botE r \{a\}} & the formula to prove, from $r:\bot$; \ $\alpha$ from $r:\bot$ \\
+\code{inst r [t1, ..., tn]} & $r$ with $t_i$ for its outermost quantifiers \\
+\code{exI \{phi\} [t] r} & the formula \code{phi}, $\exists x.\,\alpha$, from $r:\alpha[t/x]$ \\
+\code{uniqueI \{exists!\ y. phi\} r s} & the formula in braces, from $r:\exists y.\,\varphi$ and $s:\forall y\,\forall w.\,(\varphi\wedge\varphi[w/y]\to y=w)$ \\
+\code{refl [t]}; \ \code{eqSym r}; \ \code{eqTrans r s} & $t=t$; \ $B=A$; \ $A=C$ \\
+\code{eqI r s}; \ \code{eqSub1 r}, \code{eqSub2 r} & $A=B$ from $A\subseteq B$ and $B\subseteq A$; \ the two inclusions from $A=B$ \\
+\code{iff r s} & $\alpha\leftrightarrow\beta$ from $r:\alpha\to\beta$ and $s:\beta\to\alpha$ \\
+\code{subI r}; \ \code{subE r s} & $A\subseteq B$ from $r:\forall x.\,(x\in A\to x\in B)$; \ $t\in B$ from $r:A\subseteq B$ and $s:t\in A$ \\
+\code{in\_set r} & $A$ is a set, from $r:A\in B$ \\
+\code{rewrite [r1, ..., rn] s} & the formula to prove, from $s$, which differs from it only by exchanging the sides of the equations $r_i$ \\
+\code{unfold d [t1, ..., tn]} & the definition $d$ at the classes $t_i$ \\
+\code{elem d [t1, ..., tn] [z]} & $z\in A\leftrightarrow(z\text{ is a set}\wedge\dots)$ for the class $A$ that $d$ defines, at $t_i$ \\
+\code{compr [\{y | phi\}] [t]} & $t\in\{y\mid\varphi\}\leftrightarrow(t\text{ is a set}\wedge\varphi[t/y])$ \\
+\code{if\_true \{phi\} [A, B]}; \ \code{if\_false} \dots & $\varphi\to\code{IF phi THEN A ELSE B FI}=A$; \ $\neg\varphi\to\code{IF phi THEN A ELSE B FI}=B$ \\
+\bottomrule
+\end{longtable}
+\end{center}
+\end{definition}
+\begin{remark}
+The reader also accepts the notation in which formulas are printed with quotation marks and stored sorts, \code{<|\dots|>}, \code{[|\dots|]} and \code{[\dots @\dots]}. It also accepts a quantifier without the point after its variable, and a reserved word as the name of a variable. These are not part of the format.
+\end{remark}
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

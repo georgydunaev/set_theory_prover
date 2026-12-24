@@ -1,0 +1,21 @@
+%lexemes
+skip    [ \t\n\v\f\r]+
+skip    #[^\n]*
+MARK    :=|<-->|-->|/\\|\\/|c=|[(),:;.=~]
+STRING  "[^"\n]*"
+NAME    [A-Za-z][A-Za-z0-9_]*
+%syntax
+file       <- 'theory' 'ZFCT' ';' section section section end
+section    <- 'section' STRING ';' (abbrev / axiom / theorem)*
+abbrev     <- 'abbrev' formula ':=' formula ';'
+axiom      <- 'axiom' NAME parameter* ':' formula ';'
+theorem    <- 'theorem' NAME ':' formula ';'
+parameter  <- '(' NAME ('(' NAME ':' 'Set' (',' NAME ':' 'Set')* ')')? ':' ('prop' / 'Set') ')'
+formula    <- connective / scope
+connective <- part ('-->' / '<-->' / '/\' / '\/') part
+part       <- '(' connective ')' / '(' quantified ')' / simple
+quantified <- ('forall' / 'exists') NAME ('in' NAME)? '.' scope
+scope      <- '(' connective ')' / quantified / simple
+simple     <- '~' ('(' relation ')' / !relation part) / relation / 'Bot' / !reserved NAME ('(' NAME (',' NAME)* ')')?
+relation   <- !reserved NAME ('in' / '=' / 'c=') !reserved NAME
+reserved   <- 'forall' / 'exists' / 'in' / 'Bot'

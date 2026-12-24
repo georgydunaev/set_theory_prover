@@ -8,23 +8,8 @@ missing case and about rules that may disagree: `obt_warnings.ML.dev.md`.
 
 ## Grammar
 
-```
-file     ::= { "use" STRING ";" } { type | const | axiom | schema | theorem | abbrev }
-type     ::= "Type" NAME { premise } { SECTION { rule } } "End" ";"
-SECTION  ::= "Formation" | "Introduction" | "Elimination" | "Computation" | "Uniqueness"
-rule     ::= [ premise { premise } "|-" ] term [ "=COMP=" term ] ":" term ";"
-premise  ::= "(" NAME { "(" NAME ":" term ")" } ":" term ")"
-const    ::= "Const" NAME rule { "and" NAME rule } [ "Computation" { rule } ] "End" ";"
-axiom    ::= "Axm" NAME { premise } ":" term ";"
-schema   ::= "Schema" NAME premise { premise } ":" term ":=" term ";"
-theorem  ::= "Thm" NAME ":" term ":=" term ";"
-abbrev   ::= ("abbrevType" | "abbrevFm") NAME { premise } ":=" term ";"
-           | ("abbrevTerm" | "abbrevPrf") NAME { premise } ":" term ":=" term ";"
-term     ::= NAME | NUMBER | STRING | "(" NAME { argument } ")" | "(" term { term } ")"
-           | "(" NAME "(" NAME ":" term ")" ("->" | "=>" | "*") term ")"
-           | "(" ( "W" | "M" ) "(" NAME ":" term ")" "|" term ")"
-argument ::= term | "(" NAME "." { NAME "." } term ")"
-```
+`docs/reference/syntaxes/grammars/obt.peg`, explained in `docs/reference/syntaxes/obt_file_syntax.tex` with the abstract term of
+each written term; `tests/test_file_syntaxes.py` runs the grammar on every `.obt` file. A change of the syntax changes the grammar too.
 
 `W` and `M` (well-founded trees, and possibly infinite ones) are written with `|` and no other mark: an element of
 `(W (x : A) | (B x))` is no pair, as one of `(Sigma (x : A) * (B x))` is. Each `x` is a constructor, and `(B x)` says how

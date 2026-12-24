@@ -1,0 +1,31 @@
+%lexemes
+skip    [ \t\n\v\f\r]+
+skip    #[^\n]*
+MARK    :=|->|=>|=COMP=|\|-|[():;.*|]
+STRING  "([^"\\\n]|\\["\\n])*"
+NUM     [0-9]+
+NAME    [A-Za-z0-9_']+
+%syntax
+file      <- use* block* end
+use       <- 'use' STRING ';'
+block     <- type / constants / axiom / schema / theorem / abbrev
+type      <- 'Type' NAME premise* section* 'End' ';'
+section   <- ('Formation' / 'Introduction' / 'Elimination') (!stop typing)*
+           / ('Computation' / 'Uniqueness') (!stop equation)*
+stop      <- 'End' / 'Formation' / 'Introduction' / 'Elimination' / 'Computation' / 'Uniqueness'
+typing    <- (premise+ '|-')? term ':' term ';'
+equation  <- (premise+ '|-')? term '=COMP=' term ':' term ';'
+premise   <- '(' NAME parameter* ':' term ')'
+parameter <- '(' NAME ':' term ')'
+constants <- 'Const' NAME typing ('and' NAME typing)* ('Computation' (!'End' equation)*)? 'End' ';'
+axiom     <- 'Axm' NAME premise* ':' term ';'
+schema    <- 'Schema' NAME premise+ ':' term ':=' term ';'
+theorem   <- 'Thm' NAME ':' term ':=' term ';'
+abbrev    <- ('abbrevType' / 'abbrevFm') NAME premise* ':=' term ';'
+           / ('abbrevTerm' / 'abbrevPrf') NAME premise* ':' term ':=' term ';'
+term      <- NUM / NAME / STRING / '(' inside ')'
+inside    <- binder / term argument*
+binder    <- ('W' / 'M') '(' NAME ':' term ')' '|' term
+           / !('W' / 'M') NAME '(' NAME ':' term ')' ('->' / '=>' / '*') term
+argument  <- '(' (NAME '.')+ open ')' / term
+open      <- &NAME inside / term

@@ -1,0 +1,111 @@
+% set_theory_prover/docs/reference/syntaxes/mktd3_file_syntax.tex
+% Source of truth: program/mktd3/theories/kernel_term_reader.ML, theory_reader.ML and
+% program/mktd3/surface/proof_expression_reader.ML.
+\input{file_syntax_common}
+\title{Syntax of \code{.mktd3} files}
+\begin{document}
+\sloppy
+\maketitle
+\begin{abstract}
+A \code{.mktd3} file belongs to the theory MKTD3. Two languages share the extension. In the \emph{term language} the library is written: its statements and proofs are terms
+of the kernel. In the \emph{language of proof expressions} the examples are written: formulas in the notation of set theory, proofs as expressions that are translated into kernel terms.
+After \code{theory} and \code{use} no declaration belongs to both, so the first other declaration tells the language of a file. This article defines both.
+\end{abstract}
+\grammarnotation
+
+\section{The term language}
+\grammarfile{mktd3}
+\input{term_language_body}
+
+\section{The language of proof expressions}
+\begin{definition}[Two additions to the notation]
+A line \code{equal $v\;w$, \dots} in the first part says that a token $v$ counts as the token $w$. In the second part \code{split($a$, $s$, $b$, $f$)} takes, from the place $i$, as follows.
+Let $k\ge i$ be the least place such that $t_{i+1}\dots t_k$ has as many opening as closing brackets, contains no \code{;}, is taken by $a$ as if the text ended at $k$, and for which $s$, then $b$ and then $\code{\&}(f)$
+take tokens from $k$ on. The result is the place after $b$. Brackets are the opening \code{( [ \{ <| << [| let} and the closing \code{) ] \} |> >{}> |] end}, and $t_{i+1}\dots t_k$ closes none that it did not open.
+\end{definition}
+It is needed because \code{=} both states an equality and starts a proof: in \code{B = A = sym(h)} the second one starts the proof.
+\grammarfile{mktd3_proofs}
+
+\subsection*{Classes and formulas}
+\begin{center}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}L{7.6cm}L{9cm}@{}}
+\toprule
+\code{0}, \code{Empty}; \ \code{V} & $\emptyset$; \ $V$\\
+\code{omega}; \ \code{On} & $\omega$; \ the ordinals \\
+\code{\{x | phi\}} & $\{x\mid\varphi\}$\\
+\code{\{a\}}, \ \code{\{a, b\}} & $\{a\}$, \ $\{a,b\}$ \\
+\code{[a, b]}, \code{[a, b]\_D} & the Dunaev pair\\
+\code{pr1(p)}, \ \code{pr2(p)} & its components \\
+\code{(a u b)}, \ \code{(a n b)} & $a\cup b$, \ $a\cap b$\\
+\code{(a * b)}, \ \code{(a /\textbackslash\ b)} & $a\times b$ \\
+\code{U(a)}, \ \code{P(a)}, \code{Pow(a)} & $\bigcup a$, \ $\mathcal P(a)$\\
+\code{Succ(a)} & $a\cup\{a\}$ \\
+\code{a in b}, \ \code{a = b}, \ \code{a c= b} & $a\in b$, \ $a=b$, \ $a\subseteq b$\\
+\code{Set(a)}, \ \code{a set} & $a$ is a set \\
+\code{phi -> psi}, \ \code{\textasciitilde phi} & $\varphi\to\psi$, \ $\varphi\to\bot$\\
+\code{phi <-> psi} & $\varphi\leftrightarrow\psi$ \\
+\code{phi /\textbackslash\ psi}, \ \code{phi \textbackslash/ psi} & $\varphi\wedge\psi$, \ $\varphi\vee\psi$\\
+\code{<|phi|>}, \ \code{[|a|]} & quotation, antiquotation \\
+\code{forall (x y : S) (z : R). phi} & $\forall x{:}S\,\forall y{:}S\,\forall z{:}R.\,\varphi$\\
+\code{exists \dots . phi} & likewise with $\exists$ \\
+\code{ProofsOf(phi)}, \ \code{Proved(phi)} & $\varphi$\\
+\code{(phi : Bool)}, \ \code{(a : Class)} & $\varphi$, \ $a$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent The binary connectives associate to the right. A variable of the sort \code{Set} ranges over sets, one of the sort \code{Class} over classes. A formula that is only a name, or a name with arguments, is a use of a definition.
+The text \code{(A /\textbackslash\ B)} as an argument is a class or a formula; the kind of the parameter decides.
+
+\subsection*{Definitions}
+\code{formula $c$($p_1$, \dots) = $\varphi$} and \code{class $c$($p_1$, \dots) = $a$} make $c$ stand for the formula or the class. A parameter \code{X} or \code{X : Class} is a class, \code{Q : Formula} a formula, and \code{Q(x) : Formula}
+a formula with one class variable; its argument is written \code{u. phi}, or as the name of a formula with one class parameter. Every variable of the body is bound or a parameter. A use is
+replaced by the body with the arguments for the parameters, without capture. A bound variable hides a definition of its name. Names are defined once, and not the names that the grammar or the table above gives a meaning.
+
+\subsection*{Proofs}
+In the table $p:\varphi$ says that the expression $p$ proves $\varphi$. An application \code{h k} associates to the left.
+\begin{center}
+\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{@{}L{7.6cm}L{9.2cm}@{}}
+\toprule
+\code{fn (h : phi) => p}, \ \code{h k} & $\varphi\to\psi$ from $p:\psi$ under $h:\varphi$; \ its use, $\psi$ from $h:\varphi\to\psi$ and $k:\varphi$ \\
+\code{Lam (x : S) => p}, \ \code{tapp(h, a)} & $\forall x{:}S.\,\varphi$ from $p:\varphi$; \ its instance $\varphi[a/x]$ \\
+\code{pair(p, q)}, \ \code{fst(p)}, \ \code{snd(p)} & $\varphi\wedge\psi$ and its two parts \\
+\code{inl(p, psi)}, \ \code{inr(p, phi)} & $\varphi\vee\psi$ from $p:\varphi$ and from $p:\psi$ \\
+\code{case p of inl h => q | inr k => r} & $\chi$ from $p:\varphi\vee\psi$, from $q:\chi$ under $h:\varphi$ and $r:\chi$ under $k:\psi$ \\
+\code{pack(a, p, exists x : S. phi)} & $\exists x{:}S.\,\varphi$ from $p:\varphi[a/x]$ \\
+\code{unpack p as (x, h) in\_let q} & $\chi$ from $p:\exists x.\,\varphi$ and $q:\chi$ under $x$ and $h:\varphi$ \\
+\code{unit}; \ \code{abort(p, phi)} & $\top$; \ $\varphi$ from $p:\bot$ \\
+\code{lem(phi)}; \ \code{dne(p, phi)} & $\varphi\vee\neg\varphi$; \ $\varphi$ from $p:\neg\neg\varphi$ \\
+\code{refl(a)}, \ \code{sym(p)}, \ \code{trans(p, q)} & $a=a$; \ $b=a$ from $a=b$; \ $a=c$ from $a=b$ and $b=c$ \\
+\code{rewrite(p, u. phi, q)} & $\varphi[b/u]$ from $p:a=b$ and $q:\varphi[a/u]$ \\
+\code{unfold(p, phi)}, \ \code{fold(p, phi)}, \ \code{(p : phi)} & $\varphi$ from $p:\psi$, where $\varphi$ and $\psi$ are equal by definition \\
+\code{compr(x. phi, a)} & $a\in\{x\mid\varphi\}\leftrightarrow\ab{Set}(a)\wedge\varphi[a/x]$ \\
+\code{ext(a, b)}, \ \code{heredity(a, b)}, \ \code{dunaev\_proj(a, b)} & the axioms of extensionality, of heredity and of the Dunaev pair for $a$, $b$ \\
+\bottomrule
+\end{longtable}
+\end{center}
+These are abbreviations:
+\begin{center}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}L{7.6cm}L{9.2cm}@{}}
+\toprule
+\code{fn (h k : phi) (l : psi) => p} & \code{fn (h : phi) => fn (k : phi) => fn (l : psi) => p}; \code{Lam} likewise \\
+\code{h[a, b]} & \code{tapp(tapp(h, a), b)} \\
+\code{let val h : phi = p val k : psi = q in r end} & \code{(fn (h : phi) => (fn (k : psi) => r) q) p} \\
+\code{elim\_in(h)}, with $h:a\in\{x\mid\varphi\}$ & \code{fst(compr(x. phi, a)) h} \\
+\code{intro\_in(a in \{x | phi\}, p, q)} & \code{snd(compr(x. phi, a)) pair(p, q)} \\
+\code{theorem c (x : S) (h : phi) : psi = p} & \code{theorem c : forall x : S. phi -> psi = Lam (x : S) => fn (h : phi) => p}; so for each binder, from the left \\
+\code{val}, \ \code{:=} & \code{theorem}, \ \code{=} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent Which $p$ prove which $\varphi$ is decided by the kernel, not by the grammar: the rules are in \sitelink{rules/mktd3_rules.pdf}{\emph{Derivation Rules of MKTD3}}.
+\begin{remark}
+The reader also accepts an empty declaration, \code{;} after \code{;}, and \code{Set} as the name of a variable. These are not part of the format.
+\end{remark}
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

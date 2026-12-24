@@ -1,0 +1,73 @@
+% set_theory_prover/docs/reference/syntaxes/file_syntax_common.tex
+% The preamble and the first section of the articles <format>_file_syntax.tex. The grammars are the files
+% grammars/*.peg, which tools/peg.py runs. Build and publish: bash tools/build_models.sh --publish
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,stmaryrd,booktabs,enumitem,array,fancyvrb,longtable}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
+\newcommand{\sitelink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
+% no ligature may join two signs of a text (-- would be printed as one dash), and a point or colon gets no wider space
+\usepackage{microtype}
+\DisableLigatures{encoding=T1,family=tt*}
+\newcommand{\code}[1]{{\frenchspacing\texttt{#1}}}
+\newcommand{\ab}[1]{\mathrm{#1}}
+\newcommand{\sem}[1]{\llbracket #1\rrbracket}
+\newcommand{\fail}{\mathsf{fail}}
+\newcommand{\grammarfile}[1]{\VerbatimInput[fontsize=\scriptsize,frame=lines,framesep=2mm]{grammars/#1.peg}}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}[definition]{Remark}
+\providecommand{\modelcommit}{(unknown)}
+\providecommand{\modeldate}{\today}
+\author{Obelisk project (set\_theory\_prover)}
+\date{Describes the code at commit \code{\modelcommit}, \modeldate}
+
+\newcommand{\grammarnotation}{%
+\section{How the grammar is written}
+
+A \emph{text} is a finite sequence of bytes. The grammar has two parts: \code{\%lexemes} cuts a text into
+tokens, \code{\%syntax} says which sequences of tokens belong to the format.
+
+\begin{definition}[Tokens]\label{def:tokens}
+The first part is a list of pairs $(K_i,r_i)$ of a class and a regular expression: \code{[...]} is one byte of a set, \code{[\textasciicircum ...]}
+one byte outside it, \code{|} is a choice, \code{*}, \code{+}, \code{?} are repetitions, and \code{\textbackslash} takes the next
+sign literally (\code{\textbackslash n}, \code{\textbackslash t}, \code{\textbackslash v}, \code{\textbackslash f}, \code{\textbackslash r} are the control characters).
+At a place of a text, let $\ell$ be the greatest length of a nonempty piece that starts there and is
+in the language of some $r_i$; let $i$ be the least index whose language has the piece $w$ of length $\ell$. Then the next
+token is $(K_i,w)$, and the rest of the text is cut in the same way. Tokens of the class \code{skip} are left
+out. If no such piece exists, the text is not cut into tokens and is not in the format.
+\end{definition}
+
+\begin{definition}[Expressions]\label{def:peg}
+The second part is a parsing expression grammar \cite{Ford04}: one rule $A\leftarrow e_A$ for each nonterminal $A$. Let $t_1\dots t_n$
+be tokens and $0\le i\le n$. The relation $(e,i)\Rightarrow o$, where the result $o$ is a place $j\ge i$ or $\fail$, is the least one with
+these clauses; $e$ \emph{takes} $t_{i+1}\dots t_j$ if $(e,i)\Rightarrow j$.
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}l@{\quad}L{12.6cm}@{}}
+\toprule
+\code{'w'} & $i+1$ if the word of $t_{i+1}$ is $w$ and its class is not \code{STRING}; else $\fail$ \\
+$K$ & $i+1$ if $t_{i+1}$ has the class $K$; else $\fail$ \\
+\code{end} & $i$ if $i=n$; else $\fail$ \\
+$A$ & the result of $e_A$ at $i$ \\
+$e_1\;e_2$ & the result of $e_2$ at $j$ if $(e_1,i)\Rightarrow j$; $\fail$ if $(e_1,i)\Rightarrow\fail$ \\
+$e_1\;\code{/}\;e_2$ & $j$ if $(e_1,i)\Rightarrow j$; else the result of $e_2$ at $i$ \\
+$e\code{*}$ & the result of $e\code{*}$ at $j$ if $(e,i)\Rightarrow j$; $i$ if $(e,i)\Rightarrow\fail$ \\
+$e\code{+}$, \ $e\code{?}$ & the results of $e\;e\code{*}$ and of $e\;\code{/}\;()$, where $()$ takes nothing \\
+$\code{\&}e$ & $i$ if $(e,i)\Rightarrow j$ for some $j$; else $\fail$ \\
+$\code{!}e$ & $i$ if $(e,i)\Rightarrow\fail$; else $\fail$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent A text is \emph{derived} if it is cut into tokens $t_1\dots t_n$ and $(\code{file},0)\Rightarrow n$.
+\end{definition}
+
+The choice \code{/} is ordered: the second side counts only where the first fails. No nonterminal of the grammars below
+reaches itself without taking a token, and no repeated expression takes the empty sequence. So every $(e,i)$ has
+exactly one result, a text has at most one derivation, and there is nothing ambiguous to resolve.
+\code{tests/test\_file\_syntaxes.py} checks these two properties and runs the printed grammar on the files of the project.
+}

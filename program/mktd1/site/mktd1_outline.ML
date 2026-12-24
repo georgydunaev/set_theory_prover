@@ -683,15 +683,17 @@ fun write_outline () : int =
       in walk spec [] [] end
     val _ = if List.null misplacedAxioms then ()
             else raise Fail ("outline: axioms outside the section Axioms and outside every structure: " ^ String.concatWith ", " misplacedAxioms)
-    val tree = outline_prepare {aliases = aliases, definitions = [], tree = outline_tree
+    (* the rules of the kernel stand first and are numbered with the other rows *)
+    val rules = kernel_rules ()
+    val numbered = outline_prepare {aliases = aliases, definitions = [], tree = rules @ outline_tree
       {spec = spec, items = entryItems, lemmas = lemmaItems, follows = follows, extra = extra}}
+    val (rules, tree) = (List.take (numbered, length rules), List.drop (numbered, length rules))
     fun remember (OlSection {children,...}) = List.app remember children
       | remember (OlItem row) =
           HashArray.update (outline_positions, #name row,
             Substring.string (Substring.takel Char.isDigit (Substring.full (#text row))))
     val _ = List.app remember tree
     val _ = List.app write_lemma lemmas
-    val rules = kernel_rules ()
     val plain = outline_text
       {system = nameMKTD1,
        source = "set_theory_prover/program/mktd1/library/entries.ML and the library lemmas (DefGen.verify)",

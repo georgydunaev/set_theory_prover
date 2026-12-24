@@ -1,0 +1,81 @@
+%lexemes
+skip    [ \t\n\v\f\r]+
+skip    #[^\n]*
+skip    \(\*([^*]|\*+[^*)])*\*+\)
+MARK    -->|->|=>|<-->|<->|/\\|\\/|c=|:=|<\||\|>|<<|>>|\[\||\|\]|[=:;,.|(){}\[\]~]
+STRING  "[^"\n]*"
+WORD    [A-Za-z0-9_'*](-[A-Za-z]|[A-Za-z0-9_'*])*
+ESCAPE  \\[A-Za-z](-[A-Za-z]|[A-Za-z0-9_'*])*
+equal   Val val, Theorem theorem, Formula formula, type formula, Type formula, Theory theory, lam Lam
+equal   Pi forall, Sigma exists, Unit Top, Void Bot, dunaev_fst pr1, dunaev_snd pr2
+equal   \in in, \subseteq c=, \Bot Bot, \bot Bot, \Top Top, \top Top, \forall forall, \exists exists
+equal   \Pi forall, \Sigma exists, \iff <->, \leftrightarrow <->, \longleftrightarrow <->
+equal   \to ->, \rightarrow ->, \longrightarrow ->, \times /\, \land /\, \lor \/, \neg ~, \lnot ~
+equal   \cup u, \cap n, \emptyset 0, \omega omega, \Pow Pow
+%syntax
+file        <- 'theory' 'MKTD3' ';' declaration* end
+declaration <- 'use' STRING ';'
+             / 'formula' head parameters? (':' ('Fm' / 'Prop'))? is formula ';'
+             / 'class' head parameters? is class ';'
+             / ('theorem' / 'val') name binder* ':' statement ';'
+head        <- '(' name ':' name ')' / name
+is          <- '=' / ':='
+parameters  <- '(' parameter (',' parameter)* ')'
+parameter   <- (name / 'P') '(' name ')' (':' 'Formula')? / (name / 'P') (':' ('Class' / 'Formula'))?
+binder      <- '(' name+ ':' (sort ')' / formula ')')
+sort        <- 'Set' / 'Class'
+statement   <- split(formula, is, proof, ';' / 'in' / 'val')
+formula     <- implication (iff formula)?
+implication <- disjunct (implies implication)?
+disjunct    <- conjunct ('\/' disjunct)?
+conjunct    <- atomic ('/\' conjunct)?
+iff         <- '<-->' / '<->'
+implies     <- '-->' / '->' / 'implies'
+atomic      <- 'Top' / 'Bot' / '~' atomic / quantifier
+             / ('Set' / 'ProperClass' / 'LimitOrd' / 'NonemptyLimitOrd' / 'ClassPreuniverse' / 'ClassUniverse'
+                / 'Universe') '(' class ')'
+             / ('FamEq' / 'FamIn') '(' class ',' class ')'
+             / ('FamEqOver' / 'FamInOver') '(' class ',' class ',' class ')'
+             / 'ProofsOf' '(' ('Enc' '(' content ')' / content) ')' / 'Proved' '(' content ')'
+             / 'Holds' '(' class ',' class (',' class)? ')'
+             / '(' formula (':' truth)? ')' / relation / quote / class
+content     <- lquote formula rquote / formula
+quote       <- lquote formula (':' truth)? rquote
+truth       <- 'Bool' / 'Fm' / 'Prop'
+lquote      <- '<|' / '<<'
+rquote      <- '|>' / '>>'
+relation    <- class ('in' / '=' / 'c=') class
+             / class ('set' / 'universe' / 'class-universe' / 'class-preuniverse')
+quantifier  <- ('forall' / 'exists') (('(' name+ ':' sort ')')+ / name+ ':' sort) '.' formula
+class       <- ('pr1' / 'pr2' / 'P' / 'Pow' / 'U' / 'Succ') '(' class ')'
+             / '[' class ',' class ']' '_D'?
+             / quote / lquote class rquote / '[' '[' class ']' ']' / '[|' class '|]'
+             / '{' name '|' formula '}' / '{' class (',' class)? '}'
+             / '(' class ('u' / 'n' / '*' / '/\') class ')' / '(' class (':' sort)? ')'
+             / 'pr' '(' class ')' '(' class ')'
+             / (name / 'P') '(' argument (',' argument)* ')' / name / 'P'
+argument    <- name '.' formula / class &(',' / ')') / formula
+proof       <- simple simple*
+simple      <- primary ('[' class (',' class)* ']')*
+primary     <- 'let' ('val' name ':' statement)+ 'in' proof 'end'
+             / 'fn' (('(' name+ ':' formula ')')+ / name+ ':' formula) '=>' proof
+             / 'Lam' (('(' name+ ':' sort ')')+ / name+ ':' sort) '=>' proof
+             / 'unpack' proof 'as' '(' name ',' name ')' 'in_let' proof
+             / 'case' proof 'of' 'inl' name '=>' proof '|' 'inr' name '=>' proof
+             / 'unit'
+             / ('fst' / 'snd' / 'sym' / 'elim_in') '(' proof ')'
+             / ('pair' / 'trans') '(' proof ',' proof ')'
+             / ('inl' / 'inr' / 'abort' / 'dne' / 'unfold' / 'fold') '(' proof ',' formula ')'
+             / 'tapp' '(' proof ',' class ')' / 'pack' '(' class ',' proof ',' formula ')'
+             / 'lem' '(' formula ')' / 'refl' '(' class ')'
+             / 'rewrite' '(' proof ',' name '.' formula ',' proof ')'
+             / 'intro_in' '(' formula ',' proof ',' proof ')'
+             / 'compr' '(' name '.' formula ',' class ')'
+             / ('ext' / 'heredity' / 'dunaev_proj') '(' class ',' class ')'
+             / '(' proof (':' formula)? ')' / name
+name        <- !reserved WORD
+reserved    <- 'val' / 'theorem' / 'formula' / 'theory' / 'forall' / 'exists' / 'fn' / 'Lam' / 'tapp' / 'pack'
+             / 'unpack' / 'as' / 'in_let' / 'pair' / 'fst' / 'snd' / 'inl' / 'inr' / 'case' / 'of' / 'abort'
+             / 'dne' / 'lem' / 'unit' / 'refl' / 'sym' / 'trans' / 'rewrite' / 'unfold' / 'fold' / 'compr'
+             / 'ext' / 'heredity' / 'dunaev_proj' / 'Set' / 'ProperClass' / 'pr1' / 'pr2' / 'P' / 'Pow'
+             / 'let' / 'end' / 'Succ' / 'Top' / 'Bot' / 'Holds' / 'implies' / 'in'

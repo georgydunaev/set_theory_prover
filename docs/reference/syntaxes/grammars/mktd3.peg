@@ -1,0 +1,35 @@
+%lexemes
+skip    [ \t\n\v\f\r]+
+skip    #[^\n]*
+skip    \(\*([^*]|\*+[^*)])*\*+\)
+MARK    :=|->|=>|[():;,*=]
+STRING  "[^"\n]*"
+NUM     [0-9]+
+WORD    [A-Za-z0-9_'%]+
+%syntax
+file        <- 'theory' 'MKTD3' ';' declaration* end
+declaration <- 'use' STRING ';'
+             / ('section' / 'subsection') STRING ';'
+             / ('abbrevType' / 'abbrevFm') name group* ':=' open ';'
+             / ('abbrevTerm' / 'abbrevPrf') name group* ':' open ':=' open ';'
+             / 'definition' name group* ':' ('Prop' / 'Class') ':=' open ';'
+             / ('member' / 'pair') 'definition' name group+ ':=' open ';'
+             / ('constant' / 'axiom') name ':' open ';'
+             / 'term' 'theorem' name ':' open (':=' open / 'by' tactic NUM) ';'
+tactic      <- 'routine' / 'classEquation'
+group       <- '(' name+ ':' term ')'
+open        <- &'let' term / inside / atom
+term        <- ('LargeType' / 'SmallType') NUM / atom
+atom        <- NUM / let / 'Prop' / 'Class' / 'Nat' / 'SetSort' / '(' inside ')' / name
+let         <- 'let' 'val' name ':' term '=' term 'in' term 'end'
+inside      <- 'Pi' group+ '->' term / 'Sigma' group+ '*' term / 'fn' group+ '=>' term
+             / form / term ',' term / term term+
+form        <- ('Tree' / 'List' / 'nil' / 'succ' / 'fst' / 'snd' / 'refl') term
+             / ('Sum' / 'leaf' / 'W') term term
+             / ('inl' / 'inr' / 'branch' / 'cons' / 'Id') term term term
+             / ('sup' / 'nat_rec') term term term term
+             / ('wrec' / 'tree_rec' / 'list_rec') term term term term term
+             / ('sum_rec' / 'transport') term term term term term term
+name        <- !reserved WORD
+reserved    <- 'Pi' / 'Sigma' / 'fn' / 'Prop' / 'Class' / 'Nat' / 'SetSort' / 'LargeType' / 'SmallType'
+             / 'let' / 'val' / 'in' / 'end' / 'Thm' / 'by'

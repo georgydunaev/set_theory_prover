@@ -1,0 +1,23 @@
+% set_theory_prover/docs/reference/syntaxes/mktd2_file_syntax.tex
+% Source of truth: program/mktd3/theories/kernel_term_reader.ML (theoryOfPath, subsetSource).
+\input{file_syntax_common}
+\title{Syntax of \code{.mktd2} files}
+\begin{document}
+\sloppy
+\maketitle
+\begin{abstract}
+A \code{.mktd2} file belongs to the theory MKTD2. It is written in the term language of \sitelink{syntaxes/mktd3_file_syntax.pdf}{\code{.mktd3} files}, with \code{theory MKTD2;} as its first declaration.
+The project has one, \sitelink{generated/MKTD2.mktd2}{\code{MKTD2.mktd2}}, generated from the library of MKTD3: the theorems of MKTD2, with the abbreviations, definitions and constants they use.
+\end{abstract}
+\grammarnotation
+
+\section{The term language}
+\grammarfile{mktd2}
+\input{term_language_body}
+
+\section{Which terms belong to MKTD2}
+The grammar is that of MKTD3, and so are the abstract terms. Which of them MKTD2 allows, in particular which universes, is not a matter of the text but of the typed term:
+\sitelink{syntaxes/mktd2_syntax.pdf}{\emph{Syntax of MKTD2}} defines it.
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

@@ -1,0 +1,75 @@
+% set_theory_prover/docs/reference/syntaxes/obt_file_syntax.tex
+% Source of truth: program/obt/obt_type_checker.ML (tokenize, readAfter) and tools/theory_files.py (use).
+\input{file_syntax_common}
+\title{Syntax of \code{.obt} files}
+\begin{document}
+\sloppy
+\maketitle
+\begin{abstract}
+An \code{.obt} file declares types, constants and axioms by their rules and proves theorems from them. It is the common format of
+Obelisk: ZFCT, ROCQ, LEAN, HoTT and AnTT are given as \code{.obt} files, and MKTD3 is exported to one.
+This article defines which texts are \code{.obt} files, and the abstract term that each written term stands for.
+When the type checker accepts a file is another question; its source, \code{program/obt/obt\_type\_checker.ML}, answers that.
+\end{abstract}
+\grammarnotation
+
+\section{Grammar}
+\grammarfile{obt}
+Moreover, each \code{use} stands alone on its line, up to a comment, and its \code{STRING} is a path that ends in \code{.obt}. The path starts at the
+directory of the file, and no file uses itself, directly or through others.
+
+\section{Abstract terms}
+\begin{definition}
+Let $x$ range over variables, $c$ over symbols and $P$ over premise names. Abstract terms $t$ and arguments $a$ are
+\[ t ::= x \mid c(a_1,\dots,a_n) \mid P(t_1,\dots,t_n), \qquad a ::= x_1\dots x_k.\,t \qquad (n,k\ge 0). \]
+$x_1\dots x_k.\,t$ binds the distinct variables $x_1,\dots,x_k$ in $t$. Terms that differ only in the names of
+bound variables are the same term.
+\end{definition}
+
+An environment is a triple $E=(V,M,T)$: the set $V$ of the bound variables in scope, the partial function $M$ from the names of the premises
+in scope to their numbers of parameters, and the set $T$ of the names of the earlier theorems without premises (see
+Definition~\ref{def:scope}). $E,x$ is $E$ with $x$ added to $V$.
+
+\begin{definition}[Meaning of a term]\label{def:meaning}
+$\sem{\cdot}_E$ is the partial function from derived \code{term}s to abstract terms given by these clauses. Where none applies, or a side condition fails, it is undefined.
+\begin{enumerate}[leftmargin=*]
+\item Numeral: $\sem{n}_E=\ab{succ}(\dots\ab{succ}(\ab{0}())\dots)$ with $n$ times $\ab{succ}$, for $n\le 100000$.
+\item String: $\sem{\code{"}b_1\dots b_m\code{"}}_E=\sem{\code{(implode }l_1\code{)}}_E$, where $l_i=\code{(cons UChar8 (uchar8 }d_7\dots d_0\code{) }l_{i+1}\code{)}$,
+ $l_{m+1}=\code{(nil UChar8)}$, and $d_7\dots d_0$ are the bits of the byte $b_i$, the highest first, each written \code{b0} or \code{b1}. The escapes
+ \code{\textbackslash\textbackslash}, \code{\textbackslash"} and \code{\textbackslash n} stand for one byte each.
+\item Name $w$ alone: the variable $w$ if $w\in V$; otherwise $w()$, a premise if $M(w)=0$ and a symbol if $w\notin\ab{dom}M$. It is undefined if $M(w)>0$.
+\item Application \code{($h\;a_1\dots a_n$)}. Let $t\cdot t'=\ab{app}(t,t')$, associated to the left.
+ \begin{enumerate}
+ \item $h$ is not a name, or $h\in V\cup T$, or $M(h)=0$: $\sem{h}_E\cdot\sem{a_1}_E\cdots\sem{a_n}_E$, and no $a_i$ binds a variable.
+ \item otherwise $M(h)=k>0$: $h(\sem{a_1}_E,\dots,\sem{a_k}_E)\cdot\sem{a_{k+1}}_E\cdots\sem{a_n}_E$, for $n\ge k$, and no $a_i$ binds a variable.
+ \item otherwise: the symbol $h(\sem{a_1}_E,\dots,\sem{a_n}_E)$.
+ \end{enumerate}
+ The premise case is chosen only when $h\notin V\cup T$.
+\item Binder \code{($h$ ($x$ : $A$) $s$ $t$)} with a separator $s$: $h(\sem{A}_E,\;x.\,\sem{t}_{E,x})$, if $h\notin V\cup T\cup\ab{dom}M$.
+ The separators \code{->}, \code{=>} and \code{*} make no difference to the term.
+\item Argument \code{($x_1$. \dots\ $x_k$. $t$)}: $x_1\dots x_k.\,\sem{t}_{E,x_1,\dots,x_k}$ for distinct $x_i$. Here \code{(x. f a)} is written for \code{(x. (f a))}.
+\item Argument $w$, a name with $w\notin V$ and $M(w)=k>0$: $x_1\dots x_k.\,w(x_1,\dots,x_k)$. Any other argument $t$ is $\sem{t}_E$, with no bound variable.
+\end{enumerate}
+\end{definition}
+
+\begin{definition}[Scope]\label{def:scope}
+Each block is read with $V=\emptyset$ and $M=\emptyset$.
+\begin{itemize}[leftmargin=*]
+\item A premise \code{($P$ ($x_1$ : $A_1$) \dots\ ($x_k$ : $A_k$) : $B$)} is read with $A_i$ in $E,x_1,\dots,x_{i-1}$ and $B$ in $E,x_1,\dots,x_k$. Everything after it in the
+ same rule or declaration is read with $M(P)=k$; a later premise hides an earlier one of the same name.
+\item The premises of a \code{Type} block stand before the premises of each of its rules. The premises of a rule reach to the end of the rule.
+\item $T$ holds the names declared by \code{Thm}, by \code{Axm} without a premise and by \code{abbrevPrf} without a premise, in the files that this one uses and
+ above the place in this file. \code{Thm $n$} and \code{Axm $n$} without a premise require $n\notin T$.
+\end{itemize}
+\end{definition}
+
+A text is an \emph{\code{.obt} file} if it is derived, the conditions on \code{use} hold and $\sem{\cdot}$ is defined for each of its terms.
+
+\begin{remark}
+\code{type}, \code{prop}, \code{app}, \code{succ} and \code{0} are symbols like any other: the grammar reserves no name. What \code{Pi}, \code{Sigma} or \code{fn} mean is
+said by the rules of the file.
+\end{remark}
+\paragraph{Sources.} Rules with premises and abstractions follow the presentation of type theory by Martin-L\"of \cite{MartinLof75}.
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

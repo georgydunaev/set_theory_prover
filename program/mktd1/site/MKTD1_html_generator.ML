@@ -48,6 +48,7 @@ val _ =
          ("symbols/index.html", "Symbol index"), ("proofs/defined_symbols.html", "Registered definitions"),
          ("proofs/constructors.html", "Proof constructors"),
          ("../syntaxes/mktd1_syntax.pdf", nameMKTD1 ^ " syntax (PDF)"),
+         ("../syntaxes/mktd1_file_syntax.pdf", "Syntax of .mktd1 files (PDF)"),
          ("../rules/mktd1_rules.pdf", nameMKTD1 ^ " rules (PDF)"),
          ("../models/mktd1_model.pdf", nameMKTD1 ^ " model (PDF)")])) ^ html_footer)
 

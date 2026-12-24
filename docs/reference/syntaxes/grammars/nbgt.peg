@@ -1,0 +1,36 @@
+%lexemes
+skip    [ \t\n\v\f\r]+
+skip    #[^\n]*
+MARK    :=|<-->|-->|/\\|\\/|n\+|[(){}\[\],:;.=~*]
+STRING  "[^"\n]*"
+NAME    [A-Za-z][A-Za-z0-9_]*
+%syntax
+file       <- 'theory' 'NBGT' ';' section section section end
+section    <- 'section' STRING ';' (termabbrev / abbrev / axiom / theorem)*
+termabbrev <- 'abbrevTerm' term ':=' term ';'
+abbrev     <- 'abbrev' NAME '(' NAME (',' NAME)* ')' ':=' formula ';'
+axiom      <- 'axiom' NAME ':' formula ';'
+theorem    <- 'theorem' NAME ':' formula 'proof' step+ 'qed' NAME ';' 'end' ';'
+step       <- NAME '=' rule ';'
+rule       <- 'axiom' NAME
+            / 'weakening' given given
+            / 'frege' given given given
+            / 'double_negation' given
+            / 'instantiation' NAME given object
+            / 'quantified_implication' NAME given given
+            / 'refl' object
+            / 'leibniz' NAME given object object
+            / 'mp' NAME NAME
+            / 'gen' NAME NAME
+given      <- '(' formula ')'
+object     <- '(' term ')'
+formula    <- ('forall' / 'exists') NAME '.' formula / closed
+closed     <- relation / '~' ('(' relation ')' / !relation closed) / 'Bot'
+            / '(' closed ('-->' / '<-->' / '/\' / '\/') closed ')'
+            / '(' &('forall' / 'exists') formula ')'
+            / NAME '(' term (',' term)* ')'
+relation   <- term ('in' / '=') term
+term       <- basic ('[' term ']')*
+basic      <- '{' term (',' term)? '}' / '(' term ('n+' term / '*' 'V') ')'
+            / !reserved NAME ('(' term (',' term)* ')')?
+reserved   <- 'forall' / 'exists' / 'in' / 'Bot'

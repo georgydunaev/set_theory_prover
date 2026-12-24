@@ -1,0 +1,60 @@
+%lexemes
+skip    [ \t\n\v\f\r]+
+skip    #[^\n]*
+MARK    :=|<-->|<->|-->|->|=<=|<=|!=|c=|u\+|n\+|/\\|\\/|exists!|[()\[\]{}|,:.;=<~!]
+STRING  "[^"\n]*"
+NAME    [A-Za-z_](-[A-Za-z]|[A-Za-z0-9_'])*|[0-9]+
+%syntax
+file        <- 'theory' 'MKTD1' ';' declaration* end
+declaration <- 'use' STRING ';'
+             / ('section' / 'subsection') STRING ';'
+             / 'abbrevFm' NAME names? ':=' formula ';'
+             / 'abbrevTerm' NAME names? ':=' class ';'
+             / 'definition' NAME names? 'elem' NAME ':' NAME 'in' class '<-->' formula ';'
+             / 'definition' NAME names? ':' (atomic '<-->' formula / class '=' class) ';'
+             / 'defAlias' NAME ':=' NAME ';'
+             / 'rule' NAME ('[' NAME* ']')? ('(' NAME ':' formula ')')* ':' formula block ';'
+             / 'lemma' NAME ':' formula block ';'
+names       <- '(' NAME* ')'
+block       <- 'proof' (opening / fact)* (obtain (fact / obtain)*)? show 'qed'
+opening     <- 'take' NAME+ ';' / 'assume' NAME ':' formula ';'
+fact        <- 'have' NAME ':' formula ('by' reason / block) ';' / 'note' NAME '=' reason ';'
+obtain      <- 'obtain' (!'where' NAME)+ 'where' NAME ':' formula 'by' reason ';'
+show        <- 'show' formula ('by' reason / block) ';'
+reason      <- '(' reason ')' / 'rewrite' '[' reason (',' reason)* ']' evidence / NAME evidence*
+evidence    <- '(' reason ')' / '[' (class (',' class)*)? ']' / '{' formula '}' / NAME
+formula     <- implication (('<-->' / '<->') formula)?
+implication <- disjunct (('-->' / '->') implication)?
+disjunct    <- conjunct ('\/' disjunct)?
+conjunct    <- atomic ('/\' conjunct)?
+atomic      <- '~' atomic
+             / ('forall' / 'exists' / 'exists!' / '!') bound formula
+             / ('Tr' / 'Hereditary' / 'Powerful' / 'Pairful' / 'Tight' / 'Ind' / 'Ord' / 'Card' / 'Set' / 'isSet'
+                / 'ProperClass' / 'class-preuniverse' / 'class-universe' / 'universe') '(' class ')'
+             / '(' relation ')' / relation / '(' formula (':' type)? ')'
+             / 'Top' / 'T' / 'Bot' / 'F'
+             / variable '(' class (',' class)* ')' / variable
+bound       <- NAME+ ('.' / ',') / NAME ':' type ('.' / ',')
+             / '(' NAME ((':' type) / ('in' class))? ')' ('.' / ',')?
+type        <- NAME ('.' NAME)?
+relation    <- class ('=' / '!=' / 'in' / 'notin' / 'c=' / 'C' / '<=' / '=<=' / '<') class
+             / class ':' class ('-->' / '->') class
+             / class 'concentrated' 'set' 'values' / class 'flat' 'proper' 'values'
+             / class 'sss' class / class postfix
+postfix     <- 'set' / 'proper' / 'class-preuniverse' / 'class-universe' / 'universe' / 'singleton' / 'family'
+             / 'function' / 'class-function' / 'injective' / 'class-injection' / 'set-valued' / 'transitive'
+             / 'semi-singleton' / 'Hereditary' / 'Powerful' / 'Pairful' / 'Tight' / 'Ind'
+class       <- applied (('u+' / 'cup' / 'n+' / 'cap') applied)*
+applied     <- primary ('[' class ']' / '(' class ')')*
+primary     <- '(' conditional ')' / conditional / '|' class '|' / '{' '}'
+             / '{' (NAME (':' type)? / '(' NAME ':' type ')') '|' formula '}' / '{' class (',' class)? '}'
+             / '(' class ',' class ')' / '(' class (':' type)? ')'
+             / ('Dom' / 'Power' / 'Pow' / 'pr1' / 'pr2') '(' class ')' / ('Union' / 'Inter') applied
+             / 'pr' '(' class ')' '(' class ')' / ('TaggedElement' / 'opairK') '(' class ',' class ')'
+             / ('eps' / 'iota') bound formula
+             / variable '(' class (',' class)+ ')' / variable
+conditional <- 'IF' formula 'THEN' class 'ELSE' class 'FI'
+variable    <- !reserved NAME
+reserved    <- 'forall' / 'exists' / 'Union' / 'Inter' / 'Dom' / 'pr' / 'pr1' / 'pr2'
+              / 'IF' / 'THEN' / 'ELSE' / 'FI' / 'in' / 'notin' / 'cup' / 'cap' / 'by' / 'proof' / 'sss' / 'concentrated'
+             / 'flat' / !('Hereditary' / 'Powerful' / 'Pairful' / 'Tight' / 'Ind') postfix
