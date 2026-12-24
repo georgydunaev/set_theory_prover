@@ -288,15 +288,17 @@ ALL_SYSTEMS="ZFCT NBGT MKTDS MKTD1 MKTD2 MKTD3 BASE ROCQ LEAN HoTT AnTT"
 site_trees() {   # SYSTEM...: sets SITE_TREES, the paths to commit
   SITE_TREES="generated"
   local t
-  for t in "$@"; do
+  # The pages glossary/<part>.html and decisions/<part>.html are published outside
+  # the system trees; tools/publish_pages.py lists them.
+  # [WHY] git add refuses all paths when one does not exist: the glossary page of a new system is written by MKTD1,
+  # the last to be rendered, and until then no system was published.
+  # shellcheck disable=SC2046
+  for t in "$@" $(python3 "${T}/set_theory_prover/tools/publish_pages.py" --shared-paths); do
     if [ -e "${T}/obeliskproofassistant.github.io/${t}" ] \
        || git -C "${T}/obeliskproofassistant.github.io" ls-files --error-unmatch "${t}" >/dev/null 2>&1; then
       SITE_TREES="${SITE_TREES} ${t}"
     fi
   done
-  # The pages glossary/<part>.html and decisions/<part>.html are published outside
-  # the system trees; tools/publish_pages.py lists them.
-  SITE_TREES="${SITE_TREES} $(python3 "${T}/set_theory_prover/tools/publish_pages.py" --shared-paths)"
 }
 
 # [WHY] Each system is committed and pushed as soon as it is rendered (operator, 2026-12-17): nothing waits for the
