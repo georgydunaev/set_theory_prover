@@ -295,7 +295,7 @@ in
   (* the two codes of a substitution pair are of the same sort *)
   val thm_substitution_pairs_same_sort = law3 "thm_substitution_pairs_same_sort" (vx,vs,vari "z") (fn x => fn s => fn z =>
     let
-      val (v,c,d) = (DefGen.fresh_var (),DefGen.fresh_var (),DefGen.fresh_var ())
+      val (v,c,d) = (DefGen.fresh_var (),vari "c",vari "d")        (* c and d stay in the statement *)
       fun same (a,b) S = And (In a S) (In b S)
       fun sameSort ab = Or (same ab termCodes) (Or (same ab formulaCodes) (same ab argumentCodes))
       fun body t = Ex c (Ex d (And (Eq t (kpair (EVar c,EVar d))) (sameSort (EVar c,EVar d))))
