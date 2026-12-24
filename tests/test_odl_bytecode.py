@@ -7,6 +7,7 @@ import subprocess
 import tempfile
 import unittest
 from unittest import mock
+import time_limit
 
 ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location("odl_bytecode", ROOT / "tools/run_odl_bytecode.py")
@@ -20,7 +21,7 @@ class BytecodeBoundary(unittest.TestCase):
             path = Path(temporary) / "input.json"
             path.write_text(code if raw else json.dumps(code))
             return subprocess.run(["python3", str(ROOT / "tools/run_odl_bytecode.py"), str(path)],
-                                  capture_output=True, text=True, timeout=70, env=env)
+                                  capture_output=True, text=True, timeout=time_limit.SECONDS, env=env)
 
     def test_structural_limits(self):
         for code, message in (([0] * (runner.MAX_INSTRUCTIONS + 1), "instruction limit"),

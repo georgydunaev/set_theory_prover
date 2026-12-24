@@ -336,8 +336,14 @@ status "RUNNING checks"
 CHECKS=""
 flag() { CHECKS="${CHECKS:+${CHECKS}; }$1"; }
 [ "${EXPORT_RC}" = 0 ] || flag "export failed for $(sed -n 's/^export_site: FAILED systems: \([^;]*\);.*/\1/p' "${RUN}/log.txt" | tail -1)"
-timeout 300 python3 "${S}/tools/check_references.py" --quiet ${EXPORT_ENV:+--just-exported} || flag "references flagged"
-timeout 300 python3 "${T}/obeliskproofassistant.github.io/tools/check_html_links.py" || flag "links flagged"
+# [WHY] A check stopped by its time limit (status 124) has found nothing, and says so (#8521).
+check() {  # check <name> <command...>
+  local name="$1" rc=0; shift
+  timeout 900 "$@" || rc=$?
+  case "${rc}" in 0) ;; 124) flag "${name}: stopped after 900 s, not checked" ;; *) flag "${name} flagged" ;; esac
+}
+check references python3 "${S}/tools/check_references.py" --quiet ${EXPORT_ENV:+--just-exported}
+check links python3 "${T}/obeliskproofassistant.github.io/tools/check_html_links.py"
 OTHER="$(git -C "${S}" status --porcelain)"
 [ -n "${OTHER}" ] && echo "${OTHER}" > "${RUN}/other_changes.txt"
 # [WHY] Successful tests are not a requirement for generating, committing

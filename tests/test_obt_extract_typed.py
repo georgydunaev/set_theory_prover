@@ -9,6 +9,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import time_limit
 
 REPO_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, REPO_DIR)
@@ -241,7 +242,7 @@ class TestObtExtractTyped(unittest.TestCase):
             self.assertEqual(file_commands.cmd_compile_obt(source, os.path.join(tmp, "old")), 0)
             typed.write_program(source, os.path.join(tmp, "new"))
             for name in ("old", "new"):
-                found = subprocess.run([os.path.join(tmp, name)], input=b"12 + 30\n12345678901234567890 * 10\nwrong\n\n", capture_output=True, timeout=60, check=False)
+                found = subprocess.run([os.path.join(tmp, name)], input=b"12 + 30\n12345678901234567890 * 10\nwrong\n\n", capture_output=True, timeout=time_limit.SECONDS, check=False)
                 outputs.append((found.returncode, found.stdout))
             self.assertEqual(outputs[0], outputs[1])
             self.assertIn(b"42", outputs[1][1])
@@ -254,7 +255,7 @@ Const main (input : String)""", 1).split("Computation\n    (input : String)")[0]
                         + "Computation\n    (input : String) |- (main input) =COMP= (fromCodes (first (codes input))) : String ;\nEnd ;\n")
             typed.write_program(stuck, os.path.join(tmp, "stuck"))
             for given, status, printed in ((b"7", 0, b"7"), (b"", 1, b"")):
-                found = subprocess.run([os.path.join(tmp, "stuck")], input=given, capture_output=True, timeout=60, check=False)
+                found = subprocess.run([os.path.join(tmp, "stuck")], input=given, capture_output=True, timeout=time_limit.SECONDS, check=False)
                 self.assertEqual((found.returncode, found.stdout), (status, printed), found.stderr)
 
 

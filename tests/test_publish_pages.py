@@ -6,6 +6,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import time_limit
 
 TOOL = Path(__file__).resolve().parents[1] / "tools/publish_pages.py"
 
@@ -28,7 +29,7 @@ class PublishPagesTests(unittest.TestCase):
 
     def publish(self, owner, stage):
         return subprocess.run([sys.executable, str(TOOL), owner, str(stage), str(self.root)],
-                              capture_output=True, text=True, timeout=60)
+                              capture_output=True, text=True, timeout=time_limit.SECONDS)
 
     def test_top_page_is_stored_under_its_full_name_with_a_short_symlink(self):
         stage = self.stage({"MKTD2_outline.html": '<body><a href="MKTD2_index.html">i</a></body>',

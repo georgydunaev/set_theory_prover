@@ -11,6 +11,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import time_limit
 
 ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location("kernel_pass", ROOT / "tools/kernel_pass.py")
@@ -111,7 +112,7 @@ val _ = write_file (OS.Path.concat
             env["OBELISK_GEN_DIR"] = str(output_dir)
         return subprocess.run(["bash", "tools/export_site.sh"],
                               cwd=self.repo, env=env, input="", text=True,
-                              capture_output=True, timeout=60)
+                              capture_output=True, timeout=time_limit.SECONDS)
 
     def test_clean_pass_exports_and_publishes(self):
         self.gate()
@@ -213,7 +214,7 @@ val _ = write_file (OS.Path.concat
         for name in ("OBELISK_SKIP_KERNEL_GATE", "OBELISK_GEN_DIR"):
             env.pop(name, None)
         result = subprocess.run(["bash", "tools/export_site.sh", *arguments], cwd=self.repo, env=env, text=True,
-                                stdin=subprocess.DEVNULL, capture_output=True, timeout=60)
+                                stdin=subprocess.DEVNULL, capture_output=True, timeout=time_limit.SECONDS)
         return result, [line.split() for line in (self.base / "log").read_text().splitlines()]
 
     PAGE = ("log('start'); time.sleep(0.4)\n"
@@ -253,7 +254,7 @@ val _ = write_file (OS.Path.concat
         def rendered():
             (self.base / "log").write_text("")
             result = subprocess.run(["bash", "tools/export_site.sh", "--changed"], cwd=self.repo, env=env, text=True,
-                                    stdin=subprocess.DEVNULL, capture_output=True, timeout=60)
+                                    stdin=subprocess.DEVNULL, capture_output=True, timeout=time_limit.SECONDS)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             return {line.split()[1] for line in (self.base / "log").read_text().splitlines()}
 
